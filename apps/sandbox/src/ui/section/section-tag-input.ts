@@ -80,7 +80,9 @@ export class SectionTagInput {
     const sec = this.s.model.sections[this.sectionId];
     if (!sec) return null;
     const ids = sectionPickAt(this.s.model, sec, p, this.v.px(PICK_PX));
-    return ids.find((id) => cutRowOf(this.s.model, sec, id)) ?? roofCutAt(this.s.model, sec, p);
+    // Trám krovu skladbu nemá – krokev ležící ve vrstvě střechy popis nepřebere (S4a).
+    const layered = ids.filter((id) => this.s.model.elements[id]?.category !== 'beam');
+    return layered.find((id) => cutRowOf(this.s.model, sec, id)) ?? roofCutAt(this.s.model, sec, p);
   }
 
   /** Začátek kreslení: bod uchycení a kolmice v místě kliku. */
