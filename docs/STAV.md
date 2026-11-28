@@ -421,7 +421,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
 
 ## Největší soubory (po kroku krov S4b)
 
-Výstup `npm run check:size`: bez varování (STAV.md 39,8 KB – na hranici 40 KB). **Návrh rozdělení (čeká na souhlas):** sekci „Rozhodl Code (k potvrzení)“ přesunout do `docs/STAV-rozhodnuti.md`, v STAV.md nechat odkaz.
+Výstup `npm run check:size`: bez varování (STAV.md 39,8 KB – na hranici 40 KB). **Návrh rozdělení (čeká na souhlas):** sekci „Rozhodl Code (k potvrzení)“ přesunout do `docs/STAV-rozhodnuti.md`, v STAV.md nechat odkaz. `docs/STAV-strechy.md` má 42 KB: návrh přesunout hotové S1–S3 a potvrzená rozhodnutí střech do `docs/STAV-strechy-archiv.md`.
 
 | Řádky | Soubor |
 |---|---|
