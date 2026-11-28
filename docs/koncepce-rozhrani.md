@@ -21,6 +21,13 @@ k dřívějším rozporům jsou v části 11.
 2. **Výkres má přednost**: co nejvíc místa pro okna, ovládací prvky v úzkých lištách po okrajích.
 3. **Jedno místo pro nastavení**: co se týká nástroje nebo vybraného prvku, je v info boxu; co se týká
    zobrazení okna, je ve spodní liště; co se týká projektu jako celku, je v Obsahu vpravo.
+   **Složité prvky** (generátor krovu, trám, střecha, později vikýř, schodiště, okna a dveře) mají navíc
+   **okno nastavení prvku** (uživatel, 2026-11-28, vzor Archicad – průvodce krovem a Nastavení prvku):
+   info box drží jen časté údaje a tlačítko „Nastavení…“ (také dvojklik na prvek, Ctrl+T); okno má záložky
+   po částech (u krovu Krokve · Kleštiny · Vaznice · Výměny · Nárožní krokve), u části zaškrtnutí „vytvořit“,
+   volby, průřez a výšky a **schematický obrázek** (axonometrie), na kterém je zvýrazněná nastavovaná část
+   a kóty u polí. Dole vrstva, materiál, Zrušit / OK. Info box i okno se generují ze stejného popisu
+   parametrů (základ 15, u pole značka info box / okno / obojí), změna jde stejným příkazem.
 4. **Klávesnice první**: každý nástroj má zkratku, čísla se píšou rovnou do trackeru u kurzoru,
    Ctrl+K najde jakýkoli příkaz. Klávesy jdou vždy do výkresu, výkres si bere fokus při najetí myší.
 5. **Pomocné značky jsou světle modré** (přichycení, pomocné čáry, uzly, dočasné kóty, zámky) v obou
@@ -247,7 +254,8 @@ promýšlí – rozhraní pro jejich úpravu se navrhne zvlášť, se screenshot
 - Pravé tlačítko = kontextová nabídka toho, co je pod kurzorem (prvek, uzel, kóta, okno); položky jsou
   příkazy z registru, nahoře nejčastější.
 - Hlášky (toast) vpravo dole, krátké; chyba s tlačítkem nápravy (např. „Odemknout kótu“).
-- Dialogy jen tam, kde je nutné potvrzení (smazání použitého typu, podlaží s prvky).
+- Dialogy jen tam, kde je nutné potvrzení (smazání použitého typu, podlaží s prvky), a okno nastavení
+  složitého prvku (bod 3 v části 1).
 
 ## 8. Velikosti a hustota
 
