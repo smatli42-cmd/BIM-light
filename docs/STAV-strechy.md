@@ -7,6 +7,25 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Hotovo
 
+### Střecha ve 3D, pozednice na koruně zdi, odpojení vršku, 2026-11-28 (hlášení uživatele; scéna `?ukazka=strechy-pozednice`)
+
+- **„Ve 3D nejsou vidět střechy“:** scéna `krov-generator` měla ve 3D pohledu záměrně vypnutou vrstvu
+  Střechy – zapnuto. Skrytou střechu má dál jen `krov-skryti` (ukazuje skrývání). Test hlídá všechny
+  ukázky (`samples/roof-3d-sample.test.ts`), e2e `strechy-3d-odpojeni.spec.ts` kontroluje střechu ve 3D
+  scén `strechy-pozednice`, `krov`, `krov-generator`, `krov-spojit`, `dum`, `strechy-s3`, `strechy-typy-rez`.
+- **„Horní vazba není připojena, a stěna je pořád u střechy“:** volba Vršek v info boxu stěny nevěděla
+  o vazbě na střechu (ukazovala „Nespojeno“). Teď ukazuje **„Ke střeše“** a jiná volba (Nespojeno,
+  Podlaží + N, Vršek k desce) stěnu od střechy odpojí v jednom kroku – `wall.setHeight` / `wall.attachTop`
+  s `detachRoof: true`. Tlačítko „Odpojit od střechy“ fungovalo; e2e ho teď hlídá i ve 3D a v řezu
+  (háček `__bim3d.topOf`).
+- **Pozednice ve stěně:** stěna připojená ke střeše se zastaví i o **vodorovné trámy, které na ní leží**
+  (`wall-roof/beam-stops.ts`, Archicad „oříznout k prvku“): trám podél přímé stěny (odchylka do 15°,
+  pozednice) ji zastaví v celé tloušťce po své délce na svém spodním líci, trám napříč (kleština nad
+  příčkou) jen v šířce trámu. Platí pro generovaný i ruční krov, ve všech výstupech (půdorys, řez, pohled,
+  3D, výkazy, IFC – jedny hranoly `roofPrisms`). Scény `krov`, `krov-generator`, `krov-spojit`, `dum`:
+  okapové zdi končí pod pozednicí, štíty jdou pod střechu.
+- Testy `wall-roof/beam-stop.test.ts`, AI scénář `ai/scenario-roof-wallplate.test.ts`.
+
 ### Typy střech v editoru typů, výběr střechy v řezu, 2026-11-28 (hlášení uživatele; scéna `?ukazka=strechy-typy-rez`)
 
 - **Editor typů → záložka Střechy** (vzor záložky Desky): vlevo hledání a seznam typů (značka, tloušťka
@@ -164,6 +183,13 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Rozhodl Code (k potvrzení)
 
+- **Pozednice a vršek stěny (2026-11-28):** zarážkou je každý vodorovný trám, jehož půdorys zasahuje do
+  připojené stěny a spodní líc je nad spodkem stěny a pod vrškem, který by stěna jinak měla. Trám podél
+  stěny (do 15°) ořízne celou tloušťku, trám napříč jen svou šířku. Šikmé a svislé trámy (krokve, sloupky)
+  stěnu neořezávají. Ořez je jen u stěn připojených ke střeše (stěna bez vazby má vršek podle výšky).
+- **Volba Vršek (2026-11-28):** jedna volba pro všechny vazby vršku – Nespojeno / Podlaží + N / Vršek
+  k desce / Ke střeše (Archicad); jiná volba u stěny připojené ke střeše vazbu zruší.
+
 - **Typy střech a výběr v řezu (2026-11-28):** vrstvy střechy v editoru shora dolů jako u desek, „+ vrstva“
   přidá navrch (pod krytinu jde šipkou). Změna tloušťky nechá referenční rovinu (spodní líc krokví) i ref.
   čáru na místě – vrstvy pod nosnou rostou dolů, nad ní nahoru (Archicad). Nový typ jen Duplikovat (jako
@@ -221,6 +247,10 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 - **Sklon 1–85°, přesah 0–3000 mm**; aspoň jedna hrana musí mít sklon.
 
 ## Otevřené
+
+- Pozednice: zarážka bere trám jako celek (vodorovný kvádr); pozednice kratší než stěna uprostřed délky
+  (díra v půdorysu stěny) – zbytek stěny kolem se počítá jako obrys bez díry. Ruční „oříznout k prvku“
+  pro jiné prvky (deska, jiná stěna) zatím není.
 
 - Roviny téže střechy se v pohledu řezu navzájem nezakrývají (zakrývání bere jen jiné prvky).
 - Šrafa / výplň průsečíku střechy s rovinou řezu v půdorysu (teď jen dvě čáry perem řezu).

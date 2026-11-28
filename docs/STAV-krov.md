@@ -151,6 +151,10 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
 
 ## Rozhodl Code (k potvrzení)
 
+- **Pozednice na koruně zdi (2026-11-28, hlášení uživatele):** stěna připojená ke střeše končí pod
+  pozednicí (obecné pravidlo v jádře, platí i pro ruční krov) – podrobně v `docs/STAV-strechy.md`.
+  Scéna `krov-generator` už střechy ve 3D neskrývá (krov bez střechy ukazuje `krov-skryti`).
+
 - **S4b – krov (2026-11-28):** krokev výchozího průřezu má **výšku = tloušťce nosné vrstvy** (nejužší takový
   typ, R1 → 100/200; jinak 80/160) – krokve vyplní nosnou vrstvu s izolací. Rozteč = **největší**, délka mezi
   krajními krokvemi (bokem na líci zdi) se dělí rovnoměrně (tesařská praxe). Jeden krov na střechu. Vaznice

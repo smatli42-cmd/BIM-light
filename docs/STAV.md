@@ -8,6 +8,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
+### Střecha ve 3D, pozednice na koruně zdi, odpojení vršku stěny (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=strechy-pozednice`
+
 ### Kresba krovu podle ČSN, přepínání nástrojů, kurzor Výběru (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-csn`
 
 ### Krov S4b – generátor krovu s oknem průvodce (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-generator`, krov i v `?ukazka=dum`
@@ -279,7 +281,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po kroku krov S4b)
+## Největší soubory (po opravě střech ve 3D a pozednice)
 
 Výstup `npm run check:size`: bez varování (STAV.md 39,8 KB – na hranici 40 KB). Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrzení)“ je v `docs/STAV-rozhodnuti.md`. `docs/STAV-strechy.md` (42 KB) rozdělen 2026-11-28 se souhlasem uživatele: krov S4 do `docs/STAV-krov.md`.
 
@@ -289,4 +291,4 @@ Výstup `npm run check:size`: bez varování (STAV.md 39,8 KB – na hranici 40 
 | 250 | apps/sandbox/src/session/session.ts |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 | 248 | packages/core/src/samples/house.ts |
-| 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
+| 247 | apps/sandbox/src/ui/section/section-input.ts |

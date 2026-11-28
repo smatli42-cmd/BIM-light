@@ -4,6 +4,9 @@ Vyčleněno z `docs/STAV.md` 2026-11-28 (souhlas uživatele, čisté přesunutí
 která udělal sám podle standardu Revitu / Archicadu a čekají na potvrzení uživatele; podrobnosti jednotlivých
 oblastí jsou v jejich `docs/STAV-*.md`.
 
+- **Pozednice a volba Vršek (2026-11-28):** stěna připojená ke střeše končí pod vodorovným trámem, který na
+  ní leží (podél stěny v celé tloušťce, napříč jen v šířce trámu); volba Vršek má „Ke střeše“ a jiná volba
+  vazbu na střechu zruší – podrobně v `docs/STAV-strechy.md`.
 - **Kresba krovu (2026-11-28, ČSN 01 3420 nedostupná v plném znění):** úhlopříčky jen u příčného řezu
   dřevem (česká zvyklost pro průřez trámu), v jemné podrobnosti místo nich šrafa dřeva; podélný řez bez
   úhlopříček. Hranice příčný / podélný = úhel osy a roviny řezu nad 45°. Vodorovný prvek do 5° sklonu.
