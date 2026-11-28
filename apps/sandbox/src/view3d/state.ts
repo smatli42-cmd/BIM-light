@@ -1,7 +1,7 @@
 // Stav 3D okna (koncepce rozhraní, část 2 E a G, řádek 10). Okno ukazuje uložený 3D pohled z modelu
 // (View3d: styl, filtr, vrstvy, rozsah podlaží, ořezový kvádr – mění se příkazy view3d.*, jdou přes AI
-// i Undo). Volba obrazovky (jako rozvržení oken) je jen: otevřené / zavřené, který 3D pohled a dočasné
-// „jen výběr“ (Zobrazit výběr ve 3D, F4). Drží se vedle Session, aby se Session neměnila.
+// i Undo). Volba obrazovky (jako rozvržení oken) je jen: otevřené / zavřené a který 3D pohled. „Jen výběr“
+// (F4) je dočasná izolace 3D pohledu (view.isolateTemporary, jako Revit HI). Drží se vedle Session.
 import type { Id, View3d } from '@bim-light/core';
 import type { Box3D } from './clip.ts';
 import type { Session } from '../session/session.ts';
@@ -10,8 +10,6 @@ import { selectionElements } from './scene-model.ts';
 
 export interface View3DState {
   open: boolean;
-  /** Jen tyto prvky (výběr ve 3D); null = celý model. */
-  only: Id[] | null;
   /** Zvýší se při každém „zobrazit“: okno pak přiblíží kameru na obsah. */
   fit: number;
   /** Zobrazený 3D pohled; null nebo smazaný = první v projektu. */
@@ -32,15 +30,15 @@ const openFromUrl = () => typeof location !== 'undefined' && new URLSearchParams
 export function view3d(s: Session): View3DState {
   let st = states.get(s);
   if (!st) {
-    st = { open: openFromUrl(), only: null, fit: 0, viewId: null, focused: false, solo: false, tabs: [] };
+    st = { open: openFromUrl(), fit: 0, viewId: null, focused: false, solo: false, tabs: [] };
     states.set(s, st);
   }
   return st;
 }
 
 /**
- * Otevře 3D okno vedle půdorysu. `selection` = Zobrazit výběr ve 3D (F4): jen vybrané stěny, desky a hostitelé
- * vybraných otvorů; bez výběru ukáže vše (jako Archicad).
+ * Otevře 3D okno vedle půdorysu. `selection` = Zobrazit výběr ve 3D (F4): dočasná izolace 3D pohledu na vybrané
+ * prvky a hostitele vybraných otvorů; bez výběru, nebo Zobrazit vše (Shift+F4) dočasný stav zruší (jako Archicad).
  */
 export function show3D(s: Session, selection: boolean) {
   const st = view3d(s);
@@ -58,7 +56,9 @@ export function show3D(s: Session, selection: boolean) {
       ]
     : [];
   st.open = true;
-  st.only = ids.length ? ids : null;
+  const viewId = active3d(s).id;
+  if (ids.length) s.run('view.isolateTemporary', { viewId, elementIds: ids });
+  else if (active3d(s).temporary) s.run('view.resetTemporary', { viewId });
   st.fit++;
   s.changed();
 }

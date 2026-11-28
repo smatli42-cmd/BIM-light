@@ -17,6 +17,9 @@ import type { Mode } from '../../mode.ts';
 import type { PointerInfo } from '../../types.ts';
 import { editText } from '../../value-edit.ts';
 import { AddPointMode, OffsetMode } from './wall-modes.ts';
+import { tempItems } from './temp-menu.ts';
+
+export { tempMenu } from './temp-menu.ts';
 
 type SetMode = (m: Mode) => void;
 
@@ -135,6 +138,7 @@ export function wallMenu(s: Session, wallId: Id, at: Vec2) {
     cmd('Pole (P)', 'array'),
     ...wholeWallItems(s, wallId),
     ...arcItems(s, wallId),
+    ...tempItems(s),
     { label: 'Smazat (Del)', action: () => s.run('selection.delete', { wallIds: s.selection.walls }) },
   ]);
 }
@@ -162,6 +166,7 @@ export function openingMenu(s: Session, openingId: Id, at: Vec2) {
     cmd('Kopírovat (K)', 'copy'),
     cmd('Zrcadlit (F)', 'mirror'),
     ...(hostId ? [...wholeWallItems(s, hostId)] : []),
+    ...tempItems(s),
     { label: 'Smazat otvor (Del)', action: () => s.run('opening.delete', { openingIds: ids }) },
   ]);
 }

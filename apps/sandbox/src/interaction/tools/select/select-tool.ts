@@ -17,7 +17,7 @@ import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../../ty
 import { itemFromTemp, PermDimDragMode, TempDimDragMode } from './dim-drag.ts';
 import { BoxMode, PressWallMode } from './drag-modes.ts';
 import { DimTextMode } from './dim-text-mode.ts';
-import { dimMenu, edgeMenu, nodeMenu, openingMenu, wallMenu } from './menus.ts';
+import { dimMenu, edgeMenu, nodeMenu, openingMenu, tempMenu, wallMenu } from './menus.ts';
 import { CurveMode } from './curve-mode.ts';
 import { PressOpeningMode } from './opening-modes.ts';
 import { NodeMode } from './node-mode.ts';
@@ -171,7 +171,7 @@ export class SelectTool implements Tool {
       return openingMenu(s, op, p.screen);
     }
     const id = this.wallsUnder(p)[0];
-    if (!id) return;
+    if (!id) return tempMenu(s, p.screen);
     if (!s.selection.walls.includes(id)) s.selection.set([id]);
     wallMenu(s, id, p.screen);
   }

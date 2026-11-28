@@ -2,13 +2,13 @@
 import { Box3, Vector3 } from 'three';
 import type { Session } from '../session/session.ts';
 import type { Box3D } from './clip.ts';
-import { active3d, view3d } from './state.ts';
+import { active3d } from './state.ts';
 import type { Viewer } from './viewer.ts';
 
 export interface TestHook3D {
   /** Prvky, které má 3D scéna. */
   elements(): string[];
-  /** Jen výběr (F4), nebo null = celý model. */
+  /** Izolované prvky (F4, Alt+I), nebo null = bez izolace. */
   only(): string[] | null;
   /** Střed prvku v px stránky. */
   pageOf(id: string): { x: number; y: number } | null;
@@ -56,10 +56,16 @@ function screenOf(v: Viewer, id: string): { x: number; y: number } | null {
   return screenOfPoint(v, c.x * 1000, c.y * 1000, c.z * 1000);
 }
 
+/** Izolované prvky 3D pohledu (F4), nebo null. */
+function isolated(s: Session): string[] | null {
+  const t = active3d(s).temporary;
+  return t?.mode === 'isolate' ? [...t.elementIds] : null;
+}
+
 export function installTestHook3D(s: Session, v: Viewer): () => void {
   window.__bim3d = {
     elements: () => v.elementIds,
-    only: () => view3d(s).only,
+    only: () => isolated(s),
     pageOf(id) {
       const p = screenOf(v, id);
       const r = v.canvas.getBoundingClientRect();

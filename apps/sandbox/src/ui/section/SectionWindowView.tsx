@@ -12,6 +12,7 @@ import type { CardState } from './section-card.ts';
 import type { SectionTracker } from './section-grips.ts';
 import { ElementCard } from '../HoverCard.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
+import { TempFrame } from '../TempFrame.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 
 /** Tracker úchopu u kurzoru (jako tracker v půdorysu). */
@@ -29,10 +30,27 @@ function TrackerBox({ t }: { t: SectionTracker }) {
   );
 }
 
-export function SectionWindowView(p: { s: Session; index: number; sec: Section; cls: string }) {
-  const { s, index, sec } = p;
+/** Plocha okna řezu: kresba, rámeček dočasného skrytí, tracker, karta prvku. */
+function SectionWorkspace(p: { s: Session; index: number; sec: Section; suffix: string }) {
+  const { s, index, sec, suffix } = p;
   const [card, setCard] = useState<CardState>(null);
   const [tracker, setTracker] = useState<SectionTracker | null>(null);
+  return (
+    <main class="workspace">
+      <span class="view-label" data-testid={`section-label${suffix}`}>
+        {sec.kind === 'section' ? 'Řez' : 'Pohled'} · {sec.name} · 1:{sec.scale}
+      </span>
+      <SectionCanvas s={s} sectionId={sec.id} index={index} onCard={setCard} onTracker={setTracker} />
+      <TempFrame s={s} viewId={sec.id} temp={sec.temporary} />
+      {tracker && <TrackerBox t={tracker} />}
+      {card && <ElementCard s={s} id={card.id} at={card.at} />}
+      {!suffix && <CanvasOverlays session={s} />}
+    </main>
+  );
+}
+
+export function SectionWindowView(p: { s: Session; index: number; sec: Section; cls: string }) {
+  const { s, index, sec } = p;
   const suffix = index === s.active ? '' : '-passive';
   const upd = (patch: Record<string, unknown>) => s.run('section.update', { sectionId: sec.id, ...patch });
   return (
@@ -67,15 +85,7 @@ export function SectionWindowView(p: { s: Session; index: number; sec: Section; 
         <span class="spacer" />
         <ScaleSelect value={sec.scale} onPick={(scale) => upd({ scale })} testid={`section-scale${suffix}`} />
       </div>
-      <main class="workspace">
-        <span class="view-label" data-testid={`section-label${suffix}`}>
-          {sec.kind === 'section' ? 'Řez' : 'Pohled'} · {sec.name} · 1:{sec.scale}
-        </span>
-        <SectionCanvas s={s} sectionId={sec.id} index={index} onCard={setCard} onTracker={setTracker} />
-        {tracker && <TrackerBox t={tracker} />}
-        {card && <ElementCard s={s} id={card.id} at={card.at} />}
-        {!suffix && <CanvasOverlays session={s} />}
-      </main>
+      <SectionWorkspace s={s} index={index} sec={sec} suffix={suffix} />
     </section>
   );
 }

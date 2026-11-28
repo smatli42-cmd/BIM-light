@@ -20,6 +20,7 @@ import { NewRoomPanel, SelectedRoomsInfo } from './RoomInfo.tsx';
 import { NewSectionInfo, SelectedSectionsInfo } from './SectionInfo.tsx';
 import { NewLevelDimInfo, SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
 import { NewCompositionTagInfo, SelectedCompositionTagsInfo } from './CompositionTagInfo.tsx';
+import { TempSection } from './TempSection.tsx';
 
 const COMMANDS: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'align', 'trim', 'split'];
 
@@ -47,6 +48,7 @@ function Selection({ s }: { s: Session }) {
           </button>
         </section>
       )}
+      <TempSection s={s} />
     </>
   );
 }
@@ -69,6 +71,7 @@ export function InfoContent({ s }: { s: Session }) {
   return (
     <>
       <SelectOptions s={s} />
+      <TempSection s={s} />
       <TagAllSection s={s} />
       <ModelCheckSection s={s} />
     </>

@@ -22,6 +22,7 @@ import { useHover3D } from './use-hover-3d.ts';
 import { cssVar, useViewer } from './use-viewer.ts';
 import type { Viewer } from './viewer.ts';
 import { Tabs3D } from './Tabs3D.tsx';
+import { TempFrame } from '../ui/TempFrame.tsx';
 import './view3d.css';
 
 /** Hlavička 3D okna: název a tlačítka zobrazení. */
@@ -130,15 +131,12 @@ function InfoToggle({ s }: { s: Session }) {
   );
 }
 
-/** Tělesa a povrchy 3D pohledu: rozsah podlaží, výběr F4, ořezový kvádr a přesný řez rovinou. */
+/** Tělesa a povrchy 3D pohledu: rozsah podlaží, dočasné skrytí / izolace, ořezový kvádr a řez rovinou. */
 function useScene(s: Session) {
-  const st = view3d(s);
   const v = active3d(s);
-  const onlyKey = st.only?.join(',') ?? '';
   const raw = useMemo(
-    () =>
-      modelSolids(s.model, v, st.only ? new Set(st.only) : null, v.storeyIds ? new Set(v.storeyIds) : null),
-    [s.model, v, onlyKey],
+    () => modelSolids(s.model, v, null, v.storeyIds ? new Set(v.storeyIds) : null),
+    [s.model, v],
   );
   const box = v.sectionBox;
   const cut = v.cutPlane;
@@ -146,10 +144,7 @@ function useScene(s: Session) {
     const boxed = box ? clipSolids(raw, box) : raw;
     return cut && exactCut(cut) ? cutSolids(boxed, cut) : boxed;
   }, [raw, box, cut]);
-  const sheets = useMemo(
-    () => viewSheets(s.model, v, st.only ? new Set(st.only) : null, box),
-    [s.model, v, onlyKey, box],
-  );
+  const sheets = useMemo(() => viewSheets(s.model, v, null, box), [s.model, v, box]);
   return { raw, solids, sheets };
 }
 
@@ -168,7 +163,8 @@ export function View3DWindow({ s }: { s: Session }) {
   useEffect(() => viewer?.setSelection(picked), [viewer, solids, picked.join(',')]);
   const cam = useCameraUi(s, viewer);
   const hover = useHover3D(s, viewer);
-  const title = st.only ? `3D · Výběr (${st.only.length})` : '3D · Celý model';
+  const title =
+    v.temporary?.mode === 'isolate' ? `3D · Výběr (${v.temporary.elementIds.length})` : '3D · Celý model';
   return (
     <section
       class={st.focused ? 'window window-3d active' : 'window window-3d'}
@@ -186,6 +182,7 @@ export function View3DWindow({ s }: { s: Session }) {
         </span>
         <canvas ref={canvas} class="drawing" data-testid="canvas-3d" />
         {hover && <ElementCard s={s} id={hover.id} at={hover.at} />}
+        <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         <InfoToggle s={s} />
         {error && <p class="view3d-error">{error}</p>}
       </main>

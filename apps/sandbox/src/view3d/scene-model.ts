@@ -13,6 +13,7 @@ import {
   openingFacts,
   resolveGraphics,
   slabOpeningFacts,
+  tempShows,
   type Element,
   type GraphicView,
   type Id,
@@ -88,8 +89,9 @@ function patchesOf(model: Model, view: GraphicView, w: Wall): Solid[] {
 }
 
 /**
- * Tělesa modelu pro 3D okno; `only` = jen tyto prvky (Zobrazit výběr ve 3D), null = vše; `storeys` = jen
- * prvky těchto podlaží (rozsah podlaží), null = všechna. Napojení jen mezi zobrazenými stěnami (jako v půdorysu).
+ * Tělesa modelu pro 3D okno; `only` = jen tyto prvky, null = vše; `storeys` = jen prvky těchto podlaží (rozsah
+ * podlaží), null = všechna. Dočasné skrytí / izolace pohledu (F4, Alt+H / Alt+I) prvek jen nekreslí – napojení
+ * a ořezy (stěna pod skrytou střechou) se počítají dál z celého modelu. Napojení jen mezi zobrazenými stěnami.
  */
 export function modelSolids(
   model: Model,
@@ -98,7 +100,10 @@ export function modelSolids(
   storeys: ReadonlySet<Id> | null = null,
 ): Solid[] {
   const shown = shownModel(model, view);
-  const want = (e: Element) => (!only || only.has(e.id)) && (!storeys || storeys.has(e.storeyId));
+  const want = (e: Element) =>
+    (!only || only.has(e.id)) &&
+    (!storeys || storeys.has(e.storeyId)) &&
+    tempShows(model, view.temporary, e.id);
   const slabs = allSlabs(model).filter((d) => want(d) && isShown(model, view, d));
   const roofs = allRoofs(model).filter((d) => want(d) && isShown(model, view, d));
   const beams = allBeams(model).filter((d) => want(d) && isShown(model, view, d));
@@ -140,9 +145,15 @@ export function viewSheets(
   only: ReadonlySet<Id> | null,
   box: Box3D | null,
 ): Sheet[] {
-  const walls = new Set(shownModel(model, view).walls.map((w) => w.id));
+  const t = view.temporary;
+  const walls = new Set(
+    shownModel(model, view)
+      .walls.filter((w) => tempShows(model, t, w.id))
+      .map((w) => w.id),
+  );
   const storeys = view.storeyIds ? new Set(view.storeyIds) : null;
-  const sheets = surfaceSheets(model, view, { walls, storeys, only });
+  const isolated = t?.mode === 'isolate' ? new Set(t.elementIds) : null;
+  const sheets = surfaceSheets(model, view, { walls, storeys, only: only ?? isolated });
   const cut = view.cutPlane && exactCut(view.cutPlane) ? view.cutPlane : null;
   if (!box && !cut) return sheets;
   const clip = (p: readonly number[]) => {

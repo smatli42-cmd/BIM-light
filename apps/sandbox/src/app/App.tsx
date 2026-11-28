@@ -22,6 +22,7 @@ import { installTestHook } from './test-hook.ts';
 import { sampleFromUrl } from '../ui/samples/open.ts';
 import { view3d } from '../view3d/state.ts';
 import { View3DWindow } from '../view3d/View3DWindow.tsx';
+import { useTemporaryKeys } from '../ui/use-temporary-keys.ts';
 
 /** Okna pohledů vedle sebe (koncepce rozhraní, část 2 E); 3D okno vpravo vedle nich. */
 function Windows({ s, controller }: { s: Session; controller: Controller }) {
@@ -57,6 +58,7 @@ export function App() {
     installTestHook(s);
     return { session: s, controller: new Controller(s), sample: !!model };
   }, []);
+  useTemporaryKeys(session);
   // Ukázka se otevře přiblížená na celý výkres (jako Home), až okno zná svou velikost.
   useEffect(() => {
     if (!sample) return;

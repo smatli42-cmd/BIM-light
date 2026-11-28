@@ -1,0 +1,23 @@
+/* Rámeček dočasného skrytí / izolace (jako tyrkysový rámeček Revitu): okno neukazuje vše. */
+.temp-frame {
+  position: absolute;
+  inset: 0;
+  border: 3px solid #12a4b4;
+  pointer-events: none;
+  z-index: 2;
+}
+.temp-frame-label {
+  position: absolute;
+  right: 0.8rem;
+  top: 0.6rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.2rem 0.4rem 0.2rem 0.8rem;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #12a4b4;
+  border-radius: var(--r-sm);
+  pointer-events: auto;
+}
