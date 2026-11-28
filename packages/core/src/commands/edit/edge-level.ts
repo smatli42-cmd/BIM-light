@@ -4,6 +4,7 @@
 import type { Id } from '../../ids/index.ts';
 import { edgeCall, EDGES, type Edge } from '../../section/edge-level.ts';
 import { openingUpdate } from '../opening/edit.ts';
+import { roofUpdate } from '../roof/edit.ts';
 import { S } from '../schema.ts';
 import { slabUpdate } from '../slab/edit.ts';
 import { defineCommand, fail, type CommandDef } from '../types.ts';
@@ -13,6 +14,7 @@ const RUNNERS: Record<string, CommandDef<never>['run']> = {
   'wall.setHeight': wallSetHeight.run as CommandDef<never>['run'],
   'slab.update': slabUpdate.run as CommandDef<never>['run'],
   'opening.update': openingUpdate.run as CommandDef<never>['run'],
+  'roof.update': roofUpdate.run as CommandDef<never>['run'],
 };
 
 export const elementSetEdgeLevel = defineCommand<{ elementId: Id; edge: Edge; z: number }>({
@@ -22,7 +24,8 @@ export const elementSetEdgeLevel = defineCommand<{ elementId: Id; edge: Edge; z:
     'Posune horní nebo spodní hranu prvku na výšku z (mm nad ±0,000), jako tažení úchopu v řezu; druhá hrana ' +
     'stojí. Stěna: vršek = odsazení vršku (vazba na podlaží / desku zůstane, nespojená stěna změní výšku), ' +
     'spodek = odsazení spodku. Deska: tloušťku dává typ, posune se celá (horní líc nad podlažím). Otvor: ' +
-    'bottom = parapet (nadpraží stojí), top = výška otvoru. Polohy úchopů: dotaz section.grips.',
+    'bottom = parapet (nadpraží stojí), top = výška otvoru. Střecha: jen bottom = výška referenční čáry ' +
+    '(posune celou střechu, refOffset). Polohy úchopů: dotaz section.grips.',
   group: 'Úpravy',
   params: S.object(
     {

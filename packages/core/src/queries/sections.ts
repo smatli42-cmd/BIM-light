@@ -102,7 +102,8 @@ export const sectionPick = defineQuery<
   label: 'Prvky v bodě řezu',
   description:
     'Prvky pod bodem výkresu řezu (u mm po výkrese, z mm nad ±0,000), nejbližší první: řezané, pak za rovinou ' +
-    'podle hloubky, otvor před svou stěnou. tolerance v mm (výchozí 50). Výběr pak přes id (stěny, desky, otvory).',
+    'podle hloubky, otvor před svou stěnou, trám v rovině řezu před střechou. tolerance v mm (výchozí 50). Výběr ' +
+    'pak přes id (stěny, desky, otvory, trámy, střechy).',
   group: 'Řezy a pohledy',
   params: S.object(
     { sectionId: S.id, u: S.number('mm'), z: S.number('mm'), tolerance: S.number('mm', { minimum: 0 }) },

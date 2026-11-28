@@ -1,5 +1,5 @@
 // Výběr prvků v okně řezu (pokyn uživatele 2026-11-27; pravidla-interakce → Výběr, Revit / Archicad): klik
-// vybere prvek pod kurzorem (stěna, deska, otvor – řezané i za rovinou), Shift přidá / ubere, klik do prázdna
+// vybere prvek pod kurzorem (stěna, deska, otvor, trám, střecha – řezané i za rovinou), Shift přidá / ubere, klik do prázdna
 // výběr zruší, tažení zleva doprava = rámeček jen celých prvků, zprava doleva i protnutých, Tab střídá
 // překrývající se prvky, Ctrl+A vybere vše v řezu, pravé tlačítko nabídku. Výběr je společný se všemi okny
 // (s.selection) – vybraná stěna je vybraná i v půdorysu a ve 3D. Jádro: section.pick / section.pickBox.
@@ -48,6 +48,7 @@ export class SectionSelect {
     const el = this.s.model.elements[id];
     if (el?.category === 'slab') return this.s.filter.slabs;
     if (el?.category === 'beam') return this.s.filter.beams !== false;
+    if (el?.category === 'roof') return true;
     return this.s.filter.walls;
   }
 
@@ -56,7 +57,7 @@ export class SectionSelect {
     const sel = this.s.selection;
     const of = (cat: string) => ids.filter((id) => this.s.model.elements[id]?.category === cat);
     const openings = ids.filter((id) => this.s.model.openings[id]);
-    if (!add) return sel.set(of('wall'), [], openings, of('slab'), [], [], [], [], [], of('beam'));
+    if (!add) return sel.set(of('wall'), [], openings, of('slab'), [], [], [], [], of('roof'), of('beam'));
     sel.set(
       [...new Set([...sel.walls, ...of('wall')])],
       sel.dims,
@@ -66,7 +67,7 @@ export class SectionSelect {
       sel.rooms,
       sel.sections,
       sel.levelDims,
-      sel.roofs,
+      [...new Set([...sel.roofs, ...of('roof')])],
       [...new Set([...sel.beams, ...of('beam')])],
     );
   }
@@ -76,6 +77,7 @@ export class SectionSelect {
     if (this.s.model.openings[id]) sel.toggleOpening(id);
     else if (this.s.model.elements[id]?.category === 'slab') sel.toggleSlab(id);
     else if (this.s.model.elements[id]?.category === 'beam') sel.toggleBeam(id);
+    else if (this.s.model.elements[id]?.category === 'roof') sel.toggleRoof(id);
     else sel.toggleWall(id);
   }
 

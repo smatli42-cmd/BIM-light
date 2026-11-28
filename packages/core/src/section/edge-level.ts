@@ -5,7 +5,8 @@
 // - spodek stěny: odsazení spodku od podlaží; vršek stojí (nespojená stěna změní výšku);
 // - deska (horní i spodní líc): tloušťku dává typ (skladba), tažení posune celou desku = horní líc nad
 //   podlažím (Revit „Height Offset From Level“, Archicad „odsazení od podlaží“);
-// - otvor: spodní hrana = parapet (nadpraží stojí, výška se dopočte), horní hrana = výška otvoru.
+// - otvor: spodní hrana = parapet (nadpraží stojí, výška se dopočte), horní hrana = výška otvoru;
+// - střecha: jediný úchop = referenční čára (Archicad „výška ref. čáry“), posune celou střechu (roof.update).
 import type { Id } from '../ids/index.ts';
 import { resolveHeight, type HeightTop } from '../model/height.ts';
 import { storeyLevel } from '../model/storeys.ts';
@@ -13,6 +14,8 @@ import type { Model } from '../model/types.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
+import { roofGeometry } from '../roof/planes.ts';
+import type { Roof } from '../roof/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import type { Wall } from '../wall/types.ts';
 
@@ -21,7 +24,7 @@ export const EDGES: readonly Edge[] = ['top', 'bottom'];
 
 /** Volání příkazu jádra, které hranu posune. */
 export interface EdgeCall {
-  readonly command: 'wall.setHeight' | 'slab.update' | 'opening.update';
+  readonly command: 'wall.setHeight' | 'slab.update' | 'opening.update' | 'roof.update';
   readonly params: Record<string, unknown>;
 }
 
@@ -32,16 +35,29 @@ export interface EdgeMeasure {
 }
 
 type Target =
-  { kind: 'wall'; wall: Wall } | { kind: 'slab'; slab: Slab } | { kind: 'opening'; id: Id; host: Wall };
+  | { kind: 'wall'; wall: Wall }
+  | { kind: 'slab'; slab: Slab }
+  | { kind: 'opening'; id: Id; host: Wall }
+  | { kind: 'roof'; roof: Roof };
 
 function targetOf(m: Model, id: Id): Target {
   const el = m.elements[id];
   if (el?.category === 'wall') return { kind: 'wall', wall: el };
   if (el?.category === 'slab') return { kind: 'slab', slab: el };
+  if (el?.category === 'roof') return { kind: 'roof', roof: el };
   const o = m.openings[id];
   const host = o ? m.elements[o.hostId] : undefined;
   if (o && host?.category === 'wall') return { kind: 'opening', id, host };
-  throw new Error(`Prvek ${id} nemá vodorovné hrany (stěna, deska, otvor)`);
+  throw new Error(`Prvek ${id} nemá vodorovné hrany (stěna, deska, otvor, střecha)`);
+}
+
+/** Hrany prvku s úchopem: střecha jen referenční čáru (bottom), ostatní horní i spodní. */
+export function gripEdges(m: Model, id: Id): readonly Edge[] {
+  return m.elements[id]?.category === 'roof' ? ['bottom'] : EDGES;
+}
+
+function roofOnly(edge: Edge) {
+  if (edge !== 'bottom') throw new Error('Střecha má v řezu jen úchop referenční čáry (edge bottom)');
 }
 
 const elevation = (m: Model, storeyId: Id) => m.storeys[storeyId]?.elevation ?? 0;
@@ -51,6 +67,7 @@ export function edgeLevel(m: Model, id: Id, edge: Edge): number {
   const t = targetOf(m, id);
   if (t.kind === 'wall') return wallHeight(m, t.wall)[edge];
   if (t.kind === 'slab') return slabLevels(m, t.slab)[edge];
+  if (t.kind === 'roof') return (roofOnly(edge), roofGeometry(m, t.roof).refZ);
   const o = m.openings[t.id];
   if (!o) throw new Error(`Otvor ${t.id} neexistuje`);
   return openingLevels(m, o, t.host)[edge];
@@ -67,6 +84,7 @@ export function edgeMeasure(m: Model, id: Id, edge: Edge): EdgeMeasure {
     const e = elevation(m, t.slab.storeyId);
     return edge === 'top' ? { label: 'Horní líc', ref: e } : { label: 'Spodní líc', ref: e };
   }
+  if (t.kind === 'roof') return { label: 'Ref. čára', ref: elevation(m, t.roof.storeyId) };
   if (edge === 'bottom') return { label: 'Parapet', ref: resolveHeight(m, t.host.height).bottom };
   return { label: 'Výška otvoru', ref: edgeLevel(m, id, 'bottom') };
 }
@@ -108,6 +126,13 @@ export function edgeCall(m: Model, id: Id, edge: Edge, z: number): EdgeCall {
     return {
       command: 'slab.update',
       params: { slabIds: [id], topOffset: top - elevation(m, t.slab.storeyId) },
+    };
+  }
+  if (t.kind === 'roof') {
+    roofOnly(edge);
+    return {
+      command: 'roof.update',
+      params: { roofIds: [id], refOffset: z - elevation(m, t.roof.storeyId) },
     };
   }
   const o = m.openings[t.id];

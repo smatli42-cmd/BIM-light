@@ -9,9 +9,9 @@ export const sectionGripsQuery = defineQuery<{ sectionId: string; elementIds: st
   name: 'section.grips',
   label: 'Úchopy v řezu',
   description:
-    'Úchopy prvků (stěny, desky, otvory) na výkrese řezu: grips = elementId, edge (top / bottom), u a z (mm), ' +
+    'Úchopy prvků (stěny, desky, otvory, střechy) na výkrese řezu: grips = elementId, edge (top / bottom), u a z (mm), ' +
     'label a value (Výška stěny, Spodek = odsazení od podlaží, Horní / Spodní líc desky od podlaží, Parapet, ' +
-    'Výška otvoru v mm); snap = výšky z pro přichycení (úrovně podlaží, hrany ostatních prvků). Tažení = ' +
+    'Výška otvoru, u střechy jen bottom = Ref. čára od podlaží, v mm); snap = výšky z pro přichycení (úrovně podlaží, hrany ostatních prvků). Tažení = ' +
     'příkaz element.setEdgeLevel.',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id, elementIds: { type: 'array', items: S.id } as JsonSchema }, [

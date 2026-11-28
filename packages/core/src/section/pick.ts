@@ -1,6 +1,6 @@
 // Výběr prvků v řezu a pohledu (pokyn uživatele 2026-11-27; pravidla-interakce → Výběr, Revit / Archicad):
 // bod výkresu řezu (u, z) → prvky pod ním (řezané kusy, pak pohledové plochy podle hloubky, otvor před svou
-// stěnou, trám krovu), rámeček zleva = celé prvky, zprava = i protnuté. Stejný výpočet jako kresba (cut, projection).
+// stěnou, trám krovu, střecha), rámeček zleva = celé prvky, zprava = i protnuté. Stejný výpočet jako kresba (cut, projection).
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -16,11 +16,12 @@ import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import type { Wall } from '../wall/types.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
+import { roofCut, roofProjection } from '../roof/section.ts';
 
 /** Plochy prvku na výkrese řezu a jeho hloubka (řezaný = −1, otvor o kousek před svou stěnou). */
 export interface SectionShape {
   readonly id: Id;
-  readonly category: 'wall' | 'slab' | 'opening' | 'beam';
+  readonly category: 'wall' | 'slab' | 'opening' | 'beam' | 'roof';
   readonly depth: number;
   readonly shapes: readonly PlanePolygon[];
 }
@@ -78,6 +79,14 @@ export function sectionShapes(model: Model, s: Section): SectionShape[] {
     if (cut.length) out.push({ id: beam.id, category: 'beam', depth: -2, shapes: cut });
     for (const pr of beamProjection(m, beam, f, s.range))
       out.push({ id: beam.id, category: 'beam', depth: pr.depth, shapes: pr.shapes });
+  }
+  // Střecha (hlášení uživatele 2026-11-28): řezaná rovina jako deska (−1, trám v rovině řezu −2 má přednost),
+  // pohledová plocha za rovinou ve své hloubce.
+  for (const { roof } of els.roofs) {
+    const cut = s.kind === 'section' ? roofCut(m, roof, f, s.range).flatMap((p) => p.shapes) : [];
+    if (cut.length) out.push({ id: roof.id, category: 'roof', depth: -1, shapes: cut });
+    for (const pr of roofProjection(m, roof, f, s.range))
+      out.push({ id: roof.id, category: 'roof', depth: pr.depth, shapes: pr.shapes });
   }
   byId.set(s.id, out);
   return out;

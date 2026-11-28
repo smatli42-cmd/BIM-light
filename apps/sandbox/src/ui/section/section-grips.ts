@@ -60,11 +60,11 @@ export class SectionGrips {
     return !!this.act;
   }
 
-  /** Úchopy vybraných prvků (stěny, desky, otvory), které řez ukazuje. */
+  /** Úchopy vybraných prvků (stěny, desky, otvory, ref. čára střechy), které řez ukazuje. */
   grips(): SectionGrip[] {
     const sec = this.s.model.sections[this.sectionId];
     const sel = this.s.selection;
-    const ids = [...sel.walls, ...sel.slabs, ...sel.openings];
+    const ids = [...sel.walls, ...sel.slabs, ...sel.openings, ...sel.roofs];
     if (!sec || !ids.length || ids.length > 30) return [];
     const key = ids.join();
     if (this.cache?.model !== this.s.model || this.cache.key !== key)

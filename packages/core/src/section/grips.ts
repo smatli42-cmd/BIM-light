@@ -3,7 +3,7 @@
 // výkrese. Přichytávání při tažení: úrovně podlaží a vodorovné hrany ostatních prvků v řezu.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { edgeLevel, edgeMeasure, EDGES, type Edge } from './edge-level.ts';
+import { edgeLevel, edgeMeasure, gripEdges, type Edge } from './edge-level.ts';
 import { sectionShapes, type SectionShape } from './pick.ts';
 import type { Section } from './types.ts';
 
@@ -32,8 +32,10 @@ export function sectionGrips(m: Model, s: Section, ids: readonly Id[]): SectionG
     const sh = nearest(shapes, id);
     if (!sh) continue;
     const us = sh.shapes.flatMap((p) => p.outer.map((q) => q.x));
-    const u = (Math.min(...us) + Math.max(...us)) / 2;
-    for (const edge of EDGES) {
+    // Střecha: úchop ref. čáry u levého okraje (okap), ne uprostřed u hřebene.
+    const roof = m.elements[id]?.category === 'roof';
+    const u = roof ? Math.min(...us) : (Math.min(...us) + Math.max(...us)) / 2;
+    for (const edge of gripEdges(m, id)) {
       const z = edgeLevel(m, id, edge);
       const ms = edgeMeasure(m, id, edge);
       out.push({ elementId: id, edge, u, z, label: ms.label, value: Math.round(z - ms.ref) });
