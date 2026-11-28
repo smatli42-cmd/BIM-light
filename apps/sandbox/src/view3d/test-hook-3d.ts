@@ -12,6 +12,8 @@ export interface TestHook3D {
   only(): string[] | null;
   /** Střed prvku v px stránky. */
   pageOf(id: string): { x: number; y: number } | null;
+  /** Nejvyšší bod prvku ve 3D scéně (mm nad ±0), nebo null. */
+  topOf(id: string): number | null;
   /** Scéna se opravdu vykreslila (poslední snímek měl trojúhelníky). */
   drawn(): boolean;
   /** Ořezový kvádr (mm), nebo null. */
@@ -56,6 +58,18 @@ function screenOf(v: Viewer, id: string): { x: number; y: number } | null {
   return screenOfPoint(v, c.x * 1000, c.y * 1000, c.z * 1000);
 }
 
+/** Rozsah podlaží 3D pohledu, nebo null = všechna. */
+function storeysOf(s: Session): string[] | null {
+  const ids = active3d(s).storeyIds;
+  return ids ? [...ids] : null;
+}
+
+/** Nejvyšší bod prvku ve 3D scéně (mm), nebo null. */
+function topOf(v: Viewer, id: string): number | null {
+  const g = v.root.children.find((o) => o.userData.elementId === id);
+  return g ? Math.round(new Box3().setFromObject(g).max.z * 1000) : null;
+}
+
 /** Izolované prvky 3D pohledu (F4), nebo null. */
 function isolated(s: Session): string[] | null {
   const t = active3d(s).temporary;
@@ -71,12 +85,10 @@ export function installTestHook3D(s: Session, v: Viewer): () => void {
       const r = v.canvas.getBoundingClientRect();
       return p && { x: p.x + r.left, y: p.y + r.top };
     },
+    topOf: (id) => topOf(v, id),
     drawn: () => v.renderer.info.render.triangles > 0,
     box: () => active3d(s).sectionBox,
-    storeys: () => {
-      const ids = active3d(s).storeyIds;
-      return ids ? [...ids] : null;
-    },
+    storeys: () => storeysOf(s),
     handleOf(axis, side) {
       const b = active3d(s).sectionBox;
       if (!b) return null;
