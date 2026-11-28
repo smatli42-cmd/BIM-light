@@ -22,8 +22,9 @@ export const frameOfRoof = (m: Model, roofId: Id): RoofFrame | undefined =>
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-function cutOf(c: CutSpec | undefined, ids: ReadonlyMap<string, Id>): BeamEndCut | undefined {
+function cutOf(c: CutSpec | undefined, ids: ReadonlyMap<string, Id>, roofId: Id): BeamEndCut | undefined {
   if (!c) return undefined;
+  if (c.kind === 'roof') return { kind: 'roof', roofId };
   if (c.kind !== 'to') return c;
   const id = ids.get(c.key);
   return id ? { kind: 'element', elementId: id } : { kind: 'vertical' };
@@ -38,8 +39,8 @@ function toBeam(
   old?: Beam,
 ): Beam {
   const rel = (p: P3): BeamPoint => ({ x: r2(p.x), y: r2(p.y), z: r2(p.z - storey.elevation) });
-  const startCut = cutOf(spec.startCut, ids);
-  const endCut = cutOf(spec.endCut, ids);
+  const startCut = cutOf(spec.startCut, ids, frame.roofId);
+  const endCut = cutOf(spec.endCut, ids, frame.roofId);
   const { startCut: _s, endCut: _e, ...base } = old ?? ({} as Partial<Beam>);
   return {
     ...base,

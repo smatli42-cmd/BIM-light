@@ -45,7 +45,7 @@ describe('rozhodnutí 11 / krovy: generátor krovu S4b', () => {
     expect(p.map((x) => x.id).filter((x) => x.startsWith('g'))).toEqual(['g0', 'g1']);
   });
 
-  it('rozhodnutí 11 / krovy: sedlová – pozednice, vrcholová vaznice, krokve okap → hřeben se svislými řezy', () => {
+  it('rozhodnutí 11 / krovy: sedlová – pozednice, vrcholová vaznice, krokve okap → hřeben zakončené podle střechy', () => {
     const c = roof('gable');
     c.ai.call('roofFrame.create', { roofId: c.roofId, collars: false });
     const plates = c.beams('wallplate');
@@ -58,7 +58,7 @@ describe('rozhodnutí 11 / krovy: generátor krovu S4b', () => {
     // Krokve 100/200 (nosná vrstva 200): 2 roviny × (11 polí + 1 + 2 v přesahu štítu).
     expect(must(rafters[0]).typeName).toBe('100/200 C24');
     expect(rafters).toHaveLength(2 * 14);
-    expect(rafters.every((r) => r.startCut?.kind === 'vertical' && r.endCut?.kind === 'vertical')).toBe(true);
+    expect(rafters.every((r) => r.startCut?.kind === 'roof' && r.endCut?.kind === 'roof')).toBe(true);
     const low = must(rafters.find((r) => Math.abs(r.start.y + 500) < 1));
     expect(low.start.z).toBe(100);
     expect(low.end).toMatchObject({ y: 4000, z: 4600 });

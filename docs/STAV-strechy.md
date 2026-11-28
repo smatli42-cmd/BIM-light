@@ -12,8 +12,8 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
   (nastavení po částech, `removed` = smazané části). Z `roofGeometry`: **pozednice** po ref. čáře okapových
   hran (horní líc = ref. čára, vnější líc na ref. čáře + odsazení; u pultu i na vyšší zdi), **krokve**
   v každé rovině po spádnici (krajní nad rohy ref. čáry bokem na líci zdi, mezi nimi rovnoměrně, rozteč nejvýš
-  zadaná, za rohy týž krok; u štítu krajní krokev v přesahu), spodní líc = ref. rovina, svislé řezy u okapu
-  a hřebene; **námětky** končí na boku nárožní / úžlabní krokve (zakončení „k prvku“); **vrcholová vaznice**
+  zadaná, za rohy týž krok; u štítu krajní krokev v přesahu), spodní líc = ref. rovina, konce **podle střechy**
+  (okap podle úhlu okapu, hřeben a štít – zakončení `roof` ze S4a); **námětky** končí na boku nárožní / úžlabní krokve (zakončení „k prvku“); **vrcholová vaznice**
   pod každým hřebenem (horní líc = ref. rovina na hřebeni); **nárožní a úžlabní krokve** po čarách střechy;
   **kleštiny** (párové po bocích krokví) nebo **vazný trám** v ose ve výšce osy k podlaží, konce na horním líci
   krokví seříznuté rovnoběžně se střechou. Výměny: záložka připravená, otvory ve střeše nejsou.
@@ -280,7 +280,8 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
   typ, R1 → 100/200; jinak 80/160) – krokve vyplní nosnou vrstvu s izolací. Rozteč = **největší**, délka mezi
   krajními krokvemi (bokem na líci zdi) se dělí rovnoměrně (tesařská praxe). Jeden krov na střechu. Vaznice
   horním lícem na ref. rovině v ose hřebene a pozednice horním lícem na ref. čáře – krokve se „osedlají“ (malý
-  průnik těles, spoje se nemodelují). Nárožní krokev spodním lícem na čáře nároží (jako ruční trám S4a).
+  průnik těles, spoje se nemodelují). Nárožní krokev spodním lícem na čáře nároží (jako ruční trám S4a), konce svisle (zakončení „podle střechy“
+  by u nároží mohlo vzít rovinu sousedního nároží).
   Kleštiny výchozí v 55 % výšky ref. čára → hřeben; výška je osa kleštiny. Pozednice v rohu se překrývají
   (přeplátování), objem ve výkazu se počítá dvakrát v rohu. Bez nárožních krokví končí námětky svisle v nároží.
   Smazaný vygenerovaný trám si generátor pamatuje; „Vrátit vše generátoru“ obnoví smazané i zamčené.

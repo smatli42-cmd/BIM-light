@@ -2,7 +2,7 @@
 // rohy referenční čáry (bokem na líci zdi), délka mezi nimi se dělí rovnoměrně (rozteč nejvýš zadaná).
 // Za rohy pokračuje stejný krok (úžlabí, nároží); u štítu je místo toho krajní krokev v přesahu.
 // Přímka se ořízne obrysem roviny: dole okap (nebo úžlabí), nahoře hřeben (nebo nároží / štít pultu).
-// Krokev končí svisle (olovnicový řez); námětek u nároží / úžlabí končí na boku nárožní krokve.
+// Krokev končí „podle střechy“ (okap podle úhlu okapu, hřeben a štít svisle – beam/roof-cut.ts); námětek u nároží / úžlabí končí na boku nárožní krokve.
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { RoofLine } from '../roof/lines.ts';
@@ -12,7 +12,7 @@ import {
   distToSegment,
   lineKey,
   section,
-  VERTICAL,
+  BY_ROOF,
   type CutSpec,
   type FrameCtx,
   type MemberSpec,
@@ -94,7 +94,7 @@ interface End {
 /** Konec u nároží / úžlabí: posun na bok nárožní krokve (do roviny krokve). */
 function sideEnd(ctx: FrameCtx, e: EdgeLine, s: number, t: number, inner: number, l: RoofLine): End {
   const prefix = l.kind === 'hip' ? 'h' : 'v';
-  if (!ctx.s.hips) return { t, cut: VERTICAL, line: l };
+  if (!ctx.s.hips) return { t, cut: BY_ROOF, line: l };
   const len = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) || 1;
   const u = { x: (l.b.x - l.a.x) / len, y: (l.b.y - l.a.y) / len };
   const m0 = { x: -u.y, y: u.x };
@@ -103,16 +103,16 @@ function sideEnd(ctx: FrameCtx, e: EdgeLine, s: number, t: number, inner: number
   const half = section(ctx, ctx.s.hipTypeId).width / 2;
   const a = { x: l.a.x + m0.x * sign * half, y: l.a.y + m0.y * sign * half };
   const du = dot(e.d, u);
-  if (Math.abs(du) < 1e-6) return { t, cut: VERTICAL, line: l };
+  if (Math.abs(du) < 1e-6) return { t, cut: BY_ROOF, line: l };
   const p = { x: a.x + (u.x * (s - dot(e.d, a))) / du, y: a.y + (u.y * (s - dot(e.d, a))) / du };
   return { t: dot(e.n, p), cut: { kind: 'to', key: lineKey(prefix, l) }, line: l };
 }
 
 function endOf(ctx: FrameCtx, i: number, e: EdgeLine, s: number, c: Crossing, other: number): End {
-  if (c.bound.kind !== 'plane') return { t: c.t, cut: VERTICAL };
+  if (c.bound.kind !== 'plane') return { t: c.t, cut: BY_ROOF };
   const l = lineBetween(ctx, i, c.bound.plane, at(e, s, c.t));
   if (!l || l.kind === 'ridge' || l.kind === 'eave' || l.kind === 'gable')
-    return { t: c.t, cut: VERTICAL, line: l };
+    return { t: c.t, cut: BY_ROOF, line: l };
   return sideEnd(ctx, e, s, c.t, other, l);
 }
 

@@ -1,7 +1,8 @@
 // Všechny trámy generátoru krovu z rovin střechy (S4b): pozednice po referenční čáře okapových hran
 // (horní líc = ref. čára, vnější líc na ref. čáře nebo odsazený dovnitř; u pultu i na vyšší zdi),
 // vrcholová vaznice pod každým hřebenem (horní líc = ref. rovina na hřebeni, krokve se osedlají),
-// nárožní a úžlabní krokve po čarách střechy (spodní líc na ref. rovině, svislé řezy), krokve a námětky
+// nárožní a úžlabní krokve po čarách střechy (spodní líc na ref. rovině, svislé řezy – „podle střechy“ by
+// u nároží našlo rovinu jiného nároží), krokve a námětky
 // (rafters.ts), kleštiny / vazné trámy (collars.ts). Výměny čekají na otvory ve střeše.
 import { dot } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';

@@ -16,6 +16,8 @@ export interface P3 {
 
 export type CutSpec =
   | { readonly kind: 'vertical' }
+  /** Podle střechy (okap podle úhlu okapu, štít, hřeben, nároží – nejbližší hrana; beam/roof-cut.ts). */
+  | { readonly kind: 'roof' }
   | { readonly kind: 'angle'; readonly angle: number }
   | { readonly kind: 'to'; readonly key: string };
 
@@ -40,6 +42,7 @@ export interface FrameCtx {
 }
 
 export const VERTICAL: CutSpec = { kind: 'vertical' };
+export const BY_ROOF: CutSpec = { kind: 'roof' };
 
 export function section(ctx: FrameCtx, typeId: string): { width: number; height: number } {
   const t = ctx.model.beamTypes[typeId];
