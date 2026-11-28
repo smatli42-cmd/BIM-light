@@ -84,6 +84,17 @@ function squareBox(model: Model, b: Beam, ext = 0): Vec3[][] {
   return boxFaces(ring(sub3(axis.a, e), f, r), ring(add3(axis.b, e), f, r));
 }
 
+/** Roviny líců prvku (trám bez zakončení, deska) pro „k prvku“ a nástroj Spojit. */
+export const elementPlanes = (model: Model, id: string) => modelPlanes(model, (o) => squareBox(model, o))(id);
+
+/** Rovina řezu konce trámu (bod, kde osa protne řez, a normála ven). */
+export function beamEndPlane(model: Model, b: Beam, end: 'start' | 'end') {
+  const axis = beamAxis(model, b);
+  const frame = beamFrame(axis.a, axis.b, b.rotation);
+  const planesOf = modelPlanes(model, (o) => squareBox(model, o));
+  return endPlane(b, end, end === 'start' ? axis.a : axis.b, frame, planesOf, model);
+}
+
 export function beamSolid(model: Model, b: Beam): BeamSolid {
   const axis = beamAxis(model, b);
   const { width, height } = beamSection(model, b);
@@ -93,7 +104,10 @@ export function beamSolid(model: Model, b: Beam): BeamSolid {
   if ((!b.startCut || b.startCut.kind === 'square') && (!b.endCut || b.endCut.kind === 'square'))
     return { startRing, endRing, faces: boxFaces(startRing, endRing), frame, axis };
   const planesOf = modelPlanes(model, (o) => squareBox(model, o));
-  const planes = [endPlane(b, 'start', axis.a, frame, planesOf), endPlane(b, 'end', axis.b, frame, planesOf)];
+  const planes = [
+    endPlane(b, 'start', axis.a, frame, planesOf, model),
+    endPlane(b, 'end', axis.b, frame, planesOf, model),
+  ];
   // Kvádr prodloužený za konce tak, aby ho rovina řezu (i šikmá nebo k prvku dál) celý protnula.
   const reach = planes.map((pl, i) => {
     const p0 = i ? axis.b : axis.a;

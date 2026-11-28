@@ -30,6 +30,9 @@ import {
   VECTOR3_SCHEMA,
 } from './shared.ts';
 
+/** Zakončení, která jsou vztahem k jinému prvku (posun konce rukou je zruší). */
+const RELATIONAL: readonly string[] = ['element', 'roof', 'roofPlane', 'miter'];
+
 export interface BeamUpdateParams {
   beamIds: string[];
   typeId?: string;
@@ -157,7 +160,8 @@ export const beamMoveEnd = defineCommand<{
   label: 'Posunout konec trámu',
   description:
     'Posune jeden konec osy trámu (úchop): end = start / end, point = nový bod {x, y, z?} v mm (bez z ' +
-    'zůstane výška konce; z nad podlažím). Druhý konec stojí (pravidla interakce: pohne se uchopený konec).',
+    'zůstane výška konce; z nad podlažím). Druhý konec stojí (pravidla interakce: pohne se uchopený konec). ' +
+    'Zakončení konce k prvku / ke střeše / pokos se tím zruší.',
   group: 'Krov',
   params: S.object(
     { beamId: S.id, end: S.enumOf(['start', 'end'], 'který konec osy'), point: VECTOR3_SCHEMA },
@@ -166,7 +170,11 @@ export const beamMoveEnd = defineCommand<{
   run(model, p) {
     const b = beamOf(model, p.beamId);
     const q = point3({ ...p.point, z: p.point.z ?? b[p.end].z });
-    const next = { ...b, [p.end]: q };
+    // Ruční posun konce zruší vazbu konce (k prvku, ke střeše, pokos) – konec je pak tam, kam ho uživatel dal.
+    const cutKey = p.end === 'start' ? 'startCut' : 'endCut';
+    const { [cutKey]: _old, ...rest } = b;
+    const keep = !_old || !RELATIONAL.includes(_old.kind);
+    const next = { ...(keep ? b : rest), [p.end]: q } as Beam;
     checkAxis(next.start, next.end);
     return { model: putElements(model, [lockIfGenerated(next)]) };
   },

@@ -87,7 +87,18 @@ export type BeamEndCut =
   | { readonly kind: 'vertical' }
   | { readonly kind: 'horizontal' }
   | { readonly kind: 'angle'; readonly angle: number }
-  | { readonly kind: 'element'; readonly elementId: Id };
+  | {
+      readonly kind: 'element';
+      readonly elementId: Id;
+      /** Ke kterému líci: nejbližšímu (výchozí) nebo vzdálenějšímu (trám prochází přes druhý – tupý spoj). */
+      readonly side?: 'near' | 'far';
+    }
+  /** Podle střechy: okap (řez podle úhlu okapu střechy), štít, hřeben, nároží, úžlabí – nejbližší hrana. */
+  | { readonly kind: 'roof'; readonly roofId: Id }
+  /** K rovině střechy (spodní líc krokví = referenční rovina) – sloupek, pásek. */
+  | { readonly kind: 'roofPlane'; readonly roofId: Id }
+  /** Pokos do rohu s jiným trámem: rovina v ose úhlu obou os (Spojit prvky – do rohu). */
+  | { readonly kind: 'miter'; readonly elementId: Id };
 export type BeamEndCutKind = BeamEndCut['kind'];
 export const BEAM_END_CUTS: readonly BeamEndCutKind[] = [
   'square',
@@ -95,6 +106,9 @@ export const BEAM_END_CUTS: readonly BeamEndCutKind[] = [
   'horizontal',
   'angle',
   'element',
+  'roof',
+  'roofPlane',
+  'miter',
 ];
 export const BEAM_END_CUT_NAMES: Readonly<Record<BeamEndCutKind, string>> = {
   square: 'kolmo k ose',
@@ -102,6 +116,9 @@ export const BEAM_END_CUT_NAMES: Readonly<Record<BeamEndCutKind, string>> = {
   horizontal: 'vodorovně',
   angle: 'pod úhlem',
   element: 'oříznout k prvku',
+  roof: 'podle střechy',
+  roofPlane: 'k rovině střechy',
+  miter: 'pokos do rohu',
 };
 
 /** Výchozí zarovnání osy při kreslení podle role: krokve po spodním líci (leží na vaznicích, kreslí se

@@ -18,10 +18,13 @@ export const END_CUT_SCHEMA: JsonSchema = S.object(
   {
     kind: S.enumOf(
       BEAM_END_CUTS,
-      'square = kolmo k ose, vertical = svisle, horizontal = vodorovně, angle = pod úhlem, element = oříznout k líci trámu / desky',
+      'square = kolmo k ose, vertical = svisle, horizontal = vodorovně, angle = pod úhlem, element = oříznout k líci trámu / desky, ' +
+        'roof = podle střechy roofId (okap, štít, hřeben, nároží), roofPlane = k rovině střechy, miter = pokos s trámem elementId',
     ),
     angle: S.number('úhel od kolmého řezu (°, jen angle, −80…80)'),
     elementId: S.id,
+    roofId: S.id,
+    side: S.enumOf(['near', 'far'], 'element: k bližšímu / vzdálenějšímu líci (tupý spoj – prochází)'),
   },
   ['kind'],
 );
@@ -36,7 +39,16 @@ export function checkCut(m: Model, b: Pick<Beam, 'id'>, c: BeamEndCut): BeamEndC
     const el = m.elements[c.elementId];
     if (!el || (el.category !== 'beam' && el.category !== 'slab') || el.id === b.id)
       fail('invalid', 'Oříznout jde jen k jinému trámu nebo k desce');
-    return { kind: 'element', elementId: c.elementId };
+    return { kind: 'element', elementId: c.elementId, ...(c.side === 'far' && { side: 'far' as const }) };
+  }
+  if (c.kind === 'roof' || c.kind === 'roofPlane') {
+    if (m.elements[c.roofId]?.category !== 'roof') fail('invalid', `Střecha ${c.roofId} neexistuje`);
+    return { kind: c.kind, roofId: c.roofId };
+  }
+  if (c.kind === 'miter') {
+    if (m.elements[c.elementId]?.category !== 'beam' || c.elementId === b.id)
+      fail('invalid', 'Pokos jde jen s jiným trámem');
+    return { kind: 'miter', elementId: c.elementId };
   }
   return { kind: c.kind };
 }

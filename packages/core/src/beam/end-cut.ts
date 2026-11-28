@@ -5,6 +5,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Beam } from './types.ts';
+import { miterPlane, roofEdgePlanes, roofPlanePlanes } from './roof-cut.ts';
 import { add3, capPolygon, clipPoly, cross3, dot3, len3, mul3, norm3, sub3, type Plane } from './vec3.ts';
 
 export interface CutFrame {
@@ -62,7 +63,14 @@ export function modelPlanes(model: Model, boxOf: (b: Beam) => Vec3[][]): PlanesO
 }
 
 /** Rovina řezu konce (normála ven z tělesa). */
-export function endPlane(b: Beam, end: 'start' | 'end', p0: Vec3, f: CutFrame, planesOf: PlanesOf): Plane {
+export function endPlane(
+  b: Beam,
+  end: 'start' | 'end',
+  p0: Vec3,
+  f: CutFrame,
+  planesOf: PlanesOf,
+  model?: Model,
+): Plane {
   const cut = end === 'start' ? b.startCut : b.endCut;
   const out = end === 'start' ? mul3(f.a, -1) : f.a;
   const square = { p: p0, n: out };
@@ -75,7 +83,30 @@ export function endPlane(b: Beam, end: 'start' | 'end', p0: Vec3, f: CutFrame, p
     return Math.abs(out.z) < 1e-3 ? square : { p: p0, n: { x: 0, y: 0, z: Math.sign(out.z) } };
   if (cut.kind === 'angle')
     return { p: p0, n: norm3(rotateAbout(out, f.left, Math.max(-80, Math.min(80, cut.angle)))) };
-  return toElement(p0, out, planesOf(cut.elementId)) ?? square;
+  if (cut.kind === 'roof' || cut.kind === 'roofPlane') {
+    if (!model) return square;
+    const pls = cut.kind === 'roof' ? roofEdgePlanes(model, cut.roofId) : roofPlanePlanes(model, cut.roofId);
+    return toElement(p0, out, pls) ?? square;
+  }
+  if (cut.kind === 'miter') return (model && miterPlane(model, p0, out, cut.elementId)) ?? square;
+  const pls = planesOf(cut.elementId);
+  return (cut.side === 'far' ? toFar(p0, out, pls) : toElement(p0, out, pls)) ?? square;
+}
+
+/** Vzdálenější líc prvku (tupý spoj: procházející trám jde přes druhý až k jeho vnějšímu líci). */
+function toFar(p0: Vec3, out: Vec3, planes: readonly Plane[]): Plane | null {
+  let best: Plane | null = null;
+  let bestT = -Infinity;
+  for (const pl of planes) {
+    const dn = dot3(out, pl.n);
+    if (Math.abs(dn) < 0.1) continue;
+    const t = dot3(sub3(pl.p, p0), pl.n) / dn;
+    if (Math.abs(t) < 3000 && t > bestT) {
+      bestT = t;
+      best = { p: add3(p0, mul3(out, t)), n: mul3(pl.n, Math.sign(dn)) };
+    }
+  }
+  return best;
 }
 
 /** Stěny kvádru mezi dvěma prstenci průřezu (2 čela + 4 boky). */

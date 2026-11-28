@@ -2,7 +2,8 @@
 // jako kresba, 3D, IFC a výkaz) a typy trámů s počtem použití.
 import { S } from '../commands/schema.ts';
 import { beamCutLength, beamLength, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
-import { allBeams, beamTypeUsage } from '../beam/queries.ts';
+import { allBeams, beamTypeUsage, findBeam } from '../beam/queries.ts';
+import { beamEnds } from '../commands/beam/join.ts';
 import { BEAM_IFC, BEAM_ROLE_NAMES, BEAM_ROLES, type BeamRole } from '../beam/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
@@ -118,5 +119,19 @@ export const sectionSnapPoint = defineQuery<
     const s = m.sections[p.sectionId] ?? fail('not-found', `Řez ${p.sectionId} neexistuje`);
     const r = resolveSectionSnap(sectionSnapEdges(m, s), { x: p.u, y: p.z }, p.tolerance ?? 50);
     return { u: r1(r.point.x), z: r1(r.point.y), label: r.label, snapped: r.snapped };
+  },
+});
+
+export const beamEndsQuery = defineQuery<{ beamId: string }, unknown>({
+  name: 'beam.ends',
+  label: 'Konce trámu',
+  description:
+    'Konce trámu po zakončení: u začátku i konce druh zakončení (cut) a bod, kde osa protne rovinu řezu ' +
+    '{x, y, z} (z nad podlažím, mm) – kde trám skutečně končí (u okapu, hřebene, u líce druhého prvku).',
+  group: 'Krov',
+  params: S.object({ beamId: S.id }, ['beamId']),
+  run: (m: Model, p) => {
+    const b = findBeam(m, p.beamId) ?? fail('not-found', `Trám ${p.beamId} neexistuje`);
+    return beamEnds(m, b);
   },
 });
