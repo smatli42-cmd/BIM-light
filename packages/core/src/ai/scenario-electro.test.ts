@@ -9,6 +9,7 @@ interface TypeRow {
   defaultHeight: number | null;
   ifcClass: string;
   groupName: string;
+  groupColor: string;
   used: number;
 }
 interface Row {
@@ -68,5 +69,15 @@ describe('AI scénář: elektro značky', () => {
     // Výška zpět na výchozí: popisek výšky zmizí.
     c.ai.call('electro.update', { elementId: z1, height: null });
     expect(row(z1)).toMatchObject({ height: 300, heightLabel: null });
+  });
+
+  it('rozhodnutí uživatele 2026-11-28 / elektro barvy: AI vidí barvu skupiny, každá skupina má jinou', () => {
+    const c = start();
+    const types = c.ai.call<TypeRow[]>('electroType.list');
+    const colors = new Map(types.map((t) => [t.groupName, t.groupColor]));
+    expect(colors.size).toBe(7);
+    expect(new Set(colors.values()).size).toBe(7);
+    expect(colors.get('Data')).not.toBe(colors.get('Zabezpečení a požár'));
+    expect(colors.get('Silnoproud')).not.toBe(colors.get('Řízení a signalizace'));
   });
 });

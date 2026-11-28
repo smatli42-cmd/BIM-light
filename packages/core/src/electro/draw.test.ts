@@ -110,7 +110,7 @@ describe('koncepce 3 Elektro: značka v půdorysu', () => {
 });
 
 describe('koncepce 4, základ 11: grafika elektro prvků', () => {
-  it('barva skupiny legendy je výchozí grafika (patro 1): zásuvka červeně, spínač oranžově, data tyrkysově (legenda uživatele)', () => {
+  it('barva skupiny legendy je výchozí grafika (patro 1): zásuvka červeně, spínač oranžově, data modře (legenda uživatele, odstín dat rozhodnutí uživatele 2026-11-28)', () => {
     const f = electroFixture();
     const stroke = (type: string) => {
       const [id] = f.run('electro.create', { typeId: T(type), wallId: f.wallId, offset: 500 });
@@ -119,18 +119,18 @@ describe('koncepce 4, základ 11: grafika elektro prvků', () => {
     };
     expect(stroke('socket')).toMatchObject({ color: '#f03d3d', pen: 2 });
     expect(stroke('switch1')?.color).toBe('#ffa84d');
-    expect(stroke('data')?.color).toBe('#21b8cf');
+    expect(stroke('data')?.color).toBe('#1f73c7');
     const el = Object.values(f.model.electroElements)[0];
     const view = f.model.views[f.viewId];
     const why = el && view && resolveGraphics(f.model.display, view, electroFacts(f.model, el)).why;
     expect(why && why.lineColor.source).toBe('skupina Silnoproud');
   });
 
-  it('rámeček: každý slot má barvu své skupiny – zásuvky červeně, datová tyrkysově, anténní fialově (legenda uživatele)', () => {
+  it('rámeček: každý slot má barvu své skupiny – zásuvky červeně, datová modře, anténní fialově (legenda uživatele)', () => {
     const f = electroFixture();
     const id = onWall(f, { slots: ['socket', 'data', 'tv'] });
     const colors = primitivesOf(f, id).flatMap((p) => (p.kind === 'line' ? [p.stroke.color] : []));
-    expect(new Set(colors)).toEqual(new Set(['#f03d3d', '#21b8cf', '#5e3dc2']));
+    expect(new Set(colors)).toEqual(new Set(['#f03d3d', '#1f73c7', '#5e3dc2']));
   });
 
   it('styl Elektro: stavba šedě bez šraf (pravidlo „Elektro – stavba šedě“), elektro barevně', () => {

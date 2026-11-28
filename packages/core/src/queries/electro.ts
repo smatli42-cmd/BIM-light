@@ -78,7 +78,7 @@ export const electroTypeList = defineQuery<
   label: 'Elektro typy',
   description:
     'Typy elektro značek projektu (knihovna ČSN EN 60617 + vlastní): id, název, popis, druh (device / equipment / ' +
-    'light / board), skupina legendy, třída IFC, osazení, výchozí výška (null = strop), značka, rozměry rozvaděče ' +
+    'light / board), skupina legendy a její barva (groupColor), třída IFC, osazení, výchozí výška (null = strop), značka, rozměry rozvaděče ' +
     'a počet prvků daného typu.',
   group: 'Elektro',
   params: S.object({}, []),
@@ -89,6 +89,7 @@ export const electroTypeList = defineQuery<
       ...t,
       used: used.get(t.id) ?? 0,
       groupName: m.electroGroups[t.groupId]?.name ?? '',
+      groupColor: m.electroGroups[t.groupId]?.color ?? '',
     }));
   },
 });

@@ -26,7 +26,7 @@ function cell(c: SampleContext, key: string, x: number, y: number, mark: string)
  * Tabulka pod místností v pořadí a skupinách legendy uživatele (vizuální porovnání s legendou z Corelu);
  * typy, které v legendě nejsou, ve druhém sloupci.
  */
-function table(c: SampleContext) {
+export function electroTable(c: SampleContext) {
   let y = -2500;
   let group = '';
   for (const [key, text] of LEGEND_ROWS) {
@@ -42,7 +42,7 @@ function table(c: SampleContext) {
   );
 }
 
-function room(c: SampleContext) {
+export function electroRoom(c: SampleContext) {
   rect(c, 'Zdivo 300', 6000, 4000);
   c.run('room.create', { storeyId: c.storeyId, point: vec(3000, 2000), name: 'Kuchyně a jídelna' });
   onWall(c, 'socket2-1150', vec(1500, 3900), { mark: 'Z1' });
@@ -68,7 +68,7 @@ export const ELECTRO_SCENES: readonly Sample[] = [
     date: '2026-11-27',
     description:
       'Pohled je ve stylu Elektro (přepínač nahoře): stavba šedě, značky barevně po skupinách (zásuvky ' +
-      'červeně, spínače a svítidla oranžově, data a zabezpečení tyrkysově, TV fialově, stínění zeleně). Dole tabulka všech ' +
+      'červeně, spínače a svítidla oranžově, data modře, zabezpečení tyrkysově, řízení vínově, TV fialově, stínění zeleně). Dole tabulka všech ' +
       '44 typů: vlevo v pořadí a skupinách legendy uživatele (tvary z legendy, k porovnání), vpravo typy mimo legendu. V místnosti: dvojzásuvky nad linkou (výška se nepíše – je ' +
       'výchozí), obyčejná dvojzásuvka zvednutá na +1150 (popisek výšky), rámeček Z2, D1, T1 se 4 sloty, ' +
       'spínače, svítidla, rozvaděč RH ve skutečné velikosti, termostat odsazený s odkazovou čarou. Zkus: ' +
@@ -76,8 +76,8 @@ export const ELECTRO_SCENES: readonly Sample[] = [
       'posunout nebo ztlustit stěnu – značky jdou s ní. Vkládání myší přijde v dalším kroku.',
     build(c) {
       electroView(c);
-      room(c);
-      table(c);
+      electroRoom(c);
+      electroTable(c);
     },
   },
 ];
