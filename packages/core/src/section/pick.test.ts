@@ -5,6 +5,7 @@ import { fixture, type Fixture } from '../testing/fixture.ts';
 import { sectionPickAt, sectionPickBox, sectionShapes } from './pick.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { Section } from './types.ts';
+import type { Vec2 } from '../geometry/index.ts';
 
 const v = (x: number, y: number) => ({ x, y });
 
@@ -58,7 +59,11 @@ describe('pravidla-interakce / Výběr v okně řezu (pokyn uživatele 2026-11-2
     for (const key of ['dum']) {
       const m = buildSample(findSample(key)!, sequentialIds());
       for (const s of Object.values(m.sections)) {
-        const walls = sectionShapes(m, s).filter((x) => x.category === 'wall' && x.depth < 0);
+        const shapes = sectionShapes(m, s);
+        const walls = shapes.filter((x) => x.category === 'wall' && x.depth < 0);
+        // Proříznutý trám (pozednice krovu na zdi) má při výběru přednost (STAV-strechy, výběr v řezu).
+        const beams = shapes.filter((x) => x.category === 'beam' && x.depth < 0).flatMap((x) => x.shapes);
+        const inBeam = (q: Vec2) => beams.some((b) => pointInPolygon(q, b.outer));
         for (const w of walls)
           for (const sh of w.shapes) {
             const xs = sh.outer.map((q) => q.x);
@@ -67,7 +72,8 @@ describe('pravidla-interakce / Výběr v okně řezu (pokyn uživatele 2026-11-2
             for (const fy of [0.15, 0.5, 0.85])
               for (const fx of [0.25, 0.5, 0.75]) {
                 const q = v(x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy);
-                if (!pointInPolygon(q, sh.outer) || sh.holes.some((h) => pointInPolygon(q, h))) continue;
+                if (!pointInPolygon(q, sh.outer) || sh.holes.some((h) => pointInPolygon(q, h)) || inBeam(q))
+                  continue;
                 expect([key, s.name, sectionPickAt(m, s, q, 20)[0]]).toEqual([key, s.name, w.id]);
               }
           }
