@@ -6,8 +6,11 @@ import {
   type BeamHAlign,
   type BeamPoint,
   type BeamRole,
+  type BeamEndCut,
   type BeamVAlign,
 } from '../../beam/types.ts';
+import type { Model } from '../../model/types.ts';
+import { checkCut, END_CUT_SCHEMA, realign } from './align.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { S } from '../schema.ts';
@@ -37,12 +40,20 @@ export interface BeamUpdateParams {
   vAlign?: BeamVAlign;
   hAlign?: BeamHAlign;
   status?: Status;
+  startCut?: BeamEndCut;
+  endCut?: BeamEndCut;
+  /** Změna zarovnání: true = osa stojí a těleso se posune; výchozí = těleso stojí, posune se osa. */
+  keepAxis?: boolean;
 }
 
-function updated(b: Beam, p: BeamUpdateParams): Beam {
-  const role = p.role ?? b.role;
+function updated(m: Model, old: Beam, p: BeamUpdateParams): Beam {
+  const role = p.role ?? old.role;
+  const aligned = (p.vAlign || p.hAlign) && !p.keepAxis && !p.start && !p.end;
+  const b = aligned ? realign(m, old, p.vAlign ?? old.vAlign, p.hAlign ?? old.hAlign) : old;
   const next: Beam = {
     ...b,
+    ...(p.startCut && { startCut: checkCut(m, b, p.startCut) }),
+    ...(p.endCut && { endCut: checkCut(m, b, p.endCut) }),
     ...(p.typeId !== undefined && { typeId: p.typeId }),
     role,
     ifcClass: BEAM_IFC[role].ifcClass,
@@ -62,7 +73,9 @@ export const beamUpdate = defineCommand<BeamUpdateParams>({
   label: 'Upravit trám',
   description:
     'Změní vybrané trámy: typ (průřez), roli, body osy start / end {x, y, z} (z nad podlažím; jen u jednoho ' +
-    'trámu), natočení, zarovnání osy v průřezu, stav. Ručně upravený trám z generátoru se zamkne.',
+    'trámu), natočení, zarovnání osy v průřezu (těleso zůstane, posune se osa; keepAxis = naopak), stav, ' +
+    'zakončení konců startCut / endCut ({kind: square | vertical | horizontal | angle + angle | element + ' +
+    'elementId trámu nebo desky}). Ručně upravený trám z generátoru se zamkne.',
   group: 'Krov',
   params: S.object(
     {
@@ -75,6 +88,9 @@ export const beamUpdate = defineCommand<BeamUpdateParams>({
       vAlign: V_ALIGN_SCHEMA,
       hAlign: H_ALIGN_SCHEMA,
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
+      startCut: END_CUT_SCHEMA,
+      endCut: END_CUT_SCHEMA,
+      keepAxis: { type: 'boolean', description: 'změna zarovnání: osa stojí, těleso se posune' },
     },
     ['beamIds'],
   ),
@@ -84,7 +100,7 @@ export const beamUpdate = defineCommand<BeamUpdateParams>({
     return {
       model: putElements(
         model,
-        p.beamIds.map((id) => updated(beamOf(model, id), p)),
+        p.beamIds.map((id) => updated(model, beamOf(model, id), p)),
       ),
     };
   },

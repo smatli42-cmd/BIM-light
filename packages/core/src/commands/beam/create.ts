@@ -7,8 +7,10 @@ import {
   type BeamHAlign,
   type BeamPoint,
   type BeamRole,
+  type BeamEndCut,
   type BeamVAlign,
 } from '../../beam/types.ts';
+import { checkCut, END_CUT_SCHEMA } from './align.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { storeyOf } from '../lookup.ts';
@@ -34,6 +36,8 @@ export interface BeamCreateParams {
   vAlign?: BeamVAlign;
   hAlign?: BeamHAlign;
   status?: Status;
+  startCut?: BeamEndCut;
+  endCut?: BeamEndCut;
 }
 
 export const beamCreate = defineCommand<BeamCreateParams>({
@@ -44,7 +48,8 @@ export const beamCreate = defineCommand<BeamCreateParams>({
     'úrovní podlaží storeyId. typeId = typ trámu (průřez + materiál, dotaz beamType.list); bez něj výchozí ' +
     'průřez role. role určuje třídu IFC (sloupek = IfcColumn, obecný = IfcBeam, ostatní IfcMember). ' +
     'rotation = natočení průřezu kolem osy (°), vAlign / hAlign = kde leží osa v průřezu (výchozí střed). ' +
-    'status = stávající / bourání / nový (zaměřený krov = existing).',
+    'status = stávající / bourání / nový (zaměřený krov = existing). startCut / endCut = zakončení konců ' +
+    '(square = kolmo, vertical = svisle, horizontal = vodorovně, angle + angle °, element + elementId trámu / desky).',
   group: 'Krov',
   icon: 'beam',
   shortcut: 'J',
@@ -59,6 +64,8 @@ export const beamCreate = defineCommand<BeamCreateParams>({
       vAlign: V_ALIGN_SCHEMA,
       hAlign: H_ALIGN_SCHEMA,
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
+      startCut: END_CUT_SCHEMA,
+      endCut: END_CUT_SCHEMA,
     },
     ['storeyId', 'start', 'end'],
   ),
@@ -84,6 +91,10 @@ export const beamCreate = defineCommand<BeamCreateParams>({
       vAlign: p.vAlign ?? 'center',
       hAlign: p.hAlign ?? 'center',
     };
-    return { model: putElements(model, [beam]), created: [beam.id] };
+    const cuts = {
+      ...(p.startCut && { startCut: checkCut(model, beam, p.startCut) }),
+      ...(p.endCut && { endCut: checkCut(model, beam, p.endCut) }),
+    };
+    return { model: putElements(model, [{ ...beam, ...cuts }]), created: [beam.id] };
   },
 });

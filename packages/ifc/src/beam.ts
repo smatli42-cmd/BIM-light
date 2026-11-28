@@ -1,5 +1,6 @@
 // Trámy krovu v IFC (S4a): krokev, kleština… = IfcMember (RAFTER, COLLAR…), sloupek = IfcColumn, obecný
-// trám = IfcBeam. Tělo = IfcExtrudedAreaSolid z IfcRectangleProfileDef podél osy (místní osa Z = osa trámu,
+// trám = IfcBeam. Tělo = IfcExtrudedAreaSolid z IfcRectangleProfileDef podél osy (se zakončením konců
+// jiným než kolmým IfcFacetedBrep) (místní osa Z = osa trámu,
 // X = levý bok, Y = „nahoru“ průřezu); materiál jako IfcMaterialProfileSet typu (průřez + materiál),
 // u instance IfcMaterialProfileSetUsage. Typ = IfcMemberType / IfcBeamType / IfcColumnType se značkou.
 // Pset_…Common: Reference, Status, LoadBearing.
@@ -13,10 +14,12 @@ import {
   type Id,
   type Model,
   type Status,
+  type Vec3,
 } from '@bim-light/core';
 import { dir3, point3, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { material } from './materials.ts';
+import { convexBrep } from './brep.ts';
 import { bool, en, str, typed, type Raw } from './step.ts';
 
 const STATUS: Record<Status, string> = { existing: 'EXISTING', demolished: 'DEMOLISH', new: 'NEW' };
@@ -78,7 +81,22 @@ function writeType(c: IfcContext, m: Model, b: Beam, mats: Map<Id, Raw>): TypeRe
   return { type, profileSet };
 }
 
-/** Těleso: profil v rovině kolmé k ose, vytažený o délku osy. */
+const isSquare = (b: Beam) =>
+  (!b.startCut || b.startCut.kind === 'square') && (!b.endCut || b.endCut.kind === 'square');
+
+/** Trám se šikmým / svislým zakončením: IfcFacetedBrep ze stěn tělesa (souřadnice podlaží). */
+function brepShape(
+  c: IfcContext,
+  faces: readonly (readonly Vec3[])[],
+  storey: { placement: Raw; elevation: number },
+): { place: Raw; body: Raw } {
+  const local = faces.map((f) => f.map((p) => ({ x: p.x, y: p.y, z: p.z - storey.elevation })));
+  const place = c.w.add('IfcLocalPlacement', [storey.placement, c.origin]);
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), [convexBrep(c, local)]]);
+  return { place, body: c.w.add('IfcProductDefinitionShape', [null, null, [rep]]) };
+}
+
+/** Těleso: profil v rovině kolmé k ose, vytažený o délku osy (kolmé řezy obou konců). */
 function shape(
   c: IfcContext,
   m: Model,
@@ -86,6 +104,7 @@ function shape(
   storey: { placement: Raw; elevation: number },
 ): { place: Raw; body: Raw } {
   const s = beamSolid(m, b);
+  if (!isSquare(b)) return brepShape(c, s.faces, storey);
   const { a, up, left } = s.frame;
   const center = beamVec.mul(
     s.startRing.reduce((p, q) => beamVec.add(p, q), { x: 0, y: 0, z: 0 }),

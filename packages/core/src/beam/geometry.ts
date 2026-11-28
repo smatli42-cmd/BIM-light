@@ -6,18 +6,8 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Beam, BeamType } from './types.ts';
-
-const sub3 = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-const add3 = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
-const mul3 = (a: Vec3, k: number): Vec3 => ({ x: a.x * k, y: a.y * k, z: a.z * k });
-const dot3 = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
-const cross3 = (a: Vec3, b: Vec3): Vec3 => ({
-  x: a.y * b.z - a.z * b.y,
-  y: a.z * b.x - a.x * b.z,
-  z: a.x * b.y - a.y * b.x,
-});
-const len3 = (a: Vec3): number => Math.hypot(a.x, a.y, a.z);
-const norm3 = (a: Vec3): Vec3 => mul3(a, 1 / (len3(a) || 1));
+import { boxFaces, cutFaces, endPlane, modelPlanes } from './end-cut.ts';
+import { add3, clipPoly, convexVolume, cross3, dot3, len3, mul3, norm3, sub3 } from './vec3.ts';
 
 export const beamVec = { sub: sub3, add: add3, mul: mul3, dot: dot3, cross: cross3, len: len3, norm: norm3 };
 
@@ -75,11 +65,23 @@ function ring(p: Vec3, f: BeamFrame, r: ReturnType<typeof sectionRange>): Vec3[]
 }
 
 export interface BeamSolid {
-  /** Rohy průřezu na začátku a na konci (4 + 4). */
+  /** Rohy průřezu na začátku a na konci osy (4 + 4) – bez zakončení. */
   readonly startRing: readonly Vec3[];
   readonly endRing: readonly Vec3[];
+  /** Stěny tělesa po zakončení konců (konvexní mnohoúhelníky). */
+  readonly faces: readonly (readonly Vec3[])[];
   readonly frame: BeamFrame;
   readonly axis: { readonly a: Vec3; readonly b: Vec3 };
+}
+
+/** Kvádr trámu bez zakončení (pro řez „k prvku“ jiného trámu). */
+function squareBox(model: Model, b: Beam, ext = 0): Vec3[][] {
+  const axis = beamAxis(model, b);
+  const { width, height } = beamSection(model, b);
+  const f = beamFrame(axis.a, axis.b, b.rotation);
+  const r = sectionRange(b, width, height);
+  const e = mul3(f.a, ext);
+  return boxFaces(ring(sub3(axis.a, e), f, r), ring(add3(axis.b, e), f, r));
 }
 
 export function beamSolid(model: Model, b: Beam): BeamSolid {
@@ -87,43 +89,33 @@ export function beamSolid(model: Model, b: Beam): BeamSolid {
   const { width, height } = beamSection(model, b);
   const frame = beamFrame(axis.a, axis.b, b.rotation);
   const r = sectionRange(b, width, height);
-  return { startRing: ring(axis.a, frame, r), endRing: ring(axis.b, frame, r), frame, axis };
-}
-
-/** Stěny tělesa jako mnohoúhelníky (2 čela + 4 boky). */
-export function beamFaces(s: BeamSolid): Vec3[][] {
-  const [p, q] = [s.startRing, s.endRing];
-  const sides = [0, 1, 2, 3].map((i) => {
-    const j = (i + 1) % 4;
-    return [p[i] as Vec3, p[j] as Vec3, q[j] as Vec3, q[i] as Vec3];
+  const [startRing, endRing] = [ring(axis.a, frame, r), ring(axis.b, frame, r)];
+  if ((!b.startCut || b.startCut.kind === 'square') && (!b.endCut || b.endCut.kind === 'square'))
+    return { startRing, endRing, faces: boxFaces(startRing, endRing), frame, axis };
+  const planesOf = modelPlanes(model, (o) => squareBox(model, o));
+  const planes = [endPlane(b, 'start', axis.a, frame, planesOf), endPlane(b, 'end', axis.b, frame, planesOf)];
+  // Kvádr prodloužený za konce tak, aby ho rovina řezu (i šikmá nebo k prvku dál) celý protnula.
+  const reach = planes.map((pl, i) => {
+    const p0 = i ? axis.b : axis.a;
+    return len3(sub3(pl.p, p0)) + Math.max(width, height) * 20;
   });
-  return [[...p].reverse(), [...q], ...sides];
+  const ext = (i: number) => mul3(frame.a, reach[i] as number);
+  const box = boxFaces(ring(sub3(axis.a, ext(0)), frame, r), ring(add3(axis.b, ext(1)), frame, r));
+  return { startRing, endRing, faces: cutFaces(box, planes), frame, axis };
 }
 
-/** Trojúhelníky tělesa (3D, IFC). */
+/** Stěny tělesa (po zakončení konců). */
+export const beamFaces = (s: BeamSolid): Vec3[][] => s.faces.map((f) => [...f]);
+
+/** Trojúhelníky tělesa (3D). */
 export function beamTriangles(s: BeamSolid): [Vec3, Vec3, Vec3][] {
-  return beamFaces(s).flatMap((f) => [
-    [f[0], f[1], f[2]] as [Vec3, Vec3, Vec3],
-    [f[0], f[2], f[3]] as [Vec3, Vec3, Vec3],
-  ]);
-}
-
-/** Ořízne mnohoúhelník poloprostorem fn(p) ≥ 0 (Sutherland–Hodgman). */
-function clipPoly(poly: readonly Vec3[], fn: (p: Vec3) => number): Vec3[] {
-  const out: Vec3[] = [];
-  poly.forEach((p, i) => {
-    const q = poly[(i + 1) % poly.length] as Vec3;
-    const [fp, fq] = [fn(p), fn(q)];
-    if (fp >= 0) out.push(p);
-    if (fp >= 0 !== fq >= 0) out.push(add3(p, mul3(sub3(q, p), fp / (fp - fq))));
-  });
-  return out;
+  return s.faces.flatMap((f) => f.slice(1, -1).map((q, i) => [f[0], q, f[i + 2]] as [Vec3, Vec3, Vec3]));
 }
 
 /** Vrcholy části tělesa v průniku poloprostorů fn ≥ 0 (konvexní těleso → stačí oříznout stěny). */
 export function clippedPoints(s: BeamSolid, fns: readonly ((p: Vec3) => number)[]): Vec3[] {
-  return beamFaces(s).flatMap((f) =>
-    fns.reduce<Vec3[]>((poly, fn) => (poly.length ? clipPoly(poly, fn) : poly), f),
+  return s.faces.flatMap((f) =>
+    fns.reduce<Vec3[]>((poly, fn) => (poly.length ? clipPoly(poly, fn) : poly), [...f]),
   );
 }
 
@@ -145,8 +137,14 @@ export function hull2(pts: readonly Vec2[]): Vec2[] {
   return out.length >= 3 ? out : [];
 }
 
-/** Objem trámu (mm³) = průřez × délka osy (rovné řezy čel kolmo k ose). */
+/** Objem trámu (mm³) z tělesa po zakončení konců (kolmé řezy = průřez × délka osy). */
 export function beamVolume(model: Model, b: Beam): number {
-  const { width, height } = beamSection(model, b);
-  return width * height * beamLength(b);
+  return convexVolume(beamSolid(model, b).faces);
+}
+
+/** Délka řeziva (mm): rozsah tělesa podél osy (nejdelší hrana po zakončení konců). */
+export function beamCutLength(model: Model, b: Beam): number {
+  const s = beamSolid(model, b);
+  const t = s.faces.flat().map((p) => dot3(sub3(p, s.axis.a), s.frame.a));
+  return t.length ? Math.max(...t) - Math.min(...t) : beamLength(b);
 }

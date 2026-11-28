@@ -1,6 +1,6 @@
 // Zdroj výkazu „trámy“ (S4a, základ 8): jeden řádek = jeden trám krovu; role, typ (značka, průřez,
-// materiál), délka osy a objem (průřez × délka). Plný kusovník pro tesaře s označením prvků je krok S4d.
-import { beamLength, beamSection, beamVolume } from '../beam/geometry.ts';
+// materiál), délka řeziva a objem tělesa po zakončení konců. Plný kusovník pro tesaře s označením prvků je krok S4d.
+import { beamCutLength, beamSection, beamVolume } from '../beam/geometry.ts';
 import { allBeams } from '../beam/queries.ts';
 import { BEAM_ROLE_NAMES, type Beam } from '../beam/types.ts';
 import type { Model } from '../model/types.ts';
@@ -45,7 +45,7 @@ export const BEAMS_SOURCE: ScheduleSourceDef = {
         storey: m.storeys[b.storeyId]?.name ?? '',
         status: STATUS_LABELS[b.status],
         variant: variantLabel(m, b),
-        length: beamLength(b) / 1000,
+        length: beamCutLength(m, b) / 1000,
         volume: beamVolume(m, b) / 1e9,
         count: 1,
       };

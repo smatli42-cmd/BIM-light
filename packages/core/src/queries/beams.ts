@@ -1,13 +1,14 @@
 // Dotazy na trámy krovu pro AI (S4a): seznam s osou, průřezem, délkou, sklonem a objemem (stejný výpočet
 // jako kresba, 3D, IFC a výkaz) a typy trámů s počtem použití.
 import { S } from '../commands/schema.ts';
-import { beamLength, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
+import { beamCutLength, beamLength, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
 import { allBeams, beamTypeUsage } from '../beam/queries.ts';
 import { BEAM_IFC, BEAM_ROLE_NAMES, BEAM_ROLES, type BeamRole } from '../beam/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 import { sectionToModel } from '../beam/section-points.ts';
 import { fail } from '../commands/types.ts';
+import { resolveSectionSnap, sectionSnapEdges } from '../section/snap.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -16,7 +17,7 @@ export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unkn
   label: 'Trámy',
   description:
     'Trámy krovu: role (a český název), třída IFC, typ (název, značka, průřez šířka × výška mm, materiál), ' +
-    'osa start / end {x, y, z} (z nad podlažím, mm) a absolutní výšky konců (zAbs), délka osy (mm), sklon (°), ' +
+    'osa start / end {x, y, z} (z nad podlažím, mm) a absolutní výšky konců (zAbs), délka osy (mm), délka řeziva po zakončení cutLength, zakončení startCut / endCut, sklon (°), ' +
     'objem (m³), natočení, zarovnání osy, stav, generátor a zámek ruční úpravy. Filtr storeyId, role.',
   group: 'Krov',
   params: S.object({ storeyId: S.id, role: S.enumOf(BEAM_ROLES, 'jen tato role') }, []),
@@ -43,6 +44,9 @@ export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unkn
           startZAbs: r1(b.start.z + e),
           endZAbs: r1(b.end.z + e),
           length: r1(beamLength(b)),
+          cutLength: r1(beamCutLength(m, b)),
+          startCut: b.startCut ?? { kind: 'square' },
+          endCut: b.endCut ?? { kind: 'square' },
           slope: r1(beamSlope(b)),
           volume: Math.round(beamVolume(m, b) / 1e6) / 1000,
           rotation: b.rotation,
@@ -92,5 +96,27 @@ export const sectionModelPoint = defineQuery<{ sectionId: string; u: number; z: 
     const s = m.sections[p.sectionId] ?? fail('not-found', `Řez ${p.sectionId} neexistuje`);
     const q = sectionToModel(m, s, { x: p.u, y: p.z });
     return { x: r1(q.x), y: r1(q.y), z: r1(q.z) };
+  },
+});
+
+export const sectionSnapPoint = defineQuery<
+  { sectionId: string; u: number; z: number; tolerance?: number },
+  unknown
+>({
+  name: 'section.snapPoint',
+  label: 'Přichycení v řezu',
+  description:
+    'Přichytí bod výkresu řezu (u, z v mm) jako myš v okně řezu: roh, střed hrany nebo bod na hraně ' +
+    'řezaného prvku (stěna, deska, vrstvy střechy – i spodní líc nosné vrstvy, trám), úroveň podlaží; ' +
+    'tolerance v mm (výchozí 50). Vrací {u, z, label, snapped}.',
+  group: 'Krov',
+  params: S.object(
+    { sectionId: S.id, u: S.number('mm po výkrese'), z: S.number('výška (mm)'), tolerance: S.number('mm') },
+    ['sectionId', 'u', 'z'],
+  ),
+  run: (m: Model, p) => {
+    const s = m.sections[p.sectionId] ?? fail('not-found', `Řez ${p.sectionId} neexistuje`);
+    const r = resolveSectionSnap(sectionSnapEdges(m, s), { x: p.u, y: p.z }, p.tolerance ?? 50);
+    return { u: r1(r.point.x), z: r1(r.point.y), label: r.label, snapped: r.snapped };
   },
 });

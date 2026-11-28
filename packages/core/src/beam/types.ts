@@ -71,7 +71,53 @@ export interface Beam extends ElementBase {
   readonly rotation: number;
   readonly vAlign: BeamVAlign;
   readonly hAlign: BeamHAlign;
+  /** Zakončení začátku a konce (chybí = kolmo k ose). */
+  readonly startCut?: BeamEndCut;
+  readonly endCut?: BeamEndCut;
 }
+
+/**
+ * Zakončení konce trámu (tesařský řez; Archicad „řez konce“, Revit Cut / Join): kolmo k ose, svisle
+ * (olovnicový řez – krokev u hřebene, okap), vodorovně, pod úhlem od kolmého řezu (°, kolem příčné osy
+ * průřezu), nebo oříznout k líci jiného trámu / k líci desky (sloupek k vaznici a stropu, krokev ke krokvi).
+ * Rovina řezu prochází koncem osy; „k prvku“ trám prodlouží / zkrátí k nejbližšímu líci prvku.
+ */
+export type BeamEndCut =
+  | { readonly kind: 'square' }
+  | { readonly kind: 'vertical' }
+  | { readonly kind: 'horizontal' }
+  | { readonly kind: 'angle'; readonly angle: number }
+  | { readonly kind: 'element'; readonly elementId: Id };
+export type BeamEndCutKind = BeamEndCut['kind'];
+export const BEAM_END_CUTS: readonly BeamEndCutKind[] = [
+  'square',
+  'vertical',
+  'horizontal',
+  'angle',
+  'element',
+];
+export const BEAM_END_CUT_NAMES: Readonly<Record<BeamEndCutKind, string>> = {
+  square: 'kolmo k ose',
+  vertical: 'svisle',
+  horizontal: 'vodorovně',
+  angle: 'pod úhlem',
+  element: 'oříznout k prvku',
+};
+
+/** Výchozí zarovnání osy při kreslení podle role: krokve po spodním líci (leží na vaznicích, kreslí se
+ * po spodní hraně nosné vrstvy střechy), pozednice spodní líc na zdivu, vaznice horní líc pod krokvemi,
+ * ostatní střed. */
+export const DEFAULT_V_ALIGN: Readonly<Record<BeamRole, BeamVAlign>> = {
+  rafter: 'bottom',
+  hip: 'bottom',
+  valley: 'bottom',
+  wallplate: 'bottom',
+  purlin: 'top',
+  post: 'center',
+  collar: 'center',
+  brace: 'center',
+  beam: 'center',
+};
 
 /** Typ trámu = průřez (šířka × výška, mm) + materiál (např. 80/160 C24). */
 export interface BeamType {

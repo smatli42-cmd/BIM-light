@@ -33,7 +33,7 @@ export function beamPlanParts(s: BeamSolid, z: number) {
 
 /** Celý obrys trámu v půdorysu (výběr, úchopy). */
 export const beamPlanOutline = (s: BeamSolid): Vec2[] =>
-  hull2([...s.startRing, ...s.endRing].map((p) => ({ x: p.x, y: p.y })));
+  hull2(s.faces.flat().map((p) => ({ x: p.x, y: p.y })));
 
 function line(b: Beam, points: readonly Vec2[], closed: boolean, stroke: Stroke, role: string): Primitive {
   return { kind: 'line', points, closed, stroke, source: { elementId: b.id, role } };
