@@ -2,7 +2,7 @@
 // střechou (vymyšlený dům 10 × 8 m, sklon 45°, nadezdívka 800). Plné vazby (sloupky, pásky do Y, párové
 // kleštiny) po 3 m, krokve po 1 m – vše jako stávající (zaměření), kopírováno polem. Jen příkazy z registru.
 import type { Sample } from './types.ts';
-import { frame, fullTruss, rafters, sectionAt, TRUSS_X, under } from './krov-frame.ts';
+import { frame, fullTruss, rafters, sectionAt, shell, TRUSS_X, under } from './krov-frame.ts';
 
 const KROV: Sample = {
   key: 'krov',
@@ -123,4 +123,24 @@ const KROV_CSN: Sample = {
   },
 };
 
-export const KROV_SCENES: readonly Sample[] = [KROV_CSN, KROV_JOIN, KROV_DRAW, KROV_HIDE, KROV];
+/** Kreslení krovu v půdorysu (požadavek uživatele 2026-11-28): zdi, strop a střecha – krov se nakreslí. */
+const KROV_PLAN: Sample = {
+  key: 'krov-pudorys',
+  title: 'Krov – kreslení v půdorysu (pozednice na zeď, sloupek k vaznici, pásek, kleština, krokev)',
+  kind: 'scena',
+  date: '2026-11-28',
+  description:
+    'Dům 10 × 8 m s nadezdívkou 800, stropem a sedlovou střechou 45°, bez krovu. Zkus J (Trám), info box → ' +
+    'Prvek krovu a Umístění: Pozednice = klik na zeď (na koruně, k vnitřnímu líci / středu). Vaznice = dva ' +
+    'body podél střechy (y ≈ 2000 a 6000), „pod krokvemi“ = výška ze střechy. Sloupek = klik na osu vaznice ' +
+    'a klik na vaznici (vršek připojený, spodek na stropu). Pásek = klik na sloupek a na vaznici vlevo či ' +
+    'vpravo (45°, rameno 800). Krokev = klik do plochy střechy (od okapu ke hřebeni). Kleština = klik na ' +
+    'dvě protilehlé krokve (výška = Výška začátku). Zvedni zeď nebo změň sklon – pozednice a vaznice jdou ' +
+    's ní. Řez A ukáže vazbu.',
+  build(c) {
+    shell(c);
+    sectionAt(c, 2520);
+  },
+};
+
+export const KROV_SCENES: readonly Sample[] = [KROV_PLAN, KROV_CSN, KROV_JOIN, KROV_DRAW, KROV_HIDE, KROV];

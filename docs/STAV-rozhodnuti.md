@@ -7,6 +7,14 @@ oblastí jsou v jejich `docs/STAV-*.md`.
 - **Pozednice a volba Vršek (2026-11-28):** stěna připojená ke střeše končí pod vodorovným trámem, který na
   ní leží (podél stěny v celé tloušťce, napříč jen v šířce trámu); volba Vršek má „Ke střeše“ a jiná volba
   vazbu na střechu zruší – podrobně v `docs/STAV-strechy.md`.
+- **Krov v půdorysu (2026-11-28):** metoda umístění podle role (pozednice na zeď, sloupek bodem s vrškem
+  k prvku, pásek mezi sloupkem a vaznicí, párová kleština, krokev do střechy, ostatní dva body), jde změnit
+  v info boxu. Pozednice: výchozí na střed zdi, výška = vršek zdi bez střechy; vnější líc = líc dál od
+  středu stěn podlaží. Vaznice ve dvou bodech má výchozí „pod krokvemi“ (vazba na střechu). Pásek: úhel 45°,
+  rameno 800 mm od osy sloupku, strana podle kliku, jen ve svislé rovině vaznice (napříč ke kleštině zatím
+  ne). Kleština: výška osy z „Výška začátku“, konce k hornímu líci krokví. Upozornění na podlaží: trám výš
+  než konstrukční výška podlaží + 1,5 m nebo níž než −0,5 m; návrh výšky = nejvyšší horní líc nosné desky
+  jiného podlaží nad úrovní tohoto podlaží.
 - **Kresba krovu (2026-11-28, ČSN 01 3420 nedostupná v plném znění):** úhlopříčky jen u příčného řezu
   dřevem (česká zvyklost pro průřez trámu), v jemné podrobnosti místo nich šrafa dřeva; podélný řez bez
   úhlopříček. Hranice příčný / podélný = úhel osy a roviny řezu nad 45°. Vodorovný prvek do 5° sklonu.

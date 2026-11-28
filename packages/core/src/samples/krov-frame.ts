@@ -23,8 +23,8 @@ export interface Frame {
 const beam = (c: SampleContext, p: Record<string, unknown>) =>
   c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p })[0] as string;
 
-/** Zdi s nadezdívkou, strop pod půdou, střecha se štíty, pozednice a středové vaznice. */
-export function frame(c: SampleContext): Frame {
+/** Zdi s nadezdívkou, strop pod půdou a střecha se štíty (bez krovu). */
+export function shell(c: SampleContext): { roofId: string; slabId: string } {
   const typeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
   const height = { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: KNEE } };
   const wallIds = c.run('wall.chain', {
@@ -53,6 +53,12 @@ export function frame(c: SampleContext): Frame {
     status: 'existing',
   };
   const [slabId = ''] = c.run('slab.create', slab);
+  return { roofId, slabId };
+}
+
+/** Shell, pozednice a středové vaznice. */
+export function frame(c: SampleContext): Frame {
+  const { roofId, slabId } = shell(c);
   for (const y of [150, SPAN - 150])
     beam(c, {
       role: 'wallplate',

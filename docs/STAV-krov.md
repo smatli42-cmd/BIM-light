@@ -6,6 +6,38 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
+### Kreslení krovu v půdorysu – metody umístění podle prvku, 2026-11-28 (požadavek uživatele; scéna `?ukazka=krov-pudorys`)
+
+**Vzor:** Archicad – spodek sloupu na domovském podlaží, vršek navázaný na podlaží nebo prvek (Top Link),
+trám s referenční osou, konce svisle / vodorovně / pod úhlem
+([Graphisoft – Define Top Link](https://help.graphisoft.com/AC/28/INT/_AC28_Help/040_ElementsVB/040_ElementsVB-5.htm)).
+Pro SEMA / hsbcad / Dietrich's jsem návod k pásku nenašel – pásek podle tesařské praxe (ve svislé rovině
+vaznice, na střed sloupku, úhel nebo rameno).
+
+**Postup kreslení stojaté stolice v půdorysu** (nástroj Trám, J; info box → Prvek krovu → Umístění, metoda
+podle role, jde změnit; každá metoda = jeden příkaz, stejně pro AI):
+- **Pozednice** – klik na zeď (`beam.onWall`): na koruně zdi (výška = vršek zdi bez střechy, nadezdívka),
+  spodním lícem na koruně, k vnějšímu / vnitřnímu líci zdi nebo na střed. Uložená vazba `place: wall` – posun
+  nebo zvýšení zdi pozednici posune.
+- **Vaznice** – dva body (`beam.create` + `underRoof`): „Horní líc pod krokvemi“ = výška z roviny střechy
+  (spodní líc nosné vrstvy) nad osou, vazba `place: underRoof` sleduje sklon i výšku střechy; bez ní výška
+  z info boxu.
+- **Sloupek** – klik na místo (přichytávání k ose vaznice), druhý klik na vaznici (`beam.post`): spodek na
+  horním líci desky pod bodem (zakončení k prvku), vršek k spodnímu líci vaznice (zakončení k prvku –
+  sleduje její posun); nebo vršek výškou.
+- **Pásek** – klik na sloupek a na vaznici (`beam.brace`): ve svislé rovině vaznice na střed sloupku, na
+  stranu kliku, úhel (výchozí 45°) a rameno na vaznici od osy sloupku (výchozí 800 mm), konce k lícům
+  sloupku a vaznice (vztah).
+- **Krokev** – klik do šikmé plochy střechy (`beam.rafterAt`): ve spádnici od okapu (s přesahem) ke hřebeni,
+  spodní líc v referenční rovině, konce podle střechy. Krokve v rozteči: kopie s polem nebo generátor S4b.
+- **Kleština** – klik na krokev a protější krokev (`beam.collarPair`): **párová** po obou stranách krokví ve
+  výšce „Výška začátku“, konce k hornímu líci krokví (vztah).
+- **Podlaží:** krov se kreslí do podlaží podkroví (výška podlaží = horní líc stropu pod ním). Trám o víc než
+  konstrukční výšku + 1,5 m nad svým podlažím ukáže v info boxu upozornění s tlačítkem **Nastavit výšku
+  podlaží na strop pod ním** (`storey.update`; trámy jdou s podlažím). `beam.list` vrací `place`, `offStorey`.
+- Při shodné vzdálenosti se klikem vybere menší prvek (sloupek pod vaznicí). Ruční posun trámu nebo konce
+  vazbu umístění zruší. Testy `beam/place.test.ts`, AI `ai/scenario-place.test.ts`, e2e `krov-pudorys.spec.ts`.
+
 ### Kresba krovu podle ČSN a české praxe, ovládání nástrojů, 2026-11-28 (hlášení uživatele; scéna `?ukazka=krov-csn`)
 
 **Zdroje a co z nich platí** (plné texty norem nejsou volně dostupné – co se nedalo ověřit, je v
