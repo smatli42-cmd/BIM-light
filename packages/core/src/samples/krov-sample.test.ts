@@ -56,12 +56,25 @@ describe('pokyn uživatele 2026-11-26: scéna Krov S4a (stávající krov se sto
     expect(Number(rafters?.['volume'])).toBeGreaterThan(0.5);
   });
 
-  it('ukázkový dům: krov 2.NP – vrcholová vaznice, 4 nárožní krokve, krokve v rozteči', () => {
+  it('ukázkový dům: krov 2.NP z generátoru – vaznice, 4 nárožní krokve, krokve a námětky, pozednice', () => {
     const m = build('dum');
     const beams = allBeams(m);
+    expect(Object.keys(m.roofFrames)).toHaveLength(1);
+    expect(beams.every((b) => b.generator && !b.generator.locked)).toBe(true);
     expect(count(beams, (b) => b.role === 'purlin')).toBe(1);
     expect(count(beams, (b) => b.role === 'hip')).toBe(4);
-    expect(count(beams, (b) => b.role === 'rafter')).toBeGreaterThanOrEqual(6);
+    expect(count(beams, (b) => b.role === 'wallplate')).toBe(4);
+    expect(count(beams, (b) => b.role === 'rafter')).toBeGreaterThan(30);
+    expect(count(beams, (b) => b.endCut?.kind === 'element')).toBeGreaterThan(8);
+  });
+
+  it('scéna krov-generator: tři krovy, stávající stav, jedna zamčená krokev', () => {
+    const m = build('krov-generator');
+    const beams = allBeams(m);
+    expect(Object.keys(m.roofFrames)).toHaveLength(3);
+    expect(count(beams, (b) => !!b.generator?.locked)).toBe(1);
+    expect(count(beams, (b) => b.role === 'valley')).toBe(1);
+    expect(count(beams, (b) => b.status === 'existing' && b.role === 'collar')).toBeGreaterThan(10);
   });
 
   it('požadavek uživatele 2026-11-28: konce navázané – krokve na okapu a hřebeni, sloupky ke stropu a vaznici', () => {

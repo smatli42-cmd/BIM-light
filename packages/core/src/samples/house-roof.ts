@@ -1,8 +1,8 @@
 // Střecha ukázkového domu (rozhodnutí 11, S1): valbová 35° nad 2.NP, referenční čára = vnější líc obvodové
-// zdi 465 ve výšce 3000 nad podlahou 2.NP (vršek zdí), přesah 500 mm; obvodové zdi 2.NP připojené ke střeše.
+// zdi 465 ve výšce 3000 nad podlahou 2.NP (vršek zdí), přesah 500 mm; obvodové zdi 2.NP připojené ke střeše;
+// krov z generátoru (S4b).
 import { vec } from '../geometry/index.ts';
 import type { SampleContext } from './types.ts';
-import { houseKrov } from './house-krov.ts';
 
 export function houseRoof(c: SampleContext, w: number, h: number) {
   const upper = Object.values(c.model.storeys).find((st) => st.name === '2.NP');
@@ -24,6 +24,7 @@ export function houseRoof(c: SampleContext, w: number, h: number) {
     .filter((e) => e.category === 'wall' && e.storeyId === upper.id && e.typeId === outer)
     .map((e) => e.id);
   if (roofId && wallIds.length) c.run('wall.attachRoof', { wallIds, roofId });
-  // Krov S4a: vrcholová vaznice, nárožní krokve a krokve v rozteči (ruční trámy).
-  if (roofId) houseKrov(c, roofId);
+  // Krov S4b z generátoru (dřív ruční trámy S4a): pozednice, vrcholová vaznice, nárožní krokve, krokve
+  // a námětky v rozteči 900, kleštiny ve výšce 2400 nad podlahou 2.NP.
+  if (roofId) c.run('roofFrame.create', { roofId, collarHeight: 2400 });
 }
