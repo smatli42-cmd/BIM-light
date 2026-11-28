@@ -6,6 +6,31 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Hotovo
 
+### S4b – generátor krovu s oknem průvodce, 2026-11-28 (zadání koordinátora; scéna `?ukazka=krov-generator`, krov i v `dum`)
+
+- **Jádro** `roof-frame/` (migrace 47 → 48: `model.roofFrames`): generátor = objekt navázaný na střechu
+  (nastavení po částech, `removed` = smazané části). Z `roofGeometry`: **pozednice** po ref. čáře okapových
+  hran (horní líc = ref. čára, vnější líc na ref. čáře + odsazení; u pultu i na vyšší zdi), **krokve**
+  v každé rovině po spádnici (krajní nad rohy ref. čáry bokem na líci zdi, mezi nimi rovnoměrně, rozteč nejvýš
+  zadaná, za rohy týž krok; u štítu krajní krokev v přesahu), spodní líc = ref. rovina, svislé řezy u okapu
+  a hřebene; **námětky** končí na boku nárožní / úžlabní krokve (zakončení „k prvku“); **vrcholová vaznice**
+  pod každým hřebenem (horní líc = ref. rovina na hřebeni); **nárožní a úžlabní krokve** po čarách střechy;
+  **kleštiny** (párové po bocích krokví) nebo **vazný trám** v ose ve výšce osy k podlaží, konce na horním líci
+  krokví seříznuté rovnoběžně se střechou. Výměny: záložka připravená, otvory ve střeše nejsou.
+- **Přepočet a zámek** (základ 16, `roof-frame/follow.ts` v editoru po každém příkazu): změna střechy, skladby,
+  typů trámů nebo podlaží přepočítá odemčené trámy; trámy se párují podle klíče části (`generator.key`,
+  id zůstanou). Ruční úprava zamkne (už S4a), smazaný trám se nevytvoří znovu, smazaná střecha zruší krov.
+  V půdorysu má zamčený trám modrý zámeček (`render/frame-locks.ts`).
+- **Příkazy** `roofFrame.create / update` (pole z popisu parametrů `roof-frame/params.ts`, `restoreAll`),
+  `roofFrame.delete` (`keepLocked`), `beam.restoreGenerator`; **dotazy** `roofFrame.list`, `roofFrame.preview`
+  (co by vzniklo, i výchozí nastavení). AI `ai/scenario-roof-frame.test.ts`, testy `roof-frame/*.test.ts`.
+- **Okno průvodce** (`ui/roof-frame/`, vzor Archicadu, vlastní kresba): záložky Krokve · Kleštiny, vazné
+  trámy · Vaznice · Výměny · Nárožní krokve; vlevo „Vytvořit …“, průřez (ikony šířka × výška), rozteč, výška
+  k podlaží i k ±0,000; uprostřed SVG axonometrie z parametrů se zvýrazněnou částí a kótou; dole vrstva,
+  materiál, stav nových trámů (výchozí aktivní fáze), „Vznikne: …“, Zrušit / OK (jeden příkaz, jedno Undo).
+  Info box střechy → **Krov** (Vytvořit krov… / časté údaje, Nastavení krovu…, Vrátit vše generátoru, Smazat
+  krov), info box trámu → Vrátit generátoru, Nastavení krovu…; dvojklik na střechu / trám krovu, Ctrl+T.
+  E2E `krov-generator.spec.ts`.
 ### S4a – zakončení podle střechy a Spojit prvky, 2026-11-28 (požadavek uživatele; scéna `?ukazka=krov-spojit`, navázaný krov `?ukazka=krov`)
 
 - **Nové druhy zakončení** (přidané, stávající beze změny – `beam/roof-cut.ts`): **podle střechy** (`roof`,
@@ -251,6 +276,19 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Rozhodl Code (k potvrzení)
 
+- **S4b – krov (2026-11-28):** krokev výchozího průřezu má **výšku = tloušťce nosné vrstvy** (nejužší takový
+  typ, R1 → 100/200; jinak 80/160) – krokve vyplní nosnou vrstvu s izolací. Rozteč = **největší**, délka mezi
+  krajními krokvemi (bokem na líci zdi) se dělí rovnoměrně (tesařská praxe). Jeden krov na střechu. Vaznice
+  horním lícem na ref. rovině v ose hřebene a pozednice horním lícem na ref. čáře – krokve se „osedlají“ (malý
+  průnik těles, spoje se nemodelují). Nárožní krokev spodním lícem na čáře nároží (jako ruční trám S4a).
+  Kleštiny výchozí v 55 % výšky ref. čára → hřeben; výška je osa kleštiny. Pozednice v rohu se překrývají
+  (přeplátování), objem ve výkazu se počítá dvakrát v rohu. Bez nárožních krokví končí námětky svisle v nároží.
+  Smazaný vygenerovaný trám si generátor pamatuje; „Vrátit vše generátoru“ obnoví smazané i zamčené.
+  Při změně rozteče se části číslují znovu – zamčený trám může stát vedle nové krokve (srovná „Vrátit“).
+  Krov domu `dum` je teď z generátoru (ruční krov S4a nahrazen, `house-krov.ts` smazán).
+- **S4b – rozhraní:** stav okna je stav rozhraní (`session/frame-dialog.ts`, ne v modelu). **Ctrl+T** si
+  v Chromu bere prohlížeč (nová karta) – v okně aplikace (Tauri) půjde; na webu dvojklik / tlačítko.
+  Pole s `where: both` jsou v info boxu i v okně (rozteč, výška kleštin, zaškrtnutí částí).
 - **Zakončení podle střechy a Spojit (2026-11-28):** vztah je uložený v zakončení konce (střecha / prvek /
   pokos) a rovina se počítá vždy znovu – nic se nepřepočítává „při změně“, konec střechu sleduje sám.
   Okap: rovina přes okapovou hranu referenční roviny (spodní líc krokví) s přesahem podle úhlu okapu
@@ -355,6 +393,11 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 
 ## Otevřené
 
+- S4b: výměny (až otvory ve střeše), středové vaznice / sloupky / pásky (S4c), krokve u polovalby a
+  nepravidelných obrysů jen podle obecného ořezu (bez ruční kontroly tesařem), kleštiny jen mezi rovinami
+  sdílejícími hřeben, rozteč od zvoleného bodu (ne jen rovnoměrně), vlastní průřez námětků, náhled krovu
+  v okně průvodce ve 3D (teď schéma).
+
 - Krov v řezu: průsečík dvou hran jako bod přichycení, pohledové hrany stěn a střechy, zakončení
   k rovině střechy, tesařské spoje (plátování, osedlání krokve na vaznici).
 - S4a: kóty k trámům (délka, výška konce), popis trámu v půdorysu (značka), přichytávání k trámům
@@ -374,13 +417,9 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 ## Další krok
 
 0. **Krov – plán (schválen uživatelem, spouštět postupně po jeho vyzkoušení):**
-   - **S4b – generátor základní:** z `roof.planes` pozednice po ref. čáře (na zdivu), krokve v rozteči
-     (parametr rozteč, osa krokví na ref. rovině, přesah k okapu), vrcholová vaznice pod hřebenem, nárožní
-     a úžlabní krokve, kratší krokve (námětky) mezi nárožím / úžlabím; generátor = objekt v modelu (rozteč,
-     typy, které části), trámy nesou `generator`; ruční úprava zamkne (základ 16), přepočet při změně
-     střechy, „vrátit generátoru“, označení zamčených v půdorysu. AI scénář, e2e.
-   - **S4c – plné vazby:** středové vaznice, sloupky, kleštiny (párové), pásky (do Y / k vaznici) v plných
-     vazbách po zadané rozteči – pro novou i **stávající** soustavu (vygenerovat podle typu stolice, posunout
+   - ~~S4b – generátor základní~~ hotovo 2026-11-28 (okno průvodce, `roofFrames`, migrace 47 → 48).
+   - **S4c – plné vazby:** v záložce Vaznice středové vaznice (výška k podlaží), sloupky, pásky (do Y /
+     k vaznici) v plných vazbách po zadané rozteči (kleštiny už generuje S4b – v plných vazbách jen u sloupků) – pro novou i **stávající** soustavu (vygenerovat podle typu stolice, posunout
      na zaměření, zamknout); stojatá / ležatá stolice, vzpěry.
    - **S4d – výstupy:** kusovník pro tesaře s označením prvků (značka v půdorysu krovu, délka, počet, objem
      m³ po průřezech), výkres půdorys krovu (popisy prvků), příčná vazba (řez s kótami a popisy).
