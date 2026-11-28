@@ -6,6 +6,44 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Hotovo
 
+### S4a – prvek trám (krov ručně, hlavně zaměřený stávající krov), 2026-11-28 (zadání koordinátora; scéna `?ukazka=krov`, krov i v `dum`)
+
+- **Data** (`beam/`, migrace 46 → 47): trám = kategorie `beam`, vrstva **Krov** (pevné id `layer-krov`),
+  profese statika. Osa ze dvou 3D bodů (x, y, z = výška nad podlažím, základ 12), natočení kolem osy,
+  zarovnání osy v průřezu (svisle horní líc / střed / spodní líc, vodorovně levý bok / střed / pravý – Revit
+  z/y-Justification), **role** (krokev, pozednice, vaznice, sloupek, kleština, pásek, nárožní, úžlabní,
+  obecný) → třída IFC; stav a varianta jako u ostatních prvků; `generator` = {generátor, zámek} (základ 16)
+  připravený – ruční úprava vygenerovaného trámu ho zamkne, kopie je ruční.
+- **Typ trámu** (`model.beamTypes`) = průřez šířka × výška + materiál; knihovna 12 tesařských průřezů C24
+  (60/160 … 180/240), výchozí průřez podle role (krokev 80/160, pozednice a sloupek 140/140, vaznice
+  160/200, kleština 60/160, pásek 120/120, nárožní a úžlabní 100/200), materiál **Dřevo – rostlé C24**
+  (šrafa dřevo). Editor typů → záložka **Trámy** (seznam, náhled průřezu, název, značka, šířka, výška,
+  materiál, Nový, Duplikovat, Smazat nepoužitý).
+- **Příkazy** `beam.create`, `beam.update`, `beam.move` (i kopie, i svisle), `beam.moveEnd` (úchop),
+  `beamType.create / update / duplicate / delete`, `selection.delete` `beamIds`; obecná **kopie s polem**
+  `selection.copyArray` (stěny, desky, střechy, trámy; rozteč nebo rozdělit vzdálenost; jedno Undo).
+  **Dotazy** `beam.list` (osa, absolutní výšky, délka, sklon, objem, IFC, zámek), `beamType.list`,
+  `section.modelPoint` (bod řezu → bod modelu).
+- **Kresba z modelu** (jedno těleso – kvádr podél osy, `beam/geometry.ts`): půdorys – část nad rovinou řezu
+  čárkovaně, pod ní plně, průřez rovinou řezu perem řezu; hrubá = průřez s úhlopříčkami, střední = šrafa
+  dřeva, jemná = i osa čerchovaně (základ 5). Řez – průřez (u, z) ve skutečné výšce se šrafou (hrubá:
+  kříž), za řezem pohledová plocha. 3D – kvádr v barvě materiálu (`view3d/beam-solids.ts`). Výkaz trámů
+  (role, značka, typ, počet, délka, objem). IFC – IfcMember (RAFTER, PLATE, PURLIN, COLLAR, BRACE),
+  IfcColumn (sloupek), IfcBeam (obecný), IfcExtrudedAreaSolid z IfcRectangleProfileDef, IfcMaterialProfileSet,
+  typ se značkou, Pset_…Common; ověřeno web-ifc (`ifc/src/beam.test.ts`, i poloha tělesa).
+- **Sandbox:** nástroj **Trám** v paletě (vlastní ikona vazby, klávesa **J** – B je obdélník stěn): v půdorysu
+  dva kliky (výšky začátku a konce z info boxu, přichytávání ke stěnám, deskám, hranám střechy a trámům,
+  Tab / čísla délka a úhel, řetěz od konce, Esc); **v okně řezu** klik – klik ve skutečné výšce (bod řezu =
+  3D bod), přichytí se k rohům průřezů trámů, koncům os, úrovním a hranám (Alt vypne, Shift vodorovně /
+  svisle). Výběr klikem (půdorys, řez, 3D), rámečkem (zprava přes vazbu = celá vazba), Ctrl+A; čtverečky
+  na koncích osy vybraného trámu se táhnou v půdorysu i řezu (konec v řezu zůstává ve své hloubce); tažení
+  trámu posune. Info box: role, typ, osa (x, y, výška), délka, sklon, natočení, zarovnání, stav, generátor,
+  **Kopírovat v rozteči** (směr kolmo na trám / po osách, rozteč, počet); nástroj Pole (P) umí trámy.
+- Testy `beam/*.test.ts`, `samples/krov-sample.test.ts`, IFC, AI `ai/scenario-beams.test.ts`, e2e `tramy.spec.ts`.
+- Ukázky: scéna `krov` – stávající vaznicová soustava s dvojitou stojatou stolicí (pozednice, 2 středové
+  vaznice, plné vazby po 3 m se sloupky, pásky do Y a párovými kleštinami, krokve po 1 m, štíty), Řez A
+  plnou vazbou; dům `dum` – ruční krov 2.NP (vrcholová vaznice, 4 nárožní krokve, krokve v rozteči 900).
+
 ### S3 – stěny pod střechou, podkroví, IFC, 2026-11-28 (zadání koordinátora; scéna `?ukazka=strechy-s3`, dům `dum`)
 
 - **Stěny pod střechou** (`wall-roof/`, Revit „Připojit vršek“ ke střeše, Archicad „oříznout ke střeše“):
@@ -143,6 +181,28 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Rozhodl Code (k potvrzení)
 
+- **S4a – trám:** kategorie `beam` pro všechny prvky krovu, třída IFC podle role (krokev a další IfcMember
+  s předdefinovaným typem, sloupek IfcColumn, obecný IfcBeam – jako Revit Structural Framing / Column).
+  Výšky obou konců jsou vázané na podlaží trámu (ne každý na jiné podlaží). Zarovnání osy výchozí **střed**
+  (tesařské programy pracují s osou; Revit má výchozí horní líc) – krokve ve scénách mají osu na spodním líci
+  = ref. rovina střechy. Natočení kolem osy pravidlem pravé ruky; u svislého sloupku je „nahoru“ průřezu sever.
+- **S4a – kresba:** hrubá podrobnost průřez s křížem (česká zvyklost pro řezané dřevo), střední šrafa
+  materiálu, jemná navíc osa čerchovaně. Svislý sloupek v půdorysu jen průřezem (obrys nad / pod řezem
+  by ležel na něm). Trámy se nenapojují ani neořezávají navzájem (plátování, čepy – rozhodnutí 11 [R]
+  bez tesařských spojů); objem = průřez × délka osy.
+- **S4a – vrstva Krov** je samostatná (Archicad má krov ve vlastní vrstvě), ve všech kombinacích viditelná.
+- **S4a – klávesa J** (volné byly C, E, G, I, J, Q, Y; B má obdélník stěn). Trám v okně řezu patří podlaží
+  aktivního půdorysu. Kreslení v půdorysu pokračuje řetězem od konce (krokve po jedné), Esc přeruší.
+- **S4a – kopie s polem:** obecný příkaz `selection.copyArray` (Archicad Násobit – rozteč / rozdělit);
+  stěny, desky a střechy jen v půdorysu, trámy i svisle. Info box nabízí směr kolmo na vybraný trám
+  (další vazba) a osy X / Y; nástroj Pole (P) dělá u trámů lineární pole přes týž příkaz.
+- **S4a – výběr:** klik do obrysu trámu má přednost před stěnou (pozednice leží na zdi), klik mimo trám
+  vybere stěnu; rámeček zprava přes vazbu vybere celou vazbu.
+- **S4a – editor typů Trámy:** nejmenší rozumná verze (seznam, náhled průřezu, název, značka, rozměry,
+  materiál, nový / duplikát / smazat nepoužitý); načítání z knihovny a lepené lamelové dřevo (GL24h) později.
+- **S4a – ukázkový dům:** ruční krov valbové střechy bez kratších krokví mezi nárožími (ty dopočítá
+  generátor S4b); scéna `krov` je hlavní ukázka.
+
 - **S3 – stěna ke střeše:** vazba na jednu střechu (Revit jde postupně na víc; zatím stačí jedna).
   Stěna sahá ke **spodnímu líci celé skladby** (SDK), ne k líci krokví – jako Revit „Attach Top“
   (stěna se dořízne o spodní plochu střechy); kdo chce zeď jen k pozednici, dá záporné odsazení.
@@ -194,6 +254,8 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 
 ## Otevřené
 
+- S4a: kóty k trámům (délka, výška konce), popis trámu v půdorysu (značka), přichytávání k trámům
+  ve 3D, napojení / ořez trámů navzájem a ke střeše, natočení kolem svislé osy myší, trám přes víc podlaží.
 - Roviny téže střechy se v pohledu řezu navzájem nezakrývají (zakrývání bere jen jiné prvky).
 - Šrafa / výplň průsečíku střechy s rovinou řezu v půdorysu (teď jen dvě čáry perem řezu).
 - Výkaz střech (plochy rovin, délky hřebenů, okapů a úžlabí pro klempíře) – mechanismus výkazů.
@@ -205,7 +267,20 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 
 ## Další krok
 
+0. **Krov – plán (schválen uživatelem, spouštět postupně po jeho vyzkoušení):**
+   - **S4b – generátor základní:** z `roof.planes` pozednice po ref. čáře (na zdivu), krokve v rozteči
+     (parametr rozteč, osa krokví na ref. rovině, přesah k okapu), vrcholová vaznice pod hřebenem, nárožní
+     a úžlabní krokve, kratší krokve (námětky) mezi nárožím / úžlabím; generátor = objekt v modelu (rozteč,
+     typy, které části), trámy nesou `generator`; ruční úprava zamkne (základ 16), přepočet při změně
+     střechy, „vrátit generátoru“, označení zamčených v půdorysu. AI scénář, e2e.
+   - **S4c – plné vazby:** středové vaznice, sloupky, kleštiny (párové), pásky (do Y / k vaznici) v plných
+     vazbách po zadané rozteči – pro novou i **stávající** soustavu (vygenerovat podle typu stolice, posunout
+     na zaměření, zamknout); stojatá / ležatá stolice, vzpěry.
+   - **S4d – výstupy:** kusovník pro tesaře s označením prvků (značka v půdorysu krovu, délka, počet, objem
+     m³ po průřezech), výkres půdorys krovu (popisy prvků), příčná vazba (řez s kótami a popisy).
+   - **Hned po krovu – vikýř** (sekce 15): pultový vikýř uživatelova projektu (čelní stěna, bočnice,
+     pultová střecha, napojení na hlavní střechu, otvor v hlavní střeše, výměny v krovu); vyžaduje okna
+     a dveře (etapa 4) pro okno v čele – rozdělit na vikýř bez okna + okno.
 1. **S2 – zbytky:** mansarda, vložení / smazání bodu obrysu, vazba na stěny (Otevřené).
 2. ~~S3 – napojení~~ hotovo 2026-11-28 (zbytky v Otevřené).
-3. **S4 – krov:** generátor vaznicové soustavy z `roof.planes` (krokve, pozednice, vaznice, kleštiny,
-   nárožní a úžlabní krokve), trámy jako samostatné prvky se zámkem ruční úpravy (základ 16), kusovník.
+3. ~~S4a – trám~~ hotovo 2026-11-28; dál S4b–S4d a vikýř (bod 0).

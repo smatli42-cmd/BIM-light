@@ -120,26 +120,33 @@ export function BeamTypeEditor({ s, type }: { s: Session; type: BeamType }) {
         </select>
       </label>
       <p class="muted">Používá {used} trámů – změna se projeví u všech.</p>
-      <div class="te-actions">
-        <button
-          data-testid="beam-type-duplicate"
-          onClick={() => {
-            const r = s.run('beamType.duplicate', { typeId: type.id });
-            const id = r.ok ? r.created?.[0] : undefined;
-            if (id) pick(s, id);
-          }}
-        >
-          Duplikovat
-        </button>
-        <button
-          data-testid="beam-type-delete"
-          disabled={used > 0}
-          title={used ? 'Typ je použitý – nejdřív trámům změň typ' : 'Smazat typ'}
-          onClick={() => s.run('beamType.delete', { typeId: type.id })}
-        >
-          Smazat
-        </button>
-      </div>
+      <Actions s={s} type={type} used={used} />
+    </div>
+  );
+}
+
+/** Duplikovat a Smazat (jen nepoužitý typ). */
+function Actions({ s, type, used }: { s: Session; type: BeamType; used: number }) {
+  return (
+    <div class="te-actions">
+      <button
+        data-testid="beam-type-duplicate"
+        onClick={() => {
+          const r = s.run('beamType.duplicate', { typeId: type.id });
+          const id = r.ok ? r.created?.[0] : undefined;
+          if (id) pick(s, id);
+        }}
+      >
+        Duplikovat
+      </button>
+      <button
+        data-testid="beam-type-delete"
+        disabled={used > 0}
+        title={used ? 'Typ je použitý – nejdřív trámům změň typ' : 'Smazat typ'}
+        onClick={() => s.run('beamType.delete', { typeId: type.id })}
+      >
+        Smazat
+      </button>
     </div>
   );
 }

@@ -57,49 +57,33 @@ export function drawWallOutlines(
   const geoms = allWallGeometry(model, s.storeyId, s.view.cutPlane);
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
-  for (const id of ids) {
-    const o = model.openings[id];
-    if (o) {
-      poly(ctx, s, openingOutline(model, o));
-      ctx.stroke();
-      continue;
-    }
-    const room = model.rooms[id];
-    if (room) {
-      const g = roomInfo(model, room);
-      for (const loop of [g.outline, ...g.holes].filter((l) => l.length)) {
-        poly(ctx, s, loop);
-        ctx.stroke();
-      }
-      continue;
-    }
-    const beam = findBeam(model, id);
-    if (beam) {
-      poly(ctx, s, beamOutline(model, beam));
-      ctx.stroke();
-      continue;
-    }
-    const roof = findRoof(model, id);
-    if (roof) {
-      for (const l of roofGeometry(model, roof).lines) {
-        poly(ctx, s, [l.a, l.b], false);
-        ctx.stroke();
-      }
-      continue;
-    }
-    const slab = findSlab(model, id) ?? model.slabOpenings[id];
-    if (slab) {
-      poly(ctx, s, slab.outline);
-      ctx.stroke();
-      continue;
-    }
-    const g = geoms.get(id);
-    if (!g) continue;
-    for (const loop of g.outlines) {
-      poly(ctx, s, loop);
+  for (const id of ids)
+    for (const [loop, closed] of outlinesOf(model, id, geoms)) {
+      poly(ctx, s, loop, closed);
       ctx.stroke();
     }
+}
+
+/** Obrysy prvku pro zvýraznění: [smyčka, uzavřená]; střecha = hrany (otevřené čáry). */
+function outlinesOf(
+  model: Model,
+  id: Id,
+  geoms: ReturnType<typeof allWallGeometry>,
+): [readonly Vec2[], boolean][] {
+  const o = model.openings[id];
+  if (o) return [[openingOutline(model, o), true]];
+  const room = model.rooms[id];
+  if (room) {
+    const g = roomInfo(model, room);
+    return [g.outline, ...g.holes].filter((l) => l.length).map((l) => [l, true]);
   }
+  const beam = findBeam(model, id);
+  if (beam) return [[beamOutline(model, beam), true]];
+  const roof = findRoof(model, id);
+  if (roof) return roofGeometry(model, roof).lines.map((l) => [[l.a, l.b], false]);
+  const slab = findSlab(model, id) ?? model.slabOpenings[id];
+  if (slab) return [[slab.outline, true]];
+  return (geoms.get(id)?.outlines ?? []).map((l) => [l, true]);
 }
 
 function drawSnap(ctx: Ctx, s: Session, o: Overlay) {

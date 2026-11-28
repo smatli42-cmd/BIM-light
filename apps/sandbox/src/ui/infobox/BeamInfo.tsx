@@ -67,41 +67,50 @@ function Generator({ b }: { b: Beam }) {
   );
 }
 
+/** Role, typ a natočení vybraných trámů. */
+function Props({ s, beams, update }: { s: Session; beams: Beam[]; update: Update }) {
+  const rotation = same(beams.map((b) => b.rotation));
+  return (
+    <>
+      <Select
+        label="Prvek krovu (role)"
+        testid="beam-role"
+        value={same(beams.map((b) => b.role))}
+        options={same(beams.map((b) => b.role)) ? ROLE_OPTIONS : [['', '— různé —'], ...ROLE_OPTIONS]}
+        on={(role) => role && update({ role })}
+      />
+      <Select
+        label="Typ (průřez)"
+        testid="beam-type"
+        value={same(beams.map((b) => b.typeId))}
+        options={typeOptions(s.model)}
+        on={(typeId) => typeId && update({ typeId })}
+      />
+      <button data-testid="beam-types" onClick={() => openTypeEditor(s, beams[0]?.typeId)}>
+        Upravit v editoru typů…
+      </button>
+      <label>
+        Natočení kolem osy (°)
+        <NumberInput
+          testid="beam-rotation"
+          value={rotation === '' ? 0 : rotation}
+          onSet={(v) => update({ rotation: v })}
+        />
+      </label>
+    </>
+  );
+}
+
 export function SelectedBeamsInfo({ s }: { s: Session }) {
   const beams = s.selection.beams.map((id) => findBeam(s.model, id)).filter((b): b is Beam => !!b);
   if (!beams.length) return null;
   const ids = beams.map((b) => b.id);
   const update: Update = (p) => s.run('beam.update', { beamIds: ids, ...p });
   const one = beams.length === 1 ? beams[0] : undefined;
-  const rotation = same(beams.map((b) => b.rotation));
   return (
     <>
       <Section title={beams.length > 1 ? `Trámy (${beams.length})` : 'Trám'} testid="beam-info">
-        <Select
-          label="Prvek krovu (role)"
-          testid="beam-role"
-          value={same(beams.map((b) => b.role))}
-          options={same(beams.map((b) => b.role)) ? ROLE_OPTIONS : [['', '— různé —'], ...ROLE_OPTIONS]}
-          on={(role) => role && update({ role })}
-        />
-        <Select
-          label="Typ (průřez)"
-          testid="beam-type"
-          value={same(beams.map((b) => b.typeId))}
-          options={typeOptions(s.model)}
-          on={(typeId) => typeId && update({ typeId })}
-        />
-        <button data-testid="beam-types" onClick={() => openTypeEditor(s, beams[0]?.typeId)}>
-          Upravit v editoru typů…
-        </button>
-        <label>
-          Natočení kolem osy (°)
-          <NumberInput
-            testid="beam-rotation"
-            value={rotation === '' ? 0 : rotation}
-            onSet={(v) => update({ rotation: v })}
-          />
-        </label>
+        <Props s={s} beams={beams} update={update} />
         <Select
           label="Zarovnání svisle"
           testid="beam-valign"

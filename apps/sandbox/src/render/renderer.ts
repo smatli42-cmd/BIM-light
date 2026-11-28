@@ -37,6 +37,17 @@ function drawModel(r: RenderContext, s: Session, model: Model, hidden: readonly 
   drawRevealed(r, s, model, drawing);
 }
 
+/** Vybrané prvky, které se zvýrazní obrysem. */
+const outlined = (sel: Session['selection']) => [
+  ...sel.walls,
+  ...sel.openings,
+  ...sel.slabs,
+  ...sel.roofs,
+  ...sel.beams,
+  ...sel.slabOpenings,
+  ...sel.rooms,
+];
+
 export function render(ctx: CanvasRenderingContext2D, s: Session) {
   const v = s.viewport;
   ctx.fillStyle = PAPER_BG[s.paper];
@@ -57,22 +68,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   drawModel(r, s, model, hidden);
   if (s.screen.trace.over) drawTrace(r, s, model);
   const sel = s.selection;
-  drawWallOutlines(
-    ctx,
-    s,
-    [
-      ...sel.walls,
-      ...sel.openings,
-      ...sel.slabs,
-      ...sel.roofs,
-      ...sel.beams,
-      ...sel.slabOpenings,
-      ...sel.rooms,
-    ],
-    SELECT,
-    2,
-    model,
-  );
+  drawWallOutlines(ctx, s, outlined(sel), SELECT, 2, model);
   drawRoofLabels(ctx, s, model);
   for (const d of o.draftDims ?? []) {
     const g = resolveGraphics(s.model.display, s.view, dimensionFacts(d)).effect;

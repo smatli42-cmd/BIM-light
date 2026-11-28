@@ -1,12 +1,14 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-28, střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-28, krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-strechy.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Krov S4a – prvek trám (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=krov`, krov i v `?ukazka=dum`
 
 ### Rozhodnutí uživatele k bodům k potvrzení (2026-11-28) – scény `?ukazka=vyskove-koty-styly`, `?ukazka=elektro-barvy`
 
@@ -153,6 +155,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - **Rozhodnutí 2026-11-28:** migrace výškových kót – kóta ze společné skupiny jde do skupiny prvního pohledu
   svého podlaží (v ukázkách Studie), v řezu do Řezy a pohledy; prázdná skupina „Výškové kóty“ se smaže.
   Odstíny elektro skupin (data modrá, řízení vínové) – v `docs/STAV-elektro.md`.
+- **Krov S4a** (kategorie a role → IFC, zarovnání osy, kresba v podrobnostech, vrstva Krov, klávesa J,
+  kopie s polem, výběr, editor typů Trámy): v `docs/STAV-strechy.md`.
 - **Střechy S3** (stěna ke spodnímu líci skladby, čára 1,30 m v půdorysu, IFC Brep…): v `docs/STAV-strechy.md`.
 - Priority spojování, střechy S1–S2, popis skladby: **potvrzeno uživatelem 2026-11-28** (v `STAV-materialy`,
   `STAV-strechy`, `STAV-popis-skladby`).
@@ -302,8 +306,9 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
 - Legenda značek uživatele (Corel SVG, zdroj tvarů elektro značek) je jen na původním počítači
   v `D:\Download\legenda elektro znacek.svg` (mimo repo, repo je veřejné); tvary už jsou v knihovně jádra.
 
-0. **Střechy S4** (trám, generátor vaznicové soustavy, kusovník; zbývá i mansarda, vložení bodu obrysu,
-   vazba střechy na stěny, zbytky S3) – „Další krok“ a „Otevřené“ v `docs/STAV-strechy.md`. S3 hotovo 2026-11-28.
+0. **Krov S4b → S4c → S4d, pak vikýř** (generátor vaznicové soustavy se zámkem, plné vazby i pro stávající
+   krov, kusovník a výkresy krovu; pultový vikýř) – plán v „Další krok“ `docs/STAV-strechy.md`, spouštět
+   postupně po vyzkoušení. S4a (trám) hotovo 2026-11-28. Zbývá i mansarda, vložení bodu obrysu, vazba střechy na stěny.
 1. **Řezy – dál:** výškové kóty parapetů, nadpraží a terénu, tlačítko „plné praporky“ ve stylu, „Řez A / Řez B“ v rozbalovači 3D okna (data:
    `section.list` → `cutPlane3d`), okna a dveře v řezu (etapa 4), terén.
 2. **Spáry ve 3D** (3D okno) z dotazu `covering.joints` (tvar ve `docs/STAV-3d.md` / popis dotazu v registru).
@@ -312,7 +317,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
 5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků, vlastní sestavy rámečku,
    vazby vypínač → svítidla, okruhy a rozvaděč, legenda značek (vzor legendy Arditu, nový zdroj výkazu) – podrobně „Další krok“ v `docs/STAV-elektro.md`.
 
-**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
+**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
 `sparorez`, `povrchy`, `mistnosti`, `desky-d4`, `desky-presny-otvor`, `desky-otvory`, `desky-kresleni`,
 `desky`, `dum` (i s `&3d`). Starší seznam „vyzkouší“ je v `docs/STAV-archiv.md`.
 
@@ -396,14 +401,14 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po řezech a pohledech)
+## Největší soubory (po kroku krov S4a)
 
-Výstup `npm run check:size`: bez varování (STAV.md 35 KB).
+Výstup `npm run check:size`: bez varování (STAV.md 38 KB).
 
 | Řádky | Soubor |
 |---|---|
+| 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
 | 250 | apps/sandbox/src/session/session.ts |
-| 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
 | 248 | packages/core/src/samples/house.ts |
-| 244 | apps/sandbox/e2e/koty-trvale.spec.ts |
-| 243 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
+| 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
+| 245 | packages/core/src/ai/scenario-sections.test.ts |

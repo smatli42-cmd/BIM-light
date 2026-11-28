@@ -2,7 +2,7 @@
 // vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny a desky; střechy, okna
 // a dveře se zapojí jako další druh. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
 // příkazy jádra (základ 6).
-import { bandThickness, referenceDepth, typeHasCore } from '@bim-light/core';
+import { bandThickness, referenceDepth, typeHasCore, type BeamType } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -110,6 +110,17 @@ function Head({ s, kind }: { s: Session; kind: Kind }) {
   );
 }
 
+/** Záložka Trámy (S4a): seznam, náhled průřezu, vlastnosti typu. */
+function BeamBody({ s, type }: { s: Session; type: BeamType }) {
+  return (
+    <div class="te-body">
+      <BeamTypeList s={s} />
+      <BeamTypePreview type={type} />
+      <BeamTypeEditor key={type.id} s={s} type={type} />
+    </div>
+  );
+}
+
 export function TypeEditorDialog({ s }: { s: Session }) {
   useSession(s);
   const [sel, setSel] = useState<{ typeId: string; layer: number | null } | null>(null);
@@ -137,11 +148,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
       >
         <Head s={s} kind={kind} />
         {beam ? (
-          <div class="te-body">
-            <BeamTypeList s={s} />
-            <BeamTypePreview type={beam} />
-            <BeamTypeEditor key={beam.id} s={s} type={beam} />
-          </div>
+          <BeamBody s={s} type={beam} />
         ) : slab ? (
           <div class="te-body">
             <SlabTypeList s={s} />

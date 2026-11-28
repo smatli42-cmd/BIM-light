@@ -37,6 +37,20 @@ export function NewBeamInfo({ s }: { s: Session }) {
           Typy trámů…
         </button>
       </Section>
+      <Position s={s} />
+      <Section title="Stav">
+        <NewStatusField s={s} />
+      </Section>
+    </>
+  );
+}
+
+/** Výšky konců (kreslení v půdorysu), natočení a zarovnání osy. */
+function Position({ s }: { s: Session }) {
+  const d = beamDefaults(s);
+  const set = (fn: () => void) => (fn(), s.changed());
+  return (
+    <>
       <Section
         title="Výška a poloha"
         info="V půdorysu se kreslí ve výškách níže (nad podlahou podlaží). V okně řezu se trám kreslí přímo ve skutečné výšce."
@@ -71,9 +85,6 @@ export function NewBeamInfo({ s }: { s: Session }) {
           options={H_OPTIONS}
           on={(v) => set(() => (d.hAlign = v as BeamHAlign))}
         />
-      </Section>
-      <Section title="Stav">
-        <NewStatusField s={s} />
       </Section>
     </>
   );
