@@ -5,6 +5,7 @@ import {
   mid,
   type Dimension,
   dimensionText,
+  findBeam,
   findRoof,
   findSlab,
   findWall,
@@ -45,9 +46,9 @@ export interface GripView {
   readonly dir?: Vec2;
 }
 
-/** Uzel obrysu jediné vybrané desky (D2) nebo otvoru v desce (D3). */
+/** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
-  readonly kind: 'slab' | 'hole' | 'roof';
+  readonly kind: 'slab' | 'hole' | 'roof' | 'beam';
   readonly id: Id;
   readonly index: number;
   /** Uzel obrysu, nebo kolečko uprostřed hrany (jen střecha – posun hrany). */
@@ -149,6 +150,15 @@ export function slabGripViews(s: Session): SlabGripView[] {
       : roof
         ? { kind: 'roof' as const, it: roof }
         : null;
+  const beam = findBeam(s.model, s.selection.singleBeam);
+  if (beam)
+    return [beam.start, beam.end].map((q, index) => ({
+      kind: 'beam' as const,
+      id: beam.id,
+      index,
+      end: 'vertex' as const,
+      at: s.viewport.toScreen(q),
+    }));
   if (!target) return [];
   const o = target.it.outline;
   const vertices = o.map((p, index) => ({

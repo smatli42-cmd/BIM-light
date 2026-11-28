@@ -25,6 +25,7 @@ export const TOOL_KEYS: Readonly<Record<string, ToolId>> = {
   o: 'opening',
   s: 'slab',
   h: 'roof',
+  j: 'beam',
   n: 'room',
 };
 
@@ -56,6 +57,10 @@ function ctrlKey(s: Session, key: string): boolean {
         all.slabIds,
         all.slabOpeningIds,
         all.roomIds,
+        [],
+        [],
+        [],
+        all.beamIds,
       );
       return true;
     }

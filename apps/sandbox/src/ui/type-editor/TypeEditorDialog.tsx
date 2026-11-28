@@ -16,14 +16,16 @@ import { SlabPreview } from './SlabPreview.tsx';
 import { SlabTypeEditor } from './SlabTypeEditor.tsx';
 import { SlabTypeList } from './SlabTypeList.tsx';
 import { WallTypeEditor } from './WallTypeEditor.tsx';
+import { BeamTypeEditor, BeamTypeList, BeamTypePreview } from './BeamTypes.tsx';
 
-type Kind = 'walls' | 'slabs';
+type Kind = 'walls' | 'slabs' | 'beams';
 
-/** Druhy typů v okně; stěny a desky, ostatní přibudou se svými prvky. */
+/** Druhy typů v okně; stěny, desky a trámy krovu (S4a), ostatní přibudou se svými prvky. */
 const KINDS: [string, string, boolean][] = [
   ['walls', 'Stěny', true],
   ['slabs', 'Desky', true],
   ['roofs', 'Střechy', false],
+  ['beams', 'Trámy', true],
   ['openings', 'Okna a dveře', false],
 ];
 
@@ -77,6 +79,7 @@ function Preview({ s, typeId, pick }: { s: Session; typeId: string; pick: Pick }
 
 /** První typ druhu (u desek nosná deska z nástroje Deska, jinak první v seznamu). */
 function firstOf(s: Session, kind: Kind): string | null {
+  if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
   if (kind === 'walls')
     return s.model.wallTypes[s.wallTypeId] ? s.wallTypeId : (Object.keys(s.model.wallTypes)[0] ?? null);
   return s.model.slabTypes[s.slab.typeId] ? s.slab.typeId : (Object.keys(s.model.slabTypes)[0] ?? null);
@@ -112,7 +115,8 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   const [sel, setSel] = useState<{ typeId: string; layer: number | null } | null>(null);
   if (s.typeEditor === null) return null;
   const slab = s.model.slabTypes[s.typeEditor];
-  const kind: Kind = slab ? 'slabs' : 'walls';
+  const beam = s.model.beamTypes[s.typeEditor];
+  const kind: Kind = slab ? 'slabs' : beam ? 'beams' : 'walls';
   const type = slab ? undefined : (s.model.wallTypes[s.typeEditor] ?? Object.values(s.model.wallTypes)[0]);
   const id = slab?.id ?? type?.id;
   const pick: Pick = {
@@ -132,7 +136,13 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         }}
       >
         <Head s={s} kind={kind} />
-        {slab ? (
+        {beam ? (
+          <div class="te-body">
+            <BeamTypeList s={s} />
+            <BeamTypePreview type={beam} />
+            <BeamTypeEditor key={beam.id} s={s} type={beam} />
+          </div>
+        ) : slab ? (
           <div class="te-body">
             <SlabTypeList s={s} />
             <SlabPreview s={s} type={slab} {...pick} />

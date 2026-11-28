@@ -47,7 +47,7 @@ export const beamCreate = defineCommand<BeamCreateParams>({
     'status = stávající / bourání / nový (zaměřený krov = existing).',
   group: 'Krov',
   icon: 'beam',
-  shortcut: 'B',
+  shortcut: 'J',
   params: S.object(
     {
       storeyId: S.id,

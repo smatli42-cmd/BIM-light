@@ -20,6 +20,7 @@ import { SlabTool } from './slab-tool.ts';
 import { RoofBuildingTool } from './roof-building-tool.ts';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { SlabRoomTool } from './slab-room-tool.ts';
+import { BeamTool } from './beam-tool.ts';
 import { SlabWallsTool } from './slab-walls-tool.ts';
 import { SelectTool } from './select/select-tool.ts';
 import { WallTool } from './wall-tool.ts';
@@ -53,6 +54,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
         ? new SlabRoomTool(s)
         : new SlabTool(s),
   roof: (s) => (roofDefaults(s).method === 'building' ? new RoofBuildingTool(s) : new SlabTool(s, 'roof')),
+  beam: (s) => new BeamTool(s),
   room: (s) => new RoomTool(s),
   section: (s) => new SectionTool(s),
   levelDim: (s) => new LevelDimTool(s),
@@ -65,7 +67,8 @@ const OPENING_OK: readonly ToolId[] = ['move', 'copy', 'mirror'];
 
 export function createTool(id: ToolId, s: Session): Tool {
   const openings = OPENING_OK.includes(id) && s.selection.openings.length > 0;
-  if (NEEDS_SELECTION.includes(id) && !s.selection.walls.length && !openings) {
+  const beams = id === 'array' && s.selection.beams.length > 0;
+  if (NEEDS_SELECTION.includes(id) && !s.selection.walls.length && !openings && !beams) {
     s.toast('Nejdřív vyber stěny.', 'bad');
     return new SelectTool(s);
   }

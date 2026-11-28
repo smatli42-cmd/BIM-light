@@ -6,6 +6,7 @@ import {
   allSlabOpenings,
   allSlabs,
   allRoofs,
+  allBeams,
   allWalls,
   categoryState,
   elementFacts,
@@ -28,6 +29,7 @@ import { resolveOverlaps } from './overlaps.ts';
 import { patchLook, patchSolid } from './patches.ts';
 import { slabSolids } from './slab-solids.ts';
 import { roofSolids3d } from './roof-solids.ts';
+import { beamSolids3d } from './beam-solids.ts';
 import { wallSolids, type Solid } from './solids.ts';
 import { lookOf, withLook } from './surface.ts';
 
@@ -99,6 +101,7 @@ export function modelSolids(
   const want = (e: Element) => (!only || only.has(e.id)) && (!storeys || storeys.has(e.storeyId));
   const slabs = allSlabs(model).filter((d) => want(d) && isShown(model, view, d));
   const roofs = allRoofs(model).filter((d) => want(d) && isShown(model, view, d));
+  const beams = allBeams(model).filter((d) => want(d) && isShown(model, view, d));
   const all = [
     ...shown.walls
       .filter(want)
@@ -108,6 +111,7 @@ export function modelSolids(
       ]),
     ...slabs.flatMap((d) => surfaced(model, view, d, slabSolids(model, d, slabHoles(model, view, d.id)))),
     ...roofs.flatMap((r) => surfaced(model, view, r, roofSolids3d(model, r))),
+    ...beams.flatMap((b) => surfaced(model, view, b, beamSolids3d(model, b))),
   ];
   // Uložení stropu řeší jádro (junction/slab-wall.ts, priorita materiálů); zbylé překryvy (pojistka proti
   // prolínání ploch): stěna má přednost, deska se v ní vyřízne.
@@ -122,10 +126,11 @@ export function selectionElements(
   slabs: readonly Id[] = [],
   slabOpenings: readonly Id[] = [],
   roofs: readonly Id[] = [],
+  beams: readonly Id[] = [],
 ): Set<Id> {
   const hosts = openings.map((id) => model.openings[id]?.hostId).filter((x): x is Id => !!x);
   const slabHosts = slabOpenings.flatMap((id) => model.slabOpenings[id]?.hostIds ?? []);
-  return new Set([...walls, ...hosts, ...slabs, ...slabHosts, ...roofs]);
+  return new Set([...walls, ...hosts, ...slabs, ...slabHosts, ...roofs, ...beams]);
 }
 
 /** Povrchy místností pro 3D okno: na zobrazených stěnách, podle podlaží a výběru, oříznuté kvádrem a řezem. */

@@ -3,6 +3,8 @@
 import {
   isOutlineRef,
   allWallGeometry,
+  beamOutline,
+  findBeam,
   findRoof,
   roofGeometry,
   edgePath,
@@ -69,6 +71,12 @@ export function drawWallOutlines(
         poly(ctx, s, loop);
         ctx.stroke();
       }
+      continue;
+    }
+    const beam = findBeam(model, id);
+    if (beam) {
+      poly(ctx, s, beamOutline(model, beam));
+      ctx.stroke();
       continue;
     }
     const roof = findRoof(model, id);

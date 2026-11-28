@@ -3,3 +3,7 @@ export * from './library.ts';
 export * from './queries.ts';
 export * from './geometry.ts';
 export * from './project.ts';
+export * from './draw.ts';
+export * from './section.ts';
+export * from './pick.ts';
+export * from './section-points.ts';

@@ -22,6 +22,7 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'opening', icon: 'opening', label: 'Otvor', key: 'O' },
     { tool: 'slab', icon: 'slab', command: 'slab.create' },
     { tool: 'roof', icon: 'roof', command: 'roof.create' },
+    { tool: 'beam', icon: 'beam', command: 'beam.create' },
     { tool: 'room', icon: 'room', command: 'room.create' },
   ],
   [{ tool: 'section', icon: 'section', command: 'section.create' }],

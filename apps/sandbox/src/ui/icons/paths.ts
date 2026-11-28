@@ -15,6 +15,8 @@ export const ICONS = {
   room: ['M4 4h16v16H4z', 'M4 13h7v7', 'M8 8.5h8'],
   // Střecha: dům se šikmou střechou a přesahem; tvary (valbová, sedlová, pultová) v půdorysu
   roof: ['M2 12L12 4l10 8', 'M5 10v10h14V10', 'M10 20v-5h4v5'],
+  // Trám krovu: příčná vazba – dvě krokve, kleština a sloupek (vlastní kresba).
+  beam: ['M2 20L12 4l10 16', 'M5.5 14.5h13', 'M12 4v16', 'M9 20h6'],
   'roof-hip': ['M3 6h18v12H3z', 'M3 6l5 6h8l5-6', 'M3 18l5-6', 'M21 18l-5-6'],
   'roof-gable': ['M3 6h18v12H3z', 'M3 12h18'],
   'roof-halfhip': ['M3 6h18v12H3z', 'M6 12h12', 'M3 8l3 4-3 4', 'M21 8l-3 4 3 4'],

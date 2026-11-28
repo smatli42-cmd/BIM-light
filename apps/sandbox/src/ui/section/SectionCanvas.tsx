@@ -45,7 +45,7 @@ interface Ctx {
 /** Myš, kolečko a klávesy; vrací úklid. */
 function events(c: Ctx): () => void {
   const { canvas, v, input } = c;
-  const schedule = () => (c.schedule(), c.onTracker(input.grips.tracker()));
+  const schedule = () => (c.schedule(), c.onTracker(input.grips.tracker() ?? input.beam.tracker()));
   const at = (e: MouseEvent) => {
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -55,7 +55,7 @@ function events(c: Ctx): () => void {
     v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
     schedule();
   };
-  const onDown = (e: MouseEvent) => (input.down(at(e), e.button, e.shiftKey), schedule());
+  const onDown = (e: MouseEvent) => (input.down(at(e), e.button, e.shiftKey, e.altKey), schedule());
   const card = cardTimer(c.s, () => input.sel.hover, c.onCard);
   const onMove = (e: MouseEvent) => {
     const p = at(e);

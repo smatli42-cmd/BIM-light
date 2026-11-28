@@ -10,6 +10,7 @@ import type { Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { OutlineVertexMode } from './slab-modes.ts';
+import { BeamEndMode } from './beam-modes.ts';
 
 export class RoofEdgeMode extends ClickOrDrag {
   readonly hint =
@@ -72,8 +73,9 @@ export class RoofEdgeMode extends ClickOrDrag {
   }
 }
 
-/** Režim pro úchop obrysu desky / otvoru / střechy: uzel = posun bodu, kolečko hrany střechy = posun hrany. */
+/** Úchop obrysu desky / otvoru / střechy (uzel = posun bodu, kolečko = posun hrany) nebo konce trámu. */
 export function outlineGripMode(s: Session, g: SlabGripView, p: PointerInfo): Mode {
   if (g.kind === 'roof' && g.end === 'mid') return new RoofEdgeMode(s, g.id, g.index, p);
+  if (g.kind === 'beam') return new BeamEndMode(s, g.id, g.index === 0 ? 'start' : 'end', p);
   return new OutlineVertexMode(s, g.kind, g.id, g.index, p, true);
 }

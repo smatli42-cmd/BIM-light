@@ -14,6 +14,8 @@ import { NewSlabInfo, SelectedSlabsInfo } from './SlabInfo.tsx';
 import { SelectedSlabOpenings } from './SlabOpeningInfo.tsx';
 import { SelectedRoofsInfo } from './RoofInfo.tsx';
 import { NewRoofInfo } from './RoofNewInfo.tsx';
+import { SelectedBeamsInfo } from './BeamInfo.tsx';
+import { NewBeamInfo } from './BeamNewInfo.tsx';
 import { NewRoomPanel, SelectedRoomsInfo } from './RoomInfo.tsx';
 import { NewSectionInfo, SelectedSectionsInfo } from './SectionInfo.tsx';
 import { NewLevelDimInfo, SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
@@ -35,6 +37,7 @@ function Selection({ s }: { s: Session }) {
       <SelectedLevelDimsInfo s={s} />
       <SelectedCompositionTagsInfo s={s} />
       <SelectedRoofsInfo s={s} />
+      <SelectedBeamsInfo s={s} />
       {slabs.length > 0 && <SelectedSlabsInfo key={slabs.map((x) => x.id).join()} s={s} slabs={slabs} />}
       {dims > 0 && (
         <section>
@@ -58,6 +61,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;
   if (id === 'slab') return <NewSlabInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;
+  if (id === 'beam') return <NewBeamInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;
   if (id === 'levelDim') return <NewLevelDimInfo s={s} />;

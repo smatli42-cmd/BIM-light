@@ -1,0 +1,80 @@
+// Nástroj Trám bez výběru (S4a; Archicad Beam / Revit Structural Framing): výchozí nastavení nových trámů –
+// role (krokev, vaznice, sloupek…), typ (průřez; „podle role“ = výchozí průřez role), výška začátku a konce
+// nad podlažím pro kreslení v půdorysu, natočení, zarovnání osy a stav (zaměřený krov = Stávající).
+import type { BeamHAlign, BeamRole, BeamVAlign } from '@bim-light/core';
+import { beamDefaults } from '../../session/beam-defaults.ts';
+import type { Session } from '../../session/session.ts';
+import { NumberInput } from '../NumberInput.tsx';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
+import { H_OPTIONS, ROLE_OPTIONS, Select, typeOptions, V_OPTIONS } from './beam-fields.tsx';
+import { NewStatusField } from './NewStatus.tsx';
+import { Section } from './Section.tsx';
+
+export function NewBeamInfo({ s }: { s: Session }) {
+  const d = beamDefaults(s);
+  const set = (fn: () => void) => (fn(), s.changed());
+  return (
+    <>
+      <Section
+        title="Trám"
+        info="Krokve, vaznice, sloupky, kleštiny, pásky… Role určuje třídu IFC; typ = průřez a materiál."
+      >
+        <Select
+          label="Prvek krovu (role)"
+          testid="new-beam-role"
+          value={d.role}
+          options={ROLE_OPTIONS}
+          on={(v) => set(() => (d.role = v as BeamRole))}
+        />
+        <Select
+          label="Typ (průřez)"
+          testid="new-beam-type"
+          value={d.typeId}
+          options={typeOptions(s.model, d.role)}
+          on={(v) => set(() => (d.typeId = v))}
+        />
+        <button data-testid="new-beam-types" onClick={() => openTypeEditor(s, d.typeId || undefined)}>
+          Typy trámů…
+        </button>
+      </Section>
+      <Section
+        title="Výška a poloha"
+        info="V půdorysu se kreslí ve výškách níže (nad podlahou podlaží). V okně řezu se trám kreslí přímo ve skutečné výšce."
+      >
+        <label>
+          Výška začátku nad podlažím (mm)
+          <NumberInput testid="new-beam-start-z" value={d.startZ} onSet={(v) => set(() => (d.startZ = v))} />
+        </label>
+        <label>
+          Výška konce nad podlažím (mm)
+          <NumberInput testid="new-beam-end-z" value={d.endZ} onSet={(v) => set(() => (d.endZ = v))} />
+        </label>
+        <label>
+          Natočení kolem osy (°)
+          <NumberInput
+            testid="new-beam-rotation"
+            value={d.rotation}
+            onSet={(v) => set(() => (d.rotation = v))}
+          />
+        </label>
+        <Select
+          label="Zarovnání svisle"
+          testid="new-beam-valign"
+          value={d.vAlign}
+          options={V_OPTIONS}
+          on={(v) => set(() => (d.vAlign = v as BeamVAlign))}
+        />
+        <Select
+          label="Zarovnání vodorovně"
+          testid="new-beam-halign"
+          value={d.hAlign}
+          options={H_OPTIONS}
+          on={(v) => set(() => (d.hAlign = v as BeamHAlign))}
+        />
+      </Section>
+      <Section title="Stav">
+        <NewStatusField s={s} />
+      </Section>
+    </>
+  );
+}

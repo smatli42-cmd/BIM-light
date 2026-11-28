@@ -98,11 +98,15 @@ function nearest(o: Vec2, d: Vec2, geoms: readonly WallGeometry[], outlines: rea
       const h = hitPath(o, d, g.faces[face], { wallId: g.wallId, face }, true);
       if (better(h, best)) best = h;
     }
-  for (const ol of outlines)
+  // Kóty jdou jen k deskám a otvorům v deskách (hrany střechy a trámy slouží jen přichytávání).
+  for (const ol of outlines) {
+    if (ol.outline !== 'slab' && ol.outline !== 'slabOpening') continue;
+    const kind = ol.outline;
     outlineEdges(ol.points).forEach((e, edge) => {
-      const h = hitPath(o, d, e, { outline: ol.outline, ownerId: ol.ownerId, edge }, false);
+      const h = hitPath(o, d, e, { outline: kind, ownerId: ol.ownerId, edge }, false);
       if (better(h, best)) best = h;
     });
+  }
   return best;
 }
 

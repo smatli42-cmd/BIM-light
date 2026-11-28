@@ -6,6 +6,8 @@ import { allBeams, beamTypeUsage } from '../beam/queries.ts';
 import { BEAM_IFC, BEAM_ROLE_NAMES, BEAM_ROLES, type BeamRole } from '../beam/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
+import { sectionToModel } from '../beam/section-points.ts';
+import { fail } from '../commands/types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -71,4 +73,24 @@ export const beamTypeList = defineQuery<Record<string, never>, unknown>({
       material: m.materials[t.materialId]?.name ?? '',
       usage: beamTypeUsage(m, t.id),
     })),
+});
+
+export const sectionModelPoint = defineQuery<{ sectionId: string; u: number; z: number }, unknown>({
+  name: 'section.modelPoint',
+  label: 'Bod řezu v modelu',
+  description:
+    'Převede bod výkresu řezu (u = vodorovně po výkrese, z = výška nad ±0,000, mm) na bod modelu v rovině ' +
+    'řezu {x, y, z} (z absolutně). Pro kreslení trámů v příčném řezu (zaměřená vazba krovu): beam.create ' +
+    'chce z nad podlažím, tedy z − výška podlaží.',
+  group: 'Krov',
+  params: S.object({ sectionId: S.id, u: S.number('mm po výkrese'), z: S.number('výška nad ±0,000 (mm)') }, [
+    'sectionId',
+    'u',
+    'z',
+  ]),
+  run: (m: Model, p) => {
+    const s = m.sections[p.sectionId] ?? fail('not-found', `Řez ${p.sectionId} neexistuje`);
+    const q = sectionToModel(m, s, { x: p.u, y: p.z });
+    return { x: r1(q.x), y: r1(q.y), z: r1(q.z) };
+  },
 });

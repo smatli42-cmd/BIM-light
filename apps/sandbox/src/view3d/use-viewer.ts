@@ -22,11 +22,14 @@ function clickPick(s: Session, v: Viewer) {
     const el = id ? s.model.elements[id] : undefined;
     const slab = el?.category === 'slab';
     const roof = el?.category === 'roof';
+    const beam = el?.category === 'beam';
     if (e.shiftKey && el) {
       if (slab) s.selection.toggleSlab(el.id);
       else if (roof) s.selection.toggleRoof(el.id);
+      else if (beam) s.selection.toggleBeam(el.id);
       else s.selection.toggleWall(el.id);
     } else if (roof) s.selection.set([], [], [], [], [], [], [], [], [el.id]);
+    else if (beam) s.selection.set([], [], [], [], [], [], [], [], [], [el.id]);
     else if (el) s.selection.set(slab ? [] : [el.id], [], [], slab ? [el.id] : []);
     else s.selection.clear();
     s.changed();

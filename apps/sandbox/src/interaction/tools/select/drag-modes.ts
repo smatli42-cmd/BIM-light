@@ -43,6 +43,10 @@ export class BoxMode implements Mode {
         [...s.selection.slabs, ...got.slabIds],
         [...s.selection.slabOpenings, ...got.slabOpeningIds],
         [...s.selection.rooms, ...got.roomIds],
+        [...s.selection.sections],
+        [...s.selection.levelDims],
+        [...s.selection.roofs],
+        [...s.selection.beams, ...got.beamIds],
       );
     else
       s.selection.set(
@@ -52,6 +56,10 @@ export class BoxMode implements Mode {
         got.slabIds,
         got.slabOpeningIds,
         got.roomIds,
+        [],
+        [],
+        [],
+        got.beamIds,
       );
   }
 

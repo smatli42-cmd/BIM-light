@@ -43,6 +43,7 @@ export type ToolId =
   | 'arc'
   | 'slab'
   | 'roof'
+  | 'beam'
   | 'room'
   | 'section'
   | 'levelDim'

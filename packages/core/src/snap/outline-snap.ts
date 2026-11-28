@@ -2,6 +2,10 @@
 // hrana (i kolmo z předchozího bodu) a průsečík hrany s jinou hranou nebo s lícem stěny. Rohy obrysů
 // jsou i výchozí body pomocných čar (vodorovně / svisle). Stejné pořadí priorit jako u stěn (základ 7).
 import { add, dist, dot, mul, nearestOnPath, pathIntersections, sub, tangentAt } from '../geometry/index.ts';
+import { allRoofs } from '../roof/queries.ts';
+import { roofGeometry } from '../roof/planes.ts';
+import { allBeams } from '../beam/queries.ts';
+import { beamOutline } from '../beam/pick.ts';
 import type { Path, Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -13,7 +17,7 @@ import type { SnapCandidate, SnapCandidateKind } from './types.ts';
 
 /** Obrys, ke kterému se dá přichytit: deska nebo otvor v desce. */
 export interface SnapOutline {
-  readonly outline: 'slab' | 'slabOpening';
+  readonly outline: 'slab' | 'slabOpening' | 'roof' | 'beam';
   readonly ownerId: Id;
   readonly points: readonly Vec2[];
 }
@@ -26,7 +30,33 @@ export function snapOutlines(model: Model, storeyId: Id, exclude?: ReadonlySet<I
   const holes = Object.values(model.slabOpenings)
     .filter((o) => o.storeyId === storeyId && !exclude?.has(o.id))
     .map((o) => ({ outline: 'slabOpening' as const, ownerId: o.id, points: o.outline }));
-  return [...slabs, ...holes];
+  return [...slabs, ...holes, ...roofAndBeamOutlines(model, storeyId, exclude)];
+}
+
+/**
+ * Krov S4a: trám se přichytí k hranám střechy (ref. čára = pozednice, hřeben, nároží, úžlabí, okap) a
+ * k jiným trámům (obrys v půdorysu a osa – konce a středy).
+ */
+function roofAndBeamOutlines(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>): SnapOutline[] {
+  const roofs = allRoofs(model).filter((r) => r.storeyId === storeyId && !exclude?.has(r.id));
+  const roofLines = roofs.flatMap((r) => [
+    { outline: 'roof' as const, ownerId: r.id, points: r.outline },
+    ...roofGeometry(model, r).lines.map((l) => ({
+      outline: 'roof' as const,
+      ownerId: r.id,
+      points: [
+        { x: l.a.x, y: l.a.y },
+        { x: l.b.x, y: l.b.y },
+      ],
+    })),
+  ]);
+  const beams = allBeams(model)
+    .filter((b) => b.storeyId === storeyId && !exclude?.has(b.id))
+    .flatMap((b) => [
+      { outline: 'beam' as const, ownerId: b.id, points: beamOutline(model, b) },
+      { outline: 'beam' as const, ownerId: b.id, points: [b.start, b.end].map((q) => ({ x: q.x, y: q.y })) },
+    ]);
+  return [...roofLines, ...beams];
 }
 
 /** Hrany obrysu jako úsečky. */

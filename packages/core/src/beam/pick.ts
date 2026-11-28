@@ -1,0 +1,48 @@
+// Výběr trámů v půdorysu (S4a, pravidla-interakce: Výběr): klik do obrysu trámu nebo k jeho hraně, rámeček
+// (zleva celý obrys uvnitř, zprava stačí dotyk – celá vazba krovu se vybere křížovým rámečkem přes vazbu).
+import { dist, dot, sub, type Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { isSelectable } from '../view/draw-view.ts';
+import type { View } from '../view/types.ts';
+import { beamPlanOutline } from './draw.ts';
+import { beamSolid } from './geometry.ts';
+import { allBeams } from './queries.ts';
+import type { Beam } from './types.ts';
+
+/** Trámy podlaží pohledu, které jde vybrat (vrstva Krov viditelná a odemčená, hlavní model). */
+export const selectableBeams = (model: Model, view: View): Beam[] =>
+  allBeams(model).filter((b) => b.variant.kind === 'main' && isSelectable(model, view, b.id));
+
+/** Obrys trámu v půdorysu. */
+export const beamOutline = (model: Model, b: Beam): Vec2[] => beamPlanOutline(beamSolid(model, b));
+
+function segDist(p: Vec2, a: Vec2, b: Vec2): number {
+  const d = sub(b, a);
+  const l2 = dot(d, d);
+  const t = l2 > 0 ? Math.max(0, Math.min(1, dot(sub(p, a), d) / l2)) : 0;
+  return dist(p, { x: a.x + d.x * t, y: a.y + d.y * t });
+}
+
+/** Vzdálenost bodu od obrysu (0 = uvnitř konvexního obrysu proti směru hodin). */
+function outlineDist(p: Vec2, poly: readonly Vec2[]): number {
+  if (poly.length < 3) return Infinity;
+  const edges = poly.map((a, i) => [a, poly[(i + 1) % poly.length] as Vec2] as const);
+  const inside = edges.every(([a, b]) => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) >= 0);
+  return inside ? 0 : Math.min(...edges.map(([a, b]) => segDist(p, a, b)));
+}
+
+/**
+ * Trámy pod bodem (do tolerance), nejbližší první; ze stejně blízkých (uvnitř) ten, jehož osa je k bodu
+ * nejblíž (překrývající se trámy krovu v půdorysu – Tab / další klik vybere další).
+ */
+export function beamsAt(model: Model, view: View, p: Vec2, tol: number): Id[] {
+  return selectableBeams(model, view)
+    .map((b) => {
+      const s = beamSolid(model, b);
+      return { id: b.id, d: outlineDist(p, beamOutline(model, b)), axis: segDist(p, s.axis.a, s.axis.b) };
+    })
+    .filter((x) => x.d <= tol)
+    .sort((a, b) => a.d - b.d || a.axis - b.axis)
+    .map((x) => x.id);
+}

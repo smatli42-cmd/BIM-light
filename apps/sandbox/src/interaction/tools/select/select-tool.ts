@@ -25,6 +25,7 @@ import { edgePet, nodePet } from './pet.ts';
 import { OffsetMode } from './wall-modes.ts';
 import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder } from './slab-modes.ts';
 import { outlineGripMode } from './roof-modes.ts';
+import { beamUnder, pressBeam } from './beam-modes.ts';
 import { faceOverlay, flatUnder, pressRoom, roomUnder, stampUnder } from './room-modes.ts';
 import { pressTileOrigin, withTileOrigin } from './tile-origin-mode.ts';
 import { openSectionAt, pressSection, withSectionMarks } from './section-modes.ts';
@@ -95,6 +96,8 @@ export class SelectTool implements Tool {
       this.mode = new PressOpeningMode(this.s, op, p);
       return;
     }
+    const beam = pressBeam(this.s, p);
+    if (beam !== undefined) return void (this.mode = beam);
     const id = this.wallsUnder(p)[0];
     if (id && p.shift) return this.s.selection.toggleWall(id);
     if (id) {
@@ -177,7 +180,11 @@ export class SelectTool implements Tool {
     if (this.mode?.active) this.mode.move(p);
     else
       this.hover =
-        this.openingUnder(p) ?? roofUnder(this.s, p, true) ?? this.wallsUnder(p)[0] ?? flatUnder(this.s, p);
+        this.openingUnder(p) ??
+        roofUnder(this.s, p, true) ??
+        beamUnder(this.s, p) ??
+        this.wallsUnder(p)[0] ??
+        flatUnder(this.s, p);
   }
 
   up(p: PointerInfo) {

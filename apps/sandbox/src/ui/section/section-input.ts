@@ -22,6 +22,7 @@ import { levelPreview } from './section-level-preview.ts';
 import { SectionGrips } from './section-grips.ts';
 import { SectionSelect } from './section-select.ts';
 import { SectionTagInput } from './section-tag-input.ts';
+import { SectionBeam } from './section-beam.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Přichycení k hraně / úrovni (px); klik do plochy prvku vezme jeho bližší hranu. */
@@ -49,6 +50,8 @@ export class SectionInput {
   readonly sel: SectionSelect;
   /** Úchopy vybraných prvků (section-grips.ts). */
   readonly grips: SectionGrips;
+  /** Kreslení trámu v rovině řezu a úchopy konců trámu (section-beam.ts). */
+  readonly beam: SectionBeam;
   private dimDrag: { id: Id; vertical: boolean; offset0: number; start: Vec2 } | null = null;
 
   constructor(
@@ -60,6 +63,7 @@ export class SectionInput {
     this.tags = new SectionTagInput(s, sectionId, v);
     this.sel = new SectionSelect(s, sectionId, v);
     this.grips = new SectionGrips(s, sectionId, v);
+    this.beam = new SectionBeam(s, sectionId, v);
   }
 
   private get tool() {
@@ -89,9 +93,11 @@ export class SectionInput {
     return null;
   }
 
-  down(screen: Vec2, button: number, shift: boolean) {
+  down(screen: Vec2, button: number, shift: boolean, alt = false) {
     const p = this.v.toWorld(screen);
     if (button === 1) return void (this.pan = screen);
+    if (button === 2 && this.beam.drawing) return void (this.beam.escape() || this.s.setTool('select'));
+    if (button === 0 && this.beam.down(p, screen, alt, shift)) return;
     if (button === 2 && this.tags.finish()) return;
     if (button === 2 && !this.tool && !this.dims.active && !this.tags.active)
       return this.sel.context(screen, p);
@@ -150,6 +156,7 @@ export class SectionInput {
       this.pan = screen;
       return true;
     }
+    if (this.beam.active) return this.beam.move(screen, p, alt, shift);
     this.tags.move(p, shift);
     if (this.drag || this.tags.dragging || this.tags.active) {
       if (!this.drag) return true;
@@ -168,6 +175,7 @@ export class SectionInput {
     const d = this.drag;
     this.drag = this.pan = null;
     this.grips.up();
+    this.beam.up();
     this.dropSectionDim();
     this.tags.release();
     if (this.sel.dragging) this.sel.release();
@@ -201,6 +209,8 @@ export class SectionInput {
     if (key === 'Enter' && this.tags.finish()) return true;
     if (key === 'Tab' && !this.tool && !this.dims.active && !this.tags.active) return this.sel.tab();
     if (ctrl && (key === 'a' || key === 'A')) return (this.sel.selectAll(), true);
+    if (key === 'Escape' && this.beam.escape()) return true;
+    if (key === 'Escape' && this.beam.drawing) return (this.s.setTool('select'), true);
     if (key === 'Escape') {
       if ((this.dims.active && this.dims.escape()) || this.tags.escape()) return true;
       else if (this.tool || this.dims.active || this.tags.active) this.s.setTool('select');
@@ -227,5 +237,6 @@ export class SectionInput {
     this.tags.overlay(r);
     this.sel.overlay(r);
     this.grips.overlay(r);
+    this.beam.overlay(r);
   }
 }

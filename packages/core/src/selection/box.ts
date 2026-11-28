@@ -1,6 +1,7 @@
 // Výběr rámečkem (pravidla-interakce: Výběr; kóty 12): zleva doprava jen celé prvky,
 // zprava doleva i protnuté. Vybírají se stěny, otvory, desky i kóty; filtr podle kategorie.
 import type { Vec2 } from '../geometry/index.ts';
+import { beamOutline, selectableBeams } from '../beam/pick.ts';
 import { openingOutline } from '../opening/draw.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -64,6 +65,8 @@ export interface SelectionFilter {
   readonly slabs: boolean;
   /** Místnosti (výběr obrysem). */
   readonly rooms: boolean;
+  /** Trámy krovu (S4a); chybí = vybírají se. */
+  readonly beams?: boolean;
 }
 
 export const ALL_CATEGORIES: SelectionFilter = { walls: true, dimensions: true, slabs: true, rooms: true };
@@ -77,6 +80,8 @@ export function dimensionPoints(model: Model, view: View, id: Id): Vec2[] {
 }
 
 export interface BoxSelection {
+  /** Trámy krovu (S4a). */
+  readonly beamIds: Id[];
   readonly wallIds: Id[];
   readonly dimensionIds: Id[];
   /** Otvory (plán stěn Z4); řídí se filtrem stěn. */
@@ -131,5 +136,11 @@ export function boxSelect(
         .filter((r) => take(r.outline))
         .map((r) => r.id)
     : [];
-  return { wallIds, dimensionIds, openingIds, slabIds, slabOpeningIds, roomIds };
+  const beamIds =
+    filter.beams !== false
+      ? selectableBeams(model, view)
+          .filter((b) => take(beamOutline(model, b)))
+          .map((b) => b.id)
+      : [];
+  return { wallIds, dimensionIds, openingIds, slabIds, slabOpeningIds, roomIds, beamIds };
 }

@@ -47,6 +47,7 @@ export class SectionSelect {
   private allowed(id: Id): boolean {
     const el = this.s.model.elements[id];
     if (el?.category === 'slab') return this.s.filter.slabs;
+    if (el?.category === 'beam') return this.s.filter.beams !== false;
     return this.s.filter.walls;
   }
 
@@ -55,7 +56,7 @@ export class SectionSelect {
     const sel = this.s.selection;
     const of = (cat: string) => ids.filter((id) => this.s.model.elements[id]?.category === cat);
     const openings = ids.filter((id) => this.s.model.openings[id]);
-    if (!add) return sel.set(of('wall'), [], openings, of('slab'));
+    if (!add) return sel.set(of('wall'), [], openings, of('slab'), [], [], [], [], [], of('beam'));
     sel.set(
       [...new Set([...sel.walls, ...of('wall')])],
       sel.dims,
@@ -65,6 +66,8 @@ export class SectionSelect {
       sel.rooms,
       sel.sections,
       sel.levelDims,
+      sel.roofs,
+      [...new Set([...sel.beams, ...of('beam')])],
     );
   }
 
@@ -72,6 +75,7 @@ export class SectionSelect {
     const sel = this.s.selection;
     if (this.s.model.openings[id]) sel.toggleOpening(id);
     else if (this.s.model.elements[id]?.category === 'slab') sel.toggleSlab(id);
+    else if (this.s.model.elements[id]?.category === 'beam') sel.toggleBeam(id);
     else sel.toggleWall(id);
   }
 

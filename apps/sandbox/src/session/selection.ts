@@ -1,4 +1,4 @@
-// Výběr stěn, otvorů (ve stěnách i deskách), desek, střech, místností, řezů a kót (pravidla-interakce: Výběr). Jen stav rozhraní, model se nemění.
+// Výběr stěn, otvorů (ve stěnách i deskách), desek, střech, trámů, místností, řezů a kót (pravidla-interakce: Výběr). Jen stav rozhraní, model se nemění.
 import type { FaceSide, Id, Model } from '@bim-light/core';
 
 /** Vybraný líc stěny v místnosti (přepis zón povrchů jedné stěny). */
@@ -17,6 +17,8 @@ export class Selection {
   slabs: Id[] = [];
   /** Vybrané střechy (rozhodnutí 11, S1). */
   roofs: Id[] = [];
+  /** Vybrané trámy krovu (S4a). */
+  beams: Id[] = [];
   /** Vybrané otvory v deskách (D3). */
   slabOpenings: Id[] = [];
   /** Vybrané místnosti. */
@@ -38,6 +40,7 @@ export class Selection {
       n +
       this.slabs.length +
       this.roofs.length +
+      this.beams.length +
       this.slabOpenings.length +
       this.rooms.length +
       this.sections.length +
@@ -70,6 +73,11 @@ export class Selection {
     return this.roofs.length === 1 && this.count === 1 ? (this.roofs[0] as Id) : null;
   }
 
+  /** Právě jeden vybraný trám (úchopy konců). */
+  get singleBeam(): Id | null {
+    return this.beams.length === 1 && this.count === 1 ? (this.beams[0] as Id) : null;
+  }
+
   /** Právě jedna vybraná místnost (info box místnosti). */
   get singleRoom(): Id | null {
     return this.rooms.length === 1 && this.count === 1 ? (this.rooms[0] as Id) : null;
@@ -85,6 +93,7 @@ export class Selection {
     sections: readonly Id[] = [],
     levelDims: readonly Id[] = [],
     roofs: readonly Id[] = [],
+    beams: readonly Id[] = [],
   ) {
     this.walls = [...new Set(walls)];
     this.dims = [...new Set(dims)];
@@ -95,6 +104,7 @@ export class Selection {
     this.sections = [...new Set(sections)];
     this.levelDims = [...new Set(levelDims)];
     this.roofs = [...new Set(roofs)];
+    this.beams = [...new Set(beams)];
     if (this.face && !this.rooms.includes(this.face.roomId)) this.face = null;
   }
 
@@ -127,6 +137,10 @@ export class Selection {
     this.roofs = Selection.toggle(this.roofs, id);
   }
 
+  toggleBeam(id: Id) {
+    this.beams = Selection.toggle(this.beams, id);
+  }
+
   toggleSlabOpening(id: Id) {
     this.slabOpenings = Selection.toggle(this.slabOpenings, id);
   }
@@ -150,6 +164,7 @@ export class Selection {
       this.openings,
       this.slabs,
       this.roofs,
+      this.beams,
       this.slabOpenings,
       this.rooms,
       this.sections,
@@ -166,6 +181,7 @@ export class Selection {
       openingIds: this.openings,
       slabIds: this.slabs,
       roofIds: this.roofs,
+      beamIds: this.beams,
       slabOpeningIds: this.slabOpenings,
       roomIds: this.rooms,
       sectionIds: this.sections,
@@ -180,6 +196,7 @@ export class Selection {
     this.openings = this.openings.filter((id) => model.openings[id]);
     this.slabs = this.slabs.filter((id) => model.elements[id]?.category === 'slab');
     this.roofs = this.roofs.filter((id) => model.elements[id]?.category === 'roof');
+    this.beams = this.beams.filter((id) => model.elements[id]?.category === 'beam');
     this.slabOpenings = this.slabOpenings.filter((id) => model.slabOpenings[id]);
     this.rooms = this.rooms.filter((id) => model.rooms[id]);
     this.sections = this.sections.filter((id) => model.sections[id]);

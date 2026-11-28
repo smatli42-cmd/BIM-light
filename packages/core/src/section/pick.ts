@@ -1,6 +1,6 @@
 // Výběr prvků v řezu a pohledu (pokyn uživatele 2026-11-27; pravidla-interakce → Výběr, Revit / Archicad):
 // bod výkresu řezu (u, z) → prvky pod ním (řezané kusy, pak pohledové plochy podle hloubky, otvor před svou
-// stěnou), rámeček zleva = celé prvky, zprava = i protnuté. Stejný výpočet jako kresba (cut, projection).
+// stěnou, trám krovu), rámeček zleva = celé prvky, zprava = i protnuté. Stejný výpočet jako kresba (cut, projection).
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -15,11 +15,12 @@ import { planePolygon } from '../covering/polygon.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import type { Wall } from '../wall/types.ts';
+import { beamCut, beamProjection } from '../beam/section.ts';
 
 /** Plochy prvku na výkrese řezu a jeho hloubka (řezaný = −1, otvor o kousek před svou stěnou). */
 export interface SectionShape {
   readonly id: Id;
-  readonly category: 'wall' | 'slab' | 'opening';
+  readonly category: 'wall' | 'slab' | 'opening' | 'beam';
   readonly depth: number;
   readonly shapes: readonly PlanePolygon[];
 }
@@ -71,6 +72,12 @@ export function sectionShapes(model: Model, s: Section): SectionShape[] {
     const proj = slabProjection(m, slab, f, s.range);
     if (cut.length) out.push({ id: slab.id, category: 'slab', depth: -1, shapes: cut });
     if (proj) out.push({ id: slab.id, category: 'slab', depth: proj.depth, shapes: proj.shapes });
+  }
+  for (const { beam } of els.beams) {
+    const cut = s.kind === 'section' ? beamCut(m, beam, f, s.range).flatMap((p) => p.shapes) : [];
+    if (cut.length) out.push({ id: beam.id, category: 'beam', depth: -2, shapes: cut });
+    for (const pr of beamProjection(m, beam, f, s.range))
+      out.push({ id: beam.id, category: 'beam', depth: pr.depth, shapes: pr.shapes });
   }
   byId.set(s.id, out);
   return out;
