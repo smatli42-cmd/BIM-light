@@ -16,6 +16,7 @@ export * from './opening/index.ts';
 export * from './slab/index.ts';
 export * from './roof/index.ts';
 export * from './beam/index.ts';
+export * from './roof-frame/index.ts';
 export * from './wall-roof/index.ts';
 export * from './slab-opening/index.ts';
 export * from './room/index.ts';

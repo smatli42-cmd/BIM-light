@@ -1,0 +1,175 @@
+// Krokve generátoru (S4b): v každé rovině střechy přímky po spádnici v rozteči. Krajní krokve leží nad
+// rohy referenční čáry (bokem na líci zdi), délka mezi nimi se dělí rovnoměrně (rozteč nejvýš zadaná).
+// Za rohy pokračuje stejný krok (úžlabí, nároží); u štítu je místo toho krajní krokev v přesahu.
+// Přímka se ořízne obrysem roviny: dole okap (nebo úžlabí), nahoře hřeben (nebo nároží / štít pultu).
+// Krokev končí svisle (olovnicový řez); námětek u nároží / úžlabí končí na boku nárožní krokve.
+import { dot, type Vec2 } from '../geometry/index.ts';
+import type { EdgeLine } from '../roof/edge-lines.ts';
+import type { RoofLine } from '../roof/lines.ts';
+import { planeZ, type RoofBound, type RoofPlane } from '../roof/planes.ts';
+import { MIN_MEMBER } from './types.ts';
+import {
+  distToSegment,
+  lineKey,
+  section,
+  VERTICAL,
+  type CutSpec,
+  type FrameCtx,
+  type MemberSpec,
+  type P3,
+} from './spec.ts';
+
+/** Poloha krokve podél okapu a její stálé označení (číslo od první krokve nad rohem, `g0` / `g1` u štítu). */
+export interface RafterPos {
+  readonly s: number;
+  readonly id: string;
+}
+
+/** Polohy krokví (souřadnice podél okapu) – rovnoměrně mezi krajními, krokem i za rohy. */
+export function rafterPositions(
+  ref: readonly [number, number],
+  ext: readonly [number, number],
+  w: number,
+  spacing: number,
+  gable: readonly [boolean, boolean],
+): RafterPos[] {
+  const a = ref[0] + w / 2;
+  const b = ref[1] - w / 2;
+  if (b - a < 1) return [{ s: (ref[0] + ref[1]) / 2, id: '0' }];
+  const n = Math.max(1, Math.ceil((b - a) / spacing - 1e-6));
+  const step = (b - a) / n;
+  const out: RafterPos[] = Array.from({ length: n + 1 }, (_, k) => ({ s: a + k * step, id: `${k}` }));
+  const lo = ext[0] + w / 2;
+  const hi = ext[1] - w / 2;
+  if (gable[0]) {
+    if (a - lo >= w) out.unshift({ s: lo, id: 'g0' });
+  } else for (let k = -1; a + k * step >= lo; k--) out.unshift({ s: a + k * step, id: `${k}` });
+  if (gable[1]) {
+    if (hi - b >= w) out.push({ s: hi, id: 'g1' });
+  } else for (let k = n + 1; a + k * step <= hi; k++) out.push({ s: a + k * step, id: `${k}` });
+  return out;
+}
+
+interface Crossing {
+  readonly t: number;
+  readonly bound: RoofBound;
+}
+
+/** Úseky přímky {d·p = s} uvnitř obrysu roviny (t = n·p), s hranicemi na koncích. */
+export function clipLine(p: RoofPlane, e: EdgeLine, s: number): [Crossing, Crossing][] {
+  const poly = p.polygon;
+  const xs: Crossing[] = [];
+  poly.forEach((a, k) => {
+    const b = poly[(k + 1) % poly.length] as Vec2;
+    const sa = dot(e.d, a) - s;
+    const sb = dot(e.d, b) - s;
+    if (sa < 0 === sb < 0) return;
+    const u = sa / (sa - sb);
+    const x = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+    xs.push({ t: dot(e.n, x), bound: p.bounds[k] ?? { kind: 'eave' } });
+  });
+  xs.sort((x, y) => x.t - y.t);
+  const out: [Crossing, Crossing][] = [];
+  for (let k = 0; k + 1 < xs.length; k += 2) out.push([xs[k] as Crossing, xs[k + 1] as Crossing]);
+  return out;
+}
+
+const at = (e: EdgeLine, s: number, t: number): Vec2 => ({
+  x: e.d.x * s + e.n.x * t,
+  y: e.d.y * s + e.n.y * t,
+});
+
+/** Čára střechy mezi rovinou `i` a sousední rovinou na hranici, nejbližší k bodu. */
+function lineBetween(ctx: FrameCtx, i: number, j: number, q: Vec2): RoofLine | undefined {
+  const both = ctx.g.lines.filter((l) => l.planes.includes(i) && l.planes.includes(j));
+  return both.sort((a, b) => distToSegment(q, a.a, a.b) - distToSegment(q, b.a, b.b))[0];
+}
+
+interface End {
+  readonly t: number;
+  readonly cut: CutSpec;
+  readonly line?: RoofLine | undefined;
+}
+
+/** Konec u nároží / úžlabí: posun na bok nárožní krokve (do roviny krokve). */
+function sideEnd(ctx: FrameCtx, e: EdgeLine, s: number, t: number, inner: number, l: RoofLine): End {
+  const prefix = l.kind === 'hip' ? 'h' : 'v';
+  if (!ctx.s.hips) return { t, cut: VERTICAL, line: l };
+  const len = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) || 1;
+  const u = { x: (l.b.x - l.a.x) / len, y: (l.b.y - l.a.y) / len };
+  const m0 = { x: -u.y, y: u.x };
+  const toward = at(e, s, inner);
+  const sign = Math.sign(dot(m0, { x: toward.x - l.a.x, y: toward.y - l.a.y })) || 1;
+  const half = section(ctx, ctx.s.hipTypeId).width / 2;
+  const a = { x: l.a.x + m0.x * sign * half, y: l.a.y + m0.y * sign * half };
+  const du = dot(e.d, u);
+  if (Math.abs(du) < 1e-6) return { t, cut: VERTICAL, line: l };
+  const p = { x: a.x + (u.x * (s - dot(e.d, a))) / du, y: a.y + (u.y * (s - dot(e.d, a))) / du };
+  return { t: dot(e.n, p), cut: { kind: 'to', key: lineKey(prefix, l) }, line: l };
+}
+
+function endOf(ctx: FrameCtx, i: number, e: EdgeLine, s: number, c: Crossing, other: number): End {
+  if (c.bound.kind !== 'plane') return { t: c.t, cut: VERTICAL };
+  const l = lineBetween(ctx, i, c.bound.plane, at(e, s, c.t));
+  if (!l || l.kind === 'ridge' || l.kind === 'eave' || l.kind === 'gable')
+    return { t: c.t, cut: VERTICAL, line: l };
+  return sideEnd(ctx, e, s, c.t, other, l);
+}
+
+/** Krokev, která jde od okapu ke hřebeni (pro kleštiny). */
+export interface CommonRafter {
+  readonly key: string;
+  readonly plane: RoofPlane;
+  readonly edge: EdgeLine;
+  readonly s: number;
+  readonly t0: number;
+  readonly t1: number;
+  readonly ridge: RoofLine;
+}
+
+/** Krokve všech rovin (a seznam běžných krokví okap → hřeben pro kleštiny). */
+export function rafterMembers(ctx: FrameCtx): { members: MemberSpec[]; common: CommonRafter[] } {
+  const { g, s } = ctx;
+  const w = section(ctx, s.rafterTypeId).width;
+  const n = g.edges.length;
+  const members: MemberSpec[] = [];
+  const common: CommonRafter[] = [];
+  for (const p of g.planes) {
+    const e = g.edges[p.edge] as EdgeLine;
+    const ds = p.polygon.map((v) => dot(e.d, v));
+    const gable = [g.edges[(p.edge + n - 1) % n], g.edges[(p.edge + 1) % n]].map((x) => !!x?.gable);
+    const pos = rafterPositions(
+      [dot(e.d, e.a), dot(e.d, e.b)],
+      [Math.min(...ds), Math.max(...ds)],
+      w,
+      s.spacing,
+      [!!gable[0], !!gable[1]],
+    );
+    pos.forEach(({ s: x, id }) =>
+      clipLine(p, e, x).forEach(([c0, c1], j) => {
+        const lo = endOf(ctx, p.edge, e, x, c0, c1.t);
+        const hi = endOf(ctx, p.edge, e, x, c1, c0.t);
+        if (hi.t - lo.t < MIN_MEMBER) return;
+        const key = `r${p.edge}:${id}${j ? `.${j}` : ''}`;
+        const pt = (t: number): P3 => {
+          const q = at(e, x, t);
+          return { ...q, z: planeZ(g, p.edge, q) };
+        };
+        members.push({
+          key,
+          role: 'rafter',
+          typeId: s.rafterTypeId,
+          start: pt(lo.t),
+          end: pt(hi.t),
+          vAlign: 'bottom',
+          hAlign: 'center',
+          startCut: lo.cut,
+          endCut: hi.cut,
+        });
+        if (c0.bound.kind === 'eave' && hi.line?.kind === 'ridge')
+          common.push({ key, plane: p, edge: e, s: x, t0: lo.t, t1: hi.t, ridge: hi.line });
+      }),
+    );
+  }
+  return { members, common };
+}

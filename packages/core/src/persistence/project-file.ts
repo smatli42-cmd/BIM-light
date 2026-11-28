@@ -45,6 +45,7 @@ import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
 import { projectV44toV45 } from '../electro/migrate-v44.ts';
 import { projectV45toV46 } from '../level-dim/migrate-v45.ts';
 import { projectV46toV47 } from '../beam/project.ts';
+import { projectV47toV48 } from '../roof-frame/project.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import type { Platform } from './platform.ts';
 
@@ -75,7 +76,7 @@ export const PROJECT_EXTENSION = '.bim';
  * 42 → 43: automatické pohledy 1–4 kolem budovy, názvy pohledů jen světová strana („Jižní“);
  * 43 → 44: priority spojování jako tabulka úrovní (materiál → úroveň místo čísla 0–999);
  * 44 → 45: vlastní odstíny elektro skupin Data a Řízení; 45 → 46: výškové kóty ve skupinách stylů;
- * 46 → 47: trámy krovu (typy trámů, dřevo C24, vrstva Krov).
+ * 46 → 47: trámy krovu (typy trámů, dřevo C24, vrstva Krov); 47 → 48: generátory krovu.
  */
 export const PROJECT_MIGRATIONS: Migrations = {
   1: projectV1toV2,
@@ -124,6 +125,7 @@ export const PROJECT_MIGRATIONS: Migrations = {
   44: projectV44toV45,
   45: projectV45toV46,
   46: projectV46toV47,
+  47: projectV47toV48,
 };
 
 export function serializeProject(model: Model): string {

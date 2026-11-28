@@ -18,6 +18,7 @@ import type { WallTag } from '../tag/types.ts';
 import type { Slab, SlabType } from '../slab/types.ts';
 import type { Roof, RoofType } from '../roof/types.ts';
 import type { Beam, BeamType } from '../beam/types.ts';
+import type { RoofFrame } from '../roof-frame/types.ts';
 import type { Room } from '../room/types.ts';
 import type { RoomCategory } from '../room/category.ts';
 import type { CoveringType } from '../covering/types.ts';
@@ -29,7 +30,7 @@ import type { CompositionTag } from '../composition-tag/types.ts';
 import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 47;
+export const SCHEMA_VERSION = 48;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -98,6 +99,8 @@ export interface LibraryRef {
 export interface GeneratorLink {
   readonly generatorId: Id;
   readonly locked: boolean;
+  /** Klíč části v generátoru (např. krokev roviny 2 č. 5) – přepočet podle něj zachová id prvku. */
+  readonly key?: string;
 }
 
 /** Povinné vlastnosti každého prvku (základy 1, 2). */
@@ -133,6 +136,8 @@ export interface Model {
   readonly roofTypes: Readonly<Record<Id, RoofType>>;
   /** Typy trámů krovu (S4a): průřez šířka × výška + materiál (např. 80/160 C24). */
   readonly beamTypes: Readonly<Record<Id, BeamType>>;
+  /** Generátory krovu (S4b): nastavení navázané na střechu; trámy z nich nesou `generator`. */
+  readonly roofFrames: Readonly<Record<Id, RoofFrame>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

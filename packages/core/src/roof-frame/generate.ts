@@ -1,0 +1,84 @@
+// Zápis generátoru krovu do modelu (S4b, základ 16): trámy se párují podle klíče části – stejný klíč
+// zachová id (kóty, výkazy a výběr přežijí přepočet), zamčený (ručně upravený) trám se nepřepíše,
+// smazaný klíč (`removed`) se znovu nevytvoří, nepotřebné odemčené trámy zaniknou.
+import { BEAM_IFC, type Beam, type BeamEndCut, type BeamPoint } from '../beam/types.ts';
+import type { Id, IdGenerator } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { putElements, removeElements } from '../model/update.ts';
+import { findRoof } from '../roof/queries.ts';
+import { frameMembers } from './members.ts';
+import type { CutSpec, MemberSpec, P3 } from './spec.ts';
+import type { RoofFrame } from './types.ts';
+
+/** Trámy daného generátoru. */
+export const frameBeams = (m: Model, frameId: Id): Beam[] =>
+  Object.values(m.elements).filter(
+    (e): e is Beam => e.category === 'beam' && e.generator?.generatorId === frameId,
+  );
+
+/** Generátor krovu střechy (nejvýš jeden). */
+export const frameOfRoof = (m: Model, roofId: Id): RoofFrame | undefined =>
+  Object.values(m.roofFrames).find((f) => f.roofId === roofId);
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
+function cutOf(c: CutSpec | undefined, ids: ReadonlyMap<string, Id>): BeamEndCut | undefined {
+  if (!c) return undefined;
+  if (c.kind !== 'to') return c;
+  const id = ids.get(c.key);
+  return id ? { kind: 'element', elementId: id } : { kind: 'vertical' };
+}
+
+function toBeam(
+  frame: RoofFrame,
+  storey: { id: Id; elevation: number },
+  spec: MemberSpec,
+  id: Id,
+  ids: ReadonlyMap<string, Id>,
+  old?: Beam,
+): Beam {
+  const rel = (p: P3): BeamPoint => ({ x: r2(p.x), y: r2(p.y), z: r2(p.z - storey.elevation) });
+  const startCut = cutOf(spec.startCut, ids);
+  const endCut = cutOf(spec.endCut, ids);
+  const { startCut: _s, endCut: _e, ...base } = old ?? ({} as Partial<Beam>);
+  return {
+    ...base,
+    id,
+    ifcClass: BEAM_IFC[spec.role].ifcClass,
+    category: 'beam',
+    discipline: 'structure',
+    status: frame.settings.status,
+    variant: frame.variant,
+    storeyId: storey.id,
+    typeId: spec.typeId,
+    role: spec.role,
+    start: rel(spec.start),
+    end: rel(spec.end),
+    rotation: 0,
+    vAlign: spec.vAlign,
+    hAlign: spec.hAlign,
+    ...(startCut && { startCut }),
+    ...(endCut && { endCut }),
+    generator: { generatorId: frame.id, locked: false, key: spec.key },
+  };
+}
+
+/** Přepočítá trámy generátoru z aktuální střechy (střecha chybí = model beze změny). */
+export function generateFrame(model: Model, frame: RoofFrame, newId: IdGenerator): Model {
+  const roof = findRoof(model, frame.roofId);
+  const storey = roof && model.storeys[roof.storeyId];
+  if (!roof || !storey) return model;
+  const existing = frameBeams(model, frame.id);
+  const byKey = new Map(existing.map((b) => [b.generator?.key ?? b.id, b] as const));
+  const removed = new Set(frame.removed);
+  const specs = frameMembers(model, roof, frame.settings).filter((m) => !removed.has(m.key));
+  const ids = new Map<string, Id>();
+  for (const b of existing) if (b.generator?.locked && b.generator.key) ids.set(b.generator.key, b.id);
+  for (const m of specs) if (!ids.has(m.key)) ids.set(m.key, byKey.get(m.key)?.id ?? newId());
+  const next = specs
+    .filter((m) => !byKey.get(m.key)?.generator?.locked)
+    .map((m) => toBeam(frame, storey, m, ids.get(m.key) as Id, ids, byKey.get(m.key)));
+  const keep = new Set(next.map((b) => b.id));
+  const gone = existing.filter((b) => !b.generator?.locked && !keep.has(b.id)).map((b) => b.id);
+  return putElements(removeElements(model, gone), next);
+}

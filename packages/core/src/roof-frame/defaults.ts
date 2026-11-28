@@ -1,0 +1,56 @@
+// Výchozí nastavení generátoru krovu podle střechy (S4b): průřez krokví podle tloušťky nosné vrstvy
+// skladby (krokve vyplní nosnou vrstvu – mezi nimi je izolace), ostatní průřezy z výchozích typů rolí,
+// kleštiny zhruba v 55 % výšky od ref. čáry ke hřebeni (tesařská praxe – nad hlavou v podkroví).
+import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
+import type { Model } from '../model/types.ts';
+import { roofGeometry } from '../roof/planes.ts';
+import { roofLayers } from '../roof/queries.ts';
+import type { Roof } from '../roof/types.ts';
+import { DEFAULT_SPACING, type RoofFrameSettings } from './types.ts';
+
+/** Tloušťka nosné vrstvy skladby střechy (mm; bez nosné vrstvy 0). */
+export function coreThickness(model: Model, roof: Roof): number {
+  return roofLayers(model, roof).find((l) => l.function === 'core')?.thickness ?? 0;
+}
+
+/** Typ krokví: výška = tloušťka nosné vrstvy (nejužší takový), jinak výchozí krokev 80/160. */
+export function rafterTypeFor(model: Model, roof: Roof): string {
+  const core = coreThickness(model, roof);
+  const fit = Object.values(model.beamTypes)
+    .filter((t) => t.height === core)
+    .sort((a, b) => a.width - b.width)[0];
+  return fit?.id ?? DEFAULT_BEAM_TYPE.rafter;
+}
+
+const round10 = (v: number) => Math.round(v / 10) * 10;
+
+/** Výchozí výška osy kleštin nad podlažím střechy. */
+export function defaultCollarHeight(model: Model, roof: Roof): number {
+  const g = roofGeometry(model, roof);
+  const e = model.storeys[roof.storeyId]?.elevation ?? 0;
+  const top = Math.max(g.refZ, ...g.lines.filter((l) => l.kind === 'ridge').flatMap((l) => [l.a.z, l.b.z]));
+  const rise = top - g.refZ;
+  return round10(g.refZ - e + (rise > 500 ? rise * 0.55 : 2000));
+}
+
+export function defaultFrameSettings(model: Model, roof: Roof): RoofFrameSettings {
+  return {
+    rafters: true,
+    rafterTypeId: rafterTypeFor(model, roof),
+    spacing: DEFAULT_SPACING,
+    gableRafters: true,
+    collars: true,
+    collarKind: 'pair',
+    collarTypeId: DEFAULT_BEAM_TYPE.collar,
+    collarHeight: defaultCollarHeight(model, roof),
+    ridgePurlin: true,
+    purlinTypeId: DEFAULT_BEAM_TYPE.purlin,
+    wallplates: true,
+    wallplateTypeId: DEFAULT_BEAM_TYPE.wallplate,
+    wallplateInset: 0,
+    hips: true,
+    hipTypeId: DEFAULT_BEAM_TYPE.hip,
+    trimmers: false,
+    status: 'new',
+  };
+}
