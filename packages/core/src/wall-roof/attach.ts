@@ -1,7 +1,7 @@
 // Vazba vršku stěny na střechu (střechy S3; Revit „Připojit vršek“ ke střeše, Archicad „oříznout ke
 // střeše“): uložený vztah `wall.roofAttach`, tvar vršku se vždy počítá ze spodního líce střechy. Posun nebo
 // změna sklonu střechy stěnu přepočítá; smazání střechy vazbu zruší (vršek se vrátí na výšku stěny).
-import { offsetPath, pointAt, tessellate, type Vec2 } from '../geometry/index.ts';
+import { dist, offsetPath, pointAt, tessellate, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
@@ -11,6 +11,8 @@ import type { Roof } from '../roof/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { wallTop } from '../wall-height/base-slab.ts';
+import { beamStops, type TopStop } from './beam-stops.ts';
 import { prismTopRange, roofPrisms, type Prism } from './prisms.ts';
 import { roofUnderside, roofUndersideOf, zAt, type RoofFace } from './underside.ts';
 
@@ -42,7 +44,9 @@ export function wallRoofTopRange(
   if (!byWall) topCache.set(model, (byWall = new Map()));
   const key = `${wall.id}/${bottom}/${flatTop}`;
   if (!byWall.has(key)) {
-    const prisms = roofPrisms(faces, [wallFootprint(model, wall)], bottom, flatTop, wall.roofAttach.offset);
+    const offset = wall.roofAttach.offset;
+    const stops = wallStops(model, wall, faces, offset);
+    const prisms = roofPrisms(faces, [wallFootprint(model, wall)], bottom, flatTop, offset, stops);
     byWall.set(key, prismTopRange(prisms));
   }
   return byWall.get(key) ?? null;
@@ -58,7 +62,35 @@ export function wallLayerPrisms(
 ): Prism[] | null {
   const faces = wallRoofFaces(model, wall);
   if (!faces || !wall.roofAttach) return null;
-  return roofPrisms(faces, polygons, bottom, flatTop, wall.roofAttach.offset);
+  const offset = wall.roofAttach.offset;
+  const stops = wallStops(model, wall, faces, offset);
+  return roofPrisms(faces, polygons, bottom, flatTop, offset, stops);
+}
+
+const stopCache = new WeakMap<Model, Map<string, TopStop[]>>();
+
+/** Trámy, které leží na připojené stěně (pozednice) – vršek stěny pod nimi končí (beam-stops.ts). */
+function wallStops(model: Model, wall: Wall, faces: readonly RoofFace[], offset: number): TopStop[] {
+  let byWall = stopCache.get(model);
+  if (!byWall) stopCache.set(model, (byWall = new Map()));
+  // Zarážky se hledají pro celou stěnu (spodek a vršek bez prodloužení vrstev a bez pásů 3D), ať mají
+  // všechny vrstvy, pásy i výstupy stejné trámy.
+  let stops = byWall.get(wall.id);
+  if (!stops) {
+    const range = { bottom: resolveHeight(model, wall.height).bottom, flatTop: wallTop(model, wall), offset };
+    const p = wall.path;
+    const len = dist(p.start, p.end);
+    const line =
+      p.kind === 'line' && len > 1
+        ? {
+            dir: { x: (p.end.x - p.start.x) / len, y: (p.end.y - p.start.y) / len },
+            thickness: wallSection(model, wall).thickness,
+          }
+        : null;
+    stops = beamStops(model, wallFootprint(model, wall), line, faces, range);
+    byWall.set(wall.id, stops);
+  }
+  return stops;
 }
 
 const SAMPLES = [0.5, 0.25, 0.75, 0.05, 0.95];

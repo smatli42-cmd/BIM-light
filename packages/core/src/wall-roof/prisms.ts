@@ -5,6 +5,7 @@
 import { clipRect, difference, planePolygon, union, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
+import type { TopStop } from './beam-stops.ts';
 import { flatPlane, zAt, type RoofFace, type ZPlane } from './underside.ts';
 
 export interface Prism {
@@ -42,8 +43,9 @@ const outer = (polys: readonly PlanePolygon[]) =>
   polys.map((p) => p.outer).filter((o) => o.length >= 3 && Math.abs(signedArea(o)) > EPS);
 
 /**
- * Hranoly z půdorysu `polygons` (spodek `bottom`): pod plochami střechy vršek = rovina + `offset`,
- * mimo střechu vršek `flatTop`. Části, kde by vršek byl pod spodkem, vypadnou.
+ * Hranoly z půdorysu `polygons` (spodek `bottom`): pod trámem, který na stěně leží (`stops`), vršek =
+ * spodní líc trámu; pod plochami střechy vršek = rovina + `offset`, mimo střechu vršek `flatTop`. Části,
+ * kde by vršek byl pod spodkem, vypadnou.
  */
 export function roofPrisms(
   faces: readonly RoofFace[],
@@ -51,12 +53,19 @@ export function roofPrisms(
   bottom: number,
   flatTop: number,
   offset: number,
+  stops: readonly TopStop[] = [],
 ): Prism[] {
   const loops = polygons.filter((p) => p.length >= 3);
   const first = loops[0];
   if (!first) return [];
-  const base = union(planePolygon(first), loops.slice(1));
+  let base = union(planePolygon(first), loops.slice(1));
   const out: Prism[] = [];
+  for (const st of stops) {
+    if (st.z <= bottom + EPS) continue;
+    const top = flatPlane(st.z);
+    for (const polygon of outer(clipRect(base, st.polygon))) out.push({ polygon, bottom, top });
+    base = difference(base, [st.polygon]);
+  }
   for (const f of faces) {
     const top = { a: f.a, b: f.b, c: f.c + offset };
     const under = aboveLevel(clipRect(base, f.polygon), top, bottom + EPS);
