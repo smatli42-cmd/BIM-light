@@ -84,7 +84,13 @@ export function stampLayout(lines: readonly StampLine[], scale: number, paper: P
  * Podkroví (ČSN 73 4301, česká výkresová zvyklost): čárkovaná čára hranice světlé výšky 1,30 m s popisem
  * „h = 1,30“ u nejdelšího úseku; pero a barva z funkce grafiky místnosti.
  */
-function atticLines(id: string, g: RoomGeometry, eff: ResolvedEffect, paper: PaperSizes): Primitive[] {
+function atticLines(
+  r: Room,
+  g: RoomGeometry,
+  eff: ResolvedEffect,
+  paper: PaperSizes,
+  scale: number,
+): Primitive[] {
   const segs = g.attic?.limitLines ?? [];
   if (!segs.length || !g.attic) return [];
   const out: Primitive[] = segs.map(([a, b]) => ({
@@ -92,7 +98,7 @@ function atticLines(id: string, g: RoomGeometry, eff: ResolvedEffect, paper: Pap
     points: [a, b],
     closed: false,
     stroke: { pen: eff.layerPen, color: eff.lineColor, lineType: 'dashed' },
-    source: { elementId: id, role: 'čára 1,30 m' },
+    source: { elementId: r.id, role: 'čára 1,30 m' },
   }));
   const [a, b] = [...segs].sort(
     ([p, q], [s, t]) => Math.hypot(t.x - s.x, t.y - s.y) - Math.hypot(q.x - p.x, q.y - p.y),
@@ -100,14 +106,20 @@ function atticLines(id: string, g: RoomGeometry, eff: ResolvedEffect, paper: Pap
   let angle = Math.atan2(b.y - a.y, b.x - a.x);
   if (angle > Math.PI / 2) angle -= Math.PI;
   if (angle <= -Math.PI / 2) angle += Math.PI;
+  // Popis nad čarou na straně bodu místnosti (do započítané části), ne přes čáru.
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  let n = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
+  if (n.x * (r.seed.x - m.x) + n.y * (r.seed.y - m.y) < 0) n = { x: -n.x, y: -n.y };
+  const k = paper.roomText * scale * 0.9;
   out.push({
     kind: 'text',
-    at: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+    at: { x: m.x + n.x * k, y: m.y + n.y * k },
     text: `h = ${(g.attic.limit / 1000).toFixed(2).replace('.', ',')}`,
     heightMm: paper.roomText,
     angle,
     color: eff.lineColor,
-    source: { elementId: id, role: 'čára 1,30 m' },
+    source: { elementId: r.id, role: 'čára 1,30 m' },
   });
   return out;
 }
@@ -134,7 +146,7 @@ export function drawRoom(
       source: source('výplň místnosti'),
     });
   }
-  out.push(...atticLines(r.id, g, eff, paper));
+  out.push(...atticLines(r, g, eff, paper, scale));
   const lines = stampLines(model, r, g, fields);
   const lay = stampLayout(lines, scale, paper);
   const c = stampCenter(r);

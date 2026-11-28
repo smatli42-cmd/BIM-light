@@ -77,7 +77,7 @@ describe('AI scénář: střechy S3 (stěny pod střechou, podkroví)', () => {
     expect(r().floorArea).toBe(24);
     expect(r().attic?.limit).toBe(1300);
     expect(r().area).toBeLessThan(24);
-    expect(r().area + must(r().attic).lowArea).toBeCloseTo(24, 1);
+    expect(r().area + (r().attic?.lowArea ?? 0)).toBeCloseTo(24, 1);
     expect(r().attic?.limitLines).toHaveLength(2);
     const before = r().area;
     c.ai.call('project.setRoomAreaRules', { atticLimit: 1200 });

@@ -36,7 +36,7 @@ export const ROOF_SCENES: readonly Sample[] = [
     kind: 'scena',
     date: '2026-11-28',
     description:
-      'Vlevo podkroví: nadezdívka 1000 mm, sedlová střecha 40° s ref. čárou 1000 nad podlahou, všechny stěny ' +
+      'Vlevo podkroví: nadezdívka 600 mm, sedlová střecha 40° s ref. čárou 600 nad podlahou, všechny stěny ' +
       'i příčka mají vršek ke střeše – štítové zdi mají tvar štítu, nadezdívka sahá šikmo pod krokve. Dvě ' +
       'místnosti: plocha jen se světlou výškou ≥ 1,30 m (čárkovaná čára „h = 1,30“), v info boxu místnosti ' +
       'Půdorys celkem, Pod 1,30 m a podíl plochy ≥ 2,30 m. Vpravo přízemní dům se sedlovou střechou, štítové ' +
@@ -53,14 +53,14 @@ export const ROOF_SCENES: readonly Sample[] = [
           [10000, 7000],
           [0, 7000],
         ],
-        1000,
+        600,
       );
       const inner = c.line(vec(6000, 300), vec(6000, 6700), { typeId: c.type('Příčka 125') });
       const base = { storeyId: c.storeyId, typeId, shape: 'gable', slope: 40 };
       const [a] = c.run('roof.create', {
         ...base,
         rect: { a: vec(0, 0), b: vec(10000, 7000) },
-        refOffset: 1000,
+        refOffset: 600,
       });
       c.run('wall.attachRoof', { wallIds: [...attic, inner], roofId: a });
       c.run('room.create', { storeyId: c.storeyId, point: vec(3000, 3500), name: 'Pokoj' });
@@ -75,7 +75,8 @@ export const ROOF_SCENES: readonly Sample[] = [
       c.run('roof.create', { ...base, rect, refOffset: 3000 });
       c.run('wall.attachRoof', { wallIds: [house[1], house[3]] });
       const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
-      c.run('section.create', { start: vec(-2000, 3500), end: vec(26000, 3500), styleId });
+      // Řez napříč podkrovím: nadezdívky a střecha v řezu, štítová zeď za ním v pohledu.
+      c.run('section.create', { start: vec(3000, -2000), end: vec(3000, 9000), styleId });
     },
   },
   {

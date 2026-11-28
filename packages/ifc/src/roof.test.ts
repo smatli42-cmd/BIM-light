@@ -88,9 +88,10 @@ describe('prvky stavby 11: střecha v IFC jako IfcRoof z IfcSlab ROOF (ověřeno
       const g = flat.geometries.get(i);
       const geo = api.GetGeometry(m.id, g.geometryExpressID);
       const v = api.GetVertexArray(geo.GetVertexData(), geo.GetVertexDataSize());
-      const t = g.flatTransformation;
+      const t = g.flatTransformation as number[];
+      const at = (a: ArrayLike<number>, i: number) => a[i] ?? 0;
       for (let k = 0; k < v.length; k += 6) {
-        const y = t[1] * v[k] + t[5] * v[k + 1] + t[9] * v[k + 2] + t[13];
+        const y = at(t, 1) * at(v, k) + at(t, 5) * at(v, k + 1) + at(t, 9) * at(v, k + 2) + at(t, 13);
         maxZ = Math.max(maxZ, y);
       }
     }
