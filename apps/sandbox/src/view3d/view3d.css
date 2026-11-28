@@ -119,3 +119,27 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* Zobrazit skryté prvky (Revit žárovka): červený rámeček okna, skryté prvky červeně. */
+:root {
+  --reveal: #d62828;
+  --reveal-ghost: #b4b4b4;
+}
+.reveal-frame {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--reveal);
+  pointer-events: none;
+  z-index: 2;
+}
+.reveal-frame span {
+  position: absolute;
+  left: 0.8rem;
+  top: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--reveal);
+  border-radius: var(--r-sm);
+}

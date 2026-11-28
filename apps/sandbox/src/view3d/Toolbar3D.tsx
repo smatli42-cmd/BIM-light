@@ -9,6 +9,7 @@ import { CutControls } from './Cut3D.tsx';
 import type { DragTool } from './camera-rig.ts';
 import { SunButton } from './Sun3D.tsx';
 import { SectionBoxButton } from './Controls3D.tsx';
+import { HideControls } from './Hide3D.tsx';
 import type { Solid } from './solids.ts';
 import { active3d } from './state.ts';
 import type { Viewer } from './viewer.ts';
@@ -107,6 +108,7 @@ export function Toolbar3D(props: {
         pressed={cam.walking}
         onClick={cam.toggleWalk}
       />
+      <HideControls s={s} />
       <SectionBoxButton s={s} solids={raw} />
       <CutControls s={s} viewer={viewer} />
       <IconButton

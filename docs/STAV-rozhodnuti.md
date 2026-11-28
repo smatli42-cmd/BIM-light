@@ -23,6 +23,13 @@ oblastí jsou v jejich `docs/STAV-*.md`.
   řez, výškové kóty, popis skladby) ukazují v info boxu svoje nastavení i při výběru; výběr zůstává.
 - **Typy střech, výběr v řezu:** vrstvy shora dolů, ref. rovina při změně tloušťky stojí, úchop jen ref.
   čáry – podrobně v `docs/STAV-strechy.md`.
+- **Skrýt v pohledu a Zobrazit skryté prvky (2026-11-28):** ikona Skrýt ve 3D = **trvalé** skrytí v pohledu
+  (Revit Skrýt v pohledu – prvky; uložené v datech pohledu, bez rámečku), Alt+H / Alt+I zůstávají **dočasné**
+  (tyrkysový rámeček). Žárovka = skryté prvky **červeně** (krytí 85 %), ostatní bledě šedé a průhledné (18 %) –
+  ve WebGL čitelnější než čárkované hrany; červený rámeček okna; klik odkryje jen skrytý prvek, Esc / druhý
+  klik konec. Režim žárovky ukazuje jen trvale skryté (dočasné vrací „Zobrazit vše“). Otevření 3D pohledu
+  z Obsahu / záložky už dočasné skrytí neruší (dřív ho rušilo – proto se střecha po návratu ukázala); ruší ho
+  jen Shift+F4 / Zobrazit vše / F4 bez výběru. Podrobně v `docs/STAV-3d.md`.
 - **Skrývání ve 3D:** Alt+H / Alt+I / Alt+R místo HH / HI / HR, dočasný stav uložený v pohledu (Undo), panel
   Vrstvy řídí aktivní 3D okno, povrchy zůstávají ve vrstvě Desky – podrobně v `docs/STAV-3d.md`.
 - **Rozhodnutí 2026-11-28:** migrace výškových kót – kóta ze společné skupiny jde do skupiny prvního pohledu

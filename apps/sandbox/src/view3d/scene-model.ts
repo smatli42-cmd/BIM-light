@@ -13,7 +13,6 @@ import {
   openingFacts,
   resolveGraphics,
   slabOpeningFacts,
-  tempShows,
   type Element,
   type GraphicView,
   type Id,
@@ -21,6 +20,7 @@ import {
   type Vec2,
   type View3d,
   type Wall,
+  viewShows,
 } from '@bim-light/core';
 import type { Box3D } from './clip.ts';
 import { cutTriangles, exactCut } from './clip-plane.ts';
@@ -90,7 +90,7 @@ function patchesOf(model: Model, view: GraphicView, w: Wall): Solid[] {
 
 /**
  * Tělesa modelu pro 3D okno; `only` = jen tyto prvky, null = vše; `storeys` = jen prvky těchto podlaží (rozsah
- * podlaží), null = všechna. Dočasné skrytí / izolace pohledu (F4, Alt+H / Alt+I) prvek jen nekreslí – napojení
+ * podlaží), null = všechna. Skrytí v pohledu a dočasné skrytí / izolace (F4, Alt+H / Alt+I) prvek jen nekreslí – napojení
  * a ořezy (stěna pod skrytou střechou) se počítají dál z celého modelu. Napojení jen mezi zobrazenými stěnami.
  */
 export function modelSolids(
@@ -101,9 +101,7 @@ export function modelSolids(
 ): Solid[] {
   const shown = shownModel(model, view);
   const want = (e: Element) =>
-    (!only || only.has(e.id)) &&
-    (!storeys || storeys.has(e.storeyId)) &&
-    tempShows(model, view.temporary, e.id);
+    (!only || only.has(e.id)) && (!storeys || storeys.has(e.storeyId)) && viewShows(model, view, e.id);
   const slabs = allSlabs(model).filter((d) => want(d) && isShown(model, view, d));
   const roofs = allRoofs(model).filter((d) => want(d) && isShown(model, view, d));
   const beams = allBeams(model).filter((d) => want(d) && isShown(model, view, d));
@@ -148,7 +146,7 @@ export function viewSheets(
   const t = view.temporary;
   const walls = new Set(
     shownModel(model, view)
-      .walls.filter((w) => tempShows(model, t, w.id))
+      .walls.filter((w) => viewShows(model, view, w.id))
       .map((w) => w.id),
   );
   const storeys = view.storeyIds ? new Set(view.storeyIds) : null;

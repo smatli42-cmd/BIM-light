@@ -149,6 +149,22 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
 - Testy: `core/src/view/temporary.test.ts`, `view3d/temporary-3d.test.ts`, AI scénář ve
   `scenario-view3d.test.ts`, e2e `skryti-3d.spec.ts`; scéna `?ukazka=krov-skryti` (krov, ve 3D vypnutá Střecha).
 
+## Hotovo (krok 8 – Skrýt v pohledu, Zobrazit skryté prvky, paměť skrytí, 2026-11-28, požadavek uživatele)
+
+- **Oprava paměti:** otevření 3D pohledu z Obsahu nebo ze záložky volalo „Zobrazit vše ve 3D“, které dočasné
+  skrytí zrušilo – po přepnutí do půdorysu a zpět se skrytá střecha ukázala. Nově `open3D` otevře pohled tak,
+  jak je uložený; dočasný stav ruší jen Shift+F4, Zobrazit vše a F4 bez výběru.
+- **Trvalé skrytí v pohledu** (Revit Skrýt v pohledu – prvky): nepovinná položka `hiddenElements` v pohledu
+  (půdorys, řez, 3D; bez migrace), příkazy `view.hideElements` / `view.unhideElements` (bez seznamu = vše),
+  dotaz `view.hidden`, `view3d.list` vrací i `hiddenElements`. Jen zobrazení – napojení a ořezy zůstávají.
+  Pohled si skrytí drží při přepnutí oken, zavření a otevření 3D okna i v uloženém projektu.
+- **Lišta 3D okna:** ikona **Skrýt** (krychle přeškrtnutá; bez výběru šedá), **žárovka Zobrazit skryté prvky**
+  (skryté červeně, ostatní bledé, červený rámeček okna; klik na červený prvek ho odkryje, Esc / druhý klik
+  konec), nabídka **Skryté: n** (Odkrýt – Střecha 1…, Odkrýt vše).
+- **Půdorys a řez:** info box › Zobrazení v okně má „Skrýt v pohledu“ a „Odkrýt vše“, stejně pravé tlačítko.
+- Testy: `core/src/view/hidden.test.ts`, `view3d/reveal.test.ts`, AI scénář ve `scenario-view3d.test.ts`,
+  e2e `skryti-pohled.spec.ts` (oprava paměti napřed jako padající test); scéna `?ukazka=skryti-pohled&3d`.
+
 ## Co zkusit
 
 - `?ukazka=krov-skryti&3d` → klik do 3D okna, panel Vrstvy (3D) › oko u Střechy; vyber krokev ve 3D a Alt+H;
@@ -243,6 +259,9 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
 
 ## Otevřené / další kroky
 
+- Zobrazit skryté prvky v **půdorysu a řezu** (červená kresba skrytých, klik odkryje) – dnes jen seznam
+  v info boxu (Odkrýt vše); seznam jednotlivých skrytých v půdorysu. Model se po obnovení stránky v sandboxu
+  nenačítá ze sezení (skrytí se drží v uloženém projektu, ne v obnovené ukázce).
 - Skrývání: samostatná vrstva **Povrchy** (dnes ve vrstvě Desky), přichytávání bez dočasně skrytých prvků, Skrýt
   kategorii (Revit HC / IC), místnosti ve 3D.
 

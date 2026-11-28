@@ -23,6 +23,7 @@ import { cssVar, useViewer } from './use-viewer.ts';
 import type { Viewer } from './viewer.ts';
 import { Tabs3D } from './Tabs3D.tsx';
 import { TempFrame } from '../ui/TempFrame.tsx';
+import { revealSolids, unhiddenView } from './reveal.ts';
 import './view3d.css';
 
 /** Hlavička 3D okna: název a tlačítka zobrazení. */
@@ -131,20 +132,35 @@ function InfoToggle({ s }: { s: Session }) {
   );
 }
 
+/** V režimu Zobrazit skryté jde kliknutím trefit jen skrytý prvek (klik ho odkryje). */
+function usePickable(viewer: Viewer | null, hidden: readonly string[] | null | undefined) {
+  const key = hidden ? hidden.join(',') : null;
+  useEffect(() => {
+    if (!viewer) return;
+    const set = hidden ? new Set(hidden) : null;
+    viewer.pickable = set ? (id) => set.has(id) : null;
+  }, [viewer, key]);
+}
+
 /** Tělesa a povrchy 3D pohledu: rozsah podlaží, dočasné skrytí / izolace, ořezový kvádr a řez rovinou. */
 function useScene(s: Session) {
   const v = active3d(s);
-  const raw = useMemo(
-    () => modelSolids(s.model, v, null, v.storeyIds ? new Set(v.storeyIds) : null),
-    [s.model, v],
-  );
+  const reveal = view3d(s).reveal;
+  const raw = useMemo(() => {
+    const storeys = v.storeyIds ? new Set(v.storeyIds) : null;
+    if (!reveal) return modelSolids(s.model, v, null, storeys);
+    // Zobrazit skryté prvky: tělesa i se skrytými, skryté červeně, ostatní bledě (reveal.ts).
+    const all = modelSolids(s.model, unhiddenView(v), null, storeys);
+    const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };
+    return revealSolids(s.model, v, all, colors);
+  }, [s.model, v, reveal]);
   const box = v.sectionBox;
   const cut = v.cutPlane;
   const solids = useMemo(() => {
     const boxed = box ? clipSolids(raw, box) : raw;
     return cut && exactCut(cut) ? cutSolids(boxed, cut) : boxed;
   }, [raw, box, cut]);
-  const sheets = useMemo(() => viewSheets(s.model, v, null, box), [s.model, v, box]);
+  const sheets = useMemo(() => (reveal ? [] : viewSheets(s.model, v, null, box)), [s.model, v, box, reveal]);
   return { raw, solids, sheets };
 }
 
@@ -159,6 +175,7 @@ export function View3DWindow({ s }: { s: Session }) {
   useViewLook(s, viewer, solids);
   useEffect(() => viewer?.setBox(v.sectionBox), [viewer, v.sectionBox]);
   useEffect(() => viewer?.fit(), [viewer, st.fit]);
+  usePickable(viewer, st.reveal ? v.hiddenElements : null);
   const picked = [...s.selection.walls, ...s.selection.slabs, ...s.selection.roofs, ...s.selection.beams];
   useEffect(() => viewer?.setSelection(picked), [viewer, solids, picked.join(',')]);
   const cam = useCameraUi(s, viewer);
@@ -183,6 +200,11 @@ export function View3DWindow({ s }: { s: Session }) {
         <canvas ref={canvas} class="drawing" data-testid="canvas-3d" />
         {hover && <ElementCard s={s} id={hover.id} at={hover.at} />}
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
+        {st.reveal && (
+          <div class="reveal-frame" data-testid="reveal-frame">
+            <span>Zobrazit skryté prvky – klik na červený prvek ho odkryje, Esc konec</span>
+          </div>
+        )}
         <InfoToggle s={s} />
         {error && <p class="view3d-error">{error}</p>}
       </main>

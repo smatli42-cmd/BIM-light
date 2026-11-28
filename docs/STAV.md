@@ -18,6 +18,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ### Typy střech v editoru typů, výběr střechy v řezu (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=strechy-typy-rez`
 
+### Skrýt ve 3D ikonou, Zobrazit skryté prvky, 3D si pamatuje skryté (2026-11-28) – v `docs/STAV-3d.md`, scéna `?ukazka=skryti-pohled&3d`
+
 ### Skrývání ve 3D a dočasné skrytí / izolace výběru (2026-11-28) – v `docs/STAV-3d.md`, scéna `?ukazka=krov-skryti&3d`
 
 ### Krov S4a – zakončení podle střechy a Spojit prvky (E) (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-spojit`

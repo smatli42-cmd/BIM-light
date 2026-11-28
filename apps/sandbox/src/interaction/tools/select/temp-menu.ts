@@ -11,6 +11,7 @@ import {
   temporaryOf,
 } from '../../../session/temporary.ts';
 import type { MenuItem } from '../../../session/ui-state.ts';
+import { hiddenIn, hideInView, unhideInView } from '../../../session/hidden.ts';
 
 /** Skrýt výběr, Izolovat výběr, Zobrazit vše – podle toho, co jde. */
 export function tempItems(s: Session): MenuItem[] {
@@ -18,7 +19,11 @@ export function tempItems(s: Session): MenuItem[] {
   if (selectedElements(s).length) {
     out.push({ label: 'Dočasně skrýt výběr (Alt+H)', action: () => void hideSelection(s) });
     out.push({ label: 'Izolovat výběr (Alt+I)', action: () => void isolateSelection(s) });
+    out.push({ label: 'Skrýt v pohledu', action: () => void hideInView(s) });
   }
+  const viewId = activeViewId(s);
+  if (hiddenIn(s, viewId).length)
+    out.push({ label: 'Odkrýt vše skryté v pohledu', action: () => void unhideInView(s, viewId) });
   if (temporaryOf(s, activeViewId(s)))
     out.push({ label: 'Zobrazit vše (Alt+R)', action: () => void resetTemporary(s) });
   return out;

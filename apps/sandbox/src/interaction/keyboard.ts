@@ -3,6 +3,7 @@
 import { allWallGeometry, boundsOf, boxSelect, type Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { show3D } from '../view3d/state.ts';
+import { endReveal } from '../view3d/reveal.ts';
 import { copyWalls } from './clipboard.ts';
 import { openSelectedSettings } from '../session/frame-dialog.ts';
 import type { KeyInfo, ToolId } from './types.ts';
@@ -103,6 +104,7 @@ const ARROWS: Readonly<Record<string, Vec2>> = {
 /** Zpracuje klávesu; vrací true, když ji použil (prohlížeč pak nedělá nic svého). */
 export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.key === 'Escape') {
+    if (endReveal(s)) return true;
     s.menu = null;
     if (!s.tool.escape() && s.tool.id !== 'select') s.setTool('select');
     return true;

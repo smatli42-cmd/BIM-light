@@ -4,7 +4,8 @@ import { categoryState } from '@bim-light/core';
 import { joinClick } from '../interaction/join.ts';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
-import { active3d, setBox3D } from './state.ts';
+import { active3d, setBox3D, view3d } from './state.ts';
+import { unhideInView } from '../session/hidden.ts';
 import { installTestHook3D } from './test-hook-3d.ts';
 import { Viewer } from './viewer.ts';
 
@@ -19,6 +20,8 @@ function clickPick(s: Session, v: Viewer) {
     if (!down || Math.hypot(e.offsetX - down.x, e.offsetY - down.y) > 4) return;
     down = null;
     const id = v.pick(e.offsetX, e.offsetY);
+    // Zobrazit skryté prvky (Revit Odkrýt prvek): klik na červený (skrytý) prvek ho odkryje.
+    if (view3d(s).reveal) return void (id && unhideInView(s, active3d(s).id, [id]));
     // Výběr ve 3D nepřepíná podlaží půdorysu (pokyn uživatele 2026-11-27): prvek jiného podlaží se vybere,
     // info box ho ukáže a mění, půdorys zůstane.
     const hit = id ? s.model.elements[id] : undefined;

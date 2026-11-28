@@ -38,7 +38,7 @@ export class Viewer {
   readonly root = new Group();
   private mats = new Materials();
   private groups = new Map<string, Group>();
-  private solids: readonly Solid[] = [];
+  solids: readonly Solid[] = [];
   private sheets: readonly Sheet[] = [];
   private readonly selectedMat: MeshLambertMaterial;
   private frame = 0;
@@ -49,6 +49,8 @@ export class Viewer {
   private look: SceneLook = { ...DEFAULT_LOOK, sunDir: { x: -0.3, y: -0.6, z: 0.75 } };
   private grid: Group | null = null;
   private liveCut = false;
+  /** Které prvky jde kliknutím trefit (Zobrazit skryté prvky: jen skryté); null = všechny. */
+  pickable: ((id: string) => boolean) | null = null;
   /** Po puštění úchytu ořezového kvádru: nový kvádr (mm). */
   onBoxChange: (box: Box3D) => void = () => {};
   /** Po puštění úchytu roviny řezu: nová rovina (mm). */
@@ -212,7 +214,12 @@ export class Viewer {
     const plane = this.cut.value ? clipPlaneOf(this.cut.value) : null;
     const hit = this.ray(x, y)
       .intersectObjects(this.root.children, true)
-      .find((h) => h.object.userData.elementId && (!plane || plane.distanceToPoint(h.point) >= -1e-4));
+      .find((h) => {
+        const id = h.object.userData.elementId as string | undefined;
+        return (
+          !!id && (!this.pickable || this.pickable(id)) && (!plane || plane.distanceToPoint(h.point) >= -1e-4)
+        );
+      });
     return (hit?.object.userData.elementId as string | undefined) ?? null;
   }
 

@@ -44,3 +44,53 @@ test('úkol paměť skrytí (oprava): Alt+H skryje střechu, půdorys z Obsahu a
   await expect.poll(async () => (await elements3d(page)).includes(roof)).toBe(false);
   await expect(page.getByTestId('temp-frame')).toContainText('Dočasně skryto: 1');
 });
+
+test('Revit Skrýt v pohledu: ikona Skrýt (bez výběru šedá) skryje střechu trvale – půdorys a zpět, zavřít a otevřít 3D', async ({
+  page,
+}) => {
+  const { roof } = await openScene(page);
+  await expect(page.getByTestId('view3d-hide')).toBeDisabled();
+  await click3d(page, roof);
+  await page.getByTestId('view3d-hide').click();
+  await expect.poll(async () => (await elements3d(page)).includes(roof)).toBe(false);
+  expect((await view3d(page)).hiddenElements).toEqual([roof]);
+  // Trvalé skrytí nemá tyrkysový rámeček (ten je jen u dočasného Alt+H / Alt+I).
+  await expect(page.getByTestId('temp-frame')).toHaveCount(0);
+  await planAndBack(page);
+  await expect.poll(async () => (await elements3d(page)).includes(roof)).toBe(false);
+  await page.getByTestId('view3d-close').click();
+  await page.keyboard.press('Shift+F4');
+  await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
+  await expect.poll(async () => (await elements3d(page)).includes(roof)).toBe(false);
+  await expect(page.getByTestId('view3d-hidden')).toHaveText(/Skryté: 1/);
+});
+
+test('Revit Zobrazit skryté prvky: žárovka ukáže střechu červeně, klik ji odkryje, Esc konec; seznam Odkrýt vše', async ({
+  page,
+}) => {
+  const { roof } = await openScene(page);
+  const beams = await page.evaluate(() =>
+    Object.values(window.__bim!.model().elements)
+      .filter((e) => e.category === 'beam')
+      .map((e) => e.id),
+  );
+  const v = (await view3d(page)).id;
+  await page.evaluate(
+    ([viewId, ids]) => window.__bim!.run('view.hideElements', { viewId, elementIds: ids }),
+    [v, [roof, beams[0]!]] as const,
+  );
+  await expect.poll(async () => (await elements3d(page)).includes(roof)).toBe(false);
+  await page.getByTestId('view3d-reveal').click();
+  await expect(page.getByTestId('reveal-frame')).toBeVisible();
+  await expect.poll(async () => (await elements3d(page)).includes(roof)).toBe(true);
+  // Klik trefí jen skrytý (červený) prvek; odkrytí jde přes příkaz view.unhideElements.
+  await click3d(page, roof);
+  await expect.poll(async () => (await view3d(page)).hiddenElements).toEqual([beams[0]]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('reveal-frame')).toHaveCount(0);
+  await expect.poll(async () => (await elements3d(page)).includes(beams[0]!)).toBe(false);
+  await page.getByTestId('view3d-hidden').click();
+  await page.getByTestId('view3d-unhide-all').click();
+  await expect.poll(async () => (await view3d(page)).hiddenElements).toBeUndefined();
+  await expect.poll(async () => (await elements3d(page)).includes(beams[0]!)).toBe(true);
+});

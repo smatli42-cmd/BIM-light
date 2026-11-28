@@ -20,6 +20,8 @@ export interface View3DState {
   solo: boolean;
   /** Záložky 3D okna: historie okna, které 3D nahradilo, a 3D pohledy (session/tabs.ts). */
   tabs: ViewTab[];
+  /** Zobrazit skryté prvky (žárovka): skryté červeně, klik odkryje (reveal.ts). */
+  reveal: boolean;
 }
 
 const states = new WeakMap<Session, View3DState>();
@@ -30,7 +32,7 @@ const openFromUrl = () => typeof location !== 'undefined' && new URLSearchParams
 export function view3d(s: Session): View3DState {
   let st = states.get(s);
   if (!st) {
-    st = { open: openFromUrl(), fit: 0, viewId: null, focused: false, solo: false, tabs: [] };
+    st = { open: openFromUrl(), fit: 0, viewId: null, focused: false, solo: false, tabs: [], reveal: false };
     states.set(s, st);
   }
   return st;
@@ -41,7 +43,6 @@ export function view3d(s: Session): View3DState {
  * prvky a hostitele vybraných otvorů; bez výběru, nebo Zobrazit vše (Shift+F4) dočasný stav zruší (jako Archicad).
  */
 export function show3D(s: Session, selection: boolean) {
-  const st = view3d(s);
   const ids = selection
     ? [
         ...selectionElements(
@@ -76,6 +77,7 @@ export function close3D(s: Session) {
   view3d(s).open = false;
   view3d(s).focused = false;
   view3d(s).solo = false;
+  view3d(s).reveal = false;
   s.changed();
 }
 
