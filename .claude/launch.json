@@ -4,14 +4,35 @@
     {
       "name": "sandbox",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 5173
     },
     {
       "name": "sandbox-3d",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "apps/sandbox", "--port", "5174", "--strictPort"],
+      "runtimeArgs": [
+        "vite",
+        "apps/sandbox",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
       "port": 5174
+    },
+    {
+      "name": "sandbox-krov",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "apps/sandbox",
+        "--port",
+        "5181",
+        "--strictPort"
+      ],
+      "port": 5181
     }
   ]
 }

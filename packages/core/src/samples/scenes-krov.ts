@@ -1,0 +1,111 @@
+// Testovací scéna krovu (S4a): stávající vaznicová soustava s dvojitou stojatou stolicí pod sedlovou
+// střechou (vymyšlený dům 10 × 8 m, sklon 45°, nadezdívka 800). Plné vazby (sloupky, pásky do Y, párové
+// kleštiny) po 3 m, krokve po 1 m – vše jako stávající (zaměření), kopírováno polem. Jen příkazy z registru.
+import { vec } from '../geometry/index.ts';
+import type { Sample, SampleContext } from './types.ts';
+
+const SPAN = 8000;
+const LENGTH = 10000;
+const KNEE = 800;
+const PURLIN_Y = [2000, 6000];
+/** Spodní líc krokví (ref. rovina) nad podlažím v místě y: sklon 45°, ref. čára na vnějším líci zdi. */
+const under = (y: number) => KNEE + Math.min(y, SPAN - y);
+
+function building(c: SampleContext): void {
+  const typeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
+  const height = { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: KNEE } };
+  const wallIds = c.run('wall.chain', {
+    storeyId: c.storeyId,
+    typeId: c.type('Zdivo 300'),
+    points: [vec(0, 0), vec(LENGTH, 0), vec(LENGTH, SPAN), vec(0, SPAN)],
+    closed: true,
+    height,
+    status: 'existing',
+  });
+  const rect = { a: vec(0, 0), b: vec(LENGTH, SPAN) };
+  const [roofId] = c.run('roof.create', {
+    storeyId: c.storeyId,
+    typeId,
+    rect,
+    shape: 'gable',
+    slope: 45,
+    refOffset: KNEE,
+  });
+  c.run('wall.attachRoof', { wallIds, roofId });
+}
+
+/** Jedna plná vazba v rovině x: sloupky pod vaznicemi, pásky do Y k vaznicím, párové kleštiny. */
+function fullTruss(c: SampleContext, x: number): string[] {
+  const beam = (p: Record<string, unknown>) =>
+    c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
+  const out: string[] = [];
+  for (const y of PURLIN_Y) {
+    const top = under(y) - 200;
+    out.push(...beam({ role: 'post', start: { x, y, z: 0 }, end: { x, y, z: top } }));
+    for (const dx of [-900, 900])
+      out.push(...beam({ role: 'brace', start: { x, y, z: top - 900 }, end: { x: x + dx, y, z: top - 60 } }));
+  }
+  const z = under(PURLIN_Y[0] as number) - 450;
+  const y0 = z - KNEE - 150;
+  for (const dx of [-100, 100])
+    out.push(
+      ...beam({ role: 'collar', start: { x: x + dx, y: y0, z }, end: { x: x + dx, y: SPAN - y0, z } }),
+    );
+  return out;
+}
+
+function rafters(c: SampleContext): void {
+  const pair = (x: number) =>
+    [-500, SPAN + 500].flatMap((y) =>
+      c.run('beam.create', {
+        storeyId: c.storeyId,
+        role: 'rafter',
+        status: 'existing',
+        start: { x, y, z: under(y < 0 ? 0 : SPAN) - 500 },
+        end: { x, y: SPAN / 2, z: under(SPAN / 2) },
+        vAlign: 'bottom',
+      }),
+    );
+  c.run('selection.copyArray', { beamIds: pair(500), vector: { x: 1000, y: 0 }, count: 9 });
+}
+
+export const KROV_SCENES: readonly Sample[] = [
+  {
+    key: 'krov',
+    title: 'Krov S4a – stávající krov se stojatou stolicí (trámy, řez vazbou, kopie s polem)',
+    kind: 'scena',
+    date: '2026-11-28',
+    description:
+      'Stávající krov pod sedlovou střechou 45° (dům 10 × 8 m, nadezdívka 800): pozednice, dvě středové ' +
+      'vaznice na sloupcích s pásky do Y, párové kleštiny v plných vazbách po 3 m, krokve po 1 m. Vše má stav ' +
+      'Stávající. Zkus: Obsah → Projekt → Řezy → Řez A (příčný řez plnou vazbou): průřezy se šrafou dřeva ' +
+      've skutečných výškách. Nástroj Trám (J): v okně řezu klik – klik nakreslí trám přímo ve výšce (bod ' +
+      'řezu = 3D bod), přichytí se k rohům trámů; v půdorysu se kreslí ve výškách z info boxu. Vyber trám – ' +
+      'info box: role, typ (průřez), body osy, natočení, zarovnání, stav; čtverečky na koncích táhni (i v ' +
+      'řezu). Vazbu vyber rámečkem zprava přes vazbu a v info boxu Kopírovat v rozteči (nebo P – Pole). ' +
+      'Editor typů → Trámy; Výkazy → Výkaz trámů; přidej &3d.',
+    build(c) {
+      building(c);
+      const beam = (p: Record<string, unknown>) =>
+        c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
+      for (const y of [150, SPAN - 150])
+        beam({
+          role: 'wallplate',
+          start: { x: 0, y, z: KNEE },
+          end: { x: LENGTH, y, z: KNEE },
+          vAlign: 'bottom',
+        });
+      for (const y of PURLIN_Y)
+        beam({
+          role: 'purlin',
+          start: { x: 0, y, z: under(y) },
+          end: { x: LENGTH, y, z: under(y) },
+          vAlign: 'top',
+        });
+      c.run('selection.copyArray', { beamIds: fullTruss(c, 2500), vector: { x: 3000, y: 0 }, count: 2 });
+      rafters(c);
+      const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+      c.run('section.create', { start: vec(2520, -2000), end: vec(2520, SPAN + 2000), styleId });
+    },
+  },
+];
