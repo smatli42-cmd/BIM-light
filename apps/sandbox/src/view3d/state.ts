@@ -55,10 +55,19 @@ export function show3D(s: Session, selection: boolean) {
         ),
       ]
     : [];
-  st.open = true;
   const viewId = active3d(s).id;
   if (ids.length) s.run('view.isolateTemporary', { viewId, elementIds: ids });
   else if (active3d(s).temporary) s.run('view.resetTemporary', { viewId });
+  open3D(s);
+}
+
+/**
+ * Otevře 3D okno s pohledem, jak je uložený: skrytí v pohledu ani dočasné skrytí / izolace se nemění
+ * (požadavek uživatele 2026-11-28 – po návratu z půdorysu zůstane střecha skrytá).
+ */
+export function open3D(s: Session) {
+  const st = view3d(s);
+  st.open = true;
   st.fit++;
   s.changed();
 }
@@ -107,7 +116,7 @@ export function open3DView(s: Session, viewId: Id) {
   }
   st.tabs = withTab(st.tabs, { kind: '3d', id: viewId });
   st.focused = true;
-  show3D(s, false);
+  open3D(s);
 }
 
 /** 3D pohled, který okno ukazuje (vybraný, jinak první v projektu – projekt má vždy aspoň jeden). */
