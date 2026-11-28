@@ -280,7 +280,7 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
   Přepočet přejmenuje i výchozí název po otočení severu; ručně přejmenovaný zůstane.
 - **Popis skladby** – v `docs/STAV-popis-skladby.md`.
 
-- **Úchopy v řezu (k potvrzení, bez screenshotu Arditu – standard Revitu / Archicadu):** vršek stěny vázaný
+- **Úchopy v řezu (bez screenshotu Arditu – standard Revitu / Archicadu):** **Potvrzeno uživatelem 2026-11-28.**  vršek stěny vázaný
   na podlaží nebo desku si vazbu nechá, změní se odsazení vršku (Revit Top Offset); nespojená stěna změní
   výšku. Spodek stěny = odsazení spodku, vršek stojí. Deska: tloušťku dává typ (skladba), proto horní
   i spodní úchop posune celou desku (horní líc nad podlažím, Revit Height Offset From Level); tloušťka se
@@ -291,12 +291,12 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
   ukazují do 30 vybraných prvků; tažení mění vždy jen uchopený prvek. Tvar úchopu = vlastní trojúhelník
   (Revit má modré šipky, Archicad čtverečky) – podle screenshotu Arditu lze upravit.
 
-- **Barva fáze v řezu (k potvrzení):** pohledové plochy v řezu a pohledu dostanou barvu povrchu z funkce
+- **Barva fáze v řezu:** **Potvrzeno uživatelem 2026-11-28.** (standard ponechat) pohledové plochy v řezu a pohledu dostanou barvu povrchu z funkce
   grafiky (stejná jako ve 3D, bourání žlutě 50 %); řezané konstrukce mají dál výplň řezu z grafiky.
-- **Fáze a napojení (k potvrzení):** zbouraný a nový prvek se nenapojují ani deska × stěna (Revit / Archicad
+- **Fáze a napojení:** **Potvrzeno uživatelem 2026-11-28.**  zbouraný a nový prvek se nenapojují ani deska × stěna (Revit / Archicad
   nespojují bourání s novým); stávající se napojuje s oběma. Spodní lišta (Fáze) řídí aktivní okno, 3D má
   i dál vlastní fázi v záhlaví (je to totéž nastavení). Strop nad 1.NP v ukázce je „stávající“.
-- **Stěna na nosné desce (k potvrzení):** spodek stěny se počítá, neukládá – stěna na skladbě podlahy
+- **Stěna na nosné desce:** **Potvrzeno uživatelem 2026-11-28.**  spodek stěny se počítá, neukládá – stěna na skladbě podlahy
   (nosná deska do 300 mm pod vázaným spodkem, osa stěny nad deskou) sahá k hornímu líci nosné desky
   (česká praxe; Revit „Připojit spodek“ / základní odsazení −skladba, Archicad spodek k desce). Zvolil jsem
   pravidlo v jádře místo uložené vazby (obdoba D4), aby to platilo hned pro všechny stěny bez úprav dat;
@@ -322,9 +322,14 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
   vidí (řezaný prvek má přednost před prvkem v pohledu); řetězová kóta a kóta otvoru v řezu zatím ne.
   Skupina anotací Řezy a pohledy (vidět ve všech stylech). Hodnota v mm bez jednotky jako v půdorysu.
 
-- **Výškové kóty a styly:** výškové kóty mají vlastní skupinu anotací viditelnou ve Studii i v Projektu
-  (výška je údaj modelu); délkové kóty dál patří skupině stylu, ve kterém vznikly (Studie / DSP). Skupinu
-  jde u kóty změnit. Trojúhelník praporku zůstal 2,5 mm (spodní mez ČSN 01 3420), text 1,8 mm; Ardit má
+- **Výškové kóty a styly – změněno rozhodnutím uživatele 2026-11-28:** výškové kóty jsou samostatně ve
+  Studii i v Projektu **stejně jako délkové kóty**: kóta v půdorysu patří skupině anotací stylu (aktivní
+  skupině pohledu), ve kterém vznikla; kóta v řezu patří skupině Řezy a pohledy jako délková kóta v řezu
+  (vidět ve všech stylech řezu). Společná skupina „Výškové kóty“ v novém projektu není. Rozhodl Code:
+  migrace 45 → 46 přesune kótu v půdorysu ze společné skupiny do skupiny, kterou by dostala nová kóta
+  (aktivní / výchozí skupina prvního pohledu jejího podlaží – v ukázkách Studie), kótu v řezu do Řezy
+  a pohledy; prázdnou skupinu smaže (s jinými anotacemi ji nechá). Automatické kóty podlaží v řezu beze
+  změny. Skupinu jde u kóty změnit příkazem (`planLevelDim.update` / `levelDim.update`, `annotationLayerId`). Trojúhelník praporku zůstal 2,5 mm (spodní mez ČSN 01 3420), text 1,8 mm; Ardit má
   praporek možná menší – lze změnit v `paperSizes.levelMark`. Kóta terénu u úrovní podlaží v řezu se
   automaticky nekreslí (terén není v modelu); jde vložit ručně (`ref: terrain`).
 
@@ -350,7 +355,7 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
   staré „klik jen aktivuje okno“ zrušeno); kreslicí nástroje dál pracují s půdorysem okna (Revit dovoluje kreslit i v řezu – přijde s 2D kresbou).
   Řez otevřený přes 3D okno nahradí 3D okno půdorysem s řezem na stejném místě (stejně jako podlaží).
 
-- **Nástroj Řez (podle Arditu):** výchozí hloubka nového řezu je teď **neomezená** (prázdné pole jako
+- **Nástroj Řez (podle Arditu):** **Potvrzeno uživatelem 2026-11-28.**  výchozí hloubka nového řezu je teď **neomezená** (prázdné pole jako
   v Arditu; dřív 15 m) a výchozí vrstva značky je nová skupina anotací „Řezy a pohledy“ (dřív „Kresba 2D“).
   Strana pohledu třetím klikem (Archicad; Revit dává směr hned a otáčí se šipkami – to umí „Otočit směr“).
   Zalomení jen kolmá, první a poslední úsek řeže (Revit); hloubka se měří od roviny každého úseku.

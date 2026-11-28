@@ -35,7 +35,9 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; tady podrobnosti k materiá
 - Testy: `join-priority/priorities.test.ts`, `preview.test.ts`, AI `ai/scenario-priorities.test.ts`,
   e2e `priority.spec.ts`.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code – potvrzeno uživatelem 2026-11-28
+
+Potvrzeno uživatelem 2026-11-28 (priority spojování nechal na Code): vše níže platí.
 
 - **Výchozí úrovně (12, shora):** Ocel a kovy · Nosný železobeton · Beton prostý a cementové potěry ·
   Anhydritové potěry · Zdivo · Dřevo a dřevěné konstrukce · Ostatní, sklo a krytiny · Hydroizolace a fólie ·

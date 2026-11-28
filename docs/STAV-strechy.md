@@ -105,7 +105,9 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
   distance kladně ven).
 - AI `ai/scenario-roofs-s2.test.ts` (obrys budovy, polovalba, posun hrany), e2e `strechy-s2.spec.ts`.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code – potvrzeno uživatelem 2026-11-28
+
+Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níže platí.
 
 - **Polovalba – parametr:** výška zlomu nad referenční čárou (mm), sklon valby = sklon hrany. Archicad
   polovalbu dělá jako štít do výšky + valbovou rovinu nad ním; výška je pro zaměření i výkres

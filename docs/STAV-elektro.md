@@ -41,11 +41,14 @@ Popis prvků, značek, skupin a výšek je v `docs/katalog-elektro.md`. Zadání
 
 1. **Kategorie `electrical` a jedna vrstva Elektro** pro všechny elektro prvky (skupiny se rozliší
    barvou a pravidly s vlastností `electroGroup`, ne vrstvami).
-2. **Skupiny, pořadí a barvy podle legendy uživatele**: v legendě mají stejnou barvu data a zabezpečení
-   (tyrkys `#21b8cf`) a silnoproud a řízení (červená `#f03d3d`) – převzato beze změny; rozlišení jen
-   skupinou v legendě. Potvrdit, nebo dát skupinám odlišné odstíny.
+2. **Skupiny a pořadí podle legendy uživatele; barvy – rozhodl uživatel 2026-11-28: vlastní odstíny.**
+   Data `#1f73c7` (modrá, dřív tyrkys `#21b8cf` jako zabezpečení), Řízení a signalizace `#a3234f`
+   (vínová, dřív červená `#f03d3d` jako silnoproud); ostatní skupiny beze změny. Rozhodl Code: odstíny
+   (rodina barev z legendy, čitelné na bílém papíře); migrace 44 → 45 změní jen skupinu s původní barvou.
+   Verze knihovny typů se nemění (barva je u skupiny, ne u typu).
 3. **Výchozí výšky** podle legendy uživatele (katalog, část 4); typy mimo legendu: dvojzásuvka a ostatní
    zásuvky 300, nad linkou 1150, PIR 2200, nástěnné svítidlo 2000, rozvaděč podružný a elektroměrový 1400.
+   **Potvrzeno uživatelem 2026-11-28** (ponechat; upraví se po zkušenosti s vkládáním).
 4. **Hlásiče, Wi-Fi AP, stropní kamera a stropní svítidla bez výšky** („na stropě“); popisek výšky
    se u nich ukáže jen při zadané výšce (závěsné svítidlo).
 5. **Smazání stěny smaže elektro prvky na ní** (Revit u hostovaných prvků); rozdělení / sloučení je
@@ -55,20 +58,26 @@ Popis prvků, značek, skupin a výšek je v `docs/katalog-elektro.md`. Zadání
 8. **Ve Studii i Projektu je elektro skryté** (vrstva Elektro vypnutá); v Elektru jsou skryté kóty.
 9. **Popisek výšky v mm** („+1150“) vůči čisté podlaze, vodorovně, před značkou do místnosti.
 10. **Typy mimo legendu** jsou složené ze znaků legendy (dvojzásuvka = dvě zásuvky…); PIR jako krabička
-   MK s textem „PIR“, svítidlo nástěnné = přisazené na držáku – potvrdit, nebo doplnit do legendy.
+   MK s textem „PIR“, svítidlo nástěnné = přisazené na držáku. **Potvrzeno uživatelem 2026-11-28** (ponechat).
+11. **Výška instance (rozhodnutí uživatele 2026-11-28):** jiná výška instance nezakládá nový typ – výška
+   je u instance, výchozí u typu; popisek „+500“ jen při výšce odlišné od typu; legenda slučuje výšky
+   výskytů typu lomítkem („300 / 1050 / 1150“).
 
 ## Další krok
 
 1. **Probrat s uživatelem** (screenshoty Arditu): nástroj pro vkládání (paleta typů, klik na stěnu / strop,
    info box Osazení / Rámeček / Značka v půdorysu / Rozvaděč), výběr a úchopy elektro prvků v půdorysu,
    Del, kopírování.
-2. **Vazby vypínač → svítidla** (čárkovaný oblouk, svítidla převezmou označení) a **okruhy** (sloty →
+2. **Vlastní sestavy rámečku** (pokyn uživatele 2026-11-28; návrh datového modelu v `docs/katalog-elektro.md`,
+   část 9): sestava = typ ze slotů s odkazy na typy komponent (zásuvka, vypínač, datová…), 1–5 slotů,
+   příkaz `electroType.createAssembly`, „Nová sestava…“ v paletě, knihovní dvoj- / trojzásuvky převést na sestavy.
+3. **Vazby vypínač → svítidla** (čárkovaný oblouk, svítidla převezmou označení) a **okruhy** (sloty →
    okruh, lomená čára k rozvaděči, „Nástroj Okruh“), rozvaděč jako nástroj.
-3. **Legenda značek elektro** podle screenshotu Arditu (katalog, část 7): tabulka Značka | Popis | Výška |
+4. **Legenda značek elektro** podle screenshotu Arditu (katalog, část 7): tabulka Značka | Popis | Výška |
    Ks po skupinách v barvě skupiny, výšky výskytů typu sloučené lomítkem („300 / 1050 / 1150“), stropní
    „strop“, po podlažích – jako nový zdroj výkazu (základ 8). Pak kontroly (svítidlo bez vypínače, prvek
    bez obvodu).
-4. Elektro ve 3D a v řezu (krabičky v líci stěny), export IFC (třídy už jsou v typech).
+5. Elektro ve 3D a v řezu (krabičky v líci stěny), export IFC (třídy už jsou v typech).
 
 ## Otevřené
 

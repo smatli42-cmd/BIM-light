@@ -51,7 +51,9 @@ Rozděleno z `docs/STAV-rezy.md` 2026-11-28 (čisté přesunutí, souhlas uživa
   čáru (Shift přidá), tažení posune text, Del smaže, Esc vrátí krok / ukončí nástroj. Info box: výchozí
   volby nového popisu; vybraný popis – řádky z typu, volby, zámek, smazání. E2E `popis-skladeb.spec.ts`.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code – potvrzeno uživatelem 2026-11-28
+
+Potvrzeno uživatelem 2026-11-28: popis skladby (i na střeše) ponechat, jak je níže.
 
 - **Popis skladby (podle výkresu uživatele 2026-11-28; plný text ČSN 01 3420 není volně dostupný):**
   kolečko s číslem je vždy na konci čáry a řádky visí pod ním (na výkresu uživatele je u P1 kolečko

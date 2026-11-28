@@ -34,22 +34,26 @@ dokud uživatel nerozhodne jinak.
 
 ## 3. Skupiny legendy a barvy (koncepce 3, 4; legenda uživatele)
 
-Názvy, pořadí a barvy podle legendy uživatele (tabulka Značka | Popis | Výška | Ks po skupinách).
+Názvy a pořadí podle legendy uživatele (tabulka Značka | Popis | Výška | Ks po skupinách). **[R] Barvy
+(rozhodnutí uživatele 2026-11-28): každá skupina má vlastní odstín** – v legendě měly data a zabezpečení
+stejnou tyrkysovou a silnoproud a řízení stejnou červenou; data jsou teď modrá a řízení vínové (stejná
+rodina barev, dobře čitelné na bílém papíře). Projekt se starou barvou skupiny převede migrace 44 → 45,
+barvu, kterou si uživatel změnil, nechá.
 
 | Skupina | Barva (výchozí) | Co do ní patří |
 |---|---|---|
 | Silnoproud | červená `#f03d3d` | zásuvky, vývody, wallbox, ventilátor, rozvaděče |
 | Osvětlení a ovládání | oranžová `#ffa84d` | spínače, přepínače, stmívač, svítidla |
-| Data | tyrkysová `#21b8cf` | datová zásuvka, Wi-Fi AP, datový rozvaděč |
+| Data | modrá `#1f73c7` | datová zásuvka, Wi-Fi AP, datový rozvaděč |
 | AV a anténa | fialová `#5e3dc2` | anténní zásuvka, videotelefon |
 | Stínění | zelená `#21c996` | ovladač stínění |
 | Zabezpečení a požár | tyrkysová `#21b8cf` | hlásiče, kamery, PIR, MK, siréna, klávesnice, ústředna EZS |
-| Řízení a signalizace | červená `#f03d3d` | zvonek, termostat |
+| Řízení a signalizace | vínová `#a3234f` | zvonek, termostat |
 
 - Barva skupiny je **výchozí grafika prvku (patro 1)**, jako barva kategorie místnosti; pravidla, styl
   a přepisy ji přebijí (základ 11). Panel „proč“ ukáže „skupina Silnoproud“. Pravidla se mohou ptát na
   vlastnost `electroGroup`.
-- V rámečku má každý slot barvu své skupiny (datová tyrkysově, anténní fialově).
+- V rámečku má každý slot barvu své skupiny (datová modře, anténní fialově).
 
 ## 4. Knihovna (44 typů; 33 z legendy uživatele, ostatní složené z jejích tvarů)
 
@@ -140,7 +144,37 @@ Wi-Fi `IfcCommunicationsAppliance`, kamery a videotelefon `IfcAudioVisualApplian
   se zatím zadává ručně jako text.
 - Legenda uživatele (zdroj pravdy tvarů 2026-11-27): přepsány všechny tvary, skupina Stínění, barvy
   a výšky. Data a zabezpečení mají v legendě stejnou tyrkysovou, silnoproud a řízení stejnou červenou –
-  převzato beze změny (k potvrzení). Tloušťku čar legendy (0,15 mm) neurčuje značka, ale pero 2 (0,18 mm).
+  **[R] 2026-11-28 odlišeno** (data modrá, řízení vínové, část 3). Tloušťku čar legendy (0,15 mm) neurčuje značka, ale pero 2 (0,18 mm).
 - Typy mimo legendu (dvojzásuvka, trojzásuvka, přepínač + zásuvka, zásuvka + datová, nad linkou 1150,
   rámeček) se skládají ze znaků legendy vedle sebe; svítidlo nástěnné = přisazené svítidlo legendy na
   držáku u stěny, PIR = krabička jako MK s textem „PIR“, rozvaděč podružný a elektroměrový zůstaly.
+  **[R] Potvrzeno uživatelem 2026-11-28** (typy mimo legendu ponechat, výchozí výšky ponechat – upraví se
+  po zkušenosti s vkládáním).
+- **[R] Jiná výška instance nezakládá nový typ** (2026-11-28): výška je u instance, výchozí u typu;
+  popisek „+500“ se kreslí jen při výšce odlišné od typu; legenda slučuje výšky výskytů typu lomítkem
+  („300 / 1050 / 1150“).
+
+## 9. Vlastní sestavy rámečku (návrh, Elektro krok 2 – zatím neprogramovat)
+
+**[R] Zadání uživatele 2026-11-28:** dvoj- a trojzásuvka jsou zásuvky vedle sebe v jednom rámečku; uživatel
+chce vytvořit i vlastní sestavu, která v knihovně není – např. trojrámeček s libovolnou kombinací komponent
+(zásuvka, vypínač, datová zásuvka…). Návrh datového modelu (já, podle Revitu „vnořená rodina“ a Arditu
+„Rámeček“):
+
+- **Sestava je typ** (ne nový druh prvku): `ElectroType.assembly = { slots: AssemblySlot[], layout }`,
+  `AssemblySlot = { componentTypeId, mark? }`. Komponenta je odkaz na **typ** z projektu (zásuvka,
+  vypínač, datová, anténní, stmívač…), ne kopie tvaru – změna typu komponenty se projeví ve všech
+  sestavách (koncepce 1). Pořadí slotů = pořadí v rámečku (zleva / shora), 1–5 slotů.
+- **Kresba:** slot = značka komponenty v barvě její skupiny (dnešní kreslení slotů po líci); rámeček
+  kolem jako dnes. Výška a hostitel jsou u sestavy (jeden rámeček, jedna výška); popisek výšky jako
+  u ostatních prvků.
+- **Instance** může sloty přepsat (dnešní `slots` u prvku se změní na seznam `componentTypeId`); bez
+  přepisu platí sloty typu.
+- **Legenda a výkazy:** legenda ukáže sestavu jako jeden řádek (složená značka) a počítá i komponenty
+  (Ks zásuvek, datových…), volba u legendy. Okruh se později přiřadí po slotech (Z2, D1, T1).
+- **IFC:** sestava = `IfcElementAssembly` (rámeček), sloty = `IfcOutlet` / `IfcSwitchingDevice`
+  agregované přes `IfcRelAggregates`.
+- **Ovládání:** příkaz `electroType.createAssembly { name, slots: [typeId…], layout }` (a úprava přes
+  `electroType.update`), dotaz `electroType.list` vrátí i sloty; v UI „Nová sestava…“ v paletě typů
+  (přidat / odebrat / posunout slot, náhled). Knihovní dvojzásuvka, trojzásuvka, přepínač + zásuvka
+  a zásuvka + datová se převedou na sestavy (migrace, stejná id).

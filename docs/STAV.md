@@ -8,6 +8,16 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
+### Rozhodnutí uživatele k bodům k potvrzení (2026-11-28) – scény `?ukazka=vyskove-koty-styly`, `?ukazka=elektro-barvy`
+
+- Elektro: každá skupina vlastní odstín (Data modrá `#1f73c7`, Řízení vínová `#a3234f`), migrace 44 → 45
+  jen u neupravených skupin; `electroType.list` vrací `groupColor` (`docs/STAV-elektro.md`).
+- Výškové kóty samostatně ve Studii i v Projektu jako délkové kóty (půdorys: skupina stylu; řez: Řezy
+  a pohledy jako délková kóta v řezu), migrace 45 → 46 (`docs/STAV-rezy.md`). Ukázkový dům má kótu podlahy
+  i v Projektu.
+- Potvrzená rozhodnutí označena v `STAV-materialy`, `STAV-strechy`, `STAV-rezy`, `STAV-popis-skladby`,
+  `STAV-elektro`; návrh vlastních sestav rámečku v `katalog-elektro.md` část 9 (Elektro krok 2).
+
 ### Priority spojování vrstev – tabulka úrovní (2026-11-28) – v `docs/STAV-materialy.md`, scéna `?ukazka=priority-spojovani`
 
 ### Střechy S1 (jádro) a S2 (nástroj Střecha, klávesa H) – 2026-11-28, v `docs/STAV-strechy.md`, scény `?ukazka=strechy-polovalba`, `?ukazka=strechy-nastroj`, `?ukazka=strechy`
@@ -138,12 +148,13 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Rozhodl Code (k potvrzení)
 
-- **Priority spojování** (12 výchozích úrovní podle dosavadních čísel, Hydroizolace a fólie nad izolací,
-  menu Nastavení v horní liště…): v `docs/STAV-materialy.md`.
-
-- **Řezy, výškové kóty a záložky pohledů:** v `docs/STAV-rezy.md`.
-
-- **Střechy S1** (polovalba odložena, úhel okapu vodorovně, výběr hrany před stěnou…): v `docs/STAV-strechy.md`.
+- **Rozhodnutí 2026-11-28:** migrace výškových kót – kóta ze společné skupiny jde do skupiny prvního pohledu
+  svého podlaží (v ukázkách Studie), v řezu do Řezy a pohledy; prázdná skupina „Výškové kóty“ se smaže.
+  Odstíny elektro skupin (data modrá, řízení vínové) – v `docs/STAV-elektro.md`.
+- Priority spojování, střechy S1–S2, popis skladby: **potvrzeno uživatelem 2026-11-28** (v `STAV-materialy`,
+  `STAV-strechy`, `STAV-popis-skladby`).
+- **Řezy, výškové kóty a záložky pohledů:** v `docs/STAV-rezy.md` (úchopy, barva fáze, fáze a napojení,
+  stěna na nosné desce a nástroj Řez potvrzeny 2026-11-28; ostatní body dál k potvrzení).
 
 - **Podlaha pod dveřmi:** A = místnost u referenčního líce stěny, B = u protilehlého. Sokl (obvod podlahy)
   zůstává podle místnosti, proužek ho nemění. Volba platí jen pro průchozí otvor k podlaze (parapet ≤ 1 mm).
@@ -282,15 +293,11 @@ automaticky, skryté hrany v pohledu, střechy S1 + S2 vč. polovalby, obrysu bu
 Zapsáno do plánu (pokyn uživatele, zatím nedělat): režim řezu / pohledu skryté hrany / čárový / stínovaný se
 sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu a povrchu zvlášť (`katalog-sraf-materialu.md`).
 
-**Čeká na rozhodnutí uživatele (z 2026-11-27):**
-- Elektro: stejné barvy skupin z legendy (Data = Zabezpečení tyrkys, Silnoproud = Řízení červená) nechat,
-  nebo odlišit; typy mimo legendu (dvojzásuvka a složené z legendy, PIR jako obdélník „PIR“, svítidlo
-  nástěnné = přisazené na držáku) potvrdit, nebo uživatel doplní legendu v Corelu.
+**Čeká na rozhodnutí uživatele:** (body z 2026-11-27 a 2026-11-28 vyřízeny 2026-11-28)
+- Zbylé body „Rozhodl Code“ bez potvrzení: elektro 1, 4–9 (`docs/STAV-elektro.md`), řezy – automatické
+  pohledy, uložení stropu, kóty v řezu, záložky (`docs/STAV-rezy.md`).
 - Legenda značek uživatele (Corel SVG, zdroj tvarů elektro značek) je jen na původním počítači
   v `D:\Download\legenda elektro znacek.svg` (mimo repo, repo je veřejné); tvary už jsou v knihovně jádra.
-- Řezy: žlutá barva fáze bourání v řezu a další body „Rozhodl Code“ v `docs/STAV-rezy.md`.
-- Z 2026-11-28: výchozích 12 úrovní priorit spojování (`docs/STAV-materialy.md`), rozhodnutí ke střechám
-  (`docs/STAV-strechy.md`), úchopům a pohledům (`docs/STAV-rezy.md`), popisu skladby (`docs/STAV-popis-skladby.md`).
 
 0. **Střechy S3–S4** (S3: stěny dořezat pod střechu / štíty, podkroví < 1,30 m, IFC; S4: trám, generátor
    vaznicové soustavy, kusovník; zbývá i mansarda, vložení bodu obrysu, vazba střechy na stěny) – „Další krok“ v `docs/STAV-strechy.md`.
@@ -298,11 +305,11 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
    `section.list` → `cutPlane3d`), okna a dveře v řezu (etapa 4), terén.
 2. **Spáry ve 3D** (3D okno) z dotazu `covering.joints` (tvar ve `docs/STAV-3d.md` / popis dotazu v registru).
 3. **Podlahy a stropy** (poslední část povrchů místností) a rozvinutý pohled stěny se spárořezem (Otevřené).
-4. Body „Rozhodl Code (k potvrzení)“ projít s uživatelem (i nové v `docs/STAV-elektro.md`).
-5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků,
+4. Zbylé body „Rozhodl Code (k potvrzení)“ projít s uživatelem (viz výše).
+5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků, vlastní sestavy rámečku,
    vazby vypínač → svítidla, okruhy a rozvaděč, legenda značek (vzor legendy Arditu, nový zdroj výkazu) – podrobně „Další krok“ v `docs/STAV-elektro.md`.
 
-**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
+**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
 `sparorez`, `povrchy`, `mistnosti`, `desky-d4`, `desky-presny-otvor`, `desky-otvory`, `desky-kresleni`,
 `desky`, `dum` (i s `&3d`). Starší seznam „vyzkouší“ je v `docs/STAV-archiv.md`.
 
@@ -394,6 +401,6 @@ Výstup `npm run check:size`: bez varování (STAV.md 35 KB).
 |---|---|
 | 250 | apps/sandbox/src/session/session.ts |
 | 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
-| 245 | packages/core/src/samples/house.ts |
+| 248 | packages/core/src/samples/house.ts |
 | 244 | apps/sandbox/e2e/koty-trvale.spec.ts |
 | 243 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
