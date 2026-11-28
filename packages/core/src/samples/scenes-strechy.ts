@@ -7,11 +7,17 @@ const roofType = (c: SampleContext, name: string) =>
   Object.values(c.model.roofTypes).find((t) => t.name === name)?.id ?? '';
 
 /** Obvodové stěny; `top` = výška stěn (nadezdívka pod střechou podkroví), jinak výška podlaží. */
-function walls(c: SampleContext, pts: readonly [number, number][], top?: number) {
+function walls(c: SampleContext, pts: readonly [number, number][], top?: number): string[] {
   const points = pts.map(([x, y]) => vec(x, y));
   const height = top && { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: top } };
   const typeId = c.type('Zdivo 300');
-  c.run('wall.chain', { storeyId: c.storeyId, typeId, points, closed: true, ...(height && { height }) });
+  return c.run('wall.chain', {
+    storeyId: c.storeyId,
+    typeId,
+    points,
+    closed: true,
+    ...(height && { height }),
+  });
 }
 
 const L: [number, number][] = [
@@ -24,6 +30,54 @@ const L: [number, number][] = [
 ];
 
 export const ROOF_SCENES: readonly Sample[] = [
+  {
+    key: 'strechy-s3',
+    title: 'Střechy S3 – stěny pod střechou (štít, nadezdívka) a podkroví podle ČSN 73 4301',
+    kind: 'scena',
+    date: '2026-11-28',
+    description:
+      'Vlevo podkroví: nadezdívka 1000 mm, sedlová střecha 40° s ref. čárou 1000 nad podlahou, všechny stěny ' +
+      'i příčka mají vršek ke střeše – štítové zdi mají tvar štítu, nadezdívka sahá šikmo pod krokve. Dvě ' +
+      'místnosti: plocha jen se světlou výškou ≥ 1,30 m (čárkovaná čára „h = 1,30“), v info boxu místnosti ' +
+      'Půdorys celkem, Pod 1,30 m a podíl plochy ≥ 2,30 m. Vpravo přízemní dům se sedlovou střechou, štítové ' +
+      'zdi připojené. Zkus: vyber stěnu → Výška a úroveň → Odpojit od střechy / Připojit vršek ke střeše; ' +
+      'vyber střechu → Stěny pod střechou; změň sklon nebo Ref. čáru – stěny i plochy se přepočítají. ' +
+      'Obsah → Projekt → Řezy → Řez A: štít v řezu; přidej &3d. Výkazy: Výpis místností (pod 1,30 m).',
+    build(c) {
+      const typeId = roofType(c, 'Šikmá střecha, pálená krytina');
+      const attic = walls(
+        c,
+        [
+          [0, 0],
+          [10000, 0],
+          [10000, 7000],
+          [0, 7000],
+        ],
+        1000,
+      );
+      const inner = c.line(vec(6000, 300), vec(6000, 6700), { typeId: c.type('Příčka 125') });
+      const base = { storeyId: c.storeyId, typeId, shape: 'gable', slope: 40 };
+      const [a] = c.run('roof.create', {
+        ...base,
+        rect: { a: vec(0, 0), b: vec(10000, 7000) },
+        refOffset: 1000,
+      });
+      c.run('wall.attachRoof', { wallIds: [...attic, inner], roofId: a });
+      c.run('room.create', { storeyId: c.storeyId, point: vec(3000, 3500), name: 'Pokoj' });
+      c.run('room.create', { storeyId: c.storeyId, point: vec(8000, 3500), name: 'Koupelna' });
+      const house = walls(c, [
+        [14000, 0],
+        [24000, 0],
+        [24000, 6000],
+        [14000, 6000],
+      ]);
+      const rect = { a: vec(14000, 0), b: vec(24000, 6000) };
+      c.run('roof.create', { ...base, rect, refOffset: 3000 });
+      c.run('wall.attachRoof', { wallIds: [house[1], house[3]] });
+      const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+      c.run('section.create', { start: vec(-2000, 3500), end: vec(26000, 3500), styleId });
+    },
+  },
   {
     key: 'strechy-polovalba',
     title: 'Střechy – polovalba, střecha podle obrysu budovy, tažení hrany',
