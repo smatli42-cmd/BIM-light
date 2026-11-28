@@ -1,53 +1,53 @@
-// Trám v okně řezu (S4a; zaměřený krov se kreslí v příčném řezu): s nástrojem Trám klik = začátek, klik =
-// konec osy v rovině řezu ve skutečné výšce (bod řezu = 3D bod, beam.create); pokračuje se od konce, Esc
-// přeruší. Přichytí se k rohům proříznutých trámů a koncům os, k úrovním podlaží a hranám prvků (Alt vypne),
-// Shift = vodorovně / svisle. Vybraný trám má čtvereček na koncích osy: tažení (nebo klik a klik) posune
-// konec v jeho hloubce (beam.moveEnd). Model mění jen příkazy beam.* (stejně jako AI).
+// Trám v okně řezu (S4a; zaměřený krov se kreslí v příčném řezu, hlášení uživatele 2026-11-28): s nástrojem
+// Trám klik = začátek, klik = konec osy v rovině řezu ve skutečné výšce (bod řezu = 3D bod, beam.create);
+// pokračuje se od konce, Esc přeruší. Přichytávání z jádra (section/snap.ts) se značkou a popisem jako
+// v půdorysu: rohy, středy a hrany řezaných prvků (i vrstev střechy), trámy, úrovně podlaží; Alt vypne,
+// Shift vodorovně / svisle. Čísla = délka, Tab = úhel, Enter potvrdí. Mezerník přepne kreslenou čáru
+// (spodní líc / osa / horní líc), náhled tělesa ukazuje, kde trám leží. Úchopy konců: beam-grips.ts.
 import {
-  beamEndsInSection,
-  findBeam,
-  roundTo,
+  beamCut,
+  effectiveFrame,
+  parseNumber,
+  resolveSectionSnap,
   sectionBeamPoint,
-  sectionBeamSnaps,
-  sectionSnapLevels,
-  snapLevel,
+  sectionSnapEdges,
   type Id,
+  type Model,
   type Primitive,
+  type SectionSnapResult,
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
-import { beamCreateParams } from '../../session/beam-defaults.ts';
+import {
+  beamCreateParams,
+  cycleVAlign,
+  effectiveVAlign,
+  V_ALIGN_SHORT,
+} from '../../session/beam-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { clearTyped, editTyped } from '../../session/ui-state.ts';
+import { SectionBeamGrips } from './beam-grips.ts';
 import type { SectionTracker } from './section-grips.ts';
 
-const SNAP_PX = 8;
-const GRIP_PX = 6;
-const DRAG_PX = 4;
-
-interface Drag {
-  readonly beamId: Id;
-  readonly end: 'start' | 'end';
-  readonly depth: number;
-  readonly other: Vec2;
-  readonly start: Vec2;
-  moved: boolean;
-  clicked: boolean;
-}
+export const SNAP_PX = 10;
 
 export class SectionBeam {
   private first: Vec2 | null = null;
   private cur: Vec2 | null = null;
+  private snapRes: SectionSnapResult | null = null;
   private screen: Vec2 = { x: 0, y: 0 };
-  private label = '';
-  private drag: Drag | null = null;
+  private last: { p: Vec2; alt: boolean; shift: boolean } | null = null;
+  readonly grips: SectionBeamGrips;
 
   constructor(
     private readonly s: Session,
     private readonly sectionId: Id,
     private readonly v: Viewport,
-  ) {}
+  ) {
+    this.grips = new SectionBeamGrips(s, sectionId, v);
+  }
 
   private get sec() {
     return this.s.model.sections[this.sectionId];
@@ -58,144 +58,166 @@ export class SectionBeam {
   }
 
   get active(): boolean {
-    return this.drawing || !!this.drag;
+    return this.drawing || this.grips.active;
   }
 
-  /** Přichycení bodu výkresu: body trámů, pak úrovně a hrany; Shift = vodorovně / svisle od předchozího. */
-  private snap(p: Vec2, alt: boolean, shift: boolean, from: Vec2 | null, exclude = ''): Vec2 {
+  /** Bod podle přichycení a napsané délky / úhlu od prvního bodu. */
+  private point(p: Vec2, alt: boolean, shift: boolean): Vec2 {
     const sec = this.sec;
-    this.label = '';
-    let q = { x: roundTo(p.x), y: roundTo(p.y) };
-    if (from && shift)
-      q = Math.abs(q.x - from.x) >= Math.abs(q.y - from.y) ? { ...q, y: from.y } : { ...q, x: from.x };
-    if (!sec || alt) return q;
-    const tol = this.v.px(SNAP_PX);
-    const pts = sectionBeamSnaps(this.s.model, sec).filter((x) => Math.hypot(x.x - p.x, x.y - p.y) <= tol);
-    const best = pts.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-    if (best && !shift) return ((this.label = 'roh trámu'), best);
-    const lv = snapLevel(sectionSnapLevels(this.s.model, sec, exclude), q.y, tol);
-    if (lv) {
-      this.label = lv.label;
-      return { ...q, y: lv.z };
-    }
-    return q;
+    const edges = sec ? sectionSnapEdges(this.s.model, sec) : [];
+    const r = alt
+      ? { point: p, label: '', snapped: false }
+      : resolveSectionSnap(edges, p, this.v.px(SNAP_PX), { from: this.first, ortho: shift });
+    this.snapRes = r;
+    const from = this.first;
+    const t = this.s.typed;
+    if (!from || (t.len === '' && t.ang === '')) return r.point;
+    const dir = Math.atan2(r.point.y - from.y, r.point.x - from.x);
+    const ang =
+      t.ang !== '' && Number.isFinite(parseNumber(t.ang)) ? (parseNumber(t.ang) * Math.PI) / 180 : dir;
+    const len =
+      t.len !== '' && Number.isFinite(parseNumber(t.len))
+        ? parseNumber(t.len)
+        : Math.hypot(r.point.x - from.x, r.point.y - from.y);
+    this.snapRes = { ...r, snapped: false, label: '' };
+    return { x: from.x + Math.cos(ang) * len, y: from.y + Math.sin(ang) * len };
+  }
+
+  private params(a: Vec2, b: Vec2) {
+    const sec = this.sec;
+    if (!sec) return null;
+    const pa = sectionBeamPoint(this.s.model, sec, a, this.s.storeyId);
+    const pb = sectionBeamPoint(this.s.model, sec, b, this.s.storeyId);
+    return beamCreateParams(this.s, pa, pb);
   }
 
   /** Stisk levého tlačítka; true = zpracováno (kreslení nebo úchop konce). */
   down(p: Vec2, screen: Vec2, alt = false, shift = false): boolean {
-    const sec = this.sec;
-    if (this.drag?.clicked) return (this.finish(), true);
-    if (this.drawing && sec) {
-      const q = this.snap(p, alt, shift, this.first);
-      if (!this.first) return ((this.first = q), true);
-      if (Math.hypot(q.x - this.first.x, q.y - this.first.y) < 10) return true;
-      const a = sectionBeamPoint(this.s.model, sec, this.first, this.s.storeyId);
-      const b = sectionBeamPoint(this.s.model, sec, q, this.s.storeyId);
-      if (this.s.run('beam.create', beamCreateParams(this.s, a, b)).ok) this.first = q;
-      return true;
-    }
-    const g = this.hit(p);
-    if (!g) return false;
-    this.drag = { ...g, start: screen, moved: false, clicked: false };
+    if (!this.drawing) return this.grips.down(p, screen, alt, shift);
+    this.cur = this.point(p, alt, shift);
+    this.place();
     return true;
   }
 
-  /** Konce vybraného trámu na výkrese (úchopy). */
-  private ends() {
-    const sec = this.sec;
-    const b = findBeam(this.s.model, this.s.selection.singleBeam);
-    if (!sec || !b) return [];
-    const ends = beamEndsInSection(this.s.model, sec, b);
-    return ends.map((e, i) => {
-      const o = ends[1 - i] ?? e;
-      return { beamId: b.id, end: e.end, depth: e.d, at: { x: e.u, y: e.z }, other: { x: o.u, y: o.z } };
-    });
-  }
-
-  private hit(p: Vec2) {
-    const tol = this.v.px(GRIP_PX);
-    return this.ends().find((e) => Math.abs(e.at.x - p.x) <= tol && Math.abs(e.at.y - p.y) <= tol) ?? null;
+  private place() {
+    const q = this.cur;
+    if (!q) return;
+    if (!this.first) {
+      this.first = q;
+      clearTyped(this.s.typed);
+      return;
+    }
+    if (Math.hypot(q.x - this.first.x, q.y - this.first.y) < 10) return;
+    const params = this.params(this.first, q);
+    if (params && this.s.run('beam.create', params).ok) this.first = q;
+    clearTyped(this.s.typed);
   }
 
   move(screen: Vec2, p: Vec2, alt = false, shift = false): boolean {
     this.screen = screen;
-    const d = this.drag;
-    if (d) {
-      d.moved ||= Math.hypot(screen.x - d.start.x, screen.y - d.start.y) > DRAG_PX;
-      this.cur = this.snap(p, alt, shift, d.other, d.beamId);
-      return true;
-    }
-    if (!this.drawing) return false;
-    this.cur = this.snap(p, alt, shift, this.first);
+    if (!this.drawing) return this.grips.move(screen, p, alt, shift);
+    this.last = { p, alt, shift };
+    this.cur = this.point(p, alt, shift);
     return true;
   }
 
   up() {
-    const d = this.drag;
-    if (!d) return;
-    if (d.moved) this.finish();
-    else d.clicked = true;
+    this.grips.up();
   }
 
-  private finish() {
-    const d = this.drag;
-    const sec = this.sec;
-    const b = d && findBeam(this.s.model, d.beamId);
-    this.drag = null;
-    if (!d || !sec || !b || !this.cur) return;
-    const point = sectionBeamPoint(this.s.model, sec, this.cur, b.storeyId, d.depth);
-    this.s.run('beam.moveEnd', { beamId: b.id, end: d.end, point });
+  /** Klávesy při kreslení: čísla, Tab, Enter, mezerník (kreslená čára); true = zpracováno. */
+  key(key: string): boolean {
+    if (!this.drawing) return this.grips.key(key);
+    if (key === ' ') return (cycleVAlign(this.s), true);
+    if (key === 'Enter' && this.first) return (this.place(), true);
+    if (!this.first || !editTyped(this.s.typed, key, true)) return false;
+    if (this.last) this.cur = this.point(this.last.p, this.last.alt, this.last.shift);
+    return true;
   }
 
   /** Esc: zruší tažení nebo rozkreslený trám; false = nic nebylo rozpracované. */
   escape(): boolean {
-    if (this.drag) return ((this.drag = null), true);
-    if (this.first) return ((this.first = null), true);
-    return false;
+    if (this.grips.escape()) return true;
+    if (!this.first) return false;
+    this.first = null;
+    clearTyped(this.s.typed);
+    return true;
   }
 
   tracker(): SectionTracker | null {
-    const from = this.drag?.other ?? this.first;
+    if (!this.drawing) return this.grips.tracker();
+    const osa = `čára = ${V_ALIGN_SHORT[effectiveVAlign(this.s)]} (mezerník)`;
+    const from = this.first;
     const c = this.cur;
-    if (!from || !c || (this.drag && !this.drag.moved && !this.drag.clicked)) return null;
-    const len = Math.hypot(c.x - from.x, c.y - from.y);
-    const ang = (Math.atan2(c.y - from.y, c.x - from.x) * 180) / Math.PI;
-    const value = `${Math.round(len)} mm · ${ang.toFixed(1).replace('.', ',')}°${this.label ? ` (${this.label})` : ''}`;
-    return { label: 'Trám', value, at: this.screen };
+    if (!from || !c) return { label: 'Trám', value: osa, at: this.screen };
+    const t = this.s.typed;
+    const len = t.len !== '' ? `${t.len}▏` : String(Math.round(Math.hypot(c.x - from.x, c.y - from.y)));
+    const deg = (Math.atan2(c.y - from.y, c.x - from.x) * 180) / Math.PI;
+    const ang = t.ang !== '' ? `${t.ang}▏` : `${deg.toFixed(1).replace('.', ',')}°`;
+    return { label: 'Trám', value: `${len} mm · ${ang} · ${osa}`, at: this.screen };
   }
 
-  private line(a: Vec2, b: Vec2, dashed = false): Primitive {
-    return {
-      kind: 'line',
-      points: [a, b],
-      closed: false,
-      stroke: { pen: 1, color: AUX, lineType: dashed ? 'dashed' : 'solid' },
-      source: { role: 'náhled trámu' },
-    };
-  }
-
-  private square(at: Vec2): Primitive {
-    const h = this.v.px(4);
-    const polygon = [
-      { x: at.x - h, y: at.y - h },
-      { x: at.x + h, y: at.y - h },
-      { x: at.x + h, y: at.y + h },
-      { x: at.x - h, y: at.y + h },
-    ];
-    return {
-      kind: 'line',
-      points: polygon,
-      closed: true,
-      stroke: { pen: 1, color: AUX, lineType: 'solid' },
-      source: { role: 'úchop' },
-    };
+  /** Náhled tělesa nového trámu v řezu (z modelu po příkazu beam.create). */
+  private ghost(): Primitive[] {
+    const sec = this.sec;
+    const [a, b] = [this.first, this.cur];
+    if (!sec || !a || !b || Math.hypot(b.x - a.x, b.y - a.y) < 10) return [];
+    const params = this.params(a, b);
+    if (!params) return [];
+    const m: Model | null = this.s.editor.preview('beam.create', params);
+    const beam =
+      m && Object.values(m.elements).find((e) => !this.s.model.elements[e.id] && e.category === 'beam');
+    if (!m || !beam || beam.category !== 'beam') return [];
+    const f = effectiveFrame(m.sectionPresets, sec);
+    return beamCut(m, beam, f, null).flatMap((pc) =>
+      pc.shapes.map((sh): Primitive => ({
+        kind: 'line',
+        points: sh.outer,
+        closed: true,
+        stroke: { pen: 1, color: AUX, lineType: 'solid' },
+        source: { role: 'náhled trámu' },
+      })),
+    );
   }
 
   overlay(r: RenderContext) {
-    const from = this.drag?.other ?? (this.drawing ? this.first : null);
-    if (from && this.cur && (!this.drag || this.drag.moved || this.drag.clicked))
-      drawPrimitive(r, this.line(from, this.cur, !!this.drag), AUX);
-    if (this.drawing && this.cur) drawPrimitive(r, this.square(this.cur), AUX);
-    for (const e of this.ends()) drawPrimitive(r, this.square(e.at), AUX);
+    this.grips.overlay(r);
+    if (!this.drawing) return;
+    for (const p of this.ghost()) drawPrimitive(r, p, AUX);
+    if (this.first && this.cur) drawPrimitive(r, line(this.first, this.cur, true), AUX);
+    if (this.cur) drawSnapMark(r, this.v, this.cur, this.snapRes);
+    // Popis přichycení pro prohlížečové testy (značka se kreslí do plátna).
+    r.ctx.canvas.dataset['snap'] = this.snapRes?.snapped ? this.snapRes.label : '';
   }
+}
+
+function line(a: Vec2, b: Vec2, dashed: boolean): Primitive {
+  return {
+    kind: 'line',
+    points: [a, b],
+    closed: false,
+    stroke: { pen: 1, color: AUX, lineType: dashed ? 'dashed' : 'solid' },
+    source: { role: 'náhled trámu' },
+  };
+}
+
+/** Značka bodu: čtvereček s popisem přichycení (jako v půdorysu), jinak malý křížek. */
+export function drawSnapMark(r: RenderContext, v: Viewport, at: Vec2, snap: SectionSnapResult | null) {
+  const p = v.toScreen(at);
+  const ctx = r.ctx;
+  ctx.strokeStyle = AUX;
+  ctx.lineWidth = 1.5;
+  if (snap?.snapped) {
+    ctx.strokeRect(p.x - 5, p.y - 5, 10, 10);
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillStyle = AUX;
+    ctx.fillText(snap.label, p.x + 10, p.y - 10);
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(p.x - 6, p.y);
+  ctx.lineTo(p.x + 6, p.y);
+  ctx.moveTo(p.x, p.y - 6);
+  ctx.lineTo(p.x, p.y + 6);
+  ctx.stroke();
 }

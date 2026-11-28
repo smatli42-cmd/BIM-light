@@ -1,10 +1,16 @@
-// Nástroj Trám v půdorysu (S4a, klávesa B; Archicad Beam, Revit Structural Framing): klik začátek, klik
+// Nástroj Trám v půdorysu (S4a, klávesa J; Archicad Beam, Revit Structural Framing): klik začátek, klik
 // konec osy; výška začátku a konce nad podlažím z info boxu (základ 12). Body se přichytávají ke stěnám,
 // deskám, hranám střechy (pozednice = ref. čára, hřeben, nároží) a k jiným trámům; Tab / čísla = délka
 // a úhel, Shift = jen pravé úhly, Alt vypne přichytávání. Po trámu pokračuje další od konce (řetěz jako
 // u stěny – krokve se kreslí po jedné, Esc přeruší). V okně řezu se kreslí ve skutečné výšce (section-beam.ts).
 import { dist, trackerPoint, type SnapResult, type Vec2 } from '@bim-light/core';
-import { beamCreateParams, planBeamPoints } from '../../session/beam-defaults.ts';
+import {
+  beamCreateParams,
+  cycleVAlign,
+  effectiveVAlign,
+  planBeamPoints,
+  V_ALIGN_SHORT,
+} from '../../session/beam-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -24,7 +30,7 @@ export class BeamTool implements Tool {
 
   hint(): string {
     return this.start
-      ? 'Klikni na konec trámu (Tab / čísla: délka, úhel; Shift pravé úhly). Esc ukončí.'
+      ? `Klikni na konec trámu (Tab / čísla: délka, úhel; Shift pravé úhly; mezerník: čára = ${V_ALIGN_SHORT[effectiveVAlign(this.s)]}). Esc ukončí.`
       : 'Klikni na začátek trámu. Výšky konců nad podlažím nastav v info boxu; v okně řezu se kreslí ve skutečné výšce.';
   }
 
@@ -69,6 +75,11 @@ export class BeamTool implements Tool {
   up() {}
 
   key(k: KeyInfo): boolean {
+    if (k.key === ' ') {
+      cycleVAlign(this.s);
+      if (this.last) this.move(this.last);
+      return true;
+    }
     if (k.key === 'Enter' && this.start) {
       this.place();
       return true;

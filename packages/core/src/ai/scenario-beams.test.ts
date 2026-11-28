@@ -108,3 +108,62 @@ describe('AI scénář: krov S4a (trámy, řez vazbou, kopie s polem)', () => {
     expect(c.ai.call<TypeRow[]>('beamType.list').some((x) => x.id === typeId)).toBe(false);
   });
 });
+
+describe('AI scénář: kreslení krokve v řezu (hlášení uživatele 2026-11-28)', () => {
+  it('řez: přichycení ke spodnímu líci nosné vrstvy střechy, krokev spodním lícem na čáře, svislé řezy', () => {
+    const c = setup();
+    const typeId = must(
+      c.ai.call<{ id: string; mark: string }[]>('roofType.list').find((t) => t.mark === 'R1'),
+    ).id;
+    c.ai.call('roof.create', {
+      storeyId: c.storeyId,
+      typeId,
+      rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+      shape: 'gable',
+      slope: 45,
+      refOffset: 800,
+    });
+    const [sectionId] = c.ai.call<string[]>('section.create', {
+      start: { x: 3000, y: -2000 },
+      end: { x: 3000, y: 10000 },
+    });
+    const origin = c.ai.call<{ y: number }>('section.modelPoint', { sectionId, u: 0, z: 0 });
+    const u = (y: number) => y - origin.y;
+    // Bod těsně pod spodním lícem nosné vrstvy (ref. rovina: z = 800 + y u levé roviny).
+    const snap = c.ai.call<{ u: number; z: number; label: string; snapped: boolean }>('section.snapPoint', {
+      sectionId,
+      u: u(2000),
+      z: 2806,
+      tolerance: 30,
+    });
+    expect(snap.snapped).toBe(true);
+    expect(snap.label).toContain('Krokve');
+    expect(snap.z - (800 + (u(2000) - u(0)))).toBeLessThan(15);
+    const a = c.ai.call<{ x: number; y: number; z: number }>('section.modelPoint', {
+      sectionId,
+      u: u(0),
+      z: 800,
+    });
+    const b = c.ai.call<{ x: number; y: number; z: number }>('section.modelPoint', {
+      sectionId,
+      u: u(4000),
+      z: 4800,
+    });
+    const id = c.create({
+      role: 'rafter',
+      start: a,
+      end: b,
+      vAlign: 'bottom',
+      startCut: { kind: 'vertical' },
+      endCut: { kind: 'vertical' },
+    });
+    const row = must(
+      c.ai
+        .call<(BeamRow & { cutLength: number; endCut: { kind: string } })[]>('beam.list')
+        .find((r) => r.id === id),
+    );
+    expect(row.endCut.kind).toBe('vertical');
+    // Svislé řezy: délka řeziva = osa + výška průřezu × tg 45° (spodní líc na čáře).
+    expect(Math.round(row.cutLength)).toBe(Math.round(row.length + 160));
+  });
+});

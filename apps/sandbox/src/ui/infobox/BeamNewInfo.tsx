@@ -1,8 +1,8 @@
 // Nástroj Trám bez výběru (S4a; Archicad Beam / Revit Structural Framing): výchozí nastavení nových trámů –
 // role (krokev, vaznice, sloupek…), typ (průřez; „podle role“ = výchozí průřez role), výška začátku a konce
 // nad podlažím pro kreslení v půdorysu, natočení, zarovnání osy a stav (zaměřený krov = Stávající).
-import type { BeamHAlign, BeamRole, BeamVAlign } from '@bim-light/core';
-import { beamDefaults } from '../../session/beam-defaults.ts';
+import { DEFAULT_V_ALIGN, type BeamHAlign, type BeamRole, type BeamVAlign } from '@bim-light/core';
+import { beamDefaults, V_ALIGN_SHORT } from '../../session/beam-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
@@ -24,7 +24,7 @@ export function NewBeamInfo({ s }: { s: Session }) {
           testid="new-beam-role"
           value={d.role}
           options={ROLE_OPTIONS}
-          on={(v) => set(() => (d.role = v as BeamRole))}
+          on={(v) => set(() => ((d.role = v as BeamRole), (d.vAlign = null)))}
         />
         <Select
           label="Typ (průřez)"
@@ -72,11 +72,11 @@ function Position({ s }: { s: Session }) {
           />
         </label>
         <Select
-          label="Zarovnání svisle"
+          label="Kreslená čára = (mezerník přepne)"
           testid="new-beam-valign"
-          value={d.vAlign}
-          options={V_OPTIONS}
-          on={(v) => set(() => (d.vAlign = v as BeamVAlign))}
+          value={d.vAlign ?? ''}
+          options={[['', `podle role (${V_ALIGN_SHORT[DEFAULT_V_ALIGN[d.role]]})`], ...V_OPTIONS]}
+          on={(v) => set(() => (d.vAlign = (v || null) as BeamVAlign | null))}
         />
         <Select
           label="Zarovnání vodorovně"

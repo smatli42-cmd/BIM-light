@@ -199,6 +199,7 @@ export class SectionInput {
   /** Esc a Del v aktivním okně řezu; true = zpracováno. */
   key(key: string, ctrl = false): boolean {
     if (this.grips.key(key)) return true;
+    if (this.beam.key(key)) return true;
     // Undo / Redo i v okně řezu (jedno Undo vrátí celé tažení úchopu).
     if (ctrl && /^[zy]$/i.test(key))
       return (

@@ -3,6 +3,7 @@
 // natočení a zarovnání osy. Stav rozhraní mimo model, jeden na session.
 import {
   DEFAULT_BEAM_TYPE,
+  DEFAULT_V_ALIGN,
   type BeamHAlign,
   type BeamPoint,
   type BeamRole,
@@ -20,7 +21,8 @@ export interface BeamDefaults {
   startZ: number;
   endZ: number;
   rotation: number;
-  vAlign: BeamVAlign;
+  /** Zarovnání osy svisle; null = podle role (krokev spodní líc, vaznice horní, sloupek střed…). */
+  vAlign: BeamVAlign | null;
   hAlign: BeamHAlign;
 }
 
@@ -35,7 +37,7 @@ export function beamDefaults(s: Session): BeamDefaults {
       startZ: 2600,
       endZ: 2600,
       rotation: 0,
-      vAlign: 'center',
+      vAlign: null,
       hAlign: 'center',
     };
     states.set(s, d);
@@ -50,6 +52,27 @@ export const beamTypeOfDefaults = (s: Session): Id => {
   return d.typeId || DEFAULT_BEAM_TYPE[d.role];
 };
 
+/** Zarovnání osy, se kterým se kreslí (zvolené, nebo výchozí role). */
+export const effectiveVAlign = (s: Session): BeamVAlign => {
+  const d = beamDefaults(s);
+  return d.vAlign ?? DEFAULT_V_ALIGN[d.role];
+};
+
+const CYCLE: readonly BeamVAlign[] = ['bottom', 'center', 'top'];
+
+/** Mezerník při kreslení: spodní líc → osa → horní líc → spodní líc. */
+export function cycleVAlign(s: Session) {
+  const d = beamDefaults(s);
+  d.vAlign = CYCLE[(CYCLE.indexOf(effectiveVAlign(s)) + 1) % CYCLE.length] as BeamVAlign;
+  s.changed();
+}
+
+export const V_ALIGN_SHORT: Readonly<Record<BeamVAlign, string>> = {
+  bottom: 'spodní líc',
+  center: 'osa',
+  top: 'horní líc',
+};
+
 /** Parametry beam.create z bodů osy (z nad podlažím). */
 export function beamCreateParams(s: Session, start: BeamPoint, end: BeamPoint, storeyId = s.storeyId) {
   const d = beamDefaults(s);
@@ -60,7 +83,7 @@ export function beamCreateParams(s: Session, start: BeamPoint, end: BeamPoint, s
     start,
     end,
     rotation: d.rotation,
-    vAlign: d.vAlign,
+    vAlign: effectiveVAlign(s),
     hAlign: d.hAlign,
     status: s.options.newStatus,
   };
