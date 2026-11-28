@@ -141,7 +141,6 @@ export const KROV_HIDE_VIEW: Sample = {
   },
 };
 
-
 /** Kreslení krovu v půdorysu (požadavek uživatele 2026-11-28): zdi, strop a střecha – krov se nakreslí. */
 const KROV_PLAN: Sample = {
   key: 'krov-pudorys',
