@@ -29,6 +29,58 @@ const L: [number, number][] = [
   [28000, 12000],
 ];
 
+/** Hlášení uživatele 2026-11-28: typy střech v editoru typů a výběr střechy v řezu. */
+export const ROOF_TYPE_SCENES: readonly Sample[] = [
+  {
+    key: 'strechy-typy-rez',
+    title: 'Střechy – typy v editoru typů, výběr střechy v řezu',
+    kind: 'scena',
+    date: '2026-11-28',
+    description:
+      'Dům 10 × 7 m s nadezdívkou 1000, sedlová střecha typu R4 (kopie R1 s krokvemi 240) a zaměřená ' +
+      'vaznice. Zkus: vyber střechu → Skladba → Upravit v editoru typů… – záložka Střechy: seznam typů, ' +
+      'náhled řezu skladbou (ref. rovina na spodním líci krokví), změň tloušťku krokví, ↑ ↓, + vrstva, ' +
+      'Duplikovat, Smazat (jen nepoužitý typ). Obsah → Projekt → Řezy → Řez A: klik na proříznutou ' +
+      'střechu ji vybere (vaznice v rovině řezu má přednost, Tab přepne na střechu), rámeček, Del; úchop ' +
+      'u okapu = výška ref. čáry. Řez B před domem: klik na rovinu střechy za řezem ji vybere.',
+    build(c) {
+      const r1 = roofType(c, 'Šikmá střecha, pálená krytina');
+      const [typeId] = c.run('roofType.duplicate', {
+        typeId: r1,
+        name: 'Šikmá střecha, krokve 240',
+        ownComposition: true,
+      });
+      c.run('roofType.update', { typeId, mark: 'R4' });
+      c.run('roofType.updateLayer', { typeId, layerIndex: 2, thickness: 240 });
+      const ids = walls(
+        c,
+        [
+          [0, 0],
+          [10000, 0],
+          [10000, 7000],
+          [0, 7000],
+        ],
+        1000,
+      );
+      const rect = { a: vec(-300, -300), b: vec(10300, 7300) };
+      const base = { storeyId: c.storeyId, typeId, shape: 'gable', slope: 40, refOffset: 1000 };
+      c.run('roof.create', { ...base, rect });
+      c.run('wall.attachRoof', { wallIds: ids });
+      const z = 1000 + 1300 * Math.tan((40 * Math.PI) / 180) + 120;
+      c.run('beam.create', {
+        storeyId: c.storeyId,
+        status: 'existing',
+        role: 'purlin',
+        start: { x: 0, y: 1000, z },
+        end: { x: 10000, y: 1000, z },
+      });
+      const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+      c.run('section.create', { start: vec(5000, -2000), end: vec(5000, 9000), styleId });
+      c.run('section.create', { start: vec(-1000, -2500), end: vec(11000, -2500), styleId });
+    },
+  },
+];
+
 export const ROOF_SCENES: readonly Sample[] = [
   {
     key: 'strechy-s3',

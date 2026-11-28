@@ -9,13 +9,14 @@ import { ROOM_SCENES } from './scenes-mistnosti.ts';
 import { VIEW3D_SCENES } from './scenes-3d.ts';
 import { HOUSE } from './house.ts';
 import { ELECTRO_SCENES } from './scenes-elektro.ts';
-import { ROOF_SCENES } from './scenes-strechy.ts';
+import { ROOF_SCENES, ROOF_TYPE_SCENES } from './scenes-strechy.ts';
 import { ELEVATION_SCENES } from './scenes-pohledy.ts';
 import { PRIORITY_SCENES } from './scenes-priority.ts';
 import { CONFIRMED_SCENES } from './scenes-potvrzeni.ts';
 import { KROV_SCENES } from './scenes-krov.ts';
 
 export const SCENES: readonly Sample[] = [
+  ...ROOF_TYPE_SCENES,
   ...KROV_SCENES,
   ...CONFIRMED_SCENES,
   ...PRIORITY_SCENES,
