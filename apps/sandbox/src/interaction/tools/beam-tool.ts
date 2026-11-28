@@ -3,9 +3,11 @@
 // deskám, hranám střechy (pozednice = ref. čára, hřeben, nároží) a k jiným trámům; Tab / čísla = délka
 // a úhel, Shift = jen pravé úhly, Alt vypne přichytávání. Po trámu pokračuje další od konce (řetěz jako
 // u stěny – krokve se kreslí po jedné, Esc přeruší). V okně řezu se kreslí ve skutečné výšce (section-beam.ts).
-import { dist, trackerPoint, type SnapResult, type Vec2 } from '@bim-light/core';
+import { dist, roofsAt, trackerPoint, type SnapResult, type Vec2 } from '@bim-light/core';
+import { beamPlaceDefaults } from '../../session/beam-place-defaults.ts';
 import {
   beamCreateParams,
+  beamDefaults,
   cycleVAlign,
   effectiveVAlign,
   planBeamPoints,
@@ -67,9 +69,18 @@ export class BeamTool implements Tool {
     }
     if (dist(this.start, e) < 10) return;
     const [a, b] = planBeamPoints(this.s, this.start, e);
-    const r = this.s.run('beam.create', beamCreateParams(this.s, a, b));
+    const r = this.s.run(
+      'beam.create',
+      beamCreateParams(this.s, a, b, this.s.storeyId, this.roofUnder(this.start)),
+    );
     if (r.ok) this.start = e;
     clearTyped(this.s.typed);
+  }
+
+  /** Vaznice „pod krokvemi“: střecha nad prvním bodem (výška ze střechy). */
+  private roofUnder(p: Vec2): string | undefined {
+    if (beamDefaults(this.s).role !== 'purlin' || !beamPlaceDefaults(this.s).underRoof) return undefined;
+    return roofsAt(this.s.model, this.s.view, p, 0)[0];
   }
 
   up() {}

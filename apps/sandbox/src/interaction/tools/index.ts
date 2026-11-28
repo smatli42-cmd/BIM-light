@@ -21,6 +21,8 @@ import { RoofBuildingTool } from './roof-building-tool.ts';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { SlabRoomTool } from './slab-room-tool.ts';
 import { BeamTool } from './beam-tool.ts';
+import { BeamPlaceTool } from './beam-place-tool.ts';
+import { beamMethod } from '../../session/beam-place-defaults.ts';
 import { JoinTool } from './join-tool.ts';
 import { SlabWallsTool } from './slab-walls-tool.ts';
 import { SelectTool } from './select/select-tool.ts';
@@ -55,7 +57,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
         ? new SlabRoomTool(s)
         : new SlabTool(s),
   roof: (s) => (roofDefaults(s).method === 'building' ? new RoofBuildingTool(s) : new SlabTool(s, 'roof')),
-  beam: (s) => new BeamTool(s),
+  beam: (s) => (beamMethod(s) === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),
   join: (s) => new JoinTool(s),
   room: (s) => new RoomTool(s),
   section: (s) => new SectionTool(s),

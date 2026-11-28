@@ -7,6 +7,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { BeamArraySection } from './BeamArray.tsx';
 import { BeamEndsSection } from './BeamEnds.tsx';
+import { BeamStoreyWarn } from './BeamStoreyWarn.tsx';
 import { H_OPTIONS, mm, ROLE_OPTIONS, Row, Select, typeOptions, V_OPTIONS } from './beam-fields.tsx';
 import { STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
@@ -155,6 +156,7 @@ export function SelectedBeamsInfo({ s }: { s: Session }) {
       </Section>
       {one && <Geometry s={s} b={one} update={update} />}
       {one && <BeamEndsSection s={s} b={one} />}
+      <BeamStoreyWarn s={s} beams={beams} />
       <BeamArraySection s={s} />
       <section>
         <button data-testid="beam-delete" onClick={() => s.run('selection.delete', { beamIds: ids })}>

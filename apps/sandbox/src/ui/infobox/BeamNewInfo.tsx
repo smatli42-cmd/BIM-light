@@ -8,6 +8,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { H_OPTIONS, ROLE_OPTIONS, Select, typeOptions, V_OPTIONS } from './beam-fields.tsx';
 import { NewStatusField } from './NewStatus.tsx';
+import { BeamPlaceSection } from './BeamPlaceInfo.tsx';
 import { Section } from './Section.tsx';
 
 export function NewBeamInfo({ s }: { s: Session }) {
@@ -24,7 +25,7 @@ export function NewBeamInfo({ s }: { s: Session }) {
           testid="new-beam-role"
           value={d.role}
           options={ROLE_OPTIONS}
-          on={(v) => set(() => ((d.role = v as BeamRole), (d.vAlign = null)))}
+          on={(v) => ((d.role = v as BeamRole), (d.vAlign = null), s.setTool('beam'))}
         />
         <Select
           label="Typ (průřez)"
@@ -37,6 +38,7 @@ export function NewBeamInfo({ s }: { s: Session }) {
           Typy trámů…
         </button>
       </Section>
+      <BeamPlaceSection s={s} />
       <Position s={s} />
       <Section title="Stav">
         <NewStatusField s={s} />

@@ -73,8 +73,14 @@ export const V_ALIGN_SHORT: Readonly<Record<BeamVAlign, string>> = {
   top: 'horní líc',
 };
 
-/** Parametry beam.create z bodů osy (z nad podlažím). */
-export function beamCreateParams(s: Session, start: BeamPoint, end: BeamPoint, storeyId = s.storeyId) {
+/** Parametry beam.create z bodů osy (z nad podlažím); `underRoof` = vaznice pod krokvemi této střechy. */
+export function beamCreateParams(
+  s: Session,
+  start: BeamPoint,
+  end: BeamPoint,
+  storeyId = s.storeyId,
+  underRoof?: string,
+) {
   const d = beamDefaults(s);
   return {
     storeyId,
@@ -86,6 +92,7 @@ export function beamCreateParams(s: Session, start: BeamPoint, end: BeamPoint, s
     vAlign: effectiveVAlign(s),
     hAlign: d.hAlign,
     status: s.options.newStatus,
+    ...(underRoof && { underRoof }),
   };
 }
 
