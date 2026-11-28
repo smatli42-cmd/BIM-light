@@ -60,6 +60,19 @@ export const TILES_SCHEDULE: ScheduleDef = {
   wastePercent: 10,
 };
 
+/** Výkaz trámů krovu (S4a): po rolích a typech počet, délka a objem; kusovník s označením je S4d. */
+export const BEAMS_SCHEDULE: ScheduleDef = {
+  id: 'schedule-beams',
+  name: 'Výkaz trámů',
+  source: 'beams',
+  fields: ['role', 'mark', 'type', 'count', 'length', 'volume'],
+  groupBy: ['role', 'mark', 'type'],
+  itemize: false,
+  sortBy: null,
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+};
+
 export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   {
     id: 'schedule-walls',
@@ -98,6 +111,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   ROOMS_SCHEDULE,
   COVERINGS_SCHEDULE,
   TILES_SCHEDULE,
+  BEAMS_SCHEDULE,
 ];
 
 export const defaultSchedules = (): Record<string, ScheduleDef> =>

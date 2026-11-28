@@ -1,0 +1,53 @@
+// Zdroj výkazu „trámy“ (S4a, základ 8): jeden řádek = jeden trám krovu; role, typ (značka, průřez,
+// materiál), délka osy a objem (průřez × délka). Plný kusovník pro tesaře s označením prvků je krok S4d.
+import { beamLength, beamSection, beamVolume } from '../beam/geometry.ts';
+import { allBeams } from '../beam/queries.ts';
+import { BEAM_ROLE_NAMES, type Beam } from '../beam/types.ts';
+import type { Model } from '../model/types.ts';
+import { num, text, type ScheduleSourceDef } from './fields.ts';
+import { STATUS_LABELS, variantLabel } from './source-walls.ts';
+import type { ScheduleDef } from './types.ts';
+
+function filteredBeams(m: Model, def: ScheduleDef): Beam[] {
+  const f = def.filter;
+  return allBeams(m).filter(
+    (b) =>
+      (!f.storeyIds.length || f.storeyIds.includes(b.storeyId)) &&
+      (!f.statuses.length || f.statuses.includes(b.status)) &&
+      (f.variants === 'all' || b.variant.kind === 'main'),
+  );
+}
+
+export const BEAMS_SOURCE: ScheduleSourceDef = {
+  label: 'Trámy krovu',
+  fields: [
+    text('role', 'Prvek'),
+    text('mark', 'Značka'),
+    text('type', 'Typ'),
+    text('section', 'Průřez'),
+    text('material', 'Materiál'),
+    text('storey', 'Podlaží'),
+    text('status', 'Stav'),
+    text('variant', 'Varianta'),
+    num('length', 'Délka', 'm', 2),
+    num('volume', 'Objem', 'm³', 3),
+    num('count', 'Počet', 'ks', 0),
+  ],
+  rows: (m, def) =>
+    filteredBeams(m, def).map((b) => {
+      const s = beamSection(m, b);
+      return {
+        role: BEAM_ROLE_NAMES[b.role],
+        mark: s.type?.mark ?? '',
+        type: s.type?.name ?? '',
+        section: `${s.width}/${s.height}`,
+        material: (s.type && m.materials[s.type.materialId]?.name) ?? '',
+        storey: m.storeys[b.storeyId]?.name ?? '',
+        status: STATUS_LABELS[b.status],
+        variant: variantLabel(m, b),
+        length: beamLength(b) / 1000,
+        volume: beamVolume(m, b) / 1e9,
+        count: 1,
+      };
+    }),
+};

@@ -26,6 +26,7 @@ describe('základ 9 / plan-steny Z8: migrace projektu 13 → 14', () => {
       'Výpis místností', // přidá migrace 21 → 22 (desky D4)
       'Výkaz povrchů', // přidá migrace 25 → 26 (povrchy místností)
       'Výkaz dlaždic', // přidá migrace 27 → 28 (spárořez)
+      'Výkaz trámů', // přidá migrace 46 → 47 (krov S4a)
     ]);
   });
 });
