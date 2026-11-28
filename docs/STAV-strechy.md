@@ -6,6 +6,42 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Hotovo
 
+### S3 – stěny pod střechou, podkroví, IFC, 2026-11-28 (zadání koordinátora; scéna `?ukazka=strechy-s3`, dům `dum`)
+
+- **Stěny pod střechou** (`wall-roof/`, Revit „Připojit vršek“ ke střeše, Archicad „oříznout ke střeše“):
+  uložený vztah `wall.roofAttach` = { střecha, odsazení } (základy 16, 24). Tvar vršku se vždy počítá ze
+  spodního líce skladby (spodní plocha nejspodnější vrstvy každé roviny, `roofUnderside`): půdorys vrstvy
+  se rozdělí podle rovin na hranoly se šikmým vrškem (`roofPrisms`); mimo půdorys střechy zůstane výška
+  stěny. Stěna se protáhne nahoru (štít, nadezdívka pod krokve – vršek šikmo přes tloušťku) i zkrátí.
+  `wallHeight` vrací `flatTop` (bez střechy) a `roofTop` (nejnižší / nejvyšší bod); `top` = nejvyšší.
+  Změna sklonu, výšky nebo posun střechy stěnu přepočítá; smazání střechy vazbu zruší (Revit).
+- **Výstupy ze stejných hranolů:** půdorys – proříznutá jen část nad rovinou řezu (výplň, šrafy), zbytek
+  jako stěna pod řezem (`wallRoofSplit`); řez – lichoběžníky po rovinách (`prismCut`); pohled – obrys
+  hranolů (`prismSilhouette`); 3D – rovné části pásy, šikmé trojúhelníky s hranami horního líce
+  (`apps/sandbox/src/view3d/wall-roof-solids.ts`); výkaz stěn – objem z hranolů, plocha boku = objem /
+  tloušťka, výška = nejvyšší bod; IFC – stěna jako IfcFacetedBrep (`packages/ifc/src/brep.ts`).
+- **Příkazy** `wall.attachRoof` (wallIds, roofId – bez něj střecha nad stěnou, offset) a
+  `wall.detachRoof`; **dotaz** `wall.roofTop` (připojená / nad stěnou, flatTop, minTop, maxTop, profil
+  vršku po ose přímé stěny). Info box stěny (Výška a úroveň): Připojit vršek ke střeše / odsazení /
+  Odpojit od střechy; info box střechy: **Stěny pod střechou** – připojeno N z M, Připojit stěny pod
+  střechou, Odpojit stěny (`wallsUnderRoof`).
+- **Podkroví** (`room/attic.ts`, ČSN 73 4301, prvky stavby 9): světlá výška = od podlahy ke spodnímu líci
+  střechy (nejvýš k vršku místnosti). Plocha místnosti = jen část se světlou výškou ≥ 1,30 m (hranice
+  v projektu – `project.setRoomAreaRules`, `project.roomArea.atticLimit`, např. 1200), zvlášť půdorys
+  celkem (`floorArea`) a nezapočítaná část; kontrola „sv. v. ≥ 2,30 m nad aspoň polovinou plochy“
+  (upozornění, nebrání); objem = integrál pod střechou. Půdorys: čárkovaná čára hranice s popisem
+  „h = 1,30“ (pero a barva z grafiky místnosti). Výpis místností: sloupce Plocha půdorysu, Pod 1,30 m,
+  Kontrola; razítko: nový údaj `lowArea`; `room.list` → `floorArea`, `attic`; info box místnosti.
+- **IFC** (`packages/ifc/src/roof.ts`): IfcRoof (bez vlastního tvaru, v podlaží) složená přes
+  IfcRelAggregates z IfcSlab ROOF po rovinách; tělo roviny = IfcFacetedBrep od spodního po horní líc
+  skladby; IfcRoofType se značkou, IfcMaterialLayerSet skladby, u rovin IfcMaterialLayerSetUsage AXIS3
+  s odsazením ref. roviny; Pset_RoofCommon (Reference, Status). Ověřeno web-ifc (`roof.test.ts`).
+- Testy `wall-roof/attach.test.ts`, `room/attic.test.ts`, `view3d/wall-roof-solids.test.ts`, IFC, AI
+  `ai/scenario-roofs-s3.test.ts`, e2e `strechy-s3.spec.ts`, scéna `samples/roof-s3-sample.test.ts`.
+- Ukázky: scéna `strechy-s3` (podkroví s nadezdívkou 600, příčka a štíty ke střeše, dvě místnosti,
+  Řez A napříč; vpravo přízemní dům se štíty), dům `dum`: obvodové zdi 2.NP mají vršek ke střeše.
+  Schéma beze změny (nová pole jsou nepovinná).
+
 ### S1 – vícerovinná střecha v jádře, 2026-11-28 (scéna `?ukazka=strechy`, valbová střecha i v `?ukazka=dum`)
 
 - **Data** (`roof/types.ts`, migrace 41 → 42): střecha = kategorie `roof`, IFC třída IfcRoof, vrstva Střechy.
@@ -105,6 +141,25 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
   distance kladně ven).
 - AI `ai/scenario-roofs-s2.test.ts` (obrys budovy, polovalba, posun hrany), e2e `strechy-s2.spec.ts`.
 
+## Rozhodl Code (k potvrzení)
+
+- **S3 – stěna ke střeše:** vazba na jednu střechu (Revit jde postupně na víc; zatím stačí jedna).
+  Stěna sahá ke **spodnímu líci celé skladby** (SDK), ne k líci krokví – jako Revit „Attach Top“
+  (stěna se dořízne o spodní plochu střechy); kdo chce zeď jen k pozednici, dá záporné odsazení.
+  Pod střechou se oříznou všechny vrstvy stěny (prodloužení vrstev nahoře se tam neuplatní).
+- **S3 – Stěny pod střechou (info box střechy):** jen stěny se spodkem aspoň v úrovni podlaží střechy
+  (stěny nižších podlaží končí na stropě); z více střech nad stěnou ta, která kryje víc bodů osy.
+- **S3 – půdorys:** stěna pod střechou nižší než rovina řezu (nadezdívka) je v pohledu – tenký obrys
+  (plán stěn Z6); u štítu se proříznutá a neproříznutá část kreslí zvlášť.
+- **Podkroví:** hranice 1,30 m je jedna pro projekt; místnost je „pod střechou“, když část jejího
+  půdorysu má spodní líc některé střechy budovy pod vrškem místnosti. Kontrola 2,30 m se počítá z
+  **započítané** plochy a jen upozorní (výpis: Kontrola, info box). **Čára 1,30 m v půdorysu se kreslí**
+  – česká výkresová zvyklost u podkroví (Revit ani Archicad ji samy nekreslí); zatím vždy s místností,
+  vypínač ve stylu až na pokyn. Popis „h = 1,30“ u nejdelšího úseku, na straně započítané plochy.
+- **IFC:** střecha = IfcRoof + IfcSlab ROOF po rovinách s tělem Brep (přesné spoje vrstev v nároží
+  a okapu, které vytažený profil neumí); skladba jako IfcMaterialLayerSetUsage. Stěna pod střechou je
+  v IFC Brep (Revit dává ořez IfcBooleanClippingResult – ten web-ifc i prohlížeče zvládají hůř).
+
 ## Rozhodl Code – potvrzeno uživatelem 2026-11-28
 
 Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níže platí.
@@ -144,13 +199,13 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 - Výkaz střech (plochy rovin, délky hřebenů, okapů a úžlabí pro klempíře) – mechanismus výkazů.
 - Mansarda (druhá rovina nad hranou se zlomem sklonu).
 - Vložení / smazání bodu obrysu v půdorysu (zatím `roof.setOutline`).
-- Střecha podle obrysu budovy se neváže na stěny (posun stěny ji nepřepočítá) – vazba jako u desky (S3).
-- Stěny pod střechou se nedořezávají (štítová zeď, nadezdívka) – S3.
+- Střecha podle obrysu budovy se neváže na stěny (posun stěny ji nepřepočítá) – vazba jako u desky.
+- S3 – zbývá: prodloužení vrstev stěny pod střechou; vazba stěny na víc střech; spodek stěny ke střeše (Revit Attach Base); čára 1,30 m vypínatelná
+  ve stylu; plocha podkroví v IFC Qto jako GrossFloorArea zvlášť; podkroví pod jinou budovou / variantou.
 
 ## Další krok
 
 1. **S2 – zbytky:** mansarda, vložení / smazání bodu obrysu, vazba na stěny (Otevřené).
-2. **S3 – napojení:** stěny se dořezávají ke střeše (štítová zeď pod střechu, nadezdívka), podkroví
-   (výška místností pod střechou), IFC export IfcRoof složená z IfcSlab po rovinách.
+2. ~~S3 – napojení~~ hotovo 2026-11-28 (zbytky v Otevřené).
 3. **S4 – krov:** generátor vaznicové soustavy z `roof.planes` (krokve, pozednice, vaznice, kleštiny,
    nárožní a úžlabní krokve), trámy jako samostatné prvky se zámkem ruční úpravy (základ 16), kusovník.
