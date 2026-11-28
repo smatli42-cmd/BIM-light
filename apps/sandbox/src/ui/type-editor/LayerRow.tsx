@@ -1,6 +1,7 @@
 // Řádek vrstvy v okně Editor typů (vzor Arditu „Skladby“): vzorek šrafy, materiál, tloušťka, funkce,
 // přeřazení a smazání; u stěn prodloužení vrstvy rozbalením. Mění typ jen příkazy wallType.* nebo
-// slabType.* (základ 6) – podle `kind`. Desky se ukazují shora dolů, v datech jsou vrstvy odspodu.
+// slabType.* / roofType.* (základ 6) – podle `kind`. Desky a střechy se ukazují shora dolů, v datech jsou
+// vrstvy odspodu.
 import { LAYER_FIELDS, materialFill, materialLines, type WallLayer } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { HatchSwatch } from '../HatchSwatch.tsx';
@@ -37,12 +38,13 @@ function Choice(p: {
   );
 }
 
-/** Druh typu: stěna (vrstvy od referenční strany) nebo deska (vrstvy odspodu, ukázané shora). */
-export type LayerKind = 'wallType' | 'slabType';
+/** Druh typu: stěna (vrstvy od referenční strany), deska a střecha (vrstvy odspodu, ukázané shora). */
+export type LayerKind = 'wallType' | 'slabType' | 'roofType';
 
 const TITLES: Record<LayerKind, [string, string]> = {
   wallType: ['Posunout k referenční straně', 'Posunout ke straně tloušťky'],
   slabType: ['Posunout nahoru', 'Posunout dolů'],
+  roofType: ['Posunout nahoru', 'Posunout dolů'],
 };
 
 /** Přeřazení a smazání vrstvy; `up` a `down` jsou cílové indexy v datech (null = nejde). */
@@ -53,7 +55,7 @@ function LayerTools(p: {
   count: number;
 }) {
   const { run, kind, i, count } = p;
-  const slab = kind === 'slabType';
+  const slab = kind !== 'wallType';
   const up = slab ? i + 1 : i - 1;
   const down = slab ? i - 1 : i + 1;
   const ok = (j: number) => j >= 0 && j < count;

@@ -11,6 +11,7 @@ import {
   type EaveCut,
   type Roof,
 } from '@bim-light/core';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { STATUS_LABELS } from './NewStatus.tsx';
@@ -120,6 +121,9 @@ function CompositionSection({ s, roof }: { s: Session; roof: Roof }) {
       <Row label="Skladba" value={comp?.name ?? '?'} />
       <Row label="Tloušťka kolmo" value={`${thick} mm`} testid="roof-thickness" />
       <Row label="Roviny" value={`${g.planes.length} (${area})`} testid="roof-planes" />
+      <button data-testid="open-roof-type-editor" onClick={() => openTypeEditor(s, roof.typeId)}>
+        Upravit v editoru typů…
+      </button>
     </Section>
   );
 }
