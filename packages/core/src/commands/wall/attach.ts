@@ -4,22 +4,34 @@ import type { Id } from '../../ids/index.ts';
 import { heightError, type HeightBinding } from '../../model/height.ts';
 import { putElements } from '../../model/update.ts';
 import { detachedTop, slabAboveWall } from '../../wall-height/attach.ts';
+import { withoutRoof } from '../../wall-roof/attach.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { slabOf } from '../slab/shared.ts';
 import { defineCommand, fail } from '../types.ts';
 import { WALL_IDS } from './shared.ts';
 
-export const wallAttachTop = defineCommand<{ wallIds: Id[]; slabId?: Id; offset?: number }>({
+export const wallAttachTop = defineCommand<{
+  wallIds: Id[];
+  slabId?: Id;
+  offset?: number;
+  detachRoof?: boolean;
+}>({
   name: 'wall.attachTop',
   label: 'Vršek k desce',
   description:
     'Připojí vršek stěn ke spodnímu líci desky (Revit Attach Top): výška stěny pak sleduje desku – ' +
     'změna výšky nebo tloušťky desky stěnu přepočítá. Bez slabId se u každé stěny najde deska nad ní ' +
-    '(obrys nad osou stěny, nejnižší spodní líc nad spodkem stěny). offset = odsazení od spodního líce (mm).',
+    '(obrys nad osou stěny, nejnižší spodní líc nad spodkem stěny). offset = odsazení od spodního líce (mm). ' +
+    'detachRoof = zároveň odpojit vršek od střechy.',
   group: 'Stěna',
   params: S.object(
-    { wallIds: WALL_IDS, slabId: S.id, offset: S.number('odsazení vršku od spodního líce desky (mm)') },
+    {
+      wallIds: WALL_IDS,
+      slabId: S.id,
+      offset: S.number('odsazení vršku od spodního líce desky (mm)'),
+      detachRoof: { type: 'boolean', description: 'odpojit vršek od střechy (výchozí ne)' },
+    },
     ['wallIds'],
   ),
   run(model, p) {
@@ -34,7 +46,7 @@ export const wallAttachTop = defineCommand<{ wallIds: Id[]; slabId?: Id; offset?
       };
       const err = heightError(model, height);
       if (err) fail('invalid', err);
-      return { ...w, height };
+      return p.detachRoof ? withoutRoof({ ...w, height }) : { ...w, height };
     });
     return { model: putElements(model, walls) };
   },

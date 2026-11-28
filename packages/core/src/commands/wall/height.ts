@@ -3,6 +3,7 @@ import type { Id } from '../../ids/index.ts';
 import { heightError, type HeightBinding } from '../../model/height.ts';
 import { putElements } from '../../model/update.ts';
 import { topProfileError, type TopProfile } from '../../wall-height/top-profile.ts';
+import { withoutRoof } from '../../wall-roof/attach.ts';
 import { wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -13,22 +14,30 @@ const HEIGHT_INPUT: JsonSchema = S.object(INPUT_PROPS, ['baseOffset', 'top']);
 
 type HeightInput = Omit<HeightBinding, 'baseStoreyId'>;
 
-export const wallSetHeight = defineCommand<{ wallIds: Id[]; height: HeightInput }>({
+export const wallSetHeight = defineCommand<{ wallIds: Id[]; height: HeightInput; detachRoof?: boolean }>({
   name: 'wall.setHeight',
   label: 'Výška stěny',
   description:
     'Nastaví spodek a vršek stěn (základ 12): spodek = podlaží + odsazení; vršek = pevná výška ' +
     '(„nespojeno“) nebo podlaží + N + odsazení (N = 1 podlaží nad, 2 = přes dvě podlaží…). ' +
-    'Spodní podlaží je vždy podlaží stěny.',
+    'Spodní podlaží je vždy podlaží stěny. detachRoof = zároveň odpojit vršek od střechy (volba Vršek ' +
+    'v info boxu: „Nespojeno“ / „Podlaží + N“ u stěny připojené ke střeše).',
   group: 'Stěna',
-  params: S.object({ wallIds: WALL_IDS, height: HEIGHT_INPUT }, ['wallIds', 'height']),
+  params: S.object(
+    {
+      wallIds: WALL_IDS,
+      height: HEIGHT_INPUT,
+      detachRoof: { type: 'boolean', description: 'odpojit vršek od střechy (výchozí ne)' },
+    },
+    ['wallIds', 'height'],
+  ),
   run(model, p) {
     const walls = p.wallIds.map((id) => {
       const w = wallOf(model, id);
       const height: HeightBinding = { ...p.height, baseStoreyId: w.storeyId };
       const err = heightError(model, height);
       if (err) fail('invalid', err);
-      return { ...w, height };
+      return p.detachRoof ? withoutRoof({ ...w, height }) : { ...w, height };
     });
     return { model: putElements(model, walls) };
   },

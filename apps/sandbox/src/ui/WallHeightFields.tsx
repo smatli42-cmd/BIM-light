@@ -1,6 +1,7 @@
 // Výška vybraných stěn (plán stěn Z3, základ 12): spodek = podlaží + odsazení, vršek = podlaží + N +
-// odsazení, pevná výška („nespojeno“), nebo vršek k desce nad stěnou (desky D4, Revit Attach Top).
-// Zápis jedním příkazem wall.setHeight nebo wall.attachTop.
+// odsazení, pevná výška („nespojeno“), vršek k desce nad stěnou (desky D4, Revit Attach Top), nebo ke
+// střeše (S3). Volba Vršek je jedna: jiná volba u stěny připojené ke střeše ji odpojí (hlášení uživatele
+// 2026-11-28). Zápis jedním příkazem wall.setHeight, wall.attachTop nebo wall.attachRoof.
 import { resolveHeight, type HeightBinding, type HeightTop, type Wall } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { NumberInput } from './NumberInput.tsx';
@@ -16,16 +17,16 @@ function Num(props: { label: string; testid: string; value: number; onSet: (v: n
   );
 }
 
-const kindValue = (top: HeightTop) =>
-  top.kind === 'height' ? 'height' : top.kind === 'slab' ? 'slab' : String(top.storeys);
+const kindValue = (top: HeightTop, roof: boolean) =>
+  roof ? 'roof' : top.kind === 'height' ? 'height' : top.kind === 'slab' ? 'slab' : String(top.storeys);
 
-function TopKind(props: { top: HeightTop; onPick: (v: string) => void }) {
+function TopKind(props: { top: HeightTop; roof: boolean; onPick: (v: string) => void }) {
   return (
     <label>
       Vršek
       <select
         data-testid="h-top-kind"
-        value={kindValue(props.top)}
+        value={kindValue(props.top, props.roof)}
         onChange={(e) => props.onPick(e.currentTarget.value)}
       >
         <option value="height">Nespojeno (pevná výška)</option>
@@ -35,6 +36,7 @@ function TopKind(props: { top: HeightTop; onPick: (v: string) => void }) {
           </option>
         ))}
         <option value="slab">Vršek k desce</option>
+        {props.roof && <option value="roof">Ke střeše</option>}
       </select>
     </label>
   );
@@ -51,13 +53,17 @@ export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
   if (!first) return null;
   const h = first.height;
   const wallIds = walls.map((w) => w.id);
-  const set = (next: Input) => s.run('wall.setHeight', { wallIds, height: next });
+  const set = (next: Input, detachRoof = false) =>
+    s.run('wall.setHeight', { wallIds, height: next, ...(detachRoof && { detachRoof }) });
   const r = resolveHeight(s.model, h);
   const top = h.top;
+  const roof = walls.some((w) => !!w.roofAttach);
   const pick = (v: string) => {
-    if (v === 'slab') return void s.run('wall.attachTop', { wallIds });
-    if (v === 'height') set({ baseOffset: h.baseOffset, top: { kind: 'height', value: r.top - r.bottom } });
-    else set({ baseOffset: h.baseOffset, top: { kind: 'storey', storeys: Number(v), offset: 0 } });
+    if (v === 'roof') return;
+    if (v === 'slab') return void s.run('wall.attachTop', { wallIds, ...(roof && { detachRoof: true }) });
+    const value = { kind: 'height', value: r.top - r.bottom } as const;
+    const storey = { kind: 'storey', storeys: Number(v), offset: 0 } as const;
+    set({ baseOffset: h.baseOffset, top: v === 'height' ? value : storey }, roof);
   };
   return (
     <div class="height-fields" data-testid="wall-height">
@@ -67,7 +73,7 @@ export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
         value={h.baseOffset}
         onSet={(v) => set({ baseOffset: v, top })}
       />
-      <TopKind top={top} onPick={pick} />
+      <TopKind top={top} roof={roof} onPick={pick} />
       {top.kind === 'height' ? (
         <Num
           label="Výška (mm)"
