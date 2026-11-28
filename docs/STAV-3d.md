@@ -132,7 +132,28 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
   ořízne. Dřívější „stěna má přednost“ (overlaps.ts) zůstává jen jako pojistka proti prolínání ploch.
   Podrobnosti v `docs/STAV-rezy.md`.
 
+## Hotovo (krok 7 – skrývání ve 3D, dočasné skrytí / izolace, 2026-11-28, úkol koordinátora)
+
+- **Panel Vrstvy řídí okno, ve kterém se pracuje:** po kliku do 3D okna má nadpis „Vrstvy · 3D“ a oko / zámek
+  mění vrstvy 3D pohledu (`view3d.setLayerState`, nově i zámek – zamčenou vrstvu nejde ve 3D vybrat); jinak
+  aktivní půdorys jako dřív. „Zrušit úpravy“ ve 3D vrátí vrstvy podle stylu; „Uložit jako styl“ jen v půdorysu.
+- **Dočasné skrytí / izolace v okně** (Revit HH / HI / HR, Archicad Skrýt vybrané): příkazy jádra
+  `view.hideTemporary`, `view.isolateTemporary`, `view.resetTemporary` pro půdorys, řez i 3D pohled (stejné
+  `viewId`), dotaz `view.temporary`; `view3d.list` vrací i `layers` a `temporary`. Ovládání: **Alt+H / Alt+I /
+  Alt+R**, info box › Zobrazení v okně, pravé tlačítko v půdorysu (u stěny, otvoru i mimo ně). Okno s dočasným
+  stavem má tyrkysový rámeček s „Zobrazit vše“. Skrytý hostitel skryje i své otvory; skrytý prvek nejde vybrat.
+- **F4 sladěno:** Zobrazit výběr ve 3D = dočasná izolace 3D pohledu (jde přes AI a Undo), Shift+F4 / bez výběru ji
+  zruší. Dřívější stav obrazovky `only` zrušen.
+- **Jen zobrazení:** dočasně skrytý i vrstvou skrytý prvek se nekreslí, ale v modelu pro výpočet zůstane – stěny
+  pod skrytou střechou zůstanou dořezané (3D i řez), napojení stěn se při dočasném skrytí nemění.
+- Testy: `core/src/view/temporary.test.ts`, `view3d/temporary-3d.test.ts`, AI scénář ve
+  `scenario-view3d.test.ts`, e2e `skryti-3d.spec.ts`; scéna `?ukazka=krov-skryti` (krov, ve 3D vypnutá Střecha).
+
 ## Co zkusit
+
+- `?ukazka=krov-skryti&3d` → klik do 3D okna, panel Vrstvy (3D) › oko u Střechy; vyber krokev ve 3D a Alt+H;
+  Shift+klik na dva trámy a Alt+I (izolace); „Zobrazit vše“ v rámečku nebo Alt+R. V půdorysu rámeček přes
+  vazbu, pravé tlačítko › Izolovat výběr.
 
 - `?ukazka=3d-povrchy&3d` → Řez › Vodorovný (nad podlažím): podlahy vinyl a dlažba, malby, obklad koupelny
   do 1,5 m; přepni na Skicu – barvy povrchů zmizí.
@@ -173,8 +194,15 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
 - 3D pohled má **vlastní** styl, vrstvy a filtr rekonstrukce (jako každý pohled v Revitu, 3D okno
   v Archicadu); dřív bral filtr aktivního okna. F4 bez výběru = vše.
 - Ovládání rozsahu je v **liště pod hlavičkou 3D okna** (v hlavičce se nevešlo a nabídky by se ořízly).
-- Vrstvy 3D pohledu zatím nejdou přepnout z panelu Vrstvy (ten mění aktivní půdorys); příkaz
-  `view3d.setLayerState` je – UI doplnit.
+- **Skrývání ve 3D (krok 7):** panel Vrstvy řídí aktivní okno (3D, jinak půdorys) jako v Archicadu – rychlé
+  přepínače kategorií v liště 3D okna nepřidány (lišta je plná a vrstvy dělají totéž). Povrchy místností jsou ve
+  vrstvě **Desky** (kategorie covering) – samostatná vrstva Povrchy by chtěla migraci, viz Otevřené.
+- **Dočasné skrytí je uložené v pohledu** (nepovinná položka `temporary`, bez migrace) a jde do Undo – Revit ho
+  při zavření projektu zahodí, tady zůstane, dokud se nedá Zobrazit vše. Klávesy **Alt+H / Alt+I / Alt+R**
+  místo Revitových HH / HI / HR (H je nástroj Střecha, jednopísmenné zkratky nemají dvojice). Kóty, popisky,
+  značky řezů a výškové kóty zůstávají vidět i v izolaci (nejsou to prvky modelu); značka typu stěny jde se stěnou.
+  Dočasné skrytí v izolaci prvek z izolace odebere (Revit). Po Skrýt se výběr zruší.
+- Skrytý prvek se v půdorysu dál přichytává (přichytávání zatím dočasné skrytí nezná).
 - Barva ve 3D = barva materiálu, přepíše ji jen pravidlo / styl s „barvou povrchu“ (ne výplň řezu);
   uživatel souhlasí 2026-11-27.
 - Výběr ve 3D zvýrazní prvek barvou výběru (akcent rozhraní), ne obrysem.
@@ -214,6 +242,9 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
    (zatím není potřeba: 3D okno nic v modelu nemění).
 
 ## Otevřené / další kroky
+
+- Skrývání: samostatná vrstva **Povrchy** (dnes ve vrstvě Desky), přichytávání bez dočasně skrytých prvků, Skrýt
+  kategorii (Revit HC / IC), místnosti ve 3D.
 
 - Povrchy ve 3D: **spárořez** obkladu a dlažby čarami (formát a spára jsou v typu úpravy), výběr / karta
   povrchu kliknutím ve 3D.

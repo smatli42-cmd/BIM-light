@@ -69,43 +69,64 @@ function rafters(c: SampleContext): void {
   c.run('selection.copyArray', { beamIds: pair(500), vector: { x: 1000, y: 0 }, count: 9 });
 }
 
-export const KROV_SCENES: readonly Sample[] = [
-  {
-    key: 'krov',
-    title: 'Krov S4a – stávající krov se stojatou stolicí (trámy, řez vazbou, kopie s polem)',
-    kind: 'scena',
-    date: '2026-11-28',
-    description:
-      'Stávající krov pod sedlovou střechou 45° (dům 10 × 8 m, nadezdívka 800): pozednice, dvě středové ' +
-      'vaznice na sloupcích s pásky do Y, párové kleštiny v plných vazbách po 3 m, krokve po 1 m. Vše má stav ' +
-      'Stávající. Zkus: Obsah → Projekt → Řezy → Řez A (příčný řez plnou vazbou): průřezy se šrafou dřeva ' +
-      've skutečných výškách. Nástroj Trám (J): v okně řezu klik – klik nakreslí trám přímo ve výšce (bod ' +
-      'řezu = 3D bod), přichytí se k rohům trámů; v půdorysu se kreslí ve výškách z info boxu. Vyber trám – ' +
-      'info box: role, typ (průřez), body osy, natočení, zarovnání, stav; čtverečky na koncích táhni (i v ' +
-      'řezu). Vazbu vyber rámečkem zprava přes vazbu a v info boxu Kopírovat v rozteči (nebo P – Pole). ' +
-      'Editor typů → Trámy; Výkazy → Výkaz trámů; přidej &3d.',
-    build(c) {
-      building(c);
-      const beam = (p: Record<string, unknown>) =>
-        c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
-      for (const y of [150, SPAN - 150])
-        beam({
-          role: 'wallplate',
-          start: { x: 0, y, z: KNEE },
-          end: { x: LENGTH, y, z: KNEE },
-          vAlign: 'bottom',
-        });
-      for (const y of PURLIN_Y)
-        beam({
-          role: 'purlin',
-          start: { x: 0, y, z: under(y) },
-          end: { x: LENGTH, y, z: under(y) },
-          vAlign: 'top',
-        });
-      c.run('selection.copyArray', { beamIds: fullTruss(c, 2500), vector: { x: 3000, y: 0 }, count: 2 });
-      rafters(c);
-      const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
-      c.run('section.create', { start: vec(2520, -2000), end: vec(2520, SPAN + 2000), styleId });
-    },
+const KROV: Sample = {
+  key: 'krov',
+  title: 'Krov S4a – stávající krov se stojatou stolicí (trámy, řez vazbou, kopie s polem)',
+  kind: 'scena',
+  date: '2026-11-28',
+  description:
+    'Stávající krov pod sedlovou střechou 45° (dům 10 × 8 m, nadezdívka 800): pozednice, dvě středové ' +
+    'vaznice na sloupcích s pásky do Y, párové kleštiny v plných vazbách po 3 m, krokve po 1 m. Vše má stav ' +
+    'Stávající. Zkus: Obsah → Projekt → Řezy → Řez A (příčný řez plnou vazbou): průřezy se šrafou dřeva ' +
+    've skutečných výškách. Nástroj Trám (J): v okně řezu klik – klik nakreslí trám přímo ve výšce (bod ' +
+    'řezu = 3D bod), přichytí se k rohům trámů; v půdorysu se kreslí ve výškách z info boxu. Vyber trám – ' +
+    'info box: role, typ (průřez), body osy, natočení, zarovnání, stav; čtverečky na koncích táhni (i v ' +
+    'řezu). Vazbu vyber rámečkem zprava přes vazbu a v info boxu Kopírovat v rozteči (nebo P – Pole). ' +
+    'Editor typů → Trámy; Výkazy → Výkaz trámů; přidej &3d.',
+  build(c) {
+    building(c);
+    const beam = (p: Record<string, unknown>) =>
+      c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
+    for (const y of [150, SPAN - 150])
+      beam({
+        role: 'wallplate',
+        start: { x: 0, y, z: KNEE },
+        end: { x: LENGTH, y, z: KNEE },
+        vAlign: 'bottom',
+      });
+    for (const y of PURLIN_Y)
+      beam({
+        role: 'purlin',
+        start: { x: 0, y, z: under(y) },
+        end: { x: LENGTH, y, z: under(y) },
+        vAlign: 'top',
+      });
+    c.run('selection.copyArray', { beamIds: fullTruss(c, 2500), vector: { x: 3000, y: 0 }, count: 2 });
+    rafters(c);
+    const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+    c.run('section.create', { start: vec(2520, -2000), end: vec(2520, SPAN + 2000), styleId });
   },
-];
+};
+
+/** Skrývání ve 3D (úkol 2026-11-28): krov bez střechy ve 3D, střecha jde zase zapnout v panelu Vrstvy. */
+const KROV_HIDE: Sample = {
+  key: 'krov-skryti',
+  title: 'Skrývání ve 3D – krov bez střechy, izolace vazby, Zobrazit vše',
+  kind: 'scena',
+  date: '2026-11-28',
+  description:
+    'Stávající krov (jako scéna Krov S4a), ve 3D pohledu je vypnutá vrstva Střechy. Zkus: přidej &3d, klikni do ' +
+    '3D okna – panel Vrstvy má v nadpisu „3D“ a oko u Střechy ji zase ukáže (půdorys se nemění). Vyber krokev ' +
+    've 3D a Alt+H (nebo info box › Zobrazení v okně › Skrýt): zmizí, okno má tyrkysový rámeček. Vyber v ' +
+    'půdorysu rámečkem jednu plnou vazbu a Alt+I (Izolovat): ve 3D okně nebo v půdorysu zůstane jen ona. ' +
+    'Alt+R nebo „Zobrazit vše“ v rámečku vrátí vše. F4 = jen výběr ve 3D, Shift+F4 = vše. Stěny pod skrytou ' +
+    'střechou zůstanou dořezané (skrytí je jen zobrazení). Pravé tlačítko v půdorysu má stejné položky.',
+  build(c) {
+    KROV.build(c);
+    const viewId = Object.keys(c.model.views3d)[0] ?? '';
+    const layerId = Object.values(c.model.display.layers).find((l) => l.name === 'Střechy')?.id ?? '';
+    c.run('view3d.setLayerState', { viewId, layerId, visible: false });
+  },
+};
+
+export const KROV_SCENES: readonly Sample[] = [KROV_HIDE, KROV];
