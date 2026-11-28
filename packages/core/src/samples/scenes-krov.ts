@@ -1,78 +1,8 @@
 // Testovací scéna krovu (S4a): stávající vaznicová soustava s dvojitou stojatou stolicí pod sedlovou
 // střechou (vymyšlený dům 10 × 8 m, sklon 45°, nadezdívka 800). Plné vazby (sloupky, pásky do Y, párové
 // kleštiny) po 3 m, krokve po 1 m – vše jako stávající (zaměření), kopírováno polem. Jen příkazy z registru.
-import { vec } from '../geometry/index.ts';
-import type { Sample, SampleContext } from './types.ts';
-
-const SPAN = 8000;
-const LENGTH = 10000;
-const KNEE = 800;
-const PURLIN_Y = [2000, 6000];
-/** Spodní líc krokví (ref. rovina) nad podlažím v místě y: sklon 45°, ref. čára na vnějším líci zdi. */
-const under = (y: number) => KNEE + Math.min(y, SPAN - y);
-
-function building(c: SampleContext): void {
-  const typeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
-  const height = { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: KNEE } };
-  const wallIds = c.run('wall.chain', {
-    storeyId: c.storeyId,
-    typeId: c.type('Zdivo 300'),
-    points: [vec(0, 0), vec(LENGTH, 0), vec(LENGTH, SPAN), vec(0, SPAN)],
-    closed: true,
-    height,
-    status: 'existing',
-  });
-  const rect = { a: vec(0, 0), b: vec(LENGTH, SPAN) };
-  const [roofId] = c.run('roof.create', {
-    storeyId: c.storeyId,
-    typeId,
-    rect,
-    shape: 'gable',
-    slope: 45,
-    refOffset: KNEE,
-  });
-  c.run('wall.attachRoof', { wallIds, roofId });
-}
-
-/** Jedna plná vazba v rovině x: sloupky pod vaznicemi, pásky do Y k vaznicím, párové kleštiny. */
-function fullTruss(c: SampleContext, x: number, purlins: readonly string[]): string[] {
-  const beam = (p: Record<string, unknown>) =>
-    c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
-  const out: string[] = [];
-  PURLIN_Y.forEach((y, i) => {
-    const top = under(y) - 200;
-    // Sloupek oříznutý k vaznici (zakončení k prvku).
-    const endCut = { kind: 'element', elementId: purlins[i] };
-    out.push(...beam({ role: 'post', start: { x, y, z: 0 }, end: { x, y, z: top - 50 }, endCut }));
-    for (const dx of [-900, 900])
-      out.push(...beam({ role: 'brace', start: { x, y, z: top - 900 }, end: { x: x + dx, y, z: top - 60 } }));
-  });
-  const z = under(PURLIN_Y[0] as number) - 450;
-  const y0 = z - KNEE - 150;
-  for (const dx of [-100, 100])
-    out.push(
-      ...beam({ role: 'collar', start: { x: x + dx, y: y0, z }, end: { x: x + dx, y: SPAN - y0, z } }),
-    );
-  return out;
-}
-
-function rafters(c: SampleContext): void {
-  const pair = (x: number) =>
-    [-500, SPAN + 500].flatMap((y) =>
-      c.run('beam.create', {
-        storeyId: c.storeyId,
-        role: 'rafter',
-        status: 'existing',
-        start: { x, y, z: under(y < 0 ? 0 : SPAN) - 500 },
-        end: { x, y: SPAN / 2, z: under(SPAN / 2) },
-        vAlign: 'bottom',
-        // Okap a hřeben svislým (olovnicovým) řezem.
-        startCut: { kind: 'vertical' },
-        endCut: { kind: 'vertical' },
-      }),
-    );
-  c.run('selection.copyArray', { beamIds: pair(500), vector: { x: 1000, y: 0 }, count: 9 });
-}
+import type { Sample } from './types.ts';
+import { frame, fullTruss, rafters, sectionAt, TRUSS_X, under } from './krov-frame.ts';
 
 const KROV: Sample = {
   key: 'krov',
@@ -89,36 +19,14 @@ const KROV: Sample = {
     'řezu). Vazbu vyber rámečkem zprava přes vazbu a v info boxu Kopírovat v rozteči (nebo P – Pole). ' +
     'Editor typů → Trámy; Výkazy → Výkaz trámů; přidej &3d.',
   build(c) {
-    frame(c, 2500);
-    rafters(c);
-    const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
-    c.run('section.create', { start: vec(2520, -2000), end: vec(2520, SPAN + 2000), styleId });
+    const f = frame(c);
+    rafters(c, f);
+    for (const x of TRUSS_X) fullTruss(c, x, f);
+    // Vaznice podle střechy: konce na štítových hranách (nesou přesah štítu).
+    c.run('beam.cutToRoof', { beamIds: f.purlins, roofId: f.roofId });
+    sectionAt(c, 2520);
   },
 };
-
-/** Dům, pozednice, vaznice a plné vazby od x (po 3 m) – bez krokví. */
-function frame(c: SampleContext, firstTruss: number) {
-  building(c);
-  const beam = (p: Record<string, unknown>) =>
-    c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
-  for (const y of [150, SPAN - 150])
-    beam({
-      role: 'wallplate',
-      start: { x: 0, y, z: KNEE },
-      end: { x: LENGTH, y, z: KNEE },
-      vAlign: 'bottom',
-    });
-  const purlins = PURLIN_Y.flatMap((y) =>
-    beam({
-      role: 'purlin',
-      start: { x: 0, y, z: under(y) },
-      end: { x: LENGTH, y, z: under(y) },
-      vAlign: 'top',
-    }),
-  );
-  const truss = fullTruss(c, firstTruss, purlins);
-  c.run('selection.copyArray', { beamIds: truss, vector: { x: 3000, y: 0 }, count: 2 });
-}
 
 /** Kreslení krokve v řezu (hlášení uživatele 2026-11-28): krov bez krokví, Řez A plnou vazbou. */
 const KROV_DRAW: Sample = {
@@ -135,9 +43,9 @@ const KROV_DRAW: Sample = {
     'Zakončení: začátek a konec svisle / vodorovně / pod úhlem / k prvku (sloupky jsou oříznuté k vaznici); ' +
     'změna zarovnání nechá krokev na místě. Přidej &3d.',
   build(c) {
-    frame(c, 2500);
-    const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
-    c.run('section.create', { start: vec(5520, -2000), end: vec(5520, SPAN + 2000), styleId });
+    const f = frame(c);
+    for (const x of TRUSS_X) fullTruss(c, x, f);
+    sectionAt(c, 5520);
   },
 };
 
@@ -162,4 +70,38 @@ const KROV_HIDE: Sample = {
   },
 };
 
-export const KROV_SCENES: readonly Sample[] = [KROV_DRAW, KROV_HIDE, KROV];
+/** Spojit prvky a zakončení podle střechy (požadavek uživatele 2026-11-28): volné konce k navázání. */
+const KROV_JOIN: Sample = {
+  key: 'krov-spojit',
+  title: 'Krov – Spojit prvky (E) a Zakončit podle střechy',
+  kind: 'scena',
+  date: '2026-11-28',
+  description:
+    'Krov s nenavázanými konci: krokve nedosahují k okapu ani hřebeni, sloupky nedosahují k vaznicím, pásek ' +
+    'visí, dva trámy vpravo se nepotkávají. Zkus: vyber krokve (rámečkem) → info box Zakončení → „Zakončit ' +
+    'podle střechy“ (okap podle úhlu okapu, hřeben); vyber střechu a změň Přesah – konce krokví jdou s ním. ' +
+    'Spojit prvky (E, v liště úprav): klik na sloupek a na vaznici = sloupek k líci vaznice; klik na pásek ' +
+    'a sloupek, pak pásek a vaznici; dva trámy vpravo = roh s pokosem (v info boxu nástroje i tupý spoj). ' +
+    'Vyber víc sloupků, E, klik na vaznici = všechny k ní. Funguje i v okně řezu a ve 3D (&3d). Posuň ' +
+    'vaznici – sloupky ji sledují; táhni konec trámu – vazba konce se zruší.',
+  build(c) {
+    frame(c);
+    const beam = (p: Record<string, unknown>) => c.run('beam.create', { storeyId: c.storeyId, ...p });
+    for (const x of [1500, 2500, 3500])
+      for (const y of [300, 7700])
+        beam({
+          role: 'rafter',
+          start: { x, y, z: under(y) },
+          end: { x, y: y < 4000 ? 3700 : 4300, z: under(3700) },
+          vAlign: 'bottom',
+        });
+    for (const y of [2000, 6000])
+      beam({ role: 'post', start: { x: 5500, y, z: 200 }, end: { x: 5500, y, z: 2300 } });
+    beam({ role: 'brace', start: { x: 5700, y: 2000, z: 1500 }, end: { x: 6300, y: 2000, z: 2300 } });
+    beam({ role: 'beam', start: { x: 7000, y: 3000, z: 1000 }, end: { x: 8800, y: 3000, z: 1000 } });
+    beam({ role: 'beam', start: { x: 9000, y: 3200, z: 1000 }, end: { x: 9000, y: 5000, z: 1000 } });
+    sectionAt(c, 5500);
+  },
+};
+
+export const KROV_SCENES: readonly Sample[] = [KROV_JOIN, KROV_DRAW, KROV_HIDE, KROV];

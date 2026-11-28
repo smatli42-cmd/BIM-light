@@ -40,4 +40,9 @@ export function houseKrov(c: SampleContext, roofId: string) {
   );
   const count = Math.floor((x1 - 100 - first) / RAFTER_STEP);
   if (count > 0) c.run('selection.copyArray', { beamIds: ids, vector: { x: RAFTER_STEP, y: 0 }, count });
+  // Krokve a nárožní krokve zakončené podle střechy (okap podle úhlu okapu, hřeben, nároží).
+  const all = Object.values(c.model.elements)
+    .filter((e) => e.category === 'beam' && e.storeyId === roof.storeyId && e.role !== 'purlin')
+    .map((e) => e.id);
+  c.run('beam.cutToRoof', { beamIds: all, roofId });
 }

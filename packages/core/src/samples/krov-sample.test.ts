@@ -3,6 +3,7 @@ import { allBeams } from '../beam/queries.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { computeSchedule } from '../schedule/compute.ts';
 import { sectionContent } from '../section/content.ts';
+import { beamEnds } from '../commands/beam/join.ts';
 import { buildSample, findSample } from './index.ts';
 
 const build = (key: string) => {
@@ -61,5 +62,21 @@ describe('pokyn uživatele 2026-11-26: scéna Krov S4a (stávající krov se sto
     expect(count(beams, (b) => b.role === 'purlin')).toBe(1);
     expect(count(beams, (b) => b.role === 'hip')).toBe(4);
     expect(count(beams, (b) => b.role === 'rafter')).toBeGreaterThanOrEqual(6);
+  });
+
+  it('požadavek uživatele 2026-11-28: konce navázané – krokve na okapu a hřebeni, sloupky ke stropu a vaznici', () => {
+    const m = build('krov');
+    const beams = allBeams(m);
+    const rafter = beams.find((b) => b.role === 'rafter' && b.start.y < 0);
+    const post = beams.find((b) => b.role === 'post');
+    if (!rafter || !post) throw new Error('chybí krokev / sloupek');
+    const [s, e] = beamEnds(m, rafter);
+    expect([Math.round(s?.point.y ?? 0), Math.round(e?.point.y ?? 0)]).toEqual([-500, 4000]);
+    const [ps, pe] = beamEnds(m, post);
+    expect([Math.round(ps?.point.z ?? 0), Math.round(pe?.point.z ?? 0)]).toEqual([0, 2600]);
+    const purlin = beams.find((b) => b.role === 'purlin');
+    if (!purlin) throw new Error('chybí vaznice');
+    expect(beamEnds(m, purlin).map((x) => Math.round(x.point.x))).toEqual([-500, 10500]);
+    expect(beams.filter((b) => b.role === 'collar').every((b) => b.startCut?.kind === 'element')).toBe(true);
   });
 });

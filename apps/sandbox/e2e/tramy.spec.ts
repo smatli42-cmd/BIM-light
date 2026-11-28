@@ -176,3 +176,69 @@ test('hlášení uživatele 2026-11-28 / řez: kurzor kříž, značka přichyce
     })
     .toBe('vertical');
 });
+
+interface EndRow {
+  cut: { kind: string };
+  point: { x: number; y: number; z: number };
+}
+const ends = (page: Page, beamId: string) =>
+  page.evaluate((id) => window.__bim!.query('beam.ends', { beamId: id }), beamId) as Promise<EndRow[]>;
+
+test('požadavek uživatele 2026-11-28 / Spojit prvky (E): klik na dva trámy = roh s pokosem, klik na trám a vaznici = k líci', async ({
+  page,
+}) => {
+  await open(page);
+  const [a, b, post, purlin] = await page.evaluate(() => {
+    const h = window.__bim!;
+    const st = h.storeyId();
+    const mk = (p: Record<string, unknown>) => h.run('beam.create', { storeyId: st, ...p })[0]!;
+    return [
+      mk({ start: { x: 0, y: 0, z: 0 }, end: { x: 2700, y: 0, z: 0 } }),
+      mk({ start: { x: 3000, y: 300, z: 0 }, end: { x: 3000, y: 2500, z: 0 } }),
+      mk({ role: 'post', start: { x: 3500, y: 1500, z: 0 }, end: { x: 3500, y: 1500, z: 2000 } }),
+      mk({
+        role: 'purlin',
+        start: { x: 3200, y: 1000, z: 2800 },
+        end: { x: 5000, y: 1000, z: 2800 },
+        vAlign: 'top',
+      }),
+    ];
+  });
+  await page.keyboard.press('e');
+  await expect(page.getByTestId('join-info')).toBeVisible();
+  await clickAt(page, 1500, 20);
+  await clickAt(page, 3020, 1500);
+  await expect.poll(async () => (await ends(page, a!))[1]?.cut.kind).toBe('miter');
+  expect((await ends(page, b!))[0]?.cut.kind).toBe('miter');
+  // Sloupek (vedle vaznice) a vaznice: sloupek se prodlouží k jejímu spodnímu líci.
+  await clickAt(page, 3500, 1500);
+  await clickAt(page, 4500, 1000);
+  await expect.poll(async () => Math.round((await ends(page, post!))[1]?.point.z ?? 0)).toBe(2600);
+  expect(purlin).toBeTruthy();
+  await page.keyboard.press('Escape');
+});
+
+test('požadavek uživatele 2026-11-28 / Zakončit podle střechy: krokev na okap a hřeben, přesah střechy konec posune', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=krov-spojit');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const r = await page.evaluate(
+    () =>
+      Object.values(window.__bim!.model().elements).find(
+        (e) => e.category === 'beam' && e.role === 'rafter' && e.start.y < 1000,
+      )!.id,
+  );
+  await clickAt(page, 1500, 1500);
+  await expect.poll(async () => (await page.evaluate(() => window.__bim!.selection())).beams).toEqual([r]);
+  await page.getByTestId('beam-cut-roof').click();
+  await expect.poll(async () => Math.round((await ends(page, r))[0]?.point.y ?? 0)).toBe(-500);
+  expect(Math.round((await ends(page, r))[1]?.point.y ?? 0)).toBe(4000);
+  await page.evaluate(() => {
+    const roof = Object.values(window.__bim!.model().elements).find((e) => e.category === 'roof')!;
+    window.__bim!.run('roof.update', { roofIds: [roof.id], overhang: 900 });
+  });
+  await expect.poll(async () => Math.round((await ends(page, r))[0]?.point.y ?? 0)).toBe(-900);
+});

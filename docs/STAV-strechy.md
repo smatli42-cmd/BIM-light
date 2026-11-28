@@ -6,6 +6,29 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Hotovo
 
+### S4a – zakončení podle střechy a Spojit prvky, 2026-11-28 (požadavek uživatele; scéna `?ukazka=krov-spojit`, navázaný krov `?ukazka=krov`)
+
+- **Nové druhy zakončení** (přidané, stávající beze změny – `beam/roof-cut.ts`): **podle střechy** (`roof`,
+  roofId) – konec u okapu řezem podle úhlu okapu střechy (svisle / kolmo k rovině / vodorovně) přes okapovou
+  hranu referenční roviny s přesahem, u štítu ke štítové hraně (přesah štítu), u hřebene, nároží a úžlabí
+  svislou rovinou hrany; **k rovině střechy** (`roofPlane`) – spodní líc krokví (sloupek, pásek); **pokos
+  do rohu** (`miter`, elementId) – rovina v ose úhlu dvou os; u „k prvku“ volba `side: far` (tupý spoj,
+  trám prochází ke vzdálenějšímu líci). Roviny se počítají vždy z aktuální střechy a os, takže vazba trvá
+  (uložený vztah, základ 24): změna sklonu, přesahu, úhlu okapu nebo posun druhého trámu konec posune.
+- **Příkazy** `beam.cutToRoof` (vybrané trámy, roofId nebo střecha nad trámem; zakončí jen konce, které
+  hranu střechy do 2,5 m protnou – sloupek zůstane), `beam.trimToElement` (bližší konec k líci trámu, desky
+  nebo k rovině střechy; víc trámů k jednomu cíli), `beam.joinCorner` (pokos / tupý spoj, konce se posunou
+  k nejbližším bodům os – i mimoběžných). **Dotaz** `beam.ends` (druh zakončení a bod, kde trám končí).
+  Ruční posun konce (`beam.moveEnd`, úchop) vazbu toho konce zruší.
+- **Nástroj Spojit prvky** (lišta úprav, klávesa **E**, ikona dva trámy do rohu): klik na trám a na druhý
+  prvek – trám (automaticky roh u konců s protínajícími se osami, jinak k líci; v info boxu i pokos / tupě /
+  k líci), deska, střecha; předem vybrané trámy (2+) se oříznou k jednomu cíli. Funguje v půdorysu, okně
+  řezu i ve 3D. Info box trámu → Zakončení: nové volby a tlačítko **Zakončit podle střechy**.
+- Kresba, 3D, výkaz (délka řeziva, objem) a IFC (Brep) jdou ze stejného tělesa.
+- Scéna `krov` je navázaná (krokve a vaznice podle střechy, sloupky ke stropu a vaznicím, pásky ke sloupku
+  a vaznici, kleštiny ke krokvím – vzdálenější líc), dům `dum` má krokve a nárožní krokve podle střechy.
+  Nová scéna `krov-spojit`. Testy `beam/join.test.ts`, AI `ai/scenario-joins.test.ts`, e2e `tramy.spec.ts`.
+
 ### Typy střech v editoru typů, výběr střechy v řezu, 2026-11-28 (hlášení uživatele; scéna `?ukazka=strechy-typy-rez`)
 
 - **Editor typů → záložka Střechy** (vzor záložky Desky): vlevo hledání a seznam typů (značka, tloušťka
@@ -227,6 +250,17 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 - AI `ai/scenario-roofs-s2.test.ts` (obrys budovy, polovalba, posun hrany), e2e `strechy-s2.spec.ts`.
 
 ## Rozhodl Code (k potvrzení)
+
+- **Zakončení podle střechy a Spojit (2026-11-28):** vztah je uložený v zakončení konce (střecha / prvek /
+  pokos) a rovina se počítá vždy znovu – nic se nepřepočítává „při změně“, konec střechu sleduje sám.
+  Okap: rovina přes okapovou hranu referenční roviny (spodní líc krokví) s přesahem podle úhlu okapu
+  střechy; štít, hřeben, nároží a úžlabí svislou rovinou hrany. „Zakončit podle střechy“ zakončí jen konce,
+  které nějakou hranu do 2,5 m protnou. Ruční posun konce vazbu konce zruší (Revit: odpojí). Klávesa **E**
+  (volné C, E, G, I, Q, Y), nástroj v liště úprav vedle Oříznout. Automatika nástroje: roh, když se osy
+  potkají do součtu polovin průřezů a obě místa jsou u konců (20 % délky), jinak k líci. Tupý spoj: první
+  kliknutý se zakončí k líci druhého, druhý prochází k vzdálenějšímu líci prvního. Pozednice se podle
+  střechy nezakončují (končí na zdi), vaznice ano (nesou přesah štítu). Během Spojit se neukazuje karta
+  prvku (zakrývala druhý klik).
 
 - **Typy střech a výběr v řezu (2026-11-28):** vrstvy střechy v editoru shora dolů jako u desek, „+ vrstva“
   přidá navrch (pod krytinu jde šipkou). Změna tloušťky nechá referenční rovinu (spodní líc krokví) i ref.
