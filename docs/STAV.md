@@ -174,15 +174,21 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti).
 
 ## Další krok
 
-Stav k 2026-11-28 večer (druhý přechod na jiný počítač): vše je v `main`, CI zelené, žádná rozdělaná práce
-ani neuložené změny v sessions (všechny worktree čisté, nic nad `origin/main`). Na novém počítači stačí napsat
+Stav k 2026-11-29 (třetí přechod na jiný počítač, uživatel nestihl vše vyzkoušet): vše je v `main`, CI zelené,
+žádná rozdělaná práce (všechny worktree sessions čisté, nic nad `origin/main`). Na novém počítači stačí napsat
 „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
-Dnes hotovo: úchopy v řezu, popis skladby (i na střechách; `docs/STAV-popis-skladby.md`), pohledy 1–4
-automaticky, skryté hrany v pohledu, střechy S1 + S2 vč. polovalby, obrysu budovy a tažení hrany
-(`docs/STAV-strechy.md`), priority spojování jako tabulka úrovní (`docs/STAV-materialy.md`).
-Řezy a pohledy vede `docs/STAV-rezy.md`, elektro `docs/STAV-elektro.md`.
+Hotovo 2026-11-28 večer: střechy S3 (stěny pod střechou, podkroví, IFC), typy střech v editoru, výběr střechy
+v řezu, střecha ve 3D, pozednice na koruně zdi, odpojení vršku (`docs/STAV-strechy.md`); krov S4a (trám, kreslení
+v řezu i **v půdorysu metodami podle prvku**, zakončení podle střechy, Spojit prvky E, kresba podle ČSN) a S4b
+(generátor s oknem průvodce) – `docs/STAV-krov.md`; skrývání ve 3D (vrstvy, Alt+H/I/R, ikona Skrýt, žárovka
+Zobrazit skryté, paměť pohledu – `docs/STAV-3d.md`); elektro vlastní odstíny, výškové kóty po stylech; okno
+nastavení složitého prvku v koncepci rozhraní. Dokumenty rozděleny: `STAV-krov.md`, `STAV-rozhodnuti.md`.
+**Začít tím, že uživatel vyzkouší** `krov-pudorys`, `skryti-pohled&3d`, `strechy-pozednice`, `krov-csn`,
+`krov-generator`, a sebrat připomínky. Jeho první projekt: půdní vestavba se zachovaným krovem (stojatá stolice),
+nová střecha, pultový vikýř s francouzskými okny.
 Zapsáno do plánu (pokyn uživatele, zatím nedělat): režim řezu / pohledu skryté hrany / čárový / stínovaný se
 sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu a povrchu zvlášť (`katalog-sraf-materialu.md`).
+Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 3D).
 
 **Čeká na rozhodnutí uživatele:** (body z 2026-11-27 a 2026-11-28 vyřízeny 2026-11-28)
 - Zbylé body „Rozhodl Code“ bez potvrzení: elektro 1, 4–9 (`docs/STAV-elektro.md`), řezy – automatické
@@ -201,7 +207,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
 5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků, vlastní sestavy rámečku,
    vazby vypínač → svítidla, okruhy a rozvaděč, legenda značek (vzor legendy Arditu, nový zdroj výkazu) – podrobně „Další krok“ v `docs/STAV-elektro.md`.
 
-**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `krov-pudorys`, `krov-csn`, `krov-generator`, `krov-spojit`, `strechy-typy-rez`, `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
+**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `krov-pudorys`, `skryti-pohled` (s `&3d`), `strechy-pozednice`, `krov-csn`, `krov-generator`, `krov-spojit`, `strechy-typy-rez`, `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
 `sparorez`, `povrchy`, `mistnosti`, `desky-d4`, `desky-presny-otvor`, `desky-otvory`, `desky-kresleni`,
 `desky`, `dum` (i s `&3d`). Starší seznam „vyzkouší“ je v `docs/STAV-archiv.md`.
 
