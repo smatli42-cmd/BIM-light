@@ -9,6 +9,8 @@ import { wallGeometry } from '../wall/geometry.ts';
 import type { LayerSpan } from '../wall/layers.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { wallLayerPrisms } from '../wall-roof/attach.ts';
+import { prismVolume } from '../wall-roof/prisms.ts';
 
 export interface LayerQuantity {
   readonly span: LayerSpan;
@@ -58,7 +60,13 @@ function slabVolume(m: Model, w: Wall, layer: number, polys: readonly (readonly 
 /** Výměry stěny; `minOpeningArea` (m²) = otvory do této plochy se z ploch neodečítají. */
 export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQuantities {
   const geom = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
-  const h = wallHeight(m, w).height;
+  const wh = wallHeight(m, w);
+  const h = wh.height;
+  // Stěna pod střechou (střechy S3): objem z hranolů pod rovinami střechy, plocha boku = objem / tloušťka.
+  const roofed = (polys: readonly (readonly Vec2[])[]) => {
+    const prisms = wallLayerPrisms(m, w, polys, wh.bottom, wh.flatTop);
+    return prisms ? prisms.reduce((s, p) => s + prismVolume(p), 0) : null;
+  };
   const openings = Object.values(m.openings).filter((o) => o.hostId === w.id);
   const through = openings.filter((o) => o.kind === 'through');
   const deducted = through.filter((o) => (o.width * o.height) / M2 > minOpeningArea);
@@ -72,14 +80,18 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
     const niches = openings
       .filter((o) => o.kind === 'niche')
       .reduce((s, o) => s + o.width * o.height * nicheDepthIn(o, l.span, faces), 0);
-    const faceMm2 = t > 0 ? (plan / t) * h : 0;
+    const gross = roofed(l.polygons) ?? plan * h;
+    const faceMm2 = t > 0 ? gross / t : 0;
     return {
       span: l.span,
       area: Math.max(0, faceMm2 - deductMm2) / M2,
-      volume: Math.max(0, plan * h - holes - niches - slabVolume(m, w, i, l.polygons)) / M3,
+      volume: Math.max(0, gross - holes - niches - slabVolume(m, w, i, l.polygons)) / M3,
     };
   });
-  const grossArea = (lengthMm * h) / M2;
+  const outlinePlan = geom.outlines.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
+  const roofVolume = roofed(geom.outlines);
+  const meanH = roofVolume !== null && outlinePlan > 0 ? roofVolume / outlinePlan : h;
+  const grossArea = (lengthMm * meanH) / M2;
   return {
     length: lengthMm / 1000,
     height: h / 1000,

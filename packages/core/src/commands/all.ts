@@ -55,6 +55,7 @@ import {
 } from './composition/composition.ts';
 import { wallSetHeight, wallSetTopProfile } from './wall/height.ts';
 import { wallAttachTop, wallDetachTop } from './wall/attach.ts';
+import { wallAttachRoof, wallDetachRoof } from './wall/attach-roof.ts';
 import { wallSplit } from './wall/split.ts';
 import { wallMatchProperties } from './wall/match.ts';
 import { wallDemolishPart } from './wall/demolish.ts';
@@ -116,6 +117,8 @@ export const CORE_COMMANDS = [
   wallSetTopProfile,
   wallAttachTop,
   wallDetachTop,
+  wallAttachRoof,
+  wallDetachRoof,
   wallSetProperties,
   wallSplit,
   wallMatchProperties,

@@ -14,6 +14,7 @@ import {
   type Wall,
 } from '@bim-light/core';
 import { sliceLayer, type Cutter, type Slab } from './slice.ts';
+import { roofClippedLayer } from './wall-roof-solids.ts';
 
 /** Půdorys otvoru je v jádře (společný s řezem). */
 export { openingFootprint };
@@ -64,22 +65,28 @@ export function wallSolids(model: Model, wall: Wall): Solid[] {
   const g = wallGeometry(model, wall, Number.NEGATIVE_INFINITY);
   const cutters = cuttersOf(model, wall);
   const lv = layerLevels(model, wall, g.layers.length);
+  const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
     const { bottom, top } = lv[i] as { bottom: number; top: number };
     // Uložení stropu (jádro, junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně.
     const slabCuts = wallLayerSlabCuts(model, wall.id, i);
-    const slabs = sliceLayer(layer.polygons, bottom, top, [...cutters, ...slabCuts]);
-    if (!slabs.length) return [];
+    const sliced = sliceLayer(layer.polygons, bottom, top, [...cutters, ...slabCuts]);
+    // Stěna pod střechou (střechy S3): šikmý vršek po rovinách střechy.
+    const roofed = roofClippedLayer(model, wall, sliced, top - (h.top - h.flatTop));
+    const slabs = roofed?.slabs ?? sliced;
+    if (!slabs.length && !roofed?.mesh.length) return [];
     const materialId = layer.span.layer.materialId ?? null;
     const mat = materialId ? model.materials[materialId] : undefined;
-    return [
-      {
-        elementId: wall.id,
-        materialId,
-        color: mat?.color ?? FALLBACK_COLOR,
-        opacity: materialOpacity(mat),
-        slabs,
-      },
-    ];
+    const base = {
+      elementId: wall.id,
+      materialId,
+      color: mat?.color ?? FALLBACK_COLOR,
+      opacity: materialOpacity(mat),
+    };
+    // Obecné těleso (šikmý vršek) je zvlášť – ořez a překryvy berou buď pásy, nebo trojúhelníky.
+    const sloped = roofed?.mesh.length
+      ? [{ ...base, slabs: [], mesh: roofed.mesh, edges: roofed.edges }]
+      : [];
+    return [...(slabs.length ? [{ ...base, slabs }] : []), ...sloped];
   });
 }

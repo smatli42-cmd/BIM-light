@@ -4,6 +4,7 @@ import { resolveHeight, type ResolvedHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall, WallLayer } from '../wall/types.ts';
 import { wallBase, wallTop } from './base-slab.ts';
+import { wallRoofTopRange } from '../wall-roof/attach.ts';
 
 export interface LayerHeight {
   readonly layer: WallLayer;
@@ -26,6 +27,10 @@ export interface WallHeight extends ResolvedHeight {
   readonly height: number;
   /** Pásy, které do výšky stěny zasahují (pás nad vrškem se vynechá). */
   readonly bands: readonly BandHeight[];
+  /** Vršek podle výšky stěny bez střechy (mm nad ±0); u stěny bez vazby na střechu = `top`. */
+  readonly flatTop: number;
+  /** Stěna připojená ke střeše (střechy S3): nejnižší a nejvyšší bod vršku; `top` = nejvyšší. */
+  readonly roofTop: { readonly min: number; readonly max: number } | null;
 }
 
 /**
@@ -34,7 +39,11 @@ export interface WallHeight extends ResolvedHeight {
  */
 export function wallHeight(model: Model, wall: Wall): WallHeight {
   // Vršek ve skladbě podlahy nad nosnou deskou se zkrátí na její horní líc (base-slab.ts).
-  const h = { ...resolveHeight(model, wall.height), top: wallTop(model, wall) };
+  const flatTop = wallTop(model, wall);
+  const resolved = resolveHeight(model, wall.height);
+  // Vršek pod střechou (wall-roof/): pásy sahají do nejvyššího bodu, tvar vršku ořízne až geometrie.
+  const roofTop = wallRoofTopRange(model, wall, resolved.bottom, flatTop);
+  const h = { ...resolved, top: roofTop ? roofTop.max : flatTop };
   const type = model.wallTypes[wall.typeId];
   const bands: BandHeight[] = [];
   let from = h.bottom;
@@ -63,5 +72,5 @@ export function wallHeight(model: Model, wall: Wall): WallHeight {
       layers: first.layers.map((l) => ({ ...l, bottom: l.bottom - (h.bottom - base) })),
     };
   const bottom = bands.length ? Math.min(h.bottom, base) : h.bottom;
-  return { ...h, bottom, height: h.top - bottom, bands };
+  return { ...h, bottom, height: h.top - bottom, bands, flatTop, roofTop };
 }

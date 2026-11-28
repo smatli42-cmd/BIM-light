@@ -1,4 +1,5 @@
 // Mazání podle průřezových pravidel (základ 7): co se smaže s prvkem, říká tabulka.
+import { detachWallsFromRoofs } from '../wall-roof/attach.ts';
 import { dimensionOpeningIds, dimensionWallIds } from '../dimension/measure.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -63,7 +64,8 @@ export function deleteElements(input: Model, ids: readonly Id[]): Model {
     }),
   );
   // Stěny připojené vrškem k mazané desce se odpojí se stejnou výškou (desky D4, Revit).
-  let m = removeElements(detachWallsFrom(model, gone), gone);
+  // Stěny připojené ke střeše se vrátí na svou výšku (střechy S3).
+  let m = removeElements(detachWallsFromRoofs(detachWallsFrom(model, gone), gone), gone);
   if (cascade.has('openings')) {
     const ops = Object.values(m.openings).filter((o) => gone.has(o.hostId));
     m = deleteOpenings(

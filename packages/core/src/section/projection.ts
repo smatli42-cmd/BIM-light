@@ -13,6 +13,8 @@ import type { Slab } from '../slab/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { wallLayerPrisms } from '../wall-roof/attach.ts';
+import { prismSilhouette } from '../wall-roof/section.ts';
 import { cropToRange, slabPlan } from './cut.ts';
 import { partZone, toFrame, type SectionFrame } from './frame.ts';
 import { frontDepth, zoneRings, type FrontDepth } from './front.ts';
@@ -85,7 +87,11 @@ export function wallProjection(
   if (!e) return null;
   const front = frontDepth(zoneRings(f, loops(g.outlines)));
   const h = wallHeight(model, wall);
-  const body = planePolygon(rect(e.u0, h.bottom, e.u1, h.top));
+  // Stěna pod střechou (střechy S3): obrys hranolů pod rovinami střechy (štít).
+  const prisms = wallLayerPrisms(model, wall, g.outlines, h.bottom, h.flatTop);
+  const body = prisms
+    ? clipRect(prismSilhouette(prisms, f), rect(e.u0, h.bottom - 1, e.u1, h.top + 1))
+    : planePolygon(rect(e.u0, h.bottom, e.u1, h.top));
   const shapes = cropToRange(difference(body, openingRects(model, wall, f, front)), range);
   return shapes.length ? { elementId: wall.id, depth: e.depth, shapes, front } : null;
 }

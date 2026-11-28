@@ -10,6 +10,7 @@ import { rulesFor } from '../rules/cross-rules.ts';
 import { type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { wallCutRelation } from '../wall/cut.ts';
+import { wallRoofSplit } from '../wall-roof/plan.ts';
 import { visibleWalls } from './visible-walls.ts';
 import { drawWalls as drawWallItems, type WallDrawItem } from '../wall/draw.ts';
 import { drawProjected, drawRefLine, filterLayers, type Structure } from '../wall/draw-extras.ts';
@@ -73,7 +74,13 @@ function drawWalls(model: Model, view: View, merge: boolean, structure: Structur
     if (structure === 'bearing-core' && !wallProperties(model, w).loadBearing) continue;
     // Plán stěn Z6: jen stěna, kterou protíná rovina řezu, se kreslí v řezu (výplň, šrafy, vrstvy).
     const cut = wallCutRelation(model, w, view.cutPlane);
-    if (cut === 'cut') items.push({ geom: filterLayers(geom, structure), g });
+    // Stěna pod střechou (střechy S3): proříznutá jen část, kde je vršek nad rovinou řezu.
+    const level = (model.storeys[w.storeyId]?.elevation ?? 0) + view.cutPlane;
+    const split = cut === 'cut' ? wallRoofSplit(model, w, geom, level) : null;
+    if (split) {
+      if (split.cut) items.push({ geom: filterLayers(split.cut, structure), g });
+      if (split.below) extra.push(...drawProjected(split.below, g, 'below'));
+    } else if (cut === 'cut') items.push({ geom: filterLayers(geom, structure), g });
     else extra.push(...drawProjected(geom, g, cut));
     extra.push(...drawRefLine(geom, g));
   }

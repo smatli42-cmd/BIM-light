@@ -13,6 +13,8 @@ import type { Slab } from '../slab/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { wallLayerPrisms } from '../wall-roof/attach.ts';
+import { prismCut } from '../wall-roof/section.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { lineIntervals, type SectionFrame } from './frame.ts';
 import type { SectionRange } from './types.ts';
@@ -73,15 +75,21 @@ export function wallCut(model: Model, wall: Wall, f: SectionFrame, range: Sectio
   const g = wallGeometry(model, wall, Number.NEGATIVE_INFINITY);
   const levels = layerLevels(model, wall, g.layers.length);
   const holes = openingRects(model, wall, f);
+  const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
     const { bottom, top } = levels[i] as { bottom: number; top: number };
+    // Stěna pod střechou (střechy S3): vršek po rovinách spodního líce střechy.
+    const prisms = wallLayerPrisms(model, wall, layer.polygons, bottom, top - (h.top - h.flatTop));
     return lineIntervals(f, layer.polygons).flatMap(([u0, u1]) => {
       // Uložení stropu (junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně ve své výšce.
       const slabs = wallLayerSlabCuts(model, wall.id, i).flatMap((c) =>
         lineIntervals(f, [c.footprint]).map(([a, b]) => rect(a, c.bottom, b, c.top)),
       );
       const shapes = cropToRange(
-        difference(planePolygon(rect(u0, bottom, u1, top)), [...holes, ...slabs]),
+        difference(prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)), [
+          ...holes,
+          ...slabs,
+        ]),
         range,
       );
       if (!shapes.length) return [];

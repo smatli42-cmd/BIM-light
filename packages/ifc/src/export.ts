@@ -1,7 +1,7 @@
-// Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1): projekt, pozemek, budova, podlaží, stěny a desky se skladbou,
-// výškou, otvory, stavem a vlastnostmi (Pset_WallCommon). Výstup je text; zápis do souboru
-// dělá aplikace přes Platform (základ 13).
-import { allSlabs, allWalls, type Id, type Model, type Wall } from '@bim-light/core';
+// Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3): projekt, pozemek, budova, podlaží, stěny,
+// desky a střechy (IfcRoof z IfcSlab ROOF) se skladbou, výškou, otvory, stavem a vlastnostmi
+// (Pset_WallCommon). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
+import { allRoofs, allSlabs, allWalls, type Id, type Model, type Wall } from '@bim-light/core';
 import { createContext, type IfcContext } from './context.ts';
 import { derivedGlobalId } from './guid.ts';
 import { writeTypes } from './materials.ts';
@@ -11,6 +11,7 @@ import { writeWall } from './wall.ts';
 import { writeSlabs } from './slab.ts';
 import { writeSlabOpenings } from './slab-opening.ts';
 import { writeSpaces } from './space.ts';
+import { writeRoofs } from './roof.ts';
 
 export const IFC_SCHEMA = 'IFC4';
 
@@ -80,7 +81,13 @@ export function exportIfc(m: Model, opts: IfcExportOptions = {}): string {
   const main = allSlabs(m).filter((s) => s.variant.kind === 'main');
   const slabs = writeSlabs(c, m, main, spatial.storeys);
   writeSlabOpenings(c, m, slabs.byId);
-  writeRelations(c, spatial, [walls, slabs]);
+  const roofs = writeRoofs(
+    c,
+    m,
+    allRoofs(m).filter((r) => r.variant.kind === 'main'),
+    spatial.storeys,
+  );
+  writeRelations(c, spatial, [walls, slabs, roofs]);
   writeSpaces(c, m, spatial.storeys);
   return w.toText({
     name: opts.fileName ?? `${m.project.name}.ifc`,

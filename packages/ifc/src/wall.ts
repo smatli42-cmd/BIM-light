@@ -11,11 +11,14 @@ import {
   tessellate,
   wallGeometry,
   wallHeight,
+  wallLayerPrisms,
+  zAt,
   type Model,
   type Vec2,
   type Wall,
   wallProperties,
 } from '@bim-light/core';
+import { facetedBrep } from './brep.ts';
 import { placement, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { exportBand, type TypeRefs } from './materials.ts';
@@ -57,10 +60,31 @@ function axisCurve(c: IfcContext, w: Wall, to: (p: Vec2) => [number, number]): R
   return c.w.add('IfcTrimmedCurve', [circle, trim(p.start), trim(p.end), bool(a.sweep > 0), en('CARTESIAN')]);
 }
 
+/** Stěna pod střechou (střechy S3): hranoly pod rovinami střechy jako IfcFacetedBrep (místní souřadnice). */
+function roofBody(c: IfcContext, m: Model, w: Wall, to: (p: Vec2) => [number, number]): Raw | null {
+  const h = wallHeight(m, w);
+  const loops = wallGeometry(m, w, Number.NEGATIVE_INFINITY).outlines.filter((l) => l.length >= 3);
+  const prisms = wallLayerPrisms(m, w, loops, h.bottom, h.flatTop);
+  if (!prisms) return null;
+  const local = (p: Vec2, z: number) => {
+    const [x, y] = to(p);
+    return { x, y, z: z - h.bottom };
+  };
+  const solids = prisms.map((p) =>
+    facetedBrep(c, {
+      bottom: p.polygon.map((q) => local(q, p.bottom)),
+      top: p.polygon.map((q) => local(q, Math.max(p.bottom, zAt(p.top, q)))),
+    }),
+  );
+  return c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), solids]);
+}
+
 function shape(c: IfcContext, m: Model, w: Wall, height: number): Raw {
   const { to } = localFrame(w);
   const axis = axisCurve(c, w, to);
   const axisRep = c.w.add('IfcShapeRepresentation', [c.axis, str('Axis'), str('Curve2D'), [axis]]);
+  const roofed = roofBody(c, m, w, to);
+  if (roofed) return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep, roofed]]);
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
   // Rovina řezu pod vším: žádný otvor obrys nepřeruší, otvory řeže IfcOpeningElement.
   const solids = wallGeometry(m, w, Number.NEGATIVE_INFINITY)

@@ -1,4 +1,5 @@
 // Všechny dotazy jádra (čtení modelu pro AI). Nový dotaz = nový soubor + řádek zde.
+import { wallRoofTop } from './wall-roof.ts';
 import { view3dList } from './views-3d.ts';
 import { dimensionList } from './dimensions.ts';
 import { elementGraphics } from './element-graphics.ts';
@@ -59,6 +60,7 @@ export const CORE_QUERIES = [
   roofPlanes,
   roofTypeList,
   wallTopSlab,
+  wallRoofTop,
   slabOpeningList,
   roomList,
   roomCategoryList,

@@ -1,5 +1,6 @@
 // Stěna a typ stěny (základy 10, 12, 23). IFC: IfcWall, IfcMaterialLayerSet(Usage).
 import type { Path } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { ElementBase } from '../model/types.ts';
 export type { HeightBand, LayerFunction, WallLayer, WallType } from '../wall-type/types.ts';
 import type { HeightBinding } from '../model/height.ts';
@@ -29,6 +30,18 @@ export interface Wall extends ElementBase {
   readonly topProfile: TopProfile;
   /** Přepisy vlastností typu (plán stěn Z7); chybějící klíč = podle typu. */
   readonly properties?: WallPropertyOverrides;
+  /** Vršek připojený ke spodnímu líci střechy (střechy S3, Revit „Attach Top“ ke střeše); chybí = rovný. */
+  readonly roofAttach?: WallRoofAttach;
+}
+
+/**
+ * Vazba vršku stěny na střechu (uložený vztah, základy 16, 24): pod střechou vršek sleduje spodní líc
+ * skladby + odsazení (štít, nadezdívka), mimo půdorys střechy zůstane vršek podle výšky stěny.
+ */
+export interface WallRoofAttach {
+  readonly roofId: Id;
+  /** Odsazení od spodního líce střechy (mm, záporné = pod střechou). */
+  readonly offset: number;
 }
 
 /** Líc stěny pro kóty a přichytávání: referenční strana, protilehlá strana, osa. */
