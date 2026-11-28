@@ -19,7 +19,11 @@ export const roomList = defineQuery<{ storeyId?: string }, unknown>({
     'niches (id započítaných výklenků), manual (ruční obrys), state: ok / not-enclosed (neuzavřená) / ' +
     'in-wall (bod ve stěně) / redundant (nadbytečná – v prostoru je už jiná místnost); category, ' +
     'livingArea / utilityArea (m² podle druhu plochy kategorie), floorOffset (mm), color (vlastní barva), ' +
-    'props (povrchy, poznámka, počet osob, teplota).',
+    'props (povrchy, poznámka, počet osob, teplota). Pod šikmou střechou (podkroví, ČSN 73 4301): area = ' +
+    'jen část se světlou výškou ≥ hranice (výchozí 1300 mm, project.setRoomAreaRules), floorArea = celý ' +
+    'půdorys, attic = { lowArea (nezapočtená m²), limit, highShare (podíl plochy se sv. v. ≥ 2,30 m), ' +
+    'lowHeadroom (pod polovinou – upozornění), minHeight, limitLines (čára hranice v půdorysu) }, jinak null; ' +
+    'volume = objem pod střechou.',
   group: 'Místnost',
   params: S.object({ storeyId: S.id }, []),
   run: (m, p) => {
@@ -36,6 +40,15 @@ export const roomList = defineQuery<{ storeyId?: string }, unknown>({
           status: r.status,
           state: g.state,
           area: areaM2(g.area),
+          floorArea: areaM2(g.floorArea),
+          attic: g.attic && {
+            lowArea: areaM2(g.attic.lowArea),
+            limit: g.attic.limit,
+            highShare: Math.round(g.attic.highShare * 1000) / 1000,
+            lowHeadroom: g.attic.lowHeadroom,
+            minHeight: r1(g.attic.minHeight),
+            limitLines: g.attic.limitLines.map((l) => pts(l)),
+          },
           perimeter: r1(g.perimeter),
           height: r1(g.height),
           volume: Math.round(g.volume / 1e6) / 1000,

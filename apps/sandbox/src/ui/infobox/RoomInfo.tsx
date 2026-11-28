@@ -2,7 +2,7 @@
 // stav nových místností a nápověda; vybraná místnost = číslo a název (úprava Enterem), plocha podle
 // ČSN 73 4301, obvod, výška a objem jen ke čtení (počítají se ze stěn), kontrola, započítané výklenky;
 // povrchy (CoveringSection), zadávané údaje (RoomFields) a obsah razítka stylu (RoomStamp).
-import { roomInfo, type Room } from '@bim-light/core';
+import { roomInfo, type Room, type RoomGeometry } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { NewStatusField } from './NewStatus.tsx';
@@ -49,6 +49,31 @@ export function NewRoomPanel({ s }: { s: Session }) {
   );
 }
 
+/** Podkroví (ČSN 73 4301): půdorys, nezapočtená část pod 1,30 m, kontrola 2,30 m nad polovinou plochy. */
+function AtticRows({ g }: { g: RoomGeometry }) {
+  if (!g.attic) return null;
+  return (
+    <>
+      <Row label="Půdorys celkem" value={`${dec(g.floorArea / 1e6, 2)} m²`} testid="room-floor-area" />
+      <Row
+        label={`Pod ${dec(g.attic.limit / 1000, 2)} m (nezapočteno)`}
+        value={`${dec(g.attic.lowArea / 1e6, 2)} m²`}
+        testid="room-low-area"
+      />
+      <Row
+        label="Sv. v. ≥ 2,30 m"
+        value={`${Math.round(g.attic.highShare * 100)} % plochy`}
+        testid="room-high-share"
+      />
+      {g.attic.lowHeadroom && (
+        <p class="bad" data-testid="room-low-headroom">
+          Světlá výška ≥ 2,30 m je nad méně než polovinou plochy (ČSN 73 4301).
+        </p>
+      )}
+    </>
+  );
+}
+
 function OneRoom({ s, r }: { s: Session; r: Room }) {
   const g = roomInfo(s.model, r);
   const set = (p: Record<string, unknown>) => s.run('room.update', { roomId: r.id, ...p });
@@ -70,6 +95,7 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
         <Row label="Obvod" value={`${dec(g.perimeter / 1000, 2)} m`} />
         <Row label="Objem" value={`${dec(g.volume / 1e9, 2)} m³`} />
         {g.niches.length > 0 && <Row label="Započítané výklenky" value={String(g.niches.length)} />}
+        <AtticRows g={g} />
       </Section>
       <label>
         Výška místnosti (mm)

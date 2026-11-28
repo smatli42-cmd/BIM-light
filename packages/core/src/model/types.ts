@@ -62,6 +62,14 @@ export interface Project {
   readonly id: Id;
   readonly name: string;
   readonly georef: Georeference;
+  /** Pravidla plochy místností (ČSN 73 4301); chybí = výchozí (hranice podkroví 1300 mm). */
+  readonly roomArea?: RoomAreaRules;
+}
+
+/** Pravidla výpočtu plochy místností nastavitelná v projektu (prvky stavby 9). */
+export interface RoomAreaRules {
+  /** Světlá výška (mm), pod kterou se část půdorysu podkroví nezapočítá (ČSN 73 4301: 1300). */
+  readonly atticLimit: number;
 }
 
 export interface Building {

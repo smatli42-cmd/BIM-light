@@ -80,6 +80,38 @@ export function stampLayout(lines: readonly StampLine[], scale: number, paper: P
   return { dy, halfW: Math.max(0, ...widths) / 2, halfH: total / 2 };
 }
 
+/**
+ * Podkroví (ČSN 73 4301, česká výkresová zvyklost): čárkovaná čára hranice světlé výšky 1,30 m s popisem
+ * „h = 1,30“ u nejdelšího úseku; pero a barva z funkce grafiky místnosti.
+ */
+function atticLines(id: string, g: RoomGeometry, eff: ResolvedEffect, paper: PaperSizes): Primitive[] {
+  const segs = g.attic?.limitLines ?? [];
+  if (!segs.length || !g.attic) return [];
+  const out: Primitive[] = segs.map(([a, b]) => ({
+    kind: 'line',
+    points: [a, b],
+    closed: false,
+    stroke: { pen: eff.layerPen, color: eff.lineColor, lineType: 'dashed' },
+    source: { elementId: id, role: 'čára 1,30 m' },
+  }));
+  const [a, b] = [...segs].sort(
+    ([p, q], [s, t]) => Math.hypot(t.x - s.x, t.y - s.y) - Math.hypot(q.x - p.x, q.y - p.y),
+  )[0] as readonly [Vec2, Vec2];
+  let angle = Math.atan2(b.y - a.y, b.x - a.x);
+  if (angle > Math.PI / 2) angle -= Math.PI;
+  if (angle <= -Math.PI / 2) angle += Math.PI;
+  out.push({
+    kind: 'text',
+    at: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+    text: `h = ${(g.attic.limit / 1000).toFixed(2).replace('.', ',')}`,
+    heightMm: paper.roomText,
+    angle,
+    color: eff.lineColor,
+    source: { elementId: id, role: 'čára 1,30 m' },
+  });
+  return out;
+}
+
 export function drawRoom(
   model: Model,
   r: Room,
@@ -102,6 +134,7 @@ export function drawRoom(
       source: source('výplň místnosti'),
     });
   }
+  out.push(...atticLines(r.id, g, eff, paper));
   const lines = stampLines(model, r, g, fields);
   const lay = stampLayout(lines, scale, paper);
   const c = stampCenter(r);

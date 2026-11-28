@@ -28,6 +28,7 @@ export const ROOM_STAMP_FIELDS = [
   'occupants',
   'temperature',
   'note',
+  'lowArea',
 ] as const;
 export type RoomStampField = (typeof ROOM_STAMP_FIELDS)[number];
 
@@ -51,6 +52,7 @@ export const ROOM_STAMP_LABELS: Readonly<Record<RoomStampField, string>> = {
   occupants: 'Počet osob',
   temperature: 'Výpočtová teplota',
   note: 'Poznámka',
+  lowArea: 'Plocha pod 1,30 m (podkroví, nezapočítaná)',
 };
 
 /** Výchozí razítko: číslo, název, plocha. */
@@ -107,6 +109,8 @@ export function stampValue(model: Model, r: Room, g: RoomGeometry, f: RoomStampF
     occupants: () => (p.occupants !== undefined ? `${p.occupants} os.` : null),
     temperature: () => (p.temperature !== undefined ? `${dec(p.temperature, 0)} °C` : null),
     note: () => p.note || null,
+    lowArea: () =>
+      g.attic?.lowArea ? `pod ${dec(g.attic.limit / 1000, 2)} m ${areaText(g.attic.lowArea)}` : null,
   };
   return values[f]();
 }

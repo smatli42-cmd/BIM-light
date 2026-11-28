@@ -6,6 +6,8 @@ import {
   roofGeometry,
   roofLayerOffsets,
   roofLayers,
+  wallsAttachedToRoofs,
+  wallsUnderRoof,
   type EaveCut,
   type Roof,
 } from '@bim-light/core';
@@ -122,6 +124,39 @@ function CompositionSection({ s, roof }: { s: Session; roof: Roof }) {
   );
 }
 
+/** Stěny pod střechou (střechy S3): připojit vršek všech stěn pod střechou jedním příkazem. */
+function WallsSection({ s, roof }: { s: Session; roof: Roof }) {
+  const under = wallsUnderRoof(s.model, roof).map((w) => w.id);
+  const attached = wallsAttachedToRoofs(s.model, new Set([roof.id])).map((w) => w.id);
+  const free = under.filter((id) => !attached.includes(id));
+  return (
+    <Section
+      title="Stěny pod střechou"
+      info="Připojený vršek stěny sleduje spodní líc střechy (štít, nadezdívka)."
+    >
+      <Row
+        label="Připojeno"
+        value={`${attached.length} z ${new Set([...under, ...attached]).size}`}
+        testid="roof-walls"
+      />
+      <button
+        data-testid="roof-walls-attach"
+        disabled={!free.length}
+        onClick={() => s.run('wall.attachRoof', { wallIds: free, roofId: roof.id })}
+      >
+        Připojit stěny pod střechou
+      </button>
+      <button
+        data-testid="roof-walls-detach"
+        disabled={!attached.length}
+        onClick={() => s.run('wall.detachRoof', { wallIds: attached })}
+      >
+        Odpojit stěny
+      </button>
+    </Section>
+  );
+}
+
 export function SelectedRoofInfo({ s, roof }: { s: Session; roof: Roof }) {
   const update: Update = (p) => s.run('roof.update', { roofIds: [roof.id], ...p });
   const types = Object.values(s.model.roofTypes).map((t): [string, string] => [t.id, `${t.mark} ${t.name}`]);
@@ -138,6 +173,7 @@ export function SelectedRoofInfo({ s, roof }: { s: Session; roof: Roof }) {
       <GeometrySection s={s} roof={roof} update={update} />
       <CompositionSection s={s} roof={roof} />
       <RoofEdges s={s} roof={roof} />
+      <WallsSection s={s} roof={roof} />
       <Select
         label="Stav (fáze)"
         testid="roof-status"

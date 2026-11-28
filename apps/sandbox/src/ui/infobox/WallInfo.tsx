@@ -6,6 +6,7 @@ import type { Session } from '../../session/session.ts';
 import { LayerMaterials } from '../LayerMaterials.tsx';
 import { TypeSelect } from '../WallFields.tsx';
 import { WallHeightFields } from '../WallHeightFields.tsx';
+import { WallRoofFields } from '../WallRoofFields.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { CompositionSummary, MethodButtons, RefLineButtons } from './wall-controls.tsx';
 import { InstanceTypeTabs, Section } from './Section.tsx';
@@ -120,6 +121,7 @@ function SelectedInstance({ s, walls }: { s: Session; walls: Wall[] }) {
         info="Spodek a vršek vázané na podlaží; změna výšky podlaží stěnu přepočítá."
       >
         <WallHeightFields s={s} walls={walls} />
+        <WallRoofFields s={s} walls={walls} />
       </Section>
       <WallPropsSection s={s} walls={walls} />
       <WallTagSection s={s} walls={walls} />

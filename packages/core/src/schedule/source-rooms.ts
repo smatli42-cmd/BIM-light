@@ -1,6 +1,7 @@
 // Zdroj výkazu „místnosti“ (výpis místností, základ 8, prvky stavby 9): jeden řádek = jedna místnost;
 // plocha podle ČSN 73 4301 (2 desetinná místa), obvod, výška a objem. Neuzavřená místnost má plochu 0
-// a stav „neuzavřená“ (Revit „Not Enclosed“).
+// a stav „neuzavřená“ (Revit „Not Enclosed“). Podkroví: plocha = započítaná část (světlá výška ≥ 1,30 m),
+// zvlášť půdorys a nezapočítaná část, kontrola 2,30 m nad polovinou plochy.
 import { finishText } from '../covering/finish.ts';
 import type { Model } from '../model/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
@@ -16,6 +17,9 @@ export const ROOM_STATE_LABELS: Readonly<Record<RoomState, string>> = {
   'in-wall': 'bod ve stěně',
   redundant: 'nadbytečná',
 };
+
+/** Upozornění podkroví (ČSN 73 4301): nad méně než polovinou plochy světlá výška pod 2,30 m. */
+export const LOW_HEADROOM = 'sv. v. ≥ 2,30 m pod polovinou plochy';
 
 export function filteredRooms(m: Model, def: ScheduleDef): Room[] {
   const f = def.filter;
@@ -37,6 +41,8 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
     text('variant', 'Varianta'),
     text('category', 'Kategorie'),
     num('area', 'Plocha', 'm²', 2),
+    num('floorArea', 'Plocha půdorysu', 'm²', 2),
+    num('lowArea', 'Pod 1,30 m (nezapočteno)', 'm²', 2),
     num('livingArea', 'Plocha obytná', 'm²', 2),
     num('utilityArea', 'Plocha užitková', 'm²', 2),
     num('perimeter', 'Obvod', 'm', 2),
@@ -68,6 +74,8 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
         variant: variantLabel(m, r),
         category: m.roomCategories[r.categoryId ?? '']?.name ?? '',
         area: ok ? g.area / 1e6 : 0,
+        floorArea: ok ? g.floorArea / 1e6 : 0,
+        lowArea: ok ? (g.attic?.lowArea ?? 0) / 1e6 : 0,
         livingArea: split.living / 1e6,
         utilityArea: split.utility / 1e6,
         perimeter: ok ? g.perimeter / 1000 : 0,
@@ -80,7 +88,7 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
         occupants: p.occupants ?? 0,
         temperature: p.temperature ?? '',
         note: p.note ?? '',
-        check: ROOM_STATE_LABELS[g?.state ?? 'not-enclosed'],
+        check: g?.attic?.lowHeadroom ? LOW_HEADROOM : ROOM_STATE_LABELS[g?.state ?? 'not-enclosed'],
         count: 1,
       };
     });

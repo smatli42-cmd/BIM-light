@@ -8,6 +8,7 @@ import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
+import { atticArea, atticLimit } from './attic.ts';
 import { freeSpaceLoops } from './arrangement.ts';
 import { boundingShapes, boundingWalls } from './bounding.ts';
 import type { Room, RoomState } from './types.ts';
@@ -27,6 +28,24 @@ export interface RoomGeometry {
   readonly volume: number;
   /** Výklenky (otvory typu nika), které se započítaly do plochy. */
   readonly niches: readonly Id[];
+  /** Půdorysná plocha mezi líci (mm²); pod šikmou střechou je `area` jen započítaná část. */
+  readonly floorArea: number;
+  /** Místnost pod šikmou střechou (ČSN 73 4301), jinak null. */
+  readonly attic: RoomAttic | null;
+}
+
+export interface RoomAttic {
+  /** Nezapočítaná plocha se světlou výškou pod hranicí (mm²). */
+  readonly lowArea: number;
+  /** Hranice započitatelné světlé výšky (mm, výchozí 1300). */
+  readonly limit: number;
+  /** Podíl započítané plochy se světlou výškou ≥ 2,30 m (0–1). */
+  readonly highShare: number;
+  /** Méně než polovina započítané plochy má světlou výšku ≥ 2,30 m (upozornění, nebrání). */
+  readonly lowHeadroom: boolean;
+  readonly minHeight: number;
+  /** Čára hranice v půdorysu (úseky). */
+  readonly limitLines: readonly (readonly [Vec2, Vec2])[];
 }
 
 interface Spaces {
@@ -99,5 +118,17 @@ export function roomGeometry(model: Model, r: Room): RoomGeometry {
     ? polygonPerimeter(s.outline) + s.holes.reduce((a, h) => a + polygonPerimeter(h), 0)
     : 0;
   const height = roomHeight(model, r);
-  return { ...s, area, perimeter, height, volume: area * height };
+  const floor = (model.storeys[r.storeyId]?.elevation ?? 0) + (r.floorOffset ?? 0);
+  const a = s.state === 'ok' ? atticArea(model, r, s.outline, s.holes, floor, height) : null;
+  if (!a) return { ...s, area, perimeter, height, volume: area * height, floorArea: area, attic: null };
+  const highShare = a.counted > 0 ? Math.min(1, a.high / a.counted) : 0;
+  const attic: RoomAttic = {
+    lowArea: a.low,
+    limit: atticLimit(model),
+    highShare,
+    lowHeadroom: highShare < 0.5,
+    minHeight: a.minHeight,
+    limitLines: a.limitLines,
+  };
+  return { ...s, area: a.counted, perimeter, height, volume: a.volume, floorArea: area, attic };
 }

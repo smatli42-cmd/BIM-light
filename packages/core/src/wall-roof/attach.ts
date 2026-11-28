@@ -87,6 +87,20 @@ export function roofAboveWall(model: Model, wall: Wall): Roof | null {
   return best?.roof ?? null;
 }
 
+/**
+ * Stěny pod střechou (tlačítko v info boxu střechy): střecha je nad nimi (roofAboveWall) a spodek je
+ * aspoň v úrovni podlaží střechy – stěny nižších podlaží se ke střeše nepřipojují (skončí na stropě).
+ */
+export function wallsUnderRoof(model: Model, roof: Roof): Wall[] {
+  const level = model.storeys[roof.storeyId]?.elevation ?? 0;
+  return allWalls(model).filter(
+    (w) =>
+      w.variant.kind === 'main' &&
+      resolveHeight(model, w.height).bottom >= level - 1 &&
+      roofAboveWall(model, w)?.id === roof.id,
+  );
+}
+
 /** Stěny připojené k některé ze střech. */
 export const wallsAttachedToRoofs = (model: Model, roofIds: ReadonlySet<Id>): Wall[] =>
   allWalls(model).filter((w) => !!w.roofAttach && roofIds.has(w.roofAttach.roofId));
