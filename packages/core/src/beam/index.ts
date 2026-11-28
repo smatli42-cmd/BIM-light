@@ -7,3 +7,5 @@ export * from './draw.ts';
 export * from './section.ts';
 export * from './pick.ts';
 export * from './section-points.ts';
+export * from './storey-check.ts';
+export * from './place.ts';

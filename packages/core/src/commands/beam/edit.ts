@@ -10,6 +10,7 @@ import {
   type BeamVAlign,
 } from '../../beam/types.ts';
 import type { Model } from '../../model/types.ts';
+import { dropPlace } from '../../beam/follow.ts';
 import { checkCut, END_CUT_SCHEMA, realign } from './align.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
@@ -68,7 +69,7 @@ function updated(m: Model, old: Beam, p: BeamUpdateParams): Beam {
     ...(p.status && { status: p.status }),
   };
   checkAxis(next.start, next.end);
-  return lockIfGenerated(next);
+  return lockIfGenerated(p.start || p.end ? dropPlace(next) : next);
 }
 
 export const beamUpdate = defineCommand<BeamUpdateParams>({
@@ -122,7 +123,7 @@ export function movedBeams(
   copyId?: () => string,
 ): Beam[] {
   return beams.map((b) => {
-    const moved = { ...b, start: shift(b.start, v), end: shift(b.end, v) };
+    const moved = dropPlace({ ...b, start: shift(b.start, v), end: shift(b.end, v) });
     if (!copyId) return lockIfGenerated(moved);
     const { generator: _g, ...copy } = moved;
     return { ...copy, id: copyId() };
@@ -174,7 +175,7 @@ export const beamMoveEnd = defineCommand<{
     const cutKey = p.end === 'start' ? 'startCut' : 'endCut';
     const { [cutKey]: _old, ...rest } = b;
     const keep = !_old || !RELATIONAL.includes(_old.kind);
-    const next = { ...(keep ? b : rest), [p.end]: q } as Beam;
+    const next = dropPlace({ ...(keep ? b : rest), [p.end]: q } as Beam);
     checkAxis(next.start, next.end);
     return { model: putElements(model, [lockIfGenerated(next)]) };
   },

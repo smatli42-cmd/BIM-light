@@ -38,6 +38,8 @@ export interface BeamCreateParams {
   status?: Status;
   startCut?: BeamEndCut;
   endCut?: BeamEndCut;
+  /** Vaznice pod krokvemi: horní líc na spodním líci nosné vrstvy střechy (vztah). */
+  underRoof?: string;
 }
 
 export const beamCreate = defineCommand<BeamCreateParams>({
@@ -49,7 +51,8 @@ export const beamCreate = defineCommand<BeamCreateParams>({
     'průřez role. role určuje třídu IFC (sloupek = IfcColumn, obecný = IfcBeam, ostatní IfcMember). ' +
     'rotation = natočení průřezu kolem osy (°), vAlign / hAlign = kde leží osa v průřezu (výchozí střed). ' +
     'status = stávající / bourání / nový (zaměřený krov = existing). startCut / endCut = zakončení konců ' +
-    '(square = kolmo, vertical = svisle, horizontal = vodorovně, angle + angle °, element + elementId trámu / desky).',
+    '(square = kolmo, vertical = svisle, horizontal = vodorovně, angle + angle °, element + elementId trámu / desky). ' +
+    'underRoof = id střechy: vaznice pod krokvemi (z se spočítá z roviny střechy a sleduje ji).',
   group: 'Krov',
   icon: 'beam',
   shortcut: 'J',
@@ -66,6 +69,10 @@ export const beamCreate = defineCommand<BeamCreateParams>({
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
       startCut: END_CUT_SCHEMA,
       endCut: END_CUT_SCHEMA,
+      underRoof: {
+        type: 'string',
+        description: 'id střechy: horní líc pod krokvemi (výška se spočítá a sleduje střechu)',
+      },
     },
     ['storeyId', 'start', 'end'],
   ),
@@ -95,6 +102,10 @@ export const beamCreate = defineCommand<BeamCreateParams>({
       ...(p.startCut && { startCut: checkCut(model, beam, p.startCut) }),
       ...(p.endCut && { endCut: checkCut(model, beam, p.endCut) }),
     };
-    return { model: putElements(model, [{ ...beam, ...cuts }]), created: [beam.id] };
+    if (p.underRoof && model.elements[p.underRoof]?.category !== 'roof')
+      fail('not-found', `Střecha ${p.underRoof} neexistuje`);
+    const placed = p.underRoof ? { place: { kind: 'underRoof' as const, roofId: p.underRoof } } : {};
+    // Výšku vaznice pod krokvemi dopočítá navázaný přepočet (beam/follow.ts) hned po příkazu.
+    return { model: putElements(model, [{ ...beam, ...cuts, ...placed }]), created: [beam.id] };
   },
 });

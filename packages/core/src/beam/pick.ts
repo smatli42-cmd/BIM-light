@@ -24,6 +24,14 @@ function segDist(p: Vec2, a: Vec2, b: Vec2): number {
   return dist(p, { x: a.x + d.x * t, y: a.y + d.y * t });
 }
 
+const area = (poly: readonly Vec2[]) =>
+  Math.abs(
+    poly.reduce((s, a, i) => {
+      const b = poly[(i + 1) % poly.length] as Vec2;
+      return s + a.x * b.y - b.x * a.y;
+    }, 0),
+  ) / 2;
+
 /** Vzdálenost bodu od obrysu (0 = uvnitř konvexního obrysu proti směru hodin). */
 function outlineDist(p: Vec2, poly: readonly Vec2[]): number {
   if (poly.length < 3) return Infinity;
@@ -37,12 +45,16 @@ function outlineDist(p: Vec2, poly: readonly Vec2[]): number {
  * nejblíž (překrývající se trámy krovu v půdorysu – Tab / další klik vybere další).
  */
 export function beamsAt(model: Model, view: View, p: Vec2, tol: number): Id[] {
-  return selectableBeams(model, view)
-    .map((b) => {
-      const s = beamSolid(model, b);
-      return { id: b.id, d: outlineDist(p, beamOutline(model, b)), axis: segDist(p, s.axis.a, s.axis.b) };
-    })
-    .filter((x) => x.d <= tol)
-    .sort((a, b) => a.d - b.d || a.axis - b.axis)
-    .map((x) => x.id);
+  return (
+    selectableBeams(model, view)
+      .map((b) => {
+        const s = beamSolid(model, b);
+        const o = beamOutline(model, b);
+        return { id: b.id, d: outlineDist(p, o), axis: segDist(p, s.axis.a, s.axis.b), area: area(o) };
+      })
+      .filter((x) => x.d <= tol)
+      // Při shodě menší prvek (sloupek pod vaznicí) – ten se jinak vybrat nedá.
+      .sort((a, b) => a.d - b.d || a.axis - b.axis || a.area - b.area)
+      .map((x) => x.id)
+  );
 }

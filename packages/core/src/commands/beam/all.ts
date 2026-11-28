@@ -1,6 +1,8 @@
 // Příkazy trámů krovu (rozhodnutí 11, S4a) pro registr jádra.
 import { selectionCopyArray } from '../edit/copy-array.ts';
 import { beamCreate } from './create.ts';
+import { beamOnWall, beamPost, beamRafterAt } from './place.ts';
+import { beamBrace, beamCollarPair } from './members.ts';
 import { beamCutToRoof, beamJoinCorner, beamTrimToElement } from './join.ts';
 import { beamMove, beamMoveEnd, beamUpdate } from './edit.ts';
 import { beamTypeCreate, beamTypeDelete, beamTypeDuplicate, beamTypeUpdate } from './types.ts';
@@ -11,6 +13,11 @@ export const BEAM_COMMANDS = [
   beamMove,
   beamMoveEnd,
   beamCutToRoof,
+  beamOnWall,
+  beamPost,
+  beamBrace,
+  beamCollarPair,
+  beamRafterAt,
   beamTrimToElement,
   beamJoinCorner,
   beamTypeCreate,

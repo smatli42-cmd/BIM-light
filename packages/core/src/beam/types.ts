@@ -71,10 +71,21 @@ export interface Beam extends ElementBase {
   readonly rotation: number;
   readonly vAlign: BeamVAlign;
   readonly hAlign: BeamHAlign;
+  /** Uložené umístění (sleduje hostitele): pozednice na koruně zdi, vaznice pod krokvemi; ruční posun ho zruší. */
+  readonly place?: BeamPlace;
   /** Zakončení začátku a konce (chybí = kolmo k ose). */
   readonly startCut?: BeamEndCut;
   readonly endCut?: BeamEndCut;
 }
+
+/** Umístění trámu navázané na jiný prvek (metody nástroje Trám v půdorysu, požadavek uživatele 2026-11-28). */
+export type BeamPlace =
+  /** Na koruně zdi: výška z vršku stěny, poloha k vnějšímu / vnitřnímu líci nebo na střed. */
+  | { readonly kind: 'wall'; readonly wallId: Id; readonly align: WallPlateAlign }
+  /** Pod krokvemi: horní líc na spodním líci nosné vrstvy střechy (referenční rovina). */
+  | { readonly kind: 'underRoof'; readonly roofId: Id };
+export type WallPlateAlign = 'outer' | 'inner' | 'center';
+export const WALL_PLATE_ALIGNS: readonly WallPlateAlign[] = ['outer', 'inner', 'center'];
 
 /**
  * Zakončení konce trámu (tesařský řez; Archicad „řez konce“, Revit Cut / Join): kolmo k ose, svisle

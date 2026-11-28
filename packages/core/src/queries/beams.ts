@@ -4,6 +4,7 @@ import { S } from '../commands/schema.ts';
 import { beamCutLength, beamLength, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
 import { allBeams, beamTypeUsage, findBeam } from '../beam/queries.ts';
 import { beamEnds } from '../commands/beam/join.ts';
+import { beamOffStorey } from '../beam/storey-check.ts';
 import { BEAM_IFC, BEAM_ROLE_NAMES, BEAM_ROLES, type BeamRole } from '../beam/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
@@ -48,6 +49,8 @@ export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unkn
           cutLength: r1(beamCutLength(m, b)),
           startCut: b.startCut ?? { kind: 'square' },
           endCut: b.endCut ?? { kind: 'square' },
+          place: b.place ?? null,
+          offStorey: beamOffStorey(m, b),
           slope: r1(beamSlope(b)),
           volume: Math.round(beamVolume(m, b) / 1e6) / 1000,
           rotation: b.rotation,
