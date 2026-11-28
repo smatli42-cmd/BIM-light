@@ -6,6 +6,26 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Hotovo
 
+### Typy střech v editoru typů, výběr střechy v řezu, 2026-11-28 (hlášení uživatele; scéna `?ukazka=strechy-typy-rez`)
+
+- **Editor typů → záložka Střechy** (vzor záložky Desky): vlevo hledání a seznam typů (značka, tloušťka
+  skladby, počet střech), uprostřed náhled řezu skladbou shora dolů se šrafami a kótami, referenční rovina
+  na spodním líci nosné vrstvy (krokve); vpravo název, značka, skladba (jen skladby „pro střechu“,
+  upozornění na sdílení), vrstvy shora dolů (materiál, tloušťka, funkce, ↑ ↓ ×, „+ vrstva navrch“),
+  Duplikovat (vlastní kopie skladby), Smazat (jen nepoužitý typ). Info box střechy → Skladba → „Upravit
+  v editoru typů…“.
+- Jádro: příkazy `roofType.duplicate / update / delete / addLayer / removeLayer / moveLayer / updateLayer`;
+  vrstvy přes společné příkazy skladby (`commands/composition/type-layers.ts`, totéž pro `slabType.*`).
+  Dotaz `roofType.list` už byl. `composition.delete` a `composition.setUse` hlídají i typy střech (dřív šla
+  smazat skladba používaná střechou).
+- **Výběr střechy v řezu** (`section.pick`, `section.pickBox`): proříznutá střecha i pohledová rovina za
+  rovinou řezu; trám v rovině řezu má přednost (Tab přepne na střechu), pak střecha, pak prvky za ní.
+  Rámeček, info box, Del, zvýraznění výběru. Úchop v řezu: **výška ref. čáry** (`element.setEdgeLevel`
+  s edge bottom → `roof.update refOffset`, dotaz `section.grips` ukazuje „Ref. čára“).
+- Testy `commands/roof/type.test.ts`, `section/pick-roof.test.ts`, AI scénář `ai/scenario-roof-types.test.ts`,
+  e2e `strechy-typy-rez.spec.ts`, scéna `strechy-typy-rez` (typ R4 – kopie R1 s krokvemi 240, vaznice,
+  Řez A napříč, Řez B před domem).
+
 ### S4a – oprava kreslení krokve v řezu, zakončení konců, 2026-11-28 (hlášení uživatele; scéna `?ukazka=krov-rez`)
 
 - **Kurzor v řezu:** okno řezu mělo pevně ručičku (`cursor: grab` pro posun výkresu); s kreslicím nástrojem
@@ -208,6 +228,13 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Rozhodl Code (k potvrzení)
 
+- **Typy střech a výběr v řezu (2026-11-28):** vrstvy střechy v editoru shora dolů jako u desek, „+ vrstva“
+  přidá navrch (pod krytinu jde šipkou). Změna tloušťky nechá referenční rovinu (spodní líc krokví) i ref.
+  čáru na místě – vrstvy pod nosnou rostou dolů, nad ní nahoru (Archicad). Nový typ jen Duplikovat (jako
+  desky). Seznam typů bez dělení do skupin (zatím jen šikmé střechy). Úchop střechy v řezu jen jeden:
+  ref. čára u levého okraje střechy na výkrese (okap s přesahem); tažení posune celou střechu. Střecha
+  nemá ve filtru výběru vlastní vypínač – vybírá se vždy.
+
 - **Oprava kreslení v řezu (2026-11-28):** přepínání kreslené čáry **mezerníkem** (Tab je v trackeru
   přepnutí délka / úhel jako u stěn). Pořadí spodní líc → osa → horní líc. Výchozí čára podle role (krokev
   spodní líc, vaznice horní líc, sloupek osa…). Vodorovné zarovnání (levý / pravý bok) se při kreslení
@@ -304,6 +331,9 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 - Mansarda (druhá rovina nad hranou se zlomem sklonu).
 - Vložení / smazání bodu obrysu v půdorysu (zatím `roof.setOutline`).
 - Střecha podle obrysu budovy se neváže na stěny (posun stěny ji nepřepočítá) – vazba jako u desky.
+- Typy střech: úchop okapu / hřebene v řezu, sklon tažením v řezu; pohled ve směru hřebene ukazuje rovinu
+  střechy jen jako čáru (čelo střechy u štítu se v pohledu nekreslí ani nevybírá); Nový typ a načtení
+  z knihovny v editoru typů.
 - S3 – zbývá: prodloužení vrstev stěny pod střechou; vazba stěny na víc střech; spodek stěny ke střeše (Revit Attach Base); čára 1,30 m vypínatelná
   ve stylu; plocha podkroví v IFC Qto jako GrossFloorArea zvlášť; podkroví pod jinou budovou / variantou.
 

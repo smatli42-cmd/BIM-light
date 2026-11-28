@@ -68,6 +68,5 @@ Potvrzeno uživatelem 2026-11-28: popis skladby (i na střeše) ponechat, jak je
   (`levelDimIds`), aby nebyl další druh výběru.
 - **Popis skladby na střeše:** kde řez vede valbou podél vrstevnice (Řez A domu dál od okapu), je
   rovina v řezu vodorovná a čára svislá – správně podle geometrie. Výběr v řezu (`section.pick`) střechy
-  zatím nezná; nástroj Popis skladby je najde vlastním výpočtem (`roofCutAt`). Do výběru v řezu je
-  doplní práce na střechách (souběžná session). Popis v půdorysu podkroví (řezaná rovina střechy pod
+  zná od 2026-11-28 (`docs/STAV-strechy.md`); nástroj Popis skladby má navíc vlastní výpočet (`roofCutAt`). Popis v půdorysu podkroví (řezaná rovina střechy pod
   rovinou řezu půdorysu) by šel stejným jádrem s kolmicí k průsečnici – zapsáno v Otevřené (`STAV.md`).

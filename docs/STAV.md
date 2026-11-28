@@ -1,12 +1,14 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-28, skrývání ve 3D (panel Vrstvy řídí 3D okno, dočasné skrytí / izolace Alt+H / Alt+I / Alt+R, `docs/STAV-3d.md`); krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-strechy.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-28, typy střech v editoru typů a výběr střechy v řezu (`docs/STAV-strechy.md`); skrývání ve 3D (panel Vrstvy řídí 3D okno, dočasné skrytí / izolace Alt+H / Alt+I / Alt+R, `docs/STAV-3d.md`); krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-strechy.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Typy střech v editoru typů, výběr střechy v řezu (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=strechy-typy-rez`
 
 ### Skrývání ve 3D a dočasné skrytí / izolace výběru (2026-11-28) – v `docs/STAV-3d.md`, scéna `?ukazka=krov-skryti&3d`
 
@@ -156,6 +158,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Rozhodl Code (k potvrzení)
 
+- **Typy střech, výběr v řezu:** vrstvy shora dolů, ref. rovina při změně tloušťky stojí, úchop jen ref.
+  čáry – podrobně v `docs/STAV-strechy.md`.
 - **Skrývání ve 3D:** Alt+H / Alt+I / Alt+R místo HH / HI / HR, dočasný stav uložený v pohledu (Undo), panel
   Vrstvy řídí aktivní 3D okno, povrchy zůstávají ve vrstvě Desky – podrobně v `docs/STAV-3d.md`.
 - **Rozhodnutí 2026-11-28:** migrace výškových kót – kóta ze společné skupiny jde do skupiny prvního pohledu
@@ -325,7 +329,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
 5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků, vlastní sestavy rámečku,
    vazby vypínač → svítidla, okruhy a rozvaděč, legenda značek (vzor legendy Arditu, nový zdroj výkazu) – podrobně „Další krok“ v `docs/STAV-elektro.md`.
 
-**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
+**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `strechy-typy-rez`, `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
 `sparorez`, `povrchy`, `mistnosti`, `desky-d4`, `desky-presny-otvor`, `desky-otvory`, `desky-kresleni`,
 `desky`, `dum` (i s `&3d`). Starší seznam „vyzkouší“ je v `docs/STAV-archiv.md`.
 
@@ -409,7 +413,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po kroku skrývání ve 3D)
+## Největší soubory (po kroku typy střech a výběr v řezu)
 
 Výstup `npm run check:size`: bez varování (STAV.md 38 KB).
 
@@ -417,6 +421,6 @@ Výstup `npm run check:size`: bez varování (STAV.md 38 KB).
 |---|---|
 | 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
 | 250 | apps/sandbox/src/session/session.ts |
+| 249 | packages/core/src/samples/scenes-strechy.ts |
 | 248 | packages/core/src/samples/house.ts |
 | 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
-| 245 | packages/core/src/ai/scenario-sections.test.ts |
