@@ -1,6 +1,7 @@
 // Testovací scéna generátoru krovu (S4b): tři vymyšlené domky s nadezdívkou – sedlová střecha se stávajícím
 // krovem (stav existing, kleštiny), valbová (nárožní krokve, námětky; jedna krokev ručně posunutá = zamčená)
-// a L s úžlabím (úžlabní krokev, námětky od úžlabí). Ve 3D pohledu je vypnutá vrstva Střechy, krov je vidět.
+// a L s úžlabím (úžlabní krokev, námětky od úžlabí). Střechy jsou ve 3D vidět (hlášení uživatele
+// 2026-11-28); krov bez střechy ukazuje scéna krov-skryti.
 // Jen příkazy z registru (roofFrame.create = totéž co OK v okně průvodce).
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -44,7 +45,8 @@ export const KROV_GENERATOR: Sample = {
     'dvojklik na střechu): okno se záložkami Krokve · Kleštiny, vazné trámy · Vaznice · Výměny · Nárožní krokve, ' +
     'uprostřed schéma se zvýrazněnou částí; změň rozteč nebo výšku kleštin a OK (Ctrl+Z vrátí vše najednou). ' +
     'Změň sklon střechy v info boxu – krokve se přepočítají, zamčená zůstane. Klik na zamčenou krokev › ' +
-    '„Vrátit generátoru“. U střechy bez krovu je „Vytvořit krov…“. Přidej &3d – střechy jsou ve 3D skryté.',
+    '„Vrátit generátoru“. U střechy bez krovu je „Vytvořit krov…“. Přidej &3d; krov bez střechy ukáže ' +
+    'oko u vrstvy Střechy v panelu Vrstvy (3D). Zdi pod okapem končí pod pozednicí, štíty jdou pod střechu.',
   build(c) {
     const rect = (x: number, w: number, h: number) => [vec(x, 0), vec(x + w, 0), vec(x + w, h), vec(x, h)];
     house(c, rect(0, 10000, 8000), 'gable', { status: 'existing', collarHeight: 3000 });
@@ -67,8 +69,24 @@ export const KROV_GENERATOR: Sample = {
     );
     const moved = beams.find((b) => b.category === 'beam' && b.generator?.key === 'r0:4');
     if (moved) c.run('beam.move', { beamIds: [moved.id], vector: { x: 150, y: 0 } });
-    const viewId = Object.keys(c.model.views3d)[0] ?? '';
-    const layerId = Object.values(c.model.display.layers).find((l) => l.name === 'Střechy')?.id ?? '';
-    c.run('view3d.setLayerState', { viewId, layerId, visible: false });
+  },
+};
+
+/** Hlášení uživatele 2026-11-28: střecha ve 3D, pozednice na koruně zdi, odpojení vršku od střechy. */
+export const ROOF_WALLPLATE: Sample = {
+  key: 'strechy-pozednice',
+  title: 'Střecha ve 3D, pozednice na koruně zdi, odpojení vršku stěny od střechy',
+  kind: 'scena',
+  date: '2026-11-28',
+  description:
+    'Domek s nadezdívkou 900, sedlová střecha 40° a krov z generátoru; všechny zdi mají vršek ke střeše. ' +
+    'Okapové zdi končí pod pozednicí v celé tloušťce (pozednice leží na koruně zdi), štítové zdi jdou pod ' +
+    'střechu mezi krokve. Zkus: Obsah → Projekt → Řezy → Řez A (napříč domem) – koruna zdi pod pozednicí; ' +
+    'přidej &3d – střecha je vidět. Vyber štítovou zeď → Výška a úroveň: Vršek ukazuje „Ke střeše“; zvol ' +
+    '„Nespojeno (pevná výška)“ nebo „Odpojit od střechy“ – zeď spadne na 900 ve 3D i v řezu; Ctrl+Z vrátí.',
+  build(c) {
+    house(c, [vec(0, 0), vec(10000, 0), vec(10000, 8000), vec(0, 8000)], 'gable', { collarHeight: 2600 });
+    const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+    c.run('section.create', { start: vec(5000, -2000), end: vec(5000, 10000), styleId });
   },
 };

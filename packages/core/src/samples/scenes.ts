@@ -14,9 +14,10 @@ import { ELEVATION_SCENES } from './scenes-pohledy.ts';
 import { PRIORITY_SCENES } from './scenes-priority.ts';
 import { CONFIRMED_SCENES } from './scenes-potvrzeni.ts';
 import { KROV_SCENES } from './scenes-krov.ts';
-import { KROV_GENERATOR } from './scenes-krov-gen.ts';
+import { KROV_GENERATOR, ROOF_WALLPLATE } from './scenes-krov-gen.ts';
 
 export const SCENES: readonly Sample[] = [
+  ROOF_WALLPLATE,
   KROV_GENERATOR,
   ...ROOF_TYPE_SCENES,
   ...KROV_SCENES,
