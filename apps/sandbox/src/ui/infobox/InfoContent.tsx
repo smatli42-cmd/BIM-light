@@ -54,6 +54,19 @@ function Selection({ s }: { s: Session }) {
   );
 }
 
+/** Nástroje, které kreslí nové prvky (info box = výchozí nastavení nových prvků). */
+export const CREATE_TOOLS: readonly ToolId[] = [
+  ...WALL_TOOLS,
+  'slab',
+  'roof',
+  'beam',
+  'room',
+  'section',
+  'levelDim',
+  'compositionTag',
+];
+export const isCreateTool = (id: ToolId) => CREATE_TOOLS.includes(id);
+
 export function InfoContent({ s }: { s: Session }) {
   const id = s.tool.id;
   const any = !s.selection.empty;
@@ -61,7 +74,9 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'opening') return <OpeningPanel s={s} />;
   if (id === 'join') return <JoinInfo s={s} />;
   if (id === 'dimension' && !any) return <DimensionOptions s={s} />;
-  if (any) return <Selection s={s} />;
+  // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na
+  // Trám ukazoval dál vybranou střechu, takže to vypadalo, že nástroj zůstal Střecha).
+  if (any && !isCreateTool(id)) return <Selection s={s} />;
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;
   if (id === 'slab') return <NewSlabInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;

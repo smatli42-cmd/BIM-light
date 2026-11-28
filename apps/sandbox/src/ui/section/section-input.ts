@@ -67,6 +67,9 @@ export class SectionInput {
     this.beam = new SectionBeam(s, sectionId, v);
   }
 
+  get panning(): boolean {
+    return !!this.pan; // posun výkresu prostředním tlačítkem – kurzor ručička
+  }
   private get tool() {
     return this.s.tool.id === 'levelDim';
   }

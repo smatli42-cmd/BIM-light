@@ -2,7 +2,7 @@
 // role (krokev, vaznice, sloupek…), typ (průřez; „podle role“ = výchozí průřez role), výška začátku a konce
 // nad podlažím pro kreslení v půdorysu, natočení, zarovnání osy a stav (zaměřený krov = Stávající).
 import { DEFAULT_V_ALIGN, type BeamHAlign, type BeamRole, type BeamVAlign } from '@bim-light/core';
-import { beamDefaults, V_ALIGN_SHORT } from '../../session/beam-defaults.ts';
+import { beamDefaults, beamTypeOfDefaults, V_ALIGN_SHORT } from '../../session/beam-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
@@ -33,7 +33,7 @@ export function NewBeamInfo({ s }: { s: Session }) {
           options={typeOptions(s.model, d.role)}
           on={(v) => set(() => (d.typeId = v))}
         />
-        <button data-testid="new-beam-types" onClick={() => openTypeEditor(s, d.typeId || undefined)}>
+        <button data-testid="new-beam-types" onClick={() => openTypeEditor(s, beamTypeOfDefaults(s))}>
           Typy trámů…
         </button>
       </Section>

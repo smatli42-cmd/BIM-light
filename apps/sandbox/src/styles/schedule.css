@@ -96,7 +96,8 @@
   }
 }
 
-/* Řez / pohled v pracovním okně (místo půdorysu): plátno jako výkres, tažení posouvá. */
+/* Řez / pohled v pracovním okně: šipka jako v půdorysu (výběr), kříž při kreslení, ručička jen při posunu
+   výkresu prostředním tlačítkem (nastavuje SectionCanvas). */
 .section-canvas {
-  cursor: grab;
+  cursor: default;
 }

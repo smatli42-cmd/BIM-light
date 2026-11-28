@@ -1,7 +1,7 @@
 // D – info box vlevo (koncepce rozhraní, část 2): nastavení aktivního nástroje, nebo vlastnosti
 // vybraných prvků, po sekcích (krok UI2).
 import type { Session } from '../../session/session.ts';
-import { InfoContent } from '../infobox/InfoContent.tsx';
+import { InfoContent, isCreateTool } from '../infobox/InfoContent.tsx';
 import { useSession } from '../use-session.ts';
 import { toolLabel } from './tool-defs.ts';
 
@@ -16,7 +16,8 @@ function heading(s: Session): { title: string; sub: string } {
     levelDims.length +
     roofs.length +
     beams.length;
-  if (!n && s.tool.id !== 'select') return { title: toolLabel(s), sub: 'Výchozí nastavení nových prvků' };
+  if ((!n && s.tool.id !== 'select') || isCreateTool(s.tool.id))
+    return { title: toolLabel(s), sub: 'Výchozí nastavení nových prvků' };
   if (!n) return { title: toolLabel(s), sub: 'nic nevybráno' };
   if (n === walls.length) return { title: n > 1 ? 'Stěny' : 'Stěna', sub: `Označené: ${n}` };
   if (n === openings.length) return { title: n > 1 ? 'Otvory' : 'Otvor', sub: `vybráno: ${n}` };

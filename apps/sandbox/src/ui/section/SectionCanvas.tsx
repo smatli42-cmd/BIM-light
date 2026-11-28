@@ -100,8 +100,12 @@ function painter(c: Omit<Ctx, 'schedule' | 'onTracker'>, ctx: CanvasRenderingCon
       fit(v, d);
       fitted = true;
     }
-    // Kreslicí nástroj v řezu = kurzor kříž (jako v půdorysu), jinak ručička posunu výkresu.
-    canvas.style.cursor = DRAW_TOOLS.includes(s.tool.id) ? 'crosshair' : '';
+    // Kreslicí nástroj v řezu = kříž, výběr = šipka (jako v půdorysu), posun výkresu = ručička.
+    canvas.style.cursor = c.input.panning
+      ? 'grabbing'
+      : DRAW_TOOLS.includes(s.tool.id)
+        ? 'crosshair'
+        : 'default';
     canvas.dataset['primitives'] = String(d.primitives.length);
     canvas.dataset['hatches'] = String(d.primitives.filter((p) => p.kind === 'hatch').length);
     // Převod mm výkresu → px plátna pro prohlížečové testy.
