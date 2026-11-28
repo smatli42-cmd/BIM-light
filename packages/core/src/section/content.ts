@@ -10,6 +10,7 @@ import { slabProjection, wallProjection, type Projected } from './projection.ts'
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
+import { beamCut, beamProjection } from '../beam/section.ts';
 
 export interface CutRow {
   readonly elementId: Id;
@@ -76,6 +77,13 @@ function seenRow(category: string, p: Projected | null): SeenRow[] {
   return [{ elementId: p.elementId, category, depth: r(p.depth), u0, u1 }];
 }
 
+/** Více ploch jednoho prvku (roviny střechy, úseky řezu) jako jeden řádek s nejbližší hloubkou. */
+function merged(category: string, elementId: Id, ps: readonly Projected[]): SeenRow[] {
+  if (!ps.length) return [];
+  const depth = Math.min(...ps.map((p) => p.depth));
+  return seenRow(category, { elementId, depth, shapes: ps.flatMap((p) => p.shapes) });
+}
+
 export function sectionContent(model: Model, s: Section): { cut: CutRow[]; seen: SeenRow[] } {
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
@@ -86,18 +94,14 @@ export function sectionContent(model: Model, s: Section): { cut: CutRow[]; seen:
           ...els.walls.flatMap(({ wall }) => cutRow(wall.id, 'wall', wallCut(m, wall, f, s.range))),
           ...els.slabs.flatMap(({ slab }) => cutRow(slab.id, 'slab', slabCut(m, slab, f, s.range))),
           ...els.roofs.flatMap(({ roof }) => cutRow(roof.id, 'roof', roofCut(m, roof, f, s.range))),
+          ...els.beams.flatMap(({ beam }) => cutRow(beam.id, 'beam', beamCut(m, beam, f, s.range))),
         ]
       : [];
   const seen = [
     ...els.walls.flatMap(({ wall }) => seenRow('wall', wallProjection(m, wall, f, s.range))),
     ...els.slabs.flatMap(({ slab }) => seenRow('slab', slabProjection(m, slab, f, s.range))),
-    ...els.roofs.flatMap(({ roof }) => {
-      const ps = roofProjection(m, roof, f, s.range);
-      const depth = Math.min(...ps.map((p) => p.depth));
-      return ps.length
-        ? seenRow('roof', { elementId: roof.id, depth, shapes: ps.flatMap((p) => p.shapes) })
-        : [];
-    }),
+    ...els.roofs.flatMap(({ roof }) => merged('roof', roof.id, roofProjection(m, roof, f, s.range))),
+    ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
   ].sort((a, b) => a.depth - b.depth);
   return { cut, seen };
 }

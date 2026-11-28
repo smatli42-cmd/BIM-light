@@ -29,6 +29,7 @@ import type { Element } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { sectionElements } from './visible.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
+import { beamCut, beamCutCrosses, beamProjection } from '../beam/section.ts';
 
 interface CutItem {
   readonly elementId: Id;
@@ -169,6 +170,8 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
       cut.push({ elementId: slab.id, g, pieces: slabCut(m, slab, f, s.range) });
     for (const { roof, g } of els.roofs)
       cut.push({ elementId: roof.id, g, pieces: roofCut(m, roof, f, s.range) });
+    for (const { beam, g } of els.beams)
+      cut.push({ elementId: beam.id, g, pieces: beamCut(m, beam, f, s.range) });
   }
   const far = farGraphics(model, s);
   const proj: ProjItem[] = [
@@ -177,6 +180,8 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
   ].flatMap(({ el, p, g }) => (p ? [{ ...p, g: far(el, p.depth) ?? g }] : []));
   for (const { roof, g } of els.roofs)
     for (const p of roofProjection(m, roof, f, s.range)) proj.push({ ...p, g: far(roof, p.depth) ?? g });
+  for (const { beam, g } of els.beams)
+    for (const p of beamProjection(m, beam, f, s.range)) proj.push({ ...p, g: far(beam, p.depth) ?? g });
   const cutItems = cut.filter((c) => c.pieces.length);
   const ext = extent(cutItems, proj, f.length);
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension')).effect;
@@ -186,6 +191,7 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
       ...drawProjectionFills(proj, cutItems),
       ...drawProjection(proj, cutItems),
       ...drawCut(cutItems, detailOf(model.display, s), lookup(model, s)),
+      ...(detailOf(model.display, s) === 'coarse' ? beamCutCrosses(model, cutItems) : []),
       ...drawLevels(model, {
         ...ext,
         range: s.range,

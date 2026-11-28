@@ -1,0 +1,96 @@
+// Trám v řezu a pohledu (S4a): těleso trámu (geometry.ts) proříznuté svislou rovinou řezu = průřez (u, z)
+// se šrafou materiálu – v příčném řezu krovu tak vznikne celá vazba ve skutečných výškách; část za rovinou
+// do hloubky pohledu = obrys promítnutý na rovinu výkresu (pohledové hrany, zakrývání). Nic se neukládá.
+import type { Vec3 } from '../covering/frame.ts';
+import type { Primitive } from '../drawing/primitives.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { ResolvedEffect } from '../style/types.ts';
+import { sectionCross } from './draw.ts';
+import { clipRect, planePolygon, rect } from '../covering/polygon.ts';
+import type { Model } from '../model/types.ts';
+import { cropToRange, type CutPiece } from '../section/cut.ts';
+import { toFrame, type SectionFrame, type SectionPart } from '../section/frame.ts';
+import type { Projected } from '../section/projection.ts';
+import type { SectionRange } from '../section/types.ts';
+import { beamSection, beamSolid, clippedPoints, hull2 } from './geometry.ts';
+import type { Beam } from './types.ts';
+
+const BIG = 1e7;
+const EPS = 1e-6;
+
+const depthOf = (f: SectionFrame, part: SectionPart) => (p: Vec3) => toFrame(f, p).d - part.d0;
+const onDrawing = (f: SectionFrame, ps: readonly Vec3[]) =>
+  hull2(ps.map((p) => ({ x: toFrame(f, p).u, y: p.z })));
+
+/** Průřez trámu rovinou řezu (po úsecích zalomeného řezu). */
+export function beamCut(model: Model, beam: Beam, f: SectionFrame, range: SectionRange | null): CutPiece[] {
+  const s = beamSolid(model, beam);
+  const materialId = beamSection(model, beam).type?.materialId ?? '';
+  return f.parts.flatMap((part) => {
+    const d = depthOf(f, part);
+    const on = clippedPoints(s, [d]).filter((p) => Math.abs(d(p)) < EPS);
+    const poly = onDrawing(f, on);
+    if (poly.length < 3) return [];
+    const shapes = cropToRange(clipRect(planePolygon(poly), rect(part.u0, -BIG, part.u1, BIG)), range);
+    if (!shapes.length) return [];
+    const us = poly.map((p) => p.x);
+    const zs = poly.map((p) => p.y);
+    const [u0, u1, z0] = [Math.min(...us), Math.max(...us), Math.min(...zs)];
+    return [
+      {
+        elementId: beam.id,
+        materialId,
+        core: true,
+        shapes,
+        band: {
+          path: { kind: 'line', start: { x: u0, y: z0 }, end: { x: u1, y: z0 } },
+          sideA: 0,
+          sideB: Math.max(...zs) - z0,
+          extend: 0,
+        },
+      } satisfies CutPiece,
+    ];
+  });
+}
+
+/** Část trámu za rovinou řezu do hloubky pohledu promítnutá na výkres (jedna plocha na úsek řezu). */
+export function beamProjection(
+  model: Model,
+  beam: Beam,
+  f: SectionFrame,
+  range: SectionRange | null,
+): Projected[] {
+  const s = beamSolid(model, beam);
+  return f.parts.flatMap((part) => {
+    const d = depthOf(f, part);
+    const limits = Number.isFinite(f.depth) ? [d, (p: Vec3) => f.depth - d(p)] : [d];
+    const pts = clippedPoints(s, limits);
+    const poly = onDrawing(f, pts);
+    if (poly.length < 3) return [];
+    const shapes = cropToRange(clipRect(planePolygon(poly), rect(part.u0, -BIG, part.u1, BIG)), range);
+    if (!shapes.length) return [];
+    return [{ elementId: beam.id, depth: Math.max(0, Math.min(...pts.map(d))), shapes }];
+  });
+}
+
+/** Hrubá podrobnost řezu: průřez trámu s úhlopříčkami (jako v půdorysu, česká zvyklost pro řezané dřevo). */
+export function beamCutCrosses(
+  model: Model,
+  items: readonly { elementId: string; g: ResolvedEffect; pieces: readonly CutPiece[] }[],
+): Primitive[] {
+  return items.flatMap((it) => {
+    if (model.elements[it.elementId]?.category !== 'beam') return [];
+    const stroke = { pen: it.g.projectionPen, color: it.g.lineColor, lineType: it.g.lineType };
+    return it.pieces.flatMap((p) =>
+      p.shapes.flatMap((sh) =>
+        sectionCross(sh.outer).map(([a, b]): Primitive => ({
+          kind: 'line',
+          points: [a, b] as Vec2[],
+          closed: false,
+          stroke,
+          source: { elementId: it.elementId, role: 'kříž průřezu' },
+        })),
+      ),
+    );
+  });
+}

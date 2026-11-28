@@ -26,6 +26,7 @@ import { drawRenovationPatches } from '../opening/renovation.ts';
 import { drawWallTag, tagFacts } from '../tag/draw.ts';
 import { drawSlabs } from '../slab/draw-view.ts';
 import { drawRoofs } from '../roof/draw.ts';
+import { drawBeams } from '../beam/draw.ts';
 import { drawSlabOpenings } from '../slab-opening/draw-view.ts';
 import { drawRooms } from '../room/draw-view.ts';
 import { drawTileJoints } from '../covering/draw-joints.ts';
@@ -50,14 +51,11 @@ export function dimensionFacts(d: Dimension): ElementFacts {
 export const isDimensionVisible = (model: Model, view: View, d: Dimension): boolean =>
   d.storeyId === view.storeyId && layerState(model.display, view, d.annotationLayerId).visible;
 
-function drawWalls(model: Model, view: View, merge: boolean, structure: Structure): Primitive[] {
-  const detail = detailOf(model.display, view);
-  const vis = visibleWalls(model, view);
-  const geoms = allWallGeometry(vis.model, view.storeyId, view.cutPlane);
-  const items: WallDrawItem[] = [];
+/** Materiály a šrafy projektu pro kresbu (šrafy v měřítku šraf stylu). */
+function drawLookup(model: Model, view: View): DrawLookup {
   const k = styleOfView(model.display, view).hatchScale ?? 1;
   const scaled = new Map<string, Hatch | undefined>();
-  const look: DrawLookup = {
+  return {
     material: (id) => model.materials[id],
     hatch: (id) => {
       if (!scaled.has(id)) {
@@ -67,6 +65,14 @@ function drawWalls(model: Model, view: View, merge: boolean, structure: Structur
       return scaled.get(id);
     },
   };
+}
+
+function drawWalls(model: Model, view: View, merge: boolean, structure: Structure): Primitive[] {
+  const detail = detailOf(model.display, view);
+  const vis = visibleWalls(model, view);
+  const geoms = allWallGeometry(vis.model, view.storeyId, view.cutPlane);
+  const items: WallDrawItem[] = [];
+  const look = drawLookup(model, view);
   const extra: Primitive[] = [];
   for (const { wall: w, g } of vis.shown) {
     const geom = geoms.get(w.id);
@@ -142,6 +148,7 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
     ...patches,
     ...drawOpenings(model, view, structure),
     ...drawRoofs(model, view),
+    ...drawBeams(model, view, drawLookup(model, view)),
     ...drawElectro(model, view),
   ];
   for (const d of Object.values(model.dimensions)) {

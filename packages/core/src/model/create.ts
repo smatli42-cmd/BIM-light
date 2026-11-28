@@ -21,6 +21,7 @@ import { defaultSchedules } from '../schedule/defaults.ts';
 import { slabLibraryForProject } from '../slab/library.ts';
 import { emptyElectroData } from '../electro/project.ts';
 import { withRoofLibrary } from '../roof/project.ts';
+import { withBeamLibrary } from '../beam/project.ts';
 
 const byId = <T extends { id: Id }>(items: T[]): Record<Id, T> =>
   Object.fromEntries(items.map((i) => [i.id, i]));
@@ -47,17 +48,18 @@ type BaseModel = Omit<
   Model,
   | 'views3d'
   | 'roofTypes'
+  | 'beamTypes'
   | keyof ReturnType<typeof emptySectionData>
   | keyof ReturnType<typeof emptyElectroData>
 >;
 
 export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): Model {
   const m = emptyProject(newId, name);
-  const withRoofs = withRoofLibrary({ ...m, display: withElectroDisplay(m.display) }) as unknown as Model;
-  return ensureCompositions(withRoofs);
+  const full = withBeamLibrary(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) }));
+  return ensureCompositions(full as unknown as Model);
 }
 
-function emptyProject(newId: IdGenerator, name: string): Omit<Model, 'roofTypes'> {
+function emptyProject(newId: IdGenerator, name: string): Omit<Model, 'roofTypes' | 'beamTypes'> {
   const buildingId = newId();
   const storeyId = newId();
   const mats = materials(newId);

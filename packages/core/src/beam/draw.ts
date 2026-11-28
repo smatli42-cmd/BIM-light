@@ -1,0 +1,106 @@
+// Kresba trámu v půdorysu (S4a, české zvyklosti jako u střechy a desky): část nad rovinou řezu čárkovaně,
+// část pod ní plnou čarou pohledu, průřez rovinou řezu (sloupek, krokev procházející řezem) perem řezu se
+// šrafou materiálu. Tři podrobnosti (základ 5): hrubá = průřez s úhlopříčkami (kříž) bez šrafy, střední =
+// šrafa materiálu, jemná = navíc osa trámu tence čerchovaně. Pero, barva, typ čáry a šrafa jen z funkce
+// grafiky a materiálu (základy 11, 34).
+import type { Vec3 } from '../covering/frame.ts';
+import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { elementFacts } from '../style/conditions.ts';
+import { resolveGraphics } from '../style/graphics.ts';
+import type { Detail, ResolvedEffect } from '../style/types.ts';
+import { categoryState, detailOf } from '../view/effective.ts';
+import type { View } from '../view/types.ts';
+import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
+import { beamSection, beamSolid, clippedPoints, hull2, type BeamSolid } from './geometry.ts';
+import { allBeams } from './queries.ts';
+import type { Beam } from './types.ts';
+
+const EPS = 1e-6;
+
+/** Obrys části trámu pod (`below`) / nad rovinou výšky z v půdorysu a průřez v rovině. */
+export function beamPlanParts(s: BeamSolid, z: number) {
+  const below = clippedPoints(s, [(p: Vec3) => z - p.z]);
+  const above = clippedPoints(s, [(p: Vec3) => p.z - z]);
+  const flat = (ps: readonly Vec3[]): Vec2[] => hull2(ps.map((p) => ({ x: p.x, y: p.y })));
+  return {
+    below: flat(below),
+    above: flat(above),
+    cut: flat(below.filter((p) => Math.abs(p.z - z) < EPS)),
+  };
+}
+
+/** Celý obrys trámu v půdorysu (výběr, úchopy). */
+export const beamPlanOutline = (s: BeamSolid): Vec2[] =>
+  hull2([...s.startRing, ...s.endRing].map((p) => ({ x: p.x, y: p.y })));
+
+function line(b: Beam, points: readonly Vec2[], closed: boolean, stroke: Stroke, role: string): Primitive {
+  return { kind: 'line', points, closed, stroke, source: { elementId: b.id, role } };
+}
+
+const area = (poly: readonly Vec2[]): number =>
+  Math.abs(poly.reduce((s, p, i) => s + cross2(p, poly[(i + 1) % poly.length] as Vec2), 0)) / 2;
+const cross2 = (a: Vec2, b: Vec2) => a.x * b.y - a.y * b.x;
+const sameArea = (a: readonly Vec2[], b: readonly Vec2[]) =>
+  b.length >= 3 && Math.abs(area(a) - area(b)) <= 1e-3 * Math.max(area(a), 1);
+
+/** Úhlopříčky průřezu (hrubá podrobnost – česká zvyklost pro řezané dřevo). */
+export function sectionCross(poly: readonly Vec2[]): [Vec2, Vec2][] {
+  if (poly.length !== 4) return [];
+  return [
+    [poly[0] as Vec2, poly[2] as Vec2],
+    [poly[1] as Vec2, poly[3] as Vec2],
+  ];
+}
+
+export function drawBeam(
+  model: Model,
+  b: Beam,
+  cutPlane: number,
+  g: ResolvedEffect,
+  detail: Detail,
+  look: DrawLookup,
+): Primitive[] {
+  if (!g.visible) return [];
+  const s = beamSolid(model, b);
+  const z = (model.storeys[b.storeyId]?.elevation ?? 0) + cutPlane;
+  const parts = beamPlanParts(s, z);
+  const seen = (dashed: boolean): Stroke => ({
+    pen: g.projectionPen,
+    color: g.lineColor,
+    lineType: dashed ? 'dashed' : g.lineType,
+  });
+  const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
+  const out: Primitive[] = [];
+  // Obrys, který leží přesně na průřezu (svislý sloupek), se nekreslí – jen průřez.
+  const show = (poly: readonly Vec2[]) => poly.length >= 3 && !sameArea(poly, parts.cut);
+  if (show(parts.above)) out.push(line(b, parts.above, true, seen(true), 'trám nad řezem'));
+  if (show(parts.below)) out.push(line(b, parts.below, true, seen(false), 'trám pod řezem'));
+  if (parts.cut.length >= 3) {
+    const materialId = beamSection(model, b).type?.materialId ?? '';
+    if (detail === 'coarse')
+      for (const [p, q] of sectionCross(parts.cut))
+        out.push(line(b, [p, q], false, seen(false), 'kříž průřezu'));
+    else out.push(...materialHatch(materialId, parts.cut, g, look, b.id));
+    out.push(line(b, parts.cut, true, cutStroke, 'trám v řezu'));
+  }
+  if (detail === 'fine') {
+    const axis: Stroke = { pen: g.layerPen, color: g.lineColor, lineType: 'dash-dot' };
+    const [p, q] = [s.axis.a, s.axis.b];
+    if (Math.hypot(q.x - p.x, q.y - p.y) > 1) out.push(line(b, [p, q], false, axis, 'osa trámu'));
+  }
+  return out;
+}
+
+/** Trámy podlaží pohledu (hlavní model, viditelná vrstva Krov, funkce grafiky). */
+export function drawBeams(model: Model, view: View, look: DrawLookup): Primitive[] {
+  if (!categoryState(model.display, view, 'beam').visible) return [];
+  const detail = detailOf(model.display, view);
+  return allBeams(model)
+    .filter((b) => b.storeyId === view.storeyId && b.variant.kind === 'main')
+    .flatMap((b) => {
+      const g = resolveGraphics(model.display, view, elementFacts(model, b)).effect;
+      return drawBeam(model, b, view.cutPlane, g, detail, look);
+    });
+}

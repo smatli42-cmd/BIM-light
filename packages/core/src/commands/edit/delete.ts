@@ -9,6 +9,7 @@ import { deleteElements, deleteOpenings } from '../../rules/delete.ts';
 import { openingOf } from '../opening/shared.ts';
 import { slabOf } from '../slab/shared.ts';
 import { roofOf } from '../roof/shared.ts';
+import { beamOf } from '../beam/shared.ts';
 import { dimensionOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -21,6 +22,7 @@ export const selectionDelete = defineCommand<{
   openingIds?: Id[];
   slabIds?: Id[];
   roofIds?: Id[];
+  beamIds?: Id[];
   slabOpeningIds?: Id[];
   roomIds?: Id[];
   sectionIds?: Id[];
@@ -29,7 +31,7 @@ export const selectionDelete = defineCommand<{
   name: 'selection.delete',
   label: 'Smazat vybrané',
   description:
-    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), ' +
+    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), ' +
     'vybrané otvory ve stěnách (openingIds) a v deskách (slabOpeningIds), místnosti (roomIds), řezy ' +
     '(sectionIds), výškové kóty v řezech i půdorysu, kóty a popisy skladby v řezu (levelDimIds) a kóty jedním krokem.',
   group: 'Úpravy',
@@ -41,6 +43,7 @@ export const selectionDelete = defineCommand<{
       openingIds: IDS,
       slabIds: IDS,
       roofIds: IDS,
+      beamIds: IDS,
       slabOpeningIds: IDS,
       roomIds: IDS,
       sectionIds: IDS,
@@ -54,6 +57,7 @@ export const selectionDelete = defineCommand<{
     const ops = p.openingIds ?? [];
     const slabs = p.slabIds ?? [];
     const roofs = p.roofIds ?? [];
+    const beams = p.beamIds ?? [];
     const holes = p.slabOpeningIds ?? [];
     const rooms = p.roomIds ?? [];
     const secs = p.sectionIds ?? [];
@@ -64,6 +68,7 @@ export const selectionDelete = defineCommand<{
       !ops.length &&
       !slabs.length &&
       !roofs.length &&
+      !beams.length &&
       !holes.length &&
       !rooms.length &&
       !secs.length &&
@@ -76,6 +81,7 @@ export const selectionDelete = defineCommand<{
     ops.forEach((id) => openingOf(model, id));
     slabs.forEach((id) => slabOf(model, id));
     roofs.forEach((id) => roofOf(model, id));
+    beams.forEach((id) => beamOf(model, id));
     rooms.forEach((id) => roomOf(model, id));
     secs.forEach((id) => sectionOf(model, id));
     lds.forEach((id) => anyLevelDimOf(model, id));
@@ -83,7 +89,7 @@ export const selectionDelete = defineCommand<{
       removeSlabOpenings(removeDimensions(removeRooms(model, rooms), dims), holes),
       ops.filter((id) => model.openings[id]),
     );
-    const done = deleteElements(m, [...walls, ...slabs, ...roofs]);
+    const done = deleteElements(m, [...walls, ...slabs, ...roofs, ...beams]);
     const out = removeLevelDims(done, lds);
     return { model: secs.length ? { ...out, sections: omitIds(out.sections, secs) } : out };
   },

@@ -1,0 +1,74 @@
+// Dotazy na trámy krovu pro AI (S4a): seznam s osou, průřezem, délkou, sklonem a objemem (stejný výpočet
+// jako kresba, 3D, IFC a výkaz) a typy trámů s počtem použití.
+import { S } from '../commands/schema.ts';
+import { beamLength, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
+import { allBeams, beamTypeUsage } from '../beam/queries.ts';
+import { BEAM_IFC, BEAM_ROLE_NAMES, BEAM_ROLES, type BeamRole } from '../beam/types.ts';
+import type { Model } from '../model/types.ts';
+import { defineQuery } from './types.ts';
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unknown>({
+  name: 'beam.list',
+  label: 'Trámy',
+  description:
+    'Trámy krovu: role (a český název), třída IFC, typ (název, značka, průřez šířka × výška mm, materiál), ' +
+    'osa start / end {x, y, z} (z nad podlažím, mm) a absolutní výšky konců (zAbs), délka osy (mm), sklon (°), ' +
+    'objem (m³), natočení, zarovnání osy, stav, generátor a zámek ruční úpravy. Filtr storeyId, role.',
+  group: 'Krov',
+  params: S.object({ storeyId: S.id, role: S.enumOf(BEAM_ROLES, 'jen tato role') }, []),
+  run: (m: Model, p) =>
+    allBeams(m)
+      .filter((b) => (!p.storeyId || b.storeyId === p.storeyId) && (!p.role || b.role === p.role))
+      .map((b) => {
+        const sec = beamSection(m, b);
+        const e = m.storeys[b.storeyId]?.elevation ?? 0;
+        return {
+          id: b.id,
+          storeyId: b.storeyId,
+          role: b.role,
+          roleName: BEAM_ROLE_NAMES[b.role],
+          ifcClass: BEAM_IFC[b.role].ifcClass,
+          typeId: b.typeId,
+          typeName: sec.type?.name ?? '',
+          mark: sec.type?.mark ?? '',
+          width: sec.width,
+          height: sec.height,
+          material: (sec.type && m.materials[sec.type.materialId]?.name) ?? '',
+          start: b.start,
+          end: b.end,
+          startZAbs: r1(b.start.z + e),
+          endZAbs: r1(b.end.z + e),
+          length: r1(beamLength(b)),
+          slope: r1(beamSlope(b)),
+          volume: Math.round(beamVolume(m, b) / 1e6) / 1000,
+          rotation: b.rotation,
+          vAlign: b.vAlign,
+          hAlign: b.hAlign,
+          status: b.status,
+          generated: !!b.generator,
+          locked: b.generator?.locked ?? false,
+        };
+      }),
+});
+
+export const beamTypeList = defineQuery<Record<string, never>, unknown>({
+  name: 'beamType.list',
+  label: 'Typy trámů',
+  description:
+    'Typy trámů: id, název, značka, průřez šířka × výška (mm), materiál (id a název) a počet trámů typu.',
+  group: 'Krov',
+  params: S.object({}, []),
+  run: (m: Model) =>
+    Object.values(m.beamTypes).map((t) => ({
+      id: t.id,
+      name: t.name,
+      mark: t.mark,
+      width: t.width,
+      height: t.height,
+      materialId: t.materialId,
+      material: m.materials[t.materialId]?.name ?? '',
+      usage: beamTypeUsage(m, t.id),
+    })),
+});

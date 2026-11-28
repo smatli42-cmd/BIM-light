@@ -44,6 +44,7 @@ import { coveringRoom } from './covering-room.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
 import { electroList, electroTypeList } from './electro.ts';
 import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
+import { beamList, beamTypeList } from './beams.ts';
 
 export const CORE_QUERIES = [
   projectInfo,
@@ -59,6 +60,8 @@ export const CORE_QUERIES = [
   roofList,
   roofPlanes,
   roofTypeList,
+  beamList,
+  beamTypeList,
   wallTopSlab,
   wallRoofTop,
   slabOpeningList,
