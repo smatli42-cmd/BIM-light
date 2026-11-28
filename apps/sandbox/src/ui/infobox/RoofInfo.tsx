@@ -17,6 +17,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
 import { RoofEdges } from './RoofEdges.tsx';
+import { RoofFrameSection } from '../roof-frame/RoofFrameSection.tsx';
 
 const CUT_LABEL: Record<EaveCut, string> = {
   vertical: 'svisle',
@@ -178,6 +179,7 @@ export function SelectedRoofInfo({ s, roof }: { s: Session; roof: Roof }) {
       <CompositionSection s={s} roof={roof} />
       <RoofEdges s={s} roof={roof} />
       <WallsSection s={s} roof={roof} />
+      <RoofFrameSection s={s} roof={roof} />
       <Select
         label="Stav (fáze)"
         testid="roof-status"

@@ -29,6 +29,7 @@ import { beamUnder, pressBeam } from './beam-modes.ts';
 import { faceOverlay, flatUnder, pressRoom, roomUnder, stampUnder } from './room-modes.ts';
 import { pressTileOrigin, withTileOrigin } from './tile-origin-mode.ts';
 import { openSectionAt, pressSection, withSectionMarks } from './section-modes.ts';
+import { openSelectedSettings } from '../../../session/frame-dialog.ts';
 import { cycleUnder } from './tab-cycle.ts';
 import { pressPlanLevel } from './plan-level-modes.ts';
 
@@ -200,10 +201,9 @@ export class SelectTool implements Tool {
     if (!this.mode) this.s.pet = null;
   }
 
-  /** Prvek pod kurzorem pro kartu prvku (jen když neběží žádný režim). */
-  /** Dvojklik na značku řezu otevře řez v okně (jako dvojklik na značku v Revitu). */
+  /** Dvojklik na značku řezu otevře řez (Revit), na střechu / trám krovu okno nastavení krovu. */
   dblclick(p: PointerInfo) {
-    openSectionAt(this.s, p);
+    if (!openSectionAt(this.s, p)) openSelectedSettings(this.s);
   }
 
   hoverId(): Id | null {

@@ -1,5 +1,6 @@
 // Jeden snímek výkresu: kresba pohledu z jádra (základ 4), výběr, náhledy a pomocné značky.
 import { drawRoofLabels } from './roof-labels.ts';
+import { drawFrameLocks } from './frame-locks.ts';
 import {
   dimensionFacts,
   drawDimension,
@@ -70,6 +71,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   const sel = s.selection;
   drawWallOutlines(ctx, s, outlined(sel), SELECT, 2, model);
   drawRoofLabels(ctx, s, model);
+  drawFrameLocks(ctx, s, model);
   for (const d of o.draftDims ?? []) {
     const g = resolveGraphics(s.model.display, s.view, dimensionFacts(d)).effect;
     for (const p of drawDimension(s.model, d, s.view.scale, s.model.display.paperSizes, g))

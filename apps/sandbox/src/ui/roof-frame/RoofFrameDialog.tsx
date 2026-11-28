@@ -1,0 +1,180 @@
+// Okno průvodce krovem (krok S4b, koncepce rozhraní část 1 bod 3; vzor průvodce krovem Archicadu, vlastní
+// kresba): záložky Krokve · Kleštiny, vazné trámy · Vaznice · Výměny · Nárožní krokve, vlevo pole záložky
+// z popisu parametrů jádra, uprostřed schematická axonometrie se zvýrazněnou částí, dole vrstva, materiál,
+// stav, počet trámů, Zrušit / OK. OK = jeden příkaz roofFrame.create / update (jedno Undo).
+import {
+  FRAME_FIELDS,
+  FRAME_TABS,
+  findRoof,
+  frameOfRoof,
+  roofGeometry,
+  type FramePart,
+  type Model,
+  type Roof,
+  type RoofFrameSettings,
+} from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import type { Session } from '../../session/session.ts';
+import { useSession } from '../use-session.ts';
+import { FrameFields, type SetField } from './FrameFields.tsx';
+import { FrameSchematic, type SchematicRoof } from './FrameSchematic.tsx';
+import { closeFrameDialog, frameDialogRoof } from '../../session/frame-dialog.ts';
+
+interface Preview {
+  settings: RoofFrameSettings;
+  roles: Record<string, number>;
+}
+
+const ROLE_WORDS: [string, string][] = [
+  ['rafter', 'krokví'],
+  ['collar', 'kleštin'],
+  ['purlin', 'vaznic'],
+  ['wallplate', 'pozednic'],
+  ['hip', 'nárožních'],
+  ['valley', 'úžlabních'],
+];
+
+function schematicOf(model: Model, roof: Roof, s: RoofFrameSettings): SchematicRoof {
+  const g = roofGeometry(model, roof);
+  const xs = roof.outline.map((p) => p.x);
+  const ys = roof.outline.map((p) => p.y);
+  const dx = Math.max(...xs) - Math.min(...xs);
+  const dy = Math.max(...ys) - Math.min(...ys);
+  const ridge = Math.max(g.refZ, ...g.lines.filter((l) => l.kind === 'ridge').map((l) => l.a.z));
+  const e = model.storeys[roof.storeyId]?.elevation ?? 0;
+  const ratio = ridge > g.refZ ? (s.collarHeight + e - g.refZ) / (ridge - g.refZ) : 0.5;
+  return {
+    length: Math.max(dx, dy) / 1000,
+    width: Math.min(dx, dy) / 1000,
+    slope: roof.edges.find((x) => x.kind === 'slope')?.slope ?? 35,
+    hip: g.lines.some((l) => l.kind === 'hip'),
+    collarRatio: Math.max(0.1, Math.min(0.9, ratio)),
+  };
+}
+
+const MAIN_TYPE: Partial<Record<FramePart, keyof RoofFrameSettings>> = {
+  rafters: 'rafterTypeId',
+  collars: 'collarTypeId',
+  purlins: 'purlinTypeId',
+  hips: 'hipTypeId',
+};
+
+function Tabs({ tab, on }: { tab: FramePart; on: (t: FramePart) => void }) {
+  return (
+    <div class="frame-tabs" role="tablist">
+      {FRAME_TABS.map((t) => (
+        <button
+          key={t.part}
+          role="tab"
+          aria-selected={t.part === tab}
+          class={t.part === tab ? 'active' : ''}
+          data-testid={`frame-tab-${t.part}`}
+          onClick={() => on(t.part)}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+interface FootProps {
+  s: Session;
+  roof: Roof;
+  tab: FramePart;
+  draft: RoofFrameSettings;
+  set: SetField;
+  ok: () => void;
+}
+
+/** Spodní lišta: vrstva, materiál hlavní části záložky, stav, co vznikne, Zrušit / OK. */
+function Foot({ s, roof, tab, draft, set, ok }: FootProps) {
+  const pv = s.editor.query('roofFrame.preview', { roofId: roof.id, ...draft });
+  const roles = pv.ok ? (pv.data as Preview).roles : {};
+  const key = MAIN_TYPE[tab];
+  const mat = key && s.model.materials[s.model.beamTypes[String(draft[key])]?.materialId ?? ''];
+  const counts = ROLE_WORDS.filter(([r]) => roles[r]).map(([r, w]) => `${roles[r]} ${w}`);
+  return (
+    <div class="frame-foot">
+      <span class="muted">Vrstva: Krov</span>
+      <span class="muted">Materiál: {mat ? mat.name : '—'}</span>
+      <FrameFields
+        model={s.model}
+        fields={FRAME_FIELDS.filter((f) => f.key === 'status')}
+        values={draft}
+        elevation={0}
+        set={set}
+      />
+      <span class="muted" data-testid="frame-counts">
+        Vznikne: {counts.join(', ') || 'nic'}
+      </span>
+      <span class="spacer" />
+      <button data-testid="frame-cancel" onClick={() => closeFrameDialog(s)}>
+        Zrušit
+      </button>
+      <button class="primary" data-testid="frame-ok" onClick={ok}>
+        OK
+      </button>
+    </div>
+  );
+}
+
+function Body({ s, roof }: { s: Session; roof: Roof }) {
+  const frame = frameOfRoof(s.model, roof.id);
+  const start = (): RoofFrameSettings => {
+    const r = s.editor.query('roofFrame.preview', { roofId: roof.id });
+    const base = (r.ok ? (r.data as Preview).settings : null) as RoofFrameSettings;
+    return frame ? base : { ...base, status: s.options.newStatus };
+  };
+  const [draft, setDraft] = useState<RoofFrameSettings>(start);
+  const [tab, setTab] = useState<FramePart>('rafters');
+  const set: SetField = (key, v) => setDraft({ ...draft, [key]: v });
+  const elevation = s.model.storeys[roof.storeyId]?.elevation ?? 0;
+  const fields = FRAME_FIELDS.filter((f) => f.tab === tab && f.where !== 'infobox' && f.key !== 'status');
+  const ok = () => {
+    const name = frame ? 'roofFrame.update' : 'roofFrame.create';
+    if (s.run(name, { roofId: roof.id, ...draft }).ok) closeFrameDialog(s);
+  };
+  return (
+    <>
+      <Tabs tab={tab} on={setTab} />
+      <div class="frame-body">
+        <div class="frame-fields">
+          <FrameFields model={s.model} fields={fields} values={draft} elevation={elevation} set={set} />
+          {tab === 'purlins' && (
+            <p class="muted">Středové vaznice, sloupky a pásky (plné vazby) přijdou v kroku S4c.</p>
+          )}
+          {tab === 'trimmers' && (
+            <p class="muted">Výměny přijdou s otvory ve střeše (komín, střešní okno, vikýř).</p>
+          )}
+        </div>
+        <FrameSchematic roof={schematicOf(s.model, roof, draft)} settings={draft} part={tab} />
+      </div>
+      <Foot s={s} roof={roof} tab={tab} draft={draft} set={set} ok={ok} />
+    </>
+  );
+}
+
+export function RoofFrameDialog({ s }: { s: Session }) {
+  useSession(s);
+  const roofId = frameDialogRoof(s);
+  const roof = roofId ? findRoof(s.model, roofId) : undefined;
+  if (!roof) return null;
+  return (
+    <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeFrameDialog(s)}>
+      <div
+        class="dialog frame-dialog panel"
+        role="dialog"
+        aria-label="Nastavení krovu"
+        data-testid="frame-dialog"
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Escape') closeFrameDialog(s);
+        }}
+      >
+        <h2>{frameOfRoof(s.model, roof.id) ? 'Nastavení krovu' : 'Vytvořit krov'} – průvodce</h2>
+        <Body key={roof.id} s={s} roof={roof} />
+      </div>
+    </div>
+  );
+}

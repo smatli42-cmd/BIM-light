@@ -9,6 +9,7 @@ import { ScaleDialog } from './ScaleDialog.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
 import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { PrioritiesDialog } from './priorities/PrioritiesDialog.tsx';
+import { RoofFrameDialog } from './roof-frame/RoofFrameDialog.tsx';
 import { useSession } from './use-session.ts';
 
 function ValueEditor({ s }: { s: Session }) {
@@ -100,6 +101,7 @@ export function CanvasOverlays({ session }: { session: Session }) {
       <ScaleDialog s={s} />
       <TypeEditorDialog s={s} />
       <PrioritiesDialog s={s} />
+      <RoofFrameDialog s={s} />
       <Menu s={s} />
       <ValueEditor s={s} />
       <div class="toasts">

@@ -10,6 +10,7 @@ import { BeamEndsSection } from './BeamEnds.tsx';
 import { H_OPTIONS, mm, ROLE_OPTIONS, Row, Select, typeOptions, V_OPTIONS } from './beam-fields.tsx';
 import { STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
+import { openFrameDialog } from '../../session/frame-dialog.ts';
 
 type Update = (p: Record<string, unknown>) => void;
 const same = <T,>(xs: readonly T[]): T | '' => (xs.every((x) => x === xs[0]) ? (xs[0] ?? '') : '');
@@ -57,14 +58,31 @@ function Geometry({ s, b, update }: { s: Session; b: Beam; update: Update }) {
   );
 }
 
-function Generator({ b }: { b: Beam }) {
+/** Vazba na generátor krovu (základ 16): stav, Vrátit generátoru u zamčeného, nastavení krovu. */
+function Generator({ s, b }: { s: Session; b: Beam }) {
   if (!b.generator) return null;
+  const roofId = s.model.roofFrames[b.generator.generatorId]?.roofId;
   return (
-    <Row
-      label="Generátor krovu"
-      testid="beam-generator"
-      value={b.generator.locked ? 'ručně upraveno (zamčeno)' : 'vygenerováno'}
-    />
+    <>
+      <Row
+        label="Generátor krovu"
+        testid="beam-generator"
+        value={b.generator.locked ? 'ručně upraveno (zamčeno)' : 'vygenerováno'}
+      />
+      {b.generator.locked && (
+        <button
+          data-testid="beam-restore"
+          onClick={() => s.run('beam.restoreGenerator', { beamIds: [b.id] })}
+        >
+          Vrátit generátoru
+        </button>
+      )}
+      {roofId && (
+        <button data-testid="beam-frame-settings" onClick={() => openFrameDialog(s, roofId)}>
+          Nastavení krovu…
+        </button>
+      )}
+    </>
   );
 }
 
@@ -133,7 +151,7 @@ export function SelectedBeamsInfo({ s }: { s: Session }) {
           options={STATUS_LABELS as [Status, string][]}
           on={(status) => status && update({ status })}
         />
-        {one && <Generator b={one} />}
+        {one && <Generator s={s} b={one} />}
       </Section>
       {one && <Geometry s={s} b={one} update={update} />}
       {one && <BeamEndsSection s={s} b={one} />}

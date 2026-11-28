@@ -1,0 +1,97 @@
+/* Okno průvodce krovem (S4b, koncepce rozhraní část 1 bod 3): záložky, pole | schéma, spodní lišta. */
+.frame-dialog {
+  width: min(96rem, 96vw);
+  height: min(64rem, 90vh);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.frame-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.6rem;
+}
+.frame-tabs button {
+  border-radius: var(--r-sm);
+  padding: 0.3rem 1rem;
+}
+.frame-tabs button.active,
+.frame-tabs button.active:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.frame-body {
+  display: grid;
+  grid-template-columns: minmax(26rem, 34rem) 1fr;
+  gap: 1.4rem;
+  flex: 1;
+  min-height: 0;
+}
+.frame-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow: auto;
+}
+.frame-fields .frame-create {
+  font-weight: 600;
+}
+.frame-type {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.frame-size {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.size-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.frame-schematic {
+  width: 100%;
+  height: 100%;
+  min-height: 24rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.frame-schematic line {
+  stroke-linecap: round;
+}
+.frame-schematic .fs-off {
+  stroke: var(--muted);
+  stroke-width: 0.06;
+  opacity: 0.7;
+}
+.frame-schematic .fs-wall {
+  stroke: var(--line-strong);
+  stroke-width: 0.12;
+}
+.frame-schematic .fs-on {
+  stroke: var(--aux);
+  stroke-width: 0.14;
+}
+.frame-schematic .fs-dim line {
+  stroke: var(--aux);
+  stroke-width: 0.04;
+}
+.frame-schematic .fs-dim text {
+  fill: var(--aux);
+  font-size: 0.5px;
+}
+.frame-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.8rem;
+}
+.frame-foot .spacer {
+  flex: 1;
+}

@@ -141,7 +141,8 @@ export function withSectionMarks(s: Session, o: Overlay): Overlay {
 }
 
 /** Dvojklik na čáru řezu: řez se otevře v okně místo půdorysu. */
-export function openSectionAt(s: Session, p: PointerInfo) {
+export function openSectionAt(s: Session, p: PointerInfo): boolean {
   const id = s.screen.isolate ? null : sectionUnder(s, p);
   if (id) openSection(s, id);
+  return !!id;
 }

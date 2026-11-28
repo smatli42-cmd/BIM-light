@@ -4,6 +4,7 @@ import { allWallGeometry, boundsOf, boxSelect, type Vec2 } from '@bim-light/core
 import type { Session } from '../session/session.ts';
 import { show3D } from '../view3d/state.ts';
 import { copyWalls } from './clipboard.ts';
+import { openSelectedSettings } from '../session/frame-dialog.ts';
 import type { KeyInfo, ToolId } from './types.ts';
 
 /** Zkratky nástrojů (písmena z pravidel interakce). */
@@ -75,6 +76,9 @@ function ctrlKey(s: Session, key: string): boolean {
     case 'k':
       s.setTool('scale');
       return true;
+    // Okno nastavení složitého prvku (koncepce rozhraní část 1 bod 3): krov vybrané střechy / trámu.
+    case 't':
+      return openSelectedSettings(s);
     case 'd':
       s.clipboard = copyWalls(s.model, s.selection.walls) ?? s.clipboard;
       if (s.selection.walls.length) s.setTool('paste');
