@@ -217,6 +217,9 @@ export function houseSections(c: SampleContext) {
     rt: -200,
     ut: -150,
   });
+  // Výškové kóty patří skupině stylu jako délkové (rozhodnutí uživatele 2026-11-28): Projekt má vlastní.
+  const projekt = c.model.display.styles[projectStyle(c)]?.defaultAnnotationLayerId;
+  c.run('planLevelDim.create', { ...plan, point: vec(1500, 3000), annotationLayerId: projekt });
 }
 
 const projectStyle = (c: SampleContext) =>

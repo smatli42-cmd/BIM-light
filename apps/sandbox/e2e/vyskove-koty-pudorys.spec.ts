@@ -55,3 +55,20 @@ test('DSP / kóta terénu u nároží: jeden klik na roh stěny, RT a UT z info 
   const d = await page.evaluate(() => Object.values(window.__bim!.model().planLevelDims)[0]);
   expect([d?.marker, d?.rt, d?.ut]).toEqual(['circle', -200, -150]);
 });
+
+test('rozhodnutí uživatele 2026-11-28 / výškové kóty: kóta ze Studie v Projektu není, jako délková kóta', async ({
+  page,
+}) => {
+  await page.getByTestId('tool-levelDim').click();
+  await clickAt(page, 2000, 1500);
+  await expect.poll(async () => (await plan(page)).length).toBe(1);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('style-Projekt').click();
+  await clickAt(page, 2000, 1500);
+  await expect(page.getByTestId('infobox-title')).not.toHaveText('Výšková kóta');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('style-Studie').click();
+  await clickAt(page, 2000, 1500);
+  await expect(page.getByTestId('infobox-title')).toHaveText('Výšková kóta');
+});

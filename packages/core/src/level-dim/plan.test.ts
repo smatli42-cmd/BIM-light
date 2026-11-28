@@ -89,7 +89,7 @@ describe('výšková kóta v půdorysu (české zvyklosti, Ardit)', () => {
     expect(texts(prims(f, id as string))).toEqual(['UT=-0,150']);
   });
 
-  it('základ 28: kóta je ve skupině anotací Výškové kóty; zamčená se neposune, posun jen textu u kroužku', () => {
+  it('základ 28: kóta je ve skupině anotací stylu pohledu (rozhodnutí uživatele 2026-11-28); zamčená se neposune, posun jen textu u kroužku', () => {
     const f = fixture();
     const [id] = f.run('planLevelDim.create', {
       storeyId: f.storeyId,
@@ -98,8 +98,10 @@ describe('výšková kóta v půdorysu (české zvyklosti, Ardit)', () => {
       textAt: v(0, 0),
       viewId: f.viewId,
     });
-    // Hlášení uživatele: skupina „Výškové kóty“ je ve všech stylech (Studie i Projekt).
-    expect(f.model.planLevelDims[id as string]?.annotationLayerId).toBe('ann-levels');
+    // Jako délková kóta: výchozí skupina anotací stylu pohledu.
+    const view = f.model.views[f.viewId]!;
+    const layer = f.model.display.styles[view.styleId]?.defaultAnnotationLayerId;
+    expect(f.model.planLevelDims[id as string]?.annotationLayerId).toBe(layer);
     f.run('planLevelDim.move', { levelDimId: id, delta: v(500, 0), textOnly: true });
     expect(f.model.planLevelDims[id as string]).toMatchObject({ point: v(0, 0), textAt: v(500, 0) });
     f.run('planLevelDim.update', { levelDimId: id, locked: true });

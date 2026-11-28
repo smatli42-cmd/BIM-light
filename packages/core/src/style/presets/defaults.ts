@@ -39,8 +39,9 @@ export const FAR_AREA_GRAPHICS: GraphicEffect = { projectionPen: 1, lineColor: '
 export const SECTION_LAYER = { id: 'ann-sections', name: 'Řezy a pohledy' } as const;
 
 /**
- * Skupina anotací výškových kót (řez i půdorys): stálé id, viditelná ve všech stylech – výška je údaj
- * modelu, styl (Studie / Projekt) ji nesmí skrýt (katalog pohledů 26). Délkové kóty mají skupiny po stylech.
+ * Dřívější skupina anotací výškových kót viditelná ve všech stylech (migrace 34 → 35). Rozhodnutí uživatele
+ * 2026-11-28: výškové kóty patří jako délkové skupině stylu (půdorys) / Řezy a pohledy (řez); migrace
+ * 45 → 46 skupinu přesune a prázdnou smaže.
  */
 export const LEVEL_LAYER = { id: 'ann-levels', name: 'Výškové kóty' } as const;
 

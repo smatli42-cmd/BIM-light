@@ -92,22 +92,20 @@ export function createDefaultDisplay(newId: IdGenerator): DisplaySettings {
     ...(c.phase ? { phase: true } : {}),
   }));
   const { styles, layerCombos } = buildStyles(layers, layerId, comboId, newId);
-  return withLevelLayer(
-    withSectionLayer({
-      schemaVersion: DISPLAY_SCHEMA_VERSION,
-      layers: byId(layers),
-      layerCombinations: byId(layerCombos),
-      rules: byId(rules),
-      overrideCombinations: byId(combos),
-      styles: byId(styles),
-      penTable: defaultPenTable(),
-      baseGraphics: BASE_GRAPHICS,
-      categoryGraphics: CATEGORY_GRAPHICS,
-      paperSizes: PAPER_SIZES,
-      farArea: FAR_AREA_GRAPHICS,
-      hatches: {},
-    }),
-  );
+  return withSectionLayer({
+    schemaVersion: DISPLAY_SCHEMA_VERSION,
+    layers: byId(layers),
+    layerCombinations: byId(layerCombos),
+    rules: byId(rules),
+    overrideCombinations: byId(combos),
+    styles: byId(styles),
+    penTable: defaultPenTable(),
+    baseGraphics: BASE_GRAPHICS,
+    categoryGraphics: CATEGORY_GRAPHICS,
+    paperSizes: PAPER_SIZES,
+    farArea: FAR_AREA_GRAPHICS,
+    hatches: {},
+  });
 }
 
 /**
@@ -116,7 +114,10 @@ export function createDefaultDisplay(newId: IdGenerator): DisplaySettings {
  */
 export const withSectionLayer = (d: DisplaySettings): DisplaySettings => withSharedLayer(d, SECTION_LAYER);
 
-/** Doplní skupinu anotací „Výškové kóty“ viditelnou ve všech stylech (i pro migraci). */
+/**
+ * Doplní skupinu anotací „Výškové kóty“ viditelnou ve všech stylech – jen pro migraci 34 → 35; od
+ * rozhodnutí uživatele 2026-11-28 ji nový projekt nemá (výškové kóty patří skupinám stylů, migrace 45 → 46).
+ */
 export const withLevelLayer = (d: DisplaySettings): DisplaySettings => withSharedLayer(d, LEVEL_LAYER);
 
 function withSharedLayer(d: DisplaySettings, preset: { id: string; name: string }): DisplaySettings {

@@ -144,6 +144,34 @@ describe('AI scénář: řezy a pohledy', () => {
     expect(row).toMatchObject({ text: 'RT=-0,150', marker: 'circle', lines: ['RT=-0,150', 'UT=-0,100'] });
   });
 
+  it('rozhodnutí uživatele 2026-11-28 / výškové kóty: kóta patří skupině anotací stylu pohledu jako délková kóta', () => {
+    const c = start();
+    room(c);
+    type View = { activeAnnotationLayerId: string; styleId: string };
+    type Dim = { id: string; annotationLayerId: string };
+    const put = (x: number) =>
+      must(
+        c.ai.call<string[]>('planLevelDim.create', {
+          storeyId: c.storeyId,
+          point: { x, y: 2000 },
+          viewId: c.viewId,
+        })[0],
+      );
+    const layerOf = (id: string) =>
+      must(c.ai.call<Dim[]>('planLevelDim.list', {}).find((r) => r.id === id)).annotationLayerId;
+    const studie = put(2000);
+    const view = c.ai.call<View>('view.info', { viewId: c.viewId });
+    expect(layerOf(studie)).toBe(view.activeAnnotationLayerId);
+    const { styles } = c.ai.call<{ styles: { id: string; name: string }[] }>('project.info');
+    c.ai.call('view.setStyle', {
+      viewId: c.viewId,
+      styleId: must(styles.find((s) => s.name === 'Projekt')).id,
+    });
+    const projekt = put(4000);
+    expect(layerOf(projekt)).toBe(c.ai.call<View>('view.info', { viewId: c.viewId }).activeAnnotationLayerId);
+    expect(layerOf(projekt)).not.toBe(layerOf(studie));
+  });
+
   it('kóta v řezu: AI najde boky stěny a okótuje tloušťku, pak výšku podlaží ke stropu', () => {
     const c = start();
     const [left] = room(c);

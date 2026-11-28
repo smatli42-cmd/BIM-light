@@ -12,8 +12,10 @@ import { ELECTRO_SCENES } from './scenes-elektro.ts';
 import { ROOF_SCENES } from './scenes-strechy.ts';
 import { ELEVATION_SCENES } from './scenes-pohledy.ts';
 import { PRIORITY_SCENES } from './scenes-priority.ts';
+import { CONFIRMED_SCENES } from './scenes-potvrzeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  ...CONFIRMED_SCENES,
   ...PRIORITY_SCENES,
   {
     key: 'popis-skladeb',

@@ -42,6 +42,8 @@ import { projectV39toV40, projectV40toV41 } from '../composition-tag/migrate-v39
 import { projectV41toV42 } from '../roof/project.ts';
 import { projectV42toV43 } from '../section/migrate-v42.ts';
 import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
+import { projectV44toV45 } from '../electro/migrate-v44.ts';
+import { projectV45toV46 } from '../level-dim/migrate-v45.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import type { Platform } from './platform.ts';
 
@@ -70,7 +72,8 @@ export const PROJECT_EXTENSION = '.bim';
  * 37 → 38: elektro podle legendy uživatele (skupina Stínění, knihovna verze 2).
  * 41 → 42: střechy (typy střech, skladby a materiály z knihovny);
  * 42 → 43: automatické pohledy 1–4 kolem budovy, názvy pohledů jen světová strana („Jižní“);
- * 43 → 44: priority spojování jako tabulka úrovní (materiál → úroveň místo čísla 0–999).
+ * 43 → 44: priority spojování jako tabulka úrovní (materiál → úroveň místo čísla 0–999);
+ * 44 → 45: vlastní odstíny elektro skupin Data a Řízení; 45 → 46: výškové kóty ve skupinách stylů.
  */
 export const PROJECT_MIGRATIONS: Migrations = {
   1: projectV1toV2,
@@ -116,6 +119,8 @@ export const PROJECT_MIGRATIONS: Migrations = {
   41: projectV41toV42,
   42: projectV42toV43,
   43: projectV43toV44,
+  44: projectV44toV45,
+  45: projectV45toV46,
 };
 
 export function serializeProject(model: Model): string {
