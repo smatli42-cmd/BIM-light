@@ -1,6 +1,6 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-28, krov S4b – generátor krovu s oknem průvodce (`docs/STAV-strechy.md`); typy střech v editoru typů a výběr střechy v řezu (`docs/STAV-strechy.md`); skrývání ve 3D (panel Vrstvy řídí 3D okno, dočasné skrytí / izolace Alt+H / Alt+I / Alt+R, `docs/STAV-3d.md`); krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-strechy.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-28, krov S4b – generátor krovu s oknem průvodce (`docs/STAV-krov.md`); typy střech v editoru typů a výběr střechy v řezu (`docs/STAV-strechy.md`); skrývání ve 3D (panel Vrstvy řídí 3D okno, dočasné skrytí / izolace Alt+H / Alt+I / Alt+R, `docs/STAV-3d.md`); krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-krov.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
@@ -8,17 +8,17 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
-### Krov S4b – generátor krovu s oknem průvodce (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=krov-generator`, krov i v `?ukazka=dum`
+### Krov S4b – generátor krovu s oknem průvodce (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-generator`, krov i v `?ukazka=dum`
 
 ### Typy střech v editoru typů, výběr střechy v řezu (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=strechy-typy-rez`
 
 ### Skrývání ve 3D a dočasné skrytí / izolace výběru (2026-11-28) – v `docs/STAV-3d.md`, scéna `?ukazka=krov-skryti&3d`
 
-### Krov S4a – zakončení podle střechy a Spojit prvky (E) (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=krov-spojit`
+### Krov S4a – zakončení podle střechy a Spojit prvky (E) (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-spojit`
 
-### Krov S4a – oprava kreslení krokve v řezu, zakončení konců (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=krov-rez`
+### Krov S4a – oprava kreslení krokve v řezu, zakončení konců (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-rez`
 
-### Krov S4a – prvek trám (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=krov`, krov i v `?ukazka=dum`
+### Krov S4a – prvek trám (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov`, krov i v `?ukazka=dum`
 
 ### Rozhodnutí uživatele k bodům k potvrzení (2026-11-28) – scény `?ukazka=vyskove-koty-styly`, `?ukazka=elektro-barvy`
 
@@ -170,11 +170,11 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
   svého podlaží (v ukázkách Studie), v řezu do Řezy a pohledy; prázdná skupina „Výškové kóty“ se smaže.
   Odstíny elektro skupin (data modrá, řízení vínové) – v `docs/STAV-elektro.md`.
 - **Krov S4a – Spojit prvky a zakončení podle střechy** (vztah v zakončení, klávesa E, automatika roh / k líci):
-  v `docs/STAV-strechy.md`.
+  v `docs/STAV-krov.md`.
 - **Krov S4a – oprava v řezu** (mezerník = kreslená čára, výchozí podle role, zarovnání nechá těleso,
-  zakončení k prvku): v `docs/STAV-strechy.md`.
+  zakončení k prvku): v `docs/STAV-krov.md`.
 - **Krov S4a** (kategorie a role → IFC, zarovnání osy, kresba v podrobnostech, vrstva Krov, klávesa J,
-  kopie s polem, výběr, editor typů Trámy): v `docs/STAV-strechy.md`.
+  kopie s polem, výběr, editor typů Trámy): v `docs/STAV-krov.md`.
 - **Střechy S3** (stěna ke spodnímu líci skladby, čára 1,30 m v půdorysu, IFC Brep…): v `docs/STAV-strechy.md`.
 - Priority spojování, střechy S1–S2, popis skladby: **potvrzeno uživatelem 2026-11-28** (v `STAV-materialy`,
   `STAV-strechy`, `STAV-popis-skladby`).
@@ -325,7 +325,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
   v `D:\Download\legenda elektro znacek.svg` (mimo repo, repo je veřejné); tvary už jsou v knihovně jádra.
 
 0. **Krov S4c → S4d, pak vikýř** (plné vazby i pro stávající krov, kusovník a výkresy krovu; pultový vikýř) –
-   plán v „Další krok“ `docs/STAV-strechy.md`, spouštět postupně po vyzkoušení. S4a (trám) a S4b (generátor
+   plán v „Další krok“ `docs/STAV-krov.md`, spouštět postupně po vyzkoušení. S4a (trám) a S4b (generátor
    s oknem průvodce, migrace 47 → 48) hotovo 2026-11-28. Zbývá i mansarda, vložení bodu obrysu, vazba střechy na stěny.
 1. **Řezy – dál:** výškové kóty parapetů, nadpraží a terénu, tlačítko „plné praporky“ ve stylu, „Řez A / Řez B“ v rozbalovači 3D okna (data:
    `section.list` → `cutPlane3d`), okna a dveře v řezu (etapa 4), terén.
@@ -421,7 +421,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
 
 ## Největší soubory (po kroku krov S4b)
 
-Výstup `npm run check:size`: bez varování (STAV.md 39,8 KB – na hranici 40 KB). **Návrh rozdělení (čeká na souhlas):** sekci „Rozhodl Code (k potvrzení)“ přesunout do `docs/STAV-rozhodnuti.md`, v STAV.md nechat odkaz. `docs/STAV-strechy.md` má 42 KB: návrh přesunout hotové S1–S3 a potvrzená rozhodnutí střech do `docs/STAV-strechy-archiv.md`.
+Výstup `npm run check:size`: bez varování (STAV.md 39,8 KB – na hranici 40 KB). **Návrh rozdělení (čeká na souhlas):** sekci „Rozhodl Code (k potvrzení)“ přesunout do `docs/STAV-rozhodnuti.md`, v STAV.md nechat odkaz. `docs/STAV-strechy.md` (42 KB) rozdělen 2026-11-28 se souhlasem uživatele: krov S4 do `docs/STAV-krov.md`.
 
 | Řádky | Soubor |
 |---|---|
