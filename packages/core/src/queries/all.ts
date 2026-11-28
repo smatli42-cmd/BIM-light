@@ -10,6 +10,7 @@ import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
 import { projectInfo } from './project.ts';
 import { viewInfo } from './views.ts';
+import { viewTemporary } from './temporary.ts';
 import { wallGet, wallList } from './walls.ts';
 import { wallFindSame } from './wall-same.ts';
 import { modelCheck } from './check.ts';
@@ -47,6 +48,7 @@ import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint } from './beams.ts';
 
 export const CORE_QUERIES = [
+  viewTemporary,
   projectInfo,
   electroList,
   electroTypeList,

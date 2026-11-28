@@ -19,6 +19,7 @@ import { CommandRegistry } from './registry.ts';
 import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScale } from './view/display.ts';
 import { styleSetWallDrawing } from './view/wall-drawing.ts';
 import { viewSetPhaseFilter } from './view/phase.ts';
+import { TEMPORARY_COMMANDS } from './view/temporary.ts';
 import { elementSetGraphicOverride } from './view/overrides.ts';
 import { viewDelete, viewLoadSettings, viewRename, viewSave } from './view/saved.ts';
 import {
@@ -144,6 +145,7 @@ export const CORE_COMMANDS = [
   ...ROOM_COMMANDS,
   ...COVERING_COMMANDS,
   ...VIEW3D_COMMANDS,
+  ...TEMPORARY_COMMANDS,
   ...SECTION_COMMANDS,
   ...ELECTRO_COMMANDS,
   openingCreate,

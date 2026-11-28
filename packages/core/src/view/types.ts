@@ -2,6 +2,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { CategoryGraphics, Detail, GraphicEffect, LayerState } from '../style/types.ts';
+import type { TempVisibility } from './temporary.ts';
 
 /** Místní úpravy pohledu oproti stylu; prázdné = „styl beze změn“. */
 export interface ViewLocalOverrides {
@@ -13,7 +14,10 @@ export interface ViewLocalOverrides {
 }
 
 /** Co z pohledu potřebuje funkce grafiky (půdorys i 3D pohled): styl, místní úpravy, fáze, přepisy. */
-export type GraphicView = Pick<View, 'name' | 'styleId' | 'local' | 'elementOverrides' | 'phaseFilterId'>;
+export type GraphicView = Pick<
+  View,
+  'name' | 'styleId' | 'local' | 'elementOverrides' | 'phaseFilterId' | 'temporary'
+>;
 
 export interface View {
   readonly id: Id;
@@ -41,4 +45,9 @@ export interface View {
    * Platí vedle grafických přepisů a má před nimi přednost (vzor Arditu / Archicadu, 2026-11-26).
    */
   readonly phaseFilterId: Id | null;
+  /**
+   * Dočasné skrytí / izolace prvků v okně (Revit HH / HI / HR); chybí nebo null = vše. Jen zobrazení,
+   * nepovinné (starší projekty bez migrace).
+   */
+  readonly temporary?: TempVisibility | null;
 }

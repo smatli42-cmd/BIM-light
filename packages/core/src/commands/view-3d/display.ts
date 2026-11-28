@@ -1,5 +1,6 @@
 // Příkazy grafiky 3D pohledu – stejné jako u půdorysu (základ 26): styl, filtr rekonstrukce, vrstva.
 import type { Id } from '../../ids/index.ts';
+import { layerState } from '../../view/effective.ts';
 import { styleOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -31,20 +32,28 @@ export const view3dSetPhaseFilter = defineCommand<{ viewId: Id; filterId: Id | n
   },
 });
 
-export const view3dSetLayerState = defineCommand<{ viewId: Id; layerId: Id; visible: boolean }>({
+export const view3dSetLayerState = defineCommand<{
+  viewId: Id;
+  layerId: Id;
+  visible?: boolean;
+  locked?: boolean;
+}>({
   name: 'view3d.setLayerState',
   label: 'Vrstva ve 3D',
-  description: 'Zapne / vypne viditelnost vrstvy ve 3D pohledu (místní úprava stylu).',
+  description:
+    'Zapne / vypne viditelnost nebo zámek vrstvy ve 3D pohledu (místní úprava stylu); zamčenou vrstvu ' +
+    've 3D nejde vybrat. Neuvedená položka zůstane.',
   group: 'Zobrazení',
-  params: S.object({ viewId: S.id, layerId: S.id, visible: { type: 'boolean' } }, [
-    'viewId',
-    'layerId',
-    'visible',
-  ]),
+  params: S.object(
+    { viewId: S.id, layerId: S.id, visible: { type: 'boolean' }, locked: { type: 'boolean' } },
+    ['viewId', 'layerId'],
+  ),
   run(model, p) {
     if (!model.display.layers[p.layerId]) fail('not-found', 'Vrstva neexistuje');
     const v = view3dOf(model, p.viewId);
-    const states = { ...v.local.layerStates, [p.layerId]: { visible: p.visible, locked: false } };
+    const cur = layerState(model.display, v, p.layerId);
+    const next = { visible: p.visible ?? cur.visible, locked: p.locked ?? cur.locked };
+    const states = { ...v.local.layerStates, [p.layerId]: next };
     return { model: putView3d(model, { ...v, local: { ...v.local, layerStates: states } }) };
   },
 });

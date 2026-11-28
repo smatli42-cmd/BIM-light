@@ -20,6 +20,7 @@ import { categoryState, detailOf, layerState, styleOfView } from './effective.ts
 import { scaleHatch } from '../hatch/scale.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { View } from './types.ts';
+import { tempShows } from './temporary.ts';
 import { wallProperties } from '../wall-props/resolve.ts';
 import { drawOpening, openingFacts } from '../opening/draw.ts';
 import { drawRenovationPatches } from '../opening/renovation.ts';
@@ -159,11 +160,17 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
   out.push(...drawTags(model, view));
   out.push(...drawSectionMarks(model, view));
   out.push(...drawPlanLevels(model, view));
-  return { scale: view.scale, primitives: out };
+  // Dočasné skrytí / izolace (Revit HH / HI): jen kresba – napojení a ořezy se počítaly z celého modelu.
+  const t = view.temporary;
+  const primitives = t
+    ? out.filter((p) => !p.source.elementId || tempShows(model, t, p.source.elementId))
+    : out;
+  return { scale: view.scale, primitives };
 }
 
 /** Jde prvek nebo kóta v pohledu vybrat? Zamčená nebo skrytá vrstva = ne. */
 export function isSelectable(model: Model, view: View, id: Id): boolean {
+  if (!tempShows(model, view.temporary, id)) return false;
   const el = model.elements[id];
   if (el) {
     const s = categoryState(model.display, view, el.category);

@@ -59,4 +59,28 @@ describe('AI scénář: 3D pohled', () => {
     expect(row['sunAzimuth']).toBeLessThan(260);
     expect(row['sunAltitude']).toBeGreaterThan(40);
   });
+
+  it('úkol skrytí ve 3D: AI skryje vrstvu ve 3D pohledu, izoluje krokev, skryje stěnu v půdorysu a vše vrátí', () => {
+    const c = start();
+    const walls = room(c);
+    const beam = { storeyId: c.storeyId, role: 'rafter', start: { x: 0, y: 0, z: 800 } };
+    const [rafter] = c.ai.call<string[]>('beam.create', { ...beam, end: { x: 0, y: 4000, z: 4800 } });
+    type Row = { id: string; layers: { id: string; name: string; visible: boolean }[] };
+    const v3 = must(c.ai.call<Row[]>('view3d.list')[0]);
+    const walls3d = must(v3.layers.find((l) => l.name === 'Stěny a sloupy'));
+    c.ai.call('view3d.setLayerState', { viewId: v3.id, layerId: walls3d.id, visible: false });
+    expect(must(c.ai.call<Row[]>('view3d.list')[0]).layers.find((l) => l.id === walls3d.id)?.visible).toBe(
+      false,
+    );
+    c.ai.call('view.isolateTemporary', { viewId: v3.id, elementIds: [rafter] });
+    expect(c.ai.call('view.temporary', { viewId: v3.id })).toMatchObject({
+      mode: 'isolate',
+      elements: [{ id: rafter, category: 'beam' }],
+    });
+    c.ai.call('view.hideTemporary', { viewId: c.viewId, elementIds: [must(walls[0])] });
+    expect(c.ai.call('view.temporary', { viewId: c.viewId })).toMatchObject({ mode: 'hide' });
+    c.ai.call('view.resetTemporary', { viewId: v3.id });
+    c.ai.call('view.resetTemporary', { viewId: c.viewId });
+    expect(c.ai.call('view.temporary', { viewId: v3.id })).toMatchObject({ mode: null, elements: [] });
+  });
 });
