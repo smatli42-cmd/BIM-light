@@ -119,3 +119,60 @@ test('S4a / řez: scéna krov – trám nakreslený v řezu leží ve skutečné
   await page.keyboard.press('Delete');
   await expect.poll(async () => (await beams(page)).length).toBe(before);
 });
+
+test('hlášení uživatele 2026-11-28 / řez: kurzor kříž, značka přichycení ke spodnímu líci krokví, krokev spodním lícem na čáře', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=krov-rez');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('ct-project').click();
+  await page.getByTestId('open-section-Řez A').click();
+  const canvas = page.getByTestId('section-canvas');
+  await expect(canvas).toHaveAttribute('data-view', /"s"/);
+  await page.getByTestId('tool-beam').click();
+  await expect.poll(() => canvas.evaluate((c) => getComputedStyle(c).cursor)).toBe('crosshair');
+  const sec = await page.evaluate(
+    () => Object.values(window.__bim!.model().sections).find((s) => s.name === 'Řez A')!.id,
+  );
+  const y0 = await page.evaluate(
+    (id) => (window.__bim!.query('section.modelPoint', { sectionId: id, u: 0, z: 0 }) as { y: number }).y,
+    sec,
+  );
+  // Spodní líc nosné vrstvy (ref. rovina): z = 800 + y; najedeme kousek nad něj.
+  const p1 = await at(page, 1000 - y0, 1806);
+  await page.mouse.move(p1.x, p1.y, { steps: 3 });
+  await expect(canvas).toHaveAttribute('data-snap', /nosná vrstva/);
+  await page.mouse.down();
+  await page.mouse.up();
+  const p2 = await at(page, 3500 - y0, 4306);
+  await page.mouse.move(p2.x, p2.y, { steps: 3 });
+  await expect(canvas).toHaveAttribute('data-snap', /nosná vrstva/);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.keyboard.press('Escape');
+  const r = (await beams(page)).find((b) => b.role === 'rafter')!;
+  // Krokev leží spodním lícem na kreslené čáře: osa = spodní líc, body na ref. rovině.
+  expect(Math.abs(r.start.z - (800 + r.start.y))).toBeLessThan(15);
+  expect(Math.abs(r.end.z - (800 + r.end.y))).toBeLessThan(15);
+  const row = (await page.evaluate(() => window.__bim!.query('beam.list', { role: 'rafter' }))) as {
+    vAlign: string;
+  }[];
+  expect(row[0]!.vAlign).toBe('bottom');
+  // Výběr krokve v řezu a zakončení konce svisle (info box Zakončení).
+  await page.keyboard.press('Escape');
+  const mid = await at(page, 2250 - y0, 3050 + 80);
+  await page.mouse.move(mid.x, mid.y, { steps: 2 });
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect.poll(async () => (await page.evaluate(() => window.__bim!.selection())).beams).toEqual([r.id]);
+  await page.getByTestId('beam-end-cut').selectOption('vertical');
+  await expect
+    .poll(async () => {
+      const rows = (await page.evaluate(() => window.__bim!.query('beam.list', { role: 'rafter' }))) as {
+        endCut: { kind: string };
+      }[];
+      return rows[0]!.endCut.kind;
+    })
+    .toBe('vertical');
+});

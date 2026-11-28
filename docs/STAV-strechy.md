@@ -6,6 +6,33 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Hotovo
 
+### S4a – oprava kreslení krokve v řezu, zakončení konců, 2026-11-28 (hlášení uživatele; scéna `?ukazka=krov-rez`)
+
+- **Kurzor v řezu:** okno řezu mělo pevně ručičku (`cursor: grab` pro posun výkresu); s kreslicím nástrojem
+  (Trám, Výšková kóta, Popis skladby, Kóta) je teď kříž.
+- **Přichytávání v řezu** (jádro `section/snap.ts`, stejná pravidla jako v půdorysu, základ 20): rohy, středy
+  hran a hrany řezaných prvků – stěny, desky, **každá vrstva skladby střechy** (horní / spodní líc skladby,
+  líc nosné vrstvy – při shodě má přednost nosná vrstva, okap, hřeben), průřezy trámů, pohledové hrany
+  trámů za řezem, úrovně podlaží. Značka (čtvereček) s popisem jako v půdorysu, Alt vypne, Shift =
+  vodorovně / svisle (s průsečíkem s hranou), čísla = délka, Tab = úhel, Enter. Tracker: délka · úhel ·
+  kreslená čára. Dotaz pro AI `section.snapPoint`. Úchopy konců v řezu přichytávají stejně (`beam-grips.ts`).
+- **Kreslená čára (zarovnání osy):** v info boxu nástroje „Kreslená čára = podle role / spodní líc / osa /
+  horní líc“, při kreslení **mezerník** přepíná (v řezu i v půdorysu); náhled tělesa nového trámu v řezu
+  ukazuje, kde trám leží. Výchozí podle role: krokev, nárožní, úžlabní a pozednice **spodní líc**, vaznice
+  horní líc, sloupek, kleština, pásek a obecný osa (`DEFAULT_V_ALIGN`). Změna role vrátí „podle role“.
+- **Změna zarovnání hotového trámu** posune osu a těleso zůstane na místě (`beam.update`; `keepAxis` =
+  osa stojí a těleso se posune, jako Revit).
+- **Zakončení konců** (`beam/end-cut.ts`, pole `startCut` / `endCut`): kolmo k ose (výchozí), svisle
+  (olovnicový řez – krokev u hřebene a okapu), vodorovně, pod úhlem (−80…80° od kolmého řezu), **oříznout
+  k prvku** – k nejbližšímu líci jiného trámu nebo k hornímu / spodnímu líci desky (sloupek k vaznici
+  a stropu, krokev ke krokvi). Těleso = kvádr prodloužený za konce a oříznutý rovinami; z něj půdorys, řez,
+  3D, výkaz (délka řeziva a objem) i IFC (zakončený trám jako IfcFacetedBrep, jinak IfcExtrudedAreaSolid).
+  Info box → **Zakončení** (začátek, konec, úhel, prvek ze seznamu nejbližších trámů a desek, délka
+  řeziva). `beam.list` vrací `cutLength`, `startCut`, `endCut`. Bez migrace (nepovinná pole).
+- Scéna `krov`: krokve mají svislé řezy u okapu i hřebene, sloupky jsou oříznuté k vaznicím; nová scéna
+  `krov-rez` (krov bez krokví, Řez A plnou vazbou). Testy `beam/end-cut.test.ts`, AI krok v
+  `ai/scenario-beams.test.ts`, e2e `tramy.spec.ts` (kurzor, značka přichycení, krokev spodním lícem, zakončení).
+
 ### S4a – prvek trám (krov ručně, hlavně zaměřený stávající krov), 2026-11-28 (zadání koordinátora; scéna `?ukazka=krov`, krov i v `dum`)
 
 - **Data** (`beam/`, migrace 46 → 47): trám = kategorie `beam`, vrstva **Krov** (pevné id `layer-krov`),
@@ -181,6 +208,19 @@ sekce 11 (střechy a krovy) a 15 (otvory ve střeše, vikýře).
 
 ## Rozhodl Code (k potvrzení)
 
+- **Oprava kreslení v řezu (2026-11-28):** přepínání kreslené čáry **mezerníkem** (Tab je v trackeru
+  přepnutí délka / úhel jako u stěn). Pořadí spodní líc → osa → horní líc. Výchozí čára podle role (krokev
+  spodní líc, vaznice horní líc, sloupek osa…). Vodorovné zarovnání (levý / pravý bok) se při kreslení
+  nepřepíná – v řezu není vidět (jen v info boxu).
+- **Zarovnání u hotového trámu:** výchozí těleso zůstane a posune se osa (požadavek uživatele „nesmí trám
+  posunout jinam“); pro AI i volba `keepAxis` (osa stojí, těleso se posune – chování Revitu).
+- **Zakončení „k prvku“:** rovina nejbližšího líce trámu (jeho kvádr bez zakončení) nebo horní / spodní
+  líc desky, kterou osa protne nejblíž ke konci (do 20 m); trám se prodlouží nebo zkrátí. K rovinám střechy
+  zatím ne (krokev ke střeše netřeba – leží v ní). Délka řeziva ve výkazu = rozsah tělesa podél osy
+  (nejdelší hrana), objem z tělesa. Úhel řezu se měří od kolmého řezu kolem příčné osy průřezu.
+- **Přichytávání v řezu:** k hranám řezaných prvků a pohledovým hranám jen trámů (pohledové hrany stěn
+  a střechy za řezem zatím ne); bez průsečíků dvou hran (kromě Shift + hrana).
+
 - **S4a – trám:** kategorie `beam` pro všechny prvky krovu, třída IFC podle role (krokev a další IfcMember
   s předdefinovaným typem, sloupek IfcColumn, obecný IfcBeam – jako Revit Structural Framing / Column).
   Výšky obou konců jsou vázané na podlaží trámu (ne každý na jiné podlaží). Zarovnání osy výchozí **střed**
@@ -254,6 +294,8 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 
 ## Otevřené
 
+- Krov v řezu: průsečík dvou hran jako bod přichycení, pohledové hrany stěn a střechy, zakončení
+  k rovině střechy, tesařské spoje (plátování, osedlání krokve na vaznici).
 - S4a: kóty k trámům (délka, výška konce), popis trámu v půdorysu (značka), přichytávání k trámům
   ve 3D, napojení / ořez trámů navzájem a ke střeše, natočení kolem svislé osy myší, trám přes víc podlaží.
 - Roviny téže střechy se v pohledu řezu navzájem nezakrývají (zakrývání bere jen jiné prvky).

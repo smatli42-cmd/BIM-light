@@ -35,16 +35,18 @@ function building(c: SampleContext): void {
 }
 
 /** Jedna plná vazba v rovině x: sloupky pod vaznicemi, pásky do Y k vaznicím, párové kleštiny. */
-function fullTruss(c: SampleContext, x: number): string[] {
+function fullTruss(c: SampleContext, x: number, purlins: readonly string[]): string[] {
   const beam = (p: Record<string, unknown>) =>
     c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
   const out: string[] = [];
-  for (const y of PURLIN_Y) {
+  PURLIN_Y.forEach((y, i) => {
     const top = under(y) - 200;
-    out.push(...beam({ role: 'post', start: { x, y, z: 0 }, end: { x, y, z: top } }));
+    // Sloupek oříznutý k vaznici (zakončení k prvku).
+    const endCut = { kind: 'element', elementId: purlins[i] };
+    out.push(...beam({ role: 'post', start: { x, y, z: 0 }, end: { x, y, z: top - 50 }, endCut }));
     for (const dx of [-900, 900])
       out.push(...beam({ role: 'brace', start: { x, y, z: top - 900 }, end: { x: x + dx, y, z: top - 60 } }));
-  }
+  });
   const z = under(PURLIN_Y[0] as number) - 450;
   const y0 = z - KNEE - 150;
   for (const dx of [-100, 100])
@@ -64,6 +66,9 @@ function rafters(c: SampleContext): void {
         start: { x, y, z: under(y < 0 ? 0 : SPAN) - 500 },
         end: { x, y: SPAN / 2, z: under(SPAN / 2) },
         vAlign: 'bottom',
+        // Okap a hřeben svislým (olovnicovým) řezem.
+        startCut: { kind: 'vertical' },
+        endCut: { kind: 'vertical' },
       }),
     );
   c.run('selection.copyArray', { beamIds: pair(500), vector: { x: 1000, y: 0 }, count: 9 });
@@ -84,27 +89,55 @@ const KROV: Sample = {
     'řezu). Vazbu vyber rámečkem zprava přes vazbu a v info boxu Kopírovat v rozteči (nebo P – Pole). ' +
     'Editor typů → Trámy; Výkazy → Výkaz trámů; přidej &3d.',
   build(c) {
-    building(c);
-    const beam = (p: Record<string, unknown>) =>
-      c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
-    for (const y of [150, SPAN - 150])
-      beam({
-        role: 'wallplate',
-        start: { x: 0, y, z: KNEE },
-        end: { x: LENGTH, y, z: KNEE },
-        vAlign: 'bottom',
-      });
-    for (const y of PURLIN_Y)
-      beam({
-        role: 'purlin',
-        start: { x: 0, y, z: under(y) },
-        end: { x: LENGTH, y, z: under(y) },
-        vAlign: 'top',
-      });
-    c.run('selection.copyArray', { beamIds: fullTruss(c, 2500), vector: { x: 3000, y: 0 }, count: 2 });
+    frame(c, 2500);
     rafters(c);
     const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
     c.run('section.create', { start: vec(2520, -2000), end: vec(2520, SPAN + 2000), styleId });
+  },
+};
+
+/** Dům, pozednice, vaznice a plné vazby od x (po 3 m) – bez krokví. */
+function frame(c: SampleContext, firstTruss: number) {
+  building(c);
+  const beam = (p: Record<string, unknown>) =>
+    c.run('beam.create', { storeyId: c.storeyId, status: 'existing', ...p });
+  for (const y of [150, SPAN - 150])
+    beam({
+      role: 'wallplate',
+      start: { x: 0, y, z: KNEE },
+      end: { x: LENGTH, y, z: KNEE },
+      vAlign: 'bottom',
+    });
+  const purlins = PURLIN_Y.flatMap((y) =>
+    beam({
+      role: 'purlin',
+      start: { x: 0, y, z: under(y) },
+      end: { x: LENGTH, y, z: under(y) },
+      vAlign: 'top',
+    }),
+  );
+  const truss = fullTruss(c, firstTruss, purlins);
+  c.run('selection.copyArray', { beamIds: truss, vector: { x: 3000, y: 0 }, count: 2 });
+}
+
+/** Kreslení krokve v řezu (hlášení uživatele 2026-11-28): krov bez krokví, Řez A plnou vazbou. */
+const KROV_DRAW: Sample = {
+  key: 'krov-rez',
+  title: 'Krov – kreslení krokve v řezu (přichytávání, kreslená čára, zakončení)',
+  kind: 'scena',
+  date: '2026-11-28',
+  description:
+    'Stávající stojatá stolice bez krokví, Řez A plnou vazbou. Zkus: Obsah → Projekt → Řezy → Řez A, J (Trám), role Krokev – ' +
+    'v okně řezu je kurzor kříž; najeď na spodní hranu nosné vrstvy střechy (popis „hrana – Krokve s ' +
+    'tepelnou izolací“), klik u okapu a klik u hřebene: krokev leží spodním lícem na kreslené čáře. ' +
+    'Mezerník přepne kreslenou čáru (spodní líc / osa / horní líc), tracker ukazuje délku, úhel a čáru; čísla ' +
+    '= délka, Tab = úhel, Shift = vodorovně / svisle, Alt vypne přichytávání. Vyber krokev → info box ' +
+    'Zakončení: začátek a konec svisle / vodorovně / pod úhlem / k prvku (sloupky jsou oříznuté k vaznici); ' +
+    'změna zarovnání nechá krokev na místě. Přidej &3d.',
+  build(c) {
+    frame(c, 2500);
+    const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+    c.run('section.create', { start: vec(5520, -2000), end: vec(5520, SPAN + 2000), styleId });
   },
 };
 
@@ -129,4 +162,4 @@ const KROV_HIDE: Sample = {
   },
 };
 
-export const KROV_SCENES: readonly Sample[] = [KROV_HIDE, KROV];
+export const KROV_SCENES: readonly Sample[] = [KROV_DRAW, KROV_HIDE, KROV];

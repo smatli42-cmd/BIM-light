@@ -10,6 +10,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ### Skrývání ve 3D a dočasné skrytí / izolace výběru (2026-11-28) – v `docs/STAV-3d.md`, scéna `?ukazka=krov-skryti&3d`
 
+### Krov S4a – oprava kreslení krokve v řezu, zakončení konců (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=krov-rez`
+
 ### Krov S4a – prvek trám (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=krov`, krov i v `?ukazka=dum`
 
 ### Rozhodnutí uživatele k bodům k potvrzení (2026-11-28) – scény `?ukazka=vyskove-koty-styly`, `?ukazka=elektro-barvy`
@@ -159,6 +161,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - **Rozhodnutí 2026-11-28:** migrace výškových kót – kóta ze společné skupiny jde do skupiny prvního pohledu
   svého podlaží (v ukázkách Studie), v řezu do Řezy a pohledy; prázdná skupina „Výškové kóty“ se smaže.
   Odstíny elektro skupin (data modrá, řízení vínové) – v `docs/STAV-elektro.md`.
+- **Krov S4a – oprava v řezu** (mezerník = kreslená čára, výchozí podle role, zarovnání nechá těleso,
+  zakončení k prvku): v `docs/STAV-strechy.md`.
 - **Krov S4a** (kategorie a role → IFC, zarovnání osy, kresba v podrobnostech, vrstva Krov, klávesa J,
   kopie s polem, výběr, editor typů Trámy): v `docs/STAV-strechy.md`.
 - **Střechy S3** (stěna ke spodnímu líci skladby, čára 1,30 m v půdorysu, IFC Brep…): v `docs/STAV-strechy.md`.
@@ -321,7 +325,7 @@ sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu
 5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků, vlastní sestavy rámečku,
    vazby vypínač → svítidla, okruhy a rozvaděč, legenda značek (vzor legendy Arditu, nový zdroj výkazu) – podrobně „Další krok“ v `docs/STAV-elektro.md`.
 
-**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
+**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
 `sparorez`, `povrchy`, `mistnosti`, `desky-d4`, `desky-presny-otvor`, `desky-otvory`, `desky-kresleni`,
 `desky`, `dum` (i s `&3d`). Starší seznam „vyzkouší“ je v `docs/STAV-archiv.md`.
 
