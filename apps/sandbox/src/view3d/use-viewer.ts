@@ -1,6 +1,7 @@
 // Napojení 3D prohlížeče na sezení: vytvoření (WebGL), velikost podle okna, výběr kliknutím (výběr je
 // společný s půdorysem, Shift+klik přidá / odebere), tažení úchytů kvádru a roviny řezu jako příkazy.
 import { categoryState } from '@bim-light/core';
+import { joinClick } from '../interaction/join.ts';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { active3d, setBox3D } from './state.ts';
@@ -23,6 +24,7 @@ function clickPick(s: Session, v: Viewer) {
     const hit = id ? s.model.elements[id] : undefined;
     // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
     const el = hit && !categoryState(s.model.display, active3d(s), hit.category).locked ? hit : undefined;
+    if (s.tool.id === 'join') return void (joinClick(s, el?.id ?? null), s.changed());
     const slab = el?.category === 'slab';
     const roof = el?.category === 'roof';
     const beam = el?.category === 'beam';

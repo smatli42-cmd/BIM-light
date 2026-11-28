@@ -26,6 +26,7 @@ export const TOOL_KEYS: Readonly<Record<string, ToolId>> = {
   s: 'slab',
   h: 'roof',
   j: 'beam',
+  e: 'join',
   n: 'room',
 };
 

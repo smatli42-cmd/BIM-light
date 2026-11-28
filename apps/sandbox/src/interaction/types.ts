@@ -44,6 +44,7 @@ export type ToolId =
   | 'slab'
   | 'roof'
   | 'beam'
+  | 'join'
   | 'room'
   | 'section'
   | 'levelDim'

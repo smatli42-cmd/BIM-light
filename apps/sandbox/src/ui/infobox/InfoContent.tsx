@@ -16,6 +16,7 @@ import { SelectedRoofsInfo } from './RoofInfo.tsx';
 import { NewRoofInfo } from './RoofNewInfo.tsx';
 import { SelectedBeamsInfo } from './BeamInfo.tsx';
 import { NewBeamInfo } from './BeamNewInfo.tsx';
+import { JoinInfo } from './JoinInfo.tsx';
 import { NewRoomPanel, SelectedRoomsInfo } from './RoomInfo.tsx';
 import { NewSectionInfo, SelectedSectionsInfo } from './SectionInfo.tsx';
 import { NewLevelDimInfo, SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
@@ -58,6 +59,7 @@ export function InfoContent({ s }: { s: Session }) {
   const any = !s.selection.empty;
   if (COMMANDS.includes(id)) return <CommandOptions s={s} />;
   if (id === 'opening') return <OpeningPanel s={s} />;
+  if (id === 'join') return <JoinInfo s={s} />;
   if (id === 'dimension' && !any) return <DimensionOptions s={s} />;
   if (any) return <Selection s={s} />;
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;

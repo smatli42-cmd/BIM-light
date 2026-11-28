@@ -16,6 +16,8 @@ export const ICONS = {
   // Střecha: dům se šikmou střechou a přesahem; tvary (valbová, sedlová, pultová) v půdorysu
   roof: ['M2 12L12 4l10 8', 'M5 10v10h14V10', 'M10 20v-5h4v5'],
   // Trám krovu: příčná vazba – dvě krokve, kleština a sloupek (vlastní kresba).
+  // Spojit prvky: dva trámy dotažené do rohu s pokosem (vlastní kresba).
+  'beam-join': ['M3 20V9l5-5', 'M8 4h13', 'M3 9l5-5', 'M8 4v5H3', 'M14 9l3 3-3 3'],
   beam: ['M2 20L12 4l10 16', 'M5.5 14.5h13', 'M12 4v16', 'M9 20h6'],
   'roof-hip': ['M3 6h18v12H3z', 'M3 6l5 6h8l5-6', 'M3 18l5-6', 'M21 18l-5-6'],
   'roof-gable': ['M3 6h18v12H3z', 'M3 12h18'],

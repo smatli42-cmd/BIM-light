@@ -23,6 +23,7 @@ import { SectionGrips } from './section-grips.ts';
 import { SectionSelect } from './section-select.ts';
 import { SectionTagInput } from './section-tag-input.ts';
 import { SectionBeam } from './section-beam.ts';
+import { joinEscape, joinInSection } from '../../interaction/join.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Přichycení k hraně / úrovni (px); klik do plochy prvku vezme jeho bližší hranu. */
@@ -98,6 +99,8 @@ export class SectionInput {
     if (button === 1) return void (this.pan = screen);
     if (button === 2 && this.beam.drawing) return void (this.beam.escape() || this.s.setTool('select'));
     if (button === 0 && this.beam.down(p, screen, alt, shift)) return;
+    if (button === 0 && this.s.tool.id === 'join')
+      return joinInSection(this.s, this.sectionId, p, this.v.px(4));
     if (button === 2 && this.tags.finish()) return;
     if (button === 2 && !this.tool && !this.dims.active && !this.tags.active)
       return this.sel.context(screen, p);
@@ -211,6 +214,7 @@ export class SectionInput {
     if (key === 'Tab' && !this.tool && !this.dims.active && !this.tags.active) return this.sel.tab();
     if (ctrl && (key === 'a' || key === 'A')) return (this.sel.selectAll(), true);
     if (key === 'Escape' && this.beam.escape()) return true;
+    if (key === 'Escape' && this.s.tool.id === 'join' && joinEscape(this.s)) return true;
     if (key === 'Escape' && this.beam.drawing) return (this.s.setTool('select'), true);
     if (key === 'Escape') {
       if ((this.dims.active && this.dims.escape()) || this.tags.escape()) return true;

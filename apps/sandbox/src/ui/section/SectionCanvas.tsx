@@ -87,7 +87,7 @@ function events(c: Ctx): () => void {
 }
 
 /** Nástroje, které v okně řezu kreslí (kurzor kříž). */
-const DRAW_TOOLS: readonly string[] = ['beam', 'levelDim', 'compositionTag', 'dimension'];
+const DRAW_TOOLS: readonly string[] = ['beam', 'join', 'levelDim', 'compositionTag', 'dimension'];
 
 /** Vykreslí řez do plátna; při prvním kreslení přiblíží na celou kresbu. */
 function painter(c: Omit<Ctx, 'schedule' | 'onTracker'>, ctx: CanvasRenderingContext2D, id: string) {
