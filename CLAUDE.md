@@ -7,7 +7,7 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
 ## Jak spolu pracujeme
 
 - Neptej se po kouskách. Když je chování nejasné, vyber standard z Revitu / Archicadu, zapiš to do
-  `docs/STAV.md` → „Rozhodl Code (k potvrzení)“ a pokračuj.
+  `docs/STAV-rozhodnuti.md` (nebo do „Rozhodl Code“ v `docs/STAV-*.md` dané oblasti) a pokračuj.
 - Standardní chování BIM programů dělej rovnou celé, ne po částech.
 - Nedívej se do repa zaměřování (`smatli42-cmd/zamerovani`), jeho chování je jiné.
 - Rozhodnutí v `docs/` měň jen na pokyn uživatele.

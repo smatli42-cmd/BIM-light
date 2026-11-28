@@ -22,7 +22,7 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 ## Kontrola zadání (2026-11-24)
 
 - Před každým krokem ověřit zadání (`docs/`, `STAV.md`) proti kódu. Chybějící věci nahlásit, drobné
-  rozpory rozumně opravit a zapsat do STAV.md → „Rozhodl Code (k potvrzení)“. V závěru říct, co se odchýlilo.
+  rozpory rozumně opravit a zapsat do `STAV-rozhodnuti.md` (Rozhodl Code k potvrzení). V závěru říct, co se odchýlilo.
 
 ## Rozhraní podle Ardit Designeru (2026-11-25)
 
