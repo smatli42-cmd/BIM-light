@@ -17,7 +17,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { categoryState } from '../view/effective.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
-import { tempShows } from '../view/temporary.ts';
+import { viewShows } from '../view/hidden.ts';
 import type { Section } from './types.ts';
 
 export interface SectionElements {
@@ -34,8 +34,8 @@ function shown<T extends Wall | Slab | Roof | Beam>(model: Model, s: Section, it
   const hidden = new Set<Id>();
   for (const el of items) {
     if (el.variant.kind !== 'main') continue;
-    // Dočasně skrytý prvek se nekreslí, ale v modelu zůstane (napojení a ořezy ostatních se nemění).
-    if (!tempShows(model, s.temporary, el.id)) continue;
+    // Skrytý (i dočasně) prvek se nekreslí, ale v modelu zůstane (napojení a ořezy ostatních se nemění).
+    if (!viewShows(model, s, el.id)) continue;
     const g = resolveGraphics(model.display, s, elementFacts(model, el)).effect;
     if (categoryState(model.display, s, el.category).visible && g.visible) out.push({ el, g });
     else hidden.add(el.id);

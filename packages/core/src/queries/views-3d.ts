@@ -38,5 +38,6 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
         ...layerState(m.display, v, l.id),
       })),
       temporary: v.temporary ?? null,
+      hiddenElements: v.hiddenElements ?? [],
     })),
 });

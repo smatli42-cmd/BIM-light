@@ -20,6 +20,7 @@ import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScal
 import { styleSetWallDrawing } from './view/wall-drawing.ts';
 import { viewSetPhaseFilter } from './view/phase.ts';
 import { TEMPORARY_COMMANDS } from './view/temporary.ts';
+import { HIDDEN_COMMANDS } from './view/hidden.ts';
 import { elementSetGraphicOverride } from './view/overrides.ts';
 import { viewDelete, viewLoadSettings, viewRename, viewSave } from './view/saved.ts';
 import {
@@ -148,6 +149,7 @@ export const CORE_COMMANDS = [
   ...COVERING_COMMANDS,
   ...VIEW3D_COMMANDS,
   ...TEMPORARY_COMMANDS,
+  ...HIDDEN_COMMANDS,
   ...SECTION_COMMANDS,
   ...ELECTRO_COMMANDS,
   openingCreate,

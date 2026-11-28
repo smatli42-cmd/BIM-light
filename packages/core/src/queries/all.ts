@@ -11,6 +11,7 @@ import { openingList } from './openings.ts';
 import { projectInfo } from './project.ts';
 import { viewInfo } from './views.ts';
 import { viewTemporary } from './temporary.ts';
+import { viewHidden } from './hidden.ts';
 import { wallGet, wallList } from './walls.ts';
 import { wallFindSame } from './wall-same.ts';
 import { modelCheck } from './check.ts';
@@ -50,6 +51,7 @@ import { roofFrameList, roofFramePreview } from './roof-frames.ts';
 
 export const CORE_QUERIES = [
   viewTemporary,
+  viewHidden,
   projectInfo,
   electroList,
   electroTypeList,

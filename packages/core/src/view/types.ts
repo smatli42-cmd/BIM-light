@@ -16,7 +16,7 @@ export interface ViewLocalOverrides {
 /** Co z pohledu potřebuje funkce grafiky (půdorys i 3D pohled): styl, místní úpravy, fáze, přepisy. */
 export type GraphicView = Pick<
   View,
-  'name' | 'styleId' | 'local' | 'elementOverrides' | 'phaseFilterId' | 'temporary'
+  'name' | 'styleId' | 'local' | 'elementOverrides' | 'phaseFilterId' | 'temporary' | 'hiddenElements'
 >;
 
 export interface View {
@@ -50,4 +50,9 @@ export interface View {
    * nepovinné (starší projekty bez migrace).
    */
   readonly temporary?: TempVisibility | null;
+  /**
+   * Trvale skryté prvky v pohledu (Revit Skrýt v pohledu – prvky; view.hideElements / unhideElements).
+   * Pohled si je pamatuje; nepovinné (starší projekty bez migrace). Jen zobrazení.
+   */
+  readonly hiddenElements?: readonly Id[];
 }

@@ -83,4 +83,19 @@ describe('AI scénář: 3D pohled', () => {
     c.ai.call('view.resetTemporary', { viewId: c.viewId });
     expect(c.ai.call('view.temporary', { viewId: v3.id })).toMatchObject({ mode: null, elements: [] });
   });
+
+  it('úkol Skrýt v pohledu: AI skryje krokev ve 3D pohledu trvale, přečte seznam skrytých a odkryje vše', () => {
+    const c = start();
+    room(c);
+    const beam = { storeyId: c.storeyId, role: 'rafter', start: { x: 0, y: 0, z: 800 } };
+    const [rafter] = c.ai.call<string[]>('beam.create', { ...beam, end: { x: 0, y: 4000, z: 4800 } });
+    const v3 = must(c.ai.call<{ id: string }[]>('view3d.list')[0]).id;
+    c.ai.call('view.hideElements', { viewId: v3, elementIds: [rafter] });
+    expect(c.ai.call('view.hidden', { viewId: v3 })).toMatchObject({
+      elements: [{ id: rafter, category: 'beam' }],
+    });
+    expect(c.ai.call('view.hidden', { viewId: c.viewId })).toMatchObject({ elements: [] });
+    c.ai.call('view.unhideElements', { viewId: v3 });
+    expect(c.ai.call('view.hidden', { viewId: v3 })).toMatchObject({ elements: [] });
+  });
 });

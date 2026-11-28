@@ -123,6 +123,25 @@ const KROV_CSN: Sample = {
   },
 };
 
+/** Skrýt v pohledu a Zobrazit skryté prvky (požadavek uživatele 2026-11-28, Revit žárovka): 3D si skrytí pamatuje. */
+export const KROV_HIDE_VIEW: Sample = {
+  key: 'skryti-pohled',
+  title: 'Skrýt ve 3D ikonou, Zobrazit skryté prvky (červeně) a seznam skrytých',
+  kind: 'scena',
+  date: '2026-11-28',
+  description:
+    'Krov pod střechou (jako scéna Krov S4a), přidej &3d. Zkus: ve 3D klikni na střechu a v liště 3D okna ' +
+    'ikonu Skrýt (přeškrtnutá krychle, bez výběru je šedá) – střecha zmizí, krov je vidět. Klikni do půdorysu, ' +
+    'pak v Obsahu otevři 3D pohled znovu (nebo zavři a otevři 3D okno): střecha zůstane skrytá – pohled si ' +
+    'to pamatuje. Ikona Zobrazit skryté (žárovka): skryté prvky jsou červeně, ostatní bledé; klik na ' +
+    'červený prvek ho odkryje, Esc nebo druhý klik na žárovku režim ukončí. Nabídka Skryté: n = seznam ' +
+    'skrytých (Odkrýt, Odkrýt vše). Alt+H / Alt+I zůstávají dočasné (tyrkysový rámeček).',
+  build(c) {
+    KROV.build(c);
+  },
+};
+
+
 /** Kreslení krovu v půdorysu (požadavek uživatele 2026-11-28): zdi, strop a střecha – krov se nakreslí. */
 const KROV_PLAN: Sample = {
   key: 'krov-pudorys',
