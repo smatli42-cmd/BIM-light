@@ -6,6 +6,36 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
+### Kresba krovu podle ČSN a české praxe, ovládání nástrojů, 2026-11-28 (hlášení uživatele; scéna `?ukazka=krov-csn`)
+
+**Zdroje a co z nich platí** (plné texty norem nejsou volně dostupné – co se nedalo ověřit, je v
+`docs/STAV-rozhodnuti.md` jako Rozhodl Code):
+- ČSN 01 3420 Výkresy pozemních staveb – kreslení výkresů stavební části (2004), kap. 6.13 Kreslení střech;
+  obsah podle náhledu normy (normservis.cz, agentura-cas.cz). Norma se netýká výkresů nosných konstrukcí
+  (výkres krovu jako výrobní / tesařský výkres jde podle praxe a ČSN EN ISO 4157 – označování prvků).
+- Výukové materiály SPŠ Příbram (POS, zobrazování krovů): **půdorys krovu = pohled shora na nosnou
+  konstrukci bez krytiny**; **vodorovné prvky** (pozednice, vaznice, kleštiny, hambalky, vazné trámy)
+  **silnější čarou**, **šikmé prvky** (krokve, pásky, vzpěry, ztužení) **tenčí čarou**; půdorys krovu
+  a svislý řez (příčná vazba) se kreslí spolu.
+- Ukázka FA ČVUT (atelier, plná vazba 1:30): popisy prvků v příčné vazbě (krokev, hambalek, vazný trám,
+  pásek, sloupek).
+
+**Pravidla v programu** (`beam/csn.ts`, vše přes funkci grafiky – pera kategorie, žádné pevné mm):
+- **Příčný řez dřevem** (rovina řezu napříč osou – sloupek v půdorysu, krokev v řezu kolmém na ni): obrys
+  perem řezu a **úhlopříčky** v hrubé i střední podrobnosti, v jemné **šrafa dřeva** (materiál).
+- **Podélný řez** (prvek proříznutý ve své ose – krokev v řezu její rovinou): bez úhlopříček, šrafa dřeva
+  od střední podrobnosti (dřív měl kříž, to bylo chybně).
+- **Pohled shora** (část pod rovinou řezu – půdorys krovu s rovinou řezu nad hřebenem): vodorovný prvek
+  (sklon osy do 5°) perem pohledu, šikmý tenkým perem (pero vrstev kategorie).
+- **Nad rovinou řezu čárkovaně** (jako střecha a deska nad řezem, ČSN 01 3420 – konstrukce nad rovinou
+  řezu); v jemné podrobnosti osa prvku čerchovaně.
+- Testy `beam/csn.test.ts` („ČSN 01 3420 / …“), upravené `beam/draw.test.ts`.
+
+**Ovládání (hlášení uživatele):** klik na ikonu palety vždy přepne i info box (kreslicí nástroj ukáže svoje
+nastavení i při vybraném prvku – dřív po Střeše klik na Trám ukazoval vybranou střechu); Typy trámů otevře
+editor typů na záložce Trámy s typem role; v okně řezu je při Výběru šipka (dřív ručička), při kreslení kříž,
+ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-paleta.spec.ts` (všechny dvojice ikon).
+
 ### S4b – generátor krovu s oknem průvodce, 2026-11-28 (zadání koordinátora; scéna `?ukazka=krov-generator`, krov i v `dum`)
 
 - **Jádro** `roof-frame/` (migrace 47 → 48: `model.roofFrames`): generátor = objekt navázaný na střechu

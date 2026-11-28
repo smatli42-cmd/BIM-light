@@ -6,6 +6,8 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { sectionCross } from './draw.ts';
+import { isTransverse, timberCutLook } from './csn.ts';
+import type { Detail } from '../style/types.ts';
 import { clipRect, planePolygon, rect } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
 import { cropToRange, type CutPiece } from '../section/cut.ts';
@@ -41,6 +43,7 @@ export function beamCut(model: Model, beam: Beam, f: SectionFrame, range: Sectio
         elementId: beam.id,
         materialId,
         core: true,
+        crossCut: isTransverse(s.frame.a, { x: f.look.x, y: f.look.y, z: 0 }),
         shapes,
         band: {
           path: { kind: 'line', start: { x: u0, y: z0 }, end: { x: u1, y: z0 } },
@@ -73,24 +76,27 @@ export function beamProjection(
   });
 }
 
-/** Hrubá podrobnost řezu: průřez trámu s úhlopříčkami (jako v půdorysu, česká zvyklost pro řezané dřevo). */
+/** Úhlopříčky příčně řezaného trámu (hrubá a střední podrobnost, beam/csn.ts) – jako v půdorysu. */
 export function beamCutCrosses(
   model: Model,
   items: readonly { elementId: string; g: ResolvedEffect; pieces: readonly CutPiece[] }[],
+  detail: Detail,
 ): Primitive[] {
   return items.flatMap((it) => {
     if (model.elements[it.elementId]?.category !== 'beam') return [];
     const stroke = { pen: it.g.projectionPen, color: it.g.lineColor, lineType: it.g.lineType };
     return it.pieces.flatMap((p) =>
-      p.shapes.flatMap((sh) =>
-        sectionCross(sh.outer).map(([a, b]): Primitive => ({
-          kind: 'line',
-          points: [a, b] as Vec2[],
-          closed: false,
-          stroke,
-          source: { elementId: it.elementId, role: 'kříž průřezu' },
-        })),
-      ),
+      !timberCutLook(detail, !!p.crossCut).cross
+        ? []
+        : p.shapes.flatMap((sh) =>
+            sectionCross(sh.outer).map(([a, b]): Primitive => ({
+              kind: 'line',
+              points: [a, b] as Vec2[],
+              closed: false,
+              stroke,
+              source: { elementId: it.elementId, role: 'kříž průřezu' },
+            })),
+          ),
     );
   });
 }

@@ -74,7 +74,7 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
             transparency: it.g.transparency,
             source: { elementId: it.elementId, role: 'výplň řezu' },
           });
-        if (detail !== 'coarse')
+        if (detail !== 'coarse' && !(p.crossCut && detail === 'medium'))
           out.push(...materialHatch(p.materialId, polygon, it.g, look, it.elementId, p.band));
       }
     });
@@ -191,7 +191,7 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
       ...drawProjectionFills(proj, cutItems),
       ...drawProjection(proj, cutItems),
       ...drawCut(cutItems, detailOf(model.display, s), lookup(model, s)),
-      ...(detailOf(model.display, s) === 'coarse' ? beamCutCrosses(model, cutItems) : []),
+      ...beamCutCrosses(model, cutItems, detailOf(model.display, s)),
       ...drawLevels(model, {
         ...ext,
         range: s.range,

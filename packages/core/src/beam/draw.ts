@@ -15,6 +15,7 @@ import type { View } from '../view/types.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { beamSection, beamSolid, clippedPoints, hull2, type BeamSolid } from './geometry.ts';
 import { allBeams } from './queries.ts';
+import { isLevelMember, isTransverse, timberCutLook } from './csn.ts';
 import type { Beam } from './types.ts';
 
 const EPS = 1e-6;
@@ -66,8 +67,10 @@ export function drawBeam(
   const s = beamSolid(model, b);
   const z = (model.storeys[b.storeyId]?.elevation ?? 0) + cutPlane;
   const parts = beamPlanParts(s, z);
+  // Pohled shora: vodorovný prvek pero pohledu, šikmý tenké pero (praxe výkresů krovu, beam/csn.ts).
+  const seenPen = isLevelMember(s.frame.a) ? g.projectionPen : g.layerPen;
   const seen = (dashed: boolean): Stroke => ({
-    pen: g.projectionPen,
+    pen: seenPen,
     color: g.lineColor,
     lineType: dashed ? 'dashed' : g.lineType,
   });
@@ -79,10 +82,11 @@ export function drawBeam(
   if (show(parts.below)) out.push(line(b, parts.below, true, seen(false), 'trám pod řezem'));
   if (parts.cut.length >= 3) {
     const materialId = beamSection(model, b).type?.materialId ?? '';
-    if (detail === 'coarse')
+    const lk = timberCutLook(detail, isTransverse(s.frame.a, { x: 0, y: 0, z: 1 }));
+    if (lk.hatch) out.push(...materialHatch(materialId, parts.cut, g, look, b.id));
+    if (lk.cross)
       for (const [p, q] of sectionCross(parts.cut))
-        out.push(line(b, [p, q], false, seen(false), 'kříž průřezu'));
-    else out.push(...materialHatch(materialId, parts.cut, g, look, b.id));
+        out.push(line(b, [p, q], false, { ...seen(false), pen: g.projectionPen }, 'kříž průřezu'));
     out.push(line(b, parts.cut, true, cutStroke, 'trám v řezu'));
   }
   if (detail === 'fine') {

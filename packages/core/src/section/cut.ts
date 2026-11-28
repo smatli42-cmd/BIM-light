@@ -29,6 +29,8 @@ export interface CutPiece {
   readonly shapes: readonly PlanePolygon[];
   /** Kde leží pás vrstvy pro šrafu přes šířku (izolace). */
   readonly band: BandFrame;
+  /** Příčný řez dřevem (trám proříznutý napříč) – kresba s úhlopříčkami (beam/csn.ts). */
+  readonly crossCut?: boolean;
 }
 
 const BIG = 1e7;

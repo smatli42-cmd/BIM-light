@@ -23,7 +23,7 @@ describe('rozhodnutí 11 / krovy S4a: kresba trámu z modelu', () => {
     expect(below[0]?.kind === 'line' && below[0].stroke.lineType).toBe('solid');
   });
 
-  it('základ 5: sloupek proříznutý rovinou řezu – střední šrafa dřeva, hrubá kříž, jemná i osa', () => {
+  it('základ 5, ČSN 01 3420: sloupek (příčný řez) – hrubá a střední kříž, jemná šrafa dřeva a osa', () => {
     const { ed, beam, run, viewId } = beamProject();
     const post = beam({ role: 'post', start: { x: 0, y: 0, z: 0 }, end: { x: 0, y: 0, z: 2600 } });
     run('view.setDetail', { viewId, detail: 'medium' });
@@ -33,7 +33,11 @@ describe('rozhodnutí 11 / krovy S4a: kresba trámu z modelu', () => {
     const cut = lines(prims, 'trám v řezu');
     expect(cut).toHaveLength(1);
     expect(cut[0]?.kind === 'line' && cut[0].stroke.pen).toBe(5);
-    const hatch = prims.find((p) => p.kind === 'hatch');
+    expect(prims.some((p) => p.kind === 'hatch')).toBe(false);
+    expect(lines(prims, 'kříž průřezu')).toHaveLength(2);
+    run('view.setDetail', { viewId, detail: 'fine' });
+    const fine = of(drawView(ed.model, viewId).primitives, post);
+    const hatch = fine.find((p) => p.kind === 'hatch');
     expect(hatch?.kind === 'hatch' && hatch.hatch.name).toBe('Dřevo');
     run('view.setDetail', { viewId, detail: 'coarse' });
     const coarse = of(drawView(ed.model, viewId).primitives, post);
@@ -70,8 +74,8 @@ describe('rozhodnutí 11 / krovy S4a: kresba trámu z modelu', () => {
     expect(cut?.materialIds).toEqual(['mat-timber-c24']);
     expect(content.seen.find((c) => c.elementId === r2)?.depth).toBe(960);
     const prims = drawSection(ed.model, sec as string).primitives;
-    // Hrubá podrobnost (výchozí styl): průřez s křížem jako v půdorysu.
-    expect(lines(of(prims, r1), 'kříž průřezu')).toHaveLength(2);
+    // Krokev proříznutá ve své rovině = podélný řez: bez úhlopříček (ČSN 01 3420, beam/csn.ts).
+    expect(lines(of(prims, r1), 'kříž průřezu')).toHaveLength(0);
   });
 });
 

@@ -4,6 +4,12 @@ Vyčleněno z `docs/STAV.md` 2026-11-28 (souhlas uživatele, čisté přesunutí
 která udělal sám podle standardu Revitu / Archicadu a čekají na potvrzení uživatele; podrobnosti jednotlivých
 oblastí jsou v jejich `docs/STAV-*.md`.
 
+- **Kresba krovu (2026-11-28, ČSN 01 3420 nedostupná v plném znění):** úhlopříčky jen u příčného řezu
+  dřevem (česká zvyklost pro průřez trámu), v jemné podrobnosti místo nich šrafa dřeva; podélný řez bez
+  úhlopříček. Hranice příčný / podélný = úhel osy a roviny řezu nad 45°. Vodorovný prvek do 5° sklonu.
+  Rostlé a lepené dřevo se zatím kreslí stejně (rozliší materiál, šrafa podle materiálu). Značení prvků
+  v půdorysu krovu (pozice) až s kusovníkem S4d. Kreslicí nástroje (stěna, deska, střecha, trám, místnost,
+  řez, výškové kóty, popis skladby) ukazují v info boxu svoje nastavení i při výběru; výběr zůstává.
 - **Typy střech, výběr v řezu:** vrstvy shora dolů, ref. rovina při změně tloušťky stojí, úchop jen ref.
   čáry – podrobně v `docs/STAV-strechy.md`.
 - **Skrývání ve 3D:** Alt+H / Alt+I / Alt+R místo HH / HI / HR, dočasný stav uložený v pohledu (Undo), panel

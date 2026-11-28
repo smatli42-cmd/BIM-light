@@ -104,4 +104,23 @@ const KROV_JOIN: Sample = {
   },
 };
 
-export const KROV_SCENES: readonly Sample[] = [KROV_JOIN, KROV_DRAW, KROV_HIDE, KROV];
+/** Kresba krovu podle ČSN (hlášení uživatele 2026-11-28): půdorys krovu (rovina řezu nad hřebenem). */
+const KROV_CSN: Sample = {
+  key: 'krov-csn',
+  title: 'Krov – kresba podle ČSN (půdorys krovu, příčný a podélný řez dřevem)',
+  kind: 'scena',
+  date: '2026-11-28',
+  description:
+    'Navázaný stávající krov; půdorys má rovinu řezu nad hřebenem = půdorys krovu (pohled shora): vodorovné ' +
+    'prvky (pozednice, vaznice, kleštiny) silnější čarou, krokve a pásky tenčí. Zkus: Podrobnost (spodní ' +
+    'lišta) hrubá / střední / jemná; sniž rovinu řezu (Řez 1000): sloupky jsou příčný řez s úhlopříčkami, ' +
+    've jemné podrobnosti šrafa dřeva a osy prvků čerchovaně. Obsah → Řezy → Řez A: proříznutá krokev ve své ' +
+    'rovině je podélný řez – bez úhlopříček. Paleta: po Střeše klik na Trám ukáže nastavení trámu; ' +
+    'Typy trámů… otevře editor typů na Trámech; ve Výběru je v řezu šipka.',
+  build(c) {
+    KROV.build(c);
+    c.run('view.setCutPlane', { viewId: c.viewId, height: 9000 });
+  },
+};
+
+export const KROV_SCENES: readonly Sample[] = [KROV_CSN, KROV_JOIN, KROV_DRAW, KROV_HIDE, KROV];
