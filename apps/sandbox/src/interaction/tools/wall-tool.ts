@@ -3,6 +3,7 @@
 // dvojklik / pravé tlačítko řetěz ukončí, Backspace vrátí poslední stěnu, mezerník přehodí stranu.
 // U řetězu se po prvním kliku volí druh úseku (úsečka / tečný oblouk / oblouk bodem, klávesa M).
 // Napojení se ukládá jako vztah (základ 24).
+import { newWallParams } from '../../session/new-wall-height.ts';
 import { dist, trackerPoint, type Id, type Path, type SnapResult, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
@@ -126,6 +127,7 @@ export class WallTool implements Tool {
       referenceLine: s.wallRefLine,
       status: s.options.newStatus,
       connections: chainLinks(this.s, c, path, closing),
+      ...newWallParams(s),
       autoCross: true,
     });
     if (!r.ok) return;

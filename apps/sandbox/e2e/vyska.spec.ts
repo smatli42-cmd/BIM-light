@@ -24,7 +24,10 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v sandbox
     await page.getByTestId('storey-open-0').click();
     const id = await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await clickAt(page, 2000, 150);
-    await page.getByTestId('h-top-kind').selectOption('2');
+    // Seznam s názvy podlaží (připomínka uživatele 2026-11-29), ne „Podlaží + N“.
+    const labels = await page.getByTestId('h-top-kind').locator('option').allTextContents();
+    expect(labels).toEqual(['Nepřipojeno (pevná výška)', '2.NP', 'Nad 2.NP (horní úroveň)']);
+    await page.getByTestId('h-top-kind').selectOption({ label: 'Nad 2.NP (horní úroveň)' });
     await page.getByTestId('h-top-offset').fill('-250');
     await page.getByTestId('h-top-offset').press('Enter');
     await expect(page.getByTestId('h-result')).toContainText('Výška 5750 mm');

@@ -20,8 +20,8 @@ export const wallSetHeight = defineCommand<{ wallIds: Id[]; height: HeightInput;
   description:
     'Nastaví spodek a vršek stěn (základ 12): spodek = podlaží + odsazení; vršek = pevná výška ' +
     '(„nespojeno“) nebo podlaží + N + odsazení (N = 1 podlaží nad, 2 = přes dvě podlaží…). ' +
-    'Spodní podlaží je vždy podlaží stěny. detachRoof = zároveň odpojit vršek od střechy (volba Vršek ' +
-    'v info boxu: „Nespojeno“ / „Podlaží + N“ u stěny připojené ke střeše).',
+    'Spodní podlaží je vždy podlaží stěny; N k názvu podlaží dá dotaz wall.topChoices. detachRoof = ' +
+    'zároveň odpojit vršek od střechy (volba Vršek v info boxu: „Nepřipojeno“ / podlaží u stěny ke střeše).',
   group: 'Stěna',
   params: S.object(
     {

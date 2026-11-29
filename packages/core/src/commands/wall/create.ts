@@ -4,6 +4,7 @@ import { REFERENCE_LINES } from '../../wall/types.ts';
 import type { Model } from '../../model/types.ts';
 import { connectionAt, crossingWalls, inwardDir } from '../../wall/auto-connect.ts';
 import type { HeightBinding } from '../../model/height.ts';
+import { ATTACH_TOP_SCHEMA, attachNewTops, type NewTopAttach } from './attach-new.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements, putRelations } from '../../model/update.ts';
@@ -23,6 +24,7 @@ export interface WallCreateParams {
   side?: WallSide;
   referenceLine?: ReferenceLine;
   height?: HeightBinding;
+  attachTop?: NewTopAttach;
   status?: Status;
   discipline?: string;
   connections?: { end: PathEnd; wallId: string; at: ConnectionType }[];
@@ -78,6 +80,7 @@ export const wallCreate = defineCommand<WallCreateParams>({
         'referenční čára (face = líc u první vrstvy, opp-face = protilehlý líc)',
       ),
       height: HEIGHT_SCHEMA,
+      attachTop: ATTACH_TOP_SCHEMA,
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
       discipline: { type: 'string' },
       connections: { type: 'array', items: CONNECTION_SCHEMA },
@@ -119,6 +122,7 @@ export const wallCreate = defineCommand<WallCreateParams>({
     });
     let m = putRelations(putElements(model, [wall]), relations);
     if (p.autoCross ?? p.autoConnect) m = withCrossings(m, wall, ctx.newId);
+    m = attachNewTops(m, [wall.id], p.attachTop);
     const created = Object.keys(m.relations).filter((id) => !model.relations[id]);
     return { model: m, created: [wall.id, ...created] };
   },

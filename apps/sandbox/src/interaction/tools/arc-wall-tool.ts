@@ -2,6 +2,7 @@
 // předchozí stěnu (M přepíná způsob). Tracker: u konce Tětiva a Úhel směru, u oblouku Poloměr a
 // středový Úhel (Tab přepíná, Enter potvrdí). Tloušťka jde doleva od směru kreslení jako u přímé stěny;
 // po potvrzení řetěz pokračuje z konce oblouku. Logika tvaru je v jádře (arcThrough / arcTangent).
+import { newWallParams } from '../../session/new-wall-height.ts';
 import {
   arcThrough,
   arcTangent,
@@ -154,6 +155,7 @@ export class ArcWallTool implements Tool {
       status: s.options.newStatus,
       connections: conns,
       autoCross: true,
+      ...newWallParams(s),
     });
     if (!r.ok) return;
     this.st = { start: path.end, end: null, tangent: back, lastWallId: r.created[0] as Id };

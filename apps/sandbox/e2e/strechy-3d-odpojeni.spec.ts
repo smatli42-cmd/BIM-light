@@ -121,3 +121,17 @@ test('odpojení: volba Vršek „Nespojeno“ u stěny připojené ke střeše j
   await expect.poll(async () => (await state(page, ids)).attached).toBe(true);
   await expect.poll(async () => (await state(page, ids)).top3d).toBeGreaterThan(2500);
 });
+
+test('připomínka 2026-11-29 / vršek stěny: po odpojení je v seznamu Vršek dál „Ke střeše“ a znovu připojí', async ({
+  page,
+}) => {
+  const ids = await house(page);
+  await clickAt(page, -150, 1000);
+  await expect.poll(() => page.evaluate(() => window.__bim!.selection().walls)).toEqual([ids.left]);
+  await page.getByTestId('h-top-kind').selectOption('height');
+  await expect.poll(async () => (await state(page, ids)).attached).toBe(false);
+  await expect(page.getByTestId('h-top-kind').locator('option', { hasText: 'Ke střeše' })).toHaveCount(1);
+  await page.getByTestId('h-top-kind').selectOption({ label: 'Ke střeše' });
+  await expect.poll(async () => (await state(page, ids)).attached).toBe(true);
+  await expect.poll(async () => (await state(page, ids)).top3d).toBeGreaterThan(2500);
+});

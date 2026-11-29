@@ -1,5 +1,6 @@
 // Info box stěny (koncepce rozhraní, část 2 D): výchozí nastavení nových stěn (nástroj Stěna) a vlastnosti
 // vybraných stěn. Instance = vlastnosti prvku, Typ = úprava skladby (platí pro všechny stěny typu).
+import { NewWallHeight } from './NewWallHeight.tsx';
 import { bandThickness, parseNumber, type Wall, type WallType } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -65,6 +66,7 @@ export function NewWallInfo({ s }: { s: Session }) {
           <Section title="Konstrukce">
             <CompositionSummary s={s} type={type} />
           </Section>
+          <NewWallHeight s={s} />
           <Section title="Rekonstrukce" info="Stávající = zaměření původního stavu, Nový = návrh.">
             <NewStatusField s={s} />
           </Section>

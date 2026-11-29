@@ -4,6 +4,7 @@
 import type { Vec2 } from '../../geometry/index.ts';
 import { REFERENCE_LINES } from '../../wall/types.ts';
 import type { HeightBinding } from '../../model/height.ts';
+import { ATTACH_TOP_SCHEMA, attachNewTops, type NewTopAttach } from './attach-new.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import type { ReferenceLine, WallSide } from '../../wall/types.ts';
 import { S } from '../schema.ts';
@@ -19,6 +20,7 @@ export interface WallChainParams {
   side?: WallSide;
   referenceLine?: ReferenceLine;
   height?: HeightBinding;
+  attachTop?: NewTopAttach;
   status?: Status;
 }
 
@@ -43,6 +45,7 @@ export const wallChain = defineCommand<WallChainParams>({
         'referenční čára (face = líc u první vrstvy, opp-face = protilehlý líc)',
       ),
       height: HEIGHT_SCHEMA,
+      attachTop: ATTACH_TOP_SCHEMA,
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
     },
     ['storeyId', 'typeId', 'points'],
@@ -64,6 +67,6 @@ export const wallChain = defineCommand<WallChainParams>({
     for (let i = 0; i < n - 1 + (closed ? 1 : 0); i++)
       conns.push({ relating: { index: i, at: 'ATEND' }, related: { index: (i + 1) % n, at: 'ATSTART' } });
     const r = instantiateWalls(model, p.storeyId, specs, conns, ctx);
-    return { model: r.model, created: r.ids };
+    return { model: attachNewTops(r.model, r.ids, p.attachTop), created: r.ids };
   },
 });

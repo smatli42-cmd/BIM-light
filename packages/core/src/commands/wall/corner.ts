@@ -24,7 +24,9 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { FACE_REF_SCHEMA } from '../dimension/create.ts';
 import { instantiateWalls } from './instantiate.ts';
-import { assertPath } from './shared.ts';
+import { assertPath, HEIGHT_SCHEMA } from './shared.ts';
+import type { HeightBinding } from '../../model/height.ts';
+import { ATTACH_TOP_SCHEMA, attachNewTops, type NewTopAttach } from './attach-new.ts';
 import { offsetWall } from './move.ts';
 
 /** Který konec se utne: ten na opačné straně průsečíku než místo kliknutí (část, která zůstane). */
@@ -118,6 +120,8 @@ export interface RectangleParams {
   side?: WallSide;
   /** Stav nových stěn (fáze); výchozí nový. */
   status?: Status;
+  height?: HeightBinding;
+  attachTop?: NewTopAttach;
 }
 
 export const wallRectangle = defineCommand<RectangleParams>({
@@ -136,6 +140,8 @@ export const wallRectangle = defineCommand<RectangleParams>({
       b: S.point,
       side: S.enumOf(['left', 'right'], 'strana'),
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
+      height: HEIGHT_SCHEMA,
+      attachTop: ATTACH_TOP_SCHEMA,
     },
     ['storeyId', 'typeId', 'a', 'b'],
   ),
@@ -157,12 +163,13 @@ export const wallRectangle = defineCommand<RectangleParams>({
       side: p.side ?? ('left' as const),
       referenceLine: 'face' as const,
       ...(p.status ? { status: p.status } : {}),
+      ...(p.height ? { height: p.height } : {}),
     }));
     const conns = [0, 1, 2, 3].map((i) => ({
       relating: { index: i, at: 'ATEND' as const },
       related: { index: (i + 1) % 4, at: 'ATSTART' as const },
     }));
     const r = instantiateWalls(model, p.storeyId, specs, conns, ctx);
-    return { model: r.model, created: r.ids };
+    return { model: attachNewTops(r.model, r.ids, p.attachTop), created: r.ids };
   },
 });

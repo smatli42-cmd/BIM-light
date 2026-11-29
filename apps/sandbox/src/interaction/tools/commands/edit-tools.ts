@@ -1,5 +1,6 @@
 // Zarovnat (L), Do rohu (T), Rozdělit (X), Obdélník (B), Okno přiblížení
 // (pravidla-interakce: Příkazy nad výběrem a úpravy).
+import { newWallParams } from '../../../session/new-wall-height.ts';
 import {
   type FaceRef,
   findWall,
@@ -136,6 +137,7 @@ export class RectTool extends PointCommand {
       b,
       side: this.s.wallSide,
       status: this.s.options.newStatus,
+      ...newWallParams(this.s),
     });
     if (r.ok) this.s.selection.set(r.created);
     this.points = [];

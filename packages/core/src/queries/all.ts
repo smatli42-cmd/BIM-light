@@ -40,7 +40,7 @@ import { compositionTagList } from './composition-tags.ts';
 import { compositionList } from './compositions.ts';
 import { slabList, slabOpeningList, slabTypeList } from './slabs.ts';
 import { outlineTempDimensionList } from './outline-dims.ts';
-import { wallTopSlab } from './wall-top.ts';
+import { wallTopChoicesQuery, wallTopSlab } from './wall-top.ts';
 import { roomCategoryList, roomList } from './rooms.ts';
 import { wallTypeLibrary, wallTypeList } from './wall-types.ts';
 import { coveringSurfaces, coveringTypeList } from './coverings.ts';
@@ -81,6 +81,7 @@ export const CORE_QUERIES = [
   sectionSnapPoint,
   beamEndsQuery,
   wallTopSlab,
+  wallTopChoicesQuery,
   wallRoofTop,
   slabOpeningList,
   roomList,
