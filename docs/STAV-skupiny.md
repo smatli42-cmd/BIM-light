@@ -75,8 +75,26 @@ Zadání: úkol K2 koordinátora 2026-11-29 (fáze A i B hotové), pravidla v `d
     (nový typ „V1-n“) – nic se nerozbije, propojení se jen ztratí.
 12. Kopie bez volby `groups` (AI, starší volání) = Propojená (jako Revit: kopie skupiny je instance typu).
 
+## Oprava výběru – hlášení uživatele (2026-11-29)
+
+Hlášení: skupina v ukázce nešla vybrat kliknutím na jeden prvek; Ctrl+klik jako ve Windows; Tab jako v Revitu.
+- Příčina: v půdorysu krovu leží nad členy vazby vaznice a krokve mimo skupinu (klik vybral je); okno řezu a 3D
+  okno skupiny vůbec neznaly a Ctrl+klik v nich nefungoval.
+- Okno řezu i 3D: klik na prvek skupiny vybere celou skupinu (info box Skupina), Shift i Ctrl+klik přidá / ubere.
+- Tab jako v Revitu v půdorysu i v řezu (`session/pick-cycle.ts`, `select/plan-under.ts`): kandidáti pod
+  kurzorem všech druhů, prvek ve skupině nabídne nejdřív skupinu; Tab posune předvýběr, klik vybere, stavový
+  řádek ukáže „Tab 2/5: Trám – vaznice“. Bez Tabu se kurzorem zvýrazní celá skupina.
+- Testy: e2e `skupiny-vyber.spec.ts` (skutečné klikání v `?ukazka=skupiny`: půdorys, Ctrl, Tab, okno řezu);
+  starší e2e s Tabem (`vyber`, `strechy-typy-rez`, `skupiny`) doplněny o klik po Tabu.
+
+Rozhodl Code (k potvrzení):
+13. Tab jen zvýrazní (předvýběr), vybírá až klik – jako Revit (dřív Tab rovnou vybral, jen stěny).
+14. Pořadí kandidátů podle přednosti kliku (otvor, hrana střechy, trámy, stěny, místnost, deska, plocha
+    střechy); prvek ve skupině zastoupí nejdřív jeho skupina, jednotlivé prvky skupin jsou na konci.
+15. Tab je jen stav rozhraní (model se nemění); AI vybírá přes id, skupiny vidí dotazy `group.list` / `group.of`.
+
 ## Otevřené
 
 - Otáčení a zrcadlení desek, střech a trámů (rozšíření služby K1) – pak i u skupin s nimi.
-- 3D okno: klik vybere jen prvek (výběr skupiny v 3D nedoplněn).
+- 3D okno: Tab mezi překrývajícími se prvky (klik ve 3D vybere nejbližší prvek, u skupiny už celou skupinu).
 - Radiální pole skupin (dnes radiální pole jen stěn mimo skupiny).

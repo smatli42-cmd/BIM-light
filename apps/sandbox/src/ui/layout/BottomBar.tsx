@@ -8,6 +8,7 @@ import { LookGroup, OverridesMenu, RevealToggle } from '../bottom/look.tsx';
 import { WindowsGroup } from '../bottom/windows.tsx';
 import { PhaseMenu, StructureMenu } from '../bottom/phase.tsx';
 import { useSession } from '../use-session.ts';
+import { cycleStatus } from '../../session/pick-cycle.ts';
 import { View3DGroup } from '../../view3d/BottomGroup.tsx';
 import { AnnotationGroup, CutPlane, HatchScale } from '../ViewControls.tsx';
 
@@ -30,8 +31,9 @@ export function BottomBar({ s }: { s: Session }) {
       <CutPlane s={s} />
       <AnnotationGroup s={s} />
       <RevealToggle s={s} />
-      <span class="hint" data-testid="hint" title={s.tool.hint()}>
-        {s.tool.hint()}
+      {/* Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje. */}
+      <span class="hint" data-testid="hint" title={cycleStatus(s) ?? s.tool.hint()}>
+        {cycleStatus(s) ?? s.tool.hint()}
       </span>
       <span class="muted status-info">
         X {Math.round(w.x)} Y {Math.round(w.y)} · výběr {s.selection.walls.length}

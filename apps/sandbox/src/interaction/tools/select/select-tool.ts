@@ -25,19 +25,23 @@ import { faceOverlay, flatUnder, pressRoom, roomUnder, stampUnder } from './room
 import { pressTileOrigin, withTileOrigin } from './tile-origin-mode.ts';
 import { openSectionAt, pressSection, withSectionMarks } from './section-modes.ts';
 import { openSelectedSettings } from '../../../session/frame-dialog.ts';
-import { cycleUnder } from './tab-cycle.ts';
+import { allUnder } from './plan-under.ts';
+import { PickCycle } from '../../../session/pick-cycle.ts';
 import { pressPlanLevel } from './plan-level-modes.ts';
 
 export class SelectTool implements Tool {
   readonly id = 'select';
   private mode: Mode | null = null;
   private hover: Id | null = null;
-  private tab = 0;
+  /** Kandidáti pod kurzorem a Tab jako v Revitu (pravidla-interakce: Výběr – Tab). */
+  private readonly cycle: PickCycle;
   /** Paleta, která se ukáže po kliku (ne tažení) na uzel nebo hranu (koncepce rozhraní 2 I). */
   private petOnClick: (() => void) | null = null;
   private readonly setMode = (m: Mode | null) => (this.mode = m);
 
-  constructor(private readonly s: Session) {}
+  constructor(private readonly s: Session) {
+    this.cycle = new PickCycle(s);
+  }
 
   hint(): string {
     if (this.mode?.active && this.mode.hint) return this.mode.hint;
@@ -52,6 +56,8 @@ export class SelectTool implements Tool {
   down(p: PointerInfo) {
     const before = selectedIds(this.s);
     const q = p.ctrl && p.button === 0 ? { ...p, shift: true } : p;
+    // Po Tabu klik vybere zvýrazněného kandidáta (skupinu nebo jeden prvek), Shift / Ctrl ho přidá.
+    if (q.button === 0 && !this.mode?.active && this.cycle.click(q.shift)) return this.s.changed();
     this.press(q);
     afterPick(this.s, before, q.shift);
   }
@@ -165,14 +171,14 @@ export class SelectTool implements Tool {
   }
 
   move(p: PointerInfo) {
-    if (this.mode?.active) this.mode.move(p);
-    else
-      this.hover =
-        openingUnder(this.s, p) ??
-        roofUnder(this.s, p, true) ??
-        beamUnder(this.s, p) ??
-        wallsUnder(this.s, p)[0] ??
-        flatUnder(this.s, p);
+    if (this.mode?.active) return this.mode.move(p);
+    this.cycle.update(allUnder(this.s, p));
+    this.hover =
+      openingUnder(this.s, p) ??
+      roofUnder(this.s, p, true) ??
+      beamUnder(this.s, p) ??
+      wallsUnder(this.s, p)[0] ??
+      flatUnder(this.s, p);
   }
 
   up(p: PointerInfo) {
@@ -203,11 +209,7 @@ export class SelectTool implements Tool {
   key(k: KeyInfo): boolean {
     if (this.mode?.active && this.mode.key?.(k)) return true;
     const s = this.s;
-    if (k.key === 'Tab') {
-      if (pickInside(s, this.hover)) return true;
-      this.tab = cycleUnder(s, (p) => wallsUnder(this.s, p), this.tab);
-      return true;
-    }
+    if (k.key === 'Tab') return this.cycle.next();
     if (k.key === ' ' && s.selection.walls.length) {
       s.run('wall.flipSide', { wallIds: s.selection.walls });
       return true;
@@ -216,6 +218,7 @@ export class SelectTool implements Tool {
   }
 
   escape(): boolean {
+    this.cycle.reset();
     if (this.mode?.active) {
       this.mode.escape();
       this.mode = null;
@@ -231,7 +234,10 @@ export class SelectTool implements Tool {
 
   overlay(): Overlay {
     if (this.mode?.active) return this.mode.overlay();
-    const o = { ...faceOverlay(this.s), ...(this.hover && { hover: [this.hover] }) };
+    // Předvýběr: kandidát pod kurzorem (prvek ve skupině = celá skupina), po Tabu zvýrazněný kandidát.
+    const lit = this.cycle.highlighted;
+    const hover = lit.length ? lit : this.hover ? [this.hover] : [];
+    const o = { ...faceOverlay(this.s), ...(hover.length && { hover }) };
     return withSectionMarks(this.s, withTileOrigin(this.s, o));
   }
 

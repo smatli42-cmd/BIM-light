@@ -1,0 +1,26 @@
+// Všechny prvky pod kurzorem v půdorysu v pořadí přednosti kliku (pro Tab a předvýběr; pravidla-interakce:
+// Výběr – Tab): otvor, hrana střechy, trámy, stěny, razítko a místnost, otvor v desce, deska, plocha střechy.
+import { beamsAt, roofsAt, roomsAt, roomStampsAt, slabOpeningsAt, slabsAt, type Id } from '@bim-light/core';
+import type { Session } from '../../../session/session.ts';
+import type { PointerInfo } from '../../types.ts';
+import { openingUnder, wallsUnder } from './under.ts';
+
+export function allUnder(s: Session, p: PointerInfo): Id[] {
+  if (s.screen.isolate) return [];
+  const { model: m, view: v } = s;
+  const px = (n: number) => s.viewport.px(n);
+  const slabs = s.filter.slabs;
+  const rooms = s.filter.rooms;
+  const opening = openingUnder(s, p);
+  return [
+    ...(opening ? [opening] : []),
+    ...(slabs ? roofsAt(m, v, p.world, px(3), false) : []),
+    ...beamsAt(m, v, p.world, px(3)),
+    ...wallsUnder(s, p),
+    ...(rooms ? roomStampsAt(m, v, p.world, px(3)) : []),
+    ...(rooms ? roomsAt(m, v, p.world) : []),
+    ...(slabs ? slabOpeningsAt(m, v, p.world, px(2)) : []),
+    ...(slabs ? slabsAt(m, v, p.world, px(2)) : []),
+    ...(slabs ? roofsAt(m, v, p.world, px(3), true) : []),
+  ];
+}

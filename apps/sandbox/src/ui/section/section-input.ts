@@ -1,7 +1,6 @@
-// Myš a klávesy v okně řezu (Revit Spot Elevation, Archicad Level Dimension): nástroj Výšková kóta = jeden klik
-// na hranu prvku nebo úroveň podlaží (do 12 px), nebo do plochy prvku (jeho bližší hrana) vloží praporek hrotem
-// na hranu v místě kliku; jinak hláška. Jinak výběr výškové kóty klikem (Shift přidá), tažení ji posune (i pod
-// hranu), Del smaže, tažení prázdného místa posune výkres. Model se mění jen příkazy levelDim.* (stejně jako AI).
+// Myš a klávesy v okně řezu (Revit Spot Elevation): Výšková kóta = klik na hranu / úroveň (do 12 px) nebo do
+// plochy prvku (bližší hrana) vloží praporek v místě kliku, jinak hláška. Výběr kóty klikem (Shift přidá), tažení
+// ji posune, Del smaže; po Tabu klik vybere zvýrazněného kandidáta. Model mění jen příkazy (stejně jako AI).
 import {
   levelTargetPick,
   levelTargets,
@@ -85,6 +84,7 @@ export class SectionInput {
   down(screen: Vec2, button: number, shift: boolean, alt = false) {
     const p = this.v.toWorld(screen);
     if (button === 1) return void (this.pan = screen);
+    if (button === 0 && !this.tool && !this.dims.active && this.sel.clickTabbed(shift)) return;
     if (button === 2 && this.beam.drawing) return void (this.beam.escape() || this.s.setTool('select'));
     // Přesun / kopie mají přednost před úchyty (základní bod často leží na úchytu vybraného prvku).
     if (button === 0 && this.transform.down(p, alt, shift)) return;

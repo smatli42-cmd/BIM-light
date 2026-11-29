@@ -1,7 +1,8 @@
 // Výběr prvků v okně řezu (pokyn uživatele 2026-11-27; pravidla-interakce → Výběr, Revit / Archicad): klik
 // vybere prvek pod kurzorem (stěna, deska, otvor, trám, střecha – řezané i za rovinou), Shift přidá / ubere, klik do prázdna
-// výběr zruší, tažení zleva doprava = rámeček jen celých prvků, zprava doleva i protnutých, Tab střídá
-// překrývající se prvky, Ctrl+A vybere vše v řezu, pravé tlačítko nabídku. Výběr je společný se všemi okny
+// výběr zruší, tažení zleva doprava = rámeček jen celých prvků, zprava doleva i protnutých, Tab jako v Revitu
+// posouvá předvýběr po kandidátech pod kurzorem (skupina → jednotlivé prvky, klik vybere zvýrazněného), klik
+// na prvek skupiny vybere celou skupinu (Skupiny prvků 1), Ctrl+A vybere vše v řezu, pravé tlačítko nabídku. Výběr je společný se všemi okny
 // (s.selection) – vybraná stěna je vybraná i v půdorysu a ve 3D. Jádro: section.pick / section.pickBox.
 import {
   sectionPickAt,
@@ -15,6 +16,8 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { openingMenu, wallMenu } from '../../interaction/tools/select/menus.ts';
 import { AUX } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
+import { afterPick, selectedIds } from '../../session/groups.ts';
+import { PickCycle } from '../../session/pick-cycle.ts';
 import type { Session } from '../../session/session.ts';
 
 const PICK_PX = 4;
@@ -23,15 +26,24 @@ const DRAG_PX = 4;
 export class SectionSelect {
   private start: { screen: Vec2; shift: boolean } | null = null;
   private end: Vec2 | null = null;
-  private cycle: { ids: Id[]; i: number } | null = null;
-  /** Prvek pod kurzorem (předzvýraznění a karta prvku). */
+  /** Kandidáti pod kurzorem a Tab (pravidla-interakce: Výběr – Tab). */
+  private readonly cycle: PickCycle;
+  /** Prvek pod kurzorem (karta prvku). */
   hover: Id | null = null;
 
   constructor(
     private readonly s: Session,
     private readonly sectionId: Id,
     private readonly v: Viewport,
-  ) {}
+  ) {
+    this.cycle = new PickCycle(s);
+  }
+
+  /** Předvýběr: kandidát pod kurzorem (prvek ve skupině = celá skupina), po Tabu zvýrazněný kandidát. */
+  get highlighted(): ReadonlySet<Id> {
+    const lit = this.cycle.highlighted;
+    return new Set(lit.length ? lit : this.hover ? [this.hover] : []);
+  }
 
   private get section() {
     return this.s.model.sections[this.sectionId];
@@ -81,14 +93,21 @@ export class SectionSelect {
     else sel.toggleWall(id);
   }
 
-  /** Stisk levého tlačítka (nic jiného – kóty – pod kurzorem nebylo). */
+  /** Klik po Tabu vybere zvýrazněného kandidáta (má přednost před úchopy a tažením); true = vybráno. */
+  clickTabbed(shift: boolean): boolean {
+    if (!this.cycle.click(shift)) return false;
+    this.s.changed();
+    return true;
+  }
+
+  /** Stisk levého tlačítka (nic jiného – kóty – pod kurzorem nebylo); shift = Shift nebo Ctrl. */
   press(screen: Vec2, p: Vec2, shift: boolean) {
-    const ids = this.pickAt(p);
-    const id = ids[0];
+    const id = this.pickAt(p)[0];
     if (id) {
-      this.cycle = { ids, i: 0 };
+      const before = selectedIds(this.s);
       if (shift) this.toggle(id);
       else if (!this.s.selection.has(id)) this.apply([id], false);
+      afterPick(this.s, before, shift);
       this.s.changed();
       return;
     }
@@ -102,8 +121,11 @@ export class SectionSelect {
       this.end = screen;
       return true;
     }
-    const h = this.pickAt(p)[0] ?? null;
-    const changed = h !== this.hover;
+    const ids = this.pickAt(p);
+    const lit = this.cycle.highlighted;
+    this.cycle.update(ids);
+    const h = ids[0] ?? null;
+    const changed = h !== this.hover || lit !== this.cycle.highlighted;
     this.hover = h;
     return changed;
   }
@@ -118,6 +140,7 @@ export class SectionSelect {
     this.start = this.end = null;
     if (!st || !end) return;
     const sec = this.section;
+    const before = selectedIds(this.s);
     if (Math.hypot(end.x - st.screen.x, end.y - st.screen.y) < DRAG_PX) {
       if (!st.shift) this.s.selection.set([]);
     } else if (sec) {
@@ -128,17 +151,19 @@ export class SectionSelect {
         st.shift,
       );
     }
+    afterPick(this.s, before, false);
     this.s.changed();
   }
 
-  /** Tab: další z překrývajících se prvků pod posledním klikem. */
+  /** Tab: předvýběr dalšího kandidáta pod kurzorem (vybere se až klikem). */
   tab(): boolean {
-    const c = this.cycle;
-    if (!c || c.ids.length < 2) return false;
-    c.i = (c.i + 1) % c.ids.length;
-    this.apply([c.ids[c.i] as Id], false);
+    if (!this.cycle.next()) return false;
     this.s.changed();
     return true;
+  }
+
+  escape() {
+    this.cycle.reset();
   }
 
   /** Ctrl+A: všechny prvky řezu (podle filtru). */

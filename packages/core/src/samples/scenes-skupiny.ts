@@ -11,7 +11,9 @@ export const GROUP_SCENE: Sample = {
   description:
     'Stávající krov; plná vazba (sloupky, pásky, kleštiny) je skupina „Plná vazba V1“, další dvě vazby jsou ' +
     'její propojené kopie po 3 m. Zkus: klik na sloupek vybere celou vazbu (info box Skupina: název, ' +
-    'propojená 3 instance); Tab nebo dvojklik vybere jen jeden trám – posuň ho nebo změň v info boxu a ' +
+    'propojená 3 instance) – v půdorysu, v okně Řez A i ve 3D. Tab nad překrývajícími se prvky (vaznice, ' +
+    'vazba, pásek) posouvá zvýraznění, stavový řádek ukáže kandidáta, klik ho vybere – tak vybereš jen ' +
+    'jeden trám – posuň ho nebo změň v info boxu a ' +
     'změna se projeví ve všech třech vazbách. Info box › Kopírovat: Propojená / Samostatná, posun a počet ' +
     '(6× po 1000). Upravit skupinu: ostatní ztlumené, vyber trám a Přidat / Odebrat vybrané, Hotovo = ' +
     'jeden krok Ctrl+Z. Odpojit udělá z vazby samostatnou (V1-2). Shift / Ctrl+klik přidá prvek, Ctrl+G ' +

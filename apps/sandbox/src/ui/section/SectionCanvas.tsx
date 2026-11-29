@@ -58,7 +58,9 @@ function events(c: Ctx): () => void {
     v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
     schedule();
   };
-  const onDown = (e: MouseEvent) => (input.down(at(e), e.button, e.shiftKey, e.altKey), schedule());
+  // Ctrl+klik přidá / ubere z výběru jako Shift (zvyk Windows; pravidla-interakce: Skupiny prvků 1).
+  const add = (e: MouseEvent) => e.shiftKey || (e.button === 0 && (e.ctrlKey || e.metaKey));
+  const onDown = (e: MouseEvent) => (input.down(at(e), e.button, add(e), e.altKey), schedule());
   const card = cardTimer(c.s, () => input.sel.hover, c.onCard);
   const onMove = (e: MouseEvent) => {
     const p = at(e);
@@ -71,6 +73,7 @@ function events(c: Ctx): () => void {
   const onKey = (e: KeyboardEvent) => {
     const t = e.target;
     if (c.s.active !== c.index || t instanceof HTMLInputElement || t instanceof HTMLSelectElement) return;
+    if (e.key === 'Escape') input.sel.escape();
     if (!input.key(e.key, e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     schedule();
@@ -130,12 +133,12 @@ function painter(c: Omit<Ctx, 'schedule' | 'onTracker'>, ctx: CanvasRenderingCon
     const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
     drawDrawing(r, d);
     // Výběr a předzvýraznění jako v půdorysu: čáry vybraných prvků barvou výběru, prvek pod kurzorem světle.
-    const hover = c.input.sel.hover;
+    const hover = c.input.sel.highlighted;
     for (const p of d.primitives) {
       const id = p.source.dimensionId ?? p.source.elementId;
       if (p.kind !== 'line' && p.kind !== 'text') continue;
       if (id && s.selection.has(id)) drawPrimitive(r, p, SELECT);
-      else if (id && id === hover) drawPrimitive(r, p, AUX_LIGHT);
+      else if (id && hover.has(id)) drawPrimitive(r, p, AUX_LIGHT);
     }
     c.input.overlay(r);
   };

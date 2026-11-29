@@ -42,6 +42,9 @@ test('výběr v řezu: klik na střechu ji vybere, vaznice má přednost, Tab, D
   await click(page, 3000, Z);
   await expect.poll(async () => (await sel(page)).beams).toEqual([beam]);
   await page.keyboard.press('Tab');
+  // Tab jen zvýrazní kandidáta (Revit), vybere se klikem (pravidla-interakce: Výběr – Tab).
+  await page.mouse.down();
+  await page.mouse.up();
   await expect.poll(async () => (await sel(page)).roofs).toEqual([roof]);
   await expect(page.getByTestId('sel-roof')).toBeVisible();
   // Kus krokví mimo vaznici (u = 5000 → y = 3000) vybere rovnou střechu.

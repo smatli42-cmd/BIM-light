@@ -32,6 +32,10 @@ test.describe('pravidla-interakce / skupiny', () => {
     expect((await selection(page)).walls.sort()).toEqual([left, top, right].sort());
     await expect(page.getByTestId('group-name')).toHaveValue('Plná vazba V1');
     await page.keyboard.press('Tab');
+    await expect(page.getByTestId('hint')).toContainText('Stěna');
+    // Tab jen zvýrazní kandidáta (Revit), vybere se klikem (pravidla-interakce: Výběr – Tab).
+    await page.mouse.down();
+    await page.mouse.up();
     expect((await selection(page)).walls).toEqual([left]);
     // Ctrl+Shift+G zruší skupinu, prvky zůstanou.
     await clickAt(page, 2000, 3150);

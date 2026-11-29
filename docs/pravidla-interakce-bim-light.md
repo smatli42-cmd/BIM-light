@@ -31,10 +31,16 @@ Platí v celém programu pro každý prvek a pro každý způsob změny (tažen�
 13. **Skupina anotací (základ 28):** každá kóta patří podlaží a má skupinu anotací (např. studie / DSP a PPS / PPS); nová kóta jde do aktivní skupiny. **Skupina anotací (vrstva, viditelnost podle stylu) a skupina zarovnání (pravidlo 4, hýbou se spolu) jsou dvě různé věci.** Zarovnání kót a úhlové kóty jsou uložené jako vlastnost kóty v modelu (základy 1, 4).
 
 ## Výběr [R-standard, 2026-11-23]
-- Klik = jedna stěna, Shift+klik i Ctrl+klik přidá/ubere [2026-11-29], tažení z prázdného místa = rámeček (stěny i kóty; zleva doprava jen celé, zprava doleva i protnuté), Ctrl+A vše, Esc zruší, Del smaže vybrané.
+- Klik = jeden prvek (všechny druhy, půdorys, řez i 3D), Shift+klik i Ctrl+klik přidá/ubere [2026-11-29], tažení z prázdného místa = rámeček (stěny i kóty; zleva doprava jen celé, zprava doleva i protnuté), Ctrl+A vše, Esc zruší, Del smaže vybrané.
 - Při více vybraných se dočasné kóty nezobrazují; typ, tloušťka a strana v panelu platí pro všechny vybrané stěny.
-- Tab střídá překrývající se stěny pod kurzorem. Pravé tlačítko na stěně: nabídka (Vybrat stejný typ, Přesunout, Kopírovat, Otočit, Zrcadlit, Pole, Smazat).
-- Prvek ve skupině: klik vybere celou skupinu, Tab (nebo dvojklik) jen prvek pod kurzorem – viz Skupiny prvků.
+- **Tab jako v Revitu [R, 2026-11-29]:** kurzor nad překrývajícími se prvky (všechny druhy; půdorys i okno řezu) →
+  Tab posouvá **předvýběr** (zvýraznění) po kandidátech pod kurzorem, klik vybere zvýrazněného, Shift / Ctrl+klik ho
+  přidá / ubere. Prvek ve skupině nabídne nejdřív celou skupinu, jednotlivé prvky skupin jsou až za ostatními
+  kandidáty. Kandidát je ve stavovém řádku („Tab 2/5: Trám – vaznice“). Posun kurzoru na jiné prvky začne znovu,
+  Esc zruší. Bez Tabu se kurzor zvýrazní první kandidát (u prvku skupiny celá skupina).
+- Pravé tlačítko na stěně: nabídka (Vybrat stejný typ, Přesunout, Kopírovat, Otočit, Zrcadlit, Pole, Smazat).
+- Prvek ve skupině: klik vybere celou skupinu (půdorys, řez, 3D), Tab → klik (nebo dvojklik) jen prvek pod
+  kurzorem – viz Skupiny prvků.
 
 ## Skupiny prvků [R, 2026-11-29]
 Platí pro všechny druhy prvků (stěny, desky, střechy, trámy krovu, otvory, místnosti, kóty) i pro skupinu ve skupině.
@@ -43,7 +49,8 @@ skupiny + umístění (posun, otočení, zrcadlení).
 1. **Výběr:** Shift+klik i Ctrl+klik přidá / ubere prvek (u skupiny celou skupinu), rámeček jako dosud.
 2. **Seskupit:** Ctrl+G nebo pravé tlačítko → Seskupit; zadá se název (např. „Plná vazba V1“), přejmenovat jde
    v info boxu. Ctrl+Shift+G skupinu zruší, prvky zůstanou.
-3. **Klik** na prvek ve skupině vybere celou skupinu; **Tab** (nebo dvojklik) vybere jen jeden prvek uvnitř.
+3. **Klik** na prvek ve skupině vybere celou skupinu (v půdorysu, řezu i 3D); **Tab** zvýrazní jen jeden prvek
+   uvnitř a klik ho vybere (nebo dvojklik na vybranou skupinu).
    Kóty a přichytávání fungují na prvky uvnitř skupiny.
 4. Přesun, kopie, vícenásobná kopie, pole, otočení, zrcadlení a smazání fungují na celou skupinu (služba K1).
 5. **Kopie skupiny:** volba Propojená / Samostatná (výchozí = poslední použitá).

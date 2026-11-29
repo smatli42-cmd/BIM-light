@@ -1,9 +1,10 @@
 // Napojení 3D prohlížeče na sezení: vytvoření (WebGL), velikost podle okna, výběr kliknutím (výběr je
-// společný s půdorysem, Shift+klik přidá / odebere), tažení úchytů kvádru a roviny řezu jako příkazy.
+// společný s půdorysem, Shift / Ctrl+klik přidá / odebere, klik na prvek skupiny vybere celou skupinu), tažení úchytů kvádru a roviny řezu jako příkazy.
 import { categoryState } from '@bim-light/core';
 import { joinClick } from '../interaction/join.ts';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
+import { afterPick, selectedIds, selectIds } from '../session/groups.ts';
 import { active3d, setBox3D, view3d } from './state.ts';
 import { unhideInView } from '../session/hidden.ts';
 import { installTestHook3D } from './test-hook-3d.ts';
@@ -28,18 +29,12 @@ function clickPick(s: Session, v: Viewer) {
     // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
     const el = hit && !categoryState(s.model.display, active3d(s), hit.category).locked ? hit : undefined;
     if (s.tool.id === 'join') return void (joinClick(s, el?.id ?? null), s.changed());
-    const slab = el?.category === 'slab';
-    const roof = el?.category === 'roof';
-    const beam = el?.category === 'beam';
-    if (e.shiftKey && el) {
-      if (slab) s.selection.toggleSlab(el.id);
-      else if (roof) s.selection.toggleRoof(el.id);
-      else if (beam) s.selection.toggleBeam(el.id);
-      else s.selection.toggleWall(el.id);
-    } else if (roof) s.selection.set([], [], [], [], [], [], [], [], [el.id]);
-    else if (beam) s.selection.set([], [], [], [], [], [], [], [], [], [el.id]);
-    else if (el) s.selection.set(slab ? [] : [el.id], [], [], slab ? [el.id] : []);
-    else s.selection.clear();
+    const toggle = e.shiftKey || e.ctrlKey || e.metaKey;
+    const before = selectedIds(s);
+    if (!el) s.selection.clear();
+    else if (!toggle) selectIds(s, [el.id]);
+    else selectIds(s, before.includes(el.id) ? before.filter((id) => id !== el.id) : [...before, el.id]);
+    afterPick(s, before, toggle);
     s.changed();
   };
   v.canvas.addEventListener('pointerdown', onDown);

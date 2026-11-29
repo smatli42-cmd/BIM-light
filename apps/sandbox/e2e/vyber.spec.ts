@@ -69,6 +69,9 @@ test.describe('pravidla-interakce / Výběr', () => {
     await clickAt(page, 1500, 150);
     const first = (await selection(page)).walls[0];
     await page.keyboard.press('Tab');
+    // Tab jen zvýrazní kandidáta (Revit), vybere se klikem (pravidla-interakce: Výběr – Tab).
+    await page.mouse.down();
+    await page.mouse.up();
     const second = (await selection(page)).walls[0];
     expect(new Set([first, second])).toEqual(new Set(ids));
   });
