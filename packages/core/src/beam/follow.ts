@@ -17,7 +17,7 @@ function placed(m: Model, b: Beam): Beam | null {
   // Osa podle zarovnání: spodní líc na koruně zdi, horní líc pod krokvemi.
   const lift = { bottom: 0, center: height / 2, top: height }[b.vAlign];
   if (p.kind === 'wall') {
-    const ax = wallPlateAxis(m, p.wallId, p.align, width);
+    const ax = wallPlateAxis(m, p.wallId, p.align, width, p.overhang ?? 0);
     if (!ax) return dropPlace(b);
     const up = (q: Beam['start']) => ({ ...q, z: q.z + lift });
     const [s, e] = [up(ax.start), up(ax.end)];

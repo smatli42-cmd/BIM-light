@@ -18,8 +18,10 @@ import { KROV_GENERATOR, ROOF_WALLPLATE } from './scenes-krov-gen.ts';
 import { MOVE_COPY_SCENE } from './scenes-presun.ts';
 import { GROUP_SCENE } from './scenes-skupiny.ts';
 import { EXTEND_TRIM, TRIM_CORNER } from './scenes-upravy.ts';
+import { JOIN_STYLE_SCENE } from './scenes-napojeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  JOIN_STYLE_SCENE,
   TRIM_CORNER,
   GROUP_SCENE,
   EXTEND_TRIM,

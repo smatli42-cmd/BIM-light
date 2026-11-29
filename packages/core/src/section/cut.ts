@@ -10,7 +10,9 @@ import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
-import { wallGeometry } from '../wall/geometry.ts';
+import type { WallGeometry } from '../wall/geometry.ts';
+import { wallGeometryBands } from '../wall/geometry-bands.ts';
+import { mergeLayerPieces, type LayerPiece } from './cut-bands.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
@@ -72,9 +74,15 @@ const horizontal = (u0: number, u1: number, z: number, thickness: number): BandF
   extend: 0,
 });
 
-/** Řezané vrstvy stěny (model = jen viditelné stěny a otvory). */
-export function wallCut(model: Model, wall: Wall, f: SectionFrame, range: SectionRange | null): CutPiece[] {
-  const g = wallGeometry(model, wall, Number.NEGATIVE_INFINITY);
+/** Řezané vrstvy stěny z geometrie jednoho výškového pásu (`zs` = výška pásu, null = celá stěna). */
+function bandCut(
+  model: Model,
+  wall: Wall,
+  f: SectionFrame,
+  range: SectionRange | null,
+  band: { geometry: WallGeometry; bottom: number; top: number } | null,
+  g: WallGeometry,
+): LayerPiece[] {
   const levels = layerLevels(model, wall, g.layers.length);
   const holes = openingRects(model, wall, f);
   const h = wallHeight(model, wall);
@@ -87,25 +95,34 @@ export function wallCut(model: Model, wall: Wall, f: SectionFrame, range: Sectio
       const slabs = wallLayerSlabCuts(model, wall.id, i).flatMap((c) =>
         lineIntervals(f, [c.footprint]).map(([a, b]) => rect(a, c.bottom, b, c.top)),
       );
-      const shapes = cropToRange(
-        difference(prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)), [
-          ...holes,
-          ...slabs,
-        ]),
-        range,
+      const body = difference(
+        prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)),
+        [...holes, ...slabs],
       );
+      const inBand = band ? clipRect(body, rect(-BIG, band.bottom, BIG, band.top)) : body;
+      const shapes = cropToRange(inBand, range);
       if (!shapes.length) return [];
-      return [
-        {
-          elementId: wall.id,
-          materialId: layer.span.layer.materialId,
-          core: layer.span.layer.function === 'core',
-          shapes,
-          band: vertical(u0, bottom, top, u1 - u0),
-        },
-      ];
+      const piece: CutPiece = {
+        elementId: wall.id,
+        materialId: layer.span.layer.materialId,
+        core: layer.span.layer.function === 'core',
+        shapes,
+        band: vertical(u0, bottom, top, u1 - u0),
+      };
+      return [{ layer: i, piece }];
     });
   });
+}
+
+/**
+ * Řezané vrstvy stěny (model = jen viditelné stěny a otvory). Napojení platí jen ve výšce obou stěn
+ * (wall/geometry-bands.ts): kousky jedné vrstvy z více výškových pásů se slijí (žádná čára mezi pásy).
+ */
+export function wallCut(model: Model, wall: Wall, f: SectionFrame, range: SectionRange | null): CutPiece[] {
+  const bands = wallGeometryBands(model, wall);
+  const only = bands.length === 1 ? bands[0] : undefined;
+  if (only) return bandCut(model, wall, f, range, null, only.geometry).map((x) => x.piece);
+  return mergeLayerPieces(bands.flatMap((b) => bandCut(model, wall, f, range, b, b.geometry)));
 }
 
 import { slabPlan } from '../slab/plan.ts';

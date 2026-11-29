@@ -58,3 +58,10 @@ export function union(a: readonly PlanePolygon[], add: readonly (readonly Vec2[]
   if (!add.length) return [...a];
   return fromMulti(pc.union(toMulti(a), ...add.map((c) => [[ring(c)]] as MultiPolygon)));
 }
+
+/** Sjednocení dvou sad ploch (i s dírami). */
+export function unionAll(a: readonly PlanePolygon[], b: readonly PlanePolygon[]): PlanePolygon[] {
+  if (!b.length) return [...a];
+  if (!a.length) return [...b];
+  return fromMulti(pc.union(toMulti(a), toMulti(b)));
+}

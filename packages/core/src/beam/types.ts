@@ -81,7 +81,13 @@ export interface Beam extends ElementBase {
 /** Umístění trámu navázané na jiný prvek (metody nástroje Trám v půdorysu, požadavek uživatele 2026-11-28). */
 export type BeamPlace =
   /** Na koruně zdi: výška z vršku stěny, poloha k vnějšímu / vnitřnímu líci nebo na střed. */
-  | { readonly kind: 'wall'; readonly wallId: Id; readonly align: WallPlateAlign }
+  | {
+      readonly kind: 'wall';
+      readonly wallId: Id;
+      readonly align: WallPlateAlign;
+      /** Přesah konce za vnitřní líc vyšší navazující stěny (štítu) do zdi, mm (chybí = 0). */
+      readonly overhang?: number;
+    }
   /** Pod krokvemi: horní líc na spodním líci nosné vrstvy střechy (referenční rovina). */
   | { readonly kind: 'underRoof'; readonly roofId: Id };
 export type WallPlateAlign = 'outer' | 'inner' | 'center';

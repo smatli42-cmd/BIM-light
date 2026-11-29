@@ -10,7 +10,8 @@ import { roofGeometry, planeZ } from '../roof/planes.ts';
 import type { Roof } from '../roof/types.ts';
 import { collarMembers } from './collars.ts';
 import { rafterMembers } from './rafters.ts';
-import { lineKey, VERTICAL, type FrameCtx, type MemberSpec, type P3 } from './spec.ts';
+import { plateEnd } from '../wall-roof/plate-ends.ts';
+import { lineKey, section, VERTICAL, type FrameCtx, type MemberSpec, type P3 } from './spec.ts';
 import type { RoofFrameSettings } from './types.ts';
 
 function wallplates(ctx: FrameCtx): MemberSpec[] {
@@ -28,12 +29,19 @@ function wallplates(ctx: FrameCtx): MemberSpec[] {
       e.gable && !e.halfhip ? g.planes.find((p) => dot(g.edges[p.edge]?.n ?? e.n, e.n) < -0.999) : null;
     if (e.gable && !high) return;
     const z = (p: { x: number; y: number }) => (high ? planeZ(g, high.edge, p) : g.refZ);
+    // Konec o vnitřní líc štítu (vyšší navazující zdi), ne do rohu (plate-ends.ts); spodní líc = vršek − výška.
+    const [a, b] = [shift(e.a, z(e.a)), shift(e.b, z(e.b))];
+    const bottom = Math.min(a.z, b.z) - section(ctx, s.wallplateTypeId).height;
+    const over = s.wallplateOverhang ?? 0;
+    const sid = ctx.roof.storeyId;
+    const pa = plateEnd(ctx.model, sid, b, a, bottom, over).point;
+    const pb = plateEnd(ctx.model, sid, a, b, bottom, over).point;
     out.push({
       key: `w${i}`,
       role: 'wallplate',
       typeId: s.wallplateTypeId,
-      start: shift(e.a, z(e.a)),
-      end: shift(e.b, z(e.b)),
+      start: { ...pa, z: high ? z(pa) : a.z },
+      end: { ...pb, z: high ? z(pb) : b.z },
       vAlign: 'top',
       hAlign: 'right',
     });

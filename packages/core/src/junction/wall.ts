@@ -16,6 +16,7 @@ import {
   type PathEnd,
   type Vec2,
 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import { stationAt } from '../opening/along.ts';
 import type { Model } from '../model/types.ts';
 import { openingGaps } from '../opening/jamb.ts';
@@ -28,7 +29,8 @@ import { unionLoops } from './chain.ts';
 import { neighbours, subEdges } from './edges.ts';
 import { clipAll, halfPlane, MIN_AREA, signedArea, type Cut } from './half-plane.ts';
 import { crossings, throughNodes } from './nodes.ts';
-import { crossNode, endResult, teeNode } from './solve.ts';
+import { endResultWithout } from './absent.ts';
+import { crossNode, crossOther, teeNode } from './solve.ts';
 import type { EndJoin, EndResult, Gap, LayerEnd, NodeResult } from './types.ts';
 
 export interface WallJunction {
@@ -139,12 +141,14 @@ function layerPieces(
 }
 
 /** Výsledky uzlů, ze kterých stěna čerpá (identita = klíč mezipaměti stěny). */
-function sources(model: Model, wall: Wall) {
-  const start = endResult(model, wall.id, 'start');
-  const end = endResult(model, wall.id, 'end');
+function sources(model: Model, wall: Wall, absent: ReadonlySet<Id>) {
+  const start = endResultWithout(model, wall.id, 'start', absent);
+  const end = endResultWithout(model, wall.id, 'end', absent);
   const nodes: NodeResult[] = [start.node, end.node];
-  for (const n of throughNodes(model, wall.id)) nodes.push(teeNode(model, n));
-  for (const c of crossings(model, wall.id)) nodes.push(crossNode(model, c));
+  for (const n of throughNodes(model, wall.id))
+    if (n.kind !== 'tee' || !absent.has(n.arm.wallId)) nodes.push(teeNode(model, n));
+  for (const c of crossings(model, wall.id))
+    if (!absent.has(crossOther(c, wall.id))) nodes.push(crossNode(model, c));
   return { start: start.end, end: end.end, nodes: [...new Set(nodes)] };
 }
 
@@ -186,12 +190,20 @@ function build(
 
 const cache = new Map<string, { deps: readonly unknown[]; result: WallJunction }>();
 
+const NONE: ReadonlySet<Id> = new Set();
+
 /**
  * Napojení jedné stěny (z mezipaměti, když se vstupy nezměnily). `cutPlane` = rovina řezu pohledu nad
- * podlažím: otvory, které ji protínají, stěnu přeruší (Z4).
+ * podlažím: otvory, které ji protínají, stěnu přeruší (Z4). `absent` = stěny, které v dané výšce nejsou
+ * (výškový pás nad korunou nižší stěny, wall/geometry-bands.ts).
  */
-export function wallJunction(model: Model, wall: Wall, cutPlane = DEFAULT_CUT_HEIGHT): WallJunction {
-  const src = sources(model, wall);
+export function wallJunction(
+  model: Model,
+  wall: Wall,
+  cutPlane = DEFAULT_CUT_HEIGHT,
+  absent: ReadonlySet<Id> = NONE,
+): WallJunction {
+  const src = sources(model, wall, absent);
   const openings = cuttingOpenings(model, wall, cutPlane);
   const deps: unknown[] = [
     wall,
@@ -202,7 +214,7 @@ export function wallJunction(model: Model, wall: Wall, cutPlane = DEFAULT_CUT_HE
     ...src.nodes,
   ];
   if (openings.length) deps.push(model.storeys, ...openings);
-  const key = `${wall.id}|${cutPlane}`;
+  const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}`;
   const hit = cache.get(key);
   if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.result;
   if (cache.size > 20000) cache.clear();

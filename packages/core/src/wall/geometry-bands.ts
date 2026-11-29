@@ -1,0 +1,72 @@
+// Geometrie stěny po výškových pásech napojení (hlášení uživatele 2026-11-29, bod C): napojení platí jen ve
+// výšce, kde jsou obě stěny. Hranice pásů = koruny a spodky napojených stěn uvnitř výšky stěny; v každém pásu
+// se napojení spočítá bez stěn, které tam nejsou (junction/absent.ts). Čte 3D a řez; půdorys kreslí spodní
+// pás (tam se stěny potkávají). Jen výpočet, nic se neukládá (základ 4).
+import type { Id } from '../ids/index.ts';
+import { crossOther } from '../junction/solve.ts';
+import { crossings, endNode, throughNodes } from '../junction/nodes.ts';
+import type { Model } from '../model/types.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
+import { wallGeometry, type WallGeometry } from './geometry.ts';
+import type { Wall } from './types.ts';
+
+export interface WallBandGeometry {
+  /** Spodek a vršek pásu nad ±0 (mm); krajní pásy jsou otevřené (−∞ / +∞). */
+  readonly bottom: number;
+  readonly top: number;
+  /** Napojené stěny, které v pásu nejsou. */
+  readonly absent: readonly Id[];
+  readonly geometry: WallGeometry;
+}
+
+const EPS = 1;
+
+/** Stěny, se kterými je stěna napojená (konce, T, kříže). */
+export function joinedWalls(model: Model, wall: Wall): Id[] {
+  const ids = new Set<Id>();
+  for (const end of ['start', 'end'] as const) {
+    const n = endNode(model, wall.id, end);
+    if (n.kind === 'group') n.arms.forEach((a) => ids.add(a.wallId));
+    if (n.kind === 'tee') ids.add(n.hostId);
+  }
+  for (const n of throughNodes(model, wall.id)) if (n.kind === 'tee') ids.add(n.arm.wallId);
+  for (const c of crossings(model, wall.id)) ids.add(crossOther(c, wall.id));
+  ids.delete(wall.id);
+  return [...ids].filter((id) => model.elements[id]?.category === 'wall');
+}
+
+const cache = new WeakMap<Model, Map<Id, WallBandGeometry[]>>();
+
+/** Pásy geometrie stěny zdola nahoru; bez rozdílných výšek jeden pás (−∞, +∞) s běžnou geometrií. */
+export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] {
+  let byWall = cache.get(model);
+  if (!byWall) cache.set(model, (byWall = new Map()));
+  const hit = byWall.get(wall.id);
+  if (hit) return hit;
+  const own = wallHeight(model, wall);
+  const ranges = joinedWalls(model, wall).map((id) => {
+    const h = wallHeight(model, model.elements[id] as Wall);
+    return { id, bottom: h.bottom, top: h.top };
+  });
+  const zs = [
+    ...new Set(
+      ranges.flatMap((r) => [r.bottom, r.top]).filter((z) => z > own.bottom + EPS && z < own.top - EPS),
+    ),
+  ].sort((a, b) => a - b);
+  const bounds = [Number.NEGATIVE_INFINITY, ...zs, Number.POSITIVE_INFINITY];
+  const out: WallBandGeometry[] = [];
+  for (let i = 0; i + 1 < bounds.length; i++) {
+    const [lo, hi] = [bounds[i] as number, bounds[i + 1] as number];
+    const mid = (Math.max(lo, own.bottom) + Math.min(hi, own.top)) / 2;
+    const absent = ranges.filter((r) => r.bottom > mid || r.top < mid).map((r) => r.id);
+    const prev = out[out.length - 1];
+    if (prev && prev.absent.join() === absent.join()) {
+      out[out.length - 1] = { ...prev, top: hi };
+      continue;
+    }
+    const geometry = wallGeometry(model, wall, Number.NEGATIVE_INFINITY, new Set(absent));
+    out.push({ bottom: lo, top: hi, absent, geometry });
+  }
+  byWall.set(wall.id, out);
+  return out;
+}

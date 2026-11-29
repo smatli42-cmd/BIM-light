@@ -54,6 +54,7 @@ export function newBeam(
 export const beamOnWall = defineCommand<{
   wallIds: string[];
   align?: WallPlateAlign;
+  overhang?: number;
   typeId?: string;
   status?: Status;
 }>({
@@ -61,13 +62,15 @@ export const beamOnWall = defineCommand<{
   label: 'Pozednice na zeď',
   description:
     'Pozednice na koruně přímých zdí wallIds: výška = vršek zdi (nadezdívka, bez střechy), spodní líc na ' +
-    'koruně, v půdorysu k vnějšímu / vnitřnímu líci zdi nebo na střed (align, výchozí střed). Vazba se uloží – ' +
+    'koruně, v půdorysu k vnějšímu / vnitřnímu líci zdi nebo na střed (align, výchozí střed). Konec se zastaví ' +
+    'o vnitřní líc vyšší navazující stěny (štít), overhang = přesah za ten líc do zdi (mm). Vazba se uloží – ' +
     'posun zdi nebo změna její výšky pozednici posune. Vrací id pozednic.',
   group: 'Krov',
   params: S.object(
     {
       wallIds: { type: 'array', items: S.id, minItems: 1 },
       align: S.enumOf(WALL_PLATE_ALIGNS, 'outer = k vnějšímu líci, inner = k vnitřnímu, center = střed'),
+      overhang: S.number('přesah konce za vnitřní líc štítu do zdi (mm)', { minimum: 0 }),
       typeId: S.id,
       status: STATUS,
     },
@@ -79,7 +82,7 @@ export const beamOnWall = defineCommand<{
       const w = model.elements[wallId];
       if (w?.category !== 'wall') fail('not-found', `Stěna ${wallId} neexistuje`);
       const type = p.typeId ? beamTypeOf(model, p.typeId) : model.beamTypes[DEFAULT_BEAM_TYPE.wallplate];
-      const ax = wallPlateAxis(model, wallId, align, type?.width ?? 140);
+      const ax = wallPlateAxis(model, wallId, align, type?.width ?? 140, p.overhang ?? 0);
       if (!ax) fail('invalid', 'Pozednice jde zatím jen na přímou zeď');
       const base = { storeyId: w.storeyId, role: 'wallplate' as const, start: ax.start, end: ax.end };
       return newBeam(
@@ -88,7 +91,7 @@ export const beamOnWall = defineCommand<{
         { ...base, ...(p.typeId && { typeId: p.typeId }), ...(p.status && { status: p.status }) },
         {
           vAlign: 'bottom',
-          place: { kind: 'wall', wallId, align },
+          place: { kind: 'wall', wallId, align, ...(p.overhang ? { overhang: p.overhang } : {}) },
         },
       );
     });

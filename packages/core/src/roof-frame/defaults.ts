@@ -48,6 +48,7 @@ export function defaultFrameSettings(model: Model, roof: Roof): RoofFrameSetting
     wallplates: true,
     wallplateTypeId: DEFAULT_BEAM_TYPE.wallplate,
     wallplateInset: 0,
+    wallplateOverhang: 0,
     hips: true,
     hipTypeId: DEFAULT_BEAM_TYPE.hip,
     trimmers: false,

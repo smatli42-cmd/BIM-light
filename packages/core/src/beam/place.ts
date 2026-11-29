@@ -10,6 +10,7 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { plateEnd } from '../wall-roof/plate-ends.ts';
 import type { BeamPoint, WallPlateAlign } from './types.ts';
 
 const wallOf = (m: Model, id: string): Wall | undefined => {
@@ -40,6 +41,7 @@ export function wallPlateAxis(
   wallId: string,
   align: WallPlateAlign,
   width: number,
+  overhang = 0,
 ): { start: BeamPoint; end: BeamPoint } | null {
   const w = wallOf(m, wallId);
   if (!w || w.path.kind !== 'line') return null;
@@ -58,10 +60,16 @@ export function wallPlateAxis(
   const n = { x: io.x / t, y: io.y / t };
   // Posun z vnějšího líce dovnitř: k vnějšímu líci o půl šířky, k vnitřnímu o tloušťku − půl šířky, střed = půl tloušťky.
   const k = align === 'outer' ? width / 2 : align === 'inner' ? t - width / 2 : t / 2;
-  const z = wallHeight(m, w).flatTop - (m.storeys[w.storeyId]?.elevation ?? 0);
+  const flatTop = wallHeight(m, w).flatTop;
+  const z = flatTop - (m.storeys[w.storeyId]?.elevation ?? 0);
   const r = (v: number) => Math.round(v * 10) / 10;
-  const at = (p: Vec2): BeamPoint => ({ x: r(p.x + n.x * k), y: r(p.y + n.y * k), z: r(z) });
-  return { start: at(outer.start), end: at(outer.end) };
+  const shift = (p: Vec2): Vec2 => ({ x: p.x + n.x * k, y: p.y + n.y * k });
+  const [a, b] = [shift(outer.start), shift(outer.end)];
+  // Konec o vnitřní líc vyšší navazující stěny (štít), ne podle tvaru napojení zdí (plate-ends.ts).
+  const sa = plateEnd(m, w.storeyId, b, a, flatTop, overhang).point;
+  const sb = plateEnd(m, w.storeyId, a, b, flatTop, overhang).point;
+  const at = (p: Vec2): BeamPoint => ({ x: r(p.x), y: r(p.y), z: r(z) });
+  return { start: at(sa), end: at(sb) };
 }
 
 /** Rovina střechy pod bodem půdorysu (index hrany) – rovina, jejíž obrys bod obsahuje. */

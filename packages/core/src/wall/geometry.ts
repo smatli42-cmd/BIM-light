@@ -44,9 +44,17 @@ function layerAt(section: CrossSection, o: number): number {
   return Math.max(0, i);
 }
 
-/** Geometrie stěny; `cutPlane` = rovina řezu pohledu nad podlažím (otvory v ní stěnu přeruší, Z4). */
-export function wallGeometry(model: Model, wall: Wall, cutPlane?: number): WallGeometry {
-  const j = wallJunction(model, wall, cutPlane);
+/**
+ * Geometrie stěny; `cutPlane` = rovina řezu pohledu nad podlažím (otvory v ní stěnu přeruší, Z4);
+ * `absent` = napojené stěny, které ve zkoumané výšce nejsou (geometry-bands.ts).
+ */
+export function wallGeometry(
+  model: Model,
+  wall: Wall,
+  cutPlane?: number,
+  absent?: ReadonlySet<Id>,
+): WallGeometry {
+  const j = wallJunction(model, wall, cutPlane, absent);
   const section = wallSection(model, wall);
   const empty: LayerEnd = { variants: [[]], extend: 0, extras: [] };
   const face = (o: number, i: number) =>

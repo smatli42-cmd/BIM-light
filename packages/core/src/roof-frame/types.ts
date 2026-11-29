@@ -29,6 +29,8 @@ export interface RoofFrameSettings {
   readonly wallplates: boolean;
   readonly wallplateTypeId: Id;
   readonly wallplateInset: number;
+  /** Přesah konce pozednice za vnitřní líc štítu do zdi (mm; hlášení uživatele 2026-11-29). */
+  readonly wallplateOverhang: number;
   /** Nárožní a úžlabní krokve. */
   readonly hips: boolean;
   readonly hipTypeId: Id;

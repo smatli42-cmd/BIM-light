@@ -160,6 +160,17 @@ export const FRAME_FIELDS: readonly FrameField[] = [
     description: 'vnější líc pozednice dovnitř od referenční čáry (mm)',
   },
   {
+    key: 'wallplateOverhang',
+    label: 'Přesah pozednice do štítu',
+    tab: 'purlins',
+    kind: 'number',
+    unit: 'mm',
+    where: 'dialog',
+    min: 0,
+    max: 1000,
+    description: 'pozednice končí o vnitřní líc štítu (vyšší zdi); přesah ji prodlouží do zdi (mm)',
+  },
+  {
     key: 'trimmers',
     label: 'Vytvořit výměny',
     tab: 'trimmers',
