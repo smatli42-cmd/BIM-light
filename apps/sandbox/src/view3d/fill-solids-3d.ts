@@ -1,8 +1,10 @@
 // 3D tělesa oken a dveří (katalog okna-dveře 19) spočítaná jádrem (window/solids.ts): každá část (rám,
 // křídlo, sklo, parapet…) je obecné těleso; výběr ve 3D vybere otvor s výplní. Barva a průhlednost přes
-// funkci grafiky otvoru (pravidlo, přepis), jinak barva typu. Jen čtení jádra.
+// funkci grafiky otvoru (pravidlo, přepis), jinak barva typu. Kování jen v jemné podrobnosti stylu.
+// Jen čtení jádra.
 import {
-  fillSolids,
+  detailOf,
+  fillSolidsDetailed,
   openingFacts,
   resolveGraphics,
   type GraphicView,
@@ -18,7 +20,7 @@ export function fillSolids3d(model: Model, view: GraphicView, wall: Wall): Solid
     if (o.hostId !== wall.id || !o.fill || o.variant.kind !== 'main') return [];
     const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
     if (!g.visible) return [];
-    const solids: Solid[] = fillSolids(model, o).map((p) => ({
+    const solids: Solid[] = fillSolidsDetailed(model, o, detailOf(model.display, view)).map((p) => ({
       elementId: o.id,
       materialId: null,
       color: p.color,

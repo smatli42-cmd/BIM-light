@@ -5,6 +5,7 @@ import type { Id } from '../ids/index.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { GridNode } from '../panel-grid/types.ts';
 import type { OpeningSide } from '../opening/types.ts';
+import type { WindowHardware } from './hardware.ts';
 
 export type WindowKind = 'window' | 'door';
 
@@ -107,6 +108,8 @@ export interface WindowType {
   readonly door: DoorParts;
   /** Zábradlí francouzského okna: výška nad spodkem otvoru (mm), 0 = bez zábradlí. */
   readonly railing: number;
+  /** Kování (klika, zámek, závěsy…) – doplněk uživatele 2026-11-29. */
+  readonly hardware: WindowHardware;
   readonly props: WindowProps;
 }
 

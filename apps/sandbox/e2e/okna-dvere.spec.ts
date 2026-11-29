@@ -45,6 +45,11 @@ test.describe('okna a dveře v sandboxu', () => {
     await page.getByTestId('we-tool-cols').click();
     await page.getByTestId('window-panel-root').click();
     await expect.poll(async () => Object.values((await model(page)).windowTypes)[0]!.grid.kind).toBe('split');
+    // Kování (doplněk uživatele 2026-11-29): okenní klika → bez kliky.
+    await page.getByTestId('we-handle').selectOption('none');
+    await expect
+      .poll(async () => Object.values((await model(page)).windowTypes)[0]!.hardware.handle)
+      .toBe('none');
     await page.getByTestId('we-view-3d').click();
     await expect(page.getByTestId('window-preview-3d')).toBeVisible();
     await page.getByTestId('window-editor-done').click();

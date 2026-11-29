@@ -50,6 +50,7 @@ import { projectV48toV49 } from '../group/project.ts';
 import { projectV49toV50 } from '../junction/migrate-v49.ts';
 import { projectV50toV51 } from '../beam/migrate-v50.ts';
 import { projectV51toV52 } from '../window/migrate-v51.ts';
+import { projectV52toV53 } from '../window/migrate-v52.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import type { Platform } from './platform.ts';
 
@@ -82,7 +83,7 @@ export const PROJECT_EXTENSION = '.bim';
  * 44 → 45: vlastní odstíny elektro skupin Data a Řízení; 45 → 46: výškové kóty ve skupinách stylů;
  * 46 → 47: trámy krovu (typy trámů, dřevo C24, vrstva Krov); 47 → 48: generátory krovu;
  * 48 → 49: skupiny prvků a typy skupin; 50 → 51: tvar průřezu typu trámu, ocel S235 a ocelové profily;
- * 51 → 52: typy oken a dveří a Výpis oken a dveří.
+ * 51 → 52: typy oken a dveří a Výpis oken a dveří; 52 → 53: kování oken a dveří.
  */
 export const PROJECT_MIGRATIONS: Migrations = {
   1: projectV1toV2,
@@ -136,6 +137,7 @@ export const PROJECT_MIGRATIONS: Migrations = {
   49: projectV49toV50,
   50: projectV50toV51,
   51: projectV51toV52,
+  52: projectV52toV53,
 };
 
 export function serializeProject(model: Model): string {

@@ -1,6 +1,6 @@
 // Scéna 3D náhledu okna (three.js): tělesa z jádra (fillSolidsAt v náhledové poloze – kus stěny 300 mm),
 // světla, kamera na kouli kolem okna (otáčení tažením, kolečko přiblížení). Jen čtení jádra.
-import { fillSolidsAt, previewPlace, PREVIEW_WALL, type WindowType } from '@bim-light/core';
+import { fillSolidsAt, hardwareSolidsAt, previewPlace, PREVIEW_WALL, type WindowType } from '@bim-light/core';
 import {
   AmbientLight,
   BufferAttribute,
@@ -71,7 +71,8 @@ function meshOf(tri: readonly number[], color: string, opacity: number): Mesh {
 
 function build(t: WindowType): Group {
   const g = new Group();
-  for (const p of fillSolidsAt(previewPlace(t))) {
+  const place = previewPlace(t);
+  for (const p of [...fillSolidsAt(place), ...hardwareSolidsAt(place)]) {
     g.add(meshOf(p.mesh, p.color, p.opacity));
     const e = new BufferGeometry();
     e.setAttribute('position', new BufferAttribute(new Float32Array(p.edges), 3));

@@ -2,6 +2,7 @@
 // (otvor s výplní). Výpis oken a dveří = tento zdroj seskupený podle značky typu.
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
+import { hardwareText } from '../window/hardware.ts';
 import { frameSize, handOf, KIND_NAMES, operationText, SHAPE_NAMES } from '../window/describe.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { groupNameOf } from './source-groups.ts';
@@ -39,6 +40,7 @@ export const WINDOWS_SOURCE: ScheduleSourceDef = {
     text('material', 'Materiál rámu'),
     text('color', 'Barva rámu'),
     text('product', 'Výrobek'),
+    text('hardware', 'Kování'),
     text('lintel', 'Překlad'),
     text('glazing', 'Zasklení'),
     text('thermal', 'Uw'),
@@ -72,6 +74,7 @@ export const WINDOWS_SOURCE: ScheduleSourceDef = {
         material: t.frame.materialName,
         color: t.frame.color,
         product: t.props.product,
+        hardware: hardwareText(t.hardware),
         lintel: t.props.lintel,
         glazing: t.props.glazing,
         thermal: t.props.thermal,

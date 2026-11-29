@@ -1,6 +1,6 @@
 // Pravý panel editoru okna (Ardit „Okno – členění“): rám a křídlo, vybrané pole (otevírání, závěsy,
 // výplň, dělení, velikosti dílů), otvor a tvar, Zrušit členění, Převzít členění. Vše příkazy windowType.*.
-import type { WindowType } from '@bim-light/core';
+import { HANDLE_NAMES, HANDLES, hardwareText, type WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { WindowEditorState } from '../../session/window-state.ts';
 import { PanelProps } from './PanelProps.tsx';
@@ -81,6 +81,41 @@ function OpeningSection({ s, t, st }: { s: Session; t: WindowType; st: WindowEdi
   );
 }
 
+function HardwareSection({ s, t }: { s: Session; t: WindowType }) {
+  const set = (k: string, v: unknown) => s.run('windowType.update', { typeId: t.id, hardware: { [k]: v } });
+  return (
+    <>
+      <h3>Kování</h3>
+      <label>
+        Klika / madlo
+        <select
+          data-testid="we-handle"
+          value={t.hardware.handle}
+          onChange={(e) => set('handle', e.currentTarget.value)}
+        >
+          {HANDLES.map((h) => (
+            <option key={h} value={h}>
+              {HANDLE_NAMES[h]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {num(
+        s,
+        t,
+        'Výška kliky (0 = střed)',
+        t.hardware.handleHeight,
+        (v) => ({ hardware: { handleHeight: v } }),
+        'we-handle-height',
+      )}
+      <p class="hint">
+        {hardwareText(t.hardware) || 'bez kování'} – další volby v info boxu (Typ › Kování). Klika je vždy
+        proti závěsům.
+      </p>
+    </>
+  );
+}
+
 function CopyGrid({ s, t }: { s: Session; t: WindowType }) {
   const others = Object.values(s.model.windowTypes).filter((x) => x.id !== t.id);
   return (
@@ -120,6 +155,7 @@ export function EditorPanel({ s, t, st }: { s: Session; t: WindowType; st: Windo
       ) : (
         <p class="hint">Výběr: klik na pole. Sloupek / Příčka: klik do pole ho v tom místě rozdělí.</p>
       )}
+      <HardwareSection s={s} t={t} />
       <OpeningSection s={s} t={t} st={st} />
       <CopyGrid s={s} t={t} />
     </aside>

@@ -13,7 +13,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - Rozbor `docs/okna-dvere-rozbor.md`, katalog `docs/katalog-okna-dvere.md`. Okno / dveře = výplň otvoru s typem
   O1 / D1 ze 17 šablon, mřížka polí (základ 18), tvar, osazení, ostění zalomené / šikmé, parapety, zábradlí;
   půdorys ČSN ve 3 podrobnostech, 3D, okna ve fasádě; Výpis oken a dveří; migrace 51 → 52. Nástroje Okno (Shift+O) / Dveře (Shift+D), info box
-  Instance / Typ, editor okna s pohledem, dělením a 3D náhledem, záložka v Editoru typů. IFC IfcWindow / IfcDoor s typy a Pset; okna a dveře
+  Instance / Typ, editor okna s pohledem, dělením a 3D náhledem, záložka v Editoru typů. IFC IfcWindow / IfcDoor s typy a Pset; kování (klika, zámek, závěsy… – data, 3D, výpis, migrace 52 → 53); okna a dveře
   v ukázkovém domě (`?ukazka=dum`, francouzské okno ve 2.NP).
 
 ### Ukládání projektu – nabídka Soubor, průběžné ukládání, obnova (rozhodnutí 17, 17a, 2026-11-29) – v `docs/STAV-ukladani.md` (i Rozhodl Code 1–14)

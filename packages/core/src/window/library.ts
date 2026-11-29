@@ -2,6 +2,7 @@
 // (základ 21). Rozměry jsou běžné české (stavební otvor), vše vymyšlené, bez výrobců.
 import { EMPTY_PROPS, STRAIGHT, type WindowType } from './types.ts';
 import type { WindowTemplate } from './templates.ts';
+import { defaultHardware } from './hardware.ts';
 
 export { WINDOW_TEMPLATES, templateByKey, type WindowTemplate } from './templates.ts';
 
@@ -33,6 +34,7 @@ export function typeFromTemplate(t: WindowTemplate): Omit<WindowType, 'id' | 'ma
     },
     door: { leaf: 40, threshold: t.threshold ?? 0 },
     railing: t.railing ?? 0,
+    hardware: defaultHardware(t.kind, t.key),
     props: EMPTY_PROPS,
   };
 }

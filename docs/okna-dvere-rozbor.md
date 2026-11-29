@@ -110,7 +110,7 @@ Stav: ✅ hned (tato etapa) · 🟡 zjednodušeně hned · ⏳ později. Pořad�
 | Zábradlí francouzského okna | rodina | ano | ? | ✅ jednoduché (madlo + příčle) |
 | Příčky ve skle (Muntins, „špros“) | rodina | ano | ? | ⏳ |
 | Žaluzie, rolety, okenice, sítě | rodina | ano | ? | ⏳ (pole v datech „stínění“ později) |
-| Kování (klika, madlo) | rodina | ano | ? | ⏳ (jen poznámka ve výpisu) |
+| Kování: klika / madlo, rozeta / štít, zámek a vložka, závěsy, samozavírač, mikroventilace, dětská pojistka | rodina (vnořená) | Hardware v objektu | ? | ✅ parametr typu z knihovny kování, 3D v jemné podrobnosti, výpis (doplněk uživatele 2026-11-29) |
 | Půdorysná značka ČSN ve 3 podrobnostech | rodina | ano | ano | ✅ přes funkci grafiky |
 | Oblouk otvírání dveří, posuvné šipkou | ano | ano | ano | ✅ |
 | Okno nad rovinou řezu čárkovaně | nastavení | ano | ? | ✅ jedno pravidlo pro všechny otvory |
@@ -129,6 +129,20 @@ Stav: ✅ hned (tato etapa) · 🟡 zjednodušeně hned · ⏳ později. Pořad�
 | Vlastní 3D výplň (OBJ / GLB, AI skript) | – | GDL | – | ⏳ rozhodnutí 2 – později |
 | Střešní okno (kolmo k rovině střechy) | rodina | ano | ano | ⏳ s otvory ve střeše (základ 19) |
 | Rohové okno, arkýř (bay) | rodina | ano | ? | ⏳ |
+
+## 3a. Kování (doplněk uživatele 2026-11-29)
+
+- **Revit:** klika je vnořená rodina v rodině dveří, výška a typ jsou parametry typu; v půdorysu 1:100 / 1:50
+  se nekreslí, ve 3D a v pohledu jen v jemné podrobnosti. **Archicad:** „Handle / Hardware“ v nastavení
+  okna a dveří – typ kliky, výška (dveře výchozí 1050 mm), strana podle otvírání, zobrazení jen ve 3D a pohledu.
+- **Česká praxe:** dveřní kování je klika–klika, klika–koule (vchodové dveře zvenku koule), madlo (vchodové
+  dveře zvenku, dlouhé svislé), okenní klika (u OS uprostřed boku křídla), posuvné madlo (HS, posuvné dveře,
+  u dveří do pouzdra mušle). Rozeta (kulatá) nebo štít (dlouhý); zámek: bez zámku, obyčejný (dozický klíč),
+  cylindrická vložka (FAB), WC zámek (otočný knoflík a signálka). Závěsy (panty) 2 u vnitřních dveří, 3
+  u vchodových a těžkých; strana závěsů = levé / pravé podle ČSN EN 12519, klika na opačné straně.
+  Samozavírač (požární a vchodové dveře), mikroventilace (OS kování), dětská pojistka (uzamykatelná klika).
+  Výška kliky dveří 1050 mm nad čistou podlahou (běžná praxe; bezbariérově 800–1100 mm).
+- **Výpis oken a dveří** uvádí kování textem (např. „klika–klika, rozeta, vložka FAB, 3 závěsy“).
 
 ## 4. Šablony (knihovna)
 

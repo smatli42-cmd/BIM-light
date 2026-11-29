@@ -11,6 +11,7 @@ import {
   type WindowType,
 } from '../../window/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
+import { HANDLES, LOCKS, ROSETTES } from '../../window/hardware.ts';
 import { defineCommand, fail } from '../types.ts';
 import { createFromTemplate, putType, syncInstances, TEMPLATE_KEY, typeOf } from './shared.ts';
 
@@ -80,6 +81,20 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   ),
   door: S.object({ leaf: num('tloušťka křídla (mm)'), threshold: num('výška prahu (mm)') }, []),
   railing: num('zábradlí: výška nad spodkem otvoru (mm), 0 = bez'),
+  hardware: S.object(
+    {
+      handle: S.enumOf(HANDLES, 'klika / madlo'),
+      rosette: S.enumOf(ROSETTES, 'rozeta / štít'),
+      lock: S.enumOf(LOCKS, 'zámek a vložka'),
+      hinges: S.number('počet závěsů na křídlo', { minimum: 0, maximum: 6 }),
+      handleHeight: num('výška kliky nad spodkem otvoru (mm), 0 = střed křídla'),
+      closer: { type: 'boolean', description: 'samozavírač' },
+      ventilation: { type: 'boolean', description: 'mikroventilace' },
+      childLock: { type: 'boolean', description: 'dětská pojistka' },
+      product: { type: 'string', description: 'výrobek / řada kování' },
+    },
+    [],
+  ),
   props: {
     type: 'object',
     description:
@@ -88,7 +103,7 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
 };
 
 type Patch = Partial<
-  Omit<WindowType, 'shape' | 'frame' | 'placement' | 'reveals' | 'sills' | 'door' | 'props'>
+  Omit<WindowType, 'shape' | 'frame' | 'placement' | 'reveals' | 'sills' | 'door' | 'props' | 'hardware'>
 > & {
   shape?: { kind: WindowShape['kind']; rise?: number; high?: 'left' | 'right' };
   frame?: Partial<WindowType['frame']>;
@@ -96,6 +111,7 @@ type Patch = Partial<
   reveals?: { exterior?: Partial<Reveal>; interior?: Partial<Reveal> };
   sills?: { inner?: Partial<WindowType['sills']['inner']>; outer?: Partial<WindowType['sills']['outer']> };
   door?: Partial<WindowType['door']>;
+  hardware?: Partial<WindowType['hardware']>;
   props?: Partial<WindowType['props']>;
 };
 
@@ -128,6 +144,7 @@ export function patched(t: WindowType, p: Patch): WindowType {
     },
     sills: { inner: { ...t.sills.inner, ...p.sills?.inner }, outer: { ...t.sills.outer, ...p.sills?.outer } },
     door: { ...t.door, ...p.door },
+    hardware: { ...t.hardware, ...p.hardware },
     props: { ...t.props, ...(p.props as Partial<WindowType['props']>) },
   };
 }
@@ -144,7 +161,7 @@ export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
   label: 'Upravit typ okna / dveří',
   description:
     'Změní parametry typu (název, značka, rozměr stavebního otvoru, spára, výchozí parapet, tvar, rám, ' +
-    'osazení v tloušťce stěny, ostění vně / uvnitř, parapety, dveře – křídlo a práh, zábradlí, ' +
+    'osazení v tloušťce stěny, ostění vně / uvnitř, parapety, dveře – křídlo a práh, zábradlí, kování, ' +
     'vlastnosti). Vnořené části stačí zadat jen změněné. Změna rozměru přepočítá všechny instance ' +
     '(střed zůstane); když by okno nevešlo do stěny, změna se odmítne.',
   group: 'Okno',

@@ -66,6 +66,15 @@ describe('AI scénář: okna a dveře', () => {
     const hand = () => must(list().find((r) => r.id === door)).hand;
     const before = hand();
     c.ai.call('opening.flipFill', { openingIds: [door], hand: true });
+    // Kování (doplněk uživatele 2026-11-29): vložka FAB místo obyčejného zámku.
+    const d1 = must(
+      c.ai.call<(TypeRow & { hardwareText: string })[]>('windowType.list', { kind: 'door' })[0],
+    );
+    c.ai.call('windowType.update', { typeId: d1.id, hardware: { lock: 'cylinder' } });
+    const kov = must(
+      c.ai.call<{ hardwareText: string }[]>('windowType.list', { kind: 'door' })[0],
+    ).hardwareText;
+    expect(kov).toBe('klika–klika, rozeta, vložka FAB, 2 závěsy');
     expect(hand()).not.toBe(before);
 
     const defs = c.ai.call<{ id: string; source: string }[]>('schedule.list');

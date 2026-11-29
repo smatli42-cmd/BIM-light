@@ -9,7 +9,8 @@ import { frameInner, frameOuter, sashInner, shapedGrid, viewedType } from './out
 import { fillPlace, worldPoint, type FillPlace } from './place.ts';
 import { rectPolygon } from './shape.ts';
 
-export type FillPartRole = 'frame' | 'bar' | 'sash' | 'glass' | 'leaf' | 'sill' | 'threshold' | 'railing';
+export type FillPartRole =
+  'frame' | 'bar' | 'sash' | 'glass' | 'leaf' | 'sill' | 'threshold' | 'railing' | 'hardware';
 
 /** Výchozí barvy částí, které typ neurčuje (sklo, parapety, zábradlí) – jediné místo. */
 export const FILL_COLORS = {
@@ -17,6 +18,7 @@ export const FILL_COLORS = {
   innerSill: '#f1f1ef',
   outerSill: '#9aa0a6',
   railing: '#4a4a4a',
+  hardware: '#8f9499',
 };
 export const GLASS_OPACITY = 0.35;
 
@@ -111,7 +113,7 @@ function ring(p: FillPlace, outer: readonly Vec2[], inner: readonly Vec2[], va: 
   return { mesh, edges };
 }
 
-function part(
+export function part(
   role: FillPartRole,
   color: string,
   g: { mesh: number[]; edges: number[] },
@@ -139,7 +141,7 @@ function panelParts(p: FillPlace, d0: number, d1: number): FillPart[] {
   });
 }
 
-const box = (p: FillPlace, x0: number, x1: number, v0: number, v1: number, z0: number, z1: number) =>
+export const box = (p: FillPlace, x0: number, x1: number, v0: number, v1: number, z0: number, z1: number) =>
   prism(p, rectPolygon({ x0, z0, x1, z1 }), v0, v1);
 
 function extras(p: FillPlace, d0: number, d1: number): FillPart[] {

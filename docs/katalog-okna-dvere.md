@@ -31,6 +31,18 @@ Archicadu – k potvrzení uživatelem.
    `střed` (výchozí) / `vnější líc` / `vnější líc jádra` / `vnitřní líc` + odsazení (mm) k vnějšímu líci rámu.
    Vnější = strana proti straně otvírání. Při změně tloušťky stěny se poloha přepočítá (základ 4).
 
+### Kování (doplněk uživatele 2026-11-29)
+
+6a. **Kování = parametr typu** `hardware`: klika / madlo (bez, okenní klika, klika–klika, klika–koule, madlo,
+    posuvné madlo, mušle), rozeta / štít, zámek (bez, obyčejný, cylindrická vložka FAB, WC), počet závěsů,
+    výška kliky (dveře výchozí 1050 mm nad spodkem otvoru; okno 0 = střed křídla), samozavírač,
+    mikroventilace, dětská pojistka, výrobek (text). Strana kliky se neukládá – je vždy proti závěsům pole
+    (levé / pravé podle ČSN EN 12519, sleduje zrcadlení). Výchozí hodnoty podle šablony. **[Code]**
+6b. **Kresba:** v půdorysu se kování nekreslí (praxe ČSN 01 3420 v 1:100 i 1:50, Revit / Archicad stejně);
+    ve 3D jen v jemné podrobnosti stylu 3D pohledu a vždy v 3D náhledu editoru (klika jako rozeta + páka,
+    koule, madlo jako svislá tyč). **[Code]**
+6c. **Výpis:** sloupec Kování (text); IFC: vlastnost v Pset typu až s knihovnou kování (později).
+
 ## 2. Mřížka polí (základ 18)
 
 7. **Mřížka = strom dělení** (`panel-grid/`): uzel je buď **pole**, nebo **dělení** na sloupce / řady
@@ -111,6 +123,7 @@ Archicadu – k potvrzení uživatelem.
 
 ## 7. Fáze
 
+- Kování: data v F1, 3D v F2, info box a editor v F3, výpis v F4 (doplněno 2026-11-29).
 - **F1 jádro:** typy, mřížka polí, šablony, výplň otvoru, otvor tvaru okna, ostění a parapety v geometrii,
   příkazy, dotazy, migrace, AI scénář.
 - **F2 kresba:** půdorys ČSN ve 3 podrobnostech, popis, pohled na okno, 3D tělesa, řez.
@@ -120,7 +133,7 @@ Archicadu – k potvrzení uživatelem.
 
 ## 8. Později
 
-Střešní okno (kolmo ke střeše, základ 19), šambrány, příčky ve skle, stínění (žaluzie, rolety), kování,
+Střešní okno (kolmo ke střeše, základ 19), šambrány, příčky ve skle, stínění (žaluzie, rolety), knihovna výrobků kování,
 obložková zárubeň přes líce, lichoběžník / trojúhelník, rohové okno, vlastní 3D výplň (OBJ / GLB, AI
 skript – rozhodnutí 2), výškové kóty parapetu a nadpraží v řezu, překlad v řezu, sluneční maska okna
 (Ardit; jádro `sun/` už počítá polohu slunce), klasifikace a dokumenty u prvků.

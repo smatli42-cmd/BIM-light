@@ -1,6 +1,9 @@
 // Info box – záložka Typ okna / dveří (Ardit „Typ okna (IfcWindowType)“, katalog okna-dveře 22): pole se
 // generují z popisu parametrů příkazu windowType.update (základ 15b), každá změna = jeden příkaz (Undo).
 import {
+  HANDLE_NAMES,
+  LOCK_NAMES,
+  ROSETTE_NAMES,
   describeGrid,
   EMPTY_PROPS,
   windowInstancesOf,
@@ -37,6 +40,15 @@ export const WINDOW_LABELS: Record<string, string> = {
   leaf: 'Tloušťka křídla',
   threshold: 'Výška prahu',
   railing: 'Zábradlí – výška',
+  handle: 'Klika / madlo',
+  rosette: 'Rozeta / štít',
+  lock: 'Zámek',
+  hinges: 'Počet závěsů',
+  handleHeight: 'Výška kliky (0 = střed)',
+  closer: 'Samozavírač',
+  ventilation: 'Mikroventilace',
+  childLock: 'Dětská pojistka',
+  product: 'Výrobek kování',
 };
 
 const opts = (pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
@@ -53,7 +65,13 @@ const REVEAL_KINDS = opts([
   ['splay', 'šikmé'],
 ]);
 
+const named = (m: Readonly<Record<string, string>>) =>
+  Object.entries(m).map(([value, label]) => ({ value, label }));
+
 const OPTIONS = {
+  handle: named(HANDLE_NAMES),
+  rosette: named(ROSETTE_NAMES),
+  lock: named(LOCK_NAMES),
   high: [
     { value: 'left', label: 'vlevo' },
     { value: 'right', label: 'vpravo' },
@@ -157,6 +175,7 @@ const GROUPS: readonly [string, string[], string[] | null, 'window' | 'door' | n
   ['Parapet vnější', ['sills', 'outer'], null, 'window'],
   ['Zábradlí', [], ['railing'], 'window'],
   ['Křídlo a práh', ['door'], null, 'door'],
+  ['Kování', ['hardware'], null, null],
 ];
 
 const at = (t: WindowType, path: string[]): Obj =>

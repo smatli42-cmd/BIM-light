@@ -68,6 +68,18 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   O3 francouzské okno 2400 × 2200 se zábradlím ve 2.NP, dveře D1 vchodové, D2 vnitřní, D3 průchod; bourané
   okno a nika zůstaly prázdné.
 
+### Kování (doplněk uživatele 2026-11-29)
+
+- Data (F1): parametr typu `hardware` (`window/hardware.ts`) – klika / madlo (okenní klika, klika–klika,
+  klika–koule, madlo, posuvné madlo, mušle, bez), rozeta / štít, zámek (obyčejný, vložka FAB, WC, bez),
+  počet závěsů, výška kliky (dveře 1050), samozavírač, mikroventilace, dětská pojistka, výrobek; výchozí
+  podle šablony; příkaz `windowType.update` (hardware), dotaz `windowType.list` (hardware, hardwareText);
+  migrace 52 → 53 (kování ke stávajícím typům, sloupec Kování ve výpisu).
+- 3D (F2, `window/hardware-solids.ts`): klika s rozetou / štítem, koule, madlo, posuvné madlo, mušle –
+  ve 3D okně jen v jemné podrobnosti stylu, v náhledu editoru vždy. Klika vždy proti závěsům pole.
+- Rozhraní (F3): info box Typ › Kování (všechna pole), editor okna sekce Kování (klika, výška, souhrn).
+- Výpis (F4): sloupec Kování (text „klika–klika, rozeta, vložka FAB, 2 závěsy…“).
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,
@@ -85,6 +97,10 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 10. Editor okna je velké okno přes pracovní plochu (ne skutečný režim výkresu); Ctrl+Z v něm vrací změny typu.
 11. Rozdělit pole sloupkem: nové pole má závěsy na druhé straně (dvoukřídlé okno), příčkou stejné.
 12. Ukázkový dům nemá podkroví (2.NP je nástavba pod valbovou střechou) – francouzské okno je ve 2.NP.
+13. Kování se v půdorysu nekreslí (praxe ČSN 01 3420, Revit, Archicad); ve 3D jen v jemné podrobnosti.
+14. Strana kliky se neukládá, je vždy proti závěsům; výchozí kování podle šablony (vchodové: madlo, štít,
+    vložka FAB, 3 závěsy, samozavírač; vnitřní: klika–klika, rozeta, obyčejný zámek; OS okna: okenní klika
+    s mikroventilací). Knihovna výrobků kování a vlastnost kování v IFC později.
 
 ## Otevřené
 

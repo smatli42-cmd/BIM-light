@@ -12,6 +12,7 @@ import {
   SHAPE_NAMES,
 } from '../window/describe.ts';
 import { WINDOW_TEMPLATES } from '../window/library.ts';
+import { hardwareText } from '../window/hardware.ts';
 import { fillPlace } from '../window/place.ts';
 import type { WindowType } from '../window/types.ts';
 import { defineQuery } from './types.ts';
@@ -71,6 +72,8 @@ export function typeSummary(m: Model, t: WindowType) {
     sills: t.sills,
     door: t.door,
     railing: t.railing,
+    hardware: t.hardware,
+    hardwareText: hardwareText(t.hardware),
     props: t.props,
     operation: operationText(t),
     grid: t.grid,
@@ -84,7 +87,7 @@ export const windowTypeList = defineQuery<{ kind?: 'window' | 'door' }, unknown>
   label: 'Typy oken a dveří',
   description:
     'Typy oken a dveří v projektu: značka, název, druh, rozměr otvoru a rámu, spára, parapet, tvar, rám, ' +
-    'osazení, ostění, parapety, dveře, zábradlí, vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
+    'osazení, ostění, parapety, dveře, zábradlí, kování (hardware + text), vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
     's cestami (path pro windowType.setPanel / splitPanel), počet instancí.',
   group: 'Okno',
   params: S.object({ kind: S.enumOf(['window', 'door'], 'jen okna / dveře') }, []),
