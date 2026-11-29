@@ -4,27 +4,40 @@ Krov S4 (trám, generátor, výstupy) – vyčleněno z `docs/STAV-strechy.md` 2
 přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strechy.md`. Zadání:
 `docs/rozhodnuti-prvky-stavby.md` sekce 11 (krovy) a 15 (výměny, vikýře).
 
-## K3 – ruční kreslení prvků krovu (přehled 2026-11-29, zadání koordinátora)
-
-**Co je (nepřepisuje se):** trám = osa ze dvou 3D bodů, role → IFC, zarovnání osy, `place` (zeď, pod
-krokve), zakončení `startCut / endCut` včetně „k prvku“ (rovina líce se počítá vždy znovu – sloupek
-k vaznici sleduje její výšku), metody v půdorysu (pozednice, vaznice, sloupek, pásek, párová kleština,
-krokev), v řezu tažení s mezerníkem; kopie K1 přepojuje zakončení na kopie, skupiny K2 přenáší změny.
-
-**Co se mění:**
-1. Rovina zadání = okno (půdorys / řez), metody nesou povolené roviny; nepovolená je zašedlá s vysvětlením.
-   V řezu: tažení (v rovině řezu), vaznice / pozednice / obecný trám **klikem jako průřez** (kolmo k řezu,
-   délka z info boxu), pásek „sloupek + vaznice“ klikem, kleštiny tažením mezi krokvemi = párová dvojice.
-2. **Automatické spoje:** konec na líci / ose jiného trámu nebo desky → zakončení „k prvku“ (jádro
-   `beam/auto-join.ts`, parametr `autoJoin` u `beam.create` a nový `beam.createInSection`).
-3. **Výměna** – nová role `trimmer` (IfcMember), `beam.trimmer` mezi dvěma krokvemi.
-4. Přichytávání: průsečík dvou hran a osy trámů v řezu, popisy os a konců v půdorysu.
-5. Kóty k hraně a ose trámu v půdorysu (odkaz obrysu `beam`) a v řezu (boky, osa, horní / spodní hrana).
-6. Schéma krovu (SVG izometrie) v info boxu nástroje Trám, klik přepne roli.
-7. **Knihovna profilů:** tvar typu trámu (obdélník dřevo, jekl, IPE, U, L), průřez v řezu, 3D, objem,
-   hmotnost, IFC profil; migrace (stávající typy = obdélník).
-
 ## Hotovo
+
+### K3 – ruční kreslení prvků krovu, 2026-11-29 (zadání koordinátora; scéna `?ukazka=krov-stolice`, výměna v `dum`)
+
+Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků krovu (body 1–5, knihovna profilů).
+- **Rovina zadání = okno** (`session/beam-place-defaults.ts`): metoda nese povolené roviny; v okně, kde nejde,
+  je ve volbě Metoda zašedlá s vysvětlením. Výchozí metoda podle role a okna: v řezu vaznice a pozednice
+  **průřezem** (klik = trám kolmo k řezu, délka a poloha na střed / před / za rovinou v info boxu), ostatní
+  **tažením** v rovině řezu; v půdorysu jako dřív + **výměna**. Pásek „sloupek + vaznice“ jde i v řezu (klik
+  sloupek, klik vaznice). Kleština tažená v řezu mezi dvěma krokvemi = párová dvojice (`beam.collarPair`).
+  Příkaz `beam.inSection` (body výkresu u, z; bez druhého bodu průřez).
+- **Automatické spoje** (`beam/auto-join.ts`): konec, který leží na líci, ose nebo uvnitř jiného trámu či
+  desky (do 3 mm), dostane zakončení „k prvku“ – v řezu vždy, v půdorysu při kreslení dvěma body
+  (`beam.create` `autoJoin`). „K prvku“ u trámu teď počítá skutečný vstup osy do tělesa (dřív nejbližší
+  nekonečná rovina líce) – pásek po zvednutí vaznice dojde k jejímu spodnímu líci, ne k prodlouženému boku.
+- **Výměna** – role `trimmer` (IfcMember MEMBER, 80/160, spodní líc), `beam.trimmer`: kolmo na první
+  krokev v místě kliku, ve výšce a zarovnání krokve, konce k lícům obou krokví.
+- **Přichytávání:** v řezu průsečík dvou hran (i s úrovní podlaží), osy trámů („osa trámu“, „konec osy“,
+  „průsečík os“); v půdorysu popisky os a konců trámu a průsečík os.
+- **Kóty k trámům:** v půdorysu odkaz obrysu `beam` (hrany 0–3 boky a čela, 4 osa; body rohy a konce osy,
+  `beam/dim-points.ts`), nástroj Kóta je najde; v řezu horní / spodní hrana a osa (`edge: axis`), boky
+  a osa (`side: axis`) – vše asociativní, zámek kóty posun odmítne.
+- **Schéma krovu** (`ui/beam-schema/BeamSchema.tsx`) nahoře v info boxu nástroje Trám: izometrie stojaté
+  stolice s popisky, aktivní role zvýrazněná, klik přepne roli (a metodu podle role).
+- **Knihovna profilů** (`beam/profile.ts`, migrace 50 → 51): typ trámu má `profile` – obdélník, jekl
+  (`rhs` t), I (`ipe` tw, tf), U (`u` tw, tf), L (`l` t); průřez = konvexní části → řez a půdorys jako
+  sjednocení (jekl s dírou), 3D z těles částí, objem a **hmotnost** (dřevo 420, ocel 7850 kg/m³) v `beam.list`
+  a výkazu (sloupec Hmotnost, Průřez „jekl 100/100/5“), IFC IfcRectangleHollow / IShape / UShape /
+  LShapeProfileDef (šikmý konec = Brep z částí). Ocel S235 se šrafou Kovy; ocelový řez se v hrubé a střední
+  podrobnosti vyčerní (`beam/csn.ts`). Vzorové profily IPE 160 / 200, jekl 100/100/5 a 120/80/5, U 120,
+  L 60×60×6 (značky O1–O6). Editor typů → Trámy: Tvar průřezu, tloušťky, náhled tvaru, plocha.
+- Testy `beam/k3-joins.test.ts`, `beam/dim-k3.test.ts`, `beam/profile.test.ts`, `section/snap-k3.test.ts`,
+  `snap/axis-snap.test.ts`, `samples/krov-k3-sample.test.ts`, IFC `ifc/src/beam.test.ts`, AI
+  `ai/scenario-k3.test.ts`, e2e `krov-k3.spec.ts`.
 
 ### Kreslení krovu v půdorysu – metody umístění podle prvku, 2026-11-28 (požadavek uživatele; scéna `?ukazka=krov-pudorys`)
 
@@ -203,6 +216,21 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
 
 ## Rozhodl Code (k potvrzení)
 
+- **K3 (2026-11-29):** spoj vzniká podle geometrie (konec do 3 mm od líce nebo uvnitř prvku), ne podle
+  značky přichycení – stejně pro myš i AI. Prvek, ve kterém leží oba konce, se nepřipojuje; při více
+  kandidátech trám před deskou, pak nejbližší líc. Osa trámu po změně cíle zůstává, těleso se protáhne
+  (jako dřív u „k prvku“). V řezu `autoJoin` výchozí zapnutý, v půdorysu ho zapíná nástroj (AI volitelně).
+- **K3 – průřez v řezu:** výchozí délka 4200 (rozteč vazeb ze zadání), na střed roviny řezu; vaznice
+  se zarovnáním „horní líc“ (klik = horní hrana). Pásek klikem v příčném řezu jde do hloubky pohledu
+  (aby byl vidět), v podélném na stranu kliku.
+- **K3 – profily:** rozměry b × h = šířka × výška typu, souřadnice profilu jako IFC (stojina U a svislé
+  rameno L na straně −X = pravý bok při pohledu od začátku); bez zaoblení (plocha IPE 160 = 1940 mm²,
+  tabulková 2009). Hustota z kategorie materiálu (Dřevo 420, Kov 7850). Nová šrafa se nepřidala (katalog šraf je
+  pevný dokument) – ocel má šrafu Kovy, vyčernění je pravidlo kresby. Výběr, přichytávání a spoje
+  pracují s obalovým kvádrem profilu.
+- **K3 – schéma:** pevný obrázek stojaté stolice (ne z modelu); nárožní / úžlabní krokev a obecný trám ve
+  schématu nejsou (volba role v seznamu pod ním).
+
 - **Pozednice na koruně zdi (2026-11-28, hlášení uživatele):** stěna připojená ke střeše končí pod
   pozednicí (obecné pravidlo v jádře, platí i pro ruční krov) – podrobně v `docs/STAV-strechy.md`.
   Scéna `krov-generator` už střechy ve 3D neskrývá (krov bez střechy ukazuje `krov-skryti`).
@@ -274,10 +302,12 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
   sdílejícími hřeben, rozteč od zvoleného bodu (ne jen rovnoměrně), vlastní průřez námětků, náhled krovu
   v okně průvodce ve 3D (teď schéma).
 
-- Krov v řezu: průsečík dvou hran jako bod přichycení, pohledové hrany stěn a střechy, zakončení
-  k rovině střechy, tesařské spoje (plátování, osedlání krokve na vaznici).
-- S4a: kóty k trámům (délka, výška konce), popis trámu v půdorysu (značka), přichytávání k trámům
-  ve 3D, napojení / ořez trámů navzájem a ke střeše, natočení kolem svislé osy myší, trám přes víc podlaží.
+- Krov v řezu: pohledové hrany stěn a střechy, tesařské spoje (plátování, osedlání krokve na vaznici).
+- S4a: popis trámu v půdorysu (značka), přichytávání k trámům ve 3D, natočení kolem svislé osy myší, trám
+  přes víc podlaží.
+- K3: krokve přerušené výměnou (výměna zatím jen leží mezi nimi), automatický spoj ke střeše (konec na
+  rovině střechy), délková kóta po ose šikmého trámu v řezu (teď vodorovná / svislá), zaoblení ocelových
+  profilů, profily HEA / HEB a lepené dřevo v knihovně, schéma krovu z modelu (3D náhled generátoru).
 
 ## Další krok
 

@@ -79,6 +79,32 @@ Značení: **[R]** = rozhodl uživatel, **(já)** = Claude podle Revitu/Archicad
 - **[R] Ručně upravený vygenerovaný prvek se zamkne:** generátor ho při další změně střechy nepřepíše, ostatní prvky se přepočítají. Zamčené prvky jsou označené a jdou vrátit generátoru. (Základ 16.)
 - Pořadí: střechy a krovy až po 3D pohledu (bez 3D se špatně kontrolují).
 
+### Ruční kreslení prvků krovu (2026-11-29)
+Zadání uživatele upravené koordinátorem (K3); stav a rozhodnutí Code v `docs/STAV-krov.md`.
+1. **Rovina zadání = okno, ve kterém kreslím** (půdorys / okno řezu), jako přesun a kopie. Nástroj nese
+   seznam povolených rovin a metod; metoda, která v okně nejde, je zašedlá s vysvětlením. V řezu nový prvek
+   leží v rovině řezu (vaznice a pozednice jdou vložit i průřezem – kolmo k řezu). Kleštiny v půdorysu
+   „krokev + protější krokev“ (párové), v řezu tažením mezi krokvemi (párová dvojice po stranách krokví).
+   **Výměna** je nová role (IfcMember): klik na dvě sousední krokve (nebo 2 body), konce k lícům krokví.
+   **Automatické spoje:** konec kresleného trámu přichycený na líc nebo osu jiného trámu či desky uloží
+   zakončení „k prvku“ (vztah, základ 24); posun / změna výšky vaznice protáhne připojené sloupky a pásky
+   (základ 25). Bez tesařských spojů. Pásek tažením v řezu i metodou „sloupek + vaznice“ (půdorys i řez).
+2. **Přichytávání** v půdorysu i řezu: osy trámů, konce os, průsečíky os, průsečík dvou hran, spolu
+   s úchyty stěn a desek.
+3. Kreslení v řezu tažením s přepínáním kreslené čáry (spodní líc / osa / horní líc) zůstává.
+4. **Kóty k trámům:** stejný nástroj kót, cíle hrana a osa trámu v půdorysu i řezu, asociativní (drží při
+   posunu), zámek kót platí.
+5. **Schéma krovu v panelu nástroje:** SVG izometrie zjednodušeného krovu s českými popisky, aktivní role
+   zvýrazněná, klik na prvek přepne roli / metodu; samostatný modul (půjde nahradit 3D náhledem generátoru),
+   barvy jen z tokenů motivu.
+
+**Musí být od začátku – knihovna profilů:** typ trámu má tvar průřezu (obdélník – dřevo, jekl – uzavřený
+obdélníkový, IPE, U, L) s rozměry; průřez v řezu podle ČSN (šrafa / vyčernění oceli přes funkci grafiky,
+žádné pevné mm ani barvy), obrys v půdorysu, těleso ve 3D, objem a hmotnost do výkazu, IFC profil
+(IfcRectangleProfileDef / IfcRectangleHollowProfileDef / IfcIShapeProfileDef / IfcUShapeProfileDef /
+IfcLShapeProfileDef). Editor typů Trámy: tvar a rozměry, vzorové profily v knihovně (rozměry podle norem).
+Migrace: stávající typy = obdélník dřevo. Grafika krovu podle ČSN a už rozhodnutého (scéna `krov-csn`).
+
 ## 12. Terén a zemní práce
 
 - Vzor: Revit (toposurface / toposolid / building pad) – výkopy jen porovnáním povrchů a triky; Archicad – terén jako síť (mesh), výkopy ořezy těles, samostatný nástroj na zemní práce nemá. Pořádně to umí až inženýrské programy (Civil 3D apod.).
