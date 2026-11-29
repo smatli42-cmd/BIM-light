@@ -140,7 +140,22 @@ export function serializeProject(model: Model): string {
 }
 
 export type LoadResult =
-  { readonly ok: true; readonly model: Model } | { readonly ok: false; readonly error: string };
+  | { readonly ok: true; readonly model: Model; readonly migratedFrom?: number }
+  | { readonly ok: false; readonly error: string };
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Kontrola tvaru po migraci (sekce 17a): bez ní se výsledek nepoužije. */
+function shapeProblem(m: Record<string, unknown>): string | null {
+  const project = m['project'];
+  if (!isRecord(project) || typeof project['id'] !== 'string' || typeof project['name'] !== 'string')
+    return 'chybí údaje projektu';
+  for (const part of ['buildings', 'storeys', 'elements', 'views', 'wallTypes'])
+    if (part in m && !isRecord(m[part])) return `poškozená část „${part}“`;
+  if (!isRecord(m['views']) || Object.keys(m['views']).length === 0) return 'projekt nemá žádný pohled';
+  return null;
+}
 
 export function parseProject(text: string, migrations: Migrations = PROJECT_MIGRATIONS): LoadResult {
   let raw: unknown;
@@ -157,9 +172,22 @@ export function parseProject(text: string, migrations: Migrations = PROJECT_MIGR
     return { ok: false, error: 'Soubor není projekt BIM-light' };
   }
   const { format: _format, ...body } = raw as Record<string, unknown>;
-  const result = migrate(body, SCHEMA_VERSION, migrations);
+  let result: ReturnType<typeof migrate>;
+  try {
+    // Migrace běží nad kopií z JSON.parse: původní text (soubor, verze v úložišti) se nemění.
+    result = migrate(body, SCHEMA_VERSION, migrations);
+  } catch (e) {
+    return {
+      ok: false,
+      error: `Převod na novou verzi selhal (${e instanceof Error ? e.message : String(e)})`,
+    };
+  }
   if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, model: result.data as unknown as Model };
+  const problem = shapeProblem(result.data);
+  if (problem) return { ok: false, error: `Soubor je poškozený (${problem})` };
+  const from = result.applied[0];
+  const model = result.data as unknown as Model;
+  return from === undefined ? { ok: true, model } : { ok: true, model, migratedFrom: from };
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

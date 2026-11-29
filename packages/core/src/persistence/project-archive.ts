@@ -1,0 +1,164 @@
+// Verze projektu v úložišti (sekce 17a): atomický zápis (nová verze vedle staré, ověření přečtením zpět,
+// teprve pak přepnutí ukazatele), posledních N průběžných verzí, při poškozené poslední verzi předchozí,
+// hlídání místa a trvalé úložiště. Ruční (datované) verze se nemažou.
+import type { Model } from '../model/types.ts';
+import {
+  isQuotaError,
+  type ArchiveMeta,
+  type ArchiveStore,
+  type ArchiveVersionInfo,
+  type VersionKind,
+} from './archive.ts';
+import { parseProject, serializeProject } from './project-file.ts';
+
+/** Kolik průběžných verzí se drží (sekce 17a: výchozí 20). */
+export const AUTO_VERSIONS = 20;
+
+export interface SaveVersionInput {
+  readonly model: Model;
+  readonly kind: VersionKind;
+  /** Změny neuložené do souboru (obnova po pádu). */
+  readonly dirty: boolean;
+  /** Text verze; bez něj se model serializuje (u otevřeného souboru se drží původní text). */
+  readonly text?: string | undefined;
+  readonly fileName?: string | undefined;
+  readonly sample?: string | undefined;
+  readonly label?: string | undefined;
+  /** Verze schématu textu, když se liší od modelu (původní text před migrací). */
+  readonly schemaVersion?: number | undefined;
+}
+
+export type SaveVersionResult =
+  | { readonly ok: true; readonly versionId: string }
+  | { readonly ok: false; readonly error: string; readonly quota: boolean };
+
+export type LoadVersionResult =
+  | {
+      readonly ok: true;
+      readonly model: Model;
+      readonly version: ArchiveVersionInfo;
+      /** Otevřela se starší verze, protože novější byly poškozené. */
+      readonly fallback: boolean;
+      readonly migratedFrom?: number | undefined;
+    }
+  | { readonly ok: false; readonly error: string };
+
+const newest = (a: ArchiveVersionInfo, b: ArchiveVersionInfo) =>
+  b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
+
+const why = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+export class ProjectArchive {
+  private seq = 0;
+  private persistAsked = false;
+  /** Výsledek žádosti o trvalé úložiště (undefined = ještě se nežádalo). */
+  persisted: boolean | undefined;
+
+  constructor(
+    readonly store: ArchiveStore,
+    private readonly now: () => Date,
+    readonly keep = AUTO_VERSIONS,
+  ) {}
+
+  /** Projekty v úložišti od naposledy změněného. */
+  async projects(): Promise<ArchiveMeta[]> {
+    return (await this.store.listMeta()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  /** Projekty s neuloženou prací (nabídka obnovy po pádu), od nejnovějšího. */
+  async recoverable(): Promise<ArchiveMeta[]> {
+    return (await this.projects()).filter((m) => m.dirty && m.head !== null);
+  }
+
+  /** Verze projektu od nejnovější. */
+  async versions(key: string): Promise<ArchiveVersionInfo[]> {
+    return (await this.store.listVersions(key)).sort(newest);
+  }
+
+  /** Uloží novou verzi atomicky; při chybě zůstane ukazatel na staré dobré verzi. */
+  async save(input: SaveVersionInput): Promise<SaveVersionResult> {
+    const text = input.text ?? serializeProject(input.model);
+    const key = input.model.project.id;
+    const space = await this.store.estimate().catch(() => undefined);
+    if (space && space.quota - space.usage < text.length * 2)
+      return { ok: false, quota: true, error: 'V úložišti prohlížeče dochází místo' };
+    await this.askPersist();
+    const at = this.now();
+    const id = `${key}:${at.getTime()}:${String(++this.seq).padStart(6, '0')}`;
+    const version = {
+      id,
+      key,
+      createdAt: at.toISOString(),
+      kind: input.kind,
+      schemaVersion: input.schemaVersion ?? input.model.schemaVersion,
+      size: text.length,
+      text,
+      ...(input.label ? { label: input.label } : {}),
+    };
+    try {
+      await this.store.putVersion(version);
+      const back = await this.store.getVersion(id);
+      if (back?.text !== text) throw new Error('verze se po zápisu nepřečetla stejná');
+    } catch (e) {
+      await this.store.removeVersion(id).catch(() => undefined);
+      return { ok: false, quota: isQuotaError(e), error: `Uložení do prohlížeče selhalo: ${why(e)}` };
+    }
+    const prev = await this.store.getMeta(key);
+    const fileName = input.fileName ?? prev?.fileName;
+    const sample = input.sample ?? prev?.sample;
+    await this.store.putMeta({
+      key,
+      name: input.model.project.name,
+      head: id,
+      updatedAt: version.createdAt,
+      dirty: input.dirty,
+      ...(fileName ? { fileName } : {}),
+      ...(sample ? { sample } : {}),
+    });
+    await this.prune(key, this.keep);
+    return { ok: true, versionId: id };
+  }
+
+  /** Smaže starší průběžné verze nad `keep`; ruční verze a ukazatel zůstanou. */
+  async prune(key: string, keep: number): Promise<number> {
+    const head = (await this.store.getMeta(key))?.head;
+    const autos = (await this.versions(key)).filter((v) => v.kind !== 'manual' && v.id !== head);
+    const drop = autos.slice(Math.max(0, keep - 1));
+    for (const v of drop) await this.store.removeVersion(v.id);
+    return drop.length;
+  }
+
+  /** Otevře poslední verzi; poškozená → předchozí (hláška řekne, která verze se otevřela). */
+  async loadLatest(key: string): Promise<LoadVersionResult> {
+    const head = (await this.store.getMeta(key))?.head;
+    const all = await this.versions(key);
+    const order = [...all.filter((v) => v.id === head), ...all.filter((v) => v.id !== head)];
+    for (const v of order) {
+      const r = await this.load(v.id);
+      if (r.ok) return { ...r, fallback: v.id !== head };
+    }
+    return { ok: false, error: 'V prohlížeči není žádná čitelná verze projektu' };
+  }
+
+  /** Otevře konkrétní verzi (projde migracemi nad kopií; uložený text se nemění). */
+  async load(id: string): Promise<LoadVersionResult> {
+    const v = await this.store.getVersion(id).catch(() => undefined);
+    if (!v) return { ok: false, error: 'Verze neexistuje' };
+    const r = parseProject(v.text);
+    if (!r.ok) return r;
+    const { text: _text, ...version } = v;
+    return { ok: true, model: r.model, version, fallback: false, migratedFrom: r.migratedFrom };
+  }
+
+  /** Označí projekt jako uložený / neuložený do souboru (bez nové verze). */
+  async setDirty(key: string, dirty: boolean) {
+    const m = await this.store.getMeta(key);
+    if (m && m.dirty !== dirty) await this.store.putMeta({ ...m, dirty });
+  }
+
+  private async askPersist() {
+    if (this.persistAsked) return;
+    this.persistAsked = true;
+    this.persisted = await this.store.persist().catch(() => false);
+  }
+}
