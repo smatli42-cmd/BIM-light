@@ -60,7 +60,10 @@ describe('pokyn uživatele 2026-11-26: scéna Krov S4a (stávající krov se sto
     const m = build('dum');
     const beams = allBeams(m);
     expect(Object.keys(m.roofFrames)).toHaveLength(1);
-    expect(beams.every((b) => b.generator && !b.generator.locked)).toBe(true);
+    // Výměna mezi krokvemi (K3) je ruční prvek, ostatní z generátoru.
+    expect(count(beams, (b) => b.role === 'trimmer')).toBe(1);
+    const gen = beams.filter((b) => b.role !== 'trimmer');
+    expect(gen.every((b) => b.generator && !b.generator.locked)).toBe(true);
     expect(count(beams, (b) => b.role === 'purlin')).toBe(1);
     expect(count(beams, (b) => b.role === 'hip')).toBe(4);
     expect(count(beams, (b) => b.role === 'wallplate')).toBe(4);

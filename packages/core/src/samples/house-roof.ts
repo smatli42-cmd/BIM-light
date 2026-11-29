@@ -1,9 +1,10 @@
 // Střecha ukázkového domu (rozhodnutí 11, S1): valbová 35° nad 2.NP, referenční čára = vnější líc obvodové
 // zdi 465 ve výšce 3000 nad podlahou 2.NP (vršek zdí), přesah 500 mm; obvodové zdi 2.NP připojené ke střeše;
-// krov z generátoru (S4b); nárožní krokve jako skupina prvků.
+// krov z generátoru (S4b); nárožní krokve jako skupina prvků; výměna mezi krokvemi (K3).
 import { vec } from '../geometry/index.ts';
 import { endJoinInfo } from '../junction/join-style.ts';
 import type { SampleContext } from './types.ts';
+import type { Beam } from '../beam/types.ts';
 
 export function houseRoof(c: SampleContext, w: number, h: number) {
   const upper = Object.values(c.model.storeys).find((st) => st.name === '2.NP');
@@ -38,4 +39,27 @@ export function houseRoof(c: SampleContext, w: number, h: number) {
     .filter((e) => e.category === 'beam' && e.role === 'hip')
     .map((e) => e.id);
   if (hips.length) c.run('group.create', { memberIds: hips, name: 'Nároží N1' });
+  trimmer(c);
+}
+
+/** K3: výměna mezi dvěma sousedními krokvemi uprostřed nejdelší roviny (místo pro střešní okno). */
+function trimmer(c: SampleContext) {
+  const rafters = Object.values(c.model.elements).filter(
+    (e): e is Beam => e.category === 'beam' && e.role === 'rafter',
+  );
+  const len = (b: Beam) => Math.hypot(b.end.x - b.start.x, b.end.y - b.start.y);
+  const longest = Math.max(...rafters.map(len));
+  const full = rafters.filter((b) => len(b) > longest - 1);
+  const d = (b: Beam) => ({ x: (b.end.x - b.start.x) / len(b), y: (b.end.y - b.start.y) / len(b) });
+  const first = full[0];
+  if (!first) return;
+  const dir = d(first);
+  const across = (b: Beam) => -dir.y * b.start.x + dir.x * b.start.y;
+  const row = full
+    .filter((b) => d(b).x * dir.x + d(b).y * dir.y > 0.999)
+    .sort((a, b) => across(a) - across(b));
+  const [a, b] = [row[Math.floor(row.length / 2) - 1], row[Math.floor(row.length / 2)]];
+  if (!a || !b) return;
+  const at = { x: a.start.x + (a.end.x - a.start.x) * 0.45, y: a.start.y + (a.end.y - a.start.y) * 0.45 };
+  c.run('beam.trimmer', { rafterIds: [a.id, b.id], at });
 }
