@@ -7,6 +7,23 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Hotovo
 
+### Domovské podlaží střechy, 2026-11-29 (připomínka uživatele; scéna `?ukazka=strecha-podlazi`)
+
+- **Příkaz `roof.setStorey`** {roofIds, storeyId, keepElevation?} s Undo (Revit Base Level + Base Offset,
+  Archicad Home Story): výchozí střecha zůstane ve stejné absolutní výšce a přepočte se „Ref. čára nad
+  podlahou podlaží“ (`refOffset`); `keepElevation: false` = odsazení zůstane a střecha se posune s podlažím.
+- **Vazby:** stěny připojené ke střeše (vazba `roofAttach`, ne souřadnice) mají vršek beze změny; krov
+  generátoru drží výšku kleštin (zadanou nad podlažím střechy se posune o rozdíl podlaží), trámy se
+  přegenerují a patří novému podlaží; ruční trámy „pod krokvemi“ sledují rovinu jako dřív. **Oprava, kterou
+  test chytil:** pozednice generátoru hledala štíty (konec o vnitřní líc) jen mezi stěnami podlaží střechy –
+  po přesunu střechy do podkroví by pozednice přejela štít. Nově rozhoduje jen výška stěny
+  (`plateEnd` se `storeyId` null, `wall-roof/plate-ends.ts`). Kóty a výškové kóty střechu neodkazují,
+  popisy skladby patří řezu – nic se nepřesouvá. Půdorys kreslí střechu v novém podlaží (jako dřív jen
+  v domovském), řez a 3D jsou beze změny (stejná absolutní geometrie).
+- Střechu ve skupině nejde přesunout samotnou (chyba s důvodem). Dotaz `roof.list` vrací i `storeyName`.
+- **Info box střechy › Geometrie:** „Domovské podlaží“ (seznam podlaží) a „Při změně zachovat odsazení“.
+- Testy `commands/roof/storey.test.ts`, AI `ai/scenario-roof-storey.test.ts`, e2e `strecha-podlazi.spec.ts`.
+
 ### Střecha ve 3D, pozednice na koruně zdi, odpojení vršku, 2026-11-28 (hlášení uživatele; scéna `?ukazka=strechy-pozednice`)
 
 - **„Ve 3D nejsou vidět střechy“:** scéna `krov-generator` měla ve 3D pohledu záměrně vypnutou vrstvu
@@ -183,6 +200,12 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Rozhodl Code (k potvrzení)
 
+- **Domovské podlaží (2026-11-29):** výchozí chování jako Archicad – změna podlaží drží absolutní výšku
+  (přepočte odsazení); Revit naopak drží Base Offset a prvek se posune – to je volba „Při změně zachovat
+  odsazení“ (v info boxu se nepamatuje, vždy začne nezaškrtnutá). Výška kleštin krovu se chová stejně
+  jako střecha. Střecha ve skupině se samostatně nepřesouvá (Revit to mimo úpravu skupiny také nedovolí).
+  Pozednice generátoru končí o štít z kteréhokoli podlaží, když ho výškou protíná.
+
 - **Pozednice a vršek stěny (2026-11-28):** zarážkou je každý vodorovný trám, jehož půdorys zasahuje do
   připojené stěny a spodní líc je nad spodkem stěny a pod vrškem, který by stěna jinak měla. Trám podél
   stěny (do 15°) ořízne celou tloušťku, trám napříč jen svou šířku. Šikmé a svislé trámy (krokve, sloupky)
@@ -247,6 +270,9 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 - **Sklon 1–85°, přesah 0–3000 mm**; aspoň jedna hrana musí mít sklon.
 
 ## Otevřené
+
+- Změna domovského podlaží zatím jen u střechy; desky, trámy, stěny a místnosti ji nemají (stejný nedostatek –
+  řešit obecně jako `element.setStorey` se stejnou volbou zachovat výšku / odsazení).
 
 - Pozednice: zarážka bere trám jako celek (vodorovný kvádr); pozednice kratší než stěna uprostřed délky
   (díra v půdorysu stěny) – zbytek stěny kolem se počítá jako obrys bez díry. Ruční „oříznout k prvku“

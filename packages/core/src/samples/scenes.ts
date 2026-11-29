@@ -19,8 +19,10 @@ import { MOVE_COPY_SCENE } from './scenes-presun.ts';
 import { GROUP_SCENE } from './scenes-skupiny.ts';
 import { EXTEND_TRIM, TRIM_CORNER } from './scenes-upravy.ts';
 import { JOIN_STYLE_SCENE } from './scenes-napojeni.ts';
+import { ROOF_STOREY_SCENE } from './scenes-strecha-podlazi.ts';
 
 export const SCENES: readonly Sample[] = [
+  ROOF_STOREY_SCENE,
   JOIN_STYLE_SCENE,
   TRIM_CORNER,
   GROUP_SCENE,

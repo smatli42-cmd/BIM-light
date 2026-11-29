@@ -165,6 +165,16 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
 - Testy: `core/src/view/hidden.test.ts`, `view3d/reveal.test.ts`, AI scénář ve `scenario-view3d.test.ts`,
   e2e `skryti-pohled.spec.ts` (oprava paměti napřed jako padající test); scéna `?ukazka=skryti-pohled&3d`.
 
+## Hotovo (oprava – Del ve 3D, 2026-11-29, připomínka uživatele „vyberu střechu ve 3D a Del ji nesmaže“)
+
+- Když 3D okno nahradí jediné okno půdorysu (Obsah › 3D), plátno půdorysu s obsluhou kláves neběží – Del,
+  Backspace ani Ctrl+Z ve 3D nic nedělaly (ve dvou oknech vedle sebe fungovaly přes půdorys). Nově je zpracuje
+  3D okno samo společnou funkcí `editKey` (`interaction/keyboard.ts`): Del / Backspace = `selection.delete`
+  s výběrem (stěny, desky, střechy, trámy, skupiny…; v režimu úprav skupiny vyloučí prvek jako v půdorysu),
+  Ctrl+Z / Ctrl+Y = Zpět / Znovu.
+- E2E `nahled-3d-smazat.spec.ts` (napřed padal): okna vedle sebe i 3D místo jediného okna – trám, střecha,
+  deska, stěna, skupina; Ctrl+Z vrátí. Scéna `?ukazka=strecha-podlazi`.
+
 ## Co zkusit
 
 - `?ukazka=krov-skryti&3d` → klik do 3D okna, panel Vrstvy (3D) › oko u Střechy; vyber krokev ve 3D a Alt+H;
