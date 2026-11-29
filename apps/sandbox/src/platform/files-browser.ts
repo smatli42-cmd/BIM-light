@@ -1,0 +1,112 @@
+// Soubor projektu v prohlížeči (sekce 17, rozhraní ProjectFiles z jádra). Chrome / Edge: File System Access API
+// (soubor se přepíše na místě; createWritable zapisuje do dočasného souboru a nahradí ho až při zavření).
+// Jinde: výběr souboru <input type=file> a stažení. Odkaz na soubor se pamatuje v IndexedDB (Poslední projekty).
+import { PROJECT_EXTENSION, type FileRef, type ProjectFiles } from '@bim-light/core';
+import { STORES, tx } from './idb.ts';
+
+interface Handle {
+  readonly name: string;
+  getFile(): Promise<File>;
+  createWritable(): Promise<{ write(t: string): Promise<void>; close(): Promise<void> }>;
+  queryPermission?(o: { mode: 'readwrite' }): Promise<PermissionState>;
+  requestPermission?(o: { mode: 'readwrite' }): Promise<PermissionState>;
+}
+
+export interface BrowserFileRef extends FileRef {
+  readonly handle?: Handle;
+}
+
+const TYPES = [{ description: 'Projekt BIM-light', accept: { 'application/json': [PROJECT_EXTENSION] } }];
+
+interface Pickers {
+  showOpenFilePicker?(o: unknown): Promise<Handle[]>;
+  showSaveFilePicker?(o: unknown): Promise<Handle>;
+}
+const pickers = () => window as unknown as Pickers;
+
+/** Souborové API je k dispozici (Chrome, Edge). */
+export const hasFileAccess = () =>
+  typeof pickers().showOpenFilePicker === 'function' && typeof pickers().showSaveFilePicker === 'function';
+
+const cancelled = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Výběr souboru bez souborového API; zrušení dialogu = null. */
+function pickWithInput(): Promise<File | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = `${PROJECT_EXTENSION},application/json`;
+    input.dataset['testid'] = 'project-file-input';
+    input.style.display = 'none';
+    input.addEventListener('change', () => (resolve(input.files?.[0] ?? null), input.remove()));
+    input.addEventListener('cancel', () => (resolve(null), input.remove()));
+    document.body.append(input);
+    input.click();
+  });
+}
+
+async function writeHandle(h: Handle, text: string) {
+  if (h.queryPermission && (await h.queryPermission({ mode: 'readwrite' })) !== 'granted') {
+    const p = await h.requestPermission?.({ mode: 'readwrite' });
+    if (p !== 'granted') throw new Error('prohlížeč nepovolil zápis do souboru');
+  }
+  const w = await h.createWritable();
+  await w.write(text);
+  await w.close();
+}
+
+export const browserFiles: ProjectFiles = {
+  async open() {
+    if (hasFileAccess()) {
+      try {
+        const [h] = (await pickers().showOpenFilePicker?.({ types: TYPES })) ?? [];
+        if (!h) return null;
+        const ref: BrowserFileRef = { name: h.name, writable: true, handle: h };
+        return { ref, text: await (await h.getFile()).text() };
+      } catch (e) {
+        if (cancelled(e)) return null;
+        throw e;
+      }
+    }
+    const file = await pickWithInput();
+    return file ? { ref: { name: file.name, writable: false }, text: await file.text() } : null;
+  },
+  async save(ref, text) {
+    const h = (ref as BrowserFileRef).handle;
+    if (h) await writeHandle(h, text);
+    else download(ref.name, text);
+    return ref;
+  },
+  async saveAs(suggestedName, text) {
+    if (!hasFileAccess()) {
+      download(suggestedName, text);
+      return { name: suggestedName, writable: false };
+    }
+    try {
+      const h = await pickers().showSaveFilePicker?.({ suggestedName, types: TYPES });
+      if (!h) return null;
+      await writeHandle(h, text);
+      const ref: BrowserFileRef = { name: h.name, writable: true, handle: h };
+      return ref;
+    } catch (e) {
+      if (cancelled(e)) return null;
+      throw e;
+    }
+  },
+  async remember(key, ref) {
+    const { name, writable, handle } = ref as BrowserFileRef;
+    await tx(STORES.handles, 'readwrite', (s) => s.put({ name, writable, handle }, key));
+  },
+  async recall(key) {
+    return (await tx(STORES.handles, 'readonly', (s) => s.get(key))) as BrowserFileRef | undefined;
+  },
+};

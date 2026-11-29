@@ -1,0 +1,74 @@
+// Tenká obálka IndexedDB s Promise (základ 13: jen platforma sahá na API prohlížeče). Databáze projektů je
+// oddělená od nastavení rozhraní (localStorage), takže Obnovit rozhraní projekty nikdy nesmaže (sekce 17a).
+
+export const DB_NAME = 'bim-light-projekty';
+const DB_VERSION = 1;
+export const STORES = { meta: 'projekty', versions: 'verze', handles: 'soubory' } as const;
+type StoreName = (typeof STORES)[keyof typeof STORES];
+
+let opening: Promise<IDBDatabase> | null = null;
+
+const done = <T>(req: IDBRequest<T>) =>
+  new Promise<T>((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error('IndexedDB: chyba'));
+  });
+
+function upgrade(db: IDBDatabase) {
+  if (!db.objectStoreNames.contains(STORES.meta)) db.createObjectStore(STORES.meta, { keyPath: 'key' });
+  if (!db.objectStoreNames.contains(STORES.versions)) {
+    const v = db.createObjectStore(STORES.versions, { keyPath: 'id' });
+    v.createIndex('key', 'key');
+  }
+  if (!db.objectStoreNames.contains(STORES.handles)) db.createObjectStore(STORES.handles);
+}
+
+export function openDb(): Promise<IDBDatabase> {
+  if (typeof indexedDB === 'undefined') return Promise.reject(new Error('Prohlížeč nemá IndexedDB'));
+  opening ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => upgrade(req.result);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error('IndexedDB se nepodařilo otevřít'));
+    req.onblocked = () => reject(new Error('IndexedDB je zablokovaná jinou záložkou'));
+  }).catch((e: unknown) => {
+    opening = null;
+    throw e;
+  });
+  return opening;
+}
+
+/** Jedna transakce nad jedním úložištěm; zápis je hotový až po `complete` transakce. */
+export async function tx<T>(
+  store: StoreName,
+  mode: IDBTransactionMode,
+  run: (s: IDBObjectStore) => IDBRequest<T> | undefined,
+): Promise<T | undefined> {
+  const db = await openDb();
+  return new Promise<T | undefined>((resolve, reject) => {
+    const t = db.transaction(store, mode);
+    const req = run(t.objectStore(store));
+    let result: T | undefined;
+    if (req) void done(req).then((r) => (result = r), reject);
+    t.oncomplete = () => resolve(result);
+    t.onerror = () => reject(t.error ?? new Error('IndexedDB: transakce selhala'));
+    t.onabort = () => reject(t.error ?? new Error('IndexedDB: transakce přerušena'));
+  });
+}
+
+/** Smaže záznamy podle indexu (všechny verze projektu). */
+export async function deleteByIndex(store: StoreName, index: string, value: IDBValidKey) {
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const t = db.transaction(store, 'readwrite');
+    const req = t.objectStore(store).index(index).openCursor(IDBKeyRange.only(value));
+    req.onsuccess = () => {
+      const c = req.result;
+      if (!c) return;
+      c.delete();
+      c.continue();
+    };
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error ?? new Error('IndexedDB: mazání selhalo'));
+  });
+}
