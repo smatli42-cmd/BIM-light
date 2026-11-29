@@ -7,7 +7,7 @@ import type { Model, Status } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { S } from '../schema.ts';
-import { defineCommand, fail } from '../types.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { newBeam } from './place.ts';
 import { DEFAULT_BEAM_TYPE } from '../../beam/library.ts';
 import { beamOf } from './shared.ts';
@@ -124,36 +124,51 @@ export const beamCollarPair = defineCommand<{
   ),
   run(model, p, ctx) {
     const [a, b] = p.rafterIds.map((id) => beamOf(model, id)) as [Beam, Beam];
-    const e = model.storeys[a.storeyId]?.elevation ?? 0;
-    const [pa, pb] = [atHeight(model, a, p.z + e), atHeight(model, b, p.z + e)];
-    if (!pa || !pb) fail('invalid', 'Ve výšce kleštiny nejsou obě krokve');
-    const len = Math.hypot(pb.x - pa.x, pb.y - pa.y);
-    if (len < 100) fail('invalid', 'Krokve jsou v této výšce u sebe');
-    const n = { x: -(pb.y - pa.y) / len, y: (pb.x - pa.x) / len };
-    const base = {
-      storeyId: a.storeyId,
-      role: 'collar' as const,
-      ...(p.typeId && { typeId: p.typeId }),
-      ...(p.status && { status: p.status }),
-    };
-    const ct = model.beamTypes[p.typeId ?? DEFAULT_BEAM_TYPE.collar];
-    const off = beamSection(model, a).width / 2 + (ct?.width ?? 60) / 2;
-    const pair = [1, -1].map((k) => {
-      const q = (v: { x: number; y: number }): BeamPoint => ({
-        x: r1(v.x + n.x * off * k),
-        y: r1(v.y + n.y * off * k),
-        z: p.z,
-      });
-      return newBeam(
-        model,
-        ctx,
-        { ...base, start: q(pa), end: q(pb) },
-        {
-          startCut: { kind: 'element', elementId: a.id, side: 'far' },
-          endCut: { kind: 'element', elementId: b.id, side: 'far' },
-        },
-      );
-    });
+    const pair = collarPairBeams(model, ctx, a, b, p.z, p);
     return { model: putElements(model, pair), created: pair.map((c) => c.id) };
   },
 });
+
+/**
+ * Dvě fošny kleštiny po obou stranách krokví a, b ve výšce osy z (nad podlažím krokve a), konce zakončené
+ * k vzdálenějšímu líci krokví (vztah). Společné pro klik v půdorysu i tažení v řezu.
+ */
+export function collarPairBeams(
+  model: Model,
+  ctx: CommandContext,
+  a: Beam,
+  b: Beam,
+  z: number,
+  o: { typeId?: string; status?: Status } = {},
+): Beam[] {
+  const e = model.storeys[a.storeyId]?.elevation ?? 0;
+  const [pa, pb] = [atHeight(model, a, z + e), atHeight(model, b, z + e)];
+  if (!pa || !pb) fail('invalid', 'Ve výšce kleštiny nejsou obě krokve');
+  const len = Math.hypot(pb.x - pa.x, pb.y - pa.y);
+  if (len < 100) fail('invalid', 'Krokve jsou v této výšce u sebe');
+  const n = { x: -(pb.y - pa.y) / len, y: (pb.x - pa.x) / len };
+  const base = {
+    storeyId: a.storeyId,
+    role: 'collar' as const,
+    ...(o.typeId && { typeId: o.typeId }),
+    ...(o.status && { status: o.status }),
+  };
+  const ct = model.beamTypes[o.typeId ?? DEFAULT_BEAM_TYPE.collar];
+  const off = beamSection(model, a).width / 2 + (ct?.width ?? 60) / 2;
+  return [1, -1].map((k) => {
+    const q = (v: { x: number; y: number }): BeamPoint => ({
+      x: r1(v.x + n.x * off * k),
+      y: r1(v.y + n.y * off * k),
+      z,
+    });
+    return newBeam(
+      model,
+      ctx,
+      { ...base, start: q(pa), end: q(pb) },
+      {
+        startCut: { kind: 'element', elementId: a.id, side: 'far' },
+        endCut: { kind: 'element', elementId: b.id, side: 'far' },
+      },
+    );
+  });
+}

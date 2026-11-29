@@ -1,5 +1,6 @@
 // Příkaz: nový trám (S4a). Osa ze dvou 3D bodů (z nad úrovní podlaží, základ 12), typ = průřez + materiál;
 // bez typu se vezme výchozí průřez role (krokev 80/160, vaznice 160/200…).
+import { autoJoinCuts } from '../../beam/auto-join.ts';
 import { DEFAULT_BEAM_TYPE } from '../../beam/library.ts';
 import {
   BEAM_IFC,
@@ -40,6 +41,8 @@ export interface BeamCreateParams {
   endCut?: BeamEndCut;
   /** Vaznice pod krokvemi: horní líc na spodním líci nosné vrstvy střechy (vztah). */
   underRoof?: string;
+  /** Konce na líci / ose jiného trámu nebo desky se k němu připojí (zakončení „k prvku“, K3). */
+  autoJoin?: boolean;
 }
 
 export const beamCreate = defineCommand<BeamCreateParams>({
@@ -52,7 +55,9 @@ export const beamCreate = defineCommand<BeamCreateParams>({
     'rotation = natočení průřezu kolem osy (°), vAlign / hAlign = kde leží osa v průřezu (výchozí střed). ' +
     'status = stávající / bourání / nový (zaměřený krov = existing). startCut / endCut = zakončení konců ' +
     '(square = kolmo, vertical = svisle, horizontal = vodorovně, angle + angle °, element + elementId trámu / desky). ' +
-    'underRoof = id střechy: vaznice pod krokvemi (z se spočítá z roviny střechy a sleduje ji).',
+    'underRoof = id střechy: vaznice pod krokvemi (z se spočítá z roviny střechy a sleduje ji). ' +
+    'autoJoin = konec, který leží na líci, ose nebo uvnitř jiného trámu či desky, se k němu připojí ' +
+    '(zakončení element – posun / změna výšky prvku konec protáhne); jako při kreslení myší.',
   group: 'Krov',
   icon: 'beam',
   shortcut: 'J',
@@ -73,6 +78,7 @@ export const beamCreate = defineCommand<BeamCreateParams>({
         type: 'string',
         description: 'id střechy: horní líc pod krokvemi (výška se spočítá a sleduje střechu)',
       },
+      autoJoin: { type: 'boolean', description: 'připojit konce k prvkům, na kterých leží' },
     },
     ['storeyId', 'start', 'end'],
   ),
@@ -98,7 +104,9 @@ export const beamCreate = defineCommand<BeamCreateParams>({
       vAlign: p.vAlign ?? 'center',
       hAlign: p.hAlign ?? 'center',
     };
+    const auto = p.autoJoin ? autoJoinCuts(model, beam) : {};
     const cuts = {
+      ...auto,
       ...(p.startCut && { startCut: checkCut(model, beam, p.startCut) }),
       ...(p.endCut && { endCut: checkCut(model, beam, p.endCut) }),
     };

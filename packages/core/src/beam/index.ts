@@ -9,3 +9,4 @@ export * from './pick.ts';
 export * from './section-points.ts';
 export * from './storey-check.ts';
 export * from './place.ts';
+export * from './auto-join.ts';

@@ -74,8 +74,8 @@ export interface BeamSolid {
   readonly axis: { readonly a: Vec3; readonly b: Vec3 };
 }
 
-/** Kvádr trámu bez zakončení (pro řez „k prvku“ jiného trámu). */
-function squareBox(model: Model, b: Beam, ext = 0): Vec3[][] {
+/** Kvádr trámu bez zakončení (pro řez „k prvku“ jiného trámu, automatické spoje). */
+export function squareBox(model: Model, b: Beam, ext = 0): Vec3[][] {
   const axis = beamAxis(model, b);
   const { width, height } = beamSection(model, b);
   const f = beamFrame(axis.a, axis.b, b.rotation);

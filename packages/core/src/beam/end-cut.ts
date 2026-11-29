@@ -13,14 +13,52 @@ export interface CutFrame {
   readonly left: Vec3;
 }
 
-/** Roviny stěn kvádru (body + normály) – „k prvku“ se ořízne k nejbližší z nich. */
-export function facePlanes(faces: readonly (readonly Vec3[])[]): Plane[] {
-  return faces.flatMap((f) => {
-    const [a, b, c] = f;
-    if (!a || !b || !c) return [];
-    const n = cross3(sub3(b, a), sub3(c, a));
-    return len3(n) > 1e-9 ? [{ p: a, n: norm3(n) }] : [];
+/** Roviny líců prvku; `closed` = uzavřené konvexní těleso (trám), normály ven. */
+export type ElementPlanes = Plane[] & { closed?: boolean };
+
+/** Roviny stěn kvádru (body + normály ven) – „k prvku“ se ořízne k líci, kterým osa do kvádru vstoupí. */
+export function facePlanes(faces: readonly (readonly Vec3[])[]): ElementPlanes {
+  const pts = faces.flat();
+  const c = mul3(
+    pts.reduce((s, q) => add3(s, q), { x: 0, y: 0, z: 0 }),
+    1 / (pts.length || 1),
+  );
+  const out: ElementPlanes = faces.flatMap((f) => {
+    const [a, b, d] = f;
+    if (!a || !b || !d) return [];
+    const n = cross3(sub3(b, a), sub3(d, a));
+    if (len3(n) <= 1e-9) return [];
+    const u = norm3(n);
+    return [{ p: a, n: dot3(sub3(c, a), u) > 0 ? mul3(u, -1) : u }];
   });
+  out.closed = true;
+  return out;
+}
+
+/**
+ * Vstup a výstup přímky p0 + out·t do konvexního tělesa (roviny s normálou ven); null = přímka těleso mine.
+ * Rovina řezu má normálu ve směru `out` (ven z kresleného trámu).
+ */
+export function boxHit(p0: Vec3, out: Vec3, planes: readonly Plane[]): { near: Plane; far: Plane } | null {
+  let [tIn, tOut] = [-Infinity, Infinity];
+  let [nIn, nOut]: (Vec3 | null)[] = [null, null];
+  for (const pl of planes) {
+    const dn = dot3(out, pl.n);
+    const d0 = dot3(sub3(p0, pl.p), pl.n);
+    if (Math.abs(dn) < 1e-9) {
+      if (d0 > 1e-6) return null;
+      continue;
+    }
+    const t = -d0 / dn;
+    if (dn < 0 && t > tIn) [tIn, nIn] = [t, mul3(pl.n, -1)];
+    if (dn > 0 && t < tOut) [tOut, nOut] = [t, pl.n];
+  }
+  if (!nIn || !nOut || tIn > tOut + 1e-6 || Math.abs(tIn) > 20000) return null;
+  if (Math.abs(dot3(nIn, out)) < 0.1 || Math.abs(dot3(nOut, out)) < 0.1) return null;
+  return {
+    near: { p: add3(p0, mul3(out, tIn)), n: nIn },
+    far: { p: add3(p0, mul3(out, tOut)), n: nOut },
+  };
 }
 
 function rotateAbout(v: Vec3, k: Vec3, deg: number): Vec3 {
@@ -45,7 +83,7 @@ function toElement(p0: Vec3, out: Vec3, planes: readonly Plane[]): Plane | null 
 }
 
 /** Roviny líců prvku pro řez „k prvku“ (trám = jeho kvádr bez zakončení, deska = horní a spodní líc). */
-export type PlanesOf = (elementId: string) => Plane[];
+export type PlanesOf = (elementId: string) => ElementPlanes;
 
 export function modelPlanes(model: Model, boxOf: (b: Beam) => Vec3[][]): PlanesOf {
   return (id) => {
@@ -90,6 +128,8 @@ export function endPlane(
   }
   if (cut.kind === 'miter') return (model && miterPlane(model, p0, out, cut.elementId)) ?? square;
   const pls = planesOf(cut.elementId);
+  const hit = pls.closed ? boxHit(p0, out, pls) : null;
+  if (hit) return cut.side === 'far' ? hit.far : hit.near;
   return (cut.side === 'far' ? toFar(p0, out, pls) : toElement(p0, out, pls)) ?? square;
 }
 

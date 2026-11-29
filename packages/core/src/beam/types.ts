@@ -14,7 +14,7 @@ export interface BeamPoint {
 
 /** Role prvku krovu (tesařské názvosloví). */
 export type BeamRole =
-  'rafter' | 'wallplate' | 'purlin' | 'post' | 'collar' | 'brace' | 'hip' | 'valley' | 'beam';
+  'rafter' | 'wallplate' | 'purlin' | 'post' | 'collar' | 'brace' | 'hip' | 'valley' | 'trimmer' | 'beam';
 export const BEAM_ROLES: readonly BeamRole[] = [
   'rafter',
   'wallplate',
@@ -24,6 +24,7 @@ export const BEAM_ROLES: readonly BeamRole[] = [
   'brace',
   'hip',
   'valley',
+  'trimmer',
   'beam',
 ];
 
@@ -36,6 +37,7 @@ export const BEAM_ROLE_NAMES: Readonly<Record<BeamRole, string>> = {
   brace: 'Pásek',
   hip: 'Nárožní krokev',
   valley: 'Úžlabní krokev',
+  trimmer: 'Výměna',
   beam: 'Trám (obecný)',
 };
 
@@ -51,6 +53,7 @@ export const BEAM_IFC: Readonly<
   brace: { ifcClass: 'IfcMember', predefined: 'BRACE' },
   hip: { ifcClass: 'IfcMember', predefined: 'RAFTER' },
   valley: { ifcClass: 'IfcMember', predefined: 'RAFTER' },
+  trimmer: { ifcClass: 'IfcMember', predefined: 'MEMBER' },
   beam: { ifcClass: 'IfcBeam', predefined: 'BEAM' },
 };
 
@@ -146,6 +149,7 @@ export const DEFAULT_V_ALIGN: Readonly<Record<BeamRole, BeamVAlign>> = {
   hip: 'bottom',
   valley: 'bottom',
   wallplate: 'bottom',
+  trimmer: 'bottom',
   purlin: 'top',
   post: 'center',
   collar: 'center',
