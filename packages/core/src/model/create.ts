@@ -22,6 +22,7 @@ import { slabLibraryForProject } from '../slab/library.ts';
 import { emptyElectroData } from '../electro/project.ts';
 import { withRoofLibrary } from '../roof/project.ts';
 import { withBeamLibrary } from '../beam/project.ts';
+import { withSteelLibrary } from '../beam/migrate-v50.ts';
 import { withRoofFrames } from '../roof-frame/project.ts';
 import { withGroups } from '../group/project.ts';
 
@@ -61,7 +62,9 @@ type BaseModel = Omit<
 export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): Model {
   const m = emptyProject(newId, name);
   const full = withGroups(
-    withRoofFrames(withBeamLibrary(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) }))),
+    withRoofFrames(
+      withSteelLibrary(withBeamLibrary(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) }))),
+    ),
   );
   return ensureCompositions(full as unknown as Model);
 }

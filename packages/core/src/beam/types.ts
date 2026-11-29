@@ -4,6 +4,7 @@
 // osy a zarovnání průřezu k ose. Role říká, co prvek v krovu dělá, a určuje třídu IFC.
 import type { Id } from '../ids/index.ts';
 import type { ElementBase, LibraryRef } from '../model/types.ts';
+import type { BeamProfile } from './profile.ts';
 
 /** Bod osy: x, y v půdorysu (mm), z = výška nad úrovní podlaží trámu (mm). */
 export interface BeamPoint {
@@ -167,6 +168,8 @@ export interface BeamType {
   readonly width: number;
   /** Výška průřezu (mm). */
   readonly height: number;
+  /** Tvar průřezu (K3, migrace 50 → 51): obdélník, jekl, I, U, L; rozměry b × h = šířka × výška. */
+  readonly profile: BeamProfile;
   readonly materialId: Id;
   readonly source?: LibraryRef;
 }

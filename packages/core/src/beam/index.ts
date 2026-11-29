@@ -10,3 +10,7 @@ export * from './section-points.ts';
 export * from './storey-check.ts';
 export * from './place.ts';
 export * from './auto-join.ts';
+export * from './profile.ts';
+export * from './library-steel.ts';
+export * from './dim-points.ts';
+export * from './migrate-v50.ts';

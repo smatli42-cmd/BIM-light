@@ -1,6 +1,7 @@
 // Zdroj výkazu „trámy“ (S4a, základ 8): jeden řádek = jeden trám krovu; role, typ (značka, průřez,
-// materiál), délka řeziva a objem tělesa po zakončení konců. Plný kusovník pro tesaře s označením prvků je krok S4d.
-import { beamCutLength, beamSection, beamVolume } from '../beam/geometry.ts';
+// materiál), délka řeziva, objem tělesa po zakončení konců a hmotnost (K3 – profily). Plný kusovník pro tesaře s označením prvků je krok S4d.
+import { beamCutLength, beamMass, beamSection, beamVolume } from '../beam/geometry.ts';
+import { profileLabel } from '../beam/profile.ts';
 import { groupNameOf } from './source-groups.ts';
 import { allBeams } from '../beam/queries.ts';
 import { BEAM_ROLE_NAMES, type Beam } from '../beam/types.ts';
@@ -33,6 +34,7 @@ export const BEAMS_SOURCE: ScheduleSourceDef = {
     text('variant', 'Varianta'),
     num('length', 'Délka', 'm', 2),
     num('volume', 'Objem', 'm³', 3),
+    num('mass', 'Hmotnost', 'kg', 1),
     num('count', 'Počet', 'ks', 0),
   ],
   rows: (m, def) =>
@@ -42,7 +44,7 @@ export const BEAMS_SOURCE: ScheduleSourceDef = {
         role: BEAM_ROLE_NAMES[b.role],
         mark: s.type?.mark ?? '',
         type: s.type?.name ?? '',
-        section: `${s.width}/${s.height}`,
+        section: profileLabel(s.type?.profile, s.width, s.height),
         material: (s.type && m.materials[s.type.materialId]?.name) ?? '',
         storey: m.storeys[b.storeyId]?.name ?? '',
         group: groupNameOf(m, b.id),
@@ -50,6 +52,7 @@ export const BEAMS_SOURCE: ScheduleSourceDef = {
         variant: variantLabel(m, b),
         length: beamCutLength(m, b) / 1000,
         volume: beamVolume(m, b) / 1e9,
+        mass: beamMass(m, b),
         count: 1,
       };
     }),

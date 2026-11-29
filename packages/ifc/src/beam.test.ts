@@ -95,3 +95,26 @@ describe('rozhodnutí 11 / krovy S4a: trámy v IFC (ověřeno knihovnou web-ifc)
     m.close();
   });
 });
+
+describe('K3 / knihovna profilů v IFC (ověřeno web-ifc)', () => {
+  it('K3 / profil IPE a jekl: IfcIShapeProfileDef a IfcRectangleHollowProfileDef s rozměry, šikmý konec jako Brep', () => {
+    const f = fixture();
+    const beam = (p: Record<string, unknown>) => f.run('beam.create', { storeyId: f.storeyId, ...p });
+    beam({ typeId: 'beam-type-ipe-200', start: { x: 0, y: 0, z: 2600 }, end: { x: 4000, y: 0, z: 2600 } });
+    beam({
+      typeId: 'beam-type-rhs-100-5',
+      start: { x: 0, y: 2000, z: 0 },
+      end: { x: 3000, y: 2000, z: 1500 },
+      endCut: { kind: 'vertical' },
+    });
+    const m = open(exportIfc(f.model));
+    const ipe = m.lines(WebIFC.IFCISHAPEPROFILEDEF);
+    expect(ipe.map((p) => [p.OverallWidth.value, p.OverallDepth.value, p.WebThickness.value])).toContainEqual(
+      [100, 200, 5.6],
+    );
+    const rhs = m.lines(WebIFC.IFCRECTANGLEHOLLOWPROFILEDEF);
+    expect(rhs.map((p) => p.WallThickness.value)).toContain(5);
+    expect(m.lines(WebIFC.IFCFACETEDBREP).length).toBeGreaterThanOrEqual(4);
+    m.close();
+  });
+});

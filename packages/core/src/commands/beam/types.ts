@@ -7,6 +7,8 @@ import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { beamTypeOf, checkSection } from './shared.ts';
+import { checkProfile, PROFILE_SCHEMA } from './profile.ts';
+import { RECT_PROFILE, type BeamProfile } from '../../beam/profile.ts';
 
 const putType = (m: Model, t: BeamType): Model => ({ ...m, beamTypes: { ...m.beamTypes, [t.id]: t } });
 
@@ -28,6 +30,7 @@ const FIELDS = {
   width: S.number('šířka průřezu (mm)'),
   height: S.number('výška průřezu (mm)'),
   materialId: S.id,
+  profile: PROFILE_SCHEMA,
 };
 
 export const beamTypeCreate = defineCommand<{
@@ -36,12 +39,14 @@ export const beamTypeCreate = defineCommand<{
   materialId?: string;
   name?: string;
   mark?: string;
+  profile?: BeamProfile;
 }>({
   name: 'beamType.create',
   label: 'Nový typ trámu',
   description:
     'Vytvoří typ trámu: průřez width × height (mm), materiál (bez něj dřevo C24 z knihovny, jinak první ' +
-    'dřevo projektu), název (výchozí „š/v“ + materiál) a značka (výchozí další volná T1, T2…).',
+    'dřevo projektu), název (výchozí „š/v“ + materiál) a značka (výchozí další volná T1, T2…). profile = tvar ' +
+    'průřezu: rect (plný obdélník, výchozí), rhs + t (jekl), ipe + tw, tf (I profil), u + tw, tf, l + t (úhelník).',
   group: 'Krov',
   params: S.object(FIELDS, ['width', 'height']),
   run(model, p, ctx) {
@@ -57,6 +62,7 @@ export const beamTypeCreate = defineCommand<{
       mark: p.mark?.trim() || nextMark(model),
       width,
       height,
+      profile: checkProfile(p.profile ?? RECT_PROFILE, width, height),
       materialId,
     };
     return { model: putType(model, t), created: [t.id] };
@@ -70,6 +76,7 @@ export const beamTypeUpdate = defineCommand<{
   width?: number;
   height?: number;
   materialId?: string;
+  profile?: BeamProfile;
 }>({
   name: 'beamType.update',
   label: 'Upravit typ trámu',
@@ -87,7 +94,8 @@ export const beamTypeUpdate = defineCommand<{
       ...(p.height !== undefined && { height: checkSection(p.height, 'Výška') }),
       ...(p.materialId !== undefined && { materialId: checkMaterial(model, p.materialId) }),
     };
-    return { model: putType(model, next) };
+    const profile = checkProfile(p.profile ?? next.profile, next.width, next.height);
+    return { model: putType(model, { ...next, profile }) };
   },
 });
 

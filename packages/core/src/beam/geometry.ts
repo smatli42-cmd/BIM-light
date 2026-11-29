@@ -6,6 +6,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Beam, BeamType } from './types.ts';
+import { densityOf, profileParts, type ProfilePart } from './profile.ts';
 import { boxFaces, cutFaces, endPlane, modelPlanes } from './end-cut.ts';
 import { add3, clipPoly, convexVolume, cross3, dot3, len3, mul3, norm3, sub3 } from './vec3.ts';
 
@@ -95,11 +96,22 @@ export function beamEndPlane(model: Model, b: Beam, end: 'start' | 'end') {
   return endPlane(b, end, end === 'start' ? axis.a : axis.b, frame, planesOf, model);
 }
 
-export function beamSolid(model: Model, b: Beam): BeamSolid {
+/** Rozsah části profilu (x od pravého boku k levému = osa X profilu IFC, y od spodu) v soustavě (l, h). */
+function partRange(r: ReturnType<typeof sectionRange>, part: ProfilePart) {
+  const [x0, y0, x1, y1] = part;
+  return { l0: r.l0 + x0, l1: r.l0 + x1, h0: r.h0 + y0, h1: r.h0 + y1 };
+}
+
+/**
+ * Těleso trámu: obalový kvádr průřezu zakončený rovinami konců; s `part` jen konvexní část profilu (jekl,
+ * I, U, L – beam/profile.ts), zakončená stejnými rovinami.
+ */
+export function beamSolid(model: Model, b: Beam, part?: ProfilePart): BeamSolid {
   const axis = beamAxis(model, b);
   const { width, height } = beamSection(model, b);
   const frame = beamFrame(axis.a, axis.b, b.rotation);
-  const r = sectionRange(b, width, height);
+  const full = sectionRange(b, width, height);
+  const r = part ? partRange(full, part) : full;
   const [startRing, endRing] = [ring(axis.a, frame, r), ring(axis.b, frame, r)];
   if ((!b.startCut || b.startCut.kind === 'square') && (!b.endCut || b.endCut.kind === 'square'))
     return { startRing, endRing, faces: boxFaces(startRing, endRing), frame, axis };
@@ -151,9 +163,22 @@ export function hull2(pts: readonly Vec2[]): Vec2[] {
   return out.length >= 3 ? out : [];
 }
 
-/** Objem trámu (mm³) z tělesa po zakončení konců (kolmé řezy = průřez × délka osy). */
+/** Tělesa částí profilu (obdélník = jedno těleso). */
+export function beamPartSolids(model: Model, b: Beam): BeamSolid[] {
+  const { width, height, type } = beamSection(model, b);
+  const parts = profileParts(type?.profile, width, height);
+  return parts.length === 1 ? [beamSolid(model, b)] : parts.map((p) => beamSolid(model, b, p));
+}
+
+/** Objem trámu (mm³) z těles částí profilu po zakončení konců (kolmé řezy = plocha průřezu × délka osy). */
 export function beamVolume(model: Model, b: Beam): number {
-  return convexVolume(beamSolid(model, b).faces);
+  return beamPartSolids(model, b).reduce((s, x) => s + convexVolume(x.faces), 0);
+}
+
+/** Hmotnost trámu (kg) z objemu a objemové hmotnosti materiálu (beam/profile.ts). */
+export function beamMass(model: Model, b: Beam): number {
+  const m = model.materials[beamSection(model, b).type?.materialId ?? ''];
+  return (beamVolume(model, b) / 1e9) * densityOf(m);
 }
 
 /** Délka řeziva (mm): rozsah tělesa podél osy (nejdelší hrana po zakončení konců). */

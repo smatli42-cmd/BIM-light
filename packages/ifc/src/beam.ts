@@ -7,6 +7,7 @@
 import {
   BEAM_IFC,
   beamLength,
+  beamPartSolids,
   beamSection,
   beamSolid,
   beamVec,
@@ -44,10 +45,22 @@ const rel = (c: IfcContext, key: string, objects: Raw[], what: Raw) =>
     what,
   ]);
 
-function profile(c: IfcContext, name: string, w: number, h: number, at = { x: 0, y: 0 }): Raw {
+/**
+ * Profil průřezu (K3): IfcRectangleProfileDef / IfcRectangleHollowProfileDef (jekl) / IfcIShapeProfileDef /
+ * IfcUShapeProfileDef / IfcLShapeProfileDef; střed = střed obalového obdélníku (IFC 4), osa X = levý bok.
+ */
+function profile(c: IfcContext, name: string, sec: Section, at = { x: 0, y: 0 }): Raw {
   const pos = c.w.add('IfcAxis2Placement2D', [c.w.add('IfcCartesianPoint', [[at.x, at.y]]), null]);
-  return c.w.add('IfcRectangleProfileDef', [en('AREA'), str(name), pos, w, h]);
+  const [w, h] = [sec.width, sec.height];
+  const p = sec.type?.profile;
+  const head = [en('AREA'), str(name), pos];
+  if (p?.kind === 'rhs') return c.w.add('IfcRectangleHollowProfileDef', [...head, w, h, p.t, null, null]);
+  if (p?.kind === 'ipe') return c.w.add('IfcIShapeProfileDef', [...head, w, h, p.tw, p.tf, null, null, null]);
+  if (p?.kind === 'u') return c.w.add('IfcUShapeProfileDef', [...head, h, w, p.tw, p.tf, null, null, null]);
+  if (p?.kind === 'l') return c.w.add('IfcLShapeProfileDef', [...head, h, w, p.t, null, null, null]);
+  return c.w.add('IfcRectangleProfileDef', [...head, w, h]);
 }
+type Section = ReturnType<typeof beamSection>;
 
 function writeType(c: IfcContext, m: Model, b: Beam, mats: Map<Id, Raw>): TypeRefs {
   const sec = beamSection(m, b);
@@ -56,14 +69,7 @@ function writeType(c: IfcContext, m: Model, b: Beam, mats: Map<Id, Raw>): TypeRe
   const { ifcClass, predefined } = BEAM_IFC[b.role];
   const key = `${b.typeId}/${ifcClass}/${predefined}`;
   const mat = material(c, m, mats, t?.materialId ?? '');
-  const prof = c.w.add('IfcMaterialProfile', [
-    str(name),
-    null,
-    mat,
-    profile(c, name, sec.width, sec.height),
-    null,
-    null,
-  ]);
+  const prof = c.w.add('IfcMaterialProfile', [str(name), null, mat, profile(c, name, sec), null, null]);
   const profileSet = c.w.add('IfcMaterialProfileSet', [str(name), null, [prof], null]);
   const type = c.w.add(`${ifcClass}Type`, [
     str(derivedGlobalId(key)),
@@ -84,15 +90,17 @@ function writeType(c: IfcContext, m: Model, b: Beam, mats: Map<Id, Raw>): TypeRe
 const isSquare = (b: Beam) =>
   (!b.startCut || b.startCut.kind === 'square') && (!b.endCut || b.endCut.kind === 'square');
 
-/** Trám se šikmým / svislým zakončením: IfcFacetedBrep ze stěn tělesa (souřadnice podlaží). */
+/** Trám se šikmým / svislým zakončením: IfcFacetedBrep ze stěn těles částí profilu (souřadnice podlaží). */
 function brepShape(
   c: IfcContext,
-  faces: readonly (readonly Vec3[])[],
+  solids: readonly (readonly (readonly Vec3[])[])[],
   storey: { placement: Raw; elevation: number },
 ): { place: Raw; body: Raw } {
-  const local = faces.map((f) => f.map((p) => ({ x: p.x, y: p.y, z: p.z - storey.elevation })));
+  const local = (faces: readonly (readonly Vec3[])[]) =>
+    faces.map((f) => f.map((p) => ({ x: p.x, y: p.y, z: p.z - storey.elevation })));
   const place = c.w.add('IfcLocalPlacement', [storey.placement, c.origin]);
-  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), [convexBrep(c, local)]]);
+  const breps = solids.map((faces) => convexBrep(c, local(faces)));
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), breps]);
   return { place, body: c.w.add('IfcProductDefinitionShape', [null, null, [rep]]) };
 }
 
@@ -104,7 +112,12 @@ function shape(
   storey: { placement: Raw; elevation: number },
 ): { place: Raw; body: Raw } {
   const s = beamSolid(m, b);
-  if (!isSquare(b)) return brepShape(c, s.faces, storey);
+  if (!isSquare(b))
+    return brepShape(
+      c,
+      beamPartSolids(m, b).map((x) => x.faces),
+      storey,
+    );
   const { a, up, left } = s.frame;
   const center = beamVec.mul(
     s.startRing.reduce((p, q) => beamVec.add(p, q), { x: 0, y: 0, z: 0 }),
@@ -119,7 +132,7 @@ function shape(
     dir3(c.w, left.x, left.y, left.z),
   ]);
   const place = c.w.add('IfcLocalPlacement', [storey.placement, axes]);
-  const prof = profile(c, sec.type?.name ?? '', sec.width, sec.height, {
+  const prof = profile(c, sec.type?.name ?? '', sec, {
     x: beamVec.dot(off, left),
     y: beamVec.dot(off, up),
   });

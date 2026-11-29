@@ -4,6 +4,7 @@
 // 160/200, sloupek 140/140, kleština 60/160, pásek 120/120, nárožní a úžlabní krokev 100/200.
 import type { Material } from '../material/types.ts';
 import type { BeamRole, BeamType } from './types.ts';
+import { RECT_PROFILE } from './profile.ts';
 
 export const BEAM_LIBRARY_ID = 'bim-light-beams';
 export const TIMBER_MATERIAL_ID = 'mat-timber-c24';
@@ -48,6 +49,7 @@ export const BEAM_TYPE_LIBRARY: readonly BeamType[] = SECTIONS.map(([w, h], i) =
   mark: `T${i + 1}`,
   width: w,
   height: h,
+  profile: RECT_PROFILE,
   materialId: TIMBER_MATERIAL_ID,
   source: { libraryId: BEAM_LIBRARY_ID, itemId: `${w}x${h}`, version: 1 },
 }));

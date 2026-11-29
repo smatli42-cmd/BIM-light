@@ -8,13 +8,15 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { sectionCross } from './draw.ts';
 import { isTransverse, timberCutLook } from './csn.ts';
 import type { Detail } from '../style/types.ts';
-import { clipRect, planePolygon, rect } from '../covering/polygon.ts';
+import { clipRect, planePolygon, rect, union } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
 import { cropToRange, type CutPiece } from '../section/cut.ts';
 import { toFrame, type SectionFrame, type SectionPart } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
-import { beamSection, beamSolid, clippedPoints, hull2 } from './geometry.ts';
+import { beamPartSolids, beamSection, beamSolid, clippedPoints, hull2, type BeamSolid } from './geometry.ts';
+import { isSteelProfile } from './profile.ts';
+import { steelCutLook, steelFill } from './csn.ts';
 import type { Beam } from './types.ts';
 
 const BIG = 1e7;
@@ -26,15 +28,25 @@ const onDrawing = (f: SectionFrame, ps: readonly Vec3[]) =>
 
 /** Průřez trámu rovinou řezu (po úsecích zalomeného řezu). */
 export function beamCut(model: Model, beam: Beam, f: SectionFrame, range: SectionRange | null): CutPiece[] {
-  const s = beamSolid(model, beam);
+  const solids = beamPartSolids(model, beam);
+  const s = solids[0] as BeamSolid;
   const materialId = beamSection(model, beam).type?.materialId ?? '';
   return f.parts.flatMap((part) => {
     const d = depthOf(f, part);
-    const on = clippedPoints(s, [d]).filter((p) => Math.abs(d(p)) < EPS);
-    const poly = onDrawing(f, on);
-    if (poly.length < 3) return [];
-    const shapes = cropToRange(clipRect(planePolygon(poly), rect(part.u0, -BIG, part.u1, BIG)), range);
+    // Průřez profilu = sjednocení řezů jeho konvexních částí (jekl s dírou, I, U, L – beam/profile.ts).
+    const polys = solids
+      .map((x) =>
+        onDrawing(
+          f,
+          clippedPoints(x, [d]).filter((p) => Math.abs(d(p)) < EPS),
+        ),
+      )
+      .filter((p) => p.length >= 3);
+    if (!polys.length) return [];
+    const merged = polys.length === 1 ? planePolygon(polys[0] as Vec2[]) : union([], polys);
+    const shapes = cropToRange(clipRect(merged, rect(part.u0, -BIG, part.u1, BIG)), range);
     if (!shapes.length) return [];
+    const poly = polys.flat();
     const us = poly.map((p) => p.x);
     const zs = poly.map((p) => p.y);
     const [u0, u1, z0] = [Math.min(...us), Math.max(...us), Math.min(...zs)];
@@ -76,14 +88,22 @@ export function beamProjection(
   });
 }
 
-/** Úhlopříčky příčně řezaného trámu (hrubá a střední podrobnost, beam/csn.ts) – jako v půdorysu. */
+/**
+ * Úhlopříčky příčně řezaného dřevěného trámu (hrubá a střední podrobnost, beam/csn.ts) – jako v půdorysu;
+ * ocelový profil se v hrubé a střední podrobnosti vyčerní (barvou čar z funkce grafiky).
+ */
 export function beamCutCrosses(
   model: Model,
   items: readonly { elementId: string; g: ResolvedEffect; pieces: readonly CutPiece[] }[],
   detail: Detail,
 ): Primitive[] {
   return items.flatMap((it) => {
-    if (model.elements[it.elementId]?.category !== 'beam') return [];
+    const el = model.elements[it.elementId];
+    if (el?.category !== 'beam') return [];
+    if (isSteelProfile(beamSection(model, el).type?.profile))
+      return steelCutLook(detail).fill
+        ? it.pieces.flatMap((p) => p.shapes.flatMap((sh) => steelFill(sh, it.g.lineColor, it.elementId)))
+        : [];
     const stroke = { pen: it.g.projectionPen, color: it.g.lineColor, lineType: it.g.lineType };
     return it.pieces.flatMap((p) =>
       !timberCutLook(detail, !!p.crossCut).cross

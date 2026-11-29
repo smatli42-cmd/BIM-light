@@ -13,9 +13,11 @@ import type { Detail, ResolvedEffect } from '../style/types.ts';
 import { categoryState, detailOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
-import { beamSection, beamSolid, clippedPoints, hull2, type BeamSolid } from './geometry.ts';
+import { beamPartSolids, beamSection, beamSolid, clippedPoints, hull2, type BeamSolid } from './geometry.ts';
+import { isSteelProfile } from './profile.ts';
+import { union } from '../covering/polygon.ts';
 import { allBeams } from './queries.ts';
-import { isLevelMember, isTransverse, timberCutLook } from './csn.ts';
+import { isLevelMember, isTransverse, steelCutLook, steelFill, timberCutLook } from './csn.ts';
 import type { Beam } from './types.ts';
 
 const EPS = 1e-6;
@@ -80,8 +82,11 @@ export function drawBeam(
   const show = (poly: readonly Vec2[]) => poly.length >= 3 && !sameArea(poly, parts.cut);
   if (show(parts.above)) out.push(line(b, parts.above, true, seen(true), 'trám nad řezem'));
   if (show(parts.below)) out.push(line(b, parts.below, true, seen(false), 'trám pod řezem'));
-  if (parts.cut.length >= 3) {
-    const materialId = beamSection(model, b).type?.materialId ?? '';
+  const type = beamSection(model, b).type;
+  if (parts.cut.length >= 3 && isSteelProfile(type?.profile)) {
+    out.push(...steelPlanCut(model, b, z, g, detail, look, cutStroke));
+  } else if (parts.cut.length >= 3) {
+    const materialId = type?.materialId ?? '';
     const lk = timberCutLook(detail, isTransverse(s.frame.a, { x: 0, y: 0, z: 1 }));
     if (lk.hatch) out.push(...materialHatch(materialId, parts.cut, g, look, b.id));
     if (lk.cross)
@@ -95,6 +100,29 @@ export function drawBeam(
     if (Math.hypot(q.x - p.x, q.y - p.y) > 1) out.push(line(b, [p, q], false, axis, 'osa trámu'));
   }
   return out;
+}
+
+/** Ocelový profil proříznutý rovinou půdorysu (sloup z IPE, jekl): obrys profilu, vyčernění nebo šrafa. */
+function steelPlanCut(
+  model: Model,
+  b: Beam,
+  z: number,
+  g: ResolvedEffect,
+  detail: Detail,
+  look: DrawLookup,
+  stroke: Stroke,
+): Primitive[] {
+  const cuts = beamPartSolids(model, b)
+    .map((x) => beamPlanParts(x, z).cut)
+    .filter((p) => p.length >= 3);
+  const shapes = union([], cuts);
+  const lk = steelCutLook(detail);
+  const materialId = beamSection(model, b).type?.materialId ?? '';
+  return [
+    ...(lk.hatch ? cuts.flatMap((c) => materialHatch(materialId, c, g, look, b.id)) : []),
+    ...(lk.fill ? shapes.flatMap((sh) => steelFill(sh, g.lineColor, b.id)) : []),
+    ...shapes.flatMap((sh) => [sh.outer, ...sh.holes]).map((r) => line(b, r, true, stroke, 'trám v řezu')),
+  ];
 }
 
 /** Trámy podlaží pohledu (hlavní model, viditelná vrstva Krov, funkce grafiky). */

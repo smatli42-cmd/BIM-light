@@ -1,7 +1,8 @@
 // Dotazy na trámy krovu pro AI (S4a): seznam s osou, průřezem, délkou, sklonem a objemem (stejný výpočet
 // jako kresba, 3D, IFC a výkaz) a typy trámů s počtem použití.
 import { S } from '../commands/schema.ts';
-import { beamCutLength, beamLength, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
+import { beamCutLength, beamLength, beamMass, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
+import { profileArea, profileLabel } from '../beam/profile.ts';
 import { allBeams, beamTypeUsage, findBeam } from '../beam/queries.ts';
 import { beamEnds } from '../commands/beam/join.ts';
 import { beamOffStorey } from '../beam/storey-check.ts';
@@ -53,6 +54,8 @@ export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unkn
           offStorey: beamOffStorey(m, b),
           slope: r1(beamSlope(b)),
           volume: Math.round(beamVolume(m, b) / 1e6) / 1000,
+          mass: r1(beamMass(m, b)),
+          profile: sec.type?.profile ?? { kind: 'rect' },
           rotation: b.rotation,
           vAlign: b.vAlign,
           hAlign: b.hAlign,
@@ -67,7 +70,8 @@ export const beamTypeList = defineQuery<Record<string, never>, unknown>({
   name: 'beamType.list',
   label: 'Typy trámů',
   description:
-    'Typy trámů: id, název, značka, průřez šířka × výška (mm), materiál (id a název) a počet trámů typu.',
+    'Typy trámů: id, název, značka, průřez šířka × výška (mm), tvar profilu (rect / rhs / ipe / u / l ' +
+    's tloušťkami), plocha průřezu (mm²), materiál (id a název) a počet trámů typu.',
   group: 'Krov',
   params: S.object({}, []),
   run: (m: Model) =>
@@ -77,6 +81,9 @@ export const beamTypeList = defineQuery<Record<string, never>, unknown>({
       mark: t.mark,
       width: t.width,
       height: t.height,
+      profile: t.profile,
+      profileLabel: profileLabel(t.profile, t.width, t.height),
+      area: Math.round(profileArea(t.profile, t.width, t.height)),
       materialId: t.materialId,
       material: m.materials[t.materialId]?.name ?? '',
       usage: beamTypeUsage(m, t.id),
