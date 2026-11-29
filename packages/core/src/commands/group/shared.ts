@@ -42,6 +42,12 @@ export function cleanName(name: string | undefined): string | null {
   return t ? t : null;
 }
 
+/** Název typu skupiny se nesmí opakovat (skupiny-rozbor chyba 6); `own` = typ, který se přejmenovává. */
+export function assertFreeName(m: Model, name: string, own?: Id): string {
+  const taken = Object.values(m.groupTypes).some((t) => t.id !== own && t.name === name);
+  return taken ? fail('invalid', `Skupina „${name}“ už existuje – zvolte jiný název`) : name;
+}
+
 /** Nový typ samostatné kopie (název s pořadovým číslem), nebo null u propojené. */
 export const typeFor = (m: Model, src: Group, linked: boolean, ctx: CommandContext): GroupType | null =>
   linked ? null : { id: ctx.newId(), name: nextGroupName(m, groupTypeOf(m, src).name) };

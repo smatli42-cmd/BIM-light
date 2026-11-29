@@ -2,13 +2,17 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { anchors } from '../../group/follow.ts';
+import { outsideDims } from '../../group/dims.ts';
 import { leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
 import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { cleanName, defaultGroupName, groupRec, IDS, putGroups } from './shared.ts';
+import { assertFreeName, cleanName, defaultGroupName, groupRec, IDS, putGroups } from './shared.ts';
 
-/** Prvek ve skupině se do nové skupiny vezme celou skupinou (vnořená); otvor patří své stěně. */
+/**
+ * Prvek ve skupině se do nové skupiny vezme celou skupinou (vnořená); otvor patří své stěně; kóta vedoucí
+ * i na prvek mimo skupinu se nevezme (skupiny-rozbor chyba 3).
+ */
 function normalize(m: Model, ids: readonly Id[]): Id[] {
   const out: Id[] = [];
   for (const id of ids) {
@@ -18,7 +22,9 @@ function normalize(m: Model, ids: readonly Id[]): Id[] {
     if (!out.includes(pick)) out.push(pick);
   }
   const hosts = new Set(out);
-  return out.filter((id) => !(m.openings[id] && hosts.has(m.openings[id]?.hostId ?? '')));
+  const inner = out.filter((id) => !(m.openings[id] && hosts.has(m.openings[id]?.hostId ?? '')));
+  const outside = new Set(outsideDims(m, inner));
+  return inner.filter((id) => !outside.has(id));
 }
 
 function storeyOf(m: Model, ids: readonly Id[]): Id {
@@ -50,7 +56,8 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
   description:
     'Seskupí prvky (stěny, desky, střechy, trámy, otvory, kóty, místnosti i jiné skupiny) do nové skupiny ' +
     's názvem (např. „Plná vazba V1“). Vznikne typ skupiny a jeho první instance. Prvek, který už je ve ' +
-    'skupině, se vezme celou skupinou (vnořená skupina). Prvky si nechají stav, typ i zámek generátoru. ' +
+    'skupině, se vezme celou skupinou (vnořená skupina). Kóta, která vede i na prvek mimo skupinu, se do ' +
+    'skupiny nevezme. Prvky si nechají stav, typ i zámek generátoru. ' +
     'Vrací [id skupiny, id typu].',
   group: 'Skupiny',
   shortcut: 'Ctrl+G',
@@ -60,7 +67,10 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
     if (!memberIds.length) fail('invalid', 'Nic není vybráno');
     if (memberIds.length === 1 && model.groups[memberIds[0] as Id])
       fail('invalid', 'Výběr už je jedna skupina');
-    const type = { id: ctx.newId(), name: cleanName(p.name) ?? defaultGroupName(model) };
+    const type = {
+      id: ctx.newId(),
+      name: assertFreeName(model, cleanName(p.name) ?? defaultGroupName(model)),
+    };
     const g: Group = {
       id: ctx.newId(),
       typeId: type.id,

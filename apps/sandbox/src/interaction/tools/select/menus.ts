@@ -139,7 +139,8 @@ export function wallMenu(s: Session, wallId: Id, at: Vec2) {
     ...wholeWallItems(s, wallId),
     ...arcItems(s, wallId),
     ...tempItems(s),
-    { label: 'Smazat (Del)', action: () => s.run('selection.delete', { wallIds: s.selection.walls }) },
+    // Celý výběr (i trámy a desky skupiny), stejně jako Del (skupiny-rozbor chyba 5).
+    { label: 'Smazat (Del)', action: () => s.run('selection.delete', s.selection.deleteParams()) },
   ]);
 }
 

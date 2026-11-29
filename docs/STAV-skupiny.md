@@ -98,10 +98,20 @@ Rozhodl Code (k potvrzení):
   výběr; `group.transform` na místě zachová id prvků. Testy `transform/shape.test.ts`, AI krok, e2e
   `skupiny-rozbor.spec.ts`, scéna: pergola P1 (otočená propojená, zrcadlená samostatná).
 - **7** hláška „Nejdřív vyber stěny“ u R / F zmizela (R / F berou všechny druhy).
+- **Chyby 1, 2:** přenos do propojených instancí pozná i změnu otvorů a elektra ve stěnách skupiny, nový otvor,
+  změnu místnosti a kóty (`group/content.ts`); posun celé instance dál jen umístění. Test `follow-hosted.test.ts`.
+- **Chyba 3:** kóta vedoucí i na prvek mimo skupinu se do skupiny nevezme (Seskupit, Upravit skupinu – hláška
+  v rozhraní); kopie má stejné členy jako originál (`group/dims.ts`).
+- **Chyba 4:** Ctrl+C / Ctrl+V / Ctrl+D pro všechny druhy; skupina se vloží jako nová instance (Propojená /
+  Samostatná = poslední volba), náhled na myši. Samotné stěny dál jako popis (vložení i po smazání originálu).
+- **Chyba 5:** Smazat z nabídky pravého tlačítka na stěně maže celý výběr (jako Del).
+- **Chyba 6:** název typu skupiny je jedinečný (Seskupit, Přejmenovat – jinak hláška).
 
 Rozhodl Code (k potvrzení):
 16. Otočená / zrcadlená kopie stěn se v cíli nenapojuje na cizí stěny (jen vzájemná napojení kopií), jako
     wall.copy s otočením; kopie posunem se napojuje dál (K1).
+18. Vložení ze schránky (Ctrl+V) výběru s jinými prvky než stěnami potřebuje originál (kopie výběru, jako
+    „Vložit“ v Revitu v rámci projektu); po smazání originálu hláška. Samotné stěny jdou vložit vždy.
 17. Zrcadlení: stěna obrátí stranu tloušťky, trám boční zarovnání a natočení průřezu, délková kóta stranu,
     řez směr pohledu; obrysy desek a střech zůstanou proti směru hodin (hrany střechy se přečíslují).
 

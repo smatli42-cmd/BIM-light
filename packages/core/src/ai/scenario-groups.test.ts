@@ -143,4 +143,15 @@ describe('AI scénář: skupiny prvků', () => {
     const beams = c.ai.call<BeamRow[]>('beam.list').filter((b) => made.includes(b.id));
     expect(beams.map((b) => Math.round(b.end.x)).sort()).toEqual([-3000, -3000]);
   });
+
+  it('rozbor chyby 1, 6: AI změní okno ve stěně skupiny – změna je ve všech instancích; duplicitní název odmítne', () => {
+    const c = setup();
+    const [op] = c.ai.call<string[]>('opening.create', { wallId: c.wall, offset: 1000, width: 900 });
+    const [g] = c.ai.call<string[]>('group.create', { memberIds: [c.wall], name: 'Okno' });
+    c.ai.call('group.copy', { groupId: g, vector: { x: 5000, y: 0 }, count: 2 });
+    c.ai.call('opening.update', { openingIds: [op], width: 1500 });
+    const ops = c.ai.call<{ width: number }[]>('opening.list');
+    expect(ops.map((o) => o.width)).toEqual([1500, 1500, 1500]);
+    expect(() => c.ai.call('group.create', { memberIds: [c.r1], name: 'Okno' })).toThrow();
+  });
 });

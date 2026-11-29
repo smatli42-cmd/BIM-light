@@ -110,7 +110,13 @@ export function startGroup(s: Session): boolean {
 export function confirmGroup(s: Session, name: string) {
   const d = groupUi(s).dialog;
   groupUi(s).dialog = null;
-  if (d) s.run('group.create', { memberIds: d.ids, name });
+  const r = d && s.run('group.create', { memberIds: d.ids, name });
+  if (d && r?.ok) {
+    const g = s.model.groups[r.created?.[0] ?? ''];
+    const left = d.ids.filter((id) => s.model.dimensions[id] && !g?.memberIds.includes(id)).length;
+    // Kóta vedoucí i mimo skupinu se do skupiny nevezme (skupiny-rozbor chyba 3).
+    if (left) s.toast(`Kóty vedoucí mimo skupinu nejsou ve skupině (${left}).`, 'bad');
+  }
   s.changed();
 }
 

@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { CommandFailure } from '../commands/types.ts';
 import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
 import { deleteMembers } from './delete.ts';
+import { anchors, contentIds, recordOf } from './content.ts';
 import { instancesOf, leafMembers, memberKind, nestedGroups } from './members.ts';
 import { relative } from './placement.ts';
 import type { Group } from './types.ts';
@@ -37,15 +38,7 @@ export function pruneGroups(m: Model): Model {
   return { ...m, groups, groupTypes: Object.fromEntries(types.map((t) => [t.id, t])) };
 }
 
-/** Body, podle kterých se pozná posun celé instance (konce stěn, obrysy desek a střech, konce trámů). */
-export function anchors(m: Model, id: Id): Vec3[] {
-  const el = m.elements[id];
-  if (!el) return [];
-  const flat = (p: { x: number; y: number }) => ({ x: p.x, y: p.y, z: 0 });
-  if (el.category === 'wall') return [flat(el.path.start), flat(el.path.end)];
-  if (el.category === 'beam') return [el.start, el.end];
-  return el.outline.map(flat);
-}
+export { anchors } from './content.ts';
 
 const sameSet = (a: readonly Id[], b: readonly Id[]) =>
   a.length === b.length && a.every((id) => b.includes(id));
@@ -56,7 +49,7 @@ function rigidShift(before: Model, after: Model, ids: readonly Id[]): Vec3 | nul
   for (const id of ids) {
     const a = anchors(before, id);
     const b = anchors(after, id);
-    if (!a.length || a.length !== b.length) return null;
+    if (a.length !== b.length) return null;
     for (let i = 0; i < a.length; i++) {
       const p = a[i] as Vec3;
       const q = b[i] as Vec3;
@@ -71,17 +64,20 @@ function rigidShift(before: Model, after: Model, ids: readonly Id[]): Vec3 | nul
 
 type Change = { kind: 'none' } | { kind: 'moved'; v: Vec3 } | { kind: 'content' };
 
-/** Prvky (konstrukce) skupiny – podle nich se pozná posun celé instance. */
-const elementMembers = (m: Model, gid: Id) => leafMembers(m, gid).filter((id) => m.elements[id]);
-
+/**
+ * Změna instance: žádná, posun celé instance (všechny prvky s kotevními body o stejný vektor, ostatní – otvory,
+ * kóty – beze změny), nebo změna obsahu (i otvor ve stěně skupiny, nový otvor, místnost, kóta).
+ */
 function changeOf(before: Model, after: Model, g: Group): Change {
-  const was = elementMembers(before, g.id);
-  const now = elementMembers(after, g.id);
+  const was = contentIds(before, g.id);
+  const now = contentIds(after, g.id);
   const same = sameSet(was, now);
-  const touched = now.filter((id) => after.elements[id] !== before.elements[id]);
+  const touched = now.filter((id) => recordOf(after, id) !== recordOf(before, id));
   if (same && !touched.length) return { kind: 'none' };
-  if (same && touched.length === now.length) {
-    const v = rigidShift(before, after, now);
+  const anchored = now.filter((id) => anchors(after, id).length);
+  const allAnchoredMoved = anchored.every((id) => touched.includes(id));
+  if (same && allAnchoredMoved && touched.every((id) => anchored.includes(id))) {
+    const v = rigidShift(before, after, anchored);
     if (v) return { kind: 'moved', v };
   }
   return { kind: 'content' };

@@ -4,11 +4,24 @@ import { allWallGeometry, boundsOf, boxSelect, type Vec2 } from '@bim-light/core
 import type { Session } from '../session/session.ts';
 import { show3D } from '../view3d/state.ts';
 import { endReveal } from '../view3d/reveal.ts';
-import { copyWalls } from './clipboard.ts';
+import { copyToClipboard } from './clipboard.ts';
 import { openSelectedSettings } from '../session/frame-dialog.ts';
-import { groupKey } from '../session/groups.ts';
+import { groupKey, selectedGroups } from '../session/groups.ts';
 import type { KeyInfo, ToolId } from './types.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
+
+/** Ctrl+C (do schránky) a Ctrl+D (rovnou vložit) – výběr všech druhů (skupiny-rozbor chyba 4). */
+function copyKey(s: Session, paste: boolean): boolean {
+  const clip = copyToClipboard(
+    s.model,
+    moveSelectionParams(s.selection, s.model),
+    selectedGroups(s).length > 0,
+  );
+  s.clipboard = clip ?? s.clipboard;
+  if (clip && paste) s.setTool('paste');
+  else if (clip) s.toast('Zkopírováno do schránky.');
+  return true;
+}
 
 /** Zkratky nástrojů (písmena z pravidel interakce). */
 export const TOOL_KEYS: Readonly<Record<string, ToolId>> = {
@@ -76,9 +89,7 @@ function ctrlKey(s: Session, key: string): boolean {
       return true;
     }
     case 'c':
-      s.clipboard = copyWalls(s.model, s.selection.walls) ?? s.clipboard;
-      if (s.selection.walls.length) s.toast('Zkopírováno do schránky.');
-      return true;
+      return copyKey(s, false);
     case 'v':
       s.setTool('paste');
       return true;
@@ -89,9 +100,7 @@ function ctrlKey(s: Session, key: string): boolean {
     case 't':
       return openSelectedSettings(s);
     case 'd':
-      s.clipboard = copyWalls(s.model, s.selection.walls) ?? s.clipboard;
-      if (s.selection.walls.length) s.setTool('paste');
-      return true;
+      return copyKey(s, true);
     // Ctrl + / Ctrl − přibližuje jen výkres; velikost rozhraní má vlastní volbu (pokyn uživatele 2026-11-27).
     case '+':
     case '=':

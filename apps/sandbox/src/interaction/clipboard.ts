@@ -1,11 +1,14 @@
-// Schránka (Ctrl+C / Ctrl+V / Ctrl+D): popis stěn a jejich napojení, ne odkazy na id.
-// Vložení jde přes příkaz wall.paste, takže funguje i po smazání originálu.
+// Schránka (Ctrl+C / Ctrl+V / Ctrl+D): samotné stěny jako popis stěn a jejich napojení (vložení přes wall.paste
+// funguje i po smazání originálu); výběr s jinými prvky nebo se skupinami jako výběr pro selection.copy
+// (všechny druhy, skupina = nová instance; skupiny-rozbor chyba 4) – originál musí při vložení existovat.
 import {
   boundsOf,
   connectionsWithin,
   findWall,
   type Id,
   type Model,
+  type SelectionIds,
+  selectionGrips,
   type SpecConnection,
   specOf,
   type Vec2,
@@ -18,6 +21,24 @@ export interface Clipboard {
   readonly connections: readonly SpecConnection[];
   /** Základní bod (střed obálky), ke kterému se vztahuje poloha vložení. */
   readonly base: Vec2;
+  /** Výběr všech druhů (vloží se kopií výběru, celé skupiny jako nové instance); chybí = jen stěny. */
+  readonly sel?: SelectionIds;
+}
+
+/** Ctrl+C výběru: jen stěny bez skupin = popis stěn, jinak výběr všech druhů. Null = nic k zkopírování. */
+export function copyToClipboard(model: Model, sel: SelectionIds, groups: boolean): Clipboard | null {
+  const keys = Object.keys(sel);
+  const walls = copyWalls(model, sel.wallIds ?? []);
+  if (walls && !groups && keys.every((k) => k === 'wallIds' || k === 'openingIds')) return walls;
+  const pts = selectionGrips(model, sel).map((g) => g.point);
+  if (!pts.length) return walls;
+  const b = boundsOf(pts);
+  return {
+    walls: walls?.walls ?? [],
+    connections: walls?.connections ?? [],
+    base: { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 },
+    sel,
+  };
 }
 
 export function copyWalls(model: Model, ids: readonly Id[]): Clipboard | null {

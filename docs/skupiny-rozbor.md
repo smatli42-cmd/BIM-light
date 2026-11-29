@@ -101,12 +101,12 @@ Stav u nás: ✅ funguje · ⚠️ chyba · ❌ chybí · ≈ funguje jinak než
 `STAV-skupiny.md`). Hotové body jsou označené ✅.
 
 ### Chyby (opravit) – podle priority
-1. **Změna otvoru ve stěně skupiny se nepřenese do propojených instancí** (šířka, výška, typ, posun otvoru).
-2. **Nový otvor ve stěně skupiny** se nepřenese do propojených instancí (a nepatří skupině).
-3. **Kopie skupiny tiše zahodí kótu**, která odkazuje i na prvek mimo skupinu (kopie má méně členů než originál).
-4. **Ctrl+C / Ctrl+V** skupiny (i trámů, desek) nefunguje – „Schránka je prázdná“ (schránka zná jen stěny).
-5. **Smazat z nabídky pravého tlačítka na stěně** smaže jen stěny výběru – ostatní členy skupiny zůstanou.
-6. **Přejmenování** dovolí název jiného typu skupiny (dva různé typy se stejným jménem).
+1. ✅ **Změna otvoru ve stěně skupiny se nepřenese do propojených instancí** (šířka, výška, typ, posun otvoru).
+2. ✅ **Nový otvor ve stěně skupiny** se nepřenese do propojených instancí (a nepatří skupině).
+3. ✅ **Kopie skupiny tiše zahodí kótu**, která odkazuje i na prvek mimo skupinu (kopie má méně členů než originál).
+4. ✅ **Ctrl+C / Ctrl+V** skupiny (i trámů, desek) nefunguje – „Schránka je prázdná“ (schránka zná jen stěny).
+5. ✅ **Smazat z nabídky pravého tlačítka na stěně** smaže jen stěny výběru – ostatní členy skupiny zůstanou.
+6. ✅ **Přejmenování** dovolí název jiného typu skupiny (dva různé typy se stejným jménem).
 7. ✅ **Otočit / zrcadlit skupinu trámů** hlásí „Nejdřív vyber stěny“ – zavádějící; skutečné omezení je K1 (viz 13).
 
 ### Chybí / změny chování – podle priority

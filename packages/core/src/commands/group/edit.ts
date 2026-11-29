@@ -2,9 +2,10 @@
 import type { Id } from '../../ids/index.ts';
 import { groupOf, leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
 import { deleteMembers } from '../../group/delete.ts';
+import { outsideDims } from '../../group/dims.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { cleanName, groupRec, groupTypeOf, IDS, nextGroupName, putGroups } from './shared.ts';
+import { assertFreeName, cleanName, groupRec, groupTypeOf, IDS, nextGroupName, putGroups } from './shared.ts';
 
 export const groupRename = defineCommand<{ groupId: Id; name: string }>({
   name: 'group.rename',
@@ -17,7 +18,11 @@ export const groupRename = defineCommand<{ groupId: Id; name: string }>({
   ]),
   run(model, p) {
     const type = groupTypeOf(model, groupRec(model, p.groupId));
-    const name = cleanName(p.name) ?? fail('invalid', 'Název skupiny nesmí být prázdný');
+    const name = assertFreeName(
+      model,
+      cleanName(p.name) ?? fail('invalid', 'Název skupiny nesmí být prázdný'),
+      type.id,
+    );
     return { model: putGroups(model, [], [{ ...type, name }]) };
   },
 });
@@ -42,7 +47,8 @@ export const groupSetMembers = defineCommand<{ groupId: Id; add?: Id[]; remove?:
   label: 'Upravit skupinu',
   description:
     'Přidá (add) nebo odebere (remove) prvky ve skupině (režim Upravit skupinu). U propojené skupiny se ' +
-    'změna přenese do všech instancí. Prvek z jiné skupiny přidat nejde (nejdřív ji zrušte).',
+    'změna přenese do všech instancí. Prvek z jiné skupiny přidat nejde (nejdřív ji zrušte). Kóta, která ' +
+    'vede i na prvek mimo skupinu, ve skupině nezůstane.',
   group: 'Skupiny',
   params: S.object(
     { groupId: S.id, add: { type: 'array', items: S.id }, remove: { type: 'array', items: S.id } },
@@ -62,8 +68,11 @@ export const groupSetMembers = defineCommand<{ groupId: Id; add?: Id[]; remove?:
       ...g.memberIds.filter((id) => !remove.has(id)),
       ...add.filter((id) => !g.memberIds.includes(id)),
     ];
-    if (!memberIds.length) fail('invalid', 'Skupina musí mít aspoň jeden prvek (zrušte ji)');
-    return { model: putGroups(model, [{ ...g, memberIds }]) };
+    // Kóta, která by po změně vedla i ven ze skupiny, ze skupiny vypadne (skupiny-rozbor chyba 3).
+    const outside = new Set(outsideDims(model, memberIds));
+    const kept = memberIds.filter((id) => !outside.has(id));
+    if (!kept.length) fail('invalid', 'Skupina musí mít aspoň jeden prvek (zrušte ji)');
+    return { model: putGroups(model, [{ ...g, memberIds: kept }]) };
   },
 });
 

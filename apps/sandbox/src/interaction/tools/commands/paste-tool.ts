@@ -1,8 +1,10 @@
-// Vložit ze schránky (Ctrl+V, Ctrl+D): náhled stěn se nese na myši, klik je vloží.
+// Vložit ze schránky (Ctrl+V, Ctrl+D): náhled se nese na myši, klik vloží. Stěny přes wall.paste, výběr
+// všech druhů a skupiny přes selection.copy (skupina = nová instance Propojená / Samostatná).
 import { add, leftNormal, mul, norm, sub, type Vec2 } from '@bim-light/core';
 import type { Overlay } from '../../types.ts';
 import { typeThickness } from '../wall-links.ts';
 import { PointCommand } from './base.ts';
+import { groupUi, selectIds } from '../../../session/groups.ts';
 
 export class PasteTool extends PointCommand {
   readonly id = 'paste';
@@ -11,6 +13,12 @@ export class PasteTool extends PointCommand {
   protected click(p: Vec2) {
     const c = this.s.clipboard;
     if (!c) return this.s.setTool('select');
+    if (c.sel) {
+      const r = this.s.run('selection.copy', this.selParams(p));
+      this.s.setTool('select');
+      if (r.ok) selectIds(this.s, r.created);
+      return;
+    }
     const r = this.s.run('wall.paste', {
       storeyId: this.s.storeyId,
       walls: c.walls,
@@ -21,9 +29,16 @@ export class PasteTool extends PointCommand {
     if (r.ok) this.s.selection.set(r.created);
   }
 
+  private selParams(p: Vec2) {
+    const c = this.s.clipboard;
+    const groups = groupUi(this.s).linked ? 'linked' : 'independent';
+    return { ...c?.sel, vector: c ? sub(p, c.base) : { x: 0, y: 0 }, groups };
+  }
+
   protected preview(): Overlay {
     const c = this.s.clipboard;
     if (!c || !this.cur) return {};
+    if (c.sel) return { previewModel: this.s.editor.preview('selection.copy', this.selParams(this.cur)) };
     const v = sub(this.cur, c.base);
     const ghosts = c.walls.map((w) => {
       const a = add(w.path.start, v);
