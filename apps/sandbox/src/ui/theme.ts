@@ -1,37 +1,43 @@
 // Motiv rozhraní, podklad výkresu a velikost rozhraní (koncepce rozhraní, část 5). Výchozí světlý,
 // Střední; volba se pamatuje v prohlížeči (pohodlí jednoho uživatele, ne data projektu).
+// Čtení a zápis jen přes platform/stored.ts (základ 35a: verze a kontrola tvaru).
+import { plainObject, readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 import type { Paper } from '../render/paper.ts';
 import { isUiSize, type UiSize } from '../session/ui-scale.ts';
 
 export type Theme = 'light' | 'dark';
 
-const KEY = 'bim-light.ui';
-
-interface Saved {
+export interface SavedLook {
   theme: Theme;
   paper: Paper;
   size: UiSize;
 }
 
-export function loadUi(): Saved {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Saved>;
+export const LOOK_DEFAULT: SavedLook = { theme: 'light', paper: 'light', size: 'medium' };
+
+/** Uložený vzhled; verze 0 = zápis před obálkou. Neznámá hodnota pole → výchozí. */
+export const LOOK_STORED: StoredSpec<SavedLook> = {
+  key: 'bim-light.ui',
+  version: 1,
+  fallback: () => ({ ...LOOK_DEFAULT }),
+  parse: (data) => {
+    const o = plainObject(data);
+    if (!o) return undefined;
     return {
-      theme: raw.theme === 'dark' ? 'dark' : 'light',
-      paper: raw.paper === 'dark' ? 'dark' : 'light',
-      size: isUiSize(raw.size) ? raw.size : 'medium',
+      theme: o['theme'] === 'dark' ? 'dark' : 'light',
+      paper: o['paper'] === 'dark' ? 'dark' : 'light',
+      size: isUiSize(o['size']) ? o['size'] : 'medium',
     };
-  } catch {
-    return { theme: 'light', paper: 'light', size: 'medium' };
-  }
+  },
+  migrate: { 0: (d) => d },
+};
+
+export function loadUi(): SavedLook {
+  return readStored(LOOK_STORED);
 }
 
-export function saveUi(v: Saved) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(v));
-  } catch {
-    // Bez úložiště (soukromé okno) se volba jen nezapamatuje.
-  }
+export function saveUi(v: SavedLook) {
+  writeStored(LOOK_STORED, v);
 }
 
 export function applyTheme(theme: Theme) {
