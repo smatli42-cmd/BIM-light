@@ -19,6 +19,10 @@ import { applyPanelSizes, applyWindowSplit } from '../ui/panel-sizes.ts';
 import { applyTheme } from '../ui/theme.ts';
 import { useSession } from '../ui/use-session.ts';
 import { installTestHook } from './test-hook.ts';
+import { isStoredSafeMode } from '../platform/stored.ts';
+import { Guard } from '../ui/guard/Guard.tsx';
+import { installGlobalErrors } from '../ui/guard/global-errors.ts';
+import { SafeModeBanner } from '../ui/safe/SafeModeBanner.tsx';
 import { sampleFromUrl } from '../ui/samples/open.ts';
 import { view3d } from '../view3d/state.ts';
 import { View3DWindow } from '../view3d/View3DWindow.tsx';
@@ -31,7 +35,9 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
   if (view3d(s).open && view3d(s).solo)
     return (
       <div class="windows">
-        <View3DWindow s={s} />
+        <Guard name="3D okno">
+          <View3DWindow s={s} />
+        </Guard>
       </div>
     );
   return (
@@ -39,25 +45,40 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
       {s.windows.map((_, i) => (
         <Fragment key={i}>
           {i > 0 && <WindowSplitter />}
-          <ViewWindow s={s} controller={controller} index={i} />
+          <Guard name={`Okno pohledu ${i + 1}`}>
+            <ViewWindow s={s} controller={controller} index={i} />
+          </Guard>
         </Fragment>
       ))}
       {view3d(s).open && <WindowSplitter />}
-      {view3d(s).open && <View3DWindow s={s} />}
+      {view3d(s).open && (
+        <Guard name="3D okno">
+          <View3DWindow s={s} />
+        </Guard>
+      )}
     </div>
   );
 }
 
+/** Start aplikace: ukázka z adresy (ne v bezpečném režimu), sezení, vzhled, zachycení chyb. */
+function startApp() {
+  // Bezpečný režim (základ 35b): ukázka z adresy se neotevře, mohla být příčinou nedokončených startů.
+  const safe = isStoredSafeMode();
+  const opened = safe ? {} : sampleFromUrl(window.location.search);
+  const s = new Session(opened.model);
+  applyTheme(s.theme);
+  applyPanelSizes();
+  applyWindowSplit();
+  installTestHook(s);
+  installGlobalErrors(s);
+  if (opened.problem) s.toast(opened.problem, 'bad');
+  const key = new URLSearchParams(window.location.search).get('ukazka');
+  const skippedParts = safe && key ? [`ukázka „${key}“`] : [];
+  return { session: s, controller: new Controller(s), sample: !!opened.model, skipped: skippedParts };
+}
+
 export function App() {
-  const { session, controller, sample } = useMemo(() => {
-    const model = sampleFromUrl(window.location.search);
-    const s = new Session(model);
-    applyTheme(s.theme);
-    applyPanelSizes();
-    applyWindowSplit();
-    installTestHook(s);
-    return { session: s, controller: new Controller(s), sample: !!model };
-  }, []);
+  const { session, controller, sample, skipped } = useMemo(startApp, []);
   useTemporaryKeys(session);
   // Ukázka se otevře přiblížená na celý výkres (jako Home), až okno zná svou velikost.
   useEffect(() => {
@@ -69,17 +90,32 @@ export function App() {
   }, []);
   return (
     <div class="app">
-      <AppBar s={session} />
-      <CommandBar s={session} />
+      <SafeModeBanner s={session} skipped={skipped} />
+      <Guard name="Horní lišta">
+        <AppBar s={session} />
+      </Guard>
+      <Guard name="Lišta příkazů">
+        <CommandBar s={session} />
+      </Guard>
       <div class="main">
-        <ToolPalette s={session} />
-        <InfoBox s={session} />
+        <Guard name="Paleta nástrojů">
+          <ToolPalette s={session} />
+        </Guard>
+        <Guard name="Info box">
+          <InfoBox s={session} />
+        </Guard>
         <Splitter panel="infobox" dir={1} />
         <Windows s={session} controller={controller} />
-        <ContentPanel s={session} />
+        <Guard name="Obsah">
+          <ContentPanel s={session} />
+        </Guard>
       </div>
-      <BottomBar s={session} />
-      <LessonGuide s={session} />
+      <Guard name="Spodní lišta">
+        <BottomBar s={session} />
+      </Guard>
+      <Guard name="Lekce" floating>
+        <LessonGuide s={session} />
+      </Guard>
     </div>
   );
 }

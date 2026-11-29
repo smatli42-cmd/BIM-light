@@ -9,6 +9,7 @@ import { useState } from 'preact/hooks';
 import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
 import { openPriorities } from '../priorities/PrioritiesDialog.tsx';
 import { SamplesDialog } from '../samples/SamplesDialog.tsx';
+import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { useSession } from '../use-session.ts';
 import { StyleSwitch } from '../ViewControls.tsx';
 
@@ -53,7 +54,7 @@ function LookToggles({ s }: { s: Session }) {
   );
 }
 
-/** Nastavení projektu (koncepce rozhraní: okna nastavení); zatím Priority spojování. */
+/** Nastavení (koncepce rozhraní: okna nastavení): Priority spojování, Obnovit rozhraní, záchranné stažení. */
 function SettingsMenu({ s }: { s: Session }) {
   const [open, setOpen] = useState(false);
   return (
@@ -69,6 +70,26 @@ function SettingsMenu({ s }: { s: Session }) {
             onClick={() => (setOpen(false), openPriorities(s))}
           >
             Priority spojování…
+          </button>
+          <button
+            role="menuitem"
+            data-testid="settings-reset-ui"
+            title="Smaže uložené nastavení rozhraní (panely, motiv, velikost, okna); projekty a model zůstanou"
+            onClick={() => {
+              setOpen(false);
+              if (window.confirm('Obnovit výchozí rozhraní? Projekty a rozpracovaný model zůstanou.'))
+                resetUi(s);
+            }}
+          >
+            Obnovit rozhraní
+          </button>
+          <button
+            role="menuitem"
+            data-testid="settings-download"
+            title="Stáhne aktuální projekt jako soubor .bim (záchrana dat)"
+            onClick={() => (setOpen(false), downloadProject(s))}
+          >
+            Stáhnout projekt (záchrana)
           </button>
         </div>
       )}

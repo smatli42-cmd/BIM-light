@@ -2,6 +2,7 @@
 // (View3d: styl, filtr, vrstvy, rozsah podlaží, ořezový kvádr – mění se příkazy view3d.*, jdou přes AI
 // i Undo). Volba obrazovky (jako rozvržení oken) je jen: otevřené / zavřené a který 3D pohled. „Jen výběr“
 // (F4) je dočasná izolace 3D pohledu (view.isolateTemporary, jako Revit HI). Drží se vedle Session.
+import { isStoredSafeMode } from '../platform/stored.ts';
 import type { Id, View3d } from '@bim-light/core';
 import type { Box3D } from './clip.ts';
 import type { Session } from '../session/session.ts';
@@ -27,7 +28,9 @@ export interface View3DState {
 const states = new WeakMap<Session, View3DState>();
 
 /** Odkaz s `&3d` otevře 3D okno hned po načtení (např. `?ukazka=dum&3d`). */
-const openFromUrl = () => typeof location !== 'undefined' && new URLSearchParams(location.search).has('3d');
+// V bezpečném režimu (základ 35b) se 3D z adresy neotevře.
+const openFromUrl = () =>
+  typeof location !== 'undefined' && !isStoredSafeMode() && new URLSearchParams(location.search).has('3d');
 
 export function view3d(s: Session): View3DState {
   let st = states.get(s);
