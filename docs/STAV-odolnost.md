@@ -44,8 +44,7 @@ smazat data webu. Zásady: základ 35 v `rozhodnuti-bim-light.md`, podrobně sek
 
 ## Otevřené
 
-- Ukládání projektu do IndexedDB podle sekce 17a (atomický zápis, N verzí, návrat k předchozí, migrace nad
-  kopií, `navigator.storage.persist()`, hlídání kvóty) – přijde s ukládáním projektu (rozhodnutí 17).
+- ~~Ukládání projektu do IndexedDB podle sekce 17a~~ – hotovo 2026-11-29, viz `docs/STAV-ukladani.md`.
 - Hlášky (toasty) se kreslí v aktivním okně pohledu; když spadne právě to okno, jsou vidět jen hláška hranice
   chyb. Případně přesunout hlášky na úroveň aplikace.
 - Galerie napojení (`#galerie`) nemá vlastní hranice chyb (vývojová stránka).

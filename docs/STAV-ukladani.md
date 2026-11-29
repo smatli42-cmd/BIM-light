@@ -1,0 +1,82 @@
+# Ukládání projektu – stav (rozhodnutí 17, sekce 17 a 17a, etapa 1)
+
+Zadání: sekce 17 a 17a v `rozhodnuti-platforma-ui-vystupy.md`, základy 13 a 35, etapa 1 v
+`postup-etapy-bim-light.md`. Krok vybral uživatel 2026-11-29 (první skutečný projekt: půdní vestavba).
+
+## Ověření zadání proti kódu (2026-11-29)
+
+- **Bylo:** `serializeProject` / `parseProject` s migracemi (`persistence/project-file.ts`), rozhraní `Platform`
+  s cestami (`readText`, `writeTextAtomic`…) a `MemoryPlatform`, `saveProject` (hlavní soubor + datovaná verze),
+  záchranné stažení. Prohlížečová platforma uměla jen stažení, čtení hlásilo „zatím není“.
+- **Chybělo:** otevření souboru v prohlížeči, Uložit / Uložit jako, úložiště verzí (IndexedDB), průběžné ukládání,
+  obnova po pádu, nabídka, hvězdička, varování při zavření, kontrola tvaru po migraci.
+- **Lišilo se:** cestové rozhraní `Platform` v prohlížeči nejde (prohlížeč nezná cesty ani složky, jen odkaz na
+  vybraný soubor). Proto vedle něj nové rozhraní `ProjectPlatform` (soubory přes odkaz + úložiště verzí); `Platform`
+  s cestami zůstává pro Tauri a export (Rozhodl Code 1).
+- Otevřít původně nepočítalo s otevřením „na místě“: sezení drží mnoho stavu nástrojů vázaného na model, proto
+  otevření projektu založí nové sezení (Rozhodl Code 2).
+
+## Hotovo (2026-11-29)
+
+- **Jádro** (`packages/core/src/persistence/`): `archive.ts` (rozhraní úložiště verzí `ArchiveStore`, druhy verzí,
+  `QuotaError`), `project-files.ts` (`ProjectFiles`, `FileRef`, `ProjectPlatform`), `project-archive.ts`
+  (`ProjectArchive`: atomický zápis – verze vedle staré, ověření přečtením zpět, pak přepnutí ukazatele; posledních
+  20 průběžných verzí, ruční všechny; poškozená poslední → předchozí; hlídání místa; `persist()` při prvním uložení),
+  `project-io.ts` (Otevřít / Uložit / Uložit jako + datovaná verze), `memory-archive.ts` (falešná platforma pro testy).
+  `parseProject` nově hlásí `migratedFrom`, chytá pád migrace a kontroluje tvar výsledku.
+- **Prohlížeč** (`apps/sandbox/src/platform/`): `idb.ts` (databáze `bim-light-projekty`, oddělená od nastavení
+  rozhraní), `archive-idb.ts` (verze, kvóta přes `navigator.storage.estimate`, `persist`), `files-browser.ts`
+  (File System Access v Chrome / Edge – přepis na místě; jinde výběr souboru a stažení; odkaz na soubor se pamatuje
+  v IndexedDB), `project-platform.ts`.
+- **Sezení** (`session/project.ts`, `app/boot.ts`): stav souboru, hvězdička (model ≠ uložený), průběžné ukládání
+  1 s po poslední změně (model se mění jen příkazem, tah myší je náhled), uložení hned při skrytí záložky a před
+  Nový / Otevřít / ukázkou. Otevření = nové sezení (Zpět začíná čistě).
+- **Rozhraní** (`ui/project/`): nabídka **Soubor** – Nový, Otevřít…, Uložit (Ctrl+S), Uložit jako… (Ctrl+Shift+S),
+  Verze v prohlížeči…, Poslední projekty (s × smazat z prohlížeče); název projektu s hvězdičkou v horní liště i v názvu
+  záložky, propiska s názvem souboru a časem uložení v prohlížeči; varování při zavření záložky s neuloženými změnami;
+  nabídka obnovy při startu (Obnovit / Teď ne); okno verzí (čas, druh, datovaný název, Vrátit se k této verzi,
+  Uklidit staré verze). Hláška při málo místě (průběžné ukládání se zastaví, nic se tiše neztratí).
+- Testy: `persistence/project-archive.test.ts`, `persistence/project-io.test.ts` (atomický zápis, N verzí, poškozená
+  verze, migrace nad kopií, kvóta přes falešnou platformu, trvalé úložiště, obnova, datovaná verze, neplatný / novější
+  soubor), e2e `apps/sandbox/e2e/ukladani.spec.ts` (uložit → nový → otevřít, Ctrl+S, obnova po znovunačtení,
+  ukázka nepřepíše rozdělaný projekt, neplatný soubor, návrat k verzi).
+
+## Rozhodl Code (k potvrzení)
+
+1. **Dvě rozhraní platformy:** `Platform` (cesty – Tauri, export) a `ProjectPlatform` (soubor přes odkaz + úložiště
+   verzí). Tauri později implementuje obě; složka záloh a OneDrive přijdou s desktopem.
+2. **Otevření projektu = nové sezení** (bez obnovení stránky): historie Zpět, výběr, nástroje i 3D začínají čistě.
+3. **Projekt v prohlížeči má klíč = GlobalId projektu.** Uložit jako s jiným názvem je stále týž projekt (jedna řada
+   verzí); Nový a každá ukázka mají nový GlobalId, takže se navzájem nepřepíší.
+4. **Ukázka je samostatný neuložený projekt** („Ukázka – …“ v záhlaví). Ukládá se do prohlížeče až po první změně;
+   rozdělaný projekt zůstane a při startu se nabídne k obnovení i s ukázkou v adrese. Po otevření jiného projektu
+   zmizí `?ukazka` z adresy (obnovení stránky ukázku znovu nepostaví).
+5. **Nový / Otevřít / ukázka se neptají** na neuložené změny: práce se před tím uloží do prohlížeče (Poslední projekty).
+   Zeptají se jen, když uložení do prohlížeče selhalo.
+6. **Nabídka obnovy** se ukáže při startu, když v prohlížeči je projekt se změnami neuloženými do souboru (jako
+   Archicad / Revit po pádu). „Teď ne“ nabídku zruší, práce zůstane v Posledních projektech. Ukáže se i v bezpečném
+   režimu (nic se neotevře samo; uživatel volí).
+7. **Datovaná verze při ručním uložení** (`Projekt_2026-11-29_1405.bim`) je v prohlížeči jako ruční verze; do složky
+   verzí na disku ji zapíše až desktop (prohlížeč nesmí psát vedle vybraného souboru bez přístupu ke složce).
+8. **Bez souborového API** (Firefox, Safari): Uložit = stažení souboru (každé uložení nové stažení), Otevřít = výběr
+   souboru. Zpráva řekne „Staženo“ místo „Uloženo“.
+9. **Varování při zavření záložky** jen při změnách neuložených do souboru (průběžné uložení v prohlížeči nestačí –
+   jako Revit). Při skrytí záložky se rozpracovaná verze uloží hned.
+10. **Návrat k verzi** otevře zvolenou verzi a hned ji uloží jako nejnovější; novější verze zůstanou v seznamu.
+11. **Úklid** nechá 3 nejnovější průběžné verze projektu, ruční uložení nemaže. Smazat celý projekt z prohlížeče jde
+    křížkem v Posledních projektech (s potvrzením; soubor na disku zůstane).
+12. Nabídka se jmenuje **Soubor** (jako Archicad / Revit); „Projekt“ je už název sady zobrazení vedle.
+13. Uložit / Otevřít nejsou příkazy modelu (model nemění), proto nejsou v registru pro AI (stejně jako záchranné
+    stažení, `STAV-odolnost.md` bod 1). Testovací scéna se nepřidává (krok nemění model).
+14. Odhad místa: zápis se nezačne, když volné místo < dvojnásobek velikosti verze (text v prohlížeči je UTF-16).
+
+## Otevřené
+
+- Desktop (Tauri): volba složky projektu a složky záloh (OneDrive), automatická záloha v intervalu (výchozí 10 min,
+  posledních 20), datované verze jako soubory vedle projektu.
+- Trvalý přístup k souboru po obnovení stránky: Chrome se při prvním Ctrl+S zeptá na povolení zápisu (odkaz na soubor
+  je uložený); „Povolit při každé návštěvě“ je volba prohlížeče.
+- Dvě záložky se stejným projektem ukládají obě (poslední vyhraje, starší verze zůstanou v seznamu); zámek projektu
+  mezi záložkami zatím není.
+- Příkaz `project.rename` (název projektu v modelu) zatím není; záhlaví ukazuje název souboru.
+- PWA / offline instalace (sekce 8) zatím není.
