@@ -14,7 +14,14 @@ import type { Model } from '../../model/types.ts';
 import { putElements, putRelations, removeRelations } from '../../model/update.ts';
 import type { WallConnection } from '../../relation/types.ts';
 import { wallBoundaries } from '../../trim/boundaries.ts';
-import { extendHit, nearerEnd, trimPlan, type ExtendHit, type TrimResult } from '../../trim/plan.ts';
+import {
+  extendHit,
+  nearerEnd,
+  trimPlan,
+  type ExtendHit,
+  type TrimCut,
+  type TrimResult,
+} from '../../trim/plan.ts';
 import { canJoinStatus } from '../../wall/auto-connect.ts';
 import { connectionsOf, endToType, findWall, sidesFor, typeToEnd } from '../../wall/queries.ts';
 import type { Wall } from '../../wall/types.ts';
@@ -24,6 +31,7 @@ import { fail } from '../types.ts';
 import { withCrossings } from './create.ts';
 import { assertPath } from './shared.ts';
 import { wallSplit } from './split.ts';
+import { cornerCut, cornerTo } from './trim-corner.ts';
 
 /** Vztahy, které po změně dráhy už neplatí: konec cizí stěny mimo dráhu, kříž bez průsečíku. */
 function staleRelations(m: Model, w: Wall): Id[] {
@@ -91,8 +99,21 @@ export function wallExtendHit(
   return extendHit(w.path, end, wallBoundaries(model, w.storeyId, w.id, only));
 }
 
-export const wallTrimPlan = (model: Model, w: Wall, point: Vec2, only?: readonly Id[]): TrimResult =>
-  trimPlan(w.path, point, wallBoundaries(model, w.storeyId, w.id, only));
+/** Plán oříznutí; řez u konce stěny napojené v T se změní na roh L (trim-corner.ts). */
+export function wallTrimPlan(model: Model, w: Wall, point: Vec2, only?: readonly Id[]): TrimResult {
+  const plan = trimPlan(w.path, point, wallBoundaries(model, w.storeyId, w.id, only));
+  const c = (cut: TrimCut) => cornerCut(model, w, cut);
+  if (plan.mode === 'start' || plan.mode === 'end') return { ...plan, cut: c(plan.cut) };
+  if (plan.mode === 'middle') return { ...plan, before: c(plan.before), after: c(plan.after) };
+  return plan;
+}
+
+/** Zkrácení konce k řezu: do rohu L, nebo na líc hranice s napojením T. */
+function cutEnd(model: Model, wallId: Id, end: PathEnd, cut: TrimCut, ctx: CommandContext): CommandResult {
+  if (!cut.corner) return wallEndTo(model, wallId, end, cut.point, cut.targetId, ctx);
+  const r = cornerTo(model, wallId, end, { ...cut, corner: cut.corner }, ctx);
+  return { ...r, model: removeRelations(r.model, staleRelations(r.model, wallOf(r.model, wallId))) };
+}
 
 export function extendWall(
   model: Model,
@@ -117,14 +138,13 @@ export function trimWall(
   if (plan.mode === 'inside')
     return fail('invalid', 'Klikni na část stěny, která se má odstranit, ne na místo průsečíku');
   if (plan.mode === 'none') return fail('invalid', 'Stěnu žádný prvek neprotíná, není k čemu ji oříznout');
-  if (plan.mode === 'start' || plan.mode === 'end')
-    return wallEndTo(model, w.id, plan.mode, plan.cut.point, plan.cut.targetId, ctx);
+  if (plan.mode === 'start' || plan.mode === 'end') return cutEnd(model, w.id, plan.mode, plan.cut, ctx);
   const split = wallSplit.run(model, { wallId: w.id, point }, ctx);
   const [bId, joinId] = split.created ?? [];
   if (!bId) return fail('invalid', 'Stěnu nejde rozdělit');
   const m0 = joinId ? removeRelations(split.model, [joinId]) : split.model;
-  const a = wallEndTo(m0, w.id, 'end', plan.before.point, plan.before.targetId, ctx);
-  const b = wallEndTo(a.model, bId, 'start', plan.after.point, plan.after.targetId, ctx);
+  const a = cutEnd(m0, w.id, 'end', plan.before, ctx);
+  const b = cutEnd(a.model, bId, 'start', plan.after, ctx);
   // Kříže X za vyříznutým úsekem patří druhé části (rozdělení je nechalo první).
   const crossed = withCrossings(b.model, wallOf(b.model, bId), ctx.newId);
   return { model: crossed, created: [bId, ...(a.created ?? []), ...(b.created ?? [])] };

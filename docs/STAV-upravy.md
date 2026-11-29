@@ -22,6 +22,16 @@ Vyčleněno ze `docs/STAV.md` (oblast úprav, 2026-11-29). Pravidla chování js
   kóty, Undo, trám), AI `ai/scenario-extend-trim.test.ts`, e2e `prodlouzit-oriznout.spec.ts`.
 - Ukázkový dům: nic nepřibylo – jde o nástroj úprav, ne o nový prvek modelu.
 
+### Oprava: Oříznout přesah u T dá roh L (2026-11-29, hlášení uživatele) – scéna `?ukazka=oriznout-roh`
+
+- Ořez přesahu stěny za stěnou, která na ni dochází v T, dřív stěnu zkrátil k bližšímu líci a obě stěny
+  odpojil. Nově vznikne roh L jako u Do rohu (`commands/wall/trim-corner.ts`), dotaz `element.trimTarget`
+  vrací u takového řezu `corner: true` a bod v rohu, náhled ukazuje skutečný výsledek.
+- Hranice: líce stěny napojené v T se pro ořez protáhnou přes celou tloušťku řezané stěny
+  (`trim/boundaries.ts`) – dřív končily na jejím líci a referenční čáru řezané stěny neprotínaly.
+- Testy `commands/wall/trim-corner.test.ts` (přesah svislé, přesah vodorovné, ořez uprostřed = dva rohy,
+  kříž X dál dává T).
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Klávesy Shift+E a Shift+T:** písmena E (Spojit prvky) a T (Do rohu) jsou obsazená příbuznými nástroji,
@@ -45,6 +55,12 @@ Vyčleněno ze `docs/STAV.md` (oblast úprav, 2026-11-29). Pravidla chování js
 9. **Trám:** Prodloužit jen k jinému trámu (zakončení k bližšímu líci, vztah trvá jako u Spojit prvky); svislý
    sloupek ne. Oříznout trám zatím ne – hláška odkáže na Spojit prvky (E), který konec zakončí k prvku.
 10. **Oblouková stěna** se prodlužuje po své kružnici, nejvýš do uzavření kruhu.
+11. **Ořez u T → roh L** (hlášení uživatele 2026-11-29; Revit „Oříznout/prodloužit do rohu“, AutoCAD TRIM se
+    stěnami): když řezná stěna končí v T na ořezávané stěně a její konec leží u řezu (do součtu tlouštěk obou
+    stěn), oba konce se posunou do průsečíku referenčních čar a uloží se roh (ATSTART / ATEND obou, ne
+    ATPATH); čistý roh dořeší spoj vrstev. Platí pro ořez konce i pro oba řezy při vyříznutí středu. Kříž X
+    (řezná stěna prochází) dál dává T. Konec řezné stěny se tím posune z líce na referenční čáru ořezávané –
+    stejně jako u Do rohu.
 
 ## Otevřené
 

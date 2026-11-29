@@ -17,9 +17,10 @@ import { KROV_HIDE_VIEW, KROV_SCENES } from './scenes-krov.ts';
 import { KROV_GENERATOR, ROOF_WALLPLATE } from './scenes-krov-gen.ts';
 import { MOVE_COPY_SCENE } from './scenes-presun.ts';
 import { GROUP_SCENE } from './scenes-skupiny.ts';
-import { EXTEND_TRIM } from './scenes-upravy.ts';
+import { EXTEND_TRIM, TRIM_CORNER } from './scenes-upravy.ts';
 
 export const SCENES: readonly Sample[] = [
+  TRIM_CORNER,
   GROUP_SCENE,
   EXTEND_TRIM,
   MOVE_COPY_SCENE,

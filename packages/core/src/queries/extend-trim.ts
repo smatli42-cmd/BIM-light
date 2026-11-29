@@ -50,14 +50,19 @@ export const elementTrimTarget = defineQuery<{ elementId: Id; point: Vec2; bound
   description:
     'Co by element.trim udělal se stěnou při kliknutí v point: mode start / end (zkrátí se konec), middle ' +
     '(vyřízne se střed, stěna se rozdělí), none (nic ji neprotíná), inside (bod leží v průsečíku). cuts = nové ' +
-    'konce: point (mm), targetId (hranice, na které konec skončí).',
+    'konce: point (mm), targetId (hranice, na které konec skončí), corner: true = hranice v tom místě končila ' +
+    'v T, obě stěny se napojí do rohu L (point = roh).',
   group: 'Úpravy',
   params: S.object({ elementId: S.id, point: S.point, boundaryIds: IDS }, ['elementId', 'point']),
   run(m, p) {
     const el = element(m, p.elementId);
     if (el.category !== 'wall') return { mode: 'none', cuts: [] };
     const plan = wallTrimPlan(m, el, p.point, p.boundaryIds);
-    const cut = (c: { point: Vec2; targetId: Id }) => ({ point: pt(c.point), targetId: c.targetId });
+    const cut = (c: { point: Vec2; targetId: Id; corner?: PathEnd }) => ({
+      point: pt(c.point),
+      targetId: c.targetId,
+      ...(c.corner && { corner: true }),
+    });
     if (plan.mode === 'middle') return { mode: plan.mode, cuts: [cut(plan.before), cut(plan.after)] };
     if (plan.mode === 'start' || plan.mode === 'end') return { mode: plan.mode, cuts: [cut(plan.cut)] };
     return { mode: plan.mode, cuts: [] };

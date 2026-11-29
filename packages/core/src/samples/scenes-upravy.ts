@@ -37,3 +37,26 @@ export const EXTEND_TRIM: Sample = {
     beam({ x: 6000, y: 6500, z: 2500 }, { x: 6000, y: 9500, z: 2500 });
   },
 };
+
+/** Oprava 2026-11-29: Oříznout přesah stěny za napojením T dá roh L (hlášení uživatele). */
+export const TRIM_CORNER: Sample = {
+  key: 'oriznout-roh',
+  title: 'Oříznout přesah u T → roh',
+  kind: 'scena',
+  date: '2026-11-29',
+  description:
+    'Oříznout (Shift+T): najeď na horní přesah svislé stěny vlevo – náhled ukáže roh; klik přesah odstraní ' +
+    'a z T vznikne čistý roh L (obě stěny napojené koncem). Totéž vpravo s přesahem vodorovné stěny za ' +
+    'svislou a uprostřed: klik mezi dvě příčky dole vyřízne úsek a vzniknou dva rohy.',
+  build(c) {
+    const t = { typeId: c.type('Zdivo 300') };
+    const extend = (id: string | undefined) => c.run('element.extend', { elementId: id, end: 'end' });
+    c.line(vec(4000, -3000), vec(4000, 2000), t);
+    extend(c.line(vec(0, 0), vec(2000, 0), t));
+    c.line(vec(7000, 0), vec(12000, 0), t);
+    extend(c.line(vec(9000, -3000), vec(9000, -1500), t));
+    c.line(vec(0, -5000), vec(8000, -5000), t);
+    extend(c.line(vec(2500, -8000), vec(2500, -6500), t));
+    extend(c.line(vec(5500, -8000), vec(5500, -6500), t));
+  },
+};

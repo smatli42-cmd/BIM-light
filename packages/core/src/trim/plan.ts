@@ -75,6 +75,8 @@ export interface TrimCut {
   readonly targetId: Id;
   readonly point: Vec2;
   readonly station: number;
+  /** Konec hranice, který po oříznutí tvoří se zbylou částí roh L (místo T); bod je pak v rohu. */
+  readonly corner?: PathEnd;
 }
 
 /**
