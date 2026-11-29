@@ -49,7 +49,11 @@ import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
 import { roofFrameList, roofFramePreview } from './roof-frames.ts';
 
+import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
+
 export const CORE_QUERIES = [
+  selectionGripsQuery,
+  sectionMoveVectorQuery,
   viewTemporary,
   viewHidden,
   projectInfo,

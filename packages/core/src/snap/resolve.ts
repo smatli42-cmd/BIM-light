@@ -6,9 +6,10 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { allWallGeometry, type WallGeometry } from '../wall/geometry.ts';
 import { freePoint, snapAngle } from './angle.ts';
-import { outlineCorners, snapCandidates } from './candidates.ts';
+import { candidate, outlineCorners, snapCandidates } from './candidates.ts';
 import { outlineCandidates, outlinePoints, snapOutlines } from './outline-snap.ts';
 import type { SnapOptions, SnapResult } from './types.ts';
+import type { SnapOutline } from './outline-snap.ts';
 
 /** Geometrie stěn podlaží, ke kterým se dá přichytit. */
 export function snapGeometry(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>): WallGeometry[] {
@@ -21,7 +22,10 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
   const from = o.from ?? null;
   const ray = { prevDir: o.prevDir ?? null, orthoOnly: o.orthoOnly ?? false };
   const outlines = o.outlines ?? [];
-  const extra = outlineCandidates(outlines, geoms, raw, o.tolerance, from);
+  const grips = (o.points ?? [])
+    .filter((p) => Math.hypot(p.x - raw.x, p.y - raw.y) <= o.tolerance)
+    .map((p) => ({ ...candidate(p, 'endpoint'), label: 'úchyt' }));
+  const extra = [...outlineCandidates(outlines, geoms, raw, o.tolerance, from), ...grips];
   const list = snapCandidates(geoms, raw, o.tolerance, from, ray, extra);
   if (list.length) {
     const i = (((o.cycle ?? 0) % list.length) + list.length) % list.length;
@@ -45,9 +49,15 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
     if (Math.hypot(node.x - raw.x, node.y - raw.y) <= o.tolerance)
       return { point: node, snap: { kind: 'grid', label: 'mřížka', index: 0, count: 1 }, guides: [] };
   }
-  const corners = [...outlineCorners(geoms), ...outlinePoints(outlines), ...(o.guidePoints ?? [])];
+  const corners = [
+    ...outlineCorners(geoms),
+    ...outlinePoints(outlines),
+    ...(o.points ?? []),
+    ...(o.guidePoints ?? []),
+  ];
   if (from) {
-    const a = snapAngle(raw, from, o.prevDir ?? null, o.orthoOnly ?? false, corners, o.tolerance);
+    const steps = { ...(o.angleStep && { step: o.angleStep }), ...(o.edgeDirs && { edgeDirs: o.edgeDirs }) };
+    const a = snapAngle(raw, from, o.prevDir ?? null, o.orthoOnly ?? false, corners, o.tolerance, steps);
     if (a) return a;
   }
   return freePoint(raw, from, corners, o.tolerance);
@@ -57,4 +67,17 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
 export function snapPoint(model: Model, storeyId: Id, raw: Vec2, o: SnapOptions): SnapResult {
   const outlines = o.outlines ?? snapOutlines(model, storeyId, o.exclude);
   return resolveSnap(snapGeometry(model, storeyId, o.exclude), raw, { ...o, outlines });
+}
+
+/** Směry hran stěn a obrysů (radiány, bez duplicit po 0,1°) pro rovnoběžky a kolmice (přesun a kopie). */
+export function snapEdgeDirs(geoms: readonly WallGeometry[], outlines: readonly SnapOutline[]): number[] {
+  const out: number[] = [];
+  const add = (a: Vec2, b: Vec2) => {
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 1) return;
+    const d = ((Math.atan2(b.y - a.y, b.x - a.x) % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
+    if (!out.some((x) => Math.abs(x - d) < 0.0017)) out.push(d);
+  };
+  for (const g of geoms) if (g.faces.ref.kind === 'line') add(g.faces.ref.start, g.faces.ref.end);
+  for (const o of outlines) o.points.forEach((p, i) => add(p, o.points[(i + 1) % o.points.length] as Vec2));
+  return out;
 }

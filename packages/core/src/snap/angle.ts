@@ -24,20 +24,35 @@ function stepLabel(k: number, step: number, hasPrev: boolean): string {
   if (a === 0) return hasPrev ? 'rovně' : 'vodorovně';
   if (a === 180) return 'zpět';
   if (a % 90 === 0) return hasPrev ? 'pravý úhel' : 'svisle';
-  return '45°';
+  return `${a % 180 > 90 ? 180 - (a % 180) : a % 180}°`;
 }
 
-/** Nejbližší úhlový krok k danému směru. */
-export function nearestStep(phi: number, prevDir: number | null, orthoOnly: boolean): Step {
-  const step = orthoOnly ? 90 : 45;
+/** Úhlové kroky: krok ve stupních (výchozí 45°) a směry hran jiných prvků (rovnoběžně / kolmo). */
+export interface AngleSteps {
+  readonly step?: number;
+  readonly edgeDirs?: readonly number[];
+}
+
+/** Nejbližší úhlový krok k danému směru; s `edgeDirs` i rovnoběžka a kolmice k hraně (polární sledování). */
+export function nearestStep(
+  phi: number,
+  prevDir: number | null,
+  orthoOnly: boolean,
+  o: AngleSteps = {},
+): Step {
+  const step = orthoOnly ? 90 : (o.step ?? 45);
   const base = prevDir ?? 0;
   let best: Step | null = null;
-  for (let k = 0; k < 360 / step; k++) {
-    const angle = base + k * step * RAD;
+  const consider = (angle: number, label: string) => {
     const diff = angleDiff(phi, angle);
-    if (!best || diff < best.diff) best = { angle, diff, label: stepLabel(k, step, prevDir !== null) };
-  }
-  return best as Step;
+    if (!best || diff < best.diff - 1e-9) best = { angle, diff, label };
+  };
+  for (let k = 0; k < 360 / step; k++) consider(base + k * step * RAD, stepLabel(k, step, prevDir !== null));
+  if (!orthoOnly)
+    for (const d of o.edgeDirs ?? [])
+      for (let k = 0; k < 4; k++)
+        consider(d + (k * Math.PI) / 2, k % 2 ? 'kolmo k hraně' : 'rovnoběžně s hranou');
+  return best as unknown as Step;
 }
 
 /** Pomocná čára: bod na paprsku, který leží vodorovně / svisle od některého rohu. */
@@ -64,10 +79,11 @@ export function snapAngle(
   orthoOnly: boolean,
   corners: readonly Vec2[],
   tol: number,
+  steps: AngleSteps = {},
 ): SnapResult | null {
   const v = sub(raw, from);
   if (len(v) < 1e-6) return null;
-  const st = nearestStep(Math.atan2(v.y, v.x), prevDir, orthoOnly);
+  const st = nearestStep(Math.atan2(v.y, v.x), prevDir, orthoOnly, steps);
   if (!orthoOnly && st.diff > ANGLE_SNAP_DEG * RAD) return null;
   const u = { x: Math.cos(st.angle), y: Math.sin(st.angle) };
   const l = Math.max(0, dot(v, u));

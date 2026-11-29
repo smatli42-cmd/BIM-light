@@ -1,0 +1,125 @@
+// Posunovače anotací: kóty, výškové kóty v půdorysu, řezy. Kóta je asociativní (odkazuje líce prvků):
+// posun samotné kóty posune jen kótovací čáru (Revit – kóta zůstane na svých referencích); kopie kóty vznikne
+// jen spolu s prvky, které kótuje – přepojí se na jejich kopie (Revit „Copy“ s referencemi). Samotná kóta
+// se nekopíruje. Výšková kóta v půdorysu: kopie čte úroveň pod svým bodem (Revit Spot Elevation).
+import { add, dot, leftNormal, tangentAt, type Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { putDimensions } from '../model/update.ts';
+import { facePath } from '../dimension/measure.ts';
+import { isOutlineRef, type DimRef, type Dimension } from '../dimension/types.ts';
+import { dimensionOf } from '../commands/lookup.ts';
+import { planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
+import { putSection, sectionOf } from '../commands/section/section.ts';
+import { fail } from '../commands/types.ts';
+import { flat, type Mover, type Vec3 } from './types.ts';
+
+/** Kóta s kótovací čárou posunutou o průmět vektoru (podél líce u příčné kóty, kolmo u délkové). */
+function shiftedDim(m: Model, d: Dimension, v: Vec2): Dimension {
+  if (d.kind === 'linear' && !d.arc) {
+    const t = tangentAt(facePath(m, d.refs[0]), 'start');
+    return { ...d, offset: d.offset + dot(v, t) };
+  }
+  if (d.kind === 'length' && (d.measure ?? 'arc') !== 'radius' && d.measure !== 'diameter') {
+    const n = leftNormal(tangentAt(facePath(m, d.ref), 'start'));
+    return { ...d, offset: d.offset + dot(v, n) };
+  }
+  return d; // kóta po oblouku, poloměr a úhel: poloha čáry se odvozuje od prvku
+}
+
+function mappedRef(r: DimRef, map: ReadonlyMap<Id, Id>): DimRef | null {
+  if (isOutlineRef(r)) {
+    const ownerId = map.get(r.ownerId);
+    return ownerId ? { ...r, ownerId } : null;
+  }
+  const wallId = map.get(r.wallId);
+  const openingId = r.openingId ? map.get(r.openingId) : undefined;
+  if (!wallId || (r.openingId && !openingId)) return null;
+  return { ...r, wallId, ...(openingId && { openingId }) };
+}
+
+/** Kopie kóty přepojená na kopie kótovaných prvků, nebo null (některý prvek se nekopíruje). */
+function mappedDim(d: Dimension, map: ReadonlyMap<Id, Id>, id: Id): Dimension | null {
+  const fresh = { id, alignGroupId: null };
+  if (d.kind === 'angular') {
+    const [a, b] = d.wallIds.map((w) => map.get(w));
+    return a && b ? { ...d, ...fresh, wallIds: [a, b] } : null;
+  }
+  if (d.kind === 'length') {
+    const ref = mappedRef(d.ref, map);
+    return ref && !isOutlineRef(ref) ? { ...d, ...fresh, ref } : null;
+  }
+  const a = mappedRef(d.refs[0], map);
+  const b = mappedRef(d.refs[1], map);
+  const arcWall = d.arc ? map.get(d.arc.wallId) : undefined;
+  if (!a || !b || (d.arc && !arcWall)) return null;
+  return { ...d, ...fresh, refs: [a, b], ...(d.arc && arcWall && { arc: { ...d.arc, wallId: arcWall } }) };
+}
+
+export const dimensionMover: Mover = {
+  key: 'dimensionIds',
+  label: 'kóty',
+  move: (model, ids, v) =>
+    putDimensions(
+      model,
+      ids.map((id) => shiftedDim(model, dimensionOf(model, id), flat(v))),
+    ),
+  copy(model, ids, vs, ctx, maps) {
+    const copies = vs.flatMap((_v, i) =>
+      ids.flatMap((id) => {
+        const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
+        return c ? [c] : [];
+      }),
+    );
+    return { model: putDimensions(model, copies), created: copies.map((d) => d.id) };
+  },
+  grips: () => [],
+};
+
+const planDimOf = (m: Model, id: Id): PlanLevelDimension =>
+  m.planLevelDims[id] ?? fail('not-found', `Výšková kóta ${id} neexistuje`);
+
+function shiftedLevel(m: Model, d: PlanLevelDimension, v: Vec3): PlanLevelDimension {
+  if (d.locked) fail('lock-violation', 'Výšková kóta je zamčená');
+  return { ...d, point: add(d.point, flat(v)), textAt: add(d.textAt, flat(v)) };
+}
+
+const putLevels = (m: Model, ds: readonly PlanLevelDimension[]): Model => ({
+  ...m,
+  planLevelDims: { ...m.planLevelDims, ...Object.fromEntries(ds.map((d) => [d.id, d])) },
+});
+
+export const planLevelDimMover: Mover = {
+  key: 'planLevelDimIds',
+  label: 'výškové kóty',
+  move: (model, ids, v) =>
+    putLevels(
+      model,
+      ids.map((id) => shiftedLevel(model, planDimOf(model, id), v)),
+    ),
+  copy(model, ids, vs, ctx, maps) {
+    const copies = vs.flatMap((v, i) =>
+      ids.map((id) => {
+        const d = planDimOf(model, id);
+        const moved = { ...d, locked: false, point: add(d.point, flat(v)), textAt: add(d.textAt, flat(v)) };
+        const c = { ...moved, id: ctx.newId(), ref: planLevelRef(model, d.storeyId, moved.point) };
+        maps[i]?.set(id, c.id);
+        return c;
+      }),
+    );
+    return { model: putLevels(model, copies), created: copies.map((d) => d.id) };
+  },
+  grips: (model, id) => [{ ...planDimOf(model, id).point, z: 0 }],
+};
+
+export const sectionMover: Mover = {
+  key: 'sectionIds',
+  label: 'řezy',
+  move: (model, ids, v) =>
+    ids.reduce((m, id) => {
+      const s = sectionOf(m, id);
+      return putSection(m, { ...s, points: s.points.map((q) => add(q, flat(v))) });
+    }, model),
+  copy: null,
+  grips: (model, id) => sectionOf(model, id).points.map((p) => ({ ...p, z: 0 })),
+};

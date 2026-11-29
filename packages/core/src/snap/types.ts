@@ -43,6 +43,12 @@ export interface SnapOptions {
   readonly exclude?: ReadonlySet<Id>;
   /** Obrysy desek a otvorů v deskách, ke kterým se přichytává (hrany, rohy, průsečíky). */
   readonly outlines?: readonly SnapOutline[];
+  /** Úhlový krok polárního sledování ve stupních (výchozí 45°; přesun a kopie 15°). */
+  readonly angleStep?: number;
+  /** Směry hran jiných prvků (radiány): přichytí se i rovnoběžně a kolmo k nim (přesun a kopie). */
+  readonly edgeDirs?: readonly number[];
+  /** Další body přichycení (úchyty vybraných prvků – otvory, elektro…), popisek „úchyt“. */
+  readonly points?: readonly Vec2[];
   /** Další body, ze kterých vedou pomocné čáry (např. už položené body rozpracovaného obrysu). */
   readonly guidePoints?: readonly Vec2[];
 }

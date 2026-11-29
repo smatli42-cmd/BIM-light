@@ -120,7 +120,7 @@ export function resolveSectionSnap(
   edges: readonly SectionSnapEdge[],
   p: Vec2,
   tol: number,
-  o: { from?: Vec2 | null; ortho?: boolean; exclude?: string } = {},
+  o: { from?: Vec2 | null; ortho?: boolean; exclude?: string; angleStep?: number } = {},
 ): SectionSnapResult {
   const es = o.exclude ? edges.filter((e) => e.ownerId !== o.exclude) : edges;
   if (o.ortho && o.from) {
@@ -144,5 +144,26 @@ export function resolveSectionSnap(
     take(foot(p, e.a, e.b), Math.abs(e.a.x) < BIG ? `hrana – ${e.label}` : `úroveň ${e.label}`, 2, c);
   }
   const b = best as { q: Vec2; label: string } | null;
-  return b ? { point: b.q, label: b.label, snapped: true } : { point: p, label: '', snapped: false };
+  if (b) return { point: b.q, label: b.label, snapped: true };
+  return (o.from && o.angleStep && polar(p, o.from, o.angleStep)) || { point: p, label: '', snapped: false };
+}
+
+/** Polární sledování v řezu (přesun a kopie 1): směr od základního bodu po krocích, dosah 4°. */
+function polar(p: Vec2, from: Vec2, stepDeg: number): SectionSnapResult | null {
+  const dx = p.x - from.x;
+  const dy = p.y - from.y;
+  const l = Math.hypot(dx, dy);
+  if (l < 1e-6) return null;
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const k = Math.round(deg / stepDeg) * stepDeg;
+  if (Math.abs(deg - k) > 4) return null;
+  const a = (k * Math.PI) / 180;
+  const len = Math.round(l / 10) * 10;
+  const label =
+    k % 180 === 0
+      ? 'vodorovně'
+      : k % 90 === 0
+        ? 'svisle'
+        : `${Math.abs(k) % 180 > 90 ? 180 - (Math.abs(k) % 180) : Math.abs(k) % 180}°`;
+  return { point: { x: from.x + Math.cos(a) * len, y: from.y + Math.sin(a) * len }, label, snapped: false };
 }
