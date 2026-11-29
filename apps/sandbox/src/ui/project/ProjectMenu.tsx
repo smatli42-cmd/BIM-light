@@ -1,0 +1,85 @@
+// Nabídka Soubor v horní liště (sekce 17): Nový, Otevřít…, Uložit, Uložit jako…, Poslední projekty, Verze.
+import type { ArchiveMeta } from '@bim-light/core';
+import { useEffect, useState } from 'preact/hooks';
+import { browserArchive } from '../../platform/project-platform.ts';
+import { projectState } from '../../session/project.ts';
+import type { Session } from '../../session/session.ts';
+import { newProject, openFile, openRecent, removeProject, saveFile, versionTime } from './actions.ts';
+import { VersionsDialog } from './VersionsDialog.tsx';
+
+const RECENT = 8;
+
+function Recent({ s, close }: { s: Session; close: () => void }) {
+  const [list, setList] = useState<ArchiveMeta[] | null>(null);
+  const reload = () =>
+    void browserArchive
+      .projects()
+      .then((l) => setList(l.filter((m) => m.key !== projectState(s).key).slice(0, RECENT)))
+      .catch(() => setList([]));
+  useEffect(reload, []);
+  if (!list) return <div class="muted recent-empty">Načítám…</div>;
+  if (list.length === 0) return <div class="muted recent-empty">Žádné další projekty v prohlížeči</div>;
+  return (
+    <ul class="recent-list" data-testid="recent-list">
+      {list.map((m) => (
+        <li key={m.key}>
+          <button
+            role="menuitem"
+            data-testid="recent-item"
+            title={m.fileName ? `Soubor ${m.fileName}` : 'Jen v prohlížeči (zatím neuložen do souboru)'}
+            onClick={() => (close(), void openRecent(s, m.key))}
+          >
+            <span>{m.fileName?.replace(/\.bim$/i, '') ?? (m.sample ? `Ukázka – ${m.name}` : m.name)}</span>
+            <span class="muted">
+              {versionTime(m.updatedAt)}
+              {m.dirty ? ' · neuloženo' : ''}
+            </span>
+          </button>
+          <button
+            class="recent-remove"
+            title="Smazat z prohlížeče (soubor na disku zůstane)"
+            aria-label={`Smazat ${m.name} z prohlížeče`}
+            onClick={() => void removeProject(s, m.key, m.name).then(reload)}
+          >
+            ×
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ProjectMenu({ s }: { s: Session }) {
+  const [open, setOpen] = useState(false);
+  const [versions, setVersions] = useState(false);
+  const close = () => setOpen(false);
+  const item = (testid: string, label: string, run: () => void, shortcut?: string) => (
+    <button role="menuitem" data-testid={testid} onClick={() => (close(), run())}>
+      <span>{label}</span>
+      {shortcut && <span class="muted">{shortcut}</span>}
+    </button>
+  );
+  return (
+    <div class="settings-menu project-menu">
+      <button
+        data-testid="project-menu"
+        title="Soubor: nový projekt, otevřít, uložit"
+        onClick={() => setOpen(!open)}
+      >
+        Soubor ▾
+      </button>
+      {open && (
+        <div class="settings-list panel" role="menu">
+          {item('project-new', 'Nový', () => void newProject(s))}
+          {item('project-open', 'Otevřít…', () => void openFile(s))}
+          {item('project-save', 'Uložit', () => void saveFile(s), 'Ctrl+S')}
+          {item('project-save-as', 'Uložit jako…', () => void saveFile(s, true), 'Ctrl+Shift+S')}
+          {item('project-versions', 'Verze v prohlížeči…', () => setVersions(true))}
+          <div class="content-group">Poslední projekty</div>
+          <Recent s={s} close={close} />
+        </div>
+      )}
+      {versions && <VersionsDialog s={s} onClose={() => setVersions(false)} />}
+    </div>
+  );
+}

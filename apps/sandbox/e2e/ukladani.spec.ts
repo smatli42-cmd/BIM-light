@@ -1,0 +1,125 @@
+// Prohlížečové testy: ukládání projektu (rozhodnutí 17, sekce 17a). Souborové API prohlížeče se v testu
+// vypne (náhradní cesta: stažení a výběr souboru), protože systémový dialog Uložit jako nejde ovládat.
+import { expect, test, type Page } from '@playwright/test';
+import { model, open, room } from './helpers.ts';
+
+const T = 'rozhodnutí 17 / ukládání projektu';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    delete w['showOpenFilePicker'];
+    delete w['showSaveFilePicker'];
+  });
+  page.on('dialog', (d) => void d.accept());
+});
+
+const title = (page: Page) => page.getByTestId('project-title');
+const elementCount = async (page: Page) => Object.keys((await model(page)).elements).length;
+
+async function menu(page: Page, item: string) {
+  await page.getByTestId('project-menu').click();
+  await page.getByTestId(item).click();
+}
+
+/** Počká na průběžné uložení do prohlížeče (propiska názvu projektu). */
+const stored = (page: Page) => expect(title(page)).toHaveAttribute('title', /v prohlížeči uloženo/);
+
+async function saveAs(page: Page): Promise<string> {
+  const download = page.waitForEvent('download');
+  await menu(page, 'project-save-as');
+  const d = await download;
+  return (await d.path())!;
+}
+
+test(`${T}: uložit → nový → otevřít dá stejný model, Zpět začíná čistě`, async ({ page }) => {
+  await open(page);
+  await room(page);
+  await expect(title(page)).toContainText('*');
+  const before = await model(page);
+  const file = await saveAs(page);
+  await expect(title(page)).not.toContainText('*');
+  await expect(page.getByTestId('toast').last()).toContainText(
+    /Staženo: .*\.bim \(verze .*_\d{4}-\d\d-\d\d_\d{4}\.bim\)/,
+  );
+  await menu(page, 'project-new');
+  await expect(title(page)).toHaveText('Nový projekt');
+  expect(await elementCount(page)).toBe(0);
+  const chooser = page.waitForEvent('filechooser');
+  await menu(page, 'project-open');
+  await (await chooser).setFiles(file);
+  await expect.poll(() => elementCount(page)).toBe(4);
+  expect(await model(page)).toEqual(before);
+  await expect(page.getByTestId('undo')).toBeDisabled();
+  await expect(title(page)).not.toContainText('*');
+});
+
+test(`${T}: Ctrl+S uloží (stažení) a hvězdička zmizí`, async ({ page }) => {
+  await open(page);
+  await room(page);
+  const download = page.waitForEvent('download');
+  await page.keyboard.press('Control+s');
+  expect((await download).suggestedFilename()).toMatch(/\.bim$/);
+  await expect(title(page)).not.toContainText('*');
+});
+
+test(`${T}: obnova po znovunačtení stránky nabídne neuloženou práci`, async ({ page }) => {
+  await open(page);
+  await room(page);
+  await stored(page);
+  const before = await model(page);
+  await page.reload();
+  await page.waitForFunction(() => !!window.__bim);
+  expect(await elementCount(page)).toBe(0);
+  await page.getByTestId('recovery-open').click();
+  await expect.poll(() => elementCount(page)).toBe(4);
+  expect(await model(page)).toEqual(before);
+  await expect(title(page)).toContainText('*');
+  await expect(page.getByTestId('recovery-banner')).toHaveCount(0);
+});
+
+test(`${T}: ukázka nepřepíše rozdělaný projekt (samostatný projekt)`, async ({ page }) => {
+  await open(page);
+  await room(page);
+  await stored(page);
+  const before = await model(page);
+  await page.goto('./?ukazka=dum');
+  await page.waitForFunction(() => !!window.__bim);
+  await expect(title(page)).toContainText('Ukázka');
+  await page.getByTestId('recovery-open').click();
+  await expect.poll(async () => (await model(page)).project.id).toBe(before.project.id);
+  expect(await model(page)).toEqual(before);
+  await expect(page).not.toHaveURL(/ukazka/);
+});
+
+test(`${T}: neplatný soubor = srozumitelná hláška, rozdělaný model zůstane`, async ({ page }) => {
+  await open(page);
+  await room(page);
+  const chooser = page.waitForEvent('filechooser');
+  await menu(page, 'project-open');
+  await (
+    await chooser
+  ).setFiles({ name: 'rozbity.bim', mimeType: 'application/json', buffer: Buffer.from('nesmysl') });
+  await expect(page.getByTestId('toast').last()).toContainText('rozbity.bim: Soubor není platný JSON');
+  expect(await elementCount(page)).toBe(4);
+});
+
+test(`${T}: verze v prohlížeči – návrat k předchozí verzi`, async ({ page }) => {
+  await open(page);
+  await room(page);
+  await stored(page);
+  const first = await model(page);
+  await page.evaluate(() =>
+    window.__bim!.run('wall.offset', {
+      wallId: Object.keys(window.__bim!.model().elements)[0],
+      distance: 500,
+    }),
+  );
+  await menu(page, 'project-versions');
+  await expect(page.getByTestId('version-item')).toHaveCount(2);
+  await page.getByTestId('version-restore').click();
+  await expect
+    .poll(async () => JSON.stringify((await model(page)).elements))
+    .toBe(JSON.stringify(first.elements));
+  await expect(page.getByTestId('undo')).toBeDisabled();
+});

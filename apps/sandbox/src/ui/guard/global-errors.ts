@@ -11,15 +11,21 @@ function message(x: unknown): string {
   return typeof x === 'string' ? x : 'neznámá chyba';
 }
 
+let current: Session | null = null;
+
+/** Hlášky jdou do aktuálního sezení (po otevření projektu je nové); posluchače se přidají jen jednou. */
 export function installGlobalErrors(s: Session) {
   if (typeof window === 'undefined') return;
+  const first = current === null;
+  current = s;
+  if (!first) return;
   const last = new Map<string, number>();
   const report = (text: string) => {
     if (IGNORED.some((r) => r.test(text))) return;
     const now = Date.now();
     if (now - (last.get(text) ?? -Infinity) < REPEAT_MS) return;
     last.set(text, now);
-    s.toast(`Nastala chyba (${text}). Aplikace běží dál.`, 'bad');
+    current?.toast(`Nastala chyba (${text}). Aplikace běží dál.`, 'bad');
   };
   window.addEventListener('error', (e) => report(message(e.error ?? e.message)));
   window.addEventListener('unhandledrejection', (e) => report(message(e.reason)));

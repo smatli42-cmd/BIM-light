@@ -1,0 +1,68 @@
+// Start sezení: ukázka z adresy (ne v bezpečném režimu) nebo otevřený projekt, vzhled, zachycení chyb a
+// průběžné ukládání. Otevření projektu (Nový, Otevřít, Poslední, obnova) založí nové sezení – historie Zpět
+// začíná čistě a žádný stav nástrojů nezůstane z předchozího projektu (sekce 17).
+import type { Model } from '@bim-light/core';
+import { Controller } from '../interaction/controller.ts';
+import { isStoredSafeMode } from '../platform/stored.ts';
+import { browserArchive } from '../platform/project-platform.ts';
+import { initProject, watchAutosave, type ProjectInit } from '../session/project.ts';
+import { watchGroups } from '../session/group-watch.ts';
+import { Session } from '../session/session.ts';
+import { installGlobalErrors } from '../ui/guard/global-errors.ts';
+import { applyPanelSizes, applyWindowSplit } from '../ui/panel-sizes.ts';
+import { sampleFromUrl, SAMPLE_PARAM } from '../ui/samples/open.ts';
+import { applyTheme } from '../ui/theme.ts';
+import { installTestHook } from './test-hook.ts';
+
+export interface Boot {
+  readonly id: number;
+  readonly session: Session;
+  readonly controller: Controller;
+  /** Přiblížit na celý výkres po startu (ukázka, otevřený projekt). */
+  readonly fit: boolean;
+  readonly skipped: string[];
+}
+
+let seq = 0;
+
+function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped: string[] = []): Boot {
+  const s = new Session(model);
+  applyTheme(s.theme);
+  applyPanelSizes();
+  applyWindowSplit();
+  installTestHook(s);
+  installGlobalErrors(s);
+  watchGroups(s);
+  initProject(s, init);
+  watchAutosave(s, browserArchive);
+  return { id: ++seq, session: s, controller: new Controller(s), fit, skipped };
+}
+
+/** První start: ukázka z adresy, v bezpečném režimu prázdný projekt (základ 35b). */
+export function startApp(): Boot {
+  const safe = isStoredSafeMode();
+  const opened = safe ? {} : sampleFromUrl(window.location.search);
+  const key = new URLSearchParams(window.location.search).get(SAMPLE_PARAM);
+  const b = boot(opened.model, opened.model && opened.key ? { sample: opened.key } : {}, !!opened.model);
+  if (opened.problem) b.session.toast(opened.problem, 'bad');
+  return safe && key ? { ...b, skipped: [`ukázka „${key}“`] } : b;
+}
+
+let swap: ((b: Boot) => void) | null = null;
+
+/** App zaregistruje výměnu sezení. */
+export function onSwap(fn: (b: Boot) => void) {
+  swap = fn;
+}
+
+/** Otevře model jako nové sezení; ukázka zmizí z adresy, aby ji obnovení stránky znovu nepostavilo. */
+export function openSession(model: Model, init: ProjectInit): Session {
+  if (!init.sample) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete(SAMPLE_PARAM);
+    window.history.replaceState(null, '', url.toString());
+  }
+  const b = boot(model, init, true);
+  swap?.(b);
+  return b.session;
+}

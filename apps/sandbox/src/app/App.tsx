@@ -1,11 +1,13 @@
 // Okno aplikace v rozložení podle koncepce rozhraní (část 2): A horní lišta, B lišta příkazů,
 // C paleta nástrojů, D info box, E okno pohledu, F Obsah + F' lišta sekcí, G spodní lišta.
-import { watchGroups } from '../session/group-watch.ts';
 import { Fragment } from 'preact';
-import { useEffect, useMemo } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { zoomTo } from '../interaction/keyboard.ts';
-import { Controller } from '../interaction/controller.ts';
-import { Session } from '../session/session.ts';
+import type { Controller } from '../interaction/controller.ts';
+import type { Session } from '../session/session.ts';
+import { onSwap, startApp, type Boot } from './boot.ts';
+import { RecoveryBanner } from '../ui/project/RecoveryBanner.tsx';
+import { useProjectKeys } from '../ui/project/use-project-keys.ts';
 import { AppBar } from '../ui/layout/AppBar.tsx';
 import { BottomBar } from '../ui/layout/BottomBar.tsx';
 import { CommandBar } from '../ui/layout/CommandBar.tsx';
@@ -16,15 +18,9 @@ import { Splitter } from '../ui/layout/Splitter.tsx';
 import { ViewWindow } from '../ui/layout/ViewWindow.tsx';
 import { LessonGuide } from '../ui/lessons/LessonGuide.tsx';
 import { WindowSplitter } from '../ui/layout/WindowSplitter.tsx';
-import { applyPanelSizes, applyWindowSplit } from '../ui/panel-sizes.ts';
-import { applyTheme } from '../ui/theme.ts';
 import { useSession } from '../ui/use-session.ts';
-import { installTestHook } from './test-hook.ts';
-import { isStoredSafeMode } from '../platform/stored.ts';
 import { Guard } from '../ui/guard/Guard.tsx';
-import { installGlobalErrors } from '../ui/guard/global-errors.ts';
 import { SafeModeBanner } from '../ui/safe/SafeModeBanner.tsx';
-import { sampleFromUrl } from '../ui/samples/open.ts';
 import { view3d } from '../view3d/state.ts';
 import { View3DWindow } from '../view3d/View3DWindow.tsx';
 import { useTemporaryKeys } from '../ui/use-temporary-keys.ts';
@@ -61,30 +57,19 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
   );
 }
 
-/** Start aplikace: ukázka z adresy (ne v bezpečném režimu), sezení, vzhled, zachycení chyb. */
-function startApp() {
-  // Bezpečný režim (základ 35b): ukázka z adresy se neotevře, mohla být příčinou nedokončených startů.
-  const safe = isStoredSafeMode();
-  const opened = safe ? {} : sampleFromUrl(window.location.search);
-  const s = new Session(opened.model);
-  applyTheme(s.theme);
-  applyPanelSizes();
-  applyWindowSplit();
-  installTestHook(s);
-  installGlobalErrors(s);
-  watchGroups(s);
-  if (opened.problem) s.toast(opened.problem, 'bad');
-  const key = new URLSearchParams(window.location.search).get('ukazka');
-  const skippedParts = safe && key ? [`ukázka „${key}“`] : [];
-  return { session: s, controller: new Controller(s), sample: !!opened.model, skipped: skippedParts };
+export function App() {
+  const [boot, setBoot] = useState(startApp);
+  useEffect(() => onSwap(setBoot), []);
+  return <Shell key={boot.id} boot={boot} />;
 }
 
-export function App() {
-  const { session, controller, sample, skipped } = useMemo(startApp, []);
+function Shell({ boot }: { boot: Boot }) {
+  const { session, controller, fit, skipped } = boot;
   useTemporaryKeys(session);
-  // Ukázka se otevře přiblížená na celý výkres (jako Home), až okno zná svou velikost.
+  useProjectKeys(session);
+  // Ukázka a otevřený projekt se otevřou přiblížené na celý výkres (jako Home), až okno zná svou velikost.
   useEffect(() => {
-    if (!sample) return;
+    if (!fit) return;
     requestAnimationFrame(() => {
       zoomTo(session, false);
       session.changed();
@@ -93,6 +78,7 @@ export function App() {
   return (
     <div class="app">
       <SafeModeBanner s={session} skipped={skipped} />
+      <RecoveryBanner s={session} />
       <Guard name="Horní lišta">
         <AppBar s={session} />
       </Guard>

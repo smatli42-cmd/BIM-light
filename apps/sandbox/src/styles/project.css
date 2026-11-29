@@ -1,0 +1,49 @@
+/* Nabídka Projekt, Poslední projekty a nabídka obnovy (sekce 17). */
+.project-menu .settings-list {
+  min-width: 26rem;
+}
+
+.project-menu .settings-list > button,
+.recent-list li > button:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.recent-list li {
+  display: flex;
+  align-items: stretch;
+}
+
+.recent-list li > button:first-child {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.recent-list li > button:first-child span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-remove {
+  padding: 0 0.6rem;
+}
+
+.recent-empty {
+  padding: 0.4rem 0.6rem;
+}
+
+.recovery-banner {
+  background: var(--accent-soft, var(--surface));
+  border-bottom-color: var(--accent, var(--line));
+}

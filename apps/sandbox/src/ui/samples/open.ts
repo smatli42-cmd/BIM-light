@@ -2,8 +2,10 @@
 // postaví jádro příkazy (buildSample); prohlížeč jen přečte adresu.
 import { buildSample, createGlobalId, findSample, type Model } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { leaveProject } from '../project/leave.ts';
 
-const PARAM = 'ukazka';
+export const SAMPLE_PARAM = 'ukazka';
+const PARAM = SAMPLE_PARAM;
 
 export interface SampleFromUrl {
   /** Klíč z adresy (i když se ukázka neotevřela). */
@@ -29,9 +31,10 @@ export function sampleFromUrl(search: string, find = findSample, build = buildSa
   }
 }
 
-/** Otevře ukázku (null = prázdný projekt); s neuloženými změnami se nejdřív zeptá. */
-export function openSample(s: Session, key: string | null) {
-  if (s.editor.canUndo && !window.confirm('Rozpracovaný projekt se zahodí. Pokračovat?')) return;
+/** Otevře ukázku (null = prázdný projekt). Rozpracovaný projekt se nejdřív uloží do prohlížeče (zůstane
+ *  v Posledních projektech); když to nejde, zeptá se. */
+export async function openSample(s: Session, key: string | null) {
+  if (!(await leaveProject(s))) return;
   const url = new URL(window.location.href);
   if (key) url.searchParams.set(PARAM, key);
   else url.searchParams.delete(PARAM);

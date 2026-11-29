@@ -1,4 +1,4 @@
-// A – horní lišta aplikace (koncepce rozhraní, část 2): název, projekt, sady zobrazení (styl aktivního
+// A – horní lišta aplikace (koncepce rozhraní, část 2): název, nabídka Projekt a název s hvězdičkou, sady zobrazení (styl aktivního
 // okna), Zpět / Znovu, export IFC, motiv a podklad výkresu.
 import { CORE_NAME } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
@@ -12,6 +12,16 @@ import { SamplesDialog } from '../samples/SamplesDialog.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { useSession } from '../use-session.ts';
 import { StyleSwitch } from '../ViewControls.tsx';
+import { ProjectMenu } from '../project/ProjectMenu.tsx';
+import { isDirty, projectState, projectTitle } from '../../session/project.ts';
+
+/** Propiska názvu projektu: soubor a poslední verze v prohlížeči. */
+function projectHint(s: Session) {
+  const st = projectState(s);
+  const file = st.fileName ? `Soubor ${st.fileName}` : 'Zatím neuloženo do souboru';
+  const at = st.storedAt?.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+  return at ? `${file} · v prohlížeči uloženo ${at}` : file;
+}
 
 /** Motiv rozhraní a podklad výkresu (koncepce rozhraní, část 5). */
 function LookToggles({ s }: { s: Session }) {
@@ -120,8 +130,10 @@ export function AppBar({ s }: { s: Session }) {
   return (
     <header class="appbar" data-testid="appbar">
       <span class="brand">BIM-light</span>
-      <span class="project" title="Projekt">
-        {s.model.project.name}
+      <ProjectMenu s={s} />
+      <span class="project" data-testid="project-title" title={projectHint(s)}>
+        {projectTitle(s)}
+        {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}
       </span>
       <span class="muted" data-testid="core-name">
         {CORE_NAME}

@@ -1,6 +1,6 @@
 // Okno Ukázky (pokyn uživatele 2026-11-26): ukázkový projekt a testovací scény k posledním krokům.
 // Klik otevře ukázku přes adresu ?ukazka=klíč (ukázka se postaví příkazy jádra při startu). Rozpracovaný
-// projekt se zahodí – s neuloženými změnami se nejdřív zeptá.
+// projekt zůstane uložený v prohlížeči (Soubor › Poslední projekty).
 import { SAMPLES, type Sample } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -13,7 +13,7 @@ function Item({ s, sample }: { s: Session; sample: Sample }) {
         <strong>{sample.title}</strong> <span class="muted">{sample.date}</span>
         <p class="muted">{sample.description}</p>
       </div>
-      <button data-testid={`sample-${sample.key}`} onClick={() => openSample(s, sample.key)}>
+      <button data-testid={`sample-${sample.key}`} onClick={() => void openSample(s, sample.key)}>
         Otevřít
       </button>
     </li>
@@ -37,7 +37,9 @@ export function SamplesDialog({ s, onClose }: { s: Session; onClose: () => void 
       >
         <div class="find-head">
           <strong>Ukázky</strong>
-          <span class="muted">Otevře se místo rozpracovaného projektu.</span>
+          <span class="muted">
+            Otevře se jako samostatný projekt; rozpracovaný zůstane v Posledních projektech.
+          </span>
           <IconButton icon="close" label="Zavřít" onClick={onClose} />
         </div>
         <div class="samples-body">
@@ -53,7 +55,7 @@ export function SamplesDialog({ s, onClose }: { s: Session; onClose: () => void 
               <Item key={x.key} s={s} sample={x} />
             ))}
           </ul>
-          <button data-testid="sample-empty" onClick={() => openSample(s, null)}>
+          <button data-testid="sample-empty" onClick={() => void openSample(s, null)}>
             Prázdný projekt
           </button>
         </div>

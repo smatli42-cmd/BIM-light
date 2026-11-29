@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test('kostra: stránka BIM-light sandbox ukáže prázdné plátno', async ({ page }) => {
   await page.goto('./');
-  await expect(page).toHaveTitle('BIM-light sandbox');
+  // Název záložky = název projektu (rozhodnutí 17: hvězdička při neuložených změnách).
+  await expect(page).toHaveTitle(/BIM-light$/);
   await expect(page.getByTestId('appbar')).toContainText('BIM-light');
   const canvas = page.getByTestId('drawing-canvas');
   await expect(canvas).toBeVisible();

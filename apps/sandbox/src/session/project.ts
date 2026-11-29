@@ -1,0 +1,127 @@
+// Stav otevřeného projektu (sekce 17): soubor, neuložené změny (hvězdička), ukázka a průběžné ukládání do
+// prohlížeče s krátkým zpožděním po změně (ne při každém tahu myší – tah je náhled, model se mění až příkazem).
+import type { FileRef, Model, ProjectArchive } from '@bim-light/core';
+import type { Session } from './session.ts';
+
+/** Zpoždění průběžného uložení po poslední změně (ms). */
+export const AUTOSAVE_MS = 1000;
+
+export interface ProjectInit {
+  ref?: FileRef | undefined;
+  fileName?: string | undefined;
+  /** Klíč ukázky: ukázka je samostatný projekt, rozdělaný projekt nepřepíše. */
+  sample?: string | undefined;
+  /** Model odpovídá souboru (otevřený / uložený); false = obnovená neuložená práce. */
+  clean?: boolean | undefined;
+}
+
+export interface ProjectState {
+  /** Klíč projektu v úložišti = GlobalId projektu při otevření. */
+  readonly key: string;
+  ref?: FileRef | undefined;
+  fileName?: string | undefined;
+  sample?: string | undefined;
+  /** Model při posledním uložení / otevření souboru (null = nikdy neuložený do souboru). */
+  saved: Model | null;
+  /** Model poslední verze v prohlížeči (na začátku výchozí – nový nezměněný projekt se neukládá). */
+  autosaved: Model;
+  /** Čas poslední verze v prohlížeči. */
+  storedAt?: Date | undefined;
+  /** Poslední průběžné uložení selhalo (hláška, Nový / Otevřít se pak zeptá). */
+  failed: boolean;
+  timer?: ReturnType<typeof setTimeout> | undefined;
+  pending?: Promise<void>;
+}
+
+const states = new WeakMap<Session, ProjectState>();
+
+export function initProject(s: Session, init: ProjectInit = {}): ProjectState {
+  const st: ProjectState = {
+    key: s.model.project.id,
+    ref: init.ref,
+    fileName: init.fileName ?? init.ref?.name,
+    sample: init.sample,
+    saved: init.clean === false ? null : s.model,
+    autosaved: s.model,
+    failed: false,
+  };
+  states.set(s, st);
+  return st;
+}
+
+export const projectState = (s: Session): ProjectState => states.get(s) ?? initProject(s);
+
+/** Model je projekt sezení (ne cvičný projekt lekce). */
+const ownModel = (s: Session) => s.model.project.id === projectState(s).key;
+
+/** Neuložené změny proti souboru (hvězdička v záhlaví, varování při zavření záložky). */
+export function isDirty(s: Session): boolean {
+  const st = projectState(s);
+  if (!ownModel(s)) return false;
+  return st.saved === null || s.model !== st.saved;
+}
+
+/** Projekt má něco, co stojí za uložení (nezměněný nový projekt ne). */
+const worthStoring = (s: Session) => {
+  const st = projectState(s);
+  return ownModel(s) && s.model !== st.autosaved;
+};
+
+/** Název v záhlaví: soubor bez přípony, jinak název projektu; ukázka je označená. */
+export function projectTitle(s: Session): string {
+  const st = projectState(s);
+  const name = st.fileName?.replace(/\.bim$/i, '') ?? s.model.project.name;
+  return st.sample && !st.fileName ? `Ukázka – ${name}` : name;
+}
+
+/** Uloží verzi do prohlížeče hned (před Nový / Otevřít / zavřením záložky). */
+export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void> {
+  const st = projectState(s);
+  clearTimeout(st.timer);
+  st.timer = undefined;
+  if (!worthStoring(s)) return st.pending ?? Promise.resolve();
+  const model = s.model;
+  const run = async () => {
+    const r = await archive
+      .save({ model, kind: 'auto', dirty: isDirty(s), sample: st.sample, fileName: st.fileName })
+      .catch((e: unknown) => ({ ok: false as const, quota: false, error: String(e) }));
+    if (r.ok) {
+      st.autosaved = model;
+      st.storedAt = new Date();
+      st.failed = false;
+    } else if (!st.failed) {
+      st.failed = true;
+      s.toast(
+        r.quota
+          ? 'V prohlížeči dochází místo, průběžné ukládání se zastavilo. Uložte projekt do souboru, nebo ukliďte staré verze (Soubor › Verze v prohlížeči).'
+          : `${r.error}. Uložte projekt do souboru.`,
+        'bad',
+      );
+    }
+    s.changed();
+  };
+  st.pending = (st.pending ?? Promise.resolve()).then(run);
+  return st.pending;
+}
+
+/** Po každé změně modelu naplánuje průběžné uložení (debounce). */
+export function watchAutosave(s: Session, archive: ProjectArchive, delay = AUTOSAVE_MS): () => void {
+  return s.editor.subscribe(() => {
+    const st = projectState(s);
+    clearTimeout(st.timer);
+    if (!worthStoring(s)) return;
+    st.timer = setTimeout(() => void flushAutosave(s, archive), delay);
+  });
+}
+
+/** Soubor byl uložen: hvězdička zmizí, verze v prohlížeči je ruční. */
+export function markSaved(s: Session, ref: FileRef) {
+  const st = projectState(s);
+  st.ref = ref;
+  st.fileName = ref.name;
+  st.saved = s.model;
+  st.autosaved = s.model;
+  st.storedAt = new Date();
+  st.failed = false;
+  s.changed();
+}

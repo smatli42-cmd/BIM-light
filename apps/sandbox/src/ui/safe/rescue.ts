@@ -1,19 +1,16 @@
 // Záchrana dat (základ 35): Stáhnout projekt (záchrana) a Obnovit rozhraní. Obojí funguje i v bezpečném
 // režimu. Nejsou to příkazy modelu (model nemění), proto nejsou v registru pro AI (Rozhodl Code).
-import { serializeProject, versionedFileName } from '@bim-light/core';
+import { safeFileName, serializeProject, versionedFileName } from '@bim-light/core';
 import { browserPlatform } from '../../platform/browser.ts';
 import { clearUiStorage } from '../../platform/stored.ts';
 import type { Session } from '../../session/session.ts';
 import { applyPanelSizes, applyWindowSplit } from '../panel-sizes.ts';
 import { LOOK_DEFAULT } from '../theme.ts';
 
-/** Bezpečný název souboru z názvu projektu. */
-const baseName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, '_').trim() || 'projekt';
-
 /** Stáhne aktuální model jako soubor projektu .bim (stejný formát jako ruční uložení). */
 export function downloadProject(s: Session) {
   try {
-    const name = versionedFileName(`${baseName(s.model.project.name)}_zachrana`, new Date());
+    const name = versionedFileName(`${safeFileName(s.model.project.name)}_zachrana`, new Date());
     void browserPlatform
       .writeTextAtomic(name, serializeProject(s.model))
       .then(() => s.toast(`Staženo: ${name}`, 'ok'))
