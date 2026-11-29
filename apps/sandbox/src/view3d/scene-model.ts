@@ -32,6 +32,7 @@ import { slabSolids } from './slab-solids.ts';
 import { roofSolids3d } from './roof-solids.ts';
 import { beamSolids3d } from './beam-solids.ts';
 import { wallSolids, type Solid } from './solids.ts';
+import { fillSolids3d } from './fill-solids-3d.ts';
 import { lookOf, withLook } from './surface.ts';
 
 function isShown(model: Model, view: GraphicView, el: Element): boolean {
@@ -118,7 +119,9 @@ export function modelSolids(
   ];
   // Uložení stropu řeší jádro (junction/slab-wall.ts, priorita materiálů); zbylé překryvy (pojistka proti
   // prolínání ploch): stěna má přednost, deska se v ní vyřízne.
-  return resolveOverlaps(all, (id) => (model.elements[id]?.category === 'wall' ? 2 : 1));
+  // Okna a dveře leží v otvoru (ne ve stěně) – překryvy se u nich neřeší.
+  const fills = shown.walls.filter(want).flatMap((w) => fillSolids3d(shown.model, view, w));
+  return [...resolveOverlaps(all, (id) => (model.elements[id]?.category === 'wall' ? 2 : 1)), ...fills];
 }
 
 /** Prvky pro „Zobrazit výběr ve 3D“: vybrané stěny a desky a hostitelé vybraných otvorů (i v deskách). */

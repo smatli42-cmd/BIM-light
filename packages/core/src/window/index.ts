@@ -6,3 +6,6 @@ export * from './outline.ts';
 export * from './cut.ts';
 export * from './describe.ts';
 export * from './migrate-v51.ts';
+export * from './solids.ts';
+export * from './plan-draw.ts';
+export * from './templates.ts';

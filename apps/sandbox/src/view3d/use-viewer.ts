@@ -34,7 +34,12 @@ function clickPick(s: Session, v: Viewer) {
     // info box ho ukáže a mění, půdorys zůstane.
     const hit = id ? s.model.elements[id] : undefined;
     // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
-    const el = hit && !categoryState(s.model.display, active3d(s), hit.category).locked ? hit : undefined;
+    const el =
+      hit && !categoryState(s.model.display, active3d(s), hit.category).locked
+        ? hit
+        : id && s.model.openings[id]?.fill // okno / dveře ve 3D = otvor s výplní
+          ? s.model.openings[id]
+          : undefined;
     if (s.tool.id === 'join') return void (joinClick(s, el?.id ?? null), s.changed());
     const before = selectedIds(s);
     if (!el) s.selection.clear();

@@ -24,6 +24,7 @@ import { viewShows } from './hidden.ts';
 import { hasExcluded } from '../group/excluded.ts';
 import { wallProperties } from '../wall-props/resolve.ts';
 import { drawOpening, openingFacts } from '../opening/draw.ts';
+import { drawFillInView } from '../window/plan-draw.ts';
 import { drawRenovationPatches } from '../opening/renovation.ts';
 import { drawWallTag, tagFacts } from '../tag/draw.ts';
 import { drawSlabs } from '../slab/draw-view.ts';
@@ -110,7 +111,9 @@ function drawOpenings(model: Model, view: View, structure: Structure): Primitive
     if (structure === 'bearing-core' && !hostBearing(model, o.hostId)) continue;
     if (!categoryState(model.display, view, 'opening').visible) continue;
     const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
-    if (g.visible) out.push(...drawOpening(model, o, view.cutPlane, g));
+    if (!g.visible) continue;
+    out.push(...drawOpening(model, o, view.cutPlane, g));
+    if (o.fill) out.push(...drawFillInView(model, o, view, g));
   }
   return out;
 }

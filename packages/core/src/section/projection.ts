@@ -1,6 +1,6 @@
 // Prvky za rovinou řezu do hloubky pohledu (pohledové hrany, rozhodnutí 19) a celý pohled (fasáda):
 // část prvku v pásmu pohledu (od čáry do hloubky) se promítne na rovinu výkresu jako plocha (u, z).
-// Stěna = šířka v pohledu × výška stěny minus otvory (okna a dveře jsou otvor; výplň přijde s etapou 4),
+// Stěna = šířka v pohledu × výška stěny minus otvory (otvor má tvar okna; okno samo kreslí window/section-proj.ts),
 // deska = šířka × tloušťka. Plocha slouží ke kresbě obrysu i k zakrývání prvků dál (occlude.ts).
 import { clipRect, difference, planePolygon, rect, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -15,6 +15,7 @@ import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismSilhouette } from '../wall-roof/section.ts';
+import { fillOpeningShape } from '../window/section-proj.ts';
 import { cropToRange, slabPlan } from './cut.ts';
 import { partZone, toFrame, type SectionFrame } from './frame.ts';
 import { frontDepth, zoneRings, type FrontDepth } from './front.ts';
@@ -71,6 +72,8 @@ function openingRects(model: Model, wall: Wall, f: SectionFrame, front: FrontDep
     if (!e) return [];
     const u = (e.u0 + e.u1) / 2;
     if (frontDepth(rings)(u) > front(u) + FACE_TOL) return [];
+    const shaped = fillOpeningShape(model, o, f);
+    if (shaped) return [shaped];
     const { bottom, top } = openingLevels(model, o, wall);
     return [rect(e.u0, bottom, e.u1, top)];
   });

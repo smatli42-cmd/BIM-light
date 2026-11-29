@@ -16,7 +16,9 @@ import { annotationFacts } from './facts.ts';
 import { drawCutLines, type CutLineItem, type CutLinePiece } from '../wall/cut-lines.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { slabCut, wallCut, type CutPiece } from './cut.ts';
-import { effectiveFrame } from './frame.ts';
+import { effectiveFrame, type SectionFrame } from './frame.ts';
+import { openingFacts } from '../opening/draw.ts';
+import { fillElevation } from '../window/section-proj.ts';
 import { drawLevels } from './levels.ts';
 import { drawLevelDims } from '../level-dim/draw.ts';
 import { drawSectionDims } from '../section-dim/draw.ts';
@@ -156,28 +158,51 @@ function farGraphics(model: Model, s: Section) {
   };
 }
 
+/** Okna a dveře ve zobrazených stěnách jako pohledové plochy (rám, křídla, sklo). */
+function fillItems(
+  m: Model,
+  s: Section,
+  walls: readonly { wall: { id: Id } }[],
+  f: SectionFrame,
+): ProjItem[] {
+  const ids = new Set(walls.map((w) => w.wall.id));
+  return Object.values(m.openings).flatMap((o) => {
+    if (!o.fill || !ids.has(o.hostId)) return [];
+    const g = resolveGraphics(m.display, s, openingFacts(o)).effect;
+    const e = g.visible ? fillElevation(m, o, f) : null;
+    return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, g }] : [];
+  });
+}
+
+/** Konstrukce proříznuté rovinou řezu. */
+function cutItemsOf(
+  m: Model,
+  s: Section,
+  els: ReturnType<typeof sectionElements>,
+  f: SectionFrame,
+): CutItem[] {
+  return [
+    ...els.walls.map(({ wall, g }) => ({ elementId: wall.id, g, pieces: wallCut(m, wall, f, s.range) })),
+    ...els.slabs.map(({ slab, g }) => ({ elementId: slab.id, g, pieces: slabCut(m, slab, f, s.range) })),
+    ...els.roofs.map(({ roof, g }) => ({ elementId: roof.id, g, pieces: roofCut(m, roof, f, s.range) })),
+    ...els.beams.map(({ beam, g }) => ({ elementId: beam.id, g, pieces: beamCut(m, beam, f, s.range) })),
+  ];
+}
+
 export function drawSection(model: Model, sectionId: Id): Drawing {
   const s = model.sections[sectionId];
   if (!s) throw new Error(`Řez ${sectionId} neexistuje`);
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
-  const cut: CutItem[] = [];
-  if (s.kind === 'section') {
-    for (const { wall, g } of els.walls)
-      cut.push({ elementId: wall.id, g, pieces: wallCut(m, wall, f, s.range) });
-    for (const { slab, g } of els.slabs)
-      cut.push({ elementId: slab.id, g, pieces: slabCut(m, slab, f, s.range) });
-    for (const { roof, g } of els.roofs)
-      cut.push({ elementId: roof.id, g, pieces: roofCut(m, roof, f, s.range) });
-    for (const { beam, g } of els.beams)
-      cut.push({ elementId: beam.id, g, pieces: beamCut(m, beam, f, s.range) });
-  }
+  const cut = s.kind === 'section' ? cutItemsOf(m, s, els, f) : [];
   const far = farGraphics(model, s);
   const proj: ProjItem[] = [
     ...els.walls.map(({ wall, g }) => ({ el: wall, p: wallProjection(m, wall, f, s.range), g })),
     ...els.slabs.map(({ slab, g }) => ({ el: slab, p: slabProjection(m, slab, f, s.range), g })),
-  ].flatMap(({ el, p, g }) => (p ? [{ ...p, g: far(el, p.depth) ?? g }] : []));
+  ]
+    .flatMap(({ el, p, g }) => (p ? [{ ...p, g: far(el, p.depth) ?? g }] : []))
+    .concat(fillItems(m, s, els.walls, f));
   for (const { roof, g } of els.roofs)
     for (const p of roofProjection(m, roof, f, s.range)) proj.push({ ...p, g: far(roof, p.depth) ?? g });
   for (const { beam, g } of els.beams)
