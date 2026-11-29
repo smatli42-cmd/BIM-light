@@ -111,6 +111,23 @@ Rozhodnuto:
 - **[R] Při odsazení stěny (tažením líce, příkazem Odsadit, nebo změnou příčné kóty) se natáhnou všechny stěny, které na ni navazují, a všechno ostatní zůstane na místě.** Platí pro navázání na konci (roh) i uprostřed (T napojení) i pro šikmé stěny. Navazující stěna zachová směr a změní délku.
 - Vyžaduje uložené napojení stěn (základ 24).
 
+## Část 8 – Napojení stěn v rohu [R, 2026-11-29]
+
+Hlášení uživatele 2026-11-29, návrh schválen („Ano, podle návrhu“). Princip Archicadu (vrstvy podle priorit
+materiálů), volby jako u konce stěny v Arditu; Revit to dělá špatně (jádro průběžné stěny projede zateplením).
+- **Volba napojení pro každý konec stěny**, uložená ve vztahu napojení (základ 24): **Automaticky** (podle priorit
+  spojování), **Pokos**, **Na tupo** (druhá stěna průběžná), **Průběžně** (tato stěna průběžná), **Bez napojení**.
+  Pokos / Na tupo / Průběžně jen v rohu L dvou stěn; v T a uzlu tří stěn jen Automaticky / Bez napojení.
+- **Styl určuje jen setkání nosných vrstev** (a vrstev se stejnou prioritou). Ostatní vrstvy se řídí tabulkou
+  Priority spojování: při Na tupo jde nosná vrstva průběžné stěny na vnější líc nosné vrstvy druhé stěny,
+  zateplení i omítka obejdou roh souvisle. Platí v půdorysu, v řezu i ve 3D.
+- **Napojení platí jen ve výšce, kde jsou obě stěny.** Nad korunou nižší stěny jde vyšší (štítová) stěna celou
+  tloušťkou až na vnější líc rohu – žádná šikmá plocha pokosu ve vzduchu (řez, 3D).
+- **Pozednice** (vodorovný trám na koruně zdi) končí o vnitřní líc štítu / vyšší navazující stěny, volitelný přesah
+  do zdi; neřídí se tvarem napojení zdí pod ní. Koruna okapové zdi je pod pozednicí rovná až do rohu.
+- Ovládání: info box stěny › **Napojení** › Začátek / Konec (rozbalovací seznam); **značka napojení** v rohu vybrané
+  stěny – klik přepne průběžnou stěnu (jako Revit). Příkaz `wall.setJoinStyle`, dotaz `wall.joinStyles`.
+
 ## Další části (k probrání)
 - Kreslení oblouku a zakřivení hrany (až po přímých stěnách).
 - Pískoviště v repu BIM-light (etapa 0, viz `postup-etapy-bim-light.md`).
