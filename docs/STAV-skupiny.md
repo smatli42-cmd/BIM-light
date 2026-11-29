@@ -95,6 +95,8 @@ Rozhodl Code (k potvrzení):
 
 ## Otevřené
 
+- **Kompletní rozbor proti Revitu / Archicadu a seznam ke schválení: `docs/skupiny-rozbor.md`** (7 chyb, 14 chybějících funkcí / změn chování; 2026-11-29).
+
 - Otáčení a zrcadlení desek, střech a trámů (rozšíření služby K1) – pak i u skupin s nimi.
 - 3D okno: Tab mezi překrývajícími se prvky (klik ve 3D vybere nejbližší prvek, u skupiny už celou skupinu).
 - Radiální pole skupin (dnes radiální pole jen stěn mimo skupiny).

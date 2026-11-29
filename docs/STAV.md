@@ -8,6 +8,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
+### Rozbor skupin proti Revitu / Archicadu – ke schválení (2026-11-29) – v `docs/skupiny-rozbor.md` (7 chyb, 14 chybí / změny)
+
 ### Výběr skupin klikem v půdorysu, řezu i 3D, Ctrl+klik, Tab jako v Revitu (oprava, 2026-11-29) – v `docs/STAV-skupiny.md`, scéna `?ukazka=skupiny`
 
 ### Skupiny prvků K2, fáze A i B (2026-11-29) – v `docs/STAV-skupiny.md`, scéna `?ukazka=skupiny`; M / K / P / R / F nad celou skupinou, Propojená / Samostatná v panelu
