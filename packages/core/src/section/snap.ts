@@ -7,7 +7,8 @@ import type { Model } from '../model/types.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { roofCut } from '../roof/section.ts';
 import { slabCut, wallCut } from './cut.ts';
-import { effectiveFrame } from './frame.ts';
+import { beamAxis } from '../beam/geometry.ts';
+import { effectiveFrame, toFrame } from './frame.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 
@@ -19,6 +20,8 @@ export interface SectionSnapEdge {
   readonly ownerId: string;
   /** Hrana nosné vrstvy (spodní líc krokví) – při stejné vzdálenosti má přednost. */
   readonly core?: boolean;
+  /** Osa trámu promítnutá na výkres (K3): konce „konec osy“, bod na ní „osa trámu“. */
+  readonly axis?: boolean;
 }
 
 export interface SectionSnapResult {
@@ -76,13 +79,18 @@ export function sectionSnapEdges(model: Model, s: Section): SectionSnapEdge[] {
       ),
     ),
   );
+  const axes = els.beams.flatMap(({ beam }) => {
+    const ax = beamAxis(m, beam);
+    const [a, b] = [ax.a, ax.b].map((q) => ({ x: toFrame(f, q).u, y: q.z })) as [Vec2, Vec2];
+    return [{ a, b, label: 'osa trámu', ownerId: beam.id, axis: true }];
+  });
   const levels = Object.values(model.storeys).map((st) => ({
     a: { x: -BIG, y: st.elevation },
     b: { x: BIG, y: st.elevation },
     label: st.name,
     ownerId: st.id,
   }));
-  const out = [...cut, ...seen, ...levels];
+  const out = [...cut, ...seen, ...axes, ...levels];
   byId.set(s.id, out);
   return out;
 }
@@ -139,13 +147,51 @@ export function resolveSectionSnap(
   };
   for (const e of es) {
     const c = !!e.core;
-    if (Math.abs(e.a.x) < BIG) take(e.a, `roh – ${e.label}`, 0, c);
-    if (Math.abs(e.a.x) < BIG) take({ x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 }, 'střed hrany', 1, c);
-    take(foot(p, e.a, e.b), Math.abs(e.a.x) < BIG ? `hrana – ${e.label}` : `úroveň ${e.label}`, 2, c);
+    const finite = Math.abs(e.a.x) < BIG;
+    const point = dist(e.a, e.b) < 1;
+    if (e.axis) {
+      for (const q of point ? [e.a] : [e.a, e.b]) take(q, point ? 'osa trámu' : 'konec osy', 0);
+      if (!point) take(foot(p, e.a, e.b), 'osa trámu', 2);
+      continue;
+    }
+    if (finite) take(e.a, `roh – ${e.label}`, 0, c);
+    if (finite) take({ x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 }, 'střed hrany', 1, c);
+    take(foot(p, e.a, e.b), finite ? `hrana – ${e.label}` : `úroveň ${e.label}`, 2, c);
   }
+  for (const x of crossings(es, p, tol)) take(x.q, x.label, 0);
   const b = best as { q: Vec2; label: string } | null;
   if (b) return { point: b.q, label: b.label, snapped: true };
   return (o.from && o.angleStep && polar(p, o.from, o.angleStep)) || { point: p, label: '', snapped: false };
+}
+
+/** Průsečík dvou úseček (bez rovnoběžných), nebo null. */
+function segCross(e: SectionSnapEdge, g: SectionSnapEdge): Vec2 | null {
+  const [r, q] = [
+    { x: e.b.x - e.a.x, y: e.b.y - e.a.y },
+    { x: g.b.x - g.a.x, y: g.b.y - g.a.y },
+  ];
+  const den = r.x * q.y - r.y * q.x;
+  if (Math.abs(den) < 1e-9 * Math.hypot(r.x, r.y) * Math.hypot(q.x, q.y)) return null;
+  const w = { x: g.a.x - e.a.x, y: g.a.y - e.a.y };
+  const t = (w.x * q.y - w.y * q.x) / den;
+  const u = (w.x * r.y - w.y * r.x) / den;
+  const ok = (v: number) => v >= -1e-6 && v <= 1 + 1e-6;
+  return ok(t) && ok(u) ? { x: e.a.x + r.x * t, y: e.a.y + r.y * t } : null;
+}
+
+/** Průsečíky dvou hran (i os trámů a úrovní) v dosahu kurzoru (K3; Archicad / Revit „průsečík“). */
+function crossings(edges: readonly SectionSnapEdge[], p: Vec2, tol: number) {
+  const near = edges.filter((e) => dist(foot(p, e.a, e.b), p) <= tol && dist(e.a, e.b) >= 1);
+  const out: { q: Vec2; label: string }[] = [];
+  near.forEach((e, i) => {
+    for (const g of near.slice(i + 1)) {
+      if (e.ownerId === g.ownerId && !e.axis && !g.axis) continue;
+      const q = segCross(e, g);
+      if (!q || dist(q, p) > tol) continue;
+      out.push({ q, label: e.axis && g.axis ? 'průsečík os' : `průsečík – ${e.label} × ${g.label}` });
+    }
+  });
+  return out;
 }
 
 /** Polární sledování v řezu (přesun a kopie 1): směr od základního bodu po krocích, dosah 4°. */

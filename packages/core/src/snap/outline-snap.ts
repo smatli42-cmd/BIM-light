@@ -20,6 +20,8 @@ export interface SnapOutline {
   readonly outline: 'slab' | 'slabOpening' | 'roof' | 'beam';
   readonly ownerId: Id;
   readonly points: readonly Vec2[];
+  /** Osa trámu (K3): popisky „konec osy“, „osa trámu“, „průsečík os“. */
+  readonly axis?: boolean;
 }
 
 /** Obrysy desek a otvorů v deskách podlaží (bez prvků v `exclude`, např. právě tažených). */
@@ -54,7 +56,12 @@ function roofAndBeamOutlines(model: Model, storeyId: Id, exclude?: ReadonlySet<I
     .filter((b) => b.storeyId === storeyId && !exclude?.has(b.id))
     .flatMap((b) => [
       { outline: 'beam' as const, ownerId: b.id, points: beamOutline(model, b) },
-      { outline: 'beam' as const, ownerId: b.id, points: [b.start, b.end].map((q) => ({ x: q.x, y: q.y })) },
+      {
+        outline: 'beam' as const,
+        ownerId: b.id,
+        points: [b.start, b.end].map((q) => ({ x: q.x, y: q.y })),
+        axis: true,
+      },
     ]);
   return [...roofLines, ...beams];
 }
@@ -71,9 +78,17 @@ const LABELS: Partial<Record<SnapCandidateKind, string>> = {
   perpendicular: 'kolmo k hraně',
 };
 
-function make(p: Vec2, kind: SnapCandidateKind, ownerId: Id): SnapCandidate {
+const AXIS_LABELS: Partial<Record<SnapCandidateKind, string>> = {
+  endpoint: 'konec osy',
+  midpoint: 'střed osy',
+  face: 'osa trámu',
+  perpendicular: 'kolmo k ose',
+  intersection: 'průsečík os',
+};
+
+function make(p: Vec2, kind: SnapCandidateKind, ownerId: Id, axis = false): SnapCandidate {
   const c = candidate(p, kind);
-  return { ...c, label: LABELS[kind] ?? c.label, ownerId };
+  return { ...c, label: (axis ? AXIS_LABELS[kind] : LABELS[kind]) ?? c.label, ownerId };
 }
 
 function foot(e: Path, from: Vec2): Vec2 | null {
@@ -86,30 +101,32 @@ function foot(e: Path, from: Vec2): Vec2 | null {
 function oneOutline(o: SnapOutline, raw: Vec2, tol: number, from: Vec2 | null): SnapCandidate[] {
   const out: SnapCandidate[] = [];
   const near = (p: Vec2) => dist(p, raw) <= tol;
-  for (const p of o.points) if (near(p)) out.push(make(p, 'endpoint', o.ownerId));
-  for (const e of outlineEdges(o.points)) {
-    if (e.kind !== 'line') continue;
+  const ax = !!o.axis;
+  for (const p of o.points) if (near(p)) out.push(make(p, 'endpoint', o.ownerId, ax));
+  for (const e of ax ? outlineEdges(o.points).slice(0, 1) : outlineEdges(o.points)) {
+    if (e.kind !== 'line' || dist(e.start, e.end) < 1) continue;
     const m = mul(add(e.start, e.end), 0.5);
-    if (near(m)) out.push(make(m, 'midpoint', o.ownerId));
+    if (near(m)) out.push(make(m, 'midpoint', o.ownerId, ax));
     const hit = nearestOnPath(e, raw);
-    if (hit.distance <= tol) out.push(make(roundOnFace(e, hit.point, from), 'face', o.ownerId));
+    if (hit.distance <= tol) out.push(make(roundOnFace(e, hit.point, from), 'face', o.ownerId, ax));
     const f = from ? foot(e, from) : null;
-    if (f && near(f)) out.push(make(f, 'perpendicular', o.ownerId));
+    if (f && near(f)) out.push(make(f, 'perpendicular', o.ownerId, ax));
   }
   return out;
 }
 
 function crossings(outlines: readonly SnapOutline[], geoms: readonly WallGeometry[], raw: Vec2, tol: number) {
   const out: SnapCandidate[] = [];
-  const push = (p: Vec2, id: Id) => {
-    if (dist(p, raw) <= tol) out.push(make(p, 'intersection', id));
+  const push = (p: Vec2, id: Id, axes = false) => {
+    if (dist(p, raw) <= tol) out.push(make(p, 'intersection', id, axes));
   };
   const near = (e: Path) => nearestOnPath(e, raw).distance <= tol;
   const edges = outlines.map((o) => outlineEdges(o.points).filter(near));
   outlines.forEach((o, i) => {
     for (const e of edges[i] ?? []) {
       for (let j = i + 1; j < outlines.length; j++)
-        for (const f of edges[j] ?? []) for (const p of pathIntersections(e, f, 1)) push(p, o.ownerId);
+        for (const f of edges[j] ?? [])
+          for (const p of pathIntersections(e, f, 1)) push(p, o.ownerId, !!o.axis && !!outlines[j]?.axis);
       for (const g of geoms)
         for (const face of [g.faces.ref, g.faces.opp])
           for (const p of pathIntersections(e, face, 1)) push(p, o.ownerId);
