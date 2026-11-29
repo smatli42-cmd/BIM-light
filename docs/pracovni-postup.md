@@ -39,3 +39,9 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 - Do zadání každé session: pravidla `CLAUDE.md`, push do `main` po zelených testech, jedna kontrola CI.
 - Push změn, které by mohly kolidovat, a nové velké kroky jen se souhlasem uživatele vysloveným v chatu.
 - Uživatel má tarif Max; úzkým hrdlem je jeho testování, ne počet sessions.
+
+## Připomínky přeskáčně, fronta (2026-11-29)
+
+- Uživatel při testování píše připomínky jednu přes druhou z různých částí programu. Koordinátor je sám
+  seřadí a předá session, která má kontext. Když by připomínka kolidovala s právě běžící prací (stejné
+  soubory nebo jinak), jen se zapíše do plánu `docs/fronta-pripominek.md` a udělá se později.
