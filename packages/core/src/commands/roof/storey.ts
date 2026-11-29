@@ -1,6 +1,6 @@
 // Domovské podlaží střechy (připomínka uživatele 2026-11-29; Revit Base Level + Base Offset, Archicad Home
-// Story). Výchozí jako Archicad: střecha zůstane ve stejné absolutní výšce, odsazení ref. čáry se přepočte;
-// keepElevation false = odsazení zůstane a střecha se posune s podlažím. Krov generátoru drží výšku kleštin
+// Story). Výchozí (připomínka uživatele 2026-11-29, druhá; Revit Base Level): odsazení ref. čáry zůstane
+// a střecha se přesune s podlažím; keepElevation = zůstane ve stejné absolutní výšce, odsazení se přepočte. Krov generátoru drží výšku kleštin
 // (zadanou nad podlažím střechy) ve stejném smyslu; jeho trámy se přegenerují a patří novému podlaží.
 // Stěny připojené ke střeše, ruční trámy pod střechou se přepočítají samy (vazby, ne souřadnice).
 import { groupOf } from '../../group/members.ts';
@@ -35,22 +35,25 @@ export const roofSetStorey = defineCommand<RoofSetStoreyParams>({
   name: 'roof.setStorey',
   label: 'Podlaží střechy',
   description:
-    'Změní domovské podlaží střech (Revit Base Level, Archicad Home Story). keepElevation (výchozí true) = ' +
-    'střecha zůstane ve stejné absolutní výšce a přepočte se refOffset (výška ref. čáry nad novým podlažím); ' +
-    'false = refOffset zůstane a střecha se posune s podlažím. Krov generátoru, stěny připojené ke střeše ' +
+    'Změní domovské podlaží střech (Revit Base Level, Archicad Home Story). Výchozí: refOffset (výška ' +
+    'ref. čáry nad podlažím) zůstane a střecha se přesune s novým podlažím; keepElevation true = střecha ' +
+    'zůstane ve stejné absolutní výšce a přepočte se refOffset. Krov generátoru, stěny připojené ke střeše ' +
     'a trámy pod střechou jdou se střechou. Střechu ve skupině nejde přesunout samotnou.',
   group: 'Střecha',
   params: S.object(
     {
       roofIds: ROOF_IDS,
       storeyId: S.id,
-      keepElevation: { type: 'boolean', description: 'true = stejná absolutní výška (výchozí)' },
+      keepElevation: {
+        type: 'boolean',
+        description: 'true = stejná absolutní výška (výchozí false = posun s podlažím)',
+      },
     },
     ['roofIds', 'storeyId'],
   ),
   run(model, p) {
     const target = model.storeys[p.storeyId] ?? fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
-    const keep = p.keepElevation ?? true;
+    const keep = p.keepElevation ?? false;
     let m = model;
     for (const id of p.roofIds) {
       const r = roofOf(model, id);

@@ -5,7 +5,8 @@ import type { Roof } from '../../roof/types.ts';
 import { fixture, type Fixture } from '../../testing/fixture.ts';
 
 // Připomínka uživatele 2026-11-29: u střechy změnit, ke kterému podlaží patří (Revit Base Level,
-// Archicad Home Story). Výchozí: střecha zůstane ve stejné absolutní výšce, přepočte se odsazení.
+// Archicad Home Story). Výchozí (připomínka 2026-11-29, druhá): odsazení zůstane a střecha se přesune
+// s podlažím; keepElevation = zůstane ve stejné absolutní výšce a přepočte se odsazení.
 
 function setup() {
   const f = fixture();
@@ -39,24 +40,35 @@ const wallTop = (f: Fixture, w: string) => {
 };
 
 describe('připomínka uživatele 2026-11-29 / domovské podlaží střechy: roof.setStorey', () => {
-  it('změna podlaží ponechá střechu ve stejné absolutní výšce (přepočte odsazení), Undo vrátí', () => {
+  it('připomínka 2026-11-29 (2): výchozí = odsazení zůstane, střecha se přesune s podlažím; Undo vrátí', () => {
     const { f, s2, roofId } = setup();
     const before = refZ(f, roofId);
     f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2 });
     expect(roof(f, roofId).storeyId).toBe(s2);
-    expect(roof(f, roofId).refOffset).toBe(2800);
-    expect(refZ(f, roofId)).toBe(before);
-    f.editor.undo();
-    expect(roof(f, roofId).storeyId).toBe(f.storeyId);
-    expect(roof(f, roofId).refOffset).toBe(5800);
-  });
-
-  it('keepElevation false (Archicad „zachovat odsazení“): odsazení zůstane, střecha se posune s podlažím', () => {
-    const { f, s2, roofId } = setup();
-    const before = refZ(f, roofId);
-    f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2, keepElevation: false });
     expect(roof(f, roofId).refOffset).toBe(5800);
     expect(refZ(f, roofId)).toBe(before + 3000);
+    f.editor.undo();
+    expect(roof(f, roofId).storeyId).toBe(f.storeyId);
+    expect(refZ(f, roofId)).toBe(before);
+  });
+
+  it('výchozí posun: připojená stěna i krov jdou se střechou (o výšku podlaží výš)', () => {
+    const { f, s2, roofId, w } = setup();
+    f.run('wall.attachRoof', { wallIds: [w], roofId });
+    f.run('roofFrame.create', { roofId, collars: true });
+    const top = wallTop(f, w) as number;
+    const beams = absBeams(f).map(({ z, x }) => ({ z: z + 3000, x }));
+    f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2 });
+    expect(wallTop(f, w)).toBeCloseTo(top + 3000, 0);
+    expect(absBeams(f).map(({ z, x }) => ({ z, x }))).toEqual(beams);
+  });
+
+  it('keepElevation true (volba „zachovat výšku“): střecha zůstane, přepočte se odsazení', () => {
+    const { f, s2, roofId } = setup();
+    const before = refZ(f, roofId);
+    f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2, keepElevation: true });
+    expect(roof(f, roofId).refOffset).toBe(2800);
+    expect(refZ(f, roofId)).toBe(before);
   });
 
   it('vazby: stěna připojená ke střeše a vygenerovaný krov zůstanou na místě, trámy patří novému podlaží', () => {
@@ -66,7 +78,7 @@ describe('připomínka uživatele 2026-11-29 / domovské podlaží střechy: roo
     const top = wallTop(f, w);
     const beams = absBeams(f).map(({ z, x }) => ({ z, x }));
     expect(beams.length).toBeGreaterThan(3);
-    f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2 });
+    f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2, keepElevation: true });
     expect(wallTop(f, w)).toBe(top);
     expect(f.wall(w).roofAttach?.roofId).toBe(roofId);
     expect(absBeams(f).map(({ z, x }) => ({ z, x }))).toEqual(beams);
@@ -81,7 +93,7 @@ describe('připomínka uživatele 2026-11-29 / domovské podlaží střechy: roo
     f.run('wall.attachRoof', { wallIds: [w, n, e, s], roofId });
     f.run('roofFrame.create', { roofId, collars: false });
     const beams = absBeams(f).map(({ z, x }) => ({ z, x }));
-    f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2 });
+    f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2, keepElevation: true });
     expect(absBeams(f).map(({ z, x }) => ({ z, x }))).toEqual(beams);
   });
 

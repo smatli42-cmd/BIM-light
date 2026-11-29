@@ -12,7 +12,7 @@ interface RoofRow {
 }
 
 describe('AI scénář: domovské podlaží střechy', () => {
-  it('připomínka 2026-11-29 / podlaží střechy: roof.setStorey drží absolutní výšku, keepElevation false ji posune', () => {
+  it('připomínka 2026-11-29 / podlaží střechy: roof.setStorey posune střechu s podlažím, keepElevation ji nechá ve stejné výšce', () => {
     const c = start();
     const [s2] = c.ai.call<string[]>('storey.create', { name: 'Podkroví', elevation: 3000, height: 2800 });
     const typeId = must(c.ai.call<{ id: string }[]>('roofType.list')[0]).id;
@@ -26,9 +26,9 @@ describe('AI scénář: domovské podlaží střechy', () => {
     const row = () => must(c.ai.call<RoofRow[]>('roof.list').find((r) => r.id === id));
     expect(row()).toMatchObject({ storeyId: c.storeyId, refOffset: 3000, refLevel: 3000 });
     c.ai.call('roof.setStorey', { roofIds: [id], storeyId: s2 });
-    expect(row()).toMatchObject({ storeyId: s2, storeyName: 'Podkroví', refOffset: 0, refLevel: 3000 });
-    c.ai.call('roof.setStorey', { roofIds: [id], storeyId: c.storeyId, keepElevation: false });
-    expect(row()).toMatchObject({ storeyId: c.storeyId, refOffset: 0, refLevel: 0 });
+    expect(row()).toMatchObject({ storeyId: s2, storeyName: 'Podkroví', refOffset: 3000, refLevel: 6000 });
+    c.ai.call('roof.setStorey', { roofIds: [id], storeyId: c.storeyId, keepElevation: true });
+    expect(row()).toMatchObject({ storeyId: c.storeyId, refOffset: 6000, refLevel: 6000 });
     expect(c.ai.call<RoofRow[]>('roof.list', { storeyId: s2 })).toEqual([]);
   });
 });
