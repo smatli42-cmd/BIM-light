@@ -35,21 +35,19 @@ function members(): Member[] {
   return out;
 }
 
-const A = (28 * Math.PI) / 180;
-const proj = ([x, y, z]: P): [number, number] => [
-  x * Math.cos(A) + y * Math.sin(A) * 0.95,
-  (y * Math.cos(A) - x * Math.sin(A)) * 0.42 - z,
-];
+// Kosoúhlé promítání: příčná vazba zepředu (y vodorovně, z svisle), délka krovu do hloubky šikmo vzhůru.
+const A = (35 * Math.PI) / 180;
+const proj = ([x, y, z]: P): [number, number] => [y + x * 0.55 * Math.cos(A), -z - x * 0.55 * Math.sin(A)];
 
 /** Kde stojí popisek role (bod v prostoru) a zarovnání textu. */
 const LABELS: Partial<Record<BeamRole, { at: P; anchor: 'start' | 'end' | 'middle' }>> = {
-  rafter: { at: [6, 1.2, 1.4], anchor: 'start' },
-  wallplate: { at: [6, 0, 0], anchor: 'start' },
-  purlin: { at: [6, B - yAt(ZP), ZP], anchor: 'start' },
-  post: { at: [3, yAt(ZP), -0.6], anchor: 'end' },
-  brace: { at: [2.3, B - yAt(ZP), ZP - 0.5], anchor: 'end' },
-  collar: { at: [3, B / 2, ZP + 0.55], anchor: 'middle' },
-  trimmer: { at: [5, yAt(3), 3.3], anchor: 'middle' },
+  rafter: { at: [0, 1.3, 1.6], anchor: 'end' },
+  wallplate: { at: [0, -0.2, -0.45], anchor: 'end' },
+  purlin: { at: [6, B - yAt(ZP) + 0.3, ZP], anchor: 'start' },
+  post: { at: [3, yAt(ZP) - 0.25, -0.8], anchor: 'end' },
+  brace: { at: [3, B - yAt(ZP) + 0.5, ZP - 1.1], anchor: 'start' },
+  collar: { at: [3, B / 2, ZP + 0.65], anchor: 'middle' },
+  trimmer: { at: [6, yAt(3) - 0.2, 3.4], anchor: 'end' },
 };
 
 export function BeamSchema({ active, onPick }: { active: BeamRole; onPick: (r: BeamRole) => void }) {
@@ -57,9 +55,9 @@ export function BeamSchema({ active, onPick }: { active: BeamRole; onPick: (r: B
   const pts = ms.flatMap((m) => [proj(m.a), proj(m.b)]);
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
-  const pad = 1.2;
-  const box = [Math.min(...xs) - pad * 2.2, Math.min(...ys) - pad, 0, 0];
-  box[2] = Math.max(...xs) - (box[0] as number) + pad * 2.6;
+  const pad = 0.8;
+  const box = [Math.min(...xs) - pad * 4, Math.min(...ys) - pad, 0, 0];
+  box[2] = Math.max(...xs) - (box[0] as number) + pad * 3.6;
   box[3] = Math.max(...ys) - (box[1] as number) + pad;
   const line = (m: Member, i: number, cls: string) => {
     const [a, b] = [proj(m.a), proj(m.b)];

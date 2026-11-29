@@ -13,11 +13,11 @@
 }
 .beam-schema .bs-member {
   stroke: var(--muted);
-  stroke-width: 0.07;
+  stroke-width: 0.06;
 }
 .beam-schema .bs-member.bs-on {
   stroke: var(--accent);
-  stroke-width: 0.16;
+  stroke-width: 0.12;
 }
 .beam-schema .bs-hit {
   stroke: transparent;
@@ -29,7 +29,7 @@
 }
 .beam-schema .bs-label {
   fill: var(--ink);
-  font-size: 0.42px;
+  font-size: 0.5px;
 }
 .beam-schema .bs-label.bs-on {
   fill: var(--accent);
