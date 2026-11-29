@@ -1,6 +1,6 @@
 // Střecha ukázkového domu (rozhodnutí 11, S1): valbová 35° nad 2.NP, referenční čára = vnější líc obvodové
 // zdi 465 ve výšce 3000 nad podlahou 2.NP (vršek zdí), přesah 500 mm; obvodové zdi 2.NP připojené ke střeše;
-// krov z generátoru (S4b).
+// krov z generátoru (S4b); nárožní krokve jako skupina prvků.
 import { vec } from '../geometry/index.ts';
 import type { SampleContext } from './types.ts';
 
@@ -26,5 +26,11 @@ export function houseRoof(c: SampleContext, w: number, h: number) {
   if (roofId && wallIds.length) c.run('wall.attachRoof', { wallIds, roofId });
   // Krov S4b z generátoru (dřív ruční trámy S4a): pozednice, vrcholová vaznice, nárožní krokve, krokve
   // a námětky v rozteči 900, kleštiny ve výšce 2400 nad podlahou 2.NP.
-  if (roofId) c.run('roofFrame.create', { roofId, collarHeight: 2400 });
+  if (!roofId) return;
+  c.run('roofFrame.create', { roofId, collarHeight: 2400 });
+  // Skupiny prvků (2026-11-29): nárožní krokve jako skupina „Nároží N1“ (výkaz je počítá po kusech).
+  const hips = Object.values(c.model.elements)
+    .filter((e) => e.category === 'beam' && e.role === 'hip')
+    .map((e) => e.id);
+  if (hips.length) c.run('group.create', { memberIds: hips, name: 'Nároží N1' });
 }
