@@ -229,21 +229,25 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-Stav k 2026-11-29 večer (čtvrtý přechod na jiný počítač, uživatel testuje až tam): vše je v `main` (`7968111`),
-CI zelené, žádná rozdělaná práce (všechny worktree sessions čisté, nic nad `origin/main`). Na novém počítači stačí
-napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
-**Hotovo 2026-11-29, k vyzkoušení na novém počítači:** `strecha-podlazi` (domovské podlaží střechy, Del a Ctrl+Z/Y
-ve 3D), K3 ruční kreslení prvků krovu s obrázky rolí, `krov-schema` (krov podle schématu uživatele: pozednice,
-krokve, 2 vaznice na sloupcích, vzpěry, kleštiny ve 2 úrovních, hambalek; předvolba „Stojatá stolice se 2
-vaznicemi“; podezdívka = obyčejná stěna). K potvrzení: Rozhodl Code v `docs/STAV-krov.md` a `docs/STAV-strechy.md`.
-Hotovo 2026-11-28 večer: střechy S3 (stěny pod střechou, podkroví, IFC), typy střech v editoru, výběr střechy
-v řezu, střecha ve 3D, pozednice na koruně zdi, odpojení vršku (`docs/STAV-strechy.md`); krov S4a (trám, kreslení
-v řezu i **v půdorysu metodami podle prvku**, zakončení podle střechy, Spojit prvky E, kresba podle ČSN) a S4b
-(generátor s oknem průvodce) – `docs/STAV-krov.md`; skrývání ve 3D (vrstvy, Alt+H/I/R, ikona Skrýt, žárovka
-Zobrazit skryté, paměť pohledu – `docs/STAV-3d.md`); elektro vlastní odstíny, výškové kóty po stylech; okno
-nastavení složitého prvku v koncepci rozhraní. Dokumenty rozděleny: `STAV-krov.md`, `STAV-rozhodnuti.md`.
-**Začít tím, že uživatel vyzkouší** `krov-pudorys`, `skryti-pohled&3d`, `strechy-pozednice`, `krov-csn`,
-`krov-generator`, a sebrat připomínky. Jeho první projekt: půdní vestavba se zachovaným krovem (stojatá stolice),
+Stav k 2026-11-29 noc (pátý přechod na jiný počítač, uživatel bude hodně testovat): vše je v `main` (`75b81f4`
++ tento zápis), CI zelené, žádná rozdělaná práce (všechny worktree sessions čisté, nic nad `origin/main`). Na novém
+počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
+**Hotovo 2026-11-29 odpoledne a večer, k vyzkoušení:**
+- **Připomínky ke krovu** (`?ukazka=krov-pasky`): metody klikem na prvky i ve 3D (pozednice, sloupek, pásek,
+  kleština, výměna, krokev do střechy), Tab mezi prvky pod kurzorem v nástroji Trám, „Vzdálenost spoje s vaznicí
+  od osy sloupku“ s náhledem, úprava hotového pásku a kleštiny v info boxu, kóta posune trám (půdorys i řez).
+  Uživatel krovy dál kontroluje; Krov S4c / S4d spustit až po jeho připomínkách. Návrh rozdělení `STAV-krov.md` čeká na souhlas.
+- **Ukládání projektu** (`docs/STAV-ukladani.md`, Rozhodl Code 1–14): nabídka Soubor (Nový, Otevřít, Uložit Ctrl+S,
+  Uložit jako, Verze v prohlížeči, Poslední projekty), průběžné ukládání do IndexedDB, obnova po pádu. Uživatel ověřil: funguje.
+- **Okna a dveře F1–F4 + kování** (`?ukazka=okna-dvere`, `docs/STAV-okna-dvere.md` Rozhodl Code 1–14, katalog
+  `docs/katalog-okna-dvere.md`, rozbor `docs/okna-dvere-rozbor.md`): šablony, mřížka polí, ostění a nadpraží,
+  značka ČSN, 3D, nástroje Shift+O / Shift+D, editor okna se 3D náhledem, výpis, IFC, kování; okna v `?ukazka=dum`.
+**Začít tím, že uživatel vyzkouší** `okna-dvere` a `krov-pasky` a pošle připomínky (koordinátor je řadí a předává
+sessions, kolidující do `docs/fronta-pripominek.md`). Ardit screenshoty oken: popis v `docs/okna-dvere-rozbor.md`.
+Starší (2026-11-29 dopoledne): `strecha-podlazi`, K3 ruční kreslení krovu, `krov-schema`; 2026-11-28: střechy S3,
+krov S4a / S4b, skrývání ve 3D – podrobně v `docs/STAV-krov.md`, `docs/STAV-strechy.md`, `docs/STAV-3d.md`.
+Dříve k vyzkoušení: `krov-pudorys`, `skryti-pohled&3d`, `strechy-pozednice`, `krov-csn`,
+`krov-generator`. Jeho první projekt: půdní vestavba se zachovaným krovem (stojatá stolice),
 nová střecha, pultový vikýř s francouzskými okny.
 Zapsáno do plánu (pokyn uživatele, zatím nedělat): režim řezu / pohledu skryté hrany / čárový / stínovaný se
 sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu a povrchu zvlášť (`katalog-sraf-materialu.md`).
@@ -252,10 +256,12 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
 **Čeká na rozhodnutí uživatele:** (body z 2026-11-27 a 2026-11-28 vyřízeny 2026-11-28)
 - Zbylé body „Rozhodl Code“ bez potvrzení: napojení stěn 1–8 (`docs/STAV-napojeni.md`), Prodloužit / Oříznout 1–11 (`docs/STAV-upravy.md`), elektro 1, 4–9 (`docs/STAV-elektro.md`), řezy – automatické
   pohledy, uložení stropu, kóty v řezu, záložky (`docs/STAV-rezy.md`).
+- Nově k potvrzení: ukládání 1–14 (`docs/STAV-ukladani.md`), okna a dveře 1–14 (`docs/STAV-okna-dvere.md`),
+  krov – pásky, Tab, kóty trámů (`docs/STAV-krov.md`).
 - Legenda značek uživatele (Corel SVG, zdroj tvarů elektro značek) je jen na původním počítači
   v `D:\Download\legenda elektro znacek.svg` (mimo repo, repo je veřejné); tvary už jsou v knihovně jádra.
 
-0. **Krov S4c → S4d, pak vikýř** (plné vazby i pro stávající krov, kusovník a výkresy krovu; pultový vikýř) –
+0. **Krov S4c → S4d, pak vikýř** (okna a dveře už jsou, vikýř tedy může mít okno v čele) (plné vazby i pro stávající krov, kusovník a výkresy krovu; pultový vikýř) –
    plán v „Další krok“ `docs/STAV-krov.md`, spouštět postupně po vyzkoušení. S4a (trám) a S4b (generátor
    s oknem průvodce, migrace 47 → 48) hotovo 2026-11-28. Zbývá i mansarda, vložení bodu obrysu, vazba střechy na stěny.
 1. **Řezy – dál:** výškové kóty parapetů, nadpraží a terénu, tlačítko „plné praporky“ ve stylu, „Řez A / Řez B“ v rozbalovači 3D okna (data:
