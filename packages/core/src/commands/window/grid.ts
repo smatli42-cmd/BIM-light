@@ -1,0 +1,164 @@
+// Příkazy členění okna / dveří (mřížka polí, základ 18; editor okna – nástroje Sloupek / Příčka):
+// rozdělit pole, sloučit, změnit pole a velikosti dílů, celý strom, převzít členění, zrušit členění.
+import type { Id } from '../../ids/index.ts';
+import { firstPanel, GridPathError, mergeAt, setPanel, setSplit, splitPanel } from '../../panel-grid/edit.ts';
+import {
+  OPERATIONS,
+  type GridNode,
+  type GridPanel,
+  type GridPath,
+  type SplitDir,
+} from '../../panel-grid/types.ts';
+import type { WindowType } from '../../window/types.ts';
+import type { Model } from '../../model/types.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { defineCommand, fail, type CommandResult } from '../types.ts';
+import { GRID_PATH, PANEL_PROPS, putType, typeOf } from './shared.ts';
+
+/** Změna mřížky typu; chybná cesta = odmítnutí s vysvětlením. */
+function withGrid(model: Model, typeId: Id, fn: (g: GridNode, t: WindowType) => GridNode): CommandResult {
+  const t = typeOf(model, typeId);
+  try {
+    return { model: putType(model, { ...t, grid: fn(t.grid, t) }) };
+  } catch (e) {
+    if (e instanceof GridPathError) fail('invalid', e.message);
+    throw e;
+  }
+}
+
+export const windowTypeSplitPanel = defineCommand<{ typeId: Id; path: GridPath; dir: SplitDir; at?: number }>(
+  {
+    name: 'windowType.splitPanel',
+    label: 'Rozdělit pole',
+    description:
+      'Rozdělí pole mřížky okna sloupkem (dir = cols) nebo příčkou (dir = rows). at = velikost prvního ' +
+      'dílu v mm (u příčky horního), chybí = půlka. Nové pole převezme otevírání (sloupkem se závěsy otočí).',
+    group: 'Okno',
+    params: S.object(
+      {
+        typeId: S.id,
+        path: GRID_PATH,
+        dir: S.enumOf(['cols', 'rows'], 'sloupek / příčka'),
+        at: S.number('mm', { exclusiveMinimum: 0 }),
+      },
+      ['typeId', 'path', 'dir'],
+    ),
+    run: (m, p) => withGrid(m, p.typeId, (g) => splitPanel(g, p.path, p.dir, p.at)),
+  },
+);
+
+export const windowTypeMergePanel = defineCommand<{ typeId: Id; path: GridPath }>({
+  name: 'windowType.mergePanel',
+  label: 'Zrušit dělení',
+  description: 'Zruší dělení na cestě path (nebo dělení, ve kterém leží pole path); zůstane první pole.',
+  group: 'Okno',
+  params: S.object({ typeId: S.id, path: GRID_PATH }, ['typeId', 'path']),
+  run: (m, p) => withGrid(m, p.typeId, (g) => mergeAt(g, p.path)),
+});
+
+export const windowTypeSetPanel = defineCommand<
+  { typeId: Id; path: GridPath } & Partial<Omit<GridPanel, 'kind'>>
+>({
+  name: 'windowType.setPanel',
+  label: 'Otevírání pole',
+  description: 'Změní pole mřížky: otevírání (op), závěsy (hinge, ze strany otvírání), výplň (sklo / plná).',
+  group: 'Okno',
+  params: S.object({ typeId: S.id, path: GRID_PATH, ...PANEL_PROPS }, ['typeId', 'path']),
+  run: (m, p) => {
+    const { typeId, path, ...patch } = p;
+    return withGrid(m, typeId, (g) => setPanel(g, path, patch));
+  },
+});
+
+export const windowTypeSetSplit = defineCommand<{
+  typeId: Id;
+  path: GridPath;
+  sizes?: (number | null)[];
+  bar?: number | null;
+}>({
+  name: 'windowType.setSplit',
+  label: 'Velikosti dílů',
+  description:
+    'Velikosti dílů dělení (mm osa k ose, null = zbytek rovným dílem) a šířka sloupku / příčky ' +
+    '(null = jako rám, 0 = štulp).',
+  group: 'Okno',
+  params: S.object(
+    {
+      typeId: S.id,
+      path: GRID_PATH,
+      sizes: {
+        type: 'array',
+        items: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }] },
+      } as JsonSchema,
+      bar: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }] } as JsonSchema,
+    },
+    ['typeId', 'path'],
+  ),
+  run: (m, p) =>
+    withGrid(m, p.typeId, (g) =>
+      setSplit(g, p.path, {
+        ...(p.sizes ? { sizes: p.sizes } : {}),
+        ...('bar' in p ? { bar: p.bar ?? null } : {}),
+      }),
+    ),
+});
+
+const NODE: JsonSchema = {
+  type: 'object',
+  description: 'uzel mřížky: {kind:"panel", op, hinge, fill} nebo {kind:"split", dir, sizes, children, bar}',
+};
+
+function checkNode(n: unknown, depth = 0): GridNode {
+  const o = n as Record<string, unknown>;
+  if (depth > 8 || !o || typeof o !== 'object')
+    fail('invalid-params', 'Mřížka je příliš hluboká nebo chybná');
+  if (o['kind'] === 'panel' && !OPERATIONS.includes(o['op'] as never))
+    fail('invalid-params', `Neznámé otevírání ${String(o['op'])}`);
+  if (o['kind'] === 'panel')
+    return {
+      kind: 'panel',
+      op: o['op'],
+      hinge: o['hinge'] ?? 'left',
+      fill: o['fill'] ?? 'glass',
+    } as GridPanel;
+  const children = Array.isArray(o['children']) ? o['children'].map((c) => checkNode(c, depth + 1)) : [];
+  const sizes = Array.isArray(o['sizes']) ? (o['sizes'] as (number | null)[]) : children.map(() => null);
+  if (o['kind'] !== 'split' || children.length < 2 || sizes.length !== children.length)
+    fail('invalid-params', 'Dělení musí mít aspoň 2 díly a stejný počet velikostí');
+  const dir = o['dir'] === 'rows' ? 'rows' : 'cols';
+  const bar = typeof o['bar'] === 'number' ? o['bar'] : null;
+  return { kind: 'split', dir, sizes, children, bar };
+}
+
+export const windowTypeSetGrid = defineCommand<{ typeId: Id; grid: unknown }>({
+  name: 'windowType.setGrid',
+  label: 'Členění okna',
+  description: 'Nastaví celou mřížku polí typu najednou (strom dělení, viz windowType.list).',
+  group: 'Okno',
+  params: S.object({ typeId: S.id, grid: NODE }, ['typeId', 'grid']),
+  run: (m, p) => withGrid(m, p.typeId, () => checkNode(p.grid)),
+});
+
+export const windowTypeResetGrid = defineCommand<{ typeId: Id }>({
+  name: 'windowType.resetGrid',
+  label: 'Zrušit členění',
+  description: 'Zruší celé členění: zůstane jedno pole s otevíráním prvního pole.',
+  group: 'Okno',
+  params: S.object({ typeId: S.id }, ['typeId']),
+  run: (m, p) => withGrid(m, p.typeId, (g) => firstPanel(g)),
+});
+
+export const windowTypeCopyGrid = defineCommand<{ typeId: Id; fromTypeId: Id }>({
+  name: 'windowType.copyGrid',
+  label: 'Převzít členění',
+  description:
+    'Převezme z jiného typu členění, otevírání, rám (šířky, barva, materiál) a tvar horní hrany; ' +
+    'rozměr otvoru zůstane.',
+  group: 'Okno',
+  params: S.object({ typeId: S.id, fromTypeId: S.id }, ['typeId', 'fromTypeId']),
+  run(m, p) {
+    const src = typeOf(m, p.fromTypeId);
+    const t = typeOf(m, p.typeId);
+    return { model: putType(m, { ...t, grid: src.grid, frame: src.frame, shape: src.shape }) };
+  },
+});

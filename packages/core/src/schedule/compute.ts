@@ -12,6 +12,7 @@ import { COVERINGS_SOURCE } from './source-coverings.ts';
 import { TILES_SOURCE } from './source-tiles.ts';
 import { BEAMS_SOURCE } from './source-beams.ts';
 import { GROUPS_SOURCE } from './source-groups.ts';
+import { WINDOWS_SOURCE } from './source-windows.ts';
 import type { CellValue, ScheduleDef, ScheduleRow, ScheduleSource } from './types.ts';
 
 export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourceDef>> = {
@@ -24,6 +25,7 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   tiles: TILES_SOURCE,
   beams: BEAMS_SOURCE,
   groups: GROUPS_SOURCE,
+  windows: WINDOWS_SOURCE,
 };
 
 export interface ScheduleTableRow {

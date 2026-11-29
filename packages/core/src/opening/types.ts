@@ -1,10 +1,11 @@
 // Otvor v hostiteli (základ 19, plán stěn Z4): samostatný prvek, který hostitele vyřízne.
 // IFC: IfcOpeningElement + IfcRelVoidsElement (vztah = uložený odkaz `hostId`, ne shoda souřadnic).
-// Okna a dveře (etapa 4) budou výplní otvoru.
+// Okna a dveře (etapa 4) jsou výplní otvoru (`fill`, katalog okna-dveře).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Status, VariantRef } from '../model/types.ts';
+import type { OpeningFill } from '../window/types.ts';
 
 /** Průchozí otvor, nebo nika (neprůchozí výklenek z jedné strany). */
 export type OpeningKind = 'through' | 'niche';
@@ -53,6 +54,8 @@ export interface Opening {
   readonly floorSplit?: FloorSplit;
   /** Přepis grafiky „ve všech pohledech“ (patro 5). */
   readonly graphicOverride?: GraphicEffect;
+  /** Výplň otvoru: okno / dveře (etapa 4, IfcRelFillsElement); chybí = prázdný otvor. */
+  readonly fill?: OpeningFill;
 }
 
 /** Výchozí rozměry nového otvoru (okno 1200 × 1500, parapet 900). */

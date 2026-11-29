@@ -157,11 +157,12 @@ function build(
   wall: Wall,
   src: ReturnType<typeof sources>,
   openings: readonly Opening[],
+  level?: number,
 ): WallJunction {
   const section = wallSection(model, wall);
   const gaps = [
     ...src.nodes.flatMap((n) => n.gaps.get(wall.id) ?? []),
-    ...openingGaps(model, wall, openings),
+    ...openingGaps(model, wall, openings, level),
   ];
   const empty: LayerEnd = { variants: [[]], extend: 0, extras: [] };
   const geo = { half: halves(wall.path), body: bodyCuts(wall.path) };
@@ -213,12 +214,13 @@ export function wallJunction(
     src.end,
     ...src.nodes,
   ];
-  if (openings.length) deps.push(model.storeys, ...openings);
+  if (openings.length) deps.push(model.storeys, model.windowTypes, ...openings);
   const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}`;
   const hit = cache.get(key);
   if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.result;
   if (cache.size > 20000) cache.clear();
-  const result = build(model, wall, src, openings);
+  const level = (model.storeys[wall.storeyId]?.elevation ?? 0) + cutPlane;
+  const result = build(model, wall, src, openings, level);
   cache.set(key, { deps, result });
   return result;
 }

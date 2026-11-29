@@ -6,8 +6,8 @@ import { rect, difference, planePolygon, clipRect, type PlanePolygon } from '../
 import type { BandFrame } from '../hatch/band.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { openingFootprint } from '../opening/footprint.ts';
-import { openingLevels, openingsOf } from '../opening/geometry.ts';
+import { openingCutters } from '../opening/cutters.ts';
+import { openingsOf } from '../opening/geometry.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
@@ -54,10 +54,11 @@ function layerLevels(model: Model, wall: Wall, count: number): { bottom: number;
 
 /** Otvory stěny v řezu: úseky půdorysu otvoru na přímce řezu × výška otvoru. */
 function openingRects(model: Model, wall: Wall, f: SectionFrame): Vec2[][] {
-  return openingsOf(model, wall.id).flatMap((o) => {
-    const { bottom, top } = openingLevels(model, o, wall);
-    return lineIntervals(f, [openingFootprint(model, o, wall)]).map(([u0, u1]) => rect(u0, bottom, u1, top));
-  });
+  return openingsOf(model, wall.id).flatMap((o) =>
+    openingCutters(model, o, wall).flatMap(({ footprint, bottom, top }) =>
+      lineIntervals(f, [[...footprint]]).map(([u0, u1]) => rect(u0, bottom, u1, top)),
+    ),
+  );
 }
 
 const vertical = (u: number, z0: number, z1: number, width: number): BandFrame => ({

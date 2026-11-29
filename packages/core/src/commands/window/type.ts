@@ -1,0 +1,193 @@
+// Příkazy typu okna / dveří (etapa 4, katalog okna-dveře 2, 4, 10–15): nový ze šablony, úprava
+// parametrů, duplikát, smazání. Změna rozměru typu přepočítá všechny jeho instance (otvory).
+import type { Id } from '../../ids/index.ts';
+import { windowInstancesOf, nextMark } from '../../window/describe.ts';
+import {
+  PLACEMENT_REFS,
+  REVEAL_KINDS,
+  SHAPE_KINDS,
+  type Reveal,
+  type WindowShape,
+  type WindowType,
+} from '../../window/types.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { createFromTemplate, putType, syncInstances, TEMPLATE_KEY, typeOf } from './shared.ts';
+
+export const windowTypeCreate = defineCommand<{ template: string; name?: string }>({
+  name: 'windowType.create',
+  label: 'Nový typ okna / dveří',
+  description:
+    'Vytvoří typ okna nebo dveří ze šablony (windowTemplate.list) s další volnou značkou (O1, O2… / ' +
+    'D1…). Typ je kopie šablony s odkazem na původ (základ 21). Vrací id typu.',
+  group: 'Okno',
+  params: S.object({ template: TEMPLATE_KEY, name: { type: 'string' } }, ['template']),
+  run(model, p, ctx) {
+    const t = createFromTemplate(model, p.template, ctx.newId, p.name);
+    return { model: putType(model, t), created: [t.id] };
+  },
+});
+
+const num = (d: string) => S.number(d, { minimum: 0 });
+const REVEAL: JsonSchema = S.object(
+  {
+    kind: S.enumOf(REVEAL_KINDS, 'rovné, zalomené (polodrážka), šikmé'),
+    width: num('zalomené: šířka ozubu; šikmé: rozšíření u líce (mm)'),
+    depth: num('zalomené: hloubka ozubu od líce (mm)'),
+    left: { type: 'boolean' },
+    right: { type: 'boolean' },
+    top: { type: 'boolean' },
+  },
+  [],
+);
+
+const UPDATE_PROPS: Record<string, JsonSchema> = {
+  name: { type: 'string' },
+  mark: { type: 'string', description: 'značka typu (O1, D1…)' },
+  width: S.number('šířka stavebního otvoru (mm)', { exclusiveMinimum: 0 }),
+  height: S.number('výška stavebního otvoru (mm)', { exclusiveMinimum: 0 }),
+  joint: num('připojovací spára (mm)'),
+  sill: num('výchozí parapet nových instancí (mm)'),
+  shape: S.object(
+    {
+      kind: S.enumOf(SHAPE_KINDS, 'tvar horní hrany'),
+      rise: num('vzepětí (mm)'),
+      high: S.enumOf(['left', 'right'], 'vyšší strana'),
+    },
+    ['kind'],
+  ),
+  frame: S.object(
+    {
+      width: num('šířka profilu rámu (mm)'),
+      depth: num('hloubka rámu (mm)'),
+      color: { type: 'string', description: 'barva rámu #rrggbb' },
+      materialName: { type: 'string' },
+      sash: num('šířka profilu křídla (mm)'),
+    },
+    [],
+  ),
+  placement: S.object({ ref: S.enumOf(PLACEMENT_REFS, 'vztažné místo'), offset: { type: 'number' } }, []),
+  reveals: S.object({ exterior: REVEAL, interior: REVEAL }, []),
+  sills: S.object(
+    {
+      inner: S.object(
+        { on: { type: 'boolean' }, overhang: num('přesah (mm)'), thickness: num('tloušťka (mm)') },
+        [],
+      ),
+      outer: S.object({ on: { type: 'boolean' }, overhang: num('přesah (mm)') }, []),
+    },
+    [],
+  ),
+  door: S.object({ leaf: num('tloušťka křídla (mm)'), threshold: num('výška prahu (mm)') }, []),
+  railing: num('zábradlí: výška nad spodkem otvoru (mm), 0 = bez'),
+  props: {
+    type: 'object',
+    description:
+      'vlastnosti: reference, product, lintel, glazing, thermal, fire, security, acoustic, note (texty)',
+  },
+};
+
+type Patch = Partial<
+  Omit<WindowType, 'shape' | 'frame' | 'placement' | 'reveals' | 'sills' | 'door' | 'props'>
+> & {
+  shape?: { kind: WindowShape['kind']; rise?: number; high?: 'left' | 'right' };
+  frame?: Partial<WindowType['frame']>;
+  placement?: Partial<WindowType['placement']>;
+  reveals?: { exterior?: Partial<Reveal>; interior?: Partial<Reveal> };
+  sills?: { inner?: Partial<WindowType['sills']['inner']>; outer?: Partial<WindowType['sills']['outer']> };
+  door?: Partial<WindowType['door']>;
+  props?: Partial<WindowType['props']>;
+};
+
+function shapeOf(s: NonNullable<Patch['shape']>, old: WindowShape): WindowShape {
+  const rise = s.rise ?? ('rise' in old ? old.rise : 300);
+  if (s.kind === 'segment') return { kind: 'segment', rise };
+  if (s.kind === 'slope')
+    return { kind: 'slope', rise, high: s.high ?? (old.kind === 'slope' ? old.high : 'left') };
+  return { kind: s.kind };
+}
+
+/** Typ po úpravě (vnořené části se slučují). */
+export function patched(t: WindowType, p: Patch): WindowType {
+  const r = t.reveals;
+  return {
+    ...t,
+    ...(p.name !== undefined ? { name: p.name } : {}),
+    ...(p.mark !== undefined ? { mark: p.mark } : {}),
+    ...(p.width !== undefined ? { width: p.width } : {}),
+    ...(p.height !== undefined ? { height: p.height } : {}),
+    ...(p.joint !== undefined ? { joint: p.joint } : {}),
+    ...(p.sill !== undefined ? { sill: p.sill } : {}),
+    ...(p.railing !== undefined ? { railing: p.railing } : {}),
+    ...(p.shape ? { shape: shapeOf(p.shape, t.shape) } : {}),
+    frame: { ...t.frame, ...p.frame },
+    placement: { ...t.placement, ...p.placement },
+    reveals: {
+      exterior: { ...r.exterior, ...p.reveals?.exterior },
+      interior: { ...r.interior, ...p.reveals?.interior },
+    },
+    sills: { inner: { ...t.sills.inner, ...p.sills?.inner }, outer: { ...t.sills.outer, ...p.sills?.outer } },
+    door: { ...t.door, ...p.door },
+    props: { ...t.props, ...(p.props as Partial<WindowType['props']>) },
+  };
+}
+
+function checkType(t: WindowType): void {
+  const f = t.frame;
+  if (2 * (t.joint + f.width) >= t.width) fail('invalid', 'Rám se spárou je širší než otvor');
+  if (2 * (t.joint + f.width) >= t.height) fail('invalid', 'Rám se spárou je vyšší než otvor');
+  if (!(f.depth > 0)) fail('invalid', 'Hloubka rámu musí být kladná');
+}
+
+export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
+  name: 'windowType.update',
+  label: 'Upravit typ okna / dveří',
+  description:
+    'Změní parametry typu (název, značka, rozměr stavebního otvoru, spára, výchozí parapet, tvar, rám, ' +
+    'osazení v tloušťce stěny, ostění vně / uvnitř, parapety, dveře – křídlo a práh, zábradlí, ' +
+    'vlastnosti). Vnořené části stačí zadat jen změněné. Změna rozměru přepočítá všechny instance ' +
+    '(střed zůstane); když by okno nevešlo do stěny, změna se odmítne.',
+  group: 'Okno',
+  params: S.object({ typeId: S.id, ...UPDATE_PROPS }, ['typeId']),
+  run(model, p) {
+    const { typeId, ...patch } = p;
+    const t = patched(typeOf(model, typeId), patch);
+    checkType(t);
+    const dup = Object.values(model.windowTypes).find((x) => x.id !== t.id && x.mark === t.mark);
+    if (dup) fail('invalid', `Značku ${t.mark} už má typ ${dup.name}`);
+    return { model: syncInstances(putType(model, t), t.id) };
+  },
+});
+
+export const windowTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
+  name: 'windowType.duplicate',
+  label: 'Duplikovat typ okna / dveří',
+  description: 'Kopie typu s další volnou značkou (a názvem „… kopie“). Vrací id nového typu.',
+  group: 'Okno',
+  params: S.object({ typeId: S.id, name: { type: 'string' } }, ['typeId']),
+  run(model, p, ctx) {
+    const src = typeOf(model, p.typeId);
+    const t: WindowType = {
+      ...src,
+      id: ctx.newId(),
+      mark: nextMark(model, src.kind),
+      name: p.name ?? `${src.name} kopie`,
+    };
+    return { model: putType(model, t), created: [t.id] };
+  },
+});
+
+export const windowTypeDelete = defineCommand<{ typeId: Id }>({
+  name: 'windowType.delete',
+  label: 'Smazat typ okna / dveří',
+  description: 'Smaže nepoužitý typ; typ s instancemi odmítne (nejdřív změň nebo smaž okna).',
+  group: 'Okno',
+  params: S.object({ typeId: S.id }, ['typeId']),
+  run(model, p) {
+    const t = typeOf(model, p.typeId);
+    const n = windowInstancesOf(model, t.id).length;
+    if (n) fail('invalid', `Typ ${t.mark} má ${n} instancí – nejdřív jim dej jiný typ`);
+    const { [t.id]: _gone, ...rest } = model.windowTypes;
+    return { model: { ...model, windowTypes: rest } };
+  },
+});

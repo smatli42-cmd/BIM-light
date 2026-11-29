@@ -47,3 +47,5 @@ export * from './persistence/index.ts';
 export * from './composition/index.ts';
 export * from './check/walls.ts';
 export * from './samples/index.ts';
+export * from './panel-grid/index.ts';
+export * from './window/index.ts';

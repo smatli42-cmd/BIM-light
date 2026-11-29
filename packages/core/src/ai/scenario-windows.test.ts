@@ -1,0 +1,82 @@
+// AI scénář okna a dveře (etapa 4, katalog okna-dveře 27): šablony, vložení do stěny, typ a jeho členění,
+// ostění, záměna typu, obrácení, výpis oken a dveří – jen JSON voláními nástrojů.
+import { describe, expect, it } from 'vitest';
+import { must, room, start } from './scenario-helpers.ts';
+
+interface TypeRow {
+  id: string;
+  mark: string;
+  width: number;
+  operation: string;
+  instances: number;
+  panels: { path: number[]; op: string }[];
+}
+interface WinRow {
+  id: string;
+  mark: string;
+  width: number;
+  sill: number;
+  hand: string;
+  frameDepth: number;
+}
+interface Table {
+  rows: { kind: string; cells: Record<string, unknown> }[];
+}
+
+describe('AI scénář: okna a dveře', () => {
+  it('šablona → okno ve stěně, úprava typu a členění, dveře, výpis oken a dveří', () => {
+    const c = start();
+    const walls = room(c);
+    const tpls = c.ai.call<{ key: string }[]>('windowTemplate.list');
+    expect(tpls.map((t) => t.key)).toEqual(
+      expect.arrayContaining(['okno-1k', 'okno-francouzske', 'dvere-2k']),
+    );
+
+    const [win] = c.ai.call<string[]>('window.place', {
+      wallId: must(walls[1]),
+      template: 'okno-1k',
+      center: { x: 3000, y: 4000 },
+    });
+    const types = () => c.ai.call<TypeRow[]>('windowType.list');
+    const o1 = must(types()[0]);
+    expect(o1).toMatchObject({ mark: 'O1', width: 900, operation: '1 pole: otvíravě-sklopné', instances: 1 });
+
+    // Širší okno se sloupkem: levé pole pevné.
+    c.ai.call('windowType.update', { typeId: o1.id, width: 1500, name: 'Okno 1500' });
+    c.ai.call('windowType.splitPanel', { typeId: o1.id, path: [], dir: 'cols' });
+    c.ai.call('windowType.setPanel', { typeId: o1.id, path: [0], op: 'fixed' });
+    expect(must(types()[0]).operation).toBe('2 pole: pevné, otvíravě-sklopné');
+    const list = () => c.ai.call<WinRow[]>('window.list', { storeyId: c.storeyId });
+    expect(must(list()[0])).toMatchObject({ id: win, mark: 'O1', width: 1500, sill: 900, frameDepth: 105 });
+
+    // Osazení k vnějšímu líci s polodrážkou.
+    c.ai.call('windowType.update', {
+      typeId: o1.id,
+      placement: { ref: 'exterior', offset: 60 },
+      reveals: { exterior: { kind: 'rebate', width: 50, depth: 60 } },
+    });
+    expect(must(list()[0]).frameDepth).toBe(60);
+
+    // Dveře v levé stěně, pak obrátit na pravé.
+    const [door] = c.ai.call<string[]>('window.place', {
+      wallId: must(walls[0]),
+      template: 'dvere-1k',
+      offset: 1000,
+    });
+    const hand = () => must(list().find((r) => r.id === door)).hand;
+    const before = hand();
+    c.ai.call('opening.flipFill', { openingIds: [door], hand: true });
+    expect(hand()).not.toBe(before);
+
+    const defs = c.ai.call<{ id: string; source: string }[]>('schedule.list');
+    const def = must(defs.find((d) => d.source === 'windows'));
+    const t = c.ai.call<Table>('schedule.table', { scheduleId: def.id });
+    const items = t.rows
+      .filter((r) => r.kind === 'item')
+      .map((r) => [r.cells['mark'], r.cells['count'], r.cells['size']]);
+    expect(items).toEqual([
+      ['D1', 1, '900 × 2000'],
+      ['O1', 1, '1500 × 1200'],
+    ]);
+  });
+});

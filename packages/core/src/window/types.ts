@@ -1,0 +1,141 @@
+// Okna a dveře (etapa 4, rozhodnutí 2, katalog `docs/katalog-okna-dvere.md`): typ = sada parametrů
+// (O1, D1…), instance = výplň otvoru (`opening.fill`). Otvor zůstává jediným prvkem, který stěnu vyřízne
+// (základ 19); IFC: IfcWindow / IfcDoor + IfcRelFillsElement.
+import type { Id } from '../ids/index.ts';
+import type { LibraryRef } from '../model/types.ts';
+import type { GridNode } from '../panel-grid/types.ts';
+import type { OpeningSide } from '../opening/types.ts';
+
+export type WindowKind = 'window' | 'door';
+
+/** Tvar okna (horní hrana, Ardit „Horní hrana“): rovný, půlkruh, segment, šikmý, kruh. */
+export type WindowShape =
+  | { readonly kind: 'rect' }
+  | { readonly kind: 'arch' }
+  | { readonly kind: 'segment'; readonly rise: number }
+  | { readonly kind: 'slope'; readonly rise: number; readonly high: 'left' | 'right' }
+  | { readonly kind: 'round' };
+export type WindowShapeKind = WindowShape['kind'];
+export const SHAPE_KINDS: readonly WindowShapeKind[] = ['rect', 'arch', 'segment', 'slope', 'round'];
+
+/** Ostění u jednoho líce: rovné, zalomené (polodrážka – otvor u líce užší), šikmé (otvor se rozšíří). */
+export interface Reveal {
+  readonly kind: 'straight' | 'rebate' | 'splay';
+  /** Zalomené: šířka ozubu (o kolik je otvor u líce užší); šikmé: rozšíření u líce (mm, na stranu). */
+  readonly width: number;
+  /** Zalomené: hloubka ozubu od líce (mm). */
+  readonly depth: number;
+  readonly left: boolean;
+  readonly right: boolean;
+  readonly top: boolean;
+}
+export const REVEAL_KINDS = ['straight', 'rebate', 'splay'] as const;
+
+/** Vztažné místo osazení v tloušťce stěny (Archicad Reveal depth, Ardit „od vnějšího líce“). */
+export type PlacementRef = 'center' | 'exterior' | 'core' | 'interior';
+export const PLACEMENT_REFS: readonly PlacementRef[] = ['center', 'exterior', 'core', 'interior'];
+
+export interface WindowPlacement {
+  readonly ref: PlacementRef;
+  /** Odsazení vnějšího líce rámu od vztažného místa směrem dovnitř (mm); u středu posun středu rámu. */
+  readonly offset: number;
+}
+
+export interface WindowFrame {
+  /** Šířka profilu rámu v pohledu (mm). */
+  readonly width: number;
+  /** Hloubka rámu (tloušťka ve stěně, mm). */
+  readonly depth: number;
+  /** Barva rámu (hex) – 3D a pohled. */
+  readonly color: string;
+  /** Materiál rámu (výpis, IFC); null = podle druhu (plast). */
+  readonly materialName: string;
+  /** Šířka profilu křídla v pohledu (mm). */
+  readonly sash: number;
+}
+
+export interface WindowSills {
+  /** Vnitřní parapetní deska: zapnuto, přesah přes vnitřní líc (mm), tloušťka (mm). */
+  readonly inner: { readonly on: boolean; readonly overhang: number; readonly thickness: number };
+  /** Vnější parapet (plech): zapnuto, přesah přes vnější líc (mm). */
+  readonly outer: { readonly on: boolean; readonly overhang: number };
+}
+
+export interface DoorParts {
+  /** Tloušťka dveřního křídla (mm). */
+  readonly leaf: number;
+  /** Výška prahu (mm), 0 = bez prahu. */
+  readonly threshold: number;
+}
+
+/** Vlastnosti Pset_WindowCommon / Pset_DoorCommon a výpisu (texty, prázdné = neuvedeno). */
+export interface WindowProps {
+  readonly reference: string;
+  readonly product: string;
+  readonly lintel: string;
+  readonly glazing: string;
+  readonly thermal: string;
+  readonly fire: string;
+  readonly security: string;
+  readonly acoustic: string;
+  readonly note: string;
+}
+
+export interface WindowType {
+  readonly id: Id;
+  readonly kind: WindowKind;
+  readonly ifcClass: 'IfcWindowType' | 'IfcDoorType';
+  readonly name: string;
+  /** Značka typu (O1, D1…) – výpis, popis v půdorysu. */
+  readonly mark: string;
+  /** Šablona, ze které typ vznikl (základ 21). */
+  readonly library?: LibraryRef;
+  /** Stavební otvor (mm). */
+  readonly width: number;
+  readonly height: number;
+  /** Připojovací spára po obvodu (mm); u dveří dole není. */
+  readonly joint: number;
+  /** Výchozí parapet nové instance (spodní hrana nad spodkem stěny, mm). */
+  readonly sill: number;
+  readonly shape: WindowShape;
+  readonly frame: WindowFrame;
+  /** Mřížka polí s otevíráním při pohledu ze strany otvírání (základ 18). */
+  readonly grid: GridNode;
+  readonly placement: WindowPlacement;
+  readonly reveals: { readonly exterior: Reveal; readonly interior: Reveal };
+  readonly sills: WindowSills;
+  readonly door: DoorParts;
+  /** Zábradlí francouzského okna: výška nad spodkem otvoru (mm), 0 = bez zábradlí. */
+  readonly railing: number;
+  readonly props: WindowProps;
+}
+
+/** Výplň otvoru = instance okna / dveří. */
+export interface OpeningFill {
+  readonly typeId: Id;
+  /** Líc stěny, na který se okno / dveře otvírají (u okna vnitřní); druhý líc je vnější. */
+  readonly openSide: OpeningSide;
+  /** Zrcadlit (levé ↔ pravé, Revit Flip Hand). */
+  readonly mirror: boolean;
+}
+
+export const STRAIGHT: Reveal = {
+  kind: 'straight',
+  width: 0,
+  depth: 0,
+  left: true,
+  right: true,
+  top: true,
+};
+
+export const EMPTY_PROPS: WindowProps = {
+  reference: '',
+  product: '',
+  lintel: '',
+  glazing: '',
+  thermal: '',
+  fire: '',
+  security: '',
+  acoustic: '',
+  note: '',
+};

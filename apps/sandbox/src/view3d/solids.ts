@@ -3,8 +3,8 @@
 // vrstev) a s vyříznutými otvory a nikami. Půdorys vrstvy po napojení dává jádro (wallGeometry), tady se jen
 // přidá výška. Jádro se jen čte (pravidla 3D proudu).
 import {
+  openingCutters,
   openingFootprint,
-  openingLevels,
   openingsOf,
   wallGeometryBands,
   wallHeight,
@@ -41,10 +41,7 @@ export interface Solid {
 }
 
 function cuttersOf(model: Model, wall: Wall): Cutter[] {
-  return openingsOf(model, wall.id).map((o) => ({
-    footprint: openingFootprint(model, o, wall),
-    ...openingLevels(model, o, wall),
-  }));
+  return openingsOf(model, wall.id).flatMap((o) => openingCutters(model, o, wall));
 }
 
 /**

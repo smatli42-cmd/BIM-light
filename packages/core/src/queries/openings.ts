@@ -27,6 +27,17 @@ function summary(m: Model, o: Opening, cutPlane: number) {
     // Podlaha v otvoru až k podlaze (split / ref / opp / none).
     ...(o.kind === 'through' && o.sill <= 1 ? { floorSplit: o.floorSplit ?? 'split' } : {}),
     status: o.status,
+    // Okno / dveře v otvoru (window.list má podrobnosti).
+    ...(o.fill
+      ? {
+          fill: {
+            typeId: o.fill.typeId,
+            mark: m.windowTypes[o.fill.typeId]?.mark ?? '',
+            openSide: o.fill.openSide,
+            mirror: o.fill.mirror,
+          },
+        }
+      : {}),
     bottom: r1(lv.bottom),
     top: r1(lv.top),
     plan: cutRelation(m, o, host, cutPlane),

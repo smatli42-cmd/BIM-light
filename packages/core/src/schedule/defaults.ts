@@ -73,6 +73,19 @@ export const BEAMS_SCHEDULE: ScheduleDef = {
   minOpeningArea: 0,
 };
 
+/** Výpis oken a dveří (etapa 4): po značkách typu počet, otvor, rám, parapet, otevírání, strana. */
+export const WINDOWS_SCHEDULE: ScheduleDef = {
+  id: 'schedule-windows',
+  name: 'Výpis oken a dveří',
+  source: 'windows',
+  fields: ['mark', 'kind', 'type', 'count', 'size', 'frame', 'sill', 'operation', 'hand', 'material'],
+  groupBy: ['mark', 'type', 'size', 'sill', 'hand'],
+  itemize: false,
+  sortBy: 'mark',
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+};
+
 export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   {
     id: 'schedule-walls',
@@ -112,6 +125,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   COVERINGS_SCHEDULE,
   TILES_SCHEDULE,
   BEAMS_SCHEDULE,
+  WINDOWS_SCHEDULE,
 ];
 
 export const defaultSchedules = (): Record<string, ScheduleDef> =>

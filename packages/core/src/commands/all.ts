@@ -71,6 +71,7 @@ import { openingCreate } from './opening/create.ts';
 import { openingDelete, openingMove, openingUpdate } from './opening/edit.ts';
 import { openingCopy, openingMirror } from './opening/copy.ts';
 import { openingSetFloorSplit } from './opening/floor.ts';
+import { WINDOW_COMMANDS } from './window/all.ts';
 import { viewSetCutPlane } from './view/cut-plane.ts';
 import { materialCreate, materialDelete, materialDuplicate, materialUpdate } from './material/edit.ts';
 import { wallTypeSetLayerMaterial } from './material/layer.ts';
@@ -159,6 +160,7 @@ export const CORE_COMMANDS = [
   ...HIDDEN_COMMANDS,
   ...SECTION_COMMANDS,
   ...ELECTRO_COMMANDS,
+  ...WINDOW_COMMANDS,
   openingCreate,
   openingMove,
   openingUpdate,

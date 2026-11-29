@@ -9,6 +9,7 @@ import { elementFind } from './find.ts';
 import { hatchList, materialList } from './materials.ts';
 import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
+import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
 import { projectInfo } from './project.ts';
 import { viewInfo } from './views.ts';
 import { viewTemporary } from './temporary.ts';
@@ -69,6 +70,9 @@ export const CORE_QUERIES = [
   wallGet,
   wallPropertiesQuery,
   openingList,
+  windowList,
+  windowTypeList,
+  windowTemplateList,
   slabList,
   roofList,
   roofPlanes,

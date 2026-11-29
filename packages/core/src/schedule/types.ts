@@ -3,9 +3,18 @@
 import type { Id } from '../ids/index.ts';
 import type { Status } from '../model/types.ts';
 
-/** Zdroj řádků: stěny, vrstvy stěn, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy. */
+/** Zdroj řádků: stěny, vrstvy stěn, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy, okna a dveře. */
 export type ScheduleSource =
-  'walls' | 'wall-layers' | 'wall-types' | 'slabs' | 'rooms' | 'coverings' | 'tiles' | 'beams' | 'groups';
+  | 'walls'
+  | 'wall-layers'
+  | 'wall-types'
+  | 'slabs'
+  | 'rooms'
+  | 'coverings'
+  | 'tiles'
+  | 'beams'
+  | 'groups'
+  | 'windows';
 export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'walls',
   'wall-layers',
@@ -16,6 +25,7 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'tiles',
   'beams',
   'groups',
+  'windows',
 ];
 
 /** Ostění ve výkazu povrchů: přičíst jen u odečtených otvorů (rozpočtová praxe), u všech, u žádných. */

@@ -10,8 +10,9 @@ import type { Model } from '../model/types.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { pointAtStation, stationAt } from './along.ts';
-import { openingSpan } from './geometry.ts';
+import { openingLevels, openingSpan } from './geometry.ts';
 import type { Opening } from './types.ts';
+import { shapedFillGaps } from '../window/plan-gaps.ts';
 
 /** Polorovina „před“ (dir = −1) nebo „za“ (dir = +1) příčnou čárou ve vzdálenosti `s`. */
 function across(wall: Wall, s: number, dir: -1 | 1): HalfPlane {
@@ -118,9 +119,18 @@ function nicheGaps(model: Model, wall: Wall, o: Opening): Gap[] {
   }));
 }
 
-/** Mezery ve vrstvách stěny od otvorů, které ji v rovině řezu přeruší. */
-export function openingGaps(model: Model, wall: Wall, openings: readonly Opening[]): Gap[] {
-  return openings.flatMap((o) =>
-    o.kind === 'niche' ? nicheGaps(model, wall, o) : throughGaps(model, wall, o),
-  );
+/**
+ * Mezery ve vrstvách stěny od otvorů, které ji v rovině řezu přeruší. `level` = výška roviny řezu nad
+ * ±0,000 (okno s tvarem nebo ostěním se řeže v ní; chybí = střed otvoru).
+ */
+export function openingGaps(model: Model, wall: Wall, openings: readonly Opening[], level?: number): Gap[] {
+  return openings.flatMap((o) => {
+    if (o.kind === 'niche') return nicheGaps(model, wall, o);
+    if (o.fill) {
+      const lv = openingLevels(model, o, wall);
+      const shaped = shapedFillGaps(model, wall, o, level ?? (lv.bottom + lv.top) / 2);
+      if (shaped) return shaped;
+    }
+    return throughGaps(model, wall, o);
+  });
 }

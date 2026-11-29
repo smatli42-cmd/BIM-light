@@ -1,0 +1,106 @@
+// Úpravy mřížky polí (základ 18): rozdělit pole sloupkem / příčkou, sloučit dělení, změnit pole, velikosti.
+// Čisté funkce nad neměnným stromem; chybnou cestu hlásí výjimkou (příkaz ji převede na odmítnutí).
+import {
+  OPERATION_NAMES,
+  type GridNode,
+  type GridPanel,
+  type GridPath,
+  type GridSplit,
+  type SplitDir,
+} from './types.ts';
+
+export class GridPathError extends Error {}
+
+export function nodeAt(root: GridNode, path: GridPath): GridNode {
+  let n: GridNode = root;
+  for (const i of path) {
+    const child: GridNode | undefined = n.kind === 'split' ? n.children[i] : undefined;
+    if (!child) throw new GridPathError(`V mřížce není pole ${path.join('.')}`);
+    n = child;
+  }
+  return n;
+}
+
+/** Strom s uzlem na `path` nahrazeným výsledkem `fn`. */
+export function replaceAt(root: GridNode, path: GridPath, fn: (n: GridNode) => GridNode): GridNode {
+  if (!path.length) return fn(root);
+  if (root.kind !== 'split') throw new GridPathError(`V mřížce není pole ${path.join('.')}`);
+  const [i, ...rest] = path as [number, ...number[]];
+  if (!root.children[i]) throw new GridPathError(`V mřížce není pole ${path.join('.')}`);
+  const children = root.children.map((c, k) => (k === i ? replaceAt(c, rest, fn) : c));
+  return { ...root, children };
+}
+
+/**
+ * Rozdělí pole na `path` sloupkem (cols) nebo příčkou (rows). `at` = velikost prvního dílu v mm (u řad
+ * horního), chybí = půlka. Nové pole převezme vlastnosti původního.
+ */
+export function splitPanel(root: GridNode, path: GridPath, dir: SplitDir, at?: number): GridNode {
+  return replaceAt(root, path, (n) => {
+    if (n.kind !== 'panel') throw new GridPathError('Dělit jde jen pole');
+    const sizes = at !== undefined && at > 0 ? [at, null] : [null, null];
+    const second: GridPanel = { ...n, hinge: n.hinge === 'left' ? 'right' : 'left' };
+    const s: GridSplit = { kind: 'split', dir, sizes, children: [n, dir === 'cols' ? second : n], bar: null };
+    return s;
+  });
+}
+
+/** Zruší dělení na `path` (nebo dělení, ve kterém leží pole na `path`): zůstane první pole. */
+export function mergeAt(root: GridNode, path: GridPath): GridNode {
+  const target = nodeAt(root, path);
+  const at = target.kind === 'split' ? path : path.slice(0, -1);
+  return replaceAt(root, at, (n) => firstPanel(n));
+}
+
+export function firstPanel(n: GridNode): GridPanel {
+  return n.kind === 'panel' ? n : firstPanel(n.children[0] as GridNode);
+}
+
+/** Změní vlastnosti pole (otevírání, závěsy, výplň). */
+export function setPanel(root: GridNode, path: GridPath, patch: Partial<Omit<GridPanel, 'kind'>>): GridNode {
+  return replaceAt(root, path, (n) => {
+    if (n.kind !== 'panel') throw new GridPathError('Vlastnosti má jen pole, ne dělení');
+    return { ...n, ...patch };
+  });
+}
+
+/** Velikosti dílů a šířka sloupku dělení na `path`. */
+export function setSplit(
+  root: GridNode,
+  path: GridPath,
+  patch: { sizes?: readonly (number | null)[]; bar?: number | null },
+): GridNode {
+  return replaceAt(root, path, (n) => {
+    if (n.kind !== 'split') throw new GridPathError('Velikosti má jen dělení');
+    if (patch.sizes && patch.sizes.length !== n.children.length)
+      throw new GridPathError(`Dělení má ${n.children.length} dílů`);
+    return {
+      ...n,
+      ...(patch.sizes ? { sizes: patch.sizes } : {}),
+      ...('bar' in patch ? { bar: patch.bar ?? null } : {}),
+    };
+  });
+}
+
+/** Všechna pole stromu v pořadí zleva / shora. */
+export function panelsOf(n: GridNode): GridPanel[] {
+  return n.kind === 'panel' ? [n] : n.children.flatMap(panelsOf);
+}
+
+/** Zrcadlení (levé ↔ pravé): sloupce v opačném pořadí, závěsy na druhou stranu. */
+export function mirrorGrid(n: GridNode): GridNode {
+  if (n.kind === 'panel') return { ...n, hinge: n.hinge === 'left' ? 'right' : 'left' };
+  const children = n.children.map(mirrorGrid);
+  return n.dir === 'cols'
+    ? { ...n, children: [...children].reverse(), sizes: [...n.sizes].reverse() }
+    : { ...n, children };
+}
+
+/** Text pro info box: „2 pole: otvíravě-sklopné, pevné“. */
+export function describeGrid(n: GridNode): string {
+  const ps = panelsOf(n);
+  const ops = ps.map((p) => OPERATION_NAMES[p.op]);
+  const same = ops.every((o) => o === ops[0]);
+  const word = ps.length === 1 ? 'pole' : ps.length < 5 ? 'pole' : 'polí';
+  return `${ps.length} ${word}: ${same ? ops[0] : ops.join(', ')}`;
+}

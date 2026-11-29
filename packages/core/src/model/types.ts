@@ -28,10 +28,11 @@ import type { PlanLevelDimension } from '../level-dim/plan.ts';
 import type { SectionDimension } from '../section-dim/types.ts';
 import type { CompositionTag } from '../composition-tag/types.ts';
 import type { Group, GroupType } from '../group/types.ts';
+import type { WindowType } from '../window/types.ts';
 import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 51;
+export const SCHEMA_VERSION = 52;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -144,6 +145,8 @@ export interface Model {
   readonly elements: Readonly<Record<Id, Element>>;
   /** Otvory v hostitelích (základ 19, plán stěn Z4); hostitel je uložený odkaz `hostId`. */
   readonly openings: Readonly<Record<Id, Opening>>;
+  /** Typy oken a dveří (etapa 4, IfcWindowType / IfcDoorType): sada parametrů O1, D1…; instance = výplň otvoru. */
+  readonly windowTypes: Readonly<Record<Id, WindowType>>;
   /** Otvory v deskách (D3, základ 19): svislý řez, obrys v půdorysu, hostitelé = desky. */
   readonly slabOpenings: Readonly<Record<Id, SlabOpening>>;
   /** Místnosti (IfcSpace, prvky stavby 9): bod uvnitř, číslo, název; obrys se počítá ze stěn. */
