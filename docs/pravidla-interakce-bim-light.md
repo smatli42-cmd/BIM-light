@@ -36,7 +36,15 @@ Platí v celém programu pro každý prvek a pro každý způsob změny (tažen�
 - Tab střídá překrývající se stěny pod kurzorem. Pravé tlačítko na stěně: nabídka (Vybrat stejný typ, Přesunout, Kopírovat, Otočit, Zrcadlit, Pole, Smazat).
 
 ## Příkazy nad výběrem a úpravy (prototyp v8)
-Lišta vlevo + klávesy: Přesun **M**, Kopie **K**, Otočit **R**, Zrcadlit **F** (Shift+klik původní stěny nahradí), Pole **P**, Zarovnat **L**, Do rohu **T**, Rozdělit **X**, Obdélník **B**, Úhel **U**. Základní bod se přichytává, vzdálenost/úhel/rozměry lze psát a potvrdit Enterem. Ctrl+C / Ctrl+V / Ctrl+D, šipky posouvají výběr (10 mm, Shift 100, Ctrl 1000). Pohled: Home, Z, tlačítka Výběr / Okno.
+Lišta vlevo + klávesy: Přesun **M**, Kopie **K**, Otočit **R**, Zrcadlit **F** (Shift+klik původní stěny nahradí), Pole **P**, Zarovnat **L**, Do rohu **T**, Prodloužit **Shift+E**, Oříznout **Shift+T**, Rozdělit **X**, Obdélník **B**, Úhel **U**. Základní bod se přichytává, vzdálenost/úhel/rozměry lze psát a potvrdit Enterem. Ctrl+C / Ctrl+V / Ctrl+D, šipky posouvají výběr (10 mm, Shift 100, Ctrl 1000). Pohled: Home, Z, tlačítka Výběr / Okno.
+
+## Prodloužit a oříznout [R, 2026-11-29]
+Zadání uživatele: stěna (čára) se prodlouží na nejbližší entitu; při oříznutí se ořízne k nejbližší entitě, která ji protíná. Standard AutoCAD EXTEND / TRIM v rychlém režimu, Revit „Oříznout / prodloužit jeden prvek“, Archicad „Upravit k hraně“.
+- **Prodloužit (Shift+E)**, **Oříznout (Shift+T)** – ikony v liště úprav vedle Do rohu (T). Hranice se nevybírají: jsou to všechny viditelné stěny pohledu (a trámy podlaží). Při najetí myší se ukáže výsledek, klik ho provede, klikání pokračuje na další prvky, Esc končí, Ctrl+Z vrátí. **Shift** při najetí a kliknutí přepne Prodloužit ↔ Oříznout.
+- **Prodloužit:** klik na prvek u konce, který se má prodloužit. Konec jde po ose (oblouková stěna po kružnici, základ 23) k první stěně, kterou prodloužení protne, a skončí na jejím bližším líci; uloží se napojení T (základ 24). Trám se prodlouží k nejbližšímu trámu (zakončení k líci, jako Spojit prvky).
+- **Oříznout:** klik na část stěny, která se má odstranit. Část u konce se zkrátí k nejbližší protínající stěně (konec na líci, který je blíž zbylé části, kříž se změní na T). Část mezi dvěma protínajícími stěnami se vyřízne – stěna se rozdělí na dvě, obě napojené v T.
+- Když nic není (prodloužení nic neprotne, stěnu nic neprotíná, klik přímo v průsečíku), přijde hláška s vysvětlením. Zamčená kóta, která by se změnila, změnu odmítne (pravidlo kót 1, základ 28).
+- AI: příkazy `element.extend` / `element.trim`, dotazy `element.extendTarget` / `element.trimTarget` (náhled cíle).
 
 ## Přesun a kopie s pomocnou čarou – pro všechny prvky [R, 2026-11-29]
 Platí pro stěny, otvory, desky, otvory v deskách, střechy, trámy, místnosti, elektro prvky, kóty, výškové kóty v půdorysu a řezy (řez jen přesun), v půdorysu i v okně řezu. Jedna společná služba v jádře (registr posunovačů, `packages/core/src/transform/`); nový druh prvku dodá své úchyty a „jak se posunout o vektor“.
