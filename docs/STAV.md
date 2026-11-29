@@ -330,6 +330,6 @@ Výstup `npm run check:size`: bez varování (STAV.md 28 KB). Rozděleno 2026-11
 |---|---|
 | 250 | apps/sandbox/src/session/session.ts |
 | 250 | apps/sandbox/src/ui/section/section-input.ts |
-| 250 | packages/core/src/samples/scenes.ts |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 | 248 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
+| 248 | apps/sandbox/src/view3d/viewer.ts |
