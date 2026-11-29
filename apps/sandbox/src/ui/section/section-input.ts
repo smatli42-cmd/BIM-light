@@ -1,6 +1,7 @@
 // Myš a klávesy v okně řezu (Revit Spot Elevation): Výšková kóta = klik na hranu / úroveň (do 12 px) nebo do
 // plochy prvku (bližší hrana) vloží praporek v místě kliku, jinak hláška. Výběr kóty klikem (Shift přidá), tažení
-// ji posune, Del smaže; po Tabu klik vybere zvýrazněného kandidáta. Model mění jen příkazy (stejně jako AI).
+// ji posune, Del smaže; po Tabu klik vybere zvýrazněného kandidáta. Kóta v řezu: tažení i klik na číslo
+// (změna hodnoty posune trám) řeší section-dim-input.ts. Model mění jen příkazy (stejně jako AI).
 import {
   levelTargetPick,
   levelTargets,
@@ -53,7 +54,6 @@ export class SectionInput {
   readonly beam: SectionBeam;
   /** Přesun, kopie a pole v rovině řezu (section-transform.ts). */
   readonly transform: SectionTransform;
-  private dimDrag: { id: Id; vertical: boolean; offset0: number; start: Vec2 } | null = null;
 
   constructor(
     private readonly s: Session,
@@ -120,7 +120,7 @@ export class SectionInput {
     // Jinde výběr prvku nebo rámeček (posun výkresu prostředním tlačítkem, jako v půdorysu).
     if (!hit) return void (this.tags.press(p, shift) || this.sel.press(screen, p, shift));
     this.select(hit.id, shift);
-    this.dimDrag = { id: hit.id, vertical: hit.vertical, offset0: hit.offset, start: p };
+    this.dims.press(hit, p, screen);
     this.s.changed();
   }
 
@@ -171,24 +171,13 @@ export class SectionInput {
     this.drag = this.pan = null;
     this.grips.up();
     this.beam.up();
-    this.dropSectionDim();
+    this.dims.drop(this.mouse);
     this.tags.release();
     if (this.sel.dragging) this.sel.release();
     if (d?.moved && this.mouse) {
       const at = d.at0 + this.mouse.x - d.start.x;
       this.s.run('levelDim.move', { levelDimId: d.id, at, below: this.mouse.y < d.z });
     }
-  }
-
-  /** Konec tažení kóty v řezu: posun kótovací čáry (svislá kóta po u, vodorovná po z). */
-  private dropSectionDim() {
-    const d = this.dimDrag;
-    this.dimDrag = null;
-    const m = this.mouse;
-    if (!d || !m) return;
-    const delta = d.vertical ? m.x - d.start.x : m.y - d.start.y;
-    if (Math.abs(delta) > this.v.px(3))
-      this.s.run('sectionDim.update', { dimId: d.id, offset: d.offset0 + delta });
   }
 
   /** Esc a Del v aktivním okně řezu; true = zpracováno. */

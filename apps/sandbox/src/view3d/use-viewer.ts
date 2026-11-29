@@ -9,7 +9,9 @@ import { active3d, setBox3D, view3d } from './state.ts';
 import { unhideInView } from '../session/hidden.ts';
 import { installTestHook3D } from './test-hook-3d.ts';
 import { Viewer } from './viewer.ts';
-import { click3DTabbed, track3D } from './tab-3d.ts';
+import { click3DTabbed, tool3DTabbed, track3D } from './tab-3d.ts';
+import { beam3DClick } from './beam-3d.ts';
+import { pickHits } from './pick-hits.ts';
 
 export const cssVar = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -22,6 +24,8 @@ function clickPick(s: Session, v: Viewer) {
     if (!down || Math.hypot(e.offsetX - down.x, e.offsetY - down.y) > 4) return;
     down = null;
     const toggle = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (s.tool.id === 'beam')
+      return void (beam3DClick(s, pickHits(v, e.offsetX, e.offsetY), tool3DTabbed(s)), s.changed());
     if (!view3d(s).reveal && click3DTabbed(s, toggle)) return s.changed();
     const id = v.pickAll(e.offsetX, e.offsetY)[0] ?? null;
     // Zobrazit skryté prvky (Revit Odkrýt prvek): klik na červený (skrytý) prvek ho odkryje.

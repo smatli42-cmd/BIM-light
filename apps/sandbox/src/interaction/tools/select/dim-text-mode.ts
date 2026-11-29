@@ -35,7 +35,7 @@ export class DimTextMode implements Mode {
     this.active = false;
     if (this.dragging && this.shift !== null)
       this.s.run('dimension.setTextShift', { dimensionIds: [this.view.id], shift: this.shift });
-    else editPerm(this.s, this.view, [...this.s.selection.walls, ...this.s.selection.openings]);
+    else editPerm(this.s, this.view);
   }
 
   down() {

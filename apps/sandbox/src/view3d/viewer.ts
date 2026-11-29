@@ -26,6 +26,7 @@ import { buildSheets } from './sheets-mesh.ts';
 import { SunLight } from './sun-light.ts';
 import type { Sheet } from './surface-sheets.ts';
 import { Walk } from './walk.ts';
+import { pickHits } from './pick-hits.ts';
 
 /** Vzhled scény z 3D pohledu (bez roviny řezu – ta má vlastní setCut). */
 export type SceneLook = Omit<Look, 'clip'> & { readonly sunDir: Point3 };
@@ -212,15 +213,7 @@ export class Viewer {
   /** Prvek pod bodem plátna (px), nebo null; část odříznutá rovinou řezu se nepočítá. */
   /** Prvky pod bodem od nejbližšího (Tab ve 3D – skupiny-rozbor 19). */
   pickAll(x: number, y: number): string[] {
-    const plane = this.cut.value ? clipPlaneOf(this.cut.value) : null;
-    const ids = this.ray(x, y)
-      .intersectObjects(this.root.children, true)
-      .flatMap((h) => {
-        const id = (h.object.userData.elementId as string | undefined) ?? '';
-        const cut = !plane || plane.distanceToPoint(h.point) >= -1e-4;
-        return id && cut && (!this.pickable || this.pickable(id)) ? [id] : [];
-      });
-    return [...new Set(ids)];
+    return [...new Set(pickHits(this, x, y).map((h) => h.id))];
   }
 
   render() {

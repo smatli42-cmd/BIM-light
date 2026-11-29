@@ -2,14 +2,16 @@
 // se kreslí (půdorys / okno řezu, jako přesun a kopie K1). Každá metoda nese roviny, ve kterých jde; v okně, kde
 // nejde, je v info boxu zašedlá s vysvětlením. Výchozí metoda podle role a okna: v půdorysu pozednice na zeď,
 // sloupek bodem, pásek mezi sloupkem a vaznicí, párová kleština, výměna mezi krokvemi, krokev do střechy;
-// v řezu vaznice a pozednice průřezem (kolmo k řezu), ostatní tažením v rovině řezu. Stav rozhraní mimo model.
+// v řezu vaznice a pozednice průřezem (kolmo k řezu), ostatní tažením v rovině řezu. Ve 3D okně (připomínka
+// uživatele 2026-11-29) metody klikem na existující prvky – pásek, párová kleština, výměna. Stav rozhraní mimo model.
 import type { BeamRole, CrossPlace, WallPlateAlign } from '@bim-light/core';
 import { beamDefaults } from './beam-defaults.ts';
+import { is3DFocused } from '../view3d/state.ts';
 import { activeSectionId } from './section-windows.ts';
 import type { Session } from './session.ts';
 
 export type BeamMethod = 'line' | 'cross' | 'wall' | 'post' | 'brace' | 'collar' | 'trimmer' | 'rafter';
-export type BeamPlane = 'plan' | 'section';
+export type BeamPlane = 'plan' | 'section' | '3d';
 
 interface MethodDef {
   readonly name: string;
@@ -19,7 +21,11 @@ interface MethodDef {
 }
 
 export const BEAM_METHODS: Readonly<Record<BeamMethod, MethodDef>> = {
-  line: { name: 'dva body (začátek, konec)', planes: ['plan', 'section'], why: '' },
+  line: {
+    name: 'dva body (začátek, konec)',
+    planes: ['plan', 'section'],
+    why: 've 3D jen metody klikem na prvky (pásek, kleština, výměna)',
+  },
   cross: {
     name: 'průřez kliknutím (kolmo k řezu)',
     planes: ['section'],
@@ -31,16 +37,16 @@ export const BEAM_METHODS: Readonly<Record<BeamMethod, MethodDef>> = {
     planes: ['plan'],
     why: 'jen v půdorysu – v řezu se sloupek táhne od stropu k vaznici',
   },
-  brace: { name: 'pásek mezi sloupkem a vaznicí', planes: ['plan', 'section'], why: '' },
+  brace: { name: 'pásek mezi sloupkem a vaznicí', planes: ['plan', 'section', '3d'], why: '' },
   collar: {
     name: 'párová kleština mezi krokvemi',
-    planes: ['plan'],
+    planes: ['plan', '3d'],
     why: 'jen v půdorysu – v řezu se kleštiny táhnou mezi krokvemi (dva body)',
   },
   trimmer: {
     name: 'výměna mezi krokvemi',
-    planes: ['plan'],
-    why: 'jen v půdorysu – klik na dvě sousední krokve',
+    planes: ['plan', '3d'],
+    why: 'v půdorysu nebo ve 3D – klik na dvě sousední krokve',
   },
   rafter: { name: 'krokev klikem do střechy', planes: ['plan'], why: 'jen v půdorysu – klik do střechy' },
 };
@@ -60,6 +66,7 @@ const BY_ROLE: Readonly<Record<BeamPlane, Partial<Record<BeamRole, BeamMethod>>>
     trimmer: 'trimmer',
   },
   section: { purlin: 'cross', wallplate: 'cross' },
+  '3d': { brace: 'brace', collar: 'collar', trimmer: 'trimmer' },
 };
 
 export interface BeamPlaceDefaults {
@@ -97,8 +104,9 @@ export function beamPlaceDefaults(s: Session): BeamPlaceDefaults {
   return d;
 }
 
-/** Rovina zadání = okno, ve kterém se pracuje (řez v aktivním okně, jinak půdorys). */
-export const beamPlane = (s: Session): BeamPlane => (activeSectionId(s) ? 'section' : 'plan');
+/** Rovina zadání = okno, ve kterém se pracuje (3D okno, řez v aktivním okně, jinak půdorys). */
+export const beamPlane = (s: Session): BeamPlane =>
+  is3DFocused(s) ? '3d' : activeSectionId(s) ? 'section' : 'plan';
 
 /** Jde metoda v rovině? */
 export const methodAllowed = (m: BeamMethod, plane: BeamPlane): boolean =>

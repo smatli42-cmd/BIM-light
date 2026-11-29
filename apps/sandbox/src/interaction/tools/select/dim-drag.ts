@@ -57,6 +57,7 @@ export class PermDimDragMode implements Mode {
         ...s.selection.openings,
         ...s.selection.slabs,
         ...s.selection.slabOpenings,
+        ...s.selection.beams,
       ]);
     if (p.shift) s.selection.toggleDim(this.view.id);
     else s.selection.set([], [this.view.id]);

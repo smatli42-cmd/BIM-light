@@ -18,6 +18,10 @@ import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Select } from './beam-fields.tsx';
 import { Section } from './Section.tsx';
+import { BraceSketch } from '../beam-schema/BraceSketch.tsx';
+import { ARM_INFO, ARM_LABEL } from './BeamMemberInfo.tsx';
+
+const PLANE_NAME = { plan: 'půdorys', section: 'okno řezu', '3d': '3D okno' } as const;
 
 const ALIGN: Record<WallPlateAlign, string> = {
   outer: 'k vnějšímu líci zdi',
@@ -31,17 +35,18 @@ function BraceParams({ s }: { s: Session }) {
   return (
     <>
       <label>
-        Úhel pásku (°)
+        Úhel pásku od vodorovné (°)
         <NumberInput
           testid="beam-brace-angle"
           value={d.braceAngle}
           onSet={(v) => set(() => (d.braceAngle = v))}
         />
       </label>
-      <label>
-        Rameno na vaznici od osy sloupku (mm)
+      <label title={ARM_INFO}>
+        {ARM_LABEL}
         <NumberInput testid="beam-brace-arm" value={d.braceArm} onSet={(v) => set(() => (d.braceArm = v))} />
       </label>
+      <BraceSketch angle={d.braceAngle} arm={d.braceArm} testid="beam-brace-sketch" />
     </>
   );
 }
@@ -133,7 +138,7 @@ function MethodSelect({ s }: { s: Session }) {
   const m = beamMethod(s);
   return (
     <label>
-      Metoda ({plane === 'section' ? 'okno řezu' : 'půdorys'})
+      Metoda ({PLANE_NAME[plane]})
       <select
         data-testid="beam-method"
         value={d.method && methodAllowed(d.method, plane) ? d.method : ''}
@@ -161,7 +166,7 @@ export function BeamPlaceSection({ s }: { s: Session }) {
   return (
     <Section
       title="Umístění"
-      info="Rovina zadání = okno, ve kterém kreslíš. Půdorys: pozednice na zeď, sloupek bodem, pásek mezi sloupkem a vaznicí, párová kleština, výměna mezi krokvemi, krokev do střechy, dva body s výškami. Okno řezu: tažení v rovině řezu, průřez kliknutím (vaznice kolmo k řezu), pásek klikem na sloupek a vaznici."
+      info="Rovina zadání = okno, ve kterém kreslíš. Půdorys: pozednice na zeď, sloupek bodem, pásek mezi sloupkem a vaznicí, párová kleština, výměna mezi krokvemi, krokev do střechy, dva body s výškami. Okno řezu: tažení v rovině řezu, průřez kliknutím (vaznice kolmo k řezu), pásek klikem na sloupek a vaznici. 3D okno: pásek, párová kleština a výměna klikem na prvky. Překryté prvky: Tab vybere další pod kurzorem."
       testid="beam-place"
     >
       <MethodSelect s={s} />

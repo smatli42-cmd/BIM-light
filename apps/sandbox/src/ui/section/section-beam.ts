@@ -23,7 +23,7 @@ import { AUX } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import { cycleVAlign, effectiveVAlign, V_ALIGN_SHORT } from '../../session/beam-defaults.ts';
 import { beamMethod } from '../../session/beam-place-defaults.ts';
-import { beamInSectionAt, braceParams, inSectionParams } from './section-beam-methods.ts';
+import { inSectionParams, SectionBracePick } from './section-beam-methods.ts';
 import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import { SectionBeamGrips } from './beam-grips.ts';
@@ -38,8 +38,8 @@ export class SectionBeam {
   private snapRes: SectionSnapResult | null = null;
   private screen: Vec2 = { x: 0, y: 0 };
   private last: { p: Vec2; alt: boolean; shift: boolean } | null = null;
-  /** Pásek klikem: první kliknutý sloupek. */
-  private post: Id | null = null;
+  /** Pásek klikem: sloupek, vaznice (Tab mezi prvky pod kurzorem). */
+  readonly braces: SectionBracePick;
   readonly grips: SectionBeamGrips;
 
   constructor(
@@ -48,6 +48,12 @@ export class SectionBeam {
     private readonly v: Viewport,
   ) {
     this.grips = new SectionBeamGrips(s, sectionId, v);
+    this.braces = new SectionBracePick(s, sectionId, () => v.px(SNAP_PX));
+  }
+
+  /** Prvek, na který by klik pásku ukázal (předzvýraznění). */
+  get highlighted(): readonly Id[] {
+    return this.drawing && this.method === 'brace' ? this.braces.highlighted : [];
   }
 
   private get sec() {
@@ -97,7 +103,7 @@ export class SectionBeam {
     if (!this.drawing) return this.grips.down(p, screen, alt, shift);
     this.cur = this.point(p, alt, shift);
     const m = this.method;
-    if (m === 'brace') return (this.braceClick(p), true);
+    if (m === 'brace') return (this.braces.click(p), true);
     if (m === 'cross') {
       const params = this.params(this.cur);
       if (params) this.s.run('beam.inSection', params);
@@ -105,17 +111,6 @@ export class SectionBeam {
     }
     this.place();
     return true;
-  }
-
-  /** Pásek: klik na sloupek, pak na vaznici (beam.brace). */
-  private braceClick(p: Vec2) {
-    const sec = this.sec;
-    const id = sec ? beamInSectionAt(this.s.model, sec, p, this.v.px(SNAP_PX)) : null;
-    if (!sec || !id) return void this.s.toast('Klikni na trám.', 'bad');
-    if (!this.post || this.post === id) return void (this.post = id);
-    const params = braceParams(this.s, sec, this.post, id, p);
-    if (params) this.s.run('beam.brace', params);
-    this.post = null;
   }
 
   private place() {
@@ -137,6 +132,7 @@ export class SectionBeam {
     if (!this.drawing) return this.grips.move(screen, p, alt, shift);
     this.last = { p, alt, shift };
     this.cur = this.point(p, alt, shift);
+    if (this.method === 'brace') this.braces.move(p);
     return true;
   }
 
@@ -147,6 +143,7 @@ export class SectionBeam {
   /** Klávesy při kreslení: čísla, Tab, Enter, mezerník (kreslená čára); true = zpracováno. */
   key(key: string): boolean {
     if (!this.drawing) return this.grips.key(key);
+    if (key === 'Tab' && this.method === 'brace') return this.braces.tab();
     if (key === ' ') return (cycleVAlign(this.s), true);
     if (key === 'Enter' && this.first) return (this.place(), true);
     if (!this.first || !editTyped(this.s.typed, key, true)) return false;
@@ -157,7 +154,7 @@ export class SectionBeam {
   /** Esc: zruší tažení nebo rozkreslený trám; false = nic nebylo rozpracované. */
   escape(): boolean {
     if (this.grips.escape()) return true;
-    if (this.post) return ((this.post = null), true);
+    if (this.braces.escape()) return true;
     if (!this.first) return false;
     this.first = null;
     clearTyped(this.s.typed);
@@ -170,7 +167,7 @@ export class SectionBeam {
     if (this.method === 'brace')
       return {
         label: 'Pásek',
-        value: this.post ? 'klikni na vaznici' : 'klikni na sloupek',
+        value: this.braces.post ? 'klikni na vaznici (Tab další)' : 'klikni na sloupek (Tab další)',
         at: this.screen,
       };
     if (this.method === 'cross') return { label: 'Trám průřezem', value: osa, at: this.screen };

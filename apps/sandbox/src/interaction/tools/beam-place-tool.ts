@@ -2,8 +2,10 @@
 // sloupek bodem (vršek výškou nebo druhým klikem k vaznici), pásek klikem na sloupek a vaznici (strana
 // podle kliku), párová kleština klikem na dvě krokve, výměna klikem na dvě sousední krokve (K3), krokev klikem
 // do roviny střechy. Každá metoda je jeden příkaz (beam.onWall / post / brace / collarPair / trimmer / rafterAt)
-// – stejně jako AI.
+// – stejně jako AI. Překryté prvky (sloupek pod vaznicí): Tab projde prvky pod kurzorem jako ve Výběru
+// (připomínka uživatele 2026-11-29, pick-cycle.ts), přednost má role, kterou krok metody čeká.
 import {
+  beamsAt,
   roofsAt,
   selectableWallGeometry,
   wallsAt,
@@ -14,8 +16,11 @@ import {
 import { beamDefaults, beamTypeOfDefaults } from '../../session/beam-defaults.ts';
 import { beamMethod, beamPlaceDefaults, type BeamMethod } from '../../session/beam-place-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { is3DFocused } from '../../view3d/state.ts';
+import { beam3DHint } from '../../view3d/beam-3d.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
-import { beamUnder } from './select/beam-modes.ts';
+import { PickCycle } from '../../session/pick-cycle.ts';
+import { memberCommand, preferRoles } from '../../session/member-pick.ts';
 import { snapLabel } from './wall-chain.ts';
 
 const HINTS: Record<BeamMethod, [string, string]> = {
@@ -43,14 +48,18 @@ export class BeamPlaceTool implements Tool {
   private first: { id?: Id; point: Vec2 } | null = null;
   private snapRes: SnapResult | null = null;
   private hover: Id | null = null;
+  private readonly cycle: PickCycle;
 
-  constructor(private readonly s: Session) {}
+  constructor(private readonly s: Session) {
+    this.cycle = new PickCycle(s, { single: true, verb: 'klik použije' });
+  }
 
   private get method() {
     return beamMethod(this.s, 'plan');
   }
 
   hint(): string {
+    if (is3DFocused(this.s)) return beam3DHint(this.s);
     return HINTS[this.method][this.first ? 1 : 0];
   }
 
@@ -65,16 +74,20 @@ export class BeamPlaceTool implements Tool {
     this.hover = this.pick(p);
   }
 
-  /** Prvek pod kurzorem podle kroku metody. */
+  /** Prvky pod kurzorem podle kroku metody (přednost má čekaná role). */
+  private under(p: PointerInfo): Id[] {
+    const [s, m, tol] = [this.s, this.method, this.s.viewport.px(3)];
+    if (s.screen.isolate) return [];
+    if (m === 'wall') return wallsAt(selectableWallGeometry(s.model, s.view), p.world, tol);
+    if (m === 'rafter') return roofsAt(s.model, s.view, p.world, tol);
+    if (m === 'post' && !this.first) return [];
+    return preferRoles(s.model, beamsAt(s.model, s.view, p.world, tol), m, !!this.first);
+  }
+
+  /** Prvek pod kurzorem: první z kandidátů, po Tabu zvýrazněný. */
   private pick(p: PointerInfo): Id | null {
-    const m = this.method;
-    if (m === 'wall')
-      return (
-        wallsAt(selectableWallGeometry(this.s.model, this.s.view), p.world, this.s.viewport.px(3))[0] ?? null
-      );
-    if (m === 'rafter') return roofsAt(this.s.model, this.s.view, p.world, this.s.viewport.px(3))[0] ?? null;
-    if (m === 'post' && !this.first) return null;
-    return beamUnder(this.s, p) ?? null;
+    this.cycle.update(this.under(p));
+    return this.cycle.current?.id ?? null;
   }
 
   down(p: PointerInfo) {
@@ -83,6 +96,7 @@ export class BeamPlaceTool implements Tool {
     this.move(p);
     const done = this.click(p);
     if (done !== undefined) this.first = done;
+    this.cycle.reset();
   }
 
   /** Zpracuje klik; vrací nový stav prvního kliku (undefined = beze změny). */
@@ -104,10 +118,8 @@ export class BeamPlaceTool implements Tool {
     if (m === 'post') return this.post(p, id);
     if (!this.first) return id ? { id, point: p.world } : void s.toast('Klikni na trám.', 'bad');
     if (!id || id === this.first.id) return void s.toast('Klikni na druhý trám.', 'bad');
-    if (m === 'brace') this.brace(this.first.id as Id, id, p.world);
-    else if (m === 'trimmer')
-      s.run('beam.trimmer', { rafterIds: [this.first.id, id], at: this.first.point, ...c });
-    else s.run('beam.collarPair', { rafterIds: [this.first.id, id], z: beamDefaults(s).startZ, ...c });
+    const cmd = memberCommand(s, m, { id: this.first.id as Id, at: this.first.point }, { id, at: p.world });
+    if (cmd) s.run(cmd.name, cmd.params);
     return null;
   }
 
@@ -123,23 +135,16 @@ export class BeamPlaceTool implements Tool {
     return null;
   }
 
-  private brace(postId: Id, purlinId: Id, at: Vec2) {
-    const s = this.s;
-    const [post, purlin] = [s.model.elements[postId], s.model.elements[purlinId]];
-    if (post?.category !== 'beam' || purlin?.category !== 'beam') return;
-    const d = { x: purlin.end.x - purlin.start.x, y: purlin.end.y - purlin.start.y };
-    const side = (at.x - post.start.x) * d.x + (at.y - post.start.y) * d.y >= 0 ? 1 : -1;
-    const pd = beamPlaceDefaults(s);
-    s.run('beam.brace', { postId, purlinId, side, angle: pd.braceAngle, arm: pd.braceArm, ...this.common() });
-  }
-
   up() {}
 
-  key(_k: KeyInfo): boolean {
-    return false;
+  key(k: KeyInfo): boolean {
+    if (k.key !== 'Tab' || !this.cycle.next()) return false;
+    this.hover = this.cycle.current?.id ?? null;
+    return true;
   }
 
   escape(): boolean {
+    this.cycle.reset();
     if (!this.first) return false;
     this.first = null;
     return true;

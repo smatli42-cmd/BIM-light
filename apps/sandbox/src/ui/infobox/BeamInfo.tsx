@@ -1,12 +1,13 @@
 // Info box vybraných trámů (S4a): role, typ, body osy (jen u jednoho trámu: x, y a výška nad podlažím),
 // délka a sklon jen ke čtení, natočení, zarovnání osy, stav, vazba na generátor (zámek ruční úpravy,
-// základ 16), kopie v rozteči (vazby krovu) a smazání. Vše přes příkazy beam.* (stejně jako AI).
+// základ 16), parametry pásku / kleštiny (BeamMemberInfo), kopie v rozteči (vazby krovu) a smazání. Vše přes příkazy beam.* (stejně jako AI).
 import { beamLength, beamSlope, findBeam, type Beam, type BeamPoint, type Status } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { BeamArraySection } from './BeamArray.tsx';
 import { BeamEndsSection } from './BeamEnds.tsx';
+import { BeamMemberSection } from './BeamMemberInfo.tsx';
 import { BeamStoreyWarn } from './BeamStoreyWarn.tsx';
 import { H_OPTIONS, mm, ROLE_OPTIONS, Row, Select, typeOptions, V_OPTIONS } from './beam-fields.tsx';
 import { STATUS_LABELS } from './NewStatus.tsx';
@@ -154,6 +155,7 @@ export function SelectedBeamsInfo({ s }: { s: Session }) {
         />
         {one && <Generator s={s} b={one} />}
       </Section>
+      <BeamMemberSection s={s} beams={beams} />
       {one && <Geometry s={s} b={one} update={update} />}
       {one && <BeamEndsSection s={s} b={one} />}
       <BeamStoreyWarn s={s} beams={beams} />

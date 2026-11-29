@@ -1,7 +1,9 @@
 // Tab jako v Revitu (pravidla-interakce: Výběr – Tab, Skupiny prvků 3): kandidáti pod kurzorem ve všech oknech
 // (půdorys, řez). Prvek ve skupině nabídne nejdřív celou skupinu, pak sám sebe. Tab posune předvýběr
 // (zvýraznění) na dalšího kandidáta, klik vybere zvýrazněného (Shift / Ctrl přidá / ubere). Kandidát je
-// vidět ve stavovém řádku. Jen stav rozhraní – model se nemění.
+// vidět ve stavovém řádku. Jen stav rozhraní – model se nemění. Stejný mechanismus používají nástroje, které
+// čekají klik na prvek (Trám – pásek, kleština, výměna, sloupek; připomínka uživatele 2026-11-29: sloupek pod
+// vaznicí v půdorysu): jen jednotlivé prvky, klik použije zvýrazněného kandidáta.
 import { BEAM_ROLE_NAMES, leafMembers, topGroupOf, type Id, type Model } from '@bim-light/core';
 import { groupUi, selectedIds, selectIds } from './groups.ts';
 import type { Session } from './session.ts';
@@ -70,6 +72,12 @@ const status = new WeakMap<Session, string>();
 /** Text stavového řádku pro kandidáta Tabu (nebo null). */
 export const cycleStatus = (s: Session): string | null => status.get(s) ?? null;
 
+/** Nastavení cyklu: jen jednotlivé prvky (nástroj), sloveso ve stavovém řádku. */
+export interface PickCycleOptions {
+  readonly single?: boolean;
+  readonly verb?: string;
+}
+
 /** Kandidáti pod kurzorem jednoho okna a pořadí Tabu. */
 export class PickCycle {
   private list: Candidate[] = [];
@@ -78,12 +86,18 @@ export class PickCycle {
   /** Byl stisknut Tab – klik vybere přesně zvýrazněného kandidáta. */
   tabbed = false;
 
-  constructor(private readonly s: Session) {}
+  constructor(
+    private readonly s: Session,
+    private readonly opts: PickCycleOptions = {},
+  ) {
+    // Nový nástroj / okno: text Tabu z předchozího nezůstane ve stavovém řádku.
+    status.delete(s);
+  }
 
   /** Nový seznam pod kurzorem; když se změní, Tab začne znovu od prvního. */
   update(under: readonly Id[]) {
     const ui = groupUi(this.s);
-    const list = candidates(this.s.model, under, !!ui.edit || ui.suspended);
+    const list = candidates(this.s.model, under, !!this.opts.single || !!ui.edit || ui.suspended);
     const key = list.map((c) => `${c.kind}:${c.id}`).join(',');
     if (key === this.key) return;
     this.list = list;
@@ -128,6 +142,7 @@ export class PickCycle {
     const c = this.current;
     if (!c) return;
     const n = `${this.i + 1}/${this.list.length}`;
-    status.set(this.s, `Tab ${n}: ${candidateLabel(this.s.model, c)} – klik vybere, Tab další`);
+    const verb = this.opts.verb ?? 'klik vybere';
+    status.set(this.s, `Tab ${n}: ${candidateLabel(this.s.model, c)} – ${verb}, Tab další`);
   }
 }

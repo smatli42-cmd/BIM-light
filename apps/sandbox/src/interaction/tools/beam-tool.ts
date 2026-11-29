@@ -14,6 +14,8 @@ import {
   V_ALIGN_SHORT,
 } from '../../session/beam-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { is3DFocused } from '../../view3d/state.ts';
+import { beam3DHint } from '../../view3d/beam-3d.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { lengthAngleFields } from './slab-tool-parts.ts';
@@ -31,6 +33,7 @@ export class BeamTool implements Tool {
   constructor(private readonly s: Session) {}
 
   hint(): string {
+    if (is3DFocused(this.s)) return beam3DHint(this.s);
     return this.start
       ? `Klikni na konec trámu (Tab / čísla: délka, úhel; Shift pravé úhly; mezerník: čára = ${V_ALIGN_SHORT[effectiveVAlign(this.s)]}). Esc ukončí.`
       : 'Klikni na začátek trámu. Výšky konců nad podlažím nastav v info boxu; v okně řezu se kreslí ve skutečné výšce.';

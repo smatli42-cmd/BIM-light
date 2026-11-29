@@ -1,8 +1,13 @@
 // Nástroj Kóta v okně řezu (hlášení uživatele 2026-11-27; Revit / Archicad kóta v řezu): první klik na úroveň
 // (podlaží, horní / spodní hrana prvku) nebo bok prvku, druhý klik na další úroveň / bok stejného směru,
 // třetí klik umístí kótovací čáru. Úroveň = svislá kóta výšek, bok = vodorovná kóta po výkrese. Přichytí se
-// do 8 px. Kóta pod kurzorem jde vybrat a táhnout (posun kótovací čáry). Jen příkazy sectionDim.*.
+// do 8 px. Kóta pod kurzorem jde vybrat a táhnout (posun kótovací čáry). Klik na číslo kóty otevře pole
+// hodnoty – nové číslo posune trám (sectionDim.setValue, připomínka uživatele 2026-11-29; vybraný trám se
+// hýbe, jinak druhý odkaz). Jen příkazy sectionDim.*.
 import {
+  formatLength,
+  parseNumber,
+  sectionDimValue,
   levelTargetAt,
   levelTargets,
   sectionDimPoints,
@@ -38,7 +43,17 @@ const segDist = (p: Vec2, a: Vec2, b: Vec2) => {
   return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
 };
 
+/** Tažená kóta (posun kótovací čáry) nebo klik na ni. */
+interface DimPress {
+  readonly id: Id;
+  readonly vertical: boolean;
+  readonly offset0: number;
+  readonly start: Vec2;
+  readonly screen: Vec2;
+}
+
 export class SectionDimInput {
+  private press0: DimPress | null = null;
   private a: Pick | null = null;
   private b: Pick | null = null;
   private hover: Pick | null = null;
@@ -122,6 +137,45 @@ export class SectionDimInput {
     else if (this.a) this.a = null;
     else return false;
     return true;
+  }
+
+  /** Stisk na kótě: tažení kótovací čáry, nebo (bez tažení) klik na číslo. */
+  press(hit: { id: Id; vertical: boolean; offset: number }, p: Vec2, screen: Vec2) {
+    this.press0 = { id: hit.id, vertical: hit.vertical, offset0: hit.offset, start: p, screen };
+  }
+
+  /** Puštění: posun kótovací čáry (svislá po u, vodorovná po z); klik u čísla = změna hodnoty. */
+  drop(m: Vec2 | null) {
+    const d = this.press0;
+    this.press0 = null;
+    if (!d || !m) return;
+    const delta = d.vertical ? m.x - d.start.x : m.y - d.start.y;
+    if (Math.abs(delta) > this.v.px(3))
+      return void this.s.run('sectionDim.update', { dimId: d.id, offset: d.offset0 + delta });
+    this.editValue(d);
+  }
+
+  /** Pole hodnoty kóty, když se kliklo u čísla (střed kótovací čáry). */
+  private editValue(d: DimPress) {
+    const m = this.s.model;
+    const [sec, dim] = [m.sections[this.sectionId], m.sectionDims[d.id]];
+    const pts = sec && dim ? sectionDimPoints(m, sec, dim) : null;
+    const value = sec && dim ? sectionDimValue(m, sec, dim) : null;
+    if (!pts || !dim || value === null) return;
+    const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    if (Math.hypot(d.start.x - mid.x, d.start.y - mid.y) > this.v.px(40)) return;
+    const owner = (r: typeof dim.a) => (r.kind === 'side' || r.kind === 'edge' ? r.elementId : '');
+    const sel = this.s.selection.beams;
+    const moveRef = sel.includes(owner(dim.a)) && !sel.includes(owner(dim.b)) ? 'a' : undefined;
+    this.s.valueEdit = {
+      at: d.screen,
+      value: formatLength(value),
+      commit: (text) => {
+        const v = parseNumber(text);
+        if (v > 0)
+          this.s.run('sectionDim.setValue', { dimId: dim.id, value: v, ...(moveRef && { moveRef }) });
+      },
+    };
   }
 
   /** Kóta v řezu pod kurzorem (do 4 px od kótovací čáry). */

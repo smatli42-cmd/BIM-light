@@ -67,3 +67,43 @@
   fill: var(--aux);
   font-size: 1.1px;
 }
+/* Náhled pásku s kótou vzdálenosti spoje (připomínka uživatele 2026-11-29). */
+.beam-picture.brace-sketch {
+  max-height: 13rem;
+}
+.brace-sketch .bs-part {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.brace-sketch .bs-axis {
+  stroke: var(--muted);
+  stroke-width: 0.8;
+  stroke-dasharray: 8 2 1.5 2;
+}
+.brace-sketch .bs-brace {
+  stroke: var(--accent);
+  stroke-width: 9;
+}
+.brace-sketch .bs-aux {
+  fill: none;
+  stroke: var(--aux);
+  stroke-width: 0.8;
+}
+.brace-sketch .bs-dim line {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.brace-sketch .bs-dim text {
+  fill: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.brace-sketch .bs-label {
+  fill: var(--muted);
+  font-size: 9px;
+}
+.brace-sketch .bs-label.bs-on {
+  fill: var(--accent);
+}

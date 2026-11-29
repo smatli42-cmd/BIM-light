@@ -42,7 +42,8 @@ function outlineDist(p: Vec2, poly: readonly Vec2[]): number {
 
 /**
  * Trámy pod bodem (do tolerance), nejbližší první; ze stejně blízkých (uvnitř) ten, jehož osa je k bodu
- * nejblíž (překrývající se trámy krovu v půdorysu – Tab / další klik vybere další).
+ * nejblíž (překrývající se trámy krovu v půdorysu – Tab / další klik vybere další); sloupek, do kterého se
+ * kliklo, je první.
  */
 export function beamsAt(model: Model, view: View, p: Vec2, tol: number): Id[] {
   return (
@@ -50,11 +51,15 @@ export function beamsAt(model: Model, view: View, p: Vec2, tol: number): Id[] {
       .map((b) => {
         const s = beamSolid(model, b);
         const o = beamOutline(model, b);
-        return { id: b.id, d: outlineDist(p, o), axis: segDist(p, s.axis.a, s.axis.b), area: area(o) };
+        const d = outlineDist(p, o);
+        // Svislý prvek (sloupek), do jehož průřezu se kliklo, má přednost (připomínka uživatele 2026-11-29:
+        // sloupek pod vaznicí nešel vybrat, rozhodovala bližší osa vaznice); další jsou na Tab.
+        const post = d === 0 && Math.hypot(s.axis.b.x - s.axis.a.x, s.axis.b.y - s.axis.a.y) < 1 ? 0 : 1;
+        return { id: b.id, d, post, axis: segDist(p, s.axis.a, s.axis.b), area: area(o) };
       })
       .filter((x) => x.d <= tol)
-      // Při shodě menší prvek (sloupek pod vaznicí) – ten se jinak vybrat nedá.
-      .sort((a, b) => a.d - b.d || a.axis - b.axis || a.area - b.area)
+      // Při shodě menší prvek (pásek na vaznici) – ten se jinak vybrat nedá.
+      .sort((a, b) => a.d - b.d || a.post - b.post || a.axis - b.axis || a.area - b.area)
       .map((x) => x.id)
   );
 }

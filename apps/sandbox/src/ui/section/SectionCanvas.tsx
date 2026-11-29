@@ -138,7 +138,7 @@ function painter(c: Omit<Ctx, 'schedule' | 'onTracker'>, ctx: CanvasRenderingCon
     if (edited) drawEdited(r, d, edited);
     else drawDrawing(r, d);
     // Výběr a předzvýraznění jako v půdorysu: čáry vybraných prvků barvou výběru, prvek pod kurzorem světle.
-    const hover = c.input.sel.highlighted;
+    const hover = new Set([...c.input.sel.highlighted, ...c.input.beam.highlighted]);
     for (const p of d.primitives) {
       const id = p.source.dimensionId ?? p.source.elementId;
       if (p.kind !== 'line' && p.kind !== 'text') continue;

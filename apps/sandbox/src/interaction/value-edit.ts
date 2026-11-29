@@ -69,7 +69,7 @@ export function editTemp(s: Session, t: TempDimView) {
   s.changed();
 }
 
-/** Který odkaz kóty se hýbe: vybraná stěna z dvojice, jinak ta, z níž kóta vznikla (základ 25). */
+/** Který odkaz kóty se hýbe: vybraný prvek (stěna, deska, trám) z dvojice, jinak ta, z níž kóta vznikla (základ 25). */
 export function moverOf(d: Dimension, selected: readonly Id[]): 0 | 1 | undefined {
   if (d.kind === 'length') return undefined;
   const ids = d.kind === 'linear' ? [refOwnerId(d.refs[0]), refOwnerId(d.refs[1])] : d.wallIds;
@@ -88,6 +88,7 @@ export function editPerm(
     ...s.selection.openings,
     ...s.selection.slabs,
     ...s.selection.slabOpenings,
+    ...s.selection.beams,
   ],
 ) {
   const d = view.dim;

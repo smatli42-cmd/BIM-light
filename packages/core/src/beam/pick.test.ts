@@ -70,3 +70,24 @@ describe('pravidla-interakce / Výběr a kopie s polem: trámy krovu (S4a)', () 
     expect(Object.keys(ed.model.elements).length).toBe(n + 2);
   });
 });
+
+describe('připomínky krov 2026-11-29 / výběr překrytých trámů v půdorysu', () => {
+  it('připomínky krov 2026-11-29 / klik mimo střed sloupku pod vaznicí vybere sloupek, vaznice je druhá (Tab)', () => {
+    const { ed, beam, viewId } = beamProject();
+    const view = ed.model.views[viewId];
+    if (!view) throw new Error('chybí pohled');
+    const purlin = beam({
+      role: 'purlin',
+      start: { x: 0, y: 2000, z: 2700 },
+      end: { x: 6000, y: 2000, z: 2700 },
+    });
+    const post = beam({
+      role: 'post',
+      start: { x: 3000, y: 2000, z: 0 },
+      end: { x: 3000, y: 2000, z: 2600 },
+    });
+    // 40 mm podél vaznice od osy sloupku: osa vaznice je blíž, přesto sloupek (svislý prvek pod ní).
+    expect(beamsAt(ed.model, view, { x: 3040, y: 2000 }, 5)).toEqual([post, purlin]);
+    expect(beamsAt(ed.model, view, { x: 3200, y: 2000 }, 5)).toEqual([purlin]);
+  });
+});
