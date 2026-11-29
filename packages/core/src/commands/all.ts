@@ -37,6 +37,7 @@ import {
 } from './view/view.ts';
 import { wallConnect, wallDelete, wallDisconnect } from './wall/connect.ts';
 import { wallCross, wallSetJoin } from './wall/join.ts';
+import { wallSetJoinStyle } from './wall/join-style.ts';
 import { wallCreate } from './wall/create.ts';
 import { wallChain } from './wall/chain.ts';
 import { wallCopy, wallPaste } from './wall/copy.ts';
@@ -144,6 +145,7 @@ export const CORE_COMMANDS = [
   wallRectangle,
   wallDisconnect,
   wallSetJoin,
+  wallSetJoinStyle,
   wallCross,
   ...SLAB_COMMANDS,
   ...ROOF_COMMANDS,

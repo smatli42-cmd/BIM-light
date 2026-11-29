@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import type { WallConnection } from '../relation/types.ts';
 import { getWall, sidesFor } from '../wall/queries.ts';
 import { solveCorner } from './corner.ts';
+import { cornerStyleOf } from './corner-style.ts';
 import { armKey, armOf, frameNear } from './frame.ts';
 import { freeEnd } from './free-end.ts';
 import { isCollinear, solveMulti, solveStraight } from './multi.ts';
@@ -59,7 +60,8 @@ function solveNode(model: Model, node: EndNode): NodeResult {
   return cached(node.key, deps, () => {
     const arms = node.arms.map((a) => armOf(model, getWall(model, a.wallId), a.end));
     const [a, b] = arms;
-    if (arms.length === 2 && a && b) return isCollinear(a, b) ? solveStraight(a, b) : solveCorner(a, b);
+    if (arms.length === 2 && a && b)
+      return isCollinear(a, b) ? solveStraight(a, b) : solveCorner(a, b, cornerStyleOf(node.conns[0], a, b));
     return solveMulti(arms);
   });
 }

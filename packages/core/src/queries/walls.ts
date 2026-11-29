@@ -6,6 +6,7 @@ import { signedArea } from '../junction/half-plane.ts';
 import type { Model } from '../model/types.ts';
 import { capPath } from '../wall/edges.ts';
 import { wallGeometry } from '../wall/geometry.ts';
+import { styleFor } from '../junction/join-style.ts';
 import { allWalls, connectionsOf, getWall, sidesFor, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
@@ -41,7 +42,14 @@ function summary(m: Model, w: Wall) {
     ends: { start: g.cuts.start.join, end: g.cuts.end.join },
     connections: connectionsOf(m, w.id).map((c) => {
       const s = sidesFor(c, w.id);
-      return { id: c.id, own: s.own.at, otherWallId: s.other.wallId, other: s.other.at, noJoin: !!c.noJoin };
+      return {
+        id: c.id,
+        own: s.own.at,
+        otherWallId: s.other.wallId,
+        other: s.other.at,
+        noJoin: !!c.noJoin,
+        joinStyle: styleFor(c, w.id),
+      };
     }),
   };
 }
@@ -63,7 +71,7 @@ export const wallList = defineQuery<{ storeyId?: string }, unknown>({
     'strana tloušťky, stav, vazba výšky (height: spodek = podlaží + odsazení, vršek = pevná výška nebo ' +
     'podlaží + N + odsazení), spočítaný spodek, vršek a výška nad ±0 (bottom, top, wallHeight; stěna na skladbě podlahy do 300 mm sahá spodkem k hornímu líci nosné desky pod sebou), horní profil, délka referenčního líce po oříznutí v rozích (mm), druh konců ' +
     '(free = volný, corner = roh, tee = T, straight = v přímce, multiple = tři a více) a napojení na jiné ' +
-    'stěny (ATSTART / ATEND / ATPATH; obě ATPATH = kříž; noJoin = nespojovat).',
+    'stěny (ATSTART / ATEND / ATPATH; obě ATPATH = kříž; noJoin = nespojovat; joinStyle = napojení konce, viz wall.joinStyles).',
   group: 'Stěna',
   params: STOREY,
   run(m, p) {

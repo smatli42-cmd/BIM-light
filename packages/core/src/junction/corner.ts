@@ -1,8 +1,10 @@
 // Roh L (konec–konec, ne v přímce) po vrstvách podle priority materiálů (návrh Z2 ve STAV.md).
 // Vrstvy se řeší od nejvyšší priority: vrstva jede přes uzel napříč vrstvami druhé stěny a zastaví se
 // na první, která tam skutečně je a má vyšší prioritu. Stejná priorita = pokos úhlopříčkou buňky.
+// Styl rohu (corner-style.ts) jen upraví priority a u Na tupo zastaví nosnou vrstvu průběžné stěny.
 import { dist, sub } from '../geometry/index.ts';
 import { meet } from './curve.ts';
+import { styledArms, type CornerStyle } from './corner-style.ts';
 import { armKey, curveAt, outSides, reachOf, type Arm, type FrameLayer } from './frame.ts';
 import { halfPlane, type Cut } from './half-plane.ts';
 import { cell, crossOrder, occupies, stopAt, type CrossOrder } from './travel.ts';
@@ -19,6 +21,8 @@ interface Ctx {
   readonly orders: readonly [CrossOrder, CrossOrder];
   readonly cuts: Map<string, Cut[]>;
   readonly reach: number;
+  /** Strana, jejíž nosné vrstvy končí na vnějším líci nosné vrstvy druhé stěny (Na tupo). */
+  readonly capped: 0 | 1 | null;
 }
 
 const key = (side: number, index: number) => `${side}:${index}`;
@@ -27,7 +31,11 @@ const indexIn = (o: CrossOrder, layerIndex: number) => o.order.findIndex((c) => 
 /** Kam vrstva dojede, když nepočítáme vrstvy stejné priority (index v pořadí a polorovina). */
 function hardReach(e: Entry, ctx: Ctx): { idx: number; cut: Cut } {
   const o = ctx.orders[e.side];
+  const cap = e.layer.core && ctx.capped === e.side;
+  let coreSeen = false;
   for (const [i, c] of o.order.entries()) {
+    if (cap && coreSeen && !c.layer.core) return { idx: i, cut: stopAt(e.arm, e.other, c.near) };
+    coreSeen ||= c.layer.core;
     if (c.layer.prio <= e.layer.prio) continue;
     const cy = ctx.cuts.get(key(1 - e.side, c.layer.index));
     if (cy && occupies(cell(e.arm, e.layer, e.other, c.layer, ctx.reach), cy))
@@ -92,9 +100,13 @@ function resolveLevel(level: readonly Entry[], ctx: Ctx) {
   rest.forEach((e, i) => ctx.cuts.set(key(e.side, e.layer.index), [found[i] as Cut]));
 }
 
-export function solveCorner(a: Arm, b: Arm): NodeResult {
+export function solveCorner(a0: Arm, b0: Arm, style: CornerStyle | null = null): NodeResult {
+  const {
+    arms: [a, b],
+    capped,
+  } = styledArms(a0, b0, style);
   const reach = reachOf([a, b]);
-  const ctx: Ctx = { orders: [crossOrder(a, b), crossOrder(b, a)], cuts: new Map(), reach };
+  const ctx: Ctx = { orders: [crossOrder(a, b), crossOrder(b, a)], cuts: new Map(), reach, capped };
   const entries: Entry[] = [
     ...a.layers.map((layer) => ({ side: 0 as const, arm: a, other: b, layer })),
     ...b.layers.map((layer) => ({ side: 1 as const, arm: b, other: a, layer })),

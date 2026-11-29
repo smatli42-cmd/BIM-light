@@ -22,7 +22,18 @@ export interface WallConnection {
   readonly related: ConnectionSide;
   /** „Nespojovat“ (jako Disallow Join): konce se kreslí jako volné, obrysy se jen překryjí (plán stěn Z2). */
   readonly noJoin?: boolean;
+  /**
+   * Geometrický styl rohu L (hlášení uživatele 2026-11-29, Ardit „Napojení“): chybí = automaticky podle
+   * priorit materiálů; `miter` = nosné vrstvy pokosem; `butt` = na tupo, stěna `throughWallId` je průběžná
+   * (její nosná vrstva jde na vnější líc nosné vrstvy druhé). Ostatní vrstvy vždy podle priorit spojování.
+   */
+  readonly joinStyle?: JoinStyle;
+  /** U `butt`: průběžná stěna (jedna ze dvou stěn vztahu). */
+  readonly throughWallId?: Id;
 }
+
+/** Uložený styl rohu (bez „automaticky“ – to je chybějící pole). */
+export type JoinStyle = 'miter' | 'butt';
 
 /** Všechny druhy vztahů (přibudou otvor–stěna, výplň–otvor, prvek–hostitel…). */
 export type Relation = WallConnection;

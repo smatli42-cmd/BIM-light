@@ -47,6 +47,7 @@ import { projectV45toV46 } from '../level-dim/migrate-v45.ts';
 import { projectV46toV47 } from '../beam/project.ts';
 import { projectV47toV48 } from '../roof-frame/project.ts';
 import { projectV48toV49 } from '../group/project.ts';
+import { projectV49toV50 } from '../junction/migrate-v49.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import type { Platform } from './platform.ts';
 
@@ -129,6 +130,7 @@ export const PROJECT_MIGRATIONS: Migrations = {
   46: projectV46toV47,
   47: projectV47toV48,
   48: projectV48toV49,
+  49: projectV49toV50,
 };
 
 export function serializeProject(model: Model): string {

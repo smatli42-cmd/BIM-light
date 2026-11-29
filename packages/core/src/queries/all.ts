@@ -14,6 +14,7 @@ import { viewInfo } from './views.ts';
 import { viewTemporary } from './temporary.ts';
 import { viewHidden } from './hidden.ts';
 import { wallGet, wallList } from './walls.ts';
+import { wallJoinStyles } from './wall-joins.ts';
 import { wallFindSame } from './wall-same.ts';
 import { modelCheck } from './check.ts';
 import { wallPropertiesQuery } from './wall-properties.ts';
@@ -62,6 +63,7 @@ export const CORE_QUERIES = [
   electroList,
   electroTypeList,
   wallList,
+  wallJoinStyles,
   wallFindSame,
   modelCheck,
   wallGet,
