@@ -4,6 +4,7 @@ import { S } from '../commands/schema.ts';
 import { beamCutLength, beamLength, beamMass, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
 import { profileArea, profileLabel } from '../beam/profile.ts';
 import { allBeams, beamTypeUsage, findBeam } from '../beam/queries.ts';
+import { inferBracePlace } from '../beam/members.ts';
 import { beamEnds } from '../commands/beam/join.ts';
 import { beamOffStorey } from '../beam/storey-check.ts';
 import { BEAM_IFC, BEAM_ROLE_NAMES, BEAM_ROLES, type BeamRole } from '../beam/types.ts';
@@ -21,7 +22,9 @@ export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unkn
   description:
     'Trámy krovu: role (a český název), třída IFC, typ (název, značka, průřez šířka × výška mm, materiál), ' +
     'osa start / end {x, y, z} (z nad podlažím, mm) a absolutní výšky konců (zAbs), délka osy (mm), délka řeziva po zakončení cutLength, zakončení startCut / endCut, sklon (°), ' +
-    'objem (m³), natočení, zarovnání osy, stav, generátor a zámek ruční úpravy. Filtr storeyId, role.',
+    'objem (m³), natočení, zarovnání osy, stav, generátor a zámek ruční úpravy, place = uložené umístění ' +
+    '(pozednice na zdi, vaznice pod krokvemi, pásek – sloupek, vaznice, strana, úhel, vzdálenost spoje arm ' +
+    '(u staršího pásku odvozené ze zakončení), kleština – krokve a výška z, výměna). Filtr storeyId, role.',
   group: 'Krov',
   params: S.object({ storeyId: S.id, role: S.enumOf(BEAM_ROLES, 'jen tato role') }, []),
   run: (m: Model, p) =>
@@ -50,7 +53,7 @@ export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unkn
           cutLength: r1(beamCutLength(m, b)),
           startCut: b.startCut ?? { kind: 'square' },
           endCut: b.endCut ?? { kind: 'square' },
-          place: b.place ?? null,
+          place: b.place ?? inferBracePlace(m, b) ?? null,
           offStorey: beamOffStorey(m, b),
           slope: r1(beamSlope(b)),
           volume: Math.round(beamVolume(m, b) / 1e6) / 1000,

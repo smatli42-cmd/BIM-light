@@ -1,4 +1,5 @@
 // Všechny příkazy řezů a pohledů pohromadě (registr jádra je přidá najednou).
+import { sectionDimSetValue } from '../section-dim/set-value.ts';
 import { elevationCreate } from './elevation.ts';
 import { sectionCreate, sectionDelete, sectionMove, sectionRename, sectionUpdate } from './section.ts';
 import { sectionPresetCreate, sectionPresetDelete, sectionPresetUpdate } from './preset.ts';
@@ -29,6 +30,7 @@ export const SECTION_COMMANDS = [
   planLevelDimUpdate,
   styleSetTerrainLabels,
   sectionDimCreate,
+  sectionDimSetValue,
   sectionDimUpdate,
   ...COMPOSITION_TAG_COMMANDS,
 ] as const;

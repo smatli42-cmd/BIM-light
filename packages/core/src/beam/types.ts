@@ -110,7 +110,35 @@ export type BeamPlace =
       readonly overhang?: number;
     }
   /** Pod krokvemi: horní líc na spodním líci nosné vrstvy střechy (referenční rovina). */
-  | { readonly kind: 'underRoof'; readonly roofId: Id };
+  | { readonly kind: 'underRoof'; readonly roofId: Id }
+  /**
+   * Pásek mezi sloupkem a vaznicí (připomínka uživatele 2026-11-29 – pásek je parametrický): ve svislé rovině
+   * vaznice na střed sloupku, strana +1 / −1 po vaznici, úhel od vodorovné (°) a vzdálenost spoje s vaznicí
+   * od osy sloupku (vodorovně, mm). Posun sloupku nebo vaznice pásek přepočítá.
+   */
+  | {
+      readonly kind: 'brace';
+      readonly postId: Id;
+      readonly purlinId: Id;
+      readonly side: 1 | -1;
+      readonly angle: number;
+      readonly arm: number;
+    }
+  /** Fošna párové kleštiny mezi krokvemi: výška osy nad podlažím první krokve, strana páru +1 / −1. */
+  | {
+      readonly kind: 'collar';
+      readonly rafterIds: readonly [Id, Id];
+      readonly z: number;
+      readonly side: 1 | -1;
+    }
+  /** Výměna mezi krokvemi: místo na první krokvi (bod půdorysu, promítne se na její osu). */
+  | {
+      readonly kind: 'trimmer';
+      readonly rafterIds: readonly [Id, Id];
+      readonly at: { readonly x: number; readonly y: number };
+    };
+/** Druhy umístění vázaného na jiné prvky krovu (pásek, kleština, výměna) – dají se upravit parametry. */
+export const MEMBER_PLACES = ['brace', 'collar', 'trimmer'] as const;
 export type WallPlateAlign = 'outer' | 'inner' | 'center';
 export const WALL_PLATE_ALIGNS: readonly WallPlateAlign[] = ['outer', 'inner', 'center'];
 

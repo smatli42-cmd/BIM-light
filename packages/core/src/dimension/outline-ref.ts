@@ -8,6 +8,7 @@ import type { Dimension, DimRef, OutlineRef } from './types.ts';
 import { isOutlineRef } from './types.ts';
 import { BEAM_DIM_EDGES, BEAM_DIM_POINTS, beamDimEdge, beamDimPoints } from '../beam/dim-points.ts';
 import type { Beam } from '../beam/types.ts';
+import { dropPlace } from '../beam/follow.ts';
 
 /** Body obrysu vlastníka odkazu, nebo null (vlastník neexistuje). */
 export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null {
@@ -103,8 +104,10 @@ export function translateOutlineOwner(model: Model, ref: OutlineRef, v: Vec2): M
   }
   const el = model.elements[ref.ownerId];
   if (el?.category === 'beam') {
+    // Jako beam.move: ruční posun zruší uložené umístění a zamkne trám z generátoru (základ 16).
     const mv = (q: Beam['start']) => ({ ...q, x: q.x + v.x, y: q.y + v.y });
-    return putElements(model, [{ ...el, start: mv(el.start), end: mv(el.end) }]);
+    const g = el.generator && { generator: { ...el.generator, locked: true } };
+    return putElements(model, [{ ...dropPlace(el), start: mv(el.start), end: mv(el.end), ...g }]);
   }
   if (el?.category !== 'slab') return model;
   const own = Object.values(model.slabOpenings).filter((o) => o.hostIds.every((h) => h === el.id));

@@ -73,9 +73,21 @@ function relinkCut(c: BeamEndCut | undefined, end0: BeamPoint, end1: BeamPoint, 
   return id ? { ...c, elementId: id } : undefined;
 }
 
+/** Pásek, kleština, výměna: hostitelé umístění = prvky, ke kterým se přepojila zakončení konců kopie. */
+function relinkMember(orig: Beam, b: Beam): Beam {
+  const [p, s, e] = [orig.place, b.startCut, b.endCut];
+  if (!p || s?.kind !== 'element' || e?.kind !== 'element') return b;
+  if (p.kind === 'brace') return { ...b, place: { ...p, postId: s.elementId, purlinId: e.elementId } };
+  if (p.kind === 'collar') return { ...b, place: { ...p, rafterIds: [s.elementId, e.elementId] } };
+  if (p.kind !== 'trimmer') return b;
+  const at = { x: p.at.x + b.start.x - orig.start.x, y: p.at.y + b.start.y - orig.start.y };
+  return { ...b, place: { ...p, rafterIds: [s.elementId, e.elementId], at } };
+}
+
 function relinkPlace(orig: Beam, b: Beam, r: Relink): Beam {
   const p = orig.place;
   if (!p) return b;
+  if (p.kind === 'brace' || p.kind === 'collar' || p.kind === 'trimmer') return relinkMember(orig, b);
   const mid = { x: (b.start.x + b.end.x) / 2, y: (b.start.y + b.end.y) / 2 };
   if (p.kind === 'underRoof') return insideRoof(r.m, p.roofId, mid) ? { ...b, place: p } : b;
   const hit = hostAt(r.m, b.storeyId, mid, undefined, 400);

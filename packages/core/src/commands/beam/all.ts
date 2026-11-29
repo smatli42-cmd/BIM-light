@@ -7,6 +7,7 @@ import { beamInSection } from './in-section.ts';
 import { beamTrimmer } from './trimmer.ts';
 import { beamOnWall, beamPost, beamRafterAt } from './place.ts';
 import { beamBrace, beamCollarPair } from './members.ts';
+import { beamSetBrace, beamSetCollar } from './member-edit.ts';
 import { beamCutToRoof, beamJoinCorner, beamTrimToElement } from './join.ts';
 import { beamMove, beamMoveEnd, beamUpdate } from './edit.ts';
 import { beamTypeCreate, beamTypeDelete, beamTypeDuplicate, beamTypeUpdate } from './types.ts';
@@ -21,6 +22,8 @@ export const BEAM_COMMANDS = [
   beamPost,
   beamBrace,
   beamCollarPair,
+  beamSetBrace,
+  beamSetCollar,
   beamTrimmer,
   beamInSection,
   beamRafterAt,

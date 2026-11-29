@@ -7,7 +7,7 @@ import { sectionContent } from '../section/content.ts';
 import type { Section } from '../section/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { beamAxis } from '../beam/geometry.ts';
-import type { SectionDimRef, SideRef } from './types.ts';
+import type { SectionDimension, SectionDimRef, SideRef } from './types.ts';
 
 type Content = ReturnType<typeof sectionContent>;
 const cache = new WeakMap<Model, Map<Id, Content>>();
@@ -71,4 +71,10 @@ export function sideTargets(model: Model, s: Section): SideTarget[] {
       return u === null ? [] : [{ ref, u, z0: bottom, z1: top }];
     });
   });
+}
+
+/** Hodnota kóty v řezu (vzdálenost obou odkazů), null = odkaz neplatí. */
+export function sectionDimValue(m: Model, s: Section, d: SectionDimension): number | null {
+  const [a, b] = [sectionRefCoord(m, s, d.a), sectionRefCoord(m, s, d.b)];
+  return a === null || b === null ? null : Math.abs(a - b);
 }
