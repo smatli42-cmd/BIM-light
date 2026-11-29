@@ -3,11 +3,8 @@
 // na hranu v místě kliku; jinak hláška. Jinak výběr výškové kóty klikem (Shift přidá), tažení ji posune (i pod
 // hranu), Del smaže, tažení prázdného místa posune výkres. Model se mění jen příkazy levelDim.* (stejně jako AI).
 import {
-  levelDimSymbol,
-  levelMarkSize,
   levelTargetPick,
   levelTargets,
-  LEVEL_ARM,
   type Id,
   type LevelTarget,
   type Model,
@@ -19,6 +16,7 @@ import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import { levelDimDefaults } from '../../session/section-defaults.ts';
 import { SectionDimInput } from './section-dim-input.ts';
 import { levelPreview } from './section-level-preview.ts';
+import { levelDimAt } from './section-level-hit.ts';
 import { SectionGrips } from './section-grips.ts';
 import { SectionSelect } from './section-select.ts';
 import { SectionTagInput } from './section-tag-input.ts';
@@ -80,23 +78,6 @@ export class SectionInput {
     return this.cache.targets;
   }
 
-  /** Výšková kóta pod kurzorem (praporek a text kolem bodu na úrovni). */
-  private dimAt(p: Vec2): { id: Id; z: number; at: number } | null {
-    const sec = this.s.model.sections[this.sectionId];
-    if (!sec) return null;
-    const h = levelMarkSize(this.s.model.display.paperSizes) * sec.scale;
-    for (const d of Object.values(this.s.model.levelDims)) {
-      if (d.sectionId !== sec.id) continue;
-      const sym = levelDimSymbol(this.s.model, sec, d);
-      if (!sym) continue;
-      const z1 = sym.z + (d.below ? -1 : 1) * h * 3;
-      const inZ = p.y >= Math.min(sym.z, z1) - this.v.px(3) && p.y <= Math.max(sym.z, z1) + this.v.px(3);
-      if (inZ && Math.abs(p.x - d.at) <= h * LEVEL_ARM + this.v.px(3))
-        return { id: d.id, z: sym.z, at: d.at };
-    }
-    return null;
-  }
-
   down(screen: Vec2, button: number, shift: boolean, alt = false) {
     const p = this.v.toWorld(screen);
     if (button === 1) return void (this.pan = screen);
@@ -114,7 +95,7 @@ export class SectionInput {
     if (this.grips.down()) return;
     const grip = this.grips.hit(p);
     if (grip) return this.grips.press(grip, screen);
-    const hit = this.dimAt(p);
+    const hit = levelDimAt(this.s.model, this.sectionId, this.v, p);
     if (!hit) return this.pressSectionDim(p, screen, shift);
     this.select(hit.id, shift);
     this.drag = { id: hit.id, start: p, at0: hit.at, z: hit.z, moved: false };
