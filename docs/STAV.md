@@ -1,12 +1,14 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-29, napojení stěn v rohu – Pokos / Na tupo / Průběžně, napojení jen ve společné výšce, pozednice u štítu (`docs/STAV-napojeni.md`); výběr skupin (klik v půdorysu, řezu i 3D, Ctrl+klik, Tab jako v Revitu) a skupiny prvků K2 fáze A i B (`docs/STAV-skupiny.md`); nástroje Prodloužit a Oříznout (`docs/STAV-upravy.md`; oprava: ořez přesahu u T dá roh L, scéna `oriznout-roh`); přesun a kopie s pomocnou čarou pro všechny prvky v půdorysu i v řezu (K1, `docs/STAV-presun-kopie.md`); 2026-11-28, krov S4b – generátor krovu s oknem průvodce (`docs/STAV-krov.md`); typy střech v editoru typů a výběr střechy v řezu (`docs/STAV-strechy.md`); skrývání ve 3D (panel Vrstvy řídí 3D okno, dočasné skrytí / izolace Alt+H / Alt+I / Alt+R, `docs/STAV-3d.md`); krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-krov.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-29, odolnost a bezpečný start (základ 35, `docs/STAV-odolnost.md`); napojení stěn v rohu – Pokos / Na tupo / Průběžně, napojení jen ve společné výšce, pozednice u štítu (`docs/STAV-napojeni.md`); výběr skupin (klik v půdorysu, řezu i 3D, Ctrl+klik, Tab jako v Revitu) a skupiny prvků K2 fáze A i B (`docs/STAV-skupiny.md`); nástroje Prodloužit a Oříznout (`docs/STAV-upravy.md`; oprava: ořez přesahu u T dá roh L, scéna `oriznout-roh`); přesun a kopie s pomocnou čarou pro všechny prvky v půdorysu i v řezu (K1, `docs/STAV-presun-kopie.md`); 2026-11-28, krov S4b – generátor krovu s oknem průvodce (`docs/STAV-krov.md`); typy střech v editoru typů a výběr střechy v řezu (`docs/STAV-strechy.md`); skrývání ve 3D (panel Vrstvy řídí 3D okno, dočasné skrytí / izolace Alt+H / Alt+I / Alt+R, `docs/STAV-3d.md`); krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-krov.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Odolnost a bezpečný start – základ 35 (pokyn uživatele, 2026-11-29) – v `docs/STAV-odolnost.md` (i Rozhodl Code 1–8), zkusit `…/BIM-light/?bezpecne`
 
 ### Napojení stěn v rohu – styl, výška, pozednice u štítu (hlášení uživatele, 2026-11-29) – v `docs/STAV-napojeni.md` (i Rozhodl Code k potvrzení), scéna `?ukazka=napojeni-sten`
 
@@ -187,7 +189,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Rozhodl Code (k potvrzení)
 
-V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a kopie (K1) v `docs/STAV-presun-kopie.md`; napojení stěn 1–8 v `docs/STAV-napojeni.md`.
+V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a kopie (K1) v `docs/STAV-presun-kopie.md`; napojení stěn 1–8 v `docs/STAV-napojeni.md`; odolnost 1–8 v `docs/STAV-odolnost.md`.
 
 ## Další krok
 
@@ -230,6 +232,7 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
 
 ## Otevřené
 
+- **Odolnost:** ukládání projektu do IndexedDB podle sekce 17a (atomicky, N verzí, persist, kvóta), hlášky na úrovni aplikace – `docs/STAV-odolnost.md`.
 - **Přesun a kopie:** Otočit / Zrcadlit / Změnit velikost dál jen se stěnami; elektro výběr v sandboxu; podrobně v `docs/STAV-presun-kopie.md`.
 - **Priority spojování:** výjimka priority u vrstvy skladby (teď ne, pokyn uživatele), další v `docs/STAV-materialy.md`.
 - **Popis skladby v půdorysu (podkroví):** v půdorysu podkroví je střecha proříznutá rovinou řezu; popis by
