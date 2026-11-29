@@ -31,19 +31,46 @@ function fromMulti(m: MultiPolygon): PlanePolygon[] {
     .filter((p) => p.outer.length >= 3 && Math.abs(signedArea(p.outer)) > 1);
 }
 
+const snapRing = (r: Ring, k: number): Ring =>
+  r.map(([x, y]) => [Math.round(x * k) / k, Math.round(y * k) / k]);
+const snapMulti = (m: MultiPolygon, k: number): MultiPolygon =>
+  m.map((poly) => poly.map((r) => snapRing(r, k)));
+
+/**
+ * Operace knihovny polygon-clipping odolná vůči téměř shodným souřadnicím (299,9999999 × 300 – knihovna pak
+ * občas spadne): při chybě zkusí vstupy přichycené na 0,01 mm, pak na 0,1 mm.
+ */
+function robust(
+  op: (a: MultiPolygon, ...b: MultiPolygon[]) => MultiPolygon,
+  a: MultiPolygon,
+  ...b: MultiPolygon[]
+) {
+  try {
+    return op(a, ...b);
+  } catch (e) {
+    for (const k of [100, 10])
+      try {
+        return op(snapMulti(a, k), ...b.map((x) => snapMulti(x, k)));
+      } catch {
+        // další přesnost
+      }
+    throw e;
+  }
+}
+
 export const planePolygon = (outer: readonly Vec2[]): PlanePolygon[] =>
-  fromMulti(pc.union(toMulti([{ outer, holes: [] }])));
+  fromMulti(robust(pc.union, toMulti([{ outer, holes: [] }])));
 
 /** A minus otvory. */
 export function difference(a: readonly PlanePolygon[], cut: readonly (readonly Vec2[])[]): PlanePolygon[] {
   if (!cut.length || !a.length) return [...a];
-  return fromMulti(pc.difference(toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)));
+  return fromMulti(robust(pc.difference, toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)));
 }
 
 /** Průnik s obdélníkem (výšková zóna). */
 export function clipRect(a: readonly PlanePolygon[], r: readonly Vec2[]): PlanePolygon[] {
   if (!a.length) return [];
-  return fromMulti(pc.intersection(toMulti(a), [[ring(r)]]));
+  return fromMulti(robust(pc.intersection, toMulti(a), [[ring(r)]]));
 }
 
 /** Plocha (mm²) = obrysy minus díry. */
@@ -56,12 +83,12 @@ export const polygonsArea = (polys: readonly PlanePolygon[]): number =>
 /** Sjednocení mnohoúhelníků (obrys + díry) a dalších obrysů. */
 export function union(a: readonly PlanePolygon[], add: readonly (readonly Vec2[])[]): PlanePolygon[] {
   if (!add.length) return [...a];
-  return fromMulti(pc.union(toMulti(a), ...add.map((c) => [[ring(c)]] as MultiPolygon)));
+  return fromMulti(robust(pc.union, toMulti(a), ...add.map((c) => [[ring(c)]] as MultiPolygon)));
 }
 
 /** Sjednocení dvou sad ploch (i s dírami). */
 export function unionAll(a: readonly PlanePolygon[], b: readonly PlanePolygon[]): PlanePolygon[] {
   if (!b.length) return [...a];
   if (!a.length) return [...b];
-  return fromMulti(pc.union(toMulti(a), toMulti(b)));
+  return fromMulti(robust(pc.union, toMulti(a), toMulti(b)));
 }
