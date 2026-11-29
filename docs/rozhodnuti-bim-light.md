@@ -1,7 +1,7 @@
 # BIM-light – katalog rozhodnutí (průběžný)
 
 Značení: **[R]** = rozhodl uživatel, **(já)** = Claude podle Revitu/Archicadu, platí, dokud uživatel nesouhlasí jinak.
-Stav 2026-11-24: základy 1–34. Podrobnosti: základ 25 v `pravidla-interakce-bim-light.md`, základy 23–24 v `katalog-kresleni-sten-kotovani.md`, základy 26–32 v `katalog-pohledy-styly-zobrazeni.md`, základ 34 v `katalog-sraf-materialu.md` (tady jen stručně).
+Stav 2026-11-29: základy 1–35. Podrobnosti: základ 25 v `pravidla-interakce-bim-light.md`, základy 23–24 v `katalog-kresleni-sten-kotovani.md`, základy 26–32 v `katalog-pohledy-styly-zobrazeni.md`, základ 34 v `katalog-sraf-materialu.md` (tady jen stručně).
 
 ## ⚠ ZÁKLADY OD PRVNÍHO DNE (později se mění velmi těžko)
 
@@ -41,6 +41,7 @@ Tyto body musí být v kódu od začátku, i když se jejich funkce ukáže až 
 15. **Ovládání se generuje z popisů, nekreslí se ručně.** (a) Registr příkazů: každý příkaz má na jednom místě název, ikonu, popis (propiska), zkratku, skupinu a dostupnost; z něj vznikají tlačítka, menu, propisky, vyhledávání příkazů (Ctrl+K) i seznam nástrojů pro AI. (b) Každý typ prvku popíše své parametry (název, jednotka, rozsah, skupina); z toho vzniká panel vlastností, schéma pro AI i mapování na IFC Pset. (c) Nastavení programu má jeden popis, ze kterého vzniká okno nastavení. → 10
 16. **Generované prvky a ruční úpravy – jeden mechanismus.** Prvky, které vytváří generátor (krov ze střechy, později i další), si pamatují svůj generátor. Ručně upravený prvek dostane příznak „zamčeno“ a generátor ho při přepočtu nepřepíše; zamčené prvky jsou vidět a jdou vrátit generátoru. → 11
 17. **Poloha projektu ve světě (georeference) od začátku.** Projekt si pamatuje: počátek projektu = bod v S-JTSK (Y, X), natočení k severu, a ±0,000 = absolutní výška v Bpv. Model pracuje v místních souřadnicích (mm, malá čísla); převod se použije při importu geodetických dat, ČÚZK, a při exportu (IFC IfcMapConversion, DXF). Společný počátek všech podlaží. → 12
+35. **Odolnost a bezpečný start.** Aplikace se nikdy nezasekne kvůli uloženým datům ani kvůli chybě v jedné části a data jdou vždy zachránit. (a) Každé čtení z úložiště prohlížeče (localStorage, IndexedDB) má verzi a kontrolu tvaru; poškozená nebo neznámá hodnota se zahodí (zaloguje) a použije se výchozí. (b) Bezpečný režim: adresa `?bezpecne`, nebo samo, když předchozí start dvakrát po sobě nedoběhl; spustí se bez uloženého nastavení rozhraní a nabídne „Obnovit výchozí rozhraní“. (c) Nastavení › Obnovit rozhraní maže jen nastavení rozhraní, nikdy projekty. (d) Každá část rozhraní (panel, info box, okno pohledu, 3D, dialog) má hranici chyb: její pád ukáže hlášku se „Zkusit znovu“, zbytek běží. (e) Projekt: atomický zápis (nová verze vedle staré, pak přepnout ukazatel), drží se posledních N verzí, při poškozené poslední se načte předchozí, migrace nepřepíše původní data, dokud nedoběhne; „Stáhnout projekt (záchrana)“ funguje vždy, i v bezpečném režimu. [R 2026-11-29] → 8, 17 (podrobně sekce 17 v `rozhodnuti-platforma-ui-vystupy.md`)
 
 ## Rejstřík sekcí (rozděleno 2026-11-24, základ 33)
 
@@ -50,11 +51,11 @@ Tyto body musí být v kódu od začátku, i když se jejich funkce ukáže až 
 |---|---|
 | `rozhodnuti-koncepce-model-zobrazeni.md` | 0 Základní koncepce · 1 Datový model · 2 Okna a dveře · 3 Elektro · 4 Zobrazení – sady · 5 Konstrukce (stěny, stropy, podlahy) · 6 Fáze a varianty |
 | `rozhodnuti-prvky-stavby.md` | 7 Schodiště a zábradlí · 9 Místnosti a povrchy · 11 Střechy a krovy · 12 Terén a zemní práce · 13 Složené stěny a skleněný plášť · 15 Otvory v deskách a střechách, vikýře |
-| `rozhodnuti-platforma-ui-vystupy.md` | 8 Platforma · 10 Ovládání (UI) · 14 3D, kamery, render, export do 3ds Max · 16 Kreslení a kótování · 17 Ukládání a zálohy · 18 Katalog a výběr typů · 19 Dokumentace pro povolení stavby · 20 2D výkresy |
+| `rozhodnuti-platforma-ui-vystupy.md` | 8 Platforma · 10 Ovládání (UI) · 14 3D, kamery, render, export do 3ds Max · 16 Kreslení a kótování · 17 Ukládání a zálohy (+ odolnost a bezpečný start, základ 35) · 18 Katalog a výběr typů · 19 Dokumentace pro povolení stavby · 20 2D výkresy |
 
 Podrobné rozhraní (rozložení, motivy, ikony, kroky UI1–UI5) je v `koncepce-rozhrani.md` (k sekci 10).
 
-Základy 1–34 jsou jen v tomto souboru a zůstávají v jednom kuse. Novou sekci přidávej do souboru podle tématu; když soubor přeroste ~40 KB, rozděl ho a doplň rejstřík.
+Základy 1–35 jsou jen v tomto souboru a zůstávají v jednom kuse. Novou sekci přidávej do souboru podle tématu; když soubor přeroste ~40 KB, rozděl ho a doplň rejstřík.
 
 ## Otevřené (k probrání)
 - Z checklistu DPS: základy (pasy, patky, deska), okolní zástavba (hmoty), import katastrální mapy a podkladu ČÚZK, prvky situace (zpevněné plochy, komunikace, vegetace, hranice staveniště, zábory, přípojky), výkresové listy + razítko + PDF, požárně nebezpečný prostor.

@@ -59,6 +59,23 @@ Značení: **[R]** = rozhodl uživatel, **(já)** = Claude podle Revitu/Archicad
 - Webová fáze: přístup ke složce přes File System Access API v Chrome/Edge; od Chrome 122 lze udělit trvalý přístup („Povolit při každé návštěvě“). Ve Firefoxu/Safari toto API není – BIM-light se používá v Chrome nebo Edge. Desktopová obálka (Tauri) později přístup k disku zcela uvolní.
 - Limity prohlížeče (paměť karty, výkon) se týkají velkých modelů; pro malé a střední projekty (rodinné domy, rekonstrukce) nejsou problém. Na kontrolu: neaktivní karta prohlížeče zpomaluje časovače – automatická záloha se pak provede při návratu do karty; průběžné ukládání do IndexedDB běží vždy. (já)
 
+### 17a. Odolnost a bezpečný start (základ 35) [R 2026-11-29]
+
+Podnět: Ardit Designer se uživateli 2026-11-29 v Chromu zasekl (nenačetl vzorový projekt, chyběla menu), pomohlo jen smazat všechna data webu. BIM-light to musí řešit od začátku.
+
+- **Uložené nastavení rozhraní** (localStorage): jedno místo pro čtení a zápis (`apps/sandbox/src/platform/stored.ts`). Každá hodnota je obálka `{ v: verze, data }`; při čtení se ověří verze (stará → migrace, neznámá / novější → zahodit) a tvar (kontrola v popisu hodnoty). Chyba = smazat klíč, zalogovat, výchozí hodnota. Start nikdy nespadne.
+- **Bezpečný režim:** `?bezpecne` nebo samo po dvou nedokončených startech po sobě (značka „start běží“ se smaže až po prvním vykreslení). Uložené nastavení rozhraní se nečte ani nepřepisuje, ukázka z adresy a 3D z adresy se neotevřou. Hláška nahoře: „Obnovit výchozí rozhraní“ (smaže nastavení rozhraní a bezpečný režim ukončí), „Pokračovat“ (zavře hlášku, uložené nastavení zůstane netknuté), „Stáhnout projekt (záchrana)“.
+- **Obnovit rozhraní** (Nastavení): smaže jen klíče nastavení rozhraní (panely, motiv, velikost, okna); projekty a jejich verze nikdy. Bez obnovení stránky, rozpracovaný model zůstane.
+- **Hranice chyb:** každá část rozhraní (lišty, paleta, info box, okna pohledů, 3D, Obsah, dialogy) je obalená; pád ukáže hlášku s „Zkusit znovu“. Globální zachycení `error` a `unhandledrejection` ukáže nenápadnou hlášku (stejná hláška nejvýš jednou za pár sekund) a aplikace běží dál.
+- **Ukázka, která selže při stavbě,** se neotevře: hláška a prázdný projekt.
+- **Ukládání projektu (až přijde IndexedDB a složky):**
+  - Atomický zápis: nová verze se zapíše vedle staré (vlastní záznam / dočasný soubor), ověří se přečtením zpět a teprve pak se přepne ukazatel „poslední verze“. Napůl zapsaná verze nikdy nepřepíše dobrou.
+  - Drží se posledních N verzí (průběžné ukládání výchozí 20); při poškozené poslední verzi se načte předchozí a uživatel dostane hlášku, která verze se otevřela.
+  - Migrace (SCHEMA_VERSION) běží nad kopií; původní data se nepřepíší, dokud migrace nedoběhne a výsledek neprojde kontrolou. Původní verze zůstane jako jedna z N.
+  - `navigator.storage.persist()` hned při prvním uložení (prohlížeč pak data sám nemaže); hlídání kvóty (`navigator.storage.estimate()`), při nedostatku místa hláška a nabídka stažení / úklidu starých verzí, nikdy tichá ztráta.
+  - Nastavení rozhraní a projekty jsou oddělené úložiště (jiné klíče / databáze), aby obnovení rozhraní nikdy nesáhlo na projekt.
+  - „Stáhnout projekt (záchrana)“ stáhne aktuální model jako `.bim` (stejný formát jako soubor projektu) a funguje vždy, i v bezpečném režimu.
+
 ## 18. Katalog a výběr typů
 
 - Vzory: Revit – výběr typu jako seznam názvů, náhled až v „Upravit typ“; Archicad – knihovna se 2D a 3D náhledem, kapátko (převzetí nastavení z prvku).

@@ -77,6 +77,8 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
 32. Tloušťka čáry se ukládá jen jako číslo pera; tabulka pero × měřítko → mm (ISO 128, 7 per).
 33. Velikost souborů se hlídá automaticky a soubory se dělí včas (viz níže).
 34. Šrafa je samostatná položka knihovny (jen tvar, mm na papíře), materiál ji odkazuje; barva je u materiálu (`docs/katalog-sraf-materialu.md`).
+35. Odolnost a bezpečný start: uložená data s verzí a kontrolou tvaru (`platform/stored.ts`), `?bezpecne`,
+    hranice chyb u každé části UI, záchranné stažení projektu vždy (sekce 17a).
 
 ## Velikost souborů (základ 33)
 
