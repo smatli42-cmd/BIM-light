@@ -20,7 +20,8 @@ export interface FaceRef {
  * (radiány) – rovnoběžnou s druhým kótovaným lícem, takže měří kolmou vzdálenost.
  */
 export interface OutlineRef {
-  readonly outline: 'slab' | 'slabOpening';
+  /** `beam` = trám (K3): hrany 0–3 boky a čela, 4 osa; body 0–3 rohy, 4–5 konce osy (beam/dim-points.ts). */
+  readonly outline: 'slab' | 'slabOpening' | 'beam';
   readonly ownerId: Id;
   readonly edge?: number;
   readonly vertex?: number;

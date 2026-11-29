@@ -17,7 +17,7 @@ export const REF: JsonSchema = {
       {
         kind: { type: 'string', enum: ['edge'] },
         elementId: S.id,
-        edge: S.enumOf(['top', 'bottom'], 'hrana'),
+        edge: S.enumOf(['top', 'bottom', 'axis'], 'hrana (axis = osa, jen trám)'),
       },
       ['kind', 'elementId', 'edge'],
     ),

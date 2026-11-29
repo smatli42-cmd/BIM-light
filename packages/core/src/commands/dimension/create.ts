@@ -34,7 +34,10 @@ export const FACE_REF_SCHEMA: JsonSchema = S.object(
 /** Hrana nebo roh obrysu desky / otvoru v desce (desky D4). */
 export const OUTLINE_REF_SCHEMA: JsonSchema = S.object(
   {
-    outline: S.enumOf(['slab', 'slabOpening'], 'obrys desky, nebo otvoru v desce'),
+    outline: S.enumOf(
+      ['slab', 'slabOpening', 'beam'],
+      'obrys desky, otvoru v desce, nebo trám (hrana 0–3 boky a čela, 4 = osa; bod 0–3 rohy, 4–5 konce osy)',
+    ),
     ownerId: S.id,
     edge: { type: 'integer', minimum: 0, description: 'hrana i = úsečka bod i → bod i + 1 obrysu' },
     vertex: { type: 'integer', minimum: 0, description: 'roh i obrysu (místo hrany)' },

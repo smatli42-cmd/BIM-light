@@ -26,12 +26,15 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   }));
   const c = sectionContent(model, s);
   const rows = [...c.cut, ...c.seen];
+  const isBeam = (id: string) => model.elements[id]?.category === 'beam';
   const edges = rows.flatMap((r) =>
-    (['top', 'bottom'] as const).flatMap((edge) => {
-      const ref: LevelRef = { kind: 'edge', elementId: r.elementId, edge };
-      const z = levelZ(model, ref);
-      return z === null ? [] : [{ ref, z, u0: r.u0, u1: r.u1 }];
-    }),
+    (isBeam(r.elementId) ? (['top', 'bottom', 'axis'] as const) : (['top', 'bottom'] as const)).flatMap(
+      (edge) => {
+        const ref: LevelRef = { kind: 'edge', elementId: r.elementId, edge };
+        const z = levelZ(model, ref);
+        return z === null ? [] : [{ ref, z, u0: r.u0, u1: r.u1 }];
+      },
+    ),
   );
   return [...edges, ...storeys];
 }

@@ -5,6 +5,8 @@ import { levelZ } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
 import { sectionContent } from '../section/content.ts';
 import type { Section } from '../section/types.ts';
+import { effectiveFrame, toFrame } from '../section/frame.ts';
+import { beamAxis } from '../beam/geometry.ts';
 import type { SectionDimRef, SideRef } from './types.ts';
 
 type Content = ReturnType<typeof sectionContent>;
@@ -30,8 +32,19 @@ function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number
 /** Souřadnice odkazu: z (úroveň) nebo u (bok prvku); null = odkaz neplatí. */
 export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): number | null {
   if (ref.kind !== 'side') return levelZ(model, ref);
+  if (ref.side === 'axis') return beamAxisU(model, s, ref.elementId);
   const span = elementSpan(model, s, ref.elementId);
   return span ? (ref.side === 'left' ? span.u0 : span.u1) : null;
+}
+
+/** Poloha osy trámu po výkrese řezu (střed osy promítnutý na výkres); null = není trám v řezu. */
+function beamAxisU(model: Model, s: Section, id: Id): number | null {
+  const el = model.elements[id];
+  if (el?.category !== 'beam' || !elementSpan(model, s, id)) return null;
+  const ax = beamAxis(model, el);
+  const f = effectiveFrame(model.sectionPresets, s);
+  const mid = { x: (ax.a.x + ax.b.x) / 2, y: (ax.a.y + ax.b.y) / 2, z: 0 };
+  return Math.round(toFrame(f, mid).u * 10) / 10;
 }
 
 export interface SideTarget {
@@ -50,11 +63,12 @@ export function sideTargets(model: Model, s: Section): SideTarget[] {
     const top = levelZ(model, { kind: 'edge', elementId: r.elementId, edge: 'top' });
     const bottom = levelZ(model, { kind: 'edge', elementId: r.elementId, edge: 'bottom' });
     if (top === null || bottom === null) return [];
-    return (['left', 'right'] as const).map((side) => ({
-      ref: { kind: 'side', elementId: r.elementId, side } as SideRef,
-      u: side === 'left' ? r.u0 : r.u1,
-      z0: bottom,
-      z1: top,
-    }));
+    const beam = model.elements[r.elementId]?.category === 'beam';
+    const sides = beam ? (['left', 'right', 'axis'] as const) : (['left', 'right'] as const);
+    return sides.flatMap((side) => {
+      const ref: SideRef = { kind: 'side', elementId: r.elementId, side };
+      const u = side === 'axis' ? beamAxisU(model, s, r.elementId) : side === 'left' ? r.u0 : r.u1;
+      return u === null ? [] : [{ ref, u, z0: bottom, z1: top }];
+    });
   });
 }

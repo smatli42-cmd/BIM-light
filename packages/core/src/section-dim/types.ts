@@ -5,11 +5,11 @@
 import type { Id } from '../ids/index.ts';
 import type { LevelRef } from '../level-dim/types.ts';
 
-/** Bok prvku na výkrese řezu: levý (u0) nebo pravý (u1) okraj stěny / desky. */
+/** Bok prvku na výkrese řezu: levý (u0) nebo pravý (u1) okraj stěny / desky; `axis` = osa trámu (K3). */
 export interface SideRef {
   readonly kind: 'side';
   readonly elementId: Id;
-  readonly side: 'left' | 'right';
+  readonly side: 'left' | 'right' | 'axis';
 }
 
 export type SectionDimRef = LevelRef | SideRef;

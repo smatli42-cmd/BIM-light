@@ -6,11 +6,14 @@ import type { Model } from '../model/types.ts';
 import { putElements, putSlabOpenings, removeDimensions } from '../model/update.ts';
 import type { Dimension, DimRef, OutlineRef } from './types.ts';
 import { isOutlineRef } from './types.ts';
+import { BEAM_DIM_EDGES, BEAM_DIM_POINTS, beamDimEdge, beamDimPoints } from '../beam/dim-points.ts';
+import type { Beam } from '../beam/types.ts';
 
 /** Body obrysu vlastníka odkazu, nebo null (vlastník neexistuje). */
 export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null {
   if (ref.outline === 'slabOpening') return model.slabOpenings[ref.ownerId]?.outline ?? null;
   const el = model.elements[ref.ownerId];
+  if (ref.outline === 'beam') return el?.category === 'beam' ? beamDimPoints(model, el) : null;
   return el?.category === 'slab' ? el.outline : null;
 }
 
@@ -18,7 +21,11 @@ export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null
 export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
   const pts = outlineOf(model, ref);
   const i = ref.edge ?? ref.vertex;
-  return !!pts && i !== undefined && Number.isInteger(i) && i >= 0 && i < pts.length;
+  if (!pts || i === undefined || !Number.isInteger(i) || i < 0) return false;
+  if (ref.outline !== 'beam') return i < pts.length;
+  if (ref.vertex !== undefined) return i < BEAM_DIM_POINTS;
+  const el = model.elements[ref.ownerId];
+  return i < BEAM_DIM_EDGES && el?.category === 'beam' && !!beamDimEdge(model, el, i);
 }
 
 /** Podlaží vlastníka (kóta patří podlaží, základ 28). */
@@ -32,6 +39,11 @@ export function outlineRefPath(model: Model, ref: OutlineRef): Path {
   const pts = outlineOf(model, ref);
   if (!pts || !outlineRefValid(model, ref)) throw new Error(`Hrana desky ${ref.ownerId} neexistuje`);
   const n = pts.length;
+  const el = model.elements[ref.ownerId];
+  if (ref.edge !== undefined && ref.outline === 'beam' && el?.category === 'beam') {
+    const e = beamDimEdge(model, el, ref.edge) as { start: Vec2; end: Vec2 };
+    return { kind: 'line', ...e };
+  }
   if (ref.edge !== undefined) {
     return { kind: 'line', start: pts[ref.edge] as Vec2, end: pts[(ref.edge + 1) % n] as Vec2 };
   }
@@ -90,6 +102,10 @@ export function translateOutlineOwner(model: Model, ref: OutlineRef, v: Vec2): M
     return o ? putSlabOpenings(model, [{ ...o, outline: shift(o.outline) }]) : model;
   }
   const el = model.elements[ref.ownerId];
+  if (el?.category === 'beam') {
+    const mv = (q: Beam['start']) => ({ ...q, x: q.x + v.x, y: q.y + v.y });
+    return putElements(model, [{ ...el, start: mv(el.start), end: mv(el.end) }]);
+  }
   if (el?.category !== 'slab') return model;
   const own = Object.values(model.slabOpenings).filter((o) => o.hostIds.every((h) => h === el.id));
   const m = putSlabOpenings(

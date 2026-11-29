@@ -4,6 +4,8 @@ import { dist, nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { selectableSlabOpenings } from '../slab-opening/pick.ts';
 import { selectableSlabs } from '../slab/pick.ts';
+import { beamDimEdge, beamDimPoints } from '../beam/dim-points.ts';
+import { selectableBeams } from '../beam/pick.ts';
 import type { View } from '../view/types.ts';
 import type { OutlineRef } from './types.ts';
 
@@ -18,6 +20,8 @@ interface Owner {
   readonly outline: OutlineRef['outline'];
   readonly id: string;
   readonly pts: readonly Vec2[];
+  /** Hrany (index → úsečka); chybí = hrany obrysu bod i → i + 1. */
+  readonly edges?: readonly ({ start: Vec2; end: Vec2 } | null)[];
 }
 
 function owners(model: Model, view: View): Owner[] {
@@ -28,6 +32,14 @@ function owners(model: Model, view: View): Owner[] {
       pts: o.outline,
     })),
     ...selectableSlabs(model, view).map((s) => ({ outline: 'slab' as const, id: s.id, pts: s.outline })),
+    ...selectableBeams(model, view)
+      .filter((b) => b.storeyId === view.storeyId)
+      .map((b) => ({
+        outline: 'beam' as const,
+        id: b.id,
+        pts: beamDimPoints(model, b),
+        edges: [0, 1, 2, 3, 4].map((i) => beamDimEdge(model, b, i)),
+      })),
   ];
 }
 
@@ -40,8 +52,11 @@ export function pickOutlineRef(model: Model, view: View, p: Vec2, tol: number): 
       const d = dist(a, p);
       if (d <= tol && (!corner || d < corner.distance))
         corner = { ref: { outline: o.outline, ownerId: o.id, vertex: i }, point: a, distance: d };
-      const b = o.pts[(i + 1) % o.pts.length] as Vec2;
-      const h = nearestOnPath({ kind: 'line', start: a, end: b }, p);
+    });
+    const segs = o.edges ?? o.pts.map((a, i) => ({ start: a, end: o.pts[(i + 1) % o.pts.length] as Vec2 }));
+    segs.forEach((sg, i) => {
+      if (!sg) return;
+      const h = nearestOnPath({ kind: 'line', ...sg }, p);
       if (h.distance <= tol && (!edge || h.distance < edge.distance))
         edge = { ref: { outline: o.outline, ownerId: o.id, edge: i }, point: h.point, distance: h.distance };
     });

@@ -4,6 +4,21 @@
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { beamAxis, beamSolid } from '../beam/geometry.ts';
+import type { Beam } from '../beam/types.ts';
+
+/** Úroveň trámu (K3): horní / spodní hrana tělesa (nejvyšší / nejnižší bod), osa = střed osy. */
+function beamLevel(model: Model, b: Beam, edge: 'top' | 'bottom' | 'axis'): number {
+  if (edge === 'axis') {
+    const ax = beamAxis(model, b);
+    return Math.round(((ax.a.z + ax.b.z) / 2) * 10) / 10;
+  }
+  const zs = beamSolid(model, b)
+    .faces.flat()
+    .map((p) => p.z);
+  const z = edge === 'top' ? Math.max(...zs) : Math.min(...zs);
+  return Math.round(z * 10) / 10;
+}
 import type { LevelRef } from './types.ts';
 
 /** Výška kótované úrovně nad ±0,000 (mm); null = odkaz už neplatí (prvek smazán). */
@@ -12,11 +27,13 @@ export function levelZ(model: Model, ref: LevelRef): number | null {
   if (ref.kind === 'terrain') return ref.z;
   const el = model.elements[ref.elementId];
   if (!el) return null;
+  if (el.category === 'beam') return beamLevel(model, el, ref.edge);
+  if (ref.edge === 'axis') return null;
   if (el.category === 'slab') {
     const lv = slabLevels(model, el);
     return ref.edge === 'top' ? lv.top : lv.bottom;
   }
-  if (el.category === 'roof' || el.category === 'beam') return null;
+  if (el.category === 'roof') return null;
   const h = wallHeight(model, el);
   return ref.edge === 'top' ? h.top : h.bottom;
 }

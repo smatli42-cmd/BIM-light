@@ -15,7 +15,11 @@ const DIM_REF: JsonSchema = {
   oneOf: [
     ...(REF.oneOf ?? []),
     S.object(
-      { kind: { type: 'string', enum: ['side'] }, elementId: S.id, side: S.enumOf(['left', 'right'], 'bok') },
+      {
+        kind: { type: 'string', enum: ['side'] },
+        elementId: S.id,
+        side: S.enumOf(['left', 'right', 'axis'], 'bok (axis = osa trámu)'),
+      },
       ['kind', 'elementId', 'side'],
     ),
   ],
