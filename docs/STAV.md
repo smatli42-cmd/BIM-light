@@ -1,12 +1,19 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-29, krov K3 – ruční kreslení prvků krovu v řezu i půdorysu, automatické spoje, kóty k trámům, schéma krovu, knihovna profilů (`docs/STAV-krov.md`); domovské podlaží střechy (`roof.setStorey`, info box) a Del / Ctrl+Z ve 3D okně místo jediného půdorysu (`docs/STAV-strechy.md`, `docs/STAV-3d.md`); odolnost a bezpečný start (základ 35, `docs/STAV-odolnost.md`); napojení stěn v rohu – Pokos / Na tupo / Průběžně, napojení jen ve společné výšce, pozednice u štítu (`docs/STAV-napojeni.md`); výběr skupin (klik v půdorysu, řezu i 3D, Ctrl+klik, Tab jako v Revitu) a skupiny prvků K2 fáze A i B (`docs/STAV-skupiny.md`); nástroje Prodloužit a Oříznout (`docs/STAV-upravy.md`; oprava: ořez přesahu u T dá roh L, scéna `oriznout-roh`); přesun a kopie s pomocnou čarou pro všechny prvky v půdorysu i v řezu (K1, `docs/STAV-presun-kopie.md`); 2026-11-28, krov S4b – generátor krovu s oknem průvodce (`docs/STAV-krov.md`); typy střech v editoru typů a výběr střechy v řezu (`docs/STAV-strechy.md`); skrývání ve 3D (panel Vrstvy řídí 3D okno, dočasné skrytí / izolace Alt+H / Alt+I / Alt+R, `docs/STAV-3d.md`); krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-krov.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-29, připomínky ke krovu – parametrický pásek a kleština, Tab v nástroji Trám, pásek ve 3D, kóty posouvají trámy (`docs/STAV-krov.md`, scéna `krov-pasky`); krov K3 – ruční kreslení prvků krovu v řezu i půdorysu, automatické spoje, kóty k trámům, schéma krovu, knihovna profilů (`docs/STAV-krov.md`); domovské podlaží střechy (`roof.setStorey`, info box) a Del / Ctrl+Z ve 3D okně místo jediného půdorysu (`docs/STAV-strechy.md`, `docs/STAV-3d.md`); odolnost a bezpečný start (základ 35, `docs/STAV-odolnost.md`); napojení stěn v rohu – Pokos / Na tupo / Průběžně, napojení jen ve společné výšce, pozednice u štítu (`docs/STAV-napojeni.md`); výběr skupin (klik v půdorysu, řezu i 3D, Ctrl+klik, Tab jako v Revitu) a skupiny prvků K2 fáze A i B (`docs/STAV-skupiny.md`); nástroje Prodloužit a Oříznout (`docs/STAV-upravy.md`; oprava: ořez přesahu u T dá roh L, scéna `oriznout-roh`); přesun a kopie s pomocnou čarou pro všechny prvky v půdorysu i v řezu (K1, `docs/STAV-presun-kopie.md`); 2026-11-28, krov S4b – generátor krovu s oknem průvodce (`docs/STAV-krov.md`); typy střech v editoru typů a výběr střechy v řezu (`docs/STAV-strechy.md`); skrývání ve 3D (panel Vrstvy řídí 3D okno, dočasné skrytí / izolace Alt+H / Alt+I / Alt+R, `docs/STAV-3d.md`); krov S4a (prvek trám – zaměřený stávající krov v řezu, kopie s polem, IFC, `docs/STAV-krov.md`); střechy S3 (stěny pod střechou – štít, nadezdívka; podkroví podle ČSN 73 4301; IFC IfcRoof z IfcSlab, `docs/STAV-strechy.md`); priority spojování vrstev jako tabulka úrovní (Nastavení → Priority spojování, `docs/STAV-materialy.md`); střechy S2 (nástroj Střecha, klávesa H; polovalba, podle obrysu budovy, tažení hrany) a S1 (vícerovinná střecha v jádře, `docs/STAV-strechy.md`); popis skladby v řezu; úchopy v řezu (výška stěny, poloha desky, parapet tažením, `docs/STAV-rezy.md`); 2026-11-27 Elektro krok 1 (knihovna typů a půdorysné značky, `docs/STAV-elektro.md`); výběr prvků v okně řezu; záložky pohledů v záhlaví okna, výkazy v okně; výškové kóty v půdorysu; výškové kóty v řezech (ČSN 01 3420); řez a pohled v pracovním okně (místo dialogu); nástroj Řez a info box řezu podle Arditu; řezy a pohledy z modelu; typy desek v editoru typů; vazba desky (podlaha podle místnosti, deska podle stěn, zámek); povrchy místností (část 3: spárořez); 3D náhled běží ve druhém proudu (`docs/STAV-3d.md`).
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Připomínky ke krovu – pásky, Tab, 3D, kóty (2026-11-29) – v `docs/STAV-krov.md` (i Rozhodl Code), scéna `?ukazka=krov-pasky`
+
+- Hotový pásek a kleština jdou upravit (info box, `beam.setBrace` / `beam.setCollar`) a sledují sloupek, vaznici,
+  krokve; „Vzdálenost spoje s vaznicí od osy sloupku“ s náhledem a kótou; Tab mezi prvky pod kurzorem v nástroji
+  Trám (půdorys, řez, 3D), sloupek pod vaznicí jde vybrat; pásek, kleština a výměna klikem ve 3D; číslo kóty
+  v půdorysu i v řezu posune trám (`sectionDim.setValue`).
 
 ### Krov podle schématu uživatele – stojatá stolice se 2 vaznicemi (2026-11-29) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-schema`
 
@@ -331,14 +338,16 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po krovu K3)
+## Největší soubory (po připomínkách ke krovu)
 
 Výstup `npm run check:size`: bez varování (STAV.md 28 KB). Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrzení)“ je v `docs/STAV-rozhodnuti.md`. `docs/STAV-strechy.md` (42 KB) rozdělen 2026-11-28 se souhlasem uživatele: krov S4 do `docs/STAV-krov.md`.
+**Návrh rozdělení (k souhlasu uživatele):** `docs/STAV-krov.md` má 39 KB (limit ~40 KB) – starší sekce S4a / S4b
+(2026-11-28) a jejich Rozhodl Code přesunout do `docs/STAV-krov-s4.md`, v `STAV-krov.md` nechat K3 a novější.
 
 | Řádky | Soubor |
 |---|---|
 | 250 | apps/sandbox/src/session/session.ts |
-| 250 | apps/sandbox/src/ui/section/section-input.ts |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 | 248 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
-| 248 | apps/sandbox/src/view3d/viewer.ts |
+| 248 | packages/core/src/samples/house.ts |
+| 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |

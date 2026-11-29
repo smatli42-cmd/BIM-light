@@ -6,6 +6,34 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
+### Připomínky uživatele ke krovu – pásky, Tab, 3D, kóty, 2026-11-29 (scéna `?ukazka=krov-pasky`)
+
+- **Pásek je parametrický** (`beam/members.ts`, `place: brace` – sloupek, vaznice, strana, úhel, vzdálenost spoje
+  `arm`): přepočet po každém příkazu (`follow.ts`, až 3 průchody – střecha → vaznice → pásek), posun sloupku po
+  vaznici i zvednutí vaznice pásek sleduje, smazání hostitele umístění zruší. Info box vybraného pásku → **Pásek**
+  (úhel, vzdálenost spoje, strana, náhled s kótou), příkaz `beam.setBrace`; pásek ze starší verze bez umístění
+  ho dostane ze zakončení konců (`inferBracePlace`, i v `beam.list`) – migrace nebyla potřeba. Stejně
+  **párová kleština** (`place: collar`, výška osy, `beam.setCollar` mění obě fošny) a **výměna** (`place:
+  trimmer`, sleduje krokve). Kopie přepojí hostitele podle zakončení konců.
+- **Srozumitelný název:** „Vzdálenost spoje s vaznicí od osy sloupku (mm)“ (dřív „Rameno na vaznici…“), bublina
+  s vysvětlením a **náhled** (`ui/beam-schema/BraceSketch.tsx`: sloupek s osou, vaznice, pásek pod úhlem, kóta
+  od osy sloupku ke spoji, oblouk úhlu) v nástroji Trám i v info boxu pásku.
+- **Tab v nástroji Trám** (`session/pick-cycle.ts` – týž mechanismus jako Výběr, volba „jen prvky, klik
+  použije“): v půdorysu, okně řezu (pásek) i 3D okně projde prvky pod kurzorem, kandidát zvýrazněný a ve
+  stavovém řádku („Tab 2/2: Trám – vaznice – klik použije“). Přednost má role, kterou krok metody čeká
+  (`session/member-pick.ts`: pásek sloupek → vaznice, kleština a výměna krokve, vršek sloupku vaznice).
+  **Oprava výběru:** klik do průřezu sloupku pod vaznicí vybere sloupek i mimo jeho střed (dřív rozhodovala
+  bližší osa vaznice – `beam/pick.ts`).
+- **3D okno:** metody pásek, párová kleština a výměna mají rovinu `3d` (`beam-place-defaults.ts`), klik ve 3D
+  s nástrojem Trám (`view3d/beam-3d.ts`, bod zásahu `pick-hits.ts` – strana pásku podle místa kliku na vaznici,
+  místo výměny), Esc zruší první klik, nápověda ve stavovém řádku; ostatní metody jsou ve 3D zašedlé.
+- **Kóty řídí polohu trámů:** v půdorysu klik na číslo kóty k trámu posune vybraný trám (dřív se výběr trámů
+  nepočítal a posun obcházel `beam.move` – teď ruší umístění a zamyká trám generátoru); v okně řezu klik na číslo
+  kóty otevře pole hodnoty, `sectionDim.setValue` posune trám svisle (svislá kóta) nebo po výkrese (vodorovná),
+  hýbe se vybraný trám, jinak druhý odkaz; zamčená kóta změnu odmítne.
+- Testy `beam/members.test.ts`, `beam/pick.test.ts`, `samples/krov-pasky-sample.test.ts`, AI
+  `ai/scenario-pasky.test.ts`, e2e `krov-pasky.spec.ts`.
+
 ### Krov podle schématu uživatele – stojatá stolice se 2 vaznicemi, 2026-11-29 (scéna `?ukazka=krov-schema`, krov v `dum`)
 
 Schéma (příčný řez sedlovým krovem): 1 pozednice, 2 krokev, 3 vaznice, 4 kleštiny, 5 hambalek, 6 sloupek,
@@ -240,6 +268,14 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
 
 ## Rozhodl Code (k potvrzení)
 
+- **Připomínky ke krovu (2026-11-29):** pásek se zadává dál úhlem + vzdáleností spoje (délka pásku je
+  výsledek, ukazuje ji Osa → Délka); zadání délkou zatím ne. Ve 3D jdou jen metody klikem na prvky (pásek,
+  kleština, výměna) – sloupek bodem a dva body potřebují přichytávání ve 3D, které zatím není. Výška kleštiny
+  ve 3D = „Výška začátku“ z info boxu jako v půdorysu. Ruční posun pásku (tažení, kóta k pásku) jeho umístění
+  zruší (jako u pozednice); změna parametrů v info boxu ho vrátí. Číslem kóty v řezu jde zatím hýbat jen
+  trámy (stěny a desky mají své úchopy); výšková kóta (praporek) číslo nemění. Klik na sloupek pod vaznicí
+  vybere sloupek (Revit: menší / svislý prvek v místě kliku), vaznice je na Tab.
+
 - **Krov podle schématu (2026-11-29):** schéma má svislé sloupky pod vaznicemi, je to tedy stojatá stolice
   (ležatá má šikmé sloupky) – předvolba se tak jmenuje. Podezdívka = stěna pod pozednicí (Revit / Archicad:
   nadezdívka je zeď, ne prvek krovu). Vzpěra vede od paty sloupku (150 nad podlahou) šikmo ven pod dolní
@@ -331,6 +367,9 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
   generátor S4b); scéna `krov` je hlavní ukázka.
 
 ## Otevřené
+
+- Připomínky 2026-11-29: dočasné kóty při výběru trámu (jako u stěn) zatím ne – trám se umisťuje trvalou kótou;
+  výšková kóta (praporek) k trámu číslem nehýbe; zvýraznění kandidáta Tabu ve 3D jen ve stavovém řádku.
 
 - S4b: výměny (až otvory ve střeše), středové vaznice / sloupky / pásky (S4c), krokve u polovalby a
   nepravidelných obrysů jen podle obecného ořezu (bez ruční kontroly tesařem), kleštiny jen mezi rovinami
