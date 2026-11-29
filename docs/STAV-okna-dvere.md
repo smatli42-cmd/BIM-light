@@ -55,6 +55,19 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 - **Editor typů → Okna a dveře**: seznam typů, Nový ze šablony, náhled pohledu, parametry, Upravit graficky.
 - Okno ve 3D okně jde vybrat klikem. E2E `okna-dvere.spec.ts`.
 
+### F4 výstupy (2026-11-29)
+
+- **Výpis oken a dveří** (zdroj výkazu `windows`, hotový z F1): značka, druh, typ, počet, otvor a rám š × v,
+  parapet, otevírání, L / P, materiál; seskupený podle značky (Obsah → Výkazy).
+- **IFC** (`packages/ifc/src/window.ts`, `window-enums.ts`): IfcWindow / IfcDoor (Tag = značka, OverallWidth /
+  Height, PartitioningType / OperationType), IfcRelFillsElement k IfcOpeningElement, IfcWindowType /
+  IfcDoorType, IfcWindowLiningProperties / IfcDoorLiningProperties, IfcWindowPanelProperties (otevírání po
+  polích), Pset_WindowCommon / Pset_DoorCommon (Reference, Status, FireRating, AcousticRating,
+  SecurityRating, ThermalTransmittance, IsExternal); tělo IfcTriangulatedFaceSet z 3D jádra. Test web-ifc.
+- **Ukázkový dům** (`samples/house-windows.ts`): okna O1 (1500 × 1500 dvoukřídlé, 1.NP i 2.NP), O2 (1200 × 1500),
+  O3 francouzské okno 2400 × 2200 se zábradlím ve 2.NP, dveře D1 vchodové, D2 vnitřní, D3 průchod; bourané
+  okno a nika zůstaly prázdné.
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,
@@ -71,10 +84,12 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 9. Zkratky Shift+O (Okno) a Shift+D (Dveře) – O je Otvor, D je Kóta; v Revitu WN / DR.
 10. Editor okna je velké okno přes pracovní plochu (ne skutečný režim výkresu); Ctrl+Z v něm vrací změny typu.
 11. Rozdělit pole sloupkem: nové pole má závěsy na druhé straně (dvoukřídlé okno), příčkou stejné.
+12. Ukázkový dům nemá podkroví (2.NP je nástavba pod valbovou střechou) – francouzské okno je ve 2.NP.
 
 ## Otevřené
 
-- F4 IFC, okna v ukázkovém domě.
+- IFC: IfcOpeningElement u okna s tvarem (oblouk, kruh) je dál kvádr; tvar má jen tělo okna.
+- Výškové kóty parapetu a nadpraží v řezu, překlad v řezu (řezy „Další krok“ 1).
 - Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), tažení sloupku myší, výběr sloupku a více polí
   Shiftem; přepínač Instance / Typ v editoru typů. Dočasné kóty při vkládání jen v trackeru (ne ve výkresu).
 - Popis okna ve stylu zapínat zvlášť (skupina anotací); okno nad rovinou řezu kreslit i s rámem čárkovaně.

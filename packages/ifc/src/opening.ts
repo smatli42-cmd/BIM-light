@@ -43,6 +43,13 @@ function body(c: IfcContext, m: Model, o: Opening, wall: Wall, to: (p: Vec2) => 
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 
+/** Zapsané otvory (id → entita, umístění) pro výplně (IfcRelFillsElement, window.ts). */
+const written = new WeakMap<
+  IfcContext,
+  Map<string, { entity: Raw; placement: Raw; to: (p: Vec2) => [number, number] }>
+>();
+export const writtenOpenings = (c: IfcContext) => written.get(c) ?? new Map();
+
 /** Zapíše otvory stěny a jejich vztah ke stěně (IfcRelVoidsElement). */
 export function writeOpenings(
   c: IfcContext,
@@ -66,5 +73,7 @@ export function writeOpenings(
       en(niche ? 'RECESS' : 'OPENING'),
     ]);
     c.w.add('IfcRelVoidsElement', [str(derivedGlobalId(`${o.id}/voids`)), null, null, null, wall, entity]);
+    if (!written.has(c)) written.set(c, new Map());
+    written.get(c)?.set(o.id, { entity, placement: wallPlacement, to });
   }
 }

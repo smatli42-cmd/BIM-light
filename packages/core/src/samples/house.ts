@@ -8,6 +8,7 @@ import { tiledFloor } from './scene-helpers.ts';
 import { houseElectro } from './house-electro.ts';
 import { houseCompositionTags } from './house-tags.ts';
 import { houseRoof } from './house-roof.ts';
+import { houseWindows } from './house-windows.ts';
 
 const W = 12000;
 const H = 9000;
@@ -236,11 +237,12 @@ export const HOUSE: Sample = {
     'nové příčky 1.NP mají vršek ke stropu, kóta od otvoru ve stropě k nosné zdi, výkaz desek. Kóty, ' +
     'značky typů, výkazy; místnosti s plochou podle ČSN 73 4301, Výpis místností, povrchy (obklad, ' +
     'dlažba, sokl, malba) a Výkaz povrchů; řezy A, B a 4 pohledy (Obsah → Projekt); filtr rekonstrukce ' +
-    've spodní liště; elektro v 1.NP (přepínač Elektro nahoře).',
+    've spodní liště; elektro v 1.NP (přepínač Elektro nahoře); okna a dveře O1–O3, D1–D3 (francouzské okno ve 2.NP).',
   build(c) {
     ground(c);
     upper(c);
     houseRoof(c, W, H);
+    houseWindows(c);
     attachPartitions(c);
     houseSections(c);
     houseElectro(c);

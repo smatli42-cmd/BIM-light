@@ -10,6 +10,15 @@ test('3D výběr: klik na desku 2.NP – půdorys zůstane 1.NP, info box ukáž
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=dum&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
+  // Deska 2.NP je vidět otvorem ve 2.NP – francouzské okno (etapa 4) se sklem by ji zakrylo, odebrat výplň.
+  await page.evaluate(() => {
+    const h = window.__bim!;
+    const ids = Object.values(h.model().openings)
+      .filter((o) => o.fill)
+      .map((o) => o.id);
+    h.run('opening.removeFill', { openingIds: ids });
+  });
+  await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   const m = await model(page);
   const floor1 = await page.evaluate(() => window.__bim!.storeyId());
   expect(m.storeys[floor1]!.name).toBe('1.NP');

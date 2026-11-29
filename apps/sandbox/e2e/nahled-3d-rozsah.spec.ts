@@ -6,7 +6,10 @@ import { model } from './helpers.ts';
 const storeysIn3d = async (page: Page) => {
   const m = await model(page);
   const ids = await page.evaluate(() => window.__bim3d?.elements() ?? []);
-  return new Set(ids.map((id) => m.storeys[(m.elements[id] as { storeyId: string }).storeyId]!.name));
+  // Okna a dveře (etapa 4) jsou ve 3D tělesa otvoru s výplní.
+  return new Set(
+    ids.map((id) => m.storeys[((m.elements[id] ?? m.openings[id]) as { storeyId: string }).storeyId]!.name),
+  );
 };
 
 test.beforeEach(async ({ page }) => {
@@ -65,7 +68,7 @@ test('koncepce-rozhrani / G 10: 3D pohled je uložený – vlastní fáze, nový
   const statuses = async () => {
     const m = await model(page);
     const ids = await page.evaluate(() => window.__bim3d?.elements() ?? []);
-    return new Set(ids.map((id) => (m.elements[id] as { status: string }).status));
+    return new Set(ids.map((id) => ((m.elements[id] ?? m.openings[id]) as { status: string }).status));
   };
   // Fáze 3D pohledu: Bourací práce skryje nové prvky jen ve 3D, půdorys se nemění.
   await page.getByTestId('view3d-phase').click();

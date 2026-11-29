@@ -19,6 +19,7 @@ import { StepWriter, str, type Raw } from './step.ts';
 import { writeWall } from './wall.ts';
 import { writeSlabs } from './slab.ts';
 import { writeSlabOpenings } from './slab-opening.ts';
+import { writeWindows } from './window.ts';
 import { writeSpaces } from './space.ts';
 import { writeRoofs } from './roof.ts';
 import { writeBeams } from './beam.ts';
@@ -108,7 +109,8 @@ export function exportIfc(model: Model, opts: IfcExportOptions = {}): string {
     allBeams(m).filter((b) => b.variant.kind === 'main'),
     spatial.storeys,
   );
-  writeRelations(c, spatial, [walls, slabs, roofs, beams]);
+  const windows = writeWindows(c, m);
+  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows]);
   writeSpaces(c, m, spatial.storeys);
   const products = new Map<Id, Raw>([...walls.byId, ...roofs.byId, ...beams.byId]);
   for (const [id, s] of slabs.byId) products.set(id, s.entity);
