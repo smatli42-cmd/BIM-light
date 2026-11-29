@@ -80,8 +80,10 @@ test.describe('plán stěn Z1 / okno Editor typů', () => {
     await page.getByTestId('ib-type').click();
     await page.getByTestId('open-type-editor').click();
     await expect(page.getByTestId('type-name')).toHaveValue('Zdivo 300');
-    await expect(page.getByRole('tab', { name: 'Okna a dveře' })).toBeDisabled();
-    await page.getByTestId('type-name').press('Escape');
+    // Okna a dveře (etapa 4): záložka je zapnutá, nabídne nový typ ze šablony.
+    await page.getByRole('tab', { name: 'Okna a dveře' }).click();
+    await expect(page.getByTestId('window-type-new')).toBeVisible();
+    await page.getByTestId('window-type-new').press('Escape');
     await expect(page.getByTestId('type-editor-dialog')).toHaveCount(0);
   });
 

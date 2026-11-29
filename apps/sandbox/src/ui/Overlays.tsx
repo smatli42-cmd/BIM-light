@@ -1,5 +1,6 @@
 // Ovládání nad plátnem: tracker u kurzoru, štítek nástroje, nabídka na pravé tlačítko,
 // pole pro číslo kóty (čitelný tmavý text, pravidla-interakce kóty 5) a hlášky.
+import { WindowEditor } from './window-editor/WindowEditor.tsx';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { HoverCard } from './HoverCard.tsx';
@@ -108,6 +109,9 @@ export function CanvasOverlays({ session }: { session: Session }) {
       </Guard>
       <Guard name="Editor typů" floating>
         <TypeEditorDialog s={s} />
+      </Guard>
+      <Guard name="Editor okna" floating>
+        <WindowEditor s={s} />
       </Guard>
       <Guard name="Priority spojování" floating>
         <PrioritiesDialog s={s} />

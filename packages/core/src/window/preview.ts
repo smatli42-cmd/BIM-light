@@ -1,5 +1,5 @@
 // Náhled typu okna / dveří bez modelu (editor okna, editor typů): okno ve kusu stěny dané tloušťky,
-// počátek vlevo dole na vnějším líci; x doprava při pohledu zevnitř, y = hloubka do stěny, z nahoru.
+// vnější líc v y = 0, vnitřek na +y; x okna (zleva při pohledu zevnitř) jde ve světě od x = šířka k 0.
 import type { Opening } from '../opening/types.ts';
 import type { Wall } from '../wall/types.ts';
 import type { FillPlace } from './place.ts';
@@ -41,6 +41,6 @@ export function previewPlace(type: WindowType, mirror = false, thickness = PREVI
     frameDepth: Math.max(0, Math.min(thickness - d, raw)),
     s0: 0,
     s1: type.width,
-    xAlongS: false,
+    xAlongS: true,
   };
 }

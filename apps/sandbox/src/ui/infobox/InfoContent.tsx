@@ -6,6 +6,7 @@ import { WALL_TOOLS } from '../../interaction/tools/wall-method.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import { OpeningPanel } from '../OpeningPanel.tsx';
+import { NewWindowInfo } from './WindowNewInfo.tsx';
 import { CommandOptions, DimensionOptions, SelectOptions } from './ToolOptions.tsx';
 import { TagAllSection } from './WallTags.tsx';
 import { ModelCheckSection } from './ModelCheck.tsx';
@@ -74,6 +75,7 @@ export function InfoContent({ s }: { s: Session }) {
   const any = !s.selection.empty;
   if (COMMANDS.includes(id)) return <CommandOptions s={s} />;
   if (id === 'opening') return <OpeningPanel s={s} />;
+  if (id === 'window' || id === 'door') return <NewWindowInfo s={s} kind={id} />;
   if (id === 'join') return <JoinInfo s={s} />;
   if (id === 'dimension' && !any) return <DimensionOptions s={s} />;
   // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na

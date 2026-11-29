@@ -52,6 +52,8 @@ export const TOOL_KEYS: Readonly<Record<string, ToolId>> = {
 export const SHIFT_TOOL_KEYS: Readonly<Record<string, ToolId>> = {
   e: 'extend',
   t: 'trimElement',
+  o: 'window',
+  d: 'door',
 };
 
 /** Přiblíží na všechny stěny (Home) nebo na vybrané (Z). */

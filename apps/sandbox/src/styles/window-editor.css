@@ -1,0 +1,100 @@
+/* Editor okna / dveří (katalog okna-dveře 23, princip Ardit Editor okna). */
+.window-editor {
+  width: min(140rem, 96vw);
+  height: min(84rem, 92vh);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.we-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.we-title {
+  font-weight: 600;
+  flex: 1;
+  min-width: 16rem;
+}
+.we-seg {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+.we-seg button.active,
+.we-done {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.we-body {
+  display: grid;
+  grid-template-columns: 1fr 34rem;
+  gap: 1rem;
+  min-height: 0;
+  flex: 1;
+}
+.we-center {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.we-elevation,
+.we-3d {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.we-caption {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.6rem;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+.we-panel-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow: auto;
+}
+.we-panel-side h3 {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+.we-elevation .we-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 8;
+}
+.we-elevation .we-opening {
+  stroke: var(--muted);
+  stroke-dasharray: 40 30;
+}
+.we-elevation .we-symbol {
+  stroke-width: 6;
+}
+.we-elevation .dashed {
+  stroke-dasharray: 50 35;
+}
+.we-elevation .we-panel {
+  fill: transparent;
+  cursor: pointer;
+}
+.we-elevation .we-panel:hover {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.we-elevation .we-panel.selected {
+  fill: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.we-elevation .we-dim line {
+  stroke: var(--muted);
+  stroke-width: 5;
+}
+.we-elevation .we-dim text {
+  fill: var(--ink);
+  font-size: 110px;
+  text-anchor: middle;
+}

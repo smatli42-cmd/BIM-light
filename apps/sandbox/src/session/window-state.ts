@@ -1,0 +1,76 @@
+// Stav rozhraní oken a dveří mimo model (jeden na session, jako stav 3D okna): výchozí typ nástrojů
+// Okno / Dveře a stav editoru okna (katalog okna-dveře 21, 23). Model mění jen příkazy.
+import { templateByKey, type GridPath, type Id, type WindowKind, type WindowType } from '@bim-light/core';
+import type { Session } from './session.ts';
+
+/** Co nástroj vloží: typ projektu, nebo šablonu (při prvním použití se zkopíruje do projektu). */
+export type WindowChoice = { readonly typeId: Id } | { readonly template: string };
+
+export interface WindowEditorState {
+  typeId: Id;
+  /** Vybrané pole (cesta v mřížce), nebo null. */
+  path: GridPath | null;
+  tool: 'select' | 'cols' | 'rows';
+  side: 'inside' | 'outside';
+  view: '2d' | '3d';
+}
+
+interface WindowUi {
+  choice: Record<WindowKind, WindowChoice>;
+  mirror: boolean;
+  editor: WindowEditorState | null;
+  /** Záložka info boxu vybraného okna (Ardit Instance / Typ). */
+  tab: 'instance' | 'type';
+}
+
+const states = new WeakMap<Session, WindowUi>();
+
+export function windowUi(s: Session): WindowUi {
+  let u = states.get(s);
+  if (!u) {
+    u = {
+      choice: { window: { template: 'okno-1k' }, door: { template: 'dvere-1k' } },
+      mirror: false,
+      editor: null,
+      tab: 'instance',
+    };
+    states.set(s, u);
+  }
+  if (u.editor && !s.model.windowTypes[u.editor.typeId]) u.editor = null;
+  return u;
+}
+
+/** Typ projektu z volby (nebo null, když je zvolená šablona či typ zmizel). */
+export function chosenType(s: Session, kind: WindowKind): WindowType | null {
+  const c = windowUi(s).choice[kind];
+  return 'typeId' in c ? (s.model.windowTypes[c.typeId] ?? null) : null;
+}
+
+/** Šířka a výchozí parapet volby (typ nebo šablona). */
+export function choiceSize(s: Session, kind: WindowKind): { width: number; height: number; sill: number } {
+  const t = chosenType(s, kind);
+  if (t) return t;
+  const c = windowUi(s).choice[kind];
+  const tpl = 'template' in c ? templateByKey(c.template) : undefined;
+  return tpl ?? { width: 900, height: 1200, sill: kind === 'door' ? 0 : 900 };
+}
+
+export function openWindowEditor(s: Session, typeId: Id) {
+  windowUi(s).editor = { typeId, path: null, tool: 'select', side: 'inside', view: '2d' };
+  s.typeEditor = null;
+  s.changed();
+}
+
+export function closeWindowEditor(s: Session) {
+  windowUi(s).editor = null;
+  s.changed();
+}
+
+/** Typ okna vybraného otvoru (pro dvojklik a „Upravit…“). */
+export function selectedWindowType(s: Session): Id | null {
+  for (const id of s.selection.openings) {
+    const t = s.model.openings[id]?.fill?.typeId;
+    if (t && s.model.windowTypes[t]) return t;
+  }
+  return null;
+}

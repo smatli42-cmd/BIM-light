@@ -19,6 +19,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
   [{ tool: 'select', icon: 'select', label: 'Výběr', key: 'Esc' }],
   [
     { tool: 'wall', icon: 'wall', label: 'Stěna', key: 'W', also: ['rect', 'arc', 'pickline'] },
+    { tool: 'window', icon: 'window', label: 'Okno', key: 'Shift+O' },
+    { tool: 'door', icon: 'door', label: 'Dveře', key: 'Shift+D' },
     { tool: 'opening', icon: 'opening', label: 'Otvor', key: 'O' },
     { tool: 'slab', icon: 'slab', command: 'slab.create' },
     { tool: 'roof', icon: 'roof', command: 'roof.create' },

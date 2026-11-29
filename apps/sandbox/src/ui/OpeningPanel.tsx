@@ -6,6 +6,7 @@ import type { OpeningDefaults } from '../session/opening-defaults.ts';
 import { SchemaForm } from './SchemaForm.tsx';
 import { NewStatusField } from './infobox/NewStatus.tsx';
 import { OpeningHost, SlabHoleMethod } from './infobox/SlabOpeningInfo.tsx';
+import { WindowInfo } from './infobox/WindowInfo.tsx';
 
 const SIZE = ['width', 'height', 'sill', 'kind', 'depth', 'side'] as const;
 const LABELS: Record<string, string> = {
@@ -82,17 +83,22 @@ function SelectedOpenings({ s }: { s: Session }) {
   const first = ops[0];
   if (!first) return null;
   const ids = ops.map((o) => o.id);
+  const windows = ops.filter((o) => o.fill);
+  const windowInfo = windows.length === ops.length ? <WindowInfo s={s} ops={windows} /> : null;
   const warnings = ops.flatMap((o) => openingWarnings(s.model, o));
   return (
     <section data-testid="sel-openings">
-      <h2>Vybrané otvory ({ops.length})</h2>
-      <SchemaForm
-        fields={fieldsOf(s, 'opening.update', [...SIZE, 'status'], first.kind === 'niche')}
-        labels={LABELS}
-        options={OPTIONS}
-        value={first as unknown as Record<string, unknown>}
-        onChange={(k, v) => s.run('opening.update', { openingIds: ids, [k]: v })}
-      />
+      {windowInfo}
+      <h2>{windowInfo ? 'Otvor' : `Vybrané otvory (${ops.length})`}</h2>
+      {windowInfo ? null : (
+        <SchemaForm
+          fields={fieldsOf(s, 'opening.update', [...SIZE, 'status'], first.kind === 'niche')}
+          labels={LABELS}
+          options={OPTIONS}
+          value={first as unknown as Record<string, unknown>}
+          onChange={(k, v) => s.run('opening.update', { openingIds: ids, [k]: v })}
+        />
+      )}
       {first.kind === 'through' && first.sill <= 1 && (
         <label>
           Podlaha v otvoru

@@ -2,6 +2,7 @@
 // Stav rozhraní, ne data modelu; otevírá ho info box střechy, dvojklik na střechu / trám krovu a Ctrl+T.
 import { findRoof, type Id } from '@bim-light/core';
 import type { Session } from './session.ts';
+import { openWindowEditor, selectedWindowType } from './window-state.ts';
 
 const open = new WeakMap<Session, Id>();
 
@@ -29,6 +30,9 @@ export function selectedFrameRoof(s: Session): Id | null {
 
 /** Dvojklik / Ctrl+T: otevře okno nastavení krovu vybrané střechy (nebo trámu z generátoru). */
 export function openSelectedSettings(s: Session): boolean {
+  // Okno / dveře: editor okna (katalog okna-dveře 23).
+  const windowType = selectedWindowType(s);
+  if (windowType) return (openWindowEditor(s, windowType), true);
   const roofId = selectedFrameRoof(s);
   if (!roofId) return false;
   openFrameDialog(s, roofId);

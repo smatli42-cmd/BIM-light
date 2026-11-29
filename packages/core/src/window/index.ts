@@ -9,3 +9,6 @@ export * from './migrate-v51.ts';
 export * from './solids.ts';
 export * from './plan-draw.ts';
 export * from './templates.ts';
+export * from './elevation.ts';
+export * from './preview.ts';
+export * from './section-proj.ts';

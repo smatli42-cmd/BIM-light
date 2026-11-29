@@ -14,6 +14,7 @@ import { CopyTool, MoveTool } from './commands/move-copy-tools.ts';
 import { hasMovable } from '../../session/move-selection.ts';
 import { DimensionTool } from './dimension-tool.ts';
 import { OpeningTool } from './opening-tool.ts';
+import { WindowTool } from './window-tool.ts';
 import { PickLineTool } from './pick-line-tool.ts';
 import { RoomTool } from './room-tool.ts';
 import { SectionTool } from './section-tool.ts';
@@ -53,6 +54,8 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   zoomwin: (s) => new ZoomWindowTool(s),
   paste: (s) => new PasteTool(s),
   pickline: (s) => new PickLineTool(s),
+  window: (s) => new WindowTool(s, 'window'),
+  door: (s) => new WindowTool(s, 'door'),
   opening: (s) => (s.openingDefaults.host === 'slab' ? new SlabTool(s, 'opening') : new OpeningTool(s)),
   // Metoda „podle stěn“ má vlastní nástroj interakce (info box přepne metodu a nástroj znovu vytvoří).
   slab: (s) =>

@@ -1,7 +1,7 @@
 # Stav – okna a dveře (etapa 4)
 
 Zadání: `docs/katalog-okna-dvere.md` (rozhodnutí a fáze), rozbor jiných programů `docs/okna-dvere-rozbor.md`.
-Scéna `?ukazka=okna-dvere` (i s `&3d`).
+Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shift+D).
 
 ## Hotovo
 
@@ -38,6 +38,23 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`).
 - Pohled / řez (`window/section-proj.ts`): okno natočené k pohledu = pohledové plochy rámu, křídel a skla;
   otvor ve fasádě má tvar okna (oblouk, kruh).
 
+### F3 rozhraní (2026-11-29)
+
+- Nástroje **Okno (Shift+O)** a **Dveře (Shift+D)** v paletě: info box = typ projektu nebo šablona z knihovny,
+  zrcadlení (mezerník), stav. Klik na stěnu vloží okno se středem pod kurzorem (přichytávání jako Otvor, Alt
+  vypne), strana otvírání = strana stěny pod kurzorem; šablona se prvním vložením zkopíruje jako typ O1 / D1.
+- **Info box vybraného okna** s přepínačem Instance / Typ: instance = typ, parapet, otvírání na druhou stranu,
+  levé ↔ pravé, stav, jen otvor; typ = Duplikovat, Vybrat instance, Smazat typ, rozměry, členění textem
+  + Upravit graficky, tvar, rám, osazení, ostění vně / uvnitř, parapety, zábradlí / křídlo a práh, Pset –
+  pole z popisu parametrů windowType.update (základ 15b).
+- **Editor okna / dveří** (dvojklik na okno, Ctrl+T, „Upravit…“): lišta Výběr / Sloupek / Příčka, Zvenku /
+  Zevnitř, Pohled / 3D, Hotovo; pohled s kótami a značkami otvírání ČSN (zvenku čárkovaně), klik do pole
+  vybere / rozdělí; **3D náhled** (otáčení tažením, kolečko) okna v kusu stěny; panel rám a křídlo, vybrané
+  pole (otevírání, závěsy, výplň, dělení, velikosti dílů, šířka sloupku), otvor a tvar, Zrušit členění,
+  Převzít členění. Esc / Hotovo zavře, Ctrl+Z vrátí.
+- **Editor typů → Okna a dveře**: seznam typů, Nový ze šablony, náhled pohledu, parametry, Upravit graficky.
+- Okno ve 3D okně jde vybrat klikem. E2E `okna-dvere.spec.ts`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,
@@ -51,11 +68,15 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`).
    hranoly); půdorys je přesný.
 7. Parapety se zapouštějí 20 mm do ostění na každé straně; vnější parapet = plech pod rámem.
 8. Balkonové dveře a HS portál jsou dveře (IfcDoor), ve výpisu mezi dveřmi.
+9. Zkratky Shift+O (Okno) a Shift+D (Dveře) – O je Otvor, D je Kóta; v Revitu WN / DR.
+10. Editor okna je velké okno přes pracovní plochu (ne skutečný režim výkresu); Ctrl+Z v něm vrací změny typu.
+11. Rozdělit pole sloupkem: nové pole má závěsy na druhé straně (dvoukřídlé okno), příčkou stejné.
 
 ## Otevřené
 
-- F3 rozhraní (nástroj, info box Instance / Typ, editor se 3D náhledem, záložka v editoru typů), F4 IFC,
-  okna v ukázkovém domě.
+- F4 IFC, okna v ukázkovém domě.
+- Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), tažení sloupku myší, výběr sloupku a více polí
+  Shiftem; přepínač Instance / Typ v editoru typů. Dočasné kóty při vkládání jen v trackeru (ne ve výkresu).
 - Popis okna ve stylu zapínat zvlášť (skupina anotací); okno nad rovinou řezu kreslit i s rámem čárkovaně.
 - Značky otvírání (trojúhelníky) ve fasádě; řez rámem v řezu (dnes pohledové plochy).
 - Později podle katalogu část 8 (střešní okno, šambrány, příčky ve skle, stínění…).

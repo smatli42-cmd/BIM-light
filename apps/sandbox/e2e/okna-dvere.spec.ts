@@ -1,0 +1,54 @@
+// Prohlížečové testy oken a dveří (katalog okna-dveře 21–24): nástroj Okno (Shift+O) a Dveře (Shift+D),
+// info box Instance / Typ, editor okna (dělení sloupkem, 3D náhled), záložka v Editoru typů.
+import { expect, test } from '@playwright/test';
+import { clickAt, model, open, room } from './helpers.ts';
+
+test.beforeEach(async ({ page }) => {
+  await open(page);
+  await room(page);
+});
+
+test.describe('okna a dveře v sandboxu', () => {
+  test('katalog okna-dveře 21: Shift+O → klik na stěnu vloží okno ze šablony jako typ O1, další klik týž typ', async ({
+    page,
+  }) => {
+    await page.keyboard.press('Shift+O');
+    await expect(page.getByTestId('new-window')).toBeVisible();
+    await clickAt(page, 1000, 0);
+    await clickAt(page, 3000, 0);
+    const m = await model(page);
+    const ops = Object.values(m.openings);
+    expect(ops).toHaveLength(2);
+    const types = Object.values(m.windowTypes);
+    expect(types.map((t) => t.mark)).toEqual(['O1']);
+    expect(ops.every((o) => o.fill?.typeId === types[0]!.id)).toBe(true);
+    await page.keyboard.press('Shift+D');
+    await page.getByTestId('new-window-type').selectOption('s:dvere-2k');
+    await clickAt(page, 0, 1500);
+    expect(Object.values((await model(page)).windowTypes).map((t) => t.mark)).toContain('D1');
+  });
+
+  test('katalog okna-dveře 22, 23: výběr okna → Instance / Typ, editor okna – Sloupek rozdělí pole, 3D náhled', async ({
+    page,
+  }) => {
+    await page.keyboard.press('Shift+O');
+    await clickAt(page, 2000, 0);
+    await page.keyboard.press('Escape');
+    await clickAt(page, 2000, 0);
+    await expect(page.getByTestId('sel-window')).toBeVisible();
+    await page.getByTestId('window-flip-hand').click();
+    expect(Object.values((await model(page)).openings)[0]!.fill?.mirror).toBe(true);
+    await page.getByTestId('window-tab-type').click();
+    await expect(page.getByTestId('window-grid-text')).toHaveText('1 pole: otvíravě-sklopné');
+    await page.getByTestId('window-edit').click();
+    await expect(page.getByTestId('window-editor')).toBeVisible();
+    await page.getByTestId('we-tool-cols').click();
+    await page.getByTestId('window-panel-root').click();
+    await expect.poll(async () => Object.values((await model(page)).windowTypes)[0]!.grid.kind).toBe('split');
+    await page.getByTestId('we-view-3d').click();
+    await expect(page.getByTestId('window-preview-3d')).toBeVisible();
+    await page.getByTestId('window-editor-done').click();
+    await expect(page.getByTestId('window-editor')).toBeHidden();
+    await expect(page.getByTestId('window-grid-text')).toHaveText('2 pole: otvíravě-sklopné');
+  });
+});

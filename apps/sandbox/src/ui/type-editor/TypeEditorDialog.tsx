@@ -1,6 +1,6 @@
 // Okno Editor typů (rozhodnutí uživatele 2026-11-26, krok 1): jedno okno pro typy všech prvků –
-// vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny, desky, střechy a trámy; okna
-// a dveře se zapojí jako další druh. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
+// vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny, desky, střechy, trámy, okna
+// a dveře. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
 // příkazy jádra (základ 6).
 import {
   bandThickness,
@@ -27,8 +27,9 @@ import { BeamTypeEditor, BeamTypeList, BeamTypePreview } from './BeamTypes.tsx';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { RoofTypeEditor } from './RoofTypeEditor.tsx';
 import { RoofTypeList, RoofTypePreview } from './RoofTypes.tsx';
+import { WINDOWS_TAB, WindowTypesBody } from './WindowTypes.tsx';
 
-type Kind = 'walls' | 'slabs' | 'roofs' | 'beams';
+type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | 'openings';
 
 /** Druhy typů v okně; stěny, desky, střechy a trámy krovu (S4a), ostatní přibudou se svými prvky. */
 const KINDS: [string, string, boolean][] = [
@@ -36,7 +37,7 @@ const KINDS: [string, string, boolean][] = [
   ['slabs', 'Desky', true],
   ['roofs', 'Střechy', true],
   ['beams', 'Trámy', true],
-  ['openings', 'Okna a dveře', false],
+  ['openings', 'Okna a dveře', true],
 ];
 
 export function openTypeEditor(s: Session, typeId?: string) {
@@ -89,6 +90,7 @@ function Preview({ s, typeId, pick }: { s: Session; typeId: string; pick: Pick }
 
 /** První typ druhu (u desek nosná deska z nástroje Deska, jinak první v seznamu). */
 function firstOf(s: Session, kind: Kind): string | null {
+  if (kind === 'openings') return Object.keys(s.model.windowTypes)[0] ?? WINDOWS_TAB;
   if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
   if (kind === 'roofs') return roofDefaults(s).typeId || null;
   if (kind === 'walls')
@@ -158,6 +160,17 @@ function RoofBody({ s, type, pick }: { s: Session; type: RoofType; pick: Pick })
   );
 }
 
+function kindOf(s: Session, id: string): Kind {
+  if (id === WINDOWS_TAB || s.model.windowTypes[id]) return 'openings';
+  return s.model.slabTypes[id]
+    ? 'slabs'
+    : s.model.beamTypes[id]
+      ? 'beams'
+      : s.model.roofTypes[id]
+        ? 'roofs'
+        : 'walls';
+}
+
 export function TypeEditorDialog({ s }: { s: Session }) {
   useSession(s);
   const [sel, setSel] = useState<{ typeId: string; layer: number | null } | null>(null);
@@ -165,7 +178,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   const slab = s.model.slabTypes[s.typeEditor];
   const beam = s.model.beamTypes[s.typeEditor];
   const roof = s.model.roofTypes[s.typeEditor];
-  const kind: Kind = slab ? 'slabs' : beam ? 'beams' : roof ? 'roofs' : 'walls';
+  const kind = kindOf(s, s.typeEditor);
   const type =
     slab || roof ? undefined : (s.model.wallTypes[s.typeEditor] ?? Object.values(s.model.wallTypes)[0]);
   const id = slab?.id ?? roof?.id ?? type?.id;
@@ -186,7 +199,9 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         }}
       >
         <Head s={s} kind={kind} />
-        {beam ? (
+        {kind === 'openings' ? (
+          <WindowTypesBody s={s} />
+        ) : beam ? (
           <BeamBody s={s} type={beam} />
         ) : roof ? (
           <RoofBody s={s} type={roof} pick={pick} />

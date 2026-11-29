@@ -42,6 +42,8 @@ export type ToolId =
   | 'paste'
   | 'pickline'
   | 'opening'
+  | 'window'
+  | 'door'
   | 'arc'
   | 'slab'
   | 'roof'
