@@ -58,7 +58,9 @@ export abstract class PointCommand implements Tool {
   move(p: PointerInfo) {
     this.last = p;
     const from = this.points.at(-1) ?? null;
-    this.snapRes = this.s.snap(p.world, { from, alt: p.alt, orthoOnly: p.shift, exclude: new Set(this.ids) });
+    // Základní i cílový bod se přichytávají i k vybraným prvkům (originálu) – AutoCAD, Revit; vyloučení
+    // vybraných stěn bránilo přichytit kopii příčky k příčce samé (hlášení uživatele 2026-11-29).
+    this.snapRes = this.s.snap(p.world, { from, alt: p.alt, orthoOnly: p.shift });
     let point = this.snapRes.point;
     const d = this.typedNumber();
     if (from && d !== null && this.typedLabel() === 'Vzdálenost') {
