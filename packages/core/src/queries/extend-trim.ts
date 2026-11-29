@@ -1,0 +1,65 @@
+// Dotazy pro AI i náhled nástrojů Prodloužit / Oříznout: kam se konec prodlouží a co se ořízne, beze změny
+// modelu (pravidla-interakce: Prodloužit a oříznout).
+import type { PathEnd, Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import { S, type JsonSchema } from '../commands/schema.ts';
+import { fail } from '../commands/types.ts';
+import { beamExtendHit } from '../commands/beam/extend.ts';
+import { wallExtendHit, wallTrimPlan } from '../commands/wall/extend-trim.ts';
+import type { Model } from '../model/types.ts';
+import { defineQuery } from './types.ts';
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const pt = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
+const IDS: JsonSchema = { type: 'array', items: S.id, description: 'jen tyto prvky jsou hranice' };
+
+function element(m: Model, id: Id) {
+  return m.elements[id] ?? fail('not-found', `Prvek ${id} neexistuje`);
+}
+
+export const elementExtendTarget = defineQuery<
+  { elementId: Id; end?: PathEnd; point?: Vec2; boundaryIds?: Id[] },
+  unknown
+>({
+  name: 'element.extendTarget',
+  label: 'Kam se prodlouží',
+  description:
+    'Kam by element.extend prodloužil konec stěny nebo trámu: end (konec), targetId (hranice), point (nový ' +
+    'konec, mm), distance (o kolik, mm). null = prodloužení nic neprotne. Konec = end, nebo bližší k point.',
+  group: 'Úpravy',
+  params: S.object(
+    { elementId: S.id, end: S.enumOf(['start', 'end'], 'konec'), point: S.point, boundaryIds: IDS },
+    ['elementId'],
+  ),
+  run(m, p) {
+    const el = element(m, p.elementId);
+    const pick = { ...(p.end && { end: p.end }), ...(p.point && { point: p.point }) };
+    const hit =
+      el.category === 'wall'
+        ? wallExtendHit(m, el, pick, p.boundaryIds)
+        : el.category === 'beam'
+          ? beamExtendHit(m, el, pick, p.boundaryIds)
+          : null;
+    return hit && { end: hit.end, targetId: hit.targetId, point: pt(hit.point), distance: r1(hit.distance) };
+  },
+});
+
+export const elementTrimTarget = defineQuery<{ elementId: Id; point: Vec2; boundaryIds?: Id[] }, unknown>({
+  name: 'element.trimTarget',
+  label: 'Co se ořízne',
+  description:
+    'Co by element.trim udělal se stěnou při kliknutí v point: mode start / end (zkrátí se konec), middle ' +
+    '(vyřízne se střed, stěna se rozdělí), none (nic ji neprotíná), inside (bod leží v průsečíku). cuts = nové ' +
+    'konce: point (mm), targetId (hranice, na které konec skončí).',
+  group: 'Úpravy',
+  params: S.object({ elementId: S.id, point: S.point, boundaryIds: IDS }, ['elementId', 'point']),
+  run(m, p) {
+    const el = element(m, p.elementId);
+    if (el.category !== 'wall') return { mode: 'none', cuts: [] };
+    const plan = wallTrimPlan(m, el, p.point, p.boundaryIds);
+    const cut = (c: { point: Vec2; targetId: Id }) => ({ point: pt(c.point), targetId: c.targetId });
+    if (plan.mode === 'middle') return { mode: plan.mode, cuts: [cut(plan.before), cut(plan.after)] };
+    if (plan.mode === 'start' || plan.mode === 'end') return { mode: plan.mode, cuts: [cut(plan.cut)] };
+    return { mode: plan.mode, cuts: [] };
+  },
+});

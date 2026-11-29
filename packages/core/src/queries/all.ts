@@ -50,6 +50,7 @@ import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQu
 import { roofFrameList, roofFramePreview } from './roof-frames.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
+import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
 
 export const CORE_QUERIES = [
   selectionGripsQuery,
@@ -117,4 +118,6 @@ export const CORE_QUERIES = [
   sectionDimSides,
   compositionTagList,
   compositionList,
+  elementExtendTarget,
+  elementTrimTarget,
 ];
