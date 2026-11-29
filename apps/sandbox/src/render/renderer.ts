@@ -12,12 +12,13 @@ import {
 import type { Session } from '../session/session.ts';
 import { gripViews, permDimViews, slabGripViews } from '../interaction/hits.ts';
 import { tempDimViews } from '../interaction/temp-layout.ts';
+import { joinMarkers } from '../interaction/join-markers.ts';
 import { drawGrid } from './grid.ts';
 import { PAPER_BG } from './paper.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from './primitives.ts';
 import { drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
 import { drawOptionsOf } from '../session/screen.ts';
-import { AUX, drawGrips, drawOverlay, drawWallOutlines, FLASH, SELECT } from './overlay.ts';
+import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, FLASH, SELECT } from './overlay.ts';
 import { drawLock, drawTempDim } from './overlay-dims.ts';
 
 function drawModel(r: RenderContext, s: Session, model: Model, hidden: readonly string[]) {
@@ -85,6 +86,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
       if (s.selection.dims.includes(d.id) || flash.has(d.id)) drawLock(ctx, d, flash.has(d.id));
     for (const t of tempDimViews(s, model)) drawTempDim(ctx, t);
     drawGrips(ctx, [...gripViews(s), ...slabGripViews(s)]);
+    drawJoinMarkers(ctx, joinMarkers(s));
   }
   drawOverlay(ctx, s, o);
 }

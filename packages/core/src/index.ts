@@ -28,6 +28,7 @@ export * from './level-dim/index.ts';
 export * from './section-dim/index.ts';
 export * from './composition-tag/index.ts';
 export * from './junction/slab-wall.ts';
+export * from './junction/join-style.ts';
 export * from './sun/position.ts';
 export * from './sun/krovak.ts';
 export * from './relation/index.ts';

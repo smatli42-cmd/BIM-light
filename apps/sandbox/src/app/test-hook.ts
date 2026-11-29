@@ -2,6 +2,7 @@
 // a příprava scény příkazy z registru. Data mění zase jen příkazy (základ 6).
 import type { Model, Vec2 } from '@bim-light/core';
 import { gripViews, permDimViews } from '../interaction/hits.ts';
+import { joinMarkers } from '../interaction/join-markers.ts';
 import { tempDimViews } from '../interaction/temp-layout.ts';
 import type { Overlay } from '../interaction/types.ts';
 import type { Session } from '../session/session.ts';
@@ -21,6 +22,7 @@ export interface TestHook {
   /** Trvalé kóty: číslo, zámek a bod na čáře v px stránky. */
   perms(): { id: string; text: Px; lock: Px; line: Px }[];
   grips(): { end: string; at: Px }[];
+  joinMarkers(): { wallId: string; end: string; style: string; at: Px }[];
   lenEnd(): string;
   scale(): number;
   run(name: string, params: unknown): readonly string[];
@@ -98,6 +100,8 @@ export function installTestHook(s: Session) {
     temps: () => tempsOf(s, page),
     perms: () => permsOf(s, page),
     grips: () => gripViews(s).map((g) => ({ end: g.end, at: page(g.at) })),
+    joinMarkers: () =>
+      joinMarkers(s).map((m) => ({ wallId: m.wallId, end: m.end, style: m.style, at: page(m.at) })),
     lenEnd: () => s.lenEnd,
     scale: () => s.viewport.s,
     query(name, params) {

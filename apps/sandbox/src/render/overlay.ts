@@ -192,3 +192,43 @@ export function drawGrips(
     ctx.strokeRect(g.at.x - 4, g.at.y - 4, 8, 8);
   }
 }
+
+/**
+ * Značky napojení v rohu vybrané stěny (interaction/join-markers.ts): kolečko a v něm „T“ – příčka leží ve
+ * směru průběžné stěny; u Automaticky / Pokos šikmá čárka, u Bez napojení dvě rovnoběžky (mezera).
+ */
+export function drawJoinMarkers(
+  ctx: Ctx,
+  markers: readonly { readonly at: Vec2; readonly dir: Vec2; readonly style: string }[],
+) {
+  ctx.save();
+  ctx.lineWidth = 1.6;
+  for (const m of markers) {
+    const { at, dir: d } = m;
+    const n = { x: -d.y, y: d.x };
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = AUX;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    const line = (a: Vec2, b: Vec2) => (
+      ctx.moveTo(at.x + a.x, at.y + a.y),
+      ctx.lineTo(at.x + b.x, at.y + b.y)
+    );
+    const v = (u: Vec2, k: number) => ({ x: u.x * k, y: u.y * k });
+    const plus = (a: Vec2, b: Vec2) => ({ x: a.x + b.x, y: a.y + b.y });
+    if (m.style === 'through' || m.style === 'butt') {
+      // Příčka „T“ ve směru průběžné stěny, nožka ve směru té, která na ni dosedá.
+      const [bar, leg] = m.style === 'through' ? [d, n] : [n, d];
+      line(v(bar, -5), v(bar, 5));
+      line({ x: 0, y: 0 }, v(leg, 5));
+    } else if (m.style === 'none') {
+      line(plus(v(n, -2), v(d, -5)), plus(v(n, -2), v(d, 5)));
+      line(plus(v(n, 2), v(d, -5)), plus(v(n, 2), v(d, 5)));
+    } else line(plus(v(d, -4), v(n, -4)), plus(v(d, 4), v(n, 4)));
+    ctx.stroke();
+  }
+  ctx.restore();
+}

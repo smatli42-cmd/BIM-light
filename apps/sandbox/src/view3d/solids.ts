@@ -6,12 +6,13 @@ import {
   openingFootprint,
   openingLevels,
   openingsOf,
-  wallGeometry,
+  wallGeometryBands,
   wallHeight,
   wallLayerSlabCuts,
   type Id,
   type Model,
   type Wall,
+  type WallGeometry,
 } from '@bim-light/core';
 import { sliceLayer, type Cutter, type Slab } from './slice.ts';
 import { roofClippedLayer } from './wall-roof-solids.ts';
@@ -59,20 +60,25 @@ function layerLevels(model: Model, wall: Wall, count: number): { bottom: number;
   });
 }
 
-/** Tělesa jedné stěny (po vrstvách); model má obsahovat jen zobrazené stěny a otvory. */
-export function wallSolids(model: Model, wall: Wall): Solid[] {
-  // Rovina řezu pod vším: otvory půdorys nepřeruší, vyřízne je až sliceLayer po výšce.
-  const g = wallGeometry(model, wall, Number.NEGATIVE_INFINITY);
-  const cutters = cuttersOf(model, wall);
+interface Band {
+  readonly bottom: number;
+  readonly top: number;
+  readonly geometry: WallGeometry;
+}
+
+/** Tělesa vrstev stěny v jednom výškovém pásu napojení (wallGeometryBands v jádře). */
+function bandSolids(model: Model, wall: Wall, b: Band, cutters: readonly Cutter[]): Solid[] {
+  const g = b.geometry;
   const lv = layerLevels(model, wall, g.layers.length);
   const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
-    const { bottom, top } = lv[i] as { bottom: number; top: number };
+    const l = lv[i] as { bottom: number; top: number };
+    const [bottom, top] = [Math.max(l.bottom, b.bottom), Math.min(l.top, b.top)];
     // Uložení stropu (jádro, junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně.
     const slabCuts = wallLayerSlabCuts(model, wall.id, i);
     const sliced = sliceLayer(layer.polygons, bottom, top, [...cutters, ...slabCuts]);
     // Stěna pod střechou (střechy S3): šikmý vršek po rovinách střechy.
-    const roofed = roofClippedLayer(model, wall, sliced, top - (h.top - h.flatTop));
+    const roofed = roofClippedLayer(model, wall, sliced, l.top - (h.top - h.flatTop));
     const slabs = roofed?.slabs ?? sliced;
     if (!slabs.length && !roofed?.mesh.length) return [];
     const materialId = layer.span.layer.materialId ?? null;
@@ -89,4 +95,14 @@ export function wallSolids(model: Model, wall: Wall): Solid[] {
       : [];
     return [...(slabs.length ? [{ ...base, slabs }] : []), ...sloped];
   });
+}
+
+/**
+ * Tělesa jedné stěny (po vrstvách); model má obsahovat jen zobrazené stěny a otvory. Napojení platí jen ve
+ * výšce obou stěn (hlášení uživatele 2026-11-29): nad korunou nižší stěny jde vyšší celou tloušťkou.
+ */
+export function wallSolids(model: Model, wall: Wall): Solid[] {
+  // Rovina řezu pod vším: otvory půdorys nepřeruší, vyřízne je až sliceLayer po výšce.
+  const cutters = cuttersOf(model, wall);
+  return wallGeometryBands(model, wall).flatMap((b) => bandSolids(model, wall, b, cutters));
 }

@@ -2,6 +2,7 @@
 // události, takže jde testovat i mimo prohlížeč.
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { joinMarkerAt, toggleJoin } from './join-markers.ts';
 import { handleKey } from './keyboard.ts';
 import type { KeyInfo, PointerInfo } from './types.ts';
 
@@ -45,6 +46,13 @@ export class Controller {
     s.valueEdit = null;
     const p = this.info(r);
     this.track(p);
+    // Klik na značku napojení v rohu vybrané stěny přepne průběžnou stěnu (join-markers.ts).
+    const jm = r.button === 0 && !r.shift && !r.ctrl ? joinMarkerAt(s, p.screen) : null;
+    if (jm) {
+      toggleJoin(s, jm);
+      s.changed();
+      return;
+    }
     s.tool.down(p);
     s.snapCycle = 0;
     s.changed();
