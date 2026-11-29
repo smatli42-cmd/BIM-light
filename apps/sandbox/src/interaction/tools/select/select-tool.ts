@@ -3,6 +3,7 @@
 // uzel a líc vybrané stěny se táhnou hned, kóty se táhnou a čísla se mění kliknutím.
 import { pickFace, selectableWallGeometry, type Id } from '@bim-light/core';
 import { openingUnder, wallsUnder } from './under.ts';
+import { afterPick, pickInside, selectedIds } from '../../../session/groups.ts';
 import type { Session } from '../../../session/session.ts';
 import { hitAt, type Hit } from '../../hits.ts';
 import type { Mode } from '../../mode.ts';
@@ -47,7 +48,15 @@ export class SelectTool implements Tool {
     return 'Klikni na stěnu, Shift přidá. Tažení zleva = celé, zprava = i protnuté. Ctrl+A vše, Del smaže.';
   }
 
+  /** Klik vybere celou skupinu, Ctrl+klik přidá / ubere jako Shift (pravidla-interakce: Skupiny 1, 3). */
   down(p: PointerInfo) {
+    const before = selectedIds(this.s);
+    const q = p.ctrl && p.button === 0 ? { ...p, shift: true } : p;
+    this.press(q);
+    afterPick(this.s, before, q.shift);
+  }
+
+  private press(p: PointerInfo) {
     if (this.mode?.active && this.mode.down(p)) return this.cleanup();
     this.mode = null;
     this.petOnClick = null;
@@ -167,7 +176,9 @@ export class SelectTool implements Tool {
   }
 
   up(p: PointerInfo) {
+    const before = selectedIds(this.s);
     if (this.mode?.active) this.mode.up(p);
+    afterPick(this.s, before, false);
     this.cleanup();
     // Klik bez tažení: režim běží dál a u uzlu / hrany se ukáže paleta.
     if (this.mode?.active && this.petOnClick) this.petOnClick();
@@ -181,6 +192,7 @@ export class SelectTool implements Tool {
 
   /** Dvojklik na značku řezu otevře řez (Revit), na střechu / trám krovu okno nastavení krovu. */
   dblclick(p: PointerInfo) {
+    if (pickInside(this.s, this.hover)) return;
     if (!openSectionAt(this.s, p)) openSelectedSettings(this.s);
   }
 
@@ -192,6 +204,7 @@ export class SelectTool implements Tool {
     if (this.mode?.active && this.mode.key?.(k)) return true;
     const s = this.s;
     if (k.key === 'Tab') {
+      if (pickInside(s, this.hover)) return true;
       this.tab = cycleUnder(s, (p) => wallsUnder(this.s, p), this.tab);
       return true;
     }

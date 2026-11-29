@@ -12,10 +12,29 @@ import {
 } from '../../../session/temporary.ts';
 import type { MenuItem } from '../../../session/ui-state.ts';
 import { hiddenIn, hideInView, unhideInView } from '../../../session/hidden.ts';
+import {
+  selectedGroups,
+  selectedIds,
+  startEdit,
+  startGroup,
+  ungroupSelected,
+} from '../../../session/groups.ts';
+
+/** Seskupit, Zrušit skupinu, Upravit skupinu (pravidla-interakce: Skupiny prvků 2, 6). */
+function groupItems(s: Session): MenuItem[] {
+  const groups = selectedGroups(s);
+  const out: MenuItem[] = [];
+  if (selectedIds(s).length) out.push({ label: 'Seskupit (Ctrl+G)', action: () => void startGroup(s) });
+  if (groups.length)
+    out.push({ label: 'Zrušit skupinu (Ctrl+Shift+G)', action: () => void ungroupSelected(s) });
+  const one = groups[0];
+  if (groups.length === 1 && one) out.push({ label: 'Upravit skupinu', action: () => startEdit(s, one) });
+  return out;
+}
 
 /** Skrýt výběr, Izolovat výběr, Zobrazit vše – podle toho, co jde. */
 export function tempItems(s: Session): MenuItem[] {
-  const out: MenuItem[] = [];
+  const out: MenuItem[] = groupItems(s);
   if (selectedElements(s).length) {
     out.push({ label: 'Dočasně skrýt výběr (Alt+H)', action: () => void hideSelection(s) });
     out.push({ label: 'Izolovat výběr (Alt+I)', action: () => void isolateSelection(s) });

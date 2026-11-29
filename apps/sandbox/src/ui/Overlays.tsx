@@ -6,6 +6,7 @@ import { HoverCard } from './HoverCard.tsx';
 import { useKeepInside } from './keep-inside.ts';
 import { PetPalette } from './PetPalette.tsx';
 import { ScaleDialog } from './ScaleDialog.tsx';
+import { GroupDialogs } from './GroupDialogs.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
 import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { PrioritiesDialog } from './priorities/PrioritiesDialog.tsx';
@@ -99,6 +100,7 @@ export function CanvasOverlays({ session }: { session: Session }) {
       <PetPalette s={s} />
       <HoverCard s={s} />
       <ScaleDialog s={s} />
+      <GroupDialogs s={s} />
       <TypeEditorDialog s={s} />
       <PrioritiesDialog s={s} />
       <RoofFrameDialog s={s} />

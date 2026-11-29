@@ -1,0 +1,13 @@
+/* Režim Upravit skupinu: lišta nahoře uprostřed výkresu (pravidla-interakce: Skupiny prvků 6). */
+.group-edit-bar {
+  position: absolute;
+  top: 0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--accent);
+  z-index: 5;
+}

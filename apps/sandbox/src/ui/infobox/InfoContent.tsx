@@ -22,6 +22,7 @@ import { NewSectionInfo, SelectedSectionsInfo } from './SectionInfo.tsx';
 import { NewLevelDimInfo, SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
 import { NewCompositionTagInfo, SelectedCompositionTagsInfo } from './CompositionTagInfo.tsx';
 import { TempSection } from './TempSection.tsx';
+import { SelectedGroupsInfo } from './GroupInfo.tsx';
 
 const COMMANDS: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'align', 'trim', 'split'];
 
@@ -31,6 +32,7 @@ function Selection({ s }: { s: Session }) {
   const dims = s.selection.dims.length;
   return (
     <>
+      <SelectedGroupsInfo s={s} />
       {walls.length > 0 && <SelectedWallsInfo key={walls.map((w) => w.id).join()} s={s} walls={walls} />}
       <OpeningPanel s={s} />
       <SelectedSlabOpenings s={s} />

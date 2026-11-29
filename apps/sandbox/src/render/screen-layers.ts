@@ -6,6 +6,17 @@ import { TRACE_ALPHA } from '../session/screen.ts';
 import { drawDrawing, type RenderContext } from './primitives.ts';
 import { drawWallOutlines } from './overlay.ts';
 import { drawOptionsOf } from '../session/screen.ts';
+import { editedIds } from '../session/groups.ts';
+
+/** Režim Upravit skupinu: prvky mimo skupinu ztlumené (Revit Edit Group). */
+function drawEdited(r: RenderContext, d: Drawing, ids: ReadonlySet<string>) {
+  const own = (p: Drawing['primitives'][number]) => !!p.source.elementId && ids.has(p.source.elementId);
+  r.ctx.save();
+  r.ctx.globalAlpha = 0.25;
+  drawDrawing(r, { ...d, primitives: d.primitives.filter((p) => !own(p)) });
+  r.ctx.restore();
+  drawDrawing(r, { ...d, primitives: d.primitives.filter(own) });
+}
 
 export const REVEAL = '#b000c8';
 
@@ -34,8 +45,10 @@ export function drawTrace(r: RenderContext, s: Session, model: Model) {
   r.ctx.restore();
 }
 
-/** Kresba aktivního okna; při izolovaných popisech je model v polotónu. */
+/** Kresba aktivního okna; při izolovaných popisech je model v polotónu, v režimu úprav skupiny okolí. */
 export function drawMain(r: RenderContext, s: Session, d: Drawing) {
+  const edited = editedIds(s);
+  if (edited) return drawEdited(r, d, edited);
   if (!s.screen.isolate) return drawDrawing(r, d);
   const model = d.primitives.filter((p) => !p.source.dimensionId);
   r.ctx.save();

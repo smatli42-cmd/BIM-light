@@ -6,6 +6,7 @@ import { show3D } from '../view3d/state.ts';
 import { endReveal } from '../view3d/reveal.ts';
 import { copyWalls } from './clipboard.ts';
 import { openSelectedSettings } from '../session/frame-dialog.ts';
+import { groupKey } from '../session/groups.ts';
 import type { KeyInfo, ToolId } from './types.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
 
@@ -122,6 +123,7 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
     return true;
   }
   if (k.ctrl && k.key.toLowerCase() === 'z' && k.shift) return ctrlKey(s, 'y');
+  if (k.ctrl && k.key.toLowerCase() === 'g') return groupKey(s, k.shift);
   if (k.ctrl && ctrlKey(s, k.key.toLowerCase())) return true;
   if (s.tool.key(k)) return true;
   const arrow = ARROWS[k.key];
