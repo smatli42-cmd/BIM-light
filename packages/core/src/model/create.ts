@@ -23,6 +23,7 @@ import { emptyElectroData } from '../electro/project.ts';
 import { withRoofLibrary } from '../roof/project.ts';
 import { withBeamLibrary } from '../beam/project.ts';
 import { withRoofFrames } from '../roof-frame/project.ts';
+import { withGroups } from '../group/project.ts';
 
 const byId = <T extends { id: Id }>(items: T[]): Record<Id, T> =>
   Object.fromEntries(items.map((i) => [i.id, i]));
@@ -51,20 +52,22 @@ type BaseModel = Omit<
   | 'roofTypes'
   | 'beamTypes'
   | 'roofFrames'
+  | 'groups'
+  | 'groupTypes'
   | keyof ReturnType<typeof emptySectionData>
   | keyof ReturnType<typeof emptyElectroData>
 >;
 
 export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): Model {
   const m = emptyProject(newId, name);
-  const full = withRoofFrames(
-    withBeamLibrary(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) })),
+  const full = withGroups(
+    withRoofFrames(withBeamLibrary(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) }))),
   );
   return ensureCompositions(full as unknown as Model);
 }
 
 /** Projekt bez knihoven střech a trámů (doplní se na konci, id ostatních položek se neposunou). */
-type CoreProject = Omit<Model, 'roofTypes' | 'beamTypes' | 'roofFrames'>;
+type CoreProject = Omit<Model, 'roofTypes' | 'beamTypes' | 'roofFrames' | 'groups' | 'groupTypes'>;
 
 function emptyProject(newId: IdGenerator, name: string): CoreProject {
   const buildingId = newId();

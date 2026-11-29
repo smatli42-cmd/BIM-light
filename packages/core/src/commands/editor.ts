@@ -8,6 +8,7 @@ import { followElectro } from '../electro/follow.ts';
 import { followElevations } from './section/auto.ts';
 import { followRoofFrames } from '../roof-frame/follow.ts';
 import { followBeamPlaces } from '../beam/follow.ts';
+import { followGroups } from '../group/follow.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
 import { wallShapeViolation } from '../wall/shape.ts';
 import { MAIN_MODEL, type Model, type VariantRef } from '../model/types.ts';
@@ -129,7 +130,7 @@ export class Editor {
     }
   }
 
-  /** Navázané přepočty po příkazu: otvory, vázané desky, elektro, umístění trámů, krov, automatické pohledy. */
+  /** Navázané přepočty po příkazu: otvory, desky, elektro, trámy, krov, automatické pohledy, skupiny. */
   private follow(after: Model): Model {
     const b = this.current;
     const id = this.options.newId;
@@ -138,7 +139,7 @@ export class Editor {
       followBeamPlaces(b, followElectro(b, followSlabs(b, followOpenings(b, after)))),
       id,
     );
-    return followElevations(b, m, id);
+    return followGroups(b, followElevations(b, m, id), { newId: id, variant: this.variant });
   }
 
   /** Spustí dotaz (jen čtení, bez Undo) podle jména s parametry v JSON. */
@@ -161,6 +162,21 @@ export class Editor {
     if (this.undoStack.length > (this.options.historyLimit ?? 200)) this.undoStack.shift();
     this.redoStack = [];
     this.set(after);
+  }
+
+  /** Sloučí kroky od indexu `from` do jednoho (režim Upravit skupinu: celá úprava = jeden krok Undo). */
+  squash(from: number, label: string): boolean {
+    const steps = this.undoStack.splice(from);
+    const first = steps[0];
+    if (!first) return false;
+    this.undoStack.push({ label, before: first.before, after: this.current });
+    return true;
+  }
+
+  /** Zahodí kroky od indexu `from` (Zrušit v režimu úprav), bez Znovu. */
+  rollback(from: number) {
+    const first = this.undoStack.splice(from)[0];
+    if (first) this.set(first.before);
   }
 
   undo(): boolean {

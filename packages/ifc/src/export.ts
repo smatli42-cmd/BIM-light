@@ -1,6 +1,6 @@
 // Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3, krov S4a): projekt, pozemek, budova, podlaží, stěny,
 // desky, střechy (IfcRoof z IfcSlab ROOF) a trámy krovu se skladbou, výškou, otvory, stavem a vlastnostmi
-// (Pset_WallCommon). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
+// (Pset_WallCommon), skupiny prvků (IfcGroup + IfcRelAssignsToGroup). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
 import { allBeams, allRoofs, allSlabs, allWalls, type Id, type Model, type Wall } from '@bim-light/core';
 import { createContext, type IfcContext } from './context.ts';
 import { derivedGlobalId } from './guid.ts';
@@ -13,6 +13,7 @@ import { writeSlabOpenings } from './slab-opening.ts';
 import { writeSpaces } from './space.ts';
 import { writeRoofs } from './roof.ts';
 import { writeBeams } from './beam.ts';
+import { writeGroups } from './group.ts';
 
 export const IFC_SCHEMA = 'IFC4';
 
@@ -38,15 +39,17 @@ function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
   );
   const byStorey = new Map<Id, Raw[]>();
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
+  const byId = new Map<Id, Raw>();
   for (const wall of walls) {
     const storey = spatial.storeys.get(wall.storeyId);
     const type = types.get(wall.typeId);
     if (!storey || !type) continue;
     const entity = writeWall(c, m, wall, storey, type);
+    byId.set(wall.id, entity);
     byStorey.set(wall.storeyId, [...(byStorey.get(wall.storeyId) ?? []), entity]);
     byType.set(wall.typeId, { type: type.wallType, els: [...(byType.get(wall.typeId)?.els ?? []), entity] });
   }
-  return { byStorey, byType };
+  return { byStorey, byType, byId };
 }
 
 type Groups = { byStorey: Map<Id, Raw[]>; byType: Map<string, { type: Raw; els: Raw[] }> };
@@ -96,6 +99,9 @@ export function exportIfc(m: Model, opts: IfcExportOptions = {}): string {
   );
   writeRelations(c, spatial, [walls, slabs, roofs, beams]);
   writeSpaces(c, m, spatial.storeys);
+  const products = new Map<Id, Raw>([...walls.byId, ...roofs.byId, ...beams.byId]);
+  for (const [id, s] of slabs.byId) products.set(id, s.entity);
+  writeGroups(c, m, products);
   return w.toText({
     name: opts.fileName ?? `${m.project.name}.ifc`,
     stamp: opts.timestamp ?? '2000-01-01T00:00:00',

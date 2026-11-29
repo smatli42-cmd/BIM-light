@@ -1,0 +1,103 @@
+// Příkazy: Seskupit (Ctrl+G) a Zrušit skupinu (Ctrl+Shift+G) – pravidla-interakce: Skupiny prvků 2.
+import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { anchors } from '../../group/follow.ts';
+import { leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
+import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { cleanName, defaultGroupName, groupRec, IDS, putGroups } from './shared.ts';
+
+/** Prvek ve skupině se do nové skupiny vezme celou skupinou (vnořená); otvor patří své stěně. */
+function normalize(m: Model, ids: readonly Id[]): Id[] {
+  const out: Id[] = [];
+  for (const id of ids) {
+    if (!memberKind(m, id)) fail('not-found', `Prvek ${id} neexistuje`);
+    const top = m.groups[id] ? (topGroupOf(m, id) ?? id) : topGroupOf(m, id);
+    const pick = top ?? id;
+    if (!out.includes(pick)) out.push(pick);
+  }
+  const hosts = new Set(out);
+  return out.filter((id) => !(m.openings[id] && hosts.has(m.openings[id]?.hostId ?? '')));
+}
+
+function storeyOf(m: Model, ids: readonly Id[]): Id {
+  for (const id of ids) {
+    const rec = (m.elements[id] ?? m.groups[id] ?? m.rooms[id] ?? m.dimensions[id] ?? m.openings[id]) as
+      { storeyId?: Id } | undefined;
+    if (rec?.storeyId) return rec.storeyId;
+  }
+  return Object.keys(m.storeys)[0] ?? fail('invalid', 'Projekt nemá podlaží');
+}
+
+/** Počátek skupiny = střed obálky prvků (jako Revit); otáčení ve fázi B jde kolem něj. */
+function center(m: Model, ids: readonly Id[]) {
+  const pts = ids.flatMap((id) => (m.groups[id] ? leafMembers(m, id) : [id])).flatMap((id) => anchors(m, id));
+  if (!pts.length) return ORIGIN_PLACEMENT;
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const r = (v: number) => Math.round(v);
+  return {
+    ...ORIGIN_PLACEMENT,
+    x: r((Math.min(...xs) + Math.max(...xs)) / 2),
+    y: r((Math.min(...ys) + Math.max(...ys)) / 2),
+  };
+}
+
+export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
+  name: 'group.create',
+  label: 'Seskupit',
+  description:
+    'Seskupí prvky (stěny, desky, střechy, trámy, otvory, kóty, místnosti i jiné skupiny) do nové skupiny ' +
+    's názvem (např. „Plná vazba V1“). Vznikne typ skupiny a jeho první instance. Prvek, který už je ve ' +
+    'skupině, se vezme celou skupinou (vnořená skupina). Prvky si nechají stav, typ i zámek generátoru. ' +
+    'Vrací [id skupiny, id typu].',
+  group: 'Skupiny',
+  shortcut: 'Ctrl+G',
+  params: S.object({ memberIds: IDS, name: { type: 'string', description: 'název skupiny' } }, ['memberIds']),
+  run(model, p, ctx) {
+    const memberIds = normalize(model, p.memberIds);
+    if (!memberIds.length) fail('invalid', 'Nic není vybráno');
+    if (memberIds.length === 1 && model.groups[memberIds[0] as Id])
+      fail('invalid', 'Výběr už je jedna skupina');
+    const type = { id: ctx.newId(), name: cleanName(p.name) ?? defaultGroupName(model) };
+    const g: Group = {
+      id: ctx.newId(),
+      typeId: type.id,
+      storeyId: storeyOf(model, memberIds),
+      placement: center(model, memberIds),
+      memberIds,
+    };
+    return { model: putGroups(model, [g], [type]), created: [g.id, type.id] };
+  },
+});
+
+export const groupUngroup = defineCommand<{ groupIds: Id[] }>({
+  name: 'group.ungroup',
+  label: 'Zrušit skupinu',
+  description:
+    'Zruší skupiny (prvky zůstanou). Vnořené skupiny zůstanou samostatně; skupina vnořená v jiné se v ní ' +
+    'nahradí svými členy.',
+  group: 'Skupiny',
+  shortcut: 'Ctrl+Shift+G',
+  params: S.object({ groupIds: IDS }, ['groupIds']),
+  run(model, p) {
+    p.groupIds.forEach((id) => groupRec(model, id));
+    let groups = { ...model.groups };
+    for (const id of p.groupIds) {
+      const g = groups[id];
+      if (!g) continue;
+      groups = Object.fromEntries(
+        Object.values(groups)
+          .filter((x) => x.id !== id)
+          .map((x) => [
+            x.id,
+            x.memberIds.includes(id)
+              ? { ...x, memberIds: x.memberIds.flatMap((m) => (m === id ? g.memberIds : [m])) }
+              : x,
+          ]),
+      );
+    }
+    return { model: { ...model, groups } };
+  },
+});

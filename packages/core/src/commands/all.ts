@@ -93,6 +93,7 @@ import { SLAB_COMMANDS } from './slab/all.ts';
 import { ROOF_COMMANDS } from './roof/all.ts';
 import { BEAM_COMMANDS } from './beam/all.ts';
 import { ROOF_FRAME_COMMANDS } from './roof-frame/all.ts';
+import { GROUP_COMMANDS } from './group/all.ts';
 import { ROOM_COMMANDS } from './room/all.ts';
 import { COVERING_COMMANDS } from './covering/all.ts';
 import { VIEW3D_COMMANDS } from './view-3d/all.ts';
@@ -148,6 +149,7 @@ export const CORE_COMMANDS = [
   ...ROOF_COMMANDS,
   ...BEAM_COMMANDS,
   ...ROOF_FRAME_COMMANDS,
+  ...GROUP_COMMANDS,
   ...ROOM_COMMANDS,
   ...COVERING_COMMANDS,
   ...VIEW3D_COMMANDS,

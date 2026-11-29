@@ -162,7 +162,12 @@ export function writeBeams(
   m: Model,
   beams: readonly Beam[],
   storeys: ReadonlyMap<Id, { placement: Raw; elevation: number }>,
-): { byStorey: Map<Id, Raw[]>; byType: Map<string, { type: Raw; els: Raw[] }> } {
+): {
+  byStorey: Map<Id, Raw[]>;
+  byType: Map<string, { type: Raw; els: Raw[] }>;
+  byId: Map<Id, Raw>;
+} {
+  const byId = new Map<Id, Raw>();
   const mats = new Map<Id, Raw>();
   const types = new Map<string, TypeRefs>();
   const byStorey = new Map<Id, Raw[]>();
@@ -190,8 +195,9 @@ export function writeBeams(
     const usage = c.w.add('IfcMaterialProfileSetUsage', [refs.profileSet, null, null]);
     rel(c, b.id, [e], usage);
     writePset(c, b, e, ifcClass, name);
+    byId.set(b.id, e);
     byStorey.set(b.storeyId, [...(byStorey.get(b.storeyId) ?? []), e]);
     byType.set(key, { type: refs.type, els: [...(byType.get(key)?.els ?? []), e] });
   }
-  return { byStorey, byType };
+  return { byStorey, byType, byId };
 }

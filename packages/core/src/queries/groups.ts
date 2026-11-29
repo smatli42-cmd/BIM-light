@@ -1,0 +1,56 @@
+// Dotazy na skupiny prvků pro AI (pravidla-interakce: Skupiny prvků): seznam skupin s typem, propojením,
+// umístěním a členy po druzích; ve které skupině je prvek.
+import { S } from '../commands/schema.ts';
+import { fail } from '../commands/types.ts';
+import { groupOf, idsByKind, instancesOf, leafMembers, memberKind, topGroupOf } from '../group/members.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { defineQuery } from './types.ts';
+
+function describe(m: Model, id: Id) {
+  const g = m.groups[id] ?? fail('not-found', `Skupina ${id} neexistuje`);
+  const instances = instancesOf(m, g.typeId).map((x) => x.id);
+  return {
+    id: g.id,
+    name: m.groupTypes[g.typeId]?.name ?? '',
+    typeId: g.typeId,
+    storeyId: g.storeyId,
+    linked: instances.length > 1,
+    instanceIds: instances,
+    placement: g.placement,
+    parentId: groupOf(m, g.id),
+    memberIds: g.memberIds,
+    members: Object.fromEntries(Object.entries(idsByKind(m, g.memberIds)).filter(([, v]) => v.length)),
+    elementCount: leafMembers(m, g.id).length,
+  };
+}
+
+export const groupList = defineQuery<{ storeyId?: Id; typeId?: Id }, unknown>({
+  name: 'group.list',
+  label: 'Skupiny',
+  description:
+    'Skupiny prvků: název (patří typu), typ, linked (typ má víc instancí = propojené), id všech instancí ' +
+    'typu, umístění {x, y, z, rotationDeg, mirrored}, nadřazená skupina (parentId, vnořené skupiny), členové ' +
+    '(memberIds a po druzích: wall, slab, roof, beam, opening, room, dimension, group…) a počet prvků ' +
+    'včetně vnořených. Filtr storeyId, typeId.',
+  group: 'Skupiny',
+  params: S.object({ storeyId: S.id, typeId: S.id }, []),
+  run: (m, p) =>
+    Object.values(m.groups)
+      .filter((g) => (!p.storeyId || g.storeyId === p.storeyId) && (!p.typeId || g.typeId === p.typeId))
+      .map((g) => describe(m, g.id)),
+});
+
+export const groupOfQuery = defineQuery<{ id: Id }, unknown>({
+  name: 'group.of',
+  label: 'Skupina prvku',
+  description:
+    'Ve které skupině je prvek (stěna, deska, trám, otvor, kóta…): groupId = přímá skupina, topGroupId = ' +
+    'nejvyšší (tu vybere klik), kind = druh prvku. Bez skupiny null.',
+  group: 'Skupiny',
+  params: S.object({ id: S.id }, ['id']),
+  run: (m, p) => {
+    const kind = memberKind(m, p.id) ?? fail('not-found', `Prvek ${p.id} neexistuje`);
+    return { id: p.id, kind, groupId: groupOf(m, p.id), topGroupId: topGroupOf(m, p.id) };
+  },
+});

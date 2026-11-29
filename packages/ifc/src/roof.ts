@@ -137,7 +137,12 @@ export function writeRoofs(
   m: Model,
   roofs: readonly Roof[],
   storeys: ReadonlyMap<Id, { placement: Raw; elevation: number }>,
-): { byStorey: Map<Id, Raw[]>; byType: Map<string, { type: Raw; els: Raw[] }> } {
+): {
+  byStorey: Map<Id, Raw[]>;
+  byType: Map<string, { type: Raw; els: Raw[] }>;
+  byId: Map<Id, Raw>;
+} {
+  const byId = new Map<Id, Raw>();
   const mats = new Map<Id, Raw>();
   const types = new Map<Id, RoofTypeRefs>();
   const byStorey = new Map<Id, Raw[]>();
@@ -164,8 +169,9 @@ export function writeRoofs(
     if (planes.length)
       c.w.add('IfcRelAggregates', [str(derivedGlobalId(`${r.id}/planes`)), null, null, null, entity, planes]);
     writePset(c, r, entity, tt.mark || tt.name);
+    byId.set(r.id, entity);
     byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
     byType.set(tt.id, { type: refs.type, els: [...(byType.get(tt.id)?.els ?? []), entity] });
   }
-  return { byStorey, byType };
+  return { byStorey, byType, byId };
 }
