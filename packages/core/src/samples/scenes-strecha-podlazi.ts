@@ -15,7 +15,7 @@ export const ROOF_STOREY_SCENE: Sample = {
     'klikni na střechu → info box › Geometrie › Domovské podlaží → Podkroví: střecha zůstane na místě, „Ref. čára ' +
     'nad podlahou“ se přepočte z 3900 na 900, v půdorysu 1.NP zmizí a je v Podkroví; krov, nadezdívka i štíty ' +
     'zůstanou (zkontroluj ve 3D a v Řezu A). Zaškrtni „Při změně zachovat odsazení“ a vrať 1.NP – střecha ' +
-    'klesne o výšku podlaží; Ctrl+Z vrátí. Del ve 3D: otevři 3D (Obsah › 3D), klikni na střechu, trám nebo ' +
+    'klesne o výšku podlaží; Ctrl+Z vrátí. Del ve 3D: otevři 3D (Obsah › 3D), klikni na střechu, trám (vpravo vedle domu) nebo ' +
     'stěnu a stiskni Del (nebo Backspace) – smaže se stejně jako v půdorysu, Ctrl+Z vrátí.',
   build(c) {
     const [attic] = c.run('storey.create', { name: 'Podkroví', elevation: 3000, height: 2800 });
@@ -44,6 +44,13 @@ export const ROOF_STOREY_SCENE: Sample = {
     if (!roofId) return;
     c.run('wall.attachRoof', { wallIds: knee, roofId });
     c.run('roofFrame.create', { roofId, collars: true });
+    // Volný trám vedle domu (pergola) – ve 3D je vidět i se střechou, zkouška Del na trámu.
+    c.run('beam.create', {
+      storeyId: c.storeyId,
+      role: 'beam',
+      start: { x: 12000, y: 1000, z: 2500 },
+      end: { x: 12000, y: 7000, z: 2500 },
+    });
     c.run('section.create', { start: vec(5000, -2000), end: vec(5000, 10000) });
   },
 };
