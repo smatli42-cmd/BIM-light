@@ -6,6 +6,7 @@ import { joinMarkers } from '../interaction/join-markers.ts';
 import { tempDimViews } from '../interaction/temp-layout.ts';
 import type { Overlay } from '../interaction/types.ts';
 import type { Session } from '../session/session.ts';
+import { requestCrash } from '../ui/guard/crash-probe.ts';
 
 interface Px {
   x: number;
@@ -13,6 +14,8 @@ interface Px {
 }
 
 export interface TestHook {
+  /** Zkušební pád části rozhraní (hranice chyb, základ 35d). */
+  crashPart(name: string): void;
   model(): Model;
   /** Bod v mm modelu → px na stránce (pro kliknutí myší). */
   toPage(x: number, y: number): Vec2;
@@ -87,6 +90,21 @@ function tempsOf(s: Session, page: (p: Px) => Px) {
   }));
 }
 
+/** Vybrané prvky po druzích. */
+function selectionOf(s: Session) {
+  return {
+    walls: [...s.selection.walls],
+    dims: [...s.selection.dims],
+    openings: [...s.selection.openings],
+    slabs: [...s.selection.slabs],
+    roofs: [...s.selection.roofs],
+    beams: [...s.selection.beams],
+    slabOpenings: [...s.selection.slabOpenings],
+    rooms: [...s.selection.rooms],
+    face: s.selection.face,
+  };
+}
+
 export function installTestHook(s: Session) {
   if (typeof window === 'undefined') return;
   const page = (p: Px): Px => {
@@ -94,6 +112,7 @@ export function installTestHook(s: Session) {
     return { x: p.x + (r?.left ?? 0), y: p.y + (r?.top ?? 0) };
   };
   window.__bim = {
+    crashPart: requestCrash,
     model: () => s.model,
     toPage: (x, y) => page(s.viewport.toScreen({ x, y })),
     overlay: () => s.tool.overlay(),
@@ -114,17 +133,7 @@ export function installTestHook(s: Session) {
       if (!r.ok) throw new Error(r.error.message);
       return r.created;
     },
-    selection: () => ({
-      walls: [...s.selection.walls],
-      dims: [...s.selection.dims],
-      openings: [...s.selection.openings],
-      slabs: [...s.selection.slabs],
-      roofs: [...s.selection.roofs],
-      beams: [...s.selection.beams],
-      slabOpenings: [...s.selection.slabOpenings],
-      rooms: [...s.selection.rooms],
-      face: s.selection.face,
-    }),
+    selection: () => selectionOf(s),
     tool: () => s.tool.id,
     storeyId: () => s.storeyId,
     viewId: () => s.viewId,

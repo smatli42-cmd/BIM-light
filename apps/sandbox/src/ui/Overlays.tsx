@@ -12,6 +12,7 @@ import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { PrioritiesDialog } from './priorities/PrioritiesDialog.tsx';
 import { RoofFrameDialog } from './roof-frame/RoofFrameDialog.tsx';
 import { useSession } from './use-session.ts';
+import { Guard } from './guard/Guard.tsx';
 
 function ValueEditor({ s }: { s: Session }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -99,11 +100,21 @@ export function CanvasOverlays({ session }: { session: Session }) {
       <SegmentMenu s={s} />
       <PetPalette s={s} />
       <HoverCard s={s} />
-      <ScaleDialog s={s} />
-      <GroupDialogs s={s} />
-      <TypeEditorDialog s={s} />
-      <PrioritiesDialog s={s} />
-      <RoofFrameDialog s={s} />
+      <Guard name="Měřítko" floating>
+        <ScaleDialog s={s} />
+      </Guard>
+      <Guard name="Skupiny" floating>
+        <GroupDialogs s={s} />
+      </Guard>
+      <Guard name="Editor typů" floating>
+        <TypeEditorDialog s={s} />
+      </Guard>
+      <Guard name="Priority spojování" floating>
+        <PrioritiesDialog s={s} />
+      </Guard>
+      <Guard name="Krov" floating>
+        <RoofFrameDialog s={s} />
+      </Guard>
       <Menu s={s} />
       <ValueEditor s={s} />
       <div class="toasts">

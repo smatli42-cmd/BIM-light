@@ -1,0 +1,54 @@
+// Hranice chyb (základ 35d): pád jedné části rozhraní (panel, info box, okno pohledu, 3D, dialog)
+// neshodí aplikaci. Na jejím místě se ukáže krátká hláška a „Zkusit znovu“ (vykreslí část znovu).
+import { Component, type ComponentChildren } from 'preact';
+import { CrashProbe } from './crash-probe.ts';
+
+interface Props {
+  /** Název části pro hlášku („Info box“, „3D okno“…). */
+  name: string;
+  /** Dialog nebo plovoucí okno: hláška se ukáže jako plovoucí rámeček. */
+  floating?: boolean;
+  children?: ComponentChildren;
+}
+
+interface State {
+  error: Error | null;
+}
+
+export class Guard extends Component<Props, State> {
+  override state: State = { error: null };
+
+  static override getDerivedStateFromError(error: unknown): State {
+    return { error: error instanceof Error ? error : new Error(String(error)) };
+  }
+
+  override componentDidCatch(error: unknown) {
+    console.error(`[část „${this.props.name}“]`, error);
+  }
+
+  override render() {
+    const { name, floating, children } = this.props;
+    const { error } = this.state;
+    if (!error)
+      return (
+        <>
+          <CrashProbe name={name} />
+          {children}
+        </>
+      );
+    return (
+      <div
+        class={floating ? 'guard-error floating' : 'guard-error'}
+        role="alert"
+        data-testid="guard-error"
+        data-part={name}
+        title={error.message}
+      >
+        <span>Část „{name}“ narazila na chybu, zbytek aplikace běží dál.</span>
+        <button data-testid="guard-retry" onClick={() => this.setState({ error: null })}>
+          Zkusit znovu
+        </button>
+      </div>
+    );
+  }
+}
