@@ -8,6 +8,11 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
+### Krov podle schématu uživatele – stojatá stolice se 2 vaznicemi (2026-11-29) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-schema`
+
+- Role hambalek a vzpěra; generátor krovu – plné vazby (2 vaznice na sloupcích, vzpěry, dolní a horní kleštiny,
+  hambalek), předvolba v okně průvodce; krov ukázkového domu touto skladbou.
+
 ### Krov K3 – ruční kreslení prvků krovu (2026-11-29) – v `docs/STAV-krov.md` (i Rozhodl Code), scéna `?ukazka=krov-stolice`
 
 - Rovina zadání = okno (metody zašedlé s vysvětlením), v řezu průřez kliknutím, tažení a pásek klikem; automatické

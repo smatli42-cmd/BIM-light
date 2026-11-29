@@ -6,6 +6,25 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
+### Krov podle schématu uživatele – stojatá stolice se 2 vaznicemi, 2026-11-29 (scéna `?ukazka=krov-schema`, krov v `dum`)
+
+Schéma (příčný řez sedlovým krovem): 1 pozednice, 2 krokev, 3 vaznice, 4 kleštiny, 5 hambalek, 6 sloupek,
+7 vzpěra, 8 podezdívka.
+- **Role:** pozednice, krokev, vaznice, kleština a sloupek už byly; nové **hambalek** (`collarBeam`, IfcMember
+  COLLAR, 120/160) a **vzpěra** (`strut`, IfcMember STRUT, 140/140) – popisky, výkaz (role zvlášť), obrázky
+  v panelu Trám (celkové schéma je teď tato stolice) i v průvodci. Podezdívka je obyčejná stěna (nadezdívka)
+  pod pozednicí, prvek krovu není.
+- **Generátor – plné vazby** (`roof-frame/trusses.ts`, pole v záložce Vaznice, `params-trusses.ts`): u hřebene
+  se dvěma rovinami dvě středové vaznice (horní líc pod krokvemi ve výšce „Horní líc vaznic k podlaží“),
+  v plných vazbách po rozteči (nejvýš, rovnoměrně) sloupky k vaznicím, vzpěry od paty sloupku pod dolní
+  kleštiny, dolní kleštiny párové u každého sloupku (krokev → za sloupek), horní kleštiny párové nad
+  vaznicemi (krokev → krokev), hambalek mezi hlavami sloupků; spoje „k prvku“ (sloupek → vaznice, vzpěra →
+  sloupek, hambalek → sloupky). **Předvolba** „Stojatá stolice se 2 vaznicemi“ (`preset: standing2`,
+  tlačítko v okně průvodce): plné vazby zapnout, vrcholovou vaznici a samostatné kleštiny vypnout. Pole jsou
+  v uloženém nastavení nepovinná – starší krovy plné vazby nemají (bez migrace).
+- Testy `roof-frame/trusses.test.ts`, `samples/krov-sample.test.ts`, `samples/krov-k3-sample.test.ts`, AI krok
+  v `ai/scenario-k3.test.ts`, e2e `krov-k3.spec.ts`.
+
 ### K3 – ruční kreslení prvků krovu, 2026-11-29 (zadání koordinátora; scéna `?ukazka=krov-stolice`, výměna v `dum`)
 
 Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků krovu (body 1–5, knihovna profilů).
@@ -221,6 +240,14 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
 
 ## Rozhodl Code (k potvrzení)
 
+- **Krov podle schématu (2026-11-29):** schéma má svislé sloupky pod vaznicemi, je to tedy stojatá stolice
+  (ležatá má šikmé sloupky) – předvolba se tak jmenuje. Podezdívka = stěna pod pozednicí (Revit / Archicad:
+  nadezdívka je zeď, ne prvek krovu). Vzpěra vede od paty sloupku (150 nad podlahou) šikmo ven pod dolní
+  kleštiny 250 mm od krokve; dolní kleštiny končí 100 mm za sloupkem; horní kleštiny leží na vaznicích;
+  hambalek je jeden trám v ose vazby pod vaznicemi. Kleštiny plné vazby se kreslí v rovině vazby, i když
+  v ní zrovna není krokev (krokve mají vlastní rozteč). Výchozí výšky: vaznice 55 %, dolní kleštiny 20 %
+  výšky ref. čára → hřeben; rozteč plných vazeb nejvýš 4000.
+
 - **K3 (2026-11-29):** spoj vzniká podle geometrie (konec do 3 mm od líce nebo uvnitř prvku), ne podle
   značky přichycení – stejně pro myš i AI. Prvek, ve kterém leží oba konce, se nepřipojuje; při více
   kandidátech trám před deskou, pak nejbližší líc. Osa trámu po změně cíle zůstává, těleso se protáhne
@@ -321,7 +348,7 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
 
 0. **Krov – plán (schválen uživatelem, spouštět postupně po jeho vyzkoušení):**
    - ~~S4b – generátor základní~~ hotovo 2026-11-28 (okno průvodce, `roofFrames`, migrace 47 → 48).
-   - **S4c – plné vazby:** v záložce Vaznice středové vaznice (výška k podlaží), sloupky, pásky (do Y /
+   - **S4c – plné vazby:** stojatá stolice se 2 vaznicemi hotová 2026-11-29 (předvolba standing2); zbývá: v záložce Vaznice středové vaznice (výška k podlaží), sloupky, pásky (do Y /
      k vaznici) v plných vazbách po zadané rozteči (kleštiny už generuje S4b – v plných vazbách jen u sloupků) – pro novou i **stávající** soustavu (vygenerovat podle typu stolice, posunout
      na zaměření, zamknout); stojatá / ležatá stolice, vzpěry.
    - **S4d – výstupy:** kusovník pro tesaře s označením prvků (značka v půdorysu krovu, délka, počet, objem

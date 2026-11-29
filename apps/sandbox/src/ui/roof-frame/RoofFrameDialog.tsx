@@ -32,6 +32,15 @@ const TAB_PICTURE: Record<FramePart, BeamRole> = {
   hips: 'hip',
 };
 
+/** Předvolba skladby krovu podle schématu uživatele (stojatá stolice se 2 vaznicemi). */
+function PresetButton({ on }: { on: () => void }) {
+  return (
+    <button data-testid="frame-preset-standing2" onClick={on}>
+      Předvolba: {FRAME_PRESET_NAMES.standing2}
+    </button>
+  );
+}
+
 /** Vaznice s plnými vazbami ukáží celou vazbu (sloupky, vzpěry, kleštiny, hambalek). */
 const pictureOf = (tab: FramePart, s: RoofFrameSettings): BeamRole =>
   tab === 'purlins' && s.trusses ? 'collarBeam' : TAB_PICTURE[tab];
@@ -163,12 +172,7 @@ function Body({ s, roof }: { s: Session; roof: Roof }) {
         <div class="frame-fields">
           <FrameFields model={s.model} fields={fields} values={draft} elevation={elevation} set={set} />
           {tab === 'purlins' && (
-            <button
-              data-testid="frame-preset-standing2"
-              onClick={() => setDraft({ ...draft, ...presetPatch('standing2') })}
-            >
-              Předvolba: {FRAME_PRESET_NAMES.standing2}
-            </button>
+            <PresetButton on={() => setDraft({ ...draft, ...presetPatch('standing2') })} />
           )}
           {tab === 'trimmers' && (
             <p class="muted">Výměny přijdou s otvory ve střeše (komín, střešní okno, vikýř).</p>

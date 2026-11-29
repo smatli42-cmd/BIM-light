@@ -37,3 +37,16 @@ describe('pokyn uživatele 2026-11-26 / K3: scéna krov-stolice', () => {
     expect(beams(ed, 'trimmer')).toHaveLength(1);
   });
 });
+
+describe('pokyn uživatele 2026-11-29 / schéma krovu: scéna krov-schema', () => {
+  it('schéma krovu / krov-schema: prvky 1–7 (pozednice, krokve, 2 vaznice, kleštiny, hambalek, sloupky, vzpěry), podezdívka = stěna', () => {
+    const s = findSample('krov-schema');
+    if (!s) throw new Error('Chybí ukázka krov-schema');
+    const m = buildSample(s, sequentialIds());
+    const roles = new Set(Object.values(m.elements).flatMap((e) => (e.category === 'beam' ? [e.role] : [])));
+    for (const r of ['wallplate', 'rafter', 'purlin', 'collar', 'collarBeam', 'post', 'strut'])
+      expect(roles.has(r as never)).toBe(true);
+    expect(Object.values(m.elements).some((e) => e.category === 'wall')).toBe(true);
+    expect(Object.values(m.sections).some((x) => x.name === 'Řez A')).toBe(true);
+  });
+});

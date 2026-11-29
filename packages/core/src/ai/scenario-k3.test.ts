@@ -110,4 +110,24 @@ describe('AI scénář K3: stojatá stolice v řezu', () => {
       1216,
     );
   });
+
+  it('pokyn uživatele 2026-11-29 / schéma krovu: generátor předvolbou standing2 – 2 vaznice na sloupcích, vzpěry, kleštiny, hambalek', () => {
+    const c = setup();
+    const typeId = must(
+      c.ai.call<{ id: string; mark: string }[]>('roofType.list').find((t) => t.mark === 'R1'),
+    ).id;
+    const [roofId] = c.ai.call<string[]>('roof.create', {
+      storeyId: c.storeyId,
+      typeId,
+      rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+      shape: 'gable',
+      slope: 40,
+      refOffset: 900,
+    });
+    c.ai.call('roofFrame.create', { roofId, preset: 'standing2', trussSpacing: 3500 });
+    const roles = c.ai.call<BeamRow[]>('beam.list').map((r) => r.role);
+    for (const r of ['wallplate', 'rafter', 'purlin', 'collar', 'collarBeam', 'post', 'strut'])
+      expect(roles).toContain(r);
+    expect(roles.filter((r) => r === 'purlin')).toHaveLength(2);
+  });
 });

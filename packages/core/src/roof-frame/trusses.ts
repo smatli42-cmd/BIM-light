@@ -31,82 +31,91 @@ interface Side {
   readonly tag: string;
 }
 
+interface Ctx2 {
+  readonly ctx: FrameCtx;
+  readonly q: Vec2;
+  readonly d: Vec2;
+  readonly key: string;
+  readonly e0: number;
+  readonly zp: number;
+  readonly zl: number;
+}
+
+/** Sloupek, dolní kleštiny a vzpěra na jedné straně vazby; null = rovina v těchto výškách není. */
+function sideMembers(c: Ctx2, s: Side): { post: MemberSpec; rest: MemberSpec[] } | null {
+  const { ctx, q, d, key, e0, zp, zl } = c;
+  const t = trussSettings(ctx.s);
+  const [rafter, purlin] = [section(ctx, ctx.s.rafterTypeId), section(ctx, ctx.s.purlinTypeId)];
+  const [post, collar] = [section(ctx, t.postTypeId), section(ctx, ctx.s.collarTypeId)];
+  const tp = at(ctx, s.e, q, s.out, zp, 0);
+  const to = at(ctx, s.e, q, s.out, zl, rafter.height * Math.sqrt(1 + s.e.tan * s.e.tan));
+  if (tp === null || to === null || to <= tp + post.width) return null;
+  const pk = `${key}t${s.tag}`;
+  const rest: MemberSpec[] = [];
+  const base = { vAlign: 'center' as const, hAlign: 'center' as const };
+  if (t.lowerCollars) {
+    const angle = 90 - Math.atan(s.e.tan) * DEG;
+    const off = post.width / 2 + collar.width / 2;
+    [off, -off].forEach((k, i) =>
+      rest.push({
+        ...base,
+        key: `${key}k${s.tag}${i ? 'L' : 'R'}`,
+        role: 'collar',
+        typeId: ctx.s.collarTypeId,
+        start: shift(pt(q, s.out, to, zl), d, k),
+        end: shift(pt(q, s.out, tp - post.width / 2 - 100, zl), d, k),
+        startCut: { kind: 'angle', angle },
+      }),
+    );
+  }
+  if (t.struts)
+    rest.push({
+      ...base,
+      key: `${key}s${s.tag}`,
+      role: 'strut',
+      typeId: DEFAULT_BEAM_TYPE.strut,
+      start: pt(q, s.out, tp, e0 + 150),
+      end: pt(q, s.out, to - 250, zl - collar.height / 2),
+      startCut: { kind: 'to', key: pk },
+    });
+  const postSpec: MemberSpec = {
+    ...base,
+    key: pk,
+    role: 'post',
+    typeId: t.postTypeId,
+    start: pt(q, s.out, tp, e0),
+    end: pt(q, s.out, tp, zp - purlin.height),
+    endCut: { kind: 'to', key: `ps${s.tag}${key.split('|')[0]}` },
+  };
+  return { post: postSpec, rest };
+}
+
 /** Jedna plná vazba ve stanici q na hřebeni (směr hřebene d). */
 function truss(ctx: FrameCtx, q: Vec2, d: Vec2, sides: readonly Side[], key: string): MemberSpec[] {
   const t = trussSettings(ctx.s);
   const e0 = ctx.model.storeys[ctx.roof.storeyId]?.elevation ?? 0;
-  const [rafter, purlin] = [section(ctx, ctx.s.rafterTypeId), section(ctx, ctx.s.purlinTypeId)];
-  const [post, collar, beam] = [
-    section(ctx, t.postTypeId),
-    section(ctx, ctx.s.collarTypeId),
-    section(ctx, DEFAULT_BEAM_TYPE.collarBeam),
-  ];
-  const sec = (e: EdgeLine) => rafter.height * Math.sqrt(1 + e.tan * e.tan);
-  const zp = e0 + t.purlinHeight;
-  const zl = e0 + t.lowerCollarHeight;
-  const out: MemberSpec[] = [];
-  const posts: string[] = [];
-  const pair = (w: number) => [w / 2 + collar.width / 2, -(w / 2 + collar.width / 2)];
-  for (const s of sides) {
-    const tp = at(ctx, s.e, q, s.out, zp, 0);
-    const to = at(ctx, s.e, q, s.out, zl, sec(s.e));
-    if (tp === null || to === null || to <= tp + post.width) continue;
-    const pk = `${key}t${s.tag}`;
-    posts.push(pk);
-    const foot = pt(q, s.out, tp, e0);
-    out.push({
-      key: pk,
-      role: 'post',
-      typeId: t.postTypeId,
-      start: foot,
-      end: pt(q, s.out, tp, zp - purlin.height),
-      vAlign: 'center',
-      hAlign: 'center',
-      endCut: { kind: 'to', key: `ps${s.tag}${key.split('|')[0]}` },
-    });
-    if (t.lowerCollars) {
-      const angle = 90 - Math.atan(s.e.tan) * DEG;
-      pair(post.width).forEach((k, i) =>
-        out.push({
-          key: `${key}k${s.tag}${i ? 'L' : 'R'}`,
-          role: 'collar',
-          typeId: ctx.s.collarTypeId,
-          start: shift(pt(q, s.out, to, zl), d, k),
-          end: shift(pt(q, s.out, tp - post.width / 2 - 100, zl), d, k),
-          vAlign: 'center',
-          hAlign: 'center',
-          startCut: { kind: 'angle', angle },
-        }),
-      );
-    }
-    if (t.struts)
-      out.push({
-        key: `${key}s${s.tag}`,
-        role: 'strut',
-        typeId: DEFAULT_BEAM_TYPE.strut,
-        start: pt(q, s.out, tp, e0 + 150),
-        end: pt(q, s.out, to - 250, zl - collar.height / 2),
-        vAlign: 'center',
-        hAlign: 'center',
-        startCut: { kind: 'to', key: pk },
-      });
-  }
-  if (posts.length === 2 && t.collarBeam) {
-    const [a, b] = posts.map((k) => out.find((m) => m.key === k)?.end) as [P3, P3];
-    const z = zp - purlin.height - beam.height / 2;
+  const c: Ctx2 = { ctx, q, d, key, e0, zp: e0 + t.purlinHeight, zl: e0 + t.lowerCollarHeight };
+  const parts = sides.flatMap((s) => sideMembers(c, s) ?? []);
+  const out = parts.flatMap((p) => [p.post, ...p.rest]);
+  const [pa, pb] = parts.map((p) => p.post);
+  if (pa && pb && t.collarBeam) {
+    const purlin = section(ctx, ctx.s.purlinTypeId);
+    const z = c.zp - purlin.height - section(ctx, DEFAULT_BEAM_TYPE.collarBeam).height / 2;
     out.push({
       key: `${key}b`,
       role: 'collarBeam',
       typeId: DEFAULT_BEAM_TYPE.collarBeam,
-      start: { ...a, z },
-      end: { ...b, z },
+      start: { ...pa.end, z },
+      end: { ...pb.end, z },
       vAlign: 'center',
       hAlign: 'center',
-      startCut: { kind: 'to', key: posts[0] as string },
-      endCut: { kind: 'to', key: posts[1] as string },
+      startCut: { kind: 'to', key: pa.key },
+      endCut: { kind: 'to', key: pb.key },
     });
   }
-  if (sides.length === 2 && t.upperCollars) out.push(...upper(ctx, q, d, sides, key, zp + collar.height / 2));
+  const collar = section(ctx, ctx.s.collarTypeId);
+  if (sides.length === 2 && t.upperCollars)
+    out.push(...upper(ctx, q, d, sides, key, c.zp + collar.height / 2));
   return out;
 }
 

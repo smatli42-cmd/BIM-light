@@ -21,9 +21,11 @@ import { EXTEND_TRIM, TRIM_CORNER } from './scenes-upravy.ts';
 import { JOIN_STYLE_SCENE } from './scenes-napojeni.ts';
 import { ROOF_STOREY_SCENE } from './scenes-strecha-podlazi.ts';
 import { KROV_STOLICE } from './scenes-krov-k3.ts';
+import { KROV_STOLICE2 } from './scenes-krov-stolice2.ts';
 import { SECTION_SLAB_TYPE_SCENES } from './scenes-rezy-desky.ts';
 
 export const SCENES: readonly Sample[] = [
+  KROV_STOLICE2,
   KROV_STOLICE,
   ROOF_STOREY_SCENE,
   JOIN_STYLE_SCENE,

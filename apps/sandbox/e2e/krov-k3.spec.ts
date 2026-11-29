@@ -96,3 +96,17 @@ test('K3 / editor typů Trámy: tvar profilu IPE s tloušťkami, náhled průře
   await expect(page.getByTestId('beam-type-profile-tw')).toBeVisible();
   await expect(page.getByTestId('beam-type-preview')).toContainText('I ');
 });
+
+test('pokyn uživatele 2026-11-29 / schéma krovu: scéna krov-schema, schéma přepne na Hambalek a Vzpěru', async ({
+  page,
+}) => {
+  await page.goto('./?ukazka=krov-schema');
+  await page.waitForFunction(() => !!window.__bim);
+  const roles = (await beams(page)).map((b) => b.role);
+  expect(roles).toEqual(expect.arrayContaining(['collarBeam', 'strut', 'post', 'purlin', 'collar']));
+  await page.getByTestId('tool-beam').click();
+  await page.getByTestId('beam-schema-collarBeam').first().dispatchEvent('click');
+  await expect(page.getByTestId('new-beam-role')).toHaveValue('collarBeam');
+  await page.getByTestId('beam-schema-strut').first().dispatchEvent('click');
+  await expect(page.getByTestId('new-beam-role')).toHaveValue('strut');
+});

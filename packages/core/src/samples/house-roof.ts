@@ -30,10 +30,10 @@ export function houseRoof(c: SampleContext, w: number, h: number) {
   const first = wallIds[0];
   if (first && endJoinInfo(c.model, first, 'start').allowed.includes('through'))
     c.run('wall.setJoinStyle', { wallId: first, end: 'start', style: 'through' });
-  // Krov S4b z generátoru (dřív ruční trámy S4a): pozednice, vrcholová vaznice, nárožní krokve, krokve
-  // a námětky v rozteči 900, kleštiny ve výšce 2400 nad podlahou 2.NP.
+  // Krov z generátoru – skladba podle schématu uživatele (2026-11-29): stojatá stolice se 2 vaznicemi na
+  // sloupcích, vzpěry, dolní a horní kleštiny, hambalek; pozednice, nárožní krokve, krokve a námětky po 900.
   if (!roofId) return;
-  c.run('roofFrame.create', { roofId, collarHeight: 2400 });
+  c.run('roofFrame.create', { roofId, preset: 'standing2', trussSpacing: 3500 });
   // Skupiny prvků (2026-11-29): nárožní krokve jako skupina „Nároží N1“ (výkaz je počítá po kusech).
   const hips = Object.values(c.model.elements)
     .filter((e) => e.category === 'beam' && e.role === 'hip')
