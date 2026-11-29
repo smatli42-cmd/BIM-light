@@ -208,9 +208,13 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-Stav k 2026-11-29 (třetí přechod na jiný počítač, uživatel nestihl vše vyzkoušet): vše je v `main`, CI zelené,
-žádná rozdělaná práce (všechny worktree sessions čisté, nic nad `origin/main`). Na novém počítači stačí napsat
-„pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
+Stav k 2026-11-29 večer (čtvrtý přechod na jiný počítač, uživatel testuje až tam): vše je v `main` (`7968111`),
+CI zelené, žádná rozdělaná práce (všechny worktree sessions čisté, nic nad `origin/main`). Na novém počítači stačí
+napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
+**Hotovo 2026-11-29, k vyzkoušení na novém počítači:** `strecha-podlazi` (domovské podlaží střechy, Del a Ctrl+Z/Y
+ve 3D), K3 ruční kreslení prvků krovu s obrázky rolí, `krov-schema` (krov podle schématu uživatele: pozednice,
+krokve, 2 vaznice na sloupcích, vzpěry, kleštiny ve 2 úrovních, hambalek; předvolba „Stojatá stolice se 2
+vaznicemi“; podezdívka = obyčejná stěna). K potvrzení: Rozhodl Code v `docs/STAV-krov.md` a `docs/STAV-strechy.md`.
 Hotovo 2026-11-28 večer: střechy S3 (stěny pod střechou, podkroví, IFC), typy střech v editoru, výběr střechy
 v řezu, střecha ve 3D, pozednice na koruně zdi, odpojení vršku (`docs/STAV-strechy.md`); krov S4a (trám, kreslení
 v řezu i **v půdorysu metodami podle prvku**, zakončení podle střechy, Spojit prvky E, kresba podle ČSN) a S4b
