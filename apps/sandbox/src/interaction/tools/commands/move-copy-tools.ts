@@ -1,0 +1,80 @@
+// Přesun (M) a Kopie (K) pro všechny prvky výběru (pravidla-interakce: Přesun a kopie s pomocnou čarou):
+// základní bod → pomocná čára ke kurzoru (po 15°, rovnoběžně / kolmo k hranám, k úchytům i originálu) →
+// cíl klikem, nebo napsaná vzdálenost (Tab úhel) a Enter. V půdorysu z = 0. Kopie: režim zůstane, každý
+// další klik / číslo = další kopie (od originálu, nebo od poslední kopie – volba v panelu), Esc končí.
+// Každá operace = jeden příkaz selection.move / selection.copy (jeden krok Undo).
+import { sub, type Vec2 } from '@bim-light/core';
+import type { Overlay } from '../../types.ts';
+import { PointCommand } from './base.ts';
+
+export class MoveTool extends PointCommand {
+  readonly id: 'move' | 'copy' = 'move';
+  protected override polar = true;
+  protected readonly steps = [
+    'Klikni základní bod přesunu (přichytává se i k vybraným prvkům). Esc ruší.',
+    'Klikni na cíl, nebo napiš vzdálenost (Tab = úhel) a Enter. Pomocná čára drží 15° a hrany prvků.',
+  ];
+
+  protected override typedLabel() {
+    return 'Vzdálenost';
+  }
+
+  /** Vektor posunu od základního bodu (v půdorysu bez svislé složky). */
+  protected vector(p: Vec2) {
+    const base = this.points[0] as Vec2;
+    const v = sub(p, base);
+    return { x: v.x, y: v.y, z: 0 };
+  }
+
+  protected click(p: Vec2) {
+    if (!this.points[0]) return this.next(p);
+    if (this.s.run('selection.move', { ...this.sel, vector: this.vector(p) }).ok) this.s.setTool('select');
+  }
+
+  protected command(): 'selection.move' | 'selection.copy' {
+    return 'selection.move';
+  }
+
+  protected preview(): Overlay {
+    const from = this.from();
+    if (!this.points[0] || !from || !this.cur) return {};
+    const v = this.vector(this.cur);
+    const previewModel =
+      Math.hypot(v.x, v.y) > 0.5 ? this.s.editor.preview(this.command(), { ...this.sel, vector: v }) : null;
+    return { previewModel, lines: [[from, this.cur]] };
+  }
+}
+
+export class CopyTool extends MoveTool {
+  override readonly id = 'copy';
+  private lastPoint: Vec2 | null = null;
+  private copies = 0;
+  protected override readonly steps = [
+    'Klikni základní bod kopírování (přichytává se i k vybraným prvkům). Esc ruší.',
+    'Klikni na cíl kopie, nebo napiš vzdálenost (Tab = úhel) a Enter. Další klik = další kopie, Esc končí.',
+  ];
+
+  /** Pomocná čára vede od základního bodu, nebo od poslední kopie (volba „Další kopie od“). */
+  protected override from(): Vec2 | null {
+    if (this.s.options.copyFrom === 'last' && this.lastPoint) return this.lastPoint;
+    return this.points[0] ?? null;
+  }
+
+  protected override command(): 'selection.copy' {
+    return 'selection.copy';
+  }
+
+  protected override click(p: Vec2) {
+    if (!this.points[0]) return this.next(p);
+    if (!this.s.run('selection.copy', { ...this.sel, vector: this.vector(p) }).ok) return;
+    this.copies++;
+    this.lastPoint = p;
+    this.s.typed.len = '';
+    this.s.typed.ang = '';
+  }
+
+  override escape(): boolean {
+    if (this.copies) return (this.s.setTool('select'), true);
+    return super.escape();
+  }
+}

@@ -45,7 +45,10 @@ interface Ctx {
 /** Myš, kolečko a klávesy; vrací úklid. */
 function events(c: Ctx): () => void {
   const { canvas, v, input } = c;
-  const schedule = () => (c.schedule(), c.onTracker(input.grips.tracker() ?? input.beam.tracker()));
+  const schedule = () => (
+    c.schedule(),
+    c.onTracker(input.grips.tracker() ?? input.beam.tracker() ?? input.transform.tracker())
+  );
   const at = (e: MouseEvent) => {
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -87,7 +90,16 @@ function events(c: Ctx): () => void {
 }
 
 /** Nástroje, které v okně řezu kreslí (kurzor kříž). */
-const DRAW_TOOLS: readonly string[] = ['beam', 'join', 'levelDim', 'compositionTag', 'dimension'];
+const DRAW_TOOLS: readonly string[] = [
+  'beam',
+  'join',
+  'levelDim',
+  'compositionTag',
+  'dimension',
+  'move',
+  'copy',
+  'array',
+];
 
 /** Vykreslí řez do plátna; při prvním kreslení přiblíží na celou kresbu. */
 function painter(c: Omit<Ctx, 'schedule' | 'onTracker'>, ctx: CanvasRenderingContext2D, id: string) {
@@ -95,7 +107,8 @@ function painter(c: Omit<Ctx, 'schedule' | 'onTracker'>, ctx: CanvasRenderingCon
   let fitted = false;
   return () => {
     if (!s.model.sections[id]) return;
-    const d = drawSection(s.model, id);
+    // Náhled přesunu / kopie: kresba řezu z modelu po zkušebním příkazu.
+    const d = drawSection(c.input.transform.previewModel() ?? s.model, id);
     if (!fitted) {
       fit(v, d);
       fitted = true;

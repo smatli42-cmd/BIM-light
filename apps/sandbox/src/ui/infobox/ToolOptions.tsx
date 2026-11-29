@@ -109,6 +109,7 @@ export function CommandOptions({ s }: { s: Session }) {
         checked={s.options.arrayRadial}
         onSet={(v) => set(() => (s.options.arrayRadial = v))}
       />
+      <MoveCopyOptions s={s} />
       <label>
         Rozdělit – mezera (mm)
         <input
@@ -124,7 +125,39 @@ export function CommandOptions({ s }: { s: Session }) {
   );
 }
 
+/** Pole po rozteči / celkové délce a vícenásobná kopie od originálu / poslední kopie. */
+function MoveCopyOptions({ s }: { s: Session }) {
+  const set = (fn: () => void) => (fn(), s.changed());
+  return (
+    <>
+      <p class="muted">Pole – vzdálenost</p>
+      <Radios
+        name="array-mode"
+        value={s.options.arrayMode}
+        options={ARRAY_MODE}
+        onPick={(v) => set(() => (s.options.arrayMode = v))}
+      />
+      <p class="muted">Další kopie od</p>
+      <Radios
+        name="copy-from"
+        value={s.options.copyFrom}
+        options={COPY_FROM}
+        onPick={(v) => set(() => (s.options.copyFrom = v))}
+      />
+    </>
+  );
+}
+
 type Opt<T> = { value: T; label: string; testid: string };
+
+const ARRAY_MODE: Opt<'spacing' | 'distribute'>[] = [
+  { value: 'spacing', label: 'rozteč (mezi kopiemi)', testid: 'opt-array-spacing' },
+  { value: 'distribute', label: 'celková délka (rozdělit)', testid: 'opt-array-distribute' },
+];
+const COPY_FROM: Opt<'original' | 'last'>[] = [
+  { value: 'original', label: 'originálu (základní bod)', testid: 'opt-copy-original' },
+  { value: 'last', label: 'poslední kopie', testid: 'opt-copy-last' },
+];
 
 function Radios<T extends string>(p: { name: string; value: T; options: Opt<T>[]; onPick: (v: T) => void }) {
   return (

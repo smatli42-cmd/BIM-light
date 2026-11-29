@@ -8,7 +8,9 @@ import { AlignTool, RectTool, SplitTool, TrimTool, ZoomWindowTool } from './comm
 import { DemolishTool } from './commands/demolish-tool.ts';
 import { PasteTool } from './commands/paste-tool.ts';
 import { ScaleTool } from './commands/scale-tool.ts';
-import { CopyTool, MirrorTool, MoveTool, RotateTool } from './commands/transform-tools.ts';
+import { MirrorTool, RotateTool } from './commands/transform-tools.ts';
+import { CopyTool, MoveTool } from './commands/move-copy-tools.ts';
+import { hasMovable } from '../../session/move-selection.ts';
 import { DimensionTool } from './dimension-tool.ts';
 import { OpeningTool } from './opening-tool.ts';
 import { PickLineTool } from './pick-line-tool.ts';
@@ -65,15 +67,17 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   compositionTag: () => new CompositionTagTool(),
 };
 
-/** Nástroje, které pracují s vybranými stěnami (přesun, kopie a zrcadlení i s otvory). */
+/** Nástroje, které pracují s výběrem (otočení, zrcadlení, měřítko se stěnami; zrcadlení i s otvory). */
 export const NEEDS_SELECTION: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'scale'];
-const OPENING_OK: readonly ToolId[] = ['move', 'copy', 'mirror'];
+const OPENING_OK: readonly ToolId[] = ['mirror'];
+/** Přesun, kopie a lineární pole: všechny druhy prvků přes společnou službu jádra. */
+const ANY_OK: readonly ToolId[] = ['move', 'copy', 'array'];
 
 export function createTool(id: ToolId, s: Session): Tool {
   const openings = OPENING_OK.includes(id) && s.selection.openings.length > 0;
-  const beams = id === 'array' && s.selection.beams.length > 0;
-  if (NEEDS_SELECTION.includes(id) && !s.selection.walls.length && !openings && !beams) {
-    s.toast('Nejdřív vyber stěny.', 'bad');
+  const any = ANY_OK.includes(id) && hasMovable(s.selection, s.model);
+  if (NEEDS_SELECTION.includes(id) && !s.selection.walls.length && !openings && !any) {
+    s.toast(ANY_OK.includes(id) ? 'Nejdřív vyber prvky.' : 'Nejdřív vyber stěny.', 'bad');
     return new SelectTool(s);
   }
   if (id === 'paste' && !s.clipboard) {

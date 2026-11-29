@@ -10,6 +10,7 @@ import {
   parseNumber,
   sub,
   type Id,
+  type SelectionIds,
   type SnapResult,
   type Vec2,
 } from '@bim-light/core';
@@ -17,6 +18,8 @@ import type { Session } from '../../../session/session.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, ToolId, TrackerField } from '../../types.ts';
 import { snapLabel } from '../wall-chain.ts';
+import { moveSelectionParams } from '../../../session/move-selection.ts';
+import { polarSnap } from './polar.ts';
 
 export abstract class PointCommand implements Tool {
   abstract readonly id: ToolId;
@@ -28,10 +31,20 @@ export abstract class PointCommand implements Tool {
   protected readonly ids: Id[];
   /** Vybrané otvory (přesun, kopie a zrcadlení otvorů, plán stěn Z4); jen když není vybraná stěna. */
   protected readonly openingIds: Id[];
+  /** Celý výběr pro společnou službu přesunu a kopie (všechny druhy prvků). */
+  protected readonly sel: SelectionIds;
+  /** Pomocná čára s polárním sledováním po 15° a úchyty výběru (přesun, kopie, pole). */
+  protected polar = false;
 
   constructor(protected readonly s: Session) {
     this.ids = [...s.selection.walls];
     this.openingIds = this.ids.length ? [] : [...s.selection.openings];
+    this.sel = moveSelectionParams(s.selection, s.model);
+  }
+
+  /** Výchozí bod pomocné čáry (poslední zadaný bod). */
+  protected from(): Vec2 | null {
+    return this.points.at(-1) ?? null;
   }
 
   /** Nápověda pro každý krok. */
@@ -57,17 +70,27 @@ export abstract class PointCommand implements Tool {
 
   move(p: PointerInfo) {
     this.last = p;
-    const from = this.points.at(-1) ?? null;
+    const from = this.from();
+    const polar = this.polar ? polarSnap(this.s.model, this.s.storeyId, this.sel) : {};
     // Základní i cílový bod se přichytávají i k vybraným prvkům (originálu) – AutoCAD, Revit; vyloučení
     // vybraných stěn bránilo přichytit kopii příčky k příčce samé (hlášení uživatele 2026-11-29).
-    this.snapRes = this.s.snap(p.world, { from, alt: p.alt, orthoOnly: p.shift });
-    let point = this.snapRes.point;
+    this.snapRes = this.s.snap(p.world, { from, alt: p.alt, orthoOnly: p.shift, ...polar });
+    this.cur = this.typedPoint(this.snapRes.point, from);
+  }
+
+  /** Bod podle napsané vzdálenosti a úhlu (°, od vodorovné proti směru hodin); jinak bod myši. */
+  private typedPoint(point: Vec2, from: Vec2 | null): Vec2 {
     const d = this.typedNumber();
-    if (from && d !== null && this.typedLabel() === 'Vzdálenost') {
-      const v = sub(point, from);
-      point = add(from, mul(len(v) > 1e-6 ? norm(v) : { x: 1, y: 0 }, d));
-    }
-    this.cur = point;
+    const a = this.typedNumber('ang');
+    if (!from || (d === null && a === null) || this.typedLabel() !== 'Vzdálenost') return point;
+    const v = sub(point, from);
+    const dir =
+      a !== null
+        ? { x: Math.cos((a * Math.PI) / 180), y: Math.sin((a * Math.PI) / 180) }
+        : len(v) > 1e-6
+          ? norm(v)
+          : { x: 1, y: 0 };
+    return add(from, mul(dir, d ?? len(v)));
   }
 
   down(p: PointerInfo) {
@@ -87,7 +110,8 @@ export abstract class PointCommand implements Tool {
       this.click(this.cur, this.last);
       return true;
     }
-    if (this.typedLabel() !== null && editTyped(this.s.typed, k.key, this.id === 'rect')) {
+    const tab = this.id === 'rect' || (this.polar && this.typedLabel() === 'Vzdálenost');
+    if (this.typedLabel() !== null && editTyped(this.s.typed, k.key, tab)) {
       if (this.last) this.move(this.last);
       return true;
     }
@@ -121,12 +145,25 @@ export abstract class PointCommand implements Tool {
   tracker(): TrackerField[] | null {
     const label = this.typedLabel();
     if (!label || !this.points.length) return null;
-    const t = this.s.typed.len;
-    return [{ label, value: t !== '' ? `${t}▏` : this.liveValue(), active: true }];
+    const t = this.s.typed;
+    if (!(this.polar && label === 'Vzdálenost'))
+      return [{ label, value: t.len !== '' ? `${t.len}▏` : this.liveValue(), active: true }];
+    // Přesun a kopie: vzdálenost i úhel pomocné čáry, Tab přepíná pole (pravidla-interakce: přesun a kopie 2).
+    const a = this.from();
+    const ang =
+      a && this.cur ? Math.round((Math.atan2(this.cur.y - a.y, this.cur.x - a.x) * 1800) / Math.PI) / 10 : 0;
+    return [
+      { label, value: t.len !== '' ? `${t.len}▏` : this.liveValue(), active: t.field === 'len' },
+      {
+        label: 'Úhel',
+        value: t.ang !== '' ? `${t.ang}▏` : `${String(ang).replace('.', ',')}°`,
+        active: t.field === 'ang',
+      },
+    ];
   }
 
   protected liveValue(): string {
-    const a = this.points.at(-1);
+    const a = this.from();
     return a && this.cur ? String(Math.round(len(sub(this.cur, a)))) : '';
   }
 

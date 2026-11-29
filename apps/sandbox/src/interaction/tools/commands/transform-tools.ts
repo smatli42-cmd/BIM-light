@@ -1,55 +1,10 @@
-// Přesun (M), Kopie (K), Otočit (R), Zrcadlit (F) (pravidla-interakce: Příkazy nad výběrem; základ 25:
-// pohnou se vybrané stěny, navazující se natáhnou, nic dalšího se nehýbe).
+// Otočit (R), Zrcadlit (F) (pravidla-interakce: Příkazy nad výběrem; základ 25: pohnou se vybrané stěny,
+// navazující se natáhnou, nic dalšího se nehýbe). Přesun a Kopie pro všechny prvky: move-copy-tools.ts.
 import { add, angleOf, dot, mul, norm, rotate, sub, type Vec2 } from '@bim-light/core';
 import type { Overlay, PointerInfo } from '../../types.ts';
 import { PointCommand } from './base.ts';
 
 const DEG = 180 / Math.PI;
-
-export class MoveTool extends PointCommand {
-  readonly id: 'move' | 'copy' = 'move';
-  protected readonly steps = [
-    'Klikni základní bod přesunu (přichytává se). Esc ruší.',
-    'Klikni na cíl, nebo napiš vzdálenost a Enter (směr podle myši). Esc ruší.',
-  ];
-
-  protected override typedLabel() {
-    return 'Vzdálenost';
-  }
-
-  protected click(p: Vec2) {
-    const base = this.points[0];
-    if (!base) return this.next(p);
-    if (this.openingIds.length)
-      this.s.run('opening.move', { openingIds: this.openingIds, vector: sub(p, base) });
-    else this.s.run('wall.move', { wallIds: this.ids, vector: sub(p, base) });
-    this.s.setTool('select');
-  }
-
-  protected preview(): Overlay {
-    const base = this.points[0];
-    if (!base || !this.cur) return {};
-    const v = sub(this.cur, base);
-    return { ghosts: this.ghosts((q) => add(q, v)), lines: [[base, this.cur]] };
-  }
-}
-
-export class CopyTool extends MoveTool {
-  override readonly id = 'copy';
-  protected override readonly steps = [
-    'Klikni základní bod kopírování. Esc ruší.',
-    'Klikni na cíl kopie, nebo napiš vzdálenost a Enter. Dál klikej na další kopie, Esc končí.',
-  ];
-
-  protected override click(p: Vec2) {
-    const base = this.points[0];
-    if (!base) return this.next(p);
-    const vector = sub(p, base);
-    if (this.openingIds.length)
-      this.s.run('opening.copy', { openingIds: this.openingIds, vectors: [vector] });
-    else this.s.run('wall.copy', { wallIds: this.ids, transforms: [{ kind: 'translate', vector }] });
-  }
-}
 
 /** Otočení: střed, výchozí směr, koncový směr (nebo napsaný úhel). Kopie = volba nebo Ctrl. */
 export class RotateTool extends PointCommand {

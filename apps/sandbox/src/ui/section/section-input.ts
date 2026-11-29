@@ -21,6 +21,7 @@ import { SectionGrips } from './section-grips.ts';
 import { SectionSelect } from './section-select.ts';
 import { SectionTagInput } from './section-tag-input.ts';
 import { SectionBeam } from './section-beam.ts';
+import { SectionTransform } from './section-transform.ts';
 import { joinEscape, joinInSection } from '../../interaction/join.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -51,6 +52,8 @@ export class SectionInput {
   readonly grips: SectionGrips;
   /** Kreslení trámu v rovině řezu a úchopy konců trámu (section-beam.ts). */
   readonly beam: SectionBeam;
+  /** Přesun, kopie a pole v rovině řezu (section-transform.ts). */
+  readonly transform: SectionTransform;
   private dimDrag: { id: Id; vertical: boolean; offset0: number; start: Vec2 } | null = null;
 
   constructor(
@@ -63,6 +66,7 @@ export class SectionInput {
     this.sel = new SectionSelect(s, sectionId, v);
     this.grips = new SectionGrips(s, sectionId, v);
     this.beam = new SectionBeam(s, sectionId, v);
+    this.transform = new SectionTransform(s, sectionId, v);
   }
 
   get panning(): boolean {
@@ -82,7 +86,10 @@ export class SectionInput {
     const p = this.v.toWorld(screen);
     if (button === 1) return void (this.pan = screen);
     if (button === 2 && this.beam.drawing) return void (this.beam.escape() || this.s.setTool('select'));
+    // Přesun / kopie mají přednost před úchyty (základní bod často leží na úchytu vybraného prvku).
+    if (button === 0 && this.transform.down(p, alt, shift)) return;
     if (button === 0 && this.beam.down(p, screen, alt, shift)) return;
+    if (button === 2 && this.transform.escape()) return;
     if (button === 0 && this.s.tool.id === 'join')
       return joinInSection(this.s, this.sectionId, p, this.v.px(4));
     if (button === 2 && this.tags.finish()) return;
@@ -144,6 +151,7 @@ export class SectionInput {
       return true;
     }
     if (this.beam.active) return this.beam.move(screen, p, alt, shift);
+    if (this.transform.move(screen, p, alt, shift)) return true;
     this.tags.move(p, shift);
     if (this.drag || this.tags.dragging || this.tags.active) {
       if (!this.drag) return true;
@@ -187,6 +195,8 @@ export class SectionInput {
   key(key: string, ctrl = false): boolean {
     if (this.grips.key(key)) return true;
     if (this.beam.key(key)) return true;
+    if (key === 'Escape' && this.transform.escape()) return true;
+    if (this.transform.key(key) || (!ctrl && this.toolKey(key))) return true;
     // Undo / Redo i v okně řezu (jedno Undo vrátí celé tažení úchopu).
     if (ctrl && /^[zy]$/i.test(key))
       return (
@@ -227,5 +237,14 @@ export class SectionInput {
     this.sel.overlay(r);
     this.grips.overlay(r);
     this.beam.overlay(r);
+    this.transform.overlay(r);
+  }
+
+  /** M / K / P v okně řezu spustí přesun, kopii a pole výběru (jako v půdorysu). */
+  private toolKey(key: string): boolean {
+    const id = ({ m: 'move', k: 'copy', p: 'array' } as const)[key.toLowerCase() as 'm' | 'k' | 'p'];
+    if (!id || this.tool || this.dims.active || this.tags.active || this.beam.drawing) return false;
+    this.s.setTool(id);
+    return true;
   }
 }

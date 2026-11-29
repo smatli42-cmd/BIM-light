@@ -7,6 +7,7 @@ import { endReveal } from '../view3d/reveal.ts';
 import { copyWalls } from './clipboard.ts';
 import { openSelectedSettings } from '../session/frame-dialog.ts';
 import type { KeyInfo, ToolId } from './types.ts';
+import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
 
 /** Zkratky nástrojů (písmena z pravidel interakce). */
 export const TOOL_KEYS: Readonly<Record<string, ToolId>> = {
@@ -118,9 +119,10 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.ctrl && ctrlKey(s, k.key.toLowerCase())) return true;
   if (s.tool.key(k)) return true;
   const arrow = ARROWS[k.key];
-  if (arrow && s.selection.walls.length) {
+  if (arrow && hasMovable(s.selection, s.model)) {
     const step = k.ctrl ? 1000 : k.shift ? 100 : 10;
-    s.run('wall.move', { wallIds: s.selection.walls, vector: { x: arrow.x * step, y: arrow.y * step } });
+    const sel = moveSelectionParams(s.selection, s.model);
+    s.run('selection.move', { ...sel, vector: { x: arrow.x * step, y: arrow.y * step } });
     return true;
   }
   if (k.key === 'Delete' || (k.key === 'Backspace' && s.tool.id === 'select')) {

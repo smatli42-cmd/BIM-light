@@ -34,6 +34,10 @@ export const TOOL_OPTIONS = {
   copy: false,
   arrayCount: 3,
   arrayRadial: false,
+  /** Pole: rozteč = vzdálenost mezi kopiemi, celková délka = kopie rozdělené rovnoměrně (Revit „Last“). */
+  arrayMode: 'spacing' as 'spacing' | 'distribute',
+  /** Vícenásobná kopie: pomocná čára od základního bodu originálu, nebo od poslední kopie (Revit Multiple). */
+  copyFrom: 'original' as 'original' | 'last',
   /** Rozteč mřížky v mm, 0 = vypnutá (katalog kreslení 2.6: mřížka není, jde zapnout). */
   grid: 0,
   /** Změnit velikost (Ctrl+K): měřítko v % a zda se mění i šířka otvorů. */
