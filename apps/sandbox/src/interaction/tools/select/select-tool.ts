@@ -1,14 +1,8 @@
 // Nástroj Výběr (pravidla-interakce: Výběr; katalog kreslení 3–5; základ 25).
 // Klik vybere, Shift přidá/ubere, tažení z prázdna = rámeček, tažení stěny = přesun výběru,
 // uzel a líc vybrané stěny se táhnou hned, kóty se táhnou a čísla se mění kliknutím.
-import {
-  allWallGeometry,
-  openingAt,
-  pickFace,
-  selectableWallGeometry,
-  wallsAt,
-  type Id,
-} from '@bim-light/core';
+import { pickFace, selectableWallGeometry, type Id } from '@bim-light/core';
+import { openingUnder, wallsUnder } from './under.ts';
 import type { Session } from '../../../session/session.ts';
 import { hitAt, type Hit } from '../../hits.ts';
 import type { Mode } from '../../mode.ts';
@@ -53,22 +47,6 @@ export class SelectTool implements Tool {
     return 'Klikni na stěnu, Shift přidá. Tažení zleva = celé, zprava = i protnuté. Ctrl+A vše, Del smaže.';
   }
 
-  /** Otvor pod kurzorem má přednost před stěnou, ve které leží (plán stěn Z4). */
-  private openingUnder(p: PointerInfo): Id | null {
-    if (this.s.screen.isolate) return null;
-    return openingAt(this.s.model, this.s.view, p.world, this.s.viewport.px(3));
-  }
-
-  /** Stěny pod kurzorem; izolované popisy = žádné, Odhalit = i skryté (koncepce rozhraní 2 G). */
-  private wallsUnder(p: PointerInfo): Id[] {
-    const s = this.s;
-    if (s.screen.isolate) return [];
-    const geoms = s.screen.reveal
-      ? [...allWallGeometry(s.model, s.storeyId, s.view.cutPlane).values()]
-      : selectableWallGeometry(s.model, s.view);
-    return wallsAt(geoms, p.world, s.viewport.px(2));
-  }
-
   down(p: PointerInfo) {
     if (this.mode?.active && this.mode.down(p)) return this.cleanup();
     this.mode = null;
@@ -88,7 +66,7 @@ export class SelectTool implements Tool {
     };
     if (this.faceOfSelected(p, onFace)) return;
     if (hit) return this.onHit(hit, p);
-    const op = this.openingUnder(p);
+    const op = openingUnder(this.s, p);
     const roof = pressRoofLine(this.s, p);
     if (roof !== undefined) return void (this.mode = roof);
     if (op && p.shift) return this.s.selection.toggleOpening(op);
@@ -99,7 +77,7 @@ export class SelectTool implements Tool {
     }
     const beam = pressBeam(this.s, p);
     if (beam !== undefined) return void (this.mode = beam);
-    const id = this.wallsUnder(p)[0];
+    const id = wallsUnder(this.s, p)[0];
     if (id && p.shift) return this.s.selection.toggleWall(id);
     if (id) {
       if (!this.s.selection.walls.includes(id)) this.s.selection.set([id]);
@@ -166,12 +144,12 @@ export class SelectTool implements Tool {
     if (hit?.kind === 'grip' && hit.grip.end !== 'mid' && hit.grip.end !== 'flip')
       return nodeMenu(s, hit.grip.wallId, hit.grip.end, p.screen);
     if (this.faceOfSelected(p, (face, id) => edgeMenu(s, id, face, p, (m) => (this.mode = m)))) return;
-    const op = this.openingUnder(p);
+    const op = openingUnder(this.s, p);
     if (op) {
       if (!s.selection.openings.includes(op)) s.selection.set([], [], [op]);
       return openingMenu(s, op, p.screen);
     }
-    const id = this.wallsUnder(p)[0];
+    const id = wallsUnder(this.s, p)[0];
     if (!id) return tempMenu(s, p.screen);
     if (!s.selection.walls.includes(id)) s.selection.set([id]);
     wallMenu(s, id, p.screen);
@@ -181,10 +159,10 @@ export class SelectTool implements Tool {
     if (this.mode?.active) this.mode.move(p);
     else
       this.hover =
-        this.openingUnder(p) ??
+        openingUnder(this.s, p) ??
         roofUnder(this.s, p, true) ??
         beamUnder(this.s, p) ??
-        this.wallsUnder(p)[0] ??
+        wallsUnder(this.s, p)[0] ??
         flatUnder(this.s, p);
   }
 
@@ -214,7 +192,7 @@ export class SelectTool implements Tool {
     if (this.mode?.active && this.mode.key?.(k)) return true;
     const s = this.s;
     if (k.key === 'Tab') {
-      this.tab = cycleUnder(s, (p) => this.wallsUnder(p), this.tab);
+      this.tab = cycleUnder(s, (p) => wallsUnder(this.s, p), this.tab);
       return true;
     }
     if (k.key === ' ' && s.selection.walls.length) {
