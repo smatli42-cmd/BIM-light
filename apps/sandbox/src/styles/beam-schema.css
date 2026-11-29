@@ -1,37 +1,69 @@
-/* Schéma krovu v panelu nástroje Trám (K3): jen tokeny motivu – světlý i tmavý. */
+/* Obrázky krovu (K3 bod 5): technická izometrie, jen tokeny motivu – světlý i tmavý. */
 .beam-schema {
+  display: grid;
+  gap: 0.3rem;
+}
+.beam-picture {
   width: 100%;
   height: auto;
-  max-height: 14rem;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
+}
+.beam-picture.bp-overall {
+  max-height: 11rem;
   cursor: pointer;
 }
-.beam-schema line {
-  stroke-linecap: round;
+.beam-picture.bp-detail {
+  max-height: 8rem;
 }
-.beam-schema .bs-member {
-  stroke: var(--muted);
+.bp-role {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: center;
+}
+.bp-caption {
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.beam-picture .bp-face {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 0.06;
+  stroke-linejoin: round;
+}
+.beam-picture .bp-cap {
+  stroke: var(--ink);
   stroke-width: 0.06;
 }
-.beam-schema .bs-member.bs-on {
+.beam-picture .bp-hatch {
+  stroke: var(--muted);
+  stroke-width: 0.05;
+}
+.beam-picture .bp-wall .bp-face {
+  fill: var(--bg);
+  stroke: var(--muted);
+}
+.beam-picture .bp-on .bp-face {
+  fill: var(--accent-soft);
   stroke: var(--accent);
-  stroke-width: 0.12;
+  stroke-width: 0.09;
 }
-.beam-schema .bs-hit {
-  stroke: transparent;
-  stroke-width: 0.5;
+.beam-picture .bp-on .bp-cap {
+  stroke: var(--accent);
 }
-.beam-schema g:hover + g .bs-hit,
-.beam-schema g:hover .bs-hit {
-  stroke: var(--accent-ring);
+.beam-picture.bp-overall g:hover .bp-face {
+  stroke: var(--accent);
 }
-.beam-schema .bs-label {
-  fill: var(--ink);
-  font-size: 0.5px;
+.beam-picture .bp-dim line {
+  stroke: var(--aux);
+  stroke-width: 0.05;
 }
-.beam-schema .bs-label.bs-on {
-  fill: var(--accent);
-  font-weight: 600;
+.beam-picture .bp-dim circle {
+  fill: var(--aux);
+}
+.beam-picture .bp-dim text {
+  fill: var(--aux);
+  font-size: 1.1px;
 }

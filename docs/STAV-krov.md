@@ -26,8 +26,13 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 - **Kóty k trámům:** v půdorysu odkaz obrysu `beam` (hrany 0–3 boky a čela, 4 osa; body rohy a konce osy,
   `beam/dim-points.ts`), nástroj Kóta je najde; v řezu horní / spodní hrana a osa (`edge: axis`), boky
   a osa (`side: axis`) – vše asociativní, zámek kóty posun odmítne.
-- **Schéma krovu** (`ui/beam-schema/BeamSchema.tsx`) nahoře v info boxu nástroje Trám: izometrie stojaté
-  stolice s popisky, aktivní role zvýrazněná, klik přepne roli (a metodu podle role).
+- **Obrázky krovu** (`ui/beam-schema/`, upřesnění uživatele 2026-11-29 – „hezky“ jako průvodce střech):
+  technická izometrie z hranolů kreslená v kódu (`iso.ts` vlastní rovnoběžné promítání, viditelné stěny,
+  zakrývání vyplněním barvou papíru, šrafovaná čela; `pictures.ts` hranoly; `BeamPicture.tsx`). V info boxu
+  nástroje Trám celkové schéma krovu (klik na prvek přepne roli a metodu) a pod ním obrázek aktivního prvku
+  v kontextu s kótami šířky a výšky průřezu (krokev na pozednici a vaznici, pozednice na zdi, vaznice se
+  sloupkem a pásky, párové kleštiny, výměny mezi krokvemi, nárožní krokev s námětky). Stejné obrázky má okno
+  průvodce generátoru u každé záložky. Barvy jen tokeny motivu (světlý i tmavý ověřen).
 - **Knihovna profilů** (`beam/profile.ts`, migrace 50 → 51): typ trámu má `profile` – obdélník, jekl
   (`rhs` t), I (`ipe` tw, tf), U (`u` tw, tf), L (`l` t); průřez = konvexní části → řez a půdorys jako
   sjednocení (jekl s dírou), 3D z těles částí, objem a **hmotnost** (dřevo 420, ocel 7850 kg/m³) v `beam.list`
@@ -228,8 +233,11 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
   tabulková 2009). Hustota z kategorie materiálu (Dřevo 420, Kov 7850). Nová šrafa se nepřidala (katalog šraf je
   pevný dokument) – ocel má šrafu Kovy, vyčernění je pravidlo kresby. Výběr, přichytávání a spoje
   pracují s obalovým kvádrem profilu.
-- **K3 – schéma:** pevný obrázek stojaté stolice (ne z modelu); nárožní / úžlabní krokev a obecný trám ve
-  schématu nejsou (volba role v seznamu pod ním).
+- **K3 – obrázky krovu:** celkové schéma je pevná stojatá stolice (ne z modelu); nárožní / úžlabní krokev
+  a obecný trám v něm nejsou (mají jen obrázek v kontextu). Úžlabní krokev zatím kreslí stejný obrázek jako
+  nárožní, okapová vaznice obrázek pozednice (osedlání se nemodeluje). V průvodci generátoru zůstalo
+  parametrické schéma (počet krokví, výška kleštin, kóta) a obrázek prvku je přidaný pod pole záložky.
+  Zakrývání po stěnách (malířův algoritmus) – u složitějších scén může být drobná chyba překrytí.
 
 - **Pozednice na koruně zdi (2026-11-28, hlášení uživatele):** stěna připojená ke střeše končí pod
   pozednicí (obecné pravidlo v jádře, platí i pro ruční krov) – podrobně v `docs/STAV-strechy.md`.

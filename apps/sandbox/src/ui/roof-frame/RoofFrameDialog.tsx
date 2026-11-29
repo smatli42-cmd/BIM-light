@@ -8,6 +8,7 @@ import {
   findRoof,
   frameOfRoof,
   roofGeometry,
+  type BeamRole,
   type FramePart,
   type Model,
   type Roof,
@@ -18,6 +19,17 @@ import type { Session } from '../../session/session.ts';
 import { useSession } from '../use-session.ts';
 import { FrameFields, type SetField } from './FrameFields.tsx';
 import { FrameSchematic, type SchematicRoof } from './FrameSchematic.tsx';
+import { BeamPicture } from '../beam-schema/BeamPicture.tsx';
+import { picture } from '../beam-schema/pictures.ts';
+
+/** Obrázek prvku k záložce průvodce (K3 bod 5 – stejné obrázky jako v panelu nástroje Trám). */
+const TAB_PICTURE: Record<FramePart, BeamRole> = {
+  rafters: 'rafter',
+  collars: 'collar',
+  purlins: 'purlin',
+  trimmers: 'trimmer',
+  hips: 'hip',
+};
 import { closeFrameDialog, frameDialogRoof } from '../../session/frame-dialog.ts';
 
 interface Preview {
@@ -147,6 +159,15 @@ function Body({ s, roof }: { s: Session; roof: Roof }) {
           {tab === 'trimmers' && (
             <p class="muted">Výměny přijdou s otvory ve střeše (komín, střešní okno, vikýř).</p>
           )}
+          <BeamPicture
+            prisms={picture(TAB_PICTURE[tab])}
+            active={[TAB_PICTURE[tab]]}
+            dims
+            label="Prvek krovu v kontextu"
+            testid="frame-picture"
+            class="bp-detail"
+            view={{ az: 125, el: 28 }}
+          />
         </div>
         <FrameSchematic roof={schematicOf(s.model, roof, draft)} settings={draft} part={tab} />
       </div>

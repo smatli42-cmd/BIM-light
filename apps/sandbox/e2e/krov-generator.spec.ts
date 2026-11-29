@@ -45,6 +45,8 @@ test('S4b: střecha → Vytvořit krov… → průvodce se záložkami a schéma
   const dlg = page.getByTestId('frame-dialog');
   await expect(dlg).toBeVisible();
   await expect(dlg.getByTestId('frame-schematic')).toHaveAttribute('data-part', 'rafters');
+  // K3 bod 5: obrázek prvku v kontextu (stejný jako v panelu nástroje Trám).
+  await expect(dlg.getByTestId('frame-picture')).toBeVisible();
   await expect(dlg.getByTestId('frame-rafterTypeId')).not.toHaveValue('');
   await dlg.getByTestId('frame-spacing').fill('1000');
   await dlg.getByTestId('frame-spacing').press('Enter');
