@@ -26,6 +26,7 @@ import { Tabs3D } from './Tabs3D.tsx';
 import { TempFrame } from '../ui/TempFrame.tsx';
 import { editedSolids, revealSolids, unhiddenView } from './reveal.ts';
 import { tab3D } from './tab-3d.ts';
+import { editKey } from '../interaction/keyboard.ts';
 import './view3d.css';
 
 /** Hlavička 3D okna: název a tlačítka zobrazení. */
@@ -90,10 +91,18 @@ function useCameraUi(s: Session, viewer: Viewer | null): CameraUi {
     setWalking(true);
   };
   useEffect(() => {
+    const keyInfo = (e: KeyboardEvent) => ({
+      key: e.key,
+      shift: e.shiftKey,
+      ctrl: e.ctrlKey || e.metaKey,
+      alt: e.altKey,
+    });
     const onKey = (e: KeyboardEvent) => {
       // Tab ve 3D: předvýběr kandidátů pod kurzorem (skupiny-rozbor 19).
       const field = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
       if (e.key === 'Tab' && is3DFocused(s) && !field && tab3D(s)) return (e.preventDefault(), s.changed());
+      // 3D místo jediného okna: půdorys klávesy nepřijímá, Del / Backspace / Ctrl+Z zpracuje 3D okno samo.
+      if (view3d(s).solo && is3DFocused(s) && !field && editKey(s, keyInfo(e))) return e.preventDefault();
       if (e.key !== 'F3' || !e.shiftKey) return;
       e.preventDefault();
       toggleWalk();

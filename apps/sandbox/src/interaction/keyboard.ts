@@ -123,6 +123,19 @@ const ARROWS: Readonly<Record<string, Vec2>> = {
 const groupKeys = (s: Session, k: KeyInfo): boolean =>
   k.alt && !k.ctrl && k.key.toLowerCase() === 'g' && toggleSuspend(s);
 
+/**
+ * Klávesy úprav, které platí i ve 3D okně místo jediného půdorysu (připomínka uživatele 2026-11-29: Del ve 3D
+ * nesmazal střechu): Del / Backspace smaže výběr (v režimu úprav skupiny vyloučí prvek), Ctrl+Z / Ctrl+Y.
+ */
+export function editKey(s: Session, k: KeyInfo): boolean {
+  const lower = k.key.toLowerCase();
+  if (k.ctrl && !k.alt && (lower === 'z' || lower === 'y')) return ctrlKey(s, k.shift ? 'y' : lower);
+  if (k.key !== 'Delete' && k.key !== 'Backspace') return false;
+  if (excludeSelected(s)) return true;
+  if (!s.selection.empty) s.run('selection.delete', s.selection.deleteParams());
+  return true;
+}
+
 /** Zpracuje klávesu; vrací true, když ji použil (prohlížeč pak nedělá nic svého). */
 export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.key === 'Escape') {
