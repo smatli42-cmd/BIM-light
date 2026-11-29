@@ -24,9 +24,13 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
   (`session/member-pick.ts`: pásek sloupek → vaznice, kleština a výměna krokve, vršek sloupku vaznice).
   **Oprava výběru:** klik do průřezu sloupku pod vaznicí vybere sloupek i mimo jeho střed (dřív rozhodovala
   bližší osa vaznice – `beam/pick.ts`).
-- **3D okno:** metody pásek, párová kleština a výměna mají rovinu `3d` (`beam-place-defaults.ts`), klik ve 3D
-  s nástrojem Trám (`view3d/beam-3d.ts`, bod zásahu `pick-hits.ts` – strana pásku podle místa kliku na vaznici,
-  místo výměny), Esc zruší první klik, nápověda ve stavovém řádku; ostatní metody jsou ve 3D zašedlé.
+- **3D okno** (doplnění uživatele: „ve 3D i jiné prvky, u kterých se kliká na prvky krovu“): rovinu `3d`
+  (`beam-place-defaults.ts`) mají všechny metody, jejichž vstupem jsou kliky na prvky – **pozednice na zeď**
+  (klik na zeď), **sloupek** (klik na místo – na trámu se bod přichytí pod jeho osu – a klik na prvek nad ním,
+  nebo vršek výškou), **pásek** (sloupek, vaznice; strana podle místa kliku), **párová kleština** (dvě krokve),
+  **výměna** (dvě krokve, místo prvního kliku), **krokev do střechy** (klik do plochy střechy). Bez 3D zůstaly
+  „dva body“ a „průřez kliknutím“ (potřebují přichytávání v rovině). `view3d/beam-3d.ts`, bod zásahu
+  `pick-hits.ts`; Esc zruší první klik, nápověda ve stavovém řádku, výchozí metoda ve 3D podle role.
 - **Kóty řídí polohu trámů:** v půdorysu klik na číslo kóty k trámu posune vybraný trám (dřív se výběr trámů
   nepočítal a posun obcházel `beam.move` – teď ruší umístění a zamyká trám generátoru); v okně řezu klik na číslo
   kóty otevře pole hodnoty, `sectionDim.setValue` posune trám svisle (svislá kóta) nebo po výkrese (vodorovná),
@@ -269,8 +273,8 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
 ## Rozhodl Code (k potvrzení)
 
 - **Připomínky ke krovu (2026-11-29):** pásek se zadává dál úhlem + vzdáleností spoje (délka pásku je
-  výsledek, ukazuje ji Osa → Délka); zadání délkou zatím ne. Ve 3D jdou jen metody klikem na prvky (pásek,
-  kleština, výměna) – sloupek bodem a dva body potřebují přichytávání ve 3D, které zatím není. Výška kleštiny
+  výsledek, ukazuje ji Osa → Délka); zadání délkou zatím ne. Ve 3D jdou všechny metody klikem na prvky; dva body a průřez
+  ne (přichytávání ve 3D zatím není) – sloupek ve 3D bere bod pod osou kliknutého trámu, jinak bod zásahu. Výška kleštiny
   ve 3D = „Výška začátku“ z info boxu jako v půdorysu. Ruční posun pásku (tažení, kóta k pásku) jeho umístění
   zruší (jako u pozednice); změna parametrů v info boxu ho vrátí. Číslem kóty v řezu jde zatím hýbat jen
   trámy (stěny a desky mají své úchopy); výšková kóta (praporek) číslo nemění. Klik na sloupek pod vaznicí

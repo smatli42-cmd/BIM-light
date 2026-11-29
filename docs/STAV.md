@@ -12,7 +12,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 - Hotový pásek a kleština jdou upravit (info box, `beam.setBrace` / `beam.setCollar`) a sledují sloupek, vaznici,
   krokve; „Vzdálenost spoje s vaznicí od osy sloupku“ s náhledem a kótou; Tab mezi prvky pod kurzorem v nástroji
-  Trám (půdorys, řez, 3D), sloupek pod vaznicí jde vybrat; pásek, kleština a výměna klikem ve 3D; číslo kóty
+  Trám (půdorys, řez, 3D), sloupek pod vaznicí jde vybrat; ve 3D všechny metody klikem na prvky (pozednice, sloupek, pásek, kleština, výměna, krokev); číslo kóty
   v půdorysu i v řezu posune trám (`sectionDim.setValue`).
 
 ### Krov podle schématu uživatele – stojatá stolice se 2 vaznicemi (2026-11-29) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-schema`

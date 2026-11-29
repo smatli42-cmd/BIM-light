@@ -7,9 +7,6 @@ import { beamDefaults, beamTypeOfDefaults } from './beam-defaults.ts';
 import { beamPlaceDefaults, type BeamMethod } from './beam-place-defaults.ts';
 import type { Session } from './session.ts';
 
-/** Metody, které se zadávají dvěma kliky na prvky (jdou i ve 3D). */
-export const MEMBER_METHODS: readonly BeamMethod[] = ['brace', 'collar', 'trimmer'];
-
 const PREFER: Partial<Record<BeamMethod, [BeamRole[], BeamRole[]]>> = {
   brace: [['post'], ['purlin']],
   collar: [

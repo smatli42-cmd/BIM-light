@@ -75,7 +75,7 @@ test(`${P} / hotový pásek: změna vzdálenosti spoje v info boxu, posun sloupk
   expect(own.map((b) => b.end.x).sort((a, b) => a - b)).toEqual([2270, 3870]);
 });
 
-test(`${P} / 3D okno: pásek klikem na sloupek a vaznici, párová kleština na dvě krokve`, async ({ page }) => {
+test(`${P} / 3D okno: pásek, párová kleština a sloupek klikem na prvky`, async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=krov-pasky&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
@@ -100,4 +100,13 @@ test(`${P} / 3D okno: pásek klikem na sloupek a vaznici, párová kleština na 
     await page.mouse.click(p.x, p.y);
   }
   await expect.poll(async () => (await byRole(page, 'collar')).length).toBe(4);
+  // Sloupek ve 3D: klik na vaznici (bod pod její osou) a znovu na vaznici (vršek k ní).
+  await page.getByTestId('new-beam-role').selectOption('post');
+  const lower = all.find((x) => x.role === 'purlin' && x.start.y === 5000)!;
+  const q = (await hit(lower.id))!;
+  await page.mouse.click(q.x, q.y);
+  await page.mouse.click(q.x, q.y);
+  await expect.poll(async () => (await byRole(page, 'post')).length).toBe(7);
+  const added = (await byRole(page, 'post')).find((x) => !all.some((y) => y.id === x.id))!;
+  expect(added.start.y).toBe(5000);
 });

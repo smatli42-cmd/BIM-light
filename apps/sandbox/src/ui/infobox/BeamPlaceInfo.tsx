@@ -166,7 +166,7 @@ export function BeamPlaceSection({ s }: { s: Session }) {
   return (
     <Section
       title="Umístění"
-      info="Rovina zadání = okno, ve kterém kreslíš. Půdorys: pozednice na zeď, sloupek bodem, pásek mezi sloupkem a vaznicí, párová kleština, výměna mezi krokvemi, krokev do střechy, dva body s výškami. Okno řezu: tažení v rovině řezu, průřez kliknutím (vaznice kolmo k řezu), pásek klikem na sloupek a vaznici. 3D okno: pásek, párová kleština a výměna klikem na prvky. Překryté prvky: Tab vybere další pod kurzorem."
+      info="Rovina zadání = okno, ve kterém kreslíš. Půdorys: pozednice na zeď, sloupek bodem, pásek mezi sloupkem a vaznicí, párová kleština, výměna mezi krokvemi, krokev do střechy, dva body s výškami. Okno řezu: tažení v rovině řezu, průřez kliknutím (vaznice kolmo k řezu), pásek klikem na sloupek a vaznici. 3D okno: všechny metody klikem na prvky – pozednice na zeď, sloupek, pásek, párová kleština, výměna, krokev do střechy. Překryté prvky: Tab vybere další pod kurzorem."
       testid="beam-place"
     >
       <MethodSelect s={s} />

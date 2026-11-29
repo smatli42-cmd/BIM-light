@@ -3,7 +3,8 @@
 // nejde, je v info boxu zašedlá s vysvětlením. Výchozí metoda podle role a okna: v půdorysu pozednice na zeď,
 // sloupek bodem, pásek mezi sloupkem a vaznicí, párová kleština, výměna mezi krokvemi, krokev do střechy;
 // v řezu vaznice a pozednice průřezem (kolmo k řezu), ostatní tažením v rovině řezu. Ve 3D okně (připomínka
-// uživatele 2026-11-29) metody klikem na existující prvky – pásek, párová kleština, výměna. Stav rozhraní mimo model.
+// uživatele 2026-11-29) všechny metody klikem na existující prvky – pozednice na zeď, sloupek, pásek, párová
+// kleština, výměna, krokev do střechy (bez „dva body“ a průřezu, ty potřebují přichytávání v rovině). Stav rozhraní mimo model.
 import type { BeamRole, CrossPlace, WallPlateAlign } from '@bim-light/core';
 import { beamDefaults } from './beam-defaults.ts';
 import { is3DFocused } from '../view3d/state.ts';
@@ -24,18 +25,18 @@ export const BEAM_METHODS: Readonly<Record<BeamMethod, MethodDef>> = {
   line: {
     name: 'dva body (začátek, konec)',
     planes: ['plan', 'section'],
-    why: 've 3D jen metody klikem na prvky (pásek, kleština, výměna)',
+    why: 've 3D jen metody klikem na prvky (zeď, sloupek, pásek, kleština, výměna, krokev)',
   },
   cross: {
     name: 'průřez kliknutím (kolmo k řezu)',
     planes: ['section'],
     why: 'jen v okně řezu – v půdorysu se trám kreslí dvěma body',
   },
-  wall: { name: 'na zeď (koruna zdi)', planes: ['plan'], why: 'jen v půdorysu – klik na zeď' },
+  wall: { name: 'na zeď (koruna zdi)', planes: ['plan', '3d'], why: 'v půdorysu nebo ve 3D – klik na zeď' },
   post: {
     name: 'sloupek bodem',
-    planes: ['plan'],
-    why: 'jen v půdorysu – v řezu se sloupek táhne od stropu k vaznici',
+    planes: ['plan', '3d'],
+    why: 'v půdorysu nebo ve 3D – v řezu se sloupek táhne od stropu k vaznici',
   },
   brace: { name: 'pásek mezi sloupkem a vaznicí', planes: ['plan', 'section', '3d'], why: '' },
   collar: {
@@ -48,7 +49,11 @@ export const BEAM_METHODS: Readonly<Record<BeamMethod, MethodDef>> = {
     planes: ['plan', '3d'],
     why: 'v půdorysu nebo ve 3D – klik na dvě sousední krokve',
   },
-  rafter: { name: 'krokev klikem do střechy', planes: ['plan'], why: 'jen v půdorysu – klik do střechy' },
+  rafter: {
+    name: 'krokev klikem do střechy',
+    planes: ['plan', '3d'],
+    why: 'v půdorysu nebo ve 3D – klik do střechy',
+  },
 };
 export const BEAM_METHOD_LIST = Object.keys(BEAM_METHODS) as BeamMethod[];
 /** Zpětná kompatibilita: názvy metod. */
@@ -66,7 +71,14 @@ const BY_ROLE: Readonly<Record<BeamPlane, Partial<Record<BeamRole, BeamMethod>>>
     trimmer: 'trimmer',
   },
   section: { purlin: 'cross', wallplate: 'cross' },
-  '3d': { brace: 'brace', collar: 'collar', trimmer: 'trimmer' },
+  '3d': {
+    wallplate: 'wall',
+    post: 'post',
+    brace: 'brace',
+    collar: 'collar',
+    trimmer: 'trimmer',
+    rafter: 'rafter',
+  },
 };
 
 export interface BeamPlaceDefaults {

@@ -1,11 +1,11 @@
 // Tab ve 3D okně (skupiny-rozbor 19; jako v půdorysu a řezu): kandidáti pod kurzorem od nejbližšího – prvek
 // ve skupině nabídne nejdřív skupinu –, Tab posune předvýběr (kandidát ve stavovém řádku), klik ho vybere.
-// S nástrojem Trám (pásek, kleština, výměna ve 3D, připomínka uživatele 2026-11-29) jen trámy, přednost má
-// role, kterou krok čeká, a klik zvýrazněného kandidáta použije.
+// S nástrojem Trám (metody klikem na prvky ve 3D, připomínka uživatele 2026-11-29) jen prvky, které krok
+// čeká (přednost má jeho role), a klik zvýrazněného kandidáta použije.
 import type { Id } from '@bim-light/core';
 import { PickCycle } from '../session/pick-cycle.ts';
 import type { Session } from '../session/session.ts';
-import { beamCandidates3D } from './beam-3d.ts';
+import { candidates3D } from './beam-3d.ts';
 import { pickHits } from './pick-hits.ts';
 import type { Viewer } from './viewer.ts';
 
@@ -39,7 +39,7 @@ export function tab3D(s: Session): boolean {
   const t = of(s);
   if (!t.viewer || !t.at) return false;
   if (s.tool.id === 'beam') {
-    t.tool.update(beamCandidates3D(s, pickHits(t.viewer, t.at.x, t.at.y)));
+    t.tool.update(candidates3D(s, pickHits(t.viewer, t.at.x, t.at.y)));
     return t.tool.next();
   }
   t.cycle.update(t.viewer.pickAll(t.at.x, t.at.y));
