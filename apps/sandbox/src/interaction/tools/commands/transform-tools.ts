@@ -1,8 +1,10 @@
 // Otočit (R), Zrcadlit (F) (pravidla-interakce: Příkazy nad výběrem; základ 25: pohnou se vybrané stěny,
-// navazující se natáhnou, nic dalšího se nehýbe). Přesun a Kopie pro všechny prvky: move-copy-tools.ts.
+// navazující se natáhnou, nic dalšího se nehýbe). Celé skupiny přes group.transform (Skupiny prvků 4).
+// Přesun a Kopie pro všechny prvky: move-copy-tools.ts.
 import { add, angleOf, dot, mul, norm, rotate, sub, type Vec2 } from '@bim-light/core';
 import type { Overlay, PointerInfo } from '../../types.ts';
 import { PointCommand } from './base.ts';
+import { transformGroups } from '../../../session/groups.ts';
 
 const DEG = 180 / Math.PI;
 
@@ -41,8 +43,10 @@ export class RotateTool extends PointCommand {
   private apply(ctrl: boolean) {
     const center = this.points[0] as Vec2;
     const angleDeg = this.angle();
-    if (Math.abs(angleDeg) > 1e-6) {
-      if (this.s.options.copy || ctrl)
+    const copy = this.s.options.copy || ctrl;
+    const turn = Math.abs(angleDeg) > 1e-6;
+    if (turn && !transformGroups(this.s, { rotate: { center, angleDeg } }, copy)) {
+      if (copy)
         this.s.run('wall.copy', { wallIds: this.ids, transforms: [{ kind: 'rotate', center, angleDeg }] });
       else this.s.run('wall.rotate', { wallIds: this.ids, center, angleDeg });
     }
@@ -71,6 +75,7 @@ export class MirrorTool extends PointCommand {
   protected click(p: Vec2, info: PointerInfo) {
     const a = this.points[0];
     if (!a) return this.next(p);
+    if (transformGroups(this.s, { mirror: { a, b: p } }, !info.shift)) return this.s.setTool('select');
     if (this.openingIds.length) {
       this.s.run('opening.mirror', { openingIds: this.openingIds, a, b: p, copy: !info.shift });
       return this.s.setTool('select');

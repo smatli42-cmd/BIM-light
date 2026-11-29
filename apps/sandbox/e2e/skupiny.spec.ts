@@ -1,6 +1,6 @@
 // Skupiny prvků v prohlížeči (pravidla-interakce: Skupiny prvků [R, 2026-11-29]).
 import { expect, test } from '@playwright/test';
-import { clickAt, model, open, room, run, selection } from './helpers.ts';
+import { clickAt, model, moveTo, open, room, run, selection } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -84,5 +84,38 @@ test.describe('pravidla-interakce / skupiny', () => {
     await run(page, 'wall.setProperties', { wallIds: [bottom], status: 'existing' });
     await page.getByTestId('group-edit-cancel').click();
     expect((await model(page)).elements[bottom]?.status).toBe('new');
+  });
+
+  test('skupiny 4, 5 (fáze B): Kopie K celé skupiny – Samostatná z panelu, Otočit R s kopií = otočená instance', async ({
+    page,
+  }) => {
+    await grouped(page);
+    await page.keyboard.press('k');
+    await page.getByTestId('opt-group-independent').click();
+    await clickAt(page, 0, 0, 'Alt');
+    await moveTo(page, 800, -30);
+    await page.keyboard.type('6000');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    let m = await model(page);
+    expect(
+      Object.values(m.groupTypes)
+        .map((t) => t.name)
+        .sort(),
+    ).toEqual(['Plná vazba V1', 'Plná vazba V1-2']);
+    // Výchozí volba zůstane poslední použitá (Samostatná); přepnout na Propojenou a otočit kopii o 90°.
+    await clickAt(page, -150, 1500);
+    await page.keyboard.press('r');
+    await page.getByTestId('opt-group-linked').click();
+    await page.getByTestId('opt-copy').check();
+    await clickAt(page, 0, -3000, 'Alt');
+    await page.keyboard.type('0');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('90');
+    await page.keyboard.press('Enter');
+    m = await model(page);
+    const rotated = Object.values(m.groups).filter((g) => g.placement.rotationDeg === 90);
+    expect(rotated).toHaveLength(1);
+    expect(m.groupTypes[rotated[0]!.typeId]?.name).toBe('Plná vazba V1');
   });
 });

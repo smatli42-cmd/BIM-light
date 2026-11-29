@@ -5,6 +5,7 @@
 import { angleOf, rotate, sub, type Vec2, type WallTransform } from '@bim-light/core';
 import type { Overlay } from '../../types.ts';
 import { PointCommand } from './base.ts';
+import { groupCopyParam } from '../../../session/groups.ts';
 
 const DEG = 180 / Math.PI;
 
@@ -61,7 +62,13 @@ export class ArrayTool extends PointCommand {
     if (!base || !this.cur || this.s.options.arrayRadial) return null;
     const count = Math.max(2, Math.round(this.s.options.arrayCount)) - 1;
     const v = sub(this.cur, base);
-    return { ...this.sel, vector: { x: v.x, y: v.y, z: 0 }, count, mode: this.s.options.arrayMode };
+    return {
+      ...this.sel,
+      vector: { x: v.x, y: v.y, z: 0 },
+      count,
+      mode: this.s.options.arrayMode,
+      ...groupCopyParam(this.s),
+    };
   }
 
   /** Radiální pole umí jen stěny (wall.copy s otočením). */

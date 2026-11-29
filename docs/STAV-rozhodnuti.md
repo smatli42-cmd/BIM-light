@@ -6,7 +6,8 @@ oblastí jsou v jejich `docs/STAV-*.md`.
 
 - **Skupiny prvků (2026-11-29):** členství drží skupina (index „prvek → skupina“), název patří typu skupiny,
   přenos změny do propojených instancí nahradí jejich prvky kopiemi (kóty k nim se ztratí), posun všech prvků
-  o stejný vektor = posun instance; úprava prvku vybraného Tabem se přenese – osm bodů v `docs/STAV-skupiny.md`.
+  o stejný vektor = posun instance; úprava prvku vybraného Tabem se přenese; otočit / zrcadlit jen skupiny ze
+  stěn, nepřenositelná změna otočenou instanci odpojí – body 1–12 v `docs/STAV-skupiny.md`.
 
 - **Pozednice a volba Vršek (2026-11-28):** stěna připojená ke střeše končí pod vodorovným trámem, který na
   ní leží (podél stěny v celé tloušťce, napříč jen v šířce trámu); volba Vršek má „Ke střeše“ a jiná volba

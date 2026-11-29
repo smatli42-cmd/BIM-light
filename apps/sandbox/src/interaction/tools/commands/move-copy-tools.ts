@@ -2,10 +2,12 @@
 // základní bod → pomocná čára ke kurzoru (po 15°, rovnoběžně / kolmo k hranám, k úchytům i originálu) →
 // cíl klikem, nebo napsaná vzdálenost (Tab úhel) a Enter. V půdorysu z = 0. Kopie: režim zůstane, každý
 // další klik / číslo = další kopie (od originálu, nebo od poslední kopie – volba v panelu), Esc končí.
-// Každá operace = jeden příkaz selection.move / selection.copy (jeden krok Undo).
+// Každá operace = jeden příkaz selection.move / selection.copy (jeden krok Undo). Celé skupiny se kopírují
+// jako nové instance (Propojená / Samostatná podle volby v panelu).
 import { sub, type Vec2 } from '@bim-light/core';
 import type { Overlay } from '../../types.ts';
 import { PointCommand } from './base.ts';
+import { groupCopyParam } from '../../../session/groups.ts';
 
 export class MoveTool extends PointCommand {
   readonly id: 'move' | 'copy' = 'move';
@@ -39,8 +41,12 @@ export class MoveTool extends PointCommand {
     const from = this.from();
     if (!this.points[0] || !from || !this.cur) return {};
     const v = this.vector(this.cur);
-    const previewModel =
-      Math.hypot(v.x, v.y) > 0.5 ? this.s.editor.preview(this.command(), { ...this.sel, vector: v }) : null;
+    const params = {
+      ...this.sel,
+      vector: v,
+      ...(this.command() === 'selection.copy' && groupCopyParam(this.s)),
+    };
+    const previewModel = Math.hypot(v.x, v.y) > 0.5 ? this.s.editor.preview(this.command(), params) : null;
     return { previewModel, lines: [[from, this.cur]] };
   }
 }
@@ -66,7 +72,8 @@ export class CopyTool extends MoveTool {
 
   protected override click(p: Vec2) {
     if (!this.points[0]) return this.next(p);
-    if (!this.s.run('selection.copy', { ...this.sel, vector: this.vector(p) }).ok) return;
+    if (!this.s.run('selection.copy', { ...this.sel, vector: this.vector(p), ...groupCopyParam(this.s) }).ok)
+      return;
     this.copies++;
     this.lastPoint = p;
     this.s.typed.len = '';

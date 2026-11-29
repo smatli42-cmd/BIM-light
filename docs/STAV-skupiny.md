@@ -1,6 +1,6 @@
 # Skupiny prvků (K2) – stav
 
-Zadání: úkol K2 koordinátora 2026-11-29, pravidla v `docs/pravidla-interakce-bim-light.md` › Skupiny prvků
+Zadání: úkol K2 koordinátora 2026-11-29 (fáze A i B hotové), pravidla v `docs/pravidla-interakce-bim-light.md` › Skupiny prvků
 [R, 2026-11-29]. Scéna `?ukazka=skupiny`, ve `?ukazka=dum` jsou nárožní krokve skupina „Nároží N1“.
 
 ## Hotovo – fáze A (2026-11-29)
@@ -48,13 +48,35 @@ Zadání: úkol K2 koordinátora 2026-11-29, pravidla v `docs/pravidla-interakce
 7. Počátek skupiny = střed obálky prvků (pro otáčení ve fázi B).
 8. Seskupit skupinu, která už je celá jedna skupina, je odmítnuto; prvek jiné skupiny do skupiny přidat nejde.
 
-## Otevřené – fáze B (čeká na K1)
+## Hotovo – fáze B (2026-11-29, po K1)
 
-- Přesun (M), kopie (K), vícenásobná kopie, pole (P), otočení (R), zrcadlení (F) celé skupiny přes službu
-  K1 (vektor 3D) a volba Propojená / Samostatná v jejich info boxu. Teď: kopie / pole jen posunem z info boxu
-  Skupina (`group.copy`); tažení vybrané skupiny posouvá jen stěny jako dosud.
-- Zapojení: `GroupContentCopier` v `core/src/group/copy.ts` je místo pro službu K1 (dnes výchozí
-  `copyByVector` přes `selection.copyArray`); otočení / zrcadlení umístění v `group/follow.ts` (`propagate`,
-  `withPlacementShift`) – dnes jen posun.
-- Kopie kót, místností a samostatných otvorů ve skupině.
+- **Kopie přes službu K1:** obsah skupiny se kopíruje `copySelection` (všechny druhy: stěny s otvory,
+  desky, střechy, trámy, otvory v deskách, místnosti, elektro, kóty přepojené na kopie). Přenos do
+  propojených instancí i `group.copy` jdou touto cestou; kopie nese i kóty a místnosti skupiny.
+- **M / K / P nad skupinou:** `selection.move` posune celou skupinu (změní se jen její umístění);
+  `selection.copy` a `selection.copyArray` mají `groups: linked | independent` – každá celá vybraná skupina
+  dostane pro každou kopii novou instanci (Propojená = stejný typ, Samostatná = „V1-2“). Panel Volby příkazu
+  ukazuje Propojená / Samostatná, když jsou vybrané skupiny; výchozí = poslední použitá.
+- **R / F nad skupinou:** `group.transform` (rotate střed + úhel, mirror osa a–b, copy, linked). Umístění
+  instance je shodnost (otočení, zrcadlení, posun – `group/placement.ts`); propojená otočená / zrcadlená
+  instance převezme změnu obsahu otočeně. Nástroj Otočit (volba Otočit kopii / Ctrl = kopie) a Zrcadlit
+  (kopie; Shift = na místě) volají pro vybrané skupiny tento příkaz.
+- Smazání: `selection.delete` i `group.delete` (všechny druhy, i elektro).
+- Testy: `group/transform.test.ts`, AI krok ve `scenario-groups.test.ts`, e2e `skupiny.spec.ts` (K se
+  Samostatnou, R s kopií), scéna `?ukazka=skupiny` (stěnová skupina „Kout K1“ a její otočená propojená kopie).
+
+## Rozhodl Code (k potvrzení) – fáze B
+
+9. Otočit a zrcadlit jde zatím jen skupinu ze stěn (s otvory) – služba K1 otáčí a zrcadlí jen stěny. Jiné
+   prvky ve skupině = hláška; přesun a kopie posunem jdou se vším.
+10. Otočení / zrcadlení na místě nahradí prvky skupiny otočenými kopiemi (nová id, napojení na stěny mimo
+    skupinu se obnoví automatickým napojením).
+11. Když se do otočené propojené instance nedá přenést změna (přibyl trám), instance se sama odpojí
+    (nový typ „V1-n“) – nic se nerozbije, propojení se jen ztratí.
+12. Kopie bez volby `groups` (AI, starší volání) = Propojená (jako Revit: kopie skupiny je instance typu).
+
+## Otevřené
+
+- Otáčení a zrcadlení desek, střech a trámů (rozšíření služby K1) – pak i u skupin s nimi.
 - 3D okno: klik vybere jen prvek (výběr skupiny v 3D nedoplněn).
+- Radiální pole skupin (dnes radiální pole jen stěn mimo skupiny).

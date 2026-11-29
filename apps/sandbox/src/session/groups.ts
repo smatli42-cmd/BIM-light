@@ -161,3 +161,23 @@ export function editedIds(s: Session): ReadonlySet<Id> | null {
   for (const o of Object.values(s.model.openings)) if (ids.has(o.hostId)) ids.add(o.id);
   return ids;
 }
+
+/** Parametr `groups` pro selection.copy / copyArray podle poslední volby Propojená / Samostatná. */
+export function groupCopyParam(s: Session): { groups?: 'linked' | 'independent' } {
+  if (!selectedGroups(s).length) return {};
+  return { groups: groupUi(s).linked ? 'linked' : 'independent' };
+}
+
+/** Otočení / zrcadlení vybraných celých skupin (R, F) přes group.transform; false = ve výběru nejsou. */
+export function transformGroups(
+  s: Session,
+  t:
+    | { rotate: { center: { x: number; y: number }; angleDeg: number } }
+    | { mirror: { a: { x: number; y: number }; b: { x: number; y: number } } },
+  copy: boolean,
+): boolean {
+  const groupIds = selectedGroups(s);
+  if (!groupIds.length) return false;
+  s.run('group.transform', { groupIds, ...t, copy, linked: groupUi(s).linked });
+  return true;
+}

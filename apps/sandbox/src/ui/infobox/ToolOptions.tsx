@@ -1,5 +1,6 @@
 // Volby nástrojů v info boxu (koncepce rozhraní, část 2 D): metoda výběru a mřížka u nástroje Výběr,
 // kopie a pole u příkazů nad výběrem.
+import { GroupCopyChoice } from './GroupCopyChoice.tsx';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 
@@ -87,6 +88,7 @@ export function CommandOptions({ s }: { s: Session }) {
   const set = (fn: () => void) => (fn(), s.changed());
   return (
     <Section title="Volby příkazu">
+      <GroupCopyChoice s={s} />
       <Check
         label="Otočit kopii"
         testid="opt-copy"
