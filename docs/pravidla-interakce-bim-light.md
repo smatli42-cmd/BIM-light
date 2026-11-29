@@ -31,9 +31,30 @@ Platí v celém programu pro každý prvek a pro každý způsob změny (tažen�
 13. **Skupina anotací (základ 28):** každá kóta patří podlaží a má skupinu anotací (např. studie / DSP a PPS / PPS); nová kóta jde do aktivní skupiny. **Skupina anotací (vrstva, viditelnost podle stylu) a skupina zarovnání (pravidlo 4, hýbou se spolu) jsou dvě různé věci.** Zarovnání kót a úhlové kóty jsou uložené jako vlastnost kóty v modelu (základy 1, 4).
 
 ## Výběr [R-standard, 2026-11-23]
-- Klik = jedna stěna, Shift+klik přidá/ubere, tažení z prázdného místa = rámeček (stěny i kóty; zleva doprava jen celé, zprava doleva i protnuté), Ctrl+A vše, Esc zruší, Del smaže vybrané.
+- Klik = jedna stěna, Shift+klik i Ctrl+klik přidá/ubere [2026-11-29], tažení z prázdného místa = rámeček (stěny i kóty; zleva doprava jen celé, zprava doleva i protnuté), Ctrl+A vše, Esc zruší, Del smaže vybrané.
 - Při více vybraných se dočasné kóty nezobrazují; typ, tloušťka a strana v panelu platí pro všechny vybrané stěny.
 - Tab střídá překrývající se stěny pod kurzorem. Pravé tlačítko na stěně: nabídka (Vybrat stejný typ, Přesunout, Kopírovat, Otočit, Zrcadlit, Pole, Smazat).
+- Prvek ve skupině: klik vybere celou skupinu, Tab (nebo dvojklik) jen prvek pod kurzorem – viz Skupiny prvků.
+
+## Skupiny prvků [R, 2026-11-29]
+Platí pro všechny druhy prvků (stěny, desky, střechy, trámy krovu, otvory, místnosti, kóty) i pro skupinu ve skupině.
+Skupina i typ skupiny jsou záznamy v modelu; prvek ví, ve které skupině je; propojená instance = odkaz na typ
+skupiny + umístění (posun, otočení, zrcadlení).
+1. **Výběr:** Shift+klik i Ctrl+klik přidá / ubere prvek (u skupiny celou skupinu), rámeček jako dosud.
+2. **Seskupit:** Ctrl+G nebo pravé tlačítko → Seskupit; zadá se název (např. „Plná vazba V1“), přejmenovat jde
+   v info boxu. Ctrl+Shift+G skupinu zruší, prvky zůstanou.
+3. **Klik** na prvek ve skupině vybere celou skupinu; **Tab** (nebo dvojklik) vybere jen jeden prvek uvnitř.
+   Kóty a přichytávání fungují na prvky uvnitř skupiny.
+4. Přesun, kopie, vícenásobná kopie, pole, otočení, zrcadlení a smazání fungují na celou skupinu (služba K1).
+5. **Kopie skupiny:** volba Propojená / Samostatná (výchozí = poslední použitá).
+   - Propojená sdílí s originálem typ skupiny; úprava obsahu jedné instance se projeví ve všech. „Odpojit“
+     udělá z instance samostatnou skupinu.
+   - Samostatná = nezávislá skupina se stejným obsahem, název s pořadovým číslem (V1-2, V1-3…).
+6. **Upravit skupinu:** ostatní prvky ztlumené, přidat / odebrat prvek, Hotovo / Zrušit; celá úprava = jeden
+   krok Undo.
+7. Prvky ve skupině si nechávají vlastní stav (stávající / bourání / nový), zámek generátoru i typ; ve výkazech
+   a kusovníku se počítají jednotlivě.
+8. **IFC:** IfcGroup + IfcRelAssignsToGroup.
 
 ## Příkazy nad výběrem a úpravy (prototyp v8)
 Lišta vlevo + klávesy: Přesun **M**, Kopie **K**, Otočit **R**, Zrcadlit **F** (Shift+klik původní stěny nahradí), Pole **P**, Zarovnat **L**, Do rohu **T**, Prodloužit **Shift+E**, Oříznout **Shift+T**, Rozdělit **X**, Obdélník **B**, Úhel **U**. Základní bod se přichytává, vzdálenost/úhel/rozměry lze psát a potvrdit Enterem. Ctrl+C / Ctrl+V / Ctrl+D, šipky posouvají výběr (10 mm, Shift 100, Ctrl 1000). Pohled: Home, Z, tlačítka Výběr / Okno.
