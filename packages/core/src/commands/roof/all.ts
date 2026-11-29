@@ -1,6 +1,7 @@
 // Příkazy střech (rozhodnutí 11, S1 a S2) pro registr jádra.
 import { roofCreate } from './create.ts';
 import { roofMove, roofSetEdge, roofUpdate } from './edit.ts';
+import { roofSetStorey } from './storey.ts';
 import {
   roofTypeAddLayer,
   roofTypeDelete,
@@ -17,6 +18,7 @@ export const ROOF_COMMANDS = [
   roofSetEdge,
   roofUpdate,
   roofMove,
+  roofSetStorey,
   roofMoveVertex,
   roofMoveEdge,
   roofSetOutline,

@@ -17,6 +17,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
 import { RoofEdges } from './RoofEdges.tsx';
+import { RoofStorey } from './RoofStorey.tsx';
 import { RoofFrameSection } from '../roof-frame/RoofFrameSection.tsx';
 
 const CUT_LABEL: Record<EaveCut, string> = {
@@ -78,6 +79,7 @@ function GeometrySection({ s, roof, update }: { s: Session; roof: Roof; update: 
   const cuts = EAVE_CUTS.map((c): [string, string] => [c, CUT_LABEL[c]]);
   return (
     <Section title="Geometrie" info="Referenční čára = spodní líc nosné vrstvy (krokví) v obrysu střechy.">
+      <RoofStorey s={s} roof={roof} />
       <Num
         label={new Set(slopes).size > 1 ? 'Sklon (°, všechny hrany; teď různé)' : 'Sklon (°, všechny hrany)'}
         testid="roof-slope"

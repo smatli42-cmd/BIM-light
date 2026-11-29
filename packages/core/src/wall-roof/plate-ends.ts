@@ -56,11 +56,12 @@ export interface PlateEnd {
 /**
  * Konec trámu `to` (osa od `from`) zastavený o vnitřní líc vyšší navazující stěny: konec leží v tloušťce
  * stěny (mezi líci nebo na vzdáleném líci), stěna je napříč, spodek pod `zBottom` a vršek v místě nad ním
- * (mm nad ±0). `overhang` = o kolik trám vnikne za líc do zdi.
+ * (mm nad ±0). `overhang` = o kolik trám vnikne za líc do zdi. `storeyId` null = stěny všech podlaží (krov
+ * střechy: zdi pod ní mohou patřit nižšímu podlaží než střecha, rozhoduje jen výška).
  */
 export function plateEnd(
   model: Model,
-  storeyId: Id,
+  storeyId: Id | null,
   from: Vec2,
   to: Vec2,
   zBottom: number,
@@ -71,7 +72,7 @@ export function plateEnd(
   const d = norm(sub(to, from));
   let best: { t: number; wallId: Id } | null = null;
   for (const w of allWalls(model)) {
-    if (w.storeyId !== storeyId || w.variant.kind !== 'main') continue;
+    if ((storeyId && w.storeyId !== storeyId) || w.variant.kind !== 'main') continue;
     const c = crossing(model, w, from, d);
     if (!c || c.near <= 1 || c.near > len + 1 || c.far < len - 1) continue;
     const q = { x: from.x + d.x * c.near, y: from.y + d.y * c.near };

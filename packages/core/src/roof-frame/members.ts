@@ -33,7 +33,8 @@ function wallplates(ctx: FrameCtx): MemberSpec[] {
     const [a, b] = [shift(e.a, z(e.a)), shift(e.b, z(e.b))];
     const bottom = Math.min(a.z, b.z) - section(ctx, s.wallplateTypeId).height;
     const over = s.wallplateOverhang ?? 0;
-    const sid = ctx.roof.storeyId;
+    // Zdi pod střechou mohou patřit jinému podlaží než střecha (podkroví) – rozhoduje výška (plate-ends).
+    const sid = null;
     const pa = plateEnd(ctx.model, sid, b, a, bottom, over).point;
     const pb = plateEnd(ctx.model, sid, a, b, bottom, over).point;
     out.push({

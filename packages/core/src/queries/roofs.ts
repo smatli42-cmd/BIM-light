@@ -21,6 +21,8 @@ function summary(m: Model, r: Roof) {
   return {
     id: r.id,
     storeyId: r.storeyId,
+    /** Domovské podlaží (změna příkazem roof.setStorey). */
+    storeyName: m.storeys[r.storeyId]?.name ?? '',
     typeId: r.typeId,
     typeName: m.roofTypes[r.typeId]?.name ?? '',
     status: r.status,
@@ -47,7 +49,7 @@ export const roofList = defineQuery<{ storeyId?: string }, unknown>({
   name: 'roof.list',
   label: 'Střechy',
   description:
-    'Střechy: obrys referenční čáry (mm), hrany (kind slope / gable, sklon °, přesah mm), výška referenční ' +
+    'Střechy: domovské podlaží (storeyId, storeyName; změna roof.setStorey), obrys referenční čáry (mm), hrany (kind slope / gable, sklon °, přesah mm), výška referenční ' +
     'čáry nad podlažím (refOffset) i absolutně (refLevel), nejnižší okap eaveLevel a hřeben ridgeLevel ' +
     '(absolutní mm), úhel řezu okapu, tloušťka skladby kolmo k rovině, počet rovin a plocha (m²).',
   group: 'Střecha',
