@@ -15,8 +15,10 @@ import { PRIORITY_SCENES } from './scenes-priority.ts';
 import { CONFIRMED_SCENES } from './scenes-potvrzeni.ts';
 import { KROV_HIDE_VIEW, KROV_SCENES } from './scenes-krov.ts';
 import { KROV_GENERATOR, ROOF_WALLPLATE } from './scenes-krov-gen.ts';
+import { MOVE_COPY_SCENE } from './scenes-presun.ts';
 
 export const SCENES: readonly Sample[] = [
+  MOVE_COPY_SCENE,
   KROV_HIDE_VIEW,
   ROOF_WALLPLATE,
   KROV_GENERATOR,

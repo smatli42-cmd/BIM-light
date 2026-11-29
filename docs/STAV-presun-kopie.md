@@ -1,0 +1,58 @@
+# Stav – přesun a kopie s pomocnou čarou pro všechny prvky (K1, 2026-11-29)
+
+Zadání: `docs/pravidla-interakce-bim-light.md`, sekce „Přesun a kopie s pomocnou čarou – pro všechny prvky
+[R, 2026-11-29]“ (body 1–8). Scéna `?ukazka=presun-kopie`.
+
+## Hotovo
+
+- **Oprava (hlášení uživatele):** přesun, kopie a pole přichytávají základní i cílový bod i k vybraným prvkům
+  (kopie příčky uvnitř obvodu se přichytí k příčce samé). Dřív `PointCommand` vybrané stěny z přichytávání
+  vyřazoval. E2E `presun-kopie.spec.ts` (popisek přichycení „líc“ / „střed“ místo „pomocná čára“).
+- **Jádro `packages/core/src/transform/`:** registr posunovačů – každý druh prvku dodá `move` (posun
+  o vektor 3D), `copy` (kopie pro každý vektor, mapa původní → kopie) a `grips` (úchyty). Druhy: stěny,
+  desky, střechy, trámy, otvory ve stěnách, otvory v deskách, elektro, místnosti, kóty, výškové kóty
+  v půdorysu, řezy (jen přesun). Pořadí registru: konstrukce → prvky v hostiteli → kóty (přepojí se na kopie).
+- **Příkazy:** `selection.move` (vektor {x, y, z?}), `selection.copy` (`vector` = jedna kopie, `vectors` =
+  vícenásobná), `selection.copyArray` přepsán na stejnou službu (všechny druhy, `spacing` / `distribute`).
+  Svislá složka (řez): stěna spodek + vršek, deska horní líc, střecha ref. čára, otvor parapet, trám z.
+- **Vazby při kopii (bod 7):** trám – zakončení k prvku / pokos se přepojí na kopii prvku, nebo na prvek ve
+  stejné poloze vůči kopii (sloupek pod jinou vaznici), jinak kolmý řez; vazba ke střeše a „pod krokvemi“
+  zůstane pod toutéž střechou; pozednice se přepojí na zeď pod kopií. Stěna: auto-connect volných konců.
+  Otvor ve stěně kopírované spolu s ním jde se stěnou (nezdvojí se). Otvor v desce s deskou → ke kopii desky.
+- **Přichytávání (jádro `snap/`):** `angleStep` (15° pro přesun / kopii / pole), `edgeDirs` (rovnoběžně
+  a kolmo k hranám stěn a obrysů, `snapEdgeDirs`), `points` (úchyty výběru, popisek „úchyt“). V řezu
+  `resolveSectionSnap` s `angleStep` (polární sledování od základního bodu).
+- **Řez:** `sectionMoveVector` – vektor mezi dvěma body výkresu řezu leží v rovině řezu (kolmo nula).
+- **Dotazy pro AI:** `selection.grips`, `section.moveVector`. AI scénář `ai/scenario-move-copy.test.ts`.
+- **Sandbox:** M / K / P nad celým výběrem (`move-copy-tools.ts`, `array-tool.ts`), náhled přes zkušební
+  příkaz (`editor.preview`), tracker Vzdálenost + Úhel (Tab), vícenásobná kopie (Esc končí), volby
+  „Pole – vzdálenost: rozteč / celková délka“ a „Další kopie od: originálu / poslední kopie“, šipky posunou
+  celý výběr. Okno řezu: M / K / P (`ui/section/section-transform.ts`), náhled kresby řezu z modelu po
+  zkušebním příkazu, přichycení k hranám řezu, 15°, číslo + Tab.
+- Testy: `transform/move-copy.test.ts`, `transform/relink.test.ts`, `snap/polar.test.ts`, AI scénář, e2e
+  `presun-kopie.spec.ts` (příčka, trám s Tab a vícenásobnou kopií, 15°, pole 6 × 4200, kopie v řezu).
+
+## Rozhodl Code (k potvrzení)
+
+1. **Kóta při přesunu a kopii (Revit):** posun samotné kóty posune jen kótovací čáru (průmět vektoru – podél
+   líce u příčné kóty, kolmo u délkové); kóta po oblouku, poloměr a úhel se samotné neposouvají (poloha čáry
+   se odvozuje od prvku). Kopie kóty vznikne **jen spolu s prvky, které kótuje** (přepojí se na jejich kopie,
+   i otvory ve stěnách); samotná kóta se nekopíruje – příkaz to odmítne s vysvětlením.
+2. **Řez se jen posouvá**, nekopíruje (je to pohled, ne prvek). Kopie výběru s řezem řez vynechá.
+3. **Výšková kóta v půdorysu:** kopie čte úroveň pod svým novým bodem (Revit Spot Elevation), je odemčená;
+   zamčenou nejde posunout. Praporky výškových kót v okně řezu mají dál vlastní tažení (nejsou v přesunu).
+4. **Vícenásobná kopie: výchozí „od originálu“** (AutoCAD); „od poslední kopie“ (Revit Multiple) je volba.
+   Každá kopie je samostatný krok Undo (jeden příkaz na kopii); pole je jeden krok.
+5. **Úhel v trackeru přesunu** je absolutní (od vodorovné proti směru hodin), ne relativní k předchozí stěně.
+6. **Místnost:** posun posune bod místnosti, razítko a ruční obrys; kopie dostane další volné číslo.
+7. **Radiální pole** zůstává jen pro stěny (lineární pole jde pro všechny prvky).
+8. Zadání zmiňuje „pole nápovědy (základ 36)“ – základ 36 v dokumentech není; nápovědou je popis příkazu
+   v registru (`description`, ukazuje se v propisce, Ctrl+K a AI). Opravit číslo, pokud byl myšlen jiný základ.
+
+## Otevřené
+
+- Otočit (R), Zrcadlit (F) a Změnit velikost dál jen pro stěny (zrcadlit i otvory); rozšířit na registr
+  posunovačů (přidat posunovačům `rotate` / `mirror`).
+- Elektro prvky zatím nejdou vybrat v půdorysu – v posunovači jsou (AI), sandbox je přidá s nástrojem Elektro.
+- Výškové kóty a popisy skladby v okně řezu nejsou v přesunu / kopii (mají vlastní tažení).
+- Náhled vícenásobné kopie „od poslední“ ukazuje jen další kopii, ne celou řadu.
