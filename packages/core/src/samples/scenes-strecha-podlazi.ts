@@ -12,11 +12,12 @@ export const ROOF_STOREY_SCENE: Sample = {
   date: '2026-11-29',
   description:
     'Domek s podkrovím: sedlová střecha s krovem je omylem v podlaží 1.NP (kreslí se v půdorysu přízemí). Zkus: ' +
-    'klikni na střechu → info box › Geometrie › Domovské podlaží → Podkroví: střecha zůstane na místě, „Ref. čára ' +
-    'nad podlahou“ se přepočte z 3900 na 900, v půdorysu 1.NP zmizí a je v Podkroví; krov, nadezdívka i štíty ' +
-    'zůstanou (zkontroluj ve 3D a v Řezu A). Zaškrtni „Při změně zachovat odsazení“ a vrať 1.NP – střecha ' +
-    'klesne o výšku podlaží; Ctrl+Z vrátí. Del ve 3D: otevři 3D (Obsah › 3D), klikni na střechu, trám (vpravo vedle domu) nebo ' +
-    'stěnu a stiskni Del (nebo Backspace) – smaže se stejně jako v půdorysu, Ctrl+Z vrátí.',
+    'klikni na střechu → info box › Geometrie › Domovské podlaží → Podkroví: „Ref. čára nad podlahou“ (3900) ' +
+    'zůstane a střecha se přesune s podlažím o 3000 výš – i s krovem a nadezdívkou (zkontroluj ve 3D a v Řezu A); ' +
+    'Ctrl+Z vrátí. Se zaškrtnutým „Při změně zachovat výšku“ zůstane střecha na místě a odsazení se přepočte na ' +
+    '900. Vršek stěny: klikni na nadezdívku podkroví › Výška a úroveň › Vršek – Nepřipojeno, názvy podlaží, ' +
+    'K desce, Ke střeše; vyber Nepřipojeno a znovu Ke střeše; příčka podkroví (2200) jde Ke střeše také. Totéž v panelu nástroje Stěna (W). Del ve 3D: ' +
+    'Obsah › 3D, klikni na střechu, trám (vpravo vedle domu) nebo stěnu a stiskni Del – Ctrl+Z vrátí.',
   build(c) {
     const [attic] = c.run('storey.create', { name: 'Podkroví', elevation: 3000, height: 2800 });
     if (!attic) return;
@@ -43,6 +44,12 @@ export const ROOF_STOREY_SCENE: Sample = {
     });
     if (!roofId) return;
     c.run('wall.attachRoof', { wallIds: knee, roofId });
+    // Příčka v podkroví bez vazby ke střeše: v seznamu Vršek má i tak „Ke střeše“ (střecha je nad ní).
+    c.line(vec(3000, 300), vec(3000, 7700), {
+      storeyId: attic,
+      typeId: c.type('Příčka 125'),
+      height: { baseStoreyId: attic, baseOffset: 0, top: { kind: 'height', value: 2200 } },
+    });
     c.run('roofFrame.create', { roofId, collars: true });
     // Volný trám vedle domu (pergola) – ve 3D je vidět i se střechou, zkouška Del na trámu.
     c.run('beam.create', {

@@ -7,12 +7,29 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Hotovo
 
+### Vršek stěny – názvy podlaží, Ke střeše vždy, panel nástroje Stěna, 2026-11-29 (připomínka uživatele; scéna `?ukazka=strecha-podlazi`)
+
+- **Seznam Vršek** (info box stěny i nový oddíl „Výška a úroveň“ v panelu nástroje Stěna): Nepřipojeno
+  (pevná výška), skutečné názvy podlaží nad spodkem stěny (a „Nad … (horní úroveň)“ nad nejvyšším
+  podlažím), K desce, Ke střeše. Data beze změny (uloženo jako podlaží + N, Archicad Home + N); volby počítá
+  jádro `wall-height/top-choices.ts` (`wallTopChoices`), AI je vidí dotazem **`wall.topChoices`**.
+- **Ke střeše** je v seznamu vždy, když je nad stěnou střecha – i po odpojení (dřív jen u připojené
+  stěny, takže znovu připojit nešlo); výběr = `wall.attachRoof`.
+- **Nová stěna:** volba vršku z panelu jde do `wall.create` / `wall.chain` / `wall.rectangle` (`height`);
+  K desce / Ke střeše = nový parametr **`attachTop`** (`slab` / `roof`) – připojí se stěny, nad kterými
+  deska / střecha je, ostatní mají výšku podlaží nad (`commands/wall/attach-new.ts`). Platí pro stěnu,
+  oblouk, obdélník i stěnu z hrany.
+- Jiné seznamy „Podlaží + n“ v programu nejsou (desky, trámy, místnosti mají výšku číslem).
+- Testy `wall-height/top-choices.test.ts`, AI `ai/scenario-wall-top.test.ts`, e2e `vyska.spec.ts`,
+  `strechy-3d-odpojeni.spec.ts` (znovu Ke střeše), `strecha-podlazi.spec.ts` (panel nástroje Stěna).
+
 ### Domovské podlaží střechy, 2026-11-29 (připomínka uživatele; scéna `?ukazka=strecha-podlazi`)
 
 - **Příkaz `roof.setStorey`** {roofIds, storeyId, keepElevation?} s Undo (Revit Base Level + Base Offset,
-  Archicad Home Story): výchozí střecha zůstane ve stejné absolutní výšce a přepočte se „Ref. čára nad
-  podlahou podlaží“ (`refOffset`); `keepElevation: false` = odsazení zůstane a střecha se posune s podlažím.
-- **Vazby:** stěny připojené ke střeše (vazba `roofAttach`, ne souřadnice) mají vršek beze změny; krov
+  Archicad Home Story). **Výchozí (druhá připomínka téhož dne):** „Ref. čára nad podlahou podlaží“
+  (`refOffset`) zůstane a střecha se přesune s novým podlažím – i s připojenými stěnami a krovem.
+  `keepElevation: true` (info box „Při změně zachovat výšku“) = střecha zůstane na místě, odsazení se přepočte.
+- **Vazby při zachování výšky:** stěny připojené ke střeše (vazba `roofAttach`, ne souřadnice) mají vršek beze změny; krov
   generátoru drží výšku kleštin (zadanou nad podlažím střechy se posune o rozdíl podlaží), trámy se
   přegenerují a patří novému podlaží; ruční trámy „pod krokvemi“ sledují rovinu jako dřív. **Oprava, kterou
   test chytil:** pozednice generátoru hledala štíty (konec o vnitřní líc) jen mezi stěnami podlaží střechy –
@@ -21,7 +38,7 @@ Krov (S4) je v `docs/STAV-krov.md`.
   popisy skladby patří řezu – nic se nepřesouvá. Půdorys kreslí střechu v novém podlaží (jako dřív jen
   v domovském), řez a 3D jsou beze změny (stejná absolutní geometrie).
 - Střechu ve skupině nejde přesunout samotnou (chyba s důvodem). Dotaz `roof.list` vrací i `storeyName`.
-- **Info box střechy › Geometrie:** „Domovské podlaží“ (seznam podlaží) a „Při změně zachovat odsazení“.
+- **Info box střechy › Geometrie:** „Domovské podlaží“ (seznam podlaží) a „Při změně zachovat výšku“.
 - Testy `commands/roof/storey.test.ts`, AI `ai/scenario-roof-storey.test.ts`, e2e `strecha-podlazi.spec.ts`.
 
 ### Střecha ve 3D, pozednice na koruně zdi, odpojení vršku, 2026-11-28 (hlášení uživatele; scéna `?ukazka=strechy-pozednice`)
@@ -200,18 +217,22 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Rozhodl Code (k potvrzení)
 
-- **Domovské podlaží (2026-11-29):** výchozí chování jako Archicad – změna podlaží drží absolutní výšku
-  (přepočte odsazení); Revit naopak drží Base Offset a prvek se posune – to je volba „Při změně zachovat
-  odsazení“ (v info boxu se nepamatuje, vždy začne nezaškrtnutá). Výška kleštin krovu se chová stejně
-  jako střecha. Střecha ve skupině se samostatně nepřesouvá (Revit to mimo úpravu skupiny také nedovolí).
+- **Domovské podlaží (2026-11-29, přepsáno podle druhé připomínky uživatele):** výchozí je posun s podlažím
+  – odsazení zůstane (Revit Base Level + Base Offset, jako přesun prvku na jiné podlaží); „Při změně
+  zachovat výšku“ (Archicad) střechu nechá na místě a přepočte odsazení (v info boxu se nepamatuje, vždy
+  začne nezaškrtnutá). Kleštiny krovu se chovají stejně jako střecha. Střecha ve skupině se samostatně nepřesouvá (Revit to mimo úpravu skupiny také nedovolí).
   Pozednice generátoru končí o štít z kteréhokoli podlaží, když ho výškou protíná.
 
 - **Pozednice a vršek stěny (2026-11-28):** zarážkou je každý vodorovný trám, jehož půdorys zasahuje do
   připojené stěny a spodní líc je nad spodkem stěny a pod vrškem, který by stěna jinak měla. Trám podél
   stěny (do 15°) ořízne celou tloušťku, trám napříč jen svou šířku. Šikmé a svislé trámy (krokve, sloupky)
   stěnu neořezávají. Ořez je jen u stěn připojených ke střeše (stěna bez vazby má vršek podle výšky).
-- **Volba Vršek (2026-11-28):** jedna volba pro všechny vazby vršku – Nespojeno / Podlaží + N / Vršek
-  k desce / Ke střeše (Archicad); jiná volba u stěny připojené ke střeše vazbu zruší.
+- **Volba Vršek (2026-11-28, upraveno 2026-11-29):** jedna volba pro všechny vazby vršku – Nepřipojeno
+  (pevná výška) / názvy podlaží / K desce / Ke střeše (Archicad); jiná volba u stěny připojené ke střeše
+  vazbu zruší. Podlaží jen nad spodkem stěny (aktuální vazba vždy). Ke střeše, když je nad stěnou střecha:
+  z více střech ta nad větší částí stěny, pak nižší (dosavadní pravidlo `roofAboveWall`; Revit by připojil
+  ke všem vybraným – vazba na víc střech je v Otevřených). Nová stěna: K desce / Ke střeše se připojí po
+  nakreslení jen tam, kde nad ní deska / střecha je; jinde má vršek v úrovni podlaží nad.
 
 - **Typy střech a výběr v řezu (2026-11-28):** vrstvy střechy v editoru shora dolů jako u desek, „+ vrstva“
   přidá navrch (pod krytinu jde šipkou). Změna tloušťky nechá referenční rovinu (spodní líc krokví) i ref.
