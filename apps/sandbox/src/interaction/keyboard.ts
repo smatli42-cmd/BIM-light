@@ -33,6 +33,12 @@ export const TOOL_KEYS: Readonly<Record<string, ToolId>> = {
   n: 'room',
 };
 
+/** Zkratky se Shiftem (písmeno bez Shiftu už má příbuzný nástroj): Prodloužit, Oříznout. */
+export const SHIFT_TOOL_KEYS: Readonly<Record<string, ToolId>> = {
+  e: 'extend',
+  t: 'trimElement',
+};
+
 /** Přiblíží na všechny stěny (Home) nebo na vybrané (Z). */
 export function zoomTo(s: Session, onlySelection: boolean) {
   const geoms = [...allWallGeometry(s.model, s.storeyId).values()].filter(
@@ -143,7 +149,7 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
     zoomTo(s, true);
     return true;
   }
-  const tool = TOOL_KEYS[lower];
+  const tool = (k.shift && SHIFT_TOOL_KEYS[lower]) || TOOL_KEYS[lower];
   if (tool) {
     s.setTool(tool);
     return true;

@@ -52,6 +52,9 @@ export const ICONS = {
   array: ['M3 9h4v6H3z', 'M10 9h4v6h-4z', 'M17 9h4v6h-4z'],
   align: ['M4 4v16', 'M8 7h12v4H8z', 'M8 14h8v4H8z'],
   trim: ['M4 20V6', 'M4 20h14', 'M8 16V3', 'M8 16h13'],
+  // Prodloužit: čára se šipkou dotažená k hraně; Oříznout: přesah za hranou přeškrtnutý (vlastní kresba).
+  extend: ['M3 12h12', 'M12 9l3 3-3 3', 'M19 4v16', 'M3 9v6'],
+  'trim-element': ['M3 12h9', 'M12 4v16', 'M15 9.5l5 5', 'M20 9.5l-5 5', 'M3 9v6'],
   split: ['M3 12h7', 'M14 12h7', 'M12 4v4', 'M12 16v4', 'M10 9l4 6'],
   demolish: ['M3 9h18v6H3z', 'M9 9v6', 'M15 9v6', 'M10 10l4 4', 'M14 10l-4 4'],
   search: ['c:10.5,10.5,6.5', 'M15.5 15.5L21 21'],

@@ -33,6 +33,8 @@ export type ToolId =
   | 'scale'
   | 'align'
   | 'trim'
+  | 'extend'
+  | 'trimElement'
   | 'split'
   | 'demolish'
   | 'rect'

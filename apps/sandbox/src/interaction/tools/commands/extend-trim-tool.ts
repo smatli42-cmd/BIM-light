@@ -1,0 +1,107 @@
+// Prodloužit (Shift+E) a Oříznout (Shift+T) – pravidla-interakce: Prodloužit a oříznout [R, 2026-11-29].
+// Rychlý režim jako AutoCAD: hranice = všechny viditelné stěny (a trámy) podlaží, bez výběru hranic.
+// Najetí na prvek ukáže výsledek (náhled modelu z jádra), klik ho provede, klikání pokračuje, Esc končí.
+// Shift při najetí / kliknutí přepne Prodloužit ↔ Oříznout. Logika je celá v jádře (element.extend / trim).
+import { selectableWallGeometry, wallsAt, type Id, type Model, type Vec2 } from '@bim-light/core';
+import type { Session } from '../../../session/session.ts';
+import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../../types.ts';
+import { beamUnder } from '../select/beam-modes.ts';
+
+export type ExtendTrimMode = 'extend' | 'trimElement';
+
+const COMMAND: Readonly<Record<ExtendTrimMode, string>> = {
+  extend: 'element.extend',
+  trimElement: 'element.trim',
+};
+
+const HINT: Readonly<Record<ExtendTrimMode, string>> = {
+  extend:
+    'Prodloužit: klikni na stěnu nebo trám u konce, který se má prodloužit k nejbližšímu prvku. ' +
+    'Shift = Oříznout, Esc končí.',
+  trimElement:
+    'Oříznout: klikni na část stěny, která se má odstranit (k nejbližším protínajícím stěnám). ' +
+    'Shift = Prodloužit, Esc končí.',
+};
+
+/** Vysvětlení, když pod kurzorem nic nejde (hláška při kliknutí přijde z jádra). */
+const NOTHING: Readonly<Record<ExtendTrimMode, string>> = {
+  extend: 'Ve směru prvku není nic, k čemu by se prodloužil.',
+  trimElement: 'Tady nejde oříznout – prvek tu nic neprotíná, nebo je kurzor v průsečíku.',
+};
+
+export class ExtendTrimTool implements Tool {
+  private hover: { id: Id; at: Vec2; mode: ExtendTrimMode } | null = null;
+  private result: Model | null = null;
+
+  constructor(
+    private readonly s: Session,
+    readonly id: ExtendTrimMode,
+  ) {}
+
+  private modeFor(shift: boolean): ExtendTrimMode {
+    if (!shift) return this.id;
+    return this.id === 'extend' ? 'trimElement' : 'extend';
+  }
+
+  hint(): string {
+    const mode = this.hover?.mode ?? this.id;
+    return this.hover && !this.result ? `${NOTHING[mode]} ${HINT[mode]}` : HINT[mode];
+  }
+
+  /** Stěna nebo trám pod kurzorem. */
+  private under(p: PointerInfo): Id | null {
+    const walls = wallsAt(selectableWallGeometry(this.s.model, this.s.view), p.world, this.s.viewport.px(6));
+    return walls[0] ?? beamUnder(this.s, p);
+  }
+
+  /** Hranice = viditelné stěny pohledu a trámy podlaží. */
+  private boundaryIds(): Id[] {
+    const walls = selectableWallGeometry(this.s.model, this.s.view).map((g) => g.wallId);
+    const beams = Object.values(this.s.model.elements)
+      .filter((e) => e.category === 'beam' && e.storeyId === this.s.storeyId)
+      .map((e) => e.id);
+    return [...walls, ...beams];
+  }
+
+  private params(id: Id, at: Vec2) {
+    return { elementId: id, point: { x: at.x, y: at.y }, boundaryIds: this.boundaryIds() };
+  }
+
+  move(p: PointerInfo) {
+    const id = this.under(p);
+    const mode = this.modeFor(p.shift);
+    this.hover = id ? { id, at: p.world, mode } : null;
+    this.result = id ? this.s.editor.preview(COMMAND[mode], this.params(id, p.world)) : null;
+  }
+
+  down(p: PointerInfo) {
+    if (p.button === 2) {
+      this.s.setTool('select');
+      return;
+    }
+    if (p.button !== 0) return;
+    const id = this.under(p);
+    if (!id) return;
+    this.s.run(COMMAND[this.modeFor(p.shift)], this.params(id, p.world));
+    this.move(p);
+  }
+
+  up() {}
+
+  key(_k: KeyInfo): boolean {
+    return false;
+  }
+
+  escape(): boolean {
+    return false;
+  }
+
+  overlay(): Overlay {
+    if (!this.hover) return {};
+    return { hover: [this.hover.id], ...(this.result && { previewModel: this.result }) };
+  }
+
+  tracker(): TrackerField[] | null {
+    return null;
+  }
+}

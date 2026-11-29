@@ -47,6 +47,8 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
   [
     { tool: 'align', icon: 'align', command: 'wall.align' },
     { tool: 'trim', icon: 'trim', command: 'wall.trimToCorner' },
+    { tool: 'extend', icon: 'extend', command: 'element.extend' },
+    { tool: 'trimElement', icon: 'trim-element', command: 'element.trim' },
     { tool: 'join', icon: 'beam-join', label: 'Spojit prvky', key: 'E' },
     { tool: 'split', icon: 'split', command: 'wall.split' },
     { tool: 'demolish', icon: 'demolish', command: 'wall.demolishPart' },
