@@ -1,15 +1,13 @@
 // Kopie obsahu skupiny shodností (posun, otočení, zrcadlení) přes službu přesunu a kopie K1.
-// Posun: všechny druhy prvků (copySelection – stěny s otvory, desky, střechy, trámy, místnosti, elektro,
-// kóty přepojené na kopie). Otočení / zrcadlení: zatím jen stěny (s otvory) – K1 otáčí jen stěny.
+// Všechny druhy prvků (stěny s otvory, desky, střechy, trámy, místnosti, elektro, kóty přepojené na kopie);
+// posun přes posunovače, otočení / zrcadlení přes tvarovače (transform/shape-registry.ts).
 import type { CommandContext } from '../commands/types.ts';
-import { fail } from '../commands/types.ts';
-import { copyWallsComposed } from '../commands/wall/copy.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { copySelection } from '../transform/registry.ts';
+import { copySelectionBy } from '../transform/shape-registry.ts';
 import type { SelectionIds } from '../transform/types.ts';
 import { idsByKind, leafMembers } from './members.ts';
-import { isTranslation, placed, wallChain, type Similarity } from './placement.ts';
+import { placed, type Similarity } from './placement.ts';
 import type { Group, GroupPlacement } from './types.ts';
 
 export interface Vec3 {
@@ -47,16 +45,8 @@ export type GroupContentCopier = (
 
 export const copyBySimilarity: GroupContentCopier = (model, ids, t, ctx) => {
   if (!ids.length) return { model, map: new Map() };
-  if (isTranslation(t)) {
-    const r = copySelection(model, selectionOf(model, ids), [{ x: t.x, y: t.y, z: t.z }], ctx);
-    return { model: r.model, map: r.maps[0] ?? new Map() };
-  }
-  const k = idsByKind(model, ids);
-  const hosted = k.opening.filter((id) => !k.wall.includes(model.openings[id]?.hostId ?? ''));
-  if (k.wall.length + k.opening.length - hosted.length !== ids.length)
-    fail('invalid', 'Otočit a zrcadlit jde zatím jen skupinu ze stěn s otvory (ostatní prvky jen posunout)');
-  const r = copyWallsComposed(model, k.wall, wallChain(t), ctx);
-  return { model: r.model, map: new Map(k.wall.map((id, i) => [id, r.ids[i] as Id])) };
+  const r = copySelectionBy(model, selectionOf(model, ids), [t], ctx);
+  return { model: r.model, map: r.maps[0] ?? new Map() };
 };
 
 /** Všichni členové skupiny (bez id skupin), které služba kopíruje. */

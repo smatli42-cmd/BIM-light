@@ -125,4 +125,22 @@ describe('AI scénář: skupiny prvků', () => {
     expect(row.linked).toBe(true);
     expect(must(g)).toBeTruthy();
   });
+
+  it('rozbor 13: vazbu krovu (stěna + krokve) otočí AI o 90° kopií přes selection.transform – propojená instance', () => {
+    const c = setup();
+    c.ai.call('group.create', { memberIds: [c.wall, c.r1, c.r2], name: 'V1' });
+    const made = c.ai.call<string[]>('selection.transform', {
+      wallIds: [c.wall],
+      beamIds: [c.r1, c.r2],
+      rotate: { center: { x: 0, y: 0 }, angleDeg: 90 },
+      copy: true,
+      groups: 'linked',
+    });
+    expect(made).toHaveLength(3);
+    const v1 = c.groups().filter((x) => x.name === 'V1');
+    expect(v1).toHaveLength(2);
+    expect(v1.every((x) => x.linked)).toBe(true);
+    const beams = c.ai.call<BeamRow[]>('beam.list').filter((b) => made.includes(b.id));
+    expect(beams.map((b) => Math.round(b.end.x)).sort()).toEqual([-3000, -3000]);
+  });
 });

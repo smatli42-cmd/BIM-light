@@ -86,3 +86,16 @@ export function mirrorAcross(a: { x: number; y: number }, b: { x: number; y: num
   const o = apply(lin, a);
   return { ...lin, x: a.x - o.x, y: a.y - o.y };
 }
+
+export interface SimilarityInput {
+  rotate?: { center: { x: number; y: number }; angleDeg: number };
+  mirror?: { a: { x: number; y: number }; b: { x: number; y: number } };
+}
+
+/** Shodnost z parametrů příkazu (rotate / mirror); null = chybí obojí, 'zero-axis' = osa nulové délky. */
+export function similarityOf(p: SimilarityInput): Similarity | null | 'zero-axis' {
+  if (p.rotate) return rotationAbout(p.rotate.center, p.rotate.angleDeg);
+  if (!p.mirror) return null;
+  const { a, b } = p.mirror;
+  return Math.hypot(b.x - a.x, b.y - a.y) < 1e-6 ? 'zero-axis' : mirrorAcross(a, b);
+}

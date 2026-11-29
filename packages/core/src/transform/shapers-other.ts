@@ -1,0 +1,219 @@
+// Tvarovače prvků v hostiteli a anotací (otočení / zrcadlení shodností): otvor ve stěně (střed se zobrazí
+// a promítne na stěnu pod ním, jako posun), otvor v desce, elektro prvek (volný: bod a natočení; na stěně
+// po stěně), místnost, kóta (jde s kótovanými prvky; zrcadlení obrátí stranu délkové kóty), výšková kóta
+// v půdorysu a řez (zrcadlení obrátí směr pohledu). Prvek, jehož hostitel se zobrazuje, jde s hostitelem.
+import { dot, sub } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { putDimensions, putOpenings, putRooms, putSlabOpenings } from '../model/update.ts';
+import { stationAt } from '../opening/along.ts';
+import { rehostOpenings } from '../opening/rehost.ts';
+import { movedBy } from '../commands/opening/edit.ts';
+import { assertOpenings, openingOf } from '../commands/opening/shared.ts';
+import { slabOpeningOf } from '../commands/slab-opening/edit.ts';
+import { checkOnWall, electroOf, putElectro } from '../commands/electro/shared.ts';
+import { dimensionOf, wallOf } from '../commands/lookup.ts';
+import { roomOf } from '../commands/room/room.ts';
+import { putSection, sectionOf } from '../commands/section/section.ts';
+import { fail } from '../commands/types.ts';
+import { nextRoomNumber } from '../room/queries.ts';
+import { planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
+import type { Dimension } from '../dimension/types.ts';
+import type { ElectroElement } from '../electro/types.ts';
+import type { Opening } from '../opening/types.ts';
+import type { Room } from '../room/types.ts';
+import { mappedDim } from './movers-annot.ts';
+import { mapAngle, mapOutline, mapPt, type Shaper, type Similarity } from './similar.ts';
+import { has, type SelectionIds } from './types.ts';
+
+const freeOpenings = (m: Model, ids: readonly Id[], sel: SelectionIds) =>
+  ids.filter((id) => !has(sel.wallIds, openingOf(m, id).hostId));
+
+function shapedOpening(m: Model, o: Opening, t: Similarity): Opening {
+  const c = stationAt(wallOf(m, o.hostId).path, o.offset + o.width / 2).point;
+  const moved = movedBy(m, o, sub(mapPt(t, c), c));
+  return Math.abs(t.z) < 1e-9 ? moved : { ...moved, sill: moved.sill + t.z };
+}
+
+export const openingShaper: Shaper = {
+  key: 'openingIds',
+  transform(model, ids, t, _ctx, sel) {
+    const free = freeOpenings(model, ids, sel);
+    const moved = free.map((id) => shapedOpening(model, openingOf(model, id), t));
+    return assertOpenings(rehostOpenings(model, moved), free);
+  },
+  copy(model, ids, ts, ctx, maps, sel) {
+    const free = freeOpenings(model, ids, sel);
+    const copies = ts.flatMap((t, i) =>
+      free.map((id) => {
+        const c = { ...shapedOpening(model, openingOf(model, id), t), id: ctx.newId() };
+        maps[i]?.set(id, c.id);
+        return c;
+      }),
+    );
+    const created = copies.map((o) => o.id);
+    return { model: assertOpenings(putOpenings(model, copies), created), created };
+  },
+};
+
+export const slabOpeningShaper: Shaper = {
+  key: 'slabOpeningIds',
+  transform: (model, ids, t, _ctx, sel) =>
+    putSlabOpenings(
+      model,
+      ids
+        .map((id) => slabOpeningOf(model, id))
+        .filter((o) => !o.hostIds.every((h) => has(sel.slabIds, h)))
+        .map((o) => ({ ...o, outline: mapOutline(t, o.outline) })),
+    ),
+  copy(model, ids, ts, ctx, maps) {
+    const copies = ts.flatMap((t, i) =>
+      ids.map((id) => {
+        const o = slabOpeningOf(model, id);
+        const map = maps[i] as Map<Id, Id>;
+        const hostIds = o.hostIds.map((h) => map.get(h) ?? h);
+        const c = { ...o, id: ctx.newId(), hostIds, outline: mapOutline(t, o.outline) };
+        map.set(id, c.id);
+        return c;
+      }),
+    );
+    return { model: putSlabOpenings(model, copies), created: copies.map((o) => o.id) };
+  },
+};
+
+function shapedElectro(m: Model, el: ElectroElement, t: Similarity, wallId?: Id): ElectroElement {
+  const h = el.host;
+  if (h.kind === 'free')
+    return { ...el, host: { ...h, point: mapPt(t, h.point), angle: mapAngle(t, h.angle) } };
+  if (wallId) return { ...el, host: { ...h, wallId } };
+  const st = stationAt(wallOf(m, h.wallId).path, h.offset);
+  const next = {
+    ...el,
+    host: { ...h, offset: h.offset + dot(sub(mapPt(t, st.point), st.point), st.tangent) },
+  };
+  checkOnWall(m, next);
+  return next;
+}
+
+const hostWall = (el: ElectroElement) => (el.host.kind === 'wall' ? el.host.wallId : null);
+
+export const electroShaper: Shaper = {
+  key: 'electroIds',
+  transform: (model, ids, t, _ctx, sel) =>
+    putElectro(
+      model,
+      ids
+        .map((id) => electroOf(model, id))
+        .filter((el) => !has(sel.wallIds, hostWall(el) ?? ''))
+        .map((el) => shapedElectro(model, el, t)),
+    ),
+  copy(model, ids, ts, ctx, maps) {
+    const copies = ts.flatMap((t, i) =>
+      ids.map((id) => {
+        const el = electroOf(model, id);
+        const w = hostWall(el);
+        const c = { ...shapedElectro(model, el, t, w ? maps[i]?.get(w) : undefined), id: ctx.newId() };
+        maps[i]?.set(id, c.id);
+        return c;
+      }),
+    );
+    return { model: putElectro(model, copies), created: copies.map((c) => c.id) };
+  },
+};
+
+const shapedRoom = (r: Room, t: Similarity): Room => ({
+  ...r,
+  seed: mapPt(t, r.seed),
+  ...(r.stampAt && { stampAt: mapPt(t, r.stampAt) }),
+  ...(r.manualOutline && { manualOutline: mapOutline(t, r.manualOutline) }),
+});
+
+export const roomShaper: Shaper = {
+  key: 'roomIds',
+  transform: (model, ids, t) =>
+    putRooms(
+      model,
+      ids.map((id) => shapedRoom(roomOf(model, id), t)),
+    ),
+  copy(model, ids, ts, ctx, maps) {
+    let m = model;
+    const created: Id[] = [];
+    ts.forEach((t, i) =>
+      ids.forEach((id) => {
+        const r = roomOf(model, id);
+        const c = { ...shapedRoom(r, t), id: ctx.newId(), number: nextRoomNumber(m, r.storeyId) };
+        m = putRooms(m, [c]);
+        maps[i]?.set(id, c.id);
+        created.push(c.id);
+      }),
+    );
+    return { model: m, created };
+  },
+};
+
+/** Kótovací čára leží vůči kótovaným prvkům stejně; délková kóta (kolmo k líci) po zrcadlení na druhé straně. */
+const shapedDim = (d: Dimension, t: Similarity): Dimension =>
+  t.mirrored && d.kind === 'length' ? { ...d, offset: -d.offset } : d;
+
+export const dimensionShaper: Shaper = {
+  key: 'dimensionIds',
+  transform: (model, ids, t) =>
+    putDimensions(
+      model,
+      ids.map((id) => shapedDim(dimensionOf(model, id), t)),
+    ),
+  copy(model, ids, ts, ctx, maps) {
+    const copies = ts.flatMap((t, i) =>
+      ids.flatMap((id) => {
+        const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
+        if (c) maps[i]?.set(id, c.id);
+        return c ? [shapedDim(c, t)] : [];
+      }),
+    );
+    return { model: putDimensions(model, copies), created: copies.map((d) => d.id) };
+  },
+};
+
+const planDimOf = (m: Model, id: Id): PlanLevelDimension =>
+  m.planLevelDims[id] ?? fail('not-found', `Výšková kóta ${id} neexistuje`);
+
+const putLevels = (m: Model, ds: readonly PlanLevelDimension[]): Model => ({
+  ...m,
+  planLevelDims: { ...m.planLevelDims, ...Object.fromEntries(ds.map((d) => [d.id, d])) },
+});
+
+function shapedLevel(d: PlanLevelDimension, t: Similarity): PlanLevelDimension {
+  if (d.locked) fail('lock-violation', 'Výšková kóta je zamčená');
+  return { ...d, point: mapPt(t, d.point), textAt: mapPt(t, d.textAt) };
+}
+
+export const planLevelDimShaper: Shaper = {
+  key: 'planLevelDimIds',
+  transform: (model, ids, t) =>
+    putLevels(
+      model,
+      ids.map((id) => shapedLevel(planDimOf(model, id), t)),
+    ),
+  copy(model, ids, ts, ctx, maps) {
+    const copies = ts.flatMap((t, i) =>
+      ids.map((id) => {
+        const moved = shapedLevel({ ...planDimOf(model, id), locked: false }, t);
+        const c = { ...moved, id: ctx.newId(), ref: planLevelRef(model, moved.storeyId, moved.point) };
+        maps[i]?.set(id, c.id);
+        return c;
+      }),
+    );
+    return { model: putLevels(model, copies), created: copies.map((d) => d.id) };
+  },
+};
+
+export const sectionShaper: Shaper = {
+  key: 'sectionIds',
+  transform: (model, ids, t) =>
+    ids.reduce((m, id) => {
+      const s = sectionOf(m, id);
+      const direction = t.mirrored ? (s.direction === 'left' ? 'right' : 'left') : s.direction;
+      return putSection(m, { ...s, points: s.points.map((q) => mapPt(t, q)), direction });
+    }, model),
+  copy: null,
+};

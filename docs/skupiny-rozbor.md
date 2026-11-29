@@ -97,6 +97,9 @@ Stav u nás: ✅ funguje · ⚠️ chyba · ❌ chybí · ≈ funguje jinak než
 
 ## 4. Seznam ke schválení (najednou)
 
+**Schváleno uživatelem 2026-11-29 („Ano, celý“): body 1–19.** Body 20 a 21 ne (zapsány do Otevřených v
+`STAV-skupiny.md`). Hotové body jsou označené ✅.
+
 ### Chyby (opravit) – podle priority
 1. **Změna otvoru ve stěně skupiny se nepřenese do propojených instancí** (šířka, výška, typ, posun otvoru).
 2. **Nový otvor ve stěně skupiny** se nepřenese do propojených instancí (a nepatří skupině).
@@ -104,7 +107,7 @@ Stav u nás: ✅ funguje · ⚠️ chyba · ❌ chybí · ≈ funguje jinak než
 4. **Ctrl+C / Ctrl+V** skupiny (i trámů, desek) nefunguje – „Schránka je prázdná“ (schránka zná jen stěny).
 5. **Smazat z nabídky pravého tlačítka na stěně** smaže jen stěny výběru – ostatní členy skupiny zůstanou.
 6. **Přejmenování** dovolí název jiného typu skupiny (dva různé typy se stejným jménem).
-7. **Otočit / zrcadlit skupinu trámů** hlásí „Nejdřív vyber stěny“ – zavádějící; skutečné omezení je K1 (viz 13).
+7. ✅ **Otočit / zrcadlit skupinu trámů** hlásí „Nejdřív vyber stěny“ – zavádějící; skutečné omezení je K1 (viz 13).
 
 ### Chybí / změny chování – podle priority
 8. **Tab + Del = vyloučit prvek z této instance** (Revit Exclude), **Obnovit vyloučené** v info boxu; vyloučené se
@@ -115,7 +118,7 @@ Stav u nás: ✅ funguje · ⚠️ chyba · ❌ chybí · ≈ funguje jinak než
     jedno Undo).
 12. **Počátek skupiny**: zobrazit u vybrané skupiny, posun / otočení počátku bez posunu prvků; info box Podlaží
     a Odsazení.
-13. **Otočit / zrcadlit všechny druhy** (desky, střechy, trámy, místnosti, kóty) – rozšíření služby K1, pak i skupiny.
+13. ✅ **Otočit / zrcadlit všechny druhy** (desky, střechy, trámy, místnosti, kóty) – rozšíření služby K1, pak i skupiny.
 14. **Vybrat všechny instance** (info box, příkaz) a **Zaměnit typ instance** (výběr typu skupiny v info boxu).
 15. **Obsah → Skupiny**: typy skupin, počet instancí, vybrat, přejmenovat, smazat nepoužitý typ, vložit instanci.
 16. **Kopie na jiná podlaží** (Revit Vložit zarovnaně na podlaží) – `group.copyToStoreys`.

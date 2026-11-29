@@ -10,6 +10,7 @@ import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import type { Model } from '../../model/types.ts';
 import { regroupCopies, type GroupCopyMode } from '../../group/regroup.ts';
+import { translation } from '../../group/copy.ts';
 
 const IDS = { type: 'array', items: S.id } as JsonSchema;
 export const SELECTION_PROPS: Record<string, JsonSchema> = Object.fromEntries(
@@ -57,7 +58,7 @@ export function copyWithGroups(
   const sel = pickSelection(p);
   const r = copySelection(model, sel, vs, ctx);
   const ids = Object.values(sel).flatMap((x) => [...(x ?? [])]);
-  const m = regroupCopies(model, r.model, ids, vs, r.maps, p.groups ?? 'linked', ctx);
+  const m = regroupCopies(model, r.model, ids, vs.map(translation), r.maps, p.groups ?? 'linked', ctx);
   return { model: m, created: r.created as Id[] };
 }
 

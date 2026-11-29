@@ -3,10 +3,10 @@
 import type { CommandContext } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import type { CopyMaps, Vec3 } from '../transform/types.ts';
-import { rebuildMembers, translation } from './copy.ts';
+import type { CopyMaps } from '../transform/types.ts';
+import { rebuildMembers } from './copy.ts';
 import { groupOf, leafMembers } from './members.ts';
-import { placed } from './placement.ts';
+import { placed, type Similarity } from './placement.ts';
 import type { Group, GroupType } from './types.ts';
 
 export type GroupCopyMode = 'linked' | 'independent';
@@ -24,12 +24,12 @@ function nextName(types: Readonly<Record<Id, GroupType>>, name: string): string 
   for (let n = 2; ; n++) if (!used.has(`${base}-${n}`)) return `${base}-${n}`;
 }
 
-/** Po kopii výběru: pro každou celou skupinu a každý vektor nová instance skupiny z kopií jejích prvků. */
+/** Po kopii výběru: pro každou celou skupinu a každou shodnost nová instance skupiny z kopií jejích prvků. */
 export function regroupCopies(
   before: Model,
   after: Model,
   selected: readonly Id[],
-  vs: readonly Vec3[],
+  ts: readonly Similarity[],
   maps: CopyMaps,
   mode: GroupCopyMode,
   ctx: CommandContext,
@@ -38,9 +38,8 @@ export function regroupCopies(
   if (!whole.length) return after;
   const groups: Record<Id, Group> = { ...after.groups };
   const types: Record<Id, GroupType> = { ...after.groupTypes };
-  vs.forEach((v, i) => {
+  ts.forEach((t, i) => {
     const map = maps[i] ?? new Map<Id, Id>();
-    const t = translation(v);
     for (const g of whole) {
       const nested: Group[] = [];
       const memberIds = rebuildMembers(before, g, map, t, ctx, nested);

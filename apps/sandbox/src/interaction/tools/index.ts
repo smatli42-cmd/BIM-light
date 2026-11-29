@@ -73,8 +73,8 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
 /** Nástroje, které pracují s výběrem (otočení, zrcadlení, měřítko se stěnami; zrcadlení i s otvory). */
 export const NEEDS_SELECTION: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'scale'];
 const OPENING_OK: readonly ToolId[] = ['mirror'];
-/** Přesun, kopie a lineární pole: všechny druhy prvků přes společnou službu jádra. */
-const ANY_OK: readonly ToolId[] = ['move', 'copy', 'array'];
+/** Přesun, kopie, pole, otočení a zrcadlení: všechny druhy prvků přes společnou službu jádra. */
+const ANY_OK: readonly ToolId[] = ['move', 'copy', 'array', 'rotate', 'mirror'];
 
 export function createTool(id: ToolId, s: Session): Tool {
   const openings = OPENING_OK.includes(id) && s.selection.openings.length > 0;

@@ -52,7 +52,9 @@ skupiny + umístění (posun, otočení, zrcadlení).
 3. **Klik** na prvek ve skupině vybere celou skupinu (v půdorysu, řezu i 3D); **Tab** zvýrazní jen jeden prvek
    uvnitř a klik ho vybere (nebo dvojklik na vybranou skupinu).
    Kóty a přichytávání fungují na prvky uvnitř skupiny.
-4. Přesun, kopie, vícenásobná kopie, pole, otočení, zrcadlení a smazání fungují na celou skupinu (služba K1).
+4. Přesun, kopie, vícenásobná kopie, pole, otočení, zrcadlení a smazání fungují na celou skupinu (služba K1)
+   a na všechny druhy prvků (stěny, desky, střechy, trámy, otvory, místnosti, elektro, kóty) [rozbor 13].
+   Otočení / zrcadlení na místě zachová prvky (id), zrcadlení obrátí stranu tloušťky stěny a bok trámu.
 5. **Kopie skupiny:** volba Propojená / Samostatná (výchozí = poslední použitá).
    - Propojená sdílí s originálem typ skupiny; úprava obsahu jedné instance se projeví ve všech. „Odpojit“
      udělá z instance samostatnou skupinu.

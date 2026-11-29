@@ -23,6 +23,15 @@ describe('pokyn uživatele 2026-11-26: ukázky skupin prvků', () => {
     expect(groups.every((g) => leafMembers(m, g.id).length === n)).toBe(true);
   });
 
+  it('skupiny-rozbor 13: pergola P1 (deska + trámy) – propojená otočená o 30°, samostatná zrcadlená', () => {
+    const m = build('skupiny');
+    const p = Object.values(m.groups).filter((g) => m.groupTypes[g.typeId]?.name === 'Pergola P1');
+    expect(p.map((g) => g.placement.rotationDeg)).toEqual([0, 30]);
+    const mirrored = Object.values(m.groups).filter((g) => m.groupTypes[g.typeId]?.name === 'Pergola P1-2');
+    expect(mirrored.map((g) => g.placement.mirrored)).toEqual([true]);
+    expect(leafMembers(m, mirrored[0]?.id ?? '')).toHaveLength(3);
+  });
+
   it('skupiny: ukázkový dům má nárožní krokve jako skupinu (4 trámy)', () => {
     const m = build('dum');
     const names = Object.values(m.groupTypes).map((t) => t.name);

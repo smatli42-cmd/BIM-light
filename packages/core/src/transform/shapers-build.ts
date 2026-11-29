@@ -1,0 +1,159 @@
+// Tvarovače konstrukcí (otočení / zrcadlení shodností): stěny (zrcadlení obrátí stranu tloušťky a oblouk,
+// otvory jdou se stěnou po její ose), desky (s otvory jen v nich), střechy (hrany se přečíslují), trámy
+// (zrcadlení obrátí boční zarovnání a natočení průřezu; kopie přepojí zakončení jako posunovač).
+import type { Id } from '../ids/index.ts';
+import { putElements, putSlabOpenings } from '../model/update.ts';
+import { wallOf } from '../commands/lookup.ts';
+import { applyWallChanges, both } from '../commands/wall/shared.ts';
+import { copyWallsComposed } from '../commands/wall/copy.ts';
+import { slabOf } from '../commands/slab/shared.ts';
+import { roofOf } from '../commands/roof/shared.ts';
+import { beamOf, lockIfGenerated } from '../commands/beam/shared.ts';
+import { dropPlace } from '../beam/follow.ts';
+import type { Beam } from '../beam/types.ts';
+import type { Slab } from '../slab/types.ts';
+import type { Roof } from '../roof/types.ts';
+import type { Wall } from '../wall/types.ts';
+import type { WallMotion } from '../wall/propagate.ts';
+import { wallChain } from '../group/placement.ts';
+import { liftRoofs, liftSlabs, liftWalls, mapOpenings } from './movers-build.ts';
+import { relinked, type Relink } from './movers-beam.ts';
+import { mapEdges, mapOutline, mapPath, mapPt, swapLR, type Shaper, type Similarity } from './similar.ts';
+import type { CopyMaps } from './types.ts';
+
+const shapedWall = (w: Wall, t: Similarity): Wall => ({
+  ...w,
+  path: mapPath(t, w.path),
+  side: t.mirrored ? (w.side === 'left' ? 'right' : 'left') : w.side,
+});
+
+export const wallShaper: Shaper = {
+  key: 'wallIds',
+  transform(model, ids, t) {
+    const moved = ids.map((id) => shapedWall(wallOf(model, id), t));
+    const motion = new Map<Id, WallMotion>(ids.map((id) => [id, both('free')]));
+    return liftWalls(applyWallChanges(model, moved, motion), ids, t.z);
+  },
+  copy(model, ids, ts, ctx, maps: CopyMaps) {
+    let m = model;
+    const created: Id[] = [];
+    ts.forEach((t, i) => {
+      const r = copyWallsComposed(m, ids, wallChain(t), ctx);
+      m = liftWalls(r.model, r.ids, t.z);
+      const map = maps[i] as Map<Id, Id>;
+      ids.forEach((id, k) => {
+        const c = r.ids[k];
+        if (!c) return;
+        map.set(id, c);
+        mapOpenings(m, id, c, map);
+      });
+      created.push(...r.ids);
+    });
+    return { model: m, created };
+  },
+};
+
+const shapedSlab = (s: Slab, t: Similarity): Slab => {
+  const holes = s.holes?.map((h) => mapOutline(t, h));
+  return { ...s, outline: mapOutline(t, s.outline), ...(holes && { holes }) };
+};
+
+export const slabShaper: Shaper = {
+  key: 'slabIds',
+  transform(model, ids, t) {
+    const set = new Set(ids);
+    // Otvor, jehož všechny desky se zobrazují, jde s nimi (jako posun desky).
+    const along = Object.values(model.slabOpenings)
+      .filter((o) => o.hostIds.every((h) => set.has(h)))
+      .map((o) => ({ ...o, outline: mapOutline(t, o.outline) }));
+    const m = putSlabOpenings(model, along);
+    return liftSlabs(
+      putElements(
+        m,
+        ids.map((id) => shapedSlab(slabOf(m, id), t)),
+      ),
+      ids,
+      t.z,
+    );
+  },
+  copy(model, ids, ts, ctx, maps) {
+    const copies = ts.flatMap((t, i) =>
+      ids.map((id) => {
+        // Kopie je ruční deska (vazba by ji vrátila na původní místo).
+        const { link: _l, ...s } = shapedSlab(slabOf(model, id), t);
+        const c = { ...s, id: ctx.newId(), topOffset: s.topOffset + t.z };
+        maps[i]?.set(id, c.id);
+        return c;
+      }),
+    );
+    return { model: putElements(model, copies), created: copies.map((s) => s.id) };
+  },
+};
+
+const shapedRoof = (r: Roof, t: Similarity): Roof => ({
+  ...r,
+  outline: mapOutline(t, r.outline),
+  edges: mapEdges(t, r.edges),
+});
+
+export const roofShaper: Shaper = {
+  key: 'roofIds',
+  transform: (model, ids, t) =>
+    liftRoofs(
+      putElements(
+        model,
+        ids.map((id) => shapedRoof(roofOf(model, id), t)),
+      ),
+      ids,
+      t.z,
+    ),
+  copy(model, ids, ts, ctx, maps) {
+    const copies = ts.flatMap((t, i) =>
+      ids.map((id) => {
+        const r = shapedRoof(roofOf(model, id), t);
+        const c = { ...r, id: ctx.newId(), refOffset: r.refOffset + t.z };
+        maps[i]?.set(id, c.id);
+        return c;
+      }),
+    );
+    return { model: putElements(model, copies), created: copies.map((r) => r.id) };
+  },
+};
+
+function shapedBeam(b: Beam, t: Similarity): Beam {
+  const end = (p: Beam['start']) => ({ ...mapPt(t, p), z: p.z + t.z });
+  return {
+    ...b,
+    start: end(b.start),
+    end: end(b.end),
+    hAlign: swapLR(t, b.hAlign),
+    rotation: t.mirrored ? -b.rotation : b.rotation,
+  };
+}
+
+export const beamShaper: Shaper = {
+  key: 'beamIds',
+  transform: (model, ids, t) =>
+    putElements(
+      model,
+      ids.map((id) => lockIfGenerated(dropPlace(shapedBeam(beamOf(model, id), t)))),
+    ),
+  copy(model, ids, ts, ctx, maps) {
+    const beams = ids.map((id) => beamOf(model, id));
+    const copies = ts.flatMap((t, i) =>
+      beams.map((b, k) => {
+        const { generator: _g, ...c } = dropPlace(shapedBeam(b, t));
+        const copy = { ...c, id: ctx.newId() } as Beam;
+        maps[i]?.set(ids[k] as Id, copy.id);
+        return copy;
+      }),
+    );
+    const placed = putElements(model, copies);
+    const copied = new Set(ids);
+    const fixed = ts.flatMap((_t, i) => {
+      const r: Relink = { m: placed, map: maps[i] as Map<Id, Id>, copied };
+      return beams.map((b, k) => relinked(b, copies[i * beams.length + k] as Beam, r));
+    });
+    return { model: putElements(model, fixed), created: fixed.map((b) => b.id) };
+  },
+};

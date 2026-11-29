@@ -2,6 +2,7 @@
 // jedna plná vazba (sloupky, pásky, kleštiny) seskupená jako „Plná vazba V1“ a zkopírovaná propojeně.
 import type { Sample } from './types.ts';
 import { frame, fullTruss, rafters, sectionAt, TRUSS_X } from './krov-frame.ts';
+import { pergola } from './skupiny-parts.ts';
 
 export const GROUP_SCENE: Sample = {
   key: 'skupiny',
@@ -20,8 +21,9 @@ export const GROUP_SCENE: Sample = {
     'seskupí s názvem, Ctrl+Shift+G zruší skupinu. Fáze B: vyber vazbu a M (přesun – posune jen ji), K ' +
     '(kopie) nebo P (pole) – v panelu Volby příkazu Propojená / Samostatná (pamatuje si poslední). Vpravo ' +
     'je stěnová skupina „Kout K1“ a její propojená kopie otočená o 90°: prodluž stěnu jedné a druhá se ' +
-    'změní otočeně; R (s volbou Otočit kopii) a F (zrcadlit, Shift = na místě) otáčí celou skupinu. Otáčet ' +
-    'a zrcadlit jde zatím jen skupiny ze stěn. Přidej &3d.',
+    'změní otočeně; R (s volbou Otočit kopii) a F (zrcadlit, Shift = na místě) otáčí celou skupinu. Pod ním ' +
+    'pergola P1 (deska + trámy) s propojenou kopií otočenou o 30° a samostatnou zrcadlenou – otáčet a ' +
+    'zrcadlit jde skupina i výběr ze všech druhů prvků (R, F). Přidej &3d.',
   build(c) {
     const f = frame(c);
     rafters(c, f);
@@ -42,6 +44,7 @@ export const GROUP_SCENE: Sample = {
       rotate: { center: { x: 17000, y: 4000 }, angleDeg: 90 },
       copy: true,
     });
+    pergola(c);
     sectionAt(c, x0 + 20);
   },
 };

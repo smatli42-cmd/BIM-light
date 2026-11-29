@@ -115,7 +115,7 @@ describe('pravidla-interakce / skupiny 4: otočit a zrcadlit skupinu (group.tran
     expect(leafMembers(f.model, c as Id)).toEqual(keep);
   });
 
-  it('skupiny 4: skupinu s trámem otočit zatím nejde (K1 otáčí jen stěny)', () => {
+  it('skupiny 4 / rozbor 13: skupinu s trámem jde otočit (K1 otáčí všechny druhy)', () => {
     const f = fixture();
     const [beam] = f.run('beam.create', {
       storeyId: f.storeyId,
@@ -129,6 +129,6 @@ describe('pravidla-interakce / skupiny 4: otočit a zrcadlit skupinu (group.tran
       rotate: { center: { x: 0, y: 0 }, angleDeg: 90 },
       copy: true,
     });
-    expect(res.ok).toBe(false);
+    expect(res.ok).toBe(true);
   });
 });

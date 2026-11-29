@@ -39,7 +39,7 @@ function mappedRef(r: DimRef, map: ReadonlyMap<Id, Id>): DimRef | null {
 }
 
 /** Kopie kóty přepojená na kopie kótovaných prvků, nebo null (některý prvek se nekopíruje). */
-function mappedDim(d: Dimension, map: ReadonlyMap<Id, Id>, id: Id): Dimension | null {
+export function mappedDim(d: Dimension, map: ReadonlyMap<Id, Id>, id: Id): Dimension | null {
   const fresh = { id, alignGroupId: null };
   if (d.kind === 'angular') {
     const [a, b] = d.wallIds.map((w) => map.get(w));

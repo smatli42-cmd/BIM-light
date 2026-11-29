@@ -67,10 +67,8 @@ Zadání: úkol K2 koordinátora 2026-11-29 (fáze A i B hotové), pravidla v `d
 
 ## Rozhodl Code (k potvrzení) – fáze B
 
-9. Otočit a zrcadlit jde zatím jen skupinu ze stěn (s otvory) – služba K1 otáčí a zrcadlí jen stěny. Jiné
-   prvky ve skupině = hláška; přesun a kopie posunem jdou se vším.
-10. Otočení / zrcadlení na místě nahradí prvky skupiny otočenými kopiemi (nová id, napojení na stěny mimo
-    skupinu se obnoví automatickým napojením).
+9. ~~Otočit a zrcadlit jen skupiny ze stěn~~ – překonáno rozborem 13: otáčí a zrcadlí se všechny druhy.
+10. Otočení / zrcadlení na místě zobrazí prvky shodností – **id zůstanou** (rozbor 13); dřív nová id.
 11. Když se do otočené propojené instance nedá přenést změna (přibyl trám), instance se sama odpojí
     (nový typ „V1-n“) – nic se nerozbije, propojení se jen ztratí.
 12. Kopie bez volby `groups` (AI, starší volání) = Propojená (jako Revit: kopie skupiny je instance typu).
@@ -93,10 +91,27 @@ Rozhodl Code (k potvrzení):
     střechy); prvek ve skupině zastoupí nejdřív jeho skupina, jednotlivé prvky skupin jsou na konci.
 15. Tab je jen stav rozhraní (model se nemění); AI vybírá přes id, skupiny vidí dotazy `group.list` / `group.of`.
 
+## Hotovo – rozbor schválený 2026-11-29 (`docs/skupiny-rozbor.md`)
+
+- **13 Otočit / zrcadlit všechny druhy:** tvarovače v `transform/shapers-*.ts` a `shape-registry.ts` (shodnost
+  na místě i kopií), příkaz `selection.transform` (rotate / mirror, copy, groups); R a F v rozhraní pro celý
+  výběr; `group.transform` na místě zachová id prvků. Testy `transform/shape.test.ts`, AI krok, e2e
+  `skupiny-rozbor.spec.ts`, scéna: pergola P1 (otočená propojená, zrcadlená samostatná).
+- **7** hláška „Nejdřív vyber stěny“ u R / F zmizela (R / F berou všechny druhy).
+
+Rozhodl Code (k potvrzení):
+16. Otočená / zrcadlená kopie stěn se v cíli nenapojuje na cizí stěny (jen vzájemná napojení kopií), jako
+    wall.copy s otočením; kopie posunem se napojuje dál (K1).
+17. Zrcadlení: stěna obrátí stranu tloušťky, trám boční zarovnání a natočení průřezu, délková kóta stranu,
+    řez směr pohledu; obrysy desek a střech zůstanou proti směru hodin (hrany střechy se přečíslují).
+
 ## Otevřené
+
+- Rámeček v podkroví: tažení na nevybrané desce pod jinými prvky začne posun desky (rozbor 20 – uživatel
+  zatím neschválil, probrat zvlášť).
+- Uložit skupinu do knihovny / načíst jako skupinu (rozbor 21 – později s knihovnou, základ 21).
 
 - **Kompletní rozbor proti Revitu / Archicadu a seznam ke schválení: `docs/skupiny-rozbor.md`** (7 chyb, 14 chybějících funkcí / změn chování; 2026-11-29).
 
-- Otáčení a zrcadlení desek, střech a trámů (rozšíření služby K1) – pak i u skupin s nimi.
 - 3D okno: Tab mezi překrývajícími se prvky (klik ve 3D vybere nejbližší prvek, u skupiny už celou skupinu).
 - Radiální pole skupin (dnes radiální pole jen stěn mimo skupiny).

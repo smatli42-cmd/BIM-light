@@ -54,7 +54,7 @@ const insideRoof = (m: Model, roofId: Id, p: Vec2) => {
   return r?.category === 'roof' && pointInPolygon(p, r.outline);
 };
 
-interface Relink {
+export interface Relink {
   readonly m: Model;
   readonly map: Map<Id, Id>;
   readonly copied: ReadonlySet<Id>;
@@ -85,7 +85,7 @@ function relinkPlace(orig: Beam, b: Beam, r: Relink): Beam {
 }
 
 /** Kopie s přepojenými vazbami (zakončení konců, umístění). */
-function relinked(orig: Beam, copy: Beam, r: Relink): Beam {
+export function relinked(orig: Beam, copy: Beam, r: Relink): Beam {
   const { startCut: _s, endCut: _e, ...rest } = copy;
   const startCut = relinkCut(orig.startCut, orig.start, copy.start, r);
   const endCut = relinkCut(orig.endCut, orig.end, copy.end, r);

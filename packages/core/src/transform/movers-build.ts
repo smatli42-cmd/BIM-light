@@ -22,7 +22,7 @@ const lifted = (h: HeightBinding, z: number): HeightBinding => ({
   top: h.top.kind === 'height' ? h.top : { ...h.top, offset: h.top.offset + z },
 });
 
-function liftWalls(model: Model, ids: readonly Id[], z: number): Model {
+export function liftWalls(model: Model, ids: readonly Id[], z: number): Model {
   if (Math.abs(z) < 1e-9 || !ids.length) return model;
   return putElements(
     model,
@@ -34,7 +34,7 @@ function liftWalls(model: Model, ids: readonly Id[], z: number): Model {
 }
 
 /** Otvory kopie stěny ve stejném pořadí jako u originálu (instantiateWalls je vkládá podle popisu). */
-function mapOpenings(model: Model, from: Id, to: Id, map: Map<Id, Id>) {
+export function mapOpenings(model: Model, from: Id, to: Id, map: Map<Id, Id>) {
   const of = (w: Id) => Object.values(model.openings).filter((o) => o.hostId === w);
   const copies = of(to);
   of(from).forEach((o, i) => {
@@ -115,9 +115,9 @@ function planCopy(
   };
 }
 
-const liftSlabs = (m: Model, ids: readonly Id[], z: number) =>
+export const liftSlabs = (m: Model, ids: readonly Id[], z: number) =>
   shiftZ(m, ids, z, (s) => ({ ...s, topOffset: s.topOffset + z }), slabOf);
-const liftRoofs = (m: Model, ids: readonly Id[], z: number) =>
+export const liftRoofs = (m: Model, ids: readonly Id[], z: number) =>
   shiftZ(m, ids, z, (r) => ({ ...r, refOffset: r.refOffset + z }), roofOf);
 
 export const slabMover: Mover = {
