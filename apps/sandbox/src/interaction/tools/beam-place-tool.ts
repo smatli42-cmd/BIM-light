@@ -1,7 +1,8 @@
 // Nástroj Trám – metody umístění v půdorysu (požadavek uživatele 2026-11-28): pozednice klikem na zeď,
 // sloupek bodem (vršek výškou nebo druhým klikem k vaznici), pásek klikem na sloupek a vaznici (strana
-// podle kliku), párová kleština klikem na dvě krokve, krokev klikem do roviny střechy. Každá metoda je
-// jeden příkaz (beam.onWall / post / brace / collarPair / rafterAt) – stejně jako AI.
+// podle kliku), párová kleština klikem na dvě krokve, výměna klikem na dvě sousední krokve (K3), krokev klikem
+// do roviny střechy. Každá metoda je jeden příkaz (beam.onWall / post / brace / collarPair / trimmer / rafterAt)
+// – stejně jako AI.
 import {
   roofsAt,
   selectableWallGeometry,
@@ -19,6 +20,11 @@ import { snapLabel } from './wall-chain.ts';
 
 const HINTS: Record<BeamMethod, [string, string]> = {
   line: ['', ''],
+  cross: ['', ''],
+  trimmer: [
+    'Klikni na krokev v místě výměny.',
+    'Klikni na sousední krokev – výměna kolmo na první krokev, konce k lícům krokví.',
+  ],
   wall: ['Klikni na zeď – pozednice na její koruně (výška z vršku zdi).', ''],
   post: [
     'Klikni na místo sloupku (přichytí se k ose vaznice, kleštiny…).',
@@ -41,7 +47,7 @@ export class BeamPlaceTool implements Tool {
   constructor(private readonly s: Session) {}
 
   private get method() {
-    return beamMethod(this.s);
+    return beamMethod(this.s, 'plan');
   }
 
   hint(): string {
@@ -99,6 +105,8 @@ export class BeamPlaceTool implements Tool {
     if (!this.first) return id ? { id, point: p.world } : void s.toast('Klikni na trám.', 'bad');
     if (!id || id === this.first.id) return void s.toast('Klikni na druhý trám.', 'bad');
     if (m === 'brace') this.brace(this.first.id as Id, id, p.world);
+    else if (m === 'trimmer')
+      s.run('beam.trimmer', { rafterIds: [this.first.id, id], at: this.first.point, ...c });
     else s.run('beam.collarPair', { rafterIds: [this.first.id, id], z: beamDefaults(s).startZ, ...c });
     return null;
   }

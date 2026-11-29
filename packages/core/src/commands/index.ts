@@ -8,3 +8,4 @@ export type { WallTransform } from './wall/copy.ts';
 export { MATERIAL_FIELDS } from './material/shared.ts';
 export { LAYER_FIELDS } from './wall-type/shared.ts';
 export { joinKind } from './beam/join.ts';
+export { CROSS_PLACES, type CrossPlace } from './beam/in-section.ts';

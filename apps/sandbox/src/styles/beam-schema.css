@@ -1,0 +1,37 @@
+/* Schéma krovu v panelu nástroje Trám (K3): jen tokeny motivu – světlý i tmavý. */
+.beam-schema {
+  width: 100%;
+  height: auto;
+  max-height: 14rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.beam-schema line {
+  stroke-linecap: round;
+}
+.beam-schema .bs-member {
+  stroke: var(--muted);
+  stroke-width: 0.07;
+}
+.beam-schema .bs-member.bs-on {
+  stroke: var(--accent);
+  stroke-width: 0.16;
+}
+.beam-schema .bs-hit {
+  stroke: transparent;
+  stroke-width: 0.5;
+}
+.beam-schema g:hover + g .bs-hit,
+.beam-schema g:hover .bs-hit {
+  stroke: var(--accent-ring);
+}
+.beam-schema .bs-label {
+  fill: var(--ink);
+  font-size: 0.42px;
+}
+.beam-schema .bs-label.bs-on {
+  fill: var(--accent);
+  font-weight: 600;
+}

@@ -1,10 +1,11 @@
 // Editor typů → záložka Trámy (S4a): vlevo seznam typů (značka, průřez, počet trámů), uprostřed náhled
 // průřezu (obdélník s úhlopříčkami jako v hrubé podrobnosti, kóty šířky a výšky), vpravo název, značka,
 // šířka, výška a materiál; Nový, Duplikovat, Smazat (jen nepoužitý typ). Vše přes příkazy beamType.*.
-import { beamTypeUsage, type BeamType } from '@bim-light/core';
+import { beamTypeUsage, profileLabel, type BeamType } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { BeamProfileFields, profileRects } from './BeamProfileFields.tsx';
 
 const pick = (s: Session, id: string) => ((s.typeEditor = id), s.changed());
 
@@ -60,8 +61,16 @@ export function BeamTypePreview({ type }: { type: BeamType }) {
   return (
     <div class="te-preview" data-testid="beam-type-preview">
       <svg viewBox="0 0 200 220" width="200" height="220" role="img" aria-label="Průřez trámu">
-        <rect x={x} y={y} width={w} height={h} fill="#e8d3b0" stroke="currentColor" stroke-width="2" />
-        <path d={`M${x} ${y}L${x + w} ${y + h}M${x + w} ${y}L${x} ${y + h}`} stroke="currentColor" />
+        {type.profile.kind === 'rect' ? (
+          <>
+            <rect x={x} y={y} width={w} height={h} fill="#e8d3b0" stroke="currentColor" stroke-width="2" />
+            <path d={`M${x} ${y}L${x + w} ${y + h}M${x + w} ${y}L${x} ${y + h}`} stroke="currentColor" />
+          </>
+        ) : (
+          profileRects(type, k, x, y).map((r, i) => (
+            <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill="currentColor" />
+          ))
+        )}
         <text x="100" y={y + h + 16} text-anchor="middle" font-size="12" fill="currentColor">
           {type.width}
         </text>
@@ -70,10 +79,7 @@ export function BeamTypePreview({ type }: { type: BeamType }) {
         </text>
       </svg>
       <p>
-        Průřez{' '}
-        <strong>
-          {type.width} × {type.height} mm
-        </strong>
+        Průřez <strong>{profileLabel(type.profile, type.width, type.height)} mm</strong>
       </p>
     </div>
   );
@@ -105,6 +111,7 @@ export function BeamTypeEditor({ s, type }: { s: Session; type: BeamType }) {
         Výška průřezu (mm)
         <NumberInput testid="beam-type-height" value={type.height} onSet={(height) => update({ height })} />
       </label>
+      <BeamProfileFields s={s} type={type} />
       <label>
         Materiál
         <select

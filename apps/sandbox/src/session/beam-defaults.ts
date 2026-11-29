@@ -92,6 +92,8 @@ export function beamCreateParams(
     vAlign: effectiveVAlign(s),
     hAlign: d.hAlign,
     status: s.options.newStatus,
+    // Konce na líci / ose jiného trámu nebo desky se k němu připojí (K3, automatické spoje).
+    autoJoin: true,
     ...(underRoof && { underRoof }),
   };
 }

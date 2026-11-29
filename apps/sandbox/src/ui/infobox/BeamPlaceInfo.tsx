@@ -1,12 +1,17 @@
 // Info box nástroje Trám → Umístění (požadavek uživatele 2026-11-28): metoda umístění (výchozí podle role)
 // a její parametry – zarovnání pozednice na zdi, vršek sloupku výškou / k prvku, úhel a rameno pásku,
 // vaznice pod krokvemi. Změna metody nástroj znovu vytvoří (rozpracovaný klik se zruší).
-import { WALL_PLATE_ALIGNS, type WallPlateAlign } from '@bim-light/core';
+// K3: rovina zadání = okno, ve kterém se kreslí – metody, které v okně nejdou, jsou zašedlé s vysvětlením;
+// v řezu průřez kliknutím (délka a poloha vůči rovině řezu).
+import { CROSS_PLACES, WALL_PLATE_ALIGNS, type CrossPlace, type WallPlateAlign } from '@bim-light/core';
 import { beamDefaults } from '../../session/beam-defaults.ts';
 import {
-  BEAM_METHOD_NAMES,
+  BEAM_METHOD_LIST,
+  BEAM_METHODS,
   beamMethod,
   beamPlaceDefaults,
+  beamPlane,
+  methodAllowed,
   type BeamMethod,
 } from '../../session/beam-place-defaults.ts';
 import type { Session } from '../../session/session.ts';
@@ -41,9 +46,40 @@ function BraceParams({ s }: { s: Session }) {
   );
 }
 
+const CROSS_PLACE: Record<CrossPlace, string> = {
+  center: 'na střed roviny řezu',
+  front: 'před rovinou řezu',
+  back: 'za rovinou řezu (do pohledu)',
+};
+
+function CrossParams({ s }: { s: Session }) {
+  const d = beamPlaceDefaults(s);
+  const set = (fn: () => void) => (fn(), s.changed());
+  return (
+    <>
+      <label>
+        Délka kolmo k řezu (mm)
+        <NumberInput
+          testid="beam-cross-length"
+          value={d.crossLength}
+          onSet={(v) => set(() => (d.crossLength = v))}
+        />
+      </label>
+      <Select
+        label="Poloha vůči řezu"
+        testid="beam-cross-place"
+        value={d.crossPlace}
+        options={CROSS_PLACES.map((p) => [p, CROSS_PLACE[p]])}
+        on={(v) => set(() => (d.crossPlace = v as CrossPlace))}
+      />
+    </>
+  );
+}
+
 function Params({ s, m }: { s: Session; m: BeamMethod }) {
   const d = beamPlaceDefaults(s);
   const set = (fn: () => void) => (fn(), s.changed());
+  if (m === 'cross') return <CrossParams s={s} />;
   if (m === 'wall')
     return (
       <Select
@@ -81,25 +117,54 @@ function Params({ s, m }: { s: Session; m: BeamMethod }) {
       </label>
     );
   if (m === 'collar') return <p class="muted">Výška osy kleštin = Výška začátku nad podlažím.</p>;
+  if (m === 'line')
+    return (
+      <p class="muted">
+        Konec přichycený na líc nebo osu jiného trámu či desky se k němu připojí (posun prvku ho protáhne).
+      </p>
+    );
   return null;
+}
+
+/** Metoda: volby, které v tomto okně nejdou, zašedlé s vysvětlením (title i text volby). */
+function MethodSelect({ s }: { s: Session }) {
+  const d = beamPlaceDefaults(s);
+  const plane = beamPlane(s);
+  const m = beamMethod(s);
+  return (
+    <label>
+      Metoda ({plane === 'section' ? 'okno řezu' : 'půdorys'})
+      <select
+        data-testid="beam-method"
+        value={d.method && methodAllowed(d.method, plane) ? d.method : ''}
+        onChange={(e) => {
+          d.method = (e.currentTarget.value || null) as BeamMethod | null;
+          s.setTool('beam');
+        }}
+      >
+        <option value="">podle role ({BEAM_METHODS[m].name})</option>
+        {BEAM_METHOD_LIST.map((k) => {
+          const ok = methodAllowed(k, plane);
+          return (
+            <option key={k} value={k} disabled={!ok} title={ok ? '' : BEAM_METHODS[k].why}>
+              {ok ? BEAM_METHODS[k].name : `${BEAM_METHODS[k].name} – ${BEAM_METHODS[k].why}`}
+            </option>
+          );
+        })}
+      </select>
+    </label>
+  );
 }
 
 export function BeamPlaceSection({ s }: { s: Session }) {
   const m = beamMethod(s);
-  const d = beamPlaceDefaults(s);
   return (
     <Section
       title="Umístění"
-      info="Jak trám vložit v půdorysu: pozednice na zeď, sloupek bodem, pásek mezi sloupkem a vaznicí, párová kleština mezi krokvemi, krokev do roviny střechy, nebo dva body s výškami."
+      info="Rovina zadání = okno, ve kterém kreslíš. Půdorys: pozednice na zeď, sloupek bodem, pásek mezi sloupkem a vaznicí, párová kleština, výměna mezi krokvemi, krokev do střechy, dva body s výškami. Okno řezu: tažení v rovině řezu, průřez kliknutím (vaznice kolmo k řezu), pásek klikem na sloupek a vaznici."
       testid="beam-place"
     >
-      <Select
-        label="Metoda"
-        testid="beam-method"
-        value={d.method ?? ''}
-        options={[['', `podle role (${BEAM_METHOD_NAMES[m]})`], ...Object.entries(BEAM_METHOD_NAMES)]}
-        on={(v) => ((d.method = (v || null) as BeamMethod | null), s.setTool('beam'))}
-      />
+      <MethodSelect s={s} />
       <Params s={s} m={m} />
     </Section>
   );

@@ -1,6 +1,7 @@
 // Nástroj Trám bez výběru (S4a; Archicad Beam / Revit Structural Framing): výchozí nastavení nových trámů –
 // role (krokev, vaznice, sloupek…), typ (průřez; „podle role“ = výchozí průřez role), výška začátku a konce
 // nad podlažím pro kreslení v půdorysu, natočení, zarovnání osy a stav (zaměřený krov = Stávající).
+// K3: nahoře schéma krovu – klik na prvek přepne roli (a metodu podle role).
 import { DEFAULT_V_ALIGN, type BeamHAlign, type BeamRole, type BeamVAlign } from '@bim-light/core';
 import { beamDefaults, beamTypeOfDefaults, V_ALIGN_SHORT } from '../../session/beam-defaults.ts';
 import type { Session } from '../../session/session.ts';
@@ -10,6 +11,8 @@ import { H_OPTIONS, ROLE_OPTIONS, Select, typeOptions, V_OPTIONS } from './beam-
 import { NewStatusField } from './NewStatus.tsx';
 import { BeamPlaceSection } from './BeamPlaceInfo.tsx';
 import { Section } from './Section.tsx';
+import { BeamSchema } from '../beam-schema/BeamSchema.tsx';
+import { beamPlaceDefaults } from '../../session/beam-place-defaults.ts';
 
 export function NewBeamInfo({ s }: { s: Session }) {
   const d = beamDefaults(s);
@@ -20,6 +23,15 @@ export function NewBeamInfo({ s }: { s: Session }) {
         title="Trám"
         info="Krokve, vaznice, sloupky, kleštiny, pásky… Role určuje třídu IFC; typ = průřez a materiál."
       >
+        <BeamSchema
+          active={d.role}
+          onPick={(r) => {
+            d.role = r;
+            d.vAlign = null;
+            beamPlaceDefaults(s).method = null;
+            s.setTool('beam');
+          }}
+        />
         <Select
           label="Prvek krovu (role)"
           testid="new-beam-role"

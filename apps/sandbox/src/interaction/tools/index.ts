@@ -62,7 +62,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
         ? new SlabRoomTool(s)
         : new SlabTool(s),
   roof: (s) => (roofDefaults(s).method === 'building' ? new RoofBuildingTool(s) : new SlabTool(s, 'roof')),
-  beam: (s) => (beamMethod(s) === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),
+  beam: (s) => (beamMethod(s, 'plan') === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),
   join: (s) => new JoinTool(s),
   room: (s) => new RoomTool(s),
   section: (s) => new SectionTool(s),
