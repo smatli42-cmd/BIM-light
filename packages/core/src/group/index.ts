@@ -4,3 +4,4 @@ export * from './members.ts';
 export { copyGroupContent, copyBySimilarity, type GroupContentCopier } from './copy.ts';
 export * from './placement.ts';
 export { pruneGroups } from './follow.ts';
+export * from './excluded.ts';

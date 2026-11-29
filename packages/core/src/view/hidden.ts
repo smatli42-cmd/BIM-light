@@ -5,6 +5,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { tempOwners, tempShows, type TempVisibility } from './temporary.ts';
+import { isExcluded } from '../group/excluded.ts';
 
 /** Co z pohledu rozhoduje o skrytí prvku. */
 export interface ViewVisibility {
@@ -19,9 +20,14 @@ export function isHiddenInView(model: Model, hidden: readonly Id[] | null | unde
   return tempOwners(model, id).some((x) => set.has(x));
 }
 
-/** Ukáže pohled položku `id`? Ne, když je trvale skrytá, nebo ji vyřadí dočasné skrytí / izolace. */
+/**
+ * Ukáže pohled položku `id`? Ne, když je trvale skrytá, vyřadí ji dočasné skrytí / izolace, nebo je vyloučená
+ * z instance skupiny (skupiny-rozbor 8).
+ */
 export const viewShows = (model: Model, view: ViewVisibility, id: Id): boolean =>
-  !isHiddenInView(model, view.hiddenElements, id) && tempShows(model, view.temporary, id);
+  !isHiddenInView(model, view.hiddenElements, id) &&
+  tempShows(model, view.temporary, id) &&
+  !isExcluded(model, id);
 
 /** Seznam skrytých po přidání `ids` (bez dvojic, pořadí podle skrývání). */
 export const withHidden = (hidden: readonly Id[] | null | undefined, ids: readonly Id[]): Id[] => [

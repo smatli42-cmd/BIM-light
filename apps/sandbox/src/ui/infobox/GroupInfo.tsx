@@ -6,6 +6,7 @@ import { groupUi, selectedGroups, startEdit, ungroupSelected } from '../../sessi
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
+import { GroupInstance } from './GroupInstance.tsx';
 
 function CopyFields({ s, groupId }: { s: Session; groupId: Id }) {
   const ui = groupUi(s);
@@ -82,6 +83,7 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
           </button>
         )}
       </div>
+      <GroupInstance s={s} groupId={groupId} />
       <CopyFields s={s} groupId={groupId} />
     </>
   );
@@ -94,7 +96,7 @@ export function SelectedGroupsInfo({ s }: { s: Session }) {
   return (
     <Section
       title={groups.length > 1 ? `Skupiny (${groups.length})` : 'Skupina'}
-      info="Klik vybere celou skupinu, Tab nebo dvojklik jeden prvek uvnitř. Ctrl+Shift+G skupinu zruší."
+      info="Klik vybere celou skupinu, Tab jeden prvek uvnitř, dvojklik Upravit skupinu. Del na prvku vybraném Tabem ho z instance vyloučí. Alt+G pozastaví skupiny. Ctrl+Shift+G skupinu zruší."
       testid="group-info"
     >
       {groups.length === 1 && <OneGroup key={first} s={s} groupId={first} />}

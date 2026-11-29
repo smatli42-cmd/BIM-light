@@ -9,7 +9,7 @@ import { drawOptionsOf } from '../session/screen.ts';
 import { editedIds } from '../session/groups.ts';
 
 /** Režim Upravit skupinu: prvky mimo skupinu ztlumené (Revit Edit Group). */
-function drawEdited(r: RenderContext, d: Drawing, ids: ReadonlySet<string>) {
+export function drawEdited(r: RenderContext, d: Drawing, ids: ReadonlySet<string>) {
   const own = (p: Drawing['primitives'][number]) => !!p.source.elementId && ids.has(p.source.elementId);
   r.ctx.save();
   r.ctx.globalAlpha = 0.25;

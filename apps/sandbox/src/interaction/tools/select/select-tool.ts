@@ -3,7 +3,8 @@
 // uzel a líc vybrané stěny se táhnou hned, kóty se táhnou a čísla se mění kliknutím.
 import { pickFace, selectableWallGeometry, type Id } from '@bim-light/core';
 import { openingUnder, wallsUnder } from './under.ts';
-import { afterPick, pickInside, selectedIds } from '../../../session/groups.ts';
+import { afterPick, selectedIds, withGroupOrigin } from '../../../session/groups.ts';
+import { editOnDouble } from '../../../session/group-actions.ts';
 import type { Session } from '../../../session/session.ts';
 import { hitAt, type Hit } from '../../hits.ts';
 import type { Mode } from '../../mode.ts';
@@ -198,7 +199,7 @@ export class SelectTool implements Tool {
 
   /** Dvojklik na značku řezu otevře řez (Revit), na střechu / trám krovu okno nastavení krovu. */
   dblclick(p: PointerInfo) {
-    if (pickInside(this.s, this.hover)) return;
+    if (editOnDouble(this.s, this.hover)) return;
     if (!openSectionAt(this.s, p)) openSelectedSettings(this.s);
   }
 
@@ -237,7 +238,7 @@ export class SelectTool implements Tool {
     // Předvýběr: kandidát pod kurzorem (prvek ve skupině = celá skupina), po Tabu zvýrazněný kandidát.
     const lit = this.cycle.highlighted;
     const hover = lit.length ? lit : this.hover ? [this.hover] : [];
-    const o = { ...faceOverlay(this.s), ...(hover.length && { hover }) };
+    const o = withGroupOrigin(this.s, { ...faceOverlay(this.s), ...(hover.length && { hover }) });
     return withSectionMarks(this.s, withTileOrigin(this.s, o));
   }
 

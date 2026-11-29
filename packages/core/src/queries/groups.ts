@@ -22,6 +22,7 @@ function describe(m: Model, id: Id) {
     memberIds: g.memberIds,
     members: Object.fromEntries(Object.entries(idsByKind(m, g.memberIds)).filter(([, v]) => v.length)),
     elementCount: leafMembers(m, g.id).length,
+    excluded: g.excluded ?? [],
   };
 }
 

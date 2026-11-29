@@ -12,7 +12,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ### Napojení stěn v rohu – styl, výška, pozednice u štítu (hlášení uživatele, 2026-11-29) – v `docs/STAV-napojeni.md` (i Rozhodl Code k potvrzení), scéna `?ukazka=napojeni-sten`
 
-### Rozbor skupin proti Revitu / Archicadu – ke schválení (2026-11-29) – v `docs/skupiny-rozbor.md` (7 chyb, 14 chybí / změny)
+### Skupiny podle rozboru – schválené body 1–19 hotové (2026-11-29) – v `docs/skupiny-rozbor.md` a `docs/STAV-skupiny.md`, scéna `?ukazka=skupiny`; otočit / zrcadlit všechny druhy, 7 chyb, vyloučit / obnovit, počátek, typ, podlaží, výkaz skupin, Alt+G, Tab ve 3D
 
 ### Výběr skupin klikem v půdorysu, řezu i 3D, Ctrl+klik, Tab jako v Revitu (oprava, 2026-11-29) – v `docs/STAV-skupiny.md`, scéna `?ukazka=skupiny`
 

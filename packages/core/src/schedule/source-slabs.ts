@@ -3,6 +3,7 @@
 // bere mez odečtu otvorů výkazu (jako u stěn: otvory do meze se neodečítají, z objemu vždy). Ruční
 // podlaha odečte půdorys stěn (`slabScheduleArea`).
 import type { Model } from '../model/types.ts';
+import { groupNameOf } from './source-groups.ts';
 import { polygonArea, slabArea, slabPerimeter, slabThickness } from '../slab/geometry.ts';
 import { slabScheduleArea } from '../slab/floor-area.ts';
 import { allSlabs } from '../slab/queries.ts';
@@ -35,6 +36,7 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
     text('mark', 'Značka'),
     text('type', 'Typ'),
     text('storey', 'Podlaží'),
+    text('group', 'Skupina'),
     text('function', 'Funkce'),
     text('status', 'Stav'),
     text('variant', 'Varianta'),
@@ -63,6 +65,7 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         mark: t?.mark ?? '',
         type: t?.name ?? '',
         storey: m.storeys[s.storeyId]?.name ?? '',
+        group: groupNameOf(m, s.id),
         function: FUNCTION_LABELS[s.slabFunction],
         status: STATUS_LABELS[s.status],
         variant: variantLabel(m, s),

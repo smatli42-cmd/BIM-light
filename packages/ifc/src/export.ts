@@ -1,7 +1,16 @@
 // Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3, krov S4a): projekt, pozemek, budova, podlaží, stěny,
 // desky, střechy (IfcRoof z IfcSlab ROOF) a trámy krovu se skladbou, výškou, otvory, stavem a vlastnostmi
 // (Pset_WallCommon), skupiny prvků (IfcGroup + IfcRelAssignsToGroup). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
-import { allBeams, allRoofs, allSlabs, allWalls, type Id, type Model, type Wall } from '@bim-light/core';
+import {
+  allBeams,
+  allRoofs,
+  allSlabs,
+  allWalls,
+  withoutExcluded,
+  type Id,
+  type Model,
+  type Wall,
+} from '@bim-light/core';
 import { createContext, type IfcContext } from './context.ts';
 import { derivedGlobalId } from './guid.ts';
 import { writeTypes } from './materials.ts';
@@ -77,7 +86,9 @@ function writeRelations(c: IfcContext, spatial: Spatial, groups: readonly Groups
 }
 
 /** Vytvoří obsah souboru IFC z modelu. */
-export function exportIfc(m: Model, opts: IfcExportOptions = {}): string {
+export function exportIfc(model: Model, opts: IfcExportOptions = {}): string {
+  // Prvky vyloučené z instancí skupin se neexportují (skupiny-rozbor 8).
+  const m = withoutExcluded(model);
   const w = new StepWriter();
   const c = createContext(w);
   const spatial = writeSpatial(c, m);

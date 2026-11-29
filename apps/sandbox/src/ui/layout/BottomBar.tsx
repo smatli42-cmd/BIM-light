@@ -4,7 +4,7 @@
 import type { Session } from '../../session/session.ts';
 import { LayerGroup, SnapGroup, ZoomGroup } from '../bottom/groups.tsx';
 import { TraceGroup } from '../bottom/trace.tsx';
-import { LookGroup, OverridesMenu, RevealToggle } from '../bottom/look.tsx';
+import { LookGroup, OverridesMenu, RevealToggle, SuspendGroupsToggle } from '../bottom/look.tsx';
 import { WindowsGroup } from '../bottom/windows.tsx';
 import { PhaseMenu, StructureMenu } from '../bottom/phase.tsx';
 import { useSession } from '../use-session.ts';
@@ -31,6 +31,7 @@ export function BottomBar({ s }: { s: Session }) {
       <CutPlane s={s} />
       <AnnotationGroup s={s} />
       <RevealToggle s={s} />
+      <SuspendGroupsToggle s={s} />
       {/* Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje. */}
       <span class="hint" data-testid="hint" title={cycleStatus(s) ?? s.tool.hint()}>
         {cycleStatus(s) ?? s.tool.hint()}

@@ -25,7 +25,7 @@ export function useHover3D(s: Session, viewer: Viewer | null): { id: string; at:
       at = { x: e.offsetX, y: e.offsetY };
       const here = at;
       timer = window.setTimeout(() => {
-        const id = viewer.pick(here.x, here.y);
+        const id = viewer.pickAll(here.x, here.y)[0] ?? null;
         if (id && s.model.elements[id]) setShown({ id, at: here });
       }, HOVER_DELAY_MS);
     };

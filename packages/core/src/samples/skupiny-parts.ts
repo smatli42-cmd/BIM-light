@@ -29,3 +29,23 @@ export function pergola(c: SampleContext) {
     linked: false,
   });
 }
+
+/**
+ * Rozbor 8, 16, 17: třetí vazba má vyloučený pásek (Obnovit v info boxu), „Kout K1“ je i na podlaží 2.NP
+ * (propojená kopie na podlaží) a projekt má výkaz skupin.
+ */
+export function groupExtras(c: SampleContext) {
+  const vazby = Object.values(c.model.groups).filter(
+    (g) => c.model.groupTypes[g.typeId]?.name === 'Plná vazba V1',
+  );
+  const last = vazby.at(-1);
+  const brace = last?.memberIds.find((id) => {
+    const el = c.model.elements[id];
+    return el?.category === 'beam' && el.role === 'brace';
+  });
+  if (last && brace) c.run('group.exclude', { groupId: last.id, memberIds: [brace] });
+  const kout = Object.values(c.model.groups).find((g) => c.model.groupTypes[g.typeId]?.name === 'Kout K1');
+  const [s2] = c.run('storey.create', { name: '2.NP', elevation: 6000, height: 3000 });
+  if (kout) c.run('group.copyToStoreys', { groupId: kout.id, storeyIds: [s2] });
+  c.run('schedule.create', { name: 'Výkaz skupin', source: 'groups' });
+}

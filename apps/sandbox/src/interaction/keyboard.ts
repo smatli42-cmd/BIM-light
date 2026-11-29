@@ -6,7 +6,8 @@ import { show3D } from '../view3d/state.ts';
 import { endReveal } from '../view3d/reveal.ts';
 import { copyToClipboard } from './clipboard.ts';
 import { openSelectedSettings } from '../session/frame-dialog.ts';
-import { groupKey, selectedGroups } from '../session/groups.ts';
+import { groupKey, selectedGroups, toggleSuspend } from '../session/groups.ts';
+import { excludeSelected } from '../session/group-actions.ts';
 import type { KeyInfo, ToolId } from './types.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
 
@@ -118,6 +119,10 @@ const ARROWS: Readonly<Record<string, Vec2>> = {
   ArrowDown: { x: 0, y: -1 },
 };
 
+/** Alt+G Pozastavit skupiny (skupiny-rozbor 18). */
+const groupKeys = (s: Session, k: KeyInfo): boolean =>
+  k.alt && !k.ctrl && k.key.toLowerCase() === 'g' && toggleSuspend(s);
+
 /** Zpracuje klávesu; vrací true, když ji použil (prohlížeč pak nedělá nic svého). */
 export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.key === 'Escape') {
@@ -134,7 +139,7 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.ctrl && k.key.toLowerCase() === 'z' && k.shift) return ctrlKey(s, 'y');
   if (k.ctrl && k.key.toLowerCase() === 'g') return groupKey(s, k.shift);
   if (k.ctrl && ctrlKey(s, k.key.toLowerCase())) return true;
-  if (s.tool.key(k)) return true;
+  if (groupKeys(s, k) || s.tool.key(k)) return true;
   const arrow = ARROWS[k.key];
   if (arrow && hasMovable(s.selection, s.model)) {
     const step = k.ctrl ? 1000 : k.shift ? 100 : 10;
@@ -142,6 +147,8 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
     s.run('selection.move', { ...sel, vector: { x: arrow.x * step, y: arrow.y * step } });
     return true;
   }
+  if ((k.key === 'Delete' || k.key === 'Backspace') && s.tool.id === 'select' && excludeSelected(s))
+    return true;
   if (k.key === 'Delete' || (k.key === 'Backspace' && s.tool.id === 'select')) {
     if (!s.selection.empty) s.run('selection.delete', s.selection.deleteParams());
     return true;

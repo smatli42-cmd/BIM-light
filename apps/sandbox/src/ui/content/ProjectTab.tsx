@@ -1,12 +1,13 @@
 // Obsah → Projekt (koncepce rozhraní, část 4): místa v modelu. Klik na podlaží otevře jeho pracovní okno
 // (nastavení se mění volně, výkresy se nemění), klik na 3D pohled otevře 3D okno, klik na řez okno řezu. Zvýrazněná položka =
-// okno, ve kterém se pracuje. Pořadí skupin jako Ardit: Podlaží, Řezy, Pohledy, 3D, Výkazy. Dole nastavení podlaží.
+// okno, ve kterém se pracuje. Pořadí skupin jako Ardit: Podlaží, Řezy, Pohledy, 3D, Výkazy, Skupiny prvků. Dole nastavení podlaží.
 import { storeysOf } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { openStorey } from '../../session/sets.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { StoreysPanel } from '../StoreysPanel.tsx';
 import { Schedules } from './Schedules.tsx';
+import { Groups } from './Groups.tsx';
 import { Sections } from './Sections.tsx';
 import { activeTabOf } from '../../session/section-windows.ts';
 import { active3d, is3DFocused, open3DView, view3d } from '../../view3d/state.ts';
@@ -55,6 +56,7 @@ export function ProjectTab({ s }: { s: Session }) {
         ))}
       </ul>
       <Schedules s={s} />
+      <Groups s={s} />
       <StoreysPanel s={s} />
     </>
   );

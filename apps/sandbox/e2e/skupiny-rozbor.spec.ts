@@ -1,12 +1,14 @@
 // Skupiny podle schváleného rozboru (docs/skupiny-rozbor.md, 2026-11-29) – skutečné klikání v ?ukazka=skupiny.
 import { expect, test, type Page } from '@playwright/test';
-import { clickAt } from './helpers.ts';
+import { clickAt, moveTo } from './helpers.ts';
 
 interface G {
   id: string;
   typeId: string;
   placement: { rotationDeg: number; mirrored: boolean };
   memberIds: readonly string[];
+  storeyId: string;
+  excluded?: readonly string[];
 }
 const groups = (page: Page) =>
   page.evaluate(() => {
@@ -87,4 +89,141 @@ test.describe('skupiny-rozbor chyby 4, 5', () => {
     const left = await page.evaluate((ids) => ids.filter((id) => !!window.__bim!.model().elements[id]), ids);
     expect(left).toEqual([]);
   });
+});
+
+const sel = (page: Page) => page.evaluate(() => window.__bim!.selection());
+const vazby = async (page: Page) => (await groups(page)).filter((g) => g.name === 'Plná vazba V1');
+
+/** Tab nad bodem, dokud stavový řádek neukáže hledaný text, pak klik (pravidla-interakce: Výběr – Tab). */
+async function tabPick(page: Page, x: number, y: number, text: RegExp) {
+  await moveTo(page, x, y);
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab');
+    if (text.test((await page.getByTestId('hint').textContent()) ?? '')) break;
+  }
+  await page.mouse.down();
+  await page.mouse.up();
+}
+
+test.describe('skupiny-rozbor 8–12', () => {
+  test('rozbor 8: Tab na pásek a Del ho vyloučí z instance, Obnovit vyloučené ho vrátí', async ({ page }) => {
+    const first = (await vazby(page))[0]!;
+    await tabPick(page, 2000, 2000, /Trám – pásek/);
+    expect((await sel(page)).beams).toHaveLength(1);
+    await page.keyboard.press('Delete');
+    expect((await groups(page)).find((g) => g.id === first.id)?.excluded).toHaveLength(1);
+    await clickAt(page, 2400, 3000);
+    await page.getByTestId('group-restore').click();
+    expect((await groups(page)).find((g) => g.id === first.id)?.excluded).toBeUndefined();
+  });
+
+  test('rozbor 9, 10: dvojklik = Upravit skupinu, prvek nakreslený v režimu úprav patří skupině', async ({
+    page,
+  }) => {
+    await clickAt(page, 2400, 3000);
+    const p = await page.evaluate(() => window.__bim!.toPage(2400, 3000));
+    await page.mouse.dblclick(p.x, p.y);
+    await expect(page.getByTestId('group-edit-bar')).toBeVisible();
+    const [beam] = await page.evaluate(() =>
+      window.__bim!.run('beam.create', {
+        storeyId: window.__bim!.storeyId(),
+        role: 'beam',
+        start: { x: 2000, y: 3500, z: 1500 },
+        end: { x: 3000, y: 3500, z: 1500 },
+      }),
+    );
+    await page.getByTestId('group-edit-done').click();
+    const first = (await vazby(page))[0]!;
+    expect(first.memberIds).toContain(beam);
+    expect((await vazby(page)).every((g) => g.memberIds.length === first.memberIds.length)).toBe(true);
+  });
+
+  test('rozbor 11: změna jednoho prvku vybraného Tabem ohlásí přenos do všech instancí', async ({ page }) => {
+    await tabPick(page, 2000, 2000, /Trám – pásek/);
+    const [id] = (await sel(page)).beams;
+    await page.evaluate(
+      (beamId) => window.__bim!.run('beam.update', { beamIds: [beamId], status: 'new' }),
+      id,
+    );
+    await expect(page.getByTestId('toast').last()).toContainText('Změněno ve všech 3 instancích');
+  });
+
+  test('rozbor 12: počátek X v info boxu posune počátek všech instancí, prvky stojí', async ({ page }) => {
+    const before = await page.evaluate(() => JSON.stringify(window.__bim!.model().elements));
+    await clickAt(page, 2400, 3000);
+    await page.getByTestId('group-origin-x').fill('0');
+    await page.getByTestId('group-origin-x').press('Enter');
+    const xs = (await vazby(page)).map((g) => Math.round((g.placement as unknown as { x: number }).x));
+    expect(xs.sort((a, b) => a - b)).toEqual([0, 3000, 6000]);
+    expect(await page.evaluate(() => JSON.stringify(window.__bim!.model().elements))).toBe(before);
+  });
+});
+
+test.describe('skupiny-rozbor 14–18', () => {
+  test('rozbor 14, 15: Vybrat všechny instance, Obsah › Skupiny, záměna typu', async ({ page }) => {
+    await clickAt(page, 2400, 3000);
+    await page.getByTestId('group-select-all').click();
+    const n = (await vazby(page)).reduce((a, g) => a + g.memberIds.length, 0);
+    expect((await sel(page)).beams).toHaveLength(n);
+    await page.keyboard.press('Escape');
+    await page.getByTestId('ct-project').click();
+    await expect(page.getByTestId('content-groups')).toContainText('Plná vazba V1');
+    await page.getByTestId('group-type-Pergola P1').click();
+    expect((await sel(page)).beams).toHaveLength(4);
+    await page.keyboard.press('Escape');
+    await clickAt(page, 15800, 7300);
+    const types = await page.evaluate(() => window.__bim!.model().groupTypes);
+    const kout = Object.values(types).find((t) => t.name === 'Kout K1')!;
+    await page.getByTestId('group-type').selectOption(kout.id);
+    expect((await groups(page)).filter((g) => g.name === 'Kout K1').length).toBeGreaterThan(3);
+  });
+
+  test('rozbor 16: Kopie na podlaží 2.NP z info boxu', async ({ page }) => {
+    await clickAt(page, 15800, 7300);
+    await page.getByTestId('group-storey-target').selectOption({ label: '2.NP' });
+    await page.getByTestId('group-copy-storey').click();
+    const m = await page.evaluate(() => window.__bim!.model());
+    const s2 = Object.values(m.storeys).find((x) => x.name === '2.NP')!.id;
+    expect((await groups(page)).filter((g) => g.name === 'Pergola P1' && g.storeyId === s2)).toHaveLength(1);
+  });
+
+  test('rozbor 18: Alt+G pozastaví skupiny – klik vybere jeden trám, znovu Alt+G celou vazbu', async ({
+    page,
+  }) => {
+    await page.keyboard.press('Alt+g');
+    await expect(page.getByTestId('groups-suspend')).toHaveAttribute('aria-pressed', 'true');
+    await clickAt(page, 2400, 3000);
+    expect((await sel(page)).beams).toHaveLength(1);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Alt+g');
+    await clickAt(page, 2400, 3000);
+    expect((await sel(page)).beams.length).toBeGreaterThan(1);
+  });
+});
+
+test('rozbor 19: Tab ve 3D okně střídá kandidáty pod kurzorem, klik vybere zvýrazněného', async ({
+  page,
+}) => {
+  await page.goto('./?ukazka=skupiny&3d');
+  await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
+  // Trám pergoly nad deskou: pod kurzorem trám i deska (skupina, pak jednotlivé prvky).
+  const at = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const g = Object.values(m.groups).find((x) => m.groupTypes[x.typeId]?.name === 'Pergola P1')!;
+    for (const id of g.memberIds) {
+      if (m.elements[id]?.category !== 'beam') continue;
+      const p = window.__bim3d!.hitOf(id);
+      if (p) return p;
+    }
+    return null;
+  });
+  expect(at).not.toBeNull();
+  await page.mouse.move(at!.x, at!.y);
+  await page.mouse.click(at!.x, at!.y);
+  expect((await sel(page)).beams.length).toBeGreaterThan(1);
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('hint')).toContainText('Tab 2/');
+  await page.mouse.click(at!.x, at!.y);
+  const s = await sel(page);
+  expect(s.beams.length + s.slabs.length).toBe(1);
 });

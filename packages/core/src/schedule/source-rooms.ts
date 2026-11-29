@@ -3,6 +3,7 @@
 // a stav „neuzavřená“ (Revit „Not Enclosed“). Podkroví: plocha = započítaná část (světlá výška ≥ 1,30 m),
 // zvlášť půdorys a nezapočítaná část, kontrola 2,30 m nad polovinou plochy.
 import { finishText } from '../covering/finish.ts';
+import { groupNameOf } from './source-groups.ts';
 import type { Model } from '../model/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import type { Room, RoomState } from '../room/types.ts';
@@ -37,6 +38,7 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
     text('number', 'Číslo'),
     text('name', 'Název'),
     text('storey', 'Podlaží'),
+    text('group', 'Skupina'),
     text('status', 'Stav'),
     text('variant', 'Varianta'),
     text('category', 'Kategorie'),
@@ -70,6 +72,7 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
         number: r.number,
         name: r.name,
         storey: m.storeys[r.storeyId]?.name ?? '',
+        group: groupNameOf(m, r.id),
         status: STATUS_LABELS[r.status],
         variant: variantLabel(m, r),
         category: m.roomCategories[r.categoryId ?? '']?.name ?? '',

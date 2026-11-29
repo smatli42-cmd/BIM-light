@@ -82,7 +82,8 @@ export class PickCycle {
 
   /** Nový seznam pod kurzorem; když se změní, Tab začne znovu od prvního. */
   update(under: readonly Id[]) {
-    const list = candidates(this.s.model, under, !!groupUi(this.s).edit);
+    const ui = groupUi(this.s);
+    const list = candidates(this.s.model, under, !!ui.edit || ui.suspended);
     const key = list.map((c) => `${c.kind}:${c.id}`).join(',');
     if (key === this.key) return;
     this.list = list;

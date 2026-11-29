@@ -50,7 +50,8 @@ skupiny + umístění (posun, otočení, zrcadlení).
 2. **Seskupit:** Ctrl+G nebo pravé tlačítko → Seskupit; zadá se název (např. „Plná vazba V1“), přejmenovat jde
    v info boxu. Ctrl+Shift+G skupinu zruší, prvky zůstanou.
 3. **Klik** na prvek ve skupině vybere celou skupinu (v půdorysu, řezu i 3D); **Tab** zvýrazní jen jeden prvek
-   uvnitř a klik ho vybere (nebo dvojklik na vybranou skupinu).
+   uvnitř a klik ho vybere. **Dvojklik** na vybranou skupinu = Upravit skupinu [rozbor 9]. **Alt+G** (přepínač
+   ve spodní liště) skupiny pozastaví – klik pak vybírá jednotlivé prvky (Archicad) [rozbor 18].
    Kóty a přichytávání fungují na prvky uvnitř skupiny.
 4. Přesun, kopie, vícenásobná kopie, pole, otočení, zrcadlení a smazání fungují na celou skupinu (služba K1)
    a na všechny druhy prvků (stěny, desky, střechy, trámy, otvory, místnosti, elektro, kóty) [rozbor 13].
@@ -59,11 +60,19 @@ skupiny + umístění (posun, otočení, zrcadlení).
    - Propojená sdílí s originálem typ skupiny; úprava obsahu jedné instance se projeví ve všech. „Odpojit“
      udělá z instance samostatnou skupinu.
    - Samostatná = nezávislá skupina se stejným obsahem, název s pořadovým číslem (V1-2, V1-3…).
-6. **Upravit skupinu:** ostatní prvky ztlumené, přidat / odebrat prvek, Hotovo / Zrušit; celá úprava = jeden
-   krok Undo.
+6. **Upravit skupinu:** ostatní prvky ztlumené (půdorys, řez, 3D), přidat / odebrat prvek, co se nakreslí,
+   patří skupině; Hotovo / Zrušit; celá úprava = jeden krok Undo [rozbor 10].
+   - Úprava prvku vybraného Tabem mimo režim úprav se přenese do všech instancí a ohlásí se hláškou [rozbor 11].
+   - **Tab + Del = vyloučit prvek z této instance** (Revit Exclude): v typu i jiných instancích zůstane, tady
+     se nekreslí, nevybírá a nepočítá; info box › Obnovit vyloučené [rozbor 8].
 7. Prvky ve skupině si nechávají vlastní stav (stávající / bourání / nový), zámek generátoru i typ; ve výkazech
    a kusovníku se počítají jednotlivě.
-8. **IFC:** IfcGroup + IfcRelAssignsToGroup.
+8. **IFC:** IfcGroup + IfcRelAssignsToGroup (vyloučené prvky se neexportují).
+9. **Instance v info boxu** [rozbor 12, 14, 16]: typ skupiny (záměna – obsah typu v počátku instance), Vybrat
+   všechny instance, počátek (značka v půdorysu; posun a natočení patří typu, prvky stojí), odsazení od
+   podlaží, Kopie na podlaží (propojená, výšky vůči podlaží stejné). Kóta vedoucí ven ze skupiny do ní nepatří.
+10. **Obsah › Skupiny** (typy a počet instancí, klik vybere, Vložit) [rozbor 15]; výkaz „Skupiny“ a sloupec
+    Skupina ve výkazech [rozbor 17]; Ctrl+C / V skupiny = nová instance [chyba 4]; název typu je jedinečný.
 
 ## Příkazy nad výběrem a úpravy (prototyp v8)
 Lišta vlevo + klávesy: Přesun **M**, Kopie **K**, Otočit **R**, Zrcadlit **F** (Shift+klik původní stěny nahradí), Pole **P**, Zarovnat **L**, Do rohu **T**, Prodloužit **Shift+E**, Oříznout **Shift+T**, Rozdělit **X**, Obdélník **B**, Úhel **U**. Základní bod se přichytává, vzdálenost/úhel/rozměry lze psát a potvrdit Enterem. Ctrl+C / Ctrl+V / Ctrl+D, šipky posouvají výběr (10 mm, Shift 100, Ctrl 1000). Pohled: Home, Z, tlačítka Výběr / Okno.

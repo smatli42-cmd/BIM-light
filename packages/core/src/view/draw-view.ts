@@ -21,6 +21,7 @@ import { scaleHatch } from '../hatch/scale.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { View } from './types.ts';
 import { viewShows } from './hidden.ts';
+import { hasExcluded } from '../group/excluded.ts';
 import { wallProperties } from '../wall-props/resolve.ts';
 import { drawOpening, openingFacts } from '../opening/draw.ts';
 import { drawRenovationPatches } from '../opening/renovation.ts';
@@ -162,7 +163,7 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
   out.push(...drawPlanLevels(model, view));
   // Skrytí v pohledu a dočasné skrytí / izolace (Revit Skrýt v pohledu, HH / HI): jen kresba – napojení
   // a ořezy se počítaly z celého modelu.
-  const filtered = view.temporary || view.hiddenElements?.length;
+  const filtered = view.temporary || view.hiddenElements?.length || hasExcluded(model);
   const primitives = filtered
     ? out.filter((p) => !p.source.elementId || viewShows(model, view, p.source.elementId))
     : out;

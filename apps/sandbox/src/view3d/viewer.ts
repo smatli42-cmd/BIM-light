@@ -210,17 +210,17 @@ export class Viewer {
   }
 
   /** Prvek pod bodem plátna (px), nebo null; část odříznutá rovinou řezu se nepočítá. */
-  pick(x: number, y: number): string | null {
+  /** Prvky pod bodem od nejbližšího (Tab ve 3D – skupiny-rozbor 19). */
+  pickAll(x: number, y: number): string[] {
     const plane = this.cut.value ? clipPlaneOf(this.cut.value) : null;
-    const hit = this.ray(x, y)
+    const ids = this.ray(x, y)
       .intersectObjects(this.root.children, true)
-      .find((h) => {
-        const id = h.object.userData.elementId as string | undefined;
-        return (
-          !!id && (!this.pickable || this.pickable(id)) && (!plane || plane.distanceToPoint(h.point) >= -1e-4)
-        );
+      .flatMap((h) => {
+        const id = (h.object.userData.elementId as string | undefined) ?? '';
+        const cut = !plane || plane.distanceToPoint(h.point) >= -1e-4;
+        return id && cut && (!this.pickable || this.pickable(id)) ? [id] : [];
       });
-    return (hit?.object.userData.elementId as string | undefined) ?? null;
+    return [...new Set(ids)];
   }
 
   render() {

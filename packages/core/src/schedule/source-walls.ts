@@ -1,5 +1,6 @@
 // Zdroj výkazu „stěny“ (plán stěn Z8): jeden řádek = jedna stěna; délka, plochy, objem a vlastnosti.
 import type { Model, Status } from '../model/types.ts';
+import { groupNameOf } from './source-groups.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { WALL_FUNCTION_LABELS } from '../wall-props/params.ts';
@@ -41,6 +42,7 @@ export function wallLabels(m: Model, w: Wall): ScheduleRow {
     mark: t?.mark ?? '',
     type: t?.name ?? '',
     storey: m.storeys[w.storeyId]?.name ?? '',
+    group: groupNameOf(m, w.id),
     status: STATUS_LABELS[w.status],
     variant: variantLabel(m, w),
     function: WALL_FUNCTION_LABELS[p.function],
@@ -55,6 +57,7 @@ export const LABEL_FIELDS = [
   text('mark', 'Značka'),
   text('type', 'Typ'),
   text('storey', 'Podlaží'),
+  text('group', 'Skupina'),
   text('status', 'Stav'),
   text('variant', 'Varianta'),
   text('function', 'Funkce'),

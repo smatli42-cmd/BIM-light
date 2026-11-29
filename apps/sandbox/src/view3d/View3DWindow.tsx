@@ -4,6 +4,7 @@
 // 3D pohled (View3d). Klik vybere prvek (výběr je společný s půdorysem), Shift+klik přidá / odebere;
 // když kurzor stojí nad prvkem, ukáže se karta prvku.
 import { sunDirection } from '@bim-light/core';
+import { editedIds, groupUi } from '../session/groups.ts';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { setScreen } from '../ui/bottom/groups.tsx';
@@ -16,14 +17,15 @@ import { clipSolids } from './clip.ts';
 import { Phase3DMenu, Storeys3DMenu, Views3DMenu } from './Controls3D.tsx';
 import { modelSolids, viewSheets } from './scene-model.ts';
 import type { Solid } from './solids.ts';
-import { active3d, close3D, focus3D, show3D, view3d } from './state.ts';
+import { active3d, close3D, focus3D, is3DFocused, show3D, view3d } from './state.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHover3D } from './use-hover-3d.ts';
 import { cssVar, useViewer } from './use-viewer.ts';
 import type { Viewer } from './viewer.ts';
 import { Tabs3D } from './Tabs3D.tsx';
 import { TempFrame } from '../ui/TempFrame.tsx';
-import { revealSolids, unhiddenView } from './reveal.ts';
+import { editedSolids, revealSolids, unhiddenView } from './reveal.ts';
+import { tab3D } from './tab-3d.ts';
 import './view3d.css';
 
 /** Hlavička 3D okna: název a tlačítka zobrazení. */
@@ -89,6 +91,9 @@ function useCameraUi(s: Session, viewer: Viewer | null): CameraUi {
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Tab ve 3D: předvýběr kandidátů pod kurzorem (skupiny-rozbor 19).
+      const field = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
+      if (e.key === 'Tab' && is3DFocused(s) && !field && tab3D(s)) return (e.preventDefault(), s.changed());
       if (e.key !== 'F3' || !e.shiftKey) return;
       e.preventDefault();
       toggleWalk();
@@ -148,12 +153,12 @@ function useScene(s: Session) {
   const reveal = view3d(s).reveal;
   const raw = useMemo(() => {
     const storeys = v.storeyIds ? new Set(v.storeyIds) : null;
-    if (!reveal) return modelSolids(s.model, v, null, storeys);
+    if (!reveal) return editedSolids(modelSolids(s.model, v, null, storeys), editedIds(s));
     // Zobrazit skryté prvky: tělesa i se skrytými, skryté červeně, ostatní bledě (reveal.ts).
     const all = modelSolids(s.model, unhiddenView(v), null, storeys);
     const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };
     return revealSolids(s.model, v, all, colors);
-  }, [s.model, v, reveal]);
+  }, [s.model, v, reveal, groupUi(s).edit]);
   const box = v.sectionBox;
   const cut = v.cutPlane;
   const solids = useMemo(() => {

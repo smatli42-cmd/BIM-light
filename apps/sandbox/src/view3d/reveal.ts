@@ -29,6 +29,12 @@ export function revealSolids(model: Model, v: View3d, solids: readonly Solid[], 
   );
 }
 
+/** Režim Upravit skupinu (skupiny-rozbor 10): tělesa mimo upravovanou skupinu průsvitná. */
+export function editedSolids(solids: readonly Solid[], ids: ReadonlySet<string> | null): Solid[] {
+  if (!ids) return [...solids];
+  return solids.map((x) => (ids.has(x.elementId) ? x : { ...x, opacity: GHOST_OPACITY }));
+}
+
 /** Zapne / vypne režim Zobrazit skryté prvky (druhý klik na žárovku). */
 export function toggleReveal(s: Session) {
   const st = view3d(s);

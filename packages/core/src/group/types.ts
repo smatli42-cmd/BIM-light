@@ -34,4 +34,9 @@ export interface Group {
   readonly placement: GroupPlacement;
   /** Id přímých členů; člen může být i jiná skupina (vnořená skupina). */
   readonly memberIds: readonly Id[];
+  /**
+   * Prvky vyloučené z této instance (Revit Exclude, skupiny-rozbor 8): zůstanou v typu i v ostatních
+   * instancích, tady se nekreslí, nevybírají, nepočítají do výkazů ani IFC. Chybí = žádné.
+   */
+  readonly excluded?: readonly Id[];
 }

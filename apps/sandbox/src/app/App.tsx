@@ -1,5 +1,6 @@
 // Okno aplikace v rozložení podle koncepce rozhraní (část 2): A horní lišta, B lišta příkazů,
 // C paleta nástrojů, D info box, E okno pohledu, F Obsah + F' lišta sekcí, G spodní lišta.
+import { watchGroups } from '../session/group-watch.ts';
 import { Fragment } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { zoomTo } from '../interaction/keyboard.ts';
@@ -71,6 +72,7 @@ function startApp() {
   applyWindowSplit();
   installTestHook(s);
   installGlobalErrors(s);
+  watchGroups(s);
   if (opened.problem) s.toast(opened.problem, 'bad');
   const key = new URLSearchParams(window.location.search).get('ukazka');
   const skippedParts = safe && key ? [`ukázka „${key}“`] : [];

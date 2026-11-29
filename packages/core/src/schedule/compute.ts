@@ -1,5 +1,6 @@
 // Výpočet tabulky výkazu (základ 8): stejný postup pro všechny zdroje – filtr, zaokrouhlení, řazení,
 // seskupení, součty. Hodnoty se zaokrouhlí už na řádku, takže součet sedí s ručním přepočtem řádků.
+import { withoutExcluded } from '../group/excluded.ts';
 import type { Model } from '../model/types.ts';
 import { roundDecimals, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
 import { LAYERS_SOURCE } from './source-layers.ts';
@@ -10,6 +11,7 @@ import { ROOMS_SOURCE } from './source-rooms.ts';
 import { COVERINGS_SOURCE } from './source-coverings.ts';
 import { TILES_SOURCE } from './source-tiles.ts';
 import { BEAMS_SOURCE } from './source-beams.ts';
+import { GROUPS_SOURCE } from './source-groups.ts';
 import type { CellValue, ScheduleDef, ScheduleRow, ScheduleSource } from './types.ts';
 
 export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourceDef>> = {
@@ -21,6 +23,7 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   coverings: COVERINGS_SOURCE,
   tiles: TILES_SOURCE,
   beams: BEAMS_SOURCE,
+  groups: GROUPS_SOURCE,
 };
 
 export interface ScheduleTableRow {
@@ -97,8 +100,9 @@ export function computeSchedule(m: Model, def: ScheduleDef): ScheduleTable {
   const known = new Map(source.fields.map((f) => [f.key, f]));
   const columns = def.fields.flatMap((k) => known.get(k) ?? []);
   const sortKeys = [...def.groupBy, def.sortBy ?? columns[0]?.key ?? ''];
+  // Prvek vyloučený z instance skupiny se nepočítá (skupiny-rozbor 8).
   const items = source
-    .rows(m, def)
+    .rows(withoutExcluded(m), def)
     .map((r) => rounded(r, source.fields))
     .sort((a, b) => sortKeys.reduce((c, k) => c || cmp(a[k], b[k]), 0));
   const rows: ScheduleTableRow[] = [];

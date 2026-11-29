@@ -2,7 +2,7 @@
 // jedna plná vazba (sloupky, pásky, kleštiny) seskupená jako „Plná vazba V1“ a zkopírovaná propojeně.
 import type { Sample } from './types.ts';
 import { frame, fullTruss, rafters, sectionAt, TRUSS_X } from './krov-frame.ts';
-import { pergola } from './skupiny-parts.ts';
+import { groupExtras, pergola } from './skupiny-parts.ts';
 
 export const GROUP_SCENE: Sample = {
   key: 'skupiny',
@@ -23,7 +23,11 @@ export const GROUP_SCENE: Sample = {
     'je stěnová skupina „Kout K1“ a její propojená kopie otočená o 90°: prodluž stěnu jedné a druhá se ' +
     'změní otočeně; R (s volbou Otočit kopii) a F (zrcadlit, Shift = na místě) otáčí celou skupinu. Pod ním ' +
     'pergola P1 (deska + trámy) s propojenou kopií otočenou o 30° a samostatnou zrcadlenou – otáčet a ' +
-    'zrcadlit jde skupina i výběr ze všech druhů prvků (R, F). Přidej &3d.',
+    'zrcadlit jde skupina i výběr ze všech druhů prvků (R, F). Rozbor: Tab vybere jeden prvek, Del ho z ' +
+    'instance vyloučí (třetí vazba už má vyloučený pásek – info box › Obnovit vyloučené); dvojklik = Upravit ' +
+    'skupinu (nakreslené prvky se přidají samy); info box: typ skupiny, Vybrat všechny instance, počátek ' +
+    '(značka v půdorysu), odsazení, Kopie na podlaží (Kout K1 je i na 2.NP); Obsah › Skupiny; Výkaz skupin; ' +
+    'Alt+G pozastaví skupiny; Ctrl+C / Ctrl+V skupiny. Přidej &3d (Tab i ve 3D).',
   build(c) {
     const f = frame(c);
     rafters(c, f);
@@ -45,6 +49,7 @@ export const GROUP_SCENE: Sample = {
       copy: true,
     });
     pergola(c);
+    groupExtras(c);
     sectionAt(c, x0 + 20);
   },
 };

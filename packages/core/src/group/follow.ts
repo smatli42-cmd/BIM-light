@@ -7,6 +7,7 @@ import { CommandFailure } from '../commands/types.ts';
 import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
 import { deleteMembers } from './delete.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
+import { copyContentToStorey } from './storeys.ts';
 import { instancesOf, leafMembers, memberKind, nestedGroups } from './members.ts';
 import { relative } from './placement.ts';
 import type { Group } from './types.ts';
@@ -26,6 +27,8 @@ export function pruneGroups(m: Model): Model {
         continue;
       }
       next[g.id] = memberIds.length === g.memberIds.length ? g : { ...g, memberIds };
+      const ex = g.excluded?.filter((id) => memberKind(m, id) !== null);
+      if (ex && ex.length !== g.excluded?.length) next[g.id] = { ...(next[g.id] as Group), excluded: ex };
       if (next[g.id] !== g) again = true;
     }
     groups = next;
@@ -107,16 +110,34 @@ function detached(m: Model, target: Group, ctx: CommandContext): Model {
 }
 
 /** Přenese obsah zdrojové instance do cílové (transformace = rozdíl jejich umístění). */
-function propagate(m: Model, source: Group, target: Group, ctx: CommandContext): Model {
+export function propagate(m: Model, source: Group, target: Group, ctx: CommandContext): Model {
   const nested = nestedGroups(m, target.id);
   const cleared = deleteMembers(m, leafMembers(m, target.id));
   const base = {
     ...cleared,
     groups: Object.fromEntries(Object.entries(cleared.groups).filter(([id]) => !nested.includes(id))),
   };
+  // Vyloučené prvky cíle podle pořadí členů (obsah instancí je ve stejném pořadí jako typ).
+  const order = leafMembers(m, target.id);
+  const slots = (target.excluded ?? []).map((id) => order.indexOf(id)).filter((i) => i >= 0);
   try {
-    const r = copyGroupContent(base, source.id, relative(source.placement, target.placement), ctx);
-    return { ...r.model, groups: { ...r.model.groups, [target.id]: { ...target, memberIds: r.memberIds } } };
+    const rel = relative(source.placement, target.placement);
+    // Instance na jiném podlaží (kopie na podlaží, skupiny-rozbor 16): obsah se přenese na její podlaží.
+    const r =
+      target.storeyId === source.storeyId
+        ? copyGroupContent(base, source.id, rel, ctx)
+        : copyContentToStorey(base, source.id, rel, target.storeyId, ctx);
+    const placed = {
+      ...r.model,
+      groups: { ...r.model.groups, [target.id]: { ...target, memberIds: r.memberIds } },
+    };
+    if (!slots.length) return placed;
+    const leaves = leafMembers(placed, target.id);
+    const excluded = slots.flatMap((i) => (leaves[i] ? [leaves[i]] : []));
+    return {
+      ...placed,
+      groups: { ...placed.groups, [target.id]: { ...target, memberIds: r.memberIds, excluded } },
+    };
   } catch (e) {
     if (e instanceof CommandFailure) return detached(m, target, ctx);
     throw e;

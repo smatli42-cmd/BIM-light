@@ -3,6 +3,8 @@
 // Výšková kóta (section-input.ts). Kolečko přiblíží; při otevření se kresba vejde do okna. Překreslí se při
 // každé změně modelu (řez se počítá z modelu, nic se neukládá).
 import { drawSection, type Drawing, type Vec2 } from '@bim-light/core';
+import { drawEdited } from '../../render/screen-layers.ts';
+import { editedIds } from '../../session/groups.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
 import { AUX_LIGHT, SELECT } from '../../render/overlay.ts';
@@ -131,7 +133,10 @@ function painter(c: Omit<Ctx, 'schedule' | 'onTracker'>, ctx: CanvasRenderingCon
     ctx.fillStyle = PAPER_BG[s.paper];
     ctx.fillRect(0, 0, v.width, v.height);
     const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
-    drawDrawing(r, d);
+    // Režim Upravit skupinu: prvky mimo skupinu ztlumené i v řezu (skupiny-rozbor 10).
+    const edited = editedIds(s);
+    if (edited) drawEdited(r, d, edited);
+    else drawDrawing(r, d);
     // Výběr a předzvýraznění jako v půdorysu: čáry vybraných prvků barvou výběru, prvek pod kurzorem světle.
     const hover = c.input.sel.highlighted;
     for (const p of d.primitives) {

@@ -109,7 +109,8 @@ export function installTestHook3D(s: Session, v: Viewer): () => void {
     hitOf(id) {
       const r = v.canvas.getBoundingClientRect();
       for (let y = 4; y < r.height; y += 8)
-        for (let x = 4; x < r.width; x += 8) if (v.pick(x, y) === id) return { x: x + r.left, y: y + r.top };
+        for (let x = 4; x < r.width; x += 8)
+          if (v.pickAll(x, y)[0] === id) return { x: x + r.left, y: y + r.top };
       return null;
     },
     cutHandle() {

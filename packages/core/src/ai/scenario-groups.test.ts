@@ -8,6 +8,7 @@ interface GroupRow {
   id: string;
   name: string;
   typeId: string;
+  storeyId: string;
   linked: boolean;
   instanceIds: string[];
   placement: { x: number; y: number };
@@ -153,5 +154,30 @@ describe('AI scénář: skupiny prvků', () => {
     const ops = c.ai.call<{ width: number }[]>('opening.list');
     expect(ops.map((o) => o.width)).toEqual([1500, 1500, 1500]);
     expect(() => c.ai.call('group.create', { memberIds: [c.r1], name: 'Okno' })).toThrow();
+  });
+
+  it('rozbor 8, 12, 14, 16, 17: AI vyloučí krokev z instance, posune počátek, zamění typ, kopíruje na podlaží, výkaz', () => {
+    const c = setup();
+    const [g] = c.ai.call<string[]>('group.create', { memberIds: [c.wall, c.r1, c.r2], name: 'V1' });
+    const [g2] = c.ai.call<string[]>('group.copy', { groupId: g, vector: { x: 5000, y: 0 } });
+    const row = () => must(c.groups().find((x) => x.id === g2)) as GroupRow & { excluded: string[] };
+    const rafter = must(row().members['beam']?.[0]);
+    c.ai.call('group.exclude', { groupId: g2, memberIds: [rafter] });
+    expect(row().excluded).toEqual([rafter]);
+    c.ai.call('group.setOrigin', { groupId: g, point: { x: 0, y: 0 } });
+    expect(must(c.groups().find((x) => x.id === g)).placement).toMatchObject({ x: 0, y: 0 });
+    const [w2] = c.ai.call<string[]>('wall.create', {
+      storeyId: c.storeyId,
+      typeId: c.typeId,
+      path: { kind: 'line', start: { x: 0, y: 20000 }, end: { x: 2000, y: 20000 } },
+    });
+    const [, tb] = c.ai.call<string[]>('group.create', { memberIds: [w2], name: 'B' });
+    c.ai.call('group.setType', { groupId: g2, typeId: tb });
+    expect(row().name).toBe('B');
+    const [s2] = c.ai.call<string[]>('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const [g3] = c.ai.call<string[]>('group.copyToStoreys', { groupId: g, storeyIds: [s2] });
+    expect(must(c.groups().find((x) => x.id === g3)).storeyId).toBe(s2);
+    const [sid] = c.ai.call<string[]>('schedule.create', { name: 'Skupiny', source: 'groups' });
+    expect(sid).toBeTruthy();
   });
 });

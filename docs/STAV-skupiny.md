@@ -106,10 +106,29 @@ Rozhodl Code (k potvrzení):
   Samostatná = poslední volba), náhled na myši. Samotné stěny dál jako popis (vložení i po smazání originálu).
 - **Chyba 5:** Smazat z nabídky pravého tlačítka na stěně maže celý výběr (jako Del).
 - **Chyba 6:** název typu skupiny je jedinečný (Seskupit, Přejmenovat – jinak hláška).
+- **8 Vyloučit / Obnovit:** `group.exclude` / `group.restore`, `Group.excluded` (`group/excluded.ts`) – nekreslí se
+  (půdorys, řez, 3D), nevybírá, nepočítá do výkazů ani IFC; přežije přenos změn. Tab + Del v rozhraní.
+- **9** dvojklik na vybranou skupinu = Upravit skupinu. **10** v režimu úprav ztlumení i v řezu a 3D, nakreslené
+  prvky se přidají samy (Hotovo). **11** hláška „Změněno ve všech N instancích“ (`session/group-watch.ts`).
+- **12 Počátek a odsazení:** `group.setOrigin` (bod / natočení, patří typu – všechny instance, prvky stojí),
+  `group.setOffset`; značka počátku v půdorysu, pole v info boxu (`GroupInstance.tsx`).
+- **14** Vybrat všechny instance, `group.setType` (záměna typu). **15** Obsah › Skupiny (`content/Groups.tsx`).
+- **16** `group.copyToStoreys` – kopie na podlaží, přenos změn i mezi podlažími (`group/storeys.ts`).
+- **17** zdroj výkazu `groups` (Výkaz skupin v ukázce) a sloupec `group` u stěn, desek, místností a trámů.
+- **18** Alt+G Pozastavit skupiny (přepínač ve spodní liště). **19** Tab ve 3D okně (`view3d/tab-3d.ts`).
+- Testy: `group/*.test.ts` (excluded, origin, type-storeys, follow-hosted, names), `schedule/groups.test.ts`,
+  AI kroky ve `scenario-groups.test.ts`, e2e `skupiny-rozbor.spec.ts`; scéna `?ukazka=skupiny` (pergola,
+  vyloučený pásek ve třetí vazbě, Kout K1 i na 2.NP, Výkaz skupin).
 
 Rozhodl Code (k potvrzení):
 16. Otočená / zrcadlená kopie stěn se v cíli nenapojuje na cizí stěny (jen vzájemná napojení kopií), jako
     wall.copy s otočením; kopie posunem se napojuje dál (K1).
+19. Vyloučený prvek zůstává v modelu (napojení stěn ho dál počítají, jen se nekreslí) – Revit ho ve své
+    instanci úplně vyjme; u nás jednodušší a přenos změn ho drží na stejném místě v pořadí členů.
+20. Tab + Del vylučuje jen u propojené skupiny (víc instancí); u samostatné skupiny Del prvek smaže.
+21. Prvky nakreslené v režimu Upravit skupinu se do skupiny přidají při Hotovo (do té doby se kreslí neztlumeně).
+22. Počátek nové skupiny = střed obálky (jako dosud); kopie na podlaží převede vršek stěny vázaný na desku mimo
+    skupinu na pevnou výšku.
 18. Vložení ze schránky (Ctrl+V) výběru s jinými prvky než stěnami potřebuje originál (kopie výběru, jako
     „Vložit“ v Revitu v rámci projektu); po smazání originálu hláška. Samotné stěny jdou vložit vždy.
 17. Zrcadlení: stěna obrátí stranu tloušťky, trám boční zarovnání a natočení průřezu, délková kóta stranu,

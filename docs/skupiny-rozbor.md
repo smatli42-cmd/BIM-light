@@ -110,21 +110,21 @@ Stav u nás: ✅ funguje · ⚠️ chyba · ❌ chybí · ≈ funguje jinak než
 7. ✅ **Otočit / zrcadlit skupinu trámů** hlásí „Nejdřív vyber stěny“ – zavádějící; skutečné omezení je K1 (viz 13).
 
 ### Chybí / změny chování – podle priority
-8. **Tab + Del = vyloučit prvek z této instance** (Revit Exclude), **Obnovit vyloučené** v info boxu; vyloučené se
+8. ✅ **Tab + Del = vyloučit prvek z této instance** (Revit Exclude), **Obnovit vyloučené** v info boxu; vyloučené se
    nekreslí a nepočítají. Smazání ze všech instancí jen v režimu Upravit skupinu.
-9. **Dvojklik na skupinu = Upravit skupinu** (Revit); jeden prvek dál Tabem.
-10. **Režim Upravit skupinu:** nově nakreslené prvky se přidají samy; lišta a ztlumení i v okně řezu a ve 3D.
-11. **Úprava jednoho prvku mimo režim úprav**: hláška „Změněno ve všech N instancích skupiny V1“ (přenos zůstává,
+9. ✅ **Dvojklik na skupinu = Upravit skupinu** (Revit); jeden prvek dál Tabem.
+10. ✅ **Režim Upravit skupinu:** nově nakreslené prvky se přidají samy; lišta a ztlumení i v okně řezu a ve 3D.
+11. ✅ **Úprava jednoho prvku mimo režim úprav**: hláška „Změněno ve všech N instancích skupiny V1“ (přenos zůstává,
     jedno Undo).
-12. **Počátek skupiny**: zobrazit u vybrané skupiny, posun / otočení počátku bez posunu prvků; info box Podlaží
+12. ✅ **Počátek skupiny**: zobrazit u vybrané skupiny, posun / otočení počátku bez posunu prvků; info box Podlaží
     a Odsazení.
 13. ✅ **Otočit / zrcadlit všechny druhy** (desky, střechy, trámy, místnosti, kóty) – rozšíření služby K1, pak i skupiny.
-14. **Vybrat všechny instance** (info box, příkaz) a **Zaměnit typ instance** (výběr typu skupiny v info boxu).
-15. **Obsah → Skupiny**: typy skupin, počet instancí, vybrat, přejmenovat, smazat nepoužitý typ, vložit instanci.
-16. **Kopie na jiná podlaží** (Revit Vložit zarovnaně na podlaží) – `group.copyToStoreys`.
-17. **Výkazy**: sloupec „Skupina“ u prvků a výkaz typů skupin (název, instance, prvky).
-18. **Pozastavit skupiny (Alt+G)** – přepínač ve spodní liště (Archicad): klik vybírá jednotlivé prvky.
-19. **Tab ve 3D okně**.
+14. ✅ **Vybrat všechny instance** (info box, příkaz) a **Zaměnit typ instance** (výběr typu skupiny v info boxu).
+15. ✅ **Obsah → Skupiny**: typy skupin, počet instancí, vybrat, přejmenovat, smazat nepoužitý typ, vložit instanci.
+16. ✅ **Kopie na jiná podlaží** (Revit Vložit zarovnaně na podlaží) – `group.copyToStoreys`.
+17. ✅ **Výkazy**: sloupec „Skupina“ u prvků a výkaz typů skupin (název, instance, prvky).
+18. ✅ **Pozastavit skupiny (Alt+G)** – přepínač ve spodní liště (Archicad): klik vybírá jednotlivé prvky.
+19. ✅ **Tab ve 3D okně**.
 20. **Rámeček v podkroví**: tažení začaté na nevybrané desce pod jinými prvky začne rámeček místo posunu desky
     (týká se výběru obecně, ne jen skupin – navrhuji probrat zvlášť).
 21. Později (s knihovnou, základ 21): **uložit skupinu do knihovny / načíst jako skupinu**.

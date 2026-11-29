@@ -9,6 +9,7 @@ import { active3d, setBox3D, view3d } from './state.ts';
 import { unhideInView } from '../session/hidden.ts';
 import { installTestHook3D } from './test-hook-3d.ts';
 import { Viewer } from './viewer.ts';
+import { click3DTabbed, track3D } from './tab-3d.ts';
 
 export const cssVar = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -20,7 +21,9 @@ function clickPick(s: Session, v: Viewer) {
   const onUp = (e: PointerEvent) => {
     if (!down || Math.hypot(e.offsetX - down.x, e.offsetY - down.y) > 4) return;
     down = null;
-    const id = v.pick(e.offsetX, e.offsetY);
+    const toggle = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (!view3d(s).reveal && click3DTabbed(s, toggle)) return s.changed();
+    const id = v.pickAll(e.offsetX, e.offsetY)[0] ?? null;
     // Zobrazit skryté prvky (Revit Odkrýt prvek): klik na červený (skrytý) prvek ho odkryje.
     if (view3d(s).reveal) return void (id && unhideInView(s, active3d(s).id, [id]));
     // Výběr ve 3D nepřepíná podlaží půdorysu (pokyn uživatele 2026-11-27): prvek jiného podlaží se vybere,
@@ -29,7 +32,6 @@ function clickPick(s: Session, v: Viewer) {
     // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
     const el = hit && !categoryState(s.model.display, active3d(s), hit.category).locked ? hit : undefined;
     if (s.tool.id === 'join') return void (joinClick(s, el?.id ?? null), s.changed());
-    const toggle = e.shiftKey || e.ctrlKey || e.metaKey;
     const before = selectedIds(s);
     if (!el) s.selection.clear();
     else if (!toggle) selectIds(s, [el.id]);
@@ -37,9 +39,12 @@ function clickPick(s: Session, v: Viewer) {
     afterPick(s, before, toggle);
     s.changed();
   };
+  const onMove = (e: PointerEvent) => track3D(s, v, { x: e.offsetX, y: e.offsetY });
+  v.canvas.addEventListener('pointermove', onMove);
   v.canvas.addEventListener('pointerdown', onDown);
   v.canvas.addEventListener('pointerup', onUp);
   return () => {
+    v.canvas.removeEventListener('pointermove', onMove);
     v.canvas.removeEventListener('pointerdown', onDown);
     v.canvas.removeEventListener('pointerup', onUp);
   };

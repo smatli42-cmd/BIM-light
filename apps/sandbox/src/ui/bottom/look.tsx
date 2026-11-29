@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { BarMenu } from './BarMenu.tsx';
 import { setScreen } from './groups.tsx';
+import { groupUi, toggleSuspend } from '../../session/groups.ts';
 import { PensDialog } from './PensDialog.tsx';
 
 export function LookGroup({ s }: { s: Session }) {
@@ -69,6 +70,19 @@ export function OverridesMenu({ s }: { s: Session }) {
       title="Grafické přepisy"
       testid="overrides-menu"
       sections={[{ items }]}
+    />
+  );
+}
+
+/** Pozastavit skupiny (Alt+G, Archicad Suspend Groups; skupiny-rozbor 18): klik vybírá jednotlivé prvky. */
+export function SuspendGroupsToggle({ s }: { s: Session }) {
+  return (
+    <IconButton
+      icon="groups-off"
+      label="Pozastavit skupiny (Alt+G) – klik vybere jednotlivý prvek"
+      testid="groups-suspend"
+      pressed={groupUi(s).suspended}
+      onClick={() => toggleSuspend(s)}
     />
   );
 }

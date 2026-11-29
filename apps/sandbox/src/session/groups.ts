@@ -8,16 +8,18 @@ export interface GroupUi {
   /** Okno názvu nové skupiny (Seskupit). */
   dialog: { ids: Id[]; name: string } | null;
   /** Režim Upravit skupinu: skupina a délka historie na začátku (Hotovo sloučí kroky do jednoho). */
-  edit: { groupId: Id; start: number } | null;
+  edit: { groupId: Id; start: number; base: Model } | null;
   /** Poslední volba kopie: Propojená (true) / Samostatná (false). */
   linked: boolean;
+  /** Pozastavit skupiny (Alt+G, Archicad Suspend Groups; rozbor 18): klik vybírá jednotlivé prvky. */
+  suspended: boolean;
 }
 
 const state = new WeakMap<Session, GroupUi>();
 
 export function groupUi(s: Session): GroupUi {
   let ui = state.get(s);
-  if (!ui) state.set(s, (ui = { dialog: null, edit: null, linked: true }));
+  if (!ui) state.set(s, (ui = { dialog: null, edit: null, linked: true, suspended: false }));
   return ui;
 }
 
@@ -70,7 +72,7 @@ export function selectedGroups(s: Session): Id[] {
  * se vybírají jednotlivé prvky.
  */
 export function afterPick(s: Session, before: readonly Id[], toggle: boolean) {
-  if (groupUi(s).edit) return;
+  if (groupUi(s).edit || groupUi(s).suspended) return;
   const now = selectedIds(s);
   const was = new Set(before);
   const added = now.filter((id) => !was.has(id));
@@ -83,16 +85,6 @@ export function afterPick(s: Session, before: readonly Id[], toggle: boolean) {
   const add = whole(toggle ? added : now).filter((id) => !drop.has(id) && !now.includes(id));
   if (!drop.size && !add.length) return;
   selectIds(s, [...now.filter((id) => !drop.has(id)), ...add]);
-}
-
-/** Tab / dvojklik: prvek pod kurzorem ve vybrané skupině se vybere sám (kóty a úpravy jen jemu). */
-export function pickInside(s: Session, id: Id | null): boolean {
-  if (!id || !topGroupOf(s.model, id)) return false;
-  const sel = selectedIds(s);
-  if (!sel.includes(id) || sel.length === 1) return false;
-  selectIds(s, [id]);
-  s.changed();
-  return true;
 }
 
 /** Ctrl+G / Seskupit: otevře okno s názvem. */
@@ -129,12 +121,34 @@ export function ungroupSelected(s: Session): boolean {
   return true;
 }
 
+/** Počátek jediné vybrané skupiny jako značka v půdorysu (Revit modrý bod; skupiny-rozbor 12). */
+export function withGroupOrigin<T extends { markers?: readonly { x: number; y: number }[] }>(
+  s: Session,
+  o: T,
+): T {
+  const [one, ...more] = selectedGroups(s);
+  const g = one && !more.length ? s.model.groups[one] : undefined;
+  if (!g || g.storeyId !== s.storeyId) return o;
+  return { ...o, markers: [...(o.markers ?? []), { x: g.placement.x, y: g.placement.y }] };
+}
+
+/** Alt+G: Pozastavit skupiny zapne / vypne (rozbor 18). */
+export function toggleSuspend(s: Session): boolean {
+  const ui = groupUi(s);
+  ui.suspended = !ui.suspended;
+  s.toast(
+    ui.suspended ? 'Skupiny pozastavené – klik vybere jednotlivý prvek (Alt+G vrátí).' : 'Skupiny zapnuté.',
+  );
+  s.changed();
+  return true;
+}
+
 /** Ctrl+G se Shiftem zruší, bez něj seskupí. */
 export const groupKey = (s: Session, shift: boolean): boolean => (shift ? ungroupSelected(s) : startGroup(s));
 
 /** Režim Upravit skupinu: ostatní prvky ztlumené, úpravy jednotlivých prvků, Hotovo = jeden krok. */
 export function startEdit(s: Session, groupId: Id) {
-  groupUi(s).edit = { groupId, start: s.editor.history.length };
+  groupUi(s).edit = { groupId, start: s.editor.history.length, base: s.model };
   s.selection.clear();
   s.changed();
 }
@@ -142,12 +156,29 @@ export function startEdit(s: Session, groupId: Id) {
 export function finishEdit(s: Session, ok: boolean) {
   const e = groupUi(s).edit;
   if (!e) return;
+  // Co se v režimu úprav nakreslilo, patří skupině (Revit; skupiny-rozbor 10).
+  const fresh = ok && s.model.groups[e.groupId] ? drawnSince(e.base, s.model) : [];
+  if (fresh.length) s.run('group.setMembers', { groupId: e.groupId, add: fresh });
   groupUi(s).edit = null;
   if (ok) s.editor.squash(e.start, 'Upravit skupinu');
   else s.editor.rollback(e.start);
   s.selection.prune(s.model);
   if (s.model.groups[e.groupId]) selectIds(s, pickable(s.model, e.groupId));
   s.changed();
+}
+
+/** Prvky nakreslené od začátku úprav (bez otvorů – jdou se stěnou – a bez kopií v jiných instancích). */
+export function drawnSince(base: Model, now: Model): Id[] {
+  const fresh = <T>(a: Readonly<Record<Id, T>>, b: Readonly<Record<Id, T>>) =>
+    Object.keys(b).filter((id) => !(id in a));
+  return [
+    ...fresh(base.elements, now.elements),
+    ...fresh(base.rooms, now.rooms),
+    ...fresh(base.dimensions, now.dimensions),
+    ...fresh(base.electroElements, now.electroElements),
+    ...fresh(base.slabOpenings, now.slabOpenings),
+    ...fresh(base.planLevelDims, now.planLevelDims),
+  ].filter((id) => !topGroupOf(now, id));
 }
 
 /** Přidat / odebrat vybrané prvky v režimu úprav. */
@@ -163,7 +194,7 @@ export function editMembers(s: Session, add: boolean) {
 export function editedIds(s: Session): ReadonlySet<Id> | null {
   const e = groupUi(s).edit;
   if (!e) return null;
-  const ids = new Set(pickable(s.model, e.groupId));
+  const ids = new Set([...pickable(s.model, e.groupId), ...drawnSince(e.base, s.model)]);
   for (const o of Object.values(s.model.openings)) if (ids.has(o.hostId)) ids.add(o.id);
   return ids;
 }
