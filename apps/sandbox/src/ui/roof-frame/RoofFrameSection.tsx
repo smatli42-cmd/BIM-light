@@ -2,7 +2,14 @@
 // „Vytvořit krov…“, s krovem časté údaje (pole s `where` info box / obojí z popisu parametrů jádra, každá
 // změna = roofFrame.update), počet trámů a zamčených, „Nastavení krovu…“ (také dvojklik, Ctrl+T),
 // „Vrátit vše generátoru“ a „Smazat krov“.
-import { FRAME_FIELDS, FRAME_TABS, frameBeams, frameOfRoof, type Roof } from '@bim-light/core';
+import {
+  FRAME_FIELDS,
+  FRAME_TABS,
+  frameBeams,
+  frameOfRoof,
+  TRUSS_DEFAULTS,
+  type Roof,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { FrameFields } from './FrameFields.tsx';
@@ -39,7 +46,7 @@ export function RoofFrameSection({ s, roof }: { s: Session; roof: Roof }) {
           key={t.part}
           model={s.model}
           fields={FRAME_FIELDS.filter((f) => f.tab === t.part && f.where !== 'dialog')}
-          values={frame.settings}
+          values={{ ...TRUSS_DEFAULTS, ...frame.settings }}
           elevation={elevation}
           set={set}
         />

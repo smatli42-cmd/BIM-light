@@ -37,7 +37,7 @@ export const VECTOR3_SCHEMA: JsonSchema = {
 export const ROLE_SCHEMA = S.enumOf(
   BEAM_ROLES,
   'role: rafter = krokev, wallplate = pozednice, purlin = vaznice, post = sloupek, collar = kleština, ' +
-    'brace = pásek, hip = nárožní krokev, valley = úžlabní krokev, trimmer = výměna, beam = obecný trám',
+    'brace = pásek, hip = nárožní krokev, valley = úžlabní krokev, trimmer = výměna, collarBeam = hambalek, strut = vzpěra, beam = obecný trám',
 );
 export const V_ALIGN_SCHEMA = S.enumOf(BEAM_V_ALIGNS, 'osa na horním líci / ve středu / na spodním líci');
 export const H_ALIGN_SCHEMA = S.enumOf(BEAM_H_ALIGNS, 'osa na levém boku / ve středu / na pravém boku');

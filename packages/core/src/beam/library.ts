@@ -65,5 +65,7 @@ export const DEFAULT_BEAM_TYPE: Readonly<Record<BeamRole, string>> = {
   hip: beamTypeId(100, 200),
   valley: beamTypeId(100, 200),
   trimmer: beamTypeId(80, 160),
+  collarBeam: beamTypeId(120, 160),
+  strut: beamTypeId(140, 140),
   beam: beamTypeId(100, 100),
 };

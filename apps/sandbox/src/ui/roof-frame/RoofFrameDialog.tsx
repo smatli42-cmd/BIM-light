@@ -21,6 +21,7 @@ import { FrameFields, type SetField } from './FrameFields.tsx';
 import { FrameSchematic, type SchematicRoof } from './FrameSchematic.tsx';
 import { BeamPicture } from '../beam-schema/BeamPicture.tsx';
 import { picture } from '../beam-schema/pictures.ts';
+import { FRAME_PRESET_NAMES, presetPatch, TRUSS_DEFAULTS } from '@bim-light/core';
 
 /** Obrázek prvku k záložce průvodce (K3 bod 5 – stejné obrázky jako v panelu nástroje Trám). */
 const TAB_PICTURE: Record<FramePart, BeamRole> = {
@@ -30,6 +31,10 @@ const TAB_PICTURE: Record<FramePart, BeamRole> = {
   trimmers: 'trimmer',
   hips: 'hip',
 };
+
+/** Vaznice s plnými vazbami ukáží celou vazbu (sloupky, vzpěry, kleštiny, hambalek). */
+const pictureOf = (tab: FramePart, s: RoofFrameSettings): BeamRole =>
+  tab === 'purlins' && s.trusses ? 'collarBeam' : TAB_PICTURE[tab];
 import { closeFrameDialog, frameDialogRoof } from '../../session/frame-dialog.ts';
 
 interface Preview {
@@ -135,7 +140,11 @@ function Body({ s, roof }: { s: Session; roof: Roof }) {
   const frame = frameOfRoof(s.model, roof.id);
   const start = (): RoofFrameSettings => {
     const r = s.editor.query('roofFrame.preview', { roofId: roof.id });
-    const base = (r.ok ? (r.data as Preview).settings : null) as RoofFrameSettings;
+    // Starší krov nemá pole plných vazeb – doplní se výchozí (truss-settings.ts).
+    const base = {
+      ...TRUSS_DEFAULTS,
+      ...((r.ok ? (r.data as Preview).settings : null) as RoofFrameSettings),
+    };
     return frame ? base : { ...base, status: s.options.newStatus };
   };
   const [draft, setDraft] = useState<RoofFrameSettings>(start);
@@ -154,14 +163,19 @@ function Body({ s, roof }: { s: Session; roof: Roof }) {
         <div class="frame-fields">
           <FrameFields model={s.model} fields={fields} values={draft} elevation={elevation} set={set} />
           {tab === 'purlins' && (
-            <p class="muted">Středové vaznice, sloupky a pásky (plné vazby) přijdou v kroku S4c.</p>
+            <button
+              data-testid="frame-preset-standing2"
+              onClick={() => setDraft({ ...draft, ...presetPatch('standing2') })}
+            >
+              Předvolba: {FRAME_PRESET_NAMES.standing2}
+            </button>
           )}
           {tab === 'trimmers' && (
             <p class="muted">Výměny přijdou s otvory ve střeše (komín, střešní okno, vikýř).</p>
           )}
           <BeamPicture
-            prisms={picture(TAB_PICTURE[tab])}
-            active={[TAB_PICTURE[tab]]}
+            prisms={picture(pictureOf(tab, draft))}
+            active={[pictureOf(tab, draft)]}
             dims
             label="Prvek krovu v kontextu"
             testid="frame-picture"

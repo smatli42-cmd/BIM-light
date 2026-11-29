@@ -79,6 +79,9 @@ export function picture(key: PictureKey): Prism[] {
       return [purlin(-1, 9), ...postAndBraces(4)];
     case 'collar':
       return [rafter(0), backRafter(0), ...collarPair(0, 6)];
+    case 'collarBeam':
+    case 'strut':
+      return [purlin(-2, 2), purlin(-2, 2, -18), ...standing(0)];
     case 'trimmer':
       return [
         rafter(0, -10),
@@ -94,19 +97,44 @@ export function picture(key: PictureKey): Prism[] {
   }
 }
 
-/** Celkové schéma krovu (stojatá stolice, sedlová střecha) pro panel nástroje Trám. */
+/**
+ * Plná vazba stojaté stolice se 2 vaznicemi (krov uživatele, pokyn 2026-11-29): sloupky pod vaznicemi, vzpěry
+ * od paty sloupku pod dolní kleštiny, dolní kleštiny (párové) u každé strany, horní kleštiny nad vaznicemi
+ * a hambalek mezi hlavami sloupků.
+ */
+function standing(x: number): Prism[] {
+  const zp = zr(-6) - 2;
+  const pair = (kind: string, a: P3, b: P3, gap: number) =>
+    [-gap, gap].map((dx) =>
+      along(kind, [a[0] + dx, a[1], a[2]], [b[0] + dx, b[1], b[2]], 0.6, 1.6, 'center'),
+    );
+  return [
+    ...[-6, -18].map((y) => along('post', [x, y, -2], [x, y, zp], 1.4, 1.4, 'center')),
+    ...[1, -1].flatMap((k) => {
+      const y = (v: number) => -12 + k * (v + 12);
+      return [
+        along('strut', [x, y(-6), -1.4], [x, y(-0.9), 0.7], 1.2, 1.2, 'center'),
+        ...pair('collar', [x, y(-0.3), 1.4], [x, y(-7), 1.4], 1),
+      ];
+    }),
+    ...pair('collar', [x, -4.4, 6.7], [x, -19.6, 6.7], 0.7),
+    along('collarBeam', [x, -6, zp - 0.8], [x, -18, zp - 0.8], 1.2, 1.6, 'center'),
+  ];
+}
+
+/** Celkové schéma krovu (stojatá stolice se 2 vaznicemi, sedlová střecha) pro panel nástroje Trám. */
 export function overall(): Prism[] {
   const xs = [0, 5, 10];
   return [
+    wall(-1, 11),
+    wall(-1, 11, -24),
     wallplate(-1, 11),
     wallplate(-1, 11, -24),
     purlin(-1, 11),
     purlin(-1, 11, -18),
-    ...postAndBraces(5),
-    ...postAndBraces(5, -18),
+    ...standing(5),
     ...xs.map((x) => rafter(x)),
     ...xs.map((x) => backRafter(x)),
-    ...collarPair(5, 6.5),
     along('trimmer', [0, -3, zr(-3)], [5, -3, zr(-3)], 0.8, 1.6),
   ];
 }

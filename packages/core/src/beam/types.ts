@@ -15,7 +15,18 @@ export interface BeamPoint {
 
 /** Role prvku krovu (tesařské názvosloví). */
 export type BeamRole =
-  'rafter' | 'wallplate' | 'purlin' | 'post' | 'collar' | 'brace' | 'hip' | 'valley' | 'trimmer' | 'beam';
+  | 'rafter'
+  | 'wallplate'
+  | 'purlin'
+  | 'post'
+  | 'collar'
+  | 'brace'
+  | 'hip'
+  | 'valley'
+  | 'trimmer'
+  | 'collarBeam'
+  | 'strut'
+  | 'beam';
 export const BEAM_ROLES: readonly BeamRole[] = [
   'rafter',
   'wallplate',
@@ -26,6 +37,8 @@ export const BEAM_ROLES: readonly BeamRole[] = [
   'hip',
   'valley',
   'trimmer',
+  'collarBeam',
+  'strut',
   'beam',
 ];
 
@@ -39,6 +52,8 @@ export const BEAM_ROLE_NAMES: Readonly<Record<BeamRole, string>> = {
   hip: 'Nárožní krokev',
   valley: 'Úžlabní krokev',
   trimmer: 'Výměna',
+  collarBeam: 'Hambalek',
+  strut: 'Vzpěra',
   beam: 'Trám (obecný)',
 };
 
@@ -55,6 +70,8 @@ export const BEAM_IFC: Readonly<
   hip: { ifcClass: 'IfcMember', predefined: 'RAFTER' },
   valley: { ifcClass: 'IfcMember', predefined: 'RAFTER' },
   trimmer: { ifcClass: 'IfcMember', predefined: 'MEMBER' },
+  collarBeam: { ifcClass: 'IfcMember', predefined: 'COLLAR' },
+  strut: { ifcClass: 'IfcMember', predefined: 'STRUT' },
   beam: { ifcClass: 'IfcBeam', predefined: 'BEAM' },
 };
 
@@ -155,6 +172,8 @@ export const DEFAULT_V_ALIGN: Readonly<Record<BeamRole, BeamVAlign>> = {
   post: 'center',
   collar: 'center',
   brace: 'center',
+  collarBeam: 'center',
+  strut: 'center',
   beam: 'center',
 };
 

@@ -38,6 +38,16 @@ export interface RoofFrameSettings {
   readonly trimmers: boolean;
   /** Stav nových trámů (stávající krov zaměřený a vygenerovaný = existing). */
   readonly status: Status;
+  /** Plné vazby – stojatá stolice se 2 vaznicemi (nepovinné, výchozí truss-settings.ts). */
+  readonly trusses?: boolean;
+  readonly trussSpacing?: number;
+  readonly purlinHeight?: number;
+  readonly postTypeId?: Id;
+  readonly struts?: boolean;
+  readonly lowerCollars?: boolean;
+  readonly lowerCollarHeight?: number;
+  readonly upperCollars?: boolean;
+  readonly collarBeam?: boolean;
 }
 
 export interface RoofFrame {

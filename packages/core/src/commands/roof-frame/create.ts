@@ -4,6 +4,7 @@ import type { Model } from '../../model/types.ts';
 import { defaultFrameSettings } from '../../roof-frame/defaults.ts';
 import { frameOfRoof, generateFrame } from '../../roof-frame/generate.ts';
 import { FRAME_FIELDS, FRAME_SETTINGS_SCHEMA } from '../../roof-frame/params.ts';
+import { FRAME_PRESETS, presetPatch, type FramePreset } from '../../roof-frame/params-trusses.ts';
 import type { RoofFrame, RoofFrameSettings } from '../../roof-frame/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -24,7 +25,13 @@ export function mergeSettings(m: Model, base: RoofFrameSettings, p: FrameSetting
   return next as unknown as RoofFrameSettings;
 }
 
-export const roofFrameCreate = defineCommand<{ roofId: string } & FrameSettingsParams>({
+const PRESET = S.enumOf(
+  FRAME_PRESETS,
+  'předvolba skladby: standing2 = stojatá stolice se 2 vaznicemi na sloupcích (vzpěry, dolní a horní kleštiny, ' +
+    'hambalek; bez vrcholové vaznice a samostatných kleštin) – zadaná pole ji přepíšou',
+);
+
+export const roofFrameCreate = defineCommand<{ roofId: string; preset?: FramePreset } & FrameSettingsParams>({
   name: 'roofFrame.create',
   label: 'Vytvořit krov',
   description:
@@ -34,12 +41,13 @@ export const roofFrameCreate = defineCommand<{ roofId: string } & FrameSettingsP
     'Trámy se přepočítají při každé změně střechy; ručně upravený trám se zamkne. Vrací id generátoru.',
   group: 'Krov',
   icon: 'beam',
-  params: S.object({ roofId: S.id, ...FRAME_SETTINGS_SCHEMA }, ['roofId']),
+  params: S.object({ roofId: S.id, preset: PRESET, ...FRAME_SETTINGS_SCHEMA }, ['roofId']),
   run(model, p, ctx) {
     const roof = roofOf(model, p.roofId);
     if (frameOfRoof(model, roof.id))
       fail('invalid', 'Střecha už krov má – změň ho příkazem roofFrame.update');
-    const { roofId: _r, ...rest } = p;
+    const { roofId: _r, preset, ...own } = p;
+    const rest = { ...(preset ? presetPatch(preset) : {}), ...own };
     const frame: RoofFrame = {
       id: ctx.newId(),
       roofId: roof.id,

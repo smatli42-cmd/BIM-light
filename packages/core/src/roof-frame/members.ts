@@ -3,13 +3,15 @@
 // vrcholová vaznice pod každým hřebenem (horní líc = ref. rovina na hřebeni, krokve se osedlají),
 // nárožní a úžlabní krokve po čarách střechy (spodní líc na ref. rovině, svislé řezy – „podle střechy“ by
 // u nároží našlo rovinu jiného nároží), krokve a námětky
-// (rafters.ts), kleštiny / vazné trámy (collars.ts). Výměny čekají na otvory ve střeše.
+// (rafters.ts), kleštiny / vazné trámy (collars.ts), plné vazby se 2 vaznicemi (trusses.ts). Výměny čekají
+// na otvory ve střeše.
 import { dot } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { roofGeometry, planeZ } from '../roof/planes.ts';
 import type { Roof } from '../roof/types.ts';
 import { collarMembers } from './collars.ts';
 import { rafterMembers } from './rafters.ts';
+import { trussMembers } from './trusses.ts';
 import { plateEnd } from '../wall-roof/plate-ends.ts';
 import { lineKey, section, VERTICAL, type FrameCtx, type MemberSpec, type P3 } from './spec.ts';
 import type { RoofFrameSettings } from './types.ts';
@@ -86,7 +88,13 @@ export function frameMembers(model: Model, roof: Roof, s: RoofFrameSettings): Me
   const ctx: FrameCtx = { model, roof, g: roofGeometry(model, roof), s };
   const r = rafterMembers(ctx);
   const rafters = s.rafters ? r.members : [];
-  const out = [...wallplates(ctx), ...lineMembers(ctx), ...rafters, ...collarMembers(ctx, r.common)];
+  const out = [
+    ...wallplates(ctx),
+    ...lineMembers(ctx),
+    ...rafters,
+    ...collarMembers(ctx, r.common),
+    ...trussMembers(ctx),
+  ];
   // Stejný klíč dvakrát (např. dva úseky téhož hřebene) – další dostanou pořadí.
   const used = new Map<string, number>();
   return out.map((m) => {

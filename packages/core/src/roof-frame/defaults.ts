@@ -7,6 +7,7 @@ import { roofGeometry } from '../roof/planes.ts';
 import { roofLayers } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { DEFAULT_SPACING, type RoofFrameSettings } from './types.ts';
+import { TRUSS_DEFAULTS } from './truss-settings.ts';
 
 /** Tloušťka nosné vrstvy skladby střechy (mm; bez nosné vrstvy 0). */
 export function coreThickness(model: Model, roof: Roof): number {
@@ -33,6 +34,19 @@ export function defaultCollarHeight(model: Model, roof: Roof): number {
   return round10(g.refZ - e + (rise > 500 ? rise * 0.55 : 2000));
 }
 
+/** Výchozí výšky plných vazeb: vaznice v 55 % výšky ref. čára → hřeben, dolní kleštiny ve 20 %. */
+function trussHeights(model: Model, roof: Roof) {
+  const g = roofGeometry(model, roof);
+  const e = model.storeys[roof.storeyId]?.elevation ?? 0;
+  const top = Math.max(g.refZ, ...g.lines.filter((l) => l.kind === 'ridge').flatMap((l) => [l.a.z, l.b.z]));
+  const rise = top - g.refZ;
+  return {
+    ...TRUSS_DEFAULTS,
+    purlinHeight: round10(g.refZ - e + rise * 0.55),
+    lowerCollarHeight: round10(g.refZ - e + rise * 0.2),
+  };
+}
+
 export function defaultFrameSettings(model: Model, roof: Roof): RoofFrameSettings {
   return {
     rafters: true,
@@ -53,5 +67,6 @@ export function defaultFrameSettings(model: Model, roof: Roof): RoofFrameSetting
     hipTypeId: DEFAULT_BEAM_TYPE.hip,
     trimmers: false,
     status: 'new',
+    ...trussHeights(model, roof),
   };
 }

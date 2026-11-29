@@ -3,6 +3,7 @@
 // Krokve · Kleštiny, vazné trámy · Vaznice · Výměny · Nárožní krokve. `where` říká, kde se pole ukazuje.
 import { S, type JsonSchema } from '../commands/schema.ts';
 import { STATUSES } from '../model/types.ts';
+import { TRUSS_FIELDS } from './params-trusses.ts';
 import { COLLAR_KINDS, MAX_SPACING, MIN_SPACING, type RoofFrameSettings } from './types.ts';
 
 /** Část krovu = záložka okna průvodce (a zvýrazněná část na schematickém obrázku). */
@@ -40,7 +41,7 @@ export interface FrameField {
 
 const COLLAR_NAMES: Record<string, string> = { pair: 'Kleštiny (párové)', tie: 'Vazný trám' };
 
-export const FRAME_FIELDS: readonly FrameField[] = [
+const BASE_FIELDS: readonly FrameField[] = [
   {
     key: 'rafters',
     label: 'Vytvořit krokve',
@@ -207,6 +208,11 @@ export const FRAME_FIELDS: readonly FrameField[] = [
     description: 'stav vygenerovaných trámů: existing = stávající (zaměřený krov), demolished, new',
   },
 ];
+
+/** Všechna pole: základní a plné vazby (params-trusses.ts) za polem vrcholové vaznice. */
+export const FRAME_FIELDS: readonly FrameField[] = BASE_FIELDS.flatMap((f) =>
+  f.key === 'purlinTypeId' ? [f, ...TRUSS_FIELDS] : [f],
+);
 
 /** Schéma jednoho pole pro příkaz (AI). */
 function fieldSchema(f: FrameField): JsonSchema {
