@@ -1,7 +1,7 @@
 // Příkazy: přejmenovat, odpojit, upravit členy a smazat skupinu (pravidla-interakce: Skupiny prvků 2, 5, 6).
 import type { Id } from '../../ids/index.ts';
-import { groupOf, idsByKind, leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
-import { selectionDelete } from '../edit/delete.ts';
+import { groupOf, leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
+import { deleteMembers } from '../../group/delete.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cleanName, groupRec, groupTypeOf, IDS, nextGroupName, putGroups } from './shared.ts';
@@ -73,24 +73,8 @@ export const groupDelete = defineCommand<{ groupIds: Id[] }>({
   description: 'Smaže skupiny i se všemi jejich prvky (i ve vnořených skupinách) jedním krokem.',
   group: 'Skupiny',
   params: S.object({ groupIds: IDS }, ['groupIds']),
-  run(model, p, ctx) {
+  run(model, p) {
     const ids = p.groupIds.flatMap((id) => (groupRec(model, id), leafMembers(model, id)));
-    const k = idsByKind(model, ids);
-    const r = selectionDelete.run(
-      model,
-      {
-        wallIds: k.wall,
-        slabIds: k.slab,
-        roofIds: k.roof,
-        beamIds: k.beam,
-        openingIds: k.opening,
-        slabOpeningIds: k.slabOpening,
-        roomIds: k.room,
-        dimensionIds: k.dimension,
-        levelDimIds: k.levelDim,
-      },
-      ctx,
-    );
-    return r;
+    return { model: deleteMembers(model, ids) };
   },
 });

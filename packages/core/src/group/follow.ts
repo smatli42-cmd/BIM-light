@@ -3,9 +3,11 @@
 import type { CommandContext } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { deleteElements } from '../rules/delete.ts';
-import { copyableMembers, copyGroupContent, shifted, type Vec3 } from './copy.ts';
-import { instancesOf, memberKind, nestedGroups } from './members.ts';
+import { CommandFailure } from '../commands/types.ts';
+import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
+import { deleteMembers } from './delete.ts';
+import { instancesOf, leafMembers, memberKind, nestedGroups } from './members.ts';
+import { relative } from './placement.ts';
 import type { Group } from './types.ts';
 
 /** Odebere neexistující členy, prázdné skupiny a nepoužité typy skupin. */
@@ -69,9 +71,12 @@ function rigidShift(before: Model, after: Model, ids: readonly Id[]): Vec3 | nul
 
 type Change = { kind: 'none' } | { kind: 'moved'; v: Vec3 } | { kind: 'content' };
 
+/** Prvky (konstrukce) skupiny – podle nich se pozná posun celé instance. */
+const elementMembers = (m: Model, gid: Id) => leafMembers(m, gid).filter((id) => m.elements[id]);
+
 function changeOf(before: Model, after: Model, g: Group): Change {
-  const was = copyableMembers(before, g.id);
-  const now = copyableMembers(after, g.id);
+  const was = elementMembers(before, g.id);
+  const now = elementMembers(after, g.id);
   const same = sameSet(was, now);
   const touched = now.filter((id) => after.elements[id] !== before.elements[id]);
   if (same && !touched.length) return { kind: 'none' };
@@ -91,23 +96,35 @@ function withPlacementShift(m: Model, g: Group, v: Vec3): Model {
   return { ...m, groups };
 }
 
-/** Přenese obsah zdrojové instance do cílové (stejné umístění vůči originálu jako dosud). */
-function propagate(m: Model, source: Group, target: Group, ctx: CommandContext): Model {
-  const v = {
-    x: target.placement.x - source.placement.x,
-    y: target.placement.y - source.placement.y,
-    z: target.placement.z - source.placement.z,
+/** Nový typ pro instanci, kterou nejde přenosem upravit (otočená skupina s jinými prvky než stěnami). */
+function detached(m: Model, target: Group, ctx: CommandContext): Model {
+  const base = (m.groupTypes[target.typeId]?.name ?? 'Skupina').replace(/-\d+$/, '');
+  const used = new Set(Object.values(m.groupTypes).map((t) => t.name));
+  let n = 2;
+  while (used.has(`${base}-${n}`)) n++;
+  const type = { id: ctx.newId(), name: `${base}-${n}` };
+  return {
+    ...m,
+    groups: { ...m.groups, [target.id]: { ...target, typeId: type.id } },
+    groupTypes: { ...m.groupTypes, [type.id]: type },
   };
+}
+
+/** Přenese obsah zdrojové instance do cílové (transformace = rozdíl jejich umístění). */
+function propagate(m: Model, source: Group, target: Group, ctx: CommandContext): Model {
   const nested = nestedGroups(m, target.id);
-  const keep = target.memberIds.filter((id) => !m.groups[id] && !m.elements[id]);
-  const cleared = deleteElements(m, copyableMembers(m, target.id));
+  const cleared = deleteMembers(m, leafMembers(m, target.id));
   const base = {
     ...cleared,
     groups: Object.fromEntries(Object.entries(cleared.groups).filter(([id]) => !nested.includes(id))),
   };
-  const r = copyGroupContent(base, source.id, v, ctx);
-  const memberIds = [...r.memberIds, ...keep];
-  return { ...r.model, groups: { ...r.model.groups, [target.id]: { ...target, memberIds } } };
+  try {
+    const r = copyGroupContent(base, source.id, relative(source.placement, target.placement), ctx);
+    return { ...r.model, groups: { ...r.model.groups, [target.id]: { ...target, memberIds: r.memberIds } } };
+  } catch (e) {
+    if (e instanceof CommandFailure) return detached(m, target, ctx);
+    throw e;
+  }
 }
 
 /** Po příkazu: úklid, posun instancí a přenos změny obsahu propojených instancí. */
@@ -116,7 +133,9 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext): 
   if (!Object.keys(m.groups).length) return m;
   const sources = new Map<Id, Group>();
   for (const g of Object.values(m.groups)) {
-    if (!before.groups[g.id]) continue;
+    const was = before.groups[g.id];
+    // Nová instance, nebo příkaz skupiny sám nastavil umístění (otočení, zrcadlení) – nic se nepřenáší.
+    if (!was || was.placement !== g.placement) continue;
     const c = changeOf(before, m, g);
     if (c.kind === 'moved') m = withPlacementShift(m, g, c.v);
     else if (c.kind === 'content' && !sources.has(g.typeId)) sources.set(g.typeId, g);

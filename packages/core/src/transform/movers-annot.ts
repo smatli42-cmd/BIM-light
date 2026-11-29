@@ -68,6 +68,7 @@ export const dimensionMover: Mover = {
     const copies = vs.flatMap((_v, i) =>
       ids.flatMap((id) => {
         const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
+        if (c) maps[i]?.set(id, c.id);
         return c ? [c] : [];
       }),
     );

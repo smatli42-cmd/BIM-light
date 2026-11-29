@@ -5,7 +5,17 @@ import type { Group } from './types.ts';
 
 /** Druh člena skupiny (každý druh je jinde v modelu). */
 export type MemberKind =
-  'wall' | 'slab' | 'roof' | 'beam' | 'opening' | 'slabOpening' | 'room' | 'dimension' | 'levelDim' | 'group';
+  | 'wall'
+  | 'slab'
+  | 'roof'
+  | 'beam'
+  | 'opening'
+  | 'slabOpening'
+  | 'room'
+  | 'dimension'
+  | 'levelDim'
+  | 'electro'
+  | 'group';
 
 export const MEMBER_KINDS: readonly MemberKind[] = [
   'wall',
@@ -17,6 +27,7 @@ export const MEMBER_KINDS: readonly MemberKind[] = [
   'room',
   'dimension',
   'levelDim',
+  'electro',
   'group',
 ];
 
@@ -28,6 +39,7 @@ export function memberKind(m: Model, id: Id): MemberKind | null {
   if (m.slabOpenings[id]) return 'slabOpening';
   if (m.rooms[id]) return 'room';
   if (m.dimensions[id]) return 'dimension';
+  if (m.electroElements[id]) return 'electro';
   const ld = m.levelDims[id] ?? m.planLevelDims[id] ?? m.sectionDims[id] ?? m.compositionTags[id];
   return ld ? 'levelDim' : null;
 }

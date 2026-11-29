@@ -92,4 +92,37 @@ describe('AI scénář: skupiny prvků', () => {
     c.ai.call('group.delete', { groupIds: [g2] });
     expect(c.ai.call<BeamRow[]>('beam.list')).toHaveLength(0);
   });
+
+  it('skupiny 4, 5 (fáze B): Pole výběru se skupinou dá propojené instance, otočení stěnové skupiny', () => {
+    const c = setup();
+    const [g] = c.ai.call<string[]>('group.create', { memberIds: [c.wall, c.r1, c.r2], name: 'V1' });
+    c.ai.call('selection.copyArray', {
+      wallIds: [c.wall],
+      beamIds: [c.r1, c.r2],
+      vector: { x: 1000, y: 0 },
+      count: 3,
+    });
+    expect(c.groups().filter((x) => x.name === 'V1' && x.linked)).toHaveLength(4);
+    c.ai.call('selection.copy', {
+      wallIds: [c.wall],
+      beamIds: [c.r1, c.r2],
+      vector: { x: 0, y: 9000 },
+      groups: 'independent',
+    });
+    expect(c.groups().map((x) => x.name)).toContain('V1-2');
+    const [w2] = c.ai.call<string[]>('wall.create', {
+      storeyId: c.storeyId,
+      typeId: c.typeId,
+      path: { kind: 'line', start: { x: 20000, y: 0 }, end: { x: 24000, y: 0 } },
+    });
+    const [gw] = c.ai.call<string[]>('group.create', { memberIds: [w2], name: 'Stěna' });
+    const [rot] = c.ai.call<string[]>('group.transform', {
+      groupIds: [gw],
+      rotate: { center: { x: 20000, y: 0 }, angleDeg: 90 },
+      copy: true,
+    });
+    const row = must(c.groups().find((x) => x.id === rot));
+    expect(row.linked).toBe(true);
+    expect(must(g)).toBeTruthy();
+  });
 });

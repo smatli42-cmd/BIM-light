@@ -2,12 +2,19 @@
 // prvky (všechny druhy ze společné služby přesunu a kopie) se zkopírují N× po vektoru: „rozteč“ = vektor
 // jedné kopie, „rozdělit“ = vektor k poslední kopii a kopie se rozdělí rovnoměrně. Jeden krok Undo; vrací
 // id všech kopií.
-import { copySelection } from '../../transform/registry.ts';
 import type { SelectionIds, Vec3 } from '../../transform/types.ts';
 import { VECTOR3_SCHEMA } from '../beam/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { pickSelection, SELECTION_HELP, SELECTION_PROPS, vec3, type VectorIn } from './move-copy.ts';
+import type { GroupCopyMode } from '../../group/regroup.ts';
+import {
+  copyWithGroups,
+  GROUPS_SCHEMA,
+  SELECTION_HELP,
+  SELECTION_PROPS,
+  vec3,
+  type VectorIn,
+} from './move-copy.ts';
 
 export const MAX_ARRAY_COPIES = 500;
 
@@ -15,6 +22,7 @@ type Params = SelectionIds & {
   vector: VectorIn;
   count: number;
   mode?: 'spacing' | 'distribute';
+  groups?: GroupCopyMode;
 };
 
 /** Vektory kopií pole (od originálu). */
@@ -34,7 +42,7 @@ export const selectionCopyArray = defineCommand<Params>({
   description:
     'Zkopíruje vybrané prvky N× (count) po vektoru {x, y, z?} v mm: mode spacing (výchozí) = vektor je ' +
     'rozteč jedné kopie, distribute = vektor vede k poslední kopii a kopie se rozdělí rovnoměrně (např. ' +
-    '6 kopií na 4200 mm). Např. celá vazba krovu po rozteči vazeb. Vrací id všech kopií. ' +
+    '6 kopií na 4200 mm). Např. celá vazba krovu po rozteči vazeb; celé skupiny = nové instance (groups). Vrací id všech kopií. ' +
     SELECTION_HELP,
   group: 'Úpravy',
   params: S.object(
@@ -43,13 +51,13 @@ export const selectionCopyArray = defineCommand<Params>({
       vector: VECTOR3_SCHEMA,
       count: { type: 'integer', minimum: 1, maximum: MAX_ARRAY_COPIES, description: 'počet kopií' },
       mode: S.enumOf(['spacing', 'distribute'], 'spacing = rozteč, distribute = rozdělit vzdálenost'),
+      groups: GROUPS_SCHEMA,
     },
     ['vector', 'count'],
   ),
   run(model, p, ctx) {
     if (!(Number.isInteger(p.count) && p.count >= 1 && p.count <= MAX_ARRAY_COPIES))
       fail('invalid', `Počet kopií musí být 1–${MAX_ARRAY_COPIES}`);
-    const r = copySelection(model, pickSelection(p), arrayVectors(p.vector, p.count, p.mode), ctx);
-    return { model: r.model, created: r.created };
+    return copyWithGroups(model, p, arrayVectors(p.vector, p.count, p.mode), ctx);
   },
 });

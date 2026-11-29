@@ -42,13 +42,13 @@ export function moveSelection(model: Model, sel: SelectionIds, v: Vec3, ctx: Com
   }, model);
 }
 
-/** Kopie výběru pro každý vektor; vrací model a id všech kopií. */
+/** Kopie výběru pro každý vektor; vrací model, id všech kopií a mapy původní → kopie (po vektorech). */
 export function copySelection(
   model: Model,
   sel: SelectionIds,
   vs: readonly Vec3[],
   ctx: CommandContext,
-): { model: Model; created: Id[] } {
+): { model: Model; created: Id[]; maps: CopyMaps } {
   if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
   if (!vs.length || vs.some(isZero)) fail('invalid', 'Vektor kopie je nulový');
   const maps: CopyMaps = vs.map(() => new Map<Id, Id>());
@@ -68,7 +68,7 @@ export function copySelection(
         ? 'Kóta se kopíruje jen spolu s prvky, které kótuje (vyber i je).'
         : 'Vybrané prvky se kopírovat nedají (řez se jen posouvá).',
     );
-  return { model: m, created };
+  return { model: m, created, maps };
 }
 
 export interface SelectionGrip {

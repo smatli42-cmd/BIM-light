@@ -17,7 +17,8 @@ import { deleteElements } from '../../rules/delete.ts';
 import type { WallSide } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import { PATH_SCHEMA, S, type JsonSchema } from '../schema.ts';
-import { defineCommand, fail } from '../types.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import type { Model } from '../../model/types.ts';
 import {
   connectionsWithin,
   instantiateWalls,
@@ -65,6 +66,22 @@ function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
     s.path.kind === 'line' ? { kind: 'line', start, end } : { kind: 'arc', start, end, bulge: -s.path.bulge };
   const side: WallSide = s.side === 'left' ? 'right' : 'left';
   return { ...s, path, side };
+}
+
+/**
+ * Kopie stěn složenou transformací (řetěz zleva doprava: např. zrcadlení, otočení, posun) – skupiny prvků
+ * (přenos obsahu do otočené / zrcadlené propojené instance). Vrací model a id kopií v pořadí stěn.
+ */
+export function copyWallsComposed(
+  model: Model,
+  wallIds: readonly Id[],
+  chain: readonly WallTransform[],
+  ctx: CommandContext,
+): { model: Model; ids: Id[] } {
+  const walls = wallIds.map((id) => wallOf(model, id));
+  const storeyId = (walls[0] ?? fail('invalid', 'Nic není vybráno')).storeyId;
+  const specs = walls.map((w) => chain.reduce((s, t) => transformSpec(s, t), specOf(w, model)));
+  return instantiateWalls(model, storeyId, specs, connectionsWithin(model, [...wallIds]), ctx);
 }
 
 export interface CopyParams {

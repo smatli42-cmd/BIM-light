@@ -12,7 +12,9 @@ const build = (key: string) => {
 describe('pokyn uživatele 2026-11-26: ukázky skupin prvků', () => {
   it('skupiny: scéna – tři propojené plné vazby po 3 m se stejným počtem trámů', () => {
     const m = build('skupiny');
-    const groups = Object.values(m.groups);
+    const kout = Object.values(m.groups).filter((g) => m.groupTypes[g.typeId]?.name === 'Kout K1');
+    expect(kout.map((g) => g.placement.rotationDeg)).toEqual([0, 90]);
+    const groups = Object.values(m.groups).filter((g) => m.groupTypes[g.typeId]?.name === 'Plná vazba V1');
     expect(groups).toHaveLength(3);
     expect(new Set(groups.map((g) => g.typeId)).size).toBe(1);
     expect(groups.map((g) => g.placement.x - (groups[0]?.placement.x ?? 0))).toEqual([0, 3000, 6000]);

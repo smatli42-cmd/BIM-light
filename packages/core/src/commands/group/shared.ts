@@ -2,6 +2,9 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import type { Group, GroupType } from '../../group/types.ts';
+import { copyGroupContent } from '../../group/copy.ts';
+import { placed, type Similarity } from '../../group/placement.ts';
+import type { CommandContext } from '../types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
@@ -37,4 +40,29 @@ export const putGroups = (m: Model, groups: readonly Group[], types: readonly Gr
 export function cleanName(name: string | undefined): string | null {
   const t = (name ?? '').trim();
   return t ? t : null;
+}
+
+/** Nový typ samostatné kopie (název s pořadovým číslem), nebo null u propojené. */
+export const typeFor = (m: Model, src: Group, linked: boolean, ctx: CommandContext): GroupType | null =>
+  linked ? null : { id: ctx.newId(), name: nextGroupName(m, groupTypeOf(m, src).name) };
+
+/** Nová instance skupiny: obsah zkopírovaný shodností `t`, umístění t ∘ umístění originálu. */
+export function placeInstance(
+  model: Model,
+  src: Group,
+  t: Similarity,
+  linked: boolean,
+  ctx: CommandContext,
+): { model: Model; id: Id } {
+  const r = copyGroupContent(model, src.id, t, ctx);
+  if (!r.memberIds.length) fail('invalid', 'Skupina nemá prvky, které jde kopírovat');
+  const type = typeFor(r.model, src, linked, ctx);
+  const g: Group = {
+    ...src,
+    id: ctx.newId(),
+    typeId: type?.id ?? src.typeId,
+    placement: placed(t, src.placement),
+    memberIds: r.memberIds,
+  };
+  return { model: putGroups(r.model, [g], type ? [type] : []), id: g.id };
 }
