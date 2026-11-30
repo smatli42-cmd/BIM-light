@@ -57,6 +57,7 @@ import { projectV55toV56 } from '../style/migrate-v10.ts';
 import { projectV56toV57 } from '../style/migrate-v11.ts';
 import { projectV57toV58 } from '../schedule/cut-list.ts';
 import { projectV58toV59 } from '../dormer/project.ts';
+import { projectV59toV60 } from '../room/migrate-v59.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import type { Platform } from './platform.ts';
 
@@ -154,6 +155,7 @@ export const PROJECT_MIGRATIONS: Migrations = {
   56: projectV56toV57,
   57: projectV57toV58,
   58: projectV58toV59,
+  59: projectV59toV60,
 };
 
 export function serializeProject(model: Model): string {

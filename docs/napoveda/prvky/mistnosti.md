@@ -1,0 +1,52 @@
+---
+id: mistnosti
+nazev: Místnosti
+oddil: Prvky stavby
+poradi: 30
+nastroje: [room]
+skupiny: [Místnost]
+---
+**Místnost** je prostor mezi stěnami (v Revitu Room, v Archicadu Zóna). Ukládá se jen bod uvnitř, číslo,
+název a výška – obrys, plocha podle ČSN 73 4301, obvod a objem se vždy počítají z vnitřních líců stěn
+a přepočítají se při každé změně stěn. **Razítko** (popiska) místnosti ukazuje číslo, název a plochu; které
+údaje ukazuje, je nastavení stylu.
+
+## Jak na to
+
+1. Nástroj **Místnost** (klávesa `N`).
+2. Klikni dovnitř prostoru ohraničeného stěnami – místnost dostane další volné číslo (1.01, 1.02…).
+3. V info boxu přepiš název, výšku, kategorii a povrchy.
+
+## Úpravy
+
+- Klik do místnosti nebo na razítko ji vybere; **tažení razítka** ho posune (obrys stojí).
+- **Razítko zpět do místnosti** v info boxu vrátí razítko do bodu uvnitř.
+
+## Odkazová čára popisky
+
+Když je místnost malá (WC, komora), dej razítko **vedle** a od něj vede **odkazová čára** do místnosti.
+
+- **Zapnutí:** posuň razítko mimo obrys místnosti – čára se zapne sama. Ručně ji zapneš nebo vypneš
+  v info boxu místnosti přepínačem **Odkazová čára**.
+- Čára začíná na okraji razítka v nejbližším místě (střed strany nebo roh), nikdy přes text, a končí v bodě
+  uvnitř místnosti. Na konci je **tečka** (ISO 128-22: odkaz končící uvnitř předmětu), jde přepnout na
+  **šipku** nebo **bez zakončení**.
+- **Lomená čára:** vyber místnost – na čáře se ukážou úchyty. Čtvereček na konci a na každém lomu jde
+  táhnout; **kolečko v půlce úseku** tažením přidá nový lom. Během tažení můžeš napsat vzdálenost a Enter.
+- **Odebrání lomu:** pravý klik na lom → *Odebrat lom*, při tažení lomu klávesa `Del`, nebo lom srovnej do
+  přímky se sousedy – zmizí sám. **Rovná čára (bez lomů)** v info boxu odebere všechny.
+- Konec čáry posunutý jinam zůstane, kde je; **Konec do bodu místnosti** ho vrátí.
+- Čára jde s místností při přesunu, kopii i zrcadlení. Ve stylu ji hromadně skryješ položkou **Odkaz popisky
+  místnosti** (panel Vrstvy → Místnosti).
+
+Vyzkoušej: [scéna Místnosti – popiska vedle malé místnosti](ukazka:mistnost-odkaz).
+
+## Typický postup – malé WC
+
+1. Vlož místnost do WC.
+2. Táhni razítko ven z WC (např. do chodby) – čára se zapne.
+3. Kolečkem v půlce čáry přidej lom, aby čára obešla jiný text.
+
+## Příkazy
+
+<!-- generuje: prikazy Místnost -->

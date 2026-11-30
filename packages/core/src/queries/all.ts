@@ -45,6 +45,7 @@ import { slabList, slabOpeningList, slabTypeList } from './slabs.ts';
 import { outlineTempDimensionList } from './outline-dims.ts';
 import { wallTopChoicesQuery, wallTopSlab } from './wall-top.ts';
 import { roomCategoryList, roomList } from './rooms.ts';
+import { roomTagLeaders } from './room-leaders.ts';
 import { wallTypeLibrary, wallTypeList } from './wall-types.ts';
 import { coveringSurfaces, coveringTypeList } from './coverings.ts';
 import { coveringRoom } from './covering-room.ts';
@@ -95,6 +96,7 @@ export const CORE_QUERIES = [
   slabOpeningList,
   roomList,
   roomCategoryList,
+  roomTagLeaders,
   coveringTypeList,
   coveringRoom,
   coveringSurfaces,

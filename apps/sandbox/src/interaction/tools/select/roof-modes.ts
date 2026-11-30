@@ -11,6 +11,9 @@ import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { OutlineVertexMode } from './slab-modes.ts';
 import { BeamEndMode } from './beam-modes.ts';
+import { RoomLeaderMode } from './room-leader-mode.ts';
+
+export { roomLeaderMenu } from './room-leader-mode.ts';
 import { DormerGripMode, dormerGeo } from './dormer-modes.ts';
 
 export class RoofEdgeMode extends ClickOrDrag {
@@ -81,7 +84,9 @@ export function outlineGripMode(s: Session, g: SlabGripView, p: PointerInfo): Mo
     const geo = d && dormerGeo(s.model, d);
     if (d && geo) return new DormerGripMode(s, d, geo, g.index, p);
   }
+  if (g.kind === 'roomLeader') return new RoomLeaderMode(s, g.id, g, p);
   if (g.kind === 'roof' && g.end === 'mid') return new RoofEdgeMode(s, g.id, g.index, p);
   if (g.kind === 'beam') return new BeamEndMode(s, g.id, g.index === 0 ? 'start' : 'end', p);
-  return new OutlineVertexMode(s, g.kind === 'dormer' ? 'roof' : g.kind, g.id, g.index, p, true);
+  const kind = g.kind === 'dormer' ? 'roof' : g.kind;
+  return new OutlineVertexMode(s, kind, g.id, g.index, p, true);
 }

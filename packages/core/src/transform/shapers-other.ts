@@ -2,6 +2,7 @@
 // a promítne na stěnu pod ním, jako posun), otvor v desce, elektro prvek (volný: bod a natočení; na stěně
 // po stěně), místnost, kóta (jde s kótovanými prvky; zrcadlení obrátí stranu délkové kóty), výšková kóta
 // v půdorysu a řez (zrcadlení obrátí směr pohledu). Prvek, jehož hostitel se zobrazuje, jde s hostitelem.
+import { mapLeader } from '../room/leader.ts';
 import { dot, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -125,6 +126,7 @@ const shapedRoom = (r: Room, t: Similarity): Room => ({
   ...r,
   seed: mapPt(t, r.seed),
   ...(r.stampAt && { stampAt: mapPt(t, r.stampAt) }),
+  ...(r.tagLeader && { tagLeader: mapLeader(r.tagLeader, (p) => mapPt(t, p)) }),
   ...(r.manualOutline && { manualOutline: mapOutline(t, r.manualOutline) }),
 });
 

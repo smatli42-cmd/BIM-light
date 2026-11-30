@@ -54,6 +54,7 @@ export const roomList = defineQuery<{ storeyId?: string }, unknown>({
           volume: Math.round(g.volume / 1e6) / 1000,
           seed: pts([r.seed])[0],
           stampAt: r.stampAt ? pts([r.stampAt])[0] : null,
+          tagLeader: !!r.tagLeader,
           manual: !!r.manualOutline,
           outline: pts(g.outline),
           holes: g.holes.map(pts),

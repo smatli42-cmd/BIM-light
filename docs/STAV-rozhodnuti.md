@@ -4,6 +4,15 @@ Vyčleněno z `docs/STAV.md` 2026-11-28 (souhlas uživatele, čisté přesunutí
 která udělal sám podle standardu Revitu / Archicadu a čekají na potvrzení uživatele; podrobnosti jednotlivých
 oblastí jsou v jejich `docs/STAV-*.md`.
 
+- **Odkazová čára popisky místnosti (pokyn uživatele 2026-11-30):** zakončení výchozí **tečka** – ISO 128-22
+  (odkaz končící uvnitř předmětu = tečka); Revit má u popisek výchozí bez zakončení, šipka a nic jdou zvolit.
+  Čára se **zapne sama**, když se razítko posune mimo obrys místnosti (Archicad Zone Stamp; v Revitu se volí
+  ručně) – jen při posunu razítka, jiná úprava vypnutou čáru nezapne; zpět dovnitř ji nevypne. Body lomu
+  a volný konec jsou v souřadnicích modelu (nepohnou se s razítkem, jako Revit Free End). Lom do 1 mm od
+  přímky sousedů se zruší; v UI se při tažení do 6 px srovná do přímky (Revit: srovnaný lom zmizí). Začátek na
+  razítku = nejbližší z 8 bodů (středy stran, rohy) s mezerou 1 mm na papíře. Velikost tečky / šipky = velikost
+  zakončení kót stylu. Odebrání lomu: pravý klik → Odebrat lom, Del při tažení, tlačítko Rovná čára.
+
 - **Spodní lišta v jednom řádku (připomínka uživatele 2026-11-30):** jako Revit (View Control Bar je jeden
   řádek) a Archicad (nápověda není samostatný řádek). V liště zůstává, co se mění často: zoom, rozvržení oken,
   trasování, přichytávání a krok, vrstvy, Kóty do. Méně používané jsou v nabídce **Zobrazení ⋯** s popisky

@@ -10,6 +10,7 @@ import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
 import type { RoomGeometry } from './geometry.ts';
 import type { Model } from '../model/types.ts';
 import { stampValue, type RoomStampField } from './stamp.ts';
+import { drawRoomLeader } from './draw-leader.ts';
 import type { Room } from './types.ts';
 
 /** Fakta o místnosti pro funkci grafiky; barva kategorie je výchozí výplň (patro 1). */
@@ -131,6 +132,7 @@ export function drawRoom(
   scale: number,
   fields: readonly RoomStampField[],
   eff: ResolvedEffect,
+  leader = true,
 ): Primitive[] {
   const paper = model.display.paperSizes;
   if (!eff.visible) return [];
@@ -162,5 +164,6 @@ export function drawRoom(
       source: source(l.number ? 'číslo místnosti' : 'razítko místnosti'),
     });
   });
+  if (leader) out.push(...drawRoomLeader(r, { c, ...lay }, scale, paper, eff));
   return out;
 }

@@ -9,6 +9,7 @@ import { NewStatusField } from './NewStatus.tsx';
 import { CoveringSection } from './CoveringSection.tsx';
 import { RoomFields, TextField } from './RoomFields.tsx';
 import { RoomStampSection } from './RoomStamp.tsx';
+import { RoomLeaderFields } from './RoomLeaderFields.tsx';
 import { Section } from './Section.tsx';
 
 const dec = (v: number, d: number) => v.toFixed(d).replace('.', ',');
@@ -110,6 +111,7 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
           Razítko zpět do místnosti
         </button>
       )}
+      <RoomLeaderFields s={s} r={r} />
       <CoveringSection s={s} r={r} />
       <RoomFields s={s} r={r} />
     </>

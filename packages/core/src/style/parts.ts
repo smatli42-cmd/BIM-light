@@ -136,6 +136,17 @@ export const DRAWING_PARTS: readonly DrawingPart[] = [
     study: false,
     project: false,
   },
+  // Místnosti (pokyn uživatele 2026-11-30, room/leader.ts).
+  {
+    key: 'room.tagLeader',
+    group: 'Místnosti',
+    label: 'Odkaz popisky místnosti',
+    description:
+      'Půdorys: odkazová čára od razítka místnosti (posunutého vedle malé místnosti) do místnosti, rovná ' +
+      'nebo lomená, na konci tečka / šipka. Zapíná se u místnosti (room.setTagLeader); tady jde hromadně skrýt.',
+    study: true,
+    project: true,
+  },
 ];
 
 export const DRAWING_PART_KEYS = DRAWING_PARTS.map((p) => p.key);

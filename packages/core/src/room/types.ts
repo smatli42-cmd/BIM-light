@@ -42,6 +42,8 @@ export interface Room {
   readonly top: HeightTop;
   /** Poloha razítka (mm); bez ní razítko leží v bodě uvnitř. */
   readonly stampAt?: Vec2;
+  /** Odkazová čára razítka (pokyn uživatele 2026-11-30); chybí = vypnutá. */
+  readonly tagLeader?: RoomTagLeader;
   /** Ruční obrys (zamčený, základ 16): nepočítá se ze stěn. */
   readonly manualOutline?: readonly Vec2[];
   /** Kategorie (funkce) místnosti – barva a druh plochy (obytná / užitková). */
@@ -54,6 +56,23 @@ export interface Room {
   readonly coverings?: RoomCoverings;
   /** Přepis grafiky „ve všech pohledech“ (patro 5). */
   readonly graphicOverride?: GraphicEffect;
+}
+
+/** Zakončení odkazové čáry v místnosti: nic, tečka (ISO 128-22, výchozí), šipka. */
+export const LEADER_END_MARKS = ['none', 'dot', 'arrow'] as const;
+export type LeaderEndMark = (typeof LEADER_END_MARKS)[number];
+
+/**
+ * Odkazová čára razítka místnosti (Revit Room Tag – Leader, Archicad Zone Stamp): od okraje razítka přes
+ * body lomu ke konci v místnosti. Body jsou v mm modelu (pohnou se s místností při přesunu / kopii).
+ */
+export interface RoomTagLeader {
+  /** Body lomu od razítka ke konci; prázdné = rovná čára. */
+  readonly elbows: readonly Vec2[];
+  /** Konec čáry; chybí = bod uvnitř místnosti (Revit Attached End). */
+  readonly end?: Vec2;
+  /** Zakončení; chybí = tečka. */
+  readonly endMark?: LeaderEndMark;
 }
 
 /** Výchozí vršek: úroveň podlaží nad (výška místnosti = konstrukční výška podlaží). */

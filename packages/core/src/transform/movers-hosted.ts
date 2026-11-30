@@ -1,6 +1,7 @@
 // Posunovače prvků v hostiteli: otvory ve stěnách, otvory v deskách, elektro prvky, místnosti. Prvek, jehož
 // hostitel se ve stejné operaci posouvá, jde s ním (posune ho hostitel); při kopii s hostitelem se přepojí
 // na kopii hostitele. Otvor ve stěně: svislá složka zvedne parapet; poloha se promítne na stěnu pod středem.
+import { mapLeader } from '../room/leader.ts';
 import { add, dot, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -142,6 +143,7 @@ function shiftedRoom(r: Room, v: Vec3): Room {
     ...r,
     seed: sh(r.seed),
     ...(r.stampAt && { stampAt: sh(r.stampAt) }),
+    ...(r.tagLeader && { tagLeader: mapLeader(r.tagLeader, sh) }),
     ...(r.manualOutline && { manualOutline: r.manualOutline.map(sh) }),
   };
 }

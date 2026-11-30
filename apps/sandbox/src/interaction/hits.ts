@@ -25,6 +25,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { dormerGeo, dormerGripPoints } from './tools/select/dormer-modes.ts';
+import { roomLeaderGrips } from './tools/select/room-leader-mode.ts';
 import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
 
@@ -51,7 +52,7 @@ export interface GripView {
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
-  readonly kind: 'slab' | 'hole' | 'roof' | 'beam' | 'dormer';
+  readonly kind: 'slab' | 'hole' | 'roof' | 'beam' | 'dormer' | 'roomLeader';
   readonly id: Id;
   readonly index: number;
   /** Uzel obrysu, nebo kolečko uprostřed hrany (jen střecha – posun hrany). */
@@ -143,8 +144,8 @@ export function gripViews(s: Session): GripView[] {
 /** Uzly obrysu jediné vybrané desky, otvoru v desce nebo střechy (ref. čára). */
 export function slabGripViews(s: Session): SlabGripView[] {
   if (s.tool.id !== 'select') return [];
-  const dormer = selectedDormerGrips(s);
-  if (dormer) return dormer;
+  const dormer = selectedDormerGrips(s) ?? roomLeaderGrips(s);
+  if (dormer.length) return dormer;
   const sl = findSlab(s.model, s.selection.singleSlab);
   const hid = s.selection.singleSlabOpening;
   const hole = hid ? s.model.slabOpenings[hid] : undefined;

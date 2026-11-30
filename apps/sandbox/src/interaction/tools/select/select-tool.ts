@@ -20,7 +20,7 @@ import { NodeMode } from './node-mode.ts';
 import { edgePet, nodePet } from './pet.ts';
 import { OffsetMode } from './wall-modes.ts';
 import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder } from './slab-modes.ts';
-import { outlineGripMode } from './roof-modes.ts';
+import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
 import { pressWindowTag } from './window-tag-mode.ts';
 import { faceOverlay, flatUnder, pressRoom, roomUnder, stampUnder } from './room-modes.ts';
@@ -124,8 +124,7 @@ export class SelectTool implements Tool {
     else if (hit.kind === 'len-end') s.lenEnd = s.lenEnd === 'end' ? 'start' : 'end';
     else if (hit.kind === 'slab-vertex') this.mode = outlineGripMode(s, hit.grip, p);
     else if (hit.kind === 'grip') {
-      const e = hit.grip.end;
-      const id = hit.grip.wallId;
+      const { end: e, wallId: id } = hit.grip;
       if (e === 'flip') s.run('wall.flipSide', { wallIds: [id] });
       else if (e === 'mid') this.mode = new CurveMode(s, id, p, true);
       else {
@@ -158,6 +157,7 @@ export class SelectTool implements Tool {
       if (!s.selection.dims.includes(hit.dim.id)) s.selection.set([], [hit.dim.id]);
       return dimMenu(s, hit.dim, p.screen);
     }
+    if (hit?.kind === 'slab-vertex' && roomLeaderMenu(s, hit.grip, p.screen)) return;
     if (hit?.kind === 'grip' && hit.grip.end !== 'mid' && hit.grip.end !== 'flip')
       return nodeMenu(s, hit.grip.wallId, hit.grip.end, p.screen);
     if (this.faceOfSelected(p, (face, id) => edgeMenu(s, id, face, p, (m) => (this.mode = m)))) return;

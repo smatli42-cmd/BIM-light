@@ -13,6 +13,7 @@ import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
 import { HEIGHT_SCHEMA } from '../wall/shared.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkTop, roomOf } from './room.ts';
+import { autoLeader } from './leader.ts';
 
 const TOP_SCHEMA = HEIGHT_SCHEMA.properties?.['top'] as JsonSchema;
 const orNull = (s: JsonSchema): JsonSchema => ({ oneOf: [s, { type: 'null' }] });
@@ -90,7 +91,7 @@ export const roomUpdate = defineCommand<RoomUpdateParams>({
   label: 'Upravit místnost',
   description:
     'Změní místnost: number, name, top (vršek), status, point (bod uvnitř), stampAt (poloha razítka, null ' +
-    '= do bodu uvnitř), manualOutline (zamčený ruční obrys; null = zpět na výpočet ze stěn), categoryId ' +
+    '= do bodu uvnitř; mimo obrys zapne odkazovou čáru, room.setTagLeader), manualOutline (zamčený ruční obrys; null = zpět na výpočet ze stěn), categoryId ' +
     '(kategorie / funkce z roomCategory.list; null = bez), color (vlastní barva výplně #rrggbb; null = ' +
     'barva kategorie), floorOffset (výška podlahy nad podlažím, mm), floorFinish / wallFinish / ' +
     'ceilingFinish (povrchy jako text), note, occupants (počet osob), temperature (výpočtová teplota °C). ' +
@@ -116,7 +117,8 @@ export const roomUpdate = defineCommand<RoomUpdateParams>({
     ['roomId'],
   ),
   run(model, p) {
-    const next = updated(model, roomOf(model, p.roomId), p);
+    const moved = updated(model, roomOf(model, p.roomId), p);
+    const next = p.stampAt ? autoLeader(model, moved) : moved;
     if (p.point && roomGeometry(model, next).state === 'in-wall') fail('invalid', 'Bod leží ve stěně');
     return { model: putRooms(model, [next]) };
   },

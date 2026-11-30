@@ -1,12 +1,24 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – ikony: pravidla stylu, galerie ikon, obecné akce z Lucide (BIM ikony čekají na výběr uživatele); Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – odkazová čára popisky místnosti (rovná i lomená, úchyty, zapne se posunem razítka ven); ikony: pravidla stylu, galerie ikon, obecné akce z Lucide (BIM ikony čekají na výběr uživatele); Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Odkazová čára popisky místnosti (pokyn uživatele 2026-11-30) – scéna `?ukazka=mistnost-odkaz`, komora ve 2.NP v `dum`
+
+- Data `Room.tagLeader` = body lomu, volitelný konec (bez něj = bod uvnitř, Revit Attached End), zakončení
+  (tečka / šipka / nic); migrace 59 → 60. Pravidla v jádře (`room/leader.ts`): začátek na okraji razítka
+  v nejbližším středu strany nebo rohu, lom v přímce se sousedy zmizí. Kresba perem z funkce grafiky
+  (`room/draw-leader.ts`), položka stylu **Odkaz popisky místnosti** (`room.tagLeader`) ji hromadně skryje.
+- Příkazy `room.setTagLeader`, `room.moveTagLeaderPoint`, `room.addTagLeaderElbow`,
+  `room.removeTagLeaderElbow`; `room.update stampAt` mimo obrys čáru zapne; dotaz `room.tagLeaders`; čára
+  jde s místností při přesunu / kopii / zrcadlení. UI: přepínač a zakončení v info boxu, úchyty (konec, lomy,
+  kolečko v půlce úseku přidá lom), pravý klik / Del lom odebere, číslo v trackeru = vzdálenost.
+  AI scénář, testy jádra, e2e `mistnost-odkaz.spec.ts`, nápověda `prvky/mistnosti.md` (nová stránka).
 
 ### Ikony – pravidla stylu, galerie, obecné akce z Lucide (připomínka uživatele 2026-11-30) – zkusit `…/BIM-light/#ikony` (Nastavení ▸ Galerie ikon)
 
@@ -392,7 +404,7 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po vikýři, 2026-11-30)
+## Největší soubory (po odkazu popisky místnosti, 2026-11-30)
 
 Výstup `npm run check:size`: bez varování (STAV.md 28 KB). Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrzení)“ je v `docs/STAV-rozhodnuti.md`. `docs/STAV-strechy.md` (42 KB) rozdělen 2026-11-28 se souhlasem uživatele: krov S4 do `docs/STAV-krov.md`.
 **Rozděleno 2026-11-30 se souhlasem uživatele:** podrobnosti kroků z 2026-11-27 v `docs/STAV-archiv-2.md`
@@ -401,7 +413,7 @@ Výstup `npm run check:size`: bez varování (STAV.md 28 KB). Rozděleno 2026-11
 | Řádky | Soubor |
 |---|---|
 | 250 | apps/sandbox/src/session/session.ts |
-| 249 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
+| 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes `roof-modes.ts` / vlastní soubory) |
 | 249 | packages/core/src/commands/all.ts (rozděleno při vikýři: příkazy vikýře a vazby stěn na střechu ve vlastních seznamech) |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 | 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |

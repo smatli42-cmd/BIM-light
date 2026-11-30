@@ -77,6 +77,7 @@ function rooms(c: SampleContext, storeyId: Id, list: readonly (readonly [number,
     Koupelna: 'Hygienické',
     Kuchyně: 'Kuchyně a stravování',
     Šatna: 'Skladové',
+    Komora: 'Skladové',
   };
   for (const [x, y, name] of list) {
     const [id] = c.run('room.create', { storeyId, point: vec(x, y), name });
@@ -138,6 +139,9 @@ function upper(c: SampleContext) {
     [[7000, 0], [7000, H], 'Nosná zeď 330'],
     [[0, 4500], [7000, 4500], 'Příčka 125'],
     [[7000, 5000], [W, 5000], 'Příčka 100'],
+    // Malá komora v rohu šatny (popiska vedle s odkazovou čarou).
+    [[8300, 5000], [8300, 6600], 'Příčka 100'],
+    [[7000, 6600], [8300, 6600], 'Příčka 100'],
   ] as const)
     c.run('wall.create', { storeyId, typeId: c.type(type), path: path(a, b), autoConnect: true });
   opening(c, bottom, 2000, 1500, 1500, 900);
@@ -150,7 +154,9 @@ function upper(c: SampleContext) {
     [3500, 7000, 'Pracovna'],
     [9500, 2500, 'Ložnice'],
     [9500, 7000, 'Šatna'],
+    [7650, 5800, 'Komora'],
   ]);
+  storeRoomLeader(c, storeyId);
   // Otvor pro schodiště ve stropě nad 1.NP (D3): prořízne strop i podlahu 2.NP.
   const [stair] = c.run('slabOpening.create', { storeyId, rect: { a: vec(4000, 4700), b: vec(6800, 5900) } });
   // Přesný odstup schodiště 100 mm od líce stěny pod ním (dočasná kóta, outline.setDistance).
@@ -167,6 +173,14 @@ function upper(c: SampleContext) {
       viewId: c.viewId,
       offset: 0,
     });
+}
+
+/** Komora je malá: razítko vedle v šatně, lomená odkazová čára (pokyn uživatele 2026-11-30). */
+function storeRoomLeader(c: SampleContext, storeyId: Id) {
+  const id = Object.values(c.model.rooms).find((r) => r.storeyId === storeyId && r.name === 'Komora')?.id;
+  if (!id) return;
+  c.run('room.update', { roomId: id, stampAt: vec(10100, 5620) });
+  c.run('room.addTagLeaderElbow', { roomId: id, segment: 0, point: vec(8700, 5620) });
 }
 
 /** D4: nové příčky 1.NP mají vršek ke stropu nad 1.NP (spodní líc stropu 2.NP). */
