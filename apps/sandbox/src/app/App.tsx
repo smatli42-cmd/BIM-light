@@ -17,6 +17,7 @@ import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
 import { Splitter } from '../ui/layout/Splitter.tsx';
 import { ViewWindow } from '../ui/layout/ViewWindow.tsx';
 import { LessonGuide } from '../ui/lessons/LessonGuide.tsx';
+import { FloatingDialogs } from '../ui/FloatingDialogs.tsx';
 import { WindowSplitter } from '../ui/layout/WindowSplitter.tsx';
 import { useSession } from '../ui/use-session.ts';
 import { Guard } from '../ui/guard/Guard.tsx';
@@ -104,6 +105,7 @@ function Shell({ boot }: { boot: Boot }) {
       <Guard name="Lekce" floating>
         <LessonGuide s={session} />
       </Guard>
+      <FloatingDialogs s={session} />
     </div>
   );
 }

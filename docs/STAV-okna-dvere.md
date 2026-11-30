@@ -128,6 +128,11 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   `ai/scenario-style-parts.test.ts`, scéna `okna-otevirani`, nápověda Okna a dveře. Další prvky (stěny,
   desky, krov…) se přidají řádkem do katalogu.
 
+- **Opravy 2026-11-30:** 3D náhled v editoru okna se otáčí jako hlavní 3D okno (tažení doprava = objekt
+  doprava; `dragOrbit`, test `preview-scene.test.ts`); „Upravit v editoru“ po výběru ve 3D otevře editor
+  hned – plovoucí dialogy (editor okna, editor typů, krov, priority, skupiny, měřítko) jsou v kořeni
+  aplikace (`ui/FloatingDialogs.tsx`), dřív jen v aktivním okně půdorysu / řezu (e2e `okna-3d-editor`).
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,

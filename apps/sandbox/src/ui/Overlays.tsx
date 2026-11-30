@@ -1,19 +1,13 @@
 // Ovládání nad plátnem: tracker u kurzoru, štítek nástroje, nabídka na pravé tlačítko,
-// pole pro číslo kóty (čitelný tmavý text, pravidla-interakce kóty 5) a hlášky.
-import { WindowEditor } from './window-editor/WindowEditor.tsx';
+// pole pro číslo kóty (čitelný tmavý text, pravidla-interakce kóty 5) a hlášky. Plovoucí dialogy jsou
+// v kořeni aplikace (FloatingDialogs.tsx).
 import { useEffect, useRef } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { HoverCard } from './HoverCard.tsx';
 import { useKeepInside } from './keep-inside.ts';
 import { PetPalette } from './PetPalette.tsx';
-import { ScaleDialog } from './ScaleDialog.tsx';
-import { GroupDialogs } from './GroupDialogs.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
-import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
-import { PrioritiesDialog } from './priorities/PrioritiesDialog.tsx';
-import { RoofFrameDialog } from './roof-frame/RoofFrameDialog.tsx';
 import { useSession } from './use-session.ts';
-import { Guard } from './guard/Guard.tsx';
 
 function ValueEditor({ s }: { s: Session }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -101,24 +95,6 @@ export function CanvasOverlays({ session }: { session: Session }) {
       <SegmentMenu s={s} />
       <PetPalette s={s} />
       <HoverCard s={s} />
-      <Guard name="Měřítko" floating>
-        <ScaleDialog s={s} />
-      </Guard>
-      <Guard name="Skupiny" floating>
-        <GroupDialogs s={s} />
-      </Guard>
-      <Guard name="Editor typů" floating>
-        <TypeEditorDialog s={s} />
-      </Guard>
-      <Guard name="Editor okna" floating>
-        <WindowEditor s={s} />
-      </Guard>
-      <Guard name="Priority spojování" floating>
-        <PrioritiesDialog s={s} />
-      </Guard>
-      <Guard name="Krov" floating>
-        <RoofFrameDialog s={s} />
-      </Guard>
       <Menu s={s} />
       <ValueEditor s={s} />
       <div class="toasts">
