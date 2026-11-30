@@ -4,55 +4,13 @@
 // se vrací jako text (příkaz ji ohlásí, přepočet trám nechá, kde je).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { beamAxis, beamSection, beamSolid } from './geometry.ts';
+import { braceAxis } from './brace.ts';
+import { beamAxis, beamSection } from './geometry.ts';
 import type { Beam, BeamPoint } from './types.ts';
 
 export type MemberAxis = { readonly start: BeamPoint; readonly end: BeamPoint } | string;
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
-
-/** Spodní líc trámu (absolutní z) – nejnižší bod tělesa. */
-const bottomZ = (m: Model, b: Beam) =>
-  Math.min(
-    ...beamSolid(m, b)
-      .faces.flat()
-      .map((p) => p.z),
-  );
-
-/** Nejmenší a největší úhel pásku od vodorovné (°). */
-export const BRACE_ANGLE_RANGE = [20, 70] as const;
-
-/**
- * Pásek ve svislé rovině vaznice na střed sloupku: horní konec na spodním líci vaznice ve vzdálenosti `arm`
- * od osy sloupku (vodorovně), dolní na líci sloupku; úhel od vodorovné.
- */
-export function braceAxis(
-  m: Model,
-  post: Beam,
-  purlin: Beam,
-  side: number,
-  angle: number,
-  arm: number,
-): MemberAxis {
-  const [lo, hi] = BRACE_ANGLE_RANGE;
-  if (!(angle >= lo && angle <= hi)) return `Úhel pásku musí být ${lo}–${hi}°`;
-  const pa = beamAxis(m, purlin);
-  const len = Math.hypot(pa.b.x - pa.a.x, pa.b.y - pa.a.y);
-  if (len < 1) return 'Vaznice je svislá – pásek k ní nejde';
-  const k = side >= 0 ? 1 : -1;
-  const d = { x: ((pa.b.x - pa.a.x) / len) * k, y: ((pa.b.y - pa.a.y) / len) * k };
-  const half = beamSection(m, post).width / 2;
-  if (!(arm > half + 50)) return 'Vzdálenost spoje s vaznicí musí být větší než půl šířky sloupku + 50 mm';
-  const e = m.storeys[post.storeyId]?.elevation ?? 0;
-  const zTop = bottomZ(m, purlin) - e;
-  const zLow = zTop - (arm - half) * Math.tan((angle * Math.PI) / 180);
-  const at = (t: number, z: number): BeamPoint => ({
-    x: r1(post.start.x + d.x * t),
-    y: r1(post.start.y + d.y * t),
-    z: r1(z),
-  });
-  return { start: at(half, zLow), end: at(arm, zTop) };
-}
 
 /** Bod osy krokve ve výšce z (absolutně), nebo null, když tam krokev není. */
 function atHeight(m: Model, b: Beam, z: number): Vec2 | null {
@@ -115,35 +73,10 @@ export function memberAxis(m: Model, b: Beam): MemberAxis | 'missing' | null {
   if (!p || (p.kind !== 'brace' && p.kind !== 'collar' && p.kind !== 'trimmer')) return null;
   if (p.kind === 'brace') {
     const [post, purlin] = [beamIn(m, p.postId), beamIn(m, p.purlinId)];
-    return post && purlin ? braceAxis(m, post, purlin, p.side, p.angle, p.arm) : 'missing';
+    return post && purlin ? braceAxis(m, post, purlin, p, beamSection(m, b).height) : 'missing';
   }
   const [a, c] = [beamIn(m, p.rafterIds[0]), beamIn(m, p.rafterIds[1])];
   if (!a || !c) return 'missing';
   if (p.kind === 'trimmer') return trimmerAxis(m, a, c, p.at);
   return collarAxis(m, a, c, p.z, p.side, beamSection(m, b).width);
-}
-
-/**
- * Umístění pásku, který ho nemá uložené (pásek ze starší verze nebo z generátoru): sloupek a vaznice ze
- * zakončení konců „k prvku“, strana, úhel a vzdálenost spoje z osy. Null = nejde o pásek mezi dvěma trámy.
- */
-export function inferBracePlace(m: Model, b: Beam): Extract<Beam['place'], { kind: 'brace' }> | null {
-  if (b.place?.kind === 'brace') return b.place;
-  const [sc, ec] = [b.startCut, b.endCut];
-  if (b.role !== 'brace' || sc?.kind !== 'element' || ec?.kind !== 'element') return null;
-  const [post, purlin] = [beamIn(m, sc.elementId), beamIn(m, ec.elementId)];
-  if (!post || !purlin) return null;
-  const d = { x: purlin.end.x - purlin.start.x, y: purlin.end.y - purlin.start.y };
-  const v = { x: b.end.x - post.start.x, y: b.end.y - post.start.y };
-  const run = Math.hypot(b.end.x - b.start.x, b.end.y - b.start.y);
-  if (run < 1) return null;
-  const angle = (Math.atan2(Math.abs(b.end.z - b.start.z), run) * 180) / Math.PI;
-  return {
-    kind: 'brace',
-    postId: post.id,
-    purlinId: purlin.id,
-    side: v.x * d.x + v.y * d.y >= 0 ? 1 : -1,
-    angle: r1(angle),
-    arm: r1(Math.hypot(v.x, v.y)),
-  };
 }

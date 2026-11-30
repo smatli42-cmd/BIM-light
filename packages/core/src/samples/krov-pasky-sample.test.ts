@@ -36,6 +36,6 @@ describe(`${P} / scéna krov-pasky`, () => {
     const post = beams(ed, 'post').find((b) => b.start.x === 3070);
     expect(post).toBeDefined();
     const own = beams(ed, 'brace').filter((b) => b.place?.kind === 'brace' && b.place.postId === post?.id);
-    expect(own.map((b) => b.end.x).sort((a, b) => a - b)).toEqual([2270, 3870]);
+    expect(own.map((b) => b.end.x).sort((a, b) => a - b)).toEqual([2184.9, 3955.1]);
   });
 });

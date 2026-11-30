@@ -1,5 +1,6 @@
 // Nastavení plných vazeb generátoru krovu (stojatá stolice se dvěma vaznicemi; pokyn uživatele 2026-11-29).
 // Pole jsou v uloženém nastavení nepovinná – starší krovy je nemají a plné vazby nevytvoří (bez migrace).
+import { BRACE_DEFAULTS } from '../beam/brace.ts';
 import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
 import type { RoofFrameSettings } from './types.ts';
 
@@ -15,6 +16,10 @@ export interface TrussSettings {
   readonly lowerCollarHeight: number;
   readonly upperCollars: boolean;
   readonly collarBeam: boolean;
+  /** Pásky u sloupků v rovině vaznice: výška spodní hrany na líci sloupku od podlahy (mm) a úhel (°). */
+  readonly braces: boolean;
+  readonly braceHeight: number;
+  readonly braceAngle: number;
 }
 
 export const TRUSS_DEFAULTS: TrussSettings = {
@@ -27,6 +32,9 @@ export const TRUSS_DEFAULTS: TrussSettings = {
   lowerCollarHeight: 1200,
   upperCollars: true,
   collarBeam: true,
+  braces: true,
+  braceHeight: BRACE_DEFAULTS.footHeight,
+  braceAngle: BRACE_DEFAULTS.angle,
 };
 
 /** Nastavení plných vazeb s doplněnými výchozími hodnotami. */
@@ -43,5 +51,8 @@ export function trussSettings(s: RoofFrameSettings): TrussSettings {
     lowerCollarHeight: pick('lowerCollarHeight'),
     upperCollars: pick('upperCollars'),
     collarBeam: pick('collarBeam'),
+    braces: pick('braces'),
+    braceHeight: pick('braceHeight'),
+    braceAngle: pick('braceAngle'),
   };
 }

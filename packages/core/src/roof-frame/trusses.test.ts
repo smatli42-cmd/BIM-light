@@ -73,3 +73,32 @@ describe('pokyn uživatele 2026-11-29 / schéma krovu: stojatá stolice se 2 vaz
     expect([k.rows('post').length, k.rows('strut').length, k.rows('collarBeam').length]).toEqual([0, 0, 0]);
   });
 });
+
+describe('pokyn uživatele 2026-11-30 / pásek: pásky v plných vazbách generátoru', () => {
+  interface Placed extends Row {
+    place: { kind: string; footHeight?: number; angle?: number; postId?: string } | null;
+  }
+  const braces = (k: ReturnType<typeof krov>) =>
+    k.ai.call<Placed[]>('beam.list', {}).filter((b) => b.role === 'brace');
+
+  it('pokyn uživatele 2026-11-30 / pásek: předvolba stojaté stolice dá u každého sloupku 2 pásky zadané výškou napojení a úhlem', () => {
+    const k = krov();
+    const posts = k.rows('post').map((p) => p.id);
+    const purlins = k.rows('purlin').map((p) => p.id);
+    const bs = braces(k);
+    expect(bs).toHaveLength(2 * posts.length);
+    expect(bs.every((b) => posts.includes(b.startCut.elementId ?? ''))).toBe(true);
+    expect(bs.every((b) => purlins.includes(b.endCut.elementId ?? ''))).toBe(true);
+    expect(bs.every((b) => b.place?.footHeight === 1800 && b.place.angle === 45)).toBe(true);
+  });
+
+  it('pokyn uživatele 2026-11-30 / pásek: výška a úhel pásků z nastavení krovu, vypnutí pásky zruší', () => {
+    const k = krov({ braceHeight: 1500, braceAngle: 50 });
+    expect(braces(k).every((b) => b.place?.footHeight === 1500 && b.place.angle === 50)).toBe(true);
+    // Výška nad vaznicí → pásek by vaznici nezasáhl, generátor ho vynechá.
+    k.ai.call('roofFrame.update', { roofId: k.roofId, braceHeight: 2600 });
+    expect(braces(k)).toHaveLength(0);
+    k.ai.call('roofFrame.update', { roofId: k.roofId, braceHeight: 1800, braces: false });
+    expect(braces(k)).toHaveLength(0);
+  });
+});

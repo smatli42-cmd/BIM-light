@@ -59,6 +59,13 @@ export function memberCommand(
   const pd = beamPlaceDefaults(s);
   return {
     name: 'beam.brace',
-    params: { postId: post.id, purlinId: purlin.id, side, angle: pd.braceAngle, arm: pd.braceArm, ...common },
+    params: {
+      postId: post.id,
+      purlinId: purlin.id,
+      side,
+      angle: pd.braceAngle,
+      footHeight: pd.braceFootHeight,
+      ...common,
+    },
   };
 }

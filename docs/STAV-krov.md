@@ -6,10 +6,33 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
+### Pásek zadaný výškou napojení na sloupek od podlahy a úhlem, 2026-11-30 (pokyn uživatele; scéna `?ukazka=krov-pasek-vyska`)
+
+Pokyn: „rozměry pásku budou určovány výškou spodní hrany pásku napojené na sloupek od podlahy a úhlem“.
+- **Zadání pásku** (`beam/brace.ts`, `place: brace`): `footHeight` = výška **spodní hrany pásku v místě, kde
+  protne líc sloupku**, nad **podlažím sloupku** (jeho podlahou), a **úhel od vodorovné** (význam úhlu beze změny).
+  Osa začíná na líci sloupku o půl výšky průřezu / cos úhlu výš, horní konec se dopočítá ke spodnímu líci
+  vaznice; **vzdálenost spoje od osy sloupku a délka jsou výsledek** (`braceResult`, v `beam.list` pole `brace`).
+  Zvednutí vaznice pásek prodlouží (výška napojení zůstane), posun sloupku ho posune.
+- **Chyby místo nesmyslné geometrie:** výška pod patou sloupku, spodní hrana u vaznice / nad ní (vaznici
+  nezasáhne) a spoj za koncem vaznice – `beam.brace` / `beam.setBrace` vrátí chybu; když se to stane až
+  posunem (snížená vaznice), pásek zůstane, kde byl, a info box ukáže upozornění.
+- **Migrace 53 → 54** (`beam/migrate-v53.ts`): uložené `arm` → `footHeight` z osy pásku (geometrie se nemění);
+  pásek bez umístění ho dostane ze zakončení konců (`inferBracePlace`, výška na celé mm).
+- **Info box Pásek:** „Výška napojení na sloupek od podlahy (mm)“, úhel, strana; náhled
+  (`BraceSketch.tsx`) s podlahou a **svislou kótou od podlahy ke spodní hraně pásku na líci sloupku**, pod ním
+  „Spoj s vaznicí od osy sloupku … délka osy pásku …“, při odmítnuté nebo neplatné hodnotě červené upozornění.
+  Nástroj Trám (role Pásek, půdorys / řez / 3D) má stejná dvě pole (výchozí 1800 mm, 45°).
+- **Generátor krovu – plné vazby** (`roof-frame/truss-braces.ts`): pásky u každého sloupku na obě strany
+  v rovině vaznice; záložka Vaznice: „Pásky u sloupků“, „Výška napojení pásku na sloupek od podlahy“, „Úhel
+  pásků“ (předvolba Stojatá stolice je zapne; pásek, který by vaznici nezasáhl, se vynechá). Krov v `dum` je má.
+- Testy `beam/brace.test.ts`, `beam/members.test.ts`, `roof-frame/trusses.test.ts`,
+  `samples/krov-pasek-vyska-sample.test.ts`, AI `ai/scenario-pasky.test.ts`, e2e `krov-pasky.spec.ts`.
+
 ### Připomínky uživatele ke krovu – pásky, Tab, 3D, kóty, 2026-11-29 (scéna `?ukazka=krov-pasky`)
 
 - **Pásek je parametrický** (`beam/members.ts`, `place: brace` – sloupek, vaznice, strana, úhel, vzdálenost spoje
-  `arm`): přepočet po každém příkazu (`follow.ts`, až 3 průchody – střecha → vaznice → pásek), posun sloupku po
+  `arm`; od 2026-11-30 výška napojení `footHeight`, viz výše): přepočet po každém příkazu (`follow.ts`, až 3 průchody – střecha → vaznice → pásek), posun sloupku po
   vaznici i zvednutí vaznice pásek sleduje, smazání hostitele umístění zruší. Info box vybraného pásku → **Pásek**
   (úhel, vzdálenost spoje, strana, náhled s kótou), příkaz `beam.setBrace`; pásek ze starší verze bez umístění
   ho dostane ze zakončení konců (`inferBracePlace`, i v `beam.list`) – migrace nebyla potřeba. Stejně
@@ -272,8 +295,11 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
 
 ## Rozhodl Code (k potvrzení)
 
-- **Připomínky ke krovu (2026-11-29):** pásek se zadává dál úhlem + vzdáleností spoje (délka pásku je
-  výsledek, ukazuje ji Osa → Délka); zadání délkou zatím ne. Ve 3D jdou všechny metody klikem na prvky; dva body a průřez
+- **Pásek (pokyn uživatele 2026-11-30, mění rozhodnutí z 2026-11-29):** pásek se zadává výškou spodní hrany na
+  líci sloupku od podlahy a úhlem od vodorovné; „od podlahy“ = od úrovně podlaží sloupku (tesařsky: kde spodní
+  hrana pásku protne líc sloupku). Vzdálenost spoje a délka jsou výsledek; zadání délkou ne. Výchozí 1800 mm /
+  45°. Pásky v generátoru se zadávají stejně (jedna hodnota pro všechny plné vazby).
+- **Připomínky ke krovu (2026-11-29):** Ve 3D jdou všechny metody klikem na prvky; dva body a průřez
   ne (přichytávání ve 3D zatím není) – sloupek ve 3D bere bod pod osou kliknutého trámu, jinak bod zásahu. Výška kleštiny
   ve 3D = „Výška začátku“ z info boxu jako v půdorysu. Ruční posun pásku (tažení, kóta k pásku) jeho umístění
   zruší (jako u pozednice); změna parametrů v info boxu ho vrátí. Číslem kóty v řezu jde zatím hýbat jen

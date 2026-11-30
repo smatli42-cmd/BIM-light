@@ -23,11 +23,13 @@ import { ROOF_STOREY_SCENE } from './scenes-strecha-podlazi.ts';
 import { KROV_STOLICE } from './scenes-krov-k3.ts';
 import { KROV_STOLICE2 } from './scenes-krov-stolice2.ts';
 import { KROV_PASKY } from './scenes-krov-pasky.ts';
+import { KROV_PASEK_VYSKA } from './scenes-krov-pasek-vyska.ts';
 import { SECTION_SLAB_TYPE_SCENES } from './scenes-rezy-desky.ts';
 import { WINDOWS_SCENE } from './scenes-okna.ts';
 import { UI_NOTES_SCENE } from './scenes-ui.ts';
 
 export const SCENES: readonly Sample[] = [
+  KROV_PASEK_VYSKA,
   UI_NOTES_SCENE,
   WINDOWS_SCENE,
   KROV_PASKY,

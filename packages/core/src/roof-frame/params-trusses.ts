@@ -1,5 +1,6 @@
 // Pole generátoru krovu pro plné vazby (záložka Vaznice; pokyn uživatele 2026-11-29 – stojatá stolice se
-// dvěma vaznicemi na sloupcích, vzpěry, kleštiny ve dvou úrovních, hambalek) a předvolba této skladby.
+// dvěma vaznicemi na sloupcích, vzpěry, kleštiny ve dvou úrovních, hambalek; 2026-11-30 pásky zadané výškou
+// napojení na sloupek od podlahy a úhlem) a předvolba této skladby.
 import type { FrameField } from './params.ts';
 import type { RoofFrameSettings } from './types.ts';
 
@@ -88,6 +89,38 @@ export const TRUSS_FIELDS: readonly FrameField[] = [
     where: 'dialog',
     description: 'hambalek mezi hlavami sloupků pod vaznicemi',
   },
+  {
+    key: 'braces',
+    label: 'Pásky u sloupků',
+    tab: 'purlins',
+    kind: 'bool',
+    where: 'dialog',
+    description: 'pásky od sloupku k vaznici na obě strany (v rovině vaznice)',
+  },
+  {
+    key: 'braceHeight',
+    label: 'Výška napojení pásku na sloupek od podlahy',
+    tab: 'purlins',
+    kind: 'number',
+    unit: 'mm',
+    where: 'dialog',
+    storeyLevel: true,
+    min: 0,
+    max: 20000,
+    description:
+      'výška spodní hrany pásku v místě, kde protne líc sloupku, nad podlažím střechy (mm); horní konec se ' +
+      'dopočítá k vaznici',
+  },
+  {
+    key: 'braceAngle',
+    label: 'Úhel pásků od vodorovné (°)',
+    tab: 'purlins',
+    kind: 'number',
+    where: 'dialog',
+    min: 20,
+    max: 70,
+    description: 'úhel pásků od vodorovné (°, 20–70)',
+  },
 ];
 
 export type FramePreset = 'standing2';
@@ -109,6 +142,7 @@ export function presetPatch(p: FramePreset): Partial<RoofFrameSettings> {
       lowerCollars: true,
       upperCollars: true,
       collarBeam: true,
+      braces: true,
     };
   return {};
 }

@@ -1,5 +1,5 @@
 // Testovací scéna k připomínkám uživatele ke krovu (2026-11-29): stojatá stolice v půdorysu – dvě vaznice,
-// sloupky k vaznicím, pásky (parametrické – úhel, vzdálenost spoje s vaznicí, strana), krokve po 1 m
+// sloupky k vaznicím, pásky (parametrické – úhel, výška napojení na sloupek od podlahy, strana), krokve po 1 m
 // a párová kleština; kóty v půdorysu (sloupek od čela vaznice, vaznice od sebe) a v Řezu A (výška
 // vaznice, osy vaznic), které posunou trám změnou čísla. Jeden sloupek je bez pásků – na zkoušku ve 3D.
 import { vec } from '../geometry/index.ts';
@@ -37,7 +37,7 @@ function stolice(c: SampleContext) {
     posts.forEach((post, k) => {
       if (i === 0 && k === 2) return;
       for (const side of [1, -1])
-        c.run('beam.brace', { postId: post, purlinId: purlin, side, angle: 45, arm: 800 });
+        c.run('beam.brace', { postId: post, purlinId: purlin, side, angle: 45, footHeight: 1800 });
     });
     return { purlin: purlin as string, posts };
   });
@@ -80,7 +80,7 @@ export const KROV_PASKY: Sample = {
   date: '2026-11-29',
   description:
     'Stojatá stolice: 2 vaznice, sloupky, pásky, krokve po 1 m, párová kleština, kóty a Řez A. Zkus: 1) klikni ' +
-    'na pásek – v info boxu „Pásek“ změň úhel, „Vzdálenost spoje s vaznicí od osy sloupku“ (náhled s kótou) ' +
+    'na pásek – v info boxu „Pásek“ změň úhel, „Výšku napojení na sloupek od podlahy“ (náhled s kótou) ' +
     'nebo stranu; posuň sloupek – pásky jdou s ním. 2) Nástroj Trám (J), role Pásek: v půdorysu najeď na ' +
     'sloupek pod vaznicí – zvýrazní se sloupek, Tab přepne na vaznici (stavový řádek), klik použije. Pravý ' +
     'sloupek horní vaznice nemá pásky. 3) Totéž ve 3D okně: klik na sloupek a na vaznici (strana podle místa ' +

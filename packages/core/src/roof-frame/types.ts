@@ -48,6 +48,10 @@ export interface RoofFrameSettings {
   readonly lowerCollarHeight?: number;
   readonly upperCollars?: boolean;
   readonly collarBeam?: boolean;
+  /** Pásky u sloupků plných vazeb (pokyn uživatele 2026-11-30): výška napojení od podlahy a úhel. */
+  readonly braces?: boolean;
+  readonly braceHeight?: number;
+  readonly braceAngle?: number;
 }
 
 export interface RoofFrame {

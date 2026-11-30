@@ -1,7 +1,7 @@
 // Plné vazby generátoru krovu (pokyn uživatele 2026-11-29 – schéma krovu, který bude dělat jako první:
 // stojatá stolice se dvěma vaznicemi): u každého hřebene se dvěma rovinami dvě středové vaznice (horní líc
 // pod krokvemi ve výšce `purlinHeight`), v plných vazbách po rozteči `trussSpacing` sloupky pod vaznicemi,
-// vzpěry od paty sloupku šikmo ven pod dolní kleštiny, dolní kleštiny (párové po bocích sloupku, od krokve
+// vzpěry od paty sloupku šikmo ven pod dolní kleštiny, pásky od sloupku k vaznici (truss-braces.ts), dolní kleštiny (párové po bocích sloupku, od krokve
 // ke sloupku), horní kleštiny (párové, krokev – krokev nad vaznicemi) a hambalek mezi hlavami sloupků.
 // Spoje jsou zakončení „k prvku“ (sloupek k vaznici, vzpěra ke sloupku, hambalek ke sloupkům).
 import { dot, type Vec2 } from '../geometry/index.ts';
@@ -9,6 +9,7 @@ import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { RoofLine } from '../roof/lines.ts';
 import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
 import { lineKey, section, type FrameCtx, type MemberSpec, type P3 } from './spec.ts';
+import { trussBraces } from './truss-braces.ts';
 import { trussSettings } from './truss-settings.ts';
 
 const DEG = 180 / Math.PI;
@@ -39,11 +40,13 @@ interface Ctx2 {
   readonly e0: number;
   readonly zp: number;
   readonly zl: number;
+  /** Kolik hřebene zbývá od vazby proti směru d a ve směru d (mm) – pásky nesmí přes konec vaznice. */
+  readonly room: readonly [number, number];
 }
 
 /** Sloupek, dolní kleštiny a vzpěra na jedné straně vazby; null = rovina v těchto výškách není. */
 function sideMembers(c: Ctx2, s: Side): { post: MemberSpec; rest: MemberSpec[] } | null {
-  const { ctx, q, d, key, e0, zp, zl } = c;
+  const { ctx, q, d, key, e0, zp, zl, room } = c;
   const t = trussSettings(ctx.s);
   const [rafter, purlin] = [section(ctx, ctx.s.rafterTypeId), section(ctx, ctx.s.purlinTypeId)];
   const [post, collar] = [section(ctx, t.postTypeId), section(ctx, ctx.s.collarTypeId)];
@@ -87,14 +90,22 @@ function sideMembers(c: Ctx2, s: Side): { post: MemberSpec; rest: MemberSpec[] }
     end: pt(q, s.out, tp, zp - purlin.height),
     endCut: { kind: 'to', key: `ps${s.tag}${key.split('|')[0]}` },
   };
+  rest.push(...trussBraces(ctx, postSpec, d, room, `ps${s.tag}${key.split('|')[0]}`));
   return { post: postSpec, rest };
 }
 
 /** Jedna plná vazba ve stanici q na hřebeni (směr hřebene d). */
-function truss(ctx: FrameCtx, q: Vec2, d: Vec2, sides: readonly Side[], key: string): MemberSpec[] {
+function truss(
+  ctx: FrameCtx,
+  at: { readonly q: Vec2; readonly room: readonly [number, number] },
+  d: Vec2,
+  sides: readonly Side[],
+  key: string,
+): MemberSpec[] {
   const t = trussSettings(ctx.s);
   const e0 = ctx.model.storeys[ctx.roof.storeyId]?.elevation ?? 0;
-  const c: Ctx2 = { ctx, q, d, key, e0, zp: e0 + t.purlinHeight, zl: e0 + t.lowerCollarHeight };
+  const { q, room } = at;
+  const c: Ctx2 = { ctx, q, d, key, e0, zp: e0 + t.purlinHeight, zl: e0 + t.lowerCollarHeight, room };
   const parts = sides.flatMap((s) => sideMembers(c, s) ?? []);
   const out = parts.flatMap((p) => [p.post, ...p.rest]);
   const [pa, pb] = parts.map((p) => p.post);
@@ -189,7 +200,13 @@ export function trussMembers(ctx: FrameCtx): MemberSpec[] {
     return [
       ...purlins(ctx, l, sides, lk),
       ...stations.flatMap((s, i) =>
-        truss(ctx, { x: l.a.x + d.x * s, y: l.a.y + d.y * s }, d, sides, `${lk}|v${i}`),
+        truss(
+          ctx,
+          { q: { x: l.a.x + d.x * s, y: l.a.y + d.y * s }, room: [s, len - s] },
+          d,
+          sides,
+          `${lk}|v${i}`,
+        ),
       ),
     ];
   });

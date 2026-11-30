@@ -3,7 +3,8 @@
 // Konce jsou zakončené k lícům prvků a osa má uložené umístění (Beam.place, 2026-11-29) – pásek i kleštiny
 // sledují posun sloupku, vaznice i krokví a jejich parametry jdou změnit (member-edit.ts).
 import { DEFAULT_BEAM_TYPE } from '../../beam/library.ts';
-import { braceAxis, collarAxis, type MemberAxis } from '../../beam/members.ts';
+import { BRACE_DEFAULTS, braceAxis } from '../../beam/brace.ts';
+import { collarAxis, type MemberAxis } from '../../beam/members.ts';
 import type { Beam } from '../../beam/types.ts';
 import type { Model, Status } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
@@ -18,33 +19,41 @@ const STATUS = S.enumOf(STATUSES, 'stav: stávající / bourání / nový');
 /** Osa, nebo chyba příkazu. */
 export const axisOrFail = (ax: MemberAxis) => (typeof ax === 'string' ? fail('invalid', ax) : ax);
 
-export const ARM_TEXT =
-  'vzdálenost spoje s vaznicí od osy sloupku (mm, vodorovně – kde pásek dosedne na spodní líc vaznice)';
+export const FOOT_TEXT =
+  'výška spodní hrany pásku v místě napojení na sloupek (kde protne líc sloupku) od podlahy – nad podlažím ' +
+  'sloupku (mm); horní konec se dopočítá k vaznici';
+export const ANGLE_TEXT = 'úhel pásku od vodorovné (°, 20–70)';
+
+/** Výška průřezu pásku (typ z parametru nebo výchozí typ pásku). */
+export const braceTypeHeight = (m: Model, typeId?: string) =>
+  m.beamTypes[typeId ?? DEFAULT_BEAM_TYPE.brace]?.height ?? 100;
 
 export const beamBrace = defineCommand<{
   postId: string;
   purlinId: string;
   side?: number;
   angle?: number;
-  arm?: number;
+  footHeight?: number;
   typeId?: string;
   status?: Status;
 }>({
   name: 'beam.brace',
   label: 'Pásek mezi sloupkem a vaznicí',
   description:
-    'Pásek ve svislé rovině vaznice na střed sloupku: od líce sloupku k spodnímu líci vaznice pod úhlem angle ' +
-    '(° od vodorovné, výchozí 45); arm = vzdálenost spoje s vaznicí od osy sloupku (vodorovně, mm, výchozí ' +
-    '800); side +1 / −1 = na kterou stranu vaznice od sloupku. Konce zakončené k lícům sloupku a vaznice; ' +
-    'umístění se uloží (posun sloupku / vaznice pásek přepočítá, parametry mění beam.setBrace).',
+    'Pásek ve svislé rovině vaznice na střed sloupku: footHeight = výška spodní hrany pásku na líci sloupku ' +
+    `od podlahy (nad podlažím sloupku, mm, výchozí ${BRACE_DEFAULTS.footHeight}), angle = úhel od vodorovné ` +
+    `(°, výchozí ${BRACE_DEFAULTS.angle}); horní konec se dopočítá ke spodnímu líci vaznice (vzdálenost spoje ` +
+    'a délka jsou výsledek, beam.list). side +1 / −1 = na kterou stranu vaznice od sloupku. Když pásek vaznici ' +
+    'nezasáhne (příliš vysoko, mimo konec vaznice), vrátí chybu. Konce zakončené k lícům; umístění se uloží ' +
+    '(posun sloupku / vaznice pásek přepočítá, parametry mění beam.setBrace).',
   group: 'Krov',
   params: S.object(
     {
       postId: S.id,
       purlinId: S.id,
       side: S.number('+1 = ve směru vaznice (začátek → konec), −1 = opačně'),
-      angle: S.number('úhel pásku od vodorovné (°, 20–70)'),
-      arm: S.number(ARM_TEXT),
+      angle: S.number(ANGLE_TEXT),
+      footHeight: S.number(FOOT_TEXT),
       typeId: S.id,
       status: STATUS,
     },
@@ -53,8 +62,15 @@ export const beamBrace = defineCommand<{
   run(model, p, ctx) {
     const [post, purlin] = [beamOf(model, p.postId), beamOf(model, p.purlinId)];
     const side = (p.side ?? 1) >= 0 ? 1 : -1;
-    const [angle, arm] = [p.angle ?? 45, p.arm ?? 800];
-    const ax = axisOrFail(braceAxis(model, post, purlin, side, angle, arm));
+    const place = {
+      kind: 'brace' as const,
+      postId: post.id,
+      purlinId: purlin.id,
+      side: side as 1 | -1,
+      angle: p.angle ?? BRACE_DEFAULTS.angle,
+      footHeight: p.footHeight ?? BRACE_DEFAULTS.footHeight,
+    };
+    const ax = axisOrFail(braceAxis(model, post, purlin, place, braceTypeHeight(model, p.typeId)));
     const brace = newBeam(
       model,
       ctx,
@@ -68,7 +84,7 @@ export const beamBrace = defineCommand<{
       {
         startCut: { kind: 'element', elementId: post.id },
         endCut: { kind: 'element', elementId: purlin.id },
-        place: { kind: 'brace', postId: post.id, purlinId: purlin.id, side, angle, arm },
+        place,
       },
     );
     return { model: putElements(model, [brace]), created: [brace.id] };

@@ -9,7 +9,8 @@ interface BeamRow {
   role: string;
   start: { x: number; y: number; z: number };
   end: { x: number; y: number; z: number };
-  place: { kind: string; angle?: number; arm?: number; z?: number } | null;
+  place: { kind: string; angle?: number; footHeight?: number; z?: number } | null;
+  brace: { arm?: number; length?: number; error?: string } | null;
 }
 
 const P = 'připomínky krov 2026-11-29';
@@ -34,12 +35,15 @@ describe(`AI scénář: ${P}`, () => {
       must(c.ai.call<string[]>('beam.brace', { postId: post, purlinId: purlin, side })[0]),
     );
     const row = (id: string) => must(c.ai.call<BeamRow[]>('beam.list').find((b) => b.id === id));
-    expect(row(must(braces[0])).place).toMatchObject({ kind: 'brace', angle: 45, arm: 800 });
+    expect(row(must(braces[0])).place).toMatchObject({ kind: 'brace', angle: 45, footHeight: 1800 });
+    expect(row(must(braces[0])).brace).toEqual({ arm: 885.1, length: 1152.8 });
 
-    // Hotový pásek: jiný úhel a vzdálenost spoje s vaznicí.
-    c.ai.call('beam.setBrace', { beamIds: braces, angle: 55, arm: 1000 });
-    expect(row(must(braces[0])).end.x).toBe(4000);
-    expect(row(must(braces[1])).place).toMatchObject({ angle: 55, arm: 1000 });
+    // Hotový pásek: jiný úhel a výška napojení na sloupek od podlahy (pokyn uživatele 2026-11-30).
+    c.ai.call('beam.setBrace', { beamIds: braces, angle: 55, footHeight: 1500 });
+    expect(row(must(braces[0])).end.x).toBe(3837);
+    expect(row(must(braces[1])).place).toMatchObject({ angle: 55, footHeight: 1500 });
+    // Pásek, který by vaznici nezasáhl, příkaz odmítne.
+    expect(() => c.ai.call('beam.setBrace', { beamIds: braces, footHeight: 2700 })).toThrow(/nezasáhne/);
 
     // Sloupek kótou od štítové zdi (čelo vaznice x = 0) na 3500 – pásky jdou s ním.
     const [dim] = c.ai.call<string[]>('dimension.create', {
@@ -53,7 +57,7 @@ describe(`AI scénář: ${P}`, () => {
     });
     c.ai.call('dimension.setValue', { dimensionId: dim, value: 3430, moveRef: 1 });
     expect(row(must(post)).start.x).toBe(3500);
-    expect(row(must(braces[0])).end.x).toBe(4500);
+    expect(row(must(braces[0])).end.x).toBe(4337);
 
     // Výška vaznice kótou v řezu: horní líc 3000 nad podlažím – sloupek i pásky ji sledují.
     const [sec] = c.ai.call<string[]>('section.create', {
@@ -69,6 +73,8 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('sectionDim.setValue', { dimId: h, value: 3000 });
     expect(row(purlin).start.z).toBe(3000);
     expect(row(must(braces[0])).end.z).toBe(2800);
+    // Výška napojení zůstala, pásek se k vyšší vaznici prodloužil (100 / tg 55° = 70 mm).
+    expect(row(must(braces[0])).end.x).toBe(4407);
   });
 
   it(`${P} / párová kleština: výška hotového páru se změní jedním příkazem`, () => {

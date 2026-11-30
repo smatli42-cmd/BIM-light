@@ -26,32 +26,37 @@ function rafters() {
 const P = 'připomínky krov 2026-11-29';
 
 describe(`${P} / pásek je parametrický`, () => {
-  it(`${P} / pásek si uloží sloupek, vaznici, stranu, úhel a vzdálenost spoje`, () => {
+  it(`${P} / pásek si uloží sloupek, vaznici, stranu, úhel a výšku napojení na sloupek`, () => {
     const f = stolice();
-    const [id] = f.run('beam.brace', { postId: f.post, purlinId: f.purlin, side: 1, angle: 45, arm: 800 });
+    const [id] = f.run('beam.brace', {
+      postId: f.post,
+      purlinId: f.purlin,
+      side: 1,
+      angle: 45,
+      footHeight: 1800,
+    });
     expect(f.get(id as string).place).toEqual({
       kind: 'brace',
       postId: f.post,
       purlinId: f.purlin,
       side: 1,
       angle: 45,
-      arm: 800,
+      footHeight: 1800,
     });
   });
 
-  it(`${P} / beam.setBrace změní úhel, vzdálenost i stranu hotového pásku`, () => {
+  it(`${P} / beam.setBrace změní úhel, výšku napojení i stranu hotového pásku`, () => {
     const f = stolice();
     const [id] = f.run('beam.brace', { postId: f.post, purlinId: f.purlin, side: 1 });
-    const b0 = f.get(id as string);
-    f.run('beam.setBrace', { beamIds: [id], arm: 1200 });
-    expect(f.get(id as string).end.x).toBe(4200);
+    // Pásek 120/120, 45°: osa na líci sloupku 1500 + 60 / cos 45° = 1584,9; k vaznici (2700) 1115,1 mm.
+    f.run('beam.setBrace', { beamIds: [id], footHeight: 1500 });
+    expect(f.get(id as string).end.x).toBe(4185.1);
+    // 60°: osa na líci 1500 + 60 / cos 60° = 1620, převýšení 1080, spoj 70 + 1080 / tg 60° = 693,5 od osy.
     f.run('beam.setBrace', { beamIds: [id], angle: 60 });
     const b1 = f.get(id as string);
-    // Pásek 60° spadne níž na sloupek: (1200 − 70) · tg 60° = 1957 mm převýšení.
-    expect(Math.round(b1.end.z - b1.start.z)).toBe(1957);
-    expect(b1.end.z).toBe(b0.end.z);
+    expect([b1.start.z, b1.end.z, b1.end.x]).toEqual([1620, 2700, 3693.5]);
     f.run('beam.setBrace', { beamIds: [id], side: -1 });
-    expect(f.get(id as string).end.x).toBe(1800);
+    expect(f.get(id as string).end.x).toBe(2306.5);
     expect(f.ed.execute('beam.setBrace', { beamIds: [id], angle: 85 }).ok).toBe(false);
   });
 
@@ -60,20 +65,23 @@ describe(`${P} / pásek je parametrický`, () => {
     const [id] = f.run('beam.brace', { postId: f.post, purlinId: f.purlin, side: 1 });
     const z0 = f.get(id as string).end.z;
     f.run('beam.move', { beamIds: [f.post], vector: { x: 500, y: 0 } });
-    expect([f.get(id as string).start.x, f.get(id as string).end.x]).toEqual([3570, 4300]);
+    expect([f.get(id as string).start.x, f.get(id as string).end.x]).toEqual([3570, 4385.1]);
+    // Pokyn 2026-11-30: výška napojení na sloupek zůstane, pásek se k vyšší vaznici prodlouží.
+    const zLow = f.get(id as string).start.z;
     f.run('beam.move', { beamIds: [f.purlin], vector: { x: 0, y: 0, z: 200 } });
-    expect(f.get(id as string).end.z).toBe(z0 + 200);
+    expect([f.get(id as string).start.z, f.get(id as string).end.z]).toEqual([zLow, z0 + 200]);
+    expect(f.get(id as string).end.x).toBe(4585.1);
   });
 
   it(`${P} / pásek bez uloženého umístění (starší) dostane umístění ze zakončení konců`, () => {
     const f = stolice();
-    const [id] = f.run('beam.brace', { postId: f.post, purlinId: f.purlin, side: 1, arm: 900 });
+    const [id] = f.run('beam.brace', { postId: f.post, purlinId: f.purlin, side: 1, footHeight: 1600 });
     // Ruční posun umístění zruší (zakončení k prvkům zůstanou) – jako pásek ze starší verze.
     f.run('beam.move', { beamIds: [id], vector: { x: 0, y: 0 } });
     expect(f.get(id as string).place).toBeUndefined();
     f.run('beam.setBrace', { beamIds: [id], angle: 50 });
     const b = f.get(id as string);
-    expect(b.place).toMatchObject({ kind: 'brace', side: 1, angle: 50, arm: 900 });
+    expect(b.place).toMatchObject({ kind: 'brace', side: 1, angle: 50, footHeight: 1600 });
   });
 
   it(`${P} / smazání vaznice zruší umístění pásku, pásek zůstane`, () => {

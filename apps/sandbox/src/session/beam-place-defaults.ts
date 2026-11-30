@@ -5,7 +5,7 @@
 // v řezu vaznice a pozednice průřezem (kolmo k řezu), ostatní tažením v rovině řezu. Ve 3D okně (připomínka
 // uživatele 2026-11-29) všechny metody klikem na existující prvky – pozednice na zeď, sloupek, pásek, párová
 // kleština, výměna, krokev do střechy (bez „dva body“ a průřezu, ty potřebují přichytávání v rovině). Stav rozhraní mimo model.
-import type { BeamRole, CrossPlace, WallPlateAlign } from '@bim-light/core';
+import { BRACE_DEFAULTS, type BeamRole, type CrossPlace, type WallPlateAlign } from '@bim-light/core';
 import { beamDefaults } from './beam-defaults.ts';
 import { is3DFocused } from '../view3d/state.ts';
 import { activeSectionId } from './section-windows.ts';
@@ -88,7 +88,8 @@ export interface BeamPlaceDefaults {
   /** Vršek sloupku: výška (výška konce z info boxu) nebo připojit k prvku (druhý klik). */
   postTop: 'height' | 'element';
   braceAngle: number;
-  braceArm: number;
+  /** Výška spodní hrany pásku na líci sloupku od podlahy (mm; pokyn uživatele 2026-11-30). */
+  braceFootHeight: number;
   /** Vaznice: horní líc pod krokvemi (výška ze střechy, sleduje ji). */
   underRoof: boolean;
   /** Průřez v řezu: délka trámu kolmo k řezu a poloha vůči rovině řezu. */
@@ -105,8 +106,8 @@ export function beamPlaceDefaults(s: Session): BeamPlaceDefaults {
       method: null,
       wallAlign: 'center',
       postTop: 'element',
-      braceAngle: 45,
-      braceArm: 800,
+      braceAngle: BRACE_DEFAULTS.angle,
+      braceFootHeight: BRACE_DEFAULTS.footHeight,
       underRoof: true,
       crossLength: 4200,
       crossPlace: 'center',

@@ -14,4 +14,5 @@ export * from './profile.ts';
 export * from './library-steel.ts';
 export * from './dim-points.ts';
 export * from './migrate-v50.ts';
+export * from './brace.ts';
 export * from './members.ts';

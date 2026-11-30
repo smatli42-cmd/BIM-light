@@ -84,7 +84,7 @@ describe('požadavek uživatele 2026-11-28 / krov: umístění prvků v půdorys
     expect(Math.round(end(f, post as string, 1)?.z ?? -1)).toBe(2900);
   });
 
-  it('pásek mezi sloupkem a vaznicí: na střed sloupku, 45°, rameno 800, konce u lícu', () => {
+  it('pásek mezi sloupkem a vaznicí: na střed sloupku, 45°, výška napojení 1800 (pokyn 2026-11-30), konce u lícu', () => {
     const f = house();
     const purlin = f.beam({
       role: 'purlin',
@@ -96,9 +96,9 @@ describe('požadavek uživatele 2026-11-28 / krov: umístění prvků v půdorys
     const [brace] = f.run('beam.brace', { postId: post, purlinId: purlin, side: -1 });
     const b = f.get(brace as string) as Beam;
     expect(b.start.y).toBe(2000);
-    expect([b.start.x, b.end.x]).toEqual([2930, 2200]);
+    expect([b.start.x, b.end.x]).toEqual([2930, 2114.9]);
     expect(Math.round(b.end.z)).toBe(2700);
-    expect(Math.round(b.end.z - b.start.z)).toBe(730);
+    expect(Math.round(b.end.z - b.start.z)).toBe(815);
     expect(f.ed.execute('beam.brace', { postId: post, purlinId: purlin, angle: 85 }).ok).toBe(false);
   });
 

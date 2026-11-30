@@ -46,7 +46,10 @@ test('požadavek uživatele 2026-11-28 / krov v půdorysu: pozednice, vaznice, s
   await clickAt(page, 3500, 2000);
   const brace = (await rows(page)).find((r) => r.role === 'brace')!;
   expect(brace.start.x).toBeGreaterThan(2500);
-  expect(Math.round(brace.end.z - brace.start.z)).toBe(730);
+  // Výchozí pásek (pokyn 2026-11-30): spodní hrana na líci sloupku 1800 nad podlahou (osa o 60 / cos 45° výš),
+  // horní konec na spodním líci vaznice.
+  expect(Math.round(brace.start.z)).toBe(1885);
+  expect(Math.abs(brace.end.z - (purlin.start.z - 200))).toBeLessThan(1);
   await role(page, 'rafter');
   await clickAt(page, 2500, 1000);
   await clickAt(page, 2500, 7000);

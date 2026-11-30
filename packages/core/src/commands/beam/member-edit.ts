@@ -2,14 +2,15 @@
 // už nejde změnit úhel ani vzdálenost“). Mění se parametry uloženého umístění (Beam.place) a osa se spočítá
 // stejnou funkcí jako při vytvoření (beam/members.ts). Pásek bez uloženého umístění (starší projekt) ho
 // dostane ze zakončení konců (sloupek, vaznice). Kleština mění výšku obou fošen páru najednou.
-import { braceAxis, collarAxis, inferBracePlace } from '../../beam/members.ts';
+import { braceAxis, inferBracePlace } from '../../beam/brace.ts';
+import { collarAxis } from '../../beam/members.ts';
 import { beamSection } from '../../beam/geometry.ts';
 import type { Beam } from '../../beam/types.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { ARM_TEXT, axisOrFail } from './members.ts';
+import { ANGLE_TEXT, FOOT_TEXT, axisOrFail } from './members.ts';
 import { BEAM_IDS, beamOf, lockIfGenerated } from './shared.ts';
 
 const beamIn = (m: Model, id: string) => beamOf(m, id);
@@ -17,22 +18,25 @@ const beamIn = (m: Model, id: string) => beamOf(m, id);
 export const beamSetBrace = defineCommand<{
   beamIds: string[];
   angle?: number;
-  arm?: number;
+  footHeight?: number;
   side?: number;
 }>({
   name: 'beam.setBrace',
   label: 'Upravit pásek',
   description:
-    'Změní parametry hotových pásků beamIds: angle = úhel od vodorovné (°, 20–70), arm = ' +
-    ARM_TEXT +
+    'Změní parametry hotových pásků beamIds: angle = ' +
+    ANGLE_TEXT +
+    ', footHeight = ' +
+    FOOT_TEXT +
     ', side = +1 / −1 strana po vaznici. Pásek se přepočítá od sloupku k vaznici (konce k lícům) a dál je ' +
-    'sleduje. Pásek ze starší verze bez uloženého umístění ho dostane ze zakončení konců.',
+    'sleduje; když vaznici nezasáhne, příkaz vrátí chybu. Pásek bez uloženého umístění ho dostane ze ' +
+    'zakončení konců.',
   group: 'Krov',
   params: S.object(
     {
       beamIds: BEAM_IDS,
-      angle: S.number('úhel pásku od vodorovné (°, 20–70)'),
-      arm: S.number(ARM_TEXT),
+      angle: S.number(ANGLE_TEXT),
+      footHeight: S.number(FOOT_TEXT),
       side: S.number('+1 = ve směru vaznice (začátek → konec), −1 = opačně'),
     },
     ['beamIds'],
@@ -44,11 +48,11 @@ export const beamSetBrace = defineCommand<{
       const place = {
         ...old,
         ...(p.angle !== undefined && { angle: p.angle }),
-        ...(p.arm !== undefined && { arm: p.arm }),
+        ...(p.footHeight !== undefined && { footHeight: p.footHeight }),
         ...(p.side !== undefined && { side: p.side >= 0 ? (1 as const) : (-1 as const) }),
       };
       const [post, purlin] = [beamIn(model, place.postId), beamIn(model, place.purlinId)];
-      const ax = axisOrFail(braceAxis(model, post, purlin, place.side, place.angle, place.arm));
+      const ax = axisOrFail(braceAxis(model, post, purlin, place, beamSection(model, b).height));
       return lockIfGenerated({ ...b, ...ax, place });
     });
     return { model: putElements(model, out) };

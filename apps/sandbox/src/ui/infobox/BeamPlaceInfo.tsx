@@ -1,5 +1,5 @@
 // Info box nástroje Trám → Umístění (požadavek uživatele 2026-11-28): metoda umístění (výchozí podle role)
-// a její parametry – zarovnání pozednice na zdi, vršek sloupku výškou / k prvku, úhel a rameno pásku,
+// a její parametry – zarovnání pozednice na zdi, vršek sloupku výškou / k prvku, úhel a výška napojení pásku na sloupek od podlahy,
 // vaznice pod krokvemi. Změna metody nástroj znovu vytvoří (rozpracovaný klik se zruší).
 // K3: rovina zadání = okno, ve kterém se kreslí – metody, které v okně nejdou, jsou zašedlé s vysvětlením;
 // v řezu průřez kliknutím (délka a poloha vůči rovině řezu).
@@ -19,7 +19,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { Select } from './beam-fields.tsx';
 import { Section } from './Section.tsx';
 import { BraceSketch } from '../beam-schema/BraceSketch.tsx';
-import { ARM_INFO, ARM_LABEL } from './BeamMemberInfo.tsx';
+import { FOOT_INFO, FOOT_LABEL } from './BeamMemberInfo.tsx';
 
 const PLANE_NAME = { plan: 'půdorys', section: 'okno řezu', '3d': '3D okno' } as const;
 
@@ -42,11 +42,15 @@ function BraceParams({ s }: { s: Session }) {
           onSet={(v) => set(() => (d.braceAngle = v))}
         />
       </label>
-      <label title={ARM_INFO}>
-        {ARM_LABEL}
-        <NumberInput testid="beam-brace-arm" value={d.braceArm} onSet={(v) => set(() => (d.braceArm = v))} />
+      <label title={FOOT_INFO}>
+        {FOOT_LABEL}
+        <NumberInput
+          testid="beam-brace-foot"
+          value={d.braceFootHeight}
+          onSet={(v) => set(() => (d.braceFootHeight = v))}
+        />
       </label>
-      <BraceSketch angle={d.braceAngle} arm={d.braceArm} testid="beam-brace-sketch" />
+      <BraceSketch angle={d.braceAngle} footHeight={d.braceFootHeight} testid="beam-brace-sketch" />
     </>
   );
 }

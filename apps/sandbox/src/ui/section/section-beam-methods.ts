@@ -52,7 +52,7 @@ export function braceParams(s: Session, sec: Section, postId: Id, purlinId: Id, 
     purlinId,
     side: toward >= 0 ? 1 : -1,
     angle: pd.braceAngle,
-    arm: pd.braceArm,
+    footHeight: pd.braceFootHeight,
     typeId: beamTypeOfDefaults(s),
     status: s.options.newStatus,
   };

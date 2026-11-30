@@ -113,8 +113,9 @@ export type BeamPlace =
   | { readonly kind: 'underRoof'; readonly roofId: Id }
   /**
    * Pásek mezi sloupkem a vaznicí (připomínka uživatele 2026-11-29 – pásek je parametrický): ve svislé rovině
-   * vaznice na střed sloupku, strana +1 / −1 po vaznici, úhel od vodorovné (°) a vzdálenost spoje s vaznicí
-   * od osy sloupku (vodorovně, mm). Posun sloupku nebo vaznice pásek přepočítá.
+   * vaznice na střed sloupku, strana +1 / −1 po vaznici, úhel od vodorovné (°) a výška spodní hrany pásku na
+   * líci sloupku nad podlažím sloupku (mm; pokyn uživatele 2026-11-30, dřív vzdálenost spoje `arm` – migrace
+   * 53 → 54). Horní konec se dopočítá k vaznici; posun sloupku nebo vaznice pásek přepočítá.
    */
   | {
       readonly kind: 'brace';
@@ -122,7 +123,7 @@ export type BeamPlace =
       readonly purlinId: Id;
       readonly side: 1 | -1;
       readonly angle: number;
-      readonly arm: number;
+      readonly footHeight: number;
     }
   /** Fošna párové kleštiny mezi krokvemi: výška osy nad podlažím první krokve, strana páru +1 / −1. */
   | {
