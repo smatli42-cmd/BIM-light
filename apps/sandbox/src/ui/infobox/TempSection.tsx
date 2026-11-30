@@ -1,6 +1,7 @@
 // Info box › Zobrazení v okně (Revit „Dočasně skrýt / izolovat“ v liště pohledu, Archicad „Skrýt vybrané“):
 // skrýt výběr, izolovat výběr, zobrazit vše – v okně, ve kterém se pracuje (3D, řez, půdorys). Navíc
-// trvalé Skrýt v pohledu (Revit Skrýt v pohledu – prvky) a Odkrýt vše (session/hidden.ts).
+// trvalé Skrýt v pohledu (Revit Skrýt v pohledu – prvky) a Odkrýt vše (session/hidden.ts). Tlačítka jsou malá
+// a zalamují se, aby se vešla i do úzkého panelu (připomínka uživatele 2026-11-30); zkratky jsou v bublině.
 import type { Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import {
@@ -53,29 +54,33 @@ export function TempSection({ s }: { s: Session }) {
       <h2>Zobrazení v okně{is3DFocused(s) ? ' (3D)' : ''}</h2>
       {temp && <p class="hint">{temporaryLabel(temp)}</p>}
       {hidden > 0 && <p class="hint">Skryto v pohledu: {hidden}</p>}
-      <div class="row">
+      <div class="temp-buttons" data-testid="temp-buttons">
         {any && (
           <button
             data-testid="temp-hide"
-            title="Vybrané dočasně skrýt v okně"
+            title="Vybrané dočasně skrýt v okně – Alt+H"
             onClick={() => hideSelection(s)}
           >
-            Skrýt <kbd>Alt+H</kbd>
+            Skrýt
           </button>
         )}
         {any && (
           <button
             data-testid="temp-isolate"
-            title="V okně ukázat jen vybrané"
+            title="V okně ukázat jen vybrané – Alt+I"
             onClick={() => isolateSelection(s)}
           >
-            Izolovat <kbd>Alt+I</kbd>
+            Izolovat
           </button>
         )}
         <HiddenButtons s={s} viewId={viewId} any={any} hidden={hidden} />
         {temp && (
-          <button data-testid="temp-show-all" title="Zrušit dočasné skrytí" onClick={() => resetTemporary(s)}>
-            Zobrazit vše <kbd>Alt+R</kbd>
+          <button
+            data-testid="temp-show-all"
+            title="Zrušit dočasné skrytí – Alt+R"
+            onClick={() => resetTemporary(s)}
+          >
+            Zobrazit vše
           </button>
         )}
       </div>
