@@ -400,7 +400,7 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po připomínkách ke krovu)
+## Největší soubory (po kótách oken, 2026-11-30)
 
 Výstup `npm run check:size`: bez varování (STAV.md 28 KB). Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrzení)“ je v `docs/STAV-rozhodnuti.md`. `docs/STAV-strechy.md` (42 KB) rozdělen 2026-11-28 se souhlasem uživatele: krov S4 do `docs/STAV-krov.md`.
 **Návrh rozdělení (k souhlasu uživatele, 2026-11-30):** `docs/STAV.md` má 41 KB (limit ~40 KB) – sekce „Hotovo“
@@ -412,7 +412,7 @@ z 2026-11-28 a starší přesunout do `docs/STAV-archiv.md` (zde nechat jen odka
 | Řádky | Soubor |
 |---|---|
 | 250 | apps/sandbox/src/session/session.ts |
-| 250 | packages/core/src/samples/house.ts |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 | 248 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
 | 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
+| 247 | apps/sandbox/src/ui/infobox/WindowTypeFields.tsx |
