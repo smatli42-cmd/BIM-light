@@ -20,6 +20,7 @@ import './styles/beam-schema.css';
 import './styles/samples.css';
 import './styles/priorities.css';
 import './styles/project.css';
+import './styles/active-hover.css';
 
 // Bezpečný start (základ 35b): značka „start běží“ před vykreslením, smaže se po prvním snímku.
 beginStart(location.search);

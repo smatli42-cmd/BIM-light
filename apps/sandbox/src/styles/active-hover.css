@@ -1,0 +1,8 @@
+/* Aktivní (zapnuté) tlačítko si při najetí myší podbarvení nechá a jen jemně ztmavne (připomínka uživatele
+   2026-11-30: „při najetí myší na aktivní ikony zmizí jejich podbarvení“). Obecná pravidla :hover aktivní
+   tlačítka vynechávají (controls.css); tady jen ztmavení, které nemění barvy. Načítá se jako poslední. */
+:is(.icon-btn[aria-pressed='true'], button.active, button[aria-pressed='true'], .chip.on):hover:not(
+    :disabled
+  ) {
+  filter: brightness(0.92);
+}

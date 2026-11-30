@@ -19,7 +19,7 @@
     background 0.12s,
     color 0.12s;
 }
-.icon-btn:hover:not(:disabled) {
+.icon-btn:hover:not(:disabled):not([aria-pressed='true']) {
   background: var(--hover);
 }
 .icon-btn[aria-pressed='true'] {
@@ -63,9 +63,9 @@ textarea {
     background 0.12s,
     border-color 0.12s;
 }
-.panel button:hover:not(:disabled),
-.appbar button:not(.icon-btn):hover,
-.window-head button:not(.icon-btn):hover {
+.panel button:hover:not(:disabled):not(.active):not([aria-pressed='true']),
+.appbar button:not(.icon-btn):hover:not(.active):not([aria-pressed='true']),
+.window-head button:not(.icon-btn):hover:not(.active):not([aria-pressed='true']) {
   background: var(--btn-hover);
 }
 .panel button:disabled {
@@ -147,8 +147,8 @@ kbd {
   background: transparent;
   box-shadow: none;
 }
-.appbar .seg > button:hover:not(.active),
-.panel .seg > button:hover:not(.active) {
+.appbar .seg > button:hover:not(.active):not([aria-pressed='true']),
+.panel .seg > button:hover:not(.active):not([aria-pressed='true']) {
   background: var(--hover);
 }
 .appbar button.active,
@@ -159,8 +159,10 @@ kbd {
   color: var(--accent-ink);
 }
 .appbar .seg > button.active,
-.panel .seg > button.active {
+.panel .seg > button.active,
+.panel .seg > button[aria-pressed='true'] {
   background: var(--accent);
+  color: var(--accent-ink);
   box-shadow: 0 2px 6px var(--accent-ring);
 }
 .bottombar label,
