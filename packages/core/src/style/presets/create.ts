@@ -15,7 +15,7 @@ import { COMBO_PRESETS, RULE_PRESETS } from './rules.ts';
 import { STYLE_PRESETS, type StylePreset } from './styles.ts';
 
 /** Verze schématu balíčku zobrazení (základ 31). */
-export const DISPLAY_SCHEMA_VERSION = 9;
+export const DISPLAY_SCHEMA_VERSION = 10;
 
 const byId = <T extends { id: Id }>(items: T[]): Record<Id, T> =>
   Object.fromEntries(items.map((i) => [i.id, i]));

@@ -20,6 +20,12 @@ asociativní: po posunu nebo změně okna se přepočítají samy.
 - Zlomek dostane **každá** kóta mezi počátkem a koncem téhož otvoru: z příkazu Okótovat otvory, z kóty
   celé stěny i ručně zadaná kóta k oběma hranám otvoru. Posun čísla kóty posune i text pod čarou. Čísla kót mají mezeru tisíců.
 
+## Písmo a umístění čísla
+
+Čísla kót a ostatní texty výkresu jsou písmem **ISOCPEUR**, číslo leží **1 mm nad kótovací čarou** (na papíře,
+v každém měřítku stejně). Mezeru mění styl (velikosti na papíře). ISOCPEUR se použije, když je nainstalované
+v počítači; jinak program vezme podobné písmo.
+
 ## Jak okótovat
 
 - **Okótovat otvory** (`dimension.openings`): vybraná okna a dveře dostanou kótu šířky (otvory jedné stěny

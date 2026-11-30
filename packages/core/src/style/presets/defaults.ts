@@ -54,7 +54,7 @@ export const PAPER_SIZES: PaperSizes = {
   dimensionText: 2.5,
   labelText: 2.5,
   dimensionTick: 2,
-  dimensionTextGap: 0.8,
+  dimensionTextGap: 1,
   extensionGap: 1,
   extensionOvershoot: 1.5,
   levelMark: 2.5,

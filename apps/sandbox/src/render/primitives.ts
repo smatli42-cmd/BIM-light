@@ -10,6 +10,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../canvas/viewport.ts';
+import { drawingFont } from './drawing-font.ts';
 import { drawHatch } from './hatch.ts';
 import { canvasDpr, screenLineWidth } from './line-width.ts';
 import { forPaper, PAPER_BG, type Paper } from './paper.ts';
@@ -63,7 +64,7 @@ function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?:
   ctx.save();
   ctx.translate(at.x, at.y);
   ctx.rotate(-p.angle);
-  ctx.font = `${p.bold ? 'bold ' : ''}${px.toFixed(1)}px ui-monospace, monospace`;
+  ctx.font = drawingFont(px, p.bold);
   ctx.textAlign = p.align ?? 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';

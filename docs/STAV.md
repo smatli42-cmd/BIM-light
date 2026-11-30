@@ -1,12 +1,22 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Písmo kót ISOCPEUR a číslo 1 mm nad kótou (pokyn uživatele 2026-11-30), scéna `?ukazka=koty-oken`
+
+- Všechny texty výkresu z jádra (kóty, popisky, razítka) kreslí sandbox písmem ISOCPEUR
+  (`apps/sandbox/src/render/drawing-font.ts`); náhrada osifont → Arial Narrow → bezpatkové.
+- Mezera čísla nad kótovací čarou 1 mm (dříve 0,8); migrace zobrazení 9 → 10 a projektu 54 → 55 změní jen
+  dosavadní výchozí 0,8, vlastní hodnota zůstane.
+- Rozhodl Code: ISOCPEUR je písmo Autodesku, do veřejného repa se nepřikládá – použije se, když je nainstalované
+  v počítači (bývá s AutoCADem). Návrh: přiložit volný osifont (ISO 3098, licence GPL s výjimkou pro písma),
+  aby web vypadal stejně i bez ISOCPEUR – čeká na souhlas uživatele (stažení souboru).
 
 ### Kótování oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30) – v `docs/STAV-okna-dvere.md` (i Rozhodl Code 20–23), scéna `?ukazka=koty-oken`
 
