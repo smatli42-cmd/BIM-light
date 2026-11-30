@@ -1,27 +1,28 @@
 // Nástroje palety (C) a úpravy lišty příkazů (B): ikona, popisek a zkratka. Popis a zkratku bere
-// z registru příkazů jádra (základ 15); nástroje bez vlastního příkazu mají popis tady.
+// z registru příkazů jádra (základ 15), klávesu z tabulky kláves (keys/key-table.ts); nástroje bez
+// vlastního příkazu mají popisek tady.
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
+import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
 
 export interface ToolDef {
   readonly tool: ToolId;
   readonly icon: IconName;
   readonly command?: string;
   readonly label?: string;
-  readonly key?: string;
   /** Další nástroje, při kterých je tlačítko zvýrazněné (metody Stěny). */
   readonly also?: readonly ToolId[];
 }
 
 /** Paleta nástrojů vlevo: výběr, modelování, anotace (koncepce rozhraní, část 2 C). */
 export const PALETTE: readonly (readonly ToolDef[])[] = [
-  [{ tool: 'select', icon: 'select', label: 'Výběr', key: 'Esc' }],
+  [{ tool: 'select', icon: 'select', label: 'Výběr' }],
   [
-    { tool: 'wall', icon: 'wall', label: 'Stěna', key: 'W', also: ['rect', 'arc', 'pickline'] },
-    { tool: 'window', icon: 'window', label: 'Okno', key: 'Shift+O' },
-    { tool: 'door', icon: 'door', label: 'Dveře', key: 'Shift+D' },
-    { tool: 'opening', icon: 'opening', label: 'Otvor', key: 'O' },
+    { tool: 'wall', icon: 'wall', label: 'Stěna', also: ['rect', 'arc', 'pickline'] },
+    { tool: 'window', icon: 'window', label: 'Okno' },
+    { tool: 'door', icon: 'door', label: 'Dveře' },
+    { tool: 'opening', icon: 'opening', label: 'Otvor' },
     { tool: 'slab', icon: 'slab', command: 'slab.create' },
     { tool: 'roof', icon: 'roof', command: 'roof.create' },
     { tool: 'beam', icon: 'beam', command: 'beam.create' },
@@ -29,8 +30,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
   ],
   [{ tool: 'section', icon: 'section', command: 'section.create' }],
   [
-    { tool: 'dimension', icon: 'dimension', label: 'Kóta', key: 'D' },
-    { tool: 'angle', icon: 'angle', label: 'Úhel', key: 'U' },
+    { tool: 'dimension', icon: 'dimension', label: 'Kóta' },
+    { tool: 'angle', icon: 'angle', label: 'Úhel' },
     { tool: 'levelDim', icon: 'level-dim', command: 'levelDim.create' },
     { tool: 'compositionTag', icon: 'comp-tag', command: 'compositionTag.create' },
   ],
@@ -42,8 +43,8 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
     { tool: 'move', icon: 'move', command: 'wall.move' },
     { tool: 'copy', icon: 'copy', command: 'wall.copy' },
     { tool: 'rotate', icon: 'rotate', command: 'wall.rotate' },
-    { tool: 'mirror', icon: 'mirror', label: 'Zrcadlit', key: 'F' },
-    { tool: 'array', icon: 'array', label: 'Pole', key: 'P' },
+    { tool: 'mirror', icon: 'mirror', label: 'Zrcadlit' },
+    { tool: 'array', icon: 'array', label: 'Pole' },
     { tool: 'scale', icon: 'scale', command: 'wall.scale' },
   ],
   [
@@ -51,7 +52,7 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
     { tool: 'trim', icon: 'trim', command: 'wall.trimToCorner' },
     { tool: 'extend', icon: 'extend', command: 'element.extend' },
     { tool: 'trimElement', icon: 'trim-element', command: 'element.trim' },
-    { tool: 'join', icon: 'beam-join', label: 'Spojit prvky', key: 'E' },
+    { tool: 'join', icon: 'beam-join', label: 'Spojit prvky' },
     { tool: 'split', icon: 'split', command: 'wall.split' },
     { tool: 'demolish', icon: 'demolish', command: 'wall.demolishPart' },
   ],
@@ -61,7 +62,7 @@ export function describeTool(s: Session, d: ToolDef) {
   const def = d.command ? s.registry.get(d.command) : undefined;
   return {
     label: d.label ?? def?.label ?? d.tool,
-    key: d.key ?? def?.shortcut ?? '',
+    key: keyLabel(toolShortcut(d.tool) ?? def?.shortcut ?? ''),
     description: def?.description ?? '',
   };
 }

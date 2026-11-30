@@ -49,3 +49,4 @@ export * from './check/walls.ts';
 export * from './samples/index.ts';
 export * from './panel-grid/index.ts';
 export * from './window/index.ts';
+export * from './help/index.ts';

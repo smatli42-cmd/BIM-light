@@ -8,7 +8,8 @@ import { copyToClipboard } from './clipboard.ts';
 import { openSelectedSettings } from '../session/frame-dialog.ts';
 import { groupKey, selectedGroups, toggleSuspend } from '../session/groups.ts';
 import { excludeSelected } from '../session/group-actions.ts';
-import type { KeyInfo, ToolId } from './types.ts';
+import type { KeyInfo } from './types.ts';
+import { SHIFT_TOOL_KEYS, TOOL_KEYS } from '../keys/key-table.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
 
 /** Ctrl+C (do schránky) a Ctrl+D (rovnou vložit) – výběr všech druhů (skupiny-rozbor chyba 4). */
@@ -24,37 +25,8 @@ function copyKey(s: Session, paste: boolean): boolean {
   return true;
 }
 
-/** Zkratky nástrojů (písmena z pravidel interakce). */
-export const TOOL_KEYS: Readonly<Record<string, ToolId>> = {
-  w: 'wall',
-  a: 'arc',
-  v: 'pickline',
-  d: 'dimension',
-  u: 'angle',
-  m: 'move',
-  k: 'copy',
-  r: 'rotate',
-  f: 'mirror',
-  p: 'array',
-  l: 'align',
-  t: 'trim',
-  x: 'split',
-  b: 'rect',
-  o: 'opening',
-  s: 'slab',
-  h: 'roof',
-  j: 'beam',
-  e: 'join',
-  n: 'room',
-};
-
-/** Zkratky se Shiftem (písmeno bez Shiftu už má příbuzný nástroj): Prodloužit, Oříznout. */
-export const SHIFT_TOOL_KEYS: Readonly<Record<string, ToolId>> = {
-  e: 'extend',
-  t: 'trimElement',
-  o: 'window',
-  d: 'door',
-};
+// Zkratky nástrojů jsou v jedné tabulce kláves (keys/key-table.ts, návrh nápovědy N1).
+export { SHIFT_TOOL_KEYS, TOOL_KEYS } from '../keys/key-table.ts';
 
 /** Přiblíží na všechny stěny (Home) nebo na vybrané (Z). */
 export function zoomTo(s: Session, onlySelection: boolean) {

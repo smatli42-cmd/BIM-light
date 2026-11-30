@@ -1,11 +1,11 @@
 # BIM-light – návrh nápovědy (k rozhodnutí)
 
-Stav: **návrh k potvrzení uživatelem** (sepsal Claude Code 2026-11-30 na pokyn uživatele: „je na čase
+Stav: **schváleno uživatelem 2026-11-30** (všech pět doporučení z části 9); sepsal Claude Code 2026-11-30 na pokyn uživatele: „je na čase
 vytvořit nápovědu, než toho bude hodně… líbila by se mi i interaktivní verze… funkce přibývají a program
-nebudu používat jenom já“). Nic z toho zatím není naprogramované. Navazuje na koncepci rozhraní
+nebudu používat jenom já“. Postup realizace: `docs/STAV-napoveda.md`. Navazuje na koncepci rozhraní
 (`docs/koncepce-rozhrani.md`, část 1 bod 6 „Nápověda na místě“ a UI5 „průvodce prostředím“).
 
-Otázky k rozhodnutí jsou v části 9.
+Rozhodnutí jsou v části 9, etapa N1 je v `docs/STAV-napoveda.md`.
 
 ## 0. Shrnutí v deseti řádcích
 
@@ -324,7 +324,19 @@ N5 sahá do jádra (`Editor`) – spouštět, až neběží velký krok v `comma
   zvýrazněných prvků (e2e).
 - **Velikost aplikace**: markdown + JSON jsou desítky KB; obrázky se kreslí až při zobrazení.
 
-## 9. Otázky k rozhodnutí (s doporučením)
+## 9. Rozhodnuto 2026-11-30
+
+Uživatel schválil všech pět doporučení („Ano, všech pět“):
+
+1. **1a** – nápověda je panel v pravé liště (sekce F') vedle výkresu, s tlačítkem „Otevřít v okně“.
+2. **2b** – v první vlně „Ukaž mi to“ i „Zkus si to“ (čekání na akci) u Stěn, Oken a dveří a Kót.
+3. **Ano** – rozšířená bublina po podržení (věta + obrázek + F1), v nastavení vypínatelná; krátká bublina
+   „název – zkratka“ se nemění.
+4. **4a** – odborné texty píše Claude Code s každou funkcí, uživatel občas opraví; pravidlo do `CLAUDE.md`,
+   hlídá CI.
+5. **Začít hned N1**, N2 průběžně po prvcích.
+
+### Původní otázky (s doporučením)
 
 1. **Kde se nápověda ukazuje?** (a) panel v pravé liště vedle výkresu, (b) samostatné okno / záložka
    prohlížeče. — *Doporučuji (a)* s tlačítkem „Otevřít v okně“: jde číst a hned zkoušet.

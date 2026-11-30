@@ -1,0 +1,139 @@
+// Jedna tabulka klávesových zkratek (návrh nápovědy, etapa N1): z ní se berou zkratky nástrojů
+// (TOOL_KEYS v interaction/keyboard.ts), klávesa v bublině ikony i přehled „Všechny klávesy“ v nápovědě.
+// Zápis kláves stejný jako `shortcut` v registru příkazů: „Ctrl+Shift+G“, „Space“, „Delete“.
+// Test `key-table.test.ts` hlídá kolize a shodu s registrem.
+import type { ToolId } from '../interaction/types.ts';
+
+/** Kde klávesa platí. „Celá aplikace“ koliduje se vším; ostatní kontexty jen samy se sebou. */
+export type KeyContext =
+  'Celá aplikace' | 'Výkres' | 'Výběr' | 'Kreslení stěny' | 'Trám' | 'Okno a dveře' | 'Zadávání čísel';
+
+export interface KeyEntry {
+  readonly keys: string;
+  readonly context: KeyContext;
+  /** Co klávesa udělá (krátce, česky). */
+  readonly action: string;
+  /** Zapne nástroj (jednopísmenná zkratka nebo Shift+písmeno ve výkresu). */
+  readonly tool?: ToolId;
+  /** Příkaz registru, ke kterému klávesa patří (registr pak musí mít stejnou zkratku, je-li ji uvedenou). */
+  readonly command?: string;
+}
+
+const V = 'Výkres' as const;
+const tool = (keys: string, t: ToolId, action: string, command?: string): KeyEntry => ({
+  keys,
+  context: V,
+  action,
+  tool: t,
+  ...(command ? { command } : {}),
+});
+
+/** Zkratky nástrojů (pravidla interakce, katalog kreslení 2.3). */
+const TOOLS: readonly KeyEntry[] = [
+  tool('W', 'wall', 'Stěna', 'wall.create'),
+  tool('B', 'rect', 'Stěna – obdélník', 'wall.rectangle'),
+  tool('A', 'arc', 'Stěna – oblouk'),
+  tool('V', 'pickline', 'Stěna z čáry'),
+  tool('O', 'opening', 'Otvor', 'opening.create'),
+  tool('Shift+O', 'window', 'Okno'),
+  tool('Shift+D', 'door', 'Dveře'),
+  tool('S', 'slab', 'Deska', 'slab.create'),
+  tool('H', 'roof', 'Střecha', 'roof.create'),
+  tool('J', 'beam', 'Trám', 'beam.create'),
+  tool('N', 'room', 'Místnost', 'room.create'),
+  tool('D', 'dimension', 'Kóta', 'dimension.create'),
+  tool('U', 'angle', 'Úhlová kóta'),
+  tool('M', 'move', 'Přesunout', 'selection.move'),
+  tool('K', 'copy', 'Kopírovat', 'selection.copy'),
+  tool('R', 'rotate', 'Otočit', 'wall.rotate'),
+  tool('F', 'mirror', 'Zrcadlit'),
+  tool('P', 'array', 'Pole'),
+  tool('L', 'align', 'Zarovnat', 'wall.align'),
+  tool('T', 'trim', 'Do rohu', 'wall.trimToCorner'),
+  tool('Shift+E', 'extend', 'Prodloužit', 'element.extend'),
+  tool('Shift+T', 'trimElement', 'Oříznout', 'element.trim'),
+  tool('E', 'join', 'Spojit prvky'),
+  tool('X', 'split', 'Rozdělit', 'wall.split'),
+];
+
+const k = (keys: string, context: KeyContext, action: string, command?: string): KeyEntry => ({
+  keys,
+  context,
+  action,
+  ...(command ? { command } : {}),
+});
+
+/** Ostatní klávesy (interaction/keyboard.ts, nástroje, ui/use-*-keys.ts). */
+const OTHER: readonly KeyEntry[] = [
+  k('Ctrl+S', 'Celá aplikace', 'Uložit projekt'),
+  k('Ctrl+Shift+S', 'Celá aplikace', 'Uložit jako…'),
+  k('Alt+H', 'Celá aplikace', 'Dočasně skrýt vybrané', 'view.hideTemporary'),
+  k('Alt+I', 'Celá aplikace', 'Dočasně izolovat vybrané', 'view.isolateTemporary'),
+  k('Alt+R', 'Celá aplikace', 'Zrušit dočasné skrytí', 'view.resetTemporary'),
+  { ...k('Escape', V, 'Zrušit rozdělanou akci, pak nástroj Výběr'), tool: 'select' },
+  k('Ctrl+Z', V, 'Zpět'),
+  k('Ctrl+Y', V, 'Znovu'),
+  k('Ctrl+Shift+Z', V, 'Znovu'),
+  k('Ctrl+A', V, 'Vybrat vše na podlaží'),
+  k('Ctrl+C', V, 'Kopírovat výběr do schránky'),
+  k('Ctrl+V', V, 'Vložit ze schránky', 'wall.paste'),
+  k('Ctrl+D', V, 'Zkopírovat a hned vložit'),
+  k('Ctrl+K', V, 'Změnit velikost', 'wall.scale'),
+  k('Ctrl+T', V, 'Nastavení vybraného prvku (krov, trám…)'),
+  k('Ctrl+G', V, 'Vytvořit skupinu', 'group.create'),
+  k('Ctrl+Shift+G', V, 'Zrušit skupinu', 'group.ungroup'),
+  k('Alt+G', V, 'Pozastavit skupiny (vybírat prvky uvnitř)'),
+  k('Ctrl++', V, 'Přiblížit výkres'),
+  k('Ctrl+-', V, 'Oddálit výkres'),
+  k('Delete', V, 'Smazat výběr', 'selection.delete'),
+  k('F4', V, 'Zobrazit výběr ve 3D'),
+  k('Ctrl+F4', V, 'Zobrazit vše ve 3D (také Shift+F4)'),
+  k('Home', V, 'Přiblížit na celý výkres'),
+  k('Z', V, 'Přiblížit na výběr'),
+  k('C', V, 'Další možnost přichycení'),
+  k('Arrows', V, 'Posunout výběr o 10 mm (Shift 100 mm, Ctrl 1 m)'),
+  k('Backspace', 'Výběr', 'Smazat výběr'),
+  k('Tab', 'Výběr', 'Další prvek pod kurzorem'),
+  k('Space', 'Kreslení stěny', 'Převrátit stranu stěny', 'wall.flipSide'),
+  k('M', 'Kreslení stěny', 'Druh úseku řetězu (úsečka / oblouk)'),
+  k('Enter', 'Kreslení stěny', 'Dokončit řetěz'),
+  k('Backspace', 'Kreslení stěny', 'Ubrat poslední bod'),
+  k('Space', 'Trám', 'Svislé zarovnání trámu'),
+  k('Tab', 'Trám', 'Další prvek pod kurzorem'),
+  k('Space', 'Okno a dveře', 'Zrcadlit stranu otevírání'),
+  k('Tab', 'Zadávání čísel', 'Další pole trackeru (ΔX, ΔY, délka, úhel)'),
+  k('Enter', 'Zadávání čísel', 'Potvrdit zadané číslo'),
+];
+
+export const KEY_TABLE: readonly KeyEntry[] = [...TOOLS, ...OTHER];
+
+/** Zkratky nástrojů podle písmena (malým), bez Shiftu a se Shiftem – odvozené z tabulky. */
+function toolKeys(shift: boolean): Record<string, ToolId> {
+  const out: Record<string, ToolId> = {};
+  const re = shift ? /^Shift\+([A-Z])$/ : /^([A-Z])$/;
+  for (const e of KEY_TABLE) {
+    const m = e.tool && re.exec(e.keys);
+    if (m?.[1] && e.tool) out[m[1].toLowerCase()] = e.tool;
+  }
+  return out;
+}
+
+export const TOOL_KEYS: Readonly<Record<string, ToolId>> = toolKeys(false);
+export const SHIFT_TOOL_KEYS: Readonly<Record<string, ToolId>> = toolKeys(true);
+
+/** Klávesa nástroje pro bublinu ikony (undefined = nástroj zkratku nemá). */
+export const toolShortcut = (t: ToolId): string | undefined => KEY_TABLE.find((e) => e.tool === t)?.keys;
+
+const NAMES: Readonly<Record<string, string>> = {
+  Space: 'Mezerník',
+  Delete: 'Del',
+  Escape: 'Esc',
+  Arrows: 'Šipky',
+};
+
+/** Klávesa k zobrazení (česky): „Space“ → „Mezerník“. */
+export const keyLabel = (keys: string): string =>
+  keys
+    .split('+')
+    .map((p) => NAMES[p] ?? p)
+    .join('+');

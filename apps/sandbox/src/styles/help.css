@@ -1,0 +1,95 @@
+/* Nápověda v pravém panelu a v samostatném okně (návrh nápovědy N1). */
+.help {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 0;
+  flex: 1;
+}
+.help-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.help-search {
+  flex: 1;
+  min-width: 0;
+}
+.help-page,
+.help-results {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  line-height: 1.45;
+}
+.help-page h2,
+.help-page h3,
+.help-page h4 {
+  color: var(--heading);
+  margin: 1.2rem 0 0.4rem;
+}
+.help-page .help-title {
+  margin-top: 0;
+  font-size: 1.8rem;
+}
+.help-page p,
+.help-page ul,
+.help-page ol {
+  margin: 0.4rem 0;
+}
+.help-page ul,
+.help-page ol {
+  padding-left: 2rem;
+}
+.help-page blockquote {
+  margin: 0.6rem 0;
+  padding: 0.4rem 0.8rem;
+  border-left: 3px solid var(--accent, #4aa3df);
+}
+.help-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.4rem 0;
+}
+.help-table th,
+.help-table td {
+  border: 1px solid var(--line);
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+.help kbd {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 0.4rem;
+  margin: 0 0.4rem;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.help-commands ul,
+.help-contents ul {
+  list-style: none;
+  padding-left: 0.4rem;
+}
+.help-command {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.help-command p {
+  margin: 0.2rem 0;
+}
+.help-commands summary,
+.help-params summary {
+  cursor: pointer;
+}
+.help-sample-link::before {
+  content: '▶ ';
+}
+.help-window {
+  max-width: 90rem;
+  margin: 0 auto;
+  height: 100vh;
+  display: flex;
+  padding: 1.6rem;
+  box-sizing: border-box;
+}
