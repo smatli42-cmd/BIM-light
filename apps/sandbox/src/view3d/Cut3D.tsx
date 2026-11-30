@@ -1,6 +1,7 @@
 // Řez ve 3D (jako Řez v Arditu): rovina ořízne model, zůstane část ve směru pohledu, řezné plochy se
 // nevyplňují. Zatím ruční rovina – svislá podle pohledu (přes střed obsahu, kolmo na směr kamery), nebo
 // vodorovná 1,2 m nad aktivním podlažím (půdorysný řez); Řez A / B přijdou s řezy. Úchyt roviny se táhne.
+// Volba druhu roviny je vidět jen při zapnutém řezu (méně místa v liště, připomínka 2026-11-30).
 import type { CutPlane3d } from '@bim-light/core';
 import { Vector3 } from 'three';
 import type { Session } from '../session/session.ts';
@@ -48,19 +49,20 @@ export function CutControls({ s, viewer }: { s: Session; viewer: Viewer | null }
       >
         Řez
       </button>
-      <select
-        data-testid="view3d-cut-kind"
-        title="Rovina řezu ve 3D"
-        value={kind}
-        onChange={(e) => set(e.currentTarget.value as CutKind)}
-      >
-        <option value="none">Bez 3D řezu</option>
-        <option value="vertical">Svislý podle pohledu</option>
-        <option value="horizontal">Vodorovný (nad podlažím)</option>
-        <option value="sections" disabled>
-          Řez A / B (přijde s řezy)
-        </option>
-      </select>
+      {kind !== 'none' && (
+        <select
+          data-testid="view3d-cut-kind"
+          title="Rovina řezu ve 3D"
+          value={kind}
+          onChange={(e) => set(e.currentTarget.value as CutKind)}
+        >
+          <option value="vertical">Svislý podle pohledu</option>
+          <option value="horizontal">Vodorovný (nad podlažím)</option>
+          <option value="sections" disabled>
+            Řez A / B (přijde s řezy)
+          </option>
+        </select>
+      )}
     </>
   );
 }

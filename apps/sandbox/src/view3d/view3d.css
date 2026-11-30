@@ -35,11 +35,9 @@
   white-space: nowrap;
 }
 /* Nástroje podle lišty Arditu: textová tlačítka Ořez / Řez, přepínač Persp. / Axon., výběr režimu. */
+/* Nástroje tečou v jedné zalamované řadě s nabídkou rozsahu (méně řádků v úzkém okně). */
 .tools-3d {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
+  display: contents;
 }
 .tools-3d .icon-btn {
   width: 2.8rem;
@@ -52,7 +50,7 @@
 .tools-3d .seg > button,
 .tb3-text {
   min-height: 2.6rem;
-  padding: 0.2rem 1rem;
+  padding: 0.2rem 0.6rem;
   border: 1px solid var(--btn-line);
   border-radius: var(--r);
   background: var(--btn);
@@ -142,4 +140,49 @@
   background: var(--surface);
   border: 1px solid var(--reveal);
   border-radius: var(--r-sm);
+}
+
+/* Horní řádek 3D okna (připomínka uživatele 2026-11-30): záložky a vpravo Zobrazit vše / výběr / Zavřít –
+   dřív samostatná hlavička. Název pohledu je štítek v rohu modelu. */
+.window-3d-top {
+  display: flex;
+  align-items: stretch;
+  background: var(--surface-2, var(--surface));
+  border-bottom: 1px solid var(--line);
+}
+.window-3d-top > .window-tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: none;
+}
+.window-3d-actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0 0.4rem;
+}
+.window-3d-actions .icon-btn {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+/* Nabídka rozsahu „pohled · fáze · podlaží“: dlouhý popisek se zkrátí, nabídka se posouvá. */
+.window-3d-bar > .bar-menu .bar-btn > span:not(.muted) {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.window-3d-bar > .bar-menu .bar-pop {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.view-label-3d {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  max-width: calc(100% - 1.6rem);
+}
+.view-label-3d b {
+  color: var(--ink);
+  font-weight: 600;
 }

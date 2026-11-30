@@ -23,16 +23,16 @@ test('koncepce-rozhrani / G 10: rozsah podlaží – odškrtnout podlaží, Jen 
   page,
 }) => {
   await expect.poll(() => storeysIn3d(page)).toEqual(new Set(['1.NP', '2.NP']));
-  await page.getByTestId('view3d-storeys').click();
+  await page.getByTestId('view3d-scope').click();
   await page.getByTestId('view3d-storey-2.NP').click();
   await expect.poll(() => storeysIn3d(page)).toEqual(new Set(['1.NP']));
   // Nabídka zůstává otevřená, poslední podlaží odškrtnout nejde.
   await page.getByTestId('view3d-storey-1.NP').click();
   await expect.poll(() => storeysIn3d(page)).toEqual(new Set(['1.NP']));
-  await expect(page.getByTestId('view3d-storeys')).toContainText('1.NP');
+  await expect(page.getByTestId('view3d-scope')).toContainText('1.NP');
   await page.getByTestId('view3d-storeys-all').click();
   await expect.poll(() => storeysIn3d(page)).toEqual(new Set(['1.NP', '2.NP']));
-  await page.getByTestId('view3d-storeys').click();
+  await page.getByTestId('view3d-scope').click();
   await page.getByTestId('view3d-storeys-active').click();
   await expect.poll(() => page.evaluate(() => window.__bim3d!.storeys()?.length)).toBe(1);
 });
@@ -71,7 +71,7 @@ test('koncepce-rozhrani / G 10: 3D pohled je uložený – vlastní fáze, nový
     return new Set(ids.map((id) => ((m.elements[id] ?? m.openings[id]) as { status: string }).status));
   };
   // Fáze 3D pohledu: Bourací práce skryje nové prvky jen ve 3D, půdorys se nemění.
-  await page.getByTestId('view3d-phase').click();
+  await page.getByTestId('view3d-scope').click();
   await page.getByTestId('view3d-phase-Bourací práce').click();
   await expect.poll(statuses).not.toContain('new');
   const m1 = await model(page);
@@ -84,11 +84,11 @@ test('koncepce-rozhrani / G 10: 3D pohled je uložený – vlastní fáze, nový
   await page.keyboard.press('Control+z');
   await expect.poll(() => page.evaluate(() => window.__bim3d!.box())).toBeNull();
   // Nový 3D pohled začíná se všemi podlažími a bez filtru; původní si nastavení drží.
-  await page.getByTestId('view3d-views').click();
+  await page.getByTestId('view3d-scope').click();
   await page.getByTestId('view3d-new').click();
   await expect.poll(async () => Object.keys((await model(page)).views3d).length).toBe(2);
   await expect.poll(statuses).toContain('new');
-  await page.getByTestId('view3d-views').click();
+  await page.getByTestId('view3d-scope').click();
   await page.getByTestId('view3d-view-3D').click();
   await expect.poll(statuses).not.toContain('new');
 });
@@ -108,7 +108,7 @@ test('hlášení uživatele / fáze: Fáze ve spodní liště při aktivním 3D 
   expect(Object.values(m1.views).map((v) => v.phaseFilterId)).toEqual(
     Object.values(m0.views).map((v) => v.phaseFilterId),
   );
-  await expect(page.getByTestId('view3d-phase')).toContainText('Bourací práce');
+  await expect(page.getByTestId('view3d-scope')).toContainText('Bourací práce');
   await expect(page.getByTestId('phase-menu')).toContainText('Bourací práce');
   // Zbouraná stěna je ve 3D a nová deska ji neořízne (výška z jádra = celá výška k stávajícímu stropu).
   const demolished = await page.evaluate(() => {

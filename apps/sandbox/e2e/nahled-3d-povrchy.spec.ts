@@ -17,7 +17,7 @@ test('prvky stavby 9: povrchy ve 3D – vidět v Materiálech, ve Skice ne, podl
   await page.getByTestId('view3d-mode').selectOption('materials');
   await expect.poll(() => sheets(page)).toBe(all);
   // Jen 2.NP: povrchy místností 1.NP zmizí.
-  await page.getByTestId('view3d-storeys').click();
+  await page.getByTestId('view3d-scope').click();
   await page.getByTestId('view3d-storey-1.NP').click();
   await expect.poll(() => sheets(page)).toBeLessThan(all);
   await page.getByTestId('view3d-storeys-all').click();

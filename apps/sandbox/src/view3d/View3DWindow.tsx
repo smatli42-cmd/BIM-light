@@ -1,6 +1,6 @@
 // E – 3D okno vedle půdorysu (koncepce rozhraní, část 2 E; rozhodnutí 14; lišta podle Ardit Designeru):
-// hlavička s názvem, pod ní lišta 3D pohledu (pohled, fáze, podlaží | otáčet, posun, přiblížit vše,
-// Persp. / Axon., režim zobrazení, slunce, procházka, Ořez, Řez, mřížka) a 3D model. Ukazuje uložený
+// záložky s tlačítky Zobrazit vše / výběr / Zavřít, pod nimi lišta 3D pohledu (pohled · fáze · podlaží |
+// otáčet, posun, přiblížit vše, Persp. / Axon., režim, slunce, procházka, Ořez, Řez, mřížka) a 3D model. Ukazuje uložený
 // 3D pohled (View3d). Klik vybere prvek (výběr je společný s půdorysem), Shift+klik přidá / odebere;
 // když kurzor stojí nad prvkem, ukáže se karta prvku.
 import { sunDirection } from '@bim-light/core';
@@ -9,12 +9,12 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { setScreen } from '../ui/bottom/groups.tsx';
 import { ElementCard } from '../ui/HoverCard.tsx';
-import { Icon, IconButton } from '../ui/icons/Icon.tsx';
+import { IconButton } from '../ui/icons/Icon.tsx';
 import { useSession } from '../ui/use-session.ts';
 import type { DragTool } from './camera-rig.ts';
 import { cutSolids, exactCut } from './clip-plane.ts';
 import { clipSolids } from './clip.ts';
-import { Phase3DMenu, Storeys3DMenu, Views3DMenu } from './Controls3D.tsx';
+import { Scope3DMenu } from './Scope3D.tsx';
 import { modelSolids, viewSheets } from './scene-model.ts';
 import type { Solid } from './solids.ts';
 import { active3d, close3D, focus3D, is3DFocused, show3D, view3d } from './state.ts';
@@ -30,43 +30,39 @@ import { tab3D } from './tab-3d.ts';
 import { editKey } from '../interaction/keyboard.ts';
 import './view3d.css';
 
-/** Hlavička 3D okna: název a tlačítka zobrazení. */
-function Head3D({ s, title }: { s: Session; title: string }) {
+/** Horní řádek 3D okna: záložky pohledů a vpravo Zobrazit vše / výběr ve 3D a Zavřít (dřív samostatná hlavička;
+ *  připomínka uživatele 2026-11-30 – méně řádků nad 3D modelem). Název („3D · Celý model“) je štítek v rohu. */
+function Top3D({ s }: { s: Session }) {
   return (
-    <div class="window-head">
-      <span class="window-tab" data-testid="window-3d-title">
-        <Icon name="cube" size={16} />
-        {title}
+    <div class="window-3d-top">
+      <Tabs3D s={s} />
+      <span class="window-3d-actions">
+        <IconButton
+          icon="cube"
+          label="Zobrazit vše ve 3D"
+          shortcut="Ctrl+F4 / Shift+F4"
+          testid="view3d-all"
+          onClick={() => show3D(s, false)}
+        />
+        <IconButton
+          icon="cube-selection"
+          label="Zobrazit výběr ve 3D"
+          shortcut="F4"
+          testid="view3d-selection"
+          onClick={() => show3D(s, true)}
+        />
+        <IconButton icon="close" label="Zavřít 3D okno" testid="view3d-close" onClick={() => close3D(s)} />
       </span>
-      <span class="spacer" />
-      <IconButton
-        icon="cube"
-        label="Zobrazit vše ve 3D"
-        shortcut="Ctrl+F4 / Shift+F4"
-        testid="view3d-all"
-        onClick={() => show3D(s, false)}
-      />
-      <IconButton
-        icon="cube-selection"
-        label="Zobrazit výběr ve 3D"
-        shortcut="F4"
-        testid="view3d-selection"
-        onClick={() => show3D(s, true)}
-      />
-      <IconButton icon="close" label="Zavřít 3D okno" testid="view3d-close" onClick={() => close3D(s)} />
     </div>
   );
 }
 
-/** Lišta 3D pohledu pod hlavičkou: vlevo který pohled, fáze, podlaží; vpravo nástroje jako v Arditu. */
+/** Lišta 3D pohledu: vlevo rozsah (pohled, fáze, podlaží v jedné nabídce), vpravo nástroje jako v Arditu. */
 function Bar3D(props: { s: Session; raw: readonly Solid[]; viewer: Viewer | null; cam: CameraUi }) {
   const { s } = props;
   return (
     <div class="window-3d-bar" data-testid="view3d-bar">
-      <Views3DMenu s={s} />
-      <Phase3DMenu s={s} />
-      <Storeys3DMenu s={s} />
-      <span class="spacer" />
+      <Scope3DMenu s={s} />
       <Toolbar3D {...props} />
     </div>
   );
@@ -204,14 +200,16 @@ export function View3DWindow({ s }: { s: Session }) {
       data-testid="window-3d"
       onMouseDown={() => focus3D(s)}
     >
-      <Tabs3D s={s} />
-      <Head3D s={s} title={title} />
+      <Top3D s={s} />
       <Bar3D s={s} raw={raw} viewer={viewer} cam={cam} />
       <main class="workspace">
-        <span class="view-label">
-          {cam.walking
-            ? 'Procházka: W A S D pohyb, Q / E dolů / nahoru, tažení rozhlížení, Esc konec'
-            : 'Levé tlačítko otáčí, pravé posouvá, kolečko přibližuje'}
+        <span class="view-label view-label-3d">
+          <b data-testid="window-3d-title">{title}</b>
+          <span class="view-hint">
+            {cam.walking
+              ? 'Procházka: W A S D pohyb, Q / E dolů / nahoru, tažení rozhlížení, Esc konec'
+              : 'Levé tlačítko otáčí, pravé posouvá, kolečko přibližuje'}
+          </span>
         </span>
         <canvas ref={canvas} class="drawing" data-testid="canvas-3d" />
         {hover && <ElementCard s={s} id={hover.id} at={hover.at} />}
