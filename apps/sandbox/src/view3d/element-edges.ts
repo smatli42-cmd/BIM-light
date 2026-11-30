@@ -125,3 +125,30 @@ export function elementEdges(slabs: readonly Slab[], others: readonly Boxed[] = 
   const own = mergedBands(slabs).flatMap((run) => slabEdges(run));
   return hideInside(own, others);
 }
+
+/** Krok kontroly hran proti masce (mm). */
+const MASK_PIECE = 10;
+
+/** Úsečky bez částí, kde některá maska vrací true (kouty otvoru s obloukem, window/cut-3d.ts). */
+export function maskSegments(
+  segs: Segments,
+  masks: readonly ((q: readonly [number, number, number]) => boolean)[],
+): Segments {
+  if (!masks.length) return segs;
+  const out: Segments = [];
+  for (let i = 0; i + 5 < segs.length; i += 6) {
+    const [x0, y0, z0, x1, y1, z1] = segs.slice(i, i + 6) as [number, number, number, number, number, number];
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0, z1 - z0) / MASK_PIECE));
+    const at = (t: number) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t] as const;
+    let start = -1;
+    for (let k = 0; k <= n; k++) {
+      const shown = k < n && !masks.some((m) => m(at((k + 0.5) / n)));
+      if (shown && start < 0) start = k;
+      if (!shown && start >= 0) {
+        out.push(...at(start / n), ...at(k / n));
+        start = -1;
+      }
+    }
+  }
+  return out;
+}

@@ -1,5 +1,6 @@
 // Karta prvku (koncepce rozhraní, část 2 I – informace po podržení myši): souhrn vlastností stěny,
 // otvoru nebo desky spočítaný z modelu. Stejná data vidí AI dotazem `element.info` (základy 6, 15).
+import { openingName } from '../opening/name.ts';
 import { roofGeometry } from '../roof/planes.ts';
 import { findRoof } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
@@ -46,6 +47,8 @@ export interface OpeningInfo {
   readonly id: Id;
   readonly storeyName: string;
   readonly openingKind: 'through' | 'niche';
+  /** Název pro uživatele: Okno / Dveře / Nika / Otvor. */
+  readonly name: string;
   readonly width: number;
   readonly height: number;
   readonly sill: number;
@@ -205,6 +208,7 @@ function baseInfo(m: Model, id: Id) {
       id,
       storeyName: m.storeys[o.storeyId]?.name ?? '',
       openingKind: o.kind,
+      name: openingName(m, o),
       width: o.width,
       height: o.height,
       sill: o.sill,

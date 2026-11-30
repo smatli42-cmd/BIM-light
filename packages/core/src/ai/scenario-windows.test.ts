@@ -88,4 +88,23 @@ describe('AI scénář: okna a dveře', () => {
       ['O1', 1, '1500 × 1200'],
     ]);
   });
+
+  it('připomínky 2026-11-30: název otvoru (Okno / Dveře) a okno v obloukové stěně s rovnoběžným ostěním', () => {
+    const c = start();
+    const [arc] = c.ai.call<string[]>('wall.create', {
+      storeyId: c.storeyId,
+      typeId: c.typeId,
+      path: { kind: 'arc', start: { x: 3000, y: 0 }, end: { x: -3000, y: 0 }, bulge: 1 },
+    });
+    const [win] = c.ai.call<string[]>('window.place', {
+      wallId: must(arc),
+      template: 'okno-2k',
+      offset: 3000,
+    });
+    c.ai.call('opening.update', { openingIds: [win], jambs: 'parallel' });
+    const rows = c.ai.call<{ id: string; name: string; jambs?: string }[]>('opening.list', {});
+    expect(must(rows.find((r) => r.id === win))).toMatchObject({ name: 'Okno', jambs: 'parallel' });
+    c.ai.call('opening.update', { openingIds: [win], jambs: 'radial' });
+    expect(must(c.ai.call<{ jambs?: string }[]>('opening.list', {})[0]).jambs).toBeUndefined();
+  });
 });

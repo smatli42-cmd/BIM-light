@@ -4,6 +4,7 @@ import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { cutRelation, openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
+import { openingName } from '../opening/name.ts';
 import { openingWarnings } from '../opening/warnings.ts';
 import { DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import { getWall } from '../wall/queries.ts';
@@ -16,6 +17,8 @@ function summary(m: Model, o: Opening, cutPlane: number) {
   const lv = openingLevels(m, o, host);
   return {
     id: o.id,
+    // Název pro uživatele: Okno / Dveře / Nika / Otvor.
+    name: openingName(m, o),
     hostId: o.hostId,
     storeyId: o.storeyId,
     kind: o.kind,
@@ -27,6 +30,7 @@ function summary(m: Model, o: Opening, cutPlane: number) {
     // Podlaha v otvoru až k podlaze (split / ref / opp / none).
     ...(o.kind === 'through' && o.sill <= 1 ? { floorSplit: o.floorSplit ?? 'split' } : {}),
     status: o.status,
+    ...(o.jambs === 'parallel' ? { jambs: o.jambs } : {}),
     // Okno / dveře v otvoru (window.list má podrobnosti).
     ...(o.fill
       ? {
@@ -49,11 +53,13 @@ export const openingList = defineQuery<{ wallId?: string; storeyId?: string; vie
   name: 'opening.list',
   label: 'Seznam otvorů',
   description:
-    'Vrátí otvory (volitelně jedné stěny nebo podlaží): id, hostitelská stěna, druh (through = průchozí, ' +
+    'Vrátí otvory (volitelně jedné stěny nebo podlaží): id, name (Okno / Dveře / Nika / Otvor), ' +
+    'hostitelská stěna, druh (through = průchozí, ' +
     'niche = nika s hloubkou a stranou), offset = vzdálenost počátku od začátku referenční čáry (mm), ' +
     'šířka, výška, parapet nad spodkem stěny, spodní a horní hrana nad ±0 (bottom, top), plan = vztah k ' +
     'rovině řezu pohledu viewId (cut = přeruší stěnu, above / below = čárkovaně), u otvoru k podlaze ' +
-    'floorSplit (podlaha v otvoru, viz opening.setFloorSplit) a upozornění.',
+    'floorSplit (podlaha v otvoru, viz opening.setFloorSplit), jambs = parallel u rovnoběžného ostění ' +
+    'v obloukové stěně (jinak radiální) a upozornění.',
   group: 'Otvor',
   params: S.object({ wallId: S.id, storeyId: S.id, viewId: S.id }, []),
   run(m, p) {

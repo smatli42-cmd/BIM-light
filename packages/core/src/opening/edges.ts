@@ -4,7 +4,7 @@
 import type { Path } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { getWall, wallSection } from '../wall/queries.ts';
-import { pointAtStation } from './along.ts';
+import { jambPoint } from './jamb-map.ts';
 import { openingSpan } from './geometry.ts';
 import type { Opening } from './types.ts';
 
@@ -24,5 +24,5 @@ export function openingEdgePath(model: Model, o: Opening, edge: OpeningEdge): Pa
   const { s0, s1 } = openingSpan(o);
   const s = edge === 'start' ? s0 : s1;
   const [a, b] = openingAcross(model, o);
-  return { kind: 'line', start: pointAtStation(host.path, s, a), end: pointAtStation(host.path, s, b) };
+  return { kind: 'line', start: jambPoint(host.path, o, s, a), end: jambPoint(host.path, o, s, b) };
 }

@@ -52,6 +52,8 @@ export interface Opening {
   readonly profile: OpeningProfile;
   /** Podlaha v otvoru (jen průchozí otvor k podlaze); bez hodnoty = split. */
   readonly floorSplit?: FloorSplit;
+  /** Ostění v obloukové stěně: radiálně (výchozí, bez hodnoty), nebo rovnoběžně s osou otvoru. */
+  readonly jambs?: 'radial' | 'parallel';
   /** Přepis grafiky „ve všech pohledech“ (patro 5). */
   readonly graphicOverride?: GraphicEffect;
   /** Výplň otvoru: okno / dveře (etapa 4, IfcRelFillsElement); chybí = prázdný otvor. */

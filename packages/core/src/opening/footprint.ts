@@ -1,11 +1,12 @@
-// Půdorys otvoru (základ 19): obdélník po stěně přes tloušťku (u oblouku výseč po 16 dílcích), u niky jen
-// do hloubky. Společný pro 3D tělesa (výřez) i řez (otvor v řezané stěně). Počítá se z modelu, neukládá se.
+// Půdorys otvoru (základ 19): obdélník po stěně přes tloušťku (u oblouku výseč, líce zhuštěné po oblouku
+// a ostění radiálně / rovnoběžně – opening/jamb-map.ts), u niky jen do hloubky. Společný pro 3D tělesa
+// (výřez) i řez (otvor v řezané stěně). Počítá se z modelu, neukládá se.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
-import { pointAtStation } from './along.ts';
 import { openingAcross } from './edges.ts';
 import { openingSpan } from './geometry.ts';
+import { jambRing } from './jamb-map.ts';
 import type { Opening } from './types.ts';
 
 /** Přesah půdorysu otvoru přes líc, aby výřez nenechal tenkou blánu (jako v IFC). */
@@ -19,10 +20,10 @@ export function openingFootprint(model: Model, o: Opening, host: Wall, over = OP
   const overB = o.kind === 'niche' ? 0 : Math.sign(b - a) * over;
   const lo = Math.min(a + overA, b + overB);
   const hi = Math.max(a + overA, b + overB);
-  const n = host.path.kind === 'arc' && Math.abs(host.path.bulge) > 1e-9 ? 16 : 1;
-  const st = Array.from({ length: n + 1 }, (_, i) => s0 + ((s1 - s0) * i) / n);
-  return [
-    ...st.map((s) => pointAtStation(host.path, s, lo)),
-    ...[...st].reverse().map((s) => pointAtStation(host.path, s, hi)),
-  ];
+  return jambRing(host.path, o, [
+    { s: s0, off: lo },
+    { s: s1, off: lo },
+    { s: s1, off: hi },
+    { s: s0, off: hi },
+  ]);
 }

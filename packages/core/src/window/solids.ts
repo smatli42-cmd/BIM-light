@@ -147,7 +147,7 @@ export const box = (p: FillPlace, x0: number, x1: number, v0: number, v1: number
 function extras(p: FillPlace, d0: number, d1: number): FillPart[] {
   const t = p.type;
   const out: FillPart[] = [];
-  const j = t.joint;
+  const j = 0; // spára se nekreslí (pokyn uživatele 2026-11-30)
   if (t.kind === 'window' && p.opening.sill > 0) {
     if (t.sills.inner.on)
       out.push(

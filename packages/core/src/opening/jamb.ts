@@ -4,39 +4,47 @@
 // Nika vyřízne jen to, co leží do hloubky od zvoleného líce; bez obalení.
 import { angleOf, arcData, arcPoints, sub, type Vec2 } from '../geometry/index.ts';
 import { boundary, frameLayers, frameNear, type FrameLayer } from '../junction/frame.ts';
-import { halfPlane, signedArea, type HalfPlane } from '../junction/half-plane.ts';
+import { signedArea } from '../junction/half-plane.ts';
 import type { Gap } from '../junction/types.ts';
 import type { Model } from '../model/types.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { pointAtStation, stationAt } from './along.ts';
+import { jambHalfPlane, jambModeOf, jambRing } from './jamb-map.ts';
 import { openingLevels, openingSpan } from './geometry.ts';
 import type { Opening } from './types.ts';
+import { fillPlace } from '../window/place.ts';
 import { shapedFillGaps } from '../window/plan-gaps.ts';
-
-/** Polorovina „před“ (dir = −1) nebo „za“ (dir = +1) příčnou čárou ve vzdálenosti `s`. */
-function across(wall: Wall, s: number, dir: -1 | 1): HalfPlane {
-  const st = stationAt(wall.path, s);
-  return halfPlane(st.point, st.normal, { x: st.tangent.x * dir, y: st.tangent.y * dir });
-}
 
 /**
  * Mimo úsek [a, b]: dvě nepřekrývající se oblasti (před `a`; za `a` i za `b`). U oblouku tak klín
- * ze středu nezasáhne protější stranu kružnice (Z5).
+ * ze středu nezasáhne protější stranu kružnice (Z5). Ostění radiálně / rovnoběžně podle otvoru.
  */
-const outside = (wall: Wall, a: number, b: number) => [
-  [across(wall, a, -1)],
-  [across(wall, a, 1), across(wall, b, 1)],
+const outside = (wall: Wall, o: Opening, a: number, b: number) => [
+  [jambHalfPlane(wall.path, o, a, -1)],
+  [jambHalfPlane(wall.path, o, a, 1), jambHalfPlane(wall.path, o, b, 1)],
 ];
 
-/** Obdélník (u oblouku výseč mezikruží) mezi vzdálenostmi `a`, `b` a offsety `lo`, `hi`. */
-function quad(wall: Wall, a: number, b: number, lo: number, hi: number): Vec2[] {
-  const at = (s: number, o: number) => pointAtStation(wall.path, s, o);
+/**
+ * Obdélník (u oblouku výseč mezikruží) mezi vzdálenostmi `a`, `b` a offsety `lo`, `hi`. Radiální ostění
+ * na mřížce oblouku (hrany se spárují se sousedními kousky vrstev), rovnoběžné po zhuštěných bodech.
+ */
+function quad(wall: Wall, o: Opening, a: number, b: number, lo: number, hi: number): Vec2[] {
+  const at = (s: number, off: number) => pointAtStation(wall.path, s, off);
   const p = wall.path;
   if (p.kind !== 'arc' || Math.abs(p.bulge) < 1e-9) return [at(a, lo), at(b, lo), at(b, hi), at(a, hi)];
+  if (jambModeOf(o) === 'parallel') {
+    const poly = jambRing(p, o, [
+      { s: a, off: lo },
+      { s: b, off: lo },
+      { s: b, off: hi },
+      { s: a, off: hi },
+    ]);
+    return signedArea(poly) >= 0 ? poly : poly.reverse();
+  }
   const arc = arcData(p);
   const c = arc.center;
-  const rAt = (o: number) => arc.radius - Math.sign(arc.sweep) * o;
+  const rAt = (off: number) => arc.radius - Math.sign(arc.sweep) * off;
   const a0 = angleOf(sub(at(a, 0), c));
   let sw = angleOf(sub(at(b, 0), c)) - a0;
   if (sw > Math.PI) sw -= 2 * Math.PI;
@@ -54,8 +62,12 @@ interface Wrap {
   readonly hi: number;
 }
 
-/** Zahnutí povrchových vrstev do ostění (klíč = index vrstvy). */
-function wraps(layers: readonly FrameLayer[], half: number): Map<number, Wrap> {
+/**
+ * Zahnutí povrchových vrstev do ostění (klíč = index vrstvy). Bez okna do poloviny těla; s oknem jen
+ * k líci rámu (`frame` = offsety líců rámu) – rám pak dosedá přímo na jádro ostění (připomínka
+ * uživatele 2026-11-30).
+ */
+function wraps(layers: readonly FrameLayer[], half: number, frame?: [number, number]): Map<number, Wrap> {
   const out = new Map<number, Wrap>();
   const sorted = [...layers].sort((a, b) => a.lo - b.lo);
   const lowCount = sorted.findIndex((l) => !l.finish);
@@ -67,6 +79,8 @@ function wraps(layers: readonly FrameLayer[], half: number): Map<number, Wrap> {
   const bodyLo = Math.min(...body.map((l) => l.lo));
   const bodyHi = Math.max(...body.map((l) => l.hi));
   const mid = !low.length ? bodyLo : !high.length ? bodyHi : (bodyLo + bodyHi) / 2;
+  const clamp = (x: number) => Math.max(bodyLo, Math.min(bodyHi, x));
+  const midOf = (dir: -1 | 1) => (frame ? clamp(dir < 0 ? frame[0] : frame[1]) : mid);
   // Od jádra ven: vrstva u jádra zahne nejblíž hraně otvoru.
   const sides: [FrameLayer[], -1 | 1][] = [
     [[...low].reverse(), -1],
@@ -79,25 +93,35 @@ function wraps(layers: readonly FrameLayer[], half: number): Map<number, Wrap> {
       const from = Math.min(depth, half);
       const reach = Math.min(depth + a, half);
       const inner = dir < 0 ? l.hi : l.lo;
-      out.set(l.index, { reach, from, lo: Math.min(inner, mid), hi: Math.max(inner, mid) });
+      const m = midOf(dir);
+      out.set(l.index, { reach, from, lo: Math.min(inner, m), hi: Math.max(inner, m) });
       depth += a;
     }
   }
   return out;
 }
 
+/** Offsety líců rámu okna v otvoru (seřazené), nebo undefined (prázdný otvor). */
+function frameFaces(model: Model, o: Opening): [number, number] | undefined {
+  const p = fillPlace(model, o);
+  if (!p) return undefined;
+  const a = p.vExt + p.inward * p.frameDepth;
+  const b = p.vExt + p.inward * (p.frameDepth + p.type.frame.depth);
+  return [Math.min(a, b), Math.max(a, b)];
+}
+
 function throughGaps(model: Model, wall: Wall, o: Opening): Gap[] {
   const { s0, s1 } = openingSpan(o);
   const layers = frameLayers(model, wall);
-  const w = wraps(layers, (s1 - s0) / 2);
+  const w = wraps(layers, (s1 - s0) / 2, frameFaces(model, o));
   return layers.map((l) => {
     const wr = w.get(l.index);
     const r = wr?.reach ?? 0;
-    const keep = outside(wall, s0 + r, s1 - r);
+    const keep = outside(wall, o, s0 + r, s1 - r);
     if (!wr || wr.reach - wr.from < 1e-6) return { layer: l.index, keep };
     const extras = [
-      quad(wall, s0 + wr.from, s0 + wr.reach, wr.lo, wr.hi),
-      quad(wall, s1 - wr.reach, s1 - wr.from, wr.lo, wr.hi),
+      quad(wall, o, s0 + wr.from, s0 + wr.reach, wr.lo, wr.hi),
+      quad(wall, o, s1 - wr.reach, s1 - wr.from, wr.lo, wr.hi),
     ];
     return { layer: l.index, keep, extras };
   });
@@ -115,7 +139,10 @@ function nicheGaps(model: Model, wall: Wall, o: Opening): Gap[] {
   });
   return frameLayers(model, wall).map((l) => ({
     layer: l.index,
-    keep: [...outside(wall, s0, s1), [across(wall, s0, 1), across(wall, s1, -1), beyond]],
+    keep: [
+      ...outside(wall, o, s0, s1),
+      [jambHalfPlane(wall.path, o, s0, 1), jambHalfPlane(wall.path, o, s1, -1), beyond],
+    ],
   }));
 }
 

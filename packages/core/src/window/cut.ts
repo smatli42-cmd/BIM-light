@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { openingShape, viewedType } from './outline.ts';
-import { fillPlace, planPoint, type FillPlace } from './place.ts';
+import { fillPlace, planRing, type FillPlace } from './place.ts';
 import { rangeAt } from './shape.ts';
 import type { Reveal } from './types.ts';
 
@@ -38,7 +38,7 @@ export function isShaped(p: FillPlace): boolean {
   return p.type.shape.kind !== 'rect' || r.exterior.kind !== 'straight' || r.interior.kind !== 'straight';
 }
 
-interface Profile {
+export interface Profile {
   readonly outline: Vec2[];
   readonly delta: (v: number) => Delta;
   /** Hloubky, ve kterých se mění ostění (v ∈ [0, T]). */
@@ -46,7 +46,7 @@ interface Profile {
   readonly thickness: number;
 }
 
-function profileOf(p: FillPlace): Profile {
+export function profileOf(p: FillPlace): Profile {
   const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
   const T = p.thickness;
   const dExt = p.frameDepth;
@@ -71,7 +71,7 @@ function profileOf(p: FillPlace): Profile {
 }
 
 /** Vodorovný řez otvorem ve výšce z (nad spodkem otvoru): mnohoúhelník v (x, v), nebo null. */
-function sliceAt(pr: Profile, z: number): Vec2[] | null {
+export function sliceAt(pr: Profile, z: number): Vec2[] | null {
   const rows = pr.samples.map((v) => {
     const d = pr.delta(v);
     const r = rangeAt(pr.outline, Math.min(z - d.top, maxZ(pr.outline) - 0.01));
@@ -103,10 +103,9 @@ function sliceAt(pr: Profile, z: number): Vec2[] | null {
 const maxZ = (pts: readonly Vec2[]) => Math.max(...pts.map((p) => p.y));
 
 /** Výškové hranice pásů výřezu nad spodkem otvoru. */
-function bandLevels(p: FillPlace, pr: Profile): number[] {
+export function bandLevels(p: FillPlace, pr: Profile, curved = p.type.shape.kind !== 'rect'): number[] {
   const H = p.height;
   const zs = [0, H];
-  const curved = p.type.shape.kind !== 'rect';
   if (curved) {
     const from = p.type.shape.kind === 'round' ? 0 : Math.max(0, H - p.width);
     for (let i = 1; i < ARC_BANDS; i++) zs.push(from + ((H - from) * i) / ARC_BANDS);
@@ -125,25 +124,24 @@ export interface FillCutter {
   readonly top: number;
 }
 
-/** Svislé hranoly výřezu (3D, řez): po pásech, každý s půdorysem řezu ve středu pásu. */
-export function fillCutters(model: Model, o: Opening): FillCutter[] | null {
-  const p = fillPlace(model, o);
-  if (!p || !isShaped(p)) return null;
-  const pr = profileOf(p);
-  const zs = bandLevels(p, pr);
+/** Hranoly výřezu po pásech `zs`, každý s půdorysem řezu ve středu pásu. */
+export function bandCutters(p: FillPlace, pr: Profile, zs: readonly number[]): FillCutter[] {
   const out: FillCutter[] = [];
   for (let i = 0; i + 1 < zs.length; i++) {
     const a = zs[i] as number;
     const b = zs[i + 1] as number;
     const poly = sliceAt(pr, (a + b) / 2);
-    if (poly)
-      out.push({
-        footprint: poly.map((q) => planPoint(p, q.x, q.y)),
-        bottom: p.bottom + a,
-        top: p.bottom + b,
-      });
+    if (poly) out.push({ footprint: planRing(p, poly), bottom: p.bottom + a, top: p.bottom + b });
   }
   return out;
+}
+
+/** Svislé hranoly výřezu (řez): po pásech, oblouk a šikmé nadpraží schodovitě (3D viz cut-3d.ts). */
+export function fillCutters(model: Model, o: Opening): FillCutter[] | null {
+  const p = fillPlace(model, o);
+  if (!p || !isShaped(p)) return null;
+  const pr = profileOf(p);
+  return bandCutters(p, pr, bandLevels(p, pr));
 }
 
 /** Půdorys výřezu v rovině řezu (výška nad ±0,000) v (x, v), nebo null (obdélník bez ostění / mimo). */

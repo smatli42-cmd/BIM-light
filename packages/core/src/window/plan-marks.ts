@@ -4,7 +4,7 @@ import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { hasSash, slides } from '../panel-grid/types.ts';
 import type { Detail } from '../style/types.ts';
 import type { ShapedPanel } from './outline.ts';
-import { planPoint, type FillPlace } from './place.ts';
+import { bodyPoint, type FillPlace } from './place.ts';
 
 export type XV = readonly [number, number];
 
@@ -23,7 +23,7 @@ export const line = (
   closed = false,
 ): Primitive => ({
   kind: 'line',
-  points: pts.map(([x, v]) => planPoint(c.p, x, v)),
+  points: pts.map(([x, v]) => bodyPoint(c.p, x, v)),
   closed,
   stroke,
   source: { elementId: c.id, role },

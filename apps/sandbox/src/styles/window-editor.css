@@ -22,8 +22,10 @@
   gap: 0.2rem;
 }
 .we-seg button.active,
-.we-done {
+.panel .we-bar button.we-done,
+.panel .we-bar button.we-done:hover:not(:disabled) {
   background: var(--accent);
+  border-color: var(--accent);
   color: var(--accent-ink);
 }
 .we-body {

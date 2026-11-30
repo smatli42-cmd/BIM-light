@@ -36,12 +36,27 @@ test.describe('okna a dveře v sandboxu', () => {
     await page.keyboard.press('Escape');
     await clickAt(page, 2000, 0);
     await expect(page.getByTestId('sel-window')).toBeVisible();
+    // Připomínka uživatele 2026-11-30 (okna 4): nadpis info boxu je Okno, ne Otvor.
+    await expect(page.getByTestId('infobox-title')).toHaveText('Okno');
+    await expect(page.getByTestId('opening-title')).toHaveText('Okno');
     await page.getByTestId('window-flip-hand').click();
     expect(Object.values((await model(page)).openings)[0]!.fill?.mirror).toBe(true);
     await page.getByTestId('window-tab-type').click();
     await expect(page.getByTestId('window-grid-text')).toHaveText('1 pole: otvíravě-sklopné');
     await page.getByTestId('window-edit').click();
     await expect(page.getByTestId('window-editor')).toBeVisible();
+    // Připomínka uživatele 2026-11-30 (okna 1 C): Hotovo je čitelné – barva výběru jako Pohled, bílé písmo.
+    const done = page.getByTestId('window-editor-done');
+    const look = await done.evaluate((el) => {
+      const c = getComputedStyle(el);
+      return { bg: c.backgroundColor, fg: c.color };
+    });
+    const active = await page
+      .locator('.we-seg button.active')
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(look.bg).toBe(active);
+    expect(look.fg).toBe('rgb(255, 255, 255)');
     await page.getByTestId('we-tool-cols').click();
     await page.getByTestId('window-panel-root').click();
     await expect.poll(async () => Object.values((await model(page)).windowTypes)[0]!.grid.kind).toBe('split');

@@ -3,7 +3,7 @@
 // vrstev) a s vyříznutými otvory a nikami. Půdorys vrstvy po napojení dává jádro (wallGeometry), tady se jen
 // přidá výška. Jádro se jen čte (pravidla 3D proudu).
 import {
-  openingCutters,
+  openingCuts3d,
   openingFootprint,
   openingsOf,
   wallGeometryBands,
@@ -12,6 +12,7 @@ import {
   type Id,
   type Model,
   type Wall,
+  type WallFiller,
   type WallGeometry,
 } from '@bim-light/core';
 import { sliceLayer, type Cutter, type Slab } from './slice.ts';
@@ -38,10 +39,45 @@ export interface Solid {
   readonly mesh?: readonly number[];
   /** Hrany obecného tělesa jako úsečky [x, y, z, x, y, z, …] v mm. */
   readonly edges?: readonly number[];
+  /** Skryje hrany prvku v bodech, kde vrací true (kouty otvoru s obloukem vyplněné výplní). */
+  readonly edgeMask?: (q: readonly [number, number, number]) => boolean;
 }
 
-function cuttersOf(model: Model, wall: Wall): Cutter[] {
-  return openingsOf(model, wall.id).flatMap((o) => openingCutters(model, o, wall));
+function cutsOf(model: Model, wall: Wall) {
+  const cuts = openingsOf(model, wall.id).map((o) => openingCuts3d(model, o, wall));
+  const masks = cuts.flatMap((c) => (c.edgeMask ? [c.edgeMask] : []));
+  const edgeMask = masks.length
+    ? (q: readonly [number, number, number]) => masks.some((m) => m(q))
+    : undefined;
+  return { cutters: cuts.flatMap((c) => c.cutters), fillers: cuts.flatMap((c) => c.fillers), edgeMask };
+}
+
+/** Kouty otvoru s obloukem / kruhem vrácené z materiálu vrstvy (hladký líc, window/cut-3d.ts v jádře). */
+function fillerSolids(
+  model: Model,
+  wall: Wall,
+  g: WallGeometry,
+  fillers: readonly WallFiller[],
+  edgeMask?: Solid['edgeMask'],
+): Solid[] {
+  return fillers.flatMap((f, i) => {
+    const layer = g.layers[f.layer];
+    if (!layer) return [];
+    const materialId = layer.span.layer.materialId ?? null;
+    const mat = materialId ? model.materials[materialId] : undefined;
+    return [
+      {
+        elementId: wall.id,
+        materialId,
+        color: mat?.color ?? FALLBACK_COLOR,
+        opacity: materialOpacity(mat),
+        slabs: [],
+        mesh: f.mesh,
+        edges: f.edges,
+        ...(i === 0 && edgeMask ? { edgeMask } : {}),
+      },
+    ];
+  });
 }
 
 /**
@@ -100,6 +136,11 @@ function bandSolids(model: Model, wall: Wall, b: Band, cutters: readonly Cutter[
  */
 export function wallSolids(model: Model, wall: Wall): Solid[] {
   // Rovina řezu pod vším: otvory půdorys nepřeruší, vyřízne je až sliceLayer po výšce.
-  const cutters = cuttersOf(model, wall);
-  return wallGeometryBands(model, wall).flatMap((b) => bandSolids(model, wall, b, cutters));
+  const { cutters, fillers, edgeMask } = cutsOf(model, wall);
+  const bands = wallGeometryBands(model, wall);
+  const first = bands[0]?.geometry;
+  return [
+    ...bands.flatMap((b) => bandSolids(model, wall, b, cutters)),
+    ...(first ? fillerSolids(model, wall, first, fillers, edgeMask) : []),
+  ];
 }

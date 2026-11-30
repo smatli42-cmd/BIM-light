@@ -100,11 +100,10 @@ function baseCard(i: ElementInfo): Card {
   if (i.kind === 'beam') return beamCard(i);
   if (i.kind === 'electro') return electroCard(i);
   if (i.kind === 'slabOpening') return slabOpeningCard(i);
-  const niche = i.openingKind === 'niche';
   return {
     icon: 'opening',
-    title: niche ? 'Nika' : 'Otvor',
-    sub: `${niche ? 'Nika' : 'Otvor'} · ${i.storeyName}`,
+    title: i.name,
+    sub: `${i.name} · ${i.storeyName}`,
     head: `${Math.round(i.width)} × ${mm(i.height)}`,
     note: 'šířka × výška',
     rows: [

@@ -3,20 +3,14 @@
 // klín šikmého ostění). Počítá se v rovině (x, v) a převede do půdorysu (základ 4).
 import pc from 'polygon-clipping';
 import type { Vec2 } from '../geometry/index.ts';
-import { halfPlane, type HalfPlane } from '../junction/half-plane.ts';
 import { frameLayers } from '../junction/frame.ts';
 import type { Gap } from '../junction/types.ts';
 import type { Model } from '../model/types.ts';
-import { stationAt } from '../opening/along.ts';
+import { jambHalfPlane } from '../opening/jamb-map.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { fillPlanSlice } from './cut.ts';
-import { planPoint, sOfX } from './place.ts';
-
-function across(wall: Wall, s: number, dir: -1 | 1): HalfPlane {
-  const st = stationAt(wall.path, s);
-  return halfPlane(st.point, st.normal, { x: st.tangent.x * dir, y: st.tangent.y * dir });
-}
+import { planRing, sOfX } from './place.ts';
 
 /** Mezery od výplně s tvarem / ostěním v rovině řezu `level` (nad ±0,000), nebo null = běžný otvor. */
 export function shapedFillGaps(model: Model, wall: Wall, o: Opening, level: number): Gap[] | null {
@@ -29,7 +23,8 @@ export function shapedFillGaps(model: Model, wall: Wall, o: Opening, level: numb
   const [s0, s1] = sa < sb ? [sa, sb] : [sb, sa];
   const x0 = Math.min(...xs);
   const x1 = Math.max(...xs);
-  const keep = [[across(wall, s0, -1)], [across(wall, s0, 1), across(wall, s1, 1)]];
+  const jp = (s: number, dir: -1 | 1) => jambHalfPlane(wall.path, o, s, dir);
+  const keep = [[jp(s0, -1)], [jp(s0, 1), jp(s1, 1)]];
   return frameLayers(model, wall).map((l) => {
     const va = (l.lo - p.vExt) * p.inward;
     const vb = (l.hi - p.vExt) * p.inward;
@@ -42,7 +37,12 @@ export function shapedFillGaps(model: Model, wall: Wall, o: Opening, level: numb
     const ring = (pts: readonly Vec2[]) => pts.map((q) => [q.x, q.y] as [number, number]);
     const pieces = pc.difference([ring(band)], [ring(poly)]);
     // Jen vnější obrysy (bez uzavíracího bodu); díra by znamenala otvor, který stěnu nepřeruší celou.
-    const extras = pieces.map(([outer]) => (outer ?? []).slice(0, -1).map(([x, y]) => planPoint(p, x, y)));
+    const extras = pieces.map(([outer]) =>
+      planRing(
+        p,
+        (outer ?? []).slice(0, -1).map(([x, y]) => ({ x, y })),
+      ),
+    );
     return extras.length ? { layer: l.index, keep, extras } : { layer: l.index, keep };
   });
 }

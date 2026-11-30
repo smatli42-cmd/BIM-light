@@ -15,3 +15,5 @@ export * from './warnings.ts';
 export * from './pick.ts';
 export * from './footprint.ts';
 export * from './cutters.ts';
+export * from './jamb-map.ts';
+export * from './name.ts';

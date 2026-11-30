@@ -35,18 +35,15 @@ export function viewedType(
   };
 }
 
-/** Spodní spára: dveře a okna do podlahy bez prahu mají rám na podlaze. */
-const bottomJoint = (v: ViewedType): number => (v.type.kind === 'door' ? 0 : v.type.joint);
-
 /** Obrys stavebního otvoru. */
 export const openingShape = (v: ViewedType): Vec2[] =>
   shapeOutline(v.shape, { x0: 0, z0: 0, x1: v.width, z1: v.height });
 
-/** Vnější obrys rámu (otvor zmenšený o připojovací spáru). */
-export function frameOuter(v: ViewedType): Vec2[] {
-  const j = v.type.joint;
-  return shapeOutline(v.shape, { x0: j, z0: bottomJoint(v), x1: v.width - j, z1: v.height - j });
-}
+/**
+ * Vnější obrys rámu = obrys otvoru: rám se kreslí přímo na ostění bez připojovací spáry (pokyn uživatele
+ * 2026-11-30 – spára se do výkresu nedává). Spára typu zůstává údajem pro rozměr rámu ve výpisu.
+ */
+export const frameOuter = (v: ViewedType): Vec2[] => openingShape(v);
 
 /** Má rám spodní příčku? U dveří ne (práh je zvlášť). */
 export const hasBottomFrame = (v: ViewedType): boolean => v.type.kind !== 'door';

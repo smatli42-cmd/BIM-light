@@ -4,7 +4,7 @@
 // vidět ve stavovém řádku. Jen stav rozhraní – model se nemění. Stejný mechanismus používají nástroje, které
 // čekají klik na prvek (Trám – pásek, kleština, výměna, sloupek; připomínka uživatele 2026-11-29: sloupek pod
 // vaznicí v půdorysu): jen jednotlivé prvky, klik použije zvýrazněného kandidáta.
-import { BEAM_ROLE_NAMES, leafMembers, topGroupOf, type Id, type Model } from '@bim-light/core';
+import { BEAM_ROLE_NAMES, leafMembers, openingName, topGroupOf, type Id, type Model } from '@bim-light/core';
 import { groupUi, selectedIds, selectIds } from './groups.ts';
 import type { Session } from './session.ts';
 
@@ -54,7 +54,8 @@ export function candidateLabel(m: Model, c: Candidate): string {
   if (el?.category === 'beam' && 'role' in el)
     return `Trám – ${(BEAM_ROLE_NAMES[el.role as keyof typeof BEAM_ROLE_NAMES] ?? el.role).toLowerCase()}`;
   if (el) return CATEGORY[el.category] ?? el.category;
-  if (m.openings[c.id]) return 'Otvor';
+  const o = m.openings[c.id];
+  if (o) return openingName(m, o);
   if (m.rooms[c.id]) return 'Místnost';
   return 'Prvek';
 }

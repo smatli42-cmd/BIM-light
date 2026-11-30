@@ -1,9 +1,9 @@
 // Kde okno / dveře leží ve stěně (počítá se z modelu, základ 4): rovina pohledu ze strany otvírání
 // (x zleva doprava), hloubka od vnějšího líce (v) a výška nad ±0,000. Při změně tloušťky stěny se poloha
 // rámu přepočítá podle osazení.
-import type { Vec2 } from '../geometry/index.ts';
+import { add, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { pointAtStation } from '../opening/along.ts';
+import { arcStep, densifyRing, jambPoint } from '../opening/jamb-map.ts';
 import { openingLevels, openingSpan } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { getWall, wallSection } from '../wall/queries.ts';
@@ -93,12 +93,36 @@ export function fillPlace(model: Model, o: Opening): FillPlace | null {
 /** Délka po stěně pro x v rovině pohledu. */
 export const sOfX = (p: FillPlace, x: number): number => (p.xAlongS ? p.s0 + x : p.s1 - x);
 
-/** Bod v půdorysu: x v rovině pohledu, v = hloubka od vnějšího líce. */
+/** Bod výřezu v půdorysu: x v rovině pohledu, v = hloubka od vnějšího líce (líce sledují oblouk). */
 export const planPoint = (p: FillPlace, x: number, v: number): Vec2 =>
-  pointAtStation(p.wall.path, sOfX(p, x), p.vExt + p.inward * v);
+  jambPoint(p.wall.path, p.opening, sOfX(p, x), p.vExt + p.inward * v);
 
-/** Bod ve 3D (mm): x, hloubka v od vnějšího líce, výška z nad spodkem otvoru. */
+/** Obrys výřezu v (x, v) převedený do půdorysu, u oblouku zhuštěný, aby nenechal ve stěně zuby. */
+export const planRing = (p: FillPlace, poly: readonly Vec2[]): Vec2[] =>
+  densifyRing(
+    poly,
+    arcStep(p.wall.path),
+    (q) => q.x,
+    (a, b, t) => ({
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+    }),
+  ).map((q) => planPoint(p, q.x, q.y));
+
+/**
+ * Bod těla okna (Archicad: okno v oblouku je rovné): v každé hloubce v úsečka mezi oběma ostěními,
+ * x úměrně po ní – boky rámu tak leží přesně na ostění i v obloukové stěně (připomínka uživatele
+ * 2026-11-30: značka nedosedala). U přímé stěny totéž co planPoint.
+ */
+export function bodyPoint(p: FillPlace, x: number, v: number): Vec2 {
+  if (p.wall.path.kind !== 'arc' || Math.abs(p.wall.path.bulge) < 1e-9) return planPoint(p, x, v);
+  const a = planPoint(p, 0, v);
+  const b = planPoint(p, p.width, v);
+  return add(a, mul(sub(b, a), x / p.width));
+}
+
+/** Bod těla okna ve 3D (mm): x, hloubka v od vnějšího líce, výška z nad spodkem otvoru. */
 export function worldPoint(p: FillPlace, x: number, v: number, z: number): [number, number, number] {
-  const q = planPoint(p, x, v);
+  const q = bodyPoint(p, x, v);
   return [q.x, q.y, p.bottom + z];
 }

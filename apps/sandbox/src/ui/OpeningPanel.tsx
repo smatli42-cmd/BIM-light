@@ -1,6 +1,6 @@
 // Panel otvoru (plán stěn Z4): rozměry nového otvoru (nástroj Otvor) a vlastnosti vybraných otvorů.
 // Pole vznikají z popisu parametrů příkazu (základ 15b); změna jde přes příkaz jádra (základ 6).
-import { openingWarnings, type JsonSchema } from '@bim-light/core';
+import { openingsTitle, openingWarnings, type JsonSchema, type Opening } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import type { OpeningDefaults } from '../session/opening-defaults.ts';
 import { SchemaForm } from './SchemaForm.tsx';
@@ -78,6 +78,51 @@ function NewOpening({ s }: { s: Session }) {
   );
 }
 
+/** Podlaha v otvoru až k podlaze (opening.setFloorSplit). */
+function FloorSplit({ s, ops }: { s: Session; ops: readonly Opening[] }) {
+  const first = ops[0];
+  if (!first || first.kind !== 'through' || first.sill > 1) return null;
+  const ids = ops.map((o) => o.id);
+  return (
+    <label>
+      Podlaha v otvoru
+      <select
+        data-testid="opening-floor-split"
+        value={first.floorSplit ?? 'split'}
+        onChange={(e) => s.run('opening.setFloorSplit', { openingIds: ids, split: e.currentTarget.value })}
+      >
+        {FLOOR_LABELS.map(([v, label]) => (
+          <option key={v} value={v}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Ostění v obloukové stěně (základ 23): radiálně, nebo rovnoběžně s osou otvoru (opening.update jambs). */
+function ArcJambs({ s, ops }: { s: Session; ops: readonly Opening[] }) {
+  const first = ops[0];
+  const host = first && s.model.elements[first.hostId];
+  if (!first || host?.category !== 'wall' || !('path' in host) || host.path.kind !== 'arc') return null;
+  return (
+    <label>
+      Ostění v oblouku
+      <select
+        data-testid="opening-jambs"
+        value={first.jambs ?? 'radial'}
+        onChange={(e) =>
+          s.run('opening.update', { openingIds: ops.map((o) => o.id), jambs: e.currentTarget.value })
+        }
+      >
+        <option value="radial">radiálně (kolmo k oblouku)</option>
+        <option value="parallel">rovnoběžně s osou otvoru</option>
+      </select>
+    </label>
+  );
+}
+
 function SelectedOpenings({ s }: { s: Session }) {
   const ops = s.selection.openings.map((id) => s.model.openings[id]).filter((o) => !!o);
   const first = ops[0];
@@ -89,7 +134,9 @@ function SelectedOpenings({ s }: { s: Session }) {
   return (
     <section data-testid="sel-openings">
       {windowInfo}
-      <h2>{windowInfo ? 'Otvor' : `Vybrané otvory (${ops.length})`}</h2>
+      <h2 data-testid="opening-title">
+        {windowInfo ? openingsTitle(s.model, ops) : `${openingsTitle(s.model, ops)} (${ops.length})`}
+      </h2>
       {windowInfo ? null : (
         <SchemaForm
           fields={fieldsOf(s, 'opening.update', [...SIZE, 'status'], first.kind === 'niche')}
@@ -99,24 +146,8 @@ function SelectedOpenings({ s }: { s: Session }) {
           onChange={(k, v) => s.run('opening.update', { openingIds: ids, [k]: v })}
         />
       )}
-      {first.kind === 'through' && first.sill <= 1 && (
-        <label>
-          Podlaha v otvoru
-          <select
-            data-testid="opening-floor-split"
-            value={first.floorSplit ?? 'split'}
-            onChange={(e) =>
-              s.run('opening.setFloorSplit', { openingIds: ids, split: e.currentTarget.value })
-            }
-          >
-            {FLOOR_LABELS.map(([v, label]) => (
-              <option key={v} value={v}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      <FloorSplit s={s} ops={ops} />
+      <ArcJambs s={s} ops={ops} />
       {warnings.map((w) => (
         <p class="warn" key={w}>
           {w}

@@ -29,6 +29,7 @@ import { beam3DEscape } from './beam-3d.ts';
 import { tab3D } from './tab-3d.ts';
 import { editKey } from '../interaction/keyboard.ts';
 import './view3d.css';
+import { selected3dIds } from './selection-3d.ts';
 
 /** Horní řádek 3D okna: záložky pohledů a vpravo Zobrazit vše / výběr ve 3D a Zavřít (dřív samostatná hlavička;
  *  připomínka uživatele 2026-11-30 – méně řádků nad 3D modelem). Název („3D · Celý model“) je štítek v rohu. */
@@ -188,7 +189,7 @@ export function View3DWindow({ s }: { s: Session }) {
   useEffect(() => viewer?.setBox(v.sectionBox), [viewer, v.sectionBox]);
   useEffect(() => viewer?.fit(), [viewer, st.fit]);
   usePickable(viewer, st.reveal ? v.hiddenElements : null);
-  const picked = [...s.selection.walls, ...s.selection.slabs, ...s.selection.roofs, ...s.selection.beams];
+  const picked = selected3dIds(s.selection);
   useEffect(() => viewer?.setSelection(picked), [viewer, solids, picked.join(',')]);
   const cam = useCameraUi(s, viewer);
   const hover = useHover3D(s, viewer);

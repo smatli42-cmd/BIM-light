@@ -19,7 +19,7 @@ import {
 } from 'three';
 import { mixColor, type RenderMode3d } from '@bim-light/core';
 import type { MultiPolygon, Ring } from 'polygon-clipping';
-import { boxed, elementEdges } from './element-edges.ts';
+import { boxed, elementEdges, maskSegments } from './element-edges.ts';
 import type { Slab } from './slice.ts';
 import { sketchSegments } from './sketch.ts';
 import type { Solid } from './solids.ts';
@@ -134,7 +134,8 @@ function edgesOf(solids: readonly Solid[], sketch: boolean): Map<string, number[
   for (const [id, slabs] of byId) {
     const others = all.filter((o) => o.id !== id).map((o) => o.b);
     const own = solids.filter((s) => s.elementId === id).flatMap((s) => s.edges ?? []);
-    const segs = [...elementEdges(slabs, others), ...own];
+    const masks = solids.filter((s) => s.elementId === id).flatMap((s) => (s.edgeMask ? [s.edgeMask] : []));
+    const segs = [...maskSegments(elementEdges(slabs, others), masks), ...own];
     out.set(
       id,
       (sketch ? sketchSegments(segs) : segs).map((v) => v * MM),

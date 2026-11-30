@@ -5,6 +5,7 @@ import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putOpenings } from '../../model/update.ts';
 import { lengthAt } from '../../opening/along.ts';
+import { JAMB_MODES, type JambMode } from '../../opening/jamb-map.ts';
 import { DEFAULT_OPENING, type Opening, type OpeningKind, type OpeningSide } from '../../opening/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -20,6 +21,7 @@ export interface OpeningSize {
   side?: OpeningSide;
   status?: Status;
   discipline?: string;
+  jambs?: JambMode;
 }
 
 export const OPENING_SIZE_PROPS: Record<string, JsonSchema> = {
@@ -31,6 +33,7 @@ export const OPENING_SIZE_PROPS: Record<string, JsonSchema> = {
   side: S.enumOf(['ref', 'opp'], 'strana niky: referenční, nebo protilehlý líc'),
   status: S.enumOf(STATUSES, 'stav'),
   discipline: { type: 'string' },
+  jambs: S.enumOf(JAMB_MODES, 'ostění v obloukové stěně: radiálně (kolmo k oblouku), nebo rovnoběžně s osou'),
 };
 
 export interface OpeningCreateParams extends OpeningSize {
@@ -78,6 +81,7 @@ export const openingCreate = defineCommand<OpeningCreateParams>({
       depth: p.depth ?? DEFAULT_OPENING.depth,
       side: p.side ?? 'ref',
       profile: { kind: 'rect' },
+      ...(p.jambs === 'parallel' ? { jambs: p.jambs } : {}),
     };
     return { model: assertOpenings(putOpenings(model, [opening]), [opening.id]), created: [opening.id] };
   },

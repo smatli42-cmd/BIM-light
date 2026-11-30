@@ -4,6 +4,7 @@ import {
   connectionsOf,
   endToType,
   findWall,
+  openingsTitle,
   type Id,
   type PathEnd,
   sidesFor,
@@ -162,7 +163,9 @@ export function openingMenu(s: Session, openingId: Id, at: Vec2) {
     label,
     action: () => s.setTool(tool),
   });
-  open(s, ids.length > 1 ? `Otvor (${ids.length} vybraných)` : 'Otvor', at, [
+  const ops = ids.map((id) => s.model.openings[id]).filter((o) => !!o);
+  const name = openingsTitle(s.model, ops);
+  open(s, ids.length > 1 ? `${name} (${ids.length} vybraných)` : name, at, [
     cmd('Přesunout (M)', 'move'),
     cmd('Kopírovat (K)', 'copy'),
     cmd('Zrcadlit (F)', 'mirror'),

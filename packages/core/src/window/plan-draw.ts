@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { shapedGrid, viewedType } from './outline.ts';
-import { fillPlace, planPoint } from './place.ts';
+import { bodyPoint, fillPlace } from './place.ts';
 import { box, line, panelMarks, type Ctx } from './plan-marks.ts';
 import { stationAt } from '../opening/along.ts';
 import { cutRelation } from '../opening/geometry.ts';
@@ -55,7 +55,7 @@ function label(c: Ctx, scale: number, sizes: PaperSizes, color: string): Primiti
   if (p.type.kind === 'window' && p.opening.sill > 0) lines.push(`P ${Math.round(p.opening.sill)}`);
   return lines.map((text, i) => ({
     kind: 'text' as const,
-    at: planPoint(p, p.width / 2, -gap - i * h * 1.4 * scale),
+    at: bodyPoint(p, p.width / 2, -gap - i * h * 1.4 * scale),
     text,
     heightMm: h,
     angle: ang,
@@ -84,7 +84,8 @@ export function drawFillPlan(model: Model, o: Opening, g: ResolvedEffect, opt: F
     thin: { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType },
   };
   const t = p.type;
-  const j = t.joint;
+  // Rám dosedá přímo na ostění, spára se nekreslí (pokyn uživatele 2026-11-30).
+  const j = 0;
   const fw = t.frame.width;
   const d0 = p.frameDepth;
   const d1 = d0 + t.frame.depth;
