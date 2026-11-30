@@ -1,9 +1,10 @@
 // Odkazová čára razítka místnosti (pokyn uživatele 2026-11-30; Revit Room Tag – Leader, Attached / Free
-// End, Elbow; Archicad Zone Stamp s odkazem). Pravidla v jádře, platí pro myš i AI: čára začíná na okraji
-// razítka v nejbližším bodě (střed strany nebo roh, nikdy přes text), lomí se v uložených bodech a končí
-// v místnosti (výchozí bod uvnitř). Bod lomu, který leží v přímce se sousedy, se zruší (Revit: srovnaný lom
-// zmizí).
-import { dist, type Vec2 } from '../geometry/index.ts';
+// End, Elbow; Archicad Zone Stamp s odkazem). Pravidla v jádře, platí pro myš i AI: čára míří na střed
+// celého bloku razítka (připomínka uživatele 2026-11-30) a začíná na jeho okraji (nikdy přes text); blok
+// se počítá z řádků podle stylu, takže se čára po změně obsahu razítka přepočítá sama. Lomí se v uložených
+// bodech a končí v místnosti (výchozí bod uvnitř). Bod lomu v přímce se sousedy se zruší (Revit: srovnaný
+// lom zmizí).
+import type { Vec2 } from '../geometry/index.ts';
 import type { Room, RoomTagLeader } from './types.ts';
 
 /** Mezera mezi textem razítka a začátkem čáry na papíře (mm). */
@@ -21,20 +22,32 @@ export interface StampBox {
   readonly halfH: number;
 }
 
-/** Začátek čáry: nejbližší ze středů stran a rohů obdélníku razítka (s mezerou) k dalšímu bodu. */
-export function leaderStart(box: StampBox, toward: Vec2, gap: number): Vec2 {
-  const w = box.halfW + gap;
-  const h = box.halfH + gap;
-  const cand: Vec2[] = [];
-  for (const sx of [-1, 0, 1])
-    for (const sy of [-1, 0, 1]) if (sx || sy) cand.push({ x: box.c.x + sx * w, y: box.c.y + sy * h });
-  return cand.reduce((a, b) => (dist(b, toward) < dist(a, toward) ? b : a));
+/** Bod na okraji obdélníku (s mezerou) na spojnici středu a bodu `toward`; bod uvnitř = střed. */
+function edgeToward(box: StampBox, toward: Vec2, gap: number): Vec2 {
+  const d = { x: toward.x - box.c.x, y: toward.y - box.c.y };
+  const k = Math.min(
+    d.x ? (box.halfW + gap) / Math.abs(d.x) : Infinity,
+    d.y ? (box.halfH + gap) / Math.abs(d.y) : Infinity,
+  );
+  return k >= 1 ? box.c : { x: box.c.x + d.x * k, y: box.c.y + d.y * k };
+}
+
+/**
+ * Začátek čáry na okraji razítka, čára míří na střed bloku. Rovná: na spojnici středu a konce. Lomená
+ * (Revit: rameno k boku popisky): když je první lom vedle bloku, začíná na boku ve výšce středu bloku,
+ * jinak (lom nad / pod blokem) na spojnici se středem.
+ */
+export function leaderStart(box: StampBox, toward: Vec2, gap: number, elbow = false): Vec2 {
+  const dx = toward.x - box.c.x;
+  if (elbow && Math.abs(dx) > box.halfW + gap)
+    return { x: box.c.x + Math.sign(dx) * (box.halfW + gap), y: box.c.y };
+  return edgeToward(box, toward, gap);
 }
 
 /** Celá čára: začátek na razítku, body lomu, konec. */
 export function leaderPath(r: Room, l: RoomTagLeader, box: StampBox, gap: number): Vec2[] {
   const end = leaderEnd(r, l);
-  const start = leaderStart(box, l.elbows[0] ?? end, gap);
+  const start = leaderStart(box, l.elbows[0] ?? end, gap, l.elbows.length > 0);
   return [start, ...l.elbows, end];
 }
 

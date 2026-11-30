@@ -29,11 +29,12 @@ const line = (ps: Primitive[]) => {
 const room = (f: Fixture, id: string) => f.model.rooms[id];
 
 describe('pokyn uživatele 2026-11-30 / popiska místnosti: odkazová čára', () => {
-  it('začátek na okraji razítka – nejbližší střed strany nebo roh, ne přes text', () => {
+  it('začátek na okraji razítka na spojnici se středem bloku, ne přes text', () => {
     const box = { c: vec(0, 0), halfW: 100, halfH: 50 };
     expect(leaderStart(box, vec(1000, 0), 0)).toEqual(vec(100, 0));
-    expect(leaderStart(box, vec(1000, -900), 0)).toEqual(vec(100, -50));
+    expect(leaderStart(box, vec(1000, -1000), 0)).toEqual(vec(50, -50));
     expect(leaderStart(box, vec(0, 800), 10)).toEqual(vec(0, 60));
+    expect(leaderStart(box, vec(1000, -900), 0, true)).toEqual(vec(100, 0));
   });
 
   it('lom v přímce se sousedy se zruší (Revit: srovnaný lom zmizí)', () => {

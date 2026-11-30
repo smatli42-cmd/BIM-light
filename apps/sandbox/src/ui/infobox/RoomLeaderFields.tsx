@@ -1,9 +1,26 @@
 // Info box místnosti – odkazová čára razítka (pokyn uživatele 2026-11-30; Revit Room Tag – Leader):
 // zapnout / vypnout, zakončení, rovná čára bez lomů, konec zpět do bodu místnosti. Body se táhnou úchyty.
-import { LEADER_END_MARKS, type LeaderEndMark, type Room } from '@bim-light/core';
+import { LEADER_END_MARKS, type LeaderEndMark, type Room, type RoomTagLeader } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
 const MARKS: Record<LeaderEndMark, string> = { dot: 'Tečka', arrow: 'Šipka', none: 'Bez zakončení' };
+
+function LeaderButtons({ l, set }: { l: RoomTagLeader; set: (p: Record<string, unknown>) => void }) {
+  return (
+    <div class="row-buttons">
+      {l.elbows.length > 0 && (
+        <button data-testid="room-leader-straight" onClick={() => set({ elbows: [] })}>
+          Rovná čára (bez lomů)
+        </button>
+      )}
+      {l.end && (
+        <button data-testid="room-leader-attach" onClick={() => set({ end: null })}>
+          Konec do bodu místnosti
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function RoomLeaderFields({ s, r }: { s: Session; r: Room }) {
   const l = r.tagLeader;
@@ -41,18 +58,7 @@ export function RoomLeaderFields({ s, r }: { s: Session; r: Room }) {
           <p class="muted">
             Táhni čtvereček (konec, lom); kolečko v půlce úseku přidá lom, pravý klik na lom ho odebere.
           </p>
-          <div class="row-buttons">
-            {l.elbows.length > 0 && (
-              <button data-testid="room-leader-straight" onClick={() => set({ elbows: [] })}>
-                Rovná čára (bez lomů)
-              </button>
-            )}
-            {l.end && (
-              <button data-testid="room-leader-attach" onClick={() => set({ end: null })}>
-                Konec do bodu místnosti
-              </button>
-            )}
-          </div>
+          <LeaderButtons l={l} set={set} />
         </>
       )}
     </div>

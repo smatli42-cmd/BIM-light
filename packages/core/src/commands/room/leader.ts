@@ -61,7 +61,7 @@ export const roomSetTagLeader = defineCommand<SetParams>({
     'Odkazová čára od razítka místnosti do místnosti (malá místnost s popiskou vedle): on = zapnout / ' +
     'vypnout, elbows = body lomu od razítka ke konci (prázdné = rovná), end = konec čáry (null = bod uvnitř ' +
     'místnosti), endMark = zakončení (none / dot / arrow, výchozí tečka). Začátek se počítá na okraji ' +
-    'razítka (nejbližší strana nebo roh). Razítko se posouvá přes room.update stampAt; posun mimo obrys ' +
+    'razítka a míří na střed bloku razítka (lomená: na bok ve výšce středu). Razítko se posouvá přes room.update stampAt; posun mimo obrys ' +
     'čáru zapne sám. Lom v přímce se sousedy se zruší. Body viz room.tagLeaders.',
   group: 'Místnost',
   params: S.object({ roomIds: IDS, on: { type: 'boolean' }, elbows: POINTS, end: END, endMark: MARK }, [

@@ -11,8 +11,9 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 ### Odkazová čára popisky místnosti (pokyn uživatele 2026-11-30) – scéna `?ukazka=mistnost-odkaz`, komora ve 2.NP v `dum`
 
 - Data `Room.tagLeader` = body lomu, volitelný konec (bez něj = bod uvnitř, Revit Attached End), zakončení
-  (tečka / šipka / nic); migrace 59 → 60. Pravidla v jádře (`room/leader.ts`): začátek na okraji razítka
-  v nejbližším středu strany nebo rohu, lom v přímce se sousedy zmizí. Kresba perem z funkce grafiky
+  (tečka / šipka / nic); migrace 59 → 60. Pravidla v jádře (`room/leader.ts`): čára míří na střed celého
+  bloku razítka (podle počtu řádků stylu, připomínka uživatele 2026-11-30; lomená na bok ve výšce středu),
+  začíná na jeho okraji; lom v přímce se sousedy zmizí. Kresba perem z funkce grafiky
   (`room/draw-leader.ts`), položka stylu **Odkaz popisky místnosti** (`room.tagLeader`) ji hromadně skryje.
 - Příkazy `room.setTagLeader`, `room.moveTagLeaderPoint`, `room.addTagLeaderElbow`,
   `room.removeTagLeaderElbow`; `room.update stampAt` mimo obrys čáru zapne; dotaz `room.tagLeaders`; čára

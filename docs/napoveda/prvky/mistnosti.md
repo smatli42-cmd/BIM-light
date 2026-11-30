@@ -28,7 +28,8 @@ Když je místnost malá (WC, komora), dej razítko **vedle** a od něj vede **o
 
 - **Zapnutí:** posuň razítko mimo obrys místnosti – čára se zapne sama. Ručně ji zapneš nebo vypneš
   v info boxu místnosti přepínačem **Odkazová čára**.
-- Čára začíná na okraji razítka v nejbližším místě (střed strany nebo roh), nikdy přes text, a končí v bodě
+- Čára míří vždy na **střed celého razítka** (podle toho, kolik řádků razítko má) a začíná na jeho okraji,
+  nikdy přes text; lomená čára přijde na bok razítka ve výšce jeho středu. Končí v bodě
   uvnitř místnosti. Na konci je **tečka** (ISO 128-22: odkaz končící uvnitř předmětu), jde přepnout na
   **šipku** nebo **bez zakončení**.
 - **Lomená čára:** vyber místnost – na čáře se ukážou úchyty. Čtvereček na konci a na každém lomu jde

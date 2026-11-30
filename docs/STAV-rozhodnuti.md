@@ -10,7 +10,10 @@ oblastí jsou v jejich `docs/STAV-*.md`.
   ručně) – jen při posunu razítka, jiná úprava vypnutou čáru nezapne; zpět dovnitř ji nevypne. Body lomu
   a volný konec jsou v souřadnicích modelu (nepohnou se s razítkem, jako Revit Free End). Lom do 1 mm od
   přímky sousedů se zruší; v UI se při tažení do 6 px srovná do přímky (Revit: srovnaný lom zmizí). Začátek na
-  razítku = nejbližší z 8 bodů (středy stran, rohy) s mezerou 1 mm na papíře. Velikost tečky / šipky = velikost
+  razítku: čára míří na střed celého bloku razítka (připomínka uživatele 2026-11-30, výška bloku podle počtu
+  zobrazených řádků, nic se neukládá) – rovná čára na spojnici středu bloku a konce; lomená (Revit: rameno
+  k boku popisky) na levý / pravý bok ve výšce středu, když je první lom vedle bloku, jinak (lom nad / pod
+  blokem) na spojnici se středem; mezera 1 mm na papíře. Velikost tečky / šipky = velikost
   zakončení kót stylu. Odebrání lomu: pravý klik → Odebrat lom, Del při tažení, tlačítko Rovná čára.
 
 - **Spodní lišta v jednom řádku (připomínka uživatele 2026-11-30):** jako Revit (View Control Bar je jeden
