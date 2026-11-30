@@ -106,5 +106,13 @@ describe('AI scénář: okna a dveře', () => {
     expect(must(rows.find((r) => r.id === win))).toMatchObject({ name: 'Okno', jambs: 'parallel' });
     c.ai.call('opening.update', { openingIds: [win], jambs: 'radial' });
     expect(must(c.ai.call<{ jambs?: string }[]>('opening.list', {})[0]).jambs).toBeUndefined();
+    // Tvar parapetu v oblouku: výchozí podle stěny, vnější přepnout na rovný.
+    type Row = { id: string; sillShape?: { inner: string; outer: string } };
+    expect(must(c.ai.call<Row[]>('window.list', {})[0]).sillShape).toEqual({ inner: 'wall', outer: 'wall' });
+    c.ai.call('opening.setSillShape', { openingIds: [win], outer: 'straight' });
+    expect(must(c.ai.call<Row[]>('window.list', {})[0]).sillShape).toEqual({
+      inner: 'wall',
+      outer: 'straight',
+    });
   });
 });

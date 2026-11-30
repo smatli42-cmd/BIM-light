@@ -102,3 +102,23 @@ export function ring(
   mantle(inner, ib, ia, g);
   return { mesh: outward(g.mesh), edges: g.edges };
 }
+
+/**
+ * Pás v půdorysu mezi zadní a přední hranou (stejný počet bodů) vytažený svisle z0–z1 (parapet rovný
+ * i podle oblouku stěny). Body už jsou v souřadnicích modelu (mm), z nad ±0.
+ */
+export function band(back: readonly Vec2[], front: readonly Vec2[], z0: number, z1: number): SolidGeom {
+  const poly = [...back, ...[...front].reverse()];
+  const lift = (z: number): P3[] => poly.map((q) => [q.x, q.y, z]);
+  const [a, b] = [lift(z0), lift(z1)];
+  const m = poly.length;
+  const g: SolidGeom = { mesh: [], edges: [] };
+  for (let i = 0; i + 1 < back.length; i++) {
+    const q = [i, i + 1, m - 2 - i, m - 1 - i];
+    const [qa, qb] = [q.map((k) => at(a, k)), q.map((k) => at(b, k))] as [P3[], P3[]];
+    g.mesh.push(...at(qa, 0), ...at(qa, 2), ...at(qa, 1), ...at(qa, 0), ...at(qa, 3), ...at(qa, 2));
+    g.mesh.push(...at(qb, 0), ...at(qb, 1), ...at(qb, 2), ...at(qb, 0), ...at(qb, 2), ...at(qb, 3));
+  }
+  mantle(poly, a, b, g);
+  return { mesh: outward(g.mesh), edges: g.edges };
+}

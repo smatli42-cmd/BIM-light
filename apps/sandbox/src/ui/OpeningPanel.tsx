@@ -7,6 +7,7 @@ import { SchemaForm } from './SchemaForm.tsx';
 import { NewStatusField } from './infobox/NewStatus.tsx';
 import { OpeningHost, SlabHoleMethod } from './infobox/SlabOpeningInfo.tsx';
 import { WindowInfo } from './infobox/WindowInfo.tsx';
+import { ArcSills } from './infobox/ArcSills.tsx';
 
 const SIZE = ['width', 'height', 'sill', 'kind', 'depth', 'side'] as const;
 const LABELS: Record<string, string> = {
@@ -148,6 +149,7 @@ function SelectedOpenings({ s }: { s: Session }) {
       )}
       <FloorSplit s={s} ops={ops} />
       <ArcJambs s={s} ops={ops} />
+      <ArcSills s={s} ops={ops} />
       {warnings.map((w) => (
         <p class="warn" key={w}>
           {w}

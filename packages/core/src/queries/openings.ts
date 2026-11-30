@@ -8,6 +8,7 @@ import { openingName } from '../opening/name.ts';
 import { openingWarnings } from '../opening/warnings.ts';
 import { DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import { getWall } from '../wall/queries.ts';
+import { sillShapeOf } from '../window/sill.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -39,6 +40,10 @@ function summary(m: Model, o: Opening, cutPlane: number) {
             mark: m.windowTypes[o.fill.typeId]?.mark ?? '',
             openSide: o.fill.openSide,
             mirror: o.fill.mirror,
+            // Tvar parapetů v obloukové stěně (rovný / podle stěny).
+            ...(host.path.kind === 'arc'
+              ? { sillShape: { inner: sillShapeOf(o.fill, 'inner'), outer: sillShapeOf(o.fill, 'outer') } }
+              : {}),
           },
         }
       : {}),

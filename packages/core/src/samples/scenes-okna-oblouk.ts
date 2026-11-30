@@ -16,7 +16,9 @@ export const WINDOWS_ARC_SCENE: Sample = {
     'křídla, sklo). Info box nahoře píše Okno / Dveře / Otvor podle výběru. U otvoru v oblouku přepni ' +
     '„Ostění v oblouku“ radiálně ↔ rovnoběžně. Parapety (vnitřní deska i vnější plech) leží na ' +
     'spodním ostění, ne ve zdi; obloukový rám, křídlo i ostění nemají čáry mezi dílky oblouku, jen obrys, ' +
-    'a jsou hladce stínované.',
+    'a jsou hladce stínované. Tvar parapetu: druhé okno (dvoukřídlé) má rovné parapety (přesah od líce ' +
+    'v nejvzdálenějším bodě), ostatní (i stejné dvoukřídlé vpravo) podle stěny (soustředné s obloukem) – v info boxu okna „Vnitřní / ' +
+    'Vnější parapet“ rovný ↔ podle stěny.',
   build(c) {
     const type = c.type('Obvodová zateplená 465');
     const [arc] = c.run('wall.create', {
@@ -34,7 +36,9 @@ export const WINDOWS_ARC_SCENE: Sample = {
         placement: { ref: 'core', offset: 0 },
         reveals: { exterior: { kind: 'rebate', width: 60, depth: 80 } },
       });
-    put('okno-2k', 4800);
+    // Tvar parapetu: dvoukřídlé okno 4,8 m má rovné parapety, ostatní podle stěny (výchozí).
+    const [straight2] = put('okno-2k', 4800);
+    c.run('opening.setSillShape', { openingIds: [straight2], inner: 'straight', outer: 'straight' });
     put('dvere-1k', 7400);
     put('okno-oblouk', 9600);
     const [par] = put('okno-2k', 12000);

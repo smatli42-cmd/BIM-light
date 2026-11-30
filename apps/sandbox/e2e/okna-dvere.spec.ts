@@ -1,7 +1,7 @@
 // Prohlížečové testy oken a dveří (katalog okna-dveře 21–24): nástroj Okno (Shift+O) a Dveře (Shift+D),
 // info box Instance / Typ, editor okna (dělení sloupkem, 3D náhled), záložka v Editoru typů.
 import { expect, test } from '@playwright/test';
-import { clickAt, model, open, room } from './helpers.ts';
+import { clickAt, model, open, room, run } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -70,5 +70,25 @@ test.describe('okna a dveře v sandboxu', () => {
     await page.getByTestId('window-editor-done').click();
     await expect(page.getByTestId('window-editor')).toBeHidden();
     await expect(page.getByTestId('window-grid-text')).toHaveText('2 pole: otvíravě-sklopné');
+  });
+
+  test('připomínka uživatele 2026-11-30 (okna 7): okno v obloukové stěně – tvar parapetu v info boxu', async ({
+    page,
+  }) => {
+    const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+    const typeId = await page.evaluate(() => window.__bim!.typeId('Zdivo 300'));
+    const [arc] = await run(page, 'wall.create', {
+      storeyId,
+      typeId,
+      path: { kind: 'arc', start: { x: 500, y: -500 }, end: { x: 3500, y: -500 }, bulge: 1 },
+    });
+    await run(page, 'window.place', { wallId: arc, template: 'okno-1k', center: { x: 2000, y: -2000 } });
+    await clickAt(page, 2000, -2000);
+    await expect(page.getByTestId('sel-window')).toBeVisible();
+    await expect(page.getByTestId('sill-shape-outer')).toHaveValue('wall');
+    await page.getByTestId('sill-shape-outer').selectOption('straight');
+    const o = Object.values((await model(page)).openings)[0]!;
+    expect(o.fill?.sillShape).toEqual({ outer: 'straight' });
+    await expect(page.getByTestId('sill-shape-inner')).toHaveValue('wall');
   });
 });

@@ -120,6 +120,8 @@ export interface OpeningFill {
   readonly openSide: OpeningSide;
   /** Zrcadlit (levé ↔ pravé, Revit Flip Hand). */
   readonly mirror: boolean;
+  /** Tvar parapetů v obloukové stěně (rovný / podle stěny); chybí = podle stěny. */
+  readonly sillShape?: { readonly inner?: 'straight' | 'wall'; readonly outer?: 'straight' | 'wall' };
 }
 
 export const STRAIGHT: Reveal = {

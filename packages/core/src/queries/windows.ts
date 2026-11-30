@@ -14,6 +14,7 @@ import {
 import { WINDOW_TEMPLATES } from '../window/library.ts';
 import { hardwareText } from '../window/hardware.ts';
 import { fillPlace } from '../window/place.ts';
+import { sillShapeOf } from '../window/sill.ts';
 import type { WindowType } from '../window/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -104,7 +105,8 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
   description:
     'Instance oken a dveří (otvory s výplní): id otvoru, stěna, podlaží, typ a značka, poloha (offset ' +
     'po stěně), šířka × výška, parapet, strana otvírání (openSide), zrcadlení, L / P (ČSN EN 12519), ' +
-    'hloubka rámu od vnějšího líce (frameDepth) a tloušťka stěny.',
+    'hloubka rámu od vnějšího líce (frameDepth), tloušťka stěny a u obloukové stěny tvar parapetů ' +
+    '(sillShape: straight = rovný, wall = podle stěny).',
   group: 'Okno',
   params: S.object({ storeyId: S.id, typeId: S.id }, []),
   run: (m, p) =>
@@ -133,6 +135,9 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
             hand: handOf(pl.type, pl.fill),
             frameDepth: Math.round(pl.frameDepth * 10) / 10,
             thickness: pl.thickness,
+            ...(pl.wall.path.kind === 'arc'
+              ? { sillShape: { inner: sillShapeOf(pl.fill, 'inner'), outer: sillShapeOf(pl.fill, 'outer') } }
+              : {}),
             status: o.status,
           },
         ];

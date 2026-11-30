@@ -9,7 +9,7 @@ import type { Opening } from '../opening/types.ts';
 import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { shapedGrid, viewedType } from './outline.ts';
 import { bodyPoint, fillPlace } from './place.ts';
-import { SILL_EXT } from './solids.ts';
+import { sillOutlines, sillRing } from './sill.ts';
 import { box, line, panelMarks, type Ctx } from './plan-marks.ts';
 import { stationAt } from '../opening/along.ts';
 import { cutRelation } from '../opening/geometry.ts';
@@ -17,16 +17,15 @@ import { detailOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { findWall } from '../wall/queries.ts';
 
-function sills(c: Ctx, d0: number, d1: number): Primitive[] {
-  const t = c.p.type;
-  const p = c.p;
-  if (t.kind !== 'window' || p.opening.sill <= 0) return [];
-  const out: Primitive[] = [];
-  const ext = SILL_EXT; // zapuštění parapetu do ostění na každé straně
-  if (t.sills.inner.on)
-    out.push(box(c, -ext, p.width + ext, d1, p.thickness + t.sills.inner.overhang, 'vnitřní parapet'));
-  if (t.sills.outer.on) out.push(box(c, -ext, p.width + ext, -t.sills.outer.overhang, d0, 'vnější parapet'));
-  return out;
+/** Parapety: obrys z jádra (rovný / podle oblouku stěny), stejný jako 3D a pohled. */
+function sills(c: Ctx): Primitive[] {
+  return sillOutlines(c.p).map((s) => ({
+    kind: 'line',
+    points: sillRing(s),
+    closed: true,
+    stroke: c.thin,
+    source: { elementId: c.id, role: s.side === 'inner' ? 'vnitřní parapet' : 'vnější parapet' },
+  }));
 }
 
 function railing(c: Ctx, d0: number): Primitive[] {
@@ -100,7 +99,7 @@ export function drawFillPlan(model: Model, o: Opening, g: ResolvedEffect, opt: F
     );
     for (const b of grid.layout.bars)
       if (b.dir === 'cols') out.push(box(c, b.rect.x0, b.rect.x1, d0, d1, 'sloupek', c.cut));
-    out.push(...sills(c, d0, d1));
+    out.push(...sills(c));
   }
   // Pole ve výšce řezu: jen ta, která rovinou řezu procházejí (u řad spodní pole).
   const level = (model.storeys[p.wall.storeyId]?.elevation ?? 0) + opt.cutPlane - p.bottom;

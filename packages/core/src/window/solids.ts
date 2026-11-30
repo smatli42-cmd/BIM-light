@@ -8,7 +8,8 @@ import { hasSash } from '../panel-grid/types.ts';
 import { frameInner, frameOuter, sashInner, shapedGrid, viewedType } from './outline.ts';
 import { fillPlace, type FillPlace } from './place.ts';
 import { rectPolygon } from './shape.ts';
-import { prism, ring } from './solid-geom.ts';
+import { sillOutlines } from './sill.ts';
+import { band, prism, ring } from './solid-geom.ts';
 
 export type FillPartRole =
   'frame' | 'bar' | 'sash' | 'glass' | 'leaf' | 'sill' | 'threshold' | 'railing' | 'hardware';
@@ -22,10 +23,7 @@ export const FILL_COLORS = {
   hardware: '#8f9499',
 };
 export const GLASS_OPACITY = 0.35;
-/** Zapuštění parapetu do ostění na každé straně (mm) – stejně v půdorysu, pohledu i 3D. */
-export const SILL_EXT = 20;
-/** Výška vnějšího parapetu (plech s okapničkou) nad spodním ostěním (mm). */
-export const OUTER_SILL = 20;
+export { OUTER_SILL, SILL_EXT } from './sill.ts';
 
 export interface FillPart {
   readonly role: FillPartRole;
@@ -72,32 +70,14 @@ function extras(p: FillPlace, d0: number, d1: number): FillPart[] {
   const t = p.type;
   const out: FillPart[] = [];
   const j = 0; // spára se nekreslí (pokyn uživatele 2026-11-30)
-  if (t.kind === 'window' && p.opening.sill > 0) {
-    if (t.sills.inner.on)
-      out.push(
-        part(
-          'sill',
-          FILL_COLORS.innerSill,
-          box(
-            p,
-            -SILL_EXT,
-            p.width + SILL_EXT,
-            d1,
-            p.thickness + t.sills.inner.overhang,
-            0,
-            t.sills.inner.thickness,
-          ),
-        ),
-      );
-    if (t.sills.outer.on)
-      out.push(
-        part(
-          'sill',
-          FILL_COLORS.outerSill,
-          box(p, -SILL_EXT, p.width + SILL_EXT, -t.sills.outer.overhang, d0, 0, OUTER_SILL),
-        ),
-      );
-  }
+  for (const sl of sillOutlines(p))
+    out.push(
+      part(
+        'sill',
+        sl.side === 'inner' ? FILL_COLORS.innerSill : FILL_COLORS.outerSill,
+        band(sl.back, sl.front, p.bottom + sl.z0, p.bottom + sl.z1),
+      ),
+    );
   if (t.kind === 'door' && t.door.threshold > 0)
     out.push(part('threshold', t.frame.color, box(p, j, p.width - j, d0, d1, 0, t.door.threshold)));
   if (t.railing > 0) {

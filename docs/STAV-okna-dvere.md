@@ -110,6 +110,13 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   jen obrys a skutečné rohy (zlom nad 25°); dílky oblouku hranu nedostanou. Zakřivené plochy (okna, obloukové
   stěny, ostění) jsou hladce stínované (`view3d/normals.ts`, ostrý zlom nad 25° zůstane).
 
+- **Tvar parapetu v obloukové stěně** (připomínka 2026-11-30): vnitřní i vnější zvlášť *podle stěny*
+  (přední i zadní hrana soustředné s obloukem, stejný přesah, boky radiálně) nebo *rovný* (přímý podél rámu,
+  přesah od líce v nejvzdálenějším bodě – nikde nezajede do stěny). Údaj instance `fill.sillShape`, příkaz
+  `opening.setSillShape`, vrací `window.list` a `opening.list` (jen u oblouku), info box okna „Vnitřní /
+  Vnější parapet“ (jen u oblouku). Jeden obrys v jádře (`window/sill.ts`) pro půdorys, 3D, pohled i IFC
+  (IFC bere tělesa z jádra). Bez migrace (chybí = podle stěny). Nápověda `docs/napoveda/prvky/okna-dvere.md`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,
@@ -138,6 +145,10 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
     ostěními, boky rámu leží na ostění (u radiálního ostění je rám v půdorysu mírný lichoběžník).
 16. Připojovací spára typu (`joint`) se do kresby nedává (pokyn uživatele 2026-11-30): rám = obrys otvoru
     v půdorysu, řezu i 3D; spára zůstává údajem typu jen pro rozměr rámu ve výpisu (otvor − 2 × spára).
+17. Parapet v obloukové stěně je ve výchozím stavu **podle stěny** (Archicad: parapet a deska se v zakřivené
+    stěně ohýbají s ní, přesah před líc je všude stejný); rovný je volba instance. Zadní hrana oblouku se
+    posune pod rám o průhyb oblouku, aby mezi rovným rámem a parapetem nebyla mezera. Tvar je údaj instance
+    (ne typu) – stejný typ okna může být v rovné i obloukové stěně.
 
 ## Další krok (čeká na uživatele)
 

@@ -9,6 +9,7 @@ import {
   windowTypeSetSplit,
   windowTypeSplitPanel,
 } from './grid.ts';
+import { openingSetSillShape } from './sill.ts';
 import { windowTypeCreate, windowTypeDelete, windowTypeDuplicate, windowTypeUpdate } from './type.ts';
 
 export const WINDOW_COMMANDS = [
@@ -16,6 +17,7 @@ export const WINDOW_COMMANDS = [
   openingSetFill,
   openingRemoveFill,
   openingFlipFill,
+  openingSetSillShape,
   windowTypeCreate,
   windowTypeUpdate,
   windowTypeDuplicate,
