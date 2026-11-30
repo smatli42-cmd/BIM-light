@@ -42,8 +42,8 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
-      <PlanWindowTabs s={s} index={index} />
       <div class="window-head" onMouseDown={() => activate(s, index)}>
+        <PlanWindowTabs s={s} index={index} />
         <span class="window-tab">
           <Icon name="plan" size={16} />
           <select

@@ -1,44 +1,80 @@
-// G – spodní lišta zobrazení aktivního okna (koncepce rozhraní, část 2 G, podle vzoru): zoom a okna,
-// trasování, přichytávání, vrstvy, vzhled (čáry, materiál, popisy, pera), přepisy, šrafy,
-// rovina řezu, skupina anotací, Odhalit; vpravo nápověda a souřadnice.
+// G – spodní lišta zobrazení aktivního okna (koncepce rozhraní, část 2 G, podle vzoru) v jednom řádku
+// (připomínka uživatele 2026-11-30): zoom, okna, trasování, přichytávání, vrstvy, Kóty do, nabídka
+// „Zobrazení ⋯“ (méně používané volby + co se nevešlo), vpravo nápověda nástroje (zkrácená „…“, celá
+// v bublině) a souřadnice. Lišta se nezalamuje; přetečení řídí overflow.ts.
+import { useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { LayerGroup, SnapGroup, ZoomGroup } from '../bottom/groups.tsx';
 import { TraceGroup } from '../bottom/trace.tsx';
-import { LookGroup, OverridesMenu, RevealToggle, SuspendGroupsToggle } from '../bottom/look.tsx';
+import { lookToggles, OverridesMenu } from '../bottom/look.tsx';
 import { WindowsGroup } from '../bottom/windows.tsx';
 import { PhaseMenu, StructureMenu } from '../bottom/phase.tsx';
+import { MoreMenu, type MoreRow } from '../bottom/MoreMenu.tsx';
+import { useOverflow } from '../bottom/overflow.ts';
+import { PensDialog } from '../bottom/PensDialog.tsx';
 import { useSession } from '../use-session.ts';
 import { cycleStatus } from '../../session/pick-cycle.ts';
-import { View3DGroup } from '../../view3d/BottomGroup.tsx';
+import { view3dToggles } from '../../view3d/BottomGroup.tsx';
 import { AnnotationGroup, CutPlane, HatchScale } from '../ViewControls.tsx';
+
+/** Položky lišty zleva doprava (popisek = řádek v „Zobrazení ⋯“, když se nevejdou). */
+function barEntries(s: Session): MoreRow[] {
+  return [
+    { id: 'zoom', label: 'Přiblížení', node: <ZoomGroup s={s} /> },
+    { id: 'windows', label: 'Rozvržení oken', node: <WindowsGroup s={s} /> },
+    { id: 'trace', label: 'Trasování', node: <TraceGroup s={s} /> },
+    { id: 'snap', label: 'Přichytávání', node: <SnapGroup s={s} /> },
+    { id: 'layers', label: 'Vrstvy', node: <LayerGroup s={s} /> },
+    { id: 'annotation', label: '', node: <AnnotationGroup s={s} /> },
+  ];
+}
+
+/** Pořadí, v jakém položky ustupují do „Zobrazení ⋯“ (poslední ustoupí první). */
+const PRIORITY = ['zoom', 'snap', 'annotation', 'layers', 'trace', 'windows'] as const;
+
+/** Volby jen v nabídce (méně používané; připomínka uživatele 2026-11-30). */
+function menuRows(s: Session): MoreRow[] {
+  return [
+    { id: 'overrides', label: 'Grafické přepisy', node: <OverridesMenu s={s} /> },
+    { id: 'structure', label: 'Konstrukční zobrazení', node: <StructureMenu s={s} /> },
+    { id: 'phase', label: 'Fáze (rekonstrukce)', node: <PhaseMenu s={s} /> },
+    { id: 'hatch', label: 'Měřítko šraf', node: <HatchScale s={s} label="×" /> },
+    { id: 'cut', label: 'Rovina řezu (mm)', node: <CutPlane s={s} label="" /> },
+  ];
+}
 
 export function BottomBar({ s }: { s: Session }) {
   useSession(s);
+  const bar = useRef<HTMLElement>(null);
+  const [pens, setPens] = useState(false);
+  const { hidden, measure } = useOverflow(bar, PRIORITY);
+  const entries = barEntries(s);
   const w = s.cursor.world;
+  // Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje.
+  const hint = cycleStatus(s) ?? s.tool.hint();
   return (
-    <footer class="bottombar" data-testid="bottombar">
-      <ZoomGroup s={s} />
-      <WindowsGroup s={s} />
-      <TraceGroup s={s} />
-      <SnapGroup s={s} />
-      <LayerGroup s={s} />
-      <LookGroup s={s} />
-      <OverridesMenu s={s} />
-      <StructureMenu s={s} />
-      <View3DGroup s={s} />
-      <PhaseMenu s={s} />
-      <HatchScale s={s} />
-      <CutPlane s={s} />
-      <AnnotationGroup s={s} />
-      <RevealToggle s={s} />
-      <SuspendGroupsToggle s={s} />
-      {/* Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje. */}
-      <span class="hint" data-testid="hint" title={cycleStatus(s) ?? s.tool.hint()}>
-        {cycleStatus(s) ?? s.tool.hint()}
+    <footer class="bottombar" data-testid="bottombar" ref={bar}>
+      {entries
+        .filter((e) => !hidden.includes(e.id))
+        .map((e) => (
+          <span key={e.id} class="bar-entry" ref={measure(e.id)}>
+            {e.node}
+          </span>
+        ))}
+      <span class="bar-entry" data-fixed>
+        <MoreMenu
+          toggles={[...lookToggles(s, () => setPens(true)), ...view3dToggles(s)]}
+          rows={menuRows(s)}
+          overflow={entries.filter((e) => hidden.includes(e.id))}
+        />
       </span>
-      <span class="muted status-info">
+      <span class="hint" data-testid="hint" data-flex title={hint}>
+        {hint}
+      </span>
+      <span class="muted status-info" data-fixed>
         X {Math.round(w.x)} Y {Math.round(w.y)} · výběr {s.selection.walls.length}
       </span>
+      {pens && <PensDialog s={s} onClose={() => setPens(false)} />}
     </footer>
   );
 }

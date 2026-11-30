@@ -31,8 +31,8 @@ export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: s
       data-testid={active ? 'window' : 'window-passive'}
       onMouseDown={() => activate(s, p.index)}
     >
-      <PlanWindowTabs s={s} index={p.index} />
       <div class="window-head">
+        <PlanWindowTabs s={s} index={p.index} />
         <span class="window-tab">
           <Icon name="table" size={16} />
           <strong data-testid="schedule-title">{def.name}</strong>

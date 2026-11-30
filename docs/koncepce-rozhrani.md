@@ -147,6 +147,10 @@ bubliny jsou stručné. Zleva doprava:
 Vpravo zůstane nápověda „co dělat dál“ a souřadnice kurzoru. Na úzké obrazovce se položky schovají
 do rozbalovací nabídky „…“.
 
+**Jeden řádek (připomínka uživatele 2026-11-30):** lišta se nezalamuje. V liště zoom, okna, trasování,
+přichytávání, vrstvy a Kóty do; položky 7–13 (kromě Kóty do) jsou s popisky v nabídce **Zobrazení ⋯**, kam
+v úzkém okně přetečou i ostatní. Záložky pohledů jsou v jednom řádku se záhlavím okna (E).
+
 ### I – Plovoucí prvky u kurzoru
 - **Tracker**: Vzdálenost, Úhel, ΔX, ΔY (u oblouku Poloměr, Středový úhel, Tětiva); Tab přepíná pole,
   čísla se píšou rovnou.

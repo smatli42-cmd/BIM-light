@@ -1,6 +1,6 @@
 // Prohlížečové testy: 3D okno vedle půdorysu (koncepce rozhraní, část 2 G, řádek 10; rozhodnutí 14).
 import { expect, test, type Page } from '@playwright/test';
-import { model, open } from './helpers.ts';
+import { model, open, viewMore } from './helpers.ts';
 
 const elements3d = (page: Page) => page.evaluate(() => window.__bim3d?.elements() ?? []);
 
@@ -23,6 +23,7 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=dum');
   await expect(page.getByTestId('window-3d')).toHaveCount(0);
+  await viewMore(page);
   await page.getByTestId('show-3d-all').click();
   await expect(page.getByTestId('window-3d')).toBeVisible();
   await expect(page.getByTestId('window-3d-title')).toHaveText('3D · Celý model');

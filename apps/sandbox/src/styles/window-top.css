@@ -1,0 +1,26 @@
+/* Záložky pohledů a záhlaví okna v jednom řádku (připomínka uživatele 2026-11-30: nahoře o řádek méně;
+   jako Archicad – záložky a údaje pohledu v jednom pruhu). Záložky se zúží a posouvají, vpravo zůstane
+   výběr pohledu, Nový pohled a měřítko. */
+.window-head {
+  background: var(--surface-2, var(--surface));
+}
+.window-head > .window-tabs {
+  flex: 0 1 auto;
+  min-width: 6rem;
+  align-self: stretch;
+  height: auto;
+  padding: 0.4rem 0 0;
+  margin-left: -0.4rem;
+  border-bottom: none;
+  background: none;
+}
+.window-head > .window-tabs + * {
+  border-left: 1px solid var(--line);
+  padding-left: 0.6rem;
+}
+/* Velmi úzké okno: záložky ustoupí spolu s tlačítkem Nový pohled (výběr pohledu a měřítko zůstanou). */
+@container (max-width: 26rem) {
+  .window-head > .window-tabs {
+    display: none;
+  }
+}

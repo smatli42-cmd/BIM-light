@@ -1,0 +1,77 @@
+/* Spodní lišta G v jednom řádku (připomínka uživatele 2026-11-30): nezalamuje se, co se nevejde, přejde
+   do „Zobrazení ⋯“ (ui/bottom/overflow.ts); nápověda nástroje se zkrátí „…“ (celá v bublině). */
+.bottombar {
+  flex-wrap: nowrap;
+  height: 3.8rem;
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.bottombar > .bar-entry {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+.bottombar > .bar-entry + .bar-entry {
+  border-left: 1px solid var(--line);
+  padding-left: 0.6rem;
+}
+.bottombar .bar-entry > .tool-group {
+  border-left: none;
+  padding-left: 0;
+}
+.bottombar > .hint {
+  flex: 1 1 0;
+  min-width: 10rem;
+}
+.bottombar > .status-info {
+  flex: none;
+  white-space: nowrap;
+}
+/* „Kóty do“: dlouhý název skupiny se zkrátí, celý je v rozbalení. */
+.bottombar [data-testid='annotation-group'] {
+  max-width: 16rem;
+  text-overflow: ellipsis;
+}
+
+/* Nabídka „Zobrazení ⋯“: přepínače s popisky, řádky s volbou; vnořené nabídky se otevírají vlevo
+   (nad výkresem; vpravo by v úzkém okně přetekly přes okraj). */
+.more-pop {
+  min-width: 30rem;
+}
+.more-pop[hidden] {
+  display: none;
+}
+.bottombar .more-pop .bar-sec + .bar-sec {
+  border-top: 1px solid var(--line);
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+}
+.bottombar .more-pop .bar-sec > button {
+  align-items: center;
+}
+.more-text {
+  flex: 1;
+}
+.more-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.2rem 0.4rem 0.2rem 2.2rem;
+  white-space: nowrap;
+}
+.more-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.more-overflow .more-row {
+  padding-left: 0.8rem;
+}
+.more-pop .bar-menu .bar-pop {
+  bottom: 0;
+  left: auto;
+  right: 100%;
+  margin-right: 0.4rem;
+}

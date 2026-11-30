@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickAt, model, open, selection, wall } from './helpers.ts';
+import { clickAt, model, open, selection, wall, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -30,6 +30,7 @@ test.describe('koncepce-rozhrani / 2 G: spodní lišta a okna', () => {
     const items = page.getByTestId('combo-menu-menu').getByRole('menuitem');
     await items.nth(1).click();
     expect((await view(page)).local.layerStates).toBeDefined();
+    await viewMore(page);
     await page.getByTestId('overrides-menu').click();
     await page.getByTestId('overrides-menu-menu').getByRole('menuitem').last().click();
     expect((await view(page)).local.overrideCombinationId ?? (await view(page)).styleId).toBeTruthy();
@@ -37,9 +38,11 @@ test.describe('koncepce-rozhrani / 2 G: spodní lišta a okna', () => {
 
   test('izolovat popisy: stěnu nejde vybrat; odhalit: skrytou stěnu jde vybrat', async ({ page }) => {
     const id = await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
+    await viewMore(page);
     await page.getByTestId('isolate-toggle').click();
     await clickAt(page, 2000, 150);
     expect((await selection(page)).walls).toEqual([]);
+    await viewMore(page);
     await page.getByTestId('isolate-toggle').click();
     // Skrýt vrstvu stěny (rychlé volby: vybrat stěnu → skrýt vrstvy označených).
     await clickAt(page, 2000, 150);
@@ -48,12 +51,14 @@ test.describe('koncepce-rozhrani / 2 G: spodní lišta a okna', () => {
     await page.keyboard.press('Escape');
     await clickAt(page, 2000, 150);
     expect((await selection(page)).walls).toEqual([]);
+    await viewMore(page);
     await page.getByTestId('reveal-toggle').click();
     await clickAt(page, 2000, 150);
     expect((await selection(page)).walls).toEqual([id]);
   });
 
   test('pera: tloušťka pera v dialogu jde příkazem do tabulky per', async ({ page }) => {
+    await viewMore(page);
     await page.getByTestId('pens-open').click();
     await expect(page.getByTestId('pens-dialog')).toBeVisible();
     const t = (await model(page)).display.penTable;

@@ -2,7 +2,7 @@
 // zobrazení „jen jádro nosných“ a vlastnosti v exportu IFC.
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { clickAt, model, open, room, wallById } from './helpers.ts';
+import { clickAt, model, open, room, wallById, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -39,6 +39,7 @@ test.describe('plan-steny / Z7: vlastnosti stěny v sandboxu', () => {
   });
 
   test('plan-steny / Z7: spodní lišta – jen jádro nosných', async ({ page }) => {
+    await viewMore(page);
     await page.getByTestId('structure-menu').click();
     await page.getByTestId('structure-bearing-core').click();
     await expect(page.getByTestId('structure-menu')).toContainText('Jen jádro nosných');
@@ -52,6 +53,7 @@ test.describe('plan-steny / Z7: vlastnosti stěny v sandboxu', () => {
     await page.getByTestId('prop-fireRating').fill('REI 60');
     await page.getByTestId('prop-fireRating').press('Enter');
     expect((await wallById(page, left)).properties).toEqual({ fireRating: 'REI 60' });
+    await page.getByTestId('project-menu').click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByTestId('export-ifc').click(),

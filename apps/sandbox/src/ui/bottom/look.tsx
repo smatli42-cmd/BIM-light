@@ -1,56 +1,66 @@
 // Spodní lišta – vzhled okna (koncepce rozhraní, část 2 G): skutečná tloušťka čar, průchozí materiál,
-// izolovat popisy, karty prvků, pera a barvy, grafické přepisy a Odhalit.
+// izolovat popisy, karty prvků, Odhalit, pozastavit skupiny, pera a barvy (v nabídce „Zobrazení ⋯“)
+// a grafické přepisy.
 // Podrobnost (hrubá / střední / jemná) v liště není – nastavuje se jinde (pokyn uživatele 2026-11-26).
 import { styleOfView } from '@bim-light/core';
-import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { IconButton } from '../icons/Icon.tsx';
 import { BarMenu } from './BarMenu.tsx';
 import { setScreen } from './groups.tsx';
 import { groupUi, toggleSuspend } from '../../session/groups.ts';
-import { PensDialog } from './PensDialog.tsx';
+import type { MoreToggle } from './MoreMenu.tsx';
 
-export function LookGroup({ s }: { s: Session }) {
+/** Přepínače vzhledu okna pro nabídku „Zobrazení ⋯“ (dřív ikony v liště; připomínka uživatele 2026-11-30). */
+export function lookToggles(s: Session, openPens: () => void): MoreToggle[] {
   const sc = s.screen;
-  const [pens, setPens] = useState(false);
-  const toggle = (k: 'trueWeight' | 'mergeMaterials' | 'isolate' | 'infoCards') =>
+  const toggle = (k: 'trueWeight' | 'mergeMaterials' | 'isolate' | 'infoCards' | 'reveal') =>
     setScreen(s, { [k]: !sc[k] });
-  return (
-    <div class="tool-group">
-      <IconButton
-        icon="line-weight"
-        label={sc.trueWeight ? 'Skutečná tloušťka čar' : 'Vlasové čáry'}
-        testid="weight-toggle"
-        pressed={sc.trueWeight}
-        onClick={() => toggle('trueWeight')}
-      />
-      <IconButton
-        icon="merge-material"
-        label="Průchozí materiál"
-        testid="merge-toggle"
-        pressed={sc.mergeMaterials}
-        onClick={() => toggle('mergeMaterials')}
-      />
-      <IconButton
-        icon="isolate"
-        label="Izolovat popisy"
-        testid="isolate-toggle"
-        pressed={sc.isolate}
-        onClick={() => toggle('isolate')}
-      />
-      <IconButton
-        icon="card"
-        label={
-          sc.infoCards ? 'Karty prvků po podržení myši (zapnuto)' : 'Karty prvků po podržení myši (vypnuto)'
-        }
-        testid="cards-toggle"
-        pressed={sc.infoCards}
-        onClick={() => toggle('infoCards')}
-      />
-      <IconButton icon="pen" label="Pera a barvy" testid="pens-open" onClick={() => setPens(true)} />
-      {pens && <PensDialog s={s} onClose={() => setPens(false)} />}
-    </div>
-  );
+  return [
+    {
+      icon: 'line-weight',
+      label: 'Skutečná tloušťka čar (vyp. = vlasové)',
+      testid: 'weight-toggle',
+      pressed: sc.trueWeight,
+      onPick: () => toggle('trueWeight'),
+    },
+    {
+      icon: 'merge-material',
+      label: 'Průchozí materiál',
+      testid: 'merge-toggle',
+      pressed: sc.mergeMaterials,
+      onPick: () => toggle('mergeMaterials'),
+    },
+    {
+      icon: 'isolate',
+      label: 'Izolovat popisy',
+      testid: 'isolate-toggle',
+      pressed: sc.isolate,
+      onPick: () => toggle('isolate'),
+    },
+    {
+      icon: 'card',
+      label: 'Karty prvků po podržení myši',
+      testid: 'cards-toggle',
+      pressed: sc.infoCards,
+      onPick: () => toggle('infoCards'),
+    },
+    {
+      icon: 'reveal',
+      label: 'Odhalit skryté prvky',
+      testid: 'reveal-toggle',
+      pressed: sc.reveal,
+      onPick: () => toggle('reveal'),
+    },
+    {
+      icon: 'groups-off',
+      label: 'Pozastavit skupiny',
+      shortcut: 'Alt+G',
+      description: 'Klik vybere jednotlivý prvek skupiny (skupiny-rozbor 18).',
+      testid: 'groups-suspend',
+      pressed: groupUi(s).suspended,
+      onPick: () => toggleSuspend(s),
+    },
+    { icon: 'pen', label: 'Pera a barvy…', testid: 'pens-open', onPick: openPens },
+  ];
 }
 
 export function OverridesMenu({ s }: { s: Session }) {
@@ -70,31 +80,6 @@ export function OverridesMenu({ s }: { s: Session }) {
       title="Grafické přepisy"
       testid="overrides-menu"
       sections={[{ items }]}
-    />
-  );
-}
-
-/** Pozastavit skupiny (Alt+G, Archicad Suspend Groups; skupiny-rozbor 18): klik vybírá jednotlivé prvky. */
-export function SuspendGroupsToggle({ s }: { s: Session }) {
-  return (
-    <IconButton
-      icon="groups-off"
-      label="Pozastavit skupiny (Alt+G) – klik vybere jednotlivý prvek"
-      testid="groups-suspend"
-      pressed={groupUi(s).suspended}
-      onClick={() => toggleSuspend(s)}
-    />
-  );
-}
-
-export function RevealToggle({ s }: { s: Session }) {
-  return (
-    <IconButton
-      icon="reveal"
-      label="Odhalit skryté prvky"
-      testid="reveal-toggle"
-      pressed={s.screen.reveal}
-      onClick={() => setScreen(s, { reveal: !s.screen.reveal })}
     />
   );
 }

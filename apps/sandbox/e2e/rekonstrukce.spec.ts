@@ -1,7 +1,7 @@
 // Prohlížečové testy: rekonstrukce podle příkladu uživatele (2026-11-26) – čtyři stávající stěny, příčka
 // k bourání a nová příčka; filtr rekonstrukce v liště i v Nastavení pohledu (vzor Arditu / Archicadu).
 import { expect, test } from '@playwright/test';
-import { clickAt, model, open, walls } from './helpers.ts';
+import { clickAt, model, open, walls, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -42,6 +42,7 @@ test('pokyn uživatele 2026-11-26: zaměření jako stávající, bourání př�
   const all = await walls(page);
   expect(all.filter((w) => w.status === 'new').length).toBeGreaterThanOrEqual(1);
   expect(all.find((w) => w.id === partition.id)?.status).toBe('demolished');
+  await viewMore(page);
   await page.getByTestId('phase-menu').click();
   await page.getByTestId('phase-Bourací práce').click();
   const view = Object.values((await model(page)).views).find((v) => !v.saved)!;

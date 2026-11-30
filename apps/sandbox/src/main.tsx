@@ -14,6 +14,8 @@ import './styles/panels.css';
 import './styles/floating.css';
 import './styles/infobox-content.css';
 import './styles/find-bar.css';
+import './styles/bottom-bar.css';
+import './styles/window-top.css';
 import './styles/lessons.css';
 import './styles/schedule.css';
 import './styles/type-editor.css';

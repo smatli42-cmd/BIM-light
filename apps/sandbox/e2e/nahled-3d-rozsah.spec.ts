@@ -1,7 +1,7 @@
 // Prohlížečové testy: rozsah 3D okna – podlaží (Filter and Cut Elements in 3D v Archicadu) a ořezový
 // kvádr (Section Box v Revitu). Koncepce rozhraní, část 2 E; docs/STAV-3d.md.
 import { expect, test, type Page } from '@playwright/test';
-import { model } from './helpers.ts';
+import { model, viewMore } from './helpers.ts';
 
 const storeysIn3d = async (page: Page) => {
   const m = await model(page);
@@ -98,6 +98,7 @@ test('hlášení uživatele / fáze: Fáze ve spodní liště při aktivním 3D 
 }) => {
   const m0 = await model(page);
   await page.getByTestId('canvas-3d').click({ position: { x: 20, y: 20 } });
+  await viewMore(page);
   await page.getByTestId('phase-menu').click();
   await page.getByTestId('phase-Bourací práce').click();
   // Fáze 3D pohledu se změnila, půdorys ne; popisek 3D i lišty ukazuje Bourací práce.

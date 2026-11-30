@@ -1,7 +1,7 @@
 // Prohlížečové testy: plovoucí prvky u kurzoru (koncepce rozhraní, část 2 I; screenshoty uživatele
 // 2026-11-26) – paleta u uzlu a hrany, karta prvku po podržení myši, tracker s ΔX / ΔY.
 import { expect, test } from '@playwright/test';
-import { clickAt, moveTo, open, px, room, wall, wallById } from './helpers.ts';
+import { clickAt, moveTo, open, px, room, wall, wallById, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -76,6 +76,7 @@ test.describe('koncepce-rozhrani / 2 I: plovoucí prvky', () => {
     await expect(page.getByTestId('hover-card-head')).toContainText('3000 mm');
     await moveTo(page, -2000, 1500);
     await expect(page.getByTestId('hover-card')).toHaveCount(0);
+    await viewMore(page);
     await page.getByTestId('cards-toggle').click();
     await moveTo(page, -150, 1200);
     await page.waitForTimeout(1500);

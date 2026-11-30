@@ -1,4 +1,5 @@
-// Nabídka Soubor v horní liště (sekce 17): Nový, Otevřít…, Uložit, Uložit jako…, Poslední projekty, Verze.
+// Nabídka Soubor v horní liště (sekce 17): Nový, Otevřít…, Uložit, Uložit jako…, Verze, Exportovat IFC,
+// Poslední projekty.
 import type { ArchiveMeta } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { browserArchive } from '../../platform/project-platform.ts';
@@ -6,6 +7,7 @@ import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { newProject, openFile, openRecent, removeProject, saveFile, versionTime } from './actions.ts';
 import { VersionsDialog } from './VersionsDialog.tsx';
+import { exportIfcFile } from '../ExportIfc.tsx';
 
 const RECENT = 8;
 
@@ -75,6 +77,7 @@ export function ProjectMenu({ s }: { s: Session }) {
           {item('project-save', 'Uložit', () => void saveFile(s), 'Ctrl+S')}
           {item('project-save-as', 'Uložit jako…', () => void saveFile(s, true), 'Ctrl+Shift+S')}
           {item('project-versions', 'Verze v prohlížeči…', () => setVersions(true))}
+          {item('export-ifc', 'Exportovat IFC', () => exportIfcFile(s))}
           <div class="content-group">Poslední projekty</div>
           <Recent s={s} close={close} />
         </div>

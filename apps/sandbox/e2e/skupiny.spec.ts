@@ -112,9 +112,10 @@ test.describe('pravidla-interakce / skupiny', () => {
     await page.keyboard.press('r');
     await page.getByTestId('opt-group-linked').click();
     await page.getByTestId('opt-copy').check();
-    await clickAt(page, 0, -3000, 'Alt');
-    await page.keyboard.type('0');
-    await page.keyboard.press('Enter');
+    // Střed otáčení klikem do výkresu (bod dřív ležel pod plátnem a test procházel jen díky zadání „0“),
+    // pak úhel 90° z klávesnice.
+    await clickAt(page, 0, -1500, 'Alt');
+    await expect(page.getByTestId('hint')).toContainText('úhel');
     await page.keyboard.type('90');
     await page.keyboard.press('Enter');
     m = await model(page);

@@ -17,6 +17,16 @@
 .settings-list button {
   text-align: left;
 }
+/* Odkaz v nabídce (Galerie napojení) vypadá jako ostatní položky. */
+.settings-list .settings-link {
+  padding: 0.6rem 1.2rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: var(--r);
+}
+.settings-list .settings-link:hover {
+  background: var(--hover);
+}
 
 .priorities-dialog {
   width: min(118rem, 96vw);

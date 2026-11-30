@@ -10,13 +10,21 @@ vpravo obsah projektu a další panely, dole zobrazení.
 
 | Část | Kde | K čemu |
 |---|---|---|
-| Horní lišta | nahoře | soubor (Nový, Otevřít, Uložit), sady zobrazení Studie / Projekt, Zpět / Znovu, export IFC, motiv |
+| Horní lišta | nahoře | Soubor (Nový, Otevřít, Uložit, Exportovat IFC), sady zobrazení Studie / Projekt, Zpět / Znovu, Nastavení, motiv |
 | Lišta příkazů | pod ní | úpravy vybraných prvků: přesunout, kopírovat, otočit, zrcadlit, pole, zarovnat, prodloužit, oříznout…; lupa = Najít a vybrat |
 | Paleta nástrojů | vlevo | Výběr, Stěna, Okno, Dveře, Otvor, Deska, Střecha, Trám, Místnost, Řez, kóty a popisy |
 | Info box | vedle palety | nastavení aktivního nástroje, nebo vlastnosti vybraných prvků; přepínač **Instance / Typ** |
-| Okno pohledu | uprostřed | výkres (půdorys podlaží, řez, pohled, 3D); víc oken vedle sebe |
+| Okno pohledu | uprostřed | výkres (půdorys podlaží, řez, pohled, 3D); víc oken vedle sebe; nahoře záložky, pohled a měřítko v jednom řádku |
 | Pravý panel | vpravo | Obsah projektu (podlaží, pohledy, řezy, výkazy), Vrstvy, Materiály, Šrafy, **Nápověda** |
-| Spodní lišta | dole | přiblížení, rozvržení oken, trasování podlaží, přichytávání, vrstvy, pera, přepisy, fáze |
+| Spodní lišta | dole | jeden řádek: přiblížení, rozvržení oken, trasování podlaží, přichytávání, vrstvy, Kóty do, **Zobrazení ⋯**, nápověda nástroje, souřadnice |
+
+## Spodní lišta a nabídka Zobrazení ⋯
+
+Spodní lišta má jen jeden řádek. Méně používané volby zobrazení okna jsou v nabídce **Zobrazení ⋯**
+s popisky: tloušťka čar, průchozí materiál, izolovat popisy, karty prvků, odhalit skryté prvky, pozastavit
+skupiny, pera a barvy, zobrazit ve 3D, grafické přepisy, konstrukční zobrazení, fáze, měřítko šraf a rovina
+řezu. Když je okno úzké, položky lišty, které se nevejdou, se přesunou do téže nabídky (u tlačítka je
+„+počet“). Nápověda k nástroji je v liště zkrácená; celou ukáže bublina po najetí myší.
 
 ## Nástroj a výběr
 

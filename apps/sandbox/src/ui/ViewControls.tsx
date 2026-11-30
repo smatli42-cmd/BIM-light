@@ -108,11 +108,11 @@ export function StyleSwitch({ s }: { s: Session }) {
 }
 
 /** Měřítko šraf stylu (0,5–3): mění velikost všech šraf najednou, platí pro celý styl. */
-export function HatchScale({ s }: { s: Session }) {
+export function HatchScale({ s, label = 'Šrafy ×' }: { s: Session; label?: string }) {
   const style = styleOfView(s.model.display, s.view);
   return (
     <label class="muted" title="Násobí rozteče a velikosti všech šraf stylu (0,5–3)">
-      Šrafy ×
+      {label}
       <input
         data-testid="hatch-scale"
         type="number"
@@ -131,10 +131,10 @@ export function HatchScale({ s }: { s: Session }) {
 }
 
 /** Rovina řezu pohledu nad podlažím (plán stěn Z4): otvor, který ji protíná, stěnu přeruší. */
-export function CutPlane({ s }: { s: Session }) {
+export function CutPlane({ s, label = 'Řez' }: { s: Session; label?: string }) {
   return (
     <label class="muted" title="Výška roviny řezu půdorysu nad podlažím (mm)">
-      Řez
+      {label}
       <input
         data-testid="cut-plane"
         type="number"

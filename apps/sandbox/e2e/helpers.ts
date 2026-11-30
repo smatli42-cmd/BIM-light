@@ -125,3 +125,8 @@ export async function clickLock(page: Page, i = 0) {
   const lock = (await perms(page))[i]!.lock;
   await page.mouse.click(lock.x, lock.y);
 }
+
+/** Otevře nabídku „Zobrazení ⋯“ spodní lišty (méně používané volby; připomínka uživatele 2026-11-30). */
+export async function viewMore(page: Page) {
+  if (!(await page.getByTestId('view-more-menu').isVisible())) await page.getByTestId('view-more').click();
+}

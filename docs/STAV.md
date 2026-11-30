@@ -8,6 +8,15 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
+### Spodní lišta v jednom řádku, nahoře o řádek méně (připomínka uživatele 2026-11-30) – výchozí stránka
+
+- Spodní lišta se nezalamuje: zoom, okna, trasování, přichytávání, vrstvy, Kóty do, **Zobrazení ⋯**, nápověda
+  nástroje (zkrácená „…“, celá v bublině) a souřadnice. V „Zobrazení ⋯“ s popisky: tloušťka čar, průchozí
+  materiál, izolovat popisy, karty prvků, Odhalit, pozastavit skupiny, Pera a barvy, 3D, grafické přepisy,
+  konstrukční zobrazení, fáze, měřítko šraf, rovina řezu; co se do úzkého okna nevejde, přeteče tam taky
+  (`ui/bottom/overflow.ts`). Záložky pohledů jsou v záhlaví okna (půdorys, řez, výkaz). Exportovat IFC je
+  v Souboru, Galerie napojení v Nastavení, název jádra v bublině značky. Rozhodl Code v `STAV-rozhodnuti.md`.
+
 ### Krov S4d – výstupy pro tesaře (2026-11-30) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-kusovnik`, výkresy i v `dum`
 
 - Pozice prvků krovu, výkazy **Kusovník krovu** a **Řezivo po průřezech** (migrace 57 → 58), značky pozic
@@ -317,8 +326,7 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
 - UI1: hledání příkazů (Ctrl+K) je zatím jen neaktivní ikona (UI3); panel Podlaží je provizorní místo
   Obsahu (UI3); úpravy Studie / Projekt jsou zatím jen dva styly bez Elektro.
 - UI4: trasování kreslí odkaz bez kót; zpět změnu vrstev jen přes Zpět editoru; sady per, gravitace,
-  konstrukční zobrazení, fáze a 3D podle tabulky v koncepci později; na úzké obrazovce lišta zatím
-  nepřetéká do „…“; volby okna (přichytávání, trasování…) se po obnovení stránky nepamatují.
+  konstrukční zobrazení, fáze a 3D podle tabulky v koncepci později; volby okna (přichytávání, trasování…) se po obnovení stránky nepamatují.
 - UI3: uložené sady kritérií Najít a vybrat zatím nejsou; řezy, pohledy, 3D a výpisy v Obsahu přibudou
   s etapami; Organizátor s etapou 7; hledání příkazů Ctrl+K přesunuto do UI5.
 - UI2: metody natočený obdélník a oblouk středem (jsou ve vzoru) zatím nejsou; tracker u tečného oblouku

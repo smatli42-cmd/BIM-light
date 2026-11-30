@@ -4,6 +4,20 @@ Vyčleněno z `docs/STAV.md` 2026-11-28 (souhlas uživatele, čisté přesunutí
 která udělal sám podle standardu Revitu / Archicadu a čekají na potvrzení uživatele; podrobnosti jednotlivých
 oblastí jsou v jejich `docs/STAV-*.md`.
 
+- **Spodní lišta v jednom řádku (připomínka uživatele 2026-11-30):** jako Revit (View Control Bar je jeden
+  řádek) a Archicad (nápověda není samostatný řádek). V liště zůstává, co se mění často: zoom, rozvržení oken,
+  trasování, přichytávání a krok, vrstvy, Kóty do. Méně používané jsou v nabídce **Zobrazení ⋯** s popisky
+  (tloušťka čar, průchozí materiál, izolovat popisy, karty prvků, Odhalit, pozastavit skupiny, Pera a barvy,
+  Zobrazit výběr / vše ve 3D, Grafické přepisy, Konstrukční zobrazení, Fáze, Měřítko šraf, Rovina řezu);
+  výběr položky nabídku zavře. V úzkém okně ustupují do nabídky v pořadí rozvržení oken → trasování →
+  vrstvy → Kóty do → přichytávání (zoom zůstane), číslo „+N“ u nabídky říká kolik. Nápověda nástroje zůstává
+  v liště zkrácená „…“, celá v bublině (k ukazateli myši ji nedávám – tam je tracker). Fáze jde i v Nastavení
+  pohledu (Obsah). Klávesy beze změny.
+- **Nahoře o řádek méně:** záložky pohledů jsou v jednom řádku se záhlavím okna (výběr pohledu, Nový pohled,
+  měřítko), jako Archicad; ve velmi úzkém okně záložky ustoupí spolu s Novým pohledem. Z hlavní lišty šly
+  do nabídek položky pro jednorázové akce: **Exportovat IFC** do Souboru (Revit / Archicad mají export
+  v Souboru), **Galerie napojení** (vývoj) do Nastavení, název jádra „BIM-light core“ do bubliny značky.
+
 - **Skupiny prvků (2026-11-29):** členství drží skupina (index „prvek → skupina“), název patří typu skupiny,
   přenos změny do propojených instancí nahradí jejich prvky kopiemi (kóty k nim se ztratí), posun všech prvků
   o stejný vektor = posun instance; úprava prvku vybraného Tabem se přenese; otočit / zrcadlit jen skupiny ze

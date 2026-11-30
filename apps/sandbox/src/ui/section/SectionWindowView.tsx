@@ -55,8 +55,8 @@ export function SectionWindowView(p: { s: Session; index: number; sec: Section; 
   const upd = (patch: Record<string, unknown>) => s.run('section.update', { sectionId: sec.id, ...patch });
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
-      <PlanWindowTabs s={s} index={index} />
       <div class="window-head" onMouseDown={() => activate(s, index)}>
+        <PlanWindowTabs s={s} index={index} />
         <span class="window-tab">
           <Icon name={sec.kind === 'section' ? 'section' : 'elevation'} size={16} />
           <select

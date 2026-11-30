@@ -50,6 +50,7 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v sandbox
       storeyId: Object.keys((await model(page)).storeys)[0],
       name: 'Přízemí',
     });
+    await page.getByTestId('project-menu').click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByTestId('export-ifc').click(),

@@ -1,9 +1,8 @@
-// A – horní lišta aplikace (koncepce rozhraní, část 2): název, nabídka Projekt a název s hvězdičkou, sady zobrazení (styl aktivního
-// okna), Zpět / Znovu, export IFC, motiv a podklad výkresu.
+// A – horní lišta aplikace (koncepce rozhraní, část 2): název, nabídka Soubor (i export IFC) a název s hvězdičkou,
+// sady zobrazení (styl aktivního okna), Zpět / Znovu, Nastavení (i galerie napojení), motiv a podklad výkresu.
 import { CORE_NAME } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { isUiSize, UI_SIZES } from '../../session/ui-scale.ts';
-import { ExportIfc } from '../ExportIfc.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { useState } from 'preact/hooks';
 import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
@@ -65,7 +64,8 @@ function LookToggles({ s }: { s: Session }) {
   );
 }
 
-/** Nastavení (koncepce rozhraní: okna nastavení): Priority spojování, Nastavení kót, Obnovit rozhraní, záchranné stažení. */
+/** Nastavení (koncepce rozhraní: okna nastavení): Priority spojování, Nastavení kót, Obnovit rozhraní, záchranné
+ *  stažení, Galerie napojení (vývoj; dřív odkaz v liště, připomínka uživatele 2026-11-30). */
 function SettingsMenu({ s }: { s: Session }) {
   const [open, setOpen] = useState(false);
   return (
@@ -110,6 +110,16 @@ function SettingsMenu({ s }: { s: Session }) {
           >
             Stáhnout projekt (záchrana)
           </button>
+          <a
+            role="menuitem"
+            class="settings-link"
+            data-testid="settings-gallery"
+            href="#galerie"
+            title="Galerie napojení stěn (pro vývoj)"
+            onClick={() => setOpen(false)}
+          >
+            Galerie napojení (vývoj)
+          </a>
         </div>
       )}
     </div>
@@ -138,13 +148,16 @@ export function AppBar({ s }: { s: Session }) {
   const [lessons, setLessons] = useState(false);
   return (
     <header class="appbar" data-testid="appbar">
-      <span class="brand">BIM-light</span>
+      <span class="brand" title={CORE_NAME}>
+        BIM-light
+      </span>
       <ProjectMenu s={s} />
       <span class="project" data-testid="project-title" title={projectHint(s)}>
         {projectTitle(s)}
         {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}
       </span>
-      <span class="muted" data-testid="core-name">
+      {/* Název jádra jen v bublině značky (připomínka uživatele 2026-11-30: méně textu v liště). */}
+      <span data-testid="core-name" hidden>
         {CORE_NAME}
       </span>
       <StyleSwitch s={s} />
@@ -169,10 +182,6 @@ export function AppBar({ s }: { s: Session }) {
       </div>
       <SettingsMenu s={s} />
       <SamplesButton s={s} />
-      <ExportIfc s={s} />
-      <a class="muted" href="#galerie" title="Galerie napojení stěn (pro vývoj)">
-        Galerie napojení
-      </a>
       <IconButton icon="help" label="Průvodní lekce" testid="lessons-open" onClick={() => setLessons(true)} />
       {lessons && <LessonsDialog s={s} onClose={() => setLessons(false)} />}
       <LookToggles s={s} />

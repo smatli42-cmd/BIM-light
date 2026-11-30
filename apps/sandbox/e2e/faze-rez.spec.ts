@@ -2,6 +2,7 @@
 // řez (ne půdorys); zbouraná stěna za rovinou má ve fázi Bourací práce žlutou pohledovou plochu. Deska má
 // v info boxu Stav (fáze) a jde změnit.
 import { expect, test, type Page } from '@playwright/test';
+import { viewMore } from './helpers.ts';
 
 const phases = (page: Page) =>
   page.evaluate(() => {
@@ -23,6 +24,7 @@ test('hlášení uživatele / fáze v řezu: Fáze ve spodní liště nastaví �
 }) => {
   await page.getByTestId('open-section-Řez B').click();
   await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
+  await viewMore(page);
   await page.getByTestId('phase-menu').click();
   await page.getByTestId('phase-Bourací práce').click();
   await expect.poll(async () => (await phases(page))[0]).not.toBeNull();

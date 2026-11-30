@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickAt, clickPx, model, moveTo, open, px, selection, temps, wall } from './helpers.ts';
+import { clickAt, clickPx, model, moveTo, open, px, selection, temps, wall, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -94,6 +94,7 @@ test.describe('plan-steny / Z4: otvory ve stěně v sandboxu', () => {
   });
 
   test('plan-steny / Z4: rovina řezu v liště pohledu', async ({ page }) => {
+    await viewMore(page);
     const input = page.getByTestId('cut-plane');
     await input.fill('2500');
     await input.press('Enter');

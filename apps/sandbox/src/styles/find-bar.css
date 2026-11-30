@@ -136,8 +136,8 @@
   padding: 0.4rem 0.8rem 0.2rem;
   font-weight: 700;
 }
-.bottombar .bar-pop button,
-.bar-pop button {
+.bottombar .bar-pop .bar-sec > button,
+.bar-pop .bar-sec > button {
   display: flex;
   justify-content: flex-start;
   width: 100%;
@@ -151,10 +151,10 @@
   text-align: left;
   cursor: pointer;
 }
-.bar-pop button:hover:not(:disabled) {
+.bar-pop .bar-sec > button:hover:not(:disabled) {
   background: var(--hover);
 }
-.bar-pop button:disabled {
+.bar-pop .bar-sec > button:disabled {
   color: var(--muted);
 }
 .check-mark {
