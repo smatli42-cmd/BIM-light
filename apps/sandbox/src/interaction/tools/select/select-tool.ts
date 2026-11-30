@@ -207,10 +207,7 @@ export class SelectTool implements Tool {
   hoverId(): Id | null {
     return this.mode?.active ? null : this.hover;
   }
-
-  hoverTab() {
-    return this.mode?.active ? null : this.cycle.card;
-  }
+  hoverTab = () => (this.mode?.active ? null : this.cycle.card);
 
   key(k: KeyInfo): boolean {
     if (this.mode?.active && this.mode.key?.(k)) return true;
