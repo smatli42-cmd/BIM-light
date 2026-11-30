@@ -14,6 +14,7 @@ import { cropToRange, type CutPiece } from '../section/cut.ts';
 import { toFrame, type SectionFrame, type SectionPart } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
+import { convexDepth } from '../section/surface-depth.ts';
 import { beamPartSolids, beamSection, beamSolid, clippedPoints, hull2, type BeamSolid } from './geometry.ts';
 import { isSteelProfile } from './profile.ts';
 import { steelCutLook, steelFill } from './csn.ts';
@@ -84,7 +85,8 @@ export function beamProjection(
     if (poly.length < 3) return [];
     const shapes = cropToRange(clipRect(planePolygon(poly), rect(part.u0, -BIG, part.u1, BIG)), range);
     if (!shapes.length) return [];
-    return [{ elementId: beam.id, depth: Math.max(0, Math.min(...pts.map(d))), shapes }];
+    const depth = Math.max(0, Math.min(...pts.map(d)));
+    return [{ elementId: beam.id, depth, shapes, at: convexDepth(f, part, s.faces, depth) }];
   });
 }
 

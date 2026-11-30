@@ -19,6 +19,7 @@ import { fillOpeningShape } from '../window/section-proj.ts';
 import { cropToRange, slabPlan } from './cut.ts';
 import { partZone, toFrame, type SectionFrame } from './frame.ts';
 import { frontDepth, zoneRings, type FrontDepth } from './front.ts';
+import type { PointDepth } from './surface-depth.ts';
 import type { SectionRange } from './types.ts';
 
 export interface Projected {
@@ -28,6 +29,8 @@ export interface Projected {
   readonly shapes: readonly PlanePolygon[];
   /** Hloubka předního líce v místě u (svislé prvky – stěna, deska); bez ní platí `depth` všude. */
   readonly front?: FrontDepth;
+  /** Hloubka v bodě výkresu (šikmá rovina střechy, trám – surface-depth.ts); přednost před `front`. */
+  readonly at?: PointDepth;
 }
 
 /** Tolerance (mm): plochy v jedné hloubce leží v jednom líci. */

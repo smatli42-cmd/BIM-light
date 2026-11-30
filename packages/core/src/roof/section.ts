@@ -17,6 +17,7 @@ import { cropToRange } from '../section/cut.ts';
 import { atFrame, partZone, toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
+import { planeDepth } from '../section/surface-depth.ts';
 import { planeZ, roofGeometry } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
@@ -143,7 +144,8 @@ export function roofProjection(
       );
       if (!shapes.length) return [];
       const depth = Math.max(0, Math.min(...pts.map((q) => toFrame(f, q).d - part.d0)));
-      return [{ elementId: roof.id, depth, shapes }];
+      const at = planeDepth(f, part, (q) => planeZ(geo, p.edge, q) + top * sec);
+      return [{ elementId: roof.id, depth, shapes, ...(at ? { at } : {}) }];
     });
   });
 }

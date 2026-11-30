@@ -110,7 +110,7 @@ function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]
 function drawProjection(items: readonly ProjItem[], cut: readonly CutItem[]): Primitive[] {
   const occ: Occluder[] = [
     ...cut.flatMap((c) => c.pieces.map((p) => occluder(`řez:${c.elementId}`, -1, ringsOf(p.shapes)))),
-    ...items.map((p) => occluder(p.elementId, p.depth, ringsOf(p.shapes), p.front)),
+    ...items.map((p) => occluder(p.elementId, p.depth, ringsOf(p.shapes), p.front, p.at)),
   ];
   const out: Primitive[] = [];
   for (const p of items) {

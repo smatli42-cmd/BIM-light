@@ -165,6 +165,12 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 
 ## Rozhodl Code (k potvrzení)
 
+- **Krov v pohledu (oprava 2026-11-30):** pohled kreslí jen to, co je opravdu vidět (Revit / Archicad skryté
+  čáry): trám zakryje rovina střechy, která je na paprsku pohledu blíž (krokev pod střechou ne, pata krokve
+  pod okapem ano, krokve vikýře v přesahu před hlavní střechou ano). Rovina střechy se do zakrývání počítá jen
+  horním lícem (tloušťka střechy u okapu zatím trámy nezakrývá). Barevné výplně pohledových ploch (fáze)
+  trámů zatím zakrývá nejbližší bod prvku – stačí pro stěny a desky, u krovu pod střechou otevřené.
+
 - **S4d (2026-11-30):** pozice = čísla 1, 2, 3… (česká praxe), ne kódy podle role (K1, P1); počítají se
   automaticky, ruční přepsání zatím ne (Revit Mark ručně jde – otevřené). Stejná pozice = stejná role, typ,
   délka řeziva na 10 mm a stav (stávající a nové prvky mají různé pozice); varianty se nečíslují. Kusovník

@@ -5,6 +5,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { FrontDepth } from './front.ts';
 import { FACE_TOL } from './projection.ts';
+import type { PointDepth } from './surface-depth.ts';
 
 export interface Occluder {
   readonly elementId: Id;
@@ -14,23 +15,27 @@ export interface Occluder {
   readonly box: { readonly min: Vec2; readonly max: Vec2 };
   /** Hloubka předního líce v místě u (svislé prvky); bez ní všude `depth`. */
   readonly front?: FrontDepth;
+  /** Hloubka v bodě výkresu (šikmá rovina střechy, trám); přednost před `front`. */
+  readonly at?: PointDepth;
 }
 
-/** Kreslený prvek: id, nejbližší hloubka a případně hloubka předního líce po šířce. */
-export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front'>;
+/** Kreslený prvek: id, nejbližší hloubka a případně hloubka předního líce po šířce nebo v bodě. */
+export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at'>;
 
-const depthAt = (o: Drawn, u: number) => (o.front ? o.front(u) : o.depth);
+const depthAt = (o: Drawn, p: Vec2) => (o.at ? o.at(p) : o.front ? o.front(p.x) : o.depth);
 
 /**
  * Zakryje plocha `o` bod prvku `e` v místě u? Bližší líc zakryje vždy; dva svislé prvky ve stejném líci
  * (napojené stěny, čelo stěny viděné z boku v líci fasády) zakrývají vnitřní hrany jeden druhému – líc je
- * jedna plocha (Revit / Archicad spojené konstrukce, hlášení uživatele 2026-11-28).
+ * jedna plocha (Revit / Archicad spojené konstrukce, hlášení uživatele 2026-11-28). Prvek s hloubkou v bodě
+ * (trám) zakryje jen plocha opravdu bližší v tom bodě (krokev pod střechou, hlášení uživatele 2026-11-30);
+ * ostatní prvky zakryje i plocha, jejíž nejbližší bod je blíž (dosavadní chování stěn pod střechou).
  */
-function covers(o: Occluder, e: Drawn, u: number): boolean {
-  const dO = depthAt(o, u);
-  const dE = depthAt(e, u);
-  if (o.front && e.front) return dO <= dE + FACE_TOL;
-  return dO < dE;
+function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
+  const dO = depthAt(o, p);
+  const dE = depthAt(e, p);
+  if (o.front && e.front && !o.at && !e.at) return dO <= dE + FACE_TOL;
+  return dO < dE || (!e.at && o.depth < dE);
 }
 
 /** Tolerance (mm): bod na hraně plochy není zakrytý (sdílené hrany zůstanou vidět). */
@@ -41,6 +46,7 @@ export function occluder(
   depth: number,
   rings: readonly (readonly Vec2[])[],
   front?: FrontDepth,
+  at?: PointDepth,
 ): Occluder {
   const pts = rings.flat();
   const xs = pts.map((p) => p.x);
@@ -51,6 +57,7 @@ export function occluder(
     rings,
     box: { min: { x: Math.min(...xs), y: Math.min(...ys) }, max: { x: Math.max(...xs), y: Math.max(...ys) } },
     ...(front ? { front } : {}),
+    ...(at ? { at } : {}),
   };
 }
 
@@ -101,8 +108,12 @@ const overlaps = (a: Vec2, b: Vec2, o: Occluder) =>
 
 /** Viditelné části úsečky kresleného prvku `e`. */
 export function visibleParts(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occluder[]): [Vec2, Vec2][] {
+  // Roviny jedné střechy se zakrývají navzájem (přední rovina zakryje zadní a její otvor) – jiná funkce hloubky.
   const near = occluders.filter(
-    (o) => o.elementId !== e.elementId && (o.front || o.depth < e.depth || e.front) && overlaps(a, b, o),
+    (o) =>
+      (o.elementId !== e.elementId || (o.at && e.at && o.at !== e.at)) &&
+      (o.front || o.at || e.at || o.depth < e.depth || e.front) &&
+      overlaps(a, b, o),
   );
   if (!near.length) return [[a, b]];
   const ts = [0, 1, ...near.flatMap((o) => crossings(a, b, o))].sort((x, y) => x - y);
@@ -114,7 +125,7 @@ export function visibleParts(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occ
     const t1 = ts[i + 1] as number;
     if (t1 - t0 < 1e-9) continue;
     const m = at((t0 + t1) / 2);
-    const hidden = near.some((o) => inside(o, m) && covers(o, e, m.x));
+    const hidden = near.some((o) => inside(o, m) && covers(o, e, m));
     if (!hidden && open === null) open = t0;
     if (hidden && open !== null) {
       out.push([at(open), at(t0)]);

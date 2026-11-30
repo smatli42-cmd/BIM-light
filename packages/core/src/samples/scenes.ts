@@ -36,8 +36,10 @@ import { DIMENSION_FONT_SCENE } from './scenes-pismo-kot.ts';
 import { KROV_LEZATA, KROV_VAZBY } from './scenes-krov-vazby.ts';
 import { KROV_KUSOVNIK } from './scenes-krov-kusovnik.ts';
 import { DORMER_SCENE } from './scenes-vikyr.ts';
+import { KROV_VIEW_HIDDEN } from './scenes-krov-pohled.ts';
 
 export const SCENES: readonly Sample[] = [
+  KROV_VIEW_HIDDEN,
   DORMER_SCENE,
   KROV_KUSOVNIK,
   KROV_VAZBY,
