@@ -22,7 +22,10 @@ test(`${T}: přehledy z registru – příkazy se skupinami a klávesy z tabulky
   await page.goto('./?napoveda=prikazy');
   await page.waitForFunction(() => !!window.__bim);
   await expect(page.getByTestId('help-commands').first()).toContainText('Stěna');
-  await page.locator('summary').filter({ hasText: /^Stěna \(\d+\)$/ }).click();
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Stěna \(\d+\)$/ })
+    .click();
   await expect(page.getByTestId('help-cmd-wall.create')).toContainText('W');
   await page.getByTestId('help-search').fill('klávesy');
   await page.getByTestId('help-results').getByText('Všechny klávesy').click();
