@@ -3,7 +3,6 @@
 // ji posune, Del smaže; po Tabu klik vybere zvýrazněného kandidáta. Kóta v řezu: tažení i klik na číslo
 // (změna hodnoty posune trám) řeší section-dim-input.ts. Model mění jen příkazy (stejně jako AI).
 import {
-  arrowDrag,
   levelTargetPick,
   levelTargets,
   type Id,
@@ -15,6 +14,7 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import { levelDimDefaults } from '../../session/section-defaults.ts';
+import { finishLevelDrag, levelToolClick } from './section-level-actions.ts';
 import { SectionDimInput } from './section-dim-input.ts';
 import { levelPreview } from './section-level-preview.ts';
 import { levelDimAt } from './section-level-hit.ts';
@@ -127,21 +127,9 @@ export class SectionInput {
     this.s.changed();
   }
 
-  /** Jeden klik (pokyn uživatele): praporek hrotem na hranu / úroveň pod kurzorem, vodorovně v místě kliku. */
+  /** Jeden klik (pokyn uživatele): značka hrotem na hranu / úroveň pod kurzorem (section-level-actions.ts). */
   private toolClick(p: Vec2) {
-    const t = levelTargetPick(this.targets(), p.x, p.y, this.v.px(SNAP_PX));
-    if (!t)
-      return this.s.toast(
-        'Klikni na hranu stěny, desky nebo střechy (i hranici vrstev), do jejich plochy, nebo na úroveň podlaží.',
-        'bad',
-      );
-    this.s.run('levelDim.create', {
-      sectionId: this.sectionId,
-      ref: t.ref,
-      at: p.x,
-      absolute: levelDimDefaults(this.s).absolute,
-      marker: levelDimDefaults(this.s).sectionMarker,
-    });
+    levelToolClick(this.s, this.sectionId, levelTargetPick(this.targets(), p.x, p.y, this.v.px(SNAP_PX)), p);
   }
 
   /** true = je potřeba překreslit. */
@@ -178,16 +166,7 @@ export class SectionInput {
     this.dims.drop(this.mouse);
     this.tags.release();
     if (this.sel.dragging) this.sel.release();
-    if (d?.moved && this.mouse && d.arrow) {
-      const scale = this.s.model.sections[this.sectionId]?.scale ?? 100;
-      this.s.run('levelDim.move', {
-        levelDimId: d.id,
-        ...arrowDrag({ x: d.at0, z: d.z }, this.mouse, scale),
-      });
-    } else if (d?.moved && this.mouse) {
-      const at = d.at0 + this.mouse.x - d.start.x;
-      this.s.run('levelDim.move', { levelDimId: d.id, at, below: this.mouse.y < d.z });
-    }
+    if (d?.moved && this.mouse) finishLevelDrag(this.s, this.sectionId, d, this.mouse);
   }
 
   /** Karta prvku po Tabu: kandidát výběru nebo nástroje Trám (pásek). */
