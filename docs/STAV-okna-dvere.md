@@ -80,6 +80,30 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 - Rozhraní (F3): info box Typ › Kování (všechna pole), editor okna sekce Kování (klika, výška, souhrn).
 - Výpis (F4): sloupec Kování (text „klika–klika, rozeta, vložka FAB, 2 závěsy…“).
 
+### Připomínky uživatele 2026-11-30 (body 2–4), scéna `?ukazka=okna-oblouk`
+
+- **Otvor v obloukové stěně bez zubů** (základ 23): výřez okna s ostěním se do půdorysu převádí po krátkých
+  úsecích oblouku (`opening/jamb-map.ts` – `jambRing`, `window/place.ts` – `planRing`), dřív jen po rozích =
+  tětiva přes celou šířku a ve stěně zůstaly klíny. Ostění **radiálně** (výchozí) nebo **rovnoběžně s osou**
+  otvoru – nová volba otvoru `jambs` (`opening.update`, info box „Ostění v oblouku“, `opening.list`); platí pro
+  výřez ve 3D, řez, půdorys, hrany otvoru pro kóty. Tělo okna je v oblouku **rovné na tětivě** (Archicad,
+  `bodyPoint`) – v hloubce rámu blíž středu oblouku, aby rám nezajel do ostění.
+- **Hladký oblouk okna ve 3D** (`window/cut-3d.ts`): stěna se vyřízne obdélníkem opsaným tvaru a kouty mezi
+  obdélníkem a obloukem / kruhem / šikmým nadpražím se vrátí jako výplně z materiálu vrstev stěny – líc je
+  přesná křivka, ne schody po 12 pásech; hrany opsaného obdélníku se ve 3D skryjí (maska hran). Řez a půdorys
+  zůstávají na pásech (Rozhodl Code 6 upraven).
+- **Vybrané okno / dveře ve 3D** se zbarví barvou výběru celé (rám, křídla, sklo, kování) – 3D okno dřív
+  zvýrazňovalo jen stěny, desky, střechy a trámy (`view3d/selection-3d.ts`).
+- **Nadpis vlastností Okno / Dveře / Nika / Otvor** podle výplně (`opening/name.ts`, víc stejných = množné
+  číslo, smíšené = Otvory) – info box, panel otvoru, nabídka pravého tlačítka, stavový řádek (Tab), karta při
+  najetí, dotaz `opening.list` (`name`). Info box nově má nadpis i pro desky a otvory v deskách.
+- **Značka okna dosedá na ostění** (bod 1 A, B): rám se kreslí přímo na ostění bez připojovací spáry
+  (půdorys ve všech podrobnostech, pohled / řez, 3D); omítka ostění zahne jen k líci rámu (dřív do
+  poloviny těla stěny, rám pak na jedné straně zajel do omítky a jinde nechal mezeru); v obloukové stěně
+  leží boky rámu přesně na ostění. Test `window/plan-fit.test.ts`.
+- **Editor okna – tlačítko Hotovo** čitelné (modré s bílým písmem jako Pohled; obecný styl tlačítek panelu
+  ho přebíjel na bílé písmo na světlém podkladu).
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,
@@ -89,8 +113,8 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 4. Výchozí strana otvírání = líc blíž ke středu stěn podlaží (u obvodové stěny dovnitř).
 5. Popis okna v půdorysu se kreslí od střední podrobnosti (Studie = hrubá bez popisu, Projekt = s popisem);
    samostatný vypínač ve stylu zatím není.
-6. Šikmé a zalomené nadpraží a oblouk se ve 3D a řezu vyřezávají schodovitě po pásech (3D jádro řeže svislými
-   hranoly); půdorys je přesný.
+6. Šikmé a zalomené nadpraží a oblouk se v řezu vyřezávají schodovitě po pásech; ve 3D hladce (opsaný
+   obdélník + výplně koutů, 2026-11-30); půdorys je přesný. Šikmé ostění nahoře se ve 3D dál dělí na 4 pásy.
 7. Parapety se zapouštějí 20 mm do ostění na každé straně; vnější parapet = plech pod rámem.
 8. Balkonové dveře a HS portál jsou dveře (IfcDoor), ve výpisu mezi dveřmi.
 9. Zkratky Shift+O (Okno) a Shift+D (Dveře) – O je Otvor, D je Kóta; v Revitu WN / DR.
@@ -101,6 +125,15 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 14. Strana kliky se neukládá, je vždy proti závěsům; výchozí kování podle šablony (vchodové: madlo, štít,
     vložka FAB, 3 závěsy, samozavírač; vnitřní: klika–klika, rozeta, obyčejný zámek; OS okna: okenní klika
     s mikroventilací). Knihovna výrobků kování a vlastnost kování v IFC později.
+15. Okno v obloukové stěně (Archicad): ostění radiálně (výchozí) nebo rovnoběžně s osou otvoru; rovnoběžné
+    ostění vede bodem referenční čáry v místě začátku / konce otvoru. Tělo okna rovné: v každé hloubce úsečka mezi
+    ostěními, boky rámu leží na ostění (u radiálního ostění je rám v půdorysu mírný lichoběžník).
+16. Připojovací spára typu (`joint`) se do kresby nedává (pokyn uživatele 2026-11-30): rám = obrys otvoru
+    v půdorysu, řezu i 3D; spára zůstává údajem typu jen pro rozměr rámu ve výpisu (otvor − 2 × spára).
+
+## Další krok (čeká na uživatele)
+
+- Uživatel zadá přesný vzhled půdorysných značek oken a dveří a rozhodne, zda se liší ve Studii a v Projektu.
 
 ## Otevřené
 
