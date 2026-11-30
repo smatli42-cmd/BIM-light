@@ -1,12 +1,22 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – ikony: pravidla stylu, galerie ikon, obecné akce z Lucide (BIM ikony čekají na výběr uživatele); Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Ikony – pravidla stylu, galerie, obecné akce z Lucide (připomínka uživatele 2026-11-30) – zkusit `…/BIM-light/#ikony` (Nastavení ▸ Galerie ikon)
+
+- Pravidla stylu ikon v `docs/koncepce-rozhrani.md` 6a (mřížka 24, okraj 2, tah 1,5 / u malých 2, kulaté
+  konce, bez výplní, `currentColor`, jen 2D, jazyk skupin). Katalog `ui/icons/catalog.ts` (skupina, kde použitá).
+- 38 obecných ikon z Lucide (ISC, jen cesty SVG v `ui/icons/paths-lucide.ts`, licence `docs/licence-ikon.md`).
+- Galerie ikon: všechny ikony ve velikostech Malé / Střední / Velké (16 / 20 / 24), světle i tmavě, zdroj
+  a místo použití; nahoře varianty A / B / C pro Desku, Trám, Vikýř a Místnost.
+- **Čeká na výběr uživatele:** směr BIM ikon (varianty v galerii, seznam a doporučení v `docs/navrh-ikon.md`);
+  pak krok 2 – překreslit všechny BIM ikony najednou. Testy `ui/icons/icons.test.ts`.
 
 ### Tab a karta prvku (připomínka uživatele 2026-11-30) – scéna `?ukazka=tab-karta`
 
@@ -302,6 +312,7 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
 
 ## Otevřené
 
+- **Ikony:** čeká na výběr směru BIM ikon (`#ikony`, `docs/navrh-ikon.md`); nepoužité ikony (rezerva) ponechat, nebo smazat.
 - **Odolnost:** ukládání projektu do IndexedDB podle sekce 17a (atomicky, N verzí, persist, kvóta), hlášky na úrovni aplikace – `docs/STAV-odolnost.md`.
 - **Přesun a kopie:** Otočit / Zrcadlit / Změnit velikost dál jen se stěnami; elektro výběr v sandboxu; podrobně v `docs/STAV-presun-kopie.md`.
 - **Priority spojování:** výjimka priority u vrstvy skladby (teď ne, pokyn uživatele), další v `docs/STAV-materialy.md`.

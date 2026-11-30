@@ -1,0 +1,81 @@
+/* Galerie ikon (#ikony, koncepce rozhraní 6): mřížka karet, barvy jen z proměnných motivu. */
+.icon-gallery {
+  min-height: 100vh;
+  padding: 1.6rem;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: auto;
+  height: 100vh;
+  box-sizing: border-box;
+}
+.icon-gallery .topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  position: sticky;
+  top: -1.6rem;
+  z-index: 1;
+  margin: -1.6rem -1.6rem 1.2rem;
+  padding: 1.2rem 1.6rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.icon-gallery .topbar h1 {
+  font-size: 1.8rem;
+  margin: 0 0.8rem 0 0;
+}
+.icon-gallery .topbar button.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.ig-section h2 {
+  font-size: 1.5rem;
+  color: var(--heading);
+  margin: 1.6rem 0 0.8rem;
+}
+.ig-proposal h3 {
+  font-size: 1.3rem;
+  margin: 1rem 0 0.6rem;
+}
+.ig-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.8rem;
+}
+.ig-card {
+  margin: 0;
+  padding: 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.ig-card.current {
+  border-style: dashed;
+}
+.ig-sizes {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.2rem;
+}
+.ig-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 1.15rem;
+}
+.ig-src {
+  align-self: flex-start;
+  font-size: 1rem;
+  padding: 0 0.5rem;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+.ig-src.own {
+  background: var(--surface-2);
+  color: var(--muted);
+}

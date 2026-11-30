@@ -1,0 +1,59 @@
+# Návrh BIM ikon – co má který symbol znázorňovat (čeká na výběr uživatele)
+
+Podle pravidel stylu (`docs/koncepce-rozhrani.md`, část 6a): BIM ikona ukazuje prvek tak, jak ho architekt
+kreslí ve výkresu (půdorys nebo řez), 2D, bez výplní, 3–5 tahů. Galerie: `…/BIM-light/#ikony`
+(Nastavení ▸ Galerie ikon); nahoře jsou varianty A / B / C pro 4 nejhorší ikony.
+
+## Krok 1 (2026-11-30) – hotovo
+
+- Obecné akce převzaté z Lucide (38 ikon): výběr, přesun, kopie, otočit, zrcadlit, měřítko, hledat, zpět,
+  znovu, soubor (nový, otevřít, uložit, export), motiv, nápověda, přiblížení, oko, mřížka, vrstvy, magnet,
+  žárovka, ruka, okna, obsah, tabulka, tužka, zavřít, šipky sekcí, info, zámek, nastavení.
+- BIM ikony beze změny; níže návrh. Po výběru směru se překreslí všechny BIM ikony najednou (krok 2).
+
+## K výběru (varianty v galerii)
+
+| Ikona | Problém dnes | A | B | C |
+| --- | --- | --- | --- | --- |
+| Deska | jediná šikmá (3D) ikona | řez: deska na dvou stěnách | půdorys: obrys se šrafou v rohu | řez: deska se skladbou |
+| Trám | stejný trojúhelník jako Vikýř a Střecha | průřez s křížkem (ČSN) | krokev v pohledu | vazba bez kleštiny |
+| Vikýř | trojúhelník přebije vikýř | řez: střecha + pultový vikýř | pohled: střecha s vikýřem a oknem | půdorys: hřeben a vikýř |
+| Místnost | čáry uvnitř nic neříkají | obrys s křížem | obrys s popisem | tvar L s popisem |
+
+Doporučení Code: **Deska A, Trám A, Vikýř A, Místnost B** – řezová logika je v paletě nejčitelnější
+a odliší prvky, které se v půdorysu kreslí podobně.
+
+## Seznam BIM ikon – co má znázorňovat (návrh pro krok 2)
+
+**Nástroje prvků (paleta C)**
+
+- **Stěna** – úsek stěny v půdorysu: dvě rovnoběžky a čela (dnes dobře; zrušit prostřední osu).
+- **Okno** – stěna (dvě rovnoběžky) přerušená oknem: rám v líci a tenká čára skla (ČSN půdorys okna),
+  místo dnešního obdélníku se šipkou.
+- **Dveře** – stěna s otvorem, křídlo a čtvrtkruh otevírání (ČSN), místo dnešní „skříně“ s klikou.
+- **Otvor** – stěna s otvorem a úhlopříčkou přes otvor (výklenek / prostup, ČSN 01 3420).
+- **Deska, Trám, Vikýř, Místnost** – podle výběru výše.
+- **Střecha** – řez sedlovou střechou (dvě šikmé čáry s přesahem přes zdi), bez domečku s dveřmi.
+- **Řez** – čára řezu s tlustými konci a šipkami pohledu (ČSN značka řezu), bez obdélníku vedle.
+- **Pohled** – šipka pohledu s kroužkem (značka pohledu), odlišit od Řezu.
+- **Kóta** – kótovací čára s šikmými čárkami (ČSN), ne šipkami; odkazové čáry svisle.
+- **Úhel** – dvě ramena a oblouk s čárkami na koncích.
+- **Výšková kóta** – rovnostranný trojúhelník na vodorovné čáře (ČSN značka výšky), číslo jen čárou.
+- **Popis skladby** – odkazová čára se šikmým zalomením a 3 vodorovné řádky popisu.
+- **Elektro** – zásuvka v půdorysu (půlkruh s čárou, ČSN) pro nástroj Elektro; dnes žárovka z Lucide.
+
+**Metody a tvary (info box D)** – jednotně: obrys tvaru tenkou čarou, body kroužky r 1,2, aktivní hrana
+nebo směr jedinou šipkou. Stěna obdélník / oblouk / z čáry, deska mnohoúhelník / obdélník / natočená /
+podle stěn / podle místnosti, tvary střech (valbová, sedlová, polovalbová, pultová) v půdorysu
+s hřebeny a úžlabími jako dnes – jen sjednotit okraj 2 a rozměr obrysu (3–21).
+
+**Úpravy BIM (lišta B)** – Do rohu, Prodloužit, Oříznout, Rozdělit, Spojit prvky, Bourat: vždy „prvek =
+čára, hranice = svislá čára“, výsledek šipkou nebo křížkem; Bourat = stěna s čárkovanou výplní (ČSN bourání).
+
+**Zobrazení a panely (BIM pojmy)** – Podlaží (tři vodorovné čáry s výškovou značkou místo vrstev
+v perspektivě), Fáze, Šrafy, Typy stěn (skladba = pruhy), Materiály, Pera, Tloušťka čar, Průchozí materiál,
+Izolovat, Odhalit, Konstrukční zobrazení: zkontrolovat v galerii, aby se nepletly s Lucide ikonami.
+
+**Nepoužité ikony (rezerva)** – výběr rámečkem, přiblížit výběr / oknem, ořezový kvádr, oko, rovina řezu,
+šrafa, detail, tužka, soubor (nový / otevřít / uložit / export), nastavení, zámek: ponechat pro připravené
+funkce, nebo smazat (rozhodne uživatel).

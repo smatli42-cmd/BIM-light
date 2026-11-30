@@ -1,10 +1,18 @@
-// Vlastní sada ikon BIM-light (koncepce rozhraní, část 6): mřížka 24 × 24, čára 1,5, zaoblené konce,
-// barva z motivu (currentColor). Každá ikona = seznam tvarů SVG (path „d“, nebo kruh „c:cx,cy,r“).
-// Ikony jsou nakreslené pro tento projekt; nekopírují grafiku jiných aplikací.
+// Sada ikon BIM-light (koncepce rozhraní, část 6 – pravidla stylu): mřížka 24 × 24, okraj 2, čára 1,5,
+// kulaté konce a spoje, bez výplní, barva z motivu (currentColor). Ikona = seznam tvarů SVG: path „d“,
+// kruh „c:cx,cy,r“, obdélník „r:x,y,šířka,výška,zaoblení“. Obecné akce jsou z Lucide (paths-lucide.ts),
+// BIM ikony níže jsou nakreslené pro tento projekt; zařazení a použití je v katalogu (catalog.ts).
+import { LUCIDE_ICONS } from './paths-lucide.ts';
 
-export const ICONS = {
+const SCAN = [
+  'M3 7V5a2 2 0 0 1 2-2h2',
+  'M17 3h2a2 2 0 0 1 2 2v2',
+  'M21 17v2a2 2 0 0 1-2 2h-2',
+  'M7 21H5a2 2 0 0 1-2-2v-2',
+] as const;
+
+const OWN_ICONS = {
   // Výběr a nástroje (paleta C)
-  select: ['M6 3l12 9-5.5 1.2L16 19l-2.4 1.2-2.6-5.6L6 18z'],
   'select-box': ['M4 8V4h4', 'M16 4h4v4', 'M20 16v4h-4', 'M8 20H4v-4', 'M10 4h4', 'M10 20h4'],
   wall: ['M3 8h18v8H3z', 'M3 12h18'],
   'wall-arc': ['M4 19A12 12 0 0 1 20 9', 'M7 20.5A9 9 0 0 1 20.5 12.5', 'M4 19l3 1.5', 'M20 9l.5 3.5'],
@@ -17,9 +25,9 @@ export const ICONS = {
   roof: ['M2 12L12 4l10 8', 'M5 10v10h14V10', 'M10 20v-5h4v5'],
   // Vikýř: hlavní střecha s pultovým vikýřem a oknem v čele.
   dormer: ['M2 20L12 4l10 16', 'M8 13.6V9h7l3 1.2', 'M10 11h3v2.5'],
-  // Trám krovu: příčná vazba – dvě krokve, kleština a sloupek (vlastní kresba).
   // Spojit prvky: dva trámy dotažené do rohu s pokosem (vlastní kresba).
   'beam-join': ['M3 20V9l5-5', 'M8 4h13', 'M3 9l5-5', 'M8 4v5H3', 'M14 9l3 3-3 3'],
+  // Trám krovu: příčná vazba – dvě krokve, kleština a sloupek (vlastní kresba).
   beam: ['M2 20L12 4l10 16', 'M5.5 14.5h13', 'M12 4v16', 'M9 20h6'],
   'roof-hip': ['M3 6h18v12H3z', 'M3 6l5 6h8l5-6', 'M3 18l5-6', 'M21 18l-5-6'],
   'roof-gable': ['M3 6h18v12H3z', 'M3 12h18'],
@@ -41,18 +49,14 @@ export const ICONS = {
   'seg-tangent': ['M4 18h6a8 8 0 0 0 8-8V5', 'c:10,18,1.2'],
   'seg-arc': ['M4 19A11 11 0 0 1 20 9', 'c:4,19,1.2', 'c:11.5,11.2,1.2', 'c:20,9,1.2'],
   // Metody stěny (info box D)
-  'wall-single': ['M3 12h18', 'c:3,12,1.2', 'c:21,12,1.2'],
-  'wall-chain': ['M3 18l6-10 6 7 6-9', 'c:3,18,1.2', 'c:9,8,1.2', 'c:15,15,1.2', 'c:21,6,1.2'],
+  'wall-single': ['M4 12h16', 'c:4,12,1.2', 'c:20,12,1.2'],
+  'wall-chain': ['M4 18l5-10 6 7 5-9', 'c:4,18,1.2', 'c:9,8,1.2', 'c:15,15,1.2', 'c:20,6,1.2'],
   // Referenční čára (info box D): stěna jako pás, čára na líci / v ose / na líci jádra
   'ref-out': ['M3 8h18v9H3z', 'M2 8h17', 'M17 6l2 2-2 2'],
   'ref-mid': ['M3 7h18v10H3z', 'M2 12h17', 'M17 10l2 2-2 2'],
   'ref-in': ['M3 7h18v9H3z', 'M2 16h17', 'M17 14l2 2-2 2'],
   'flip-arrows': ['M12 3v18', 'M8.5 6.5L12 3l3.5 3.5', 'M8.5 17.5L12 21l3.5-3.5'],
   // Úpravy (lišta příkazů B)
-  move: ['M12 3v18', 'M3 12h18', 'M9 6l3-3 3 3', 'M9 18l3 3 3-3', 'M6 9l-3 3 3 3', 'M18 9l3 3-3 3'],
-  copy: ['M8 8h12v12H8z', 'M4 16V4h12'],
-  rotate: ['M20 12a8 8 0 1 1-2.3-5.6', 'M20 4v4h-4'],
-  mirror: ['M12 3v18', 'M9 7L3 17h6z', 'M15 7l6 10h-6z'],
   array: ['M3 9h4v6H3z', 'M10 9h4v6h-4z', 'M17 9h4v6h-4z'],
   align: ['M4 4v16', 'M8 7h12v4H8z', 'M8 14h8v4H8z'],
   trim: ['M4 20V6', 'M4 20h14', 'M8 16V3', 'M8 16h13'],
@@ -61,55 +65,20 @@ export const ICONS = {
   'trim-element': ['M3 12h9', 'M12 4v16', 'M15 9.5l5 5', 'M20 9.5l-5 5', 'M3 9v6'],
   split: ['M3 12h7', 'M14 12h7', 'M12 4v4', 'M12 16v4', 'M10 9l4 6'],
   demolish: ['M3 9h18v6H3z', 'M9 9v6', 'M15 9v6', 'M10 10l4 4', 'M14 10l-4 4'],
-  search: ['c:10.5,10.5,6.5', 'M15.5 15.5L21 21'],
   // Aplikace (lišta A)
-  undo: ['M9 14L4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'],
-  redo: ['M15 14l5-5-5-5', 'M20 9H10a6 6 0 0 0 0 12h3'],
-  'new-file': ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M12 11v6', 'M9 14h6'],
-  open: ['M3 7h7l2 2h9v10H3z', 'M3 11h18'],
-  save: ['M5 3h11l3 3v15H5z', 'M8 3v5h7V3', 'M8 14h8v7H8z'],
-  export: ['M12 3v12', 'M7 8l5-5 5 5', 'M4 15v5h16v-5'],
-  sun: [
-    'c:12,12,4',
-    'M12 2v2',
-    'M12 20v2',
-    'M2 12h2',
-    'M20 12h2',
-    'M4.9 4.9l1.4 1.4',
-    'M17.7 17.7l1.4 1.4',
-    'M4.9 19.1l1.4-1.4',
-    'M17.7 6.3l1.4-1.4',
-  ],
-  moon: ['M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z'],
   paper: ['M5 3h14v18H5z', 'M8 8h8', 'M8 12h8', 'M8 16h5'],
-  fullscreen: ['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5'],
-  help: ['c:12,12,9', 'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7', 'M12 17h.01'],
-  // Nápověda (otevřená kniha, návrh nápovědy N1)
-  book: [
-    'M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5',
-    'M12 6.5C14 5 17 4.5 20.5 5v13c-3.5-.5-6.5 0-8.5 1.5',
-    'M12 6.5v13',
-  ],
-  // Okno a zobrazení (E, G)
-  'zoom-in': ['c:10.5,10.5,6.5', 'M15.5 15.5L21 21', 'M8 10.5h5', 'M10.5 8v5'],
-  'zoom-out': ['c:10.5,10.5,6.5', 'M15.5 15.5L21 21', 'M8 10.5h5'],
-  'zoom-all': ['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5', 'M9 9h6v6H9z'],
-  'zoom-selection': ['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5', 'c:12,12,2.5'],
+  // Okno a zobrazení (E, G); rohy přiblížení podle Lucide „scan“ (ISC, viz paths-lucide.ts)
+  'zoom-all': [...SCAN, 'r:8,8,8,8,1'],
+  'zoom-selection': [...SCAN, 'c:12,12,3'],
   'zoom-window': ['c:10,10,6', 'M14.5 14.5L20 20', 'M7 8h6v4H7z'],
   plan: ['M4 4h16v16H4z', 'M4 12h8', 'M12 12v8', 'M14 4v4'],
   'view-new': ['M4 4h12v12H4z', 'M18 13v8', 'M14 17h8'],
-  grid: ['M4 4h16v16H4z', 'M4 9.3h16', 'M4 14.6h16', 'M9.3 4v16', 'M14.6 4v16'],
   snap: ['c:12,12,3', 'M12 3v4', 'M12 17v4', 'M3 12h4', 'M17 12h4'],
   'cut-plane': ['M3 9l9-5 9 5-9 5z', 'M3 15l9 5 9-5', 'M2 12h20'],
-  eye: ['M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z', 'c:12,12,3'],
   hatch: ['M4 4h16v16H4z', 'M4 12l8-8', 'M4 20L20 4', 'M12 20l8-8'],
-  annotation: ['M4 20l4-1L19 8l-3-3L5 16z', 'M14 7l3 3'],
   // Spodní lišta (G)
-  'layout-one': ['M3 5h18v14H3z'],
-  'layout-two': ['M3 5h18v14H3z', 'M12 5v14'],
   trace: ['M4 8h12v10H4z', 'M8 4h12v10', 'M8 4v4', 'M16 14h4'],
   guides: ['M3 12h18', 'M12 3v18', 'c:12,12,2'],
-  magnet: ['M6 4v8a6 6 0 0 0 12 0V4', 'M6 8h4', 'M14 8h4', 'M10 4v8a2 2 0 0 0 4 0V4'],
   'line-weight': ['M4 6h16', 'M4 12h16', 'M4 18h16'],
   'merge-material': ['M3 6h8v12H3z', 'M13 6h8v12h-8z', 'M11 6h2', 'M11 18h2'],
   isolate: ['M4 6h10v6H4z', 'M10 14h10v4H10z', 'M14 9l3-3'],
@@ -119,20 +88,12 @@ export const ICONS = {
   reveal: ['M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z', 'c:12,12,3', 'M4 4l16 16'],
   'groups-off': ['M3 5h8v6H3z', 'M13 13h8v6h-8z', 'M7 11v4h6', 'M3 21L21 3'],
   'hide-element': ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9', 'M3 3l18 18'],
-  bulb: ['M9 18h6', 'M10 21h4', 'M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z'],
   // Obsah a sekce (F, F')
-  contents: ['M5 5h14', 'M5 10h14', 'M5 15h9', 'M5 20h9'],
   storeys: ['M3 16l9 4 9-4', 'M3 12l9 4 9-4', 'M3 8l9-4 9 4-9 4z'],
-  layers: ['M12 3l9 5-9 5-9-5z', 'M3 13l9 5 9-5'],
   'wall-types': ['M4 4h4v16H4z', 'M10 4h8v16h-8z', 'M18 4h2v16h-2z'],
   materials: ['c:8,8,4', 'c:16,8,4', 'c:12,15,4'],
   hatches: ['M3 3h18v18H3z', 'M3 9l6-6', 'M3 15L15 3', 'M3 21L21 3', 'M9 21l12-12', 'M15 21l6-6'],
-  'chevron-down': ['M6 9l6 6 6-6'],
-  'chevron-right': ['M9 6l6 6-6 6'],
-  close: ['M6 6l12 12', 'M18 6L6 18'],
   flip: ['M12 3v18', 'M8 8L4 12l4 4', 'M16 8l4 4-4 4'],
-  info: ['c:12,12,9', 'M12 11v6', 'M12 7.5h.01'],
-  scale: ['M4 20h7v-7H4z', 'M4 13V4h16v16h-9', 'M14 10l4-4', 'M14 6h4v4'],
   phase: ['M4 20V8l8-4 8 4v12', 'M4 20h16', 'M9 20v-6h6v6', 'M4 12h4'],
   structure: ['M4 6h16v12H4z', 'M9 6v12', 'M15 6v12'],
   // Paleta u uzlu a hrany (koncepce rozhraní, část 2 I)
@@ -144,7 +105,6 @@ export const ICONS = {
   'add-point': ['M3 16h18', 'c:12,16,2.5', 'M12 4v6', 'M9 7h6'],
   curve: ['M3 17c4-10 14-10 18 0', 'c:12,9.5,1.6'],
   card: ['M4 5h16v14H4z', 'M7 9h6', 'M7 13h10', 'M7 16h7'],
-  table: ['M4 5h16v14H4z', 'M4 10h16', 'M4 14.5h16', 'M10 5v14'],
   // 3D okno: krychle (Zobrazit ve 3D), krychle s rámečkem výběru (Zobrazit výběr ve 3D).
   // Ořezový kvádr: krychle s úchyty na stěnách.
   'section-box': [
@@ -155,12 +115,7 @@ export const ICONS = {
     'M17 13h.01',
     'M12 6h.01',
   ],
-  // 3D okno: ruka (posun pohledu), chodec (procházka).
-  hand: [
-    'M8 13V6.5a1.5 1.5 0 0 1 3 0V12',
-    'M11 11V5a1.5 1.5 0 0 1 3 0v6',
-    'M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L4 14.5a1.4 1.4 0 0 1 2.3-1.6L8 15',
-  ],
+  // 3D okno: chodec (procházka).
   walk: ['c:13,4.5,1.6', 'M10 21l2-6 3 3v3', 'M12 15l1-6 3 3 3 1', 'M13 9l-3 1-2 3'],
   cube: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'],
   section: ['M12 3v18', 'M12 4h6', 'M15.5 2l2.5 2-2.5 2', 'M12 20h6', 'M15.5 18l2.5 2-2.5 2', 'M4 9h5v6H4z'],
@@ -180,4 +135,7 @@ export const ICONS = {
   ],
 } as const;
 
+export const ICONS = { ...LUCIDE_ICONS, ...OWN_ICONS } as const;
 export type IconName = keyof typeof ICONS;
+/** Ikony převzaté z Lucide (pro katalog a galerii). */
+export const LUCIDE_NAMES: ReadonlySet<string> = new Set(Object.keys(LUCIDE_ICONS));

@@ -65,7 +65,7 @@ function LookToggles({ s }: { s: Session }) {
 }
 
 /** Nastavení (koncepce rozhraní: okna nastavení): Priority spojování, Nastavení kót, Obnovit rozhraní, záchranné
- *  stažení, Galerie napojení (vývoj; dřív odkaz v liště, připomínka uživatele 2026-11-30). */
+ *  stažení, Galerie napojení a Galerie ikon (vývoj; dřív odkaz v liště, připomínka uživatele 2026-11-30). */
 function SettingsMenu({ s }: { s: Session }) {
   const [open, setOpen] = useState(false);
   return (
@@ -119,6 +119,16 @@ function SettingsMenu({ s }: { s: Session }) {
             onClick={() => setOpen(false)}
           >
             Galerie napojení (vývoj)
+          </a>
+          <a
+            role="menuitem"
+            class="settings-link"
+            data-testid="settings-icons"
+            href="#ikony"
+            title="Všechny ikony programu ve třech velikostech a návrhy k výběru (pro vývoj)"
+            onClick={() => setOpen(false)}
+          >
+            Galerie ikon (vývoj)
           </a>
         </div>
       )}

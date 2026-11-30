@@ -251,6 +251,32 @@ promýšlí – rozhraní pro jejich úpravu se navrhne zvlášť, se screenshot
   že každý příkaz v liště B a nástroj v paletě C ikonu má.
 - Velikosti: 20 px v lištách, 16 px v seznamech, 24 px v paletě.
 
+### 6a. Pravidla stylu ikon (připomínka uživatele 2026-11-30: „jednotný styl, ikony budou přibývat“)
+
+1. **Mřížka 24 × 24**, ochranný okraj **2** (kresba v rozsahu 2–22), tvar co nejvíc na celé ploše
+   (podobná optická velikost jako sousední ikony).
+2. **Tah 1,5**, u malých ikon (16 px a méně) **2**, aby čára nezeslábla pod 1 px. Tah nastavuje jen
+   komponenta ikony, ne ikona sama.
+3. **Kulaté konce a spoje** (`round`), rohy obdélníků se smí zaoblit 1–2.
+4. **Bez výplní.** Výplň jen pro aktivní stav nebo zvýraznění (dělá CSS, ne tvar ikony).
+5. **Jedna barva** `currentColor` (barvu dá motiv); žádné pevné barvy v ikoně.
+6. **Jen 2D, půdorysná nebo řezová logika** – jak to architekt kreslí: stěna = dvě rovnoběžky, okno = rám
+   v líci stěny, dveře = křídlo s obloukem otevírání, trám v řezu = obdélník s křížkem (ČSN). Žádná
+   axonometrie; výjimka jsou jen ikony 3D okna (krychle).
+7. **Nejvýš 3–5 tahů**; detail, který se při 16 px slije, vynechat. Text a čísla v ikoně ne.
+8. **Stejný jazyk ve skupině** (katalog `ui/icons/catalog.ts`):
+   - *Nástroje prvků* (paleta C): prvek tak, jak vypadá ve výkresu (půdorys / řez), bez šipek.
+   - *Metody a tvary* (info box D): obrys tvaru, body jako kroužky r 1,2, směr šipkou s hrotem 2.
+   - *Úpravy* (lišta B): obecné akce z Lucide; BIM úpravy (oříznout, prodloužit, rozdělit) = čára + hrana.
+   - *Zobrazení, aplikace, panely*: z Lucide, kde existuje; vlastní jen pro BIM pojmy (fáze, šrafy, pera).
+9. **Zdroj:** obecné akce z **Lucide** (ISC, `ui/icons/paths-lucide.ts`, licence v `docs/licence-ikon.md`),
+   kopírují se jen potřebné cesty, žádný balík; případně Tabler (MIT) se stejnou poznámkou. **BIM ikony
+   vlastní** podle principu Arditu (ikona = prvek ve výkresu), nekopírují grafiku jiných programů.
+10. **Nová ikona** = tvar v `paths.ts` + řádek v katalogu (skupina, kde použitá) + kontrola v **galerii ikon**
+    (`…/BIM-light/#ikony`, Nastavení ▸ Galerie ikon) ve velikostech Malé / Střední / Velké, světle i tmavě.
+    Testy (`ui/icons/icons.test.ts`) hlídají mřížku a okraj, povolené tvary, duplicitu tvarů, katalog
+    a ikony nástrojů palety C a lišty B. Návrhy BIM ikon k výběru: `docs/navrh-ikon.md`.
+
 ## 7. Bubliny, nabídky, hlášky
 
 - Bublina: **jen název – zkratka**, stručně (dlouhé popisy nikdo nečte; uživatel, 2026-11-25). Delší
