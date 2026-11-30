@@ -24,8 +24,8 @@ export const dimensionList = defineQuery<{ storeyId?: string; viewId?: string },
     'Vrátí kóty (volitelně jen jednoho podlaží): id, druh (linear = vzdálenost rovnoběžných líců / čel, ' +
     'length = délka líce, angular = úhel), odkazy na stěny a líce, skutečnou hodnotu z modelu ' +
     '(mm nebo stupně, zaokrouhleno na 0,1), zámek a zamčenou hodnotu, přepsaný text a skupinu anotací. ' +
-    'U kóty šířky okna / dveří openingId a below = řádky pod kótovací čarou (výška otvoru, parapet ' +
-    '„P 900“, průchod dveří – ČSN 01 3420) podle stylu pohledu viewId (bez něj všechny).',
+    'U kóty šířky okna / dveří openingId a below = text pod kótovací čarou (výška otvoru a v závorce ' +
+    'parapet „1 980 (850)“, dveře nic – ČSN 01 3420) podle stylu pohledu viewId (bez něj všechny).',
   group: 'Kóta',
   params: S.object({ storeyId: S.id, viewId: S.id }, []),
   run(m, p) {

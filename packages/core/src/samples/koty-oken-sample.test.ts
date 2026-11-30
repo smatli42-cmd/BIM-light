@@ -8,7 +8,7 @@ const openingLevels = (m: ReturnType<typeof buildSample>) =>
   Object.values(m.levelDims).filter((d) => d.ref.kind === 'opening');
 
 describe('ČSN 01 3420 / otvory: ukázky', () => {
-  it('ČSN 01 3420 / otvory: scéna koty-oken – kóty otvorů se zlomkem a výškové kóty v pohledu i řezu', () => {
+  it('ČSN 01 3420 / otvory: scéna koty-oken – kóty otvorů s výškou pod čarou a výškové kóty v pohledu i řezu', () => {
     const m = buildSample(findSample('koty-oken')!, sequentialIds());
     const dims = Object.values(m.dimensions).filter((d) => dimensionOpening(m, d));
     // 3 okna dole, dveře vpravo, 2 okna nahoře (kóta celé stěny), okno v oblouku.
@@ -18,7 +18,7 @@ describe('ČSN 01 3420 / otvory: ukázky', () => {
     expect(openingLevels(m)).toHaveLength(8);
   });
 
-  it('ČSN 01 3420 / otvory: ukázkový dům má kóty otvorů se zlomkem a výškové kóty parapetu a nadpraží', () => {
+  it('ČSN 01 3420 / otvory: ukázkový dům má kóty otvorů s výškou pod čarou a výškové kóty parapetu a nadpraží', () => {
     const m = buildSample(findSample('dum')!, sequentialIds());
     expect(Object.values(m.dimensions).filter((d) => dimensionOpening(m, d)).length).toBeGreaterThan(3);
     expect(openingLevels(m).length).toBeGreaterThan(4);

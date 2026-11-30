@@ -137,7 +137,7 @@ describe('plan-steny / Z5: otvor a kóty v oblouku', () => {
     expect(val(radius)).toBeCloseTo(5000, 6);
     expect(val(arcLen)).toBeCloseTo(2 * 5000 * Math.asin(0.6), 6);
     const texts = drawView(f.model, f.viewId).primitives.flatMap((p) => (p.kind === 'text' ? [p.text] : []));
-    expect(texts).toContain('R 5000');
+    expect(texts).toContain('R 5 000');
     f.run('dimension.setValue', { dimensionId: radius, value: 4000 });
     expect(val(radius)).toBeCloseTo(4000, 6);
     expect(val(chord)).toBeCloseTo(6000, 6);

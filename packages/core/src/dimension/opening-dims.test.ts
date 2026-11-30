@@ -23,37 +23,47 @@ const dim = (f: ReturnType<typeof fixture>, id: string | undefined) =>
   f.model.dimensions[id as string] as Dimension;
 
 describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
-  it('ČSN 01 3420 / otvory: nad kótovací čarou šířka, pod ní výška otvoru, v Projektu i parapet P 900', () => {
+  it('ČSN 01 3420 / otvory, vzor uživatele 2026-11-30: nad čarou „2 200“, pod čarou „1 980 (850)“', () => {
+    const { f, walls } = setup();
+    const [o, t] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
+    f.run('windowType.update', { typeId: t, width: 2200, height: 1980 });
+    f.run('opening.update', { openingIds: [o], sill: 850 });
+    f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
+    expect(texts(f, 'číslo kóty').map((x) => x.text)).toContain('2 200');
+    expect(texts(f, 'výška otvoru').map((x) => x.text)).toEqual(['1 980 (850)']);
+  });
+
+  it('ČSN 01 3420 / otvory: nad kótovací čarou šířka, pod ní výška otvoru a v Projektu parapet v závorce', () => {
     const { f, walls } = setup();
     const [o] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
     const [d] = f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
     expect(Math.round(measureDimension(f.model, dim(f, d)))).toBe(900);
     expect(texts(f, 'číslo kóty').map((t) => t.text)).toContain('900');
-    expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['1200', 'P 900']);
-    // Výška leží na opačné straně kótovací čáry než šířka (zlomek).
+    expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['1 200 (900)']);
+    // Výška leží na opačné straně kótovací čáry než šířka .
     const lay = layoutDimension(f.model, dim(f, d), 50, f.model.display.paperSizes)!;
     const [a, b] = lay.line as [Vec2, Vec2];
     const side = (p: Vec2) => Math.sign(cross(sub(b, a), sub(p, a)));
     expect(side(lay.textAt)).toBe(-side(lay.belowAt!));
   });
 
-  it('ČSN 01 3420 / otvory: Studie ukazuje jen zlomek šířka / výška (parapet je položka stylu)', () => {
+  it('ČSN 01 3420 / otvory: Studie ukazuje jen výšku bez závorky (parapet je položka stylu)', () => {
     const { f, walls } = setup('Studie');
     const [o] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
     f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
-    expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['1200']);
+    expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['1 200']);
     f.run('style.setParts', {
       styleId: f.style('Studie'),
       parts: { 'dimension.openingSill': true, 'dimension.openingHeight': false },
     });
-    expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['P 900']);
+    expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['(900)']);
   });
 
-  it('ČSN 01 3420 / otvory: kóta celé stěny i ruční kóta k hranám otvoru dostanou zlomek', () => {
+  it('ČSN 01 3420 / otvory: kóta celé stěny i ruční kóta k hranám otvoru dostanou výšku pod čarou', () => {
     const { f, walls } = setup();
     const [o] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
     f.run('dimension.wholeWall', { wallId: walls[1], viewId: f.viewId });
-    expect(texts(f, 'výška otvoru').map((t) => t.text)).toContain('1200');
+    expect(texts(f, 'výška otvoru').map((t) => t.text)).toContain('1 200 (900)');
     const before = texts(f, 'výška otvoru').length;
     f.run('dimension.create', {
       kind: 'linear',
@@ -88,22 +98,20 @@ describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
     const w = f.model.openings[o as string]!.width;
     expect(Math.round(measureDimension(f.model, dim(f, d)))).toBe(w - 120);
     expect(texts(f, 'výška otvoru').map((x) => x.text)[0]).toBe(
-      String(f.model.openings[o as string]!.height - 60),
+      `${f.model.openings[o as string]!.height - 60} (900)`.replace(/^(\d)(\d{3})/, '$1 $2'),
     );
   });
 
-  it('ČSN 01 3420 / otvory: dveře – pod výškou průchod mezi zárubní, bez parapetu', () => {
+  it('ČSN 01 3420 / otvory: dveře – v kótě jen šířka stavebního otvoru (výška a průchod jsou v popisce dveří)', () => {
     const { f, walls } = setup();
-    const [o, t] = f.run('window.place', { wallId: walls[0], template: 'dvere-1k', offset: 500 });
+    const [o] = f.run('window.place', { wallId: walls[0], template: 'dvere-1k', offset: 500 });
     f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
-    const type = f.model.windowTypes[t as string]!;
     const op = f.model.openings[o as string]!;
-    const side = type.joint + type.frame.width;
-    const pass = `průchod ${op.width - 2 * side}/${op.height - side - type.door.threshold}`;
-    expect(texts(f, 'výška otvoru').map((x) => x.text)).toEqual([String(op.height), pass]);
+    expect(texts(f, 'číslo kóty').map((x) => x.text)).toContain(String(op.width));
+    expect(texts(f, 'výška otvoru')).toEqual([]);
   });
 
-  it('ČSN 01 3420 / otvory: posun čísla (text-shift) posune celý zlomek', () => {
+  it('ČSN 01 3420 / otvory: posun čísla (text-shift) posune i text pod čarou', () => {
     const { f, walls } = setup();
     const [o] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
     const [d] = f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
@@ -115,7 +123,7 @@ describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
     expect(dist(a.belowAt!, b.belowAt!)).toBeCloseTo(1500);
   });
 
-  it('ČSN 01 3420 / otvory: okno v obloukové stěně se kótuje po oblouku, se zlomkem', () => {
+  it('ČSN 01 3420 / otvory: okno v obloukové stěně se kótuje po oblouku', () => {
     const f = fixture();
     f.run('view.setStyle', { viewId: f.viewId, styleId: f.style('Projekt') });
     const [w] = f.run('wall.create', {
@@ -126,6 +134,6 @@ describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
     const [o] = f.run('window.place', { wallId: w, template: 'okno-1k', offset: 2000 });
     const [d] = f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
     expect('arc' in dim(f, d) && (dim(f, d) as { arc?: unknown }).arc).toBeTruthy();
-    expect(texts(f, 'výška otvoru').map((x) => x.text)).toContain('1200');
+    expect(texts(f, 'výška otvoru').map((x) => x.text)).toContain('1 200 (900)');
   });
 });

@@ -49,7 +49,7 @@ Vyzkoušej na [ukázce otevírání oken](ukazka:okna-otevirani).
 
 ## Kóty
 
-Okna a dveře se kótují zlomkem šířka / výška podle ČSN 01 3420, v řezu a pohledu výškovými kótami
+Okna a dveře se kótují podle ČSN 01 3420 – nad čarou šířka, pod ní výška (parapet), v řezu a pohledu výškovými kótami
 parapetu a nadpraží – viz [Kóty oken a dveří](napoveda:koty-oken).
 
 ## Příkazy

@@ -50,7 +50,7 @@ export function drawDimension(
     source: src(role),
   });
   out.push(text(lay.textAt, dimensionText(d, value), 'číslo kóty'));
-  // Kóta otvoru (ČSN 01 3420): pod čarou výška otvoru, pak parapet a průchod dveří – řádek pod řádkem.
+  // Kóta otvoru (ČSN 01 3420): pod čarou výška otvoru a v závorce parapet.
   const below = lay.belowAt ? openingDimBelow(model, d, value, opts) : [];
   if (below.length && lay.belowAt) {
     const down = norm(sub(lay.belowAt, lay.textAt));

@@ -16,7 +16,7 @@ interface Level {
 }
 
 describe('AI scénář: kóty oken a dveří', () => {
-  it('ČSN 01 3420 / otvory: okno okótované zlomkem, parapet podle stylu, výškové kóty v pohledu jdou s oknem', () => {
+  it('ČSN 01 3420 / otvory: okno okótované šířkou nad čarou a výškou (parapetem) pod ní, parapet podle stylu, výškové kóty v pohledu jdou s oknem', () => {
     const c = start();
     const walls = room(c);
     const bottom = must(walls[3]);
@@ -28,9 +28,9 @@ describe('AI scénář: kóty oken a dveří', () => {
     expect(chain).toHaveLength(3);
     const dims = () => c.ai.call<Dim[]>('dimension.list', { viewId: c.viewId });
     const w = must(dims().find((d) => d.openingId === win));
-    expect(w).toMatchObject({ value: 900, below: ['1200', 'P 900'] });
+    expect(w).toMatchObject({ value: 900, below: ['1 200 (900)'] });
     c.ai.call('style.setParts', { styleId: projekt, parts: { 'dimension.openingSill': false } });
-    expect(must(dims().find((d) => d.openingId === win)).below).toEqual(['1200']);
+    expect(must(dims().find((d) => d.openingId === win)).below).toEqual(['1 200']);
 
     const [south] = c.ai.call<string[]>('section.create', {
       kind: 'elevation',

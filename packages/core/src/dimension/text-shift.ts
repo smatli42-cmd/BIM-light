@@ -36,10 +36,10 @@ export function withTextShift(
   return { ...lay, line, textAt, ...(belowAt ? { belowAt } : {}) };
 }
 
-/** Počet znaků nejdelšího řádku čísla (u kóty otvoru i výška pod čarou – zlomek se posouvá celý). */
+/** Počet znaků nejdelšího řádku čísla (u kóty otvoru i řádek pod čarou – posouvá se celý). */
 function textChars(model: Model, d: Dimension): number {
   const v = measureDimension(model, d);
-  const below = openingDimBelow(model, d, v, { height: true, sill: false, passage: false, levels: false });
+  const below = openingDimBelow(model, d, v, { height: true, sill: true, levels: false });
   return Math.max(dimensionText(d, v).length, ...below.map((t) => t.length));
 }
 

@@ -44,7 +44,7 @@ export interface DimensionLayout {
   /** Střed čísla a natočení (čitelné zdola a zprava). */
   readonly textAt: Vec2;
   readonly textAngle: number;
-  /** Místo prvního řádku pod kótovací čarou (zlomek kóty otvoru, ČSN 01 3420); jen u kóty s čarou. */
+  /** Místo prvního řádku pod kótovací čarou (výška kóty otvoru, ČSN 01 3420); jen u kóty s čarou. */
   readonly belowAt?: Vec2;
 }
 

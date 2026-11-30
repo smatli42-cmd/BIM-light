@@ -1,5 +1,5 @@
-// Kóta otvoru podle ČSN 01 3420: nad kótovací čarou šířka, pod ní výška otvoru (zlomkový zápis);
-// volitelně výška parapetu „P 900“ (od úrovně podlaží) a u dveří průchod „průchod 800/1970“. Co se pod
+// Kóta otvoru podle ČSN 01 3420 a vzoru uživatele (2026-11-30): nad kótovací čarou šířka „2 200“, pod ní
+// na jednom řádku výška otvoru a v závorce parapet od úrovně podlaží „1 980 (850)“; dveře jen šířka. Co se pod
 // čarou ukazuje, řídí styl – položky katalogu kresby (style/parts.ts, základ 27; Rozhodl Code okna 20–23).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -10,17 +10,15 @@ import type { DisplaySettings } from '../style/types.ts';
 import type { GraphicView } from '../view/types.ts';
 import { getWall } from '../wall/queries.ts';
 import { rebateNarrowing } from '../window/narrow.ts';
-import { formatLength } from './format.ts';
+import { formatDimension } from './format.ts';
 import { isOutlineRef, type Dimension } from './types.ts';
 
 /** Co se u kóty otvoru ukazuje (položky stylu). */
 export interface OpeningDimOptions {
   /** Výška otvoru pod kótovací čarou. */
   readonly height: boolean;
-  /** Výška parapetu pod výškou otvoru („P 900“). */
+  /** Parapet v závorce za výškou („1 980 (850)“). */
   readonly sill: boolean;
-  /** U dveří průchod (světlost mezi zárubní). */
-  readonly passage: boolean;
   /** Výškové kóty parapetu a nadpraží v řezu a pohledu. */
   readonly levels: boolean;
 }
@@ -29,17 +27,16 @@ export interface OpeningDimOptions {
 export const OPENING_DIM_PARTS = {
   height: 'dimension.openingHeight',
   sill: 'dimension.openingSill',
-  passage: 'dimension.openingPassage',
   levels: 'dimension.openingLevels',
 } as const satisfies Record<keyof OpeningDimOptions, string>;
 
 /** Vše zapnuto (dotaz bez pohledu, náhled kóty). */
-export const ALL_OPENING_DIMS: OpeningDimOptions = { height: true, sill: true, passage: true, levels: true };
+export const ALL_OPENING_DIMS: OpeningDimOptions = { height: true, sill: true, levels: true };
 
 /** Položky kót otvorů v pohledu: místní úprava > styl > výchozí podle podrobnosti (Studie jen výška). */
 export function openingDimOptions(display: DisplaySettings, view: GraphicView): OpeningDimOptions {
   const on = (k: keyof OpeningDimOptions) => partVisible(display, view, OPENING_DIM_PARTS[k]);
-  return { height: on('height'), sill: on('sill'), passage: on('passage'), levels: on('levels') };
+  return { height: on('height'), sill: on('sill'), levels: on('levels') };
 }
 
 /** Otvor, jehož šířku kóta měří (oba odkazy = počátek a konec téhož otvoru), nebo null. */
@@ -61,31 +58,28 @@ export function openingSillHeight(model: Model, o: Opening): number {
   return bottom - (model.storeys[o.storeyId]?.elevation ?? 0);
 }
 
-/** Průchod dveří: světlost mezi zárubní (šířka, výška nad prahem); null = otvor není dveře. */
-export function doorPassage(model: Model, o: Opening, width: number): { w: number; h: number } | null {
-  const t = o.fill ? model.windowTypes[o.fill.typeId] : undefined;
-  if (!t || t.kind !== 'door') return null;
-  const side = t.joint + t.frame.width;
-  return { w: width - 2 * side, h: openingClearHeight(model, o) - side - t.door.threshold };
-}
-
-/** Řádky pod kótovací čarou u kóty otvoru (prázdné = obyčejná kóta). */
+/**
+ * Text pod kótovací čarou u kóty otvoru (vzor uživatele 2026-11-30): „1 980 (850)“ = výška otvoru a v závorce
+ * parapet (jen > 0 a se zapnutou položkou stylu). Dveře nic – výška a průchod jsou v jejich popisce.
+ */
 export function openingDimBelow(
   model: Model,
   d: Dimension,
-  width: number,
+  _width: number,
   opts: OpeningDimOptions,
 ): string[] {
   const o = d.textOverride === null ? dimensionOpening(model, d) : null;
-  if (!o) return [];
-  const out: string[] = [];
-  if (opts.height) out.push(formatLength(openingClearHeight(model, o)));
+  if (!o || isDoor(model, o)) return [];
   const sill = openingSillHeight(model, o);
-  if (opts.sill && o.kind === 'through' && Math.round(sill) > 0) out.push(`P ${formatLength(sill)}`);
-  const pass = opts.passage ? doorPassage(model, o, width) : null;
-  if (pass) out.push(`průchod ${formatLength(pass.w)}/${formatLength(pass.h)}`);
-  return out;
+  const parts = [
+    opts.height ? formatDimension(openingClearHeight(model, o)) : '',
+    opts.sill && o.kind === 'through' && Math.round(sill) > 0 ? `(${formatDimension(sill)})` : '',
+  ].filter(Boolean);
+  return parts.length ? [parts.join(' ')] : [];
 }
+
+const isDoor = (model: Model, o: Opening): boolean =>
+  !!o.fill && model.windowTypes[o.fill.typeId]?.kind === 'door';
 
 /** Id otvorů s kótou šířky na podlaží (pro dotaz a test). */
 export const dimensionedOpenings = (model: Model, storeyId: Id): Id[] =>

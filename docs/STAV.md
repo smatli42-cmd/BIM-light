@@ -10,7 +10,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ### Kótování oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30) – v `docs/STAV-okna-dvere.md` (i Rozhodl Code 20–23), scéna `?ukazka=koty-oken`
 
-- Kóta otvoru: nad čarou šířka, pod ní výška (zlomek), podle stylu parapet „P 900“ a průchod dveří; nejužší místo
+- Kóta otvoru podle vzoru uživatele: nad čarou šířka „2 200“, pod ní „1 980 (850)“ (výška, v závorce parapet), dveře jen šířka; nejužší místo
   u polodrážky; Okótovat otvory (`dimension.openings`), kóta celé stěny i ruční kóta; výškové kóty parapetu
   a nadpraží v řezu a pohledu vázané na otvor (`levelDim.openings`); co se ukazuje = položky katalogu kresby
   stylu „Kóty oken a dveří“ (panel Vrstvy, `style.setParts`), bez migrace; nápověda Kóty oken a dveří.

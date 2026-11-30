@@ -46,14 +46,14 @@ export function houseWindows(c: SampleContext) {
 }
 
 /**
- * Kóty oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30): kóty celé stěny mají u otvorů zlomek
+ * Kóty oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30): kóty celé stěny mají u otvorů výšku
  * šířka / výška samy; sem patří výškové kóty parapetu a nadpraží v Řezu A a ve všech pohledech.
  */
 export function houseOpeningLevels(c: SampleContext, sectionA: string) {
   const elevations = Object.values(c.model.sections).filter((s) => s.kind === 'elevation');
   for (const s of [c.model.sections[sectionA], ...elevations])
     if (s && sectionOpenings(c.model, s).length) c.run('levelDim.openings', { sectionId: s.id });
-  // 2.NP: okna a dveře okótované příkazem Okótovat otvory (kóta šířky se zlomkem u každého otvoru).
+  // 2.NP: okna a dveře okótované příkazem Okótovat otvory (kóta šířky s výškou a parapetem).
   const ground = c.model.views[c.viewId]?.storeyId;
   for (const v of Object.values(c.model.views).filter((x) => x.storeyId !== ground)) {
     const ids = Object.values(c.model.openings)

@@ -42,7 +42,7 @@ describe('závada: kóta k nepřipojenému konci stěny (čelo)', () => {
     const d = f.model.dimensions[id as string]!;
     expect(measureDimension(f.model, d)).toBeCloseTo(2000, 6);
     const texts = drawView(f.model, f.viewId).primitives.filter((p) => p.kind === 'text');
-    expect(texts.some((t) => t.kind === 'text' && t.text === '2000')).toBe(true);
+    expect(texts.some((t) => t.kind === 'text' && t.text === '2 000')).toBe(true); // mezera tisíců (vzor uživatele 2026-11-30)
   });
 
   it('změna čísla kóty k čelu prodlouží stěnu na volném konci', () => {

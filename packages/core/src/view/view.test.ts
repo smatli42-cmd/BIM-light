@@ -141,6 +141,6 @@ describe('katalog-pohledy-styly / První pískoviště: testy', () => {
     const f = fixture();
     withDimension(f);
     const text = prims(f).find((p) => p.kind === 'text');
-    expect(text && text.kind === 'text' && [text.heightMm, text.text]).toEqual([2.5, '4000']);
+    expect(text && text.kind === 'text' && [text.heightMm, text.text]).toEqual([2.5, '4 000']);
   });
 });
