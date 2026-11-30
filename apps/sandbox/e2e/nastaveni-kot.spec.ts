@@ -1,0 +1,43 @@
+// Prohlížečové testy: okno Nastavení kót (pokyn uživatele 2026-11-30, scéna ?ukazka=nastaveni-kot).
+// Změna v okně je příkaz style.setDimensionSettings; Ctrl+Z ji vrátí; okno jde otevřít i z vybrané kóty.
+import { expect, test, type Page } from '@playwright/test';
+
+interface Dim {
+  settings: { marker: string; textHeight: number; textBold: boolean };
+}
+const settings = (page: Page) =>
+  page.evaluate(() => (window.__bim!.query('style.dimensionSettings', {}) as Dim).settings);
+
+async function open(page: Page) {
+  await page.goto('./?ukazka=nastaveni-kot');
+  await page.waitForFunction(() => Object.keys(window.__bim?.model().dimensions ?? {}).length > 0);
+  await page.getByTestId('settings-open').click();
+  await page.getByTestId('settings-dimensions').click();
+  await expect(page.getByTestId('dim-settings-dialog')).toBeVisible();
+}
+
+test.describe('STAV-koty-nastaveni: okno Nastavení kót', () => {
+  test('STAV-koty-nastaveni 1, 6, 7: zakončení šipka, číslo 3,5 mm tučně; Výchozí (ČSN) vrátí čárku', async ({
+    page,
+  }) => {
+    await open(page);
+    expect((await settings(page)).marker).toBe('tick');
+    await page.getByTestId('dim-marker').selectOption('arrow');
+    await page.getByTestId('dim-textHeight').fill('3,5');
+    await page.getByTestId('dim-textHeight').press('Enter');
+    await page.getByTestId('dim-textBold').check();
+    expect(await settings(page)).toMatchObject({ marker: 'arrow', textHeight: 3.5, textBold: true });
+    await page.getByTestId('dim-settings-reset').click();
+    expect(await settings(page)).toMatchObject({ marker: 'tick', textHeight: 2.5, textBold: false });
+  });
+
+  test('STAV-koty-nastaveni: okno jde otevřít z panelu Vrstvy', async ({ page }) => {
+    await page.goto('./?ukazka=nastaveni-kot');
+    await page.waitForFunction(() => Object.keys(window.__bim?.model().dimensions ?? {}).length > 0);
+    await page.getByTestId('tab-layers').click();
+    await page.getByTestId('layers-dim-settings').click();
+    await expect(page.getByTestId('dim-settings-dialog')).toBeVisible();
+    await page.getByTestId('dim-settings-done').click();
+    await expect(page.getByTestId('dim-settings-dialog')).toHaveCount(0);
+  });
+});

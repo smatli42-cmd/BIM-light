@@ -1,39 +1,40 @@
-/* Okno Nastavení kót (ui/dimension-settings). */
+/* Okno Nastavení kót (ui/dimension-settings): u pravého okraje, aby byla změna kót na výkrese vidět. */
+.dialog-back:has(.dim-settings-dialog) {
+  justify-content: flex-end;
+  background: transparent;
+}
 .dim-settings-dialog {
-  width: min(64rem, 96vw);
+  width: min(38rem, 96vw);
   max-height: 90vh;
+  margin-right: 1.6rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.8rem;
   overflow: auto;
 }
 .dim-settings-body {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 .dim-settings-body fieldset {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.3rem;
   min-width: 0;
 }
-.dim-row {
-  display: flex;
+.panel label.dim-row {
+  flex-direction: row;
   align-items: center;
   gap: 0.6rem;
-  justify-content: space-between;
 }
 .dim-row input:not([type='checkbox']) {
-  width: 6rem;
+  width: 5.5rem;
   margin-left: auto;
 }
 .dim-row select {
   margin-left: auto;
   max-width: 16rem;
-}
-.dim-row.check {
-  justify-content: flex-start;
 }
 .dim-settings-actions {
   display: flex;
