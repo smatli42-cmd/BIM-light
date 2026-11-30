@@ -97,6 +97,7 @@ export const STYLE_SCHEMA: JsonSchema = {
     tileJoints: { type: 'boolean' },
     parts: { type: 'object', description: 'podprvky kresby: klíč položky → vidět (style/parts.ts)' },
     dimension: DIMENSION_SETTINGS_SCHEMA,
+    drawingFont: { type: 'string', description: 'písmo výkresu: jméno rodiny písma' },
     defaultScale: { type: 'number', exclusiveMinimum: 0 },
     hatchScale: { type: 'number', minimum: 0.5, maximum: 3, description: 'měřítko šraf' },
     defaultAnnotationLayerId: str,

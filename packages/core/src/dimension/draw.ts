@@ -63,6 +63,7 @@ export function drawDimension(
     heightMm: set.textHeight,
     angle: lay.textAngle,
     ...(set.textBold ? { bold: true } : {}),
+    ...(set.fontFamily ? { font: set.fontFamily } : {}),
     color: g.lineColor,
     source: src(role),
   });

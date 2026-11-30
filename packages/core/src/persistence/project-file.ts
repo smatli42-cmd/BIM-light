@@ -54,6 +54,7 @@ import { projectV52toV53 } from '../window/migrate-v52.ts';
 import { projectV53toV54 } from '../beam/migrate-v53.ts';
 import { projectV54toV55 } from '../style/migrate-v9.ts';
 import { projectV55toV56 } from '../style/migrate-v10.ts';
+import { projectV56toV57 } from '../style/migrate-v11.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import type { Platform } from './platform.ts';
 
@@ -89,7 +90,7 @@ export const PROJECT_EXTENSION = '.bim';
  * 51 → 52: typy oken a dveří a Výpis oken a dveří; 52 → 53: kování oken a dveří;
  * 53 → 54: pásek krovu zadaný výškou napojení na sloupek od podlahy (footHeight místo arm);
  * 54 → 55: číslo kóty 1 mm nad kótovací čarou (zobrazení 9 → 10);
- * 55 → 56: nastavení kót ve stylech (zobrazení 10 → 11).
+ * 55 → 56: nastavení kót ve stylech (zobrazení 10 → 11); 56 → 57: písmo výkresu stylu (zobrazení 11 → 12).
  */
 export const PROJECT_MIGRATIONS: Migrations = {
   1: projectV1toV2,
@@ -147,6 +148,7 @@ export const PROJECT_MIGRATIONS: Migrations = {
   53: projectV53toV54,
   54: projectV54toV55,
   55: projectV55toV56,
+  56: projectV56toV57,
 };
 
 export function serializeProject(model: Model): string {

@@ -64,8 +64,8 @@ function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?:
   ctx.save();
   ctx.translate(at.x, at.y);
   ctx.rotate(-p.angle);
-  const fit = fitCapHeight(px, capRatio(ctx, p.bold));
-  ctx.font = drawingFont(fit.fontPx, p.bold);
+  const fit = fitCapHeight(px, capRatio(ctx, p.bold, p.font));
+  ctx.font = drawingFont(fit.fontPx, p.bold, p.font);
   ctx.textAlign = p.align ?? 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';

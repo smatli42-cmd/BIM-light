@@ -20,6 +20,8 @@ export interface DimensionSettings {
   readonly linePen: number | null;
   /** Pero odkazových čar; null = pero kóty. */
   readonly extensionPen: number | null;
+  /** Písmo čísla – jméno rodiny písma (Revit Text Font); null = písmo výkresu stylu. */
+  readonly fontFamily: string | null;
   /** Výška čísla (výška číslic, ISO 3098) v mm. */
   readonly textHeight: number;
   readonly textBold: boolean;
@@ -64,6 +66,7 @@ export function dimensionDefaults(paper: PaperSizes): DimensionSettings {
     markerPen: null,
     linePen: null,
     extensionPen: null,
+    fontFamily: null,
     textHeight: paper.dimensionText,
     textBold: false,
     textGap: paper.dimensionTextGap,
@@ -102,6 +105,7 @@ export const DIMENSION_LABELS: Readonly<Record<keyof DimensionSettings, string>>
   markerPen: 'Pero zakončení',
   linePen: 'Pero kótovací čáry',
   extensionPen: 'Pero odkazových čar',
+  fontFamily: 'Písmo čísla',
   textHeight: 'Výška čísla',
   textBold: 'Tučné číslo',
   textGap: 'Mezera čísla nad čarou',

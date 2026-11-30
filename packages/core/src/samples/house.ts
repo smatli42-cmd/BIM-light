@@ -188,7 +188,7 @@ export const HOUSE: Sample = {
     'značky typů, výkazy; místnosti s plochou podle ČSN 73 4301, Výpis místností, povrchy (obklad, ' +
     'dlažba, sokl, malba) a Výkaz povrchů; řezy A, B a 4 pohledy (Obsah → Projekt); filtr rekonstrukce ' +
     've spodní liště; elektro v 1.NP (přepínač Elektro nahoře); okna a dveře O1–O3, D1–D3 (francouzské okno ve 2.NP); ' +
-    'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry).',
+    'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry, písmo Arial Narrow).',
   build(c) {
     ground(c);
     upper(c);
@@ -201,13 +201,13 @@ export const HOUSE: Sample = {
   },
 };
 
-/** Styl s vlastním nastavením kót (Nastavení kót, 2026-11-30): kóty v metrech, tečky – na výběr v pohledu. */
+/** Styl s vlastním nastavením kót (Nastavení kót, 2026-11-30): kóty v metrech, tečky, písmo – na výběr v pohledu. */
 function houseDimensionStyle(c: SampleContext) {
   const project = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
   if (!project) return;
   c.run('style.create', {
     name: 'Projekt – kóty v m',
     fromStyleId: project.id,
-    dimension: { marker: 'dot', unit: 'm', decimals: 2, trailingZeros: true },
+    dimension: { marker: 'dot', unit: 'm', decimals: 2, trailingZeros: true, fontFamily: 'Arial Narrow' },
   });
 }

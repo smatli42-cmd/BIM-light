@@ -41,16 +41,30 @@ Velikosti jsou v mm **na papíře** a nemění se s měřítkem. Měřítko měn
 | Desetinná místa | 1 | celé číslo se píše bez desetin |
 | Koncové nuly | ne | zapnuto: „2,20“ místo „2,2“ |
 | Mezera mezi tisíci | ano | „12 450“ |
+| Písmo čísla | jako písmo výkresu | jméno písma, např. Arial (Revit *Text Font*) |
+| Písmo textů výkresu (stylu) | ISOCPEUR | všechny texty výkresu – kóty, popisky, razítka |
+
+## Písmo
+
+Písmo se vybírá jménem písma nainstalovaného v počítači. Klikni do pole **Písmo textů výkresu** nebo
+**Písmo čísla**. Seznam ukazuje náhled každého písma. Tlačítko **Písma z Windows…** načte všechna písma
+z Windows; Chrome a Edge se nejdřív zeptají na povolení. Když prohlížeč seznam nedá, vyber z běžných písem,
+nebo napiš jméno a stiskni Enter.
+
+Ukládá se jen jméno písma, ne soubor. Když písmo v počítači chybí (projekt otevřený jinde), program použije
+ISOCPEUR, bez něj přiložený osifont. Výška čísla platí pro výšku číslic v každém písmu, takže číslo zůstane
+stejně vysoké i stejně daleko nad čarou.
 
 Kóty v **řezu** se řídí stylem řezu. Výškové kóty (trojúhelník) mají vlastní velikosti a toto nastavení
 nepoužívají.
 
 ## Pro AI
 
-Dotaz `style.dimensionSettings` vrátí hodnoty, výchozí hodnoty a české názvy. Příkaz
+Dotaz `style.dimensionSettings` vrátí hodnoty, výchozí hodnoty, české názvy, písmo výkresu a běžná písma.
+Písmo výkresu stylu nastaví `style.setDrawingFont`, písmo čísla `style.setDimensionSettings` s `fontFamily`. Příkaz
 `style.setDimensionSettings` nastaví více položek najednou; `reset` vrátí výchozí. Nový styl s nastavením:
 `style.create` s `dimension`.
 
 **Typický postup:** otevři Nastavení kót → zakončení *Plná šipka*, výška čísla 3,5 → Uložit jako styl… →
-přepni pohledy, které mají šipky mít. Vyzkoušej na [ukázce nastavení kót](ukazka:nastaveni-kot); souvisí
+přepni pohledy, které mají šipky mít. Vyzkoušej na [ukázce nastavení kót](ukazka:nastaveni-kot) a [ukázce písma](ukazka:pismo-kot); souvisí
 [Kóty oken a dveří](napoveda:koty-oken).

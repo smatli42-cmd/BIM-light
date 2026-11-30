@@ -12,4 +12,9 @@ export interface Platform {
   remove(path: string): Promise<void>;
   /** Aktuální čas (kvůli datovaným verzím; v testech pevný). */
   now(): Date;
+  /**
+   * Jména rodin písem nainstalovaných v systému (výběr písma výkresu, pokyn uživatele 2026-11-30), seřazená.
+   * Systém je nedá nebo uživatel nepovolí = prázdný seznam (UI nabídne běžná písma a ruční zadání).
+   */
+  listFonts(): Promise<readonly string[]>;
 }

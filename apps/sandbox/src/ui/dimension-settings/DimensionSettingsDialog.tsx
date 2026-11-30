@@ -5,6 +5,7 @@
 import {
   DIMENSION_LABELS,
   resolveDimensionSettings,
+  styleDrawingFont,
   styleOfView,
   type DimensionSettings,
 } from '@bim-light/core';
@@ -12,6 +13,7 @@ import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
 import { DimensionFields } from './DimensionFields.tsx';
+import { FontPicker } from './FontPicker.tsx';
 
 const opened = new WeakSet<Session>();
 
@@ -31,6 +33,37 @@ function saveAsStyle(s: Session, styleId: string, name0: string, dim: DimensionS
   const r = s.run('style.create', { name, fromStyleId: styleId, dimension: dim });
   const id = r.ok ? r.created[0] : undefined;
   if (id) s.run('view.setStyle', { viewId: s.view.id, styleId: id });
+}
+
+/** Tlačítka okna: Výchozí (ČSN), Uložit jako styl…, Hotovo. */
+function Actions({
+  s,
+  styleId,
+  name,
+  dim,
+}: {
+  s: Session;
+  styleId: string;
+  name: string;
+  dim: DimensionSettings;
+}) {
+  return (
+    <div class="dim-settings-actions">
+      <button
+        data-testid="dim-settings-reset"
+        title="Šikmá čárka 2 mm, číslo 2,5 mm 1 mm nad čarou, mm (ČSN 01 3420)"
+        onClick={() => s.run('style.setDimensionSettings', { styleId, settings: {}, reset: true })}
+      >
+        Výchozí (ČSN)
+      </button>
+      <button data-testid="dim-settings-save" onClick={() => saveAsStyle(s, styleId, name, dim)}>
+        Uložit jako styl…
+      </button>
+      <button data-testid="dim-settings-done" onClick={() => close(s)}>
+        Hotovo
+      </button>
+    </div>
+  );
 }
 
 export function DimensionSettingsDialog({ s }: { s: Session }) {
@@ -57,24 +90,18 @@ export function DimensionSettingsDialog({ s }: { s: Session }) {
           <span class="muted">Platí pro všechny pohledy a řezy se stylem; Ctrl+Z změnu vrátí.</span>
           <IconButton icon="close" label="Zavřít" testid="dim-settings-close" onClick={() => close(s)} />
         </div>
+        <fieldset class="dim-settings-font">
+          <legend>Písmo výkresu stylu</legend>
+          <FontPicker
+            testid="style-drawingFont"
+            label="Písmo textů výkresu"
+            value={styleDrawingFont(style)}
+            nullLabel="ISOCPEUR (výchozí)"
+            onSet={(fontFamily) => s.run('style.setDrawingFont', { styleId: style.id, fontFamily })}
+          />
+        </fieldset>
         <DimensionFields dim={dim} labels={DIMENSION_LABELS} onSet={set} />
-        <div class="dim-settings-actions">
-          <button
-            data-testid="dim-settings-reset"
-            title="Šikmá čárka 2 mm, číslo 2,5 mm 1 mm nad čarou, mm (ČSN 01 3420)"
-            onClick={() =>
-              s.run('style.setDimensionSettings', { styleId: style.id, settings: {}, reset: true })
-            }
-          >
-            Výchozí (ČSN)
-          </button>
-          <button data-testid="dim-settings-save" onClick={() => saveAsStyle(s, style.id, style.name, dim)}>
-            Uložit jako styl…
-          </button>
-          <button data-testid="dim-settings-done" onClick={() => close(s)}>
-            Hotovo
-          </button>
-        </div>
+        <Actions s={s} styleId={style.id} name={style.name} dim={dim} />
       </div>
     </div>
   );

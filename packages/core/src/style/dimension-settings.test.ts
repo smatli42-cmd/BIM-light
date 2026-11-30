@@ -15,6 +15,7 @@ describe('STAV-koty-nastaveni / výchozí hodnoty = dosavadní vzhled (ČSN 01 3
       markerPen: null,
       linePen: null,
       extensionPen: null,
+      fontFamily: null,
       textHeight: 2.5,
       textBold: false,
       textGap: 1,

@@ -17,6 +17,10 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - Příkaz `style.setDimensionSettings`, dotaz `style.dimensionSettings`, `style.create` s `dimension`; kóty
   v půdorysu i v řezu kreslí podle stylu; migrace zobrazení 10 → 11 a projektu 55 → 56 (vzhled beze změny);
   nápověda Nastavení kót; v ukázkovém domě styl „Projekt – kóty v m“.
+- **Písmo** (navazující pokyn „písmo, co mám ve Windows“, scéna `?ukazka=pismo-kot`): písmo výkresu stylu
+  (`style.setDrawingFont`) a písmo čísla kót (`fontFamily`); výběr s náhledem, Písma z Windows… přes
+  `Platform.listFonts` (Local Font Access API), jinak běžná písma a ruční zadání; výška číslic měřená pro každé
+  písmo; migrace zobrazení 11 → 12 a projektu 56 → 57 (Rozhodl Code 10–12).
 
 ### Písmo kót ISOCPEUR a číslo 1 mm nad kótou (pokyn uživatele 2026-11-30), scéna `?ukazka=koty-oken`
 

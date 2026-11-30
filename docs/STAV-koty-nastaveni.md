@@ -51,6 +51,8 @@ Velikosti v mm na papíře (základ 29), pera jen číslem (základ 32); null = 
 | 14 | Desetinná místa | 1 | Revit Units Format (rounding) |
 | 15 | Koncové nuly | ne | Revit Suppress trailing 0's |
 | 16 | Mezera mezi tisíci | ano | vzor uživatele 2026-11-30 (Revit Digit grouping) |
+| 17 | Písmo výkresu stylu (všechny texty výkresu) | ISOCPEUR | pokyn uživatele 2026-11-30, Archicad Text Style |
+| 18 | Písmo čísla kót | jako písmo výkresu (null) | Revit Text Font |
 
 Příkaz `style.setDimensionSettings` (reset = výchozí), dotaz `style.dimensionSettings`, `style.create` s
 `dimension` (Uložit jako styl). Okno **Nastavení kót** (Nastavení, panel Vrstvy, info box vybraných kót).
@@ -61,8 +63,7 @@ papíře – vzhled se nezmění.
 
 1. **Nastavení patří stylu** (jako Revit typ kóty, ale jeden na styl): všechny kóty pohledu se řídí stylem
    pohledu; kóta sama typ nemá. Místní úprava v pohledu se nedělá – „Uložit jako styl…“ v okně založí nový styl.
-2. **Vynechané položky** (méně běžné v české praxi): šířka písma, kurzíva, podtržení, pozadí textu, písmo
-   (písmo výkresu je jedno – ISOCPEUR / osifont), umístění textu v čáře / pod čarou (ČSN: nad čarou),
+2. **Vynechané položky** (méně běžné v české praxi): šířka písma, kurzíva, podtržení, pozadí textu, umístění textu v čáře / pod čarou (ČSN: nad čarou),
    alternativní jednotky, předpona / přípona, symbol osy, EQ, horní index pro 5 mm. Dají se doplnit.
 3. **Kóty v řezu** se řídí nastavením stylu řezu (zakončení, pera, číslo, jednotky, přesah kótovací čáry);
    jejich krátké odkazové čáry mají délku přesahu (bez mezery od prvku a pevné délky). Čísla kót v řezu mají
@@ -77,3 +78,14 @@ papíře – vzhled se nezmění.
    blíž, platí mezera od prvku.
 9. Velikosti na papíře projektu (`paperSizes.dimension*`) zůstávají jako výchozí pro nové styly a reset;
    kreslí se jen podle stylu.
+10. **Písmo** (navazující pokyn 2026-11-30 „písmo, co mám ve Windows“, mění bod 2): ukládá se jméno rodiny
+    písma (bez uvozovek a středníků, nejvýš 100 znaků), ne soubor. Písmo výkresu je ve stylu (`drawingFont`),
+    písmo čísla v nastavení kót (`fontFamily`, null = písmo výkresu). Textové primitivum nese jméno písma jen
+    když není výchozí; vykreslení dá jméno před náhrady ISOCPEUR → osifont → Arial Narrow → bezpatkové.
+11. **Seznam písem** přes rozhraní `Platform.listFonts` (základ 13): v prohlížeči Local Font Access API
+    (`queryLocalFonts`, Chrome / Edge s povolením). Bez API nebo bez povolení běžná písma (ISOCPEUR, osifont,
+    Arial, Arial Narrow, Calibri, Segoe UI, Times New Roman) a ruční zadání; seznam se načte až tlačítkem
+    „Písma z Windows…“, aby se prohlížeč neptal hned po otevření okna.
+12. **Výška číslic** se měří pro každé písmo a tučnost zvlášť (poměr výšky „0“ k velikosti písma), takže výška
+    čísla i mezera 1 mm nad čarou platí v každém písmu. Migrace zobrazení 11 → 12 a projektu 56 → 57 doplní
+    stylům ISOCPEUR a písmo čísla null – vzhled beze změny. Náhled kreslené kóty (při vkládání) má výchozí písmo.

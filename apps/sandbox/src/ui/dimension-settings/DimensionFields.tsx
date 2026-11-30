@@ -1,4 +1,4 @@
-// Pole okna Nastavení kót po skupinách (Zakončení, Čáry, Číslo, Jednotky). Rozsahy a názvy z jádra
+// Pole okna Nastavení kót po skupinách (Zakončení, Čáry, Číslo s písmem, Jednotky). Rozsahy a názvy z jádra
 // (DIMENSION_RANGES, DIMENSION_LABELS), velikosti v mm na papíře; pero null = pero kót z grafiky stylu.
 import {
   DIMENSION_MARKERS,
@@ -8,6 +8,7 @@ import {
   parseNumber,
   type DimensionSettings,
 } from '@bim-light/core';
+import { FontPicker } from './FontPicker.tsx';
 
 type Dim = DimensionSettings;
 type Labels = Readonly<Record<keyof Dim, string>>;
@@ -155,6 +156,13 @@ export function DimensionFields(p: P) {
       </fieldset>
       <fieldset>
         <legend>Číslo</legend>
+        <FontPicker
+          testid="dim-fontFamily"
+          label={p.labels.fontFamily}
+          value={p.dim.fontFamily}
+          nullLabel="jako písmo výkresu"
+          onSet={(fontFamily) => p.onSet({ fontFamily })}
+        />
         <Num k="textHeight" {...p} />
         <Check k="textBold" {...p} />
         <Num k="textGap" {...p} />

@@ -31,6 +31,7 @@ import { elementFacts } from '../style/conditions.ts';
 import { sectionElements } from './visible.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamCutCrosses, beamProjection } from '../beam/section.ts';
+import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 
 interface CutItem {
   readonly elementId: Id;
@@ -190,24 +191,28 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
   const cutItems = cut.filter((c) => c.pieces.length);
   const ext = extent(cutItems, proj, f.length);
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension')).effect;
+  const font = styleDrawingFont(model.display.styles[s.styleId]);
   return {
     scale: s.scale,
-    primitives: [
-      ...drawProjectionFills(proj, cutItems),
-      ...drawProjection(proj, cutItems),
-      ...drawCut(cutItems, detailOf(model.display, s), lookup(model, s)),
-      ...beamCutCrosses(model, cutItems, detailOf(model.display, s)),
-      ...drawLevels(model, {
-        ...ext,
-        range: s.range,
-        scale: s.scale,
-        sizes: model.display.paperSizes,
-        g,
-        filled: styleOfView(model.display, s).levelMarkFilled === true,
-      }),
-      ...drawLevelDims(model, s),
-      ...drawSectionDims(model, s),
-      ...drawCompositionTags(model, s),
-    ],
+    primitives: withDrawingFont(
+      [
+        ...drawProjectionFills(proj, cutItems),
+        ...drawProjection(proj, cutItems),
+        ...drawCut(cutItems, detailOf(model.display, s), lookup(model, s)),
+        ...beamCutCrosses(model, cutItems, detailOf(model.display, s)),
+        ...drawLevels(model, {
+          ...ext,
+          range: s.range,
+          scale: s.scale,
+          sizes: model.display.paperSizes,
+          g,
+          filled: styleOfView(model.display, s).levelMarkFilled === true,
+        }),
+        ...drawLevelDims(model, s),
+        ...drawSectionDims(model, s),
+        ...drawCompositionTags(model, s),
+      ],
+      font,
+    ),
   };
 }

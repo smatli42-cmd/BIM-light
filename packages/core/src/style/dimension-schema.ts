@@ -30,6 +30,10 @@ export const DIMENSION_SETTINGS_PROPS: Readonly<Record<Key, JsonSchema>> = {
   markerPen: pen('markerPen'),
   linePen: pen('linePen'),
   extensionPen: pen('extensionPen'),
+  fontFamily: {
+    description: `${label('fontFamily')}: jméno rodiny písma (např. Arial), null = písmo výkresu stylu`,
+    oneOf: [{ type: 'string' }, { type: 'null' }],
+  },
   textHeight: size('textHeight', 'výška číslic v mm na papíře'),
   textBold: bool('textBold'),
   textGap: size('textGap'),

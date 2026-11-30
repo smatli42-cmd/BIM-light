@@ -8,8 +8,14 @@ export class MemoryPlatform implements Platform {
   readonly files = new Map<string, string>();
   /** Záznam operací (testy ověřují pořadí: dočasný soubor → nahrazení). */
   readonly log: string[] = [];
+  /** Písma „nainstalovaná“ v testu. */
+  fonts: readonly string[] = [];
 
   constructor(private readonly clock: () => Date = () => new Date()) {}
+
+  async listFonts(): Promise<readonly string[]> {
+    return [...this.fonts].sort((a, b) => a.localeCompare(b));
+  }
 
   async readText(path: string): Promise<string> {
     const text = this.files.get(path);

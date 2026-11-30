@@ -38,6 +38,7 @@ import { drawSectionMarks } from '../section/mark.ts';
 import { drawPlanLevels } from '../level-dim/plan.ts';
 import { drawElectro } from '../electro/draw-view.ts';
 import { viewDimensionSettings } from '../style/dimension-settings.ts';
+import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 
 /** Fakta o kótě pro funkci grafiky (anotace má kategorii „dimension“). */
 export function dimensionFacts(d: Dimension): ElementFacts {
@@ -174,7 +175,8 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
   const primitives = filtered
     ? out.filter((p) => !p.source.elementId || viewShows(model, view, p.source.elementId))
     : out;
-  return { scale: view.scale, primitives };
+  const font = styleDrawingFont(model.display.styles[view.styleId]);
+  return { scale: view.scale, primitives: withDrawingFont(primitives, font) };
 }
 
 /** Jde prvek nebo kóta v pohledu vybrat? Zamčená nebo skrytá vrstva = ne. */

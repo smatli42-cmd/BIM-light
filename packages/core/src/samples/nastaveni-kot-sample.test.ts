@@ -23,4 +23,14 @@ describe('STAV-koty-nastaveni: ukázky', () => {
     const s = Object.values(m.display.styles).find((x) => x.name === 'Projekt – kóty v m');
     expect(resolveDimensionSettings(m.display, s).marker).toBe('dot');
   });
+
+  it('STAV-koty-nastaveni 17, 18: scéna pismo-kot – pohled s písmem Arial Narrow, čísla kót Times New Roman', () => {
+    const m = buildSample(findSample('pismo-kot')!, sequentialIds());
+    const v = Object.values(m.views).find((x) => x.name === 'Písmo – Arial Narrow')!;
+    const texts = drawView(m, v.id).primitives.flatMap((p) => (p.kind === 'text' ? [p] : []));
+    const dims = texts.filter((t) => t.source.role === 'číslo kóty');
+    expect(dims.length).toBeGreaterThan(0);
+    expect(dims.every((t) => t.font === 'Times New Roman' && t.bold)).toBe(true);
+    expect(texts.filter((t) => !t.source.dimensionId).every((t) => t.font === 'Arial Narrow')).toBe(true);
+  });
 });

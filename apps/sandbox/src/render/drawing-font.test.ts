@@ -5,6 +5,7 @@ import {
   drawingFont,
   FALLBACK_CAP_RATIO,
   fitCapHeight,
+  fontFamilies,
 } from './drawing-font.ts';
 
 describe('pokyn uživatele 2026-11-30 / kótovací písmo ISOCPEUR', () => {
@@ -27,5 +28,28 @@ describe('pokyn uživatele 2026-11-30 / číslo blíž ke kótě: výška textu 
     const ctx = (a?: number) => ({ font: '', measureText: () => ({ actualBoundingBoxAscent: a }) });
     expect(capRatio(ctx(70))).toBeCloseTo(0.7);
     expect(capRatio(ctx(undefined), true)).toBe(FALLBACK_CAP_RATIO);
+  });
+});
+
+describe('pokyn uživatele 2026-11-30 / písmo, co mám ve Windows (STAV-koty-nastaveni 17, 18)', () => {
+  it('zvolené písmo jde před náhrady (nenainstalované spadne na ISOCPEUR → osifont); ISOCPEUR = výchozí', () => {
+    expect(fontFamilies('Arial Narrow')).toBe(`"Arial Narrow", ${DRAWING_FONT_FAMILY}`);
+    expect(fontFamilies('ISOCPEUR')).toBe(DRAWING_FONT_FAMILY);
+    expect(fontFamilies(undefined)).toBe(DRAWING_FONT_FAMILY);
+    expect(drawingFont(10, true, 'Calibri')).toBe(`bold 10.0px "Calibri", ${DRAWING_FONT_FAMILY}`);
+  });
+  it('poměr výšky číslic se měří pro každé písmo zvlášť', () => {
+    const fonts: string[] = [];
+    const ctx = {
+      font: '',
+      measureText() {
+        fonts.push(ctx.font);
+        return { actualBoundingBoxAscent: ctx.font.includes('Wide') ? 60 : 72 };
+      },
+    };
+    expect(capRatio(ctx, false, 'Wide Test')).toBeCloseTo(0.6);
+    expect(capRatio(ctx, false, 'Other Test')).toBeCloseTo(0.72);
+    expect(capRatio(ctx, false, 'Wide Test')).toBeCloseTo(0.6);
+    expect(fonts).toHaveLength(2);
   });
 });

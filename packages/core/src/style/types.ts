@@ -170,6 +170,8 @@ export interface Style {
    * položka = z velikostí na papíře projektu. Migrace 10 → 11 ho stylům doplní celé.
    */
   readonly dimension?: Partial<DimensionSettings>;
+  /** Písmo výkresu stylu – jméno rodiny písma (style/drawing-font.ts); chybí = ISOCPEUR. */
+  readonly drawingFont?: string;
   readonly defaultScale: number;
   /** Měřítko šraf: násobí všechny rozměry šraf (0,5–3, výchozí 1). Mění velikost, ne tvar. */
   readonly hatchScale: number;

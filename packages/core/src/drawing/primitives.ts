@@ -60,6 +60,8 @@ export type Primitive =
       readonly angle: number;
       /** Tučně (číslo místnosti). */
       readonly bold?: boolean;
+      /** Jméno rodiny písma (nastavení kót / písmo výkresu stylu); chybí = výchozí písmo výkresu. */
+      readonly font?: string;
       /** Kotva textu `at`: levý okraj, střed (výchozí), pravý okraj – písmo zná jen vykreslení. */
       readonly align?: 'left' | 'center' | 'right';
       readonly color: string;

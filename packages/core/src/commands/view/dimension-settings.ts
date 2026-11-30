@@ -5,6 +5,7 @@ import type { Id } from '../../ids/index.ts';
 import { setDisplay } from '../../model/update.ts';
 import { DIMENSION_SETTINGS_SCHEMA } from '../../style/dimension-schema.ts';
 import { dimensionDefaults, type DimensionSettings } from '../../style/dimension-settings.ts';
+import { cleanFontName, DEFAULT_DRAWING_FONT } from '../../style/drawing-font.ts';
 import { styleOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
@@ -36,7 +37,39 @@ export const styleSetDimensionSettings = defineCommand<{
     const base = p.reset
       ? dimensionDefaults(d.paperSizes)
       : { ...dimensionDefaults(d.paperSizes), ...style.dimension };
-    const next = { ...style, dimension: { ...base, ...p.settings } };
+    const font = p.settings.fontFamily;
+    const settings =
+      font === undefined ? p.settings : { ...p.settings, fontFamily: font ? cleanFontName(font) : null };
+    const next = { ...style, dimension: { ...base, ...settings } };
+    return { model: setDisplay(model, { ...d, styles: { ...d.styles, [style.id]: next } }) };
+  },
+});
+
+export const styleSetDrawingFont = defineCommand<{ styleId: Id; fontFamily: string | null }>({
+  name: 'style.setDrawingFont',
+  label: 'Písmo výkresu',
+  description:
+    'Nastaví písmo výkresu stylu (texty z modelu: kóty, popisky, razítka, značky) – jméno rodiny písma ' +
+    'nainstalovaného v počítači, např. „Arial Narrow“; null = výchozí ISOCPEUR. Nenainstalované písmo ' +
+    'program nahradí (ISOCPEUR → osifont → Arial Narrow). Písmo čísla kót zvlášť: style.setDimensionSettings fontFamily.',
+  group: 'Zobrazení',
+  params: S.object(
+    {
+      styleId: S.id,
+      fontFamily: {
+        description: 'jméno rodiny písma, null = výchozí (ISOCPEUR)',
+        oneOf: [{ type: 'string' }, { type: 'null' }],
+      },
+    },
+    ['styleId', 'fontFamily'],
+  ),
+  run(model, p) {
+    const style = styleOf(model, p.styleId);
+    const d = model.display;
+    const next = {
+      ...style,
+      drawingFont: (p.fontFamily && cleanFontName(p.fontFamily)) || DEFAULT_DRAWING_FONT,
+    };
     return { model: setDisplay(model, { ...d, styles: { ...d.styles, [style.id]: next } }) };
   },
 });

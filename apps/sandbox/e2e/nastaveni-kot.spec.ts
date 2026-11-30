@@ -40,4 +40,34 @@ test.describe('STAV-koty-nastaveni: okno Nastavení kót', () => {
     await page.getByTestId('dim-settings-done').click();
     await expect(page.getByTestId('dim-settings-dialog')).toHaveCount(0);
   });
+
+  test('STAV-koty-nastaveni 17, 18: písmo výkresu ze seznamu s náhledem, písmo čísla napsané jménem', async ({
+    page,
+  }) => {
+    await open(page);
+    await page.getByTestId('style-drawingFont').click();
+    await page
+      .getByTestId('style-drawingFont-list')
+      .getByRole('button', { name: /Arial Narrow/ })
+      .click();
+    await page.getByTestId('dim-fontFamily').click();
+    await page.getByTestId('dim-fontFamily').fill('Calibri');
+    await page.getByTestId('dim-fontFamily').press('Enter');
+    const r = await page.evaluate(
+      () =>
+        window.__bim!.query('style.dimensionSettings', {}) as {
+          drawingFont: string;
+          settings: { fontFamily: string };
+        },
+    );
+    expect(r.drawingFont).toBe('Arial Narrow');
+    expect(r.settings.fontFamily).toBe('Calibri');
+    await page.getByTestId('dim-fontFamily').click();
+    await page.getByTestId('dim-fontFamily-default').click();
+    const back = await page.evaluate(
+      () =>
+        (window.__bim!.query('style.dimensionSettings', {}) as { settings: { fontFamily: null } }).settings,
+    );
+    expect(back.fontFamily).toBeNull();
+  });
 });

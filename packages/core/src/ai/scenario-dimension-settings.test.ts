@@ -10,6 +10,8 @@ interface Settings {
   defaults: Record<string, unknown>;
   labels: Record<string, string>;
   markers: Record<string, string>;
+  drawingFont: string;
+  commonFonts: string[];
 }
 
 describe('AI scénář: nastavení kót ve stylu', () => {
@@ -48,7 +50,14 @@ describe('AI scénář: nastavení kót ve stylu', () => {
     });
     const copied = c.ai.call<Settings>('style.dimensionSettings', { styleId: copy });
     expect(copied.settings).toMatchObject({ marker: 'dot', textHeight: 3.5 });
-    // 5) Zpět na ČSN.
+    // 5) Písmo (pokyn uživatele 2026-11-30): výkres Arial Narrow, čísla kót Calibri; běžná písma z dotazu.
+    expect(before.commonFonts).toContain('Arial Narrow');
+    c.ai.call('style.setDrawingFont', { styleId: project.id, fontFamily: 'Arial Narrow' });
+    c.ai.call('style.setDimensionSettings', { styleId: project.id, settings: { fontFamily: 'Calibri' } });
+    const fonts = c.ai.call<Settings>('style.dimensionSettings', { styleId: project.id });
+    expect(fonts.drawingFont).toBe('Arial Narrow');
+    expect(fonts.settings['fontFamily']).toBe('Calibri');
+    // 6) Zpět na ČSN.
     c.ai.call('style.setDimensionSettings', { styleId: project.id, settings: {}, reset: true });
     const reset = c.ai.call<Settings>('style.dimensionSettings', { styleId: project.id });
     expect(reset.settings).toEqual(reset.defaults);

@@ -8,6 +8,7 @@ import {
   dimensionDefaults,
   resolveDimensionSettings,
 } from '../style/dimension-settings.ts';
+import { COMMON_FONTS, styleDrawingFont } from '../style/drawing-font.ts';
 import { defineQuery } from './types.ts';
 
 export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: string }, unknown>({
@@ -15,7 +16,8 @@ export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: s
   label: 'Nastavení kót',
   description:
     'Nastavení kót stylu styleId nebo stylu pohledu / řezu viewId: settings (zakončení, pera, číslo, odkazové ' +
-    'čáry, jednotky), defaults (výchozí podle ČSN), labels (české názvy) a markers (druhy zakončení). ' +
+    'čáry, jednotky, písmo), defaults (výchozí podle ČSN), labels (české názvy), markers (druhy zakončení), ' +
+    'drawingFont (písmo výkresu stylu, změna style.setDrawingFont) a commonFonts (běžná písma). ' +
     'Bez parametrů styl prvního pohledu. Změna: style.setDimensionSettings.',
   group: 'Zobrazení',
   params: S.object({ styleId: S.id, viewId: S.id }, []),
@@ -32,6 +34,8 @@ export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: s
       defaults: dimensionDefaults(m.display.paperSizes),
       labels: DIMENSION_LABELS,
       markers: MARKER_LABELS,
+      drawingFont: styleDrawingFont(style),
+      commonFonts: COMMON_FONTS,
     };
   },
 });

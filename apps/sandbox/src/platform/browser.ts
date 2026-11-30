@@ -1,4 +1,4 @@
-// Rozhraní Platform v prohlížeči (základ 13). Zatím umí jen zápis jako stažení souboru;
+// Rozhraní Platform v prohlížeči (základ 13). Zatím umí zápis jako stažení souboru a seznam písem;
 // čtení a složky přijdou s ukládáním projektu (Tauri později nahradí celé rozhraní).
 import type { Platform } from '@bim-light/core';
 
@@ -24,4 +24,24 @@ export const browserPlatform: Platform = {
   list: () => Promise.resolve([]),
   remove: () => unsupported('Mazání souboru'),
   now: () => new Date(),
+  listFonts: () => localFonts(),
 };
+
+interface LocalFont {
+  readonly family: string;
+}
+
+/**
+ * Písma nainstalovaná ve Windows přes Local Font Access API (Chrome / Edge; prohlížeč se zeptá na povolení).
+ * Bez API nebo bez povolení prázdný seznam.
+ */
+export async function localFonts(): Promise<readonly string[]> {
+  const query = (window as { queryLocalFonts?: () => Promise<LocalFont[]> }).queryLocalFonts;
+  if (!query) return [];
+  try {
+    const fonts = await query.call(window);
+    return [...new Set(fonts.map((f) => f.family))].sort((a, b) => a.localeCompare(b, 'cs'));
+  } catch {
+    return [];
+  }
+}

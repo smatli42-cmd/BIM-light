@@ -63,6 +63,7 @@ function sectionDimText(
     heightMm: set.textHeight,
     angle: vertical ? Math.PI / 2 : 0,
     ...(set.textBold ? { bold: true } : {}),
+    ...(set.fontFamily ? { font: set.fontFamily } : {}),
     color: g.lineColor,
     source: { dimensionId: d.id, role: 'číslo kóty' },
   };
