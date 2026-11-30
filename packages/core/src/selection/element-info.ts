@@ -17,6 +17,8 @@ import { findSlab } from '../slab/queries.ts';
 import type { Slab, SlabFunction } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { roomInfo } from '../room/queries.ts';
+import type { Status } from '../model/types.ts';
+import { moreInfo, statusOf, windowInfo, type MoreInfo } from './element-info-more.ts';
 import type { RoomState } from '../room/types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -102,7 +104,10 @@ export interface RoofInfo {
   readonly layerName: string;
 }
 
-export type ElementInfo = WallInfo | OpeningInfo | SlabInfo | RoomCardInfo | RoofInfo;
+/** Karta každého druhu prvku; `status` = stav (fáze) stávající / bourání / nový. */
+export type ElementInfo = (WallInfo | OpeningInfo | SlabInfo | RoomCardInfo | RoofInfo | MoreInfo) & {
+  readonly status: Status;
+};
 
 function roomCard(m: Model, id: Id): RoomCardInfo | null {
   const r = m.rooms[id];
@@ -181,12 +186,21 @@ function wallInfo(m: Model, w: Wall): WallInfo {
   };
 }
 
-/** Karta prvku podle id (stěna, otvor nebo deska); neznámé id = null. */
+/** Karta prvku podle id (stěna, otvor, okno, dveře, deska, střecha, místnost, trám, elektro…); neznámé id = null. */
 export function elementInfo(m: Model, id: Id): ElementInfo | null {
+  const info = baseInfo(m, id);
+  return info && { ...info, status: statusOf(m, id) };
+}
+
+function baseInfo(m: Model, id: Id) {
   const o = m.openings[id];
+  if (o?.fill) {
+    const win = windowInfo(m, o);
+    if (win) return win;
+  }
   if (o) {
     const host = getWall(m, o.hostId);
-    return {
+    const info: OpeningInfo = {
       kind: 'opening',
       id,
       storeyName: m.storeys[o.storeyId]?.name ?? '',
@@ -198,11 +212,12 @@ export function elementInfo(m: Model, id: Id): ElementInfo | null {
       hostTypeName: m.wallTypes[host.typeId]?.name ?? '',
       layerName: layerForCategory(m.display, 'opening')?.name ?? '',
     };
+    return info;
   }
   const w = findWall(m, id);
   if (w) return wallInfo(m, w);
   const s = findSlab(m, id);
   if (s) return slabInfo(m, s);
   const roof = findRoof(m, id);
-  return roof ? roofInfo(m, roof) : roomCard(m, id);
+  return roof ? roofInfo(m, roof) : (roomCard(m, id) ?? moreInfo(m, id));
 }

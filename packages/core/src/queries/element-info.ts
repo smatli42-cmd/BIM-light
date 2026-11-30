@@ -8,10 +8,11 @@ export const elementInfoQuery = defineQuery<{ elementId: string }, ElementInfo>(
   name: 'element.info',
   label: 'Karta prvku',
   description:
-    'Souhrn vlastností stěny nebo otvoru (jako karta po podržení myši): u stěny podlaží, typ (skladba), ' +
-    'délka referenčního líce, tloušťka, výška (mm), plocha boku a čistá plocha bez průchozích otvorů (m²), ' +
-    'počet otvorů a modelová vrstva; u otvoru druh, šířka, výška, parapet, spodní hrana nad ±0 (mm), ' +
-    'typ hostitelské stěny a vrstva.',
+    'Souhrn vlastností prvku (jako karta po podržení myši); u všech druhů podlaží, stav (status) a vrstva. ' +
+    'Stěna: typ, délka, tloušťka, výška (mm), plocha boku a čistá plocha (m²), počet otvorů. Otvor: druh, ' +
+    'šířka, výška, parapet, spodní hrana nad ±0. Okno / dveře (kind window): značka a název typu, otvor, ' +
+    'parapet, rám, otevírání, L / P. Deska, střecha, místnost: typ, výšky, plochy. Trám (kind beam): role, ' +
+    'průřez, délka osy, sklon, materiál. Elektro (kind electro): typ, značka, výška, skupina. Otvor v desce: plocha.',
   group: 'Výběr',
   params: S.object({ elementId: S.id }, ['elementId']),
   run(m, p) {

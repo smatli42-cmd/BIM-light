@@ -1,6 +1,6 @@
 // Karta prvku v okně řezu (jako v půdorysu a ve 3D): když kurzor chvíli stojí nad prvkem, ukáže se stejná
 // karta (data z jádra). Vypíná se stejně jako v půdorysu (karty prvků). Pohyb o víc než 4 px ji schová.
-import type { Id, Vec2 } from '@bim-light/core';
+import { elementInfo, type Id, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { HOVER_DELAY_MS } from '../HoverCard.tsx';
 
@@ -21,7 +21,7 @@ export function cardTimer(s: Session, hovered: () => Id | null, show: (c: CardSt
     at = pt;
     timer = window.setTimeout(() => {
       const id = hovered();
-      if (id && (s.model.elements[id] || s.model.openings[id])) show({ id, at: pt });
+      if (id && elementInfo(s.model, id)) show({ id, at: pt });
     }, HOVER_DELAY_MS);
   };
   return { move, hide };

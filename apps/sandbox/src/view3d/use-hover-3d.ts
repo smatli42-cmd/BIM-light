@@ -1,6 +1,6 @@
 // Karta prvku ve 3D okně (jako v Arditu): když kurzor chvíli stojí nad prvkem, ukáže se stejná karta jako
 // v půdorysu (data z jádra, elementInfo). Vypíná se stejně jako v půdorysu (tlačítko „i“, karty prvků).
-import type { Vec2 } from '@bim-light/core';
+import { elementInfo, type Vec2 } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { HOVER_DELAY_MS } from '../ui/HoverCard.tsx';
@@ -26,7 +26,7 @@ export function useHover3D(s: Session, viewer: Viewer | null): { id: string; at:
       const here = at;
       timer = window.setTimeout(() => {
         const id = viewer.pickAll(here.x, here.y)[0] ?? null;
-        if (id && s.model.elements[id]) setShown({ id, at: here });
+        if (id && elementInfo(s.model, id)) setShown({ id, at: here });
       }, HOVER_DELAY_MS);
     };
     c.addEventListener('pointermove', onMove);
