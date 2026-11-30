@@ -13,6 +13,8 @@ import type { View } from '../view/types.ts';
 import type { EdgeLine } from './edge-lines.ts';
 import { classifyLines, type RoofLineKind } from './lines.ts';
 import { roofSolids } from './solids.ts';
+import { roofHoles } from './holes.ts';
+import { outsideHole, roofHoleRims } from './hole-rims.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { roofGeometry, type RoofGeometry, type RoofPlane } from './planes.ts';
 import { allRoofs, roofLayerOffsets, roofLayers } from './queries.ts';
@@ -91,6 +93,7 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, g: Resolved
   });
   const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
   const top = geo.planes.map((p) => ({ ...p, polygon: surface(p, last, 'top') }));
+  const holes = roofHoles(model, roof.id);
   const out: Primitive[] = [];
   for (const l of classifyLines(top, geo.edges, geo))
     for (const [a, b, above] of split(l.a, l.b, cut)) out.push(line(a, b, seen(above), ROLE[l.kind]));
@@ -101,10 +104,23 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, g: Resolved
       [surface(p, 0, 'bottom'), offsets[0] ?? 0],
     ];
     for (const [poly, d] of faces)
-      for (const [a, b] of contour(geo, p, poly, cut - d * sec))
-        out.push(line(a, b, cutStroke, 'střecha v řezu'));
+      for (const [a0, b0] of contour(geo, p, poly, cut - d * sec))
+        for (const [a, b] of outside(a0, b0, holes)) out.push(line(a, b, cutStroke, 'střecha v řezu'));
   }
+  // Otvor ve střeše (vikýř, komín): obrys na horním líci – pod rovinou řezu plně, nad ní čárkovaně.
+  for (const rim of roofHoleRims(model, roof, geo))
+    rim.top.forEach((a, i) => {
+      const b = rim.top[(i + 1) % rim.top.length] as Vec3;
+      for (const [p, q, above] of split(a, b, cut)) out.push(line(p, q, seen(above), 'otvor ve střeše'));
+    });
   return out;
+}
+
+/** Části úsečky mimo všechny otvory. */
+function outside(a: Vec2, b: Vec2, holes: readonly (readonly Vec2[])[]): [Vec2, Vec2][] {
+  let parts: [Vec2, Vec2][] = [[a, b]];
+  for (const h of holes) parts = parts.flatMap(([p, q]) => outsideHole(p, q, h));
+  return parts;
 }
 
 /** Střechy podlaží pohledu (hlavní model, viditelná vrstva Střechy, funkce grafiky). */

@@ -9,6 +9,7 @@ import { roofOf } from '../roof/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { WALL_IDS } from './shared.ts';
+import { wallAttachRoofBase } from './attach-base.ts';
 
 export const wallAttachRoof = defineCommand<{ wallIds: Id[]; roofId?: Id; offset?: number }>({
   name: 'wall.attachRoof',
@@ -58,3 +59,6 @@ export const wallDetachRoof = defineCommand<{ wallIds: Id[] }>({
     return { model: putElements(model, walls) };
   },
 });
+
+/** Vazby stěn na střechy (vršek, spodek, odpojení) pro registr jádra. */
+export const WALL_ROOF_COMMANDS = [wallAttachRoof, wallAttachRoofBase, wallDetachRoof] as const;

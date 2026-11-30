@@ -12,6 +12,7 @@ import {
   roofTypeUpdateLayer,
 } from './type.ts';
 import { roofMoveEdge, roofMoveVertex, roofSetOutline } from './outline.ts';
+import { DORMER_COMMANDS } from '../dormer/all.ts';
 
 export const ROOF_COMMANDS = [
   roofCreate,
@@ -29,4 +30,5 @@ export const ROOF_COMMANDS = [
   roofTypeRemoveLayer,
   roofTypeMoveLayer,
   roofTypeUpdateLayer,
+  ...DORMER_COMMANDS,
 ] as const;

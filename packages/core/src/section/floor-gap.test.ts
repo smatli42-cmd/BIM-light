@@ -40,7 +40,9 @@ describe('hlášení uživatele / skladba podlahy v řezu bez děr a překryvů'
       const cut = sectionContent(m, s).cut as Row[];
       const kind = (id: string) => m.elements[id]?.category;
       const storeyOf = (id: string) => m.elements[id]!.storeyId;
-      const walls = cut.filter((r) => kind(r.elementId) === 'wall');
+      // Stěny vikýře stojí na střeše, ne na stropě (prvky stavby 15) – skladby podlahy se netýkají.
+      const onRoof = (id: string) => !!(m.elements[id] as never as { roofBase?: unknown }).roofBase;
+      const walls = cut.filter((r) => kind(r.elementId) === 'wall' && !onRoof(r.elementId));
       const floors = cut.filter(
         (r) =>
           kind(r.elementId) === 'slab' &&

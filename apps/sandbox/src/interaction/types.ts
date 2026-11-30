@@ -47,6 +47,7 @@ export type ToolId =
   | 'arc'
   | 'slab'
   | 'roof'
+  | 'dormer'
   | 'beam'
   | 'join'
   | 'room'

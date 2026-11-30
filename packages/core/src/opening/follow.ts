@@ -6,10 +6,11 @@
 // - Jinak (změnila se délka i oba konce, např. odsazení s klouzáním konců): otvor zůstane na místě
 //   ve světě – jeho počátek se promítne na novou referenční čáru.
 import { findWall } from '../wall/queries.ts';
-import { dist, pathLength, type Path } from '../geometry/index.ts';
+import { dist, pathLength, pointAt, type Path } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { putOpenings } from '../model/update.ts';
 import { offsetOn } from './rehost.ts';
+import { lengthAt } from './along.ts';
 import type { Opening } from './types.ts';
 
 const TOL = 1e-6;
@@ -22,6 +23,18 @@ function newOffset(o: Opening, before: Path, after: Path): number {
   if (sameStart || Math.abs(la - lb) < TOL) return o.offset;
   if (sameEnd) return la - (lb - o.offset);
   return offsetOn(o, before, after);
+}
+
+/**
+ * Poloha otvoru, kterou má generátor zapsat, aby po přepočtu followOpenings vyšla `target` na nové čáře
+ * (vikýř rozkládá okna v čele poměrně se šířkou).
+ */
+export function preFollowOffset(target: number, before: Path, after: Path): number {
+  const lb = pathLength(before);
+  const la = pathLength(after);
+  if (dist(before.start, after.start) < TOL || Math.abs(la - lb) < TOL) return target;
+  if (dist(before.end, after.end) < TOL) return target - la + lb;
+  return lengthAt(before, pointAt(after, Math.min(1, Math.max(0, target / (la || 1)))));
 }
 
 /** Přepočítá polohu otvorů, jejichž hostitel změnil referenční čáru. */

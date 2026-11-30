@@ -1,12 +1,19 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Vikýř – pultový vikýř, otvor ve střeše, výměny v krovu (2026-11-30) – v `docs/STAV-vikyr.md` (průzkum, Rozhodl Code 1–11), scéna `?ukazka=vikyr`, vikýř i v `dum`
+
+- Vikýř jako generátor dílů (čelo, bočnice, střecha vikýře, otvor v hlavní střeše) se zámkem ručních úprav;
+  čelo na střeše nebo v líci fasády (francouzská okna do podlahy); okna v čele; nástroj Vikýř s náhledem,
+  info box, úchyty v půdorysu; spodek stěny na střeše (`wall.attachRoofBase`); otvor ve střeše jako otvor
+  v desce s hostitelem střechou; výměny a krajní krokve v krovu, krokve vikýře v kusovníku; migrace 58 → 59.
 
 ### Spodní lišta v jednom řádku, nahoře o řádek méně (připomínka uživatele 2026-11-30) – výchozí stránka
 
@@ -254,8 +261,8 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
 - Legenda značek uživatele (Corel SVG, zdroj tvarů elektro značek) je jen na původním počítači
   v `D:\Download\legenda elektro znacek.svg` (mimo repo, repo je veřejné); tvary už jsou v knihovně jádra.
 
-0. **Krov S4c → S4d, pak vikýř** (okna a dveře už jsou, vikýř tedy může mít okno v čele) (plné vazby i pro stávající krov, kusovník a výkresy krovu; pultový vikýř) –
-   plán v „Další krok“ `docs/STAV-krov.md`, spouštět postupně po vyzkoušení. S4a (trám) a S4b (generátor
+0. **Vikýř hotový 2026-11-30** (`docs/STAV-vikyr.md`, `?ukazka=vikyr`) – čeká na vyzkoušení uživatelem; další
+   typy vikýřů, oplechování a otvor ve střeše v IFC v Otevřené `docs/STAV-vikyr.md`. Krov S4c a S4d hotové. S4a (trám) a S4b (generátor
    s oknem průvodce, migrace 47 → 48) hotovo 2026-11-28. Zbývá i mansarda, vložení bodu obrysu, vazba střechy na stěny.
 1. **Řezy – dál:** výškové kóty terénu (parapety a nadpraží hotové 2026-11-30), tlačítko „plné praporky“ ve stylu, „Řez A / Řez B“ v rozbalovači 3D okna (data:
    `section.list` → `cutPlane3d`), okna a dveře v řezu (etapa 4), terén.
@@ -265,7 +272,7 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
 5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků, vlastní sestavy rámečku,
    vazby vypínač → svítidla, okruhy a rozvaděč, legenda značek (vzor legendy Arditu, nový zdroj výkazu) – podrobně „Další krok“ v `docs/STAV-elektro.md`.
 
-**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `skupiny`, `prodlouzit-oriznout`, `presun-kopie`, `krov-pudorys`, `skryti-pohled` (s `&3d`), `strechy-pozednice`, `krov-csn`, `krov-generator`, `krov-spojit`, `strechy-typy-rez`, `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
+**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `vikyr`, `skupiny`, `prodlouzit-oriznout`, `presun-kopie`, `krov-pudorys`, `skryti-pohled` (s `&3d`), `strechy-pozednice`, `krov-csn`, `krov-generator`, `krov-spojit`, `strechy-typy-rez`, `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
 `sparorez`, `povrchy`, `mistnosti`, `desky-d4`, `desky-presny-otvor`, `desky-otvory`, `desky-kresleni`,
 `desky`, `dum` (i s `&3d`). Starší seznam „vyzkouší“ je v `docs/STAV-archiv.md`.
 
@@ -350,7 +357,7 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po kótách oken, 2026-11-30)
+## Největší soubory (po vikýři, 2026-11-30)
 
 Výstup `npm run check:size`: bez varování (STAV.md 28 KB). Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrzení)“ je v `docs/STAV-rozhodnuti.md`. `docs/STAV-strechy.md` (42 KB) rozdělen 2026-11-28 se souhlasem uživatele: krov S4 do `docs/STAV-krov.md`.
 **Rozděleno 2026-11-30 se souhlasem uživatele:** podrobnosti kroků z 2026-11-27 v `docs/STAV-archiv-2.md`
@@ -359,7 +366,7 @@ Výstup `npm run check:size`: bez varování (STAV.md 28 KB). Rozděleno 2026-11
 | Řádky | Soubor |
 |---|---|
 | 250 | apps/sandbox/src/session/session.ts |
+| 249 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
+| 249 | packages/core/src/commands/all.ts (rozděleno při vikýři: příkazy vikýře a vazby stěn na střechu ve vlastních seznamech) |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
-| 248 | apps/sandbox/src/interaction/tools/select/select-tool.ts |
 | 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
-| 247 | apps/sandbox/src/ui/infobox/WindowTypeFields.tsx |

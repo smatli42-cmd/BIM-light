@@ -9,3 +9,5 @@ export * from './pick.ts';
 export * from './solids.ts';
 export * from './triangulate.ts';
 export * from './from-walls.ts';
+export * from './holes.ts';
+export * from './hole-rims.ts';

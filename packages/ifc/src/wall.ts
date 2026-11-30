@@ -13,6 +13,7 @@ import {
   wallHeight,
   wallLayerPrisms,
   zAt,
+  baseAt,
   type Model,
   type Vec2,
   type Wall,
@@ -72,8 +73,8 @@ function roofBody(c: IfcContext, m: Model, w: Wall, to: (p: Vec2) => [number, nu
   };
   const solids = prisms.map((p) =>
     facetedBrep(c, {
-      bottom: p.polygon.map((q) => local(q, p.bottom)),
-      top: p.polygon.map((q) => local(q, Math.max(p.bottom, zAt(p.top, q)))),
+      bottom: p.polygon.map((q) => local(q, baseAt(p, q))),
+      top: p.polygon.map((q) => local(q, Math.max(baseAt(p, q), zAt(p.top, q)))),
     }),
   );
   return c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), solids]);

@@ -1,6 +1,7 @@
 // Obsah info boxu podle situace (koncepce rozhraní, část 2 D): příkaz nad výběrem → jeho volby;
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
+import { NewDormerInfo, SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
 import { findSlab, findWall, type Slab, type Wall } from '@bim-light/core';
 import { WALL_TOOLS } from '../../interaction/tools/wall-method.ts';
 import type { ToolId } from '../../interaction/types.ts';
@@ -42,6 +43,7 @@ function Selection({ s }: { s: Session }) {
       <SelectedSectionsInfo s={s} />
       <SelectedLevelDimsInfo s={s} />
       <SelectedCompositionTagsInfo s={s} />
+      <SelectedDormerInfo s={s} />
       <SelectedRoofsInfo s={s} />
       <SelectedBeamsInfo s={s} />
       {slabs.length > 0 && <SelectedSlabsInfo key={slabs.map((x) => x.id).join()} s={s} slabs={slabs} />}
@@ -66,6 +68,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   ...WALL_TOOLS,
   'slab',
   'roof',
+  'dormer',
   'beam',
   'room',
   'section',
@@ -88,6 +91,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;
   if (id === 'slab') return <NewSlabInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;
+  if (id === 'dormer') return <NewDormerInfo s={s} />;
   if (id === 'beam') return <NewBeamInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;

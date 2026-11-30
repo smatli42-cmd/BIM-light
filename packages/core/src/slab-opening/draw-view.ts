@@ -8,16 +8,22 @@ import type { View } from '../view/types.ts';
 import { drawSlabOpening, slabOpeningFacts } from './draw.ts';
 import { allSlabOpenings } from './geometry.ts';
 
+const roofOnly = (model: Model, ids: readonly string[]) =>
+  ids.length > 0 && ids.every((id) => model.elements[id]?.category === 'roof');
+
 export function drawSlabOpenings(model: Model, view: View): Primitive[] {
   if (!categoryState(model.display, view, 'opening').visible) return [];
-  return allSlabOpenings(model)
-    .filter((o) => o.storeyId === view.storeyId && o.variant.kind === 'main')
-    .flatMap((o) =>
-      drawSlabOpening(
-        model,
-        o,
-        view.cutPlane,
-        resolveGraphics(model.display, view, slabOpeningFacts(o)).effect,
-      ),
-    );
+  return (
+    allSlabOpenings(model)
+      // Otvor ve střeše (vikýř) kreslí střecha sama obrysem na horním líci (roof/draw.ts).
+      .filter((o) => o.storeyId === view.storeyId && o.variant.kind === 'main' && !roofOnly(model, o.hostIds))
+      .flatMap((o) =>
+        drawSlabOpening(
+          model,
+          o,
+          view.cutPlane,
+          resolveGraphics(model.display, view, slabOpeningFacts(o)).effect,
+        ),
+      )
+  );
 }

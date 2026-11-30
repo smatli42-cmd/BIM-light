@@ -17,6 +17,7 @@ import { OpeningTool } from './opening-tool.ts';
 import { WindowTool } from './window-tool.ts';
 import { PickLineTool } from './pick-line-tool.ts';
 import { RoomTool } from './room-tool.ts';
+import { DormerTool } from './dormer-tool.ts';
 import { SectionTool } from './section-tool.ts';
 import { LevelDimTool } from './level-dim-tool.ts';
 import { CompositionTagTool } from './composition-tag-tool.ts';
@@ -65,6 +66,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
         ? new SlabRoomTool(s)
         : new SlabTool(s),
   roof: (s) => (roofDefaults(s).method === 'building' ? new RoofBuildingTool(s) : new SlabTool(s, 'roof')),
+  dormer: (s) => new DormerTool(s),
   beam: (s) => (beamMethod(s, 'plan') === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),
   join: (s) => new JoinTool(s),
   room: (s) => new RoomTool(s),

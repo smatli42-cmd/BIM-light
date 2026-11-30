@@ -92,6 +92,7 @@ function drawWalls(model: Model, view: View, merge: boolean, structure: Structur
     if (split) {
       if (split.cut) items.push({ geom: filterLayers(split.cut, structure), g });
       if (split.below) extra.push(...drawProjected(split.below, g, 'below'));
+      if (split.over) extra.push(...drawProjected(split.over, g, 'above'));
     } else if (cut === 'cut') items.push({ geom: filterLayers(geom, structure), g });
     else extra.push(...drawProjected(geom, g, cut));
     extra.push(...drawRefLine(geom, g));

@@ -5,6 +5,7 @@ import {
   mid,
   type Dimension,
   dimensionText,
+  dormerOf,
   findBeam,
   findRoof,
   findSlab,
@@ -23,6 +24,7 @@ import {
   viewDimensionSettings,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { dormerGeo, dormerGripPoints } from './tools/select/dormer-modes.ts';
 import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
 
@@ -49,7 +51,7 @@ export interface GripView {
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
-  readonly kind: 'slab' | 'hole' | 'roof' | 'beam';
+  readonly kind: 'slab' | 'hole' | 'roof' | 'beam' | 'dormer';
   readonly id: Id;
   readonly index: number;
   /** Uzel obrysu, nebo kolečko uprostřed hrany (jen střecha – posun hrany). */
@@ -128,7 +130,8 @@ function sideGrips(s: Session, w: Wall): GripView[] {
 export function gripViews(s: Session): GripView[] {
   const id = s.selection.single;
   const w = findWall(s.model, id);
-  if (!w || s.tool.id !== 'select') return [];
+  // Stěna vikýře má úchyty celého vikýře (slabGripViews).
+  if (!w || s.tool.id !== 'select' || dormerOf(s.model, w.id)) return [];
   const ends = (['start', 'end'] as const).map((end) => ({
     wallId: w.id,
     end,
@@ -140,6 +143,8 @@ export function gripViews(s: Session): GripView[] {
 /** Uzly obrysu jediné vybrané desky, otvoru v desce nebo střechy (ref. čára). */
 export function slabGripViews(s: Session): SlabGripView[] {
   if (s.tool.id !== 'select') return [];
+  const dormer = selectedDormerGrips(s);
+  if (dormer) return dormer;
   const sl = findSlab(s.model, s.selection.singleSlab);
   const hid = s.selection.singleSlabOpening;
   const hole = hid ? s.model.slabOpenings[hid] : undefined;
@@ -181,6 +186,21 @@ export function slabGripViews(s: Session): SlabGripView[] {
     };
   });
   return [...vertices, ...mids];
+}
+
+/** Úchyty vikýře, když je vybraný právě jeden díl vikýře (stěna nebo střecha). */
+function selectedDormerGrips(s: Session): SlabGripView[] | null {
+  const id = s.selection.single ?? s.selection.singleRoof;
+  const d = id ? dormerOf(s.model, id) : undefined;
+  const g = d && dormerGeo(s.model, d);
+  if (!d || !g) return null;
+  return dormerGripPoints(g).map((q, index) => ({
+    kind: 'dormer' as const,
+    id: d.id,
+    index,
+    end: 'mid' as const,
+    at: s.viewport.toScreen(q),
+  }));
 }
 
 /** Co je pod kurzorem (v pořadí: kolečko, zámek, trojúhelník, uzel, čísla, čáry). */

@@ -53,6 +53,7 @@ import { electroList, electroTypeList } from './electro.ts';
 import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
 import { roofFrameList, roofFramePreview, roofFrameTrusses } from './roof-frames.ts';
+import { dormerList } from './dormers.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
@@ -81,6 +82,7 @@ export const CORE_QUERIES = [
   roofTypeList,
   beamList,
   roofFrameList,
+  dormerList,
   roofFramePreview,
   roofFrameTrusses,
   beamTypeList,

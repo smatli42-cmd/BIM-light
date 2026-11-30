@@ -2,7 +2,7 @@
 // souřadnicích a zakončení; zakončení „k prvku“ odkazuje klíčem (id dostane prvek až při zápisu).
 import type { Vec2 } from '../geometry/index.ts';
 import type { BeamHAlign, BeamRole, BeamVAlign } from '../beam/types.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, Status } from '../model/types.ts';
 import type { RoofGeometry } from '../roof/planes.ts';
 import type { RoofLine } from '../roof/lines.ts';
 import type { Roof } from '../roof/types.ts';
@@ -33,6 +33,8 @@ export interface MemberSpec {
   readonly hAlign: BeamHAlign;
   readonly startCut?: CutSpec;
   readonly endCut?: CutSpec;
+  /** Stav jiný než krov (výměny a krajní krokve u otvoru ve stávajícím krovu jsou nové). */
+  readonly status?: Status;
 }
 
 export interface FrameCtx {

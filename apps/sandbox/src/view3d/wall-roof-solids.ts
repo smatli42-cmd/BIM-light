@@ -6,6 +6,7 @@ import {
   solidTriangles,
   wallLayerPrisms,
   zAt,
+  baseAt,
   type Model,
   type Prism,
   type Vec2,
@@ -23,8 +24,18 @@ const key = (a: Vec2, b: Vec2) => {
   return [k(a), k(b)].sort().join('|');
 };
 
-/** Hrany horního líce šikmých hranolů bez hran společných dvěma hranolům (vnitřní dělení). */
+/** Hrany horního líce (a šikmého spodku) hranolů bez hran společných dvěma hranolům (vnitřní dělení). */
 function topEdges(prisms: readonly Prism[]): number[] {
+  return [
+    ...rimEdges(prisms, (p, q) => zAt(p.top, q)),
+    ...rimEdges(
+      prisms.filter((p) => p.base),
+      baseAt,
+    ),
+  ];
+}
+
+function rimEdges(prisms: readonly Prism[], z: (p: Prism, q: Vec2) => number): number[] {
   const count = new Map<string, number>();
   const segs: [Vec2, Vec2, Prism][] = [];
   for (const p of prisms)
@@ -37,8 +48,8 @@ function topEdges(prisms: readonly Prism[]): number[] {
     .filter(([a, b]) => count.get(key(a, b)) === 1)
     .flatMap(([a, b, p]) =>
       flat([
-        { ...a, z: zAt(p.top, a) },
-        { ...b, z: zAt(p.top, b) },
+        { ...a, z: z(p, a) },
+        { ...b, z: z(p, b) },
       ]),
     );
 }
@@ -53,7 +64,7 @@ export function roofClippedLayer(
   slabs: readonly Slab[],
   flatTop: number,
 ): { slabs: Slab[]; mesh: number[]; edges: number[] } | null {
-  if (!wall.roofAttach) return null;
+  if (!wall.roofAttach && !wall.roofBase) return null;
   const out: Slab[] = [];
   const mesh: number[] = [];
   const sloped: Prism[] = [];
@@ -68,8 +79,8 @@ export function roofClippedLayer(
         shape: [[[...r, r[0] as Vec2].map((p) => [p.x, p.y] as [number, number])]],
       });
     for (const p of cap.sloped) {
-      const bottom = p.polygon.map((q) => ({ ...q, z: p.bottom }));
-      const top = p.polygon.map((q) => ({ ...q, z: Math.max(p.bottom, zAt(p.top, q)) }));
+      const bottom = p.polygon.map((q) => ({ ...q, z: baseAt(p, q) }));
+      const top = p.polygon.map((q) => ({ ...q, z: Math.max(baseAt(p, q), zAt(p.top, q)) }));
       for (const t of solidTriangles({ bottom, top })) mesh.push(...flat(t));
       sloped.push(p);
     }

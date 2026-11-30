@@ -19,6 +19,7 @@ import { endNode } from '../junction/nodes.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
 
 export type CheckKind = 'overlap' | 'unconnected' | 'short';
 
@@ -84,6 +85,17 @@ function overlaps(bodies: readonly Body[]): CheckIssue[] {
   return out;
 }
 
+/**
+ * Stěny, které se napojovat nemají: výškově se nepotkají (stěna vikýře na střeše nad obvodovou zdí), nebo
+ * patří stejnému generátoru (čelo a bočnice vikýře – styk řeší vikýř).
+ */
+function apart(m: Model, a: Wall, b: Wall): boolean {
+  if (a.generator && a.generator.generatorId === b.generator?.generatorId) return true;
+  const ha = wallHeight(m, a);
+  const hb = wallHeight(m, b);
+  return ha.top <= hb.bottom + 1 || hb.top <= ha.bottom + 1;
+}
+
 function unconnected(m: Model, bodies: readonly Body[]): CheckIssue[] {
   const out: CheckIssue[] = [];
   for (const a of bodies)
@@ -91,7 +103,10 @@ function unconnected(m: Model, bodies: readonly Body[]): CheckIssue[] {
       if (endNode(m, a.wall.id, end).kind !== 'free') continue;
       const p = endPoint(a.wall.path, end);
       const near = bodies.find(
-        (b) => b !== a && dist(p, nearestOnPath(b.wall.path, p).point) <= b.thickness + NEAR,
+        (b) =>
+          b !== a &&
+          dist(p, nearestOnPath(b.wall.path, p).point) <= b.thickness + NEAR &&
+          !apart(m, a.wall, b.wall),
       );
       if (near)
         out.push({

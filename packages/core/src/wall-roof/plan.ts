@@ -24,23 +24,25 @@ function withLayers(geom: WallGeometry, layers: Vec2[][][]): WallGeometry | null
 
 /**
  * Rozdělí geometrii připojené stěny podle roviny řezu (absolutní výška `level`): `cut` = proříznutá část,
- * `below` = část pod rovinou. Stěna bez vazby na střechu → null (kreslí se celá podle wallCutRelation).
+ * `below` = část pod rovinou, `over` = část celá nad rovinou (šikmý spodek stěny vikýře). Stěna bez vazby na střechu → null (kreslí se celá podle wallCutRelation).
  */
 export function wallRoofSplit(
   model: Model,
   wall: Wall,
   geom: WallGeometry,
   level: number,
-): { cut: WallGeometry | null; below: WallGeometry | null } | null {
+): { cut: WallGeometry | null; below: WallGeometry | null; over: WallGeometry | null } | null {
   const h = wallHeight(model, wall);
-  if (!h.roofTop || level <= h.roofTop.min) return null;
+  if (!h.roofTop || (level <= h.roofTop.min && !wall.roofBase)) return null;
   const above: Vec2[][][] = [];
   const below: Vec2[][][] = [];
+  const over: Vec2[][][] = [];
   for (const l of geom.layers) {
     const prisms = wallLayerPrisms(model, wall, l.polygons, h.bottom, h.flatTop) ?? [];
     const s = prismsAtLevel(prisms, level);
     above.push(s.above);
     below.push(s.below);
+    over.push(s.over);
   }
-  return { cut: withLayers(geom, above), below: withLayers(geom, below) };
+  return { cut: withLayers(geom, above), below: withLayers(geom, below), over: withLayers(geom, over) };
 }

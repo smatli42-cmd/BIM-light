@@ -231,7 +231,8 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 - Krov v řezu: pohledové hrany stěn a střechy, tesařské spoje (plátování, osedlání krokve na vaznici).
 - S4a: popis trámu v půdorysu (značka), přichytávání k trámům ve 3D, natočení kolem svislé osy myší, trám
   přes víc podlaží.
-- K3: krokve přerušené výměnou (výměna zatím jen leží mezi nimi), automatický spoj ke střeše (konec na
+- K3: ruční výměna (`beam.trimmer`) krokve nepřeruší – přeruší je jen výměny generátoru u otvorů ve střeše
+  (vikýř, 2026-11-30); automatický spoj ke střeše (konec na
   rovině střechy), délková kóta po ose šikmého trámu v řezu (teď vodorovná / svislá), zaoblení ocelových
   profilů, profily HEA / HEB a lepené dřevo v knihovně, schéma krovu z modelu (3D náhled generátoru).
 
@@ -244,6 +245,5 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
      na zaměření, zamknout); stojatá / ležatá stolice, vzpěry.
    - ~~S4d – výstupy~~ hotovo 2026-11-30. Původně: kusovník pro tesaře s označením prvků (značka v půdorysu krovu, délka, počet, objem
      m³ po průřezech), výkres půdorys krovu (popisy prvků), příčná vazba (řez s kótami a popisy).
-   - **Hned po krovu – vikýř** (sekce 15): pultový vikýř uživatelova projektu (čelní stěna, bočnice,
-     pultová střecha, napojení na hlavní střechu, otvor v hlavní střeše, výměny v krovu); vyžaduje okna
-     a dveře (etapa 4) pro okno v čele – rozdělit na vikýř bez okna + okno.
+   - ~~Hned po krovu – vikýř~~ hotovo 2026-11-30 – v `docs/STAV-vikyr.md` (výměny u otvorů ve střeše
+     `roof-frame/trimmers.ts`, krokve přerušené výměnou, pozednice přetnutá otvorem).

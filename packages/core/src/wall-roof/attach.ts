@@ -13,8 +13,8 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
 import { beamStops, type TopStop } from './beam-stops.ts';
-import { prismTopRange, roofPrisms, type Prism } from './prisms.ts';
-import { roofUnderside, roofUndersideOf, zAt, type RoofFace } from './underside.ts';
+import { onBase, prismTopRange, roofPrisms, type Prism } from './prisms.ts';
+import { roofTopsideOf, roofUnderside, roofUndersideOf, zAt, type RoofFace } from './underside.ts';
 
 /** Plochy spodního líce střechy, ke které je stěna připojená (bez vazby null). */
 export function wallRoofFaces(model: Model, wall: Wall): RoofFace[] | null {
@@ -31,6 +31,24 @@ export function wallFootprint(model: Model, wall: Wall): Vec2[] {
 
 const topCache = new WeakMap<Model, Map<Id, { min: number; max: number } | null>>();
 
+/** Hranoly stěny připojené ke střeše vrškem (`roofAttach`) a / nebo spodkem (`roofBase`). */
+function attachedPrisms(
+  model: Model,
+  wall: Wall,
+  polygons: readonly (readonly Vec2[])[],
+  bottom: number,
+  flatTop: number,
+): Prism[] {
+  const faces = wallRoofFaces(model, wall) ?? [];
+  const offset = wall.roofAttach?.offset ?? 0;
+  // Stěny vikýře nekončí pod trámy hlavního krovu (pozednice pod čelem v líci fasády se přeruší výměnou).
+  const dormer = !!wall.generator && !!model.dormers?.[wall.generator.generatorId];
+  const stops = wall.roofAttach && !dormer ? wallStops(model, wall, faces, offset) : [];
+  const prisms = roofPrisms(faces, polygons, bottom, flatTop, offset, stops);
+  if (!wall.roofBase) return prisms;
+  return onBase(prisms, roofTopsideOf(model, wall.roofBase.roofId), wall.roofBase.offset);
+}
+
 /** Nejnižší a nejvyšší bod vršku připojené stěny (mm nad ±0), bez vazby null. */
 export function wallRoofTopRange(
   model: Model,
@@ -38,17 +56,15 @@ export function wallRoofTopRange(
   bottom: number,
   flatTop: number,
 ): { min: number; max: number } | null {
-  const faces = wallRoofFaces(model, wall);
-  if (!faces || !wall.roofAttach) return null;
+  if (!wall.roofAttach && !wall.roofBase) return null;
   let byWall = topCache.get(model);
   if (!byWall) topCache.set(model, (byWall = new Map()));
   const key = `${wall.id}/${bottom}/${flatTop}`;
-  if (!byWall.has(key)) {
-    const offset = wall.roofAttach.offset;
-    const stops = wallStops(model, wall, faces, offset);
-    const prisms = roofPrisms(faces, [wallFootprint(model, wall)], bottom, flatTop, offset, stops);
-    byWall.set(key, prismTopRange(prisms));
-  }
+  if (!byWall.has(key))
+    byWall.set(
+      key,
+      prismTopRange(attachedPrisms(model, wall, [wallFootprint(model, wall)], bottom, flatTop)),
+    );
   return byWall.get(key) ?? null;
 }
 
@@ -60,11 +76,8 @@ export function wallLayerPrisms(
   bottom: number,
   flatTop: number,
 ): Prism[] | null {
-  const faces = wallRoofFaces(model, wall);
-  if (!faces || !wall.roofAttach) return null;
-  const offset = wall.roofAttach.offset;
-  const stops = wallStops(model, wall, faces, offset);
-  return roofPrisms(faces, polygons, bottom, flatTop, offset, stops);
+  if (!wall.roofAttach && !wall.roofBase) return null;
+  return attachedPrisms(model, wall, polygons, bottom, flatTop);
 }
 
 const stopCache = new WeakMap<Model, Map<string, TopStop[]>>();
@@ -133,17 +146,26 @@ export function wallsUnderRoof(model: Model, roof: Roof): Wall[] {
   );
 }
 
-/** Stěny připojené k některé ze střech. */
+/** Stěny připojené k některé ze střech (vrškem nebo spodkem). */
 export const wallsAttachedToRoofs = (model: Model, roofIds: ReadonlySet<Id>): Wall[] =>
-  allWalls(model).filter((w) => !!w.roofAttach && roofIds.has(w.roofAttach.roofId));
+  allWalls(model).filter(
+    (w) =>
+      (!!w.roofAttach && roofIds.has(w.roofAttach.roofId)) ||
+      (!!w.roofBase && roofIds.has(w.roofBase.roofId)),
+  );
 
-/** Zruší vazbu stěn na mazané střechy (vršek se vrátí na výšku stěny, jako Revit). */
+/** Zruší vazbu stěn na mazané střechy (vršek se vrátí na výšku stěny, spodek na rovný – jako Revit). */
 export function detachWallsFromRoofs(model: Model, roofIds: ReadonlySet<Id>): Model {
-  const walls = wallsAttachedToRoofs(model, roofIds).map((w) => withoutRoof(w));
+  const walls = wallsAttachedToRoofs(model, roofIds).map((w) => {
+    const top = w.roofAttach && roofIds.has(w.roofAttach.roofId) ? withoutRoof(w) : w;
+    if (!top.roofBase || !roofIds.has(top.roofBase.roofId)) return top;
+    const { roofBase: _b, ...rest } = top;
+    return rest;
+  });
   return walls.length ? putElements(model, walls) : model;
 }
 
-/** Stěna bez vazby na střechu. */
+/** Stěna bez vazby vršku na střechu. */
 export function withoutRoof(w: Wall): Wall {
   const { roofAttach: _drop, ...rest } = w;
   return rest;

@@ -1,0 +1,42 @@
+// Výchozí nastavení nového vikýře (nástroj Vikýř, prvky stavby 15): pole z popisu parametrů jádra
+// (DORMER_FIELDS) a okna v čele. Stav rozhraní mimo model, jeden na session (jako výchozí střechy).
+import { DEFAULT_DORMER, type DormerFront } from '@bim-light/core';
+import type { Session } from './session.ts';
+
+export interface DormerDefaults {
+  front: DormerFront;
+  frontBase: number;
+  width: number;
+  frontHeight: number;
+  slope: number;
+  overhangFront: number;
+  overhangSide: number;
+  /** Okna v čele: počet (0 = bez okna) a šablona ('' = podle čela: francouzské v líci fasády, jinak dvoukřídlé). */
+  windows: number;
+  template: string;
+}
+
+const states = new WeakMap<Session, DormerDefaults>();
+
+export function dormerDefaults(s: Session): DormerDefaults {
+  let d = states.get(s);
+  if (!d) {
+    const { kind: _k, eaveDistance: _e, ...rest } = DEFAULT_DORMER;
+    d = { ...rest, windows: 1, template: '' };
+    states.set(s, d);
+  }
+  return d;
+}
+
+/** Parametry dormer.create pro bod v půdorysu (střed vnějšího líce čela) na střeše roofId. */
+export function dormerCreateParams(s: Session, roofId: string, point: { x: number; y: number }) {
+  const { windows, template, ...d } = dormerDefaults(s);
+  return {
+    roofId,
+    point,
+    ...d,
+    ...(d.front === 'facade' && { eaveDistance: 0 }),
+    status: s.options.newStatus,
+    window: windows > 0 ? { count: windows, ...(template && { template }) } : (false as const),
+  };
+}

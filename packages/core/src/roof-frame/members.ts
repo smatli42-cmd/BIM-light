@@ -13,6 +13,8 @@ import { collarMembers } from './collars.ts';
 import { rafterMembers } from './rafters.ts';
 import { trussMembers } from './trusses.ts';
 import { plateEnd } from '../wall-roof/plate-ends.ts';
+import { roofHoles } from '../roof/holes.ts';
+import { splitByHoles } from './trimmers.ts';
 import { lineKey, section, VERTICAL, type FrameCtx, type MemberSpec, type P3 } from './spec.ts';
 import type { RoofFrameSettings } from './types.ts';
 
@@ -89,7 +91,7 @@ export function frameMembers(model: Model, roof: Roof, s: RoofFrameSettings): Me
   const r = rafterMembers(ctx);
   const rafters = s.rafters ? r.members : [];
   const out = [
-    ...wallplates(ctx),
+    ...splitByHoles(ctx, wallplates(ctx), roofHoles(model, roof.id)),
     ...lineMembers(ctx),
     ...rafters,
     ...collarMembers(ctx, r.common),

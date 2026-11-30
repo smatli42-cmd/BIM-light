@@ -178,8 +178,9 @@ const BASE_FIELDS: readonly FrameField[] = [
     kind: 'bool',
     where: 'dialog',
     create: true,
-    disabled: 'Výměny přijdou s otvory ve střeše (komín, střešní okno, vikýř).',
-    description: 'výměny u otvorů ve střeše (zatím bez účinku – otvory ve střeše nejsou)',
+    description:
+      'výměny u otvorů ve střeše (vikýř): krajní krokve u otvoru, krokve přerušené dolní a horní výměnou ' +
+      '(průřez krokví); pozednici přetnutou otvorem rozdělí',
   },
   {
     key: 'hips',

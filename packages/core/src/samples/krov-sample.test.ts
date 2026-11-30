@@ -59,10 +59,12 @@ describe('pokyn uživatele 2026-11-26: scéna Krov S4a (stávající krov se sto
   it('ukázkový dům / pokyn uživatele 2026-11-29 (schéma krovu): krov 2.NP z generátoru – 2 vaznice na sloupcích, vzpěry, kleštiny, hambalek, nárožní krokve, pozednice', () => {
     const m = build('dum');
     const beams = allBeams(m);
-    expect(Object.keys(m.roofFrames)).toHaveLength(1);
-    // Výměna mezi krokvemi (K3) je ruční prvek, ostatní z generátoru.
-    expect(count(beams, (b) => b.role === 'trimmer')).toBe(1);
-    const gen = beams.filter((b) => b.role !== 'trimmer');
+    // Krov hlavní střechy a krov střechy vikýře (prvky stavby 15, vikýř v domě od 2026-11-30).
+    expect(Object.keys(m.roofFrames)).toHaveLength(2);
+    // Výměna mezi krokvemi (K3) je ruční prvek, výměny u vikýře a ostatní trámy z generátoru.
+    expect(count(beams, (b) => b.role === 'trimmer' && !b.generator)).toBe(1);
+    expect(count(beams, (b) => b.role === 'trimmer' && !!b.generator)).toBe(2);
+    const gen = beams.filter((b) => b.role !== 'trimmer' || !!b.generator);
     expect(gen.every((b) => b.generator && !b.generator.locked)).toBe(true);
     expect(count(beams, (b) => b.role === 'purlin')).toBe(2);
     const posts = count(beams, (b) => b.role === 'post');

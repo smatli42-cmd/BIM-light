@@ -19,6 +19,7 @@ import type { Slab, SlabType } from '../slab/types.ts';
 import type { Roof, RoofType } from '../roof/types.ts';
 import type { Beam, BeamType } from '../beam/types.ts';
 import type { RoofFrame } from '../roof-frame/types.ts';
+import type { Dormer } from '../dormer/types.ts';
 import type { Room } from '../room/types.ts';
 import type { RoomCategory } from '../room/category.ts';
 import type { CoveringType } from '../covering/types.ts';
@@ -32,7 +33,7 @@ import type { WindowType } from '../window/types.ts';
 import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 58;
+export const SCHEMA_VERSION = 59;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -140,6 +141,8 @@ export interface Model {
   readonly beamTypes: Readonly<Record<Id, BeamType>>;
   /** Generátory krovu (S4b): nastavení navázané na střechu; trámy z nich nesou `generator`. */
   readonly roofFrames: Readonly<Record<Id, RoofFrame>>;
+  /** Vikýře (prvky stavby 15): nastavení navázané na rovinu hlavní střechy; díly z nich nesou `generator`. */
+  readonly dormers: Readonly<Record<Id, Dormer>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

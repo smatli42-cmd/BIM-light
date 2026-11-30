@@ -1,0 +1,62 @@
+// AI scénář – vikýř (prvky stavby 15, 2026-11-30): jen JSON voláními střecha s krovem, pultový vikýř
+// s čelem v líci fasády a dvěma francouzskými okny (dormer.create), kontrola dílů a výšek (dormer.list),
+// změna šířky (dormer.update), výměny v krovu (beam.list), kusovník a smazání vikýře (dormer.delete).
+import { describe, expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+interface DormerRow {
+  id: string;
+  parts: Record<string, string>;
+  windowIds: string[];
+  frontBase: number;
+  frontTop: number;
+  depth: number;
+  settings: { width: number };
+}
+
+const P = 'prvky stavby 15 / vikýře';
+
+describe(`AI scénář: ${P}`, () => {
+  it(`${P} / vikýř s francouzskými okny, změna šířky, výměny, smazání`, () => {
+    const c = start();
+    const typeId = must(
+      c.ai.call<{ id: string; name: string }[]>('roofType.list').find((t) => t.name.startsWith('Šikmá')),
+    ).id;
+    const roofId = must(
+      c.ai.call<string[]>('roof.create', {
+        storeyId: c.storeyId,
+        typeId,
+        rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+        shape: 'gable',
+        slope: 45,
+        refOffset: 800,
+      })[0],
+    );
+    c.ai.call('roofFrame.create', { roofId, preset: 'standing2', trussSpacing: 4000 });
+    const [dormerId] = c.ai.call<string[]>('dormer.create', {
+      roofId,
+      edge: 0,
+      along: 5000,
+      front: 'facade',
+      eaveDistance: 0,
+      width: 3400,
+      frontHeight: 2600,
+      window: { count: 2 },
+    });
+    let [d] = c.ai.call<DormerRow[]>('dormer.list', { dormerId });
+    expect(Object.keys(must(d).parts).sort()).toEqual(['cheekA', 'cheekB', 'front', 'hole', 'roof']);
+    expect(d?.windowIds).toHaveLength(2);
+    expect(d?.frontBase).toBe(0);
+    expect(d?.frontTop).toBe(2600);
+    const trimmers = () =>
+      c.ai.call<{ role: string }[]>('beam.list', {}).filter((b) => b.role === 'trimmer').length;
+    expect(trimmers()).toBeGreaterThan(0);
+    c.ai.call('dormer.update', { dormerId, width: 3000 });
+    [d] = c.ai.call<DormerRow[]>('dormer.list', { dormerId });
+    expect(d?.settings.width).toBe(3000);
+    expect(d?.windowIds).toHaveLength(2);
+    c.ai.call('dormer.delete', { dormerIds: [dormerId] });
+    expect(c.ai.call<DormerRow[]>('dormer.list', {})).toHaveLength(0);
+    expect(trimmers()).toBe(0);
+  });
+});

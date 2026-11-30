@@ -1,0 +1,112 @@
+// Díly pultového vikýře z geometrie (geometry.ts): čelní stěna po vnějším líci čela, bočnice od čela
+// dozadu (tloušťka dovnitř vikýře), střecha vikýře (okap nad čelem se sklonem, boky a záda štít) a otvor
+// v hlavní střeše mezi vnitřními líci stěn až k úžlabí. Stěny mají spodek na horním líci hlavní střechy
+// (`roofBase`) a vršek pod střechou vikýře (`roofAttach`) – tvar bočnic (trojúhelník) se vždy počítá.
+import type { Id } from '../ids/index.ts';
+import { IFC_CLASS } from '../model/categories.ts';
+import type { Roof } from '../roof/types.ts';
+import type { SlabOpening } from '../slab-opening/types.ts';
+import type { Wall } from '../wall/types.ts';
+import { FLAT_TOP } from '../wall-height/top-profile.ts';
+import type { DormerGeometry } from './geometry.ts';
+import type { Dormer, DormerPart } from './types.ts';
+
+export interface DormerParts {
+  readonly walls: readonly Wall[];
+  readonly roof: Roof;
+  readonly hole: SlabOpening;
+}
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const pt = (p: { x: number; y: number }) => ({ x: r1(p.x), y: r1(p.y) });
+
+interface Ctx {
+  readonly main: Roof;
+  readonly d: Dormer;
+  readonly g: DormerGeometry;
+  readonly ids: Readonly<Record<DormerPart, Id>>;
+}
+
+/** Společné vlastnosti dílů a vazba na generátor. */
+const base = ({ main, d, ids }: Ctx, key: DormerPart) => ({
+  id: ids[key],
+  discipline: 'architecture',
+  status: d.status,
+  variant: d.variant,
+  storeyId: main.storeyId,
+  generator: { generatorId: d.id, locked: false, key },
+});
+
+/** Stěna vikýře po referenční čáře a → b (s, v), vršek pod střechou vikýře, spodek na hlavní střeše. */
+function wall(c: Ctx, key: DormerPart, a: [number, number], b: [number, number], rise: number): Wall {
+  const { main, d, g, ids } = c;
+  return {
+    ...base(c, key),
+    ifcClass: IFC_CLASS.wall,
+    category: 'wall',
+    typeId: d.settings.wallTypeId,
+    path: { kind: 'line', start: pt(g.at(...a)), end: pt(g.at(...b)) },
+    referenceLine: 'face',
+    side: 'left',
+    height: {
+      baseStoreyId: main.storeyId,
+      baseOffset: r1(g.zf - g.elevation),
+      top: { kind: 'height', value: Math.ceil(d.settings.frontHeight + rise * g.tanDormer + 300) },
+    },
+    topProfile: FLAT_TOP,
+    roofAttach: { roofId: ids.roof, offset: 0 },
+    // Čelo v líci fasády stojí rovně (podlaha / nadezdívka), ostatní stěny na hlavní střeše.
+    ...(!(g.facade && key === 'front') && { roofBase: { roofId: main.id, offset: r1(g.baseOffset) } }),
+  };
+}
+
+/** Pultová střecha vikýře: okap nad čelem, boky a záda štít (záda schovaná ve skladbě hlavní střechy). */
+function dormerRoof(c: Ctx): Roof {
+  const { d, g } = c;
+  const st = d.settings;
+  return {
+    ...base(c, 'roof'),
+    ifcClass: IFC_CLASS.roof,
+    category: 'roof',
+    typeId: st.roofTypeId,
+    outline: [g.at(g.s0, g.vf), g.at(g.s1, g.vf), g.at(g.s1, g.vBack), g.at(g.s0, g.vBack)].map(pt),
+    edges: [
+      { kind: 'slope', slope: st.slope, overhang: st.overhangFront },
+      { kind: 'gable', slope: st.slope, overhang: st.overhangSide },
+      { kind: 'gable', slope: st.slope, overhang: 0 },
+      { kind: 'gable', slope: st.slope, overhang: st.overhangSide },
+    ],
+    refOffset: r1(g.refZ - g.elevation),
+    eaveCut: 'vertical',
+  };
+}
+
+/** Otvor v hlavní střeše: u fasády přes celou šířku (bočnice na spodním líci), jinak mezi vnitřními líci. */
+function dormerHole(c: Ctx): SlabOpening {
+  const { g } = c;
+  const [h0, h1] = g.facade ? [g.s0, g.s1] : [g.s0 + g.tw, g.s1 - g.tw];
+  return {
+    ...base(c, 'hole'),
+    ifcClass: 'IfcOpeningElement',
+    category: 'opening',
+    hostIds: [c.main.id],
+    outline: [g.at(h0, g.vOpen), g.at(h1, g.vOpen), g.at(h1, g.vHole), g.at(h0, g.vHole)].map(pt),
+  };
+}
+
+/** Díly vikýře s danými id (klíč dílu → id). */
+export function dormerParts(
+  main: Roof,
+  d: Dormer,
+  g: DormerGeometry,
+  ids: Readonly<Record<DormerPart, Id>>,
+): DormerParts {
+  const c: Ctx = { main, d, g, ids };
+  const { s0, s1, vf, tw, vCheek } = g;
+  const walls = [
+    wall(c, 'front', [s0, vf], [s1, vf], tw),
+    wall(c, 'cheekA', [s0, vCheek], [s0, vf + tw], vCheek - vf),
+    wall(c, 'cheekB', [s1, vf + tw], [s1, vCheek], vCheek - vf),
+  ];
+  return { walls, roof: dormerRoof(c), hole: dormerHole(c) };
+}

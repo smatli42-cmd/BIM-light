@@ -120,7 +120,8 @@ test('S4b: dvojklik na střechu s krovem v půdorysu otevře Nastavení krovu, Z
   await expect(dlg).toBeVisible();
   await expect(dlg).toContainText('Nastavení krovu');
   await dlg.getByTestId('frame-tab-trimmers').click();
-  await expect(dlg.getByTestId('frame-trimmers')).toBeDisabled();
+  // Výměny u otvorů ve střeše fungují od vikýře (prvky stavby 15, 2026-11-30) – pole je zapnuté.
+  await expect(dlg.getByTestId('frame-trimmers')).toBeEnabled();
   await dlg.getByTestId('frame-cancel').click();
   await expect(dlg).toBeHidden();
   expect((await beams(page)).length).toBe(n);

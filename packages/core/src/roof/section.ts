@@ -1,7 +1,14 @@
 // Střecha v řezu a pohledu (rozhodnutí 19, S1): tělesa vrstev (solids.ts) proříznutá svislou rovinou řezu
 // = plochy (u, z) po vrstvách se šrafou materiálu; roviny za řezem do hloubky pohledu = horní líc promítnutý
 // na rovinu výkresu (pohledové hrany, zakrývání). Jen výpočet, nic se neukládá.
-import { clipRect, planePolygon, rect, type PlanePolygon } from '../covering/polygon.ts';
+import {
+  clipRect,
+  difference,
+  planePolygon,
+  rect,
+  unionAll,
+  type PlanePolygon,
+} from '../covering/polygon.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -12,7 +19,8 @@ import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
 import { planeZ, roofGeometry } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
-import { roofSolids, solidTriangles } from './solids.ts';
+import { roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
+import { roofHoles } from './holes.ts';
 import type { Roof } from './types.ts';
 
 const BIG = 1e7;
@@ -67,12 +75,21 @@ function chain(segs: readonly [Vec2, Vec2][]): Vec2[][] {
 export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const geo = roofGeometry(model, roof);
   const D = roofLayerOffsets(roofLayers(model, roof));
-  return roofSolids(model, roof, geo).flatMap((s) => {
-    const tris = solidTriangles(s);
+  // Kusy jedné vrstvy jedné roviny (otvor ve střeše rozdělí těleso) se v řezu sjednotí.
+  const groups = new Map<string, RoofSolid[]>();
+  for (const s of roofSolidsCut(model, roof, geo)) {
+    const k = `${s.plane}/${s.layer}`;
+    groups.set(k, [...(groups.get(k) ?? []), s]);
+  }
+  return [...groups.values()].flatMap((pieces) => {
+    const s = pieces[0] as RoofSolid;
     const plane = geo.planes.find((p) => p.edge === s.plane);
     return f.parts.flatMap((part) => {
-      const loops = chain(sliceSegments(f, tris, part.d0 + 1e-3));
-      const all = loops.flatMap((l) => planePolygon(l));
+      const all = pieces
+        .map((x) =>
+          chain(sliceSegments(f, solidTriangles(x), part.d0 + 1e-3)).flatMap((l) => planePolygon(l)),
+        )
+        .reduce<PlanePolygon[]>((a, b) => unionAll(a, b), []);
       const shapes = cropToRange(clipRect(all, rect(part.u0, -BIG, part.u1, BIG)), range);
       if (!shapes.length || !plane) return [];
       const us = shapes.flatMap((p) => p.outer.map((q) => q.x));
@@ -109,17 +126,19 @@ export function roofProjection(
 ): Projected[] {
   const geo = roofGeometry(model, roof);
   const top = roofLayerOffsets(roofLayers(model, roof)).at(-1) ?? 0;
+  // Otvor ve střeše (vikýř) je i v průmětu otvorem – rovina se promítá afinně, díra zůstane dírou.
+  const holes = roofHoles(model, roof.id);
   return geo.planes.flatMap((p) => {
-    const plan = planePolygon(p.polygon);
+    const plan = difference(planePolygon(p.polygon), holes);
     const sec = 1 / p.normal.z;
+    const proj = (ring: readonly Vec2[]) =>
+      ring.map((q) => ({ x: toFrame(f, q).u, y: planeZ(geo, p.edge, q) + top * sec }));
     return f.parts.flatMap((part) => {
       const inZone: PlanePolygon[] = clipRect(plan, partZone(f, part));
       const pts = inZone.flatMap((z) => z.outer);
       if (!pts.length) return [];
       const shapes = cropToRange(
-        inZone.flatMap((z) =>
-          planePolygon(z.outer.map((q) => ({ x: toFrame(f, q).u, y: planeZ(geo, p.edge, q) + top * sec }))),
-        ),
+        inZone.flatMap((z) => difference(planePolygon(proj(z.outer)), z.holes.map(proj))),
         range,
       );
       if (!shapes.length) return [];

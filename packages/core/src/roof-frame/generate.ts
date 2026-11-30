@@ -48,7 +48,7 @@ function toBeam(
     ifcClass: BEAM_IFC[spec.role].ifcClass,
     category: 'beam',
     discipline: 'structure',
-    status: frame.settings.status,
+    status: spec.status ?? frame.settings.status,
     variant: frame.variant,
     storeyId: storey.id,
     typeId: spec.typeId,

@@ -32,6 +32,11 @@ export interface Wall extends ElementBase {
   readonly properties?: WallPropertyOverrides;
   /** Vršek připojený ke spodnímu líci střechy (střechy S3, Revit „Attach Top“ ke střeše); chybí = rovný. */
   readonly roofAttach?: WallRoofAttach;
+  /**
+   * Spodek připojený k hornímu líci střechy (vikýř: čelo a bočnice stojí na hlavní střeše; Revit „Attach
+   * Base“ ke střeše): pod střechou spodek sleduje horní líc skladby + odsazení; chybí = rovný spodek.
+   */
+  readonly roofBase?: WallRoofAttach;
 }
 
 /**

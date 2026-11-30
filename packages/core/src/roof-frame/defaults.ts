@@ -65,7 +65,7 @@ export function defaultFrameSettings(model: Model, roof: Roof): RoofFrameSetting
     wallplateOverhang: 0,
     hips: true,
     hipTypeId: DEFAULT_BEAM_TYPE.hip,
-    trimmers: false,
+    trimmers: true,
     status: 'new',
     ...trussHeights(model, roof),
   };

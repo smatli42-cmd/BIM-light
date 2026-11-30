@@ -9,6 +9,7 @@ import type { EdgeLine } from './edge-lines.ts';
 import { roofGeometry, type RoofBound, type RoofGeometry, type RoofPlane } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { triangulate } from './triangulate.ts';
+import { cutRoofSolids, roofHoles } from './holes.ts';
 import type { Roof } from './types.ts';
 
 interface Plane3 {
@@ -143,6 +144,17 @@ export function roofSolids(
       top: surf[k + 1] as Vec3[],
     }));
   });
+}
+
+/** Tělesa vrstev bez otvorů ve střeše (vikýř, komín – holes.ts): 3D, řez a IFC. */
+export function roofSolidsCut(
+  model: Model,
+  roof: Roof,
+  geo: RoofGeometry = roofGeometry(model, roof),
+): RoofSolid[] {
+  const holes = roofHoles(model, roof.id);
+  const solids = roofSolids(model, roof, geo);
+  return holes.length ? cutRoofSolids(solids, holes) : solids;
 }
 
 /** Trojúhelníky povrchu tělesa (normály ven): spodek, vršek a boky. */

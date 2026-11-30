@@ -76,7 +76,8 @@ describe('hlášení uživatele / stěna stojí na nosné desce (Revit „Připo
         .filter((w) => w.storeyId === lower!.id)
         .map((w) => wallHeight(m, w).top),
     );
-    for (const w of allWalls(m).filter((w) => w.storeyId === upper!.id)) {
+    // Stěny vikýře stojí na střeše (prvky stavby 15), ne na stropě.
+    for (const w of allWalls(m).filter((w) => w.storeyId === upper!.id && !w.roofBase)) {
       const b = wallHeight(m, w).bottom;
       expect(b).toBeLessThanOrEqual(upper!.elevation);
       // Obvodová stěna 2.NP stojí na obvodové stěně 1.NP (ta jde přes čelo stropu), příčka na stropu.

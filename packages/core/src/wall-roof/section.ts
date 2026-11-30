@@ -5,7 +5,7 @@ import { union, type PlanePolygon } from '../covering/polygon.ts';
 import { cross, sub, type Vec2 } from '../geometry/index.ts';
 import { triangulate } from '../roof/triangulate.ts';
 import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
-import type { Prism } from './prisms.ts';
+import { baseAt, type Prism } from './prisms.ts';
 import { zAt } from './underside.ts';
 
 const unite = (rings: Vec2[][]): PlanePolygon[] => {
@@ -28,14 +28,15 @@ export function prismCut(
         const a = Math.max(a0, u0);
         const b = Math.min(a1, u1);
         if (b - a < 1e-6) continue;
-        const za = zAt(p.top, atFrame(f, a, part.d0));
-        const zb = zAt(p.top, atFrame(f, b, part.d0));
-        if (Math.max(za, zb) <= p.bottom) continue;
+        const [qa, qb] = [atFrame(f, a, part.d0), atFrame(f, b, part.d0)];
+        const [za, zb] = [zAt(p.top, qa), zAt(p.top, qb)];
+        const [ba, bb] = [baseAt(p, qa), baseAt(p, qb)];
+        if (za <= ba && zb <= bb) continue;
         rings.push([
-          { x: a, y: p.bottom },
-          { x: b, y: p.bottom },
-          { x: b, y: Math.max(zb, p.bottom) },
-          { x: a, y: Math.max(za, p.bottom) },
+          { x: a, y: ba },
+          { x: b, y: bb },
+          { x: b, y: Math.max(zb, bb) },
+          { x: a, y: Math.max(za, ba) },
         ]);
       }
   }
@@ -71,9 +72,10 @@ export function prismSilhouette(prisms: readonly Prism[], f: SectionFrame): Plan
       const hull = convexHull(
         pts.flatMap((q) => {
           const u = toFrame(f, q).u;
+          const b = baseAt(p, q);
           return [
-            { x: u, y: p.bottom },
-            { x: u, y: Math.max(p.bottom, zAt(p.top, q)) },
+            { x: u, y: b },
+            { x: u, y: Math.max(b, zAt(p.top, q)) },
           ];
         }),
       );

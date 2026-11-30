@@ -14,7 +14,15 @@ export interface Prism {
   readonly bottom: number;
   /** Vršek hranolu (u rovného vršku a = b = 0). */
   readonly top: ZPlane;
+  /** Šikmý spodek (stěna stojí na horním líci střechy – vikýř); chybí = rovný spodek `bottom`. */
+  readonly base?: ZPlane;
 }
+
+/** Výška spodku hranolu v bodě půdorysu. */
+export const baseAt = (p: Prism, q: Vec2): number => (p.base ? zAt(p.base, q) : p.bottom);
+
+/** Rovný spodek jako rovina (pro společné výpočty se šikmým spodkem). */
+export const basePlane = (p: Prism): ZPlane => p.base ?? flatPlane(p.bottom);
 
 const BIG = 1e7;
 const EPS = 1;
@@ -41,6 +49,32 @@ export function aboveLevel(polys: readonly PlanePolygon[], p: ZPlane, level: num
 
 const outer = (polys: readonly PlanePolygon[]) =>
   polys.map((p) => p.outer).filter((o) => o.length >= 3 && Math.abs(signedArea(o)) > EPS);
+
+/** Rozdíl rovin a − b (vršek nad spodkem = kladný). */
+const minus = (a: ZPlane, b: ZPlane): ZPlane => ({ a: a.a - b.a, b: a.b - b.b, c: a.c - b.c });
+
+/**
+ * Spodek na horním líci střechy (`baseFaces` + odsazení): nad plochou střechy dostane hranol šikmý spodek
+ * a zůstane jen část, kde je vršek nad spodkem; mimo střechu rovný spodek.
+ */
+export function onBase(prisms: readonly Prism[], baseFaces: readonly RoofFace[], offset: number): Prism[] {
+  if (!baseFaces.length) return [...prisms];
+  const out: Prism[] = [];
+  for (const p of prisms) {
+    let rest = planePolygon(p.polygon);
+    for (const f of baseFaces) {
+      const base = { a: f.a, b: f.b, c: f.c + offset };
+      const part = aboveLevel(clipRect(rest, f.polygon), minus(p.top, base), EPS);
+      // Spodek nikdy pod rovným spodkem (pásy 3D od parapetu výš se nepřekryjí).
+      const high = aboveLevel(part, base, p.bottom);
+      for (const polygon of outer(high)) out.push({ ...p, polygon, base });
+      for (const polygon of outer(difference(part, outer(high)))) out.push({ ...p, polygon });
+      rest = difference(rest, [f.polygon]);
+    }
+    for (const polygon of outer(rest)) out.push({ ...p, polygon });
+  }
+  return out;
+}
 
 /**
  * Hranoly z půdorysu `polygons` (spodek `bottom`): pod trámem, který na stěně leží (`stops`), vršek =
@@ -103,27 +137,37 @@ export function prismVolume(p: Prism): number {
   });
   if (Math.abs(a) < 1e-9) return 0;
   const c = { x: cx / (3 * a), y: cy / (3 * a) };
-  return Math.abs(a / 2) * Math.max(0, zAt(p.top, c) - p.bottom);
+  return Math.abs(a / 2) * Math.max(0, zAt(p.top, c) - baseAt(p, c));
 }
 
-/** Půdorys hranolů, kde je vršek nad úrovní (proříznuté rovinou řezu), a zbytek pod ní. */
-export function prismsAtLevel(prisms: readonly Prism[], level: number): { above: Vec2[][]; below: Vec2[][] } {
+/**
+ * Půdorys hranolů, kde je vršek nad úrovní a spodek pod ní (proříznuté rovinou řezu), zbytek pod ní
+ * a část celá nad rovinou řezu (šikmý spodek stěny vikýře nad řezem, `over`).
+ */
+export function prismsAtLevel(
+  prisms: readonly Prism[],
+  level: number,
+): { above: Vec2[][]; below: Vec2[][]; over: Vec2[][] } {
   const above: Vec2[][] = [];
   const below: Vec2[][] = [];
+  const over: Vec2[][] = [];
   for (const p of prisms) {
     const poly = planePolygon(p.polygon);
-    const up = aboveLevel(poly, p.top, level);
+    const all = aboveLevel(poly, p.top, level);
+    const high = p.base ? aboveLevel(poly, p.base, level) : p.bottom > level ? all : [];
+    const up = high.length ? difference(all, outer(high)) : all;
+    over.push(...outer(high).map((o) => [...o]));
     above.push(...outer(up).map((o) => [...o]));
     below.push(
       ...outer(
         difference(
           poly,
-          up.map((u) => u.outer),
+          all.map((u) => u.outer),
         ),
       ).map((o) => [...o]),
     );
   }
-  return { above, below };
+  return { above, below, over };
 }
 
 /**
@@ -136,7 +180,9 @@ export function capPrisms(prisms: readonly Prism[], z1: number): { flat: Vec2[][
   for (const p of prisms) {
     const poly = planePolygon(p.polygon);
     const up = aboveLevel(poly, p.top, z1);
-    flat.push(...outer(up).map((o) => [...o]));
+    // Šikmý spodek (vikýř): nad stropem pásu zůstane hranol se šikmým spodkem a rovným vrškem.
+    if (p.base) for (const polygon of outer(up)) sloped.push({ ...p, polygon, top: flatPlane(z1) });
+    else flat.push(...outer(up).map((o) => [...o]));
     const rest = difference(
       poly,
       up.map((u) => u.outer),

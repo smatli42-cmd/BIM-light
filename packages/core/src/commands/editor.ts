@@ -7,6 +7,7 @@ import { followSlabs } from '../slab/link.ts';
 import { followElectro } from '../electro/follow.ts';
 import { followElevations } from './section/auto.ts';
 import { followRoofFrames } from '../roof-frame/follow.ts';
+import { followDormers } from '../dormer/follow.ts';
 import { followBeamPlaces } from '../beam/follow.ts';
 import { followGroups } from '../group/follow.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
@@ -130,13 +131,13 @@ export class Editor {
     }
   }
 
-  /** Navázané přepočty po příkazu: otvory, desky, elektro, trámy, krov, automatické pohledy, skupiny. */
+  /** Navázané přepočty po příkazu: vikýře, otvory, desky, elektro, trámy, krov, automatické pohledy, skupiny. */
   private follow(after: Model): Model {
     const b = this.current;
     const id = this.options.newId;
     const m = followRoofFrames(
       b,
-      followBeamPlaces(b, followElectro(b, followSlabs(b, followOpenings(b, after)))),
+      followBeamPlaces(b, followElectro(b, followSlabs(b, followOpenings(b, followDormers(b, after, id))))),
       id,
     );
     return followGroups(b, followElevations(b, m, id), { newId: id, variant: this.variant });

@@ -9,7 +9,8 @@ import { putElements, removeElements, omitIds } from '../model/update.ts';
 import { frameBeams, generateFrame } from './generate.ts';
 import type { RoofFrame } from './types.ts';
 
-const SHARED = ['roofTypes', 'compositions', 'beamTypes', 'storeys'] as const;
+// Otvory ve střeše (vikýř) mění výměny – přepočet i při změně otvorů.
+const SHARED = ['roofTypes', 'compositions', 'beamTypes', 'storeys', 'slabOpenings'] as const;
 
 /** Klíče trámů generátoru, které příkaz smazal (generátor sám se nezměnil). */
 function deletedKeys(before: Model, after: Model, f: RoofFrame): string[] {

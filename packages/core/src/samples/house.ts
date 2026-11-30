@@ -1,6 +1,7 @@
 // Ukázkový projekt „Rodinný dům – ukázka“ (vymyšlený): co program umí, na jednom místě. 1.NP je
 // rekonstrukce stávajícího domu (stávající, bouraná a nová konstrukce, probourání, zazdívka, nika),
 // 2.NP nová nástavba; oblouková příčka, otvory, kóty celé stěny a značky typů. Jen příkazy z registru.
+import { houseDormer } from './house-dormer.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -189,12 +190,13 @@ export const HOUSE: Sample = {
     'dlažba, sokl, malba) a Výkaz povrchů; řezy A, B a 4 pohledy (Obsah → Projekt); filtr rekonstrukce ' +
     've spodní liště; elektro v 1.NP (přepínač Elektro nahoře); okna a dveře O1–O3, D1–D3 (francouzské okno ve 2.NP); ' +
     'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry, písmo Arial Narrow); krov s výkresy ' +
-    'Půdorys krovu a Příčná vazba a Kusovníkem krovu.',
+    'Půdorys krovu a Příčná vazba a Kusovníkem krovu; pultový vikýř s oknem v ploše střechy (výměny v krovu).',
   build(c) {
     ground(c);
     upper(c);
     houseRoof(c, W, H);
     houseWindows(c);
+    houseDormer(c);
     attachPartitions(c);
     houseSections(c, W, H);
     houseElectro(c);

@@ -8,6 +8,7 @@ import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { RoofLine } from '../roof/lines.ts';
 import { planeZ, type RoofBound, type RoofPlane } from '../roof/planes.ts';
 import { MIN_MEMBER } from './types.ts';
+import { holeAt, holeRafterPositions, planeHoles, trimmerMembers, type PlaneHole } from './trimmers.ts';
 import {
   distToSegment,
   lineKey,
@@ -127,49 +128,72 @@ export interface CommonRafter {
   readonly ridge: RoofLine;
 }
 
-/** Krokve všech rovin (a seznam běžných krokví okap → hřeben pro kleštiny). */
+/** Kusy krokve: celá, nebo přerušená otvorem (dolní kus k dolní výměně, horní od horní výměny). */
+function pieces(lo: End, hi: End, hole: PlaneHole | undefined, w: number): [End, End, string][] {
+  if (!hole) return [[lo, hi, '']];
+  const out: [End, End, string][] = [];
+  if (hole.t0 - w > lo.t) out.push([lo, { t: hole.t0 - w, cut: { kind: 'to', key: `${hole.key}t0` } }, '.d']);
+  if (hole.t1 + w < hi.t) out.push([{ t: hole.t1 + w, cut: { kind: 'to', key: `${hole.key}t1` } }, hi, '.h']);
+  return out;
+}
+
+/** Polohy krokví roviny podél okapu (krajní krokve u otvorů). */
+function planePositions(ctx: FrameCtx, p: RoofPlane, e: EdgeLine, holes: readonly PlaneHole[], w: number) {
+  const n = ctx.g.edges.length;
+  const ds = p.polygon.map((v) => dot(e.d, v));
+  const gable = [ctx.g.edges[(p.edge + n - 1) % n], ctx.g.edges[(p.edge + 1) % n]].map((x) => !!x?.gable);
+  const pos = rafterPositions(
+    [dot(e.d, e.a), dot(e.d, e.b)],
+    [Math.min(...ds), Math.max(...ds)],
+    w,
+    ctx.s.spacing,
+    [!!gable[0], !!gable[1]],
+  );
+  return holeRafterPositions(pos, holes, w, (x, id) => ({ s: x, id }));
+}
+
+/** Krokve všech rovin (a seznam běžných krokví okap → hřeben pro kleštiny); výměny u otvorů. */
 export function rafterMembers(ctx: FrameCtx): { members: MemberSpec[]; common: CommonRafter[] } {
   const { g, s } = ctx;
   const w = section(ctx, s.rafterTypeId).width;
-  const n = g.edges.length;
   const members: MemberSpec[] = [];
   const common: CommonRafter[] = [];
   for (const p of g.planes) {
     const e = g.edges[p.edge] as EdgeLine;
-    const ds = p.polygon.map((v) => dot(e.d, v));
-    const gable = [g.edges[(p.edge + n - 1) % n], g.edges[(p.edge + 1) % n]].map((x) => !!x?.gable);
-    const pos = rafterPositions(
-      [dot(e.d, e.a), dot(e.d, e.b)],
-      [Math.min(...ds), Math.max(...ds)],
-      w,
-      s.spacing,
-      [!!gable[0], !!gable[1]],
-    );
+    const holes = planeHoles(ctx, p, e);
+    const pos = planePositions(ctx, p, e, holes, w);
+    const pt = (x: number, t: number): P3 => {
+      const q = at(e, x, t);
+      return { ...q, z: planeZ(g, p.edge, q) };
+    };
     pos.forEach(({ s: x, id }) =>
       clipLine(p, e, x).forEach(([c0, c1], j) => {
         const lo = endOf(ctx, p.edge, e, x, c0, c1.t);
         const hi = endOf(ctx, p.edge, e, x, c1, c0.t);
-        if (hi.t - lo.t < MIN_MEMBER) return;
-        const key = `r${p.edge}:${id}${j ? `.${j}` : ''}`;
-        const pt = (t: number): P3 => {
-          const q = at(e, x, t);
-          return { ...q, z: planeZ(g, p.edge, q) };
-        };
-        members.push({
-          key,
-          role: 'rafter',
-          typeId: s.rafterTypeId,
-          start: pt(lo.t),
-          end: pt(hi.t),
-          vAlign: 'bottom',
-          hAlign: 'center',
-          startCut: lo.cut,
-          endCut: hi.cut,
-        });
-        if (c0.bound.kind === 'eave' && hi.line?.kind === 'ridge')
-          common.push({ key, plane: p, edge: e, s: x, t0: lo.t, t1: hi.t, ridge: hi.line });
+        const hole = holeAt(holes, x, w);
+        for (const [a, b, part] of pieces(lo, hi, hole, w)) {
+          if (b.t - a.t < MIN_MEMBER) continue;
+          const key = `r${p.edge}:${id}${j ? `.${j}` : ''}${part}`;
+          members.push({
+            key,
+            role: 'rafter',
+            typeId: s.rafterTypeId,
+            start: pt(x, a.t),
+            end: pt(x, b.t),
+            vAlign: 'bottom',
+            hAlign: 'center',
+            startCut: a.cut,
+            endCut: b.cut,
+            // Krajní krokve u otvoru jsou nové i ve stávajícím krovu.
+            ...(holes.some((h) => id.startsWith(h.key)) && { status: 'new' as const }),
+          });
+          if (!hole && c0.bound.kind === 'eave' && hi.line?.kind === 'ridge')
+            common.push({ key, plane: p, edge: e, s: x, t0: lo.t, t1: hi.t, ridge: hi.line });
+        }
       }),
     );
+    const z = (q: Vec2) => planeZ(g, p.edge, q);
+    for (const h of holes) members.push(...trimmerMembers(ctx, e, h, e.c - e.overhang, z));
   }
   return { members, common };
 }

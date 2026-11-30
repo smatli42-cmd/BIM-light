@@ -49,24 +49,39 @@ export function planeOf(pts: readonly Vec3[]): ZPlane | null {
   return { a, b, c: m.z - a * m.x - b * m.y };
 }
 
-const cache = new WeakMap<Model, Map<Id, RoofFace[]>>();
+const cache = new WeakMap<Model, Map<string, RoofFace[]>>();
 
-/** Spodní líc střechy po rovinách (mnohoúhelníky se v půdorysu nepřekrývají). */
-export function roofUnderside(model: Model, roof: Roof): RoofFace[] {
+/** Líc střechy po rovinách: spodní líc nejspodnější vrstvy, nebo horní líc nejvyšší vrstvy. */
+function roofFaces(model: Model, roof: Roof, side: 'bottom' | 'top'): RoofFace[] {
   let byRoof = cache.get(model);
   if (!byRoof) cache.set(model, (byRoof = new Map()));
-  const hit = byRoof.get(roof.id);
+  const key = `${roof.id}/${side}`;
+  const hit = byRoof.get(key);
   if (hit) return hit;
+  const solids = roofSolids(model, roof);
+  const layer = side === 'bottom' ? 0 : Math.max(0, ...solids.map((x) => x.layer));
   const out: RoofFace[] = [];
-  for (const s of roofSolids(model, roof).filter((x) => x.layer === 0)) {
-    const plane = planeOf(s.bottom);
-    const polygon = s.bottom.map((p) => ({ x: p.x, y: p.y }));
+  for (const s of solids.filter((x) => x.layer === layer)) {
+    const plane = planeOf(s[side]);
+    const polygon = s[side].map((p) => ({ x: p.x, y: p.y }));
     if (!plane || Math.abs(signedArea(polygon)) < 1) continue;
     out.push({ roofId: roof.id, polygon: signedArea(polygon) < 0 ? polygon.reverse() : polygon, ...plane });
   }
-  byRoof.set(roof.id, out);
+  byRoof.set(key, out);
   return out;
 }
+
+/** Spodní líc střechy po rovinách (mnohoúhelníky se v půdorysu nepřekrývají). */
+export const roofUnderside = (model: Model, roof: Roof): RoofFace[] => roofFaces(model, roof, 'bottom');
+
+/** Horní líc střechy po rovinách (spodek stěny vikýře, Revit „Attach Base“). */
+export const roofTopside = (model: Model, roof: Roof): RoofFace[] => roofFaces(model, roof, 'top');
+
+/** Horní líc střechy podle id (neznámá střecha = žádné plochy). */
+export const roofTopsideOf = (model: Model, roofId: Id): RoofFace[] => {
+  const r = findRoof(model, roofId);
+  return r ? roofTopside(model, r) : [];
+};
 
 /** Spodní líc střechy podle id (neznámá střecha = žádné plochy). */
 export const roofUndersideOf = (model: Model, roofId: Id): RoofFace[] => {
