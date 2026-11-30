@@ -81,6 +81,7 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   ),
   door: S.object({ leaf: num('tloušťka křídla (mm)'), threshold: num('výška prahu (mm)') }, []),
   railing: num('zábradlí: výška nad spodkem otvoru (mm), 0 = bez'),
+  insulationOverlap: num('přetažení vnějšího zateplení přes rám (mm, výchozí 30, 0 = bez)'),
   hardware: S.object(
     {
       handle: S.enumOf(HANDLES, 'klika / madlo'),
@@ -135,6 +136,7 @@ export function patched(t: WindowType, p: Patch): WindowType {
     ...(p.joint !== undefined ? { joint: p.joint } : {}),
     ...(p.sill !== undefined ? { sill: p.sill } : {}),
     ...(p.railing !== undefined ? { railing: p.railing } : {}),
+    ...(p.insulationOverlap !== undefined ? { insulationOverlap: p.insulationOverlap } : {}),
     ...(p.shape ? { shape: shapeOf(p.shape, t.shape) } : {}),
     frame: { ...t.frame, ...p.frame },
     placement: { ...t.placement, ...p.placement },
@@ -161,7 +163,7 @@ export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
   label: 'Upravit typ okna / dveří',
   description:
     'Změní parametry typu (název, značka, rozměr stavebního otvoru, spára, výchozí parapet, tvar, rám, ' +
-    'osazení v tloušťce stěny, ostění vně / uvnitř, parapety, dveře – křídlo a práh, zábradlí, kování, ' +
+    'osazení v tloušťce stěny, ostění vně / uvnitř, přetažení zateplení přes rám, parapety, dveře – křídlo a práh, zábradlí, kování, ' +
     'vlastnosti). Vnořené části stačí zadat jen změněné. Změna rozměru přepočítá všechny instance ' +
     '(střed zůstane); když by okno nevešlo do stěny, změna se odmítne.',
   group: 'Okno',

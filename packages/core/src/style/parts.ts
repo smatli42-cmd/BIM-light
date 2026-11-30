@@ -65,12 +65,32 @@ export const DRAWING_PARTS: readonly DrawingPart[] = [
     project: true,
   },
   {
-    key: 'window.label',
+    key: 'window.tag',
     group: 'Okna a dveře',
-    label: 'Popis okna a dveří',
-    description: 'Půdorys: značka typu, šířka / výška a parapet (P) u okna a dveří.',
+    label: 'Popiska okna (O01)',
+    description:
+      'Půdorys: kroužek s označením okna (O01, O02… podle pořadí přidání, jde přepsat) před vnějším lícem ' +
+      's odkazovou čarou do okna; kroužek jde táhnout.',
     study: false,
     project: true,
+  },
+  {
+    key: 'window.doorLabel',
+    group: 'Okna a dveře',
+    label: 'Popiska dveří (šířka / výška)',
+    description:
+      'Půdorys: čára středem dveří přes tloušťku stěny, nad ní šířka dveří (průchod mezi zárubní), pod ní ' +
+      'výška otvoru.',
+    study: false,
+    project: true,
+  },
+  {
+    key: 'window.doorTag',
+    group: 'Okna a dveře',
+    label: 'Označení dveří (D01)',
+    description: 'Půdorys: kroužek s označením dveří (D01, D02…) jako u oken; ve výchozím stavu vypnuté.',
+    study: false,
+    project: false,
   },
   // Kóty oken a dveří (ČSN 01 3420, dimension/opening-text.ts): co se ukazuje u kóty šířky otvoru.
   {

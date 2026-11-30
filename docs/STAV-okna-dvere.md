@@ -150,6 +150,16 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   a v pohledech. AI scénář `ai/scenario-opening-dims.test.ts`, nápověda `docs/napoveda/anotace/koty-oken.md`.
 - Položky kót jsou ve společném katalogu kresby (session okna-pripominky), druhý mechanismus nevznikl.
 
+- **Popisky oken a dveří, zateplení přes rám** (pokyn uživatele 2026-11-30, vzory uživatele): okno – kroužek
+  s označením O01, O02… (přidělí se při vložení podle pořadí, nejmenší volné; `opening.setTag` s kontrolou
+  duplicit, `opening.renumberTags`), odkazová čára do okna, kroužek jde táhnout (`opening.setTagOffset`, jde
+  s oknem); dveře – čára středem otvoru, nad ní šířka dveří, pod ní výška otvoru (`window/plan-tags.ts`).
+  Položky stylu „Popiska okna“, „Popiska dveří“, „Označení dveří“ (nahradily „Popis okna“). Vnější
+  zateplení se u oken přetáhne přes rám (výchozí 30 mm, typ `insulationOverlap`, instance
+  `opening.setInsulationOverlap`, info box) v půdorysu, řezu i 3D (`opening/insulation-overlap.ts`,
+  `overlap-cuts.ts`). `window.list` vrací `tag` a `insulationOverlap`. Šablony vnitřních dveří mají výšku
+  otvoru 1970. Scéna `okna-popisky`, AI scénář `scenario-window-tags.test.ts`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,
@@ -157,8 +167,8 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 2. Rozměr okna je v typu (rozhodnutí 2: instance = poloha, parapet, stav); jiný rozměr = Duplikovat typ.
 3. Mřížka a závěsy se ukládají při pohledu ze strany otvírání (zevnitř); levé / pravé podle ČSN EN 12519.
 4. Výchozí strana otvírání = líc blíž ke středu stěn podlaží (u obvodové stěny dovnitř).
-5. Popis okna v půdorysu se kreslí od střední podrobnosti (Studie = hrubá bez popisu, Projekt = s popisem);
-   vypínač je položka stylu „Popis okna a dveří“ (`window.label`, 2026-11-30).
+5. Popis okna (značka typu, š/v, P) nahradily 2026-11-30 popisky podle uživatele: kroužek O01 u oken a čára
+   šířka / výška u dveří; Studie bez popisek, Projekt s nimi (položky stylu `window.tag`, `window.doorLabel`).
 6. Šikmé a zalomené nadpraží a oblouk se v řezu vyřezávají schodovitě po pásech; ve 3D hladce (opsaný
    obdélník + výplně koutů, 2026-11-30); půdorys je přesný. Šikmé ostění nahoře se ve 3D dál dělí na 4 pásy.
 7. Parapety se zapouštějí 20 mm do ostění na každé straně a leží na spodním ostění (spodek = dno otvoru):
@@ -204,6 +214,20 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 23. Položky kót otvorů ve stylu: Studie jen výška pod čarou (bez závorky), Projekt výška, parapet i výškové kóty
     otvorů; chybějící položka = podle podrobnosti stylu (hrubá = Studie), jako ostatní položky katalogu kresby.
 
+24. Popiska okna (ČSN 01 3420 a česká praxe, vzor uživatele): kroužek průměru 3,2 × výška popisu
+    (2,5 mm → 8 mm na papíře) 3 mm před vnějším lícem v ose okna, odkazová čára ke středu rámu. Označení je
+    generované z okna (ne samostatná anotace): poloha se ukládá jako posun u okna, takže jde s oknem; zapíná
+    se hromadně stylem (Studie ne, Projekt ano). Dveře mají označení D01… také, ale kroužek je ve výchozím
+    stavu vypnutý (vzor uživatele dveře označuje jen čarou šířka / výška; zapne „Označení dveří“).
+25. Popiska dveří: šířka = průchod mezi zárubní (otvor − 2 × šířka zárubně; šablona 900 → 800 jako
+    zárubeň 80/197), výška = výška stavebního otvoru (šablony vnitřních dveří 1970). Čísla ve formátu kót
+    projektu (mezera v tisících, „1 970“ jako na vzoru). Čára vede z vnějšku přes tloušťku stěny na stranu otvírání, texty
+    podél ní na straně otvírání: šířka vlevo od směru čtení („nad“), výška vpravo („pod“).
+26. Zateplení přes rám (ETICS, česká praxe 20–30 mm): vnější izolace se u okna zúží o přesah po stranách
+    i nahoře; leží-li rám hlouběji než izolace, pokračuje izolace v ostění pásem tloušťky přesahu až k líci
+    rámu (ve 3D výplň z izolace, v řezu zatím jen v hloubce izolace). Povrchy na izolaci ji obalí. Okna
+    s tvarem nebo zalomeným / šikmým ostěním zatím bez přetažení ve 3D a řezu.
+
 ## Další krok (čeká na uživatele)
 
 - Uživatel zadá přesný vzhled půdorysných značek oken a dveří a rozhodne, zda se liší ve Studii a v Projektu.
@@ -214,6 +238,7 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 - Překlad v řezu (řezy „Další krok“ 1). Kóta otvoru k ose okna (Revit) jako volba.
 - Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), tažení sloupku myší, výběr sloupku a více polí
   Shiftem; přepínač Instance / Typ v editoru typů. Dočasné kóty při vkládání jen v trackeru (ne ve výkresu).
-- Popis okna ve stylu zapínat zvlášť (skupina anotací); okno nad rovinou řezu kreslit i s rámem čárkovaně.
+- Okno nad rovinou řezu kreslit i s rámem čárkovaně. Přetažení zateplení u oken s tvarem / ostěním
+  (3D a řez) a pás izolace v ostění v řezu. Tažení popisky okna nemá e2e test (jen příkaz a jádro).
 - Značky otvírání (trojúhelníky) ve fasádě; řez rámem v řezu (dnes pohledové plochy).
 - Později podle katalogu část 8 (střešní okno, šambrány, příčky ve skle, stínění…).

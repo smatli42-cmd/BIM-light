@@ -1,5 +1,5 @@
-// Tvar parapetů okna v obloukové stěně (připomínka uživatele 2026-11-30): rovný, nebo podle stěny –
-// vnitřní i vnější zvlášť. Údaj instance (výplně otvoru); u přímé stěny se nic nemění.
+// Údaje instance okna (připomínky uživatele 2026-11-30): tvar parapetů v obloukové stěně (rovný / podle
+// stěny, vnitřní i vnější zvlášť) a přetažení zateplení přes rám (přepis typu).
 import type { Id } from '../../ids/index.ts';
 import { putOpenings } from '../../model/update.ts';
 import { SILL_SHAPES, type SillShape } from '../../window/sill.ts';
@@ -32,6 +32,31 @@ export const openingSetSillShape = defineCommand<{ openingIds: Id[]; inner?: Sil
         ...(p.outer ? { outer: p.outer } : {}),
       };
       return { ...o, fill: { ...o.fill, sillShape } };
+    });
+    return { model: putOpenings(model, ops) };
+  },
+});
+
+export const openingSetInsulationOverlap = defineCommand<{ openingIds: Id[]; overlap: number | null }>({
+  name: 'opening.setInsulationOverlap',
+  label: 'Přetažení zateplení přes rám',
+  description:
+    'Jen u těchto oken / dveří: o kolik se vnější zateplení stěny přetáhne přes rám (mm, česká praxe ETICS ' +
+    '20–30, 0 = bez). null = podle typu (výchozí 30). Platí ve stěně s vnější izolační vrstvou.',
+  group: 'Okno',
+  params: S.object(
+    {
+      openingIds: OPENING_IDS,
+      overlap: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }], description: 'přetažení (mm)' },
+    },
+    ['openingIds', 'overlap'],
+  ),
+  run(model, p) {
+    const ops = p.openingIds.map((id) => {
+      const o = openingOf(model, id);
+      if (!o.fill) return fail('invalid', 'Otvor nemá okno ani dveře');
+      const { insulationOverlap: _old, ...fill } = o.fill;
+      return { ...o, fill: p.overlap === null ? fill : { ...fill, insulationOverlap: p.overlap } };
     });
     return { model: putOpenings(model, ops) };
   },

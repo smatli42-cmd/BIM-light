@@ -22,6 +22,7 @@ import { OffsetMode } from './wall-modes.ts';
 import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder } from './slab-modes.ts';
 import { outlineGripMode } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
+import { pressWindowTag } from './window-tag-mode.ts';
 import { faceOverlay, flatUnder, pressRoom, roomUnder, stampUnder } from './room-modes.ts';
 import { pressTileOrigin, withTileOrigin } from './tile-origin-mode.ts';
 import { openSectionAt, pressSection, withSectionMarks } from './section-modes.ts';
@@ -73,8 +74,8 @@ export class SelectTool implements Tool {
     const hit = hitAt(this.s, p.screen);
     const onLine = hit?.kind === 'temp-line' || hit?.kind === 'dim-line';
     if (hit && !onLine) return this.onHit(hit, p);
-    if ((this.mode = pressTileOrigin(this.s, p) ?? pressSection(this.s, p) ?? pressPlanLevel(this.s, p)))
-      return;
+    const first = pressTileOrigin(this.s, p) ?? pressSection(this.s, p) ?? pressPlanLevel(this.s, p);
+    if ((this.mode = first ?? pressWindowTag(this.s, p))) return;
     // Líc vybrané stěny má přednost před čárou kóty, která na něm začíná.
     const onFace = (face: 'ref' | 'opp', id: Id) => {
       this.mode = new OffsetMode(this.s, id, face, p, true);

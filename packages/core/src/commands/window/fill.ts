@@ -15,6 +15,7 @@ import { assertOpenings, OPENING_IDS, openingOf } from '../opening/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { resolveType, TEMPLATE_KEY } from './shared.ts';
+import { fillKind, nextTag } from '../../window/tags.ts';
 
 /** Strana otvírání: líc blíž ke středu stěn podlaží (u obvodové stěny vnitřní líc). */
 export function defaultOpenSide(m: Model, wall: Wall, s: number): OpeningSide {
@@ -85,6 +86,7 @@ export const windowPlace = defineCommand<PlaceParams>({
       typeId: t.id,
       openSide: p.openSide ?? defaultOpenSide(model, wall, offset + t.width / 2),
       mirror: p.mirror ?? false,
+      tag: nextTag(r.model, t.kind),
     };
     const o: Opening = {
       id: ctx.newId(),
@@ -119,7 +121,13 @@ function filled(m: Model, o: Opening, t: WindowType, fill: Partial<OpeningFill>)
     width: t.width,
     height: t.height,
     offset: o.offset + (o.width - t.width) / 2,
-    fill: { typeId: t.id, openSide, mirror: fill.mirror ?? o.fill?.mirror ?? false },
+    fill: {
+      typeId: t.id,
+      openSide,
+      mirror: fill.mirror ?? o.fill?.mirror ?? false,
+      // Označení zůstane při záměně typu stejného druhu; nová výplň dostane nejmenší volné číslo.
+      tag: o.fill?.tag && fillKind(m, o) === t.kind ? o.fill.tag : nextTag(m, t.kind),
+    },
   };
 }
 
@@ -143,8 +151,10 @@ export const openingSetFill = defineCommand<{
       ...(p.openSide ? { openSide: p.openSide } : {}),
       ...(p.mirror !== undefined ? { mirror: p.mirror } : {}),
     };
-    const ops = p.openingIds.map((id) => filled(r.model, openingOf(r.model, id), r.type, fill));
-    return { model: assertOpenings(putOpenings(r.model, ops), p.openingIds), created: r.created };
+    // Postupně, aby každé nové okno dostalo jiné označení.
+    let m = r.model;
+    for (const id of p.openingIds) m = putOpenings(m, [filled(m, openingOf(m, id), r.type, fill)]);
+    return { model: assertOpenings(m, p.openingIds), created: r.created };
   },
 });
 

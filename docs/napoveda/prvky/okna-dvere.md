@@ -23,6 +23,17 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 **Typický postup:** vyber okno v obloukové stěně → v info boxu přepni *Vnější parapet* na *rovný* → půdorys,
 3D i pohled se překreslí. Vyzkoušej na [ukázce okna v oblouku](ukazka:okna-oblouk).
 
+## Popisky a zateplení přes rám
+
+- **Popiska okna:** kroužek s označením (O01, O02… podle pořadí, jak okna přidáváš) a čára do okna. Kroužek
+  chyť a táhni jinam – jde dál s oknem; zpět ho vrátí info box (*Popiska na výchozí místo*). Označení přepíšeš
+  v info boxu (*Označení*; stejné jako u jiného okna nejde), *Přečíslovat okna* je seřadí podle polohy.
+- **Popiska dveří:** čára středem dveří, nad ní šířka dveří (průchod, např. 800), pod ní výška otvoru (1970).
+- **Zateplení přes rám:** vnější izolace stěny přesahuje přes rám okna (výchozí 30 mm) v půdorysu, řezu i 3D;
+  hodnota je v info boxu okna (*Zateplení přes rám*) a v typu.
+- Pro AI: `opening.setTag`, `opening.renumberTags`, `opening.setTagOffset`, `opening.setInsulationOverlap`;
+  označení a přetažení vrací `window.list`. Vyzkoušej na [ukázce popisek](ukazka:okna-popisky).
+
 ## Co je vidět – směr otevírání, kování, parapety, popis
 
 Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne program natvrdo:
@@ -34,7 +45,9 @@ Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne p
 | Směr otevírání (ČSN 01 3420) | pohled, fasáda, řez | jen hlavní směr | ano |
 | Kování | pohled, fasáda, řez | ne | ano |
 | Parapety | půdorys, pohled | ne | ano |
-| Popis okna (značka, rozměr, P) | půdorys | ne | ano |
+| Popiska okna (kroužek O01) | půdorys | ne | ano |
+| Popiska dveří (šířka / výška) | půdorys | ne | ano |
+| Označení dveří (kroužek D01) | půdorys | ne | ne |
 
 Značka otevírání v pohledu: trojúhelník vrcholem k závěsům, sklopné vrcholem dolů, posuvné šipka; **plně**,
 když se křídlo otvírá k tobě, **čárkovaně**, když od tebe (okno dovnitř viděné zvenku).

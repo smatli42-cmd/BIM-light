@@ -17,3 +17,5 @@ export * from './preview.ts';
 export * from './section-proj.ts';
 export * from './hardware-solids.ts';
 export { SILL_SHAPES, sillShapeOf, type SillShape, type SillSide } from './sill.ts';
+export * from './tags.ts';
+export { tagGeometry, doorWidth, type TagGeometry } from './plan-tags.ts';

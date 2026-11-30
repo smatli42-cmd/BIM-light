@@ -32,6 +32,8 @@ export interface FrameLayer {
   readonly prio: number;
   readonly core: boolean;
   readonly finish: boolean;
+  /** Tepelná izolace (přetažení zateplení přes rám okna). */
+  readonly insulation?: boolean;
   readonly materialId: Id;
 }
 
@@ -71,6 +73,7 @@ export function frameLayers(model: Model, wall: Wall): FrameLayer[] {
     prio: joinRank(model, s.layer.materialId),
     core: s.layer.function === 'core',
     finish: s.layer.function === 'finish',
+    insulation: s.layer.function === 'insulation',
     materialId: s.layer.materialId,
   }));
 }

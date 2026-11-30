@@ -29,9 +29,11 @@ import { WINDOWS_SCENE } from './scenes-okna.ts';
 import { UI_NOTES_SCENE } from './scenes-ui.ts';
 import { WINDOWS_ARC_SCENE } from './scenes-okna-oblouk.ts';
 import { WINDOWS_OPENING_SCENE } from './scenes-okna-otevirani.ts';
+import { WINDOWS_TAGS_SCENE } from './scenes-okna-popisky.ts';
 import { OPENING_DIMS_SCENE } from './scenes-koty-oken.ts';
 
 export const SCENES: readonly Sample[] = [
+  WINDOWS_TAGS_SCENE,
   OPENING_DIMS_SCENE,
   WINDOWS_OPENING_SCENE,
   WINDOWS_ARC_SCENE,

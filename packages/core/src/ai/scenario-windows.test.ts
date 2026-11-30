@@ -84,7 +84,7 @@ describe('AI scénář: okna a dveře', () => {
       .filter((r) => r.kind === 'item')
       .map((r) => [r.cells['mark'], r.cells['count'], r.cells['size']]);
     expect(items).toEqual([
-      ['D1', 1, '900 × 2000'],
+      ['D1', 1, '900 × 1970'],
       ['O1', 1, '1500 × 1200'],
     ]);
   });

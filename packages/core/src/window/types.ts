@@ -111,6 +111,8 @@ export interface WindowType {
   /** Kování (klika, zámek, závěsy…) – doplněk uživatele 2026-11-29. */
   readonly hardware: WindowHardware;
   readonly props: WindowProps;
+  /** Přetažení vnějšího zateplení přes rám (mm, pokyn uživatele 2026-11-30); chybí = 30. */
+  readonly insulationOverlap?: number;
 }
 
 /** Výplň otvoru = instance okna / dveří. */
@@ -122,6 +124,12 @@ export interface OpeningFill {
   readonly mirror: boolean;
   /** Tvar parapetů v obloukové stěně (rovný / podle stěny); chybí = podle stěny. */
   readonly sillShape?: { readonly inner?: 'straight' | 'wall'; readonly outer?: 'straight' | 'wall' };
+  /** Přetažení zateplení přes rám jen u této instance (mm); chybí = podle typu. */
+  readonly insulationOverlap?: number;
+  /** Označení v popisce (O01, D01…); chybí = automaticky podle pořadí (window/tag-number.ts). */
+  readonly tag?: string;
+  /** Poloha popisky (kroužku) v půdorysu, posun od středu otvoru na líci (mm); chybí = výchozí. */
+  readonly tagOffset?: { readonly x: number; readonly y: number };
 }
 
 export const STRAIGHT: Reveal = {

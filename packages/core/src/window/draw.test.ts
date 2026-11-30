@@ -46,18 +46,18 @@ describe('katalog okna-dveře 16, 17, 19: kresba a 3D', () => {
     expect(roles(drawFillPlan(f.model, o, G, opt('coarse')))).toEqual(['rám', 'sklo']);
     const medium = drawFillPlan(f.model, o, G, opt('medium'));
     expect(roles(medium)).toEqual(
-      expect.arrayContaining(['rám', 'sloupek', 'vnitřní parapet', 'vnější parapet', 'sklo', 'popis okna']),
+      expect.arrayContaining(['rám', 'sloupek', 'vnitřní parapet', 'vnější parapet', 'sklo', 'popiska okna']),
     );
     expect(roles(drawFillPlan(f.model, o, G, opt('fine')))).toContain('křídlo');
     for (const p of medium) if (p.kind === 'line') expect([5, 2]).toContain(p.stroke.pen);
   });
 
-  it('katalog okna-dveře 17: popis = značka, š/v a parapet', () => {
+  it('pokyn uživatele 2026-11-30 (nahrazuje katalog 17): popiska okna = kroužek s označením O01', () => {
     const { f, o } = setup('okno-1k');
     const texts = drawFillPlan(f.model, o, G, opt('medium')).flatMap((p) =>
       p.kind === 'text' ? [p.text] : [],
     );
-    expect(texts).toEqual(['O1', '900/1200', 'P 900']);
+    expect(texts).toEqual(['O01']);
   });
 
   it('ČSN 01 3420: dveře mají křídlo a oblouk otvírání do strany otvírání, bez parapetu', () => {

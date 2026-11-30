@@ -91,4 +91,33 @@ test.describe('okna a dveře v sandboxu', () => {
     expect(o.fill?.sillShape).toEqual({ outer: 'straight' });
     await expect(page.getByTestId('sill-shape-inner')).toHaveValue('wall');
   });
+
+  test('pokyn uživatele 2026-11-30: info box okna – označení O01 (přepis, duplicita), zateplení přes rám', async ({
+    page,
+  }) => {
+    await page.keyboard.press('Shift+O');
+    await clickAt(page, 1000, 0);
+    await clickAt(page, 3000, 0);
+    await page.keyboard.press('Escape');
+    await clickAt(page, 3000, 0);
+    await expect(page.getByTestId('window-tag')).toHaveValue('O02');
+    await page.getByTestId('window-tag').fill('O07');
+    await page.getByTestId('window-tag').press('Enter');
+    await expect
+      .poll(async () =>
+        Object.values((await model(page)).openings)
+          .map((o) => o.fill?.tag)
+          .sort(),
+      )
+      .toEqual(['O01', 'O07']);
+    await page.getByTestId('window-insulation-overlap').fill('20');
+    await page.getByTestId('window-insulation-overlap').press('Enter');
+    await expect
+      .poll(
+        async () =>
+          Object.values((await model(page)).openings).find((o) => o.fill?.tag === 'O07')?.fill
+            ?.insulationOverlap,
+      )
+      .toBe(20);
+  });
 });

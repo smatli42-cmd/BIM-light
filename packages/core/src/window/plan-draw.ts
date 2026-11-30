@@ -1,20 +1,19 @@
 // Půdorysná značka okna a dveří (rozhodnutí 2, katalog okna-dveře 16, ČSN 01 3420): funkce ze stěny,
 // typu a pohledu – nic se neukládá. Tři podrobnosti; pera a barvy jen z funkce grafiky (základ 11).
 // Hrubá: obrys rámu a sklo, dveře křídlo a oblouk. Střední: ostění rámu v řezu, sklo, sloupky, parapety,
-// křídlo a oblouk. Jemná: navíc profily křídel a zábradlí. Oblouk dveří, kování, parapety a popis zapíná
-// styl (podprvky kresby, style/parts.ts).
-import { readableAngle } from '../dimension/layout.ts';
+// křídlo a oblouk. Jemná: navíc profily křídel a zábradlí. Oblouk dveří, kování, parapety a popisky
+// (kroužek O01 u oken, čára šířka / výška u dveří – plan-tags.ts) zapíná styl (podprvky kresby, style/parts.ts).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { shapedGrid, viewedType } from './outline.ts';
-import { bodyPoint, fillPlace } from './place.ts';
+import { fillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import { planHardware } from './plan-hardware.ts';
+import { doorLabelPrims, tagGeometry, tagPrims } from './plan-tags.ts';
 import { partDefault, partVisible } from '../style/parts.ts';
 import { box, line, panelMarks, type Ctx } from './plan-marks.ts';
-import { stationAt } from '../opening/along.ts';
 import { cutRelation } from '../opening/geometry.ts';
 import { detailOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
@@ -47,25 +46,23 @@ function railing(c: Ctx, d0: number): Primitive[] {
   ];
 }
 
-/** Popis: značka typu, š × v, u okna parapet (vně stěny, písmo na papíře – základ 29). */
-function label(c: Ctx, scale: number, sizes: PaperSizes, color: string): Primitive[] {
-  const p = c.p;
-  const st = stationAt(p.wall.path, (p.s0 + p.s1) / 2);
-  const h = sizes.labelText;
-  const gap = h * 1.5 * scale;
-  const ang = readableAngle(st.tangent);
-  const lines = [p.type.mark, `${Math.round(p.width)}/${Math.round(p.height)}`];
-  if (p.type.kind === 'window' && p.opening.sill > 0) lines.push(`P ${Math.round(p.opening.sill)}`);
-  return lines.map((text, i) => ({
-    kind: 'text' as const,
-    at: bodyPoint(p, p.width / 2, -gap - i * h * 1.4 * scale),
-    text,
-    heightMm: h,
-    angle: ang,
-    ...(i === 0 ? { bold: true } : {}),
-    color,
-    source: { elementId: c.id, role: 'popis okna' },
-  }));
+/** Popisky (pokyn uživatele 2026-11-30): kroužek s označením u oken (u dveří volitelně), čára dveří. */
+function labels(
+  model: Model,
+  o: Opening,
+  c: Ctx,
+  opt: FillDrawOptions,
+  on: (key: string) => boolean,
+  color: string,
+): Primitive[] {
+  const door = c.p.type.kind === 'door';
+  const out: Primitive[] = [];
+  if (door && on('window.doorLabel')) out.push(...doorLabelPrims(c, opt.scale, opt.sizes, color));
+  if (on(door ? 'window.doorTag' : 'window.tag')) {
+    const g = tagGeometry(model, o, opt.scale, opt.sizes);
+    if (g) out.push(...tagPrims(c, g, opt.sizes, color));
+  }
+  return out;
 }
 
 export interface FillDrawOptions {
@@ -118,7 +115,7 @@ export function drawFillPlan(model: Model, o: Opening, g: ResolvedEffect, opt: F
     if (on('window.planHardware')) out.push(...planHardware(c, sp, d1));
   }
   if (opt.detail === 'fine') out.push(...railing(c, d0));
-  if (on('window.label')) out.push(...label(c, opt.scale, opt.sizes, g.lineColor));
+  out.push(...labels(model, o, c, opt, on, g.lineColor));
   return out;
 }
 

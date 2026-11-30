@@ -21,6 +21,11 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
   hledání, Otevřít v okně; stránky `docs/napoveda/`; generované Všechny příkazy (z registru) a Všechny klávesy
   (jedna tabulka kláves `keys/key-table.ts`, z ní i zkratky nástrojů, test kolizí); `?napoveda=<id>`.
 
+### Okna a dveře – popisky O01 a dveří, zateplení přes rám (2026-11-30) – v `docs/STAV-okna-dvere.md` (Rozhodl Code 5, 24–26), scéna `?ukazka=okna-popisky`
+
+- Kroužek s označením u oken (automaticky podle pořadí, přepis, přečíslování, tažení), popiska dveří šířka /
+  výška otvoru (vnitřní dveře 1970), položky stylu; vnější zateplení přes rám 30 mm v půdorysu, řezu i 3D.
+
 ### Okna a dveře – směr otevírání a kování v pohledech, co je vidět ve stylu (2026-11-30) – v `docs/STAV-okna-dvere.md` (Rozhodl Code 13, 18, 19), scéna `?ukazka=okna-otevirani`
 
 - Podprvky kresby jako položky stylu (`style/parts.ts`), panel Vrstvy → Okna a dveře, příkazy `style.create`,

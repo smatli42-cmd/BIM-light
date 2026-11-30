@@ -1,6 +1,7 @@
 // Výřez otvoru ve vrstvách stěny (plán stěn Z4, rozhodnutí C): průchozí otvor přeruší všechny vrstvy;
 // šířka otvoru je stavební otvor v jádru. Povrchové vrstvy obou stran zahnou do ostění, každá strana do
-// poloviny těla (jádro + izolace) jako u volného konce (Z2); vrstva u jádra jde nejblíž k jádru.
+// poloviny těla (jádro + izolace) jako u volného konce (Z2); vrstva u jádra jde nejblíž k jádru. U okna
+// se vnější zateplení přetáhne přes rám (opening/insulation-overlap.ts).
 // Nika vyřízne jen to, co leží do hloubky od zvoleného líce; bez obalení.
 import { angleOf, arcData, arcPoints, sub, type Vec2 } from '../geometry/index.ts';
 import { boundary, frameLayers, frameNear, type FrameLayer } from '../junction/frame.ts';
@@ -14,6 +15,7 @@ import { jambHalfPlane, jambModeOf, jambRing } from './jamb-map.ts';
 import { openingLevels, openingSpan } from './geometry.ts';
 import type { Opening } from './types.ts';
 import { fillPlace } from '../window/place.ts';
+import { exteriorOverlap } from './insulation-overlap.ts';
 import { shapedFillGaps } from '../window/plan-gaps.ts';
 
 /**
@@ -113,17 +115,31 @@ function frameFaces(model: Model, o: Opening): [number, number] | undefined {
 function throughGaps(model: Model, wall: Wall, o: Opening): Gap[] {
   const { s0, s1 } = openingSpan(o);
   const layers = frameLayers(model, wall);
-  const w = wraps(layers, (s1 - s0) / 2, frameFaces(model, o));
+  const half = (s1 - s0) / 2;
+  const frame = frameFaces(model, o);
+  const w = wraps(layers, half, frame);
+  const ext = exteriorOverlap(model, o, layers, frame, half);
   return layers.map((l) => {
     const wr = w.get(l.index);
-    const r = wr?.reach ?? 0;
+    // Vnější izolace a povrchy na ní se u okna přetáhnou do otvoru o přesah (zateplení přes rám).
+    const shift = ext && (ext.insulation.has(l.index) || ext.finishes.has(l.index)) ? ext.ov : 0;
+    const r = Math.min(half, (wr?.reach ?? 0) + shift);
     const keep = outside(wall, o, s0 + r, s1 - r);
-    if (!wr || wr.reach - wr.from < 1e-6) return { layer: l.index, keep };
-    const extras = [
-      quad(wall, o, s0 + wr.from, s0 + wr.reach, wr.lo, wr.hi),
-      quad(wall, o, s1 - wr.reach, s1 - wr.from, wr.lo, wr.hi),
-    ];
-    return { layer: l.index, keep, extras };
+    const extras: Vec2[][] = [];
+    if (wr && wr.reach - wr.from > 1e-6) {
+      const from = Math.min(half, wr.from + shift);
+      extras.push(
+        quad(wall, o, s0 + from, s0 + r, wr.lo, wr.hi),
+        quad(wall, o, s1 - r, s1 - from, wr.lo, wr.hi),
+      );
+    }
+    const strip = ext?.strip?.index === l.index ? ext.strip : undefined;
+    if (strip && ext)
+      extras.push(
+        quad(wall, o, s0, s0 + ext.ov, strip.lo, strip.hi),
+        quad(wall, o, s1 - ext.ov, s1, strip.lo, strip.hi),
+      );
+    return extras.length ? { layer: l.index, keep, extras } : { layer: l.index, keep };
   });
 }
 

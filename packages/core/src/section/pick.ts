@@ -5,6 +5,7 @@ import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { openingCutters } from '../opening/cutters.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import { pointInPolygon } from '../selection/pick.ts';
@@ -40,7 +41,13 @@ function openingShapes(m: Model, wall: Wall, f: SectionFrame): SectionShape[] {
   return openingsOf(m, wall.id).flatMap((o) => {
     const { bottom, top } = openingLevels(m, o, wall);
     const foot = openingFootprint(m, o, wall);
-    const cut = lineIntervals(f, [foot]).map(([a, b]) => ({ outer: rect(a, bottom, b, top), holes: [] }));
+    // Řezaný otvor = skutečné hranoly výřezu (přetažené zateplení, ostění), ne celý půdorys otvoru.
+    const cut = openingCutters(m, o, wall).flatMap((c) =>
+      lineIntervals(f, [[...c.footprint]]).map(([a, b]) => ({
+        outer: rect(a, c.bottom, b, c.top),
+        holes: [],
+      })),
+    );
     if (cut.length) return [{ id: o.id, category: 'opening' as const, depth: -1.5, shapes: cut }];
     const e = extentInZone(f, planePolygon(foot));
     if (!e) return [];

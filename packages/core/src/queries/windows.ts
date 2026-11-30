@@ -15,6 +15,8 @@ import { WINDOW_TEMPLATES } from '../window/library.ts';
 import { hardwareText } from '../window/hardware.ts';
 import { fillPlace } from '../window/place.ts';
 import { sillShapeOf } from '../window/sill.ts';
+import { allTags } from '../window/tags.ts';
+import { insulationOverlapSetting } from '../opening/insulation-overlap.ts';
 import type { WindowType } from '../window/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -105,12 +107,14 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
   description:
     'Instance oken a dveří (otvory s výplní): id otvoru, stěna, podlaží, typ a značka, poloha (offset ' +
     'po stěně), šířka × výška, parapet, strana otvírání (openSide), zrcadlení, L / P (ČSN EN 12519), ' +
-    'hloubka rámu od vnějšího líce (frameDepth), tloušťka stěny a u obloukové stěny tvar parapetů ' +
-    '(sillShape: straight = rovný, wall = podle stěny).',
+    'hloubka rámu od vnějšího líce (frameDepth), tloušťka stěny, označení v popisce (tag: O01, D01…), ' +
+    'přetažení zateplení přes rám (insulationOverlap, mm) a u obloukové stěny tvar parapetů (sillShape: ' +
+    'straight = rovný, wall = podle stěny).',
   group: 'Okno',
   params: S.object({ storeyId: S.id, typeId: S.id }, []),
-  run: (m, p) =>
-    Object.values(m.openings)
+  run: (m, p) => {
+    const tags = allTags(m);
+    return Object.values(m.openings)
       .filter(
         (o) =>
           o.fill && (!p.storeyId || o.storeyId === p.storeyId) && (!p.typeId || o.fill.typeId === p.typeId),
@@ -125,6 +129,8 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
             storeyId: o.storeyId,
             typeId: pl.type.id,
             mark: pl.type.mark,
+            // Označení v popisce (O01, D01…).
+            tag: tags.get(o.id) ?? '',
             kind: pl.type.kind,
             offset: Math.round(o.offset * 10) / 10,
             width: o.width,
@@ -135,11 +141,13 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
             hand: handOf(pl.type, pl.fill),
             frameDepth: Math.round(pl.frameDepth * 10) / 10,
             thickness: pl.thickness,
+            insulationOverlap: insulationOverlapSetting(m, o),
             ...(pl.wall.path.kind === 'arc'
               ? { sillShape: { inner: sillShapeOf(pl.fill, 'inner'), outer: sillShapeOf(pl.fill, 'outer') } }
               : {}),
             status: o.status,
           },
         ];
-      }),
+      });
+  },
 });

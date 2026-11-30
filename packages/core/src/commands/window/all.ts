@@ -9,7 +9,8 @@ import {
   windowTypeSetSplit,
   windowTypeSplitPanel,
 } from './grid.ts';
-import { openingSetSillShape } from './sill.ts';
+import { openingSetInsulationOverlap, openingSetSillShape } from './sill.ts';
+import { TAG_COMMANDS } from './tags.ts';
 import { windowTypeCreate, windowTypeDelete, windowTypeDuplicate, windowTypeUpdate } from './type.ts';
 
 export const WINDOW_COMMANDS = [
@@ -18,6 +19,8 @@ export const WINDOW_COMMANDS = [
   openingRemoveFill,
   openingFlipFill,
   openingSetSillShape,
+  openingSetInsulationOverlap,
+  ...TAG_COMMANDS,
   windowTypeCreate,
   windowTypeUpdate,
   windowTypeDuplicate,

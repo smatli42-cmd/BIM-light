@@ -78,7 +78,7 @@ describe('katalog okna-dveře: příkazy', () => {
       height: 2100,
     });
     f.run('opening.setFill', { openingIds: [o], template: 'dvere-1k' });
-    expect(f.model.openings[o as string]).toMatchObject({ width: 900, height: 2000, offset: 1150, sill: 0 });
+    expect(f.model.openings[o as string]).toMatchObject({ width: 900, height: 1970, offset: 1150, sill: 0 });
     f.run('opening.removeFill', { openingIds: [o] });
     expect(f.model.openings[o as string]?.fill).toBeUndefined();
   });
