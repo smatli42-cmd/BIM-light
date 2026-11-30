@@ -258,6 +258,8 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
   pohledy, uložení stropu, kóty v řezu, záložky (`docs/STAV-rezy.md`).
 - Nově k potvrzení: ukládání 1–14 (`docs/STAV-ukladani.md`), okna a dveře 1–14 (`docs/STAV-okna-dvere.md`),
   krov – pásky, Tab, kóty trámů (`docs/STAV-krov.md`).
+- **Návrh nápovědy** (`docs/navrh-napovedy.md`, 2026-11-30): stránky podle prvků, generované části z registru,
+  kontrola v CI, interaktivní „Ukaž mi to“ / „Zkus si to“, F1, etapy N1–N6 – otázky k rozhodnutí v části 9.
 - Legenda značek uživatele (Corel SVG, zdroj tvarů elektro značek) je jen na původním počítači
   v `D:\Download\legenda elektro znacek.svg` (mimo repo, repo je veřejné); tvary už jsou v knihovně jádra.
 
