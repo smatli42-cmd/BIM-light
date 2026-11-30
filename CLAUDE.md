@@ -25,6 +25,9 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
 - **Ukázky (pokyn uživatele 2026-11-26):** ke každému hotovému kroku nebo opravě přidej testovací scénu
   (recept z příkazů) nahoru do `packages/core/src/samples/scenes.ts`; nové funkce doplň i do ukázkového
   projektu (`samples/house.ts`). Ve zprávě uživateli dej odkaz `…/BIM-light/?ukazka=<klíč>` a co zkusit.
+- **Nápověda (rozhodnutí uživatele 2026-11-30, `docs/navrh-napovedy.md`):** ke každé nové funkci odstavec
+  nápovědy v `docs/napoveda/` (co to je, jak na to, typický postup); generované části (příkazy, klávesy,
+  vlastnosti) se nepíšou ručně. Klávesy jen v jedné tabulce (test kolizí). Od etapy N2 to hlídá CI.
 
 ## Dokumenty (zdroj pravdy)
 
