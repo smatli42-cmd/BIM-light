@@ -12,6 +12,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 - V řezu nový tvar výškové kóty: otevřená šipka hrotem na hranu, svislá čára, rameno s hodnotou (+7,951);
   kótovat jdou i hranice vrstev skladby desek a střech. Volba v nástroji a v kartě, tažení ramene, AI příkazy.
+
 ### Odkazová čára popisky místnosti (pokyn uživatele 2026-11-30) – scéna `?ukazka=mistnost-odkaz`, komora ve 2.NP v `dum`
 
 - Data `Room.tagLeader` = body lomu, volitelný konec (bez něj = bod uvnitř, Revit Attached End), zakončení
