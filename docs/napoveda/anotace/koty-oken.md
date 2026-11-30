@@ -24,7 +24,8 @@ asociativní: po posunu nebo změně okna se přepočítají samy.
 
 Čísla kót a ostatní texty výkresu jsou písmem **ISOCPEUR**, číslo leží **1 mm nad kótovací čarou** (na papíře,
 v každém měřítku stejně). Mezeru mění styl (velikosti na papíře). ISOCPEUR se použije, když je nainstalované
-v počítači; jinak program vezme podobné písmo.
+v počítači; jinak program vezme přiložené volné písmo osifont (také podle ISO 3098). Výška textu (např. 2,5 mm)
+je výška číslic a velkých písmen.
 
 ## Jak okótovat
 

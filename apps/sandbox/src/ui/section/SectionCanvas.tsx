@@ -15,6 +15,7 @@ import { activate } from '../../session/windows.ts';
 import { SectionInput } from './section-input.ts';
 import { cardTimer, type CardState } from './section-card.ts';
 import type { SectionTracker } from './section-grips.ts';
+import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 
 function pointsOf(d: Drawing): Vec2[] {
   return d.primitives.flatMap((p) =>
@@ -183,11 +184,13 @@ function attach(
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   const off = s.subscribe(schedule);
+  const offFont = onDrawingFontLoaded(schedule);
   const offEvents = events({ canvas, s, v, input, schedule, index, onCard, onTracker });
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
     off();
+    offFont();
     offEvents();
   };
 }

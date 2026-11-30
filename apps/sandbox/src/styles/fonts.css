@@ -1,0 +1,6 @@
+/* Písmo výkresu: volný osifont (ISO 3098) jako náhrada za ISOCPEUR – viz render/drawing-font.ts. */
+@font-face {
+  font-family: 'osifont';
+  src: url('../assets/fonts/osifont.ttf') format('truetype');
+  font-display: swap;
+}

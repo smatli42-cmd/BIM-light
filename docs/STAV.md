@@ -14,9 +14,12 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
   (`apps/sandbox/src/render/drawing-font.ts`); náhrada osifont → Arial Narrow → bezpatkové.
 - Mezera čísla nad kótovací čarou 1 mm (dříve 0,8); migrace zobrazení 9 → 10 a projektu 54 → 55 změní jen
   dosavadní výchozí 0,8, vlastní hodnota zůstane.
-- Rozhodl Code: ISOCPEUR je písmo Autodesku, do veřejného repa se nepřikládá – použije se, když je nainstalované
-  v počítači (bývá s AutoCADem). Návrh: přiložit volný osifont (ISO 3098, licence GPL s výjimkou pro písma),
-  aby web vypadal stejně i bez ISOCPEUR – čeká na souhlas uživatele (stažení souboru).
+- ISOCPEUR je písmo Autodesku, do veřejného repa se nepřikládá – použije se, když je nainstalované v počítači.
+  Se souhlasem uživatele přiložen volný osifont (ISO 3098, LGPL 3 s výjimkou pro písma,
+  `apps/sandbox/src/assets/fonts`), po jeho načtení se plátna překreslí.
+- Oprava (připomínka uživatele: mezera vypadala skoro jako výška čísla): výška textu z jádra je výška číslic
+  a velkých písmen (ISO 3098), ne velikost „čtverce“ písma – číslice dřív měly jen ~1,8 mm a sedily výš.
+  Sandbox změří poměr výšky číslic písma a text vystředí na střed číslic; platí pro všechny texty výkresu.
 
 ### Kótování oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30) – v `docs/STAV-okna-dvere.md` (i Rozhodl Code 20–23), scéna `?ukazka=koty-oken`
 

@@ -4,6 +4,7 @@ import { Gallery } from './gallery/Gallery.tsx';
 import { HELP_WINDOW_PARAM, pageFromUrl } from './help/help-state.ts';
 import { HelpWindow } from './ui/help/HelpPanel.tsx';
 import { beginStart, startFinished } from './platform/safe-start.ts';
+import './styles/fonts.css';
 import './styles/safe.css';
 import './styles/theme.css';
 import './styles/layout.css';

@@ -3,6 +3,7 @@ import type { Controller, RawPointer } from '../interaction/controller.ts';
 import { render, renderPassive } from '../render/renderer.ts';
 import { activate } from '../session/windows.ts';
 import type { Session } from '../session/session.ts';
+import { onDrawingFontLoaded } from '../render/drawing-font.ts';
 
 const raw = (e: MouseEvent, el: HTMLElement): RawPointer => {
   const r = el.getBoundingClientRect();
@@ -52,6 +53,7 @@ function attachCanvas(
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   const off = session.subscribe(schedule);
+  const offFont = onDrawingFontLoaded(schedule);
   const onKey = (e: KeyboardEvent) => {
     if (isField(e.target) || !isActive()) return;
     const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
@@ -63,6 +65,7 @@ function attachCanvas(
   return () => {
     observer.disconnect();
     off();
+    offFont();
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('mouseup', onUp);
   };
