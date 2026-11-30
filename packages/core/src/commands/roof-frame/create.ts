@@ -28,7 +28,8 @@ export function mergeSettings(m: Model, base: RoofFrameSettings, p: FrameSetting
 const PRESET = S.enumOf(
   FRAME_PRESETS,
   'předvolba skladby: standing2 = stojatá stolice se 2 vaznicemi na sloupcích (vzpěry, dolní a horní kleštiny, ' +
-    'hambalek; bez vrcholové vaznice a samostatných kleštin) – zadaná pole ji přepíšou',
+    'hambalek; bez vrcholové vaznice a samostatných kleštin), lying2 = ležatá stolice (šikmé sloupky, rozpěra, ' +
+    'pásky k rozpěře, kleštiny přes rozpětí) – zadaná pole ji přepíšou',
 );
 
 export const roofFrameCreate = defineCommand<{ roofId: string; preset?: FramePreset } & FrameSettingsParams>({

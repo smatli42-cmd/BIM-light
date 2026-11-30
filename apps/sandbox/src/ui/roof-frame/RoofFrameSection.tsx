@@ -63,6 +63,13 @@ function FrameActions({ s, roof, restorable }: { s: Session; roof: Roof; restora
   return (
     <>
       <button
+        data-testid="roof-frame-lock"
+        title="Stávající zaměřený krov: generátor trámy nepřepočítá ani při změně střechy"
+        onClick={() => s.run('roofFrame.lock', { roofId: roof.id })}
+      >
+        Zamknout vše (zaměřený krov)
+      </button>
+      <button
         data-testid="roof-frame-restore"
         disabled={!restorable}
         onClick={() => s.run('roofFrame.update', { roofId: roof.id, restoreAll: true })}

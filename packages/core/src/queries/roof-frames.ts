@@ -9,6 +9,7 @@ import { defaultFrameSettings } from '../roof-frame/defaults.ts';
 import { frameBeams, frameOfRoof } from '../roof-frame/generate.ts';
 import { frameMembers } from '../roof-frame/members.ts';
 import { FRAME_SETTINGS_SCHEMA } from '../roof-frame/params.ts';
+import { frameTrusses } from '../roof-frame/truss-list.ts';
 import type { RoofFrameSettings } from '../roof-frame/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -63,5 +64,19 @@ export const roofFramePreview = defineQuery<{ roofId: string } & Partial<RoofFra
       end: x.end,
     }));
     return { settings, roles: countRoles(members.map((x) => x.role)), members };
+  },
+});
+
+export const roofFrameTrusses = defineQuery<{ roofId: string }, unknown>({
+  name: 'roofFrame.trusses',
+  label: 'Plné vazby krovu',
+  description:
+    'Plné vazby krovu střechy roofId: klíč vazby truss (pro roofFrame.moveTruss), poloha along (mm od ' +
+    'začátku hřebene, osa sloupků), id trámů vazby beamIds a locked = všechny zamčené (zaměřený krov).',
+  group: 'Krov',
+  params: S.object({ roofId: S.id }, ['roofId']),
+  run(m: Model, p) {
+    const f = frameOfRoof(m, p.roofId) ?? fail('not-found', `Střecha ${p.roofId} nemá krov`);
+    return frameTrusses(m, f);
   },
 });

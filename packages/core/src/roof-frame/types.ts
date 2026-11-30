@@ -6,6 +6,10 @@ import type { Id } from '../ids/index.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 
 /** Kleštiny (párové po obou bocích krokví) nebo vazný trám (jeden trám v ose krokví). */
+/** Stolice plných vazeb: stojatá nebo ležatá. */
+export type TrussKind = 'standing' | 'lying';
+export const TRUSS_KINDS: readonly TrussKind[] = ['standing', 'lying'];
+
 export type CollarKind = 'pair' | 'tie';
 export const COLLAR_KINDS: readonly CollarKind[] = ['pair', 'tie'];
 
@@ -52,6 +56,10 @@ export interface RoofFrameSettings {
   readonly braces?: boolean;
   readonly braceHeight?: number;
   readonly braceAngle?: number;
+  /** Druh stolice plných vazeb (S4c): stojatá (svislé sloupky) nebo ležatá (šikmé sloupky, rozpěra). */
+  readonly trussKind?: TrussKind;
+  /** Sklon šikmých sloupků ležaté stolice od vodorovné (°). */
+  readonly lyingAngle?: number;
 }
 
 export interface RoofFrame {

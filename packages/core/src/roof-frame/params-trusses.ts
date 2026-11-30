@@ -2,7 +2,7 @@
 // dvěma vaznicemi na sloupcích, vzpěry, kleštiny ve dvou úrovních, hambalek; 2026-11-30 pásky zadané výškou
 // napojení na sloupek od podlahy a úhlem) a předvolba této skladby.
 import type { FrameField } from './params.ts';
-import type { RoofFrameSettings } from './types.ts';
+import { TRUSS_KINDS, type RoofFrameSettings } from './types.ts';
 
 export const TRUSS_FIELDS: readonly FrameField[] = [
   {
@@ -13,6 +13,30 @@ export const TRUSS_FIELDS: readonly FrameField[] = [
     where: 'both',
     description:
       'dvě středové vaznice pod krokvemi, v plných vazbách sloupky, vzpěry, dolní a horní kleštiny, hambalek',
+  },
+  {
+    key: 'trussKind',
+    label: 'Stolice',
+    tab: 'purlins',
+    kind: 'enum',
+    where: 'both',
+    options: TRUSS_KINDS.map((k) => [
+      k,
+      k === 'lying' ? 'Ležatá (šikmé sloupky)' : 'Stojatá (svislé sloupky)',
+    ]),
+    description:
+      'druh stolice plných vazeb: standing = stojatá (svislé sloupky pod vaznicemi, vzpěry, pásky k vaznici), ' +
+      'lying = ležatá (šikmé sloupky z podlahy k vaznicím, rozpěra mezi hlavami, pásky k rozpěře, kleštiny přes rozpětí)',
+  },
+  {
+    key: 'lyingAngle',
+    label: 'Sklon šikmých sloupků (°)',
+    tab: 'purlins',
+    kind: 'number',
+    where: 'dialog',
+    min: 45,
+    max: 85,
+    description: 'ležatá stolice: sklon šikmých sloupků od vodorovné (°, 45–85); pata se dopočítá',
   },
   {
     key: 'trussSpacing',
@@ -123,10 +147,11 @@ export const TRUSS_FIELDS: readonly FrameField[] = [
   },
 ];
 
-export type FramePreset = 'standing2';
-export const FRAME_PRESETS: readonly FramePreset[] = ['standing2'];
+export type FramePreset = 'standing2' | 'lying2';
+export const FRAME_PRESETS: readonly FramePreset[] = ['standing2', 'lying2'];
 export const FRAME_PRESET_NAMES: Readonly<Record<FramePreset, string>> = {
   standing2: 'Stojatá stolice se 2 vaznicemi',
+  lying2: 'Ležatá stolice se 2 vaznicemi',
 };
 
 /** Změny nastavení předvolby (výšky zůstanou z výchozích podle střechy). */
@@ -141,6 +166,21 @@ export function presetPatch(p: FramePreset): Partial<RoofFrameSettings> {
       struts: true,
       lowerCollars: true,
       upperCollars: true,
+      collarBeam: true,
+      braces: true,
+      trussKind: 'standing',
+    };
+  if (p === 'lying2')
+    return {
+      rafters: true,
+      wallplates: true,
+      ridgePurlin: false,
+      collars: false,
+      trusses: true,
+      trussKind: 'lying',
+      struts: false,
+      lowerCollars: true,
+      upperCollars: false,
       collarBeam: true,
       braces: true,
     };

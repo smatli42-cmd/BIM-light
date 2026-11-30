@@ -1,5 +1,6 @@
 // Příkazy generátoru krovu (rozhodnutí 11, S4b) pro registr jádra.
 import { roofFrameCreate } from './create.ts';
+import { roofFrameLock, roofFrameMoveTruss } from './existing.ts';
 import { beamRestoreGenerator, roofFrameDelete, roofFrameUpdate } from './edit.ts';
 
 export const ROOF_FRAME_COMMANDS = [
@@ -7,4 +8,6 @@ export const ROOF_FRAME_COMMANDS = [
   roofFrameUpdate,
   roofFrameDelete,
   beamRestoreGenerator,
+  roofFrameLock,
+  roofFrameMoveTruss,
 ] as const;

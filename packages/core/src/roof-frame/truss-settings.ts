@@ -2,7 +2,7 @@
 // Pole jsou v uloženém nastavení nepovinná – starší krovy je nemají a plné vazby nevytvoří (bez migrace).
 import { BRACE_DEFAULTS } from '../beam/brace.ts';
 import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
-import type { RoofFrameSettings } from './types.ts';
+import type { RoofFrameSettings, TrussKind } from './types.ts';
 
 export interface TrussSettings {
   readonly trusses: boolean;
@@ -20,6 +20,8 @@ export interface TrussSettings {
   readonly braces: boolean;
   readonly braceHeight: number;
   readonly braceAngle: number;
+  readonly trussKind: TrussKind;
+  readonly lyingAngle: number;
 }
 
 export const TRUSS_DEFAULTS: TrussSettings = {
@@ -35,6 +37,8 @@ export const TRUSS_DEFAULTS: TrussSettings = {
   braces: true,
   braceHeight: BRACE_DEFAULTS.footHeight,
   braceAngle: BRACE_DEFAULTS.angle,
+  trussKind: 'standing',
+  lyingAngle: 70,
 };
 
 /** Nastavení plných vazeb s doplněnými výchozími hodnotami. */
@@ -54,5 +58,7 @@ export function trussSettings(s: RoofFrameSettings): TrussSettings {
     braces: pick('braces'),
     braceHeight: pick('braceHeight'),
     braceAngle: pick('braceAngle'),
+    trussKind: pick('trussKind'),
+    lyingAngle: pick('lyingAngle'),
   };
 }

@@ -13,6 +13,7 @@ import { H_OPTIONS, mm, ROLE_OPTIONS, Row, Select, typeOptions, V_OPTIONS } from
 import { STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
 import { openFrameDialog } from '../../session/frame-dialog.ts';
+import { TrussMove } from '../roof-frame/TrussMove.tsx';
 
 type Update = (p: Record<string, unknown>) => void;
 const same = <T,>(xs: readonly T[]): T | '' => (xs.every((x) => x === xs[0]) ? (xs[0] ?? '') : '');
@@ -71,6 +72,7 @@ function Generator({ s, b }: { s: Session; b: Beam }) {
         testid="beam-generator"
         value={b.generator.locked ? 'ručně upraveno (zamčeno)' : 'vygenerováno'}
       />
+      <TrussMove s={s} b={b} />
       {b.generator.locked && (
         <button
           data-testid="beam-restore"

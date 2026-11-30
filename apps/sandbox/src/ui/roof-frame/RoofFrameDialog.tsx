@@ -21,7 +21,13 @@ import { FrameFields, type SetField } from './FrameFields.tsx';
 import { FrameSchematic, type SchematicRoof } from './FrameSchematic.tsx';
 import { BeamPicture } from '../beam-schema/BeamPicture.tsx';
 import { picture } from '../beam-schema/pictures.ts';
-import { FRAME_PRESET_NAMES, presetPatch, TRUSS_DEFAULTS } from '@bim-light/core';
+import {
+  FRAME_PRESET_NAMES,
+  FRAME_PRESETS,
+  presetPatch,
+  TRUSS_DEFAULTS,
+  type FramePreset,
+} from '@bim-light/core';
 
 /** Obrázek prvku k záložce průvodce (K3 bod 5 – stejné obrázky jako v panelu nástroje Trám). */
 const TAB_PICTURE: Record<FramePart, BeamRole> = {
@@ -32,12 +38,16 @@ const TAB_PICTURE: Record<FramePart, BeamRole> = {
   hips: 'hip',
 };
 
-/** Předvolba skladby krovu podle schématu uživatele (stojatá stolice se 2 vaznicemi). */
-function PresetButton({ on }: { on: () => void }) {
+/** Předvolby skladby krovu: stojatá stolice podle schématu uživatele, ležatá stolice (S4c). */
+function PresetButtons({ on }: { on: (p: FramePreset) => void }) {
   return (
-    <button data-testid="frame-preset-standing2" onClick={on}>
-      Předvolba: {FRAME_PRESET_NAMES.standing2}
-    </button>
+    <>
+      {FRAME_PRESETS.map((p) => (
+        <button key={p} data-testid={`frame-preset-${p}`} onClick={() => on(p)}>
+          Předvolba: {FRAME_PRESET_NAMES[p]}
+        </button>
+      ))}
+    </>
   );
 }
 
@@ -171,9 +181,7 @@ function Body({ s, roof }: { s: Session; roof: Roof }) {
       <div class="frame-body">
         <div class="frame-fields">
           <FrameFields model={s.model} fields={fields} values={draft} elevation={elevation} set={set} />
-          {tab === 'purlins' && (
-            <PresetButton on={() => setDraft({ ...draft, ...presetPatch('standing2') })} />
-          )}
+          {tab === 'purlins' && <PresetButtons on={(p) => setDraft({ ...draft, ...presetPatch(p) })} />}
           {tab === 'trimmers' && (
             <p class="muted">Výměny přijdou s otvory ve střeše (komín, střešní okno, vikýř).</p>
           )}

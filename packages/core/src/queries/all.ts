@@ -52,7 +52,7 @@ import { coveringJoints, coveringTiles } from './covering-tiles.ts';
 import { electroList, electroTypeList } from './electro.ts';
 import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
-import { roofFrameList, roofFramePreview } from './roof-frames.ts';
+import { roofFrameList, roofFramePreview, roofFrameTrusses } from './roof-frames.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
@@ -82,6 +82,7 @@ export const CORE_QUERIES = [
   beamList,
   roofFrameList,
   roofFramePreview,
+  roofFrameTrusses,
   beamTypeList,
   sectionModelPoint,
   sectionSnapPoint,

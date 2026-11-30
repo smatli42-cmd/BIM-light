@@ -16,6 +16,7 @@ export interface P3 {
 
 export type CutSpec =
   | { readonly kind: 'vertical' }
+  | { readonly kind: 'horizontal' }
   /** Podle střechy (okap podle úhlu okapu, štít, hřeben, nároží – nejbližší hrana; beam/roof-cut.ts). */
   | { readonly kind: 'roof' }
   | { readonly kind: 'angle'; readonly angle: number }

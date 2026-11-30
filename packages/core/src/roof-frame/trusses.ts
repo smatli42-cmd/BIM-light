@@ -4,48 +4,17 @@
 // vzpěry od paty sloupku šikmo ven pod dolní kleštiny, pásky od sloupku k vaznici (truss-braces.ts), dolní kleštiny (párové po bocích sloupku, od krokve
 // ke sloupku), horní kleštiny (párové, krokev – krokev nad vaznicemi) a hambalek mezi hlavami sloupků.
 // Spoje jsou zakončení „k prvku“ (sloupek k vaznici, vzpěra ke sloupku, hambalek ke sloupkům).
-import { dot, type Vec2 } from '../geometry/index.ts';
-import type { EdgeLine } from '../roof/edge-lines.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { RoofLine } from '../roof/lines.ts';
 import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
-import { lineKey, section, type FrameCtx, type MemberSpec, type P3 } from './spec.ts';
+import { lineKey, section, type FrameCtx, type MemberSpec } from './spec.ts';
 import { trussBraces } from './truss-braces.ts';
 import { trussSettings } from './truss-settings.ts';
-
-const DEG = 180 / Math.PI;
-
-/** Parametr τ podél přímky base + dir·τ, kde rovina e (posunutá o `lift` nahoru) dosáhne výšky z. */
-function at(ctx: FrameCtx, e: EdgeLine, base: Vec2, dir: Vec2, z: number, up: number): number | null {
-  const dn = dot(e.n, dir);
-  if (e.tan < 1e-6 || Math.abs(dn) < 1e-6) return null;
-  const k = e.c + (z - ctx.g.refZ - e.lift - up) / e.tan;
-  return (k - dot(e.n, base)) / dn;
-}
-
-const pt = (b: Vec2, d: Vec2, t: number, z: number): P3 => ({ x: b.x + d.x * t, y: b.y + d.y * t, z });
-const shift = (p: P3, d: Vec2, k: number): P3 => ({ x: p.x + d.x * k, y: p.y + d.y * k, z: p.z });
-
-interface Side {
-  readonly e: EdgeLine;
-  /** Směr od hřebene k okapu v půdorysu. */
-  readonly out: Vec2;
-  readonly tag: string;
-}
-
-interface Ctx2 {
-  readonly ctx: FrameCtx;
-  readonly q: Vec2;
-  readonly d: Vec2;
-  readonly key: string;
-  readonly e0: number;
-  readonly zp: number;
-  readonly zl: number;
-  /** Kolik hřebene zbývá od vazby proti směru d a ve směru d (mm) – pásky nesmí přes konec vaznice. */
-  readonly room: readonly [number, number];
-}
+import { at, DEG, pairAcross, pt, shift, type Side, type TrussAt } from './truss-geom.ts';
+import { lyingSide } from './truss-lying.ts';
 
 /** Sloupek, dolní kleštiny a vzpěra na jedné straně vazby; null = rovina v těchto výškách není. */
-function sideMembers(c: Ctx2, s: Side): { post: MemberSpec; rest: MemberSpec[] } | null {
+function sideMembers(c: TrussAt, s: Side): { post: MemberSpec; rest: MemberSpec[] } | null {
   const { ctx, q, d, key, e0, zp, zl, room } = c;
   const t = trussSettings(ctx.s);
   const [rafter, purlin] = [section(ctx, ctx.s.rafterTypeId), section(ctx, ctx.s.purlinTypeId)];
@@ -105,8 +74,9 @@ function truss(
   const t = trussSettings(ctx.s);
   const e0 = ctx.model.storeys[ctx.roof.storeyId]?.elevation ?? 0;
   const { q, room } = at;
-  const c: Ctx2 = { ctx, q, d, key, e0, zp: e0 + t.purlinHeight, zl: e0 + t.lowerCollarHeight, room };
-  const parts = sides.flatMap((s) => sideMembers(c, s) ?? []);
+  const c: TrussAt = { ctx, q, d, key, e0, zp: e0 + t.purlinHeight, zl: e0 + t.lowerCollarHeight, room };
+  const lying = t.trussKind === 'lying';
+  const parts = sides.flatMap((s) => (lying ? lyingSide(c, s) : sideMembers(c, s)) ?? []);
   const out = parts.flatMap((p) => [p.post, ...p.rest]);
   const [pa, pb] = parts.map((p) => p.post);
   if (pa && pb && t.collarBeam) {
@@ -125,41 +95,14 @@ function truss(
     });
   }
   const collar = section(ctx, ctx.s.collarTypeId);
-  if (sides.length === 2 && t.upperCollars)
-    out.push(...upper(ctx, q, d, sides, key, c.zp + collar.height / 2));
+  if (sides.length !== 2) return out;
+  if (t.upperCollars) {
+    const rafter = section(ctx, ctx.s.rafterTypeId);
+    out.push(...pairAcross(c, sides, c.zp + collar.height / 2, rafter.width, 'u'));
+  }
+  // Ležatá stolice: dolní kleštiny přes celé rozpětí (krokev – krokev) po bocích šikmých sloupků.
+  if (lying && t.lowerCollars) out.push(...pairAcross(c, sides, c.zl, section(ctx, t.postTypeId).width, 'k'));
   return out;
-}
-
-/** Horní kleštiny (párové) přes obě roviny nad vaznicemi – od horního líce krokví k hornímu líci krokví. */
-function upper(
-  ctx: FrameCtx,
-  q: Vec2,
-  d: Vec2,
-  sides: readonly Side[],
-  key: string,
-  z: number,
-): MemberSpec[] {
-  const rafter = section(ctx, ctx.s.rafterTypeId);
-  const collar = section(ctx, ctx.s.collarTypeId);
-  const ends = sides.map((s) => {
-    const sec = rafter.height * Math.sqrt(1 + s.e.tan * s.e.tan);
-    const t = at(ctx, s.e, q, s.out, z, sec);
-    return t === null ? null : { p: pt(q, s.out, t, z), angle: 90 - Math.atan(s.e.tan) * DEG };
-  });
-  const [a, b] = ends;
-  if (!a || !b) return [];
-  const k = rafter.width / 2 + collar.width / 2;
-  return [k, -k].map((off, i) => ({
-    key: `${key}u${i ? 'L' : 'R'}`,
-    role: 'collar' as const,
-    typeId: ctx.s.collarTypeId,
-    start: shift(a.p, d, off),
-    end: shift(b.p, d, off),
-    vAlign: 'center' as const,
-    hAlign: 'center' as const,
-    startCut: { kind: 'angle' as const, angle: a.angle },
-    endCut: { kind: 'angle' as const, angle: -b.angle },
-  }));
 }
 
 /** Středové vaznice (horní líc pod krokvemi ve výšce purlinHeight) po celé délce hřebene. */

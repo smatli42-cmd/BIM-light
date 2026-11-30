@@ -6,6 +6,26 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
+### S4c – plné vazby: ležatá stolice, stávající krov podle zaměření, 2026-11-30 (scény `?ukazka=krov-vazby`, `?ukazka=krov-lezata`)
+
+**Průzkum:** VUT FAST (BH05) – výkres krovu 1:50 = půdorys, příčný a podélný řez a výpis prvků; ČVUT FA
+(ateliér, plná vazba 1:30) – popisy plné vazby ležaté stolice: vazný trám, šikmý sloupek, rozpěra, pásek,
+kleštiny (zdvojený hambalek). Archicad průvodce krovem / Revit: stávající konstrukce se vygeneruje a doladí
+ručně, ruční úprava = zámek (u nás základ 16).
+- **Stolice** (`trussKind`, záložka Vaznice, `roof-frame/truss-lying.ts`): stojatá (beze změny) nebo **ležatá** –
+  šikmý sloupek z podlahy podkroví k spodnímu líci vaznice (`lyingAngle`, výchozí 70°, pata vodorovně), rozpěra
+  mezi hlavami (role hambalek), pásek v rovině vazby od sloupku (výška spodní hrany od podlahy jako u pásku,
+  `braceHeight`, úhel) k rozpěře, dolní kleštiny párové přes celé rozpětí po bocích sloupků. Sloupek, jehož pata
+  by vyšla za krokve, se vynechá. **Předvolba** `lying2` („Ležatá stolice se 2 vaznicemi“, tlačítko v průvodci).
+  Společné výpočty obou stolic v `truss-geom.ts`. Bez migrace (nepovinná pole).
+- **Stávající krov** (`commands/roof-frame/existing.ts`, `roof-frame/truss-list.ts`): dotaz `roofFrame.trusses`
+  (vazby s polohou od začátku hřebene), `roofFrame.moveTruss` (celá vazba po hřebeni `along` / na polohu `to`,
+  svisle `dz`, posunuté trámy se zamknou), `roofFrame.lock` (zamknout vše nebo vybrané – změna střechy krov
+  nepřepočítá). Info box trámu plné vazby → **Plná vazba** (poloha od začátku hřebene, posunout svisle);
+  info box střechy → Krov → **Zamknout vše (zaměřený krov)**.
+- Testy `roof-frame/lying.test.ts`, `samples/krov-vazby-sample.test.ts`, AI `ai/scenario-s4c.test.ts`, e2e
+  `krov-vazby.spec.ts`; nápověda `docs/napoveda/prvky/krov.md`.
+
 ### Pásek zadaný výškou napojení na sloupek od podlahy a úhlem, 2026-11-30 (pokyn uživatele; scéna `?ukazka=krov-pasek-vyska`)
 
 Pokyn: „rozměry pásku budou určovány výškou spodní hrany pásku napojené na sloupek od podlahy a úhlem“.
@@ -122,6 +142,13 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 
 ## Rozhodl Code (k potvrzení)
 
+- **S4c (2026-11-30):** ležatá stolice stojí šikmými sloupky na podlaze (stropu) podkroví – vazný trám pod
+  nimi se negeneruje (strop je deska); ležatá vaznice je obdélník nenatočený (tesařsky bývá natočená / pětiboká).
+  Rozpěra má roli hambalek (vodorovný trám mezi hlavami – ve výkazu „Hambalek“). Pásky ležaté stolice jen
+  v rovině vazby (podélné pásky k vaznici má stojatá stolice). Poloha vazby = osa sloupků od začátku hřebene
+  (směr hřebene ze střechy); posun vazby a „Zamknout vše“ zamykají trámy – odemknutí jako dřív (Vrátit
+  generátoru). Klíč vazby se mezi přepočty nemění, jen když se změní počet vazeb (rozteč).
+
 - **Pásek (pokyn uživatele 2026-11-30, mění rozhodnutí z 2026-11-29):** pásek se zadává výškou spodní hrany na
   líci sloupku od podlahy a úhlem od vodorovné; „od podlahy“ = od úrovně podlaží sloupku (tesařsky: kde spodní
   hrana pásku protne líc sloupku). Vzdálenost spoje a délka jsou výsledek; zadání délkou ne. Výchozí 1800 mm /
@@ -182,7 +209,7 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 
 0. **Krov – plán (schválen uživatelem, spouštět postupně po jeho vyzkoušení):**
    - ~~S4b – generátor základní~~ hotovo 2026-11-28 (okno průvodce, `roofFrames`, migrace 47 → 48).
-   - **S4c – plné vazby:** stojatá stolice se 2 vaznicemi hotová 2026-11-29 (předvolba standing2); zbývá: v záložce Vaznice středové vaznice (výška k podlaží), sloupky, pásky (do Y /
+   - ~~S4c – plné vazby~~ hotovo 2026-11-30 (ležatá stolice, stávající krov: posun vazby a zámek). Původně: v záložce Vaznice středové vaznice (výška k podlaží), sloupky, pásky (do Y /
      k vaznici) v plných vazbách po zadané rozteči (kleštiny už generuje S4b – v plných vazbách jen u sloupků) – pro novou i **stávající** soustavu (vygenerovat podle typu stolice, posunout
      na zaměření, zamknout); stojatá / ležatá stolice, vzpěry.
    - **S4d – výstupy:** kusovník pro tesaře s označením prvků (značka v půdorysu krovu, délka, počet, objem

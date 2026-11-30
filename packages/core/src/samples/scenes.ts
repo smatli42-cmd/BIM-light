@@ -33,8 +33,11 @@ import { WINDOWS_TAGS_SCENE } from './scenes-okna-popisky.ts';
 import { OPENING_DIMS_SCENE } from './scenes-koty-oken.ts';
 import { DIMENSION_SETTINGS_SCENE } from './scenes-nastaveni-kot.ts';
 import { DIMENSION_FONT_SCENE } from './scenes-pismo-kot.ts';
+import { KROV_LEZATA, KROV_VAZBY } from './scenes-krov-vazby.ts';
 
 export const SCENES: readonly Sample[] = [
+  KROV_VAZBY,
+  KROV_LEZATA,
   DIMENSION_FONT_SCENE,
   DIMENSION_SETTINGS_SCENE,
   WINDOWS_TAGS_SCENE,
