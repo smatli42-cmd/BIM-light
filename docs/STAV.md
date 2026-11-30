@@ -256,7 +256,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ### Popis skladby v řezu, i na střeše (2026-11-28) – v `docs/STAV-popis-skladby.md`, scéna `?ukazka=popis-skladeb`
 
-### Řezy a pohledy, nástroj Řez, výškové kóty, záložky pohledů, úchopy v řezu (2026-11-27/28) – v `docs/STAV-rezy.md`
+### Řezy a pohledy, nástroj Řez, výškové kóty, záložky pohledů, úchopy v řezu (2026-11-27/28) – v `docs/STAV-rezy.md`, kroky z 2026-11-27 v `docs/STAV-rezy-archiv.md`
 
 ### Podlaha pod dveřmi, typy a vazba desek, místnosti, povrchy 2 a 3, spárořez (2026-11-27) – v `docs/STAV-archiv-2.md`
 
@@ -330,9 +330,6 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
 
 ## Otevřené
 
-- **Návrh rozdělení `docs/STAV-rezy.md` (39 KB, u limitu 40 KB) – čeká na souhlas uživatele:** kroky
-  „Hotovo“ z 2026-11-27 (řezy z modelu, výškové kóty, záložky pohledů) přesunout do `docs/STAV-rezy-archiv.md`;
-  „Rozhodl Code“ zůstane celé v `STAV-rezy.md`.
 - **Výšková kóta šipkou:** polohu hrotu po hraně mění zatím jen příkaz (`levelDim.move` s `at`); úchop hrotu
   v okně řezu, až o to uživatel řekne. Výchozí tvar ve stylu (Projekt = šipka v detailech) nezaveden – viz
   Rozhodl Code v `docs/STAV-rezy.md`.
