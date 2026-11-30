@@ -25,8 +25,10 @@ import { KROV_STOLICE2 } from './scenes-krov-stolice2.ts';
 import { KROV_PASKY } from './scenes-krov-pasky.ts';
 import { SECTION_SLAB_TYPE_SCENES } from './scenes-rezy-desky.ts';
 import { WINDOWS_SCENE } from './scenes-okna.ts';
+import { UI_NOTES_SCENE } from './scenes-ui.ts';
 
 export const SCENES: readonly Sample[] = [
+  UI_NOTES_SCENE,
   WINDOWS_SCENE,
   KROV_PASKY,
   KROV_STOLICE2,

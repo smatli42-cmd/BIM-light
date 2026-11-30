@@ -6,6 +6,23 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Připomínky uživatele k rozhraní, 2026-11-30 (scéna `?ukazka=ui-pripominky`, s `&3d` i 3D okno)
+- **Aktivní ikona při najetí myší** (chyba): obecná pravidla `:hover` měla vyšší specifičnost než aktivní stav
+  (`aria-pressed` / `.active`), takže zapnutá ikona po najetí zbledla. Hover pravidla teď aktivní tlačítka
+  vynechávají, aktivní tlačítko jen jemně ztmavne (`styles/active-hover.css`). Přepínače Propojená / Samostatná
+  (`.seg` s `aria-pressed`) mají nově stejné modré podbarvení jako ostatní přepínače.
+- **Karta prvku pro všechny druhy:** okno a dveře (značka, typ, otvor š × v, parapet, rám, otevírání L / P),
+  trám (role, průřez, délka osy, sklon, materiál), elektro prvek (typ, značka, výška, skupina), otvor v desce;
+  u všech podlaží a **stav** (stávající / bourání / nový). Data z jádra (`elementInfo` +
+  `selection/element-info-more.ts`, dotaz AI `element.info`, scénář `ai/scenario-hover-info.test.ts`); v půdorysu,
+  řezu i 3D. Prodleva 0,5 s (dřív 0,8 s). Vypínač zůstává: spodní lišta a „i“ ve 3D.
+- **Zobrazení v okně** (info box dole): malá tlačítka, která se zalomí do úzkého panelu; zkratky Alt+H / I / R
+  jsou v bublině místo na tlačítku.
+- **Záhlaví 3D okna** z 6 řádků (záložky, hlavička, 4 řádky lišty v úzkém okně) na 3 (v širokém na 2):
+  tlačítka Zobrazit vše / výběr / Zavřít jsou v řádku záložek, samostatná hlavička zmizela, název „3D · Celý
+  model“ je štítek v rohu modelu; pohled, fáze a podlaží jsou jedna nabídka „3D · fáze · podlaží ›“; volba
+  roviny řezu je vidět jen při zapnutém Řezu; nástroje tečou v jedné zalamované řadě, užší tlačítka.
+
 ### Rozhraní: UI5 část 2 hotovo, 2026-11-26 (Změnit velikost a průvodní lekce podle Arditu)
 - **Ctrl+K = Změnit velikost** (jako Resize v Archicadu; „hledání příkazů“ z plánu vypuštěno, v Arditu
   Ctrl+K není). Jádro: příkaz **`wall.scale`** (vybrané stěny, výchozí bod, poměr; tloušťky a výšky
@@ -130,6 +147,15 @@ a další krok jsou v `docs/STAV.md`.
   prohlížeč 102, vše zelené.
 
 ## Rozhodl Code (k potvrzení, rozhraní)
+
+Připomínky 2026-11-30:
+- **Karta prvku jen v nástroji Výběr** (jako Info Tag v Archicadu, který se při kreslení neukazuje): v nástroji
+  kreslení by překážela trackeru; zmizí při pohybu o víc než 4 px, kliknutí i tažení.
+- **Prodleva karty 0,5 s** (Archicad i Revit ukazují tooltip zhruba po půl sekundě).
+- **Záhlaví 3D okna:** Ardit má nad 3D jen jednu lištu; méně používané volby (pohled, fáze, podlaží) jsou v jedné
+  nabídce, jejich stav je vidět v popisku tlačítka. Do nabídky „…“ jsem nic dalšího neschoval – všechny nástroje
+  zůstávají vidět jedním klikem; v úzkém okně se lišta zalomí na 2 řádky.
+- **Otvor ve stěně s oknem** má kartu okna (okno je výplň otvoru); prázdný otvor a nika mají kartu otvoru.
 
 - **Změnit velikost:** mění se jen půdorysné vzdálenosti; výšky stěn, výšky otvorů a parapety stojí
   (zaškrtnutí změní jen šířku otvoru). Volba „Změnit i velikost textu“ z Arditu vynechána – volné texty
