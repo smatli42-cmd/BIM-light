@@ -1,5 +1,6 @@
 // Na co jde výšková kóta v řezu přichytit (Revit Spot Elevation, Archicad Level Dimension): úrovně podlaží
-// (přes celý výkres) a horní / spodní hrana stěn a desek v rozsahu, kde je prvek v řezu nebo za ním vidět.
+// (přes celý výkres), horní / spodní hrana stěn a desek v rozsahu, kde je prvek v řezu nebo za ním vidět,
+// a hranice vrstev skladby desek a řezaných střech (targets-layers.ts).
 // Kóta pak odkazuje na hranu prvku, ne na souřadnici (asociativita).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -7,6 +8,7 @@ import { sectionContent } from '../section/content.ts';
 import type { LevelRef } from './types.ts';
 import { levelZ } from './value.ts';
 import { sectionOpenings } from './opening.ts';
+import { layerTargets, targetZ } from './targets-layers.ts';
 
 export interface LevelTarget {
   readonly ref: LevelRef;
@@ -14,6 +16,8 @@ export interface LevelTarget {
   /** Rozsah po výkrese, kde hrana leží (u úrovně podlaží neomezený). */
   readonly u0: number;
   readonly u1: number;
+  /** Výška v místě u u šikmé střechy (hranice vrstev); chybí = vodorovná hrana ve výšce z. */
+  readonly zAt?: (u: number) => number | null;
 }
 
 export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
@@ -45,7 +49,9 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
       return z === null ? [] : [{ ref, z, u0: at.u0, u1: at.u1 }];
     }),
   );
-  return [...openings, ...edges, ...storeys];
+  // Hranice vrstev skladby desek a řezaných střech (detail skladby).
+  const layers = layerTargets(model, s, c.cut);
+  return [...openings, ...edges, ...layers, ...storeys];
 }
 
 /** Nejbližší cíl k bodu výkresu (u, z) do tolerance; hrana prvku má přednost před úrovní podlaží. */
@@ -59,7 +65,8 @@ export function levelTargetAt(
   let bestD = tol;
   for (const t of targets) {
     if (u < t.u0 - tol || u > t.u1 + tol) continue;
-    const d = Math.abs(t.z - z) - (t.ref.kind === 'opening' ? 2e-3 : t.ref.kind === 'edge' ? 1e-3 : 0);
+    const k = t.ref.kind;
+    const d = Math.abs(targetZ(t, u) - z) - (k === 'opening' ? 2e-3 : k === 'storey' ? 0 : 1e-3);
     if (d <= bestD) {
       best = t;
       bestD = d;
@@ -82,17 +89,43 @@ export function levelTargetPick(
   if (near) return near;
   let best: LevelTarget | null = null;
   let bestD = Number.POSITIVE_INFINITY;
-  for (const top of targets) {
-    if (top.ref.kind !== 'edge' || top.ref.edge !== 'top' || u < top.u0 || u > top.u1) continue;
-    const id = top.ref.elementId;
-    const bottom = targets.find(
-      (t) => t.ref.kind === 'edge' && t.ref.elementId === id && t.ref.edge === 'bottom',
-    );
-    if (!bottom || z > top.z || z < bottom.z) continue;
-    for (const t of [top, bottom]) {
-      const d = Math.abs(t.z - z);
+  for (const [top, bottom] of faces(targets)) {
+    if (u < top.u0 || u > top.u1) continue;
+    const [zt, zb] = [targetZ(top, u), targetZ(bottom, u)];
+    if (!(z <= zt && z >= zb)) continue;
+    for (const [t, tz] of [
+      [top, zt],
+      [bottom, zb],
+    ] as const) {
+      const d = Math.abs(tz - z);
       if (d < bestD) [best, bestD] = [t, d];
     }
   }
   return best;
+}
+
+/** Horní a spodní líc každého prvku: hrany stěn a desek, u střechy krajní hranice vrstev. */
+function faces(targets: readonly LevelTarget[]): [LevelTarget, LevelTarget][] {
+  const out: [LevelTarget, LevelTarget][] = [];
+  const idOf = (t: LevelTarget) => (t.ref.kind === 'edge' || t.ref.kind === 'layer' ? t.ref.elementId : null);
+  for (const top of targets) {
+    const id = idOf(top);
+    const r = top.ref;
+    const isTop =
+      (r.kind === 'edge' && r.edge === 'top') || (r.kind === 'layer' && r.boundary === 0 && !!top.zAt);
+    if (!id || !isTop) continue;
+    const own = targets.filter((t) => idOf(t) === id);
+    const bottom =
+      r.kind === 'edge'
+        ? own.find((t) => t.ref.kind === 'edge' && t.ref.edge === 'bottom')
+        : own.reduce<LevelTarget | undefined>(
+            (a, t) =>
+              t.ref.kind === 'layer' && (!a || (a.ref.kind === 'layer' && t.ref.boundary > a.ref.boundary))
+                ? t
+                : a,
+            undefined,
+          );
+    if (bottom && bottom !== top) out.push([top, bottom]);
+  }
+  return out;
 }

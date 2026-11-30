@@ -14,7 +14,23 @@ export type LevelRef =
    * Parapet (spodní hrana) nebo nadpraží (horní hrana) otvoru – okna, dveří (ČSN 01 3420). Praporek je
    * vázaný na otvor: uložené `at` je posun od osy otvoru na výkrese, posun otvoru posune i kótu.
    */
-  | { readonly kind: 'opening'; readonly openingId: Id; readonly edge: 'sill' | 'head' };
+  | { readonly kind: 'opening'; readonly openingId: Id; readonly edge: 'sill' | 'head' }
+  /**
+   * Hranice vrstev skladby desky nebo střechy (detail, vzor uživatele 2026-11-30): `boundary` = pořadí
+   * hranice shora (0 = horní líc, počet vrstev = spodní líc). U střechy se výška bere v místě kóty na výkrese.
+   */
+  | { readonly kind: 'layer'; readonly elementId: Id; readonly boundary: number };
+
+/**
+ * Tvar značky výškové kóty v řezu: praporek (ČSN 01 3420, výchozí), nebo otevřená šipka se svislou odkazovou
+ * čarou a vodorovným ramenem s hodnotou (detaily a skladby; Revit typ Spot Elevation, Archicad tvar značky).
+ */
+export type LevelMarker = 'flag' | 'arrow';
+export const LEVEL_MARKERS: readonly LevelMarker[] = ['flag', 'arrow'];
+export type LevelArmSide = 'left' | 'right';
+
+/** Výchozí výška lomu odkazové čáry nad hrotem šipky (mm na papíře, vzor uživatele). */
+export const ARROW_RISE = 4;
 
 export interface LevelDimension {
   readonly id: Id;
@@ -30,4 +46,10 @@ export interface LevelDimension {
   readonly annotationLayerId: Id;
   /** Zamčená kóta se nedá posunout ani změnit (smazat jde). */
   readonly locked: boolean;
+  /** Tvar značky; chybí = praporek (starší data beze změny, bez migrace). */
+  readonly marker?: LevelMarker;
+  /** Šipka: lom odkazové čáry nad (u `below` pod) hrotem, mm na papíře; chybí = ARROW_RISE. */
+  readonly rise?: number;
+  /** Šipka: na kterou stranu jde vodorovné rameno s hodnotou; chybí = vpravo. */
+  readonly side?: LevelArmSide;
 }

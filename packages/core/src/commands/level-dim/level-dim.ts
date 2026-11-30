@@ -1,7 +1,14 @@
 // Příkazy výškové kóty v řezu (ČSN 01 3420; Revit Spot Elevation): vložení na úroveň podlaží nebo hranu
 // prvku, posun praporku, úprava (nad / pod hranou, absolutní, vrstva, zámek), smazání. Undo jako vše.
 import type { Id } from '../../ids/index.ts';
-import type { LevelDimension, LevelRef } from '../../level-dim/types.ts';
+import {
+  LEVEL_MARKERS,
+  type LevelArmSide,
+  type LevelDimension,
+  type LevelMarker,
+  type LevelRef,
+} from '../../level-dim/types.ts';
+import { levelDimX } from '../../level-dim/opening.ts';
 import { levelZ } from '../../level-dim/value.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
@@ -10,6 +17,7 @@ import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { sectionOf } from '../section/section.ts';
 import { storedAt } from '../../level-dim/opening.ts';
+import { ARROW_RISE } from '../../level-dim/types.ts';
 
 export const REF: JsonSchema = {
   oneOf: [
@@ -39,6 +47,24 @@ export const REF: JsonSchema = {
     'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem)',
 };
 
+/** Odkaz výškové kóty v řezu: navíc hranice vrstev skladby desky a střechy (detail). */
+const LEVEL_REF: JsonSchema = {
+  oneOf: [
+    ...((REF as { oneOf: JsonSchema[] }).oneOf ?? []),
+    S.object(
+      {
+        kind: { type: 'string', enum: ['layer'] },
+        elementId: S.id,
+        boundary: { type: 'integer', minimum: 0, description: 'hranice vrstev shora (0 = horní líc)' },
+      },
+      ['kind', 'elementId', 'boundary'],
+    ),
+  ],
+  description:
+    `${REF.description ?? ''}, { kind: "layer", elementId, boundary } = hranice vrstev skladby desky nebo ` +
+    'střechy počítaná shora (0 = horní líc, počet vrstev = spodní líc; u střechy výška v místě kóty)',
+};
+
 export const levelDimOf = (m: Model, id: Id): LevelDimension =>
   m.levelDims[id] ?? fail('not-found', `Výšková kóta ${id} neexistuje`);
 
@@ -52,8 +78,10 @@ export const anyLevelDimOf = (m: Model, id: Id): unknown =>
 const put = (m: Model, d: LevelDimension): Model => ({ ...m, levelDims: { ...m.levelDims, [d.id]: d } });
 
 function check(m: Model, d: LevelDimension): LevelDimension {
-  sectionOf(m, d.sectionId);
-  if (levelZ(m, d.ref) === null) fail('not-found', 'Kótovaná úroveň ani prvek neexistuje');
+  const s = sectionOf(m, d.sectionId);
+  const u = levelDimX(m, s, d);
+  if (u === null || levelZ(m, d.ref, { s, u }) === null)
+    fail('not-found', 'Kótovaná úroveň ani prvek neexistuje');
   if (m.display.layers[d.annotationLayerId]?.kind !== 'annotation')
     fail('not-found', 'Vrstva výškové kóty musí být skupina anotací');
   return d;
@@ -65,9 +93,24 @@ function unlocked(m: Model, id: Id): LevelDimension {
   return d;
 }
 
-type Fields = { below?: boolean; absolute?: boolean; annotationLayerId?: Id };
+type Arrow = { rise?: number; side?: LevelArmSide };
+type Fields = Arrow & { below?: boolean; absolute?: boolean; annotationLayerId?: Id; marker?: LevelMarker };
+const ARROW: Record<string, JsonSchema> = {
+  rise: {
+    type: 'number',
+    minimum: 0,
+    description: 'šipka: lom odkazové čáry nad hrotem (u below pod ním), mm na papíře; výchozí 4',
+  },
+  side: S.enumOf(['left', 'right'], 'šipka: strana vodorovného ramene s hodnotou (výchozí vpravo)'),
+};
 const FIELDS: Record<string, JsonSchema> = {
-  below: { type: 'boolean', description: 'praporek pod hranou (kóta spodní hrany)' },
+  marker: S.enumOf(
+    [...LEVEL_MARKERS],
+    'tvar značky: flag = praporek (ČSN 01 3420, výchozí), arrow = otevřená šipka se svislou odkazovou ' +
+      'čarou a ramenem s hodnotou (detaily skladeb)',
+  ),
+  ...ARROW,
+  below: { type: 'boolean', description: 'značka pod hranou (kóta spodní hrany)' },
   absolute: { type: 'boolean', description: 'absolutní kóta v m n. m. Bpv (plný trojúhelník)' },
   annotationLayerId: S.id,
 };
@@ -76,12 +119,13 @@ export const levelDimCreate = defineCommand<Fields & { sectionId: Id; ref: Level
   name: 'levelDim.create',
   label: 'Výšková kóta',
   description:
-    'Vloží výškovou kótu do řezu nebo pohledu (sectionId): ref = úroveň podlaží nebo hrana prvku, at = ' +
-    'poloha praporku po výkrese řezu (mm od levého okraje, jako u v dotazu section.elements), below = ' +
-    'praporek pod hranou, absolute = nadmořská výška Bpv. Hodnota se počítá z modelu (ČSN 01 3420).',
+    'Vloží výškovou kótu do řezu nebo pohledu (sectionId): ref = úroveň podlaží, hrana prvku nebo hranice ' +
+    'vrstev skladby (kind layer), at = poloha po výkrese řezu (mm od levého okraje, jako u v dotazu ' +
+    'section.elements), marker = praporek (flag) nebo šipka s odkazovou čarou (arrow, detaily; rise, side), ' +
+    'below = značka pod hranou, absolute = nadmořská výška Bpv. Hodnota se počítá z modelu (ČSN 01 3420).',
   group: 'Řezy a pohledy',
   icon: 'level-dim',
-  params: S.object({ sectionId: S.id, ref: REF, at: S.number('mm po výkrese řezu'), ...FIELDS }, [
+  params: S.object({ sectionId: S.id, ref: LEVEL_REF, at: S.number('mm po výkrese řezu'), ...FIELDS }, [
     'sectionId',
     'ref',
     'at',
@@ -97,41 +141,52 @@ export const levelDimCreate = defineCommand<Fields & { sectionId: Id; ref: Level
       // Jako délková kóta v řezu: skupina Řezy a pohledy (rozhodnutí uživatele 2026-11-28).
       annotationLayerId: p.annotationLayerId ?? SECTION_LAYER.id,
       locked: false,
+      ...(p.marker === 'arrow' ? { marker: p.marker, ...arrowFields(p) } : {}),
     });
     return { model: put(model, d), created: [d.id] };
   },
 });
 
-export const levelDimMove = defineCommand<{ levelDimId: Id; at: number; below?: boolean }>({
+export const levelDimMove = defineCommand<Arrow & { levelDimId: Id; at?: number; below?: boolean }>({
   name: 'levelDim.move',
   label: 'Posunout výškovou kótu',
-  description: 'Posune praporek výškové kóty po výkrese (at v mm), below = nad / pod hranou. Zamčenou ne.',
+  description:
+    'Posune výškovou kótu: at = poloha po výkrese (mm), below = nad / pod hranou; u šipky tažení ramene ' +
+    's textem = rise (lom, mm papíru) a side (strana ramene), hrot zůstane. Zamčenou ne.',
   group: 'Řezy a pohledy',
-  params: S.object({ levelDimId: S.id, at: S.number('mm po výkrese řezu'), below: FIELDS['below'] ?? {} }, [
-    'levelDimId',
-    'at',
-  ]),
+  params: S.object(
+    { levelDimId: S.id, at: S.number('mm po výkrese řezu'), below: FIELDS['below'] ?? {}, ...ARROW },
+    ['levelDimId'],
+  ),
   run(model, p) {
     const d = unlocked(model, p.levelDimId);
-    const at = storedAt(model, sectionOf(model, d.sectionId), d.ref, p.at);
-    return { model: put(model, { ...d, at, below: p.below ?? d.below }) };
+    const at = p.at === undefined ? d.at : storedAt(model, sectionOf(model, d.sectionId), d.ref, p.at);
+    const arrow = d.marker === 'arrow' ? arrowFields({ ...d, ...p }) : {};
+    return { model: put(model, check(model, { ...d, at, below: p.below ?? d.below, ...arrow })) };
   },
 });
+
+/** Pole šipky s výchozími hodnotami (lom 4 mm papíru, rameno vpravo). */
+const arrowFields = (p: Arrow) => ({ rise: p.rise ?? ARROW_RISE, side: p.side ?? ('right' as const) });
 
 export const levelDimUpdate = defineCommand<Fields & { levelDimId: Id; ref?: LevelRef; locked?: boolean }>({
   name: 'levelDim.update',
   label: 'Upravit výškovou kótu',
   description:
-    'Změní výškovou kótu: ref (jiná hrana / úroveň), below, absolute, vrstvu, locked (zámek). Zamčenou jde ' +
-    'jen odemknout.',
+    'Změní výškovou kótu: ref (jiná hrana / úroveň), marker (praporek / šipka), rise a side (šipka), below, ' +
+    'absolute, vrstvu, locked (zámek). Zamčenou jde jen odemknout.',
   group: 'Řezy a pohledy',
-  params: S.object({ levelDimId: S.id, ref: REF, ...FIELDS, locked: { type: 'boolean' } }, ['levelDimId']),
+  params: S.object({ levelDimId: S.id, ref: LEVEL_REF, ...FIELDS, locked: { type: 'boolean' } }, [
+    'levelDimId',
+  ]),
   run(model, p) {
     const d = levelDimOf(model, p.levelDimId);
     const { levelDimId: _id, ...patch } = p;
     const onlyLock = Object.keys(patch).every((k) => k === 'locked');
     if (d.locked && !onlyLock) fail('lock-violation', 'Výšková kóta je zamčená');
-    return { model: put(model, check(model, { ...d, ...patch })) };
+    const next = { ...d, ...patch };
+    const arrow = next.marker === 'arrow' ? arrowFields(next) : {};
+    return { model: put(model, check(model, { ...next, ...arrow })) };
   },
 });
 

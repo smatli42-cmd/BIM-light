@@ -3,6 +3,7 @@
 // ji posune, Del smaže; po Tabu klik vybere zvýrazněného kandidáta. Kóta v řezu: tažení i klik na číslo
 // (změna hodnoty posune trám) řeší section-dim-input.ts. Model mění jen příkazy (stejně jako AI).
 import {
+  arrowDrag,
   levelTargetPick,
   levelTargets,
   type Id,
@@ -33,6 +34,8 @@ interface Drag {
   readonly start: Vec2;
   readonly at0: number;
   readonly z: number;
+  /** Šipka: táhne se rameno s hodnotou, hrot stojí (vzor uživatele 2026-11-30). */
+  readonly arrow: boolean;
   moved: boolean;
 }
 
@@ -105,7 +108,7 @@ export class SectionInput {
     const hit = levelDimAt(this.s.model, this.sectionId, this.v, p);
     if (!hit) return this.pressSectionDim(p, screen, shift);
     this.select(hit.id, shift);
-    this.drag = { id: hit.id, start: p, at0: hit.at, z: hit.z, moved: false };
+    this.drag = { id: hit.id, start: p, at0: hit.at, z: hit.z, arrow: hit.marker === 'arrow', moved: false };
     this.s.changed();
   }
 
@@ -129,7 +132,7 @@ export class SectionInput {
     const t = levelTargetPick(this.targets(), p.x, p.y, this.v.px(SNAP_PX));
     if (!t)
       return this.s.toast(
-        'Klikni na hranu stěny nebo desky, do jejich plochy, nebo na úroveň podlaží.',
+        'Klikni na hranu stěny, desky nebo střechy (i hranici vrstev), do jejich plochy, nebo na úroveň podlaží.',
         'bad',
       );
     this.s.run('levelDim.create', {
@@ -137,6 +140,7 @@ export class SectionInput {
       ref: t.ref,
       at: p.x,
       absolute: levelDimDefaults(this.s).absolute,
+      marker: levelDimDefaults(this.s).sectionMarker,
     });
   }
 
@@ -155,7 +159,7 @@ export class SectionInput {
     this.tags.move(p, shift);
     if (this.drag || this.tags.dragging || this.tags.active) {
       if (!this.drag) return true;
-      this.drag.moved ||= Math.abs(p.x - this.drag.start.x) > this.v.px(3);
+      this.drag.moved ||= Math.hypot(p.x - this.drag.start.x, p.y - this.drag.start.y) > this.v.px(3);
       return true;
     }
     if (this.dims.active) {
@@ -174,7 +178,13 @@ export class SectionInput {
     this.dims.drop(this.mouse);
     this.tags.release();
     if (this.sel.dragging) this.sel.release();
-    if (d?.moved && this.mouse) {
+    if (d?.moved && this.mouse && d.arrow) {
+      const scale = this.s.model.sections[this.sectionId]?.scale ?? 100;
+      this.s.run('levelDim.move', {
+        levelDimId: d.id,
+        ...arrowDrag({ x: d.at0, z: d.z }, this.mouse, scale),
+      });
+    } else if (d?.moved && this.mouse) {
       const at = d.at0 + this.mouse.x - d.start.x;
       this.s.run('levelDim.move', { levelDimId: d.id, at, below: this.mouse.y < d.z });
     }
@@ -224,7 +234,9 @@ export class SectionInput {
     const sec = this.s.model.sections[this.sectionId];
     const m = this.mouse;
     if (!sec || !m) return;
-    const prims = levelPreview(this.s.model, sec, this.v, m, this.tool ? this.hover : null, this.drag);
+    const marker = levelDimDefaults(this.s).sectionMarker;
+    const hover = this.tool ? this.hover : null;
+    const prims = levelPreview(this.s.model, sec, this.v, m, hover, this.drag, marker);
     for (const p of prims) drawPrimitive(r, p, AUX);
     if (this.dims.active) this.dims.overlay(r);
     this.tags.overlay(r);

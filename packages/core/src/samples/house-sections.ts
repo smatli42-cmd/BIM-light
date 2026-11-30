@@ -29,6 +29,14 @@ export function houseSections(c: SampleContext, W: number, H: number) {
       at: 6000,
       below: true,
     });
+  // Horní líc stropu šipkou s odkazovou čarou (detail skladby, pokyn uživatele 2026-11-30).
+  if (a && ceiling)
+    c.run('levelDim.create', {
+      sectionId: a,
+      ref: { kind: 'layer', elementId: ceiling.id, boundary: 0 },
+      at: 7200,
+      marker: 'arrow',
+    });
   if (a) houseCompositionTags(c, a);
   if (a) houseOpeningLevels(c, a);
   c.run('section.create', { start: vec(-2500, 3000), end: vec(W + 2500, 3000), styleId: projectStyle(c) });

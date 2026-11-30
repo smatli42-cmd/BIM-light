@@ -4,6 +4,20 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 
 ## Hotovo
 
+### Výšková kóta šipkou s odkazovou čarou, hranice vrstev skladby, 2026-11-30 (pokyn uživatele se vzorem detailu R1; scéna `?ukazka=vyskova-sipka`)
+
+- Nový tvar značky výškové kóty v řezu `marker: 'arrow'` (vedle praporku `flag`): otevřená šipka (dvě čárky
+  pod 45°, 1,25 mm papíru) hrotem na hranu, svislá odkazová čára k lomu (`rise`, výchozí 4 mm papíru), vodorovné
+  rameno vpravo / vlevo (`side`), hodnota nad ramenem zarovnaná k jeho začátku, vždy se znaménkem. Jedno pero
+  a barva z grafiky kót, velikost pevně na papíře (`level-dim/arrow.ts`). Praporek beze změny.
+- Kótovat jdou **hranice vrstev skladby** desky a střechy: `ref: { kind: 'layer', elementId, boundary }`
+  (shora, 0 = horní líc); u šikmé střechy se výška bere v místě kóty (`level-dim/layers.ts`). Cíle v řezu:
+  u desky vnitřní hranice, u řezané střechy všechny (dřív střecha kótovat nešla).
+- Příkazy `levelDim.create / update` s `marker`, `rise`, `side`; `levelDim.move` umí tažení ramene (hrot
+  stojí). Dotazy `levelDim.list` (marker) a `levelDim.targets` (hranice vrstev). AI scénář
+  `scenario-level-arrow`. Sandbox: volba **Tvar v řezu** v nástroji i v kartě kóty, **Strana ramene**,
+  tažení ramene. E2E `vyskova-sipka.spec.ts`. Nápověda `anotace/vyskove-koty.md`. Šipka i v `dum` (Řez A).
+
 ### Oprava: skryté hrany v pohledu (fasádě), 2026-11-28 (hlášení uživatele se screenshotem; scéna `?ukazka=pohledy`)
 
 - **Pohled byl vidět „skrz stěnu“:** okno ve stěně viděné z boku prořízlo její čelo (obdélníky u nároží)
@@ -271,6 +285,19 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 
 ## Rozhodl Code (k potvrzení)
 
+- **Výšková kóta šipkou (2026-11-30, vzor uživatele):** text ČSN 01 3420 ani ČSN 01 3495 není volně
+  k dispozici (ověřeno vyhledáním; učební texty FAST VUT o tvaru značky nic neříkají), takže tvar podle
+  **vzoru uživatele**; ze znalosti norem: ČSN 01 3420 předepisuje v řezech praporek (proto zůstal výchozí),
+  šipka s odkazovou čarou a hodnotou nad ramenem je obvyklá v detailech (obdoba ISO 7519 – úroveň
+  v řezu šipkou na čáru) – kde se liší, platí vzor. Rozhodl Code: tvar je vlastnost kóty (Revit: typ Spot
+  Elevation, Archicad: tvar značky u kóty), **ne stylu** – výchozí zůstává praporek ve všech stylech, nástroj si
+  pamatuje poslední volbu „Tvar v řezu“. Pole `marker / rise / side` jsou nepovinná: stará kóta bez nich =
+  praporek, **bez migrace** SCHEMA_VERSION. Šipka 0,5 × `paperSizes.levelMark`, lom 4 mm, rameno = odhad
+  šířky textu + 2 mezery, text 0,4 výšky písma nad ramenem. Tažení: hrot stojí, svisle lom (min. 2 mm),
+  strana podle polohy myši vůči hrotu, myš pod hranou = šipka zespodu (text dál nad ramenem). Polohu hrotu
+  po hraně mění jen příkaz (`levelDim.move` s `at`). Hranice vrstev: deska jen vnitřní (líce jsou hrany
+  prvku), střecha všechny, kótuje se jen řezaná střecha (ne v pohledu); klik do plochy střechy = bližší líc.
+  Hranice vrstev stěn (svislé) nekótujeme – výšková kóta je jen na vodorovné hrany.
 - **Automatické pohledy (2026-11-28):** obálka pro čáry pohledů se počítá z os stěn rozšířených o tloušťku
   (bez výpočtu napojení, aby přepočet po každém příkazu byl levný) – čára je od fasády 3000 mm ± tloušťka
   stěny. Automatický pohled se pozná podle `auto` v datech (ne podle čísla). Ruční ⟳ zůstal jen jako

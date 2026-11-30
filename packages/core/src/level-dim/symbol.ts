@@ -4,6 +4,8 @@
 // vyplňovat vždy (Ardit). Velikost na papíře (`paperSizes.levelMark`, základ 29), pero a barva z grafiky.
 import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
 import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
+import { drawLevelArrow } from './arrow.ts';
+import type { LevelArmSide, LevelMarker } from './types.ts';
 
 /** Raménko je o tolik širší než polovina trojúhelníku (× výška trojúhelníku). */
 export const LEVEL_ARM = 1.6;
@@ -15,6 +17,10 @@ export interface LevelSymbol {
   readonly text: string;
   readonly below: boolean;
   readonly filled: boolean;
+  /** Tvar značky; chybí = praporek. Šipka: strana ramene a lom (mm papíru), level-dim/arrow.ts. */
+  readonly marker?: LevelMarker;
+  readonly side?: LevelArmSide;
+  readonly rise?: number;
 }
 
 /** Výška trojúhelníku na papíře (mm); starší balíček zobrazení bez ní = výška popisu. */
@@ -30,6 +36,7 @@ export function drawLevelSymbol(
   g: ResolvedEffect,
   source: PrimitiveSource,
 ): Primitive[] {
+  if (m.marker === 'arrow') return drawLevelArrow(m, sizes, scale, g, source);
   const h = levelMarkSize(sizes) * scale;
   const dir = m.below ? -1 : 1;
   const base = m.z + dir * h;

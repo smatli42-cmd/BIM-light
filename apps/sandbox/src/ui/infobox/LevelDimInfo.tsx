@@ -1,32 +1,11 @@
 // Info box výškové kóty (ČSN 01 3420): nástroj = výchozí relativní / absolutní kóta; vybraná kóta = hodnota
 // spočítaná z modelu, na co ukazuje, absolutní, praporek pod hranou (v řezu) / značka (v půdorysu), zámek,
 // smazání (příkazy levelDim.*, planLevelDim.*).
-import {
-  absoluteText,
-  elevationText,
-  levelZ,
-  openingName,
-  planLevelTexts,
-  type LevelDimension,
-  type PlanLevelDimension,
-} from '@bim-light/core';
+import { planLevelTexts, type PlanLevelDimension } from '@bim-light/core';
 import { levelDimDefaults } from '../../session/section-defaults.ts';
+import { Check, refLabel, SectionLevelDim, SectionMarkerSelect } from './LevelDimSection.tsx';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
-
-function Check(p: { label: string; testid: string; checked: boolean; onSet: (v: boolean) => void }) {
-  return (
-    <label class="check">
-      <input
-        type="checkbox"
-        data-testid={p.testid}
-        checked={p.checked}
-        onChange={(e) => p.onSet(e.currentTarget.checked)}
-      />
-      {p.label}
-    </label>
-  );
-}
 
 /** Nástroj Výšková kóta: výchozí nastavení nové kóty. */
 export function NewLevelDimInfo({ s }: { s: Session }) {
@@ -46,6 +25,11 @@ export function NewLevelDimInfo({ s }: { s: Session }) {
         value={d.marker}
         testid="level-marker-default"
         onPick={(m) => ((d.marker = m), s.changed())}
+      />
+      <SectionMarkerSelect
+        value={d.sectionMarker}
+        testid="level-section-marker-default"
+        onPick={(m) => ((d.sectionMarker = m), s.changed())}
       />
       <Check
         label="S odkazovou čarou (druhý klik = poloha hodnoty)"
@@ -148,53 +132,6 @@ function TerrainFields(p: {
   );
 }
 
-function opName(s: Session, id: string): string {
-  const o = s.model.openings[id];
-  const t = o?.fill ? s.model.windowTypes[o.fill.typeId] : undefined;
-  return o ? `${openingName(s.model, o)}${t ? ` ${t.mark}` : ''}` : '?';
-}
-
-function refLabel(s: Session, ref: LevelDimension['ref']): string {
-  if (ref.kind === 'terrain') return 'terén (zadaná výška)';
-  if (ref.kind === 'storey') return `úroveň podlaží ${s.model.storeys[ref.storeyId]?.name ?? '?'}`;
-  if (ref.kind === 'opening')
-    return `${ref.edge === 'sill' ? 'parapet' : 'nadpraží'} – ${opName(s, ref.openingId)}`;
-  const el = s.model.elements[ref.elementId];
-  const what = el?.category === 'slab' ? 'deska' : 'stěna';
-  return `${ref.edge === 'top' ? 'horní' : 'spodní'} hrana – ${what}`;
-}
-
-function One({ s, d }: { s: Session; d: LevelDimension }) {
-  const upd = (patch: Record<string, unknown>) => s.run('levelDim.update', { levelDimId: d.id, ...patch });
-  const z = levelZ(s.model, d.ref);
-  const text = z === null ? '–' : d.absolute ? absoluteText(s.model, z) : elevationText(z);
-  return (
-    <Section title="Výšková kóta" info="Hodnota se počítá z modelu – po změně výšky prvku se přepočítá.">
-      <div class="ib-row">
-        <span class="muted">Hodnota</span>
-        <strong data-testid="level-value">{text}</strong>
-      </div>
-      <div class="ib-row">
-        <span class="muted">Kótuje</span>
-        <span>{refLabel(s, d.ref)}</span>
-      </div>
-      <Check
-        label="Absolutní (m n. m. Bpv)"
-        testid="level-absolute"
-        checked={d.absolute}
-        onSet={(v) => upd({ absolute: v })}
-      />
-      <Check
-        label="Praporek pod hranou"
-        testid="level-below"
-        checked={d.below}
-        onSet={(v) => upd({ below: v })}
-      />
-      <Check label="Zamknout" testid="level-locked" checked={d.locked} onSet={(v) => upd({ locked: v })} />
-    </Section>
-  );
-}
-
 /** Vybrané výškové kóty: jedna = úpravy, vždy smazání. */
 export function SelectedLevelDimsInfo({ s }: { s: Session }) {
   const ids = s.selection.levelDims.filter((id) => s.model.levelDims[id] || s.model.planLevelDims[id]);
@@ -203,7 +140,7 @@ export function SelectedLevelDimsInfo({ s }: { s: Session }) {
   const plan = ids.length === 1 ? s.model.planLevelDims[ids[0] as string] : undefined;
   return (
     <>
-      {section && <One key={section.id} s={s} d={section} />}
+      {section && <SectionLevelDim key={section.id} s={s} d={section} />}
       {plan && <PlanOne key={plan.id} s={s} d={plan} />}
       <section>
         <button

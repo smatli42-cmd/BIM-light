@@ -10,19 +10,21 @@ import { layerState, styleOfView } from '../view/effective.ts';
 import { drawLevelSymbol } from './symbol.ts';
 import { levelDimX } from './opening.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
-import type { LevelDimension } from './types.ts';
+import { ARROW_RISE, type LevelDimension } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
 
 /** Výšková kóta jako značka (bod, text, výplň); null = odkaz už neplatí. */
 export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
-  const z = levelZ(model, d.ref);
   const x = levelDimX(model, s, d);
+  const z = x === null ? null : levelZ(model, d.ref, { s, u: x });
   if (z === null || x === null) return null;
   // ČSN 01 3420 (rozhodnutí uživatele): relativní prázdná, absolutní a terén plné.
   const filled =
     d.absolute || d.ref.kind === 'terrain' || styleOfView(model.display, s).levelMarkFilled === true;
   const text = d.absolute ? absoluteText(model, z) : elevationText(z);
-  return { x, z, text, below: d.below, filled };
+  const arrow =
+    d.marker === 'arrow' ? { marker: d.marker, side: d.side ?? 'right', rise: d.rise ?? ARROW_RISE } : {};
+  return { x, z, text, below: d.below, filled, ...arrow };
 }
 
 export function drawLevelDims(model: Model, s: Section): Primitive[] {

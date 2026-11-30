@@ -23,6 +23,7 @@ import type { LevelRef } from './types.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import { getWall } from '../wall/queries.ts';
 import { openingClearHeight } from '../dimension/opening-text.ts';
+import { layerZ, type LevelAt } from './layers.ts';
 
 /** Parapet / nadpraží otvoru nad ±0,000; nadpraží v nejužším místě (polodrážka), jako výška u kóty šířky. */
 function openingLevel(model: Model, id: string, edge: 'sill' | 'head'): number | null {
@@ -33,8 +34,12 @@ function openingLevel(model: Model, id: string, edge: 'sill' | 'head'): number |
   return edge === 'sill' ? bottom : bottom + openingClearHeight(model, o);
 }
 
-/** Výška kótované úrovně nad ±0,000 (mm); null = odkaz už neplatí (prvek smazán). */
-export function levelZ(model: Model, ref: LevelRef): number | null {
+/**
+ * Výška kótované úrovně nad ±0,000 (mm); null = odkaz už neplatí (prvek smazán). `at` = místo na výkrese
+ * řezu – potřebuje ho jen hranice vrstev šikmé střechy.
+ */
+export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null {
+  if (ref.kind === 'layer') return layerZ(model, ref.elementId, ref.boundary, at);
   if (ref.kind === 'storey') return model.storeys[ref.storeyId]?.elevation ?? null;
   if (ref.kind === 'terrain') return ref.z;
   if (ref.kind === 'opening') return openingLevel(model, ref.openingId, ref.edge);

@@ -1,6 +1,6 @@
 // Výchozí nastavení nového řezu (nástroj Řez; info box podle Arditu „Řez – výchozí nastavení nových prvků“):
 // styl řezu, vrstva značky, geometrická metoda (rovný / zalomený), hloubka a vzdálená oblast. Jen stav rozhraní.
-import type { Id } from '@bim-light/core';
+import type { Id, LevelMarker } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 /** Rovný řez, zalomený řez, nebo pohled (fasáda: rovná čára, nic neprořízne). */
@@ -71,12 +71,18 @@ export interface LevelDimDefaults {
   ut: number | null;
   /** S odkazovou čarou (Revit „Leader“): druhý klik dá hodnotu jinam než bod; výchozí vypnuto = jeden klik. */
   leader: boolean;
+  /** Tvar značky v řezu: praporek (ČSN 01 3420), nebo šipka s odkazovou čarou (detaily, Revit typ kóty). */
+  sectionMarker: LevelMarker;
 }
 
 const levelStore = new WeakMap<Session, LevelDimDefaults>();
 
 export function levelDimDefaults(s: Session): LevelDimDefaults {
   let d = levelStore.get(s);
-  if (!d) levelStore.set(s, (d = { absolute: false, marker: 'box', rt: null, ut: null, leader: false }));
+  if (!d)
+    levelStore.set(
+      s,
+      (d = { absolute: false, marker: 'box', rt: null, ut: null, leader: false, sectionMarker: 'flag' }),
+    );
   return d;
 }

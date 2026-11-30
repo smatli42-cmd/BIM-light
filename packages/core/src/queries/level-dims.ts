@@ -16,17 +16,19 @@ export const levelDimList = defineQuery<{ sectionId?: string }, unknown>({
   description:
     'Výškové kóty v řezech (volitelně jen sectionId): id, řez, odkaz (ref), z = výška nad ±0,000 v mm ' +
     'spočítaná z modelu, text tak, jak je na výkrese (±0,000 / +2,750 / -0,450, absolutní „m n. m.“), ' +
-    'poloha praporku at (mm po výkrese; u parapetu / nadpraží otvoru se hýbe s otvorem), below, absolute, locked.',
+    'poloha at (mm po výkrese; u parapetu / nadpraží otvoru se hýbe s otvorem), marker (flag = praporek, ' +
+    'arrow = šipka s odkazovou čarou; rise, side), below, absolute, locked.',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id }, []),
   run: (m, p) =>
     Object.values(m.levelDims)
       .filter((d) => !p.sectionId || d.sectionId === p.sectionId)
       .map((d) => {
-        const z = levelZ(m, d.ref);
-        const text = z === null ? null : d.absolute ? absoluteText(m, z) : elevationText(z);
         const s = m.sections[d.sectionId];
-        return { ...d, at: (s && levelDimX(m, s, d)) ?? d.at, z, text };
+        const u = s ? levelDimX(m, s, d) : null;
+        const z = s && u !== null ? levelZ(m, d.ref, { s, u }) : null;
+        const text = z === null ? null : d.absolute ? absoluteText(m, z) : elevationText(z);
+        return { ...d, marker: d.marker ?? 'flag', at: u ?? d.at, z, text };
       }),
 });
 
@@ -34,13 +36,14 @@ export const levelDimTargets = defineQuery<{ sectionId: string }, unknown>({
   name: 'levelDim.targets',
   label: 'Kam dát výškovou kótu',
   description:
-    'Úrovně a hrany, na které jde v řezu dát výškovou kótu: ref (pro levelDim.create), z (mm nad ±0,000), ' +
-    'rozsah u0–u1 po výkrese, kde hrana leží (úroveň podlaží přes celý výkres = null).',
+    'Úrovně a hrany, na které jde v řezu dát výškovou kótu: ref (pro levelDim.create; i hranice vrstev ' +
+    'skladby desky a střechy, kind layer), z (mm nad ±0,000; u šikmé střechy v půlce rozsahu), rozsah ' +
+    'u0–u1 po výkrese, kde hrana leží (úroveň podlaží přes celý výkres = null).',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id }, ['sectionId']),
   run: (m, p) => {
     sectionOf(m, p.sectionId);
-    return levelTargets(m, p.sectionId).map((t) => ({
+    return levelTargets(m, p.sectionId).map(({ zAt: _zAt, ...t }) => ({
       ...t,
       u0: Number.isFinite(t.u0) ? t.u0 : null,
       u1: Number.isFinite(t.u1) ? t.u1 : null,
