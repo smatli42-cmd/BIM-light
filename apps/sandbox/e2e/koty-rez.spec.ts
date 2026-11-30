@@ -17,10 +17,13 @@ async function click(page: Page, u: number, z: number) {
   await page.mouse.up();
 }
 
+/** Kóty v Řezu A (dům má kóty i v Příčné vazbě krovu). */
 const dims = (page: Page) =>
-  page.evaluate(() => Object.values(window.__bim!.model().sectionDims ?? {})) as Promise<
-    { offset: number; orientation: string }[]
-  >;
+  page.evaluate(() => {
+    const m = window.__bim!.model();
+    const a = Object.values(m.sections).find((x) => x.name === 'Řez A')?.id;
+    return Object.values(m.sectionDims ?? {}).filter((d) => d.sectionId === a);
+  }) as Promise<{ offset: number; orientation: string }[]>;
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });

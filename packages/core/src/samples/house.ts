@@ -188,7 +188,8 @@ export const HOUSE: Sample = {
     'značky typů, výkazy; místnosti s plochou podle ČSN 73 4301, Výpis místností, povrchy (obklad, ' +
     'dlažba, sokl, malba) a Výkaz povrchů; řezy A, B a 4 pohledy (Obsah → Projekt); filtr rekonstrukce ' +
     've spodní liště; elektro v 1.NP (přepínač Elektro nahoře); okna a dveře O1–O3, D1–D3 (francouzské okno ve 2.NP); ' +
-    'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry, písmo Arial Narrow).',
+    'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry, písmo Arial Narrow); krov s výkresy ' +
+    'Půdorys krovu a Příčná vazba a Kusovníkem krovu.',
   build(c) {
     ground(c);
     upper(c);
@@ -198,8 +199,15 @@ export const HOUSE: Sample = {
     houseSections(c, W, H);
     houseElectro(c);
     houseDimensionStyle(c);
+    houseRoofDrawings(c);
   },
 };
+
+/** Výkresy krovu (S4d): Půdorys krovu se značkami pozic, Příčná vazba s kótami; výpis = Kusovník krovu. */
+function houseRoofDrawings(c: SampleContext) {
+  const roofId = Object.values(c.model.roofFrames)[0]?.roofId;
+  if (roofId) c.run('roofFrame.drawings', { roofId });
+}
 
 /** Styl s vlastním nastavením kót (Nastavení kót, 2026-11-30): kóty v metrech, tečky, písmo – na výběr v pohledu. */
 function houseDimensionStyle(c: SampleContext) {

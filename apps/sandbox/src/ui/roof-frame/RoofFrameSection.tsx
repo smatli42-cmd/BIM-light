@@ -63,6 +63,13 @@ function FrameActions({ s, roof, restorable }: { s: Session; roof: Roof; restora
   return (
     <>
       <button
+        data-testid="roof-frame-drawings"
+        title="Pohled Půdorys krovu se značkami pozic a řez Příčná vazba s kótami; výpis řeziva = výkaz Kusovník krovu"
+        onClick={() => s.run('roofFrame.drawings', { roofId: roof.id })}
+      >
+        Výkresy krovu (půdorys, příčná vazba)
+      </button>
+      <button
         data-testid="roof-frame-lock"
         title="Stávající zaměřený krov: generátor trámy nepřepočítá ani při změně střechy"
         onClick={() => s.run('roofFrame.lock', { roofId: roof.id })}

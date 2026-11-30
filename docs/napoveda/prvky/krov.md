@@ -33,6 +33,22 @@ Půdní vestavba se zachovaným krovem: krov nevykresluješ trám po trámu, ale
 
 Vyzkoušej na [stávajícím krovu podle zaměření](ukazka:krov-vazby) a [ležaté stolici](ukazka:krov-lezata).
 
+## Výstupy pro tesaře – kusovník a výkresy krovu
+
+- **Pozice** prvku: stejné prvky (role, průřez, materiál, délka řeziva na 10 mm, stav) mají stejné číslo;
+  čísluje se od pozednic, vaznic a sloupků ke krokvím a ztužení. Info box trámu ukáže *Pozice*.
+- **Kusovník krovu** (Obsah → Výkazy): řádek za pozici – prvek, průřez, délka kusu, počet, celková délka,
+  objem m³, materiál, stav. **Řezivo po průřezech**: počet, délka a objem m³ za každý průřez (objednávka).
+  Oba jsou obyčejné výkazy – sloupce, filtr (např. jen nové prvky) i export CSV jdou upravit.
+- **Výkresy krovu** (info box střechy → *Krov* → *Výkresy krovu*): vznikne pohled **Půdorys krovu** (1:50,
+  rovina řezu nad krovem = pohled shora) a řez **Příčná vazba** první plnou vazbou s kótami os pozednic
+  a sloupků a výškovými kótami horních líců. V obou je u prvků kroužek s číslem pozice a popis
+  („krokev 100/160“).
+- Značky a popisy jsou položky stylu (*Co je ve stylu vidět* → Krov): ve výkresech krovu zapnuté, v běžných
+  půdorysech vypnuté; zapneš je kdekoli.
+
+Vyzkoušej na [kusovníku a výkresech krovu](ukazka:krov-kusovnik).
+
 ## Příkazy
 
 <!-- generuje: prikazy Krov -->

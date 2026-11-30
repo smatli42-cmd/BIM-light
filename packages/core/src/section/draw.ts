@@ -32,6 +32,7 @@ import { sectionElements } from './visible.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamCutCrosses, beamProjection } from '../beam/section.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
+import { drawSectionBeamTags } from '../beam/section-tags.ts';
 
 interface CutItem {
   readonly elementId: Id;
@@ -211,6 +212,7 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
         ...drawLevelDims(model, s),
         ...drawSectionDims(model, s),
         ...drawCompositionTags(model, s),
+        ...drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
       ],
       font,
     ),

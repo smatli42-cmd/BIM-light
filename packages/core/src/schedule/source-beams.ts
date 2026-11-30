@@ -1,9 +1,10 @@
 // Zdroj výkazu „trámy“ (S4a, základ 8): jeden řádek = jeden trám krovu; role, typ (značka, průřez,
-// materiál), délka řeziva, objem tělesa po zakončení konců a hmotnost (K3 – profily). Plný kusovník pro tesaře s označením prvků je krok S4d.
+// materiál), délka řeziva, objem tělesa po zakončení konců a hmotnost (K3 – profily). S4d: pozice prvku a délka kusu (Kusovník krovu).
 import { beamCutLength, beamMass, beamSection, beamVolume } from '../beam/geometry.ts';
 import { profileLabel } from '../beam/profile.ts';
 import { groupNameOf } from './source-groups.ts';
 import { allBeams } from '../beam/queries.ts';
+import { beamPosition, pieceLength } from '../beam/positions.ts';
 import { BEAM_ROLE_NAMES, type Beam } from '../beam/types.ts';
 import type { Model } from '../model/types.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
@@ -23,6 +24,7 @@ function filteredBeams(m: Model, def: ScheduleDef): Beam[] {
 export const BEAMS_SOURCE: ScheduleSourceDef = {
   label: 'Trámy krovu',
   fields: [
+    num('position', 'Poz.', '', 0, false),
     text('role', 'Prvek'),
     text('mark', 'Značka'),
     text('type', 'Typ'),
@@ -32,6 +34,7 @@ export const BEAMS_SOURCE: ScheduleSourceDef = {
     text('group', 'Skupina'),
     text('status', 'Stav'),
     text('variant', 'Varianta'),
+    num('pieceLength', 'Délka kusu', 'm', 2, false),
     num('length', 'Délka', 'm', 2),
     num('volume', 'Objem', 'm³', 3),
     num('mass', 'Hmotnost', 'kg', 1),
@@ -41,6 +44,7 @@ export const BEAMS_SOURCE: ScheduleSourceDef = {
     filteredBeams(m, def).map((b) => {
       const s = beamSection(m, b);
       return {
+        position: beamPosition(m, b.id),
         role: BEAM_ROLE_NAMES[b.role],
         mark: s.type?.mark ?? '',
         type: s.type?.name ?? '',
@@ -50,6 +54,7 @@ export const BEAMS_SOURCE: ScheduleSourceDef = {
         group: groupNameOf(m, b.id),
         status: STATUS_LABELS[b.status],
         variant: variantLabel(m, b),
+        pieceLength: pieceLength(m, b) / 1000,
         length: beamCutLength(m, b) / 1000,
         volume: beamVolume(m, b) / 1e9,
         mass: beamMass(m, b),

@@ -19,6 +19,8 @@ import { union } from '../covering/polygon.ts';
 import { allBeams } from './queries.ts';
 import { isLevelMember, isTransverse, steelCutLook, steelFill, timberCutLook } from './csn.ts';
 import type { Beam } from './types.ts';
+import { partVisible } from '../style/parts.ts';
+import { beamTagPrims, type TagPlace } from './tags.ts';
 
 const EPS = 1e-6;
 
@@ -129,10 +131,32 @@ function steelPlanCut(
 export function drawBeams(model: Model, view: View, look: DrawLookup): Primitive[] {
   if (!categoryState(model.display, view, 'beam').visible) return [];
   const detail = detailOf(model.display, view);
-  return allBeams(model)
+  const places: TagPlace[] = [];
+  const out = allBeams(model)
     .filter((b) => b.storeyId === view.storeyId && b.variant.kind === 'main')
     .flatMap((b) => {
       const g = resolveGraphics(model.display, view, elementFacts(model, b)).effect;
+      if (g.visible) places.push(planTagPlace(b, g));
       return drawBeam(model, b, view.cutPlane, g, detail, look);
     });
+  const on = (key: string) => partVisible(model.display, view, key);
+  const opts = {
+    scale: view.scale,
+    sizes: model.display.paperSizes,
+    tag: on('beam.tag'),
+    label: on('beam.label'),
+  };
+  return [...out, ...beamTagPrims(model, places, opts)];
+}
+
+/** Místo značky v půdorysu: střed osy, směr osy v půdorysu (u sloupku nulový). */
+function planTagPlace(b: Beam, g: ResolvedEffect): TagPlace {
+  const [p, q] = [b.start, b.end];
+  return {
+    beam: b,
+    at: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 },
+    dir: { x: q.x - p.x, y: q.y - p.y },
+    stroke: { pen: g.layerPen, color: g.lineColor, lineType: 'solid' },
+    color: g.lineColor,
+  };
 }

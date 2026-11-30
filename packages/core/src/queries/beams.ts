@@ -1,5 +1,6 @@
 // Dotazy na trámy krovu pro AI (S4a): seznam s osou, průřezem, délkou, sklonem a objemem (stejný výpočet
 // jako kresba, 3D, IFC a výkaz) a typy trámů s počtem použití.
+import { beamPosition } from '../beam/positions.ts';
 import { S } from '../commands/schema.ts';
 import { beamCutLength, beamLength, beamMass, beamSection, beamSlope, beamVolume } from '../beam/geometry.ts';
 import { profileArea, profileLabel } from '../beam/profile.ts';
@@ -43,6 +44,7 @@ export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unkn
           typeId: b.typeId,
           typeName: sec.type?.name ?? '',
           mark: sec.type?.mark ?? '',
+          position: beamPosition(m, b.id),
           width: sec.width,
           height: sec.height,
           material: (sec.type && m.materials[sec.type.materialId]?.name) ?? '',

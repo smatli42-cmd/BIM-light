@@ -117,6 +117,25 @@ export const DRAWING_PARTS: readonly DrawingPart[] = [
     study: false,
     project: true,
   },
+  // Výkres krovu (S4d, česká praxe – půdorys krovu a příčná vazba s pozicemi prvků; beam/tags.ts).
+  {
+    key: 'beam.tag',
+    group: 'Krov',
+    label: 'Značka prvku krovu (číslo pozice)',
+    description:
+      'Půdorys a řez: kroužek s číslem pozice prvku krovu (stejné číslo jako v Kusovníku krovu); u sloupku ' +
+      'v půdorysu vedle s odkazovou čarou. Zapíná ho výkres Půdorys krovu (roofFrame.drawings).',
+    study: false,
+    project: false,
+  },
+  {
+    key: 'beam.label',
+    group: 'Krov',
+    label: 'Popis prvku krovu (název a průřez)',
+    description: 'Půdorys a řez: podél prvku název a průřez, např. „krokev 100/160“.',
+    study: false,
+    project: false,
+  },
 ];
 
 export const DRAWING_PART_KEYS = DRAWING_PARTS.map((p) => p.key);

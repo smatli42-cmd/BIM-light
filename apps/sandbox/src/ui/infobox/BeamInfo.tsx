@@ -1,7 +1,15 @@
 // Info box vybraných trámů (S4a): role, typ, body osy (jen u jednoho trámu: x, y a výška nad podlažím),
 // délka a sklon jen ke čtení, natočení, zarovnání osy, stav, vazba na generátor (zámek ruční úpravy,
 // základ 16), parametry pásku / kleštiny (BeamMemberInfo), kopie v rozteči (vazby krovu) a smazání. Vše přes příkazy beam.* (stejně jako AI).
-import { beamLength, beamSlope, findBeam, type Beam, type BeamPoint, type Status } from '@bim-light/core';
+import {
+  beamLength,
+  beamPosition,
+  beamSlope,
+  findBeam,
+  type Beam,
+  type BeamPoint,
+  type Status,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
@@ -109,6 +117,13 @@ function Props({ s, beams, update }: { s: Session; beams: Beam[]; update: Update
         options={typeOptions(s.model)}
         on={(typeId) => typeId && update({ typeId })}
       />
+      {beams.length === 1 && beams[0] && (
+        <Row
+          label="Pozice (Kusovník krovu)"
+          testid="beam-position"
+          value={String(beamPosition(s.model, beams[0].id))}
+        />
+      )}
       <button data-testid="beam-types" onClick={() => openTypeEditor(s, beams[0]?.typeId)}>
         Upravit v editoru typů…
       </button>

@@ -2,6 +2,7 @@
 // a výkaz desek (D4).
 // Jsou to obyčejná data – uživatel (i AI) je upraví, smaže nebo přidá další stejným mechanismem.
 import { DEFAULT_FILTER, type ScheduleDef } from './types.ts';
+import { CUT_LIST_SCHEDULE, TIMBER_SECTIONS_SCHEDULE } from './cut-list.ts';
 
 /** Výkaz desek (D4): po typech se součty ploch, obvodu a objemu. */
 export const SLABS_SCHEDULE: ScheduleDef = {
@@ -137,6 +138,8 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   COVERINGS_SCHEDULE,
   TILES_SCHEDULE,
   BEAMS_SCHEDULE,
+  CUT_LIST_SCHEDULE,
+  TIMBER_SECTIONS_SCHEDULE,
   WINDOWS_SCHEDULE,
 ];
 

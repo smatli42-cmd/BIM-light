@@ -6,6 +6,29 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
+### S4d – výstupy pro tesaře: pozice, kusovník, půdorys krovu, příčná vazba, 2026-11-30 (scéna `?ukazka=krov-kusovnik`, výkresy i v `dum`)
+
+**Průzkum:** VUT FAST BH05 – výkres krovu 1:50 (půdorys, příčný a podélný řez, výpis prvků); české výkresy
+krovů – pozice prvku číslem v kroužku, stejné číslo ve výpisu řeziva; Revit Structural Framing Schedule
+(seskupení po Mark, Count, Cut Length, Volume) a Beam Tag; Archicad ID prvku a výkaz prvků.
+- **Pozice** (`beam/positions.ts`): skupina = role + typ + délka řeziva na 10 mm + stav, číslo 1… v pořadí
+  rolí (pozednice, vaznice, sloupek, hambalek, krokev, nároží, úžlabí, výměna, kleština, pásek, vzpěra), průřezu
+  a délky od nejdelší; počítá se z modelu (pamatuje se pro stav modelu). `beam.list` vrací `position`, info box
+  trámu řádek Pozice.
+- **Výkazy** (`schedule/cut-list.ts`, základ 8): **Kusovník krovu** (po pozicích: prvek, průřez, délka kusu,
+  počet, délka, objem m³, materiál, stav) a **Řezivo po průřezech** (počet, délka, objem); zdroj trámů má
+  pole `position` a `pieceLength`. **Migrace 57 → 58** doplní oba výkazy do projektu.
+- **Značky a popisy** (`beam/tags.ts`, `beam/section-tags.ts`): kroužek s číslem pozice na středu prvku
+  (u sloupku v půdorysu vedle s odkazovou čarou) a popis „krokev 100/160“ podél prvku, velikost na papíře,
+  pero a barva z funkce grafiky; stejná pozice na stejném místě jen jednou. Položky stylu `beam.tag`
+  a `beam.label` (skupina Krov), výchozí vypnuté.
+- **Výkresy krovu** – příkaz `roofFrame.drawings` (info box střechy → Krov → Výkresy krovu): pohled Půdorys
+  krovu (1:50, rovina řezu 300 nad nejvyšším bodem krovu, značky a popisy zapnuté) a řez Příčná vazba první
+  plnou vazbou (1:50, hloubka 800, značky, kóty os pozednic a sloupků pod podlahou, výškové kóty horních
+  líců pozednice, vaznice a hambalku); jedno Undo.
+- Testy `roof-frame/drawings.test.ts`, `schedule/cut-list.test.ts`, `samples/krov-kusovnik-sample.test.ts`,
+  AI `ai/scenario-s4d.test.ts`, e2e `krov-kusovnik.spec.ts`; nápověda Krov › Výstupy pro tesaře.
+
 ### S4c – plné vazby: ležatá stolice, stávající krov podle zaměření, 2026-11-30 (scény `?ukazka=krov-vazby`, `?ukazka=krov-lezata`)
 
 **Průzkum:** VUT FAST (BH05) – výkres krovu 1:50 = půdorys, příčný a podélný řez a výpis prvků; ČVUT FA
@@ -142,6 +165,13 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 
 ## Rozhodl Code (k potvrzení)
 
+- **S4d (2026-11-30):** pozice = čísla 1, 2, 3… (česká praxe), ne kódy podle role (K1, P1); počítají se
+  automaticky, ruční přepsání zatím ne (Revit Mark ručně jde – otevřené). Stejná pozice = stejná role, typ,
+  délka řeziva na 10 mm a stav (stávající a nové prvky mají různé pozice); varianty se nečíslují. Kusovník
+  počítá všechny stavy, pro objednávku řeziva filtr na nové. Značky a popisy jsou ve výchozích stylech vypnuté
+  (jinak by zahltily běžné půdorysy), výkresy krovu je zapínají místní úpravou pohledu / řezu. Příčná vazba
+  vede první plnou vazbou (bez plných vazeb středem hřebene); podélný řez krovem zatím ne.
+
 - **S4c (2026-11-30):** ležatá stolice stojí šikmými sloupky na podlaze (stropu) podkroví – vazný trám pod
   nimi se negeneruje (strop je deska); ležatá vaznice je obdélník nenatočený (tesařsky bývá natočená / pětiboká).
   Rozpěra má roli hambalek (vodorovný trám mezi hlavami – ve výkazu „Hambalek“). Pásky ležaté stolice jen
@@ -212,7 +242,7 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
    - ~~S4c – plné vazby~~ hotovo 2026-11-30 (ležatá stolice, stávající krov: posun vazby a zámek). Původně: v záložce Vaznice středové vaznice (výška k podlaží), sloupky, pásky (do Y /
      k vaznici) v plných vazbách po zadané rozteči (kleštiny už generuje S4b – v plných vazbách jen u sloupků) – pro novou i **stávající** soustavu (vygenerovat podle typu stolice, posunout
      na zaměření, zamknout); stojatá / ležatá stolice, vzpěry.
-   - **S4d – výstupy:** kusovník pro tesaře s označením prvků (značka v půdorysu krovu, délka, počet, objem
+   - ~~S4d – výstupy~~ hotovo 2026-11-30. Původně: kusovník pro tesaře s označením prvků (značka v půdorysu krovu, délka, počet, objem
      m³ po průřezech), výkres půdorys krovu (popisy prvků), příčná vazba (řez s kótami a popisy).
    - **Hned po krovu – vikýř** (sekce 15): pultový vikýř uživatelova projektu (čelní stěna, bočnice,
      pultová střecha, napojení na hlavní střechu, otvor v hlavní střeše, výměny v krovu); vyžaduje okna

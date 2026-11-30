@@ -59,7 +59,8 @@ describe('hlášení uživatele / skladba podlahy v řezu bez děr a překryvů'
         );
         for (const w of walls) {
           const u = (w.u0 + w.u1) / 2;
-          if (!slabRows.some((r) => r.u0 < u && r.u1 > u)) continue;
+          // Nad otvorem ve stropě (schodiště) podlaha není – rozhodují kusy desky, ne její celý rozsah.
+          if (!at(slabRows, u).length) continue;
           const ws = at(walls, u);
           const fs = at(floors, u);
           const id = [
