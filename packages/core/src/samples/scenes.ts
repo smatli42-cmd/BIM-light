@@ -28,8 +28,10 @@ import { SECTION_SLAB_TYPE_SCENES } from './scenes-rezy-desky.ts';
 import { WINDOWS_SCENE } from './scenes-okna.ts';
 import { UI_NOTES_SCENE } from './scenes-ui.ts';
 import { WINDOWS_ARC_SCENE } from './scenes-okna-oblouk.ts';
+import { WINDOWS_OPENING_SCENE } from './scenes-okna-otevirani.ts';
 
 export const SCENES: readonly Sample[] = [
+  WINDOWS_OPENING_SCENE,
   WINDOWS_ARC_SCENE,
   KROV_PASEK_VYSKA,
   UI_NOTES_SCENE,

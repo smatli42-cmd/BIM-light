@@ -34,6 +34,7 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
       detail: detailOf(d, view),
       overrideCombinationId: view.local.overrideCombinationId ?? style.overrideCombinationId,
       categoryGraphics: { ...style.categoryGraphics, ...view.local.categoryGraphics },
+      ...(style.parts || view.local.parts ? { parts: { ...style.parts, ...view.local.parts } } : {}),
     };
     const display = {
       ...d,

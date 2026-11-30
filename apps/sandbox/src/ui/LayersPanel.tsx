@@ -1,5 +1,5 @@
 // Panel Vrstvy (katalog pohledů: úroveň 2, podle arditu): kombinace vrstev stylu, oko (viditelná)
-// a zámek (nejde vybrat ani upravit) u každé vrstvy, „Uložit jako styl…“ a × (zruší místní úpravy).
+// a zámek (nejde vybrat ani upravit) u každé vrstvy, co je vidět (podprvky kresby: okna a dveře…), „Uložit jako styl…“ a × (zruší místní úpravy).
 // Modelové prvky spadají do vrstvy podle kategorie; anotace (kóty) do skupiny anotací.
 // Řídí okno, ve kterém se pracuje (jako Archicad / Revit): je-li aktivní 3D okno, mění vrstvy 3D pohledu
 // (view3d.setLayerState), jinak aktivní půdorys (view.setLayerState).
@@ -14,6 +14,7 @@ import {
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
+import { DrawingParts } from './DrawingParts.tsx';
 
 /** Pohled, který panel řídí, a příkazy pro něj. */
 interface Target {
@@ -120,6 +121,7 @@ export function LayersPanel({ s }: { s: Session }) {
           <LayerRow key={l.id} s={s} t={t} layer={l} />
         ))}
       </ul>
+      {!t.is3d && <DrawingParts s={s} view={s.view} />}
       {!t.is3d && <SaveStyle s={s} name0={style.name} />}
     </section>
   );

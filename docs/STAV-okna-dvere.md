@@ -117,6 +117,17 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   Vnější parapet“ (jen u oblouku). Jeden obrys v jádře (`window/sill.ts`) pro půdorys, 3D, pohled i IFC
   (IFC bere tělesa z jádra). Bez migrace (chybí = podle stěny). Nápověda `docs/napoveda/prvky/okna-dvere.md`.
 
+- **Směr otevírání a kování v pohledech, kování v půdorysu, řízené stylem** (pokyn uživatele 2026-11-30):
+  podprvky kresby jsou data – katalog `style/parts.ts` (oblouk dveří a kování v půdorysu, směr otevírání
+  a kování v pohledu, parapety, popis okna), styl je má v `parts`, pohled i řez je může místně upravit
+  (`local.parts` = „upraveno“, Uložit jako styl je převezme). Pohled / fasáda / řez: značka otevírání ČSN
+  (plně k pozorovateli, čárkovaně od něj, ve Studii jen hlavní směr) a kování ve 3 podrobnostech
+  (`window/view-marks.ts`, se zakrytím jako pohledové hrany); půdorys: kování u křídla
+  (`window/plan-hardware.ts`). Příkazy `style.create`, `style.setParts`, `view.setParts`, dotaz `style.parts`
+  (katalog s popisem a stavem pro AI), panel Vrstvy → „Okna a dveře“ (generovaný z katalogu). AI scénář
+  `ai/scenario-style-parts.test.ts`, scéna `okna-otevirani`, nápověda Okna a dveře. Další prvky (stěny,
+  desky, krov…) se přidají řádkem do katalogu.
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,
@@ -125,7 +136,7 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 3. Mřížka a závěsy se ukládají při pohledu ze strany otvírání (zevnitř); levé / pravé podle ČSN EN 12519.
 4. Výchozí strana otvírání = líc blíž ke středu stěn podlaží (u obvodové stěny dovnitř).
 5. Popis okna v půdorysu se kreslí od střední podrobnosti (Studie = hrubá bez popisu, Projekt = s popisem);
-   samostatný vypínač ve stylu zatím není.
+   vypínač je položka stylu „Popis okna a dveří“ (`window.label`, 2026-11-30).
 6. Šikmé a zalomené nadpraží a oblouk se v řezu vyřezávají schodovitě po pásech; ve 3D hladce (opsaný
    obdélník + výplně koutů, 2026-11-30); půdorys je přesný. Šikmé ostění nahoře se ve 3D dál dělí na 4 pásy.
 7. Parapety se zapouštějí 20 mm do ostění na každé straně a leží na spodním ostění (spodek = dno otvoru):
@@ -136,7 +147,8 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 10. Editor okna je velké okno přes pracovní plochu (ne skutečný režim výkresu); Ctrl+Z v něm vrací změny typu.
 11. Rozdělit pole sloupkem: nové pole má závěsy na druhé straně (dvoukřídlé okno), příčkou stejné.
 12. Ukázkový dům nemá podkroví (2.NP je nástavba pod valbovou střechou) – francouzské okno je ve 2.NP.
-13. Kování se v půdorysu nekreslí (praxe ČSN 01 3420, Revit, Archicad); ve 3D jen v jemné podrobnosti.
+13. Kování v půdorysu a v pohledu je položka stylu (pokyn uživatele 2026-11-30): Studie ne, Projekt ano;
+    ve 3D dál jen v jemné podrobnosti.
 14. Strana kliky se neukládá, je vždy proti závěsům; výchozí kování podle šablony (vchodové: madlo, štít,
     vložka FAB, 3 závěsy, samozavírač; vnitřní: klika–klika, rozeta, obyčejný zámek; OS okna: okenní klika
     s mikroventilací). Knihovna výrobků kování a vlastnost kování v IFC později.
@@ -149,6 +161,14 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
     stěně ohýbají s ní, přesah před líc je všude stejný); rovný je volba instance. Zadní hrana oblouku se
     posune pod rám o průhyb oblouku, aby mezi rovným rámem a parapetem nebyla mezera. Tvar je údaj instance
     (ne typu) – stejný typ okna může být v rovné i obloukové stěně.
+18. Co je vidět (podprvky kresby): chybí-li položka ve stylu, platí výchozí podle podrobnosti (hrubá =
+    Studie, střední / jemná = Projekt) – starší projekty a balíčky kreslí beze změny, migrace není potřeba.
+    Studie: oblouk dveří ano, směr otevírání jen hlavní (otevíravě-sklopné jen otevíravé – Archicad
+    „zjednodušené“), kování, parapety a popis ne. Projekt: vše. Kování v pohledu jen ze strany, kde je
+    (okenní klika jen ze strany otvírání; dveře klika–klika z obou stran, koule / madlo vně).
+19. Značka otevírání (ČSN 01 3420): čárkovaně při otvírání od pozorovatele (zvenku u oken dovnitř), plně
+    k němu; posuvné vždy plnou šipkou. Hrubá podrobnost kování = jen páka, střední + rozeta / štít, jemná
+    + zámek (u kování se zámkem).
 
 ## Další krok (čeká na uživatele)
 

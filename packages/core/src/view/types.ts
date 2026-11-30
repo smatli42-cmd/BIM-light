@@ -11,6 +11,8 @@ export interface ViewLocalOverrides {
   readonly overrideCombinationId?: Id;
   /** Úprava grafiky podle kategorie (patro 4). */
   readonly categoryGraphics?: CategoryGraphics;
+  /** Úprava podprvků kresby (style/parts.ts: kování, směr otevírání…). */
+  readonly parts?: Readonly<Record<string, boolean>>;
 }
 
 /** Co z pohledu potřebuje funkce grafiky (půdorys i 3D pohled): styl, místní úpravy, fáze, přepisy. */

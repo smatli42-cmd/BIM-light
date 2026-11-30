@@ -94,6 +94,7 @@ export const STYLE_SCHEMA: JsonSchema = {
     labels: { type: 'object' },
     roomStamp: { type: 'array', items: str },
     tileJoints: { type: 'boolean' },
+    parts: { type: 'object', description: 'podprvky kresby: klíč položky → vidět (style/parts.ts)' },
     defaultScale: { type: 'number', exclusiveMinimum: 0 },
     hatchScale: { type: 'number', minimum: 0.5, maximum: 3, description: 'měřítko šraf' },
     defaultAnnotationLayerId: str,

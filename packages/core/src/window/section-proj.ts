@@ -10,6 +10,8 @@ import { toFrame, type SectionFrame } from '../section/frame.ts';
 import { frameInner, frameOuter, openingShape, sashInner, shapedGrid, viewedType } from './outline.ts';
 import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { sillOutlines } from './sill.ts';
+import type { Detail } from '../style/types.ts';
+import { viewMarks, type ViewMark } from './view-marks.ts';
 
 /** Převod roviny okna (x, z) v hloubce v do výkresu (u, z); null = okno není natočené k pohledu. */
 function mapper(p: FillPlace, f: SectionFrame, v: number): ((q: Vec2) => Vec2) | null {
@@ -31,7 +33,19 @@ export interface FillElevation {
   /** Hloubka líce rámu od roviny řezu (mm). */
   readonly depth: number;
   readonly shapes: readonly PlanePolygon[];
+  /** Značky otevírání a kování v (u, z) výkresu (window/view-marks.ts). */
+  readonly marks: readonly ViewMark[];
 }
+
+/** Co se u okna v pohledu kreslí (podprvky kresby stylu, style/parts.ts). */
+export interface FillViewOptions {
+  readonly opening: boolean;
+  readonly hardware: boolean;
+  readonly sills: boolean;
+  readonly detail: Detail;
+}
+
+const ALL: FillViewOptions = { opening: true, hardware: true, sills: true, detail: 'medium' };
 
 const polys = (rings: readonly Vec2[][]): PlanePolygon[] =>
   rings.filter((r) => r.length >= 3).flatMap((r) => planePolygon(r));
@@ -53,8 +67,13 @@ function sillRings(p: FillPlace, f: SectionFrame, outside: boolean): Vec2[][] {
     });
 }
 
-/** Pohledové plochy okna: rám, sloupky, křídla a sklo. */
-export function fillElevation(model: Model, o: Opening, f: SectionFrame): FillElevation | null {
+/** Pohledové plochy okna: rám, sloupky, křídla a sklo; k tomu parapet, značky otevírání a kování podle stylu. */
+export function fillElevation(
+  model: Model,
+  o: Opening,
+  f: SectionFrame,
+  opt: FillViewOptions = ALL,
+): FillElevation | null {
   const p = fillPlace(model, o);
   const part = f.parts[0];
   if (!p || !part) return null;
@@ -72,6 +91,8 @@ export function fillElevation(model: Model, o: Opening, f: SectionFrame): FillEl
     if (hasSash(sp.panel.op) && p.type.frame.sash > 0 && sp.panel.fill !== 'solid')
       rings.push(sp.polygon, sashInner(sp.polygon, p.type.frame.sash));
     else rings.push(sp.polygon);
-  const sills = sillRings(p, f, near.v === p.frameDepth);
-  return { depth: near.d, shapes: polys([...rings.map((r) => r.map(map)), ...sills]) };
+  const outside = near.v === p.frameDepth;
+  const sills = opt.sills ? sillRings(p, f, outside) : [];
+  const marks = viewMarks(p, { ...opt, outside }).map((k) => ({ ...k, points: k.points.map(map) }));
+  return { depth: near.d, shapes: polys([...rings.map((r) => r.map(map)), ...sills]), marks };
 }

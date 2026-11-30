@@ -1,5 +1,6 @@
 // Všechny příkazy jádra v jednom registru (základ 15a). Nový příkaz = nový soubor + řádek zde.
 import { dimensionCreate } from './dimension/create.ts';
+import { STYLE_PART_COMMANDS } from './view/parts.ts';
 import {
   dimensionDelete,
   dimensionSetAlignGroup,
@@ -198,6 +199,7 @@ export const CORE_COMMANDS = [
   viewSetCutPlane,
   elementSetGraphicOverride,
   styleSaveFromView,
+  ...STYLE_PART_COMMANDS,
   styleSetHatchScale,
   styleSetWallDrawing,
   viewSetPhaseFilter,

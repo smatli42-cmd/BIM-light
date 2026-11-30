@@ -17,15 +17,14 @@ import { drawCutLines, type CutLineItem, type CutLinePiece } from '../wall/cut-l
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { slabCut, wallCut, type CutPiece } from './cut.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
-import { openingFacts } from '../opening/draw.ts';
-import { fillElevation } from '../window/section-proj.ts';
+import { drawMarks, fillItems, type ProjItem } from './draw-fills.ts';
 import { drawLevels } from './levels.ts';
 import { drawLevelDims } from '../level-dim/draw.ts';
 import { drawSectionDims } from '../section-dim/draw.ts';
 import { drawCompositionTags } from '../composition-tag/draw.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { ringsOf, simplePieces } from './pieces.ts';
-import { slabProjection, wallProjection, type Projected } from './projection.ts';
+import { slabProjection, wallProjection } from './projection.ts';
 import { sectionLimits, type Section } from './types.ts';
 import type { Element } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
@@ -37,10 +36,6 @@ interface CutItem {
   readonly elementId: Id;
   readonly g: ResolvedEffect;
   readonly pieces: readonly CutPiece[];
-}
-
-interface ProjItem extends Projected {
-  readonly g: ResolvedEffect;
 }
 
 function lookup(model: Model, s: Section): DrawLookup {
@@ -130,6 +125,7 @@ function drawProjection(items: readonly ProjItem[], cut: readonly CutItem[]): Pr
             source: { elementId: p.elementId, role: 'pohledová hrana' },
           });
       });
+    out.push(...drawMarks(p, occ, stroke));
   }
   return out;
 }
@@ -156,22 +152,6 @@ function farGraphics(model: Model, s: Section) {
     if (farClip === null || !effect || depth < farClip) return null;
     return resolveGraphics(model.display, s, { ...elementFacts(model, el), zoneEffect: effect }).effect;
   };
-}
-
-/** Okna a dveře ve zobrazených stěnách jako pohledové plochy (rám, křídla, sklo). */
-function fillItems(
-  m: Model,
-  s: Section,
-  walls: readonly { wall: { id: Id } }[],
-  f: SectionFrame,
-): ProjItem[] {
-  const ids = new Set(walls.map((w) => w.wall.id));
-  return Object.values(m.openings).flatMap((o) => {
-    if (!o.fill || !ids.has(o.hostId)) return [];
-    const g = resolveGraphics(m.display, s, openingFacts(o)).effect;
-    const e = g.visible ? fillElevation(m, o, f) : null;
-    return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, g }] : [];
-  });
 }
 
 /** Konstrukce proříznuté rovinou řezu. */

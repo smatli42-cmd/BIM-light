@@ -1,0 +1,133 @@
+// Značky okna / dveří v pohledu, fasádě a pohledové části řezu (pokyn uživatele 2026-11-30, ČSN 01 3420):
+// směr otevírání (trojúhelník vrcholem k závěsům, sklopné vrcholem dolů, posuvné šipka; plně při otvírání
+// k pozorovateli, čárkovaně od něj) a kování (klika, madlo, koule) ve třech podrobnostech. Souřadnice
+// v rovině okna (x, z nad spodkem otvoru); převod do výkresu a pera dělá volající. Kování jen na straně,
+// kde je (okenní klika jen ze strany otvírání).
+import type { Vec2 } from '../geometry/index.ts';
+import { hasSash, slides, turnsSideways } from '../panel-grid/types.ts';
+import type { Detail } from '../style/types.ts';
+import { operationSymbol } from './elevation.ts';
+import { sashInner, shapedGrid, viewedType, type ShapedPanel } from './outline.ts';
+import type { FillPlace } from './place.ts';
+
+export interface ViewMark {
+  readonly role: 'otvírání' | 'kování';
+  readonly points: readonly Vec2[];
+  readonly closed: boolean;
+  /** Čárkovaně (otvírání od pozorovatele). */
+  readonly dashed: boolean;
+}
+
+export interface ViewMarkOptions {
+  /** Pozorovatel stojí na straně bez otvírání (zvenku). */
+  readonly outside: boolean;
+  readonly opening: boolean;
+  readonly hardware: boolean;
+  readonly detail: Detail;
+}
+
+const rect = (x0: number, z0: number, x1: number, z1: number): Vec2[] => [
+  { x: x0, y: z0 },
+  { x: x1, y: z0 },
+  { x: x1, y: z1 },
+  { x: x0, y: z1 },
+];
+
+const circle = (x: number, z: number, r: number): Vec2[] =>
+  Array.from({ length: 12 }, (_, i) => ({
+    x: x + r * Math.cos((i * Math.PI) / 6),
+    y: z + r * Math.sin((i * Math.PI) / 6),
+  }));
+
+/** Poloha kliky pole (strana proti závěsům, výška podle kování) – jako ve 3D (hardware-solids). */
+export function handleAt(p: FillPlace, sp: ShapedPanel): { x: number; z: number; toHinge: 1 | -1 } {
+  const r = sp.rect;
+  const solid = sp.panel.fill === 'solid';
+  const inset = p.type.frame.sash > 0 && !solid ? p.type.frame.sash / 2 : 70;
+  const h = p.type.hardware.handleHeight;
+  return {
+    x: sp.panel.hinge === 'left' ? r.x1 - inset : r.x0 + inset,
+    z: Math.min(r.z1 - 80, Math.max(r.z0 + 80, h > 0 ? h : (r.z0 + r.z1) / 2)),
+    toHinge: sp.panel.hinge === 'left' ? -1 : 1,
+  };
+}
+
+const mark = (points: Vec2[], closed = false): ViewMark => ({
+  role: 'kování',
+  points,
+  closed,
+  dashed: false,
+});
+
+/** Klika: hrubá = jen páka, střední = + rozeta / štít, jemná = + zámek (u dveří). */
+function lever(
+  p: FillPlace,
+  x: number,
+  z: number,
+  toHinge: number,
+  down: boolean,
+  detail: Detail,
+): ViewMark[] {
+  const out = [
+    mark(
+      down
+        ? [
+            { x, y: z },
+            { x, y: z - 130 },
+          ]
+        : [
+            { x, y: z },
+            { x: x + toHinge * 130, y: z },
+          ],
+    ),
+  ];
+  if (detail === 'coarse') return out;
+  const plate = p.type.hardware.rosette === 'plate' ? 110 : 30;
+  if (p.type.hardware.rosette !== 'none')
+    out.push(mark(rect(x - 22, z - 25 - (plate - 30), x + 22, z + 25), true));
+  if (detail === 'fine' && p.type.hardware.lock !== 'none')
+    out.push(mark(circle(x, z - 90 - (plate - 30), 9), true));
+  return out;
+}
+
+function panelHardware(p: FillPlace, sp: ShapedPanel, o: ViewMarkOptions): ViewMark[] {
+  const h = p.type.hardware.handle;
+  if (h === 'none' || !(turnsSideways(sp.panel.op) || slides(sp.panel.op))) return [];
+  const { x, z, toHinge } = handleAt(p, sp);
+  const door = p.type.kind === 'door';
+  switch (h) {
+    case 'window':
+      return o.outside ? [] : lever(p, x, z, toHinge, true, o.detail);
+    case 'lever':
+      return lever(p, x, z, toHinge, false, o.detail);
+    case 'knob':
+      return o.outside ? [mark(circle(x, z, 28), true)] : lever(p, x, z, toHinge, false, o.detail);
+    case 'pull':
+      return o.outside && door
+        ? [mark(rect(x - 15, z - 400, x + 15, z + 400), true)]
+        : lever(p, x, z, toHinge, false, o.detail);
+    case 'slide':
+      return o.outside ? [] : [mark(rect(x - 15, z - 200, x + 15, z + 200), true)];
+    default:
+      return o.outside ? [] : [mark(rect(x - 15, z - 60, x + 15, z + 60), true)];
+  }
+}
+
+/** Značky otevírání a kování okna v pohledu. */
+export function viewMarks(p: FillPlace, o: ViewMarkOptions): ViewMark[] {
+  const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
+  const out: ViewMark[] = [];
+  for (const sp of shapedGrid(v).panels) {
+    if (o.opening && hasSash(sp.panel.op)) {
+      const sash = p.type.frame.sash > 0 && sp.panel.fill !== 'solid';
+      const inner = sash ? sashInner(sp.polygon, p.type.frame.sash) : sp.polygon;
+      const sym = operationSymbol(sp.panel, inner);
+      // Studie: jen hlavní směr (otevíravě-sklopné jen otevíravé).
+      const shown = o.detail === 'coarse' ? sym.slice(0, slides(sp.panel.op) ? sym.length : 1) : sym;
+      const dashed = o.outside && !slides(sp.panel.op);
+      for (const l of shown) out.push({ role: 'otvírání', points: l.points, closed: false, dashed });
+    }
+    if (o.hardware) out.push(...panelHardware(p, sp, o));
+  }
+  return out;
+}

@@ -175,3 +175,21 @@
   font-size: 1.3rem;
   margin: 0;
 }
+
+/* Co je v pohledu vidět – podprvky kresby (DrawingParts.tsx). */
+.drawing-parts fieldset {
+  border: 1px solid var(--line, #ddd);
+  border-radius: 6px;
+  margin: 0.6rem 0;
+  padding: 0.3rem 0.6rem 0.5rem;
+}
+.drawing-parts legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+.drawing-parts label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.15rem 0;
+}

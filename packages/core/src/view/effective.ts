@@ -40,7 +40,8 @@ export function isViewModified(view: GraphicView): boolean {
     Object.keys(l.layerStates ?? {}).length > 0 ||
     l.detail !== undefined ||
     l.overrideCombinationId !== undefined ||
-    Object.keys(l.categoryGraphics ?? {}).length > 0
+    Object.keys(l.categoryGraphics ?? {}).length > 0 ||
+    Object.keys(l.parts ?? {}).length > 0
   );
 }
 

@@ -159,6 +159,11 @@ export interface Style {
   readonly levelMarkFilled?: boolean;
   /** Kóta terénu v půdorysu: popisky rostlého / upraveného terénu a co se zobrazí; chybí = RT, UT, obojí. */
   readonly terrainLabels?: TerrainLabels;
+  /**
+   * Podprvky kresby – co z prvků je vidět (style/parts.ts: směr otevírání, kování, parapety, popis…);
+   * chybí položka = výchozí podle podrobnosti.
+   */
+  readonly parts?: Readonly<Record<string, boolean>>;
   readonly defaultScale: number;
   /** Měřítko šraf: násobí všechny rozměry šraf (0,5–3, výchozí 1). Mění velikost, ne tvar. */
   readonly hatchScale: number;

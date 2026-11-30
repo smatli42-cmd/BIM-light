@@ -52,6 +52,21 @@ test.describe('katalog-pohledy / krok 4: zobrazení v sandboxu', () => {
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie');
   });
 
+  test('pokyn uživatele 2026-11-30: panel Vrstvy – co je vidět u oken a dveří, změna = upraveno, × zruší', async ({
+    page,
+  }) => {
+    await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
+    await page.getByTestId('tab-layers').click();
+    const hw = page.getByTestId('part-window.planHardware');
+    await expect(hw).not.toBeChecked();
+    await hw.check();
+    await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
+    const view = Object.values((await model(page)).views)[0]!;
+    expect(view.local.parts).toEqual({ 'window.planHardware': true });
+    await page.getByTestId('style-reset').click();
+    await expect(hw).not.toBeChecked();
+  });
+
   test('zamčená vrstva nejde vybrat', async ({ page }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await page.getByTestId('tab-layers').click();

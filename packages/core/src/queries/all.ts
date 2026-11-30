@@ -12,6 +12,7 @@ import { openingList } from './openings.ts';
 import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
 import { projectInfo } from './project.ts';
 import { viewInfo } from './views.ts';
+import { styleParts } from './style-parts.ts';
 import { viewTemporary } from './temporary.ts';
 import { viewHidden } from './hidden.ts';
 import { wallGet, wallList } from './walls.ts';
@@ -103,6 +104,7 @@ export const CORE_QUERIES = [
   materialList,
   materialPriorities,
   viewInfo,
+  styleParts,
   wallTypeList,
   wallTypeLibrary,
   elementFind,
