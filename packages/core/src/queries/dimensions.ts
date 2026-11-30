@@ -2,17 +2,35 @@
 import { S } from '../commands/schema.ts';
 import { measureDimension } from '../dimension/measure.ts';
 import { defineQuery } from './types.ts';
+import {
+  dimensionOpening,
+  openingDimBelow,
+  openingDimOptions,
+  type OpeningDimOptions,
+} from '../dimension/opening-text.ts';
+import type { Dimension } from '../dimension/types.ts';
+import type { Model } from '../model/types.ts';
+import { styleOfView } from '../view/effective.ts';
 
-export const dimensionList = defineQuery<{ storeyId?: string }, unknown>({
+function openingFields(m: Model, d: Dimension, opts: OpeningDimOptions) {
+  const o = dimensionOpening(m, d);
+  return o ? { openingId: o.id, below: openingDimBelow(m, d, measureDimension(m, d), opts) } : {};
+}
+
+export const dimensionList = defineQuery<{ storeyId?: string; viewId?: string }, unknown>({
   name: 'dimension.list',
   label: 'Seznam kót',
   description:
     'Vrátí kóty (volitelně jen jednoho podlaží): id, druh (linear = vzdálenost rovnoběžných líců / čel, ' +
     'length = délka líce, angular = úhel), odkazy na stěny a líce, skutečnou hodnotu z modelu ' +
-    '(mm nebo stupně, zaokrouhleno na 0,1), zámek a zamčenou hodnotu, přepsaný text a skupinu anotací.',
+    '(mm nebo stupně, zaokrouhleno na 0,1), zámek a zamčenou hodnotu, přepsaný text a skupinu anotací. ' +
+    'U kóty šířky okna / dveří openingId a below = řádky pod kótovací čarou (výška otvoru, parapet ' +
+    '„P 900“, průchod dveří – ČSN 01 3420) podle stylu pohledu viewId (bez něj všechny).',
   group: 'Kóta',
-  params: S.object({ storeyId: S.id }, []),
+  params: S.object({ storeyId: S.id, viewId: S.id }, []),
   run(m, p) {
+    const view = p.viewId ? m.views[p.viewId] : undefined;
+    const opts = openingDimOptions(view && styleOfView(m.display, view));
     return Object.values(m.dimensions)
       .filter((d) => !p.storeyId || d.storeyId === p.storeyId)
       .map((d) => ({
@@ -26,6 +44,7 @@ export const dimensionList = defineQuery<{ storeyId?: string }, unknown>({
         lockedValue: d.locked ? d.value : undefined,
         text: d.textOverride,
         annotationLayerId: d.annotationLayerId,
+        ...openingFields(m, d, opts),
       }));
   },
 });

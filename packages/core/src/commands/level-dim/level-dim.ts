@@ -9,6 +9,7 @@ import { SECTION_LAYER } from '../../style/presets/defaults.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { sectionOf } from '../section/section.ts';
+import { storedAt } from '../../level-dim/opening.ts';
 
 export const REF: JsonSchema = {
   oneOf: [
@@ -22,11 +23,20 @@ export const REF: JsonSchema = {
       ['kind', 'elementId', 'edge'],
     ),
     S.object({ kind: { type: 'string', enum: ['terrain'] }, z: S.number('mm k ±0,000') }, ['kind', 'z']),
+    S.object(
+      {
+        kind: { type: 'string', enum: ['opening'] },
+        openingId: S.id,
+        edge: S.enumOf(['sill', 'head'], 'parapet / nadpraží'),
+      },
+      ['kind', 'openingId', 'edge'],
+    ),
   ],
   description:
     'na co kóta ukazuje: { kind: "storey", storeyId } = úroveň podlaží, { kind: "edge", elementId, edge: ' +
     '"top" | "bottom" } = horní / spodní hrana stěny nebo desky (dotaz levelDim.targets), { kind: ' +
-    '"terrain", z } = terén zadaný číslem (mm k ±0,000; plný trojúhelník)',
+    '"terrain", z } = terén zadaný číslem (mm k ±0,000; plný trojúhelník), { kind: "opening", openingId, ' +
+    'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem)',
 };
 
 export const levelDimOf = (m: Model, id: Id): LevelDimension =>
@@ -81,7 +91,7 @@ export const levelDimCreate = defineCommand<Fields & { sectionId: Id; ref: Level
       id: ctx.newId(),
       sectionId: p.sectionId,
       ref: p.ref,
-      at: p.at,
+      at: storedAt(model, sectionOf(model, p.sectionId), p.ref, p.at),
       below: p.below ?? false,
       absolute: p.absolute ?? false,
       // Jako délková kóta v řezu: skupina Řezy a pohledy (rozhodnutí uživatele 2026-11-28).
@@ -103,7 +113,8 @@ export const levelDimMove = defineCommand<{ levelDimId: Id; at: number; below?: 
   ]),
   run(model, p) {
     const d = unlocked(model, p.levelDimId);
-    return { model: put(model, { ...d, at: p.at, below: p.below ?? d.below }) };
+    const at = storedAt(model, sectionOf(model, d.sectionId), d.ref, p.at);
+    return { model: put(model, { ...d, at, below: p.below ?? d.below }) };
   },
 });
 

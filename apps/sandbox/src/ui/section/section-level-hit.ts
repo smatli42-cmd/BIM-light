@@ -17,7 +17,7 @@ export function levelDimAt(
     if (!sym) continue;
     const z1 = sym.z + (d.below ? -1 : 1) * h * 3;
     const inZ = p.y >= Math.min(sym.z, z1) - v.px(3) && p.y <= Math.max(sym.z, z1) + v.px(3);
-    if (inZ && Math.abs(p.x - d.at) <= h * LEVEL_ARM + v.px(3)) return { id: d.id, z: sym.z, at: d.at };
+    if (inZ && Math.abs(p.x - sym.x) <= h * LEVEL_ARM + v.px(3)) return { id: d.id, z: sym.z, at: sym.x };
   }
   return null;
 }

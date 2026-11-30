@@ -12,6 +12,7 @@ import {
 import { dimensionSetValue } from './dimension/set-value.ts';
 import { dimensionEqualize } from './dimension/equalize.ts';
 import { dimensionWholeWall } from './dimension/whole-wall.ts';
+import { dimensionOpenings } from './dimension/openings.ts';
 import { dimensionCreateSet, dimensionFlipSide, dimensionPlace } from './dimension/place.ts';
 import { projectSetGeoreference, storeyCreate } from './project/storey.ts';
 import { storeyDelete, storeyUpdate } from './project/storey-edit.ts';
@@ -182,6 +183,7 @@ export const CORE_COMMANDS = [
   dimensionFlipSide,
   dimensionEqualize,
   dimensionWholeWall,
+  dimensionOpenings,
   viewCreate,
   viewSave,
   viewLoadSettings,

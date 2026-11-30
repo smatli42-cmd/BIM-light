@@ -20,11 +20,24 @@ function beamLevel(model: Model, b: Beam, edge: 'top' | 'bottom' | 'axis'): numb
   return Math.round(z * 10) / 10;
 }
 import type { LevelRef } from './types.ts';
+import { openingLevels } from '../opening/geometry.ts';
+import { getWall } from '../wall/queries.ts';
+import { openingClearHeight } from '../dimension/opening-text.ts';
+
+/** Parapet / nadpraží otvoru nad ±0,000; nadpraží v nejužším místě (polodrážka), jako výška u kóty šířky. */
+function openingLevel(model: Model, id: string, edge: 'sill' | 'head'): number | null {
+  const o = model.openings[id];
+  const host = o && model.elements[o.hostId];
+  if (!o || !host) return null;
+  const bottom = openingLevels(model, o, getWall(model, o.hostId)).bottom;
+  return edge === 'sill' ? bottom : bottom + openingClearHeight(model, o);
+}
 
 /** Výška kótované úrovně nad ±0,000 (mm); null = odkaz už neplatí (prvek smazán). */
 export function levelZ(model: Model, ref: LevelRef): number | null {
   if (ref.kind === 'storey') return model.storeys[ref.storeyId]?.elevation ?? null;
   if (ref.kind === 'terrain') return ref.z;
+  if (ref.kind === 'opening') return openingLevel(model, ref.openingId, ref.edge);
   const el = model.elements[ref.elementId];
   if (!el) return null;
   if (el.category === 'beam') return beamLevel(model, el, ref.edge);

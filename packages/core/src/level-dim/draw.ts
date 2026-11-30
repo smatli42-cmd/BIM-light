@@ -8,23 +8,29 @@ import type { Section } from '../section/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { layerState, styleOfView } from '../view/effective.ts';
 import { drawLevelSymbol } from './symbol.ts';
+import { levelDimX } from './opening.ts';
+import { openingDimOptions } from '../dimension/opening-text.ts';
 import type { LevelDimension } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
 
 /** Výšková kóta jako značka (bod, text, výplň); null = odkaz už neplatí. */
 export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
   const z = levelZ(model, d.ref);
-  if (z === null) return null;
+  const x = levelDimX(model, s, d);
+  if (z === null || x === null) return null;
   // ČSN 01 3420 (rozhodnutí uživatele): relativní prázdná, absolutní a terén plné.
   const filled =
     d.absolute || d.ref.kind === 'terrain' || styleOfView(model.display, s).levelMarkFilled === true;
   const text = d.absolute ? absoluteText(model, z) : elevationText(z);
-  return { x: d.at, z, text, below: d.below, filled };
+  return { x, z, text, below: d.below, filled };
 }
 
 export function drawLevelDims(model: Model, s: Section): Primitive[] {
+  // Výškové kóty otvorů jsou položka stylu (Studie ne, Projekt ano; Rozhodl Code okna 21).
+  const openings = openingDimOptions(styleOfView(model.display, s)).levels;
   return Object.values(model.levelDims ?? {}).flatMap((d) => {
     if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
+    if (d.ref.kind === 'opening' && !openings) return [];
     const sym = levelDimSymbol(model, s, d);
     if (!sym) return [];
     const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;

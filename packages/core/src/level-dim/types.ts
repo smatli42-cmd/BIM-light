@@ -9,14 +9,19 @@ export type LevelRef =
   /** `axis` jen u trámu (K3): výška osy (střed osy). */
   | { readonly kind: 'edge'; readonly elementId: Id; readonly edge: 'top' | 'bottom' | 'axis' }
   /** Kóta terénu zadaná číslem (mm k ±0,000), dokud terén není v modelu; kreslí se plně (ČSN 01 3420). */
-  | { readonly kind: 'terrain'; readonly z: number };
+  | { readonly kind: 'terrain'; readonly z: number }
+  /**
+   * Parapet (spodní hrana) nebo nadpraží (horní hrana) otvoru – okna, dveří (ČSN 01 3420). Praporek je
+   * vázaný na otvor: uložené `at` je posun od osy otvoru na výkrese, posun otvoru posune i kótu.
+   */
+  | { readonly kind: 'opening'; readonly openingId: Id; readonly edge: 'sill' | 'head' };
 
 export interface LevelDimension {
   readonly id: Id;
   /** Řez nebo pohled, ve kterém kóta je. */
   readonly sectionId: Id;
   readonly ref: LevelRef;
-  /** Poloha praporku po výkrese řezu (u v mm od levého okraje). */
+  /** Poloha praporku po výkrese řezu (u v mm od levého okraje); u otvoru posun od jeho osy (level-dim/opening.ts). */
   readonly at: number;
   /** Praporek pod kótovanou hranou (kóta spodní hrany, ČSN 01 3420); jinak nad ní. */
   readonly below: boolean;

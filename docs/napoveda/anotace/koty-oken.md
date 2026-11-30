@@ -1,0 +1,46 @@
+---
+id: koty-oken
+nazev: Kóty oken a dveří
+oddil: Anotace a pohledy
+poradi: 10
+skupiny: []
+---
+Okna a dveře se kótují podle **ČSN 01 3420** (výkresy pozemních staveb): kóta šířky otvoru má **nad
+kótovací čarou šířku a pod ní výšku** otvoru – zlomek, např. 1200 nad čarou a 1500 pod ní. Kóty jsou
+asociativní: po posunu nebo změně okna se přepočítají samy.
+
+## Co kóta otvoru ukazuje
+
+- **Šířka nad čarou, výška pod čarou** – rozměr stavebního otvoru. U ostění **s polodrážkou** (ozubem) se
+  kótuje **nejužší místo** – světlost v ozubu, ne šířka za ozubem, kde sedí rám. Šířka i výška.
+- **Parapet „P 900“** – výška spodní hrany otvoru nad podlahou podlaží (čistá podlaha), pod výškou otvoru.
+- **Průchod dveří** – u dveří ještě „průchod 800/1970“: světlost mezi zárubní (šířka a výška nad prahem).
+- U okna v **obloukové stěně** se kóta měří **po oblouku** líce.
+- Zlomek dostane **každá** kóta mezi počátkem a koncem téhož otvoru: z příkazu Okótovat otvory, z kóty
+  celé stěny i ručně zadaná kóta k oběma hranám otvoru. Posun čísla kóty posune celý zlomek.
+
+## Jak okótovat
+
+- **Okótovat otvory** (`dimension.openings`): vybraná okna a dveře dostanou kótu šířky (otvory jedné stěny
+  v jedné řadě), nebo celá stěna řetěz *líc – otvor – pilíř – … – líc*. Řada stojí 600 mm před vnějším
+  lícem okna.
+- **Okótovat celou stěnu** (`dimension.wholeWall`) – řetěz i celková délka; otvory v řetězu mají zlomek.
+- **Výškové kóty parapetu a nadpraží** v řezu a pohledu: příkaz `levelDim.openings` (všechny otvory, které
+  řez protíná nebo jsou v pohledu vidět), nebo nástroj Výšková kóta – klik na parapet nebo nadpraží okna.
+  Praporek parapetu je nad čarou, nadpraží pod ní; **jde s oknem** – posun okna nebo změna parapetu ho
+  posune.
+
+## Zobrazení – položky stylu
+
+Co se ukazuje, je volba **stylu** (`style.setOpeningDims`), stejná pro všechny pohledy se stylem:
+
+| Položka | Studie | Projekt |
+| --- | --- | --- |
+| výška otvoru pod čarou | ano | ano |
+| parapet „P 900“ | ne | ano |
+| průchod dveří | ne | ano |
+| výškové kóty otvorů v řezu a pohledu | ne | ano |
+
+**Typický postup:** vyber okna ve stěně → Okótovat otvory → otevři pohled fasády → `levelDim.openings` →
+posuň okno a sleduj, jak jdou kóty s ním. Vyzkoušej na [ukázce kót oken](ukazka:koty-oken); souvisí
+[Okna a dveře](napoveda:okna-dvere).

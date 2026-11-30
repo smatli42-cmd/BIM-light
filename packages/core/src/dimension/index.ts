@@ -13,3 +13,4 @@ export * from './outline-ref.ts';
 export * from './outline-pick.ts';
 export * from './text-shift.ts';
 export * from './outline-temp.ts';
+export * from './opening-text.ts';

@@ -3,6 +3,7 @@
 // D2 vnitřní, D3 průchod). Bourané okno a nika zůstanou prázdné. Jen příkazy z registru.
 import type { Opening } from '../opening/types.ts';
 import type { SampleContext } from './types.ts';
+import { sectionOpenings } from '../level-dim/opening.ts';
 
 interface Fill {
   readonly template: string;
@@ -41,5 +42,23 @@ export function houseWindows(c: SampleContext) {
     if (f.template === 'dvere-vchodove') c.run('windowType.resetGrid', { typeId });
     if (f.split) c.run('windowType.splitPanel', { typeId, path: [], dir: 'cols' });
     c.run('opening.setFill', { openingIds: hit.map((o) => o.id), typeId });
+  }
+}
+
+/**
+ * Kóty oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30): kóty celé stěny mají u otvorů zlomek
+ * šířka / výška samy; sem patří výškové kóty parapetu a nadpraží v Řezu A a ve všech pohledech.
+ */
+export function houseOpeningLevels(c: SampleContext, sectionA: string) {
+  const elevations = Object.values(c.model.sections).filter((s) => s.kind === 'elevation');
+  for (const s of [c.model.sections[sectionA], ...elevations])
+    if (s && sectionOpenings(c.model, s).length) c.run('levelDim.openings', { sectionId: s.id });
+  // 2.NP: okna a dveře okótované příkazem Okótovat otvory (kóta šířky se zlomkem u každého otvoru).
+  const ground = c.model.views[c.viewId]?.storeyId;
+  for (const v of Object.values(c.model.views).filter((x) => x.storeyId !== ground)) {
+    const ids = Object.values(c.model.openings)
+      .filter((o) => o.storeyId === v.storeyId && o.fill)
+      .map((o) => o.id);
+    if (ids.length) c.run('dimension.openings', { openingIds: ids, viewId: v.id });
   }
 }

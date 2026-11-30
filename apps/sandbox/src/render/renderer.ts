@@ -5,6 +5,8 @@ import {
   dimensionFacts,
   drawDimension,
   drawView,
+  openingDimOptions,
+  styleOfView,
   resolveGraphics,
   type Model,
   type Primitive,
@@ -75,7 +77,8 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   drawFrameLocks(ctx, s, model);
   for (const d of o.draftDims ?? []) {
     const g = resolveGraphics(s.model.display, s.view, dimensionFacts(d)).effect;
-    for (const p of drawDimension(s.model, d, s.view.scale, s.model.display.paperSizes, g))
+    const opts = openingDimOptions(styleOfView(s.model.display, s.view));
+    for (const p of drawDimension(s.model, d, s.view.scale, s.model.display.paperSizes, g, opts))
       drawPrimitive(r, p, AUX);
   }
   for (const t of o.tempDims ?? []) drawTempDim(ctx, t);

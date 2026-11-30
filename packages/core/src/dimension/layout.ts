@@ -44,6 +44,8 @@ export interface DimensionLayout {
   /** Střed čísla a natočení (čitelné zdola a zprava). */
   readonly textAt: Vec2;
   readonly textAngle: number;
+  /** Místo prvního řádku pod kótovací čarou (zlomek kóty otvoru, ČSN 01 3420); jen u kóty s čarou. */
+  readonly belowAt?: Vec2;
 }
 
 /** Natočení textu tak, aby se četl zdola nebo zprava. */
@@ -65,10 +67,8 @@ function textPlace(a: Vec2, b: Vec2, k: number, paper: PaperSizes) {
   const angle = readableAngle(sub(b, a));
   const up = leftNormal({ x: Math.cos(angle), y: Math.sin(angle) });
   const m = mul(add(a, b), 0.5);
-  return {
-    textAt: add(m, mul(up, (paper.dimensionTextGap + paper.dimensionText / 2) * k)),
-    textAngle: angle,
-  };
+  const off = (paper.dimensionTextGap + paper.dimensionText / 2) * k;
+  return { textAt: add(m, mul(up, off)), textAngle: angle, belowAt: sub(m, mul(up, off)) };
 }
 
 function straight(a: Vec2, b: Vec2, ext: [Vec2, Vec2][], k: number, paper: PaperSizes): DimensionLayout {
@@ -100,6 +100,7 @@ function arcLayout(model: Model, d: LinearDimension, ext: Ext, k: number, paper:
     ticks,
     extensions: [ext(l.from[0], l.to[0]), ext(l.from[1], l.to[1])].filter(kept),
     textAt: add(mid, mul(radial, (paper.dimensionTextGap + paper.dimensionText / 2) * k)),
+    belowAt: sub(mid, mul(radial, (paper.dimensionTextGap + paper.dimensionText / 2) * k)),
     textAngle: readableAngle(tangent),
   };
 }

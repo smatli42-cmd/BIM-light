@@ -47,6 +47,11 @@ když se křídlo otvírá k tobě, **čárkovaně**, když od tebe (okno dovnit
 
 Vyzkoušej na [ukázce otevírání oken](ukazka:okna-otevirani).
 
+## Kóty
+
+Okna a dveře se kótují zlomkem šířka / výška podle ČSN 01 3420, v řezu a pohledu výškovými kótami
+parapetu a nadpraží – viz [Kóty oken a dveří](napoveda:koty-oken).
+
 ## Příkazy
 
 <!-- generuje: prikazy Okno -->

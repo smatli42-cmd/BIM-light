@@ -2,6 +2,7 @@
 // Studie: hrubě, světle šedá výplň + černý obrys, 1:100, vlastní skupina kót.
 // Projekt: středně, vrstvy s výplní a šrafou materiálu (barvy z materiálu), 1:50, kóty DSP a PPS + PPS.
 import type { CategoryGraphics, Detail } from '../types.ts';
+import { defaultOpeningDims } from '../../dimension/opening-text.ts';
 
 /** Světle šedá výplň řezu stěny ve Studii (hrubá podrobnost, jedna výplň bez šrafy). */
 export const WALL_FILL = '#d9d9d9';
@@ -29,7 +30,13 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
     defaultAnnotationKey: 'dims-study',
     comboKey: 'none',
     categoryGraphics: { wall: { fillColor: WALL_FILL, lineColor: '#000000', hatch: 'none' } },
-    labels: { roomNumber: true, roomName: true, roomArea: true, elevations: false },
+    labels: {
+      roomNumber: true,
+      roomName: true,
+      roomArea: true,
+      elevations: false,
+      ...defaultOpeningDims(true),
+    },
   },
   {
     key: 'project',
@@ -40,6 +47,12 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
     defaultAnnotationKey: 'dims-dsp',
     comboKey: 'none',
     categoryGraphics: { wall: { fillColor: null, hatch: 'material' } },
-    labels: { roomNumber: true, roomName: true, roomArea: true, elevations: true },
+    labels: {
+      roomNumber: true,
+      roomName: true,
+      roomArea: true,
+      elevations: true,
+      ...defaultOpeningDims(false),
+    },
   },
 ];

@@ -15,10 +15,19 @@ import { rulesFor } from './cross-rules.ts';
 import { detachWallsFrom } from '../wall-height/attach.ts';
 import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
 
+/** Výškové kóty parapetu a nadpraží smazaných otvorů zaniknou (jako kóty k hranám prvků). */
+function withoutOpeningLevels(m: Model, gone: ReadonlySet<Id>): Model {
+  const ok = (d: { ref: { kind: string; openingId?: Id } }) =>
+    d.ref.kind !== 'opening' || !gone.has(d.ref.openingId ?? '');
+  const keep = <T extends { ref: { kind: string } }>(rec: Readonly<Record<Id, T>>) =>
+    Object.fromEntries(Object.entries(rec).filter(([, d]) => ok(d)));
+  return { ...m, levelDims: keep(m.levelDims), planLevelDims: keep(m.planLevelDims) };
+}
+
 /** Smaže otvory a s nimi kóty k jejich hranám (stěna se zacelí, protože se počítá z modelu). */
 export function deleteOpenings(model: Model, ids: readonly Id[]): Model {
   const gone = new Set(ids);
-  const m = removeOpenings(model, gone);
+  const m = withoutOpeningLevels(removeOpenings(model, gone), gone);
   if (!rulesFor('opening').onDelete.includes('dimensions')) return m;
   const dims = Object.values(m.dimensions).filter((d) => dimensionOpeningIds(d).some((o) => gone.has(o)));
   return removeDimensions(

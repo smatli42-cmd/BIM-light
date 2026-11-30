@@ -5,6 +5,7 @@ import {
   absoluteText,
   elevationText,
   levelZ,
+  openingName,
   planLevelTexts,
   type LevelDimension,
   type PlanLevelDimension,
@@ -147,9 +148,17 @@ function TerrainFields(p: {
   );
 }
 
+function opName(s: Session, id: string): string {
+  const o = s.model.openings[id];
+  const t = o?.fill ? s.model.windowTypes[o.fill.typeId] : undefined;
+  return o ? `${openingName(s.model, o)}${t ? ` ${t.mark}` : ''}` : '?';
+}
+
 function refLabel(s: Session, ref: LevelDimension['ref']): string {
   if (ref.kind === 'terrain') return 'terén (zadaná výška)';
   if (ref.kind === 'storey') return `úroveň podlaží ${s.model.storeys[ref.storeyId]?.name ?? '?'}`;
+  if (ref.kind === 'opening')
+    return `${ref.edge === 'sill' ? 'parapet' : 'nadpraží'} – ${opName(s, ref.openingId)}`;
   const el = s.model.elements[ref.elementId];
   const what = el?.category === 'slab' ? 'deska' : 'stěna';
   return `${ref.edge === 'top' ? 'horní' : 'spodní'} hrana – ${what}`;

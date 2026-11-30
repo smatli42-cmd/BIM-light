@@ -1,12 +1,13 @@
 // Kresba kóty podle ČSN: kótovací čára se šikmými čárkami, odkazové čáry, číslo nad čarou.
 // Pero, barva a typ čáry přicházejí z funkce grafiky (základ 11); velikosti z papíru (základ 29).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
-import { add, mul, rotate, sub, type Vec2 } from '../geometry/index.ts';
+import { add, mul, norm, rotate, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { dimensionText } from './format.ts';
 import { layoutDimension } from './layout.ts';
 import { measureDimension } from './measure.ts';
+import { openingDimBelow, openingDimOptions, type OpeningDimOptions } from './opening-text.ts';
 import type { Dimension } from './types.ts';
 
 function tick(at: Vec2, dir: Vec2, half: number): Vec2[] {
@@ -20,6 +21,7 @@ export function drawDimension(
   scale: number,
   paper: PaperSizes,
   g: ResolvedEffect,
+  opts: OpeningDimOptions = openingDimOptions(undefined),
 ): Primitive[] {
   if (!g.visible) return [];
   const lay = layoutDimension(model, d, scale, paper);
@@ -37,14 +39,26 @@ export function drawDimension(
   for (const e of lay.extensions) out.push(line(e, 'odkazová čára'));
   for (const t of lay.ticks)
     out.push(line(tick(t.at, t.dir, (paper.dimensionTick / 2) * scale), 'značka kóty'));
-  out.push({
+  const value = measureDimension(model, d);
+  const text = (at: Vec2, t: string, role: string): Primitive => ({
     kind: 'text',
-    at: lay.textAt,
-    text: dimensionText(d, measureDimension(model, d)),
+    at,
+    text: t,
     heightMm: paper.dimensionText,
     angle: lay.textAngle,
     color: g.lineColor,
-    source: src('číslo kóty'),
+    source: src(role),
   });
+  out.push(text(lay.textAt, dimensionText(d, value), 'číslo kóty'));
+  // Kóta otvoru (ČSN 01 3420): pod čarou výška otvoru, pak parapet a průchod dveří – řádek pod řádkem.
+  const below = lay.belowAt ? openingDimBelow(model, d, value, opts) : [];
+  if (below.length && lay.belowAt) {
+    const down = norm(sub(lay.belowAt, lay.textAt));
+    const step = paper.dimensionText * LINE * scale;
+    below.forEach((t, i) => out.push(text(add(lay.belowAt as Vec2, mul(down, i * step)), t, 'výška otvoru')));
+  }
   return out;
 }
+
+/** Řádkování textů pod kótovací čarou (× výška písma). */
+const LINE = 1.4;

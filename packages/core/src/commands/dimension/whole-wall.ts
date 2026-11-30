@@ -14,7 +14,8 @@ import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { annotationLayerFor, buildDimension } from './create.ts';
 
-function row(
+/** Řada kót mezi dvojicemi hran (víc kót = jedna skupina zarovnání). */
+export function row(
   model: Model,
   pairs: readonly (readonly [FaceRef, FaceRef])[],
   point: Vec2,
@@ -32,6 +33,12 @@ function row(
     const d = buildDimension(model, params, ctx.newId(), layer);
     return { ...withLineThrough(putDimensions(model, [d]), d, point), alignGroupId: gid };
   });
+}
+
+/** U obloukové stěny se kóty měří po oblouku líce `side` (Z5). */
+export function arcMeasure(model: Model, wallId: Id, side: 'ref' | 'opp'): ArcMeasure | undefined {
+  const w = wallOf(model, wallId);
+  return w.path.kind === 'arc' && Math.abs(w.path.bulge) > 1e-9 ? { wallId: w.id, face: side } : undefined;
 }
 
 export interface WholeWallParams {
@@ -69,11 +76,7 @@ export const dimensionWholeWall = defineCommand<WholeWallParams>({
     const rows =
       wholeWallRows(model, p.wallId, p.side ?? 'opp', distance, distance / 2, { walls: p.walls ?? false }) ??
       fail('invalid', 'Konce stěny nejsou kolmé na stěnu; okótujte je ručně');
-    const w = wallOf(model, p.wallId);
-    const arc =
-      w.path.kind === 'arc' && Math.abs(w.path.bulge) > 1e-9
-        ? { wallId: w.id, face: p.side ?? 'opp' }
-        : undefined;
+    const arc = arcMeasure(model, p.wallId, p.side ?? 'opp');
     const dims = [
       ...row(model, rows.chain, rows.chainPoint, layer, ctx, arc),
       ...(rows.total ? row(model, [rows.total], rows.totalPoint, layer, ctx, arc) : []),

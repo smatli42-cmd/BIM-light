@@ -6,3 +6,4 @@ export * from './targets.ts';
 export * from './migrate-v32.ts';
 export * from './plan.ts';
 export * from './terrain.ts';
+export * from './opening.ts';

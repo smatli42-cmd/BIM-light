@@ -132,6 +132,23 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   doprava; `dragOrbit`, test `preview-scene.test.ts`); „Upravit v editoru“ po výběru ve 3D otevře editor
   hned – plovoucí dialogy (editor okna, editor typů, krov, priority, skupiny, měřítko) jsou v kořeni
   aplikace (`ui/FloatingDialogs.tsx`), dřív jen v aktivním okně půdorysu / řezu (e2e `okna-3d-editor`).
+### Kótování oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30), scéna `?ukazka=koty-oken`
+
+- Kóta šířky otvoru (oba odkazy = počátek a konec téhož otvoru) má nad čarou šířku, pod ní výšku otvoru;
+  podle stylu i parapet „P 900“ a u dveří „průchod 800/1970“ (`dimension/opening-text.ts`). Platí pro
+  Okótovat celou stěnu, ruční kótu k hranám otvoru i nový příkaz **Okótovat otvory** (`dimension.openings`:
+  vybrané otvory nebo řetěz stěny líc – otvory a pilíře – líc); u oblouku po oblouku; posun čísla posune
+  celý zlomek (`text-shift.ts`). U polodrážky kóta měří nejužší místo (`window/narrow.ts`).
+- Výškové kóty parapetu a nadpraží v řezu a pohledu: odkaz `{ kind: 'opening', openingId, edge: sill | head }`,
+  praporek vázaný na otvor (uložené `at` = posun od osy otvoru), cíle nástroje Výšková kóta, příkaz
+  `levelDim.openings`; smazání otvoru smaže jeho výškové kóty; info box „parapet – Okno O1“.
+- Položky stylu (`style.labels`: `openingHeight`, `openingSill`, `openingPassage`, `openingLevels`), příkaz
+  `style.setOpeningDims`; Studie jen výška, Projekt vše; migrace 54 → 55. Dotaz `dimension.list` vrací
+  `openingId` a `below` (řádky pod čarou podle stylu pohledu), `levelDim.list` polohu po výkrese.
+- Ukázkový dům: zlomky v kótách celé stěny 1.NP, Okótovat otvory ve 2.NP, výškové kóty otvorů v Řezu A
+  a v pohledech. AI scénář `ai/scenario-opening-dims.test.ts`, nápověda `docs/napoveda/anotace/koty-oken.md`.
+- **Sloučit:** session `okna-pripominky` zavádí katalog zapínatelných položek kresby ve stylu; položky kót
+  otvorů jsou zatím ve `style.labels` (stejně jako popisky místností a elektro) – po jejím pushi převést.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -174,6 +191,17 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 19. Značka otevírání (ČSN 01 3420): čárkovaně při otvírání od pozorovatele (zvenku u oken dovnitř), plně
     k němu; posuvné vždy plnou šipkou. Hrubá podrobnost kování = jen páka, střední + rozeta / štít, jemná
     + zámek (u kování se zámkem).
+18. Kóta otvoru měří **nejužší místo** (ČSN 01 3420, česká praxe): u polodrážky světlost v ozubu (šířka i
+    výška nahoře), u šikmého ostění stavební otvor. Platí pro všechny kóty k hranám otvoru.
+19. Zlomek: nad čarou šířka, pod ní výška; pod výškou **„P 900“** = parapet od úrovně podlaží (čistá
+    podlaha), jen u otvoru s parapetem > 0; u dveří „průchod š/v“ = otvor − 2 × (spára + rám), výška nad
+    prahem. Kóty dveří měří stavební otvor (řetěz musí sčítat); průchod je jen text. Okótovat otvory dává
+    řadu 600 mm před vnějším lícem okna (strana proti otvírání).
+20. Výškové kóty otvoru: parapet = praporek nad čarou, nadpraží = pod čarou (horní / spodní plocha),
+    praporky 300 mm vpravo od otvoru, skupina Řezy a pohledy; v pohledu jen otvory nezakryté jinou stěnou
+    (paprsek k rovině pohledu), v řezu otvory, které řez protíná.
+21. Položky kót otvorů ve stylu: Studie jen výška pod čarou, Projekt výška, parapet, průchod i výškové kóty
+    otvorů; chybějící položka = podle podrobnosti stylu (hrubá = Studie).
 
 ## Další krok (čeká na uživatele)
 
@@ -182,7 +210,7 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 ## Otevřené
 
 - IFC: IfcOpeningElement u okna s tvarem (oblouk, kruh) je dál kvádr; tvar má jen tělo okna.
-- Výškové kóty parapetu a nadpraží v řezu, překlad v řezu (řezy „Další krok“ 1).
+- Překlad v řezu (řezy „Další krok“ 1). Kóta otvoru k ose okna (Revit) jako volba.
 - Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), tažení sloupku myší, výběr sloupku a více polí
   Shiftem; přepínač Instance / Typ v editoru typů. Dočasné kóty při vkládání jen v trackeru (ne ve výkresu).
 - Popis okna ve stylu zapínat zvlášť (skupina anotací); okno nad rovinou řezu kreslit i s rámem čárkovaně.

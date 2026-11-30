@@ -108,16 +108,20 @@ export function wholeWallRows(
   if (opts.walls) inner.push(...wallEdges(model, wallId, [start, end]));
   const edges = ordered(model, wallId, start, end, inner);
   const chain = edges.slice(1).map((e, i) => [edges[i] as FaceRef, e] as const);
+  return {
+    chain,
+    total: edges.length > 2 ? [start, end] : null,
+    chainPoint: faceRowPoint(model, wallId, side, distance),
+    totalPoint: faceRowPoint(model, wallId, side, distance + step),
+  };
+}
+
+/** Bod, kterým vede řada kót ve vzdálenosti `distance` před lícem `side` (uprostřed stěny, ven ze stěny). */
+export function faceRowPoint(model: Model, wallId: Id, side: 'ref' | 'opp', distance: number): Vec2 {
   const g = wallGeometry(model, getWall(model, wallId));
   const face = g.faces[side];
   const f = g.section.faces;
   const st = stationAt(face, pathLength(face) / 2);
   const out = mul(st.normal, Math.sign(f[side] - f[side === 'ref' ? 'opp' : 'ref']) || 1);
-  const mid = st.point;
-  return {
-    chain,
-    total: edges.length > 2 ? [start, end] : null,
-    chainPoint: add(mid, mul(out, distance)),
-    totalPoint: add(mid, mul(out, distance + step)),
-  };
+  return add(st.point, mul(out, distance));
 }

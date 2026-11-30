@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { sectionContent } from '../section/content.ts';
 import type { LevelRef } from './types.ts';
 import { levelZ } from './value.ts';
+import { sectionOpenings } from './opening.ts';
 
 export interface LevelTarget {
   readonly ref: LevelRef;
@@ -36,7 +37,15 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
       },
     ),
   );
-  return [...edges, ...storeys];
+  // Parapet a nadpraží otvorů (ČSN 01 3420) – přednost před hranou stěny v témže místě.
+  const openings = sectionOpenings(model, s).flatMap(({ id, at }) =>
+    (['sill', 'head'] as const).flatMap((edge) => {
+      const ref: LevelRef = { kind: 'opening', openingId: id, edge };
+      const z = levelZ(model, ref);
+      return z === null ? [] : [{ ref, z, u0: at.u0, u1: at.u1 }];
+    }),
+  );
+  return [...openings, ...edges, ...storeys];
 }
 
 /** Nejbližší cíl k bodu výkresu (u, z) do tolerance; hrana prvku má přednost před úrovní podlaží. */
@@ -50,7 +59,7 @@ export function levelTargetAt(
   let bestD = tol;
   for (const t of targets) {
     if (u < t.u0 - tol || u > t.u1 + tol) continue;
-    const d = Math.abs(t.z - z) - (t.ref.kind === 'edge' ? 1e-3 : 0);
+    const d = Math.abs(t.z - z) - (t.ref.kind === 'opening' ? 2e-3 : t.ref.kind === 'edge' ? 1e-3 : 0);
     if (d <= bestD) {
       best = t;
       bestD = d;

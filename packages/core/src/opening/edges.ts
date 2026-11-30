@@ -19,10 +19,11 @@ export function openingAcross(model: Model, o: Opening): [number, number] {
   return [face, face + Math.sign(other - face) * o.depth];
 }
 
-export function openingEdgePath(model: Model, o: Opening, edge: OpeningEdge): Path {
+/** Hrana otvoru; `inset` = posun dovnitř otvoru (nejužší místo u polodrážky, window/narrow.ts). */
+export function openingEdgePath(model: Model, o: Opening, edge: OpeningEdge, inset = 0): Path {
   const host = getWall(model, o.hostId);
   const { s0, s1 } = openingSpan(o);
-  const s = edge === 'start' ? s0 : s1;
+  const s = edge === 'start' ? s0 + inset : s1 - inset;
   const [a, b] = openingAcross(model, o);
   return { kind: 'line', start: jambPoint(host.path, o, s, a), end: jambPoint(host.path, o, s, b) };
 }

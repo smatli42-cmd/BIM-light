@@ -17,6 +17,7 @@ import {
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingEdgePath } from '../opening/edges.ts';
+import { rebateNarrowing } from '../window/narrow.ts';
 import { arcDistance, measuredFace } from './arc-dim.ts';
 import { edgePath } from '../wall/edges.ts';
 import { wallGeometry } from '../wall/geometry.ts';
@@ -35,7 +36,9 @@ export function facePath(model: Model, ref: DimRef): Path {
   if (ref.openingId) {
     const o = model.openings[ref.openingId];
     if (!o) throw new Error(`Otvor ${ref.openingId} neexistuje`);
-    return openingEdgePath(model, o, ref.face === 'end' ? 'end' : 'start');
+    // Kóta otvoru měří nejužší místo (u polodrážky světlost v ozubu; ČSN 01 3420, Rozhodl Code okna 18).
+    const edge = ref.face === 'end' ? 'end' : 'start';
+    return openingEdgePath(model, o, edge, rebateNarrowing(model, o)[edge]);
   }
   return edgePath(wallGeometry(model, getWall(model, ref.wallId)), ref.face);
 }
