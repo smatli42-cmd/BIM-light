@@ -2,7 +2,6 @@
 // Velikosti značek a mezer jsou na papíře (základ 29): do mm modelu se násobí měřítkem.
 import {
   add,
-  angleOf,
   arcData,
   carrierOf,
   dist,
@@ -26,6 +25,7 @@ import { withTextShift } from './text-shift.ts';
 import type { Model } from '../model/types.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
 import { arcLine, measuredFace } from './arc-dim.ts';
+import { readableAngle, textOffset, textPlace } from './layout-text.ts';
 import { angleGeometry, facePath, isArcPath } from './measure.ts';
 import {
   isRadial,
@@ -48,16 +48,7 @@ export interface DimensionLayout {
   readonly belowAt?: Vec2;
 }
 
-/** Natočení textu tak, aby se četl zdola nebo zprava. */
-export function readableAngle(dir: Vec2): number {
-  let a = angleOf(dir);
-  if (a > Math.PI / 2 + 1e-9) a -= Math.PI;
-  if (a <= -Math.PI / 2 + 1e-9) a += Math.PI;
-  return a;
-}
-
-/** Vzdálenost středu čísla od kótovací čáry (mezera + polovina výšky) na papíře. */
-const textOffset = (s: DimensionSettings): number => s.textGap + s.textHeight / 2;
+export { readableAngle } from './layout-text.ts';
 
 /**
  * Odkazová čára od prvku (s mezerou) ke kótovací čáře a kus za ni; s pevnou délkou (Revit „Fixed to
@@ -75,14 +66,6 @@ function extension(
   const d = norm(sub(to, from));
   const start = fixed !== null && l - gap > fixed ? sub(to, mul(d, fixed)) : add(from, mul(d, gap));
   return [start, add(to, mul(d, over))];
-}
-
-function textPlace(a: Vec2, b: Vec2, k: number, paper: DimensionSettings) {
-  const angle = readableAngle(sub(b, a));
-  const up = leftNormal({ x: Math.cos(angle), y: Math.sin(angle) });
-  const m = mul(add(a, b), 0.5);
-  const off = textOffset(paper) * k;
-  return { textAt: add(m, mul(up, off)), textAngle: angle, belowAt: sub(m, mul(up, off)) };
 }
 
 function straight(
