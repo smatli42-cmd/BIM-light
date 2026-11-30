@@ -24,6 +24,7 @@ import { NewLevelDimInfo, SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
 import { NewCompositionTagInfo, SelectedCompositionTagsInfo } from './CompositionTagInfo.tsx';
 import { TempSection } from './TempSection.tsx';
 import { SelectedGroupsInfo } from './GroupInfo.tsx';
+import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 
 const COMMANDS: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'align', 'trim', 'split'];
 
@@ -49,6 +50,9 @@ function Selection({ s }: { s: Session }) {
           <h2 data-testid="sel-dims">Vybrané kóty ({dims})</h2>
           <button onClick={() => s.run('selection.delete', { dimensionIds: s.selection.dims })}>
             Smazat <kbd>Del</kbd>
+          </button>
+          <button data-testid="sel-dims-settings" onClick={() => openDimensionSettings(s)}>
+            Nastavení kót…
           </button>
         </section>
       )}

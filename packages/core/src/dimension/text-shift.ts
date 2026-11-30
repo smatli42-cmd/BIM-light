@@ -2,7 +2,7 @@
 // kóty číslo vedle, na prodloužené kótovací čáře). Jen přímá kótovací čára (lineární, délka, tětiva).
 import { add, dist, dot, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import type { PaperSizes } from '../style/types.ts';
+import type { DimensionSettings } from '../style/dimension-settings.ts';
 import { dimensionText } from './format.ts';
 import type { DimensionLayout } from './layout.ts';
 import { measureDimension } from './measure.ts';
@@ -18,7 +18,7 @@ export function withTextShift(
   d: Dimension,
   lay: DimensionLayout,
   scale: number,
-  paper: PaperSizes,
+  paper: DimensionSettings,
 ): DimensionLayout {
   const shift = d.textShift ?? 0;
   const [a, b] = lay.line;
@@ -27,7 +27,7 @@ export function withTextShift(
   const len = dist(a, b);
   const textAt = add(lay.textAt, mul(dir, shift));
   const belowAt = lay.belowAt && add(lay.belowAt, mul(dir, shift));
-  const half = (textChars(model, d) * paper.dimensionText * CHAR * scale) / 2;
+  const half = (textChars(model, d, paper) * paper.textHeight * CHAR * scale) / 2;
   const c = dot(sub(textAt, a), dir);
   const gap = paper.extensionGap * scale;
   const line: Vec2[] = [a, b];
@@ -37,10 +37,10 @@ export function withTextShift(
 }
 
 /** Počet znaků nejdelšího řádku čísla (u kóty otvoru i řádek pod čarou – posouvá se celý). */
-function textChars(model: Model, d: Dimension): number {
+function textChars(model: Model, d: Dimension, f: DimensionSettings): number {
   const v = measureDimension(model, d);
-  const below = openingDimBelow(model, d, v, { height: true, sill: true, levels: false });
-  return Math.max(dimensionText(d, v).length, ...below.map((t) => t.length));
+  const below = openingDimBelow(model, d, v, { height: true, sill: true, levels: false }, f);
+  return Math.max(dimensionText(d, v, f).length, ...below.map((t) => t.length));
 }
 
 /** Posun čísla, aby leželo u bodu `p` (průmět na kótovací čáru); 0 = střed. */

@@ -1,5 +1,6 @@
 // Sestaví výchozí nastavení zobrazení projektu z předvoleb (vrstvy, pravidla, kombinace, styly, pera).
 import type { Id, IdGenerator } from '../../ids/index.ts';
+import { dimensionDefaults } from '../dimension-settings.ts';
 import { defaultPenTable } from '../pens.ts';
 import type { DisplaySettings, Layer, LayerCombination, OverrideCombination, Rule, Style } from '../types.ts';
 import {
@@ -15,7 +16,7 @@ import { COMBO_PRESETS, RULE_PRESETS } from './rules.ts';
 import { STYLE_PRESETS, type StylePreset } from './styles.ts';
 
 /** Verze schématu balíčku zobrazení (základ 31). */
-export const DISPLAY_SCHEMA_VERSION = 10;
+export const DISPLAY_SCHEMA_VERSION = 11;
 
 const byId = <T extends { id: Id }>(items: T[]): Record<Id, T> =>
   Object.fromEntries(items.map((i) => [i.id, i]));
@@ -60,6 +61,7 @@ function buildStyles(
       defaultScale: s.defaultScale,
       hatchScale: 1,
       defaultAnnotationLayerId: layerId(s.defaultAnnotationKey),
+      dimension: dimensionDefaults(PAPER_SIZES),
     };
   });
   return { styles, layerCombos };

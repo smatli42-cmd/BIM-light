@@ -3,6 +3,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import { cross, dist, sub, vec, type Vec2 } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
+import { dimensionDefaults } from '../style/dimension-settings.ts';
 import { layoutDimension } from './layout.ts';
 import { measureDimension } from './measure.ts';
 import type { Dimension } from './types.ts';
@@ -41,7 +42,7 @@ describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
     expect(texts(f, 'číslo kóty').map((t) => t.text)).toContain('900');
     expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['1 200 (900)']);
     // Výška leží na opačné straně kótovací čáry než šířka .
-    const lay = layoutDimension(f.model, dim(f, d), 50, f.model.display.paperSizes)!;
+    const lay = layoutDimension(f.model, dim(f, d), 50, dimensionDefaults(f.model.display.paperSizes))!;
     const [a, b] = lay.line as [Vec2, Vec2];
     const side = (p: Vec2) => Math.sign(cross(sub(b, a), sub(p, a)));
     expect(side(lay.textAt)).toBe(-side(lay.belowAt!));
@@ -115,7 +116,7 @@ describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
     const { f, walls } = setup();
     const [o] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
     const [d] = f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
-    const k = f.model.display.paperSizes;
+    const k = dimensionDefaults(f.model.display.paperSizes);
     const a = layoutDimension(f.model, dim(f, d), 50, k)!;
     f.run('dimension.setTextShift', { dimensionIds: [d], shift: 1500 });
     const b = layoutDimension(f.model, dim(f, d), 50, k)!;

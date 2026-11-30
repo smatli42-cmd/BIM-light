@@ -13,6 +13,7 @@ import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
 import { projectInfo } from './project.ts';
 import { viewInfo } from './views.ts';
 import { styleParts } from './style-parts.ts';
+import { styleDimensionSettings } from './style-dimension.ts';
 import { viewTemporary } from './temporary.ts';
 import { viewHidden } from './hidden.ts';
 import { wallGet, wallList } from './walls.ts';
@@ -105,6 +106,7 @@ export const CORE_QUERIES = [
   materialPriorities,
   viewInfo,
   styleParts,
+  styleDimensionSettings,
   wallTypeList,
   wallTypeLibrary,
   elementFind,

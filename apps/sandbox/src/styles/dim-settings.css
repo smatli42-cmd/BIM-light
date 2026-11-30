@@ -1,0 +1,43 @@
+/* Okno Nastavení kót (ui/dimension-settings). */
+.dim-settings-dialog {
+  width: min(64rem, 96vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: auto;
+}
+.dim-settings-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
+  gap: 1rem;
+}
+.dim-settings-body fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.dim-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: space-between;
+}
+.dim-row input:not([type='checkbox']) {
+  width: 6rem;
+  margin-left: auto;
+}
+.dim-row select {
+  margin-left: auto;
+  max-width: 16rem;
+}
+.dim-row.check {
+  justify-content: flex-start;
+}
+.dim-settings-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,79 @@
+# Nastavení kót – průzkum, položky, Rozhodl Code (pokyn uživatele 2026-11-30)
+
+Pokyn: „dej do programu nastavení kót… dej tam všechna nastavení, která u kót běžně nastavuji. Najdi si to
+na internetu.“ Scéna `?ukazka=nastaveni-kot`, nápověda `docs/napoveda/anotace/nastaveni-kot.md`.
+
+## Průzkum (2026-11-30)
+
+**Revit – Dimension Type Properties** (help.autodesk.com, Revit 2023, *Dimension Type Properties*):
+Graphics: Tick Mark (styl zakončení), Line Weight (kótovací čára), Tick Mark Line Weight, Dimension Line
+Extension (přesah kótovací čáry za odkazové), Flipped Dimension Line Extension (jen šipky), Witness Line
+Control (Gap to Element / Fixed to Dimension Line), Witness Line Length, Witness Line Gap to Element, Witness
+Line Extension (přesah za kótovací čáru), Witness Line Tick Mark, Interior Tick Mark, Centerline Symbol /
+Pattern / Tick Mark, Color, Dimension Line Snap Distance. Text: Width Factor, Underline, Italic, **Bold**,
+**Text Size**, **Text Offset** (odsazení od kótovací čáry), Read Convention, **Text Font**, Text Background.
+Dále Units Format (jednotky, zaokrouhlení, potlačení nul, oddělovač tisíců), Alternate Units, Prefix /
+Suffix, Equality Text (EQ), symboly průměru a poloměru (Ø, R). Výchozí hodnoty stránka uvádí jen u Color
+(černá) a Equality Text.
+
+**Archicad – Linear Dimension Tool Settings** (help.graphisoft.com, AC 22–29): Dimension Type (druh
+značky – čárka, tečka, šipky…, Extend Witness Line), Marker and Witness Line Options (velikost značky na
+papíře v mm, mezera odkazové čáry od prvku, vlastní délka odkazové čáry, bez odkazových čar / podle značky /
+vlastní), Pens (pero kótovací čáry a značky, pero odkazových čar), Text Style (písmo, výška v mm, pero, tučně,
+umístění textu nad / v / pod čarou), Dimension Details (jednotky a zaokrouhlení v Project Preferences).
+
+**ČSN 01 3420 / ISO 129-1, ISO 3098:** kótovací a odkazové čáry tenké; zakončení ve stavebních výkresech
+šikmá čárka pod 45° (ISO 129-1 dovoluje i šipku, otevřenou šipku a tečku); číslo nad kótovací čarou, rovnoběžně
+s ní, čitelné zdola a zprava; výška číslic 2,5 mm (3,5 mm u menších měřítek, řada ISO 3098); kóty v mm bez
+jednotky, výšky v m. Text normy nebyl přes internet dostupný (placená norma, skripta jen jako obrázky);
+hodnoty mezer a přesahů ponechány z dosavadního nastavení projektu (číslo 1 mm nad čarou – pokyn uživatele
+2026-11-30).
+
+## Položky v BIM-light (styl → `dimension`, `style/dimension-settings.ts`)
+
+Velikosti v mm na papíře (základ 29), pera jen číslem (základ 32); null = pero z grafiky stylu.
+
+| # | Položka | Výchozí | Zdroj |
+| --- | --- | --- | --- |
+| 1 | Zakončení: šikmá čárka 45° / tečka / plná šipka / otevřená šipka | šikmá čárka | ČSN 01 3420, ISO 129-1, Revit Tick Mark, Archicad Marker |
+| 2 | Velikost zakončení | 2 mm | dosavadní `paperSizes.dimensionTick`, Archicad Marker Size |
+| 3 | Pero zakončení | jako kótovací čára | Revit Tick Mark Line Weight, Archicad Pens |
+| 4 | Pero kótovací čáry | podle grafiky stylu | Revit Line Weight; základ 11 |
+| 5 | Pero odkazových čar | jako kótovací čára | Archicad Pens |
+| 6 | Výška čísla | 2,5 mm | ISO 3098, ČSN 01 3420, Revit Text Size |
+| 7 | Tučné číslo | ne | Revit Bold, Archicad Text Style |
+| 8 | Mezera čísla nad čarou | 1 mm | pokyn uživatele 2026-11-30, Revit Text Offset |
+| 9 | Mezera odkazové čáry od prvku | 1 mm | Revit Witness Line Gap to Element, Archicad |
+| 10 | Přesah odkazové čáry za kótovací | 1,5 mm | Revit Witness Line Extension |
+| 11 | Přesah kótovací čáry za odkazovou | 0 mm | Revit Dimension Line Extension |
+| 12 | Pevná délka odkazové čáry | vypnuto | Revit Witness Line Control, Archicad Custom Witness Line |
+| 13 | Jednotky mm / cm / m | mm | Revit Units Format, ČSN 01 3420 |
+| 14 | Desetinná místa | 1 | Revit Units Format (rounding) |
+| 15 | Koncové nuly | ne | Revit Suppress trailing 0's |
+| 16 | Mezera mezi tisíci | ano | vzor uživatele 2026-11-30 (Revit Digit grouping) |
+
+Příkaz `style.setDimensionSettings` (reset = výchozí), dotaz `style.dimensionSettings`, `style.create` s
+`dimension` (Uložit jako styl). Okno **Nastavení kót** (Nastavení, panel Vrstvy, info box vybraných kót).
+Migrace zobrazení 10 → 11 a projektu 55 → 56: každý styl dostane úplné nastavení z dosavadních velikostí na
+papíře – vzhled se nezmění.
+
+## Rozhodl Code (k potvrzení)
+
+1. **Nastavení patří stylu** (jako Revit typ kóty, ale jeden na styl): všechny kóty pohledu se řídí stylem
+   pohledu; kóta sama typ nemá. Místní úprava v pohledu se nedělá – „Uložit jako styl…“ v okně založí nový styl.
+2. **Vynechané položky** (méně běžné v české praxi): šířka písma, kurzíva, podtržení, pozadí textu, písmo
+   (písmo výkresu je jedno – ISOCPEUR / osifont), umístění textu v čáře / pod čarou (ČSN: nad čarou),
+   alternativní jednotky, předpona / přípona, symbol osy, EQ, horní index pro 5 mm. Dají se doplnit.
+3. **Kóty v řezu** se řídí nastavením stylu řezu (zakončení, pera, číslo, jednotky, přesah kótovací čáry);
+   jejich krátké odkazové čáry mají délku přesahu (bez mezery od prvku a pevné délky). Čísla kót v řezu mají
+   nově mezeru tisíců jako kóty v půdorysu („3 000“, dřív „3000“). Šikmá čárka v řezu zůstává „/“ i u svislé kóty.
+4. **Výškové kóty** (trojúhelník) nastavení kót nepoužívají – mají vlastní velikosti na papíře (`levelMark`,
+   `levelText`), stejně jako v Revitu Spot Elevation je jiný typ.
+5. **Výchozí (ČSN)** vrátí hodnoty z velikostí na papíře projektu (dnes = tabulka výše).
+6. **Tečka** má průměr polovinu velikosti zakončení (2 mm → tečka 1 mm), šipka úhel hrotu 30° (ISO 129-1).
+7. **Přesah kótovací čáry** se kreslí jen u kót s odkazovými čarami (ne u poloměru a průměru) a jen u přímé
+   čáry; čárka zůstává v průsečíku s odkazovou čarou.
+8. **Pevná délka odkazové čáry**: odkazová čára začíná nejvýš danou délku před kótovací čarou; když je prvek
+   blíž, platí mezera od prvku.
+9. Velikosti na papíře projektu (`paperSizes.dimension*`) zůstávají jako výchozí pro nové styly a reset;
+   kreslí se jen podle stylu.

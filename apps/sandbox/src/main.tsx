@@ -22,6 +22,7 @@ import './styles/roof-frame.css';
 import './styles/beam-schema.css';
 import './styles/samples.css';
 import './styles/priorities.css';
+import './styles/dim-settings.css';
 import './styles/project.css';
 import './styles/active-hover.css';
 import './styles/help.css';

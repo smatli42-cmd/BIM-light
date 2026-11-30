@@ -1,7 +1,7 @@
 // Posun čísla vybrané kóty tažením (pokyn uživatele 2026-11-27; Revit: tažení textu vybrané kóty):
 // číslo klouže po kótovací čáře, i ven za odkazové čáry (kótovací čára se pod ně prodlouží). Klik bez
 // tažení otevře pole pro číslo jako dosud. Nevybraná kóta se tažením čísla dál posouvá celá.
-import { layoutDimension, textShiftAt, type Dimension } from '@bim-light/core';
+import { layoutDimension, textShiftAt, viewDimensionSettings, type Dimension } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { PermDimView } from '../../hits.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
@@ -21,7 +21,12 @@ export class DimTextMode implements Mode {
 
   private shiftAt(p: PointerInfo): number | null {
     const d = this.view.dim;
-    const lay = layoutDimension(this.s.model, d, this.s.view.scale, this.s.model.display.paperSizes);
+    const lay = layoutDimension(
+      this.s.model,
+      d,
+      this.s.view.scale,
+      viewDimensionSettings(this.s.model.display, this.s.view),
+    );
     return lay ? Math.round(textShiftAt(lay, d, p.world)) : null;
   }
 

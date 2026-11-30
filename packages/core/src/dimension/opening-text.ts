@@ -5,6 +5,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
+import { DEFAULT_DIMENSION_FORMAT, type DimensionFormat } from '../style/dimension-settings.ts';
 import { partVisible } from '../style/parts.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import type { GraphicView } from '../view/types.ts';
@@ -67,13 +68,14 @@ export function openingDimBelow(
   d: Dimension,
   _width: number,
   opts: OpeningDimOptions,
+  f: DimensionFormat = DEFAULT_DIMENSION_FORMAT,
 ): string[] {
   const o = d.textOverride === null ? dimensionOpening(model, d) : null;
   if (!o || isDoor(model, o)) return [];
   const sill = openingSillHeight(model, o);
   const parts = [
-    opts.height ? formatDimension(openingClearHeight(model, o)) : '',
-    opts.sill && o.kind === 'through' && Math.round(sill) > 0 ? `(${formatDimension(sill)})` : '',
+    opts.height ? formatDimension(openingClearHeight(model, o), f) : '',
+    opts.sill && o.kind === 'through' && Math.round(sill) > 0 ? `(${formatDimension(sill, f)})` : '',
   ].filter(Boolean);
   return parts.length ? [parts.join(' ')] : [];
 }

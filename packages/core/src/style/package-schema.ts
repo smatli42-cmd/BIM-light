@@ -1,4 +1,5 @@
 // JSON schéma balíčku zobrazení (základ 31): podle něj se kontroluje import a může ho číst AI.
+import { DIMENSION_SETTINGS_SCHEMA } from './dimension-schema.ts';
 import { S, type JsonSchema } from '../commands/schema.ts';
 
 const str: JsonSchema = { type: 'string' };
@@ -95,6 +96,7 @@ export const STYLE_SCHEMA: JsonSchema = {
     roomStamp: { type: 'array', items: str },
     tileJoints: { type: 'boolean' },
     parts: { type: 'object', description: 'podprvky kresby: klíč položky → vidět (style/parts.ts)' },
+    dimension: DIMENSION_SETTINGS_SCHEMA,
     defaultScale: { type: 'number', exclusiveMinimum: 0 },
     hatchScale: { type: 'number', minimum: 0.5, maximum: 3, description: 'měřítko šraf' },
     defaultAnnotationLayerId: str,

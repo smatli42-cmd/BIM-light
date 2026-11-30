@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dist, vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
+import { dimensionDefaults } from '../style/dimension-settings.ts';
 import { layoutDimension } from './layout.ts';
 
 function shortDim() {
@@ -25,7 +26,7 @@ function shortDim() {
       f.model,
       f.model.dimensions[d!]!,
       f.model.views[f.viewId]!.scale,
-      f.model.display.paperSizes,
+      dimensionDefaults(f.model.display.paperSizes),
     )!;
   return { f, d: d!, lay };
 }

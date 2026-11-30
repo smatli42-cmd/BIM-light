@@ -3,6 +3,7 @@ import type { Id } from '../ids/index.ts';
 import type { Category } from '../model/categories.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { LibraryRef } from '../model/types.ts';
+import type { DimensionSettings } from './dimension-settings.ts';
 
 /** Podrobnost kresby (základ 5): hrubá / střední / jemná. */
 export type Detail = 'coarse' | 'medium' | 'fine';
@@ -164,6 +165,11 @@ export interface Style {
    * chybí položka = výchozí podle podrobnosti.
    */
   readonly parts?: Readonly<Record<string, boolean>>;
+  /**
+   * Nastavení kót (zakončení, pera, číslo, odkazové čáry, jednotky – style/dimension-settings.ts); chybí
+   * položka = z velikostí na papíře projektu. Migrace 10 → 11 ho stylům doplní celé.
+   */
+  readonly dimension?: Partial<DimensionSettings>;
   readonly defaultScale: number;
   /** Měřítko šraf: násobí všechny rozměry šraf (0,5–3, výchozí 1). Mění velikost, ne tvar. */
   readonly hatchScale: number;

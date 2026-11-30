@@ -3,6 +3,8 @@
 // AI zjistí položky dotazem style.parts, založí styl a nastaví je najednou. Nemění prvky modelu (základ 31).
 import type { Id } from '../../ids/index.ts';
 import { putView, setDisplay } from '../../model/update.ts';
+import { DIMENSION_SETTINGS_SCHEMA } from '../../style/dimension-schema.ts';
+import type { DimensionSettings } from '../../style/dimension-settings.ts';
 import { DRAWING_PART_KEYS } from '../../style/parts.ts';
 import type { Style } from '../../style/types.ts';
 import { styleOf, viewOf } from '../lookup.ts';
@@ -31,14 +33,23 @@ function merged(
   return Object.keys(out).length ? out : undefined;
 }
 
-export const styleCreate = defineCommand<{ name: string; fromStyleId: Id; parts?: Record<string, boolean> }>({
+export const styleCreate = defineCommand<{
+  name: string;
+  fromStyleId: Id;
+  parts?: Record<string, boolean>;
+  dimension?: Partial<DimensionSettings>;
+}>({
   name: 'style.create',
   label: 'Nový styl',
   description:
     'Založí nový styl jako kopii stylu fromStyleId (např. předvolby Studie nebo Projekt – id v project.info) ' +
-    's vlastní kombinací vrstev; parts rovnou nastaví podprvky kresby (dotaz style.parts). Pohledy se nemění.',
+    's vlastní kombinací vrstev; parts rovnou nastaví podprvky kresby (dotaz style.parts), dimension nastavení ' +
+    'kót (dotaz style.dimensionSettings). Pohledy se nemění.',
   group: 'Zobrazení',
-  params: S.object({ name: { type: 'string' }, fromStyleId: S.id, parts: PARTS }, ['name', 'fromStyleId']),
+  params: S.object(
+    { name: { type: 'string' }, fromStyleId: S.id, parts: PARTS, dimension: DIMENSION_SETTINGS_SCHEMA },
+    ['name', 'fromStyleId'],
+  ),
   run(model, p, ctx) {
     if (!p.name.trim()) fail('invalid', 'Styl musí mít název');
     const from = styleOf(model, p.fromStyleId);
@@ -54,6 +65,7 @@ export const styleCreate = defineCommand<{ name: string; fromStyleId: Id; parts?
       name: p.name.trim(),
       layerCombinationId: combo ? comboId : from.layerCombinationId,
       ...(parts ? { parts } : {}),
+      ...(p.dimension ? { dimension: { ...from.dimension, ...p.dimension } } : {}),
     };
     const display = {
       ...d,

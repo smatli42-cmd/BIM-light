@@ -1,12 +1,22 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-11-30 – nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Nastavení kót ve stylu (pokyn uživatele 2026-11-30) – v `docs/STAV-koty-nastaveni.md` (průzkum Revit / Archicad / ČSN, Rozhodl Code 1–9), scéna `?ukazka=nastaveni-kot`
+
+- Okno **Nastavení kót** (Nastavení ▸, panel Vrstvy, info box vybraných kót): zakončení (šikmá čárka / tečka /
+  šipka / otevřená šipka) a velikost, pera kótovací a odkazové čáry a zakončení, výška a tučnost čísla, mezera
+  čísla, mezera a přesah odkazové čáry, přesah kótovací čáry, pevná délka odkazové čáry, jednotky mm / cm / m,
+  desetinná místa, koncové nuly, mezera tisíců; Výchozí (ČSN), Uložit jako styl…
+- Příkaz `style.setDimensionSettings`, dotaz `style.dimensionSettings`, `style.create` s `dimension`; kóty
+  v půdorysu i v řezu kreslí podle stylu; migrace zobrazení 10 → 11 a projektu 55 → 56 (vzhled beze změny);
+  nápověda Nastavení kót; v ukázkovém domě styl „Projekt – kóty v m“.
 
 ### Písmo kót ISOCPEUR a číslo 1 mm nad kótou (pokyn uživatele 2026-11-30), scéna `?ukazka=koty-oken`
 

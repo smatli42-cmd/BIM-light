@@ -1,60 +1,77 @@
-// Kresba kóty podle ČSN: kótovací čára se šikmými čárkami, odkazové čáry, číslo nad čarou.
-// Pero, barva a typ čáry přicházejí z funkce grafiky (základ 11); velikosti z papíru (základ 29).
+// Kresba kóty podle ČSN: kótovací čára se zakončením, odkazové čáry, číslo nad čarou. Barva a pero z funkce
+// grafiky (základ 11), zakončení, pera, velikosti a formát z nastavení kót stylu (základy 29, 32).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
-import { add, mul, norm, rotate, sub, type Vec2 } from '../geometry/index.ts';
+import { add, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
+import type { DimensionSettings } from '../style/dimension-settings.ts';
+import type { ResolvedEffect } from '../style/types.ts';
 import { dimensionText } from './format.ts';
 import { layoutDimension } from './layout.ts';
+import { drawMarker } from './marker.ts';
 import { measureDimension } from './measure.ts';
 import { ALL_OPENING_DIMS, openingDimBelow, type OpeningDimOptions } from './opening-text.ts';
 import type { Dimension } from './types.ts';
 
-function tick(at: Vec2, dir: Vec2, half: number): Vec2[] {
-  const d = rotate(dir, { x: 0, y: 0 }, Math.PI / 4);
-  return [sub(at, mul(d, half)), add(at, mul(d, half))];
+/** Pera kóty: z nastavení stylu, null = pero kót z funkce grafiky (patra přepisů platí dál). */
+function strokes(g: ResolvedEffect, s: DimensionSettings) {
+  const st = (pen: number | null): Stroke => ({
+    pen: pen ?? g.projectionPen,
+    color: g.lineColor,
+    lineType: 'solid',
+  });
+  const line = st(s.linePen);
+  return {
+    line,
+    ext: s.extensionPen === null ? line : st(s.extensionPen),
+    mark: s.markerPen === null ? line : st(s.markerPen),
+  };
 }
 
 export function drawDimension(
   model: Model,
   d: Dimension,
   scale: number,
-  paper: PaperSizes,
+  set: DimensionSettings,
   g: ResolvedEffect,
   opts: OpeningDimOptions = ALL_OPENING_DIMS,
 ): Primitive[] {
   if (!g.visible) return [];
-  const lay = layoutDimension(model, d, scale, paper);
+  const lay = layoutDimension(model, d, scale, set);
   if (!lay) return [];
-  const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
+  const pens = strokes(g, set);
   const src = (role: string) => ({ dimensionId: d.id, role });
-  const line = (points: readonly Vec2[], role: string): Primitive => ({
+  const line = (points: readonly Vec2[], role: string, stroke: Stroke): Primitive => ({
     kind: 'line',
     points,
     closed: false,
     stroke,
     source: src(role),
   });
-  const out: Primitive[] = [line(lay.line, 'kótovací čára')];
-  for (const e of lay.extensions) out.push(line(e, 'odkazová čára'));
+  const out: Primitive[] = [line(lay.line, 'kótovací čára', pens.line)];
+  for (const e of lay.extensions) out.push(line(e, 'odkazová čára', pens.ext));
+  const mid = lay.line[Math.floor(lay.line.length / 2)] ?? lay.textAt;
+  const mids = lay.line.length === 2 ? mul(add(lay.line[0] as Vec2, lay.line[1] as Vec2), 0.5) : mid;
   for (const t of lay.ticks)
-    out.push(line(tick(t.at, t.dir, (paper.dimensionTick / 2) * scale), 'značka kóty'));
+    out.push(
+      ...drawMarker(set.marker, { ...t, mid: mids }, set.markerSize * scale, pens.mark, src('značka kóty')),
+    );
   const value = measureDimension(model, d);
   const text = (at: Vec2, t: string, role: string): Primitive => ({
     kind: 'text',
     at,
     text: t,
-    heightMm: paper.dimensionText,
+    heightMm: set.textHeight,
     angle: lay.textAngle,
+    ...(set.textBold ? { bold: true } : {}),
     color: g.lineColor,
     source: src(role),
   });
-  out.push(text(lay.textAt, dimensionText(d, value), 'číslo kóty'));
+  out.push(text(lay.textAt, dimensionText(d, value, set), 'číslo kóty'));
   // Kóta otvoru (ČSN 01 3420): pod čarou výška otvoru a v závorce parapet.
-  const below = lay.belowAt ? openingDimBelow(model, d, value, opts) : [];
+  const below = lay.belowAt ? openingDimBelow(model, d, value, opts, set) : [];
   if (below.length && lay.belowAt) {
     const down = norm(sub(lay.belowAt, lay.textAt));
-    const step = paper.dimensionText * LINE * scale;
+    const step = set.textHeight * LINE * scale;
     below.forEach((t, i) => out.push(text(add(lay.belowAt as Vec2, mul(down, i * step)), t, 'výška otvoru')));
   }
   return out;

@@ -1,13 +1,16 @@
 // Kresba délkové kóty v řezu podle ČSN (jako kóta v půdorysu): kótovací čára, šikmé čárky na koncích, krátké
-// odkazové čáry, číslo v mm nad čarou (u svislé kóty natočené, čitelné zprava). Pero, barva z funkce grafiky
-// (kategorie kót), velikosti z papíru (základ 29). Viditelnost podle skupiny anotací (základ 28).
+// odkazové čáry, číslo nad čarou (u svislé kóty natočené, čitelné zprava). Pero, barva z funkce grafiky
+// (kategorie kót), zakončení, velikosti a formát z nastavení kót stylu řezu (základy 11, 29). Viditelnost podle skupiny anotací (základ 28).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { add, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { formatDimension } from '../dimension/format.ts';
+import { drawMarker } from '../dimension/marker.ts';
 import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { Section } from '../section/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
+import { viewDimensionSettings, type DimensionSettings } from '../style/dimension-settings.ts';
+import type { ResolvedEffect } from '../style/types.ts';
 import { layerState } from '../view/effective.ts';
 import type { SectionDimension } from './types.ts';
 import { sectionRefCoord } from './value.ts';
@@ -28,15 +31,9 @@ export function sectionDimPoints(model: Model, s: Section, d: SectionDimension):
       ];
 }
 
-/** Šikmá čárka a krátká odkazová čára na konci kótovací čáry. */
-function endMarks(
-  p: Vec2,
-  vertical: boolean,
-  t: number,
-  ext: number,
-  line: (points: Vec2[], role: string) => Primitive,
-): Primitive[] {
-  const across = vertical
+/** Krátká odkazová čára napříč kótovací čárou na jejím konci. */
+function across(p: Vec2, vertical: boolean, ext: number): Vec2[] {
+  return vertical
     ? [
         { x: p.x - ext, y: p.y },
         { x: p.x + ext, y: p.y },
@@ -45,23 +42,55 @@ function endMarks(
         { x: p.x, y: p.y - ext },
         { x: p.x, y: p.y + ext },
       ];
-  const tick = [
-    { x: p.x - t, y: p.y - t },
-    { x: p.x + t, y: p.y + t },
-  ];
-  return [line(tick, 'značka kóty'), line(across, 'odkazová čára')];
 }
 
+/** Číslo kóty v řezu nad čarou (u svislé natočené, čitelné zprava). */
+function sectionDimText(
+  d: SectionDimension,
+  a: Vec2,
+  b: Vec2,
+  mid: Vec2,
+  set: DimensionSettings,
+  scale: number,
+  g: ResolvedEffect,
+): Primitive {
+  const vertical = d.orientation === 'vertical';
+  const gap = (set.textGap + set.textHeight / 2) * scale;
+  return {
+    kind: 'text',
+    at: vertical ? { x: mid.x - gap, y: mid.y } : { x: mid.x, y: mid.y + gap },
+    text: formatDimension(Math.abs(vertical ? b.y - a.y : b.x - a.x), set),
+    heightMm: set.textHeight,
+    angle: vertical ? Math.PI / 2 : 0,
+    ...(set.textBold ? { bold: true } : {}),
+    color: g.lineColor,
+    source: { dimensionId: d.id, role: 'číslo kóty' },
+  };
+}
+
+/** Šikmá čárka v řezu vždy „/“ (dosavadní vzhled i u svislé kóty). */
+const TICK_DIR = { x: 1, y: 0 };
+
+/** Kóta v řezu podle nastavení kót stylu řezu (zakončení, pera, číslo, jednotky). */
 export function drawSectionDim(
   d: SectionDimension,
   pts: [Vec2, Vec2],
-  sizes: PaperSizes,
+  set: DimensionSettings,
   scale: number,
   g: ResolvedEffect,
 ): Primitive[] {
-  const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
+  const st = (pen: number | null): Stroke => ({
+    pen: pen ?? g.projectionPen,
+    color: g.lineColor,
+    lineType: 'solid',
+  });
+  const [lineSt, extSt, markSt] = [
+    st(set.linePen),
+    st(set.extensionPen ?? set.linePen),
+    st(set.markerPen ?? set.linePen),
+  ];
   const source = (role: string) => ({ dimensionId: d.id, role });
-  const line = (points: Vec2[], role: string): Primitive => ({
+  const line = (points: Vec2[], role: string, stroke: Stroke): Primitive => ({
     kind: 'line',
     points,
     closed: false,
@@ -70,24 +99,23 @@ export function drawSectionDim(
   });
   const [a, b] = pts;
   const vertical = d.orientation === 'vertical';
-  const t = (sizes.dimensionTick / 2) * scale;
-  const ext = sizes.extensionOvershoot * scale;
-  const out: Primitive[] = [
-    line([a, b], 'kótovací čára'),
-    ...[a, b].flatMap((p) => endMarks(p, vertical, t, ext, line)),
-  ];
-  const gap = (sizes.dimensionTextGap + sizes.dimensionText / 2) * scale;
+  const dir = norm(sub(b, a));
+  const over = set.lineExtension * scale;
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  const value = String(Math.round(Math.abs(vertical ? b.y - a.y : b.x - a.x)));
-  out.push({
-    kind: 'text',
-    at: vertical ? { x: mid.x - gap, y: mid.y } : { x: mid.x, y: mid.y + gap },
-    text: value,
-    heightMm: sizes.dimensionText,
-    angle: vertical ? Math.PI / 2 : 0,
-    color: g.lineColor,
-    source: source('číslo kóty'),
-  });
+  const out: Primitive[] = [line([sub(a, mul(dir, over)), add(b, mul(dir, over))], 'kótovací čára', lineSt)];
+  for (const p of [a, b]) {
+    out.push(
+      ...drawMarker(
+        set.marker,
+        { at: p, dir: set.marker === 'tick' ? TICK_DIR : dir, mid },
+        set.markerSize * scale,
+        markSt,
+        source('značka kóty'),
+      ),
+    );
+    out.push(line(across(p, vertical, set.extensionOvershoot * scale), 'odkazová čára', extSt));
+  }
+  out.push(sectionDimText(d, a, b, mid, set, scale, g));
   return out;
 }
 
@@ -97,6 +125,8 @@ export function drawSectionDims(model: Model, s: Section): Primitive[] {
     if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
     const pts = sectionDimPoints(model, s, d);
     const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
-    return pts && g.visible ? drawSectionDim(d, pts, model.display.paperSizes, s.scale, g) : [];
+    return pts && g.visible
+      ? drawSectionDim(d, pts, viewDimensionSettings(model.display, s), s.scale, g)
+      : [];
   });
 }

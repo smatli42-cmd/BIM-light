@@ -1,0 +1,37 @@
+// Dotaz pro AI (pokyn uživatele 2026-11-30): nastavení kót stylu nebo pohledu – hodnoty, české názvy a
+// výchozí hodnoty (ČSN). Změna: příkaz style.setDimensionSettings.
+import { S } from '../commands/schema.ts';
+import { fail } from '../commands/types.ts';
+import {
+  DIMENSION_LABELS,
+  MARKER_LABELS,
+  dimensionDefaults,
+  resolveDimensionSettings,
+} from '../style/dimension-settings.ts';
+import { defineQuery } from './types.ts';
+
+export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: string }, unknown>({
+  name: 'style.dimensionSettings',
+  label: 'Nastavení kót',
+  description:
+    'Nastavení kót stylu styleId nebo stylu pohledu / řezu viewId: settings (zakončení, pera, číslo, odkazové ' +
+    'čáry, jednotky), defaults (výchozí podle ČSN), labels (české názvy) a markers (druhy zakončení). ' +
+    'Bez parametrů styl prvního pohledu. Změna: style.setDimensionSettings.',
+  group: 'Zobrazení',
+  params: S.object({ styleId: S.id, viewId: S.id }, []),
+  run(m, p) {
+    const view = p.viewId
+      ? (m.views[p.viewId] ?? m.sections[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`))
+      : undefined;
+    const styleId = p.styleId ?? view?.styleId ?? Object.values(m.views)[0]?.styleId ?? '';
+    const style = m.display.styles[styleId] ?? fail('not-found', `Styl ${styleId} neexistuje`);
+    return {
+      styleId: style.id,
+      styleName: style.name,
+      settings: resolveDimensionSettings(m.display, style),
+      defaults: dimensionDefaults(m.display.paperSizes),
+      labels: DIMENSION_LABELS,
+      markers: MARKER_LABELS,
+    };
+  },
+});

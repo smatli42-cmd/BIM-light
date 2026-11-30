@@ -34,9 +34,9 @@ describe('hlášení uživatele 2026-11-27: kóta v řezu', () => {
       b: { kind: 'edge', elementId: slab, edge: 'top' },
       offset: -500,
     });
-    expect(texts(f, sec, id as string)).toEqual(['3000']);
+    expect(texts(f, sec, id as string)).toEqual(['3 000']);
     f.run('slab.update', { slabIds: [slab], topOffset: 2800 });
-    expect(texts(f, sec, id as string)).toEqual(['2800']);
+    expect(texts(f, sec, id as string)).toEqual(['2 800']);
     const line = drawSection(f.model, sec).primitives.find(
       (p) => p.source.dimensionId === id && p.source.role === 'kótovací čára',
     );

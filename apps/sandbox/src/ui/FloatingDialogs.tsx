@@ -1,7 +1,8 @@
 // Plovoucí dialogy nad aplikací (oprava podle uživatele 2026-11-30): editor okna, editor typů, krov,
-// priority, skupiny, měřítko. Kreslí se jednou v kořeni aplikace – nezávisle na tom, které okno pohledu
+// priority, skupiny, měřítko, nastavení kót. Kreslí se jednou v kořeni aplikace – nezávisle na tom, které okno pohledu
 // je aktivní (půdorys, řez, nebo jen 3D), aby šly otevřít i z výběru ve 3D nebo v řezu.
 import type { Session } from '../session/session.ts';
+import { DimensionSettingsDialog } from './dimension-settings/DimensionSettingsDialog.tsx';
 import { Guard } from './guard/Guard.tsx';
 import { GroupDialogs } from './GroupDialogs.tsx';
 import { PrioritiesDialog } from './priorities/PrioritiesDialog.tsx';
@@ -29,6 +30,9 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Priority spojování" floating>
         <PrioritiesDialog s={s} />
+      </Guard>
+      <Guard name="Nastavení kót" floating>
+        <DimensionSettingsDialog s={s} />
       </Guard>
       <Guard name="Krov" floating>
         <RoofFrameDialog s={s} />

@@ -1,6 +1,7 @@
 // Výběr rámečkem (pravidla-interakce: Výběr; kóty 12): zleva doprava jen celé prvky,
 // zprava doleva i protnuté. Vybírají se stěny, otvory, desky i kóty; filtr podle kategorie.
 import type { Vec2 } from '../geometry/index.ts';
+import { viewDimensionSettings } from '../style/dimension-settings.ts';
 import { beamOutline, selectableBeams } from '../beam/pick.ts';
 import { openingOutline } from '../opening/draw.ts';
 import type { Id } from '../ids/index.ts';
@@ -74,7 +75,7 @@ export const ALL_CATEGORIES: SelectionFilter = { walls: true, dimensions: true, 
 /** Body kóty (čára, odkazové čáry, místo čísla) pro výběr rámečkem. */
 export function dimensionPoints(model: Model, view: View, id: Id): Vec2[] {
   const d = model.dimensions[id];
-  const lay = d && layoutDimension(model, d, view.scale, model.display.paperSizes);
+  const lay = d && layoutDimension(model, d, view.scale, viewDimensionSettings(model.display, view));
   if (!lay) return [];
   return [...lay.line, ...lay.extensions.flat(), lay.textAt];
 }

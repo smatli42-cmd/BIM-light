@@ -15,6 +15,7 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
 import { DrawingParts } from './DrawingParts.tsx';
+import { openDimensionSettings } from './dimension-settings/DimensionSettingsDialog.tsx';
 
 /** Pohled, který panel řídí, a příkazy pro něj. */
 interface Target {
@@ -122,6 +123,11 @@ export function LayersPanel({ s }: { s: Session }) {
         ))}
       </ul>
       {!t.is3d && <DrawingParts s={s} view={s.view} />}
+      {!t.is3d && (
+        <button data-testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
+          Nastavení kót…
+        </button>
+      )}
       {!t.is3d && <SaveStyle s={s} name0={style.name} />}
     </section>
   );

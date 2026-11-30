@@ -20,6 +20,7 @@ import {
   type Wall,
   wallGeometry,
   wallOutward,
+  viewDimensionSettings,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts';
@@ -65,15 +66,15 @@ export type Hit =
 /** Rozložení trvalé kóty v px (číslo, čáry, zámek u čísla, katalog kreslení 4.5). */
 export function permDimView(s: Session, d: Dimension): PermDimView | null {
   const v = s.viewport;
-  const paper = s.model.display.paperSizes;
+  const paper = viewDimensionSettings(s.model.display, s.view);
   const lay = layoutDimension(s.model, d, s.view.scale, paper);
   if (!lay) return null;
   const pts = lay.line.map((p) => v.toScreen(p));
   const segs: [Vec2, Vec2][] = [];
   for (let i = 0; i + 1 < pts.length; i++) segs.push([pts[i] as Vec2, pts[i + 1] as Vec2]);
   for (const [a, b] of lay.extensions) segs.push([v.toScreen(a), v.toScreen(b)]);
-  const textPx = Math.max(9, paper.dimensionText * s.view.scale * v.s);
-  const text = dimensionText(d, measureDimension(s.model, d));
+  const textPx = Math.max(9, paper.textHeight * s.view.scale * v.s);
+  const text = dimensionText(d, measureDimension(s.model, d), paper);
   const at = v.toScreen(lay.textAt);
   const dir = { x: Math.cos(-lay.textAngle), y: Math.sin(-lay.textAngle) };
   const st = screenText(

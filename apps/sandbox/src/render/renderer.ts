@@ -9,6 +9,7 @@ import {
   resolveGraphics,
   type Model,
   type Primitive,
+  viewDimensionSettings,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { gripViews, permDimViews, slabGripViews } from '../interaction/hits.ts';
@@ -77,8 +78,8 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   for (const d of o.draftDims ?? []) {
     const g = resolveGraphics(s.model.display, s.view, dimensionFacts(d)).effect;
     const opts = openingDimOptions(s.model.display, s.view);
-    for (const p of drawDimension(s.model, d, s.view.scale, s.model.display.paperSizes, g, opts))
-      drawPrimitive(r, p, AUX);
+    const dimSet = viewDimensionSettings(s.model.display, s.view);
+    for (const p of drawDimension(s.model, d, s.view.scale, dimSet, g, opts)) drawPrimitive(r, p, AUX);
   }
   for (const t of o.tempDims ?? []) drawTempDim(ctx, t);
   if (s.tool.id === 'select') {

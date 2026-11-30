@@ -37,6 +37,7 @@ import { drawTileJoints } from '../covering/draw-joints.ts';
 import { drawSectionMarks } from '../section/mark.ts';
 import { drawPlanLevels } from '../level-dim/plan.ts';
 import { drawElectro } from '../electro/draw-view.ts';
+import { viewDimensionSettings } from '../style/dimension-settings.ts';
 
 /** Fakta o kótě pro funkci grafiky (anotace má kategorii „dimension“). */
 export function dimensionFacts(d: Dimension): ElementFacts {
@@ -158,10 +159,11 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
     ...drawElectro(model, view),
   ];
   const dimOpts = openingDimOptions(model.display, view);
+  const dimSet = viewDimensionSettings(model.display, view);
   for (const d of Object.values(model.dimensions)) {
     if (!isDimensionVisible(model, view, d)) continue;
     const g = resolveGraphics(model.display, view, dimensionFacts(d)).effect;
-    out.push(...drawDimension(model, d, view.scale, model.display.paperSizes, g, dimOpts));
+    out.push(...drawDimension(model, d, view.scale, dimSet, g, dimOpts));
   }
   out.push(...drawTags(model, view));
   out.push(...drawSectionMarks(model, view));

@@ -31,8 +31,10 @@ import { WINDOWS_ARC_SCENE } from './scenes-okna-oblouk.ts';
 import { WINDOWS_OPENING_SCENE } from './scenes-okna-otevirani.ts';
 import { WINDOWS_TAGS_SCENE } from './scenes-okna-popisky.ts';
 import { OPENING_DIMS_SCENE } from './scenes-koty-oken.ts';
+import { DIMENSION_SETTINGS_SCENE } from './scenes-nastaveni-kot.ts';
 
 export const SCENES: readonly Sample[] = [
+  DIMENSION_SETTINGS_SCENE,
   WINDOWS_TAGS_SCENE,
   OPENING_DIMS_SCENE,
   WINDOWS_OPENING_SCENE,
