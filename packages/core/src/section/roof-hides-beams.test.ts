@@ -96,11 +96,19 @@ describe(`${H}: krokve a trámy krovu pod střechou nejsou vidět`, () => {
   it(`${H} / krov-vazby, řez V1: řezaná vazba i krov za rovinou řezu zůstanou vidět`, () => {
     const { m, prims } = view('krov-vazby', 'Řez V1');
     const beam = (role: string) =>
-      prims.filter((p) => p.source.role === role && m.elements[p.source.elementId ?? '']?.category === 'beam')
-        .length;
-    expect(beam('obrys')).toBeGreaterThan(0);
-    // Krov za rovinou řezu pod střechou je zevnitř vidět – stejně jako před opravou (262 hran).
-    expect(beam('pohledová hrana')).toBe(262);
+      prims.filter(
+        (p) => p.source.role === role && m.elements[p.source.elementId ?? '']?.category === 'beam',
+      );
+    expect(beam('obrys').length).toBeGreaterThan(0);
+    // Krov za rovinou řezu pod střechou je zevnitř vidět – celková délka hran (m) jako před opravou.
+    const length = beam('pohledová hrana').reduce((sum, p) => {
+      if (p.kind !== 'line') return sum;
+      return (
+        sum +
+        p.points.slice(1).reduce((t, q, i) => t + Math.hypot(q.x - p.points[i]!.x, q.y - p.points[i]!.y), 0)
+      );
+    }, 0);
+    expect(Math.round(length / 1000)).toBe(322);
   });
 
   it(`${H} / krov, pohled Jižní: krokve pod okapem (mimo plochu střechy) se kreslí dál`, () => {

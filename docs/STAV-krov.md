@@ -165,6 +165,20 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 
 ## Rozhodl Code (k potvrzení)
 
+- **Trám v řezu (pokyn uživatele 2026-11-30):** trám vyhraje nad každou konstrukcí (stěna, deska, skladba
+  střechy) bez ohledu na prioritu materiálu – pokyn uživatele (šrafa obtéká trám), v Revitu Cut Geometry.
+  Trám × trám (Revit Beam/Column join, Archicad priority): 1) priorita spojování materiálu (`joinRank`),
+  2) role v krovu podle tesařské praxe – na čem prvek leží, to ho ořízne: pozednice = vaznice = vazný trám =
+  obecný trám > sloupek > nárožní / úžlabní krokev > krokev > výměna > kleština, pásek, vzpěra; 3) větší
+  průřez; 4) id. Platí jen v řezu (a v obsahu řezu pro AI): ve 3D je průnik stejné těleso a není vidět,
+  půdorys krovu je pohled shora bez řezaných ploch (řez sloupků v půdorysu se s ničím nepřekrývá) – tam
+  otevřené, kdyby bylo potřeba. Zakrývání pohledových hran za rovinou řezu bere plochu řezu před spojením
+  (stejná plocha, žádné nové hrany). Šikmý řez trámem, který konstrukci jen okrajově prořízne (sloupek
+  20 mm v desce), udělá v desce malý zářez – správně podle pravidla, model to tak má.
+  Vaznice z generátoru (doplněk uživatele 2026-11-30 „vaznice celá, nezasahuje do ní střecha“): výška je
+  správně – horní líc je pod spodním lícem krokví (`krov-vazby`: 3 000 vs. 3 040–3 190), do vaznice zasahuje
+  jen podhled skladby pod krokvemi (SDK, parozábrana); ten se teď kolem vaznice ořízne, generátor beze změny.
+
 - **Krov v pohledu (oprava 2026-11-30):** pohled kreslí jen to, co je opravdu vidět (Revit / Archicad skryté
   čáry): trám zakryje rovina střechy, která je na paprsku pohledu blíž (krokev pod střechou ne, pata krokve
   pod okapem ano, krokve vikýře v přesahu před hlavní střechou ano). Rovina střechy se do zakrývání počítá jen

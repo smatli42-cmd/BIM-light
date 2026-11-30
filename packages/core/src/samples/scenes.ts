@@ -37,8 +37,10 @@ import { KROV_LEZATA, KROV_VAZBY } from './scenes-krov-vazby.ts';
 import { KROV_KUSOVNIK } from './scenes-krov-kusovnik.ts';
 import { DORMER_SCENE } from './scenes-vikyr.ts';
 import { KROV_VIEW_HIDDEN } from './scenes-krov-pohled.ts';
+import { BEAM_IN_SECTION } from './scenes-tram-v-rezu.ts';
 
 export const SCENES: readonly Sample[] = [
+  BEAM_IN_SECTION,
   KROV_VIEW_HIDDEN,
   DORMER_SCENE,
   KROV_KUSOVNIK,

@@ -9,6 +9,7 @@ import { ringsOf } from './pieces.ts';
 import { slabProjection, wallProjection, type Projected } from './projection.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
+import { joinBeamCuts } from './beam-joins.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
 
@@ -28,6 +29,8 @@ export interface CutRow {
     readonly u1: number;
     readonly bottom: number;
     readonly top: number;
+    /** Počet výřezů uvnitř kusu (trám procházející deskou – beam-joins.ts); chybí = žádný. */
+    readonly holes?: number;
   }[];
 }
 
@@ -58,7 +61,11 @@ function cutRow(id: Id, category: string, pieces: readonly CutPiece[]): CutRow[]
   const b = bounds(pieces.flatMap((p) => ringsOf(p.shapes)));
   // Každá plocha zvlášť (vrstva přerušená stropem = kus pod deskou a kus nad ní).
   const parts = pieces.flatMap((p) =>
-    p.shapes.map((sh) => ({ materialId: p.materialId, ...bounds(ringsOf([sh])) })),
+    p.shapes.map((sh) => ({
+      materialId: p.materialId,
+      ...bounds(ringsOf([sh])),
+      ...(sh.holes.length ? { holes: sh.holes.length } : {}),
+    })),
   );
   return [
     {
@@ -88,14 +95,31 @@ export function sectionContent(model: Model, s: Section): { cut: CutRow[]; seen:
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
+  // Řezané kusy spojené s trámy jako v kresbě (beam-joins.ts): kus konstrukce kolem trámu, trám oříznutý.
   const cut =
     s.kind === 'section'
-      ? [
-          ...els.walls.flatMap(({ wall }) => cutRow(wall.id, 'wall', wallCut(m, wall, f, s.range))),
-          ...els.slabs.flatMap(({ slab }) => cutRow(slab.id, 'slab', slabCut(m, slab, f, s.range))),
-          ...els.roofs.flatMap(({ roof }) => cutRow(roof.id, 'roof', roofCut(m, roof, f, s.range))),
-          ...els.beams.flatMap(({ beam }) => cutRow(beam.id, 'beam', beamCut(m, beam, f, s.range))),
-        ]
+      ? joinBeamCuts(m, [
+          ...els.walls.map(({ wall }) => ({
+            elementId: wall.id,
+            cat: 'wall',
+            pieces: wallCut(m, wall, f, s.range),
+          })),
+          ...els.slabs.map(({ slab }) => ({
+            elementId: slab.id,
+            cat: 'slab',
+            pieces: slabCut(m, slab, f, s.range),
+          })),
+          ...els.roofs.map(({ roof }) => ({
+            elementId: roof.id,
+            cat: 'roof',
+            pieces: roofCut(m, roof, f, s.range),
+          })),
+          ...els.beams.map(({ beam }) => ({
+            elementId: beam.id,
+            cat: 'beam',
+            pieces: beamCut(m, beam, f, s.range),
+          })),
+        ]).flatMap((it) => cutRow(it.elementId, it.cat, it.pieces))
       : [];
   const seen = [
     ...els.walls.flatMap(({ wall }) => seenRow('wall', wallProjection(m, wall, f, s.range))),

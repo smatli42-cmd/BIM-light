@@ -29,6 +29,7 @@ import { sectionLimits, type Section } from './types.ts';
 import type { Element } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { sectionElements } from './visible.ts';
+import { joinBeamCuts } from './beam-joins.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamCutCrosses, beamProjection } from '../beam/section.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
@@ -38,6 +39,8 @@ interface CutItem {
   readonly elementId: Id;
   readonly g: ResolvedEffect;
   readonly pieces: readonly CutPiece[];
+  /** Trám: vlastní obrys i proti sousední konstrukci, číslo = pořadí přednosti (beam-joins.ts). */
+  readonly outline?: number;
 }
 
 function lookup(model: Model, s: Section): DrawLookup {
@@ -64,7 +67,14 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
     lineItems.push({ elementId: it.elementId, g: it.g, hiddenCaps: [] });
     it.pieces.forEach((p, layer) => {
       for (const polygon of p.shapes.flatMap(simplePieces)) {
-        linePieces.push({ polygon, item, layer, materialId: p.materialId, core: p.core });
+        linePieces.push({
+          polygon,
+          item,
+          layer,
+          materialId: p.materialId,
+          core: p.core,
+          ...(it.outline ? { outline: it.outline } : {}),
+        });
         if (it.g.fillColor !== null)
           out.push({
             kind: 'fill',
@@ -167,7 +177,11 @@ function cutItemsOf(
     ...els.walls.map(({ wall, g }) => ({ elementId: wall.id, g, pieces: wallCut(m, wall, f, s.range) })),
     ...els.slabs.map(({ slab, g }) => ({ elementId: slab.id, g, pieces: slabCut(m, slab, f, s.range) })),
     ...els.roofs.map(({ roof, g }) => ({ elementId: roof.id, g, pieces: roofCut(m, roof, f, s.range) })),
-    ...els.beams.map(({ beam, g }) => ({ elementId: beam.id, g, pieces: beamCut(m, beam, f, s.range) })),
+    ...els.beams.map(({ beam, g }) => ({
+      elementId: beam.id,
+      g,
+      pieces: beamCut(m, beam, f, s.range),
+    })),
   ];
 }
 
@@ -190,6 +204,9 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
   for (const { beam, g } of els.beams)
     for (const p of beamProjection(m, beam, f, s.range)) proj.push({ ...p, g: far(beam, p.depth) ?? g });
   const cutItems = cut.filter((c) => c.pieces.length);
+  // Řezané kusy spojené s trámy (šrafa obtéká trám); zakrývání bere plochu řezu před spojením (stejná plocha,
+  // bez hran výřezů – pohledová hrana trámu za rovinou by jinak zdvojila obrys řezu).
+  const joined = joinBeamCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension')).effect;
   const font = styleDrawingFont(model.display.styles[s.styleId]);
@@ -199,8 +216,8 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
       [
         ...drawProjectionFills(proj, cutItems),
         ...drawProjection(proj, cutItems),
-        ...drawCut(cutItems, detailOf(model.display, s), lookup(model, s)),
-        ...beamCutCrosses(model, cutItems, detailOf(model.display, s)),
+        ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+        ...beamCutCrosses(model, joined, detailOf(model.display, s)),
         ...drawLevels(model, {
           ...ext,
           range: s.range,

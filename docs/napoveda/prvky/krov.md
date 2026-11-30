@@ -49,6 +49,18 @@ Vyzkoušej na [stávajícím krovu podle zaměření](ukazka:krov-vazby) a [lež
 
 Vyzkoušej na [kusovníku a výkresech krovu](ukazka:krov-kusovnik).
 
+## Trámy v řezu a v pohledu
+
+- **Trám procházející konstrukcí** (stropní deska, skladba střechy, stěna) se z jejího řezu odečte: šrafa
+  a výplň konstrukce trám obtéká, trám má vlastní obrys perem řezu a v hrubé a střední podrobnosti křížek
+  (příčný řez dřevem podle ČSN), v jemné šrafu dřeva.
+- **Trám × trám:** prvek, na kterém jiný leží, ho ořízne – pozednice, vaznice a vazný trám mají přednost před
+  sloupkem, nárožní krokví, krokví a ztužením (osedlání krokve na pozednici). Ocel × dřevo rozhoduje
+  priorita spojování materiálu (Nastavení → Priority spojování…). Průnik se kreslí jen jednou.
+- **Pohled:** krov pod střechou se nekreslí, vidět jsou jen paty krokví pod okapem a krokve v přesahu štítu.
+
+Vyzkoušej na [trámu v řezu](ukazka:tram-v-rezu) a [krovu v pohledu](ukazka:krov-pohled-zakryt).
+
 ## Příkazy
 
 <!-- generuje: prikazy Krov -->

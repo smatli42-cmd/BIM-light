@@ -23,6 +23,11 @@ export interface CutLinePiece {
   readonly layer: number;
   readonly materialId: Id;
   readonly core: boolean;
+  /**
+   * Vlastní obrys i proti jinému prvku (trám v řezu konstrukce), číslo = pořadí přednosti: sdílenou hranu
+   * dvou trámů kreslí ten s předností (ořezávající), takže jeho obrys zůstane celý.
+   */
+  readonly outline?: number;
 }
 
 type Role = 'obrys' | 'hranice vrstvy' | 'hranice jádra';
@@ -30,6 +35,11 @@ type Role = 'obrys' | 'hranice vrstvy' | 'hranice jádra';
 /** Co se kreslí na dílčí hraně: obrys (za ní nic), hranice vrstvy (jiný materiál), nebo nic. */
 function roleOf(p: CutLinePiece, q: CutLinePiece | null, detail: Detail, emitter: boolean, merge: boolean) {
   if (!q) return 'obrys';
+  if (q.item !== p.item && (p.outline || q.outline)) {
+    const a = p.outline ?? 0;
+    const b = q.outline ?? 0;
+    return a > b || (a === b && emitter) ? 'obrys' : null;
+  }
   if (detail === 'coarse' || !emitter) return null;
   if (q.item === p.item && q.layer === p.layer) return null;
   if (merge && q.item !== p.item && q.materialId === p.materialId) return null;
