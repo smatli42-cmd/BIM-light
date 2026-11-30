@@ -82,16 +82,32 @@ function build(t: WindowType): Group {
   return g;
 }
 
-/** Kamera na kouli kolem středu okna. */
-function camera(t: WindowType, o: Orbit, cam: PerspectiveCamera, aspect: number) {
+/** Střed okna a poloha kamery na kouli kolem něj (mm). */
+export function cameraPosition(t: WindowType, o: Orbit): { center: Vector3; position: Vector3 } {
   const center = new Vector3(t.width / 2, PREVIEW_WALL / 2, t.height / 2);
   const d = o.dist * (Math.max(t.width, t.height) + 800);
   const c = Math.cos(o.pitch);
-  cam.position.set(
+  const position = new Vector3(
     center.x + d * c * Math.sin(o.yaw),
     center.y - d * c * Math.cos(o.yaw),
     center.z + d * Math.sin(o.pitch),
   );
+  return { center, position };
+}
+
+/**
+ * Tažení myší jako v hlavním 3D okně (OrbitControls, oprava podle uživatele 2026-11-30): objekt sleduje
+ * ruku – doprava se otočí doprava (kamera obíhá doleva), dolů se nakloní k pozorovateli (kamera výš).
+ */
+export function dragOrbit(o: Orbit, dx: number, dy: number): void {
+  o.yaw -= dx * 0.01;
+  o.pitch = Math.max(-1.4, Math.min(1.4, o.pitch + dy * 0.01));
+}
+
+/** Kamera na kouli kolem středu okna. */
+function camera(t: WindowType, o: Orbit, cam: PerspectiveCamera, aspect: number) {
+  const { center, position } = cameraPosition(t, o);
+  cam.position.copy(position);
   cam.aspect = aspect;
   cam.lookAt(center);
   cam.updateProjectionMatrix();
@@ -106,8 +122,7 @@ function controls(canvas: HTMLCanvasElement, orbit: Orbit, draw: () => void): ()
   };
   const move = (e: PointerEvent) => {
     if (!drag) return;
-    orbit.yaw += (e.clientX - drag.x) * 0.01;
-    orbit.pitch = Math.max(-1.4, Math.min(1.4, orbit.pitch + (e.clientY - drag.y) * 0.01));
+    dragOrbit(orbit, e.clientX - drag.x, e.clientY - drag.y);
     drag = { x: e.clientX, y: e.clientY };
     draw();
   };
