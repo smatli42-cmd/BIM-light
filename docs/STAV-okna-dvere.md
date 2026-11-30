@@ -142,13 +142,13 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 - Výškové kóty parapetu a nadpraží v řezu a pohledu: odkaz `{ kind: 'opening', openingId, edge: sill | head }`,
   praporek vázaný na otvor (uložené `at` = posun od osy otvoru), cíle nástroje Výšková kóta, příkaz
   `levelDim.openings`; smazání otvoru smaže jeho výškové kóty; info box „parapet – Okno O1“.
-- Položky stylu (`style.labels`: `openingHeight`, `openingSill`, `openingPassage`, `openingLevels`), příkaz
-  `style.setOpeningDims`; Studie jen výška, Projekt vše; migrace 54 → 55. Dotaz `dimension.list` vrací
+- Co se ukazuje = položky katalogu kresby stylu (`style/parts.ts`, skupina „Kóty oken a dveří“:
+  `dimension.openingHeight`, `…Sill`, `…Passage`, `…Levels`) – panel Vrstvy, `style.setParts`, `view.setParts`;
+  Studie jen výška, Projekt vše; bez migrace (chybí = podle podrobnosti). Dotaz `dimension.list` vrací
   `openingId` a `below` (řádky pod čarou podle stylu pohledu), `levelDim.list` polohu po výkrese.
 - Ukázkový dům: zlomky v kótách celé stěny 1.NP, Okótovat otvory ve 2.NP, výškové kóty otvorů v Řezu A
   a v pohledech. AI scénář `ai/scenario-opening-dims.test.ts`, nápověda `docs/napoveda/anotace/koty-oken.md`.
-- **Sloučit:** session `okna-pripominky` zavádí katalog zapínatelných položek kresby ve stylu; položky kót
-  otvorů jsou zatím ve `style.labels` (stejně jako popisky místností a elektro) – po jejím pushi převést.
+- Položky kót jsou ve společném katalogu kresby (session okna-pripominky), druhý mechanismus nevznikl.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -191,17 +191,17 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 19. Značka otevírání (ČSN 01 3420): čárkovaně při otvírání od pozorovatele (zvenku u oken dovnitř), plně
     k němu; posuvné vždy plnou šipkou. Hrubá podrobnost kování = jen páka, střední + rozeta / štít, jemná
     + zámek (u kování se zámkem).
-18. Kóta otvoru měří **nejužší místo** (ČSN 01 3420, česká praxe): u polodrážky světlost v ozubu (šířka i
+20. Kóta otvoru měří **nejužší místo** (ČSN 01 3420, česká praxe): u polodrážky světlost v ozubu (šířka i
     výška nahoře), u šikmého ostění stavební otvor. Platí pro všechny kóty k hranám otvoru.
-19. Zlomek: nad čarou šířka, pod ní výška; pod výškou **„P 900“** = parapet od úrovně podlaží (čistá
+21. Zlomek: nad čarou šířka, pod ní výška; pod výškou **„P 900“** = parapet od úrovně podlaží (čistá
     podlaha), jen u otvoru s parapetem > 0; u dveří „průchod š/v“ = otvor − 2 × (spára + rám), výška nad
     prahem. Kóty dveří měří stavební otvor (řetěz musí sčítat); průchod je jen text. Okótovat otvory dává
     řadu 600 mm před vnějším lícem okna (strana proti otvírání).
-20. Výškové kóty otvoru: parapet = praporek nad čarou, nadpraží = pod čarou (horní / spodní plocha),
+22. Výškové kóty otvoru: parapet = praporek nad čarou, nadpraží = pod čarou (horní / spodní plocha),
     praporky 300 mm vpravo od otvoru, skupina Řezy a pohledy; v pohledu jen otvory nezakryté jinou stěnou
     (paprsek k rovině pohledu), v řezu otvory, které řez protíná.
-21. Položky kót otvorů ve stylu: Studie jen výška pod čarou, Projekt výška, parapet, průchod i výškové kóty
-    otvorů; chybějící položka = podle podrobnosti stylu (hrubá = Studie).
+23. Položky kót otvorů ve stylu: Studie jen výška pod čarou, Projekt výška, parapet, průchod i výškové kóty
+    otvorů; chybějící položka = podle podrobnosti stylu (hrubá = Studie), jako ostatní položky katalogu kresby.
 
 ## Další krok (čeká na uživatele)
 

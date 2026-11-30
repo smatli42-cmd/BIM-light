@@ -42,7 +42,10 @@ describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
     const [o] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
     f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
     expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['1200']);
-    f.run('style.setOpeningDims', { styleId: f.style('Studie'), sill: true, height: false });
+    f.run('style.setParts', {
+      styleId: f.style('Studie'),
+      parts: { 'dimension.openingSill': true, 'dimension.openingHeight': false },
+    });
     expect(texts(f, 'výška otvoru').map((t) => t.text)).toEqual(['P 900']);
   });
 

@@ -3,6 +3,7 @@ import { S } from '../commands/schema.ts';
 import { measureDimension } from '../dimension/measure.ts';
 import { defineQuery } from './types.ts';
 import {
+  ALL_OPENING_DIMS,
   dimensionOpening,
   openingDimBelow,
   openingDimOptions,
@@ -10,7 +11,6 @@ import {
 } from '../dimension/opening-text.ts';
 import type { Dimension } from '../dimension/types.ts';
 import type { Model } from '../model/types.ts';
-import { styleOfView } from '../view/effective.ts';
 
 function openingFields(m: Model, d: Dimension, opts: OpeningDimOptions) {
   const o = dimensionOpening(m, d);
@@ -30,7 +30,7 @@ export const dimensionList = defineQuery<{ storeyId?: string; viewId?: string },
   params: S.object({ storeyId: S.id, viewId: S.id }, []),
   run(m, p) {
     const view = p.viewId ? m.views[p.viewId] : undefined;
-    const opts = openingDimOptions(view && styleOfView(m.display, view));
+    const opts = view ? openingDimOptions(m.display, view) : ALL_OPENING_DIMS;
     return Object.values(m.dimensions)
       .filter((d) => !p.storeyId || d.storeyId === p.storeyId)
       .map((d) => ({

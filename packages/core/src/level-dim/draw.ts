@@ -26,8 +26,8 @@ export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
 }
 
 export function drawLevelDims(model: Model, s: Section): Primitive[] {
-  // Výškové kóty otvorů jsou položka stylu (Studie ne, Projekt ano; Rozhodl Code okna 21).
-  const openings = openingDimOptions(styleOfView(model.display, s)).levels;
+  // Výškové kóty otvorů jsou položka stylu (Studie ne, Projekt ano; Rozhodl Code okna 23).
+  const openings = openingDimOptions(model.display, s).levels;
   return Object.values(model.levelDims ?? {}).flatMap((d) => {
     if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
     if (d.ref.kind === 'opening' && !openings) return [];

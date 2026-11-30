@@ -29,7 +29,7 @@ describe('AI scénář: kóty oken a dveří', () => {
     const dims = () => c.ai.call<Dim[]>('dimension.list', { viewId: c.viewId });
     const w = must(dims().find((d) => d.openingId === win));
     expect(w).toMatchObject({ value: 900, below: ['1200', 'P 900'] });
-    c.ai.call('style.setOpeningDims', { styleId: projekt, sill: false });
+    c.ai.call('style.setParts', { styleId: projekt, parts: { 'dimension.openingSill': false } });
     expect(must(dims().find((d) => d.openingId === win)).below).toEqual(['1200']);
 
     const [south] = c.ai.call<string[]>('section.create', {

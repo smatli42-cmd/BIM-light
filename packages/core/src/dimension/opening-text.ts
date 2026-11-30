@@ -1,11 +1,13 @@
 // Kóta otvoru podle ČSN 01 3420: nad kótovací čarou šířka, pod ní výška otvoru (zlomkový zápis);
 // volitelně výška parapetu „P 900“ (od úrovně podlaží) a u dveří průchod „průchod 800/1970“. Co se pod
-// čarou ukazuje, řídí styl (položky `labels`, základ 27; Rozhodl Code okna 18–21).
+// čarou ukazuje, řídí styl – položky katalogu kresby (style/parts.ts, základ 27; Rozhodl Code okna 20–23).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
-import type { Style } from '../style/types.ts';
+import { partVisible } from '../style/parts.ts';
+import type { DisplaySettings } from '../style/types.ts';
+import type { GraphicView } from '../view/types.ts';
 import { getWall } from '../wall/queries.ts';
 import { rebateNarrowing } from '../window/narrow.ts';
 import { formatLength } from './format.ts';
@@ -23,32 +25,21 @@ export interface OpeningDimOptions {
   readonly levels: boolean;
 }
 
-/** Klíče položek ve `style.labels` (stejný mechanismus jako popisky místností a elektro). */
-export const OPENING_DIM_LABELS = {
-  height: 'openingHeight',
-  sill: 'openingSill',
-  passage: 'openingPassage',
-  levels: 'openingLevels',
+/** Položky katalogu kresby stylu (style/parts.ts) pro kóty otvorů. */
+export const OPENING_DIM_PARTS = {
+  height: 'dimension.openingHeight',
+  sill: 'dimension.openingSill',
+  passage: 'dimension.openingPassage',
+  levels: 'dimension.openingLevels',
 } as const satisfies Record<keyof OpeningDimOptions, string>;
 
-/** Výchozí položky: Studie (hrubě) jen zlomek šířka / výška, Projekt vše. */
-export function defaultOpeningDims(coarse: boolean): Record<string, boolean> {
-  return {
-    [OPENING_DIM_LABELS.height]: true,
-    [OPENING_DIM_LABELS.sill]: !coarse,
-    [OPENING_DIM_LABELS.passage]: !coarse,
-    [OPENING_DIM_LABELS.levels]: !coarse,
-  };
-}
+/** Vše zapnuto (dotaz bez pohledu, náhled kóty). */
+export const ALL_OPENING_DIMS: OpeningDimOptions = { height: true, sill: true, passage: true, levels: true };
 
-/** Položky kót otvorů ve stylu; chybějící položka = výchozí podle podrobnosti stylu. */
-export function openingDimOptions(style: Pick<Style, 'labels' | 'detail'> | undefined): OpeningDimOptions {
-  const def = defaultOpeningDims(style?.detail === 'coarse');
-  const get = (k: keyof OpeningDimOptions) => {
-    const key = OPENING_DIM_LABELS[k];
-    return style?.labels[key] ?? def[key] ?? true;
-  };
-  return { height: get('height'), sill: get('sill'), passage: get('passage'), levels: get('levels') };
+/** Položky kót otvorů v pohledu: místní úprava > styl > výchozí podle podrobnosti (Studie jen výška). */
+export function openingDimOptions(display: DisplaySettings, view: GraphicView): OpeningDimOptions {
+  const on = (k: keyof OpeningDimOptions) => partVisible(display, view, OPENING_DIM_PARTS[k]);
+  return { height: on('height'), sill: on('sill'), passage: on('passage'), levels: on('levels') };
 }
 
 /** Otvor, jehož šířku kóta měří (oba odkazy = počátek a konec téhož otvoru), nebo null. */

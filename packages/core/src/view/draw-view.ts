@@ -157,7 +157,7 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
     ...drawBeams(model, view, drawLookup(model, view)),
     ...drawElectro(model, view),
   ];
-  const dimOpts = openingDimOptions(styleOfView(model.display, view));
+  const dimOpts = openingDimOptions(model.display, view);
   for (const d of Object.values(model.dimensions)) {
     if (!isDimensionVisible(model, view, d)) continue;
     const g = resolveGraphics(model.display, view, dimensionFacts(d)).effect;

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { fixture, room } from '../testing/fixture.ts';
-import { projectV54toV55 } from '../dimension/migrate-v54.ts';
 
 type Row = { id: string; ref: { kind: string; edge?: string }; at: number; z: number; text: string };
 
@@ -61,7 +60,7 @@ describe('ČSN 01 3420 / otvory: výškové kóty parapetu a nadpraží', () => 
     const { f, sec } = setup('Studie');
     f.run('levelDim.openings', { sectionId: sec });
     expect(sectionTexts(f, sec)).not.toContain('+0,900');
-    f.run('style.setOpeningDims', { styleId: f.style('Studie'), levels: true });
+    f.run('style.setParts', { styleId: f.style('Studie'), parts: { 'dimension.openingLevels': true } });
     expect(sectionTexts(f, sec)).toContain('+0,900');
   });
 
@@ -80,21 +79,5 @@ describe('ČSN 01 3420 / otvory: výškové kóty parapetu a nadpraží', () => 
       }
     ).data;
     expect(t.filter((x) => x.ref.kind === 'opening')).toHaveLength(2);
-  });
-
-  it('ČSN 01 3420 / otvory: migrace 54 → 55 doplní položky kót otvorů podle podrobnosti stylu', () => {
-    const data = {
-      display: {
-        styles: {
-          a: { detail: 'coarse', labels: { roomNumber: true } },
-          b: { detail: 'medium', labels: { openingSill: false } },
-        },
-      },
-    };
-    const out = projectV54toV55(data) as typeof data & {
-      display: { styles: Record<string, { labels: Record<string, boolean> }> };
-    };
-    expect(out.display.styles['a']?.labels).toMatchObject({ openingHeight: true, openingSill: false });
-    expect(out.display.styles['b']?.labels).toMatchObject({ openingSill: false, openingLevels: true });
   });
 });

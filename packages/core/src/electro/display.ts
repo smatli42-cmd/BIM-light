@@ -3,7 +3,6 @@
 // a styl Elektro 1:50. Ve Studii a Projektu je vrstva Elektro skrytá. Stálá id → i pro migraci.
 import type { DisplaySettings, Layer, LayerCombination, Rule, Style } from '../style/types.ts';
 import { DEFAULT_ELECTRO_TEXT, DEFAULT_SYMBOL_SIZE } from './types.ts';
-import { defaultOpeningDims } from '../dimension/opening-text.ts';
 
 export const ELECTRO_DISPLAY = {
   layer: 'layer-electro',
@@ -53,7 +52,6 @@ const STYLE: Style = {
     elevations: true,
     electroMarks: true,
     electroHeights: true,
-    ...defaultOpeningDims(false),
   },
   tileJoints: false,
   defaultScale: 50,

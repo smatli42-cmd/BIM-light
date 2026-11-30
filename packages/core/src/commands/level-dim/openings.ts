@@ -1,14 +1,12 @@
 // Výškové kóty otvorů v řezu a pohledu (ČSN 01 3420): parapet a nadpraží oken a dveří jedním příkazem
 // (Revit Spot Elevation, Archicad Level Dimension na oknech). Praporky jsou vázané na otvor; položky kót
-// otvorů ve stylu (`style.setOpeningDims`) řídí, co se kreslí (Rozhodl Code okna 20, 21).
+// otvorů v katalogu kresby stylu (`dimension.openingLevels`, style.setParts) řídí, co se kreslí
+// (Rozhodl Code okna 22, 23).
 import type { Id } from '../../ids/index.ts';
-import { OPENING_DIM_LABELS, type OpeningDimOptions } from '../../dimension/opening-text.ts';
 import { sectionOpenings } from '../../level-dim/opening.ts';
 import type { LevelDimension } from '../../level-dim/types.ts';
-import { setDisplay } from '../../model/update.ts';
 import { SECTION_LAYER } from '../../style/presets/defaults.ts';
-import { styleOf } from '../lookup.ts';
-import { S, type JsonSchema } from '../schema.ts';
+import { S } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -59,42 +57,5 @@ export const levelDimOpenings = defineCommand<{ sectionId: Id; openingIds?: Id[]
     );
     const levelDims = { ...model.levelDims, ...Object.fromEntries(dims.map((d) => [d.id, d])) };
     return { model: { ...model, levelDims }, created: dims.map((d) => d.id) };
-  },
-});
-
-type Items = { [K in keyof OpeningDimOptions]?: boolean | null };
-const ITEM: JsonSchema = { oneOf: [{ type: 'boolean' }, { type: 'null' }] };
-
-export const styleSetOpeningDims = defineCommand<{ styleId: Id } & Items>({
-  name: 'style.setOpeningDims',
-  label: 'Kóty otvorů ve stylu',
-  description:
-    'Co se u kót oken a dveří ukazuje v pohledech se stylem (ČSN 01 3420): height = výška otvoru pod ' +
-    'kótovací čarou, sill = parapet „P 900“, passage = průchod dveří, levels = výškové kóty parapetu a ' +
-    'nadpraží v řezech a pohledech. null = výchozí (Studie jen výška, Projekt vše).',
-  group: 'Zobrazení',
-  params: S.object(
-    {
-      styleId: S.id,
-      height: { ...ITEM, description: 'výška pod čarou' },
-      sill: { ...ITEM, description: 'parapet' },
-      passage: { ...ITEM, description: 'průchod dveří' },
-      levels: { ...ITEM, description: 'výškové kóty otvorů v řezu' },
-    },
-    ['styleId'],
-  ),
-  run(model, p) {
-    const style = styleOf(model, p.styleId);
-    const keys = Object.keys(OPENING_DIM_LABELS) as (keyof OpeningDimOptions)[];
-    const touched = new Set(keys.filter((k) => p[k] !== undefined).map((k) => OPENING_DIM_LABELS[k]));
-    const set = keys.flatMap((k) =>
-      typeof p[k] === 'boolean' ? [[OPENING_DIM_LABELS[k], p[k]] as const] : [],
-    );
-    const labels = {
-      ...Object.fromEntries(Object.entries(style.labels).filter(([k]) => !touched.has(k as never))),
-      ...Object.fromEntries(set),
-    };
-    const d = model.display;
-    return { model: setDisplay(model, { ...d, styles: { ...d.styles, [style.id]: { ...style, labels } } }) };
   },
 });

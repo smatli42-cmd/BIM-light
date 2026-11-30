@@ -72,6 +72,40 @@ export const DRAWING_PARTS: readonly DrawingPart[] = [
     study: false,
     project: true,
   },
+  // Kóty oken a dveří (ČSN 01 3420, dimension/opening-text.ts): co se ukazuje u kóty šířky otvoru.
+  {
+    key: 'dimension.openingHeight',
+    group: 'Kóty oken a dveří',
+    label: 'Výška otvoru pod kótovací čarou',
+    description:
+      'Půdorys: kóta šířky okna / dveří má pod kótovací čarou výšku otvoru (zlomek šířka / výška).',
+    study: true,
+    project: true,
+  },
+  {
+    key: 'dimension.openingSill',
+    group: 'Kóty oken a dveří',
+    label: 'Parapet u kóty („P 900“)',
+    description: 'Půdorys: pod výškou otvoru výška parapetu od podlahy podlaží (jen otvor s parapetem).',
+    study: false,
+    project: true,
+  },
+  {
+    key: 'dimension.openingPassage',
+    group: 'Kóty oken a dveří',
+    label: 'Průchod dveří u kóty',
+    description: 'Půdorys: u dveří „průchod 800/1970“ – světlost mezi zárubní, výška nad prahem.',
+    study: false,
+    project: true,
+  },
+  {
+    key: 'dimension.openingLevels',
+    group: 'Kóty oken a dveří',
+    label: 'Výškové kóty parapetu a nadpraží',
+    description: 'Řez a pohled: výškové kóty parapetu a nadpraží oken a dveří (levelDim.openings).',
+    study: false,
+    project: true,
+  },
 ];
 
 export const DRAWING_PART_KEYS = DRAWING_PARTS.map((p) => p.key);
