@@ -155,11 +155,16 @@ export class SectionSelect {
     this.s.changed();
   }
 
-  /** Tab: předvýběr dalšího kandidáta pod kurzorem (vybere se až klikem). */
-  tab(): boolean {
-    if (!this.cycle.next()) return false;
+  /** Tab: předvýběr dalšího kandidáta pod kurzorem (vybere se až klikem); `back` = Shift+Tab. */
+  tab(back = false): boolean {
+    if (!this.cycle.next(back)) return false;
     this.s.changed();
     return true;
+  }
+
+  /** Karta prvku po Tabu (kandidát a pořadí). */
+  get card() {
+    return this.cycle.card;
   }
 
   escape() {

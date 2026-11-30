@@ -107,6 +107,8 @@ export interface Tool {
   tracker(): readonly TrackerField[] | null;
   /** Prvek pod kurzorem pro kartu prvku (koncepce rozhraní 2 I); nástroj bez karty ho nemá. */
   hoverId?(): string | null;
+  /** Kandidát Tabu pro kartu prvku (hned, s pořadím); bez Tabu null (pick-cycle.ts). */
+  hoverTab?(): { readonly id: string; readonly order: string } | null;
 }
 
 export const EMPTY_OVERLAY: Overlay = {};

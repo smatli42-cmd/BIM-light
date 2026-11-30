@@ -48,7 +48,9 @@ function clickPick(s: Session, v: Viewer) {
     afterPick(s, before, toggle);
     s.changed();
   };
-  const onMove = (e: PointerEvent) => track3D(s, v, { x: e.offsetX, y: e.offsetY });
+  const onMove = (e: PointerEvent) => {
+    if (track3D(s, v, { x: e.offsetX, y: e.offsetY })) s.changed();
+  };
   v.canvas.addEventListener('pointermove', onMove);
   v.canvas.addEventListener('pointerdown', onDown);
   v.canvas.addEventListener('pointerup', onUp);

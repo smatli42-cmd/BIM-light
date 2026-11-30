@@ -138,7 +138,7 @@ export class BeamPlaceTool implements Tool {
   up() {}
 
   key(k: KeyInfo): boolean {
-    if (k.key !== 'Tab' || !this.cycle.next()) return false;
+    if (k.key !== 'Tab' || !this.cycle.next(k.shift)) return false;
     this.hover = this.cycle.current?.id ?? null;
     return true;
   }
@@ -148,6 +148,11 @@ export class BeamPlaceTool implements Tool {
     if (!this.first) return false;
     this.first = null;
     return true;
+  }
+
+  /** Karta prvku jen po Tabu (kandidát, na který klik použije metodu). */
+  hoverTab() {
+    return this.cycle.card;
   }
 
   overlay(): Overlay {

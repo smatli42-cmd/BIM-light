@@ -98,7 +98,8 @@ function useCameraUi(s: Session, viewer: Viewer | null): CameraUi {
     const onKey = (e: KeyboardEvent) => {
       // Tab ve 3D: předvýběr kandidátů pod kurzorem (skupiny-rozbor 19).
       const field = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
-      if (e.key === 'Tab' && is3DFocused(s) && !field && tab3D(s)) return (e.preventDefault(), s.changed());
+      if (e.key === 'Tab' && is3DFocused(s) && !field && tab3D(s, e.shiftKey))
+        return (e.preventDefault(), s.changed());
       if (e.key === 'Escape' && is3DFocused(s) && beam3DEscape(s)) return (e.preventDefault(), s.changed());
       // 3D místo jediného okna: půdorys klávesy nepřijímá, Del / Backspace / Ctrl+Z zpracuje 3D okno samo.
       if (view3d(s).solo && is3DFocused(s) && !field && editKey(s, keyInfo(e))) return e.preventDefault();
@@ -213,7 +214,7 @@ export function View3DWindow({ s }: { s: Session }) {
           </span>
         </span>
         <canvas ref={canvas} class="drawing" data-testid="canvas-3d" />
-        {hover && <ElementCard s={s} id={hover.id} at={hover.at} />}
+        {hover && <ElementCard s={s} id={hover.id} at={hover.at} order={hover.order} />}
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         {st.reveal && (
           <div class="reveal-frame" data-testid="reveal-frame">

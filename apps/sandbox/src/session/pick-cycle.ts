@@ -3,7 +3,8 @@
 // (zvýraznění) na dalšího kandidáta, klik vybere zvýrazněného (Shift / Ctrl přidá / ubere). Kandidát je
 // vidět ve stavovém řádku. Jen stav rozhraní – model se nemění. Stejný mechanismus používají nástroje, které
 // čekají klik na prvek (Trám – pásek, kleština, výměna, sloupek; připomínka uživatele 2026-11-29: sloupek pod
-// vaznicí v půdorysu): jen jednotlivé prvky, klik použije zvýrazněného kandidáta.
+// vaznicí v půdorysu): jen jednotlivé prvky, klik použije zvýrazněného kandidáta. Karta prvku ukazuje vždy
+// kandidáta Tabu i s pořadím, Shift+Tab jde zpět (připomínka uživatele 2026-11-30, jako tooltip v Revitu).
 import { BEAM_ROLE_NAMES, leafMembers, openingName, topGroupOf, type Id, type Model } from '@bim-light/core';
 import { groupUi, selectedIds, selectIds } from './groups.ts';
 import type { Session } from './session.ts';
@@ -14,6 +15,14 @@ export interface Candidate {
   readonly id: Id;
   /** Co se vybere (u skupiny všichni její členové). */
   readonly ids: readonly Id[];
+  /** Prvek pod kurzorem, který kandidáta zastupuje (karta prvku); u prvku on sám. */
+  readonly rep: Id;
+}
+
+/** Karta prvku pro kandidáta Tabu: prvek a pořadí („2 / 3 – Tab další“). */
+export interface CycleCard {
+  readonly id: Id;
+  readonly order: string;
 }
 
 /**
@@ -26,13 +35,14 @@ export function candidates(m: Model, under: readonly Id[], single = false): Cand
   const seen = new Set<Id>();
   for (const id of ids) {
     const g = single ? undefined : topGroupOf(m, id);
-    if (!g) out.push({ kind: 'element', id, ids: [id] });
+    if (!g) out.push({ kind: 'element', id, ids: [id], rep: id });
     else if (!seen.has(g)) {
       seen.add(g);
-      out.push({ kind: 'group', id: g, ids: leafMembers(m, g) });
+      out.push({ kind: 'group', id: g, ids: leafMembers(m, g), rep: id });
     }
   }
-  for (const id of ids) if (!single && topGroupOf(m, id)) out.push({ kind: 'element', id, ids: [id] });
+  for (const id of ids)
+    if (!single && topGroupOf(m, id)) out.push({ kind: 'element', id, ids: [id], rep: id });
   return out;
 }
 
@@ -106,10 +116,11 @@ export class PickCycle {
     this.reset();
   }
 
-  /** Tab: další kandidát; false = pod kurzorem není z čeho vybírat. */
-  next(): boolean {
-    if (this.list.length < 2) return false;
-    this.i = (this.i + 1) % this.list.length;
+  /** Tab: další kandidát (Shift+Tab = `back` předchozí); false = pod kurzorem není z čeho vybírat. */
+  next(back = false): boolean {
+    const n = this.list.length;
+    if (n < 2) return false;
+    this.i = (this.i + (back ? n - 1 : 1)) % n;
     this.tabbed = true;
     this.show();
     return true;
@@ -124,12 +135,21 @@ export class PickCycle {
     return this.current?.ids ?? [];
   }
 
-  /** Klik po Tabu: vybere zvýrazněného kandidáta; true = vybráno (další zpracování kliku se přeskočí). */
+  /** Karta prvku po Tabu: zvýrazněný kandidát a pořadí; bez Tabu null (karta se chová jako dřív). */
+  get card(): CycleCard | null {
+    const c = this.current;
+    if (!this.tabbed || !c) return null;
+    return { id: c.rep, order: `${this.i + 1} / ${this.list.length} – Tab další` };
+  }
+
+  /**
+   * Klik po Tabu: vybere zvýrazněného kandidáta; true = vybráno (další zpracování kliku se přeskočí).
+   * Kandidát zůstane zvýrazněný i s kartou, dokud kurzor neodjede z prvků pod ním (Revit).
+   */
   click(toggle: boolean): boolean {
     const c = this.current;
     if (!this.tabbed || !c) return false;
     pickCandidate(this.s, c, toggle);
-    this.reset();
     return true;
   }
 

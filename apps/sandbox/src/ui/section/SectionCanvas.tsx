@@ -45,6 +45,12 @@ interface Ctx {
   readonly onTracker: (t: SectionTracker | null) => void;
 }
 
+/** Poloha myši v px plátna. */
+function offset(canvas: HTMLCanvasElement, e: MouseEvent) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
 /** Myš, kolečko a klávesy; vrací úklid. */
 function events(c: Ctx): () => void {
   const { canvas, v, input } = c;
@@ -52,10 +58,7 @@ function events(c: Ctx): () => void {
     c.schedule(),
     c.onTracker(input.grips.tracker() ?? input.beam.tracker() ?? input.transform.tracker())
   );
-  const at = (e: MouseEvent) => {
-    const r = canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  };
+  const at = (e: MouseEvent) => offset(canvas, e);
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
@@ -64,21 +67,27 @@ function events(c: Ctx): () => void {
   // Ctrl+klik přidá / ubere z výběru jako Shift (zvyk Windows; pravidla-interakce: Skupiny prvků 1).
   const add = (e: MouseEvent) => e.shiftKey || (e.button === 0 && (e.ctrlKey || e.metaKey));
   const onDown = (e: MouseEvent) => (input.down(at(e), e.button, add(e), e.altKey), schedule());
-  const card = cardTimer(c.s, () => input.sel.hover, c.onCard);
+  const card = cardTimer(
+    c.s,
+    () => input.sel.hover,
+    c.onCard,
+    () => input.tabCard,
+  );
   const onMove = (e: MouseEvent) => {
     const p = at(e);
     const inside = p.x >= 0 && p.y >= 0 && p.x <= canvas.clientWidth && p.y <= canvas.clientHeight;
+    if (input.move(p, e.altKey, e.shiftKey)) schedule();
     if (inside) card.move(p, e.buttons);
     else card.hide();
-    if (input.move(p, e.altKey, e.shiftKey)) schedule();
   };
   const onUp = () => (input.up(), schedule());
   const onKey = (e: KeyboardEvent) => {
     const t = e.target;
     if (c.s.active !== c.index || t instanceof HTMLInputElement || t instanceof HTMLSelectElement) return;
     if (e.key === 'Escape') input.sel.escape();
-    if (!input.key(e.key, e.ctrlKey || e.metaKey)) return;
+    if (!input.key(e.key, e.ctrlKey || e.metaKey, e.shiftKey)) return;
     e.preventDefault();
+    card.sync();
     schedule();
   };
   canvas.addEventListener('wheel', onWheel, { passive: false });

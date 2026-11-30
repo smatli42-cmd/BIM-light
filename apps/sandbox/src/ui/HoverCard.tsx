@@ -1,6 +1,7 @@
 // Karta prvku (koncepce rozhraní, část 2 I): když kurzor chvíli stojí nad stěnou, otvorem nebo deskou, ukáže
 // souhrn vlastností. Neukazuje se hned, aby při přejíždění po výkresu neblikala; jde vypnout ve spodní
-// liště. Data počítá jádro (`elementInfo`, pro AI dotaz `element.info`).
+// liště. Data počítá jádro (`elementInfo`, pro AI dotaz `element.info`). Po Tabu ukazuje hned kandidáta Tabu
+// s pořadím (připomínka uživatele 2026-11-30, pick-cycle.ts).
 import { elementInfo, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
@@ -14,10 +15,9 @@ export const HOVER_DELAY_MS = 500;
 const REST_PX = 4;
 
 /** Prvek pod klidným kurzorem po prodlevě; jinak null. */
-function useRestingHover(s: Session): { id: string; at: Vec2 } | null {
+function useRestingHover(s: Session, on: boolean): { id: string; at: Vec2 } | null {
   const [shown, setShown] = useState<{ id: string; at: Vec2 } | null>(null);
   const rest = useRef<{ id: string; at: Vec2; timer: number } | null>(null);
-  const on = s.screen.infoCards && s.cursor.inside && !s.pet && !s.menu;
   const id = on ? (s.tool.hoverId?.() ?? null) : null;
   const at = s.cursor.screen;
   useEffect(() => {
@@ -40,12 +40,23 @@ function useRestingHover(s: Session): { id: string; at: Vec2 } | null {
 }
 
 export function HoverCard({ s }: { s: Session }) {
-  const shown = useRestingHover(s);
+  const on = s.screen.infoCards && s.cursor.inside && !s.pet && !s.menu;
+  const tab = on ? (s.tool.hoverTab?.() ?? null) : null;
+  const shown = useRestingHover(s, on && !tab);
+  if (tab) return <ElementCard s={s} id={tab.id} at={s.cursor.screen} order={tab.order} />;
   return shown ? <ElementCard s={s} id={shown.id} at={shown.at} /> : null;
 }
 
-/** Karta prvku `id` u bodu `at` (px v rodiči); i ve 3D okně. */
-export function ElementCard({ s, id, at }: { s: Session; id: string; at: Vec2 }) {
+interface CardProps {
+  readonly s: Session;
+  readonly id: string;
+  readonly at: Vec2;
+  /** Pořadí kandidáta Tabu („2 / 3 – Tab další“). */
+  readonly order?: string | undefined;
+}
+
+/** Karta prvku `id` u bodu `at` (px v rodiči); i ve 3D okně a v řezu. */
+export function ElementCard({ s, id, at, order }: CardProps) {
   const ref = useKeepInside<HTMLDivElement>(at, { x: 18, y: 18 });
   const info = elementInfo(s.model, id);
   if (!info) return null;
@@ -76,6 +87,11 @@ export function ElementCard({ s, id, at }: { s: Session; id: string; at: Vec2 })
           </div>
         ))}
       </dl>
+      {order && (
+        <div class="hc-order" data-testid="hover-card-order">
+          {order}
+        </div>
+      )}
     </div>
   );
 }

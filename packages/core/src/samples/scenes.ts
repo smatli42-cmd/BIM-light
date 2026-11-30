@@ -38,8 +38,10 @@ import { KROV_KUSOVNIK } from './scenes-krov-kusovnik.ts';
 import { DORMER_SCENE } from './scenes-vikyr.ts';
 import { KROV_VIEW_HIDDEN } from './scenes-krov-pohled.ts';
 import { BEAM_IN_SECTION } from './scenes-tram-v-rezu.ts';
+import { TAB_CARD_SCENE } from './scenes-tab-karta.ts';
 
 export const SCENES: readonly Sample[] = [
+  TAB_CARD_SCENE,
   BEAM_IN_SECTION,
   KROV_VIEW_HIDDEN,
   DORMER_SCENE,

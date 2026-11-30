@@ -208,10 +208,14 @@ export class SelectTool implements Tool {
     return this.mode?.active ? null : this.hover;
   }
 
+  hoverTab() {
+    return this.mode?.active ? null : this.cycle.card;
+  }
+
   key(k: KeyInfo): boolean {
     if (this.mode?.active && this.mode.key?.(k)) return true;
     const s = this.s;
-    if (k.key === 'Tab') return this.cycle.next();
+    if (k.key === 'Tab') return this.cycle.next(k.shift);
     if (k.key === ' ' && s.selection.walls.length) {
       s.run('wall.flipSide', { wallIds: s.selection.walls });
       return true;

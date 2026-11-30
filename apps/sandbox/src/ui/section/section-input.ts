@@ -180,10 +180,15 @@ export class SectionInput {
     }
   }
 
+  /** Karta prvku po Tabu: kandidát výběru nebo nástroje Trám (pásek). */
+  get tabCard() {
+    return this.sel.card ?? this.beam.tabCard;
+  }
+
   /** Esc a Del v aktivním okně řezu; true = zpracováno. */
-  key(key: string, ctrl = false): boolean {
+  key(key: string, ctrl = false, shift = false): boolean {
     if (this.grips.key(key)) return true;
-    if (this.beam.key(key)) return true;
+    if (this.beam.key(key, shift)) return true;
     if (key === 'Escape' && this.transform.escape()) return true;
     if (this.transform.key(key) || (!ctrl && this.toolKey(key))) return true;
     // Undo / Redo i v okně řezu (jedno Undo vrátí celé tažení úchopu).
@@ -194,7 +199,7 @@ export class SectionInput {
         true
       );
     if (key === 'Enter' && this.tags.finish()) return true;
-    if (key === 'Tab' && !this.tool && !this.dims.active && !this.tags.active) return this.sel.tab();
+    if (key === 'Tab' && !this.tool && !this.dims.active && !this.tags.active) return this.sel.tab(shift);
     if (ctrl && (key === 'a' || key === 'A')) return (this.sel.selectAll(), true);
     if (key === 'Escape' && this.beam.escape()) return true;
     if (key === 'Escape' && this.s.tool.id === 'join' && joinEscape(this.s)) return true;

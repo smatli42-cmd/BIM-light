@@ -60,6 +60,11 @@ export class SectionBeam {
     return this.s.model.sections[this.sectionId];
   }
 
+  /** Karta prvku po Tabu u pásku (kandidát sloupek / vaznice). */
+  get tabCard() {
+    return this.drawing && this.method === 'brace' ? this.braces.card : null;
+  }
+
   get drawing(): boolean {
     return this.s.tool.id === 'beam';
   }
@@ -141,9 +146,9 @@ export class SectionBeam {
   }
 
   /** Klávesy při kreslení: čísla, Tab, Enter, mezerník (kreslená čára); true = zpracováno. */
-  key(key: string): boolean {
+  key(key: string, shift = false): boolean {
     if (!this.drawing) return this.grips.key(key);
-    if (key === 'Tab' && this.method === 'brace') return this.braces.tab();
+    if (key === 'Tab' && this.method === 'brace') return this.braces.tab(shift);
     if (key === ' ') return (cycleVAlign(this.s), true);
     if (key === 'Enter' && this.first) return (this.place(), true);
     if (!this.first || !editTyped(this.s.typed, key, true)) return false;

@@ -96,8 +96,12 @@ export class SectionBracePick {
     return this.cycle.current ? [this.cycle.current.id] : [];
   }
 
-  tab(): boolean {
-    return this.cycle.next();
+  tab(back = false): boolean {
+    return this.cycle.next(back);
+  }
+
+  get card() {
+    return this.cycle.card;
   }
 
   click(p: Vec2) {

@@ -1,12 +1,16 @@
 // Karta prvku ve 3D okně (jako v Arditu): když kurzor chvíli stojí nad prvkem, ukáže se stejná karta jako
 // v půdorysu (data z jádra, elementInfo). Vypíná se stejně jako v půdorysu (tlačítko „i“, karty prvků).
+// Po Tabu ukazuje hned kandidáta Tabu s pořadím (připomínka uživatele 2026-11-30, tab-3d.ts).
 import { elementInfo, type Vec2 } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { HOVER_DELAY_MS } from '../ui/HoverCard.tsx';
+import { tab3DCard } from './tab-3d.ts';
 import type { Viewer } from './viewer.ts';
 
-export function useHover3D(s: Session, viewer: Viewer | null): { id: string; at: Vec2 } | null {
+type Shown = { id: string; at: Vec2; order?: string };
+
+export function useHover3D(s: Session, viewer: Viewer | null): Shown | null {
   const [shown, setShown] = useState<{ id: string; at: Vec2 } | null>(null);
   const on = s.screen.infoCards;
   useEffect(() => {
@@ -39,5 +43,7 @@ export function useHover3D(s: Session, viewer: Viewer | null): { id: string; at:
       c.removeEventListener('pointerdown', hide);
     };
   }, [viewer, on]);
+  const tab = on ? tab3DCard(s) : null;
+  if (tab && elementInfo(s.model, tab.id)) return tab;
   return shown;
 }

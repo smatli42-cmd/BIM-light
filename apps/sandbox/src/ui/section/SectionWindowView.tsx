@@ -43,7 +43,7 @@ function SectionWorkspace(p: { s: Session; index: number; sec: Section; suffix: 
       <SectionCanvas s={s} sectionId={sec.id} index={index} onCard={setCard} onTracker={setTracker} />
       <TempFrame s={s} viewId={sec.id} temp={sec.temporary} />
       {tracker && <TrackerBox t={tracker} />}
-      {card && <ElementCard s={s} id={card.id} at={card.at} />}
+      {card && <ElementCard s={s} id={card.id} at={card.at} order={card.order} />}
       {!suffix && <CanvasOverlays session={s} />}
     </main>
   );
