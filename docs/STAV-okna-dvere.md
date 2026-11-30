@@ -103,6 +103,12 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   leží boky rámu přesně na ostění. Test `window/plan-fit.test.ts`.
 - **Editor okna – tlačítko Hotovo** čitelné (modré s bílým písmem jako Pohled; obecný styl tlačítek panelu
   ho přebíjel na bílé písmo na světlém podkladu).
+- **Parapet na spodním ostění** (připomínka 2026-11-30): vnitřní deska i vnější plech leží na horním líci
+  zdiva pod oknem (spodek = dno otvoru), dřív byly zapuštěné do zdi. Stejně v 3D, půdorysu i pohledu (pohled
+  nově kreslí parapet na své straně); test `window/sill-edges.test.ts`.
+- **Oblouk ve 3D bez čar mezi dílky**: rám a křídlo jsou jedno uzavřené těleso (`window/solid-geom.ts`), hrany
+  jen obrys a skutečné rohy (zlom nad 25°); dílky oblouku hranu nedostanou. Zakřivené plochy (okna, obloukové
+  stěny, ostění) jsou hladce stínované (`view3d/normals.ts`, ostrý zlom nad 25° zůstane).
 
 ## Rozhodl Code (k potvrzení)
 
@@ -115,7 +121,9 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
    samostatný vypínač ve stylu zatím není.
 6. Šikmé a zalomené nadpraží a oblouk se v řezu vyřezávají schodovitě po pásech; ve 3D hladce (opsaný
    obdélník + výplně koutů, 2026-11-30); půdorys je přesný. Šikmé ostění nahoře se ve 3D dál dělí na 4 pásy.
-7. Parapety se zapouštějí 20 mm do ostění na každé straně; vnější parapet = plech pod rámem.
+7. Parapety se zapouštějí 20 mm do ostění na každé straně a leží na spodním ostění (spodek = dno otvoru):
+   vnitřní deska tloušťky typu od líce rámu k vnitřnímu líci + přesah, vnější plech 20 mm od líce rámu ven
+   + přesah (dosedá k rámu, rám se nezvedá).
 8. Balkonové dveře a HS portál jsou dveře (IfcDoor), ve výpisu mezi dveřmi.
 9. Zkratky Shift+O (Okno) a Shift+D (Dveře) – O je Otvor, D je Kóta; v Revitu WN / DR.
 10. Editor okna je velké okno přes pracovní plochu (ne skutečný režim výkresu); Ctrl+Z v něm vrací změny typu.

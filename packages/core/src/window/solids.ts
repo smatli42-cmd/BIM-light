@@ -6,8 +6,9 @@ import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { hasSash } from '../panel-grid/types.ts';
 import { frameInner, frameOuter, sashInner, shapedGrid, viewedType } from './outline.ts';
-import { fillPlace, worldPoint, type FillPlace } from './place.ts';
+import { fillPlace, type FillPlace } from './place.ts';
 import { rectPolygon } from './shape.ts';
+import { prism, ring } from './solid-geom.ts';
 
 export type FillPartRole =
   'frame' | 'bar' | 'sash' | 'glass' | 'leaf' | 'sill' | 'threshold' | 'railing' | 'hardware';
@@ -21,6 +22,10 @@ export const FILL_COLORS = {
   hardware: '#8f9499',
 };
 export const GLASS_OPACITY = 0.35;
+/** Zapuštění parapetu do ostění na každé straně (mm) – stejně v půdorysu, pohledu i 3D. */
+export const SILL_EXT = 20;
+/** Výška vnějšího parapetu (plech s okapničkou) nad spodním ostěním (mm). */
+export const OUTER_SILL = 20;
 
 export interface FillPart {
   readonly role: FillPartRole;
@@ -30,87 +35,6 @@ export interface FillPart {
   readonly mesh: number[];
   /** Hrany jako úsečky [x, y, z, x, y, z, …]. */
   readonly edges: number[];
-}
-
-/** Hranol z konvexního mnohoúhelníku v rovině okna (x, z) mezi hloubkami va a vb. */
-function prism(
-  p: FillPlace,
-  poly: readonly Vec2[],
-  va: number,
-  vb: number,
-): { mesh: number[]; edges: number[] } {
-  const a = poly.map((q) => worldPoint(p, q.x, va, q.y));
-  const b = poly.map((q) => worldPoint(p, q.x, vb, q.y));
-  const mesh: number[] = [];
-  const edges: number[] = [];
-  const n = poly.length;
-  for (let i = 1; i + 1 < n; i++) {
-    mesh.push(...(a[0] as number[]), ...(a[i + 1] as number[]), ...(a[i] as number[]));
-    mesh.push(...(b[0] as number[]), ...(b[i] as number[]), ...(b[i + 1] as number[]));
-  }
-  for (let i = 0; i < n; i++) {
-    const k = (i + 1) % n;
-    const [a0, a1, b0, b1] = [a[i], a[k], b[i], b[k]] as number[][];
-    mesh.push(...(a0 as number[]), ...(a1 as number[]), ...(b1 as number[]));
-    mesh.push(...(a0 as number[]), ...(b1 as number[]), ...(b0 as number[]));
-    edges.push(...(a0 as number[]), ...(a1 as number[]), ...(b0 as number[]), ...(b1 as number[]));
-    if (n <= 8) edges.push(...(a0 as number[]), ...(b0 as number[]));
-  }
-  return { mesh: outward(mesh), edges };
-}
-
-/** Trojúhelníky uzavřeného tělesa natočené ven (kladný objem) – podle zrcadlení a strany se pořadí mění. */
-function outward(mesh: number[]): number[] {
-  const [ox, oy, oz] = [mesh[0] ?? 0, mesh[1] ?? 0, mesh[2] ?? 0];
-  let vol = 0;
-  for (let i = 0; i + 8 < mesh.length; i += 9) {
-    const [ax, ay, az] = [
-      (mesh[i] as number) - ox,
-      (mesh[i + 1] as number) - oy,
-      (mesh[i + 2] as number) - oz,
-    ];
-    const [bx, by, bz] = [
-      (mesh[i + 3] as number) - ox,
-      (mesh[i + 4] as number) - oy,
-      (mesh[i + 5] as number) - oz,
-    ];
-    const [cx, cy, cz] = [
-      (mesh[i + 6] as number) - ox,
-      (mesh[i + 7] as number) - oy,
-      (mesh[i + 8] as number) - oz,
-    ];
-    vol += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
-  }
-  if (vol >= 0) return mesh;
-  const out = [...mesh];
-  for (let i = 0; i + 8 < out.length; i += 9)
-    for (let k = 0; k < 3; k++)
-      [out[i + 3 + k], out[i + 6 + k]] = [out[i + 6 + k] as number, out[i + 3 + k] as number];
-  return out;
-}
-
-const area = (poly: readonly Vec2[]) =>
-  Math.abs(
-    poly.reduce(
-      (s, a, i) =>
-        s + a.x * (poly[(i + 1) % poly.length] as Vec2).y - (poly[(i + 1) % poly.length] as Vec2).x * a.y,
-      0,
-    ),
-  ) / 2;
-
-/** Prstenec mezi vnějším a vnitřním obrysem (stejný počet bodů) po čtyřúhelnících. */
-function ring(p: FillPlace, outer: readonly Vec2[], inner: readonly Vec2[], va: number, vb: number) {
-  const mesh: number[] = [];
-  const edges: number[] = [];
-  outer.forEach((o, i) => {
-    const k = (i + 1) % outer.length;
-    const quad = [o, outer[k] as Vec2, inner[k] as Vec2, inner[i] as Vec2];
-    if (area(quad) < 1) return;
-    const r = prism(p, quad, va, vb);
-    mesh.push(...r.mesh);
-    edges.push(...r.edges);
-  });
-  return { mesh, edges };
 }
 
 export function part(
@@ -154,7 +78,15 @@ function extras(p: FillPlace, d0: number, d1: number): FillPart[] {
         part(
           'sill',
           FILL_COLORS.innerSill,
-          box(p, -20, p.width + 20, d1, p.thickness + t.sills.inner.overhang, j - t.sills.inner.thickness, j),
+          box(
+            p,
+            -SILL_EXT,
+            p.width + SILL_EXT,
+            d1,
+            p.thickness + t.sills.inner.overhang,
+            0,
+            t.sills.inner.thickness,
+          ),
         ),
       );
     if (t.sills.outer.on)
@@ -162,7 +94,7 @@ function extras(p: FillPlace, d0: number, d1: number): FillPart[] {
         part(
           'sill',
           FILL_COLORS.outerSill,
-          box(p, -20, p.width + 20, -t.sills.outer.overhang, d0, j - 15, j - 5),
+          box(p, -SILL_EXT, p.width + SILL_EXT, -t.sills.outer.overhang, d0, 0, OUTER_SILL),
         ),
       );
   }

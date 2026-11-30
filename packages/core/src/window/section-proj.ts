@@ -1,5 +1,5 @@
-// Okno / dveře v pohledu (fasáda) a za rovinou řezu (katalog okna-dveře 18, 20): rám, sloupky, křídla
-// a sklo jako pohledové plochy v (u, z) výkresu – jen okno natočené k pohledu. Otvor ve stěně v pohledu
+// Okno / dveře v pohledu (fasáda) a za rovinou řezu (katalog okna-dveře 18, 20): rám, sloupky, křídla,
+// sklo a parapet jako pohledové plochy v (u, z) výkresu – jen okno natočené k pohledu. Otvor ve stěně v pohledu
 // má tvar okna (oblouk, kruh). Počítá se z modelu.
 import { planePolygon, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -9,6 +9,8 @@ import { hasSash } from '../panel-grid/types.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
 import { frameInner, frameOuter, openingShape, sashInner, shapedGrid, viewedType } from './outline.ts';
 import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
+import { rectPolygon } from './shape.ts';
+import { OUTER_SILL, SILL_EXT } from './solids.ts';
 
 /** Převod roviny okna (x, z) v hloubce v do výkresu (u, z); null = okno není natočené k pohledu. */
 function mapper(p: FillPlace, f: SectionFrame, v: number): ((q: Vec2) => Vec2) | null {
@@ -35,6 +37,14 @@ export interface FillElevation {
 const polys = (rings: readonly Vec2[][]): PlanePolygon[] =>
   rings.filter((r) => r.length >= 3).flatMap((r) => planePolygon(r));
 
+/** Parapet na straně pohledu: leží na spodním ostění (z od 0), zapuštěný do ostění – jako ve 3D. */
+function sillRings(p: FillPlace, outside: boolean): Vec2[][] {
+  const s = p.type.sills;
+  if (p.type.kind !== 'window' || p.opening.sill <= 0) return [];
+  const z1 = outside ? (s.outer.on ? OUTER_SILL : 0) : s.inner.on ? s.inner.thickness : 0;
+  return z1 > 0 ? [rectPolygon({ x0: -SILL_EXT, z0: 0, x1: p.width + SILL_EXT, z1 })] : [];
+}
+
 /** Pohledové plochy okna: rám, sloupky, křídla a sklo. */
 export function fillElevation(model: Model, o: Opening, f: SectionFrame): FillElevation | null {
   const p = fillPlace(model, o);
@@ -54,5 +64,6 @@ export function fillElevation(model: Model, o: Opening, f: SectionFrame): FillEl
     if (hasSash(sp.panel.op) && p.type.frame.sash > 0 && sp.panel.fill !== 'solid')
       rings.push(sp.polygon, sashInner(sp.polygon, p.type.frame.sash));
     else rings.push(sp.polygon);
+  rings.push(...sillRings(p, near.v === p.frameDepth));
   return { depth: near.d, shapes: polys(rings.map((r) => r.map(map))) };
 }

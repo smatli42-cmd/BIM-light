@@ -1,6 +1,6 @@
 // Převod těles (view3d/solids.ts) na sítě three.js: každý pás vrstvy = vytažený obrys s dírami,
 // k tomu obrysové hrany (view3d/edges.ts, jako v Archicadu). Vzhled podle režimu zobrazení 3D pohledu
-// (materiály, bílý model, čárový, skryté hrany, skica), rovina řezu ořízne plochy i hrany, stíny volitelně.
+// (materiály, bílý model, čárový, skryté hrany, skica), oblouky hladce stínované (normals.ts), rovina řezu ořízne plochy i hrany, stíny volitelně.
 // Jednotky: model v mm, scéna v metrech (přesnost GPU).
 import {
   BufferGeometry,
@@ -20,6 +20,7 @@ import {
 import { mixColor, type RenderMode3d } from '@bim-light/core';
 import type { MultiPolygon, Ring } from 'polygon-clipping';
 import { boxed, elementEdges, maskSegments } from './element-edges.ts';
+import { hasCurve, smoothNormals } from './normals.ts';
 import type { Slab } from './slice.ts';
 import { sketchSegments } from './sketch.ts';
 import type { Solid } from './solids.ts';
@@ -171,8 +172,7 @@ export function buildMeshes(solids: readonly Solid[], mats: Materials): Map<stri
           3,
         ),
       );
-      geo.computeVertexNormals();
-      g.add(solidMesh(geo, s, mats));
+      g.add(solidMesh(smoothNormals(geo), s, mats));
     }
     for (const slab of s.slabs) {
       const geo = new ExtrudeGeometry(shapesOf(slab.shape), {
@@ -180,7 +180,7 @@ export function buildMeshes(solids: readonly Solid[], mats: Materials): Map<stri
         bevelEnabled: false,
       });
       geo.translate(0, 0, slab.z0 * MM);
-      g.add(solidMesh(geo, s, mats));
+      g.add(solidMesh(hasCurve(slab.shape) ? smoothNormals(geo) : geo, s, mats));
     }
   }
   for (const [id, segs] of edgesOf(solids, mats.look.mode === 'sketch')) {

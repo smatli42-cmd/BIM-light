@@ -9,6 +9,7 @@ import type { Opening } from '../opening/types.ts';
 import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { shapedGrid, viewedType } from './outline.ts';
 import { bodyPoint, fillPlace } from './place.ts';
+import { SILL_EXT } from './solids.ts';
 import { box, line, panelMarks, type Ctx } from './plan-marks.ts';
 import { stationAt } from '../opening/along.ts';
 import { cutRelation } from '../opening/geometry.ts';
@@ -21,7 +22,7 @@ function sills(c: Ctx, d0: number, d1: number): Primitive[] {
   const p = c.p;
   if (t.kind !== 'window' || p.opening.sill <= 0) return [];
   const out: Primitive[] = [];
-  const ext = 20; // zapuštění parapetu do ostění na každé straně
+  const ext = SILL_EXT; // zapuštění parapetu do ostění na každé straně
   if (t.sills.inner.on)
     out.push(box(c, -ext, p.width + ext, d1, p.thickness + t.sills.inner.overhang, 'vnitřní parapet'));
   if (t.sills.outer.on) out.push(box(c, -ext, p.width + ext, -t.sills.outer.overhang, d0, 'vnější parapet'));

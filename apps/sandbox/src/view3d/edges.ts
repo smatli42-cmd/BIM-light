@@ -8,7 +8,7 @@ import type { Slab } from './slice.ts';
 export type Segments = number[];
 
 /** Svislá hrana jen v rohu ostřejším než tento úhel (°); dílky oblouku hranu nedostanou. */
-const CORNER_DEG = 25;
+export const CORNER_DEG = 25;
 
 const open = (r: Ring): Ring => {
   const a = r[0];
@@ -25,7 +25,7 @@ function ringAt(out: Segments, r: Ring, z: number) {
   });
 }
 
-function isCorner(prev: [number, number], p: [number, number], next: [number, number]): boolean {
+export function isCorner(prev: [number, number], p: [number, number], next: [number, number]): boolean {
   const ax = p[0] - prev[0];
   const ay = p[1] - prev[1];
   const bx = next[0] - p[0];

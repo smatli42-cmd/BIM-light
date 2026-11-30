@@ -1,5 +1,5 @@
 // Testovací scéna – okna a dveře v obloukové stěně a hladký oblouk okna ve 3D (připomínky uživatele
-// 2026-11-30, okna 2–4). Jen příkazy.
+// 2026-11-30, okna 2–6: parapet na spodním ostění, oblouk bez čar mezi dílky). Jen příkazy.
 import { vec } from '../geometry/index.ts';
 import type { Sample } from './types.ts';
 
@@ -14,7 +14,9 @@ export const WINDOWS_ARC_SCENE: Sample = {
     'půlkruhové a kulaté okno. Zkus: přidej &3d – líce otvorů sledují oblouk bez zubů, oblouk okna je ' +
     'hladký (ne schody), okno je rovné na tětivě; klik na okno ve 3D ho zbarví barvou výběru celé (rám, ' +
     'křídla, sklo). Info box nahoře píše Okno / Dveře / Otvor podle výběru. U otvoru v oblouku přepni ' +
-    '„Ostění v oblouku“ radiálně ↔ rovnoběžně.',
+    '„Ostění v oblouku“ radiálně ↔ rovnoběžně. Parapety (vnitřní deska i vnější plech) leží na ' +
+    'spodním ostění, ne ve zdi; obloukový rám, křídlo i ostění nemají čáry mezi dílky oblouku, jen obrys, ' +
+    'a jsou hladce stínované.',
   build(c) {
     const type = c.type('Obvodová zateplená 465');
     const [arc] = c.run('wall.create', {
