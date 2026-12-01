@@ -13,7 +13,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - `taper` u stěny (tloušťka proměnné vrstvy na koncích), řez v místě po délce, šikmé hranice vrstev v napojení
   (`junction/frame.ts`, `junction/band.ts`); příkazy `wall.setTaper` / `wall.removeTaper`, `wall.create`
   › `thicknessStart` / `thicknessEnd`; metoda Lichoběžníková, sekce Geometrie stěny, úchyty tloušťky;
-  migrace 65 → 66. Rozděleno: `commands/opening/all.ts`, `junction/band.ts`.
+  migrace 65 → 66. Rozděleno: `commands/opening/all.ts`, `junction/band.ts`,
+  `persistence/migrations.ts` (seznam migrací z `project-file.ts`).
 
 ### Typy čar podle ISO 128-20 a měřítko (úkol uživatele 2026-12-01) – v `docs/katalog-typu-car.md` (nastudováno, Rozhodl Code 1–5, Otevřené 1–4), scéna `?ukazka=typy-car`
 
@@ -382,7 +383,6 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 |---|---|
 | 250 | apps/sandbox/src/session/session.ts (nové volby nástrojů přes `WeakMap` v `session/new-*.ts`) |
 | 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes vlastní soubory, `taper-mode.ts`) |
-| 249 | packages/core/src/persistence/project-file.ts (další migrace: rozdělit seznam kroků do `persistence/migrations.ts`) |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 | 248 | apps/sandbox/src/render/overlay.ts |
 
