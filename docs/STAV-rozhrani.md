@@ -6,6 +6,16 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Galerie ikon – výběr podoby BIM ikon klikem, vlastní SVG, souhrn ke zkopírování (připomínka uživatele 2026-12-01)
+- Rámeček **Vyber podobu ikon prvků** nahoře v `#ikony` (výrazně oddělený, návod): Deska, Trám, Vikýř,
+  Místnost – dnes / A / B / C velké 48 px, v tlačítku palety a 16 px; klik vybere (zvýrazní), druhý zruší.
+- **+ Přidat vlastní**: SVG textem nebo souborem .svg, náhled 16 / 24 / 48 světle i tmavě, upozornění podle
+  pravidel stylu (`ui/icons/icon-check.ts` – viewBox 24, výplň, barva, okraj 2, transform, počet tahů);
+  poznámka textem. U dalších 12 BIM ikon (stěna, okno, dveře, otvor, střecha, řez, pohled, kóty, popis
+  skladby, elektro) jen dnes / vlastní.
+- Souhrn „Moje volba ikon: …“ i s SVG a poznámkami, **Kopírovat volbu**. Testy `gallery/icon-choice.test.ts`,
+  e2e `ikony.spec.ts`, nápověda Galerie ikon.
+
 ### Zalamování tlačítek v info boxu a větší ikony v tlačítkách (připomínky uživatele 2026-12-01)
 - Řady tlačítek info boxu (`.ib-buttons`: metody stěny, desky, střechy, otvoru, řezu, vikýře, kresby,
   referenční čára) se při úzkém panelu **zalomí na další řádek**, nic se neořízne. E2E `infobox-tlacitka.spec.ts`
@@ -154,6 +164,17 @@ a další krok jsou v `docs/STAV.md`.
   prohlížeč 102, vše zelené.
 
 ## Rozhodl Code (k potvrzení, rozhraní)
+
+Galerie ikon – výběr podoby ikon (připomínka uživatele 2026-12-01):
+- **Volba je nastavení aplikace, ne projektu:** pamatuje se jen v prohlížeči (`bim-light.icon-choice`,
+  `platform/stored.ts`, základ 35a). Ikony jsou stejné pro všechny projekty; do projektu by patřily, jen kdyby
+  si každý projekt nesl vlastní vzhled rozhraní (Revit ani Archicad to nemají). Program se podle volby zatím
+  nepřekresluje – volba se předá souhrnem do chatu a vybrané tvary se přenesou do sady (`paths.ts`).
+- **Vlastní SVG se nevkládá jako HTML:** převezmou se jen čáry (path, circle, rect, line, polyline, polygon,
+  ellipse) do tvarů sady a vykreslí je komponenta ikony; skripty, obrázky, text a styly se zahodí (bezpečnost
+  i jednotný tah). Soubor .svg se čte výběrem souboru v prohlížeči (jen text), ne přes `Platform` – galerie
+  je vývojová stránka a nic neukládá do souborů.
+- Druhý klik na vybranou variantu volbu zruší (žádné tlačítko „zrušit“ navíc).
 
 Velikost ikon v tlačítkách – připomínka uživatele 2026-12-01 (úprava koncepce rozhraní 6):
 - **Skupiny tlačítek** (info box, paleta nástrojů C, paleta u uzlu): ikona **24** (2,4 rem), tlačítko info boxu

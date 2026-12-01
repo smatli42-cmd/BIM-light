@@ -6,59 +6,9 @@ import { ICON_CATALOG, iconSource } from './catalog.ts';
 import { ICON_GRID, iconStroke } from './Icon.tsx';
 import { ICONS, type IconName } from './paths.ts';
 import { ICON_PROPOSALS } from './variants.ts';
+import { outsideGrid } from './icon-check.ts';
 
-type Box = [number, number, number, number];
-const ARGS: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
-
-/** Koncové body cesty SVG (bez kontrolních bodů a vydutí oblouků) – stačí na kontrolu okraje. */
-function pathPoints(d: string): [number, number][] {
-  const pts: [number, number][] = [];
-  let x = 0;
-  let y = 0;
-  for (const [, cmd, rest] of d.matchAll(/([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)/g)) {
-    const up = cmd!.toUpperCase();
-    const n = ARGS[up]!;
-    const nums = (rest!.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number);
-    if (n === 0) continue;
-    if (nums.length === 0 || nums.length % n !== 0) throw new Error(`špatná cesta „${d}“`);
-    const rel = cmd !== up;
-    for (let i = 0; i < nums.length; i += n) {
-      const a = nums.slice(i, i + n);
-      if (up === 'H') x = (rel ? x : 0) + a[0]!;
-      else if (up === 'V') y = (rel ? y : 0) + a[0]!;
-      else [x, y] = [(rel ? x : 0) + a[n - 2]!, (rel ? y : 0) + a[n - 1]!];
-      pts.push([x, y]);
-    }
-  }
-  return pts;
-}
-
-function shapeBox(d: string): Box {
-  const nums = d.slice(2).split(',').map(Number);
-  if (d.startsWith('c:')) {
-    const [cx, cy, r] = nums as [number, number, number];
-    return [cx - r, cy - r, cx + r, cy + r];
-  }
-  if (d.startsWith('r:')) {
-    const [x, y, w, h] = nums as [number, number, number, number];
-    return [x, y, x + w, y + h];
-  }
-  const pts = pathPoints(d);
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-}
-
-const MARGIN = 2;
-const EPS = 0.05;
-function outside(shapes: readonly string[]): string[] {
-  return shapes.filter((d) => {
-    const [x0, y0, x1, y1] = shapeBox(d);
-    return (
-      x0 < MARGIN - EPS || y0 < MARGIN - EPS || x1 > ICON_GRID - MARGIN + EPS || y1 > ICON_GRID - MARGIN + EPS
-    );
-  });
-}
+const outside = outsideGrid;
 
 const names = Object.keys(ICONS) as IconName[];
 const key = (shapes: readonly string[]) => JSON.stringify([...shapes].sort());

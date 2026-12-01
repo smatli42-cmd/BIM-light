@@ -2,7 +2,8 @@
 
 Podle pravidel stylu (`docs/koncepce-rozhrani.md`, část 6a): BIM ikona ukazuje prvek tak, jak ho architekt
 kreslí ve výkresu (půdorys nebo řez), 2D, bez výplní, 3–5 tahů. Galerie: `…/BIM-light/#ikony`
-(Nastavení ▸ Galerie ikon); nahoře jsou varianty A / B / C pro 4 nejhorší ikony.
+(Nastavení ▸ Galerie ikon); nahoře v rámečku se varianta vybere klikem, jde přidat vlastní SVG a volbu zkopírovat
+(Kopírovat volbu) do chatu.
 
 ## Krok 1 (2026-11-30) – hotovo
 

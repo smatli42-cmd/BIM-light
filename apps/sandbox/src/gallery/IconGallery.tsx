@@ -1,11 +1,11 @@
 // Galerie ikon (pravidla stylu ikon, koncepce rozhraní 6): všechny ikony sady v mřížce s názvem, zdrojem
 // a místem použití, ve velikostech Malé / Střední / Velké, světle i tmavě; nahoře návrhy variant BIM
-// ikon k výběru uživatelem (docs/navrh-ikon.md). Adresa …/BIM-light/#ikony, odkaz v Nastavení (vývoj).
+// ikon k výběru klikem a vlastní SVG (IconChoice.tsx, docs/navrh-ikon.md). Adresa …/BIM-light/#ikony, odkaz v Nastavení (vývoj).
 import { useEffect, useState } from 'preact/hooks';
 import { IconShapes } from '../ui/icons/Icon.tsx';
 import { GROUP_LABEL, ICON_CATALOG, iconSource, type IconGroup } from '../ui/icons/catalog.ts';
 import { ICONS, type IconName } from '../ui/icons/paths.ts';
-import { ICON_PROPOSALS } from '../ui/icons/variants.ts';
+import { IconChoiceSection } from './IconChoice.tsx';
 
 /** Velikosti ikon v rozhraní: seznamy, lišty, paleta (koncepce rozhraní 6). */
 const SIZES = [
@@ -41,42 +41,6 @@ function IconCard({ name }: { name: IconName }) {
   );
 }
 
-function Proposals() {
-  return (
-    <section class="ig-section" data-testid="icon-proposals">
-      <h2>K výběru: návrhy BIM ikon</h2>
-      <p class="muted">
-        Vyberte u každé ikony směr (dnes / A / B / C); podle něj se překreslí ostatní BIM ikony.
-      </p>
-      {ICON_PROPOSALS.map((p) => (
-        <div key={p.icon} class="ig-proposal">
-          <h3>
-            {p.title} <span class="muted">– {p.problem}</span>
-          </h3>
-          <div class="ig-grid">
-            <figure class="ig-card current">
-              <Sizes shapes={ICONS[p.icon]} />
-              <figcaption>
-                <strong>dnes</strong>
-                <span class="muted">{p.icon}</span>
-              </figcaption>
-            </figure>
-            {p.variants.map((v) => (
-              <figure key={v.key} class="ig-card" data-testid="icon-variant">
-                <Sizes shapes={v.shapes} />
-                <figcaption>
-                  <strong>{v.key}</strong>
-                  <span class="muted">{v.label}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 const GROUPS = Object.keys(GROUP_LABEL) as IconGroup[];
 
 export function IconGallery() {
@@ -101,7 +65,8 @@ export function IconGallery() {
         </span>
         <a href="./">← zpět do programu</a>
       </header>
-      <Proposals />
+      <IconChoiceSection />
+      <h2 class="ig-all-head">Všechny ikony programu (jen k prohlédnutí)</h2>
       {GROUPS.map((g) => (
         <section key={g} class="ig-section" data-testid={`icon-group-${g}`}>
           <h2>{GROUP_LABEL[g]}</h2>

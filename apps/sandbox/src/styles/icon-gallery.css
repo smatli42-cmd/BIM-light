@@ -79,3 +79,160 @@
   background: var(--surface-2);
   color: var(--muted);
 }
+
+/* Výběr podoby BIM ikon (připomínka uživatele 2026-12-01): výrazně oddělený rámeček nahoře. */
+.ig-choice {
+  margin: 0.4rem 0 2.4rem;
+  padding: 1.2rem 1.6rem 1.6rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.ig-choice h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  color: var(--heading);
+}
+.ig-howto {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.ig-choice-row {
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+.ig-choice-row h3,
+.ig-others-head {
+  font-size: 1.35rem;
+  margin: 0 0 0.6rem;
+}
+.ig-others-head {
+  margin-top: 1.6rem;
+  color: var(--heading);
+}
+.ig-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: stretch;
+}
+.ig-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  width: 15rem;
+  padding: 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: var(--r);
+  background: var(--btn);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.ig-option:hover {
+  border-color: var(--accent);
+}
+.ig-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.ig-option .muted {
+  font-size: 1.05rem;
+}
+.ig-option-icons {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+/* Ukázka v tlačítku palety C ve skutečné velikosti (tlačítko 34, ikona 24). */
+.ig-palette-btn {
+  --icon-size: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: var(--r);
+  border: 1px solid var(--btn-line);
+  background: var(--surface);
+}
+.ig-add {
+  width: 15rem;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ig-note {
+  margin-top: 0.6rem;
+  width: min(60rem, 100%);
+}
+.ig-custom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  padding: 1rem;
+  max-width: 60rem;
+}
+.ig-custom-form textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 1.1rem;
+}
+.ig-preview-both {
+  display: flex;
+  gap: 0.8rem;
+}
+.ig-preview {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 0.8rem;
+  border-radius: var(--r);
+}
+/* Náhled vlastní ikony v obou motivech naráz (barvy pevně jako papír motivu). */
+.ig-preview.light {
+  background: #ffffff;
+  color: #182033;
+}
+.ig-preview.dark {
+  background: #0b0e13;
+  color: #e6e9ef;
+}
+.ig-warnings {
+  margin: 0;
+  color: var(--danger);
+}
+.ig-form-buttons {
+  display: flex;
+  gap: 0.6rem;
+}
+.ig-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--accent);
+}
+.ig-summary pre {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0.8rem;
+  white-space: pre-wrap;
+  border-radius: var(--r);
+  background: var(--field);
+  border: 1px solid var(--field-line);
+  font-size: 1.15rem;
+}
+.ig-all-head {
+  font-size: 1.7rem;
+  color: var(--heading);
+}
