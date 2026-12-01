@@ -68,7 +68,7 @@ const vertical = (u: number, z0: number, z1: number, width: number): BandFrame =
   extend: 0,
 });
 
-const horizontal = (u0: number, u1: number, z: number, thickness: number): BandFrame => ({
+export const horizontal = (u0: number, u1: number, z: number, thickness: number): BandFrame => ({
   path: { kind: 'line', start: { x: u0, y: z }, end: { x: u1, y: z } },
   sideA: 0,
   sideB: thickness,
@@ -128,11 +128,15 @@ export function wallCut(model: Model, wall: Wall, f: SectionFrame, range: Sectio
 
 import { slabPlan } from '../slab/plan.ts';
 import { slabCutsByWalls, wallLayerSlabCuts } from '../junction/slab-wall.ts';
+import { ceilingCut } from '../slab-roof/section.ts';
 
 export { slabPlan };
 
 /** Řezané vrstvy desky (skladba odspodu, horní líc = úroveň podlaží + odsazení). */
 export function slabCut(model: Model, slab: Slab, f: SectionFrame, range: SectionRange | null): CutPiece[] {
+  // Strop napojený na střechu: vrstvy oříznuté pokosem (slab-roof/section.ts).
+  const joined = slab.roofJoin ? ceilingCut(model, slab, f, range) : null;
+  if (joined) return joined;
   const type = model.slabTypes[slab.typeId];
   const comp = type ? model.compositions[type.compositionId] : undefined;
   if (!comp) return [];

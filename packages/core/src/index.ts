@@ -21,6 +21,7 @@ export * from './dormer/index.ts';
 export * from './group/index.ts';
 export * from './wall-roof/index.ts';
 export * from './slab-opening/index.ts';
+export * from './slab-roof/index.ts';
 export * from './room/index.ts';
 export * from './covering/index.ts';
 export * from './view-3d/types.ts';

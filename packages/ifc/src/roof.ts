@@ -12,7 +12,8 @@ import {
   type RoofType,
   type Status,
 } from '@bim-light/core';
-import { facetedBrep } from './brep.ts';
+import { facetedBrep, type BrepPoint } from './brep.ts';
+import { clippedPlaneBody } from './slab-roof.ts';
 import { placement, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { LAYER_CATEGORY, material } from './materials.ts';
@@ -92,6 +93,12 @@ function writePset(c: IfcContext, r: Roof, entity: Raw, reference: string) {
   ]);
 }
 
+function planeShape(c: IfcContext, bottom: BrepPoint[], top: BrepPoint[]): Raw {
+  const brep = facetedBrep(c, { bottom, top });
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), [brep]]);
+  return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
+}
+
 /** Roviny střechy jako IfcSlab ROOF (tělo od spodního po horní líc skladby). */
 function writePlanes(c: IfcContext, m: Model, r: Roof, place: Raw, dz: number, t: RoofTypeRefs): Raw[] {
   const solids = roofSolids(m, r);
@@ -103,9 +110,9 @@ function writePlanes(c: IfcContext, m: Model, r: Roof, place: Raw, dz: number, t
     .map((s) => {
       const top = solids.find((q) => q.plane === s.plane && q.layer === last)?.top ?? s.top;
       const local = (p: { x: number; y: number; z: number }) => ({ x: p.x, y: p.y, z: p.z - dz });
-      const brep = facetedBrep(c, { bottom: s.bottom.map(local), top: top.map(local) });
-      const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), [brep]]);
-      const shape = c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
+      // Rovina zúžená napojeným stropem (slab-roof.ts): tělesa po vrstvách.
+      const shape =
+        clippedPlaneBody(c, m, r, s.plane, solids, dz) ?? planeShape(c, s.bottom.map(local), top.map(local));
       return c.w.add('IfcSlab', [
         str(derivedGlobalId(`${r.id}/plane/${s.plane}`)),
         null,

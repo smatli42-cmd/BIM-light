@@ -1,4 +1,4 @@
-// Deska v IFC (D1): nosná deska = IfcSlab (FLOOR) + IfcSlabType, skladba podlahy = IfcCovering (FLOORING)
+// Deska v IFC (D1): nosná deska i strop podkroví = IfcSlab (FLOOR) + IfcSlabType, skladba podlahy = IfcCovering (FLOORING)
 // + IfcCoveringType. Tělo = obrys vytažený nahoru o tloušťku skladby od spodního líce; skladba typu je
 // IfcMaterialLayerSet (vrstvy od spodu), instance IfcMaterialLayerSetUsage ve směru AXIS3 (nahoru).
 import {
@@ -14,6 +14,7 @@ import { placement, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { LAYER_CATEGORY, material } from './materials.ts';
 import { bool, en, str, typed, type Raw } from './step.ts';
+import { joinedSlabBody } from './slab-roof.ts';
 
 const STATUS: Record<Status, string> = { existing: 'EXISTING', demolished: 'DEMOLISH', new: 'NEW' };
 
@@ -150,7 +151,7 @@ function writeSlab(
     null,
     str(name),
     place,
-    body(c, s, lv.thickness),
+    joinedSlabBody(c, m, s, lv.bottom) ?? body(c, s, lv.thickness),
     null,
     en(isFloor(s) ? 'FLOORING' : 'FLOOR'),
   ]);

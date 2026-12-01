@@ -10,12 +10,15 @@ import { roofCut } from '../roof/section.ts';
 import { atFrame, effectiveFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
+import { roofLayerStart } from '../slab-roof/zone.ts';
 
 /** Skladba střechy v místě u výkresu: spodní líc, jednotková kolmice ven (nahoru) a tloušťka na výkrese. */
 export interface RoofCross {
   readonly bottom: Vec2;
   readonly normal: Vec2;
   readonly thickness: number;
+  /** První vrstva skladby (odspodu), která v místě je: nad napojeným stropem jen zbylé vrstvy (slab-roof/). */
+  readonly start: number;
 }
 
 /** Řezaná rovina střechy v místě u (nejvyšší, když se jich v u potká víc); null = střecha tu řezaná není. */
@@ -33,19 +36,21 @@ export function roofCross(model: Model, s: Section, roofId: Id, u: number): Roof
     .filter((p) => pointInPolygon(q, p.polygon))
     .map((p) => {
       const sec = 1 / p.normal.z;
-      const z = planeZ(geo, p.edge, q) + (D[0] ?? 0) * sec;
+      const start = roofLayerStart(model, roof.id, p.edge, q);
+      const z = planeZ(geo, p.edge, q) + (D[start] ?? 0) * sec;
       const k = planeZ(geo, p.edge, q1) - planeZ(geo, p.edge, q);
-      return { z, k, sec };
+      return { z, k, sec, start };
     })
     .sort((a, b) => b.z - a.z);
   const h = hits[0];
   if (!h) return null;
   const len = Math.hypot(1, h.k);
-  const total = (D[D.length - 1] ?? 0) - (D[0] ?? 0);
+  const total = (D[D.length - 1] ?? 0) - (D[h.start] ?? 0);
   return {
     bottom: { x: u, y: h.z },
     normal: { x: -h.k / len, y: 1 / len },
     thickness: (total * h.sec) / len,
+    start: h.start,
   };
 }
 

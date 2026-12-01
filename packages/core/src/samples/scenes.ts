@@ -46,8 +46,10 @@ import { STOREYS_SCENE } from './scenes-podlazi.ts';
 import { TRACE_SCENE } from './scenes-trasovani.ts';
 import { TOOL_3D_SCENE } from './scenes-nastroj-3d.ts';
 import { WALL_STEP_SCENES } from './scenes-steny-z.ts';
+import { CEILING_ROOF_SCENE } from './scenes-strop-strecha.ts';
 
 export const SCENES: readonly Sample[] = [
+  CEILING_ROOF_SCENE,
   TOOL_3D_SCENE,
   TRACE_SCENE,
   DORMER_ROOF_SCENE,

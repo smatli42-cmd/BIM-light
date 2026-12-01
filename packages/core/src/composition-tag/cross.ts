@@ -19,6 +19,8 @@ export interface TagCross {
   readonly back: Vec2;
   /** Líc na straně +axis (deska horní, stěna pravý, střecha krytina). */
   readonly front: Vec2;
+  /** Střecha: první vrstva v místě (nad napojeným stropem jen zbylé vrstvy). */
+  readonly start?: number;
 }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0.5));
@@ -50,7 +52,8 @@ export function tagCross(model: Model, s: Section, elementId: Id, a: TagAnchor):
     const r = roofCross(model, s, elementId, row.u0 + (row.u1 - row.u0) * a.s);
     if (r) {
       const front = along(r.bottom, r.normal, r.thickness);
-      return { anchor: along(r.bottom, r.normal, r.thickness * a.t), axis: r.normal, back: r.bottom, front };
+      const anchor = along(r.bottom, r.normal, r.thickness * a.t);
+      return { anchor, axis: r.normal, back: r.bottom, front, start: r.start };
     }
   }
   const anchor = anchorPoint(row, a);

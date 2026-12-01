@@ -36,6 +36,8 @@ export interface SlabCreateParams {
 }
 
 /** IFC třída podle funkce: nosná deska = IfcSlab, skladba podlahy = IfcCovering (FLOORING). */
+// Strop podkroví (krokve / trámy s izolací) je nosná vodorovná konstrukce: IfcSlab FLOOR, ne IfcCovering
+// CEILING (to je podhled bez nosné funkce) – Rozhodl Code, STAV-strechy.md.
 export const slabIfcClass = (f: SlabFunction): string =>
   f === 'floor' ? IFC_CLASS.covering : IFC_CLASS.slab;
 
@@ -83,8 +85,9 @@ export const slabCreate = defineCommand<SlabCreateParams>({
     '(dva protilehlé rohy) nebo walls (stěny uzavřené smyčky; boundary face = vnitřní líc, core = ' +
     'vnitřní líc nosného jádra) nebo roomId (podlaha podle místnosti: obrys od líce k líci i s ostrovy). ' +
     'Deska podle stěn i podle místnosti si vazbu pamatuje a obrys se po změně stěn přepočítá. topOffset = horní líc nad úrovní podlaží v mm (výchozí: podlaha 0, nosná ' +
-    'deska −150, tj. pod skladbou podlahy); tloušťka jde dolů podle skladby typu. slabFunction výchozí ' +
-    'podle typu (structure = nosná deska, floor = skladba podlahy).',
+    'deska −150, tj. pod skladbou podlahy, strop podkroví = výška podlaží); tloušťka jde dolů podle skladby ' +
+    'typu. slabFunction výchozí podle typu (structure = nosná deska, floor = skladba podlahy, ceiling = ' +
+    'strop podkroví – napojí se na šikmou střechu příkazem slab.joinRoof).',
   group: 'Deska',
   icon: 'slab',
   shortcut: 'S',
@@ -103,7 +106,10 @@ export const slabCreate = defineCommand<SlabCreateParams>({
       ),
       roomId: S.id,
       topOffset: S.number('horní líc nad úrovní podlaží (mm)'),
-      slabFunction: S.enumOf(SLAB_FUNCTIONS, 'structure = nosná deska, floor = skladba podlahy'),
+      slabFunction: S.enumOf(
+        SLAB_FUNCTIONS,
+        'structure = nosná deska, floor = podlaha, ceiling = strop podkroví',
+      ),
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
       discipline: { type: 'string' },
     },
@@ -129,7 +135,7 @@ export const slabCreate = defineCommand<SlabCreateParams>({
       outline: validOutline(pts),
       ...(shape?.holes.length && { holes: shape.holes }),
       ...(link && { link }),
-      topOffset: p.topOffset ?? defaultTopOffset(fn),
+      topOffset: p.topOffset ?? defaultTopOffset(fn, storey.height),
     };
     return { model: putElements(model, [slab]), created: [slab.id] };
   },

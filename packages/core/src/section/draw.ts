@@ -34,6 +34,9 @@ import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamCutCrosses, beamProjection } from '../beam/section.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
+import { ceilingSeams } from '../slab-roof/section.ts';
+import type { Slab } from '../slab/types.ts';
+import type { Vec2 } from '../geometry/index.ts';
 
 interface CutItem {
   readonly elementId: Id;
@@ -117,9 +120,19 @@ function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]
 }
 
 /** Pohledové hrany se zakrytím bližšími plochami. */
-function drawProjection(items: readonly ProjItem[], cut: readonly CutItem[]): Primitive[] {
+/** Spáry pokosů napojených stropů (slab-roof/section.ts). */
+const ceilingSeamsOf = (m: Model, slabs: readonly { slab: Slab }[], f: SectionFrame) =>
+  slabs.flatMap(({ slab }) => (slab.roofJoin ? ceilingSeams(m, slab, f) : []));
+
+function drawProjection(
+  items: readonly ProjItem[],
+  cut: readonly CutItem[],
+  seams: Vec2[][] = [],
+): Primitive[] {
   const occ: Occluder[] = [
     ...cut.flatMap((c) => c.pieces.map((p) => occluder(`řez:${c.elementId}`, -1, ringsOf(p.shapes)))),
+    // Pokos napojeného stropu (slab-roof/section.ts): společná hrana řezu stropu a střechy.
+    ...seams.map((r) => occluder('řez:spára', -1, [r])),
     ...items.map((p) => occluder(p.elementId, p.depth, ringsOf(p.shapes), p.front, p.at)),
   ];
   const out: Primitive[] = [];
@@ -215,7 +228,7 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
     primitives: withDrawingFont(
       [
         ...drawProjectionFills(proj, cutItems),
-        ...drawProjection(proj, cutItems),
+        ...drawProjection(proj, cutItems, ceilingSeamsOf(m, els.slabs, f)),
         ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
         ...beamCutCrosses(model, joined, detailOf(model.display, s)),
         ...drawLevels(model, {

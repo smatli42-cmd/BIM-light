@@ -44,6 +44,7 @@ import {
 import { compositionTagList } from './composition-tags.ts';
 import { compositionList } from './compositions.ts';
 import { slabList, slabOpeningList, slabTypeList } from './slabs.ts';
+import { slabRoofJoins } from './slab-roof.ts';
 import { outlineTempDimensionList } from './outline-dims.ts';
 import { wallTopChoicesQuery, wallTopSlab } from './wall-top.ts';
 import { roomCategoryList, roomList } from './rooms.ts';
@@ -84,6 +85,7 @@ export const CORE_QUERIES = [
   windowTypeList,
   windowTemplateList,
   slabList,
+  slabRoofJoins,
   roofList,
   roofPlanes,
   roofTypeList,

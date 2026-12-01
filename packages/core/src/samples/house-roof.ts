@@ -1,6 +1,7 @@
 // Střecha ukázkového domu (rozhodnutí 11, S1): valbová 35° nad 2.NP, referenční čára = vnější líc obvodové
 // zdi 465 ve výšce 3000 nad podlahou 2.NP (vršek zdí), přesah 500 mm; obvodové zdi 2.NP připojené ke střeše;
-// krov z generátoru (S4b); nárožní krokve jako skupina prvků; výměna mezi krokvemi (K3).
+// krov z generátoru (S4b); nárožní krokve jako skupina prvků; výměna mezi krokvemi (K3); strop podkroví
+// napojený na střechu (2026-12-01).
 import { vec } from '../geometry/index.ts';
 import { endJoinInfo } from '../junction/join-style.ts';
 import type { SampleContext } from './types.ts';
@@ -30,6 +31,7 @@ export function houseRoof(c: SampleContext, w: number, h: number) {
   const first = wallIds[0];
   if (first && endJoinInfo(c.model, first, 'start').allowed.includes('through'))
     c.run('wall.setJoinStyle', { wallId: first, end: 'start', style: 'through' });
+  if (roofId) atticCeiling(c, upper.id, roofId, w, h);
   // Krov z generátoru – skladba podle schématu uživatele (2026-11-29): stojatá stolice se 2 vaznicemi na
   // sloupcích, vzpěry, dolní a horní kleštiny, hambalek; pozednice, nárožní krokve, krokve a námětky po 900.
   if (!roofId) return;
@@ -62,4 +64,20 @@ function trimmer(c: SampleContext) {
   if (!a || !b) return;
   const at = { x: a.start.x + (a.end.x - a.start.x) * 0.45, y: a.start.y + (a.end.y - a.start.y) * 0.45 };
   c.run('beam.trimmer', { rafterIds: [a.id, b.id], at });
+}
+
+/**
+ * Strop podkroví (pokyn uživatele 2026-12-01): S1 nad 2.NP ve výšce +4,300 nad podlahou, nakreslený po
+ * vnitřním líci obvodových zdí, napojený na všechny čtyři roviny valbové střechy (slab.joinRoof).
+ */
+function atticCeiling(c: SampleContext, storeyId: string, roofId: string, w: number, h: number) {
+  const typeId = Object.values(c.model.slabTypes).find((t) => t.slabFunction === 'ceiling')?.id;
+  if (!typeId) return;
+  const [slabId] = c.run('slab.create', {
+    storeyId,
+    typeId,
+    rect: { a: vec(0, 0), b: vec(w, h) },
+    topOffset: 4300,
+  });
+  if (slabId) c.run('slab.joinRoof', { slabId, roofId });
 }

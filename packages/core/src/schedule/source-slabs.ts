@@ -13,10 +13,12 @@ import { overlapArea, slabCutsByWalls } from '../junction/slab-wall.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef } from './types.ts';
+import { ceilingMeasures } from '../slab-roof/solids.ts';
 
 const FUNCTION_LABELS: Readonly<Record<Slab['slabFunction'], string>> = {
   structure: 'nosná deska',
   floor: 'skladba podlahy',
+  ceiling: 'strop podkroví',
 };
 
 /** Desky, které projdou filtrem definice (stejný filtr jako u stěn). */
@@ -61,6 +63,8 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
       // Uložení stropu: vrstvy stěn s předností (zateplení přes čelo) desku ořízly (junction/slab-wall.ts).
       const byWalls = slabCutsByWalls(m, s.id).reduce((a, c) => a + overlapArea([s.outline], c.footprint), 0);
       const solid = Math.max(0, slabNetArea(m, s) - walls - (s.slabFunction === 'structure' ? byWalls : 0));
+      // Strop napojený na střechu: plocha podhledu a objem vrstev po pokosu (slab-roof/solids.ts).
+      const joined = ceilingMeasures(m, s);
       return {
         mark: t?.mark ?? '',
         type: t?.name ?? '',
@@ -70,10 +74,10 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         status: STATUS_LABELS[s.status],
         variant: variantLabel(m, s),
         thickness,
-        area: area / 1e6,
-        netArea: net / 1e6,
+        area: (joined?.area ?? area) / 1e6,
+        netArea: (joined ? Math.max(0, joined.area - (area - net)) : net) / 1e6,
         perimeter: slabPerimeter(s) / 1000,
-        volume: (solid * thickness) / 1e9,
+        volume: joined ? joined.volume / 1e9 : (solid * thickness) / 1e9,
         openings: holes.length,
         count: 1,
       };

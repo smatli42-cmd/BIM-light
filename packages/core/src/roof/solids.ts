@@ -14,6 +14,7 @@ import { cutAtJoins, cutAtMainJoints } from './join-cut.ts';
 import { dormerBound, roofJoinPair, type RoofJoinPair } from './join.ts';
 import { dot3, solve, type Plane3 } from './plane3.ts';
 import type { Roof } from './types.ts';
+import { clipRoofSolid, roofClips } from '../slab-roof/solids.ts';
 
 export interface RoofSolid {
   readonly elementId: Id;
@@ -123,17 +124,22 @@ export function roofSolids(
   const layers = roofLayers(model, roof);
   const D = roofLayerOffsets(layers);
   const pl = new Planes(geo, roof.eaveCut, D.at(-1) ?? 0, joinFace(model, roof));
+  // Napojený strop podkroví (slab-roof/): společné vrstvy roviny skončí v pokosu se stropem.
+  const clips = roofClips(model, roof.id);
   return geo.planes.flatMap((p) => {
     const surf = D.map((d) => pl.surface(p, d));
-    return layers.map((l, k) => ({
-      elementId: roof.id,
-      materialId: l.materialId,
-      core: l.function === 'core',
-      plane: p.edge,
-      layer: k,
-      bottom: surf[k] as Vec3[],
-      top: surf[k + 1] as Vec3[],
-    }));
+    return layers.flatMap((l, k) => {
+      const s = clipRoofSolid(clips, {
+        elementId: roof.id,
+        materialId: l.materialId,
+        core: l.function === 'core',
+        plane: p.edge,
+        layer: k,
+        bottom: surf[k] as Vec3[],
+        top: surf[k + 1] as Vec3[],
+      });
+      return s ? [s] : [];
+    });
   });
 }
 

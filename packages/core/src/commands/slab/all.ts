@@ -2,6 +2,7 @@
 import { outlineSetDistance } from './distance.ts';
 import { slabCreate } from './create.ts';
 import { slabMove, slabMoveVertex, slabSetOutline, slabUpdate } from './edit.ts';
+import { slabJoinRoof, slabUnjoinRoof } from './roof-join.ts';
 import { slabLinkRoom, slabLinkWalls, slabRestoreLink, slabUnlink } from './link.ts';
 import { slabTypeDelete, slabTypeDuplicate, slabTypeUpdate } from './type.ts';
 import {
@@ -23,6 +24,8 @@ export const SLAB_COMMANDS = [
   slabLinkWalls,
   slabUnlink,
   slabRestoreLink,
+  slabJoinRoof,
+  slabUnjoinRoof,
   slabOpeningCreate,
   slabOpeningSetOutline,
   slabOpeningMoveVertex,

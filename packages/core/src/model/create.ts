@@ -21,6 +21,7 @@ import { defaultSchedules } from '../schedule/defaults.ts';
 import { slabLibraryForProject } from '../slab/library.ts';
 import { emptyElectroData } from '../electro/project.ts';
 import { withRoofLibrary } from '../roof/project.ts';
+import { withCeilingType } from '../slab-roof/library.ts';
 import { withBeamLibrary } from '../beam/project.ts';
 import { withSteelLibrary } from '../beam/migrate-v50.ts';
 import { withRoofFrames } from '../roof-frame/project.ts';
@@ -68,7 +69,9 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
   const full = withDormers(
     withGroups(
       withRoofFrames(
-        withSteelLibrary(withBeamLibrary(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) }))),
+        withSteelLibrary(
+          withBeamLibrary(withCeilingType(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) }))),
+        ),
       ),
     ),
   );

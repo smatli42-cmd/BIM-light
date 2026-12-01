@@ -1,13 +1,25 @@
 // Deska (strop a podlaha, rozhodnutí sekce 5: dvě samostatné desky – nosný strop + skladba podlahy).
 // Obrys je uzavřený mnohoúhelník v půdorysu (mm); referenční rovina je HORNÍ líc desky (jako Revit
-// „Floor“ a výchozí Archicad), tloušťka jde dolů. IFC: IfcSlab (strop) / IfcCovering FLOORING (podlaha).
+// „Floor“ a výchozí Archicad), tloušťka jde dolů. IFC: IfcSlab (strop) / IfcCovering FLOORING (podlaha);
+// strop podkroví (ceiling) = IfcSlab FLOOR, napojení na šikmou střechu v `slab-roof/`.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { ElementBase, LibraryRef } from '../model/types.ts';
 
-/** Funkce desky: nosná deska (strop, základová deska) nebo skladba podlahy. */
-export type SlabFunction = 'structure' | 'floor';
-export const SLAB_FUNCTIONS: readonly SlabFunction[] = ['structure', 'floor'];
+/** Funkce desky: nosná deska (strop, základová deska), skladba podlahy, strop podkroví (napojí se na střechu). */
+export type SlabFunction = 'structure' | 'floor' | 'ceiling';
+export const SLAB_FUNCTIONS: readonly SlabFunction[] = ['structure', 'floor', 'ceiling'];
+
+/**
+ * Napojení stropu na šikmou střechu (pokyn uživatele 2026-12-01, vzor Archicad, základ 24): uložený vztah,
+ * ne shoda souřadnic. Strop se prodlouží / ořízne ke střeše, společné vrstvy (odspodu) přejdou plynule
+ * ze stropu do střechy a nad stropem pokračují ve střeše jen zbylé vrstvy (krytina a podklad).
+ */
+export interface SlabRoofJoin {
+  readonly roofId: Id;
+  /** Roviny střechy (index hrany obrysu), ke kterým se strop napojí. */
+  readonly planes: readonly number[];
+}
 
 /**
  * Vazba obrysu desky na model (základy 14, 16, 24): podlaha patří místnosti (obrys = obrys místnosti
@@ -35,6 +47,8 @@ export interface Slab extends ElementBase {
   readonly link?: SlabLink;
   /** Horní líc desky nad úrovní podlaží (mm, záporně = pod). Úroveň podlaží = čistá podlaha. */
   readonly topOffset: number;
+  /** Napojení na šikmou střechu (strop podkroví); slab-roof/. */
+  readonly roofJoin?: SlabRoofJoin;
 }
 
 /** Typ desky: skladba (sdílená se stěnami a střechami, koncepce rozhraní 11a) + značka. */
@@ -57,5 +71,11 @@ export const MIN_SLAB_AREA = 1000;
 /** Výchozí tloušťka skladby podlahy nad nosnou deskou (mm): horní líc nové nosné desky = −150. */
 export const DEFAULT_FLOOR_BUILDUP = 150;
 
-/** Výchozí horní líc nové desky: podlaha 0 (= úroveň podlaží), nosná deska −150 (pod skladbou podlahy). */
-export const defaultTopOffset = (f: SlabFunction): number => (f === 'floor' ? 0 : -DEFAULT_FLOOR_BUILDUP);
+/**
+ * Výchozí horní líc nové desky: podlaha 0 (= úroveň podlaží), nosná deska −150 (pod skladbou podlahy),
+ * strop podkroví = výška podlaží (horní líc v úrovni podlaží nad ním, Revit Ceiling: odsazení od podlaží).
+ */
+export function defaultTopOffset(f: SlabFunction, storeyHeight = 0): number {
+  if (f === 'ceiling') return storeyHeight;
+  return f === 'floor' ? 0 : -DEFAULT_FLOOR_BUILDUP;
+}

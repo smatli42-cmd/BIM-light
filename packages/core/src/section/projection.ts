@@ -17,6 +17,7 @@ import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismSilhouette } from '../wall-roof/section.ts';
 import { fillOpeningShape } from '../window/section-proj.ts';
 import { cropToRange, slabPlan } from './cut.ts';
+import { ceilingProjection } from '../slab-roof/section.ts';
 import { partZone, toFrame, type SectionFrame } from './frame.ts';
 import { frontDepth, zoneRings, type FrontDepth } from './front.ts';
 import type { PointDepth } from './surface-depth.ts';
@@ -108,6 +109,9 @@ export function slabProjection(
   f: SectionFrame,
   range: SectionRange | null,
 ): Projected | null {
+  // Strop napojený na střechu: průmět těles po pokosu (slab-roof/section.ts).
+  const joined = slab.roofJoin ? ceilingProjection(model, slab, f, range) : null;
+  if (joined) return joined;
   const plan = slabPlan(model, slab);
   const e = extentInZone(f, plan);
   if (!e) return null;

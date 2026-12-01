@@ -20,16 +20,21 @@ interface TypeLayers {
   readonly layers: readonly WallLayer[];
 }
 
-/** Skladby, které se potkávají ve spojích: typy stěn a desek (střechy se podle priorit nespojují). */
+/**
+ * Skladby, které se potkávají ve spojích: typy stěn a desek (střechy se podle priorit nespojují, strop
+ * podkroví má skladbu střechy a napojuje se na ni pokosem – slab-roof/).
+ */
 function joinedTypes(model: Model): TypeLayers[] {
   const walls = Object.values(model.wallTypes).map((t) => ({
     loadBearing: t.properties.loadBearing,
     layers: t.bands.flatMap((b) => b.layers),
   }));
-  const slabs = Object.values(model.slabTypes).map((t) => ({
-    loadBearing: t.loadBearing,
-    layers: model.compositions[t.compositionId]?.layers ?? [],
-  }));
+  const slabs = Object.values(model.slabTypes)
+    .filter((t) => t.slabFunction !== 'ceiling')
+    .map((t) => ({
+      loadBearing: t.loadBearing,
+      layers: model.compositions[t.compositionId]?.layers ?? [],
+    }));
   return [...walls, ...slabs];
 }
 

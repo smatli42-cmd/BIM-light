@@ -33,6 +33,7 @@ export function tagLayers(
   elementId: string,
   z: number,
   reverse: boolean,
+  start = 0,
 ): { title: string; mark: string; layers: TagLayer[] } | null {
   const el = model.elements[elementId];
   if (!el) return null;
@@ -48,7 +49,8 @@ export function tagLayers(
     const t = el.category === 'slab' ? model.slabTypes[el.typeId] : model.roofTypes[el.typeId];
     const comp = t ? model.compositions[t.compositionId] : undefined;
     // Skladba desky i střechy je uložená odspodu; popis jde shora dolů (ČSN, Revit).
-    raw = comp ? [...comp.layers].reverse() : [];
+    // Střecha nad napojeným stropem: jen zbylé vrstvy (start = první vrstva v místě, slab-roof/zone.ts).
+    raw = comp ? comp.layers.slice(start).reverse() : [];
     title = t?.name ?? '';
     mark = t?.mark ?? '';
   } else return null;
@@ -97,7 +99,7 @@ export function tagLayout(model: Model, s: Section, tag: CompositionTag): TagLay
   const cross = tagCross(model, s, tag.elementId, tag.anchor);
   if (!cross) return null;
   const { anchor, axis } = cross;
-  const c = tagLayers(model, tag.elementId, anchor.y, tag.reverse);
+  const c = tagLayers(model, tag.elementId, anchor.y, tag.reverse, cross.start ?? 0);
   const leader = normalizeLeader(axis, tag.leader) ?? [onPerpendicular(axis, { x: 1000, y: 1000 })];
   if (!c) return null;
   const pts = leader.map((p) => ({ x: anchor.x + p.x, y: anchor.y + p.y }));
