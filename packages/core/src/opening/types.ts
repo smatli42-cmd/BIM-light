@@ -28,6 +28,13 @@ export type OpeningProfile =
 export type FloorSplit = 'split' | 'ref' | 'opp' | 'none';
 export const FLOOR_SPLITS: readonly FloorSplit[] = ['split', 'ref', 'opp', 'none'];
 
+/**
+ * Zobrazení otvoru v půdorysu (Archicad „Zobrazení v půdorysu“, STAV-rovina-rezu): auto = pravidlo
+ * (opening/plan-cut.ts), cut = vždy řezem (rovina se zvedne do středu otvoru), overhead = vždy čárkovaně.
+ */
+export type PlanDisplay = 'auto' | 'cut' | 'overhead';
+export const PLAN_DISPLAYS: readonly PlanDisplay[] = ['auto', 'cut', 'overhead'];
+
 export interface Opening {
   readonly id: Id;
   readonly ifcClass: 'IfcOpeningElement';
@@ -54,6 +61,8 @@ export interface Opening {
   readonly floorSplit?: FloorSplit;
   /** Ostění v obloukové stěně: radiálně (výchozí, bez hodnoty), nebo rovnoběžně s osou otvoru. */
   readonly jambs?: 'radial' | 'parallel';
+  /** Zobrazení v půdorysu; bez hodnoty = auto. */
+  readonly planDisplay?: PlanDisplay;
   /** Přepis grafiky „ve všech pohledech“ (patro 5). */
   readonly graphicOverride?: GraphicEffect;
   /** Výplň otvoru: okno / dveře (etapa 4, IfcRelFillsElement); chybí = prázdný otvor. */

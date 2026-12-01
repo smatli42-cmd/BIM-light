@@ -10,7 +10,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import type { View } from '../view/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { openingOutline } from './draw.ts';
-import { cutRelation } from './geometry.ts';
+import { cutRelation } from './plan-cut.ts';
 import type { Opening } from './types.ts';
 
 /** Stav „záplaty“: probourání = bourání, zazdívka = nový; jinak nic (otvor ve stěně stejného stavu). */

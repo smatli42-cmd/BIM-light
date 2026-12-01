@@ -24,20 +24,8 @@ export function openingLevels(model: Model, o: Opening, host: Wall): { bottom: n
   return { bottom: base, top: base + o.height };
 }
 
-/** Kde otvor leží vůči rovině řezu podlaží: protíná ji, je celý nad, nebo celý pod. */
+/** Kde otvor leží vůči rovině řezu podlaží: protíná ji, je celý nad, nebo celý pod (výpočet v plan-cut.ts). */
 export type CutRelation = 'cut' | 'above' | 'below';
-
-export function cutRelation(model: Model, o: Opening, host: Wall, cutPlane: number): CutRelation {
-  const level = (model.storeys[host.storeyId]?.elevation ?? 0) + cutPlane;
-  const { bottom, top } = openingLevels(model, o, host);
-  if (level < bottom) return 'above';
-  if (level > top) return 'below';
-  return 'cut';
-}
-
-/** Otvory, které v rovině řezu stěnu přeruší. */
-export const cuttingOpenings = (model: Model, wall: Wall, cutPlane: number): Opening[] =>
-  openingsOf(model, wall.id).filter((o) => cutRelation(model, o, wall, cutPlane) === 'cut');
 
 /** Délka referenční čáry hostitele. */
 export const hostLength = (wall: Wall): number => pathLength(wall.path);

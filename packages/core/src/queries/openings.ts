@@ -2,7 +2,8 @@
 // a upozornění (otvor těsně u rohu).
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
-import { cutRelation, openingLevels } from '../opening/geometry.ts';
+import { openingLevels } from '../opening/geometry.ts';
+import { openingPlanCut } from '../opening/plan-cut.ts';
 import type { Opening } from '../opening/types.ts';
 import { openingName } from '../opening/name.ts';
 import { openingWarnings } from '../opening/warnings.ts';
@@ -13,6 +14,17 @@ import { tagOf } from '../window/tags.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Půdorys: vztah k rovině řezu, výška řezu otvoru nad podlažím, zvednutá rovina a volba zobrazení. */
+function planOf(m: Model, o: Opening, cutPlane: number) {
+  const c = openingPlanCut(m, o, cutPlane);
+  return {
+    plan: c.relation,
+    planCutHeight: r1(c.height),
+    ...(c.lifted ? { planLifted: true } : {}),
+    ...(c.display !== 'auto' ? { planDisplay: c.display } : {}),
+  };
+}
 
 function summary(m: Model, o: Opening, cutPlane: number) {
   const host = getWall(m, o.hostId);
@@ -51,7 +63,7 @@ function summary(m: Model, o: Opening, cutPlane: number) {
       : {}),
     bottom: r1(lv.bottom),
     top: r1(lv.top),
-    plan: cutRelation(m, o, host, cutPlane),
+    ...planOf(m, o, cutPlane),
     warnings: openingWarnings(m, o),
   };
 }
@@ -64,7 +76,9 @@ export const openingList = defineQuery<{ wallId?: string; storeyId?: string; vie
     'hostitelská stěna, druh (through = průchozí, ' +
     'niche = nika s hloubkou a stranou), offset = vzdálenost počátku od začátku referenční čáry (mm), ' +
     'šířka, výška, parapet nad spodkem stěny, spodní a horní hrana nad ±0 (bottom, top), plan = vztah k ' +
-    'rovině řezu pohledu viewId (cut = přeruší stěnu, above / below = čárkovaně), u otvoru k podlaze ' +
+    'rovině řezu pohledu viewId (cut = přeruší stěnu, above / below = čárkovaně), planCutHeight = výška ' +
+    'řezu otvoru nad podlažím (planLifted = rovina řezu zvednutá do středu otvoru nad rovinou řezu), ' +
+    'planDisplay = volba opening.setPlanDisplay (chybí = auto), u otvoru k podlaze ' +
     'floorSplit (podlaha v otvoru, viz opening.setFloorSplit), jambs = parallel u rovnoběžného ostění ' +
     'v obloukové stěně (jinak radiální) a upozornění.',
   group: 'Otvor',

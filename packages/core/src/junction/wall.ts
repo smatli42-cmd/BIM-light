@@ -20,7 +20,7 @@ import type { Id } from '../ids/index.ts';
 import { stationAt } from '../opening/along.ts';
 import type { Model } from '../model/types.ts';
 import { openingGaps } from '../opening/jamb.ts';
-import { cuttingOpenings } from '../opening/geometry.ts';
+import { cuttingOpenings } from '../opening/plan-cut.ts';
 import type { Opening } from '../opening/types.ts';
 import { DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import { wallSection } from '../wall/queries.ts';

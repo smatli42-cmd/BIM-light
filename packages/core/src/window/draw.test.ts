@@ -70,12 +70,12 @@ describe('katalog okna-dveře 16, 17, 19: kresba a 3D', () => {
     expect(Math.max(...ys.map(Math.abs))).toBeCloseTo(700);
   });
 
-  it('rozhodnutí 2: okno se kreslí v půdorysu jen v rovině řezu', () => {
-    const { f } = setup('okno-1k');
-    const d = drawView(f.model, f.viewId);
-    expect(d.primitives.some((p) => p.source.role === 'sklo')).toBe(true);
-    const { f: g } = setup('okno-1k', 1500);
-    expect(drawView(g.model, g.viewId).primitives.some((p) => p.source.role === 'sklo')).toBe(false);
+  it('rozhodnutí 2 + STAV-rovina-rezu 1, 2: okno řezem i nad rovinou (parapet pod 2 000), nadsvětlík ne', () => {
+    const glass = (f: ReturnType<typeof fixture>) =>
+      drawView(f.model, f.viewId).primitives.some((p) => p.source.role === 'sklo');
+    expect(glass(setup('okno-1k').f)).toBe(true);
+    expect(glass(setup('okno-1k', 1500).f)).toBe(true);
+    expect(glass(setup('okno-kulate', 2200).f)).toBe(false);
   });
 
   it('katalog okna-dveře 19: 3D – rám, křídlo, průhledné sklo, parapety; zábradlí u francouzského okna', () => {

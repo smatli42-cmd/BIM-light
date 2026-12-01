@@ -8,7 +8,8 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { getWall } from '../wall/queries.ts';
 import { pointAtStation } from './along.ts';
 import { openingAcross } from './edges.ts';
-import { cutRelation, openingSpan } from './geometry.ts';
+import { openingSpan } from './geometry.ts';
+import { cutRelation } from './plan-cut.ts';
 import type { Opening } from './types.ts';
 
 /** Fakta o otvoru pro funkci grafiky. */

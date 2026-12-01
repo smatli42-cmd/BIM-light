@@ -124,6 +124,31 @@ function ArcJambs({ s, ops }: { s: Session; ops: readonly Opening[] }) {
   );
 }
 
+/** Zobrazení v půdorysu (opening.setPlanDisplay, Archicad): pravidlo / vždy řezem / vždy čárkovaně. */
+function PlanDisplay({ s, ops }: { s: Session; ops: readonly Opening[] }) {
+  const first = ops[0];
+  if (!first) return null;
+  return (
+    <label title="Okno nad rovinou řezu s parapetem pod 2 000 mm se automaticky řeže ve středu své výšky">
+      Zobrazení v půdorysu
+      <select
+        data-testid="opening-plan-display"
+        value={first.planDisplay ?? 'auto'}
+        onChange={(e) =>
+          s.run('opening.setPlanDisplay', {
+            openingIds: ops.map((o) => o.id),
+            display: e.currentTarget.value,
+          })
+        }
+      >
+        <option value="auto">automaticky</option>
+        <option value="cut">vždy řezem</option>
+        <option value="overhead">nad rovinou (čárkovaně)</option>
+      </select>
+    </label>
+  );
+}
+
 function SelectedOpenings({ s }: { s: Session }) {
   const ops = s.selection.openings.map((id) => s.model.openings[id]).filter((o) => !!o);
   const first = ops[0];
@@ -148,6 +173,7 @@ function SelectedOpenings({ s }: { s: Session }) {
         />
       )}
       <FloorSplit s={s} ops={ops} />
+      <PlanDisplay s={s} ops={ops} />
       <ArcJambs s={s} ops={ops} />
       <ArcSills s={s} ops={ops} />
       {warnings.map((w) => (

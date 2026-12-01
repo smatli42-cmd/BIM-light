@@ -55,6 +55,8 @@ function ground(c: SampleContext) {
   // Podlaha v novém průchodu celá z jedné strany (ostatní dveře: každá místnost do osy stěny).
   if (pass) c.run('opening.setFloorSplit', { openingIds: [pass], split: 'ref' });
   opening(c, bearing, 6500, 600, 1200, 900, { ...ex, kind: 'niche', depth: 150, side: 'opp' });
+  // Okno koupelny s parapetem 1 500 nad rovinou řezu: kreslí se řezem ve středu své výšky (STAV-rovina-rezu).
+  c.run('opening.create', { wallId: top, center: vec(9500, H), width: 800, height: 800, sill: 1500, ...ex });
   for (const wallId of [bottom, left])
     c.run('dimension.wholeWall', { wallId, viewId: c.viewId, walls: true });
   c.run('wallTag.tagAll', { viewId: c.viewId });

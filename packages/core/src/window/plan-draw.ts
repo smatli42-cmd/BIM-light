@@ -14,7 +14,7 @@ import { planHardware } from './plan-hardware.ts';
 import { doorLabelPrims, tagGeometry, tagPrims } from './plan-tags.ts';
 import { partDefault, partVisible } from '../style/parts.ts';
 import { box, line, panelMarks, type Ctx } from './plan-marks.ts';
-import { cutRelation } from '../opening/geometry.ts';
+import { openingPlanCut } from '../opening/plan-cut.ts';
 import { detailOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { findWall } from '../wall/queries.ts';
@@ -119,16 +119,21 @@ export function drawFillPlan(model: Model, o: Opening, g: ResolvedEffect, opt: F
   return out;
 }
 
-/** Okno / dveře v pohledu: jen když otvor protíná rovinu řezu (jinak čárkovaný obrys otvoru). */
+/**
+ * Okno / dveře v pohledu: jen když otvor v půdorysu stěnu přeruší (jinak čárkovaný obrys otvoru). Okno
+ * nad rovinou řezu se kreslí ve zvednuté rovině (opening/plan-cut.ts, STAV-rovina-rezu).
+ */
 export function drawFillInView(model: Model, o: Opening, view: View, g: ResolvedEffect): Primitive[] {
   const host = findWall(model, o.hostId);
-  if (!host || cutRelation(model, o, host, view.cutPlane) !== 'cut') return [];
+  if (!host) return [];
+  const cut = openingPlanCut(model, o, view.cutPlane, host);
+  if (cut.relation !== 'cut') return [];
   const detail = detailOf(model.display, view);
   const opt = {
     detail,
     scale: view.scale,
     sizes: model.display.paperSizes,
-    cutPlane: view.cutPlane,
+    cutPlane: cut.height,
     parts: (key: string) => partVisible(model.display, view, key),
   };
   return drawFillPlan(model, o, g, opt);

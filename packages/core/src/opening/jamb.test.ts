@@ -68,12 +68,13 @@ describe('plan-steny / Z4: otvor řeže všechny vrstvy', () => {
 });
 
 describe('plan-steny / Z4: rovina řezu (sekce 2)', () => {
+  // STAV-rovina-rezu (pokyn uživatele 2026-12-01): platí jen pro otvor s parapetem od 2 000 mm (nadsvětlík).
   it('otvor nad rovinou řezu stěnu nepřeruší a kreslí se čárkovaně', () => {
     const { f, w } = wallWith('Zdivo 300');
-    f.run('opening.create', { wallId: w, offset: 2000, width: 1200, sill: 1800, height: 600 });
+    f.run('opening.create', { wallId: w, offset: 2000, width: 1200, sill: 2100, height: 600 });
     expect(ownerAt(f, vec(2600, 150))).toBe('Zdivo keramické');
-    f.run('view.setCutPlane', { viewId: f.viewId, height: 2000 });
-    const cut = wallGeometry(f.model, f.wall(w), 2000);
+    f.run('view.setCutPlane', { viewId: f.viewId, height: 2400 });
+    const cut = wallGeometry(f.model, f.wall(w), 2400);
     expect(cut.layers[0]?.polygons.length).toBe(2);
   });
 });

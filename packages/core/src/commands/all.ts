@@ -72,6 +72,7 @@ import { openingCreate } from './opening/create.ts';
 import { openingDelete, openingMove, openingUpdate } from './opening/edit.ts';
 import { openingCopy, openingMirror } from './opening/copy.ts';
 import { openingSetFloorSplit } from './opening/floor.ts';
+import { openingSetPlanDisplay } from './opening/plan-display.ts';
 import { WINDOW_COMMANDS } from './window/all.ts';
 import { viewSetCutPlane } from './view/cut-plane.ts';
 import { materialCreate, materialDelete, materialDuplicate, materialUpdate } from './material/edit.ts';
@@ -163,6 +164,7 @@ export const CORE_COMMANDS = [
   openingMove,
   openingUpdate,
   openingSetFloorSplit,
+  openingSetPlanDisplay,
   openingDelete,
   openingCopy,
   openingMirror,

@@ -164,14 +164,16 @@ function nicheGaps(model: Model, wall: Wall, o: Opening): Gap[] {
 
 /**
  * Mezery ve vrstvách stěny od otvorů, které ji v rovině řezu přeruší. `level` = výška roviny řezu nad
- * ±0,000 (okno s tvarem nebo ostěním se řeže v ní; chybí = střed otvoru).
+ * ±0,000 (okno s tvarem nebo ostěním se řeže v ní; chybí nebo leží mimo otvor = střed otvoru – rovina
+ * řezu zvednutá nad rovinu pohledu, STAV-rovina-rezu).
  */
 export function openingGaps(model: Model, wall: Wall, openings: readonly Opening[], level?: number): Gap[] {
   return openings.flatMap((o) => {
     if (o.kind === 'niche') return nicheGaps(model, wall, o);
     if (o.fill) {
       const lv = openingLevels(model, o, wall);
-      const shaped = shapedFillGaps(model, wall, o, level ?? (lv.bottom + lv.top) / 2);
+      const inside = level !== undefined && level >= lv.bottom && level <= lv.top;
+      const shaped = shapedFillGaps(model, wall, o, inside ? level : (lv.bottom + lv.top) / 2);
       if (shaped) return shaped;
     }
     return throughGaps(model, wall, o);
