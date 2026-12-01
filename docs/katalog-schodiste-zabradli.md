@@ -48,9 +48,9 @@ Revitu / Archicadu – k potvrzení uživatelem (otázky v části 11). Stav: **
     výška vzorec + minimum, podesta min). Předvolby: **ČSN – rodinný dům a byt**, **ČSN – bytový dům**,
     **ČSN – vedlejší / do podkroví**, **bez kontrol**. Hodnoty z rozboru části 1, označené „k ověření“, dokud
     je uživatel nepotvrdí z textu normy. Typ schodiště odkazuje sadu. **[Code]**
-12. **Výpočet:** H z vazby výšky; `n = round(H / h_cíl)` (h_cíl z typu, výchozí 175), posun n ±1, aby h
-    a sklon byly v mezích; **h = H / n přesně** (bez zaokrouhlení, zobrazení na 0,1 mm); **b = 630 − 2h**
-    zaokrouhleno dolů na celé mm (nebo pevná b z typu); délka ramene = (stupňů v rameni − 1) × b. **[Code]**
+12. **Výpočet:** H z vazby výšky; n = nejmenší počet, při kterém h ≤ max. výška stupně z typu (Ardit, 9a);
+    **h = H / n přesně** (bez zaokrouhlení, zobrazení na 0,1 mm); **b = 630 − 2h** zaokrouhleno dolů na celé
+    mm, nejméně min. hloubka stupně z typu; délka ramene = (stupňů v rameni − 1) × b. **[Code]**
 13. **Rozdělení stupňů do ramen** podle délek úseků výstupní čáry: v lomu s podestou se stupně nepočítají,
     u předvolby U a L-landing se ramena dorovnají (symetrie, sudé n). Když stupně nevyjdou na délku úseku,
     **poslední úsek se prodlouží / zkrátí** a výstraha řekne o kolik (Archicad řešitel). **[Code]**
@@ -196,12 +196,55 @@ Revitu / Archicadu – k potvrzení uživatelem (otázky v části 11). Stav: **
 47. **Info box** (Instance / Typ, jako okna): tvar, podlaží od–do, výška, n × h / b, sklon, šířka, sada
     pravidel, výstrahy s odkazem na normu, varianty z řešitele (klik = použít), zábradlí vlevo / vpravo,
     zobrazení. Okno nastavení typu s 3D náhledem (koncepce rozhraní, složitý prvek).
-48. **Ze screenshotů Arditu potřebujeme** (pracovní postup – před S2 a S3): (a) paletu / lištu nástroje
-    Schodiště při kreslení (metody, tvary, volby na lomu), (b) info box schodiště Instance / Typ (všechny
-    sekce), (c) okno nastavení typu schodiště (konstrukce, stupně, náhled), (d) půdorys schodiště v 1:100
-    a 1:50 v podlaží začátku i nad ním (zlom, výstupní čára, popis, čísla), (e) hlášky kontrol, (f) nástroj
-    a info box zábradlí (trasa, sloupky, výplň, madlo), (g) jak se zábradlí přidá na schodiště a na hranu
-    desky, (h) řez schodištěm.
+48. **Screenshoty Arditu** dodal uživatel 2026-12-01 („nemusí to být přesně, když vymyslíš lepší“) – rozbor
+    níže (část 9a). Ještě chybí: půdorys schodiště v 1:100 / 1:50 a řez (pro S2), vložení zábradlí na hranu desky.
+
+### 9a. Rozbor screenshotů Arditu (2026-12-01)
+
+Co Ardit ukazuje: info box **Schodiště** (Instance / Typ, výchozí nastavení nových prvků), nahoře **Kontrola
+ČSN 73 4130** se zelenými fajfkami (2h + b = 630 (600–640, ideál 630), výška stupně (nejvýš 180), stupňů
+v rameni (3–18), šířka ramene (nejméně 900)); Vrstva; **Výstupní čára** vlevo / osa / vpravo; **Tvar** ramenné /
+vřetenové; **V zalomení** Podesta / Zabíhající stupně; **Konstrukce** Monolitická deska / Desky stupňů na
+schodnicích; **Zobrazení v půdorysu** (Zobrazit: obě části se zlomem / jen pod / jen nad rovinou řezu / celé
+plně; Rovina řezu nad nástupem; Čára řezu výchozí / dvojitá / jednoduchá / bez; Úhel čáry řezu 30°; Výstupní
+čára ano / ne); **Úroveň** (posun spodku od podlaží); **Ramena a stupně** (šířka ramene 1000, max. výška stupně
+170, min. hloubka stupně 290, tloušťka desky ramene 150, materiál); **Výška** (celková, prázdné = podlaží);
+**Zábradlí po nakreslení**; Vlastnosti a **Pset_StairCommon** s českými popisky. Typ se jmenuje podle stupně
+„Schodiště 170/290“. Zábradlí: Poloha osy, Výška madla 1000, Rozestup sloupků (max.) 1200, Sloupek a Madlo
+(průřez), Výplň, Materiál, Spodní úroveň (k podlaží), Typ a provedení (bez sloupků – celoskleněné, bez madla,
+kulatý průřez, sleduje terén, přerušit u sloupů), **Ohraničuje místnosti**, **Madlo a úseky** (přesah madla
+na koncích, zakončení madla, spojení madla v zalomení).
+
+**Převezmeme (etapa):**
+- Instance / Typ, typ „Schodiště 170/290“ nese **max. výšku a min. hloubku stupně**, tloušťku desky ramene,
+  materiál, nosnou konstrukci a zobrazení v půdorysu; instance šířku, výstupní čáru, zalomení, úroveň, výšku (S1).
+- **Výpočet podle Arditu:** n = nejmenší počet, při kterém h = H / n ≤ max. výška; b = 630 − 2h dolů na mm,
+  nejméně min. hloubka (nahrazuje h_cíl z bodu 12) (S1).
+- **Kontrola ČSN nahoře v info boxu** se stavem každého pravidla (✓ / ⚠) a mezí v závorce – data dává dotaz
+  `stair.checks` už v S1, zobrazení v S2; v nástroji před kreslením se počítá s výškou podlaží (S2).
+- **Výška: prázdné = podlaží** – v datech vazba „podlaží + 1“ (základ 12), číslo = pevná výška (S1).
+- **Úroveň** = posun spodku od podlaží (`baseOffset`) (S1).
+- **Zobrazení v půdorysu** v typu: Zobrazit (4 volby), Rovina řezu nad nástupem (prázdné = rovina řezu
+  pohledu), Čára řezu (4 volby, výchozí = dvojitá podle ČSN), Úhel čáry řezu (30°), Výstupní čára (data S1,
+  kresba S2).
+- **Zábradlí po nakreslení** (žádné / vlevo / vpravo / obě + typ zábradlí) (data S1, účinek S3).
+- Pset_StairCommon s českými popisky – obecný panel vlastností (S2), export S5.
+- Zábradlí: poloha osy, výška madla, max. rozestup sloupků, **ohraničuje místnosti** (hranice místnosti jako
+  stěna, Revit Room Bounding), **přesah madla na koncích, zakončení madla** (rovně / ohyb do stěny / ohyb dolů),
+  **spojení madla v zalomení** (překrytím / plynule / přerušit), přerušit u sloupů (S3); **sleduje terén** až
+  s terénem (etapa Terén).
+
+**Navrhuji lépe (a proč):**
+1. **Kontrola podle zvolené sady pravidel**, ne pevné meze: Ardit má pevně 600–640 / 180 / 3–18 / 900; u bytového
+   domu a půdní vestavby platí jiné meze → přepínač sady (RD a byt / bytový dům / do podkroví) v sekci Kontrola.
+2. **Kontrola navíc** sklonu, podchodné a průchodné výšky a hloubky podesty – nejčastější chyby půdní vestavby
+   (Ardit je na screenshotu nemá). Klik na řádek ukáže „proč“ (mez a zdroj normy).
+3. **V zalomení na každém lomu zvlášť** (výchozí z instance) – jedno schodiště může mít podestu i zabíhavé.
+4. **Tvar: k ramennému a vřetenovému přidat předvolby** (rovné, s mezipodestou, L, U) – rychlé vložení a AI.
+5. **Výška jako vazba**, ne prázdné pole: změna výšky podlaží přepočte stupně; v poli šedě spočtená hodnota.
+6. **Zábradlí jako typ s profily a výplní z mřížky polí** místo plochých čísel (sloupek 40, madlo 50): stejná
+   výplň jako u oken a pláště (základ 18), profil madla i sloupku z knihovny, kusovník v metrech.
+7. **Výška zábradlí z volné hloubky** (ČSN 74 3305) místo pevné 1000 – s možností přepsat.
 
 ## 10. Etapy
 
