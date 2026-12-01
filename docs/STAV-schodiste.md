@@ -1,0 +1,66 @@
+# Schodiště a zábradlí – stav práce
+
+Návrh a etapy: `docs/katalog-schodiste-zabradli.md` (rozbor `docs/schodiste-rozbor.md`, screenshoty Arditu
+v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
+
+## Hotovo
+
+### S1 jádro a výpočet (2026-12-01) – scény `?ukazka=schodiste-rovne`, `?ukazka=schodiste-u`
+
+- Data `packages/core/src/stair/`: `model.stairs` (čára, poloha čáry vlevo / osa / vpravo, šířka, zalomení,
+  hloubka mezipodesty, vazba výšky na podlaží, zábradlí po nakreslení), `model.stairTypes` (Instance / Typ jako
+  Ardit: max. výška a min. hloubka stupně, konstrukce, tloušťka desky, materiál, sada pravidel, zobrazení
+  v půdorysu), `model.stairRules` (sady ČSN 73 4130 jako data, `verified: false`); migrace 67 → 68.
+- Výpočet (`calc.ts`): n = nejmenší s h ≤ max. výška, h = H / n přesně, b = 630 − 2h dolů na mm (≥ min.
+  hloubka); rozvržení ramen a podest (`layout.ts`), osa z čáry vlevo / vpravo (`path.ts`), předvolby rovné,
+  s mezipodestou, L a U se zrcadlem (`presets.ts`).
+- Kontroly (`checks.ts`, `headroom.ts`): 2h + b, výška a šířka stupně, sklon, stupňů v rameni, šířka ramene,
+  hloubka mezipodesty, podchodná výška ke spodnímu líci desek (otvor v desce ji uvolní), krátká čára,
+  zabíhavé stupně (zatím podesta). Texty jako Ardit „2h + b = 630 mm (600–650, ideál 630)“.
+- Příkazy `stair.create`, `stair.createPreset`, `stair.update`, `stair.delete`, `stairType.create / update /
+  duplicate / delete`, `stairRules.update`; dotazy `stair.list` (výsledek, ramena, podesty, kontroly),
+  `stair.solve` (varianty), `stairType.list`, `stairRules.list`; AI scénář `ai/scenario-stair.test.ts`.
+- 3D: stupně jako konvexní hranoly s podhledem desky rovnoběžným se sklonem, podesty deskou (`solids.ts`,
+  sandbox `view3d/stair-solids.ts`), barva materiálu typu (Železobeton), vrstva Schodiště a zábradlí.
+
+## Rozhodl Code (k potvrzení)
+
+Doporučené odpovědi na otázky 1–8 katalogu (část 11) – použité v S1, platí, dokud uživatel nerozhodne jinak:
+
+1. Schodiště se ukládá **čárou** (Archicad) a ramena, podesty a stupně se počítají; díly Revitu nahradí úchopy
+   na dílech (S2) a náčrt (S4).
+2. Hodnoty ČSN 73 4130 jsou **data sad pravidel „k ověření“** (`stairRules`, `verified: false`); uživatel je
+   porovná s normou a opraví (`stairRules.update`, v S2 i v okně).
+3. **h přesně** (popis na 0,1 mm), **b dolů na celé mm**, nejméně min. hloubka typu (Ardit 170/290).
+4. *(neodpovězeno, viz Otevřené)* – zatím pořadí etap beze změny.
+5. Výchozí sada **„ČSN – rodinný dům a byt“**; u půdní vestavby přepnout ručně na „vedlejší a do podkroví“.
+6. Zábradlí v S3 na obecném **profilu po trase**, v rozhraní zatím jen nástroj Zábradlí.
+7. Výška zábradlí **automaticky z volné hloubky** (900 / 1000 / 1100), lze přepsat (S3).
+8. Část nad rovinou řezu **čárkovaně** (výchozí „obě části“), volba v typu jako Ardit (Zobrazit, Čára řezu,
+   Úhel 30°) – data v S1, kresba v S2.
+
+Další rozhodnutí S1:
+
+9. Schodiště je **samostatný seznam** `model.stairs` (jako vikýře, místnosti), ne v `model.elements` – nemění
+   stávající výběr, vrstvy a kresbu stěn / desek; povinné vlastnosti prvku (kategorie, profese, stav, varianta)
+   má. Výběr ve 3D a v půdorysu přijde v S2.
+10. **Výpočet podle Arditu** (max. výška stupně + min. hloubka v typu) místo „cílové výšky“ z bodu 12 katalogu
+    (katalog upraven).
+11. V S1 jen **rovné a pravoúhlé lomy**; jiné úhly se odmítnou s vysvětlením (S4). Zabíhavé stupně jdou zadat,
+    zatím se z nich udělá podesta a kontrola to hlásí.
+12. Úsek mezi dvěma lomy kratší než jeden stupeň je **podesta** (U se zrcadlem); zrcadlo předvolby U musí být
+    menší než šířka stupně.
+13. Když se stupně do čáry nevejdou, **prodlouží se poslední rameno** a kontrola „čára je krátká o … mm“.
+14. Podchodná výška se měří svisle nad přední hranou nášlapu (kraje a střed) ke spodnímu líci desek; deska,
+    v jejíž tloušťce nášlap leží, dá 0. Střecha a trámy krovu se přidají s automatickým otvorem (S2).
+15. Konstrukce „desky stupňů na schodnicích“ jde zvolit, ve 3D se zatím kreslí jako deska (schodnice v S5).
+16. Ukázkový projekt `dum` schodiště zatím **nemá**: stávající otvor 2800 × 1200 ve stropě neodpovídá žádnému
+    tvaru S1 a bez kresby v půdorysu by schodiště bylo vidět jen ve 3D. Doplní se v S2 s automatickým otvorem.
+
+## Otevřené
+
+- **Otázka 4:** jaké schodiště bude v půdní vestavbě (rovné, L s podestou, L se zabíhavými, vřetenové,
+  skládací)? Když zabíhavé nebo vřetenové, přesunout je z S4 do S2. Koordinátor se uživatele zeptá.
+- Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
+- Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).
+- S2: nástroj, kresba v půdorysu a řezu, info box s Kontrolou ČSN, otvor ve stropě automaticky, schodiště v `dum`.

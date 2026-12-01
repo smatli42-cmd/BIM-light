@@ -1,0 +1,112 @@
+// Schodiště (katalog-schodiste-zabradli.md, etapa S1; rozhodnutí prvky stavby 7). Uložená je jen zadaná čára
+// (poloha v rameni vlevo / osa / vpravo), šířka, zalomení, vazba výšky na podlaží a typ; ramena, podesty
+// a stupně se počítají (základ 4) – vzor Archicad (schodiště základní čarou), úchopy dílů přijdou v S2.
+// Typ (IfcStairType, základ 21) nese pravidla stupně (max. výška, min. hloubka – Ardit „Schodiště 170/290“),
+// konstrukci a zobrazení v půdorysu. Normová pravidla (ČSN 73 4130) jsou data v projektu „k ověření“.
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { HeightBinding } from '../model/height.ts';
+import type { Status, VariantRef } from '../model/types.ts';
+
+/** Kde leží zadaná čára v šířce ramene (Ardit „Výstupní čára“ vlevo / osa / vpravo, Revit Location Line). */
+export type StairLineAt = 'left' | 'center' | 'right';
+export const STAIR_LINE_AT: readonly StairLineAt[] = ['left', 'center', 'right'];
+
+/** Co je v zalomení čáry (Ardit „V zalomení“): podesta, nebo zabíhavé stupně (zabíhavé až v S4). */
+export type StairCorner = 'landing' | 'winders';
+export const STAIR_CORNERS: readonly StairCorner[] = ['landing', 'winders'];
+
+/** Nosná konstrukce (Ardit: monolitická deska / desky stupňů na schodnicích; schodnice ve 3D až v S5). */
+export type StairStructure = 'slab' | 'stringers';
+export const STAIR_STRUCTURES: readonly StairStructure[] = ['slab', 'stringers'];
+
+/** Zábradlí po nakreslení (Ardit; vytvoří se až se zábradlím v S3). */
+export type StairRailings = 'none' | 'left' | 'right' | 'both';
+export const STAIR_RAILINGS: readonly StairRailings[] = ['none', 'left', 'right', 'both'];
+
+/** Zobrazení v půdorysu (Ardit, typ; kreslí se až v S2). */
+export interface StairPlanDisplay {
+  /** both = obě části se zlomem v rovině řezu, below / above = jen část pod / nad, all = celé plně. */
+  readonly show: 'both' | 'below' | 'above' | 'all';
+  /** Rovina řezu nad nástupem (mm); null = rovina řezu pohledu. */
+  readonly cutAbove: number | null;
+  /** Čára řezu (lomu); default = dvojitá podle ČSN 01 3420. */
+  readonly cutLine: 'default' | 'double' | 'single' | 'none';
+  /** Úhel čáry řezu k ose ramene (°). */
+  readonly cutAngle: number;
+  /** Výstupní čára s kroužkem a šipkou. */
+  readonly walkline: boolean;
+}
+
+/** Sada normových pravidel (katalog 11; hodnoty z druhotných zdrojů, `verified` až po kontrole uživatelem). */
+export interface StairRules {
+  readonly id: Id;
+  readonly name: string;
+  /** Zdroj (norma a článek / učebnice). */
+  readonly source: string;
+  readonly verified: boolean;
+  /** Krok 2h + b: cíl a rozmezí (mm). */
+  readonly stepTarget: number;
+  readonly stepMin: number;
+  readonly stepMax: number;
+  /** Výška stupně h nejvýš (mm). */
+  readonly riserMax: number;
+  /** Šířka stupně b nejméně (mm). */
+  readonly treadMin: number;
+  /** Sklon ramene nejvýš (°). */
+  readonly slopeMax: number;
+  /** Počet stupňů (výšek) v rameni. */
+  readonly risersMin: number;
+  readonly risersMax: number;
+  /** Čistá šířka ramene nejméně (mm). */
+  readonly widthMin: number;
+  /** Podchodná výška: 1500 + 750 / cos α, nejméně (mm). */
+  readonly headroomMin: number;
+  /** Klíč v knihovně (původ, základ 21). */
+  readonly key?: string;
+}
+
+/** Typ schodiště (IfcStairType). */
+export interface StairType {
+  readonly id: Id;
+  readonly name: string;
+  /** Značka typu (SCH1, SCH2…). */
+  readonly mark: string;
+  /** Max. výška stupně (mm) – počet stupňů je nejmenší, při kterém h ≤ tato hodnota. */
+  readonly riserMax: number;
+  /** Min. hloubka (šířka) stupně b (mm); b = 630 − 2h, ale ne méně. */
+  readonly treadMin: number;
+  readonly structure: StairStructure;
+  /** Tloušťka desky ramene a podesty kolmo (mm). */
+  readonly slabThickness: number;
+  readonly materialId: Id | null;
+  /** Sada normových pravidel pro kontrolu. */
+  readonly rulesId: Id;
+  readonly plan: StairPlanDisplay;
+  readonly source?: { readonly libraryId: string; readonly itemId: string; readonly version: number };
+}
+
+/** Schodiště (IfcStair); kategorie `stair`. */
+export interface Stair {
+  readonly id: Id;
+  readonly ifcClass: 'IfcStair';
+  readonly category: 'stair';
+  readonly discipline: string;
+  readonly status: Status;
+  readonly variant: VariantRef;
+  /** Podlaží, kde schodiště začíná (= height.baseStoreyId). */
+  readonly storeyId: Id;
+  readonly typeId: Id;
+  /** Zadaná čára v půdorysu od nástupu k výstupu (lomená, nejméně 2 body). */
+  readonly points: readonly Vec2[];
+  readonly lineAt: StairLineAt;
+  /** Čistá šířka ramene (mm). */
+  readonly width: number;
+  /** Co je v každém vnitřním bodě čáry (délka = počet bodů − 2). */
+  readonly corners: readonly StairCorner[];
+  /** Hloubka mezipodesty v rovném lomu (mm); v pravoúhlém zalomení je podesta čtverec šířky ramene. */
+  readonly landingDepth: number;
+  /** Spodek = podlaží + posun (Ardit „Úroveň“), vršek = podlaží + 1 (Ardit „prázdné = podlaží“) nebo výška. */
+  readonly height: HeightBinding;
+  readonly railings: StairRailings;
+}

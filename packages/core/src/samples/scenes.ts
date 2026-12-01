@@ -52,8 +52,11 @@ import { PLAN_CUT_SCENE } from './scenes-rovina-rezu.ts';
 import { DRAFTING_SCENE } from './scenes-kresba-2d.ts';
 import { LINE_TYPES_SCENE } from './scenes-typy-car.ts';
 import { WALL_OUTLINE_SCENE, WALL_TAPER_SCENE } from './scenes-stena-tvar.ts';
+import { STAIR_STRAIGHT_SCENE, STAIR_U_SCENE } from './scenes-schodiste.ts';
 
 export const SCENES: readonly Sample[] = [
+  STAIR_STRAIGHT_SCENE,
+  STAIR_U_SCENE,
   WALL_OUTLINE_SCENE,
   WALL_TAPER_SCENE,
   LINE_TYPES_SCENE,

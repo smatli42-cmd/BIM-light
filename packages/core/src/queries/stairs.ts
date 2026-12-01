@@ -1,0 +1,125 @@
+// Dotazy na schodiště (S1): spočítané stupně, ramena, podesty a kontroly ČSN (stejná data jako sekce
+// Kontrola ČSN 73 4130 v info boxu, S2), řešitel variant a typy / sady pravidel – AI vidí totéž co UI.
+import { S } from '../commands/schema.ts';
+import type { Model } from '../model/types.ts';
+import { stairSteps, stepsLabel } from '../stair/calc.ts';
+import { stairChecks } from '../stair/checks.ts';
+import { allStairs, stairGeometry } from '../stair/geometry.ts';
+import { stairTypeUsage } from '../stair/library.ts';
+import { defineQuery } from './types.ts';
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, unknown>({
+  name: 'stair.list',
+  label: 'Schodiště',
+  description:
+    'Schodiště: id, podlaží, typ, čára points a lineAt, šířka, zalomení, stav; spočítané bottom / top (mm nad ' +
+    '±0), height H, risers n, riser h (mm, přesně), tread b, slope (°), label „16 × 172,5/280“, ramena runs ' +
+    '(počet výšek a nášlapů, nástup z), podesty landings (obrys, z), checks = kontroly ČSN 73 4130 (ok, text ' +
+    's mezí, zdroj) a ok = všechny kontroly prošly. error = proč nejde spočítat.',
+  group: 'Schodiště',
+  params: S.object({ stairId: S.id, storeyId: S.id }, []),
+  run: (m: Model, p) =>
+    allStairs(m)
+      .filter((s) => (!p.stairId || s.id === p.stairId) && (!p.storeyId || s.storeyId === p.storeyId))
+      .map((s) => {
+        const base = {
+          id: s.id,
+          storeyId: s.storeyId,
+          typeId: s.typeId,
+          points: s.points,
+          lineAt: s.lineAt,
+          width: s.width,
+          corners: s.corners,
+          landingDepth: s.landingDepth,
+          height: s.height,
+          railings: s.railings,
+          status: s.status,
+        };
+        const g = stairGeometry(m, s);
+        if (typeof g === 'string') return { ...base, error: g };
+        const checks = stairChecks(m, s, g);
+        const st = g.steps;
+        return {
+          ...base,
+          bottom: g.bottom,
+          top: g.top,
+          H: r1(st.height),
+          risers: st.risers,
+          riser: r1(st.riser),
+          tread: st.tread,
+          slope: r1(st.slope),
+          label: stepsLabel(st.risers, st.riser, st.tread),
+          runs: g.layout.runs.map((x) => ({ risers: x.risers, treads: x.treads, zStart: r1(x.zStart) })),
+          landings: g.layout.landings.map((l) => ({ outline: l.outline, z: r1(l.z) })),
+          checks,
+          ok: checks.every((c) => c.ok),
+        };
+      }),
+});
+
+export const stairSolve = defineQuery<{ height: number; typeId?: string; variants?: number }, unknown>({
+  name: 'stair.solve',
+  label: 'Návrh stupňů schodiště',
+  description:
+    'Řešitel bez zápisu (Archicad Solver): pro konstrukční výšku height (mm) a typ typeId (chybí = první typ, ' +
+    'jinak 170/290) vrátí varianty počtu stupňů od nejmenšího vyhovujícího: risers n, riser h, tread b, slope, ' +
+    'step 2h + b, label, délka rovného ramene length = (n − 1) × b a délky ramen dvouramenného split.',
+  group: 'Schodiště',
+  params: S.object(
+    {
+      height: S.number('konstrukční výška (mm)', { exclusiveMinimum: 0 }),
+      typeId: S.id,
+      variants: S.number('počet variant (výchozí 3)', { minimum: 1, maximum: 8 }),
+    },
+    ['height'],
+  ),
+  run(m: Model, p) {
+    const t = (p.typeId && m.stairTypes?.[p.typeId]) || Object.values(m.stairTypes ?? {})[0];
+    const riserMax = t?.riserMax ?? 170;
+    const treadMin = t?.treadMin ?? 290;
+    const first = stairSteps(p.height, riserMax, treadMin).risers;
+    return Array.from({ length: p.variants ?? 3 }, (_, i) => {
+      const st = stairSteps(p.height, riserMax, treadMin, 630, first + i);
+      const r = Math.ceil(st.risers / 2);
+      return {
+        risers: st.risers,
+        riser: r1(st.riser),
+        tread: st.tread,
+        slope: r1(st.slope),
+        step: r1(2 * st.riser + st.tread),
+        label: stepsLabel(st.risers, st.riser, st.tread),
+        length: (st.risers - 1) * st.tread,
+        split: [(r - 1) * st.tread, (st.risers - r - 1) * st.tread],
+      };
+    });
+  },
+});
+
+export const stairTypeList = defineQuery<{ typeId?: string }, unknown>({
+  name: 'stairType.list',
+  label: 'Typy schodišť',
+  description:
+    'Typy schodišť: id, název, značka, riserMax, treadMin, konstrukce structure, tloušťka desky, materiál, ' +
+    'sada pravidel rulesId, zobrazení v půdorysu plan a počet schodišť used. Prázdný seznam = výchozí typ ' +
+    '„Schodiště 170/290“ se zkopíruje s prvním schodištěm.',
+  group: 'Schodiště',
+  params: S.object({ typeId: S.id }, []),
+  run: (m: Model, p) =>
+    Object.values(m.stairTypes ?? {})
+      .filter((t) => !p.typeId || t.id === p.typeId)
+      .map((t) => ({ ...t, used: stairTypeUsage(m, t.id) })),
+});
+
+export const stairRulesList = defineQuery<Record<string, never>, unknown>({
+  name: 'stairRules.list',
+  label: 'Pravidla schodišť',
+  description:
+    'Sady normových pravidel schodišť (ČSN 73 4130 – rodinný dům a byt, bytový dům, vedlejší a do podkroví): ' +
+    'meze kroku 2h + b, výšky a šířky stupně, sklonu, stupňů v rameni, šířky ramene, podchodné výšky; ' +
+    'verified = ověřeno uživatelem v textu normy.',
+  group: 'Schodiště',
+  params: S.object({}, []),
+  run: (m: Model) => Object.values(m.stairRules ?? {}),
+});

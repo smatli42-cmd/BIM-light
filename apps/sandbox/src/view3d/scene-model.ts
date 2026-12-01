@@ -31,6 +31,7 @@ import { patchLook, patchSolid } from './patches.ts';
 import { slabSolids } from './slab-solids.ts';
 import { roofSolids3d } from './roof-solids.ts';
 import { beamSolids3d } from './beam-solids.ts';
+import { shownStairs, stairSolids3d } from './stair-solids.ts';
 import { wallSolids, type Solid } from './solids.ts';
 import { fillSolids3d } from './fill-solids-3d.ts';
 import { lookOf, withLook } from './surface.ts';
@@ -116,6 +117,9 @@ export function modelSolids(
     ...slabs.flatMap((d) => surfaced(model, view, d, slabSolids(model, d, slabHoles(model, view, d.id)))),
     ...roofs.flatMap((r) => surfaced(model, view, r, roofSolids3d(model, r))),
     ...beams.flatMap((b) => surfaced(model, view, b, beamSolids3d(model, b))),
+    ...shownStairs(model, view)
+      .filter((s) => (!only || only.has(s.id)) && (!storeys || storeys.has(s.storeyId)))
+      .flatMap((s) => stairSolids3d(model, s)),
   ];
   // Uložení stropu řeší jádro (junction/slab-wall.ts, priorita materiálů); zbylé překryvy (pojistka proti
   // prolínání ploch): stěna má přednost, deska se v ní vyřízne.

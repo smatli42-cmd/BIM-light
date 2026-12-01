@@ -1,0 +1,77 @@
+// Příkazy schodiště (S1): změna instance (čára, šířka, zalomení, výška, typ, stav) a smazání.
+// Úchopy a info box (S2) budou psát přes stair.update (základ 6).
+import type { Vec2 } from '../../geometry/index.ts';
+import type { Id } from '../../ids/index.ts';
+import type { Stair } from '../../stair/types.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import {
+  checkStair,
+  cornersFor,
+  GROUP,
+  heightFrom,
+  STAIR_FIELDS,
+  stairOf,
+  type StairFields,
+} from './shared.ts';
+
+interface UpdateParams extends StairFields {
+  stairId: Id;
+  points?: Vec2[];
+  storeyId?: Id;
+}
+
+export const stairUpdate = defineCommand<UpdateParams>({
+  name: 'stair.update',
+  label: 'Upravit schodiště',
+  description:
+    'Změní schodiště stairId: čáru points, podlaží storeyId, typ, polohu čáry lineAt, šířku ramene, zalomení ' +
+    'corners, hloubku mezipodesty, posun spodku, výšku (height číslo = pevná, null = do podlaží nad), ' +
+    'zábradlí po nakreslení, stav. Stupně se přepočítají.',
+  group: GROUP,
+  params: S.object(
+    {
+      stairId: S.id,
+      storeyId: S.id,
+      points: { type: 'array', items: S.point, minItems: 2 },
+      ...STAIR_FIELDS,
+    },
+    ['stairId'],
+  ),
+  run(model, p) {
+    const old = stairOf(model, p.stairId);
+    const storeyId = p.storeyId ?? old.storeyId;
+    if (!model.storeys[storeyId]) fail('not-found', `Podlaží ${storeyId} neexistuje`);
+    if (p.typeId && !model.stairTypes[p.typeId]) fail('not-found', `Typ schodiště ${p.typeId} neexistuje`);
+    const points = p.points?.map((q) => ({ x: q.x, y: q.y })) ?? old.points;
+    const s: Stair = {
+      ...old,
+      storeyId,
+      points,
+      typeId: p.typeId ?? old.typeId,
+      lineAt: p.lineAt ?? old.lineAt,
+      width: p.width ?? old.width,
+      corners: cornersFor(points, p.corners, p.points ? [] : old.corners),
+      landingDepth: p.landingDepth ?? old.landingDepth,
+      height: heightFrom(storeyId, p, old.height),
+      railings: p.railings ?? old.railings,
+      status: p.status ?? old.status,
+    };
+    checkStair(model, s);
+    return { model: { ...model, stairs: { ...model.stairs, [s.id]: s } } };
+  },
+});
+
+export const stairDelete = defineCommand<{ stairIds: Id[] }>({
+  name: 'stair.delete',
+  label: 'Smazat schodiště',
+  description: 'Smaže schodiště stairIds (typ zůstane v projektu).',
+  group: GROUP,
+  params: S.object({ stairIds: { type: 'array', items: S.id, minItems: 1 } }, ['stairIds']),
+  run(model, p) {
+    p.stairIds.forEach((id) => stairOf(model, id));
+    const gone = new Set(p.stairIds);
+    const stairs = Object.fromEntries(Object.entries(model.stairs).filter(([id]) => !gone.has(id)));
+    return { model: { ...model, stairs } };
+  },
+});

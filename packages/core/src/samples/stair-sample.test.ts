@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { sequentialIds } from '../ids/index.ts';
+import { stairChecks } from '../stair/checks.ts';
+import { allStairs, stairGeometry } from '../stair/geometry.ts';
+import { stairSolids } from '../stair/solids.ts';
+import { buildSample, findSample } from './index.ts';
+import { projectV67toV68 } from '../stair/project.ts';
+
+const K = 'katalog-schodiste S1';
+
+describe(`${K}: scény schodiště`, () => {
+  it.each(['schodiste-rovne', 'schodiste-u'])(
+    `${K} 15: scéna %s – kontroly ČSN projdou, 3D má stupně i podesty`,
+    (key) => {
+      const m = buildSample(findSample(key)!, sequentialIds());
+      const [s] = allStairs(m);
+      const g = s && stairGeometry(m, s);
+      if (!s || !g || typeof g === 'string') throw new Error(String(g));
+      expect(stairChecks(m, s, g).filter((c) => !c.ok)).toEqual([]);
+      const solids = stairSolids(g, s.width);
+      expect(solids.filter((x) => x.key.includes('tread'))).toHaveLength(key === 'schodiste-u' ? 16 : 17);
+      for (const x of solids) expect(x.faces.length).toBeGreaterThanOrEqual(6);
+    },
+  );
+
+  it(`${K} 1: migrace 67 → 68 doplní prázdná schodiště, typy a pravidla`, () => {
+    expect(projectV67toV68({ a: 1 })).toEqual({ a: 1, stairs: {}, stairTypes: {}, stairRules: {} });
+  });
+});

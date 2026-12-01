@@ -61,6 +61,7 @@ import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
 import { roofFrameList, roofFramePreview, roofFrameTrusses } from './roof-frames.ts';
 import { dormerList, dormerTypeList } from './dormers.ts';
+import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
@@ -97,6 +98,10 @@ export const CORE_QUERIES = [
   roofFrameList,
   dormerList,
   dormerTypeList,
+  stairList,
+  stairSolve,
+  stairTypeList,
+  stairRulesList,
   roofFramePreview,
   roofFrameTrusses,
   beamTypeList,

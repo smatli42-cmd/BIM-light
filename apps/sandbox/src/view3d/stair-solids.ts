@@ -1,0 +1,45 @@
+// 3D těleso schodiště (katalog-schodiste S1): stupně a podesty z jádra (stair/solids.ts) v barvě materiálu
+// typu; hrany = obvody stěn těles. Zobrazí se jen schodiště hlavní varianty ve viditelné vrstvě (kategorie
+// stair). Výběr klikem ve 3D a kresba v půdorysu přijdou v S2.
+import {
+  categoryState,
+  stairGeometry,
+  stairSolids,
+  stairTriangles,
+  type GraphicView,
+  type Model,
+  type Stair,
+  type Vec3,
+} from '@bim-light/core';
+import { materialOpacity, type Solid } from './solids.ts';
+
+const FALLBACK_COLOR = '#b5b5b5';
+const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
+
+export function stairSolids3d(model: Model, s: Stair): Solid[] {
+  const g = stairGeometry(model, s);
+  if (typeof g === 'string') return [];
+  const solids = stairSolids(g, s.width);
+  const materialId = g.type.materialId;
+  const mat = materialId ? model.materials[materialId] : undefined;
+  const edges = solids.flatMap((x) =>
+    x.faces.flatMap((f) => f.flatMap((p, i) => flat([p, f[(i + 1) % f.length] as Vec3]))),
+  );
+  return [
+    {
+      elementId: s.id,
+      materialId,
+      color: mat?.color ?? FALLBACK_COLOR,
+      opacity: materialOpacity(mat),
+      slabs: [],
+      mesh: solids.flatMap((x) => stairTriangles(x).flatMap(flat)),
+      edges,
+    },
+  ];
+}
+
+/** Schodiště, která 3D pohled ukáže (hlavní varianta, viditelná vrstva Schodiště a zábradlí). */
+export const shownStairs = (model: Model, view: GraphicView): Stair[] =>
+  categoryState(model.display, view, 'stair').visible
+    ? Object.values(model.stairs ?? {}).filter((s) => s.variant.kind === 'main')
+    : [];

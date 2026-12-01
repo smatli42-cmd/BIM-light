@@ -1,0 +1,134 @@
+// Příkazy Schodiště (S1): stair.create ze zadané čáry a stair.createPreset z tvaru (rovné, s mezipodestou,
+// do L, U). Výchozí typ a sady pravidel ČSN se zkopírují z knihovny s prvním schodištěm (základ 21).
+import type { Vec2 } from '../../geometry/index.ts';
+import type { Id, IdGenerator } from '../../ids/index.ts';
+import { resolveHeight } from '../../model/height.ts';
+import type { Model, VariantRef } from '../../model/types.ts';
+import { stairSteps } from '../../stair/calc.ts';
+import { defaultStairType } from '../../stair/library.ts';
+import { presetPoints, STAIR_SHAPES, STAIR_SHAPE_NAMES, type StairShape } from '../../stair/presets.ts';
+import type { Stair } from '../../stair/types.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { checkStair, cornersFor, GROUP, heightFrom, STAIR_FIELDS, type StairFields } from './shared.ts';
+
+interface CreateParams extends StairFields {
+  storeyId: Id;
+  points: Vec2[];
+}
+
+/** Nové schodiště zapsané do modelu (s výchozím typem, když chybí). */
+function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant: VariantRef) {
+  if (!model.storeys[p.storeyId]) fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
+  const t = p.typeId ? { model, typeId: p.typeId } : defaultStairType(model, newId);
+  if (!t.model.stairTypes[t.typeId]) fail('not-found', `Typ schodiště ${t.typeId} neexistuje`);
+  const width = p.width ?? 1000;
+  const s: Stair = {
+    id: newId(),
+    ifcClass: 'IfcStair',
+    category: 'stair',
+    discipline: 'architecture',
+    status: p.status ?? 'new',
+    variant,
+    storeyId: p.storeyId,
+    typeId: t.typeId,
+    points: p.points.map((q) => ({ x: q.x, y: q.y })),
+    lineAt: p.lineAt ?? 'center',
+    width,
+    corners: cornersFor(p.points, p.corners),
+    landingDepth: p.landingDepth ?? width,
+    height: heightFrom(p.storeyId, p),
+    railings: p.railings ?? 'none',
+  };
+  checkStair(t.model, s);
+  return { model: { ...t.model, stairs: { ...t.model.stairs, [s.id]: s } }, created: [s.id] };
+}
+
+export const stairCreate = defineCommand<CreateParams>({
+  name: 'stair.create',
+  label: 'Schodiště',
+  description:
+    'Vytvoří schodiště ze zadané čáry points (od nástupu k výstupu; lomy rovně = mezipodesta, v pravém úhlu ' +
+    '= podesta, v S1 jiné úhly ne). lineAt říká, kde čára leží v šířce ramene (osa / levý / pravý okraj ve ' +
+    'směru výstupu). Výška z podlaží storeyId do podlaží nad (height null) nebo pevná; počet a výška stupňů ' +
+    'se spočítají z typu (max. výška, min. hloubka stupně) podle ČSN 73 4130. Vrací id schodiště; ' +
+    'výsledek a kontroly ukáže stair.list.',
+  group: GROUP,
+  params: S.object(
+    { storeyId: S.id, points: { type: 'array', items: S.point, minItems: 2 }, ...STAIR_FIELDS },
+    ['storeyId', 'points'],
+  ),
+  run: (model, p, ctx) => createStair(model, p, ctx.newId, ctx.variant),
+});
+
+interface PresetParams extends Omit<StairFields, 'lineAt' | 'corners'> {
+  storeyId: Id;
+  shape: StairShape;
+  origin: Vec2;
+  direction?: number;
+  turn?: 'left' | 'right';
+  gap?: number;
+}
+
+export const stairCreatePreset = defineCommand<PresetParams>({
+  name: 'stair.createPreset',
+  label: 'Schodiště z předvolby',
+  description:
+    'Vytvoří schodiště podle tvaru shape (' +
+    STAIR_SHAPES.map((s) => `${s} = ${STAIR_SHAPE_NAMES[s]}`).join(', ') +
+    '): origin = střed první podstupnice (nástup), direction = směr výstupu prvního ramene ve stupních ' +
+    '(0 = +x, 90 = +y), turn = otočení L a U doleva / doprava, gap = zrcadlo mezi rameny U (mm, menší než ' +
+    'šířka stupně), width = šířka ramene. Výška z podlaží storeyId do podlaží nad; ramena se dopočítají tak, ' +
+    'aby stupně vyšly přesně (dvouramenné: první rameno o stupeň delší při lichém počtu). Vrací id schodiště.',
+  group: GROUP,
+  params: S.object(
+    {
+      storeyId: S.id,
+      shape: S.enumOf(STAIR_SHAPES, 'tvar schodiště'),
+      origin: S.point,
+      direction: S.number('směr výstupu prvního ramene (°), výchozí 0'),
+      turn: S.enumOf(['left', 'right'], 'otočení L a U (výchozí left)'),
+      gap: S.number('zrcadlo U (mm), výchozí 0', { minimum: 0 }),
+      ...Object.fromEntries(Object.entries(STAIR_FIELDS).filter(([k]) => k !== 'lineAt' && k !== 'corners')),
+    },
+    ['storeyId', 'shape', 'origin'],
+  ),
+  run(model, p, ctx) {
+    const t = p.typeId ? { model, typeId: p.typeId } : defaultStairType(model, ctx.newId);
+    const type = t.model.stairTypes[t.typeId] ?? fail('not-found', `Typ schodiště ${t.typeId} neexistuje`);
+    if (!t.model.storeys[p.storeyId]) fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
+    const h = resolveHeight(t.model, heightFrom(p.storeyId, p));
+    const rules = t.model.stairRules[type.rulesId];
+    const steps = stairSteps(h.top - h.bottom, type.riserMax, type.treadMin, rules?.stepTarget);
+    const width = p.width ?? 1000;
+    const landingDepth = p.landingDepth ?? width;
+    const r = presetPoints(
+      {
+        shape: p.shape,
+        origin: p.origin,
+        direction: p.direction ?? 0,
+        turn: p.turn ?? 'left',
+        width,
+        gap: p.gap ?? 0,
+        landingDepth,
+      },
+      steps,
+    );
+    if (typeof r === 'string') fail('invalid', r);
+    const { shape: _s, origin: _o, direction: _d, turn: _t, gap: _g, ...rest } = p;
+    return createStair(
+      t.model,
+      {
+        ...rest,
+        typeId: t.typeId,
+        width,
+        landingDepth,
+        points: r.points,
+        corners: r.corners,
+        lineAt: 'center',
+      },
+      ctx.newId,
+      ctx.variant,
+    );
+  },
+});

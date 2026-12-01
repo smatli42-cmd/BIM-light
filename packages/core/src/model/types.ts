@@ -32,9 +32,10 @@ import type { Group, GroupType } from '../group/types.ts';
 import type { WindowType } from '../window/types.ts';
 import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types.ts';
 import type { DraftItem } from '../drafting/types.ts';
+import type { Stair, StairRules, StairType } from '../stair/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 67;
+export const SCHEMA_VERSION = 68;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -146,6 +147,12 @@ export interface Model {
   readonly dormers: Readonly<Record<Id, Dormer>>;
   /** Typy vikýřů (etapa 1 návrhu vikýře, základ 21): tvar a skladby dílů; vikýř odkazuje `settings.typeId`. */
   readonly dormerTypes: Readonly<Record<Id, DormerType>>;
+  /** Schodiště (katalog-schodiste, S1): zadaná čára + vazba výšky; ramena a stupně se počítají. */
+  readonly stairs: Readonly<Record<Id, Stair>>;
+  /** Typy schodišť (IfcStairType): max. výška a min. hloubka stupně, konstrukce, zobrazení v půdorysu. */
+  readonly stairTypes: Readonly<Record<Id, StairType>>;
+  /** Sady normových pravidel ČSN 73 4130 (data k ověření uživatelem). */
+  readonly stairRules: Readonly<Record<Id, StairRules>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

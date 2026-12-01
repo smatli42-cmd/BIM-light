@@ -1,0 +1,108 @@
+// AI scénář – schodiště S1 (katalog-schodiste 44, 2026-12-01): jen JSON voláními 2.NP se stropem, řešitel
+// stupňů (stair.solve), dvouramenné schodiště s podestou z 1.NP do 2.NP (stair.createPreset), výsledek
+// a kontroly ČSN (stair.list), podchodná výška pod stropem bez otvoru a s otvorem, změna šířky, ověření
+// pravidel (stairRules.update), typ (stairType.update), smazání.
+import { describe, expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+interface Check {
+  key: string;
+  ok: boolean;
+  text: string;
+}
+interface StairRow {
+  id: string;
+  risers: number;
+  riser: number;
+  tread: number;
+  label: string;
+  runs: { risers: number }[];
+  checks: Check[];
+  ok: boolean;
+  error?: string;
+}
+
+const P = 'katalog-schodiste 44';
+const check = (row: StairRow | undefined, key: string) => must(must(row).checks.find((c) => c.key === key));
+
+describe(`AI scénář: ${P}`, () => {
+  it(`${P} / dvouramenné s podestou z 1.NP do 2.NP, šířka 1000, kontroly a otvor ve stropě`, () => {
+    const c = start();
+    const [upper] = c.ai.call<string[]>('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const slabType = must(
+      c.ai.call<{ id: string; name: string }[]>('slabType.list').find((t) => t.name === 'ŽB strop 250'),
+    );
+    c.ai.call('slab.create', {
+      storeyId: upper,
+      typeId: slabType.id,
+      rect: { a: { x: -1000, y: -1000 }, b: { x: 6000, y: 4000 } },
+      topOffset: 0,
+    });
+    // Řešitel: 3000 mm, typ 170/290 (ještě není v projektu – výchozí hodnoty).
+    const [v] = c.ai.call<{ risers: number; label: string }[]>('stair.solve', { height: 3000 });
+    expect(v?.label).toBe('18 × 166,7/296');
+
+    const [id] = c.ai.call<string[]>('stair.createPreset', {
+      storeyId: c.storeyId,
+      shape: 'U-landing',
+      origin: { x: 0, y: 0 },
+      direction: 0,
+      turn: 'left',
+      width: 1000,
+      gap: 100,
+    });
+    let [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    expect(s?.label).toBe('18 × 166,7/296');
+    expect(s?.runs.map((r) => r.risers)).toEqual([9, 9]);
+    expect(check(s, 'step').text).toBe('2h + b = 629,3 mm (600–650, ideál 630)');
+    expect(check(s, 'risersPerRun').ok).toBe(true);
+    // Strop 2.NP bez otvoru: podchodná výška nevychází.
+    expect(check(s, 'headroom').ok).toBe(false);
+    expect(s?.ok).toBe(false);
+
+    c.ai.call('slabOpening.create', {
+      storeyId: upper,
+      rect: { a: { x: -50, y: -550 }, b: { x: 3500, y: 1700 } },
+    });
+    [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    expect(check(s, 'headroom').ok).toBe(true);
+    expect(s?.ok).toBe(true);
+
+    // Užší rameno než 900 (RD) → výstraha, ne odmítnutí (rozhodnutí 7).
+    c.ai.call('stair.update', { stairId: id, width: 800 });
+    [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    expect(check(s, 'width').ok).toBe(false);
+
+    // Uživatel ověří pravidla v normě: šířka 800 povolena.
+    const rules = c.ai.call<{ id: string; key: string; verified: boolean }[]>('stairRules.list');
+    const rd = must(rules.find((r) => r.key === 'csn-rd'));
+    expect(rd.verified).toBe(false);
+    c.ai.call('stairRules.update', { rulesId: rd.id, widthMin: 800, verified: true });
+    [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    expect(check(s, 'width').ok).toBe(true);
+
+    // Typ s nižším stupněm → víc stupňů; název typu se přepíše „Schodiště 160/300“.
+    const [t] = c.ai.call<{ id: string }[]>('stairType.list');
+    c.ai.call('stairType.update', { typeId: must(t).id, riserMax: 160, treadMin: 300 });
+    [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    expect(s?.risers).toBe(19);
+    expect(c.ai.call<{ name: string }[]>('stairType.list')[0]?.name).toBe('Schodiště 160/300');
+
+    c.ai.call('stair.delete', { stairIds: [id] });
+    expect(c.ai.call<StairRow[]>('stair.list')).toHaveLength(0);
+  });
+
+  it(`${P} / čára s lomem pod obecným úhlem se odmítne s vysvětlením`, () => {
+    const c = start();
+    c.ai.call('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const r = c.ai.raw('stair.create', {
+      storeyId: c.storeyId,
+      points: [
+        { x: 0, y: 0 },
+        { x: 2000, y: 0 },
+        { x: 3000, y: 1000 },
+      ],
+    });
+    expect(r.error?.message).toMatch(/pravém úhlu/);
+  });
+});
