@@ -78,6 +78,12 @@ body,
 .palette {
   border-right: 1px solid var(--line);
 }
+/* Paleta: ikona 24 v tlačítku 34 (koncepce rozhraní 6a, připomínka uživatele 2026-12-01). */
+.palette .icon-btn {
+  --icon-size: 2.4rem;
+  width: 3.4rem;
+  height: 3.4rem;
+}
 .palette .tool-group {
   display: flex;
   flex-direction: column;

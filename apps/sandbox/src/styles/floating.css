@@ -190,6 +190,7 @@
   gap: 0.2rem;
 }
 .pet .icon-btn {
+  --icon-size: 2.4rem;
   width: 3.4rem;
   height: 3.2rem;
 }

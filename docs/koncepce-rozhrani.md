@@ -249,7 +249,8 @@ promýšlí – rozhraní pro jejich úpravu se navrhne zvlášť, se screenshot
   podlaží, řez…) se nakreslí ve stejném stylu.
 - Ikona je **název v registru** (pole `icon` příkazu / nástroje); jedna komponenta ji vykreslí. Test hlídá,
   že každý příkaz v liště B a nástroj v paletě C ikonu má.
-- Velikosti: 20 px v lištách, 16 px v seznamech, 24 px v paletě.
+- Velikosti: 20 px v lištách, 16 px v seznamech, 24 px v paletě a ve skupinách tlačítek info boxu (ikona
+  vyplní tlačítko s malým okrajem; Rozhodl Code 2026-12-01 v `STAV-rozhrani.md`). Řady tlačítek se zalamují.
 
 ### 6a. Pravidla stylu ikon (připomínka uživatele 2026-11-30: „jednotný styl, ikony budou přibývat“)
 

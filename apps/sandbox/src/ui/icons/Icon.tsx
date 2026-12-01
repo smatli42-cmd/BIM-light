@@ -1,5 +1,6 @@
 // Komponenta ikony (koncepce rozhraní, část 6): jedna sada SVG pro světlý i tmavý motiv, barva z textu.
 // Velikost v rem, takže roste s velikostí rozhraní (1 rem = 10 px × násobek, session/ui-scale.ts).
+// Skupina tlačítek ji může zvětšit proměnnou CSS --icon-size (ikona vyplní tlačítko, koncepce rozhraní 6a).
 import { ICONS, type IconName } from './paths.ts';
 
 /** Mřížka ikon (pravidla stylu, koncepce rozhraní 6): všechny ikony se kreslí ve 24 × 24. */
@@ -29,7 +30,7 @@ export function IconShapes({ shapes, size = 20 }: { shapes: readonly string[]; s
       class="icon"
       width={size}
       height={size}
-      style={{ width: `${size / 10}rem`, height: `${size / 10}rem` }}
+      style={{ width: `var(--icon-size, ${size / 10}rem)`, height: `var(--icon-size, ${size / 10}rem)` }}
       viewBox={`0 0 ${ICON_GRID} ${ICON_GRID}`}
       fill="none"
       stroke="currentColor"

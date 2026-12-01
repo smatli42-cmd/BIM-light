@@ -6,6 +6,13 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Zalamování tlačítek v info boxu a větší ikony v tlačítkách (připomínky uživatele 2026-12-01)
+- Řady tlačítek info boxu (`.ib-buttons`: metody stěny, desky, střechy, otvoru, řezu, vikýře, kresby,
+  referenční čára) se při úzkém panelu **zalomí na další řádek**, nic se neořízne. E2E `infobox-tlacitka.spec.ts`
+  (panel 200 = nejužší i 270 = výchozí, úzké okno 1000 px, metody stěny a desky, referenční čára).
+- **Ikona vyplní tlačítko:** skupiny tlačítek nastaví velikost ikony proměnnou CSS `--icon-size` (`Icon.tsx`),
+  kresba ikon beze změny.
+
 ### Připomínky uživatele k rozhraní, 2026-11-30 (scéna `?ukazka=ui-pripominky`, s `&3d` i 3D okno)
 - **Aktivní ikona při najetí myší** (chyba): obecná pravidla `:hover` měla vyšší specifičnost než aktivní stav
   (`aria-pressed` / `.active`), takže zapnutá ikona po najetí zbledla. Hover pravidla teď aktivní tlačítka
@@ -147,6 +154,14 @@ a další krok jsou v `docs/STAV.md`.
   prohlížeč 102, vše zelené.
 
 ## Rozhodl Code (k potvrzení, rozhraní)
+
+Velikost ikon v tlačítkách – připomínka uživatele 2026-12-01 (úprava koncepce rozhraní 6):
+- **Skupiny tlačítek** (info box, paleta nástrojů C, paleta u uzlu): ikona **24** (2,4 rem), tlačítko info boxu
+  38 × 36, paleta C 34 × 34, paleta u uzlu 34 × 32 – ikona zabere asi 2/3 až 3/4 tlačítka (Revit / Archicad
+  mají v paletách ikonu přes celé tlačítko s okrajem 4–6 px). Tah zůstává 1,5.
+- **Lišty** (A nahoře, B příkazy, G spodní, záhlaví oken): beze změny 20 v tlačítku 30 (také 2/3) – spodní lišta
+  musí zůstat v jednom řádku (připomínka 2026-11-30); seznamy 16.
+- Zalamování: tlačítko „Převrátit stranu“ u referenční čáry zůstává vpravo, při úzkém panelu spadne na další řádek.
 
 Trasování – připomínka uživatele 2026-12-01 (scéna `?ukazka=trasovani`, nápověda Podlaží › Trasování) –
 **potvrzeno uživatelem 2026-12-01** („trasování funguje“):

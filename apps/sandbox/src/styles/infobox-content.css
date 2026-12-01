@@ -37,14 +37,18 @@
   gap: 0.6rem;
   padding-top: 0.4rem;
 }
+/* Řada tlačítek se při úzkém panelu zalomí, nic se neschová (připomínka uživatele 2026-12-01);
+   ikona 24 vyplní tlačítko s malým okrajem (koncepce rozhraní 6a). */
 .ib-buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
 }
 .ib-buttons .icon-btn {
+  --icon-size: 2.4rem;
   width: 3.8rem;
-  height: 3.2rem;
+  height: 3.6rem;
   border: 1px solid var(--btn-line);
   background: var(--btn);
   box-shadow: var(--btn-shadow);
