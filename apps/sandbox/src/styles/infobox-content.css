@@ -264,3 +264,16 @@
   border: 1px solid var(--accent-ring);
   border-radius: 6px;
 }
+
+/* Kontrola ČSN 73 4130 u schodiště (Ardit: zelené fajfky, výstrahy oranžově). */
+.stair-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stair-checks li.ok {
+  color: var(--ok, #2e7d32);
+}
+.stair-checks li.warn {
+  color: var(--warn, #c25e00);
+}

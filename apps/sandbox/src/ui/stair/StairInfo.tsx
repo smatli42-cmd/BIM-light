@@ -1,0 +1,149 @@
+// Schodiště v info boxu (katalog-schodiste 47, Ardit info box Schodiště): u nástroje výchozí nastavení
+// nových prvků s Kontrolou ČSN pro výšku podlaží, u vybraného schodiště Instance / Typ s kontrolou skutečného
+// schodiště (i podchodné výšky). Hodnoty jdou do příkazů stair.update / stairType.update (Undo).
+import {
+  allStairs,
+  stairChecks,
+  stairGeometry,
+  stepsLabel,
+  STAIR_SHAPES,
+  STAIR_SHAPE_NAMES,
+  type Model,
+  type Stair,
+} from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import { stairDefaults, stairPresetParams } from '../../session/stair-defaults.ts';
+import type { Session } from '../../session/session.ts';
+import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
+import { ChecksSection, InstanceSections, Num, Pick, Seg, type InstanceValues } from './StairFields.tsx';
+import { StairTypeHeader, StairTypeSections } from './StairTypeFields.tsx';
+
+const storeyHeight = (s: Session) => s.model.storeys[s.storeyId]?.height ?? 3000;
+
+/** Kontroly a popis schodiště v modelu (null = nejde spočítat). */
+function checksOf(m: Model, st: Stair | undefined) {
+  const g = st && stairGeometry(m, st);
+  if (!st || !g || typeof g === 'string') return { checks: null, label: typeof g === 'string' ? g : '' };
+  return { checks: stairChecks(m, st, g), label: stepsLabel(g.steps.risers, g.steps.riser, g.steps.tread) };
+}
+
+/** Kontrola pro výchozí nastavení: rovné schodiště v podlaží (bez podchodné výšky a délky čáry). */
+function toolChecks(s: Session) {
+  const p = stairPresetParams(s, { x: 0, y: 0 }, 0);
+  const m = s.editor.preview('stair.createPreset', { ...p, shape: 'straight' });
+  const st = m ? allStairs(m).find((x) => !s.model.stairs[x.id]) : undefined;
+  const r = m ? checksOf(m, st) : { checks: null, label: '' };
+  return { ...r, checks: r.checks?.filter((c) => c.key !== 'headroom' && c.key !== 'fit') ?? null };
+}
+
+const METHODS = [
+  ['line', 'Výstupní čárou'],
+  ['preset', 'Předvolba tvaru'],
+] as const;
+const TURN = [
+  ['left', 'doleva'],
+  ['right', 'doprava'],
+] as const;
+
+/** Nástroj Schodiště: výchozí nastavení nových schodišť. */
+export function NewStairInfo({ s }: { s: Session }) {
+  const d = stairDefaults(s);
+  const set = (k: string, v: unknown) => {
+    Object.assign(d, { [k]: v });
+    s.changed();
+  };
+  const t = s.model.stairTypes[d.typeId] ?? Object.values(s.model.stairTypes)[0];
+  const c = toolChecks(s);
+  return (
+    <div data-testid="stair-new">
+      <ChecksSection
+        checks={c.checks}
+        extra={c.label && <p data-testid="stair-new-label">Stupně: {c.label}</p>}
+      />
+      <Section title="Tvar schodiště" testid="stair-shape">
+        <Seg testid="stair-method" value={d.method} items={METHODS} on={(v) => set('method', v)} />
+        {d.method === 'preset' && (
+          <>
+            <Pick
+              label="Tvar"
+              testid="stair-preset"
+              value={d.shape}
+              items={STAIR_SHAPES.map((x) => [x, STAIR_SHAPE_NAMES[x]] as const)}
+              on={(v) => set('shape', v)}
+            />
+            <Pick
+              label="Otočení"
+              testid="stair-turn"
+              value={d.turn}
+              items={TURN}
+              on={(v) => set('turn', v)}
+            />
+            <Num label="Zrcadlo (U)" testid="stair-gap" value={d.gap} on={(v) => set('gap', v)} />
+          </>
+        )}
+      </Section>
+      <InstanceSections v={d as InstanceValues} set={set} storeyHeight={storeyHeight(s)} tid="stair-new" />
+      <Section title="Typ schodiště">
+        <StairTypeHeader s={s} t={t} pick={(id) => set('typeId', id)} />
+      </Section>
+      <StairTypeSections s={s} t={t} />
+    </div>
+  );
+}
+
+/** Hodnoty instance pro sekce (zalomení = první lom, výška null = do podlaží nad). */
+function valuesOf(st: Stair): InstanceValues {
+  return {
+    lineAt: st.lineAt,
+    corner: st.corners[0] ?? 'landing',
+    width: st.width,
+    baseOffset: st.height.baseOffset,
+    height: st.height.top.kind === 'height' ? st.height.top.value : null,
+    railings: st.railings,
+  };
+}
+
+/** Vybraná schodiště (první z výběru): Instance / Typ. */
+export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly Stair[] }) {
+  const [tab, setTab] = useState<'instance' | 'type'>('instance');
+  const st = stairs[0];
+  if (!st) return null;
+  const t = s.model.stairTypes[st.typeId];
+  const c = checksOf(s.model, st);
+  const set = (k: string, v: unknown) => {
+    const p = k === 'corner' ? { corners: st.corners.map(() => v) } : { [k]: v };
+    s.run('stair.update', { stairId: st.id, ...p });
+  };
+  return (
+    <div data-testid="stair-selected">
+      <h2>Schodiště{stairs.length > 1 ? ` (${stairs.length})` : ''}</h2>
+      <InstanceTypeTabs value={tab} onPick={setTab} />
+      <ChecksSection
+        checks={c.checks}
+        extra={c.label && <p data-testid="stair-label">Stupně: {c.label}</p>}
+      />
+      {tab === 'instance' ? (
+        <>
+          <InstanceSections v={valuesOf(st)} set={set} storeyHeight={storeyHeight(s)} tid="stair-sel" />
+          <button
+            data-testid="stair-delete"
+            onClick={() => s.run('stair.delete', { stairIds: stairs.map((x) => x.id) })}
+          >
+            Smazat <kbd>Del</kbd>
+          </button>
+        </>
+      ) : (
+        <>
+          <Section title="Typ schodiště (IfcStairType)">
+            <StairTypeHeader
+              s={s}
+              t={t}
+              pick={(id) => s.run('stair.update', { stairId: st.id, typeId: id })}
+            />
+          </Section>
+          <StairTypeSections s={s} t={t} />
+        </>
+      )}
+    </div>
+  );
+}

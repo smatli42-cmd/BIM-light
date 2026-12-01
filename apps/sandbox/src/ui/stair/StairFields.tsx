@@ -1,0 +1,195 @@
+// Sekce info boxu schodiště podle Arditu (katalog-schodiste 9a): Kontrola ČSN 73 4130 nahoře se stavem,
+// Výstupní čára vlevo / osa / vpravo, V zalomení, Úroveň, Ramena a stupně, Výška (prázdné = podlaží),
+// Zábradlí po nakreslení. Stejné sekce slouží nástroji (výchozí hodnoty) i vybranému schodišti (stair.update).
+import { parseNumber, type StairCheck } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
+import { NumberInput } from '../NumberInput.tsx';
+import { Section } from '../infobox/Section.tsx';
+
+export interface InstanceValues {
+  lineAt: string;
+  corner: string;
+  width: number;
+  baseOffset: number;
+  height: number | null;
+  railings: string;
+}
+
+export type SetValue = (key: keyof InstanceValues, v: unknown) => void;
+
+export function Seg(props: {
+  testid: string;
+  value: string;
+  items: readonly (readonly [string, string])[];
+  on: (v: string) => void;
+}) {
+  return (
+    <div class="seg" role="radiogroup" data-testid={props.testid}>
+      {props.items.map(([v, label]) => (
+        <button
+          key={v}
+          aria-pressed={props.value === v}
+          data-testid={`${props.testid}-${v}`}
+          onClick={() => props.on(v)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Pick(props: {
+  label: string;
+  testid: string;
+  value: string;
+  items: readonly (readonly [string, string])[];
+  on: (v: string) => void;
+}) {
+  return (
+    <label>
+      {props.label}
+      <select
+        data-testid={props.testid}
+        value={props.value}
+        onChange={(e) => props.on(e.currentTarget.value)}
+      >
+        {props.items.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function Num(props: { label: string; testid: string; value: number; on: (v: number) => void }) {
+  return (
+    <label>
+      {props.label}
+      <NumberInput testid={props.testid} value={props.value} onSet={props.on} />
+    </label>
+  );
+}
+
+/** Číslo, které může být prázdné (null) – Ardit „Celková výška (prázdné = podlaží)“. */
+export function OptNum(props: {
+  label: string;
+  testid: string;
+  value: number | null;
+  placeholder: string;
+  on: (v: number | null) => void;
+}) {
+  return (
+    <label>
+      {props.label}
+      <input
+        data-testid={props.testid}
+        key={String(props.value)}
+        defaultValue={props.value === null ? '' : String(props.value)}
+        placeholder={props.placeholder}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          const t = e.currentTarget.value.trim();
+          const v = parseNumber(t);
+          if (t === '') props.on(null);
+          else if (Number.isFinite(v)) props.on(v);
+        }}
+      />
+    </label>
+  );
+}
+
+/** Kontrola ČSN 73 4130 se stavem každého pravidla (✓ / ⚠) a mezí v závorce. */
+export function ChecksSection(props: { checks: readonly StairCheck[] | null; extra?: ComponentChildren }) {
+  return (
+    <Section
+      title="Kontrola ČSN 73 4130"
+      testid="stair-checks"
+      info="Kontrola upozorní, nebrání (u rekonstrukcí se norma použije přiměřeně). Meze jsou ze sady pravidel typu – hodnoty k ověření v textu normy."
+    >
+      <ul class="stair-checks">
+        {(props.checks ?? []).map((c) => (
+          <li key={c.key} class={c.ok ? 'ok' : 'warn'} title={c.source} data-testid={`stair-check-${c.key}`}>
+            {c.ok ? '✓' : '⚠'} {c.text}
+          </li>
+        ))}
+      </ul>
+      {props.extra}
+    </Section>
+  );
+}
+
+const LINE_AT = [
+  ['left', 'vlevo'],
+  ['center', 'osa'],
+  ['right', 'vpravo'],
+] as const;
+const CORNERS = [
+  ['landing', 'Podesta'],
+  ['winders', 'Zabíhající stupně (S4)'],
+] as const;
+const RAILINGS = [
+  ['none', 'Žádné'],
+  ['left', 'Vlevo'],
+  ['right', 'Vpravo'],
+  ['both', 'Obě strany'],
+] as const;
+
+/** Instance: poloha čáry, zalomení, úroveň, šířka ramene, výška, zábradlí. */
+export function InstanceSections(props: {
+  v: InstanceValues;
+  set: SetValue;
+  storeyHeight: number;
+  tid: string;
+}) {
+  const { v, set, tid } = props;
+  return (
+    <>
+      <Section
+        title="Výstupní čára"
+        testid={`${tid}-line`}
+        info="Kde leží kreslená čára v šířce ramene (ve směru výstupu)."
+      >
+        <Seg testid={`${tid}-line-at`} value={v.lineAt} items={LINE_AT} on={(x) => set('lineAt', x)} />
+        <Pick
+          label="V zalomení"
+          testid={`${tid}-corner`}
+          value={v.corner}
+          items={CORNERS}
+          on={(x) => set('corner', x)}
+        />
+      </Section>
+      <Section title="Úroveň">
+        <Num
+          label="Posun spodku od podlaží"
+          testid={`${tid}-base`}
+          value={v.baseOffset}
+          on={(x) => set('baseOffset', x)}
+        />
+      </Section>
+      <Section title="Ramena a stupně">
+        <Num label="Šířka ramene" testid={`${tid}-width`} value={v.width} on={(x) => set('width', x)} />
+      </Section>
+      <Section title="Výška">
+        <OptNum
+          label="Celková výška (prázdné = podlaží)"
+          testid={`${tid}-height`}
+          value={v.height}
+          placeholder={String(props.storeyHeight)}
+          on={(x) => set('height', x)}
+        />
+      </Section>
+      <Section title="Zábradlí" info="Zábradlí se vytvoří až s etapou S3 – teď se volba jen uloží.">
+        <Pick
+          label="Zábradlí po nakreslení"
+          testid={`${tid}-railings`}
+          value={v.railings}
+          items={RAILINGS}
+          on={(x) => set('railings', x)}
+        />
+      </Section>
+    </>
+  );
+}

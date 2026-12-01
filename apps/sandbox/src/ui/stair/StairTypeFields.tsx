@@ -1,0 +1,170 @@
+// Typ schodiště v info boxu (Ardit záložka Typ, katalog-schodiste 9a): název, počet instancí, Duplikovat,
+// Vybrat instance, Smazat typ, Správce typů; Konstrukce, Zobrazení v půdorysu, Ramena a stupně, sada pravidel.
+// Každá změna = příkaz stairType.update (Undo); všechna schodiště typu se přepočítají.
+import { stairTypeUsage, type StairType } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { selectIds } from '../../session/groups.ts';
+import { Section } from '../infobox/Section.tsx';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
+import { Num, OptNum, Pick } from './StairFields.tsx';
+
+const STRUCTURES = [
+  ['slab', 'Monolitická deska'],
+  ['stringers', 'Desky stupňů na schodnicích'],
+] as const;
+const SHOW = [
+  ['both', 'obě části (zlom v rovině řezu)'],
+  ['below', 'jen část pod rovinou řezu'],
+  ['above', 'jen část nad rovinou řezu'],
+  ['all', 'celé plně (bez řezu)'],
+] as const;
+const CUT_LINE = [
+  ['default', 'výchozí (dvojitá)'],
+  ['double', 'dvojitá'],
+  ['single', 'jednoduchá'],
+  ['none', 'bez čáry řezu'],
+] as const;
+
+/** Výběr typu, Duplikovat, Vybrat instance, Smazat typ, Správce typů. */
+export function StairTypeHeader(props: { s: Session; t: StairType | undefined; pick: (id: string) => void }) {
+  const { s, t } = props;
+  const types = Object.values(s.model.stairTypes);
+  if (!t) return <p class="muted">Typ „Schodiště 170/290“ se vytvoří s prvním schodištěm.</p>;
+  const n = stairTypeUsage(s.model, t.id);
+  const instances = () => {
+    selectIds(
+      s,
+      Object.values(s.model.stairs)
+        .filter((x) => x.typeId === t.id)
+        .map((x) => x.id),
+    );
+    s.changed();
+  };
+  return (
+    <>
+      <Pick
+        label="Typ"
+        testid="stair-type"
+        value={t.id}
+        items={types.map((x) => [x.id, `${x.mark} ${x.name}`] as const)}
+        on={props.pick}
+      />
+      <p class="muted">IfcStairType · instance v modelu: {n}</p>
+      <div class="row-buttons">
+        <button
+          data-testid="stair-type-duplicate"
+          onClick={() => s.run('stairType.duplicate', { typeId: t.id })}
+        >
+          Duplikovat
+        </button>
+        <button onClick={instances}>Vybrat instance</button>
+        <button disabled={n > 0} onClick={() => s.run('stairType.delete', { typeId: t.id })}>
+          Smazat typ
+        </button>
+        <button data-testid="stair-type-manager" onClick={() => openTypeEditor(s, t.id)}>
+          Správce typů…
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** Sekce typu: Konstrukce, Zobrazení v půdorysu, Ramena a stupně, Kontrola (sada pravidel). */
+export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefined }) {
+  if (!t) return null;
+  const up = (p: Record<string, unknown>) => s.run('stairType.update', { typeId: t.id, ...p });
+  const plan = (k: string, v: unknown) => up({ plan: { [k]: v } });
+  const mats = Object.values(s.model.materials).map((m) => [m.id, m.name] as const);
+  const rules = Object.values(s.model.stairRules).map(
+    (r) => [r.id, r.verified ? r.name : `${r.name} (k ověření)`] as const,
+  );
+  return (
+    <>
+      <Section title="Konstrukce" testid="stair-structure">
+        <Pick
+          label="Nosná konstrukce"
+          testid="stair-structure-kind"
+          value={t.structure}
+          items={STRUCTURES}
+          on={(v) => up({ structure: v })}
+        />
+        <Pick
+          label="Sada pravidel"
+          testid="stair-rules"
+          value={t.rulesId}
+          items={rules}
+          on={(v) => up({ rulesId: v })}
+        />
+      </Section>
+      <Section
+        title="Zobrazení v půdorysu"
+        testid="stair-plan"
+        info="ČSN 01 3420: část pod rovinou řezu plně, nad ní čárkovaně, šikmá čára řezu, výstupní čára s kroužkem a šipkou."
+      >
+        <Pick
+          label="Zobrazit"
+          testid="stair-plan-show"
+          value={t.plan.show}
+          items={SHOW}
+          on={(v) => plan('show', v)}
+        />
+        <OptNum
+          label="Rovina řezu nad nástupem"
+          testid="stair-plan-cut"
+          value={t.plan.cutAbove}
+          placeholder="jako pohled"
+          on={(v) => plan('cutAbove', v)}
+        />
+        <Pick
+          label="Čára řezu"
+          testid="stair-plan-line"
+          value={t.plan.cutLine}
+          items={CUT_LINE}
+          on={(v) => plan('cutLine', v)}
+        />
+        <Num
+          label="Úhel čáry řezu (°)"
+          testid="stair-plan-angle"
+          value={t.plan.cutAngle}
+          on={(v) => plan('cutAngle', v)}
+        />
+        <label>
+          Výstupní čára
+          <input
+            type="checkbox"
+            data-testid="stair-plan-walkline"
+            checked={t.plan.walkline}
+            onChange={(e) => plan('walkline', e.currentTarget.checked)}
+          />
+        </label>
+      </Section>
+      <Section title="Ramena a stupně (typ)" testid="stair-steps">
+        <Num
+          label="Max. výška stupně"
+          testid="stair-riser-max"
+          value={t.riserMax}
+          on={(v) => up({ riserMax: v })}
+        />
+        <Num
+          label="Min. hloubka stupně"
+          testid="stair-tread-min"
+          value={t.treadMin}
+          on={(v) => up({ treadMin: v })}
+        />
+        <Num
+          label="Tloušťka desky ramene"
+          testid="stair-slab"
+          value={t.slabThickness}
+          on={(v) => up({ slabThickness: v })}
+        />
+        <Pick
+          label="Materiál"
+          testid="stair-material"
+          value={t.materialId ?? ''}
+          items={mats}
+          on={(v) => up({ materialId: v })}
+        />
+      </Section>
+    </>
+  );
+}

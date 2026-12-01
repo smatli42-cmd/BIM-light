@@ -3,15 +3,22 @@ id: schodiste
 nazev: Schodiště
 oddil: Prvky stavby
 poradi: 42
+nastroje: [stair]
 skupiny: [Schodiště]
 ---
 **Schodiště** se v BIM-light zadává **čárou** od nástupu k výstupu (jako v Archicadu): program z ní sám spočítá
 ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z podlaží, kde začíná, do podlaží nad ním
 (*Výška prázdná = podlaží*). Když změníš výšku podlaží, stupně se přepočítají.
 
-> **Etapa S1:** zatím je hotové jádro – výpočet, kontroly ČSN a 3D. Nástroj v paletě, kresba v půdorysu
-> (zlom v rovině řezu, výstupní čára, popis) a info box přijdou v etapě S2. Do té doby se schodiště zakládá
-> příkazem (AI nebo konzole), viz ukázky `?ukazka=schodiste-rovne` a `?ukazka=schodiste-u`.
+## Jak na to
+
+1. Nástroj **Schodiště** v paletě vlevo (ikona stupňů, *Shift+S*).
+2. V info boxu nahoře je **Kontrola ČSN 73 4130** pro výšku podlaží; nastav *Výstupní čáru* (vlevo / osa /
+   vpravo), *V zalomení*, šířku ramene, výšku (prázdné = do podlaží nad) a typ.
+3. Metoda **Výstupní čárou**: klik nástup, kliky lomy – jakmile se všechny stupně do čáry vejdou, schodiště se
+   vytvoří samo (Enter / dvojklik dřív). Tracker ukazuje stupně a kolik čáry ještě chybí.
+4. Metoda **Předvolba tvaru** (rovné, s mezipodestou, do L, U): klik nástup, druhý klik směr výstupu.
+5. *Správce typů…* otevře Editor typů › Schodiště (konstrukce, zobrazení v půdorysu, ramena a stupně).
 
 ## Výpočet stupňů
 

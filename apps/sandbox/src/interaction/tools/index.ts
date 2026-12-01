@@ -18,6 +18,7 @@ import { WindowTool } from './window-tool.ts';
 import { PickLineTool } from './pick-line-tool.ts';
 import { RoomTool } from './room-tool.ts';
 import { DormerTool } from './dormer-tool.ts';
+import { StairTool } from './stair-tool.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
 import { SectionTool } from './section-tool.ts';
@@ -73,6 +74,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
         : new SlabTool(s),
   roof: (s) => (roofDefaults(s).method === 'building' ? new RoofBuildingTool(s) : new SlabTool(s, 'roof')),
   dormer: (s) => new DormerTool(s),
+  stair: (s) => new StairTool(s),
   beam: (s) => (beamMethod(s, 'plan') === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),
   join: (s) => new JoinTool(s),
   room: (s) => new RoomTool(s),

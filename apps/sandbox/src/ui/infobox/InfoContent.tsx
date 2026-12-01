@@ -2,6 +2,7 @@
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
 import { NewDormerInfo, SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
+import { NewStairInfo } from '../stair/StairInfo.tsx';
 import { findSlab, findWall, type Slab, type Wall } from '@bim-light/core';
 import { WALL_TOOLS } from '../../interaction/tools/wall-method.ts';
 import type { ToolId } from '../../interaction/types.ts';
@@ -72,6 +73,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'slab',
   'roof',
   'dormer',
+  'stair',
   'beam',
   'room',
   'section',
@@ -96,6 +98,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'slab') return <NewSlabInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;
   if (id === 'dormer') return <NewDormerInfo s={s} />;
+  if (id === 'stair') return <NewStairInfo s={s} />;
   if (id === 'beam') return <NewBeamInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;

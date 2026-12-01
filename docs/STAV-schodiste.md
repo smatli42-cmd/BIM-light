@@ -5,6 +5,16 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### S2b nástroj Schodiště a info box (2026-12-01)
+
+- Nástroj Schodiště (paleta, Shift+S; `interaction/tools/stair-tool.ts`): výstupní čárou (vytvoří se samo, jakmile
+  se stupně vejdou; Enter / dvojklik dřív, Backspace ubere bod) a předvolba tvaru (nástup + směr); náhled stejným
+  příkazem, tracker Délka / Úhel / Stupně / Chybí, přichytávání, Shift pravé úhly, čísla.
+- Info box (`ui/stair/`): Kontrola ČSN 73 4130 nahoře (✓ / ⚠ s mezí), Tvar schodiště, Výstupní čára vlevo / osa /
+  vpravo, V zalomení, Úroveň, Ramena a stupně, Výška (prázdné = podlaží), Zábradlí po nakreslení, Typ
+  (Duplikovat, Vybrat instance, Smazat typ, Správce typů), Konstrukce, Zobrazení v půdorysu. Editor typů ›
+  Schodiště. Ikona `stair` (vlastní kresba ve stylu palety – k odsouhlasení v galerii ikon).
+
 ### S2a kresba v půdorysu, otvor ve stropě, řez a pohled (2026-12-01) – scény `?ukazka=schodiste-pudorys`, `?ukazka=schodiste-otvor`
 
 - Půdorys (`stair/plan-lines.ts`, `draw.ts`, `draw-view.ts`): v podlaží nástupu část pod rovinou řezu plně, nad
@@ -88,6 +98,12 @@ Další rozhodnutí S1:
 20. Otvor ve stropě = sjednocení obdélníků nášlapů a podest, nad kterými je spodní líc desky níž než nášlap +
     podchodná výška (max. z vzorce a sady pravidel); otvor nemá přídavek kolem (zábradlí přidá S3). Smazaný
     generovaný otvor se při další změně vrátí – trvalá změna = úprava obrysu (zámek).
+
+21. Kontrola v nástroji počítá rovné schodiště pro výšku podlaží (bez podchodné výšky a délky čáry – ty
+    závisí na poloze); po nakreslení ukáže úplnou kontrolu vybrané schodiště.
+22. Pole typu (max. výška stupně, konstrukce, zobrazení) mění **typ** i z info boxu nástroje (jako Ardit);
+    dokud projekt typ nemá, ukáže se jen poznámka – typ vznikne s prvním schodištěm.
+23. Klávesa nástroje **Shift+S** (S = Deska).
 
 ## Otevřené
 
