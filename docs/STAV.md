@@ -13,6 +13,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - Funkce desky **Strop** a typ S1 (SDK, parozábrana, krokve s TI); `slab.joinRoof` / `slab.unjoinRoof`, dotaz
   `slab.roofJoins`; Spojit prvky (E) strop × střecha, info box *Napojení na střechu*; společné vrstvy v pokosu
   bez čáry, nad stropem jen krytina a podklad (řez, 3D, výkaz, popis skladby, IFC); migrace 62 → 63.
+  Otvor v napojeném stropu (půdní schody) se vyřízne i ve 3D (dodělávka 2026-12-01).
 
 ### Nástroj ve 3D okně (připomínka uživatele 2026-12-01) – v `docs/STAV-3d.md` (Rozhodl Code), scéna `?ukazka=nastroj-3d`
 

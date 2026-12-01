@@ -37,7 +37,8 @@ výkazu a IFC.
 
 1. Podlaží podkroví, sedlová střecha R1 (viz [Podlaží](napoveda:podlazi)).
 2. Strop S1 ve výšce 2200 nad podlahou podkroví, Spojit prvky (E): strop → střecha.
-3. Řez podkrovím a popis skladby: pod stropem celá skladba R1, nad stropem jen krytina a podklad, strop S1.
+3. Otvor pro půdní schody: nástroj Otvor v desce do stropu – vyřízne strop ve 3D, v řezu, výkazu i IFC.
+4. Řez podkrovím a popis skladby: pod stropem celá skladba R1, nad stropem jen krytina a podklad, strop S1.
 
 Zkus si to ve scéně [strop napojený na střechu](ukazka:strop-strecha).
 
@@ -46,6 +47,4 @@ Zkus si to ve scéně [strop napojený na střechu](ukazka:strop-strecha).
 - *Strop se se střechou nespojil plynule* – společné vrstvy se hledají **odspodu** podle materiálu: první
   vrstva stropu musí mít stejný materiál jako první vrstva střechy (SDK). Bez společných vrstev se strop jen
   ořízne ke spodnímu líci střechy.
-- *Otvor v napojeném stropu* se ve 3D zatím nevyřízne (v řezu ano).
-
 <!-- generuje: prikazy Deska -->

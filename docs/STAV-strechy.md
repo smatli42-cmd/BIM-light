@@ -19,6 +19,9 @@ Krov (S4) je v `docs/STAV-krov.md`.
   (`clip.ts`, `solids.ts` – strop i střecha), řez (`section.ts`), zóna skladby nad stropem (`zone.ts`).
   Platí v řezu (izolace a SDK bez čáry, pohledové hrany na pokosu zakryté), 3D, výkazu desek (plocha podhledu,
   objem po pokosu), popisu skladby (nad stropem jen zbylé vrstvy) a IFC (tělesa po vrstvách, Brep).
+- Otvor v napojeném stropu (schváleno uživatelem 2026-12-01): ve 3D se vyřízne přes všechny vrstvy
+  (`view3d/ceiling-mesh.ts`), v řezu mezera, ve výkazu plocha bez otvorů a objem bez otvoru, v IFC
+  `IfcOpeningElement`; ve scéně `strop-strecha` otvor pro půdní schody 1200 × 700.
 
 ### Vršek stěny – názvy podlaží, Ke střeše vždy, panel nástroje Stěna, 2026-11-29 (připomínka uživatele; scéna `?ukazka=strecha-podlazi`)
 
@@ -323,7 +326,7 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 
 ## Otevřené
 
-- Napojený strop: otvor ve stropu se ve 3D nevyřízne (řez ano); strop jen na jednu střechu; zúžení skladby
+- Napojený strop: strop jen na jednu střechu; zúžení skladby
   střechy omezit na půdorys stropu (L-střecha s podkrovím jen v části).
 
 - Změna domovského podlaží zatím jen u střechy; desky, trámy, stěny a místnosti ji nemají (stejný nedostatek –
