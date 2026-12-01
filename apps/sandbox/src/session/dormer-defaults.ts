@@ -4,6 +4,8 @@ import { DEFAULT_DORMER, type DormerFront } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 export interface DormerDefaults {
+  /** Typ vikýře ('' = výchozí typ, zkopíruje se s prvním vikýřem). */
+  typeId: string;
   front: DormerFront;
   frontBase: number;
   width: number;
@@ -21,8 +23,8 @@ const states = new WeakMap<Session, DormerDefaults>();
 export function dormerDefaults(s: Session): DormerDefaults {
   let d = states.get(s);
   if (!d) {
-    const { kind: _k, eaveDistance: _e, ...rest } = DEFAULT_DORMER;
-    d = { ...rest, windows: 1, template: '' };
+    const { eaveDistance: _e, ...rest } = DEFAULT_DORMER;
+    d = { typeId: '', ...rest, windows: 1, template: '' };
     states.set(s, d);
   }
   return d;
@@ -30,11 +32,12 @@ export function dormerDefaults(s: Session): DormerDefaults {
 
 /** Parametry dormer.create pro bod v půdorysu (střed vnějšího líce čela) na střeše roofId. */
 export function dormerCreateParams(s: Session, roofId: string, point: { x: number; y: number }) {
-  const { windows, template, ...d } = dormerDefaults(s);
+  const { windows, template, typeId, ...d } = dormerDefaults(s);
   return {
     roofId,
     point,
     ...d,
+    ...(s.model.dormerTypes[typeId] && { typeId }),
     ...(d.front === 'facade' && { eaveDistance: 0 }),
     status: s.options.newStatus,
     window: windows > 0 ? { count: windows, ...(template && { template }) } : (false as const),

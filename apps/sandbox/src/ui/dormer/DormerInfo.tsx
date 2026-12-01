@@ -6,8 +6,19 @@ import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { DormerFields } from './DormerFields.tsx';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
+import { DORMERS_TAB } from '../type-editor/DormerTypes.tsx';
 
-const NEW_KEYS = ['front', 'frontBase', 'width', 'frontHeight', 'slope', 'overhangFront', 'overhangSide'];
+const NEW_KEYS = [
+  'typeId',
+  'front',
+  'frontBase',
+  'width',
+  'frontHeight',
+  'slope',
+  'overhangFront',
+  'overhangSide',
+];
 const level = (mm: number) => `${mm >= 0 ? '+' : '−'}${(Math.abs(mm) / 1000).toFixed(3).replace('.', ',')}`;
 
 /** Nástroj Vikýř: nastavení nového vikýře. */
@@ -22,9 +33,10 @@ export function NewDormerInfo({ s }: { s: Session }) {
     <Section
       title="Vikýř"
       testid="dormer-new"
-      info="Pultový vikýř: čelo, bočnice, střecha vikýře a otvor v hlavní střeše najednou; krov dostane výměny."
+      info="Pultový vikýř: čelo, bočnice, střecha vikýře a otvor v hlavní střeše najednou; krov dostane výměny. Skladby dílů určuje typ vikýře."
     >
       <DormerFields model={s.model} values={{ ...d }} keys={NEW_KEYS} testid="dormer-new" on={set} />
+      <TypeButton s={s} typeId={d.typeId} />
       <label>
         Okna v čele (počet)
         <NumberInput
@@ -53,6 +65,18 @@ export function NewDormerInfo({ s }: { s: Session }) {
   );
 }
 
+/** Otevře Editor typů na typu vikýře (skladby čela, bočnic a střechy). */
+function TypeButton({ s, typeId }: { s: Session; typeId: string }) {
+  return (
+    <button
+      data-testid="dormer-type-edit"
+      onClick={() => openTypeEditor(s, s.model.dormerTypes[typeId] ? typeId : DORMERS_TAB)}
+    >
+      Upravit typ vikýře…
+    </button>
+  );
+}
+
 /** Vybraný díl vikýře: nastavení celého vikýře. */
 function DormerSection({ s, d }: { s: Session; d: Dormer }) {
   const info = s.editor.query('dormer.list', { dormerId: d.id });
@@ -66,6 +90,7 @@ function DormerSection({ s, d }: { s: Session; d: Dormer }) {
       info="Díly vikýře se počítají z nastavení; ručně upravený díl se zamkne (Vrátit generátoru ho odemkne)."
     >
       <DormerFields model={s.model} values={{ ...d.settings }} testid="dormer" on={update} />
+      <TypeButton s={s} typeId={d.settings.typeId} />
       <label>
         Střed čela od začátku okapu (mm)
         <NumberInput testid="dormer-along" value={d.along} onSet={(v) => update('along', v)} />

@@ -5,11 +5,15 @@ import { NumberInput } from '../NumberInput.tsx';
 
 const FRONT_LABEL: Record<string, string> = { roof: 'Na střeše', facade: 'V líci fasády' };
 
-function options(m: Model, f: DormerField): [string, string][] {
+/** Výchozí typ nového vikýře, když ho projekt ještě nemá (zkopíruje se s prvním vikýřem). */
+const DEFAULT_TYPE: [string, string] = ['', 'Pultový – dřevěná rámová stěna (výchozí)'];
+
+function options(m: Model, f: DormerField, value: unknown): [string, string][] {
   if (f.key === 'front') return Object.entries(FRONT_LABEL);
-  if (f.key === 'kind') return [['shed', 'Pultový']];
-  if (f.kind === 'wallType') return Object.values(m.wallTypes).map((t) => [t.id, t.name]);
-  if (f.kind === 'roofType') return Object.values(m.roofTypes).map((t) => [t.id, `${t.mark} ${t.name}`]);
+  if (f.kind === 'dormerType') {
+    const types = Object.values(m.dormerTypes).map((t): [string, string] => [t.id, `${t.mark} ${t.name}`]);
+    return value === '' || !types.length ? [DEFAULT_TYPE, ...types] : types;
+  }
   return [];
 }
 
@@ -43,7 +47,7 @@ export function DormerFields(p: {
               value={String(p.values[f.key] ?? '')}
               onChange={(e) => p.on(f.key, e.currentTarget.value)}
             >
-              {options(p.model, f).map(([v, label]) => (
+              {options(p.model, f, p.values[f.key]).map(([v, label]) => (
                 <option key={v} value={v}>
                   {label}
                 </option>

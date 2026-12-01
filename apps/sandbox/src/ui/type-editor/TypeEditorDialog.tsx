@@ -1,6 +1,6 @@
 // Okno Editor typů (rozhodnutí uživatele 2026-11-26, krok 1): jedno okno pro typy všech prvků –
 // vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny, desky, střechy, trámy, okna
-// a dveře. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
+// a dveře, vikýře. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
 // příkazy jádra (základ 6).
 import {
   bandThickness,
@@ -28,8 +28,9 @@ import { roofDefaults } from '../../session/roof-defaults.ts';
 import { RoofTypeEditor } from './RoofTypeEditor.tsx';
 import { RoofTypeList, RoofTypePreview } from './RoofTypes.tsx';
 import { WINDOWS_TAB, WindowTypesBody } from './WindowTypes.tsx';
+import { DORMERS_TAB, DormerTypesBody } from './DormerTypes.tsx';
 
-type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | 'openings';
+type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | 'openings' | 'dormers';
 
 /** Druhy typů v okně; stěny, desky, střechy a trámy krovu (S4a), ostatní přibudou se svými prvky. */
 const KINDS: [string, string, boolean][] = [
@@ -38,6 +39,7 @@ const KINDS: [string, string, boolean][] = [
   ['roofs', 'Střechy', true],
   ['beams', 'Trámy', true],
   ['openings', 'Okna a dveře', true],
+  ['dormers', 'Vikýře', true],
 ];
 
 export function openTypeEditor(s: Session, typeId?: string) {
@@ -91,6 +93,7 @@ function Preview({ s, typeId, pick }: { s: Session; typeId: string; pick: Pick }
 /** První typ druhu (u desek nosná deska z nástroje Deska, jinak první v seznamu). */
 function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'openings') return Object.keys(s.model.windowTypes)[0] ?? WINDOWS_TAB;
+  if (kind === 'dormers') return Object.keys(s.model.dormerTypes)[0] ?? DORMERS_TAB;
   if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
   if (kind === 'roofs') return roofDefaults(s).typeId || null;
   if (kind === 'walls')
@@ -160,8 +163,14 @@ function RoofBody({ s, type, pick }: { s: Session; type: RoofType; pick: Pick })
   );
 }
 
+/** Záložky s vlastním tělem (okna a dveře, vikýře). */
+function OwnBody({ s, kind }: { s: Session; kind: 'openings' | 'dormers' }) {
+  return kind === 'openings' ? <WindowTypesBody s={s} /> : <DormerTypesBody s={s} />;
+}
+
 function kindOf(s: Session, id: string): Kind {
   if (id === WINDOWS_TAB || s.model.windowTypes[id]) return 'openings';
+  if (id === DORMERS_TAB || s.model.dormerTypes[id]) return 'dormers';
   return s.model.slabTypes[id]
     ? 'slabs'
     : s.model.beamTypes[id]
@@ -199,8 +208,8 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         }}
       >
         <Head s={s} kind={kind} />
-        {kind === 'openings' ? (
-          <WindowTypesBody s={s} />
+        {kind === 'openings' || kind === 'dormers' ? (
+          <OwnBody s={s} kind={kind} />
         ) : beam ? (
           <BeamBody s={s} type={beam} />
         ) : roof ? (
