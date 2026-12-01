@@ -16,6 +16,15 @@ poradi: 2
   pod ní, klik → vlastnosti desky.
 - Kreslení: klik = bod, další klik = další bod; **Enter** nebo dvojklik dokončí.
 
+## Nástroj ve 3D okně
+
+Ve 3D okně zatím jde jen **vybírat**, kreslit **trám** a **spojit prvky**. Když klikneš do 3D okna s nástrojem,
+který tam nejde (Stěna, Deska, Střecha, Okno, Kóta…), přepne se nástroj na **Výběr** – klik na prvek ho vybere
+a info box ukáže jeho vlastnosti. Nástroje, které ve 3D nejdou, jsou v paletě zašedlé s bublinou „ve 3D zatím
+nejde“ a jejich klávesa nic nezapne. Kurzor ve 3D ukazuje nástroj: šipka = Výběr, kříž = Trám / Spojit.
+Po **návratu do půdorysu** (klik do jeho okna) se vrátí nástroj, se kterým jsi tam pracoval – jako v Archicadu,
+který si nástroj pamatuje po okně. Když jsi ve 3D zvolil jiný nástroj (Trám), zůstane.
+
 ## Klávesnice první
 
 - Klávesy jdou vždy do výkresu, výkres si bere fokus při najetí myší.

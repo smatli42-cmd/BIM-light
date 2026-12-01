@@ -209,6 +209,14 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
 
 ## Rozhodl Code (k potvrzení)
 
+- **Nástroj ve 3D** (připomínka uživatele 2026-12-01, e2e `nastroj-3d.spec.ts`): ve 3D fungují jen Výběr, Trám
+  a Spojit prvky (`view3d/tool-3d.ts`). Aktivace 3D okna s jiným nástrojem přepne na Výběr (Revit: nástroj, který
+  v pohledu nejde, se v něm nedá použít); takové nástroje jsou v paletě i v liště úprav zašedlé s bublinou „ve 3D
+  zatím nejde“, klávesa nebo jiná cesta k nim ve 3D ukáže hlášku a nechá Výběr. **Návrat do půdorysu** (klik do
+  okna, zavření 3D) vrátí nástroj, který tam byl (Archicad pamatuje nástroj po okně) – jen když ve 3D zůstal
+  Výběr; nástroj zvolený ve 3D (Trám, Spojit) zůstává. Kurzor 3D okna: šipka u Výběru, kříž u Trámu a Spojit.
+  Úpravy výběru (Přesunout, Kopírovat, Otočit…) ve 3D zatím také nejdou (čekají body v půdorysu).
+
 - **Knihovna three.js** (nejrozšířenější WebGL knihovna, MIT, umí i export glTF pro 3ds Max – rozhodnutí 14);
   na 2D rozdíl mnohoúhelníků **polygon-clipping** (MIT). WebGPU render (rozhodnutí 14) až v etapě render.
 - **Ctrl+F4 si v Chromu bere prohlížeč** (zavře kartu), proto navíc **Shift+F4** = Zobrazit vše ve 3D.

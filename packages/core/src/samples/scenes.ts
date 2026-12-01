@@ -44,9 +44,11 @@ import { ROOM_LEADER_SCENE } from './scenes-mistnost-odkaz.ts';
 import { LEVEL_ARROW_SCENE } from './scenes-vyskova-sipka.ts';
 import { STOREYS_SCENE } from './scenes-podlazi.ts';
 import { TRACE_SCENE } from './scenes-trasovani.ts';
+import { TOOL_3D_SCENE } from './scenes-nastroj-3d.ts';
 import { WALL_STEP_SCENES } from './scenes-steny-z.ts';
 
 export const SCENES: readonly Sample[] = [
+  TOOL_3D_SCENE,
   TRACE_SCENE,
   DORMER_ROOF_SCENE,
   STOREYS_SCENE,
