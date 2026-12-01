@@ -68,7 +68,7 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 
 ## Rozhodl Code (k potvrzení)
 
-- **Výšková kóta šipkou (2026-11-30, vzor uživatele):** text ČSN 01 3420 ani ČSN 01 3495 není volně
+- **Výšková kóta šipkou (2026-11-30, vzor uživatele) – potvrzeno uživatelem 2026-12-01 („výšková kóta je ok“):** text ČSN 01 3420 ani ČSN 01 3495 není volně
   k dispozici (ověřeno vyhledáním; učební texty FAST VUT o tvaru značky nic neříkají), takže tvar podle
   **vzoru uživatele**; ze znalosti norem: ČSN 01 3420 předepisuje v řezech praporek (proto zůstal výchozí),
   šipka s odkazovou čarou a hodnotou nad ramenem je obvyklá v detailech (obdoba ISO 7519 – úroveň
