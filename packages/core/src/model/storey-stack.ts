@@ -1,0 +1,98 @@
+// Vložení a odebrání podlaží v budově (správa podlaží, vzor Archicad Nastavení podlaží – Vložit nad / pod).
+// Budova roste od ±0,000: nad ním se vložením posunou podlaží nad místem vložení nahoru, pod ním (vložení
+// pod podzemní nebo pod přízemí) se posunou podlaží pod místem vložení dolů. Smazání to vrátí.
+// Vršky „podlaží + N“ (stěny, místnosti) se přečíslují tak, aby dál mířily na stejné podlaží; prvek, jehož
+// vršek končí přesně na místě vložení, vede k novému podlaží (výška se nezmění, jako Archicad Home + N).
+import type { Id } from '../ids/index.ts';
+import type { HeightTop } from './height.ts';
+import { storeysOf } from './storeys.ts';
+import { omitIds } from './update.ts';
+import type { Model, Storey } from './types.ts';
+
+/** Kam vložit vůči vybranému podlaží. */
+export type InsertWhere = 'above' | 'below';
+
+export interface InsertPlan {
+  /** Nové podlaží (bez id a názvu doplní příkaz). */
+  readonly elevation: number;
+  /** Pořadí nového podlaží v budově odspodu (0 = nejnižší). */
+  readonly index: number;
+  /** Posun ostatních: podlaží s pořadím ≥ index nahoru (+), nebo s pořadím < index dolů (−). */
+  readonly shift: 'up' | 'down';
+}
+
+/** Kde nové podlaží výšky `height` vznikne a co se posune. */
+export function planInsert(
+  stack: readonly Storey[],
+  ref: Storey,
+  where: InsertWhere,
+  height: number,
+): InsertPlan {
+  const i = stack.findIndex((s) => s.id === ref.id);
+  if (where === 'above') return { elevation: ref.elevation + ref.height, index: i + 1, shift: 'up' };
+  // Pod podlažím na ±0,000 nebo pod ním roste budova dolů; nad ním se vybrané podlaží zvedne.
+  if (ref.elevation <= 0) return { elevation: ref.elevation - height, index: i, shift: 'down' };
+  return { elevation: ref.elevation, index: i, shift: 'up' };
+}
+
+type Tops = { model: Model; order: Map<Id, number> };
+
+/** Vršek „podlaží + N“ prvku na podlaží s pořadím `base` po vložení (+1) / odebrání (−1) pořadí `at`. */
+function rebound(top: HeightTop, base: number, at: number, delta: 1 | -1): HeightTop {
+  if (top.kind !== 'storey' || base >= at) return top;
+  const reach = base + top.storeys;
+  return reach > at ? { ...top, storeys: top.storeys + delta } : top;
+}
+
+/** Přečísluje vršky stěn a místností budovy (pořadí podlaží před změnou v `order`). */
+function rebindTops({ model, order }: Tops, at: number, delta: 1 | -1): Model {
+  const elements = { ...model.elements };
+  for (const el of Object.values(model.elements)) {
+    if (el.category !== 'wall') continue;
+    const base = order.get(el.height.baseStoreyId);
+    if (base === undefined) continue;
+    const top = rebound(el.height.top, base, at, delta);
+    if (top !== el.height.top) elements[el.id] = { ...el, height: { ...el.height, top } };
+  }
+  const rooms = { ...model.rooms };
+  for (const r of Object.values(model.rooms)) {
+    const base = order.get(r.storeyId);
+    const top = base === undefined ? r.top : rebound(r.top, base, at, delta);
+    if (top !== r.top) rooms[r.id] = { ...r, top };
+  }
+  return { ...model, elements, rooms };
+}
+
+const orderOf = (stack: readonly Storey[]) => new Map(stack.map((s, i) => [s.id, i]));
+
+/** Vloží podlaží `storey` (úroveň podle plánu) a posune ostatní; vršky prvků se přečíslují. */
+export function insertStorey(model: Model, storey: Storey, plan: InsertPlan): Model {
+  const stack = storeysOf(model, storey.buildingId);
+  const m = rebindTops({ model, order: orderOf(stack) }, plan.index, 1);
+  const storeys = { ...m.storeys };
+  stack.forEach((s, i) => {
+    if (plan.shift === 'up' && i >= plan.index)
+      storeys[s.id] = { ...s, elevation: s.elevation + storey.height };
+    if (plan.shift === 'down' && i < plan.index)
+      storeys[s.id] = { ...s, elevation: s.elevation - storey.height };
+  });
+  storeys[storey.id] = storey;
+  return { ...m, storeys };
+}
+
+/**
+ * Odebere podlaží ze sloupce: nad ±0,000 sjedou podlaží nad ním o jeho výšku dolů, pod ±0,000 vyjedou
+ * podlaží pod ním nahoru (opak vložení). Vršky prvků, které jím procházejí, se zkrátí o jedno podlaží.
+ */
+export function removeStorey(model: Model, s: Storey): Model {
+  const stack = storeysOf(model, s.buildingId);
+  const at = stack.findIndex((x) => x.id === s.id);
+  const m = rebindTops({ model, order: orderOf(stack) }, at, -1);
+  const storeys = omitIds(m.storeys, [s.id]) as Record<Id, Storey>;
+  const down = s.elevation < 0;
+  stack.forEach((x, i) => {
+    if (!down && i > at) storeys[x.id] = { ...x, elevation: x.elevation - s.height };
+    if (down && i < at) storeys[x.id] = { ...x, elevation: x.elevation + s.height };
+  });
+  return { ...m, storeys };
+}

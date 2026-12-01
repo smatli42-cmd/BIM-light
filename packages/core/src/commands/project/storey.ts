@@ -1,12 +1,32 @@
 // Příkazy projektu: nové podlaží a poloha ve světě (základy 1, 12, 17).
 // Úprava a smazání podlaží jsou v storey-edit.ts.
 import type { Id } from '../../ids/index.ts';
-import type { Georeference, Storey } from '../../model/types.ts';
+import type { Georeference, Model, Storey } from '../../model/types.ts';
 import { putStorey, putView } from '../../model/update.ts';
 import type { View } from '../../view/types.ts';
 import { DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+
+/** Pracovní okno nového podlaží (koncepce rozhraní, část 4) se stylem a měřítkem prvního okna projektu. */
+export function storeyWorkingView(model: Model, storey: Storey, id: Id): View {
+  const base = Object.values(model.views).find((v) => !v.saved) ?? Object.values(model.views)[0];
+  const styleId = base?.styleId ?? Object.keys(model.display.styles)[0] ?? '';
+  return {
+    id,
+    name: `${storey.name} – ${model.display.styles[styleId]?.name ?? ''}`,
+    storeyId: storey.id,
+    crop: null,
+    scale: base?.scale ?? 100,
+    styleId,
+    local: {},
+    activeAnnotationLayerId: null,
+    cutPlane: DEFAULT_CUT_HEIGHT,
+    elementOverrides: {},
+    phaseFilterId: null,
+    saved: false,
+  };
+}
 
 export const storeyCreate = defineCommand<{
   name: string;
@@ -40,23 +60,7 @@ export const storeyCreate = defineCommand<{
       elevation: p.elevation,
       height: p.height,
     };
-    // Pracovní okno nového podlaží (koncepce rozhraní, část 4) se stylem prvního okna projektu.
-    const base = Object.values(model.views).find((v) => !v.saved) ?? Object.values(model.views)[0];
-    const styleId = base?.styleId ?? Object.keys(model.display.styles)[0] ?? '';
-    const view: View = {
-      id: ctx.newId(),
-      name: `${storey.name} – ${model.display.styles[styleId]?.name ?? ''}`,
-      storeyId: storey.id,
-      crop: null,
-      scale: base?.scale ?? 100,
-      styleId,
-      local: {},
-      activeAnnotationLayerId: null,
-      cutPlane: DEFAULT_CUT_HEIGHT,
-      elementOverrides: {},
-      phaseFilterId: null,
-      saved: false,
-    };
+    const view = storeyWorkingView(model, storey, ctx.newId());
     return { model: putView(putStorey(model, storey), view), created: [storey.id, view.id] };
   },
 });

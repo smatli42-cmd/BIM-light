@@ -21,7 +21,7 @@ const retag = <T extends { storeyId: Id }>(rec: Rec<T>, ids: ReadonlySet<Id>, st
   Object.fromEntries(Object.entries(rec).map(([id, x]) => [id, ids.has(id) ? { ...x, storeyId } : x]));
 
 /** Kopie (`ids`) patří podlaží `storeyId`; stěny i spodek výšky, vršek k desce mimo kopie = pevná výška. */
-function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id>, storeyId: Id): Model {
+export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id>, storeyId: Id): Model {
   const elements = { ...m.elements };
   for (const id of ids) {
     const el = elements[id];

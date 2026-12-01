@@ -11,6 +11,7 @@ import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
 import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
 import { projectInfo } from './project.ts';
+import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
 import { viewInfo } from './views.ts';
 import { styleParts } from './style-parts.ts';
 import { styleDimensionSettings } from './style-dimension.ts';
@@ -65,6 +66,8 @@ export const CORE_QUERIES = [
   viewTemporary,
   viewHidden,
   projectInfo,
+  storeyList,
+  sectionStoreyLevelsQuery,
   electroList,
   electroTypeList,
   wallList,

@@ -1,11 +1,12 @@
 // Úprava a smazání podlaží (základ 12, plán stěn Z3). Podlaží jsou naskládaná na sebe jako v Archicadu:
 // změna konstrukční výšky posune všechna podlaží nad ním, změna úrovně posune podlaží i ta nad ním
 // a podlaží pod ním změní výšku. Výšky prvků se počítají z podlaží, takže se přepočítají samy.
-import { allSlabs } from '../../slab/queries.ts';
 import type { Id } from '../../ids/index.ts';
 import { storeyStack } from '../../model/storeys.ts';
 import type { Model, Storey } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
+import { renameStorey, renumberStoreys } from '../../model/storey-names.ts';
+import { removeStorey } from '../../model/storey-stack.ts';
 import { allWalls } from '../../wall/queries.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -37,8 +38,9 @@ export const storeyUpdate = defineCommand<{
   name: 'storey.update',
   label: 'Upravit podlaží',
   description:
-    'Změní název, úroveň (mm nad ±0,000) nebo konstrukční výšku podlaží. Podlaží nad ním se posunou ' +
-    '(jako Archicad); výšky stěn vázaných na podlaží se přepočítají samy.',
+    'Změní název (přejmenuje i pracovní okna podlaží; ručně daný název se pak už nepřečísluje), úroveň (mm ' +
+    'nad ±0,000) nebo konstrukční výšku podlaží. Podlaží nad ním se posunou (jako Archicad); výšky stěn ' +
+    'vázaných na podlaží se přepočítají samy.',
   group: 'Projekt',
   params: S.object(
     {
@@ -51,11 +53,15 @@ export const storeyUpdate = defineCommand<{
   ),
   run(model, p) {
     const s = storeyOf(model, p.storeyId);
-    const named = { ...s, name: p.name ?? s.name };
-    const changed = restack(model, named, p.elevation ?? s.elevation, p.height ?? s.height);
-    const storeys = { ...model.storeys };
+    const name = p.name?.trim();
+    if (p.name !== undefined && !name) fail('invalid', 'Název podlaží nesmí být prázdný');
+    const m = name ? renameStorey(model, s.id, name) : model;
+    if (p.elevation === undefined && p.height === undefined) return { model: m };
+    const changed = restack(m, m.storeys[s.id] ?? s, p.elevation ?? s.elevation, p.height ?? s.height);
+    const storeys = { ...m.storeys };
     for (const st of changed) storeys[st.id] = st;
-    return { model: { ...model, storeys } };
+    // Podlaží může přejít přes ±0,000 (z 1.NP na 1.PP): automatické názvy se přečíslují.
+    return { model: renumberStoreys({ ...m, storeys }, s.buildingId) };
   },
 });
 
@@ -71,7 +77,12 @@ export function storeyDependents(model: Model, storeyId: Id): { elements: number
       if (base < index && base + w.height.top.storeys >= index) elements++;
     }
   }
-  elements += allSlabs(model).filter((sl) => sl.storeyId === storeyId).length;
+  // Ostatní prvky na podlaží: desky, střechy, trámy…, místnosti a elektro (správa podlaží 2026-12-01).
+  elements += Object.values(model.elements).filter(
+    (e) => e.category !== 'wall' && e.storeyId === storeyId,
+  ).length;
+  elements += Object.values(model.rooms).filter((r) => r.storeyId === storeyId).length;
+  elements += Object.values(model.electroElements).filter((e) => e.storeyId === storeyId).length;
   const dimensions = Object.values(model.dimensions).filter((d) => d.storeyId === storeyId).length;
   return { elements, dimensions };
 }
@@ -80,7 +91,8 @@ export const storeyDelete = defineCommand<{ storeyId: Id }>({
   name: 'storey.delete',
   label: 'Smazat podlaží',
   description:
-    'Smaže prázdné podlaží i s jeho pohledy. Leží-li na něm prvky nebo kóty (nebo jím prochází stěna ' +
+    'Smaže prázdné podlaží i s jeho pohledy; nad ±0,000 sjedou podlaží nad ním o jeho výšku dolů, pod ' +
+    '±0,000 vyjedou podlaží pod ním nahoru, automatické názvy (1.NP, 1.PP) se přečíslují. Leží-li na něm prvky nebo kóty (nebo jím prochází stěna ' +
     'vázaná vrškem), příkaz se odmítne a řekne kolik jich je. Poslední podlaží smazat nejde.',
   group: 'Projekt',
   params: S.object({ storeyId: S.id }, ['storeyId']),
@@ -97,8 +109,7 @@ export const storeyDelete = defineCommand<{ storeyId: Id }>({
     const views = Object.values(model.views)
       .filter((v) => v.storeyId === s.id)
       .map((v) => v.id);
-    return {
-      model: { ...model, storeys: omitIds(model.storeys, [s.id]), views: omitIds(model.views, views) },
-    };
+    const m = removeStorey({ ...model, views: omitIds(model.views, views) }, s);
+    return { model: renumberStoreys(m, s.buildingId) };
   },
 });
