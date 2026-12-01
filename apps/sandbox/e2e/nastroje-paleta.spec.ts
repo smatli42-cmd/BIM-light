@@ -23,6 +23,8 @@ const label = (page: Page, tool: string) =>
 test('hlášení uživatele 2026-11-28 / paleta: klik na ikonu přepne nástroj i info box pro všechny dvojice', async ({
   page,
 }) => {
+  // 90 dvojic nástrojů: samotný běh ~15 s, při plné paralelní sadě přesáhl výchozích 30 s.
+  test.setTimeout(90_000);
   await open(page);
   for (const from of TOOLS)
     for (const to of TOOLS) {
