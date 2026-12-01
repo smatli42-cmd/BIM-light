@@ -10,10 +10,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ### Správa podlaží – okno Nastavení podlaží (připomínka uživatele 2026-12-01) – v `docs/STAV-podlazi.md` (Rozhodl Code 1–7), scéna `?ukazka=podlazi`, 1.PP v `dum`
 
-- Okno jako Archicad (Nastavení ▸, ⚙ u Podlaží v Obsahu, pravý klik): tabulka Č. / Název / Úroveň / Výška / Bpv,
-  Vložit nad / pod (pod ±0,000 roste dolů: 1.PP, 2.PP), Duplikovat s prvky, Smazat; automatické 1.NP / 1.PP
-  se přečíslují, ruční názvy zůstanou. Obsah: dvojklik přejmenuje. Řez: tažení praporku úrovně, dvojklik
-  přejmenuje. Příkazy `storey.insert`, `storey.duplicate`, dotazy `storey.list`, `section.storeyLevels`.
+- Okno jako Archicad: Vložit nad / pod (1.PP), Duplikovat, Smazat, přečíslování; v řezu tažení a přejmenování úrovně.
 
 ### Vikýř – etapa 1: typ vikýře a skladby (cesta A schválena uživatelem 2026-12-01) – v `docs/STAV-vikyr.md` (Rozhodl Code 12–17 k potvrzení), scéna `?ukazka=vikyr-typ`, typ i v `dum`
 
@@ -439,8 +436,9 @@ Výstup `npm run check:size`: bez varování (STAV.md 28 KB). Rozděleno 2026-11
 |---|---|
 | 250 | apps/sandbox/src/session/session.ts |
 | 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes `roof-modes.ts` / vlastní soubory) |
-| 250 | packages/core/src/samples/scenes.ts (u limitu – importy scén příště do `scenes-list.ts`) |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 | 248 | apps/sandbox/src/ui/section/section-input.ts (u limitu – úrovně podlaží v `section-storey-level.ts`) |
+| 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
 
-`commands/all.ts` rozdělen 2026-12-01: příkazy podlaží a projektu v `commands/project/all.ts`.
+Rozděleno 2026-12-01: `commands/all.ts` (příkazy podlaží do `commands/project/all.ts`), `samples/scenes.ts` (scény Z9 / Z10
+do `scenes-steny-z.ts`). **Návrh:** STAV.md má ~40 KB – starší Hotovo (před 2026-11-30) přesunout do `STAV-archiv-2.md`.
