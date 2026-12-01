@@ -20,9 +20,13 @@ describe('pokyn uživatele 2026-11-26: ukázky se postaví příkazy v aktuáln�
     for (const s of SAMPLES) expect(s.description.length).toBeGreaterThan(40);
   });
 
-  it('Rodinný dům: dvě podlaží, rekonstrukce, otvory, kóty a značky; kontrola bez varování', () => {
+  it('Rodinný dům: 1.PP, 1.NP a 2.NP, rekonstrukce, otvory, kóty a značky; kontrola bez varování', () => {
     const m = build('dum');
-    expect(Object.keys(m.storeys)).toHaveLength(2);
+    expect(
+      Object.values(m.storeys)
+        .map((s) => s.name)
+        .sort(),
+    ).toEqual(['1.NP', '1.PP', '2.NP']);
     const statuses = new Set(Object.values(m.elements).map((w) => w.status));
     expect([...statuses].sort()).toEqual(['demolished', 'existing', 'new']);
     expect(Object.values(m.openings).map((o) => o.status)).toEqual(

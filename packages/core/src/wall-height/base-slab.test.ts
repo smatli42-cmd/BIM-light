@@ -46,7 +46,10 @@ describe('hlášení uživatele / stěna stojí na nosné desce (Revit „Připo
 
   it('ukázkový dům: příčky i obvodové stěny 1.NP stojí na nosné desce; stěny 2.NP se nepřekrývají se stěnami 1.NP', () => {
     const m = buildSample(findSample('dum')!, sequentialIds());
-    const storeys = Object.values(m.storeys).sort((a, b) => a.elevation - b.elevation);
+    // Nadzemní podlaží (1.PP pod přízemím je prázdné, správa podlaží 2026-12-01).
+    const storeys = Object.values(m.storeys)
+      .filter((s) => s.elevation >= 0)
+      .sort((a, b) => a.elevation - b.elevation);
     const [lower, upper] = storeys;
     const slabTop = (storeyId: string) =>
       Math.max(

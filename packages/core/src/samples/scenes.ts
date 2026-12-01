@@ -42,8 +42,10 @@ import { BEAM_IN_SECTION } from './scenes-tram-v-rezu.ts';
 import { TAB_CARD_SCENE } from './scenes-tab-karta.ts';
 import { ROOM_LEADER_SCENE } from './scenes-mistnost-odkaz.ts';
 import { LEVEL_ARROW_SCENE } from './scenes-vyskova-sipka.ts';
+import { STOREYS_SCENE } from './scenes-podlazi.ts';
 
 export const SCENES: readonly Sample[] = [
+  STOREYS_SCENE,
   DORMER_TYPE_SCENE,
   LEVEL_ARROW_SCENE,
   ROOM_LEADER_SCENE,

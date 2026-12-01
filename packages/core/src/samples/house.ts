@@ -204,7 +204,8 @@ export const HOUSE: Sample = {
     'dlažba, sokl, malba) a Výkaz povrchů; řezy A, B a 4 pohledy (Obsah → Projekt); filtr rekonstrukce ' +
     've spodní liště; elektro v 1.NP (přepínač Elektro nahoře); okna a dveře O1–O3, D1–D3 (francouzské okno ve 2.NP); ' +
     'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry, písmo Arial Narrow); krov s výkresy ' +
-    'Půdorys krovu a Příčná vazba a Kusovníkem krovu; pultový vikýř s oknem v ploše střechy (výměny v krovu).',
+    'Půdorys krovu a Příčná vazba a Kusovníkem krovu; pultový vikýř s oknem v ploše střechy (výměny v krovu); ' +
+    'prázdné 1.PP pod přízemím (Nastavení ▸ Nastavení podlaží…).',
   build(c) {
     ground(c);
     upper(c);
@@ -216,6 +217,8 @@ export const HOUSE: Sample = {
     houseElectro(c);
     houseDimensionStyle(c);
     houseRoofDrawings(c);
+    // 1.PP pod přízemím (správa podlaží 2026-12-01): vložení pod 1.NP na ±0,000 roste dolů, nic se nehne.
+    c.run('storey.insert', { storeyId: c.storeyId, where: 'below', height: 2600 });
   },
 };
 
