@@ -6,6 +6,15 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Oprava: malinké ikony v tlačítkách info boxu (hlášení uživatele 2026-12-01, podruhé)
+- Příčina: obecné pravidlo `.panel button` dává tlačítkům vodorovný okraj 1,2 rem; v tlačítku 3,8 rem zbylo na
+  ikonu jen ~1,2 rem šířky a SVG se zúžilo (kresba se zmenší podle užší strany) – ikona měla 15 px místo 29 px.
+  Oprava v `styles/controls.css`: `.panel .icon-btn` bez okrajů, ikona se nesmrskne (`flex: none`).
+  Dřívější test (`9245aec`) měřil jen výšku SVG, proto chybu nechytil.
+- E2E `infobox-tlacitka.spec.ts`: u všech tlačítek s ikonou v info boxu Stěny, Desky, Střechy a Řezu je menší
+  strana ikony 60–80 % tlačítka, při nejmenší i největší velikosti rozhraní.
+- **Ikony potvrzeny uživatelem 2026-12-01** („Ikony jsou v pořádku.“).
+
 ### Nové ikony prvků podle volby uživatele (potvrzeno 2026-12-01)
 - V `ui/icons/paths.ts`: Stěna (pás se šikmou šrafou), Okno (pohled zepředu, 4 pole, parapet), Otvor (dva
   šrafované kusy stěny), Střecha (dvojitá čára), Řez (šipky a tečky), Pohled (domek a šipka z boku), Výšková

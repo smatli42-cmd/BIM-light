@@ -47,15 +47,41 @@ test.describe('připomínka uživatele 2026-12-01 / info box', () => {
     await allInside(page, page.getByTestId('wall-method'));
   });
 
-  test('koncepce rozhraní 6a: ikona v tlačítku metody vyplní tlačítko s malým okrajem', async ({ page }) => {
-    await open(page);
-    await page.getByTestId('tool-wall').click();
-    const btn = page.getByTestId('method-chain');
-    const b = (await btn.boundingBox())!;
-    const i = (await btn.locator('svg').boundingBox())!;
-    expect(i.height / b.height).toBeGreaterThan(0.65);
-    const t = (await page.getByTestId('tool-wall').boundingBox())!;
-    const ti = (await page.getByTestId('tool-wall').locator('svg').boundingBox())!;
-    expect(ti.height / t.height).toBeGreaterThan(0.65);
-  });
+  // Hlášení uživatele 2026-12-01 (podruhé): ikony v tlačítkách vlastností byly „malinké“. SVG mělo plnou výšku,
+  // ale okraje tlačítka panelu ho zúžily na šířku (kresba se zmenší podle užší strany). Měří se obě strany.
+  for (const size of ['m', 'xl'])
+    test(`hlášení uživatele 2026-12-01: ikony v tlačítkách info boxu vyplní 60–75 % tlačítka (velikost ${size})`, async ({
+      page,
+    }) => {
+      await open(page);
+      const sizes = await page
+        .getByTestId('ui-size')
+        .locator('option')
+        .evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value));
+      await page.getByTestId('ui-size').selectOption(size === 'm' ? sizes[0]! : sizes[sizes.length - 1]!);
+      for (const tool of ['wall', 'slab', 'roof', 'section']) {
+        await page.getByTestId(`tool-${tool}`).click();
+        const ratios = await page
+          .getByTestId('infobox')
+          .locator('.ib-buttons .icon-btn')
+          .evaluateAll((bs) =>
+            bs.map((b) => {
+              const r = b.getBoundingClientRect();
+              const i = b.querySelector('svg')!.getBoundingClientRect();
+              return [
+                b.getAttribute('aria-label'),
+                Math.min(i.width, i.height) / Math.min(r.width, r.height),
+              ] as const;
+            }),
+          );
+        expect(ratios.length, tool).toBeGreaterThan(1);
+        for (const [label, k] of ratios) {
+          expect(k, `${tool}: ${label}`).toBeGreaterThanOrEqual(0.6);
+          expect(k, `${tool}: ${label}`).toBeLessThanOrEqual(0.8);
+        }
+      }
+      const t = (await page.getByTestId('tool-wall').boundingBox())!;
+      const ti = (await page.getByTestId('tool-wall').locator('svg').boundingBox())!;
+      expect(Math.min(ti.width, ti.height) / Math.min(t.width, t.height)).toBeGreaterThan(0.6);
+    });
 });

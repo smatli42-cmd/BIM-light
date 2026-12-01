@@ -63,6 +63,15 @@ textarea {
     background 0.12s,
     border-color 0.12s;
 }
+/* Tlačítko s ikonou v panelu: bez vodorovných okrajů běžného tlačítka, ikona se nesmrskne (hlášení
+   uživatele 2026-12-01: okraj 1,2 rem zúžil SVG v info boxu na polovinu a ikona byla „malinká“). */
+.panel .icon-btn {
+  padding: 0;
+  justify-content: center;
+}
+.icon-btn > .icon {
+  flex: none;
+}
 .panel button:hover:not(:disabled):not(.active):not([aria-pressed='true']),
 .appbar button:not(.icon-btn):hover:not(.active):not([aria-pressed='true']),
 .window-head button:not(.icon-btn):hover:not(.active):not([aria-pressed='true']) {

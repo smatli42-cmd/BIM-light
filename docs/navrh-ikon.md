@@ -1,5 +1,7 @@
 # Návrh BIM ikon – co má který symbol znázorňovat (potvrzeno uživatelem 2026-12-01)
 
+Po přepnutí v programu uživatel 2026-12-01: „Ikony jsou v pořádku.“
+
 Podle pravidel stylu (`docs/koncepce-rozhrani.md`, část 6a): BIM ikona ukazuje prvek tak, jak ho architekt
 kreslí ve výkresu (půdorys nebo řez), 2D, bez výplní, 3–5 tahů. Galerie: `…/BIM-light/#ikony`
 (Nastavení ▸ Galerie ikon); nahoře v rámečku se varianta vybere klikem, jde přidat vlastní SVG a volbu zkopírovat
