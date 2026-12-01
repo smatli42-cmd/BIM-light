@@ -46,6 +46,11 @@ export interface BandFrame {
   readonly sideB: number;
   /** O kolik mm za konce osy křivka pokračuje (rohy po napojení; přebytek ořízne obrys vrstvy). */
   readonly extend: number;
+  /**
+   * Lichoběžníková stěna (STAV-steny-tvar): offsety líců vrstvy na konci osy; mezi konci lineárně. Výška smyček
+   * sleduje místní tloušťku, rozteč je stálá (z průměrné tloušťky).
+   */
+  readonly end?: { readonly sideA: number; readonly sideB: number };
 }
 
 /** Bod modelu ve vzdálenosti s podél osy a v offsetu o (oblouk pokračuje i za konce po kružnici). */
@@ -64,9 +69,15 @@ function placeOnPath(path: Path, s: number, o: number): Vec2 {
 
 /** Křivka pásu v souřadnicích modelu (jedna lomená čára přes celou délku vrstvy). */
 export function bandCurves(f: BandFamily, frame: BandFrame): Vec2[][] {
-  const width = Math.abs(frame.sideB - frame.sideA);
-  const pts = coilCurve(f, width, -frame.extend, pathLength(frame.path) + frame.extend);
+  const L = pathLength(frame.path);
+  const e = frame.end ?? { sideA: frame.sideA, sideB: frame.sideB };
+  const width = (Math.abs(frame.sideB - frame.sideA) + Math.abs(e.sideB - e.sideA)) / 2;
+  const pts = coilCurve(f, width, -frame.extend, L + frame.extend);
   if (!pts.length) return [];
-  const o = (a: number) => frame.sideA + (frame.sideB - frame.sideA) * a;
-  return [pts.map((p) => placeOnPath(frame.path, p.s, o(p.a)))];
+  const lerp = (x: number, y: number, s: number) => x + ((y - x) * s) / (L || 1);
+  const o = (s: number, a: number) => {
+    const lo = lerp(frame.sideA, e.sideA, s);
+    return lo + (lerp(frame.sideB, e.sideB, s) - lo) * a;
+  };
+  return [pts.map((p) => placeOnPath(frame.path, p.s, o(p.s, p.a)))];
 }

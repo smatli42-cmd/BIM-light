@@ -109,7 +109,9 @@ export const wallTypeUpdateLayer = defineCommand<
     const bi = bandIndex ?? 0;
     const layers = bandOf(t, bi).layers;
     const next = { ...layerAt(layers, layerIndex), ...fields };
-    const updated = layers.map((l, i) => (i === layerIndex ? next : l));
+    // Proměnná vrstva je v pásu jen jedna (STAV-steny-tvar); ostatním se příznak zruší.
+    const plain = ({ variable: _v, ...l }: WallLayer): WallLayer => l;
+    const updated = layers.map((l, i) => (i === layerIndex ? next : fields.variable ? plain(l) : l));
     return { model: putValidType(model, withLayers(t, bi, updated)) };
   },
 });

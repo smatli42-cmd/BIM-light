@@ -113,6 +113,15 @@ function Extend(p: { layer: WallLayer; onChange: (key: string, value: unknown) =
         value={p.layer as unknown as Record<string, unknown>}
         onChange={p.onChange}
       />
+      <label class="check" title="Lichoběžníková stěna mění tloušťku jen této vrstvy (výchozí nosná)">
+        <input
+          type="checkbox"
+          data-testid="field-variable"
+          checked={!!p.layer.variable}
+          onChange={(e) => p.onChange('variable', e.currentTarget.checked)}
+        />
+        Proměnná vrstva (lichoběžníková stěna)
+      </label>
     </details>
   );
 }

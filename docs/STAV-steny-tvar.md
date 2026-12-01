@@ -83,6 +83,19 @@ drží Archicad (`docs/koncepce-rozhrani.md` – metoda v info boxu nástroje St
 14. **Převod 2D čáry** čáru nechá (Revit „Vybrat čáry“ i Archicad hůlka čáry nemažou); AI může `deleteDraft`.
     Obrys šrafy se převede bez ostrůvků.
 
+15. **Šrafa izolace v lichoběžníkové stěně** (připomínka uživatele 2026-12-01): vlnovka (ČSN 01 3420, rodina
+    „pás“) leží v pásu vrstvy, jehož líce se po délce lineárně posouvají; dřív se brala poloha líců ze
+    začátku stěny, takže u posunuté izolace vlnovka ležela ve zdivu a obrys vrstvy z ní nechal jen okraj
+    („zmenšovala se“). Proměnná vrstva byla správně zdivo – izolace drží 150 mm, jen se posouvá ven.
+16. **Izolace jako proměnná vrstva** (spádová, příznak `variable`): výška smyček sleduje místní tloušťku,
+    **rozteč je stálá** (z průměrné tloušťky vrstvy), smyčky se nezmenšují. Vzor: Archicad kreslí izolaci
+    přizpůsobenou tloušťce vrstvy, Revit u proměnné vrstvy střechy drží šrafu v rovině vrstvy; přesný vzhled
+    Archicadu v klínu nemám ověřený screenshotem – k potvrzení uživatelem.
+17. **Ostatní šrafy** (zdivo, beton) v proměnné vrstvě mají pevnou velikost na papíře (základ 29) a jen se
+    oříznou obrysem klínu.
+18. Příznak **Proměnná vrstva** jde nastavit v editoru typů (rozbalení vrstvy) i příkazem
+    `wallType.updateLayer` › `variable`; v pásu je jen jedna, ostatním se zruší.
+
 ## Otevřené
 
 - **Otvor ve stěně z obrysu** (zatím odmítnut; ostění kolmo na hranu obrysu).

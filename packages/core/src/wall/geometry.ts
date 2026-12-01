@@ -17,6 +17,8 @@ export type { EndJoin } from '../junction/types.ts';
 
 export interface LayerGeometry {
   readonly span: LayerSpan;
+  /** Lichoběžníková stěna: hranice vrstvy na konci referenční čáry (na začátku je `span`). */
+  readonly endSpan?: LayerSpan;
   /** Obrys vrstvy po napojení (obvykle jeden mnohoúhelník; hostitel v T / kříži jich může mít víc). */
   readonly polygons: readonly (readonly Vec2[])[];
 }
@@ -81,7 +83,10 @@ export function wallGeometry(
     section,
     cuts: { start: { join: j.joins.start }, end: { join: j.joins.end } },
     faces,
-    layers: section.layers.map((span, i) => ({ span, polygons: j.layers[i] ?? [] })),
+    layers: section.layers.map((span, i) => {
+      const endSpan = end?.layers[i];
+      return { span, polygons: j.layers[i] ?? [], ...(endSpan ? { endSpan } : {}) };
+    }),
     outline,
     outlines,
   };

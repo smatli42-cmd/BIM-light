@@ -18,6 +18,10 @@ export const LAYER_FIELDS: Record<string, JsonSchema> = {
   function: S.enumOf(LAYER_FUNCTIONS, 'funkce: core = jádro, insulation = izolace, finish = povrch'),
   extendTop: S.number('prodloužení nahoře (mm)'),
   extendBottom: S.number('prodloužení dole (mm)'),
+  variable: {
+    type: 'boolean',
+    description: 'proměnná vrstva lichoběžníkové stěny (jen jedna v pásu; bez ní nejtlustší jádro)',
+  },
 };
 
 export const LAYER_SCHEMA = S.object(LAYER_FIELDS, ['materialId', 'thickness', 'function']);

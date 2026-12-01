@@ -106,3 +106,22 @@ test('STAV-steny-tvar / obrys 6: kouzelná hůlka a Převést na stěnu, úchyt 
     });
   await expect.poll(moved).toBe(true);
 });
+
+test('STAV-steny-tvar / lichoběžník 7: proměnná vrstva v editoru typů (spádová izolace)', async ({
+  page,
+}) => {
+  await page.getByTestId('tab-types').click();
+  await page.getByTestId('type-search').fill('Obvodová zateplená 465');
+  await page.getByTestId('type-row').first().click();
+  const layer = page.getByTestId('type-layer-2');
+  await layer.locator('summary').click();
+  await layer.getByTestId('field-variable').check();
+  const flags = () =>
+    page.evaluate(() => {
+      const t = Object.values(window.__bim!.model().wallTypes).find(
+        (x) => x.name === 'Obvodová zateplená 465',
+      );
+      return t?.bands[0]?.layers.map((l) => !!l.variable);
+    });
+  await expect.poll(flags).toEqual([false, false, true]);
+});

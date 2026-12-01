@@ -23,7 +23,14 @@ export const HATCH_ORIGIN = { x: 0, y: 0 } as const;
 /** Kde leží pás vrstvy pro šrafu přes šířku; konec křivky přesahuje osu o tloušťku stěny (rohy). */
 export function layerBandFrame(geom: WallGeometry, layer: LayerGeometry): BandFrame {
   const { from, to } = layer.span;
-  return { path: geom.path, sideA: from, sideB: to, extend: geom.section.thickness + Math.abs(to - from) };
+  const end = layer.endSpan ? { end: { sideA: layer.endSpan.from, sideB: layer.endSpan.to } } : {};
+  return {
+    path: geom.path,
+    sideA: from,
+    sideB: to,
+    extend: geom.section.thickness + Math.abs(to - from),
+    ...end,
+  };
 }
 
 /** Křivky rodin „pás“ šrafy pro danou vrstvu (prázdné, když šrafa žádný pás nemá). */
