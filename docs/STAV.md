@@ -19,6 +19,11 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 - Ve 3D jen Výběr, Trám, Spojit; jiný nástroj se při aktivaci 3D přepne na Výběr, v paletě zašedlý, návrat do půdorysu ho vrátí.
 
+### Vikýř na hřeben bez otvoru u hřebene (připomínka uživatele 2026-12-01) – v `docs/STAV-vikyr.md` (Rozhodl Code 23), scéna `?ukazka=vikyr-strecha`
+
+- Střecha vikýře na hřeben se s protější rovinou spojí jako hřeben (pokos přes všechny vrstvy), otvor sahá
+  k hřebeni, žádný klín; s posunem pod hřeben zůstává zlom.
+
 ### Zlom střechy vikýře a hlavní střechy (hlášení uživatele 2026-12-01) – v `docs/STAV-vikyr.md` (nastudováno, Rozhodl Code 21–22), scéna `?ukazka=vikyr-strecha`
 
 - Vrstvy nad izolací se ve zlomu spojí pokosem (krytina hlavní střechy pod vikýř nepokračuje), izolace obou

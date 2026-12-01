@@ -24,6 +24,19 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Vikýř na hřeben bez otvoru u hřebene – střecha vikýře jako druhá rovina téže střechy (připomínka uživatele 2026-12-01) – scéna `?ukazka=vikyr-strecha`
+
+Uživatel: „měl by navazovat, jako kdyby to byla normální střecha, jenom s jiným sklonem. Tady totiž vlastně
+nebude žádný otvor ve střeše.“ Test `dormer/roof-ridge.test.ts` (klín hlavní střechy pod vikýřem u hřebene,
+pokos vrstev s protější rovinou) bez opravy padá.
+
+- **Na hřeben bez posunu** (`roofTo: 'ridge'`, Pod hřebenem o 0): střecha vikýře sahá k hřebeni a se
+  stejnou vrstvou protější roviny se spojí pokosem jako hřeben sedlové střechy (`joinRoof.under`,
+  `roof/join-ridge.ts`); protější rovina se v šířce vikýře spočítá znovu s hranicí na ploše vikýře.
+- **Otvor** v rovině pod vikýřem sahá od čela až k hřebeni – u hřebene žádná svislá hrana ani klín.
+- **Pod hřebenem o > 0** zůstává zlom v ploše hlavní střechy (níže, Rozhodl Code 21–22).
+- Platí pro 3D, řez, pohled, půdorys a IFC (stejná tělesa `roofSolidsCut`); plocha střechy bez otvoru.
+
 ### Zlom střechy vikýře a hlavní střechy – vrstvy přecházejí plynule (hlášení uživatele 2026-12-01, obrázek „jak by to mělo vypadat“) – scéna `?ukazka=vikyr-strecha`
 
 Uživatel: „Nemůže pokračovat krytina pod navazující střechou vikýře.“ Test `dormer/roof-join.test.ts` (krytina
@@ -197,6 +210,10 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     otvoru, dál se její horní vrstvy v šířce střechy vikýře i s přesahy seříznou pokosem. Mezi koncem bočnice
     a svislou hranou otvoru se spodní vrstvy přesahu vikýře a horní vrstvy hlavní střechy krátce překrývají
     (ve 3D u boku, v řezu středem vikýře ne) – vyřeší lemování boku vikýře.
+23. **Vikýř na hřeben = hřeben, ne zlom** (jen při posunu pod hřeben 0; s posunem zlom): vrstvy párované od
+    horního líce (krytina na krytinu), pokos přes všechny vrstvy jako u hřebene běžné sedlové střechy.
+    Pruhy roviny pod vikýřem pod bočnicemi a bočními přesahy zůstávají jen pod spodním lícem střechy vikýře
+    (úžlabí u boku vikýře přijde s lemováním); otvory komínů v protější rovině se v pásu vikýře zachovají.
 
 ## Otevřené
 
