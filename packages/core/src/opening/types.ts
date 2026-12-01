@@ -4,7 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { GraphicEffect } from '../style/types.ts';
-import type { Status, VariantRef } from '../model/types.ts';
+import type { GeneratorLink, Status, VariantRef } from '../model/types.ts';
 import type { OpeningFill } from '../window/types.ts';
 
 /** Průchozí otvor, nebo nika (neprůchozí výklenek z jedné strany). */
@@ -58,6 +58,8 @@ export interface Opening {
   readonly graphicOverride?: GraphicEffect;
   /** Výplň otvoru: okno / dveře (etapa 4, IfcRelFillsElement); chybí = prázdný otvor. */
   readonly fill?: OpeningFill;
+  /** Otvor vytvořený generátorem (přerušení nadezdívky pod čelem vikýře, základ 16). */
+  readonly generator?: GeneratorLink;
 }
 
 /** Výchozí rozměry nového otvoru (okno 1200 × 1500, parapet 900). */

@@ -2,6 +2,8 @@
 // dozadu (tloušťka dovnitř vikýře), střecha vikýře (okap nad čelem se sklonem, boky a záda štít) a otvor
 // v hlavní střeše mezi vnitřními líci stěn až k úžlabí. Stěny mají spodek na horním líci hlavní střechy
 // (`roofBase`) a vršek pod střechou vikýře (`roofAttach`) – tvar bočnic (trojúhelník) se vždy počítá.
+// Referenční čáry čela a bočnic se potkají ve vnějších rozích; roh je uložené napojení (generate.ts),
+// vrstvy v rohu řeší společné napojení stěn podle priorit. Typy stěn a střechy jsou z typu vikýře.
 import type { Id } from '../ids/index.ts';
 import { IFC_CLASS } from '../model/categories.ts';
 import type { Roof } from '../roof/types.ts';
@@ -44,7 +46,7 @@ function wall(c: Ctx, key: DormerPart, a: [number, number], b: [number, number],
     ...base(c, key),
     ifcClass: IFC_CLASS.wall,
     category: 'wall',
-    typeId: d.settings.wallTypeId,
+    typeId: key === 'front' ? g.spec.frontWallTypeId : g.spec.cheekWallTypeId,
     path: { kind: 'line', start: pt(g.at(...a)), end: pt(g.at(...b)) },
     referenceLine: 'face',
     side: 'left',
@@ -68,7 +70,7 @@ function dormerRoof(c: Ctx): Roof {
     ...base(c, 'roof'),
     ifcClass: IFC_CLASS.roof,
     category: 'roof',
-    typeId: st.roofTypeId,
+    typeId: g.spec.roofTypeId,
     outline: [g.at(g.s0, g.vf), g.at(g.s1, g.vf), g.at(g.s1, g.vBack), g.at(g.s0, g.vBack)].map(pt),
     edges: [
       { kind: 'slope', slope: st.slope, overhang: st.overhangFront },
@@ -84,7 +86,7 @@ function dormerRoof(c: Ctx): Roof {
 /** Otvor v hlavní střeše: u fasády přes celou šířku (bočnice na spodním líci), jinak mezi vnitřními líci. */
 function dormerHole(c: Ctx): SlabOpening {
   const { g } = c;
-  const [h0, h1] = g.facade ? [g.s0, g.s1] : [g.s0 + g.tw, g.s1 - g.tw];
+  const [h0, h1] = g.facade ? [g.s0, g.s1] : [g.s0 + g.tc, g.s1 - g.tc];
   return {
     ...base(c, 'hole'),
     ifcClass: 'IfcOpeningElement',
@@ -105,8 +107,8 @@ export function dormerParts(
   const { s0, s1, vf, tw, vCheek } = g;
   const walls = [
     wall(c, 'front', [s0, vf], [s1, vf], tw),
-    wall(c, 'cheekA', [s0, vCheek], [s0, vf + tw], vCheek - vf),
-    wall(c, 'cheekB', [s1, vf + tw], [s1, vCheek], vCheek - vf),
+    wall(c, 'cheekA', [s0, vCheek], [s0, vf], vCheek - vf),
+    wall(c, 'cheekB', [s1, vf], [s1, vCheek], vCheek - vf),
   ];
   return { walls, roof: dormerRoof(c), hole: dormerHole(c) };
 }

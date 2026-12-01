@@ -4,10 +4,12 @@
 // čelní stěna, dvě bočnice (stěny se spodkem na hlavní střeše a vrškem pod střechou vikýře), střecha
 // vikýře, otvor v hlavní střeše. Okno v čele je běžná výplň otvoru v čelní stěně. Výměny v krovu dělá
 // generátor krovu u každého otvoru ve střeše (roof-frame/trimmers.ts). Zatím jen pultový vikýř.
+// Typ vikýře (etapa 1 návrhu `docs/navrh-vikyre.md`, základ 21): tvar a skladby (typ stěny čela, bočnic,
+// střechy vikýře) jsou v typu, instance nese jen rozměry a polohu (jako okno: typ + instance).
 import type { Id } from '../ids/index.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 
-/** Typ vikýře; data jsou připravená i pro další tvary (sedlový, valbový, volské oko). */
+/** Tvar vikýře; data jsou připravená i pro další tvary (sedlový, valbový, volské oko). */
 export type DormerKind = 'shed';
 export const DORMER_KINDS: readonly DormerKind[] = ['shed'];
 
@@ -20,7 +22,8 @@ export const DORMER_FRONTS: readonly DormerFront[] = ['roof', 'facade'];
 
 /** Nastavení vikýře – ploché, aby šlo stejně do příkazu, info boxu i nástroje (základ 15). */
 export interface DormerSettings {
-  readonly kind: DormerKind;
+  /** Typ vikýře (tvar a skladby). */
+  readonly typeId: Id;
   readonly front: DormerFront;
   /** Čelo v líci fasády: spodek čela nad podlažím hlavní střechy (mm; 0 = podlaha podkroví). */
   readonly frontBase: number;
@@ -35,9 +38,23 @@ export interface DormerSettings {
   /** Přesah střechy vikýře před čelem a po stranách (mm, vodorovně za ref. čáru). */
   readonly overhangFront: number;
   readonly overhangSide: number;
-  /** Typ stěn čela a bočnic a typ střechy vikýře. */
-  readonly wallTypeId: Id;
-  readonly roofTypeId: Id;
+}
+
+/**
+ * Typ vikýře (IfcBuildingElementProxyType „Dormer“; Archicad Dormer + Revit typy dílů): tvar a skladby dílů.
+ * Změna typu přestaví všechny vikýře typu. Střecha bez typu (`roofTypeId: null`) má skladbu hlavní střechy.
+ */
+export interface DormerType {
+  readonly id: Id;
+  readonly name: string;
+  /** Značka typu (V1, V2…). */
+  readonly mark: string;
+  readonly kind: DormerKind;
+  readonly frontWallTypeId: Id;
+  readonly cheekWallTypeId: Id;
+  readonly roofTypeId: Id | null;
+  /** Původ v knihovně (základ 21). */
+  readonly source?: { readonly libraryId: string; readonly itemId: string; readonly version: number };
 }
 
 export interface Dormer {
@@ -69,7 +86,6 @@ export const DORMER_LIMITS = {
 } as const;
 
 export const DEFAULT_DORMER = {
-  kind: 'shed',
   front: 'roof',
   frontBase: 0,
   width: 2600,

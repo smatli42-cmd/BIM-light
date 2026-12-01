@@ -11,7 +11,18 @@ interface DormerRow {
   frontBase: number;
   frontTop: number;
   depth: number;
-  settings: { width: number };
+  cornerIds: string[];
+  kneeGapIds: string[];
+  settings: { width: number; typeId: string };
+}
+
+interface TypeRow {
+  id: string;
+  name: string;
+  mark: string;
+  roofTypeId: string | null;
+  used: number;
+  cheekWallType: { thickness: number };
 }
 
 const P = 'prvky stavby 15 / vikýře';
@@ -58,5 +69,65 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('dormer.delete', { dormerIds: [dormerId] });
     expect(c.ai.call<DormerRow[]>('dormer.list', {})).toHaveLength(0);
     expect(trimmers()).toBe(0);
+  });
+
+  it(`navrh-vikyre / etapa 1: typ vikýře, napojené rohy, přerušená nadezdívka, změna typu přestaví vikýř`, () => {
+    const c = start();
+    const roofTypes = c.ai.call<{ id: string; mark: string }[]>('roofType.list');
+    const typeId = must(roofTypes.find((t) => t.mark === 'R1')).id;
+    const roofId = must(
+      c.ai.call<string[]>('roof.create', {
+        storeyId: c.storeyId,
+        typeId,
+        rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+        shape: 'gable',
+        slope: 45,
+        refOffset: 800,
+      })[0],
+    );
+    const wallTypeId = must(c.ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    const [kneeId] = c.ai.call<string[]>('wall.create', {
+      storeyId: c.storeyId,
+      typeId: wallTypeId,
+      path: { kind: 'line', start: { x: 0, y: 0 }, end: { x: 10000, y: 0 } },
+      height: { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: 800 } },
+    });
+    expect(c.ai.call<TypeRow[]>('dormerType.list')).toHaveLength(0);
+    const [dormerId] = c.ai.call<string[]>('dormer.create', {
+      roofId,
+      edge: 0,
+      along: 5000,
+      front: 'facade',
+      eaveDistance: 0,
+      frontHeight: 2600,
+      window: false,
+    });
+    const [t] = c.ai.call<TypeRow[]>('dormerType.list');
+    expect(t?.name).toBe('Pultový – dřevěná rámová stěna');
+    expect(t?.roofTypeId).toBeNull();
+    expect(t?.used).toBe(1);
+    let [d] = c.ai.call<DormerRow[]>('dormer.list', { dormerId });
+    expect(d?.settings.typeId).toBe(t?.id);
+    expect(d?.cornerIds).toHaveLength(2);
+    expect(d?.kneeGapIds).toHaveLength(1);
+    const gap = c.ai
+      .call<{ id: string; hostId: string }[]>('opening.list', {})
+      .find((o) => o.id === d?.kneeGapIds[0]);
+    expect(gap?.hostId).toBe(kneeId);
+    const sheet = must(roofTypes.find((r) => r.mark === 'R2')).id;
+    const [plech] = c.ai.call<string[]>('dormerType.create', { name: 'Pultový – plech', roofTypeId: sheet });
+    c.ai.call('dormer.update', { dormerId, typeId: plech });
+    [d] = c.ai.call<DormerRow[]>('dormer.list', { dormerId });
+    const roofPart = c.ai
+      .call<{ id: string; typeId: string }[]>('roof.list', {})
+      .find((r) => r.id === d?.parts['roof']);
+    expect(roofPart?.typeId).toBe(sheet);
+    c.ai.call('dormerType.update', { typeId: plech, roofTypeId: null });
+    const again = c.ai
+      .call<{ id: string; typeId: string }[]>('roof.list', {})
+      .find((r) => r.id === d?.parts['roof']);
+    expect(again?.typeId).toBe(typeId);
+    c.ai.call('dormerType.delete', { typeId: must(t).id });
+    expect(c.ai.call<TypeRow[]>('dormerType.list').map((x) => x.mark)).toEqual(['V2']);
   });
 });

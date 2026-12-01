@@ -3,7 +3,8 @@
 // ručně upravených dílů generátoru (základ 16).
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { putElements, putSlabOpenings } from '../../model/update.ts';
+import { putElements, putOpenings, putSlabOpenings } from '../../model/update.ts';
+import { dormerGaps } from '../../dormer/knee-gap.ts';
 import { dropDormer } from '../../dormer/follow.ts';
 import { dormerElements, dormerHoles, generateDormer } from '../../dormer/generate.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
@@ -25,7 +26,11 @@ type UpdateParams = {
 const lockAll = (m: Model, d: Dormer, locked: boolean): Model => {
   const set = <T extends { generator?: { generatorId: Id; locked: boolean; key?: string } }>(p: T): T =>
     p.generator ? { ...p, generator: { ...p.generator, locked } } : p;
-  return putSlabOpenings(putElements(m, dormerElements(m, d.id).map(set)), dormerHoles(m, d.id).map(set));
+  const parts = putSlabOpenings(
+    putElements(m, dormerElements(m, d.id).map(set)),
+    dormerHoles(m, d.id).map(set),
+  );
+  return putOpenings(parts, dormerGaps(m, d.id).map(set));
 };
 
 export const dormerUpdate = defineCommand<UpdateParams>({

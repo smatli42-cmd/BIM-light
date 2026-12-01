@@ -9,7 +9,7 @@ import { dormerGeometry } from '../../dormer/geometry.ts';
 import { generateDormer } from '../../dormer/generate.ts';
 import { DORMER_SETTINGS_SCHEMA } from '../../dormer/params.ts';
 import { DEFAULT_DORMER, type Dormer, type DormerSettings } from '../../dormer/types.ts';
-import { dormerWallType } from '../../dormer/wall-type.ts';
+import { defaultDormerType } from '../../dormer/dormer-type.ts';
 import { roofGeometry } from '../../roof/planes.ts';
 import type { Roof } from '../../roof/types.ts';
 import { insidePoly } from '../../roof-frame/spec.ts';
@@ -40,18 +40,11 @@ function placeAt(model: Model, roof: Roof, p: Vec2): { edge: number; along: numb
   };
 }
 
-function settingsFor(
-  m: Model,
-  roof: Roof,
-  p: DormerCreateParams,
-  wallTypeId: Id,
-  eave: number,
-): DormerSettings {
+function settingsFor(m: Model, p: DormerCreateParams, typeId: Id, eave: number): DormerSettings {
   return checkSettings(m, {
     ...DEFAULT_DORMER,
     eaveDistance: eave,
-    wallTypeId,
-    roofTypeId: roof.typeId,
+    typeId,
     ...Object.fromEntries(
       Object.entries(p).filter(([k, v]) => v !== undefined && k in DORMER_SETTINGS_SCHEMA),
     ),
@@ -69,8 +62,8 @@ export function createDormer(
   const at = p.point ? placeAt(model, roof, p.point) : null;
   const edge = p.edge ?? at?.edge ?? fail('invalid-params', 'Chybí point nebo edge');
   const along = p.along ?? at?.along ?? fail('invalid-params', 'Chybí point nebo along');
-  const wt = p.wallTypeId ? { model, typeId: p.wallTypeId } : dormerWallType(model, newId);
-  const settings = settingsFor(wt.model, roof, p, wt.typeId, at?.eaveDistance ?? DEFAULT_DORMER.eaveDistance);
+  const wt = p.typeId ? { model, typeId: p.typeId } : defaultDormerType(model, newId);
+  const settings = settingsFor(wt.model, p, wt.typeId, at?.eaveDistance ?? DEFAULT_DORMER.eaveDistance);
   const d: Dormer = {
     id: newId(),
     roofId: roof.id,
@@ -91,12 +84,14 @@ export const dormerCreate = defineCommand<DormerCreateParams>({
   name: 'dormer.create',
   label: 'Vikýř',
   description:
-    'Vloží pultový vikýř do roviny hlavní střechy roofId (Archicad Dormer / Revit Dormer Opening): point = bod ' +
+    'Vloží vikýř typu typeId (bez něj výchozí typ „Pultový – dřevěná rámová stěna“, zkopíruje se do projektu) ' +
+    'do roviny hlavní střechy roofId (Archicad Dormer / Revit Dormer Opening): point = bod ' +
     'v půdorysu, kde má být střed vnějšího líce čela (rovina a odstup od okapu se z něj spočítají), nebo ' +
     'edge (index okapové hrany) a along (střed čela od začátku hrany, mm). Vytvoří všechny díly najednou jako ' +
-    'samostatné prvky: čelní stěnu, dvě bočnice (spodek na horním líci hlavní střechy, vršek pod střechou ' +
+    'samostatné prvky: čelní stěnu a dvě bočnice s napojenými rohy (spodek na horním líci hlavní střechy, vršek pod střechou ' +
     'vikýře), pultovou střechu vikýře (přesahy, krokve, když má hlavní střecha krov) a otvor v hlavní ' +
-    'střeše až k úžlabí; krov hlavní střechy dostane výměny. window = okno v čele (template / typeId, count, ' +
+    'střeše až k úžlabí; krov hlavní střechy dostane výměny; u čela v líci fasády dostane nadezdívka pod čelem ' +
+    'otvor (přerušení). window = okno v čele (template / typeId, count, ' +
     'sill nad spodkem čela), výchozí jedno okno (u čela v líci fasády francouzské); false = bez okna. Ručně upravený díl se ' +
     'zamkne. Vrací [id vikýře, id dílů, id oken].',
   group: 'Střecha',

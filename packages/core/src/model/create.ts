@@ -56,6 +56,7 @@ type BaseModel = Omit<
   | 'beamTypes'
   | 'roofFrames'
   | 'dormers'
+  | 'dormerTypes'
   | 'groups'
   | 'groupTypes'
   | keyof ReturnType<typeof emptySectionData>
@@ -77,7 +78,7 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
 /** Projekt bez knihoven střech a trámů (doplní se na konci, id ostatních položek se neposunou). */
 type CoreProject = Omit<
   Model,
-  'roofTypes' | 'beamTypes' | 'roofFrames' | 'dormers' | 'groups' | 'groupTypes'
+  'roofTypes' | 'beamTypes' | 'roofFrames' | 'dormers' | 'dormerTypes' | 'groups' | 'groupTypes'
 >;
 
 function emptyProject(newId: IdGenerator, name: string): CoreProject {

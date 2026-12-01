@@ -22,8 +22,7 @@ export function checkSettings(m: Model, s: DormerSettings): DormerSettings {
     const v = s[key as keyof typeof DORMER_LIMITS];
     if (!Number.isFinite(v) || v < lo || v > hi) fail('invalid', `${key} musí být ${lo}–${hi}`);
   }
-  if (!m.wallTypes[s.wallTypeId]) fail('not-found', `Typ stěny ${s.wallTypeId} neexistuje`);
-  if (!m.roofTypes[s.roofTypeId]) fail('not-found', `Typ střechy ${s.roofTypeId} neexistuje`);
+  if (!m.dormerTypes?.[s.typeId]) fail('not-found', `Typ vikýře ${s.typeId} neexistuje`);
   return s;
 }
 
@@ -63,7 +62,7 @@ export function placeWindows(
   if (!front || front.category !== 'wall') return { model: m, ids: [] };
   const roof = m.elements[d.roofId];
   const slope = roof?.category === 'roof' ? (roof.edges[d.edge]?.slope ?? 45) : 45;
-  const tw = wallTypeThickness(m, d.settings.wallTypeId);
+  const tw = wallTypeThickness(m, front.typeId);
   const facade = d.settings.front === 'facade';
   const sill = w.sill ?? (facade ? 0 : Math.ceil((tw * Math.tan((slope * Math.PI) / 180) + 50) / 10) * 10);
   const count = w.count ?? 1;

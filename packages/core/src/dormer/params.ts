@@ -1,12 +1,12 @@
 // Popis parametrů vikýře (základ 15): z jednoho seznamu polí vzniká schéma příkazů dormer.create / update
 // (AI) i pole info boxu vybraného vikýře v sandboxu.
 import { S, type JsonSchema } from '../commands/schema.ts';
-import { DORMER_FRONTS, DORMER_KINDS, DORMER_LIMITS, type DormerSettings } from './types.ts';
+import { DORMER_FRONTS, DORMER_LIMITS, type DormerSettings } from './types.ts';
 
 export interface DormerField {
   readonly key: keyof DormerSettings;
   readonly label: string;
-  readonly kind: 'number' | 'wallType' | 'roofType' | 'enum';
+  readonly kind: 'number' | 'dormerType' | 'enum';
   readonly description: string;
   readonly unit?: 'mm' | '°';
   readonly min?: number;
@@ -29,7 +29,14 @@ const num = (
 });
 
 export const DORMER_FIELDS: readonly DormerField[] = [
-  { key: 'kind', label: 'Typ vikýře', kind: 'enum', description: 'typ vikýře: shed = pultový' },
+  {
+    key: 'typeId',
+    label: 'Typ vikýře',
+    kind: 'dormerType',
+    description:
+      'typ vikýře (dormerType.list): tvar a skladby čela, bočnic a střechy vikýře; výchozí „Pultový – ' +
+      'dřevěná rámová stěna“',
+  },
   {
     key: 'front',
     label: 'Čelo',
@@ -63,12 +70,10 @@ export const DORMER_FIELDS: readonly DormerField[] = [
   ),
   num('overhangFront', 'Přesah nad čelem', 'přesah střechy vikýře před čelem (mm, vodorovně)'),
   num('overhangSide', 'Přesah po stranách', 'přesah střechy vikýře přes bočnice (mm, vodorovně)'),
-  { key: 'wallTypeId', label: 'Typ stěn', kind: 'wallType', description: 'typ stěny čela a bočnic' },
-  { key: 'roofTypeId', label: 'Typ střechy', kind: 'roofType', description: 'typ (skladba) střechy vikýře' },
 ];
 
 const schemaOf = (f: DormerField): JsonSchema => {
-  if (f.kind === 'enum') return S.enumOf(f.key === 'front' ? DORMER_FRONTS : DORMER_KINDS, f.description);
+  if (f.kind === 'enum') return S.enumOf(DORMER_FRONTS, f.description);
   if (f.kind !== 'number') return { ...S.id, description: f.description };
   return {
     ...S.number(f.description),

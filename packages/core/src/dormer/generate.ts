@@ -1,10 +1,12 @@
 // Zápis dílů vikýře do modelu (základ 16, jako generátor krovu): díly se párují podle klíče – stejný klíč
 // zachová id (okno v čele, kóty a výběr přežijí přepočet), zamčený (ručně upravený) díl se nepřepíše,
 // smazaný klíč (`removed`) se znovu nevytvoří. Okna v čele zůstanou při změně šířky uprostřed. Když má
-// hlavní střecha krov, dostane střecha vikýře vlastní krov s krokvemi (kusovník je počítá).
+// hlavní střecha krov, dostane střecha vikýře vlastní krov s krokvemi (kusovník je počítá). Rohy čela
+// a bočnic jsou uložená napojení (joins.ts), nadezdívka pod čelem v líci fasády dostane otvor (knee-gap.ts).
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
-import { putElements, putOpenings, putSlabOpenings } from '../model/update.ts';
+import { putElements, putOpenings, putSlabOpenings, removeOpenings } from '../model/update.ts';
+import type { Opening } from '../opening/types.ts';
 import { pathLength } from '../geometry/index.ts';
 import { preFollowOffset } from '../opening/follow.ts';
 import { findRoof } from '../roof/queries.ts';
@@ -16,6 +18,9 @@ import type { SlabOpening } from '../slab-opening/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { dormerGeometry } from './geometry.ts';
 import { dormerParts } from './parts.ts';
+import { withCornerJoins } from './joins.ts';
+import { dormerGaps, kneeGaps } from './knee-gap.ts';
+import type { DormerGeometry } from './geometry.ts';
 import { DORMER_PARTS, type Dormer, type DormerPart } from './types.ts';
 
 /** Prvky (stěny, střecha) vikýře. */
@@ -81,6 +86,27 @@ function withDormerFrame(m: Model, main: Roof, roof: Roof, newId: IdGenerator): 
   return { ...m, roofFrames: { ...m.roofFrames, [frame.id]: frame } };
 }
 
+/** Přerušení nadezdívky pod čelem: nové a změněné otvory, zaniklé pryč (zamčené a smazané se nemění). */
+function withKneeGaps(m: Model, d: Dormer, g: DormerGeometry, storeyId: string, newId: IdGenerator): Model {
+  const old = new Map(dormerGaps(m, d.id).map((o) => [o.generator?.key ?? '', o]));
+  const removed = new Set(d.removed);
+  const built = kneeGaps(m, d, g, storeyId, (key) => old.get(key)?.id ?? newId());
+  const keys = new Set(built.map((o) => o.generator?.key));
+  const fresh = built.filter((o) => {
+    const key = o.generator?.key ?? '';
+    return !removed.has(key) && !old.get(key)?.generator?.locked;
+  });
+  const gone = [...old.values()].filter((o) => !keys.has(o.generator?.key) && !o.generator?.locked);
+  const merged: Opening[] = fresh.map((o) => ({ ...(old.get(o.generator?.key ?? '') ?? {}), ...o }));
+  return putOpenings(
+    removeOpenings(
+      m,
+      gone.map((o) => o.id),
+    ),
+    merged,
+  );
+}
+
 /** Přepočítá díly vikýře (hlavní střecha chybí nebo geometrie nevychází = model beze změny). */
 export function generateDormer(model: Model, d: Dormer, newId: IdGenerator): Model {
   const main = findRoof(model, d.roofId);
@@ -107,6 +133,9 @@ export function generateDormer(model: Model, d: Dormer, newId: IdGenerator): Mod
   if (fresh('hole')) m = putSlabOpenings(m, [merge('hole', built.hole)]);
   const front = walls.find((w) => w.generator?.key === 'front');
   if (front) m = recenter(m, old.get('front') as Wall | undefined, front);
+  const part = (k: DormerPart) => (m.elements[ids[k]] ? ids[k] : undefined);
+  m = withCornerJoins(m, { front: part('front'), cheekA: part('cheekA'), cheekB: part('cheekB') }, newId);
+  m = withKneeGaps(m, d, g, main.storeyId, newId);
   const roof = m.elements[ids.roof];
   return roof?.category === 'roof' ? withDormerFrame(m, main, roof, newId) : m;
 }

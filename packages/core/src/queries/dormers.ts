@@ -3,7 +3,10 @@
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { dormerElements, dormerHoles } from '../dormer/generate.ts';
-import { dormerGeometry } from '../dormer/geometry.ts';
+import { dormerGeometry, wallTypeThickness } from '../dormer/geometry.ts';
+import { dormerTypeUsage } from '../dormer/dormer-type.ts';
+import { dormerGaps } from '../dormer/knee-gap.ts';
+import { connectionsOf } from '../wall/queries.ts';
 import { findRoof } from '../roof/queries.ts';
 import { defineQuery } from './types.ts';
 
@@ -15,7 +18,8 @@ export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, un
   description:
     'Vikýře: id, hlavní střecha roofId, okapová hrana edge, poloha along, stav, nastavení (šířka, výška čela, ' +
     'odstup od okapu, sklon, přesahy, typy), díly parts (klíč → id: front, cheekA, cheekB, roof, hole), ' +
-    'zamčené díly locked, smazané removed, okna v čele windowIds a výšky nad podlažím hlavní střechy (mm): ' +
+    'zamčené díly locked, smazané removed, okna v čele windowIds, napojení rohů čela s bočnicemi ' +
+    'cornerIds, otvory přerušení nadezdívky pod čelem kneeGapIds a výšky nad podlažím hlavní střechy (mm): ' +
     'frontBase (spodek čela na horním líci hlavní střechy), frontTop (spodní líc krokví vikýře nad čelem), ' +
     'depth (hloubka vikýře od líce čela k úžlabí). error = proč díly nejdou spočítat.',
   group: 'Střecha',
@@ -50,7 +54,39 @@ export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, un
           windowIds: Object.values(m.openings)
             .filter((o) => o.hostId === front)
             .map((o) => o.id),
+          cornerIds: front ? connectionsOf(m, front).map((c) => c.id) : [],
+          kneeGapIds: dormerGaps(m, d.id).map((o) => o.id),
           ...sizes,
         };
       }),
+});
+
+const wallInfo = (m: Model, id: string) => ({
+  id,
+  name: m.wallTypes[id]?.name ?? '?',
+  thickness: wallTypeThickness(m, id),
+});
+
+export const dormerTypeList = defineQuery<{ typeId?: string }, unknown>({
+  name: 'dormerType.list',
+  label: 'Typy vikýřů',
+  description:
+    'Typy vikýřů: id, název, značka, tvar kind (shed = pultový), typ stěny čela frontWallType a bočnic ' +
+    'cheekWallType (id, název, tloušťka mm), typ střechy vikýře roofTypeId (null = jako hlavní střecha) ' +
+    'a počet vikýřů used. Prázdný seznam = výchozí typ se zkopíruje s prvním vikýřem.',
+  group: 'Střecha',
+  params: S.object({ typeId: S.id }, []),
+  run: (m: Model, p) =>
+    Object.values(m.dormerTypes ?? {})
+      .filter((t) => !p.typeId || t.id === p.typeId)
+      .map((t) => ({
+        id: t.id,
+        name: t.name,
+        mark: t.mark,
+        kind: t.kind,
+        frontWallType: wallInfo(m, t.frontWallTypeId),
+        cheekWallType: wallInfo(m, t.cheekWallTypeId),
+        roofTypeId: t.roofTypeId,
+        used: dormerTypeUsage(m, t.id),
+      })),
 });
