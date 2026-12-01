@@ -5,6 +5,7 @@
 import { LAYER_FIELDS, materialFill, materialLines, type WallLayer } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { HatchSwatch } from '../HatchSwatch.tsx';
+import { LayerOverhangChoice } from './RoofOverhangFields.tsx';
 import { SchemaForm } from '../SchemaForm.tsx';
 
 const FUNCTIONS = [
@@ -123,6 +124,8 @@ interface RowProps {
   layer: WallLayer;
   i: number;
   count: number;
+  /** Střecha: všechny vrstvy skladby (volba V přesahu, výchozí podle polohy). */
+  layers?: readonly WallLayer[];
   selected: boolean;
   onSelect: (i: number) => void;
 }
@@ -165,6 +168,9 @@ export function LayerRow(props: RowProps) {
         <LayerTools run={run} kind={kind} i={i} count={count} />
       </div>
       {kind === 'wallType' && <Extend layer={layer} onChange={update} />}
+      {kind === 'roofType' && props.layers && (
+        <LayerOverhangChoice s={s} typeId={props.typeId} layers={props.layers} i={i} />
+      )}
     </div>
   );
 }

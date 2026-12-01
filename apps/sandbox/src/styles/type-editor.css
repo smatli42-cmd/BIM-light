@@ -162,3 +162,10 @@
   font-weight: 600;
   text-transform: uppercase;
 }
+.te-soffit {
+  display: grid;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0.4rem 0 0;
+  margin: 0;
+}

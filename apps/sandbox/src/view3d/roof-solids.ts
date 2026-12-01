@@ -4,6 +4,10 @@
 import {
   roofHoleRims,
   roofSolids,
+  overhangClips,
+  roofGeometry,
+  roofLayers,
+  roofSoffits,
   roofSolidsCut,
   solidTriangles,
   type Model,
@@ -33,20 +37,34 @@ function holeEdges(model: Model, roof: Roof): number[] {
   return roofHoleRims(model, roof).flatMap((r) => planeEdges(r.bottom, r.top));
 }
 
+const ringEdges = (pts: readonly Vec3[]) =>
+  pts.flatMap((p, k) => flat([p, pts[(k + 1) % pts.length] as Vec3]));
+
 export function roofSolids3d(model: Model, roof: Roof): Solid[] {
-  // Hrany z celých rovin (otvor je uvnitř roviny), tělesa z kusů bez otvorů (vikýř, komín).
+  // Hrany z celých rovin (otvor je uvnitř roviny), tělesa z kusů bez otvorů (vikýř, komín). Přesah jen
+  // z části skladby (roof-overhang/): spodní líc je oříznutý v líci zdi, podbití má vlastní obrys.
   const whole = roofSolids(model, roof);
+  const cut = roofSolidsCut(model, roof);
+  const soffits = roofSoffits(model, roof);
   const last = Math.max(0, ...whole.map((p) => p.layer));
-  const edges = [
-    ...whole
-      .filter((p) => p.layer === 0)
-      .flatMap((p) => {
-        const top = whole.find((q) => q.plane === p.plane && q.layer === last);
-        return top ? planeEdges(p.bottom, top.top) : [];
-      }),
-    ...holeEdges(model, roof),
-  ];
-  return roofSolidsCut(model, roof).map((p, i) => {
+  const trimmed = overhangClips(model, roof, roofGeometry(model, roof), roofLayers(model, roof)).length > 0;
+  const edges = trimmed
+    ? [
+        ...whole.filter((p) => p.layer === last).flatMap((p) => ringEdges(p.top)),
+        ...cut.filter((p) => p.layer === 0).flatMap((p) => ringEdges(p.bottom)),
+        ...soffits.flatMap((p) => ringEdges(p.bottom)),
+        ...holeEdges(model, roof),
+      ]
+    : [
+        ...whole
+          .filter((p) => p.layer === 0)
+          .flatMap((p) => {
+            const top = whole.find((q) => q.plane === p.plane && q.layer === last);
+            return top ? planeEdges(p.bottom, top.top) : [];
+          }),
+        ...holeEdges(model, roof),
+      ];
+  return [...cut, ...soffits].map((p, i) => {
     const mat = model.materials[p.materialId];
     return {
       elementId: roof.id,

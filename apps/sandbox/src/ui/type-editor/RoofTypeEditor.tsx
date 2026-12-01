@@ -5,6 +5,7 @@ import { roofTypeThickness, roofTypeUsers, type RoofType } from '@bim-light/core
 import type { Session } from '../../session/session.ts';
 import { LayerRow } from './LayerRow.tsx';
 import { RoofTypeActions } from './RoofTypes.tsx';
+import { RoofOverhangSection } from './RoofOverhangFields.tsx';
 
 function Composition({ s, type }: { s: Session; type: RoofType }) {
   const c = s.model.compositions[type.compositionId];
@@ -110,6 +111,7 @@ export function RoofTypeEditor(props: {
           layer={l}
           i={i}
           count={layers.length}
+          layers={layers}
           selected={props.selected === i}
           onSelect={props.onSelect}
         />
@@ -117,6 +119,7 @@ export function RoofTypeEditor(props: {
       <button data-testid="layer-add" onClick={add}>
         + vrstva navrch
       </button>
+      <RoofOverhangSection s={s} type={type} />
       <RoofTypeActions s={s} type={type} />
     </div>
   );
