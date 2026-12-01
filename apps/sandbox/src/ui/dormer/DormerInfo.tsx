@@ -15,6 +15,8 @@ const NEW_KEYS = [
   'frontBase',
   'width',
   'frontHeight',
+  'roofTo',
+  'ridgeDrop',
   'slope',
   'overhangFront',
   'overhangSide',

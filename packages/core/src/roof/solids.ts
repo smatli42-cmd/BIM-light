@@ -50,11 +50,18 @@ function solve(a: Plane3, b: Plane3, c: Plane3): Vec3 | null {
   return { x: col(k, 0) / det, y: col(k, 1) / det, z: col(k, 2) / det };
 }
 
+/** Hrana obrysu napojená na horní líc jiné střechy (Join Roof) a ten líc jako rovina. */
+interface JoinFace {
+  readonly edge: number;
+  readonly face: Plane3;
+}
+
 class Planes {
   constructor(
     readonly geo: RoofGeometry,
     readonly cut: Roof['eaveCut'],
     readonly topD: number,
+    readonly join: JoinFace | null = null,
   ) {}
 
   face(i: number, d: number): Plane3 {
@@ -79,6 +86,7 @@ class Planes {
   bound(p: RoofPlane, b: RoofBound, d: number): Plane3 {
     if (b.kind === 'eave') return this.eave(p);
     if (b.kind === 'plane') return this.face(b.plane, d);
+    if (this.join && b.edge === this.join.edge) return this.join.face;
     const e = this.geo.edges[b.edge] as EdgeLine;
     return { n: { x: e.n.x, y: e.n.y, z: 0 }, k: e.c - e.overhang };
   }
@@ -124,6 +132,20 @@ class Planes {
   }
 }
 
+/** Horní líc roviny střechy, na kterou je hrana napojená (Join Roof); null = napojení neplatí. */
+function joinFace(model: Model, roof: Roof): JoinFace | null {
+  const j = roof.joinRoof;
+  const target = j ? model.elements[j.roofId] : undefined;
+  if (!j || target?.category !== 'roof' || target.id === roof.id) return null;
+  const tg = roofGeometry(model, target);
+  const p = tg.planes.find((q) => q.edge === j.plane);
+  const e = tg.edges[j.plane];
+  if (!p || !e) return null;
+  const top = roofLayerOffsets(roofLayers(model, target)).at(-1) ?? 0;
+  const k = dot3(p.normal, { x: e.a.x, y: e.a.y, z: tg.refZ + e.lift }) + top;
+  return { edge: j.edge, face: { n: p.normal, k } };
+}
+
 export function roofSolids(
   model: Model,
   roof: Roof,
@@ -131,7 +153,7 @@ export function roofSolids(
 ): RoofSolid[] {
   const layers = roofLayers(model, roof);
   const D = roofLayerOffsets(layers);
-  const pl = new Planes(geo, roof.eaveCut, D.at(-1) ?? 0);
+  const pl = new Planes(geo, roof.eaveCut, D.at(-1) ?? 0, joinFace(model, roof));
   return geo.planes.flatMap((p) => {
     const surf = D.map((d) => pl.surface(p, d));
     return layers.map((l, k) => ({

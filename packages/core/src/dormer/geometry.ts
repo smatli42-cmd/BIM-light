@@ -14,7 +14,7 @@ import { roofLayerOffsets, roofLayers } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { insidePoly } from '../roof-frame/spec.ts';
 import { dormerSpec, type DormerSpec } from './dormer-type.ts';
-import type { Dormer } from './types.ts';
+import { DORMER_LIMITS, type Dormer } from './types.ts';
 
 export interface DormerGeometry {
   readonly edge: EdgeLine;
@@ -35,6 +35,10 @@ export interface DormerGeometry {
   readonly vCheek: number;
   readonly vHole: number;
   readonly vBack: number;
+  /** Hřeben hlavní střechy nad okapem (v). */
+  readonly vRidge: number;
+  /** Skutečný sklon střechy vikýře (°; na hřeben spočítaný). */
+  readonly slope: number;
   /** Začátek otvoru v hlavní střeše (u fasády před okapem) a odsazení spodku bočnic od horního líce. */
   readonly vOpen: number;
   readonly baseOffset: number;
@@ -64,25 +68,46 @@ function verticalOffsets(model: Model, typeId: string, cos: number): { bottom: n
 /** Kde se potkají dvě přímky z = a + k·v (průsečnice rovin). */
 const meet = (a1: number, k1: number, a2: number, k2: number) => (a2 - a1) / (k1 - k2);
 
+interface Levels {
+  readonly ref0: number;
+  readonly tanMain: number;
+  readonly elevation: number;
+  readonly roofTypeId: string;
+  readonly main: { readonly bottom: number; readonly top: number };
+}
+
+/** Spodek čela (absolutně): u fasády nad podlažím, jinak horní líc hlavní střechy na vnějším líci čela. */
+const frontZ = (st: Dormer['settings'], k: Levels) =>
+  st.front === 'facade' ? k.elevation + st.frontBase : k.ref0 + k.tanMain * st.eaveDistance + k.main.top;
+
+/**
+ * tg sklonu střechy vikýře: zadaný, nebo (na hřeben) takový, aby horní líc vzadu ležel na hřebeni hlavní
+ * střechy sníženém o `ridgeDrop` – svislá tloušťka skladby závisí na sklonu, proto pár kroků iterace.
+ */
+function dormerTan(model: Model, st: Dormer['settings'], k: Levels, vRidge: number): number {
+  if (st.roofTo !== 'ridge') return Math.tan(rad(st.slope));
+  const refZ = frontZ(st, k) + st.frontHeight;
+  const ridgeTop = k.ref0 + k.tanMain * vRidge + k.main.top - st.ridgeDrop;
+  const run = Math.max(1, vRidge - st.eaveDistance);
+  let t = 0;
+  for (let i = 0; i < 8; i++) {
+    const own = verticalOffsets(model, k.roofTypeId, 1 / Math.sqrt(1 + t * t));
+    t = (ridgeTop - refZ - own.top) / run;
+  }
+  return t;
+}
+
 /** Výšky a průsečnice v souřadnici v (od ref. čáry okapu). */
-function levels(
-  model: Model,
-  roof: Roof,
-  d: Dormer,
-  k: { ref0: number; tanMain: number; tanDormer: number; elevation: number; roofTypeId: string },
-) {
-  const st = d.settings;
-  const main = verticalOffsets(model, roof.typeId, 1 / Math.sqrt(1 + k.tanMain * k.tanMain));
-  const own = verticalOffsets(model, k.roofTypeId, Math.cos(rad(st.slope)));
-  const vf = st.eaveDistance;
-  const zf = st.front === 'facade' ? k.elevation + st.frontBase : k.ref0 + k.tanMain * vf + main.top;
+function levels(model: Model, st: Dormer['settings'], k: Levels, tanDormer: number) {
+  const own = verticalOffsets(model, k.roofTypeId, 1 / Math.sqrt(1 + tanDormer * tanDormer));
+  const zf = frontZ(st, k);
   const refZ = zf + st.frontHeight;
-  const a = refZ - k.tanDormer * vf;
-  const top = k.ref0 + main.top;
-  const vCheek = meet(a + own.bottom, k.tanDormer, top, k.tanMain);
-  const vHole = meet(a + own.top, k.tanDormer, top, k.tanMain);
-  const vBack = Math.max(vHole, meet(a + own.bottom, k.tanDormer, k.ref0 + main.bottom, k.tanMain));
-  return { main, ref0: k.ref0, zf, refZ, vCheek, vHole, vBack };
+  const a = refZ - tanDormer * st.eaveDistance;
+  const top = k.ref0 + k.main.top;
+  const vCheek = meet(a + own.bottom, tanDormer, top, k.tanMain);
+  const vHole = meet(a + own.top, tanDormer, top, k.tanMain);
+  const vBack = Math.max(vHole, meet(a + own.bottom, tanDormer, k.ref0 + k.main.bottom, k.tanMain));
+  return { zf, refZ, vCheek, vHole, vBack };
 }
 
 /** Bod půdorysu ze souřadnic (s podél okapu, v od ref. čáry okapu do střechy). */
@@ -93,6 +118,32 @@ const pointAt =
     y: edge.d.y * s + edge.n.y * (edge.c + v),
   });
 
+/** Hřeben (nejvzdálenější bod roviny od okapu) v souřadnici v. */
+const ridgeOf = (edge: EdgeLine, plane: RoofPlane) =>
+  Math.max(...plane.polygon.map((q) => edge.n.x * q.x + edge.n.y * q.y - edge.c));
+
+/** Sklon střechy vikýře mimo meze (strmější než hlavní střecha, na hřeben skoro vodorovná). */
+function slopeProblem(st: Dormer['settings'], tanDormer: number, tanMain: number): string | null {
+  const ridge = st.roofTo === 'ridge';
+  if (tanDormer >= tanMain - 0.02)
+    return ridge
+      ? 'Střecha vikýře na hřeben by byla strmější než hlavní střecha – zvětši výšku čela nebo odstup od okapu'
+      : 'Sklon vikýře musí být menší než sklon hlavní střechy';
+  if (ridge && tanDormer < Math.tan(rad(DORMER_LIMITS.slope[0])))
+    return 'Střecha vikýře na hřeben by byla skoro vodorovná – sniž výšku čela nebo ji dej pod hřeben';
+  return null;
+}
+
+/** Kontrola polohy: vikýř musí ležet v rovině střechy a pod hřebenem; text chyby, nebo null. */
+function placeProblem(g: Omit<DormerGeometry, 'at' | 'slope' | 'spec'> & { at: DormerGeometry['at'] }) {
+  const vIn = Math.min(g.vHole, g.vRidge - 1);
+  const v0 = Math.max(g.vf, 0);
+  const corners = [g.at(g.s0, v0), g.at(g.s1, v0), g.at(g.s1, vIn), g.at(g.s0, vIn)];
+  if (g.vHole > g.vRidge + 1 || !corners.every((q) => insidePoly(q, g.plane.polygon)))
+    return 'Vikýř nevychází do roviny střechy (zmenši šířku, výšku čela nebo odstup od okapu)';
+  return null;
+}
+
 /** Geometrie vikýře, nebo text chyby (rovina neexistuje, vikýř nevychází do roviny, strmý sklon). */
 export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeometry | string {
   const g = roofGeometry(model, roof);
@@ -101,29 +152,31 @@ export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeome
   if (!edge || !plane || edge.gable) return 'Hrana střechy pod vikýřem není okap (rovina chybí)';
   const st = d.settings;
   const tanMain = edge.tan;
-  const tanDormer = Math.tan(rad(st.slope));
-  if (tanDormer >= tanMain - 0.02) return 'Sklon vikýře musí být menší než sklon hlavní střechy';
-  const elevation = model.storeys[roof.storeyId]?.elevation ?? 0;
-  const facade = st.front === 'facade';
   const spec = dormerSpec(model, d, roof);
   const ref0 = g.refZ + edge.lift;
-  const lv = levels(model, roof, d, { ref0, tanMain, tanDormer, elevation, roofTypeId: spec.roofTypeId });
-  const { main, zf, refZ, vCheek, vHole, vBack } = lv;
+  const main = verticalOffsets(model, roof.typeId, 1 / Math.sqrt(1 + tanMain * tanMain));
+  const elevation = model.storeys[roof.storeyId]?.elevation ?? 0;
+  const k: Levels = { ref0, tanMain, elevation, roofTypeId: spec.roofTypeId, main };
+  const vRidge = ridgeOf(edge, plane);
+  const tanDormer = dormerTan(model, st, k, vRidge);
+  const bad = slopeProblem(st, tanDormer, tanMain);
+  if (bad) return bad;
+  const facade = st.front === 'facade';
+  const { zf, refZ, vCheek, vHole, vBack } = levels(model, st, k, tanDormer);
   const vf = st.eaveDistance;
   const tw = wallTypeThickness(model, spec.frontWallTypeId);
   const tc = wallTypeThickness(model, spec.cheekWallTypeId);
   const s0 = edge.d.x * edge.a.x + edge.d.y * edge.a.y + d.along - st.width / 2;
   const s1 = s0 + st.width;
-  const at = pointAt(edge);
   if (vCheek < vf + tw + 100) return 'Vikýř je příliš nízký – střecha vikýře dosedne hned za čelem';
-  const corners = [at(s0, Math.max(vf, 0)), at(s1, Math.max(vf, 0)), at(s1, vHole), at(s0, vHole)];
-  if (!corners.every((q) => insidePoly(q, plane.polygon)))
-    return 'Vikýř nevychází do roviny střechy (zmenši šířku, výšku čela nebo odstup od okapu)';
   if (facade && refZ < ref0 + tanMain * vf + main.top + 100)
     return 'Čelo v líci fasády je nižší než hlavní střecha – zvětši výšku čela';
   // Čelo v líci fasády: otvor přeruší i okap (od přesahu před čelem), bočnice sahají na spodní líc střechy.
   const vOpen = facade ? Math.min(vf, 0) - edge.overhang - 100 : vf + tw;
   const baseOffset = facade ? main.bottom - main.top : 0;
-  const sizes = { s0, s1, vf, tw, tc, zf, refZ, vCheek, vHole, vBack, vOpen, baseOffset };
-  return { edge, plane, elevation, spec, facade, tanMain, tanDormer, at, ...sizes };
+  const sizes = { s0, s1, vf, tw, tc, zf, refZ, vCheek, vHole, vBack, vOpen, vRidge, baseOffset };
+  const geo = { edge, plane, elevation, facade, tanMain, tanDormer, at: pointAt(edge), ...sizes };
+  const where = placeProblem(geo);
+  if (where) return where;
+  return { ...geo, spec, slope: (Math.atan(tanDormer) * 180) / Math.PI };
 }

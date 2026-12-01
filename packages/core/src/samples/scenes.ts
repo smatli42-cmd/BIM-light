@@ -36,6 +36,7 @@ import { KROV_LEZATA, KROV_VAZBY } from './scenes-krov-vazby.ts';
 import { KROV_KUSOVNIK } from './scenes-krov-kusovnik.ts';
 import { DORMER_SCENE } from './scenes-vikyr.ts';
 import { DORMER_TYPE_SCENE } from './scenes-vikyr-typ.ts';
+import { DORMER_ROOF_SCENE } from './scenes-vikyr-strecha.ts';
 import { KROV_VIEW_HIDDEN } from './scenes-krov-pohled.ts';
 import { BEAM_IN_SECTION } from './scenes-tram-v-rezu.ts';
 import { TAB_CARD_SCENE } from './scenes-tab-karta.ts';
@@ -45,6 +46,7 @@ import { STOREYS_SCENE } from './scenes-podlazi.ts';
 import { WALL_STEP_SCENES } from './scenes-steny-z.ts';
 
 export const SCENES: readonly Sample[] = [
+  DORMER_ROOF_SCENE,
   STOREYS_SCENE,
   DORMER_TYPE_SCENE,
   LEVEL_ARROW_SCENE,

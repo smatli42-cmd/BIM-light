@@ -20,6 +20,14 @@ export const DORMER_KINDS: readonly DormerKind[] = ['shed'];
 export type DormerFront = 'roof' | 'facade';
 export const DORMER_FRONTS: readonly DormerFront[] = ['roof', 'facade'];
 
+/**
+ * Kam dobíhá střecha vikýře (hlášení uživatele 2026-12-01): `ridge` = horní líc vzadu na hřebeni hlavní
+ * střechy (sníženém o `ridgeDrop`), sklon se spočítá (Revit / Archicad vikýř k hřebeni); `slope` = zadaný
+ * sklon, střecha končí tam, kde se potká s hlavní střechou.
+ */
+export type DormerRoofTo = 'ridge' | 'slope';
+export const DORMER_ROOF_TO: readonly DormerRoofTo[] = ['ridge', 'slope'];
+
 /** Nastavení vikýře – ploché, aby šlo stejně do příkazu, info boxu i nástroje (základ 15). */
 export interface DormerSettings {
   /** Typ vikýře (tvar a skladby). */
@@ -33,7 +41,11 @@ export interface DormerSettings {
   readonly frontHeight: number;
   /** Odstup od okapu: vodorovně od referenční čáry okapu hlavní střechy k vnějšímu líci čela (mm). */
   readonly eaveDistance: number;
-  /** Sklon střechy vikýře (°). */
+  /** Kam dobíhá střecha vikýře: na hřeben (sklon se spočítá), nebo zadaným sklonem. */
+  readonly roofTo: DormerRoofTo;
+  /** Na hřeben: horní líc střechy vikýře pod hřebenem o (mm, svisle; 0 = přesně na hřebeni). */
+  readonly ridgeDrop: number;
+  /** Sklon střechy vikýře (°) – jen `roofTo: 'slope'`. */
   readonly slope: number;
   /** Přesah střechy vikýře před čelem a po stranách (mm, vodorovně za ref. čáru). */
   readonly overhangFront: number;
@@ -81,6 +93,7 @@ export const DORMER_LIMITS = {
   frontHeight: [300, 5000],
   eaveDistance: [0, 30000],
   slope: [3, 45],
+  ridgeDrop: [0, 3000],
   overhangFront: [0, 1500],
   overhangSide: [0, 1500],
 } as const;
@@ -91,6 +104,8 @@ export const DEFAULT_DORMER = {
   width: 2600,
   frontHeight: 1800,
   eaveDistance: 800,
+  roofTo: 'ridge',
+  ridgeDrop: 0,
   slope: 15,
   overhangFront: 400,
   overhangSide: 250,

@@ -100,7 +100,8 @@ describe(`${H}: krokve a trámy krovu pod střechou nejsou vidět`, () => {
         (p) => p.source.role === role && m.elements[p.source.elementId ?? '']?.category === 'beam',
       );
     expect(beam('obrys').length).toBeGreaterThan(0);
-    // Krov za rovinou řezu pod střechou je zevnitř vidět – celková délka hran (m) jako před opravou.
+    // Krov za rovinou řezu pod střechou je zevnitř vidět (sloupky, kleštiny, vaznice). Krokve uvnitř skladby
+    // střechy zakryje střecha za řezem (průmět těles, hlášení uživatele 2026-12-01 – vikýř v řezu): 322 → 133 m.
     const length = beam('pohledová hrana').reduce((sum, p) => {
       if (p.kind !== 'line') return sum;
       return (
@@ -108,7 +109,7 @@ describe(`${H}: krokve a trámy krovu pod střechou nejsou vidět`, () => {
         p.points.slice(1).reduce((t, q, i) => t + Math.hypot(q.x - p.points[i]!.x, q.y - p.points[i]!.y), 0)
       );
     }, 0);
-    expect(Math.round(length / 1000)).toBe(322);
+    expect(Math.round(length / 1000)).toBe(133);
   });
 
   it(`${H} / krov, pohled Jižní: krokve pod okapem (mimo plochu střechy) se kreslí dál`, () => {

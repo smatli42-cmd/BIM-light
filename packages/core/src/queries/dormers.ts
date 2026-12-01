@@ -21,7 +21,8 @@ export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, un
     'zamčené díly locked, smazané removed, okna v čele windowIds, napojení rohů čela s bočnicemi ' +
     'cornerIds, otvory přerušení nadezdívky pod čelem kneeGapIds a výšky nad podlažím hlavní střechy (mm): ' +
     'frontBase (spodek čela na horním líci hlavní střechy), frontTop (spodní líc krokví vikýře nad čelem), ' +
-    'depth (hloubka vikýře od líce čela k úžlabí). error = proč díly nejdou spočítat.',
+    'depth (hloubka vikýře od líce čela k úžlabí), slope = skutečný sklon střechy vikýře (°, na hřeben ' +
+    'spočítaný). error = proč díly nejdou spočítat.',
   group: 'Střecha',
   params: S.object({ dormerId: S.id, roofId: S.id }, []),
   run: (m: Model, p) =>
@@ -40,6 +41,7 @@ export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, un
                 frontBase: r(g.zf - g.elevation),
                 frontTop: r(g.refZ - g.elevation),
                 depth: r(g.vHole - g.vf),
+                slope: Math.round(g.slope * 10) / 10,
               };
         return {
           id: d.id,

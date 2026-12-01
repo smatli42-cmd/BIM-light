@@ -1,7 +1,7 @@
 // Popis parametrů vikýře (základ 15): z jednoho seznamu polí vzniká schéma příkazů dormer.create / update
 // (AI) i pole info boxu vybraného vikýře v sandboxu.
 import { S, type JsonSchema } from '../commands/schema.ts';
-import { DORMER_FRONTS, DORMER_LIMITS, type DormerSettings } from './types.ts';
+import { DORMER_FRONTS, DORMER_LIMITS, DORMER_ROOF_TO, type DormerSettings } from './types.ts';
 
 export interface DormerField {
   readonly key: keyof DormerSettings;
@@ -62,10 +62,19 @@ export const DORMER_FIELDS: readonly DormerField[] = [
     'Odstup od okapu',
     'vodorovně od referenční čáry okapu hlavní střechy k vnějšímu líci čela (mm)',
   ),
+  {
+    key: 'roofTo',
+    label: 'Střecha vikýře',
+    kind: 'enum',
+    description:
+      'kam dobíhá střecha vikýře: ridge = horní líc na hřeben hlavní střechy (sklon se spočítá, výchozí), ' +
+      'slope = zadaný sklon, končí, kde se potká s hlavní střechou',
+  },
+  num('ridgeDrop', 'Pod hřebenem o', 'jen na hřeben: horní líc střechy vikýře pod hřebenem o (mm, svisle)'),
   num(
     'slope',
     'Sklon střechy vikýře',
-    'sklon pultové střechy vikýře (°), menší než sklon hlavní střechy',
+    'jen roofTo slope: sklon pultové střechy vikýře (°), menší než sklon hlavní střechy',
     '°',
   ),
   num('overhangFront', 'Přesah nad čelem', 'přesah střechy vikýře před čelem (mm, vodorovně)'),
@@ -73,7 +82,7 @@ export const DORMER_FIELDS: readonly DormerField[] = [
 ];
 
 const schemaOf = (f: DormerField): JsonSchema => {
-  if (f.kind === 'enum') return S.enumOf(DORMER_FRONTS, f.description);
+  if (f.kind === 'enum') return S.enumOf(f.key === 'roofTo' ? DORMER_ROOF_TO : DORMER_FRONTS, f.description);
   if (f.kind !== 'number') return { ...S.id, description: f.description };
   return {
     ...S.number(f.description),

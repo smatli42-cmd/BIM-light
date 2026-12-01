@@ -1,27 +1,20 @@
 // Střecha v řezu a pohledu (rozhodnutí 19, S1): tělesa vrstev (solids.ts) proříznutá svislou rovinou řezu
 // = plochy (u, z) po vrstvách se šrafou materiálu; roviny za řezem do hloubky pohledu = horní líc promítnutý
 // na rovinu výkresu (pohledové hrany, zakrývání). Jen výpočet, nic se neukládá.
-import {
-  clipRect,
-  difference,
-  planePolygon,
-  rect,
-  unionAll,
-  type PlanePolygon,
-} from '../covering/polygon.ts';
+import { clipRect, planePolygon, rect, unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CutPiece } from '../section/cut.ts';
 import { cropToRange } from '../section/cut.ts';
-import { atFrame, partZone, toFrame, type SectionFrame } from '../section/frame.ts';
+import { atFrame, toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
 import { planeDepth } from '../section/surface-depth.ts';
 import { planeZ, roofGeometry } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
-import { roofHoles } from './holes.ts';
+import { solidsSilhouette } from './projection.ts';
 import type { Roof } from './types.ts';
 
 const BIG = 1e7;
@@ -118,7 +111,10 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
   });
 }
 
-/** Roviny střechy za řezem do hloubky pohledu: horní líc promítnutý na rovinu výkresu (jedna plocha na rovinu). */
+/**
+ * Roviny střechy za řezem do hloubky pohledu: průmět těles vrstev roviny (i s otvory ve střeše) na rovinu
+ * výkresu (pohledové hrany, zakrývání) – jedna plocha na rovinu; projection.ts.
+ */
 export function roofProjection(
   model: Model,
   roof: Roof,
@@ -127,25 +123,16 @@ export function roofProjection(
 ): Projected[] {
   const geo = roofGeometry(model, roof);
   const top = roofLayerOffsets(roofLayers(model, roof)).at(-1) ?? 0;
-  // Otvor ve střeše (vikýř) je i v průmětu otvorem – rovina se promítá afinně, díra zůstane dírou.
-  const holes = roofHoles(model, roof.id);
+  const solids = roofSolidsCut(model, roof, geo);
   return geo.planes.flatMap((p) => {
-    const plan = difference(planePolygon(p.polygon), holes);
+    const own = solids.filter((s) => s.plane === p.edge);
     const sec = 1 / p.normal.z;
-    const proj = (ring: readonly Vec2[]) =>
-      ring.map((q) => ({ x: toFrame(f, q).u, y: planeZ(geo, p.edge, q) + top * sec }));
     return f.parts.flatMap((part) => {
-      const inZone: PlanePolygon[] = clipRect(plan, partZone(f, part));
-      const pts = inZone.flatMap((z) => z.outer);
-      if (!pts.length) return [];
-      const shapes = cropToRange(
-        inZone.flatMap((z) => difference(planePolygon(proj(z.outer)), z.holes.map(proj))),
-        range,
-      );
-      if (!shapes.length) return [];
-      const depth = Math.max(0, Math.min(...pts.map((q) => toFrame(f, q).d - part.d0)));
+      const sil = solidsSilhouette(f, part, own);
+      const shapes = sil ? cropToRange(sil.shapes, range) : [];
+      if (!sil || !shapes.length) return [];
       const at = planeDepth(f, part, (q) => planeZ(geo, p.edge, q) + top * sec);
-      return [{ elementId: roof.id, depth, shapes, ...(at ? { at } : {}) }];
+      return [{ elementId: roof.id, depth: sil.depth, shapes, ...(at ? { at } : {}) }];
     });
   });
 }

@@ -63,8 +63,8 @@ describe(`${P}: generátor dílů`, () => {
 
   it(`${P}: sklon vikýře strmější než hlavní střecha a vikýř mimo rovinu příkaz odmítne`, () => {
     const { create } = setup();
-    expect(() => create({ slope: 45 })).toThrow(/menší než sklon/);
-    expect(() => create({ eaveDistance: 3500 })).toThrow(/nevychází do roviny/);
+    expect(() => create({ roofTo: 'slope', slope: 45 })).toThrow(/menší než sklon/);
+    expect(() => create({ roofTo: 'slope', eaveDistance: 3500 })).toThrow(/nevychází do roviny/);
   });
 
   it(`${P}: dormer.update šířky přepočítá díly, okna v čele zůstanou uprostřed`, () => {

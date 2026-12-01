@@ -130,4 +130,34 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('dormerType.delete', { typeId: must(t).id });
     expect(c.ai.call<TypeRow[]>('dormerType.list').map((x) => x.mark)).toEqual(['V2']);
   });
+
+  it(`hlášení uživatele 2026-12-01 / vikýř v řezu: střecha vikýře na hřeben, pod hřebenem o, zadaným sklonem`, () => {
+    const c = start();
+    const typeId = must(
+      c.ai.call<{ id: string; mark: string }[]>('roofType.list').find((t) => t.mark === 'R1'),
+    ).id;
+    const roofId = must(
+      c.ai.call<string[]>('roof.create', {
+        storeyId: c.storeyId,
+        typeId,
+        rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+        shape: 'gable',
+        slope: 45,
+        refOffset: 800,
+      })[0],
+    );
+    const [dormerId] = c.ai.call<string[]>('dormer.create', {
+      roofId,
+      edge: 0,
+      along: 5000,
+      eaveDistance: 600,
+    });
+    const row = () => must(c.ai.call<(DormerRow & { slope: number })[]>('dormer.list', { dormerId })[0]);
+    const onRidge = row().slope;
+    expect(onRidge).toBeGreaterThan(15);
+    c.ai.call('dormer.update', { dormerId, ridgeDrop: 500 });
+    expect(row().slope).toBeLessThan(onRidge);
+    c.ai.call('dormer.update', { dormerId, roofTo: 'slope', slope: 15 });
+    expect(row().slope).toBe(15);
+  });
 });

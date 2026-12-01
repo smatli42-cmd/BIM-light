@@ -36,6 +36,17 @@ export interface Roof extends ElementBase {
   /** Výška referenční čáry nad úrovní podlaží (mm, základ 12). */
   readonly refOffset: number;
   readonly eaveCut: EaveCut;
+  /**
+   * Napojení na jinou střechu (Revit *Join Roof*): hrana obrysu `edge` končí na horním líci roviny `plane`
+   * střechy `roofId` – vrstvy se k němu seříznou (střecha vikýře na hlavní střeše, bez klínu a překryvu).
+   */
+  readonly joinRoof?: RoofJoin;
+}
+
+export interface RoofJoin {
+  readonly roofId: Id;
+  readonly plane: number;
+  readonly edge: number;
 }
 
 /** Typ střechy: skladba (sdílená, „použít pro střechu“) + značka. Vrstvy skladby odspodu nahoru. */

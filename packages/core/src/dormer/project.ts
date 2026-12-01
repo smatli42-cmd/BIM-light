@@ -1,5 +1,6 @@
 // Vikýře v projektu: prázdné seznamy v novém projektu, migrace 58 → 59 (vikýře, výměny v krovu zapnuté)
-// a 60 → 61 (typy vikýřů – skladby dílů se přesunou z nastavení vikýře do typu).
+// a 60 → 61 (typy vikýřů – skladby dílů se přesunou z nastavení vikýře do typu), 61 → 62 (střecha vikýře
+// na hřeben).
 type Obj = Record<string, unknown>;
 
 /** Doplní prázdný seznam vikýřů a typů vikýřů (co projekt má, zůstane). */
@@ -60,4 +61,19 @@ export function projectV60toV61(data: Obj): Obj {
     out[k] = { ...d, settings: { ...rest, typeId } };
   }
   return { ...data, dormers: out, dormerTypes: types };
+}
+
+/**
+ * Migrace 61 → 62 (hlášení uživatele 2026-12-01): nastavení „kam dobíhá střecha vikýře“. Dosavadní vikýře
+ * dostanou `roofTo: 'slope'` (zadaný sklon jako dřív), nové mají výchozí „na hřeben“.
+ */
+export function projectV61toV62(data: Obj): Obj {
+  const dormers = (data['dormers'] ?? {}) as Record<string, Obj>;
+  const out = Object.fromEntries(
+    Object.entries(dormers).map(([k, d]) => {
+      const s = (d['settings'] ?? {}) as Obj;
+      return [k, { ...d, settings: { roofTo: 'slope', ridgeDrop: 0, ...s } }];
+    }),
+  );
+  return { ...data, dormers: out };
 }

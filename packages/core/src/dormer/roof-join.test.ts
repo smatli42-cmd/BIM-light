@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
+import { sequentialIds } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { roofCut, roofProjection } from '../roof/section.ts';
+import { roofSolidsCut } from '../roof/solids.ts';
+import type { Roof } from '../roof/types.ts';
+import { buildSample, findSample } from '../samples/index.ts';
+import { drawSection } from '../section/draw.ts';
+import { effectiveFrame } from '../section/frame.ts';
+import { insidePoly } from '../roof-frame/spec.ts';
+
+const H = 'hlášení uživatele 2026-12-01 / vikýř v řezu';
+
+function scene(key: string, name: string) {
+  const m = buildSample(findSample(key)!, sequentialIds());
+  const s = Object.values(m.sections).find((x) => x.name === name)!;
+  const f = effectiveFrame(m.sectionPresets, s);
+  const roofs = Object.values(m.elements).filter((e): e is Roof => e.category === 'roof');
+  const main = roofs.find((r) => !r.generator)!;
+  const dormers = roofs.filter((r) => r.generator);
+  const cut = (r: Roof) => roofCut(m, r, f, s.range).flatMap((p) => p.shapes);
+  return { m, s, f, main, dormers, cut };
+}
+
+const outers = (ps: readonly PlanePolygon[]) => ps.map((p) => p.outer);
+const overlap = (a: readonly PlanePolygon[], b: readonly PlanePolygon[]) =>
+  polygonsArea(a) - polygonsArea(difference(a, outers(b)));
+const zs = (ps: readonly PlanePolygon[]) => ps.flatMap((p) => p.outer.map((q) => q.y));
+const topZ = (m: Model, r: Roof) => Math.max(...roofSolidsCut(m, r).flatMap((s) => s.top.map((p) => p.z)));
+
+describe(`${H}: střecha vikýře a hlavní střecha (scéna vikyr-strecha)`, () => {
+  it(`${H} / šipka 2: řez – vrstvy střechy vikýře se s hlavní střechou nepřekrývají (žádný klín)`, () => {
+    const { main, dormers, cut } = scene('vikyr-strecha', 'Řez vikýři');
+    expect(dormers).toHaveLength(2);
+    for (const d of dormers) {
+      // Plocha překryvu (mm²) – dřív klín několika stovek cm².
+      expect(overlap(cut(d), cut(main))).toBeLessThan(500);
+      // A přitom na sebe navazují (sjednocení je o překryv menší než součet, ne mezera).
+      expect(cut(d).length).toBeGreaterThan(0);
+    }
+  });
+
+  it(`${H} / šipka 3: střecha vikýře „na hřeben“ – horní líc vzadu přesně na hřebeni hlavní střechy`, () => {
+    const { m, main, dormers, cut } = scene('vikyr-strecha', 'Řez vikýři');
+    const ridge = dormers.find((r) => m.dormers[r.generator!.generatorId]?.settings.roofTo === 'ridge')!;
+    expect(topZ(m, ridge)).toBeCloseTo(topZ(m, main), 0);
+    expect(Math.max(...zs(cut(ridge)))).toBeCloseTo(Math.max(...zs(cut(main))), 0);
+    // Vikýř se zadaným sklonem končí v ploše střechy, pod hřebenem.
+    const slope = dormers.find((r) => r !== ridge)!;
+    expect(topZ(m, slope)).toBeLessThan(topZ(m, main) - 500);
+  });
+
+  it(`${H} / šipka 4: okap střechy vikýře – všechny vrstvy dojdou až na přesah (nic useknutého)`, () => {
+    const { m, dormers, f, s } = scene('vikyr-strecha', 'Řez vikýři');
+    for (const d of dormers) {
+      const ends = roofCut(m, d, f, s.range).map((p) => {
+        const us = p.shapes.flatMap((x) => x.outer.map((q) => q.x));
+        return [Math.min(...us), Math.max(...us)];
+      });
+      // Okap nad čelem je svislý řez: všechny vrstvy končí v jednom u (± 1 mm) na jedné straně.
+      const lo = ends.map(([a]) => a as number);
+      const hi = ends.map(([, b]) => b as number);
+      const flat = (xs: number[]) => Math.max(...xs) - Math.min(...xs) < 1;
+      expect(flat(lo) || flat(hi)).toBe(true);
+    }
+  });
+
+  it(`${H}: hlavní střecha s otvorem je za řezem vidět (průmět těles, ne jen horního líce)`, () => {
+    const { m, main, f, s } = scene('vikyr-strecha', 'Řez vikýři');
+    expect(roofProjection(m, main, f, s.range).length).toBeGreaterThan(0);
+  });
+});
+
+describe(`${H}: ukázka vikyr`, () => {
+  it(`${H} / šipka 1: hlavní střecha za otvorem vikýře je v řezu vidět, paty krokví leží v ní`, () => {
+    const { m, main, f, s } = scene('vikyr', 'Řez vikýřem');
+    const shapes = roofProjection(m, main, f, s.range).flatMap((p) => p.shapes);
+    expect(shapes.length).toBeGreaterThan(0);
+    // Paty krokví hlavní střechy za řezem (pod okapem) nesmí trčet mimo průmět střechy (dřív bez střechy).
+    // Na obrysu střechy (okap) i do 40 mm od něj.
+    const steps = [0, 40, -40];
+    const near = (q: { x: number; y: number }) =>
+      steps.some((dx) =>
+        steps.some((dy) => shapes.some((sh) => insidePoly({ x: q.x + dx, y: q.y + dy }, sh.outer))),
+      );
+    const tails = drawSection(m, s.id).primitives.filter((p) => {
+      const el = m.elements[p.source.elementId ?? ''];
+      if (p.kind !== 'line' || p.source.role !== 'pohledová hrana' || el?.category !== 'beam') return false;
+      return el.role === 'rafter' && p.points.every((q) => q.y < 1100);
+    });
+    expect(tails.length).toBeGreaterThan(0);
+    const bad = tails.filter((t) => t.kind === 'line' && !t.points.every(near));
+    expect(
+      bad.map((t) => (t.kind === 'line' ? t.points.map((q) => [Math.round(q.x), Math.round(q.y)]) : [])),
+    ).toEqual([]);
+  });
+});

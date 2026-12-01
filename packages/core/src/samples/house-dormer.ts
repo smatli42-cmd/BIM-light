@@ -32,6 +32,8 @@ export function houseDormer(c: SampleContext) {
     eaveDistance: 600,
     width: 1900,
     frontHeight: 1800,
+    // Valbová rovina s krátkým hřebenem: nízký vikýř zadaným sklonem (ne na hřeben).
+    roofTo: 'slope',
     slope: 8,
     ...(typeId && { window: { typeId } }),
   });

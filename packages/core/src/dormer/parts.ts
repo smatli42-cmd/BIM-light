@@ -62,28 +62,35 @@ function wall(c: Ctx, key: DormerPart, a: [number, number], b: [number, number],
   };
 }
 
-/** Pultová střecha vikýře: okap nad čelem, boky a záda štít (záda schovaná ve skladbě hlavní střechy). */
+/**
+ * Pultová střecha vikýře: okap nad čelem, boky štít; zadní hrana napojená na horní líc hlavní střechy
+ * (Join Roof – vrstvy se k němu seříznou, žádný klín ani překryv), končí, kde se potkají horní líce.
+ */
 function dormerRoof(c: Ctx): Roof {
-  const { d, g } = c;
+  const { d, g, main } = c;
   const st = d.settings;
   return {
     ...base(c, 'roof'),
     ifcClass: IFC_CLASS.roof,
     category: 'roof',
     typeId: g.spec.roofTypeId,
-    outline: [g.at(g.s0, g.vf), g.at(g.s1, g.vf), g.at(g.s1, g.vBack), g.at(g.s0, g.vBack)].map(pt),
+    outline: [g.at(g.s0, g.vf), g.at(g.s1, g.vf), g.at(g.s1, g.vHole), g.at(g.s0, g.vHole)].map(pt),
     edges: [
-      { kind: 'slope', slope: st.slope, overhang: st.overhangFront },
-      { kind: 'gable', slope: st.slope, overhang: st.overhangSide },
-      { kind: 'gable', slope: st.slope, overhang: 0 },
-      { kind: 'gable', slope: st.slope, overhang: st.overhangSide },
+      { kind: 'slope', slope: g.slope, overhang: st.overhangFront },
+      { kind: 'gable', slope: g.slope, overhang: st.overhangSide },
+      { kind: 'gable', slope: g.slope, overhang: 0 },
+      { kind: 'gable', slope: g.slope, overhang: st.overhangSide },
     ],
     refOffset: r1(g.refZ - g.elevation),
     eaveCut: 'vertical',
+    joinRoof: { roofId: main.id, plane: d.edge, edge: 2 },
   };
 }
 
-/** Otvor v hlavní střeše: u fasády přes celou šířku (bočnice na spodním líci), jinak mezi vnitřními líci. */
+/**
+ * Otvor v hlavní střeše: u fasády přes celou šířku (bočnice na spodním líci), jinak mezi vnitřními líci;
+ * končí, kde spodní líc střechy vikýře dosedne na horní líc hlavní střechy (dál leží vikýř na střeše).
+ */
 function dormerHole(c: Ctx): SlabOpening {
   const { g } = c;
   const [h0, h1] = g.facade ? [g.s0, g.s1] : [g.s0 + g.tc, g.s1 - g.tc];
@@ -92,7 +99,7 @@ function dormerHole(c: Ctx): SlabOpening {
     ifcClass: 'IfcOpeningElement',
     category: 'opening',
     hostIds: [c.main.id],
-    outline: [g.at(h0, g.vOpen), g.at(h1, g.vOpen), g.at(h1, g.vHole), g.at(h0, g.vHole)].map(pt),
+    outline: [g.at(h0, g.vOpen), g.at(h1, g.vOpen), g.at(h1, g.vCheek), g.at(h0, g.vCheek)].map(pt),
   };
 }
 

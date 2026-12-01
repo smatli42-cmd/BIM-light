@@ -4,12 +4,14 @@ import { DORMER_FIELDS, type DormerField, type Model } from '@bim-light/core';
 import { NumberInput } from '../NumberInput.tsx';
 
 const FRONT_LABEL: Record<string, string> = { roof: 'Na střeše', facade: 'V líci fasády' };
+const ROOF_TO_LABEL: Record<string, string> = { ridge: 'Na hřeben', slope: 'Zadaným sklonem' };
 
 /** Výchozí typ nového vikýře, když ho projekt ještě nemá (zkopíruje se s prvním vikýřem). */
 const DEFAULT_TYPE: [string, string] = ['', 'Pultový – dřevěná rámová stěna (výchozí)'];
 
 function options(m: Model, f: DormerField, value: unknown): [string, string][] {
   if (f.key === 'front') return Object.entries(FRONT_LABEL);
+  if (f.key === 'roofTo') return Object.entries(ROOF_TO_LABEL);
   if (f.kind === 'dormerType') {
     const types = Object.values(m.dormerTypes).map((t): [string, string] => [t.id, `${t.mark} ${t.name}`]);
     return value === '' || !types.length ? [DEFAULT_TYPE, ...types] : types;
@@ -28,7 +30,8 @@ export function DormerFields(p: {
   const facade = p.values['front'] === 'facade';
   const fields = DORMER_FIELDS.filter((f) => (p.keys ? p.keys.includes(f.key) : f.key in p.values))
     .filter((f) => f.key !== 'frontBase' || facade)
-    .filter((f) => f.key !== 'eaveDistance' || !facade);
+    .filter((f) => f.key !== 'eaveDistance' || !facade)
+    .filter((f) => (p.values['roofTo'] === 'slope' ? f.key !== 'ridgeDrop' : f.key !== 'slope'));
   return (
     <>
       {fields.map((f) => (
