@@ -5,3 +5,4 @@ export * from './resolve.ts';
 export * from './tracker.ts';
 export * from './outline-snap.ts';
 export * from './rect-tracker.ts';
+export * from './trace-snap.ts';

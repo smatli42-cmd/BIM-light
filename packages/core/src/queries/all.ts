@@ -12,6 +12,7 @@ import { openingList } from './openings.ts';
 import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
 import { projectInfo } from './project.ts';
 import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
+import { planSnapPoint, traceReference } from './trace.ts';
 import { viewInfo } from './views.ts';
 import { styleParts } from './style-parts.ts';
 import { styleDimensionSettings } from './style-dimension.ts';
@@ -67,6 +68,8 @@ export const CORE_QUERIES = [
   viewHidden,
   projectInfo,
   storeyList,
+  traceReference,
+  planSnapPoint,
   sectionStoreyLevelsQuery,
   electroList,
   electroTypeList,

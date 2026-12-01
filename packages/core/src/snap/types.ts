@@ -4,6 +4,7 @@ import type { Id } from '../ids/index.ts';
 import type { SnapKind } from '../rules/cross-rules.ts';
 import type { WallFace } from '../wall/types.ts';
 import type { SnapOutline } from './outline-snap.ts';
+import type { SnapTrace } from './trace-snap.ts';
 
 /**
  * Druh kandidáta; „kolmo“ je líc, na který se z výchozího bodu dopadá kolmo, „tečna“ je bod oblouku,
@@ -22,6 +23,8 @@ export interface SnapCandidate {
   readonly face?: WallFace | undefined;
   /** Deska nebo otvor v desce, z jejíhož obrysu kandidát je. */
   readonly ownerId?: Id | undefined;
+  /** Bod z odkazu trasování (jiné podlaží): jen poloha, prvek nejde vybrat ani se k němu napojit. */
+  readonly traced?: boolean;
 }
 
 export interface SnapOptions {
@@ -51,6 +54,8 @@ export interface SnapOptions {
   readonly points?: readonly Vec2[];
   /** Další body, ze kterých vedou pomocné čáry (např. už položené body rozpracovaného obrysu). */
   readonly guidePoints?: readonly Vec2[];
+  /** Odkaz trasování: prvky jiného podlaží, ke kterým se přichytává (trace-snap.ts); chybí = bez odkazu. */
+  readonly trace?: SnapTrace | null;
 }
 
 export interface SnapInfo {
@@ -62,6 +67,8 @@ export interface SnapInfo {
   readonly wallId?: Id | undefined;
   readonly face?: WallFace | undefined;
   readonly ownerId?: Id | undefined;
+  /** Přichyceno k odkazu trasování (jiné podlaží). */
+  readonly traced?: boolean;
 }
 
 export interface SnapResult {

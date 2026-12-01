@@ -40,6 +40,7 @@ export * from './style/index.ts';
 export * from './view/index.ts';
 export * from './drawing/index.ts';
 export * from './snap/index.ts';
+export * from './trace/index.ts';
 export * from './selection/index.ts';
 export * from './transform/index.ts';
 export * from './commands/index.ts';

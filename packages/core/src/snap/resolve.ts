@@ -10,6 +10,7 @@ import { candidate, outlineCorners, snapCandidates } from './candidates.ts';
 import { outlineCandidates, outlinePoints, snapOutlines } from './outline-snap.ts';
 import type { SnapOptions, SnapResult } from './types.ts';
 import type { SnapOutline } from './outline-snap.ts';
+import { traceCandidates, traceCorners } from './trace-snap.ts';
 
 /** Geometrie stěn podlaží, ke kterým se dá přichytit. */
 export function snapGeometry(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>): WallGeometry[] {
@@ -25,7 +26,8 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
   const grips = (o.points ?? [])
     .filter((p) => Math.hypot(p.x - raw.x, p.y - raw.y) <= o.tolerance)
     .map((p) => ({ ...candidate(p, 'endpoint'), label: 'úchyt' }));
-  const extra = [...outlineCandidates(outlines, geoms, raw, o.tolerance, from), ...grips];
+  const traced = o.trace ? traceCandidates(o.trace, raw, o.tolerance, from) : [];
+  const extra = [...outlineCandidates(outlines, geoms, raw, o.tolerance, from), ...grips, ...traced];
   const list = snapCandidates(geoms, raw, o.tolerance, from, ray, extra);
   if (list.length) {
     const i = (((o.cycle ?? 0) % list.length) + list.length) % list.length;
@@ -39,6 +41,7 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
         wallId: c.wallId,
         face: c.face,
         ownerId: c.ownerId,
+        ...(c.traced && { traced: true }),
       };
       return { point: c.point, snap, guides: [] };
     }
@@ -54,6 +57,7 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
     ...outlinePoints(outlines),
     ...(o.points ?? []),
     ...(o.guidePoints ?? []),
+    ...(o.trace ? traceCorners(o.trace) : []),
   ];
   if (from) {
     const steps = { ...(o.angleStep && { step: o.angleStep }), ...(o.edgeDirs && { edgeDirs: o.edgeDirs }) };
