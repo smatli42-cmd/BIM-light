@@ -81,6 +81,7 @@ function events(c: Ctx): () => void {
     else card.hide();
   };
   const onUp = () => (input.up(), schedule());
+  const onDbl = (e: MouseEvent) => input.dbl(at(e)) && schedule();
   const onKey = (e: KeyboardEvent) => {
     const t = e.target;
     if (c.s.active !== c.index || t instanceof HTMLInputElement || t instanceof HTMLSelectElement) return;
@@ -92,12 +93,14 @@ function events(c: Ctx): () => void {
   };
   canvas.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('mousedown', onDown);
+  canvas.addEventListener('dblclick', onDbl);
   window.addEventListener('mousemove', onMove);
   window.addEventListener('mouseup', onUp);
   window.addEventListener('keydown', onKey);
   return () => {
     canvas.removeEventListener('wheel', onWheel);
     canvas.removeEventListener('mousedown', onDown);
+    canvas.removeEventListener('dblclick', onDbl);
     window.removeEventListener('mousemove', onMove);
     window.removeEventListener('mouseup', onUp);
     window.removeEventListener('keydown', onKey);

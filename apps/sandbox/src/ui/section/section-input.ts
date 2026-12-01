@@ -23,6 +23,7 @@ import { SectionSelect } from './section-select.ts';
 import { SectionTagInput } from './section-tag-input.ts';
 import { SectionBeam } from './section-beam.ts';
 import { SectionTransform } from './section-transform.ts';
+import { SectionStoreyLevel } from './section-storey-level.ts';
 import { joinEscape, joinInSection } from '../../interaction/join.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -57,6 +58,8 @@ export class SectionInput {
   readonly beam: SectionBeam;
   /** Přesun, kopie a pole v rovině řezu (section-transform.ts). */
   readonly transform: SectionTransform;
+  /** Tažení a přejmenování úrovní podlaží (section-storey-level.ts). */
+  readonly levels: SectionStoreyLevel;
 
   constructor(
     private readonly s: Session,
@@ -69,6 +72,7 @@ export class SectionInput {
     this.grips = new SectionGrips(s, sectionId, v);
     this.beam = new SectionBeam(s, sectionId, v);
     this.transform = new SectionTransform(s, sectionId, v);
+    this.levels = new SectionStoreyLevel(s, sectionId, v);
   }
 
   get panning(): boolean {
@@ -105,6 +109,7 @@ export class SectionInput {
     if (this.grips.down()) return;
     const grip = this.grips.hit(p);
     if (grip) return this.grips.press(grip, screen);
+    if (this.levels.down(p)) return;
     const hit = levelDimAt(this.s.model, this.sectionId, this.v, p);
     if (!hit) return this.pressSectionDim(p, screen, shift);
     this.select(hit.id, shift);
@@ -137,6 +142,7 @@ export class SectionInput {
     const p = this.v.toWorld(screen);
     this.mouse = p;
     if (this.grips.active) return this.grips.move(screen, p, alt);
+    if (this.levels.active) return this.levels.move(p);
     if (this.pan) {
       this.v.pan(screen.x - this.pan.x, screen.y - this.pan.y);
       this.pan = screen;
@@ -162,11 +168,17 @@ export class SectionInput {
     const d = this.drag;
     this.drag = this.pan = null;
     this.grips.up();
+    this.levels.up();
     this.beam.up();
     this.dims.drop(this.mouse);
     this.tags.release();
     if (this.sel.dragging) this.sel.release();
     if (d?.moved && this.mouse) finishLevelDrag(this.s, this.sectionId, d, this.mouse);
+  }
+
+  /** Dvojklik: přejmenovat podlaží na praporku úrovně; true = zpracováno. */
+  dbl(screen: Vec2): boolean {
+    return !this.tool && this.levels.dbl(this.v.toWorld(screen));
   }
 
   /** Karta prvku po Tabu: kandidát výběru nebo nástroje Trám (pásek). */
@@ -221,6 +233,7 @@ export class SectionInput {
     this.tags.overlay(r);
     this.sel.overlay(r);
     this.grips.overlay(r);
+    this.levels.overlay(r);
     this.beam.overlay(r);
     this.transform.overlay(r);
   }

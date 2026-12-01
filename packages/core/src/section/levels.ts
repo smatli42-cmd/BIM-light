@@ -27,6 +27,8 @@ export interface LevelsInput {
 export const LEVEL_LEFT = 18;
 /** Přesah čáry úrovně vpravo za kresbu (mm na papíře). */
 export const LEVEL_RIGHT = 4;
+/** Role čáry úrovně podlaží v kresbě řezu (zdroj nese id podlaží – tažení a přejmenování v řezu). */
+export const STOREY_LEVEL_ROLE = 'úroveň podlaží';
 
 const inRange = (z: number, r: SectionRange | null) => !r || (z >= r.bottom - 1e-6 && z <= r.top + 1e-6);
 
@@ -51,7 +53,13 @@ export function drawLevels(model: Model, i: LevelsInput): Primitive[] {
       { x: x0, y: z },
       { x: x1, y: z },
     ];
-    out.push({ kind: 'line', points, closed: false, stroke: line, source: { role: 'úroveň podlaží' } });
+    out.push({
+      kind: 'line',
+      points,
+      closed: false,
+      stroke: line,
+      source: { elementId: st.id, role: STOREY_LEVEL_ROLE },
+    });
     out.push(...mark(i, markX, z, `${st.name} ${elevationText(z)}`));
   }
   const top = i.top;
