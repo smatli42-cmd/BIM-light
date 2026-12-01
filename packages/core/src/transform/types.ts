@@ -18,6 +18,7 @@ export const SELECTION_KEYS = [
   'slabIds',
   'roofIds',
   'beamIds',
+  'stairIds',
   'slabOpeningIds',
   'roomIds',
   'electroIds',

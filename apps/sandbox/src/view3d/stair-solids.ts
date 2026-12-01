@@ -3,6 +3,9 @@
 // stair). Výběr klikem ve 3D a kresba v půdorysu přijdou v S2.
 import {
   categoryState,
+  resolveGraphics,
+  stairFacts,
+  viewShows,
   stairGeometry,
   stairSolids,
   stairTriangles,
@@ -38,8 +41,13 @@ export function stairSolids3d(model: Model, s: Stair): Solid[] {
   ];
 }
 
-/** Schodiště, která 3D pohled ukáže (hlavní varianta, viditelná vrstva Schodiště a zábradlí). */
+/** Schodiště, která 3D pohled ukáže (hlavní varianta, vrstva, filtr fáze a pravidla, skrytí v pohledu). */
 export const shownStairs = (model: Model, view: GraphicView): Stair[] =>
   categoryState(model.display, view, 'stair').visible
-    ? Object.values(model.stairs ?? {}).filter((s) => s.variant.kind === 'main')
+    ? Object.values(model.stairs ?? {}).filter(
+        (s) =>
+          s.variant.kind === 'main' &&
+          viewShows(model, view, s.id) &&
+          resolveGraphics(model.display, view, stairFacts(model, s)).effect.visible,
+      )
     : [];

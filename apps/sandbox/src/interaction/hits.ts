@@ -54,7 +54,7 @@ export interface GripView {
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
-  readonly kind: 'slab' | 'hole' | 'roof' | 'beam' | 'dormer' | 'roomLeader' | 'wallOutline';
+  readonly kind: 'slab' | 'hole' | 'roof' | 'beam' | 'dormer' | 'roomLeader' | 'wallOutline' | 'stair';
   readonly id: Id;
   readonly index: number;
   /** Uzel obrysu, nebo kolečko uprostřed hrany (jen střecha – posun hrany). */
@@ -167,6 +167,16 @@ export function slabGripViews(s: Session): SlabGripView[] {
     return [beam.start, beam.end].map((q, index) => ({
       kind: 'beam' as const,
       id: beam.id,
+      index,
+      end: 'vertex' as const,
+      at: s.viewport.toScreen(q),
+    }));
+  const stair = s.selection.singleStair;
+  // Schodiště (S2): úchopy = body zadané čáry (stair.update).
+  if (stair)
+    return (s.model.stairs[stair]?.points ?? []).map((q, index) => ({
+      kind: 'stair' as const,
+      id: stair,
       index,
       end: 'vertex' as const,
       at: s.viewport.toScreen(q),

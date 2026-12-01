@@ -31,6 +31,7 @@ export function selectedIds(s: Session): Id[] {
     ...x.slabs,
     ...x.roofs,
     ...x.beams,
+    ...x.stairs,
     ...x.openings,
     ...x.slabOpenings,
     ...x.rooms,
@@ -53,6 +54,8 @@ export function selectIds(s: Session, ids: readonly Id[]) {
     k.levelDim,
     k.roof,
     k.beam,
+    [],
+    k.stair,
   );
 }
 

@@ -60,7 +60,7 @@ export class SectionSelect {
     const el = this.s.model.elements[id];
     if (el?.category === 'slab') return this.s.filter.slabs;
     if (el?.category === 'beam') return this.s.filter.beams !== false;
-    if (el?.category === 'roof') return true;
+    if (el?.category === 'roof' || this.s.model.stairs[id]) return true;
     return this.s.filter.walls;
   }
 
@@ -69,7 +69,22 @@ export class SectionSelect {
     const sel = this.s.selection;
     const of = (cat: string) => ids.filter((id) => this.s.model.elements[id]?.category === cat);
     const openings = ids.filter((id) => this.s.model.openings[id]);
-    if (!add) return sel.set(of('wall'), [], openings, of('slab'), [], [], [], [], of('roof'), of('beam'));
+    const stairs = ids.filter((id) => this.s.model.stairs[id]);
+    if (!add)
+      return sel.set(
+        of('wall'),
+        [],
+        openings,
+        of('slab'),
+        [],
+        [],
+        [],
+        [],
+        of('roof'),
+        of('beam'),
+        [],
+        stairs,
+      );
     sel.set(
       [...new Set([...sel.walls, ...of('wall')])],
       sel.dims,
@@ -81,12 +96,15 @@ export class SectionSelect {
       sel.levelDims,
       [...new Set([...sel.roofs, ...of('roof')])],
       [...new Set([...sel.beams, ...of('beam')])],
+      sel.drafts,
+      [...new Set([...sel.stairs, ...stairs])],
     );
   }
 
   private toggle(id: Id) {
     const sel = this.s.selection;
     if (this.s.model.openings[id]) sel.toggleOpening(id);
+    else if (this.s.model.stairs[id]) sel.toggleStair(id);
     else if (this.s.model.elements[id]?.category === 'slab') sel.toggleSlab(id);
     else if (this.s.model.elements[id]?.category === 'beam') sel.toggleBeam(id);
     else if (this.s.model.elements[id]?.category === 'roof') sel.toggleRoof(id);

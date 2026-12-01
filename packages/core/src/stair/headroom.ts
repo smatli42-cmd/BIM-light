@@ -16,11 +16,12 @@ export interface StairHeadroom {
   readonly at: number | null;
 }
 
-/** Body na přední hraně nášlapu: oba kraje a střed (kraj o 10 mm dovnitř). */
+/** Body u přední hrany nášlapu: oba kraje a střed, o 2 % dovnitř nášlapu (hrana otvoru = hrana stupně). */
 function frontPoints(outline: readonly Vec2[]): Vec2[] {
-  const [a, , , d] = outline as [Vec2, Vec2, Vec2, Vec2];
-  const m = mul(add(a, d), 0.5);
-  return [add(a, mul(add(m, mul(a, -1)), 0.02)), m, add(d, mul(add(m, mul(d, -1)), 0.02))];
+  const [a, b, c, d] = outline as [Vec2, Vec2, Vec2, Vec2];
+  const center = mul(add(add(a, b), add(c, d)), 0.25);
+  const inward = (p: Vec2) => add(p, mul(add(center, mul(p, -1)), 0.02));
+  return [inward(a), inward(mul(add(a, d), 0.5)), inward(d)];
 }
 
 /** Spodní líc nejnižší desky nad úrovní z v bodě p, nebo null. */

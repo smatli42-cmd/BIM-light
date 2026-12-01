@@ -38,6 +38,7 @@ export interface TestHook {
     slabs: string[];
     roofs: string[];
     beams: string[];
+    stairs: string[];
     slabOpenings: string[];
     rooms: string[];
     /** Vybraný líc stěny v místnosti (povrchy). */
@@ -99,6 +100,7 @@ function selectionOf(s: Session) {
     slabs: [...s.selection.slabs],
     roofs: [...s.selection.roofs],
     beams: [...s.selection.beams],
+    stairs: [...s.selection.stairs],
     slabOpenings: [...s.selection.slabOpenings],
     rooms: [...s.selection.rooms],
     face: s.selection.face,

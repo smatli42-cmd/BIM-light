@@ -61,3 +61,10 @@ nad nástupem*, *Čáru řezu* a její *Úhel*.
 
 Schodiště samo **vyřízne otvor ve stropě** nad sebou tam, kde by nevyšla podchodná výška. Když obrys otvoru
 upravíš ručně, otvor se **zamkne** a program ho dál nemění – jen kontrola upozorní, když podchodná výška nevyjde.
+
+## Výběr a úpravy
+
+Klik do nášlapu nebo podesty schodiště vybere (v půdorysu, v řezu i ve 3D; Tab přepíná prvky pod kurzorem).
+Info box ukáže **Instance / Typ** s Kontrolou ČSN. Modré **úchopy** na bodech čáry mění tvar (stupně se
+přepočítají), tažení schodiště ho posune. Přesunout, Kopírovat, Otočit a Zrcadlit fungují jako u ostatních
+prvků; otvor ve stropě jde se schodištěm. *Delete* schodiště smaže i s jeho otvorem.

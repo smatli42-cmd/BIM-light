@@ -13,6 +13,7 @@ import { slabCut, wallCut } from './cut.ts';
 import { effectiveFrame, lineIntervals, type SectionFrame } from './frame.ts';
 import { extentInZone, slabProjection, wallProjection } from './projection.ts';
 import { planePolygon } from '../covering/polygon.ts';
+import { sectionStairs } from './stairs.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import type { Wall } from '../wall/types.ts';
@@ -22,7 +23,7 @@ import { roofCut, roofProjection } from '../roof/section.ts';
 /** Plochy prvku na výkrese řezu a jeho hloubka (řezaný = −1, otvor o kousek před svou stěnou). */
 export interface SectionShape {
   readonly id: Id;
-  readonly category: 'wall' | 'slab' | 'opening' | 'beam' | 'roof';
+  readonly category: 'wall' | 'slab' | 'opening' | 'beam' | 'roof' | 'stair';
   readonly depth: number;
   readonly shapes: readonly PlanePolygon[];
 }
@@ -95,6 +96,12 @@ export function sectionShapes(model: Model, s: Section): SectionShape[] {
     for (const pr of roofProjection(m, roof, f, s.range))
       out.push({ id: roof.id, category: 'roof', depth: pr.depth, shapes: pr.shapes });
   }
+  // Schodiště (S2): průřez ramene před pohledovými plochami stupňů.
+  const st = sectionStairs(m, s, f);
+  for (const c of st.cut)
+    out.push({ id: c.elementId, category: 'stair', depth: -1, shapes: c.pieces.flatMap((p) => p.shapes) });
+  for (const pr of st.proj)
+    out.push({ id: pr.elementId, category: 'stair', depth: pr.depth, shapes: pr.shapes });
   byId.set(s.id, out);
   return out;
 }

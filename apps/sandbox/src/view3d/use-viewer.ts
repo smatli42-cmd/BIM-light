@@ -39,7 +39,9 @@ function clickPick(s: Session, v: Viewer) {
         ? hit
         : id && s.model.openings[id]?.fill // okno / dveře ve 3D = otvor s výplní
           ? s.model.openings[id]
-          : undefined;
+          : id && s.model.stairs[id] && !categoryState(s.model.display, active3d(s), 'stair').locked
+            ? s.model.stairs[id] // schodiště (S2)
+            : undefined;
     if (s.tool.id === 'join') return void (joinClick(s, el?.id ?? null), s.changed());
     const before = selectedIds(s);
     if (!el) s.selection.clear();

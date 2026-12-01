@@ -2,6 +2,7 @@
 // rekonstrukce stávajícího domu (stávající, bouraná a nová konstrukce, probourání, zazdívka, nika),
 // 2.NP nová nástavba; oblouková příčka, otvory, kóty celé stěny a značky typů. Jen příkazy z registru.
 import { houseDormer } from './house-dormer.ts';
+import { houseStair } from './house-stair.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -161,22 +162,8 @@ function upper(c: SampleContext) {
     [7650, 5800, 'Komora'],
   ]);
   storeRoomLeader(c, storeyId);
-  // Otvor pro schodiště ve stropě nad 1.NP (D3): prořízne strop i podlahu 2.NP.
-  const [stair] = c.run('slabOpening.create', { storeyId, rect: { a: vec(4000, 4700), b: vec(6800, 5900) } });
-  // Přesný odstup schodiště 100 mm od líce stěny pod ním (dočasná kóta, outline.setDistance).
-  c.run('outline.setDistance', { elementId: stair, side: 'y-', value: 100 });
-  // D4: kóta od hrany otvoru ke stropu k líci nosné zdi.
-  const bearing = Object.values(c.model.elements).find(
-    (e) => e.category === 'wall' && e.storeyId === storeyId && e.typeId === c.type('Nosná zeď 330'),
-  );
-  const edge = { outline: 'slabOpening', ownerId: stair, edge: 1 };
-  if (bearing)
-    c.run('dimension.create', {
-      kind: 'linear',
-      refs: [edge, { wallId: bearing.id, face: 'ref' }],
-      viewId: c.viewId,
-      offset: 0,
-    });
+  // Schodiště z 1.NP (S2): otvor ve stropě nad 1.NP vyřízne samo, kóta k nosné zdi.
+  houseStair(c, c.storeyId, storeyId);
 }
 
 /** Komora je malá: razítko vedle v šatně, lomená odkazová čára (pokyn uživatele 2026-11-30). */
@@ -202,7 +189,7 @@ export const HOUSE: Sample = {
   date: '2026-11-26',
   description:
     'Vymyšlený rodinný dům: 1.NP rekonstrukce (stávající, bouraná a nová konstrukce, probourání, zazdívka, ' +
-    'nika, oblouková příčka), 2.NP nástavba s valbovou střechou. Desky: základová deska, strop nad 1.NP s otvorem pro schodiště a podlahy vázané na místnosti; ' +
+    'nika, oblouková příčka), 2.NP nástavba s valbovou střechou. Desky: základová deska, strop nad 1.NP s otvorem pro schodiště (vyřízlo ho schodiště U z 1.NP) a podlahy vázané na místnosti; ' +
     'nové příčky 1.NP mají vršek ke stropu, kóta od otvoru ve stropě k nosné zdi, výkaz desek. Kóty, ' +
     'značky typů, výkazy; místnosti s plochou podle ČSN 73 4301, Výpis místností, povrchy (obklad, ' +
     'dlažba, sokl, malba) a Výkaz povrchů; řezy A, B a 4 pohledy (Obsah → Projekt); filtr rekonstrukce ' +

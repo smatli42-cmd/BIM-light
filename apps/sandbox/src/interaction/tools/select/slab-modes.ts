@@ -8,6 +8,7 @@ import {
   roundTo,
   slabOpeningsAt,
   slabsAt,
+  stairsAt,
   sub,
   type Id,
   type Model,
@@ -21,7 +22,7 @@ import { ClickOrDrag } from './click-or-drag.ts';
 import { pickRoofEdge } from './roof-edge.ts';
 
 /** Deska, otvor v desce, nebo střecha (obrys v půdorysu). */
-export type OutlineKind = 'slab' | 'hole' | 'roof';
+export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair';
 
 /** Co se s deskou a otvorem dělá jinak: výběr, příkazy posunu a bodu obrysu, obrys. */
 const OPS = {
@@ -68,6 +69,22 @@ const OPS = {
         : (s.run('roof.moveVertex', { roofId: id, index, point }), null),
     outline: (m: Model, id: Id) => findRoof(m, id)?.outline ?? [],
   },
+  // Schodiště (S2): klik vybere, tažení posune výběr, body zadané čáry jsou úchopy (stair.update).
+  stair: {
+    ids: (s: Session) => s.selection.stairs,
+    select: (s: Session, id: Id) => s.selection.set([], [], [], [], [], [], [], [], [], [], [], [id]),
+    toggle: (s: Session, id: Id) => s.selection.toggleStair(id),
+    move: (s: Session, ids: Id[], v: Vec2, preview: boolean) => {
+      const p = { stairIds: ids, vector: { x: v.x, y: v.y, z: 0 } };
+      return preview ? s.editor.preview('selection.move', p) : (s.run('selection.move', p), null);
+    },
+    vertex: (s: Session, id: Id, index: number, point: Vec2, preview: boolean) => {
+      const points = (s.model.stairs[id]?.points ?? []).map((q, i) => (i === index ? point : q));
+      const p = { stairId: id, points };
+      return preview ? s.editor.preview('stair.update', p) : (s.run('stair.update', p), null);
+    },
+    outline: (m: Model, id: Id) => m.stairs[id]?.points ?? [],
+  },
 } as const;
 
 /** Střecha pod kurzorem: `lines` = jen klik na hranu střechy (okap, hřeben…), jinak i do plochy. */
@@ -80,6 +97,8 @@ export function roofUnder(s: Session, p: PointerInfo, lines: boolean): Id | null
 export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; id: Id } | null {
   if (s.screen.isolate || !s.filter.slabs) return null;
   const tol = s.viewport.px(2);
+  const stair = stairsAt(s.model, s.view, p.world)[0];
+  if (stair) return { kind: 'stair', id: stair };
   const hole = slabOpeningsAt(s.model, s.view, p.world, tol)[0];
   if (hole) return { kind: 'hole', id: hole };
   const slab = slabsAt(s.model, s.view, p.world, tol)[0];

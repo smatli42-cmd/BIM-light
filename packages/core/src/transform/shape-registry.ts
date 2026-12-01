@@ -18,6 +18,7 @@ import {
   slabOpeningShaper,
 } from './shapers-other.ts';
 import type { Shaper, Similarity } from './similar.ts';
+import { stairShaper } from './movers-stair.ts';
 import { draftShaper } from './movers-draft.ts';
 import type { CopyMaps, SelectionIds, SelectionKey } from './types.ts';
 
@@ -26,6 +27,7 @@ export const SHAPERS: readonly Shaper[] = [
   slabShaper,
   roofShaper,
   beamShaper,
+  stairShaper,
   openingShaper,
   slabOpeningShaper,
   electroShaper,

@@ -2,7 +2,7 @@
 // v info boxu, výstupní čárou do L (vytvoří se samo, jakmile se stupně vejdou), předvolba U, otvor ve stropě,
 // Editor typů › Schodiště, Ctrl+Z.
 import { expect, test, type Page } from '@playwright/test';
-import { clickAt, moveTo, open, run } from './helpers.ts';
+import { clickAt, dragPx, moveTo, open, px, run } from './helpers.ts';
 
 interface StairRow {
   label: string;
@@ -63,4 +63,26 @@ test('katalog-schodiste 7: nástroj Schodiště – předvolba U dvěma kliky, E
   await page.getByTestId('stair-riser-max').last().fill('160');
   await page.getByTestId('stair-riser-max').last().press('Enter');
   await expect.poll(async () => (await stairs(page))[0]?.label).toBe('19 × 157,9/314');
+});
+
+test('katalog-schodiste 46: výběr schodiště klikem, info box Instance / Typ, úchop bodu čáry, Delete, Ctrl+Z', async ({
+  page,
+}) => {
+  await open(page);
+  await storeyAbove(page);
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id] = await run(page, 'stair.createPreset', { storeyId, shape: 'straight', origin: { x: 0, y: 0 } });
+  await clickAt(page, 1500, 0);
+  await expect.poll(() => page.evaluate(() => window.__bim!.selection().stairs)).toEqual([id]);
+  await expect(page.getByTestId('infobox-title')).toHaveText('Schodiště');
+  await expect(page.getByTestId('stair-check-headroom')).toContainText('podchodná výška');
+  // Úchop koncového bodu čáry: tažení prodlouží čáru (stair.update), stupně zůstanou.
+  await dragPx(page, await px(page, 17 * 296, 0), await px(page, 17 * 296 + 600, 0));
+  await expect
+    .poll(() => page.evaluate((sid) => window.__bim!.model().stairs[sid]!.points[1]!.x, id!))
+    .toBeGreaterThan(17 * 296 + 300);
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await stairs(page)).length).toBe(0);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await stairs(page)).length).toBe(1);
 });

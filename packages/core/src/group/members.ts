@@ -9,6 +9,7 @@ export type MemberKind =
   | 'slab'
   | 'roof'
   | 'beam'
+  | 'stair'
   | 'opening'
   | 'slabOpening'
   | 'room'
@@ -22,6 +23,7 @@ export const MEMBER_KINDS: readonly MemberKind[] = [
   'slab',
   'roof',
   'beam',
+  'stair',
   'opening',
   'slabOpening',
   'room',
@@ -35,6 +37,7 @@ export function memberKind(m: Model, id: Id): MemberKind | null {
   const el = m.elements[id];
   if (el) return el.category;
   if (m.groups[id]) return 'group';
+  if (m.stairs?.[id]) return 'stair';
   if (m.openings[id]) return 'opening';
   if (m.slabOpenings[id]) return 'slabOpening';
   if (m.rooms[id]) return 'room';

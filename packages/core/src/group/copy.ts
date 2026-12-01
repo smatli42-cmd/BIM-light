@@ -26,6 +26,7 @@ export function selectionOf(m: Model, ids: readonly Id[]): SelectionIds {
     slabIds: k.slab,
     roofIds: k.roof,
     beamIds: k.beam,
+    stairIds: k.stair,
     openingIds: k.opening,
     slabOpeningIds: k.slabOpening,
     roomIds: k.room,

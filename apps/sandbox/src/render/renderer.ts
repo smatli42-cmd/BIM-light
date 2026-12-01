@@ -51,6 +51,7 @@ const outlined = (sel: Session['selection']) => [
   ...sel.slabs,
   ...sel.roofs,
   ...sel.beams,
+  ...sel.stairs,
   ...sel.slabOpenings,
   ...sel.rooms,
 ];

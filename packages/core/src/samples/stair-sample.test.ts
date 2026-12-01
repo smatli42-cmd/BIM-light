@@ -9,6 +9,15 @@ import { projectV67toV68, projectV68toV69 } from '../stair/project.ts';
 const K = 'katalog-schodiste S1';
 
 describe(`${K}: scény schodiště`, () => {
+  it(`${K} S2: ukázkový dům – schodiště U z 1.NP do 2.NP, otvor ve stropě vyřízlý schodištěm, kontroly projdou`, () => {
+    const m = buildSample(findSample('dum')!, sequentialIds());
+    const [s] = allStairs(m);
+    const g = s && stairGeometry(m, s);
+    if (!s || !g || typeof g === 'string') throw new Error(String(g));
+    expect(stairChecks(m, s, g).filter((c) => !c.ok)).toEqual([]);
+    expect(Object.values(m.slabOpenings).some((o) => o.generator?.generatorId === s.id)).toBe(true);
+  });
+
   it.each(['schodiste-rovne', 'schodiste-u'])(
     `${K} 15: scéna %s – kontroly ČSN projdou, 3D má stupně i podesty`,
     (key) => {

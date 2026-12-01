@@ -20,6 +20,8 @@ export class Selection {
   roofs: Id[] = [];
   /** Vybrané trámy krovu (S4a). */
   beams: Id[] = [];
+  /** Vybraná schodiště (katalog-schodiste S2). */
+  stairs: Id[] = [];
   /** Vybrané otvory v deskách (D3). */
   slabOpenings: Id[] = [];
   /** Vybrané místnosti. */
@@ -44,6 +46,7 @@ export class Selection {
       this.slabs.length +
       this.roofs.length +
       this.beams.length +
+      this.stairs.length +
       this.slabOpenings.length +
       this.rooms.length +
       this.sections.length +
@@ -82,6 +85,11 @@ export class Selection {
     return this.beams.length === 1 && this.count === 1 ? (this.beams[0] as Id) : null;
   }
 
+  /** Právě jedno vybrané schodiště (úchopy bodů čáry). */
+  get singleStair(): Id | null {
+    return this.stairs.length === 1 && this.count === 1 ? (this.stairs[0] as Id) : null;
+  }
+
   /** Právě jedna vybraná místnost (info box místnosti). */
   get singleRoom(): Id | null {
     return this.rooms.length === 1 && this.count === 1 ? (this.rooms[0] as Id) : null;
@@ -99,6 +107,7 @@ export class Selection {
     roofs: readonly Id[] = [],
     beams: readonly Id[] = [],
     drafts: readonly Id[] = [],
+    stairs: readonly Id[] = [],
   ) {
     this.walls = [...new Set(walls)];
     this.dims = [...new Set(dims)];
@@ -111,6 +120,7 @@ export class Selection {
     this.roofs = [...new Set(roofs)];
     this.beams = [...new Set(beams)];
     this.drafts = [...new Set(drafts)];
+    this.stairs = [...new Set(stairs)];
     if (this.face && !this.rooms.includes(this.face.roomId)) this.face = null;
   }
 
@@ -147,6 +157,10 @@ export class Selection {
     this.beams = Selection.toggle(this.beams, id);
   }
 
+  toggleStair(id: Id) {
+    this.stairs = Selection.toggle(this.stairs, id);
+  }
+
   toggleSlabOpening(id: Id) {
     this.slabOpenings = Selection.toggle(this.slabOpenings, id);
   }
@@ -175,6 +189,7 @@ export class Selection {
       this.slabs,
       this.roofs,
       this.beams,
+      this.stairs,
       this.slabOpenings,
       this.rooms,
       this.sections,
@@ -193,6 +208,7 @@ export class Selection {
       slabIds: this.slabs,
       roofIds: this.roofs,
       beamIds: this.beams,
+      stairIds: this.stairs,
       slabOpeningIds: this.slabOpenings,
       roomIds: this.rooms,
       sectionIds: this.sections,
@@ -209,6 +225,7 @@ export class Selection {
     this.slabs = this.slabs.filter((id) => model.elements[id]?.category === 'slab');
     this.roofs = this.roofs.filter((id) => model.elements[id]?.category === 'roof');
     this.beams = this.beams.filter((id) => model.elements[id]?.category === 'beam');
+    this.stairs = this.stairs.filter((id) => model.stairs[id]);
     this.slabOpenings = this.slabOpenings.filter((id) => model.slabOpenings[id]);
     this.rooms = this.rooms.filter((id) => model.rooms[id]);
     this.sections = this.sections.filter((id) => model.sections[id]);

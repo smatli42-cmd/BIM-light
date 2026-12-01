@@ -15,3 +15,4 @@ export * from './follow.ts';
 export * from './plan-lines.ts';
 export * from './draw.ts';
 export * from './draw-view.ts';
+export * from './pick.ts';

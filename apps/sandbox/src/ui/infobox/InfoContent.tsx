@@ -2,7 +2,7 @@
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
 import { NewDormerInfo, SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
-import { NewStairInfo } from '../stair/StairInfo.tsx';
+import { NewStairInfo, SelectedStairInfo } from '../stair/StairInfo.tsx';
 import { findSlab, findWall, type Slab, type Wall } from '@bim-light/core';
 import { WALL_TOOLS } from '../../interaction/tools/wall-method.ts';
 import type { ToolId } from '../../interaction/types.ts';
@@ -36,6 +36,7 @@ function Selection({ s }: { s: Session }) {
   const walls = s.selection.walls.map((id) => findWall(s.model, id)).filter((w): w is Wall => !!w);
   const slabs = s.selection.slabs.map((id) => findSlab(s.model, id)).filter((x): x is Slab => !!x);
   const dims = s.selection.dims.length;
+  const stairs = s.selection.stairs.flatMap((id) => s.model.stairs[id] ?? []);
   return (
     <>
       <SelectedGroupsInfo s={s} />
@@ -49,6 +50,7 @@ function Selection({ s }: { s: Session }) {
       <SelectedDormerInfo s={s} />
       <SelectedRoofsInfo s={s} />
       <SelectedBeamsInfo s={s} />
+      {stairs.length > 0 && <SelectedStairInfo key={stairs.map((x) => x.id).join()} s={s} stairs={stairs} />}
       <DraftSelection s={s} />
       {slabs.length > 0 && <SelectedSlabsInfo key={slabs.map((x) => x.id).join()} s={s} slabs={slabs} />}
       {dims > 0 && (

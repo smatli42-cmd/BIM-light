@@ -25,6 +25,7 @@ export const selectionDelete = defineCommand<{
   slabIds?: Id[];
   roofIds?: Id[];
   beamIds?: Id[];
+  stairIds?: Id[];
   slabOpeningIds?: Id[];
   roomIds?: Id[];
   sectionIds?: Id[];
@@ -34,7 +35,7 @@ export const selectionDelete = defineCommand<{
   name: 'selection.delete',
   label: 'Smazat vybrané',
   description:
-    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), ' +
+    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), schodiště (stairIds), ' +
     'vybrané otvory ve stěnách (openingIds) a v deskách (slabOpeningIds), místnosti (roomIds), řezy ' +
     '(sectionIds), výškové kóty v řezech i půdorysu, kóty a popisy skladby v řezu (levelDimIds), 2D kresbu (draftIds) a kóty jedním krokem.',
   group: 'Úpravy',
@@ -47,6 +48,7 @@ export const selectionDelete = defineCommand<{
       slabIds: IDS,
       roofIds: IDS,
       beamIds: IDS,
+      stairIds: IDS,
       slabOpeningIds: IDS,
       roomIds: IDS,
       sectionIds: IDS,
@@ -62,6 +64,7 @@ export const selectionDelete = defineCommand<{
     const slabs = p.slabIds ?? [];
     const roofs = p.roofIds ?? [];
     const beams = p.beamIds ?? [];
+    const stairs = p.stairIds ?? [];
     const holes = p.slabOpeningIds ?? [];
     const rooms = p.roomIds ?? [];
     const secs = p.sectionIds ?? [];
@@ -74,6 +77,7 @@ export const selectionDelete = defineCommand<{
       !slabs.length &&
       !roofs.length &&
       !beams.length &&
+      !stairs.length &&
       !holes.length &&
       !rooms.length &&
       !secs.length &&
@@ -88,6 +92,7 @@ export const selectionDelete = defineCommand<{
     slabs.forEach((id) => slabOf(model, id));
     roofs.forEach((id) => roofOf(model, id));
     beams.forEach((id) => beamOf(model, id));
+    stairs.forEach((id) => model.stairs[id] ?? fail('not-found', `Schodiště ${id} neexistuje`));
     rooms.forEach((id) => roomOf(model, id));
     secs.forEach((id) => sectionOf(model, id));
     lds.forEach((id) => anyLevelDimOf(model, id));
@@ -99,6 +104,7 @@ export const selectionDelete = defineCommand<{
     const done = deleteElements(m, [...walls, ...slabs, ...roofs, ...beams]);
     const cut = { ...removeLevelDims(done, lds), drafts: omitIds(done.drafts, drafts) };
     const out = drafts.length ? pruneDraftDims(cut) : cut;
-    return { model: secs.length ? { ...out, sections: omitIds(out.sections, secs) } : out };
+    const left = stairs.length ? { ...out, stairs: omitIds(out.stairs, stairs) } : out;
+    return { model: secs.length ? { ...left, sections: omitIds(left.sections, secs) } : left };
   },
 });

@@ -5,6 +5,18 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### S2c výběr, úchopy, přesun / kopie / zrcadlení, schodiště v domě (2026-12-01) – `?ukazka=dum`
+
+- Výběr klikem do nášlapu nebo podesty v půdorysu (podlaží nástupu i nad), v řezu (průřez i pohledové plochy)
+  a ve 3D; Tab mezi prvky pod kurzorem, zvýraznění výběru, záhlaví info boxu „Schodiště“, info box Instance / Typ
+  s Kontrolou ČSN (i podchodná výška), Delete. Úchopy = body zadané čáry (tažení → `stair.update`), tažení
+  schodiště posune výběr.
+- Společná služba přesunu a kopie (`transform/movers-stair.ts`): `selection.move / copy / copyArray /
+  transform` se `stairIds` (zrcadlení prohodí čáru vlevo ↔ vpravo), `selection.delete` se `stairIds`, schodiště
+  ve skupinách (druh člena `stair`). Otvory ve stropě jdou se schodištěm (přepočet po příkazu).
+- Ukázkový dům: dvouramenné U s podestou z 1.NP do 2.NP u nosné zdi (šířka 900), otvor ve stropě vyřízlý
+  schodištěm místo ručního otvoru D3, kóta od hrany otvoru k nosné zdi zůstala.
+
 ### S2b nástroj Schodiště a info box (2026-12-01)
 
 - Nástroj Schodiště (paleta, Shift+S; `interaction/tools/stair-tool.ts`): výstupní čárou (vytvoří se samo, jakmile
@@ -105,8 +117,16 @@ Další rozhodnutí S1:
     dokud projekt typ nemá, ukáže se jen poznámka – typ vznikne s prvním schodištěm.
 23. Klávesa nástroje **Shift+S** (S = Deska).
 
+24. Úchopy schodiště jsou zatím jen body zadané čáry; šířku ramene a počet stupňů mění info box (úchop šířky
+    a šipka „+/− stupeň“ jako v Revitu přijdou s další úpravou – Otevřené).
+25. Výběr schodiště se řídí filtrem „Vybírat desky“ (schodiště leží jako deska nad podlahou).
+26. Ve 3D se schodiště skryje filtrem fází a pravidly grafiky; barvy povrchu fází (bourání žlutě) zatím ne.
+27. Ukázkový dům: do podkroví schodiště není – dům nemá podlaží podkroví (strop podkroví je deska nad 2.NP);
+    ukáže se s prvním podlažím podkroví v projektu.
+
 ## Otevřené
 
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
 - Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).
-- S2: nástroj, kresba v půdorysu a řezu, info box s Kontrolou ČSN, otvor ve stropě automaticky, schodiště v `dum`.
+- Úchop šířky ramene a šipka „+/− stupeň“ na konci ramene; barvy fází schodiště ve 3D.
+- Další krok podle pořadí 9b: S3 zábradlí, pak S5a ocelové schodiště.

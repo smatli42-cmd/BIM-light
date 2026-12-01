@@ -7,7 +7,7 @@ import { useSession } from '../use-session.ts';
 import { toolLabel } from './tool-defs.ts';
 
 function heading(s: Session): { title: string; sub: string } {
-  const { walls, openings, dims, rooms, sections, levelDims, roofs, beams, slabs, slabOpenings } =
+  const { walls, openings, dims, rooms, sections, levelDims, roofs, beams, slabs, slabOpenings, stairs } =
     s.selection;
   const n =
     walls.length +
@@ -19,7 +19,8 @@ function heading(s: Session): { title: string; sub: string } {
     sections.length +
     levelDims.length +
     roofs.length +
-    beams.length;
+    beams.length +
+    stairs.length;
   if ((!n && s.tool.id !== 'select') || isCreateTool(s.tool.id))
     return { title: toolLabel(s), sub: 'Výchozí nastavení nových prvků' };
   if (!n) return { title: toolLabel(s), sub: 'nic nevybráno' };
@@ -34,6 +35,7 @@ function heading(s: Session): { title: string; sub: string } {
     return { title: n > 1 ? 'Otvory v desce' : 'Otvor v desce', sub: `vybráno: ${n}` };
   if (n === rooms.length) return { title: n > 1 ? 'Místnosti' : 'Místnost', sub: `vybráno: ${n}` };
   if (n === roofs.length) return { title: n > 1 ? 'Střechy' : 'Střecha', sub: `vybráno: ${n}` };
+  if (n === stairs.length) return { title: 'Schodiště', sub: `vybráno: ${n}` };
   if (n === beams.length) return { title: n > 1 ? 'Trámy' : 'Trám', sub: `vybráno: ${n}` };
   if (n === sections.length) return { title: n > 1 ? 'Řezy' : 'Řez', sub: `vybráno: ${n}` };
   const tags = levelDims.filter((id) => s.model.compositionTags[id]).length;
