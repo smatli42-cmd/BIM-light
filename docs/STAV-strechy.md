@@ -7,6 +7,15 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Hotovo
 
+### Přesah střechy jen z části skladby a podbití (P1 + P2), 2026-12-01 (návrh `docs/navrh-presah-strechy.md` schválen uživatelem; scéna `?ukazka=presah-strechy`, přesah i v `dum`)
+
+- Vrstva skladby střechy *V přesahu* (`WallLayer.overhang`: auto / pokračuje / končí u stěny), typ střechy
+  `overhang` (odsazení hranice, podbití okapu a štítu); příkazy `roofType.setLayerOverhang`,
+  `roofType.setOverhang`, dotaz `roof.overhang`; migrace 64 → 65 (výchozí podbití typů z knihovny).
+- Jádro `packages/core/src/roof-overhang/` (ořez vrstev svislou rovinou v líci zdi, podbití, zóna pro popis
+  skladby); háček v `roof/solids.ts` (`roofSolidsCut`), podbití v `roof/section.ts`. Řez, pohled, 3D,
+  popis skladby, IFC (roviny po vrstvách, podbití `IfcCovering` CEILING v `IfcRoof`). Editor typů › Střechy.
+
 ### Strop podkroví napojený na střechu, 2026-12-01 (pokyn uživatele, vzor Archicad; scéna `?ukazka=strop-strecha`, dům `dum`)
 
 - Nová funkce desky **Strop** (`slabFunction: 'ceiling'`), výchozí typ **S1 Strop podkroví, krokve s izolací**
@@ -233,6 +242,20 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Rozhodl Code (k potvrzení)
 
+- **Přesah střechy (2026-12-01, P1 + P2; otázky 1–4 návrhu bez odpovědi – výchozí řešení):**
+  1. Hranice přesahu = svislá rovina nad referenční čárou hrany (vnější líc zdi; u střechy *podle obrysu
+     budovy* je to líc nosného zdiva pod zateplením) s volitelným odsazením typu (+ ven).
+  2. Podbití výchozí rovnoběžně s krokvemi, okap volitelně vodorovně (horní líc ve výšce okapu referenční
+     roviny); podbití štítu vždy rovnoběžně. Výchozí podbití typů z knihovny: Dřevo 20 mm okap i štít.
+  3. Vrstva „krokve s TI“ (nosná) končí u stěny, krokve v přesahu ukáže krov. Výchozí *auto*: nad poslední
+     nosnou vrstvou pokračuje, nosná a pod ní končí; skladba bez nosné vrstvy se neořezává.
+  4. Štít má stejné vrstvy v přesahu jako okap (jedna volba u vrstvy). Roh přesahu patří podbití okapu.
+  5. Ořez platí pro výstupy (řez, 3D, IFC, popis skladby); geometrie rovin, napojení stěn ke střeše a půdorys
+     střechy berou celé vrstvy. Zakrývání v pohledu za řezem bere obálku střechy (přesah uzavírá podbití).
+  6. Střecha napojená na jinou střechu (vikýř) zatím přesah po zónách nemá (souběh se session vikýř).
+  7. Úžlabí (vnitřní roh obrysu) se jako hranice přesahu nebere; v konvexních rozích valby hranici dělají
+     obě sousední zdi.
+
 - **Strop podkroví a napojení na střechu (2026-12-01) – potvrzeno uživatelem 2026-12-01** („napojení stropu
   na střechu funguje, jak má“):
   1. IFC: strop podkroví = `IfcSlab` FLOOR (nosná vodorovná konstrukce z krokví / trámů), ne `IfcCovering`
@@ -351,8 +374,8 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 
 ## Další krok
 
-- **Přesah střechy jen z části skladby (okap, štít):** návrh `docs/navrh-presah-strechy.md`, čeká na
-  odpovědi uživatele (otázky v části 5), pak etapy P1–P3.
+- **Přesah střechy:** P1 + P2 hotovo 2026-12-01; dál P3 (výkaz střech s plochami po zónách a podbitím,
+  čelní prkno a žlab jako profil po hraně) a přesah vikýře.
 
 0. **Krov (S4b–S4d) a vikýř:** plán v `docs/STAV-krov.md` → Další krok.
 1. **S2 – zbytky:** mansarda, vložení / smazání bodu obrysu, vazba na stěny (Otevřené).
