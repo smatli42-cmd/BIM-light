@@ -22,6 +22,7 @@ import { slabLibraryForProject } from '../slab/library.ts';
 import { emptyElectroData } from '../electro/project.ts';
 import { withRoofLibrary } from '../roof/project.ts';
 import { withCeilingType } from '../slab-roof/library.ts';
+import { withRoofOverhang } from '../roof-overhang/library.ts';
 import { withBeamLibrary } from '../beam/project.ts';
 import { withSteelLibrary } from '../beam/migrate-v50.ts';
 import { withRoofFrames } from '../roof-frame/project.ts';
@@ -71,7 +72,11 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
     withGroups(
       withRoofFrames(
         withSteelLibrary(
-          withBeamLibrary(withCeilingType(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) }))),
+          withBeamLibrary(
+            withCeilingType(
+              withRoofOverhang(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) })),
+            ),
+          ),
         ),
       ),
     ),

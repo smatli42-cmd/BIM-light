@@ -15,7 +15,15 @@ export interface WallLayer {
   readonly function: LayerFunction;
   readonly extendTop: number;
   readonly extendBottom: number;
+  /**
+   * Jen skladba střechy (přesah, pokyn uživatele 2026-12-01): vrstva v přesahu za lícem zdi pokračuje, nebo
+   * končí u stěny. Bez hodnoty podle polohy: nad nosnou vrstvou pokračuje, nosná a pod ní končí.
+   */
+  readonly overhang?: LayerOverhang;
 }
+
+export type LayerOverhang = 'continue' | 'stop';
+export const LAYER_OVERHANGS: readonly LayerOverhang[] = ['continue', 'stop'];
 
 /**
  * Výškový pás typu stěny (základ 10): od spodku stěny nahoru, `height` mm vysoký,

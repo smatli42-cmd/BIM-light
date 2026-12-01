@@ -5,7 +5,9 @@
 import {
   roofLayerOffsets,
   roofLayers,
+  roofGeometry,
   roofSolids,
+  trimOverhang,
   type Id,
   type Model,
   type Roof,
@@ -14,6 +16,7 @@ import {
 } from '@bim-light/core';
 import { facetedBrep, type BrepPoint } from './brep.ts';
 import { clippedPlaneBody } from './slab-roof.ts';
+import { writeSoffits } from './soffit.ts';
 import { placement, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { LAYER_CATEGORY, material } from './materials.ts';
@@ -101,7 +104,8 @@ function planeShape(c: IfcContext, bottom: BrepPoint[], top: BrepPoint[]): Raw {
 
 /** Roviny střechy jako IfcSlab ROOF (tělo od spodního po horní líc skladby). */
 function writePlanes(c: IfcContext, m: Model, r: Roof, place: Raw, dz: number, t: RoofTypeRefs): Raw[] {
-  const solids = roofSolids(m, r);
+  // Přesah jen z části skladby (roof-overhang/): vrstvy „končí u stěny“ oříznuté v líci zdi.
+  const solids = trimOverhang(m, r, roofGeometry(m, r), roofSolids(m, r));
   const last = Math.max(0, ...solids.map((s) => s.layer));
   const offset = roofLayerOffsets(roofLayers(m, r))[0] ?? 0;
   const name = m.roofTypes[r.typeId]?.name ?? 'Střecha';
@@ -173,8 +177,10 @@ export function writeRoofs(
       en('NOTDEFINED'),
     ]);
     const planes = writePlanes(c, m, r, place, st.elevation, refs);
-    if (planes.length)
-      c.w.add('IfcRelAggregates', [str(derivedGlobalId(`${r.id}/planes`)), null, null, null, entity, planes]);
+    // Podbití přesahu (roof-overhang/soffit.ts) jako IfcCovering – část střechy.
+    const parts = [...planes, ...writeSoffits(c, m, r, place, st.elevation, mats)];
+    if (parts.length)
+      c.w.add('IfcRelAggregates', [str(derivedGlobalId(`${r.id}/planes`)), null, null, null, entity, parts]);
     writePset(c, r, entity, tt.mark || tt.name);
     byId.set(r.id, entity);
     byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);

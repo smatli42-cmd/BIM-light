@@ -14,6 +14,7 @@ import { planeDepth } from '../section/surface-depth.ts';
 import { planeZ, roofGeometry } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
+import { roofSoffits } from '../roof-overhang/soffit.ts';
 import { solidsSilhouette } from './projection.ts';
 import type { Roof } from './types.ts';
 
@@ -71,7 +72,7 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
   const D = roofLayerOffsets(roofLayers(model, roof));
   // Kusy jedné vrstvy jedné roviny (otvor ve střeše rozdělí těleso) se v řezu sjednotí.
   const groups = new Map<string, RoofSolid[]>();
-  for (const s of roofSolidsCut(model, roof, geo)) {
+  for (const s of [...roofSolidsCut(model, roof, geo), ...roofSoffits(model, roof, geo)]) {
     const k = `${s.plane}/${s.layer}`;
     groups.set(k, [...(groups.get(k) ?? []), s]);
   }
@@ -89,9 +90,12 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
       const us = shapes.flatMap((p) => p.outer.map((q) => q.x));
       const [u0, u1] = [Math.min(...us), Math.max(...us)];
       const sec = 1 / plane.normal.z;
-      const zAt = (u: number) => planeZ(geo, s.plane, atFrame(f, u, part.d0)) + (D[s.layer] ?? 0) * sec;
+      // Podbití (roof-overhang/soffit.ts) nese vlastní odsazení, vrstvy skladby je mají z D.
+      const [da, db] =
+        'offsets' in s ? (s.offsets as [number, number]) : [D[s.layer] ?? 0, D[s.layer + 1] ?? 0];
+      const zAt = (u: number) => planeZ(geo, s.plane, atFrame(f, u, part.d0)) + da * sec;
       const [z0, z1] = [zAt(u0), zAt(u1)];
-      const tv = ((D[s.layer + 1] ?? 0) - (D[s.layer] ?? 0)) * sec;
+      const tv = (db - da) * sec;
       const cos = (u1 - u0) / (Math.hypot(u1 - u0, z1 - z0) || 1);
       return [
         {
@@ -123,7 +127,7 @@ export function roofProjection(
 ): Projected[] {
   const geo = roofGeometry(model, roof);
   const top = roofLayerOffsets(roofLayers(model, roof)).at(-1) ?? 0;
-  const solids = roofSolidsCut(model, roof, geo);
+  const solids = [...roofSolidsCut(model, roof, geo, false), ...roofSoffits(model, roof, geo)];
   return geo.planes.flatMap((p) => {
     const own = solids.filter((s) => s.plane === p.edge);
     const sec = 1 / p.normal.z;

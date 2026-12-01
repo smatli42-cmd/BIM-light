@@ -1,0 +1,83 @@
+// Podbití přesahu střechy (pokyn uživatele 2026-12-01, návrh P2): tělesa pod krokvemi jen v přesahu, okap
+// a štít zvlášť podle typu střechy. Rovnoběžně = deska tloušťky t těsně pod referenční rovinou (spodní líc
+// krokví) od hranice přesahu k čelu; vodorovně (jen okap) = vodorovná deska od líce zdi k čelu, horní líc
+// ve výšce okapu referenční roviny. Roh přesahu patří okapu, štít bere jen pás podél štítu.
+import type { Vec3 } from '../covering/frame.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { roofGeometry, type RoofGeometry, type RoofPlane } from '../roof/planes.ts';
+import { roofPlaneSurfaces, type RoofSolid } from '../roof/solids.ts';
+import type { Roof, Soffit } from '../roof/types.ts';
+import { clipPrismAll } from '../slab-roof/clip.ts';
+import type { HalfSpace } from '../slab-roof/joint.ts';
+import { insideEdge, outsideEdge, overhangEdges, overhangOffset } from './clips.ts';
+
+export interface SoffitSolid extends RoofSolid {
+  readonly soffit: 'eave' | 'gable';
+  /** Odsazení spodní a horní plochy kolmo k referenční rovině (pás pro šrafu v řezu). */
+  readonly offsets: readonly [number, number];
+}
+
+const at = (pts: readonly Vec3[], z: number): Vec3[] => pts.map((p) => ({ x: p.x, y: p.y, z }));
+
+function solid(
+  roof: Roof,
+  p: RoofPlane,
+  s: Soffit,
+  kind: SoffitSolid['soffit'],
+  prism: { bottom: readonly Vec3[]; top: readonly Vec3[] },
+  keep: HalfSpace[],
+): SoffitSolid[] {
+  const c = clipPrismAll(prism, keep);
+  if (!c) return [];
+  return [
+    {
+      ...c,
+      elementId: roof.id,
+      materialId: s.materialId as Id,
+      core: false,
+      plane: p.edge,
+      layer: -1,
+      soffit: kind,
+      offsets: [-s.thickness, 0],
+    },
+  ];
+}
+
+/** Hranol pod krokvemi v rovině (rovnoběžně), nebo vodorovně ve výšce okapu. */
+function slabOf(model: Model, roof: Roof, geo: RoofGeometry, p: RoofPlane, s: Soffit, flat: boolean) {
+  if (flat) return { bottom: at(p.polygon, p.eaveZ - s.thickness), top: at(p.polygon, p.eaveZ) };
+  const [bottom, top] = roofPlaneSurfaces(model, roof, geo, p.edge, [-s.thickness, 0]);
+  return bottom && top ? { bottom, top } : null;
+}
+
+/** Tělesa podbití střechy (okap a štít); prázdné = typ podbití nemá nebo střecha je vikýř. */
+export function roofSoffits(
+  model: Model,
+  roof: Roof,
+  geo: RoofGeometry = roofGeometry(model, roof),
+): SoffitSolid[] {
+  const o = model.roofTypes[roof.typeId]?.overhang;
+  if (!o || roof.joinRoof || (!o.eave && !o.gable)) return [];
+  const offset = overhangOffset(model, roof);
+  return geo.planes.flatMap((p) => {
+    const { eave, gable } = overhangEdges(geo, p.edge);
+    const own = geo.edges[eave[0] ?? -1];
+    if (!own) return [];
+    const out: SoffitSolid[] = [];
+    if (o.eave) {
+      const slab = slabOf(model, roof, geo, p, o.eave, o.eave.placement === 'horizontal');
+      if (slab) out.push(...solid(roof, p, o.eave, 'eave', slab, [outsideEdge(own, offset)]));
+    }
+    if (o.gable)
+      for (const g of gable) {
+        const e = geo.edges[g];
+        const slab = e ? slabOf(model, roof, geo, p, o.gable, false) : null;
+        if (e && slab)
+          out.push(
+            ...solid(roof, p, o.gable, 'gable', slab, [outsideEdge(e, offset), insideEdge(own, offset)]),
+          );
+      }
+    return out;
+  });
+}

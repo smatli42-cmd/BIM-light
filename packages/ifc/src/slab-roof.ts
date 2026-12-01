@@ -1,7 +1,17 @@
 // Strop napojený na střechu v IFC (pokyn uživatele 2026-12-01): tělo stropu i roviny střechy, kterou strop
 // zúžil, jako IfcFacetedBrep po vrstvách (stejná tělesa jako 3D a řez, jádro slab-roof/). Skladba typu
 // zůstává IfcMaterialLayerSet; zóny se zúženou skladbou jsou vidět v geometrii vrstev.
-import { ceilingSolids, roofClips, type Model, type Roof, type RoofSolid, type Slab } from '@bim-light/core';
+import {
+  ceilingSolids,
+  overhangClips,
+  roofClips,
+  roofGeometry,
+  roofLayers,
+  type Model,
+  type Roof,
+  type RoofSolid,
+  type Slab,
+} from '@bim-light/core';
 import { facetedBrep, type BrepPoint } from './brep.ts';
 import type { IfcContext } from './context.ts';
 import { str, type Raw } from './step.ts';
@@ -25,7 +35,7 @@ export function joinedSlabBody(c: IfcContext, m: Model, s: Slab, z0: number): Ra
   );
 }
 
-/** Rovina střechy zúžená stropem: tělesa po vrstvách; null = rovina má celou skladbu (jeden hranol). */
+/** Rovina střechy zúžená stropem nebo přesahem: tělesa po vrstvách; null = rovina má celou skladbu (jeden hranol). */
 export function clippedPlaneBody(
   c: IfcContext,
   m: Model,
@@ -34,7 +44,8 @@ export function clippedPlaneBody(
   solids: readonly RoofSolid[],
   dz: number,
 ): Raw | null {
-  if (!roofClips(m, r.id).some((x) => x.plane === plane)) return null;
+  const trimmed = overhangClips(m, r, roofGeometry(m, r), roofLayers(m, r)).some((x) => x.plane === plane);
+  if (!trimmed && !roofClips(m, r.id).some((x) => x.plane === plane)) return null;
   const f = shift(dz);
   const own = solids.filter((s) => s.plane === plane);
   return shape(

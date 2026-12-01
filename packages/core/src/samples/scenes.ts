@@ -47,10 +47,12 @@ import { TRACE_SCENE } from './scenes-trasovani.ts';
 import { TOOL_3D_SCENE } from './scenes-nastroj-3d.ts';
 import { WALL_STEP_SCENES } from './scenes-steny-z.ts';
 import { CEILING_ROOF_SCENE } from './scenes-strop-strecha.ts';
+import { ROOF_OVERHANG_SCENE } from './scenes-presah-strechy.ts';
 import { PLAN_CUT_SCENE } from './scenes-rovina-rezu.ts';
 import { DRAFTING_SCENE } from './scenes-kresba-2d.ts';
 
 export const SCENES: readonly Sample[] = [
+  ROOF_OVERHANG_SCENE,
   DRAFTING_SCENE,
   PLAN_CUT_SCENE,
   CEILING_ROOF_SCENE,

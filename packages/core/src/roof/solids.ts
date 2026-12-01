@@ -16,6 +16,7 @@ import { dormerBound, roofJoinPair, type RoofJoinPair } from './join.ts';
 import { dot3, solve, type Plane3 } from './plane3.ts';
 import type { Roof } from './types.ts';
 import { clipRoofSolid, roofClips } from '../slab-roof/solids.ts';
+import { trimOverhang } from '../roof-overhang/clips.ts';
 
 export interface RoofSolid {
   readonly elementId: Id;
@@ -151,11 +152,20 @@ export function roofSolids(
   });
 }
 
+/** Plochy roviny `plane` v odsazeních `ds` (kolmo k referenční rovině) – podbití v přesahu (roof-overhang/). */
+export function roofPlaneSurfaces(model: Model, roof: Roof, geo: RoofGeometry, plane: number, ds: number[]) {
+  const D = roofLayerOffsets(roofLayers(model, roof));
+  const pl = new Planes(geo, roof.eaveCut, D.at(-1) ?? 0, joinFace(model, roof), null);
+  const p = geo.planes.find((q) => q.edge === plane);
+  return p ? ds.map((d) => pl.surface(p, d)) : [];
+}
+
 /** Tělesa vrstev bez otvorů ve střeše (vikýř, komín – holes.ts): 3D, řez a IFC. */
 export function roofSolidsCut(
   model: Model,
   roof: Roof,
   geo: RoofGeometry = roofGeometry(model, roof),
+  trim = true,
 ): RoofSolid[] {
   const holes = roofHoles(model, roof.id);
   const solids = roofSolids(model, roof, geo);
@@ -163,7 +173,10 @@ export function roofSolidsCut(
   // Vikýř na hřeben: protější rovina v pásu vikýře až po pokos se střechou vikýře (po otvorech – otvor
   // vikýře končí v hřebeni a pokos za hřeben přesahuje).
   const ridged = cutAtRidgeJoins(model, roof, cut, (o) => roofSolids(model, roof, geo, o));
-  return cutAtJoins(model, roof, ridged);
+  // Přesah jen z části skladby (roof-overhang/): vrstvy „končí u stěny“ se oříznou v líci zdi; bez ořezu
+  // (trim false) = obálka střechy pro zakrývání v pohledu (přesah uzavírá podbití a čelo).
+  const joined = cutAtJoins(model, roof, ridged);
+  return trim ? trimOverhang(model, roof, geo, joined) : joined;
 }
 
 /** Trojúhelníky povrchu tělesa (normály ven): spodek, vršek a boky. */

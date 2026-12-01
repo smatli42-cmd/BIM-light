@@ -8,11 +8,15 @@ import { planeZ, roofGeometry } from '../roof/planes.ts';
 import { findRoof, roofLayerOffsets, roofLayers } from '../roof/queries.ts';
 import { slabRoofJoints } from './joint.ts';
 import { joinedCeilings } from './solids.ts';
+import { overhangLayerStart } from '../roof-overhang/zone.ts';
 
 /** Index první vrstvy střechy (odspodu), která je v bodě půdorysu q roviny `plane`; 0 = celá skladba. */
 export function roofLayerStart(model: Model, roofId: Id, plane: number, q: Vec2): number {
   const roof = findRoof(model, roofId);
   if (!roof) return 0;
+  // Přesah střechy (roof-overhang/): za lícem zdi jen vrstvy, které do přesahu pokračují.
+  const over = overhangLayerStart(model, roof, roofGeometry(model, roof), plane, q);
+  if (over) return over;
   const joints = joinedCeilings(model, roofId)
     .flatMap((s) => slabRoofJoints(model, s))
     .filter((j) => j.plane === plane && j.shared > 0);

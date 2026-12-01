@@ -62,6 +62,28 @@ export interface RoofType {
   readonly mark: string;
   readonly compositionId: Id;
   readonly source?: LibraryRef;
+  /** Přesah: hranice a podbití okapu a štítu (roof-overhang/); bez hodnoty hranice v líci, bez podbití. */
+  readonly overhang?: RoofOverhang;
+}
+
+/** Podbití přesahu: materiál, tloušťka, rovnoběžně s krokvemi (pod nimi) nebo vodorovně (okap). */
+export interface Soffit {
+  readonly materialId: Id;
+  readonly thickness: number;
+  readonly placement: SoffitPlacement;
+}
+
+export type SoffitPlacement = 'parallel' | 'horizontal';
+export const SOFFIT_PLACEMENTS: readonly SoffitPlacement[] = ['parallel', 'horizontal'];
+
+/**
+ * Přesah střechy jen z části skladby (pokyn uživatele 2026-12-01): hranice přesahu = svislá rovina nad
+ * referenční čárou (vnější líc zdi) posunutá o `offset` ven (+) / dovnitř (−); podbití okapu a štítu.
+ */
+export interface RoofOverhang {
+  readonly offset: number;
+  readonly eave: Soffit | null;
+  readonly gable: Soffit | null;
 }
 
 /** Předvolby tvaru (jen předvyplní hrany): pultová, sedlová, valbová, polovalbová. */
