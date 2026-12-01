@@ -72,6 +72,34 @@ describe(`${H}: střecha vikýře a hlavní střecha (scéna vikyr-strecha)`, ()
   });
 });
 
+describe(`${H}: zlom – vrstvy nad izolací přejdou z hlavní střechy na vikýř`, () => {
+  it(`${H} / obrázek uživatele: krytina a pojistná hydroizolace hlavní střechy nepokračují pod vikýřem`, () => {
+    const { m, f, s, main, dormers } = scene('vikyr-strecha', 'Řez vikýři');
+    type Poly = readonly { x: number; y: number }[];
+    const touch = (a: Poly, b: Poly) => a.some((p) => b.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 5));
+    const span = (p: Poly) => [Math.min(...p.map((q) => q.x)), Math.max(...p.map((q) => q.x))] as const;
+    for (const mat of ['mat-roof-tiles', 'mat-roof-membrane']) {
+      const polys = (r: Roof): Poly[] =>
+        roofCut(m, r, f, s.range)
+          .filter((p) => p.materialId === mat)
+          .flatMap((p) => p.shapes.map((x) => x.outer));
+      for (const d of dormers)
+        for (const dp of polys(d))
+          for (const mp of polys(main).filter((x) => touch(x, dp))) {
+            // Navazující kus hlavní střechy pod stejnou vrstvou vikýře – dřív stovky mm, po zalomení jen pokos.
+            const [a, b] = span(mp);
+            const [c, e] = span(dp);
+            expect(Math.max(0, Math.min(b, e) - Math.max(a, c))).toBeLessThan(100);
+          }
+    }
+  });
+
+  it(`${H} / obrázek uživatele: izolace vikýře leží na izolaci hlavní střechy, vrstvy bez překryvu`, () => {
+    const { main, dormers, cut } = scene('vikyr-strecha', 'Řez vikýři');
+    for (const d of dormers) expect(overlap(cut(d), cut(main))).toBeLessThan(500);
+  });
+});
+
 describe(`${H}: ukázka vikyr`, () => {
   it(`${H} / šipka 1: hlavní střecha za otvorem vikýře je v řezu vidět, paty krokví leží v ní`, () => {
     const { m, main, f, s } = scene('vikyr', 'Řez vikýřem');

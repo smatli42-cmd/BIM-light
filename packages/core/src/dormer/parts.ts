@@ -89,7 +89,7 @@ function dormerRoof(c: Ctx): Roof {
 
 /**
  * Otvor v hlavní střeše: u fasády přes celou šířku (bočnice na spodním líci), jinak mezi vnitřními líci;
- * končí, kde spodní líc střechy vikýře dosedne na horní líc hlavní střechy (dál leží vikýř na střeše).
+ * končí svislou hranou ve zlomu – spodní líc nosné vrstvy vikýře na horním líci nosné vrstvy hlavní střechy.
  */
 function dormerHole(c: Ctx): SlabOpening {
   const { g } = c;
@@ -99,7 +99,7 @@ function dormerHole(c: Ctx): SlabOpening {
     ifcClass: 'IfcOpeningElement',
     category: 'opening',
     hostIds: [c.main.id],
-    outline: [g.at(h0, g.vOpen), g.at(h1, g.vOpen), g.at(h1, g.vCheek), g.at(h0, g.vCheek)].map(pt),
+    outline: [g.at(h0, g.vOpen), g.at(h1, g.vOpen), g.at(h1, g.vJoin), g.at(h0, g.vJoin)].map(pt),
   };
 }
 

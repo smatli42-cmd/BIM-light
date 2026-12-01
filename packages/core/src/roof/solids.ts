@@ -10,12 +10,10 @@ import { roofGeometry, type RoofBound, type RoofGeometry, type RoofPlane } from 
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { triangulate } from './triangulate.ts';
 import { cutRoofSolids, roofHoles } from './holes.ts';
+import { cutAtJoins, cutAtMainJoints } from './join-cut.ts';
+import { dormerBound, roofJoinPair, type RoofJoinPair } from './join.ts';
+import { dot3, solve, type Plane3 } from './plane3.ts';
 import type { Roof } from './types.ts';
-
-interface Plane3 {
-  readonly n: Vec3;
-  readonly k: number;
-}
 
 export interface RoofSolid {
   readonly elementId: Id;
@@ -29,31 +27,10 @@ export interface RoofSolid {
   readonly top: readonly Vec3[];
 }
 
-const dot3 = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
-
-function solve(a: Plane3, b: Plane3, c: Plane3): Vec3 | null {
-  const det =
-    a.n.x * (b.n.y * c.n.z - b.n.z * c.n.y) -
-    a.n.y * (b.n.x * c.n.z - b.n.z * c.n.x) +
-    a.n.z * (b.n.x * c.n.y - b.n.y * c.n.x);
-  if (Math.abs(det) < 1e-6) return null;
-  const col = (k: [number, number, number], i: 0 | 1 | 2) => {
-    const m = [a, b, c].map((p, r) => [p.n.x, p.n.y, p.n.z].map((v, j) => (j === i ? k[r] : v)));
-    const [r0, r1, r2] = m as [number[], number[], number[]];
-    return (
-      (r0[0] as number) * ((r1[1] as number) * (r2[2] as number) - (r1[2] as number) * (r2[1] as number)) -
-      (r0[1] as number) * ((r1[0] as number) * (r2[2] as number) - (r1[2] as number) * (r2[0] as number)) +
-      (r0[2] as number) * ((r1[0] as number) * (r2[1] as number) - (r1[1] as number) * (r2[0] as number))
-    );
-  };
-  const k: [number, number, number] = [a.k, b.k, c.k];
-  return { x: col(k, 0) / det, y: col(k, 1) / det, z: col(k, 2) / det };
-}
-
-/** Hrana obrysu napojená na horní líc jiné střechy (Join Roof) a ten líc jako rovina. */
+/** Hrana obrysu napojená zlomem na jinou střechu (Join Roof, join.ts). */
 interface JoinFace {
   readonly edge: number;
-  readonly face: Plane3;
+  readonly pair: RoofJoinPair;
 }
 
 class Planes {
@@ -86,7 +63,7 @@ class Planes {
   bound(p: RoofPlane, b: RoofBound, d: number): Plane3 {
     if (b.kind === 'eave') return this.eave(p);
     if (b.kind === 'plane') return this.face(b.plane, d);
-    if (this.join && b.edge === this.join.edge) return this.join.face;
+    if (this.join && b.edge === this.join.edge) return dormerBound(this.join.pair, d);
     const e = this.geo.edges[b.edge] as EdgeLine;
     return { n: { x: e.n.x, y: e.n.y, z: 0 }, k: e.c - e.overhang };
   }
@@ -132,18 +109,10 @@ class Planes {
   }
 }
 
-/** Horní líc roviny střechy, na kterou je hrana napojená (Join Roof); null = napojení neplatí. */
+/** Napojení hrany zlomem na jinou střechu; null = napojení neplatí. */
 function joinFace(model: Model, roof: Roof): JoinFace | null {
-  const j = roof.joinRoof;
-  const target = j ? model.elements[j.roofId] : undefined;
-  if (!j || target?.category !== 'roof' || target.id === roof.id) return null;
-  const tg = roofGeometry(model, target);
-  const p = tg.planes.find((q) => q.edge === j.plane);
-  const e = tg.edges[j.plane];
-  if (!p || !e) return null;
-  const top = roofLayerOffsets(roofLayers(model, target)).at(-1) ?? 0;
-  const k = dot3(p.normal, { x: e.a.x, y: e.a.y, z: tg.refZ + e.lift }) + top;
-  return { edge: j.edge, face: { n: p.normal, k } };
+  const pair = roofJoinPair(model, roof);
+  return pair && roof.joinRoof ? { edge: roof.joinRoof.edge, pair } : null;
 }
 
 export function roofSolids(
@@ -176,7 +145,8 @@ export function roofSolidsCut(
 ): RoofSolid[] {
   const holes = roofHoles(model, roof.id);
   const solids = roofSolids(model, roof, geo);
-  return holes.length ? cutRoofSolids(solids, holes) : solids;
+  const own = cutAtMainJoints(model, roof, holes.length ? cutRoofSolids(solids, holes) : solids);
+  return cutAtJoins(model, roof, own);
 }
 
 /** Trojúhelníky povrchu tělesa (normály ven): spodek, vršek a boky. */

@@ -35,6 +35,8 @@ export interface DormerGeometry {
   readonly vCheek: number;
   readonly vHole: number;
   readonly vBack: number;
+  /** Svislá hrana otvoru ve zlomu (konec otvoru v hlavní střeše, join.ts). */
+  readonly vJoin: number;
   /** Hřeben hlavní střechy nad okapem (v). */
   readonly vRidge: number;
   /** Skutečný sklon střechy vikýře (°; na hřeben spočítaný). */
@@ -59,10 +61,16 @@ export function wallTypeThickness(model: Model, typeId: string): number {
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /** Svislá vzdálenost spodního a horního líce skladby od referenční roviny (mm). */
-function verticalOffsets(model: Model, typeId: string, cos: number): { bottom: number; top: number } {
-  const roof = { typeId } as Roof;
-  const d = roofLayerOffsets(roofLayers(model, roof));
-  return { bottom: (d[0] ?? 0) / cos, top: (d.at(-1) ?? 0) / cos };
+function verticalOffsets(
+  model: Model,
+  typeId: string,
+  cos: number,
+): { bottom: number; top: number; coreTop: number } {
+  const layers = roofLayers(model, { typeId } as Roof);
+  const d = roofLayerOffsets(layers);
+  const last = layers.map((l) => l.function).lastIndexOf('core');
+  const coreTop = last < 0 ? (d.at(-1) ?? 0) : (d[last + 1] ?? 0);
+  return { bottom: (d[0] ?? 0) / cos, top: (d.at(-1) ?? 0) / cos, coreTop: coreTop / cos };
 }
 
 /** Kde se potkají dvě přímky z = a + k·v (průsečnice rovin). */
@@ -73,7 +81,7 @@ interface Levels {
   readonly tanMain: number;
   readonly elevation: number;
   readonly roofTypeId: string;
-  readonly main: { readonly bottom: number; readonly top: number };
+  readonly main: { readonly bottom: number; readonly top: number; readonly coreTop: number };
 }
 
 /** Spodek čela (absolutně): u fasády nad podlažím, jinak horní líc hlavní střechy na vnějším líci čela. */
@@ -107,7 +115,9 @@ function levels(model: Model, st: Dormer['settings'], k: Levels, tanDormer: numb
   const vCheek = meet(a + own.bottom, tanDormer, top, k.tanMain);
   const vHole = meet(a + own.top, tanDormer, top, k.tanMain);
   const vBack = Math.max(vHole, meet(a + own.bottom, tanDormer, k.ref0 + k.main.bottom, k.tanMain));
-  return { zf, refZ, vCheek, vHole, vBack };
+  // Svislá hrana otvoru: spodní líc nosné vrstvy vikýře (ref. čára) na horním líci nosné vrstvy hlavní střechy.
+  const vJoin = meet(a, tanDormer, k.ref0 + k.main.coreTop, k.tanMain);
+  return { zf, refZ, vCheek, vHole, vBack, vJoin };
 }
 
 /** Bod půdorysu ze souřadnic (s podél okapu, v od ref. čáry okapu do střechy). */
@@ -162,7 +172,7 @@ export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeome
   const bad = slopeProblem(st, tanDormer, tanMain);
   if (bad) return bad;
   const facade = st.front === 'facade';
-  const { zf, refZ, vCheek, vHole, vBack } = levels(model, st, k, tanDormer);
+  const { zf, refZ, vCheek, vHole, vBack, vJoin } = levels(model, st, k, tanDormer);
   const vf = st.eaveDistance;
   const tw = wallTypeThickness(model, spec.frontWallTypeId);
   const tc = wallTypeThickness(model, spec.cheekWallTypeId);
@@ -174,7 +184,7 @@ export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeome
   // Čelo v líci fasády: otvor přeruší i okap (od přesahu před čelem), bočnice sahají na spodní líc střechy.
   const vOpen = facade ? Math.min(vf, 0) - edge.overhang - 100 : vf + tw;
   const baseOffset = facade ? main.bottom - main.top : 0;
-  const sizes = { s0, s1, vf, tw, tc, zf, refZ, vCheek, vHole, vBack, vOpen, vRidge, baseOffset };
+  const sizes = { s0, s1, vf, tw, tc, zf, refZ, vCheek, vHole, vBack, vJoin, vOpen, vRidge, baseOffset };
   const geo = { edge, plane, elevation, facade, tanMain, tanDormer, at: pointAt(edge), ...sizes };
   const where = placeProblem(geo);
   if (where) return where;

@@ -1,0 +1,128 @@
+// Hlavní střecha ve zlomu se střechou vikýře (join.ts): vrstvy nad nosnou vrstvou se v šířce střechy vikýře
+// (i s bočními přesahy) od svislé hrany otvoru dál seříznou pokosem – krytina, latě a pojistná hydroizolace
+// hlavní střechy pod vikýř nepokračují, přejdou na střechu vikýře. Nosná vrstva a vrstvy pod ní končí
+// svislou hranou otvoru (otvor ve střeše, holes.ts). Jen výpočet.
+import type { Vec3 } from '../covering/frame.ts';
+import type { Model } from '../model/types.ts';
+import type { EdgeLine } from './edge-lines.ts';
+import { clipSolid } from './holes.ts';
+import { faceAt, joinedTo, mainMiter, roofJoinPair, type RoofJoinPair } from './join.ts';
+import { dot3, meetLine, planeThrough, type Plane3 } from './plane3.ts';
+import { roofLayerOffsets, roofLayers } from './queries.ts';
+import type { RoofSolid } from './solids.ts';
+import type { Roof } from './types.ts';
+
+type Body = { readonly bottom: readonly Vec3[]; readonly top: readonly Vec3[] };
+
+/** Ořez mnohoúhelníku polorovinou n·p ≥ k. */
+function clipPoly(poly: readonly Vec3[], pl: Plane3): Vec3[] {
+  const out: Vec3[] = [];
+  const side = (p: Vec3) => dot3(pl.n, p) - pl.k;
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length] as Vec3;
+    const [sa, sb] = [side(a), side(b)];
+    if (sa >= 0) out.push(a);
+    if (sa >= 0 !== sb >= 0) {
+      const t = sa / (sa - sb);
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
+    }
+  });
+  return out;
+}
+
+/** Těleso oříznuté obecnou rovinou; spodek a vršek zvlášť (stejný tvar = stejný počet vrcholů). */
+function clipByPlane(b: Body, pl: Plane3): Body | null {
+  const bottom = clipPoly(b.bottom, pl);
+  const top = clipPoly(b.top, pl);
+  // Celý líc za pokosem = vrstva tu končí (zbylý klínek u hřebene je pod tloušťkou vrstvy).
+  if (bottom.length < 3 || top.length < 3) return null;
+  return bottom.length === top.length ? { bottom, top } : b;
+}
+
+interface Zone {
+  readonly e: EdgeLine;
+  readonly s0: number;
+  readonly s1: number;
+  readonly vEdge: number;
+}
+
+/** Pás hlavní střechy pod střechou vikýře: šířka střechy vikýře s přesahy, od svislé hrany otvoru dál. */
+function zoneOf(j: RoofJoinPair, dormer: Roof): Zone {
+  const e = j.main.geo.edges[j.main.plane] as EdgeLine;
+  const ss = dormer.outline.map((q) => e.d.x * q.x + e.d.y * q.y);
+  const over = Math.max(dormer.edges[1]?.overhang ?? 0, dormer.edges[3]?.overhang ?? 0);
+  const p = { x: j.edge.n.x * j.edge.k, y: j.edge.n.y * j.edge.k };
+  return {
+    e,
+    s0: Math.min(...ss) - over,
+    s1: Math.max(...ss) + over,
+    vEdge: e.n.x * p.x + e.n.y * p.y - e.c,
+  };
+}
+
+/** Kus tělesa v pásu (s0 … s1, v ≥ vEdge) a zbytek mimo pás. */
+function split(b: Body, z: Zone): { inside: Body | null; rest: Body[] } {
+  const cut = (n: { x: number; y: number }, c: number) => ({ n, c });
+  const lo = cut(z.e.d, z.s0);
+  const hi = cut({ x: -z.e.d.x, y: -z.e.d.y }, -z.s1);
+  const up = cut(z.e.n, z.e.c + z.vEdge);
+  const flip = (k: { n: { x: number; y: number }; c: number }) => cut({ x: -k.n.x, y: -k.n.y }, -k.c);
+  const rest: Body[] = [];
+  let cur: Body = b;
+  for (const k of [lo, hi, up]) {
+    const out = clipSolid(cur.bottom, cur.top, flip(k));
+    if (out.bottom.length >= 3) rest.push(out);
+    cur = clipSolid(cur.bottom, cur.top, k);
+    if (cur.bottom.length < 3) return { inside: null, rest };
+  }
+  return { inside: cur, rest };
+}
+
+/** Tělesa hlavní střechy s pokosem horních vrstev ve zlomu se střechami vikýřů. */
+export function cutAtJoins<T extends RoofSolid>(model: Model, roof: Roof, solids: readonly T[]): T[] {
+  const D = roofLayerOffsets(roofLayers(model, roof));
+  let out = [...solids];
+  for (const dormer of joinedTo(model, roof)) {
+    const j = roofJoinPair(model, dormer);
+    if (!j) continue;
+    const z = zoneOf(j, dormer);
+    out = out.flatMap((s) => {
+      const a = D[s.layer] ?? 0;
+      if (s.plane !== j.main.plane || a < j.main.core1 - 1e-6) return [s];
+      const miter = mainMiter(j, a, D[s.layer + 1] ?? a);
+      const parts = split(s, z);
+      const kept = parts.inside && miter ? clipByPlane(parts.inside, miter) : parts.inside;
+      return [...parts.rest, ...(kept ? [kept] : [])].map((p) => ({ ...s, ...p }));
+    });
+  }
+  return out;
+}
+
+/** Spojnice roviny hlavní střechy se sousední (hřeben, nároží) přes všechny vrstvy; normála k rovině vikýře. */
+function jointPlanes(j: RoofJoinPair): Plane3[] {
+  const own = j.main.geo.planes.find((p) => p.edge === j.main.plane);
+  const e = j.main.geo.edges[j.main.plane] as EdgeLine;
+  const others = (own?.bounds ?? []).flatMap((b) => (b.kind === 'plane' ? [b.plane] : []));
+  return others.flatMap((o) => {
+    const other = { geo: j.main.geo, plane: o };
+    const l0 = meetLine(faceAt(j.main, 0), faceAt(other, 0));
+    const l1 = meetLine(faceAt(j.main, j.main.top), faceAt(other, j.main.top));
+    const pl = l0 && l1 ? planeThrough(l0.p, l1.p, l0.dir) : null;
+    if (!pl || !l0) return [];
+    // Strana roviny vikýře: od spojnice dolů po rovině hlavní střechy (k okapu).
+    const keep: Vec3 = { x: l0.p.x - e.n.x * 3000, y: l0.p.y - e.n.y * 3000, z: l0.p.z - e.tan * 3000 };
+    return [dot3(pl.n, keep) >= pl.k ? pl : { n: { x: -pl.n.x, y: -pl.n.y, z: -pl.n.z }, k: -pl.k }];
+  });
+}
+
+/** Tělesa střechy vikýře oříznutá spojnicemi rovin hlavní střechy (vikýř na hřeben nepřeleze hřeben). */
+export function cutAtMainJoints<T extends RoofSolid>(model: Model, roof: Roof, solids: readonly T[]): T[] {
+  const j = roofJoinPair(model, roof);
+  if (!j) return [...solids];
+  const planes = jointPlanes(j);
+  return solids.flatMap((s) => {
+    let b: Body | null = s;
+    for (const pl of planes) b = b ? clipByPlane(b, pl) : null;
+    return b ? [{ ...s, ...b }] : [];
+  });
+}
