@@ -24,6 +24,27 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Zlom střechy vikýře a hlavní střechy – vrstvy přecházejí plynule (hlášení uživatele 2026-12-01, obrázek „jak by to mělo vypadat“) – scéna `?ukazka=vikyr-strecha`
+
+Uživatel: „Nemůže pokračovat krytina pod navazující střechou vikýře.“ Test `dormer/roof-join.test.ts` (krytina
+a pojistná hydroizolace hlavní střechy pod vikýřem) bez opravy padá.
+
+- **Nastudováno** (rešerše 2026-12-01): napojení pultového vikýře na hlavní střechu je zlom (Baunetz Wissen
+  „Schleppdachknick“). Pojistná hydroizolace jde přes zlom vcelku (ohne se, při napojení horní pás přes spodní),
+  kontralatě se ve zlomu seříznou na pokos, latě zdvojené těsně nad a pod zlomem, krytina horní plochy přesahuje
+  přes krytinu vikýře – u tašek zlomové tašky nebo zlomový plech (Knickblech) pod poslední řadou horní plochy,
+  falcovaný plech jde přes zlom vcelku (Quetschfalz). Tepelná izolace mezi krokvemi navazuje v celé tloušťce,
+  krokve vikýře leží na horní výměně. Zdroje: baunetzwissen.de/glossar/d/dachknick-227200 (zlom střechy),
+  vzorový výkaz Rheinzink „Schleppdachgaube Stehfalzdach“ (falcované pásy přes zlom), heinze.de – doplňkové
+  opatření přes zlom do strmější plochy; přednáška ČVUT FA Pozemní stavitelství IV – detaily šikmých střech.
+- **Kresba (řez, pohled, 3D, půdorys, IFC – jedna tělesa, `roof/join.ts`, `roof/join-cut.ts`):**
+  vrstvy nad nosnou vrstvou se ve zlomu spojí pokosem vrstva na vrstvu (od horního líce nosné vrstvy) –
+  krytina, latě a pojistná hydroizolace hlavní střechy končí ve zlomu a přecházejí na vikýř; nosná vrstva
+  (krokve s izolací) vikýře leží na nosné vrstvě hlavní střechy (izolace jedna plocha); parozábrana a obklad
+  vikýře i nosná vrstva hlavní střechy končí **svislou hranou otvoru** tam, kde spodní líc nosné vrstvy vikýře
+  dosedne na horní líc nosné vrstvy hlavní střechy (otvor v hlavní střeše končí tam). Vikýř na hřeben se navíc
+  ořízne spojnicí rovin hlavní střechy (hřeben, nároží) – nepřeleze na druhou rovinu.
+
 ### Oprava vikýře v řezu – střecha vikýře na hřeben, napojení na hlavní střechu, střecha za řezem (hlášení uživatele 2026-12-01) – scéna `?ukazka=vikyr-strecha`
 
 Uživatel: „Zobrazení vikýře v řezu není správné… Udělej nejdříve pouze samotnou střechu a z ní střechu vikýře
@@ -168,6 +189,14 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
 20. **Střecha za řezem jako průmět těles:** zakrývá i to, co leží ve skladbě střechy – v řezu krovem
     (`krov-vazby`, Řez V1) se krokve uvnitř skladby za řezem už nekreslí (délka pohledových hran krovu 322 →
     133 m); sloupky, kleštiny, vaznice a vzpěry pod střechou zůstávají vidět.
+
+21. **Zlom = pokos vrstev nad nosnou vrstvou** (spárované od horního líce nosné vrstvy; při jiné skladbě
+    vikýře se krytina potká jen přibližně), **nosná na nosné**, svislá hrana otvoru na horní výměně. Zlomový
+    plech, zlomové tašky a zdvojené latě se nekreslí (jsou pod rozlišením skladby) – přijdou s oplechováním.
+22. **Boky střechy vikýře** (boční přesahy): hlavní střecha pod přesahem zůstává celá až ke svislé hraně
+    otvoru, dál se její horní vrstvy v šířce střechy vikýře i s přesahy seříznou pokosem. Mezi koncem bočnice
+    a svislou hranou otvoru se spodní vrstvy přesahu vikýře a horní vrstvy hlavní střechy krátce překrývají
+    (ve 3D u boku, v řezu středem vikýře ne) – vyřeší lemování boku vikýře.
 
 ## Otevřené
 
