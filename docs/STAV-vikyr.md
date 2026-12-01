@@ -217,6 +217,7 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
 
 ## Otevřené
 
+- **Etapy 2–4 pozastaveny 2026-12-01 – uživatel studuje skladby vikýře; nepokračovat bez jeho pokynu.**
 - **Návrh dalšího postupu** `docs/navrh-vikyre.md`: cesta A schválena (2026-12-01), etapa 1 hotová; otázky 2–5
   čekají na potvrzení (Rozhodl Code 12–15). Další: **etapa 2 – krov vikýře** (pozednice čela, zdvojené krajní
   krokve, přerušené vaznice a kleštiny, přesné napojení střech bez klínu).
