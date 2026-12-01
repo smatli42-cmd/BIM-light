@@ -24,6 +24,32 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Etapa 1 návrhu – typ vikýře, skladby, napojené rohy, přerušená nadezdívka, 2026-12-01 (scéna `?ukazka=vikyr-typ`, typ i v `dum`)
+
+Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta A“).
+
+- **Typ vikýře** (`dormer/dormer-type.ts`, `model.dormerTypes`, migrace **60 → 61**): tvar (pultový), typ stěny
+  čela, typ stěny bočnic, typ střechy vikýře (*Jako hlavní střecha* = bez typu), název, značka V1, V2…, odkaz na
+  původ v knihovně (základ 21). Vikýř nese jen `typeId` + rozměry a polohu. Migrace dá každé dvojici „typ stěn +
+  typ střechy“ starých vikýřů vlastní typ (díly se nezmění). Výchozí typ **„Pultový – dřevěná rámová stěna“**
+  se zkopíruje s prvním vikýřem i s typem stěny **„Rámová stěna vikýře 260“**.
+- **Změna typu přestaví všechny vikýře typu** (přepočet není ruční úprava – díly se nezamknou).
+- **Rohy čela a bočnic jsou uložená napojení** (`dormer/joins.ts`, ATSTART / ATEND jako běžný roh): referenční
+  čáry se potkají ve vnějších rozích, vrstvy v rohu řeší společné napojení podle priorit (stejné skladby =
+  pokos vrstva na vrstvu). Smazání vikýře napojení odebere, odpojení je nechá.
+- **Přerušení nadezdívky pod čelem v líci fasády** (`dormer/knee-gap.ts`): stěna podlaží, kterou čelo v půdorysu
+  překrývá, dostane prázdný otvor v šířce čela přes celou výšku (díl vikýře `kneeGap:<id stěny>`, zámek,
+  smazaný se nevrátí). Sleduje posun a šířku vikýře i změnu stěny; zmizí, když čelo není v líci fasády.
+  Otvor, který by se do stěny nevešel (okno v nadezdívce), se vynechá – vikýř se kvůli němu neodmítne.
+- **Příkazy** `dormerType.create`, `dormerType.update`, `dormerType.duplicate`, `dormerType.delete`; `dormer.create`
+  a `dormer.update` mají `typeId`. **Dotaz** `dormerType.list` (skladby, tloušťky, počet vikýřů), `dormer.list`
+  navíc `cornerIds` a `kneeGapIds`.
+- **Rozhraní:** pole *Typ vikýře* v info boxu nástroje i vybraného vikýře, tlačítko *Upravit typ vikýře…*;
+  **Editor typů › Vikýře** (seznam, vrstvy čela / bočnic od vnějšího líce, střecha, Nový, Duplikovat, Smazat
+  jen nepoužitý).
+- Testy `dormer/dormer-type.test.ts`, AI `ai/scenario-dormer.test.ts` (etapa 1), e2e `vikyr-typ.spec.ts`;
+  nápověda `docs/napoveda/prvky/vikyr.md` (Typ vikýře).
+
 ### Vikýř – pultový vikýř, otvor ve střeše, výměny v krovu, nástroj a úchyty, 2026-11-30 (scéna `?ukazka=vikyr`, vikýř i v `dum`)
 
 - **Prvek vikýř** (`dormer/`): generátor uložený v modelu (`model.dormers`, migrace **58 → 59**) navázaný na
@@ -88,13 +114,35 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
     krytinou na vnitřním líci čela + 50).
 11. **Úchyty:** jen v půdorysu (střed čela a konce čela); výška čela a sklon se mění v info boxu.
 
+## Rozhodl Code – etapa 1 (k potvrzení, otázky 2–5 návrhu; výchozí řešení podle koordinátora 2026-12-01)
+
+12. **Otázka 2 – nosná konstrukce čela a bočnic** zatím jen jako vrstva skladby rámové stěny (KVH 60/160
+    s minerální vatou = vrstva *Minerální vata* 160), ne jako trámy v kusovníku. Rozhodne se v etapě 2.
+13. **Otázka 3 – nadezdívka pod čelem v líci fasády se přeruší automaticky** prázdným otvorem (jeden mechanismus
+    otvoru v hostiteli, Revit *Wall Opening*); stěnu uživatele generátor nedělí ani nemaže. Výška otvoru = výška
+    stěny podle vazby výšky (u nadezdívky s vrškem ke střeše zůstane nad ní klín pod šikmou střechou – viz
+    Otevřené). Nahrazuje větu „nadezdívku si uživatel přeruší sám“ v bodě 4.
+14. **Otázka 4 – výchozí typ „Pultový – dřevěná rámová stěna“**: čelo i bočnice „Rámová stěna vikýře 260“, vrstvy
+    od vnějšího líce omítka 10, EPS 60 (omítka na izolantu), OSB 15 (materiál *Dřevo*), KVH 60/160 + minerální
+    vata 160, parozábrana 1, sádrokarton 12,5 – jen materiály z knihovny. Střecha vikýře *Jako hlavní střecha*.
+    Nahrazuje bod 6 („Stěna vikýře 200“ zůstává ve starších projektech).
+15. **Otázka 5 – pořadí tvarů:** sedlový, potom valbový; volské oko odloženo.
+16. **Typ vs. instance:** v typu tvar a skladby (Revit typy dílů, Archicad Dormer); rozměry, poloha, čelo
+    na střeše / v líci fasády a okna zůstávají u vikýře. Prázdný seznam typů = výchozí typ vznikne s prvním vikýřem
+    (nový projekt nemá typ vikýře, aby se neposunula id).
+17. **Rohy čela a bočnic** (nahrazuje bod 7): uložené napojení se doplní při každém přepočtu, když chybí; kdo
+    nechce spoj vrstev, nastaví styl rohu *Nespojovat* (zrušené napojení generátor obnoví).
+
 ## Otevřené
 
-- **Návrh dalšího postupu** (podnět uživatele 2026-12-01: AI, nebo náčrt? skladby, napojení, krov): `docs/navrh-vikyre.md` –
-  doporučení typ vikýře + parametrický generátor, etapy a otázky; čeká na odpovědi uživatele.
+- **Návrh dalšího postupu** `docs/navrh-vikyre.md`: cesta A schválena (2026-12-01), etapa 1 hotová; otázky 2–5
+  čekají na potvrzení (Rozhodl Code 12–15). Další: **etapa 2 – krov vikýře** (pozednice čela, zdvojené krajní
+  krokve, přerušené vaznice a kleštiny, přesné napojení střech bez klínu).
+- Nadezdívka s vrškem připojeným ke střeše: otvor pod čelem má výšku stěny podle vazby, klín nad ní pod šikmou
+  střechou zůstává (u vikýře v líci fasády je tam otvor v hlavní střeše).
 - Další typy vikýře: sedlový, valbový, trojúhelníkový, volské oko (data připravená – `kind`).
 - Oplechování a úžlabí jako prvky (dnes jen napojení geometrií), přesné oříznutí střechy vikýře hlavní
-  střechou (Revit Join Roof), napojení stěn čela a bočnic jako uložené vztahy.
+  střechou (Revit Join Roof).
 - Otvor ve střeše v IFC (IfcOpeningElement k IfcRoof) – dnes se exportuje jen otvor v desce; v IFC je hlavní
   střecha zatím celá.
 - Samostatný otvor ve střeše nástrojem (komín, prostup, střešní okno) – mechanismus je hotový, chybí nástroj.

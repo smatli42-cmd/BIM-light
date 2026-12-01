@@ -36,6 +36,7 @@ import { DIMENSION_FONT_SCENE } from './scenes-pismo-kot.ts';
 import { KROV_LEZATA, KROV_VAZBY } from './scenes-krov-vazby.ts';
 import { KROV_KUSOVNIK } from './scenes-krov-kusovnik.ts';
 import { DORMER_SCENE } from './scenes-vikyr.ts';
+import { DORMER_TYPE_SCENE } from './scenes-vikyr-typ.ts';
 import { KROV_VIEW_HIDDEN } from './scenes-krov-pohled.ts';
 import { BEAM_IN_SECTION } from './scenes-tram-v-rezu.ts';
 import { TAB_CARD_SCENE } from './scenes-tab-karta.ts';
@@ -43,6 +44,7 @@ import { ROOM_LEADER_SCENE } from './scenes-mistnost-odkaz.ts';
 import { LEVEL_ARROW_SCENE } from './scenes-vyskova-sipka.ts';
 
 export const SCENES: readonly Sample[] = [
+  DORMER_TYPE_SCENE,
   LEVEL_ARROW_SCENE,
   ROOM_LEADER_SCENE,
   TAB_CARD_SCENE,

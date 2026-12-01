@@ -6,8 +6,8 @@ import { vec } from '../geometry/index.ts';
 import { KNEE, LENGTH, SPAN } from './krov-frame.ts';
 import type { Sample, SampleContext } from './types.ts';
 
-/** Nadezdívka s mezerou pro čelo vikýře, strop pod podkrovím a sedlová střecha. */
-function attic(c: SampleContext, gap: [number, number]): string {
+/** Nadezdívka (s mezerou pro čelo vikýře, nebo průběžná), strop pod podkrovím a sedlová střecha. */
+export function attic(c: SampleContext, gap?: [number, number]): string {
   const roofTypeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
   const height = { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: KNEE } };
   const typeId = c.type('Zdivo 300');
@@ -20,8 +20,7 @@ function attic(c: SampleContext, gap: [number, number]): string {
       status: 'existing',
     })[0] as string;
   const walls = [
-    wall([0, 0], [gap[0], 0]),
-    wall([gap[1], 0], [LENGTH, 0]),
+    ...(gap ? [wall([0, 0], [gap[0], 0]), wall([gap[1], 0], [LENGTH, 0])] : [wall([0, 0], [LENGTH, 0])]),
     c.run('wall.chain', {
       storeyId: c.storeyId,
       typeId,

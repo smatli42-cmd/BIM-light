@@ -23,6 +23,21 @@ Výška čela se měří od spodku čela (horní líc hlavní střechy, u fasád
 vikýře. Když se vikýř do roviny střechy nevejde (je moc vysoký nebo blízko hřebene), nástroj ho nevloží
 a napíše proč.
 
+## Typ vikýře
+
+**Typ vikýře** určuje tvar a **skladby dílů**: typ stěny čela, typ stěny bočnic a typ střechy vikýře
+(*Jako hlavní střecha* = stejná skladba jako hlavní střecha). Vikýř sám nese jen rozměry a polohu – stejně
+jako okno (typ + instance). První vikýř v projektu přinese výchozí typ **V1 Pultový – dřevěná rámová stěna**
+(rámová stěna 260: omítka, EPS, OSB, KVH s minerální vatou, parozábrana, sádrokarton).
+
+- Typ vyber v info boxu nástroje Vikýř nebo vybraného vikýře (pole *Typ vikýře*).
+- *Upravit typ vikýře…* otevře **Editor typů › Vikýře**: název, značka, typ stěny čela a bočnic, střecha;
+  *Nový*, *Duplikovat*, *Smazat* (jen nepoužitý typ). **Změna typu přestaví všechny vikýře toho typu.**
+- Rohy čela a bočnic jsou **napojené** jako běžný roh stěn – vrstvy se v rohu potkají podle priorit (styl
+  rohu jde změnit jako u každého rohu).
+- Čelo **v líci fasády** přeruší nadezdívku pod sebou samo: stěna dostane prázdný otvor v šířce čela, který
+  se posouvá s vikýřem. Smazaný otvor se už nevytvoří.
+
 ## Úpravy
 
 - Klikni na stěnu nebo střechu vikýře → info box **Vikýř**: všechna pole, poloha středu čela od začátku okapu
@@ -43,6 +58,7 @@ jsou nové prvky i ve stávajícím krovu. Střecha vikýře dostane vlastní kr
 ## Typický postup – půdní vestavba s vikýřem
 
 1. Stávající krov z generátoru (předvolba stojaté stolice, stav stávající), viz Krov.
-2. Nadezdívku v místě vikýře přeruš (vikýř s čelem v líci fasády stojí od podlahy).
-3. Nástroj Vikýř, čelo *V líci fasády*, šířka, výška čela, 2 okna, klik na okap.
+2. Nástroj Vikýř, typ vikýře (skladby), čelo *V líci fasády*, šířka, výška čela, 2 okna, klik na okap –
+   nadezdívka pod čelem se přeruší sama.
+3. V Editoru typů › Vikýře dolaď skladbu čela, bočnic a střechy vikýře (přestaví všechny vikýře typu).
 4. Řez vikýřem (nástroj Řez) a výkaz Kusovník krovu pro tesaře.
