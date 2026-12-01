@@ -5,13 +5,13 @@
 import {
   ceilingSolids,
   slabCutsByWalls,
-  solidTriangles,
   slabLevels,
   type Model,
   type Slab as SlabElement,
   type Vec2,
   type Vec3,
 } from '@bim-light/core';
+import { ceilingLayerMesh } from './ceiling-mesh.ts';
 import { sliceLayer, type Cutter } from './slice.ts';
 import { materialOpacity, type Solid } from './solids.ts';
 
@@ -23,7 +23,7 @@ export function slabSolids(
   slab: SlabElement,
   holes: readonly (readonly Vec2[])[] = [],
 ): Solid[] {
-  const joined = slab.roofJoin ? joinedSolids(model, slab) : [];
+  const joined = slab.roofJoin ? joinedSolids(model, slab, [...holes, ...(slab.holes ?? [])]) : [];
   if (joined.length) return joined;
   const type = model.slabTypes[slab.typeId];
   const comp = type ? model.compositions[type.compositionId] : undefined;
@@ -70,9 +70,9 @@ const ring = (pts: readonly Vec3[]) => pts.flatMap((p, i) => flat([p, pts[(i + 1
 
 /**
  * Strop napojený na střechu (jádro slab-roof/): vrstvy jako obecná tělesa oříznutá pokosem; hrany = spodní
- * líc první a horní líc poslední vrstvy a svislé spoje. Otvory v napojeném stropu se ve 3D zatím nevyříznou.
+ * líc první a horní líc poslední vrstvy a svislé spoje; otvory (půdní schody) se vyříznou (ceiling-mesh.ts).
  */
-function joinedSolids(model: Model, slab: SlabElement): Solid[] {
+function joinedSolids(model: Model, slab: SlabElement, holes: readonly (readonly Vec2[])[]): Solid[] {
   const parts = ceilingSolids(model, slab);
   const first = parts[0];
   const last = parts[parts.length - 1];
@@ -80,6 +80,10 @@ function joinedSolids(model: Model, slab: SlabElement): Solid[] {
   const edges = [
     ...ring(first.bottom),
     ...ring(last.top),
+    ...holes.flatMap((h) => [
+      ...ring(h.map((q) => ({ ...q, z: first.bottom[0]?.z ?? 0 }))),
+      ...ring(h.map((q) => ({ ...q, z: last.top[0]?.z ?? 0 }))),
+    ]),
     ...(first.bottom.length === last.top.length
       ? first.bottom.flatMap((p, i) => flat([p, last.top[i] as Vec3]))
       : []),
@@ -92,7 +96,7 @@ function joinedSolids(model: Model, slab: SlabElement): Solid[] {
       color: mat?.color ?? FALLBACK_COLOR,
       opacity: materialOpacity(mat),
       slabs: [],
-      mesh: solidTriangles(p).flatMap(flat),
+      mesh: ceilingLayerMesh(p.bottom, p.top, holes),
       ...(i === 0 && { edges }),
     };
   });

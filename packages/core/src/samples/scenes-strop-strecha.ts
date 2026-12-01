@@ -1,7 +1,7 @@
 // Testovací scéna – strop podkroví napojený na sedlovou střechu (pokyn uživatele 2026-12-01, vzor Archicad):
 // 2.NP (podkroví) se sedlovou střechou 45° 10 × 8 m a stropem podkroví S1 (krokve s izolací) +2,200 nad
 // podlahou; strop je nakreslený užší, napojení (slab.joinRoof) ho prodlouží ke střeše na obě roviny.
-// Popisy skladby v řezu: střecha pod stropem (celá skladba R1), nad stropem (jen krytina a podklad), strop.
+// Otvor pro půdní schody ve stropu (3D, řez, výkaz, IFC). Popisy skladby v řezu: střecha pod stropem (celá skladba R1), nad stropem (jen krytina a podklad), strop.
 import { roofCross } from '../composition-tag/roof.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -33,7 +33,8 @@ export const CEILING_ROOF_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-01',
   description:
-    'Sedlová střecha R1 a strop podkroví S1 (SDK, parozábrana, krokve s izolací) napojený na obě roviny. ' +
+    'Sedlová střecha R1 a strop podkroví S1 (SDK, parozábrana, krokve s izolací) napojený na obě roviny, ' +
+    'v něm otvor pro půdní schody 1200 × 700. ' +
     'Zkus: 1) Obsah → Řezy → Řez podkrovím: izolace a SDK stropu plynule přejdou do střechy bez čáry, nad ' +
     'stropem k hřebeni pokračují jen pojistná hydroizolace, latě a krytina; popis nad stropem ukáže jen tyto ' +
     'vrstvy. 2) Přidej &3d: totéž ve 3D. 3) Přepni půdorys na 2.NP, najeď na strop, Tab na kandidáta ' +
@@ -60,6 +61,12 @@ export const CEILING_ROOF_SCENE: Sample = {
     });
     if (!roofId || !slabId) return;
     c.run('slab.joinRoof', { slabId, roofId });
+    // Otvor pro půdní schody 1200 × 700 (řez podkrovím jím prochází).
+    c.run('slabOpening.create', {
+      storeyId: upper,
+      rect: { a: vec(4400, 4200), b: vec(5600, 4900) },
+      slabIds: [slabId],
+    });
     const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
     const [sectionId] = c.run('section.create', {
       start: vec(5000, -1500),

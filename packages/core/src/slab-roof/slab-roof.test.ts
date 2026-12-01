@@ -103,4 +103,18 @@ describe('pokyn uživatele 2026-12-01 / strop podkroví napojený na střechu', 
     const above = counts.find((c) => c.length === 4)!;
     expect(above).toEqual(['Krytina pálená', 'Dřevo', 'Dřevo', 'Pojistná hydroizolace']);
   });
+  it('strop-strecha: otvor pro půdní schody je v řezu mezera ve všech vrstvách stropu (u 5700–6400)', () => {
+    const { m, slab, section } = scene();
+    const f = effectiveFrame(m.sectionPresets, section);
+    const pieces = slabCut(m, slab, f, null);
+    const inGap = (u: number) =>
+      pieces.some((p) =>
+        p.shapes.some(
+          (sh) => Math.min(...sh.outer.map((q) => q.x)) < u && Math.max(...sh.outer.map((q) => q.x)) > u,
+        ),
+      );
+    expect(inGap(6000)).toBe(false);
+    expect(inGap(5000)).toBe(true);
+    expect(inGap(7000)).toBe(true);
+  });
 });

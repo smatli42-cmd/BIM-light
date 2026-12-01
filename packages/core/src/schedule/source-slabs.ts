@@ -77,7 +77,10 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         area: (joined?.area ?? area) / 1e6,
         netArea: (joined ? Math.max(0, joined.area - (area - net)) : net) / 1e6,
         perimeter: slabPerimeter(s) / 1000,
-        volume: joined ? joined.volume / 1e9 : (solid * thickness) / 1e9,
+        // Otvory (půdní schody) z objemu napojeného stropu vždy, přes celou tloušťku.
+        volume: joined
+          ? Math.max(0, joined.volume - (area - slabNetArea(m, s)) * thickness) / 1e9
+          : (solid * thickness) / 1e9,
         openings: holes.length,
         count: 1,
       };

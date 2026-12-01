@@ -10,7 +10,7 @@ beforeAll(async () => {
 });
 
 describe('pokyn uživatele 2026-12-01 / strop-strecha: napojený strop v IFC', () => {
-  it('strop-strecha: strop = IfcSlab FLOOR s tělem po vrstvách (Brep), roviny střechy po vrstvách', () => {
+  it('strop-strecha: strop = IfcSlab FLOOR s tělem po vrstvách (Brep) a otvorem, roviny střechy po vrstvách', () => {
     const m = buildSample(findSample('strop-strecha')!, sequentialIds());
     const slab = Object.values(m.elements).find((e) => e.category === 'slab')!;
     const text = exportIfc(m);
@@ -31,6 +31,13 @@ describe('pokyn uživatele 2026-12-01 / strop-strecha: napojený strop v IFC', (
       expect(r.Items).toHaveLength(7);
       expect(api.GetFlatMesh(id, p.expressID).geometries.size()).toBeGreaterThan(0);
     }
+    // Otvor pro půdní schody: IfcOpeningElement vyřízne strop (IfcRelVoidsElement), tělo stropu má v otvoru díru.
+    const voids = lines(WebIFC.IFCRELVOIDSELEMENT).filter(
+      (v) => v.RelatingBuildingElement.value === ceiling.expressID,
+    );
+    expect(voids).toHaveLength(1);
+    const opening = api.GetLine(id, voids[0].RelatedOpeningElement.value);
+    expect(opening.type).toBe(WebIFC.IFCOPENINGELEMENT);
     api.CloseModel(id);
   });
 });
