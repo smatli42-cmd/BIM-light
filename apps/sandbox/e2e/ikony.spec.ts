@@ -63,3 +63,38 @@ test('připomínka uživatele 2026-12-01: vlastní SVG – upozornění podle pr
   await expect(summary).toContainText('Poznámka: chci to jako v Arditu, ale tenčí');
   await expect(summary).toContainText('<path d="M4 4v16h16"/>');
 });
+
+test('volba uživatele 2026-12-01: návrh k odsouhlasení – dnes a N1–N3, výběr, paleta dnes a s návrhem', async ({
+  page,
+}) => {
+  await page.goto('./#ikony');
+  const drafts = page.getByTestId('icon-drafts');
+  await expect(drafts.getByRole('heading', { name: 'Návrh k odsouhlasení' })).toBeVisible();
+  for (const icon of [
+    'wall',
+    'window',
+    'opening',
+    'roof',
+    'section',
+    'elevation',
+    'level-dim',
+    'beam',
+    'dormer',
+    'room',
+  ])
+    for (const k of ['dnes', 'N1', 'N2', 'N3'])
+      await expect(page.getByTestId(`draft-pick-${icon}-${k}`)).toBeVisible();
+  const btns = page.getByTestId('palette-draft-light').locator('.ig-palette-btn');
+  expect(await btns.count()).toBe(
+    await page.getByTestId('palette-now-light').locator('.ig-palette-btn').count(),
+  );
+  const before = await page.getByTestId('palette-draft-light').innerHTML();
+  await page.getByTestId('draft-pick-wall-N2').click();
+  await expect(page.getByTestId('draft-pick-wall-N2')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.getByTestId('palette-draft-light').innerHTML()).not.toBe(before);
+  await page.getByTestId('draft-note-roof').fill('dvojitá čára tenčí');
+  await page.getByTestId('draft-note-roof').blur();
+  const summary = page.getByTestId('icon-choice-summary');
+  await expect(summary).toContainText('Stěna N2');
+  await expect(summary).toContainText('Poznámka: dvojitá čára tenčí');
+});

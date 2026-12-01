@@ -7,14 +7,7 @@ import { svgToShapes } from '../ui/icons/icon-check.ts';
 import { ICONS, type IconName } from '../ui/icons/paths.ts';
 import { ICON_PROPOSALS, type IconVariant } from '../ui/icons/variants.ts';
 import { CustomIconForm } from './CustomIconForm.tsx';
-import {
-  choiceSummary,
-  loadIconChoice,
-  OTHER_BIM_ICONS,
-  saveIconChoice,
-  withEntry,
-  type IconChoice,
-} from './icon-choice.ts';
+import { choiceSummary, OTHER_BIM_ICONS, withEntry, type IconChoice } from './icon-choice.ts';
 
 interface RowProps {
   icon: IconName;
@@ -23,9 +16,11 @@ interface RowProps {
   variants: readonly IconVariant[];
   choice: IconChoice;
   set: (c: IconChoice) => void;
+  /** Předpona testid, když je stejná ikona na stránce dvakrát (návrh k odsouhlasení). */
+  idPrefix?: string;
 }
 
-/** Jedna možnost: velká ikona 48, ukázka v tlačítku palety a malá 16; klik ji vybere. */
+/** Jedna možnost: 48, v tlačítku palety, 24 / 20 / 16 a tmavý proužek 24 / 16; klik ji vybere. */
 function Option(p: {
   id: string;
   label: string;
@@ -41,7 +36,13 @@ function Option(p: {
         <span class="ig-palette-btn">
           <IconShapes shapes={p.shapes} size={20} />
         </span>
+        <IconShapes shapes={p.shapes} size={24} />
+        <IconShapes shapes={p.shapes} size={20} />
         <IconShapes shapes={p.shapes} size={16} />
+        <span class="ig-dark-chip">
+          <IconShapes shapes={p.shapes} size={24} />
+          <IconShapes shapes={p.shapes} size={16} />
+        </span>
       </span>
       <strong>{p.label}</strong>
       <span class="muted">{p.note}</span>
@@ -49,7 +50,7 @@ function Option(p: {
   );
 }
 
-function ChoiceRow({ icon, title, problem, variants, choice, set }: RowProps) {
+export function ChoiceRow({ icon, title, problem, variants, choice, set, idPrefix = '' }: RowProps) {
   const [editing, setEditing] = useState(false);
   const picked = choice.picks[icon] ?? '';
   const custom = choice.custom[icon];
@@ -57,7 +58,7 @@ function ChoiceRow({ icon, title, problem, variants, choice, set }: RowProps) {
   const all = [{ key: 'dnes', label: 'dnešní ikona', shapes: ICONS[icon] }, ...variants];
   if (custom) all.push({ key: 'vlastni', label: 'vložené SVG', shapes: svgToShapes(custom).shapes });
   return (
-    <div class="ig-choice-row" data-testid={`choice-${icon}`}>
+    <div class="ig-choice-row" data-testid={`${idPrefix}choice-${icon}`}>
       <h3>
         {title} {problem && <span class="muted">– {problem}</span>}
       </h3>
@@ -65,7 +66,7 @@ function ChoiceRow({ icon, title, problem, variants, choice, set }: RowProps) {
         {all.map((v) => (
           <Option
             key={v.key}
-            id={`pick-${icon}-${v.key}`}
+            id={`${idPrefix}pick-${icon}-${v.key}`}
             label={v.key === 'vlastni' ? 'vlastní' : v.key}
             note={v.label}
             shapes={v.shapes}
@@ -73,7 +74,7 @@ function ChoiceRow({ icon, title, problem, variants, choice, set }: RowProps) {
             pick={() => pick(v.key)}
           />
         ))}
-        <button class="ig-add" data-testid={`add-custom-${icon}`} onClick={() => setEditing(true)}>
+        <button class="ig-add" data-testid={`${idPrefix}add-custom-${icon}`} onClick={() => setEditing(true)}>
           {custom ? 'Upravit vlastní…' : '+ Přidat vlastní'}
         </button>
       </div>
@@ -88,17 +89,17 @@ function ChoiceRow({ icon, title, problem, variants, choice, set }: RowProps) {
           }}
         />
       )}
-      <NoteInput icon={icon} choice={choice} set={set} />
+      <NoteInput icon={icon} choice={choice} set={set} idPrefix={idPrefix} />
     </div>
   );
 }
 
 /** Poznámka k ikoně textem (např. „chci to jako v Arditu, ale…“). */
-function NoteInput({ icon, choice, set }: Pick<RowProps, 'icon' | 'choice' | 'set'>) {
+function NoteInput({ icon, choice, set, idPrefix }: Pick<RowProps, 'icon' | 'choice' | 'set' | 'idPrefix'>) {
   return (
     <input
       class="ig-note"
-      data-testid={`note-${icon}`}
+      data-testid={`${idPrefix ?? ''}note-${icon}`}
       placeholder="Poznámka (např. chci to jako v Arditu, ale…)"
       value={choice.notes[icon] ?? ''}
       onChange={(e) => set(withEntry(choice, 'notes', icon, (e.currentTarget as HTMLInputElement).value))}
@@ -106,7 +107,7 @@ function NoteInput({ icon, choice, set }: Pick<RowProps, 'icon' | 'choice' | 'se
   );
 }
 
-function Summary({ choice }: { choice: IconChoice }) {
+export function Summary({ choice }: { choice: IconChoice }) {
   const [copied, setCopied] = useState('');
   const text = choiceSummary(choice);
   const copy = () =>
@@ -125,16 +126,14 @@ function Summary({ choice }: { choice: IconChoice }) {
   );
 }
 
-export function IconChoiceSection() {
-  const [choice, setChoice] = useState(loadIconChoice);
-  const set = (c: IconChoice) => (setChoice(c), saveIconChoice(c));
+/** První kolo výběru (A / B / C, vlastní SVG); volba sdílená s návrhem k odsouhlasení. */
+export function IconChoiceSection({ choice, set }: { choice: IconChoice; set: (c: IconChoice) => void }) {
   return (
-    <section class="ig-choice" data-testid="icon-proposals">
-      <h2>Vyber podobu ikon prvků</h2>
+    <section class="ig-choice ig-choice-old" data-testid="icon-proposals">
+      <h2>První kolo: varianty A / B / C a vlastní ikony</h2>
       <p class="ig-howto">
-        Klikni na variantu, kterou chceš. Podle volby se překreslí všechny ikony prvků. Každá možnost je velká
-        (48 px), v tlačítku palety a malá (16 px). Volba se pamatuje v prohlížeči; nakonec ji zkopíruj
-        tlačítkem dole a vlož do chatu.
+        Původní varianty a vlastní SVG. Volba je společná s návrhem nahoře (u jedné ikony platí poslední
+        klik).
       </p>
       {ICON_PROPOSALS.map((p) => (
         <ChoiceRow
@@ -151,7 +150,6 @@ export function IconChoiceSection() {
       {OTHER_BIM_ICONS.map(([icon, title]) => (
         <ChoiceRow key={icon} icon={icon} title={title} variants={[]} choice={choice} set={set} />
       ))}
-      <Summary choice={choice} />
     </section>
   );
 }

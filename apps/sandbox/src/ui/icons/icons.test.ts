@@ -6,6 +6,7 @@ import { ICON_CATALOG, iconSource } from './catalog.ts';
 import { ICON_GRID, iconStroke } from './Icon.tsx';
 import { ICONS, type IconName } from './paths.ts';
 import { ICON_PROPOSALS } from './variants.ts';
+import { ICON_DRAFTS } from './drafts.ts';
 import { outsideGrid } from './icon-check.ts';
 
 const outside = outsideGrid;
@@ -83,6 +84,21 @@ describe('koncepce rozhraní 6 – pravidla stylu ikon', () => {
       for (const v of p.variants) {
         expect(outside(v.shapes), `${p.icon} ${v.key}`).toEqual([]);
         expect(existing.has(key(v.shapes)), `${p.icon} ${v.key}`).toBe(false);
+      }
+    }
+  });
+
+  it('volba uživatele 2026-12-01: návrh k odsouhlasení – N1 až N3 v mřížce, různé a jiné než dnešní ikony', () => {
+    const existing = new Set(names.map((n) => key(ICONS[n])));
+    for (const d of ICON_DRAFTS) {
+      expect(
+        d.variants.map((v) => v.key),
+        d.icon,
+      ).toEqual(['N1', 'N2', 'N3']);
+      expect(new Set(d.variants.map((v) => key(v.shapes))).size, d.icon).toBe(3);
+      for (const v of d.variants) {
+        expect(outside(v.shapes), `${d.icon} ${v.key}`).toEqual([]);
+        expect(existing.has(key(v.shapes)), `${d.icon} ${v.key}`).toBe(false);
       }
     }
   });

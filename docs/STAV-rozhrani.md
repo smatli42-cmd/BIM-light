@@ -6,6 +6,16 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Galerie ikon – Návrh k odsouhlasení podle volby uživatele (2026-12-01)
+- Volba uživatele (Kopírovat volbu): Trám C, Vikýř A (zvětšit vikýř), Místnost C; Deska, Dveře, Kóta, Úhel,
+  Popis skladby, Elektro zůstávají; podle poznámek nové Stěna, Okno, Otvor, Střecha, Řez, Pohled, Výšková kóta.
+- `ui/icons/drafts.ts`: u 10 ikon návrh N1 a obměny N2, N3 (hustota šrafy, parapet / zasklení, velikost šipky…);
+  galerie nahoře rámeček **Návrh k odsouhlasení**: dnes vs. N1–N3 ve 48 / paleta / 24 / 20 / 16 a tmavě, výběr
+  klikem a poznámka, vpravo **celá paleta nástrojů dnes a s návrhem** (světle i tmavě). Ikony v programu
+  (`paths.ts`) beze změny – přepnou se po souhlasu uživatele.
+- Rozhodl Code: bez kliku platí N1; šrafa stěny a otvoru je kreslená čarami (výjimka z „bez výplní“ jen
+  významem – znázorňuje materiál). Tečky Řezu N1 jsou v 16 px skoro neviditelné, proto obměna N2 čerchovaná.
+
 ### Galerie ikon – výběr podoby BIM ikon klikem, vlastní SVG, souhrn ke zkopírování (připomínka uživatele 2026-12-01)
 - Rámeček **Vyber podobu ikon prvků** nahoře v `#ikony` (výrazně oddělený, návod): Deska, Trám, Vikýř,
   Místnost – dnes / A / B / C velké 48 px, v tlačítku palety a 16 px; klik vybere (zvýrazní), druhý zruší.

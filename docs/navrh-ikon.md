@@ -12,6 +12,14 @@ kreslí ve výkresu (půdorys nebo řez), 2D, bez výplní, 3–5 tahů. Galerie
   žárovka, ruka, okna, obsah, tabulka, tužka, zavřít, šipky sekcí, info, zámek, nastavení.
 - BIM ikony beze změny; níže návrh. Po výběru směru se překreslí všechny BIM ikony najednou (krok 2).
 
+## Krok 2 (2026-12-01) – návrh k odsouhlasení
+
+Volba uživatele: Deska dnes, Trám C, Vikýř A (zvětšit vikýř), Místnost C, Dveře / Kóta / Úhel / Popis skladby /
+Elektro dnes; poznámky: Stěna = obdélník s šikmou šrafou, Okno = pohled zepředu dělený na 4, Otvor = dva
+šrafované kusy stěny a prázdný otvor, Střecha = dvojitá čára, Řez = šipky a tečky mezi nimi, Pohled = domek bez
+oken a šipka z boku, Výšková kóta bez čárky nahoře. Nakresleno v `apps/sandbox/src/ui/icons/drafts.ts`
+(N1 + obměny N2, N3), v galerii nahoře; po souhlasu se přenese do `paths.ts`.
+
 ## K výběru (varianty v galerii)
 
 | Ikona | Problém dnes | A | B | C |

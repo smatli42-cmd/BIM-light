@@ -124,7 +124,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.3rem;
-  width: 15rem;
+  min-width: 15rem;
   padding: 0.8rem;
   border: 2px solid var(--line);
   border-radius: var(--r);
@@ -146,6 +146,7 @@
 }
 .ig-option-icons {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem;
 }
@@ -235,4 +236,55 @@
 .ig-all-head {
   font-size: 1.7rem;
   color: var(--heading);
+}
+
+/* Návrh k odsouhlasení (volba uživatele 2026-12-01): řádky ikon vlevo, paleta dnes / návrh vpravo. */
+.ig-draft-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  align-items: flex-start;
+}
+.ig-draft-rows {
+  flex: 1 1 60rem;
+  min-width: 0;
+}
+.ig-palettes {
+  position: sticky;
+  top: 6rem;
+  display: flex;
+  gap: 0.8rem;
+}
+.ig-palette-pair {
+  align-items: flex-start;
+}
+.ig-palette-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+.ig-palette-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid currentColor;
+}
+.ig-preview .ig-palette-btn {
+  background: transparent;
+  border-color: transparent;
+}
+.ig-dark-chip {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  padding: 0.4rem;
+  border-radius: var(--r-sm);
+  background: #0b0e13;
+  color: #e6e9ef;
+}
+.ig-choice-old {
+  border-color: var(--line-strong);
 }
