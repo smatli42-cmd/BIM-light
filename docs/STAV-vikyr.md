@@ -90,6 +90,8 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Otevřené
 
+- **Návrh dalšího postupu** (podnět uživatele 2026-12-01: AI, nebo náčrt? skladby, napojení, krov): `docs/navrh-vikyre.md` –
+  doporučení typ vikýře + parametrický generátor, etapy a otázky; čeká na odpovědi uživatele.
 - Další typy vikýře: sedlový, valbový, trojúhelníkový, volské oko (data připravená – `kind`).
 - Oplechování a úžlabí jako prvky (dnes jen napojení geometrií), přesné oříznutí střechy vikýře hlavní
   střechou (Revit Join Roof), napojení stěn čela a bočnic jako uložené vztahy.
