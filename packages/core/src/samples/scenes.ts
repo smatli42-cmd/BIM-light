@@ -50,8 +50,10 @@ import { CEILING_ROOF_SCENE } from './scenes-strop-strecha.ts';
 import { ROOF_OVERHANG_SCENE } from './scenes-presah-strechy.ts';
 import { PLAN_CUT_SCENE } from './scenes-rovina-rezu.ts';
 import { DRAFTING_SCENE } from './scenes-kresba-2d.ts';
+import { LINE_TYPES_SCENE } from './scenes-typy-car.ts';
 
 export const SCENES: readonly Sample[] = [
+  LINE_TYPES_SCENE,
   ROOF_OVERHANG_SCENE,
   DRAFTING_SCENE,
   PLAN_CUT_SCENE,

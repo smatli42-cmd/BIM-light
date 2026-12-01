@@ -4,12 +4,12 @@ import type { Category } from '../model/categories.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { DimensionSettings } from './dimension-settings.ts';
+import type { LineType } from '../line-type/library.ts';
 
 /** Podrobnost kresby (základ 5): hrubá / střední / jemná. */
 export type Detail = 'coarse' | 'medium' | 'fine';
-export type LineType = 'solid' | 'dashed' | 'dotted' | 'dash-dot';
-/** Typy čar (plná, čárkovaná, tečkovaná, čerchovaná) – nabídka u 2D kresby a pravidel. */
-export const LINE_TYPES: readonly LineType[] = ['solid', 'dashed', 'dotted', 'dash-dot'];
+/** Typy čar = knihovna `line-type/` (ISO 128-20, vzor v mm na papíře) – nabídka u 2D kresby a pravidel. */
+export { LINE_TYPES, type LineType } from '../line-type/library.ts';
 
 /** Šrafa nastavená přímo pravidlem nebo přepisem (ne z materiálu); barvy null = z materiálu. */
 export interface HatchEffect {

@@ -2,6 +2,7 @@
 // podlaží přes celý výkres a vlevo mimo budovu malý prázdný praporek hrotem na čáře, nad ním drobný text
 // „2.NP +3,000“ (název a výška na jednom řádku). Navíc kóta nejvyššího bodu konstrukcí. Velikosti na papíře
 // (základ 29: `paperSizes.levelMark`, `levelText`), pero a barva z funkce grafiky (kategorie kót, základ 11).
+import { LINE_USE } from '../line-type/uses.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { drawLevelSymbol, LEVEL_ARM, levelMarkSize } from '../level-dim/symbol.ts';
 import { elevationText } from '../level-dim/value.ts';
@@ -43,7 +44,7 @@ export function drawLevels(model: Model, i: LevelsInput): Primitive[] {
   const x0 = i.u0 - LEVEL_LEFT * k;
   const x1 = i.u1 + LEVEL_RIGHT * k;
   const markX = x0 + (LEVEL_LEFT / 2) * k;
-  const line: Stroke = { pen: i.g.projectionPen, color: i.g.lineColor, lineType: 'dashed' };
+  const line: Stroke = { pen: i.g.projectionPen, color: i.g.lineColor, lineType: LINE_USE.hidden };
   const out: Primitive[] = [];
   const storeys = Object.values(model.storeys).sort((a, b) => a.elevation - b.elevation);
   for (const st of storeys) {

@@ -2,6 +2,7 @@
 // Razítko = řádky textu podle údajů razítka stylu pohledu (`stamp.ts`), velikost písma pevná na papíře
 // (základ 29), barva, pero a výplň vždy z funkce grafiky (základy 11, 30): výplň dá barva kategorie
 // (patro 1), styl, pravidlo nebo přepis místnosti. Neuzavřená místnost ukáže varování místo ploch.
+import { LINE_USE } from '../line-type/uses.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
 import type { ElementFacts } from '../style/conditions.ts';
@@ -98,7 +99,7 @@ function atticLines(
     kind: 'line',
     points: [a, b],
     closed: false,
-    stroke: { pen: eff.layerPen, color: eff.lineColor, lineType: 'dashed' },
+    stroke: { pen: eff.layerPen, color: eff.lineColor, lineType: LINE_USE.boundary },
     source: { elementId: r.id, role: 'čára 1,30 m' },
   }));
   const [a, b] = [...segs].sort(

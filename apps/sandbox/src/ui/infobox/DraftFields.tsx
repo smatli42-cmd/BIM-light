@@ -1,14 +1,8 @@
 // Pole vlastností 2D kresby (info box nástroje i vybrané kresby): pero, typ čáry, barva, šrafa a výplň.
 // Hodnoty jsou jen čísla per a jména typů čar (základ 32); konečný vzhled dá funkce grafiky.
-import { HATCH_LIBRARY, LINE_TYPES, type LineType } from '@bim-light/core';
+import { HATCH_LIBRARY, LINE_TYPE_LIBRARY, LINE_TYPES, type LineType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-
-export const LINE_TYPE_NAMES: Readonly<Record<LineType, string>> = {
-  solid: 'plná',
-  dashed: 'čárkovaná',
-  dotted: 'tečkovaná',
-  'dash-dot': 'čerchovaná',
-};
+import { LineTypeSwatch } from '../LineTypeSwatch.tsx';
 
 export interface LineProps {
   pen: number;
@@ -55,11 +49,12 @@ export function LineFields(p: {
           onChange={(e) => p.on({ lineType: e.currentTarget.value as LineType })}
         >
           {LINE_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {LINE_TYPE_NAMES[t]}
+            <option key={t} value={t} title={LINE_TYPE_LIBRARY[t].use}>
+              {LINE_TYPE_LIBRARY[t].name} (ISO {LINE_TYPE_LIBRARY[t].iso})
             </option>
           ))}
         </select>
+        <LineTypeSwatch lineType={p.v.lineType} />
       </label>
       <ColorCheck
         label="Vlastní barva"

@@ -1,6 +1,7 @@
 // Kresba otvoru v desce v půdorysu (D3; rozhodnutí prvky stavby 15, české zvyklosti): obrys otvoru
 // a úhlopříčky (křížem, u nekonvexního obrysu jen uvnitř – cross.ts); otvor jen v deskách nad rovinou řezu čárkovaně. Pero, barva a typ čáry z funkce
 // grafiky kategorie „opening“ (základ 11); stejné ve všech podrobnostech (základ 5).
+import { LINE_USE } from '../line-type/uses.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { slabCutRelation } from '../slab/draw.ts';
@@ -39,7 +40,7 @@ export function drawSlabOpening(
   const stroke = {
     pen: g.projectionPen,
     color: g.lineColor,
-    lineType: above ? 'dashed' : g.lineType,
+    lineType: above ? LINE_USE.above : g.lineType,
   } as const;
   const source = { elementId: o.id, role: above ? 'otvor v desce nad řezem' : 'otvor v desce' };
   return [

@@ -3,6 +3,7 @@
 // šrafou materiálu. Tři podrobnosti (základ 5): hrubá = průřez s úhlopříčkami (kříž) bez šrafy, střední =
 // šrafa materiálu, jemná = navíc osa trámu tence čerchovaně. Pero, barva, typ čáry a šrafa jen z funkce
 // grafiky a materiálu (základy 11, 34).
+import { LINE_USE } from '../line-type/uses.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -76,7 +77,7 @@ export function drawBeam(
   const seen = (dashed: boolean): Stroke => ({
     pen: seenPen,
     color: g.lineColor,
-    lineType: dashed ? 'dashed' : g.lineType,
+    lineType: dashed ? LINE_USE.above : g.lineType,
   });
   const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
   const out: Primitive[] = [];
@@ -97,7 +98,7 @@ export function drawBeam(
     out.push(line(b, parts.cut, true, cutStroke, 'trám v řezu'));
   }
   if (detail === 'fine') {
-    const axis: Stroke = { pen: g.layerPen, color: g.lineColor, lineType: 'dash-dot' };
+    const axis: Stroke = { pen: g.layerPen, color: g.lineColor, lineType: LINE_USE.axis };
     const [p, q] = [s.axis.a, s.axis.b];
     if (Math.hypot(q.x - p.x, q.y - p.y) > 1) out.push(line(b, [p, q], false, axis, 'osa trámu'));
   }

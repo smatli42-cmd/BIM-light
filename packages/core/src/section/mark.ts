@@ -3,6 +3,7 @@
 // podle skupiny anotací řezu (základ 28), pera a barva z funkce grafiky (kategorie značek, základ 11),
 // velikosti na papíře (základ 29) odvozené od výšky popisu. Kreslí se v půdorysech podlaží, která řez
 // protíná (podle rozsahu výšky; bez rozsahu ve všech). Pohledy (fasády) značku v půdorysu nemají.
+import { LINE_USE } from '../line-type/uses.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, dist, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -51,7 +52,7 @@ export function drawSectionMark(
   const f = sectionFrame(s);
   const pts = s.points;
   const thick: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: 'solid' };
-  const thin: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'dash-dot' };
+  const thin: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: LINE_USE.sectionPlane };
   const src = { elementId: s.id, role: 'značka řezu' };
   const out: Primitive[] = [{ kind: 'line', points: pts, closed: false, stroke: thin, source: src }];
   // Tlusté úsečky na koncích a u každého zalomení (do obou směrů), česky „zalomení vyznačit tlustě“.

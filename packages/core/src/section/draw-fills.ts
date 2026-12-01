@@ -1,5 +1,6 @@
 // Okna a dveře v řezu a pohledu (katalog okna-dveře 18, 20; pokyn uživatele 2026-11-30): pohledové plochy
 // rámu, křídel a skla a značky otevírání a kování podle podprvků kresby stylu (style/parts.ts).
+import { LINE_USE } from '../line-type/uses.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -49,7 +50,7 @@ export function fillItems(
 export function drawMarks(p: ProjItem, occ: readonly Occluder[], stroke: Stroke): Primitive[] {
   const out: Primitive[] = [];
   for (const k of p.marks ?? []) {
-    const st: Stroke = k.dashed ? { ...stroke, lineType: 'dashed' } : stroke;
+    const st: Stroke = k.dashed ? { ...stroke, lineType: LINE_USE.hidden } : stroke;
     const pts = k.closed ? [...k.points, k.points[0] as (typeof k.points)[number]] : k.points;
     for (let i = 0; i + 1 < pts.length; i++)
       for (const [a, b] of visibleParts(pts[i] as Vec2, pts[i + 1] as Vec2, p, occ))

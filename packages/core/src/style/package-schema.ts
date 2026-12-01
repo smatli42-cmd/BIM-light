@@ -1,6 +1,7 @@
 // JSON schéma balíčku zobrazení (základ 31): podle něj se kontroluje import a může ho číst AI.
 import { DIMENSION_SETTINGS_SCHEMA } from './dimension-schema.ts';
 import { S, type JsonSchema } from '../commands/schema.ts';
+import { LINE_TYPES } from '../line-type/library.ts';
 
 const str: JsonSchema = { type: 'string' };
 const num: JsonSchema = { type: 'number' };
@@ -16,7 +17,7 @@ const effect: JsonSchema = {
     projectionPen: { type: 'integer', minimum: 1 },
     layerPen: { type: 'integer', minimum: 1 },
     lineColor: str,
-    lineType: S.enumOf(['solid', 'dashed', 'dotted', 'dash-dot'], 'typ čáry'),
+    lineType: S.enumOf(LINE_TYPES, 'typ čáry'),
     fillColor: { oneOf: [str, { type: 'null' }] },
     surfaceColor: { oneOf: [str, { type: 'null' }] },
     surfaceTransparency: { oneOf: [{ type: 'number', minimum: 0, maximum: 100 }, { type: 'null' }] },

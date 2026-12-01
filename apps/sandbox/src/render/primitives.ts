@@ -1,28 +1,15 @@
 // Vykreslení kresby z jádra na plátno (základy 11, 29, 32). Jádro dává číslo pera, barvu a typ čáry;
 // tloušťku v mm na papíře určí až tabulka per pro měřítko pohledu. Čáry mají na obrazovce stálou
-// tloušťku (jako Revit), texty a šrafy jsou na papíře, takže se zvětšují s přiblížením.
-import {
-  penWidthMm,
-  type Drawing,
-  type LineType,
-  type PenTable,
-  type Primitive,
-  type Vec2,
-} from '@bim-light/core';
+// tloušťku (jako Revit), texty, šrafy a čárkování jsou na papíře, takže se zvětšují s přiblížením.
+import { penWidthMm, type Drawing, type PenTable, type Primitive, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../canvas/viewport.ts';
 import { capRatio, drawingFont, fitCapHeight } from './drawing-font.ts';
 import { drawHatch } from './hatch.ts';
+import { screenDash } from './line-dash.ts';
 import { canvasDpr, screenLineWidth } from './line-width.ts';
 import { forPaper, PAPER_BG, type Paper } from './paper.ts';
 
 export { PX_PER_PAPER_MM } from './line-width.ts';
-
-const DASH: Readonly<Record<LineType, number[]>> = {
-  solid: [],
-  dashed: [6, 4],
-  dotted: [1.5, 3],
-  'dash-dot': [8, 3, 1.5, 3],
-};
 
 export interface RenderContext {
   readonly ctx: CanvasRenderingContext2D;
@@ -51,7 +38,7 @@ function line(r: RenderContext, p: Extract<Primitive, { kind: 'line' }>, color?:
   pathOf(r, p.points, p.closed);
   ctx.strokeStyle = color ?? p.stroke.color;
   ctx.lineWidth = screenLineWidth(penWidthMm(r.pens, p.stroke.pen, r.scale), !!r.hairline, canvasDpr(ctx));
-  ctx.setLineDash(DASH[p.stroke.lineType]);
+  ctx.setLineDash(screenDash(p.stroke.lineType, p.points, p.closed, r.scale, r.v.s));
   ctx.stroke();
   ctx.setLineDash([]);
 }

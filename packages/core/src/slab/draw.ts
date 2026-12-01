@@ -2,6 +2,7 @@
 // nad rovinou řezu = čárkovaně (jako otvor nad řezem, české zvyklosti), protnutá rovinou řezu = obrys
 // perem řezu. Volitelná plná výplň z grafiky (`fillColor`). Pero, barva a typ čáry vždy z funkce
 // grafiky (základ 11); stejné ve všech třech podrobnostech (základ 5) – vrstvy přijdou s řezem.
+import { LINE_USE } from '../line-type/uses.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { ResolvedEffect } from '../style/types.ts';
@@ -47,7 +48,7 @@ export function drawSlab(model: Model, s: Slab, cutPlane: number, g: ResolvedEff
       stroke: {
         pen: rel === 'cut' ? g.cutPen : g.projectionPen,
         color: g.lineColor,
-        lineType: rel === 'above' ? 'dashed' : g.lineType,
+        lineType: rel === 'above' ? LINE_USE.above : g.lineType,
       },
       source: { elementId: s.id, role: ROLE[rel] },
     });
