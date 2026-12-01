@@ -15,8 +15,6 @@ import { dimensionEqualize } from './dimension/equalize.ts';
 import { dimensionWholeWall } from './dimension/whole-wall.ts';
 import { dimensionOpenings } from './dimension/openings.ts';
 import { dimensionCreateSet, dimensionFlipSide, dimensionPlace } from './dimension/place.ts';
-import { projectSetGeoreference, storeyCreate } from './project/storey.ts';
-import { storeyDelete, storeyUpdate } from './project/storey-edit.ts';
 import { CORE_QUERIES } from '../queries/all.ts';
 import { CommandRegistry } from './registry.ts';
 import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScale } from './view/display.ts';
@@ -104,12 +102,10 @@ import { COVERING_COMMANDS } from './covering/all.ts';
 import { VIEW3D_COMMANDS } from './view-3d/all.ts';
 import { SECTION_COMMANDS } from './section/all.ts';
 import { ELECTRO_COMMANDS } from './electro/all.ts';
+import { PROJECT_COMMANDS } from './project/all.ts';
 
 export const CORE_COMMANDS = [
-  storeyCreate,
-  storeyUpdate,
-  storeyDelete,
-  projectSetGeoreference,
+  ...PROJECT_COMMANDS,
   wallCreate,
   wallChain,
   wallDelete,
