@@ -234,6 +234,8 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 
 ## Otevřené
 
+- Okna a dveře v řezu a formulář pravidel kresby odloženy 2026-12-01 (uživatel promýšlí zadání); rozdělaná
+  práce ve větvi `claude/okna-v-rezu-0515ea`, formulář `docs/formular-okna-dvere*.json`.
 - IFC: IfcOpeningElement u okna s tvarem (oblouk, kruh) je dál kvádr; tvar má jen tělo okna.
 - Překlad v řezu (řezy „Další krok“ 1). Kóta otvoru k ose okna (Revit) jako volba.
 - Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), tažení sloupku myší, výběr sloupku a více polí
