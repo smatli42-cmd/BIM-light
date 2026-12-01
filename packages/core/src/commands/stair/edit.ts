@@ -12,6 +12,7 @@ import {
   heightFrom,
   STAIR_FIELDS,
   stairOf,
+  supportsFrom,
   type StairFields,
 } from './shared.ts';
 
@@ -56,6 +57,8 @@ export const stairUpdate = defineCommand<UpdateParams>({
       height: heightFrom(storeyId, p, old.height),
       railings: p.railings ?? old.railings,
       status: p.status ?? old.status,
+      supports: p.supports ? supportsFrom(p.supports) : old.supports,
+      startFooting: p.startFooting === undefined ? old.startFooting : p.startFooting,
     };
     checkStair(model, s);
     return { model: { ...model, stairs: { ...model.stairs, [s.id]: s } } };

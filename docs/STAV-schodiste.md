@@ -23,6 +23,14 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 - 3D: stupně jako konvexní hranoly s podhledem desky rovnoběžným se sklonem, podesty deskou (`solids.ts`,
   sandbox `view3d/stair-solids.ts`), barva materiálu typu (Železobeton), vrstva Schodiště a zábradlí.
 
+### Data pro cílový vzor (2026-12-01, katalog 9b) – migrace 68 → 69
+
+- Typ: `treads` (otevřené stupně, tloušťka, přesah, materiál zvlášť), `stringers` (boční / středová, rovná /
+  zubová, plech, výška, odsazení, materiál), `landing` (deska / rám); schodiště: `supports` (sloupky pod
+  podestou s profilem z typů trámů, patkou) a `startFooting` (patka pod nástupem). Příkazy `stairType.*`,
+  `stair.create / update` je zadají, `stair.list` / `stairType.list` je ukážou; AI scénář cílového vzoru.
+  Ve 3D zatím monolit (S5a).
+
 ## Rozhodl Code (k potvrzení)
 
 Doporučené odpovědi na otázky 1–8 katalogu (část 11) – použité v S1, platí, dokud uživatel nerozhodne jinak:
@@ -32,7 +40,8 @@ Doporučené odpovědi na otázky 1–8 katalogu (část 11) – použité v S1,
 2. Hodnoty ČSN 73 4130 jsou **data sad pravidel „k ověření“** (`stairRules`, `verified: false`); uživatel je
    porovná s normou a opraví (`stairRules.update`, v S2 i v okně).
 3. **h přesně** (popis na 0,1 mm), **b dolů na celé mm**, nejméně min. hloubka typu (Ardit 170/290).
-4. *(neodpovězeno, viz Otevřené)* – zatím pořadí etap beze změny.
+4. **Odpověděl uživatel 2026-12-01:** v první fázi stačí rovné a do U / L s podestou (S1 a S2); **cílem je
+   venkovní ocelové schodiště** podle jeho vizualizace (katalog 9b) – pořadí S2 → S3 → S5a → S4 → S5b.
 5. Výchozí sada **„ČSN – rodinný dům a byt“**; u půdní vestavby přepnout ručně na „vedlejší a do podkroví“.
 6. Zábradlí v S3 na obecném **profilu po trase**, v rozhraní zatím jen nástroj Zábradlí.
 7. Výška zábradlí **automaticky z volné hloubky** (900 / 1000 / 1100), lze přepsat (S3).
@@ -56,11 +65,11 @@ Další rozhodnutí S1:
 15. Konstrukce „desky stupňů na schodnicích“ jde zvolit, ve 3D se zatím kreslí jako deska (schodnice v S5).
 16. Ukázkový projekt `dum` schodiště zatím **nemá**: stávající otvor 2800 × 1200 ve stropě neodpovídá žádnému
     tvaru S1 a bez kresby v půdorysu by schodiště bylo vidět jen ve 3D. Doplní se v S2 s automatickým otvorem.
+17. Ocelové schodiště: podpora a patka jsou **díly schodiště** (jdou s ním, IFC IfcMember / IfcFooting), ne
+    samostatné prvky; profil sloupku se bere z typů trámů (ocelové profily už jsou v knihovně).
 
 ## Otevřené
 
-- **Otázka 4:** jaké schodiště bude v půdní vestavbě (rovné, L s podestou, L se zabíhavými, vřetenové,
-  skládací)? Když zabíhavé nebo vřetenové, přesunout je z S4 do S2. Koordinátor se uživatele zeptá.
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
 - Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).
 - S2: nástroj, kresba v půdorysu a řezu, info box s Kontrolou ČSN, otvor ve stropě automaticky, schodiště v `dum`.

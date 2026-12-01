@@ -106,3 +106,42 @@ describe(`AI scénář: ${P}`, () => {
     expect(r.error?.message).toMatch(/pravém úhlu/);
   });
 });
+
+describe(`AI scénář: ${P} / cílový vzor uživatele`, () => {
+  it(`${P} / venkovní ocelové schodiště do L: otevřené dřevěné stupně, středová zubová schodnice, sloupek pod podestou, patka`, () => {
+    const c = start();
+    c.ai.call('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const [typeId] = c.ai.call<string[]>('stairType.create', {
+      riserMax: 180,
+      treadMin: 270,
+      structure: 'stringers',
+      treads: { open: true, thickness: 50, nosing: 0 },
+      stringers: { layout: 'center', shape: 'sawtooth', width: 15, depth: 200 },
+      landing: 'frame',
+    });
+    const [id] = c.ai.call<string[]>('stair.createPreset', {
+      storeyId: c.storeyId,
+      shape: 'L-landing',
+      origin: { x: 0, y: 0 },
+      direction: 90,
+      turn: 'right',
+      typeId,
+      width: 900,
+      startFooting: { length: 1100, width: 500, height: 150 },
+    });
+    const landing = must(
+      c.ai.call<{ landings: { outline: { x: number; y: number }[] }[] }[]>('stair.list')[0]?.landings[0],
+    );
+    const corner = must(landing.outline[2]);
+    c.ai.call('stair.update', { stairId: id, supports: [{ point: corner, bottomOffset: 0, footing: true }] });
+    const [s] = c.ai.call<{ supports: { footing: boolean }[]; startFooting: unknown }[]>('stair.list');
+    expect(s?.supports).toEqual([{ point: corner, beamTypeId: null, bottomOffset: 0, footing: true }]);
+    expect(s?.startFooting).toEqual({ length: 1100, width: 500, height: 150 });
+    const [t] = c.ai.call<
+      { treads: { open: boolean }; stringers: { layout: string; shape: string }; landing: string }[]
+    >('stairType.list', { typeId });
+    expect(t?.treads.open).toBe(true);
+    expect(t?.stringers).toMatchObject({ layout: 'center', shape: 'sawtooth' });
+    expect(t?.landing).toBe('frame');
+  });
+});

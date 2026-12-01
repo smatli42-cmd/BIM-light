@@ -246,6 +246,43 @@ na koncích, zakončení madla, spojení madla v zalomení).
    výplň jako u oken a pláště (základ 18), profil madla i sloupku z knihovny, kusovník v metrech.
 7. **Výška zábradlí z volné hloubky** (ČSN 74 3305) místo pevné 1000 – s možností přepsat.
 
+## 9b. Cílový vzor uživatele – venkovní ocelové schodiště (2026-12-01)
+
+Uživatel poslal vizualizaci svého prvního projektu („V Revitu je těžké něco takového vytvořit… tady to nechci
+něčím obcházet“). Co je na obrázku (popis Code):
+- **Tvar:** dvouramenné **do L s podestou** – spodní rameno kolmo k fasádě, podesta v rohu u zdi, horní rameno
+  podél fasády na ocelový balkon v 1. patře. Nástup vedle dřevěné terasy na trávníku.
+- **Stupně:** **otevřené** (bez podstupnic), silné dřevěné nášlapy (~50 mm) na **jedné středové zubové
+  (pilové) ocelové schodnici** – pod každým nášlapem tmavý zub; nášlapy přesahují na obě strany.
+- **Podesta:** ocelový rám s dřevěnou pochozí vrstvou, nese ji **jeden ocelový sloupek** k terénu (vnější roh),
+  u zdi kotvená. **Patka:** nástup spodního ramene stojí na betonovém bloku.
+- **Zábradlí:** čtvercové ocelové sloupky, ploché ocelové madlo, výplň **vodorovná lanka** – na rameni
+  rovnoběžně se sklonem, na podestě a balkonu vodorovně. Jedna trasa: vnější strana spodního ramene → hrana
+  podesty → vnější strana horního ramene → **hrana balkonu** po celé délce a čele.
+- **Balkon:** ocelový rám na sloupech, dřevěná podlaha (deska s funkcí podlahy + trámy / sloupy z oceli).
+
+**Jak to pojme model (bez obcházení):**
+
+| Část vzoru | Kde v datech | Stav |
+| --- | --- | --- |
+| L s podestou, výška 1.NP → balkon | `stair.points` + `corners: landing`, vazba výšky (vršek = podlaží + N + posun) | S1 ✅ |
+| otevřené stupně, dřevo zvlášť od oceli | typ `treads` { open, thickness, nosing, materialId } | data S1 ✅, 3D S5 |
+| středová zubová schodnice | typ `structure: 'stringers'` + `stringers` { layout center, shape sawtooth, width, depth, materialId } | data S1 ✅, 3D S5 |
+| podesta rám s dřevěnou vrstvou | typ `landing: 'frame'` (pochozí vrstva z materiálu nášlapů) | data S1 ✅, 3D S5 |
+| sloupek pod podestou (IfcMember / IfcColumn) | `stair.supports[]` { point, beamTypeId (ocelové profily), bottomOffset, footing } – díl schodiště, jde s ním | data S1 ✅, 3D S5 |
+| betonová patka pod nástupem (IfcFooting) | `stair.startFooting` { length, width, height } | data S1 ✅, 3D S5 |
+| zábradlí rameno + podesta + balkon jednou trasou | `railing.path` = seznam úseků s hostiteli (strana ramene, hrana podesty, **hrana desky balkonu**) – bod 30 | S3 |
+| výplň z vodorovných lanek | typ zábradlí › výplň `cables` (mřížka polí, na rameni rovnoběžně se sklonem) – bod 32 | S3 |
+| balkon | deska (podlaha) + ocelové trámy a sloupy (typy trámů, profily) – existuje; sloupy jako prvek později | mimo S |
+
+Úpravy dat kvůli vzoru (migrace 68 → 69): typ dostal `treads`, `stringers`, `landing`; schodiště `supports`
+a `startFooting`. Dosavadní schodiště zůstávají monolitická (výchozí hodnoty).
+
+**Nejkratší cesta k cíli (pořadí etap):** S2 (kresba, nástroj, info box, otvor) → S3 (zábradlí s trasou přes
+schodiště, podestu a hranu desky, výplň lanka) → **S5a** ze S5 jen ocelové schodnice (boční a středová,
+rovná a zubová), otevřené stupně s nášlapem z dřeva, podesta rámem, sloupek a patka ve 3D a v půdorysu →
+S4 (zabíhavé, točité, náčrt) → S5b (výkazy, kusovník, IFC).
+
 ## 10. Etapy
 
 | Etapa | Obsah | Scéna `?ukazka=` |
@@ -254,7 +291,8 @@ na koncích, zakončení madla, spojení madla v zalomení).
 | **S2 kresba a nástroj** | půdorys pod / nad řezem, zlom, výstupní čára, popis, 3 podrobnosti, podlaží nad, řez a pohled, otvor ve stropě automaticky (zámek), nástroj Výstupní čárou + Předvolba, úchopy, info box, nápověda; schodiště v `dum` (1.NP → 2.NP) a do podkroví | `schodiste-pudorys`, `schodiste-otvor` |
 | **S3 zábradlí** | `sweep/` profil po trase, `railing` s trasou (schodiště, hrana desky, stěna, volně), typ (madlo, sloupky, výplň mřížkou polí), výška podle volné hloubky, kontroly, kresba a 3D, zábradlí při vytvoření schodiště | `zabradli` |
 | **S4 tvary a náčrt** | zabíhavé stupně (L, U, vyrovnání), točité (oblouk), vřetenové, náčrt (obrys + stupně, výšky zvlášť – zaměřené), převod na náčrt, půdní skládací schody | `schodiste-zabihave`, `schodiste-zamerene` |
-| **S5 konstrukce, výkazy, IFC** | konstrukce schodnicové, středová, zubová z výpalku, zavěšené; podesty a podpory; výkaz schodišť a zábradlí, kusovník; IFC export (IfcStair, IfcStairFlight, LANDING, IfcRailing, Pset) | `schodiste-konstrukce` |
+| **S5a ocelové schodiště** (před S4, 9b) | schodnice boční / středová, rovná / zubová, otevřené stupně, nášlap z dřeva, podesta rámem, sloupek a patka – 3D, půdorys, řez | `schodiste-ocelove` |
+| **S5b konstrukce, výkazy, IFC** | zavěšené stupně, kusovník; výkaz schodišť a zábradlí, kusovník; IFC export (IfcStair, IfcStairFlight, LANDING, IfcRailing, Pset) | `schodiste-konstrukce` |
 
 Každá etapa: testy pravidel s odkazem na zdroj („katalog-schodiste / 15: …“), scéna nahoře v `scenes.ts`,
 nápověda v `docs/napoveda/`, krok AI scénáře, `docs/STAV-schodiste.md`. Pokud půdní vestavba potřebuje

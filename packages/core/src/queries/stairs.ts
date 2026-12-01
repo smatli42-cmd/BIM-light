@@ -35,6 +35,8 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
           landingDepth: s.landingDepth,
           height: s.height,
           railings: s.railings,
+          supports: s.supports,
+          startFooting: s.startFooting,
           status: s.status,
         };
         const g = stairGeometry(m, s);

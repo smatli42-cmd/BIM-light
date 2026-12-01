@@ -35,7 +35,7 @@ import type { DraftItem } from '../drafting/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 68;
+export const SCHEMA_VERSION = 69;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';

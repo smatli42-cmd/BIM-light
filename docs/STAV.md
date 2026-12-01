@@ -8,12 +8,14 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
-### Schodiště S1 – jádro a výpočet (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 1–16), scény `?ukazka=schodiste-rovne`, `?ukazka=schodiste-u`
+### Schodiště S1 – jádro a výpočet (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 1–17), scény `?ukazka=schodiste-rovne`, `?ukazka=schodiste-u`
 
 - Rozbor a katalog `docs/schodiste-rozbor.md`, `docs/katalog-schodiste-zabradli.md` (+ rozbor screenshotů Arditu 9a).
 - `stair/`: schodiště čárou, typ „Schodiště 170/290“, sady pravidel ČSN jako data k ověření, výpočet a kontroly,
   předvolby rovné / mezipodesta / L / U, 3D; příkazy `stair.*`, `stairType.*`, `stairRules.update`, dotazy
   `stair.list`, `stair.solve`; migrace 67 → 68. Kresba v půdorysu, nástroj a info box v S2.
+- Cílový vzor uživatele – venkovní ocelové schodiště (katalog 9b): data otevřených stupňů, schodnic, podesty
+  rámem, sloupku a patky (migrace 68 → 69); pořadí etap S2 → S3 → S5a → S4 → S5b.
 
 ### Oprava: šrafa izolace v lichoběžníkové stěně (připomínka uživatele 2026-12-01) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 15–18), scéna `?ukazka=stena-lichobeznik`
 

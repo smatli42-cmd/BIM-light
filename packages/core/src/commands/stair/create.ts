@@ -10,7 +10,15 @@ import { presetPoints, STAIR_SHAPES, STAIR_SHAPE_NAMES, type StairShape } from '
 import type { Stair } from '../../stair/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { checkStair, cornersFor, GROUP, heightFrom, STAIR_FIELDS, type StairFields } from './shared.ts';
+import {
+  checkStair,
+  cornersFor,
+  GROUP,
+  heightFrom,
+  STAIR_FIELDS,
+  supportsFrom,
+  type StairFields,
+} from './shared.ts';
 
 interface CreateParams extends StairFields {
   storeyId: Id;
@@ -39,6 +47,8 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
     landingDepth: p.landingDepth ?? width,
     height: heightFrom(p.storeyId, p),
     railings: p.railings ?? 'none',
+    supports: supportsFrom(p.supports ?? []),
+    startFooting: p.startFooting ?? null,
   };
   checkStair(t.model, s);
   return { model: { ...t.model, stairs: { ...t.model.stairs, [s.id]: s } }, created: [s.id] };

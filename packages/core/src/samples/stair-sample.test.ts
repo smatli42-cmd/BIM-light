@@ -4,7 +4,7 @@ import { stairChecks } from '../stair/checks.ts';
 import { allStairs, stairGeometry } from '../stair/geometry.ts';
 import { stairSolids } from '../stair/solids.ts';
 import { buildSample, findSample } from './index.ts';
-import { projectV67toV68 } from '../stair/project.ts';
+import { projectV67toV68, projectV68toV69 } from '../stair/project.ts';
 
 const K = 'katalog-schodiste S1';
 
@@ -25,5 +25,13 @@ describe(`${K}: scény schodiště`, () => {
 
   it(`${K} 1: migrace 67 → 68 doplní prázdná schodiště, typy a pravidla`, () => {
     expect(projectV67toV68({ a: 1 })).toEqual({ a: 1, stairs: {}, stairTypes: {}, stairRules: {} });
+  });
+
+  it(`${K} 17: migrace 68 → 69 – typ dostane monolitické nášlapy, schodiště žádné podpory a patku`, () => {
+    const out = projectV68toV69({ stairTypes: { t: { id: 't' } }, stairs: { s: { id: 's' } } });
+    expect(out['stairTypes']).toMatchObject({
+      t: { id: 't', landing: 'slab', treads: { open: false, thickness: 0 } },
+    });
+    expect(out['stairs']).toEqual({ s: { id: 's', supports: [], startFooting: null } });
   });
 });

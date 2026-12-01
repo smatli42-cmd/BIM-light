@@ -18,8 +18,9 @@ import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { GROUP } from './shared.ts';
+import { applyParts, PART_FIELDS, type PartFields } from './type-parts.ts';
 
-interface TypeFields {
+interface TypeFields extends PartFields {
   name?: string;
   mark?: string;
   riserMax?: number;
@@ -58,15 +59,16 @@ const FIELDS = {
   materialId: { oneOf: [S.id, { type: 'null' as const }], description: 'materiál konstrukce' },
   rulesId: { ...S.id, description: 'sada normových pravidel (stairRules.list)' },
   plan: { ...PLAN, description: 'zobrazení v půdorysu (kreslí se od S2)' },
+  ...PART_FIELDS,
 };
 
 export const stairTypeOf = (m: Model, id: Id): StairType =>
   m.stairTypes?.[id] ?? fail('not-found', `Typ schodiště ${id} neexistuje`);
 
 function apply(m: Model, t: StairType, p: TypeFields): StairType {
-  const { plan, name, mark, ...rest } = p;
+  const { plan, name, mark, treads: _t, stringers: _s, landing: _l, ...rest } = p;
   const defined = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined));
-  const out: StairType = { ...t, ...defined, plan: { ...t.plan, ...plan } };
+  const out: StairType = applyParts(m, { ...t, ...defined, plan: { ...t.plan, ...plan } }, p);
   if (out.materialId && !m.materials[out.materialId])
     fail('not-found', `Materiál ${out.materialId} neexistuje`);
   if (!m.stairRules[out.rulesId]) fail('not-found', `Sada pravidel ${out.rulesId} neexistuje`);

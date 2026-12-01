@@ -72,6 +72,13 @@ export const DEFAULT_STAIR_TYPE = {
   slabThickness: 150,
 } as const;
 
+/** Výchozí nášlapy, schodnice a podesta (monolit: nášlap = povrch desky). */
+export const DEFAULT_STAIR_PARTS: Pick<StairType, 'treads' | 'stringers' | 'landing'> = {
+  treads: { open: false, thickness: 0, nosing: 0, materialId: null },
+  stringers: { layout: 'sides', shape: 'straight', width: 60, depth: 250, inset: 0, materialId: null },
+  landing: 'slab',
+};
+
 export const stairTypeName = (t: Pick<StairType, 'riserMax' | 'treadMin'>): string =>
   `Schodiště ${t.riserMax}/${t.treadMin}`;
 
@@ -113,6 +120,7 @@ export function defaultStairType(model: Model, newId: IdGenerator): { model: Mod
     structure: 'slab',
     slabThickness: DEFAULT_STAIR_TYPE.slabThickness,
     materialId: concrete?.id ?? null,
+    ...DEFAULT_STAIR_PARTS,
     rulesId: r.rulesId,
     plan: { show: 'both', cutAbove: null, cutLine: 'default', cutAngle: 30, walkline: true },
     source: { libraryId: STAIR_LIBRARY_ID, itemId: DEFAULT_STAIR_TYPE.key, version: 1 },

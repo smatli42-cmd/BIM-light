@@ -12,7 +12,9 @@ import {
   type Stair,
   type StairCorner,
   type StairLineAt,
+  type StairFooting,
   type StairRailings,
+  type StairSupport,
 } from '../../stair/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -33,6 +35,8 @@ export interface StairFields {
   topOffset?: number;
   railings?: StairRailings;
   status?: Status;
+  supports?: StairSupport[];
+  startFooting?: StairFooting | null;
 }
 
 export const STAIR_FIELDS: Record<string, JsonSchema> = {
@@ -54,7 +58,43 @@ export const STAIR_FIELDS: Record<string, JsonSchema> = {
   topOffset: S.number('posun vršku od podlaží nad (mm), výchozí 0'),
   railings: S.enumOf(STAIR_RAILINGS, 'zábradlí po nakreslení (vytvoří se až s etapou S3)'),
   status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
+  supports: {
+    type: 'array',
+    description: 'podpory – sloupky pod podestou / ramenem (díly schodiště, ve 3D od S5)',
+    items: S.object(
+      {
+        point: S.point,
+        beamTypeId: { oneOf: [S.id, { type: 'null' }], description: 'profil (beamType.list); null = jekl' },
+        bottomOffset: S.number('spodek pod úrovní nástupu (mm)'),
+        footing: { type: 'boolean', description: 'betonová patka pod sloupkem' },
+      },
+      ['point'],
+    ),
+  },
+  startFooting: {
+    oneOf: [
+      S.object(
+        {
+          length: S.number('mm', { exclusiveMinimum: 0 }),
+          width: S.number('mm', { exclusiveMinimum: 0 }),
+          height: S.number('mm', { exclusiveMinimum: 0 }),
+        },
+        ['length', 'width', 'height'],
+      ),
+      { type: 'null' },
+    ],
+    description: 'patka pod nástupem (betonový blok); null = stojí na podlaze',
+  },
 };
+
+/** Podpory z parametrů (chybějící hodnoty výchozí). */
+export const supportsFrom = (list: StairSupport[]): StairSupport[] =>
+  list.map((x) => ({
+    point: { x: x.point.x, y: x.point.y },
+    beamTypeId: x.beamTypeId ?? null,
+    bottomOffset: x.bottomOffset ?? 0,
+    footing: x.footing ?? false,
+  }));
 
 export const stairOf = (m: Model, id: Id): Stair =>
   m.stairs?.[id] ?? fail('not-found', `Schodiště ${id} neexistuje`);
@@ -76,6 +116,9 @@ export function heightFrom(storeyId: Id, p: StairFields, prev?: HeightBinding): 
 export function checkStair(m: Model, s: Stair): Stair {
   if (s.corners.length !== Math.max(0, s.points.length - 2))
     fail('invalid-params', `corners: má mít ${Math.max(0, s.points.length - 2)} položek (vnitřní body čáry)`);
+  for (const x of s.supports)
+    if (x.beamTypeId && !m.beamTypes[x.beamTypeId])
+      fail('not-found', `Typ profilu ${x.beamTypeId} neexistuje`);
   const he = heightError(m, s.height);
   if (he) fail('invalid', he);
   const g = stairGeometry(m, s);

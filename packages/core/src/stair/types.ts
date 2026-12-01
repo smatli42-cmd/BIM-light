@@ -24,6 +24,53 @@ export const STAIR_STRUCTURES: readonly StairStructure[] = ['slab', 'stringers']
 export type StairRailings = 'none' | 'left' | 'right' | 'both';
 export const STAIR_RAILINGS: readonly StairRailings[] = ['none', 'left', 'right', 'both'];
 
+/**
+ * Nášlapy (cílový vzor uživatele: otevřené dřevěné stupně na ocelové schodnici). Materiál nášlapu je zvlášť
+ * od nosné konstrukce; `thickness` 0 = nášlap je povrch monolitické desky. `open` = bez podstupnic.
+ */
+export interface StairTreads {
+  readonly open: boolean;
+  readonly thickness: number;
+  /** Přesah nášlapu přes nižší stupeň (mm). */
+  readonly nosing: number;
+  readonly materialId: Id | null;
+}
+
+/** Schodnice (structure = 'stringers'): po stranách / jedna středová; rovná nebo zubová (pilová). */
+export interface StairStringers {
+  readonly layout: 'sides' | 'center';
+  readonly shape: 'straight' | 'sawtooth';
+  /** Tloušťka (šířka) schodnice – plech / profil (mm). */
+  readonly width: number;
+  /** Výška schodnice kolmo ke sklonu pod hranou stupně (mm). */
+  readonly depth: number;
+  /** Odsazení boční schodnice od okraje ramene (mm). */
+  readonly inset: number;
+  readonly materialId: Id | null;
+}
+
+/** Podesta: deska (monolit), nebo rám s pochozí vrstvou z materiálu nášlapů (ocelové schodiště). */
+export type StairLandingKind = 'slab' | 'frame';
+
+/** Podpora schodiště (díl schodiště, IfcColumn / IfcMember): sloupek pod podestou nebo ramenem. */
+export interface StairSupport {
+  /** Poloha osy sloupku v půdorysu. */
+  readonly point: Vec2;
+  /** Profil z typů trámů (ocelové profily, beamType.list); null = výchozí jekl. */
+  readonly beamTypeId: Id | null;
+  /** Spodek sloupku pod úrovní nástupu (mm; kladně = níž, např. k terénu). */
+  readonly bottomOffset: number;
+  /** Betonová patka pod sloupkem (IfcFooting). */
+  readonly footing: boolean;
+}
+
+/** Patka pod nástupem (betonový blok, IfcFooting): rozměry v mm. */
+export interface StairFooting {
+  readonly length: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 /** Zobrazení v půdorysu (Ardit, typ; kreslí se až v S2). */
 export interface StairPlanDisplay {
   /** both = obě části se zlomem v rovině řezu, below / above = jen část pod / nad, all = celé plně. */
@@ -79,7 +126,11 @@ export interface StairType {
   readonly structure: StairStructure;
   /** Tloušťka desky ramene a podesty kolmo (mm). */
   readonly slabThickness: number;
+  /** Materiál nosné konstrukce (deska, schodnice). */
   readonly materialId: Id | null;
+  readonly treads: StairTreads;
+  readonly stringers: StairStringers;
+  readonly landing: StairLandingKind;
   /** Sada normových pravidel pro kontrolu. */
   readonly rulesId: Id;
   readonly plan: StairPlanDisplay;
@@ -109,4 +160,8 @@ export interface Stair {
   /** Spodek = podlaží + posun (Ardit „Úroveň“), vršek = podlaží + 1 (Ardit „prázdné = podlaží“) nebo výška. */
   readonly height: HeightBinding;
   readonly railings: StairRailings;
+  /** Podpory (sloupky pod podestou) – díly schodiště, jdou s ním (cílový vzor uživatele). */
+  readonly supports: readonly StairSupport[];
+  /** Patka pod nástupem; null = schodiště stojí na podlaze. */
+  readonly startFooting: StairFooting | null;
 }
