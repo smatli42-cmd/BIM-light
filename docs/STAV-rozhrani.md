@@ -148,6 +148,25 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Rozhodl Code (k potvrzení, rozhraní)
 
+Trasování – připomínka uživatele 2026-12-01 (scéna `?ukazka=trasovani`, nápověda Podlaží › Trasování):
+- **Vzhled odkazu:** celý odkaz jednou šedou (Archicad „odkaz v barvě“, Revit Underlay polotón), ne průsvitně.
+  Čáry a texty šedou čáry, **výplně řezu i šrafy jako plná světlejší šedá bez vzoru** (vzor šrafy by v šedé
+  jen rušil vlastní kresbu; Archicad v barvě odkazu kreslí i výplně jednou barvou). Kóty odkazu se nekreslí.
+  Intenzita = odstín šedi (slabá #c8c8c8 / střední #a0a0a0 / silná #787878, výplně o stupeň světlejší) –
+  tabulka `TRACE_LOOK` je nastavení obrazovky, jádro (`trace/look.ts`) jen přebarví kresbu.
+- **Přichytávání k odkazu** (výchozí zapnuto, volba „Přichytávání › k prvkům odkazu“ v nabídce): kandidáti
+  odkazu mají stejné druhy a pořadí jako vlastní prvky, ve stejném bodě má **přednost vlastní prvek**.
+  Kandidát nenese id prvku – stěna nakreslená do bodu odkazu se **nenapojí** na stěnu jiného podlaží
+  (napojení je vztah v rámci podlaží, základ 24). Bod se bere jen x, y (rovina aktivního podlaží).
+  Průsečíky vlastních a odkazových prvků se nenabízejí (jen průsečíky uvnitř odkazu a uvnitř vlastních).
+- **Trasování je volba obrazovky, ne pohledu** (jako Trasování v Archicadu, které se neukládá do pohledu):
+  proto žádný příkaz do modelu. AI se ptá dotazem `trace.reference` (co je odkaz) a přichytí bod
+  dotazem `plan.snapPoint` s `traceStoreyId`.
+- **Zapamatování:** volby trasování (zapnuto, odkaz, intenzita, nad / pod, přichytávání) se ukládají přes
+  `platform/stored.ts` (klíč `bim-light.trace`). Zapamatované konkrétní podlaží, které v otevřeném projektu
+  není, se bere jako Níž (auto). Ostatní volby okna (přichytávání, krok…) se zatím nepamatují.
+- **Shift+F2** (podle koncepce rozhraní) zapne / vypne trasování; klávesa je v tabulce kláves.
+
 Připomínky 2026-11-30:
 - **Karta prvku jen v nástroji Výběr** (jako Info Tag v Archicadu, který se při kreslení neukazuje): v nástroji
   kreslení by překážela trackeru; zmizí při pohybu o víc než 4 px, kliknutí i tažení.

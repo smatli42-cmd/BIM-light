@@ -43,9 +43,11 @@ import { TAB_CARD_SCENE } from './scenes-tab-karta.ts';
 import { ROOM_LEADER_SCENE } from './scenes-mistnost-odkaz.ts';
 import { LEVEL_ARROW_SCENE } from './scenes-vyskova-sipka.ts';
 import { STOREYS_SCENE } from './scenes-podlazi.ts';
+import { TRACE_SCENE } from './scenes-trasovani.ts';
 import { WALL_STEP_SCENES } from './scenes-steny-z.ts';
 
 export const SCENES: readonly Sample[] = [
+  TRACE_SCENE,
   DORMER_ROOF_SCENE,
   STOREYS_SCENE,
   DORMER_TYPE_SCENE,

@@ -132,7 +132,7 @@ bubliny jsou stručné. Zleva doprava:
 |---|---|---|---|---|
 | 1 | Oddálit, Přiblížit, **74 %** › | zoom; číslo = přiblížení, rozbalení = vše / výběr / oknem / 100 % | viewport, `zoomTo` | UI4 |
 | 2 | **Rozvržení oken**: jedno okno, dvě okna vedle sebe (např. půdorys + 3D / půdorys + jiný pohled) | víc oken, aktivní okno | nové | UI4 |
-| 3 | **Trasování** (Shift+F2) + **„Níž · 1.NP“** › | průsvitný odkaz jiného podlaží: Níž (auto) / Výš (auto) / konkrétní podlaží; intenzita slabá / střední / silná; kreslit odkaz nad / pod aktivním; prohodit odkaz s aktivním | kresba jiného podlaží jen pro zobrazení | UI4 |
+| 3 | **Trasování** (Shift+F2) + **„Níž · 1.NP“** › | šedý odkaz jiného podlaží (připomínka uživatele 2026-12-01): Níž (auto) / Výš (auto) / konkrétní podlaží; intenzita = odstín šedi; kreslit odkaz nad / pod aktivním; přichytávat k prvkům odkazu; prohodit odkaz s aktivním | kresba jiného podlaží jen pro zobrazení | UI4 |
 | 4 | **Pomocné prvky** (vodicí čáry a body), **Přichytávání (S)**, **krok přichytávání** › (vyp., 10–500 mm, Alt+S) | zapnutí služby přichytávání a kroku kurzoru | služba přichytávání (základ 20), mřížka | UI4 |
 | 5 | **Gravitace** › (vyp. / na desku / na střechu / na terén / na cokoli) | nový prvek se postaví na plochu pod bodem | potřebuje desky, střechy, terén | s deskami |
 | 6 | **Kombinace vrstev** › (Vše, Studie půdorys / řez / pohled, DSP a PPS…, Situace, 3D model, Elektro) + **rychlé volby vrstev** › (přepnout zobrazené / skryté, skrýt vrstvy označených, skrýt ostatní, zpět / znovu změnu vrstev) | které vrstvy jsou vidět a zamčené | `layerCombinations`, místní stavy vrstev pohledu | UI4 |

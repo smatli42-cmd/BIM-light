@@ -50,6 +50,29 @@ V řezu a pohledu je každé podlaží čárkovaná čára s praporkem a textem 
   se posunou s ním, podlaží pod ním změní výšku.
 - **Dvojklik** na praporek podlaží přejmenuje.
 
+## Trasování
+
+**Trasování** ukáže pod aktivním podlažím jiné podlaží **šedě** jako podklad (vzor Archicad *Trasování
+a odkaz*, Revit *Underlay*). Hodí se, když kreslíš patro podle přízemí nebo přízemí podle sklepa.
+
+- Zapneš ho ikonou **Trasování** ve spodní liště nebo klávesou **Shift+F2**.
+- Nabídka vedle ikony („Níž · 1.PP“) volí **odkaz**: *Níž (auto)* – podlaží pod aktivním, *Výš (auto)*,
+  nebo konkrétní podlaží. Auto odkaz jde s tebou, když přepneš podlaží.
+- **Intenzita** mění odstín šedi (slabá = světlá). Čáry a texty odkazu jsou jednou šedou, výplně řezu
+  a šrafy plnou světlejší šedou, kóty odkazu se nekreslí.
+- **Kreslit odkaz** nad / pod aktivním: šedý podklad přes vlastní kresbu, nebo pod ní (výchozí).
+- **Přichytávání k prvkům odkazu** (výchozí zapnuto): kurzor se chytá rohů, konců, líců, os a středů
+  stěn odkazu, rohů a hran desek, střech, otvorů a trámů – stejně jako u vlastních prvků. Popisek
+  u kurzoru končí **„· odkaz“**. Vlastní prvek ve stejném bodě má přednost.
+- **⇄ Prohodit odkaz s aktivním** přepne podlaží: z odkazu se stane aktivní a naopak.
+
+Prvky odkazu **nejdou vybrat ani upravit** a nová stěna se k nim **nenapojí** – bod se jen převezme do
+roviny aktivního podlaží. Zapnuté trasování a jeho volby si okno **pamatuje** i po obnovení stránky.
+AI zjistí odkaz dotazem `trace.reference` a přichytí bod i k odkazu dotazem `plan.snapPoint`.
+
+**Typický postup:** otevři 1.NP, zapni trasování (odkaz Níž = 1.PP), nástrojem Stěna klikni na roh
+šedé stěny sklepa a pokračuj po rozích odkazu. Vyzkoušej to na scéně [Trasování](ukazka:trasovani).
+
 ## Typický postup
 
 1. Nastav polohu projektu (±0,000 v Bpv), aby sloupec Bpv ukazoval nadmořské výšky.
