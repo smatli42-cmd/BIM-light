@@ -129,3 +129,84 @@ test('Rozhodl Code 1: Čára v okně řezu patří řezu (v půdorysu není)', a
     .poll(async () => (await drafts(page)).filter((d) => d.owner.kind === 'section').length)
     .toBe(3);
 });
+
+test('připomínka uživatele 2026-12-01: tečný oblouk řetězové čáry má i svislé pomocné čáry z bodů řetězu', async ({
+  page,
+}) => {
+  await open(page);
+  await page.keyboard.press('Shift+P');
+  await clickAt(page, 0, 0);
+  await clickAt(page, 2000, 0);
+  await page.getByTestId('seg-tangent').click();
+  // Konec tečného oblouku svisle nad prvním bodem řetězu (x = 0): pomocná čára z bodu (0, 0).
+  await moveTo(page, 6, 1500);
+  const o = (await page.evaluate(() => window.__bim!.overlay())) as {
+    guides?: [{ x: number; y: number }, { x: number; y: number }][];
+  };
+  const vertical = (o.guides ?? []).some(([a, b]) => Math.abs(a.x) < 0.5 && Math.abs(b.x) < 0.5);
+  expect(vertical).toBe(true);
+  // Vodorovná pomocná čára z bodu řetězu (y = 0) od úsečky dál.
+  await moveTo(page, 3000, 4);
+  const h = (await page.evaluate(() => window.__bim!.overlay())) as typeof o;
+  expect((h.guides ?? []).some(([a, b]) => Math.abs(a.y) < 0.5 && Math.abs(b.y) < 0.5)).toBe(true);
+});
+
+test('připomínka uživatele 2026-12-01: nástroj Kóta kótuje 2D čáry, posun čáry kótu přepočítá', async ({
+  page,
+}) => {
+  await open(page);
+  const [a] = await line(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
+  const [b] = await line(page, { x: 0, y: 1000 }, { x: 3000, y: 1000 });
+  await page.keyboard.press('d');
+  await clickAt(page, 1500, 0);
+  await clickAt(page, 1500, 1000);
+  await clickAt(page, 4000, 500);
+  const values = () =>
+    page.evaluate(() =>
+      (window.__bim!.query('dimension.list', {}) as { value: number }[]).map((d) => d.value),
+    );
+  await expect.poll(values).toEqual([1000]);
+  await page.evaluate(
+    ([id]) => window.__bim!.run('selection.move', { draftIds: [id], vector: { x: 0, y: 500 } }),
+    [b] as const,
+  );
+  await expect.poll(values).toEqual([1500]);
+  expect(a).toBeTruthy();
+});
+
+test('připomínka uživatele 2026-12-01: Kóta – klik na oblouk 2D kresby a do volna = poloměr', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(() => {
+    const h = window.__bim!;
+    h.run('draft.create', {
+      storeyId: h.storeyId(),
+      shape: { kind: 'arc', center: { x: 0, y: 0 }, radius: 2000, start: 0, end: Math.PI / 2 },
+    });
+  });
+  await page.keyboard.press('d');
+  const p = { x: 2000 * Math.cos(Math.PI / 4), y: 2000 * Math.sin(Math.PI / 4) };
+  await clickAt(page, Math.round(p.x), Math.round(p.y));
+  await clickAt(page, 3000, 3000);
+  const dims = await page.evaluate(
+    () => window.__bim!.query('dimension.list', {}) as { kind: string; value: number }[],
+  );
+  expect(dims.map((d) => [d.kind, d.value])).toEqual([['length', 2000]]);
+});
+
+test('připomínka uživatele 2026-12-01: výšková kóta v řezu na bod 2D kresby řezu', async ({ page }) => {
+  await page.goto('./?ukazka=kresba-2d');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('ct-project').click();
+  await page.getByTestId('open-section-Řez A').click();
+  await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
+  await page.getByTestId('tool-levelDim').click();
+  const p = await sectionAt(page, -2000, -150);
+  await page.mouse.move(p.x, p.y, { steps: 2 });
+  await page.mouse.down();
+  await page.mouse.up();
+  const refs = () =>
+    page.evaluate(() => Object.values(window.__bim!.model().levelDims).map((d) => d.ref.kind));
+  await expect.poll(refs).toContain('draft');
+});

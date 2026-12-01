@@ -19,6 +19,7 @@ import type { Boundary, ExtendHit } from '../../trim/plan.ts';
 import type { CommandContext, CommandResult } from '../types.ts';
 import { fail } from '../types.ts';
 import { putDraft } from './shared.ts';
+import { pruneDraftDims } from './prune.ts';
 
 /** Hranice pro položku kresby (bez ní samotné); `only` = jen tyto prvky. */
 export function draftBoundaries(m: Model, d: DraftItem, only?: readonly Id[]): Boundary[] {
@@ -75,11 +76,14 @@ export function trimDraft(
   const [first, second] = plan.pieces;
   if (!first)
     return {
-      model: { ...m, drafts: Object.fromEntries(Object.entries(m.drafts).filter(([id]) => id !== d.id)) },
+      model: pruneDraftDims({
+        ...m,
+        drafts: Object.fromEntries(Object.entries(m.drafts).filter(([id]) => id !== d.id)),
+      }),
     };
   let out = putDraft(m, { ...d, shape: first });
-  if (!second) return { model: out };
+  if (!second) return { model: pruneDraftDims(out) };
   const id = ctx.newId();
   out = putDraft(out, { ...d, id, shape: second });
-  return { model: out, created: [id] };
+  return { model: pruneDraftDims(out), created: [id] };
 }

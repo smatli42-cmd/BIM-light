@@ -19,7 +19,9 @@ export type LevelRef =
    * Hranice vrstev skladby desky nebo střechy (detail, vzor uživatele 2026-11-30): `boundary` = pořadí
    * hranice shora (0 = horní líc, počet vrstev = spodní líc). U střechy se výška bere v místě kóty na výkrese.
    */
-  | { readonly kind: 'layer'; readonly elementId: Id; readonly boundary: number };
+  | { readonly kind: 'layer'; readonly elementId: Id; readonly boundary: number }
+  /** Bod 2D kresby řezu (úchyt vertex podle draft.list): výška = jeho z (připomínka uživatele 2026-12-01). */
+  | { readonly kind: 'draft'; readonly draftId: Id; readonly vertex: number };
 
 /**
  * Tvar značky výškové kóty v řezu: praporek (ČSN 01 3420, výchozí), nebo otevřená šipka se svislou odkazovou

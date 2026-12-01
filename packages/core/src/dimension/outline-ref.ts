@@ -9,10 +9,16 @@ import { isOutlineRef } from './types.ts';
 import { BEAM_DIM_EDGES, BEAM_DIM_POINTS, beamDimEdge, beamDimPoints } from '../beam/dim-points.ts';
 import type { Beam } from '../beam/types.ts';
 import { dropPlace } from '../beam/follow.ts';
+import { draftDimEdges, draftDimPoints } from '../drafting/dim-points.ts';
+import { translateShape } from '../drafting/transform.ts';
 
 /** Body obrysu vlastníka odkazu, nebo null (vlastník neexistuje). */
 export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null {
   if (ref.outline === 'slabOpening') return model.slabOpenings[ref.ownerId]?.outline ?? null;
+  if (ref.outline === 'draft') {
+    const d = model.drafts[ref.ownerId];
+    return d ? draftDimPoints(d) : null;
+  }
   const el = model.elements[ref.ownerId];
   if (ref.outline === 'beam') return el?.category === 'beam' ? beamDimPoints(model, el) : null;
   return el?.category === 'slab' ? el.outline : null;
@@ -23,6 +29,10 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
   const pts = outlineOf(model, ref);
   const i = ref.edge ?? ref.vertex;
   if (!pts || i === undefined || !Number.isInteger(i) || i < 0) return false;
+  if (ref.outline === 'draft') {
+    const d = model.drafts[ref.ownerId];
+    return ref.vertex !== undefined ? i < pts.length : !!d && i < draftDimEdges(d).length;
+  }
   if (ref.outline !== 'beam') return i < pts.length;
   if (ref.vertex !== undefined) return i < BEAM_DIM_POINTS;
   const el = model.elements[ref.ownerId];
@@ -32,6 +42,10 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
 /** Podlaží vlastníka (kóta patří podlaží, základ 28). */
 export function outlineStorey(model: Model, ref: OutlineRef): Id | null {
   if (ref.outline === 'slabOpening') return model.slabOpenings[ref.ownerId]?.storeyId ?? null;
+  if (ref.outline === 'draft') {
+    const o = model.drafts[ref.ownerId]?.owner;
+    return o?.kind === 'storey' ? o.storeyId : null;
+  }
   return model.elements[ref.ownerId]?.storeyId ?? null;
 }
 
@@ -41,6 +55,8 @@ export function outlineRefPath(model: Model, ref: OutlineRef): Path {
   if (!pts || !outlineRefValid(model, ref)) throw new Error(`Hrana desky ${ref.ownerId} neexistuje`);
   const n = pts.length;
   const el = model.elements[ref.ownerId];
+  const draft = ref.outline === 'draft' ? model.drafts[ref.ownerId] : undefined;
+  if (ref.edge !== undefined && draft) return draftDimEdges(draft)[ref.edge] as Path;
   if (ref.edge !== undefined && ref.outline === 'beam' && el?.category === 'beam') {
     const e = beamDimEdge(model, el, ref.edge) as { start: Vec2; end: Vec2 };
     return { kind: 'line', ...e };
@@ -77,15 +93,17 @@ export function orientPair(model: Model, a: DimRef, b: DimRef, path: (r: DimRef)
   return [a, { ...(b as OutlineRef), dir: angleOf(tangentAt(path(a), 'start')) }];
 }
 
-/** Desky a otvory v deskách, na které kóta odkazuje. */
+/** Desky, otvory v deskách, trámy a 2D kresba, na které kóta odkazuje. */
 export function dimensionOutlineIds(d: Dimension): Id[] {
+  if (d.kind === 'length') return isOutlineRef(d.ref) ? [d.ref.ownerId] : [];
   return d.kind === 'linear' ? d.refs.flatMap((r) => (isOutlineRef(r) ? [r.ownerId] : [])) : [];
 }
 
 /** Smaže kóty, jejichž hrana nebo roh desky už neexistuje (smazaná deska, změněný počet bodů obrysu). */
 export function pruneOutlineDimensions(model: Model): Model {
+  const bad = (r: DimRef) => isOutlineRef(r) && !outlineRefValid(model, r);
   const broken = Object.values(model.dimensions).filter(
-    (d) => d.kind === 'linear' && d.refs.some((r) => isOutlineRef(r) && !outlineRefValid(model, r)),
+    (d) => (d.kind === 'linear' && d.refs.some(bad)) || (d.kind === 'length' && bad(d.ref)),
   );
   return broken.length
     ? removeDimensions(
@@ -102,6 +120,12 @@ export function translateOutlineOwner(model: Model, ref: OutlineRef, v: Vec2): M
     const o = model.slabOpenings[ref.ownerId];
     return o ? putSlabOpenings(model, [{ ...o, outline: shift(o.outline) }]) : model;
   }
+  const draft = ref.outline === 'draft' ? model.drafts[ref.ownerId] : undefined;
+  if (draft)
+    return {
+      ...model,
+      drafts: { ...model.drafts, [draft.id]: { ...draft, shape: translateShape(draft.shape, v) } },
+    };
   const el = model.elements[ref.ownerId];
   if (el?.category === 'beam') {
     // Jako beam.move: ruční posun zruší uložené umístění a zamkne trám z generátoru (základ 16).

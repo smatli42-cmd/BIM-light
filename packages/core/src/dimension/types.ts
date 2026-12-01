@@ -21,7 +21,8 @@ export interface FaceRef {
  */
 export interface OutlineRef {
   /** `beam` = trám (K3): hrany 0–3 boky a čela, 4 osa; body 0–3 rohy, 4–5 konce osy (beam/dim-points.ts). */
-  readonly outline: 'slab' | 'slabOpening' | 'beam';
+  /** `draft` = 2D kresba: hrany = úseky tvaru (i oblouk), body = úchyty (drafting/dim-points.ts). */
+  readonly outline: 'slab' | 'slabOpening' | 'beam' | 'draft';
   readonly ownerId: Id;
   readonly edge?: number;
   readonly vertex?: number;
@@ -87,10 +88,11 @@ export type LengthMeasure = 'arc' | 'chord' | 'radius' | 'diameter';
 /** Poloměr a průměr: kóta přes střed oblouku, odsazení = poloha po oblouku od středu líce (mm). */
 export const isRadial = (m: LengthMeasure | undefined): boolean => m === 'radius' || m === 'diameter';
 
-/** Délka líce stěny (podélná kóta); u oblouku i tětiva nebo poloměr. */
+/** Délka líce stěny nebo úseku 2D kresby (podélná kóta); u oblouku i tětiva nebo poloměr. */
 export interface LengthDimension extends DimensionBase {
   readonly kind: 'length';
-  readonly ref: FaceRef;
+  /** Líc stěny, nebo hrana 2D kresby (`outline: 'draft'`, `edge`). */
+  readonly ref: FaceRef | OutlineRef;
   /** Chybí = 'arc' (délka líce). */
   readonly measure?: LengthMeasure;
   /** Odsazení kótovací čáry od líce (mm, kladné = vlevo od směru stěny). */

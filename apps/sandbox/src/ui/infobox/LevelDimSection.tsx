@@ -60,6 +60,7 @@ export function refLabel(s: Session, ref: LevelDimension['ref']): string {
   }
   if (ref.kind === 'terrain') return 'terén (zadaná výška)';
   if (ref.kind === 'storey') return `úroveň podlaží ${s.model.storeys[ref.storeyId]?.name ?? '?'}`;
+  if (ref.kind === 'draft') return `bod ${ref.vertex + 1} – 2D kresba`;
   if (ref.kind === 'opening')
     return `${ref.edge === 'sill' ? 'parapet' : 'nadpraží'} – ${opName(s, ref.openingId)}`;
   const el = s.model.elements[ref.elementId];

@@ -1,7 +1,8 @@
 // Nástroj Kóta (pravidla-interakce, kóty 2, 3, 7, 11; základ 25): klikají se líce, každý jen jednou;
 // od druhého líce vzniká řada kót, která se celá nese na myši. Klik do prázdna řadu usadí a ukončí,
 // Shift+klik líc přeskočí úsek, Esc řadu nechá na místě. Kóty vzniknou až kliknutím (jeden krok Undo).
-// Desky D4: kótovat jde i hrany a rohy obrysu desky a otvoru v desce.
+// Desky D4: kótovat jde i hrany a rohy obrysu desky a otvoru v desce. 2D kresba (připomínka uživatele
+// 2026-12-01): body a hrany čar jako u desky; klik na úsek a do volna = délka (u oblouku poloměr / průměr).
 import {
   dimensionPair,
   facePath,
@@ -35,6 +36,16 @@ function isArcFace(s: Session, r: FaceRef): boolean {
     p.kind === 'arc' &&
     Math.abs(p.bulge) > 1e-9
   );
+}
+
+/** Délková kóta po kliku do volna: oblouková stěna (poloměr / průměr), úsek 2D kresby (délka, u oblouku volba). */
+function radialOf(s: Session, ref: DimRef): DraftItem | null {
+  if (!isOutlineRef(ref))
+    return isArcFace(s, ref) ? { kind: 'length', ref, measure: s.options.arcDim } : null;
+  if (ref.outline !== 'draft' || ref.edge === undefined) return null;
+  const p = facePath(s.model, ref);
+  const arc = p.kind === 'arc' && Math.abs(p.bulge) > 1e-9;
+  return { kind: 'length', ref, measure: arc ? s.options.arcDim : 'arc' };
 }
 
 type Hit = FaceHit | { readonly ref: DimRef; readonly distance: number };
@@ -71,7 +82,7 @@ export class DimensionTool implements Tool {
   hint(): string {
     if (this.wallMode) return this.whole.hint();
     if (!this.prev)
-      return 'Klikni na první líc, čelo volného konce, hranu otvoru, nebo hranu či roh desky (tolerance 12 px).';
+      return 'Klikni na první líc, čelo volného konce, hranu otvoru, hranu či roh desky, nebo 2D čáru či její bod.';
     if (this.radial && !this.items.length)
       return 'Klik do volna = poloměr / průměr (volba v info boxu); druhý líc nebo hrana = vzdálenost.';
     if (!this.items.length) return 'Klikni na druhý rovnoběžný líc (u obloukové stěny hranu přes stěnu).';
@@ -119,10 +130,7 @@ export class DimensionTool implements Tool {
     if (!this.prev) {
       this.prev = ref;
       this.used = [ref];
-      this.radial =
-        !isOutlineRef(ref) && isArcFace(this.s, ref)
-          ? { kind: 'length', ref, measure: this.s.options.arcDim }
-          : null;
+      this.radial = radialOf(this.s, ref);
       return;
     }
     if (p.shift && this.items.length) {

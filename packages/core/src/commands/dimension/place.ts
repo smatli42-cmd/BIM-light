@@ -6,11 +6,18 @@ import type { Model } from '../../model/types.ts';
 import { putDimensions } from '../../model/update.ts';
 import { withLineThrough } from '../../dimension/align.ts';
 import { measureDimension } from '../../dimension/measure.ts';
-import type { ArcMeasure, Dimension, DimRef, FaceRef, LengthMeasure } from '../../dimension/types.ts';
+import type {
+  ArcMeasure,
+  Dimension,
+  DimRef,
+  FaceRef,
+  LengthMeasure,
+  OutlineRef,
+} from '../../dimension/types.ts';
 import { dimensionOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { annotationLayerFor, ARC_SCHEMA, buildDimension, DIM_REF_SCHEMA, FACE_REF_SCHEMA } from './create.ts';
+import { annotationLayerFor, ARC_SCHEMA, buildDimension, DIM_REF_SCHEMA } from './create.ts';
 
 const IDS = { type: 'array', items: S.id, minItems: 1 } as JsonSchema;
 
@@ -58,7 +65,7 @@ export const dimensionPlace = defineCommand<PlaceParams>({
 
 type SetItem =
   | { kind: 'linear'; refs: [DimRef, DimRef]; ownerRef?: 0 | 1; arc?: ArcMeasure }
-  | { kind: 'length'; ref: FaceRef; measure?: LengthMeasure };
+  | { kind: 'length'; ref: FaceRef | OutlineRef; measure?: LengthMeasure };
 
 export interface CreateSetParams {
   viewId?: Id;
@@ -82,7 +89,7 @@ const ITEM_SCHEMA: JsonSchema = {
     S.object(
       {
         kind: S.enumOf(['length'], ''),
-        ref: FACE_REF_SCHEMA,
+        ref: DIM_REF_SCHEMA,
         measure: S.enumOf(['arc', 'chord', 'radius', 'diameter'], 'délka líce, tětiva, poloměr, průměr'),
       },
       ['kind', 'ref'],

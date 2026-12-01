@@ -89,6 +89,7 @@ export function editPerm(
     ...s.selection.slabs,
     ...s.selection.slabOpenings,
     ...s.selection.beams,
+    ...s.selection.drafts,
   ],
 ) {
   const d = view.dim;
@@ -101,7 +102,8 @@ export function editPerm(
       const v = parseNumber(text);
       if (!(v > 0)) return;
       const moveRef = moverOf(d, selected);
-      const end = d.kind === 'length' && selected.includes(d.ref.wallId) ? s.lenEnd : undefined;
+      const owner = d.kind === 'length' ? ('wallId' in d.ref ? d.ref.wallId : d.ref.ownerId) : null;
+      const end = owner && selected.includes(owner) ? s.lenEnd : undefined;
       s.run('dimension.setValue', {
         dimensionId: d.id,
         value: v,

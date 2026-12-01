@@ -1,12 +1,13 @@
 // Nástroje 2D kresby v půdorysu (základ 22): Čára, Řetězová čára, Oblouk, Kružnice, Obdélník, Šrafa. Kreslení
 // dělá DraftEngine (společný s oknem řezu), tady je jen přichytávání půdorysu (stěny, desky, 2D kresba
-// podlaží – základ 20) a náhled z jádra (náhled příkazu draft.create, stejná grafika jako hotová kresba).
+// podlaží – základ 20; pomocné čáry z bodů, kroky 15°, rovnoběžně a kolmo k hranám jako u přesunu) a náhled z jádra (náhled příkazu draft.create, stejná grafika jako hotová kresba).
 import { snapLabel } from '../wall-chain.ts';
 import type { Session } from '../../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, ToolId, TrackerField } from '../../types.ts';
 import type { Segment } from '../wall-segment.ts';
 import { DRAFT_TOOL_KIND } from './draft-kinds.ts';
 import { DraftEngine, type DraftHost } from './draft-engine.ts';
+import { draftEdgeDirs } from './edge-dirs.ts';
 
 export class DraftTool implements Tool {
   readonly engine: DraftEngine;
@@ -21,8 +22,9 @@ export class DraftTool implements Tool {
       s,
       owner: () => ({ storeyId: s.storeyId }),
       px: (n) => s.viewport.px(n),
-      snap: (raw, from, prevDir, shift, alt) => {
-        const r = s.snap(raw, { from, prevDir, orthoOnly: shift, alt });
+      snap: (raw, from, prevDir, shift, alt, guidePoints) => {
+        const edgeDirs = draftEdgeDirs(s);
+        const r = s.snap(raw, { from, prevDir, orthoOnly: shift, alt, guidePoints, angleStep: 15, edgeDirs });
         this.guides = r.guides;
         this.label = r.snap ? snapLabel(r) : null;
         return { point: r.point, label: this.label, guides: r.guides };

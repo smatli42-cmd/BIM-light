@@ -5,3 +5,4 @@ export * from './draw.ts';
 export * from './pick.ts';
 export * from './trim.ts';
 export * from './section-snap.ts';
+export * from './dim-points.ts';

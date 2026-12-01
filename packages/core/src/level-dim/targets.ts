@@ -9,6 +9,7 @@ import type { LevelRef } from './types.ts';
 import { levelZ } from './value.ts';
 import { sectionOpenings } from './opening.ts';
 import { layerTargets, targetZ } from './targets-layers.ts';
+import { draftDimPoints } from '../drafting/dim-points.ts';
 
 export interface LevelTarget {
   readonly ref: LevelRef;
@@ -18,6 +19,20 @@ export interface LevelTarget {
   readonly u1: number;
   /** Výška v místě u u šikmé střechy (hranice vrstev); chybí = vodorovná hrana ve výšce z. */
   readonly zAt?: (u: number) => number | null;
+}
+
+/** Body 2D kresby řezu (konce, vrcholy, středy oblouků) – výška bodu; přednost před hranami v témže místě. */
+function draftTargets(model: Model, sectionId: Id): LevelTarget[] {
+  return Object.values(model.drafts ?? {})
+    .filter((d) => d.owner.kind === 'section' && d.owner.sectionId === sectionId)
+    .flatMap((d) =>
+      draftDimPoints(d).map((p, vertex) => ({
+        ref: { kind: 'draft', draftId: d.id, vertex } as LevelRef,
+        z: p.y,
+        u0: p.x,
+        u1: p.x,
+      })),
+    );
 }
 
 export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
@@ -51,7 +66,7 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   );
   // Hranice vrstev skladby desek a řezaných střech (detail skladby).
   const layers = layerTargets(model, s, c.cut);
-  return [...openings, ...edges, ...layers, ...storeys];
+  return [...draftTargets(model, sectionId), ...openings, ...edges, ...layers, ...storeys];
 }
 
 /** Nejbližší cíl k bodu výkresu (u, z) do tolerance; hrana prvku má přednost před úrovní podlaží. */
@@ -66,7 +81,8 @@ export function levelTargetAt(
   for (const t of targets) {
     if (u < t.u0 - tol || u > t.u1 + tol) continue;
     const k = t.ref.kind;
-    const d = Math.abs(targetZ(t, u) - z) - (k === 'opening' ? 2e-3 : k === 'storey' ? 0 : 1e-3);
+    const bonus = k === 'draft' ? 3e-3 : k === 'opening' ? 2e-3 : k === 'storey' ? 0 : 1e-3;
+    const d = Math.abs(targetZ(t, u) - z) - bonus;
     if (d <= bestD) {
       best = t;
       bestD = d;

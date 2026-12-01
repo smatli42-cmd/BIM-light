@@ -9,6 +9,7 @@ import { isCap } from '../../wall/edges.ts';
 import {
   isOutlineRef,
   type Dimension,
+  type FaceRef,
   type LengthDimension,
   type LinearDimension,
 } from '../../dimension/types.ts';
@@ -25,6 +26,7 @@ import { setWallLength } from '../wall/endpoint.ts';
 import { offsetWall, transformWalls } from '../wall/move.ts';
 import { END_SCHEMA } from '../wall/shared.ts';
 import type { PathEnd } from '../../geometry/index.ts';
+import { applyDraftLength } from '../draft/dim-value.ts';
 
 export interface SetValueParams {
   dimensionId: Id;
@@ -90,6 +92,11 @@ function moveOutline(model: Model, d: LinearDimension, value: number, mover: 0 |
 
 /** Délka líce, tětiva (konec klouže po kružnici), nebo poloměr líce (Z5). */
 function applyLength(model: Model, d: LengthDimension, p: SetValueParams): Model {
+  if (isOutlineRef(d.ref)) return applyDraftLength(model, d, p.value, p.end);
+  return applyWallLength(model, d as LengthDimension & { ref: FaceRef }, p);
+}
+
+function applyWallLength(model: Model, d: LengthDimension & { ref: FaceRef }, p: SetValueParams): Model {
   const face = isCap(d.ref.face) ? 'ref' : d.ref.face;
   const path = facePath(model, d.ref);
   const end = p.end ?? 'end';

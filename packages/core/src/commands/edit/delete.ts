@@ -14,6 +14,7 @@ import { dimensionOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { draftOf } from '../draft/shared.ts';
+import { pruneDraftDims } from '../draft/prune.ts';
 
 const IDS = { type: 'array', items: S.id } as JsonSchema;
 
@@ -96,7 +97,8 @@ export const selectionDelete = defineCommand<{
       ops.filter((id) => model.openings[id]),
     );
     const done = deleteElements(m, [...walls, ...slabs, ...roofs, ...beams]);
-    const out = { ...removeLevelDims(done, lds), drafts: omitIds(done.drafts, drafts) };
+    const cut = { ...removeLevelDims(done, lds), drafts: omitIds(done.drafts, drafts) };
+    const out = drafts.length ? pruneDraftDims(cut) : cut;
     return { model: secs.length ? { ...out, sections: omitIds(out.sections, secs) } : out };
   },
 });

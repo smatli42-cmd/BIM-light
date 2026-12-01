@@ -1,5 +1,8 @@
-// Nápověda ve stavovém řádku pro nástroje 2D kresby podle metody a kroku (koncepce rozhraní: krátce, česky).
+// Nápověda ve stavovém řádku a tracker u kurzoru pro nástroje 2D kresby (koncepce rozhraní: krátce, česky).
+import type { Vec2 } from '@bim-light/core';
 import type { DraftDefaults } from '../../../session/draft-defaults.ts';
+import type { TypedInput } from '../../../session/ui-state.ts';
+import type { TrackerField } from '../../types.ts';
 import type { Segment } from '../wall-segment.ts';
 import type { DraftToolKind } from './draft-kinds.ts';
 
@@ -44,4 +47,22 @@ export function draftHint(
   if (rotated)
     return ['Klikni první roh základny.', 'Klikni druhý roh základny.', 'Klikni výšku obdélníku.'][n] ?? '';
   return n ? 'Klikni protější roh.' : `Klikni první roh obdélníku.${SNAP}`;
+}
+
+/** Tracker úsečkového kroku: délka (u kružnice a oblouku středem poloměr) a úhel, napsaná čísla s kurzorem. */
+export function draftTracker(a: Vec2, q: Vec2, t: TypedInput, round: boolean): TrackerField[] {
+  const len = Math.round(Math.hypot(q.x - a.x, q.y - a.y));
+  const deg = Math.round(((Math.atan2(q.y - a.y, q.x - a.x) * 180) / Math.PI) * 10) / 10;
+  return [
+    {
+      label: round ? 'Poloměr' : 'Délka',
+      value: t.len !== '' ? `${t.len}▏` : String(len),
+      active: t.field === 'len',
+    },
+    {
+      label: 'Úhel',
+      value: t.ang !== '' ? `${t.ang}▏` : `${String(deg).replace('.', ',')}°`,
+      active: t.field === 'ang',
+    },
+  ];
 }

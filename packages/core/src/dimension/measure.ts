@@ -96,13 +96,13 @@ export const isArcPath = (p: Path): p is Extract<Path, { kind: 'arc' }> =>
 export function dimensionOpeningIds(d: Dimension): Id[] {
   if (d.kind === 'linear')
     return d.refs.flatMap((r) => (!isOutlineRef(r) && r.openingId ? [r.openingId] : []));
-  if (d.kind === 'length') return d.ref.openingId ? [d.ref.openingId] : [];
+  if (d.kind === 'length') return !isOutlineRef(d.ref) && d.ref.openingId ? [d.ref.openingId] : [];
   return [];
 }
 
 /** Stěny, na které kóta odkazuje. */
 export function dimensionWallIds(d: Dimension): Id[] {
   if (d.kind === 'linear') return d.refs.flatMap((r) => (isOutlineRef(r) ? [] : [r.wallId]));
-  if (d.kind === 'length') return [d.ref.wallId];
+  if (d.kind === 'length') return isOutlineRef(d.ref) ? [] : [d.ref.wallId];
   return [...d.wallIds];
 }

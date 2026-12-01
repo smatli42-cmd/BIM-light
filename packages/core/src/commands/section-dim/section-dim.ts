@@ -18,7 +18,11 @@ const DIM_REF: JsonSchema = {
       {
         kind: { type: 'string', enum: ['side'] },
         elementId: S.id,
-        side: S.enumOf(['left', 'right', 'axis'], 'bok (axis = osa trámu)'),
+        side: S.enumOf(
+          ['left', 'right', 'axis', 'draft'],
+          'bok (axis = osa trámu, draft = bod 2D kresby řezu)',
+        ),
+        vertex: { type: 'integer', minimum: 0, description: 'side draft: úchyt kresby podle draft.list' },
       },
       ['kind', 'elementId', 'side'],
     ),

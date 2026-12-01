@@ -1,7 +1,7 @@
 # BIM-light – stav: 2D kresba (základ 22)
 
 Úkol uživatele 2026-12-01: „klasické kreslení čar, rovná, řetězová, oblouk atd., zároveň šrafování a další
-věci“. Vzor: Archicad (Čára, Oblouk / Kružnice, Křivka, Šrafa) a Revit (Detail Lines, Filled Region).
+věci“; 2026-12-01 doplněno: pomocné čáry jako u Stěny a kóty na čarách „jako všude jinde“. Vzor: Archicad (Čára, Oblouk / Kružnice, Křivka, Šrafa) a Revit (Detail Lines, Filled Region).
 Screenshot z Arditu zatím nemáme – rozhraní drží uspořádání Archicadu (Rozhodl Code 9).
 
 ## Hotovo
@@ -62,8 +62,24 @@ Screenshot z Arditu zatím nemáme – rozhraní drží uspořádání Archicadu
     krátké hrany); posun výběru z okna řezu posune kresbu řezu po čáře řezu a svisle. Otočení a zrcadlení
     v půdorysu kresbu řezu nemění. Kresba zatím nejde do skupin prvků (IfcGroup).
 
+11. **Pomocné čáry** (připomínka uživatele 2026-12-01): v půdorysu jako u přesunu a kopie – vodorovně / svisle
+    od položených bodů řetězu a bodu oblouku (i v tečném oblouku a oblouku bodem, kde úhel od bodu nemá
+    smysl), úhlové kroky 15°, rovnoběžně a kolmo k hranám stěn, desek a 2D čar. Klik u prvního bodu uzavírá
+    podle polohy myši (krok úhlu bod neodtáhne). V okně řezu pomocné čáry zatím nejsou – řez má vlastní
+    přichytávání (hrany, rohy, kolmo, vodorovně / svisle Shiftem), stejně jako trám v řezu.
+12. **Kóty v půdorysu na 2D kresbu** = obrysový odkaz jako u desky a trámu (`outline: 'draft'`): hrana =
+    úsek tvaru (úsečka i oblouk), bod = úchyt (podle `draft.list` vertices). Délková kóta úseku: klik na
+    úsek a do volna (u oblouku poloměr / průměr podle volby v info boxu, délku oblouku a tětivu zadá AI
+    `measure`). Změna čísla: vzdálenost posune kótovanou čáru, délka posune uchopený konec (základ 25),
+    poloměr změní oblouk / kružnici; úsek oblouku v řetězové čáře jen úchyty. Kóta na smazaný úsek se smaže.
+13. **Kóty v řezu na 2D kresbu řezu:** výšková kóta a svislá kóta v řezu na bod kresby (odkaz
+    `{ kind: 'draft', draftId, vertex }`), vodorovná kóta v řezu na bod kresby (`side: 'draft'`). Bod
+    kresby má při kliknutí přednost před hranou prvku v témže místě.
+14. Úhlová kóta mezi 2D čarami zatím ne (úhlová kóta je v programu jen mezi stěnami) – v Otevřené.
+
 ## Otevřené
 
+- Úhlová kóta mezi 2D čarami; pomocné čáry při kreslení v okně řezu.
 - Ostrůvek šrafy myší (dnes jen příkazem / AI `holes`), šrafa klikem do uzavřené oblasti (Archicad „kouzelná
   hůlka“), editace úseku oblouku v řetězové čáře úchytem uprostřed úseku.
 - Text a odkazová čára jako 2D kresba (popisky), kótování 2D čar, import DXF / PDF podkladu (postup etap).

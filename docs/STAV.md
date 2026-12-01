@@ -14,6 +14,12 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
   *V přesahu* u vrstvy, podbití okapu (rovnoběžně / vodorovně) a štítu u typu; řez, 3D, popis skladby, IFC;
   `roofType.setOverhang`, `roofType.setLayerOverhang`, dotaz `roof.overhang`; migrace 64 → 65.
 
+### 2D kresba – pomocné čáry a kóty na čarách (připomínka uživatele 2026-12-01) – v `docs/STAV-kresba-2d.md` (Rozhodl Code 11–14), scéna `?ukazka=kresba-2d`
+
+- Pomocné čáry z bodů řetězu i v tečném oblouku, kroky 15°, rovnoběžky a kolmice k hranám; kóty na body
+  a úseky 2D čar (vzdálenost, délka, poloměr, oblouk) v půdorysu, výšková kóta a kóta v řezu na body kresby
+  řezu; kóta se přepočítá po posunu čáry a smaže se s ní.
+
 ### 2D kresba – čáry, oblouky, šrafy (úkol uživatele 2026-12-01, základ 22) – v `docs/STAV-kresba-2d.md` (Rozhodl Code 1–10), scéna `?ukazka=kresba-2d`, terasa a osa v `dum`
 
 - Jádro `drafting/` (položky v `model.drafts`, vlastník podlaží nebo řez, pero a typ čáry, šrafa z knihovny,

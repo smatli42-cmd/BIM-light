@@ -39,12 +39,17 @@ export const REF: JsonSchema = {
       },
       ['kind', 'openingId', 'edge'],
     ),
+    S.object(
+      { kind: { type: 'string', enum: ['draft'] }, draftId: S.id, vertex: { type: 'integer', minimum: 0 } },
+      ['kind', 'draftId', 'vertex'],
+    ),
   ],
   description:
     'na co kóta ukazuje: { kind: "storey", storeyId } = úroveň podlaží, { kind: "edge", elementId, edge: ' +
     '"top" | "bottom" } = horní / spodní hrana stěny nebo desky (dotaz levelDim.targets), { kind: ' +
     '"terrain", z } = terén zadaný číslem (mm k ±0,000; plný trojúhelník), { kind: "opening", openingId, ' +
-    'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem)',
+    'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem), { kind: ' +
+    '"draft", draftId, vertex } = bod 2D kresby řezu (úchyt podle draft.list; jen v řezu)',
 };
 
 /** Odkaz výškové kóty v řezu: navíc hranice vrstev skladby desky a střechy (detail). */

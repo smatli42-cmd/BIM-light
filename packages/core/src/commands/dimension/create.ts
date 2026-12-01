@@ -13,6 +13,7 @@ import {
   type DimRef,
   type FaceRef,
   type LengthMeasure,
+  type OutlineRef,
 } from '../../dimension/types.ts';
 import { orientPair, outlineRefValid, outlineStorey } from '../../dimension/outline-ref.ts';
 import { rulesFor } from '../../rules/cross-rules.ts';
@@ -35,8 +36,9 @@ export const FACE_REF_SCHEMA: JsonSchema = S.object(
 export const OUTLINE_REF_SCHEMA: JsonSchema = S.object(
   {
     outline: S.enumOf(
-      ['slab', 'slabOpening', 'beam'],
-      'obrys desky, otvoru v desce, nebo trám (hrana 0–3 boky a čela, 4 = osa; bod 0–3 rohy, 4–5 konce osy)',
+      ['slab', 'slabOpening', 'beam', 'draft'],
+      'obrys desky, otvoru v desce, trám (hrana 0–3 boky a čela, 4 = osa; bod 0–3 rohy, 4–5 konce osy), ' +
+        'nebo 2D kresba (hrana = úsek tvaru, bod = úchyt podle draft.list vertices)',
     ),
     ownerId: S.id,
     edge: { type: 'integer', minimum: 0, description: 'hrana i = úsečka bod i → bod i + 1 obrysu' },
@@ -55,7 +57,7 @@ export const ARC_SCHEMA: JsonSchema = {
 
 export type DimensionCreateParams = { annotationLayerId?: Id; viewId?: Id } & (
   | { kind: 'linear'; refs: [DimRef, DimRef]; ownerRef?: 0 | 1; offset?: number; arc?: ArcMeasure }
-  | { kind: 'length'; ref: FaceRef; offset?: number; measure?: LengthMeasure }
+  | { kind: 'length'; ref: FaceRef | OutlineRef; offset?: number; measure?: LengthMeasure }
   | { kind: 'angular'; wallIds: [Id, Id]; ownerRef?: 0 | 1; radius?: number }
 );
 
@@ -84,7 +86,7 @@ function checkFace(model: Model, ref: DimRef, capAllowed = true) {
 /** Podlaží kóty = podlaží prvního odkazu (stěna, nebo deska / otvor v desce). */
 const refStorey = (model: Model, r: DimRef): Id =>
   isOutlineRef(r)
-    ? (outlineStorey(model, r) ?? fail('not-found', 'Deska neexistuje'))
+    ? (outlineStorey(model, r) ?? fail('not-found', 'Deska, trám ani 2D kresba v půdorysu neexistuje'))
     : wallOf(model, r.wallId).storeyId;
 
 export function annotationLayerFor(model: Model, p: { annotationLayerId?: Id; viewId?: Id }): Id {
@@ -126,10 +128,12 @@ export function buildDimension(model: Model, p: DimensionCreateParams, id: Id, l
   }
   if (p.kind === 'length') {
     checkFace(model, p.ref, false);
-    const storeyId = wallOf(model, p.ref.wallId).storeyId;
+    if (isOutlineRef(p.ref) && (p.ref.outline !== 'draft' || p.ref.edge === undefined))
+      fail('invalid', 'Délka jde jen u hrany 2D kresby (outline draft, edge)');
+    const storeyId = refStorey(model, p.ref);
     const measure = p.measure && p.measure !== 'arc' ? { measure: p.measure } : {};
     if (p.measure && p.measure !== 'arc' && !isArcPath(facePath(model, p.ref)))
-      fail('invalid', 'Tětivu a poloměr jde kótovat jen u obloukové stěny');
+      fail('invalid', 'Tětivu a poloměr jde kótovat jen u oblouku');
     return { ...base, storeyId, kind: 'length', ref: p.ref, offset: p.offset ?? 500, ...measure };
   }
   const storeyId = wallOf(model, p.wallIds[0]).storeyId;
@@ -149,7 +153,7 @@ export const dimensionCreate = defineCommand<DimensionCreateParams>({
   label: 'Kóta',
   description:
     'Vytvoří trvalou kótu: vzdálenost dvou rovnoběžných líců (i hran a rohů obrysu desky nebo otvoru ' +
-    'v desce, desky D4), délku líce stěny (u oblouku i tětivu ' +
+    'v desce, desky D4; hrany a body 2D kresby – outline draft), délku líce stěny nebo úseku 2D kresby (u oblouku i tětivu ' +
     'nebo poloměr), nebo úhel dvou stěn. ' +
     'Kóta je odemčená a patří do aktivní skupiny anotací pohledu.',
   group: 'Kóta',
@@ -170,7 +174,7 @@ export const dimensionCreate = defineCommand<DimensionCreateParams>({
       S.object(
         {
           kind: S.enumOf(['length'], ''),
-          ref: FACE_REF_SCHEMA,
+          ref: DIM_REF_SCHEMA,
           measure: S.enumOf(
             ['arc', 'chord', 'radius', 'diameter'],
             'délka líce / oblouku, tětiva, poloměr, nebo průměr',

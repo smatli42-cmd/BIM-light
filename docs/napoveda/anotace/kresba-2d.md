@@ -27,6 +27,16 @@ nebo zamknout. Zkus [scénu 2D kresby](ukazka:kresba-2d).
 
 Kreslí se v půdorysu i v okně řezu. Přichytává se ke koncům, středům a průsečíkům čar, ke středu a
 kvadrantům oblouku, **tečně** a **kolmo** z předchozího bodu, ke stěnám a deskám (C střídá, Alt vypne).
+V půdorysu fungují **pomocné čáry** jako u přesunu: vodorovně a svisle od už položených bodů (i v tečném
+oblouku a oblouku bodem), kroky po 15° a rovnoběžně či kolmo k hranám stěn, desek a 2D čar.
+
+## Kóty na 2D kresbě
+
+Nástroj **Kóta** (D) bere body a úseky 2D čar jako hrany a rohy desky: klik na dvě rovnoběžné čáry (nebo
+na čáru a líc stěny, na bod čáry) dá vzdálenost; **klik na úsek a pak do volna** dá jeho délku, u oblouku
+poloměr nebo průměr (volba v info boxu). Kóta je navázaná – posun čáry ji přepočítá, změna čísla kóty
+posune čáru (u délky uchopený konec, u oblouku poloměr). V **okně řezu** jde výšková kóta i kóta v řezu na
+body 2D kresby řezu (konce, vrcholy). Smazáním čáry zmizí i její kóty.
 
 ## Vlastnosti
 

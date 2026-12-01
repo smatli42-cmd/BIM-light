@@ -1,6 +1,9 @@
 // Nástroj Kóta u desek (desky D4): hrana nebo roh obrysu desky / otvoru v desce pod kurzorem. Roh má
 // přednost (jako koncový bod při přichytávání), pak nejbližší hrana. Jen prvky, které jde v pohledu vybrat.
-import { dist, nearestOnPath, type Vec2 } from '../geometry/index.ts';
+// Také 2D kresba podlaží (hrany = úseky i oblouky, body = úchyty; připomínka uživatele 2026-12-01).
+import { dist, nearestOnPath, type Path, type Vec2 } from '../geometry/index.ts';
+import { visibleDrafts } from '../drafting/draw.ts';
+import { draftDimEdges, draftDimPoints } from '../drafting/dim-points.ts';
 import type { Model } from '../model/types.ts';
 import { selectableSlabOpenings } from '../slab-opening/pick.ts';
 import { selectableSlabs } from '../slab/pick.ts';
@@ -22,6 +25,8 @@ interface Owner {
   readonly pts: readonly Vec2[];
   /** Hrany (index → úsečka); chybí = hrany obrysu bod i → i + 1. */
   readonly edges?: readonly ({ start: Vec2; end: Vec2 } | null)[];
+  /** Hrany jako křivky (2D kresba – i oblouky). */
+  readonly paths?: readonly Path[];
 }
 
 function owners(model: Model, view: View): Owner[] {
@@ -40,6 +45,12 @@ function owners(model: Model, view: View): Owner[] {
         pts: beamDimPoints(model, b),
         edges: [0, 1, 2, 3, 4].map((i) => beamDimEdge(model, b, i)),
       })),
+    ...visibleDrafts(model, view, { kind: 'storey', storeyId: view.storeyId }).map((d) => ({
+      outline: 'draft' as const,
+      id: d.id,
+      pts: draftDimPoints(d),
+      paths: draftDimEdges(d),
+    })),
   ];
 }
 
@@ -53,10 +64,14 @@ export function pickOutlineRef(model: Model, view: View, p: Vec2, tol: number): 
       if (d <= tol && (!corner || d < corner.distance))
         corner = { ref: { outline: o.outline, ownerId: o.id, vertex: i }, point: a, distance: d };
     });
-    const segs = o.edges ?? o.pts.map((a, i) => ({ start: a, end: o.pts[(i + 1) % o.pts.length] as Vec2 }));
+    const segs: readonly (Path | null)[] =
+      o.paths ??
+      (o.edges ?? o.pts.map((a, i) => ({ start: a, end: o.pts[(i + 1) % o.pts.length] as Vec2 }))).map(
+        (sg) => (sg ? { kind: 'line' as const, ...sg } : null),
+      );
     segs.forEach((sg, i) => {
       if (!sg) return;
-      const h = nearestOnPath({ kind: 'line', ...sg }, p);
+      const h = nearestOnPath(sg, p);
       if (h.distance <= tol && (!edge || h.distance < edge.distance))
         edge = { ref: { outline: o.outline, ownerId: o.id, edge: i }, point: h.point, distance: h.distance };
     });

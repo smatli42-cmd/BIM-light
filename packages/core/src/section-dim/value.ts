@@ -1,12 +1,13 @@
 // Souřadnice odkazu kóty v řezu z modelu: úroveň → z (levelZ), bok prvku → u z obsahu řezu (řezaný prvek
 // má přednost před prvkem v pohledu). Kam jde kótu přichytit: úrovně (výškové kóty) a boky prvků.
 import type { Id } from '../ids/index.ts';
-import { levelZ } from '../level-dim/value.ts';
+import { draftPoint, levelZ } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
 import { sectionContent } from '../section/content.ts';
 import type { Section } from '../section/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { beamAxis } from '../beam/geometry.ts';
+import { draftDimPoints } from '../drafting/dim-points.ts';
 import type { SectionDimension, SectionDimRef, SideRef } from './types.ts';
 
 type Content = ReturnType<typeof sectionContent>;
@@ -33,6 +34,7 @@ function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number
 export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): number | null {
   if (ref.kind !== 'side') return levelZ(model, ref);
   if (ref.side === 'axis') return beamAxisU(model, s, ref.elementId);
+  if (ref.side === 'draft') return draftPoint(model, ref.elementId, ref.vertex ?? 0)?.x ?? null;
   const span = elementSpan(model, s, ref.elementId);
   return span ? (ref.side === 'left' ? span.u0 : span.u1) : null;
 }
@@ -55,8 +57,26 @@ export interface SideTarget {
   readonly z1: number;
 }
 
-/** Boky prvků v řezu, ke kterým jde vodorovná kóta (levý a pravý okraj každé stěny a desky). */
+/** Body 2D kresby řezu jako cíle vodorovné kóty (u = poloha bodu po výkrese). */
+function draftSides(model: Model, s: Section): SideTarget[] {
+  return Object.values(model.drafts ?? {})
+    .filter((d) => d.owner.kind === 'section' && d.owner.sectionId === s.id)
+    .flatMap((d) =>
+      draftDimPoints(d).map((p, vertex) => ({
+        ref: { kind: 'side' as const, elementId: d.id, side: 'draft' as const, vertex },
+        u: p.x,
+        z0: p.y,
+        z1: p.y,
+      })),
+    );
+}
+
+/** Boky prvků v řezu, ke kterým jde vodorovná kóta (levý a pravý okraj každé stěny a desky, body 2D kresby). */
 export function sideTargets(model: Model, s: Section): SideTarget[] {
+  return [...draftSides(model, s), ...elementSides(model, s)];
+}
+
+function elementSides(model: Model, s: Section): SideTarget[] {
   const c = cachedSectionContent(model, s);
   const rows = [...c.cut, ...c.seen.filter((r) => !c.cut.some((x) => x.elementId === r.elementId))];
   return rows.flatMap((r) => {

@@ -10,6 +10,7 @@ import { omitIds } from '../../model/update.ts';
 import type { LineType } from '../../style/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { pruneDraftDims } from './prune.ts';
 import { draftLayer, draftOf, OWNER_FIELDS, ownerOf, PROP_FIELDS, putDraft, SHAPE_SCHEMA } from './shared.ts';
 
 interface Props {
@@ -83,14 +84,16 @@ export const draftUpdate = defineCommand<
     const hatch = { hatchId, hatchPen, fillColor, outline };
     const hatchPatch = Object.fromEntries(Object.entries(hatch).filter(([, v]) => v !== undefined));
     return {
-      model: draftIds.reduce((m, id) => {
-        const d = draftOf(m, id);
-        if (d.locked && !Object.keys(p).every((k) => k === 'locked' || k === 'draftIds'))
-          fail('lock-violation', '2D kresba je zamčená');
-        const base = shape ?? d.shape;
-        const s = base.kind === 'hatch' ? { ...base, ...hatchPatch } : base;
-        return putDraft(m, { ...d, ...props, shape: s as DraftShape });
-      }, model),
+      model: pruneDraftDims(
+        draftIds.reduce((m, id) => {
+          const d = draftOf(m, id);
+          if (d.locked && !Object.keys(p).every((k) => k === 'locked' || k === 'draftIds'))
+            fail('lock-violation', '2D kresba je zamčená');
+          const base = shape ?? d.shape;
+          const s = base.kind === 'hatch' ? { ...base, ...hatchPatch } : base;
+          return putDraft(m, { ...d, ...props, shape: s as DraftShape });
+        }, model),
+      ),
     };
   },
 });
@@ -124,7 +127,7 @@ export const draftDelete = defineCommand<{ draftIds: Id[] }>({
   run(model, p) {
     for (const id of p.draftIds)
       if (draftOf(model, id).locked) fail('lock-violation', '2D kresba je zamčená');
-    return { model: { ...model, drafts: omitIds(model.drafts, p.draftIds) } };
+    return { model: pruneDraftDims({ ...model, drafts: omitIds(model.drafts, p.draftIds) }) };
   },
 });
 

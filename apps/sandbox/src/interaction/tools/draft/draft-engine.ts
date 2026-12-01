@@ -10,7 +10,7 @@ import type { KeyInfo, TrackerField } from '../../types.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from '../wall-segment.ts';
 import { DRAFT_TOOL_LABEL, type DraftToolKind } from './draft-kinds.ts';
 import { hatchShape, partialShape, pointsNeeded, shapeFromPoints } from './draft-shapes.ts';
-import { draftHint } from './draft-hint.ts';
+import { draftHint, draftTracker } from './draft-hint.ts';
 
 export interface DraftSnap {
   readonly point: Vec2;
@@ -23,7 +23,15 @@ export interface DraftSnap {
 export interface DraftHost {
   readonly s: Session;
   owner(): { storeyId: Id } | { sectionId: Id };
-  snap(raw: Vec2, from: Vec2 | null, prevDir: number | null, shift: boolean, alt: boolean): DraftSnap;
+  /** `guides` = už položené body (výchozí body pomocných čar vodorovně / svisle). */
+  snap(
+    raw: Vec2,
+    from: Vec2 | null,
+    prevDir: number | null,
+    shift: boolean,
+    alt: boolean,
+    guides: readonly Vec2[],
+  ): DraftSnap;
   px(n: number): number;
 }
 
@@ -67,7 +75,9 @@ export class DraftEngine {
   move(world: Vec2, shift: boolean, alt: boolean) {
     this.last = { world, shift, alt };
     const from = this.points[this.points.length - 1] ?? null;
-    const r = this.host.snap(world, this.seg === 'line' ? from : null, this.prevDir, shift, alt);
+    // Pomocné čáry i z bodů řetězu a bodu oblouku (připomínka uživatele 2026-12-01: u tečného oblouku chyběly).
+    const guides = [...this.points, ...(this.through ? [this.through] : [])];
+    const r = this.host.snap(world, this.seg === 'line' ? from : null, this.prevDir, shift, alt, guides);
     this.snapRes = r;
     let p = r.point;
     if (from && this.lineStep) {
@@ -77,7 +87,9 @@ export class DraftEngine {
       if (tr.typed) this.snapRes = { ...r, label: null, guides: [] };
     }
     const first = this.points[0];
-    if (this.chain && first && this.points.length >= 2 && dist(p, first) < this.host.px(10)) p = first;
+    // Klik u prvního bodu uzavře (podle myši – úhlový krok ani pomocná čára bod neodtáhnou).
+    const near = (q: Vec2) => dist(q, first as Vec2) < this.host.px(10);
+    if (this.chain && first && this.points.length >= 2 && (near(p) || near(world))) p = first;
     this.cur = p;
   }
 
@@ -222,23 +234,7 @@ export class DraftEngine {
 
   tracker(): TrackerField[] | null {
     const a = this.points[this.points.length - 1];
-    const q = this.cur;
-    if (!a || !q || !this.lineStep) return null;
-    const t = this.s.typed;
-    const len = Math.round(dist(a, q));
-    const deg = Math.round(((Math.atan2(q.y - a.y, q.x - a.x) * 180) / Math.PI) * 10) / 10;
-    const round = !this.chain && this.kind !== 'line';
-    return [
-      {
-        label: round ? 'Poloměr' : 'Délka',
-        value: t.len !== '' ? `${t.len}▏` : String(len),
-        active: t.field === 'len',
-      },
-      {
-        label: 'Úhel',
-        value: t.ang !== '' ? `${t.ang}▏` : `${String(deg).replace('.', ',')}°`,
-        active: t.field === 'ang',
-      },
-    ];
+    if (!a || !this.cur || !this.lineStep) return null;
+    return draftTracker(a, this.cur, this.s.typed, !this.chain && this.kind !== 'line');
   }
 }

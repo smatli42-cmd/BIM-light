@@ -6,6 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import type { Wall } from '../../wall/types.ts';
+import { isOutlineRef } from '../../dimension/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -14,7 +15,14 @@ import { applyWallChanges, both, WALL_IDS } from './shared.ts';
 /** Kóty poloměru, které po vyrovnání nemají co měřit. */
 function dropRadiusDims(model: Model, wallIds: readonly Id[]): Model {
   const ids = Object.values(model.dimensions)
-    .filter((d) => d.kind === 'length' && d.measure && d.measure !== 'arc' && wallIds.includes(d.ref.wallId))
+    .filter(
+      (d) =>
+        d.kind === 'length' &&
+        d.measure &&
+        d.measure !== 'arc' &&
+        !isOutlineRef(d.ref) &&
+        wallIds.includes(d.ref.wallId),
+    )
     .map((d) => d.id);
   return ids.length ? { ...model, dimensions: omitIds(model.dimensions, new Set(ids)) } : model;
 }

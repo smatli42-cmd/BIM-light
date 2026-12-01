@@ -22,6 +22,9 @@ function beamLevel(model: Model, b: Beam, edge: 'top' | 'bottom' | 'axis'): numb
 import type { LevelRef } from './types.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import { getWall } from '../wall/queries.ts';
+import { draftDimPoints } from '../drafting/dim-points.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import { openingClearHeight } from '../dimension/opening-text.ts';
 import { layerZ, type LevelAt } from './layers.ts';
 
@@ -43,6 +46,7 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (ref.kind === 'storey') return model.storeys[ref.storeyId]?.elevation ?? null;
   if (ref.kind === 'terrain') return ref.z;
   if (ref.kind === 'opening') return openingLevel(model, ref.openingId, ref.edge);
+  if (ref.kind === 'draft') return draftPoint(model, ref.draftId, ref.vertex)?.y ?? null;
   const el = model.elements[ref.elementId];
   if (!el) return null;
   if (el.category === 'beam') return beamLevel(model, el, ref.edge);
@@ -54,6 +58,12 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (el.category === 'roof') return null;
   const h = wallHeight(model, el);
   return ref.edge === 'top' ? h.top : h.bottom;
+}
+
+/** Bod 2D kresby řezu (souřadnice výkresu u, z); null = kresba neexistuje nebo nepatří řezu. */
+export function draftPoint(model: Model, draftId: Id, vertex: number): Vec2 | null {
+  const d = model.drafts?.[draftId];
+  return d && d.owner.kind === 'section' ? (draftDimPoints(d)[vertex] ?? null) : null;
 }
 
 const metres = (mm: number) => (Math.abs(Math.round(mm)) / 1000).toFixed(3).replace('.', ',');

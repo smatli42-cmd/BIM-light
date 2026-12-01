@@ -8,6 +8,7 @@ import {
   type LengthMeasure,
   type DimRef,
   type FaceRef,
+  type OutlineRef,
   type Id,
   type Vec2,
 } from '@bim-light/core';
@@ -18,7 +19,7 @@ import type { Overlay, PointerInfo } from './types.ts';
 
 export type DraftItem =
   | { kind: 'linear'; refs: [DimRef, DimRef]; ownerRef: 0 | 1; arc?: ArcMeasure }
-  | { kind: 'length'; ref: FaceRef; measure?: LengthMeasure };
+  | { kind: 'length'; ref: FaceRef | OutlineRef; measure?: LengthMeasure };
 
 /** Kóta, která ještě není v modelu (náhled). */
 export function draftOf(item: DraftItem, i: number, storeyId: Id): Dimension {
