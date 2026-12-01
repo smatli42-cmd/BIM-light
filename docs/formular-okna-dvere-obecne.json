@@ -1,0 +1,409 @@
+{
+  "schema": "bim-light/formular-okna-dvere",
+  "version": 1,
+  "date": "2026-12-01",
+  "sections": [
+    {
+      "id": "otvory",
+      "title": "Otvory bez výplně",
+      "intro": "Průchod, prostup, nika.",
+      "items": [
+        {
+          "id": "otvor.bezVyplne",
+          "label": "Otvor bez výplně (průchod, prostup ve stěně)",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "thick", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "thick", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "model" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "Ostění v řezu velmi tlustě; nadpraží nad rovinou řezu čárkovaně (otázka)." },
+          "now": "Hotový."
+        },
+        {
+          "id": "otvor.nika",
+          "label": "Nika",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "thick", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "thick", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "model" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "Nika proříznutá rovinou: obrys tlustě; nad / pod rovinou čárkovaně." },
+          "now": "Hotová."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q.prepinani",
+      "topic": "Obecné",
+      "question": "Co rozhoduje, kdy se kreslí jednoduchá značka a kdy přesný obraz 3D modelu?",
+      "options": [
+        { "id": "detail", "label": "Podrobnost stylu pohledu (hrubá / střední / jemná), měřítko mění jen tloušťky čar" },
+        { "id": "scale", "label": "Měřítko automaticky (1:100 → hrubá, 1:50 → střední, 1:20 → jemná)" },
+        { "id": "both", "label": "Podrobnost stylu, ale při novém pohledu ji předvyplní měřítko" }
+      ],
+      "default": "both",
+      "why": "Základ 26 a 29: styl řídí vzhled, měřítko jen tloušťky. Předvyplnění podle měřítka odpovídá Archicadu (MVO podle měřítka) a ušetří práci.",
+      "now": "Dnes jen podrobnost stylu."
+    },
+    {
+      "id": "q.rovinaRezu",
+      "topic": "Půdorys",
+      "question": "Výška roviny řezu u oken v půdorysu?",
+      "options": [
+        { "id": "view", "label": "Podle pohledu (jedna výška pro celé podlaží)" },
+        { "id": "always", "label": "Okno se vždy kreslí řezem, i když je nad / pod rovinou (Archicad „Symbolický řez“)" }
+      ],
+      "default": "view",
+      "why": "Revit i Archicad standardně podle roviny řezu; česká praxe 1,0–1,2 m nad podlahou.",
+      "now": "Podle pohledu."
+    },
+    {
+      "id": "q.nadRovinou",
+      "topic": "Půdorys",
+      "question": "Okno celé nad rovinou řezu (nadsvětlík, okno v koupelně vysoko)?",
+      "options": [
+        { "id": "dashedOpening", "label": "Čárkovaně jen obrys otvoru", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 40H70M30 60H70\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" },
+        { "id": "dashedFrame", "label": "Čárkovaně obrys otvoru i rám a sklo", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 40H70M30 60H70\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/><path d=\"M30 46H70M30 54H70M50 46V54\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" },
+        { "id": "none", "label": "Nekreslit (stěna průběžná)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 40H70M30 60H70\" stroke-width=\"0.8\"/></svg>" }
+      ],
+      "default": "dashedOpening",
+      "why": "ČSN 01 3420: konstrukce nad rovinou řezu tenkou čárkovanou; rám jen v detailu.",
+      "now": "Čárkovaně obrys otvoru."
+    },
+    {
+      "id": "q.podRovinou",
+      "topic": "Půdorys",
+      "question": "Okno celé pod rovinou řezu (sklepní okénko, nízké okno)?",
+      "options": [
+        { "id": "solid", "label": "Plnou tenkou – je vidět shora", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 40H70M30 60H70\" stroke-width=\"0.8\"/><path d=\"M30 46h40v8h-40z\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "dashed", "label": "Čárkovaně jako nad rovinou", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 40H70M30 60H70\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/><path d=\"M30 46h40v8h-40z\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" }
+      ],
+      "default": "solid",
+      "why": "Co je pod rovinou řezu, je vidět pohledem (plná tenká); čárkovaně se kreslí jen zakryté a nad rovinou.",
+      "now": "Dnes čárkovaně (jedno pravidlo pro všechny otvory) – lišilo by se."
+    },
+    {
+      "id": "q.parapetZdivo",
+      "topic": "Půdorys",
+      "question": "Hrana parapetního zdiva pod oknem (pohled shora na spodní ostění)?",
+      "options": [
+        { "id": "thin", "label": "Tenká plná" },
+        { "id": "medium", "label": "Střední plná" },
+        { "id": "thick", "label": "Tlustá plná (ČSN: obrys parapetů v pohledu tlustou)" }
+      ],
+      "default": "medium",
+      "why": "Výklad ČSN uvádí tlustou čáru; v počítačové kresbě 1:50 bývá střední, aby nesplynula s řezem.",
+      "now": "Kreslí stěna pohledovou hranou."
+    },
+    {
+      "id": "q.parapetVnejsiCara",
+      "topic": "Půdorys",
+      "question": "Vnější parapet v půdorysu?",
+      "options": [
+        { "id": "solid", "label": "Plnou tenkou (je pod rovinou, vidět shora)" },
+        { "id": "dashed", "label": "Čárkovaně" }
+      ],
+      "default": "solid",
+      "why": "Parapet leží pod rovinou řezu – pohledem.",
+      "now": "Plnou tenkou."
+    },
+    {
+      "id": "q.uhelKridla",
+      "topic": "Dveře",
+      "question": "Úhel otevřeného dveřního křídla v půdorysu?",
+      "options": [
+        { "id": "90", "label": "Vždy 90°", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 70V22\" stroke-width=\"1.6\"/><path d=\"M27 22A48 48 0 0 1 75 70\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "real", "label": "Skutečný úhel otevření (např. 70° u dveří u stěny)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 70L54 30\" stroke-width=\"1.6\"/><path d=\"M54 30A48 48 0 0 1 75 70\" stroke-width=\"0.8\"/></svg>" }
+      ],
+      "default": "90",
+      "why": "Česká praxe a ČSN: 90°; Revit/Archicad umí skutečný úhel jako volbu.",
+      "now": "90°."
+    },
+    {
+      "id": "q.tvarOblouku",
+      "topic": "Dveře",
+      "question": "Tvar čáry otevírání dveří v půdorysu?",
+      "options": [
+        { "id": "quarter", "label": "Čtvrtkruh", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 70V22\" stroke-width=\"1.6\"/><path d=\"M27 22A48 48 0 0 1 75 70\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "chord", "label": "Úsečka (tětiva)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 70V22\" stroke-width=\"1.6\"/><path d=\"M27 22L75 70\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "none", "label": "Bez oblouku, jen křídlo", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 70V22\" stroke-width=\"1.6\"/></svg>" }
+      ],
+      "default": "quarter",
+      "why": "Čtvrtkruh je česká i mezinárodní zvyklost; úsečka v anglosaských výkresech 1:200.",
+      "now": "Čtvrtkruh."
+    },
+    {
+      "id": "q.typOblouku",
+      "topic": "Dveře",
+      "question": "Oblouk otevírání čarou?",
+      "options": [
+        { "id": "solid", "label": "Plná tenká", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 70V22\" stroke-width=\"1.6\"/><path d=\"M27 22A48 48 0 0 1 75 70\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "dashed", "label": "Čárkovaná tenká", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 70V22\" stroke-width=\"1.6\"/><path d=\"M27 22A48 48 0 0 1 75 70\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" }
+      ],
+      "default": "solid",
+      "why": "V české praxi plná tenká; čárkovaně kreslí některé kanceláře (Archicad „Typ čáry otevírání“).",
+      "now": "Plná tenká."
+    },
+    {
+      "id": "q.kyvne",
+      "topic": "Dveře",
+      "question": "Kyvné dveře (na obě strany) v půdorysu?",
+      "options": [
+        { "id": "double", "label": "Křídlo a oblouk na obě strany (na druhou čárkovaně)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 50H25V60H0M100 50H75V60H100\" stroke-width=\"3\"/><path d=\"M27 55V10\" stroke-width=\"1.6\"/><path d=\"M27 10A45 45 0 0 1 72 55\" stroke-width=\"0.8\"/><path d=\"M27 55V100\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/><path d=\"M27 100A45 45 0 0 0 72 55\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "single", "label": "Oblouk jen na hlavní stranu" }
+      ],
+      "default": "double",
+      "why": "Uživatel na výkrese musí poznat, že dveře jdou oběma směry.",
+      "now": "Chybí."
+    },
+    {
+      "id": "q.posuvnePouzdro",
+      "topic": "Dveře",
+      "question": "Posuvné dveře do pouzdra ve stěně?",
+      "options": [
+        { "id": "pocket", "label": "Křídlo zavřené, šipka a pouzdro čárkovaně", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 64h46v4h-46z\" stroke-width=\"1.6\"/><path d=\"M35 58H65M60 55l5 3-5 3\" stroke-width=\"0.8\"/><path d=\"M75 72H100M75 83H100\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" },
+        { "id": "arrow", "label": "Jen křídlo a šipka", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M27 64h46v4h-46z\" stroke-width=\"1.6\"/><path d=\"M35 58H65M60 55l5 3-5 3\" stroke-width=\"0.8\"/></svg>" }
+      ],
+      "default": "pocket",
+      "why": "Pouzdro mění skladbu stěny – musí být na výkrese vidět.",
+      "now": "Jen šipka."
+    },
+    {
+      "id": "q.popiskaSirka",
+      "topic": "Dveře",
+      "question": "Šířka v popisce dveří (nad čarou)?",
+      "options": [
+        { "id": "nominal", "label": "Jmenovitá šířka dveří / průchod zárubně (800)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M50 60V95\" stroke-width=\"0.8\"/><text x=\"42\" y=\"75\" font-size=\"7\" font-family=\"sans-serif\" fill=\"#000\" stroke=\"none\" text-anchor=\"middle\">800</text><text x=\"60\" y=\"90\" font-size=\"7\" font-family=\"sans-serif\" fill=\"#000\" stroke=\"none\" text-anchor=\"middle\">1970</text></svg>" },
+        { "id": "opening", "label": "Stavební otvor (900)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 70H25V85H0M100 70H75V85H100\" stroke-width=\"3\"/><path d=\"M50 60V95\" stroke-width=\"0.8\"/><text x=\"42\" y=\"75\" font-size=\"7\" font-family=\"sans-serif\" fill=\"#000\" stroke=\"none\" text-anchor=\"middle\">900</text><text x=\"60\" y=\"90\" font-size=\"7\" font-family=\"sans-serif\" fill=\"#000\" stroke=\"none\" text-anchor=\"middle\">2000</text></svg>" }
+      ],
+      "default": "nominal",
+      "why": "Vzor uživatele a česká praxe: „800/1970“ = rozměr dveří; stavební otvor je v kótě.",
+      "now": "Průchod (Rozhodl Code 25)."
+    },
+    {
+      "id": "q.popiskaVyska",
+      "topic": "Dveře",
+      "question": "Výška v popisce dveří (pod čarou)?",
+      "options": [
+        { "id": "nominal", "label": "Jmenovitá výška dveří (1970)" },
+        { "id": "opening", "label": "Výška stavebního otvoru" },
+        { "id": "clear", "label": "Světlá výška průchodu" }
+      ],
+      "default": "nominal",
+      "why": "Česká praxe „800/1970“; u ocelové zárubně 1970 = otvor od čisté podlahy.",
+      "now": "Výška otvoru (šablony 1970)."
+    },
+    {
+      "id": "q.prah",
+      "topic": "Dveře",
+      "question": "Práh / změna podlahy pod dveřmi v půdorysu?",
+      "options": [
+        { "id": "leaf", "label": "Čára pod křídlem (v líci křídla)" },
+        { "id": "axis", "label": "Čára v ose zárubně" },
+        { "id": "none", "label": "Nekreslit, jen změnou šrafy podlahy" }
+      ],
+      "default": "leaf",
+      "why": "Hranice podlah je pod zavřeným křídlem; práh nad podlahou je viditelná hrana (ČSN).",
+      "now": "Podlaha pod dveřmi existuje, čára prahu chybí."
+    },
+    {
+      "id": "q.prujezdNadprazi",
+      "topic": "Otvory",
+      "question": "Průchod bez dveří – nadpraží v půdorysu?",
+      "options": [
+        { "id": "dashed", "label": "Hrany nadpraží tenkou čárkovanou", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 40H70M30 60H70\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" },
+        { "id": "none", "label": "Nekreslit", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/></svg>" }
+      ],
+      "default": "dashed",
+      "why": "ČSN: konstrukce nad rovinou řezu čárkovaně – otvor je pak čitelný jako průchod, ne mezera ve zdi.",
+      "now": "Kreslí se."
+    },
+    {
+      "id": "q.znackaVrchol",
+      "topic": "Pohled",
+      "question": "Kam míří vrchol značky otevírání okna v pohledu?",
+      "options": [
+        { "id": "hinge", "label": "K závěsům (ČSN EN 12519)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M29 24L71 50L29 76\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "handle", "label": "Ke klice", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M71 24L29 50L71 76\" stroke-width=\"0.8\"/></svg>" }
+      ],
+      "default": "hinge",
+      "why": "Norma a Revit/Archicad: čáry se sbíhají u závěsů. Pozor: některé výklady ČSN 01 3420 uvádí obráceně – potvrď.",
+      "now": "K závěsům (Rozhodl Code 19)."
+    },
+    {
+      "id": "q.znackaOd",
+      "topic": "Pohled",
+      "question": "Otevírání od pozorovatele (okno zvenku, otvírá se dovnitř)?",
+      "options": [
+        { "id": "dashed", "label": "Čárkovaně", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M29 24L71 50L29 76\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" },
+        { "id": "solid", "label": "Plně jako k pozorovateli", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M29 24L71 50L29 76\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "none", "label": "Nekreslit" }
+      ],
+      "default": "dashed",
+      "why": "ČSN 01 3420: k pozorovateli plně, od něj čárkovaně.",
+      "now": "Čárkovaně."
+    },
+    {
+      "id": "q.ots",
+      "topic": "Pohled",
+      "question": "Otevíravě-sklopné okno – kolik značek?",
+      "options": [
+        { "id": "both", "label": "Obě (otevíravá i sklopná)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M29 24L71 50L29 76\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/><path d=\"M29 76L50 24L71 76\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" },
+        { "id": "main", "label": "Jen otevíravá", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M29 24L71 50L29 76\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" },
+        { "id": "byDetail", "label": "Studie jen otevíravá, Projekt obě" }
+      ],
+      "default": "byDetail",
+      "why": "Rozhodl Code 18 (Archicad „zjednodušené“ ve Studii).",
+      "now": "Podle podrobnosti."
+    },
+    {
+      "id": "q.posuvneSipka",
+      "topic": "Pohled",
+      "question": "Posuvné okno / dveře v pohledu?",
+      "options": [
+        { "id": "arrow", "label": "Šipka ve směru posunu, vždy plně", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M35 50H65M60 46l5 4-5 4\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "none", "label": "Nic" }
+      ],
+      "default": "arrow",
+      "why": "ČSN EN 12519.",
+      "now": "Šipka."
+    },
+    {
+      "id": "q.rezZnacka",
+      "topic": "Řez",
+      "question": "Značka otevírání u okna proříznutého řezem?",
+      "options": [
+        { "id": "none", "label": "Nekreslit" },
+        { "id": "section", "label": "Naznačit otevření křídla (oblouk sklopení) tenkou čárkovanou" }
+      ],
+      "default": "none",
+      "why": "V řezu se otevírání nekreslí; je ve fasádě a ve výpisu.",
+      "now": "—"
+    },
+    {
+      "id": "q.rezZa",
+      "topic": "Řez",
+      "question": "Okno za rovinou řezu (pohled na stěnu v řezu)?",
+      "options": [
+        { "id": "asFacade", "label": "Jako ve fasádě (rám, křídla, značky podle stylu)" },
+        { "id": "outline", "label": "Jen obrys rámu a dělení" },
+        { "id": "none", "label": "Jen otvor" }
+      ],
+      "default": "asFacade",
+      "why": "Revit/Archicad: řez za rovinou je pohled – stejná pravidla jako fasáda.",
+      "now": "Jako ve fasádě."
+    },
+    {
+      "id": "q.preklad",
+      "topic": "Řez",
+      "question": "Překlad nad oknem v řezu?",
+      "options": [
+        { "id": "element", "label": "Překlad jako data (typ, výška, materiál) a kresba se šrafou", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M30 0V60H70V0\" stroke-width=\"3\"/><path d=\"M30 40h40v20h-40z\" stroke-width=\"1.6\"/><path d=\"M30 40L70 60M30 60L70 40\" stroke-width=\"0.8\"/><text x=\"50\" y=\"80\" font-size=\"8\" font-family=\"sans-serif\" fill=\"#000\" stroke=\"none\" text-anchor=\"middle\">překlad</text></svg>" },
+        { "id": "layers", "label": "Jen vrstvy stěny (jako dnes)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M30 0V60H70V0\" stroke-width=\"3\"/><path d=\"M30 20L30 20M30 23L33 20M30 26L36 20M30 29L39 20M30 32L42 20M30 35L45 20M30 38L48 20M30 41L51 20M30 44L54 20M30 47L57 20M30 50L60 20M30 53L63 20M30 56L66 20M30 59L69 20M32 60L70 22M35 60L70 25M38 60L70 28M41 60L70 31M44 60L70 34M47 60L70 37M50 60L70 40M53 60L70 43M56 60L70 46M59 60L70 49M62 60L70 52M65 60L70 55M68 60L70 58\" stroke-width=\"0.8\"/><path d=\"M30 20H70\" stroke-width=\"0.8\"/></svg>" }
+      ],
+      "default": "element",
+      "why": "V DPS se překlad v řezu kreslí; potřebuje údaje o výšce a materiálu (dnes jen text).",
+      "now": "Vrstvy stěny."
+    },
+    {
+      "id": "q.zatepleniRam",
+      "topic": "Řez a půdorys",
+      "question": "Zateplení přetažené přes rám – od jaké podrobnosti?",
+      "options": [
+        { "id": "all", "label": "Vždy", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M0 32h34v8h-34z\" stroke-width=\"0.8\"/><path d=\"M66 32h34v8h-34z\" stroke-width=\"0.8\"/><path d=\"M30 40h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 40h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 45H64\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "medium", "label": "Od střední", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M0 32h34v8h-34z\" stroke-width=\"0.8\"/><path d=\"M66 32h34v8h-34z\" stroke-width=\"0.8\"/><path d=\"M30 40h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 40h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 45H64\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "never", "label": "Nekreslit", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M0 32h30v8h-30z\" stroke-width=\"0.8\"/><path d=\"M70 32h30v8h-30z\" stroke-width=\"0.8\"/><path d=\"M30 40h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 40h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 45H64\" stroke-width=\"0.8\"/></svg>" }
+      ],
+      "default": "medium",
+      "why": "V 1:100 je přesah 30 mm pod 0,3 mm na papíře – nečitelný.",
+      "now": "Vždy."
+    },
+    {
+      "id": "q.spara",
+      "topic": "Detail",
+      "question": "Připojovací spára (pěna, pásky) v jemné podrobnosti?",
+      "options": [
+        { "id": "none", "label": "Nekreslit, rám na ostění" },
+        { "id": "line", "label": "Spára jako mezera s tenkou čarou" },
+        { "id": "full", "label": "Spára se šrafou izolace a páskami (detail 1:5)" }
+      ],
+      "default": "none",
+      "why": "Rozhodl Code 16 (pokyn uživatele 2026-11-30). Pásky má smysl kreslit až v samostatném detailu.",
+      "now": "Nekreslí se."
+    },
+    {
+      "id": "q.stresniOkno",
+      "topic": "Půdorys",
+      "question": "Střešní okno v půdorysu podkroví?",
+      "options": [
+        { "id": "cut", "label": "Řezem, když ho rovina řezu protíná", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 50H100\" stroke-width=\"3\"/><path d=\"M30 44h40v12h-40z\" stroke-width=\"3\"/><path d=\"M30 50H70\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "dashed", "label": "Pohledem čárkovaně (nad rovinou)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M30 35h40v30h-40z\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/><path d=\"M30 35L70 65\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" },
+        { "id": "solid", "label": "Pohledem plně", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M30 35h40v30h-40z\" stroke-width=\"0.8\"/><path d=\"M34 39h32v22h-32z\" stroke-width=\"0.8\"/></svg>" }
+      ],
+      "default": "dashed",
+      "why": "Střešní okno bývá nad rovinou řezu – čárkovaně s úhlopříčkou jako prostup.",
+      "now": "Střešní okno zatím není."
+    },
+    {
+      "id": "q.zabradliPudorys",
+      "topic": "Půdorys",
+      "question": "Zábradlí francouzského okna v půdorysu?",
+      "options": [
+        { "id": "line", "label": "Jedna střední čára", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 50H64\" stroke-width=\"0.8\"/><path d=\"M30 36H70\" stroke-width=\"1.6\"/></svg>" },
+        { "id": "two", "label": "Dvě tenké čáry (madlo)", "svg": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 50H64\" stroke-width=\"0.8\"/><path d=\"M30 34H70M30 37H70\" stroke-width=\"0.8\"/></svg>" },
+        { "id": "none", "label": "Nekreslit" }
+      ],
+      "default": "line",
+      "why": "Stačí naznačit, že okno je francouzské (pojistka proti pádu).",
+      "now": "Čára v jemné."
+    },
+    {
+      "id": "q.oknoZaStenou",
+      "topic": "Pohled",
+      "question": "Okno ve fasádě zakryté jinou stěnou (např. za přístavkem)?",
+      "options": [
+        { "id": "none", "label": "Nekreslit" },
+        { "id": "dashed", "label": "Čárkovaně" }
+      ],
+      "default": "none",
+      "why": "Zakryté hrany se ve fasádách nekreslí (ČSN, Revit Hidden Lines vypnuté).",
+      "now": "Nekreslí se."
+    }
+  ]
+}

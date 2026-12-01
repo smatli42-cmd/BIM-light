@@ -1,0 +1,61 @@
+{
+  "schema": "bim-light/formular-okna-dvere",
+  "version": 1,
+  "date": "2026-12-01",
+  "title": "Okna a dveře – co se kreslí kde a kdy",
+  "intro": "Matice prvek × zobrazení × podrobnost. Každá buňka má výchozí hodnotu podle ČSN 01 3420 a obvyklé praxe; měň jen to, s čím nesouhlasíš. Tloušťky a typy čar jsou relativní – čísla per určuje funkce grafiky.",
+  "views": [
+    { "id": "plan", "label": "Půdorys" },
+    { "id": "section", "label": "Řez" },
+    { "id": "elevation", "label": "Pohled / fasáda" },
+    { "id": "3d", "label": "3D" }
+  ],
+  "details": [
+    { "id": "coarse", "label": "Hrubá", "scale": "1:200–1:100", "preset": "Studie" },
+    { "id": "medium", "label": "Střední", "scale": "1:50", "preset": "Projekt" },
+    { "id": "fine", "label": "Jemná", "scale": "1:20–1:5", "preset": "Projekt (detail)" }
+  ],
+  "valueSets": {
+    "show": [
+      { "id": "none", "label": "nezobrazit" },
+      { "id": "symbol", "label": "jednoduchá značka", "note": "čára / symbol, nezávisle na skutečném tvaru" },
+      { "id": "outline", "label": "zjednodušený obrys", "note": "skutečné rozměry, bez profilů (obdélníky)" },
+      { "id": "model", "label": "přesný obraz 3D modelu", "note": "průřez / průmět skutečných těles včetně profilů" }
+    ],
+    "show3d": [
+      { "id": "none", "label": "nezobrazit" },
+      { "id": "outline", "label": "zjednodušené těleso" },
+      { "id": "model", "label": "přesný model" }
+    ],
+    "arc": [
+      { "id": "none", "label": "bez oblouku" },
+      { "id": "chord", "label": "úsečka (tětiva)" },
+      { "id": "quarter", "label": "čtvrtkruh" }
+    ],
+    "swingMark": [
+      { "id": "none", "label": "nezobrazit" },
+      { "id": "main", "label": "jen hlavní směr" },
+      { "id": "full", "label": "všechny směry (otevíravá i sklopná)" }
+    ],
+    "onoff": [
+      { "id": "none", "label": "nezobrazit" },
+      { "id": "on", "label": "zobrazit" }
+    ],
+    "weight": [
+      { "id": "thin", "label": "tenká" },
+      { "id": "medium", "label": "střední" },
+      { "id": "thick", "label": "silná" }
+    ],
+    "dash": [
+      { "id": "solid", "label": "plná" },
+      { "id": "dashed", "label": "čárkovaná" },
+      { "id": "dashdot", "label": "čerchovaná" }
+    ]
+  },
+  "cellFormat": "cells[zobrazení][podrobnost] = { show, weight, dash } – show z valueSets[valueSet položky] (chybí = show, ve 3D show3d); weight a dash jen u 2D a když show není none; null = netýká se.",
+  "files": [
+    { "file": "formular-okna-dvere-okna.json", "title": "Okna" },
+    { "file": "formular-okna-dvere-dvere.json", "title": "Dveře" },
+    { "file": "formular-okna-dvere-obecne.json", "title": "Otvory a obecné otázky" }
+  ]
+}

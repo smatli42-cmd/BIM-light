@@ -1,0 +1,426 @@
+{
+  "schema": "bim-light/formular-okna-dvere",
+  "version": 1,
+  "date": "2026-12-01",
+  "sections": [
+    {
+      "id": "okna",
+      "title": "Okna",
+      "intro": "Rám, křídlo, zasklení, parapety, ostění, překlad, kování, značky.",
+      "items": [
+        {
+          "id": "okno.ram",
+          "label": "Rám okna",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "symbol", "weight": "medium", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thick", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "symbol", "weight": "medium", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thick", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "outline", "weight": "medium", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "medium", "dash": "solid" },
+              "fine": { "show": "model", "weight": "medium", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "outline" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "ČSN 01 3420: výplň otvoru schematicky; 1:100 obdélník rámu a sklo, 1:50 průřez boků rámu, 1:20 profil s polodrážkou (Archicad „Plný – dvojité sklo“).", "section": "Stejně jako půdorys, jen svisle (nadpraží a spodek rámu).", "elevation": "Obrys rámu vždy; profil (ozuby, lišty) až v detailu.", "3d": "Ve 3D vždy těleso; zjednodušené jen ve Studii pro rychlost." },
+          "now": "Půdorys 3 podrobnosti hotové, pohled a 3D hotové, řez chybí (otvor prázdný).",
+          "examples": {
+            "plan": { "symbol": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 46h40v8h-40z\" stroke-width=\"1.6\"/><path d=\"M30 50H70\" stroke-width=\"0.8\"/></svg>", "outline": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 50H64\" stroke-width=\"0.8\"/><path d=\"M26 60h48v6h-48z\" stroke-width=\"0.8\"/></svg>", "model": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v4h-2v6h-4z\" stroke-width=\"3\"/><path d=\"M70 45h-6v4h2v6h4z\" stroke-width=\"3\"/><path d=\"M34 49h4v7h-4z\" stroke-width=\"1.6\"/><path d=\"M62 49h4v7h-4z\" stroke-width=\"1.6\"/><path d=\"M38 51.5H62M38 53.5H62\" stroke-width=\"0.8\"/><path d=\"M26 60h48v6h-48z\" stroke-width=\"0.8\"/></svg>" },
+            "section": { "symbol": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M40 0V25H60V0M40 100V70H60V100\" stroke-width=\"3\"/><path d=\"M46 25V70M54 25V70\" stroke-width=\"1.6\"/><path d=\"M50 25V70\" stroke-width=\"0.8\"/></svg>", "outline": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M40 0V25H60V0M40 100V70H60V100\" stroke-width=\"3\"/><path d=\"M46 25h8v6h-8z\" stroke-width=\"3\"/><path d=\"M46 64h8v6h-8z\" stroke-width=\"3\"/><path d=\"M47 31h8v4h-8z\" stroke-width=\"1.6\"/><path d=\"M47 60h8v4h-8z\" stroke-width=\"1.6\"/><path d=\"M51 35V60\" stroke-width=\"0.8\"/></svg>", "model": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M40 0V25H60V0M40 100V70H60V100\" stroke-width=\"3\"/><path d=\"M46 25h8v4h-3v3h-5z\" stroke-width=\"3\"/><path d=\"M46 70h8v-4h-3v-3h-5z\" stroke-width=\"3\"/><path d=\"M48 31h8v5h-3v2h-5z\" stroke-width=\"1.6\"/><path d=\"M48 64h8v-5h-3v-2h-5z\" stroke-width=\"1.6\"/><path d=\"M50 38V57M52 38V57\" stroke-width=\"0.8\"/><path d=\"M60 70h10v-3H60\" stroke-width=\"1.6\"/><path d=\"M40 70v-2L28 71v4\" stroke-width=\"1.6\"/></svg>" }
+          }
+        },
+        {
+          "id": "okno.kridlo",
+          "label": "Křídlo okna",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "model", "weight": "medium", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "medium", "dash": "solid" },
+              "fine": { "show": "model", "weight": "medium", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "V 1:100 a 1:50 se křídlo v půdorysu neodlišuje od rámu (ČSN: schematicky); v detailu průřez křídla.", "section": "V řezu 1:50 je křídlo vidět jako druhý obdélník za rámem (Revit Medium).", "elevation": "Křídla ve fasádě určují členění – kreslí se vždy tence.", "3d": "Studie: okno jako rám a sklo; od Projektu křídla." },
+          "now": "Půdorys jemná, pohled a 3D hotové."
+        },
+        {
+          "id": "okno.zaskleni",
+          "label": "Zasklení",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "symbol", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "symbol", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "thin", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "symbol", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "symbol", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "thin", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "3d": {
+              "coarse": { "show": "outline" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "ČSN: typ zasklení (dvojsklo / trojsklo) se v 1:50 graficky nerozlišuje – jedna tenká čára; balík skel dvěma čarami až v detailu.", "section": "Jako půdorys.", "elevation": "Sklo ve fasádě se nešrafuje (odlesky jen v prezentaci).", "3d": "Průhledná plocha." },
+          "now": "Půdorys a 3D hotové.",
+          "examples": {
+            "plan": { "symbol": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 50H64\" stroke-width=\"0.8\"/></svg>", "outline": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 48.5H64M36 51.5H64\" stroke-width=\"0.8\"/></svg>" }
+          }
+        },
+        {
+          "id": "okno.deleni",
+          "label": "Dělení – sloupky a příčky",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thick", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thick", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "outline" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "Sloupek proříznutý rovinou řezu se kreslí jako rám; v 1:100 splyne s obrysem.", "section": "Příčka (nadsvětlík) proříznutá řezem jako rám.", "elevation": "Členění okna je ve fasádě podstatné i v 1:100.", "3d": "Těleso." },
+          "now": "Půdorys od střední, pohled a 3D hotové."
+        },
+        {
+          "id": "okno.parapetVnitrni",
+          "label": "Parapet vnitřní (deska)",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "medium", "dash": "solid" },
+              "fine": { "show": "model", "weight": "medium", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "outline" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "Deska leží pod rovinou řezu – pohledem tenkou čarou od 1:50; v 1:100 se nekreslí.", "section": "V řezu průřez desky (šrafa materiálu) od 1:50.", "elevation": "Jen v pohledu zevnitř (rozvinutý pohled stěny).", "3d": "Těleso." },
+          "now": "Půdorys, pohled a 3D (položka stylu Parapety), řez chybí.",
+          "examples": {
+            "section": { "outline": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M40 0V25H60V0M40 100V70H60V100\" stroke-width=\"3\"/><path d=\"M46 25V70M54 25V70\" stroke-width=\"1.6\"/><path d=\"M60 66h12v4h-12z\" stroke-width=\"1.6\"/><path d=\"M60 66L60 66M60 69L63 66M62 70L66 66M65 70L69 66M68 70L72 66M71 70L72 69\" stroke-width=\"0.8\"/></svg>" }
+          }
+        },
+        {
+          "id": "okno.parapetVnejsi",
+          "label": "Parapet vnější (plech)",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "medium", "dash": "solid" },
+              "fine": { "show": "model", "weight": "medium", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "symbol", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "outline" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "Pod rovinou řezu, vidět shora – tenká plná od 1:50.", "section": "Plech v řezu jednou čarou se sklonem ven.", "elevation": "Ve fasádě je parapet výrazný prvek i v 1:100 (čára pod oknem).", "3d": "Těleso." },
+          "now": "Půdorys, pohled a 3D, řez chybí.",
+          "examples": {
+            "section": { "outline": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M40 0V25H60V0M40 100V70H60V100\" stroke-width=\"3\"/><path d=\"M46 25V70M54 25V70\" stroke-width=\"1.6\"/><path d=\"M46 66H44L28 69V74\" stroke-width=\"1.6\"/></svg>" }
+          }
+        },
+        {
+          "id": "okno.okapnicka",
+          "label": "Okapnička parapetu",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "symbol", "weight": "medium", "dash": "solid" },
+              "fine": { "show": "model", "weight": "medium", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "3d": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "section": "Zahnutý konec plechu je vidět jen v řezu; od 1:50 krátkou čarou, v detailu tvar." },
+          "now": "Chybí.",
+          "examples": {
+            "section": { "model": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M10 30H30L80 40V60\" stroke-width=\"1.6\"/><path d=\"M80 60L75 56\" stroke-width=\"0.8\"/></svg>" }
+          }
+        },
+        {
+          "id": "okno.osteni",
+          "label": "Ostění (rovné / zalomené / šikmé), zateplení přes rám",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "medium": { "show": "model", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thick", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "medium": { "show": "model", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thick", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "outline" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "ČSN: obrys ostění je řez – velmi tlustá čára. V 1:100 ostění rovně, od 1:50 zalomení a přetažení izolace.", "section": "Nadpraží a spodní ostění stejně jako boky v půdorysu.", "elevation": "Hrana ostění za rámem je ve fasádě vidět od 1:50." },
+          "now": "Půdorys a 3D přesně, řez schodovitě po pásech.",
+          "examples": {
+            "plan": { "outline": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 50H64\" stroke-width=\"0.8\"/></svg>", "model": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V48H34V60H0M100 40H70V48H66V60H100\" stroke-width=\"3\"/><path d=\"M30 48h5v8h-5z\" stroke-width=\"3\"/><path d=\"M65 48h5v8h-5z\" stroke-width=\"3\"/><path d=\"M35 52H65\" stroke-width=\"0.8\"/></svg>" }
+          }
+        },
+        {
+          "id": "okno.preklad",
+          "label": "Nadpraží / překlad",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "symbol", "weight": "thin", "dash": "dashed" },
+              "fine": { "show": "symbol", "weight": "thin", "dash": "dashed" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "thick", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thick", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "3d": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "Česká praxe: překlad nad rovinou řezu tenkou čárkovanou s označením (např. 2× KP 7); průřez sklopeně jen ve výkresu tvarů.", "section": "Průřez překladu se šrafou jeho materiálu (beton, keramika); dnes se kreslí jen vrstvy stěny – překlad v modelu je jen text." },
+          "now": "Jen text typu (výpis). Kresba vyžaduje nová data (prvek nebo parametr překladu).",
+          "needsData": true,
+          "examples": {
+            "section": { "none": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M30 0V60H70V0\" stroke-width=\"3\"/><path d=\"M30 20L30 20M30 23L33 20M30 26L36 20M30 29L39 20M30 32L42 20M30 35L45 20M30 38L48 20M30 41L51 20M30 44L54 20M30 47L57 20M30 50L60 20M30 53L63 20M30 56L66 20M30 59L69 20M32 60L70 22M35 60L70 25M38 60L70 28M41 60L70 31M44 60L70 34M47 60L70 37M50 60L70 40M53 60L70 43M56 60L70 46M59 60L70 49M62 60L70 52M65 60L70 55M68 60L70 58\" stroke-width=\"0.8\"/><path d=\"M30 20H70\" stroke-width=\"0.8\"/></svg>", "model": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M30 0V60H70V0\" stroke-width=\"3\"/><path d=\"M30 40h40v20h-40z\" stroke-width=\"1.6\"/><path d=\"M30 40L70 60M30 60L70 40\" stroke-width=\"0.8\"/><text x=\"50\" y=\"80\" font-size=\"8\" font-family=\"sans-serif\" fill=\"#000\" stroke=\"none\" text-anchor=\"middle\">překlad</text></svg>" }
+          }
+        },
+        {
+          "id": "okno.kovani",
+          "label": "Kování okna (klika)",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "symbol", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "outline", "weight": "thin", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "symbol", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "Rozhodl Code 13: Studie ne, Projekt ano.", "elevation": "Klika jen ze strany, kde je.", "3d": "Jen jemná." },
+          "now": "Hotové (položky stylu Kování v půdorysu / v pohledu)."
+        },
+        {
+          "id": "okno.otevirani",
+          "label": "Značka otevírání okna",
+          "valueSet": "swingMark",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "elevation": {
+              "coarse": { "show": "main", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "full", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "full", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            }
+          },
+          "why": { "plan": "Česká praxe okno v půdorysu otevírání nekreslí (Archicad volitelně).", "section": "V řezu se značka otevírání nekreslí (viz otázka).", "elevation": "ČSN: trojúhelník vrcholem k závěsům, k pozorovateli plně, od něj čárkovaně; Studie jen hlavní směr (Rozhodl Code 18, 19).", "3d": "Archicad umí čáry otevírání i ve 3D – ve výkresech se nepoužívá." },
+          "now": "Pohled hotový (položka stylu Směr otevírání v pohledu).",
+          "examples": {
+            "elevation": { "none": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/></svg>", "main": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M29 24L71 50L29 76\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>", "full": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M25 20h50v60h-50z\" stroke-width=\"1.6\"/><path d=\"M29 24h42v52h-42z\" stroke-width=\"0.8\"/><path d=\"M29 24L71 50L29 76\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/><path d=\"M29 76L50 24L71 76\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>" }
+          }
+        },
+        {
+          "id": "okno.zabradli",
+          "label": "Zábradlí francouzského okna",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "symbol", "weight": "medium", "dash": "solid" },
+              "fine": { "show": "outline", "weight": "medium", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "outline", "weight": "medium", "dash": "solid" },
+              "fine": { "show": "model", "weight": "medium", "dash": "solid" }
+            },
+            "elevation": {
+              "coarse": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "medium": { "show": "outline", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "model", "weight": "thin", "dash": "solid" }
+            },
+            "3d": {
+              "coarse": { "show": "outline" },
+              "medium": { "show": "model" },
+              "fine": { "show": "model" }
+            }
+          },
+          "why": { "plan": "Bezpečnostní prvek – od 1:50 čarou před oknem.", "elevation": "Ve fasádě vždy." },
+          "now": "Půdorys jemná, 3D hotové.",
+          "examples": {
+            "plan": { "symbol": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 50H64\" stroke-width=\"0.8\"/><path d=\"M30 36H70\" stroke-width=\"1.6\"/></svg>", "outline": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#000\" stroke-linejoin=\"miter\"><path d=\"M0 40H30V60H0M100 40H70V60H100\" stroke-width=\"3\"/><path d=\"M30 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M64 45h6v10h-6z\" stroke-width=\"3\"/><path d=\"M36 50H64\" stroke-width=\"0.8\"/><path d=\"M30 34H70M30 37H70\" stroke-width=\"0.8\"/></svg>" }
+          }
+        },
+        {
+          "id": "okno.osa",
+          "label": "Osa okna",
+          "valueSet": "onoff",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "section": null,
+            "elevation": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "3d": null
+          },
+          "why": { "plan": "Osa (tenká čerchovaná) jen ve výkresu osazení nebo u symetrických fasád – zapne se ručně." },
+          "now": "Chybí."
+        },
+        {
+          "id": "okno.popiska",
+          "label": "Popiska okna (O01)",
+          "valueSet": "onoff",
+          "cells": {
+            "plan": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "on", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "on", "weight": "thin", "dash": "solid" }
+            },
+            "section": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "none" },
+              "fine": { "show": "none" }
+            },
+            "elevation": {
+              "coarse": { "show": "none" },
+              "medium": { "show": "on", "weight": "thin", "dash": "solid" },
+              "fine": { "show": "on", "weight": "thin", "dash": "solid" }
+            },
+            "3d": null
+          },
+          "why": { "plan": "Kroužek s označením (vzor uživatele, Rozhodl Code 24).", "elevation": "V DPS fasádě se okna označují stejně jako v půdorysu." },
+          "now": "Půdorys hotový; pohled chybí."
+        }
+      ]
+    }
+  ]
+}
