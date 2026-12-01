@@ -4,7 +4,11 @@ import { slabThickness, slabTypeUsage, SLAB_FUNCTIONS, type SlabFunction } from 
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 
-export const SLAB_GROUPS: Record<SlabFunction, string> = { structure: 'Nosné desky', floor: 'Podlahy' };
+export const SLAB_GROUPS: Record<SlabFunction, string> = {
+  structure: 'Nosné desky',
+  floor: 'Podlahy',
+  ceiling: 'Stropy podkroví',
+};
 
 export function SlabTypeList({ s }: { s: Session }) {
   const [query, setQuery] = useState('');

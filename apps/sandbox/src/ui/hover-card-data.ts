@@ -18,7 +18,7 @@ export interface Card {
 const lvl = (v: number) => `${v >= 0 ? '+' : '−'}${(Math.abs(v) / 1000).toFixed(3).replace('.', ',')}`;
 
 function slabCard(i: Extract<ElementInfo, { kind: 'slab' }>): Card {
-  const fn = i.slabFunction === 'floor' ? 'Podlaha' : 'Deska';
+  const fn = i.slabFunction === 'floor' ? 'Podlaha' : i.slabFunction === 'ceiling' ? 'Strop' : 'Deska';
   return {
     icon: 'slab',
     title: fn,

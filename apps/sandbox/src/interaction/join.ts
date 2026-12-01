@@ -3,6 +3,8 @@
 // nebo tupý spoj), jinak první k líci druhého; deska → k líci desky, střecha → k rovině střechy. S předem
 // vybranými trámy (2 a víc) je první klik cíl – všechny vybrané se k němu oříznou. Stejně v půdorysu, řezu
 // i 3D (společný stav nástroje). Model mění jen příkazy beam.joinCorner / beam.trimToElement (jako AI).
+// Strop + střecha (pokyn uživatele 2026-12-01, Archicad Spojit / oříznout ke střeše): klik na strop a na
+// střechu (v libovolném pořadí) = slab.joinRoof – společné vrstvy přejdou ze stropu do střechy.
 import { joinKind, sectionPickAt, type Id, type Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 
@@ -39,8 +41,11 @@ export function joinHint(s: Session): string {
   const st = joinState(s);
   if (st.many.length)
     return `Klikni na prvek, ke kterému se ${st.many.length} vybraných trámů oříznou / prodlouží.`;
+  const first = st.first ? s.model.elements[st.first] : undefined;
+  if (first?.category === 'slab') return 'Klikni na střechu, ke které se strop napojí. Esc zruší.';
+  if (first?.category === 'roof') return 'Klikni na strop, který se na střechu napojí. Esc zruší.';
   if (st.first) return 'Klikni na druhý prvek: trám (roh nebo k líci), desku nebo střechu. Esc zruší.';
-  return 'Klikni na první trám (ten se zakončí).';
+  return 'Klikni na první trám (ten se zakončí), nebo na strop a pak na střechu (napojení stropu).';
 }
 
 function joinTwo(s: Session, a: Id, target: Id) {
@@ -71,14 +76,36 @@ export function joinClick(s: Session, id: Id | null) {
     return;
   }
   if (!st.first) {
-    if (el.category !== 'beam') return s.toast('První musí být trám.', 'bad');
     st.first = id;
-    s.selection.set([], [], [], [], [], [], [], [], [], [id]);
+    const k = el.category;
+    s.selection.set(
+      [],
+      [],
+      [],
+      k === 'slab' ? [id] : [],
+      [],
+      [],
+      [],
+      [],
+      k === 'roof' ? [id] : [],
+      k === 'beam' ? [id] : [],
+    );
     return s.changed();
   }
   const a = st.first;
   st.first = null;
-  if (a !== id) joinTwo(s, a, id);
+  if (a === id) return;
+  const kind = s.model.elements[a]?.category;
+  if (kind === 'beam') return joinTwo(s, a, id);
+  // Strop a střecha v libovolném pořadí: napojení stropu na střechu.
+  const pair =
+    kind === 'slab' && el.category === 'roof'
+      ? [a, id]
+      : kind === 'roof' && el.category === 'slab'
+        ? [id, a]
+        : null;
+  if (!pair) return s.toast('Strop se napojuje na střechu: klikni na strop a na střechu.', 'bad');
+  s.run('slab.joinRoof', { slabId: pair[0], roofId: pair[1] });
 }
 
 /** Esc: zruší první klik; false = nebylo co rušit. */

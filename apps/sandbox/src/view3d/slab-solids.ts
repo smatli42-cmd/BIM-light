@@ -3,11 +3,14 @@
 // horní líc = úroveň podlaží + odsazení (slabLevels z jádra). Půdorys = obrys desky minus otvory v desce
 // (D3, svislý řez přes celou tloušťku). Jádro se jen čte.
 import {
+  ceilingSolids,
   slabCutsByWalls,
+  solidTriangles,
   slabLevels,
   type Model,
   type Slab as SlabElement,
   type Vec2,
+  type Vec3,
 } from '@bim-light/core';
 import { sliceLayer, type Cutter } from './slice.ts';
 import { materialOpacity, type Solid } from './solids.ts';
@@ -20,6 +23,8 @@ export function slabSolids(
   slab: SlabElement,
   holes: readonly (readonly Vec2[])[] = [],
 ): Solid[] {
+  const joined = slab.roofJoin ? joinedSolids(model, slab) : [];
+  if (joined.length) return joined;
   const type = model.slabTypes[slab.typeId];
   const comp = type ? model.compositions[type.compositionId] : undefined;
   if (!comp) return [];
@@ -55,5 +60,40 @@ export function slabSolids(
         slabs,
       },
     ];
+  });
+}
+
+const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
+
+/** Obvod plochy jako úsečky. */
+const ring = (pts: readonly Vec3[]) => pts.flatMap((p, i) => flat([p, pts[(i + 1) % pts.length] as Vec3]));
+
+/**
+ * Strop napojený na střechu (jádro slab-roof/): vrstvy jako obecná tělesa oříznutá pokosem; hrany = spodní
+ * líc první a horní líc poslední vrstvy a svislé spoje. Otvory v napojeném stropu se ve 3D zatím nevyříznou.
+ */
+function joinedSolids(model: Model, slab: SlabElement): Solid[] {
+  const parts = ceilingSolids(model, slab);
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  if (!first || !last) return [];
+  const edges = [
+    ...ring(first.bottom),
+    ...ring(last.top),
+    ...(first.bottom.length === last.top.length
+      ? first.bottom.flatMap((p, i) => flat([p, last.top[i] as Vec3]))
+      : []),
+  ];
+  return parts.map((p, i) => {
+    const mat = model.materials[p.materialId];
+    return {
+      elementId: slab.id,
+      materialId: p.materialId,
+      color: mat?.color ?? FALLBACK_COLOR,
+      opacity: materialOpacity(mat),
+      slabs: [],
+      mesh: solidTriangles(p).flatMap(flat),
+      ...(i === 0 && { edges }),
+    };
   });
 }

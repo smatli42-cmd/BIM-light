@@ -15,15 +15,16 @@ import { materialOpacity, type Solid } from './solids.ts';
 const FALLBACK_COLOR = '#c8c8c8';
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
-/** Hrany obrysu roviny: horní líc, spodní líc a spojnice rohů. */
+/**
+ * Hrany obrysu roviny: horní líc, spodní líc a spojnice rohů. Spodní líc zúžený napojeným stropem (slab-roof)
+ * může mít jiný počet vrcholů – pak jen oba obrysy bez spojnic.
+ */
 function planeEdges(bottom: readonly Vec3[], top: readonly Vec3[]): number[] {
   const out: number[] = [];
-  const n = bottom.length;
-  for (let k = 0; k < n; k++) {
-    const k1 = (k + 1) % n;
-    out.push(...flat([bottom[k] as Vec3, bottom[k1] as Vec3, top[k] as Vec3, top[k1] as Vec3]));
-    out.push(...flat([bottom[k] as Vec3, top[k] as Vec3]));
-  }
+  const same = bottom.length === top.length;
+  const ring = (pts: readonly Vec3[]) => pts.flatMap((p, k) => flat([p, pts[(k + 1) % pts.length] as Vec3]));
+  out.push(...ring(bottom), ...ring(top));
+  if (same) bottom.forEach((p, k) => out.push(...flat([p, top[k] as Vec3])));
   return out;
 }
 

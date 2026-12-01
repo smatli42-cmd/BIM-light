@@ -19,6 +19,7 @@ import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { NewStatusField, STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
 import { SlabLinkSection } from './SlabLinkSection.tsx';
+import { SlabRoofSection } from './SlabRoofSection.tsx';
 import type { SlabMethod } from '../../session/slab-defaults.ts';
 
 const METHODS: readonly [SlabMethod, IconName, string][] = [
@@ -28,7 +29,11 @@ const METHODS: readonly [SlabMethod, IconName, string][] = [
   ['walls', 'slab-walls', 'Podle stěn (klik na stěny)'],
   ['room', 'slab-room', 'Podle místnosti (podlaha klikem do místnosti)'],
 ];
-const FN_LABEL: Record<SlabFunction, string> = { structure: 'Nosná deska (strop)', floor: 'Skladba podlahy' };
+const FN_LABEL: Record<SlabFunction, string> = {
+  structure: 'Nosná deska (strop)',
+  floor: 'Skladba podlahy',
+  ceiling: 'Strop podkroví (napojí se na střechu)',
+};
 const m2 = (mm2: number) => `${(mm2 / 1e6).toFixed(2).replace('.', ',')} m²`;
 const m = (mm: number) => `${(mm / 1000).toFixed(2).replace('.', ',')} m`;
 const level = (mm: number) => `${mm >= 0 ? '+' : '−'}${(Math.abs(mm) / 1000).toFixed(3).replace('.', ',')}`;
@@ -124,7 +129,8 @@ export function NewSlabInfo({ s }: { s: Session }) {
   const d = s.slab;
   const set = (fn: () => void) => (fn(), s.changed());
   const type = s.model.slabTypes[d.typeId];
-  const top = d.topOffset ?? (type ? defaultTopOffset(type.slabFunction) : 0);
+  const top =
+    d.topOffset ?? (type ? defaultTopOffset(type.slabFunction, s.model.storeys[s.storeyId]?.height) : 0);
   return (
     <>
       <SlabTypeSelect
@@ -214,6 +220,7 @@ export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Sl
       <StatusSelect value={same((x) => x.status)} onPick={(status) => update({ status })} />
       {one && <FromModel s={s} slab={one} />}
       {one && <SlabLinkSection s={s} slab={one} />}
+      {one && <SlabRoofSection s={s} slab={one} />}
       {typeId && <Construction s={s} typeId={typeId} />}
       <button data-testid="slab-delete" onClick={() => s.run('selection.delete', { slabIds: ids })}>
         Smazat <kbd>Del</kbd>
