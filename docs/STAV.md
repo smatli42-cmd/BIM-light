@@ -253,29 +253,24 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-Stav k 2026-11-29 noc (pátý přechod na jiný počítač, uživatel bude hodně testovat): vše je v `main` (`75b81f4`
-+ tento zápis), CI zelené, žádná rozdělaná práce (všechny worktree sessions čisté, nic nad `origin/main`). Na novém
-počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
-**Hotovo 2026-11-29 odpoledne a večer, k vyzkoušení:**
-- **Připomínky ke krovu** (`?ukazka=krov-pasky`): metody klikem na prvky i ve 3D (pozednice, sloupek, pásek,
-  kleština, výměna, krokev do střechy), Tab mezi prvky pod kurzorem v nástroji Trám, „Vzdálenost spoje s vaznicí
-  od osy sloupku“ s náhledem, úprava hotového pásku a kleštiny v info boxu, kóta posune trám (půdorys i řez).
-  Uživatel krovy dál kontroluje; Krov S4c / S4d spustit až po jeho připomínkách. `STAV-krov.md` rozdělen 2026-11-30 (starší kroky v `STAV-krov-s4.md`).
-- **Ukládání projektu** (`docs/STAV-ukladani.md`, Rozhodl Code 1–14): nabídka Soubor (Nový, Otevřít, Uložit Ctrl+S,
-  Uložit jako, Verze v prohlížeči, Poslední projekty), průběžné ukládání do IndexedDB, obnova po pádu. Uživatel ověřil: funguje.
-- **Okna a dveře F1–F4 + kování** (`?ukazka=okna-dvere`, `docs/STAV-okna-dvere.md` Rozhodl Code 1–14, katalog
-  `docs/katalog-okna-dvere.md`, rozbor `docs/okna-dvere-rozbor.md`): šablony, mřížka polí, ostění a nadpraží,
-  značka ČSN, 3D, nástroje Shift+O / Shift+D, editor okna se 3D náhledem, výpis, IFC, kování; okna v `?ukazka=dum`.
-**Začít tím, že uživatel vyzkouší** `okna-dvere` a `krov-pasky` a pošle připomínky (koordinátor je řadí a předává
-sessions, kolidující do `docs/fronta-pripominek.md`). Ardit screenshoty oken: popis v `docs/okna-dvere-rozbor.md`.
-Starší (2026-11-29 dopoledne): `strecha-podlazi`, K3 ruční kreslení krovu, `krov-schema`; 2026-11-28: střechy S3,
-krov S4a / S4b, skrývání ve 3D – podrobně v `docs/STAV-krov.md`, `docs/STAV-strechy.md`, `docs/STAV-3d.md`.
-Dříve k vyzkoušení: `krov-pudorys`, `skryti-pohled&3d`, `strechy-pozednice`, `krov-csn`,
-`krov-generator`. Jeho první projekt: půdní vestavba se zachovaným krovem (stojatá stolice),
-nová střecha, pultový vikýř s francouzskými okny.
+Stav k 2026-12-01 večer (šestý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
+Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
+**Hotovo 2026-12-01, k vyzkoušení** (podrobnosti v Hotovo výše):
+- **Schodiště S1 + S2** (`docs/STAV-schodiste.md`, katalog `docs/katalog-schodiste-zabradli.md`): výpočet a kontrola
+  ČSN 73 4130, nástroj Shift+S, kresba podle ČSN, otvor ve stropě, výběr a úchopy, schodiště v `dum`. Ikona
+  schodiště čeká na odsouhlasení v galerii (`#ikony`). **Další: S3 zábradlí** → S5a ocelové schodnice a otevřené
+  stupně → S4 zabíhavé / točité. Cíl uživatele: venkovní ocelové schodiště podle jeho vizualizace (katalog 9b).
+- Podlaží (správa, trasování), lichoběžníková stěna a stěna z obrysu, 2D kresba, typy čar ISO 128, rovina řezu
+  u otvorů, strop podkroví napojený na střechu, přesah střechy (P1 + P2), nástroj ve 3D, nové ikony (potvrzeno).
+**Odloženo / pozastaveno:**
+- Vikýř etapy 2–4 – uživatel studuje skladby (`docs/STAV-vikyr.md`).
+- Okna a dveře v řezu a formulář pravidel kresby – uživatel promýšlí zadání; rozdělaná práce jen v lokální větvi
+  `claude/okna-v-rezu-0515ea` na původním počítači (nepushnutá), formulář `docs/formular-okna-dvere*.json`.
 Zapsáno do plánu (pokyn uživatele, zatím nedělat): režim řezu / pohledu skryté hrany / čárový / stínovaný se
 sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu a povrchu zvlášť (`katalog-sraf-materialu.md`).
 Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 3D).
+Nově k potvrzení (2026-12-01): podlaží 1–7, trasování (potvrzeno), rovina řezu 1–5, 2D kresba 1–14, typy čar 1–5,
+tvar stěny 1–14, přesah střechy 1–7, schodiště (STAV-schodiště), vikýř 12–23.
 
 **Čeká na rozhodnutí uživatele:** (body z 2026-11-27 a 2026-11-28 vyřízeny 2026-11-28)
 - Zbylé body „Rozhodl Code“ bez potvrzení: napojení stěn 1–8 (`docs/STAV-napojeni.md`), Prodloužit / Oříznout 1–11 (`docs/STAV-upravy.md`), elektro 1, 4–9 (`docs/STAV-elektro.md`), řezy – automatické
