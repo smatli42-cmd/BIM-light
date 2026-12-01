@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { svgToShapes } from '../ui/icons/icon-check.ts';
 import { readStored, writeStored, type KeyValueStore } from '../platform/stored.ts';
-import { choiceSummary, EMPTY_CHOICE, ICON_CHOICE_STORED, withEntry } from './icon-choice.ts';
+import { choiceSummary } from './choice-summary.ts';
+import { EMPTY_CHOICE, ICON_CHOICE_STORED, withEntry } from './icon-choice.ts';
 
 const GOOD =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 8h18v8H3z"/><circle cx="12" cy="12" r="2"/></svg>';
@@ -70,15 +71,43 @@ describe('připomínka uživatele 2026-12-01 / galerie ikon – volba a souhrn',
     expect(c.picks).toEqual({});
   });
 
-  it('souhrn: pořadí podle návrhu, vlastní SVG a poznámka v textu', () => {
-    let c = withEntry(EMPTY_CHOICE, 'picks', 'room', 'B');
-    c = withEntry(c, 'picks', 'slab', 'A');
-    c = withEntry(withEntry(c, 'custom', 'door', GOOD), 'picks', 'door', 'vlastni');
-    c = withEntry(c, 'notes', 'door', 'chci to jako v Arditu, ale tenčí');
+  it('oprava 2026-12-01: uložená volba verze 1 se načte i s výběrem a poznámkami (nic se neztratí)', () => {
+    const store = memory();
+    const v1 = { picks: { wall: 'N2', slab: 'dnes' }, custom: {}, notes: { dormer: 'zvetsit vikyr' } };
+    store.setItem(ICON_CHOICE_STORED.key, JSON.stringify({ v: 1, data: v1 }));
+    expect(readStored(ICON_CHOICE_STORED, store)).toEqual({ ...v1, draftNotes: {} });
+  });
+
+  it('oprava 2026-12-01: souhrn ukazuje výběr z Návrhu u každé ikony (bez kliku N1) i s tvarem SVG', () => {
+    let c = withEntry(EMPTY_CHOICE, 'picks', 'wall', 'N2');
+    c = withEntry(c, 'picks', 'section', 'dnes');
+    c = withEntry(c, 'picks', 'beam', 'C'); // výběr z 1. kola = N1 návrhu
+    c = withEntry(c, 'picks', 'slab', 'dnes');
     const t = choiceSummary(c);
-    expect(t.split('\n')[0]).toBe('Moje volba ikon: Deska A, Místnost B, Dveře vlastní');
-    expect(t).toContain('Poznámka: chci to jako v Arditu, ale tenčí');
-    expect(t).toContain(GOOD);
-    expect(choiceSummary(EMPTY_CHOICE)).toBe('Moje volba ikon: zatím nic nevybráno');
+    const lines = t.split('\n');
+    expect(lines[0]).toBe('Moje volba ikon – návrh k odsouhlasení:');
+    expect(lines[1]).toBe('- Stěna: N2 (řidší šrafa)');
+    expect(t).toContain('- Okno: N1 (rám dělený křížem) – bez kliku');
+    expect(t).toContain('- Řez: dnes (dnešní ikona)');
+    expect(t).toContain('- Trám (krov): N1 (C – vazba) – bez kliku');
+    expect(t).toContain('Ostatní ikony: Deska dnes');
+    expect(t).toContain(
+      '- Stěna N2: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 8h18v8H3z"/><path d="M6 16l8-8"/><path d="M13 16l8-8"/></svg>',
+    );
+  });
+
+  it('oprava 2026-12-01: poznámky k návrhu zvlášť, poznámky 1. kola jako „Starší poznámky (zapracováno)“', () => {
+    let c = withEntry(EMPTY_CHOICE, 'notes', 'dormer', 'zvetsit vikyr');
+    c = withEntry(c, 'draftNotes', 'roof', 'tenčí dvojitá čára');
+    c = withEntry(withEntry(c, 'custom', 'door', GOOD), 'picks', 'door', 'vlastni');
+    const t = choiceSummary(c);
+    const draft = t.indexOf('Poznámky k návrhu:');
+    const old = t.indexOf('Starší poznámky (zapracováno):');
+    expect(draft).toBeGreaterThan(0);
+    expect(old).toBeGreaterThan(draft);
+    expect(t.slice(draft, old)).toContain('- Střecha: tenčí dvojitá čára');
+    expect(t.slice(old)).toContain('- Vikýř: zvetsit vikyr');
+    expect(t).toContain('Ostatní ikony: Dveře vlastní');
+    expect(t).toContain(`- Dveře vlastní: ${GOOD}`);
   });
 });

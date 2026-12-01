@@ -7,7 +7,8 @@ import { svgToShapes } from '../ui/icons/icon-check.ts';
 import { ICONS, type IconName } from '../ui/icons/paths.ts';
 import { ICON_PROPOSALS, type IconVariant } from '../ui/icons/variants.ts';
 import { CustomIconForm } from './CustomIconForm.tsx';
-import { choiceSummary, OTHER_BIM_ICONS, withEntry, type IconChoice } from './icon-choice.ts';
+import { choiceSummary } from './choice-summary.ts';
+import { OTHER_BIM_ICONS, withEntry, type IconChoice } from './icon-choice.ts';
 
 interface RowProps {
   icon: IconName;
@@ -96,13 +97,15 @@ export function ChoiceRow({ icon, title, problem, variants, choice, set, idPrefi
 
 /** Poznámka k ikoně textem (např. „chci to jako v Arditu, ale…“). */
 function NoteInput({ icon, choice, set, idPrefix }: Pick<RowProps, 'icon' | 'choice' | 'set' | 'idPrefix'>) {
+  // Poznámky v Návrhu k odsouhlasení se ukládají zvlášť od poznámek prvního kola.
+  const part = idPrefix ? 'draftNotes' : 'notes';
   return (
     <input
       class="ig-note"
       data-testid={`${idPrefix ?? ''}note-${icon}`}
       placeholder="Poznámka (např. chci to jako v Arditu, ale…)"
-      value={choice.notes[icon] ?? ''}
-      onChange={(e) => set(withEntry(choice, 'notes', icon, (e.currentTarget as HTMLInputElement).value))}
+      value={choice[part][icon] ?? ''}
+      onChange={(e) => set(withEntry(choice, part, icon, (e.currentTarget as HTMLInputElement).value))}
     />
   );
 }

@@ -6,6 +6,17 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Oprava: souhrn Kopírovat volbu neobsahoval výběr z Návrhu k odsouhlasení (hlášení uživatele 2026-12-01)
+- Příčina: souhrn vypisoval jen ikony, na které uživatel klikl, a text říkal „bez kliku platí N1“ – kdo byl
+  s N1 spokojený, v souhrnu ho neviděl; poznámky prvního kola přitom zůstaly nahoře.
+- Teď (`gallery/choice-summary.ts`): u **každé** navržené ikony platná volba (dnes / N1–N3 / vlastní, bez kliku
+  „N1 – bez kliku“) a dole **tvary SVG** vybraných ikon; ostatní ikony jedním řádkem; poznámky k návrhu zvlášť
+  (nové pole `draftNotes`); poznámky 1. kola pod nadpisem **„Starší poznámky (zapracováno)“**.
+- Uložená volba: verze 2 s migrací z verze 1 – výběr, vlastní SVG i poznámky zůstanou. E2E: výběr obměny →
+  v souhrnu, po načtení stránky výběr i poznámka zůstanou.
+- Rozhodl Code: starší poznámky se v souhrnu nechávají (oddělené nadpisem), aby bylo dohledatelné, z čeho návrh
+  vznikl; výběr A / B / C z 1. kola u navržené ikony platí jako N1 návrhu (N1 je právě vybraná varianta).
+
 ### Galerie ikon – Návrh k odsouhlasení podle volby uživatele (2026-12-01)
 - Volba uživatele (Kopírovat volbu): Trám C, Vikýř A (zvětšit vikýř), Místnost C; Deska, Dveře, Kóta, Úhel,
   Popis skladby, Elektro zůstávají; podle poznámek nové Stěna, Okno, Otvor, Střecha, Řez, Pohled, Výšková kóta.

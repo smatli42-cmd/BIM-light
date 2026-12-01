@@ -27,7 +27,7 @@ test('připomínka uživatele 2026-12-01: klik na variantu ji vybere, je v souhr
 }) => {
   await page.goto('./#ikony');
   const summary = page.getByTestId('icon-choice-summary');
-  await expect(summary).toHaveText('Moje volba ikon: zatím nic nevybráno');
+  await expect(summary).toContainText('- Stěna: N1 (šrafa po 6) – bez kliku');
   // Deska, Trám, Vikýř, Místnost: dnes + A / B / C.
   for (const icon of ['slab', 'beam', 'dormer', 'room'])
     for (const k of ['dnes', 'A', 'B', 'C'])
@@ -36,7 +36,7 @@ test('připomínka uživatele 2026-12-01: klik na variantu ji vybere, je v souhr
   await page.getByTestId('pick-room-B').click();
   await expect(page.getByTestId('pick-slab-A')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('pick-slab-B')).toHaveAttribute('aria-pressed', 'false');
-  await expect(summary).toContainText('Moje volba ikon: Deska A, Místnost B');
+  await expect(summary).toContainText('Ostatní ikony: Deska A');
   await page.reload();
   await expect(page.getByTestId('pick-slab-A')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('icon-choice-copy').click();
@@ -59,8 +59,9 @@ test('připomínka uživatele 2026-12-01: vlastní SVG – upozornění podle pr
   await page.getByTestId('note-door').fill('chci to jako v Arditu, ale tenčí');
   await page.getByTestId('note-door').blur();
   const summary = page.getByTestId('icon-choice-summary');
-  await expect(summary).toContainText('Dveře vlastní');
-  await expect(summary).toContainText('Poznámka: chci to jako v Arditu, ale tenčí');
+  await expect(summary).toContainText('Ostatní ikony: Dveře vlastní');
+  await expect(summary).toContainText('Starší poznámky (zapracováno):');
+  await expect(summary).toContainText('- Dveře: chci to jako v Arditu, ale tenčí');
   await expect(summary).toContainText('<path d="M4 4v16h16"/>');
 });
 
@@ -95,6 +96,15 @@ test('volba uživatele 2026-12-01: návrh k odsouhlasení – dnes a N1–N3, v�
   await page.getByTestId('draft-note-roof').fill('dvojitá čára tenčí');
   await page.getByTestId('draft-note-roof').blur();
   const summary = page.getByTestId('icon-choice-summary');
-  await expect(summary).toContainText('Stěna N2');
-  await expect(summary).toContainText('Poznámka: dvojitá čára tenčí');
+  await expect(summary).toContainText('- Stěna: N2 (řidší šrafa)');
+  await expect(summary).toContainText('- Stěna N2: <svg viewBox="0 0 24 24"');
+  await expect(summary).toContainText('Poznámky k návrhu:');
+  await expect(summary).toContainText('- Střecha: dvojitá čára tenčí');
+  // Oprava 2026-12-01: výběr v Návrhu se uloží a po načtení stránky zůstane.
+  await page.getByTestId('draft-pick-section-N3').click();
+  await page.reload();
+  await expect(page.getByTestId('draft-pick-wall-N2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('draft-pick-section-N3')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('draft-note-roof')).toHaveValue('dvojitá čára tenčí');
+  await expect(page.getByTestId('icon-choice-summary')).toContainText('- Řez: N3 (delší šipky, dvě tečky)');
 });

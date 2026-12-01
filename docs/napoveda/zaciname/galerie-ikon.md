@@ -27,7 +27,8 @@ okno, dveře, řez, kóty…) jde zatím zadat jen vlastní ikonu. Do pole **Poz
 
 ## Předat volbu
 
-Dole je souhrn **Moje volba ikon: Deska A, Trám A…** i s SVG vlastních ikon a poznámkami. Tlačítko
+Dole je souhrn **Moje volba ikon**: u každé navržené ikony vybraná podoba (dnes / N1–N3 / vlastní; bez
+kliku N1) a tvary SVG vybraných ikon, pak ostatní ikony, poznámky k návrhu a oddělené starší poznámky. Tlačítko
 **Kopírovat volbu** ho zkopíruje; vlož ho do chatu. Podle volby se pak překreslí všechny ikony prvků.
 
 ## Všechny ikony programu
