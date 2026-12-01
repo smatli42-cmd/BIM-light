@@ -24,6 +24,30 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Oprava vikýře v řezu – střecha vikýře na hřeben, napojení na hlavní střechu, střecha za řezem (hlášení uživatele 2026-12-01) – scéna `?ukazka=vikyr-strecha`
+
+Uživatel: „Zobrazení vikýře v řezu není správné… Udělej nejdříve pouze samotnou střechu a z ní střechu vikýře
+s otvorem ve střeše… Tu střechu vikýře chci mít navázanou na hřeben střechy.“ Šipky 1–4 mají každá test
+(`dormer/roof-join.test.ts`, bez opravy padají všechny).
+
+- **Střecha vikýře na hřeben** (nové výchozí, `roofTo: 'ridge'`): horní líc střechy vikýře vzadu leží přesně
+  na hřebeni hlavní střechy, sklon se spočítá z výšky čela a odstupu (Revit / Archicad vikýř k hřebeni);
+  **Pod hřebenem o** (`ridgeDrop`, výchozí 0) ho sníží. *Zadaným sklonem* (`roofTo: 'slope'`) = dosavadní
+  chování. Migrace **61 → 62**: staré vikýře dostanou *Zadaným sklonem* (tvar se nezmění). `dormer.list` vrací
+  skutečný sklon `slope`.
+- **Napojení střechy vikýře na hlavní střechu** (šipky 2, 3; Revit *Join Roof*): nové pole střechy `joinRoof`
+  – zadní hrana střechy vikýře končí na horním líci roviny hlavní střechy, každá vrstva se k němu seřízne
+  (tělesa `roof/solids.ts`, tedy 3D, řez, půdorys i IFC stejně). Otvor v hlavní střeše končí tam, kde spodní
+  líc vikýře dosedne na horní líc hlavní střechy; dál leží vikýř na střeše – žádný klín ani překryv.
+- **Střecha za řezem** (šipka 1): řez a pohled promítají celá tělesa vrstev (`roof/projection.ts`), ne jen
+  horní líc – rovina viděná z boku (od štítu, okraj otvoru) se dřív nekreslila vůbec a paty krokví pod ní
+  „visely“ ve vzduchu.
+- **Okap střechy vikýře** (šipka 4): všechny vrstvy končí svislým řezem na přesahu (test hlídá, že nic není
+  useknuté). Useknutá stěna čela u šipky 4 je řez rohem čela a bočnice (pokos) – stěny se teď nerozšiřují.
+- Scéna `vikyr-strecha`: jen sedlová střecha a dvě střechy vikýře s otvorem (vpředu na hřeben, vzadu sklonem
+  15°), bez stěn a krovu (čelo a bočnice smazané). AI scénář `ai/scenario-dormer.test.ts` (na hřeben, pod
+  hřebenem, sklonem).
+
 ### Etapa 1 návrhu – typ vikýře, skladby, napojené rohy, přerušená nadezdívka, 2026-12-01 (scéna `?ukazka=vikyr-typ`, typ i v `dum`)
 
 Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta A“).
@@ -132,6 +156,18 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     (nový projekt nemá typ vikýře, aby se neposunula id).
 17. **Rohy čela a bočnic** (nahrazuje bod 7): uložené napojení se doplní při každém přepočtu, když chybí; kdo
     nechce spoj vrstev, nastaví styl rohu *Nespojovat* (zrušené napojení generátor obnoví).
+
+## Rozhodl Code – oprava v řezu (k potvrzení, 2026-12-01)
+
+18. **Výchozí střecha vikýře na hřeben**, sklon se dopočítá; zadaný sklon jen u volby *Zadaným sklonem*. Ukázkový
+    dům má *Zadaným sklonem* (valbová rovina s krátkým hřebenem, nízký vikýř 8°), scéna `vikyr` oba vikýře na
+    hřeben (přední s čelem v líci fasády má sklon asi 30°).
+19. **Napojení na hlavní střechu = seříznutí vrstev horním lícem hlavní střechy** (Revit Join Roof); hlavní
+    střecha pod koncem vikýře zůstává (otvor jen do místa, kde spodní líc vikýře dosedne). Oplechování
+    a úžlabí jako prvky stále chybí.
+20. **Střecha za řezem jako průmět těles:** zakrývá i to, co leží ve skladbě střechy – v řezu krovem
+    (`krov-vazby`, Řez V1) se krokve uvnitř skladby za řezem už nekreslí (délka pohledových hran krovu 322 →
+    133 m); sloupky, kleštiny, vaznice a vzpěry pod střechou zůstávají vidět.
 
 ## Otevřené
 
