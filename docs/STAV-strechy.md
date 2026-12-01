@@ -7,6 +7,19 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Hotovo
 
+### Strop podkroví napojený na střechu, 2026-12-01 (pokyn uživatele, vzor Archicad; scéna `?ukazka=strop-strecha`, dům `dum`)
+
+- Nová funkce desky **Strop** (`slabFunction: 'ceiling'`), výchozí typ **S1 Strop podkroví, krokve s izolací**
+  (SDK 13, parozábrana 1, krokve s TI 200 = R1 bez krytiny a podkladu), skupina *Stropy podkroví* v Editoru
+  typů, funkce ve výkazu desek „strop podkroví“; migrace 62 → 63 (`slab-roof/library.ts`).
+- Uložený vztah `Slab.roofJoin = { roofId, planes }`, příkazy `slab.joinRoof` / `slab.unjoinRoof`, dotaz
+  `slab.roofJoins`. UI: Spojit prvky (E) – klik na strop a na střechu v libovolném pořadí (půdorys, řez, 3D);
+  info box stropu › *Napojení na střechu* (Napojit / Zrušit napojení).
+- Jádro `packages/core/src/slab-roof/`: společné vrstvy odspodu (`layers.ts`), pokos (`joint.ts`), ořez těles
+  (`clip.ts`, `solids.ts` – strop i střecha), řez (`section.ts`), zóna skladby nad stropem (`zone.ts`).
+  Platí v řezu (izolace a SDK bez čáry, pohledové hrany na pokosu zakryté), 3D, výkazu desek (plocha podhledu,
+  objem po pokosu), popisu skladby (nad stropem jen zbylé vrstvy) a IFC (tělesa po vrstvách, Brep).
+
 ### Vršek stěny – názvy podlaží, Ke střeše vždy, panel nástroje Stěna, 2026-11-29 (připomínka uživatele; scéna `?ukazka=strecha-podlazi`)
 
 - **Seznam Vršek** (info box stěny i nový oddíl „Výška a úroveň“ v panelu nástroje Stěna): Nepřipojeno
@@ -217,6 +230,24 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Rozhodl Code (k potvrzení)
 
+- **Strop podkroví a napojení na střechu (2026-12-01):**
+  1. IFC: strop podkroví = `IfcSlab` FLOOR (nosná vodorovná konstrukce z krokví / trámů), ne `IfcCovering`
+     CEILING (to je podhled bez nosné funkce).
+  2. Společné vrstvy = vrstvy stropu a střechy **odspodu**, dokud mají stejný materiál (nebo materiál stejného
+     jména). Bez společných vrstev se strop jen ořízne ke spodnímu líci střechy (Archicad Trim to Roof).
+  3. Spoj = **pokos**: rovina přes vnitřní kout (spodní líc stropu × spodní líc střechy) a vnější kout (horní líc
+     společných vrstev stropu × střechy). Při stejných tloušťkách je to osa úhlu a každá vrstva se lomí
+     plynule. Vrstvy stropu nad společnými se navíc oříznou horním lícem společných vrstev střechy.
+  4. Prodloužení: vrcholy obrysu stropu nejdál po spádu napojené roviny se posunou za okap, pokos pak strop
+     ořízne. V půdorysu se kreslí nakreslený (editovatelný) obrys; prodloužení je v řezu, 3D, výkazu a IFC.
+  5. Výchozí roviny = šikmé roviny, nad kterými strop leží (sedlová obě, valbová čtyři). Zúžení skladby platí
+     v celé rovině střechy nad výškou vnějšího koutu (i mimo půdorys stropu).
+  6. Výchozí horní hrana nového stropu = výška podlaží (Revit Ceiling: odsazení od podlaží).
+  7. Výkaz: plocha napojeného stropu = spodní líc (podhled), objem = vrstvy po pokosu. Priority spojování
+     (kontrola „izolace nad nosnou vrstvou“) strop podkroví nekontrolují – má skladbu střechy.
+  8. IFC: rovina střechy zúžená stropem a napojený strop = `IfcFacetedBrep` po vrstvách; skladba typu zůstává
+     `IfcMaterialLayerSet` (zóny jsou v geometrii vrstev).
+
 - **Domovské podlaží (2026-11-29, přepsáno podle druhé připomínky uživatele):** výchozí je posun s podlažím
   – odsazení zůstane (Revit Base Level + Base Offset, jako přesun prvku na jiné podlaží); „Při změně
   zachovat výšku“ (Archicad) střechu nechá na místě a přepočte odsazení (v info boxu se nepamatuje, vždy
@@ -291,6 +322,9 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 - **Sklon 1–85°, přesah 0–3000 mm**; aspoň jedna hrana musí mít sklon.
 
 ## Otevřené
+
+- Napojený strop: otvor ve stropu se ve 3D nevyřízne (řez ano); strop jen na jednu střechu; zúžení skladby
+  střechy omezit na půdorys stropu (L-střecha s podkrovím jen v části).
 
 - Změna domovského podlaží zatím jen u střechy; desky, trámy, stěny a místnosti ji nemají (stejný nedostatek –
   řešit obecně jako `element.setStorey` se stejnou volbou zachovat výšku / odsazení).

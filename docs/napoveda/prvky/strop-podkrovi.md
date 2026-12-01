@@ -1,0 +1,51 @@
+---
+id: strop-podkrovi
+nazev: Strop podkroví a napojení na střechu
+oddil: Prvky stavby
+poradi: 34
+---
+**Strop podkroví** je deska s funkcí *Strop* (třetí funkce desky vedle *Nosné desky* a *Skladby podlahy*).
+Má stejnou konstrukci jako šikmá střecha, jen bez krytiny a jejího podkladu: výchozí typ **S1 Strop podkroví,
+krokve s izolací** = sádrokarton, parozábrana a krokve s tepelnou izolací (vrstvy odspodu jako u střechy R1).
+V IFC je to `IfcSlab` FLOOR (nosná vodorovná konstrukce, ne podhled).
+
+Strop se **napojí na střechu** jedním klikem (jako v Archicadu *Spojit / oříznout ke střeše*):
+
+- strop se **prodlouží nebo ořízne** až ke střeše – nakreslit ho stačí zhruba;
+- vrstvy **společné** stropu a střeše (porovnávají se odspodu, stejný materiál) se potkají v pokosu a plynule
+  přejdou ze stropu do střechy – v řezu **bez dělicí čáry**, izolace i SDK jsou jedna plocha;
+- **nad stropem** (k hřebeni a do štítu) pokračují ve střeše jen vrstvy, které strop nemá: pojistná
+  hydroizolace, laťování, kontralatě a krytina. Popis skladby střechy nad stropem ukáže jen tyto vrstvy.
+
+Napojení je uložený vztah (strop → střecha a její roviny), ne shoda souřadnic: po změně výšky stropu, sklonu
+nebo skladby střechy se vše přepočítá samo.
+
+## Jak na to
+
+1. Nástroj **Deska**, v info boxu typ **S1 Strop podkroví** (nebo v Editoru typů › Desky skupina *Stropy
+   podkroví*). Horní hrana k podlaží je výchozí výška podlaží; zadej např. 2200.
+2. Nakresli obrys stropu (obdélník mezi štíty stačí).
+3. Napoj: nástroj **Spojit prvky** (E) – klik na strop, pak na střechu (pořadí je jedno), v půdorysu, řezu
+   i 3D. Nebo vyber strop → info box › **Napojení na střechu** › *Napojit na střechu*.
+4. Zrušit napojení: info box stropu › *Zrušit napojení* – strop má zase nakreslený obrys, střecha celou skladbu.
+
+Strop se napojí na všechny šikmé roviny, nad kterými leží (sedlová střecha obě, valbová všechny čtyři).
+V půdorysu se kreslí nakreslený obrys (ten upravuješ úchyty); prodloužení ke střeše je vidět v řezu, 3D,
+výkazu a IFC.
+
+## Typický postup – podkroví se stropem pod hřebenem
+
+1. Podlaží podkroví, sedlová střecha R1 (viz [Podlaží](napoveda:podlazi)).
+2. Strop S1 ve výšce 2200 nad podlahou podkroví, Spojit prvky (E): strop → střecha.
+3. Řez podkrovím a popis skladby: pod stropem celá skladba R1, nad stropem jen krytina a podklad, strop S1.
+
+Zkus si to ve scéně [strop napojený na střechu](ukazka:strop-strecha).
+
+## Časté potíže
+
+- *Strop se se střechou nespojil plynule* – společné vrstvy se hledají **odspodu** podle materiálu: první
+  vrstva stropu musí mít stejný materiál jako první vrstva střechy (SDK). Bez společných vrstev se strop jen
+  ořízne ke spodnímu líci střechy.
+- *Otvor v napojeném stropu* se ve 3D zatím nevyřízne (v řezu ano).
+
+<!-- generuje: prikazy Deska -->
