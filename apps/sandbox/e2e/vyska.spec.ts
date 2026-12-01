@@ -12,6 +12,7 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v sandbox
     await clickAt(page, 2000, 150);
     await expect(page.getByTestId('h-result')).toContainText('Výška 3000 mm');
     await page.getByTestId('tab-contents').click();
+    await page.getByTestId('storeys-settings').click();
     await page.getByTestId('storey-height-0').fill('3100');
     await page.getByTestId('storey-height-0').press('Enter');
     await expect(page.getByTestId('h-result')).toContainText('Výška 3100 mm');
@@ -19,9 +20,12 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v sandbox
 
   test('plan-steny / Z3: vršek přes dvě podlaží a odsazení v panelu Vlastnosti', async ({ page }) => {
     await page.getByTestId('tab-contents').click();
-    await page.getByTestId('storey-add').click();
-    await expect(page.getByTestId('storey-1')).toContainText('2.NP');
-    await page.getByTestId('storey-open-0').click();
+    await page.getByTestId('storeys-settings').click();
+    await page.getByTestId('storey-insert-above').click();
+    await expect(page.getByTestId('storey-name-1')).toHaveValue('2.NP');
+    // Vložení nechá otevřené 1.NP (pracuje se dál v něm).
+    await expect(page.getByTestId('storey-open')).toBeEnabled();
+    await page.getByTestId('storey-settings-done').click();
     const id = await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await clickAt(page, 2000, 150);
     // Seznam s názvy podlaží (připomínka uživatele 2026-11-29), ne „Podlaží + N“.
@@ -38,8 +42,10 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v sandbox
   test('plan-steny / Z3: smazání podlaží se stěnou se odmítne s počtem prvků', async ({ page }) => {
     await room(page);
     await page.getByTestId('tab-contents').click();
-    await page.getByTestId('storey-add').click();
-    await page.getByTestId('storey-delete-0').click();
+    await page.getByTestId('storeys-settings').click();
+    await page.getByTestId('storey-insert-above').click();
+    await page.getByTestId('storey-row-0').click();
+    await page.getByTestId('storey-delete').click();
     await expect(page.getByText(/4 prvků/)).toBeVisible();
     expect(Object.keys((await model(page)).storeys)).toHaveLength(2);
   });

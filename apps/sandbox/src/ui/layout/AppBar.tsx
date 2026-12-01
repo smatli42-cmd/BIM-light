@@ -8,6 +8,7 @@ import { useState } from 'preact/hooks';
 import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
 import { openPriorities } from '../priorities/PrioritiesDialog.tsx';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
+import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { SamplesDialog } from '../samples/SamplesDialog.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { useSession } from '../use-session.ts';
@@ -64,8 +65,8 @@ function LookToggles({ s }: { s: Session }) {
   );
 }
 
-/** Nastavení (koncepce rozhraní: okna nastavení): Priority spojování, Nastavení kót, Obnovit rozhraní, záchranné
- *  stažení, Galerie napojení a Galerie ikon (vývoj; dřív odkaz v liště, připomínka uživatele 2026-11-30). */
+/** Nastavení (koncepce rozhraní: okna nastavení): Priority spojování, Nastavení podlaží, Nastavení kót,
+ *  Obnovit rozhraní, záchranné stažení, Galerie napojení a Galerie ikon (vývoj; dřív odkaz v liště, připomínka uživatele 2026-11-30). */
 function SettingsMenu({ s }: { s: Session }) {
   const [open, setOpen] = useState(false);
   return (
@@ -81,6 +82,14 @@ function SettingsMenu({ s }: { s: Session }) {
             onClick={() => (setOpen(false), openPriorities(s))}
           >
             Priority spojování…
+          </button>
+          <button
+            role="menuitem"
+            data-testid="settings-storeys"
+            title="Podlaží budovy: vložit nad / pod, duplikovat, smazat, názvy, úrovně a výšky"
+            onClick={() => (setOpen(false), openStoreySettings(s))}
+          >
+            Nastavení podlaží…
           </button>
           <button
             role="menuitem"

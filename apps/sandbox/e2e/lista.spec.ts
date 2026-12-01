@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickAt, model, open, selection, wall, viewMore } from './helpers.ts';
+import { clickAt, model, open, run, selection, wall, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -79,8 +79,7 @@ test.describe('koncepce-rozhrani / 2 G: spodní lišta a okna', () => {
   });
 
   test('přepnutí sady změní obě okna s pracovním oknem podlaží (ne jen aktivní)', async ({ page }) => {
-    await page.getByTestId('tab-contents').click();
-    await page.getByTestId('storey-add').click();
+    await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
     await page.getByTestId('layout-2').click();
     const m0 = await model(page);
     const active = (await view(page)).storeyId;

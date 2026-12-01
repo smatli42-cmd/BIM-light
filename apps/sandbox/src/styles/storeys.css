@@ -1,0 +1,46 @@
+/* Okno Nastavení podlaží (ui/storeys): tabulka podlaží odshora, vybraný řádek, tlačítka pod ní. */
+.storey-settings {
+  width: min(44rem, 96vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow: auto;
+}
+.storey-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.storey-table th {
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.2rem 0.4rem;
+}
+.storey-table td {
+  padding: 0.2rem 0.4rem;
+  border-top: 1px solid var(--line);
+}
+.storey-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.storey-table input {
+  width: 100%;
+  min-width: 4.5rem;
+}
+.storey-table tr.selected td {
+  background: var(--accent-soft);
+}
+.storey-table tr.active td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.storey-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.storey-actions .spacer {
+  flex: 1;
+}

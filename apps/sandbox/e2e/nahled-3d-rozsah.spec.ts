@@ -24,6 +24,8 @@ test('koncepce-rozhrani / G 10: rozsah podlaží – odškrtnout podlaží, Jen 
 }) => {
   await expect.poll(() => storeysIn3d(page)).toEqual(new Set(['1.NP', '2.NP']));
   await page.getByTestId('view3d-scope').click();
+  // 1.PP pod přízemím je prázdné (správa podlaží 2026-12-01): odškrtne se také, poslední zůstane 1.NP.
+  await page.getByTestId('view3d-storey-1.PP').click();
   await page.getByTestId('view3d-storey-2.NP').click();
   await expect.poll(() => storeysIn3d(page)).toEqual(new Set(['1.NP']));
   // Nabídka zůstává otevřená, poslední podlaží odškrtnout nejde.

@@ -2,11 +2,11 @@
 import { expect, test } from '@playwright/test';
 import { model } from './helpers.ts';
 
-test('ukázky: odkaz ?ukazka=dum otevře Rodinný dům (dvě podlaží, rekonstrukce)', async ({ page }) => {
+test('ukázky: odkaz ?ukazka=dum otevře Rodinný dům (1.PP, 1.NP a 2.NP, rekonstrukce)', async ({ page }) => {
   await page.goto('./?ukazka=dum');
   await expect(page.getByTestId('appbar')).toContainText('Rodinný dům – ukázka');
   const m = await model(page);
-  expect(Object.keys(m.storeys)).toHaveLength(2);
+  expect(Object.keys(m.storeys)).toHaveLength(3);
   expect(Object.keys(m.elements).length).toBeGreaterThan(10);
 });
 

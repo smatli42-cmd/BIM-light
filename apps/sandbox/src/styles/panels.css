@@ -150,18 +150,6 @@
   padding: 0.52rem 0.78rem;
 }
 
-.storey-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem 0.8rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.storey-row strong {
-  grid-column: 1 / -1;
-}
-
 /* Horní lišta galerie napojení (vývojářská stránka). */
 .gallery .topbar {
   display: flex;
