@@ -1,4 +1,5 @@
-// Výběr stěn, otvorů (ve stěnách i deskách), desek, střech, trámů, místností, řezů a kót (pravidla-interakce: Výběr). Jen stav rozhraní, model se nemění.
+// Výběr stěn, otvorů (ve stěnách i deskách), desek, střech, trámů, místností, řezů, kót a 2D kresby
+// (pravidla-interakce: Výběr). Jen stav rozhraní, model se nemění.
 import type { FaceSide, Id, Model } from '@bim-light/core';
 
 /** Vybraný líc stěny v místnosti (přepis zón povrchů jedné stěny). */
@@ -27,6 +28,8 @@ export class Selection {
   sections: Id[] = [];
   /** Vybrané výškové kóty v okně řezu. */
   levelDims: Id[] = [];
+  /** Vybraná 2D kresba (základ 22). */
+  drafts: Id[] = [];
   /** Vybraný líc stěny ve vybrané místnosti (klik u líce). */
   face: FacePick | null = null;
 
@@ -44,7 +47,8 @@ export class Selection {
       this.slabOpenings.length +
       this.rooms.length +
       this.sections.length +
-      this.levelDims.length
+      this.levelDims.length +
+      this.drafts.length
     );
   }
 
@@ -94,6 +98,7 @@ export class Selection {
     levelDims: readonly Id[] = [],
     roofs: readonly Id[] = [],
     beams: readonly Id[] = [],
+    drafts: readonly Id[] = [],
   ) {
     this.walls = [...new Set(walls)];
     this.dims = [...new Set(dims)];
@@ -105,6 +110,7 @@ export class Selection {
     this.levelDims = [...new Set(levelDims)];
     this.roofs = [...new Set(roofs)];
     this.beams = [...new Set(beams)];
+    this.drafts = [...new Set(drafts)];
     if (this.face && !this.rooms.includes(this.face.roomId)) this.face = null;
   }
 
@@ -153,6 +159,10 @@ export class Selection {
     this.levelDims = Selection.toggle(this.levelDims, id);
   }
 
+  toggleDraft(id: Id) {
+    this.drafts = Selection.toggle(this.drafts, id);
+  }
+
   toggleRoom(id: Id) {
     this.rooms = Selection.toggle(this.rooms, id);
   }
@@ -169,6 +179,7 @@ export class Selection {
       this.rooms,
       this.sections,
       this.levelDims,
+      this.drafts,
     ];
     return lists.some((l) => l.includes(id));
   }
@@ -186,6 +197,7 @@ export class Selection {
       roomIds: this.rooms,
       sectionIds: this.sections,
       levelDimIds: this.levelDims,
+      draftIds: this.drafts,
     };
   }
 
@@ -204,6 +216,7 @@ export class Selection {
       (id) =>
         model.levelDims[id] || model.planLevelDims[id] || model.sectionDims[id] || model.compositionTags[id],
     );
+    this.drafts = this.drafts.filter((id) => model.drafts[id]);
     if (this.face && (!model.rooms[this.face.roomId] || !model.elements[this.face.wallId])) this.face = null;
   }
 }

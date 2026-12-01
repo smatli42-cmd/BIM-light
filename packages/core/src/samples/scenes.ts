@@ -48,8 +48,10 @@ import { TOOL_3D_SCENE } from './scenes-nastroj-3d.ts';
 import { WALL_STEP_SCENES } from './scenes-steny-z.ts';
 import { CEILING_ROOF_SCENE } from './scenes-strop-strecha.ts';
 import { PLAN_CUT_SCENE } from './scenes-rovina-rezu.ts';
+import { DRAFTING_SCENE } from './scenes-kresba-2d.ts';
 
 export const SCENES: readonly Sample[] = [
+  DRAFTING_SCENE,
   PLAN_CUT_SCENE,
   CEILING_ROOF_SCENE,
   TOOL_3D_SCENE,

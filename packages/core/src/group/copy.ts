@@ -32,6 +32,7 @@ export function selectionOf(m: Model, ids: readonly Id[]): SelectionIds {
     electroIds: k.electro,
     dimensionIds: k.dimension,
     planLevelDimIds: k.levelDim.filter((id) => m.planLevelDims[id]),
+    draftIds: ids.filter((id) => m.drafts[id]),
   };
 }
 

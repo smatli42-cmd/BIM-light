@@ -22,15 +22,18 @@ import { drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
 import { drawOptionsOf } from '../session/screen.ts';
 import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, FLASH, SELECT } from './overlay.ts';
 import { drawLock, drawTempDim } from './overlay-dims.ts';
+import { draftGripViews } from '../interaction/tools/select/draft-modes.ts';
 
 function drawModel(r: RenderContext, s: Session, model: Model, hidden: readonly string[]) {
   const drawing = drawView(model, s.viewId, drawOptionsOf(s.screen));
-  const sel = new Set([...s.selection.dims, ...s.selection.levelDims]);
+  const sel = new Set([...s.selection.dims, ...s.selection.levelDims, ...s.selection.drafts]);
   const flash = new Set(s.flashDims);
   const plain: Primitive[] = [];
   const marked: [Primitive, string][] = [];
   for (const p of drawing.primitives) {
-    const dim = p.source.dimensionId;
+    const dim =
+      p.source.dimensionId ??
+      (p.source.role === 'kresba 2D' || p.source.role === 'šrafa' ? p.source.elementId : undefined);
     if (dim && hidden.includes(dim)) continue;
     if (dim && flash.has(dim)) marked.push([p, FLASH]);
     else if (dim && sel.has(dim)) marked.push([p, SELECT]);
@@ -88,7 +91,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
     for (const d of permDimViews(s, hidden))
       if (s.selection.dims.includes(d.id) || flash.has(d.id)) drawLock(ctx, d, flash.has(d.id));
     for (const t of tempDimViews(s, model)) drawTempDim(ctx, t);
-    drawGrips(ctx, [...gripViews(s), ...slabGripViews(s)]);
+    drawGrips(ctx, [...gripViews(s), ...slabGripViews(s), ...draftGripViews(s)]);
     drawJoinMarkers(ctx, joinMarkers(s));
   }
   drawOverlay(ctx, s, o);

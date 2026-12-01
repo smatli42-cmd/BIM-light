@@ -30,6 +30,9 @@ export function storeyContent(m: Model, storeyId: Id): Id[] {
     ...on(m.dimensions),
     ...on(m.slabOpenings),
     ...on(m.planLevelDims),
+    ...Object.values(m.drafts)
+      .filter((d) => d.owner.kind === 'storey' && d.owner.storeyId === storeyId)
+      .map((d) => d.id),
   ];
 }
 

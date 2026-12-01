@@ -53,6 +53,12 @@ export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id
     slabOpenings: retag(m.slabOpenings, ids, storeyId),
     electroElements: retag(m.electroElements, ids, storeyId),
     planLevelDims: retag(m.planLevelDims, ids, storeyId),
+    drafts: Object.fromEntries(
+      Object.entries(m.drafts).map(([id, d]) => [
+        id,
+        ids.has(id) ? { ...d, owner: { kind: 'storey' as const, storeyId } } : d,
+      ]),
+    ),
   };
 }
 

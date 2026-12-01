@@ -19,9 +19,7 @@ import { slabCut, wallCut, type CutPiece } from './cut.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { drawMarks, fillItems, type ProjItem } from './draw-fills.ts';
 import { drawLevels } from './levels.ts';
-import { drawLevelDims } from '../level-dim/draw.ts';
-import { drawSectionDims } from '../section-dim/draw.ts';
-import { drawCompositionTags } from '../composition-tag/draw.ts';
+import { drawSectionAnnotations } from './annotations.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { ringsOf, simplePieces } from './pieces.ts';
 import { slabProjection, wallProjection } from './projection.ts';
@@ -239,9 +237,7 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
           g,
           filled: styleOfView(model.display, s).levelMarkFilled === true,
         }),
-        ...drawLevelDims(model, s),
-        ...drawSectionDims(model, s),
-        ...drawCompositionTags(model, s),
+        ...drawSectionAnnotations(model, s),
         ...drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
       ],
       font,

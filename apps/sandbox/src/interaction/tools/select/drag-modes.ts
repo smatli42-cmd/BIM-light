@@ -1,5 +1,15 @@
 // Výběr rámečkem a přesun výběru tažením myší (pravidla-interakce: Výběr; základ 25).
-import { add, allWallGeometry, boxSelect, rectOf, roundTo, sub, type Id, type Vec2 } from '@bim-light/core';
+import {
+  add,
+  allWallGeometry,
+  boxSelect,
+  draftsInRect,
+  rectOf,
+  roundTo,
+  sub,
+  type Id,
+  type Vec2,
+} from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
@@ -34,7 +44,10 @@ export class BoxMode implements Mode {
     }
     const v = s.viewport;
     const r = rectOf(v.toWorld(this.a), v.toWorld(this.b));
-    const got = boxSelect(s.model, s.view, r, this.b.x < this.a.x, s.filter);
+    const crossing = this.b.x < this.a.x;
+    const got = boxSelect(s.model, s.view, r, crossing, s.filter);
+    const owner = { kind: 'storey' as const, storeyId: s.view.storeyId };
+    const drafts = s.screen.isolate ? [] : draftsInRect(s.model, s.view, owner, r, crossing);
     if (this.add)
       s.selection.set(
         [...s.selection.walls, ...got.wallIds],
@@ -47,6 +60,7 @@ export class BoxMode implements Mode {
         [...s.selection.levelDims],
         [...s.selection.roofs],
         [...s.selection.beams, ...got.beamIds],
+        [...s.selection.drafts, ...drafts],
       );
     else
       s.selection.set(
@@ -60,6 +74,7 @@ export class BoxMode implements Mode {
         [],
         [],
         got.beamIds,
+        drafts,
       );
   }
 

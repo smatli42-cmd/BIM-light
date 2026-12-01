@@ -31,9 +31,10 @@ import type { CompositionTag } from '../composition-tag/types.ts';
 import type { Group, GroupType } from '../group/types.ts';
 import type { WindowType } from '../window/types.ts';
 import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types.ts';
+import type { DraftItem } from '../drafting/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 63;
+export const SCHEMA_VERSION = 64;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -195,4 +196,6 @@ export interface Model {
   /** Skupiny prvků (IfcGroup) a jejich typy; propojené instance sdílejí typ (pravidla-interakce: Skupiny). */
   readonly groups: Readonly<Record<Id, Group>>;
   readonly groupTypes: Readonly<Record<Id, GroupType>>;
+  /** 2D kresba (základ 22): čáry, oblouky, kružnice, šrafy; patří podlaží nebo řezu, skupina anotací. */
+  readonly drafts: Readonly<Record<Id, DraftItem>>;
 }

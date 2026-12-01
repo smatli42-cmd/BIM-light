@@ -1,0 +1,139 @@
+// Společné části příkazů 2D kresby: hledání položky, kontrola před uložením (vlastník, skupina anotací,
+// pero, šrafa z knihovny se zkopíruje do projektu – základ 21), schémata parametrů pro AI (základ 15).
+import type { DraftItem, DraftOwner, DraftPath, DraftShape } from '../../drafting/types.ts';
+import { hatchCopy, libraryHatch } from '../../hatch/registry.ts';
+import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { LINE_TYPES } from '../../style/types.ts';
+import { activeAnnotationLayer } from '../../view/effective.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { fail } from '../types.ts';
+
+export const draftOf = (m: Model, id: Id): DraftItem =>
+  m.drafts[id] ?? fail('not-found', `Položka 2D kresby ${id} neexistuje`);
+
+/** Uzavřený obrys potřebuje 3 body, se dvěma jen když má oblouk (dva půloblouky = kruh). */
+function checkPath(p: DraftPath, min: number, what: string) {
+  const arcs = p.bulges.some((b) => Math.abs(b) > 1e-9);
+  const need = p.closed && arcs ? 2 : min;
+  if (p.points.length < need) fail('invalid', `${what}: aspoň ${need} body`);
+  const segs = p.closed ? p.points.length : p.points.length - 1;
+  if (p.bulges.length !== segs) fail('invalid', `${what}: bulges musí mít ${segs} hodnot (jedna na úsek)`);
+}
+
+function checkShape(s: DraftShape) {
+  if (s.kind === 'line' && Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) < 0.5)
+    fail('invalid', 'Čára má nulovou délku');
+  if ((s.kind === 'arc' || s.kind === 'circle') && !(s.radius > 0.5))
+    fail('invalid', 'Poloměr musí být kladný');
+  if (s.kind === 'polyline') checkPath(s.path, 2, 'Řetězová čára');
+  if (s.kind === 'hatch') {
+    if (!s.boundary.closed) fail('invalid', 'Obrys šrafy musí být uzavřený');
+    checkPath(s.boundary, 3, 'Obrys šrafy');
+    s.holes.forEach((h) => checkPath(h, 3, 'Ostrůvek šrafy'));
+  }
+}
+
+/** Uloží položku po kontrole; šrafu z knihovny zkopíruje do projektu. */
+export function putDraft(m: Model, d: DraftItem): Model {
+  if (d.owner.kind === 'storey' && !m.storeys[d.owner.storeyId]) fail('not-found', 'Podlaží neexistuje');
+  if (d.owner.kind === 'section' && !m.sections[d.owner.sectionId]) fail('not-found', 'Řez neexistuje');
+  if (m.display.layers[d.annotationLayerId]?.kind !== 'annotation')
+    fail('not-found', 'Vrstva 2D kresby musí být skupina anotací');
+  if (!m.display.penTable.pens.some((p) => p.pen === d.pen)) fail('invalid', `Pero ${d.pen} neexistuje`);
+  checkShape(d.shape);
+  let display = m.display;
+  const hatchId = d.shape.kind === 'hatch' ? d.shape.hatchId : null;
+  if (hatchId && !display.hatches[hatchId]) {
+    const lib = libraryHatch(hatchId) ?? fail('not-found', `Šrafa ${hatchId} neexistuje`);
+    display = { ...display, hatches: { ...display.hatches, [hatchId]: hatchCopy(lib) } };
+  }
+  return { ...m, display, drafts: { ...m.drafts, [d.id]: d } };
+}
+
+/** Skupina anotací nové kresby: zadaná, jinak „Kresba 2D“, jinak aktivní skupina pohledu (Rozhodl Code 3). */
+export function draftLayer(m: Model, owner: DraftOwner, given?: Id): Id {
+  if (given) return given;
+  const named = Object.values(m.display.layers).find(
+    (l) => l.kind === 'annotation' && l.name === 'Kresba 2D',
+  );
+  if (named) return named.id;
+  const view =
+    owner.kind === 'storey' ? Object.values(m.views).find((v) => v.storeyId === owner.storeyId) : undefined;
+  return view ? activeAnnotationLayer(m, view) : '';
+}
+
+const ARRAY_PTS: JsonSchema = { type: 'array', items: S.point, description: 'body (mm)' };
+const BULGES: JsonSchema = {
+  type: 'array',
+  items: { type: 'number' },
+  description:
+    'jedna hodnota na úsek: tan(středový úhel / 4), 0 = rovný úsek, kladná = oblouk proti směru hodin',
+};
+const PATH: JsonSchema = S.object({ points: ARRAY_PTS, bulges: BULGES, closed: { type: 'boolean' } }, [
+  'points',
+  'bulges',
+  'closed',
+]);
+const kind = (k: string, d: string) => S.enumOf([k], d);
+
+export const SHAPE_SCHEMA: JsonSchema = {
+  description:
+    'Tvar: line (a, b), polyline (path), arc (center, radius, start, end = úhly v rad, proti směru hodin), ' +
+    'circle (center, radius), hatch (boundary = uzavřená path, holes = ostrůvky, hatchId z hatch.list nebo ' +
+    'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys)',
+  oneOf: [
+    S.object({ kind: kind('line', 'čára'), a: S.point, b: S.point }, ['kind', 'a', 'b']),
+    S.object({ kind: kind('polyline', 'řetězová čára'), path: PATH }, ['kind', 'path']),
+    S.object(
+      {
+        kind: kind('arc', 'oblouk'),
+        center: S.point,
+        radius: { type: 'number' },
+        start: { type: 'number' },
+        end: { type: 'number' },
+      },
+      ['kind', 'center', 'radius', 'start', 'end'],
+    ),
+    S.object({ kind: kind('circle', 'kružnice'), center: S.point, radius: { type: 'number' } }, [
+      'kind',
+      'center',
+      'radius',
+    ]),
+    S.object(
+      {
+        kind: kind('hatch', 'šrafa'),
+        boundary: PATH,
+        holes: { type: 'array', items: PATH },
+        hatchId: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+        hatchPen: { type: 'integer' },
+        fillColor: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+        outline: { type: 'boolean' },
+      },
+      ['kind', 'boundary', 'holes', 'hatchId', 'hatchPen', 'fillColor', 'outline'],
+    ),
+  ],
+};
+
+export const OWNER_FIELDS: Record<string, JsonSchema> = {
+  storeyId: { ...S.id, description: 'podlaží (kresba v půdorysu)' },
+  sectionId: {
+    ...S.id,
+    description: 'řez / pohled (kresba jen v něm, souřadnice u = po výkrese, y = z výška)',
+  },
+};
+
+export const PROP_FIELDS: Record<string, JsonSchema> = {
+  pen: { type: 'integer', description: 'číslo pera (1–7, tloušťku určí tabulka per a měřítko)' },
+  lineType: S.enumOf(LINE_TYPES, 'typ čáry'),
+  color: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva čáry; null = z grafiky' },
+  annotationLayerId: { ...S.id, description: 'skupina anotací' },
+};
+
+/** Vlastník z parametrů (právě jedno ze storeyId / sectionId). */
+export function ownerOf(p: { storeyId?: Id; sectionId?: Id }): DraftOwner {
+  if (p.storeyId && p.sectionId) fail('invalid-params', 'Zadej jen storeyId, nebo jen sectionId');
+  if (p.sectionId) return { kind: 'section', sectionId: p.sectionId };
+  if (p.storeyId) return { kind: 'storey', storeyId: p.storeyId };
+  return fail('invalid-params', 'Zadej storeyId (půdorys), nebo sectionId (řez)');
+}

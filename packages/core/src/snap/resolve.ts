@@ -8,13 +8,29 @@ import { allWallGeometry, type WallGeometry } from '../wall/geometry.ts';
 import { freePoint, snapAngle } from './angle.ts';
 import { candidate, outlineCorners, snapCandidates } from './candidates.ts';
 import { outlineCandidates, outlinePoints, snapOutlines } from './outline-snap.ts';
-import type { SnapOptions, SnapResult } from './types.ts';
+import type { SnapCandidate, SnapOptions, SnapResult } from './types.ts';
 import type { SnapOutline } from './outline-snap.ts';
 import { traceCandidates, traceCorners } from './trace-snap.ts';
+import { draftCandidates, draftPoints, snapDrafts } from './draft-snap.ts';
 
 /** Geometrie stěn podlaží, ke kterým se dá přichytit. */
 export function snapGeometry(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>): WallGeometry[] {
   return [...allWallGeometry(model, storeyId).values()].filter((g) => !exclude?.has(g.wallId));
+}
+
+/** Kandidáti mimo stěny: obrysy desek a trámů, úchyty, odkaz trasování a 2D kresba. */
+function extraCandidates(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): SnapCandidate[] {
+  const from = o.from ?? null;
+  const outlines = o.outlines ?? [];
+  const grips = (o.points ?? [])
+    .filter((p) => Math.hypot(p.x - raw.x, p.y - raw.y) <= o.tolerance)
+    .map((p) => ({ ...candidate(p, 'endpoint'), label: 'úchyt' }));
+  return [
+    ...outlineCandidates(outlines, geoms, raw, o.tolerance, from),
+    ...grips,
+    ...(o.trace ? traceCandidates(o.trace, raw, o.tolerance, from) : []),
+    ...draftCandidates(o.drafts ?? [], geoms, outlines, raw, o.tolerance, from),
+  ];
 }
 
 /** Přichytí bod; `geoms` lze předat předpočítané (výkon při pohybu myši). */
@@ -23,12 +39,7 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
   const from = o.from ?? null;
   const ray = { prevDir: o.prevDir ?? null, orthoOnly: o.orthoOnly ?? false };
   const outlines = o.outlines ?? [];
-  const grips = (o.points ?? [])
-    .filter((p) => Math.hypot(p.x - raw.x, p.y - raw.y) <= o.tolerance)
-    .map((p) => ({ ...candidate(p, 'endpoint'), label: 'úchyt' }));
-  const traced = o.trace ? traceCandidates(o.trace, raw, o.tolerance, from) : [];
-  const extra = [...outlineCandidates(outlines, geoms, raw, o.tolerance, from), ...grips, ...traced];
-  const list = snapCandidates(geoms, raw, o.tolerance, from, ray, extra);
+  const list = snapCandidates(geoms, raw, o.tolerance, from, ray, extraCandidates(geoms, raw, o));
   if (list.length) {
     const i = (((o.cycle ?? 0) % list.length) + list.length) % list.length;
     const c = list[i];
@@ -55,6 +66,7 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
   const corners = [
     ...outlineCorners(geoms),
     ...outlinePoints(outlines),
+    ...draftPoints(o.drafts ?? []),
     ...(o.points ?? []),
     ...(o.guidePoints ?? []),
     ...(o.trace ? traceCorners(o.trace) : []),
@@ -70,7 +82,8 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
 /** Zkratka: přichytí bod k modelu podlaží (stěny, desky a otvory v deskách). */
 export function snapPoint(model: Model, storeyId: Id, raw: Vec2, o: SnapOptions): SnapResult {
   const outlines = o.outlines ?? snapOutlines(model, storeyId, o.exclude);
-  return resolveSnap(snapGeometry(model, storeyId, o.exclude), raw, { ...o, outlines });
+  const drafts = o.drafts ?? snapDrafts(model, { kind: 'storey', storeyId }, o.exclude);
+  return resolveSnap(snapGeometry(model, storeyId, o.exclude), raw, { ...o, outlines, drafts });
 }
 
 /** Směry hran stěn a obrysů (radiány, bez duplicit po 0,1°) pro rovnoběžky a kolmice (přesun a kopie). */

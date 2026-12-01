@@ -1,0 +1,131 @@
+// Příkazy 2D kresby (základy 6, 22): vložit (čára, řetězová čára, oblouk, kružnice, šrafa), upravit vlastnosti
+// a tvar, posunout úchyt, smazat. Přesun, kopie, otočení a zrcadlení jdou přes službu výběru
+// (selection.move / copy / transform, klíč draftIds). Zamčenou položku jde jen odemknout (základ 28).
+import type { Vec2 } from '../../geometry/index.ts';
+import type { DraftShape } from '../../drafting/types.ts';
+import { DRAFT_DEFAULTS } from '../../drafting/types.ts';
+import { withVertex } from '../../drafting/transform.ts';
+import type { Id } from '../../ids/index.ts';
+import { omitIds } from '../../model/update.ts';
+import type { LineType } from '../../style/types.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { draftLayer, draftOf, OWNER_FIELDS, ownerOf, PROP_FIELDS, putDraft, SHAPE_SCHEMA } from './shared.ts';
+
+interface Props {
+  pen?: number;
+  lineType?: LineType;
+  color?: string | null;
+  annotationLayerId?: Id;
+}
+
+export const draftCreate = defineCommand<Props & { storeyId?: Id; sectionId?: Id; shape: DraftShape }>({
+  name: 'draft.create',
+  label: '2D kresba',
+  description:
+    'Nakreslí položku 2D kresby (čáry nejsou BIM prvky): storeyId = do půdorysu podlaží (x, y v mm), nebo ' +
+    'sectionId = do řezu (x = po výkrese, y = výška nad ±0,000). shape = čára, řetězová čára (i uzavřená, ' +
+    's oblouky – obdélník je uzavřená řetězová čára se 4 body), oblouk, kružnice, šrafa (obrys + ostrůvky, ' +
+    'šrafa z knihovny, výplň). pen = číslo pera (výchozí 1), lineType, color, annotationLayerId (výchozí ' +
+    'skupina „Kresba 2D“).',
+  group: 'Kresba 2D',
+  params: S.object({ ...OWNER_FIELDS, shape: SHAPE_SCHEMA, ...PROP_FIELDS }, ['shape']),
+  run(model, p, ctx) {
+    const owner = ownerOf(p);
+    const id = ctx.newId();
+    const m = putDraft(model, {
+      id,
+      owner,
+      shape: p.shape,
+      pen: p.pen ?? DRAFT_DEFAULTS.pen,
+      lineType: p.lineType ?? DRAFT_DEFAULTS.lineType,
+      color: p.color ?? null,
+      annotationLayerId: draftLayer(model, owner, p.annotationLayerId),
+      locked: false,
+    });
+    return { model: m, created: [id] };
+  },
+});
+
+type HatchPatch = {
+  hatchId?: string | null;
+  hatchPen?: number;
+  fillColor?: string | null;
+  outline?: boolean;
+};
+
+export const draftUpdate = defineCommand<
+  Props & HatchPatch & { draftIds: Id[]; shape?: DraftShape; locked?: boolean }
+>({
+  name: 'draft.update',
+  label: 'Upravit 2D kresbu',
+  description:
+    'Změní vlastnosti vybraných položek 2D kresby: pen, lineType, color, annotationLayerId, locked; u šrafy ' +
+    'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline. shape = nový tvar (jen ' +
+    'u jedné položky). Zamčenou jde jen odemknout.',
+  group: 'Kresba 2D',
+  params: S.object(
+    {
+      draftIds: { type: 'array', items: S.id, minItems: 1 },
+      shape: SHAPE_SCHEMA,
+      ...PROP_FIELDS,
+      hatchId: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+      hatchPen: { type: 'integer' },
+      fillColor: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+      outline: { type: 'boolean' },
+      locked: { type: 'boolean' },
+    },
+    ['draftIds'],
+  ),
+  run(model, p) {
+    const { draftIds, shape, hatchId, hatchPen, fillColor, outline, ...props } = p;
+    if (shape && draftIds.length !== 1) fail('invalid-params', 'Tvar jde měnit jen u jedné položky');
+    const hatch = { hatchId, hatchPen, fillColor, outline };
+    const hatchPatch = Object.fromEntries(Object.entries(hatch).filter(([, v]) => v !== undefined));
+    return {
+      model: draftIds.reduce((m, id) => {
+        const d = draftOf(m, id);
+        if (d.locked && !Object.keys(p).every((k) => k === 'locked' || k === 'draftIds'))
+          fail('lock-violation', '2D kresba je zamčená');
+        const base = shape ?? d.shape;
+        const s = base.kind === 'hatch' ? { ...base, ...hatchPatch } : base;
+        return putDraft(m, { ...d, ...props, shape: s as DraftShape });
+      }, model),
+    };
+  },
+});
+
+export const draftSetVertex = defineCommand<{ draftId: Id; index: number; point: Vec2 }>({
+  name: 'draft.setVertex',
+  label: 'Posunout bod 2D kresby',
+  description:
+    'Posune úchyt položky 2D kresby do bodu (mm): index podle draft.list (vertices) – čára 0/1 = konce, ' +
+    'řetězová čára = vrcholy, oblouk 0/1 = konce (změní úhel a poloměr), 2 = střed, kružnice 0 = střed, ' +
+    '1 = bod na obvodu (poloměr), šrafa = vrcholy obrysu a pak ostrůvků.',
+  group: 'Kresba 2D',
+  params: S.object({ draftId: S.id, index: { type: 'integer', minimum: 0 }, point: S.point }, [
+    'draftId',
+    'index',
+    'point',
+  ]),
+  run(model, p) {
+    const d = draftOf(model, p.draftId);
+    if (d.locked) fail('lock-violation', '2D kresba je zamčená');
+    return { model: putDraft(model, { ...d, shape: withVertex(d.shape, p.index, p.point) }) };
+  },
+});
+
+export const draftDelete = defineCommand<{ draftIds: Id[] }>({
+  name: 'draft.delete',
+  label: 'Smazat 2D kresbu',
+  description: 'Smaže položky 2D kresby (zamčené ne). Totéž dělá selection.delete s draftIds.',
+  group: 'Kresba 2D',
+  params: S.object({ draftIds: { type: 'array', items: S.id, minItems: 1 } }, ['draftIds']),
+  run(model, p) {
+    for (const id of p.draftIds)
+      if (draftOf(model, id).locked) fail('lock-violation', '2D kresba je zamčená');
+    return { model: { ...model, drafts: omitIds(model.drafts, p.draftIds) } };
+  },
+});
+
+export const DRAFT_COMMANDS = [draftCreate, draftUpdate, draftSetVertex, draftDelete];

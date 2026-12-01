@@ -6,7 +6,14 @@ import type { ToolId } from '../interaction/types.ts';
 
 /** Kde klávesa platí. „Celá aplikace“ koliduje se vším; ostatní kontexty jen samy se sebou. */
 export type KeyContext =
-  'Celá aplikace' | 'Výkres' | 'Výběr' | 'Kreslení stěny' | 'Trám' | 'Okno a dveře' | 'Zadávání čísel';
+  | 'Celá aplikace'
+  | 'Výkres'
+  | 'Výběr'
+  | 'Kreslení stěny'
+  | 'Kreslení 2D'
+  | 'Trám'
+  | 'Okno a dveře'
+  | 'Zadávání čísel';
 
 export interface KeyEntry {
   readonly keys: string;
@@ -54,6 +61,13 @@ const TOOLS: readonly KeyEntry[] = [
   tool('Shift+T', 'trimElement', 'Oříznout', 'element.trim'),
   tool('E', 'join', 'Spojit prvky'),
   tool('X', 'split', 'Rozdělit', 'wall.split'),
+  // 2D kresba (základ 22): Shift + písmeno (AutoCAD L, PL, A, REC, H; K = kružnice).
+  tool('Shift+L', 'draftLine', 'Čára (2D kresba)', 'draft.create'),
+  tool('Shift+P', 'draftPolyline', 'Řetězová čára (2D kresba)'),
+  tool('Shift+A', 'draftArc', 'Oblouk (2D kresba)'),
+  tool('Shift+K', 'draftCircle', 'Kružnice (2D kresba)'),
+  tool('Shift+B', 'draftRect', 'Obdélník (2D kresba)'),
+  tool('Shift+H', 'draftHatch', 'Šrafa (2D kresba)'),
 ];
 
 const k = (keys: string, context: KeyContext, action: string, command?: string): KeyEntry => ({
@@ -104,6 +118,9 @@ const OTHER: readonly KeyEntry[] = [
   k('Tab', 'Trám', 'Další prvek pod kurzorem'),
   k('Shift+Tab', 'Trám', 'Předchozí prvek pod kurzorem'),
   k('Space', 'Okno a dveře', 'Zrcadlit stranu otevírání'),
+  k('M', 'Kreslení 2D', 'Druh úseku řetězové čáry a šrafy (úsečka / oblouk)'),
+  k('Enter', 'Kreslení 2D', 'Dokončit řetězovou čáru / uzavřít šrafu'),
+  k('Backspace', 'Kreslení 2D', 'Ubrat poslední bod'),
   k('Tab', 'Zadávání čísel', 'Další pole trackeru (ΔX, ΔY, délka, úhel)'),
   k('Enter', 'Zadávání čísel', 'Potvrdit zadané číslo'),
 ];

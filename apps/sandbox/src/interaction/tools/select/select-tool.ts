@@ -22,14 +22,14 @@ import { OffsetMode } from './wall-modes.ts';
 import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder } from './slab-modes.ts';
 import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
-import { pressWindowTag } from './window-tag-mode.ts';
 import { faceOverlay, flatUnder, pressRoom, roomUnder, stampUnder } from './room-modes.ts';
-import { pressTileOrigin, withTileOrigin } from './tile-origin-mode.ts';
-import { openSectionAt, pressSection, withSectionMarks } from './section-modes.ts';
+import { withTileOrigin } from './tile-origin-mode.ts';
+import { openSectionAt, withSectionMarks } from './section-modes.ts';
 import { openSelectedSettings } from '../../../session/frame-dialog.ts';
 import { allUnder } from './plan-under.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
-import { pressPlanLevel } from './plan-level-modes.ts';
+import { draftUnder, pressDraft } from './draft-modes.ts';
+import { pressAnnotation } from './annotation-press.ts';
 
 export class SelectTool implements Tool {
   readonly id = 'select';
@@ -74,8 +74,7 @@ export class SelectTool implements Tool {
     const hit = hitAt(this.s, p.screen);
     const onLine = hit?.kind === 'temp-line' || hit?.kind === 'dim-line';
     if (hit && !onLine) return this.onHit(hit, p);
-    const first = pressTileOrigin(this.s, p) ?? pressSection(this.s, p) ?? pressPlanLevel(this.s, p);
-    if ((this.mode = first ?? pressWindowTag(this.s, p))) return;
+    if ((this.mode = pressAnnotation(this.s, p))) return;
     // Líc vybrané stěny má přednost před čárou kóty, která na něm začíná.
     const onFace = (face: 'ref' | 'opp', id: Id) => {
       this.mode = new OffsetMode(this.s, id, face, p, true);
@@ -102,7 +101,7 @@ export class SelectTool implements Tool {
       return;
     }
     if (this.pressSlab(p)) return;
-    this.mode = new BoxMode(this.s, p.screen, p.shift);
+    this.mode = pressDraft(this.s, p, true) ?? new BoxMode(this.s, p.screen, p.shift);
   }
 
   /** Razítko, otvor v desce, místnost, deska (až po stěnách): Shift přidá, klik vybere, tažení posune. */
@@ -180,6 +179,7 @@ export class SelectTool implements Tool {
       roofUnder(this.s, p, true) ??
       beamUnder(this.s, p) ??
       wallsUnder(this.s, p)[0] ??
+      draftUnder(this.s, p, true) ??
       flatUnder(this.s, p);
   }
 

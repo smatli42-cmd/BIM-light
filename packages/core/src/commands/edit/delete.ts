@@ -13,6 +13,7 @@ import { beamOf } from '../beam/shared.ts';
 import { dimensionOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { draftOf } from '../draft/shared.ts';
 
 const IDS = { type: 'array', items: S.id } as JsonSchema;
 
@@ -27,13 +28,14 @@ export const selectionDelete = defineCommand<{
   roomIds?: Id[];
   sectionIds?: Id[];
   levelDimIds?: Id[];
+  draftIds?: Id[];
 }>({
   name: 'selection.delete',
   label: 'Smazat vybrané',
   description:
     'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), ' +
     'vybrané otvory ve stěnách (openingIds) a v deskách (slabOpeningIds), místnosti (roomIds), řezy ' +
-    '(sectionIds), výškové kóty v řezech i půdorysu, kóty a popisy skladby v řezu (levelDimIds) a kóty jedním krokem.',
+    '(sectionIds), výškové kóty v řezech i půdorysu, kóty a popisy skladby v řezu (levelDimIds), 2D kresbu (draftIds) a kóty jedním krokem.',
   group: 'Úpravy',
   shortcut: 'Delete',
   params: S.object(
@@ -48,6 +50,7 @@ export const selectionDelete = defineCommand<{
       roomIds: IDS,
       sectionIds: IDS,
       levelDimIds: IDS,
+      draftIds: IDS,
     },
     [],
   ),
@@ -62,6 +65,7 @@ export const selectionDelete = defineCommand<{
     const rooms = p.roomIds ?? [];
     const secs = p.sectionIds ?? [];
     const lds = p.levelDimIds ?? [];
+    const drafts = p.draftIds ?? [];
     if (
       !walls.length &&
       !dims.length &&
@@ -72,7 +76,8 @@ export const selectionDelete = defineCommand<{
       !holes.length &&
       !rooms.length &&
       !secs.length &&
-      !lds.length
+      !lds.length &&
+      !drafts.length
     )
       fail('invalid', 'Nic není vybráno');
     holes.forEach((id) => slabOpeningOf(model, id));
@@ -85,12 +90,13 @@ export const selectionDelete = defineCommand<{
     rooms.forEach((id) => roomOf(model, id));
     secs.forEach((id) => sectionOf(model, id));
     lds.forEach((id) => anyLevelDimOf(model, id));
+    if (drafts.some((id) => draftOf(model, id).locked)) fail('lock-violation', '2D kresba je zamčená');
     const m = deleteOpenings(
       removeSlabOpenings(removeDimensions(removeRooms(model, rooms), dims), holes),
       ops.filter((id) => model.openings[id]),
     );
     const done = deleteElements(m, [...walls, ...slabs, ...roofs, ...beams]);
-    const out = removeLevelDims(done, lds);
+    const out = { ...removeLevelDims(done, lds), drafts: omitIds(done.drafts, drafts) };
     return { model: secs.length ? { ...out, sections: omitIds(out.sections, secs) } : out };
   },
 });

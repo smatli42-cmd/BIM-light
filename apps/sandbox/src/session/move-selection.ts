@@ -16,6 +16,7 @@ export function moveSelectionParams(sel: Selection, model: Model): SelectionIds 
     dimensionIds: sel.dims,
     planLevelDimIds: sel.levelDims.filter((id) => !!model.planLevelDims[id]),
     sectionIds: sel.sections,
+    draftIds: sel.drafts,
   };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v.length)) as SelectionIds;
 }

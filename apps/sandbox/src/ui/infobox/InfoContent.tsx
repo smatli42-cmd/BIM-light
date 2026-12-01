@@ -25,6 +25,8 @@ import { NewLevelDimInfo, SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
 import { NewCompositionTagInfo, SelectedCompositionTagsInfo } from './CompositionTagInfo.tsx';
 import { TempSection } from './TempSection.tsx';
 import { SelectedGroupsInfo } from './GroupInfo.tsx';
+import { DraftSelection, NewDraftInfo } from './DraftInfo.tsx';
+import { DRAFT_TOOLS, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 
 const COMMANDS: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'align', 'trim', 'split'];
@@ -46,6 +48,7 @@ function Selection({ s }: { s: Session }) {
       <SelectedDormerInfo s={s} />
       <SelectedRoofsInfo s={s} />
       <SelectedBeamsInfo s={s} />
+      <DraftSelection s={s} />
       {slabs.length > 0 && <SelectedSlabsInfo key={slabs.map((x) => x.id).join()} s={s} slabs={slabs} />}
       {dims > 0 && (
         <section>
@@ -74,6 +77,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'section',
   'levelDim',
   'compositionTag',
+  ...DRAFT_TOOLS,
 ];
 export const isCreateTool = (id: ToolId) => CREATE_TOOLS.includes(id);
 
@@ -97,6 +101,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'section') return <NewSectionInfo s={s} />;
   if (id === 'levelDim') return <NewLevelDimInfo s={s} />;
   if (id === 'compositionTag') return <NewCompositionTagInfo s={s} />;
+  if (isDraftTool(id)) return <NewDraftInfo s={s} />;
   return (
     <>
       <SelectOptions s={s} />

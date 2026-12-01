@@ -18,6 +18,7 @@ import {
   slabOpeningShaper,
 } from './shapers-other.ts';
 import type { Shaper, Similarity } from './similar.ts';
+import { draftShaper } from './movers-draft.ts';
 import type { CopyMaps, SelectionIds, SelectionKey } from './types.ts';
 
 export const SHAPERS: readonly Shaper[] = [
@@ -32,6 +33,7 @@ export const SHAPERS: readonly Shaper[] = [
   dimensionShaper,
   planLevelDimShaper,
   sectionShaper,
+  draftShaper,
 ];
 
 const idsOf = (sel: SelectionIds, key: SelectionKey): readonly Id[] => [...new Set(sel[key] ?? [])];

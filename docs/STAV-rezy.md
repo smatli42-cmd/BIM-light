@@ -162,7 +162,7 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 
 - **Řez v okně:** styl a měřítko řezu jsou v záhlaví okna řezu (spodní lišta dál patří půdorysu, protože
   nástroje kreslí do půdorysu). Výběr prvků v řezu funguje jako v půdorysu (pokyn uživatele 2026-11-27,
-  staré „klik jen aktivuje okno“ zrušeno); kreslicí nástroje dál pracují s půdorysem okna (Revit dovoluje kreslit i v řezu – přijde s 2D kresbou).
+  staré „klik jen aktivuje okno“ zrušeno); kreslicí nástroje dál pracují s půdorysem okna; 2D kresba se v řezu kreslí a patří řezu (2026-12-01, `docs/STAV-kresba-2d.md`).
   Řez otevřený přes 3D okno nahradí 3D okno půdorysem s řezem na stejném místě (stejně jako podlaží).
 
 - **Nástroj Řez (podle Arditu):** **Potvrzeno uživatelem 2026-11-28.**  výchozí hloubka nového řezu je teď **neomezená** (prázdné pole jako

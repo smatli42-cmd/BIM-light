@@ -1,0 +1,244 @@
+// Kreslení 2D kresby (základ 22), společné pro půdorys i okno řezu: sbírá body s přichycením, u úsečkových
+// kroků bere napsanou délku a úhel (Tab), řetězová čára a šrafa mnohoúhelníkem mají druh úseku (úsečka /
+// tečný oblouk / oblouk bodem, klávesa M). Klik na první bod uzavře, Enter / dvojklik / pravé tlačítko
+// dokončí, Backspace ubere bod, Esc zruší. Model mění jen příkaz draft.create (jako AI).
+import { dist, trackerPoint, type DraftPath, type DraftShape, type Id, type Vec2 } from '@bim-light/core';
+import { draftDefaults } from '../../../session/draft-defaults.ts';
+import type { Session } from '../../../session/session.ts';
+import { clearTyped, editTyped } from '../../../session/ui-state.ts';
+import type { KeyInfo, TrackerField } from '../../types.ts';
+import { endDirection, nextSegment, segmentPath, type Segment } from '../wall-segment.ts';
+import { DRAFT_TOOL_LABEL, type DraftToolKind } from './draft-kinds.ts';
+import { hatchShape, partialShape, pointsNeeded, shapeFromPoints } from './draft-shapes.ts';
+import { draftHint } from './draft-hint.ts';
+
+export interface DraftSnap {
+  readonly point: Vec2;
+  /** Popisek přichycení; null = volný bod. */
+  readonly label: string | null;
+  readonly guides: readonly (readonly [Vec2, Vec2])[];
+}
+
+/** Kde se kreslí: půdorys podlaží, nebo okno řezu (přichytávání a vlastník kresby). */
+export interface DraftHost {
+  readonly s: Session;
+  owner(): { storeyId: Id } | { sectionId: Id };
+  snap(raw: Vec2, from: Vec2 | null, prevDir: number | null, shift: boolean, alt: boolean): DraftSnap;
+  px(n: number): number;
+}
+
+export class DraftEngine {
+  points: Vec2[] = [];
+  private bulges: number[] = [];
+  private dirs: (number | null)[] = [];
+  seg: Segment = 'line';
+  through: Vec2 | null = null;
+  cur: Vec2 | null = null;
+  snapRes: DraftSnap | null = null;
+  private last: { world: Vec2; shift: boolean; alt: boolean } | null = null;
+
+  constructor(
+    private readonly host: DraftHost,
+    readonly kind: DraftToolKind,
+  ) {}
+
+  private get s() {
+    return this.host.s;
+  }
+  get d() {
+    return draftDefaults(this.s);
+  }
+  /** Řetěz bodů (řetězová čára, šrafa mnohoúhelníkem). */
+  get chain(): boolean {
+    return this.kind === 'polyline' || (this.kind === 'hatch' && this.d.hatch === 'polygon');
+  }
+  private get prevDir(): number | null {
+    return this.dirs[this.dirs.length - 1] ?? null;
+  }
+  /** Krok, ve kterém se píše délka a úhel od posledního bodu. */
+  private get lineStep(): boolean {
+    if (!this.points.length) return false;
+    if (this.chain) return this.seg === 'line';
+    const c = this.kind === 'circle' && this.d.circle === 'center';
+    const a = this.kind === 'arc' && this.d.arc === 'center' && this.points.length === 1;
+    return this.kind === 'line' || c || a;
+  }
+
+  move(world: Vec2, shift: boolean, alt: boolean) {
+    this.last = { world, shift, alt };
+    const from = this.points[this.points.length - 1] ?? null;
+    const r = this.host.snap(world, this.seg === 'line' ? from : null, this.prevDir, shift, alt);
+    this.snapRes = r;
+    let p = r.point;
+    if (from && this.lineStep) {
+      const t = this.s.typed;
+      const tr = trackerPoint(from, p, this.prevDir, { length: t.len, angle: t.ang });
+      p = tr.point;
+      if (tr.typed) this.snapRes = { ...r, label: null, guides: [] };
+    }
+    const first = this.points[0];
+    if (this.chain && first && this.points.length >= 2 && dist(p, first) < this.host.px(10)) p = first;
+    this.cur = p;
+  }
+
+  private remove() {
+    if (this.last) this.move(this.last.world, this.last.shift, this.last.alt);
+  }
+
+  /** Úsek řetězu z posledního bodu do `q` podle druhu úseku. */
+  private chainSeg(q: Vec2) {
+    const a = this.points[this.points.length - 1] as Vec2;
+    return segmentPath(this.seg, a, q, this.prevDir, this.through);
+  }
+
+  down(world: Vec2, button: number, shift: boolean, alt: boolean) {
+    if (button === 2) return void this.finish();
+    if (button !== 0) return;
+    this.move(world, shift, alt);
+    const q = this.cur;
+    if (!q) return;
+    if (!this.chain) return this.addFixed(q);
+    if (!this.points.length) {
+      this.points = [q];
+      clearTyped(this.s.typed);
+      return;
+    }
+    if (this.seg === 'arc' && !this.through) return void (this.through = q);
+    const first = this.points[0] as Vec2;
+    if (this.points.length >= 2 && dist(q, first) < 0.5) return this.addSegment(q, true);
+    this.addSegment(q, false);
+  }
+
+  private addFixed(q: Vec2) {
+    this.points.push(q);
+    clearTyped(this.s.typed);
+    if (this.points.length < pointsNeeded(this.kind, this.d)) return;
+    const shape = shapeFromPoints(this.kind, this.d, this.points);
+    this.points = [];
+    if (shape) this.create(shape);
+  }
+
+  private addSegment(q: Vec2, closing: boolean) {
+    const path = this.chainSeg(q);
+    if (dist(path.start, path.end) < 1) return;
+    this.bulges.push(path.kind === 'arc' ? path.bulge : 0);
+    this.dirs.push(endDirection(path));
+    this.through = null;
+    clearTyped(this.s.typed);
+    if (closing) return this.finish(true);
+    this.points.push(q);
+  }
+
+  /** Dokončí řetěz (Enter, dvojklik, pravé tlačítko); šrafa se vždy uzavře. */
+  finish(close = false) {
+    if (!this.chain || !this.points.length) return this.reset();
+    const hatch = this.kind === 'hatch';
+    const closed = close || hatch;
+    const n = this.points.length;
+    if (closed && !close) this.bulges.push(0);
+    const path: DraftPath = { points: this.points, bulges: this.bulges.slice(0, closed ? n : n - 1), closed };
+    const ok = closed ? n >= 3 || (n >= 2 && this.bulges.some((b) => b !== 0)) : n >= 2;
+    if (ok) this.create(hatch ? hatchShape(path, this.d) : { kind: 'polyline', path });
+    this.reset();
+  }
+
+  private reset() {
+    this.points = [];
+    this.bulges = [];
+    this.dirs = [];
+    this.through = null;
+    this.seg = 'line';
+    clearTyped(this.s.typed);
+  }
+
+  params(shape: DraftShape) {
+    const d = this.d;
+    return { ...this.host.owner(), shape, pen: d.pen, lineType: d.lineType, color: d.color };
+  }
+
+  private create(shape: DraftShape) {
+    const r = this.s.run('draft.create', this.params(shape));
+    if (r.ok) this.s.toast(`${DRAFT_TOOL_LABEL[this.kind]} nakreslena.`);
+  }
+
+  /** Tvar náhledu: hotové body + bod pod kurzorem. */
+  previewShape(): DraftShape | null {
+    const q = this.cur;
+    if (!q || !this.points.length) return null;
+    if (!this.chain) return partialShape(this.kind, this.d, [...this.points, q]);
+    const path = this.chainSeg(q);
+    const pts = [...this.points, q];
+    const bulges = [...this.bulges, path.kind === 'arc' ? path.bulge : 0];
+    if (pts.length < 2 || dist(path.start, path.end) < 1) return null;
+    if (this.kind === 'polyline') return { kind: 'polyline', path: { points: pts, bulges, closed: false } };
+    if (pts.length < 3) return { kind: 'line', a: pts[0] as Vec2, b: q };
+    return hatchShape({ points: pts, bulges: [...bulges, 0], closed: true }, this.d);
+  }
+
+  setSegment(seg: Segment) {
+    this.seg = seg === 'tangent' && this.prevDir === null ? 'line' : seg;
+    this.through = null;
+    this.remove();
+    this.s.changed();
+  }
+
+  /** Plovoucí nabídka druhu úseku (řetěz po prvním kliku). */
+  menu(): { at: Vec2; seg: Segment; tangentOk: boolean } | null {
+    const at = this.points[this.points.length - 1];
+    return this.chain && at ? { at, seg: this.seg, tangentOk: this.prevDir !== null } : null;
+  }
+
+  key(k: KeyInfo): boolean {
+    if (!this.points.length) return false;
+    const t = this.s.typed;
+    if (this.chain && k.key.toLowerCase() === 'm' && !k.ctrl)
+      return (this.setSegment(nextSegment(this.seg, this.prevDir !== null)), true);
+    if (k.key === 'Enter' && this.chain) return (this.finish(), true);
+    if (k.key === 'Enter' && this.cur) return (this.down(this.cur, 0, false, true), true);
+    if (k.key === 'Backspace' && t[t.field] === '') return (this.back(), true);
+    if (this.lineStep && editTyped(t, k.key, true)) return (this.remove(), true);
+    return false;
+  }
+
+  private back() {
+    if (this.through) this.through = null;
+    else if (this.chain && this.points.length > 1) {
+      this.points.pop();
+      this.bulges.pop();
+      this.dirs.pop();
+    } else this.reset();
+  }
+
+  escape(): boolean {
+    if (!this.points.length) return false;
+    if (this.through) this.through = null;
+    else this.reset();
+    return true;
+  }
+
+  hint(): string {
+    return draftHint(this.kind, this.d, this.points.length, this.seg, !!this.through);
+  }
+
+  tracker(): TrackerField[] | null {
+    const a = this.points[this.points.length - 1];
+    const q = this.cur;
+    if (!a || !q || !this.lineStep) return null;
+    const t = this.s.typed;
+    const len = Math.round(dist(a, q));
+    const deg = Math.round(((Math.atan2(q.y - a.y, q.x - a.x) * 180) / Math.PI) * 10) / 10;
+    const round = !this.chain && this.kind !== 'line';
+    return [
+      {
+        label: round ? 'Poloměr' : 'Délka',
+        value: t.len !== '' ? `${t.len}▏` : String(len),
+        active: t.field === 'len',
+      },
+      {
+        label: 'Úhel',
+        value: t.ang !== '' ? `${t.ang}▏` : `${String(deg).replace('.', ',')}°`,
+        active: t.field === 'ang',
+      },
+    ];
+  }
+}

@@ -8,6 +8,7 @@ import { beamExtendHit } from '../commands/beam/extend.ts';
 import { wallExtendHit, wallTrimPlan } from '../commands/wall/extend-trim.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
+import { draftExtendTarget, draftTrimPlan } from '../commands/draft/extend-trim.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const pt = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
@@ -32,12 +33,14 @@ export const elementExtendTarget = defineQuery<
     ['elementId'],
   ),
   run(m, p) {
-    const el = element(m, p.elementId);
     const pick = { ...(p.end && { end: p.end }), ...(p.point && { point: p.point }) };
-    const hit =
-      el.category === 'wall'
+    const draft = m.drafts[p.elementId];
+    const el = draft ? null : element(m, p.elementId);
+    const hit = draft
+      ? draftExtendTarget(m, draft, pick, p.boundaryIds)
+      : el?.category === 'wall'
         ? wallExtendHit(m, el, pick, p.boundaryIds)
-        : el.category === 'beam'
+        : el?.category === 'beam'
           ? beamExtendHit(m, el, pick, p.boundaryIds)
           : null;
     return hit && { end: hit.end, targetId: hit.targetId, point: pt(hit.point), distance: r1(hit.distance) };
@@ -55,6 +58,11 @@ export const elementTrimTarget = defineQuery<{ elementId: Id; point: Vec2; bound
   group: 'Úpravy',
   params: S.object({ elementId: S.id, point: S.point, boundaryIds: IDS }, ['elementId', 'point']),
   run(m, p) {
+    const draft = m.drafts[p.elementId];
+    if (draft) {
+      const t = draftTrimPlan(m, draft, p.point, p.boundaryIds);
+      return { mode: t.mode, cuts: [], pieces: t.mode === 'none' ? [] : t.pieces };
+    }
     const el = element(m, p.elementId);
     if (el.category !== 'wall') return { mode: 'none', cuts: [] };
     const plan = wallTrimPlan(m, el, p.point, p.boundaryIds);

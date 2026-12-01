@@ -5,6 +5,7 @@ import type { SnapKind } from '../rules/cross-rules.ts';
 import type { WallFace } from '../wall/types.ts';
 import type { SnapOutline } from './outline-snap.ts';
 import type { SnapTrace } from './trace-snap.ts';
+import type { SnapDraft } from './draft-snap.ts';
 
 /**
  * Druh kandidáta; „kolmo“ je líc, na který se z výchozího bodu dopadá kolmo, „tečna“ je bod oblouku,
@@ -56,6 +57,8 @@ export interface SnapOptions {
   readonly guidePoints?: readonly Vec2[];
   /** Odkaz trasování: prvky jiného podlaží, ke kterým se přichytává (trace-snap.ts); chybí = bez odkazu. */
   readonly trace?: SnapTrace | null;
+  /** 2D kresba (základ 22): čáry, oblouky a šrafy, ke kterým se přichytává. */
+  readonly drafts?: readonly SnapDraft[];
 }
 
 export interface SnapInfo {

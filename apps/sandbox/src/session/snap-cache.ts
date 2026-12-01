@@ -1,12 +1,14 @@
 // Mezipaměť pro přichytávání (výkon při pohybu myši): geometrie stěn a obrysy desek a otvorů podlaží,
-// přepočítá se jen po změně modelu, podlaží nebo vyloučených prvků. S trasováním i prvky odkazu (jiné podlaží).
+// i 2D kresba; přepočítá se jen po změně modelu, podlaží nebo vyloučených prvků. S trasováním i prvky odkazu (jiné podlaží).
 import {
   snapGeometry,
+  snapDrafts,
   snapOutlines,
   snapTrace,
   type SnapTrace,
   type Id,
   type Model,
+  type SnapDraft,
   type SnapOutline,
   type WallGeometry,
 } from '@bim-light/core';
@@ -14,7 +16,12 @@ import {
 export interface SnapData {
   readonly geoms: WallGeometry[];
   /** Volby pro resolveSnap: obrysy desek, střech a trámů podlaží a odkaz trasování (null = bez odkazu). */
-  readonly options: { readonly outlines: SnapOutline[]; readonly trace: SnapTrace | null };
+  readonly options: {
+    readonly outlines: SnapOutline[];
+    readonly trace: SnapTrace | null;
+    /** 2D kresba podlaží (základ 22). */
+    readonly drafts: SnapDraft[];
+  };
 }
 
 export class SnapCache {
@@ -28,6 +35,7 @@ export class SnapCache {
         options: {
           outlines: snapOutlines(model, storeyId, exclude),
           trace: traceId ? snapTrace(model, traceId) : null,
+          drafts: snapDrafts(model, { kind: 'storey', storeyId }, exclude),
         },
       };
       this.last = { model, key, data };

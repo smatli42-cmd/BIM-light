@@ -1,0 +1,78 @@
+// 2D kresba (základ 22: jedno společné jádro, čáry nejsou BIM prvky). Vzor Archicad (Čára, Oblouk / Kružnice,
+// Křivka, Šrafa) a Revit (Detail Lines, Filled Region). Položka kresby patří podlaží (půdorys) nebo řezu
+// (Revit: detailní čáry jsou vázané na pohled) a má skupinu anotací se zámkem (základ 28). Tloušťka jen číslem
+// pera (základ 32), konečný vzhled určí funkce grafiky (základ 11). Souřadnice v mm: v půdorysu x, y modelu,
+// v řezu u (po výkrese) a z (výška nad ±0,000).
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { LineType } from '../style/types.ts';
+
+/** Komu kresba patří: podlaží (půdorys), nebo řez / pohled (kreslí se jen v něm). */
+export type DraftOwner =
+  { readonly kind: 'storey'; readonly storeyId: Id } | { readonly kind: 'section'; readonly sectionId: Id };
+
+/**
+ * Lomená čára s obloukovými úseky (AutoCAD / IFC IfcIndexedPolyCurve): úsek i jde z bodu i do bodu i + 1
+ * (u uzavřené i z posledního do prvního); `bulges[i]` = tan(středový úhel / 4), 0 = rovný úsek.
+ */
+export interface DraftPath {
+  readonly points: readonly Vec2[];
+  readonly bulges: readonly number[];
+  readonly closed: boolean;
+}
+
+/** Tvar položky kresby. Obdélník = uzavřená lomená čára (Rozhodl Code 2). */
+export type DraftShape =
+  | { readonly kind: 'line'; readonly a: Vec2; readonly b: Vec2 }
+  | { readonly kind: 'polyline'; readonly path: DraftPath }
+  /** Oblouk proti směru hodin od `start` do `end` (úhly v radiánech). */
+  | {
+      readonly kind: 'arc';
+      readonly center: Vec2;
+      readonly radius: number;
+      readonly start: number;
+      readonly end: number;
+    }
+  | { readonly kind: 'circle'; readonly center: Vec2; readonly radius: number }
+  /** Šrafa (Archicad Šrafa, Revit Filled Region): obrys a ostrůvky (otvory) jako uzavřené lomené čáry. */
+  | {
+      readonly kind: 'hatch';
+      readonly boundary: DraftPath;
+      readonly holes: readonly DraftPath[];
+      /** Šrafa z knihovny (základ 34); null = jen výplň. */
+      readonly hatchId: string | null;
+      /** Pero čar šrafy. */
+      readonly hatchPen: number;
+      /** Barva výplně pod šrafou; null = bez výplně. */
+      readonly fillColor: string | null;
+      /** Kreslit obrys (perem a typem čáry položky); false = jen šrafa. */
+      readonly outline: boolean;
+    };
+
+export type DraftKind = DraftShape['kind'];
+export const DRAFT_KINDS: readonly DraftKind[] = ['line', 'polyline', 'arc', 'circle', 'hatch'];
+
+export const DRAFT_KIND_NAMES: Readonly<Record<DraftKind, string>> = {
+  line: 'Čára',
+  polyline: 'Řetězová čára',
+  arc: 'Oblouk',
+  circle: 'Kružnice',
+  hatch: 'Šrafa',
+};
+
+/** Položka 2D kresby (IFC IfcAnnotation). */
+export interface DraftItem {
+  readonly id: Id;
+  readonly owner: DraftOwner;
+  readonly shape: DraftShape;
+  /** Číslo pera čáry (základ 32). */
+  readonly pen: number;
+  readonly lineType: LineType;
+  /** Vlastní barva čáry; null = barva z grafiky (kategorie Kresba 2D). */
+  readonly color: string | null;
+  readonly annotationLayerId: Id;
+  readonly locked: boolean;
+}
+
+/** Výchozí vlastnosti nové kresby (Archicad: pero 1, plná čára). */
+export const DRAFT_DEFAULTS = { pen: 1, lineType: 'solid' as LineType, hatchPen: 1 } as const;

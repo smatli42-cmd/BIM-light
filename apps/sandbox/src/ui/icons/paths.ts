@@ -120,6 +120,15 @@ const OWN_ICONS = {
   cube: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'],
   section: ['M12 3v18', 'M12 4h6', 'M15.5 2l2.5 2-2.5 2', 'M12 20h6', 'M15.5 18l2.5 2-2.5 2', 'M4 9h5v6H4z'],
   'level-dim': ['M4 14h16', 'M12 14l-4-4h8z', 'M8 6h8'],
+  // 2D kresba (základ 22): čára, lomená čára, oblouk se středem (šrafa = ikona „hatch“) – jak vypadají ve výkresu.
+  'draft-line': ['M4 18L20 6'],
+  'draft-polyline': ['M3 18l5-9 6 6 7-10'],
+  'draft-arc': ['M4 19A15 15 0 0 1 19 4', 'M4 19h.01'],
+  // Metody 2D kresby (info box D): oblouk třemi body / středem, kružnice středem / třemi body.
+  'arc-3pt': ['M4 18A10 10 0 0 1 20 10', 'c:4,18,1.2', 'c:10.4,10.6,1.2', 'c:20,10,1.2'],
+  'arc-center': ['M18 18A12 12 0 0 0 6 6', 'M6 18h12', 'c:6,18,1.2'],
+  'circle-center': ['c:12,12,8', 'M12 12h8', 'c:12,12,1.2'],
+  'circle-3pt': ['c:12,12,8', 'c:4,12,1.2', 'c:12,4,1.2', 'c:20,12,1.2'],
   'comp-tag': ['M4 18h6', 'M4 15h6', 'M4 12h6', 'M10 15l6-6', 'M16 9h4', 'M16 6h4'],
   'section-straight': ['M4 12h16', 'M4 8v8', 'M20 8v8'],
   'section-jogged': ['M3 8h8v8h10', 'M3 5v6', 'M21 13v6'],

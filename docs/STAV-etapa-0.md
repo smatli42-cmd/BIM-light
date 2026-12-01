@@ -262,8 +262,8 @@ Krok 3:
 - **Kopie** napojí konce, které padnou na volný konec jiné stěny (roh). Zrcadlení přehodí stranu tloušťky.
 - **Pole:** počet včetně originálu (výchozí 3); lineární = rozteč, radiální = úhel mezi kopiemi.
 - **Otočit kopii:** volba v panelu nebo Ctrl při posledním kliku. **Ctrl+D** = do schránky a hned vkládat.
-- **„Vybrat čáru → stěna“** = nástroj Stěna z čáry (V): klik na líc vytvoří stěnu po něm. Až budou 2D čáry
-  (základ 22), bude brát i je.
+- **„Vybrat čáru → stěna“** = nástroj Stěna z čáry (V): klik na líc vytvoří stěnu po něm; od 2026-12-01 bere
+  i úsek 2D čáry (základ 22, `docs/STAV-kresba-2d.md`).
 - **Odmítnutá změna kvůli zámku:** hláška s tlačítkem „Odemknout kótu“, bránící kóty červeně.
 - **Osa** je kandidát přichycení s nejnižší prioritou (sama jen tam, kde v dosahu nic jiného není).
 - Prohlížečové testy ovládají sandbox přes `window.__bim` (čtení modelu, mm → px, příprava scény příkazy).

@@ -36,6 +36,13 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'levelDim', icon: 'level-dim', command: 'levelDim.create' },
     { tool: 'compositionTag', icon: 'comp-tag', command: 'compositionTag.create' },
   ],
+  // 2D kresba (základ 22, Archicad Čára, Oblouk / Kružnice, Křivka, Šrafa): Obdélník patří k řetězové čáře.
+  [
+    { tool: 'draftLine', icon: 'draft-line', label: 'Čára' },
+    { tool: 'draftPolyline', icon: 'draft-polyline', label: 'Řetězová čára', also: ['draftRect'] },
+    { tool: 'draftArc', icon: 'draft-arc', label: 'Oblouk / kružnice', also: ['draftCircle'] },
+    { tool: 'draftHatch', icon: 'hatch', label: 'Šrafa' },
+  ],
 ];
 
 /** Úpravy výběru v liště příkazů nahoře (koncepce rozhraní, část 2 B). */

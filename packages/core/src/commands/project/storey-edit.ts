@@ -83,7 +83,11 @@ export function storeyDependents(model: Model, storeyId: Id): { elements: number
   ).length;
   elements += Object.values(model.rooms).filter((r) => r.storeyId === storeyId).length;
   elements += Object.values(model.electroElements).filter((e) => e.storeyId === storeyId).length;
-  const dimensions = Object.values(model.dimensions).filter((d) => d.storeyId === storeyId).length;
+  // Kóty a 2D kresba podlaží (anotace podlaží, základ 28).
+  const dimensions =
+    Object.values(model.dimensions).filter((d) => d.storeyId === storeyId).length +
+    Object.values(model.drafts).filter((d) => d.owner.kind === 'storey' && d.owner.storeyId === storeyId)
+      .length;
   return { elements, dimensions };
 }
 

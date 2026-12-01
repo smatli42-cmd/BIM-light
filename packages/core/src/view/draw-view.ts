@@ -36,6 +36,7 @@ import { drawRooms } from '../room/draw-view.ts';
 import { drawTileJoints } from '../covering/draw-joints.ts';
 import { drawSectionMarks } from '../section/mark.ts';
 import { drawPlanLevels } from '../level-dim/plan.ts';
+import { drawDrafts } from '../drafting/draw.ts';
 import { drawElectro } from '../electro/draw-view.ts';
 import { viewDimensionSettings } from '../style/dimension-settings.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
@@ -169,7 +170,10 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
   }
   out.push(...drawTags(model, view));
   out.push(...drawSectionMarks(model, view));
-  out.push(...drawPlanLevels(model, view));
+  out.push(
+    ...drawPlanLevels(model, view),
+    ...drawDrafts(model, view, { kind: 'storey', storeyId: view.storeyId }),
+  );
   // Skrytí v pohledu a dočasné skrytí / izolace (Revit Skrýt v pohledu, HH / HI): jen kresba – napojení
   // a ořezy se počítaly z celého modelu.
   const filtered = view.temporary || view.hiddenElements?.length || hasExcluded(model);

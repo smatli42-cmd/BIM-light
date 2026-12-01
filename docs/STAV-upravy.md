@@ -64,8 +64,8 @@ Vyčleněno ze `docs/STAV.md` (oblast úprav, 2026-11-29). Pravidla chování js
 
 ## Otevřené
 
-- **Čáry 2D kresby** (základ 22) v modelu zatím nejsou – až vzniknou, přidat je mezi hranice i prvky, které
-  jde prodloužit a oříznout (`trim/boundaries.ts`).
+- **Čáry 2D kresby** (základ 22): hotovo 2026-12-01 – jsou hranicí i prvkem, který jde prodloužit a oříznout
+  (`commands/draft/extend-trim.ts`, `docs/STAV-kresba-2d.md` Rozhodl Code 7); stěna se k 2D čáře neprodlužuje.
 - Oříznout trám v půdorysu (řez na líci trámu na straně zbylé části – zakončení „k prvku“ dnes volí nejbližší
   líc od konce osy).
 - Volitelně: výběr hranic (standardní režim AutoCADu), oříznutí tažením přes více prvků (fence), prodloužení

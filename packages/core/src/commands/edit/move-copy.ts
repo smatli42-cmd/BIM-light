@@ -19,7 +19,7 @@ export const SELECTION_PROPS: Record<string, JsonSchema> = Object.fromEntries(
 
 export const SELECTION_HELP =
   'Výběr: wallIds, openingIds (otvory ve stěnách), slabIds, roofIds, beamIds, slabOpeningIds, roomIds, ' +
-  'electroIds, dimensionIds, planLevelDimIds, sectionIds.';
+  'electroIds, dimensionIds, planLevelDimIds, sectionIds, draftIds (2D kresba).';
 
 export type VectorIn = { x: number; y: number; z?: number };
 export const vec3 = (v: VectorIn): Vec3 => ({ x: v.x, y: v.y, z: v.z ?? 0 });

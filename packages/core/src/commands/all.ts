@@ -104,6 +104,7 @@ import { VIEW3D_COMMANDS } from './view-3d/all.ts';
 import { SECTION_COMMANDS } from './section/all.ts';
 import { ELECTRO_COMMANDS } from './electro/all.ts';
 import { PROJECT_COMMANDS } from './project/all.ts';
+import { DRAFT_COMMANDS } from './draft/draft.ts';
 
 export const CORE_COMMANDS = [
   ...PROJECT_COMMANDS,
@@ -160,6 +161,7 @@ export const CORE_COMMANDS = [
   ...SECTION_COMMANDS,
   ...ELECTRO_COMMANDS,
   ...WINDOW_COMMANDS,
+  ...DRAFT_COMMANDS,
   openingCreate,
   openingMove,
   openingUpdate,

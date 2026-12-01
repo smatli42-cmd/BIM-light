@@ -1,0 +1,96 @@
+// Kresba 2D kresby jako primitiva s číslem pera (základy 11, 22, 32). Pero, typ čáry a barva položky jsou
+// její vlastní výchozí grafika (patro 1 nad kategorií „Kresba 2D“) – styl, pravidla a přepisy pohledu je
+// mohou změnit (Rozhodl Code 4). Viditelnost podle skupiny anotací (základ 28).
+import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import { libraryHatch, NO_HATCH } from '../hatch/registry.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { annotationFacts } from '../section/facts.ts';
+import { resolveGraphics } from '../style/graphics.ts';
+import type { GraphicEffect, ResolvedEffect } from '../style/types.ts';
+import { layerState } from '../view/effective.ts';
+import type { GraphicView } from '../view/types.ts';
+import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
+import { keyholePolygon, pathPoints, segmentsPoints, shapeSegments } from './path.ts';
+import type { DraftItem, DraftOwner } from './types.ts';
+
+export const DRAFT_CATEGORY = 'drawing-2d' as const;
+
+/** Patří položka tomuto vlastníkovi (podlaží půdorysu / řez)? */
+export const ownedBy = (d: DraftItem, owner: DraftOwner): boolean =>
+  d.owner.kind === owner.kind &&
+  (d.owner.kind === 'storey'
+    ? d.owner.storeyId === (owner as { storeyId: Id }).storeyId
+    : d.owner.sectionId === (owner as { sectionId: Id }).sectionId);
+
+/** Položky vlastníka viditelné v pohledu (skupina anotací zapnutá). */
+export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner): DraftItem[] {
+  return Object.values(model.drafts ?? {}).filter(
+    (d) => ownedBy(d, owner) && layerState(model.display, view, d.annotationLayerId).visible,
+  );
+}
+
+/** Grafika položky: kategorie Kresba 2D, nad ní vlastní pero / typ / barva položky. */
+export function draftGraphics(model: Model, view: GraphicView, d: DraftItem): ResolvedEffect {
+  const own: GraphicEffect = {
+    projectionPen: d.pen,
+    lineType: d.lineType,
+    ...(d.color ? { lineColor: d.color } : {}),
+  };
+  const facts = {
+    ...annotationFacts(d.id, DRAFT_CATEGORY),
+    ownDefault: own,
+    ownDefaultSource: 'vlastnost čáry',
+  };
+  return resolveGraphics(model.display, view, facts).effect;
+}
+
+const strokeOf = (g: ResolvedEffect): Stroke => ({
+  pen: g.projectionPen,
+  color: g.lineColor,
+  lineType: g.lineType,
+});
+
+/** Primitiva jedné položky. */
+export function drawDraft(model: Model, d: DraftItem, g: ResolvedEffect): Primitive[] {
+  const source = { elementId: d.id, role: 'kresba 2D' };
+  const s = d.shape;
+  if (s.kind !== 'hatch') {
+    const closed = s.kind === 'circle' || (s.kind === 'polyline' && s.path.closed);
+    const pts = segmentsPoints(shapeSegments(s));
+    if (closed && pts.length > 2) pts.pop();
+    return [{ kind: 'line', points: pts, closed, stroke: strokeOf(g), source }];
+  }
+  const out: Primitive[] = [];
+  const hatch =
+    model.display.hatches[s.hatchId ?? NO_HATCH] ??
+    libraryHatch(s.hatchId ?? NO_HATCH) ??
+    libraryHatch(NO_HATCH);
+  if (hatch)
+    out.push({
+      kind: 'hatch',
+      polygon: keyholePolygon(s.boundary, s.holes),
+      hatch,
+      pen: s.hatchPen,
+      lineColor: d.color ?? g.lineColor,
+      fillColor: s.fillColor,
+      origin: HATCH_ORIGIN,
+      source: { ...source, role: 'šrafa' },
+    });
+  if (s.outline)
+    for (const p of [s.boundary, ...s.holes])
+      out.push({ kind: 'line', points: pathPoints(p), closed: true, stroke: strokeOf(g), source });
+  return out;
+}
+
+/** Kresba 2D vlastníka v pohledu; šrafy pod čarami (Archicad: pořadí zobrazení šrafy pod čarami). */
+export function drawDrafts(model: Model, view: GraphicView, owner: DraftOwner): Primitive[] {
+  const items = visibleDrafts(model, view, owner);
+  const order = (d: DraftItem) => (d.shape.kind === 'hatch' ? 0 : 1);
+  return [...items]
+    .sort((a, b) => order(a) - order(b))
+    .flatMap((d) => {
+      const g = draftGraphics(model, view, d);
+      return g.visible ? drawDraft(model, d, g) : [];
+    });
+}

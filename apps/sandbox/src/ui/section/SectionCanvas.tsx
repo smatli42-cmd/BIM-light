@@ -15,6 +15,7 @@ import { activate } from '../../session/windows.ts';
 import { SectionInput } from './section-input.ts';
 import { cardTimer, type CardState } from './section-card.ts';
 import type { SectionTracker } from './section-grips.ts';
+import { DRAFT_TOOLS } from '../../interaction/tools/draft/draft-kinds.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 
 function pointsOf(d: Drawing): Vec2[] {
@@ -117,6 +118,7 @@ const DRAW_TOOLS: readonly string[] = [
   'move',
   'copy',
   'array',
+  ...DRAFT_TOOLS,
 ];
 
 /** Vykreslí řez do plátna; při prvním kreslení přiblíží na celou kresbu. */

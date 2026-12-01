@@ -119,6 +119,11 @@ export const sectionDelete = defineCommand<{ sectionId: Id }>({
         compositionTags: Object.fromEntries(
           Object.entries(m.compositionTags).filter(([, t]) => t.sectionId !== p.sectionId),
         ),
+        drafts: Object.fromEntries(
+          Object.entries(m.drafts).filter(
+            ([, d]) => d.owner.kind !== 'section' || d.owner.sectionId !== p.sectionId,
+          ),
+        ),
       },
     };
   },

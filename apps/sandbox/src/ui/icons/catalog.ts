@@ -41,6 +41,9 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   angle: ['prvky', 'Paleta C – Úhel'],
   'level-dim': ['prvky', 'Paleta C – Výšková kóta'],
   'comp-tag': ['prvky', 'Paleta C – Popis skladby'],
+  'draft-line': ['prvky', 'Paleta C – Čára (2D kresba)'],
+  'draft-polyline': ['prvky', 'Paleta C – Řetězová čára (2D kresba)'],
+  'draft-arc': ['prvky', 'Paleta C – Oblouk / kružnice (2D kresba)'],
   bulb: ['prvky', 'Karta elektro prvku; 3D Zobrazit skryté'],
   // Metody a tvary (info box D, plovoucí nabídka I)
   'select-box': ['metody', UNUSED],
@@ -68,6 +71,10 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'roof-shed': ['metody', 'Tvar střechy – pultová'],
   'section-straight': ['metody', 'Řez – rovný'],
   'section-jogged': ['metody', 'Řez – zalomený'],
+  'arc-3pt': ['metody', 'Oblouk (2D) – třemi body'],
+  'arc-center': ['metody', 'Oblouk (2D) – středem a poloměrem'],
+  'circle-center': ['metody', 'Kružnice (2D) – středem a poloměrem'],
+  'circle-3pt': ['metody', 'Kružnice (2D) – třemi body'],
   // Úpravy (lišta příkazů B, paleta u uzlu I)
   select: ['upravy', 'Paleta C – Výběr'],
   move: ['upravy', 'Lišta B – Přesunout'],
@@ -128,7 +135,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'hide-element': ['zobrazeni', '3D – skrýt prvek'],
   eye: ['zobrazeni', UNUSED],
   'cut-plane': ['zobrazeni', UNUSED],
-  hatch: ['zobrazeni', UNUSED],
+  hatch: ['prvky', 'Paleta C – Šrafa (2D kresba)'],
   detail: ['zobrazeni', UNUSED],
   annotation: ['zobrazeni', UNUSED],
   // Aplikace a soubor (lišta A)

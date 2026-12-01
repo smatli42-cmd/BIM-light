@@ -1,11 +1,13 @@
 // Prodloužit (Shift+E) a Oříznout (Shift+T) – pravidla-interakce: Prodloužit a oříznout [R, 2026-11-29].
-// Rychlý režim jako AutoCAD: hranice = všechny viditelné stěny (a trámy) podlaží, bez výběru hranic.
+// Rychlý režim jako AutoCAD: hranice = všechny viditelné stěny (a trámy, 2D kresba) podlaží, bez výběru hranic.
+// Upravit jde i 2D čára, oblouk, kružnice a řetězová čára (základ 22).
 // Najetí na prvek ukáže výsledek (náhled modelu z jádra), klik ho provede, klikání pokračuje, Esc končí.
 // Shift při najetí / kliknutí přepne Prodloužit ↔ Oříznout. Logika je celá v jádře (element.extend / trim).
 import { selectableWallGeometry, wallsAt, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../../types.ts';
 import { beamUnder } from '../select/beam-modes.ts';
+import { draftUnder } from '../select/draft-modes.ts';
 
 export type ExtendTrimMode = 'extend' | 'trimElement';
 
@@ -16,10 +18,10 @@ const COMMAND: Readonly<Record<ExtendTrimMode, string>> = {
 
 const HINT: Readonly<Record<ExtendTrimMode, string>> = {
   extend:
-    'Prodloužit: klikni na stěnu nebo trám u konce, který se má prodloužit k nejbližšímu prvku. ' +
+    'Prodloužit: klikni na stěnu, trám nebo 2D čáru u konce, který se má prodloužit k nejbližšímu prvku. ' +
     'Shift = Oříznout, Esc končí.',
   trimElement:
-    'Oříznout: klikni na část stěny, která se má odstranit (k nejbližším protínajícím stěnám). ' +
+    'Oříznout: klikni na část stěny nebo 2D čáry, která se má odstranit (k nejbližším protínajícím prvkům). ' +
     'Shift = Prodloužit, Esc končí.',
 };
 
@@ -51,7 +53,7 @@ export class ExtendTrimTool implements Tool {
   /** Stěna nebo trám pod kurzorem. */
   private under(p: PointerInfo): Id | null {
     const walls = wallsAt(selectableWallGeometry(this.s.model, this.s.view), p.world, this.s.viewport.px(6));
-    return walls[0] ?? beamUnder(this.s, p);
+    return walls[0] ?? beamUnder(this.s, p) ?? draftUnder(this.s, p);
   }
 
   /** Hranice = viditelné stěny pohledu a trámy podlaží. */
@@ -60,7 +62,10 @@ export class ExtendTrimTool implements Tool {
     const beams = Object.values(this.s.model.elements)
       .filter((e) => e.category === 'beam' && e.storeyId === this.s.storeyId)
       .map((e) => e.id);
-    return [...walls, ...beams];
+    const drafts = Object.values(this.s.model.drafts)
+      .filter((d) => d.owner.kind === 'storey' && d.owner.storeyId === this.s.storeyId)
+      .map((d) => d.id);
+    return [...walls, ...beams, ...drafts];
   }
 
   private params(id: Id, at: Vec2) {

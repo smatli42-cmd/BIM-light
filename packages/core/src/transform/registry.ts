@@ -9,6 +9,7 @@ import { roofMover, slabMover, wallMover } from './movers-build.ts';
 import { beamMover } from './movers-beam.ts';
 import { electroMover, openingMover, roomMover, slabOpeningMover } from './movers-hosted.ts';
 import { dimensionMover, planLevelDimMover, sectionMover } from './movers-annot.ts';
+import { draftMover } from './movers-draft.ts';
 import type { CopyMaps, Mover, SelectionIds, SelectionKey, Vec3 } from './types.ts';
 
 export const MOVERS: readonly Mover[] = [
@@ -23,6 +24,7 @@ export const MOVERS: readonly Mover[] = [
   dimensionMover,
   planLevelDimMover,
   sectionMover,
+  draftMover,
 ];
 
 const idsOf = (sel: SelectionIds, key: SelectionKey): readonly Id[] => [...new Set(sel[key] ?? [])];

@@ -26,6 +26,8 @@ import { SectionTransform } from './section-transform.ts';
 import { SectionStoreyLevel } from './section-storey-level.ts';
 import { joinEscape, joinInSection } from '../../interaction/join.ts';
 import type { Session } from '../../session/session.ts';
+import { SectionDraft } from './section-draft.ts';
+import { sectionShortcut } from './section-tool-key.ts';
 
 /** Přichycení k hraně / úrovni (px); klik do plochy prvku vezme jeho bližší hranu. */
 const SNAP_PX = 12;
@@ -60,6 +62,7 @@ export class SectionInput {
   readonly transform: SectionTransform;
   /** Tažení a přejmenování úrovní podlaží (section-storey-level.ts). */
   readonly levels: SectionStoreyLevel;
+  readonly drafts: SectionDraft; // 2D kresba řezu (section-draft.ts)
 
   constructor(
     private readonly s: Session,
@@ -73,6 +76,7 @@ export class SectionInput {
     this.beam = new SectionBeam(s, sectionId, v);
     this.transform = new SectionTransform(s, sectionId, v);
     this.levels = new SectionStoreyLevel(s, sectionId, v);
+    this.drafts = new SectionDraft(s, sectionId, v);
   }
 
   get panning(): boolean {
@@ -91,6 +95,7 @@ export class SectionInput {
   down(screen: Vec2, button: number, shift: boolean, alt = false) {
     const p = this.v.toWorld(screen);
     if (button === 1) return void (this.pan = screen);
+    if (this.drafts.down(p, button, shift, alt)) return;
     if (button === 0 && !this.tool && !this.dims.active && this.sel.clickTabbed(shift)) return;
     if (button === 2 && this.beam.drawing) return void (this.beam.escape() || this.s.setTool('select'));
     // Přesun / kopie mají přednost před úchyty (základní bod často leží na úchytu vybraného prvku).
@@ -149,6 +154,7 @@ export class SectionInput {
       return true;
     }
     if (this.beam.active) return this.beam.move(screen, p, alt, shift);
+    if (this.drafts.move(p, shift, alt)) return true;
     if (this.transform.move(screen, p, alt, shift)) return true;
     this.tags.move(p, shift);
     if (this.drag || this.tags.dragging || this.tags.active) {
@@ -169,6 +175,7 @@ export class SectionInput {
     this.drag = this.pan = null;
     this.grips.up();
     this.levels.up();
+    this.drafts.up();
     this.beam.up();
     this.dims.drop(this.mouse);
     this.tags.release();
@@ -178,7 +185,7 @@ export class SectionInput {
 
   /** Dvojklik: přejmenovat podlaží na praporku úrovně; true = zpracováno. */
   dbl(screen: Vec2): boolean {
-    return !this.tool && this.levels.dbl(this.v.toWorld(screen));
+    return this.drafts.dbl() || (!this.tool && this.levels.dbl(this.v.toWorld(screen)));
   }
 
   /** Karta prvku po Tabu: kandidát výběru nebo nástroje Trám (pásek). */
@@ -188,17 +195,12 @@ export class SectionInput {
 
   /** Esc a Del v aktivním okně řezu; true = zpracováno. */
   key(key: string, ctrl = false, shift = false): boolean {
+    if (this.drafts.key({ key, ctrl, shift, alt: false })) return true;
     if (this.grips.key(key)) return true;
     if (this.beam.key(key, shift)) return true;
     if (key === 'Escape' && this.transform.escape()) return true;
-    if (this.transform.key(key) || (!ctrl && this.toolKey(key))) return true;
-    // Undo / Redo i v okně řezu (jedno Undo vrátí celé tažení úchopu).
-    if (ctrl && /^[zy]$/i.test(key))
-      return (
-        key.toLowerCase() === 'z' ? this.s.editor.undo() : this.s.editor.redo(),
-        this.s.changed(),
-        true
-      );
+    const busy = !!this.tool || this.dims.active || this.tags.active || this.beam.drawing;
+    if (this.transform.key(key) || sectionShortcut(this.s, key, ctrl, busy)) return true;
     if (key === 'Enter' && this.tags.finish()) return true;
     if (key === 'Tab' && !this.tool && !this.dims.active && !this.tags.active) return this.sel.tab(shift);
     if (ctrl && (key === 'a' || key === 'A')) return (this.sel.selectAll(), true);
@@ -236,13 +238,6 @@ export class SectionInput {
     this.levels.overlay(r);
     this.beam.overlay(r);
     this.transform.overlay(r);
-  }
-
-  /** M / K / P v okně řezu spustí přesun, kopii a pole výběru (jako v půdorysu). */
-  private toolKey(key: string): boolean {
-    const id = ({ m: 'move', k: 'copy', p: 'array' } as const)[key.toLowerCase() as 'm' | 'k' | 'p'];
-    if (!id || this.tool || this.dims.active || this.tags.active || this.beam.drawing) return false;
-    this.s.setTool(id);
-    return true;
+    this.drafts.overlay(r);
   }
 }

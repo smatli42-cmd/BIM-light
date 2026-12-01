@@ -53,7 +53,13 @@ export type ToolId =
   | 'room'
   | 'section'
   | 'levelDim'
-  | 'compositionTag';
+  | 'compositionTag'
+  | 'draftLine'
+  | 'draftPolyline'
+  | 'draftArc'
+  | 'draftCircle'
+  | 'draftRect'
+  | 'draftHatch';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */
 export interface Overlay {

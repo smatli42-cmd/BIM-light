@@ -8,6 +8,7 @@ import { extendBeam } from '../beam/extend.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { extendWall, trimWall } from '../wall/extend-trim.ts';
+import { extendDraft, trimDraft } from '../draft/extend-trim.ts';
 
 const BOUNDARY_IDS: JsonSchema = {
   type: 'array',
@@ -33,7 +34,8 @@ export const elementExtend = defineCommand<ExtendParams>({
   description:
     'Prodlouží konec stěny (po její ose, oblouk po kružnici) k nejbližší stěně, kterou prodloužení protne: ' +
     'konec skončí na jejím líci a uloží se napojení T. Trám se prodlouží k nejbližšímu trámu (zakončení ' +
-    'k líci). Konec = end, nebo point = bod u konce, který se má prodloužit (bližší konec).',
+    'k líci). 2D čára / oblouk / řetězová čára (id z draft.list) se prodlouží k nejbližší stěně, trámu nebo ' +
+    'jiné 2D čáře. Konec = end, nebo point = bod u konce, který se má prodloužit (bližší konec).',
   group: 'Úpravy',
   shortcut: 'Shift+E',
   params: S.object(
@@ -41,6 +43,9 @@ export const elementExtend = defineCommand<ExtendParams>({
     ['elementId'],
   ),
   run(model, p, ctx) {
+    const pick0 = { ...(p.end && { end: p.end }), ...(p.point && { point: p.point }) };
+    const draft = model.drafts[p.elementId];
+    if (draft) return extendDraft(model, draft, pick0, p.boundaryIds);
     const el = element(model, p.elementId);
     if (!p.end && !p.point) fail('invalid-params', 'Zadej konec (end) nebo bod u konce (point)');
     const pick = { ...(p.end && { end: p.end }), ...(p.point && { point: p.point }) };
@@ -56,11 +61,14 @@ export const elementTrim = defineCommand<{ elementId: Id; point: Vec2; boundaryI
   description:
     'Ořízne stěnu v místě point (bod na části, která se má odstranit) k nejbližším stěnám, které ji protínají: ' +
     'část u konce se odstraní a konec skončí na líci protínající stěny (napojení T); část mezi dvěma ' +
-    'protínajícími stěnami se vyřízne a stěna se rozdělí na dvě (obě napojené v T).',
+    'protínajícími stěnami se vyřízne a stěna se rozdělí na dvě (obě napojené v T). 2D čára (id z draft.list) ' +
+    'se ořízne k stěnám, trámům a jiným 2D čarám (kružnice → oblouk, střed čáry → dvě čáry).',
   group: 'Úpravy',
   shortcut: 'Shift+T',
   params: S.object({ elementId: S.id, point: S.point, boundaryIds: BOUNDARY_IDS }, ['elementId', 'point']),
   run(model, p, ctx) {
+    const draft = model.drafts[p.elementId];
+    if (draft) return trimDraft(model, draft, p.point, ctx, p.boundaryIds);
     const el = element(model, p.elementId);
     if (el.category === 'wall') return trimWall(model, el, p.point, ctx, p.boundaryIds);
     if (el.category === 'beam')

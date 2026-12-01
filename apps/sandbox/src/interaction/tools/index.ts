@@ -34,6 +34,7 @@ import { JoinTool } from './join-tool.ts';
 import { SlabWallsTool } from './slab-walls-tool.ts';
 import { SelectTool } from './select/select-tool.ts';
 import { WallTool } from './wall-tool.ts';
+import { DraftTool } from './draft/draft-tool.ts';
 
 const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   select: (s) => new SelectTool(s),
@@ -75,6 +76,12 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   section: (s) => new SectionTool(s),
   levelDim: (s) => new LevelDimTool(s),
   compositionTag: () => new CompositionTagTool(),
+  draftLine: (s) => new DraftTool(s, 'draftLine'),
+  draftPolyline: (s) => new DraftTool(s, 'draftPolyline'),
+  draftArc: (s) => new DraftTool(s, 'draftArc'),
+  draftCircle: (s) => new DraftTool(s, 'draftCircle'),
+  draftRect: (s) => new DraftTool(s, 'draftRect'),
+  draftHatch: (s) => new DraftTool(s, 'draftHatch'),
 };
 
 /** Nástroje, které pracují s výběrem (otočení, zrcadlení, měřítko se stěnami; zrcadlení i s otvory). */
