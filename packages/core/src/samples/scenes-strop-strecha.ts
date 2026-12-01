@@ -36,9 +36,9 @@ export const CEILING_ROOF_SCENE: Sample = {
     'Sedlová střecha R1 a strop podkroví S1 (SDK, parozábrana, krokve s izolací) napojený na obě roviny. ' +
     'Zkus: 1) Obsah → Řezy → Řez podkrovím: izolace a SDK stropu plynule přejdou do střechy bez čáry, nad ' +
     'stropem k hřebeni pokračují jen pojistná hydroizolace, latě a krytina; popis nad stropem ukáže jen tyto ' +
-    'vrstvy. 2) Přidej &3d: totéž ve 3D. 3) Vyber strop → info box › Napojení na střechu: Zrušit a znovu ' +
-    'Napojit; nebo nástroj Spojit prvky (E): klik na strop, pak na střechu. 4) Změň výšku stropu – napojení ' +
-    'se přepočítá.',
+    'vrstvy. 2) Přidej &3d: totéž ve 3D. 3) Přepni půdorys na 2.NP, najeď na strop, Tab na kandidáta ' +
+    '„Strop“ (leží pod střechou) a klik → info box › Napojení na střechu: Zrušit a znovu Napojit; nebo ' +
+    'nástroj Spojit prvky (E): klik na strop, pak na střechu. 4) Změň výšku stropu – napojení se přepočítá.',
   build(c) {
     const [storeyId] = c.run('storey.create', { name: '2.NP', elevation: 3000, height: 2600 });
     const upper = storeyId ?? c.storeyId;
