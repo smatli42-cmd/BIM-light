@@ -148,7 +148,8 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Rozhodl Code (k potvrzení, rozhraní)
 
-Trasování – připomínka uživatele 2026-12-01 (scéna `?ukazka=trasovani`, nápověda Podlaží › Trasování):
+Trasování – připomínka uživatele 2026-12-01 (scéna `?ukazka=trasovani`, nápověda Podlaží › Trasování) –
+**potvrzeno uživatelem 2026-12-01** („trasování funguje“):
 - **Vzhled odkazu:** celý odkaz jednou šedou (Archicad „odkaz v barvě“, Revit Underlay polotón), ne průsvitně.
   Čáry a texty šedou čáry, **výplně řezu i šrafy jako plná světlejší šedá bez vzoru** (vzor šrafy by v šedé
   jen rušil vlastní kresbu; Archicad v barvě odkazu kreslí i výplně jednou barvou). Kóty odkazu se nekreslí.
