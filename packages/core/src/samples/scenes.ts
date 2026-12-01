@@ -51,9 +51,10 @@ import { ROOF_OVERHANG_SCENE } from './scenes-presah-strechy.ts';
 import { PLAN_CUT_SCENE } from './scenes-rovina-rezu.ts';
 import { DRAFTING_SCENE } from './scenes-kresba-2d.ts';
 import { LINE_TYPES_SCENE } from './scenes-typy-car.ts';
-import { WALL_TAPER_SCENE } from './scenes-stena-tvar.ts';
+import { WALL_OUTLINE_SCENE, WALL_TAPER_SCENE } from './scenes-stena-tvar.ts';
 
 export const SCENES: readonly Sample[] = [
+  WALL_OUTLINE_SCENE,
   WALL_TAPER_SCENE,
   LINE_TYPES_SCENE,
   ROOF_OVERHANG_SCENE,

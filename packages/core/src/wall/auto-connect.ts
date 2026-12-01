@@ -60,7 +60,9 @@ export function connectionAt(
   status: Status = 'new',
 ): AutoLink | null {
   const walls = allWalls(model).filter(
-    (w) => w.storeyId === storeyId && !exclude.includes(w.id) && canJoinStatus(w.status, status),
+    // Stěna z obrysu se nenapojuje (STAV-steny-tvar), překryv řeší priorita materiálu.
+    (w) =>
+      w.storeyId === storeyId && !exclude.includes(w.id) && !w.outline && canJoinStatus(w.status, status),
   );
   for (const w of walls)
     for (const end of ['start', 'end'] as const) {
@@ -94,7 +96,7 @@ export function crossingWalls(model: Model, storeyId: Id, path: Path, wallId?: I
   const inside = (q: Vec2, p: Path) => dist(q, p.start) > CONNECT_TOL && dist(q, p.end) > CONNECT_TOL;
   const status = wallId ? model.elements[wallId]?.status : undefined;
   return allWalls(model)
-    .filter((w) => w.storeyId === storeyId && w.id !== wallId && !linked.has(w.id))
+    .filter((w) => w.storeyId === storeyId && w.id !== wallId && !linked.has(w.id) && !w.outline)
     .filter((w) => !status || canJoinStatus(w.status, status))
     .filter((w) => pathIntersections(path, w.path).some((q) => inside(q, path) && inside(q, w.path)))
     .map((w) => w.id);

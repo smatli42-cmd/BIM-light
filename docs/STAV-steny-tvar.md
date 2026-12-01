@@ -31,6 +31,24 @@ drží Archicad (`docs/koncepce-rozhrani.md` – metoda v info boxu nástroje St
   `samples/stena-tvar-sample.test.ts`, `e2e/stena-tvar.spec.ts`; nápověda `docs/napoveda/prvky/steny-tvar.md`.
 - Rozděleno: `commands/opening/all.ts` (z `commands/all.ts`), `junction/band.ts` (z `junction/wall.ts`).
 
+### Stěna z obrysu (2026-12-01) – scéna `?ukazka=stena-obrys`, záhon u terasy v `dum`
+
+- **Data:** instance stěny `outline` = uzavřený obrys (body a bulge) v **místních souřadnicích referenční
+  čáry** (x po ref. čáře, y ke straně tloušťky; `wall/outline.ts`). Referenční čára = nejdelší rovná hrana
+  obrysu proti směru hodin. Přesun, otočení, zrcadlení, kopie i pole tak obrys nesou samy (kopie nově nese
+  i `taper` a `outline` – `commands/wall/instantiate.ts`). Migrace 66 → 67 (`wall/migrate-v66.ts`, data beze změny – jen aby starší program soubor s obrysem neotevřel).
+- **Napojení:** `junction/outline.ts` – stěna z obrysu se nenapojuje vrstvami; překryv ořízne priorita
+  materiálu (polygon-clipping). Auto-napojení a kříž stěnu z obrysu přeskakují; kontrola stěn ji nebere jako
+  osu. Řez, 3D, výkaz, místnosti (obrys jako pevná překážka), IFC tělo – z obrysu po ořezu.
+- **Příkazy:** `wall.fromOutline`, `wall.setOutline`, `wall.fromDraft` (uzavřená řetězová čára, obdélník,
+  kružnice, obrys šrafy; `deleteDraft`), `wall.fromRegion` (kouzelná hůlka, `region/wand.ts`). Dotaz
+  `wall.list` › `outline` (body v půdorysu).
+- **Rozhraní:** metody nástroje Stěna **Z obrysu** (kreslení jako řetězová čára 2D kresby – `DraftEngine`
+  s `commit`) a **Kouzelná hůlka**; u vybrané uzavřené 2D čáry **Převést na stěnu**; úchyty uzlů obrysu;
+  info box „Geometrie stěny: z obrysu“.
+- **Testy:** `wall/outline.test.ts`, `wall/shape-outputs.test.ts`, `ai/scenario-wall-outline.test.ts`,
+  `ifc/src/taper.test.ts` (obrys), `samples/stena-tvar-sample.test.ts`, `e2e/stena-tvar.spec.ts`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Jen přímá stěna** (Archicad: lichoběžníková stěna je vždy rovná). Zakřivit lichoběžníkovou stěnu editor
@@ -52,6 +70,22 @@ drží Archicad (`docs/koncepce-rozhrani.md` – metoda v info boxu nástroje St
    délka ↔ úhel. Úchyt tloušťky přijímá číslo (tloušťka, Enter).
 9. **Kontrola stěn** (překryvy) bere lichoběžník jako stěnu průměrné tloušťky s osou ve středu délky.
 
+10. **Stěna z obrysu = stejný prvek Stěna** s obrysem (Archicad: geometrie stěny), ne nový druh prvku –
+    výška, vazby, stav, varianta, výkaz stěn, IFC `IfcWall` zůstávají. **Jen typ s jednou vrstvou**
+    (Archicad: mnohoúhelníková stěna nesmí mít vrstvenou skladbu); jiný typ editor odmítne.
+11. **Překryv podle priority materiálu** (Archicad průnik prvků): vyšší priorita vyhraje; při shodě vyhraje
+    obyčejná stěna (vrstvy jdou dál), mezi dvěma obrysy starší (menší id). Díry, které by vznikly uvnitř
+    obrysu (stěna celá uvnitř), se zanedbají.
+12. **Referenční čára** = nejdelší rovná hrana obrysu (bez rovné hrany tětiva prvního oblouku); konce ani
+    zakřivení se netáhnou (editor odmítne), obrys se mění úchyty uzlů nebo `wall.setOutline`.
+13. **Kouzelná hůlka** bere hranice: 2D čáry podlaží (bez šraf) a obrysy stěn podlaží; vybere nejmenší
+    uzavřenou oblast kolem bodu, ostrůvky uvnitř neodečte; oblouky po tětivách (do 0,5 mm).
+14. **Převod 2D čáry** čáru nechá (Revit „Vybrat čáry“ i Archicad hůlka čáry nemažou); AI může `deleteDraft`.
+    Obrys šrafy se převede bez ostrůvků.
+
 ## Otevřené
 
-- Stěna z obrysu (mnohoúhelníková) – druhý krok tohoto úkolu.
+- **Otvor ve stěně z obrysu** (zatím odmítnut; ostění kolmo na hranu obrysu).
+- Kóty k hranám stěny z obrysu (dočasné i trvalé) a přichytávání k jejím hranám jako k lícům stěny.
+- Kopie stěny přes schránku a kopie nenesou přepisy vlastností a vazbu vršku na střechu (starší stav,
+  týká se všech stěn).

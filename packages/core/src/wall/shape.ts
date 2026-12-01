@@ -1,7 +1,9 @@
 // Kontrola tvaru obloukové stěny (Z5): vnitřní líc musí mít kladný poloměr (poloměr osy větší než
 // tloušťka na vnitřní straně) a oblouk nejvýš 350° (kruh se skládá aspoň ze dvou stěn). Editor změnu,
 // která by to porušila, odmítne s vysvětlením.
-import { arcData } from '../geometry/index.ts';
+import { arcData, dist, pathLength } from '../geometry/index.ts';
+import { signedArea } from '../junction/half-plane.ts';
+import { outlinePolygon } from './outline.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, wallSection } from './queries.ts';
 import type { Wall } from './types.ts';
@@ -12,6 +14,7 @@ const MAX_SWEEP = (350 * Math.PI) / 180;
 
 /** Proč tvar stěny nejde, nebo null. */
 export function wallShapeProblem(model: Model, w: Wall): string | null {
+  if (w.outline) return outlineProblem(model, w);
   const p = w.path;
   if (w.taper && (w.taper.start <= 0 || w.taper.end <= 0))
     return 'Proměnná vrstva lichoběžníkové stěny musí mít kladnou tloušťku';
@@ -30,11 +33,40 @@ export function wallShapeProblem(model: Model, w: Wall): string | null {
   return null;
 }
 
+/**
+ * Stěna z obrysu (STAV-steny-tvar): jen typ s jednou vrstvou v každém pásu, bez lichoběžníku, obrys s plochou.
+ * Rozhodl Code: jeden materiál jako mnohoúhelníková stěna v Archicadu.
+ */
+function outlineProblem(model: Model, w: Wall): string | null {
+  const type = model.wallTypes[w.typeId];
+  if (type && type.bands.some((b) => b.layers.length !== 1))
+    return 'Stěna z obrysu má jen jeden materiál – zvolte typ s jednou vrstvou (např. ŽB stěna 200, Zdivo 300)';
+  if (w.taper) return 'Stěna z obrysu nemůže být lichoběžníková';
+  if (Math.abs(signedArea(outlinePolygon(w))) < 100) return 'Obrys stěny nemá plochu';
+  return null;
+}
+
+/** Úprava referenční čáry stěny z obrysu bez změny obrysu (konce, zakřivení, strana, ref. čára). */
+function outlineEdit(old: Wall | undefined, w: Wall): string | null {
+  if (!old?.outline || !w.outline || old.outline !== w.outline) return null;
+  const same =
+    Math.abs(pathLength(old.path) - pathLength(w.path)) < 0.01 &&
+    old.path.kind === w.path.kind &&
+    (old.path.kind !== 'arc' || (w.path.kind === 'arc' && old.path.bulge === w.path.bulge)) &&
+    old.referenceLine === w.referenceLine;
+  const flipped =
+    old.side !== w.side && dist(old.path.start, w.path.start) < 1e-6 && dist(old.path.end, w.path.end) < 1e-6;
+  return same && !flipped
+    ? null
+    : 'Stěnu z obrysu upravte obrysem (posun, otočení a zrcadlení jdou; konce ne)';
+}
+
 /** Stěny, které po změně mají nepovolený tvar (jen změněné stěny). */
 export function wallShapeViolation(before: Model, after: Model): string | null {
   for (const w of allWalls(after)) {
     if (before.elements[w.id] === w && before.wallTypes === after.wallTypes) continue;
-    const msg = wallShapeProblem(after, w);
+    const old = before.elements[w.id];
+    const msg = outlineEdit(old?.category === 'wall' ? old : undefined, w) ?? wallShapeProblem(after, w);
     if (msg) return `Změna se neprovedla: ${msg.charAt(0).toLowerCase()}${msg.slice(1)}.`;
   }
   return null;

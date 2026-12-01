@@ -52,7 +52,7 @@ function bodyOf(m: Model, w: Wall): Body {
   // Lichoběžníková stěna: průměrná tloušťka a osa ve středu délky (STAV-steny-tvar).
   const s = wallSection(m, w, undefined, w.taper ? 0.5 : 0);
   const thickness = s.thickness;
-  if (w.path.kind !== 'line') return { wall: w, thickness, axis: null };
+  if (w.path.kind !== 'line' || w.outline) return { wall: w, thickness, axis: null };
   const d = norm(sub(w.path.end, w.path.start));
   // offsety řezu jsou doleva od směru kreslení (strana tloušťky je už ve znaménku)
   const p = add(w.path.start, mul(leftNormal(d), s.faces.axis));

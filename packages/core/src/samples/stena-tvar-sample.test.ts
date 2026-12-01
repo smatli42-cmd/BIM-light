@@ -21,4 +21,12 @@ describe('STAV-steny-tvar / scéna stena-lichobeznik', () => {
     const m = buildSample(findSample('dum')!, sequentialIds());
     expect(allWalls(m).some((w) => w.taper?.start !== w.taper?.end)).toBe(true);
   });
+
+  it('scéna stena-obrys: tři stěny z obrysu, ŽB pilíř vyhraje nad zdivem; dům má záhon z obrysu', () => {
+    const m = buildSample(findSample('stena-obrys')!, sequentialIds());
+    expect(allWalls(m).filter((w) => w.outline)).toHaveLength(3);
+    expect(Object.values(m.drafts)).toHaveLength(2);
+    const dum = buildSample(findSample('dum')!, sequentialIds());
+    expect(allWalls(dum).some((w) => w.outline)).toBe(true);
+  });
 });

@@ -16,6 +16,7 @@ import { beamStops, type TopStop } from './beam-stops.ts';
 import { onBase, prismTopRange, roofPrisms, type Prism } from './prisms.ts';
 import { roofTopsideOf, roofUnderside, roofUndersideOf, zAt, type RoofFace } from './underside.ts';
 import { wallLine } from '../wall/taper.ts';
+import { outlinePolygon } from '../wall/outline.ts';
 
 /** Plochy spodního líce střechy, ke které je stěna připojená (bez vazby null). */
 export function wallRoofFaces(model: Model, wall: Wall): RoofFace[] | null {
@@ -24,6 +25,7 @@ export function wallRoofFaces(model: Model, wall: Wall): RoofFace[] | null {
 
 /** Půdorys stěny bez napojení v rozích (líce referenční a protilehlé strany). */
 export function wallFootprint(model: Model, wall: Wall): Vec2[] {
+  if (wall.outline) return outlinePolygon(wall);
   // Lichoběžníková stěna: šikmý líc (STAV-steny-tvar).
   const a = tessellate(wallLine(model, wall, (s) => s.faces.ref));
   const b = tessellate(wallLine(model, wall, (s) => s.faces.opp)).reverse();

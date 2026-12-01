@@ -46,7 +46,19 @@ export function NewTaperFields({ s }: { s: Session }) {
 /** Jedna vybraná přímá stěna: tloušťky na koncích, Rovná. */
 export function SelectedTaperFields({ s, walls }: { s: Session; walls: Wall[] }) {
   const w = walls[0];
-  if (walls.length !== 1 || !w || (w.path.kind === 'arc' && Math.abs(w.path.bulge) > 1e-9)) return null;
+  if (walls.length !== 1 || !w) return null;
+  if (w.outline)
+    return (
+      <Section
+        title="Geometrie stěny"
+        info="Stěna z obrysu: jeden materiál, výška jako u stěny, bez napojení vrstvami."
+      >
+        <p class="muted" data-testid="wall-outline-info">
+          Z obrysu – překryv se sousedními stěnami ořízne priorita materiálu.
+        </p>
+      </Section>
+    );
+  if (w.path.kind === 'arc' && Math.abs(w.path.bulge) > 1e-9) return null;
   const t = wallThicknesses(s.model, w);
   const set = (k: 'start' | 'end') => (v: number) =>
     s.run('wall.setTaper', {

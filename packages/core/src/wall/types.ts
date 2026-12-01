@@ -1,5 +1,5 @@
 // Stěna a typ stěny (základy 10, 12, 23). IFC: IfcWall, IfcMaterialLayerSet(Usage).
-import type { Path } from '../geometry/index.ts';
+import type { Path, Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { ElementBase } from '../model/types.ts';
 export type { HeightBand, LayerFunction, WallLayer, WallType } from '../wall-type/types.ts';
@@ -42,6 +42,17 @@ export interface Wall extends ElementBase {
    * vrstvy typu na začátku a na konci (mm); ostatní vrstvy mají stálou tloušťku. Jen přímá stěna.
    */
   readonly taper?: WallTaper;
+  /**
+   * Stěna z obrysu (Archicad „mnohoúhelníková“, STAV-steny-tvar): uzavřený obrys v místních souřadnicích
+   * referenční čáry (wall/outline.ts); jen typ s jednou vrstvou, bez napojení v rozích.
+   */
+  readonly outline?: WallOutline;
+}
+
+/** Obrys stěny: body (x = po referenční čáře od začátku, y = ke straně tloušťky) a bulge úseků (uzavřený). */
+export interface WallOutline {
+  readonly points: readonly Vec2[];
+  readonly bulges: readonly number[];
 }
 
 /** Tloušťka proměnné vrstvy na začátku a na konci referenční čáry (mm, kladné). */

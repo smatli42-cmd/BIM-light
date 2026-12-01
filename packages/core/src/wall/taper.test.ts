@@ -113,6 +113,15 @@ describe('STAV-steny-tvar / lichoběžník 3: úpravy', () => {
     expect(wallThicknesses(f.model, f.wall(a))).toEqual({ start: 450, end: 300 });
   });
 
+  it('kopie a zrcadlení nesou lichoběžník (tloušťky na koncích zůstanou)', () => {
+    const { f, a } = tapered();
+    const [c] = f.run('wall.copy', {
+      wallIds: [a],
+      transforms: [{ kind: 'mirror', a: vec(0, 2000), b: vec(1, 2000) }],
+    });
+    expect(wallThicknesses(f.model, f.wall(c as string))).toEqual({ start: 450, end: 300 });
+  });
+
   it('otvor v šikmé stěně vyřízne lichoběžník vrstvy (ostění kolmo na referenční čáru)', () => {
     const { f, a } = tapered();
     const before = layersArea(wallGeometry(f.model, f.wall(a)));

@@ -33,6 +33,8 @@ export interface DraftHost {
     guides: readonly Vec2[],
   ): DraftSnap;
   px(n: number): number;
+  /** Místo draft.create (stěna z obrysu, STAV-steny-tvar): hotový tvar převezme hostitel. */
+  commit?(shape: DraftShape): void;
 }
 
 export class DraftEngine {
@@ -169,6 +171,7 @@ export class DraftEngine {
   }
 
   private create(shape: DraftShape) {
+    if (this.host.commit) return this.host.commit(shape);
     const r = this.s.run('draft.create', this.params(shape));
     if (r.ok) this.s.toast(`${DRAFT_TOOL_LABEL[this.kind]} nakreslena.`);
   }

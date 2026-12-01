@@ -29,6 +29,7 @@ import { roomLeaderGrips } from './tools/select/room-leader-mode.ts';
 import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
 import { taperGrips, type TaperGrip } from './tools/select/taper-mode.ts';
+import { wallOutlineGrips } from './tools/select/outline-vertex-mode.ts';
 
 export interface PermDimView {
   readonly id: Id;
@@ -53,7 +54,7 @@ export interface GripView {
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
-  readonly kind: 'slab' | 'hole' | 'roof' | 'beam' | 'dormer' | 'roomLeader';
+  readonly kind: 'slab' | 'hole' | 'roof' | 'beam' | 'dormer' | 'roomLeader' | 'wallOutline';
   readonly id: Id;
   readonly index: number;
   /** Uzel obrysu, nebo kolečko uprostřed hrany (jen střecha – posun hrany). */
@@ -133,7 +134,8 @@ export function gripViews(s: Session): GripView[] {
   const id = s.selection.single;
   const w = findWall(s.model, id);
   // Stěna vikýře má úchyty celého vikýře (slabGripViews).
-  if (!w || s.tool.id !== 'select' || dormerOf(s.model, w.id)) return [];
+  // Stěna z obrysu nemá konce ani zakřivení (STAV-steny-tvar); upravuje se obrysem.
+  if (!w || s.tool.id !== 'select' || dormerOf(s.model, w.id) || w.outline) return [];
   const ends = (['start', 'end'] as const).map((end) => ({
     wallId: w.id,
     end,
@@ -147,6 +149,8 @@ export function slabGripViews(s: Session): SlabGripView[] {
   if (s.tool.id !== 'select') return [];
   const dormer = selectedDormerGrips(s) ?? roomLeaderGrips(s);
   if (dormer.length) return dormer;
+  const outline = wallOutlineGrips(s);
+  if (outline.length) return outline;
   const sl = findSlab(s.model, s.selection.singleSlab);
   const hid = s.selection.singleSlabOpening;
   const hole = hid ? s.model.slabOpenings[hid] : undefined;

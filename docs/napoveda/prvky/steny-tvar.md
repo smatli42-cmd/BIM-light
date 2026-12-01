@@ -44,4 +44,32 @@ podle typu.
 
 Vyzkoušej ve scéně [Lichoběžníková stěna](ukazka:stena-lichobeznik).
 
+## Stěna z obrysu
+
+Stěna z obrysu (v Archicadu „mnohoúhelníková“) má **libovolný uzavřený obrys** z úseček a oblouků – pilíř,
+sloup, zaoblená zídka, záhon. Má **jeden materiál** (typ s jednou vrstvou, např. *ŽB stěna 200* nebo
+*Zdivo 300*), **výšku a vazby** jako každá stěna (podlaží, vršek k podlaží, pevná výška). Se sousedními
+stěnami se **nenapojuje vrstvami**; kde se překrývají, vyhraje vyšší **priorita materiálu** (železobeton
+ořízne zdivo), při shodě obyčejná stěna.
+
+### Jak na to
+
+- **Obrysem:** nástroj **Stěna › Z obrysu**. Klikej body obrysu jako u řetězové čáry (M = oblouk, číslo =
+  délka, Tab = úhel). Klik na první bod nebo Enter obrys uzavře a vznikne stěna.
+- **Kouzelnou hůlkou:** **Stěna › Kouzelná hůlka** a klik do oblasti, kterou ohraničují 2D čáry nebo líce
+  stěn – vznikne stěna přesně v ní (oblouky se rozloží na krátké úsečky).
+- **Převodem 2D čáry:** vyber uzavřenou 2D čáru (uzavřená řetězová čára, obdélník, kružnice, obrys šrafy)
+  a v info boxu **Převést na stěnu**. Čára zůstane.
+
+Vybraná stěna z obrysu má **úchyty v uzlech obrysu** – tažení uzel posune. Přesun, kopie, otočení
+a zrcadlení fungují jako u ostatních prvků; konce ani zakřivení referenční čáry se netáhnou.
+
+### Časté potíže
+
+- **Typ s více vrstvami nejde** – stěna z obrysu má jen jeden materiál; zvol jednovrstvý typ.
+- **Otvor do stěny z obrysu zatím vložit nejde.**
+- **Kouzelná hůlka nic nenašla** – oblast musí být úplně uzavřená (čáry se musí dotýkat nebo křížit).
+
+Vyzkoušej ve scéně [Stěna z obrysu](ukazka:stena-obrys).
+
 <!-- generuje: prikazy Stěna -->

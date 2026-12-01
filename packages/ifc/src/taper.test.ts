@@ -37,3 +37,31 @@ describe('STAV-steny-tvar / lichoběžník 4: IFC (IfcWall s tělem lichoběžn�
     api.CloseModel(id);
   });
 });
+
+describe('STAV-steny-tvar / obrys 4: IFC (IfcWall s tělem vytaženým z obrysu)', () => {
+  it('stěna z obrysu je IfcWall s geometrií', () => {
+    const f = fixture();
+    f.run('wall.fromOutline', {
+      storeyId: f.storeyId,
+      typeId: f.type('ŽB stěna 200'),
+      outline: {
+        points: [
+          { x: 0, y: 0 },
+          { x: 2000, y: 0 },
+          { x: 2000, y: 1000 },
+          { x: 0, y: 1000 },
+        ],
+        bulges: [0, 0, 1, 0],
+      },
+    });
+    const text = exportIfc(f.model);
+    const id = api.OpenModel(Uint8Array.from(text, (ch) => ch.charCodeAt(0)));
+    expect(api.GetLineIDsWithType(id, WebIFC.IFCWALL).size()).toBe(1);
+    let meshes = 0;
+    api.StreamAllMeshes(id, (mesh) => {
+      if (mesh.geometries.size() > 0) meshes++;
+    });
+    expect(meshes).toBe(1);
+    api.CloseModel(id);
+  });
+});

@@ -19,7 +19,12 @@ export interface ToolDef {
 export const PALETTE: readonly (readonly ToolDef[])[] = [
   [{ tool: 'select', icon: 'select', label: 'Výběr' }],
   [
-    { tool: 'wall', icon: 'wall', label: 'Stěna', also: ['rect', 'arc', 'pickline'] },
+    {
+      tool: 'wall',
+      icon: 'wall',
+      label: 'Stěna',
+      also: ['rect', 'arc', 'pickline', 'wallOutline', 'wallWand'],
+    },
     { tool: 'window', icon: 'window', label: 'Okno' },
     { tool: 'door', icon: 'door', label: 'Dveře' },
     { tool: 'opening', icon: 'opening', label: 'Otvor' },

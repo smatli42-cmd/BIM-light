@@ -41,6 +41,8 @@ export type ToolId =
   | 'zoomwin'
   | 'paste'
   | 'pickline'
+  | 'wallOutline'
+  | 'wallWand'
   | 'opening'
   | 'window'
   | 'door'

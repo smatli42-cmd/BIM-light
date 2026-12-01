@@ -29,6 +29,8 @@ function overlaps(a: Opening, b: Opening): boolean {
 export function openingProblem(model: Model, o: Opening): string | null {
   const host = hostOf(model, o);
   if (!host) return 'Hostitelská stěna otvoru neexistuje';
+  // Otvor do stěny z obrysu zatím ne (STAV-steny-tvar, Otevřené).
+  if (host.outline) return 'Do stěny z obrysu zatím otvor vložit nejde';
   if (!(o.width > 0) || !(o.height > 0)) return 'Šířka i výška otvoru musí být kladné';
   const len = hostLength(host);
   const { s0, s1 } = openingSpan(o);

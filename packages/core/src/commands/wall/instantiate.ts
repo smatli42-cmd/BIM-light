@@ -11,7 +11,7 @@ import { openingFromSpec, openingSpecsOf, type OpeningSpec } from '../../opening
 import type { ConnectionType, WallConnection } from '../../relation/types.ts';
 import { connectionAt, inwardDir, isFreeEnd } from '../../wall/auto-connect.ts';
 import { connectionsOf, endToType } from '../../wall/queries.ts';
-import type { ReferenceLine, Wall, WallSide } from '../../wall/types.ts';
+import type { ReferenceLine, Wall, WallOutline, WallSide, WallTaper } from '../../wall/types.ts';
 import { storeyOf, wallTypeOf } from '../lookup.ts';
 import { assertPath, placedHeight } from './shared.ts';
 import { withCrossings } from './create.ts';
@@ -28,6 +28,9 @@ export interface WallSpec {
   discipline?: string;
   /** Otvory stěny (jdou s ní při kopii, zrcadlení, poli i vložení, Z4). */
   openings?: OpeningSpec[];
+  /** Lichoběžník a obrys (STAV-steny-tvar) jdou s kopií; obrys je v místních souřadnicích ref. čáry. */
+  taper?: WallTaper;
+  outline?: WallOutline;
 }
 
 /** Napojení uvnitř sady: indexy stěn v sadě. */
@@ -49,6 +52,8 @@ export function specOf(w: Wall, model?: Model): WallSpec {
     topProfile: w.topProfile,
     status: w.status,
     discipline: w.discipline,
+    ...(w.taper ? { taper: w.taper } : {}),
+    ...(w.outline ? { outline: w.outline } : {}),
   };
 }
 
@@ -73,7 +78,7 @@ function autoConnect(model: Model, newIds: readonly Id[], newId: IdGenerator): M
   for (const id of newIds)
     for (const end of ['start', 'end'] as const) {
       const w = m.elements[id] as Wall;
-      if (!isFreeEnd(m, id, end)) continue;
+      if (w.outline || !isFreeEnd(m, id, end)) continue;
       const at = endPoint(w.path, end);
       const link = connectionAt(m, w.storeyId, at, [id], inwardDir(w.path, end), w.status);
       if (!link) continue;
@@ -85,7 +90,8 @@ function autoConnect(model: Model, newIds: readonly Id[], newId: IdGenerator): M
       };
       m = putRelations(m, [rel]);
     }
-  for (const id of newIds) m = withCrossings(m, m.elements[id] as Wall, newId);
+  for (const id of newIds)
+    if (!(m.elements[id] as Wall).outline) m = withCrossings(m, m.elements[id] as Wall, newId);
   return m;
 }
 
@@ -120,6 +126,8 @@ export function instantiateWalls(
       side: s.side,
       height: placedHeight(model, storey.id, s.height),
       topProfile: s.topProfile ?? FLAT_TOP,
+      ...(s.taper ? { taper: s.taper } : {}),
+      ...(s.outline ? { outline: s.outline } : {}),
     };
   });
   const id = (i: number) => (walls[i] as Wall).id;

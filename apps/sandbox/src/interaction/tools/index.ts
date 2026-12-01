@@ -35,6 +35,7 @@ import { SlabWallsTool } from './slab-walls-tool.ts';
 import { SelectTool } from './select/select-tool.ts';
 import { WallTool } from './wall-tool.ts';
 import { DraftTool } from './draft/draft-tool.ts';
+import { OutlineWallTool, WandWallTool } from './wall-outline-tool.ts';
 
 const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   select: (s) => new SelectTool(s),
@@ -58,6 +59,8 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   zoomwin: (s) => new ZoomWindowTool(s),
   paste: (s) => new PasteTool(s),
   pickline: (s) => new PickLineTool(s),
+  wallOutline: (s) => new OutlineWallTool(s),
+  wallWand: (s) => new WandWallTool(s),
   window: (s) => new WindowTool(s, 'window'),
   door: (s) => new WindowTool(s, 'door'),
   opening: (s) => (s.openingDefaults.host === 'slab' ? new SlabTool(s, 'opening') : new OpeningTool(s)),

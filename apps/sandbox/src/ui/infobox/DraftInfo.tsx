@@ -10,6 +10,7 @@ import { DRAFT_TOOL_KIND, DRAFT_TOOL_LABEL } from '../../interaction/tools/draft
 import { HatchFields, LineFields } from './DraftFields.tsx';
 import { Section } from './Section.tsx';
 import type { ToolId } from '../../interaction/types.ts';
+import { DraftToWall } from './DraftToWall.tsx';
 
 /** Volba metody: nástroj, který zapne, a hodnota metody ve výchozím nastavení (pole, hodnota). */
 interface Choice {
@@ -130,6 +131,7 @@ export function DraftSelection({ s }: { s: Session }) {
         />
         Zamčeno
       </label>
+      {items.length === 1 && <DraftToWall s={s} d={first} />}
     </Section>
   );
 }

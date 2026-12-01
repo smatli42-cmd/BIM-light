@@ -12,6 +12,8 @@ const METHODS: readonly [WallMethod, IconName, string, string][] = [
   ['rect', 'rect', 'Obdélník', 'B'],
   ['arc', 'wall-arc', 'Oblouk třemi body', 'A'],
   ['taper', 'wall-taper', 'Lichoběžníková (různá tloušťka)', ''],
+  ['outline', 'wall-outline', 'Z obrysu (mnohoúhelníková, jeden materiál)', ''],
+  ['wand', 'wall-wand', 'Kouzelná hůlka (klik do uzavřené oblasti)', ''],
   ['pick', 'wall-line', 'Z čáry (klik na líc)', 'V'],
 ];
 

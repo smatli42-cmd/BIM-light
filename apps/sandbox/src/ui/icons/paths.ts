@@ -52,6 +52,14 @@ const OWN_ICONS = {
   'wall-single': ['M4 12h16', 'c:4,12,1.2', 'c:20,12,1.2'],
   // Lichoběžníková stěna (šikmý líc) a stěna z obrysu (STAV-steny-tvar)
   'wall-taper': ['M3 7h18v5L3 17z', 'M2 7h19'],
+  'wall-wand': [
+    'M4 20L15 9',
+    'M14 4v3',
+    'M19 9h-3',
+    'M17.5 5.5l-2 2',
+    'M9 4.5l1.2 1.2',
+    'M19.5 14.5l-1.2-1.2',
+  ],
   'wall-outline': [
     'M4 6h9l7 6-5 7H4z',
     'c:4,6,1.2',

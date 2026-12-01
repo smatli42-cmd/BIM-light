@@ -5,6 +5,7 @@ export * from './geometry.ts';
 export * from './geometry-bands.ts';
 export * from './offset.ts';
 export * from './taper.ts';
+export * from './outline.ts';
 export * from './propagate.ts';
 export * from './draw.ts';
 export * from './edges.ts';
