@@ -21,10 +21,11 @@ export const DORMER_ROOF_SCENE: Sample = {
   date: '2026-12-01',
   description:
     'Jen sedlová střecha a dvě střechy vikýře s otvorem v hlavní střeše, bez stěn a krovu. Zkus: 1) Obsah → ' +
-    'Řezy → Řez vikýři: vpředu střecha vikýře dobíhá horním lícem přesně na hřeben, vzadu (sklon 15°) končí ' +
-    'na horním líci hlavní střechy – vrstvy bez klínu a překryvu, hlavní střecha za řezem je vidět. ' +
+    'Řezy → Řez vikýři: vpředu střecha vikýře na hřeben – u hřebene se s protější rovinou spojí jako hřeben ' +
+    '(pokos přes všechny vrstvy, žádný klín ani otvor); vzadu (sklon 15°) zlom v ploše hlavní střechy – vrstvy ' +
+    'nad izolací pokosem, izolace jedna plocha, hlavní střecha za řezem je vidět. ' +
     '2) Přidej &3d: totéž ve 3D. 3) Vyber střechu vikýře → info box › Vikýř › Střecha vikýře: Na hřeben / ' +
-    'Zadaným sklonem, Pod hřebenem o; změň výšku čela – sklon se na hřeben přepočítá.',
+    'Zadaným sklonem, Pod hřebenem o (> 0 = zlom místo hřebene); změň výšku čela – sklon se přepočítá.',
   build(c) {
     const roofTypeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
     const [roofId] = c.run('roof.create', {

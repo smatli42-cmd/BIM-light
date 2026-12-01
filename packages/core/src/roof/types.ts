@@ -47,6 +47,11 @@ export interface RoofJoin {
   readonly roofId: Id;
   readonly plane: number;
   readonly edge: number;
+  /**
+   * Napojení v hřebeni (vikýř na hřeben): `plane` je protější rovina za hřebenem, `under` rovina pod vikýřem.
+   * Hrana se s protější rovinou spojí jako hřeben sedlové střechy (všechny vrstvy pokosem), bez zlomu.
+   */
+  readonly under?: number;
 }
 
 /** Typ střechy: skladba (sdílená, „použít pro střechu“) + značka. Vrstvy skladby odspodu nahoru. */

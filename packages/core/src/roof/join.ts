@@ -5,6 +5,8 @@
 // - nosná vrstva (krokve s izolací) vikýře leží na nosné vrstvě hlavní střechy – izolace je jedna plocha,
 // - vrstvy pod nosnou (parozábrana, obklad) i nosná vrstva hlavní střechy končí svislou hranou otvoru tam, kde
 //   spodní líc nosné vrstvy vikýře dosedne na horní líc nosné vrstvy hlavní střechy (horní výměna).
+// Vikýř na hřeben (`joinRoof.under`): hrana se s protější rovinou za hřebenem spojí jako hřeben sedlové
+// střechy – všechny vrstvy pokosem, vrstvy párované od horního líce (join-ridge.ts).
 // Jen výpočet; čte ho solids.ts (tělesa vikýře i hlavní střechy), tedy 3D, řez, pohled, půdorys a IFC.
 import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
@@ -17,7 +19,8 @@ import type { Roof } from './types.ts';
 interface Side {
   readonly geo: RoofGeometry;
   readonly plane: number;
-  /** Odsazení spodního a horního líce nosné vrstvy a horního líce skladby (mm kolmo). */
+  /** Odsazení spodního líce skladby, spodního a horního líce nosné vrstvy a horního líce skladby (mm kolmo). */
+  readonly bottom: number;
   readonly core0: number;
   readonly core1: number;
   readonly top: number;
@@ -28,6 +31,8 @@ export interface RoofJoinPair {
   readonly dormer: Side;
   /** Svislá hrana otvoru (spodní líc nosné vrstvy vikýře na horním líci nosné vrstvy hlavní střechy). */
   readonly edge: Plane3;
+  /** Napojení v hřebeni: rovina hlavní střechy pod vikýřem (main = protější rovina), jinak null (zlom). */
+  readonly under: number | null;
 }
 
 function side(model: Model, roof: Roof, plane: number): Side | null {
@@ -39,8 +44,10 @@ function side(model: Model, roof: Roof, plane: number): Side | null {
   const top = D.at(-1) ?? 0;
   const first = cores[0];
   const last = cores.at(-1);
-  if (first === undefined || last === undefined) return { geo, plane, core0: D[0] ?? 0, core1: top, top };
-  return { geo, plane, core0: D[first] ?? 0, core1: D[last + 1] ?? top, top };
+  const bottom = D[0] ?? 0;
+  if (first === undefined || last === undefined)
+    return { geo, plane, bottom, core0: bottom, core1: top, top };
+  return { geo, plane, bottom, core0: D[first] ?? 0, core1: D[last + 1] ?? top, top };
 }
 
 /** Plocha roviny střechy v odsazení d (kolmo k rovině, mm). */
@@ -54,6 +61,9 @@ export function faceAt(s: Pick<Side, 'geo' | 'plane'>, d: number): Plane3 {
 /** Odpovídající odsazení vrstvy nad nosnou vrstvou na druhé střeše (od horního líce nosné vrstvy). */
 const matched = (from: Side, to: Side, d: number) => Math.min(to.top, to.core1 + (d - from.core1));
 
+/** Odpovídající odsazení na druhé střeše v hřebeni (vrstvy párované od horního líce). */
+export const fromTop = (from: Side, to: Side, d: number) => Math.max(to.bottom, to.top - (from.top - d));
+
 /** Dvojice střech napojené zlomem (střecha vikýře s `joinRoof`), nebo null. */
 export function roofJoinPair(model: Model, roof: Roof): RoofJoinPair | null {
   const j = roof.joinRoof;
@@ -63,11 +73,12 @@ export function roofJoinPair(model: Model, roof: Roof): RoofJoinPair | null {
   const dormer = side(model, roof, 0);
   if (!main || !dormer) return null;
   const edge = verticalThrough(faceAt(dormer, dormer.core0), faceAt(main, main.core1));
-  return edge ? { main, dormer, edge } : null;
+  return edge ? { main, dormer, edge, under: j.under ?? null } : null;
 }
 
 /** Rovina, kterou končí plocha střechy vikýře v odsazení d (spodní vrstvy svisle, nosná na nosné, horní pokosem). */
 export function dormerBound(j: RoofJoinPair, d: number): Plane3 {
+  if (j.under !== null) return faceAt(j.main, fromTop(j.dormer, j.main, d));
   if (d <= j.dormer.core0 + 1e-6) return j.edge;
   if (d <= j.dormer.core1 + 1e-6) return faceAt(j.main, j.main.core1);
   return faceAt(j.main, matched(j.dormer, j.main, d));

@@ -69,12 +69,15 @@ function wall(c: Ctx, key: DormerPart, a: [number, number], b: [number, number],
 function dormerRoof(c: Ctx): Roof {
   const { d, g, main } = c;
   const st = d.settings;
+  // Na hřeben bez posunu: zadní hrana v hřebeni, spoj s protější rovinou jako hřeben (roof/join-ridge.ts).
+  const vEnd = g.back === null ? g.vHole : g.vRidge;
+  const join = g.back === null ? { plane: d.edge } : { plane: g.back, under: d.edge };
   return {
     ...base(c, 'roof'),
     ifcClass: IFC_CLASS.roof,
     category: 'roof',
     typeId: g.spec.roofTypeId,
-    outline: [g.at(g.s0, g.vf), g.at(g.s1, g.vf), g.at(g.s1, g.vHole), g.at(g.s0, g.vHole)].map(pt),
+    outline: [g.at(g.s0, g.vf), g.at(g.s1, g.vf), g.at(g.s1, vEnd), g.at(g.s0, vEnd)].map(pt),
     edges: [
       { kind: 'slope', slope: g.slope, overhang: st.overhangFront },
       { kind: 'gable', slope: g.slope, overhang: st.overhangSide },
@@ -83,23 +86,25 @@ function dormerRoof(c: Ctx): Roof {
     ],
     refOffset: r1(g.refZ - g.elevation),
     eaveCut: 'vertical',
-    joinRoof: { roofId: main.id, plane: d.edge, edge: 2 },
+    joinRoof: { roofId: main.id, edge: 2, ...join },
   };
 }
 
 /**
  * Otvor v hlavní střeše: u fasády přes celou šířku (bočnice na spodním líci), jinak mezi vnitřními líci;
- * končí svislou hranou ve zlomu – spodní líc nosné vrstvy vikýře na horním líci nosné vrstvy hlavní střechy.
+ * na hřeben bez posunu sahá k hřebeni, jinak končí svislou hranou ve zlomu – spodní líc nosné vrstvy vikýře na horním líci nosné vrstvy hlavní střechy.
  */
 function dormerHole(c: Ctx): SlabOpening {
   const { g } = c;
   const [h0, h1] = g.facade ? [g.s0, g.s1] : [g.s0 + g.tc, g.s1 - g.tc];
+  // Vikýř na hřeben bez posunu: otvor až k hřebeni (u hřebene žádná hrana otvoru, spoj jako hřeben).
+  const v1 = g.back === null ? g.vJoin : g.vRidge;
   return {
     ...base(c, 'hole'),
     ifcClass: 'IfcOpeningElement',
     category: 'opening',
     hostIds: [c.main.id],
-    outline: [g.at(h0, g.vOpen), g.at(h1, g.vOpen), g.at(h1, g.vJoin), g.at(h0, g.vJoin)].map(pt),
+    outline: [g.at(h0, g.vOpen), g.at(h1, g.vOpen), g.at(h1, v1), g.at(h0, v1)].map(pt),
   };
 }
 

@@ -31,7 +31,7 @@ function clipPoly(poly: readonly Vec3[], pl: Plane3): Vec3[] {
 }
 
 /** Těleso oříznuté obecnou rovinou; spodek a vršek zvlášť (stejný tvar = stejný počet vrcholů). */
-function clipByPlane(b: Body, pl: Plane3): Body | null {
+export function clipByPlane(b: Body, pl: Plane3): Body | null {
   const bottom = clipPoly(b.bottom, pl);
   const top = clipPoly(b.top, pl);
   // Celý líc za pokosem = vrstva tu končí (zbylý klínek u hřebene je pod tloušťkou vrstvy).
@@ -84,7 +84,7 @@ export function cutAtJoins<T extends RoofSolid>(model: Model, roof: Roof, solids
   let out = [...solids];
   for (const dormer of joinedTo(model, roof)) {
     const j = roofJoinPair(model, dormer);
-    if (!j) continue;
+    if (!j || j.under !== null) continue;
     const z = zoneOf(j, dormer);
     out = out.flatMap((s) => {
       const a = D[s.layer] ?? 0;
@@ -118,7 +118,8 @@ function jointPlanes(j: RoofJoinPair): Plane3[] {
 /** Tělesa střechy vikýře oříznutá spojnicemi rovin hlavní střechy (vikýř na hřeben nepřeleze hřeben). */
 export function cutAtMainJoints<T extends RoofSolid>(model: Model, roof: Roof, solids: readonly T[]): T[] {
   const j = roofJoinPair(model, roof);
-  if (!j) return [...solids];
+  // Vikýř na hřeben se s protější rovinou spojí pokosem (join-ridge.ts), spojnice hřebene ho neořízne.
+  if (!j || j.under !== null) return [...solids];
   const planes = jointPlanes(j);
   return solids.flatMap((s) => {
     let b: Body | null = s;

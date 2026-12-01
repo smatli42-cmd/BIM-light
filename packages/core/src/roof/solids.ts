@@ -11,6 +11,7 @@ import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { triangulate } from './triangulate.ts';
 import { cutRoofSolids, roofHoles } from './holes.ts';
 import { cutAtJoins, cutAtMainJoints } from './join-cut.ts';
+import { cutAtRidgeJoins } from './join-ridge.ts';
 import { dormerBound, roofJoinPair, type RoofJoinPair } from './join.ts';
 import { dot3, solve, type Plane3 } from './plane3.ts';
 import type { Roof } from './types.ts';
@@ -34,12 +35,16 @@ interface JoinFace {
   readonly pair: RoofJoinPair;
 }
 
+/** Náhradní hranice roviny (napojení vikýře v hřebeni, join-ridge.ts); null = běžná hranice. */
+export type BoundOverride = (p: RoofPlane, b: RoofBound, d: number) => Plane3 | null;
+
 class Planes {
   constructor(
     readonly geo: RoofGeometry,
     readonly cut: Roof['eaveCut'],
     readonly topD: number,
     readonly join: JoinFace | null = null,
+    readonly over: BoundOverride | null = null,
   ) {}
 
   face(i: number, d: number): Plane3 {
@@ -62,6 +67,8 @@ class Planes {
   }
 
   bound(p: RoofPlane, b: RoofBound, d: number): Plane3 {
+    const o = this.over?.(p, b, d);
+    if (o) return o;
     if (b.kind === 'eave') return this.eave(p);
     if (b.kind === 'plane') return this.face(b.plane, d);
     if (this.join && b.edge === this.join.edge) return dormerBound(this.join.pair, d);
@@ -120,10 +127,11 @@ export function roofSolids(
   model: Model,
   roof: Roof,
   geo: RoofGeometry = roofGeometry(model, roof),
+  over: BoundOverride | null = null,
 ): RoofSolid[] {
   const layers = roofLayers(model, roof);
   const D = roofLayerOffsets(layers);
-  const pl = new Planes(geo, roof.eaveCut, D.at(-1) ?? 0, joinFace(model, roof));
+  const pl = new Planes(geo, roof.eaveCut, D.at(-1) ?? 0, joinFace(model, roof), over);
   // Napojený strop podkroví (slab-roof/): společné vrstvy roviny skončí v pokosu se stropem.
   const clips = roofClips(model, roof.id);
   return geo.planes.flatMap((p) => {
@@ -151,8 +159,11 @@ export function roofSolidsCut(
 ): RoofSolid[] {
   const holes = roofHoles(model, roof.id);
   const solids = roofSolids(model, roof, geo);
-  const own = cutAtMainJoints(model, roof, holes.length ? cutRoofSolids(solids, holes) : solids);
-  return cutAtJoins(model, roof, own);
+  const cut = cutAtMainJoints(model, roof, holes.length ? cutRoofSolids(solids, holes) : solids);
+  // Vikýř na hřeben: protější rovina v pásu vikýře až po pokos se střechou vikýře (po otvorech – otvor
+  // vikýře končí v hřebeni a pokos za hřeben přesahuje).
+  const ridged = cutAtRidgeJoins(model, roof, cut, (o) => roofSolids(model, roof, geo, o));
+  return cutAtJoins(model, roof, ridged);
 }
 
 /** Trojúhelníky povrchu tělesa (normály ven): spodek, vršek a boky. */

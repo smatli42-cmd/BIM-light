@@ -39,6 +39,11 @@ export interface DormerGeometry {
   readonly vJoin: number;
   /** Hřeben hlavní střechy nad okapem (v). */
   readonly vRidge: number;
+  /**
+   * Vikýř na hřeben bez posunu: protější rovina za hřebenem (střecha vikýře se s ní spojí jako hřeben, otvor
+   * sahá k hřebeni); null = zlom v ploše hlavní střechy.
+   */
+  readonly back: number | null;
   /** Skutečný sklon střechy vikýře (°; na hřeben spočítaný). */
   readonly slope: number;
   /** Začátek otvoru v hlavní střeše (u fasády před okapem) a odsazení spodku bočnic od horního líce. */
@@ -132,6 +137,13 @@ const pointAt =
 const ridgeOf = (edge: EdgeLine, plane: RoofPlane) =>
   Math.max(...plane.polygon.map((q) => edge.n.x * q.x + edge.n.y * q.y - edge.c));
 
+/** Protější rovina za hřebenem v půli šířky vikýře (vikýř na hřeben bez posunu), jinak null. */
+function backPlane(model: Model, roof: Roof, d: Dormer, q: Vec2): number | null {
+  if (d.settings.roofTo !== 'ridge' || d.settings.ridgeDrop > 1) return null;
+  const g = roofGeometry(model, roof);
+  return g.planes.find((p) => p.edge !== d.edge && insidePoly(q, p.polygon))?.edge ?? null;
+}
+
 /** Sklon střechy vikýře mimo meze (strmější než hlavní střecha, na hřeben skoro vodorovná). */
 function slopeProblem(st: Dormer['settings'], tanDormer: number, tanMain: number): string | null {
   const ridge = st.roofTo === 'ridge';
@@ -145,7 +157,9 @@ function slopeProblem(st: Dormer['settings'], tanDormer: number, tanMain: number
 }
 
 /** Kontrola polohy: vikýř musí ležet v rovině střechy a pod hřebenem; text chyby, nebo null. */
-function placeProblem(g: Omit<DormerGeometry, 'at' | 'slope' | 'spec'> & { at: DormerGeometry['at'] }) {
+function placeProblem(
+  g: Omit<DormerGeometry, 'at' | 'slope' | 'spec' | 'back'> & { at: DormerGeometry['at'] },
+) {
   const vIn = Math.min(g.vHole, g.vRidge - 1);
   const v0 = Math.max(g.vf, 0);
   const corners = [g.at(g.s0, v0), g.at(g.s1, v0), g.at(g.s1, vIn), g.at(g.s0, vIn)];
@@ -188,5 +202,6 @@ export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeome
   const geo = { edge, plane, elevation, facade, tanMain, tanDormer, at: pointAt(edge), ...sizes };
   const where = placeProblem(geo);
   if (where) return where;
-  return { ...geo, spec, slope: (Math.atan(tanDormer) * 180) / Math.PI };
+  const back = backPlane(model, roof, d, geo.at((s0 + s1) / 2, vRidge + 50));
+  return { ...geo, back, spec, slope: (Math.atan(tanDormer) * 180) / Math.PI };
 }
