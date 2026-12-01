@@ -1,12 +1,19 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-01 – typy čar podle ISO 128-20 (vzor v mm na papíře, mění se s měřítkem, čára začíná a končí čárkou, 10 typů); přesah střechy jen z části skladby a podbití (okap, štít); 2D kresba (čára, řetězová čára, oblouk, kružnice, obdélník, šrafa s ostrůvky; v půdorysu i v řezu; přichytávání, Prodloužit / Oříznout, Stěna z čáry); okno nad rovinou řezu se v půdorysu řeže ve středu své výšky (nadsvětlík od parapetu 2 000 čárkovaně, volba Zobrazení v půdorysu); strop podkroví napojený na střechu (funkce desky Strop, Spojit prvky strop × střecha, společné vrstvy bez čáry, nad stropem jen krytina); nástroj ve 3D (přepne na Výběr, návrat vrátí nástroj); trasování podlaží (šedý odkaz, přichytávání k odkazu, zapamatování, Shift+F2); správa podlaží (okno Nastavení podlaží, vložit nad / pod, 1.PP, duplikovat, číslování, úrovně v řezu); vikýř etapa 1: typ vikýře (skladby čela, bočnic, střechy), napojené rohy, přerušená nadezdívka pod čelem; 2026-11-30 – odkazová čára popisky místnosti (rovná i lomená, úchyty, zapne se posunem razítka ven); ikony: pravidla stylu, galerie ikon, obecné akce z Lucide (BIM ikony čekají na výběr uživatele); Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-01 – lichoběžníková stěna (tloušťka na začátku a na konci, proměnná vrstva, napojení i na šikmý líc, otvory, výkaz, IFC; metoda nástroje Stěna, Geometrie stěny, úchyty); typy čar podle ISO 128-20 (vzor v mm na papíře, mění se s měřítkem, čára začíná a končí čárkou, 10 typů); přesah střechy jen z části skladby a podbití (okap, štít); 2D kresba (čára, řetězová čára, oblouk, kružnice, obdélník, šrafa s ostrůvky; v půdorysu i v řezu; přichytávání, Prodloužit / Oříznout, Stěna z čáry); okno nad rovinou řezu se v půdorysu řeže ve středu své výšky (nadsvětlík od parapetu 2 000 čárkovaně, volba Zobrazení v půdorysu); strop podkroví napojený na střechu (funkce desky Strop, Spojit prvky strop × střecha, společné vrstvy bez čáry, nad stropem jen krytina); nástroj ve 3D (přepne na Výběr, návrat vrátí nástroj); trasování podlaží (šedý odkaz, přichytávání k odkazu, zapamatování, Shift+F2); správa podlaží (okno Nastavení podlaží, vložit nad / pod, 1.PP, duplikovat, číslování, úrovně v řezu); vikýř etapa 1: typ vikýře (skladby čela, bočnic, střechy), napojené rohy, přerušená nadezdívka pod čelem; 2026-11-30 – odkazová čára popisky místnosti (rovná i lomená, úchyty, zapne se posunem razítka ven); ikony: pravidla stylu, galerie ikon, obecné akce z Lucide (BIM ikony čekají na výběr uživatele); Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Lichoběžníková stěna (úkol uživatele 2026-12-01, vzor Archicad) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 1–9), scéna `?ukazka=stena-lichobeznik`, zídka u terasy v `dum`
+
+- `taper` u stěny (tloušťka proměnné vrstvy na koncích), řez v místě po délce, šikmé hranice vrstev v napojení
+  (`junction/frame.ts`, `junction/band.ts`); příkazy `wall.setTaper` / `wall.removeTaper`, `wall.create`
+  › `thicknessStart` / `thicknessEnd`; metoda Lichoběžníková, sekce Geometrie stěny, úchyty tloušťky;
+  migrace 65 → 66. Rozděleno: `commands/opening/all.ts`, `junction/band.ts`.
 
 ### Typy čar podle ISO 128-20 a měřítko (úkol uživatele 2026-12-01) – v `docs/katalog-typu-car.md` (nastudováno, Rozhodl Code 1–5, Otevřené 1–4), scéna `?ukazka=typy-car`
 
@@ -361,7 +368,7 @@ Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po 2D kresbě, 2026-12-01)
+## Největší soubory (po lichoběžníkové stěně, 2026-12-01)
 
 **Rozděleno 2026-12-01 se souhlasem uživatele (základ 33):** `docs/STAV.md` měl 41 KB – podrobné Hotovo kroků
 2026-11-29 a 2026-11-30 je v `docs/STAV-archiv-3.md` (zde jen nadpisy); STAV.md teď 29 KB. Tabulka níže beze změny
@@ -373,11 +380,11 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 
 | Řádky | Soubor |
 |---|---|
-| 250 | apps/sandbox/src/session/session.ts |
-| 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes `roof-modes.ts` / vlastní soubory) |
+| 250 | apps/sandbox/src/session/session.ts (nové volby nástrojů přes `WeakMap` v `session/new-*.ts`) |
+| 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes vlastní soubory, `taper-mode.ts`) |
+| 249 | packages/core/src/persistence/project-file.ts (další migrace: rozdělit seznam kroků do `persistence/migrations.ts`) |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
-| 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
-| 246 | packages/core/src/section/draw.ts (anotace řezu v `section/annotations.ts`) |
+| 248 | apps/sandbox/src/render/overlay.ts |
 
 Rozděleno 2026-12-01: `commands/all.ts` (příkazy podlaží do `commands/project/all.ts`), `samples/scenes.ts` (scény Z9 / Z10
 do `scenes-steny-z.ts`). **Návrh:** STAV.md má ~40 KB – starší Hotovo (před 2026-11-30) přesunout do `STAV-archiv-2.md`.

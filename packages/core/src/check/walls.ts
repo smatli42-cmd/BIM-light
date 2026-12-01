@@ -49,7 +49,8 @@ interface Body {
 }
 
 function bodyOf(m: Model, w: Wall): Body {
-  const s = wallSection(m, w);
+  // Lichoběžníková stěna: průměrná tloušťka a osa ve středu délky (STAV-steny-tvar).
+  const s = wallSection(m, w, undefined, w.taper ? 0.5 : 0);
   const thickness = s.thickness;
   if (w.path.kind !== 'line') return { wall: w, thickness, axis: null };
   const d = norm(sub(w.path.end, w.path.start));

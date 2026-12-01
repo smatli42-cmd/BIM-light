@@ -11,6 +11,8 @@ import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismVolume } from '../wall-roof/prisms.ts';
+import { fracAt } from '../wall/taper.ts';
+import { wallSection } from '../wall/queries.ts';
 
 export interface LayerQuantity {
   readonly span: LayerSpan;
@@ -73,10 +75,16 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const deductMm2 = deducted.reduce((s, o) => s + o.width * o.height, 0);
   const lengthMm = pathLength(geom.faces.axis);
   const faces = { ref: geom.section.faces.ref, opp: geom.section.faces.opp };
+  // Lichoběžníková stěna: tloušťka vrstvy v místě otvoru, plocha líce z průměrné tloušťky (STAV-steny-tvar).
+  const spanAt = (i: number, s: number) => wallSection(m, w, undefined, fracAt(w, s)).layers[i];
+  const thick = (sp: { from: number; to: number } | undefined) => (sp ? Math.abs(sp.to - sp.from) : 0);
   const layers = geom.layers.map((l, i) => {
-    const t = Math.abs(l.span.to - l.span.from);
+    const t = (thick(spanAt(i, 0)) + thick(spanAt(i, pathLength(w.path)))) / 2;
     const plan = l.polygons.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
-    const holes = through.reduce((s, o) => s + o.width * o.height * t, 0);
+    const holes = through.reduce(
+      (s, o) => s + o.width * o.height * thick(spanAt(i, o.offset + o.width / 2)),
+      0,
+    );
     const niches = openings
       .filter((o) => o.kind === 'niche')
       .reduce((s, o) => s + o.width * o.height * nicheDepthIn(o, l.span, faces), 0);

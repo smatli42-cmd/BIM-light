@@ -17,6 +17,7 @@ import { TypePropsSection, WallPropsSection } from './WallProps.tsx';
 import { WallTagSection } from './WallTags.tsx';
 import { WallEditsSection } from './WallEdits.tsx';
 import { WallJoinsSection } from './WallJoins.tsx';
+import { NewTaperFields, SelectedTaperFields } from './WallTaper.tsx';
 
 /** Záložka Typ: přehled skladby a otevření okna Editor typů (úprava vrstev). */
 function TypeTab({ s, type }: { s: Session; type: WallType }) {
@@ -53,6 +54,7 @@ export function NewWallInfo({ s }: { s: Session }) {
           <Section title="Geometrická metoda">
             <MethodButtons s={s} />
           </Section>
+          <NewTaperFields s={s} />
           <Section title="Referenční čára" info={REF_INFO}>
             <RefLineButtons
               value={s.wallRefLine}
@@ -119,6 +121,7 @@ function SelectedInstance({ s, walls }: { s: Session; walls: Wall[] }) {
         />
       </Section>
       <Construction s={s} walls={walls} />
+      <SelectedTaperFields s={s} walls={walls} />
       <Section
         title="Výška a úroveň"
         info="Spodek a vršek vázané na podlaží; změna výšky podlaží stěnu přepočítá."

@@ -1,6 +1,7 @@
 // Vrstvy stěny v příčném řezu: kde leží líce a hranice vrstev vůči referenční čáře.
 // Offset = vzdálenost v mm doleva od směru kreslení (záporná = doprava).
-import type { HeightBand, ReferenceLine, Wall, WallFace, WallLayer, WallType } from './types.ts';
+import { variableLayerIndex } from '../wall-type/composition.ts';
+import type { HeightBand, ReferenceLine, Wall, WallFace, WallLayer, WallTaper, WallType } from './types.ts';
 
 /** Výchozí výška roviny řezu půdorysu nad podlažím (rozhodnutí 2). */
 export const DEFAULT_CUT_HEIGHT = 1000;
@@ -47,8 +48,27 @@ export interface CrossSection {
   readonly layers: readonly LayerSpan[];
 }
 
-/** Příčný řez stěny pro daný pás: offsety líců, osy a hranic vrstev. */
-export function crossSection(wall: Pick<Wall, 'side' | 'referenceLine'>, band: HeightBand): CrossSection {
+/**
+ * Pás lichoběžníkové stěny v místě `u` (0 = začátek, 1 = konec referenční čáry): proměnná vrstva má
+ * tloušťku lineárně mezi `taper.start` a `taper.end` (STAV-steny-tvar).
+ */
+export function taperedBand(band: HeightBand, taper: WallTaper | undefined, u: number): HeightBand {
+  if (!taper) return band;
+  const idx = variableLayerIndex(band);
+  const t = taper.start + (taper.end - taper.start) * Math.max(0, Math.min(1, u));
+  return { ...band, layers: band.layers.map((l, i) => (i === idx ? { ...l, thickness: t } : l)) };
+}
+
+/**
+ * Příčný řez stěny pro daný pás: offsety líců, osy a hranic vrstev. U lichoběžníkové stěny v místě `u`
+ * (podíl délky referenční čáry, výchozí začátek).
+ */
+export function crossSection(
+  wall: Pick<Wall, 'side' | 'referenceLine' | 'taper'>,
+  band0: HeightBand,
+  u = 0,
+): CrossSection {
+  const band = taperedBand(band0, wall.taper, u);
   const s = wall.side === 'left' ? 1 : -1;
   const t = bandThickness(band);
   const d = referenceDepth(band, wall.referenceLine);

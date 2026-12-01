@@ -4,7 +4,7 @@
 // Typ bez povrchových vrstev, nebo jen z nich: kolmé čelo.
 import { add, angleOf, arcPoints, mul, pathLength, sub, type Vec2 } from '../geometry/index.ts';
 import { stationAt } from '../opening/along.ts';
-import { boundary, radiusAt, type Arm, type FrameLayer } from './frame.ts';
+import { boundary, radiusAt, slopeAt, type Arm, type FrameLayer } from './frame.ts';
 import { halfPlane, signedArea, type HalfPlane } from './half-plane.ts';
 import { sameCut, type EndResult, type LayerEnd } from './types.ts';
 
@@ -41,7 +41,8 @@ function station(arm: Arm, d: number) {
 function piece(arm: Arm, d0: number, d1: number, lo: number, hi: number): Vec2[] {
   const at = (d: number, o: number) => {
     const st = station(arm, d);
-    return add(st.point, mul(st.normal, o));
+    // Lichoběžníková stěna: offset hranice se mění po délce (STAV-steny-tvar).
+    return add(st.point, mul(st.normal, o + slopeAt(arm, o) * (arm.end === 'start' ? d : -d)));
   };
   if (!arm.arc) return [at(d0, lo), at(d1, lo), at(d1, hi), at(d0, hi)];
   const c = arm.arc.c;

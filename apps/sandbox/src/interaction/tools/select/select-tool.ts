@@ -14,7 +14,7 @@ import { itemFromTemp, PermDimDragMode, TempDimDragMode } from './dim-drag.ts';
 import { BoxMode, PressWallMode } from './drag-modes.ts';
 import { DimTextMode } from './dim-text-mode.ts';
 import { dimMenu, edgeMenu, nodeMenu, openingMenu, tempMenu, wallMenu } from './menus.ts';
-import { CurveMode } from './curve-mode.ts';
+import { sideGripMode } from './taper-mode.ts';
 import { PressOpeningMode } from './opening-modes.ts';
 import { NodeMode } from './node-mode.ts';
 import { edgePet, nodePet } from './pet.ts';
@@ -125,7 +125,7 @@ export class SelectTool implements Tool {
     else if (hit.kind === 'grip') {
       const { end: e, wallId: id } = hit.grip;
       if (e === 'flip') s.run('wall.flipSide', { wallIds: [id] });
-      else if (e === 'mid') this.mode = new CurveMode(s, id, p, true);
+      else if (e === 'mid' || e === 'thick-start' || e === 'thick-end') this.mode = sideGripMode(s, id, e, p);
       else {
         this.mode = new NodeMode(s, id, e, p, true);
         this.petOnClick = () => nodePet(s, id, e, this.setMode);
@@ -157,7 +157,7 @@ export class SelectTool implements Tool {
       return dimMenu(s, hit.dim, p.screen);
     }
     if (hit?.kind === 'slab-vertex' && roomLeaderMenu(s, hit.grip, p.screen)) return;
-    if (hit?.kind === 'grip' && hit.grip.end !== 'mid' && hit.grip.end !== 'flip')
+    if (hit?.kind === 'grip' && (hit.grip.end === 'start' || hit.grip.end === 'end'))
       return nodeMenu(s, hit.grip.wallId, hit.grip.end, p.screen);
     if (this.faceOfSelected(p, (face, id) => edgeMenu(s, id, face, p, (m) => (this.mode = m)))) return;
     const op = openingUnder(this.s, p);

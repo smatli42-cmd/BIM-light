@@ -11,6 +11,7 @@ import { allWalls, connectionsOf, getWall, sidesFor, wallSection } from '../wall
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { defineQuery } from './types.ts';
+import { wallThicknesses } from '../wall/taper.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const pt = (p: { x: number; y: number }) => ({ x: r1(p.x), y: r1(p.y) });
@@ -30,6 +31,7 @@ function summary(m: Model, w: Wall) {
     typeId: w.typeId,
     typeName: m.wallTypes[w.typeId]?.name ?? '',
     thickness: wallSection(m, w).thickness,
+    ...(w.taper ? { taper: wallThicknesses(m, w) } : {}),
     path: w.path,
     referenceLine: w.referenceLine,
     side: w.side,

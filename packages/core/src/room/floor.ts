@@ -7,12 +7,13 @@ import type { Model } from '../model/types.ts';
 import type { Opening, OpeningSide } from '../opening/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
-import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { union, type PlanePolygon } from '../covering/polygon.ts';
 import { boundingStatuses, boundingWalls, subPath } from './bounding.ts';
 import type { RoomGeometry } from './geometry.ts';
 import type { Room } from './types.ts';
+import { fracAt } from '../wall/taper.ts';
+import { wallSection } from '../wall/queries.ts';
 
 /** Otvor, pod kterým vede podlaha: průchozí, až k podlaze, ve stavu, který místnost vidí. */
 export const floorOpening = (o: Opening, room: Room): boolean =>
@@ -22,8 +23,11 @@ export const floorOpening = (o: Opening, room: Room): boolean =>
  * Dělicí linie podlahy v otvoru jako odsazení od referenční čáry stěny (mm). Dnes osa stěny; až budou
  * dveře, vrátí linii křídla nebo zárubně.
  */
-export const floorLine = (model: Model, w: Wall, _o: Opening): number =>
-  wallGeometry(model, w, Number.NEGATIVE_INFINITY).section.faces.axis;
+export const floorLine = (model: Model, w: Wall, o: Opening): number => facesAt(model, w, o).axis;
+
+/** Líce stěny ve středu otvoru (lichoběžníková stěna, STAV-steny-tvar). */
+const facesAt = (model: Model, w: Wall, o: Opening) =>
+  wallSection(model, w, undefined, fracAt(w, o.offset + o.width / 2)).faces;
 
 /** Pruh po délce otvoru mezi dvěma odsazeními od referenční čáry. */
 function band(w: Wall, o: Opening, a: number, b: number): Vec2[] {
@@ -39,7 +43,7 @@ const inside = (g: RoomGeometry, p: Vec2) =>
 function stripFor(model: Model, w: Wall, o: Opening, side: OpeningSide): Vec2[] | null {
   const split = o.floorSplit ?? 'split';
   if (split === 'none' || (split !== 'split' && split !== side)) return null;
-  const faces = wallGeometry(model, w, Number.NEGATIVE_INFINITY).section.faces;
+  const faces = facesAt(model, w, o);
   const out = Math.sign(faces[side] - faces.axis) || 1;
   const end = split === 'split' ? floorLine(model, w, o) : faces[side === 'ref' ? 'opp' : 'ref'];
   // 1 mm přesah do místnosti, aby se proužek s obrysem spojil v jeden mnohoúhelník.
@@ -51,10 +55,10 @@ export function floorStrips(model: Model, room: Room, g: RoomGeometry): Vec2[][]
   if (g.state !== 'ok' || !g.outline.length) return [];
   const out: Vec2[][] = [];
   for (const w of boundingWalls(model, room.storeyId, room.status, room.variant)) {
-    const faces = wallGeometry(model, w, Number.NEGATIVE_INFINITY).section.faces;
     const len = pathLength(w.path) || 1;
     for (const o of Object.values(model.openings)) {
       if (o.hostId !== w.id || !floorOpening(o, room)) continue;
+      const faces = facesAt(model, w, o);
       for (const side of ['ref', 'opp'] as const) {
         const away = Math.sign(faces[side] - faces.axis) || 1;
         const probe = pointAt(offsetPath(w.path, faces[side] + away * 5), (o.offset + o.width / 2) / len);

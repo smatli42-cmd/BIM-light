@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { stationAt } from '../opening/along.ts';
 import { findWall, wallSection } from '../wall/queries.ts';
 import type { BoardSize, ElectroElement, ElectroType } from './types.ts';
+import { fracAt } from '../wall/taper.ts';
 
 /** Místní soustava prvku v mm modelu: počátek (líc stěny / bod), osa po líci, osa do místnosti. */
 export interface ElectroFrame {
@@ -39,7 +40,7 @@ export function electroFrame(m: Model, el: ElectroElement): ElectroFrame | null 
   }
   const wall = findWall(m, h.wallId);
   if (!wall) return null;
-  const faces = wallSection(m, wall, faceHeight(el, electroTypeOf(m, el))).faces;
+  const faces = wallSection(m, wall, faceHeight(el, electroTypeOf(m, el)), fracAt(wall, h.offset)).faces;
   const st = stationAt(wall.path, h.offset);
   const off = faces[h.side];
   const away = Math.sign(off - faces.axis) || (h.side === 'ref' ? 1 : -1);

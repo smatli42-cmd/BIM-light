@@ -47,6 +47,7 @@ import { wallMoveEndpoint, wallSetLength } from './wall/endpoint.ts';
 import { wallMove, wallOffset, wallRotate } from './wall/move.ts';
 import { wallScale } from './wall/scale.ts';
 import { wallCurve, wallStraighten } from './wall/curve.ts';
+import { wallRemoveTaper, wallSetTaper } from './wall/taper.ts';
 import { wallFlipSide, wallSetProperties, wallSetType } from './wall/properties.ts';
 import { wallTypeSetMark, wallTypeSetProperties } from './wall-type/properties.ts';
 import { scheduleCreate, scheduleDelete, scheduleUpdate } from './schedule/schedule.ts';
@@ -116,6 +117,8 @@ export const CORE_COMMANDS = [
   wallFlipSide,
   wallCurve,
   wallStraighten,
+  wallSetTaper,
+  wallRemoveTaper,
   wallSetType,
   wallSetThickness,
   wallSetReferenceLine,

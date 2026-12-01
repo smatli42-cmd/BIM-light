@@ -2,7 +2,7 @@
 // k prvku“): vodorovný trám na koruně zdi končí o vnitřní líc navazující stěny, která sahá výš než spodní líc
 // trámu (štít, vyšší zeď); volitelný přesah ho prodlouží do zdi. Neřídí se tvarem napojení zdí pod ním.
 // Výška navazující stěny se bere bez zarážek o trámy (jinak by se pozednice zastavila sama o sebe).
-import { cross, dist, dot, norm, offsetPath, sub, type Vec2 } from '../geometry/index.ts';
+import { cross, dist, dot, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
@@ -11,6 +11,7 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
 import { roofUndersideOf, zAt } from './underside.ts';
+import { wallLine } from '../wall/taper.ts';
 
 const PARALLEL = Math.sin((15 * Math.PI) / 180);
 
@@ -33,10 +34,9 @@ function crossing(model: Model, w: Wall, p: Vec2, d: Vec2): { near: number; far:
   if (w.path.kind !== 'line') return null;
   const e = norm(sub(w.path.end, w.path.start));
   if (Math.abs(cross(d, e)) < PARALLEL) return null;
-  const s = wallSection(model, w);
-  const ts = [s.faces.ref, s.faces.opp].map((o) => {
-    const l = offsetPath(w.path, o);
-    return hit(p, d, l.start, e);
+  const ts = (['ref', 'opp'] as const).map((face) => {
+    const l = wallLine(model, w, (s) => s.faces[face]);
+    return hit(p, d, l.start, norm(sub(l.end, l.start)));
   });
   if (ts.some((t) => t === null)) return null;
   const [near, far] = (ts as number[]).sort((x, y) => x - y) as [number, number];
@@ -44,7 +44,8 @@ function crossing(model: Model, w: Wall, p: Vec2, d: Vec2): { near: number; far:
   const q = { x: p.x + d.x * near, y: p.y + d.y * near };
   const along = dot(sub(q, w.path.start), e);
   const len = dist(w.path.start, w.path.end);
-  return along > -2 * s.thickness && along < len + 2 * s.thickness ? { near, far } : null;
+  const t = wallSection(model, w).thickness;
+  return along > -2 * t && along < len + 2 * t ? { near, far } : null;
 }
 
 export interface PlateEnd {

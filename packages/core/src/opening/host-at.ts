@@ -21,7 +21,7 @@ export function hostAt(model: Model, storeyId: Id, p: Vec2, prefer?: Id, tol = 1
     if (near.t <= 0 || near.t >= 1) continue;
     const s = lengthAt(w.path, near.point);
     const o = dot(sub(p, stationAt(w.path, s).point), stationAt(w.path, s).normal);
-    const f = wallSection(model, w).faces;
+    const f = wallSection(model, w, undefined, near.t).faces;
     const lo = Math.min(f.ref, f.opp) - tol;
     const hi = Math.max(f.ref, f.opp) + tol;
     if (o < lo || o > hi) continue;

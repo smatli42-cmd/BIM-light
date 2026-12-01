@@ -1,7 +1,7 @@
 // „Jízda“ vrstvy přes uzel: v jakém pořadí potká vrstvy druhé stěny, kde je jejich bližší hranice,
 // a jestli vrstva druhé stěny v dané buňce skutečně je (po svém vlastním ořezu).
-import { add, angleOf, arcPoints, dist, dot, mul, sub, type Vec2 } from '../geometry/index.ts';
-import { boundary, radiusAt, type Arm, type Frame, type FrameLayer } from './frame.ts';
+import { angleOf, arcPoints, dist, dot, mul, sub, type Vec2 } from '../geometry/index.ts';
+import { boundary, frameAt, radiusAt, type Arm, type Frame, type FrameLayer } from './frame.ts';
 import { clipAll, MIN_AREA, signedArea, type Cut } from './half-plane.ts';
 
 export interface Crossing {
@@ -31,8 +31,7 @@ export const stopAt = (a: Arm, other: Frame, o: number): Cut => boundary(other, 
 /** Pás vrstvy ramene kolem uzlu (u oblouku výseč mezikruží, nejvýš ±60°). */
 function strip(a: Frame, lo: number, hi: number, reach: number): Vec2[] {
   if (!a.arc) {
-    const at = (u: number, v: number) => add(add(a.origin, mul(a.tangent, u)), mul(a.normal, v));
-    return [at(-reach, lo), at(reach, lo), at(reach, hi), at(-reach, hi)];
+    return [frameAt(a, -reach, lo), frameAt(a, reach, lo), frameAt(a, reach, hi), frameAt(a, -reach, hi)];
   }
   const [r1, r2] = [radiusAt(a.arc, lo), radiusAt(a.arc, hi)];
   const ang = angleOf(sub(a.origin, a.arc.c));

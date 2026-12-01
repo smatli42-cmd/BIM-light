@@ -33,6 +33,12 @@ export function resizableLayerIndex(band: HeightBand): number {
   return core >= 0 ? core : thickest(band.layers, () => true);
 }
 
+/** Proměnná vrstva lichoběžníkové stěny: vrstva s příznakem `variable`, jinak nejtlustší jádro. */
+export function variableLayerIndex(band: HeightBand): number {
+  const flagged = band.layers.findIndex((l) => l.variable);
+  return flagged >= 0 ? flagged : resizableLayerIndex(band);
+}
+
 /** Pás s tloušťkou změněnou o `delta` (jen měněná vrstva). */
 export function bandWithDelta(band: HeightBand, delta: number): HeightBand {
   const idx = resizableLayerIndex(band);
@@ -47,7 +53,8 @@ const sameLayer = (a: WallLayer, b: WallLayer) =>
   a.thickness === b.thickness &&
   a.function === b.function &&
   a.extendTop === b.extendTop &&
-  a.extendBottom === b.extendBottom;
+  a.extendBottom === b.extendBottom &&
+  !!a.variable === !!b.variable;
 
 /** Stejná skladba (pásy i vrstvy), bez ohledu na název a původ. */
 export function sameComposition(a: readonly HeightBand[], b: readonly HeightBand[]): boolean {

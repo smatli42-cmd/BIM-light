@@ -20,6 +20,11 @@ export interface WallLayer {
    * končí u stěny. Bez hodnoty podle polohy: nad nosnou vrstvou pokračuje, nosná a pod ní končí.
    */
   readonly overhang?: LayerOverhang;
+  /**
+   * Proměnná vrstva lichoběžníkové stěny (jako vrstva „Variable“ v Revitu); bez příznaku v pásu se mění
+   * nejtlustší jádro (`variableLayerIndex`).
+   */
+  readonly variable?: boolean;
 }
 
 export type LayerOverhang = 'continue' | 'stop';

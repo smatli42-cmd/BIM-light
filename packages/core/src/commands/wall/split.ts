@@ -80,8 +80,17 @@ export const wallSplit = defineCommand<{ wallId: Id; point: Vec2; gap?: number }
     if (ops.some((o) => o.offset < sSplit + gap / 2 && o.offset + o.width > sSplit - gap / 2))
       fail('invalid', 'Stěnu nejde rozdělit přes otvor; posuňte bod rozdělení mimo otvor');
     const [pa, pb, sB] = parts(w, sSplit, gap);
-    const a: Wall = { ...w, path: pa };
-    const b: Wall = { ...w, id: ctx.newId(), path: pb };
+    const len = pathLength(w.path);
+    // Lichoběžník: každá část dostane tloušťku proměnné vrstvy v místě rozdělení (STAV-steny-tvar).
+    const tp = w.taper;
+    const varAt = (s: number) => (tp ? tp.start + ((tp.end - tp.start) * s) / len : 0);
+    const a: Wall = { ...w, path: pa, ...(tp ? { taper: { start: tp.start, end: varAt(sB - gap) } } : {}) };
+    const b: Wall = {
+      ...w,
+      id: ctx.newId(),
+      path: pb,
+      ...(tp ? { taper: { start: varAt(sB), end: tp.end } } : {}),
+    };
     const rehosted = ops
       .filter((o) => o.offset >= sSplit)
       .map((o) => ({ ...o, hostId: b.id, offset: o.offset - sB }));

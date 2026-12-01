@@ -12,6 +12,8 @@ import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { NICHE_MIN_DEPTH, NICHE_MIN_HEIGHT, ROOM_BOUNDARY_HEIGHT } from './types.ts';
+import { fracAt } from '../wall/taper.ts';
+import { wallSection } from '../wall/queries.ts';
 
 /** Stavy stěn, které ohraničují místnost daného stavu. */
 export const boundingStatuses = (s: Status): readonly Status[] =>
@@ -49,7 +51,7 @@ export function subPath(p: Path, t0: number, t1: number): Vec2[] {
 
 /** Půdorys výklenku: pruh od líce do hloubky po délce otvoru. */
 export function nicheOutline(model: Model, w: Wall, o: Opening): Vec2[] {
-  const sec = wallGeometry(model, w, Number.NEGATIVE_INFINITY).section;
+  const sec = wallSection(model, w, undefined, fracAt(w, o.offset + o.width / 2));
   const face = sec.faces[o.side];
   const into = Math.sign(sec.faces.axis - face) || 1;
   const len = pathLength(w.path) || 1;

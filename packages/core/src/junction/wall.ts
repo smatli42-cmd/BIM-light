@@ -1,6 +1,6 @@
 // Obrys každé vrstvy jedné stěny po napojení: pás vrstvy ∩ poloroviny obou konců − mezery (stěna jako
 // hostitel v T, kříž, dvojice v uzlu, otvory v rovině řezu – Z4) + kousky navíc (zahnutá omítka).
-// Kousky jedné vrstvy se slijí. Pás vrstvy (přímka, oblouk) je v band.ts.
+// Kousky jedné vrstvy se slijí. Pás vrstvy (přímka, oblouk, lichoběžník) je v band.ts.
 import { mul, pathLength, type Path, type PathEnd, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { stationAt } from '../opening/along.ts';
@@ -10,8 +10,8 @@ import { cuttingOpenings } from '../opening/plan-cut.ts';
 import type { Opening } from '../opening/types.ts';
 import { DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import { wallSection } from '../wall/queries.ts';
-import type { Wall } from '../wall/types.ts';
 import { bandPolygon } from './band.ts';
+import type { Wall } from '../wall/types.ts';
 import { unionLoops } from './chain.ts';
 import { neighbours, subEdges } from './edges.ts';
 import { clipAll, halfPlane, MIN_AREA, signedArea, type Cut } from './half-plane.ts';
@@ -109,6 +109,7 @@ function build(
   level?: number,
 ): WallJunction {
   const section = wallSection(model, wall);
+  const endSection = wall.taper && !isArc(wall.path) ? wallSection(model, wall, undefined, 1) : undefined;
   const gaps = [
     ...src.nodes.flatMap((n) => n.gaps.get(wall.id) ?? []),
     ...openingGaps(model, wall, openings, level),
@@ -118,10 +119,14 @@ function build(
   const layers = section.layers.map((span, i) => {
     const s = src.start.layers[i] ?? empty;
     const e = src.end.layers[i] ?? empty;
-    const band = bandPolygon(wall.path, Math.min(span.from, span.to), Math.max(span.from, span.to), {
-      start: s.extend,
-      end: e.extend,
-    });
+    const to = endSection?.layers[i];
+    const band = bandPolygon(
+      wall.path,
+      Math.min(span.from, span.to),
+      Math.max(span.from, span.to),
+      { start: s.extend, end: e.extend },
+      to ? { lo: Math.min(to.from, to.to), hi: Math.max(to.from, to.to) } : undefined,
+    );
     return layerPieces(
       band,
       geo,

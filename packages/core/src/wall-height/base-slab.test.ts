@@ -58,7 +58,8 @@ describe('hlášení uživatele / stěna stojí na nosné desce (Revit „Připo
           .map((s) => slabLevels(m, s).top),
       );
     const ground = slabTop(lower!.id);
-    for (const w of allWalls(m).filter((w) => w.storeyId === lower!.id))
+    // Lichoběžníková zídka u terasy (STAV-steny-tvar) stojí venku na terénu, ne na desce.
+    for (const w of allWalls(m).filter((w) => w.storeyId === lower!.id && !w.taper))
       expect([m.wallTypes[w.typeId]?.name, wallHeight(m, w).bottom]).toEqual([
         m.wallTypes[w.typeId]?.name,
         ground,

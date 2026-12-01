@@ -5,7 +5,6 @@ import {
   carrierOf,
   dist,
   intersectNearest,
-  offsetPath,
   reversePath,
   tessellate,
   withEnd,
@@ -14,10 +13,11 @@ import {
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { wallGeometry } from '../wall/geometry.ts';
 import { getWall } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { signedArea } from './geometry.ts';
+import { wallLine } from '../wall/taper.ts';
+import type { CrossSection } from '../wall/layers.ts';
 
 /** Kudy vede obrys: vnitřní líc stěny, nebo vnitřní líc nosného jádra (Revit „k jádru“). */
 export type WallBoundary = 'face' | 'core';
@@ -52,8 +52,7 @@ function orderLoop(walls: readonly Wall[]): Leg[] {
 }
 
 /** Odsazení vnitřní hrany od osy stěny (kladně = doleva od směru stěny). */
-function innerOffset(model: Model, w: Wall, sign: number, boundary: WallBoundary): number {
-  const sec = wallGeometry(model, w).section;
+function innerOffset(sec: CrossSection, sign: number, boundary: WallBoundary): number {
   const core = sec.layers.filter((l) => l.layer.function === 'core').flatMap((l) => [l.from, l.to]);
   const cands = boundary === 'core' && core.length ? core : [sec.faces.ref, sec.faces.opp];
   return cands.reduce((a, b) => (sign * b > sign * a ? b : a));
@@ -66,7 +65,7 @@ function innerLines(model: Model, legs: readonly Leg[], boundary: WallBoundary):
   return legs.map((l) => {
     // Uvnitř je vlevo od směru oběhu (proti směru hodin); u obrácené stěny je to její pravá strana.
     const sign = (ccw ? 1 : -1) * (l.reversed ? -1 : 1);
-    const line = offsetPath(l.wall.path, innerOffset(model, l.wall, sign, boundary));
+    const line = wallLine(model, l.wall, (sec) => innerOffset(sec, sign, boundary));
     return l.reversed ? reversePath(line) : line;
   });
 }

@@ -34,7 +34,7 @@ import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types
 import type { DraftItem } from '../drafting/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 65;
+export const SCHEMA_VERSION = 66;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';

@@ -52,6 +52,8 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'wall-line': ['metody', 'Metoda Stěny – z čáry'],
   'wall-single': ['metody', 'Metoda Stěny – jedna'],
   'wall-chain': ['metody', 'Metoda Stěny – řetěz'],
+  'wall-taper': ['metody', 'Metoda Stěny – lichoběžníková'],
+  'wall-outline': ['metody', 'Metoda Stěny – z obrysu'],
   'ref-out': ['metody', 'Referenční čára – vně'],
   'ref-mid': ['metody', 'Referenční čára – osa'],
   'ref-in': ['metody', 'Referenční čára – uvnitř'],

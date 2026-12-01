@@ -62,7 +62,7 @@ function classify(model: Model, walls: readonly Wall[], a: Vec2, b: Vec2): Hit |
     const st = stationAt(w.path, s);
     const o = dot(sub(probe, st.point), st.normal) + dot(n, st.normal);
     const parallel = Math.abs(cross(d, st.tangent)) < 0.5;
-    const f = wallSection(model, w).faces;
+    const f = wallSection(model, w, undefined, s / (pathLength(w.path) || 1)).faces;
     const hit: Hit = parallel
       ? Math.abs(o - f.ref) <= Math.abs(o - f.opp)
         ? { wallId: w.id, side: 'ref', score: Math.abs(o - f.ref) }

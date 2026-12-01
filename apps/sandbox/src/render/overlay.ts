@@ -181,6 +181,20 @@ export function drawGrips(
       drawFlipArrows(ctx, g.at, g.dir ?? { x: 0, y: -1 });
       continue;
     }
+    if (g.end === 'thick-start' || g.end === 'thick-end') {
+      // Úchyt tloušťky lichoběžníkové stěny: kosočtverec (STAV-steny-tvar).
+      ctx.beginPath();
+      [
+        [0, -5.5],
+        [5.5, 0],
+        [0, 5.5],
+        [-5.5, 0],
+      ].forEach(([x, y], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, g.at.x + (x ?? 0), g.at.y + (y ?? 0)));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      continue;
+    }
     if (g.end === 'mid') {
       ctx.beginPath();
       ctx.arc(g.at.x, g.at.y, 4.5, 0, Math.PI * 2);

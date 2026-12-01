@@ -7,6 +7,7 @@ import { arcStep, densifyRing, jambPoint } from '../opening/jamb-map.ts';
 import { openingLevels, openingSpan } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { getWall, wallSection } from '../wall/queries.ts';
+import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 import type { OpeningFill, WindowType } from './types.ts';
 
@@ -35,15 +36,22 @@ export interface FillPlace {
 }
 
 /** Hloubka vnějšího líce jádra od vnějšího líce (nebo null, když stěna jádro nemá). */
-function coreDepth(model: Model, wall: Wall, vExt: number): number | null {
-  const sec = wallSection(model, wall);
+function coreDepth(model: Model, wall: Wall, vExt: number, u = 0): number | null {
+  const sec = wallSection(model, wall, undefined, u);
   const core = sec.layers.filter((l) => l.layer.function === 'core');
   if (!core.length) return null;
   return Math.min(...core.flatMap((l) => [Math.abs(l.from - vExt), Math.abs(l.to - vExt)]));
 }
 
 /** Hloubka rámu od vnějšího líce podle osazení typu (oříznutá do tloušťky stěny). */
-function placementDepth(model: Model, wall: Wall, t: WindowType, thickness: number, vExt: number): number {
+function placementDepth(
+  model: Model,
+  wall: Wall,
+  t: WindowType,
+  thickness: number,
+  vExt: number,
+  u = 0,
+): number {
   const d = t.frame.depth;
   const p = t.placement;
   const raw =
@@ -52,7 +60,7 @@ function placementDepth(model: Model, wall: Wall, t: WindowType, thickness: numb
       : p.ref === 'interior'
         ? thickness - d - p.offset
         : p.ref === 'core'
-          ? (coreDepth(model, wall, vExt) ?? (thickness - d) / 2) + p.offset
+          ? (coreDepth(model, wall, vExt, u) ?? (thickness - d) / 2) + p.offset
           : (thickness - d) / 2 + p.offset;
   return Math.max(0, Math.min(Math.max(0, thickness - d), raw));
 }
@@ -63,12 +71,14 @@ export function fillPlace(model: Model, o: Opening): FillPlace | null {
   const type = fill ? model.windowTypes[fill.typeId] : undefined;
   if (!fill || !type || o.kind !== 'through') return null;
   const wall = getWall(model, o.hostId);
-  const f = wallSection(model, wall).faces;
+  const { s0, s1 } = openingSpan(o);
+  // Lichoběžníková stěna: líce ve středu otvoru (STAV-steny-tvar).
+  const u = fracAt(wall, (s0 + s1) / 2);
+  const f = wallSection(model, wall, undefined, u).faces;
   const open = fill.openSide === 'ref' ? f.ref : f.opp;
   const vExt = fill.openSide === 'ref' ? f.opp : f.ref;
   const inward = Math.sign(open - vExt) >= 0 ? 1 : -1;
   const thickness = Math.abs(open - vExt);
-  const { s0, s1 } = openingSpan(o);
   // Pohled ze strany otvírání proti stěně: díváme se ve směru −inward·normála; vpravo je pak
   // +tečna, když je směr pohledu +normála (inward = −1).
   const xAlongS = inward < 0;
@@ -83,7 +93,7 @@ export function fillPlace(model: Model, o: Opening): FillPlace | null {
     thickness,
     vExt,
     inward,
-    frameDepth: placementDepth(model, wall, type, thickness, vExt),
+    frameDepth: placementDepth(model, wall, type, thickness, vExt, u),
     s0,
     s1,
     xAlongS,

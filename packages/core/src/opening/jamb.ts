@@ -4,11 +4,12 @@
 // se vnější zateplení přetáhne přes rám (opening/insulation-overlap.ts).
 // Nika vyřízne jen to, co leží do hloubky od zvoleného líce; bez obalení.
 import { angleOf, arcData, arcPoints, sub, type Vec2 } from '../geometry/index.ts';
-import { boundary, frameLayers, frameNear, type FrameLayer } from '../junction/frame.ts';
+import { boundary, frameLayers, frameNear, slopeAt, slopesOf, type FrameLayer } from '../junction/frame.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import type { Gap } from '../junction/types.ts';
 import type { Model } from '../model/types.ts';
 import { wallSection } from '../wall/queries.ts';
+import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 import { pointAtStation, stationAt } from './along.ts';
 import { jambHalfPlane, jambModeOf, jambRing } from './jamb-map.ts';
@@ -31,8 +32,10 @@ const outside = (wall: Wall, o: Opening, a: number, b: number) => [
  * Obdélník (u oblouku výseč mezikruží) mezi vzdálenostmi `a`, `b` a offsety `lo`, `hi`. Radiální ostění
  * na mřížce oblouku (hrany se spárují se sousedními kousky vrstev), rovnoběžné po zhuštěných bodech.
  */
-function quad(wall: Wall, o: Opening, a: number, b: number, lo: number, hi: number): Vec2[] {
-  const at = (s: number, off: number) => pointAtStation(wall.path, s, off);
+function quad(wall: Wall, o: Opening, a: number, b: number, lo: number, hi: number, sl?: Sloped): Vec2[] {
+  // Lichoběžníková stěna: hranice vrstev se po délce posouvají o sklon (STAV-steny-tvar).
+  const at = (s: number, off: number) =>
+    pointAtStation(wall.path, s, off + (sl ? slopeAt(sl.frame, off) * (s - sl.s) : 0));
   const p = wall.path;
   if (p.kind !== 'arc' || Math.abs(p.bulge) < 1e-9) return [at(a, lo), at(b, lo), at(b, hi), at(a, hi)];
   if (jambModeOf(o) === 'parallel') {
@@ -53,6 +56,12 @@ function quad(wall: Wall, o: Opening, a: number, b: number, lo: number, hi: numb
   if (sw < -Math.PI) sw += 2 * Math.PI;
   const poly = [...arcPoints(c, rAt(lo), a0, sw), ...arcPoints(c, rAt(hi), a0 + sw, -sw)];
   return signedArea(poly) >= 0 ? poly : poly.reverse();
+}
+
+/** Sklony hranic vrstev a místo, kde platí offsety (střed otvoru). */
+interface Sloped {
+  readonly frame: { readonly slopes?: ReturnType<typeof slopesOf> };
+  readonly s: number;
 }
 
 interface Wrap {
@@ -114,7 +123,8 @@ function frameFaces(model: Model, o: Opening): [number, number] | undefined {
 
 function throughGaps(model: Model, wall: Wall, o: Opening): Gap[] {
   const { s0, s1 } = openingSpan(o);
-  const layers = frameLayers(model, wall);
+  const layers = frameLayers(model, wall, fracAt(wall, (s0 + s1) / 2));
+  const sl: Sloped = { frame: { slopes: slopesOf(layers) }, s: (s0 + s1) / 2 };
   const half = (s1 - s0) / 2;
   const frame = frameFaces(model, o);
   const w = wraps(layers, half, frame);
@@ -129,15 +139,15 @@ function throughGaps(model: Model, wall: Wall, o: Opening): Gap[] {
     if (wr && wr.reach - wr.from > 1e-6) {
       const from = Math.min(half, wr.from + shift);
       extras.push(
-        quad(wall, o, s0 + from, s0 + r, wr.lo, wr.hi),
-        quad(wall, o, s1 - r, s1 - from, wr.lo, wr.hi),
+        quad(wall, o, s0 + from, s0 + r, wr.lo, wr.hi, sl),
+        quad(wall, o, s1 - r, s1 - from, wr.lo, wr.hi, sl),
       );
     }
     const strip = ext?.strip?.index === l.index ? ext.strip : undefined;
     if (strip && ext)
       extras.push(
-        quad(wall, o, s0, s0 + ext.ov, strip.lo, strip.hi),
-        quad(wall, o, s1 - ext.ov, s1, strip.lo, strip.hi),
+        quad(wall, o, s0, s0 + ext.ov, strip.lo, strip.hi, sl),
+        quad(wall, o, s1 - ext.ov, s1, strip.lo, strip.hi, sl),
       );
     return extras.length ? { layer: l.index, keep, extras } : { layer: l.index, keep };
   });
@@ -145,7 +155,7 @@ function throughGaps(model: Model, wall: Wall, o: Opening): Gap[] {
 
 function nicheGaps(model: Model, wall: Wall, o: Opening): Gap[] {
   const { s0, s1 } = openingSpan(o);
-  const faces = wallSection(model, wall).faces;
+  const faces = wallSection(model, wall, undefined, fracAt(wall, (s0 + s1) / 2)).faces;
   const face = o.side === 'ref' ? faces.ref : faces.opp;
   const into = Math.sign((o.side === 'ref' ? faces.opp : faces.ref) - face);
   const st = stationAt(wall.path, (s0 + s1) / 2);
@@ -153,7 +163,7 @@ function nicheGaps(model: Model, wall: Wall, o: Opening): Gap[] {
     x: st.normal.x * into,
     y: st.normal.y * into,
   });
-  return frameLayers(model, wall).map((l) => ({
+  return frameLayers(model, wall, fracAt(wall, (s0 + s1) / 2)).map((l) => ({
     layer: l.index,
     keep: [
       ...outside(wall, o, s0, s1),

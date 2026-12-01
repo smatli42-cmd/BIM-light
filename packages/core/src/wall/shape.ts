@@ -13,7 +13,12 @@ const MAX_SWEEP = (350 * Math.PI) / 180;
 /** Proč tvar stěny nejde, nebo null. */
 export function wallShapeProblem(model: Model, w: Wall): string | null {
   const p = w.path;
+  if (w.taper && (w.taper.start <= 0 || w.taper.end <= 0))
+    return 'Proměnná vrstva lichoběžníkové stěny musí mít kladnou tloušťku';
   if (p.kind !== 'arc' || Math.abs(p.bulge) < 1e-9) return null;
+  // Archicad: lichoběžníková stěna je vždy přímá (STAV-steny-tvar, Rozhodl Code).
+  if (w.taper)
+    return 'Lichoběžníková stěna může být jen přímá (nejdřív ji vyrovnejte, nebo zrušte lichoběžník)';
   const a = arcData(p);
   if (Math.abs(a.sweep) > MAX_SWEEP) return 'Oblouk stěny smí mít nejvýš 350° (kruh nakreslete ze dvou stěn)';
   const s = wallSection(model, w);

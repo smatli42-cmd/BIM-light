@@ -37,6 +37,17 @@ export interface Wall extends ElementBase {
    * Base“ ke střeše): pod střechou spodek sleduje horní líc skladby + odsazení; chybí = rovný spodek.
    */
   readonly roofBase?: WallRoofAttach;
+  /**
+   * Lichoběžníková stěna (Archicad Geometrie stěny „lichoběžníková“, STAV-steny-tvar): tloušťka proměnné
+   * vrstvy typu na začátku a na konci (mm); ostatní vrstvy mají stálou tloušťku. Jen přímá stěna.
+   */
+  readonly taper?: WallTaper;
+}
+
+/** Tloušťka proměnné vrstvy na začátku a na konci referenční čáry (mm, kladné). */
+export interface WallTaper {
+  readonly start: number;
+  readonly end: number;
 }
 
 /**

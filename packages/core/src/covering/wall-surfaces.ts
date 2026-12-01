@@ -15,6 +15,7 @@ import { withFloor } from './frame.ts';
 import { clipRect, difference, planePolygon, polygonsArea, rect } from './polygon.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { zoneBands, zonesFor } from './zones.ts';
+import { fracAt } from '../wall/taper.ts';
 
 /** Otvor promítnutý do roviny úseku líce. */
 export interface FaceOpening {
@@ -48,14 +49,15 @@ export function faceOpenings(
 ): FaceOpening[] {
   if (run.side !== 'ref' && run.side !== 'opp') return [];
   const statuses = boundingStatuses(room.status);
-  const face = wallSection(model, wall).faces[run.side];
+  const side = run.side;
+  const face = (s: number) => wallSection(model, wall, undefined, fracAt(wall, s)).faces[side];
   return openingsOf(model, wall.id)
     .filter((o) => statuses.includes(o.status) && (o.kind === 'through' || o.side === run.side))
     .flatMap((o) => {
       const lv = openingLevels(model, o, wall);
       const v0 = lv.bottom - floorZ;
       const v1 = lv.top - floorZ;
-      const uAt = (s: number) => run.uOf(pointAtStation(wall.path, s, face));
+      const uAt = (s: number) => run.uOf(pointAtStation(wall.path, s, face(s)));
       const ua = uAt(o.offset);
       const ub = uAt(o.offset + o.width);
       const [u0, u1] = ua <= ub ? [ua, ub] : [ub, ua];

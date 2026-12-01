@@ -27,11 +27,17 @@ export function getWallType(model: Model, id: Id): WallType {
 export const allWalls = (model: Model): Wall[] =>
   Object.values(model.elements).filter((e): e is Wall => e.category === 'wall');
 
-/** Příčný řez stěny v rovině řezu půdorysu. */
-export function wallSection(model: Model, wall: Wall, cutHeight = DEFAULT_CUT_HEIGHT): CrossSection {
+/**
+ * Příčný řez stěny v rovině řezu půdorysu; u lichoběžníkové stěny v místě `u` (0 = začátek, 1 = konec
+ * referenční čáry, výchozí začátek).
+ */
+export function wallSection(model: Model, wall: Wall, cutHeight = DEFAULT_CUT_HEIGHT, u = 0): CrossSection {
   const type = getWallType(model, wall.typeId);
-  return crossSection(wall, bandAt(type, cutHeight - wall.height.baseOffset));
+  return crossSection(wall, bandAt(type, cutHeight - wall.height.baseOffset), u);
 }
+
+/** Je stěna lichoběžníková (proměnná tloušťka)? */
+export const isTapered = (wall: Wall): boolean => !!wall.taper && wall.taper.start !== wall.taper.end;
 
 export const allConnections = (model: Model): WallConnection[] =>
   Object.values(model.relations).filter((r) => r.kind === 'wall-connection');

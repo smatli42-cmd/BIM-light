@@ -1,6 +1,8 @@
 // Místní rám stěny v uzlu: bod na referenční čáře, směr kreslení, levá normála a vrstvy jako pásy
 // offsetů. Hranice vrstvy = přímka bod + normála × offset ve směru tečny; u obloukové stěny (Z5)
 // soustředná kružnice o poloměru R − s·offset (s = +1 proti směru hodin, normála míří ke středu).
+// Lichoběžníková stěna (STAV-steny-tvar): hranice je přímka se sklonem k = d(offset) / d(délka), offsety
+// rámu platí v jeho počátku.
 import {
   add,
   arcData,
@@ -11,6 +13,7 @@ import {
   mul,
   nearestOnPath,
   norm,
+  pathLength,
   sub,
   tangentAt,
   type Path,
@@ -35,6 +38,9 @@ export interface FrameLayer {
   /** Tepelná izolace (přetažení zateplení přes rám okna). */
   readonly insulation?: boolean;
   readonly materialId: Id;
+  /** Sklon hranic lichoběžníkové stěny (změna offsetu na mm délky ve směru kreslení); chybí = 0. */
+  readonly kLo?: number;
+  readonly kHi?: number;
 }
 
 /** Kružnice obloukové stěny: poloměr v offsetu o = R − s·o. */
@@ -57,6 +63,8 @@ export interface Frame {
   /** Offsety líců celé stěny (lo < hi). */
   readonly lo: number;
   readonly hi: number;
+  /** Sklony hranic lichoběžníkové stěny seřazené podle offsetu; chybí = rovnoběžné hranice. */
+  readonly slopes?: readonly { readonly o: number; readonly k: number }[];
 }
 
 /** Konec stěny v uzlu: rám + směr z uzlu do těla stěny. */
@@ -65,11 +73,21 @@ export interface Arm extends Frame {
   readonly out: Vec2;
 }
 
-export function frameLayers(model: Model, wall: Wall): FrameLayer[] {
-  return wallSection(model, wall).layers.map((s, index) => ({
+/** Vrstvy stěny jako pásy offsetů v místě `u` (podíl délky; u lichoběžníkové stěny i se sklonem). */
+export function frameLayers(model: Model, wall: Wall, u = 0): FrameLayer[] {
+  const taper = wall.taper && !isArc(wall.path) ? wall.taper : undefined;
+  const len = pathLength(wall.path) || 1;
+  const a = taper ? wallSection(model, wall, undefined, 0).layers : [];
+  const b = taper ? wallSection(model, wall, undefined, 1).layers : [];
+  const slope = (i: number, pick: (x: number, y: number) => number): number => {
+    const [p, q] = [a[i], b[i]];
+    return p && q ? (pick(q.from, q.to) - pick(p.from, p.to)) / len : 0;
+  };
+  return wallSection(model, wall, undefined, u).layers.map((s, index) => ({
     index,
     lo: Math.min(s.from, s.to),
     hi: Math.max(s.from, s.to),
+    ...(taper ? { kLo: slope(index, Math.min), kHi: slope(index, Math.max) } : {}),
     prio: joinRank(model, s.layer.materialId),
     core: s.layer.function === 'core',
     finish: s.layer.function === 'finish',
@@ -86,17 +104,65 @@ function arcOf(p: Path): FrameArc | undefined {
   return { c: a.center, R: a.radius, s: a.sweep > 0 ? 1 : -1 };
 }
 
-function frameOf(model: Model, wall: Wall, origin: Vec2, tangent: Vec2): Frame {
-  const layers = frameLayers(model, wall);
+/** Sklony hranic seřazené podle offsetu (jen lichoběžníková stěna). */
+export function slopesOf(layers: readonly FrameLayer[]) {
+  if (!layers.some((l) => l.kLo !== undefined)) return undefined;
+  const pts = layers.flatMap((l) => [
+    { o: l.lo, k: l.kLo ?? 0 },
+    { o: l.hi, k: l.kHi ?? 0 },
+  ]);
+  return pts.sort((p, q) => p.o - q.o);
+}
+
+function frameOf(model: Model, wall: Wall, origin: Vec2, tangent: Vec2, u = 0): Frame {
+  const layers = frameLayers(model, wall, u);
   const lo = Math.min(...layers.map((l) => l.lo));
   const hi = Math.max(...layers.map((l) => l.hi));
   const arc = arcOf(wall.path);
-  return { wall, origin, tangent, normal: leftNormal(tangent), layers, lo, hi, ...(arc ? { arc } : {}) };
+  const slopes = slopesOf(layers);
+  return {
+    wall,
+    origin,
+    tangent,
+    normal: leftNormal(tangent),
+    layers,
+    lo,
+    hi,
+    ...(arc ? { arc } : {}),
+    ...(slopes ? { slopes } : {}),
+  };
 }
+
+/** Sklon hranice v offsetu `o` (mezi hranicemi lineárně, mimo ně podle krajní). */
+export function slopeAt(f: { readonly slopes?: Frame['slopes'] | undefined }, o: number): number {
+  const s = f.slopes;
+  if (!s || !s.length) return 0;
+  const first = s[0] as { o: number; k: number };
+  if (o <= first.o) return first.k;
+  for (let i = 1; i < s.length; i++) {
+    const [p, q] = [s[i - 1] as { o: number; k: number }, s[i] as { o: number; k: number }];
+    if (o <= q.o + 1e-9) return q.o - p.o < 1e-9 ? q.k : p.k + ((q.k - p.k) * (o - p.o)) / (q.o - p.o);
+  }
+  return (s[s.length - 1] as { o: number; k: number }).k;
+}
+
+/** Směr hranice v offsetu `o` (u lichoběžníkové stěny šikmý). */
+export const lineDirAt = (f: Frame, o: number): Vec2 => {
+  const k = slopeAt(f, o);
+  return k ? norm(add(f.tangent, mul(f.normal, k))) : f.tangent;
+};
+
+/** Bod hranice v offsetu `o` posunutý o `u` mm ve směru kreslení od počátku rámu. */
+export const frameAt = (f: Frame, u: number, o: number): Vec2 =>
+  add(add(f.origin, mul(f.tangent, u)), mul(f.normal, o + slopeAt(f, o) * u));
 
 /** Rám průběžné stěny (hostitel v T, kříž) poblíž bodu. */
 export function frameNear(model: Model, wall: Wall, near: Vec2): Frame {
   const p = wall.path;
+  if (!isArc(p) && wall.taper) {
+    const hit = nearestOnPath(p, near);
+    return frameOf(model, wall, hit.point, tangentAt(p, 'start'), Math.max(0, Math.min(1, hit.t)));
+  }
   if (!isArc(p)) return frameOf(model, wall, p.start, tangentAt(p, 'start'));
   const hit = nearestOnPath(p, near);
   const a = arcData(p);
@@ -107,7 +173,7 @@ export function frameNear(model: Model, wall: Wall, near: Vec2): Frame {
 
 export function armOf(model: Model, wall: Wall, end: PathEnd): Arm {
   const t = tangentAt(wall.path, end);
-  const f = frameOf(model, wall, endPoint(wall.path, end), t);
+  const f = frameOf(model, wall, endPoint(wall.path, end), t, end === 'start' ? 0 : 1);
   return { ...f, end, out: end === 'start' ? t : mul(t, -1) };
 }
 
@@ -119,13 +185,15 @@ export type Curve =
 /** Hranice v offsetu `o` rámu. */
 export function curveAt(f: Frame, o: number): Curve {
   const p = add(f.origin, mul(f.normal, o));
-  return f.arc ? { kind: 'circle', c: f.arc.c, r: radiusAt(f.arc, o) } : { kind: 'line', p, d: f.tangent };
+  return f.arc
+    ? { kind: 'circle', c: f.arc.c, r: radiusAt(f.arc, o) }
+    : { kind: 'line', p, d: lineDirAt(f, o) };
 }
 
 /** Řez hranicí v offsetu `o`, který drží stranu ve směru `toward` (měřeno v uzlu). */
 export function boundary(f: Frame, o: number, toward: Vec2): Cut {
   const p = add(f.origin, mul(f.normal, o));
-  if (!f.arc) return halfPlane(p, f.tangent, toward);
+  if (!f.arc) return halfPlane(p, lineDirAt(f, o), toward);
   return { c: f.arc.c, r: radiusAt(f.arc, o), inside: dot(sub(p, f.arc.c), toward) < 0 };
 }
 

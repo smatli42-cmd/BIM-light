@@ -9,11 +9,12 @@ import { IFC_CLASS } from '../../model/categories.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements, putRelations } from '../../model/update.ts';
 import type { ConnectionType, WallConnection } from '../../relation/types.ts';
-import { endToType } from '../../wall/queries.ts';
+import { endToType, wallSection } from '../../wall/queries.ts';
+import { withTaper } from './taper.ts';
 import type { ReferenceLine, Wall, WallSide } from '../../wall/types.ts';
 import { storeyOf, wallOf, wallTypeOf } from '../lookup.ts';
 import { PATH_SCHEMA, S } from '../schema.ts';
-import { defineCommand } from '../types.ts';
+import { defineCommand, fail } from '../types.ts';
 import { assertPath, CONNECTION_SCHEMA, HEIGHT_SCHEMA, placedHeight } from './shared.ts';
 import { FLAT_TOP } from '../../wall-height/top-profile.ts';
 
@@ -30,6 +31,9 @@ export interface WallCreateParams {
   connections?: { end: PathEnd; wallId: string; at: ConnectionType }[];
   /** Napojit konce bez zadaného napojení samočinně (roh / T), jako při kreslení myší. */
   autoConnect?: boolean;
+  /** Lichoběžníková stěna: celková tloušťka na začátku a na konci (mm, STAV-steny-tvar). */
+  thicknessStart?: number;
+  thicknessEnd?: number;
   /** Napojit křížem X stěny, které nová stěna protíná uprostřed (kreslení myší, plán stěn Z2). */
   autoCross?: boolean;
 }
@@ -56,6 +60,15 @@ function withAuto(model: Model, storeyId: string, p: WallCreateParams) {
     if (link) out.push({ end, ...link });
   }
   return out;
+}
+
+/** Lichoběžník nové stěny ze zadaných celkových tlouštěk (chybí-li jedna, platí tloušťka typu). */
+function taperOnCreate(model: Model, w: Wall, p: WallCreateParams): Wall {
+  if (p.thicknessStart === undefined && p.thicknessEnd === undefined) return w;
+  if (w.path.kind === 'arc' && Math.abs(w.path.bulge) > 1e-9)
+    fail('invalid', 'Lichoběžníková stěna může být jen přímá (jako v Archicadu)');
+  const t = wallSection(model, w).thickness;
+  return withTaper(model, w, p.thicknessStart ?? t, p.thicknessEnd ?? t);
 }
 
 export const wallCreate = defineCommand<WallCreateParams>({
@@ -85,6 +98,10 @@ export const wallCreate = defineCommand<WallCreateParams>({
       discipline: { type: 'string' },
       connections: { type: 'array', items: CONNECTION_SCHEMA },
       autoConnect: { type: 'boolean', description: 'samočinné napojení konců (výchozí ne)' },
+      thicknessStart: S.number('lichoběžníková stěna: celková tloušťka na začátku (mm)', {
+        exclusiveMinimum: 0,
+      }),
+      thicknessEnd: S.number('lichoběžníková stěna: celková tloušťka na konci (mm)', { exclusiveMinimum: 0 }),
       autoCross: {
         type: 'boolean',
         description: 'kříž se stěnami, které nová protne (výchozí jako autoConnect)',
@@ -96,7 +113,7 @@ export const wallCreate = defineCommand<WallCreateParams>({
     const storey = storeyOf(model, p.storeyId);
     wallTypeOf(model, p.typeId);
     assertPath(p.path);
-    const wall: Wall = {
+    const plain: Wall = {
       id: ctx.newId(),
       ifcClass: IFC_CLASS.wall,
       category: 'wall',
@@ -111,6 +128,7 @@ export const wallCreate = defineCommand<WallCreateParams>({
       height: placedHeight(model, storey.id, p.height),
       topProfile: FLAT_TOP,
     };
+    const wall = taperOnCreate(model, plain, p);
     const relations: WallConnection[] = withAuto(model, storey.id, p).map((c) => {
       wallOf(model, c.wallId);
       return {

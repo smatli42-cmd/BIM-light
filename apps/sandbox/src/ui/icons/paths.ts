@@ -50,6 +50,16 @@ const OWN_ICONS = {
   'seg-arc': ['M4 19A11 11 0 0 1 20 9', 'c:4,19,1.2', 'c:11.5,11.2,1.2', 'c:20,9,1.2'],
   // Metody stěny (info box D)
   'wall-single': ['M4 12h16', 'c:4,12,1.2', 'c:20,12,1.2'],
+  // Lichoběžníková stěna (šikmý líc) a stěna z obrysu (STAV-steny-tvar)
+  'wall-taper': ['M3 7h18v5L3 17z', 'M2 7h19'],
+  'wall-outline': [
+    'M4 6h9l7 6-5 7H4z',
+    'c:4,6,1.2',
+    'c:13,6,1.2',
+    'c:20,12,1.2',
+    'c:15,19,1.2',
+    'c:4,19,1.2',
+  ],
   'wall-chain': ['M4 18l5-10 6 7 5-9', 'c:4,18,1.2', 'c:9,8,1.2', 'c:15,15,1.2', 'c:20,6,1.2'],
   // Referenční čára (info box D): stěna jako pás, čára na líci / v ose / na líci jádra
   'ref-out': ['M3 8h18v9H3z', 'M2 8h17', 'M17 6l2 2-2 2'],

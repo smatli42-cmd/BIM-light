@@ -3,7 +3,8 @@
 // 2D čáru). Každá metoda je vlastní nástroj interakce.
 import type { ToolId } from '../types.ts';
 
-export type WallMethod = 'single' | 'chain' | 'rect' | 'arc' | 'pick';
+// Lichoběžníková = jedna přímá stěna s tloušťkou na začátku a na konci (STAV-steny-tvar).
+export type WallMethod = 'single' | 'chain' | 'rect' | 'arc' | 'pick' | 'taper';
 
 /** Nástroj interakce, který metodu kreslí ('wall' = jedna stěna i řetěz). */
 const METHOD_TOOL: Partial<Record<WallMethod, ToolId>> = { rect: 'rect', arc: 'arc', pick: 'pickline' };

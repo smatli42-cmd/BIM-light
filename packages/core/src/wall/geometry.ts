@@ -10,6 +10,7 @@ import { wallJunction } from '../junction/wall.ts';
 import type { Model } from '../model/types.ts';
 import type { CrossSection, LayerSpan } from './layers.ts';
 import { allWalls, wallSection } from './queries.ts';
+import { slantedLine } from './taper.ts';
 import type { Wall, WallFace } from './types.ts';
 
 export type { EndJoin } from '../junction/types.ts';
@@ -56,17 +57,21 @@ export function wallGeometry(
 ): WallGeometry {
   const j = wallJunction(model, wall, cutPlane, absent);
   const section = wallSection(model, wall);
+  const end = wall.taper && wall.path.kind === 'line' ? wallSection(model, wall, undefined, 1) : undefined;
   const empty: LayerEnd = { variants: [[]], extend: 0, extras: [] };
-  const face = (o: number, i: number) =>
-    trimPath(offsetPath(wall.path, o), {
+  // Lichoběžníková stěna: líc je šikmá úsečka mezi offsety na začátku a na konci (STAV-steny-tvar).
+  const line = (o: number, pick: (s: CrossSection) => number) =>
+    end ? slantedLine(wall.path, o, pick(end)) : offsetPath(wall.path, o);
+  const face = (o: number, i: number, pick: (s: CrossSection) => number) =>
+    trimPath(line(o, pick), {
       start: j.ends.start.layers[i] ?? empty,
       end: j.ends.end.layers[i] ?? empty,
     });
   const last = section.layers.length - 1;
   const faces = {
-    ref: face(section.faces.ref, 0),
-    opp: face(section.faces.opp, last),
-    axis: face(section.faces.axis, layerAt(section, section.faces.axis)),
+    ref: face(section.faces.ref, 0, (s) => s.faces.ref),
+    opp: face(section.faces.opp, last, (s) => s.faces.opp),
+    axis: face(section.faces.axis, layerAt(section, section.faces.axis), (s) => s.faces.axis),
   };
   const outlines = j.outlines;
   const outline = [...outlines].sort((a, b) => Math.abs(signedArea(b)) - Math.abs(signedArea(a)))[0] ?? [];

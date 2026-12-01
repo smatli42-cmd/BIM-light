@@ -46,8 +46,8 @@ export function elevationName(model: Model, look: Vec2): string {
  * výpočtu napojení (běží po každém příkazu); obálka je nanejvýš o tloušťku stěny větší než skutečná.
  */
 function wallEnvelope(model: Model, wall: Wall): Vec2[] {
-  const f = wallSection(model, wall).faces;
-  const r = Math.max(Math.abs(f.ref), Math.abs(f.opp));
+  const fs = [wallSection(model, wall).faces, wallSection(model, wall, undefined, 1).faces];
+  const r = Math.max(...fs.flatMap((f) => [Math.abs(f.ref), Math.abs(f.opp)]));
   return tessellate(wall.path).flatMap((p) => [
     { x: p.x - r, y: p.y - r },
     { x: p.x + r, y: p.y + r },

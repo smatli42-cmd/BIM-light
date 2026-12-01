@@ -8,6 +8,7 @@ import type { FaceRef } from '../dimension/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { wallSection, getWall } from '../wall/queries.ts';
+import { fracAt } from '../wall/taper.ts';
 import { pointAtStation, stationAt } from './along.ts';
 import { openingsOf, openingSpan } from './geometry.ts';
 import { wallEndLimit } from './limits.ts';
@@ -28,12 +29,12 @@ export function openingTempDimensions(
   const edge = (id: Id, face: 'start' | 'end'): FaceRef => ({ wallId: wall.id, face, openingId: id });
   const before = prev ? edge(prev.id, 'end') : wallEndLimit(model, wall.id, 'start', side);
   const after = next ? edge(next.id, 'start') : wallEndLimit(model, wall.id, 'end', side);
-  const v = wallSection(model, wall).faces[side];
+  const v = (s: number) => wallSection(model, wall, undefined, fracAt(wall, s)).faces[side];
   const { s0, s1 } = openingSpan(o);
   const make = (own: FaceRef, other: FaceRef | null, s: number, sign: -1 | 1): TempCrossDimension[] => {
     if (!other) return [];
     const value = faceDistance(model, own, other);
-    const from: Vec2 = pointAtStation(wall.path, s, v);
+    const from: Vec2 = pointAtStation(wall.path, s, v(s));
     const dir = mul(stationAt(wall.path, s).tangent, sign);
     return [{ kind: 'cross', own, other, from, to: add(from, mul(dir, value)), dir, value, parallel: true }];
   };

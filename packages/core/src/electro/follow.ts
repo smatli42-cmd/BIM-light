@@ -10,6 +10,7 @@ import { allWalls, findWall, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { electroFrame } from './place.ts';
 import type { ElectroElement } from './types.ts';
+import { fracAt } from '../wall/taper.ts';
 
 const TOL = 1e-6;
 
@@ -29,7 +30,7 @@ export function hostOnWall(m: Model, el: ElectroElement, w: Wall, p: Vec2): Elec
   const offset = lengthAt(w.path, p);
   const st = stationAt(w.path, offset);
   const o = dot(sub(p, st.point), st.normal);
-  const f = wallSection(m, w).faces;
+  const f = wallSection(m, w, undefined, fracAt(w, offset)).faces;
   const side = Math.abs(o - f.ref) <= Math.abs(o - f.opp) ? 'ref' : 'opp';
   return { ...el, storeyId: w.storeyId, host: { kind: 'wall', wallId: w.id, offset, side } };
 }

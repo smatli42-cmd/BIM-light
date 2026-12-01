@@ -10,6 +10,8 @@ import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import { deltaFields } from '../tracker-fields.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { arcGhost, arcInfo } from './arc-helpers.ts';
+import { newTaperParams } from '../../session/new-wall-taper.ts';
+import { taperFields, taperGhost } from './taper-helpers.ts';
 import { chainLinks, snapLabel, type Chain } from './wall-chain.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from './wall-segment.ts';
 
@@ -29,7 +31,7 @@ export class WallTool implements Tool {
   constructor(private readonly s: Session) {}
 
   private get single(): boolean {
-    return this.s.wallMethod === 'single';
+    return this.s.wallMethod === 'single' || this.s.wallMethod === 'taper';
   }
 
   hint(): string {
@@ -128,6 +130,7 @@ export class WallTool implements Tool {
       status: s.options.newStatus,
       connections: chainLinks(this.s, c, path, closing),
       ...newWallParams(s),
+      ...(this.seg === 'line' ? newTaperParams(s) : {}),
       autoCross: true,
     });
     if (!r.ok) return;
@@ -206,7 +209,8 @@ export class WallTool implements Tool {
     const snap = r?.snap && this.end ? { point: this.end, label: snapLabel(r) } : null;
     if (!this.chain || !this.path) return { snap, guides: r?.guides ?? [] };
     const markers = this.through ? [this.through] : [];
-    return { snap, guides: r?.guides ?? [], ghosts: [arcGhost(this.s, this.path)], markers };
+    const ghost = this.s.wallMethod === 'taper' ? taperGhost(this.s, this.path) : arcGhost(this.s, this.path);
+    return { snap, guides: r?.guides ?? [], ghosts: [ghost], markers };
   }
 
   tracker(): TrackerField[] | null {
@@ -232,6 +236,7 @@ export class WallTool implements Tool {
         active: t.field === 'ang',
       },
       ...deltaFields(this.path.start, this.path.end),
+      ...taperFields(this.s),
     ];
   }
 }

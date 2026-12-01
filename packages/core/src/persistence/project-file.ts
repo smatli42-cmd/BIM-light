@@ -43,6 +43,7 @@ import { projectV41toV42 } from '../roof/project.ts';
 import { projectV62toV63 } from '../slab-roof/library.ts';
 import { projectV63toV64 } from '../drafting/migrate-v63.ts';
 import { projectV64toV65 } from '../roof-overhang/library.ts';
+import { projectV65toV66 } from '../wall/migrate-v65.ts';
 import { projectV42toV43 } from '../section/migrate-v42.ts';
 import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
 import { projectV44toV45 } from '../electro/migrate-v44.ts';
@@ -98,7 +99,7 @@ export const PROJECT_EXTENSION = '.bim';
  * 54 → 55: číslo kóty 1 mm nad kótovací čarou (zobrazení 9 → 10);
  * 55 → 56: nastavení kót ve stylech (zobrazení 10 → 11); 56 → 57: písmo výkresu stylu (zobrazení 11 → 12);
  * 57 → 58: Kusovník krovu a Řezivo po průřezech (výchozí výkazy); 62 → 63: typ Strop podkroví;
- * 63 → 64: 2D kresba (drafts); 64 → 65: přesah a podbití střech.
+ * 63 → 64: 2D kresba (drafts); 64 → 65: přesah a podbití střech; 65 → 66: lichoběžníková stěna.
  */
 export const PROJECT_MIGRATIONS: Migrations = {
   1: projectV1toV2,
@@ -165,6 +166,7 @@ export const PROJECT_MIGRATIONS: Migrations = {
   62: projectV62toV63,
   63: projectV63toV64,
   64: projectV64toV65,
+  65: projectV65toV66,
 };
 
 export function serializeProject(model: Model): string {

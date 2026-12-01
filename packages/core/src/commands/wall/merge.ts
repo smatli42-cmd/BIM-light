@@ -14,12 +14,26 @@ import type { WallConnection } from '../../relation/types.ts';
 import { openingsOf } from '../../opening/geometry.ts';
 import { offsetOn, rehostOpenings } from '../../opening/rehost.ts';
 import { connectionsOf, endToType, sidesFor, typeToEnd } from '../../wall/queries.ts';
+import type { Model } from '../../model/types.ts';
+import { variableAt } from '../../wall/taper.ts';
+import type { Wall } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { END_SCHEMA } from './shared.ts';
 
 const other = (e: PathEnd): PathEnd => (e === 'start' ? 'end' : 'start');
+
+/**
+ * Lichoběžník sloučené stěny (STAV-steny-tvar): proměnná vrstva na koncích podle obou původních stěn
+ * (na vzdáleném konci `a` a vzdáleném konci `b`); bez lichoběžníku u obou nic.
+ */
+function mergedTaper(model: Model, merged: Wall, a: Wall, aEnd: PathEnd, b: Wall, bFar: PathEnd): Wall {
+  if (!a.taper && !b.taper) return merged;
+  const keep = variableAt(model, a, aEnd === 'start' ? 1 : 0);
+  const far = variableAt(model, b, bFar === 'start' ? 0 : 1);
+  return { ...merged, taper: aEnd === 'end' ? { start: keep, end: far } : { start: far, end: keep } };
+}
 
 export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
   name: 'wall.deleteNode',
@@ -40,7 +54,7 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
       fail('invalid', 'Stěny nejsou v jedné přímce');
     if (a.typeId !== b.typeId) fail('invalid', 'Stěny mají různý typ');
     const far = endPoint(b.path, other(bEnd));
-    const merged = { ...a, path: { ...a.path, [p.end]: far } };
+    const merged = mergedTaper(model, { ...a, path: { ...a.path, [p.end]: far } }, a, p.end, b, other(bEnd));
     const moved: WallConnection[] = connectionsOf(model, b.id)
       .filter((c) => c.id !== conn.id)
       .map((c) => {

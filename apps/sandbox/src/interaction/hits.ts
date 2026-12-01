@@ -28,6 +28,7 @@ import { dormerGeo, dormerGripPoints } from './tools/select/dormer-modes.ts';
 import { roomLeaderGrips } from './tools/select/room-leader-mode.ts';
 import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
+import { taperGrips, type TaperGrip } from './tools/select/taper-mode.ts';
 
 export interface PermDimView {
   readonly id: Id;
@@ -44,7 +45,7 @@ export interface GripView {
    * Uzel na konci, kolečko uprostřed (tažení = zakřivení, Z5), nebo dvojitá šipka překlopení (klik
    * převrátí stranu stěny kolem referenční čáry; stejné šipky později u dveří a dalších prvků).
    */
-  readonly end: PathEnd | 'mid' | 'flip';
+  readonly end: PathEnd | 'mid' | 'flip' | TaperGrip;
   readonly at: Vec2;
   /** Směr šipek překlopení v px (kolmo na stěnu). */
   readonly dir?: Vec2;
@@ -138,7 +139,7 @@ export function gripViews(s: Session): GripView[] {
     end,
     at: s.viewport.toScreen(w.path[end]),
   }));
-  return [...ends, ...sideGrips(s, w)];
+  return [...ends, ...sideGrips(s, w), ...taperGrips(s, w)];
 }
 
 /** Uzly obrysu jediné vybrané desky, otvoru v desce nebo střechy (ref. čára). */
