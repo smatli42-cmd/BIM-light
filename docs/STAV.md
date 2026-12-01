@@ -8,6 +8,12 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
+### Schodiště a zábradlí – rozbor a návrh (úkol uživatele 2026-12-01) – jen dokumenty, nic naprogramováno
+
+- `docs/schodiste-rozbor.md` (ČSN 73 4130, 74 3305, 01 3420, Revit, Archicad, praxe, zdroje; hodnoty norem k ověření),
+  `docs/katalog-schodiste-zabradli.md` (model výstupní čárou, výpočet, kresba, zábradlí, IFC, výkazy, etapy S1–S5,
+  8 otázek s doporučením). Čeká na odpovědi uživatele a screenshoty z Arditu (katalog bod 48).
+
 ### Oprava: šrafa izolace v lichoběžníkové stěně (připomínka uživatele 2026-12-01) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 15–18), scéna `?ukazka=stena-lichobeznik`
 
 - Vlnovka izolace leží v pásu se šikmými líci (`hatch/band.ts` › `end`), u proměnné izolace výška smyček podle

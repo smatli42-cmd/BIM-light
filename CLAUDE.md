@@ -39,6 +39,7 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
 - `docs/katalog-okna-dvere.md` – okna a dveře (rozbor `okna-dvere-rozbor.md`, stav `STAV-okna-dvere.md`).
 - `docs/katalog-typu-car.md` – typy čar (ISO 128-20, vzor v mm na papíře, `line-type/`).
 - `docs/katalog-elektro.md` – elektro značky, typy, skupiny legendy, výšky (stav v `docs/STAV-elektro.md`).
+- `docs/katalog-schodiste-zabradli.md` – schodiště a zábradlí, návrh a etapy S1–S5 (rozbor `schodiste-rozbor.md`).
 - `docs/postup-etapy-bim-light.md` – etapy; `docs/checklist-dps-bim-light.md` – cíl DPS.
 - `docs/koncepce-rozhrani.md` – rozložení a vzhled rozhraní (podle principu Arditu; u nové funkce si vyžádat
   screenshot z Arditu a probrat).
