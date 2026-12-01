@@ -45,12 +45,15 @@ export function drawSlabOpening(
   const source = { elementId: o.id, role: above ? 'otvor v desce nad řezem' : 'otvor v desce' };
   return [
     { kind: 'line', points: o.outline, closed: true, stroke, source },
-    ...slabOpeningCross(o.outline).map(([a, b]): Primitive => ({
-      kind: 'line',
-      points: [a, b],
-      closed: false,
-      stroke,
-      source,
-    })),
+    // Otvor pro schodiště se kreslí jen obrysem (ČSN 01 3420: úhlopříčky má prostup, ne schodišťový otvor).
+    ...(o.generator?.key?.startsWith('stair-hole:') ? [] : slabOpeningCross(o.outline)).map(
+      ([a, b]): Primitive => ({
+        kind: 'line',
+        points: [a, b],
+        closed: false,
+        stroke,
+        source,
+      }),
+    ),
   ];
 }

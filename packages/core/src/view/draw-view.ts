@@ -33,6 +33,7 @@ import { drawRoofs } from '../roof/draw.ts';
 import { drawBeams } from '../beam/draw.ts';
 import { drawSlabOpenings } from '../slab-opening/draw-view.ts';
 import { drawRooms } from '../room/draw-view.ts';
+import { drawStairs } from '../stair/draw-view.ts';
 import { drawTileJoints } from '../covering/draw-joints.ts';
 import { drawSectionMarks } from '../section/mark.ts';
 import { drawPlanLevels } from '../level-dim/plan.ts';
@@ -153,6 +154,7 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
     ...drawSlabs(model, view),
     ...drawSlabOpenings(model, view),
     ...drawRooms(model, view),
+    ...drawStairs(model, view),
     ...drawTileJoints(model, view),
     ...walls,
     ...patches,

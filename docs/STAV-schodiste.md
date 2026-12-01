@@ -5,6 +5,18 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### S2a kresba v půdorysu, otvor ve stropě, řez a pohled (2026-12-01) – scény `?ukazka=schodiste-pudorys`, `?ukazka=schodiste-otvor`
+
+- Půdorys (`stair/plan-lines.ts`, `draw.ts`, `draw-view.ts`): v podlaží nástupu část pod rovinou řezu plně, nad
+  ní čárkovaně (`LINE_USE.above`), šikmá čára řezu dvojitá / jednoduchá / bez s úhlem z typu, výstupní čára
+  s kroužkem a šipkou (za zlomem čárkovaně), volba Zobrazit (obě / pod / nad / celé plně), rovina řezu nad
+  nástupem z typu; v podlaží nad celé schodiště plně. Střední podrobnost + popis „n × h/b“, jemná + čísla stupňů.
+- Otvor ve stropě (`stair/opening.ts`, `follow.ts`): sjednocení nášlapů a podest, nad kterými spodní líc desky
+  nesplní podchodnou výšku; generátor se zámkem (ruční úprava obrysu zamkne, smazání schodiště smaže odemčený
+  otvor). Kreslí se jen obrysem (bez úhlopříček). `stair.list` › `holes`.
+- Řez a pohled (`stair/section.ts`, `section/stairs.ts`): průřez stupňů a desky se šrafou materiálu, za rovinou
+  pohledové hrany stupňů a podest se zakrýváním.
+
 ### S1 jádro a výpočet (2026-12-01) – scény `?ukazka=schodiste-rovne`, `?ukazka=schodiste-u`
 
 - Data `packages/core/src/stair/`: `model.stairs` (čára, poloha čáry vlevo / osa / vpravo, šířka, zalomení,
@@ -67,6 +79,15 @@ Další rozhodnutí S1:
     tvaru S1 a bez kresby v půdorysu by schodiště bylo vidět jen ve 3D. Doplní se v S2 s automatickým otvorem.
 17. Ocelové schodiště: podpora a patka jsou **díly schodiště** (jdou s ním, IFC IfcMember / IfcFooting), ne
     samostatné prvky; profil sloupku se bere z typů trámů (ocelové profily už jsou v knihovně).
+
+18. Čára řezu v půdorysu leží v rameni, kde přední hrany stupňů dosáhnou roviny řezu; úhel = odklon od
+    kolmice k ose ramene (Ardit 30°). Dvojitá čára má mezeru 1 mm papíru. Výstupní čára za zlomem čárkovaně,
+    šipka na posledním viditelném bodě (při „jen pod rovinou“ u zlomu).
+19. Popis „n × h/b“ stojí vedle prvního ramene (vpravo ve směru výstupu), čísla stupňů uvnitř ramene; velikost
+    písma popisu = popisky (`labelText`), čísla 0,8 ×.
+20. Otvor ve stropě = sjednocení obdélníků nášlapů a podest, nad kterými je spodní líc desky níž než nášlap +
+    podchodná výška (max. z vzorce a sady pravidel); otvor nemá přídavek kolem (zábradlí přidá S3). Smazaný
+    generovaný otvor se při další změně vrátí – trvalá změna = úprava obrysu (zámek).
 
 ## Otevřené
 

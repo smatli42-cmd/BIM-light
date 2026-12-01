@@ -1,0 +1,56 @@
+// Schodiště v kresbě půdorysu: v podlaží nástupu s rovinou řezu pohledu, v podlaží nad (nástup pod ním,
+// výstup v něm) celé plně. Hlavní model, viditelná vrstva Schodiště a zábradlí, funkce grafiky.
+import type { Primitive } from '../drawing/primitives.ts';
+import type { Model } from '../model/types.ts';
+import { variantKey, type ElementFacts } from '../style/conditions.ts';
+import { resolveGraphics } from '../style/graphics.ts';
+import { categoryState, detailOf } from '../view/effective.ts';
+import type { View } from '../view/types.ts';
+import { drawStairPlan } from './draw.ts';
+import { allStairs, stairGeometry } from './geometry.ts';
+import type { Stair } from './types.ts';
+
+/** Fakta o schodišti pro funkci grafiky (pravidla podle kategorie, typu, materiálu, stavu). */
+export function stairFacts(model: Model, s: Stair): ElementFacts {
+  const t = model.stairTypes?.[s.typeId];
+  const materialIds = [t?.materialId, t?.treads.materialId].filter((x): x is string => !!x);
+  return {
+    id: s.id,
+    category: s.category,
+    discipline: s.discipline,
+    status: s.status,
+    variant: variantKey(s.variant),
+    typeId: s.typeId,
+    materialIds,
+  };
+}
+
+/** Rovina řezu pro schodiště v pohledu: číslo = podlaží nástupu, null = podlaží nad, undefined = nekreslit. */
+export function stairCutIn(
+  model: Model,
+  s: Stair,
+  view: View,
+  bottom: number,
+  top: number,
+): number | null | undefined {
+  const st = model.storeys[view.storeyId];
+  if (!st) return undefined;
+  if (s.storeyId === view.storeyId) return st.elevation + view.cutPlane;
+  const same = model.storeys[s.storeyId]?.buildingId === st.buildingId;
+  return same && st.elevation > bottom + 1 && st.elevation <= top + 1 ? null : undefined;
+}
+
+export function drawStairs(model: Model, view: View): Primitive[] {
+  if (!categoryState(model.display, view, 'stair').visible) return [];
+  const detail = detailOf(model.display, view);
+  return allStairs(model)
+    .filter((s) => s.variant.kind === 'main')
+    .flatMap((s) => {
+      const g = stairGeometry(model, s);
+      if (typeof g === 'string') return [];
+      const cutZ = stairCutIn(model, s, view, g.bottom, g.top);
+      if (cutZ === undefined) return [];
+      const eff = resolveGraphics(model.display, view, stairFacts(model, s)).effect;
+      return drawStairPlan(s, g, { cutZ, scale: view.scale, detail, sizes: model.display.paperSizes }, eff);
+    });
+}

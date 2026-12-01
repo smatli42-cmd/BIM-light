@@ -28,6 +28,7 @@ import type { Element } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { sectionElements } from './visible.ts';
 import { joinBeamCuts } from './beam-joins.ts';
+import { sectionStairs } from './stairs.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamCutCrosses, beamProjection } from '../beam/section.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
@@ -202,7 +203,8 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
-  const cut = s.kind === 'section' ? cutItemsOf(m, s, els, f) : [];
+  const stairs = sectionStairs(m, s, f);
+  const cut = s.kind === 'section' ? [...cutItemsOf(m, s, els, f), ...stairs.cut] : [];
   const far = farGraphics(model, s);
   const proj: ProjItem[] = [
     ...els.walls.map(({ wall, g }) => ({ el: wall, p: wallProjection(m, wall, f, s.range), g })),
@@ -214,6 +216,7 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
     for (const p of roofProjection(m, roof, f, s.range)) proj.push({ ...p, g: far(roof, p.depth) ?? g });
   for (const { beam, g } of els.beams)
     for (const p of beamProjection(m, beam, f, s.range)) proj.push({ ...p, g: far(beam, p.depth) ?? g });
+  proj.push(...stairs.proj);
   const cutItems = cut.filter((c) => c.pieces.length);
   // Řezané kusy spojené s trámy (šrafa obtéká trám); zakrývání bere plochu řezu před spojením (stejná plocha,
   // bez hran výřezů – pohledová hrana trámu za rovinou by jinak zdvojila obrys řezu).

@@ -43,3 +43,14 @@ na ověření v textu normy – opravíš je příkazem *Upravit pravidla schodi
    (*Návrh stupňů schodiště*) a založí schodiště z předvolby.
 3. Podívej se na kontroly – když nevychází podchodná výška, chybí otvor ve stropě (v S2 se udělá sám).
 4. Zkontroluj schodiště ve 3D (ŽB monolitická deska).
+
+## Kresba v půdorysu a otvor ve stropě
+
+V podlaží, kde schodiště začíná, se kreslí podle ČSN 01 3420: část **pod rovinou řezu plně**, část **nad ní
+čárkovaně**, v místě řezu **šikmá dvojitá čára**, **výstupní čára** s kroužkem na první podstupnici a šipkou na
+výstupu. V podlaží nad je celé schodiště plně. Střední podrobnost přidá popis **18 × 166,7/296**, jemná čísla
+stupňů. Typ schodiště určuje *Zobrazit* (obě části / jen pod / jen nad rovinou řezu / celé plně), *Rovinu řezu
+nad nástupem*, *Čáru řezu* a její *Úhel*.
+
+Schodiště samo **vyřízne otvor ve stropě** nad sebou tam, kde by nevyšla podchodná výška. Když obrys otvoru
+upravíš ručně, otvor se **zamkne** a program ho dál nemění – jen kontrola upozorní, když podchodná výška nevyjde.

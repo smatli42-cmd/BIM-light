@@ -19,6 +19,7 @@ interface StairRow {
   runs: { risers: number }[];
   checks: Check[];
   ok: boolean;
+  holes: { id: string; locked: boolean }[];
   error?: string;
 }
 
@@ -56,17 +57,25 @@ describe(`AI scénář: ${P}`, () => {
     expect(s?.runs.map((r) => r.risers)).toEqual([9, 9]);
     expect(check(s, 'step').text).toBe('2h + b = 629,3 mm (600–650, ideál 630)');
     expect(check(s, 'risersPerRun').ok).toBe(true);
-    // Strop 2.NP bez otvoru: podchodná výška nevychází.
-    expect(check(s, 'headroom').ok).toBe(false);
-    expect(s?.ok).toBe(false);
-
-    c.ai.call('slabOpening.create', {
-      storeyId: upper,
-      rect: { a: { x: -50, y: -550 }, b: { x: 3500, y: 1700 } },
-    });
-    [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    // Otvor ve stropě 2.NP vyřízlo schodiště samo (S2) – podchodná výška vychází.
     expect(check(s, 'headroom').ok).toBe(true);
     expect(s?.ok).toBe(true);
+    const hole = must(must(s).holes[0]);
+    expect(hole.locked).toBe(false);
+
+    // Ruční zmenšení otvoru ho zamkne; kontrola pak podchodnou výšku hlásí.
+    c.ai.call('slabOpening.setOutline', {
+      openingId: hole.id,
+      outline: [
+        { x: 2000, y: -500 },
+        { x: 3500, y: -500 },
+        { x: 3500, y: 2100 },
+        { x: 2000, y: 2100 },
+      ],
+    });
+    [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    expect(must(s).holes[0]?.locked).toBe(true);
+    expect(check(s, 'headroom').ok).toBe(false);
 
     // Užší rameno než 900 (RD) → výstraha, ne odmítnutí (rozhodnutí 7).
     c.ai.call('stair.update', { stairId: id, width: 800 });

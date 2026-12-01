@@ -6,6 +6,7 @@ import { stairSteps, stepsLabel } from '../stair/calc.ts';
 import { stairChecks } from '../stair/checks.ts';
 import { allStairs, stairGeometry } from '../stair/geometry.ts';
 import { stairTypeUsage } from '../stair/library.ts';
+import { stairHoles } from '../stair/opening.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -17,7 +18,7 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
     'Schodiště: id, podlaží, typ, čára points a lineAt, šířka, zalomení, stav; spočítané bottom / top (mm nad ' +
     '±0), height H, risers n, riser h (mm, přesně), tread b, slope (°), label „16 × 172,5/280“, ramena runs ' +
     '(počet výšek a nášlapů, nástup z), podesty landings (obrys, z), checks = kontroly ČSN 73 4130 (ok, text ' +
-    's mezí, zdroj) a ok = všechny kontroly prošly. error = proč nejde spočítat.',
+    's mezí, zdroj), ok = všechny kontroly prošly, holes = otvory ve stropě vyříznuté schodištěm (locked = ručně upravený). error = proč nejde spočítat.',
   group: 'Schodiště',
   params: S.object({ stairId: S.id, storeyId: S.id }, []),
   run: (m: Model, p) =>
@@ -37,6 +38,11 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
           railings: s.railings,
           supports: s.supports,
           startFooting: s.startFooting,
+          holes: stairHoles(m, s.id).map((o) => ({
+            id: o.id,
+            storeyId: o.storeyId,
+            locked: !!o.generator?.locked,
+          })),
           status: s.status,
         };
         const g = stairGeometry(m, s);
