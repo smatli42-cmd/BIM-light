@@ -68,11 +68,7 @@ import { wallDeleteNode } from './wall/merge.ts';
 import { selectionDelete } from './edit/delete.ts';
 import { elementExtend, elementTrim } from './edit/extend-trim.ts';
 import { elementSetEdgeLevel } from './edit/edge-level.ts';
-import { openingCreate } from './opening/create.ts';
-import { openingDelete, openingMove, openingUpdate } from './opening/edit.ts';
-import { openingCopy, openingMirror } from './opening/copy.ts';
-import { openingSetFloorSplit } from './opening/floor.ts';
-import { openingSetPlanDisplay } from './opening/plan-display.ts';
+import { OPENING_COMMANDS } from './opening/all.ts';
 import { WINDOW_COMMANDS } from './window/all.ts';
 import { viewSetCutPlane } from './view/cut-plane.ts';
 import { materialCreate, materialDelete, materialDuplicate, materialUpdate } from './material/edit.ts';
@@ -162,14 +158,7 @@ export const CORE_COMMANDS = [
   ...ELECTRO_COMMANDS,
   ...WINDOW_COMMANDS,
   ...DRAFT_COMMANDS,
-  openingCreate,
-  openingMove,
-  openingUpdate,
-  openingSetFloorSplit,
-  openingSetPlanDisplay,
-  openingDelete,
-  openingCopy,
-  openingMirror,
+  ...OPENING_COMMANDS,
   dimensionCreate,
   dimensionDelete,
   dimensionSetLocked,

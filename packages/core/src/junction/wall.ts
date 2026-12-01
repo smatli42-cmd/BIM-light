@@ -1,21 +1,7 @@
 // Obrys každé vrstvy jedné stěny po napojení: pás vrstvy ∩ poloroviny obou konců − mezery (stěna jako
 // hostitel v T, kříž, dvojice v uzlu, otvory v rovině řezu – Z4) + kousky navíc (zahnutá omítka).
-// Kousky jedné vrstvy se slijí.
-import {
-  add,
-  angleOf,
-  arcData,
-  arcPoints,
-  mul,
-  offsetPath,
-  pathLength,
-  sub,
-  tangentAt,
-  tessellate,
-  type Path,
-  type PathEnd,
-  type Vec2,
-} from '../geometry/index.ts';
+// Kousky jedné vrstvy se slijí. Pás vrstvy (přímka, oblouk) je v band.ts.
+import { mul, pathLength, type Path, type PathEnd, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { stationAt } from '../opening/along.ts';
 import type { Model } from '../model/types.ts';
@@ -25,6 +11,7 @@ import type { Opening } from '../opening/types.ts';
 import { DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { bandPolygon } from './band.ts';
 import { unionLoops } from './chain.ts';
 import { neighbours, subEdges } from './edges.ts';
 import { clipAll, halfPlane, MIN_AREA, signedArea, type Cut } from './half-plane.ts';
@@ -43,44 +30,6 @@ export interface WallJunction {
 }
 
 const isArc = (p: Path): p is Extract<Path, { kind: 'arc' }> => p.kind === 'arc' && Math.abs(p.bulge) > 1e-9;
-
-/**
- * Pás obloukové stěny (Z5): soustředné oblouky po společné mřížce, na koncích prodloužené po kružnici
- * (nejvýš 60° a tak, aby polovina pásu nepřesáhla 175° od středu stěny).
- */
-function arcBand(path: Extract<Path, { kind: 'arc' }>, lo: number, hi: number, ext: Record<PathEnd, number>) {
-  const a = arcData(path);
-  const s = Math.sign(a.sweep);
-  const a0 = angleOf(sub(path.start, a.center));
-  const cap = Math.max(0, Math.min(Math.PI / 3, (175 * Math.PI) / 180 - Math.abs(a.sweep) / 2));
-  const side = (o: number) => {
-    const r = a.radius - s * o;
-    const e0 = Math.min(cap, ext.start / Math.max(r, 1));
-    const e1 = Math.min(cap, ext.end / Math.max(r, 1));
-    return arcPoints(a.center, r, a0 - s * e0, a.sweep + s * (e0 + e1));
-  };
-  const poly = [...side(lo), ...side(hi).reverse()];
-  return signedArea(poly) >= 0 ? poly : poly.reverse();
-}
-
-/** Pás mezi offsety `lo` a `hi`, na koncích prodloužený po tečně (proti směru hodin). */
-export function bandPolygon(path: Path, lo: number, hi: number, ext: Record<PathEnd, number>): Vec2[] {
-  if (isArc(path)) return arcBand(path, lo, hi, ext);
-  const ts = tangentAt(path, 'start');
-  const te = tangentAt(path, 'end');
-  const side = (o: number) => {
-    const pts = tessellate(offsetPath(path, o));
-    const first = pts[0] as Vec2;
-    const last = pts[pts.length - 1] as Vec2;
-    return [
-      ...(ext.start > 0 ? [sub(first, mul(ts, ext.start))] : []),
-      ...pts,
-      ...(ext.end > 0 ? [add(last, mul(te, ext.end))] : []),
-    ];
-  };
-  const poly = [...side(lo), ...side(hi).reverse()];
-  return signedArea(poly) >= 0 ? poly : poly.reverse();
-}
 
 const big = (p: readonly Vec2[]) => p.length >= 3 && Math.abs(signedArea(p)) > MIN_AREA;
 
