@@ -1,5 +1,6 @@
-// Spodní lišta – trasování (koncepce rozhraní, část 2 G): průsvitný odkaz jiného podlaží; odkaz níž /
-// výš / konkrétní podlaží, intenzita, kreslit nad / pod aktivním, prohodit odkaz s aktivním.
+// Spodní lišta – trasování (koncepce rozhraní, část 2 G): šedý odkaz jiného podlaží; odkaz níž / výš /
+// konkrétní podlaží, intenzita (odstín šedi), kreslit nad / pod aktivním, přichytávat k odkazu, prohodit.
+// Volby se pamatují po obnovení stránky (session/screen-stored.ts).
 import { storeysOf } from '@bim-light/core';
 import { traceStorey } from '../../render/screen-layers.ts';
 import type { ScreenOptions } from '../../session/screen.ts';
@@ -26,7 +27,13 @@ function refMenu(s: Session, t: Trace, set: (p: Partial<Trace>) => void) {
   ];
 }
 
-/** Volby nabídky trasování: odkaz, intenzita, kreslit nad / pod, prohodit. */
+/** Přichytávání k prvkům odkazu (výchozí zapnuto; přichytávání samo je v jádře, snap/trace-snap.ts). */
+function snapSection(t: Trace, set: (p: Partial<Trace>) => void): MenuSection {
+  const item = { label: 'k prvkům odkazu', testid: 'trace-snap', checked: t.snap };
+  return { title: 'Přichytávání', items: [{ ...item, onPick: () => set({ snap: !t.snap }) }] };
+}
+
+/** Volby nabídky trasování: odkaz, intenzita, kreslit nad / pod, přichytávání, prohodit. */
 function traceSections(
   s: Session,
   t: Trace,
@@ -39,7 +46,7 @@ function traceSections(
     checked: t.intensity === v,
     onPick: () => set({ intensity: v }),
   });
-  const sections = [
+  return [
     { title: 'Odkaz', items: refItems },
     {
       title: 'Intenzita',
@@ -52,6 +59,7 @@ function traceSections(
         { label: 'pod aktivním', checked: !t.over, onPick: () => set({ over: false }) },
       ],
     },
+    snapSection(t, set),
     {
       title: 'Povel',
       items: [
@@ -68,7 +76,6 @@ function traceSections(
       ],
     },
   ];
-  return sections;
 }
 
 export function TraceGroup({ s }: { s: Session }) {

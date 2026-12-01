@@ -1,6 +1,13 @@
 // Volby zobrazení okna ze spodní lišty (koncepce rozhraní, část 2 G): nejsou data pohledu ani modelu,
 // platí pro obrazovku tohoto uživatele (jako On-Screen View Options v Archicadu).
-import type { Id, Structure } from '@bim-light/core';
+import {
+  traceStoreyOf,
+  type Id,
+  type Model,
+  type Structure,
+  type TraceLook,
+  type TraceRef,
+} from '@bim-light/core';
 import type { Viewport } from '../canvas/viewport.ts';
 
 /** Okno pohledu: který pohled ukazuje a jeho výřez. */
@@ -17,7 +24,7 @@ export interface WindowState {
   tabs?: ViewTab[];
 }
 
-export type TraceRef = 'below' | 'above' | Id;
+export type { TraceRef };
 
 export interface ScreenOptions {
   /** Přichytávání k bodům prvků (S). */
@@ -38,9 +45,25 @@ export interface ScreenOptions {
   structure: Structure;
   /** Karta prvku po podržení myši nad prvkem (vypínač ve spodní liště). */
   infoCards: boolean;
-  /** Trasování: průsvitný odkaz jiného podlaží. */
-  trace: { on: boolean; ref: TraceRef; intensity: 'weak' | 'mid' | 'strong'; over: boolean };
+  /** Trasování: šedý odkaz jiného podlaží; `snap` = přichytávat i k prvkům odkazu (výchozí zapnuto). */
+  trace: TraceOptions;
 }
+
+export interface TraceOptions {
+  on: boolean;
+  ref: TraceRef;
+  intensity: 'weak' | 'mid' | 'strong';
+  over: boolean;
+  snap: boolean;
+}
+
+export const DEFAULT_TRACE: TraceOptions = {
+  on: false,
+  ref: 'below',
+  intensity: 'mid',
+  over: false,
+  snap: true,
+};
 
 export const DEFAULT_SCREEN: ScreenOptions = {
   snap: true,
@@ -52,13 +75,17 @@ export const DEFAULT_SCREEN: ScreenOptions = {
   reveal: false,
   infoCards: true,
   structure: 'all',
-  trace: { on: false, ref: 'below', intensity: 'mid', over: false },
+  trace: DEFAULT_TRACE,
 };
 
-export const TRACE_ALPHA: Readonly<Record<ScreenOptions['trace']['intensity'], number>> = {
-  weak: 0.15,
-  mid: 0.3,
-  strong: 0.5,
+/**
+ * Barvy odkazu podle intenzity (nastavení obrazovky, ne generátor – základ 11): čáry a texty šedou, výplně
+ * a šrafy plnou světlejší šedou (Archicad „odkaz v barvě“, Revit Underlay polotón; STAV-rozhrani).
+ */
+export const TRACE_LOOK: Readonly<Record<TraceOptions['intensity'], TraceLook>> = {
+  weak: { line: '#c8c8c8', fill: '#f2f2f2' },
+  mid: { line: '#a0a0a0', fill: '#e6e6e6' },
+  strong: { line: '#787878', fill: '#d6d6d6' },
 };
 
 /** Volby obrazovky, které mění kresbu pohledu (drawView): průchozí materiál, konstrukční zobrazení. */
@@ -66,3 +93,9 @@ export const drawOptionsOf = (sc: ScreenOptions) => ({
   mergeMaterials: sc.mergeMaterials,
   structure: sc.structure,
 });
+
+/** Podlaží odkazu, ke kterému se přichytává (trasování zapnuté a přichytávání k odkazu zapnuté), nebo null. */
+export function traceSnapId(s: { model: Model; storeyId: Id; screen: ScreenOptions }): Id | null {
+  const t = s.screen.trace;
+  return t.on && t.snap ? traceStoreyOf(s.model, s.storeyId, t.ref) : null;
+}

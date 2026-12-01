@@ -3,12 +3,14 @@ import { zoomTo } from '../../interaction/keyboard.ts';
 import { PX_PER_PAPER_MM } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import type { ScreenOptions } from '../../session/screen.ts';
+import { saveTrace } from '../../session/screen-stored.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { BarMenu } from './BarMenu.tsx';
 import { comboLabel, hideSelectedLayers, invertLayers, lastIsLayerChange } from './layer-actions.ts';
 
 export function setScreen(s: Session, patch: Partial<ScreenOptions>) {
   s.screen = { ...s.screen, ...patch };
+  if (patch.trace) saveTrace(s.screen.trace);
   s.changed();
 }
 

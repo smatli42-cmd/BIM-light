@@ -30,8 +30,8 @@ import { SnapCache } from './snap-cache.ts';
 import { keepNewTypes, newSlabDefaults, type SlabDefaults } from './slab-defaults.ts';
 import { OPENING_DEFAULTS, TOOL_OPTIONS, type OpeningDefaults } from './opening-defaults.ts';
 import type { Paper } from '../render/paper.ts';
-import { DEFAULT_SCREEN, type ScreenOptions } from './screen.ts';
-import type { WindowState } from './screen.ts';
+import { traceSnapId, type ScreenOptions, type WindowState } from './screen.ts';
+import { initialScreen } from './screen-stored.ts';
 import { applyTheme, loadUi, saveUi, type Theme } from '../ui/theme.ts';
 import { applyUiSize, type UiSize } from './ui-scale.ts';
 import type {
@@ -91,7 +91,7 @@ export class Session {
     inside: false,
   };
   /** Volby zobrazení okna ze spodní lišty (session/screen.ts). */
-  screen: ScreenOptions = structuredClone(DEFAULT_SCREEN);
+  screen: ScreenOptions = initialScreen();
   /** Zvolená sada zobrazení (styl) – filtruje Obsah (session/sets.ts); null = podle pracovního okna. */
   setStyleId: Id | null = null;
   /** Geometrická metoda nástroje Stěna (koncepce rozhraní, část 2 D). */
@@ -235,9 +235,9 @@ export class Session {
 
   /** Přichytí bod (základ 20); tolerance z px, Alt vypne, C střídá kandidáty. */
   snap(raw: Vec2, o: Partial<SnapOptions> & { alt?: boolean } = {}): SnapResult {
-    const c = this.snapCache.get(this.model, this.storeyId, o.exclude);
+    const c = this.snapCache.get(this.model, this.storeyId, o.exclude, traceSnapId(this));
     const r = resolveSnap(c.geoms, raw, {
-      outlines: c.outlines,
+      ...c.options,
       grid: this.options.grid || this.screen.step || null,
       ...o,
       tolerance: this.viewport.px(SNAP_PX),

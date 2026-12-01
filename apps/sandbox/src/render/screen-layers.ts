@@ -1,8 +1,16 @@
 // Vrstvy kresby podle voleb okna (koncepce rozhraní, část 2 G): trasování jiného podlaží, izolované popisy
 // (model v polotónu), odhalené skryté prvky (purpurově). Jen zobrazení, model se nemění.
-import { allWalls, drawView, storeysOf, workingViewOf, type Drawing, type Model } from '@bim-light/core';
+import {
+  allWalls,
+  drawView,
+  traceDrawing,
+  traceStoreyOf,
+  workingViewOf,
+  type Drawing,
+  type Model,
+} from '@bim-light/core';
 import type { Session } from '../session/session.ts';
-import { TRACE_ALPHA } from '../session/screen.ts';
+import { TRACE_LOOK } from '../session/screen.ts';
 import { drawDrawing, type RenderContext } from './primitives.ts';
 import { drawWallOutlines } from './overlay.ts';
 import { drawOptionsOf } from '../session/screen.ts';
@@ -22,15 +30,10 @@ export const REVEAL = '#b000c8';
 
 /** Podlaží, které se trasuje (níž / výš podle úrovně, nebo zvolené), nebo null. */
 export function traceStorey(s: Session): string | null {
-  const t = s.screen.trace;
-  if (t.ref !== 'below' && t.ref !== 'above')
-    return s.model.storeys[t.ref] && t.ref !== s.storeyId ? t.ref : null;
-  const stack = storeysOf(s.model, s.model.storeys[s.storeyId]?.buildingId ?? '');
-  const i = stack.findIndex((st) => st.id === s.storeyId);
-  return stack[t.ref === 'below' ? i - 1 : i + 1]?.id ?? null;
+  return traceStoreyOf(s.model, s.storeyId, s.screen.trace.ref);
 }
 
-/** Průsvitná kresba odkazového podlaží (jeho pracovní okno, měřítko aktivního okna). */
+/** Šedá kresba odkazového podlaží (jeho pracovní okno, měřítko aktivního okna; jádro trace/look.ts). */
 export function drawTrace(r: RenderContext, s: Session, model: Model) {
   if (!s.screen.trace.on) return;
   const id = traceStorey(s);
@@ -39,10 +42,7 @@ export function drawTrace(r: RenderContext, s: Session, model: Model) {
     : null;
   if (!v) return;
   const d = drawView(model, v.id, drawOptionsOf(s.screen));
-  r.ctx.save();
-  r.ctx.globalAlpha = TRACE_ALPHA[s.screen.trace.intensity];
-  drawDrawing(r, { scale: s.view.scale, primitives: d.primitives.filter((p) => !p.source.dimensionId) });
-  r.ctx.restore();
+  drawDrawing(r, traceDrawing({ ...d, scale: s.view.scale }, TRACE_LOOK[s.screen.trace.intensity]));
 }
 
 /** Kresba aktivního okna; při izolovaných popisech je model v polotónu, v režimu úprav skupiny okolí. */

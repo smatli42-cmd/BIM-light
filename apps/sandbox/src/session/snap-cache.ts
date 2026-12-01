@@ -1,8 +1,10 @@
 // Mezipaměť pro přichytávání (výkon při pohybu myši): geometrie stěn a obrysy desek a otvorů podlaží,
-// přepočítá se jen po změně modelu, podlaží nebo vyloučených prvků.
+// přepočítá se jen po změně modelu, podlaží nebo vyloučených prvků. S trasováním i prvky odkazu (jiné podlaží).
 import {
   snapGeometry,
   snapOutlines,
+  snapTrace,
+  type SnapTrace,
   type Id,
   type Model,
   type SnapOutline,
@@ -11,18 +13,22 @@ import {
 
 export interface SnapData {
   readonly geoms: WallGeometry[];
-  readonly outlines: SnapOutline[];
+  /** Volby pro resolveSnap: obrysy desek, střech a trámů podlaží a odkaz trasování (null = bez odkazu). */
+  readonly options: { readonly outlines: SnapOutline[]; readonly trace: SnapTrace | null };
 }
 
 export class SnapCache {
   private last: { model: Model; key: string; data: SnapData } | null = null;
 
-  get(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>): SnapData {
-    const key = `${storeyId}|${exclude ? [...exclude].sort().join(',') : ''}`;
+  get(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>, traceId: Id | null = null): SnapData {
+    const key = `${storeyId}|${traceId ?? ''}|${exclude ? [...exclude].sort().join(',') : ''}`;
     if (!this.last || this.last.model !== model || this.last.key !== key) {
       const data = {
         geoms: snapGeometry(model, storeyId, exclude),
-        outlines: snapOutlines(model, storeyId, exclude),
+        options: {
+          outlines: snapOutlines(model, storeyId, exclude),
+          trace: traceId ? snapTrace(model, traceId) : null,
+        },
       };
       this.last = { model, key, data };
     }

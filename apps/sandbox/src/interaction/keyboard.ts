@@ -2,6 +2,7 @@
 // Nástroj dostane klávesu první (psaní čísel, Tab, Enter); tady je zbytek.
 import { allWallGeometry, boundsOf, boxSelect, type Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { saveTrace } from '../session/screen-stored.ts';
 import { show3D } from '../view3d/state.ts';
 import { endReveal } from '../view3d/reveal.ts';
 import { copyToClipboard } from './clipboard.ts';
@@ -110,6 +111,14 @@ export function editKey(s: Session, k: KeyInfo): boolean {
   return true;
 }
 
+/** Shift+F2: trasování zapnout / vypnout (koncepce rozhraní 2 G / 3); volba se zapamatuje. */
+function toggleTrace(s: Session): boolean {
+  s.screen = { ...s.screen, trace: { ...s.screen.trace, on: !s.screen.trace.on } };
+  saveTrace(s.screen.trace);
+  s.changed();
+  return true;
+}
+
 /** Zpracuje klávesu; vrací true, když ji použil (prohlížeč pak nedělá nic svého). */
 export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.key === 'Escape') {
@@ -123,6 +132,7 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
     show3D(s, !k.ctrl && !k.shift);
     return true;
   }
+  if (k.key === 'F2' && k.shift && !k.ctrl && !k.alt) return toggleTrace(s);
   if (k.ctrl && k.key.toLowerCase() === 'z' && k.shift) return ctrlKey(s, 'y');
   if (k.ctrl && k.key.toLowerCase() === 'g') return groupKey(s, k.shift);
   if (k.ctrl && ctrlKey(s, k.key.toLowerCase())) return true;

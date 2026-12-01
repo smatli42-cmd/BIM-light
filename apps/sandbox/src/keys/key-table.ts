@@ -87,6 +87,7 @@ const OTHER: readonly KeyEntry[] = [
   k('Ctrl+-', V, 'Oddálit výkres'),
   k('Delete', V, 'Smazat výběr', 'selection.delete'),
   k('F4', V, 'Zobrazit výběr ve 3D'),
+  k('Shift+F2', V, 'Trasování zapnout / vypnout (šedý odkaz jiného podlaží)'),
   k('Ctrl+F4', V, 'Zobrazit vše ve 3D (také Shift+F4)'),
   k('Home', V, 'Přiblížit na celý výkres'),
   k('Z', V, 'Přiblížit na výběr'),
