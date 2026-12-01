@@ -233,7 +233,8 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Rozhodl Code (k potvrzení)
 
-- **Strop podkroví a napojení na střechu (2026-12-01):**
+- **Strop podkroví a napojení na střechu (2026-12-01) – potvrzeno uživatelem 2026-12-01** („napojení stropu
+  na střechu funguje, jak má“):
   1. IFC: strop podkroví = `IfcSlab` FLOOR (nosná vodorovná konstrukce z krokví / trámů), ne `IfcCovering`
      CEILING (to je podhled bez nosné funkce).
   2. Společné vrstvy = vrstvy stropu a střechy **odspodu**, dokud mají stejný materiál (nebo materiál stejného
@@ -349,6 +350,9 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
   ve stylu; plocha podkroví v IFC Qto jako GrossFloorArea zvlášť; podkroví pod jinou budovou / variantou.
 
 ## Další krok
+
+- **Přesah střechy jen z části skladby (okap, štít):** návrh `docs/navrh-presah-strechy.md`, čeká na
+  odpovědi uživatele (otázky v části 5), pak etapy P1–P3.
 
 0. **Krov (S4b–S4d) a vikýř:** plán v `docs/STAV-krov.md` → Další krok.
 1. **S2 – zbytky:** mansarda, vložení / smazání bodu obrysu, vazba na stěny (Otevřené).
