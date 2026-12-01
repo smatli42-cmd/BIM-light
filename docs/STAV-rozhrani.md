@@ -6,6 +6,13 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Nové ikony prvků podle volby uživatele (potvrzeno 2026-12-01)
+- V `ui/icons/paths.ts`: Stěna (pás se šikmou šrafou), Okno (pohled zepředu, 4 pole, parapet), Otvor (dva
+  šrafované kusy stěny), Střecha (dvojitá čára), Řez (šipky a tečky), Pohled (domek a šipka z boku), Výšková
+  kóta (bez čárky nahoře), Trám (vazba, krokve přesahují), Vikýř (stříška se spádem dolů k čelu – poznámka
+  uživatele), Místnost (tvar L s popisem). Galerie bez návrhu a výběru (jen platné ikony); pravidlo 6a.4 doplněno
+  o šrafu čarami. Uložená volba `bim-light.icon-choice` v prohlížeči se už nečte (smaže ji Obnovit rozhraní).
+
 ### Oprava: souhrn Kopírovat volbu neobsahoval výběr z Návrhu k odsouhlasení (hlášení uživatele 2026-12-01)
 - Příčina: souhrn vypisoval jen ikony, na které uživatel klikl, a text říkal „bez kliku platí N1“ – kdo byl
   s N1 spokojený, v souhrnu ho neviděl; poznámky prvního kola přitom zůstaly nahoře.

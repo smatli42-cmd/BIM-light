@@ -1,4 +1,4 @@
-# Návrh BIM ikon – co má který symbol znázorňovat (čeká na výběr uživatele)
+# Návrh BIM ikon – co má který symbol znázorňovat (potvrzeno uživatelem 2026-12-01)
 
 Podle pravidel stylu (`docs/koncepce-rozhrani.md`, část 6a): BIM ikona ukazuje prvek tak, jak ho architekt
 kreslí ve výkresu (půdorys nebo řez), 2D, bez výplní, 3–5 tahů. Galerie: `…/BIM-light/#ikony`
@@ -20,7 +20,16 @@ Elektro dnes; poznámky: Stěna = obdélník s šikmou šrafou, Okno = pohled ze
 oken a šipka z boku, Výšková kóta bez čárky nahoře. Nakresleno v `apps/sandbox/src/ui/icons/drafts.ts`
 (N1 + obměny N2, N3), v galerii nahoře; po souhlasu se přenese do `paths.ts`.
 
-## K výběru (varianty v galerii)
+## Krok 3 (2026-12-01) – potvrzeno a přepnuto v programu
+
+Uživatel schválil (Kopírovat volbu): Stěna N3, Okno N2, Otvor N3, Střecha N1, Řez N1, Pohled N1, Výšková kóta N2,
+Trám N3, Vikýř N2, Místnost N2; Deska, Dveře, Kóta, Úhel, Popis skladby, Elektro beze změny. Poznámka k vikýři:
+„střechy vikýře směrem dolů, ne nahoru“ – stříška vikýře má spád od hlavní střechy dolů k čelu, s přesahem
+(hlavní střecha strmější, aby se vikýř vešel velký). Tvary jsou v `apps/sandbox/src/ui/icons/paths.ts`
+(komentáře „podle volby uživatele 2026-12-01“). Návrh k odsouhlasení a výběr variant z galerie odstraněny;
+galerie `#ikony` ukazuje jen platné ikony.
+
+## Historie: první kolo variant (2026-11-30)
 
 | Ikona | Problém dnes | A | B | C |
 | --- | --- | --- | --- | --- |

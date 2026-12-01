@@ -5,8 +5,6 @@ import { EDITS, PALETTE } from '../layout/tool-defs.ts';
 import { ICON_CATALOG, iconSource } from './catalog.ts';
 import { ICON_GRID, iconStroke } from './Icon.tsx';
 import { ICONS, type IconName } from './paths.ts';
-import { ICON_PROPOSALS } from './variants.ts';
-import { ICON_DRAFTS } from './drafts.ts';
 import { outsideGrid } from './icon-check.ts';
 
 const outside = outsideGrid;
@@ -77,29 +75,9 @@ describe('koncepce rozhraní 6 – pravidla stylu ikon', () => {
       expect(iconSource(d.icon), d.icon).toBe('vlastní');
   });
 
-  it('koncepce rozhraní 6: návrhy variant BIM ikon dodrží mřížku a liší se od sady', () => {
-    const existing = new Set(names.map((n) => key(ICONS[n])));
-    for (const p of ICON_PROPOSALS) {
-      expect(p.variants.length, p.icon).toBeGreaterThanOrEqual(2);
-      for (const v of p.variants) {
-        expect(outside(v.shapes), `${p.icon} ${v.key}`).toEqual([]);
-        expect(existing.has(key(v.shapes)), `${p.icon} ${v.key}`).toBe(false);
-      }
-    }
-  });
-
-  it('volba uživatele 2026-12-01: návrh k odsouhlasení – N1 až N3 v mřížce, různé a jiné než dnešní ikony', () => {
-    const existing = new Set(names.map((n) => key(ICONS[n])));
-    for (const d of ICON_DRAFTS) {
-      expect(
-        d.variants.map((v) => v.key),
-        d.icon,
-      ).toEqual(['N1', 'N2', 'N3']);
-      expect(new Set(d.variants.map((v) => key(v.shapes))).size, d.icon).toBe(3);
-      for (const v of d.variants) {
-        expect(outside(v.shapes), `${d.icon} ${v.key}`).toEqual([]);
-        expect(existing.has(key(v.shapes)), `${d.icon} ${v.key}`).toBe(false);
-      }
-    }
+  it('volba uživatele 2026-12-01: ikony prvků podle schváleného návrhu (pravidla 6a)', () => {
+    expect(ICONS.wall).toHaveLength(5);
+    expect(ICONS.dormer).toEqual(['M2 22L20 4', 'M6 18V8', 'M4 8.4L18.5 5.5']);
+    expect(ICONS['level-dim']).toEqual(['M3 15h18', 'M12 15l-5-6h10z']);
   });
 });

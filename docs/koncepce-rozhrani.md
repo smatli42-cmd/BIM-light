@@ -259,7 +259,8 @@ promýšlí – rozhraní pro jejich úpravu se navrhne zvlášť, se screenshot
 2. **Tah 1,5**, u malých ikon (16 px a méně) **2**, aby čára nezeslábla pod 1 px. Tah nastavuje jen
    komponenta ikony, ne ikona sama.
 3. **Kulaté konce a spoje** (`round`), rohy obdélníků se smí zaoblit 1–2.
-4. **Bez výplní.** Výplň jen pro aktivní stav nebo zvýraznění (dělá CSS, ne tvar ikony).
+4. **Bez výplní.** Výplň jen pro aktivní stav nebo zvýraznění (dělá CSS, ne tvar ikony). **Šrafa materiálu**
+   (stěna, otvor) se kreslí šikmými čarami s roztečí 5 v pásu stěny, nikdy výplní.
 5. **Jedna barva** `currentColor` (barvu dá motiv); žádné pevné barvy v ikoně.
 6. **Jen 2D, půdorysná nebo řezová logika** – jak to architekt kreslí: stěna = dvě rovnoběžky, okno = rám
    v líci stěny, dveře = křídlo s obloukem otevírání, trám v řezu = obdélník s křížkem (ČSN). Žádná
@@ -276,7 +277,8 @@ promýšlí – rozhraní pro jejich úpravu se navrhne zvlášť, se screenshot
 10. **Nová ikona** = tvar v `paths.ts` + řádek v katalogu (skupina, kde použitá) + kontrola v **galerii ikon**
     (`…/BIM-light/#ikony`, Nastavení ▸ Galerie ikon) ve velikostech Malé / Střední / Velké, světle i tmavě.
     Testy (`ui/icons/icons.test.ts`) hlídají mřížku a okraj, povolené tvary, duplicitu tvarů, katalog
-    a ikony nástrojů palety C a lišty B. Návrhy BIM ikon k výběru: `docs/navrh-ikon.md`.
+    a ikony nástrojů palety C a lišty B. Podoba ikon prvků **potvrzená uživatelem 2026-12-01** (výběr v galerii):
+    `docs/navrh-ikon.md`.
 
 ## 7. Bubliny, nabídky, hlášky
 

@@ -14,21 +14,23 @@ const SCAN = [
 const OWN_ICONS = {
   // Výběr a nástroje (paleta C)
   'select-box': ['M4 8V4h4', 'M16 4h4v4', 'M20 16v4h-4', 'M8 20H4v-4', 'M10 4h4', 'M10 20h4'],
-  wall: ['M3 8h18v8H3z', 'M3 12h18'],
+  // Ikony prvků podle volby uživatele 2026-12-01 (galerie ikon, docs/navrh-ikon.md): stěna = pás se šikmou šrafou.
+  wall: ['M2 9h20v6H2z', 'M3 15l6-6', 'M8 15l6-6', 'M13 15l6-6', 'M18 15l4-4'],
   'wall-arc': ['M4 19A12 12 0 0 1 20 9', 'M7 20.5A9 9 0 0 1 20.5 12.5', 'M4 19l3 1.5', 'M20 9l.5 3.5'],
   'wall-line': ['M3 18L21 6', 'M5 10h10v4H5z'],
   rect: ['M4 5h16v14H4z', 'M7 8h10v8H7z'],
   // Deska: šikmo viděná deska (tloušťka) a metody (mnohoúhelník, obdélník, natočený, podle stěn)
   slab: ['M3 10l7-4h11l-7 4z', 'M3 10v4h11l7-4v-4', 'M14 10v4'],
-  room: ['M4 4h16v16H4z', 'M4 13h7v7', 'M8 8.5h8'],
-  // Střecha: dům se šikmou střechou a přesahem; tvary (valbová, sedlová, pultová) v půdorysu
-  roof: ['M2 12L12 4l10 8', 'M5 10v10h14V10', 'M10 20v-5h4v5'],
-  // Vikýř: hlavní střecha s pultovým vikýřem a oknem v čele.
-  dormer: ['M2 20L12 4l10 16', 'M8 13.6V9h7l3 1.2', 'M10 11h3v2.5'],
+  // Místnost: obrys tvaru L s popisem (číslo, plocha).
+  room: ['M3 3h11v7h7v11H3z', 'M6 13h8', 'M6 16.5h5'],
+  // Střecha: dům se zvýrazněnou (dvojitou) čarou střechy; tvary (valbová, sedlová, pultová) v půdorysu
+  roof: ['M2 12L12 4l10 8', 'M4 13.6L12 7.2l8 6.4', 'M5 12.8V20h14v-7.2', 'M10 20v-4h4v4'],
+  // Vikýř v řezu: hlavní střecha, čelo vikýře a pultová stříška s přesahem, spád dolů od hlavní střechy k čelu.
+  dormer: ['M2 22L20 4', 'M6 18V8', 'M4 8.4L18.5 5.5'],
   // Spojit prvky: dva trámy dotažené do rohu s pokosem (vlastní kresba).
   'beam-join': ['M3 20V9l5-5', 'M8 4h13', 'M3 9l5-5', 'M8 4v5H3', 'M14 9l3 3-3 3'],
-  // Trám krovu: příčná vazba – dvě krokve, kleština a sloupek (vlastní kresba).
-  beam: ['M2 20L12 4l10 16', 'M5.5 14.5h13', 'M12 4v16', 'M9 20h6'],
+  // Trám krovu: příčná vazba – krokve přesahují kleštinu, sloupek pod vrcholem.
+  beam: ['M2 18L12 6l10 12', 'M5 14.4h14', 'M12 6v8.4'],
   'roof-hip': ['M3 6h18v12H3z', 'M3 6l5 6h8l5-6', 'M3 18l5-6', 'M21 18l-5-6'],
   'roof-gable': ['M3 6h18v12H3z', 'M3 12h18'],
   'roof-halfhip': ['M3 6h18v12H3z', 'M6 12h12', 'M3 8l3 4-3 4', 'M21 8l-3 4 3 4'],
@@ -39,9 +41,11 @@ const OWN_ICONS = {
   'slab-rotated': ['M9 3l12 6-6 12L3 15z'],
   'slab-walls': ['M3 3h18v18H3z', 'M6 6h12v12H6z', 'M8.5 8.5h7v7h-7z'],
   'slab-room': ['M3 3h18v18H3z', 'M12 3v8', 'M6 15l3 3 6-6'],
-  window: ['M5 4h14v16H5z', 'M12 4v16', 'M7 9l4 3-4 3', 'M3 20h18'],
+  // Okno: pohled zepředu, rám dělený na 4, parapet.
+  window: ['M6 3h12v16H6z', 'M12 3v16', 'M6 11h12', 'M4 21h16'],
   door: ['M6 3h12v18H6z', 'M8 5h8v16', 'c:14,13,0.9', 'M3 21h18'],
-  opening: ['M3 8h6v8H3z', 'M15 8h6v8h-6z', 'M9 8a6 6 0 0 1 6 0', 'c:12,12,1'],
+  // Otvor: půdorys stěny – dva šrafované kusy stěny, mezi nimi prázdný otvor.
+  opening: ['M2 9h7v6H2z', 'M15 9h7v6h-7z', 'M2 13l4-4', 'M4 15l5-5', 'M15 13l4-4', 'M17 15l5-5'],
   dimension: ['M4 7v10', 'M20 7v10', 'M4 12h16', 'M6 14l-2-2 2-2', 'M18 10l2 2-2 2'],
   angle: ['M4 20L20 20', 'M4 20L16 6', 'M10 20a6 6 0 0 0-1.6-4.1'],
   // Druh úseku řetězu (plovoucí nabídka I)
@@ -136,8 +140,20 @@ const OWN_ICONS = {
   // 3D okno: chodec (procházka).
   walk: ['c:13,4.5,1.6', 'M10 21l2-6 3 3v3', 'M12 15l1-6 3 3 3 1', 'M13 9l-3 1-2 3'],
   cube: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'],
-  section: ['M12 3v18', 'M12 4h6', 'M15.5 2l2.5 2-2.5 2', 'M12 20h6', 'M15.5 18l2.5 2-2.5 2', 'M4 9h5v6H4z'],
-  'level-dim': ['M4 14h16', 'M12 14l-4-4h8z', 'M8 6h8'],
+  // Řez: půdorysná značka – konce čáry řezu se šipkami pohledu, mezi nimi tečky.
+  section: [
+    'M12 3v3',
+    'M12 18v3',
+    'M12 9v.01',
+    'M12 12v.01',
+    'M12 15v.01',
+    'M12 4h6',
+    'M16 2l2 2-2 2',
+    'M12 20h6',
+    'M16 18l2 2-2 2',
+  ],
+  // Výšková kóta: trojúhelník (ČSN) na vodorovné čáře.
+  'level-dim': ['M3 15h18', 'M12 15l-5-6h10z'],
   // 2D kresba (základ 22): čára, lomená čára, oblouk se středem (šrafa = ikona „hatch“) – jak vypadají ve výkresu.
   'draft-line': ['M4 18L20 6'],
   'draft-polyline': ['M3 18l5-9 6 6 7-10'],
@@ -150,7 +166,8 @@ const OWN_ICONS = {
   'comp-tag': ['M4 18h6', 'M4 15h6', 'M4 12h6', 'M10 15l6-6', 'M16 9h4', 'M16 6h4'],
   'section-straight': ['M4 12h16', 'M4 8v8', 'M20 8v8'],
   'section-jogged': ['M3 8h8v8h10', 'M3 5v6', 'M21 13v6'],
-  elevation: ['M4 20h16', 'M6 20V10l6-5 6 5v10', 'M9 13h2v3H9z', 'M13 13h2v3h-2z'],
+  // Pohled: domek a šipka pohledu z boku.
+  elevation: ['M8 20h14', 'M10 20v-9l5-5 5 5v9', 'M2 14h5', 'M5 12l2 2-2 2'],
   'cube-selection': [
     'M12 6l5 2.8v5.6L12 17.2l-5-2.8V8.8z',
     'M7 8.8l5 2.8 5-2.8',
