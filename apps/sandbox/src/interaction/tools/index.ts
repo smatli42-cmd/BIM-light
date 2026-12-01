@@ -18,6 +18,8 @@ import { WindowTool } from './window-tool.ts';
 import { PickLineTool } from './pick-line-tool.ts';
 import { RoomTool } from './room-tool.ts';
 import { DormerTool } from './dormer-tool.ts';
+import { is3DFocused } from '../../view3d/state.ts';
+import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
 import { SectionTool } from './section-tool.ts';
 import { LevelDimTool } from './level-dim-tool.ts';
 import { CompositionTagTool } from './composition-tag-tool.ts';
@@ -86,6 +88,11 @@ export function createTool(id: ToolId, s: Session): Tool {
   const any = ANY_OK.includes(id) && hasMovable(s.selection, s.model);
   if (NEEDS_SELECTION.includes(id) && !s.selection.walls.length && !openings && !any) {
     s.toast(ANY_OK.includes(id) ? 'Nejdřív vyber prvky.' : 'Nejdřív vyber stěny.', 'bad');
+    return new SelectTool(s);
+  }
+  // Ve 3D okně jen nástroje, které tam fungují (view3d/tool-3d.ts); ostatní = Výběr s hláškou.
+  if (is3DFocused(s) && !TOOLS_3D.has(id)) {
+    s.toast(`Tento nástroj ${NOT_IN_3D} – přepni do půdorysu.`, 'bad');
     return new SelectTool(s);
   }
   if (id === 'paste' && !s.clipboard) {

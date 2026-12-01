@@ -8,6 +8,7 @@ import type { Box3D } from './clip.ts';
 import type { Session } from '../session/session.ts';
 import { tabExists, windowTabs, withTab, type ViewTab } from '../session/tabs.ts';
 import { selectionElements } from './scene-model.ts';
+import { enterTool3D, leaveTool3D } from './tool-3d.ts';
 
 export interface View3DState {
   open: boolean;
@@ -77,8 +78,10 @@ export function open3D(s: Session) {
 }
 
 export function close3D(s: Session) {
+  const focused = view3d(s).focused;
   view3d(s).open = false;
   view3d(s).focused = false;
+  if (focused) leaveTool3D(s);
   view3d(s).solo = false;
   view3d(s).reveal = false;
   s.changed();
@@ -89,6 +92,7 @@ export function focus3D(s: Session) {
   const st = view3d(s);
   if (st.focused || !st.open) return;
   st.focused = true;
+  enterTool3D(s);
   s.changed();
 }
 
@@ -97,6 +101,7 @@ export function blur3D(s: Session) {
   const st = view3d(s);
   if (!st.focused) return;
   st.focused = false;
+  leaveTool3D(s);
   s.changed();
 }
 
@@ -120,6 +125,7 @@ export function open3DView(s: Session, viewId: Id) {
     } else st.solo = true;
   }
   st.tabs = withTab(st.tabs, { kind: '3d', id: viewId });
+  if (!st.focused) enterTool3D(s);
   st.focused = true;
   open3D(s);
 }

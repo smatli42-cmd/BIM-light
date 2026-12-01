@@ -17,6 +17,7 @@ import { clipSolids } from './clip.ts';
 import { Scope3DMenu } from './Scope3D.tsx';
 import { modelSolids, viewSheets } from './scene-model.ts';
 import type { Solid } from './solids.ts';
+import { cursor3D } from './tool-3d.ts';
 import { active3d, close3D, focus3D, is3DFocused, show3D, view3d } from './state.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHover3D } from './use-hover-3d.ts';
@@ -213,7 +214,7 @@ export function View3DWindow({ s }: { s: Session }) {
               : 'Levé tlačítko otáčí, pravé posouvá, kolečko přibližuje'}
           </span>
         </span>
-        <canvas ref={canvas} class="drawing" data-testid="canvas-3d" />
+        <canvas ref={canvas} class="drawing" data-testid="canvas-3d" style={{ cursor: cursor3D(s) }} />
         {hover && <ElementCard s={s} id={hover.id} at={hover.at} order={hover.order} />}
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         {st.reveal && (
