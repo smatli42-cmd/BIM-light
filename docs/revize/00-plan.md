@@ -108,7 +108,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 ### 7. Sandbox (web)
 
 - [x] 50 `interakce-zaklad` – `interaction` (kořen), `canvas`, `keys`, `help`, `lessons`, `gallery` (29)
-- [ ] 51 `nastroje-koren` – `interaction/tools` (kořen) (31)
+- [x] 51 `nastroje-koren` – `interaction/tools` (kořen) (31)
 - [ ] 52 `nastroje-vyber` – `interaction/tools/select` (30)
 - [ ] 53 `nastroje-prikazy-kresba` – `interaction/tools/commands`, `interaction/tools/draft` (16)
 - [ ] 54 `kresleni` – `render` (20)
