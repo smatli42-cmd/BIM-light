@@ -120,7 +120,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 60 `infobox-2` – `ui/infobox`, druhá polovina (28)
 - [x] 61 `ui-rez` – `ui/section` (19)
 - [x] 62 `ui-editory-typu` – `ui/type-editor`, `ui/window-editor` (31)
-- [ ] 63 `ui-drobne-1` – `ui/beam-schema`, `bottom`, `content`, `dimension-settings`, `dormer`, `find` (32)
+- [x] 63 `ui-drobne-1` – `ui/beam-schema`, `bottom`, `content`, `dimension-settings`, `dormer`, `find` (32)
 - [ ] 64 `ui-drobne-2` – `ui/help`, `icons`, `layout`, `lessons`, `priorities` (30)
 - [ ] 65 `ui-drobne-3` – `ui/railing`, `roof-frame`, `samples`, `schedule`, `stair`, `storeys` (21)
 - [ ] 66 `styly-css` – `sandbox/styles` (28)
