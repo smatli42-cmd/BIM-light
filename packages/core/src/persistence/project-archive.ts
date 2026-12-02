@@ -13,6 +13,8 @@ import { parseProject, serializeProject } from './project-file.ts';
 
 /** Kolik průběžných verzí se drží (sekce 17a: výchozí 20). */
 export const AUTO_VERSIONS = 20;
+/** Kolik průběžných verzí zůstane, když se kvůli místu uklízí před zápisem (revize 02-5). */
+export const MIN_AUTO_VERSIONS = 3;
 
 export interface SaveVersionInput {
   readonly model: Model;
@@ -75,12 +77,32 @@ export class ProjectArchive {
     return (await this.store.listVersions(key)).sort(newest);
   }
 
+  /** Zápisy verzí jdou jeden po druhém v pořadí volání (průběžné × ruční uložení, revize 05-4). */
+  private queue: Promise<unknown> = Promise.resolve();
+
   /** Uloží novou verzi atomicky; při chybě zůstane ukazatel na staré dobré verzi. */
-  async save(input: SaveVersionInput): Promise<SaveVersionResult> {
+  save(input: SaveVersionInput): Promise<SaveVersionResult> {
+    const run = () => this.saveNow(input);
+    const result = this.queue.then(run, run);
+    this.queue = result.catch(() => undefined);
+    return result;
+  }
+
+  /** Je místo na text? Když ne, uklidí starší průběžné verze projektu a zeptá se znovu (revize 02-5). */
+  private async hasRoom(key: string, size: number): Promise<boolean> {
+    const short = async () => {
+      const space = await this.store.estimate().catch(() => undefined);
+      return !!space && space.quota - space.usage < size * 2;
+    };
+    if (!(await short())) return true;
+    await this.prune(key, MIN_AUTO_VERSIONS).catch(() => 0);
+    return !(await short());
+  }
+
+  private async saveNow(input: SaveVersionInput): Promise<SaveVersionResult> {
     const text = input.text ?? serializeProject(input.model);
     const key = input.model.project.id;
-    const space = await this.store.estimate().catch(() => undefined);
-    if (space && space.quota - space.usage < text.length * 2)
+    if (!(await this.hasRoom(key, text.length)))
       return { ok: false, quota: true, error: 'V úložišti prohlížeče dochází místo' };
     await this.askPersist();
     const at = this.now();

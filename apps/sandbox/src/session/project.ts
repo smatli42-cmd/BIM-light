@@ -83,7 +83,7 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
   const model = s.model;
   // Stav „neuloženo“ patří k tomuto modelu: zjistí se hned, ne až při zápisu (mezitím může začít lekce).
   const dirty = isDirty(s);
-  const run = async () => {
+  const store = async () => {
     const r = await archive
       .save({ model, kind: 'auto', dirty, sample: st.sample, fileName: st.fileName })
       .catch((e: unknown) => ({ ok: false as const, quota: false, error: String(e) }));
@@ -102,7 +102,13 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
     }
     s.changed();
   };
-  st.pending = (st.pending ?? Promise.resolve()).then(run);
+  // Chyba jednoho uložení (i výjimka posluchače rozhraní) nesmí zastavit další uložení (revize 04-2).
+  const run = () =>
+    store().catch((e: unknown) => {
+      st.failed = true;
+      console.error('[průběžné uložení]', e);
+    });
+  st.pending = (st.pending ?? Promise.resolve()).then(run, run);
   return st.pending;
 }
 

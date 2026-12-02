@@ -9,7 +9,7 @@ import {
 } from '@bim-light/core';
 import { openSession } from '../../app/boot.ts';
 import { browserArchive, browserProjectPlatform } from '../../platform/project-platform.ts';
-import { markSaved, ownModel, projectState } from '../../session/project.ts';
+import { flushAutosave, markSaved, ownModel, projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { leaveProject } from './leave.ts';
 
@@ -55,6 +55,8 @@ export async function saveFile(s: Session, as = false) {
       'bad',
     );
   const st = projectState(s);
+  // Rozdělané průběžné uložení se nejdřív dokončí, aby ruční verze byla v prohlížeči poslední (revize 05-4).
+  await flushAutosave(s, archive);
   const model = s.model;
   const r = await saveProjectFile(platform, archive, model, { ref: st.ref, as, sample: st.sample });
   if (!r.ok) {

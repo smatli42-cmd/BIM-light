@@ -21,6 +21,11 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - **Opravy 05-2 a 05-3:** návrat k verzi z prohlížeče se zastaví, když uložení do prohlížeče selže a uživatel na
   dotaz „Zahodit neuložené změny?“ zvolí Zrušit (dřív proběhl stejně); otevření projektu z prohlížeče jde vždy přes
   odchod z projektu (05-2 se z rozhraní vyvolat nedala – jen pojistka, bez testu). Test: `e2e/ukladani-pojistky.spec.ts`.
+- **Opravy 04-2, 05-4, 02-5 (ukládání do prohlížeče):** zápisy verzí jednoho archivu jdou ve frontě v pořadí volání
+  (`ProjectArchive.save`), ruční uložení nejdřív dokončí rozdělané průběžné – ruční verze je vždy poslední a příznak
+  „neuloženo“ sedí; chyba jednoho průběžného uložení (i výjimka z rozhraní) už nezastaví další; když dochází místo,
+  uklidí se průběžné verze projektu nad 3 (`MIN_AUTO_VERSIONS`) a zápis se zkusí znovu, teprve pak hláška. Ruční verze
+  se dál nemažou. Testy: `persistence/project-archive-queue.test.ts` (3), `session/project.test.ts` (1).
 
 ### Schodiště – čtyři konstrukce, oprava přepínání typu (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 46–50), scéna `?ukazka=schodiste-konstrukce`
 

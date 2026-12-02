@@ -30,6 +30,8 @@ se k poslední uložené verzi?“.
 „Zahodit neuložené změny?“ odpoví Zrušit, návrat k verzi proběhne stejně. Návrh: `if (!(await leaveProject(s))) return;`.
 
 **05-4 | ui/project/actions.ts:53 (+ session/project.ts:103) | A | nízký | podezření**
+(Doplněno při opravě 2026-12-02: souběh ověřen testem `persistence/project-archive-queue.test.ts` – pomalé průběžné
+uložení přepsalo ukazatel i příznak novějšího ručního; opraveno frontou zápisů.)
 Ruční uložení zapisuje verzi do prohlížeče mimo frontu průběžných uložení. Běží-li obě zároveň, rozhodne
 o ukazateli a příznaku „neuloženo“ ta, která doběhne později. Může tak zůstat „neuloženo“ u projektu uloženého
 do souboru (nabídka obnovy po startu nabídne starší stav než soubor), a kdyby uživatel obnovu přijal a uložil,
