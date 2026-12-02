@@ -88,7 +88,8 @@ function openLoaded(r: LoadVersionResult, init: { key: string; clean: boolean })
 
 /** Poslední projekty / obnova po pádu: otevře poslední verzi projektu z prohlížeče. */
 export async function openRecent(s: Session, key: string) {
-  if (key !== projectState(s).key && !(await leaveProject(s))) return;
+  // Vždy přes odchod z projektu: i u právě otevřeného projektu se nejdřív uloží poslední změny (revize 05-2).
+  if (!(await leaveProject(s))) return;
   const meta = await archive.store.getMeta(key);
   const r = await archive.loadLatest(key);
   if (!r.ok) return s.toast(r.error, 'bad');
@@ -97,7 +98,8 @@ export async function openRecent(s: Session, key: string) {
 
 /** Návrat k předchozí verzi: otevře ji a hned uloží jako nejnovější (starší verze zůstanou). */
 export async function restoreVersion(s: Session, versionId: string) {
-  await leaveProject(s);
+  // Odpověď Zrušit na dotaz „Zahodit neuložené změny?“ návrat k verzi zastaví (revize 05-3).
+  if (!(await leaveProject(s))) return;
   const r = await archive.load(versionId);
   if (!r.ok) return s.toast(r.error, 'bad');
   const n = await openLoaded(r, { key: r.version.key, clean: false });

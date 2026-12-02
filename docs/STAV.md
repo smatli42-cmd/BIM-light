@@ -18,6 +18,9 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
   projekt uloží do prohlížeče (zavření záložky během lekce). Stav „neuloženo“ se u průběžného uložení zjišťuje
   hned, ne až při zápisu. Testy: `e2e/lekce.spec.ts` „revize 05-1“ (2). Zkusit: Lekce › Výběr a úpravy › Ctrl+S.
   Bez testovací scény – chyba se netýká modelu, ale sezení.
+- **Opravy 05-2 a 05-3:** návrat k verzi z prohlížeče se zastaví, když uložení do prohlížeče selže a uživatel na
+  dotaz „Zahodit neuložené změny?“ zvolí Zrušit (dřív proběhl stejně); otevření projektu z prohlížeče jde vždy přes
+  odchod z projektu (05-2 se z rozhraní vyvolat nedala – jen pojistka, bez testu). Test: `e2e/ukladani-pojistky.spec.ts`.
 
 ### Schodiště – čtyři konstrukce, oprava přepínání typu (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 46–50), scéna `?ukazka=schodiste-konstrukce`
 

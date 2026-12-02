@@ -17,6 +17,8 @@ aspoň v `saveFile`, `downloadProject` a `leaveProject` odmítnout práci, když
 Test: Ctrl+S v lekci nesmí změnit soubor.
 
 **05-2 | ui/project/actions.ts:84–90 | A | střední | jisté**
+(Doplněno při opravě 2026-12-02: obě místa, která funkci volají – Poslední projekty a nabídka obnovy – právě
+otevřený projekt ze seznamu vyřazují, takže z rozhraní se chyba dnes vyvolat nedá; dopad je proto spíš nízký.)
 `openRecent` přeskočí `leaveProject`, když uživatel v Posledních projektech klikne na právě otevřený projekt.
 Sezení se nahradí poslední verzí z prohlížeče: změny mladší než poslední průběžné uložení (do 1 s, nebo
 všechny od chvíle, kdy průběžné ukládání selhalo kvůli místu) zmizí bez dotazu.
