@@ -40,7 +40,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 
 ### 1. Riziko ztráty dat (příkazy, Undo, ukládání, migrace)
 
-- [ ] 01 `prikazy-jadro-model` – `core/commands/` (kořen: editor, registr, schéma), `core/model`, `ids`, `relation`, `meta`, `constraints` (31)
+- [x] 01 `prikazy-jadro-model` – `core/commands/` (kořen: editor, registr, schéma), `core/model`, `ids`, `relation`, `meta`, `constraints` (31)
 - [ ] 02 `ukladani-platforma` – `core/persistence`, `sandbox/platform` (24)
 - [ ] 03 `migrace-po-prvcich` – všechny `migrate-v*.ts` ve složkách prvků (72 krátkých souborů, 1 800 řádků)
 - [ ] 04 `sandbox-session` – `sandbox/session` (Undo v aplikaci, výběr, automatické ukládání) (36)
