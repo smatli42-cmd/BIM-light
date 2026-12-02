@@ -101,7 +101,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 44 `ai-2` – `ai`, druhá polovina, `help`, `testing`, `index.ts` (39)
 - [x] 45 `ukazky-1` – `samples`, první třetina (32)
 - [x] 46 `ukazky-2` – `samples`, druhá třetina (31)
-- [ ] 47 `ukazky-3` – `samples`, třetí třetina (31)
+- [x] 47 `ukazky-3` – `samples`, třetí třetina (31)
 - [ ] 48 `ifc-1` – `packages/ifc`, soubory `arc` až `pset` (20)
 - [ ] 49 `ifc-2` – `packages/ifc`, soubory `railing` až `window` (19)
 
