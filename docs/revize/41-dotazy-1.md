@@ -16,9 +16,9 @@ nepoužívá náhodu ani hodiny; neexistující prvek hlásí odmítnutím (`fai
 **41-1 | queries/ (celá složka) | B | střední | jisté**
 Chybí dotaz na celistvost modelu. Revize našla řadu cest, kterými vznikají záznamy s odkazem na neexistující
 prvek nebo zdvojené prvky (06-1, 06-2, 06-3, 07-1, 08-1, 13-1, 24-1, 27-4), a žádná funkce je neumí najít –
-ani AI, ani test, ani kontrola při načtení souboru (02-1). `check.walls` hlídá jen geometrii stěn.
+ani AI, ani test, ani kontrola při načtení souboru (02-1). Existující dotaz `model.check` hlídá jen geometrii stěn (překryv, nenapojený konec, krátká stěna).
 Návrh: jedna funkce jádra „kontrola celistvosti“ (každý odkaz míří na existující prvek, žádné dva generované
-prvky se stejným klíčem, žádná nečísla) vystavená jako dotaz `model.check`; spouštět ji v testech po každém
+prvky se stejným klíčem, žádná nečísla) vystavená jako nový dotaz (např. `model.integrity`); spouštět ji v testech po každém
 scénáři a při otevření souboru.
 
 **41-2 | queries/element-graphics.ts:14–20, queries/element-info.ts, queries/find.ts | B | nízký | jisté**
