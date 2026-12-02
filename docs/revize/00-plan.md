@@ -52,7 +52,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 ### 2. Stěny, napojení, otvory
 
 - [x] 09 `steny-prikazy` – `commands/wall` (39)
-- [ ] 10 `steny-jadro` – `wall` (33)
+- [x] 10 `steny-jadro` – `wall` (33)
 - [ ] 11 `steny-vyska-typ` – `wall-height`, `wall-props`, `wall-type`, `commands/wall-type` (34)
 - [ ] 12 `napojeni` – `junction` (33)
 - [ ] 13 `materialy-skladby` – `material`, `commands/material`, `composition`, `commands/composition`, `join-priority` (26)
