@@ -129,7 +129,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 
 - [x] 67 `e2e-1` – `sandbox/e2e`, první čtvrtina (28)
 - [x] 68 `e2e-2` – druhá čtvrtina (28)
-- [ ] 69 `e2e-3` – třetí čtvrtina (27)
+- [x] 69 `e2e-3` – třetí čtvrtina (27)
 - [ ] 70 `e2e-4` – čtvrtá čtvrtina (27)
 - [ ] 71 `nastroje-ci` – `tools/`, `.github/workflows/ci.yml`, `.husky`, `eslint.config.js`, konfigurace (vitest, vite, playwright, tsconfig, package.json) (asi 17)
 
