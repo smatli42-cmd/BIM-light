@@ -22,7 +22,7 @@ Návrh: viz 50-5 – výběr nastavovat a slučovat objektem po druzích; test �
 **52-2 | slab-modes.ts:31–88, select-tool.ts, drag-modes.ts (`selection.set(...)`) | B | střední | jisté**
 Vzorec 04-3 je tady nejvíc vidět: vybrat jedno schodiště znamená zavolat
 `selection.set([], [], [], [], [], [], [], [], [], [], [], [id])`. V této složce je takových volání s řadou
-prázdných polí přes dvacet; každý nový druh prvku (elektro, vikýř, popiska) přidá další pozici a chyba
+prázdných polí šestnáct; každý nový druh prvku (elektro, vikýř, popiska) přidá další pozici a chyba
 v počtu závorek se projeví až za běhu jako 52-1.
 Návrh: `selection.only('stairs', [id])` / `selection.setKinds({ stairs: [id] })` a starou podobu zrušit.
 
