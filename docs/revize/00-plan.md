@@ -117,7 +117,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 57 `3d-3` – `view3d`, třetí třetina (23)
 - [x] 58 `ui-koren` – `ui` (kořen) (31)
 - [x] 59 `infobox-1` – `ui/infobox`, první polovina (28)
-- [ ] 60 `infobox-2` – `ui/infobox`, druhá polovina (28)
+- [x] 60 `infobox-2` – `ui/infobox`, druhá polovina (28)
 - [ ] 61 `ui-rez` – `ui/section` (19)
 - [ ] 62 `ui-editory-typu` – `ui/type-editor`, `ui/window-editor` (31)
 - [ ] 63 `ui-drobne-1` – `ui/beam-schema`, `bottom`, `content`, `dimension-settings`, `dormer`, `find` (32)
