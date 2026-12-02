@@ -16,9 +16,20 @@ export const STAIR_LINE_AT: readonly StairLineAt[] = ['left', 'center', 'right']
 export type StairCorner = 'landing' | 'winders';
 export const STAIR_CORNERS: readonly StairCorner[] = ['landing', 'winders'];
 
-/** Nosná konstrukce (Ardit: monolitická deska / desky stupňů na schodnicích; schodnice ve 3D až v S5). */
-export type StairStructure = 'slab' | 'stringers';
-export const STAIR_STRUCTURES: readonly StairStructure[] = ['slab', 'stringers'];
+/**
+ * Nosná konstrukce (připomínka uživatele 2026-12-02, Revit Monolithic / Assembled stair): `slab` = monolitické
+ * (ŽB deska ramene se stupni), `carriage` = trámové / schodnicové (jedna nebo dvě schodnice pod stupni, Revit
+ * Carriage), `cantilever` = konzolové (stupně vetknuté do stěny, bez spodní podpory), `stringers` = s bočními
+ * schodnicemi (stupně uložené mezi dvěma bočními schodnicemi, Revit Stringer).
+ */
+export type StairStructure = 'slab' | 'carriage' | 'cantilever' | 'stringers';
+export const STAIR_STRUCTURES: readonly StairStructure[] = ['slab', 'carriage', 'cantilever', 'stringers'];
+export const STAIR_STRUCTURE_NAMES: Readonly<Record<StairStructure, string>> = {
+  slab: 'Monolitické',
+  carriage: 'Trámové (schodnicové)',
+  cantilever: 'Konzolové',
+  stringers: 'S bočními schodnicemi',
+};
 
 /** Zábradlí po nakreslení (Ardit; vytvoří se až se zábradlím v S3). */
 export type StairRailings = 'none' | 'left' | 'right' | 'both';
@@ -36,7 +47,7 @@ export interface StairTreads {
   readonly materialId: Id | null;
 }
 
-/** Schodnice (structure = 'stringers'): po stranách / jedna středová; rovná nebo zubová (pilová). */
+/** Schodnice: pod stupni (carriage – jedna středová / dvě, rovná / zubová), nebo boční (stringers – po stranách). */
 export interface StairStringers {
   readonly layout: 'sides' | 'center';
   readonly shape: 'straight' | 'sawtooth';
@@ -164,4 +175,6 @@ export interface Stair {
   readonly supports: readonly StairSupport[];
   /** Patka pod nástupem; null = schodiště stojí na podlaze. */
   readonly startFooting: StairFooting | null;
+  /** Stěna, do které jsou vetknuté stupně konzolového schodiště (uložená vazba, základ 24); null = žádná. */
+  readonly wallId: Id | null;
 }

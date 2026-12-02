@@ -37,10 +37,15 @@ export interface StairFields {
   status?: Status;
   supports?: StairSupport[];
   startFooting?: StairFooting | null;
+  wallId?: Id | null;
 }
 
 export const STAIR_FIELDS: Record<string, JsonSchema> = {
-  typeId: { ...S.id, description: 'typ schodiště (stairType.list); chybí = výchozí „Schodiště 170/290“' },
+  typeId: { ...S.id, description: 'typ schodiště (stairType.list); chybí = výchozí „Monolitické 170/290“' },
+  wallId: {
+    oneOf: [S.id, { type: 'null' }],
+    description: 'stěna, do které jsou vetknuté stupně konzolového schodiště (null = žádná)',
+  },
   lineAt: S.enumOf(STAIR_LINE_AT, 'kde leží zadaná čára v šířce ramene: left / center (osa) / right'),
   width: S.number('čistá šířka ramene (mm), výchozí 1000', { minimum: 300 }),
   corners: {
@@ -122,6 +127,8 @@ export function checkStair(m: Model, s: Stair): Stair {
   for (const x of s.supports)
     if (x.beamTypeId && !m.beamTypes[x.beamTypeId])
       fail('not-found', `Typ profilu ${x.beamTypeId} neexistuje`);
+  if (s.wallId && m.elements[s.wallId]?.category !== 'wall')
+    fail('not-found', `Stěna ${s.wallId} neexistuje`);
   const he = heightError(m, s.height);
   if (he) fail('invalid', he);
   const g = stairGeometry(m, s);

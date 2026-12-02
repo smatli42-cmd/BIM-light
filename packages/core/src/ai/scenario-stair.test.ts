@@ -91,12 +91,12 @@ describe(`AI scénář: ${P}`, () => {
     [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
     expect(check(s, 'width').ok).toBe(true);
 
-    // Typ s nižším stupněm → víc stupňů; název typu se přepíše „Schodiště 160/300“.
+    // Typ s nižším stupněm → víc stupňů; název typu se přepíše „Monolitické 160/300“ (konstrukce + stupeň).
     const [t] = c.ai.call<{ id: string }[]>('stairType.list');
     c.ai.call('stairType.update', { typeId: must(t).id, riserMax: 160, treadMin: 300 });
     [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
     expect(s?.risers).toBe(19);
-    expect(c.ai.call<{ name: string }[]>('stairType.list')[0]?.name).toBe('Schodiště 160/300');
+    expect(c.ai.call<{ name: string }[]>('stairType.list')[0]?.name).toBe('Monolitické 160/300');
 
     c.ai.call('stair.delete', { stairIds: [id] });
     expect(c.ai.call<StairRow[]>('stair.list')).toHaveLength(0);

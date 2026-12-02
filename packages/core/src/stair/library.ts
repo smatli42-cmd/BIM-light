@@ -4,7 +4,7 @@
 // (příkaz stairRules.update). Rozhodl Code k potvrzení (STAV-schodiste.md).
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import type { StairRules, StairType } from './types.ts';
+import { STAIR_STRUCTURE_NAMES, type StairRules, type StairType } from './types.ts';
 
 export const STAIR_LIBRARY_ID = 'bim-light-stairs';
 
@@ -79,8 +79,9 @@ export const DEFAULT_STAIR_PARTS: Pick<StairType, 'treads' | 'stringers' | 'land
   landing: 'slab',
 };
 
-export const stairTypeName = (t: Pick<StairType, 'riserMax' | 'treadMin'>): string =>
-  `Schodiště ${t.riserMax}/${t.treadMin}`;
+/** Název typu podle konstrukce a stupně: „Monolitické 170/290“ (mění se s typem, dokud ho uživatel nepřejmenuje). */
+export const stairTypeName = (t: Pick<StairType, 'riserMax' | 'treadMin' | 'structure'>): string =>
+  `${STAIR_STRUCTURE_NAMES[t.structure] ?? 'Schodiště'} ${t.riserMax}/${t.treadMin}`;
 
 /** Další volná značka SCH1, SCH2… */
 export function nextStairMark(m: Model): string {
@@ -104,28 +105,109 @@ export function ensureStairRules(model: Model, newId: IdGenerator): { model: Mod
   };
 }
 
-/** Výchozí typ schodiště v projektu (existující se použije, jinak se zkopíruje z knihovny i s pravidly). */
+interface LibStairType {
+  readonly key: string;
+  readonly structure: StairType['structure'];
+  readonly slabThickness: number;
+  /** Materiál nosné konstrukce a nášlapů (klíč knihovny materiálů). */
+  readonly material: string;
+  readonly treadMaterial: string | null;
+  readonly parts: Pick<StairType, 'treads' | 'stringers' | 'landing'>;
+}
+
+/**
+ * Knihovna typů – čtyři konstrukce (připomínka uživatele 2026-12-02, Revit Monolithic / Assembled stair):
+ * první je výchozí. S prvním schodištěm se zkopírují všechny, aby šlo mezi nimi přepínat.
+ */
+export const STAIR_TYPE_LIBRARY: readonly LibStairType[] = [
+  {
+    key: DEFAULT_STAIR_TYPE.key,
+    structure: 'slab',
+    slabThickness: 150,
+    material: 'reinforced-concrete',
+    treadMaterial: null,
+    parts: DEFAULT_STAIR_PARTS,
+  },
+  {
+    key: 'schodnicove',
+    structure: 'carriage',
+    slabThickness: 150,
+    material: 'steel',
+    treadMaterial: 'wood',
+    parts: {
+      treads: { open: true, thickness: 50, nosing: 30, materialId: null },
+      stringers: { layout: 'center', shape: 'sawtooth', width: 15, depth: 200, inset: 0, materialId: null },
+      landing: 'frame',
+    },
+  },
+  {
+    key: 'konzolove',
+    structure: 'cantilever',
+    slabThickness: 150,
+    material: 'reinforced-concrete',
+    treadMaterial: 'wood',
+    parts: { ...DEFAULT_STAIR_PARTS, treads: { open: true, thickness: 60, nosing: 0, materialId: null } },
+  },
+  {
+    key: 'bocni-schodnice',
+    structure: 'stringers',
+    slabThickness: 150,
+    material: 'steel',
+    treadMaterial: 'wood',
+    parts: {
+      treads: { open: true, thickness: 40, nosing: 0, materialId: null },
+      stringers: { layout: 'sides', shape: 'straight', width: 12, depth: 300, inset: 0, materialId: null },
+      landing: 'frame',
+    },
+  },
+];
+
+const matId = (m: Model, key: string | null): Id | null =>
+  key ? (Object.values(m.materials).find((x) => x.source?.itemId === key)?.id ?? null) : null;
+
+/** Typ z knihovny jako nová položka projektu (s pravidly; značka další volná). */
+export function stairTypeFromLibrary(
+  model: Model,
+  newId: IdGenerator,
+  key: string,
+): { model: Model; typeId: Id } {
+  const lib = STAIR_TYPE_LIBRARY.find((x) => x.key === key) ?? (STAIR_TYPE_LIBRARY[0] as LibStairType);
+  const r = ensureStairRules(model, newId);
+  const base = {
+    riserMax: DEFAULT_STAIR_TYPE.riserMax,
+    treadMin: DEFAULT_STAIR_TYPE.treadMin,
+    structure: lib.structure,
+  };
+  const t: StairType = {
+    id: newId(),
+    name: stairTypeName(base),
+    mark: nextStairMark(r.model),
+    ...base,
+    slabThickness: lib.slabThickness,
+    materialId: matId(r.model, lib.material),
+    treads: { ...lib.parts.treads, materialId: matId(r.model, lib.treadMaterial) },
+    stringers: { ...lib.parts.stringers, materialId: matId(r.model, lib.material) },
+    landing: lib.parts.landing,
+    rulesId: r.rulesId,
+    plan: { show: 'both', cutAbove: null, cutLine: 'default', cutAngle: 30, walkline: true },
+    source: { libraryId: STAIR_LIBRARY_ID, itemId: lib.key, version: 1 },
+  };
+  return { model: putStairType(r.model, t), typeId: t.id };
+}
+
+/** Výchozí typ schodiště v projektu; bez typů se zkopíruje celá knihovna (čtyři konstrukce) i s pravidly. */
 export function defaultStairType(model: Model, newId: IdGenerator): { model: Model; typeId: Id } {
   const types = Object.values(model.stairTypes ?? {});
   const found = types.find((t) => t.source?.itemId === DEFAULT_STAIR_TYPE.key) ?? types[0];
   if (found) return { model, typeId: found.id };
-  const r = ensureStairRules(model, newId);
-  const concrete = Object.values(model.materials).find((m) => m.source?.itemId === 'reinforced-concrete');
-  const t: StairType = {
-    id: newId(),
-    name: stairTypeName(DEFAULT_STAIR_TYPE),
-    mark: nextStairMark(r.model),
-    riserMax: DEFAULT_STAIR_TYPE.riserMax,
-    treadMin: DEFAULT_STAIR_TYPE.treadMin,
-    structure: 'slab',
-    slabThickness: DEFAULT_STAIR_TYPE.slabThickness,
-    materialId: concrete?.id ?? null,
-    ...DEFAULT_STAIR_PARTS,
-    rulesId: r.rulesId,
-    plan: { show: 'both', cutAbove: null, cutLine: 'default', cutAngle: 30, walkline: true },
-    source: { libraryId: STAIR_LIBRARY_ID, itemId: DEFAULT_STAIR_TYPE.key, version: 1 },
-  };
-  return { model: putStairType(r.model, t), typeId: t.id };
+  let m = model;
+  let typeId = '';
+  for (const lib of STAIR_TYPE_LIBRARY) {
+    const r = stairTypeFromLibrary(m, newId, lib.key);
+    m = r.model;
+    if (!typeId) typeId = r.typeId;
+  }
+  return { model: m, typeId };
 }
 
 export const putStairType = (m: Model, t: StairType): Model => ({

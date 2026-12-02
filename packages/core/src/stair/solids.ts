@@ -1,49 +1,22 @@
-// 3D tělesa schodiště (S1: železobetonová monolitická deska; schodnice v S5). Každý stupeň je konvexní hranol:
+// 3D tělesa schodiště: monolitické (ŽB deska) zde, schodnicové, konzolové a s bočními schodnicemi
+// v solids-assembled.ts (připomínka uživatele 2026-12-02). Každý stupeň je konvexní hranol:
 // průřez v rovině ramene (nášlap nahoře, podhled desky dole – rovnoběžný se sklonem, tloušťka kolmo; u nástupu
 // oříznutý podlahou) protažený přes šířku ramene. Podesta = deska tloušťky typu pod horním lícem.
 import type { Vec3 } from '../covering/frame.ts';
 import { add, leftNormal, mul, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
+import { assembledSolids } from './solids-assembled.ts';
+import { p3, prism } from './prism.ts';
+export { p3, prism } from './prism.ts';
 
 export interface StairSolid {
   /** Stěny konvexního tělesa (vrcholy, normála ven). */
   readonly faces: readonly (readonly Vec3[])[];
-  /** Klíč dílu: run:1:tread:3, landing:2. */
+  /** Klíč dílu: run:1:tread:3, landing:2, run:1:stringer:1:3. */
   readonly key: string;
-}
-
-const p3 = (p: Vec2, z: number): Vec3 => ({ x: p.x, y: p.y, z });
-
-/** Otočí stěny tak, aby normála mířila od těžiště tělesa. */
-function outward(faces: Vec3[][]): Vec3[][] {
-  const all = faces.flat();
-  const c = all.reduce((a, p) => ({ x: a.x + p.x, y: a.y + p.y, z: a.z + p.z }), { x: 0, y: 0, z: 0 });
-  const k = 1 / all.length;
-  const cen = { x: c.x * k, y: c.y * k, z: c.z * k };
-  return faces.map((f) => {
-    let nx = 0;
-    let ny = 0;
-    let nz = 0;
-    f.forEach((p, i) => {
-      const q = f[(i + 1) % f.length] as Vec3;
-      nx += (p.y - q.y) * (p.z + q.z);
-      ny += (p.z - q.z) * (p.x + q.x);
-      nz += (p.x - q.x) * (p.y + q.y);
-    });
-    const m = f[0] as Vec3;
-    const dot = nx * (m.x - cen.x) + ny * (m.y - cen.y) + nz * (m.z - cen.z);
-    return dot < 0 ? [...f].reverse() : f;
-  });
-}
-
-/** Hranol mezi dvěma stejnými mnohoúhelníky (dno a víko, vrcholy po sobě). */
-function prism(a: Vec3[], b: Vec3[]): Vec3[][] {
-  const sides = a.map((p, i) => {
-    const j = (i + 1) % a.length;
-    return [p, a[j] as Vec3, b[j] as Vec3, b[i] as Vec3];
-  });
-  return outward([a, b, ...sides]);
+  /** Materiál dílu (chybí = materiál konstrukce typu). */
+  readonly materialId?: string | null;
 }
 
 /** Průřez stupně v souřadnicích (u podél ramene, z) – konvexní mnohoúhelník. */
@@ -77,8 +50,13 @@ function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[]
   return out;
 }
 
-/** Tělesa celého schodiště (ramena po stupních, podesty). */
+/** Tělesa celého schodiště podle konstrukce typu (monolit zde, ostatní v solids-assembled.ts). */
 export function stairSolids(g: StairGeometry, width: number): StairSolid[] {
+  return g.type.structure === 'slab' ? monolithSolids(g, width) : assembledSolids(g, width);
+}
+
+/** Monolitické: ramena po stupních, podesty deskou. */
+function monolithSolids(g: StairGeometry, width: number): StairSolid[] {
   const T = g.type.slabThickness;
   const landings = g.layout.landings.map((l, i) => ({
     key: `landing:${i + 1}`,

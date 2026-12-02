@@ -28,7 +28,7 @@ export const stairUpdate = defineCommand<UpdateParams>({
   description:
     'Změní schodiště stairId: čáru points, podlaží storeyId, typ, polohu čáry lineAt, šířku ramene, zalomení ' +
     'corners, hloubku mezipodesty, posun spodku, výšku (height číslo = pevná, null = do podlaží nad), ' +
-    'zábradlí po nakreslení, stav. Stupně se přepočítají.',
+    'zábradlí po nakreslení, stav, stěnu konzolového schodiště wallId. Stupně se přepočítají.',
   group: GROUP,
   params: S.object(
     {
@@ -59,6 +59,7 @@ export const stairUpdate = defineCommand<UpdateParams>({
       status: p.status ?? old.status,
       supports: p.supports ? supportsFrom(p.supports) : old.supports,
       startFooting: p.startFooting === undefined ? old.startFooting : p.startFooting,
+      wallId: p.wallId === undefined ? old.wallId : p.wallId,
     };
     checkStair(model, s);
     return { model: { ...model, stairs: { ...model.stairs, [s.id]: s } } };

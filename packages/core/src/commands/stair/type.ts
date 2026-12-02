@@ -6,10 +6,13 @@ import {
   nextStairMark,
   putStairType,
   stairTypeName,
+  stairTypeFromLibrary,
+  STAIR_TYPE_LIBRARY,
   stairTypeUsage,
 } from '../../stair/library.ts';
 import {
   STAIR_STRUCTURES,
+  STAIR_STRUCTURE_NAMES,
   type StairPlanDisplay,
   type StairRules,
   type StairType,
@@ -54,7 +57,10 @@ const FIELDS = {
   mark: { type: 'string' as const, description: 'značka typu (SCH1…)' },
   riserMax: S.number('max. výška stupně (mm)', { minimum: 100, maximum: 250 }),
   treadMin: S.number('min. hloubka stupně (mm)', { minimum: 150, maximum: 400 }),
-  structure: S.enumOf(STAIR_STRUCTURES, 'slab = monolitická deska, stringers = desky stupňů na schodnicích'),
+  structure: S.enumOf(
+    STAIR_STRUCTURES,
+    'slab = monolitické (ŽB deska), carriage = trámové / schodnicové (schodnice pod stupni), cantilever = konzolové (stupně vetknuté do stěny), stringers = s bočními schodnicemi',
+  ),
   slabThickness: S.number('tloušťka desky ramene a podesty (mm)', { minimum: 60 }),
   materialId: { oneOf: [S.id, { type: 'null' as const }], description: 'materiál konstrukce' },
   rulesId: { ...S.id, description: 'sada normových pravidel (stairRules.list)' },
@@ -80,16 +86,32 @@ function apply(m: Model, t: StairType, p: TypeFields): StairType {
   };
 }
 
-export const stairTypeCreate = defineCommand<TypeFields>({
+export const stairTypeCreate = defineCommand<TypeFields & { from?: string }>({
   name: 'stairType.create',
   label: 'Nový typ schodiště',
   description:
-    'Vytvoří typ schodiště (kopie výchozího „Schodiště 170/290“ s úpravami): max. výška a min. hloubka stupně, ' +
-    'konstrukce, tloušťka desky, materiál, sada pravidel, zobrazení v půdorysu. Vrací id typu.',
+    'Vytvoří typ schodiště jako kopii typu z knihovny from (' +
+    STAIR_TYPE_LIBRARY.map((x) => `${x.key} = ${STAIR_STRUCTURE_NAMES[x.structure]}`).join(', ') +
+    '; výchozí monolitické) s úpravami: max. výška a min. hloubka stupně, konstrukce, tloušťka desky, ' +
+    'materiál, nášlapy, schodnice, podesta, sada pravidel, zobrazení v půdorysu. Vrací id typu.',
   group: GROUP,
-  params: S.object(FIELDS, []),
-  run(model, p, ctx) {
-    const base = defaultStairType(model, ctx.newId);
+  params: S.object(
+    {
+      from: S.enumOf(
+        STAIR_TYPE_LIBRARY.map((x) => x.key),
+        'vzor z knihovny',
+      ),
+      ...FIELDS,
+    },
+    [],
+  ),
+  run(model, { from, ...p }, ctx) {
+    const def = defaultStairType(model, ctx.newId);
+    const have = from && Object.values(def.model.stairTypes).find((x) => x.source?.itemId === from);
+    const base =
+      !from || have
+        ? { model: def.model, typeId: have ? have.id : def.typeId }
+        : stairTypeFromLibrary(def.model, ctx.newId, from);
     const src = stairTypeOf(base.model, base.typeId);
     const { source: _s, ...rest } = src;
     const t = apply(base.model, { ...rest, id: ctx.newId(), mark: nextStairMark(base.model) }, p);

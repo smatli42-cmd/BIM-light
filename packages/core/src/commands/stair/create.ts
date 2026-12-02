@@ -67,6 +67,7 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
     railings: p.railings ?? 'none',
     supports: supportsFrom(p.supports ?? []),
     startFooting: p.startFooting ?? null,
+    wallId: p.wallId ?? null,
   };
   checkStair(t.model, s);
   const r = withRailings({ ...t.model, stairs: { ...t.model.stairs, [s.id]: s } }, s, p, newId, variant);
