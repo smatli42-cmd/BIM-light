@@ -1,7 +1,7 @@
 // Editor typů – záložka Schodiště (katalog-schodiste 47, Ardit Správce typů): vlevo seznam typů (značka, název,
 // počet schodišť), vpravo název, značka a sekce typu (konstrukce, zobrazení v půdorysu, ramena a stupně, sada
 // pravidel). Nový, Duplikovat, Smazat (jen nepoužitý). Vše přes příkazy stairType.*.
-import { stairTypeUsage, type StairType } from '@bim-light/core';
+import { STAIR_STRUCTURE_NAMES, STAIR_TYPE_LIBRARY, stairTypeUsage, type StairType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { StairTypeSections } from '../stair/StairTypeFields.tsx';
 
@@ -32,16 +32,25 @@ function List({ s, current }: { s: Session; current: string | null }) {
           </li>
         ))}
       </ul>
-      <button
-        data-testid="stair-type-new"
-        onClick={() => {
-          const r = s.run('stairType.create', {});
-          const id = r.ok ? r.created?.[0] : undefined;
-          if (id) pick(s, id);
-        }}
-      >
-        + Nový typ
-      </button>
+      <label>
+        + Nový typ z knihovny
+        <select
+          data-testid="stair-type-new"
+          value=""
+          onChange={(e) => {
+            const r = s.run('stairType.create', { from: e.currentTarget.value });
+            const id = r.ok ? r.created?.[0] : undefined;
+            if (id) pick(s, id);
+          }}
+        >
+          <option value="">vyber konstrukci…</option>
+          {STAIR_TYPE_LIBRARY.map((x) => (
+            <option key={x.key} value={x.key}>
+              {STAIR_STRUCTURE_NAMES[x.structure]}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }
@@ -63,7 +72,9 @@ function Editor({ s, t }: { s: Session; t: StairType }) {
       {text('name', 'Název typu')}
       {text('mark', 'Značka')}
       <StairTypeSections s={s} t={t} />
-      <p class="muted">Používá {used} schodišť – změna je přepočítá.</p>
+      <p class="muted">
+        Používá {used} schodišť – změna je přepočítá a překreslí (konstrukce ve 3D, řezu i půdorysu).
+      </p>
       <div class="row-buttons">
         <button onClick={() => s.run('stairType.duplicate', { typeId: t.id })}>Duplikovat</button>
         <button disabled={used > 0} onClick={() => s.run('stairType.delete', { typeId: t.id })}>

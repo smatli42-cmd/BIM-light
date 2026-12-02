@@ -17,6 +17,7 @@ import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { ChecksSection, InstanceSections, Num, Pick, Seg, type InstanceValues } from './StairFields.tsx';
 import { StairTypeHeader, StairTypeSections } from './StairTypeFields.tsx';
+import { StairTypeQuick } from './StairQuick.tsx';
 
 const storeyHeight = (s: Session) => s.model.storeys[s.storeyId]?.height ?? 3000;
 
@@ -56,10 +57,6 @@ export function NewStairInfo({ s }: { s: Session }) {
   const c = toolChecks(s);
   return (
     <div data-testid="stair-new">
-      <ChecksSection
-        checks={c.checks}
-        extra={c.label && <p data-testid="stair-new-label">Stupně: {c.label}</p>}
-      />
       <Section title="Tvar schodiště" testid="stair-shape">
         <Seg testid="stair-method" value={d.method} items={METHODS} on={(v) => set('method', v)} />
         {d.method === 'preset' && (
@@ -87,6 +84,10 @@ export function NewStairInfo({ s }: { s: Session }) {
         <StairTypeHeader s={s} t={t} pick={(id) => set('typeId', id)} />
       </Section>
       <StairTypeSections s={s} t={t} />
+      <ChecksSection
+        checks={c.checks}
+        extra={c.label && <p data-testid="stair-new-label">Stupně: {c.label}</p>}
+      />
     </div>
   );
 }
@@ -118,12 +119,9 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
     <div data-testid="stair-selected">
       <h2>Schodiště{stairs.length > 1 ? ` (${stairs.length})` : ''}</h2>
       <InstanceTypeTabs value={tab} onPick={setTab} />
-      <ChecksSection
-        checks={c.checks}
-        extra={c.label && <p data-testid="stair-label">Stupně: {c.label}</p>}
-      />
       {tab === 'instance' ? (
         <>
+          <StairTypeQuick s={s} st={st} />
           <InstanceSections v={valuesOf(st)} set={set} storeyHeight={storeyHeight(s)} tid="stair-sel" />
           <button
             data-testid="stair-delete"
@@ -144,6 +142,11 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
           <StairTypeSections s={s} t={t} />
         </>
       )}
+      {/* Kontrola ČSN na konci (připomínka uživatele 2026-12-02: „kontrolu ČSN dolů“). */}
+      <ChecksSection
+        checks={c.checks}
+        extra={c.label && <p data-testid="stair-label">Stupně: {c.label}</p>}
+      />
     </div>
   );
 }

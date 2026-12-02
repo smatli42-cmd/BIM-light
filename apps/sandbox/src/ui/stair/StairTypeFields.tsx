@@ -1,17 +1,22 @@
 // Typ schodiště v info boxu (Ardit záložka Typ, katalog-schodiste 9a): název, počet instancí, Duplikovat,
 // Vybrat instance, Smazat typ, Správce typů; Konstrukce, Zobrazení v půdorysu, Ramena a stupně, sada pravidel.
 // Každá změna = příkaz stairType.update (Undo); všechna schodiště typu se přepočítají.
-import { stairTypeUsage, type StairType } from '@bim-light/core';
+import {
+  STAIR_STRUCTURE_NAMES,
+  STAIR_STRUCTURES,
+  STAIR_TYPE_LIBRARY,
+  stairTypeUsage,
+  type StairType,
+} from '@bim-light/core';
+import { StairPartsSections } from './StairPartsFields.tsx';
 import type { Session } from '../../session/session.ts';
 import { selectIds } from '../../session/groups.ts';
 import { Section } from '../infobox/Section.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { Num, OptNum, Pick } from './StairFields.tsx';
 
-const STRUCTURES = [
-  ['slab', 'Monolitická deska'],
-  ['stringers', 'Desky stupňů na schodnicích'],
-] as const;
+const STRUCTURES = STAIR_STRUCTURES.map((k) => [k, STAIR_STRUCTURE_NAMES[k]] as const);
+const LIBRARY = STAIR_TYPE_LIBRARY.map((x) => [x.key, STAIR_STRUCTURE_NAMES[x.structure]] as const);
 const SHOW = [
   ['both', 'obě části (zlom v rovině řezu)'],
   ['below', 'jen část pod rovinou řezu'],
@@ -29,7 +34,7 @@ const CUT_LINE = [
 export function StairTypeHeader(props: { s: Session; t: StairType | undefined; pick: (id: string) => void }) {
   const { s, t } = props;
   const types = Object.values(s.model.stairTypes);
-  if (!t) return <p class="muted">Typ „Schodiště 170/290“ se vytvoří s prvním schodištěm.</p>;
+  if (!t) return <p class="muted">Typy schodišť (čtyři konstrukce) se vytvoří s prvním schodištěm.</p>;
   const n = stairTypeUsage(s.model, t.id);
   const instances = () => {
     selectIds(
@@ -65,6 +70,17 @@ export function StairTypeHeader(props: { s: Session; t: StairType | undefined; p
           Správce typů…
         </button>
       </div>
+      <Pick
+        label="+ Nový typ z knihovny"
+        testid="stair-type-new-lib"
+        value=""
+        items={[['', 'vyber konstrukci…'] as const, ...LIBRARY]}
+        on={(from) => {
+          const r = from ? s.run('stairType.create', { from }) : null;
+          const id = r?.ok ? r.created?.[0] : undefined;
+          if (id) props.pick(id);
+        }}
+      />
     </>
   );
 }
@@ -96,6 +112,7 @@ export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefin
           on={(v) => up({ rulesId: v })}
         />
       </Section>
+      <StairPartsSections s={s} t={t} />
       <Section
         title="Zobrazení v půdorysu"
         testid="stair-plan"

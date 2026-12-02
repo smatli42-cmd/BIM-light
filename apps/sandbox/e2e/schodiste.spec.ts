@@ -86,3 +86,31 @@ test('katalog-schodiste 46: výběr schodiště klikem, info box Instance / Typ,
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await stairs(page)).length).toBe(1);
 });
+
+test('katalog-schodiste 17: přepnutí typu v info boxu změní konstrukci; Kontrola ČSN je dole (připomínka 2026-12-02)', async ({
+  page,
+}) => {
+  await open(page);
+  await storeyAbove(page);
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id = ''] = await run(page, 'stair.createPreset', {
+    storeyId,
+    shape: 'straight',
+    origin: { x: 0, y: 0 },
+  });
+  await clickAt(page, 1500, 0);
+  await expect(page.getByTestId('stair-quick-structure')).toContainText('Monolitické');
+  const types = await page.evaluate(() => Object.values(window.__bim!.model().stairTypes));
+  const side = types.find((t) => t.structure === 'stringers')!;
+  await page.getByTestId('stair-quick-type').selectOption(side.id);
+  await expect
+    .poll(() => page.evaluate((sid) => window.__bim!.model().stairs[sid]?.typeId, id))
+    .toBe(side.id);
+  await expect(page.getByTestId('stair-quick-structure')).toContainText('S bočními schodnicemi');
+  // Kontrola ČSN je poslední sekce info boxu schodiště.
+  const last = await page.getByTestId('stair-selected').evaluate((el) => {
+    const secs = [...el.querySelectorAll('section.ib-section')];
+    return secs[secs.length - 1]?.getAttribute('data-testid');
+  });
+  expect(last).toBe('stair-checks');
+});

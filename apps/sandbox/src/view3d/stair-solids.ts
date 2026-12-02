@@ -12,6 +12,7 @@ import {
   type GraphicView,
   type Model,
   type Stair,
+  type StairSolid,
   type Vec3,
 } from '@bim-light/core';
 import { materialOpacity, type Solid } from './solids.ts';
@@ -22,23 +23,26 @@ const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 export function stairSolids3d(model: Model, s: Stair): Solid[] {
   const g = stairGeometry(model, s);
   if (typeof g === 'string') return [];
-  const solids = stairSolids(g, s.width);
-  const materialId = g.type.materialId;
-  const mat = materialId ? model.materials[materialId] : undefined;
-  const edges = solids.flatMap((x) =>
-    x.faces.flatMap((f) => f.flatMap((p, i) => flat([p, f[(i + 1) % f.length] as Vec3]))),
-  );
-  return [
-    {
+  // Jedno těleso na materiál (ŽB deska, ocel schodnic, dřevo nášlapů – konstrukce podle typu).
+  const byMat = new Map<string, StairSolid[]>();
+  for (const x of stairSolids(g, s.width)) {
+    const k = x.materialId ?? g.type.materialId ?? '';
+    byMat.set(k, [...(byMat.get(k) ?? []), x]);
+  }
+  return [...byMat].map(([materialId, list]) => {
+    const mat = materialId ? model.materials[materialId] : undefined;
+    return {
       elementId: s.id,
-      materialId,
+      materialId: materialId || null,
       color: mat?.color ?? FALLBACK_COLOR,
       opacity: materialOpacity(mat),
       slabs: [],
-      mesh: solids.flatMap((x) => stairTriangles(x).flatMap(flat)),
-      edges,
-    },
-  ];
+      mesh: list.flatMap((x) => stairTriangles(x).flatMap(flat)),
+      edges: list.flatMap((x) =>
+        x.faces.flatMap((f) => f.flatMap((p, i) => flat([p, f[(i + 1) % f.length] as Vec3]))),
+      ),
+    };
+  });
 }
 
 /** Schodiště, která 3D pohled ukáže (hlavní varianta, vrstva, filtr fáze a pravidla, skrytí v pohledu). */
