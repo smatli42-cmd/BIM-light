@@ -112,7 +112,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 52 `nastroje-vyber` – `interaction/tools/select` (30)
 - [x] 53 `nastroje-prikazy-kresba` – `interaction/tools/commands`, `interaction/tools/draft` (16)
 - [x] 54 `kresleni` – `render` (20)
-- [ ] 55 `3d-1` – `view3d`, první třetina (24)
+- [x] 55 `3d-1` – `view3d`, první třetina (24)
 - [ ] 56 `3d-2` – `view3d`, druhá třetina (24)
 - [ ] 57 `3d-3` – `view3d`, třetí třetina (23)
 - [ ] 58 `ui-koren` – `ui` (kořen) (31)
