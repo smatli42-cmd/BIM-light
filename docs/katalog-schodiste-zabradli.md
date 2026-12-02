@@ -3,7 +3,7 @@
 Návrh datového tvaru, výpočtu, kresby, ovládání a etap. Rozbor norem a jiných programů je
 v `docs/schodiste-rozbor.md`. Vychází z platných rozhodnutí `rozhodnuti-prvky-stavby.md` sekce 7 a 15
 (neměněna) a ze základů 1, 4, 5, 6, 11, 12, 15, 16, 18, 19, 20, 21. Body **[Code]** navrhl Claude Code podle
-Revitu / Archicadu – k potvrzení uživatelem (otázky v části 11). Stav: **návrh, nic není naprogramováno**.
+Revitu / Archicadu – k potvrzení uživatelem (otázky v části 11). Stav: S1, S2 a S3 hotové (`docs/STAV-schodiste.md`); dál S5a → S4 → S5b.
 
 ## 1. Model schodiště
 

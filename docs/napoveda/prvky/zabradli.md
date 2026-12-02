@@ -1,0 +1,62 @@
+---
+id: zabradli
+nazev: Zábradlí
+oddil: Prvky stavby
+poradi: 43
+nastroje: [railing]
+skupiny: [Zábradlí]
+---
+**Zábradlí** je samostatný prvek s **trasou**. Trasa se skládá z úseků: **strana schodiště** (vede souvisle po
+ramenech i podestách), **hrana desky** (balkon, galerie, okraj otvoru) nebo **volná čára** v podlaží. Úsek na
+schodišti nebo desce jde za svým hostitelem – když změníš šířku schodiště nebo obrys balkonu, zábradlí se
+přepočítá samo (jako asociativní zábradlí v Archicadu). Jedno zábradlí může vést ze schodiště rovnou po hraně
+balkonu.
+
+## Jak na to
+
+1. Nejrychleji: u schodiště nastav *Zábradlí po nakreslení* (vlevo / vpravo / obě strany) – zábradlí se
+   vytvoří se schodištěm.
+2. Nástroj **Zábradlí** v paletě vlevo (*Shift+R*), v info boxu zvol trasu:
+   - **Volně** – kliky body trasy, Enter / dvojklik dokončí, Backspace ubere bod;
+   - **Na schodiště** – klik do schodiště u strany, kam zábradlí patří;
+   - **Po hraně desky** – klik na první a poslední hranu desky (Enter = jen jedna hrana).
+3. Výšku madla nech prázdnou – spočítá se podle normy; vyplň ji jen, když chceš jinou.
+
+## Výška podle ČSN 74 3305
+
+Program spočítá **volnou hloubku** – o kolik je spodek zábradlí nad nejbližší deskou pod volnou stranou (bez
+desky nad terénem ±0,000). Podle ní je výška **900** (do 3 m), **1000** (do 12 m) nebo **1100** mm. Na
+schodišti se měří svisle od přední hrany stupně, na podestě a desce od nášlapu; přechod ze šikmé části do
+vodorovné je plynulé zalomení jeden stupeň před ramenem.
+
+## Typ zábradlí
+
+Typ určuje **madlo** (kulaté / obdélníkové i ploché), **sloupky** (průřez, největší rozteč – sloupky jsou vždy
+na začátku, konci a v každém lomu trasy), **výplň** (svislé pruty, vodorovná lanka ve sklonu ramene, sklo,
+plech, bez výplně) se spodní mezerou a **přesah madla** za první a poslední stupeň. V knihovně jsou typy *Ocel –
+svislé pruty*, *Ocel – vodorovná lanka* a *Sklo s madlem*.
+
+## Kontrola ČSN 74 3305
+
+Info box ukazuje nahoře **Kontrolu ČSN 74 3305**: výška madla proti požadované, mezera výplně a spodní mezera
+(koule 120 mm), **lezitelnost** výplně (vodorovná lanka jsou výstraha tam, kde se pohybují děti) a přesah
+madla. Kontrola **upozorní, nebrání**. Hodnoty jsou zatím z druhotných zdrojů a čekají na ověření v textu
+normy (příkaz `railingRules.update`). Schodiště bez zábradlí hlásí výstrahu ve své kontrole.
+
+## Kresba
+
+V půdorysu se madlo kreslí **jednou čarou** v ose, v jemné podrobnosti **dvěma čarami** a se sloupky. Část nad
+rovinou řezu (na rameni nad zlomem) je čárkovaně jako schodiště, v podlaží nad je zábradlí schodiště celé
+plně. V řezu a ve 3D se kreslí madlo, sloupky a výplň; do IFC jde jako **IfcRailing**.
+
+## Typický postup
+
+1. Nakresli schodiště se *Zábradlím po nakreslení* na volné straně.
+2. Vyber zábradlí, v záložce *Typ* zvol výplň (např. lanka) a průřez madla.
+3. U balkonu přidej k trase hranu desky (AI: `railing.update` s dalším úsekem), nebo nakresli zábradlí po hraně
+   desky nástrojem.
+4. Zkontroluj výšku a výplň v Kontrole ČSN a výsledek ve 3D. Ukázka: [zábradlí](ukazka:zabradli).
+
+## Příkazy
+
+<!-- generuje: prikazy Zábradlí -->

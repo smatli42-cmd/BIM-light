@@ -5,6 +5,27 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### S3 zábradlí (2026-12-02) – scéna `?ukazka=zabradli`, zábradlí i v `dum`
+
+- Jádro `packages/core/src/railing/`: prvek `model.railings` (IfcRailing) s trasou z úseků – strana schodiště
+  (souvisle přes ramena a podesty), hrana desky (balkon, galerie, otvor), volná čára; hostované úseky jdou za
+  hostitelem. Typy `model.railingTypes` (madlo, sloupky, výplň pruty / lanka / sklo / plech, přesah a zakončení
+  madla; knihovna Ocel – svislé pruty, Ocel – vodorovná lanka, Sklo s madlem), sada pravidel ČSN 74 3305
+  `model.railingRules` (`verified: false`); migrace 69 → 70.
+- Výška madla podle volné hloubky spočtené z modelu (900 / 1000 / 1100), na rameni od přední hrany stupně,
+  plynulé zalomení u podest; kontroly výšky, mezery výplně a spodní mezery (koule 120), lezitelnosti (lanka),
+  přesahu madla; schodiště bez zábradlí hlásí výstrahu.
+- Příkazy `railing.create / createOnStair / update / delete`, `railingType.create / update / duplicate / delete`,
+  `railingRules.update`; `stair.create(Preset)` › `railings` vytvoří zábradlí po nakreslení (i `railingTypeId`);
+  `selection.delete / move / copy / transform` › `railingIds`; dotazy `railing.list` (výška, volná hloubka, délky,
+  sloupky, plocha výplně, délka madla, kontroly), `railingType.list`, `railingRules.list`; AI scénář
+  `ai/scenario-railing.test.ts`.
+- Kresba: půdorys (madlo jednou čarou, jemná dvě čáry a sloupky, nad rovinou řezu čárkovaně, v podlaží nad
+  plně), řez a pohled (konvexní tělesa – společně se schodištěm v `section/convex-solids.ts`), 3D (po materiálech),
+  IFC `IfcRailing` GUARDRAIL + `IfcRailingType` + `Pset_RailingCommon`.
+- Sandbox: nástroj Zábradlí (Shift+R; Volně / Na schodiště / Po hraně desky), výběr v půdorysu, řezu i 3D,
+  info box Instance / Typ s Kontrolou ČSN 74 3305, Delete, přesun; nápověda `docs/napoveda/prvky/zabradli.md`.
+
 ### S2c výběr, úchopy, přesun / kopie / zrcadlení, schodiště v domě (2026-12-01) – `?ukazka=dum`
 
 - Výběr klikem do nášlapu nebo podesty v půdorysu (podlaží nástupu i nad), v řezu (průřez i pohledové plochy)
@@ -124,9 +145,34 @@ Další rozhodnutí S1:
 27. Ukázkový dům: do podkroví schodiště není – dům nemá podlaží podkroví (strop podkroví je deska nad 2.NP);
     ukáže se s prvním podlažím podkroví v projektu.
 
+28. Zábradlí je **samostatný seznam** `model.railings` (jako schodiště); trasa = seznam úseků, hostované úseky
+    se neukládají jako body, počítají se z hostitele (Archicad asociativní zábradlí). Úsek na stěně (atika, madlo
+    na stěně) zatím není.
+29. Obecný „profil po trase“ (`sweep/`, katalog 29) zatím **nevznikl**: díly zábradlí počítá `railing/parts.ts`;
+    obecný mechanismus se vyčlení až s lištami, sokly a římsami (jedno použití nestojí za abstrakci).
+30. **Volná hloubka** = výška spodku zábradlí nad nejvyšší deskou 300 mm za osou na volné straně (otvor v desce
+    desku přeruší); bez desky terén ±0,000 (terén v modelu není), pod ±0 nejnižší podlaží. Volný úsek měří obě
+    strany. Meze 500 / 3000 / 12000 a výšky 900 / 1000 / 1100 jsou data sady pravidel k ověření.
+31. **Plynulé zalomení**: přímka přes přední hrany stupňů se protne s podestou jeden stupeň před první
+    podstupnicí ramene; ve vnitřním rohu bez podesty zůstane svislý skok o výšku stupně (Revit bez Gooseneck).
+32. Sloupky na začátku, konci a v každém lomu v půdorysu, mezi nimi rovnoměrně s roztečí nejvýš z typu; sloupek
+    stojí na nižším bodě; výplň je v poli mezi líci sloupků. Přesah madla jen na koncích šikmé trasy.
+33. Nástroj Schodiště má výchozí **Zábradlí po nakreslení = obě strany** (Revit); změna volby u hotového
+    schodiště zábradlí nepřidá ani nesmaže (jen uloží) – přidá ho nástroj Zábradlí › Na schodiště.
+34. Kopie schodiště vezme s sebou zábradlí, která jsou jen na kopírovaných schodištích; zrcadlení prohodí stranu.
+    Přesun zábradlí posune jen volné úseky. Smazání hostitele vypustí úsek, zábradlí bez úseků se smaže.
+35. Klávesa nástroje **Shift+R** (R = Otočit); ikona zábradlí vlastní kresba – k odsouhlasení v galerii ikon.
+36. Ve 3D se překryvy zábradlí s jinými tělesy neřeší (jako okna); kulatý průřez = osmiúhelník.
+37. IFC: tělo jako IfcFacetedBrep z těles dílů; vazba ke schodišti (`IfcRelConnectsElements`) až s exportem
+    schodiště (S5b).
+
 ## Otevřené
 
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
 - Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).
 - Úchop šířky ramene a šipka „+/− stupeň“ na konci ramene; barvy fází schodiště ve 3D.
-- Další krok podle pořadí 9b: S3 zábradlí, pak S5a ocelové schodiště.
+- Zábradlí – zbývá: úchopy trasy, úsek na stěně, *Ohraničuje místnosti*, spojení madla v zalomení (Ardit),
+  Editor typů › Zábradlí a 3D náhled typu, zábradlí ve skupinách, výkaz zábradlí (S5b), madlo na stěně.
+- Ověřit hodnoty ČSN 74 3305 (volná hloubka, výšky, koule, přesah madla) v textu normy (uživatel).
+- Další krok podle pořadí 9b: **S5a ocelové schodiště** (schodnice, otevřené stupně, podesta rámem, sloupek
+  a patka ve 3D a v půdorysu), pak S4.

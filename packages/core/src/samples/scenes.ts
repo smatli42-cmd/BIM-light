@@ -54,8 +54,10 @@ import { LINE_TYPES_SCENE } from './scenes-typy-car.ts';
 import { WALL_OUTLINE_SCENE, WALL_TAPER_SCENE } from './scenes-stena-tvar.ts';
 import { STAIR_STRAIGHT_SCENE, STAIR_U_SCENE } from './scenes-schodiste.ts';
 import { STAIR_HOLE_SCENE, STAIR_PLAN_SCENE } from './scenes-schodiste-s2.ts';
+import { RAILING_SCENE } from './scenes-zabradli.ts';
 
 export const SCENES: readonly Sample[] = [
+  RAILING_SCENE,
   STAIR_PLAN_SCENE,
   STAIR_HOLE_SCENE,
   STAIR_STRAIGHT_SCENE,

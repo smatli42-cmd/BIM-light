@@ -1,6 +1,7 @@
 // Schodiště ukázkového domu (katalog-schodiste S2, 2026-12-01): dvouramenné U s podestou z 1.NP do 2.NP
 // v chodbě u nosné zdi, šířka ramene 900; otvor ve stropě nad 1.NP vyřízne schodiště samo (dřív ruční
-// otvor D3). Kóta od hrany otvoru k líci nosné zdi (D4) zůstává. Jen příkazy z registru.
+// otvor D3). Kóta od hrany otvoru k líci nosné zdi (D4) zůstává. Zábradlí na vnitřní straně (S3).
+// Jen příkazy z registru.
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { SampleContext } from './types.ts';
@@ -13,6 +14,8 @@ export function houseStair(c: SampleContext, groundId: Id, upperId: Id) {
     direction: 180,
     turn: 'right',
     width: 900,
+    // Zábradlí po nakreslení na vnitřní straně (u zrcadla), výška podle ČSN 74 3305 (S3).
+    railings: 'right',
   });
   // Hrana otvoru nejblíž nosné zdi (svislá hrana s největším x) – kóta k líci zdi.
   const hole = Object.values(c.model.slabOpenings).find(

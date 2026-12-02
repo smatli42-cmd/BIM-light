@@ -48,7 +48,7 @@ na ověření v textu normy – opravíš je příkazem *Upravit pravidla schodi
 1. Založ podlaží nad (2.NP) a strop.
 2. AI: „dvouramenné schodiště s podestou z 1.NP do 2.NP, šířka 1000“ – AI si spočítá varianty
    (*Návrh stupňů schodiště*) a založí schodiště z předvolby.
-3. Podívej se na kontroly – když nevychází podchodná výška, chybí otvor ve stropě (v S2 se udělá sám).
+3. Podívej se na kontroly – když nevychází podchodná výška, chybí otvor ve stropě (udělá se sám).
 4. Zkontroluj schodiště ve 3D (ŽB monolitická deska).
 
 ## Kresba v půdorysu a otvor ve stropě
@@ -67,4 +67,9 @@ upravíš ručně, otvor se **zamkne** a program ho dál nemění – jen kontro
 Klik do nášlapu nebo podesty schodiště vybere (v půdorysu, v řezu i ve 3D; Tab přepíná prvky pod kurzorem).
 Info box ukáže **Instance / Typ** s Kontrolou ČSN. Modré **úchopy** na bodech čáry mění tvar (stupně se
 přepočítají), tažení schodiště ho posune. Přesunout, Kopírovat, Otočit a Zrcadlit fungují jako u ostatních
-prvků; otvor ve stropě jde se schodištěm. *Delete* schodiště smaže i s jeho otvorem.
+prvků; otvor ve stropě jde se schodištěm. *Delete* schodiště smaže i s jeho otvorem a zábradlím.
+
+## Zábradlí
+
+*Zábradlí po nakreslení* (vlevo / vpravo / obě strany, výchozí obě) přidá k novému schodišti zábradlí, které jde za
+schodištěm; kopie schodiště vezme zábradlí s sebou. Podrobně v nápovědě [Zábradlí](napoveda:zabradli).

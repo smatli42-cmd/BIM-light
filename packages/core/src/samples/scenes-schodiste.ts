@@ -40,6 +40,7 @@ export const STAIR_STRAIGHT_SCENE: Sample = {
       shape: 'straight',
       origin: vec(900, 900),
       width: 1000,
+      railings: 'left',
     });
   },
 };
@@ -62,6 +63,7 @@ export const STAIR_U_SCENE: Sample = {
       turn: 'left',
       width: 1000,
       gap: 100,
+      railings: 'left',
     });
   },
 };
