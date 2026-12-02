@@ -68,7 +68,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 20 `strechy-prikazy-presah` – `commands/roof`, `roof-overhang`, `wall-roof` (27)
 - [x] 21 `krov` – `roof-frame`, `commands/roof-frame` (30)
 - [x] 22 `tramy` – `beam` (40)
-- [ ] 23 `tramy-prikazy-vikyr` – `commands/beam`, `dormer`, `commands/dormer` (36)
+- [x] 23 `tramy-prikazy-vikyr` – `commands/beam`, `dormer`, `commands/dormer` (36)
 
 ### 4. Schodiště, místnosti, povrchy
 
