@@ -62,12 +62,16 @@ export function railingChecks(g: RailingGeometry): RailingCheck[] {
           : 'Výplň není lezitelná',
       source: src,
     });
-  if (g.pieces.some((p) => p.stair))
+  // Přesah madla za první a poslední stupeň (ČSN 73 4130) – zvlášť na každém konci na rameni.
+  (['start', 'end'] as const).forEach((end, i) => {
+    if (!g.sloped[i]) return;
+    const v = g.extension[i] ?? 0;
     out.push({
-      key: 'extension',
-      ok: g.type.extension >= R.extensionMin,
-      text: `Přesah madla za krajní stupně ${mm(g.type.extension)} (nejméně ${mm(R.extensionMin)})`,
+      key: end === 'start' ? 'extensionStart' : 'extensionEnd',
+      ok: v >= R.extensionMin,
+      text: `Přesah madla ${end === 'start' ? 'na začátku' : 'na konci'} ${mm(v)} (nejméně ${mm(R.extensionMin)})`,
       source: 'ČSN 73 4130 (k ověření)',
     });
+  });
   return out;
 }

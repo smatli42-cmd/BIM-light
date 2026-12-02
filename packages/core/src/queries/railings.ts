@@ -5,6 +5,7 @@ import type { Model } from '../model/types.ts';
 import { railingChecks } from '../railing/checks.ts';
 import { allRailings, railingGeometry, type RailingGeometry } from '../railing/geometry.ts';
 import { railingTypeUsage } from '../railing/library.ts';
+import { POST_PROFILES, RAIL_PROFILES } from '../railing/profiles.ts';
 import { defineQuery } from './types.ts';
 
 const r0 = (v: number) => Math.round(v);
@@ -25,7 +26,8 @@ export const railingList = defineQuery<{ railingId?: string; storeyId?: string; 
     'Zábradlí: id, podlaží, typ, úseky segments (strana schodiště / hrana desky / volně), offset, height ' +
     '(zadaná, null = podle normy); spočítané heightUsed, requiredHeight a freeDepth (volná hloubka, ČSN ' +
     '74 3305), length a lengthPlan (mm po sklonu a v půdorysu), posts (počet sloupků), infillArea (m²), ' +
-    'railLength (délka madla mm), path (spodek trasy 3D), checks (ok, text s mezí, zdroj), ok. stairId = ' +
+    'railLength (délka madla mm), path (spodek trasy 3D), ends (začátek a konec trasy – úchopy railing.setEnd), ' +
+    'extensionUsed (použitý přesah madla na začátku a konci), checks (ok, text s mezí, zdroj), ok. stairId = ' +
     'jen zábradlí na schodišti. error = proč nejde spočítat.',
   group: 'Zábradlí',
   params: S.object({ railingId: S.id, storeyId: S.id, stairId: S.id }, []),
@@ -53,6 +55,12 @@ export const railingList = defineQuery<{ railingId?: string; storeyId?: string; 
             rail.reduce((s, b) => s + Math.hypot(b.b.x - b.a.x, b.b.y - b.a.y, b.b.z - b.a.z), 0),
           ),
           path: g.path.map((q) => ({ x: r0(q.x), y: r0(q.y), z: r0(q.z) })),
+          ends: [g.path[0], g.path[g.path.length - 1]].map((q) => ({
+            x: r0(q?.x ?? 0),
+            y: r0(q?.y ?? 0),
+            z: r0(q?.z ?? 0),
+          })),
+          extensionUsed: g.extension,
           checks,
           ok: checks.every((c) => c.ok),
         };
@@ -83,4 +91,19 @@ export const railingRulesList = defineQuery<Record<string, never>, unknown>({
   group: 'Zábradlí',
   params: S.object({}, []),
   run: (m: Model) => Object.values(m.railingRules ?? {}),
+});
+
+export const railingProfileList = defineQuery<Record<string, never>, unknown>({
+  name: 'railingProfile.list',
+  label: 'Profily madel a sloupků',
+  description:
+    'Nabídka profilů zábradlí pro railingType.setProfile: rail = madla (kovová trubka, jekl, plochá ocel, ovál, ' +
+    'dřevěné kulaté a hranaté), post = sloupky (jekl, trubka, plochá ocel, dřevěný hranol); key, název, kulatý ' +
+    'průřez, typické rozměry (mm) a materiál (steel / wood).',
+  group: 'Zábradlí',
+  params: S.object({}, []),
+  run: () => ({
+    rail: Object.entries(RAIL_PROFILES).map(([key, v]) => ({ key, ...v })),
+    post: Object.entries(POST_PROFILES).map(([key, v]) => ({ key, ...v })),
+  }),
 });

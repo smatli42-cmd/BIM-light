@@ -5,6 +5,7 @@
 // (na rameni ve sklonu), sklo / plech jako desky. Nic se neukládá (základ 4).
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { isRoundPost, isRoundRail } from './profiles.ts';
 import { PathStations } from './station.ts';
 import type { RailingType } from './types.ts';
 
@@ -20,7 +21,18 @@ export interface RailBar {
   readonly round: boolean;
   readonly t: Vec2;
   readonly materialId: string | null;
+  /**
+   * Sklon madla nad svislým prutem (dz na mm ve směru t): vršek sloupku a prutu je seříznutý podle madla
+   * (připomínka uživatele 2026-12-02 – „sloupek musí nahoře navazovat na madlo“).
+   */
+  readonly slope?: number;
 }
+
+/** Sklon spodku trasy ve staničení s (dz / ds v půdorysu). */
+const slopeAt = (st: PathStations, s: number): number => {
+  const d = Math.min(1, s, st.length - s);
+  return d > 0.01 ? (st.at(s + d).p.z - st.at(s - d).p.z) / (2 * d) : 0;
+};
 
 /** Deska výplně (sklo, plech): čtyřúhelník ve svislé rovině trasy a tloušťka. */
 export interface RailPanel {
@@ -79,20 +91,20 @@ export function postStations(st: PathStations, spacing: number, plan: PostPlan =
   return out;
 }
 
-/** Osa madla: spodek + H, na koncích šikmé trasy vodorovný přesah a případně ohyb dolů. */
-function railAxis(st: PathStations, H: number, type: RailingType, slopedEnds: [boolean, boolean]): Vec3[] {
+/** Osa madla: spodek + H, na koncích vodorovný přesah (začátek, konec) a případně ohyb dolů. */
+function railAxis(st: PathStations, H: number, type: RailingType, ext: readonly [number, number]): Vec3[] {
   const pts = st.path.map((p) => up(p, H - type.topRail.depth / 2));
-  const ext = type.extension;
   const extend = (end: 'start' | 'end') => {
+    const len = end === 'start' ? ext[0] : ext[1];
     const at = end === 'start' ? st.at(0) : st.at(st.length);
     const sign = end === 'start' ? -1 : 1;
     const base = end === 'start' ? (pts[0] as Vec3) : (pts[pts.length - 1] as Vec3);
-    const q = { x: base.x + at.t.x * ext * sign, y: base.y + at.t.y * ext * sign, z: base.z };
+    const q = { x: base.x + at.t.x * len * sign, y: base.y + at.t.y * len * sign, z: base.z };
     const tail = type.end === 'down' ? [q, up(q, -100)] : [q];
     return end === 'start' ? tail.reverse() : tail;
   };
-  const head = ext > 0 && slopedEnds[0] ? extend('start') : [];
-  const tail = ext > 0 && slopedEnds[1] ? extend('end') : [];
+  const head = ext[0] > 0 ? extend('start') : [];
+  const tail = ext[1] > 0 ? extend('end') : [];
   return [...head, ...pts, ...tail];
 }
 
@@ -121,7 +133,9 @@ function infill(st: PathStations, s0: number, s1: number, H: number, type: Raili
     const gap = (L - n * f.size) / (n + 1);
     for (let i = 0; i < n; i++) {
       const { p, t } = st.at(s0 + gap * (i + 1) + f.size * (i + 0.5), true);
-      bars.push(bar('bar', up(p, f.bottomGap), up(p, top), [f.size, f.size], false, t, f.materialId));
+      const s = s0 + gap * (i + 1) + f.size * (i + 0.5);
+      const b = bar('bar', up(p, f.bottomGap), up(p, top), [f.size, f.size], false, t, f.materialId);
+      bars.push({ ...b, slope: slopeAt(st, s) });
     }
   } else if (f.kind === 'cables') {
     const n = Math.max(1, Math.ceil((top - f.bottomGap) / Math.max(10, f.spacing) - 1e-6));
@@ -148,18 +162,18 @@ function infill(st: PathStations, s0: number, s1: number, H: number, type: Raili
   return { bars, panels };
 }
 
-/** Díly zábradlí ze spodku trasy, výšky H a typu. `slopedEnds` = šikmý začátek / konec (přesah madla). */
+/** Díly zábradlí ze spodku trasy, výšky H a typu. `ext` = přesah madla na začátku a konci (mm). */
 export function railingParts(
   path: readonly Vec3[],
   H: number,
   type: RailingType,
-  slopedEnds: [boolean, boolean],
+  ext: readonly [number, number],
   plan: PostPlan = NO_STAIR_POSTS,
 ): RailingParts {
   const st = new PathStations(path);
   const at = postStations(st, type.posts.spacing, plan);
   const posts = at.map((x) => x.s);
-  const rail = railAxis(st, H, type, slopedEnds);
+  const rail = railAxis(st, H, type, ext);
   const tr = type.topRail;
   const bars: RailBar[] = [];
   const panels: RailPanel[] = [];
@@ -167,7 +181,7 @@ export function railingParts(
     const a = rail[i - 1] as Vec3;
     const b = rail[i] as Vec3;
     const t = { x: b.x - a.x, y: b.y - a.y };
-    bars.push(bar('rail', a, b, [tr.width, tr.depth], tr.profile === 'round', t, tr.materialId));
+    bars.push(bar('rail', a, b, [tr.width, tr.depth], isRoundRail(tr.profile), t, tr.materialId));
   }
   const pw = type.posts.width;
   if (pw > 0)
@@ -176,9 +190,17 @@ export function railingParts(
       const topZ = st.at(x.s).p.z + H - tr.depth;
       const z = x.z ?? plan.surface(p) ?? p.z;
       const foot = { ...p, z: type.posts.mount === 'side' ? z - type.posts.anchor : z };
-      bars.push(
-        bar('post', foot, { ...p, z: topZ }, [pw, type.posts.depth], false, t, type.posts.materialId),
+      const round = isRoundPost(type.posts.profile);
+      const post = bar(
+        'post',
+        foot,
+        { ...p, z: topZ },
+        [pw, type.posts.depth],
+        round,
+        t,
+        type.posts.materialId,
       );
+      bars.push({ ...post, slope: slopeAt(st, x.s) });
     }
   for (let i = 1; i < posts.length; i++) {
     const half = pw > 0 ? pw / 2 : 0;

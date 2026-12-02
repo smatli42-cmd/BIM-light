@@ -23,8 +23,8 @@ export type RailingSegment =
 
 export const RAILING_SEGMENT_KINDS = ['stair', 'slab-edge', 'free'] as const;
 
-/** Profil madla (Ardit „kulatý průřez“): kruh, obdélník (i ploché madlo). */
-export type RailProfile = 'round' | 'rect';
+import type { PostProfile, RailProfile } from './profiles.ts';
+export type { PostProfile, RailProfile } from './profiles.ts';
 
 export interface RailingTopRail {
   readonly profile: RailProfile;
@@ -43,7 +43,9 @@ export type RailingPostOnTread = 'front' | 'middle' | 'back';
 export const RAILING_POST_ON_TREAD: readonly RailingPostOnTread[] = ['front', 'middle', 'back'];
 
 export interface RailingPosts {
-  /** Průřez sloupku (mm); 0 = bez sloupků (celoskleněné). */
+  /** Profil sloupku (jekl, trubka, plochá ocel, dřevěný hranol). */
+  readonly profile: PostProfile;
+  /** Průřez sloupku (mm; šířka podél trasy, výška napříč); 0 = bez sloupků (celoskleněné). */
   readonly width: number;
   readonly depth: number;
   /** Největší rozteč sloupků (mm); sloupky jsou na začátku, konci a v každém lomu trasy (rozhodnutí 7). */
@@ -82,8 +84,9 @@ export interface RailingType {
   readonly topRail: RailingTopRail;
   readonly posts: RailingPosts;
   readonly infill: RailingInfill;
-  /** Přesah madla za první a poslední stupeň (mm, vodorovně; jen na koncích šikmé trasy). */
-  readonly extension: number;
+  /** Přesah madla na začátku a na konci trasy (mm, vodorovně); z typu jen na koncích na rameni schodiště. */
+  readonly extensionStart: number;
+  readonly extensionEnd: number;
   readonly end: RailingEnd;
   readonly source?: { readonly libraryId: string; readonly itemId: string; readonly version: number };
 }
@@ -134,4 +137,10 @@ export interface Railing {
   readonly height: number | null;
   /** Sada pravidel ČSN 74 3305. */
   readonly rulesId: Id;
+  /** Přesah madla na začátku / konci (mm); null = z typu (jen na rameni schodiště), číslo platí na každém konci. */
+  readonly extensionStart: number | null;
+  readonly extensionEnd: number | null;
+  /** Prodloužení (+) / zkrácení (−) trasy na začátku / konci (mm po trase; úchopy konců, Revit tažení konce). */
+  readonly extendStart: number;
+  readonly extendEnd: number;
 }

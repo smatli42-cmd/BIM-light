@@ -157,7 +157,8 @@ describe(`${K} 30, 32: hrana desky, volná trasa, díly`, () => {
     const bad = (k: string) => !railingChecks(only(f)).find((c) => c.key === k)?.ok;
     expect(bad('climb')).toBe(true);
     expect(bad('height')).toBe(true);
-    expect(bad('extension')).toBe(true);
+    expect(bad('extensionStart')).toBe(true);
+    expect(bad('extensionEnd')).toBe(true);
     f.run('railingType.update', { typeId: tid, infill: { kind: 'bars', spacing: 150 } });
     expect(bad('gap')).toBe(true);
     expect(bad('climb')).toBe(false);

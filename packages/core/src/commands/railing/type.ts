@@ -16,6 +16,7 @@ import {
   type RailingRules,
   type RailingType,
 } from '../../railing/types.ts';
+import { POST_PROFILE_KEYS, RAIL_PROFILE_KEYS } from '../../railing/profiles.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { GROUP } from './shared.ts';
@@ -27,6 +28,8 @@ interface TypeFields {
   posts?: Partial<RailingType['posts']>;
   infill?: Partial<RailingType['infill']>;
   extension?: number;
+  extensionStart?: number;
+  extensionEnd?: number;
   end?: RailingType['end'];
 }
 
@@ -37,7 +40,10 @@ const FIELDS = {
   mark: { type: 'string' as const, description: 'značka typu (Z1…)' },
   topRail: S.object(
     {
-      profile: S.enumOf(['round', 'rect'], 'průřez madla: kruh / obdélník (i ploché)'),
+      profile: S.enumOf(
+        RAIL_PROFILE_KEYS,
+        'profil madla (railingProfile.list); rozměry a materiál nastaví railingType.setProfile',
+      ),
       width: S.number('šířka (u kruhu průměr) mm', { minimum: 5 }),
       depth: S.number('výška průřezu mm', { minimum: 5 }),
       materialId: MAT,
@@ -46,8 +52,9 @@ const FIELDS = {
   ),
   posts: S.object(
     {
-      width: S.number('průřez sloupku mm (0 = bez sloupků)', { minimum: 0 }),
-      depth: S.number('průřez sloupku mm', { minimum: 0 }),
+      profile: S.enumOf(POST_PROFILE_KEYS, 'profil sloupku (railingProfile.list)'),
+      width: S.number('průřez sloupku podél trasy mm (0 = bez sloupků)', { minimum: 0 }),
+      depth: S.number('průřez sloupku napříč mm', { minimum: 0 }),
       spacing: S.number('největší rozteč sloupků mm', { minimum: 200 }),
       mount: S.enumOf(
         RAILING_POST_MOUNTS,
@@ -72,7 +79,9 @@ const FIELDS = {
     },
     [],
   ),
-  extension: S.number('přesah madla za krajní stupně (mm)', { minimum: 0 }),
+  extension: S.number('přesah madla na obou koncích najednou (mm)', { minimum: 0 }),
+  extensionStart: S.number('přesah madla na začátku (mm; z typu jen na konci na rameni)', { minimum: 0 }),
+  extensionEnd: S.number('přesah madla na konci (mm)', { minimum: 0 }),
   end: S.enumOf(['straight', 'down'], 'zakončení madla rovně / ohyb dolů'),
 };
 
@@ -90,7 +99,8 @@ function apply(m: Model, t: RailingType, p: TypeFields): RailingType {
     topRail: { ...t.topRail, ...defined(p.topRail) },
     posts: { ...t.posts, ...defined(p.posts) },
     infill: { ...t.infill, ...defined(p.infill) },
-    extension: p.extension ?? t.extension,
+    extensionStart: p.extensionStart ?? p.extension ?? t.extensionStart,
+    extensionEnd: p.extensionEnd ?? p.extension ?? t.extensionEnd,
     end: p.end ?? t.end,
   };
   for (const id of [out.topRail.materialId, out.posts.materialId, out.infill.materialId])

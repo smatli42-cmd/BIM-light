@@ -4,6 +4,7 @@
 // Reference, Height, Diameter (kulaté madlo), Status. Vazba ke schodišti (IfcRelConnectsElements) až s exportem
 // schodiště (S5b).
 import {
+  isRoundRail,
   railingGeometry,
   railingSolids,
   type Id,
@@ -121,7 +122,7 @@ export function writeRailings(
       null,
       en('GUARDRAIL'),
     ]);
-    const round = g.type.topRail.profile === 'round' ? g.type.topRail.width : null;
+    const round = isRoundRail(g.type.topRail.profile) ? g.type.topRail.width : null;
     writePset(c, r, e, name, g.height, round);
     byId.set(r.id, e);
     byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), e]);

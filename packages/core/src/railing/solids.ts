@@ -54,8 +54,13 @@ function barSolid(b: RailBar): Vec3[][] | null {
   // Svislý prut: u = směr trasy, v = kolmo; jinak u = vodorovně kolmo k ose, v = „nahoru“ průřezu.
   const side = vertical ? (t.x || t.y ? t : { x: 1, y: 0, z: 0 }) : unit3({ x: -axis.y, y: axis.x, z: 0 });
   const upv = vertical ? { x: -side.y, y: side.x, z: 0 } : unit3(cross3(axis, side));
-  const [w, d] = vertical ? [b.w, b.d] : [b.w, b.d];
-  return prism(ring(b.a, side, upv, w, d, b.round), ring(b.b, side, upv, w, d, b.round));
+  const top = ring(b.b, side, upv, b.w, b.d, b.round);
+  // Svislý sloupek / prut pod šikmým madlem: vršek seříznutý rovnoběžně s madlem.
+  const k = vertical ? (b.slope ?? 0) : 0;
+  const cut = k
+    ? top.map((q) => ({ ...q, z: q.z + k * ((q.x - b.b.x) * side.x + (q.y - b.b.y) * side.y) }))
+    : top;
+  return prism(ring(b.a, side, upv, b.w, b.d, b.round), cut);
 }
 
 function panelSolid(p: RailPanel): Vec3[][] | null {

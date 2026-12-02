@@ -22,3 +22,26 @@ export const projectV70toV71 = (data: Obj): Obj => ({
     ]),
   ),
 });
+
+/**
+ * Migrace 71 → 72 (připomínky uživatele 2026-12-02): sloupek dostane profil (jekl, trubka podle tvaru nebyl –
+ * jekl), přesah madla zvlášť na začátku a konci (z dosavadního `extension`); zábradlí přesah z typu a nulové
+ * prodloužení konců.
+ */
+export const projectV71toV72 = (data: Obj): Obj => ({
+  ...data,
+  railingTypes: Object.fromEntries(
+    Object.entries((data['railingTypes'] ?? {}) as Record<string, Obj>).map(([k, t]) => {
+      const { extension, ...rest } = t;
+      const ext = typeof extension === 'number' ? extension : 300;
+      const posts = { profile: 'rect-tube', ...(t['posts'] as Obj) };
+      return [k, { extensionStart: ext, extensionEnd: ext, ...rest, posts }];
+    }),
+  ),
+  railings: Object.fromEntries(
+    Object.entries((data['railings'] ?? {}) as Record<string, Obj>).map(([k, r]) => [
+      k,
+      { extensionStart: null, extensionEnd: null, extendStart: 0, extendEnd: 0, ...r },
+    ]),
+  ),
+});

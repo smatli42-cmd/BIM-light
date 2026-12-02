@@ -1,5 +1,6 @@
 // Zábradlí (katalog-schodiste-zabradli.md část 6, etapa S3).
 export * from './types.ts';
+export * from './profiles.ts';
 export * from './library.ts';
 export * from './project.ts';
 export * from './offset.ts';

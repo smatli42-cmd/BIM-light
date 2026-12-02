@@ -110,3 +110,35 @@ describe(`AI scénář: ${P} / zábradlí`, () => {
     expect(res.error?.message).toMatch(/podlaží/);
   });
 });
+
+describe(`AI scénář: ${P} / úpravy zábradlí (připomínky uživatele 2026-12-02)`, () => {
+  it(`${P} / profil madla a sloupku, kotvení z boku, přesah na koncích, prodloužení konce úchopem`, () => {
+    const c = start();
+    c.ai.call('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const [stairId, railId] = c.ai.call<string[]>('stair.createPreset', {
+      storeyId: c.storeyId,
+      shape: 'straight',
+      origin: { x: 0, y: 0 },
+      railings: 'left',
+    });
+    const profiles = c.ai.call<{ rail: { key: string }[]; post: { key: string }[] }>('railingProfile.list');
+    expect(profiles.post.map((p) => p.key)).toContain('timber');
+    const [typeId] = c.ai.call<string[]>('railingType.create', { from: 'ocel-lanka' });
+    c.ai.call('railingType.setProfile', { typeId, part: 'rail', profile: 'wood-round' });
+    c.ai.call('railingType.setProfile', { typeId, part: 'post', profile: 'flat' });
+    c.ai.call('railingType.update', { typeId, posts: { mount: 'side' } });
+    c.ai.call('railing.update', { railingId: railId, typeId, extensionStart: 300, extensionEnd: 100 });
+    let [r] = c.ai.call<(RailRow & { path: { y: number }[]; ends: { x: number }[] })[]>('railing.list', {
+      stairId,
+    });
+    // Kotvení z boku: osa vně okraje ramene (500 + 10 / 2 + 10).
+    expect(r?.path[0]?.y).toBe(515);
+    expect(check(r, 'extensionEnd').ok).toBe(false);
+    const x0 = must(r).ends[1]?.x ?? 0;
+    c.ai.call('railing.setEnd', { railingId: railId, end: 'end', point: { x: x0 + 300, y: 515 } });
+    [r] = c.ai.call<(RailRow & { path: { y: number }[]; ends: { x: number }[] })[]>('railing.list', {
+      stairId,
+    });
+    expect(r?.ends[1]?.x).toBe(x0 + 300);
+  });
+});

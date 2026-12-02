@@ -6,6 +6,7 @@ import { freeDepth, requiredHeight } from './depth.ts';
 import { railingParts, type PostPlan, type RailingParts } from './parts.ts';
 import { stairSurfaceZ, stairTreadPosts } from './stair-posts.ts';
 import { PathStations } from './station.ts';
+import { adjustEnds } from './ends.ts';
 import { pathLengths, railingPath, railingPieces, railOffset, type RailPiece } from './path.ts';
 import { RAILING_RULES_LIBRARY } from './library.ts';
 import type { Railing, RailingRules, RailingType } from './types.ts';
@@ -24,6 +25,12 @@ export interface RailingGeometry {
   readonly height: number;
   readonly lengths: { readonly plan: number; readonly real: number };
   readonly parts: RailingParts;
+  /** Konec trasy (začátek, konec) je na rameni schodiště. */
+  readonly sloped: readonly [boolean, boolean];
+  /** Použitý přesah madla na začátku a na konci (mm). */
+  readonly extension: readonly [number, number];
+  /** Trasa před prodloužením / zkrácením konců (úchopy konců počítají od ní). */
+  readonly base: readonly Vec3[];
 }
 
 const sloped = (pc: RailPiece | undefined, end: 'start' | 'end'): boolean => {
@@ -54,8 +61,12 @@ export function postPlan(
       type.posts.onTread,
       type.posts.spacing,
     );
-    const ss = posts.map((p) => st.locate(p.p));
-    posts.forEach((p, i) => fixed.push({ s: ss[i] as number, z: p.z }));
+    // Sloupek mimo zkrácenou trasu se vynechá (leží dál než 1 mm od trasy).
+    for (const p of posts) {
+      const s = st.locate(p.p);
+      const q = st.at(s).p;
+      if (Math.hypot(q.x - p.p.x, q.y - p.p.y) < 1) fixed.push({ s, z: p.z });
+    }
     // Rameno ± půl stupně: začátek a konec trasy na rameni sloupek nedostanou (stojí na stupních).
     const b = h.g.steps.tread;
     for (const run of h.g.layout.runs) {
@@ -84,12 +95,18 @@ export function railingGeometry(model: Model, r: Railing): RailingGeometry | str
   const rules = model.railingRules?.[r.rulesId] ?? { ...RAILING_RULES_LIBRARY, id: '' };
   const pieces = railingPieces(model, r);
   if (typeof pieces === 'string') return pieces;
-  const path = railingPath(pieces);
-  if (path.length < 2) return 'Trasa zábradlí potřebuje aspoň 2 body';
+  const base = railingPath(pieces);
+  if (base.length < 2) return 'Trasa zábradlí potřebuje aspoň 2 body';
+  const path = adjustEnds(base, r.extendStart, r.extendEnd);
   const depth = freeDepth(model, pieces);
   const req = requiredHeight(rules, depth);
   const height = r.height ?? req;
   const ends: [boolean, boolean] = [sloped(pieces[0], 'start'), sloped(pieces[pieces.length - 1], 'end')];
+  // Přesah madla: zadaný u instance platí na konci vždy, z typu jen na konci na rameni schodiště.
+  const extension: [number, number] = [
+    r.extensionStart ?? (ends[0] ? type.extensionStart : 0),
+    r.extensionEnd ?? (ends[1] ? type.extensionEnd : 0),
+  ];
   return {
     type,
     rules,
@@ -99,7 +116,10 @@ export function railingGeometry(model: Model, r: Railing): RailingGeometry | str
     requiredHeight: req,
     height,
     lengths: pathLengths(path),
-    parts: railingParts(path, height, type, ends, postPlan(model, pieces, path, r, type)),
+    sloped: ends,
+    extension,
+    base,
+    parts: railingParts(path, height, type, extension, postPlan(model, pieces, path, r, type)),
   };
 }
 

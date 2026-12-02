@@ -48,7 +48,16 @@ export interface RailingFields {
   baseOffset?: number;
   height?: number | null;
   status?: Status;
+  extensionStart?: number | null;
+  extensionEnd?: number | null;
+  extendStart?: number;
+  extendEnd?: number;
 }
+
+const EXT = (end: string) => ({
+  oneOf: [S.number(`přesah madla na ${end} (mm)`, { minimum: 0 }), { type: 'null' as const }],
+  description: `přesah madla na ${end} (mm, vodorovně); null = z typu (jen na konci na rameni schodiště)`,
+});
 
 export const RAILING_FIELDS: Record<string, JsonSchema> = {
   typeId: { ...S.id, description: 'typ zábradlí (railingType.list); chybí = „Ocel – svislé pruty“' },
@@ -59,6 +68,10 @@ export const RAILING_FIELDS: Record<string, JsonSchema> = {
     description: 'výška madla nad nášlapem / přední hranou stupně; null = podle ČSN 74 3305 z volné hloubky',
   },
   status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
+  extensionStart: EXT('začátku'),
+  extensionEnd: EXT('konci'),
+  extendStart: S.number('prodloužení (+) / zkrácení (−) trasy na začátku (mm po trase), výchozí 0'),
+  extendEnd: S.number('prodloužení (+) / zkrácení (−) trasy na konci (mm po trase), výchozí 0'),
 };
 
 export const railingOf = (m: Model, id: Id): Railing =>
@@ -115,6 +128,10 @@ export function createRailing(
     baseOffset: p.baseOffset ?? 0,
     height: p.height ?? null,
     rulesId: rules.rulesId,
+    extensionStart: p.extensionStart ?? null,
+    extensionEnd: p.extensionEnd ?? null,
+    extendStart: p.extendStart ?? 0,
+    extendEnd: p.extendEnd ?? 0,
   };
   checkRailing(rules.model, r);
   return { model: { ...rules.model, railings: { ...rules.model.railings, [r.id]: r } }, id: r.id };

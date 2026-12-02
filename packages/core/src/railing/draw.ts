@@ -61,9 +61,12 @@ export function railRuns(g: RailingGeometry, cutZ: number | null): Run[] {
   return runs;
 }
 
-function postOutline(c: Vec2, t: Vec2, w: number, d: number): Vec2[] {
+/** Obrys sloupku v půdorysu: obdélník, u trubky kruh (16 úseků). */
+function postOutline(c: Vec2, t: Vec2, w: number, d: number, round: boolean): Vec2[] {
   const n = leftNormal(t);
   const at = (u: number, v: number) => add(add(c, mul(t, u * (w / 2))), mul(n, v * (d / 2)));
+  if (round)
+    return Array.from({ length: 16 }, (_, i) => at(Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)));
   return [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)];
 }
 
@@ -92,7 +95,7 @@ export function drawRailingPlan(
   if (fine && g.type.posts.width > 0)
     for (const b of g.parts.bars) {
       if (b.kind !== 'post' || (ctx.cutZ !== null && b.a.z > ctx.cutZ)) continue;
-      const points = postOutline(b.a, b.t, b.w, b.d);
+      const points = postOutline(b.a, b.t, b.w, b.d, b.round);
       out.push({ kind: 'line', points, closed: true, stroke: solid, source: src('sloupek') });
     }
   return out;
