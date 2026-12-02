@@ -44,6 +44,7 @@ import { projectV64toV65 } from '../roof-overhang/library.ts';
 import { projectV65toV66 } from '../wall/migrate-v65.ts';
 import { projectV66toV67 } from '../wall/migrate-v66.ts';
 import { projectV67toV68, projectV68toV69 } from '../stair/project.ts';
+import { projectV69toV70 } from '../railing/project.ts';
 import { projectV42toV43 } from '../section/migrate-v42.ts';
 import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
 import { projectV44toV45 } from '../electro/migrate-v44.ts';
@@ -96,7 +97,7 @@ import type { Migrations } from './migrate.ts';
  * 55 → 56: nastavení kót ve stylech (zobrazení 10 → 11); 56 → 57: písmo výkresu stylu (zobrazení 11 → 12);
  * 57 → 58: Kusovník krovu a Řezivo po průřezech (výchozí výkazy); 62 → 63: typ Strop podkroví;
  * 63 → 64: 2D kresba (drafts); 64 → 65: přesah a podbití střech; 65 → 66: lichoběžníková stěna; 66 → 67: stěna z obrysu;
- * 67 → 68: schodiště (S1); 68 → 69: nášlapy, schodnice, podpory a patka schodiště.
+ * 67 → 68: schodiště (S1); 68 → 69: nášlapy, schodnice, podpory a patka schodiště; 69 → 70: zábradlí (S3).
  */
 export const PROJECT_MIGRATIONS: Migrations = {
   1: projectV1toV2,
@@ -167,4 +168,5 @@ export const PROJECT_MIGRATIONS: Migrations = {
   66: projectV66toV67,
   67: projectV67toV68,
   68: projectV68toV69,
+  69: projectV69toV70,
 };

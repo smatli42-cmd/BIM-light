@@ -8,6 +8,7 @@ import { stairSteps } from '../../stair/calc.ts';
 import { defaultStairType } from '../../stair/library.ts';
 import { presetPoints, STAIR_SHAPES, STAIR_SHAPE_NAMES, type StairShape } from '../../stair/presets.ts';
 import type { Stair } from '../../stair/types.ts';
+import { createRailing } from '../railing/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
@@ -23,6 +24,23 @@ import {
 interface CreateParams extends StairFields {
   storeyId: Id;
   points: Vec2[];
+  railingTypeId?: Id;
+}
+
+/** Zábradlí po nakreslení (Ardit, Revit): na stranu / obě strany nového schodiště (S3). */
+function withRailings(model: Model, s: Stair, p: CreateParams, newId: IdGenerator, variant: VariantRef) {
+  if (s.railings === 'none') return { model, ids: [] as Id[] };
+  const sides = s.railings === 'both' ? (['left', 'right'] as const) : [s.railings];
+  let m = model;
+  const ids: Id[] = [];
+  for (const side of sides) {
+    const segments = [{ kind: 'stair' as const, stairId: s.id, side }];
+    const typed = p.railingTypeId ? { typeId: p.railingTypeId } : {};
+    const r = createRailing(m, { segments, ...typed }, newId, variant);
+    m = r.model;
+    ids.push(r.id);
+  }
+  return { model: m, ids };
 }
 
 /** Nové schodiště zapsané do modelu (s výchozím typem, když chybí). */
@@ -51,7 +69,8 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
     startFooting: p.startFooting ?? null,
   };
   checkStair(t.model, s);
-  return { model: { ...t.model, stairs: { ...t.model.stairs, [s.id]: s } }, created: [s.id] };
+  const r = withRailings({ ...t.model, stairs: { ...t.model.stairs, [s.id]: s } }, s, p, newId, variant);
+  return { model: r.model, created: [s.id, ...r.ids] };
 }
 
 export const stairCreate = defineCommand<CreateParams>({
@@ -62,16 +81,22 @@ export const stairCreate = defineCommand<CreateParams>({
     '= podesta, v S1 jiné úhly ne). lineAt říká, kde čára leží v šířce ramene (osa / levý / pravý okraj ve ' +
     'směru výstupu). Výška z podlaží storeyId do podlaží nad (height null) nebo pevná; počet a výška stupňů ' +
     'se spočítají z typu (max. výška, min. hloubka stupně) podle ČSN 73 4130. Vrací id schodiště; ' +
-    'výsledek a kontroly ukáže stair.list.',
+    'výsledek a kontroly ukáže stair.list. railings = zábradlí po nakreslení (vrátí i jejich id).',
   group: GROUP,
   params: S.object(
-    { storeyId: S.id, points: { type: 'array', items: S.point, minItems: 2 }, ...STAIR_FIELDS },
+    {
+      storeyId: S.id,
+      points: { type: 'array', items: S.point, minItems: 2 },
+      ...STAIR_FIELDS,
+      railingTypeId: { ...S.id, description: 'typ zábradlí po nakreslení (railingType.list)' },
+    },
     ['storeyId', 'points'],
   ),
   run: (model, p, ctx) => createStair(model, p, ctx.newId, ctx.variant),
 });
 
 interface PresetParams extends Omit<StairFields, 'lineAt' | 'corners'> {
+  railingTypeId?: Id;
   storeyId: Id;
   shape: StairShape;
   origin: Vec2;
@@ -100,6 +125,7 @@ export const stairCreatePreset = defineCommand<PresetParams>({
       turn: S.enumOf(['left', 'right'], 'otočení L a U (výchozí left)'),
       gap: S.number('zrcadlo U (mm), výchozí 0', { minimum: 0 }),
       ...Object.fromEntries(Object.entries(STAIR_FIELDS).filter(([k]) => k !== 'lineAt' && k !== 'corners')),
+      railingTypeId: { ...S.id, description: 'typ zábradlí po nakreslení (railingType.list)' },
     },
     ['storeyId', 'shape', 'origin'],
   ),

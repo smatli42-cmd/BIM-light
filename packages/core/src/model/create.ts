@@ -29,6 +29,7 @@ import { withRoofFrames } from '../roof-frame/project.ts';
 import { withGroups } from '../group/project.ts';
 import { withDormers } from '../dormer/project.ts';
 import { withStairs } from '../stair/project.ts';
+import { withRailings } from '../railing/project.ts';
 
 const byId = <T extends { id: Id }>(items: T[]): Record<Id, T> =>
   Object.fromEntries(items.map((i) => [i.id, i]));
@@ -63,6 +64,9 @@ type BaseModel = Omit<
   | 'stairs'
   | 'stairTypes'
   | 'stairRules'
+  | 'railings'
+  | 'railingTypes'
+  | 'railingRules'
   | 'groups'
   | 'groupTypes'
   | 'drafts'
@@ -72,14 +76,16 @@ type BaseModel = Omit<
 
 export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): Model {
   const m = emptyProject(newId, name);
-  const full = withStairs(
-    withDormers(
-      withGroups(
-        withRoofFrames(
-          withSteelLibrary(
-            withBeamLibrary(
-              withCeilingType(
-                withRoofOverhang(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) })),
+  const full = withRailings(
+    withStairs(
+      withDormers(
+        withGroups(
+          withRoofFrames(
+            withSteelLibrary(
+              withBeamLibrary(
+                withCeilingType(
+                  withRoofOverhang(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) })),
+                ),
               ),
             ),
           ),
@@ -103,6 +109,9 @@ type CoreProject = Omit<
   | 'stairs'
   | 'stairTypes'
   | 'stairRules'
+  | 'railings'
+  | 'railingTypes'
+  | 'railingRules'
 >;
 
 function emptyProject(newId: IdGenerator, name: string): CoreProject {

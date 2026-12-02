@@ -1,0 +1,99 @@
+// Kresba zábradlí v půdorysu (katalog-schodiste 34, ČSN 01 3420): madlo jednou čarou v ose (hrubá, střední),
+// dvěma tenkými čarami po líci madla v jemné podrobnosti a sloupky obrysem. Část, jejíž spodek je nad rovinou
+// řezu (zábradlí na rameni nad zlomem), čárkovaně jako schodiště (LINE_USE.above); v podlaží nad celé plně.
+// Pero, barva a typ čáry z funkce grafiky (základ 11).
+import type { Vec3 } from '../covering/frame.ts';
+import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import { add, dist, leftNormal, mul, type Vec2 } from '../geometry/index.ts';
+import { LINE_USE } from '../line-type/uses.ts';
+import type { Detail, ResolvedEffect } from '../style/types.ts';
+import type { RailingGeometry } from './geometry.ts';
+import { offsetPolyline } from './offset.ts';
+import type { Railing } from './types.ts';
+
+export interface RailingPlanContext {
+  /** Rovina řezu nad ±0; null = celé plně (podlaží nad schodištěm). */
+  readonly cutZ: number | null;
+  readonly detail: Detail;
+}
+
+type Part = 'below' | 'above';
+interface Run {
+  part: Part;
+  points: Vec2[];
+}
+
+/** Osa madla rozdělená na části pod / nad rovinou řezu (podle spodku zábradlí). */
+export function railRuns(g: RailingGeometry, cutZ: number | null): Run[] {
+  const lift = g.height - g.type.topRail.depth / 2;
+  const rail = g.parts.rail.map((p) => ({ x: p.x, y: p.y, z: p.z - lift }));
+  const runs: Run[] = [];
+  const put = (part: Part, a: Vec3, b: Vec3) => {
+    if (dist(a, b) < 0.5) return;
+    const last = runs[runs.length - 1];
+    if (last && last.part === part) last.points.push({ x: b.x, y: b.y });
+    else
+      runs.push({
+        part,
+        points: [
+          { x: a.x, y: a.y },
+          { x: b.x, y: b.y },
+        ],
+      });
+  };
+  for (let i = 1; i < rail.length; i++) {
+    const a = rail[i - 1] as Vec3;
+    const b = rail[i] as Vec3;
+    if (cutZ === null) {
+      put('below', a, b);
+      continue;
+    }
+    const pa: Part = a.z > cutZ ? 'above' : 'below';
+    const pb: Part = b.z > cutZ ? 'above' : 'below';
+    if (pa === pb) put(pa, a, b);
+    else {
+      const k = (cutZ - a.z) / (b.z - a.z);
+      const m = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: cutZ };
+      put(pa, a, m);
+      put(pb, m, b);
+    }
+  }
+  return runs;
+}
+
+function postOutline(c: Vec2, t: Vec2, w: number, d: number): Vec2[] {
+  const n = leftNormal(t);
+  const at = (u: number, v: number) => add(add(c, mul(t, u * (w / 2))), mul(n, v * (d / 2)));
+  return [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)];
+}
+
+/** Primitiva zábradlí v půdorysu. */
+export function drawRailingPlan(
+  r: Railing,
+  g: RailingGeometry,
+  ctx: RailingPlanContext,
+  eff: ResolvedEffect,
+): Primitive[] {
+  if (!eff.visible) return [];
+  const solid: Stroke = { pen: eff.projectionPen, color: eff.lineColor, lineType: eff.lineType };
+  const dashed: Stroke = { ...solid, lineType: LINE_USE.above };
+  const src = (role: string) => ({ elementId: r.id, role });
+  const out: Primitive[] = [];
+  const fine = ctx.detail === 'fine';
+  const w = g.type.topRail.width;
+  for (const run of railRuns(g, ctx.cutZ)) {
+    const stroke = run.part === 'below' ? solid : dashed;
+    const lines = fine
+      ? [offsetPolyline(run.points, w / 2), offsetPolyline(run.points, -w / 2)]
+      : [run.points];
+    for (const points of lines)
+      out.push({ kind: 'line', points, closed: false, stroke, source: src('madlo') });
+  }
+  if (fine && g.type.posts.width > 0)
+    for (const b of g.parts.bars) {
+      if (b.kind !== 'post' || (ctx.cutZ !== null && b.a.z > ctx.cutZ)) continue;
+      const points = postOutline(b.a, b.t, b.w, b.d);
+      out.push({ kind: 'line', points, closed: true, stroke: solid, source: src('sloupek') });
+    }
+  return out;
+}

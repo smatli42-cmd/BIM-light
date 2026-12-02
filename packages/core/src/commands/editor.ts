@@ -9,6 +9,7 @@ import { followElevations } from './section/auto.ts';
 import { followRoofFrames } from '../roof-frame/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followStairs } from '../stair/follow.ts';
+import { followRailings } from '../railing/follow.ts';
 import { followBeamPlaces } from '../beam/follow.ts';
 import { followGroups } from '../group/follow.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
@@ -140,7 +141,13 @@ export class Editor {
       b,
       followBeamPlaces(
         b,
-        followElectro(b, followSlabs(b, followOpenings(b, followStairs(b, followDormers(b, after, id), id)))),
+        followElectro(
+          b,
+          followSlabs(
+            b,
+            followOpenings(b, followRailings(b, followStairs(b, followDormers(b, after, id), id))),
+          ),
+        ),
       ),
       id,
     );

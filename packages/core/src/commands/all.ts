@@ -1,6 +1,7 @@
 // Všechny příkazy jádra v jednom registru (základ 15a). Nový příkaz = nový soubor + řádek zde.
 import { dimensionCreate } from './dimension/create.ts';
 import { STAIR_COMMANDS } from './stair/all.ts';
+import { RAILING_COMMANDS } from './railing/all.ts';
 import { STYLE_PART_COMMANDS } from './view/parts.ts';
 import { styleSetDimensionSettings, styleSetDrawingFont } from './view/dimension-settings.ts';
 import {
@@ -155,6 +156,7 @@ export const CORE_COMMANDS = [
   ...BEAM_COMMANDS,
   ...ROOF_FRAME_COMMANDS,
   ...STAIR_COMMANDS,
+  ...RAILING_COMMANDS,
   ...GROUP_COMMANDS,
   ...ROOM_COMMANDS,
   ...COVERING_COMMANDS,

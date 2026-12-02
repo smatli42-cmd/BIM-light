@@ -1,6 +1,9 @@
-// Schodiště v řezu a pohledu: viditelná (hlavní model, vrstva Schodiště a zábradlí, funkce grafiky, skrytí
-// v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts.
+// Schodiště a zábradlí v řezu a pohledu: viditelná (hlavní model, vrstva Schodiště a zábradlí – kategorie
+// stair / railing, funkce grafiky, skrytí v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts.
 import type { Model } from '../model/types.ts';
+import { railingFacts } from '../railing/draw-view.ts';
+import { allRailings } from '../railing/geometry.ts';
+import { railingCut, railingProjection } from '../railing/section.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { stairFacts } from '../stair/draw-view.ts';
@@ -13,9 +16,24 @@ import type { SectionFrame } from './frame.ts';
 import type { Projected } from './projection.ts';
 import type { Section } from './types.ts';
 
+type Cut = { elementId: string; g: ResolvedEffect; pieces: CutPiece[] };
+type Proj = Projected & { g: ResolvedEffect };
+
+function railings(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: Proj[]) {
+  if (!categoryState(model.display, s, 'railing').visible) return;
+  for (const r of allRailings(model)) {
+    if (r.variant.kind !== 'main' || !viewShows(model, s, r.id)) continue;
+    const g = resolveGraphics(model.display, s, railingFacts(model, r)).effect;
+    if (!g.visible) continue;
+    if (s.kind === 'section') cut.push({ elementId: r.id, g, pieces: railingCut(model, r, f, s.range) });
+    for (const p of railingProjection(model, r, f, s.range)) proj.push({ ...p, g });
+  }
+}
+
 export function sectionStairs(model: Model, s: Section, f: SectionFrame) {
-  const cut: { elementId: string; g: ResolvedEffect; pieces: CutPiece[] }[] = [];
-  const proj: (Projected & { g: ResolvedEffect })[] = [];
+  const cut: Cut[] = [];
+  const proj: Proj[] = [];
+  railings(model, s, f, cut, proj);
   if (!categoryState(model.display, s, 'stair').visible) return { cut, proj };
   for (const st of allStairs(model)) {
     if (st.variant.kind !== 'main' || !viewShows(model, s, st.id)) continue;

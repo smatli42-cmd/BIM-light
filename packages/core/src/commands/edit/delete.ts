@@ -26,6 +26,7 @@ export const selectionDelete = defineCommand<{
   roofIds?: Id[];
   beamIds?: Id[];
   stairIds?: Id[];
+  railingIds?: Id[];
   slabOpeningIds?: Id[];
   roomIds?: Id[];
   sectionIds?: Id[];
@@ -35,7 +36,7 @@ export const selectionDelete = defineCommand<{
   name: 'selection.delete',
   label: 'Smazat vybrané',
   description:
-    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), schodiště (stairIds), ' +
+    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), schodiště (stairIds), zábradlí (railingIds), ' +
     'vybrané otvory ve stěnách (openingIds) a v deskách (slabOpeningIds), místnosti (roomIds), řezy ' +
     '(sectionIds), výškové kóty v řezech i půdorysu, kóty a popisy skladby v řezu (levelDimIds), 2D kresbu (draftIds) a kóty jedním krokem.',
   group: 'Úpravy',
@@ -49,6 +50,7 @@ export const selectionDelete = defineCommand<{
       roofIds: IDS,
       beamIds: IDS,
       stairIds: IDS,
+      railingIds: IDS,
       slabOpeningIds: IDS,
       roomIds: IDS,
       sectionIds: IDS,
@@ -65,26 +67,14 @@ export const selectionDelete = defineCommand<{
     const roofs = p.roofIds ?? [];
     const beams = p.beamIds ?? [];
     const stairs = p.stairIds ?? [];
+    const rails = p.railingIds ?? [];
     const holes = p.slabOpeningIds ?? [];
     const rooms = p.roomIds ?? [];
     const secs = p.sectionIds ?? [];
     const lds = p.levelDimIds ?? [];
     const drafts = p.draftIds ?? [];
-    if (
-      !walls.length &&
-      !dims.length &&
-      !ops.length &&
-      !slabs.length &&
-      !roofs.length &&
-      !beams.length &&
-      !stairs.length &&
-      !holes.length &&
-      !rooms.length &&
-      !secs.length &&
-      !lds.length &&
-      !drafts.length
-    )
-      fail('invalid', 'Nic není vybráno');
+    const all = [walls, dims, ops, slabs, roofs, beams, stairs, rails, holes, rooms, secs, lds, drafts];
+    if (all.every((l) => !l.length)) fail('invalid', 'Nic není vybráno');
     holes.forEach((id) => slabOpeningOf(model, id));
     walls.forEach((id) => wallOf(model, id));
     dims.forEach((id) => dimensionOf(model, id));
@@ -93,6 +83,7 @@ export const selectionDelete = defineCommand<{
     roofs.forEach((id) => roofOf(model, id));
     beams.forEach((id) => beamOf(model, id));
     stairs.forEach((id) => model.stairs[id] ?? fail('not-found', `Schodiště ${id} neexistuje`));
+    rails.forEach((id) => model.railings[id] ?? fail('not-found', `Zábradlí ${id} neexistuje`));
     rooms.forEach((id) => roomOf(model, id));
     secs.forEach((id) => sectionOf(model, id));
     lds.forEach((id) => anyLevelDimOf(model, id));
@@ -104,7 +95,8 @@ export const selectionDelete = defineCommand<{
     const done = deleteElements(m, [...walls, ...slabs, ...roofs, ...beams]);
     const cut = { ...removeLevelDims(done, lds), drafts: omitIds(done.drafts, drafts) };
     const out = drafts.length ? pruneDraftDims(cut) : cut;
-    const left = stairs.length ? { ...out, stairs: omitIds(out.stairs, stairs) } : out;
+    const gone = stairs.length ? { ...out, stairs: omitIds(out.stairs, stairs) } : out;
+    const left = rails.length ? { ...gone, railings: omitIds(gone.railings, rails) } : gone;
     return { model: secs.length ? { ...left, sections: omitIds(left.sections, secs) } : left };
   },
 });

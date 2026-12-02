@@ -1,0 +1,121 @@
+// Společné části příkazů zábradlí (S3): popis úseků trasy a polí instance pro AI, kontrola proti projektu.
+import type { Id, IdGenerator } from '../../ids/index.ts';
+import type { Model, Status, VariantRef } from '../../model/types.ts';
+import { STATUSES } from '../../model/types.ts';
+import { railingGeometry } from '../../railing/geometry.ts';
+import { ensureRailingRules, ensureRailingTypes } from '../../railing/library.ts';
+import { RAILING_SIDES, type Railing, type RailingSegment } from '../../railing/types.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { fail } from '../types.ts';
+
+export const GROUP = 'Zábradlí';
+
+export const SEGMENT: JsonSchema = {
+  oneOf: [
+    S.object(
+      {
+        kind: S.enumOf(['stair'], 'strana schodiště'),
+        stairId: S.id,
+        side: S.enumOf(RAILING_SIDES, 'strana ve směru výstupu'),
+      },
+      ['kind', 'stairId', 'side'],
+    ),
+    S.object(
+      {
+        kind: S.enumOf(['slab-edge'], 'hrana desky'),
+        slabId: S.id,
+        from: S.number('první vrchol obrysu (index)', { minimum: 0 }),
+        to: S.number('poslední vrchol obrysu (index); = from → dokola', { minimum: 0 }),
+      },
+      ['kind', 'slabId', 'from', 'to'],
+    ),
+    S.object(
+      {
+        kind: S.enumOf(['free'], 'volná lomená čára'),
+        points: { type: 'array', items: S.point, minItems: 2 },
+      },
+      ['kind', 'points'],
+    ),
+  ],
+  description:
+    'úsek trasy: stair (strana left / right schodiště stairId – souvisle přes ramena a podesty), slab-edge ' +
+    '(hrana obrysu desky slabId od vrcholu from po vrchol to proti směru hodinových ručiček), free (body points)',
+};
+
+export interface RailingFields {
+  typeId?: Id;
+  offset?: number;
+  baseOffset?: number;
+  height?: number | null;
+  status?: Status;
+}
+
+export const RAILING_FIELDS: Record<string, JsonSchema> = {
+  typeId: { ...S.id, description: 'typ zábradlí (railingType.list); chybí = „Ocel – svislé pruty“' },
+  offset: S.number('odsazení osy od okraje hostitele dovnitř (mm), výchozí 50'),
+  baseOffset: S.number('spodek volného úseku nad podlažím (mm), výchozí 0'),
+  height: {
+    oneOf: [S.number('výška madla (mm)', { minimum: 300 }), { type: 'null' }],
+    description: 'výška madla nad nášlapem / přední hranou stupně; null = podle ČSN 74 3305 z volné hloubky',
+  },
+  status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
+};
+
+export const railingOf = (m: Model, id: Id): Railing =>
+  m.railings?.[id] ?? fail('not-found', `Zábradlí ${id} neexistuje`);
+
+/** Úseky z parametrů (kopie bodů). */
+export const segmentsFrom = (list: readonly RailingSegment[]): RailingSegment[] =>
+  list.map((s) =>
+    s.kind === 'free' ? { kind: 'free', points: s.points.map((p) => ({ x: p.x, y: p.y })) } : { ...s },
+  );
+
+/** Zkontroluje zábradlí proti projektu; chyba = fail. */
+export function checkRailing(m: Model, r: Railing): Railing {
+  if (!m.storeys[r.storeyId]) fail('not-found', `Podlaží ${r.storeyId} neexistuje`);
+  const g = railingGeometry(m, r);
+  if (typeof g === 'string') fail('invalid', g);
+  return r;
+}
+
+/** Podlaží zábradlí z prvního hostitele (schodiště, deska), jinak zadané. */
+export function storeyOf(m: Model, segs: readonly RailingSegment[], given?: Id): Id {
+  if (given) return given;
+  for (const s of segs) {
+    if (s.kind === 'stair' && m.stairs?.[s.stairId])
+      return (m.stairs[s.stairId] as { storeyId: Id }).storeyId;
+    if (s.kind === 'slab-edge' && m.elements[s.slabId])
+      return (m.elements[s.slabId] as { storeyId: Id }).storeyId;
+  }
+  return fail('invalid-params', 'storeyId: volné zábradlí potřebuje podlaží');
+}
+
+/** Nové zábradlí zapsané do modelu (s typy a pravidly z knihovny, když chybí). */
+export function createRailing(
+  model: Model,
+  p: RailingFields & { segments: RailingSegment[]; storeyId?: Id },
+  newId: IdGenerator,
+  variant: VariantRef,
+): { model: Model; id: Id } {
+  const t = p.typeId ? { model, typeId: p.typeId } : ensureRailingTypes(model, newId);
+  if (!t.model.railingTypes?.[t.typeId]) fail('not-found', `Typ zábradlí ${t.typeId} neexistuje`);
+  const rules = ensureRailingRules(t.model, newId);
+  const segments = segmentsFrom(p.segments);
+  const r: Railing = {
+    id: newId(),
+    ifcClass: 'IfcRailing',
+    category: 'railing',
+    discipline: 'architecture',
+    status: p.status ?? 'new',
+    variant,
+    storeyId: storeyOf(rules.model, segments, p.storeyId),
+    typeId: t.typeId,
+    segments,
+    offset: p.offset ?? 50,
+    baseOffset: p.baseOffset ?? 0,
+    height: p.height ?? null,
+    rulesId: rules.rulesId,
+  };
+  checkRailing(rules.model, r);
+  return { model: { ...rules.model, railings: { ...rules.model.railings, [r.id]: r } }, id: r.id };
+}

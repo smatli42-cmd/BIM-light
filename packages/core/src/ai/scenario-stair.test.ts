@@ -51,6 +51,7 @@ describe(`AI scénář: ${P}`, () => {
       turn: 'left',
       width: 1000,
       gap: 100,
+      railings: 'right',
     });
     let [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
     expect(s?.label).toBe('18 × 166,7/296');

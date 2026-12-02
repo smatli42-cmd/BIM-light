@@ -1,6 +1,7 @@
 // Kontroly podle ČSN 73 4130 (katalog-schodiste 15, Ardit „Kontrola ČSN 73 4130“ nahoře v info boxu):
 // každé pravidlo má stav a mez v závorce ze sady pravidel typu. Upozorní, nebrání (rozhodnutí 7).
 import type { Vec2 } from '../geometry/index.ts';
+import { stairRailings } from '../railing/geometry.ts';
 import type { Model } from '../model/types.ts';
 import { isSquareTurn, segmentDirs } from './path.ts';
 import { requiredHeadroom } from './calc.ts';
@@ -18,6 +19,7 @@ export type StairCheckKey =
   | 'landing'
   | 'headroom'
   | 'fit'
+  | 'railing'
   | 'winders';
 
 export interface StairCheck {
@@ -106,6 +108,13 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
       ok: false,
       text: `čára je krátká o ${Math.round(g.layout.overflow * g.steps.tread)} mm (poslední rameno se prodlouží)`,
       source: 'BIM-light',
+    });
+  if (!stairRailings(model, s.id).length)
+    out.push({
+      key: 'railing',
+      ok: false,
+      text: 'schodiště nemá zábradlí ani madlo (Zábradlí po nakreslení, railing.createOnStair)',
+      source: 'ČSN 73 4130 – madlo aspoň po jedné straně',
     });
   if (s.corners.includes('winders'))
     out.push({

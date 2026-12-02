@@ -56,7 +56,10 @@ export const STAIR_FIELDS: Record<string, JsonSchema> = {
   },
   topStoreys: S.number('vršek = podlaží + N (výchozí 1)', { minimum: 1 }),
   topOffset: S.number('posun vršku od podlaží nad (mm), výchozí 0'),
-  railings: S.enumOf(STAIR_RAILINGS, 'zábradlí po nakreslení (vytvoří se až s etapou S3)'),
+  railings: S.enumOf(
+    STAIR_RAILINGS,
+    'zábradlí po nakreslení: none / left / right / both (railing.createOnStair)',
+  ),
   status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
   supports: {
     type: 'array',

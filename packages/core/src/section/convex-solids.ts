@@ -1,0 +1,93 @@
+// Konvexní tělesa v řezu a pohledu (schodiště, zábradlí): průřez svislou rovinou řezu (po úsecích zalomeného
+// řezu, sjednocený, se šrafou materiálu) a pohledové plochy za rovinou do hloubky pohledu (plocha na těleso
+// a úsek, zakrývání podle hloubky). Stejně jako trám (beam/section.ts).
+import type { Vec3 } from '../covering/frame.ts';
+import { clipRect, planePolygon, rect, union, type PlanePolygon } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import { hull2 } from '../beam/geometry.ts';
+import { clipPoly } from '../beam/vec3.ts';
+import { cropToRange, type CutPiece } from './cut.ts';
+import { toFrame, type SectionFrame, type SectionPart } from './frame.ts';
+import type { Projected } from './projection.ts';
+import { convexDepth } from './surface-depth.ts';
+import type { SectionRange } from './types.ts';
+
+const BIG = 1e7;
+const EPS = 1e-6;
+
+/** Konvexní těleso: stěny (vrcholy, normála ven). */
+export interface ConvexSolid {
+  readonly faces: readonly (readonly Vec3[])[];
+}
+
+const depthOf = (f: SectionFrame, part: SectionPart) => (p: Vec3) => toFrame(f, p).d - part.d0;
+const onDrawing = (f: SectionFrame, ps: readonly Vec3[]): Vec2[] =>
+  hull2(ps.map((p) => ({ x: toFrame(f, p).u, y: p.z })));
+const clipped = (s: ConvexSolid, fns: readonly ((p: Vec3) => number)[]): Vec3[] =>
+  s.faces.flatMap((face) =>
+    fns.reduce<Vec3[]>((poly, fn) => (poly.length ? clipPoly(poly, fn) : poly), [...face]),
+  );
+
+/** Průřez těles rovinou řezu jako jeden kus na úsek řezu (jeden materiál). */
+export function convexCut(
+  elementId: string,
+  materialId: string,
+  solids: readonly ConvexSolid[],
+  f: SectionFrame,
+  range: SectionRange | null,
+): CutPiece[] {
+  return f.parts.flatMap((part) => {
+    const d = depthOf(f, part);
+    const polys = solids
+      .map((x) =>
+        onDrawing(
+          f,
+          clipped(x, [d]).filter((p) => Math.abs(d(p)) < EPS),
+        ),
+      )
+      .filter((p) => p.length >= 3);
+    if (!polys.length) return [];
+    const merged: PlanePolygon[] = polys.length === 1 ? planePolygon(polys[0] as Vec2[]) : union([], polys);
+    const shapes = cropToRange(clipRect(merged, rect(part.u0, -BIG, part.u1, BIG)), range);
+    if (!shapes.length) return [];
+    const zs = polys.flat().map((p) => p.y);
+    const us = polys.flat().map((p) => p.x);
+    const z0 = Math.min(...zs);
+    return [
+      {
+        elementId,
+        materialId,
+        core: true,
+        shapes,
+        band: {
+          path: { kind: 'line', start: { x: Math.min(...us), y: z0 }, end: { x: Math.max(...us), y: z0 } },
+          sideA: 0,
+          sideB: Math.max(...zs) - z0,
+          extend: 0,
+        },
+      } satisfies CutPiece,
+    ];
+  });
+}
+
+/** Tělesa za rovinou řezu do hloubky pohledu promítnutá na výkres (plocha na těleso a úsek). */
+export function convexProjection(
+  elementId: string,
+  solids: readonly ConvexSolid[],
+  f: SectionFrame,
+  range: SectionRange | null,
+): Projected[] {
+  return solids.flatMap((solid) =>
+    f.parts.flatMap((part) => {
+      const d = depthOf(f, part);
+      const limits = Number.isFinite(f.depth) ? [d, (p: Vec3) => f.depth - d(p)] : [d];
+      const pts = clipped(solid, limits);
+      const poly = onDrawing(f, pts);
+      if (poly.length < 3) return [];
+      const shapes = cropToRange(clipRect(planePolygon(poly), rect(part.u0, -BIG, part.u1, BIG)), range);
+      if (!shapes.length) return [];
+      const depth = Math.max(0, Math.min(...pts.map(d)));
+      return [{ elementId, depth, shapes, at: convexDepth(f, part, solid.faces, depth) }];
+    }),
+  );
+}

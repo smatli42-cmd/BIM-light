@@ -23,7 +23,7 @@ import { roofCut, roofProjection } from '../roof/section.ts';
 /** Plochy prvku na výkrese řezu a jeho hloubka (řezaný = −1, otvor o kousek před svou stěnou). */
 export interface SectionShape {
   readonly id: Id;
-  readonly category: 'wall' | 'slab' | 'opening' | 'beam' | 'roof' | 'stair';
+  readonly category: 'wall' | 'slab' | 'opening' | 'beam' | 'roof' | 'stair' | 'railing';
   readonly depth: number;
   readonly shapes: readonly PlanePolygon[];
 }
@@ -96,12 +96,18 @@ export function sectionShapes(model: Model, s: Section): SectionShape[] {
     for (const pr of roofProjection(m, roof, f, s.range))
       out.push({ id: roof.id, category: 'roof', depth: pr.depth, shapes: pr.shapes });
   }
-  // Schodiště (S2): průřez ramene před pohledovými plochami stupňů.
+  // Schodiště (S2) a zábradlí (S3): průřez před pohledovými plochami.
   const st = sectionStairs(m, s, f);
+  const cat = (id: Id) => (m.railings?.[id] ? ('railing' as const) : ('stair' as const));
   for (const c of st.cut)
-    out.push({ id: c.elementId, category: 'stair', depth: -1, shapes: c.pieces.flatMap((p) => p.shapes) });
+    out.push({
+      id: c.elementId,
+      category: cat(c.elementId),
+      depth: -1,
+      shapes: c.pieces.flatMap((p) => p.shapes),
+    });
   for (const pr of st.proj)
-    out.push({ id: pr.elementId, category: 'stair', depth: pr.depth, shapes: pr.shapes });
+    out.push({ id: pr.elementId, category: cat(pr.elementId), depth: pr.depth, shapes: pr.shapes });
   byId.set(s.id, out);
   return out;
 }

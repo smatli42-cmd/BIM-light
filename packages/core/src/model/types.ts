@@ -33,9 +33,10 @@ import type { WindowType } from '../window/types.ts';
 import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types.ts';
 import type { DraftItem } from '../drafting/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
+import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 69;
+export const SCHEMA_VERSION = 70;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -153,6 +154,12 @@ export interface Model {
   readonly stairTypes: Readonly<Record<Id, StairType>>;
   /** Sady normových pravidel ČSN 73 4130 (data k ověření uživatelem). */
   readonly stairRules: Readonly<Record<Id, StairRules>>;
+  /** Zábradlí (katalog-schodiste, S3): trasa z úseků (strana schodiště, hrana desky, volně) + typ. */
+  readonly railings: Readonly<Record<Id, Railing>>;
+  /** Typy zábradlí (IfcRailingType): madlo, sloupky, výplň. */
+  readonly railingTypes: Readonly<Record<Id, RailingType>>;
+  /** Sady pravidel ČSN 74 3305 (data k ověření uživatelem). */
+  readonly railingRules: Readonly<Record<Id, RailingRules>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

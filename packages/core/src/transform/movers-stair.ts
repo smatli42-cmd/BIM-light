@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { fail } from '../commands/types.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Stair } from '../stair/types.ts';
+import { copyStairRailings, mapSeg, putRailings } from './movers-railing.ts';
 import { mapPt, swapLR, type Shaper } from './similar.ts';
 import type { CopyMaps, Mover, Vec3 } from './types.ts';
 
@@ -36,7 +37,8 @@ export const stairMover: Mover = {
         return c;
       }),
     );
-    return { model: put(model, copies), created: copies.map((c) => c.id) };
+    const r = copyStairRailings(put(model, copies), maps, ctx.newId);
+    return { model: r.model, created: [...copies.map((c) => c.id), ...r.created] };
   },
   grips(model, id) {
     const s = stairOf(model, id);
@@ -45,15 +47,31 @@ export const stairMover: Mover = {
   },
 };
 
+/** Zábradlí na schodištích ids: při zrcadlení se prohodí strana (trasa jde za schodištěm sama). */
+const mirrorRailings = (m: Model, ids: readonly Id[], t: Parameters<typeof mapSeg>[1]): Model =>
+  putRailings(
+    m,
+    Object.values(m.railings ?? {})
+      .filter((r) => r.segments.some((s) => s.kind === 'stair' && ids.includes(s.stairId)))
+      .map((r) => ({
+        ...r,
+        segments: r.segments.map((s) => (s.kind === 'stair' && ids.includes(s.stairId) ? mapSeg(s, t) : s)),
+      })),
+  );
+
 export const stairShaper: Shaper = {
   key: 'stairIds',
   transform: (model, ids, t) =>
-    put(
-      model,
-      ids.map((id) => {
-        const s = stairOf(model, id);
-        return { ...s, points: s.points.map((p) => mapPt(t, p)), lineAt: swapLR(t, s.lineAt) };
-      }),
+    mirrorRailings(
+      put(
+        model,
+        ids.map((id) => {
+          const s = stairOf(model, id);
+          return { ...s, points: s.points.map((p) => mapPt(t, p)), lineAt: swapLR(t, s.lineAt) };
+        }),
+      ),
+      ids,
+      t,
     ),
   copy(model, ids, ts, ctx, maps) {
     const copies = ts.flatMap((t, i) =>
@@ -69,6 +87,9 @@ export const stairShaper: Shaper = {
         return c;
       }),
     );
-    return { model: put(model, copies), created: copies.map((c) => c.id) };
+    const r = copyStairRailings(put(model, copies), maps, ctx.newId, (s, i) =>
+      s.kind === 'stair' && ts[i] ? mapSeg(s, ts[i]) : s,
+    );
+    return { model: r.model, created: [...copies.map((c) => c.id), ...r.created] };
   },
 };
