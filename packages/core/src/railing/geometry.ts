@@ -6,7 +6,7 @@ import { freeDepth, requiredHeight } from './depth.ts';
 import { railingParts, type PostPlan, type RailingParts } from './parts.ts';
 import { stairSurfaceZ, stairTreadPosts } from './stair-posts.ts';
 import { PathStations } from './station.ts';
-import { pathLengths, railingPath, railingPieces, type RailPiece } from './path.ts';
+import { pathLengths, railingPath, railingPieces, railOffset, type RailPiece } from './path.ts';
 import { RAILING_RULES_LIBRARY } from './library.ts';
 import type { Railing, RailingRules, RailingType } from './types.ts';
 
@@ -35,6 +35,7 @@ const sloped = (pc: RailPiece | undefined, end: 'start' | 'end'): boolean => {
 
 /** Sloupky na stupních schodišťových úseků a nášlap / podesta pod ostatními sloupky (stair-posts.ts). */
 export function postPlan(
+  model: Model,
   pieces: readonly RailPiece[],
   path: readonly Vec3[],
   r: Railing,
@@ -45,7 +46,14 @@ export function postPlan(
   const fixed: { s: number; z: number }[] = [];
   const sloped: [number, number][] = [];
   for (const h of hosts) {
-    const posts = stairTreadPosts(h.g, h.width, h.side, r.offset, type.posts.onTread, type.posts.spacing);
+    const posts = stairTreadPosts(
+      h.g,
+      h.width,
+      h.side,
+      railOffset(model, r),
+      type.posts.onTread,
+      type.posts.spacing,
+    );
     const ss = posts.map((p) => st.locate(p.p));
     posts.forEach((p, i) => fixed.push({ s: ss[i] as number, z: p.z }));
     // Rameno ± půl stupně: začátek a konec trasy na rameni sloupek nedostanou (stojí na stupních).
@@ -91,7 +99,7 @@ export function railingGeometry(model: Model, r: Railing): RailingGeometry | str
     requiredHeight: req,
     height,
     lengths: pathLengths(path),
-    parts: railingParts(path, height, type, ends, postPlan(pieces, path, r, type)),
+    parts: railingParts(path, height, type, ends, postPlan(model, pieces, path, r, type)),
   };
 }
 

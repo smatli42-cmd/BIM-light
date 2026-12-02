@@ -88,3 +88,21 @@ describe(`${K} 32: sloupky na stupních (připomínka uživatele 2026-12-02)`, (
     });
   });
 });
+
+describe(`${K} 32: kotvení z boku posune zábradlí za okraj schodiště (hlášení uživatele 2026-12-02)`, () => {
+  it(`${K} 32: přepnutí na kotvení z boku – osa zábradlí je vně okraje ramene (o polovinu sloupku + 10 mm)`, () => {
+    const f = house();
+    f.run('stair.createPreset', {
+      storeyId: f.storeyId,
+      shape: 'straight',
+      origin: vec(0, 0),
+      railings: 'left',
+    });
+    const r = allRailings(f.model)[0]!;
+    expect(only(f).path[0]?.y).toBeCloseTo(450, 6);
+    f.run('railingType.update', { typeId: r.typeId, posts: { mount: 'side' } });
+    // Rameno šířky 1000 v ose y = 0: levý okraj y = 500, sloupek 40 → osa y = 500 + 20 + 10.
+    expect(only(f).path[0]?.y).toBeCloseTo(530, 6);
+    for (const p of only(f).parts.bars.filter((b) => b.kind === 'post')) expect(p.a.y).toBeCloseTo(530, 6);
+  });
+});

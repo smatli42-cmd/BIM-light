@@ -31,6 +31,18 @@ export function slabEdgePoints(outline: readonly Vec2[], from: number, to: numbe
   return Array.from({ length: count + 1 }, (_, k) => outline[(f + k) % n] as Vec2);
 }
 
+/** Mezera mezi bokem schodnice / čelem desky a sloupkem kotveným z boku (mm). */
+export const SIDE_GAP = 10;
+
+/**
+ * Odsazení osy od okraje hostitele dovnitř: zadané u instance, u kotvení z boku vně okraje o polovinu sloupku
+ * a mezeru (Revit „Baluster on stringer“, hlášení uživatele 2026-12-02: zábradlí zůstávalo na místě).
+ */
+export function railOffset(m: Model, r: Railing): number {
+  const posts = m.railingTypes?.[r.typeId]?.posts;
+  return posts?.mount === 'side' ? -(posts.depth / 2 + SIDE_GAP) : r.offset;
+}
+
 function piece(m: Model, r: Railing, s: RailingSegment): RailPiece | string {
   if (s.kind === 'stair') {
     const st = m.stairs?.[s.stairId];
@@ -38,13 +50,18 @@ function piece(m: Model, r: Railing, s: RailingSegment): RailPiece | string {
     const g = stairGeometry(m, st);
     if (typeof g === 'string') return g;
     const host = { g, width: st.width, side: s.side };
-    return { points: stairSidePath(g, st.width, s.side, r.offset), freeSide: s.side, stair: true, host };
+    return {
+      points: stairSidePath(g, st.width, s.side, railOffset(m, r)),
+      freeSide: s.side,
+      stair: true,
+      host,
+    };
   }
   if (s.kind === 'slab-edge') {
     const slab = m.elements[s.slabId];
     if (!slab || slab.category !== 'slab') return `Deska ${s.slabId} neexistuje`;
     const z = slabLevels(m, slab).top;
-    const pts = offsetPolyline(slabEdgePoints(slab.outline, s.from, s.to), r.offset);
+    const pts = offsetPolyline(slabEdgePoints(slab.outline, s.from, s.to), railOffset(m, r));
     return { points: pts.map((p) => ({ x: p.x, y: p.y, z })), freeSide: 'right', stair: false };
   }
   const st = m.storeys[r.storeyId];
