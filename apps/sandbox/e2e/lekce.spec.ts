@@ -38,3 +38,36 @@ test('průvodce: lekce Výběr a úpravy běží ve cvičném projektu, po ukon�
   expect((await walls(page)).length).toBe(0);
   await expect(page.getByTestId('lesson-bubble')).toHaveCount(0);
 });
+
+test('revize 05-1: Ctrl+S během cvičné lekce nic neuloží (cvičný projekt nepřepíše soubor), jen hláška', async ({
+  page,
+}) => {
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await page.getByTestId('lessons-open').click();
+  await page.getByTestId('lesson-editing').click();
+  expect((await walls(page)).length).toBe(4);
+  await page.keyboard.press('Control+s');
+  await expect(page.getByTestId('toast').last()).toContainText('Cvičný projekt');
+  expect(downloads).toBe(0);
+  await page.getByTestId('lesson-end').click();
+  expect((await walls(page)).length).toBe(0);
+});
+
+test('revize 05-1: Nový projekt během cvičné lekce nejdřív vrátí původní projekt (uloží se do prohlížeče)', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const h = window.__bim!;
+    const path = { kind: 'line', start: { x: 0, y: 0 }, end: { x: 3000, y: 0 } };
+    h.run('wall.create', { storeyId: h.storeyId(), typeId: h.typeId('Zdivo 300'), path });
+  });
+  await page.getByTestId('lessons-open').click();
+  await page.getByTestId('lesson-editing').click();
+  expect((await walls(page)).length).toBe(4);
+  await page.getByTestId('project-menu').click();
+  await page.getByTestId('project-new').click();
+  await expect.poll(async () => (await walls(page)).length).toBe(0);
+  await page.getByTestId('project-menu').click();
+  await expect(page.getByTestId('recent-item')).toHaveCount(1);
+});

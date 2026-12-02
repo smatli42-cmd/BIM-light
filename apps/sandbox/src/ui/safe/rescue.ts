@@ -4,12 +4,15 @@ import { safeFileName, serializeProject, versionedFileName } from '@bim-light/co
 import { browserPlatform } from '../../platform/browser.ts';
 import { clearUiStorage } from '../../platform/stored.ts';
 import type { Session } from '../../session/session.ts';
+import { endLesson } from '../../lessons/runner.ts';
 import { applyPanelSizes, applyWindowSplit } from '../panel-sizes.ts';
 import { LOOK_DEFAULT } from '../theme.ts';
 
 /** Stáhne aktuální model jako soubor projektu .bim (stejný formát jako ruční uložení). */
 export function downloadProject(s: Session) {
   try {
+    // Záchrana stahuje projekt uživatele, ne cvičný projekt lekce (revize 05-1).
+    endLesson(s);
     const name = versionedFileName(`${safeFileName(s.model.project.name)}_zachrana`, new Date());
     void browserPlatform
       .writeTextAtomic(name, serializeProject(s.model))

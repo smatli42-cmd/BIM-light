@@ -9,7 +9,7 @@ import {
 } from '@bim-light/core';
 import { openSession } from '../../app/boot.ts';
 import { browserArchive, browserProjectPlatform } from '../../platform/project-platform.ts';
-import { markSaved, projectState } from '../../session/project.ts';
+import { markSaved, ownModel, projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { leaveProject } from './leave.ts';
 
@@ -48,6 +48,12 @@ export async function openFile(s: Session) {
 }
 
 export async function saveFile(s: Session, as = false) {
+  // Cvičný projekt lekce se neukládá – jinak by přepsal soubor projektu uživatele (revize 05-1).
+  if (!ownModel(s))
+    return s.toast(
+      'Cvičný projekt lekce se neukládá. Ukonči lekci – vrátí se tvůj projekt a ten pak ulož.',
+      'bad',
+    );
   const st = projectState(s);
   const model = s.model;
   const r = await saveProjectFile(platform, archive, model, { ref: st.ref, as, sample: st.sample });

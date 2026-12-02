@@ -10,6 +10,8 @@ import {
 } from '@bim-light/core';
 import { zoomTo } from '../interaction/keyboard.ts';
 import type { Session } from '../session/session.ts';
+import { flushAutosave } from '../session/project.ts';
+import { browserArchive } from '../platform/project-platform.ts';
 import type { Lesson } from './types.ts';
 
 export interface RunningLesson {
@@ -55,6 +57,8 @@ export function startLesson(s: Session, lesson: Lesson) {
   s.selection.clear();
   const saved = lesson.practice ? s.editor.saveState() : null;
   if (lesson.practice) {
+    // Rozpracovaný projekt se před výměnou za cvičný uloží do prohlížeče (zavření záložky během lekce).
+    void flushAutosave(s, browserArchive);
     s.editor.load(practiceModel());
     zoomTo(s, false);
   }

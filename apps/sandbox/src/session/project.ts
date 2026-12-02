@@ -52,7 +52,7 @@ export function initProject(s: Session, init: ProjectInit = {}): ProjectState {
 export const projectState = (s: Session): ProjectState => states.get(s) ?? initProject(s);
 
 /** Model je projekt sezení (ne cvičný projekt lekce). */
-const ownModel = (s: Session) => s.model.project.id === projectState(s).key;
+export const ownModel = (s: Session) => s.model.project.id === projectState(s).key;
 
 /** Neuložené změny proti souboru (hvězdička v záhlaví, varování při zavření záložky). */
 export function isDirty(s: Session): boolean {
@@ -81,9 +81,11 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
   st.timer = undefined;
   if (!worthStoring(s)) return st.pending ?? Promise.resolve();
   const model = s.model;
+  // Stav „neuloženo“ patří k tomuto modelu: zjistí se hned, ne až při zápisu (mezitím může začít lekce).
+  const dirty = isDirty(s);
   const run = async () => {
     const r = await archive
-      .save({ model, kind: 'auto', dirty: isDirty(s), sample: st.sample, fileName: st.fileName })
+      .save({ model, kind: 'auto', dirty, sample: st.sample, fileName: st.fileName })
       .catch((e: unknown) => ({ ok: false as const, quota: false, error: String(e) }));
     if (r.ok) {
       st.autosaved = model;
