@@ -169,3 +169,28 @@
   padding: 0.4rem 0 0;
   margin: 0;
 }
+/* Náhled typu zábradlí (pohled): ocel tmavě, výplň tence, sklo průsvitně. */
+.rt-svg {
+  width: 100%;
+  max-width: 32rem;
+}
+.rt-floor {
+  stroke: var(--muted);
+  stroke-width: 10;
+}
+.rt-rail,
+.rt-post,
+.rt-bar,
+.rt-cable {
+  fill: var(--ink);
+}
+.rt-glass {
+  fill: color-mix(in srgb, var(--accent) 25%, transparent);
+  stroke: var(--accent);
+  stroke-width: 6;
+}
+.rt-panel {
+  fill: color-mix(in srgb, var(--muted) 40%, transparent);
+  stroke: var(--ink);
+  stroke-width: 6;
+}

@@ -65,3 +65,27 @@ test('katalog-schodiste 9b: scéna zabradli – tři zábradlí, lanka jednou tr
   const route = (await railings(page)).find((r) => r.segments.length === 2);
   expect(route?.segments.map((s) => s.kind)).toEqual(['stair', 'slab-edge']);
 });
+
+test('katalog-schodiste 32: Editor typů › Zábradlí – náhled, místo sloupku na stupni, nový typ z knihovny', async ({
+  page,
+}) => {
+  await open(page);
+  await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'stair.createPreset', {
+    storeyId,
+    shape: 'straight',
+    origin: { x: 0, y: 0 },
+    railings: 'left',
+  });
+  await page.getByTestId('tool-railing').click();
+  await page.getByTestId('railing-type-manager').click();
+  await expect(page.getByTestId('railing-type-editor')).toBeVisible();
+  await expect(page.getByTestId('railing-type-preview')).toBeVisible();
+  await page.getByTestId('railing-type-on-tread').last().selectOption('front');
+  const types = () => page.evaluate(() => Object.values(window.__bim!.model().railingTypes));
+  await expect.poll(async () => (await types()).some((t) => t.posts.onTread === 'front')).toBe(true);
+  const before = (await types()).length;
+  await page.getByTestId('railing-type-new').selectOption('sklo');
+  await expect.poll(async () => (await types()).length).toBe(before + 1);
+});

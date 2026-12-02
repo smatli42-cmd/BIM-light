@@ -30,8 +30,11 @@ import { RoofTypeList, RoofTypePreview } from './RoofTypes.tsx';
 import { WINDOWS_TAB, WindowTypesBody } from './WindowTypes.tsx';
 import { DORMERS_TAB, DormerTypesBody } from './DormerTypes.tsx';
 import { STAIRS_TAB, StairTypesBody } from './StairTypes.tsx';
+import { RAILINGS_TAB, RailingTypesBody } from './RailingTypes.tsx';
 
-type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | 'openings' | 'dormers' | 'stairs';
+type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | 'openings' | 'dormers' | 'stairs' | 'railings';
+type OwnKind = 'openings' | 'dormers' | 'stairs' | 'railings';
+const OWN: readonly Kind[] = ['openings', 'dormers', 'stairs', 'railings'];
 
 /** Druhy typů v okně; stěny, desky, střechy a trámy krovu (S4a), ostatní přibudou se svými prvky. */
 const KINDS: [string, string, boolean][] = [
@@ -42,6 +45,7 @@ const KINDS: [string, string, boolean][] = [
   ['openings', 'Okna a dveře', true],
   ['dormers', 'Vikýře', true],
   ['stairs', 'Schodiště', true],
+  ['railings', 'Zábradlí', true],
 ];
 
 export function openTypeEditor(s: Session, typeId?: string) {
@@ -97,6 +101,7 @@ function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'openings') return Object.keys(s.model.windowTypes)[0] ?? WINDOWS_TAB;
   if (kind === 'dormers') return Object.keys(s.model.dormerTypes)[0] ?? DORMERS_TAB;
   if (kind === 'stairs') return Object.keys(s.model.stairTypes)[0] ?? STAIRS_TAB;
+  if (kind === 'railings') return Object.keys(s.model.railingTypes)[0] ?? RAILINGS_TAB;
   if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
   if (kind === 'roofs') return roofDefaults(s).typeId || null;
   if (kind === 'walls')
@@ -167,8 +172,9 @@ function RoofBody({ s, type, pick }: { s: Session; type: RoofType; pick: Pick })
 }
 
 /** Záložky s vlastním tělem (okna a dveře, vikýře). */
-function OwnBody({ s, kind }: { s: Session; kind: 'openings' | 'dormers' | 'stairs' }) {
+function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
   if (kind === 'stairs') return <StairTypesBody s={s} />;
+  if (kind === 'railings') return <RailingTypesBody s={s} />;
   return kind === 'openings' ? <WindowTypesBody s={s} /> : <DormerTypesBody s={s} />;
 }
 
@@ -176,6 +182,7 @@ function kindOf(s: Session, id: string): Kind {
   if (id === WINDOWS_TAB || s.model.windowTypes[id]) return 'openings';
   if (id === DORMERS_TAB || s.model.dormerTypes[id]) return 'dormers';
   if (id === STAIRS_TAB || s.model.stairTypes[id]) return 'stairs';
+  if (id === RAILINGS_TAB || s.model.railingTypes[id]) return 'railings';
   return s.model.slabTypes[id]
     ? 'slabs'
     : s.model.beamTypes[id]
@@ -213,8 +220,8 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         }}
       >
         <Head s={s} kind={kind} />
-        {kind === 'openings' || kind === 'dormers' || kind === 'stairs' ? (
-          <OwnBody s={s} kind={kind} />
+        {OWN.includes(kind) ? (
+          <OwnBody s={s} kind={kind as OwnKind} />
         ) : beam ? (
           <BeamBody s={s} type={beam} />
         ) : roof ? (
