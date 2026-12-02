@@ -30,6 +30,7 @@ import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts'
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
 import { taperGrips, type TaperGrip } from './tools/select/taper-mode.ts';
 import { wallOutlineGrips } from './tools/select/outline-vertex-mode.ts';
+import { railingGripViews } from './tools/select/railing-ops.ts';
 
 export interface PermDimView {
   readonly id: Id;
@@ -54,7 +55,8 @@ export interface GripView {
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
-  readonly kind: 'slab' | 'hole' | 'roof' | 'beam' | 'dormer' | 'roomLeader' | 'wallOutline' | 'stair';
+  readonly kind:
+    'slab' | 'hole' | 'roof' | 'beam' | 'dormer' | 'roomLeader' | 'wallOutline' | 'stair' | 'railing';
   readonly id: Id;
   readonly index: number;
   /** Uzel obrysu, nebo kolečko uprostřed hrany (jen střecha – posun hrany). */
@@ -171,6 +173,8 @@ export function slabGripViews(s: Session): SlabGripView[] {
       end: 'vertex' as const,
       at: s.viewport.toScreen(q),
     }));
+  const rail = railingGripViews(s);
+  if (rail) return rail;
   const stair = s.selection.singleStair;
   // Schodiště (S2): úchopy = body zadané čáry (stair.update).
   if (stair)

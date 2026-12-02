@@ -1,12 +1,13 @@
 // Prohlížečové testy zábradlí S3 (katalog-schodiste 29–34, 2026-12-02): nástroj Zábradlí volně a na schodiště,
 // výběr klikem k madlu, info box s Kontrolou ČSN 74 3305, výška madla, Delete, Ctrl+Z, scéna zabradli.
 import { expect, test, type Page } from '@playwright/test';
-import { clickAt, open, run } from './helpers.ts';
+import { clickAt, dragPx, open, px, run } from './helpers.ts';
 
 interface RailRow {
   id: string;
   heightUsed: number;
   posts: number;
+  lengthPlan: number;
   segments: { kind: string; side?: string }[];
 }
 
@@ -88,4 +89,41 @@ test('katalog-schodiste 32: Editor typů › Zábradlí – náhled, místo slou
   const before = (await types()).length;
   await page.getByTestId('railing-type-new').selectOption('sklo');
   await expect.poll(async () => (await types()).length).toBe(before + 1);
+});
+
+test('katalog-schodiste 30: úchop konce zábradlí – tažení prodlouží trasu, přesah a profil v info boxu', async ({
+  page,
+}) => {
+  await open(page);
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id = ''] = await run(page, 'railing.create', {
+    storeyId,
+    segments: [
+      {
+        kind: 'free',
+        points: [
+          { x: 0, y: 0 },
+          { x: 2000, y: 0 },
+        ],
+      },
+    ],
+  });
+  await clickAt(page, 1000, 0);
+  await expect.poll(() => page.evaluate(() => window.__bim!.selection().railings)).toEqual([id]);
+  await dragPx(page, await px(page, 2000, 0), await px(page, 2500, 0));
+  await expect.poll(async () => (await railings(page))[0]?.lengthPlan).toBe(2500);
+  await page.getByTestId('railing-sel-ext-end').fill('200');
+  await page.getByTestId('railing-sel-ext-end').press('Enter');
+  await expect
+    .poll(() => page.evaluate((rid) => window.__bim!.model().railings[rid]?.extensionEnd, id))
+    .toBe(200);
+  await page.getByTestId('ib-type').click();
+  await page.getByTestId('railing-type-profile').selectOption('wood-rect');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.values(window.__bim!.model().railingTypes).some((t) => t.topRail.profile === 'wood-rect'),
+      ),
+    )
+    .toBe(true);
 });

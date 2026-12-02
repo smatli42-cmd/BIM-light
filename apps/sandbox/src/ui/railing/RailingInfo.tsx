@@ -59,6 +59,43 @@ export function NewRailingInfo({ s }: { s: Session }) {
 
 const HOSTS: Record<string, string> = { stair: 'schodiště', 'slab-edge': 'hrana desky', free: 'volně' };
 
+/** Přesah madla na začátku / konci (prázdné = z typu) a prodloužení konců trasy (úchopy, číslo). */
+function RailingEndsSection({ r, set }: { r: Railing; set: (k: string, v: unknown) => void }) {
+  return (
+    <Section
+      title="Madlo a konce"
+      info="Přesah madla prázdný = z typu (jen na konci na rameni schodiště). Konce trasy prodloužíš / zkrátíš tažením modrých úchopů na koncích, nebo číslem (mm po trase)."
+    >
+      <OptNum
+        label="Přesah madla na začátku"
+        testid="railing-sel-ext-start"
+        value={r.extensionStart}
+        placeholder="z typu"
+        on={(v) => set('extensionStart', v)}
+      />
+      <OptNum
+        label="Přesah madla na konci"
+        testid="railing-sel-ext-end"
+        value={r.extensionEnd}
+        placeholder="z typu"
+        on={(v) => set('extensionEnd', v)}
+      />
+      <Num
+        label="Prodloužení začátku"
+        testid="railing-sel-extend-start"
+        value={r.extendStart}
+        on={(v) => set('extendStart', v)}
+      />
+      <Num
+        label="Prodloužení konce"
+        testid="railing-sel-extend-end"
+        value={r.extendEnd}
+        on={(v) => set('extendEnd', v)}
+      />
+    </Section>
+  );
+}
+
 /** Instance: výška madla (prázdné = podle normy), odsazení osy, spodek volné trasy, Smazat. */
 function RailingInstance(props: { s: Session; railings: readonly Railing[]; r: Railing; required: string }) {
   const { s, r } = props;
@@ -86,6 +123,7 @@ function RailingInstance(props: { s: Session; railings: readonly Railing[]; r: R
           on={(v) => set('baseOffset', v)}
         />
       </Section>
+      <RailingEndsSection r={r} set={set} />
       <button
         data-testid="railing-delete"
         onClick={() => s.run('railing.delete', { railingIds: props.railings.map((x) => x.id) })}

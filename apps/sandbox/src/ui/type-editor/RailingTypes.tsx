@@ -62,7 +62,7 @@ export function RailingTypePreview({ t }: { t: RailingType }) {
     { x: 0, y: 0, z: 0 },
     { x: W, y: 0, z: 0 },
   ];
-  const parts = railingParts(path, H, { ...t, extension: 0 }, [false, false]);
+  const parts = railingParts(path, H, t, [0, 0]);
   const pad = 100;
   const glass = parts.panels.map((p, i) => (
     <polygon
