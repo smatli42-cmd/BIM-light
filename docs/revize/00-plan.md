@@ -95,7 +95,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 
 ### 6. Dotazy, AI scénáře, ukázky, IFC
 
-- [ ] 41 `dotazy-1` – `queries`, první polovina podle abecedy (28)
+- [x] 41 `dotazy-1` – `queries`, první polovina podle abecedy (28)
 - [ ] 42 `dotazy-2` – `queries`, druhá polovina (28)
 - [ ] 43 `ai-1` – `ai`, první polovina (32)
 - [ ] 44 `ai-2` – `ai`, druhá polovina, `help`, `testing`, `index.ts` (39)
