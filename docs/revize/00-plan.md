@@ -91,7 +91,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 37 `srafy-geometrie` – `hatch`, `geometry` (31)
 - [x] 38 `prichytavani-kresba` – `snap`, `region`, `drafting`, `commands/draft` (35)
 - [x] 39 `elektro` – `electro`, `commands/electro` (37)
-- [ ] 40 `vykazy` – `schedule`, `commands/schedule` (27)
+- [x] 40 `vykazy` – `schedule`, `commands/schedule` (27)
 
 ### 6. Dotazy, AI scénáře, ukázky, IFC
 
