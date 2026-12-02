@@ -47,7 +47,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 05 `sandbox-start-ukladani` – `sandbox/app`, `main.tsx`, `ui/project`, `ui/guard`, `ui/safe` (15)
 - [x] 06 `prikazy-projekt-upravy` – `commands/project`, `commands/edit`, `trim`, `check`, `rules` (23)
 - [x] 07 `presun-kopie-vyber` – `transform`, `selection` (28)
-- [ ] 08 `skupiny` – `group`, `commands/group` (30)
+- [x] 08 `skupiny` – `group`, `commands/group` (30)
 
 ### 2. Stěny, napojení, otvory
 
