@@ -3,6 +3,7 @@
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
 import { NewDormerInfo, SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
 import { NewStairInfo, SelectedStairInfo } from '../stair/StairInfo.tsx';
+import { NewRailingInfo, SelectedRailingInfo } from '../railing/RailingInfo.tsx';
 import { findSlab, findWall, type Slab, type Wall } from '@bim-light/core';
 import { WALL_TOOLS } from '../../interaction/tools/wall-method.ts';
 import type { ToolId } from '../../interaction/types.ts';
@@ -37,6 +38,7 @@ function Selection({ s }: { s: Session }) {
   const slabs = s.selection.slabs.map((id) => findSlab(s.model, id)).filter((x): x is Slab => !!x);
   const dims = s.selection.dims.length;
   const stairs = s.selection.stairs.flatMap((id) => s.model.stairs[id] ?? []);
+  const railings = s.selection.railings.flatMap((id) => s.model.railings[id] ?? []);
   return (
     <>
       <SelectedGroupsInfo s={s} />
@@ -51,6 +53,9 @@ function Selection({ s }: { s: Session }) {
       <SelectedRoofsInfo s={s} />
       <SelectedBeamsInfo s={s} />
       {stairs.length > 0 && <SelectedStairInfo key={stairs.map((x) => x.id).join()} s={s} stairs={stairs} />}
+      {railings.length > 0 && (
+        <SelectedRailingInfo key={railings.map((x) => x.id).join()} s={s} railings={railings} />
+      )}
       <DraftSelection s={s} />
       {slabs.length > 0 && <SelectedSlabsInfo key={slabs.map((x) => x.id).join()} s={s} slabs={slabs} />}
       {dims > 0 && (
@@ -76,6 +81,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'roof',
   'dormer',
   'stair',
+  'railing',
   'beam',
   'room',
   'section',
@@ -101,6 +107,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'roof') return <NewRoofInfo s={s} />;
   if (id === 'dormer') return <NewDormerInfo s={s} />;
   if (id === 'stair') return <NewStairInfo s={s} />;
+  if (id === 'railing') return <NewRailingInfo s={s} />;
   if (id === 'beam') return <NewBeamInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;

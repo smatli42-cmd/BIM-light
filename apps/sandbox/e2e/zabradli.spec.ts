@@ -1,0 +1,67 @@
+// Prohlížečové testy zábradlí S3 (katalog-schodiste 29–34, 2026-12-02): nástroj Zábradlí volně a na schodiště,
+// výběr klikem k madlu, info box s Kontrolou ČSN 74 3305, výška madla, Delete, Ctrl+Z, scéna zabradli.
+import { expect, test, type Page } from '@playwright/test';
+import { clickAt, open, run } from './helpers.ts';
+
+interface RailRow {
+  id: string;
+  heightUsed: number;
+  posts: number;
+  segments: { kind: string; side?: string }[];
+}
+
+const railings = (page: Page) =>
+  page.evaluate(() => window.__bim!.query('railing.list', {})) as Promise<RailRow[]>;
+
+test('katalog-schodiste 30: nástroj Zábradlí volně – kliky body, Enter; výběr, výška madla, Delete, Ctrl+Z', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('tool-railing').click();
+  await expect(page.getByTestId('railing-method')).toBeVisible();
+  await clickAt(page, 0, 0);
+  await clickAt(page, 3000, 0);
+  await clickAt(page, 3000, 2000);
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await railings(page)).length).toBe(1);
+  const [r] = await railings(page);
+  expect(r?.heightUsed).toBe(900);
+  expect(r?.posts).toBeGreaterThanOrEqual(5);
+  await page.keyboard.press('Escape');
+  await clickAt(page, 1500, 0);
+  await expect.poll(() => page.evaluate(() => window.__bim!.selection().railings)).toEqual([r?.id]);
+  await expect(page.getByTestId('infobox-title')).toHaveText('Zábradlí');
+  await expect(page.getByTestId('railing-check-height')).toContainText('Výška madla');
+  await page.getByTestId('railing-sel-height').fill('1100');
+  await page.getByTestId('railing-sel-height').press('Enter');
+  await expect.poll(async () => (await railings(page))[0]?.heightUsed).toBe(1100);
+  await page.getByTestId('railing-delete').click();
+  await expect.poll(async () => (await railings(page)).length).toBe(0);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await railings(page)).length).toBe(1);
+});
+
+test('katalog-schodiste 30: nástroj Zábradlí na schodiště – klik u strany přidá zábradlí na tu stranu', async ({
+  page,
+}) => {
+  await open(page);
+  await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'stair.createPreset', { storeyId, shape: 'straight', origin: { x: 0, y: 0 }, width: 1000 });
+  await page.getByTestId('tool-railing').click();
+  await page.getByTestId('railing-method-stair').click();
+  // Rameno podél +x, levá strana = +y.
+  await clickAt(page, 1200, 400);
+  await expect.poll(async () => (await railings(page)).length).toBe(1);
+  const [r] = await railings(page);
+  expect(r?.segments).toEqual([expect.objectContaining({ kind: 'stair', side: 'left' })]);
+});
+
+test('katalog-schodiste 9b: scéna zabradli – tři zábradlí, lanka jednou trasou, typ v info boxu', async ({
+  page,
+}) => {
+  await page.goto('./?ukazka=zabradli');
+  await expect.poll(async () => (await railings(page)).length).toBe(3);
+  const route = (await railings(page)).find((r) => r.segments.length === 2);
+  expect(route?.segments.map((s) => s.kind)).toEqual(['stair', 'slab-edge']);
+});

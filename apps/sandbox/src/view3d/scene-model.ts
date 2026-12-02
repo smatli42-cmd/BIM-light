@@ -32,6 +32,7 @@ import { slabSolids } from './slab-solids.ts';
 import { roofSolids3d } from './roof-solids.ts';
 import { beamSolids3d } from './beam-solids.ts';
 import { shownStairs, stairSolids3d } from './stair-solids.ts';
+import { railingSolids3d, shownRailings } from './railing-solids.ts';
 import { wallSolids, type Solid } from './solids.ts';
 import { fillSolids3d } from './fill-solids-3d.ts';
 import { lookOf, withLook } from './surface.ts';
@@ -121,11 +122,19 @@ export function modelSolids(
       .filter((s) => (!only || only.has(s.id)) && (!storeys || storeys.has(s.storeyId)))
       .flatMap((s) => stairSolids3d(model, s)),
   ];
+  // Zábradlí (S3) stojí na stupních – překryvy se u něj neřeší (jako okna).
+  const rails = shownRailings(model, view)
+    .filter((r) => (!only || only.has(r.id)) && (!storeys || storeys.has(r.storeyId)))
+    .flatMap((r) => railingSolids3d(model, r));
   // Uložení stropu řeší jádro (junction/slab-wall.ts, priorita materiálů); zbylé překryvy (pojistka proti
   // prolínání ploch): stěna má přednost, deska se v ní vyřízne.
   // Okna a dveře leží v otvoru (ne ve stěně) – překryvy se u nich neřeší.
   const fills = shown.walls.filter(want).flatMap((w) => fillSolids3d(shown.model, view, w));
-  return [...resolveOverlaps(all, (id) => (model.elements[id]?.category === 'wall' ? 2 : 1)), ...fills];
+  return [
+    ...resolveOverlaps(all, (id) => (model.elements[id]?.category === 'wall' ? 2 : 1)),
+    ...fills,
+    ...rails,
+  ];
 }
 
 /** Prvky pro „Zobrazit výběr ve 3D“: vybrané stěny a desky a hostitelé vybraných otvorů (i v deskách). */

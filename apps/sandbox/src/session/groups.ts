@@ -32,6 +32,7 @@ export function selectedIds(s: Session): Id[] {
     ...x.roofs,
     ...x.beams,
     ...x.stairs,
+    ...x.railings,
     ...x.openings,
     ...x.slabOpenings,
     ...x.rooms,
@@ -56,6 +57,7 @@ export function selectIds(s: Session, ids: readonly Id[]) {
     k.beam,
     [],
     k.stair,
+    ids.filter((id) => !!s.model.railings[id]),
   );
 }
 

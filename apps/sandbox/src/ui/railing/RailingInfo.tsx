@@ -1,0 +1,136 @@
+// Zábradlí v info boxu (katalog-schodiste S3, Ardit info box Zábradlí): u nástroje výchozí nastavení nových
+// prvků (metoda, typ, výška, odsazení), u vybraného zábradlí Instance / Typ s Kontrolou ČSN 74 3305, délkou
+// a počtem sloupků. Hodnoty jdou do příkazů railing.update / railingType.update (Undo).
+import { railingChecks, railingGeometry, type Railing } from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import { railingDefaults } from '../../session/railing-defaults.ts';
+import type { Session } from '../../session/session.ts';
+import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
+import { Num, OptNum, Seg } from '../stair/StairFields.tsx';
+import { RailingChecks, RailingTypeHeader, RailingTypeSections } from './RailingFields.tsx';
+
+const METHODS = [
+  ['free', 'Volně'],
+  ['stair', 'Na schodiště'],
+  ['slab', 'Po hraně desky'],
+] as const;
+
+/** Nástroj Zábradlí: výchozí nastavení nových zábradlí. */
+export function NewRailingInfo({ s }: { s: Session }) {
+  const d = railingDefaults(s);
+  const set = (k: string, v: unknown) => {
+    Object.assign(d, { [k]: v });
+    s.changed();
+  };
+  const t = s.model.railingTypes[d.typeId] ?? Object.values(s.model.railingTypes)[0];
+  return (
+    <div data-testid="railing-new">
+      <Section title="Trasa" testid="railing-method-section">
+        <Seg testid="railing-method" value={d.method} items={METHODS} on={(v) => set('method', v)} />
+      </Section>
+      <Section title="Výška a poloha">
+        <OptNum
+          label="Výška madla (prázdné = podle ČSN 74 3305)"
+          testid="railing-new-height"
+          value={d.height}
+          placeholder="podle normy"
+          on={(v) => set('height', v)}
+        />
+        <Num
+          label="Odsazení osy od okraje"
+          testid="railing-new-offset"
+          value={d.offset}
+          on={(v) => set('offset', v)}
+        />
+        <Num
+          label="Spodek volné trasy"
+          testid="railing-new-base"
+          value={d.baseOffset}
+          on={(v) => set('baseOffset', v)}
+        />
+      </Section>
+      <Section title="Typ zábradlí">
+        <RailingTypeHeader s={s} t={t} pick={(id) => set('typeId', id)} />
+      </Section>
+      <RailingTypeSections s={s} t={t} />
+    </div>
+  );
+}
+
+const HOSTS: Record<string, string> = { stair: 'schodiště', 'slab-edge': 'hrana desky', free: 'volně' };
+
+/** Instance: výška madla (prázdné = podle normy), odsazení osy, spodek volné trasy, Smazat. */
+function RailingInstance(props: { s: Session; railings: readonly Railing[]; r: Railing; required: string }) {
+  const { s, r } = props;
+  const set = (k: string, v: unknown) => s.run('railing.update', { railingId: r.id, [k]: v });
+  return (
+    <>
+      <Section title="Výška a poloha">
+        <OptNum
+          label="Výška madla (prázdné = podle ČSN 74 3305)"
+          testid="railing-sel-height"
+          value={r.height}
+          placeholder={props.required}
+          on={(v) => set('height', v)}
+        />
+        <Num
+          label="Odsazení osy od okraje"
+          testid="railing-sel-offset"
+          value={r.offset}
+          on={(v) => set('offset', v)}
+        />
+        <Num
+          label="Spodek volné trasy"
+          testid="railing-sel-base"
+          value={r.baseOffset}
+          on={(v) => set('baseOffset', v)}
+        />
+      </Section>
+      <button
+        data-testid="railing-delete"
+        onClick={() => s.run('railing.delete', { railingIds: props.railings.map((x) => x.id) })}
+      >
+        Smazat <kbd>Del</kbd>
+      </button>
+    </>
+  );
+}
+
+/** Vybraná zábradlí (první z výběru): Instance / Typ. */
+export function SelectedRailingInfo({ s, railings }: { s: Session; railings: readonly Railing[] }) {
+  const [tab, setTab] = useState<'instance' | 'type'>('instance');
+  const r = railings[0];
+  if (!r) return null;
+  const g = railingGeometry(s.model, r);
+  const ok = typeof g !== 'string';
+  const t = s.model.railingTypes[r.typeId];
+  const info = ok ? (
+    <p data-testid="railing-summary">
+      Délka {Math.round(g.lengths.real)} mm · sloupků {t?.posts.width ? g.parts.posts.length : 0} · trasa:{' '}
+      {r.segments.map((x) => HOSTS[x.kind]).join(' → ')}
+    </p>
+  ) : (
+    <p class="warn">{g}</p>
+  );
+  return (
+    <div data-testid="railing-selected">
+      <h2>Zábradlí{railings.length > 1 ? ` (${railings.length})` : ''}</h2>
+      <InstanceTypeTabs value={tab} onPick={setTab} />
+      <RailingChecks checks={ok ? railingChecks(g) : null} extra={info} />
+      {tab === 'instance' ? (
+        <RailingInstance s={s} railings={railings} r={r} required={ok ? String(g.requiredHeight) : ''} />
+      ) : (
+        <>
+          <Section title="Typ zábradlí (IfcRailingType)">
+            <RailingTypeHeader
+              s={s}
+              t={t}
+              pick={(id) => s.run('railing.update', { railingId: r.id, typeId: id })}
+            />
+          </Section>
+          <RailingTypeSections s={s} t={t} />
+        </>
+      )}
+    </div>
+  );
+}

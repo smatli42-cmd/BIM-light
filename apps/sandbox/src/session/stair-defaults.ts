@@ -38,7 +38,8 @@ export function stairDefaults(s: Session): StairDefaults {
       width: 1000,
       baseOffset: 0,
       height: null,
-      railings: 'none',
+      // Revit: zábradlí po nakreslení na obou stranách (Rozhodl Code S3).
+      railings: 'both',
     };
     states.set(s, d);
   }

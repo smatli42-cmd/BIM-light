@@ -10,8 +10,10 @@ const storeysIn3d = async (page: Page) => {
   return new Set(
     ids.map(
       (id) =>
-        m.storeys[((m.elements[id] ?? m.openings[id] ?? m.stairs[id]) as { storeyId: string }).storeyId]!
-          .name,
+        m.storeys[
+          ((m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id]) as { storeyId: string })
+            .storeyId
+        ]!.name,
     ),
   );
 };
@@ -75,7 +77,10 @@ test('koncepce-rozhrani / G 10: 3D pohled je uložený – vlastní fáze, nový
     const m = await model(page);
     const ids = await page.evaluate(() => window.__bim3d?.elements() ?? []);
     return new Set(
-      ids.map((id) => ((m.elements[id] ?? m.openings[id] ?? m.stairs[id]) as { status: string }).status),
+      ids.map(
+        (id) =>
+          ((m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id]) as { status: string }).status,
+      ),
     );
   };
   // Fáze 3D pohledu: Bourací práce skryje nové prvky jen ve 3D, půdorys se nemění.

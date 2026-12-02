@@ -107,7 +107,7 @@ export class SelectTool implements Tool {
   /** Razítko, otvor v desce, místnost, deska (až po stěnách): Shift přidá, klik vybere, tažení posune. */
   private pressSlab(p: PointerInfo): boolean {
     const hit = outlineUnder(this.s, p);
-    const room = stampUnder(this.s, p) ?? (hit?.kind === 'hole' ? null : roomUnder(this.s, p));
+    const room = stampUnder(this.s, p) ?? (hit?.kind.match(/hole|railing/) ? null : roomUnder(this.s, p));
     if (room) return ((this.mode = pressRoom(this.s, room, p)), true);
     if (!hit) return false;
     pickOutline(this.s, hit.kind, hit.id, p.shift);

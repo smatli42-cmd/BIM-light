@@ -12,6 +12,7 @@ export function moveSelectionParams(sel: Selection, model: Model): SelectionIds 
     roofIds: sel.roofs,
     beamIds: sel.beams,
     stairIds: sel.stairs,
+    railingIds: sel.railings,
     slabOpeningIds: sel.slabOpenings,
     roomIds: sel.rooms,
     dimensionIds: sel.dims,

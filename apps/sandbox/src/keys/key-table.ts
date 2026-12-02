@@ -48,6 +48,7 @@ const TOOLS: readonly KeyEntry[] = [
   tool('H', 'roof', 'Střecha', 'roof.create'),
   tool('J', 'beam', 'Trám', 'beam.create'),
   tool('Shift+S', 'stair', 'Schodiště', 'stair.create'),
+  tool('Shift+R', 'railing', 'Zábradlí', 'railing.create'),
   tool('N', 'room', 'Místnost', 'room.create'),
   tool('D', 'dimension', 'Kóta', 'dimension.create'),
   tool('U', 'angle', 'Úhlová kóta'),

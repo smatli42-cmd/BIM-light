@@ -33,7 +33,7 @@ function toolChecks(s: Session) {
   const m = s.editor.preview('stair.createPreset', { ...p, shape: 'straight' });
   const st = m ? allStairs(m).find((x) => !s.model.stairs[x.id]) : undefined;
   const r = m ? checksOf(m, st) : { checks: null, label: '' };
-  return { ...r, checks: r.checks?.filter((c) => c.key !== 'headroom' && c.key !== 'fit') ?? null };
+  return { ...r, checks: r.checks?.filter((c) => !['headroom', 'fit', 'railing'].includes(c.key)) ?? null };
 }
 
 const METHODS = [

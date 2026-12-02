@@ -38,7 +38,12 @@ describe('3D náhled / rozsah podlaží (Filter and Cut Elements in 3D v Archica
     const m = buildSample(findSample('dum')!, sequentialIds());
     const v = Object.values(m.views)[0]!;
     const storeyOf = (s: Solid) =>
-      (m.elements[s.elementId] ?? m.openings[s.elementId] ?? m.stairs[s.elementId]!).storeyId;
+      (
+        m.elements[s.elementId] ??
+        m.openings[s.elementId] ??
+        m.stairs[s.elementId] ??
+        m.railings[s.elementId]!
+      ).storeyId;
     const all = new Set(modelSolids(m, v, null, null).map(storeyOf));
     expect(all.size).toBe(2);
     const first = [...all][0]!;

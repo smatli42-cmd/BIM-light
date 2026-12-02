@@ -8,6 +8,7 @@ import {
   roundTo,
   slabOpeningsAt,
   slabsAt,
+  railingsAt,
   stairsAt,
   sub,
   type Id,
@@ -20,9 +21,10 @@ import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { pickRoofEdge } from './roof-edge.ts';
+import { RAILING_OPS } from './railing-ops.ts';
 
 /** Deska, otvor v desce, nebo střecha (obrys v půdorysu). */
-export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair';
+export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair' | 'railing';
 
 /** Co se s deskou a otvorem dělá jinak: výběr, příkazy posunu a bodu obrysu, obrys. */
 const OPS = {
@@ -85,6 +87,7 @@ const OPS = {
     },
     outline: (m: Model, id: Id) => m.stairs[id]?.points ?? [],
   },
+  railing: RAILING_OPS,
 } as const;
 
 /** Střecha pod kurzorem: `lines` = jen klik na hranu střechy (okap, hřeben…), jinak i do plochy. */
@@ -97,6 +100,8 @@ export function roofUnder(s: Session, p: PointerInfo, lines: boolean): Id | null
 export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; id: Id } | null {
   if (s.screen.isolate || !s.filter.slabs) return null;
   const tol = s.viewport.px(2);
+  const railing = railingsAt(s.model, s.view, p.world, s.viewport.px(3))[0];
+  if (railing) return { kind: 'railing', id: railing };
   const stair = stairsAt(s.model, s.view, p.world)[0];
   if (stair) return { kind: 'stair', id: stair };
   const hole = slabOpeningsAt(s.model, s.view, p.world, tol)[0];

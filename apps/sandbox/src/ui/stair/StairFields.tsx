@@ -181,7 +181,10 @@ export function InstanceSections(props: {
           on={(x) => set('height', x)}
         />
       </Section>
-      <Section title="Zábradlí" info="Zábradlí se vytvoří až s etapou S3 – teď se volba jen uloží.">
+      <Section
+        title="Zábradlí"
+        info="Při vytvoření schodiště se přidá zábradlí na zvolenou stranu (jde za schodištěm). U hotového schodiště volba jen uloží; zábradlí přidá nástroj Zábradlí › Na schodiště."
+      >
         <Pick
           label="Zábradlí po nakreslení"
           testid={`${tid}-railings`}
