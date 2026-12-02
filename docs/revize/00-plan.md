@@ -123,7 +123,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 63 `ui-drobne-1` – `ui/beam-schema`, `bottom`, `content`, `dimension-settings`, `dormer`, `find` (32)
 - [x] 64 `ui-drobne-2` – `ui/help`, `icons`, `layout`, `lessons`, `priorities` (30)
 - [x] 65 `ui-drobne-3` – `ui/railing`, `roof-frame`, `samples`, `schedule`, `stair`, `storeys` (21)
-- [ ] 66 `styly-css` – `sandbox/styles` (28)
+- [x] 66 `styly-css` – `sandbox/styles` (28)
 
 ### 8. Testy v prohlížeči a nástroje
 
