@@ -79,7 +79,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 
 ### 5. Kóty, řezy, pohledy, styly
 
-- [ ] 28 `koty` – `dimension` (34)
+- [x] 28 `koty` – `dimension` (34)
 - [ ] 29 `koty-prikazy` – `commands/dimension`, `section-dim`, `commands/section-dim` (16)
 - [ ] 30 `vyskove-koty` – `level-dim`, `commands/level-dim` (28)
 - [ ] 31 `rezy-1` – `section`, soubory `annotations` až `levels` (22)
