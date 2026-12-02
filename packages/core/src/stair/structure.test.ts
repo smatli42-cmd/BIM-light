@@ -143,3 +143,14 @@ describe(`${K} 24: konstrukce v půdorysu`, () => {
     expect(structureLines(g2, s.width, null).every((l) => l.hidden)).toBe(true);
   });
 });
+
+describe(`${K}: scéna schodiste-konstrukce`, () => {
+  it(`${K}: čtyři schodiště, každé jiná konstrukce, konzolové vetknuté do stěny`, async () => {
+    const { buildSample, findSample } = await import('../samples/index.ts');
+    const { sequentialIds } = await import('../ids/index.ts');
+    const m = buildSample(findSample('schodiste-konstrukce')!, sequentialIds());
+    const kinds = allStairs(m).map((s) => m.stairTypes[s.typeId]?.structure);
+    expect(kinds).toEqual(['slab', 'carriage', 'cantilever', 'stringers']);
+    expect(allStairs(m)[2]?.wallId).not.toBeNull();
+  });
+});

@@ -5,6 +5,21 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### Konstrukce schodiště – čtyři typy, přepnutí typu, Kontrola ČSN dolů (připomínka uživatele 2026-12-02) – `?ukazka=schodiste-konstrukce`
+
+- **Chyba „přepínám typy a nic se neděje“**: 3D, řez ani půdorys konstrukci typu nebraly (vše monolit) a projekt
+  měl jeden typ. Test napřed (`stair/structure.test.ts`), oprava: tělesa podle konstrukce.
+- **Čtyři konstrukce** (`structure`: slab / carriage / cantilever / stringers) jako typy knihovny – s prvním
+  schodištěm se zkopírují všechny (`STAIR_TYPE_LIBRARY`, `stairType.create { from }`); název typu
+  „Monolitické 170/290“; konzolové s vazbou na stěnu `stair.wallId` (sama se naváže, kontrola `wall`,
+  `stair/wall.ts`); migrace 72 → 73.
+- Kresba: 3D a řez po dílech a materiálech (`stair/solids-assembled.ts`, nášlapy, podstupnice, schodnice pod
+  stupni rovné / zubové, boční schodnice, podesta rámem); půdorys – boční schodnice plně, schodnice pod stupni
+  skrytou čarou (`stair/plan-structure.ts`); IFC `IfcStair` (PredefinedType z tvaru) + `IfcStairFlight`, `IfcSlab`
+  LANDING, `IfcMember` STRINGER, `IfcStairType`, Pset_StairCommon, vazba na zábradlí `IfcRelConnectsElements`.
+- Info box: *Typ a konstrukce* nahoře v Instanci (výběr typu, stěna konzolového), sekce Nášlapy / Schodnice /
+  Podesta v typu, Nový typ z knihovny; **Kontrola ČSN na konci**. Editor typů › Schodiště › Nový typ z knihovny.
+
 ### Zábradlí – připomínky uživatele 2026-12-02 (6 bodů) – `?ukazka=zabradli-upravy`
 
 1. **Úchopy konců**: `railing.setEnd` (bod → prodloužení / zkrácení po trase), `extendStart / extendEnd`
@@ -205,6 +220,20 @@ Další rozhodnutí S1:
 44. Profil = tvar + typické rozměry + materiál z knihovny (ocel / dřevo); oválné a kulaté jako osmiúhelník ve 3D,
     sloupek trubka v půdorysu kruhem. Šířka sloupku = podél trasy, výška = napříč.
 45. Vršek svislého sloupku a prutu je rovina rovnoběžná s madlem (sklon spodku trasy v místě sloupku).
+
+46. Čtyři konstrukce podle Revitu: Monolithic (slab), Assembled s Carriage (schodnice pod stupni) a se
+    Stringer (boční schodnice), konzolové jako Assembled bez podpor s vazbou na stěnu (Archicad „konzolová
+    konstrukce“). Dosavadní „desky stupňů na schodnicích“ se středovou schodnicí = schodnicové (migrace).
+47. Knihovna: monolit ŽB 150; schodnicové ocel 15 × 200 zubová středová, dřevěné nášlapy 50 / přesah 30, podesta
+    rámem; konzolové dřevěné nášlapy 60; boční schodnice ocel 12 × 300, dřevěné nášlapy 40, podesta rámem.
+    Nášlap s tloušťkou 0 má u skládaných konstrukcí 40 mm, podstupnice 20 mm, rám podesty 150 mm.
+48. Konzolové: stěna se naváže sama, je-li její líc do 300 mm od okraje prvního ramene; vazba je uložená
+    (základ 24), kontrola hlásí chybějící nebo vzdálenou stěnu. Stupně do stěny ve 3D nezasahují (otvory pro
+    vetknutí ve zdi až s detaily).
+49. Cíl uživatele (katalog 9b) = typ s bočními schodnicemi; středová zubová schodnice z vizualizace je typ
+    schodnicový. Sloupek pod podestou a patka (S5a) zbývají.
+50. IFC: tvar do L = QUARTER_TURN_STAIR, U = HALF_TURN_STAIR, rovné s mezipodestou = TWO_STRAIGHT_RUN_STAIR;
+    konstrukce v ObjectType / ElementType (IFC 4 nemá výčet konstrukce).
 
 ## Otevřené
 

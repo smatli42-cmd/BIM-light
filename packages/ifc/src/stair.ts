@@ -28,8 +28,9 @@ type Storey = { placement: Raw; elevation: number };
 /** PredefinedType IfcStair z tvaru ramen (IFC 4 IfcStairTypeEnum). */
 export function stairPredefined(g: StairGeometry): string {
   const runs = g.layout.runs;
-  if (runs.length <= 1) return 'STRAIGHT_RUN_STAIR';
-  const [a, b] = [runs[0]!.dir, runs[runs.length - 1]!.dir];
+  const [first, last] = [runs[0], runs[runs.length - 1]];
+  if (runs.length <= 1 || !first || !last) return 'STRAIGHT_RUN_STAIR';
+  const [a, b] = [first.dir, last.dir];
   const dot = a.x * b.x + a.y * b.y;
   if (runs.length === 2 && dot > 0.99) return 'TWO_STRAIGHT_RUN_STAIR';
   if (runs.length === 2 && Math.abs(dot) < 0.01) return 'QUARTER_TURN_STAIR';

@@ -22,10 +22,28 @@ ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z po
 
 ## Výpočet stupňů
 
-Typ schodiště se jmenuje podle stupně, např. **Schodiště 170/290**: *max. výška stupně* 170 a *min. hloubka
+Typ schodiště se jmenuje podle konstrukce a stupně, např. **Monolitické 170/290**: *max. výška stupně* 170 a *min. hloubka
 stupně* 290 mm. Počet stupňů je nejmenší, při kterém výška stupně h = výška schodiště / počet nepřesáhne 170.
 Výška stupně se nezaokrouhluje, šířka stupně je **b = 630 − 2h** dolů na celé milimetry (ne méně než min.
 hloubka). Popis ramene je ve tvaru **18 × 166,7/296** (počet × výška / šířka).
+
+## Konstrukce (typy)
+
+S prvním schodištěm jsou v projektu **čtyři typy** – vybereš je v info boxu (*Instance › Typ a konstrukce*) a
+změna se hned projeví ve 3D, řezu i půdorysu:
+
+- **Monolitické** – celistvá železobetonová deska ramene se stupni;
+- **Trámové (schodnicové)** – nášlapy nesené jednou středovou nebo dvěma schodnicemi pod stupni (rovnými nebo
+  zubovými); v půdorysu se schodnice kreslí skrytou čarou;
+- **Konzolové** – stupně vetknuté do stěny bez spodní podpory; stěna u okraje ramene se naváže sama (jde
+  změnit v info boxu), kontrola hlásí, když stěna chybí;
+- **S bočními schodnicemi** – nášlapy uložené mezi dvěma bočními schodnicemi (ocelové venkovní schodiště).
+
+U typu nastavíš **nášlapy** (otevřené, tloušťka, přesah, materiál – třeba dřevo na oceli), **schodnice**
+(počet, tvar, tloušťka a výška plechu, materiál) a **podestu** (deska / rám s pochozí vrstvou). Další typ
+přidáš v *Editoru typů › Schodiště › Nový typ z knihovny*. Do IFC jde schodiště jako **IfcStair** s rameny
+(IfcStairFlight), podestami (IfcSlab LANDING) a schodnicemi (IfcMember STRINGER). Ukázka:
+[konstrukce schodiště](ukazka:schodiste-konstrukce).
 
 ## Tvary
 
@@ -65,7 +83,7 @@ upravíš ručně, otvor se **zamkne** a program ho dál nemění – jen kontro
 ## Výběr a úpravy
 
 Klik do nášlapu nebo podesty schodiště vybere (v půdorysu, v řezu i ve 3D; Tab přepíná prvky pod kurzorem).
-Info box ukáže **Instance / Typ** s Kontrolou ČSN. Modré **úchopy** na bodech čáry mění tvar (stupně se
+Info box ukáže **Instance / Typ**; sekce **Kontrola ČSN** je na konci. Modré **úchopy** na bodech čáry mění tvar (stupně se
 přepočítají), tažení schodiště ho posune. Přesunout, Kopírovat, Otočit a Zrcadlit fungují jako u ostatních
 prvků; otvor ve stropě jde se schodištěm. *Delete* schodiště smaže i s jeho otvorem a zábradlím.
 

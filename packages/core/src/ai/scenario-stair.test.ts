@@ -155,3 +155,36 @@ describe(`AI scénář: ${P} / cílový vzor uživatele`, () => {
     expect(t?.landing).toBe('frame');
   });
 });
+
+describe(`AI scénář: ${P} / konstrukce schodiště (připomínka uživatele 2026-12-02)`, () => {
+  it(`${P} / přepnutí typu na boční schodnice a konzolové se stěnou – stair.list ukáže konstrukci a kontrolu stěny`, () => {
+    const c = start();
+    c.ai.call('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const [id] = c.ai.call<string[]>('stair.createPreset', {
+      storeyId: c.storeyId,
+      shape: 'straight',
+      origin: { x: 0, y: 0 },
+      railings: 'left',
+    });
+    const types = c.ai.call<{ id: string; structure: string; name: string }[]>('stairType.list');
+    expect(types.map((t) => t.structure).sort()).toEqual(['cantilever', 'carriage', 'slab', 'stringers']);
+    const side = must(types.find((t) => t.structure === 'stringers'));
+    c.ai.call('stair.update', { stairId: id, typeId: side.id });
+    expect(c.ai.call<{ typeId: string }[]>('stair.list', { stairId: id })[0]?.typeId).toBe(side.id);
+    const cant = must(types.find((t) => t.structure === 'cantilever'));
+    c.ai.call('stair.update', { stairId: id, typeId: cant.id });
+    let [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    expect(check(s, 'wall').ok).toBe(false);
+    const wt = must(
+      c.ai.call<{ id: string; name: string }[]>('wallType.list').find((t) => t.name === 'Zdivo 300'),
+    );
+    const [wallId] = c.ai.call<string[]>('wall.create', {
+      storeyId: c.storeyId,
+      typeId: wt.id,
+      path: { kind: 'line', start: { x: -500, y: -650 }, end: { x: 6000, y: -650 } },
+    });
+    c.ai.call('stair.update', { stairId: id, wallId });
+    [s] = c.ai.call<StairRow[]>('stair.list', { stairId: id });
+    expect(check(s, 'wall').ok).toBe(true);
+  });
+});

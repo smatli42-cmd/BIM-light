@@ -3,7 +3,7 @@
 // průřez v rovině ramene (nášlap nahoře, podhled desky dole – rovnoběžný se sklonem, tloušťka kolmo; u nástupu
 // oříznutý podlahou) protažený přes šířku ramene. Podesta = deska tloušťky typu pod horním lícem.
 import type { Vec3 } from '../covering/frame.ts';
-import { add, leftNormal, mul, type Vec2 } from '../geometry/index.ts';
+import { add, leftNormal, mul } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { assembledSolids } from './solids-assembled.ts';

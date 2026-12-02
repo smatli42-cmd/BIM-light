@@ -56,8 +56,10 @@ import { STAIR_STRAIGHT_SCENE, STAIR_U_SCENE } from './scenes-schodiste.ts';
 import { STAIR_HOLE_SCENE, STAIR_PLAN_SCENE } from './scenes-schodiste-s2.ts';
 import { RAILING_SCENE } from './scenes-zabradli.ts';
 import { RAILING_EDIT_SCENE } from './scenes-zabradli-upravy.ts';
+import { STAIR_STRUCTURE_SCENE } from './scenes-schodiste-konstrukce.ts';
 
 export const SCENES: readonly Sample[] = [
+  STAIR_STRUCTURE_SCENE,
   RAILING_EDIT_SCENE,
   RAILING_SCENE,
   STAIR_PLAN_SCENE,
