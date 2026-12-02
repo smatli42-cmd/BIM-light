@@ -1,9 +1,10 @@
-// Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3, krov S4a, zábradlí – schodiště S3): projekt, pozemek, budova, podlaží, stěny,
+// Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3, krov S4a, schodiště a zábradlí): projekt, pozemek, budova, podlaží, stěny,
 // desky, střechy (IfcRoof z IfcSlab ROOF) a trámy krovu se skladbou, výškou, otvory, stavem a vlastnostmi
 // (Pset_WallCommon), skupiny prvků (IfcGroup + IfcRelAssignsToGroup). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
 import {
   allBeams,
   allRailings,
+  allStairs,
   allRoofs,
   allSlabs,
   allWalls,
@@ -25,6 +26,7 @@ import { writeSpaces } from './space.ts';
 import { writeRoofs } from './roof.ts';
 import { writeBeams } from './beam.ts';
 import { writeRailings } from './railing.ts';
+import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
 
 export const IFC_SCHEMA = 'IFC4';
@@ -88,6 +90,18 @@ function writeRelations(c: IfcContext, spatial: Spatial, groups: readonly Groups
       c.w.add('IfcRelDefinesByType', [str(derivedGlobalId(`${key}/defines`)), null, null, null, els, type]);
 }
 
+/** Zábradlí na schodišti: IfcRelConnectsElements schodiště → zábradlí (katalog-schodiste 38). */
+function connectRailings(c: IfcContext, m: Model, stairs: Map<Id, Raw>, railings: Map<Id, Raw>) {
+  for (const r of Object.values(m.railings ?? {}))
+    for (const seg of r.segments) {
+      if (seg.kind !== 'stair') continue;
+      const [a, b] = [stairs.get(seg.stairId), railings.get(r.id)];
+      if (!a || !b) continue;
+      const gid = str(derivedGlobalId(`${r.id}/${seg.stairId}/connects`));
+      c.w.add('IfcRelConnectsElements', [gid, null, null, null, null, a, b]);
+    }
+}
+
 /** Vytvoří obsah souboru IFC z modelu. */
 export function exportIfc(model: Model, opts: IfcExportOptions = {}): string {
   // Prvky vyloučené z instancí skupin se neexportují (skupiny-rozbor 8).
@@ -118,9 +132,22 @@ export function exportIfc(model: Model, opts: IfcExportOptions = {}): string {
     allRailings(m).filter((r) => r.variant.kind === 'main'),
     spatial.storeys,
   );
-  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, railings]);
+  const stairs = writeStairs(
+    c,
+    m,
+    allStairs(m).filter((s) => s.variant.kind === 'main'),
+    spatial.storeys,
+  );
+  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, railings, stairs]);
+  connectRailings(c, m, stairs.byId, railings.byId);
   writeSpaces(c, m, spatial.storeys);
-  const products = new Map<Id, Raw>([...walls.byId, ...roofs.byId, ...beams.byId, ...railings.byId]);
+  const products = new Map<Id, Raw>([
+    ...walls.byId,
+    ...roofs.byId,
+    ...beams.byId,
+    ...railings.byId,
+    ...stairs.byId,
+  ]);
   for (const [id, s] of slabs.byId) products.set(id, s.entity);
   writeGroups(c, m, products);
   return w.toText({

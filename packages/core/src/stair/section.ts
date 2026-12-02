@@ -19,8 +19,14 @@ function solidsOf(model: Model, s: Stair): StairSolid[] {
 
 /** Průřez schodiště rovinou řezu (po úsecích zalomeného řezu). */
 export function stairCut(model: Model, s: Stair, f: SectionFrame, range: SectionRange | null): CutPiece[] {
-  const materialId = model.stairTypes?.[s.typeId]?.materialId ?? '';
-  return convexCut(s.id, materialId, solidsOf(model, s), f, range);
+  // Průřez po materiálech dílů (ocel schodnic, dřevo nášlapů, ŽB deska) se šrafou každého materiálu.
+  const fallback = model.stairTypes?.[s.typeId]?.materialId ?? '';
+  const byMat = new Map<string, StairSolid[]>();
+  for (const x of solidsOf(model, s)) {
+    const k = x.materialId ?? fallback ?? '';
+    byMat.set(k, [...(byMat.get(k) ?? []), x]);
+  }
+  return [...byMat].flatMap(([mat, list]) => convexCut(s.id, mat, list, f, range));
 }
 
 /** Stupně a podesty za rovinou řezu do hloubky pohledu promítnuté na výkres (plocha na těleso a úsek). */

@@ -10,6 +10,7 @@ import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { stepsLabel } from './calc.ts';
 import type { StairGeometry } from './geometry.ts';
 import { breakLine, planLines, walkline, type BreakLine, type Part } from './plan-lines.ts';
+import { structureLines } from './plan-structure.ts';
 import type { Stair } from './types.ts';
 
 export interface StairPlanContext {
@@ -84,6 +85,11 @@ export function drawStairPlan(
         stroke: l.part === 'below' ? solid : dashed,
         source: src(l.role),
       });
+  for (const l of structureLines(g, s.width, br ? cutZ : null)) {
+    if (!shown(l.part) || (l.hidden && ctx.detail === 'coarse')) continue;
+    const stroke = l.hidden ? { ...solid, lineType: LINE_USE.hidden } : l.part === 'below' ? solid : dashed;
+    out.push({ kind: 'line', points: l.points, closed: false, stroke, source: src(l.role) });
+  }
   if (br) {
     const kind = plan.cutLine === 'default' ? 'double' : plan.cutLine;
     for (const pts of breakMarks(br, kind, GAP * k))

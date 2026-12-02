@@ -5,7 +5,9 @@ import type { Id, IdGenerator } from '../../ids/index.ts';
 import { resolveHeight } from '../../model/height.ts';
 import type { Model, VariantRef } from '../../model/types.ts';
 import { stairSteps } from '../../stair/calc.ts';
+import { stairGeometry } from '../../stair/geometry.ts';
 import { defaultStairType } from '../../stair/library.ts';
+import { cantileverWall } from '../../stair/wall.ts';
 import { presetPoints, STAIR_SHAPES, STAIR_SHAPE_NAMES, type StairShape } from '../../stair/presets.ts';
 import type { Stair } from '../../stair/types.ts';
 import { createRailing } from '../railing/shared.ts';
@@ -43,6 +45,14 @@ function withRailings(model: Model, s: Stair, p: CreateParams, newId: IdGenerato
   return { model: m, ids };
 }
 
+/** Konzolové schodiště bez zadané stěny: stěna u okraje ramene se naváže sama (stair/wall.ts). */
+function autoWall(model: Model, s: Stair): Stair {
+  if (s.wallId || model.stairTypes[s.typeId]?.structure !== 'cantilever') return s;
+  const g = stairGeometry(model, s);
+  const w = typeof g === 'string' ? null : cantileverWall(model, s, g);
+  return w ? { ...s, wallId: w.wallId } : s;
+}
+
 /** Nové schodiště zapsané do modelu (s výchozím typem, když chybí). */
 function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant: VariantRef) {
   if (!model.storeys[p.storeyId]) fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
@@ -69,8 +79,8 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
     startFooting: p.startFooting ?? null,
     wallId: p.wallId ?? null,
   };
-  checkStair(t.model, s);
-  const r = withRailings({ ...t.model, stairs: { ...t.model.stairs, [s.id]: s } }, s, p, newId, variant);
+  const st = checkStair(t.model, autoWall(t.model, s));
+  const r = withRailings({ ...t.model, stairs: { ...t.model.stairs, [st.id]: st } }, st, p, newId, variant);
   return { model: r.model, created: [s.id, ...r.ids] };
 }
 

@@ -7,6 +7,7 @@ import { isSquareTurn, segmentDirs } from './path.ts';
 import { requiredHeadroom } from './calc.ts';
 import type { StairGeometry } from './geometry.ts';
 import { stairHeadroom } from './headroom.ts';
+import { CANTILEVER_REACH, cantileverWall } from './wall.ts';
 import type { Stair, StairRules } from './types.ts';
 
 export type StairCheckKey =
@@ -20,6 +21,7 @@ export type StairCheckKey =
   | 'headroom'
   | 'fit'
   | 'railing'
+  | 'wall'
   | 'winders';
 
 export interface StairCheck {
@@ -109,6 +111,19 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
       text: `čára je krátká o ${Math.round(g.layout.overflow * g.steps.tread)} mm (poslední rameno se prodlouží)`,
       source: 'BIM-light',
     });
+  if (g.type.structure === 'cantilever') {
+    const w = s.wallId ? cantileverWall(model, s, g, s.wallId) : null;
+    out.push({
+      key: 'wall',
+      ok: !!w,
+      text: !s.wallId
+        ? 'konzolové schodiště nemá stěnu pro vetknutí stupňů (stair.update › wallId)'
+        : w
+          ? `stupně vetknuté do stěny (${w.side === 'left' ? 'vlevo' : 'vpravo'}, mezera ${Math.round(Math.abs(w.gap))} mm)`
+          : `stěna je dál než ${CANTILEVER_REACH} mm od okraje ramene`,
+      source: 'BIM-light – konzolové schodiště (Revit / Archicad)',
+    });
+  }
   if (!stairRailings(model, s.id).length)
     out.push({
       key: 'railing',
