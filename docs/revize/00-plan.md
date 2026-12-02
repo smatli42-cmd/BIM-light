@@ -86,7 +86,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 32 `rezy-2` – `section`, soubory `mark` až `visible` (23)
 - [x] 33 `rezy-prikazy-popis` – `commands/section`, `composition-tag`, `commands/composition-tag` (20)
 - [x] 34 `pohledy` – `view`, `commands/view` (32)
-- [ ] 35 `styly` – `style` (35)
+- [x] 35 `styly` – `style` (35)
 - [ ] 36 `zobrazeni-drobne` – `view-3d`, `commands/view-3d`, `sun`, `trace`, `line-type`, `drawing` (23)
 - [ ] 37 `srafy-geometrie` – `hatch`, `geometry` (31)
 - [ ] 38 `prichytavani-kresba` – `snap`, `region`, `drafting`, `commands/draft` (35)
