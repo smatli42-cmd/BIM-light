@@ -191,14 +191,20 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-Stav k 2026-12-01 večer (šestý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
+Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
-**Hotovo 2026-12-01, k vyzkoušení** (podrobnosti v Hotovo výše):
-- **Schodiště S1 + S2 + S3** (`docs/STAV-schodiste.md`, katalog `docs/katalog-schodiste-zabradli.md`): výpočet a kontrola
-  ČSN 73 4130, nástroj Shift+S, kresba podle ČSN, otvor ve stropě, výběr a úchopy, schodiště v `dum`; **zábradlí
-  (2026-12-02)** – nástroj Shift+R, výška podle ČSN 74 3305, lanka / pruty / sklo, trasa schodiště → hrana balkonu
-  (`?ukazka=zabradli`). Ikony schodiště a zábradlí čekají na odsouhlasení v galerii (`#ikony`). **Další: S5a
-  ocelové schodnice a otevřené stupně** → S4 zabíhavé / točité. Cíl uživatele: venkovní ocelové schodiště (katalog 9b).
+Na počítači z 2026-12-02 stačilo nainstalovat přes winget `Git.Git`, `OpenJS.NodeJS.LTS`, `GitHub.cli` a `gh auth login`.
+**Hotovo 2026-12-02, k vyzkoušení** (podrobnosti v Hotovo výše a v `docs/STAV-schodiste.md`):
+- **Zábradlí S3** – nástroj Shift+R, výška podle ČSN 74 3305, trasa schodiště → hrana balkonu (`?ukazka=zabradli`);
+  připomínky uživatele 1–6: úchopy konců, sloupek seříznutý podle madla, profily sloupku a madla (kov / dřevo),
+  přesah madla na každém konci, oprava kotvení z boku (`?ukazka=zabradli-upravy`).
+- **Schodiště – čtyři konstrukce** (monolitické, trámové, konzolové, s bočními schodnicemi), oprava přepínání typu,
+  Kontrola ČSN na konci info boxu (`?ukazka=schodiste-konstrukce`). Chybí: stupně konzolového ve 3D do zdi.
+- Ikony schodiště a zábradlí čekají na odsouhlasení v galerii (`#ikony`). **Další: S5a ocelové schodnice
+  a otevřené stupně** (sloupek pod podestou, patka) → S4 zabíhavé / točité. Cíl: venkovní ocelové schodiště (katalog 9b).
+**Hotovo 2026-12-01:**
+- **Schodiště S1 + S2** (`docs/STAV-schodiste.md`, katalog `docs/katalog-schodiste-zabradli.md`): výpočet a kontrola
+  ČSN 73 4130, nástroj Shift+S, kresba podle ČSN, otvor ve stropě, výběr a úchopy, schodiště v `dum`.
 - Podlaží (správa, trasování), lichoběžníková stěna a stěna z obrysu, 2D kresba, typy čar ISO 128, rovina řezu
   u otvorů, strop podkroví napojený na střechu, přesah střechy (P1 + P2), nástroj ve 3D, nové ikony (potvrzeno).
 **Odloženo / pozastaveno:**
