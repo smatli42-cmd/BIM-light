@@ -45,7 +45,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 03 `migrace-po-prvcich` – všechny `migrate-v*.ts` ve složkách prvků (72 krátkých souborů, 1 800 řádků)
 - [x] 04 `sandbox-session` – `sandbox/session` (Undo v aplikaci, výběr, automatické ukládání) (36)
 - [x] 05 `sandbox-start-ukladani` – `sandbox/app`, `main.tsx`, `ui/project`, `ui/guard`, `ui/safe` (15)
-- [ ] 06 `prikazy-projekt-upravy` – `commands/project`, `commands/edit`, `trim`, `check`, `rules` (23)
+- [x] 06 `prikazy-projekt-upravy` – `commands/project`, `commands/edit`, `trim`, `check`, `rules` (23)
 - [ ] 07 `presun-kopie-vyber` – `transform`, `selection` (28)
 - [ ] 08 `skupiny` – `group`, `commands/group` (30)
 
