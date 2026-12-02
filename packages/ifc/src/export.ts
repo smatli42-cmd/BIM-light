@@ -1,8 +1,9 @@
-// Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3, krov S4a): projekt, pozemek, budova, podlaží, stěny,
+// Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3, krov S4a, zábradlí – schodiště S3): projekt, pozemek, budova, podlaží, stěny,
 // desky, střechy (IfcRoof z IfcSlab ROOF) a trámy krovu se skladbou, výškou, otvory, stavem a vlastnostmi
 // (Pset_WallCommon), skupiny prvků (IfcGroup + IfcRelAssignsToGroup). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
 import {
   allBeams,
+  allRailings,
   allRoofs,
   allSlabs,
   allWalls,
@@ -23,6 +24,7 @@ import { writeWindows } from './window.ts';
 import { writeSpaces } from './space.ts';
 import { writeRoofs } from './roof.ts';
 import { writeBeams } from './beam.ts';
+import { writeRailings } from './railing.ts';
 import { writeGroups } from './group.ts';
 
 export const IFC_SCHEMA = 'IFC4';
@@ -110,9 +112,15 @@ export function exportIfc(model: Model, opts: IfcExportOptions = {}): string {
     spatial.storeys,
   );
   const windows = writeWindows(c, m);
-  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows]);
+  const railings = writeRailings(
+    c,
+    m,
+    allRailings(m).filter((r) => r.variant.kind === 'main'),
+    spatial.storeys,
+  );
+  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, railings]);
   writeSpaces(c, m, spatial.storeys);
-  const products = new Map<Id, Raw>([...walls.byId, ...roofs.byId, ...beams.byId]);
+  const products = new Map<Id, Raw>([...walls.byId, ...roofs.byId, ...beams.byId, ...railings.byId]);
   for (const [id, s] of slabs.byId) products.set(id, s.entity);
   writeGroups(c, m, products);
   return w.toText({
