@@ -183,92 +183,7 @@ Podrobnosti kroků z 2026-11-29 a 2026-11-30 jsou v `docs/STAV-archiv-3.md`.
 
 ### Připomínky k rozhraní – aktivní ikony, karta prvku u všech prvků, tlačítka Zobrazení v okně, záhlaví 3D (2026-11-30) – v `docs/STAV-rozhrani.md` (i Rozhodl Code), scéna `?ukazka=ui-pripominky`
 
-### Okna a dveře F1–F4 (jádro, kresba, rozhraní, výstupy) – 2026-11-29, v `docs/STAV-okna-dvere.md` (i Rozhodl Code 1–8), scéna `?ukazka=okna-dvere`
-
-### Ukládání projektu – nabídka Soubor, průběžné ukládání, obnova (rozhodnutí 17, 17a, 2026-11-29) – v `docs/STAV-ukladani.md` (i Rozhodl Code 1–14)
-
-### Připomínky ke krovu – pásky, Tab, 3D, kóty (2026-11-29) – v `docs/STAV-krov.md` (i Rozhodl Code), scéna `?ukazka=krov-pasky`
-
-### Krov podle schématu uživatele – stojatá stolice se 2 vaznicemi (2026-11-29) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-schema`
-
-### Krov K3 – ruční kreslení prvků krovu (2026-11-29) – v `docs/STAV-krov.md` (i Rozhodl Code), scéna `?ukazka=krov-stolice`
-
-### Vršek stěny s názvy podlaží a Ke střeše vždy, podlaží střechy posunem (připomínky uživatele, 2026-11-29) – v `docs/STAV-strechy.md` (i Rozhodl Code), scéna `?ukazka=strecha-podlazi`
-
-### Domovské podlaží střechy a Del ve 3D (připomínky uživatele, 2026-11-29) – v `docs/STAV-strechy.md` a `docs/STAV-3d.md` (i Rozhodl Code), scéna `?ukazka=strecha-podlazi`
-
-### Odolnost a bezpečný start – základ 35 (pokyn uživatele, 2026-11-29) – v `docs/STAV-odolnost.md` (i Rozhodl Code 1–8), zkusit `…/BIM-light/?bezpecne`
-
-### Napojení stěn v rohu – styl, výška, pozednice u štítu (hlášení uživatele, 2026-11-29) – v `docs/STAV-napojeni.md` (i Rozhodl Code k potvrzení), scéna `?ukazka=napojeni-sten`
-
-### Skupiny podle rozboru – schválené body 1–19 hotové (2026-11-29) – v `docs/skupiny-rozbor.md` a `docs/STAV-skupiny.md`, scéna `?ukazka=skupiny`; otočit / zrcadlit všechny druhy, 7 chyb, vyloučit / obnovit, počátek, typ, podlaží, výkaz skupin, Alt+G, Tab ve 3D
-
-### Výběr skupin klikem v půdorysu, řezu i 3D, Ctrl+klik, Tab jako v Revitu (oprava, 2026-11-29) – v `docs/STAV-skupiny.md`, scéna `?ukazka=skupiny`
-
-### Skupiny prvků K2, fáze A i B (2026-11-29) – v `docs/STAV-skupiny.md`, scéna `?ukazka=skupiny`; M / K / P / R / F nad celou skupinou, Propojená / Samostatná v panelu
-
-### Prodloužit (Shift+E) a Oříznout (Shift+T) stěn a trámů (2026-11-29) – v `docs/STAV-upravy.md` (i Rozhodl Code k potvrzení), scéna `?ukazka=prodlouzit-oriznout`
-
-### Přesun a kopie s pomocnou čarou pro všechny prvky, půdorys i řez (K1, 2026-11-29) – v `docs/STAV-presun-kopie.md`, scéna `?ukazka=presun-kopie`
-
-### Střecha ve 3D, pozednice na koruně zdi, odpojení vršku stěny (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=strechy-pozednice`
-
-### Krov – kreslení v půdorysu, metody umístění (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-pudorys`
-
-### Kresba krovu podle ČSN, přepínání nástrojů, kurzor Výběru (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-csn`
-
-### Krov S4b – generátor krovu s oknem průvodce (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-generator`, krov i v `?ukazka=dum`
-
-### Typy střech v editoru typů, výběr střechy v řezu (2026-11-28) – v `docs/STAV-strechy.md`, scéna `?ukazka=strechy-typy-rez`
-
-### Skrýt ve 3D ikonou, Zobrazit skryté prvky, 3D si pamatuje skryté (2026-11-28) – v `docs/STAV-3d.md`, scéna `?ukazka=skryti-pohled&3d`
-
-### Skrývání ve 3D a dočasné skrytí / izolace výběru (2026-11-28) – v `docs/STAV-3d.md`, scéna `?ukazka=krov-skryti&3d`
-
-### Krov S4a – zakončení podle střechy a Spojit prvky (E) (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-spojit`
-
-### Krov S4a – oprava kreslení krokve v řezu, zakončení konců (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-rez`
-
-### Krov S4a – prvek trám (2026-11-28) – v `docs/STAV-krov.md`, scéna `?ukazka=krov`, krov i v `?ukazka=dum`
-
-### Rozhodnutí uživatele k bodům k potvrzení (2026-11-28) – scény `?ukazka=vyskove-koty-styly`, `?ukazka=elektro-barvy`
-
-- Elektro: každá skupina vlastní odstín (Data modrá `#1f73c7`, Řízení vínová `#a3234f`), migrace 44 → 45
-  jen u neupravených skupin; `electroType.list` vrací `groupColor` (`docs/STAV-elektro.md`).
-- Výškové kóty samostatně ve Studii i v Projektu jako délkové kóty (půdorys: skupina stylu; řez: Řezy
-  a pohledy jako délková kóta v řezu), migrace 45 → 46 (`docs/STAV-rezy.md`). Ukázkový dům má kótu podlahy
-  i v Projektu.
-- Potvrzená rozhodnutí označena v `STAV-materialy`, `STAV-strechy`, `STAV-rezy`, `STAV-popis-skladby`,
-  `STAV-elektro`; návrh vlastních sestav rámečku v `katalog-elektro.md` část 9 (Elektro krok 2).
-
-### Priority spojování vrstev – tabulka úrovní (2026-11-28) – v `docs/STAV-materialy.md`, scéna `?ukazka=priority-spojovani`
-
-### Střechy S3 (stěny pod střechou, podkroví, IFC) – 2026-11-28, v `docs/STAV-strechy.md`, scéna `?ukazka=strechy-s3`
-
-### Střechy S1 (jádro) a S2 (nástroj Střecha, klávesa H) – 2026-11-28, v `docs/STAV-strechy.md`, scény `?ukazka=strechy-polovalba`, `?ukazka=strechy-nastroj`, `?ukazka=strechy`
-
-### Elektro, krok 1: knihovna typů a půdorysné značky (2026-11-27) – v `docs/STAV-elektro.md`, katalog `docs/katalog-elektro.md`
-
-### Automatické pohledy 1–4, Obsah podle Arditu (2026-11-28) – v `docs/STAV-rezy.md`, scéna `?ukazka=pohledy`
-
-### Popis skladby v řezu, i na střeše (2026-11-28) – v `docs/STAV-popis-skladby.md`, scéna `?ukazka=popis-skladeb`
-
-### Řezy a pohledy, nástroj Řez, výškové kóty, záložky pohledů, úchopy v řezu (2026-11-27/28) – v `docs/STAV-rezy.md`, kroky z 2026-11-27 v `docs/STAV-rezy-archiv.md`
-
-### Podlaha pod dveřmi, typy a vazba desek, místnosti, povrchy 2 a 3, spárořez (2026-11-27) – v `docs/STAV-archiv-2.md`
-
-### Desky D1–D4, přesný otvor, velikost rozhraní, 3D pohledy (2026-11-27) – v `docs/STAV-archiv.md`
-
-### Starší kroky (kóty, stěny Z7–Z10, editor typů, opravy 2026-11-26) – v `docs/STAV-archiv.md`
-
-### Rozhraní UI1–UI5 hotovo (podrobnosti a rozhodnutí v `docs/STAV-rozhrani.md`)
-
-### Stěny: Z1, Z2, Z3, Z4, Z5, Z6 hotovo (podrobnosti v `docs/STAV-steny.md`)
-- Z1 typ a skladba (2026-11-24), Z2 napojování vrstev (2026-11-24), Z3 výška a IFC (2026-11-24),
-  Z4 otvory (2026-11-25), Z5 oblouk (2026-11-25), **Z6 kresba v půdorysu (2026-11-26)**,
-  **Z7 vlastnosti a úplný IFC**, **Z8 výkazy a popisky (2026-11-26, výše)**. Kroky Z9–Z10 podle plánu.
-
-### Šrafy (ČSN 01 3420, tepelná izolace, velikost) hotovo (podrobnosti v `docs/STAV-srafy.md`)
+### Starší kroky 2026-11-26 až 2026-11-29 (okna a dveře F1–F4, ukládání, krov, skupiny, střechy, řezy, desky, stěny, šrafy) – nadpisy v `docs/STAV-archiv-2.md`
 
 ## Rozhodl Code (k potvrzení)
 
@@ -434,4 +349,5 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 
 Rozděleno 2026-12-01: `commands/all.ts` (příkazy podlaží do `commands/project/all.ts`), `samples/scenes.ts` (scény Z9 / Z10
 do `scenes-steny-z.ts`). Zábradlí S3: `session/selection.ts` zkrácen (seznamy výběru jedním polem), `select-tool.ts`
-zůstal na 250. **Návrh (čeká na souhlas uživatele):** STAV.md má 41 KB – starší Hotovo (před 2026-11-30) přesunout do `STAV-archiv-2.md`.
+zůstal na 250. **Rozděleno 2026-12-02 se souhlasem uživatele:** STAV.md měl 41 KB – nadpisy Hotovo z 2026-11-26 až 2026-11-29 jsou v
+`docs/STAV-archiv-2.md` (sekce Přehled kroků 2026-11-26 až 2026-11-29).
