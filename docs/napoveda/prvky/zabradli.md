@@ -34,7 +34,8 @@ vodorovné je plynulé zalomení jeden stupeň před ramenem.
 Na rameni stojí sloupek **na stupni** – na každém n-tém stupni a na všech **na stejném místě** (u přední hrany,
 uprostřed, u zadní hrany); n je největší, při kterém rozteč po sklonu nepřesáhne největší rozteč typu, poslední
 stupeň ramene sloupek má vždy. Sloupek stojí **na nášlapu** (kotvení shora), nebo je **kotvený z boku** do
-schodnice a sahá pod nášlap o délku kotvení. Na podestě a desce jsou sloupky v lomech, na koncích a mezi nimi
+schodnice – pak celé zábradlí leží **vně okraje** ramene nebo desky a sloupek sahá pod nášlap o délku
+kotvení. Vršek sloupku a prutů je **seříznutý podle madla**, takže ve sklonu ramene na madlo navazuje. Na podestě a desce jsou sloupky v lomech, na koncích a mezi nimi
 rovnoměrně.
 
 Typ určuje **madlo** (kulaté / obdélníkové i ploché), **sloupky** (průřez, největší rozteč – sloupky jsou vždy
@@ -42,6 +43,20 @@ na začátku, konci a v každém lomu trasy), **výplň** (svislé pruty, vodoro
 plech, bez výplně) se spodní mezerou a **přesah madla** za první a poslední stupeň. V knihovně jsou typy *Ocel –
 svislé pruty*, *Ocel – vodorovná lanka* a *Sklo s madlem*. Typy upravíš v **Editoru typů › Zábradlí** (tlačítko
 *Správce typů…* v info boxu): seznam typů, náhled pohledu na zábradlí, nový typ z knihovny, Duplikovat, Smazat.
+
+## Profily, přesah a konce
+
+**Profil madla** vybereš z nabídky: kovová trubka, jekl, plochá ocel, ovál, dřevěné kulaté a dřevěné hranaté;
+**profil sloupku**: jekl, trubka, plochá ocel, dřevěný hranol. Volba nastaví i rozměry a materiál (ocel / dřevo),
+rozměry pak můžeš změnit.
+
+**Přesah madla** se zadává zvlášť **na začátku** a **na konci**. Z typu platí na konci na rameni schodiště (přes
+první a poslední stupeň); u vybraného zábradlí ho jde zadat i jinde (prázdné = z typu). Kontrola ČSN hlásí
+krátký přesah na každém konci zvlášť.
+
+Vybrané zábradlí má na **koncích modré úchopy**: tažením konec **prodloužíš** (ve směru krajního úseku, na rameni
+ve sklonu) nebo **zkrátíš** – i u zábradlí po schodišti a po hraně desky. Délku jde zadat i číslem v info boxu
+(*Madlo a konce*). Ukázka: [úpravy zábradlí](ukazka:zabradli-upravy).
 
 ## Kontrola ČSN 74 3305
 

@@ -5,6 +5,19 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### Zábradlí – připomínky uživatele 2026-12-02 (6 bodů) – `?ukazka=zabradli-upravy`
+
+1. **Úchopy konců**: `railing.setEnd` (bod → prodloužení / zkrácení po trase), `extendStart / extendEnd`
+   u instance (`railing/ends.ts`); funguje i po schodišti a hraně desky; úchopy v sandboxu (`railing-ops.ts`).
+2. **Vršek sloupku a prutů podle madla**: svislý prut nese sklon madla (`RailBar.slope`), vršek tělesa seříznutý.
+3. **Profily sloupku** (jekl, trubka, plochá ocel, dřevěný hranol) a 4. **profily madla** (kovová trubka, jekl,
+   plochá ocel, ovál, dřevěné kulaté / hranaté) – `railing/profiles.ts`, `railingType.setProfile` (tvar, rozměry,
+   materiál), dotaz `railingProfile.list`; v info boxu i v Editoru typů.
+5. **Přesah madla zvlášť na začátku a na konci** v typu (`extensionStart / extensionEnd`) i u instance (null = z typu),
+   kontroly `extensionStart` / `extensionEnd` (ČSN 73 4130); migrace 71 → 72.
+6. **Kotvení z boku nefungovalo** (osa zůstávala na místě): test napřed (`stair-posts.test.ts`), oprava `railOffset`
+   – osa vně okraje o polovinu sloupku + 10 mm.
+
 ### Oprava S3: sloupky na stupních, Editor typů › Zábradlí (připomínka uživatele 2026-12-02) – `?ukazka=zabradli`
 
 - Sloupky na rameni stály na čáře předních hran stupňů (uprostřed stupně až o výšku stupně nad nášlapem, „ve
@@ -183,12 +196,22 @@ Další rozhodnutí S1:
     ve 3D přijde v S5a – pak se kotvení vztáhne k jejímu boku.
 40. Pruty výplně a lanka dál měří spodní mezeru od čáry předních hran (ČSN měří výšku i mezery od ní).
 
+41. Kotvení z boku = osa zábradlí vně okraje ramene / desky o polovinu průřezu sloupku napříč + 10 mm (Revit
+    Baluster on stringer); odsazení instance se pak nepoužije.
+42. Konec trasy se ukládá jako délka po trase (extendStart / extendEnd), ne jako bod – hostovaná trasa tak zůstane
+    asociativní; prodloužení pokračuje přímo krajním úsekem (i ve sklonu), zkrácení nechá nejméně 100 mm.
+43. Přesah madla z typu platí jen na konci na rameni schodiště; zadaný u instance platí na konci vždy (Revit
+    Extension Beginning / End). Kontrola přesahu jen na koncích na rameni.
+44. Profil = tvar + typické rozměry + materiál z knihovny (ocel / dřevo); oválné a kulaté jako osmiúhelník ve 3D,
+    sloupek trubka v půdorysu kruhem. Šířka sloupku = podél trasy, výška = napříč.
+45. Vršek svislého sloupku a prutu je rovina rovnoběžná s madlem (sklon spodku trasy v místě sloupku).
+
 ## Otevřené
 
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
 - Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).
 - Úchop šířky ramene a šipka „+/− stupeň“ na konci ramene; barvy fází schodiště ve 3D.
-- Zábradlí – zbývá: úchopy trasy, úsek na stěně, *Ohraničuje místnosti*, spojení madla v zalomení (Ardit),
+- Zábradlí – zbývá: úchopy vnitřních bodů trasy, úsek na stěně, *Ohraničuje místnosti*, spojení madla v zalomení (Ardit),
   Editor typů › Zábradlí a 3D náhled typu, zábradlí ve skupinách, výkaz zábradlí (S5b), madlo na stěně.
 - Ověřit hodnoty ČSN 74 3305 (volná hloubka, výšky, koule, přesah madla) v textu normy (uživatel).
 - Další krok podle pořadí 9b: **S5a ocelové schodiště** (schodnice, otevřené stupně, podesta rámem, sloupek

@@ -123,3 +123,19 @@ describe(`${K} 32: sloupek, madlo a přesah`, () => {
     });
   });
 });
+
+describe(`${K}: scéna zabradli-upravy`, () => {
+  it(`${K}: scéna – dřevěné madlo na ploché oceli z boku (osa za okrajem), přesah 300 / 0, prodloužený konec`, async () => {
+    const { buildSample, findSample } = await import('../samples/index.ts');
+    const { sequentialIds } = await import('../ids/index.ts');
+    const m = buildSample(findSample('zabradli-upravy')!, sequentialIds());
+    const gs = allRailings(m).map((r) => [r, railingGeometry(m, r)] as const);
+    const wood = gs.find(([r]) => m.railingTypes[r.typeId]?.posts.profile === 'flat')!;
+    const g = wood[1] as RailingGeometry;
+    // Rameno šířky 1200 v ose y = 1800: levý okraj 2400, plochá ocel 10 napříč → osa 2400 + 5 + 10.
+    expect(g.path[0]?.y).toBeCloseTo(2415, 6);
+    expect(g.extension).toEqual([300, 0]);
+    const steel = gs.find(([r]) => r.extendEnd === 300)!;
+    expect(steel).toBeDefined();
+  });
+});
