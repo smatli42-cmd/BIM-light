@@ -65,7 +65,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 17 `desky` – `slab`, `commands/slab` (30)
 - [x] 18 `otvory-desek-strop` – `slab-opening`, `commands/slab-opening`, `slab-roof` (22)
 - [x] 19 `strechy-jadro` – `roof` (33)
-- [ ] 20 `strechy-prikazy-presah` – `commands/roof`, `roof-overhang`, `wall-roof` (27)
+- [x] 20 `strechy-prikazy-presah` – `commands/roof`, `roof-overhang`, `wall-roof` (27)
 - [ ] 21 `krov` – `roof-frame`, `commands/roof-frame` (30)
 - [ ] 22 `tramy` – `beam` (40)
 - [ ] 23 `tramy-prikazy-vikyr` – `commands/beam`, `dormer`, `commands/dormer` (36)
