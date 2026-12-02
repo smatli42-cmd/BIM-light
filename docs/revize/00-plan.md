@@ -75,7 +75,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 24 `schodiste` – `stair`, `commands/stair` (34)
 - [x] 25 `zabradli` – `railing`, `commands/railing` (31)
 - [x] 26 `mistnosti` – `room`, `commands/room` (33)
-- [ ] 27 `povrchy` – `covering`, `commands/covering` (31)
+- [x] 27 `povrchy` – `covering`, `commands/covering` (31)
 
 ### 5. Kóty, řezy, pohledy, styly
 
