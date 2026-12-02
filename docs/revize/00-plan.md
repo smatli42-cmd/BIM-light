@@ -135,4 +135,4 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 
 ### Závěr
 
-- [ ] 99 `souhrn` – tabulka nálezů s dopadem „vysoký“, opakující se vzorce, TOP 5 doporučení
+- [x] 99 `souhrn` – tabulka nálezů s dopadem „vysoký“, opakující se vzorce, TOP 5 doporučení
