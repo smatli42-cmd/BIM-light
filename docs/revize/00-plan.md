@@ -72,7 +72,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 
 ### 4. Schodiště, místnosti, povrchy
 
-- [ ] 24 `schodiste` – `stair`, `commands/stair` (34)
+- [x] 24 `schodiste` – `stair`, `commands/stair` (34)
 - [ ] 25 `zabradli` – `railing`, `commands/railing` (31)
 - [ ] 26 `mistnosti` – `room`, `commands/room` (33)
 - [ ] 27 `povrchy` – `covering`, `commands/covering` (31)
