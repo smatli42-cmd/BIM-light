@@ -41,15 +41,40 @@ export interface RailingParts {
 
 const up = (p: Vec3, dz: number): Vec3 => ({ x: p.x, y: p.y, z: p.z + dz });
 
-/** Staničení sloupků: začátek, lomy, konec a mezi nimi rovnoměrně s roztečí ≤ spacing. */
-export function postStations(st: PathStations, spacing: number): number[] {
-  const keys = [0, ...st.corners(), st.length];
-  const out: number[] = [0];
-  for (let i = 1; i < keys.length; i++) {
-    const a = keys[i - 1] as number;
-    const b = keys[i] as number;
-    const n = Math.max(1, Math.ceil((b - a) / Math.max(100, spacing) - 1e-6));
-    for (let k = 1; k <= n; k++) out.push(a + ((b - a) * k) / n);
+/** Kde stojí sloupky na schodišti (stair-posts.ts) a co je pod ostatními. */
+export interface PostPlan {
+  /** Sloupky na stupních: staničení a nášlap pod sloupkem. */
+  readonly fixed: readonly { readonly s: number; readonly z: number }[];
+  /** Úseky staničení ramen, kde stojí jen sloupky na stupních. */
+  readonly sloped: readonly (readonly [number, number])[];
+  /** Nášlap / podesta pod bodem; null = spodek trasy. */
+  readonly surface: (p: Vec2) => number | null;
+}
+
+export const NO_STAIR_POSTS: PostPlan = { fixed: [], sloped: [], surface: () => null };
+
+interface PostAt {
+  readonly s: number;
+  readonly z: number | null;
+}
+
+/**
+ * Sloupky: na stupních podle plánu, jinde začátek, lomy a konec trasy (mimo ramena) a mezi nimi rovnoměrně
+ * s roztečí nejvýš `spacing` (rozhodnutí 7).
+ */
+export function postStations(st: PathStations, spacing: number, plan: PostPlan = NO_STAIR_POSTS): PostAt[] {
+  const onRun = (s: number) => plan.sloped.some(([a, b]) => s > a - 1 && s < b + 1);
+  const keys = [0, ...st.corners(), st.length].filter((s) => !onRun(s)).map((s) => ({ s, z: null }));
+  const all = [...plan.fixed, ...keys].sort((a, b) => a.s - b.s);
+  const out: PostAt[] = [];
+  for (const k of all) {
+    const prev = out[out.length - 1];
+    if (prev && k.s - prev.s < 1) continue;
+    if (prev) {
+      const n = Math.max(1, Math.ceil((k.s - prev.s) / Math.max(100, spacing) - 1e-6));
+      for (let i = 1; i < n; i++) out.push({ s: prev.s + ((k.s - prev.s) * i) / n, z: null });
+    }
+    out.push(k);
   }
   return out;
 }
@@ -129,9 +154,11 @@ export function railingParts(
   H: number,
   type: RailingType,
   slopedEnds: [boolean, boolean],
+  plan: PostPlan = NO_STAIR_POSTS,
 ): RailingParts {
   const st = new PathStations(path);
-  const posts = postStations(st, type.posts.spacing);
+  const at = postStations(st, type.posts.spacing, plan);
+  const posts = at.map((x) => x.s);
   const rail = railAxis(st, H, type, slopedEnds);
   const tr = type.topRail;
   const bars: RailBar[] = [];
@@ -144,10 +171,14 @@ export function railingParts(
   }
   const pw = type.posts.width;
   if (pw > 0)
-    for (const s of posts) {
-      const { p, t } = st.at(s, true);
-      const top = H - tr.depth;
-      bars.push(bar('post', p, up(p, top), [pw, type.posts.depth], false, t, type.posts.materialId));
+    for (const x of at) {
+      const { p, t } = st.at(x.s, true);
+      const topZ = st.at(x.s).p.z + H - tr.depth;
+      const z = x.z ?? plan.surface(p) ?? p.z;
+      const foot = { ...p, z: type.posts.mount === 'side' ? z - type.posts.anchor : z };
+      bars.push(
+        bar('post', foot, { ...p, z: topZ }, [pw, type.posts.depth], false, t, type.posts.materialId),
+      );
     }
   for (let i = 1; i < posts.length; i++) {
     const half = pw > 0 ? pw / 2 : 0;

@@ -49,6 +49,8 @@ function balcony(c: SampleContext, upper: string, stairId: string, end: Vec2) {
   const cables = Object.values(c.model.railingTypes).find((t) => t.source?.itemId === 'ocel-lanka');
   const rail = rails[0];
   if (!cables || !rail) throw new Error('Chybí zábradlí schodiště nebo typ s lanky');
+  // Ocelové zábradlí kotvené z boku do schodnice, sloupek vždy u přední hrany stupně (oprava 2026-12-02).
+  c.run('railingType.update', { typeId: cables.id, posts: { mount: 'side', onTread: 'front' } });
   c.run('railing.update', {
     railingId: rail.id,
     typeId: cables.id,
@@ -71,7 +73,9 @@ export const RAILING_SCENE: Sample = {
     'výplně, lanka lezitelná ⚠), délka a počet sloupků; Typ = madlo, sloupky, výplň. 3) 3D – lanka ve sklonu ' +
     'ramene a vodorovně po balkonu (jedna trasa: schodiště → hrana balkonu). 4) Změň šířku schodiště v info ' +
     'boxu – zábradlí jde za ním. 5) Nástroj Zábradlí (Shift+R): Volně, Na schodiště, Po hraně desky. ' +
-    '6) Řez A – madlo a sloupky v pohledu.',
+    '6) Řez A – madlo a sloupky v pohledu. 7) Sloupky na rameni stojí na stupních, na každém n-tém stupni na ' +
+    'stejném místě (lanka: z boku u přední hrany, pruty: shora uprostřed); Editor typů › Zábradlí – náhled, ' +
+    'Kotvení a Místo na stupni.',
   build(c) {
     rect(c, 'Zdivo 300', 8000, 6000);
     const [upper = ''] = c.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });

@@ -5,10 +5,10 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
-import { stairGeometry } from '../stair/geometry.ts';
+import { stairGeometry, type StairGeometry } from '../stair/geometry.ts';
 import { offsetPolyline } from './offset.ts';
 import { stairSidePath } from './stair-side.ts';
-import type { Railing, RailingSegment } from './types.ts';
+import type { Railing, RailingSegment, RailingSide } from './types.ts';
 
 /** Kde je volná hloubka vůči směru trasy: vlevo, vpravo, nebo nevíme (volný úsek – obě strany). */
 export type FreeSide = 'left' | 'right' | 'both';
@@ -18,6 +18,8 @@ export interface RailPiece {
   readonly freeSide: FreeSide;
   /** Úsek je na schodišti (šikmé části → přesah madla na koncích). */
   readonly stair: boolean;
+  /** Hostitel schodiště (sloupky na stupních, nášlap pod sloupkem). */
+  readonly host?: { readonly g: StairGeometry; readonly width: number; readonly side: RailingSide };
 }
 
 /** Body obrysu desky od vrcholu from po vrchol to (proti směru hodinových ručiček); from = to → dokola. */
@@ -35,7 +37,8 @@ function piece(m: Model, r: Railing, s: RailingSegment): RailPiece | string {
     if (!st) return `Schodiště ${s.stairId} neexistuje`;
     const g = stairGeometry(m, st);
     if (typeof g === 'string') return g;
-    return { points: stairSidePath(g, st.width, s.side, r.offset), freeSide: s.side, stair: true };
+    const host = { g, width: st.width, side: s.side };
+    return { points: stairSidePath(g, st.width, s.side, r.offset), freeSide: s.side, stair: true, host };
   }
   if (s.kind === 'slab-edge') {
     const slab = m.elements[s.slabId];

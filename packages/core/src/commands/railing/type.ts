@@ -9,7 +9,13 @@ import {
   RAILING_TYPE_LIBRARY,
   railingTypeUsage,
 } from '../../railing/library.ts';
-import { RAILING_INFILLS, type RailingRules, type RailingType } from '../../railing/types.ts';
+import {
+  RAILING_INFILLS,
+  RAILING_POST_MOUNTS,
+  RAILING_POST_ON_TREAD,
+  type RailingRules,
+  type RailingType,
+} from '../../railing/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { GROUP } from './shared.ts';
@@ -43,6 +49,15 @@ const FIELDS = {
       width: S.number('průřez sloupku mm (0 = bez sloupků)', { minimum: 0 }),
       depth: S.number('průřez sloupku mm', { minimum: 0 }),
       spacing: S.number('největší rozteč sloupků mm', { minimum: 200 }),
+      mount: S.enumOf(
+        RAILING_POST_MOUNTS,
+        'kotvení sloupku: top = na nášlap shora, side = z boku do schodnice',
+      ),
+      onTread: S.enumOf(
+        RAILING_POST_ON_TREAD,
+        'místo sloupku na stupni (stejné na všech): front / middle / back',
+      ),
+      anchor: S.number('délka kotvení z boku pod nášlap (mm)', { minimum: 0 }),
       materialId: MAT,
     },
     [],

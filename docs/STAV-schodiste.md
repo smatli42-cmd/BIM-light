@@ -5,6 +5,16 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### Oprava S3: sloupky na stupních, Editor typů › Zábradlí (připomínka uživatele 2026-12-02) – `?ukazka=zabradli`
+
+- Sloupky na rameni stály na čáře předních hran stupňů (uprostřed stupně až o výšku stupně nad nášlapem, „ve
+  vzduchu“) a rozmisťovaly se jen podle rozteče. Teď stojí na každém n-tém stupni vždy na stejném místě
+  (`railing/stair-posts.ts`), spodek na nášlapu, nebo kotvené z boku o délku kotvení pod nášlap; sloupky na
+  podestě stojí na podestě. Typ: `posts.mount` (shora / z boku), `posts.onTread` (u přední hrany / uprostřed /
+  u zadní hrany), `posts.anchor`; migrace 70 → 71.
+- Editor typů › Zábradlí (`ui/type-editor/RailingTypes.tsx`): seznam, náhled pohledu z dílů jádra, nový typ
+  z knihovny, název, značka, sekce typu, Duplikovat, Smazat; v info boxu tlačítko *Správce typů…*.
+
 ### S3 zábradlí (2026-12-02) – scéna `?ukazka=zabradli`, zábradlí i v `dum`
 
 - Jádro `packages/core/src/railing/`: prvek `model.railings` (IfcRailing) s trasou z úseků – strana schodiště
@@ -165,6 +175,13 @@ Další rozhodnutí S1:
 36. Ve 3D se překryvy zábradlí s jinými tělesy neřeší (jako okna); kulatý průřez = osmiúhelník.
 37. IFC: tělo jako IfcFacetedBrep z těles dílů; vazba ke schodišti (`IfcRelConnectsElements`) až s exportem
     schodiště (S5b).
+
+38. Sloupek na rameni = Revit *Baluster per tread*: na stupních 1, 1 + n, 1 + 2n… a vždy na posledním stupni
+    ramene; n = největší, při kterém n × délka stupně po sklonu ≤ největší rozteč typu. Místo na stupni 20 / 50 /
+    80 % hloubky stupně od přední hrany. Konce trasy na rameni sloupek nemají (nejbližší je na stupni).
+39. Kotvení z boku: sloupek ve stejné ose, spodek o délku kotvení (výchozí 150) pod nášlapem; skutečná schodnice
+    ve 3D přijde v S5a – pak se kotvení vztáhne k jejímu boku.
+40. Pruty výplně a lanka dál měří spodní mezeru od čáry předních hran (ČSN měří výšku i mezery od ní).
 
 ## Otevřené
 

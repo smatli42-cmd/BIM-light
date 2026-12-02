@@ -73,4 +73,20 @@ export class PathStations {
     }
     return out;
   }
+
+  /** Staničení nejbližšího bodu trasy k bodu p v půdorysu. */
+  locate(p: Vec2): number {
+    let best = { d: Infinity, s: 0 };
+    for (let j = 1; j < this.path.length; j++) {
+      const a = this.path[j - 1] as Vec3;
+      const b = this.path[j] as Vec3;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const L = dx * dx + dy * dy;
+      const k = L > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)) : 0;
+      const d = Math.hypot(p.x - (a.x + dx * k), p.y - (a.y + dy * k));
+      if (d < best.d - 1e-6) best = { d, s: (this.s[j - 1] as number) + Math.sqrt(L) * k };
+    }
+    return best.s;
+  }
 }

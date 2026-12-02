@@ -6,6 +6,7 @@ import type { ComponentChildren } from 'preact';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 
 /** Kontrola ČSN 74 3305 se stavem pravidel (✓ / ⚠) a mezí v závorce. */
 export function RailingChecks(props: { checks: readonly RailingCheck[] | null; extra?: ComponentChildren }) {
@@ -47,6 +48,16 @@ const ENDS = [
   ['straight', 'rovně'],
   ['down', 'ohyb dolů'],
 ] as const;
+const MOUNTS = [
+  ['top', 'shora na nášlap'],
+  ['side', 'z boku do schodnice'],
+] as const;
+const ON_TREAD = [
+  ['front', 'u přední hrany'],
+  ['middle', 'uprostřed'],
+  ['back', 'u zadní hrany'],
+] as const;
+type Items = typeof INFILLS | typeof PROFILES | typeof ENDS | typeof MOUNTS | typeof ON_TREAD;
 
 type Up = (p: Record<string, unknown>) => void;
 type NumField = readonly [string, string, (t: RailingType) => number, (v: number) => Record<string, unknown>];
@@ -60,6 +71,7 @@ const NUMS: Record<string, readonly NumField[]> = {
   Sloupky: [
     ['Průřez (0 = bez sloupků)', 'post', (t) => t.posts.width, (v) => ({ posts: { width: v, depth: v } })],
     ['Největší rozteč', 'spacing', (t) => t.posts.spacing, (v) => ({ posts: { spacing: v } })],
+    ['Kotvení z boku – délka pod nášlap', 'anchor', (t) => t.posts.anchor, (v) => ({ posts: { anchor: v } })],
   ],
   Výplň: [
     ['Světlá mezera / rozteč lanek', 'gap', (t) => t.infill.spacing, (v) => ({ infill: { spacing: v } })],
@@ -78,13 +90,9 @@ const nums = (title: string, t: RailingType, up: Up) =>
 export function RailingTypeSections({ s, t }: { s: Session; t: RailingType | undefined }) {
   if (!t) return <p class="muted">Typy zábradlí se zkopírují z knihovny s prvním zábradlím.</p>;
   const up: Up = (p) => s.run('railingType.update', { typeId: t.id, ...p });
-  const pick = (
-    label: string,
-    id: string,
-    value: string,
-    items: typeof INFILLS | typeof PROFILES | typeof ENDS,
-    on: (v: string) => void,
-  ) => <Pick label={label} testid={`railing-type-${id}`} value={value} items={items} on={on} />;
+  const pick = (label: string, id: string, value: string, items: Items, on: (v: string) => void) => (
+    <Pick label={label} testid={`railing-type-${id}`} value={value} items={items} on={on} />
+  );
   return (
     <>
       <Section title="Madlo">
@@ -93,8 +101,10 @@ export function RailingTypeSections({ s, t }: { s: Session; t: RailingType | und
       </Section>
       <Section
         title="Sloupky"
-        info="Sloupky na začátku, na konci, v každém lomu trasy a mezi nimi rovnoměrně."
+        info="Na rameni stojí sloupek na každém n-tém stupni, na všech stupních na stejném místě (rozteč po sklonu nejvýš největší rozteč); na podestě a desce v lomech, na koncích a mezi nimi rovnoměrně."
       >
+        {pick('Kotvení', 'mount', t.posts.mount, MOUNTS, (v) => up({ posts: { mount: v } }))}
+        {pick('Místo na stupni', 'on-tread', t.posts.onTread, ON_TREAD, (v) => up({ posts: { onTread: v } }))}
         {nums('Sloupky', t, up)}
       </Section>
       <Section title="Výplň">
@@ -128,12 +138,17 @@ export function RailingTypeHeader(props: {
         on={props.pick}
       />
       <p class="muted">IfcRailingType</p>
-      <button
-        data-testid="railing-type-duplicate"
-        onClick={() => s.run('railingType.duplicate', { typeId: t.id })}
-      >
-        Duplikovat
-      </button>
+      <div class="row-buttons">
+        <button
+          data-testid="railing-type-duplicate"
+          onClick={() => s.run('railingType.duplicate', { typeId: t.id })}
+        >
+          Duplikovat
+        </button>
+        <button data-testid="railing-type-manager" onClick={() => openTypeEditor(s, t.id)}>
+          Správce typů…
+        </button>
+      </div>
     </>
   );
 }

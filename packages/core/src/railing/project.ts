@@ -11,3 +11,14 @@ export const withRailings = <T extends Obj>(data: T): T => ({
 
 /** Migrace 69 → 70: zábradlí (prázdné seznamy); schodiště se nemění. */
 export const projectV69toV70 = (data: Obj): Obj => withRailings(data);
+
+/** Migrace 70 → 71: sloupky typů zábradlí dostanou kotvení shora a místo uprostřed stupně (oprava S3). */
+export const projectV70toV71 = (data: Obj): Obj => ({
+  ...data,
+  railingTypes: Object.fromEntries(
+    Object.entries((data['railingTypes'] ?? {}) as Record<string, Obj>).map(([k, t]) => [
+      k,
+      { ...t, posts: { mount: 'top', onTread: 'middle', anchor: 150, ...(t['posts'] as Obj) } },
+    ]),
+  ),
+});

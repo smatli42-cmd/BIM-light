@@ -34,6 +34,14 @@ export interface RailingTopRail {
   readonly materialId: Id | null;
 }
 
+/** Kotvení sloupku: na nášlap shora, nebo z boku do schodnice / čela desky (Revit Baluster Placement). */
+export type RailingPostMount = 'top' | 'side';
+export const RAILING_POST_MOUNTS: readonly RailingPostMount[] = ['top', 'side'];
+
+/** Místo sloupku na stupni – na každém stupni se sloupkem stejné (Revit „Baluster per tread“). */
+export type RailingPostOnTread = 'front' | 'middle' | 'back';
+export const RAILING_POST_ON_TREAD: readonly RailingPostOnTread[] = ['front', 'middle', 'back'];
+
 export interface RailingPosts {
   /** Průřez sloupku (mm); 0 = bez sloupků (celoskleněné). */
   readonly width: number;
@@ -41,6 +49,10 @@ export interface RailingPosts {
   /** Největší rozteč sloupků (mm); sloupky jsou na začátku, konci a v každém lomu trasy (rozhodnutí 7). */
   readonly spacing: number;
   readonly materialId: Id | null;
+  readonly mount: RailingPostMount;
+  readonly onTread: RailingPostOnTread;
+  /** Délka kotvení z boku pod nášlap (mm). */
+  readonly anchor: number;
 }
 
 /** Výplň (mřížka polí mezi sloupky, základ 18): svislé pruty, vodorovná lanka, sklo, plech, žádná. */

@@ -29,12 +29,15 @@ type LibType = Omit<RailingType, 'id' | 'mark' | 'source'> & {
   readonly materials: { rail: string; posts: string; infill: string };
 };
 
+/** Výchozí kotvení a místo sloupku na stupni (shora, uprostřed stupně, kotvení z boku 150). */
+export const POST_PLACEMENT = { mount: 'top', onTread: 'middle', anchor: 150 } as const;
+
 export const RAILING_TYPE_LIBRARY: readonly LibType[] = [
   {
     key: 'ocel-pruty',
     name: 'Ocel – svislé pruty',
     topRail: { profile: 'round', width: 42, depth: 42, materialId: null },
-    posts: { width: 40, depth: 40, spacing: 1200, materialId: null },
+    posts: { width: 40, depth: 40, spacing: 1200, materialId: null, ...POST_PLACEMENT },
     infill: { kind: 'bars', spacing: 110, size: 16, bottomGap: 100, materialId: null },
     extension: 300,
     end: 'straight',
@@ -44,7 +47,7 @@ export const RAILING_TYPE_LIBRARY: readonly LibType[] = [
     key: 'ocel-lanka',
     name: 'Ocel – vodorovná lanka',
     topRail: { profile: 'rect', width: 60, depth: 12, materialId: null },
-    posts: { width: 40, depth: 40, spacing: 1200, materialId: null },
+    posts: { width: 40, depth: 40, spacing: 1200, materialId: null, ...POST_PLACEMENT },
     infill: { kind: 'cables', spacing: 100, size: 6, bottomGap: 100, materialId: null },
     extension: 300,
     end: 'straight',
@@ -54,7 +57,7 @@ export const RAILING_TYPE_LIBRARY: readonly LibType[] = [
     key: 'sklo',
     name: 'Sklo s madlem',
     topRail: { profile: 'round', width: 42, depth: 42, materialId: null },
-    posts: { width: 40, depth: 40, spacing: 1200, materialId: null },
+    posts: { width: 40, depth: 40, spacing: 1200, materialId: null, ...POST_PLACEMENT },
     infill: { kind: 'glass', spacing: 0, size: 17, bottomGap: 60, materialId: null },
     extension: 300,
     end: 'straight',
