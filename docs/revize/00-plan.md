@@ -56,7 +56,7 @@ od nejvyššího rizika ztráty dat. Číslo v závorce = počet souborů včetn
 - [x] 11 `steny-vyska-typ` – `wall-height`, `wall-props`, `wall-type`, `commands/wall-type` (34)
 - [x] 12 `napojeni` – `junction` (33)
 - [x] 13 `materialy-skladby` – `material`, `commands/material`, `composition`, `commands/composition`, `join-priority` (26)
-- [ ] 14 `otvory` – `opening`, `commands/opening` (41)
+- [x] 14 `otvory` – `opening`, `commands/opening` (41)
 - [ ] 15 `okna-dvere-jadro` – `window` (37)
 - [ ] 16 `okna-prikazy-mrizka-znacky` – `commands/window`, `panel-grid`, `tag`, `commands/tag` (19)
 
