@@ -4,7 +4,8 @@
 // zvlášť (temporary.ts); prvek se ukáže, jen když ho nevyřadí ani jedno.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { tempOwners, tempShows, type TempVisibility } from './temporary.ts';
+import { isHideable, tempOwners, tempShows, type TempVisibility } from './temporary.ts';
+import { itemOf, kindName } from '../rules/items.ts';
 import { isExcluded } from '../group/excluded.ts';
 
 /** Co z pohledu rozhoduje o skrytí prvku. */
@@ -39,4 +40,17 @@ export function withoutHidden(hidden: readonly Id[] | null | undefined, ids?: re
   if (!ids) return [];
   const gone = new Set(ids);
   return (hidden ?? []).filter((x) => !gone.has(x));
+}
+
+/**
+ * Id, která jdou v pohledu skrýt (existují a mají vlastní kresbu – registr druhů, revize 34-2). Když nejde
+ * žádné, vrátí důvod: prvek neexistuje, nebo se skrývá jinak (krov přes trámy, skupina přes členy).
+ */
+export function hideableIds(model: Model, ids: readonly Id[]): { ids: Id[]; reason: string } {
+  const ok = ids.filter((id) => isHideable(model, id));
+  const other = ids.map((id) => itemOf(model, id)).find((it) => it);
+  const reason = other
+    ? `${kindName(other.kind)[0]} nemá v pohledu vlastní kresbu – skrývá se přes své členy nebo díly`
+    : 'Žádný ze zadaných prvků neexistuje';
+  return { ids: ok, reason };
 }

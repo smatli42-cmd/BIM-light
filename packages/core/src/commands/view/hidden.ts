@@ -2,7 +2,7 @@
 // prvky): příkazy pro půdorys, řez i 3D pohled. Mění jen seznam skrytých v datech pohledu, ne prvky.
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { withHidden, withoutHidden } from '../../view/hidden.ts';
+import { hideableIds, withHidden, withoutHidden } from '../../view/hidden.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -29,8 +29,10 @@ function putHidden(m: Model, viewId: Id, hidden: readonly Id[]): Model {
   return fail('not-found', `Pohled ${viewId} neexistuje`);
 }
 
-const exists = (m: Model, id: Id) =>
-  !!(m.elements[id] || m.rooms[id] || m.openings[id] || m.slabOpenings[id]);
+/** Popis parametru `elementIds` příkazů skrytí (trvalého i dočasného). */
+export const ELEMENT_IDS =
+  'id prvků a anotací všech druhů s vlastní kresbou: stěny, desky, střechy, trámy, schodiště, zábradlí, ' +
+  'místnosti, otvory, elektro prvky, kóty, výškové kóty půdorysu, značky stěn, značky řezů, 2D kresba';
 
 const VIEW_ID = { ...S.id, description: 'id půdorysu, řezu nebo 3D pohledu' };
 
@@ -38,21 +40,21 @@ export const viewHideElements = defineCommand<{ viewId: Id; elementIds: Id[] }>(
   name: 'view.hideElements',
   label: 'Skrýt v pohledu',
   description:
-    'Trvale skryje prvky v pohledu (půdorys, řez nebo 3D; Revit Skrýt v pohledu – prvky). Pohled si to ' +
-    'pamatuje i po zavření okna. Jen zobrazení: napojení a ořezy ostatních prvků se nemění. ' +
-    'Zpět: view.unhideElements.',
+    'Trvale skryje prvky v pohledu (půdorys, řez nebo 3D; Revit Skrýt v pohledu – prvky) – prvky stavby ' +
+    'i anotace všech druhů (schodiště, zábradlí, elektro, kóty, 2D kresba…). Pohled si to pamatuje i po ' +
+    'zavření okna. Jen zobrazení: napojení a ořezy ostatních prvků se nemění. Zpět: view.unhideElements.',
   group: 'Zobrazení',
   params: S.object(
     {
       viewId: VIEW_ID,
-      elementIds: { type: 'array', items: S.id, description: 'id prvků (stěny, desky, střechy, trámy…)' },
+      elementIds: { type: 'array', items: S.id, description: ELEMENT_IDS },
     },
     ['viewId', 'elementIds'],
   ),
   run(model, p) {
-    const ok = p.elementIds.filter((id) => exists(model, id));
-    if (ok.length === 0) fail('invalid', 'Žádný ze zadaných prvků neexistuje');
-    return { model: putHidden(model, p.viewId, withHidden(hiddenOf(model, p.viewId), ok)) };
+    const ok = hideableIds(model, p.elementIds);
+    if (ok.ids.length === 0) fail('invalid', ok.reason);
+    return { model: putHidden(model, p.viewId, withHidden(hiddenOf(model, p.viewId), ok.ids)) };
   },
 });
 

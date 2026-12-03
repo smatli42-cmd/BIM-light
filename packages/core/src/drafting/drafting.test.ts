@@ -126,7 +126,8 @@ describe('pravidla-interakce / výběr: 2D kresba', () => {
     const display = createDefaultDisplay(sequentialIds(500));
     const layer = Object.values(display.layers).find((l) => l.name === 'Kresba 2D');
     const view = { styleId: Object.keys(display.styles)[0], local: {}, elementOverrides: {}, name: 'p' };
-    const model = { display, drafts: { d1: { ...d, annotationLayerId: layer?.id } } } as unknown as Model;
+    const drafts = { d1: { ...d, annotationLayerId: layer?.id } };
+    const model = { display, drafts, groups: {} } as unknown as Model;
     const owner = { kind: 'storey', storeyId: 's1' } as const;
     const r = { x0: -10, y0: -10, x1: 600, y1: 10 };
     expect(draftsInRect(model, view as never, owner, r, false)).toEqual([]);

@@ -2,7 +2,9 @@
 // půdorys, řez i 3D pohled – stejné id pohledu jako v ostatních příkazech. Mění jen stav pohledu, ne prvky.
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { hideableIds } from '../../view/hidden.ts';
 import { tempHide, tempIsolate, type TempVisibility } from '../../view/temporary.ts';
+import { ELEMENT_IDS } from './hidden.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -26,17 +28,17 @@ function putTemporary(m: Model, viewId: Id, temp: TempVisibility | null): Model 
   return fail('not-found', `Pohled ${viewId} neexistuje`);
 }
 
-/** Jen id, která v modelu jsou (prvky, místnosti, otvory). */
+/** Jen id, která jdou v pohledu skrýt (registr druhů: existují a mají vlastní kresbu). */
 function known(m: Model, ids: readonly Id[]): Id[] {
-  const ok = ids.filter((id) => m.elements[id] || m.rooms[id] || m.openings[id] || m.slabOpenings[id]);
-  if (ok.length === 0) fail('invalid', 'Žádný ze zadaných prvků neexistuje');
-  return ok;
+  const ok = hideableIds(m, ids);
+  if (ok.ids.length === 0) fail('invalid', ok.reason);
+  return ok.ids;
 }
 
 const PARAMS = S.object(
   {
     viewId: { ...S.id, description: 'id půdorysu, řezu nebo 3D pohledu' },
-    elementIds: { type: 'array', items: S.id, description: 'id prvků (stěny, desky, střechy, trámy…)' },
+    elementIds: { type: 'array', items: S.id, description: ELEMENT_IDS },
   },
   ['viewId', 'elementIds'],
 );
@@ -61,7 +63,7 @@ export const viewIsolateTemporary = defineCommand<{ viewId: Id; elementIds: Id[]
   label: 'Dočasně izolovat',
   description:
     'V okně ukáže jen zadané prvky (Revit HI, Archicad Zobrazit jen výběr); otvory izolovaných stěn ' +
-    'a desek zůstanou. Předchozí dočasné skrytí nahradí.',
+    'a desek zůstanou, volné anotace (kóty, 2D kresba, značky řezů) také. Předchozí dočasné skrytí nahradí.',
   group: 'Zobrazení',
   shortcut: 'Alt+I',
   params: PARAMS,

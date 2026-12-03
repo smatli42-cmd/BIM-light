@@ -7,7 +7,6 @@ import type { Dimension } from '../dimension/types.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { rulesFor } from '../rules/cross-rules.ts';
 import { type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { wallCutRelation } from '../wall/cut.ts';
@@ -56,9 +55,14 @@ export function dimensionFacts(d: Dimension): ElementFacts {
   };
 }
 
-/** Je kóta v pohledu vidět? Jen podle skupiny anotací; zámek platí i bez ohledu na to (základ 28). */
+/**
+ * Je kóta v pohledu vidět? Podle skupiny anotací (zámek platí i bez ohledu na to, základ 28) a skrytí
+ * v pohledu (revize 34-2: kótu jde skrýt jako každý jiný druh).
+ */
 export const isDimensionVisible = (model: Model, view: View, d: Dimension): boolean =>
-  d.storeyId === view.storeyId && layerState(model.display, view, d.annotationLayerId).visible;
+  d.storeyId === view.storeyId &&
+  layerState(model.display, view, d.annotationLayerId).visible &&
+  viewShows(model, view, d.id);
 
 /** Materiály a šrafy projektu pro kresbu (šrafy v měřítku šraf stylu). */
 function drawLookup(model: Model, view: View): DrawLookup {
@@ -182,32 +186,14 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
   // a ořezy se počítaly z celého modelu.
   const filtered = view.temporary || view.hiddenElements?.length || hasExcluded(model);
   const primitives = filtered
-    ? out.filter((p) => !p.source.elementId || viewShows(model, view, p.source.elementId))
+    ? out.filter((p) => {
+        // Anotace nesou id v `dimensionId` (kóty, výškové kóty), prvky v `elementId`.
+        const id = p.source.elementId ?? p.source.dimensionId;
+        return !id || viewShows(model, view, id);
+      })
     : out;
   const font = styleDrawingFont(model.display.styles[view.styleId]);
   return { scale: view.scale, primitives: withDrawingFont(primitives, font) };
 }
 
-/** Jde prvek nebo kóta v pohledu vybrat? Zamčená nebo skrytá vrstva = ne. */
-export function isSelectable(model: Model, view: View, id: Id): boolean {
-  if (!viewShows(model, view, id)) return false;
-  const el = model.elements[id];
-  if (el) {
-    const s = categoryState(model.display, view, el.category);
-    return rulesFor(el.category).selectable && el.storeyId === view.storeyId && s.visible && !s.locked;
-  }
-  const r = model.rooms[id];
-  if (r) {
-    const s = categoryState(model.display, view, 'room');
-    return rulesFor('room').selectable && r.storeyId === view.storeyId && s.visible && !s.locked;
-  }
-  const o = model.openings[id] ?? model.slabOpenings[id];
-  if (o) {
-    const s = categoryState(model.display, view, 'opening');
-    return rulesFor('opening').selectable && o.storeyId === view.storeyId && s.visible && !s.locked;
-  }
-  const d = model.dimensions[id];
-  if (!d) return false;
-  const s = layerState(model.display, view, d.annotationLayerId);
-  return rulesFor('dimension').selectable && d.storeyId === view.storeyId && s.visible && !s.locked;
-}
+export { isSelectable } from './selectable.ts';

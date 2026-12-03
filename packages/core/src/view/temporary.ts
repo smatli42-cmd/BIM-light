@@ -3,6 +3,8 @@
 // napojení, ořezy stěn střechou a výpočty se počítají z celého modelu (skrytá střecha stěny dál ořízne).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { rulesFor } from '../rules/cross-rules.ts';
+import { hostIdsOf, itemOf } from '../rules/items.ts';
 
 /** `hide` = tyto prvky skrýt; `isolate` = ukázat jen tyto prvky. */
 export interface TempVisibility {
@@ -10,32 +12,44 @@ export interface TempVisibility {
   readonly elementIds: readonly Id[];
 }
 
-/**
- * Prvky, podle kterých se řídí viditelnost položky: otvor ve stěně patří hostiteli, otvor v deskách
- * deskám, značka stěně. Ostatní (stěna, deska, střecha, trám, místnost…) samy sobě. Neznámé id = [].
- */
-export function tempOwners(model: Model, id: Id): readonly Id[] {
-  if (model.elements[id] || model.rooms[id]) return [id];
-  const o = model.openings[id];
-  if (o) return [id, o.hostId];
-  const so = model.slabOpenings[id];
-  if (so) return [id, ...so.hostIds];
-  const tag = model.wallTags[id];
-  if (tag) return [tag.wallId];
-  return [];
+/** Podle čeho se položka v pohledu skrývá: její „vlastníci“ a zda ji izolace jiných prvků nechá být. */
+interface HideRule {
+  readonly owners: readonly Id[];
+  readonly stays: boolean;
+}
+
+const NO_RULE: HideRule = { owners: [], stays: true };
+
+/** Pravidlo skrývání podle registru druhů (sloupec `viewHide`); neznámé id nebo druh bez kresby = bez vlastníků. */
+function hideRule(model: Model, id: Id): HideRule {
+  const it = itemOf(model, id);
+  const hide = it ? rulesFor(it.kind).viewHide : 'never';
+  if (!it || hide === 'never') return NO_RULE;
+  return { owners: hide === 'host' ? [id, ...hostIdsOf(it)] : [id], stays: hide === 'stay' };
 }
 
 /**
- * Ukáže dočasný stav okna položku `id`? Anotace a značky řezů (nejsou to prvky modelu) zůstanou vždy;
- * skrytý hostitel skryje i své otvory, izolovaný hostitel je ukáže.
+ * Prvky, podle kterých se řídí viditelnost položky: každý druh z registru sám sobě (stěna, deska, schodiště,
+ * zábradlí, elektro, kóta, 2D kresba…), otvor ve stěně navíc hostiteli, otvor v deskách deskám, značka stěně
+ * (revize 34-2). Neznámé id a druh bez vlastní kresby (krov, skupina) = [].
+ */
+export const tempOwners = (model: Model, id: Id): readonly Id[] => hideRule(model, id).owners;
+
+/** Jde prvek v pohledu skrýt nebo izolovat? (Existuje a má v pohledu vlastní kresbu.) */
+export const isHideable = (model: Model, id: Id): boolean => tempOwners(model, id).length > 0;
+
+/**
+ * Ukáže dočasný stav okna položku `id`? Skrytí platí pro každý druh; skrytý hostitel skryje i své otvory,
+ * izolovaný hostitel je ukáže. Izolace nechá volné anotace (kóty, 2D kresba, značky řezů – nejsou to prvky
+ * stavby); položky bez vlastní kresby zůstanou vždy.
  */
 export function tempShows(model: Model, temp: TempVisibility | null | undefined, id: Id): boolean {
   if (!temp) return true;
-  const owners = tempOwners(model, id);
-  if (owners.length === 0) return true;
+  const rule = hideRule(model, id);
+  if (rule.owners.length === 0) return true;
   const set = new Set(temp.elementIds);
-  const hit = owners.some((x) => set.has(x));
-  return temp.mode === 'hide' ? !hit : hit;
+  const hit = rule.owners.some((x) => set.has(x));
+  return temp.mode === 'hide' ? !hit : hit || rule.stays;
 }
 
 /** Další stav po „skrýt“: přidá do skrytých; v izolaci je z izolovaných odebere (jako Revit HH). */

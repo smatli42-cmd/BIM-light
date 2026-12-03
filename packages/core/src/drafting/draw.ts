@@ -9,6 +9,7 @@ import { annotationFacts } from '../section/facts.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { GraphicEffect, ResolvedEffect } from '../style/types.ts';
 import { layerState } from '../view/effective.ts';
+import { viewShows } from '../view/hidden.ts';
 import type { GraphicView } from '../view/types.ts';
 import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
 import { keyholePolygon, pathPoints, segmentsPoints, shapeSegments } from './path.ts';
@@ -23,10 +24,13 @@ export const ownedBy = (d: DraftItem, owner: DraftOwner): boolean =>
     ? d.owner.storeyId === (owner as { storeyId: Id }).storeyId
     : d.owner.sectionId === (owner as { sectionId: Id }).sectionId);
 
-/** Položky vlastníka viditelné v pohledu (skupina anotací zapnutá). */
+/** Položky vlastníka viditelné v pohledu (skupina anotací zapnutá, položka v pohledu neskrytá – revize 34-2). */
 export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner): DraftItem[] {
   return Object.values(model.drafts ?? {}).filter(
-    (d) => ownedBy(d, owner) && layerState(model.display, view, d.annotationLayerId).visible,
+    (d) =>
+      ownedBy(d, owner) &&
+      layerState(model.display, view, d.annotationLayerId).visible &&
+      viewShows(model, view, d.id),
   );
 }
 
