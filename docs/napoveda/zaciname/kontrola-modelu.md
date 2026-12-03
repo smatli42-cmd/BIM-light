@@ -1,0 +1,63 @@
+---
+id: kontrola-modelu
+nazev: Kontrola modelu
+oddil: Začínáme
+poradi: 25
+---
+**Kontrola modelu** projde celý projekt a hledá **porušenou celistvost** – místa, kde jeden záznam odkazuje
+na jiný, který už neexistuje. Příklad: okno ve stěně, která v modelu není, schodiště na smazaném podlaží,
+typ trámu s materiálem, který někdo smazal, nebo dvě okna se stejným označením O01. Vzor je *Audit*
+v Revitu. Kontrola **nic nemaže a nic neopravuje**, jen vypíše, co našla.
+
+Je to jiná kontrola než **Zkontrolovat podlaží** – ta hledá chyby kreslení (překryté stěny, nenapojené
+konce, velmi krátké stěny) a model při nich zůstává v pořádku.
+
+## Jak ji spustit
+
+1. Zvol nástroj **Výběr** a nic nevybírej (Esc).
+2. V info boxu vlevo je oddíl **Kontrola**. Klikni na **Zkontrolovat celý model**.
+3. Pod tlačítkem se objeví „Model je v pořádku.“, nebo počet **porušení** a **varování** a jejich seznam.
+   Klik na řádek vybere dotčený prvek, pokud je to prvek stavby na výkrese.
+
+AI má stejnou kontrolu jako dotaz `model.integrity`.
+
+## Při otevření souboru
+
+Program zkontroluje každý projekt, který otevřeš ze souboru nebo z Posledních projektů:
+
+- **Soubor je v pořádku** – otevře se jako vždy.
+- **V souboru jsou porušení** – projekt se **otevře** a nahoře se ukáže červený pruh *Kontrola modelu* se
+  seznamem, co je poškozené. Nic se nesmazalo ani nezměnilo. Pruh zavřeš tlačítkem **Zavřít**; seznam pak
+  najdeš kdykoli přes Zkontrolovat celý model.
+- **Část souboru má poškozený tvar** (není čitelná jako data) – soubor se neotevře a hláška řekne, která
+  část je poškozená. U projektu uloženého v prohlížeči se otevře předchozí čitelná verze.
+
+## Co dělat, když kontrola něco hlásí
+
+Porušení znamená, že v souboru zůstal **sirotek** – prvek bez svého hostitele, typu nebo podlaží. Takový
+prvek se nemusí kreslit a nemusí být ve výkazech.
+
+- **Otvor, elektro prvek nebo značka bez stěny** – vyber prvek (klik na řádek) a smaž ho, nebo ho vlož znovu
+  do správné stěny.
+- **Prvek s typem nebo materiálem, který neexistuje** – přiřaď prvku jiný typ, typu jiný materiál.
+- **Stejné označení dvou oken nebo dveří** – použij Přečíslovat okna / dveře (`opening.renumberTags`), nebo
+  jedno označení přepiš v info boxu.
+- **Prvek na neexistujícím podlaží** – smaž ho; na výkrese žádného podlaží není.
+- Když si nejsi jistý, **ulož si kopii souboru** (Uložit jako) a vrať se ke starší verzi: Soubor ›
+  Verze v prohlížeči.
+
+**Varování** (menší puntík v seznamu) jsou neškodné zbytky, například pohled, který si pamatuje skrytí
+už smazaného prvku. Práci nevadí.
+
+Porušení by vznikat neměla – každé je chyba programu. Když se objeví v projektu, který jsi neotevíral ze
+starého souboru, dej vědět, po kterém kroku se to stalo.
+
+## Vyzkoušej
+
+[Ukázka Kontrola modelu](ukazka:kontrola-modelu) – dům se schodištěm, oknem a rozdělenou stěnou; popis
+ukázky vede přes kroky, které dřív model poškodily (smazání podlaží se zábradlím, kopie otvoru schodiště,
+kopie stěny s oknem, sloučení stěn, smazání materiálu).
+
+## Související
+
+[Podlaží](napoveda:podlazi) · [Prostředí aplikace](napoveda:prostredi)

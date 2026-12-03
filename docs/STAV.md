@@ -1,12 +1,21 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`) a první oprava z ní: cvičná lekce už nemůže přepsat soubor projektu (05-1); schodiště: čtyři konstrukce (monolitické, schodnicové, konzolové, s bočními schodnicemi), oprava přepínání typu, Kontrola ČSN dolů, IFC IfcStair; zábradlí podle připomínek (úchopy konců, vršek sloupku podle madla, profily madla a sloupku, přesah na obou koncích, oprava kotvení z boku); oprava zábradlí: sloupky na stupních vždy na stejném místě (shora / z boku), Editor typů › Zábradlí; schodiště S3 zábradlí (trasa po schodišti, hraně desky i volně, výška podle ČSN 74 3305, kontroly, nástroj Shift+R, půdorys, řez, 3D, IFC); 2026-12-01 – schodiště S2c (výběr, úchopy, přesun / kopie / zrcadlení, schodiště v domě); schodiště S2b (nástroj Schodiště, info box s Kontrolou ČSN, Editor typů); schodiště S2a (kresba v půdorysu podle ČSN 01 3420, otvor ve stropě, řez); schodiště S1 (jádro, výpočet a kontroly ČSN, 3D, příkazy a dotazy pro AI); oprava malinkých ikon v tlačítkách info boxu; ikony potvrzeny uživatelem; nové ikony prvků podle volby uživatele (stěna, okno, otvor, střecha, řez, pohled, výšková kóta, trám, vikýř, místnost); oprava souhrnu volby ikon (výběr z Návrhu i s SVG); galerie ikon: Návrh k odsouhlasení podle volby uživatele; galerie ikon: výběr podoby BIM ikon klikem, vlastní SVG, Kopírovat volbu; oprava šrafy izolace v lichoběžníkové stěně (vlnovka sleduje šikmé líce vrstvy, rozteč stálá; proměnná vrstva v editoru typů); zalamování tlačítek v info boxu a větší ikony v tlačítkách; stěna z obrysu (obrys z úseček a oblouků, jeden materiál, překryv podle priority, převod 2D čáry, kouzelná hůlka); lichoběžníková stěna (tloušťka na začátku a na konci, proměnná vrstva, napojení i na šikmý líc, otvory, výkaz, IFC; metoda nástroje Stěna, Geometrie stěny, úchyty); typy čar podle ISO 128-20 (vzor v mm na papíře, mění se s měřítkem, čára začíná a končí čárkou, 10 typů); přesah střechy jen z části skladby a podbití (okap, štít); 2D kresba (čára, řetězová čára, oblouk, kružnice, obdélník, šrafa s ostrůvky; v půdorysu i v řezu; přichytávání, Prodloužit / Oříznout, Stěna z čáry); okno nad rovinou řezu se v půdorysu řeže ve středu své výšky (nadsvětlík od parapetu 2 000 čárkovaně, volba Zobrazení v půdorysu); strop podkroví napojený na střechu (funkce desky Strop, Spojit prvky strop × střecha, společné vrstvy bez čáry, nad stropem jen krytina); nástroj ve 3D (přepne na Výběr, návrat vrátí nástroj); trasování podlaží (šedý odkaz, přichytávání k odkazu, zapamatování, Shift+F2); správa podlaží (okno Nastavení podlaží, vložit nad / pod, 1.PP, duplikovat, číslování, úrovně v řezu); vikýř etapa 1: typ vikýře (skladby čela, bočnic, střechy), napojené rohy, přerušená nadezdívka pod čelem; 2026-11-30 – odkazová čára popisky místnosti (rovná i lomená, úchyty, zapne se posunem razítka ven); ikony: pravidla stylu, galerie ikon, obecné akce z Lucide (BIM ikony čekají na výběr uživatele); Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-03 – kolo 2 oprav z revize: kontrola celistvosti modelu (`docs/STAV-celistvost.md`; dotaz `model.integrity`, kontrola po každém AI scénáři, po každé ukázce a při otevření souboru; opravy 08-1, 06-1, 07-1, 18-2, 13-1, 16-1, 09-2, 02-1); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`) a první oprava z ní: cvičná lekce už nemůže přepsat soubor projektu (05-1); schodiště: čtyři konstrukce (monolitické, schodnicové, konzolové, s bočními schodnicemi), oprava přepínání typu, Kontrola ČSN dolů, IFC IfcStair; zábradlí podle připomínek (úchopy konců, vršek sloupku podle madla, profily madla a sloupku, přesah na obou koncích, oprava kotvení z boku); oprava zábradlí: sloupky na stupních vždy na stejném místě (shora / z boku), Editor typů › Zábradlí; schodiště S3 zábradlí (trasa po schodišti, hraně desky i volně, výška podle ČSN 74 3305, kontroly, nástroj Shift+R, půdorys, řez, 3D, IFC); 2026-12-01 – schodiště S2c (výběr, úchopy, přesun / kopie / zrcadlení, schodiště v domě); schodiště S2b (nástroj Schodiště, info box s Kontrolou ČSN, Editor typů); schodiště S2a (kresba v půdorysu podle ČSN 01 3420, otvor ve stropě, řez); schodiště S1 (jádro, výpočet a kontroly ČSN, 3D, příkazy a dotazy pro AI); oprava malinkých ikon v tlačítkách info boxu; ikony potvrzeny uživatelem; nové ikony prvků podle volby uživatele (stěna, okno, otvor, střecha, řez, pohled, výšková kóta, trám, vikýř, místnost); oprava souhrnu volby ikon (výběr z Návrhu i s SVG); galerie ikon: Návrh k odsouhlasení podle volby uživatele; galerie ikon: výběr podoby BIM ikon klikem, vlastní SVG, Kopírovat volbu; oprava šrafy izolace v lichoběžníkové stěně (vlnovka sleduje šikmé líce vrstvy, rozteč stálá; proměnná vrstva v editoru typů); zalamování tlačítek v info boxu a větší ikony v tlačítkách; stěna z obrysu (obrys z úseček a oblouků, jeden materiál, překryv podle priority, převod 2D čáry, kouzelná hůlka); lichoběžníková stěna (tloušťka na začátku a na konci, proměnná vrstva, napojení i na šikmý líc, otvory, výkaz, IFC; metoda nástroje Stěna, Geometrie stěny, úchyty); typy čar podle ISO 128-20 (vzor v mm na papíře, mění se s měřítkem, čára začíná a končí čárkou, 10 typů); přesah střechy jen z části skladby a podbití (okap, štít); 2D kresba (čára, řetězová čára, oblouk, kružnice, obdélník, šrafa s ostrůvky; v půdorysu i v řezu; přichytávání, Prodloužit / Oříznout, Stěna z čáry); okno nad rovinou řezu se v půdorysu řeže ve středu své výšky (nadsvětlík od parapetu 2 000 čárkovaně, volba Zobrazení v půdorysu); strop podkroví napojený na střechu (funkce desky Strop, Spojit prvky strop × střecha, společné vrstvy bez čáry, nad stropem jen krytina); nástroj ve 3D (přepne na Výběr, návrat vrátí nástroj); trasování podlaží (šedý odkaz, přichytávání k odkazu, zapamatování, Shift+F2); správa podlaží (okno Nastavení podlaží, vložit nad / pod, 1.PP, duplikovat, číslování, úrovně v řezu); vikýř etapa 1: typ vikýře (skladby čela, bočnic, střechy), napojené rohy, přerušená nadezdívka pod čelem; 2026-11-30 – odkazová čára popisky místnosti (rovná i lomená, úchyty, zapne se posunem razítka ven); ikony: pravidla stylu, galerie ikon, obecné akce z Lucide (BIM ikony čekají na výběr uživatele); Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Kolo 2 oprav z revize – kontrola celistvosti modelu (2026-12-03) – v `docs/STAV-celistvost.md` (Rozhodl Code 1–10), scény `?ukazka=kontrola-modelu`, `?ukazka=skupiny-schodiste`
+
+- **Kontrola celistvosti** (`integrity/`, dotaz `model.integrity`): odkazy do prázdna, zdvojená id, díly generátorů
+  a označení oken. Běží po každém AI scénáři, po stavbě každé ukázky a při otevření souboru (pruh „Kontrola
+  modelu“, info box Kontrola › Zkontrolovat celý model). Nic neopravuje. Nápověda: Kontrola modelu.
+- **Opravené cesty:** schodiště ve skupině (08-1), smazání podlaží (06-1), kopie otvoru schodiště (07-1, 18-2),
+  smazání materiálu (13-1), označení kopií oken (16-1), sloučení stěn (09-2), zakončení trámu ke smazané střeše
+  (nález kontroly), tvar souboru při načtení (02-1). Otevřené: kóty při sloučení stěn, opravný příkaz.
 
 ### Revize kódu a oprava 05-1 – pojistky ukládání během lekce (2026-12-02)
 
@@ -206,9 +215,14 @@ Podrobnosti kroků z 2026-11-29 a 2026-11-30 jsou v `docs/STAV-archiv-3.md`.
 
 ## Rozhodl Code (k potvrzení)
 
-V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a kopie (K1) v `docs/STAV-presun-kopie.md`; napojení stěn 1–8 v `docs/STAV-napojeni.md`; odolnost 1–8 v `docs/STAV-odolnost.md`; rovina řezu v místě otvoru 1–5 v `docs/STAV-rovina-rezu.md`.
+V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a kopie (K1) v `docs/STAV-presun-kopie.md`; napojení stěn 1–8 v `docs/STAV-napojeni.md`; odolnost 1–8 v `docs/STAV-odolnost.md`; rovina řezu v místě otvoru 1–5 v `docs/STAV-rovina-rezu.md`. Kontrola celistvosti 1–10 v `docs/STAV-celistvost.md`, kontrola při otevření souboru 10–13 v `docs/STAV-odolnost.md`.
 
 ## Další krok
+
+**Hotovo 2026-12-03, k vyzkoušení:** kolo 2 oprav z revize – kontrola celistvosti modelu (`?ukazka=kontrola-modelu`,
+`?ukazka=skupiny-schodiste`; `docs/STAV-celistvost.md`). K potvrzení: Rozhodl Code 1–10 tam a 10–13
+v `docs/STAV-odolnost.md`. **Další z TOP 5 revize:** 3 překreslování a mezipaměti, 4 Zpět / Znovu, 5 registr druhů
+prvků (pořadí určí uživatel); z kola 2 zbývá převod kót při sloučení stěn a opravný příkaz (na pokyn).
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
@@ -263,6 +277,8 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
 
 ## Otevřené
 
+- **Kontrola celistvosti (kolo 2 oprav z revize):** převod půdorysných kót při sloučení stěn (09-2 zbytek),
+  opravný příkaz na sirotky, 06-5, 07-2, 01-12, 19-2 – v `docs/STAV-celistvost.md` (Otevřené).
 - **Rovina řezu:** místní rovina řezu (Revit Plan Region), pás vícepásové stěny ve zvednuté rovině, výšková
   kóta parapetu v půdorysu – v `docs/STAV-rovina-rezu.md` (Otevřené).
 - **Okna a dveře v řezu a formulář pravidel kresby** odloženy 2026-12-01 (uživatel promýšlí zadání); rozdělaná
@@ -354,7 +370,7 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po zábradlí S3, 2026-12-02)
+## Největší soubory (po kole 2 oprav z revize, 2026-12-03 – tabulka beze změny)
 
 **Rozděleno 2026-12-01 se souhlasem uživatele (základ 33):** `docs/STAV.md` měl 41 KB – podrobné Hotovo kroků
 2026-11-29 a 2026-11-30 je v `docs/STAV-archiv-3.md` (zde jen nadpisy); STAV.md teď 29 KB. Tabulka níže beze změny

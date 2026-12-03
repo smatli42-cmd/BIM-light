@@ -4,7 +4,7 @@ Podnět: Ardit Designer se uživateli zasekl v Chromu (nenačetl vzorový projek
 smazat data webu. Zásady: základ 35 v `rozhodnuti-bim-light.md`, podrobně sekce 17a v
 `rozhodnuti-platforma-ui-vystupy.md`.
 
-## Hotovo (2026-11-29)
+## Hotovo (2026-11-29, kontrola při otevření 2026-12-03)
 
 - **Bezpečné čtení uloženého nastavení** – `apps/sandbox/src/platform/stored.ts` je jediné místo, které čte
   a zapisuje localStorage. Hodnota = obálka `{ v, data }`, popis hodnoty (`StoredSpec`) má verzi, výchozí
@@ -22,6 +22,9 @@ smazat data webu. Zásady: základ 35 v `rozhodnuti-bim-light.md`, podrobně sek
 - Testy: `platform/stored.test.ts`, `platform/safe-start.test.ts`, `ui/samples/open.test.ts`,
   e2e `apps/sandbox/e2e/odolnost.spec.ts` (poškozená data, `?bezpecne`, dva nedokončené starty, pád panelu,
   globální chyba, Obnovit rozhraní, záchranné stažení, neznámá ukázka).
+- **Kontrola modelu při otevření (2026-12-03, revize 02-1)** – `persistence/project-file.ts` (tvar všech částí,
+  `issues` z `integrity/`), pruh `ui/project/IntegrityBanner.tsx`, info box Kontrola › Zkontrolovat celý model;
+  testy `persistence/project-audit.test.ts`, e2e `kontrola-modelu.spec.ts`. Podrobně `docs/STAV-celistvost.md`.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -41,6 +44,18 @@ smazat data webu. Zásady: základ 35 v `rozhodnuti-bim-light.md`, podrobně sek
 8. Neznámá ukázka v adrese nově ukáže hlášku (dřív tiše prázdný projekt).
 9. Testovací scéna v `samples/scenes.ts` se nepřidává (krok nemění model); vyzkoušet jde adresou `?bezpecne`
    a kombinací `?bezpecne&ukazka=dum` (ukázka se neotevře).
+
+10. **Kontrola modelu při otevření (revize 02-1, 2026-12-03; vzor Revit Audit):** každý projekt otevřený ze
+    souboru nebo z prohlížeče projde kontrolou celistvosti. S porušením (odkaz do prázdna, zdvojené id…) se
+    **otevře** a nahoře je pruh „Kontrola modelu“ se seznamem; nic se nemaže ani neopravuje. Pruh zůstane, dokud
+    ho uživatel nezavře; varování (neškodné zbytky) pruh nevyvolají.
+11. **Poškozený tvar** – část modelu, která není objekt, nebo záznam, který není objekt – se **neotevře**
+    (hláška jmenuje část); u projektu v prohlížeči se otevře předchozí čitelná verze. Dřív se kontrolovalo jen
+    pět částí.
+12. **Chybějící část modelu** se při načtení doplní prázdná (jinak by projekt nešel otevřít ani nakreslit)
+    a je v seznamu porušení. Je to jediná změna, kterou načtení udělá samo; soubor se přepíše až uložením.
+13. **Opravný příkaz zatím není** – oprava jen ručně (nápověda Kontrola modelu). Ukázky se při otevření
+    nekontrolují (staví se příkazy a hlídá je test).
 
 ## Otevřené
 
