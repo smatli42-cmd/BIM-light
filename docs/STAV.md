@@ -221,7 +221,8 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 **Hotovo 2026-12-03, k vyzkoušení:** kolo 2 oprav z revize – kontrola celistvosti modelu (`?ukazka=kontrola-modelu`,
 `?ukazka=skupiny-schodiste`; `docs/STAV-celistvost.md`). K potvrzení: Rozhodl Code 1–10 tam a 10–13
-v `docs/STAV-odolnost.md`. **Další z TOP 5 revize:** 3 překreslování a mezipaměti, 4 Zpět / Znovu, 5 registr druhů
+v `docs/STAV-odolnost.md`. **Další z TOP 5 revize:** 3a mezipaměť kresby půdorysu a řezu (54-1, 61-2, 45-2), 3b zbytek
+překreslování (58-1, 64-1, 51-1, 52-4, 53-2, 65-1, 65-2), 4 Zpět / Znovu, 5 registr druhů
 prvků (pořadí určí uživatel); z kola 2 zbývá převod kót při sloučení stěn a opravný příkaz (na pokyn).
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.

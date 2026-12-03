@@ -46,6 +46,17 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
   a jaké nastavení effort (jak důkladně model přemýšlí) použít, a krátce proč. Teprve potom kolo spustit.
 - Uživatel dává přednost jistotě před cenou a rychlostí: v pochybnosti silnější model.
 
+## Úspora tokenů (2026-12-03)
+
+- Před spuštěním každého kola uživateli připomenout `/clear` v hlavním chatu (hned vedle doporučení modelu
+  a effortu). Stav je v `docs/` a ve vedlejších sessions, vyčištěním se nic neztratí.
+- Po `/clear` na stejném počítači stačí pokyn „spusť kolo …“; celý postup „pokračujeme“ z `CLAUDE.md`
+  (instalace, celé testy) je pro jiný počítač.
+- Kola držet úzká (pár nálezů, vyjmenované soubory). Do zadání session: číst jen vyjmenované nálezy, během
+  práce pouštět jen dotčené testy, celé `npm run check` a `npm run test:e2e` jednou na konci s krátkým výpisem.
+- Běžící session nepřerušovat bez důvodu; přerušenou nechat pokračovat, ne zakládat novou.
+- Effort high jako výchozí, vyšší jen na výslovný pokyn uživatele.
+
 ## Připomínky přeskáčně, fronta (2026-11-29)
 
 - Uživatel při testování píše připomínky jednu přes druhou z různých částí programu. Koordinátor je sám
