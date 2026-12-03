@@ -92,3 +92,32 @@ export function unionAll(a: readonly PlanePolygon[], b: readonly PlanePolygon[])
   if (!a.length) return [...b];
   return fromMulti(robust(pc.union, toMulti(a), toMulti(b)));
 }
+
+type UnionOp = (a: MultiPolygon, ...b: MultiPolygon[]) => MultiPolygon;
+
+/**
+ * Sjednocení mnoha obrysů najednou (průměty trojúhelníků tělesa, revize 47-1). Obrysy bez plochy (těleso
+ * viděné z boku se promítne do čáry) se vynechají – k ploše nepřidají nic a knihovna na nich padá. Když
+ * sjednocení přesto selže, skládá se obrys po jednom; obrys, který nejde přidat, zůstane jako samostatná
+ * plocha (horší obrys místo žádné kresby). `op` jen pro test.
+ */
+export function unionRings(rings: readonly (readonly Vec2[])[], op: UnionOp = pc.union): PlanePolygon[] {
+  const solid = rings.filter((r) => r.length >= 3 && Math.abs(signedArea(r)) > 1);
+  const multis = solid.map((r) => [[ring(r)]] as MultiPolygon);
+  const [first, ...rest] = multis;
+  if (!first) return [];
+  try {
+    return fromMulti(robust(op, first, ...rest));
+  } catch {
+    let acc: MultiPolygon = first;
+    const alone: MultiPolygon = [];
+    for (const m of rest)
+      try {
+        acc = robust(op, acc, m);
+      } catch {
+        // Knihovna vrací obrysy uzavřené (první bod i na konci) – samostatný obrys se uzavře stejně.
+        alone.push(...m.map((poly) => poly.map((r) => [...r, r[0] as Ring[number]])));
+      }
+    return fromMulti([...acc, ...alone]);
+  }
+}
