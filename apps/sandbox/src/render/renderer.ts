@@ -89,8 +89,8 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   if (s.tool.id === 'select') {
     const flash = new Set(s.flashDims);
     // Zámeček jen u vybrané kóty (jako Revit) a u kóty, která právě brání změně (pokyn uživatele 2026-11-27).
-    for (const d of permDimViews(s, hidden))
-      if (s.selection.dims.includes(d.id) || flash.has(d.id)) drawLock(ctx, d, flash.has(d.id));
+    const locks = new Set([...s.selection.dims, ...flash]);
+    if (locks.size) for (const d of permDimViews(s, hidden, locks)) drawLock(ctx, d, flash.has(d.id));
     for (const t of tempDimViews(s, model)) drawTempDim(ctx, t);
     drawGrips(ctx, [...gripViews(s), ...slabGripViews(s), ...draftGripViews(s)]);
     drawJoinMarkers(ctx, joinMarkers(s));

@@ -38,7 +38,7 @@ describe('revize 3b: pohyb myši bez změny modelu nic nepočítá znovu', SLOW,
   });
 
   // Před opravou: každé vykreslení spočítalo rozložení všech trvalých kót podlaží (v ukázkovém domě desítky).
-  it.fails('revize 54-2: pohyb myši, posun a zoom s vybranou kótou nepočítají rozložení kót', () => {
+  it('revize 54-2: pohyb myši, posun a zoom s vybranou kótou nepočítají rozložení kót', () => {
     const s = houseSession();
     const plan = attachPlan(s);
     const dim = Object.values(s.model.dimensions).find((d) => d.storeyId === s.storeyId)!;

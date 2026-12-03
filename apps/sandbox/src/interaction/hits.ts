@@ -4,16 +4,13 @@ import {
   add,
   mid,
   type Dimension,
-  dimensionText,
+  type DimensionPlacement,
   dormerOf,
   findBeam,
   findRoof,
   findSlab,
   findWall,
   type Id,
-  isDimensionVisible,
-  layoutDimension,
-  measureDimension,
   mul,
   type PathEnd,
   pointAt,
@@ -21,7 +18,7 @@ import {
   type Wall,
   wallGeometry,
   wallOutward,
-  viewDimensionSettings,
+  viewDimensionLayouts,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { dormerGeo, dormerGripPoints } from './tools/select/dormer-modes.ts';
@@ -71,17 +68,14 @@ export type Hit =
   | { readonly kind: 'slab-vertex'; readonly grip: SlabGripView };
 
 /** Rozložení trvalé kóty v px (číslo, čáry, zámek u čísla, katalog kreslení 4.5). */
-export function permDimView(s: Session, d: Dimension): PermDimView | null {
+function permDimView(s: Session, placed: DimensionPlacement): PermDimView {
   const v = s.viewport;
-  const paper = viewDimensionSettings(s.model.display, s.view);
-  const lay = layoutDimension(s.model, d, s.view.scale, paper);
-  if (!lay) return null;
+  const { dim: d, layout: lay, text } = placed;
   const pts = lay.line.map((p) => v.toScreen(p));
   const segs: [Vec2, Vec2][] = [];
   for (let i = 0; i + 1 < pts.length; i++) segs.push([pts[i] as Vec2, pts[i + 1] as Vec2]);
   for (const [a, b] of lay.extensions) segs.push([v.toScreen(a), v.toScreen(b)]);
-  const textPx = Math.max(9, paper.textHeight * s.view.scale * v.s);
-  const text = dimensionText(d, measureDimension(s.model, d), paper);
+  const textPx = Math.max(9, placed.textHeight * s.view.scale * v.s);
   const at = v.toScreen(lay.textAt);
   const dir = { x: Math.cos(-lay.textAngle), y: Math.sin(-lay.textAngle) };
   const st = screenText(
@@ -95,14 +89,14 @@ export function permDimView(s: Session, d: Dimension): PermDimView | null {
   return { id: d.id, dim: d, segs, textRect: st.rect, lock, locked: d.locked };
 }
 
-export function permDimViews(s: Session, hidden: readonly Id[] = []): PermDimView[] {
-  const out: PermDimView[] = [];
-  for (const d of Object.values(s.model.dimensions)) {
-    if (hidden.includes(d.id) || !isDimensionVisible(s.model, s.view, d)) continue;
-    const pv = permDimView(s, d);
-    if (pv) out.push(pv);
-  }
-  return out;
+/**
+ * Trvalé kóty pohledu v px. Rozložení v mm je z jádra jednou pro model a pohled (revize 54-2), zde se jen
+ * převádí na obrazovku; `only` omezí převod na vyjmenované kóty (zámek u vybrané kóty při vykreslení).
+ */
+export function permDimViews(s: Session, hidden: readonly Id[] = [], only?: ReadonlySet<Id>): PermDimView[] {
+  return viewDimensionLayouts(s.model, s.view)
+    .filter((p) => !hidden.includes(p.dim.id) && (!only || only.has(p.dim.id)))
+    .map((p) => permDimView(s, p));
 }
 
 /**
