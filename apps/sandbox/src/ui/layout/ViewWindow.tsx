@@ -15,6 +15,7 @@ import { ScheduleWindowView } from '../schedule/ScheduleWindowView.tsx';
 import { PlanWindowTabs } from './WindowTabs.tsx';
 import { SectionWindowView } from '../section/SectionWindowView.tsx';
 import { TempFrame } from '../TempFrame.tsx';
+import { SkippedNotice } from '../SkippedNotice.tsx';
 
 function storeyLabel(s: Session, storeyId: string): string {
   const st = s.model.storeys[storeyId];
@@ -80,6 +81,7 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
         <span class="view-label">{storeyLabel(s, v.storeyId)}</span>
         <DrawingCanvas session={s} controller={controller} index={index} />
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
+        <SkippedNotice s={s} target="view" id={v.id} />
         {active && <CanvasOverlays session={s} />}
       </main>
     </section>

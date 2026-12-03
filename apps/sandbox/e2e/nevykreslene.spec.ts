@@ -1,0 +1,53 @@
+// Prohlížečové testy: nevykreslené prvky (revize 34-1). Vadný prvek kresbu podlaží nezruší – přeskočí se,
+// okno ukáže hlášku „Nevykresleno“ a prvek jde vybrat a smazat. Vadný model vzniká jen ze souboru (příkazy
+// odkazy uklízejí), proto se tu otevírá soubor s porušením. Ukázková data jsou vymyšlená.
+import { expect, test, type Page } from '@playwright/test';
+import { model, open, room, selection } from './helpers.ts';
+
+const T = 'revize 34-1 / nevykreslené prvky';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    delete w['showOpenFilePicker'];
+    delete w['showSaveFilePicker'];
+  });
+  page.on('dialog', (d) => void d.accept());
+  await open(page);
+});
+
+/** Otevře v programu soubor s daným obsahem (náhradní cesta bez systémového dialogu). */
+async function openFile(page: Page, name: string, data: unknown) {
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('project-menu').click();
+  await page.getByTestId('project-open').click();
+  const buffer = Buffer.from(JSON.stringify(data));
+  await (await chooser).setFiles({ name, mimeType: 'application/json', buffer });
+}
+
+test(`${T}: stěna bez typu – podlaží se nakreslí bez ní, hláška ji nabídne k výběru, Delete ji smaže`, async ({
+  page,
+}) => {
+  const [wallId] = await room(page);
+  const data = { format: 'bim-light-project', ...(await model(page)) };
+  const wall = data.elements[wallId]!;
+  await openFile(page, 'stena-bez-typu.bim', {
+    ...data,
+    elements: { ...data.elements, [wallId]: { ...wall, typeId: 'neni' } },
+  });
+  await expect(page.getByTestId('integrity-banner')).toContainText('Kontrola modelu');
+  // Okno není v chybě: plátno je na místě a hláška říká, co chybí.
+  await expect(page.getByTestId('drawing-canvas')).toBeVisible();
+  const notice = page.getByTestId('skipped-notice');
+  await expect(notice).toContainText('Nevykresleno: 1 prvek');
+  await expect(page.getByTestId('skipped-list')).toHaveCount(0);
+  await page.getByTestId('skipped-toggle').click();
+  await expect(page.getByTestId('skipped-item')).toContainText('Stěna – Typ stěny neni neexistuje');
+  await page.getByTestId('skipped-pick').click();
+  expect((await selection(page)).walls).toEqual([wallId]);
+  // Vybraný vadný prvek jde smazat; hláška zmizí a zbylé tři stěny zůstanou.
+  await page.getByTestId('drawing-canvas').hover();
+  await page.keyboard.press('Delete');
+  await expect(notice).toHaveCount(0);
+  expect(Object.keys((await model(page)).elements)).toHaveLength(3);
+});

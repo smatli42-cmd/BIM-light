@@ -1,0 +1,41 @@
+/* Hláška „Nevykresleno“ v okně (revize 34-1): nenápadná, vlevo dole nad výkresem; seznam se rozbalí nahoru. */
+.skipped-notice {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.4rem;
+  max-width: min(46rem, calc(100% - 1.6rem));
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+.skipped-notice .skipped-toggle {
+  align-self: flex-start;
+  padding: 0.2rem 0.8rem;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+}
+.skipped-notice ul {
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  max-height: 22rem;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+}
+.skipped-notice li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2rem 0.4rem;
+}
+.skipped-notice li > span {
+  overflow-wrap: anywhere;
+}
