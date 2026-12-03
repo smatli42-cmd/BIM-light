@@ -59,6 +59,22 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
+    // Zpět / Znovu jen přes sezení (revize 60-2): pravidla (hranice úprav skupiny a dialogů, rozdělaný
+    // nástroj) jsou na jednom místě v session/history.ts. Testy smějí volat editor přímo.
+    files: ['apps/sandbox/src/**/*.{ts,tsx}'],
+    ignores: ['apps/sandbox/src/session/history.ts', '**/*.test.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name=/^(undo|redo)$/]:matches([callee.object.property.name='editor'], [callee.object.name='editor'])",
+          message: 'Zpět / Znovu volej přes sezení: s.undo() / s.redo() (session/history.ts, revize 60-2).',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.test.ts', '**/*.spec.ts', '**/e2e/**/*.ts'],
     rules: { 'max-lines-per-function': 'off', '@typescript-eslint/no-non-null-assertion': 'off' },
   },
