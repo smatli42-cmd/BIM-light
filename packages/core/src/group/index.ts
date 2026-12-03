@@ -5,3 +5,4 @@ export { copyGroupContent, copyBySimilarity, type GroupContentCopier } from './c
 export * from './placement.ts';
 export { pruneGroups } from './follow.ts';
 export * from './excluded.ts';
+export { drawnSince, UNGROUPED_KEYS } from './drawn.ts';

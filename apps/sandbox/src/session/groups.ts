@@ -1,9 +1,18 @@
 // Skupiny prvků v rozhraní (pravidla-interakce: Skupiny prvků): klik vybere celou skupinu, Tab / dvojklik
 // jeden prvek, Seskupit s názvem (Ctrl+G), Zrušit (Ctrl+Shift+G), režim Upravit skupinu (jeden krok Undo).
 // Model mění jen příkazy jádra group.* (stejné jako pro AI); tady je jen stav rozhraní.
-import { leafMembers, pickIdsOf, topGroupOf, type HistoryMark, type Id, type Model } from '@bim-light/core';
+import {
+  drawnSince,
+  leafMembers,
+  pickIdsOf,
+  topGroupOf,
+  UNGROUPED_KEYS,
+  type HistoryMark,
+  type Id,
+  type Model,
+} from '@bim-light/core';
 import { historyChanged, openUndoScope } from './history.ts';
-import { uiPick, type PickKey } from './selection.ts';
+import { uiPick } from './selection.ts';
 import type { Session } from './session.ts';
 
 export interface GroupUi {
@@ -25,8 +34,8 @@ export function groupUi(s: Session): GroupUi {
   return ui;
 }
 
-/** Klíče výběru, které skupiny neznají: značka řezu a 2D kresba členem skupiny být nemohou. */
-const UNGROUPED: readonly PickKey[] = ['sectionIds', 'draftIds'];
+/** Klíče výběru, které skupiny neznají (značka řezu, 2D kresba) – z registru druhů jádra (revize 04-3). */
+const UNGROUPED = UNGROUPED_KEYS;
 
 /** Vybraná id všech druhů, které skupiny znají. */
 export const selectedIds = (s: Session): Id[] => s.selection.ids(UNGROUPED);
@@ -144,7 +153,8 @@ export function startEdit(s: Session, groupId: Id) {
 export function finishEdit(s: Session, ok: boolean) {
   const e = groupUi(s).edit;
   if (!e) return;
-  // Co se v režimu úprav nakreslilo, patří skupině (Revit; skupiny-rozbor 10).
+  // Co se v režimu úprav nakreslilo, patří skupině (Revit; skupiny-rozbor 10). Druhy bere jádro z registru
+  // (revize 04-3): i schodiště – jeho zábradlí a otvor ve stropě jdou s ním.
   const fresh = ok && s.model.groups[e.groupId] ? drawnSince(e.base, s.model) : [];
   if (fresh.length) s.run('group.setMembers', { groupId: e.groupId, add: fresh });
   groupUi(s).edit = null;
@@ -155,20 +165,6 @@ export function finishEdit(s: Session, ok: boolean) {
   s.selection.prune(s.model);
   if (s.model.groups[e.groupId]) selectIds(s, pickable(s.model, e.groupId));
   s.changed();
-}
-
-/** Prvky nakreslené od začátku úprav (bez otvorů – jdou se stěnou – a bez kopií v jiných instancích). */
-export function drawnSince(base: Model, now: Model): Id[] {
-  const fresh = <T>(a: Readonly<Record<Id, T>>, b: Readonly<Record<Id, T>>) =>
-    Object.keys(b).filter((id) => !(id in a));
-  return [
-    ...fresh(base.elements, now.elements),
-    ...fresh(base.rooms, now.rooms),
-    ...fresh(base.dimensions, now.dimensions),
-    ...fresh(base.electroElements, now.electroElements),
-    ...fresh(base.slabOpenings, now.slabOpenings),
-    ...fresh(base.planLevelDims, now.planLevelDims),
-  ].filter((id) => !topGroupOf(now, id));
 }
 
 /** Přidat / odebrat vybrané prvky v režimu úprav. */
@@ -184,7 +180,10 @@ export function editMembers(s: Session, add: boolean) {
 export function editedIds(s: Session): ReadonlySet<Id> | null {
   const e = groupUi(s).edit;
   if (!e) return null;
-  const ids = new Set([...pickable(s.model, e.groupId), ...drawnSince(e.base, s.model)]);
+  const drawn = drawnSince(e.base, s.model).flatMap((id) =>
+    s.model.groups[id] ? pickable(s.model, id) : [id],
+  );
+  const ids = new Set([...pickable(s.model, e.groupId), ...drawn]);
   for (const o of Object.values(s.model.openings)) if (ids.has(o.hostId)) ids.add(o.id);
   return ids;
 }
