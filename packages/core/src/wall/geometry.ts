@@ -7,6 +7,7 @@ import { signedArea } from '../junction/half-plane.ts';
 import { trimPath } from '../junction/trim.ts';
 import type { EndJoin, LayerEnd } from '../junction/types.ts';
 import { wallJunction } from '../junction/wall.ts';
+import { usableModel } from '../draw-guard/drawable.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
@@ -54,11 +55,13 @@ function layerAt(section: CrossSection, o: number): number {
  * `absent` = napojené stěny, které ve zkoumané výšce nejsou (geometry-bands.ts).
  */
 export function wallGeometry(
-  model: Model,
+  input: Model,
   wall: Wall,
   cutPlane?: number,
   absent?: ReadonlySet<Id>,
 ): WallGeometry {
+  // Napojená stěna, kterou nejde spočítat (revize 67-1), z napojení vypadne – jinak by shodila i tuto stěnu.
+  const model = usableModel(input);
   const j = wallJunction(model, wall, cutPlane, absent);
   const section = wallSection(model, wall);
   const end = wall.taper && wall.path.kind === 'line' ? wallSection(model, wall, undefined, 1) : undefined;
@@ -99,8 +102,11 @@ const wallSets = modelMemo(
   (model, storeyId?: Id, cutPlane?: number): ReadonlyMap<Id, WallGeometry> => {
     countWork('wallGeometry');
     const out = new Map<Id, WallGeometry>();
-    for (const w of allWalls(model)) {
-      if (storeyId === undefined || w.storeyId === storeyId) out.set(w.id, wallGeometry(model, w, cutPlane));
+    // Stěna, kterou nejde spočítat (chybí typ, nečíslo – revize 10-3, 34-1), geometrii nemá a z napojení
+    // ostatních vypadne; jinak by jediná vadná stěna shodila přichytávání a výběr na celém podlaží.
+    const usable = usableModel(model);
+    for (const w of allWalls(usable)) {
+      if (storeyId === undefined || w.storeyId === storeyId) out.set(w.id, wallGeometry(usable, w, cutPlane));
     }
     return out;
   },

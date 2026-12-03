@@ -2,12 +2,13 @@
 // najednou, takže jediná stěna bez typu shodí výpočet všech. Proto se vadné stěny najdou předem levnou
 // zkouškou a kresba počítá z modelu bez nich (a bez jejich napojení) – stejně jako u stěn skrytých filtrem.
 import type { Path } from '../geometry/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { resolveHeight } from '../model/height.ts';
 import { removeElements, removeRelations } from '../model/update.ts';
 import { allConnections, allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
-import type { SkipLog } from './skip-log.ts';
+import { SkipLog } from './skip-log.ts';
 
 const finite = (p: Path): boolean =>
   [p.start.x, p.start.y, p.end.x, p.end.y, p.kind === 'arc' ? p.bulge : 0].every(Number.isFinite);
@@ -40,3 +41,12 @@ export function drawableModel(model: Model, log: SkipLog): Model {
     gone.map((r) => r.id),
   );
 }
+
+/**
+ * Model bez stěn, které nejde spočítat – pro výpočty mimo kresbu (geometrie stěn, volby napojení, úchyty;
+ * revize 67-1). Počítá se jednou pro model; zdravý model = týž objekt.
+ */
+export const usableModel = modelMemo(
+  () => '',
+  (model): Model => drawableModel(model, new SkipLog()),
+);

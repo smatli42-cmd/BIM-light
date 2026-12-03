@@ -1,6 +1,7 @@
 // Volba napojení konce stěny (hlášení uživatele 2026-11-29, Ardit „Napojení“ u konce stěny): Automaticky
 // (podle priorit), Pokos, Na tupo (druhá stěna průběžná), Průběžně (tato stěna průběžná), Bez napojení.
 // Uloženo ve vztahu napojení (základ 24); Pokos / Na tupo / Průběžně jen v rohu L dvou stěn.
+import { usableModel } from '../draw-guard/drawable.ts';
 import type { PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -54,7 +55,9 @@ export function styleFor(c: WallConnection, wallId: Id): EndJoinStyle {
 }
 
 /** Volba napojení na konci stěny. */
-export function endJoinInfo(m: Model, wallId: Id, end: PathEnd): EndJoinInfo {
+export function endJoinInfo(input: Model, wallId: Id, end: PathEnd): EndJoinInfo {
+  // Stěna, kterou nejde spočítat (revize 67-1), ani její napojení se do voleb nepočítají.
+  const m = usableModel(input);
   const here = connsAtEnd(m, wallId, end);
   const corner = cornerOf(m, wallId, end, here);
   const first = here[0];

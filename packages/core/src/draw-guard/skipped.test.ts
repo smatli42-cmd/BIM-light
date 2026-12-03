@@ -9,7 +9,10 @@ import { skippedDrawings } from '../queries/drawing-skipped.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
-import { allWalls } from '../wall/queries.ts';
+import { endJoinInfo } from '../junction/join-style.ts';
+import { allWallGeometry, wallGeometry } from '../wall/geometry.ts';
+import { allConnections, allWalls } from '../wall/queries.ts';
+import { wallDrawProblem } from './drawable.ts';
 import { each, group, SkipLog } from './skip-log.ts';
 
 let house: Model;
@@ -27,7 +30,8 @@ const must = <T>(v: T | undefined): T => {
  * zarovnané řady (řada se rozvrhuje společně, viz test níže).
  */
 function withBadDimension(m: Model, alone = true) {
-  const d = must(Object.values(m.dimensions).find((x) => x.kind === 'linear' && x.alignGroupId));
+  const linear = Object.values(m.dimensions).flatMap((x) => (x.kind === 'linear' ? [x] : []));
+  const d = must(linear.find((x) => x.alignGroupId));
   const view = must(Object.values(m.views).find((v) => v.storeyId === d.storeyId));
   const refs = d.refs.map((r) => ('wallId' in r ? { ...r, wallId: 'neni' } : r));
   const broken = { ...d, refs, ...(alone ? { alignGroupId: null } : {}) };
@@ -135,6 +139,39 @@ describe('revize 34-1: vadný prvek nezruší kresbu', () => {
       ok: true,
       checked: 1,
     });
+  });
+});
+
+describe('revize 34-1 / 67-1: stěna bez typu neshodí přichytávání a výběr', () => {
+  it('revize 67-1: geometrie stěn podlaží se spočítá bez vadné stěny (dřív výjimka při každém pohybu myši)', () => {
+    const { bad, wallId, viewId } = withUntypedWall(house);
+    const storeyId = must(bad.views[viewId]).storeyId;
+    const geoms = allWallGeometry(bad, storeyId);
+    expect(geoms.has(wallId)).toBe(false);
+    expect(geoms.size).toBe(allWallGeometry(house, storeyId).size - 1);
+    expect(wallDrawProblem(bad, must(allWalls(bad).find((w) => w.id === wallId)))).toBe(
+      'Typ stěny neni neexistuje',
+    );
+    expect(allWalls(house).every((w) => wallDrawProblem(house, w) === null)).toBe(true);
+  });
+
+  it('revize 67-1: stěna napojená na vadnou má geometrii i volby napojení (úchyty a značky vybrané stěny)', () => {
+    const { bad, wallId } = withUntypedWall(house);
+    const joined = allConnections(bad).flatMap((c) =>
+      c.relating.wallId === wallId
+        ? [c.related.wallId]
+        : c.related.wallId === wallId
+          ? [c.relating.wallId]
+          : [],
+    );
+    expect(joined.length).toBeGreaterThan(0);
+    for (const id of joined) {
+      const w = must(allWalls(bad).find((x) => x.id === id));
+      expect(wallGeometry(bad, w).outline.length).toBeGreaterThan(2);
+      for (const end of ['start', 'end'] as const) expect(endJoinInfo(bad, id, end).style).toBeDefined();
+    }
+    // Vadná stěna sama: žádné volby napojení (značky se nekreslí), ne výjimka.
+    for (const end of ['start', 'end'] as const) expect(endJoinInfo(bad, wallId, end).allowed).toEqual([]);
   });
 });
 
