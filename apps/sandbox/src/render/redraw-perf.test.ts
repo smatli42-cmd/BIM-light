@@ -2,7 +2,7 @@
 // z modelu (deterministické), čas jen s velkou rezervou (CI běží na pomalejším stroji).
 import { describe, expect, it } from 'vitest';
 import { at, attachPlan, attachSection, houseSection, houseSession } from '../testing/house-session.ts';
-import { drawStats } from './drawings.ts';
+import { drawStats, sectionDrawing, viewDrawing } from './drawings.ts';
 
 const MOVES = 100;
 
@@ -21,7 +21,7 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
     expect(plan.ctx.calls['stroke']).toBeGreaterThan(MOVES);
   });
 
-  it.fails('revize 61-2: pohyb myši v půdorysu ani v okně řezu nesestaví kresbu řezu', () => {
+  it('revize 61-2: pohyb myši v půdorysu ani v okně řezu nesestaví kresbu řezu', () => {
     const s = houseSession();
     const plan = attachPlan(s);
     const sec = attachSection(s, houseSection(s.model));
@@ -37,14 +37,30 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
     expect(drawStats(s).view - before.view).toBe(0);
   });
 
-  // Výchozí stav 2026-12-03 (před mezipamětí): 100 pohybů = 100 sestavení půdorysu + 100 sestavení řezu, 11,1 s.
-  it('revize 45-2: 100 pohybů myši s otevřeným půdorysem a řezem (výchozí měření, zatím bez limitu)', () => {
+  // Výchozí stav 2026-12-03 (před mezipamětí): 100 pohybů myši = 100 sestavení půdorysu (21 ms) a 100 sestavení
+  // řezu (57 ms), dohromady 11,1 s; podrobně docs/STAV-vykon.md.
+  it('revize 45-2: 100 pohybů myši s otevřeným půdorysem a řezem nesestaví žádnou kresbu', () => {
     const s = houseSession();
     const plan = attachPlan(s);
     attachSection(s, houseSection(s.model));
     const before = { ...drawStats(s) };
     for (let i = 0; i < MOVES; i++) plan.controller.move(at(100 + i * 5, 200 + i * 3));
     expect(drawStats(s).view - before.view).toBe(0);
-    expect(drawStats(s).section - before.section).toBe(MOVES);
+    expect(drawStats(s).section - before.section).toBe(0);
+    expect(drawStats(s).hits - before.hits).toBe(2 * MOVES);
+  });
+
+  it('revize 45-2: 100× hotová kresba půdorysu a řezu do 200 ms (sestavení z modelu trvalo 7,8 s)', () => {
+    const s = houseSession();
+    const sectionId = houseSection(s.model);
+    viewDrawing(s, s.model, s.viewId);
+    sectionDrawing(s, s.model, sectionId);
+    const t0 = performance.now();
+    for (let i = 0; i < MOVES; i++) {
+      viewDrawing(s, s.model, s.viewId);
+      sectionDrawing(s, s.model, sectionId);
+    }
+    expect(performance.now() - t0).toBeLessThan(200);
+    expect(drawStats(s)).toMatchObject({ view: 1, section: 1 });
   });
 });

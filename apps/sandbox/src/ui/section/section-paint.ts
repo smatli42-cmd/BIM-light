@@ -64,6 +64,7 @@ export function sectionPainter(
 ) {
   const { canvas, s, v } = c;
   let fitted = false;
+  let counted: Drawing | null = null;
   return () => {
     if (!s.model.sections[id]) return;
     // Náhled přesunu / kopie: kresba řezu z modelu po zkušebním příkazu.
@@ -78,8 +79,12 @@ export function sectionPainter(
       : DRAW_TOOLS.includes(s.tool.id)
         ? 'crosshair'
         : 'default';
-    canvas.dataset['primitives'] = String(d.primitives.length);
-    canvas.dataset['hatches'] = String(d.primitives.filter((p) => p.kind === 'hatch').length);
+    // Počty pro prohlížečové testy jen u nové kresby (hotová kresba z mezipaměti je tentýž objekt).
+    if (counted !== d) {
+      canvas.dataset['primitives'] = String(d.primitives.length);
+      canvas.dataset['hatches'] = String(d.primitives.filter((p) => p.kind === 'hatch').length);
+      counted = d;
+    }
     // Převod mm výkresu → px plátna pro prohlížečové testy.
     canvas.dataset['view'] = JSON.stringify({ s: v.s, ox: v.ox, oy: v.oy });
     const ratio = globalThis.devicePixelRatio || 1;
