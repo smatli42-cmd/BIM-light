@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     include: ['packages/*/src/**/*.test.ts', 'apps/*/src/**/*.test.{ts,tsx}', 'tools/**/*.test.mjs'],
     environment: 'node',
+    // Po každém testu: kontrola celistvosti modelu u klientů „jako AI“ (revize 43-2).
+    setupFiles: ['packages/core/src/testing/integrity-setup.ts'],
     // Testy nad ukázkovým domem (stavba celého modelu příkazy) trvají pod zátěží přes výchozích 5 s.
     testTimeout: 20_000,
   },

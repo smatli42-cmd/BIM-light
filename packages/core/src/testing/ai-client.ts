@@ -4,6 +4,7 @@ import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
+import { watchIntegrity } from './integrity-setup.ts';
 
 export interface AiCallError {
   readonly code: string;
@@ -33,5 +34,7 @@ export function aiClient() {
     if (!r.ok) throw new Error(`${name}: ${r.error?.message}`);
     return r.result as T;
   }
+  // Po testu se u každého klienta ověří celistvost modelu (revize 43-2).
+  watchIntegrity({ raw });
   return { tools, raw, call };
 }
