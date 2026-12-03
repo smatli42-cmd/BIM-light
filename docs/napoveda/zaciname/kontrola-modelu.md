@@ -32,6 +32,27 @@ Program zkontroluje každý projekt, který otevřeš ze souboru nebo z Posledn�
 - **Část souboru má poškozený tvar** (není čitelná jako data) – soubor se neotevře a hláška řekne, která
   část je poškozená. U projektu uloženého v prohlížeči se otevře předchozí čitelná verze.
 
+## Nevykreslené prvky
+
+Vadný prvek **nezruší výkres**. Když program některý prvek nedokáže nakreslit (stěna bez typu, kóta navázaná
+na smazanou stěnu), přeskočí ho a zbytek podlaží, řezu nebo pohledu nakreslí normálně. Vlevo dole v okně se
+pak ukáže hláška **Nevykresleno: 1 prvek**.
+
+1. Klikni na hlášku – rozbalí se seznam: druh prvku a důvod (například „Stěna – Typ stěny … neexistuje“).
+2. **Vybrat** u řádku prvek vybere, i když na výkrese není vidět.
+3. Prvek smaž klávesou Delete. U stěny, kterou nejde spočítat, info box místo vlastností ukáže důvod
+   a tlačítko **Smazat**.
+
+Kóty zarovnané do jedné řady se rozvrhují společně, proto vadná kóta vynechá celou svou řadu. AI má stejný
+seznam jako dotaz `drawing.skipped`.
+
+## Export IFC s vadným prvkem
+
+Export IFC (Soubor › Exportovat IFC) zapisuje každý prvek zvlášť. Prvek, který nejde zapsat, **vynechá**
+a soubor se vytvoří ze zbylých. Hláška po exportu řekne počet: „Exportováno 126 prvků: dům.ifc“, nebo
+„Exportováno 126 prvků, 2 vynechány: Stěna – …“ s tlačítkem **Vybrat vynechané**. Vynechané prvky oprav
+nebo smaž a exportuj znovu.
+
 ## Co dělat, když kontrola něco hlásí
 
 Porušení znamená, že v souboru zůstal **sirotek** – prvek bez svého hostitele, typu nebo podlaží. Takový
