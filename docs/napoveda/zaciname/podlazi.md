@@ -27,8 +27,9 @@ dvojklik podlaží otevře. Tlačítka pod tabulkou:
 - **Vložit nad** – nové podlaží nad vybraným (stejné výšky); podlaží nad ním se posunou nahoru.
 - **Vložit pod** – nové podlaží pod vybraným. Pod podlažím na ±0,000 (a pod podzemním) budova roste
   **dolů**: vznikne 1.PP, 2.PP a nic nad ním se nehne. Pod nadzemním podlažím se vybrané zvedne.
-- **Duplikovat** – kopie podlaží **i s prvky** (stěny s okny a dveřmi, desky, střechy, trámy, místnosti,
-  elektro, kóty) se vloží nad vybrané. Skupiny se zkopírují jako samostatné prvky.
+- **Duplikovat** – kopie podlaží **i s prvky** (stěny s okny a dveřmi, desky, střechy, trámy, schodiště,
+  zábradlí, místnosti, elektro, kóty, výškové kóty a 2D kresba) se vloží nad vybrané. Skupiny se zkopírují
+  jako samostatné prvky; značky řezů a popisky stěn se nekopírují. Ukázka: [registr druhů](ukazka:registr-druhu).
 - **Smazat** – smaže prázdné podlaží; podlaží nad ním sjedou o jeho výšku dolů (pod ±0,000 vyjedou nahoru).
   Leží-li na podlaží prvky, nebo k němu vedou vršky stěn z podlaží pod ním, smazání se odmítne a hláška
   řekne kolik.
