@@ -9,6 +9,7 @@ import type { Model } from '../model/types.ts';
 import { putDimensions, putOpenings, putRooms, putSlabOpenings } from '../model/update.ts';
 import { stationAt } from '../opening/along.ts';
 import { rehostOpenings } from '../opening/rehost.ts';
+import { copiedSlabOpening } from '../slab-opening/copy.ts';
 import { movedBy } from '../commands/opening/edit.ts';
 import { assertOpenings, openingOf } from '../commands/opening/shared.ts';
 import { slabOpeningOf } from '../commands/slab-opening/edit.ts';
@@ -73,7 +74,7 @@ export const slabOpeningShaper: Shaper = {
         const o = slabOpeningOf(model, id);
         const map = maps[i] as Map<Id, Id>;
         const hostIds = o.hostIds.map((h) => map.get(h) ?? h);
-        const c = { ...o, id: ctx.newId(), hostIds, outline: mapOutline(t, o.outline) };
+        const c = { ...copiedSlabOpening(o, ctx.newId(), map), hostIds, outline: mapOutline(t, o.outline) };
         map.set(id, c.id);
         return c;
       }),
