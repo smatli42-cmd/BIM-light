@@ -12,14 +12,12 @@ import { copyGroupContent, selectionOf, translation } from './copy.ts';
 import { compose, placed, type Similarity } from './placement.ts';
 import { leafMembers } from './members.ts';
 import { railingsOnStairs } from './stairs.ts';
+import { rulesFor } from '../rules/cross-rules.ts';
+import { updateItems } from '../rules/items.ts';
 import type { Group } from './types.ts';
 
 const FAR = { x: 1e7, y: 0, z: 0 };
 const BACK = { x: -FAR.x, y: 0, z: 0 };
-
-type Rec<T> = Readonly<Record<Id, T>>;
-const retag = <T extends { storeyId: Id }>(rec: Rec<T>, ids: ReadonlySet<Id>, storeyId: Id): Record<Id, T> =>
-  Object.fromEntries(Object.entries(rec).map(([id, x]) => [id, ids.has(id) ? { ...x, storeyId } : x]));
 
 /** Vazba výšky na cílovém podlaží: vršek k desce mimo kopie se převede na pevnou výšku. */
 function heightOn(m: Model, h: HeightBinding, map: ReadonlyMap<Id, Id>, storeyId: Id): HeightBinding {
@@ -30,51 +28,25 @@ function heightOn(m: Model, h: HeightBinding, map: ReadonlyMap<Id, Id>, storeyId
   return { ...h, baseStoreyId: storeyId, top };
 }
 
-/** Schodiště z kopií a zábradlí, která jsou jen na nich, patří cílovému podlaží (revize 08-1). */
-function retargetStairs(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id>, storeyId: Id) {
-  const moved = new Set([...ids].filter((id) => m.stairs[id]));
-  if (!moved.size) return { stairs: m.stairs, railings: m.railings };
-  const stairs = { ...m.stairs };
-  for (const id of moved) {
-    const s = stairs[id];
-    if (s) stairs[id] = { ...s, storeyId, height: heightOn(m, s.height, map, storeyId) };
-  }
-  const railings = { ...m.railings };
-  for (const r of railingsOnStairs(m, moved)) railings[r.id] = { ...r, storeyId };
-  return { stairs, railings };
-}
-
-/** Kopie (`ids`) patří podlaží `storeyId`; stěny a schodiště i spodek výšky, vršek k desce mimo kopie = pevná výška. */
+/**
+ * Kopie (`ids`) patří podlaží `storeyId`. Kam se podlaží zapisuje, říká registr druhů (sloupec `home`); prvky
+ * s vazbou výšky (stěna, schodiště) dostanou i spodek výšky, vršek k desce mimo kopie = pevná výška.
+ * S hostitelem jdou otvory ve stěnách a zábradlí, která jsou jen na kopírovaných schodištích (revize 08-1).
+ */
 export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id>, storeyId: Id): Model {
-  const elements = { ...m.elements };
-  for (const id of ids) {
-    const el = elements[id];
-    if (!el) continue;
-    elements[id] =
-      el.category === 'wall'
-        ? { ...el, storeyId, height: heightOn(m, el.height, map, storeyId) }
-        : { ...el, storeyId };
-  }
-  const openings = Object.fromEntries(
-    Object.entries(m.openings).map(([id, o]) => [id, ids.has(o.hostId) ? { ...o, storeyId } : o]),
-  );
-  return {
-    ...m,
-    elements,
-    openings,
-    ...retargetStairs(m, ids, map, storeyId),
-    rooms: retag(m.rooms, ids, storeyId),
-    dimensions: retag(m.dimensions, ids, storeyId),
-    slabOpenings: retag(m.slabOpenings, ids, storeyId),
-    electroElements: retag(m.electroElements, ids, storeyId),
-    planLevelDims: retag(m.planLevelDims, ids, storeyId),
-    drafts: Object.fromEntries(
-      Object.entries(m.drafts).map(([id, d]) => [
-        id,
-        ids.has(id) ? { ...d, owner: { kind: 'storey' as const, storeyId } } : d,
-      ]),
-    ),
-  };
+  const stairs = new Set([...ids].filter((id) => m.stairs[id]));
+  const carried = [
+    ...Object.values(m.openings).filter((o) => ids.has(o.hostId)),
+    ...railingsOnStairs(m, stairs),
+  ].map((x) => x.id);
+  return updateItems(m, [...ids, ...carried], (it) => {
+    const r = rulesFor(it.kind);
+    if (r.home === 'owner') return { ...it.record, owner: { kind: 'storey', storeyId } } as typeof it.record;
+    if (r.home !== 'storey') return it.record;
+    const rec = { ...it.record, storeyId };
+    const h = r.heightBound ? (it.record as { height: HeightBinding }).height : null;
+    return (h ? { ...rec, height: heightOn(m, h, map, storeyId) } : rec) as typeof it.record;
+  });
 }
 
 /**

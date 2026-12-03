@@ -6,7 +6,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { copySelectionBy } from '../transform/shape-registry.ts';
 import type { SelectionIds } from '../transform/types.ts';
-import { idsByKind, leafMembers } from './members.ts';
+import { selectionByKind } from '../rules/items.ts';
+import { leafMembers } from './members.ts';
 import { placed, type Similarity } from './placement.ts';
 import type { Group, GroupPlacement } from './types.ts';
 
@@ -18,24 +19,8 @@ export interface Vec3 {
 
 export const translation = (v: Vec3): Similarity => ({ rotationDeg: 0, mirrored: false, ...v });
 
-/** Členové skupiny (všech úrovní) jako parametry služby přesunu a kopie. */
-export function selectionOf(m: Model, ids: readonly Id[]): SelectionIds {
-  const k = idsByKind(m, ids);
-  return {
-    wallIds: k.wall,
-    slabIds: k.slab,
-    roofIds: k.roof,
-    beamIds: k.beam,
-    stairIds: k.stair,
-    openingIds: k.opening,
-    slabOpeningIds: k.slabOpening,
-    roomIds: k.room,
-    electroIds: k.electro,
-    dimensionIds: k.dimension,
-    planLevelDimIds: k.levelDim.filter((id) => m.planLevelDims[id]),
-    draftIds: ids.filter((id) => m.drafts[id]),
-  };
-}
+/** Členové skupiny (všech úrovní) jako parametry služby přesunu a kopie; klíče výběru říká registr druhů. */
+export const selectionOf = (m: Model, ids: readonly Id[]): SelectionIds => selectionByKind(m, ids);
 
 /** Zkopíruje prvky shodností; vrací model a mapu původní id → id kopie. */
 export type GroupContentCopier = (

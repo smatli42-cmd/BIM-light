@@ -6,8 +6,10 @@ import { retarget } from '../../group/storeys.ts';
 import type { Id } from '../../ids/index.ts';
 import { isAutoStoreyName } from '../../model/storey-names.ts';
 import type { Model } from '../../model/types.ts';
-import { selectionOf } from '../../group/copy.ts';
-import { copySelection, moveSelection, selectionSize } from '../../transform/registry.ts';
+import { rulesFor } from '../../rules/cross-rules.ts';
+import { selectionByKind, storeyItems } from '../../rules/items.ts';
+import { copySelection, MOVERS, moveSelection, selectionSize } from '../../transform/registry.ts';
+import type { SelectionKey } from '../../transform/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, type CommandContext } from '../types.ts';
@@ -16,24 +18,18 @@ import { runInsert } from './storey-insert.ts';
 const FAR = { x: 1e7, y: 0, z: 0 };
 const BACK = { x: -FAR.x, y: 0, z: 0 };
 
-/** Id všech prvků podlaží, které umí služba kopie (stěny s otvory, desky, střechy, trámy, místnosti…). */
+/** Umí služba kopie druh s tímto klíčem výběru zkopírovat? (Řez se jen posouvá.) */
+const copies = (key: SelectionKey | null): boolean => !!key && !!MOVERS.find((mv) => mv.key === key)?.copy;
+
+/**
+ * Id všeho, co podlaží patří (registr druhů, `storeyItems` – stejný seznam jako „je podlaží prázdné?“)
+ * a co služba kopie umí zkopírovat: stěny s otvory, desky, střechy, trámy, schodiště, zábradlí, místnosti,
+ * elektro, kóty, 2D kresba (revize 06-5).
+ */
 export function storeyContent(m: Model, storeyId: Id): Id[] {
-  const on = <T extends { id: Id; storeyId: Id }>(rec: Readonly<Record<Id, T>>) =>
-    Object.values(rec)
-      .filter((x) => x.storeyId === storeyId)
-      .map((x) => x.id);
-  return [
-    ...on(m.elements),
-    ...on(m.openings),
-    ...on(m.rooms),
-    ...on(m.electroElements),
-    ...on(m.dimensions),
-    ...on(m.slabOpenings),
-    ...on(m.planLevelDims),
-    ...Object.values(m.drafts)
-      .filter((d) => d.owner.kind === 'storey' && d.owner.storeyId === storeyId)
-      .map((d) => d.id),
-  ];
+  return storeyItems(m, storeyId)
+    .filter((it) => copies(rulesFor(it.kind).selectionKey))
+    .map((it) => it.id);
 }
 
 /** Vršky „podlaží + N“ kopií stejné jako u originálů před vložením (kopie neprochází novým podlažím). */
@@ -54,13 +50,13 @@ function keepTops(m: Model, before: Model, map: ReadonlyMap<Id, Id>): Model {
 
 /** Zkopíruje obsah podlaží `fromId` na podlaží `toId` (na stejné místo). Vrací model a id kopií. */
 function copyContent(m: Model, before: Model, fromId: Id, toId: Id, ctx: CommandContext) {
-  const sel = selectionOf(m, storeyContent(m, fromId));
+  const sel = selectionByKind(m, storeyContent(m, fromId));
   if (!selectionSize(sel)) return { model: m, created: [] as Id[] };
   const r = copySelection(m, sel, [FAR], ctx);
   const map = r.maps[0] ?? new Map<Id, Id>();
   let out = retarget(r.model, new Set(r.created), map, toId);
   out = keepTops(out, before, map);
-  const back = selectionOf(
+  const back = selectionByKind(
     out,
     r.created.filter((id) => !out.openings[id]),
   );
@@ -73,8 +69,8 @@ export const storeyDuplicate = defineCommand<{ storeyId: Id; withElements?: bool
   label: 'Duplikovat podlaží',
   description:
     'Vloží nad podlaží storeyId nové podlaží stejné výšky (podlaží nad se posunou) a zkopíruje na něj jeho ' +
-    'prvky: stěny s okny a dveřmi, desky, střechy, trámy, místnosti, elektro, kóty (withElements = false jen ' +
-    'prázdné podlaží). Kopie leží na stejném místě v půdorysu a mají stejné výšky vůči podlaží; skupiny se ' +
+    'prvky: stěny s okny a dveřmi, desky, střechy, trámy, schodiště, zábradlí, místnosti, elektro, kóty ' +
+    'a 2D kresbu (withElements = false jen prázdné podlaží). Kopie leží na stejném místě v půdorysu a mají stejné výšky vůči podlaží; skupiny se ' +
     'kopírují jako samostatné prvky. Název name, jinak automatický (1.NP…) nebo „<název> – kopie“. Vrací ' +
     '[id podlaží, id okna, …id kopií].',
   group: 'Projekt',

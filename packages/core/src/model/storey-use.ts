@@ -7,6 +7,8 @@ import type { HeightBinding } from './height.ts';
 import { storeyStack } from './storeys.ts';
 import type { Model } from './types.ts';
 import { omitIds } from './update.ts';
+import { ELEMENT_KINDS, rulesFor } from '../rules/cross-rules.ts';
+import { itemsOfKind, itemStorey, storeyItems, type ModelItem } from '../rules/items.ts';
 
 export interface StoreyUse {
   /** Prvky stavby na podlaží nebo jím procházející (stěny, desky, schodiště, zábradlí, otvory, skupiny…). */
@@ -14,9 +16,6 @@ export interface StoreyUse {
   /** Anotace podlaží: kóty, výškové kóty půdorysu, značky a 2D kresba. */
   readonly dimensions: number;
 }
-
-const on = (rec: Readonly<Record<Id, { readonly storeyId: Id }>>, storeyId: Id): number =>
-  Object.values(rec).filter((x) => x.storeyId === storeyId).length;
 
 /** Spodek na podlaží, nebo vršek „podlaží + N“ sahá zespodu až k němu (stěna přes více podlaží). */
 function reaches(model: Model, h: HeightBinding, storeyId: Id): boolean {
@@ -27,28 +26,24 @@ function reaches(model: Model, h: HeightBinding, storeyId: Id): boolean {
   return base >= 0 && base < index && base + h.top.storeys >= index;
 }
 
-/** Počet prvků a anotací, které na podlaží leží nebo jsou k němu vázané výškou. */
+/** Prvky s vazbou výšky (stěna, schodiště), které na podlaží neleží, ale sahají k němu zespodu. */
+function reachingItems(model: Model, storeyId: Id): number {
+  return ELEMENT_KINDS.filter((k) => rulesFor(k).heightBound)
+    .flatMap((k) => itemsOfKind(model, k) as ModelItem[])
+    .filter((it) => {
+      const h = (it.record as { height: HeightBinding }).height;
+      return itemStorey(model, it) !== storeyId && reaches(model, h, storeyId);
+    }).length;
+}
+
+/**
+ * Počet prvků a anotací, které na podlaží leží nebo jsou k němu vázané výškou. „Co patří podlaží“ říká
+ * registr druhů (`storeyItems`) – stejný seznam bere kopie podlaží (revize 06-5).
+ */
 export function storeyUse(model: Model, storeyId: Id): StoreyUse {
-  const tall = [
-    ...Object.values(model.elements).flatMap((e) => (e.category === 'wall' ? [e] : [])),
-    ...Object.values(model.stairs),
-  ];
-  const elements =
-    tall.filter((x) => x.storeyId === storeyId || reaches(model, x.height, storeyId)).length +
-    Object.values(model.elements).filter((e) => e.category !== 'wall' && e.storeyId === storeyId).length +
-    on(model.openings, storeyId) +
-    on(model.slabOpenings, storeyId) +
-    on(model.rooms, storeyId) +
-    on(model.electroElements, storeyId) +
-    on(model.railings, storeyId) +
-    on(model.groups, storeyId);
-  const dimensions =
-    on(model.dimensions, storeyId) +
-    on(model.planLevelDims, storeyId) +
-    on(model.wallTags, storeyId) +
-    Object.values(model.drafts).filter((d) => d.owner.kind === 'storey' && d.owner.storeyId === storeyId)
-      .length;
-  return { elements, dimensions };
+  const items = storeyItems(model, storeyId);
+  const dimensions = items.filter((it) => rulesFor(it.kind).annotation).length;
+  return { elements: items.length - dimensions + reachingItems(model, storeyId), dimensions };
 }
 
 const toStorey = (ref: LevelRef, storeyId: Id): boolean => ref.kind === 'storey' && ref.storeyId === storeyId;
