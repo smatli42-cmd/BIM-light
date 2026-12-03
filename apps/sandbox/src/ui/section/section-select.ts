@@ -5,6 +5,8 @@
 // na prvek skupiny vybere celou skupinu (Skupiny prvků 1), Ctrl+A vybere vše v řezu, pravé tlačítko nabídku. Výběr je společný se všemi okny
 // (s.selection) – vybraná stěna je vybraná i v půdorysu a ve 3D. Jádro: section.pick / section.pickBox.
 import {
+  pickIdsOf,
+  pickKeyOf,
   sectionPickAt,
   sectionPickBox,
   sectionShapes,
@@ -18,6 +20,7 @@ import { AUX } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import { afterPick, selectedIds } from '../../session/groups.ts';
 import { PickCycle } from '../../session/pick-cycle.ts';
+import { uiPick } from '../../session/selection.ts';
 import type { Session } from '../../session/session.ts';
 
 const PICK_PX = 4;
@@ -64,55 +67,16 @@ export class SectionSelect {
     return this.s.filter.walls;
   }
 
-  /** Nastaví (nebo přidá) prvky do společného výběru podle druhu. */
+  /** Nastaví (nebo přidá) prvky do společného výběru; klíč výběru každého určí registr druhů. */
   private apply(ids: readonly Id[], add: boolean) {
-    const sel = this.s.selection;
-    const of = (cat: string) => ids.filter((id) => this.s.model.elements[id]?.category === cat);
-    const openings = ids.filter((id) => this.s.model.openings[id]);
-    const stairs = ids.filter((id) => this.s.model.stairs[id]);
-    const rails = ids.filter((id) => this.s.model.railings[id]);
-    if (!add)
-      return sel.set(
-        of('wall'),
-        [],
-        openings,
-        of('slab'),
-        [],
-        [],
-        [],
-        [],
-        of('roof'),
-        of('beam'),
-        [],
-        stairs,
-        rails,
-      );
-    sel.set(
-      [...new Set([...sel.walls, ...of('wall')])],
-      sel.dims,
-      [...new Set([...sel.openings, ...openings])],
-      [...new Set([...sel.slabs, ...of('slab')])],
-      sel.slabOpenings,
-      sel.rooms,
-      sel.sections,
-      sel.levelDims,
-      [...new Set([...sel.roofs, ...of('roof')])],
-      [...new Set([...sel.beams, ...of('beam')])],
-      sel.drafts,
-      [...new Set([...sel.stairs, ...stairs])],
-      [...new Set([...sel.railings, ...rails])],
-    );
+    const got = uiPick(pickIdsOf(this.s.model, ids));
+    if (add) this.s.selection.add(got);
+    else this.s.selection.setKinds(got);
   }
 
   private toggle(id: Id) {
-    const sel = this.s.selection;
-    if (this.s.model.openings[id]) sel.toggleOpening(id);
-    else if (this.s.model.stairs[id]) sel.toggleStair(id);
-    else if (this.s.model.railings[id]) sel.toggleRailing(id);
-    else if (this.s.model.elements[id]?.category === 'slab') sel.toggleSlab(id);
-    else if (this.s.model.elements[id]?.category === 'beam') sel.toggleBeam(id);
-    else if (this.s.model.elements[id]?.category === 'roof') sel.toggleRoof(id);
-    else sel.toggleWall(id);
+    const key = pickKeyOf(this.s.model, id);
+    if (key) this.s.selection.toggle(key, id);
   }
 
   /** Klik po Tabu vybere zvýrazněného kandidáta (má přednost před úchopy a tažením); true = vybráno. */
@@ -164,7 +128,7 @@ export class SectionSelect {
     const sec = this.section;
     const before = selectedIds(this.s);
     if (Math.hypot(end.x - st.screen.x, end.y - st.screen.y) < DRAG_PX) {
-      if (!st.shift) this.s.selection.set([]);
+      if (!st.shift) this.s.selection.clear();
     } else if (sec) {
       const crossing = end.x < st.screen.x;
       const ids = sectionPickBox(this.s.model, sec, this.v.toWorld(st.screen), this.v.toWorld(end), crossing);

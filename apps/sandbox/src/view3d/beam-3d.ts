@@ -102,7 +102,7 @@ export function beam3DClick(s: Session, hits: readonly Hit3D[], tabbed: Id | nul
   const first = firstOf(s);
   if (!first) {
     firsts.set(s, { id, at });
-    return s.selection.set([], [], [], [], [], [], [], [], [], [id]);
+    return s.selection.only('beamIds', [id]);
   }
   if (first.id === id) return s.toast('Klikni na druhý trám.', 'bad');
   firsts.delete(s);

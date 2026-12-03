@@ -166,9 +166,8 @@ export class SectionTagInput {
   press(p: Vec2, shift: boolean): boolean {
     const h = this.hit(p);
     if (!h) return false;
-    if (shift) this.s.selection.toggleLevelDim(h.id);
-    else if (!this.s.selection.levelDims.includes(h.id))
-      this.s.selection.set([], [], [], [], [], [], [], [h.id]);
+    if (shift) this.s.selection.toggle('levelDimIds', h.id);
+    else if (!this.s.selection.levelDims.includes(h.id)) this.s.selection.only('levelDimIds', [h.id]);
     this.drag = { id: h.id, start: p, moved: false };
     this.s.changed();
     return true;

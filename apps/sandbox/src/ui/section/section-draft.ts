@@ -81,9 +81,8 @@ export class SectionDraft {
     if (g && !shift) return ((this.grip = { ...g, at: p }), true);
     const hit = draftsAt(this.s.model, this.sec, this.owner, p, this.v.px(5))[0];
     if (!hit || this.s.tool.id !== 'select') return false;
-    if (shift) this.s.selection.toggleDraft(hit.id);
-    else if (!this.s.selection.drafts.includes(hit.id))
-      this.s.selection.set([], [], [], [], [], [], [], [], [], [], [hit.id]);
+    if (shift) this.s.selection.toggle('draftIds', hit.id);
+    else if (!this.s.selection.drafts.includes(hit.id)) this.s.selection.only('draftIds', [hit.id]);
     this.s.changed();
     return true;
   }

@@ -123,8 +123,8 @@ export class SectionInput {
   }
 
   private select(id: Id, shift: boolean) {
-    if (shift) this.s.selection.toggleLevelDim(id);
-    else if (!this.s.selection.levelDims.includes(id)) this.s.selection.set([], [], [], [], [], [], [], [id]);
+    if (shift) this.s.selection.toggle('levelDimIds', id);
+    else if (!this.s.selection.levelDims.includes(id)) this.s.selection.only('levelDimIds', [id]);
   }
 
   /** Stisk na délkové kótě v řezu: výběr a tažení kótovací čáry; jinde posun výkresu. */
@@ -216,13 +216,13 @@ export class SectionInput {
     if (key === 'Escape') {
       if ((this.dims.active && this.dims.escape()) || this.tags.escape()) return true;
       else if (this.tool || this.dims.active || this.tags.active) this.s.setTool('select');
-      else if (!this.s.selection.empty) this.s.selection.set([]);
+      else if (!this.s.selection.empty) this.s.selection.clear();
       else return false;
       this.s.changed();
       return true;
     }
     if ((key === 'Delete' || key === 'Backspace') && !this.s.selection.empty) {
-      this.s.run('selection.delete', this.s.selection.deleteParams());
+      this.s.run('selection.delete', this.s.selection.byKind());
       return true;
     }
     return false;

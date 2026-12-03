@@ -48,7 +48,8 @@ function clickPick(s: Session, v: Viewer) {
     const before = selectedIds(s);
     if (!el) s.selection.clear();
     else if (!toggle) selectIds(s, [el.id]);
-    else selectIds(s, before.includes(el.id) ? before.filter((id) => id !== el.id) : [...before, el.id]);
+    else
+      selectIds(s, before.includes(el.id) ? before.filter((id) => id !== el.id) : [...before, el.id], true);
     afterPick(s, before, toggle);
     s.changed();
   };
