@@ -1,6 +1,6 @@
 // Stav otevřeného projektu (sekce 17): soubor, neuložené změny (hvězdička), ukázka a průběžné ukládání do
 // prohlížeče s krátkým zpožděním po změně (ne při každém tahu myší – tah je náhled, model se mění až příkazem).
-import type { FileRef, Model, ProjectArchive } from '@bim-light/core';
+import type { FileRef, IntegrityIssue, Model, ProjectArchive } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 /** Zpoždění průběžného uložení po poslední změně (ms). */
@@ -13,6 +13,8 @@ export interface ProjectInit {
   sample?: string | undefined;
   /** Model odpovídá souboru (otevřený / uložený); false = obnovená neuložená práce. */
   clean?: boolean | undefined;
+  /** Porušení celistvosti nalezená při načtení (revize 02-1): ukáže je pruh Kontrola modelu. */
+  issues?: readonly IntegrityIssue[] | undefined;
 }
 
 export interface ProjectState {
@@ -29,6 +31,8 @@ export interface ProjectState {
   storedAt?: Date | undefined;
   /** Poslední průběžné uložení selhalo (hláška, Nový / Otevřít se pak zeptá). */
   failed: boolean;
+  /** Porušení celistvosti nalezená při otevření projektu (jen hláška; model se kvůli nim nemění). */
+  loadIssues?: readonly IntegrityIssue[] | undefined;
   timer?: ReturnType<typeof setTimeout> | undefined;
   pending?: Promise<void>;
 }
@@ -44,6 +48,7 @@ export function initProject(s: Session, init: ProjectInit = {}): ProjectState {
     saved: init.clean === false ? null : s.model,
     autosaved: s.model,
     failed: false,
+    loadIssues: init.issues,
   };
   states.set(s, st);
   return st;

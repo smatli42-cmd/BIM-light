@@ -43,6 +43,13 @@
   padding: 0.4rem 0.6rem;
 }
 
+.integrity-banner ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.6rem;
+  max-height: 14rem;
+  overflow: auto;
+}
+
 .recovery-banner {
   background: var(--accent-soft, var(--surface));
   border-bottom-color: var(--accent, var(--line));

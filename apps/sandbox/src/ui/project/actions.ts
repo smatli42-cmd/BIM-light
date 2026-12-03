@@ -39,7 +39,7 @@ export async function openFile(s: Session) {
     if (!r.cancelled) s.toast(r.error, 'bad');
     return;
   }
-  const n = openSession(r.model, { ref: r.ref });
+  const n = openSession(r.model, { ref: r.ref, issues: r.issues });
   if (r.migratedFrom !== undefined)
     n.toast(
       `Projekt ze starší verze programu (schéma ${r.migratedFrom}) byl převeden. Soubor se nezmění, dokud ho neuložíte.`,
@@ -80,6 +80,7 @@ function openLoaded(r: LoadVersionResult, init: { key: string; clean: boolean })
         fileName: meta?.fileName ?? ref?.name,
         sample: meta?.sample,
         clean: init.clean,
+        issues: r.issues,
       });
       if (r.fallback)
         n.toast(`Poslední verze byla poškozená, otevřela se verze z ${time(r.version.createdAt)}.`, 'bad');
