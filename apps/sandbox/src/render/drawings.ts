@@ -1,28 +1,35 @@
 // Kresba pohledu a řezu pro plátna oken: jediné místo, kudy si sandbox bere kresbu z jádra při překreslení
-// (revize 54-1, 61-2). Počítadlo sestavení hlídá test výkonu (render/redraw-perf.test.ts).
-import { drawSection, drawView, type Drawing, type Id, type Model } from '@bim-light/core';
+// (revize 54-1, 61-2). Hotová kresba je v mezipaměti jádra (draw-cache) podle modelu, pohledu a voleb okna;
+// pohyb myši, posun a zoom ji jen vykreslí. Počet sestavení hlídá test výkonu (render/redraw-perf.test.ts).
+import {
+  drawSection,
+  DrawingCache,
+  type Drawing,
+  type DrawingCacheStats,
+  type Id,
+  type Model,
+} from '@bim-light/core';
 import { drawOptionsOf } from '../session/screen.ts';
 import type { Session } from '../session/session.ts';
 
+const CACHES = new WeakMap<Session, DrawingCache>();
+
+/** Mezipaměť kreseb tohoto sezení (společná pro všechna jeho okna). */
+function drawings(s: Session): DrawingCache {
+  let c = CACHES.get(s);
+  if (!c) CACHES.set(s, (c = new DrawingCache()));
+  return c;
+}
+
 /** Kolikrát se kresba počítala z modelu (ne kolikrát se vykreslila na plátno). */
-export interface DrawStats {
-  view: number;
-  section: number;
-}
+export const drawStats = (s: Session): DrawingCacheStats => drawings(s).stats;
 
-const STATS = new WeakMap<Session, DrawStats>();
-
-/** Počítadla sestavení kresby tohoto sezení. */
-export function drawStats(s: Session): DrawStats {
-  let st = STATS.get(s);
-  if (!st) STATS.set(s, (st = { view: 0, section: 0 }));
-  return st;
-}
-
-/** Kresba pohledu `viewId` z modelu `model` s volbami okna (průchozí materiál, konstrukční zobrazení). */
+/**
+ * Kresba pohledu `viewId` s volbami okna (průchozí materiál, konstrukční zobrazení). Jiný model než model
+ * sezení je zkušební model rozdělaného nástroje (náhled): má vlastní malou přihrádku mezipaměti.
+ */
 export function viewDrawing(s: Session, model: Model, viewId: Id): Drawing {
-  drawStats(s).view++;
-  return drawView(model, viewId, drawOptionsOf(s.screen));
+  return drawings(s).view(model, viewId, drawOptionsOf(s.screen), model !== s.model);
 }
 
 /** Kresba řezu / pohledu `sectionId` z modelu `model`. */

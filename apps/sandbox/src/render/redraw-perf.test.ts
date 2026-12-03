@@ -7,7 +7,7 @@ import { drawStats } from './drawings.ts';
 const MOVES = 100;
 
 describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu', () => {
-  it.fails('revize 54-1: pohyb myši, posun a zoom nesestaví kresbu půdorysu (ani s trasováním)', () => {
+  it('revize 54-1: pohyb myši, posun a zoom nesestaví kresbu půdorysu (ani s trasováním)', () => {
     const s = houseSession();
     s.screen = { ...s.screen, trace: { ...s.screen.trace, on: true } };
     const plan = attachPlan(s);
@@ -44,7 +44,7 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
     attachSection(s, houseSection(s.model));
     const before = { ...drawStats(s) };
     for (let i = 0; i < MOVES; i++) plan.controller.move(at(100 + i * 5, 200 + i * 3));
-    expect(drawStats(s).view - before.view).toBe(MOVES);
+    expect(drawStats(s).view - before.view).toBe(0);
     expect(drawStats(s).section - before.section).toBe(MOVES);
   });
 });
