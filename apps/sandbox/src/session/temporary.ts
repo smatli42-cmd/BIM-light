@@ -18,11 +18,11 @@ export function temporaryOf(s: Session, viewId: Id): TempVisibility | null {
   return (m.views[viewId] ?? m.views3d[viewId] ?? m.sections[viewId])?.temporary ?? null;
 }
 
-/** Vybrané prvky, které jde dočasně skrýt (stěny, otvory, desky, střechy, trámy, místnosti). */
-export function selectedElements(s: Session): Id[] {
-  const x = s.selection;
-  return [...x.walls, ...x.openings, ...x.slabs, ...x.slabOpenings, ...x.roofs, ...x.beams, ...x.rooms];
-}
+/**
+ * Vybrané prvky pro Skrýt / Izolovat: celý výběr, všechny druhy z registru (revize 04-3). Co v pohledu skrýt
+ * nejde (sloupec `viewHide`), vyřadí a vysvětlí jádro – myší se tak stane totéž co příkazem.
+ */
+export const selectedElements = (s: Session): Id[] => s.selection.ids();
 
 /** Skrýt výběr (Alt+H): vybrané zmizí z okna a výběr se zruší. */
 export function hideSelection(s: Session, viewId = activeViewId(s)): boolean {

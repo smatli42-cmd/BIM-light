@@ -1,7 +1,7 @@
 // Trvalé skrytí v pohledu (Revit „Skrýt v pohledu – prvky“, „Odkrýt prvek“): jen příkazy jádra
 // view.hideElements / view.unhideElements (stejné jako pro AI) na okno, ve kterém se pracuje.
 // Dočasné skrytí (Alt+H / Alt+I, tyrkysový rámeček) je zvlášť v temporary.ts.
-import type { Id } from '@bim-light/core';
+import { itemOf, kindName, type Id } from '@bim-light/core';
 import type { Session } from './session.ts';
 import { activeViewId, selectedElements } from './temporary.ts';
 
@@ -26,20 +26,13 @@ export function unhideInView(s: Session, viewId: Id, ids?: readonly Id[]): boole
   return s.run('view.unhideElements', ids ? { viewId, elementIds: [...ids] } : { viewId }).ok;
 }
 
-const NAMES: Record<string, string> = {
-  wall: 'Stěna',
-  slab: 'Deska',
-  roof: 'Střecha',
-  beam: 'Trám',
-  room: 'Místnost',
-};
-
-/** Popis skrytých prvků pro seznam „Odkrýt“: kategorie a pořadí v kategorii (Střecha 1, Trám 3…). */
+/** Popis skrytých prvků pro seznam „Odkrýt“: název druhu z registru a pořadí v druhu (Střecha 1, Schodiště 2…). */
 export function hiddenLabels(s: Session, viewId: Id): { id: Id; label: string }[] {
   const count: Record<string, number> = {};
   return hiddenIn(s, viewId).map((id) => {
-    const cat = s.model.elements[id]?.category ?? (s.model.rooms[id] ? 'room' : 'opening');
-    count[cat] = (count[cat] ?? 0) + 1;
-    return { id, label: `${NAMES[cat] ?? 'Otvor'} ${count[cat]}` };
+    const it = itemOf(s.model, id);
+    const name = it ? kindName(it.kind)[0] : 'Smazaný prvek';
+    count[name] = (count[name] ?? 0) + 1;
+    return { id, label: `${name} ${count[name]}` };
   });
 }

@@ -145,4 +145,20 @@ describe('revize 34-2: skrytí a výběr v pohledu pro všechny druhy prvků', (
     const temp = f.editor.execute('view.hideTemporary', { viewId: f.viewId, elementIds: [group!] });
     expect(temp.ok).toBe(false);
   });
+
+  it('revize 04-3: anotace okna řezu (výšková kóta) skrýt nejde a hláška řekne proč – bez řeči o členech', () => {
+    const s = scene();
+    const { f } = s;
+    const [level] = f.run('levelDim.create', {
+      sectionId: s.section,
+      ref: { kind: 'storey', storeyId: f.storeyId },
+      at: 2000,
+    });
+    const r = f.editor.execute('view.hideTemporary', { viewId: s.section, elementIds: [level!] });
+    expect(!r.ok && r.error.message).toMatch(/Výšková kóta je anotace okna řezu – ta skrýt nejde/);
+    expect(!r.ok && r.error.message).not.toMatch(/členy/);
+    // Ve smíšeném výběru se skryje, co skrýt jde; anotaci řezu příkaz vynechá.
+    f.run('view.hideTemporary', { viewId: s.section, elementIds: [level!, s.wall] });
+    expect(f.model.sections[s.section]?.temporary?.elementIds).toEqual([s.wall]);
+  });
 });
