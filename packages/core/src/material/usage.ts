@@ -2,20 +2,31 @@
 import type { Id } from '../ids/index.ts';
 import { elementLayers } from '../model/layers.ts';
 import type { Model } from '../model/types.ts';
+import { materialHolders } from './holders.ts';
 
 export interface MaterialUsage {
-  /** Počet prvků (stěn, desek), jejichž typ materiál používá. */
+  /** Počet prvků (stěn, desek, střech, trámů, schodišť, zábradlí), jejichž typ materiál používá. */
   readonly elements: number;
-  /** Počet typů (stěn a desek), jejichž skladba materiál používá. */
+  /**
+   * Počet skladeb a typů, které materiál drží (skladby, typy stěn, trámů, povrchů, schodišť, zábradlí,
+   * podbití přesahu u typu střechy – revize 13-1). Nad nulou jde materiál smazat jen s náhradou.
+   */
   readonly types: number;
 }
 
 export function materialUsage(model: Model, materialId: Id): MaterialUsage {
+  const holders = materialHolders(model, materialId);
+  const held = new Set(holders.map((h) => h.id));
+  // Vrstvy pásu stěny jsou kopie jeho skladby: skladbu typu stěny, který se už počítá, nepočítat podruhé.
+  const twice = Object.values(model.wallTypes)
+    .filter((t) => held.has(t.id))
+    .flatMap((t) =>
+      t.bands.flatMap((b) => (b.compositionId && held.has(b.compositionId) ? [b.compositionId] : [])),
+    );
   const has = (ls: readonly { materialId: Id }[]) => ls.some((l) => l.materialId === materialId);
-  const walls = Object.values(model.wallTypes).filter((t) => t.bands.some((b) => has(b.layers))).length;
-  const slabs = Object.values(model.slabTypes).filter((t) =>
-    has(model.compositions[t.compositionId]?.layers ?? []),
-  ).length;
-  const elements = Object.values(model.elements).filter((e) => has(elementLayers(model, e))).length;
-  return { elements, types: walls + slabs };
+  const elements =
+    Object.values(model.elements).filter((e) => has(elementLayers(model, e)) || held.has(e.typeId)).length +
+    Object.values(model.stairs).filter((s) => held.has(s.typeId)).length +
+    Object.values(model.railings).filter((r) => held.has(r.typeId)).length;
+  return { elements, types: holders.length - new Set(twice).size };
 }

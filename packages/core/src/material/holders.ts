@@ -1,0 +1,79 @@
+// Všechna místa v modelu, kde typ nebo skladba odkazuje na materiál (revize 13-1). Jedna tabulka pro „kde se
+// materiál používá“ i pro náhradu při mazání – nový typ s materiálem = nový řádek tady (a v kontrole celistvosti).
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+
+/** Přepis odkazu na materiál: vrátí id, které má na místě být. */
+export type MaterialSwap = (id: Id) => Id;
+
+const one = <T extends { readonly materialId?: Id | null }>(x: T, f: MaterialSwap): T => {
+  if (!x.materialId) return x;
+  const to = f(x.materialId);
+  return to === x.materialId ? x : { ...x, materialId: to };
+};
+
+const list = <T extends { readonly materialId: Id }>(xs: readonly T[], f: MaterialSwap): readonly T[] => {
+  const out = xs.map((x) => one(x, f));
+  return out.some((x, i) => x !== xs[i]) ? out : xs;
+};
+
+/** Záznam s vyměněnými poli; stejný objekt, když se žádné nezměnilo (podle toho se pozná použití). */
+const keep = <T extends object>(t: T, next: Partial<T>): T =>
+  (Object.keys(next) as (keyof T)[]).every((k) => next[k] === t[k]) ? t : { ...t, ...next };
+
+type Part =
+  'compositions' | 'wallTypes' | 'roofTypes' | 'beamTypes' | 'coveringTypes' | 'stairTypes' | 'railingTypes';
+type Rec<K extends Part> = Model[K][Id];
+type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
+
+/** Druh záznamu → záznam s materiály přepsanými funkcí. Typ desky a střechy drží materiál přes skladbu. */
+const HOLDERS: Holders = {
+  compositions: (c, f) => keep(c, { layers: list(c.layers, f) }),
+  wallTypes: (t, f) => {
+    const bands = t.bands.map((b) => keep(b, { layers: list(b.layers, f) }));
+    return bands.some((b, i) => b !== t.bands[i]) ? { ...t, bands } : t;
+  },
+  roofTypes: (t, f) => {
+    const o = t.overhang;
+    if (!o) return t;
+    return keep(t, {
+      overhang: keep(o, { eave: o.eave && one(o.eave, f), gable: o.gable && one(o.gable, f) }),
+    });
+  },
+  beamTypes: one,
+  coveringTypes: one,
+  stairTypes: (t, f) => keep(one(t, f), { treads: one(t.treads, f), stringers: one(t.stringers, f) }),
+  railingTypes: (t, f) =>
+    keep(t, { topRail: one(t.topRail, f), posts: one(t.posts, f), infill: one(t.infill, f) }),
+};
+
+const PARTS = Object.keys(HOLDERS) as Part[];
+
+function mapPart<K extends Part>(model: Model, part: K, f: MaterialSwap): Model[K] {
+  const rec = model[part] as Readonly<Record<Id, Rec<K>>>;
+  let changed = false;
+  const out = Object.fromEntries(
+    Object.entries(rec).map(([id, x]) => {
+      const next = HOLDERS[part](x, f);
+      if (next !== x) changed = true;
+      return [id, next];
+    }),
+  );
+  return (changed ? out : rec) as Model[K];
+}
+
+/** Model s odkazy na materiál přepsanými ve všech skladbách a typech. */
+export function mapMaterials(model: Model, f: MaterialSwap): Model {
+  const next = Object.fromEntries(PARTS.map((part) => [part, mapPart(model, part, f)]));
+  return PARTS.every((part) => next[part] === model[part]) ? model : { ...model, ...next };
+}
+
+/** Skladby a typy, které materiál drží přímo: druh záznamu a id. */
+export function materialHolders(model: Model, materialId: Id): { part: Part; id: Id }[] {
+  const mark: MaterialSwap = (id) => (id === materialId ? '' : id);
+  return PARTS.flatMap((part) =>
+    Object.values(model[part] as Readonly<Record<Id, Rec<typeof part>>>)
+      .filter((x) => (HOLDERS[part] as (r: typeof x, f: MaterialSwap) => unknown)(x, mark) !== x)
+      .map((x) => ({ part, id: x.id })),
+  );
+}

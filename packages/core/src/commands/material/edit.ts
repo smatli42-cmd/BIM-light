@@ -1,9 +1,8 @@
 // Příkazy materiálu (katalog šraf a materiálů): vytvoř, duplikuj, uprav, smaž (s náhradou).
 // Každý je jeden krok Undo (základ 6). Šrafu materiál jen odkazuje (základ 34).
 import type { Material, MaterialCategory } from '../../material/types.ts';
+import { mapMaterials } from '../../material/holders.ts';
 import { materialUsage } from '../../material/usage.ts';
-import type { Model } from '../../model/types.ts';
-import type { WallLayer } from '../../wall-type/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { freeName, MATERIAL_FIELDS, materialOf, putMaterial } from './shared.ts';
@@ -62,33 +61,13 @@ export const materialUpdate = defineCommand<Fields & { materialId: string }>({
   },
 });
 
-function replaceInTypes(model: Model, from: string, to: string): Model {
-  const wallTypes = Object.fromEntries(
-    Object.entries(model.wallTypes).map(([id, t]) => [
-      id,
-      {
-        ...t,
-        bands: t.bands.map((b) => ({
-          ...b,
-          layers: b.layers.map((l) => (l.materialId === from ? { ...l, materialId: to } : l)),
-        })),
-      },
-    ]),
-  );
-  const swap = (ls: readonly WallLayer[]) =>
-    ls.map((l) => (l.materialId === from ? { ...l, materialId: to } : l));
-  const compositions = Object.fromEntries(
-    Object.entries(model.compositions).map(([id, c]) => [id, { ...c, layers: swap(c.layers) }]),
-  );
-  return { ...model, wallTypes, compositions };
-}
-
 export const materialDelete = defineCommand<{ materialId: string; replacementId?: string }>({
   name: 'material.delete',
   label: 'Smazat materiál',
   description:
-    'Smaže materiál. Používá-li ho nějaká skladba, je nutná náhrada (replacementId): vrstvy dostanou ' +
-    'náhradní materiál; bez náhrady se smazání odmítne a řekne, kolik prvků a skladeb materiál používá.',
+    'Smaže materiál. Používá-li ho nějaká skladba nebo typ (stěny, trámu, povrchu, schodiště, zábradlí, ' +
+    'podbití přesahu střechy), je nutná náhrada (replacementId): všechna tato místa dostanou náhradní ' +
+    'materiál; bez náhrady se smazání odmítne a řekne, kolik prvků a skladeb materiál používá.',
   group: 'Materiál',
   params: S.object({ materialId: S.id, replacementId: S.id }, ['materialId']),
   run(model, p) {
@@ -100,7 +79,8 @@ export const materialDelete = defineCommand<{ materialId: string; replacementId?
         fail('invalid', `Materiál používá ${use.elements} prvků a ${use.types} skladeb; zvol náhradu`);
       if (p.replacementId === p.materialId) fail('invalid', 'Náhrada musí být jiný materiál');
       materialOf(model, p.replacementId);
-      m = replaceInTypes(model, p.materialId, p.replacementId);
+      const to = p.replacementId;
+      m = mapMaterials(model, (id) => (id === p.materialId ? to : id));
     }
     const { [p.materialId]: _gone, ...materials } = m.materials;
     return { model: { ...m, materials } };
