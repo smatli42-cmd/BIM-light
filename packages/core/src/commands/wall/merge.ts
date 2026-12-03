@@ -15,6 +15,7 @@ import { openingsOf } from '../../opening/geometry.ts';
 import { offsetOn, rehostOpenings } from '../../opening/rehost.ts';
 import { connectionsOf, endToType, sidesFor, typeToEnd } from '../../wall/queries.ts';
 import type { Model } from '../../model/types.ts';
+import { mergeBlock, rehostToMerged } from '../../wall/merge-refs.ts';
 import { variableAt } from '../../wall/taper.ts';
 import type { Wall } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
@@ -39,7 +40,10 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
   name: 'wall.deleteNode',
   label: 'Smazat uzel',
   description:
-    'Sloučí dvě stěny stejného typu, které leží v jedné přímce a jsou spojené v uzlu, do jedné stěny.',
+    'Sloučí dvě stěny stejného typu, které leží v jedné přímce a jsou spojené v uzlu, do jedné stěny. ' +
+    'Otvory, elektro prvky, značka typu, výškové kóty a popis skladby druhé stěny přejdou na sloučenou; ' +
+    'půdorysné kóty druhé stěny zaniknou. Stěny s různou výškou, stavem nebo polohou těla se nesloučí ' +
+    '(hláška řekne proč).',
   group: 'Stěna',
   params: S.object({ wallId: S.id, end: END_SCHEMA }, ['wallId', 'end']),
   run(model, p) {
@@ -53,6 +57,9 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
     if (Math.abs(cross(tangentAt(a.path, 'start'), tangentAt(b.path, 'start'))) > 0.02)
       fail('invalid', 'Stěny nejsou v jedné přímce');
     if (a.typeId !== b.typeId) fail('invalid', 'Stěny mají různý typ');
+    const sameDirection = bEnd !== p.end;
+    const block = mergeBlock(model, a, b, sameDirection);
+    if (block) fail('invalid', block);
     const far = endPoint(b.path, other(bEnd));
     const merged = mergedTaper(model, { ...a, path: { ...a.path, [p.end]: far } }, a, p.end, b, other(bEnd));
     const moved: WallConnection[] = connectionsOf(model, b.id)
@@ -69,6 +76,8 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
     }));
     let m = rehostOpenings(removeRelations(model, [conn.id, ...moved.map((c) => c.id)]), rehosted);
     m = putRelations(putElements(removeElements(m, [b.id]), [merged]), moved);
+    // Elektro, značka typu, výškové kóty a další odkazy na druhou stěnu přejdou na sloučenou (revize 09-2).
+    m = rehostToMerged(model, m, b, merged, sameDirection);
     const dims = Object.values(m.dimensions).filter((d) => dimensionWallIds(d).includes(b.id));
     m = removeDimensions(
       m,
