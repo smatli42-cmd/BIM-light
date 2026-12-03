@@ -56,3 +56,10 @@ export function boxSelect(
   const pick = (key: SelectionKey) => ((FILTERED[key]?.(filter) ?? true) ? BOX_PICKERS[key](ctx) : []);
   return Object.fromEntries(SELECTION_KEYS.map((key) => [key, pick(key)])) as BoxSelection;
 }
+
+/** Rámeček přes celý pohled. */
+const EVERYWHERE: Rect = { x0: -1e12, y0: -1e12, x1: 1e12, y1: 1e12 };
+
+/** Vše, co jde v pohledu vybrat (Ctrl+A) – rámeček přes celý pohled, takže platí stejná pravidla (revize 50-5). */
+export const selectAll = (model: Model, view: View, filter: SelectionFilter = ALL_CATEGORIES): BoxSelection =>
+  boxSelect(model, view, EVERYWHERE, false, filter);

@@ -8,6 +8,7 @@ import { dimensionList } from './dimensions.ts';
 import { elementGraphics } from './element-graphics.ts';
 import { elementInfoQuery } from './element-info.ts';
 import { elementFind } from './find.ts';
+import { selectionBox } from './selection-box.ts';
 import { hatchList, materialList } from './materials.ts';
 import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
@@ -70,6 +71,7 @@ import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
 
 export const CORE_QUERIES = [
   selectionGripsQuery,
+  selectionBox,
   sectionMoveVectorQuery,
   viewTemporary,
   viewHidden,

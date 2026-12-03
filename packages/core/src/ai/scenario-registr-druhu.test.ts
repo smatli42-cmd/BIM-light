@@ -115,4 +115,37 @@ describe(`AI scénář: ${P}`, () => {
     const r = c.ai.raw('selection.delete', { electroIds: [c.electro] });
     expect(r.error?.code).toBe('not-found');
   });
+
+  it('revize 52-1 / výběr rámečkem (selection.box) vrátí id po klíčích výběru a jde rovnou do selection.delete', () => {
+    const c = scene();
+    type Box = { selection: Record<string, string[]>; count: number };
+    // Rámeček zleva doprava kolem schodiště se zábradlím (rameno podél osy x): jen prvky celé uvnitř.
+    const box = c.ai.call<Box>('selection.box', {
+      viewId: c.viewId,
+      a: { x: 500, y: -100 },
+      b: { x: 6500, y: 1100 },
+    });
+    expect(box.selection).toMatchObject({ stairIds: [c.stair], railingIds: [c.railing] });
+    for (const key of ['wallIds', 'electroIds', 'draftIds']) expect(box.selection[key], key).toBeUndefined();
+    expect(box.count).toBe(Object.values(box.selection).flat().length);
+    // Zprava doleva (crossing) stačí dotyk: malý rámeček na nástupu vybere schodiště.
+    const touch = c.ai.call<Box>('selection.box', {
+      viewId: c.viewId,
+      a: { x: 1400, y: 600 },
+      b: { x: 1200, y: 400 },
+      crossing: true,
+    });
+    expect(touch.selection).toEqual({ stairIds: [c.stair] });
+    // Bez obdélníku = vše, co jde v pohledu vybrat (Ctrl+A); elektro má ve výchozím stylu vrstvu skrytou,
+    // proto se nevybere. Filtr vypne stěny.
+    const all = c.ai.call<Box>('selection.box', { viewId: c.viewId }).selection;
+    expect(all.wallIds).toHaveLength(4);
+    expect(all).toMatchObject({ draftIds: [c.draft], planLevelDimIds: [c.level] });
+    expect(all.electroIds).toBeUndefined();
+    const noWalls = c.ai.call<Box>('selection.box', { viewId: c.viewId, filter: { walls: false } });
+    expect(noWalls.selection.wallIds).toBeUndefined();
+    c.ai.call('selection.delete', box.selection);
+    expect(c.ai.call<unknown[]>('stair.list', { storeyId: c.storeyId })).toEqual([]);
+    expect(c.ai.raw('selection.box', { viewId: 'neni' }).error?.code).toBe('not-found');
+  });
 });
