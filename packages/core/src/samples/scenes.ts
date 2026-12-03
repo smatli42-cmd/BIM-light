@@ -58,8 +58,10 @@ import { RAILING_SCENE } from './scenes-zabradli.ts';
 import { RAILING_EDIT_SCENE } from './scenes-zabradli-upravy.ts';
 import { STAIR_STRUCTURE_SCENE } from './scenes-schodiste-konstrukce.ts';
 import { GROUP_STAIR_SCENE } from './scenes-skupiny-schodiste.ts';
+import { INTEGRITY_SCENE } from './scenes-kontrola-modelu.ts';
 
 export const SCENES: readonly Sample[] = [
+  INTEGRITY_SCENE,
   GROUP_STAIR_SCENE,
   STAIR_STRUCTURE_SCENE,
   RAILING_EDIT_SCENE,
