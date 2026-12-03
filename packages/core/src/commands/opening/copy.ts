@@ -5,8 +5,8 @@ import type { Model } from '../../model/types.ts';
 import { stationAt } from '../../opening/along.ts';
 import { hostAt } from '../../opening/host-at.ts';
 import { rehostOpenings } from '../../opening/rehost.ts';
-import { putOpenings } from '../../model/update.ts';
 import type { Opening } from '../../opening/types.ts';
+import { putOpeningCopies } from '../../window/tags.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -18,7 +18,8 @@ export const openingCopy = defineCommand<{ openingIds: Id[]; vectors: Vec2[] }>(
   label: 'Kopírovat otvor',
   description:
     'Zkopíruje otvory, jednu kopii pro každý vektor posunu (více vektorů = pole). Kopie leží ve stěně ' +
-    'pod svým středem (i v jiné stěně stejného podlaží).',
+    'pod svým středem (i v jiné stěně stejného podlaží). Kopie okna / dveří dostane vlastní označení ' +
+    '(nejmenší volné číslo).',
   group: 'Otvor',
   params: S.object({ openingIds: OPENING_IDS, vectors: { type: 'array', items: S.point, minItems: 1 } }, [
     'openingIds',
@@ -29,7 +30,7 @@ export const openingCopy = defineCommand<{ openingIds: Id[]; vectors: Vec2[] }>(
       p.openingIds.map((id) => ({ ...movedBy(model, openingOf(model, id), v), id: ctx.newId() })),
     );
     const ids = copies.map((o) => o.id);
-    return { model: assertOpenings(putOpenings(model, copies), ids), created: ids };
+    return { model: assertOpenings(putOpeningCopies(model, copies), ids), created: ids };
   },
 });
 
@@ -61,7 +62,7 @@ export const openingMirror = defineCommand<{ openingIds: Id[]; a: Vec2; b: Vec2;
       return p.copy ? { ...m, id: ctx.newId() } : m;
     });
     const ids = out.map((o) => o.id);
-    const m = p.copy ? putOpenings(model, out) : rehostOpenings(model, out);
+    const m = p.copy ? putOpeningCopies(model, out) : rehostOpenings(model, out);
     return { model: assertOpenings(m, ids), created: p.copy ? ids : [] };
   },
 });

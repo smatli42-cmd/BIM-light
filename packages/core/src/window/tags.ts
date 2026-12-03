@@ -4,6 +4,7 @@
 // uloženého označení dostanou číslo podle pořadí přidání (bez migrace).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { putOpenings } from '../model/update.ts';
 import type { Opening } from '../opening/types.ts';
 import type { WindowKind } from './types.ts';
 
@@ -47,4 +48,23 @@ export function nextTag(model: Model, kind: WindowKind): string {
   let n = 1;
   while (used.has(formatTag(kind, n))) n++;
   return formatTag(kind, n);
+}
+
+/**
+ * Vloží kopie otvorů; kopie okna nebo dveří dostane vlastní označení – nejmenší volné číslo (revize 16-1).
+ * Označení je v projektu jedinečné, převzaté by bylo ve výkrese i ve výpisu dvakrát (jako Mark v Revitu).
+ */
+export function putOpeningCopies(model: Model, copies: readonly Opening[]): Model {
+  const fresh = new Set(copies.map((o) => o.id));
+  const used = new Set([...allTags(model)].flatMap(([id, tag]) => (fresh.has(id) ? [] : [tag])));
+  const next: Record<WindowKind, number> = { window: 1, door: 1 };
+  const tagged = copies.map((o) => {
+    const kind = fillKind(model, o);
+    if (!kind || !o.fill) return o;
+    while (used.has(formatTag(kind, next[kind]))) next[kind]++;
+    const tag = formatTag(kind, next[kind]++);
+    used.add(tag);
+    return { ...o, fill: { ...o.fill, tag } };
+  });
+  return putOpenings(model, tagged);
 }

@@ -6,11 +6,12 @@ import type { HeightBinding } from '../../model/height.ts';
 import { FLAT_TOP, type TopProfile } from '../../wall-height/top-profile.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import type { Model, Status, VariantRef } from '../../model/types.ts';
-import { putElements, putOpenings, putRelations } from '../../model/update.ts';
+import { putElements, putRelations } from '../../model/update.ts';
 import { openingFromSpec, openingSpecsOf, type OpeningSpec } from '../../opening/spec.ts';
 import type { ConnectionType, WallConnection } from '../../relation/types.ts';
 import { connectionAt, inwardDir, isFreeEnd } from '../../wall/auto-connect.ts';
 import { connectionsOf, endToType } from '../../wall/queries.ts';
+import { putOpeningCopies } from '../../window/tags.ts';
 import type { ReferenceLine, Wall, WallOutline, WallSide, WallTaper } from '../../wall/types.ts';
 import { storeyOf, wallTypeOf } from '../lookup.ts';
 import { assertPath, placedHeight } from './shared.ts';
@@ -141,7 +142,8 @@ export function instantiateWalls(
   const openings = walls.flatMap((w, i) =>
     (specs[i]?.openings ?? []).map((o) => openingFromSpec(o, w, ctx.newId, ctx.variant)),
   );
-  const placed = putOpenings(putRelations(putElements(model, walls), rels), openings);
+  // Okna a dveře kopie dostanou vlastní označení (revize 16-1).
+  const placed = putOpeningCopies(putRelations(putElements(model, walls), rels), openings);
   const m = autoConnect(placed, ids, ctx.newId);
   return { model: m, ids };
 }

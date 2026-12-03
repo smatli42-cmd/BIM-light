@@ -6,10 +6,11 @@ import { mapLeader } from '../room/leader.ts';
 import { dot, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { putDimensions, putOpenings, putRooms, putSlabOpenings } from '../model/update.ts';
+import { putDimensions, putRooms, putSlabOpenings } from '../model/update.ts';
 import { stationAt } from '../opening/along.ts';
 import { rehostOpenings } from '../opening/rehost.ts';
 import { copiedSlabOpening } from '../slab-opening/copy.ts';
+import { putOpeningCopies } from '../window/tags.ts';
 import { movedBy } from '../commands/opening/edit.ts';
 import { assertOpenings, openingOf } from '../commands/opening/shared.ts';
 import { slabOpeningOf } from '../commands/slab-opening/edit.ts';
@@ -54,7 +55,7 @@ export const openingShaper: Shaper = {
       }),
     );
     const created = copies.map((o) => o.id);
-    return { model: assertOpenings(putOpenings(model, copies), created), created };
+    return { model: assertOpenings(putOpeningCopies(model, copies), created), created };
   },
 };
 
