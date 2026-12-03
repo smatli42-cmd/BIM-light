@@ -1,6 +1,7 @@
-// Testovací scéna ke kolu 5a oprav z revize (registr druhů prvků, 2026-12-03): podlaží, na kterém je od
+// Testovací scéna ke kolu 5 oprav z revize (registr druhů prvků, 2026-12-03): podlaží, na kterém je od
 // každého běžného druhu něco – stěny s oknem, schodiště se zábradlím, volné zábradlí, svítidlo, 2D kresba,
-// kóta, výšková kóta a stříška vedle domu – a jeho kopie (Duplikovat). Jen příkazy z registru, data vymyšlená.
+// kóta, výšková kóta, stříška a terasa vedle domu – a jeho kopie (Duplikovat). Jen příkazy z registru,
+// data vymyšlená.
 import { vec } from '../geometry/index.ts';
 import { electroView, onCeiling } from './electro-sample.ts';
 import { rect } from './scene-helpers.ts';
@@ -9,7 +10,7 @@ import type { Sample } from './types.ts';
 export const KIND_REGISTRY_SCENE: Sample = {
   key: 'registr-druhu',
   title:
-    'Registr druhů prvků – kopie podlaží, izolace a karta prvku pro všechny druhy (opravy z revize, kolo 5a)',
+    'Registr druhů prvků – kopie podlaží, výběr, skrytí, vrstvy a info box pro všechny druhy (opravy z revize, kolo 5)',
   kind: 'scena',
   date: '2026-12-03',
   description:
@@ -27,7 +28,13 @@ export const KIND_REGISTRY_SCENE: Sample = {
     'na schodiště a Shift + rámečkem přidej volné zábradlí – schodiště zůstane vybrané; Ctrl+A vybere vše, ' +
     'Delete smaže a jedno Ctrl+Z vrátí. Kóty jsou ve stylu Elektro skryté – přepni styl pohledu na Studie ' +
     "a rámeček vezme i kótu a výškovou kótu. Totéž pro AI: __bim.query('selection.box', { viewId }). " +
-    'Skrýt / Izolovat myší pro tyto druhy přijde v kole 5c.',
+    '6) Skrýt a izolovat (kolo 5c): klikni na schodiště – je modře obtažené – a Alt+H ho skryje, Alt+R ' +
+    'vrátí; Alt+I ukáže jen schodiště; totéž zábradlí a 2D čára. V info boxu jsou tlačítka Skrýt, Izolovat ' +
+    'a Skrýt v pohledu. 7) Vrstvy označených: vyber rámečkem terasu (deska vpravo dole) a ve spodní liště ' +
+    'ikona Rychlé volby vrstev › Skrýt vrstvy označených – desky zmizí (dřív „Nejdřív vyber prvky“); Ctrl+Z vrátí. 8) Info box: ' +
+    'klik na schodiště ukáže jeho panel; Shift + rámečkem přidej stěnu a terasu – nadpis je „Výběr“ a panely ' +
+    'jsou pod sebou. 9) Skupina: vyber stěny, Ctrl+G, pak Upravit skupinu, nakresli schodiště (nástroj ' +
+    'Schodiště) a dej Hotovo – schodiště je členem skupiny (klik na stěnu ho vybere s ní).',
   build(c) {
     const [south] = rect(c, 'Zdivo 300', 9000, 6000);
     c.run('opening.create', { wallId: south, offset: 5500, width: 1500, height: 1250, sill: 900 });
@@ -57,6 +64,12 @@ export const KIND_REGISTRY_SCENE: Sample = {
       slope: 25,
       overhang: 0,
       refOffset: 2400,
+    });
+    // Terasa vedle domu (kolo 5c): deska pro „Skrýt vrstvy označených“ a výběr více druhů najednou.
+    c.run('slab.create', {
+      storeyId: c.storeyId,
+      typeId: Object.values(c.model.slabTypes)[0]?.id,
+      rect: { a: vec(10500, 4800), b: vec(13500, 6800) },
     });
     c.run('dimension.create', { kind: 'length', ref: { wallId: south, face: 'ref' }, viewId: c.viewId });
     electroView(c);
