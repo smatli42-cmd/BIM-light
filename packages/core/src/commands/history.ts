@@ -3,9 +3,21 @@
 import type { Model } from '../model/types.ts';
 
 export interface HistoryEntry {
+  /** Pořadové číslo kroku: roste s každým zápisem a přežije zahození nejstarších kroků (revize 01-2). */
+  readonly seq: number;
   readonly label: string;
   readonly before: Model;
   readonly after: Model;
+}
+
+/**
+ * Značka místa v historii (vstup do úprav skupiny, otevření dialogu): číslo posledního kroku a model
+ * v té chvíli. Nahrazuje index do zásobníku, který se posouval při zahození nejstaršího kroku.
+ * Zvenku neprůhledná – jen se předává zpět editoru.
+ */
+export interface HistoryMark {
+  readonly seq: number;
+  readonly model: Model;
 }
 
 /** Uložené zásobníky historie (cvičná lekce: po skončení se vrátí původní stav). */
@@ -17,15 +29,18 @@ export interface HistoryState {
 export class History {
   private undoStack: HistoryEntry[] = [];
   private redoStack: HistoryEntry[] = [];
+  private seq = 0;
 
   constructor(private readonly limit: number) {}
 
-  get canUndo(): boolean {
-    return this.undoStack.length > 0;
+  /** Jde Zpět? S hranicí jen ke kroku, který vznikl po značce. */
+  canUndo(floor?: HistoryMark | null): boolean {
+    return after(this.undoStack.at(-1), floor);
   }
 
-  get canRedo(): boolean {
-    return this.redoStack.length > 0;
+  /** Jde Znovu? S hranicí jen krok, který vznikl po značce (ne krok vrácený před ní). */
+  canRedo(floor?: HistoryMark | null): boolean {
+    return after(this.redoStack.at(-1), floor);
   }
 
   /** Názvy kroků pro Undo (nejnovější poslední). */
@@ -33,38 +48,53 @@ export class History {
     return this.undoStack.map((h) => h.label);
   }
 
+  mark(model: Model): HistoryMark {
+    return { seq: this.seq, model };
+  }
+
   /** Zapíše nový krok; nejstarší nad limit se zahodí, Znovu se smaže. */
   commit(label: string, before: Model, after: Model) {
-    this.undoStack.push({ label, before, after });
+    this.undoStack.push({ seq: ++this.seq, label, before, after });
     if (this.undoStack.length > this.limit) this.undoStack.shift();
     this.redoStack = [];
   }
 
-  /** Sloučí kroky od indexu `from` do jednoho, který končí modelem `current`. */
-  squash(from: number, label: string, current: Model): boolean {
-    const steps = this.undoStack.splice(from);
-    const first = steps[0];
-    if (!first) return false;
-    this.undoStack.push({ label, before: first.before, after: current });
+  /** Vyjme kroky zapsané po značce (zásobník je seřazený podle čísla kroku). */
+  private takeSince(mark: HistoryMark): HistoryEntry[] {
+    const i = this.undoStack.findIndex((h) => h.seq > mark.seq);
+    return i < 0 ? [] : this.undoStack.splice(i);
+  }
+
+  /**
+   * Sloučí kroky zapsané po značce do jednoho, který vede od modelu značky k modelu `current`.
+   * Znovu se maže: vrácené kroky úprav by po sloučení vedly do stavu mimo historii.
+   */
+  squash(mark: HistoryMark, label: string, current: Model): boolean {
+    const steps = this.takeSince(mark);
+    this.redoStack = [];
+    if (!steps.length) return false;
+    this.undoStack.push({ seq: ++this.seq, label, before: mark.model, after: current });
     return true;
   }
 
-  /** Zahodí kroky od indexu `from`; vrací model před prvním z nich (null = nebylo co zahodit). */
-  rollback(from: number): Model | null {
-    return this.undoStack.splice(from)[0]?.before ?? null;
+  /** Zahodí kroky zapsané po značce i celé Znovu (revize 01-1); platit má model značky. */
+  rollback(mark: HistoryMark): Model {
+    this.takeSince(mark);
+    this.redoStack = [];
+    return mark.model;
   }
 
-  /** Krok zpět: vrací model, který má platit (null = není co vracet). */
-  undo(): Model | null {
-    const entry = this.undoStack.pop();
-    if (!entry) return null;
+  /** Krok zpět: vrací model, který má platit (null = není co vracet nebo brání hranice). */
+  undo(floor?: HistoryMark | null): Model | null {
+    if (!this.canUndo(floor)) return null;
+    const entry = this.undoStack.pop() as HistoryEntry;
     this.redoStack.push(entry);
     return entry.before;
   }
 
-  redo(): Model | null {
-    const entry = this.redoStack.pop();
-    if (!entry) return null;
+  redo(floor?: HistoryMark | null): Model | null {
+    if (!this.canRedo(floor)) return null;
+    const entry = this.redoStack.pop() as HistoryEntry;
     this.undoStack.push(entry);
     return entry.after;
   }
@@ -83,3 +113,6 @@ export class History {
     this.redoStack = [...state.redo];
   }
 }
+
+const after = (top: HistoryEntry | undefined, floor?: HistoryMark | null): boolean =>
+  !!top && (!floor || top.seq > floor.seq);

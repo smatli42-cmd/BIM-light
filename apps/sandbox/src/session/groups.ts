@@ -1,14 +1,21 @@
 // Skupiny prvků v rozhraní (pravidla-interakce: Skupiny prvků): klik vybere celou skupinu, Tab / dvojklik
 // jeden prvek, Seskupit s názvem (Ctrl+G), Zrušit (Ctrl+Shift+G), režim Upravit skupinu (jeden krok Undo).
 // Model mění jen příkazy jádra group.* (stejné jako pro AI); tady je jen stav rozhraní.
-import { idsByKind, leafMembers, topGroupOf, type Id, type Model } from '@bim-light/core';
+import {
+  idsByKind,
+  leafMembers,
+  topGroupOf,
+  type HistoryMark,
+  type Id,
+  type Model,
+} from '@bim-light/core';
 import type { Session } from './session.ts';
 
 export interface GroupUi {
   /** Okno názvu nové skupiny (Seskupit). */
   dialog: { ids: Id[]; name: string } | null;
-  /** Režim Upravit skupinu: skupina a délka historie na začátku (Hotovo sloučí kroky do jednoho). */
-  edit: { groupId: Id; start: number; base: Model } | null;
+  /** Režim Upravit skupinu: skupina a značka v historii na začátku (Hotovo sloučí kroky do jednoho). */
+  edit: { groupId: Id; start: HistoryMark; base: Model } | null;
   /** Poslední volba kopie: Propojená (true) / Samostatná (false). */
   linked: boolean;
   /** Pozastavit skupiny (Alt+G, Archicad Suspend Groups; rozbor 18): klik vybírá jednotlivé prvky. */
@@ -153,7 +160,7 @@ export const groupKey = (s: Session, shift: boolean): boolean => (shift ? ungrou
 
 /** Režim Upravit skupinu: ostatní prvky ztlumené, úpravy jednotlivých prvků, Hotovo = jeden krok. */
 export function startEdit(s: Session, groupId: Id) {
-  groupUi(s).edit = { groupId, start: s.editor.history.length, base: s.model };
+  groupUi(s).edit = { groupId, start: s.editor.mark(), base: s.model };
   s.selection.clear();
   s.changed();
 }

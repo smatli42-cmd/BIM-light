@@ -110,7 +110,7 @@ describe('pravidla-interakce / skupiny', () => {
   it('skupiny 6: režim Upravit skupinu – celá úprava je jeden krok Undo', () => {
     const { f, b, g } = setup();
     f.run('group.copy', { groupId: g, vector: { x: 6000, y: 0 } });
-    const start = f.editor.history.length;
+    const start = f.editor.mark();
     const before = f.model;
     const d = f.line({ x: 0, y: 3000 }, { x: 4000, y: 3000 });
     f.run('group.setMembers', { groupId: g, add: [d] });
@@ -124,7 +124,7 @@ describe('pravidla-interakce / skupiny', () => {
 
   it('skupiny 6: Zrušit v režimu úprav vrátí model bez kroku Znovu', () => {
     const { f, b } = setup();
-    const start = f.editor.history.length;
+    const start = f.editor.mark();
     const before = f.model;
     f.run('wall.moveEndpoint', { wallId: b, end: 'end', point: { x: 0, y: 3500 } });
     f.editor.rollback(start);

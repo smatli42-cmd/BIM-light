@@ -19,7 +19,7 @@ import { countWork } from '../memo/work-counts.ts';
 import { MAIN_MODEL, type Model, type VariantRef } from '../model/types.ts';
 import type { AnyCommand, CommandRegistry } from './registry.ts';
 import { validate } from './schema.ts';
-import { History, type HistoryState } from './history.ts';
+import { History, type HistoryMark, type HistoryState } from './history.ts';
 import { CommandFailure, type CommandError, type CommandResult } from './types.ts';
 
 export type QueryResult =
@@ -36,6 +36,8 @@ export const PREVIEW_MEMO_LIMIT = 8;
 export interface EditorState extends HistoryState {
   readonly model: Model;
 }
+
+export type { HistoryMark } from './history.ts';
 
 export interface EditorOptions {
   readonly registry: CommandRegistry;
@@ -65,11 +67,11 @@ export class Editor {
   }
 
   get canUndo(): boolean {
-    return this.steps.canUndo;
+    return this.steps.canUndo();
   }
 
   get canRedo(): boolean {
-    return this.steps.canRedo;
+    return this.steps.canRedo();
   }
 
   /** Názvy kroků pro Undo (nejnovější poslední). */
@@ -183,23 +185,37 @@ export class Editor {
     this.set(after);
   }
 
-  /** Sloučí kroky od indexu `from` do jednoho (režim Upravit skupinu: celá úprava = jeden krok Undo). */
-  squash(from: number, label: string): boolean {
-    return this.steps.squash(from, label, this.current);
+  /** Značka místa v historii: vstup do úprav skupiny, otevření dialogu (revize 01-2, 04-1, 62-1). */
+  mark(): HistoryMark {
+    return this.steps.mark(this.current);
   }
 
-  /** Zahodí kroky od indexu `from` (Zrušit v režimu úprav), bez Znovu. */
-  rollback(from: number) {
-    const before = this.steps.rollback(from);
-    if (before) this.set(before);
+  canUndoFrom(floor?: HistoryMark | null): boolean {
+    return this.steps.canUndo(floor);
   }
 
-  undo(): boolean {
-    return this.step(this.steps.undo());
+  canRedoFrom(floor?: HistoryMark | null): boolean {
+    return this.steps.canRedo(floor);
   }
 
-  redo(): boolean {
-    return this.step(this.steps.redo());
+  /** Sloučí kroky od značky do jednoho (režim Upravit skupinu: celá úprava = jeden krok Undo). */
+  squash(mark: HistoryMark, label: string): boolean {
+    return this.steps.squash(mark, label, this.current);
+  }
+
+  /** Zahodí kroky od značky a vrátí model značky (Zrušit v režimu úprav), bez Znovu. */
+  rollback(mark: HistoryMark) {
+    const model = this.steps.rollback(mark);
+    if (model !== this.current) this.set(model);
+  }
+
+  /** Krok zpět; s hranicí jen ke značce (kroky z doby před ní zůstanou). */
+  undo(floor?: HistoryMark | null): boolean {
+    return this.step(this.steps.undo(floor));
+  }
+
+  redo(floor?: HistoryMark | null): boolean {
+    return this.step(this.steps.redo(floor));
   }
 
   private step(model: Model | null): boolean {
