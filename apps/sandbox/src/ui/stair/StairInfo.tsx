@@ -1,41 +1,17 @@
 // Schodiště v info boxu (katalog-schodiste 47, Ardit info box Schodiště): u nástroje výchozí nastavení
 // nových prvků s Kontrolou ČSN pro výšku podlaží, u vybraného schodiště Instance / Typ s kontrolou skutečného
 // schodiště (i podchodné výšky). Hodnoty jdou do příkazů stair.update / stairType.update (Undo).
-import {
-  allStairs,
-  stairChecks,
-  stairGeometry,
-  stepsLabel,
-  STAIR_SHAPES,
-  STAIR_SHAPE_NAMES,
-  type Model,
-  type Stair,
-} from '@bim-light/core';
+import { STAIR_SHAPES, STAIR_SHAPE_NAMES, type Stair } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { stairDefaults, stairPresetParams } from '../../session/stair-defaults.ts';
+import { stairDefaults } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { ChecksSection, InstanceSections, Num, Pick, Seg, type InstanceValues } from './StairFields.tsx';
 import { StairTypeHeader, StairTypeSections } from './StairTypeFields.tsx';
 import { StairTypeQuick } from './StairQuick.tsx';
+import { checksOf, toolChecks } from './tool-checks.ts';
 
 const storeyHeight = (s: Session) => s.model.storeys[s.storeyId]?.height ?? 3000;
-
-/** Kontroly a popis schodiště v modelu (null = nejde spočítat). */
-function checksOf(m: Model, st: Stair | undefined) {
-  const g = st && stairGeometry(m, st);
-  if (!st || !g || typeof g === 'string') return { checks: null, label: typeof g === 'string' ? g : '' };
-  return { checks: stairChecks(m, st, g), label: stepsLabel(g.steps.risers, g.steps.riser, g.steps.tread) };
-}
-
-/** Kontrola pro výchozí nastavení: rovné schodiště v podlaží (bez podchodné výšky a délky čáry). */
-function toolChecks(s: Session) {
-  const p = stairPresetParams(s, { x: 0, y: 0 }, 0);
-  const m = s.editor.preview('stair.createPreset', { ...p, shape: 'straight' });
-  const st = m ? allStairs(m).find((x) => !s.model.stairs[x.id]) : undefined;
-  const r = m ? checksOf(m, st) : { checks: null, label: '' };
-  return { ...r, checks: r.checks?.filter((c) => !['headroom', 'fit', 'railing'].includes(c.key)) ?? null };
-}
 
 const METHODS = [
   ['line', 'Výstupní čárou'],

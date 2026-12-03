@@ -2,6 +2,7 @@ export * from './types.ts';
 export * from './fields.ts';
 export * from './quantities.ts';
 export * from './compute.ts';
+export * from './table.ts';
 export * from './csv.ts';
 export * from './defaults.ts';
 export * from './migrate-v13.ts';

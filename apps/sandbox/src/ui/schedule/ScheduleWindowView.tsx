@@ -1,7 +1,7 @@
 // Výkaz / výpis v pracovním okně (záložka okna, pokyn uživatele 2026-11-27; dříve dialog; plán stěn Z8,
 // základ 8): v záhlaví záložky okna a název, pod ním tabulka spočítaná z modelu vlevo, nastavení vpravo,
-// export CSV a smazání. Tabulka se přepočítá při každé změně modelu (nic se neukládá ručně).
-import { computeSchedule, scheduleToCsv, SCHEDULE_SOURCE_DEFS } from '@bim-light/core';
+// export CSV a smazání. Tabulka se přepočítá při každé změně modelu (nic se neukládá ručně; mezipaměť jádra).
+import { scheduleTable, scheduleToCsv, SCHEDULE_SOURCE_DEFS } from '@bim-light/core';
 import { browserPlatform } from '../../platform/browser.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
@@ -15,8 +15,9 @@ const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|]+/g, '_').trim()
 export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: string; cls: string }) {
   const { s } = p;
   const def = s.model.schedules[p.scheduleId];
-  if (!def) return null;
-  const table = computeSchedule(s.model, def);
+  // Tabulka jednou pro model a výkaz (revize 65-1), ne při každém překreslení okna.
+  const table = scheduleTable(s.model, p.scheduleId);
+  if (!def || !table) return null;
   const exportCsv = () => {
     const name = fileName(def.name);
     // BOM, aby Excel poznal UTF-8 (čeština).

@@ -14,7 +14,9 @@ export type WorkKind =
   /** Rozložení jedné trvalé kóty (čáry, text, poloha čísla). */
   | 'dimensionLayout'
   /** Zkušební běh příkazu pro náhled (celý příkaz včetně následných úprav). */
-  | 'preview';
+  | 'preview'
+  /** Výpočet tabulky výkazu (průchod všemi prvky zdroje včetně výměr). */
+  | 'schedule';
 
 const counts: Record<WorkKind, number> = {
   wallGeometry: 0,
@@ -22,6 +24,7 @@ const counts: Record<WorkKind, number> = {
   roomPick: 0,
   dimensionLayout: 0,
   preview: 0,
+  schedule: 0,
 };
 
 /** Zapíše jednu vykonanou práci. */
