@@ -22,6 +22,7 @@ import {
 } from '../geometry/index.ts';
 import { arcRay, radialPoints } from './radial.ts';
 import { withTextShift } from './text-shift.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
 import { arcLine, measuredFace } from './arc-dim.ts';
@@ -232,6 +233,7 @@ export function layoutDimension(
   scale: number,
   paper: DimensionSettings,
 ): DimensionLayout | null {
+  countWork('dimensionLayout');
   const fixed = paper.extensionLength === null ? null : paper.extensionLength * scale;
   const ext: Ext = (f, t) =>
     extension(f, t, paper.extensionGap * scale, paper.extensionOvershoot * scale, fixed);

@@ -7,6 +7,7 @@ import { signedArea } from '../junction/half-plane.ts';
 import { trimPath } from '../junction/trim.ts';
 import type { EndJoin, LayerEnd } from '../junction/types.ts';
 import { wallJunction } from '../junction/wall.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { CrossSection, LayerSpan } from './layers.ts';
 import { allWalls, wallSection } from './queries.ts';
@@ -94,6 +95,7 @@ export function wallGeometry(
 
 /** Geometrie všech stěn modelu (případně jen jednoho podlaží). */
 export function allWallGeometry(model: Model, storeyId?: Id, cutPlane?: number): Map<Id, WallGeometry> {
+  countWork('wallGeometry');
   const out = new Map<Id, WallGeometry>();
   for (const w of allWalls(model)) {
     if (storeyId === undefined || w.storeyId === storeyId) out.set(w.id, wallGeometry(model, w, cutPlane));

@@ -1,0 +1,41 @@
+// Počítadla práce pro hlídané testy výkonu (revize 45-2, bod 3 „Překreslování“): kolikrát se od spuštění
+// počítalo něco drahého z modelu (geometrie stěn podlaží, rozložení kóty, zkušební běh příkazu…). Test
+// odečte stav před a po a hlídá, že pohyb myši bez změny modelu nic z toho nepočítá znovu. Počty jsou
+// deterministické (na rozdíl od času); do výpočtů ani do modelu nezasahují.
+
+/** Druhy hlídané práce. */
+export type WorkKind =
+  /** Sestavení geometrie všech stěn podlaží (napojení, líce, obrysy). */
+  | 'wallGeometry'
+  /** Seznam stěn pohledu, které jde vybrat. */
+  | 'selectableWalls'
+  /** Místnosti pohledu pro zásah myší (obrysy a rámečky razítek). */
+  | 'roomPick'
+  /** Rozložení jedné trvalé kóty (čáry, text, poloha čísla). */
+  | 'dimensionLayout'
+  /** Zkušební běh příkazu pro náhled (celý příkaz včetně následných úprav). */
+  | 'preview';
+
+const counts: Record<WorkKind, number> = {
+  wallGeometry: 0,
+  selectableWalls: 0,
+  roomPick: 0,
+  dimensionLayout: 0,
+  preview: 0,
+};
+
+/** Zapíše jednu vykonanou práci. */
+export function countWork(kind: WorkKind): void {
+  counts[kind]++;
+}
+
+/** Stav počítadel (kopie) – test si ho vezme před a po a porovná rozdíl. */
+export const workCounts = (): Readonly<Record<WorkKind, number>> => ({ ...counts });
+
+/** Rozdíl počítadel od dřívějšího stavu `since`. */
+export function workSince(since: Readonly<Record<WorkKind, number>>): Record<WorkKind, number> {
+  const now = workCounts();
+  const out = { ...now };
+  for (const k of Object.keys(now) as WorkKind[]) out[k] = now[k] - since[k];
+  return out;
+}

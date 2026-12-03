@@ -1,6 +1,7 @@
 // Zásah do kresby (pravidla-interakce: Výběr). Body jsou v mm modelu; tolerance = px / zvětšení.
 import { nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { isSelectable } from '../view/draw-view.ts';
 import type { View } from '../view/types.ts';
@@ -20,6 +21,7 @@ export function pointInPolygon(p: Vec2, poly: readonly Vec2[]): boolean {
 
 /** Geometrie stěn pohledu, které jde vybrat (vrstva viditelná a nezamčená). */
 export function selectableWallGeometry(model: Model, view: View): WallGeometry[] {
+  countWork('selectableWalls');
   return [...allWallGeometry(model, view.storeyId, view.cutPlane).values()].filter((g) =>
     isSelectable(model, view, g.wallId),
   );

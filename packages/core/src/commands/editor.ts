@@ -14,6 +14,7 @@ import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followGroups } from '../group/follow.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
 import { wallShapeViolation } from '../wall/shape.ts';
+import { countWork } from '../memo/work-counts.ts';
 import { MAIN_MODEL, type Model, type VariantRef } from '../model/types.ts';
 import type { CommandRegistry } from './registry.ts';
 import { validate } from './schema.ts';
@@ -122,6 +123,7 @@ export class Editor {
   preview(name: string, params: unknown): Model | null {
     const def = this.options.registry.get(name);
     if (!def || validate(def.params, params).length) return null;
+    countWork('preview');
     try {
       const run = def.run(this.current, params, { newId: this.options.newId, variant: this.variant }).model;
       const m = this.follow(run);

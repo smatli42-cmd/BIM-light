@@ -2,6 +2,7 @@
 // protože místnost leží pod nimi; razítko má přednost před vším (je nahoře).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { isSelectable } from '../view/draw-view.ts';
@@ -11,8 +12,12 @@ import { stampCenter, stampLayout, stampLines } from './draw.ts';
 import { allRoomGeometry } from './queries.ts';
 import { stampFields } from './stamp.ts';
 
-const selectable = (model: Model, view: View) =>
-  Object.values(model.rooms).filter((r) => r.variant.kind === 'main' && isSelectable(model, view, r.id));
+function selectable(model: Model, view: View) {
+  countWork('roomPick');
+  return Object.values(model.rooms).filter(
+    (r) => r.variant.kind === 'main' && isSelectable(model, view, r.id),
+  );
+}
 
 /** Obrysy místností, které jde vybrat (výběr rámečkem). */
 export function selectableRoomOutlines(model: Model, view: View) {
