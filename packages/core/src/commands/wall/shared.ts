@@ -14,6 +14,15 @@ import { fail } from '../types.ts';
 export const END_SCHEMA = S.enumOf(['start', 'end'], 'konec stěny');
 export const WALL_IDS = { type: 'array', items: S.id, minItems: 1 } as JsonSchema;
 
+/**
+ * Seznam id z parametrů příkazu, který bere seznam (`wallIds`) i starší zápis s jedním id (`wallId`);
+ * bez obojího příkaz selže (revize 60-1: úprava více prvků je jeden příkaz – všechno, nebo nic).
+ */
+export function idList(many: readonly Id[] | undefined, one: Id | undefined, what: string): Id[] {
+  const ids = [...new Set([...(many ?? []), ...(one ? [one] : [])])];
+  return ids.length ? ids : fail('invalid', `Chybí ${what}`);
+}
+
 export const HEIGHT_SCHEMA: JsonSchema = S.object(
   {
     baseStoreyId: S.id,

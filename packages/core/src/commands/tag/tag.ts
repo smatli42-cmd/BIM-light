@@ -8,6 +8,7 @@ import { annotationLayerFor } from '../dimension/create.ts';
 import { viewOf, wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { idList } from '../wall/shared.ts';
 
 const GROUP = 'Popisy';
 const SIDE = S.enumOf(TAG_SIDES, 'strana: ref u referenčního líce, opp u protilehlého, on na ose');
@@ -82,16 +83,33 @@ export const wallTagTagAll = defineCommand<{ viewId: Id; side?: TagSide }>({
 
 const tagOf = (m: Model, id: Id) => m.wallTags[id] ?? fail('not-found', `Značka ${id} neexistuje`);
 
-export const wallTagMove = defineCommand<{ tagId: Id; position?: number; side?: TagSide }>({
+export const wallTagMove = defineCommand<{
+  tagIds?: Id[];
+  tagId?: Id;
+  position?: number;
+  side?: TagSide;
+}>({
   name: 'wallTag.move',
   label: 'Posunout značku',
-  description: 'Posune značku typu podél stěny (poloha 0..1) nebo ji přesune na jinou stranu stěny.',
+  description:
+    'Posune značky typu (tagIds; jedna značka i tagId) podél stěny (poloha 0..1) nebo je přesune na jinou ' +
+    'stranu stěny. Všechno, nebo nic – jeden krok Zpět.',
   group: GROUP,
-  params: S.object({ tagId: S.id, position: POSITION, side: SIDE }, ['tagId']),
+  params: S.object(
+    {
+      tagIds: { type: 'array', items: S.id, minItems: 1 },
+      tagId: { ...S.id, description: 'jedna značka (starší zápis; víc značek zadej v tagIds)' },
+      position: POSITION,
+      side: SIDE,
+    },
+    [],
+  ),
   run(model, p) {
-    const t = tagOf(model, p.tagId);
-    const next = { ...t, position: p.position ?? t.position, side: p.side ?? t.side };
-    return { model: { ...model, wallTags: { ...model.wallTags, [t.id]: next } } };
+    const moved = idList(p.tagIds, p.tagId, 'tagIds (značky)').map((id) => {
+      const t = tagOf(model, id);
+      return [t.id, { ...t, position: p.position ?? t.position, side: p.side ?? t.side }] as const;
+    });
+    return { model: { ...model, wallTags: { ...model.wallTags, ...Object.fromEntries(moved) } } };
   },
 });
 

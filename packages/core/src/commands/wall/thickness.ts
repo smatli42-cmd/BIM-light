@@ -11,6 +11,7 @@ import { freeTypeName, putValidType } from '../wall-type/shared.ts';
 import { wallOf, wallTypeOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { idList, WALL_IDS } from './shared.ts';
 
 /** Existující typ se stejnou skladbou, nebo nový (katalog kreslení 6; mění se jádro). */
 function typeForThickness(model: Model, type: WallType, thickness: number, newId: () => Id) {
@@ -28,52 +29,64 @@ function typeForThickness(model: Model, type: WallType, thickness: number, newId
   };
 }
 
-export const wallSetThickness = defineCommand<{ wallId: Id; thickness: number }>({
+const ONE = { ...S.id, description: 'jedna stěna (starší zápis; víc stěn zadej ve wallIds)' };
+
+export const wallSetThickness = defineCommand<{ wallIds?: Id[]; wallId?: Id; thickness: number }>({
   name: 'wall.setThickness',
   label: 'Tloušťka stěny',
   description:
-    'Změní tloušťku jedné stěny: přiřadí existující typ se stejnou skladbou, nebo vytvoří nový. ' +
-    'Mění se jádro (nejtlustší vrstva jádra, bez jádra nejtlustší vrstva), povrchové vrstvy zůstanou; ' +
-    'referenční čára zůstane na místě.',
+    'Změní tloušťku stěn (wallIds; jedna stěna i wallId): každé přiřadí existující typ se stejnou skladbou, ' +
+    'nebo vytvoří nový. Mění se jádro (nejtlustší vrstva jádra, bez jádra nejtlustší vrstva), povrchové ' +
+    'vrstvy zůstanou; referenční čára zůstane na místě. Všechno, nebo nic – jeden krok Zpět.',
   group: 'Stěna',
-  params: S.object({ wallId: S.id, thickness: S.number('mm', { exclusiveMinimum: 0 }) }, [
-    'wallId',
+  params: S.object({ wallIds: WALL_IDS, wallId: ONE, thickness: S.number('mm', { exclusiveMinimum: 0 }) }, [
     'thickness',
   ]),
   run(model, p, ctx) {
-    const w = wallOf(model, p.wallId);
-    const { type, isNew } = typeForThickness(model, wallTypeOf(model, w.typeId), p.thickness, ctx.newId);
-    let m = isNew ? putValidType(model, type) : model;
-    m = putElements(m, [{ ...w, typeId: type.id }]);
-    return { model: m, created: isNew ? [type.id] : [] };
+    let m = model;
+    const created: Id[] = [];
+    for (const id of idList(p.wallIds, p.wallId, 'wallIds (stěny)')) {
+      const w = wallOf(m, id);
+      const { type, isNew } = typeForThickness(m, wallTypeOf(m, w.typeId), p.thickness, ctx.newId);
+      if (isNew) created.push(type.id);
+      m = putElements(isNew ? putValidType(m, type) : m, [{ ...w, typeId: type.id }]);
+    }
+    return { model: m, created };
   },
 });
 
-export const wallSetReferenceLine = defineCommand<{ wallId: Id; referenceLine: ReferenceLine }>({
+export const wallSetReferenceLine = defineCommand<{
+  wallIds?: Id[];
+  wallId?: Id;
+  referenceLine: ReferenceLine;
+}>({
   name: 'wall.setReferenceLine',
   label: 'Referenční čára',
   description:
-    'Přepne referenční čáru (líc u první vrstvy / osa / protilehlý líc / líc jádra). Stěna zůstane ' +
-    'na místě, změní se jen vztažná čára.',
+    'Přepne referenční čáru stěn (wallIds; jedna stěna i wallId): líc u první vrstvy / osa / protilehlý ' +
+    'líc / líc jádra. Stěny zůstanou na místě, změní se jen vztažná čára. Všechno, nebo nic – jeden krok Zpět.',
   group: 'Stěna',
   params: S.object(
     {
-      wallId: S.id,
+      wallIds: WALL_IDS,
+      wallId: ONE,
       referenceLine: S.enumOf(
         REFERENCE_LINES,
         'referenční čára (face = líc u první vrstvy, opp-face = protilehlý líc)',
       ),
     },
-    ['wallId', 'referenceLine'],
+    ['referenceLine'],
   ),
   run(model, p) {
-    const w = wallOf(model, p.wallId);
-    if (p.referenceLine === 'core-face' && !typeHasCore(wallTypeOf(model, w.typeId)))
-      fail('invalid', 'Typ stěny nemá jádro, „líc jádra“ nejde zvolit');
-    const band = bandAt(wallTypeOf(model, w.typeId), DEFAULT_CUT_HEIGHT);
-    const before = crossSection(w, band).faces.ref;
-    const after = crossSection({ ...w, referenceLine: p.referenceLine }, band).faces.ref;
-    const path = offsetPath(w.path, before - after);
-    return { model: putElements(model, [{ ...w, referenceLine: p.referenceLine, path }]) };
+    const walls = idList(p.wallIds, p.wallId, 'wallIds (stěny)').map((id) => {
+      const w = wallOf(model, id);
+      if (p.referenceLine === 'core-face' && !typeHasCore(wallTypeOf(model, w.typeId)))
+        fail('invalid', 'Typ stěny nemá jádro, „líc jádra“ nejde zvolit');
+      const band = bandAt(wallTypeOf(model, w.typeId), DEFAULT_CUT_HEIGHT);
+      const before = crossSection(w, band).faces.ref;
+      const after = crossSection({ ...w, referenceLine: p.referenceLine }, band).faces.ref;
+      return { ...w, referenceLine: p.referenceLine, path: offsetPath(w.path, before - after) };
+    });
+    return { model: putElements(model, walls) };
   },
 });

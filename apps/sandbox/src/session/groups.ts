@@ -1,14 +1,7 @@
 // Skupiny prvků v rozhraní (pravidla-interakce: Skupiny prvků): klik vybere celou skupinu, Tab / dvojklik
 // jeden prvek, Seskupit s názvem (Ctrl+G), Zrušit (Ctrl+Shift+G), režim Upravit skupinu (jeden krok Undo).
 // Model mění jen příkazy jádra group.* (stejné jako pro AI); tady je jen stav rozhraní.
-import {
-  idsByKind,
-  leafMembers,
-  topGroupOf,
-  type HistoryMark,
-  type Id,
-  type Model,
-} from '@bim-light/core';
+import { idsByKind, leafMembers, topGroupOf, type HistoryMark, type Id, type Model } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 export interface GroupUi {

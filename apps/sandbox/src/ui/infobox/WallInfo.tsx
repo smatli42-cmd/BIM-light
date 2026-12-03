@@ -83,7 +83,7 @@ function Construction({ s, walls }: { s: Session; walls: Wall[] }) {
   const band = s.model.wallTypes[first.typeId]?.bands[0];
   const setThickness = (text: string) => {
     const t = parseNumber(text);
-    if (t > 0) for (const w of walls) s.run('wall.setThickness', { wallId: w.id, thickness: t });
+    if (t > 0) s.run('wall.setThickness', { wallIds: walls.map((w) => w.id), thickness: t });
   };
   return (
     <Section
@@ -114,9 +114,7 @@ function SelectedInstance({ s, walls }: { s: Session; walls: Wall[] }) {
       <Section title="Referenční čára" info={REF_INFO}>
         <RefLineButtons
           value={sameRef ? first.referenceLine : ''}
-          onPick={(v) =>
-            ids.forEach((id) => s.run('wall.setReferenceLine', { wallId: id, referenceLine: v }))
-          }
+          onPick={(v) => s.run('wall.setReferenceLine', { wallIds: ids, referenceLine: v })}
           onFlip={() => s.run('wall.flipSide', { wallIds: ids })}
         />
       </Section>

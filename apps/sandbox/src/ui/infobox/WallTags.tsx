@@ -44,9 +44,9 @@ export function WallTagSection({ s, walls }: { s: Session; walls: Wall[] }) {
           <select
             data-testid="wall-tag-side"
             value={side}
-            onChange={(e) => {
-              for (const t of tags) s.run('wallTag.move', { tagId: t.id, side: e.currentTarget.value });
-            }}
+            onChange={(e) =>
+              s.run('wallTag.move', { tagIds: tags.map((t) => t.id), side: e.currentTarget.value })
+            }
           >
             {!side && <option value="">různé</option>}
             {TAG_SIDES.map((k) => (

@@ -223,5 +223,9 @@ describe('AI scénář: stěny (plán stěn Z1–Z5, Z7, Z8)', () => {
     expect(tags.map((t) => t.mark)).toEqual(['Z1', 'Z1', 'Z1', 'Z1']);
     c.ai.call('wallTag.move', { tagId: tags[0]!.id, side: 'opp', position: 0.25 });
     expect(c.ai.call<{ side: string }[]>('wallTag.list', { viewId: c.viewId })[0]?.side).toBe('opp');
+    // Revize 60-1: víc značek jedním příkazem (jeden krok Zpět).
+    c.ai.call('wallTag.move', { tagIds: tags.map((t) => t.id), side: 'on' });
+    const sides = c.ai.call<{ side: string }[]>('wallTag.list', { viewId: c.viewId }).map((t) => t.side);
+    expect(sides).toEqual(['on', 'on', 'on', 'on']);
   });
 });

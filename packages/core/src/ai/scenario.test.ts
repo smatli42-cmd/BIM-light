@@ -88,11 +88,16 @@ describe('AI scénář: místnost, příčka, stěna s volným koncem, kóta', (
 
   it('změna tloušťky a referenční čáry přes AI', () => {
     const c = start();
-    const [left] = room(c);
+    const [left, top, right] = room(c);
     c.ai.call('wall.setReferenceLine', { wallId: left, referenceLine: 'axis' });
     c.ai.call('wall.setThickness', { wallId: left, thickness: 450 });
     const w = row(c.ai.call<WallRow[]>('wall.list'), left!);
     expect(w.thickness).toBe(450);
+    // Revize 60-1: víc stěn jedním příkazem (jeden krok Zpět).
+    c.ai.call('wall.setThickness', { wallIds: [top, right], thickness: 450 });
+    c.ai.call('wall.setReferenceLine', { wallIds: [top, right], referenceLine: 'axis' });
+    const rows = c.ai.call<WallRow[]>('wall.list');
+    expect([row(rows, top!).thickness, row(rows, right!).thickness]).toEqual([450, 450]);
   });
 
   it('pohledy a hledání přes AI: uložit pohled, přejmenovat, najít stěny podle typu (koncepce rozhraní UI3)', () => {
