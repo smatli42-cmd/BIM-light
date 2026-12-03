@@ -1,7 +1,7 @@
 // Prohlížečový test kreslení krovu v půdorysu (požadavek uživatele 2026-11-28): stojatá stolice jen kliky
 // nástroje Trám – pozednice na zeď, vaznice pod krokvemi, sloupek připojený k vaznici, pásek 45° na střed
 // sloupku, krokve do střechy a párová kleština.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
 
 interface Row {

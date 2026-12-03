@@ -1,5 +1,5 @@
 // Prohlížečové testy: knihovna šraf, panel Materiály a materiál vrstvy (doplněk šraf a materiálů).
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, wall } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

@@ -1,7 +1,7 @@
 // Prohlížečový test odkazové čáry popisky místnosti (pokyn uživatele 2026-11-30; Revit Room Tag – Leader):
 // razítko tažené mimo místnost zapne čáru, kolečko v půlce úseku přidá lom, tažení konce, pravý klik
 // odebere lom, přepínač v info boxu čáru vypne.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, clickPx, dragPx, model, open, px, room, type Pt } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

@@ -1,6 +1,6 @@
 // Prohlížečové testy: přesný otvor v desce (pokyn uživatele 2026-11-27) – dočasné kóty při kreslení
 // i po výběru, klik na číslo posune, tracker Šířka / Hloubka u obdélníku, přichycení k rohu desky.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, model, moveTo, open, room, temps } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

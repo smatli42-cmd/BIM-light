@@ -1,6 +1,6 @@
 // Prohlížečové testy: trasování (připomínka uživatele 2026-12-01; Archicad Trace & Reference, Revit Underlay) –
 // šedý odkaz spodního podlaží, přichytávání k jeho prvkům, volba v nabídce, zapamatování po obnovení stránky.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, model, open, run } from './helpers.ts';
 
 /** Pod aktivním 1.NP vloží 1.PP se stěnou 0 → 4000 (Zdivo 300); vrátí její rohy (líce). */

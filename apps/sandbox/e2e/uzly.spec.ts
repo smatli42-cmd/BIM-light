@@ -1,5 +1,5 @@
 // Prohlížečové testy: uzel a hrana vybrané stěny (katalog kreslení, část 5; základ 25).
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, dragPx, open, px, room, wall, wallById, walls } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

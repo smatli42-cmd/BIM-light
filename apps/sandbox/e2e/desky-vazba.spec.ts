@@ -1,6 +1,6 @@
 // Prohlížečové testy vazby desky (základy 14, 16, 24): podlaha klikem do místnosti, stav vazby v info boxu,
 // ruční úprava vazbu zamkne a „Obnovit vazbu“ obrys znovu spočítá ze stěn.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { allSlabs, type Model } from '@bim-light/core';
 import { clickAt, dragPx, model, open, px, room, selection } from './helpers.ts';
 

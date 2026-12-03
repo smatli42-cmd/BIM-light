@@ -2,7 +2,7 @@
 // Composite label; pokyn uživatele 2026-11-28 – čára kolmo ke konstrukci, lomená, číslo v kolečku): ukázka
 // má v Řezu A čtyři popisy; nástroj Popis skladby – klik do stropu, lomy, Enter; nastavení popisky v info boxu;
 // popis střechy kolmo k rovině (pokyn uživatele 2026-11-28).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 interface Row {
   elementId: string;

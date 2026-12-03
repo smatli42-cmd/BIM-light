@@ -1,6 +1,6 @@
 // Prohlížečové testy: správa podlaží (připomínka uživatele 2026-12-01) – okno Nastavení podlaží (Archicad),
 // Obsah (dvojklik přejmenuje, pravý klik otevře okno), úrovně v řezu (tažení, dvojklik). Scéna ?ukazka=podlazi.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model, run } from './helpers.ts';
 
 const names = async (page: Page) =>

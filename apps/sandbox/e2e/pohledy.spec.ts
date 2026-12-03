@@ -1,7 +1,7 @@
 // Prohlížečové testy automatických pohledů 1–4 (pokyn uživatele 2026-11-28, Obsah podle Arditu): pohledy
 // jsou v projektu samy, v Obsahu „1  Jižní“ na jednom řádku, pořadí skupin Podlaží, Řezy, Pohledy, 3D,
 // Výkazy; dvojklik přejmenuje, Delete smaže, ⟳ obnoví; nástroj Řez s metodou Pohled přidá další pohled.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
 
 const elevations = (page: Page) => page.getByTestId('content-elevations').getByRole('button');

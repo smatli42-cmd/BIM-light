@@ -1,6 +1,6 @@
 // Prohlížečové testy nástroje Řez (info box podle Arditu): rovný řez třemi kliky (začátek, konec, strana),
 // hloubka a styl řezu z info boxu, zalomený řez, výběr značky, úchyt konce, dvojklik (řez v okně) a Del.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, model, open, px, run } from './helpers.ts';
 
 interface SectionData {

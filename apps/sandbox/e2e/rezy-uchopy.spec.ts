@@ -1,6 +1,6 @@
 // Prohlížečové testy úchopů v okně řezu (pokyn uživatele 2026-11-27; základ 25): vybraná stěna má úchop na
 // vršku – tažení změní výšku, číslo v trackeru a Enter, Esc zruší, Ctrl+Z vrátí; spodní úchop okna = parapet.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 async function at(page: Page, u: number, z: number) {
   const c = page.getByTestId('section-canvas');

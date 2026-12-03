@@ -1,7 +1,7 @@
 // Prohlížečové testy kola 5b oprav z revize (52-1, 50-5, 04-3): výběr rámečkem, Shift + rámeček a Ctrl+A
 // pro všechny druhy prvků z registru. Scéna ?ukazka=registr-druhu (místnost se schodištěm a zábradlím,
 // volné zábradlí, stříška vedle domu; data vymyšlená).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, moveTo, px, selection } from './helpers.ts';
 
 /** Otevře scénu tak, aby se celá vešla do plátna (0,045 px na mm; plátno je vedle panelů široké asi 900 px). */

@@ -1,6 +1,6 @@
 // Prohlížečové testy místností (prvky stavby 9): nástroj Místnost (N), výběr klikem, info box s plochou,
 // úprava názvu, tažení razítka, smazání, Výpis místností v Obsahu.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, dragPx, model, open, px, room, selection } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

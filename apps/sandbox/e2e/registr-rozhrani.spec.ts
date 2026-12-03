@@ -1,7 +1,7 @@
 // Prohlížečové testy kola 5c oprav z revize (04-3, 59-3, 63-1): rozhraní čte druhy prvků z registru – Skrýt /
 // Izolovat, vrstvy označených, info box a úpravy skupiny fungují i pro schodiště, zábradlí a desku. Scéna
 // ?ukazka=registr-druhu (místnost se schodištěm a zábradlím, stříška a terasa vedle domu; data vymyšlená).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, px, run, selection } from './helpers.ts';
 
 async function open(page: Page) {

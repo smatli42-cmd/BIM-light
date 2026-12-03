@@ -1,6 +1,6 @@
 // Prohlížečové testy: kresba stěn v půdorysu (plán stěn Z6) – fáze ve spodní liště, stav stěny,
 // „proč“ v panelu, kresba stěn ve stylu a konstrukční zobrazení.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, wall, wallById, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

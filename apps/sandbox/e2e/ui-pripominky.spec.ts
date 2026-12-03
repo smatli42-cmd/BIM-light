@@ -1,6 +1,6 @@
 // Připomínky uživatele ke grafickému rozhraní (2026-11-30): aktivní ikona si při najetí myší nechá
 // podbarvení, karta prvku u oken, dveří a trámů, malá tlačítka „Zobrazení v okně“, nižší záhlaví 3D okna.
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './base.ts';
 import { clickAt, moveTo, open, room, run } from './helpers.ts';
 
 const bg = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);

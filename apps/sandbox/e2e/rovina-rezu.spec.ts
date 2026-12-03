@@ -1,6 +1,6 @@
 // Prohlížečový test roviny řezu v místě otvoru (pokyn uživatele 2026-12-01, STAV-rovina-rezu): otvor nad
 // rovinou řezu se řeže ve středu své výšky, výběr v půdorysu, volba Zobrazení v půdorysu v info boxu.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, selection, wall } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

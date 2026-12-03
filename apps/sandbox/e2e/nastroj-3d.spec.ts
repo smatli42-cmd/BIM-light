@@ -2,7 +2,7 @@
 // přepnu se do 3D, kliknu na desku – vybere se, ale jsem pořád ve Stěně a info box desku neukáže“).
 // Standard Revitu: nástroj, který v pohledu nejde, se v něm nedá použít; návrat do půdorysu vrátí nástroj
 // (Archicad pamatuje nástroj po okně). Rozhodl Code v docs/STAV-3d.md.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import type { Element } from '@bim-light/core';
 import { model } from './helpers.ts';
 

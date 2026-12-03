@@ -1,5 +1,5 @@
 // Prohlížečové testy: pojistky ukládání z revize kódu (docs/revize/05-sandbox-start-ukladani.md).
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { model, open, room } from './helpers.ts';
 
 type Flag = { failIdb?: boolean };

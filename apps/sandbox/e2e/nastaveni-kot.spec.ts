@@ -1,6 +1,6 @@
 // Prohlížečové testy: okno Nastavení kót (pokyn uživatele 2026-11-30, scéna ?ukazka=nastaveni-kot).
 // Změna v okně je příkaz style.setDimensionSettings; Ctrl+Z ji vrátí; okno jde otevřít i z vybrané kóty.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 interface Dim {
   settings: { marker: string; textHeight: number; textBold: boolean };

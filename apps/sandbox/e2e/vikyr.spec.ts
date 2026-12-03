@@ -1,6 +1,6 @@
 // Prohlížečové testy vikýře (prvky stavby 15, 2026-11-30): nástroj Vikýř – náhled a klik do roviny střechy,
 // výběr dílu ukáže info box Vikýř (změna šířky přepočítá díly), úchyt středu čela posune vikýř, Ctrl+Z.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, moveTo, open, px, run } from './helpers.ts';
 
 interface DormerRow {

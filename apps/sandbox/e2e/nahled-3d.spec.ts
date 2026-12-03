@@ -1,5 +1,5 @@
 // Prohlížečové testy: 3D okno vedle půdorysu (koncepce rozhraní, část 2 G, řádek 10; rozhodnutí 14).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model, open, viewMore } from './helpers.ts';
 
 const elements3d = (page: Page) => page.evaluate(() => window.__bim3d?.elements() ?? []);

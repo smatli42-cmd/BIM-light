@@ -1,6 +1,6 @@
 // Výběr skupin skutečným klikáním v ukázce ?ukazka=skupiny (hlášení uživatele 2026-11-29: „skupina nejde
 // vybrat kliknutím na jeden její prvek“, Ctrl+klik jako ve Windows, Tab jako v Revitu). Půdorys i okno řezu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
 
 const sel = (page: Page) => page.evaluate(() => window.__bim!.selection());

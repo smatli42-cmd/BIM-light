@@ -1,5 +1,5 @@
 // Prohlížečové testy: odolnost a bezpečný start (pokyn uživatele 2026-11-29, základ 35).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model } from './helpers.ts';
 
 const T = 'pokyn uživatele 2026-11-29 / odolnost';
@@ -76,7 +76,11 @@ test(`${T}: záchranné stažení projektu funguje v bezpečném režimu`, async
   expect((await download).suggestedFilename()).toMatch(/_zachrana_\d{4}-\d\d-\d\d_\d{4}\.bim$/);
 });
 
-test(`${T}: chyba v panelu – hláška se Zkusit znovu, zbytek aplikace funguje`, async ({ page }) => {
+test(`${T}: chyba v panelu – hláška se Zkusit znovu, zbytek aplikace funguje`, async ({
+  page,
+  pageErrors,
+}) => {
+  pageErrors.allow(/Info box/, 'test shazuje panel schválně (crashPart), ověřuje hranici chyb');
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => window.__bim!.crashPart('Info box'));
@@ -93,7 +97,11 @@ test(`${T}: chyba v panelu – hláška se Zkusit znovu, zbytek aplikace funguje
   await expect(err).toHaveCount(0);
 });
 
-test(`${T}: chyba mimo vykreslování → nenápadná hláška, aplikace běží`, async ({ page }) => {
+test(`${T}: chyba mimo vykreslování → nenápadná hláška, aplikace běží`, async ({ page, pageErrors }) => {
+  pageErrors.allow(
+    /zkušební (chyba časovače|odmítnutý slib)/,
+    'test chyby vyvolává schválně, ověřuje hlášku',
+  );
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => {

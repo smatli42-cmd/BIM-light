@@ -1,6 +1,6 @@
 // Pokyn uživatele 2026-12-01: strop podkroví napojený na šikmou střechu jedním klikem (vzor Archicad) –
 // nástroj Spojit prvky (E): klik na strop, pak na střechu; info box stropu › Napojení na střechu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo, open, run, selection } from './helpers.ts';
 
 const join = (page: Page) =>

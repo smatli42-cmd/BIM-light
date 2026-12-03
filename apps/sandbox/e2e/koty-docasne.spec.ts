@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dims, moveTo, open, perms, room, temps, wallById } from './helpers.ts';
 import { clickLock } from './helpers.ts';
 

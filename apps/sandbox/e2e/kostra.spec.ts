@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 
 test('kostra: stránka BIM-light sandbox ukáže prázdné plátno', async ({ page }) => {
   await page.goto('./');

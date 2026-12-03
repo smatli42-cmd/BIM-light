@@ -1,6 +1,6 @@
 // Prohlížečové testy: rozsah 3D okna – podlaží (Filter and Cut Elements in 3D v Archicadu) a ořezový
 // kvádr (Section Box v Revitu). Koncepce rozhraní, část 2 E; docs/STAV-3d.md.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model, viewMore } from './helpers.ts';
 
 const storeysIn3d = async (page: Page) => {

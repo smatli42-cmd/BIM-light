@@ -1,6 +1,6 @@
 // Prohlížečové testy mezipaměti kresby (revize 54-1, 61-2): po změně modelu je na plátně nový stav, ne kresba
 // z mezipaměti; Zpět a Znovu vrátí správnou kresbu; řez se po změně modelu překreslí a pohyb myši ho nemění.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, model, moveTo, open, px, wall, wallById, type Pt } from './helpers.ts';
 
 /** Počet tmavých pixelů plátna půdorysu v obdélníku daném dvěma body v mm modelu (čáry a šrafy stěny). */

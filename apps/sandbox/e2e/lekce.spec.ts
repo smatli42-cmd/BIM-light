@@ -1,6 +1,6 @@
 // Prohlížečové testy: průvodní lekce (vzor Arditu 2026-11-26) – seznam lekcí, modrý rámeček kolem
 // popisované části okna, kroky Další / Zpět, cvičný projekt a návrat původního projektu.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { open, walls } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

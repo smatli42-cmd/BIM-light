@@ -1,5 +1,5 @@
 // Prohlížečové testy: okno Editor typů a skladba typu stěny (plán stěn Z1, rozhodnutí 2026-11-26).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, model, open, wall } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

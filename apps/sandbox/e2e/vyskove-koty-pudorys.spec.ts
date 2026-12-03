@@ -1,6 +1,6 @@
 // Prohlížečové testy výškové kóty v půdorysu (české zvyklosti, Ardit): nástroj Výšková kóta – klik na
 // podlahu, druhý klik umístí hodnotu v rámečku; výběr klikem, info box (hodnota, kroužek), tažení, Del.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px, run } from './helpers.ts';
 
 const plan = (page: Page) =>

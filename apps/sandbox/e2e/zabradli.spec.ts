@@ -1,6 +1,6 @@
 // Prohlížečové testy zábradlí S3 (katalog-schodiste 29–34, 2026-12-02): nástroj Zábradlí volně a na schodiště,
 // výběr klikem k madlu, info box s Kontrolou ČSN 74 3305, výška madla, Delete, Ctrl+Z, scéna zabradli.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px, run } from './helpers.ts';
 
 interface RailRow {

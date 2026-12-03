@@ -1,5 +1,5 @@
 // Prohlížečové testy: nástroj Kóta a hrany otvorů (hlášení uživatele 2026-11-26) – bouraný otvor i nika.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, wall } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

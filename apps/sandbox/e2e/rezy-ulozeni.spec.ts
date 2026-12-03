@@ -1,7 +1,7 @@
 // Prohlížečové testy uložení stropu na stěně v řezu (priorita materiálů, Archicad priorita průniku / Revit
 // k jádru): v Řezu A ukázky strop nad 1.NP prořízne zdivo obvodové stěny, zateplení jde přes čelo desky.
 // Obsah řezu se čte dotazem section.elements (stejný výpočet jako kresba).
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 
 test('priorita materiálů / Řez A: strop prořízne zdivo obvodové stěny, zateplení jde přes čelo', async ({
   page,

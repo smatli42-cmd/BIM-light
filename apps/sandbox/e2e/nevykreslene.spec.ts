@@ -1,7 +1,7 @@
 // Prohlížečové testy: nevykreslené prvky (revize 34-1). Vadný prvek kresbu podlaží nezruší – přeskočí se,
 // okno ukáže hlášku „Nevykresleno“ a prvek jde vybrat a smazat. Vadný model vzniká jen ze souboru (příkazy
 // odkazy uklízejí), proto se tu otevírá soubor s porušením. Ukázková data jsou vymyšlená.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model, open, room, selection } from './helpers.ts';
 
 const T = 'revize 34-1 / nevykreslené prvky';
@@ -45,6 +45,9 @@ test(`${T}: stěna bez typu – podlaží se nakreslí bez ní, hláška ji nab�
   await expect(page.getByTestId('skipped-item')).toContainText('Stěna – Typ stěny neni neexistuje');
   await page.getByTestId('skipped-pick').click();
   expect((await selection(page)).walls).toEqual([wallId]);
+  // Info box na vadné stěně nespadne (revize 67-1): řekne důvod a nabídne smazání.
+  await expect(page.getByTestId('broken-walls')).toContainText('Typ stěny neni neexistuje');
+  await expect(page.getByTestId('guard-error')).toHaveCount(0);
   // Vybraný vadný prvek jde smazat; hláška zmizí a zbylé tři stěny zůstanou.
   await page.getByTestId('drawing-canvas').hover();
   await page.keyboard.press('Delete');
@@ -75,4 +78,11 @@ test(`revize 48-1 / export IFC: hláška řekne počet zapsaných prvků a vynec
   // Vynechaný prvek jde z hlášky rovnou vybrat.
   await toast.getByTestId('toast-action').click();
   expect((await selection(page)).walls).toEqual([wallId]);
+  // Smazat jde i tlačítkem v Info boxu; další export už nic nevynechá.
+  await page.getByTestId('broken-walls-delete').click();
+  await expect(page.getByTestId('skipped-notice')).toHaveCount(0);
+  await exportIfc();
+  await expect(
+    page.getByTestId('toast').filter({ hasText: /^Exportováno 3 prvky: Pískoviště\.ifc$/ }),
+  ).toBeVisible();
 });

@@ -1,6 +1,6 @@
 // Prohlížečové testy nástroje Střecha, dokončení S2 (pokyn uživatele 2026-11-28): metoda „podle obrysu
 // budovy“ (klik do budovy), tvar polovalbová a tažení hrany obrysu za kolečko (roof.moveEdge, jedno Undo).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px } from './helpers.ts';
 
 interface RoofRow {

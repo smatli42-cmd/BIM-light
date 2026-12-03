@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, open } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

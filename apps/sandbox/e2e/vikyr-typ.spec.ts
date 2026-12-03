@@ -1,7 +1,7 @@
 // Prohlížečové testy typu vikýře (etapa 1 návrhu vikýře, 2026-12-01): info box vybraného vikýře ukáže typ,
 // Upravit typ vikýře… otevře Editor typů › Vikýře, změna střechy typu přestaví vikýř, Duplikovat a přepnutí
 // typu v info boxu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, open, run } from './helpers.ts';
 
 interface Row {

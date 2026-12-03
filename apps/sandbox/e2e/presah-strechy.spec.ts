@@ -1,6 +1,6 @@
 // Pokyn uživatele 2026-12-01 (přesah střechy P1 + P2): Editor typů › Střechy – u vrstvy „V přesahu“
 // (auto / pokračuje / končí u stěny), podbití okapu (rovnoběžně / vodorovně) a štítu. Scéna presah-strechy.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 
 const roofType = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {

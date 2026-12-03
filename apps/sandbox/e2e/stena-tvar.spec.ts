@@ -1,6 +1,6 @@
 // Prohlížečový test tvarů stěny (úkol uživatele 2026-12-01, STAV-steny-tvar): metoda Lichoběžníková nástroje
 // Stěna, Geometrie stěny v info boxu vybrané stěny, úchyt tloušťky na rohu šikmého líce.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px, wall, walls } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

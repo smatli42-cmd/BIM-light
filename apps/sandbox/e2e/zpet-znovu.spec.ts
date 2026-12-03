@@ -1,6 +1,6 @@
 // Zpět / Znovu jednou metodou sezení (kolo 4 oprav z revize; seznam chybějících testů v revizi 69-e2e-3):
 // řetěz stěn, hranice dialogů a úprav skupiny, úprava více stěn jedním krokem.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, model, open, room, run, wall, walls } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

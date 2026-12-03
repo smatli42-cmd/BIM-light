@@ -1,7 +1,7 @@
 // Prohlížečové testy K3 – ruční kreslení krovu (zadání koordinátora 2026-11-29): schéma krovu v info boxu
 // přepne roli, metody podle okna (v půdorysu zašedlé metody řezu a naopak), v okně řezu vaznice klikem jako
 // průřez a sloupek dvěma kliky od stropu k vaznici – připojený k oběma; zvednutí vaznice ho protáhne; Undo.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 interface BeamRow {
   id: string;

@@ -1,6 +1,6 @@
 // Prohlížečové testy: ukládání projektu (rozhodnutí 17, sekce 17a). Souborové API prohlížeče se v testu
 // vypne (náhradní cesta: stažení a výběr souboru), protože systémový dialog Uložit jako nejde ovládat.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model, open, room } from './helpers.ts';
 
 const T = 'rozhodnutí 17 / ukládání projektu';

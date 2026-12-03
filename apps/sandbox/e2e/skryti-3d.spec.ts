@@ -1,6 +1,6 @@
 // Prohlížečové testy: skrývání ve 3D (úkol 2026-11-28, Revit HH / HI / HR, Archicad Skrýt vybrané) – panel
 // Vrstvy řídí aktivní 3D okno, Alt+H skryje výběr, Alt+I izoluje, Alt+R / Zobrazit vše vrátí. docs/STAV-3d.md.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import type { Element } from '@bim-light/core';
 import { model } from './helpers.ts';
 

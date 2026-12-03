@@ -1,6 +1,6 @@
 // Prohlížečové testy: okno Editor typů → Desky (nosné desky a podlahy), úprava skladby desky přes
 // příkazy slabType.* (scéna ?ukazka=typy-desek).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model } from './helpers.ts';
 
 const slabTypes = async (page: Page) => Object.values((await model(page)).slabTypes);

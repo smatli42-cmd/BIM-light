@@ -1,6 +1,6 @@
 // Prohlížečové testy spárořezu (prvky stavby 9, základ 14): počty dlaždic a úzké řezy v info boxu
 // místnosti, posun počátku číslem a tažením křížku v půdorysu.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, dragPx, model, open, px, room, selection } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

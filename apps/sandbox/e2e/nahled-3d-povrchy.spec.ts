@@ -1,6 +1,6 @@
 // Prohlížečové testy: povrchy místností ve 3D (prvky stavby 9) – malby, obklad a dlažba jako tenké plochy
 // v barvě z funkce grafiky; jen v režimu Materiály; ořezový kvádr a podlaží je omezí. docs/STAV-3d.md.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 const sheets = (page: Page) => page.evaluate(() => window.__bim3d!.scene().sheets);
 

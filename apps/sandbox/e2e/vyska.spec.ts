@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, room, run, wall } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

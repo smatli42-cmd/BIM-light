@@ -1,5 +1,5 @@
 // Prohlížečové testy kroku 4 (katalog pohledů, „První pískoviště“: testy; jednoduché ovládání).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dims, model, open, selection, wall } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

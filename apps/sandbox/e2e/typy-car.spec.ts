@@ -1,6 +1,6 @@
 // Prohlížečové testy typů čar (docs/katalog-typu-car.md): čárkování se kreslí v mm na papíře, takže se
 // s měřítkem pohledu mění v modelu (na papíře stejné); výběr typu čáry ze seznamu s náhledem.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, open, run } from './helpers.ts';
 
 /** Zachytí pole čárek, která plátno dostane při kreslení (setLineDash). */

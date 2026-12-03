@@ -1,7 +1,7 @@
 // Prohlížečové testy stylu otevřeného řezu (hlášení uživatele 2026-11-27: „Když mám otevřený řez, pořád ukazuje
 // styl Projekt. Když přepnu na Studii, celý výkres zmizí a okno se přepne na půdorys.“). Základ 26: přepnutí
 // stylu mění jen vzhled řezu v témže okně – přepínačem sady nahoře i výběrem stylu v záhlaví okna řezu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 const hatches = async (page: Page) =>
   Number(await page.getByTestId('section-canvas').getAttribute('data-hatches'));

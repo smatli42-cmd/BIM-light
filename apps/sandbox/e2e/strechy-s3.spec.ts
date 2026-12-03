@@ -1,6 +1,6 @@
 // Prohlížečové testy střech S3 (zadání koordinátora 2026-11-28): vršek stěny ke střeše z info boxu stěny
 // i střechy (štítová zeď dostane tvar štítu, Ctrl+Z) a podkroví – plocha místnosti bez části pod 1,30 m.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, open } from './helpers.ts';
 
 interface TopRow {

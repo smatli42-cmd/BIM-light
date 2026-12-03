@@ -1,5 +1,5 @@
 // Prohlížečové testy: pohodlí úprav stěn (plán stěn Z9) – pipeta, výběr stejných, rozdělit s mezerou.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, room, selection, wallById } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

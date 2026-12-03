@@ -1,5 +1,5 @@
 // Prohlížečové testy desky D4: vršek stěny k desce v info boxu, Výkaz desek v Obsahu, Kóta k hranám desky.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dims, model, open, wall } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

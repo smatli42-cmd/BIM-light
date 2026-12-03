@@ -1,6 +1,6 @@
 // Prohlížečové testy 2D kresby (základ 22, docs/STAV-kresba-2d.md): nástroje Čára, Řetězová čára, Kružnice,
 // Šrafa; výběr čáry, info box (pero), úchyt, Prodloužit k jiné čáře, scéna ?ukazka=kresba-2d.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import type { DraftItem } from '@bim-light/core';
 import { clickAt, model, moveTo, open } from './helpers.ts';
 

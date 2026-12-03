@@ -1,6 +1,6 @@
 // Prohlížečové testy: plovoucí prvky u kurzoru (koncepce rozhraní, část 2 I; screenshoty uživatele
 // 2026-11-26) – paleta u uzlu a hrany, karta prvku po podržení myši, tracker s ΔX / ΔY.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, moveTo, open, px, room, wall, wallById, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

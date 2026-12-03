@@ -1,6 +1,6 @@
 // Prohlížečové testy krovu S4d (výstupy pro tesaře, 2026-11-30): střecha → Krov → Výkresy krovu vytvoří
 // Půdorys krovu a Příčnou vazbu (jedno Undo); trám ukáže svoji pozici; Kusovník krovu má řádek za pozici.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 interface Table {
   rows: { kind: string; cells: Record<string, number | string> }[];

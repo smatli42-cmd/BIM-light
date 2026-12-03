@@ -1,6 +1,6 @@
 // Prohlížečové testy střech (rozhodnutí 11, krok S1): ukázka „strechy“ – klik na hřeben vybere střechu,
 // info box (Okap abs., hrany), přepnutí štítu na sklon přepočítá roviny, Del a Ctrl+Z; výběr ve 3D.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 interface Line {
   kind: string;

@@ -1,7 +1,7 @@
 // Prohlížečové testy k připomínkám uživatele ke krovu (2026-11-29, scéna krov-pasky): Tab přes vaznici
 // k sloupku v nástroji Trám, úprava hotového pásku v info boxu (náhled s kótou), posun sloupku číslem kóty,
 // pásek a párová kleština klikem ve 3D okně.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
 
 interface Row {

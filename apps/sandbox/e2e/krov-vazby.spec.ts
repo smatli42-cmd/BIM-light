@@ -1,7 +1,7 @@
 // Prohlížečové testy krovu S4c (plné vazby, 2026-11-30): stávající krov podle zaměření – klik ve 3D na
 // sloupek plné vazby → info box Plná vazba → poloha od začátku hřebene posune celou vazbu a zamkne ji;
 // okno Nastavení krovu → předvolba Ležatá stolice → šikmé sloupky.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
 
 interface Truss {

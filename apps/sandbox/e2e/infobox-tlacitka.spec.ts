@@ -1,6 +1,6 @@
 // Prohlížečový test: řady tlačítek v info boxu se při úzkém panelu zalomí, nic se neořízne, a ikona vyplní
 // tlačítko (připomínky uživatele 2026-12-01, koncepce rozhraní 6a).
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './base.ts';
 import { open } from './helpers.ts';
 
 /** Všechna tlačítka skupiny leží celá uvnitř info boxu (nic se neschová za okraj). */

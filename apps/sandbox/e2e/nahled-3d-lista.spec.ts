@@ -1,6 +1,6 @@
 // Prohlížečové testy: lišta 3D okna podle Ardit Designeru – Persp. / Axon., režim zobrazení, slunce
 // a stíny, Řez ve 3D, mřížka, karta prvku, procházka. Koncepce rozhraní, část 2 E; docs/STAV-3d.md.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model } from './helpers.ts';
 
 const view = async (page: Page) => Object.values((await model(page)).views3d)[0]!;

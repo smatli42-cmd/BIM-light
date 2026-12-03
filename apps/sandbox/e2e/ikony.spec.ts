@@ -1,5 +1,5 @@
 // Prohlížečový test: galerie ikon (koncepce rozhraní 6a) – všechny ikony ve třech velikostech, světlý i tmavý motiv.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 
 test('koncepce rozhraní 6a: galerie ikon ukáže všechny ikony ve třech velikostech a motivy', async ({
   page,

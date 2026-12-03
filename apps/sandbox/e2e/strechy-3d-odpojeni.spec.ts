@@ -2,7 +2,7 @@
 // 3D vidět (kromě krov-skryti); „stěna po kliknutí, že horní vazba není připojena, je stejně pořád
 // připojená ke střeše“ – Odpojit od střechy i volba Vršek „Nespojeno“ vrátí vršek stěny na její výšku
 // ve 3D i v řezu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
 
 const roofIds = (page: Page) =>

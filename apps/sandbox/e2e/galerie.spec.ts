@@ -1,5 +1,5 @@
 // Prohlížečový test: galerie napojení stěn (plán stěn Z2, oblouky Z5) se otevře a přepíná Studie / Projekt.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 
 test('plan-steny / Z2: galerie napojení ukáže všechny konfigurace bez chyby', async ({ page }) => {
   const errors: string[] = [];

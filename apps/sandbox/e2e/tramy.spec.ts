@@ -1,7 +1,7 @@
 // Prohlížečové testy trámů krovu S4a (zadání koordinátora 2026-11-28): nástroj Trám v půdorysu (dva kliky,
 // výšky z info boxu), výběr klikem a info box, úchop konce, kopie v rozteči z info boxu; v okně řezu
 // kreslení trámu ve skutečné výšce (bod řezu = 3D bod) a Del.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, open } from './helpers.ts';
 
 interface BeamRow {

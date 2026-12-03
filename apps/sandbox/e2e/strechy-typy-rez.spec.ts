@@ -1,7 +1,7 @@
 // Prohlížečové testy (hlášení uživatele 2026-11-28: „střechy nejsou v editoru typů a střechy nejde vybrat
 // v řezu“): klik na proříznutou střechu v okně řezu ji vybere (vaznice v rovině řezu má přednost, Tab),
 // info box → Upravit v editoru typů… → záložka Střechy: vrstvy, duplikovat, smazat. Scéna strechy-typy-rez.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 async function click(page: Page, u: number, z: number) {
   const c = page.getByTestId('section-canvas');

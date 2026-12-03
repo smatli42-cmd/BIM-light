@@ -1,7 +1,7 @@
 // Prohlížečové testy kóty v okně řezu (hlášení uživatele 2026-11-27: „Nejde mi nijak vložit kóta do výkresu“ –
 // v okně řezu nástroj Kóta nic nedělal, e2e dosud kótovaly jen v půdorysu). Kóta mezi úrovněmi 1.NP a 2.NP:
 // dva kliky na úrovně, třetí umístí kótovací čáru; výběr klikem na čáru, posun, Del; Esc ukončí nástroj.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 async function at(page: Page, u: number, z: number) {
   const c = page.getByTestId('section-canvas');

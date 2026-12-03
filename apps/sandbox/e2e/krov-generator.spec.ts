@@ -1,7 +1,7 @@
 // Prohlížečové testy generátoru krovu S4b (zadání koordinátora 2026-11-28, koncepce rozhraní část 1 bod 3):
 // vybrat střechu → info box „Vytvořit krov…“ → okno průvodce (záložky, schéma) → OK = krokve ve 3D; změna
 // sklonu přepočítá krov, posunutá krokev zůstane zamčená, „Vrátit vše generátoru“; dvojklik a Ctrl+Z.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 interface BeamRow {
   id: string;

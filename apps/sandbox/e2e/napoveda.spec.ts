@@ -1,6 +1,6 @@
 // Prohlížečové testy: nápověda N1 (návrh nápovědy, rozhodnutí 2026-11-30) – panel v pravé liště, rozcestník,
 // stránka z markdownu, generované přehledy příkazů a kláves, hledání, ?napoveda=, samostatné okno.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { open } from './helpers.ts';
 
 const T = 'návrh-nápovědy N1';

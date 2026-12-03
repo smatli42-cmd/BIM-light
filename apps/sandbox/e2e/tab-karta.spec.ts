@@ -1,7 +1,7 @@
 // Připomínka uživatele 2026-11-30 (Tab a karta prvku): „Když vybírám v půdorysu tabulátorem prvky nad sebou,
 // musí se měnit info o tom, co je zrovna vybrané.“ Karta prvku ukazuje vždy kandidáta Tabu (jako tooltip
 // v Revitu) – po Tabu hned, bez prodlevy, s pořadím „2 / 3 – Tab další“; Shift+Tab zpět; klik ho vybere.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { moveTo } from './helpers.ts';
 
 const sel = (page: Page) => page.evaluate(() => window.__bim!.selection());

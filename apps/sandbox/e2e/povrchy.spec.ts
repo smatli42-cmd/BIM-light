@@ -1,6 +1,6 @@
 // Prohlížečové testy povrchů místností (prvky stavby 9, základ 14): sekce Povrchy v info boxu místnosti
 // (zóny stěn, podlaha, strop, plochy po typech) a přepis jedné stěny výběrem líce klikem.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, room, selection } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

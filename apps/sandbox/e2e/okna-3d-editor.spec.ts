@@ -1,6 +1,6 @@
 // Oprava podle uživatele 2026-11-30: okno vybrané ve 3D → „Upravit v editoru“ otevře editor okna hned
 // (plovoucí dialogy nezávisí na tom, které okno pohledu je aktivní).
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 
 test('oprava 2026-11-30: výběr okna ve 3D (jen 3D okno) → Upravit v editoru → editor okna je hned vidět', async ({
   page,

@@ -1,5 +1,5 @@
 // Skupiny podle schváleného rozboru (docs/skupiny-rozbor.md, 2026-11-29) – skutečné klikání v ?ukazka=skupiny.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
 
 interface G {

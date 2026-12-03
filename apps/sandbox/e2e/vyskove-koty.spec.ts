@@ -1,7 +1,7 @@
 // Prohlížečové testy výškových kót v řezu (ČSN 01 3420; Revit Spot Elevation): nástroj Výšková kóta v okně
 // řezu – jeden klik na úroveň / hranu / do plochy prvku vloží praporek; výběr klikem, info box s hodnotou,
 // tažení, Del. Dřívější test klikal přesně na hranu a dvakrát – klik do plochy stropu (jak kliká uživatel) neověřil.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 /** Bod výkresu řezu (u, z v mm) → px stránky. */
 async function at(page: Page, u: number, z: number) {

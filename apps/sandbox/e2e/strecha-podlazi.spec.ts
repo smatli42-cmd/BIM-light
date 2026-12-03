@@ -1,6 +1,6 @@
 // Prohlížečové testy: domovské podlaží střechy v info boxu (připomínka uživatele 2026-11-29; Archicad Home
 // Story). Volba jen volá příkaz roof.setStorey; výchozí posune střechu s podlažím, „zachovat výšku“ ji nechá.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
 
 interface RoofRow {

@@ -1,5 +1,5 @@
 // Prohlížečové testy: ukázky (pokyn uživatele 2026-11-26) – otevření z okna Ukázky a odkazem ?ukazka=.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { model } from './helpers.ts';
 
 test('ukázky: odkaz ?ukazka=dum otevře Rodinný dům (1.PP, 1.NP a 2.NP, rekonstrukce)', async ({ page }) => {

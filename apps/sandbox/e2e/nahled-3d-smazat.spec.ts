@@ -1,6 +1,6 @@
 // Prohlížečové testy: Del / Backspace ve 3D okně smaže výběr (připomínka uživatele 2026-11-29: „vyberu
 // střechu ve 3D a Del ji nesmaže“). Stejný příkaz selection.delete jako v půdorysu, Ctrl+Z vrátí.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import type { Element } from '@bim-light/core';
 import { model } from './helpers.ts';
 

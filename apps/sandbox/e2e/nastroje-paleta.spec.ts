@@ -1,7 +1,7 @@
 // Prohlížečové testy palety nástrojů (hlášení uživatele 2026-11-28): klik na ikonu vždy přepne nástroj
 // i info box (po Střeše klik na Trám ukazoval dál vybranou střechu), Typy trámů otevře editor typů na
 // záložce Trámy, nástroj Výběr má kurzor šipku (v řezu byla ručička), kreslení kříž.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, open } from './helpers.ts';
 
 const TOOLS = [

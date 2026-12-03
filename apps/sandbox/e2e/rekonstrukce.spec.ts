@@ -1,6 +1,6 @@
 // Prohlížečové testy: rekonstrukce podle příkladu uživatele (2026-11-26) – čtyři stávající stěny, příčka
 // k bourání a nová příčka; filtr rekonstrukce v liště i v Nastavení pohledu (vzor Arditu / Archicadu).
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, walls, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

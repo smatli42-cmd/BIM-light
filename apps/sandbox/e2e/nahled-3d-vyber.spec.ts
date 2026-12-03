@@ -1,6 +1,6 @@
 // Prohlížečové testy: výběr ve 3D okně nepřepíná podlaží půdorysu (hlášení uživatele 2026-11-27: „ve 3D
 // klikat na vše bez přepínání pohledu“). Info box ukáže a mění prvek i z jiného podlaží. docs/STAV-3d.md.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import type { Element } from '@bim-light/core';
 import { model } from './helpers.ts';
 

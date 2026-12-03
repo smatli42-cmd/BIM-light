@@ -1,6 +1,6 @@
 // Prohlížečové testy oken a dveří (katalog okna-dveře 21–24): nástroj Okno (Shift+O) a Dveře (Shift+D),
 // info box Instance / Typ, editor okna (dělení sloupkem, 3D náhled), záložka v Editoru typů.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, room, run } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

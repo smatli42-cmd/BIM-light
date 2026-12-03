@@ -1,7 +1,7 @@
 // Prohlížečové testy záložek pohledů v záhlaví okna (pokyn uživatele 2026-11-27, princip Arditu): otevření
 // pohledu přidá záložku, už otevřený se jen přepne, klik přepne okno, × zavře, dvě okna mají svoje záložky,
 // 3D okno převezme záložky okna, které nahradilo. Výkaz se otevírá do okna (dříve dialog).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { open } from './helpers.ts';
 
 const tabs = (page: Page, suffix = '') => page.getByTestId(`window-tabs${suffix}`).getByRole('tab');

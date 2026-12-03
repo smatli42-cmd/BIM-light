@@ -1,7 +1,7 @@
 // Prohlížečové testy: výkazy a legenda skladeb (plán stěn Z8, základ 8) – okno výkazu v Obsahu,
 // přepočet po změně modelu, nastavení, nový výkaz a export CSV.
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, room, run } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

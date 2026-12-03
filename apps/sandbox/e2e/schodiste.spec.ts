@@ -1,7 +1,7 @@
 // Prohlížečové testy schodiště S2 (katalog-schodiste 45–47, 2026-12-01): nástroj Schodiště – Kontrola ČSN
 // v info boxu, výstupní čárou do L (vytvoří se samo, jakmile se stupně vejdou), předvolba U, otvor ve stropě,
 // Editor typů › Schodiště, Ctrl+Z.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, moveTo, open, px, run } from './helpers.ts';
 
 interface StairRow {

@@ -1,6 +1,6 @@
 // Prohlížečové testy: Elektro krok 1 (koncepce 3, 4) – ukázka ?ukazka=elektro, sada Elektro v přepínači,
 // značky z jádra se kreslí jen ve stylu Elektro, prvek jde se stěnou.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { model, run } from './helpers.ts';
 
 interface Row {

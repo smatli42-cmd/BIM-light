@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { allSlabs, polygonArea, type Model } from '@bim-light/core';
 import { clickAt, dragPx, model, moveTo, open, px, room, selection } from './helpers.ts';
 

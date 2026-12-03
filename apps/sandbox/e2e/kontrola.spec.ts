@@ -1,6 +1,6 @@
 // Prohlížečové testy: kontrola modelu a rekonstrukce (plán stěn Z10) – varování v info boxu, výběr
 // dotčených stěn, nástroj Vybourat úsek.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, room, selection } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

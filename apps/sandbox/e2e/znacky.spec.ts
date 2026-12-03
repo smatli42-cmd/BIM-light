@@ -1,6 +1,6 @@
 // Prohlížečové testy: značka typu stěny v půdorysu (plán stěn Z8) – zapnutí u vybrané stěny, strana,
 // Označit všechny stěny a kresba kroužku se značkou.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, room } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

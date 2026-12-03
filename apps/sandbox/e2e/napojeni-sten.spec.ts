@@ -1,6 +1,6 @@
 // Prohlížečové testy: volba napojení konce stěny (hlášení uživatele 2026-11-29) – info box › Napojení
 // a klik na značku napojení v rohu vybrané stěny (přepne průběžnou stěnu).
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, clickPx, open, room } from './helpers.ts';
 
 const H = 'hlášení uživatele 2026-11-29 / napojení stěn';

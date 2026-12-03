@@ -1,7 +1,7 @@
 // Prohlížečové testy: kontrola celistvosti modelu (revize 41-1, 02-1; vzor Revit Audit). Soubor s porušením
 // se otevře a pruh nahoře řekne, co je poškozené – nic se nemaže. Poškozený tvar části se neotevře.
 // Ukázková data jsou vymyšlená.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model, open, room } from './helpers.ts';
 
 const T = 'revize 02-1 / kontrola modelu při otevření';

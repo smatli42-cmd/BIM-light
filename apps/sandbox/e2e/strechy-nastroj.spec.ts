@@ -1,6 +1,6 @@
 // Prohlížečové testy nástroje Střecha (rozhodnutí 11, krok S2): ikona v paletě a klávesa H, obdélník dvěma
 // kliky (valbová střecha z výchozího nastavení), výběr hrany a přepnutí na štít, úchop bodu obrysu, Ctrl+Z.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px } from './helpers.ts';
 
 interface RoofRow {

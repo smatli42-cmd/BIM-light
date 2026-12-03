@@ -1,7 +1,7 @@
 // Hlášení uživatele 2026-11-27: fáze v řezu a u desek. Fáze ve spodní liště při aktivním okně řezu nastaví
 // řez (ne půdorys); zbouraná stěna za rovinou má ve fázi Bourací práce žlutou pohledovou plochu. Deska má
 // v info boxu Stav (fáze) a jde změnit.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { viewMore } from './helpers.ts';
 
 const phases = (page: Page) =>

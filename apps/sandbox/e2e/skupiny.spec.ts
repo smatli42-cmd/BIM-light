@@ -1,5 +1,5 @@
 // Skupiny prvků v prohlížeči (pravidla-interakce: Skupiny prvků [R, 2026-11-29]).
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, moveTo, open, room, run, selection } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

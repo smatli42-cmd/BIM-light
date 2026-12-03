@@ -1,5 +1,5 @@
 // Prohlížečové testy: Změnit velikost (Ctrl+K) podle vzoru Arditu – okno s měřítkem, pak výchozí bod.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, open, room, wallById } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

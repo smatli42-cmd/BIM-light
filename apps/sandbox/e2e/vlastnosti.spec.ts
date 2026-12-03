@@ -1,7 +1,7 @@
 // Prohlížečové testy: vlastnosti stěny (plán stěn Z7) – přepis v info boxu, vlastnosti typu, konstrukční
 // zobrazení „jen jádro nosných“ a vlastnosti v exportu IFC.
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.ts';
 import { clickAt, model, open, room, wallById, viewMore } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {

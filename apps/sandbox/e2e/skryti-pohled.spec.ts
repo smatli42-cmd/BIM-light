@@ -1,6 +1,6 @@
 // Prohlížečové testy: Skrýt v pohledu a Zobrazit skryté prvky ve 3D (požadavek uživatele 2026-11-28, Revit
 // Skrýt v pohledu – prvky, žárovka Zobrazit skryté prvky, Odkrýt prvek). 3D pohled si skrytí pamatuje.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import type { Element } from '@bim-light/core';
 import { model } from './helpers.ts';
 

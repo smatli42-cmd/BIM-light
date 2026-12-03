@@ -1,7 +1,7 @@
 // Prohlížečové testy kola 3b (revize 58-1, 54-2, 51-1): pohyb myši překresluje jen aktivní plátno a to, co
 // je u kurzoru; po změně modelu myší se musí aktualizovat i panely, zámky kót a druhé okno; náhled při
 // tažení ukazuje správný stav. Zastaralé okno nebo panel je horší chyba než pomalé překreslení.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, dims, moveTo, open, perms, px, run, wall, wallById, type Pt } from './helpers.ts';
 
 /**

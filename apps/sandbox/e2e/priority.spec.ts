@@ -1,6 +1,6 @@
 // Prohlížečové testy: okno Nastavení → Priority spojování (pokyn uživatele 2026-11-28, scéna
 // ?ukazka=priority-spojovani). Posun úrovně změní roh stěn, materiál jde přesunout do jiné úrovně.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 const levels = (page: Page) => page.getByTestId('jp-level');
 const level = (page: Page, name: string) => page.locator(`[data-testid=jp-level][data-name="${name}"]`);

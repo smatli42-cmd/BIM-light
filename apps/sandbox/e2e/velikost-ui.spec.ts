@@ -1,6 +1,6 @@
 // Prohlížečové testy: velikost rozhraní (pokyn uživatele 2026-11-27, hůř vidí). Volba vedle motivu
 // zvětší písmo, ikony i panely, zapamatuje se; výkres (měřítko pohledu) se nemění.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { open } from './helpers.ts';
 
 const fontPx = (page: Page) =>

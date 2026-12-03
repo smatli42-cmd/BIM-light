@@ -1,7 +1,7 @@
 // Prohlížečové testy výškové kóty šipkou s odkazovou čarou (vzor uživatele 2026-11-30, detail skladby R1):
 // nástroj Výšková kóta s tvarem „šipka“ vloží kótu na hranici vrstev skladby, tažení ramene nechá hrot na
 // místě (mění lom a stranu), karta kóty přepne tvar zpět na praporek.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 async function at(page: Page, u: number, z: number) {
   const c = page.getByTestId('section-canvas');

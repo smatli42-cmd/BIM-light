@@ -1,6 +1,6 @@
 // Prohlížečové testy: spodní lišta v jednom řádku a záložky se záhlavím okna v jednom řádku (připomínka
 // uživatele 2026-11-30, notebook 1600 × 900 a „Aa Malé“). Co se nevejde, je v „Zobrazení ⋯“; nic nezmizí.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { open, viewMore } from './helpers.ts';
 
 /** Výška jedné řádky lišty: výška tlačítka lišty + rezerva na okraje. */

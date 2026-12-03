@@ -1,5 +1,5 @@
 // Přesun a kopie s pomocnou čarou pro všechny prvky (pravidla-interakce: Přesun a kopie s pomocnou čarou).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo, open, room, run, selection, walls, wall } from './helpers.ts';
 
 type P3 = { x: number; y: number; z: number };

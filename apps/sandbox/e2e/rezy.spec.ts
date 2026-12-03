@@ -1,7 +1,7 @@
 // Prohlížečové testy řezů a pohledů (rozhodnutí 19; pokyn uživatele 2026-11-27): řez se otevírá jako pohled
 // v pracovním okně místo půdorysu (z Obsahu, dvojklikem na značku), podlaží ho vrátí, funguje i ve dvou
 // oknech; kresba se přepočítá po změně modelu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 import { model } from './helpers.ts';
 
 const count = async (page: Page, key: 'primitives' | 'hatches', id = 'section-canvas') =>

@@ -1,7 +1,7 @@
 // Prohlížečové testy výběru v okně řezu (pokyn uživatele 2026-11-27; pravidla-interakce → Výběr): klik vybere
 // stěnu i desku a ukáže info box, Shift přidá, rámeček, Del smaže, výběr je společný s půdorysem (druhé okno),
 // ve Studii i v Projektu.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base.ts';
 
 async function at(page: Page, u: number, z: number) {
   const c = page.getByTestId('section-canvas');
