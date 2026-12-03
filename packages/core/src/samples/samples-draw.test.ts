@@ -9,14 +9,16 @@ import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
 import { buildSample, SAMPLES } from './index.ts';
 
-/** Vykreslí vše, co jde v ukázce otevřít z Obsahu; vrátí popisy kreseb, které spadly. */
+/** Vykreslí vše, co jde v ukázce otevřít z Obsahu; vrátí kresby, které spadly nebo něco vynechaly. */
 function drawAll(m: Model): { drawn: number; problems: string[] } {
   const problems: string[] = [];
   let drawn = 0;
   const attempt = (what: string, draw: () => Drawing) => {
     drawn++;
     try {
-      draw();
+      // Revize 34-1: vadný prvek kresbu neshodí, jen se přeskočí – v ukázce nesmí být ani ten.
+      const skipped = draw().skipped ?? [];
+      if (skipped.length) problems.push(`${what}: nevykreslené prvky ${JSON.stringify(skipped)}`);
     } catch (e) {
       problems.push(`${what}: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -29,7 +31,7 @@ function drawAll(m: Model): { drawn: number; problems: string[] } {
 
 describe('revize 45-1: každá ukázka se vykreslí (půdorysy, řezy, pohledy)', () => {
   for (const s of SAMPLES)
-    it(`revize 45-1: ukázka „${s.key}“ se vykreslí bez chyby`, () => {
+    it(`revize 45-1: ukázka „${s.key}“ se vykreslí bez chyby a bez vynechaných prvků`, () => {
       const r = drawAll(buildSample(s, sequentialIds()));
       expect(r.drawn).toBeGreaterThan(0);
       expect(r.problems).toEqual([]);

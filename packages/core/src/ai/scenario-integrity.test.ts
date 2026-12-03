@@ -94,5 +94,11 @@ describe('AI scénář: kontrola celistvosti modelu', () => {
     expect(noReplacement.ok).toBe(false);
     expect(noReplacement.error?.message).toMatch(/zvol náhradu/);
     clean();
+
+    // 34-1: AI si ověří, že se po jejích příkazech všechno i nakreslilo (půdorysy, řezy, pohledy).
+    const drawn = c.ai.call<{ ok: boolean; checked: number; drawings: unknown[] }>('drawing.skipped');
+    expect(drawn).toMatchObject({ ok: true, drawings: [] });
+    expect(drawn.checked).toBeGreaterThanOrEqual(3);
+    expect(c.ai.call('drawing.skipped', { viewId: c.viewId })).toMatchObject({ ok: true, checked: 1 });
   });
 });

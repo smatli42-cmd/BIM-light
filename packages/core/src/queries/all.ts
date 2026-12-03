@@ -26,6 +26,7 @@ import { wallJoinStyles } from './wall-joins.ts';
 import { wallFindSame } from './wall-same.ts';
 import { modelCheck } from './check.ts';
 import { modelIntegrity } from './integrity.ts';
+import { drawingSkipped } from './drawing-skipped.ts';
 import { wallPropertiesQuery } from './wall-properties.ts';
 import { scheduleFields, scheduleList, scheduleTable } from './schedules.ts';
 import { wallTagList } from './tags.ts';
@@ -87,6 +88,7 @@ export const CORE_QUERIES = [
   wallFindSame,
   modelCheck,
   modelIntegrity,
+  drawingSkipped,
   wallGet,
   wallPropertiesQuery,
   openingList,
