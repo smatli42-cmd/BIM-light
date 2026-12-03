@@ -6,3 +6,4 @@ export * from './working.ts';
 export * from './migrate-v9.ts';
 export * from './temporary.ts';
 export * from './hidden.ts';
+export * from './item-layer.ts';

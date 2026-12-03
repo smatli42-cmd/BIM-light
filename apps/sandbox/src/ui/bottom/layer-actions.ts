@@ -1,6 +1,6 @@
 // Vrstvy ze spodní lišty (koncepce rozhraní, část 2 G): kombinace vrstev a rychlé volby. Vše přes
 // příkazy jádra (view.setLayerCombination, view.setLayerStates) – jeden krok Zpět.
-import { layerForCategory, layerState, styleOfView, type Id } from '@bim-light/core';
+import { layerIdOf, layerState, styleOfView, type Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
 /** Název aktuální kombinace vrstev okna (nebo „upraveno“). */
@@ -15,15 +15,13 @@ export function comboLabel(s: Session): string {
   return same?.name ?? 'upraveno';
 }
 
-/** Vrstvy vybraných prvků (stěny, otvory podle kategorie; kóty podle skupiny anotací). */
-function selectedLayers(s: Session): Id[] {
-  const d = s.model.display;
-  const ids = new Set<Id>();
-  const add = (id: Id | undefined) => id && ids.add(id);
-  if (s.selection.walls.length) add(layerForCategory(d, 'wall')?.id);
-  if (s.selection.openings.length) add(layerForCategory(d, 'opening')?.id);
-  for (const id of s.selection.dims) add(s.model.dimensions[id]?.annotationLayerId);
-  return [...ids];
+/**
+ * Vrstvy vybraných prvků – pro každý druh z registru (revize 63-1): vrstva kategorie prvku, u anotace její
+ * skupina anotací. Vybraná deska, střecha, trám, schodiště i zábradlí tak dají svou vrstvu stejně jako stěna.
+ */
+export function selectedLayers(s: Session): Id[] {
+  const layers = s.selection.ids().map((id) => layerIdOf(s.model, id));
+  return [...new Set(layers.filter((id): id is Id => !!id))];
 }
 
 const setStates = (s: Session, states: Record<Id, { visible: boolean }>) =>

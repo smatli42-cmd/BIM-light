@@ -5,7 +5,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import { rulesFor, type ElementKind } from '../rules/cross-rules.ts';
 import { itemOf, itemSection, itemStorey, kindName, type ModelItem } from '../rules/items.ts';
-import { layerForCategory } from '../view/effective.ts';
+import { itemLayerId } from '../view/item-layer.ts';
 
 export interface OtherInfo {
   readonly kind: 'other';
@@ -26,12 +26,7 @@ export interface OtherInfo {
   readonly hasStatus: boolean;
 }
 
-function layerName(m: Model, it: ModelItem): string {
-  const r = rulesFor(it.kind);
-  const own = (it.record as { annotationLayerId?: Id }).annotationLayerId;
-  if (r.annotation) return m.display.layers[own ?? '']?.name ?? '';
-  return (r.category && layerForCategory(m.display, r.category)?.name) || '';
-}
+const layerName = (m: Model, it: ModelItem): string => m.display.layers[itemLayerId(m, it) ?? '']?.name ?? '';
 
 function typeName(m: Model, it: ModelItem): string {
   const part = rulesFor(it.kind).typePart;
