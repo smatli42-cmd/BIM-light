@@ -8,7 +8,7 @@ import type { Session } from '../session/session.ts';
 const CACHES = new WeakMap<Session, DrawingCache>();
 
 /** Mezipaměť kreseb tohoto sezení (společná pro všechna jeho okna). */
-function drawings(s: Session): DrawingCache {
+export function drawings(s: Session): DrawingCache {
   let c = CACHES.get(s);
   if (!c) CACHES.set(s, (c = new DrawingCache()));
   return c;
