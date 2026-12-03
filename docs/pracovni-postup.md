@@ -40,6 +40,12 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 - Push změn, které by mohly kolidovat, a nové velké kroky jen se souhlasem uživatele vysloveným v chatu.
 - Uživatel má tarif Max; úzkým hrdlem je jeho testování, ne počet sessions.
 
+## Model a effort před každým kolem (2026-12-03)
+
+- Před každým kolem práce (opravy podle `docs/revize/99-souhrn.md`, větší krok) napsat uživateli, jaký model
+  a jaké nastavení effort (jak důkladně model přemýšlí) použít, a krátce proč. Teprve potom kolo spustit.
+- Uživatel dává přednost jistotě před cenou a rychlostí: v pochybnosti silnější model.
+
 ## Připomínky přeskáčně, fronta (2026-11-29)
 
 - Uživatel při testování píše připomínky jednu přes druhou z různých částí programu. Koordinátor je sám
