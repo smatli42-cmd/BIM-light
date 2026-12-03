@@ -80,6 +80,12 @@ function writeProps(c: IfcContext, r: Room, g: RoomGeometry, entity: Raw) {
   defines(c, `${r.id}/qto`, entity, qto);
 }
 
+/** Místnosti podlaží jako jeho části (IfcRelAggregates). */
+function aggregate(c: IfcContext, storeyId: Id, storey: Raw | undefined, spaces: Raw[]): void {
+  if (storey === undefined) return;
+  c.w.add('IfcRelAggregates', [str(derivedGlobalId(`${storeyId}/spaces`)), null, null, null, storey, spaces]);
+}
+
 /** Zapíše místnosti hlavního modelu a připojí je k podlažím (IfcRelAggregates). */
 export function writeSpaces(
   c: IfcContext,
@@ -122,16 +128,5 @@ export function writeSpaces(
       byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
     });
   }
-  for (const [id, spaces] of byStorey) {
-    const st = storeys.get(id);
-    if (st)
-      c.w.add('IfcRelAggregates', [
-        str(derivedGlobalId(`${id}/spaces`)),
-        null,
-        null,
-        null,
-        st.entity,
-        spaces,
-      ]);
-  }
+  for (const [id, spaces] of byStorey) aggregate(c, id, storeys.get(id)?.entity, spaces);
 }

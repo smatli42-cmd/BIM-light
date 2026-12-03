@@ -142,17 +142,19 @@ function writePlanes(c: IfcContext, m: Model, r: Roof, place: Raw, dz: number, t
   return slabs;
 }
 
+export interface RoofGroups {
+  byStorey: Map<Id, Raw[]>;
+  byType: Map<string, { type: Raw; els: Raw[] }>;
+  byId: Map<Id, Raw>;
+}
+
 /** Zapíše střechy; vrací entity po podlažích a po typech (pro vztahy). */
 export function writeRoofs(
   c: IfcContext,
   m: Model,
   roofs: readonly Roof[],
   storeys: ReadonlyMap<Id, { placement: Raw; elevation: number }>,
-): {
-  byStorey: Map<Id, Raw[]>;
-  byType: Map<string, { type: Raw; els: Raw[] }>;
-  byId: Map<Id, Raw>;
-} {
+): RoofGroups {
   const byId = new Map<Id, Raw>();
   const mats = new Map<Id, Raw>();
   const types = new Map<Id, RoofTypeRefs>();

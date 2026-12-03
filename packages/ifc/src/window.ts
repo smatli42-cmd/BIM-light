@@ -157,6 +157,19 @@ function body(
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 
+/** Vztahy výplně: vyplňuje otvor (IfcRelFillsElement) a nese sadu vlastností. */
+function relate(c: IfcContext, o: Opening, opening: Raw, entity: Raw, t: WindowType): void {
+  c.w.add('IfcRelFillsElement', [str(derivedGlobalId(`${o.id}/fills`)), null, null, null, opening, entity]);
+  c.w.add('IfcRelDefinesByProperties', [
+    str(derivedGlobalId(`${o.id}/fill-pset-rel`)),
+    null,
+    null,
+    null,
+    [entity],
+    pset(c, `${o.id}/fill`, t, o.status),
+  ]);
+}
+
 export interface WindowGroups {
   readonly byStorey: Map<Id, Raw[]>;
   readonly byType: Map<string, { type: Raw; els: Raw[] }>;
@@ -193,22 +206,7 @@ export function writeWindows(c: IfcContext, m: Model): WindowGroups {
         t.kind === 'door'
           ? c.w.add('IfcDoor', [...head, en('DOOR'), en(doorOperation(t)), null])
           : c.w.add('IfcWindow', [...head, en('WINDOW'), en(partitioning(t)), null]);
-      c.w.add('IfcRelFillsElement', [
-        str(derivedGlobalId(`${o.id}/fills`)),
-        null,
-        null,
-        null,
-        op.entity,
-        entity,
-      ]);
-      c.w.add('IfcRelDefinesByProperties', [
-        str(derivedGlobalId(`${o.id}/fill-pset-rel`)),
-        null,
-        null,
-        null,
-        [entity],
-        pset(c, `${o.id}/fill`, t, o.status),
-      ]);
+      relate(c, o, op.entity, entity, t);
       out.byStorey.set(o.storeyId, [...(out.byStorey.get(o.storeyId) ?? []), entity]);
       const key = `${t.id}/fill-type`;
       out.byType.set(key, {
