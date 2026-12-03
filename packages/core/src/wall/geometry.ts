@@ -7,6 +7,7 @@ import { signedArea } from '../junction/half-plane.ts';
 import { trimPath } from '../junction/trim.ts';
 import type { EndJoin, LayerEnd } from '../junction/types.ts';
 import { wallJunction } from '../junction/wall.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { CrossSection, LayerSpan } from './layers.ts';
@@ -93,12 +94,26 @@ export function wallGeometry(
   };
 }
 
-/** Geometrie všech stěn modelu (případně jen jednoho podlaží). */
-export function allWallGeometry(model: Model, storeyId?: Id, cutPlane?: number): Map<Id, WallGeometry> {
-  countWork('wallGeometry');
-  const out = new Map<Id, WallGeometry>();
-  for (const w of allWalls(model)) {
-    if (storeyId === undefined || w.storeyId === storeyId) out.set(w.id, wallGeometry(model, w, cutPlane));
-  }
-  return out;
+const wallSets = modelMemo(
+  (storeyId?: Id, cutPlane?: number) => `${storeyId ?? ''}|${cutPlane ?? ''}`,
+  (model, storeyId?: Id, cutPlane?: number): ReadonlyMap<Id, WallGeometry> => {
+    countWork('wallGeometry');
+    const out = new Map<Id, WallGeometry>();
+    for (const w of allWalls(model)) {
+      if (storeyId === undefined || w.storeyId === storeyId) out.set(w.id, wallGeometry(model, w, cutPlane));
+    }
+    return out;
+  },
+);
+
+/**
+ * Geometrie všech stěn modelu (případně jen jednoho podlaží). Počítá se jednou pro model, podlaží a rovinu
+ * řezu (revize 52-3): hledání pod kurzorem a zvýraznění ji při pohybu myši jen čtou.
+ */
+export function allWallGeometry(
+  model: Model,
+  storeyId?: Id,
+  cutPlane?: number,
+): ReadonlyMap<Id, WallGeometry> {
+  return wallSets(model, storeyId, cutPlane);
 }

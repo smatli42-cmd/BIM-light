@@ -28,7 +28,7 @@ function startMove(s: Session, plan: Plan) {
 
 describe('revize 3b: pohyb myši bez změny modelu nic nepočítá znovu', SLOW, () => {
   // Před opravou: 20 pohybů = 80 sestavení geometrie stěn podlaží, 40 seznamů stěn a 80 seznamů místností.
-  it.fails('revize 52-3: hledání prvku pod kurzorem nesestavuje geometrii stěn ani seznamy pro zásah', () => {
+  it('revize 52-3: hledání prvku pod kurzorem nesestavuje geometrii stěn ani seznamy pro zásah', () => {
     const s = houseSession();
     const plan = attachPlan(s);
     moves(plan, 2);
