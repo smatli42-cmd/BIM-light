@@ -24,6 +24,7 @@ import { createTool } from '../interaction/tools/index.ts';
 import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
 import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
+import { redoStep, undoStep } from './history.ts';
 import { Selection } from './selection.ts';
 import { SnapCache, snapPoint, type SnapRequest } from './snap-cache.ts';
 import { keepNewTypes, newSlabDefaults, type SlabDefaults } from './slab-defaults.ts';
@@ -192,6 +193,10 @@ export class Session {
     } else this.flashDims = [];
     return r;
   }
+
+  /** Zpět / Znovu: jediná cesta z rozhraní, pravidla (hranice, rozdělaný nástroj) v session/history.ts. */
+  undo = (): boolean => undoStep(this);
+  redo = (): boolean => redoStep(this);
 
   setTool(id: ToolId) {
     this.menu = null;

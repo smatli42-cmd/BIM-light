@@ -115,6 +115,16 @@ export interface Tool {
   escape(): boolean;
   overlay(): Overlay;
   tracker(): readonly TrackerField[] | null;
+  /**
+   * Zpět / Znovu při rozdělané operaci (revize 50-2): true = nástroj krok vyřídil sám a obecné Zpět se
+   * neprovede (řetěz stěn: krok zpět v řetězu). Bez metody nebo při false jde krok do historie editoru.
+   */
+  history?(dir: 'undo' | 'redo'): boolean;
+  /**
+   * Model se změnil mimo nástroj (Zpět / Znovu): nástroj zruší rozdělanou operaci. Bez metody se nástroj
+   * vytvoří znovu (výchozí chování – nic rozdělaného nezůstane).
+   */
+  modelChanged?(): void;
   /** Prvek pod kurzorem pro kartu prvku (koncepce rozhraní 2 I); nástroj bez karty ho nemá. */
   hoverId?(): string | null;
   /** Kandidát Tabu pro kartu prvku (hned, s pořadím); bez Tabu null (pick-cycle.ts). */

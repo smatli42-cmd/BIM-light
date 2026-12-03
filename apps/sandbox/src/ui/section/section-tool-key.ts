@@ -4,8 +4,8 @@ import type { Session } from '../../session/session.ts';
 
 export function sectionShortcut(s: Session, key: string, ctrl: boolean, busy: boolean): boolean {
   if (ctrl && /^[zy]$/i.test(key)) {
-    if (key.toLowerCase() === 'z') s.editor.undo();
-    else s.editor.redo();
+    if (key.toLowerCase() === 'z') s.undo();
+    else s.redo();
     s.changed();
     return true;
   }

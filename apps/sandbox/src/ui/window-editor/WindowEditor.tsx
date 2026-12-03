@@ -52,13 +52,16 @@ function Seg<K extends 'tool' | 'side' | 'view'>({
   );
 }
 
-/** Klávesy v editoru: Esc zavře, Ctrl+Z / Ctrl+Y vrátí / zopakuje změnu typu; nic nejde do výkresu. */
+/**
+ * Klávesy v editoru: Esc zavře, Ctrl+Z / Ctrl+Y vrátí / zopakuje změnu typu; nic nejde do výkresu – Zpět se
+ * zastaví na otevření editoru (revize 62-1, session/history.ts).
+ */
 function onKey(s: Session, e: KeyboardEvent) {
   e.stopPropagation();
   const k = e.key.toLowerCase();
   if (e.key === 'Escape') closeWindowEditor(s);
-  else if (e.ctrlKey && k === 'z') s.editor.undo();
-  else if (e.ctrlKey && k === 'y') s.editor.redo();
+  else if (e.ctrlKey && k === 'z') s.undo();
+  else if (e.ctrlKey && k === 'y') s.redo();
   else return;
   s.changed();
 }

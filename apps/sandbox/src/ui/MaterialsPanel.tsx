@@ -13,7 +13,7 @@ import type { Session } from '../session/session.ts';
 import { HatchSwatch } from './HatchSwatch.tsx';
 import { SchemaForm } from './SchemaForm.tsx';
 import { LevelSelect } from './priorities/LevelList.tsx';
-import { openPriorities } from './priorities/PrioritiesDialog.tsx';
+import { openPriorities } from '../session/priorities-dialog.ts';
 
 const LABELS: Record<string, string> = {
   name: 'Název',

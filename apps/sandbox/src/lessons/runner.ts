@@ -9,6 +9,7 @@ import {
   type Model,
 } from '@bim-light/core';
 import { zoomTo } from '../interaction/keyboard.ts';
+import { finishEdit } from '../session/groups.ts';
 import type { Session } from '../session/session.ts';
 import { flushAutosave } from '../session/project.ts';
 import { browserArchive } from '../platform/project-platform.ts';
@@ -53,6 +54,8 @@ function show(s: Session, run: RunningLesson) {
 
 export function startLesson(s: Session, lesson: Lesson) {
   endLesson(s);
+  // Rozdělané úpravy skupiny se před lekcí dokončí (značka v historii by po výměně projektu neplatila).
+  finishEdit(s, true);
   s.setTool('select');
   s.selection.clear();
   const saved = lesson.practice ? s.editor.saveState() : null;

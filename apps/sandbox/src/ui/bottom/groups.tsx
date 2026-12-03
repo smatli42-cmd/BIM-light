@@ -112,7 +112,7 @@ export function LayerGroup({ s }: { s: Session }) {
       testid: 'layers-hide-others',
       onPick: () => hideSelectedLayers(s, true),
     },
-    { label: 'Zpět změnu vrstev', disabled: !lastIsLayerChange(s), onPick: () => s.editor.undo() },
+    { label: 'Zpět změnu vrstev', disabled: !lastIsLayerChange(s), onPick: () => s.undo() },
   ];
   return (
     <div class="tool-group">

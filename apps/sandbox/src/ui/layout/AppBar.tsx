@@ -6,7 +6,8 @@ import { isUiSize, UI_SIZES } from '../../session/ui-scale.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useState } from 'preact/hooks';
 import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
-import { openPriorities } from '../priorities/PrioritiesDialog.tsx';
+import { openPriorities } from '../../session/priorities-dialog.ts';
+import { canRedo, canUndo } from '../../session/history.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { SamplesDialog } from '../samples/SamplesDialog.tsx';
@@ -187,16 +188,16 @@ export function AppBar({ s }: { s: Session }) {
           label="Zpět"
           shortcut="Ctrl+Z"
           testid="undo"
-          disabled={!s.editor.canUndo}
-          onClick={() => s.editor.undo()}
+          disabled={!canUndo(s)}
+          onClick={() => s.undo()}
         />
         <IconButton
           icon="redo"
           label="Znovu"
           shortcut="Ctrl+Y"
           testid="redo"
-          disabled={!s.editor.canRedo}
-          onClick={() => s.editor.redo()}
+          disabled={!canRedo(s)}
+          onClick={() => s.redo()}
         />
       </div>
       <SettingsMenu s={s} />

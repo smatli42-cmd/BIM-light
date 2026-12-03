@@ -1,21 +1,14 @@
 // Okno Nastavení → Priority spojování (pokyn uživatele 2026-11-28): vlevo tabulka úrovní s materiály,
 // vpravo živý náhled vzorových spojů, podezřelá místa a zásady řazení (podle nich řadí AI).
 import { priorityIssues } from '@bim-light/core';
+import { closePriorities } from '../../session/priorities-dialog.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
 import { JoinPreviewView } from './JoinPreviewView.tsx';
 import { LevelList } from './LevelList.tsx';
 
-export function openPriorities(s: Session) {
-  s.prioritiesOpen = true;
-  s.changed();
-}
-
-function close(s: Session) {
-  s.prioritiesOpen = false;
-  s.changed();
-}
+const close = closePriorities;
 
 function Issues({ s }: { s: Session }) {
   const issues = priorityIssues(s.model).filter((i) => i.kind !== 'implicit');
@@ -65,8 +58,8 @@ export function PrioritiesDialog({ s }: { s: Session }) {
           if (e.key === 'Escape') close(s);
           const field = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
           if (!e.ctrlKey || field) return;
-          if (e.key === 'z') s.editor.undo();
-          if (e.key === 'y') s.editor.redo();
+          if (e.key === 'z') s.undo();
+          if (e.key === 'y') s.redo();
         }}
       >
         <div class="find-head">

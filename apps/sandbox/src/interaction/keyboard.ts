@@ -43,10 +43,10 @@ export function zoomTo(s: Session, onlySelection: boolean) {
 function ctrlKey(s: Session, key: string): boolean {
   switch (key) {
     case 'z':
-      s.editor.undo();
+      s.undo();
       return true;
     case 'y':
-      s.editor.redo();
+      s.redo();
       return true;
     case 'a': {
       const all = boxSelect(s.model, s.view, { x0: -1e12, y0: -1e12, x1: 1e12, y1: 1e12 }, false, s.filter);

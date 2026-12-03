@@ -2,6 +2,7 @@
 // jeden prvek, Seskupit s názvem (Ctrl+G), Zrušit (Ctrl+Shift+G), režim Upravit skupinu (jeden krok Undo).
 // Model mění jen příkazy jádra group.* (stejné jako pro AI); tady je jen stav rozhraní.
 import { idsByKind, leafMembers, topGroupOf, type HistoryMark, type Id, type Model } from '@bim-light/core';
+import { historyChanged, openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
 
 export interface GroupUi {
@@ -153,7 +154,10 @@ export const groupKey = (s: Session, shift: boolean): boolean => (shift ? ungrou
 
 /** Režim Upravit skupinu: ostatní prvky ztlumené, úpravy jednotlivých prvků, Hotovo = jeden krok. */
 export function startEdit(s: Session, groupId: Id) {
-  groupUi(s).edit = { groupId, start: s.editor.mark(), base: s.model };
+  if (groupUi(s).edit) finishEdit(s, true);
+  // Zpět v režimu úprav se zastaví na vstupu; Hotovo / Zrušit pracují s touž značkou (revize 04-1).
+  const start = openUndoScope(s, 'group-edit', () => groupUi(s).edit !== null);
+  groupUi(s).edit = { groupId, start, base: s.model };
   s.selection.clear();
   s.changed();
 }
@@ -167,6 +171,8 @@ export function finishEdit(s: Session, ok: boolean) {
   groupUi(s).edit = null;
   if (ok) s.editor.squash(e.start, 'Upravit skupinu');
   else s.editor.rollback(e.start);
+  // Historie se přepsala: rozdělaný nástroj si nesmí držet kroky ani prvky z režimu úprav.
+  historyChanged(s);
   s.selection.prune(s.model);
   if (s.model.groups[e.groupId]) selectIds(s, pickable(s.model, e.groupId));
   s.changed();

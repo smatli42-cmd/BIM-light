@@ -1,0 +1,92 @@
+// Zpět / Znovu sezení – jediná cesta z rozhraní (revize 60-2). Tlačítka v liště, klávesy výkresu, okno řezu
+// i dialogy volají `s.undo()` / `s.redo()`; přímé `editor.undo()` z rozhraní hlídá ESLint. Pravidla jsou tady:
+// – hranice (revize 04-1, 62-1): režim Upravit skupinu a dialogy (Editor okna, Priority spojování) si při
+//   otevření zapamatují značku v historii; Zpět se na ní zastaví a Znovu nevrátí krok vrácený před ní;
+// – rozdělaný nástroj (revize 50-2, 50-3): nástroj může krok vyřídit sám (řetěz stěn: krok zpět v řetězu),
+//   jinak se po změně modelu dozví, že se model změnil mimo něj, a rozdělanou operaci ukončí.
+// Cvičná lekce má vlastní historii (při startu se historie projektu odloží a po lekci vrátí), takže Zpět
+// během lekce na kroky projektu nedosáhne.
+import type { HistoryMark } from '@bim-light/core';
+import type { Session } from './session.ts';
+
+interface Scope {
+  readonly key: string;
+  readonly mark: HistoryMark;
+  /** Platí hranice ještě? (dialog je otevřený, režim úprav běží) */
+  readonly active: () => boolean;
+}
+
+interface HistoryUi {
+  scopes: Scope[];
+  readonly watchers: Set<() => void>;
+}
+
+const states = new WeakMap<Session, HistoryUi>();
+
+function ui(s: Session): HistoryUi {
+  let u = states.get(s);
+  if (!u) states.set(s, (u = { scopes: [], watchers: new Set() }));
+  u.scopes = u.scopes.filter((x) => x.active());
+  return u;
+}
+
+/**
+ * Otevře hranici Zpět a vrátí značku místa v historii. `active` říká, jestli hranice ještě platí (zavřením
+ * dialogu nebo koncem režimu zanikne sama). Běžící hranice téhož klíče zůstává – platí první otevření.
+ */
+export function openUndoScope(s: Session, key: string, active: () => boolean): HistoryMark {
+  const u = ui(s);
+  const running = u.scopes.find((x) => x.key === key);
+  if (running) return running.mark;
+  const mark = s.editor.mark();
+  u.scopes.push({ key, mark, active });
+  return mark;
+}
+
+/** Nejvnitřnější platná hranice (naposledy otevřená), nebo null. */
+export function undoFloor(s: Session): HistoryMark | null {
+  return ui(s).scopes.at(-1)?.mark ?? null;
+}
+
+export const canUndo = (s: Session): boolean => s.editor.canUndoFrom(undoFloor(s));
+export const canRedo = (s: Session): boolean => s.editor.canRedoFrom(undoFloor(s));
+
+/**
+ * Ohlásí se, když se model změnil krokem Zpět / Znovu: režimy, které si mezi kliky drží id prvku mimo
+ * nástroj (spojování, kliky ve 3D, okno řezu), tu zruší rozdělanou operaci. Vrací odhlášení.
+ */
+export function onHistoryStep(s: Session, fn: () => void): () => void {
+  const u = ui(s);
+  u.watchers.add(fn);
+  return () => u.watchers.delete(fn);
+}
+
+/**
+ * Model nebo historie se změnily mimo nástroj (Zpět / Znovu, konec úprav skupiny): rozdělaná operace
+ * končí, nabídky u prvků se zavřou.
+ */
+export function historyChanged(s: Session) {
+  s.menu = null;
+  s.pet = null;
+  s.valueEdit = null;
+  // Výchozí chování: nástroj se vytvoří znovu (zůstává zvolený, jen bez rozdělaného stavu).
+  if (s.tool.modelChanged) s.tool.modelChanged();
+  else s.setTool(s.tool.id);
+  for (const fn of ui(s).watchers) fn();
+  s.changed();
+}
+
+function step(s: Session, dir: 'undo' | 'redo'): boolean {
+  // Nástroj s rozdělanou operací může krok vyřídit sám (řetěz stěn smaže svou poslední stěnu příkazem).
+  if (s.tool.history?.(dir)) {
+    s.changed();
+    return true;
+  }
+  const floor = undoFloor(s);
+  const done = dir === 'undo' ? s.editor.undo(floor) : s.editor.redo(floor);
+  if (done) historyChanged(s);
+  return done;
+}
+
+export const undoStep = (s: Session): boolean => step(s, 'undo');
+export const redoStep = (s: Session): boolean => step(s, 'redo');

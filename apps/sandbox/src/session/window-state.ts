@@ -1,6 +1,7 @@
 // Stav rozhraní oken a dveří mimo model (jeden na session, jako stav 3D okna): výchozí typ nástrojů
 // Okno / Dveře a stav editoru okna (katalog okna-dveře 21, 23). Model mění jen příkazy.
 import { templateByKey, type GridPath, type Id, type WindowKind, type WindowType } from '@bim-light/core';
+import { openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
 
 /** Co nástroj vloží: typ projektu, nebo šablonu (při prvním použití se zkopíruje do projektu). */
@@ -56,6 +57,8 @@ export function choiceSize(s: Session, kind: WindowKind): { width: number; heigh
 }
 
 export function openWindowEditor(s: Session, typeId: Id) {
+  // Zpět v editoru nevrátí nic staršího než jeho otevření (revize 62-1).
+  openUndoScope(s, 'window-editor', () => windowUi(s).editor !== null);
   windowUi(s).editor = { typeId, path: null, tool: 'select', side: 'inside', view: '2d' };
   s.typeEditor = null;
   s.changed();
