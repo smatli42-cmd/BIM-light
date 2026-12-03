@@ -1,0 +1,83 @@
+// Celistvost – anotace: kóty, značky, výškové kóty, popisy skladby a 2D kresba míří na existující prvky,
+// podlaží, řezy a vrstvy anotací.
+import { isOutlineRef, type DimRef } from '../dimension/types.ts';
+import type { LevelRef } from '../level-dim/types.ts';
+import type { SectionDimRef } from '../section-dim/types.ts';
+import { req } from './check-elements.ts';
+import { each, type Owner, type Report } from './report.ts';
+
+const OUTLINE_CATEGORY = { slab: 'slab', beam: 'beam' } as const;
+
+function checkDimRef(r: Report, o: Owner, field: string, ref: DimRef): void {
+  if (!isOutlineRef(ref)) {
+    r.element(o, `${field}.wallId`, req(ref.wallId), 'wall');
+    r.ref(o, `${field}.openingId`, 'openings', ref.openingId);
+  } else if (ref.outline === 'slabOpening') r.ref(o, `${field}.ownerId`, 'slabOpenings', req(ref.ownerId));
+  else if (ref.outline === 'draft') r.ref(o, `${field}.ownerId`, 'drafts', req(ref.ownerId));
+  else r.element(o, `${field}.ownerId`, req(ref.ownerId), OUTLINE_CATEGORY[ref.outline]);
+}
+
+function checkLevelRef(r: Report, o: Owner, field: string, ref: LevelRef): void {
+  if (ref.kind === 'storey') r.ref(o, `${field}.storeyId`, 'storeys', req(ref.storeyId));
+  else if (ref.kind === 'edge' || ref.kind === 'layer')
+    r.element(o, `${field}.elementId`, req(ref.elementId));
+  else if (ref.kind === 'opening') r.ref(o, `${field}.openingId`, 'openings', req(ref.openingId));
+  else if (ref.kind === 'draft') r.ref(o, `${field}.draftId`, 'drafts', req(ref.draftId));
+}
+
+function checkSectionRef(r: Report, o: Owner, field: string, ref: SectionDimRef): void {
+  if (ref.kind !== 'side') return checkLevelRef(r, o, field, ref);
+  if (ref.side === 'draft') r.ref(o, `${field}.elementId`, 'drafts', req(ref.elementId));
+  else r.element(o, `${field}.elementId`, req(ref.elementId));
+}
+
+function checkDimensions(r: Report): void {
+  each(r, 'dimensions', (d, o) => {
+    r.ref(o, 'storeyId', 'storeys', req(d.storeyId));
+    r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
+    if (d.kind === 'linear') {
+      d.refs.forEach((ref, i) => checkDimRef(r, o, `refs[${i}]`, ref));
+      r.element(o, 'arc.wallId', d.arc?.wallId, 'wall');
+    } else if (d.kind === 'length') checkDimRef(r, o, 'ref', d.ref);
+    else d.wallIds.forEach((id, i) => r.element(o, `wallIds[${i}]`, req(id), 'wall'));
+  });
+  each(r, 'wallTags', (t, o) => {
+    r.ref(o, 'storeyId', 'storeys', req(t.storeyId));
+    r.display(o, 'annotationLayerId', 'layers', req(t.annotationLayerId));
+    r.element(o, 'wallId', req(t.wallId), 'wall');
+  });
+}
+
+function checkSectionAnnotations(r: Report): void {
+  each(r, 'levelDims', (d, o) => {
+    r.ref(o, 'sectionId', 'sections', req(d.sectionId));
+    r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
+    checkLevelRef(r, o, 'ref', d.ref);
+  });
+  each(r, 'planLevelDims', (d, o) => {
+    r.ref(o, 'storeyId', 'storeys', req(d.storeyId));
+    r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
+    checkLevelRef(r, o, 'ref', d.ref);
+  });
+  each(r, 'sectionDims', (d, o) => {
+    r.ref(o, 'sectionId', 'sections', req(d.sectionId));
+    r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
+    checkSectionRef(r, o, 'a', d.a);
+    checkSectionRef(r, o, 'b', d.b);
+  });
+  each(r, 'compositionTags', (t, o) => {
+    r.ref(o, 'sectionId', 'sections', req(t.sectionId));
+    r.display(o, 'annotationLayerId', 'layers', req(t.annotationLayerId));
+    r.element(o, 'elementId', req(t.elementId));
+  });
+}
+
+export function checkAnnotations(r: Report): void {
+  checkDimensions(r);
+  checkSectionAnnotations(r);
+  each(r, 'drafts', (d, o) => {
+    if (d.owner.kind === 'storey') r.ref(o, 'owner.storeyId', 'storeys', req(d.owner.storeyId));
+    else r.ref(o, 'owner.sectionId', 'sections', req(d.owner.sectionId));
+    r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
+  });
+}

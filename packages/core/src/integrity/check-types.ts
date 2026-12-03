@@ -1,0 +1,78 @@
+// Celistvost – typy a knihovny projektu: materiály vrstev, skladby, úrovně priorit, šrafy, typy dílů vikýře.
+import { hatchExists } from '../hatch/project.ts';
+import type { Id } from '../ids/index.ts';
+import type { WallLayer } from '../wall-type/types.ts';
+import { req } from './check-elements.ts';
+import { each, who, type Owner, type Report } from './report.ts';
+
+function checkLayers(r: Report, o: Owner, field: string, layers: readonly WallLayer[]): void {
+  layers.forEach((l, i) => r.ref(o, `${field}[${i}].materialId`, 'materials', req(l.materialId)));
+}
+
+/** Úroveň priority spojování musí být v tabulce úrovní. */
+function checkLevel(r: Report, o: Owner, field: string, id: Id | null | undefined): void {
+  if (id === null || id === undefined) return;
+  if (r.model.joinPriorities.levels.some((l) => l.id === id)) return;
+  r.add('dangling-ref', o, field, `${who(o)}: úroveň priority ${id} neexistuje (pole ${field})`, {
+    part: 'joinPriorities',
+    id,
+  });
+}
+
+function checkHatch(r: Report, o: Owner, field: string, id: string | null | undefined): void {
+  if (!id || hatchExists(r.model.display, id)) return;
+  r.add('dangling-ref', o, field, `${who(o)}: šrafa ${id} neexistuje (pole ${field})`, {
+    part: 'display.hatches',
+    id,
+  });
+}
+
+function checkMaterials(r: Report): void {
+  each(r, 'materials', (m, o) => {
+    checkHatch(r, o, 'hatchId', m.hatchId);
+    checkLevel(r, o, 'joinLevelId', m.joinLevelId);
+  });
+  const o: Owner = { part: 'joinPriorities', id: '', label: 'Priority spojování' };
+  for (const [category, id] of Object.entries(r.model.joinPriorities.categoryLevels ?? {}))
+    checkLevel(r, o, `categoryLevels.${category}`, id);
+}
+
+function checkStairAndRailingTypes(r: Report): void {
+  each(r, 'stairTypes', (t, o) => {
+    r.ref(o, 'rulesId', 'stairRules', req(t.rulesId));
+    r.ref(o, 'materialId', 'materials', t.materialId);
+    r.ref(o, 'treads.materialId', 'materials', t.treads.materialId);
+    r.ref(o, 'stringers.materialId', 'materials', t.stringers.materialId);
+  });
+  each(r, 'railingTypes', (t, o) => {
+    r.ref(o, 'topRail.materialId', 'materials', t.topRail.materialId);
+    r.ref(o, 'posts.materialId', 'materials', t.posts.materialId);
+    r.ref(o, 'infill.materialId', 'materials', t.infill.materialId);
+  });
+}
+
+export function checkTypes(r: Report): void {
+  checkMaterials(r);
+  each(r, 'compositions', (c, o) => checkLayers(r, o, 'layers', c.layers));
+  each(r, 'wallTypes', (t, o) =>
+    t.bands.forEach((b, i) => {
+      r.ref(o, `bands[${i}].compositionId`, 'compositions', b.compositionId);
+      checkLayers(r, o, `bands[${i}].layers`, b.layers);
+    }),
+  );
+  each(r, 'slabTypes', (t, o) => r.ref(o, 'compositionId', 'compositions', req(t.compositionId)));
+  each(r, 'roofTypes', (t, o) => {
+    r.ref(o, 'compositionId', 'compositions', req(t.compositionId));
+    r.ref(o, 'overhang.eave.materialId', 'materials', t.overhang?.eave?.materialId);
+    r.ref(o, 'overhang.gable.materialId', 'materials', t.overhang?.gable?.materialId);
+  });
+  each(r, 'beamTypes', (t, o) => r.ref(o, 'materialId', 'materials', req(t.materialId)));
+  each(r, 'coveringTypes', (t, o) => r.ref(o, 'materialId', 'materials', t.materialId));
+  checkStairAndRailingTypes(r);
+  each(r, 'dormerTypes', (t, o) => {
+    r.ref(o, 'frontWallTypeId', 'wallTypes', req(t.frontWallTypeId));
+    r.ref(o, 'cheekWallTypeId', 'wallTypes', req(t.cheekWallTypeId));
+    r.ref(o, 'roofTypeId', 'roofTypes', t.roofTypeId);
+  });
+  each(r, 'electroTypes', (t, o) => r.ref(o, 'groupId', 'electroGroups', req(t.groupId)));
+}
