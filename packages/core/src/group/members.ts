@@ -1,23 +1,14 @@
 // Členové skupin: druh člena podle id, index „prvek → skupina“, rozbalení vnořených skupin.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { rulesFor } from '../rules/cross-rules.ts';
+import { itemOf } from '../rules/items.ts';
+import type { MemberKind } from '../rules/kind-types.ts';
 import type { Group } from './types.ts';
 
-/** Druh člena skupiny (každý druh je jinde v modelu). */
-export type MemberKind =
-  | 'wall'
-  | 'slab'
-  | 'roof'
-  | 'beam'
-  | 'stair'
-  | 'opening'
-  | 'slabOpening'
-  | 'room'
-  | 'dimension'
-  | 'levelDim'
-  | 'electro'
-  | 'group';
+export type { MemberKind } from '../rules/kind-types.ts';
 
+/** Druhy členů skupin; které druhy prvků pod ně patří, říká registr (sloupec `groupMember`). */
 export const MEMBER_KINDS: readonly MemberKind[] = [
   'wall',
   'slab',
@@ -33,18 +24,10 @@ export const MEMBER_KINDS: readonly MemberKind[] = [
   'group',
 ];
 
+/** Druh člena podle id; null = prvek neexistuje, nebo členem skupiny být nemůže (zábradlí, 2D kresba…). */
 export function memberKind(m: Model, id: Id): MemberKind | null {
-  const el = m.elements[id];
-  if (el) return el.category;
-  if (m.groups[id]) return 'group';
-  if (m.stairs?.[id]) return 'stair';
-  if (m.openings[id]) return 'opening';
-  if (m.slabOpenings[id]) return 'slabOpening';
-  if (m.rooms[id]) return 'room';
-  if (m.dimensions[id]) return 'dimension';
-  if (m.electroElements[id]) return 'electro';
-  const ld = m.levelDims[id] ?? m.planLevelDims[id] ?? m.sectionDims[id] ?? m.compositionTags[id];
-  return ld ? 'levelDim' : null;
+  const it = itemOf(m, id);
+  return it ? rulesFor(it.kind).groupMember : null;
 }
 
 const index = new WeakMap<Model['groups'], ReadonlyMap<Id, Id>>();

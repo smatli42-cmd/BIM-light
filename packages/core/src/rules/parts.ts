@@ -1,0 +1,36 @@
+// Části modelu se záznamy podle id, které NEJSOU prvky: stavba projektu, knihovny typů a nastavení, vztahy,
+// pohledy a výkazy. Spolu s registrem druhů (cross-rules.ts) musí pokrýt všechny části modelu – nová část
+// bez zařazení sem nebo do registru = červený test úplnosti (registry.test.ts).
+import type { RecordPart } from '../integrity/names.ts';
+
+export const DEFINITION_PARTS = [
+  // stavba projektu
+  'buildings',
+  'storeys',
+  'variantSets',
+  // knihovny: materiály, skladby, typy a sady pravidel
+  'materials',
+  'compositions',
+  'wallTypes',
+  'slabTypes',
+  'roofTypes',
+  'beamTypes',
+  'dormerTypes',
+  'stairTypes',
+  'stairRules',
+  'railingTypes',
+  'railingRules',
+  'windowTypes',
+  'roomCategories',
+  'coveringTypes',
+  'electroGroups',
+  'electroTypes',
+  'groupTypes',
+  'sectionPresets',
+  // vztahy mezi prvky (základ 1, 24)
+  'relations',
+  // pohledy a výkazy
+  'views',
+  'views3d',
+  'schedules',
+] as const satisfies readonly RecordPart[];
