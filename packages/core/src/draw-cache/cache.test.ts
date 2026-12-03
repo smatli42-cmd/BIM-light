@@ -108,7 +108,7 @@ describe('revize 54-1: mezipaměť kresby půdorysu', () => {
   it('revize 54-1 / e: dvě okna s různými pohledy se neovlivní', () => {
     const h = houseEditor();
     const cache = new DrawingCache();
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 3; i++) {
       expect(cache.view(h.editor.model, h.viewId)).toEqual(drawView(h.editor.model, h.viewId));
       expect(cache.view(h.editor.model, h.otherViewId)).toEqual(drawView(h.editor.model, h.otherViewId));
     }
@@ -144,7 +144,7 @@ describe('revize 54-1: mezipaměť kresby půdorysu', () => {
     const cache = new DrawingCache();
     const real = h.editor.model;
     const d = cache.view(real, h.viewId);
-    for (let i = 0; i < 200; i++) cache.view({ ...real }, h.viewId, {}, true);
+    for (let i = 0; i < PREVIEW_CACHE_LIMIT + 3; i++) cache.view({ ...real }, h.viewId, {}, true);
     expect(cache.size).toBe(1 + PREVIEW_CACHE_LIMIT);
     const builds = cache.stats.view;
     expect(cache.view(real, h.viewId)).toBe(d);

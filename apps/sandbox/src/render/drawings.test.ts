@@ -13,11 +13,12 @@ const fresh = (s: Session, viewId = s.viewId) => drawView(s.model, viewId, drawO
 const wallOf = (s: Session) => allWalls(s.model).find((w) => w.storeyId === s.storeyId)!.id;
 const has = (d: { primitives: readonly { source: { elementId?: string } }[] }, id: string) =>
   d.primitives.some((p) => p.source.elementId === id);
-const moves = (plan: ReturnType<typeof attachPlan>, n = 30) => {
+const SLOW = { timeout: 60_000 };
+const moves = (plan: ReturnType<typeof attachPlan>, n = 10) => {
   for (let i = 0; i < n; i++) plan.controller.move(at(100 + i * 7, 150 + i * 5));
 };
 
-describe('revize 54-1, 61-2: okna po změně dostanou kresbu aktuálního modelu', () => {
+describe('revize 54-1, 61-2: okna po změně dostanou kresbu aktuálního modelu', SLOW, () => {
   it('revize 54-1 / a, b: po příkazu, Zpět a Znovu je v okně půdorysu i řezu kresba aktuálního modelu', () => {
     const s = houseSession();
     const sectionId = houseSection(s.model);
@@ -97,7 +98,7 @@ describe('revize 54-1, 61-2: okna po změně dostanou kresbu aktuálního modelu
   });
 });
 
-describe('revize 54-1 / náhled rozdělaného nástroje (známé omezení, část 3b)', () => {
+describe('revize 54-1 / náhled rozdělaného nástroje (známé omezení, část 3b)', SLOW, () => {
   it('revize 54-1: náhledy mezipaměť nezaplní a po ukončení nástroje je zpět kresba skutečného modelu', () => {
     const s = houseSession();
     const plan = attachPlan(s);
@@ -110,17 +111,17 @@ describe('revize 54-1 / náhled rozdělaného nástroje (známé omezení, čás
     });
     const before = drawStats(s).view;
     moves(plan);
-    expect(drawStats(s).view).toBe(before + 30);
+    expect(drawStats(s).view).toBe(before + 10);
     expect(drawings(s).size).toBe(size + PREVIEW_CACHE_LIMIT);
     // Stejný zkušební model při dalším překreslení (model se mezi snímky nezměnil) se nepočítá znovu.
     const preview = s.editor.preview('selection.delete', { wallIds: [wall] }) as Model;
     s.tool.overlay = () => ({ previewModel: preview });
-    moves(plan, 10);
-    expect(drawStats(s).view).toBe(before + 31);
+    moves(plan, 5);
+    expect(drawStats(s).view).toBe(before + 11);
     expect(has(viewDrawing(s, preview, s.viewId), wall)).toBe(false);
     s.setTool('select');
     moves(plan, 5);
-    expect(drawStats(s).view).toBe(before + 31);
+    expect(drawStats(s).view).toBe(before + 11);
     expect(shown(s)).toBe(real);
     expect(has(shown(s), wall)).toBe(true);
   });

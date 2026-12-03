@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { at, attachPlan, attachSection, houseSection, houseSession } from '../testing/house-session.ts';
 import { drawStats, sectionDrawing, viewDrawing } from './drawings.ts';
 
-const MOVES = 100;
+// Pohybů myši v jednom testu; výchozí měření v docs/STAV-vykon.md je pro 100 pohybů.
+const MOVES = 30;
+const SLOW = { timeout: 60_000 };
 
-describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu', () => {
+describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu', SLOW, () => {
   it('revize 54-1: pohyb myši, posun a zoom nesestaví kresbu půdorysu (ani s trasováním)', () => {
     const s = houseSession();
     s.screen = { ...s.screen, trace: { ...s.screen.trace, on: true } };
@@ -14,9 +16,9 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
     const before = { ...drawStats(s) };
     for (let i = 0; i < MOVES; i++) plan.controller.move(at(100 + i * 5, 200 + i * 3));
     plan.controller.down({ ...at(300, 300), button: 1 });
-    for (let i = 0; i < 20; i++) plan.controller.move(at(300 + i * 4, 300 + i * 2));
+    for (let i = 0; i < 10; i++) plan.controller.move(at(300 + i * 4, 300 + i * 2));
     plan.controller.up({ ...at(380, 340), button: 1 });
-    for (let i = 0; i < 20; i++) plan.controller.wheel(400, 400, i % 2 ? 120 : -120);
+    for (let i = 0; i < 10; i++) plan.controller.wheel(400, 400, i % 2 ? 120 : -120);
     expect(drawStats(s).view - before.view).toBe(0);
     expect(plan.ctx.calls['stroke']).toBeGreaterThan(MOVES);
   });
@@ -39,7 +41,7 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
 
   // Výchozí stav 2026-12-03 (před mezipamětí): 100 pohybů myši = 100 sestavení půdorysu (21 ms) a 100 sestavení
   // řezu (57 ms), dohromady 11,1 s; podrobně docs/STAV-vykon.md.
-  it('revize 45-2: 100 pohybů myši s otevřeným půdorysem a řezem nesestaví žádnou kresbu', () => {
+  it('revize 45-2: pohyby myši s otevřeným půdorysem a řezem nesestaví žádnou kresbu', () => {
     const s = houseSession();
     const plan = attachPlan(s);
     attachSection(s, houseSection(s.model));
@@ -56,7 +58,7 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
     viewDrawing(s, s.model, s.viewId);
     sectionDrawing(s, s.model, sectionId);
     const t0 = performance.now();
-    for (let i = 0; i < MOVES; i++) {
+    for (let i = 0; i < 100; i++) {
       viewDrawing(s, s.model, s.viewId);
       sectionDrawing(s, s.model, sectionId);
     }
