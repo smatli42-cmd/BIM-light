@@ -4,10 +4,8 @@
 // model, výběr a všechna pole sezení kromě kurzoru. Cokoli jiného než shoda = oznámení „stav“.
 import type { Session } from '../session/session.ts';
 
-/** Otisk výběru: seznamy se při změně nahrazují nebo mění délku. */
-function selectionStamp(s: Session): unknown[] {
-  return Object.values(s.selection).flatMap((v) => (Array.isArray(v) ? [v, v.length] : [v]));
-}
+/** Otisk výběru: každá změna výběru zvýší jeho verzi (seznamy se nahrazují jen na jednom místě). */
+const selectionStamp = (s: Session): unknown[] => [s.selection.version, s.selection.face];
 
 function stamp(s: Session): unknown[] {
   const fields = Object.entries(s)

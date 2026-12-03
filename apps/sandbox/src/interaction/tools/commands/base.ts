@@ -39,7 +39,7 @@ export abstract class PointCommand implements Tool {
   constructor(protected readonly s: Session) {
     this.ids = [...s.selection.walls];
     this.openingIds = this.ids.length ? [] : [...s.selection.openings];
-    this.sel = moveSelectionParams(s.selection, s.model);
+    this.sel = moveSelectionParams(s.selection);
   }
 
   /** Výchozí bod pomocné čáry (poslední zadaný bod). */

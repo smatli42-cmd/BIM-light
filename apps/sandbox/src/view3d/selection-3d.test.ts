@@ -14,7 +14,7 @@ describe('připomínka uživatele 2026-11-30 (okna 3): vybrané okno je ve 3D po
     const fill = solids.filter((x) => x.elementId === o);
     expect(fill.length).toBeGreaterThan(2); // rám, křídla, sklo…
     const sel = new Selection();
-    sel.openings = [o!];
+    sel.only('openingIds', [o!]);
     expect(selected3dIds(sel)).toContain(o);
   });
 });

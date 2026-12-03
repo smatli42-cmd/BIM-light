@@ -1,6 +1,18 @@
-// Výběr stěn, otvorů (ve stěnách i deskách), desek, střech, trámů, místností, řezů, kót a 2D kresby
-// (pravidla-interakce: Výběr). Jen stav rozhraní, model se nemění.
-import type { FaceSide, Id, Model } from '@bim-light/core';
+// Výběr prvků a anotací (pravidla-interakce: Výběr). Jen stav rozhraní, model se nemění.
+// Jeden záznam „klíč výběru → id“ (revize 04-3, 52-2): klíče jsou z registru druhů jádra (`PICK_KEYS` = klíče
+// přesunu a kopie + anotace okna řezu), stejné jako parametry selection.move / copy / delete. Nový druh
+// v registru se tu objeví sám.
+import {
+  PICK_KEYS,
+  pickKeyOf,
+  type FaceSide,
+  type Id,
+  type Model,
+  type PickIds,
+  type PickKey,
+} from '@bim-light/core';
+
+export type { PickIds, PickKey } from '@bim-light/core';
 
 /** Vybraný líc stěny v místnosti (přepis zón povrchů jedné stěny). */
 export interface FacePick {
@@ -9,96 +21,184 @@ export interface FacePick {
   readonly side: FaceSide;
 }
 
+type Lists = Record<PickKey, Id[]>;
+
+const blank = (): Lists => Object.fromEntries(PICK_KEYS.map((k) => [k, []])) as unknown as Lists;
+const unique = (ids: readonly Id[]): Id[] => [...new Set(ids)];
+
 export class Selection {
-  walls: Id[] = [];
-  dims: Id[] = [];
-  /** Vybrané otvory (plán stěn Z4). */
-  openings: Id[] = [];
-  /** Vybrané desky (D2). */
-  slabs: Id[] = [];
-  /** Vybrané střechy (rozhodnutí 11, S1). */
-  roofs: Id[] = [];
-  /** Vybrané trámy krovu (S4a). */
-  beams: Id[] = [];
-  /** Vybraná schodiště (katalog-schodiste S2). */
-  stairs: Id[] = [];
-  /** Vybraná zábradlí (katalog-schodiste S3). */
-  railings: Id[] = [];
-  /** Vybrané otvory v deskách (D3). */
-  slabOpenings: Id[] = [];
-  /** Vybrané místnosti. */
-  rooms: Id[] = [];
-  /** Vybrané řezy (značka v půdorysu). */
-  sections: Id[] = [];
-  /** Vybrané výškové kóty v okně řezu. */
-  levelDims: Id[] = [];
-  /** Vybraná 2D kresba (základ 22). */
-  drafts: Id[] = [];
+  private lists: Lists = blank();
+  private total = 0;
+  private levels: Id[] = [];
+  private writes = 0;
   /** Vybraný líc stěny ve vybrané místnosti (klik u líce). */
   face: FacePick | null = null;
 
+  /** Jediné místo, kde se výběr mění: seznamy se vždy nahrazují (nikdy neupravují na místě). */
+  private write(lists: Lists) {
+    this.lists = lists;
+    this.total = PICK_KEYS.reduce((n, k) => n + lists[k].length, 0);
+    this.levels = [...lists.levelDimIds, ...lists.planLevelDimIds];
+    this.writes++;
+    if (this.face && !lists.roomIds.includes(this.face.roomId)) this.face = null;
+  }
+
+  /** Roste s každou změnou výběru (otisk stavu sezení při pohybu myši, revize 58-1). */
+  get version(): number {
+    return this.writes;
+  }
+
+  /** Vybraná id jednoho druhu. */
+  of(key: PickKey): Id[] {
+    return this.lists[key];
+  }
+
+  /** Nahradí celý výběr; druhy, které v `sel` nejsou, se zruší. */
+  setKinds(sel: PickIds) {
+    const lists = blank();
+    for (const k of PICK_KEYS) lists[k] = unique(sel[k] ?? []);
+    this.write(lists);
+  }
+
+  /** Nahradí celý výběr prvky jednoho druhu. */
+  only(key: PickKey, ids: readonly Id[]) {
+    this.setKinds({ [key]: ids });
+  }
+
+  /** Přidá k výběru (Shift + rámeček): slučuje po klíčích, nic neubere (revize 52-1). */
+  add(sel: PickIds) {
+    const lists = { ...this.lists };
+    for (const k of PICK_KEYS) if (sel[k]?.length) lists[k] = unique([...lists[k], ...(sel[k] ?? [])]);
+    this.write(lists);
+  }
+
+  /** Ubere z výběru. */
+  remove(sel: PickIds) {
+    const lists = { ...this.lists };
+    for (const k of PICK_KEYS) if (sel[k]?.length) lists[k] = lists[k].filter((id) => !sel[k]?.includes(id));
+    this.write(lists);
+  }
+
+  /** Shift+klik: přidá, nebo ubere. */
+  toggle(key: PickKey, id: Id) {
+    const list = this.lists[key];
+    this.write({ ...this.lists, [key]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id] });
+  }
+
+  clear() {
+    this.write(blank());
+  }
+
   get empty(): boolean {
-    return this.count === 0;
+    return this.total === 0;
   }
 
-  private get count(): number {
-    return this.lists().reduce((n, l) => n + l.length, 0);
+  has(id: Id): boolean {
+    return PICK_KEYS.some((k) => this.lists[k].includes(id));
   }
 
-  private lists(): Id[][] {
-    const { walls, dims, openings, slabs, roofs, beams, stairs, railings } = this;
-    return [walls, dims, openings, slabs, roofs, beams, stairs, railings, ...this.annotationLists()];
+  /** Všechna vybraná id; `skip` = klíče, které se vynechají. */
+  ids(skip: readonly PickKey[] = []): Id[] {
+    return PICK_KEYS.filter((k) => !skip.includes(k)).flatMap((k) => this.lists[k]);
   }
 
-  private annotationLists(): Id[][] {
-    return [this.slabOpenings, this.rooms, this.sections, this.levelDims, this.drafts];
+  /** Výběr po klíčích (jen neprázdné druhy) – rovnou parametry příkazu selection.delete. */
+  byKind(): PickIds {
+    return Object.fromEntries(PICK_KEYS.filter((k) => this.lists[k].length).map((k) => [k, this.lists[k]]));
+  }
+
+  /** Právě jeden vybraný prvek, a to tohoto druhu (úchopy, dočasné kóty, info box). */
+  sole(key: PickKey): Id | null {
+    return this.total === 1 && this.lists[key].length === 1 ? (this.lists[key][0] as Id) : null;
+  }
+
+  /** Po Undo / smazání odstraní id, která už v modelu nejsou (nebo patří jinému druhu). */
+  prune(model: Model) {
+    let lists: Lists | null = null;
+    for (const k of PICK_KEYS) {
+      const kept = this.lists[k].filter((id) => pickKeyOf(model, id) === k);
+      if (kept.length !== this.lists[k].length) (lists ??= { ...this.lists })[k] = kept;
+    }
+    if (lists) this.write(lists);
+    if (this.face && (!model.rooms[this.face.roomId] || !model.elements[this.face.wallId])) this.face = null;
+  }
+
+  // Pohodlné čtení jednotlivých druhů – vše odvozené z jednoho záznamu.
+  get walls(): Id[] {
+    return this.lists.wallIds;
+  }
+  get dims(): Id[] {
+    return this.lists.dimensionIds;
+  }
+  get openings(): Id[] {
+    return this.lists.openingIds;
+  }
+  get slabs(): Id[] {
+    return this.lists.slabIds;
+  }
+  get roofs(): Id[] {
+    return this.lists.roofIds;
+  }
+  get beams(): Id[] {
+    return this.lists.beamIds;
+  }
+  get stairs(): Id[] {
+    return this.lists.stairIds;
+  }
+  get railings(): Id[] {
+    return this.lists.railingIds;
+  }
+  get slabOpenings(): Id[] {
+    return this.lists.slabOpeningIds;
+  }
+  get rooms(): Id[] {
+    return this.lists.roomIds;
+  }
+  /** Vybrané řezy (značka v půdorysu). */
+  get sections(): Id[] {
+    return this.lists.sectionIds;
+  }
+  get drafts(): Id[] {
+    return this.lists.draftIds;
+  }
+  /** Výškové kóty půdorysu. */
+  get planLevelDims(): Id[] {
+    return this.lists.planLevelDimIds;
+  }
+  /** Výškové kóty, kóty a popisy v okně řezu i výškové kóty půdorysu dohromady (info box, zvýraznění). */
+  get levelDims(): Id[] {
+    return this.levels;
   }
 
   /** Právě jedna vybraná stěna (ukazují se dočasné kóty a uzly). */
   get single(): Id | null {
-    return this.walls.length === 1 && this.count === 1 ? (this.walls[0] as Id) : null;
+    return this.sole('wallIds');
   }
-
-  /** Právě jeden vybraný otvor (dočasné kóty k sousedům, panel otvoru). */
   get singleOpening(): Id | null {
-    return this.openings.length === 1 && this.count === 1 ? (this.openings[0] as Id) : null;
+    return this.sole('openingIds');
   }
-
-  /** Právě jeden vybraný otvor v desce (uzly obrysu). */
   get singleSlabOpening(): Id | null {
-    return this.slabOpenings.length === 1 && this.count === 1 ? (this.slabOpenings[0] as Id) : null;
+    return this.sole('slabOpeningIds');
   }
-
-  /** Právě jedna vybraná deska (uzly obrysu). */
   get singleSlab(): Id | null {
-    return this.slabs.length === 1 && this.count === 1 ? (this.slabs[0] as Id) : null;
+    return this.sole('slabIds');
   }
-
-  /** Právě jedna vybraná střecha (info box střechy). */
   get singleRoof(): Id | null {
-    return this.roofs.length === 1 && this.count === 1 ? (this.roofs[0] as Id) : null;
+    return this.sole('roofIds');
   }
-
-  /** Právě jeden vybraný trám (úchopy konců). */
   get singleBeam(): Id | null {
-    return this.beams.length === 1 && this.count === 1 ? (this.beams[0] as Id) : null;
+    return this.sole('beamIds');
   }
-
-  /** Právě jedno vybrané schodiště (úchopy bodů čáry). */
   get singleStair(): Id | null {
-    return this.stairs.length === 1 && this.count === 1 ? (this.stairs[0] as Id) : null;
+    return this.sole('stairIds');
   }
-
-  /** Právě jedno vybrané zábradlí (úchopy volné trasy). */
   get singleRailing(): Id | null {
-    return this.railings.length === 1 && this.count === 1 ? (this.railings[0] as Id) : null;
+    return this.sole('railingIds');
   }
-
-  /** Právě jedna vybraná místnost (info box místnosti). */
   get singleRoom(): Id | null {
-    return this.rooms.length === 1 && this.count === 1 ? (this.rooms[0] as Id) : null;
+    return this.sole('roomIds');
   }
-
+  // PŘECHODNÉ (kolo 5b): stará poziční podoba, dokud se nepřepíšou všechna volání.
   set(
     walls: readonly Id[],
     dims: readonly Id[] = [],
@@ -114,124 +214,34 @@ export class Selection {
     stairs: readonly Id[] = [],
     railings: readonly Id[] = [],
   ) {
-    this.walls = [...new Set(walls)];
-    this.dims = [...new Set(dims)];
-    this.openings = [...new Set(openings)];
-    this.slabs = [...new Set(slabs)];
-    this.slabOpenings = [...new Set(slabOpenings)];
-    this.rooms = [...new Set(rooms)];
-    this.sections = [...new Set(sections)];
-    this.levelDims = [...new Set(levelDims)];
-    this.roofs = [...new Set(roofs)];
-    this.beams = [...new Set(beams)];
-    this.drafts = [...new Set(drafts)];
-    this.stairs = [...new Set(stairs)];
-    this.railings = [...new Set(railings)];
-    if (this.face && !this.rooms.includes(this.face.roomId)) this.face = null;
+    this.setKinds({
+      wallIds: walls,
+      dimensionIds: dims,
+      openingIds: openings,
+      slabIds: slabs,
+      slabOpeningIds: slabOpenings,
+      roomIds: rooms,
+      sectionIds: sections,
+      levelDimIds: levelDims,
+      roofIds: roofs,
+      beamIds: beams,
+      draftIds: drafts,
+      stairIds: stairs,
+      railingIds: railings,
+    });
   }
-
-  clear() {
-    this.set([]);
-  }
-
-  private static toggle(list: Id[], id: Id): Id[] {
-    return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
-  }
-
-  /** Shift+klik: přidá nebo ubere. */
-  toggleWall(id: Id) {
-    this.walls = Selection.toggle(this.walls, id);
-  }
-
-  toggleDim(id: Id) {
-    this.dims = Selection.toggle(this.dims, id);
-  }
-
-  toggleOpening(id: Id) {
-    this.openings = Selection.toggle(this.openings, id);
-  }
-
-  toggleSlab(id: Id) {
-    this.slabs = Selection.toggle(this.slabs, id);
-  }
-
-  toggleRoof(id: Id) {
-    this.roofs = Selection.toggle(this.roofs, id);
-  }
-
-  toggleBeam(id: Id) {
-    this.beams = Selection.toggle(this.beams, id);
-  }
-
-  toggleStair(id: Id) {
-    this.stairs = Selection.toggle(this.stairs, id);
-  }
-
-  toggleRailing(id: Id) {
-    this.railings = Selection.toggle(this.railings, id);
-  }
-
-  toggleSlabOpening(id: Id) {
-    this.slabOpenings = Selection.toggle(this.slabOpenings, id);
-  }
-
-  toggleSection(id: Id) {
-    this.sections = Selection.toggle(this.sections, id);
-  }
-
-  toggleLevelDim(id: Id) {
-    this.levelDims = Selection.toggle(this.levelDims, id);
-  }
-
-  toggleDraft(id: Id) {
-    this.drafts = Selection.toggle(this.drafts, id);
-  }
-
-  toggleRoom(id: Id) {
-    this.rooms = Selection.toggle(this.rooms, id);
-  }
-
-  has(id: Id): boolean {
-    return this.lists().some((l) => l.includes(id));
-  }
-
-  /** Parametry příkazu selection.delete pro celý výběr. */
-  deleteParams() {
-    return {
-      wallIds: this.walls,
-      dimensionIds: this.dims,
-      openingIds: this.openings,
-      slabIds: this.slabs,
-      roofIds: this.roofs,
-      beamIds: this.beams,
-      stairIds: this.stairs,
-      railingIds: this.railings,
-      slabOpeningIds: this.slabOpenings,
-      roomIds: this.rooms,
-      sectionIds: this.sections,
-      levelDimIds: this.levelDims,
-      draftIds: this.drafts,
-    };
-  }
-
-  /** Po Undo / smazání odstraní id, která už v modelu nejsou. */
-  prune(model: Model) {
-    this.walls = this.walls.filter((id) => model.elements[id]?.category === 'wall');
-    this.dims = this.dims.filter((id) => model.dimensions[id]);
-    this.openings = this.openings.filter((id) => model.openings[id]);
-    this.slabs = this.slabs.filter((id) => model.elements[id]?.category === 'slab');
-    this.roofs = this.roofs.filter((id) => model.elements[id]?.category === 'roof');
-    this.beams = this.beams.filter((id) => model.elements[id]?.category === 'beam');
-    this.stairs = this.stairs.filter((id) => model.stairs[id]);
-    this.railings = this.railings.filter((id) => model.railings[id]);
-    this.slabOpenings = this.slabOpenings.filter((id) => model.slabOpenings[id]);
-    this.rooms = this.rooms.filter((id) => model.rooms[id]);
-    this.sections = this.sections.filter((id) => model.sections[id]);
-    this.levelDims = this.levelDims.filter(
-      (id) =>
-        model.levelDims[id] || model.planLevelDims[id] || model.sectionDims[id] || model.compositionTags[id],
-    );
-    this.drafts = this.drafts.filter((id) => model.drafts[id]);
-    if (this.face && (!model.rooms[this.face.roomId] || !model.elements[this.face.wallId])) this.face = null;
-  }
+  toggleWall = (id: Id) => this.toggle('wallIds', id);
+  toggleDim = (id: Id) => this.toggle('dimensionIds', id);
+  toggleOpening = (id: Id) => this.toggle('openingIds', id);
+  toggleSlab = (id: Id) => this.toggle('slabIds', id);
+  toggleRoof = (id: Id) => this.toggle('roofIds', id);
+  toggleBeam = (id: Id) => this.toggle('beamIds', id);
+  toggleStair = (id: Id) => this.toggle('stairIds', id);
+  toggleRailing = (id: Id) => this.toggle('railingIds', id);
+  toggleSlabOpening = (id: Id) => this.toggle('slabOpeningIds', id);
+  toggleSection = (id: Id) => this.toggle('sectionIds', id);
+  toggleLevelDim = (id: Id) => this.toggle('levelDimIds', id);
+  toggleDraft = (id: Id) => this.toggle('draftIds', id);
+  toggleRoom = (id: Id) => this.toggle('roomIds', id);
+  deleteParams = () => this.byKind();
 }

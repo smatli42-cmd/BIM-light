@@ -17,7 +17,7 @@ import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
 function copyKey(s: Session, paste: boolean): boolean {
   const clip = copyToClipboard(
     s.model,
-    moveSelectionParams(s.selection, s.model),
+    moveSelectionParams(s.selection),
     selectedGroups(s).length > 0,
   );
   s.clipboard = clip ?? s.clipboard;
@@ -138,9 +138,9 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.ctrl && ctrlKey(s, k.key.toLowerCase())) return true;
   if (groupKeys(s, k) || s.tool.key(k)) return true;
   const arrow = ARROWS[k.key];
-  if (arrow && hasMovable(s.selection, s.model)) {
+  if (arrow && hasMovable(s.selection)) {
     const step = k.ctrl ? 1000 : k.shift ? 100 : 10;
-    const sel = moveSelectionParams(s.selection, s.model);
+    const sel = moveSelectionParams(s.selection);
     s.run('selection.move', { ...sel, vector: { x: arrow.x * step, y: arrow.y * step } });
     return true;
   }

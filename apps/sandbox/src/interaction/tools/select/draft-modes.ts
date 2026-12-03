@@ -70,7 +70,7 @@ class DraftMoveMode implements Mode {
   ) {}
 
   private params() {
-    return { ...moveSelectionParams(this.s.selection, this.s.model), vector: this.vector };
+    return { ...moveSelectionParams(this.s.selection), vector: this.vector };
   }
 
   move(p: PointerInfo) {

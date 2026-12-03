@@ -90,7 +90,7 @@ export class SectionTransform {
     if (!sec || !this.base) return null;
     const vector = sectionMoveVector(this.s.model, sec, this.base, to);
     if (Math.hypot(vector.x, vector.y, vector.z) < 0.5) return null;
-    const sel = moveSelectionParams(this.s.selection, this.s.model);
+    const sel = moveSelectionParams(this.s.selection);
     if (this.tool !== 'array') return { ...sel, vector };
     const count = Math.max(2, Math.round(this.s.options.arrayCount)) - 1;
     return { ...sel, vector, count, mode: this.s.options.arrayMode };

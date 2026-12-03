@@ -99,7 +99,7 @@ const ANY_OK: readonly ToolId[] = ['move', 'copy', 'array', 'rotate', 'mirror'];
 
 export function createTool(id: ToolId, s: Session): Tool {
   const openings = OPENING_OK.includes(id) && s.selection.openings.length > 0;
-  const any = ANY_OK.includes(id) && hasMovable(s.selection, s.model);
+  const any = ANY_OK.includes(id) && hasMovable(s.selection);
   if (NEEDS_SELECTION.includes(id) && !s.selection.walls.length && !openings && !any) {
     s.toast(ANY_OK.includes(id) ? 'Nejdřív vyber prvky.' : 'Nejdřív vyber stěny.', 'bad');
     return new SelectTool(s);
