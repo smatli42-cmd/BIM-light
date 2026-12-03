@@ -59,21 +59,33 @@ export function writeOpenings(
   wallPlacement: Raw,
   to: (p: Vec2) => [number, number],
 ): void {
-  for (const o of openingsOf(m, w.id)) {
-    const niche = o.kind === 'niche';
-    const entity = c.w.add('IfcOpeningElement', [
-      str(modelGlobalId(o.id)),
-      null,
-      str(niche ? 'Nika' : 'Otvor'),
-      null,
-      null,
-      placement(c, wallPlacement, { x: 0, y: 0, z: 0 }),
-      body(c, m, o, w, to),
-      null,
-      en(niche ? 'RECESS' : 'OPENING'),
-    ]);
-    c.w.add('IfcRelVoidsElement', [str(derivedGlobalId(`${o.id}/voids`)), null, null, null, wall, entity]);
-    if (!written.has(c)) written.set(c, new Map());
-    written.get(c)?.set(o.id, { entity, placement: wallPlacement, to });
+  for (const o of openingsOf(m, w.id))
+    // Otvor s výplní se počítá až jako okno / dveře (window.ts) – tady jen výřez ve stěně.
+    guard(c, o.id, !o.fill, () => {
+      const niche = o.kind === 'niche';
+      const entity = c.w.add('IfcOpeningElement', [
+        str(modelGlobalId(o.id)),
+        null,
+        str(niche ? 'Nika' : 'Otvor'),
+        null,
+        null,
+        placement(c, wallPlacement, { x: 0, y: 0, z: 0 }),
+        body(c, m, o, w, to),
+        null,
+        en(niche ? 'RECESS' : 'OPENING'),
+      ]);
+      c.w.add('IfcRelVoidsElement', [str(derivedGlobalId(`${o.id}/voids`)), null, null, null, wall, entity]);
+      if (!written.has(c)) written.set(c, new Map());
+      written.get(c)?.set(o.id, { entity, placement: wallPlacement, to });
+    });
+}
+
+/** Zápis otvoru v zachycení chyby; `count` = započítat mezi zapsané prvky. */
+function guard(c: IfcContext, id: string, count: boolean, write: () => void): void {
+  if (count) return c.report.attempt('opening', id, () => (write(), undefined));
+  try {
+    write();
+  } catch (e) {
+    c.report.skipped.push({ kind: 'opening', id, reason: e instanceof Error ? e.message : String(e) });
   }
 }

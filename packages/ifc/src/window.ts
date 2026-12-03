@@ -168,45 +168,54 @@ export function writeWindows(c: IfcContext, m: Model): WindowGroups {
   const types = new Map<Id, Raw>();
   for (const [id, op] of writtenOpenings(c)) {
     const o = m.openings[id];
-    const t = o?.fill ? m.windowTypes[o.fill.typeId] : undefined;
-    const wall = o ? m.elements[o.hostId] : undefined;
-    if (!o || !t || wall?.category !== 'wall') continue;
-    if (!types.has(t.id)) types.set(t.id, writeType(c, t));
-    const head = [
-      str(derivedGlobalId(`${o.id}/fill`)),
-      null,
-      str(`${t.mark} ${t.name}`),
-      null,
-      str(t.name),
-      placement(c, op.placement, { x: 0, y: 0, z: 0 }),
-      body(c, m, o, wall, op.to),
-      str(t.mark),
-      o.height,
-      o.width,
-    ];
-    const entity =
-      t.kind === 'door'
-        ? c.w.add('IfcDoor', [...head, en('DOOR'), en(doorOperation(t)), null])
-        : c.w.add('IfcWindow', [...head, en('WINDOW'), en(partitioning(t)), null]);
-    c.w.add('IfcRelFillsElement', [
-      str(derivedGlobalId(`${o.id}/fills`)),
-      null,
-      null,
-      null,
-      op.entity,
-      entity,
-    ]);
-    c.w.add('IfcRelDefinesByProperties', [
-      str(derivedGlobalId(`${o.id}/fill-pset-rel`)),
-      null,
-      null,
-      null,
-      [entity],
-      pset(c, `${o.id}/fill`, t, o.status),
-    ]);
-    out.byStorey.set(o.storeyId, [...(out.byStorey.get(o.storeyId) ?? []), entity]);
-    const key = `${t.id}/fill-type`;
-    out.byType.set(key, { type: types.get(t.id) as Raw, els: [...(out.byType.get(key)?.els ?? []), entity] });
+    // Otvor bez výplně není okno ani dveře – není co zapsat.
+    if (!o?.fill) continue;
+    const fillTypeId = o.fill.typeId;
+    c.report.attempt('opening', id, () => {
+      const t = m.windowTypes[fillTypeId];
+      const wall = m.elements[o.hostId];
+      if (!t) return `typ okna / dveří ${fillTypeId} neexistuje`;
+      if (wall?.category !== 'wall') return `stěna ${o.hostId} neexistuje`;
+      if (!types.has(t.id)) types.set(t.id, writeType(c, t));
+      const head = [
+        str(derivedGlobalId(`${o.id}/fill`)),
+        null,
+        str(`${t.mark} ${t.name}`),
+        null,
+        str(t.name),
+        placement(c, op.placement, { x: 0, y: 0, z: 0 }),
+        body(c, m, o, wall, op.to),
+        str(t.mark),
+        o.height,
+        o.width,
+      ];
+      const entity =
+        t.kind === 'door'
+          ? c.w.add('IfcDoor', [...head, en('DOOR'), en(doorOperation(t)), null])
+          : c.w.add('IfcWindow', [...head, en('WINDOW'), en(partitioning(t)), null]);
+      c.w.add('IfcRelFillsElement', [
+        str(derivedGlobalId(`${o.id}/fills`)),
+        null,
+        null,
+        null,
+        op.entity,
+        entity,
+      ]);
+      c.w.add('IfcRelDefinesByProperties', [
+        str(derivedGlobalId(`${o.id}/fill-pset-rel`)),
+        null,
+        null,
+        null,
+        [entity],
+        pset(c, `${o.id}/fill`, t, o.status),
+      ]);
+      out.byStorey.set(o.storeyId, [...(out.byStorey.get(o.storeyId) ?? []), entity]);
+      const key = `${t.id}/fill-type`;
+      out.byType.set(key, {
+        type: types.get(t.id) as Raw,
+        els: [...(out.byType.get(key)?.els ?? []), entity],
+      });
+    });
   }
   return out;
 }

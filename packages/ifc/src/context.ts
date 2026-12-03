@@ -1,4 +1,5 @@
 // Společný základ souboru IFC: jednotky (mm), geometrický kontext a pomocníci pro body a umístění.
+import { ExportReport } from './report.ts';
 import { int, str, en, DERIVED, type Arg, type Raw, type StepWriter } from './step.ts';
 
 export interface IfcContext {
@@ -10,6 +11,8 @@ export interface IfcContext {
   readonly model: Raw;
   /** Počátek a osy, sdílené všemi umístěními bez natočení. */
   readonly origin: Raw;
+  /** Zpráva o exportu: zapsané a vynechané prvky (revize 48-1). */
+  readonly report: ExportReport;
 }
 
 export const point2 = (w: StepWriter, x: number, y: number): Raw => w.add('IfcCartesianPoint', [[x, y]]);
@@ -65,6 +68,7 @@ export function createContext(w: StepWriter): IfcContext {
     ]);
   return {
     w,
+    report: new ExportReport(),
     model,
     origin,
     units: units(w),

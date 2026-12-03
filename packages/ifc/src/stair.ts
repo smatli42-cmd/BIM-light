@@ -143,46 +143,48 @@ export function writeStairs(
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
   const types = new Map<Id, Raw>();
   const mats = new Map<Id, Raw>();
-  for (const s of stairs) {
-    const st = storeys.get(s.storeyId);
-    const g = stairGeometry(m, s);
-    if (!st || typeof g === 'string') continue;
-    const kind = STAIR_STRUCTURE_NAMES[g.type.structure];
-    const type =
-      types.get(s.typeId) ??
-      c.w.add('IfcStairType', [
-        str(derivedGlobalId(`${s.typeId}/stair-type`)),
+  for (const s of stairs)
+    c.report.attempt('stair', s.id, () => {
+      const st = storeys.get(s.storeyId);
+      if (!st) return `podlaží ${s.storeyId} neexistuje`;
+      const g = stairGeometry(m, s);
+      if (typeof g === 'string') return g;
+      const kind = STAIR_STRUCTURE_NAMES[g.type.structure];
+      const type =
+        types.get(s.typeId) ??
+        c.w.add('IfcStairType', [
+          str(derivedGlobalId(`${s.typeId}/stair-type`)),
+          null,
+          str(g.type.name),
+          null,
+          null,
+          null,
+          null,
+          str(g.type.mark),
+          str(kind),
+          en('NOTDEFINED'),
+        ]);
+      types.set(s.typeId, type);
+      const place = c.w.add('IfcLocalPlacement', [st.placement, c.origin]);
+      const e = c.w.add('IfcStair', [
+        str(modelGlobalId(s.id)),
         null,
         str(g.type.name),
         null,
-        null,
-        null,
+        str(kind),
+        place,
         null,
         str(g.type.mark),
-        str(kind),
-        en('NOTDEFINED'),
+        en(stairPredefined(g)),
       ]);
-    types.set(s.typeId, type);
-    const place = c.w.add('IfcLocalPlacement', [st.placement, c.origin]);
-    const e = c.w.add('IfcStair', [
-      str(modelGlobalId(s.id)),
-      null,
-      str(g.type.name),
-      null,
-      str(kind),
-      place,
-      null,
-      str(g.type.mark),
-      en(stairPredefined(g)),
-    ]);
-    const parts = [...groups(stairSolids(g, s.width))].map(([key, list]) =>
-      writePart(c, m, s, g, key, list, st, mats),
-    );
-    c.w.add('IfcRelAggregates', [str(derivedGlobalId(`${s.id}/parts`)), null, null, null, e, parts]);
-    writePset(c, s, g, e);
-    byId.set(s.id, e);
-    byStorey.set(s.storeyId, [...(byStorey.get(s.storeyId) ?? []), e]);
-    byType.set(s.typeId, { type, els: [...(byType.get(s.typeId)?.els ?? []), e] });
-  }
+      const parts = [...groups(stairSolids(g, s.width))].map(([key, list]) =>
+        writePart(c, m, s, g, key, list, st, mats),
+      );
+      c.w.add('IfcRelAggregates', [str(derivedGlobalId(`${s.id}/parts`)), null, null, null, e, parts]);
+      writePset(c, s, g, e);
+      byId.set(s.id, e);
+      byStorey.set(s.storeyId, [...(byStorey.get(s.storeyId) ?? []), e]);
+      byType.set(s.typeId, { type, els: [...(byType.get(s.typeId)?.els ?? []), e] });
+    });
   return { byStorey, byType, byId };
 }

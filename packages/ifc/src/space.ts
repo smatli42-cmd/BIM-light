@@ -86,29 +86,41 @@ export function writeSpaces(
   m: Model,
   storeys: ReadonlyMap<Id, { entity: Raw; placement: Raw }>,
 ): void {
-  const geo = allRoomGeometry(m);
+  let geo: ReturnType<typeof allRoomGeometry>;
+  try {
+    geo = allRoomGeometry(m);
+  } catch (e) {
+    // Obrysy místností se počítají společně ze všech stěn: když výpočet spadne, vynechají se všechny místnosti.
+    const reason = e instanceof Error ? e.message : String(e);
+    for (const r of Object.values(m.rooms)) c.report.skipped.push({ kind: 'room', id: r.id, reason });
+    return;
+  }
   const byStorey = new Map<Id, Raw[]>();
   for (const r of Object.values(m.rooms)) {
-    const st = storeys.get(r.storeyId);
-    const g = geo.get(r.id);
-    if (!st || !g || r.variant.kind !== 'main') continue;
-    // ObjectType = kategorie (funkce) místnosti.
-    const cat = m.roomCategories[r.categoryId ?? '']?.name;
-    const entity = c.w.add('IfcSpace', [
-      str(modelGlobalId(r.id)),
-      null,
-      str(r.number),
-      null,
-      cat ? str(cat) : null,
-      placement(c, st.placement, { x: 0, y: 0, z: 0 }),
-      body(c, g),
-      str(r.name),
-      en('ELEMENT'),
-      en('INTERNAL'),
-      null,
-    ]);
-    writeProps(c, r, g, entity);
-    byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
+    if (r.variant.kind !== 'main') continue;
+    c.report.attempt('room', r.id, () => {
+      const st = storeys.get(r.storeyId);
+      const g = geo.get(r.id);
+      if (!st) return `podlaží ${r.storeyId} neexistuje`;
+      if (!g) return 'obrys místnosti nejde určit';
+      // ObjectType = kategorie (funkce) místnosti.
+      const cat = m.roomCategories[r.categoryId ?? '']?.name;
+      const entity = c.w.add('IfcSpace', [
+        str(modelGlobalId(r.id)),
+        null,
+        str(r.number),
+        null,
+        cat ? str(cat) : null,
+        placement(c, st.placement, { x: 0, y: 0, z: 0 }),
+        body(c, g),
+        str(r.name),
+        en('ELEMENT'),
+        en('INTERNAL'),
+        null,
+      ]);
+      writeProps(c, r, g, entity);
+      byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
+    });
   }
   for (const [id, spaces] of byStorey) {
     const st = storeys.get(id);

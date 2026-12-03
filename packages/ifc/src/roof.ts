@@ -158,33 +158,42 @@ export function writeRoofs(
   const types = new Map<Id, RoofTypeRefs>();
   const byStorey = new Map<Id, Raw[]>();
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
-  for (const r of roofs) {
-    const st = storeys.get(r.storeyId);
-    const tt = m.roofTypes[r.typeId];
-    if (!st || !tt) continue;
-    if (!types.has(tt.id)) types.set(tt.id, writeRoofType(c, m, tt, mats));
-    const refs = types.get(tt.id) as RoofTypeRefs;
-    const place = placement(c, st.placement, { x: 0, y: 0, z: 0 });
-    const entity = c.w.add('IfcRoof', [
-      str(modelGlobalId(r.id)),
-      null,
-      str(tt.name),
-      null,
-      str(tt.name),
-      place,
-      null,
-      null,
-      en('NOTDEFINED'),
-    ]);
-    const planes = writePlanes(c, m, r, place, st.elevation, refs);
-    // Podbití přesahu (roof-overhang/soffit.ts) jako IfcCovering – část střechy.
-    const parts = [...planes, ...writeSoffits(c, m, r, place, st.elevation, mats)];
-    if (parts.length)
-      c.w.add('IfcRelAggregates', [str(derivedGlobalId(`${r.id}/planes`)), null, null, null, entity, parts]);
-    writePset(c, r, entity, tt.mark || tt.name);
-    byId.set(r.id, entity);
-    byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
-    byType.set(tt.id, { type: refs.type, els: [...(byType.get(tt.id)?.els ?? []), entity] });
-  }
+  for (const r of roofs)
+    c.report.attempt('roof', r.id, () => {
+      const st = storeys.get(r.storeyId);
+      const tt = m.roofTypes[r.typeId];
+      if (!st) return `podlaží ${r.storeyId} neexistuje`;
+      if (!tt) return `typ střechy ${r.typeId} neexistuje`;
+      if (!types.has(tt.id)) types.set(tt.id, writeRoofType(c, m, tt, mats));
+      const refs = types.get(tt.id) as RoofTypeRefs;
+      const place = placement(c, st.placement, { x: 0, y: 0, z: 0 });
+      const entity = c.w.add('IfcRoof', [
+        str(modelGlobalId(r.id)),
+        null,
+        str(tt.name),
+        null,
+        str(tt.name),
+        place,
+        null,
+        null,
+        en('NOTDEFINED'),
+      ]);
+      const planes = writePlanes(c, m, r, place, st.elevation, refs);
+      // Podbití přesahu (roof-overhang/soffit.ts) jako IfcCovering – část střechy.
+      const parts = [...planes, ...writeSoffits(c, m, r, place, st.elevation, mats)];
+      if (parts.length)
+        c.w.add('IfcRelAggregates', [
+          str(derivedGlobalId(`${r.id}/planes`)),
+          null,
+          null,
+          null,
+          entity,
+          parts,
+        ]);
+      writePset(c, r, entity, tt.mark || tt.name);
+      byId.set(r.id, entity);
+      byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
+      byType.set(tt.id, { type: refs.type, els: [...(byType.get(tt.id)?.els ?? []), entity] });
+    });
   return { byStorey, byType, byId };
 }

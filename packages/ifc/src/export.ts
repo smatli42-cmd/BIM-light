@@ -8,6 +8,8 @@ import {
   allRoofs,
   allSlabs,
   allWalls,
+  drawableModel,
+  SkipLog,
   withoutExcluded,
   type Id,
   type Model,
@@ -28,6 +30,7 @@ import { writeBeams } from './beam.ts';
 import { writeRailings } from './railing.ts';
 import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
+import type { IfcExportResult } from './report.ts';
 
 export const IFC_SCHEMA = 'IFC4';
 
@@ -54,15 +57,18 @@ function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
   const byStorey = new Map<Id, Raw[]>();
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
   const byId = new Map<Id, Raw>();
-  for (const wall of walls) {
-    const storey = spatial.storeys.get(wall.storeyId);
-    const type = types.get(wall.typeId);
-    if (!storey || !type) continue;
-    const entity = writeWall(c, m, wall, storey, type);
-    byId.set(wall.id, entity);
-    byStorey.set(wall.storeyId, [...(byStorey.get(wall.storeyId) ?? []), entity]);
-    byType.set(wall.typeId, { type: type.wallType, els: [...(byType.get(wall.typeId)?.els ?? []), entity] });
-  }
+  for (const wall of walls)
+    c.report.attempt('wall', wall.id, () => {
+      const storey = spatial.storeys.get(wall.storeyId);
+      const type = types.get(wall.typeId);
+      if (!storey) return `podlaží ${wall.storeyId} neexistuje`;
+      if (!type) return `typ stěny ${wall.typeId} neexistuje`;
+      const entity = writeWall(c, m, wall, storey, type);
+      byId.set(wall.id, entity);
+      byStorey.set(wall.storeyId, [...(byStorey.get(wall.storeyId) ?? []), entity]);
+      const els = [...(byType.get(wall.typeId)?.els ?? []), entity];
+      byType.set(wall.typeId, { type: type.wallType, els });
+    });
   return { byStorey, byType, byId };
 }
 
@@ -102,12 +108,22 @@ function connectRailings(c: IfcContext, m: Model, stairs: Map<Id, Raw>, railings
     }
 }
 
-/** Vytvoří obsah souboru IFC z modelu. */
-export function exportIfc(model: Model, opts: IfcExportOptions = {}): string {
-  // Prvky vyloučené z instancí skupin se neexportují (skupiny-rozbor 8).
-  const m = withoutExcluded(model);
+/** Vytvoří obsah souboru IFC z modelu (jen text; zprávu o vynechaných prvcích dá `exportIfcReport`). */
+export const exportIfc = (model: Model, opts: IfcExportOptions = {}): string =>
+  exportIfcReport(model, opts).text;
+
+/**
+ * Export se zprávou (revize 48-1): text souboru, počet zapsaných prvků a prvky, které se zapsat nepodařilo
+ * (chybí podlaží nebo typ, chyba geometrie). Vadný prvek export nezastaví.
+ */
+export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcExportResult {
+  // Prvky vyloučené z instancí skupin se neexportují (skupiny-rozbor 8). Stěny, které nejde spočítat (chybí
+  // typ, nečíslo v souřadnicích), se vyřadí předem – jinak by s sebou vzaly i sousedy (společné napojení).
+  const unusable = new SkipLog();
+  const m = drawableModel(withoutExcluded(model), unusable);
   const w = new StepWriter();
   const c = createContext(w);
+  for (const s of unusable.items) if (s.id) c.report.skipped.push({ ...s, id: s.id });
   const spatial = writeSpatial(c, m);
   const walls = writeWalls(c, m, spatial);
   const main = allSlabs(m).filter((s) => s.variant.kind === 'main');
@@ -141,18 +157,16 @@ export function exportIfc(model: Model, opts: IfcExportOptions = {}): string {
   writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, railings, stairs]);
   connectRailings(c, m, stairs.byId, railings.byId);
   writeSpaces(c, m, spatial.storeys);
-  const products = new Map<Id, Raw>([
-    ...walls.byId,
-    ...roofs.byId,
-    ...beams.byId,
-    ...railings.byId,
-    ...stairs.byId,
-  ]);
-  for (const [id, s] of slabs.byId) products.set(id, s.entity);
-  writeGroups(c, m, products);
-  return w.toText({
+  const products = [walls, roofs, beams, railings, stairs].flatMap((g) => [...g.byId]);
+  writeGroups(
+    c,
+    m,
+    new Map<Id, Raw>([...products, ...[...slabs.byId].map(([id, s]) => [id, s.entity] as const)]),
+  );
+  const text = w.toText({
     name: opts.fileName ?? `${m.project.name}.ifc`,
     stamp: opts.timestamp ?? '2000-01-01T00:00:00',
     schema: IFC_SCHEMA,
   });
+  return { text, written: c.report.written, skipped: c.report.skipped };
 }

@@ -98,35 +98,37 @@ export function writeRailings(
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
   const types = new Map<Id, Raw>();
   const mats = new Map<Id, Raw>();
-  for (const r of railings) {
-    const st = storeys.get(r.storeyId);
-    const g = railingGeometry(m, r);
-    if (!st || typeof g === 'string') continue;
-    const type = types.get(r.typeId) ?? writeType(c, m, r.typeId, mats);
-    types.set(r.typeId, type);
-    const local = (f: readonly { x: number; y: number; z: number }[]) =>
-      f.map((p) => ({ x: p.x, y: p.y, z: p.z - st.elevation }));
-    const breps = railingSolids(g.parts).map((x) => convexBrep(c, x.faces.map(local)));
-    const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), breps]);
-    const body = c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
-    const place = c.w.add('IfcLocalPlacement', [st.placement, c.origin]);
-    const name = g.type.name;
-    const e = c.w.add('IfcRailing', [
-      str(modelGlobalId(r.id)),
-      null,
-      str(name),
-      null,
-      str(name),
-      place,
-      body,
-      null,
-      en('GUARDRAIL'),
-    ]);
-    const round = isRoundRail(g.type.topRail.profile) ? g.type.topRail.width : null;
-    writePset(c, r, e, name, g.height, round);
-    byId.set(r.id, e);
-    byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), e]);
-    byType.set(r.typeId, { type, els: [...(byType.get(r.typeId)?.els ?? []), e] });
-  }
+  for (const r of railings)
+    c.report.attempt('railing', r.id, () => {
+      const st = storeys.get(r.storeyId);
+      if (!st) return `podlaží ${r.storeyId} neexistuje`;
+      const g = railingGeometry(m, r);
+      if (typeof g === 'string') return g;
+      const type = types.get(r.typeId) ?? writeType(c, m, r.typeId, mats);
+      types.set(r.typeId, type);
+      const local = (f: readonly { x: number; y: number; z: number }[]) =>
+        f.map((p) => ({ x: p.x, y: p.y, z: p.z - st.elevation }));
+      const breps = railingSolids(g.parts).map((x) => convexBrep(c, x.faces.map(local)));
+      const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), breps]);
+      const body = c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
+      const place = c.w.add('IfcLocalPlacement', [st.placement, c.origin]);
+      const name = g.type.name;
+      const e = c.w.add('IfcRailing', [
+        str(modelGlobalId(r.id)),
+        null,
+        str(name),
+        null,
+        str(name),
+        place,
+        body,
+        null,
+        en('GUARDRAIL'),
+      ]);
+      const round = isRoundRail(g.type.topRail.profile) ? g.type.topRail.width : null;
+      writePset(c, r, e, name, g.height, round);
+      byId.set(r.id, e);
+      byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), e]);
+      byType.set(r.typeId, { type, els: [...(byType.get(r.typeId)?.els ?? []), e] });
+    });
   return { byStorey, byType, byId };
 }

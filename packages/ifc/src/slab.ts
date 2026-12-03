@@ -177,19 +177,20 @@ export function writeSlabs(
   const byStorey = new Map<Id, Raw[]>();
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
   const byId = new Map<Id, SlabEntity>();
-  for (const s of slabs) {
-    const st = storeys.get(s.storeyId);
-    const tt = m.slabTypes[s.typeId];
-    if (!st || !tt) continue;
-    const key = `${tt.id}/${s.slabFunction}`;
-    if (!types.has(key)) types.set(key, writeSlabType(c, m, tt, s.slabFunction, mats));
-    const refs = types.get(key);
-    if (!refs) continue;
-    const written = writeSlab(c, m, s, st, refs);
-    const e = written.entity;
-    byId.set(s.id, written);
-    byStorey.set(s.storeyId, [...(byStorey.get(s.storeyId) ?? []), e]);
-    byType.set(key, { type: refs.type, els: [...(byType.get(key)?.els ?? []), e] });
-  }
+  for (const s of slabs)
+    c.report.attempt('slab', s.id, () => {
+      const st = storeys.get(s.storeyId);
+      const tt = m.slabTypes[s.typeId];
+      if (!st) return `podlaží ${s.storeyId} neexistuje`;
+      if (!tt) return `typ desky ${s.typeId} neexistuje`;
+      const key = `${tt.id}/${s.slabFunction}`;
+      if (!types.has(key)) types.set(key, writeSlabType(c, m, tt, s.slabFunction, mats));
+      const refs = types.get(key) as SlabTypeRefs;
+      const written = writeSlab(c, m, s, st, refs);
+      const e = written.entity;
+      byId.set(s.id, written);
+      byStorey.set(s.storeyId, [...(byStorey.get(s.storeyId) ?? []), e]);
+      byType.set(key, { type: refs.type, els: [...(byType.get(key)?.els ?? []), e] });
+    });
   return { byStorey, byType, byId };
 }

@@ -25,29 +25,34 @@ function body(c: IfcContext, o: SlabOpening, thickness: number): Raw {
 export function writeSlabOpenings(c: IfcContext, m: Model, slabs: ReadonlyMap<Id, SlabEntity>): void {
   for (const o of allSlabOpenings(m)) {
     if (o.variant.kind !== 'main') continue;
-    o.hostIds.forEach((hostId, i) => {
-      const host = slabs.get(hostId);
-      if (!host) return;
-      const key = `${o.id}/${hostId}`;
-      const entity = c.w.add('IfcOpeningElement', [
-        str(i === 0 ? modelGlobalId(o.id) : derivedGlobalId(key)),
-        null,
-        str('Otvor v desce'),
-        null,
-        null,
-        placement(c, host.placement, { x: 0, y: 0, z: 0 }),
-        body(c, o, host.thickness),
-        null,
-        en('OPENING'),
-      ]);
-      c.w.add('IfcRelVoidsElement', [
-        str(derivedGlobalId(`${key}/voids`)),
-        null,
-        null,
-        null,
-        host.entity,
-        entity,
-      ]);
+    // Otvor jen ve střeše (vikýř) nebo v desce, která se nezapsala: není do čeho ho vyříznout.
+    if (!o.hostIds.some((h) => slabs.has(h))) continue;
+    c.report.attempt('slabOpening', o.id, () => {
+      o.hostIds.forEach((hostId, i) => {
+        const host = slabs.get(hostId);
+        if (!host) return;
+        const key = `${o.id}/${hostId}`;
+        const entity = c.w.add('IfcOpeningElement', [
+          str(i === 0 ? modelGlobalId(o.id) : derivedGlobalId(key)),
+          null,
+          str('Otvor v desce'),
+          null,
+          null,
+          placement(c, host.placement, { x: 0, y: 0, z: 0 }),
+          body(c, o, host.thickness),
+          null,
+          en('OPENING'),
+        ]);
+        c.w.add('IfcRelVoidsElement', [
+          str(derivedGlobalId(`${key}/voids`)),
+          null,
+          null,
+          null,
+          host.entity,
+          entity,
+        ]);
+      });
+      return undefined;
     });
   }
 }

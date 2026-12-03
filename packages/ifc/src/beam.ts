@@ -185,32 +185,33 @@ export function writeBeams(
   const types = new Map<string, TypeRefs>();
   const byStorey = new Map<Id, Raw[]>();
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
-  for (const b of beams) {
-    const st = storeys.get(b.storeyId);
-    if (!st) continue;
-    const { ifcClass, predefined } = BEAM_IFC[b.role];
-    const key = `${b.typeId}/${ifcClass}/${predefined}`;
-    const refs = types.get(key) ?? writeType(c, m, b, mats);
-    types.set(key, refs);
-    const { place, body } = shape(c, m, b, st);
-    const name = beamSection(m, b).type?.name ?? 'Trám';
-    const e = c.w.add(ifcClass, [
-      str(modelGlobalId(b.id)),
-      null,
-      str(name),
-      null,
-      str(name),
-      place,
-      body,
-      null,
-      en(predefined),
-    ]);
-    const usage = c.w.add('IfcMaterialProfileSetUsage', [refs.profileSet, null, null]);
-    rel(c, b.id, [e], usage);
-    writePset(c, b, e, ifcClass, name);
-    byId.set(b.id, e);
-    byStorey.set(b.storeyId, [...(byStorey.get(b.storeyId) ?? []), e]);
-    byType.set(key, { type: refs.type, els: [...(byType.get(key)?.els ?? []), e] });
-  }
+  for (const b of beams)
+    c.report.attempt('beam', b.id, () => {
+      const st = storeys.get(b.storeyId);
+      if (!st) return `podlaží ${b.storeyId} neexistuje`;
+      const { ifcClass, predefined } = BEAM_IFC[b.role];
+      const key = `${b.typeId}/${ifcClass}/${predefined}`;
+      const refs = types.get(key) ?? writeType(c, m, b, mats);
+      types.set(key, refs);
+      const { place, body } = shape(c, m, b, st);
+      const name = beamSection(m, b).type?.name ?? 'Trám';
+      const e = c.w.add(ifcClass, [
+        str(modelGlobalId(b.id)),
+        null,
+        str(name),
+        null,
+        str(name),
+        place,
+        body,
+        null,
+        en(predefined),
+      ]);
+      const usage = c.w.add('IfcMaterialProfileSetUsage', [refs.profileSet, null, null]);
+      rel(c, b.id, [e], usage);
+      writePset(c, b, e, ifcClass, name);
+      byId.set(b.id, e);
+      byStorey.set(b.storeyId, [...(byStorey.get(b.storeyId) ?? []), e]);
+      byType.set(key, { type: refs.type, els: [...(byType.get(key)?.els ?? []), e] });
+    });
   return { byStorey, byType, byId };
 }

@@ -45,6 +45,7 @@ export * from './style/index.ts';
 export * from './view/index.ts';
 export * from './drawing/index.ts';
 export * from './draw-cache/index.ts';
+export * from './draw-guard/index.ts';
 export * from './memo/index.ts';
 export * from './drafting/index.ts';
 export * from './snap/index.ts';
