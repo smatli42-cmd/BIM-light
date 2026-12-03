@@ -71,3 +71,23 @@ test('revize 05-1: Nový projekt během cvičné lekce nejdřív vrátí původn
   await page.getByTestId('project-menu').click();
   await expect(page.getByTestId('recent-item')).toHaveCount(1);
 });
+
+test('revize 60-2: Zpět během cvičné lekce nesáhne na kroky projektu z doby před lekcí', async ({ page }) => {
+  await page.evaluate(() => {
+    const h = window.__bim!;
+    const path = { kind: 'line', start: { x: 0, y: 0 }, end: { x: 3000, y: 0 } };
+    h.run('wall.create', { storeyId: h.storeyId(), typeId: h.typeId('Zdivo 300'), path });
+  });
+  await expect(page.getByTestId('undo')).toBeEnabled();
+  await page.getByTestId('lessons-open').click();
+  await page.getByTestId('lesson-editing').click();
+  expect((await walls(page)).length).toBe(4);
+  await expect(page.getByTestId('undo')).toBeDisabled();
+  await page.keyboard.press('Control+z');
+  expect((await walls(page)).length).toBe(4);
+  await page.getByTestId('lesson-end').click();
+  // Projekt i jeho historie jsou zpět: stěna z doby před lekcí tu je a Zpět ji umí vrátit.
+  expect((await walls(page)).length).toBe(1);
+  await page.keyboard.press('Control+z');
+  expect((await walls(page)).length).toBe(0);
+});
