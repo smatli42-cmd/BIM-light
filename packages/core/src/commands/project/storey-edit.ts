@@ -7,7 +7,7 @@ import type { Model, Storey } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import { renameStorey, renumberStoreys } from '../../model/storey-names.ts';
 import { removeStorey } from '../../model/storey-stack.ts';
-import { allWalls } from '../../wall/queries.ts';
+import { storeyUse, withoutStoreyRefs } from '../../model/storey-use.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -65,45 +65,21 @@ export const storeyUpdate = defineCommand<{
   },
 });
 
-/** Prvky, které na podlaží leží nebo jsou k němu vázané vrškem (stěna přes více podlaží). */
-export function storeyDependents(model: Model, storeyId: Id): { elements: number; dimensions: number } {
-  const { stack, index } = storeyStack(model, storeyId);
-  const ids = new Set(stack.map((s) => s.id));
-  let elements = 0;
-  for (const w of allWalls(model)) {
-    if (w.storeyId === storeyId || w.height.baseStoreyId === storeyId) elements++;
-    else if (w.height.top.kind === 'storey' && ids.has(w.height.baseStoreyId)) {
-      const base = stack.findIndex((s) => s.id === w.height.baseStoreyId);
-      if (base < index && base + w.height.top.storeys >= index) elements++;
-    }
-  }
-  // Ostatní prvky na podlaží: desky, střechy, trámy…, místnosti a elektro (správa podlaží 2026-12-01).
-  elements += Object.values(model.elements).filter(
-    (e) => e.category !== 'wall' && e.storeyId === storeyId,
-  ).length;
-  elements += Object.values(model.rooms).filter((r) => r.storeyId === storeyId).length;
-  elements += Object.values(model.electroElements).filter((e) => e.storeyId === storeyId).length;
-  // Kóty a 2D kresba podlaží (anotace podlaží, základ 28).
-  const dimensions =
-    Object.values(model.dimensions).filter((d) => d.storeyId === storeyId).length +
-    Object.values(model.drafts).filter((d) => d.owner.kind === 'storey' && d.owner.storeyId === storeyId)
-      .length;
-  return { elements, dimensions };
-}
-
 export const storeyDelete = defineCommand<{ storeyId: Id }>({
   name: 'storey.delete',
   label: 'Smazat podlaží',
   description:
     'Smaže prázdné podlaží i s jeho pohledy; nad ±0,000 sjedou podlaží nad ním o jeho výšku dolů, pod ' +
-    '±0,000 vyjedou podlaží pod ním nahoru, automatické názvy (1.NP, 1.PP) se přečíslují. Leží-li na něm prvky nebo kóty (nebo jím prochází stěna ' +
-    'vázaná vrškem), příkaz se odmítne a řekne kolik jich je. Poslední podlaží smazat nejde.',
+    '±0,000 vyjedou podlaží pod ním nahoru, automatické názvy (1.NP, 1.PP) se přečíslují. Leží-li na něm ' +
+    'prvky (i schodiště, zábradlí, otvor v desce, skupina) nebo kóty a značky (nebo jím prochází stěna či ' +
+    'schodiště vázané vrškem), příkaz se odmítne a řekne kolik jich je. 3D pohledy a výkazy podlaží vypustí ' +
+    'ze svého výběru, výškové kóty na jeho úroveň zaniknou. Poslední podlaží smazat nejde.',
   group: 'Projekt',
   params: S.object({ storeyId: S.id }, ['storeyId']),
   run(model, p) {
     const s = storeyOf(model, p.storeyId);
     if (Object.keys(model.storeys).length <= 1) fail('invalid', 'Projekt musí mít aspoň jedno podlaží');
-    const dep = storeyDependents(model, s.id);
+    const dep = storeyUse(model, s.id);
     if (dep.elements + dep.dimensions > 0) {
       fail(
         'invalid',
@@ -113,7 +89,7 @@ export const storeyDelete = defineCommand<{ storeyId: Id }>({
     const views = Object.values(model.views)
       .filter((v) => v.storeyId === s.id)
       .map((v) => v.id);
-    const m = removeStorey({ ...model, views: omitIds(model.views, views) }, s);
+    const m = removeStorey(withoutStoreyRefs({ ...model, views: omitIds(model.views, views) }, s.id), s);
     return { model: renumberStoreys(m, s.buildingId) };
   },
 });

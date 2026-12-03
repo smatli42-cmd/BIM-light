@@ -2,7 +2,7 @@
 // Úroveň vůči ±0,000, nadmořská výška v Bpv z georeference, číslo (1, 2… / −1, −2…), automatický název.
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
-import { storeyDependents } from '../commands/project/storey-edit.ts';
+import { storeyUse } from '../model/storey-use.ts';
 import type { Id } from '../ids/index.ts';
 import { isAutoStoreyName, isUnderground, storeyNumbers } from '../model/storey-names.ts';
 import { storeysOf } from '../model/storeys.ts';
@@ -54,7 +54,7 @@ export function storeyRows(m: Model, buildingId?: Id): StoreyRow[] {
         elevation: s.elevation,
         height: s.height,
         elevationBpv: Math.round((bpv0 + s.elevation / 1000) * 1000) / 1000,
-        ...storeyDependents(m, s.id),
+        ...storeyUse(m, s.id),
         viewId: workingViewOf(m, s.id)?.id ?? null,
       }));
     });
