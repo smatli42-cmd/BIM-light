@@ -1,10 +1,11 @@
 // Vykreslení řezu / pohledu do plátna pracovního okna: kresba z jádra (drawSection) přes stejné vykreslení
 // primitiv jako půdorys, zvýraznění výběru a prvku pod kurzorem, překryv nástrojů (section-input.ts).
-import { drawSection, type Drawing, type Vec2 } from '@bim-light/core';
+import type { Drawing, Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOLS } from '../../interaction/tools/draft/draft-kinds.ts';
 import { AUX_LIGHT, SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
+import { sectionDrawing } from '../../render/drawings.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import { drawEdited } from '../../render/screen-layers.ts';
 import { editedIds } from '../../session/groups.ts';
@@ -66,7 +67,7 @@ export function sectionPainter(
   return () => {
     if (!s.model.sections[id]) return;
     // Náhled přesunu / kopie: kresba řezu z modelu po zkušebním příkazu.
-    const d = drawSection(c.input.transform.previewModel() ?? s.model, id);
+    const d = sectionDrawing(s, c.input.transform.previewModel() ?? s.model, id);
     if (!fitted) {
       fit(v, d);
       fitted = true;
@@ -81,7 +82,7 @@ export function sectionPainter(
     canvas.dataset['hatches'] = String(d.primitives.filter((p) => p.kind === 'hatch').length);
     // Převod mm výkresu → px plátna pro prohlížečové testy.
     canvas.dataset['view'] = JSON.stringify({ s: v.s, ox: v.ox, oy: v.oy });
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = globalThis.devicePixelRatio || 1;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.fillStyle = PAPER_BG[s.paper];
     ctx.fillRect(0, 0, v.width, v.height);

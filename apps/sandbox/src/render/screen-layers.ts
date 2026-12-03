@@ -2,7 +2,6 @@
 // (model v polotónu), odhalené skryté prvky (purpurově). Jen zobrazení, model se nemění.
 import {
   allWalls,
-  drawView,
   traceDrawing,
   traceStoreyOf,
   workingViewOf,
@@ -13,7 +12,7 @@ import type { Session } from '../session/session.ts';
 import { TRACE_LOOK } from '../session/screen.ts';
 import { drawDrawing, type RenderContext } from './primitives.ts';
 import { drawWallOutlines } from './overlay.ts';
-import { drawOptionsOf } from '../session/screen.ts';
+import { viewDrawing } from './drawings.ts';
 import { editedIds } from '../session/groups.ts';
 
 /** Režim Upravit skupinu: prvky mimo skupinu ztlumené (Revit Edit Group). */
@@ -41,7 +40,7 @@ export function drawTrace(r: RenderContext, s: Session, model: Model) {
     ? (workingViewOf(model, id) ?? Object.values(model.views).find((x) => x.storeyId === id))
     : null;
   if (!v) return;
-  const d = drawView(model, v.id, drawOptionsOf(s.screen));
+  const d = viewDrawing(s, model, v.id);
   drawDrawing(r, traceDrawing({ ...d, scale: s.view.scale }, TRACE_LOOK[s.screen.trace.intensity]));
 }
 

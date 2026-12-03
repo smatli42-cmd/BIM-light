@@ -4,7 +4,6 @@ import { drawFrameLocks } from './frame-locks.ts';
 import {
   dimensionFacts,
   drawDimension,
-  drawView,
   openingDimOptions,
   resolveGraphics,
   type Model,
@@ -19,13 +18,13 @@ import { drawGrid } from './grid.ts';
 import { PAPER_BG } from './paper.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from './primitives.ts';
 import { drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
-import { drawOptionsOf } from '../session/screen.ts';
+import { viewDrawing } from './drawings.ts';
 import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, FLASH, SELECT } from './overlay.ts';
 import { drawLock, drawTempDim } from './overlay-dims.ts';
 import { draftGripViews } from '../interaction/tools/select/draft-modes.ts';
 
 function drawModel(r: RenderContext, s: Session, model: Model, hidden: readonly string[]) {
-  const drawing = drawView(model, s.viewId, drawOptionsOf(s.screen));
+  const drawing = viewDrawing(s, model, s.viewId);
   const sel = new Set([...s.selection.dims, ...s.selection.levelDims, ...s.selection.drafts]);
   const flash = new Set(s.flashDims);
   const plain: Primitive[] = [];
@@ -114,5 +113,5 @@ export function renderPassive(ctx: CanvasRenderingContext2D, s: Session, index: 
     paper: s.paper,
     hairline: !s.screen.trueWeight,
   };
-  drawDrawing(r, drawView(s.model, view.id, drawOptionsOf(s.screen)));
+  drawDrawing(r, viewDrawing(s, s.model, view.id));
 }

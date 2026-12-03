@@ -3,7 +3,6 @@
 // uchopenou hranu; přichytí se k úrovním podlaží a hranám ostatních prvků (Alt vypne), číslo v trackeru jde
 // napsat (Enter), Esc zruší. Model mění jen příkaz element.setEdgeLevel (stejně jako AI), jedno Undo.
 import {
-  drawSection,
   edgeMeasure,
   roundTo,
   sectionGrips,
@@ -19,6 +18,7 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import { isNumberKey } from '../../session/ui-state.ts';
 import { AUX } from '../../render/overlay.ts';
+import { sectionDrawing } from '../../render/drawings.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -175,7 +175,7 @@ export class SectionGrips {
     if (this.ghost?.z === z && this.ghost.model === this.s.model) return this.ghost.prims;
     const m = this.s.editor.preview('element.setEdgeLevel', this.params());
     const prims = m
-      ? drawSection(m, this.sectionId).primitives.filter(
+      ? sectionDrawing(this.s, m, this.sectionId).primitives.filter(
           (p) => p.kind === 'line' && p.source.elementId === a.grip.elementId,
         )
       : [];
