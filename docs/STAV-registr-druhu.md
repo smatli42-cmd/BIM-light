@@ -1,8 +1,9 @@
-# Stav – registr druhů prvků (opravy z revize, kola 5a a 5b)
+# Stav – registr druhů prvků (opravy z revize, kola 5a, 5b a 5c)
 
 Zdroj: `docs/revize/99-souhrn.md`. Kolo 5a, hotovo 2026-12-03. Nálezy: 01-10, 06-4, 06-5, 06-1 (sjednocení
 seznamu), 07-4, 34-2, 41-2. K vyzkoušení: `?ukazka=registr-druhu`, nápověda Začínáme › Podlaží.
-Kolo 5b (výběr v rozhraní, 2026-12-03) je dole v oddílu „Kolo 5b“.
+Kolo 5b (výběr v rozhraní) a kolo 5c (rozhraní čte druhy z registru) jsou dole; úplně na konci je seznam
+ručních výčtů druhů, které po celém kole 5 zbyly.
 
 ## Co bylo špatně
 
@@ -81,9 +82,7 @@ Chybějící řádek v nich neprojde překladem.
 
 **Kolo 5b – výběr v rozhraní:** hotovo, viz oddíl „Kolo 5b“ dole.
 
-**Kolo 5c – info box, vrstvy, Skrýt / Izolovat (59-3, 63-1):** `session/temporary.ts` `selectedElements`
-(7 druhů – schodiště myší skrýt nejde, příkazem ano), názvy v `session/hidden.ts`, směrovač info boxu,
-`drawnSince`.
+**Kolo 5c – info box, vrstvy, Skrýt / Izolovat (59-3, 63-1):** hotovo, viz oddíl „Kolo 5c“ dole.
 
 **Jen poznámka (mimo kola 5):** 3D (`view3d/reveal.ts` – 55-3), IFC (57-2), editor typů (62-3, 48-2) mohou
 brát `itemOf` a `typePart`; 09-2 a 06-6 beze změny.
@@ -153,15 +152,95 @@ v popisu scény), nápověda Začínáme › Ovládání › Výběr rámečkem 
   mezi stěny).
 - **5b-8 Test háček** `__bim.selection()` má navíc `kinds` = celý výběr po klíčích.
 
-### Zbývá (kolo 5c a později)
+### Zbývá po kole 5b
 
-- **5c:** `session/temporary.ts` `selectedElements` (Skrýt / Izolovat myší), názvy v `session/hidden.ts`,
-  směrovač info boxu (`ui/layout/InfoBox.tsx`, `InfoContent.tsx` – čtou druhy výběru ručně), vrstvy (63-1),
-  `drawnSince` v `session/groups.ts`.
-- **Elektro v rozhraní** (5b-3) a **značky pohledů** (5b-4): až budou mít zvýraznění a klik, stačí je vyjmout
-  z `NOT_PICKED` / filtru v `box-pick.ts`.
-- Ruční výčty mimo výběr samotný: zvýraznění obrysem (`render/renderer.ts` `outlined`, `overlay.ts`
-  `outlinesOf` – schodiště a zábradlí obrys nemají), 3D (`view3d/state.ts`), `UNGROUPED` v `session/groups.ts`
-  (řezy a 2D kresba členem skupiny být nemohou).
-- Filtr výběru má dál jen pět přepínačů (`FILTERED` v jádře); střecha se klikem řídí přepínačem Desky,
-  rámečkem se vybírá vždy.
+Body převzalo kolo 5c (níže); co zbylo po celém kole 5, je v posledním oddílu.
+
+## Kolo 5c – rozhraní čte druhy z registru (2026-12-03)
+
+Nálezy 04-3 (Skrýt / Izolovat, `drawnSince`), 59-3 a 63-1. K vyzkoušení: `?ukazka=registr-druhu` (body 6–9
+v popisu scény), nápověda Začínáme › Ovládání › Skrýt a izolovat výběr, vrstvy označených.
+
+**Co bylo špatně:** Skrýt / Izolovat myší znalo 7 druhů (schodiště, zábradlí a 2D kresbu šlo skrýt jen
+příkazem); schodiště nakreslené v režimu Upravit skupinu se členem nestalo; „Skrýt vrstvy označených“
+odpovědělo s vybranou deskou „Nejdřív vyber prvky.“; info box měl řetěz ručních podmínek; schodiště a zábradlí
+vybrané rámečkem nebyly na plátně vidět jako vybrané.
+
+**Co je teď:**
+
+- **A – Skrýt / Izolovat** (`session/temporary.ts`, `session/hidden.ts`): klávesa, tlačítko i nabídka pošlou
+  jádru celý výběr (`selection.ids()`); co skrýt nejde, vyřadí a vysvětlí jádro (`hideableIds`, sloupec
+  `viewHide`). Výsledek myší = výsledek `view.hideTemporary / isolateTemporary / hideElements`. Seznam „Odkrýt“
+  pojmenuje prvky přes `kindName`.
+- **B – nakreslené v úpravách skupiny:** `drawnSince` je v jádře (`group/drawn.ts`) a bere druhy se sloupcem
+  `groupMember`; `UNGROUPED_KEYS` tamtéž odvozuje klíče mimo skupiny z registru.
+- **C – info box:** tabulka `INFO_ROWS` (`ui/infobox/selection-panels.tsx`) „klíč výběru → panel a nadpis“,
+  typovaná `Record<PickKey, …>` – chybějící řádek neprojde překladem. Pořadí řádků = pořadí panelů;
+  `InfoContent.tsx` a `InfoBox.tsx` už druhy nevyjmenovávají. Panely samotné se neměnily.
+- **D – vrstvy označených** (`ui/bottom/layer-actions.ts`): vrstvu každého vybraného prvku dá jádro
+  (`layerIdOf` ve `view/item-layer.ts`: kategorie druhu → vrstva, u anotace její skupina anotací). Stejnou
+  funkci čte karta prvku (`element.info`).
+- **E – zvýraznění výběru:** ověřeno – střecha obrys měla, schodiště a zábradlí ne (po kliku jen úchopy, po
+  rámečku nic). Doplněno tabulkou `OUTLINES` „druh → obrys“ (`render/outlines.ts`); klíče zvýrazňované obrysem
+  (`OUTLINED_KEYS`) jsou druhy z registru, které nejsou anotace.
+
+**Testy:** jádro `group/drawn.test.ts` (4), `view/item-layer.test.ts` (2), `view/hidden-kinds.test.ts` (+1), krok
+ve scénáři `ai/scenario-registr-druhu.test.ts` (+1); sandbox `session/temporary.test.ts` (4),
+`session/groups.test.ts` (3), `ui/bottom/layer-actions.test.ts` (4), `ui/infobox/selection-panels.test.ts` (4),
+`render/outlines.test.ts` (2); e2e `registr-rozhrani.spec.ts` (4).
+
+### Rozhodl Code v kole 5c (k potvrzení)
+
+- **5c-1 Skrýt / Izolovat bere celý výběr.** Nově jde myší skrýt i kótu, výškovou kótu půdorysu, značku řezu
+  a 2D kresbu (jádro to umělo od 5a). Ve smíšeném výběru se skryje, co jde, zbytek se vynechá.
+- **5c-2 Hláška pro anotace okna řezu:** „Výšková kóta je anotace okna řezu – ta skrýt nejde (kresba řezu ji
+  vynechat neumí)“. Dřív by dostala větu o členech a dílech, která platí jen pro skupinu, krov a vikýř.
+- **5c-3 Seznam Odkrýt** (lišta 3D) jmenuje podle registru: „Schodiště 1“, „Otvor v desce 1“; smazaný prvek
+  je „Smazaný prvek 1“ (dřív obojí „Otvor“).
+- **5c-4 Do skupiny se po Hotovo přidá vše, co má `groupMember`** – nově schodiště, skupina vytvořená nebo
+  zkopírovaná během úprav (vnoří se celá, jako Revit) a anotace okna řezu nakreslené během úprav. **Zábradlí
+  ne** (odchylka od zadání): podle registru a příkazu `group.create` členem být nemůže – zábradlí na schodišti
+  jde se schodištěm samo, volné zábradlí zůstane mimo skupinu. Otvor ve stropě vyříznutý schodištěm se už
+  nepřidá jako samostatný člen (dřív ano, schodiště samo ne). Otvor ve stěně jde dál se stěnou (jediná ruční
+  výjimka, stejná jako v `groupOf`).
+- **5c-5 Klíče mimo skupiny z registru:** skupina druh „nezná“, když nemá `groupMember` a nehostí ho žádný
+  druh, který členem je (sloupec `hosts`: schodiště → zábradlí). Výsledek je stejný jako ruční seznam (značka
+  řezu, 2D kresba). Je to první služba, která čte sloupec `hosts` (otevřený bod 1 z 5a).
+- **5c-6 Info box:** elektro má řádek bez panelu (rozhraní ho nevybírá, 5b-3). Panel vikýře je u řádku
+  střechy; skupina a „Zobrazení v okně“ jsou mimo tabulku (nejsou druh výběru). 2D kresba se dřív do nadpisu
+  nepočítala (jen čára → „nic nevybráno“, stěna + čára → „Stěna“); teď „2D kresba“ a „Výběr“.
+- **5c-7 Obrys vybraného schodiště = nášlapy a podesty, zábradlí = osa madla** (stejná geometrie jako klik
+  a rámeček, `stairPlanLoops` v jádře). Stejnou tabulku čte i předzvýraznění pod kurzorem.
+- **5c-8 Schodiště a zábradlí leží na jedné vrstvě**, takže „Skrýt vrstvy označených“ s vybraným schodištěm
+  skryje i zábradlí (vlastnost výchozích vrstev, ne rozhraní).
+
+## Kolo 5 celé – co zbylo
+
+Ruční výčty druhů prvků, které bod 5 TOP 5 nepokryl (vzorec 1 revize). Typované tabulky s testem úplnosti
+(`BOX_PICKERS`, `FACTS`, `FOUND`, `INFO_ROWS`, `OUTLINES`) mezi ně nepočítám – nový druh v nich vynutí překlad
+nebo test.
+
+**Jádro**
+
+- `commands/edit/delete.ts` – pořadí a kaskády mazání po druzích (otevřený bod 2).
+- `commands/group/create.ts` `storeyOf` a `group/content.ts` `recordOf` – řetěz částí modelu místo `itemOf`
+  / `itemStorey`; `group/members.ts` `groupOf` (otvor patří skupině své stěny) a stejná výjimka v `drawn.ts`.
+- `selection/box.ts` `FILTERED` – pět přepínačů filtru výběru (střecha, schodiště, zábradlí bez přepínače).
+- `model/storey-stack.ts`, `commands/project/storey-duplicate.ts` – `rebindTops` / `keepTops` neberou
+  `heightBound` (01-12, 06-2, 06-3).
+- Přichytávání schodiště a zábradlí mimo sloupec `snaps` (otevřený bod 5); převod kót při sloučení stěn (09-2),
+  06-6; IFC export (57-2). Nečtené sloupce `movable`, `offsettable`, `lockable`, `lengthDimension`,
+  `angularDimension`, `deletable` (otevřený bod 1; `hosts` už čte 5c-5).
+- Anotace okna řezu mají `viewHide: 'never'` (otevřený bod 3).
+
+**Sandbox**
+
+- Klik a tažení nástrojem Výběr: `interaction/tools/select/` (`select-tool.ts`, `plan-under.ts`,
+  `slab-modes.ts` – tabulka operací desky / otvoru / střechy / schodiště / zábradlí, `beam-modes.ts`,
+  `room-modes.ts`) a úchopy v `interaction/hits.ts` – pořadí „co je pod kurzorem“ je ruční.
+- `session/selection.ts` – pohodlné čtení (`walls`, `stairs`, `singleRoof`…) a `NOT_PICKED` (elektro, 5b-3);
+  filtr značek pohledů v `box-pick.ts` (5b-4); test háček `__bim.selection()`.
+- `render/renderer.ts` `drawModel` – anotace zvýrazněné barvou své kresby (kóty, výškové kóty, 2D kresba)
+  jsou vyjmenované ručně.
+- `ui/dormer/DormerInfo.tsx` (díly vikýře: stěna, střecha, otvor) a `ui/section/section-grips.ts`.
+- 3D (`view3d/state.ts`, `reveal.ts` – 55-3), editor typů (62-3, 48-2), nástroje kreslení `CREATE_TOOLS`.
