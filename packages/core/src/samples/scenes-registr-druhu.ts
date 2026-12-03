@@ -43,6 +43,16 @@ export const KIND_REGISTRY_SCENE: Sample = {
       shape: { kind: 'line', a: vec(5000, 5200), b: vec(8000, 5200) },
     });
     c.run('planLevelDim.create', { storeyId: c.storeyId, point: vec(6500, 3500) });
+    // Stříška vedle domu (kolo 5b): střecha, kterou jde vybrat rámečkem.
+    c.run('roof.create', {
+      storeyId: c.storeyId,
+      typeId: Object.values(c.model.roofTypes)[0]?.id,
+      rect: { a: vec(10500, 1000), b: vec(13500, 4000) },
+      shape: 'gable',
+      slope: 25,
+      overhang: 0,
+      refOffset: 2400,
+    });
     c.run('dimension.create', { kind: 'length', ref: { wallId: south, face: 'ref' }, viewId: c.viewId });
     electroView(c);
     c.run('storey.duplicate', { storeyId: c.storeyId, name: '2.NP' });
