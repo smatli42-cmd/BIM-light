@@ -1,10 +1,9 @@
 // Obsah info boxu podle situace (koncepce rozhraní, část 2 D): příkaz nad výběrem → jeho volby;
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
-import { NewDormerInfo, SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
-import { NewStairInfo, SelectedStairInfo } from '../stair/StairInfo.tsx';
-import { NewRailingInfo, SelectedRailingInfo } from '../railing/RailingInfo.tsx';
-import { findSlab, findWall, type Slab, type Wall } from '@bim-light/core';
+import { NewDormerInfo } from '../dormer/DormerInfo.tsx';
+import { NewStairInfo } from '../stair/StairInfo.tsx';
+import { NewRailingInfo } from '../railing/RailingInfo.tsx';
 import { WALL_TOOLS } from '../../interaction/tools/wall-method.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
@@ -13,62 +12,32 @@ import { NewWindowInfo } from './WindowNewInfo.tsx';
 import { CommandOptions, DimensionOptions, SelectOptions } from './ToolOptions.tsx';
 import { TagAllSection } from './WallTags.tsx';
 import { ModelCheckSection } from './ModelCheck.tsx';
-import { NewWallInfo, SelectedWallsInfo } from './WallInfo.tsx';
-import { NewSlabInfo, SelectedSlabsInfo } from './SlabInfo.tsx';
-import { SelectedSlabOpenings } from './SlabOpeningInfo.tsx';
-import { SelectedRoofsInfo } from './RoofInfo.tsx';
+import { NewWallInfo } from './WallInfo.tsx';
+import { NewSlabInfo } from './SlabInfo.tsx';
 import { NewRoofInfo } from './RoofNewInfo.tsx';
-import { SelectedBeamsInfo } from './BeamInfo.tsx';
 import { NewBeamInfo } from './BeamNewInfo.tsx';
 import { JoinInfo } from './JoinInfo.tsx';
-import { NewRoomPanel, SelectedRoomsInfo } from './RoomInfo.tsx';
-import { NewSectionInfo, SelectedSectionsInfo } from './SectionInfo.tsx';
-import { NewLevelDimInfo, SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
-import { NewCompositionTagInfo, SelectedCompositionTagsInfo } from './CompositionTagInfo.tsx';
+import { NewRoomPanel } from './RoomInfo.tsx';
+import { NewSectionInfo } from './SectionInfo.tsx';
+import { NewLevelDimInfo } from './LevelDimInfo.tsx';
+import { NewCompositionTagInfo } from './CompositionTagInfo.tsx';
 import { TempSection } from './TempSection.tsx';
 import { SelectedGroupsInfo } from './GroupInfo.tsx';
-import { DraftSelection, NewDraftInfo } from './DraftInfo.tsx';
+import { SELECTION_PANELS } from './selection-panels.tsx';
+import { NewDraftInfo } from './DraftInfo.tsx';
 import { DRAFT_TOOLS, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
-import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 
 const COMMANDS: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'align', 'trim', 'split'];
 
+/** Vlastnosti výběru: skupina, panely druhů podle tabulky (selection-panels.tsx), zobrazení v okně. */
 function Selection({ s }: { s: Session }) {
-  const walls = s.selection.walls.map((id) => findWall(s.model, id)).filter((w): w is Wall => !!w);
-  const slabs = s.selection.slabs.map((id) => findSlab(s.model, id)).filter((x): x is Slab => !!x);
-  const dims = s.selection.dims.length;
-  const stairs = s.selection.stairs.flatMap((id) => s.model.stairs[id] ?? []);
-  const railings = s.selection.railings.flatMap((id) => s.model.railings[id] ?? []);
   return (
     <>
       <SelectedGroupsInfo s={s} />
-      {walls.length > 0 && <SelectedWallsInfo key={walls.map((w) => w.id).join()} s={s} walls={walls} />}
-      <OpeningPanel s={s} />
-      <SelectedSlabOpenings s={s} />
-      <SelectedRoomsInfo s={s} />
-      <SelectedSectionsInfo s={s} />
-      <SelectedLevelDimsInfo s={s} />
-      <SelectedCompositionTagsInfo s={s} />
-      <SelectedDormerInfo s={s} />
-      <SelectedRoofsInfo s={s} />
-      <SelectedBeamsInfo s={s} />
-      {stairs.length > 0 && <SelectedStairInfo key={stairs.map((x) => x.id).join()} s={s} stairs={stairs} />}
-      {railings.length > 0 && (
-        <SelectedRailingInfo key={railings.map((x) => x.id).join()} s={s} railings={railings} />
-      )}
-      <DraftSelection s={s} />
-      {slabs.length > 0 && <SelectedSlabsInfo key={slabs.map((x) => x.id).join()} s={s} slabs={slabs} />}
-      {dims > 0 && (
-        <section>
-          <h2 data-testid="sel-dims">Vybrané kóty ({dims})</h2>
-          <button onClick={() => s.run('selection.delete', { dimensionIds: s.selection.dims })}>
-            Smazat <kbd>Del</kbd>
-          </button>
-          <button data-testid="sel-dims-settings" onClick={() => openDimensionSettings(s)}>
-            Nastavení kót…
-          </button>
-        </section>
-      )}
+      {/* Seznam je pevný (pořadí řádků tabulky), klíčem je proto pořadí. */}
+      {SELECTION_PANELS.map((Panel, i) => (
+        <Panel key={i} s={s} />
+      ))}
       <TempSection s={s} />
     </>
   );
