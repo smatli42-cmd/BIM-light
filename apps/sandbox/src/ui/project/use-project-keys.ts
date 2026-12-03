@@ -27,7 +27,7 @@ export function useProjectKeys(s: Session) {
       document.title = `${isDirty(s) ? '* ' : ''}${projectTitle(s)} – BIM-light`;
     };
     title();
-    const off = s.subscribe(title);
+    const off = s.subscribe((kind) => kind === 'state' && title());
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('beforeunload', onUnload);
     document.addEventListener('visibilitychange', onHide);

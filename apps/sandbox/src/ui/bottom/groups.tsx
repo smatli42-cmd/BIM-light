@@ -5,6 +5,7 @@ import type { Session } from '../../session/session.ts';
 import type { ScreenOptions } from '../../session/screen.ts';
 import { saveTrace } from '../../session/screen-stored.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import { useCursor } from '../use-session.ts';
 import { BarMenu } from './BarMenu.tsx';
 import { comboLabel, hideSelectedLayers, invertLayers, lastIsLayerChange } from './layer-actions.ts';
 
@@ -23,6 +24,8 @@ function zoomBy(s: Session, k: number) {
 }
 
 export function ZoomGroup({ s }: { s: Session }) {
+  // Procento přiblížení se mění kolečkem myši (oznámení „kurzor“, revize 58-1).
+  useCursor(s);
   const sections = [
     {
       items: [

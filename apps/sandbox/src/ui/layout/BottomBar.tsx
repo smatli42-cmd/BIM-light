@@ -12,7 +12,7 @@ import { PhaseMenu, StructureMenu } from '../bottom/phase.tsx';
 import { MoreMenu, type MoreRow } from '../bottom/MoreMenu.tsx';
 import { useOverflow } from '../bottom/overflow.ts';
 import { PensDialog } from '../bottom/PensDialog.tsx';
-import { useSession } from '../use-session.ts';
+import { useCursor, useSession } from '../use-session.ts';
 import { cycleStatus } from '../../session/pick-cycle.ts';
 import { view3dToggles } from '../../view3d/BottomGroup.tsx';
 import { AnnotationGroup, CutPlane, HatchScale } from '../ViewControls.tsx';
@@ -43,15 +43,33 @@ function menuRows(s: Session): MoreRow[] {
   ];
 }
 
+/**
+ * Nápověda nástroje a souřadnice kurzoru: jediná část lišty, která se překresluje při pohybu myši
+ * (revize 58-1); zbytek lišty jen při změně stavu.
+ */
+function Status({ s }: { s: Session }) {
+  useCursor(s);
+  const w = s.cursor.world;
+  // Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje.
+  const hint = cycleStatus(s) ?? s.tool.hint();
+  return (
+    <>
+      <span class="hint" data-testid="hint" data-flex title={hint}>
+        {hint}
+      </span>
+      <span class="muted status-info" data-fixed>
+        X {Math.round(w.x)} Y {Math.round(w.y)} · výběr {s.selection.walls.length}
+      </span>
+    </>
+  );
+}
+
 export function BottomBar({ s }: { s: Session }) {
   useSession(s);
   const bar = useRef<HTMLElement>(null);
   const [pens, setPens] = useState(false);
   const { hidden, measure } = useOverflow(bar, PRIORITY);
   const entries = barEntries(s);
-  const w = s.cursor.world;
-  // Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje.
-  const hint = cycleStatus(s) ?? s.tool.hint();
   return (
     <footer class="bottombar" data-testid="bottombar" ref={bar}>
       {entries
@@ -68,12 +86,7 @@ export function BottomBar({ s }: { s: Session }) {
           overflow={entries.filter((e) => hidden.includes(e.id))}
         />
       </span>
-      <span class="hint" data-testid="hint" data-flex title={hint}>
-        {hint}
-      </span>
-      <span class="muted status-info" data-fixed>
-        X {Math.round(w.x)} Y {Math.round(w.y)} · výběr {s.selection.walls.length}
-      </span>
+      <Status s={s} />
       {pens && <PensDialog s={s} onClose={() => setPens(false)} />}
     </footer>
   );

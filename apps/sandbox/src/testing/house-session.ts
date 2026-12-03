@@ -1,9 +1,9 @@
 // Ukázkový dům v sezení s „plátny“ bez prohlížeče: stejné překreslování jako DrawingCanvas a SectionCanvas
-// (každá změna sezení = vykreslení), jen bez čekání na snímek obrazovky. Pro testy překreslování.
+// (render/window-paint.ts), jen bez čekání na snímek obrazovky. Pro testy překreslování.
 import { buildSample, findSample, sequentialIds, type Id, type Model } from '@bim-light/core';
 import { Viewport } from '../canvas/viewport.ts';
 import { Controller, type RawPointer } from '../interaction/controller.ts';
-import { render, renderPassive } from '../render/renderer.ts';
+import { planNeedsPaint, planPainter, sectionNeedsPaint } from '../render/window-paint.ts';
 import { Session } from '../session/session.ts';
 import { SectionInput } from '../ui/section/section-input.ts';
 import { sectionPainter } from '../ui/section/section-paint.ts';
@@ -28,15 +28,19 @@ export const at = (x: number, y: number): RawPointer => ({
   alt: false,
 });
 
-/** Plátno půdorysu okna `index`: překreslí se při každé změně sezení (aktivní okno celé, jinak jen kresba). */
+/**
+ * Plátno půdorysu okna `index`: překresluje se stejně jako DrawingCanvas (aktivní okno při každé změně,
+ * neaktivní jen při změně toho, co do něj vstupuje); `paint(true)` = vynucené vykreslení (změna velikosti).
+ */
 export function attachPlan(s: Session, index = 0) {
   const ctx = fakeCtx();
-  const paint = () => (s.active === index ? render(ctx, s) : renderPassive(ctx, s, index));
-  paint();
-  return { ctx, paint, controller: new Controller(s), off: s.subscribe(paint) };
+  const paint = planPainter(ctx, s, index);
+  paint(true);
+  const off = s.subscribe((kind) => planNeedsPaint(s, index, kind) && paint());
+  return { ctx, paint, controller: new Controller(s), off };
 }
 
-/** Plátno řezu: překreslí se při každé změně sezení; `input` je jeho obsluha myši. */
+/** Plátno řezu: překreslí se při změně stavu sezení (ne při pohybu kurzoru); `input` je jeho obsluha myši. */
 export function attachSection(s: Session, sectionId: Id, index = 1) {
   const ctx = fakeCtx();
   const canvas = fakeCanvas();
@@ -44,7 +48,7 @@ export function attachSection(s: Session, sectionId: Id, index = 1) {
   const input = new SectionInput(s, sectionId, v);
   const paint = sectionPainter({ canvas, s, v, input, index, onCard: () => undefined }, ctx, sectionId);
   paint();
-  return { ctx, canvas, v, input, paint, off: s.subscribe(paint) };
+  return { ctx, canvas, v, input, paint, off: s.subscribe((kind) => sectionNeedsPaint(kind) && paint()) };
 }
 
 /** První svislý řez ukázkového domu. */

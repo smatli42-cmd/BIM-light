@@ -11,6 +11,7 @@ import { cardTimer, type CardState } from './section-card.ts';
 import type { SectionTracker } from './section-grips.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { sectionPainter, type SectionPaintCtx } from './section-paint.ts';
+import { sectionNeedsPaint } from '../../render/window-paint.ts';
 
 /** Poloha myši v px plátna. */
 function offset(canvas: HTMLCanvasElement, e: MouseEvent) {
@@ -107,7 +108,8 @@ function attach(
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  const off = s.subscribe(schedule);
+  // Pohyb kurzoru a výřez půdorysu se okna řezu netýkají (revize 58-1).
+  const off = s.subscribe((kind) => sectionNeedsPaint(kind) && schedule());
   const offFont = onDrawingFontLoaded(schedule);
   const offEvents = events({ canvas, s, v, input, schedule, index, onCard, onTracker });
   return () => {

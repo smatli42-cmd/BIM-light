@@ -25,6 +25,7 @@ import type { Clipboard } from '../interaction/clipboard.ts';
 import { createTool } from '../interaction/tools/index.ts';
 import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
+import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
 import { Selection } from './selection.ts';
 import { SnapCache } from './snap-cache.ts';
 import { keepNewTypes, newSlabDefaults, type SlabDefaults } from './slab-defaults.ts';
@@ -101,7 +102,7 @@ export class Session {
   paper: Paper;
   uiSize: UiSize;
   private toastSeq = 0;
-  private readonly listeners = new Set<() => void>();
+  readonly changes = new ChangeHub();
   private readonly snapCache = new SnapCache();
 
   constructor(model?: Model) {
@@ -172,14 +173,13 @@ export class Session {
     this.changed();
   }
 
-  subscribe(fn: () => void): () => void {
-    this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
+  subscribe(fn: ChangeListener): () => void {
+    return this.changes.subscribe(fn);
   }
 
-  /** Překreslit výkres i ovládání. */
-  changed() {
-    for (const fn of this.listeners) fn();
+  /** Překreslit výkres i ovládání; 'cursor' = pohnul se jen kurzor nebo výřez (session/notify.ts). */
+  changed(kind: ChangeKind = 'state') {
+    this.changes.emit(kind);
   }
 
   /** Spustí příkaz jádra; chybu ukáže hláškou a zvýrazní kóty, které brání (katalog kreslení 4). */

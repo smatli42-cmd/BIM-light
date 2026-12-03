@@ -2,6 +2,7 @@
 // události, takže jde testovat i mimo prohlížeč.
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { cursorOnly } from './cursor-only.ts';
 import { joinMarkerAt, toggleJoin } from './join-markers.ts';
 import { handleKey } from './keyboard.ts';
 import type { KeyInfo, PointerInfo } from './types.ts';
@@ -62,13 +63,13 @@ export class Controller {
     if (this.pan) {
       this.s.viewport.pan(r.x - this.pan.x, r.y - this.pan.y);
       this.pan = { x: r.x, y: r.y };
-      this.s.changed();
+      this.s.changed('cursor');
       return;
     }
     const p = this.info(r);
     this.track(p);
-    this.s.tool.move(p);
-    this.s.changed();
+    // Nástroj změnil jen svůj náhled = oznámení „kurzor“ (panely a ostatní okna se nepřekreslí; revize 58-1).
+    this.s.changed(cursorOnly(this.s, () => this.s.tool.move(p)) ? 'cursor' : 'state');
   }
 
   up(r: RawPointer) {
@@ -93,7 +94,7 @@ export class Controller {
 
   wheel(x: number, y: number, deltaY: number) {
     this.s.viewport.zoomAt({ x, y }, Math.exp(-deltaY * 0.0015));
-    this.s.changed();
+    this.s.changed('cursor');
   }
 
   /** Vrací true, když klávesu zpracoval. */

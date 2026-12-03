@@ -7,7 +7,7 @@ import { HoverCard } from './HoverCard.tsx';
 import { useKeepInside } from './keep-inside.ts';
 import { PetPalette } from './PetPalette.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
-import { useSession } from './use-session.ts';
+import { useCursor } from './use-session.ts';
 
 function ValueEditor({ s }: { s: Session }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -87,7 +87,8 @@ function Tracker({ s }: { s: Session }) {
 }
 
 export function CanvasOverlays({ session }: { session: Session }) {
-  useSession(session);
+  // Tracker, karta prvku a palety se kreslí u kurzoru a v souřadnicích výřezu (revize 58-1).
+  useCursor(session);
   const s = session;
   return (
     <>

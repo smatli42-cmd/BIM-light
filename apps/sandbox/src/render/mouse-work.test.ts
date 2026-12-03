@@ -54,7 +54,7 @@ describe('revize 3b: pohyb myši bez změny modelu nic nepočítá znovu', SLOW,
   });
 
   // Před opravou: každý pohyb myši vykreslil obě neaktivní okna a oznámil změnu všem panelům.
-  it.fails('revize 58-1: pohyb myši nevykreslí neaktivní okno ani okno řezu a neoznámí změnu panelům', () => {
+  it('revize 58-1: pohyb myši nevykreslí neaktivní okno ani okno řezu a neoznámí změnu panelům', () => {
     const s = houseSession();
     setLayout(s, 2);
     const plan = attachPlan(s, 0);

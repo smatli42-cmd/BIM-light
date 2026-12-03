@@ -49,7 +49,8 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
     for (let i = 0; i < MOVES; i++) plan.controller.move(at(100 + i * 5, 200 + i * 3));
     expect(drawStats(s).view - before.view).toBe(0);
     expect(drawStats(s).section - before.section).toBe(0);
-    expect(drawStats(s).hits - before.hits).toBe(2 * MOVES);
+    // Hotovou kresbu si při pohybu myši bere jen aktivní okno; okno řezu se nepřekresluje (revize 58-1).
+    expect(drawStats(s).hits - before.hits).toBe(MOVES);
   });
 
   it('revize 45-2: 100× hotová kresba půdorysu a řezu do 200 ms (sestavení z modelu trvalo 7,8 s)', () => {
