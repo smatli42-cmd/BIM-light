@@ -1,12 +1,19 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-03 – kolo 5 (5a–5c) oprav z revize: registr druhů prvků, výběr a rozhraní po druzích (`docs/STAV-registr-druhu.md`); kolo 4: Zpět / Znovu (`docs/STAV-zpet-znovu.md`); kola 3a + 3b: překreslování (`docs/STAV-vykon.md`); kolo 2: kontrola celistvosti modelu (`docs/STAV-celistvost.md`); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`) a první oprava z ní: cvičná lekce už nemůže přepsat soubor projektu (05-1); schodiště: čtyři konstrukce (monolitické, schodnicové, konzolové, s bočními schodnicemi), oprava přepínání typu, Kontrola ČSN dolů, IFC IfcStair; zábradlí podle připomínek (úchopy konců, vršek sloupku podle madla, profily madla a sloupku, přesah na obou koncích, oprava kotvení z boku); oprava zábradlí: sloupky na stupních vždy na stejném místě (shora / z boku), Editor typů › Zábradlí; schodiště S3 zábradlí (trasa po schodišti, hraně desky i volně, výška podle ČSN 74 3305, kontroly, nástroj Shift+R, půdorys, řez, 3D, IFC); 2026-12-01 – schodiště S2c (výběr, úchopy, přesun / kopie / zrcadlení, schodiště v domě); schodiště S2b (nástroj Schodiště, info box s Kontrolou ČSN, Editor typů); schodiště S2a (kresba v půdorysu podle ČSN 01 3420, otvor ve stropě, řez); schodiště S1 (jádro, výpočet a kontroly ČSN, 3D, příkazy a dotazy pro AI); oprava malinkých ikon v tlačítkách info boxu; ikony potvrzeny uživatelem; nové ikony prvků podle volby uživatele (stěna, okno, otvor, střecha, řez, pohled, výšková kóta, trám, vikýř, místnost); oprava souhrnu volby ikon (výběr z Návrhu i s SVG); galerie ikon: Návrh k odsouhlasení podle volby uživatele; galerie ikon: výběr podoby BIM ikon klikem, vlastní SVG, Kopírovat volbu; oprava šrafy izolace v lichoběžníkové stěně (vlnovka sleduje šikmé líce vrstvy, rozteč stálá; proměnná vrstva v editoru typů); zalamování tlačítek v info boxu a větší ikony v tlačítkách; stěna z obrysu (obrys z úseček a oblouků, jeden materiál, překryv podle priority, převod 2D čáry, kouzelná hůlka); lichoběžníková stěna (tloušťka na začátku a na konci, proměnná vrstva, napojení i na šikmý líc, otvory, výkaz, IFC; metoda nástroje Stěna, Geometrie stěny, úchyty); typy čar podle ISO 128-20 (vzor v mm na papíře, mění se s měřítkem, čára začíná a končí čárkou, 10 typů); přesah střechy jen z části skladby a podbití (okap, štít); 2D kresba (čára, řetězová čára, oblouk, kružnice, obdélník, šrafa s ostrůvky; v půdorysu i v řezu; přichytávání, Prodloužit / Oříznout, Stěna z čáry); okno nad rovinou řezu se v půdorysu řeže ve středu své výšky (nadsvětlík od parapetu 2 000 čárkovaně, volba Zobrazení v půdorysu); strop podkroví napojený na střechu (funkce desky Strop, Spojit prvky strop × střecha, společné vrstvy bez čáry, nad stropem jen krytina); nástroj ve 3D (přepne na Výběr, návrat vrátí nástroj); trasování podlaží (šedý odkaz, přichytávání k odkazu, zapamatování, Shift+F2); správa podlaží (okno Nastavení podlaží, vložit nad / pod, 1.PP, duplikovat, číslování, úrovně v řezu); vikýř etapa 1: typ vikýře (skladby čela, bočnic, střechy), napojené rohy, přerušená nadezdívka pod čelem; 2026-11-30 – odkazová čára popisky místnosti (rovná i lomená, úchyty, zapne se posunem razítka ven); ikony: pravidla stylu, galerie ikon, obecné akce z Lucide (BIM ikony čekají na výběr uživatele); Tab a karta prvku (karta sleduje kandidáta Tabu); trám v řezu (šrafa obtéká trám, pozednice ořízne krokev); oprava: krov v pohledu prosvítal střechou; vikýř (pultový, otvor ve střeše, výměny v krovu, nástroj a úchyty); krov S4d (kusovník, výkresy krovu), krov S4c (ležatá stolice, stávající krov podle zaměření); nastavení kót ve stylu; písmo kót ISOCPEUR a 1 mm nad kótou; připomínky uživatele: rozhraní (karta prvku, 3D záhlaví), okna (oblouk, parapet, otevírání a kování ve stylu, kóty podle ČSN), pásek krovu výškou a úhlem, nápověda N1. Starší změny jsou v sekci Hotovo.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – kolo 6 oprav z revize: odolnost kresby a testy ukázek (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kolo 5 (5a–5c) oprav z revize: registr druhů prvků, výběr a rozhraní po druzích (`docs/STAV-registr-druhu.md`); kolo 4: Zpět / Znovu (`docs/STAV-zpet-znovu.md`); kola 3a + 3b: překreslování (`docs/STAV-vykon.md`); kolo 2: kontrola celistvosti modelu (`docs/STAV-celistvost.md`); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`) a první oprava z ní: cvičná lekce už nemůže přepsat soubor projektu (05-1); schodiště: čtyři konstrukce (monolitické, schodnicové, konzolové, s bočními schodnicemi), oprava přepínání typu, Kontrola ČSN dolů, IFC IfcStair; zábradlí podle připomínek (úchopy konců, vršek sloupku podle madla, profily madla a sloupku, přesah na obou koncích, oprava kotvení z boku); oprava zábradlí: sloupky na stupních vždy na stejném místě (shora / z boku), Editor typů › Zábradlí; schodiště S3 zábradlí (trasa po schodišti, hraně desky i volně, výška podle ČSN 74 3305, kontroly, nástroj Shift+R, půdorys, řez, 3D, IFC); starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Kolo 6 oprav z revize – odolnost kresby a testy ukázek (2026-12-04) – v `docs/STAV-odolnost-kresby.md` (Rozhodl Code 1–11), zkusit `?ukazka=vikyr-strecha` (pohled Východní)
+
+- Vadný prvek nezruší výkres: přeskočí se, okno ukáže hlášku Nevykresleno s výběrem prvku, AI má dotaz
+  `drawing.skipped` (34-1); export IFC řekne počet zapsaných a vynechaných prvků (48-1).
+- Testy: každá ukázka se vykreslí v jádře (45-1) i otevře v prohlížeči se všemi okny (68-1); každý e2e test
+  selže při chybě stránky (67-1). Oprava pohledu `vikyr-strecha` (47-1), záhlaví výkazu (66-1), CI (71-3).
 
 ### Kolo 5 (5a–5c) oprav z revize – registr druhů prvků (2026-12-03) – v `docs/STAV-registr-druhu.md` (Rozhodl Code 1–9, 5b-1 až 5b-8, 5c-1 až 5c-8), scéna `?ukazka=registr-druhu`
 
@@ -225,10 +232,10 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-**Hotovo 2026-12-03, k vyzkoušení:** kolo 5 (5a–5c) – registr druhů prvků, výběr a rozhraní po druzích
-(`?ukazka=registr-druhu`, `docs/STAV-registr-druhu.md` 1–9, 5b-1 až 5b-8, 5c-1 až 5c-8); kola 2–4 viz Hotovo.
-Z TOP 5 revize je hotovo vše. **Další:** převod kót při sloučení stěn (09-2, zbytek kola 2) a oddíl „levně
-a hned“ z `docs/revize/99-souhrn.md`; zbylé ruční výčty druhů jsou v `STAV-registr-druhu.md` („Kolo 5 celé“).
+**Hotovo 2026-12-04, k vyzkoušení:** kolo 6 – odolnost kresby a testy ukázek (`docs/STAV-odolnost-kresby.md`,
+Rozhodl Code 1–11 k potvrzení; `?ukazka=vikyr-strecha`, pohled Východní). Kola 2–5 viz Hotovo.
+**Další: kolo 7** = 50-1 a převod kót při sloučení stěn (09-2); pak oddíl „levně a hned“
+z `docs/revize/99-souhrn.md`. Zbylé ruční výčty druhů jsou v `STAV-registr-druhu.md` („Kolo 5 celé“).
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
@@ -285,6 +292,8 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
 
 - **Kontrola celistvosti (kolo 2 oprav z revize):** převod půdorysných kót při sloučení stěn (09-2 zbytek),
   opravný příkaz na sirotky, 06-5, 07-2, 01-12, 19-2 – v `docs/STAV-celistvost.md` (Otevřené).
+- **Odolnost kresby (kolo 6):** 28-1, 3D okno a výkazy s vadným prvkem, jiné druhy než stěna – v
+  `docs/STAV-odolnost-kresby.md` (Otevřené).
 - **Rovina řezu:** místní rovina řezu (Revit Plan Region), pás vícepásové stěny ve zvednuté rovině, výšková
   kóta parapetu v půdorysu – v `docs/STAV-rovina-rezu.md` (Otevřené).
 - **Okna a dveře v řezu a formulář pravidel kresby** odloženy 2026-12-01 (uživatel promýšlí zadání); rozdělaná
@@ -376,7 +385,7 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po kole 5c oprav z revize, 2026-12-03)
+## Největší soubory (po kole 6 oprav z revize, 2026-12-04)
 
 **Rozděleno 2026-12-01 se souhlasem uživatele (základ 33):** `docs/STAV.md` měl 41 KB – podrobné Hotovo kroků
 2026-11-29 a 2026-11-30 je v `docs/STAV-archiv-3.md` (zde jen nadpisy); STAV.md teď 29 KB. Tabulka níže beze změny
@@ -391,10 +400,10 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 | 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes vlastní soubory, `taper-mode.ts`) |
 | 249 | apps/sandbox/src/ui/section/section-input.ts (po kole 4: zrušení rozdělané operace po Zpět) |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
-| 249 | packages/core/src/section/draw.ts |
 | 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
+| 247 | apps/sandbox/src/ui/infobox/WindowTypeFields.tsx |
 
-Rozděleno 2026-12-03 (kolo 4): `commands/editor.ts` → `history.ts` (247), `session/session.ts` → `snap-cache.ts` (243). Kolo 5c: obrysy výběru z `render/overlay.ts` (248 → 220) do `outlines.ts`.
+Rozděleno 2026-12-04 (kolo 6): `section/draw.ts` (249 → 200) → `section/items.ts`. Rozděleno 2026-12-03 (kolo 4): `commands/editor.ts` → `history.ts` (247), `session/session.ts` → `snap-cache.ts` (243). Kolo 5c: obrysy výběru z `render/overlay.ts` (248 → 220) do `outlines.ts`.
 
 Rozděleno 2026-12-01: `commands/all.ts` (příkazy podlaží do `commands/project/all.ts`), `samples/scenes.ts` (scény Z9 / Z10
 do `scenes-steny-z.ts`). Zábradlí S3: `session/selection.ts` zkrácen (seznamy výběru jedním polem), `select-tool.ts`
