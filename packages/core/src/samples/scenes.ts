@@ -60,8 +60,10 @@ import { STAIR_STRUCTURE_SCENE } from './scenes-schodiste-konstrukce.ts';
 import { GROUP_STAIR_SCENE } from './scenes-skupiny-schodiste.ts';
 import { INTEGRITY_SCENE } from './scenes-kontrola-modelu.ts';
 import { UNDO_SCENE } from './scenes-zpet-znovu.ts';
+import { KIND_REGISTRY_SCENE } from './scenes-registr-druhu.ts';
 
 export const SCENES: readonly Sample[] = [
+  KIND_REGISTRY_SCENE,
   UNDO_SCENE,
   INTEGRITY_SCENE,
   GROUP_STAIR_SCENE,

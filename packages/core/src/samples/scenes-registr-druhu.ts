@@ -1,0 +1,50 @@
+// Testovací scéna ke kolu 5a oprav z revize (registr druhů prvků, 2026-12-03): podlaží, na kterém je od
+// každého běžného druhu něco – stěny s oknem, schodiště se zábradlím, volné zábradlí, svítidlo, 2D kresba,
+// kóta a výšková kóta – a jeho kopie (Duplikovat). Jen příkazy z registru, data vymyšlená.
+import { vec } from '../geometry/index.ts';
+import { electroView, onCeiling } from './electro-sample.ts';
+import { rect } from './scene-helpers.ts';
+import type { Sample } from './types.ts';
+
+export const KIND_REGISTRY_SCENE: Sample = {
+  key: 'registr-druhu',
+  title:
+    'Registr druhů prvků – kopie podlaží, izolace a karta prvku pro všechny druhy (opravy z revize, kolo 5a)',
+  kind: 'scena',
+  date: '2026-12-03',
+  description:
+    'Místnost se schodištěm a zábradlím, volným zábradlím, svítidlem, čarou 2D kresby, kótou a výškovou kótou; ' +
+    'pohled je ve stylu Elektro (stavba šedě), aby bylo vidět i svítidlo. Zkus: 1) Přepni na 2.NP – je to ' +
+    'kopie 1.NP (Duplikovat) a má i schodiště, obě zábradlí, svítidlo, 2D kresbu a výškovou kótu (dřív ' +
+    'schodiště a zábradlí chyběly). Zkus sám: Obsah → podlaží → Duplikovat. 2) Vyber stěnu a Alt+I (izolovat): ' +
+    'zmizí i schodiště, zábradlí a svítidlo, kóty a 2D kresba zůstanou; Alt+R vrátí vše. 3) Najeď myší na ' +
+    'schodiště nebo zábradlí – karta prvku ukáže druh, podlaží a typ. 4) Konzole: ' +
+    "__bim.query('element.find', { categories: ['stair', 'railing', 'electro', 'draft'] }) najde prvky všech " +
+    "druhů; jejich id jde dát do __bim.run('view.hideElements', { viewId, elementIds }) a do " +
+    "__bim.run('selection.delete', { stairIds, railingIds, electroIds }). Výběr rámečkem a Skrýt v pohledu " +
+    'myší pro tyto druhy přijdou v dalším kole (5b, 5c).',
+  build(c) {
+    const [south] = rect(c, 'Zdivo 300', 9000, 6000);
+    c.run('opening.create', { wallId: south, offset: 5500, width: 1500, height: 1250, sill: 900 });
+    c.run('stair.createPreset', {
+      storeyId: c.storeyId,
+      shape: 'straight',
+      origin: vec(1200, 1200),
+      width: 1000,
+      railings: 'right',
+    });
+    c.run('railing.create', {
+      storeyId: c.storeyId,
+      segments: [{ kind: 'free', points: [vec(5000, 4500), vec(8000, 4500)] }],
+    });
+    onCeiling(c, 'lamp', vec(6500, 2500));
+    c.run('draft.create', {
+      storeyId: c.storeyId,
+      shape: { kind: 'line', a: vec(5000, 5200), b: vec(8000, 5200) },
+    });
+    c.run('planLevelDim.create', { storeyId: c.storeyId, point: vec(6500, 3500) });
+    c.run('dimension.create', { kind: 'length', ref: { wallId: south, face: 'ref' }, viewId: c.viewId });
+    electroView(c);
+    c.run('storey.duplicate', { storeyId: c.storeyId, name: '2.NP' });
+  },
+};
