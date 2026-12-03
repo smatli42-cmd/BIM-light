@@ -1,7 +1,8 @@
 # Stav – výkon a překreslování (opravy z revize, bod 3 z TOP 5)
 
-Zdroj: `docs/revize/99-souhrn.md` (TOP 5, bod 3 „Překreslování“), nálezy 54-1, 61-2, 45-2. Bod 3 je rozdělen
-na dvě kola: **3a** (hotovo 2026-12-03, tento soubor) a **3b** (zbývá, viz konec).
+Zdroj: `docs/revize/99-souhrn.md` (TOP 5, bod 3 „Překreslování“). Bod 3 je rozdělen na dvě kola, obě hotová
+2026-12-03: **3a** mezipaměť hotové kresby (nálezy 54-1, 61-2, 45-2) a **3b** zbytek překreslování (58-1, 64-1,
+51-1, 52-4, 53-2, 65-1, 65-2, 54-2 a 52-3). K vyzkoušení: `?ukazka=dum`.
 
 ## Kolo 3a – mezipaměť hotové kresby půdorysu a řezu (2026-12-03)
 
@@ -64,7 +65,7 @@ Výběr 18 ms, trvalé kóty pro zámky 10 ms (nález 54-2), ostatní překryv a
   na plátně správné pixely; řez ve druhém okně se po změně modelu a po Zpět překreslí.
 - Zkouška testů: se schválně rozbitým klíčem (bez identity modelu) spadne 15 z 21 testů.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code v kole 3a (k potvrzení)
 
 1. Jedna mezipaměť na sezení, společná pro všechna okna; sezení → mezipaměť drží sandbox mimo `session.ts`
    (ten je na 250 řádcích).
@@ -79,20 +80,116 @@ Výběr 18 ms, trvalé kóty pro zámky 10 ms (nález 54-2), ostatní překryv a
 6. Vykreslení řezu je přesunuto ze `SectionCanvas.tsx` do `section-paint.ts` (čisté rozdělení kvůli testu).
 7. Scéna do `samples/scenes.ts` ani odstavec nápovědy nevznikly: změna se netýká modelu ani ovládání.
 
-## Známá omezení
+## Známá omezení kola 3a
 
-- Náhled rozdělaného nástroje (tažení úchopu, přesun, kopie): každý pohyb myši vyrobí nový model a jeho
-  kresba se počítá znovu (půdorys 21 ms, řez 57 ms). Řeší 3b (51-1).
-- Okna se dál vykreslují při každé změně sezení, jen už z hotové kresby. Přeskočit vykreslení okna, kterého
-  se změna netýká, patří k 58-1 (3b).
+- Náhled rozdělaného nástroje a vykreslování oken při každé změně sezení řešilo kolo 3b (níže).
 - `Gallery.tsx` a `JoinPreviewView.tsx` volají `drawView` / `drawSection` přímo (nepřekreslují se při pohybu
   myši, mezipaměť nepotřebují).
 
-## Zbývá pro 3b
+## Kolo 3b – zbytek překreslování (2026-12-03)
 
-- **58-1** překreslování celého rozhraní při každé změně sezení (i vykreslení neaktivních oken).
-- **51-1** (a 01-7) náhled nástroje = celý příkaz při každém pohybu myši; společná mezipaměť náhledů.
-- **52-4, 53-2** výběr a předzvýraznění při pohybu myši (dnes 18 ms na pohyb v ukázkovém domě).
-- **54-2** trvalé kóty pro zámky se počítají při každém vykreslení (10 ms) – malý nález vedle 54-1.
-- **64-1, 65-1, 65-2** výkaz a drobné panely.
-- Přebarvení kresby trasování se počítá při každém vykreslení (levné, jen přemapování barev).
+**Co bylo špatně:** i s hotovou kresbou stál jeden pohyb myši asi 42 ms. Při každém pohybu se znovu sestavovala
+geometrie všech stěn podlaží (4×), seznamy pro hledání prvku pod kurzorem, rozložení všech trvalých kót (kvůli
+zámečku), překreslilo se neaktivní okno i okno řezu a všech 19 částí rozhraní; náhled nástroje byl celý příkaz
+při každém vykreslení.
+
+**Co je teď:** pohyb myši bez změny modelu jen hledá bod v hotových datech a kreslí aktivní plátno.
+
+| Bod | Nález | Co se změnilo | Kde |
+| --- | ----- | ------------- | --- |
+| 2 | 52-3 | Geometrie stěn podlaží, seznam vybratelných stěn a místnosti pro zásah (obrysy, rámečky razítek) jednou pro model a pohled | `packages/core/src/memo/model-memo.ts`, `wall/geometry.ts`, `selection/pick.ts`, `room/pick.ts` |
+| 3 | 54-2 | Rozložení trvalých kót pohledu jednou pro model a pohled; na obrazovku se převádí jen vybrané a blikající kóty | `core/src/view/dimension-layouts.ts`, `sandbox/src/interaction/hits.ts`, `render/renderer.ts` |
+| 4 | 58-1, 64-1 | Oznámení změn dvojího druhu: „stav“ a „kurzor“; panely, neaktivní okno a řez se při „kurzoru“ nepřekreslí | `sandbox/src/session/notify.ts`, `interaction/cursor-only.ts`, `render/window-paint.ts`, `ui/use-session.ts` |
+| 5 | 51-1, 52-4, 53-2 | Náhled se pamatuje v editoru: stejný příkaz a parametry nad stejným modelem = tentýž zkušební model | `core/src/commands/editor.ts` (`preview`) |
+| 6 | 65-1, 65-2 | Tabulka výkazu jednou pro model a výkaz; kontrola výchozího nastavení schodiště podle zkušebního modelu | `core/src/schedule/table.ts`, `sandbox/src/ui/stair/tool-checks.ts` |
+
+### Co je klíčem každé mezipaměti
+
+Všechny stojí na tomtéž jako mezipaměť kresby: model je neměnný, příkaz vrací nový objekt, takže identita
+modelu + klíč = stejný výsledek. Společná pomůcka `modelMemo` / `viewMemo` / `ModelLru` (`core/src/memo/`).
+
+- **Geometrie stěn podlaží** (`allWallGeometry`): model + podlaží + rovina řezu. Nejvýš 12 výsledků.
+- **Vybratelné stěny** a **místnosti pro zásah**: model + pohled (id; pohled je data modelu – vrstvy, zámky,
+  měřítko, styl razítka). Upravená kopie pohledu, která v modelu není, se počítá vždy znovu. Nejvýš 12.
+- **Rozložení trvalých kót** (`viewDimensionLayouts`): model + pohled; v mm modelu, výřez do něj nevstupuje.
+- **Náhled příkazu** (`Editor.preview`): model + název příkazu + parametry (JSON) + varianta. Nejvýš 8
+  (`PREVIEW_MEMO_LIMIT`); pamatuje se i „nejde“ (null). Neplatné parametry se nepočítají vůbec.
+- **Tabulka výkazu** (`scheduleTable`): model + id výkazu (definice výkazu je v modelu). Nejvýš 12.
+- **Kontrola schodiště**: zkušební model (slabý odkaz – zanikne s modelem).
+- **Podpis neaktivního okna půdorysu** (kdy ho vykreslit): hotová kresba (objekt z mezipaměti = model, pohled,
+  volby okna), výřez a velikost, podklad, vlasové čáry, tabulka per, měřítko, hustota pixelů. Vynuceně se
+  kreslí po změně velikosti plátna a po načtení písma.
+
+Žádná z mezipamětí neroste bez omezení: drží pevný počet posledních výsledků, nejdéle nepoužitý vypadne.
+
+### Oznámení „stav“ × „kurzor“
+
+- `Session.changed()` = „stav“ (jako dřív, překreslí všechno). `Session.changed('cursor')` posílá jen
+  `Controller` při pohybu myši, posunu a zoomu aktivního okna.
+- „Kurzor“ překreslí: aktivní plátno, překryv u kurzoru (tracker, karta prvku, palety – `useCursor`), nápovědu
+  se souřadnicemi ve spodní liště a procento přiblížení. Nic jiného; hlídá to test (`useCursor` jen ve třech
+  souborech).
+- Pojistka: před pohybem myši v nástroji a po něm se porovná otisk stavu sezení (počet oznámení „stav“, model,
+  výběr, všechna pole sezení kromě kurzoru). Když nástroj při pohybu změní cokoli z toho, oznámí se „stav“.
+- Okno řezu se při každém „stavu“ kreslí celé (do jeho vykreslení vstupuje výběr, nástroj, vlastní náhledy
+  a úchopy – podpis by byl dlouhý a křehký); vlastní myš a kolečko si překresluje samo jako dřív.
+
+### Změřeno na ukázkovém domě (`?ukazka=dum`, tento počítač, Node, plátno bez prohlížeče)
+
+| Měření | Před 3b | Po 3b |
+| ------ | ------- | ----- |
+| Jeden pohyb myši, otevřený půdorys a řez | asi 42 ms (měřeno znovu 38 ms) | asi 1,2 ms |
+| Jeden pohyb myši, dva půdorysy a řez | – | asi 1,2 ms |
+| Hledání pod kurzorem v nástroji Výběr (`tool.move`) | 15–18 ms | 0,7 ms |
+| Vykreslení aktivního půdorysu | 18–21 ms | 0,7 ms |
+| Sestavení geometrie stěn podlaží za 20 pohybů | 80 | 0 |
+| Seznamy pro zásah za 20 pohybů (stěny / místnosti) | 40 / 80 | 0 / 0 |
+| Rozložení kót za 30 překreslení (pohyb, posun, zoom) | 540 | 0 |
+| Volání plátna neaktivního okna a řezu za 20 pohybů | 66 960 | 0 |
+| Oznámení panelům za 20 pohybů | 20 | 0 |
+| Zkušební běh příkazu: 5 překreslení + 5 pohybů ve stejném bodě | 10 | 0 |
+| Překreslení při stojící myši s náhledem Přesunu | příkaz + kresba | 0,5 ms |
+| Náhled při tažení, nový bod (jiné parametry) | beze změny | asi 80 ms (příkaz 33 + kresba 45) |
+
+### Testy 3b
+
+- Hlídaný test výkonu: `apps/sandbox/src/render/mouse-work.test.ts` (počítadla jádra `workCounts`, volání
+  plátna, oznámení) – čtyři testy, v historii nejdřív `it.fails`, přepnuty v commitech s opravou.
+- Správnost v jádře: `memo/model-memo.test.ts`, `selection/pick-memo.test.ts`,
+  `view/dimension-layouts.test.ts`, `commands/preview-memo.test.ts`, `schedule/table.test.ts`.
+- Správnost na úrovni oken: `interaction/hits-dims.test.ts`, `interaction/cursor-only.test.ts`,
+  `render/window-paint.test.ts`, `render/preview-memo.test.ts`, `ui/stair/tool-checks.test.ts`.
+- V prohlížeči: `apps/sandbox/e2e/prekreslovani-kurzor.spec.ts` (tracker a náhled při tažení, panely po puštění,
+  zámek kóty po změně modelu myší, druhé okno po změně a po Zpět / Znovu).
+- Zkouška testů schválnou chybou (112 testů 3b): mezipaměť bez identity modelu – 13 spadlo; bez klíče – 15;
+  pohyb myši vždy jen „kurzor“ – 1; podpis neaktivního okna bez kresby – 3; okno řezu nereaguje na „stav“ – 5.
+
+## Rozhodl Code v kole 3b (k potvrzení)
+
+1. Zadání uvádělo u bodu 2 nálezy 52-4 a 53-2; ty jsou ale o náhledu (stejné jako 51-1). Hledání pod
+   kurzorem je nález 52-3 – opravena jeho příčina (opakované sestavování geometrie), 52-4 a 53-2 řeší bod 5.
+2. Návrh 52-3 „zvýraznění vzít z prvního kandidáta Tabu“ jsem neudělal: pořadí zvýraznění a pořadí Tabu se
+   dnes liší (2D čára, razítko) a sjednocení by změnilo chování. Dvojí hledání teď stojí 0,7 ms.
+3. Mezipaměti jsou seznam posledních výsledků s pevným limitem (ne slabé odkazy jako starší mezipaměti jádra):
+   velikost je přesně testovatelná a historie Zpět (200 kroků) v nich nedrží geometrii každého kroku.
+4. Náhled se pamatuje přímo v `Editor.preview` – všech 62 míst, která náhled volají, se nemuselo měnit.
+   Schodiště, Zábradlí a Vikýř ztratily vlastní mezipaměť podle parametrů (po Zpět ukazovala starý model).
+5. Posun a zoom aktivního okna jsou oznámení „kurzor“ (týkají se jen jeho plátna a překryvu).
+6. Výchozí je „stav“: co neprošlo `Controller.move` / `wheel`, překreslí všechno. Odjetí myši z plátna také.
+7. Šířka souřadnic a procenta přiblížení se mění bez přepočtu přetečení spodní lišty (ten běží jen při „stavu“
+   a změně šířky okna); dřív běžel s měřením rozvržení při každém pohybu myši.
+8. Kontrola schodiště je přesunuta ze `StairInfo.tsx` do `tool-checks.ts` (čisté rozdělení kvůli testu).
+9. Scéna do `samples/scenes.ts` ani odstavec nápovědy nevznikly: změna se netýká modelu ani ovládání.
+
+## Známá omezení a co zbývá
+
+- **Náhled při tažení do nového bodu** stojí dál asi 80 ms: zkušební příkaz s řetězem následných úprav
+  (01-7, 33 ms) a kresba nového modelu se studenými mezipaměťmi jádra (11-2, 12-1, 26-1; 45 ms). Mezipaměť
+  náhledů pomáhá jen tam, kde se parametry opakují (stojící myš, přichycení do stejného bodu, překreslení).
+- Okno řezu se kreslí při každém oznámení „stav“ (klik, klávesa), i když se ho změna netýká (asi 5 ms).
+- Hledání pod kurzorem stále prochází všechny stěny podlaží bod po bodu (0,7 ms v ukázkovém domě); u velkých
+  projektů by pomohl prostorový index.
+- 52-3: dvojí hledání pod kurzorem (kandidáti Tabu + zvýraznění) zůstává, viz Rozhodl Code 2.
+- `Store` v `draw-cache/cache.ts` a `ModelLru` v `memo/` dělají totéž – dá se sjednotit.
+- `Gallery.tsx` a `JoinPreviewView.tsx` volají `drawView` / `drawSection` přímo (při pohybu myši se nepřekreslují).
+- Přebarvení kresby trasování se počítá při každém vykreslení aktivního okna (levné).
