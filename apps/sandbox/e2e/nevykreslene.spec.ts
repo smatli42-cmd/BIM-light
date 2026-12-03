@@ -51,3 +51,28 @@ test(`${T}: stěna bez typu – podlaží se nakreslí bez ní, hláška ji nab�
   await expect(notice).toHaveCount(0);
   expect(Object.keys((await model(page)).elements)).toHaveLength(3);
 });
+
+test(`revize 48-1 / export IFC: hláška řekne počet zapsaných prvků a vynechané s důvodem`, async ({
+  page,
+}) => {
+  const [wallId] = await room(page);
+  const exportIfc = async () => {
+    await page.getByTestId('project-menu').click();
+    await Promise.all([page.waitForEvent('download'), page.getByTestId('export-ifc').click()]);
+  };
+  await exportIfc();
+  await expect(page.getByTestId('toast').last()).toHaveText('Exportováno 4 prvky: Pískoviště.ifc');
+  const data = { format: 'bim-light-project', ...(await model(page)) };
+  const wall = data.elements[wallId]!;
+  await openFile(page, 'stena-bez-typu.bim', {
+    ...data,
+    elements: { ...data.elements, [wallId]: { ...wall, typeId: 'neni' } },
+  });
+  await expect(page.getByTestId('skipped-notice')).toBeVisible();
+  await exportIfc();
+  const toast = page.getByTestId('toast').last();
+  await expect(toast).toContainText('Exportováno 3 prvky, 1 vynechán: Stěna – Typ stěny neni neexistuje');
+  // Vynechaný prvek jde z hlášky rovnou vybrat.
+  await toast.getByTestId('toast-action').click();
+  expect((await selection(page)).walls).toEqual([wallId]);
+});
