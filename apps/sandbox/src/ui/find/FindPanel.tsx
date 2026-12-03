@@ -14,6 +14,8 @@ const CATEGORIES: [FindCategory, string][] = [
   ['dimension', 'Kóty'],
 ];
 
+const NOTHING: FindResult = { walls: [], openings: [], dimensions: [], others: {} };
+
 function apply(s: Session, r: FindResult, how: 'add' | 'remove' | 'replace') {
   const cur = s.selection;
   const merge = (a: readonly string[], b: readonly string[]) =>
@@ -25,7 +27,7 @@ function apply(s: Session, r: FindResult, how: 'add' | 'remove' | 'replace') {
 export function FindPanel({ s, onClose }: { s: Session; onClose: () => void }) {
   const [f, setF] = useState<FindForm>(EMPTY_FORM);
   const q = s.editor.query('element.find', toCriteria(f, s.storeyId));
-  const r: FindResult = q.ok ? (q.data as FindResult) : { walls: [], openings: [], dimensions: [] };
+  const r: FindResult = q.ok ? (q.data as FindResult) : NOTHING;
   const count = r.walls.length + r.openings.length + r.dimensions.length;
   const toggle = (c: FindCategory) =>
     setF({

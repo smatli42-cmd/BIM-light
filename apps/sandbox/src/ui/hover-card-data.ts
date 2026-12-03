@@ -76,6 +76,32 @@ function roomCard(i: Extract<ElementInfo, { kind: 'room' }>): Card {
   };
 }
 
+const OTHER_ICONS: Partial<Record<string, IconName>> = {
+  stair: 'stair',
+  railing: 'railing',
+  dimension: 'dimension',
+  planLevelDim: 'dimension',
+  section: 'section',
+  draft: 'draft-line',
+};
+
+/** Obecná karta druhů bez vlastní karty (schodiště, zábradlí, kóty, 2D kresba…): druh, kde leží, typ, vrstva. */
+function otherCard(i: Extract<ElementInfo, { kind: 'other' }>): Card {
+  const where = i.storeyName || i.sectionName;
+  const rows: [string, string][] = [];
+  if (i.typeName) rows.push(['Typ', i.typeName]);
+  if (i.sectionName) rows.push(['Řez', i.sectionName]);
+  rows.push(['Vrstva', i.layerName]);
+  return {
+    icon: OTHER_ICONS[i.elementKind] ?? 'slab',
+    title: i.name,
+    sub: where ? `${i.name} · ${where}` : i.name,
+    head: i.typeName || i.name,
+    note: i.typeName ? 'typ' : 'druh prvku',
+    rows,
+  };
+}
+
 function baseCard(i: ElementInfo): Card {
   if (i.kind === 'wall')
     return {
@@ -100,6 +126,7 @@ function baseCard(i: ElementInfo): Card {
   if (i.kind === 'beam') return beamCard(i);
   if (i.kind === 'electro') return electroCard(i);
   if (i.kind === 'slabOpening') return slabOpeningCard(i);
+  if (i.kind === 'other') return otherCard(i);
   return {
     icon: 'opening',
     title: i.name,
@@ -189,6 +216,8 @@ const STATUS: Record<string, string> = { existing: 'stávající', demolished: '
 export function card(i: ElementInfo): Card {
   const c = baseCard(i);
   const rows = [...c.rows];
+  // Anotace, krov a skupina stav (fázi) nemají.
+  if (i.kind === 'other' && !i.hasStatus) return c;
   rows.splice(Math.max(0, rows.length - 1), 0, ['Stav', STATUS[i.status] ?? i.status]);
   return { ...c, rows: rows.filter(([, v]) => v !== '') };
 }

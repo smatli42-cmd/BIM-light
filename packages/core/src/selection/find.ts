@@ -5,12 +5,15 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingsOf } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
+import { ELEMENT_KINDS, rulesFor, type ElementKind } from '../rules/cross-rules.ts';
+import { itemsOfKind, itemStorey, type ModelItem } from '../rules/items.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { bandAt, bandThickness, DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 
-export type FindCategory = 'wall' | 'opening' | 'dimension';
+/** Druh prvku z registru (wall, opening, dimension, stair, railing, electro, draft…). */
+export type FindCategory = ElementKind;
 
 /** Rozsah čísla (mm); chybějící mez = bez omezení. */
 export interface Range {
@@ -42,6 +45,8 @@ export interface FindResult {
   readonly walls: readonly Id[];
   readonly openings: readonly Id[];
   readonly dimensions: readonly Id[];
+  /** Ostatní druhy z registru (klíč = druh: stair, railing, room, electro, draft…); prázdné druhy chybí. */
+  readonly others: Partial<Record<ElementKind, readonly Id[]>>;
 }
 
 const inRange = (v: number, r?: Range) =>
@@ -70,6 +75,33 @@ function openingMatches(m: Model, o: Opening, c: FindCriteria): boolean {
   return inRange(o.width, c.openingWidth) && inRange(o.height, c.height);
 }
 
+const OWN_LISTS: readonly ElementKind[] = ['wall', 'opening', 'dimension'];
+
+/**
+ * Ostatní druhy z registru (revize 41-2): platí pro ně podlaží, část id a část názvu typu (druh bez typu
+ * název nesplní); kritéria stěn a otvorů (typ stěny, materiál, rozměry) je vyloučí – jako kóty.
+ */
+function otherKinds(m: Model, c: FindCriteria, general: boolean): FindResult['others'] {
+  const out: Partial<Record<ElementKind, Id[]>> = {};
+  if (!general || c.curved !== undefined) return out;
+  for (const kind of ELEMENT_KINDS) {
+    if (OWN_LISTS.includes(kind) || !wants(c, kind)) continue;
+    const typePart = rulesFor(kind).typePart;
+    if (c.nameContains && !typePart) continue;
+    const types = typePart ? (m[typePart] as Readonly<Record<Id, { name?: string }>>) : {};
+    const ids = (itemsOfKind(m, kind) as ModelItem[])
+      .filter((it) => {
+        const storeyId = itemStorey(m, it);
+        if (c.storeyIds?.length && !(storeyId && c.storeyIds.includes(storeyId))) return false;
+        const typeId = (it.record as { typeId?: Id }).typeId ?? '';
+        return has(it.id, c.idContains) && has(types[typeId]?.name ?? '', c.nameContains);
+      })
+      .map((it) => it.id);
+    if (ids.length) out[kind] = ids;
+  }
+  return out;
+}
+
 /** Prvky, které splňují všechna zadaná kritéria. */
 export function findElements(m: Model, c: FindCriteria): FindResult {
   const walls = wants(c, 'wall')
@@ -92,5 +124,5 @@ export function findElements(m: Model, c: FindCriteria): FindResult {
         .filter((d) => onStorey(c, d.storeyId) && has(d.id, c.idContains))
         .map((d) => d.id)
     : [];
-  return { walls, openings, dimensions };
+  return { walls, openings, dimensions, others: otherKinds(m, c, onlyDims) };
 }

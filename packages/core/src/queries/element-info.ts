@@ -12,7 +12,9 @@ export const elementInfoQuery = defineQuery<{ elementId: string }, ElementInfo>(
     'Stěna: typ, délka, tloušťka, výška (mm), plocha boku a čistá plocha (m²), počet otvorů. Otvor: druh, ' +
     'šířka, výška, parapet, spodní hrana nad ±0. Okno / dveře (kind window): značka a název typu, otvor, ' +
     'parapet, rám, otevírání, L / P. Deska, střecha, místnost: typ, výšky, plochy. Trám (kind beam): role, ' +
-    'průřez, délka osy, sklon, materiál. Elektro (kind electro): typ, značka, výška, skupina. Otvor v desce: plocha.',
+    'průřez, délka osy, sklon, materiál. Elektro (kind electro): typ, značka, výška, skupina. Otvor v desce: plocha. ' +
+    'Ostatní druhy (kind other – schodiště, zábradlí, krov, vikýř, skupina, kóty, značky, 2D kresba, řez): ' +
+    'elementKind = druh, name = název druhu, podlaží nebo řez (sectionName), typ a vrstva.',
   group: 'Výběr',
   params: S.object({ elementId: S.id }, ['elementId']),
   run(m, p) {

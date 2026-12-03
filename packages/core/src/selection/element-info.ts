@@ -19,7 +19,8 @@ import type { Slab, SlabFunction } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Status } from '../model/types.ts';
-import { moreInfo, statusOf, windowInfo, type MoreInfo } from './element-info-more.ts';
+import { moreInfo, windowInfo, type MoreInfo } from './element-info-more.ts';
+import { otherInfo, statusOf, type OtherInfo } from './element-info-other.ts';
 import type { RoomState } from '../room/types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -108,7 +109,9 @@ export interface RoofInfo {
 }
 
 /** Karta každého druhu prvku; `status` = stav (fáze) stávající / bourání / nový. */
-export type ElementInfo = (WallInfo | OpeningInfo | SlabInfo | RoomCardInfo | RoofInfo | MoreInfo) & {
+export type ElementInfo = (
+  WallInfo | OpeningInfo | SlabInfo | RoomCardInfo | RoofInfo | MoreInfo | OtherInfo
+) & {
   readonly status: Status;
 };
 
@@ -189,7 +192,10 @@ function wallInfo(m: Model, w: Wall): WallInfo {
   };
 }
 
-/** Karta prvku podle id (stěna, otvor, okno, dveře, deska, střecha, místnost, trám, elektro…); neznámé id = null. */
+/**
+ * Karta prvku podle id (stěna, otvor, okno, dveře, deska, střecha, místnost, trám, elektro…); ostatní druhy
+ * z registru (schodiště, zábradlí, kóta, 2D kresba…) dostanou obecnou kartu (revize 41-2). Neznámé id = null.
+ */
 export function elementInfo(m: Model, id: Id): ElementInfo | null {
   const info = baseInfo(m, id);
   return info && { ...info, status: statusOf(m, id) };
@@ -223,5 +229,5 @@ function baseInfo(m: Model, id: Id) {
   const s = findSlab(m, id);
   if (s) return slabInfo(m, s);
   const roof = findRoof(m, id);
-  return roof ? roofInfo(m, roof) : (roomCard(m, id) ?? moreInfo(m, id));
+  return roof ? roofInfo(m, roof) : (roomCard(m, id) ?? moreInfo(m, id) ?? otherInfo(m, id));
 }

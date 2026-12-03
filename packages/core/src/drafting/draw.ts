@@ -6,6 +6,7 @@ import { libraryHatch, NO_HATCH } from '../hatch/registry.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
+import type { ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { GraphicEffect, ResolvedEffect } from '../style/types.ts';
 import { layerState } from '../view/effective.ts';
@@ -34,20 +35,19 @@ export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner
   );
 }
 
-/** Grafika položky: kategorie Kresba 2D, nad ní vlastní pero / typ / barva položky. */
-export function draftGraphics(model: Model, view: GraphicView, d: DraftItem): ResolvedEffect {
+/** Fakta o položce pro funkci grafiky: kategorie Kresba 2D, nad ní vlastní pero / typ / barva položky. */
+export function draftFacts(d: DraftItem): ElementFacts {
   const own: GraphicEffect = {
     projectionPen: d.pen,
     lineType: d.lineType,
     ...(d.color ? { lineColor: d.color } : {}),
   };
-  const facts = {
-    ...annotationFacts(d.id, DRAFT_CATEGORY),
-    ownDefault: own,
-    ownDefaultSource: 'vlastnost čáry',
-  };
-  return resolveGraphics(model.display, view, facts).effect;
+  return { ...annotationFacts(d.id, DRAFT_CATEGORY), ownDefault: own, ownDefaultSource: 'vlastnost čáry' };
 }
+
+/** Grafika položky: kategorie Kresba 2D, nad ní vlastní pero / typ / barva položky. */
+export const draftGraphics = (model: Model, view: GraphicView, d: DraftItem): ResolvedEffect =>
+  resolveGraphics(model.display, view, draftFacts(d)).effect;
 
 const strokeOf = (g: ResolvedEffect): Stroke => ({
   pen: g.projectionPen,

@@ -7,7 +7,7 @@ import { findBeam } from '../beam/queries.ts';
 import { BEAM_ROLE_NAMES, type BeamRole } from '../beam/types.ts';
 import { electroHeight, electroTypeOf } from '../electro/place.ts';
 import type { Id } from '../ids/index.ts';
-import type { Model, Status } from '../model/types.ts';
+import type { Model } from '../model/types.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { polygonArea } from '../slab/geometry.ts';
@@ -166,9 +166,3 @@ function slabOpeningInfo(m: Model, id: Id): SlabOpeningInfo | null {
 /** Karta trámu, elektro prvku nebo otvoru v desce; jiné id = null. */
 export const moreInfo = (m: Model, id: Id): MoreInfo | null =>
   beamInfo(m, id) ?? electroInfo(m, id) ?? slabOpeningInfo(m, id);
-
-/** Stav (fáze) prvku podle id; prvek bez stavu = 'new'. */
-export function statusOf(m: Model, id: Id): Status {
-  const o = m.elements[id] ?? m.openings[id] ?? m.rooms[id] ?? m.electroElements[id] ?? m.slabOpenings[id];
-  return o && 'status' in o ? o.status : 'new';
-}

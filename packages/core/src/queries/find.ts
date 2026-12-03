@@ -1,6 +1,7 @@
 // Dotaz pro AI: Najít a vybrat (koncepce rozhraní, část 2 B) – prvky podle kritérií, stejně jako panel
 // s lupou v rozhraní.
 import { S, type JsonSchema } from '../commands/schema.ts';
+import { ELEMENT_KINDS } from '../rules/cross-rules.ts';
 import { findElements, type FindCriteria } from '../selection/find.ts';
 import { defineQuery } from './types.ts';
 
@@ -10,15 +11,17 @@ export const elementFind = defineQuery<FindCriteria, unknown>({
   name: 'element.find',
   label: 'Najít prvky',
   description:
-    'Najde prvky podle kritérií (všechna zadaná musí platit): druh (wall / opening / dimension), podlaží, ' +
-    'typ stěny, materiál ve skladbě, část GlobalId, část názvu typu, oblouková stěna, tloušťka, výška ' +
-    'prvku a šířka otvoru (rozsahy v mm). Vrátí id stěn, otvorů a kót.',
+    'Najde prvky podle kritérií (všechna zadaná musí platit): druh (categories – všechny druhy prvků: wall, ' +
+    'opening, dimension, slab, roof, beam, stair, railing, room, electro, draft, section…; prázdné = všechny), ' +
+    'podlaží, část GlobalId a část názvu typu platí pro každý druh; typ stěny, materiál ve skladbě, oblouková ' +
+    'stěna, tloušťka, výška prvku a šířka otvoru (rozsahy v mm) jen pro stěny a otvory (ostatní druhy ' +
+    'vyloučí). Vrátí id stěn (walls), otvorů (openings), kót (dimensions) a ostatních druhů (others.<druh>).',
   group: 'Výběr',
   params: S.object(
     {
       categories: {
         type: 'array',
-        items: S.enumOf(['wall', 'opening', 'dimension'], 'druh prvku'),
+        items: S.enumOf(ELEMENT_KINDS, 'druh prvku'),
       } as JsonSchema,
       storeyIds: { type: 'array', items: S.id } as JsonSchema,
       wallTypeId: S.id,

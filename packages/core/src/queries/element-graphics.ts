@@ -1,27 +1,86 @@
 // Dotaz pro AI (základ 11, plán stěn Z6): výsledná grafika prvku v pohledu a „proč“ – které patro
-// a které pravidlo rozhodlo o každé vlastnosti. Stejná data ukazuje panel stěny.
+// a které pravidlo rozhodlo o každé vlastnosti. Stejná data ukazuje panel stěny. Zná všechny druhy z registru
+// (revize 41-2): fakta pro funkci grafiky dodává každý druh do tabulky `FACTS`.
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
+import { draftFacts } from '../drafting/draw.ts';
+import { electroFacts } from '../electro/draw-view.ts';
+import type { Model } from '../model/types.ts';
 import { openingFacts } from '../opening/draw.ts';
-import { elementFacts } from '../style/conditions.ts';
+import { railingFacts } from '../railing/draw-view.ts';
+import { roomFacts } from '../room/draw.ts';
+import { rulesFor, type ElementKind } from '../rules/cross-rules.ts';
+import { itemOf, kindName, type KindRecords, type ModelItem } from '../rules/items.ts';
+import { annotationFacts } from '../section/facts.ts';
+import { slabOpeningFacts } from '../slab-opening/draw.ts';
+import { stairFacts } from '../stair/draw-view.ts';
+import { elementFacts, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import { tagFacts } from '../tag/draw.ts';
+import { dimensionFacts } from '../view/draw-view.ts';
 import { defineQuery } from './types.ts';
+
+type FactsOf<K extends ElementKind> = ((m: Model, rec: KindRecords[K]) => ElementFacts) | null;
+
+/** Anotace bez vlastních fakt: jen kategorie z registru (kóta, popisek, značka). */
+const byCategory =
+  (kind: ElementKind) =>
+  (_m: Model, rec: { id: string }): ElementFacts =>
+    annotationFacts(rec.id, rulesFor(kind).category ?? 'symbol');
+
+/** Fakta pro funkci grafiky podle druhu; null = druh vlastní grafiku nemá (kreslí se jeho díly). */
+const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
+  wall: elementFacts,
+  slab: elementFacts,
+  roof: elementFacts,
+  beam: elementFacts,
+  stair: stairFacts,
+  railing: railingFacts,
+  roofFrame: null,
+  dormer: null,
+  opening: (_m, o) => openingFacts(o),
+  slabOpening: (_m, o) => slabOpeningFacts(o),
+  room: roomFacts,
+  electro: (m, el) => electroFacts(m, el),
+  group: null,
+  dimension: (_m, d) => dimensionFacts(d),
+  planLevelDim: byCategory('planLevelDim'),
+  tag: (_m, t) => tagFacts(t),
+  draft: (_m, d) => draftFacts(d),
+  section: byCategory('section'),
+  levelDim: byCategory('levelDim'),
+  sectionDim: byCategory('sectionDim'),
+  compositionTag: byCategory('compositionTag'),
+};
+
+function factsOf(m: Model, it: ModelItem): ElementFacts {
+  const make = FACTS[it.kind] as FactsOf<ElementKind>;
+  if (!make)
+    return fail(
+      'invalid',
+      `${kindName(it.kind)[0]} nemá vlastní grafiku – kreslí se jeho díly nebo členové (trámy krovu, ` +
+        'stěny a střecha vikýře, prvky skupiny); zeptej se na ně',
+    );
+  return make(m, it.record as never);
+}
 
 export const elementGraphics = defineQuery<{ elementId: string; viewId: string }, unknown>({
   name: 'element.graphics',
   label: 'Grafika prvku a proč',
   description:
-    'Výsledná grafika stěny nebo otvoru v pohledu (viditelnost, pera, barva a typ čáry, výplň, šrafa, ' +
+    'Výsledná grafika prvku nebo anotace v pohledu (viditelnost, pera, barva a typ čáry, výplň, šrafa, ' +
     'konce stěn, značka osy) a ke každé vlastnosti důvod: patro 1–6 (materiál a kategorie, styl, ' +
-    'pravidla, úprava pohledu, přepis prvku, přepis v pohledu) a název pravidla nebo stylu.',
+    'pravidla, úprava pohledu, přepis prvku, přepis v pohledu) a název pravidla nebo stylu. Pro všechny ' +
+    'druhy: stěna, deska, střecha, trám, schodiště, zábradlí, otvor, místnost, elektro, kóty, značky, 2D ' +
+    'kresba, značka řezu; viewId = půdorys, pro kóty a popisy v řezu id řezu. Krov, vikýř a skupina ' +
+    'vlastní grafiku nemají (odpověď to řekne).',
   group: 'Zobrazení',
   params: S.object({ elementId: S.id, viewId: S.id }, ['elementId', 'viewId']),
   run(m, p) {
-    const view = m.views[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`);
-    const el = m.elements[p.elementId];
-    const op = m.openings[p.elementId];
-    const facts = el ? elementFacts(m, el) : op ? openingFacts(op) : null;
-    if (!facts) return fail('not-found', `Prvek ${p.elementId} neexistuje`);
-    return resolveGraphics(m.display, view, facts);
+    const view =
+      m.views[p.viewId] ?? m.sections[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`);
+    const it = itemOf(m, p.elementId);
+    if (!it) return fail('not-found', `Prvek ${p.elementId} neexistuje`);
+    return resolveGraphics(m.display, view, factsOf(m, it));
   },
 });
