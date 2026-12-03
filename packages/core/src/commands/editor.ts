@@ -19,6 +19,7 @@ import { countWork } from '../memo/work-counts.ts';
 import { MAIN_MODEL, type Model, type VariantRef } from '../model/types.ts';
 import type { AnyCommand, CommandRegistry } from './registry.ts';
 import { validate } from './schema.ts';
+import { History, type HistoryState } from './history.ts';
 import { CommandFailure, type CommandError, type CommandResult } from './types.ts';
 
 export type QueryResult =
@@ -31,17 +32,9 @@ export type ExecuteResult =
 /** Kolik posledních náhledů (model × příkaz × parametry) si editor drží (revize 51-1). */
 export const PREVIEW_MEMO_LIMIT = 8;
 
-interface HistoryEntry {
-  readonly label: string;
-  readonly before: Model;
-  readonly after: Model;
-}
-
 /** Uložený stav editoru (model + historie); zvenku neprůhledný. */
-export interface EditorState {
+export interface EditorState extends HistoryState {
   readonly model: Model;
-  readonly undo: readonly HistoryEntry[];
-  readonly redo: readonly HistoryEntry[];
 }
 
 export interface EditorOptions {
@@ -53,8 +46,7 @@ export interface EditorOptions {
 
 export class Editor {
   private current: Model;
-  private undoStack: HistoryEntry[] = [];
-  private redoStack: HistoryEntry[] = [];
+  private readonly steps: History;
   private readonly listeners = new Set<(m: Model) => void>();
   private readonly previews = new ModelLru<Model | null>(PREVIEW_MEMO_LIMIT);
   variant: VariantRef;
@@ -64,6 +56,7 @@ export class Editor {
     private readonly options: EditorOptions,
   ) {
     this.current = model;
+    this.steps = new History(options.historyLimit ?? 200);
     this.variant = options.variant ?? MAIN_MODEL;
   }
 
@@ -72,16 +65,16 @@ export class Editor {
   }
 
   get canUndo(): boolean {
-    return this.undoStack.length > 0;
+    return this.steps.canUndo;
   }
 
   get canRedo(): boolean {
-    return this.redoStack.length > 0;
+    return this.steps.canRedo;
   }
 
   /** Názvy kroků pro Undo (nejnovější poslední). */
   get history(): string[] {
-    return this.undoStack.map((h) => h.label);
+    return this.steps.labels;
   }
 
   subscribe(fn: (m: Model) => void): () => void {
@@ -186,59 +179,48 @@ export class Editor {
   }
 
   private commit(label: string, after: Model) {
-    this.undoStack.push({ label, before: this.current, after });
-    if (this.undoStack.length > (this.options.historyLimit ?? 200)) this.undoStack.shift();
-    this.redoStack = [];
+    this.steps.commit(label, this.current, after);
     this.set(after);
   }
 
   /** Sloučí kroky od indexu `from` do jednoho (režim Upravit skupinu: celá úprava = jeden krok Undo). */
   squash(from: number, label: string): boolean {
-    const steps = this.undoStack.splice(from);
-    const first = steps[0];
-    if (!first) return false;
-    this.undoStack.push({ label, before: first.before, after: this.current });
-    return true;
+    return this.steps.squash(from, label, this.current);
   }
 
   /** Zahodí kroky od indexu `from` (Zrušit v režimu úprav), bez Znovu. */
   rollback(from: number) {
-    const first = this.undoStack.splice(from)[0];
-    if (first) this.set(first.before);
+    const before = this.steps.rollback(from);
+    if (before) this.set(before);
   }
 
   undo(): boolean {
-    const entry = this.undoStack.pop();
-    if (!entry) return false;
-    this.redoStack.push(entry);
-    this.set(entry.before);
-    return true;
+    return this.step(this.steps.undo());
   }
 
   redo(): boolean {
-    const entry = this.redoStack.pop();
-    if (!entry) return false;
-    this.undoStack.push(entry);
-    this.set(entry.after);
-    return true;
+    return this.step(this.steps.redo());
+  }
+
+  private step(model: Model | null): boolean {
+    if (model) this.set(model);
+    return model !== null;
   }
 
   /** Nahradí celý model (otevření souboru); historie se smaže. */
   load(model: Model) {
-    this.undoStack = [];
-    this.redoStack = [];
+    this.steps.clear();
     this.set(model);
   }
 
   /** Uloží model i historii (cvičný projekt v lekci: po skončení se vrátí původní stav). */
   saveState(): EditorState {
-    return { model: this.current, undo: [...this.undoStack], redo: [...this.redoStack] };
+    return { model: this.current, ...this.steps.save() };
   }
 
   /** Vrátí stav uložený `saveState` (model i Zpět / Znovu). */
   restoreState(state: EditorState) {
-    this.undoStack = [...state.undo];
-    this.redoStack = [...state.redo];
+    this.steps.restore(state);
     this.set(state.model);
   }
 
