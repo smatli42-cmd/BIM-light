@@ -4,6 +4,7 @@
 // model.integrity): odkazy na neexistující prvky, typy, podlaží, zdvojená id a označení. Nic nemění.
 import type { CheckIssue, Id, IntegrityIssue } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { selectIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 
@@ -23,7 +24,7 @@ function IntegrityList({ s }: { s: Session }) {
   };
   const pick = (i: IntegrityIssue) => {
     if (!s.model.elements[i.id]) return;
-    s.selection.set([i.id]);
+    selectIds(s, [i.id]);
     s.changed();
   };
   return (
@@ -60,7 +61,10 @@ export function ModelCheckSection({ s }: { s: Session }) {
     setIssues(r.ok ? (r.data as CheckIssue[]) : []);
   };
   const pick = (ids: readonly Id[]) => {
-    s.selection.set(ids.filter((id) => s.model.elements[id]));
+    selectIds(
+      s,
+      ids.filter((id) => s.model.elements[id]),
+    );
     s.changed();
   };
   return (

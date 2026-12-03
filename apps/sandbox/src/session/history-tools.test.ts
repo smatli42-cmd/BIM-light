@@ -89,7 +89,7 @@ describe('revize kódu 50-2, 50-3: Zpět / Znovu a rozdělaný nástroj', () => 
     const s = new Session();
     const a = wall(s, 0);
     wall(s, 2000);
-    s.selection.set([a]);
+    s.selection.only('wallIds', [a]);
     expect(s.undo()).toBe(true);
     expect(s.tool.id).toBe('select');
     expect(s.selection.walls).toEqual([a]);
@@ -98,7 +98,7 @@ describe('revize kódu 50-2, 50-3: Zpět / Znovu a rozdělaný nástroj', () => 
   it('revize 50-2: Zpět vezme příkazu Přesun jeho výběr – nástroj se vrátí na Výběr bez chybové hlášky', () => {
     const s = new Session();
     const a = wall(s, 0);
-    s.selection.set([a]);
+    s.selection.only('wallIds', [a]);
     s.setTool('move');
     expect(s.tool.id).toBe('move');
     expect(s.undo()).toBe(true);

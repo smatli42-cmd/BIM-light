@@ -69,7 +69,7 @@ describe('revize 58-1: okna se překreslí, když se jich změna týká', SLOW, 
     const { s, passive, sec, painted } = setup();
     const wall = wallOf(s);
     const select = () => {
-      s.selection.set([wall]);
+      s.selection.only('wallIds', [wall]);
       s.changed();
     };
     const p = calls(passive);

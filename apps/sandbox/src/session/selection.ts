@@ -21,6 +21,16 @@ export interface FacePick {
   readonly side: FaceSide;
 }
 
+/**
+ * Klíče, které rozhraní zatím neumí vybrat klikem ani zvýraznit (elektro nemá v sandboxu nástroj ani info
+ * box): rámeček, Ctrl+A a výběr podle id je vynechají. Výběr sám je umí (příkazy je berou).
+ */
+export const NOT_PICKED: readonly PickKey[] = ['electroIds'];
+
+/** Výběr po klíčích bez druhů, které rozhraní vybrat neumí. */
+export const uiPick = (sel: PickIds): PickIds =>
+  Object.fromEntries(Object.entries(sel).filter(([k]) => !NOT_PICKED.includes(k as PickKey)));
+
 type Lists = Record<PickKey, Id[]>;
 
 const blank = (): Lists => Object.fromEntries(PICK_KEYS.map((k) => [k, []])) as unknown as Lists;

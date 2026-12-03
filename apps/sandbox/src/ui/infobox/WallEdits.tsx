@@ -46,7 +46,7 @@ function SelectSame({ s, wall }: { s: Session; wall: Wall }) {
   const pick = () => {
     const r = s.editor.query('wall.findSame', { wallId: wall.id, by: SAME[i]?.[1] });
     if (!r.ok) return;
-    s.selection.set(r.data as Id[]);
+    s.selection.only('wallIds', r.data as Id[]);
     s.changed();
   };
   return (

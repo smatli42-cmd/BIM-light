@@ -40,11 +40,11 @@ describe('revize 54-2: trvalé kóty a zámky na obrazovce', SLOW, () => {
     let before = arcs(plan);
     plan.paint();
     expect(arcs(plan)).toBe(before);
-    s.selection.set([], [dim.id]);
+    s.selection.only('dimensionIds', [dim.id]);
     s.changed();
     expect(arcs(plan)).toBeGreaterThan(before);
     expect(hitAt(s, dim.lock)).toMatchObject({ kind: 'lock', dim: { id: dim.id } });
-    s.selection.set([]);
+    s.selection.clear();
     s.changed();
     before = arcs(plan);
     plan.paint();

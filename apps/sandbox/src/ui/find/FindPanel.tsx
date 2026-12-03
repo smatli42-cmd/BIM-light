@@ -16,11 +16,12 @@ const CATEGORIES: [FindCategory, string][] = [
 
 const NOTHING: FindResult = { walls: [], openings: [], dimensions: [], others: {} };
 
+/** Přidat a Odebrat mění jen nalezené druhy, ostatní výběr zůstane (revize 52-1). */
 function apply(s: Session, r: FindResult, how: 'add' | 'remove' | 'replace') {
-  const cur = s.selection;
-  const merge = (a: readonly string[], b: readonly string[]) =>
-    how === 'replace' ? [...b] : how === 'add' ? [...new Set([...a, ...b])] : a.filter((x) => !b.includes(x));
-  s.selection.set(merge(cur.walls, r.walls), merge(cur.dims, r.dimensions), merge(cur.openings, r.openings));
+  const found = { wallIds: r.walls, dimensionIds: r.dimensions, openingIds: r.openings };
+  if (how === 'replace') s.selection.setKinds(found);
+  else if (how === 'add') s.selection.add(found);
+  else s.selection.remove(found);
   s.changed();
 }
 

@@ -17,7 +17,7 @@ const calls = (p: Plan) => Object.values(p.ctx.calls).reduce((a, b) => a + b, 0)
 /** Vybere první stěnu podlaží, spustí Přesun, klikne základní bod a pohne myší (náhled posunu). */
 function startMove(s: Session, plan: Plan) {
   const wall = walls(s)[0]!.id;
-  s.selection.set([wall]);
+  s.selection.only('wallIds', [wall]);
   s.setTool('move');
   plan.controller.down(at(300, 300));
   plan.controller.up(at(300, 300));

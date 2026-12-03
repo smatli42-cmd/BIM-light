@@ -57,8 +57,8 @@ describe('revize 58-1: pohyb kurzoru × změna stavu', SLOW, () => {
     const plan = attachPlan(s);
     const wall = wallOf(s);
     const changes: [string, () => void][] = [
-      ['výběr (nový seznam)', () => s.selection.set([wall])],
-      ['výběr (přidání do seznamu)', () => s.selection.toggleWall(wall)],
+      ['výběr (nový seznam)', () => s.selection.only('wallIds', [wall])],
+      ['výběr (přidání do seznamu)', () => s.selection.toggle('wallIds', wall)],
       ['paleta', () => (s.pet = null)],
       ['nabídka', () => (s.menu = { at: { x: 1, y: 1 }, title: 'x', items: [] })],
       ['hláška', () => s.toast('x')],

@@ -25,7 +25,7 @@ export function activate(s: Session, i: number) {
   if (i === s.active || !s.windows[i]) return;
   const storey = s.storeyId;
   s.active = i;
-  if (s.storeyId !== storey) s.selection.set([]);
+  if (s.storeyId !== storey) s.selection.clear();
   s.menu = null;
   s.changed();
 }

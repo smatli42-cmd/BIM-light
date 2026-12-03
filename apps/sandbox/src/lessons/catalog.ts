@@ -5,7 +5,7 @@ import type { Lesson, PlannedLesson } from './types.ts';
 
 const selectFirstWall = (s: Session) => {
   const w = allWalls(s.model).find((x) => x.storeyId === s.storeyId);
-  if (w) s.selection.set([w.id]);
+  if (w) s.selection.only('wallIds', [w.id]);
 };
 
 export const ENVIRONMENT: Lesson = {

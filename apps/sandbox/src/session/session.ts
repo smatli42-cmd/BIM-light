@@ -168,7 +168,7 @@ export class Session {
   setView(id: Id) {
     if (!this.model.views[id] || id === this.viewId) return;
     this.viewId = id;
-    this.selection.set([]);
+    this.selection.clear();
     this.changed();
   }
 

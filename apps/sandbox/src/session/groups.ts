@@ -1,8 +1,9 @@
 // Skupiny prvků v rozhraní (pravidla-interakce: Skupiny prvků): klik vybere celou skupinu, Tab / dvojklik
 // jeden prvek, Seskupit s názvem (Ctrl+G), Zrušit (Ctrl+Shift+G), režim Upravit skupinu (jeden krok Undo).
 // Model mění jen příkazy jádra group.* (stejné jako pro AI); tady je jen stav rozhraní.
-import { idsByKind, leafMembers, topGroupOf, type HistoryMark, type Id, type Model } from '@bim-light/core';
+import { leafMembers, pickIdsOf, topGroupOf, type HistoryMark, type Id, type Model } from '@bim-light/core';
 import { historyChanged, openUndoScope } from './history.ts';
+import { uiPick, type PickKey } from './selection.ts';
 import type { Session } from './session.ts';
 
 export interface GroupUi {
@@ -24,42 +25,20 @@ export function groupUi(s: Session): GroupUi {
   return ui;
 }
 
-/** Všechna vybraná id (všech druhů). */
-export function selectedIds(s: Session): Id[] {
-  const x = s.selection;
-  return [
-    ...x.walls,
-    ...x.slabs,
-    ...x.roofs,
-    ...x.beams,
-    ...x.stairs,
-    ...x.railings,
-    ...x.openings,
-    ...x.slabOpenings,
-    ...x.rooms,
-    ...x.dims,
-    ...x.levelDims,
-  ];
-}
+/** Klíče výběru, které skupiny neznají: značka řezu a 2D kresba členem skupiny být nemohou. */
+const UNGROUPED: readonly PickKey[] = ['sectionIds', 'draftIds'];
 
-/** Nastaví výběr z id libovolných druhů. */
-export function selectIds(s: Session, ids: readonly Id[]) {
-  const k = idsByKind(s.model, ids);
-  s.selection.set(
-    k.wall,
-    k.dimension,
-    k.opening,
-    k.slab,
-    k.slabOpening,
-    k.room,
-    [],
-    k.levelDim,
-    k.roof,
-    k.beam,
-    [],
-    k.stair,
-    ids.filter((id) => !!s.model.railings[id]),
-  );
+/** Vybraná id všech druhů, které skupiny znají. */
+export const selectedIds = (s: Session): Id[] => s.selection.ids(UNGROUPED);
+
+/**
+ * Nastaví výběr z id libovolných druhů (klíč výběru určí registr). `keep` = vybrané řezy a 2D kresba
+ * zůstanou (Shift – nic se neubere, revize 52-1).
+ */
+export function selectIds(s: Session, ids: readonly Id[], keep = false) {
+  const now = s.selection.byKind();
+  const kept = keep ? Object.fromEntries(UNGROUPED.map((k) => [k, now[k] ?? []])) : {};
+  s.selection.setKinds({ ...uiPick(pickIdsOf(s.model, ids)), ...kept });
 }
 
 /** Členové skupiny, které jde vybrat (otvory se vyberou se svou stěnou). */
@@ -90,7 +69,7 @@ export function afterPick(s: Session, before: readonly Id[], toggle: boolean) {
   const drop = new Set(toggle ? whole(removed) : []);
   const add = whole(toggle ? added : now).filter((id) => !drop.has(id) && !now.includes(id));
   if (!drop.size && !add.length) return;
-  selectIds(s, [...now.filter((id) => !drop.has(id)), ...add]);
+  selectIds(s, [...now.filter((id) => !drop.has(id)), ...add], true);
 }
 
 /** Ctrl+G / Seskupit: otevře okno s názvem. */

@@ -75,7 +75,7 @@ export function pickCandidate(s: Session, c: Candidate, toggle: boolean) {
   if (!toggle) return selectIds(s, c.ids);
   const now = selectedIds(s);
   const all = c.ids.every((id) => now.includes(id));
-  selectIds(s, all ? now.filter((id) => !c.ids.includes(id)) : [...now, ...c.ids]);
+  selectIds(s, all ? now.filter((id) => !c.ids.includes(id)) : [...now, ...c.ids], true);
 }
 
 const status = new WeakMap<Session, string>();

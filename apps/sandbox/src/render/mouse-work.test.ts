@@ -20,7 +20,7 @@ const calls = (c: { calls: Record<string, number> }) => Object.values(c.calls).r
 /** Vybere stěnu podlaží, spustí Přesun a klikne základní bod – další pohyb myši ukazuje náhled příkazu. */
 function startMove(s: Session, plan: Plan) {
   const wall = allWalls(s.model).find((w) => w.storeyId === s.storeyId)!;
-  s.selection.set([wall.id]);
+  s.selection.only('wallIds', [wall.id]);
   s.setTool('move');
   plan.controller.down(at(300, 300));
   plan.controller.up(at(300, 300));
@@ -42,7 +42,7 @@ describe('revize 3b: pohyb myši bez změny modelu nic nepočítá znovu', SLOW,
     const s = houseSession();
     const plan = attachPlan(s);
     const dim = Object.values(s.model.dimensions).find((d) => d.storeyId === s.storeyId)!;
-    s.selection.set([], [dim.id]);
+    s.selection.only('dimensionIds', [dim.id]);
     s.changed();
     const before = workCounts();
     moves(plan);
