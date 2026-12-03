@@ -3,7 +3,7 @@
 import { nearestOnPath, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { polygonTouchesRect, type Rect } from '../selection/box.ts';
+import { polygonTouchesRect, type Rect } from '../selection/rect.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { GraphicView } from '../view/types.ts';
 import { visibleDrafts } from './draw.ts';
