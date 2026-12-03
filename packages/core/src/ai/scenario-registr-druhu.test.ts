@@ -148,4 +148,32 @@ describe(`AI scénář: ${P}`, () => {
     expect(c.ai.call<unknown[]>('stair.list', { storeyId: c.storeyId })).toEqual([]);
     expect(c.ai.raw('selection.box', { viewId: 'neni' }).error?.code).toBe('not-found');
   });
+
+  it('revize 04-3 / co jde myší, jde příkazem: izolace schodiště, schodiště do skupiny, anotaci řezu skrýt nejde', () => {
+    const c = scene();
+    // Izolovat (Alt+I v rozhraní) = view.isolateTemporary; dotaz vrátí druh prvku.
+    c.ai.call('view.isolateTemporary', { viewId: c.viewId, elementIds: [c.stair] });
+    const temp = c.ai.call<{ mode: string; elements: Entry[] }>('view.temporary', { viewId: c.viewId });
+    expect(temp.mode).toBe('isolate');
+    expect(temp.elements).toMatchObject([{ id: c.stair, kind: 'stair' }]);
+    c.ai.call('view.resetTemporary', { viewId: c.viewId });
+    // Schodiště nakreslené v režimu Upravit skupinu přidá rozhraní týmž příkazem; zábradlí jde s ním.
+    const walls = c.ai.call<{ id: string }[]>('wall.list', { storeyId: c.storeyId }).map((w) => w.id);
+    const [group] = c.ai.call<string[]>('group.create', { memberIds: walls, name: 'Jádro' });
+    c.ai.call('group.setMembers', { groupId: group, add: [c.stair] });
+    expect(c.ai.call<{ groupId: string }>('group.of', { id: c.stair }).groupId).toBe(group);
+    expect(c.ai.raw('group.setMembers', { groupId: group, add: [c.railing] }).error?.code).toBe('not-found');
+    // Anotace okna řezu skrýt nejde – chyba řekne proč (stejnou hlášku ukáže rozhraní po Alt+H).
+    const [section] = c.ai.call<string[]>('section.create', {
+      start: { x: -1000, y: 2000 },
+      end: { x: 8000, y: 2000 },
+    });
+    const [dim] = c.ai.call<string[]>('levelDim.create', {
+      sectionId: section,
+      ref: { kind: 'storey', storeyId: c.storeyId },
+      at: 2000,
+    });
+    const r = c.ai.raw('view.hideTemporary', { viewId: section, elementIds: [dim] });
+    expect(r.error?.message).toMatch(/anotace okna řezu/);
+  });
 });
