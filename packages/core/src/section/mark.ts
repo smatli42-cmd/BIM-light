@@ -14,6 +14,7 @@ import type { View } from '../view/types.ts';
 import { annotationFacts } from './facts.ts';
 import { sectionFrame } from './frame.ts';
 import type { Section } from './types.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Násobky výšky popisu: délka tlusté úsečky, délka šipky, hrot, výška písmene. */
 export const MARK_SIZES = { end: 3, arrow: 2.4, head: 0.8, letter: 2 } as const;
@@ -89,11 +90,13 @@ export function drawSectionMark(
 }
 
 /** Značky všech řezů viditelných v půdorysu pohledu. */
-export function drawSectionMarks(model: Model, view: View): Primitive[] {
-  return Object.values(model.sections ?? {}).flatMap((s) => {
-    if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
-    if (!layerState(model.display, view, s.annotationLayerId).visible) return [];
-    const g = resolveGraphics(model.display, view, annotationFacts(s.id, 'symbol')).effect;
-    return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText);
-  });
+export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primitive[] {
+  return Object.values(model.sections ?? {}).flatMap(
+    each(log, 'section', (s) => {
+      if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
+      if (!layerState(model.display, view, s.annotationLayerId).visible) return [];
+      const g = resolveGraphics(model.display, view, annotationFacts(s.id, 'symbol')).effect;
+      return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText);
+    }),
+  );
 }

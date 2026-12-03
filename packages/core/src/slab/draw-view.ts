@@ -8,12 +8,20 @@ import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { drawSlab } from './draw.ts';
 import { allSlabs } from './queries.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
-export function drawSlabs(model: Model, view: View): Primitive[] {
+export function drawSlabs(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'slab').visible) return [];
   return allSlabs(model)
     .filter((s) => s.storeyId === view.storeyId && s.variant.kind === 'main')
-    .flatMap((s) =>
-      drawSlab(model, s, view.cutPlane, resolveGraphics(model.display, view, elementFacts(model, s)).effect),
+    .flatMap(
+      each(log, 'slab', (s) =>
+        drawSlab(
+          model,
+          s,
+          view.cutPlane,
+          resolveGraphics(model.display, view, elementFacts(model, s)).effect,
+        ),
+      ),
     );
 }

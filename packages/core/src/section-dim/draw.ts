@@ -14,6 +14,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { layerState } from '../view/effective.ts';
 import type { SectionDimension } from './types.ts';
 import { sectionRefCoord } from './value.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Body kóty na výkrese řezu (začátek a konec kótovací čáry); null = odkaz neplatí. */
 export function sectionDimPoints(model: Model, s: Section, d: SectionDimension): [Vec2, Vec2] | null {
@@ -121,13 +122,15 @@ export function drawSectionDim(
 }
 
 /** Délkové kóty řezu (skupina anotací, funkce grafiky kategorie kót). */
-export function drawSectionDims(model: Model, s: Section): Primitive[] {
-  return Object.values(model.sectionDims ?? {}).flatMap((d) => {
-    if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
-    const pts = sectionDimPoints(model, s, d);
-    const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
-    return pts && g.visible
-      ? drawSectionDim(d, pts, viewDimensionSettings(model.display, s), s.scale, g)
-      : [];
-  });
+export function drawSectionDims(model: Model, s: Section, log?: SkipLog): Primitive[] {
+  return Object.values(model.sectionDims ?? {}).flatMap(
+    each(log, 'sectionDim', (d) => {
+      if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
+      const pts = sectionDimPoints(model, s, d);
+      const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
+      return pts && g.visible
+        ? drawSectionDim(d, pts, viewDimensionSettings(model.display, s), s.scale, g)
+        : [];
+    }),
+  );
 }

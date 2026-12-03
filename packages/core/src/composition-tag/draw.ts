@@ -15,6 +15,7 @@ import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { layerState } from '../view/effective.ts';
 import { tagLayout, type TagLayout } from './content.ts';
 import type { CompositionTag, CompositionTagOptions } from './types.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Rozměry popisu v mm modelu: výška písma, řádek, poloměr kolečka, čárka k řádku, mezera. */
 function metrics(sizes: PaperSizes, scale: number) {
@@ -125,11 +126,13 @@ export function drawCompositionTag(
 }
 
 /** Popisy skladby v řezu (skupina anotací, funkce grafiky kategorie popisů). */
-export function drawCompositionTags(model: Model, s: Section): Primitive[] {
-  return Object.values(model.compositionTags ?? {}).flatMap((tag) => {
-    if (tag.sectionId !== s.id || !layerState(model.display, s, tag.annotationLayerId).visible) return [];
-    const l = tagLayout(model, s, tag);
-    const g = resolveGraphics(model.display, s, annotationFacts(tag.id, 'label')).effect;
-    return l && g.visible ? drawCompositionTag(tag, l, model.display.paperSizes, s.scale, g) : [];
-  });
+export function drawCompositionTags(model: Model, s: Section, log?: SkipLog): Primitive[] {
+  return Object.values(model.compositionTags ?? {}).flatMap(
+    each(log, 'compositionTag', (tag) => {
+      if (tag.sectionId !== s.id || !layerState(model.display, s, tag.annotationLayerId).visible) return [];
+      const l = tagLayout(model, s, tag);
+      const g = resolveGraphics(model.display, s, annotationFacts(tag.id, 'label')).effect;
+      return l && g.visible ? drawCompositionTag(tag, l, model.display.paperSizes, s.scale, g) : [];
+    }),
+  );
 }

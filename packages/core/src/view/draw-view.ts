@@ -41,6 +41,9 @@ import { drawDrafts } from '../drafting/draw.ts';
 import { drawElectro } from '../electro/draw-view.ts';
 import { viewDimensionSettings } from '../style/dimension-settings.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
+import { drawableModel } from '../draw-guard/drawable.ts';
+import { each, group, SkipLog } from '../draw-guard/skip-log.ts';
+import type { ElementKind } from '../rules/kind-types.ts';
 
 /** Fakta o kótě pro funkci grafiky (anotace má kategorii „dimension“). */
 export function dimensionFacts(d: Dimension): ElementFacts {
@@ -114,30 +117,45 @@ function hostBearing(model: Model, hostId: Id): boolean {
 }
 
 /** Otvory mimo rovinu řezu (čárkovaně, plán stěn Z4). */
-function drawOpenings(model: Model, view: View, structure: Structure): Primitive[] {
-  const out: Primitive[] = [];
+function drawOpenings(model: Model, view: View, structure: Structure, log: SkipLog): Primitive[] {
   const hidden = visibleWalls(model, view).hidden;
-  for (const o of Object.values(model.openings)) {
-    if (o.storeyId !== view.storeyId || o.variant.kind !== 'main' || hidden.has(o.hostId)) continue;
-    if (structure === 'bearing-core' && !hostBearing(model, o.hostId)) continue;
-    if (!categoryState(model.display, view, 'opening').visible) continue;
-    const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
-    if (!g.visible) continue;
-    out.push(...drawOpening(model, o, view.cutPlane, g));
-    if (o.fill) out.push(...drawFillInView(model, o, view, g));
-  }
-  return out;
+  if (!categoryState(model.display, view, 'opening').visible) return [];
+  return Object.values(model.openings).flatMap(
+    each(log, 'opening', (o) => {
+      if (o.storeyId !== view.storeyId || o.variant.kind !== 'main' || hidden.has(o.hostId)) return [];
+      if (structure === 'bearing-core' && !hostBearing(model, o.hostId)) return [];
+      const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
+      if (!g.visible) return [];
+      const fill = o.fill ? drawFillInView(model, o, view, g) : [];
+      return [...drawOpening(model, o, view.cutPlane, g), ...fill];
+    }),
+  );
 }
 
 /** Značky typu stěn podlaží (Z8): viditelnost podle skupiny anotací, stěna musí být vidět. */
-function drawTags(model: Model, view: View): Primitive[] {
+function drawTags(model: Model, view: View, log: SkipLog): Primitive[] {
   const hidden = visibleWalls(model, view).hidden;
-  return Object.values(model.wallTags).flatMap((t) => {
-    if (t.storeyId !== view.storeyId || hidden.has(t.wallId)) return [];
-    if (!layerState(model.display, view, t.annotationLayerId).visible) return [];
-    const g = resolveGraphics(model.display, view, tagFacts(t)).effect;
-    return drawWallTag(model, t, view.scale, model.display.paperSizes, g);
-  });
+  return Object.values(model.wallTags).flatMap(
+    each(log, 'tag', (t) => {
+      if (t.storeyId !== view.storeyId || hidden.has(t.wallId)) return [];
+      if (!layerState(model.display, view, t.annotationLayerId).visible) return [];
+      const g = resolveGraphics(model.display, view, tagFacts(t)).effect;
+      return drawWallTag(model, t, view.scale, model.display.paperSizes, g);
+    }),
+  );
+}
+
+/** Trvalé kóty podlaží; kóta s neplatným odkazem (revize 28-1) se přeskočí a zapíše. */
+function drawDimensions(model: Model, view: View, log: SkipLog): Primitive[] {
+  const dimOpts = openingDimOptions(model.display, view);
+  const dimSet = viewDimensionSettings(model.display, view);
+  return Object.values(model.dimensions).flatMap(
+    each(log, 'dimension', (d) => {
+      if (!isDimensionVisible(model, view, d)) return [];
+      const g = resolveGraphics(model.display, view, dimensionFacts(d)).effect;
+      return drawDimension(model, d, view.scale, dimSet, g, dimOpts);
+    }),
+  );
 }
 
 /** Volby zobrazení okna (ne data pohledu): průchozí materiál (výchozí zapnuto). */
@@ -147,41 +165,40 @@ export interface DrawOptions {
   readonly structure?: Structure;
 }
 
-export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): Drawing {
-  const view = model.views[viewId];
+/**
+ * Kresba půdorysu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které nejde
+ * nakreslit, se z výpočtu napojení vyřadí předem (draw-guard/drawable.ts).
+ */
+export function drawView(input: Model, viewId: Id, options: DrawOptions = {}): Drawing {
+  const view = input.views[viewId];
   if (!view) throw new Error(`Pohled ${viewId} neexistuje`);
-  const walls = drawWalls(model, view, options.mergeMaterials ?? true, options.structure ?? 'all');
+  const log = new SkipLog();
+  const model = drawableModel(input, log);
   const structure = options.structure ?? 'all';
-  // Záplaty rekonstrukce kryjí celou tloušťku stěny – jen při zobrazení celé skladby.
-  const patches =
-    structure === 'all' ? drawRenovationPatches(model, view, visibleWalls(model, view).shown) : [];
+  const merge = options.mergeMaterials ?? true;
+  const part = (kind: ElementKind, draw: () => Primitive[]) => group(log, kind, draw);
   const out = [
-    ...drawSlabs(model, view),
-    ...drawSlabOpenings(model, view),
-    ...drawRooms(model, view),
-    ...drawStairs(model, view),
-    ...drawRailings(model, view),
-    ...drawTileJoints(model, view),
-    ...walls,
-    ...patches,
-    ...drawOpenings(model, view, structure),
-    ...drawRoofs(model, view),
-    ...drawBeams(model, view, drawLookup(model, view)),
-    ...drawElectro(model, view),
+    ...part('slab', () => drawSlabs(model, view, log)),
+    ...part('slabOpening', () => drawSlabOpenings(model, view, log)),
+    ...part('room', () => drawRooms(model, view, log)),
+    ...part('stair', () => drawStairs(model, view, log)),
+    ...part('railing', () => drawRailings(model, view, log)),
+    ...part('room', () => drawTileJoints(model, view, log)),
+    ...part('wall', () => drawWalls(model, view, merge, structure)),
+    // Záplaty rekonstrukce kryjí celou tloušťku stěny – jen při zobrazení celé skladby.
+    ...part('opening', () =>
+      structure === 'all' ? drawRenovationPatches(model, view, visibleWalls(model, view).shown, log) : [],
+    ),
+    ...part('opening', () => drawOpenings(model, view, structure, log)),
+    ...part('roof', () => drawRoofs(model, view, log)),
+    ...part('beam', () => drawBeams(model, view, drawLookup(model, view), log)),
+    ...part('electro', () => drawElectro(model, view, log)),
+    ...part('dimension', () => drawDimensions(model, view, log)),
+    ...part('tag', () => drawTags(model, view, log)),
+    ...part('section', () => drawSectionMarks(model, view, log)),
+    ...part('planLevelDim', () => drawPlanLevels(model, view, log)),
+    ...part('draft', () => drawDrafts(model, view, { kind: 'storey', storeyId: view.storeyId }, log)),
   ];
-  const dimOpts = openingDimOptions(model.display, view);
-  const dimSet = viewDimensionSettings(model.display, view);
-  for (const d of Object.values(model.dimensions)) {
-    if (!isDimensionVisible(model, view, d)) continue;
-    const g = resolveGraphics(model.display, view, dimensionFacts(d)).effect;
-    out.push(...drawDimension(model, d, view.scale, dimSet, g, dimOpts));
-  }
-  out.push(...drawTags(model, view));
-  out.push(...drawSectionMarks(model, view));
-  out.push(
-    ...drawPlanLevels(model, view),
-    ...drawDrafts(model, view, { kind: 'storey', storeyId: view.storeyId }),
-  );
   // Skrytí v pohledu a dočasné skrytí / izolace (Revit Skrýt v pohledu, HH / HI): jen kresba – napojení
   // a ořezy se počítaly z celého modelu.
   const filtered = view.temporary || view.hiddenElements?.length || hasExcluded(model);
@@ -193,7 +210,7 @@ export function drawView(model: Model, viewId: Id, options: DrawOptions = {}): D
       })
     : out;
   const font = styleDrawingFont(model.display.styles[view.styleId]);
-  return { scale: view.scale, primitives: withDrawingFont(primitives, font) };
+  return { scale: view.scale, primitives: withDrawingFont(primitives, font), skipped: log.items };
 }
 
 export { isSelectable } from './selectable.ts';

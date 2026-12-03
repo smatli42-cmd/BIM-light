@@ -25,6 +25,7 @@ import {
   type CornerAnchor,
   type Painter,
 } from './terrain.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Značka v půdorysu: rámeček (výška podlahy), nebo kroužek (kóta terénu RT / UT u nároží). */
 export type PlanLevelMarker = 'box' | 'circle';
@@ -113,13 +114,16 @@ export function drawPlanLevel(
 export function drawPlanLevels(
   model: Model,
   view: { storeyId: Id; scale: number } & Parameters<typeof resolveGraphics>[1],
+  log?: SkipLog,
 ): Primitive[] {
-  return Object.values(model.planLevelDims ?? {}).flatMap((d) => {
-    if (d.storeyId !== view.storeyId || !layerState(model.display, view, d.annotationLayerId).visible)
-      return [];
-    const lines = planLevelTexts(model, d, styleOfView(model.display, view));
-    const g = resolveGraphics(model.display, view, annotationFacts(d.id, 'dimension')).effect;
-    if (!lines || !g.visible) return [];
-    return drawPlanLevel(d, lines, planLevelPoint(model, d), model.display.paperSizes, view.scale, g);
-  });
+  return Object.values(model.planLevelDims ?? {}).flatMap(
+    each(log, 'planLevelDim', (d) => {
+      if (d.storeyId !== view.storeyId || !layerState(model.display, view, d.annotationLayerId).visible)
+        return [];
+      const lines = planLevelTexts(model, d, styleOfView(model.display, view));
+      const g = resolveGraphics(model.display, view, annotationFacts(d.id, 'dimension')).effect;
+      if (!lines || !g.visible) return [];
+      return drawPlanLevel(d, lines, planLevelPoint(model, d), model.display.paperSizes, view.scale, g);
+    }),
+  );
 }

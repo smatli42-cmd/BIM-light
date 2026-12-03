@@ -4,6 +4,7 @@
 import type { Hatch } from '../hatch/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { ElementKind } from '../rules/kind-types.ts';
 import type { LineType } from '../style/types.ts';
 
 export interface Stroke {
@@ -68,8 +69,21 @@ export type Primitive =
       readonly source: PrimitiveSource;
     };
 
+/**
+ * Prvek, který se nepodařilo nakreslit (revize 34-1): kresba ho přeskočila, zbytek podlaží nebo řezu je
+ * nakreslený. `kind` je druh z registru druhů (rules/), `id` null = spadla kresba celého druhu.
+ */
+export interface SkippedItem {
+  readonly kind: ElementKind;
+  readonly id: Id | null;
+  /** Důvod – text chyby, která kresbu prvku zastavila. */
+  readonly reason: string;
+}
+
 /** Kresba pohledu: primitiva + měřítko, se kterým byla spočítána. */
 export interface Drawing {
   readonly scale: number;
   readonly primitives: readonly Primitive[];
+  /** Nevykreslené prvky; kresba půdorysu a řezu ho vrací vždy (prázdný = vše nakresleno). */
+  readonly skipped?: readonly SkippedItem[];
 }

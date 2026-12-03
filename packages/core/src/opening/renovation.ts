@@ -12,6 +12,7 @@ import type { Wall } from '../wall/types.ts';
 import { openingOutline } from './draw.ts';
 import { cutRelation } from './plan-cut.ts';
 import type { Opening } from './types.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Stav „záplaty“: probourání = bourání, zazdívka = nový; jinak nic (otvor ve stěně stejného stavu). */
 function patchStatus(o: Opening, host: Wall): Status | null {
@@ -49,10 +50,13 @@ export function drawRenovationPatches(
   model: Model,
   view: View,
   shown: readonly { readonly wall: Wall; readonly g: ResolvedEffect }[],
+  log?: SkipLog,
 ): Primitive[] {
   const hosts = new Map(shown.map((s) => [s.wall.id, s]));
-  return Object.values(model.openings).flatMap((o) => {
-    const h = hosts.get(o.hostId);
-    return h ? patch(model, view, o, h.wall, h.g) : [];
-  });
+  return Object.values(model.openings).flatMap(
+    each(log, 'opening', (o) => {
+      const h = hosts.get(o.hostId);
+      return h ? patch(model, view, o, h.wall, h.g) : [];
+    }),
+  );
 }

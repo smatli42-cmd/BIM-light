@@ -1,6 +1,7 @@
 // Okna a dveře v řezu a pohledu (katalog okna-dveře 18, 20; pokyn uživatele 2026-11-30): pohledové plochy
 // rámu, křídel a skla a značky otevírání a kování podle podprvků kresby stylu (style/parts.ts).
 import { LINE_USE } from '../line-type/uses.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -29,6 +30,7 @@ export function fillItems(
   s: Section,
   walls: readonly { wall: { id: Id } }[],
   f: SectionFrame,
+  log?: SkipLog,
 ): ProjItem[] {
   const ids = new Set(walls.map((w) => w.wall.id));
   const on = (key: string) => partVisible(m.display, s, key);
@@ -38,12 +40,14 @@ export function fillItems(
     sills: on('window.sills'),
     detail: detailOf(m.display, s),
   };
-  return Object.values(m.openings).flatMap((o) => {
-    if (!o.fill || !ids.has(o.hostId)) return [];
-    const g = resolveGraphics(m.display, s, openingFacts(o)).effect;
-    const e = g.visible ? fillElevation(m, o, f, opt) : null;
-    return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g }] : [];
-  });
+  return Object.values(m.openings).flatMap(
+    each(log, 'opening', (o): ProjItem[] => {
+      if (!o.fill || !ids.has(o.hostId)) return [];
+      const g = resolveGraphics(m.display, s, openingFacts(o)).effect;
+      const e = g.visible ? fillElevation(m, o, f, opt) : null;
+      return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g }] : [];
+    }),
+  );
 }
 
 /** Značky okna (otevírání plně / čárkovaně, kování) perem pohledu se zakrytím bližšími plochami. */

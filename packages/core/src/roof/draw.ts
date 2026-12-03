@@ -20,6 +20,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { roofGeometry, type RoofGeometry, type RoofPlane } from './planes.ts';
 import { allRoofs, roofLayerOffsets, roofLayers } from './queries.ts';
 import type { Roof } from './types.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 const ROLE: Record<RoofLineKind, string> = {
   eave: 'okap',
@@ -125,11 +126,18 @@ function outside(a: Vec2, b: Vec2, holes: readonly (readonly Vec2[])[]): [Vec2, 
 }
 
 /** Střechy podlaží pohledu (hlavní model, viditelná vrstva Střechy, funkce grafiky). */
-export function drawRoofs(model: Model, view: View): Primitive[] {
+export function drawRoofs(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'roof').visible) return [];
   return allRoofs(model)
     .filter((r) => r.storeyId === view.storeyId && r.variant.kind === 'main')
-    .flatMap((r) =>
-      drawRoof(model, r, view.cutPlane, resolveGraphics(model.display, view, elementFacts(model, r)).effect),
+    .flatMap(
+      each(log, 'roof', (r) =>
+        drawRoof(
+          model,
+          r,
+          view.cutPlane,
+          resolveGraphics(model.display, view, elementFacts(model, r)).effect,
+        ),
+      ),
     );
 }

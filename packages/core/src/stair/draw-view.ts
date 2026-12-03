@@ -9,6 +9,7 @@ import type { View } from '../view/types.ts';
 import { drawStairPlan } from './draw.ts';
 import { allStairs, stairGeometry } from './geometry.ts';
 import type { Stair } from './types.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Fakta o schodišti pro funkci grafiky (pravidla podle kategorie, typu, materiálu, stavu). */
 export function stairFacts(model: Model, s: Stair): ElementFacts {
@@ -40,17 +41,19 @@ export function stairCutIn(
   return same && st.elevation > bottom + 1 && st.elevation <= top + 1 ? null : undefined;
 }
 
-export function drawStairs(model: Model, view: View): Primitive[] {
+export function drawStairs(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'stair').visible) return [];
   const detail = detailOf(model.display, view);
   return allStairs(model)
     .filter((s) => s.variant.kind === 'main')
-    .flatMap((s) => {
-      const g = stairGeometry(model, s);
-      if (typeof g === 'string') return [];
-      const cutZ = stairCutIn(model, s, view, g.bottom, g.top);
-      if (cutZ === undefined) return [];
-      const eff = resolveGraphics(model.display, view, stairFacts(model, s)).effect;
-      return drawStairPlan(s, g, { cutZ, scale: view.scale, detail, sizes: model.display.paperSizes }, eff);
-    });
+    .flatMap(
+      each(log, 'stair', (s) => {
+        const g = stairGeometry(model, s);
+        if (typeof g === 'string') return [];
+        const cutZ = stairCutIn(model, s, view, g.bottom, g.top);
+        if (cutZ === undefined) return [];
+        const eff = resolveGraphics(model.display, view, stairFacts(model, s)).effect;
+        return drawStairPlan(s, g, { cutZ, scale: view.scale, detail, sizes: model.display.paperSizes }, eff);
+      }),
+    );
 }

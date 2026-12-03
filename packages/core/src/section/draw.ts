@@ -10,40 +10,29 @@ import type { Model } from '../model/types.ts';
 import { scaleHatch } from '../hatch/scale.ts';
 import type { Hatch } from '../hatch/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import type { Detail, ResolvedEffect } from '../style/types.ts';
+import type { Detail } from '../style/types.ts';
 import { detailOf, styleOfView } from '../view/effective.ts';
 import { annotationFacts } from './facts.ts';
 import { drawCutLines, type CutLineItem, type CutLinePiece } from '../wall/cut-lines.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
-import { slabCut, wallCut, type CutPiece } from './cut.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
-import { drawMarks, fillItems, type ProjItem } from './draw-fills.ts';
+import { drawMarks, type ProjItem } from './draw-fills.ts';
+import { sectionItems, type CutItem } from './items.ts';
+import { drawableModel } from '../draw-guard/drawable.ts';
+import { group, SkipLog } from '../draw-guard/skip-log.ts';
 import { drawLevels } from './levels.ts';
 import { drawSectionAnnotations } from './annotations.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { ringsOf, simplePieces } from './pieces.ts';
-import { slabProjection, wallProjection } from './projection.ts';
-import { sectionLimits, type Section } from './types.ts';
-import type { Element } from '../model/types.ts';
-import { elementFacts } from '../style/conditions.ts';
+import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import { joinBeamCuts } from './beam-joins.ts';
-import { sectionStairs } from './stairs.ts';
-import { roofCut, roofProjection } from '../roof/section.ts';
-import { beamCut, beamCutCrosses, beamProjection } from '../beam/section.ts';
+import { beamCutCrosses } from '../beam/section.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
 import type { Slab } from '../slab/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
-
-interface CutItem {
-  readonly elementId: Id;
-  readonly g: ResolvedEffect;
-  readonly pieces: readonly CutPiece[];
-  /** Trám: vlastní obrys i proti sousední konstrukci, číslo = pořadí přednosti (beam-joins.ts). */
-  readonly outline?: number;
-}
 
 function lookup(model: Model, s: Section): DrawLookup {
   const k = styleOfView(model.display, s).hatchScale ?? 1;
@@ -165,59 +154,18 @@ function extent(cut: readonly CutItem[], proj: readonly ProjItem[], length: numb
 }
 
 /**
- * Grafika vzdálené oblasti (Archicad „Distant Area“): prvek, jehož nejbližší bod je dál než „vzdálená
- * oblast od“, dostane grafiku vzdálené oblasti z nastavení zobrazení (patro 4, úprava pohledu – přebije
- * styl a pravidla, přepis prvku ji dál může změnit). Vrací null, když prvek do vzdálené oblasti nepatří.
+ * Kresba řezu / pohledu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které
+ * nejde nakreslit, se z výpočtu vyřadí předem (draw-guard/drawable.ts).
  */
-function farGraphics(model: Model, s: Section) {
-  const { farClip } = sectionLimits(model.sectionPresets, s);
-  const effect = model.display.farArea;
-  return (el: Element, depth: number): ResolvedEffect | null => {
-    if (farClip === null || !effect || depth < farClip) return null;
-    return resolveGraphics(model.display, s, { ...elementFacts(model, el), zoneEffect: effect }).effect;
-  };
-}
-
-/** Konstrukce proříznuté rovinou řezu. */
-function cutItemsOf(
-  m: Model,
-  s: Section,
-  els: ReturnType<typeof sectionElements>,
-  f: SectionFrame,
-): CutItem[] {
-  return [
-    ...els.walls.map(({ wall, g }) => ({ elementId: wall.id, g, pieces: wallCut(m, wall, f, s.range) })),
-    ...els.slabs.map(({ slab, g }) => ({ elementId: slab.id, g, pieces: slabCut(m, slab, f, s.range) })),
-    ...els.roofs.map(({ roof, g }) => ({ elementId: roof.id, g, pieces: roofCut(m, roof, f, s.range) })),
-    ...els.beams.map(({ beam, g }) => ({
-      elementId: beam.id,
-      g,
-      pieces: beamCut(m, beam, f, s.range),
-    })),
-  ];
-}
-
-export function drawSection(model: Model, sectionId: Id): Drawing {
-  const s = model.sections[sectionId];
+export function drawSection(input: Model, sectionId: Id): Drawing {
+  const s = input.sections[sectionId];
   if (!s) throw new Error(`Řez ${sectionId} neexistuje`);
+  const log = new SkipLog();
+  const model = drawableModel(input, log);
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
-  const stairs = sectionStairs(m, s, f);
-  const cut = s.kind === 'section' ? [...cutItemsOf(m, s, els, f), ...stairs.cut] : [];
-  const far = farGraphics(model, s);
-  const proj: ProjItem[] = [
-    ...els.walls.map(({ wall, g }) => ({ el: wall, p: wallProjection(m, wall, f, s.range), g })),
-    ...els.slabs.map(({ slab, g }) => ({ el: slab, p: slabProjection(m, slab, f, s.range), g })),
-  ]
-    .flatMap(({ el, p, g }) => (p ? [{ ...p, g: far(el, p.depth) ?? g }] : []))
-    .concat(fillItems(m, s, els.walls, f));
-  for (const { roof, g } of els.roofs)
-    for (const p of roofProjection(m, roof, f, s.range)) proj.push({ ...p, g: far(roof, p.depth) ?? g });
-  for (const { beam, g } of els.beams)
-    for (const p of beamProjection(m, beam, f, s.range)) proj.push({ ...p, g: far(beam, p.depth) ?? g });
-  proj.push(...stairs.proj);
-  const cutItems = cut.filter((c) => c.pieces.length);
+  const { cut: cutItems, proj } = sectionItems(m, s, els, f, log);
   // Řezané kusy spojené s trámy (šrafa obtéká trám); zakrývání bere plochu řezu před spojením (stejná plocha,
   // bez hran výřezů – pohledová hrana trámu za rovinou by jinak zdvojila obrys řezu).
   const joined = joinBeamCuts(m, cutItems);
@@ -240,10 +188,13 @@ export function drawSection(model: Model, sectionId: Id): Drawing {
           g,
           filled: styleOfView(model.display, s).levelMarkFilled === true,
         }),
-        ...drawSectionAnnotations(model, s),
-        ...drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
+        ...drawSectionAnnotations(model, s, log),
+        ...group(log, 'beam', () =>
+          drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
+        ),
       ],
       font,
     ),
+    skipped: log.items,
   };
 }

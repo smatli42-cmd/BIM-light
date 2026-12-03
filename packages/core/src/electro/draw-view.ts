@@ -9,6 +9,7 @@ import type { View } from '../view/types.ts';
 import { drawElectroElement, type ElectroDrawOptions } from './draw.ts';
 import type { ElectroElement } from './types.ts';
 import { SLOT_GROUP } from './groups.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /**
  * Fakta o elektro prvku pro funkci grafiky (podmínky pravidel: kategorie, profese, skupina…). `groupId`
@@ -36,7 +37,7 @@ export function electroFacts(m: Model, el: ElectroElement, groupId?: string): El
   };
 }
 
-export function drawElectro(m: Model, view: View): Primitive[] {
+export function drawElectro(m: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(m.display, view, 'electrical').visible) return [];
   const style = styleOfView(m.display, view);
   const base = {
@@ -48,16 +49,18 @@ export function drawElectro(m: Model, view: View): Primitive[] {
   };
   const effect = (el: ElectroElement, groupId?: string) =>
     resolveGraphics(m.display, view, electroFacts(m, el, groupId)).effect;
-  return Object.values(m.electroElements ?? {}).flatMap((el) => {
-    if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') return [];
-    const own = m.electroTypes[el.typeId]?.groupId;
-    const o: ElectroDrawOptions = {
-      ...base,
-      slotEffect: (glyph) => {
-        const gid = SLOT_GROUP[glyph];
-        return gid && gid !== own ? effect(el, gid) : undefined;
-      },
-    };
-    return drawElectroElement(m, el, effect(el), o);
-  });
+  return Object.values(m.electroElements ?? {}).flatMap(
+    each(log, 'electro', (el) => {
+      if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') return [];
+      const own = m.electroTypes[el.typeId]?.groupId;
+      const o: ElectroDrawOptions = {
+        ...base,
+        slotEffect: (glyph) => {
+          const gid = SLOT_GROUP[glyph];
+          return gid && gid !== own ? effect(el, gid) : undefined;
+        },
+      };
+      return drawElectroElement(m, el, effect(el), o);
+    }),
+  );
 }

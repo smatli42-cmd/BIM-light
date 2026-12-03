@@ -15,6 +15,7 @@ import type { GraphicView } from '../view/types.ts';
 import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
 import { keyholePolygon, pathPoints, segmentsPoints, shapeSegments } from './path.ts';
 import type { DraftItem, DraftOwner } from './types.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 export const DRAFT_CATEGORY = 'drawing-2d' as const;
 
@@ -88,13 +89,15 @@ export function drawDraft(model: Model, d: DraftItem, g: ResolvedEffect): Primit
 }
 
 /** Kresba 2D vlastníka v pohledu; šrafy pod čarami (Archicad: pořadí zobrazení šrafy pod čarami). */
-export function drawDrafts(model: Model, view: GraphicView, owner: DraftOwner): Primitive[] {
+export function drawDrafts(model: Model, view: GraphicView, owner: DraftOwner, log?: SkipLog): Primitive[] {
   const items = visibleDrafts(model, view, owner);
   const order = (d: DraftItem) => (d.shape.kind === 'hatch' ? 0 : 1);
   return [...items]
     .sort((a, b) => order(a) - order(b))
-    .flatMap((d) => {
-      const g = draftGraphics(model, view, d);
-      return g.visible ? drawDraft(model, d, g) : [];
-    });
+    .flatMap(
+      each(log, 'draft', (d) => {
+        const g = draftGraphics(model, view, d);
+        return g.visible ? drawDraft(model, d, g) : [];
+      }),
+    );
 }

@@ -12,6 +12,7 @@ import { levelDimX } from './opening.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
 import { ARROW_RISE, type LevelDimension } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Výšková kóta jako značka (bod, text, výplň); null = odkaz už neplatí. */
 export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
@@ -27,19 +28,21 @@ export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
   return { x, z, text, below: d.below, filled, ...arrow };
 }
 
-export function drawLevelDims(model: Model, s: Section): Primitive[] {
+export function drawLevelDims(model: Model, s: Section, log?: SkipLog): Primitive[] {
   // Výškové kóty otvorů jsou položka stylu (Studie ne, Projekt ano; Rozhodl Code okna 23).
   const openings = openingDimOptions(model.display, s).levels;
-  return Object.values(model.levelDims ?? {}).flatMap((d) => {
-    if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
-    if (d.ref.kind === 'opening' && !openings) return [];
-    const sym = levelDimSymbol(model, s, d);
-    if (!sym) return [];
-    const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
-    if (!g.visible) return [];
-    return drawLevelSymbol(sym, model.display.paperSizes, s.scale, g, {
-      dimensionId: d.id,
-      role: 'výšková kóta',
-    });
-  });
+  return Object.values(model.levelDims ?? {}).flatMap(
+    each(log, 'levelDim', (d) => {
+      if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
+      if (d.ref.kind === 'opening' && !openings) return [];
+      const sym = levelDimSymbol(model, s, d);
+      if (!sym) return [];
+      const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
+      if (!g.visible) return [];
+      return drawLevelSymbol(sym, model.display.paperSizes, s.scale, g, {
+        dimensionId: d.id,
+        role: 'výšková kóta',
+      });
+    }),
+  );
 }

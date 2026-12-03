@@ -22,6 +22,7 @@ import { isLevelMember, isTransverse, steelCutLook, steelFill, timberCutLook } f
 import type { Beam } from './types.ts';
 import { partVisible } from '../style/parts.ts';
 import { beamTagPrims, type TagPlace } from './tags.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 const EPS = 1e-6;
 
@@ -129,17 +130,20 @@ function steelPlanCut(
 }
 
 /** Trámy podlaží pohledu (hlavní model, viditelná vrstva Krov, funkce grafiky). */
-export function drawBeams(model: Model, view: View, look: DrawLookup): Primitive[] {
+export function drawBeams(model: Model, view: View, look: DrawLookup, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'beam').visible) return [];
   const detail = detailOf(model.display, view);
   const places: TagPlace[] = [];
   const out = allBeams(model)
     .filter((b) => b.storeyId === view.storeyId && b.variant.kind === 'main')
-    .flatMap((b) => {
-      const g = resolveGraphics(model.display, view, elementFacts(model, b)).effect;
-      if (g.visible) places.push(planTagPlace(b, g));
-      return drawBeam(model, b, view.cutPlane, g, detail, look);
-    });
+    .flatMap(
+      each(log, 'beam', (b) => {
+        const g = resolveGraphics(model.display, view, elementFacts(model, b)).effect;
+        const drawn = drawBeam(model, b, view.cutPlane, g, detail, look);
+        if (g.visible) places.push(planTagPlace(b, g));
+        return drawn;
+      }),
+    );
   const on = (key: string) => partVisible(model.display, view, key);
   const opts = {
     scale: view.scale,
