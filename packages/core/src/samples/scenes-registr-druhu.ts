@@ -1,6 +1,6 @@
 // Testovací scéna ke kolu 5a oprav z revize (registr druhů prvků, 2026-12-03): podlaží, na kterém je od
 // každého běžného druhu něco – stěny s oknem, schodiště se zábradlím, volné zábradlí, svítidlo, 2D kresba,
-// kóta a výšková kóta – a jeho kopie (Duplikovat). Jen příkazy z registru, data vymyšlená.
+// kóta, výšková kóta a stříška vedle domu – a jeho kopie (Duplikovat). Jen příkazy z registru, data vymyšlená.
 import { vec } from '../geometry/index.ts';
 import { electroView, onCeiling } from './electro-sample.ts';
 import { rect } from './scene-helpers.ts';
@@ -13,7 +13,8 @@ export const KIND_REGISTRY_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-03',
   description:
-    'Místnost se schodištěm a zábradlím, volným zábradlím, svítidlem, čarou 2D kresby, kótou a výškovou kótou; ' +
+    'Místnost se schodištěm a zábradlím, volným zábradlím, svítidlem, čarou 2D kresby, kótou a výškovou kótou, ' +
+    'vedle stříška; ' +
     'pohled je ve stylu Elektro (stavba šedě), aby bylo vidět i svítidlo. Zkus: 1) Přepni na 2.NP – je to ' +
     'kopie 1.NP (Duplikovat) a má i schodiště, obě zábradlí, svítidlo, 2D kresbu a výškovou kótu (dřív ' +
     'schodiště a zábradlí chyběly). Zkus sám: Obsah → podlaží → Duplikovat. 2) Vyber stěnu a Alt+I (izolovat): ' +
@@ -21,8 +22,12 @@ export const KIND_REGISTRY_SCENE: Sample = {
     'schodiště nebo zábradlí – karta prvku ukáže druh, podlaží a typ. 4) Konzole: ' +
     "__bim.query('element.find', { categories: ['stair', 'railing', 'electro', 'draft'] }) najde prvky všech " +
     "druhů; jejich id jde dát do __bim.run('view.hideElements', { viewId, elementIds }) a do " +
-    "__bim.run('selection.delete', { stairIds, railingIds, electroIds }). Výběr rámečkem a Skrýt v pohledu " +
-    'myší pro tyto druhy přijdou v dalším kole (5b, 5c).',
+    "__bim.run('selection.delete', { stairIds, railingIds, electroIds }). 5) Výběr (kolo 5b): rámeček " +
+    'z prázdného místa přes celý výkres vybere i schodiště, obě zábradlí, 2D čáru a stříšku vedle domu; klikni ' +
+    'na schodiště a Shift + rámečkem přidej volné zábradlí – schodiště zůstane vybrané; Ctrl+A vybere vše, ' +
+    'Delete smaže a jedno Ctrl+Z vrátí. Kóty jsou ve stylu Elektro skryté – přepni styl pohledu na Studie ' +
+    "a rámeček vezme i kótu a výškovou kótu. Totéž pro AI: __bim.query('selection.box', { viewId }). " +
+    'Skrýt / Izolovat myší pro tyto druhy přijde v kole 5c.',
   build(c) {
     const [south] = rect(c, 'Zdivo 300', 9000, 6000);
     c.run('opening.create', { wallId: south, offset: 5500, width: 1500, height: 1250, sill: 900 });

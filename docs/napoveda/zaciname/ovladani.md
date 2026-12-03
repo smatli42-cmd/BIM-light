@@ -16,6 +16,23 @@ poradi: 2
   pod ní, klik → vlastnosti desky.
 - Kreslení: klik = bod, další klik = další bod; **Enter** nebo dvojklik dokončí.
 
+## Výběr rámečkem a Ctrl+A
+
+- **Rámeček** = tažení myší z prázdného místa. **Zleva doprava** vybere jen prvky, které jsou v rámečku celé;
+  **zprava doleva** i ty, kterých se rámeček jen dotkne.
+- Rámeček bere **všechny druhy prvků**, které jsou v pohledu vidět a nejsou zamčené: stěny, okna a dveře,
+  desky a otvory v nich, střechy, trámy, schodiště, zábradlí, místnosti, kóty, výškové kóty, značky řezů
+  i 2D kresbu. Co je skryté (vrstva, skrytí v pohledu, jiný styl pohledu), se nevybere.
+- **Shift + rámeček** přidá k tomu, co už je vybrané – nic se neubere. Stejně **Shift+klik** přidá nebo ubere
+  jeden prvek.
+- **Ctrl+A** vybere vše, co jde v pohledu vybrat – totéž co rámeček přes celý výkres. **Delete** pak smaže
+  celý výběr najednou a **Ctrl+Z** ho jedním krokem vrátí.
+- **Filtr výběru** (stěny, desky, místnosti, kóty, trámy) vypne celou kategorii pro klik i rámeček; druhy bez
+  přepínače (schodiště, zábradlí, střechy, 2D kresba, řezy) se vybírají vždy.
+- V režimu **Izolovat popisy** jde vybrat jen kóty. Značky pohledů a elektro značky zatím vybrat nejdou.
+- Typicky: vyber rámečkem půl místnosti, Shift + rámečkem přidej schodiště, **M** přesune vše dohromady.
+  Zkus na [ukázce](ukazka:registr-druhu).
+
 ## Nástroj ve 3D okně
 
 Ve 3D okně zatím jde jen **vybírat**, kreslit **trám** a **spojit prvky**. Když klikneš do 3D okna s nástrojem,
