@@ -62,7 +62,7 @@ export function generateStairHoles(m: Model, s: Stair, newId: IdGenerator): Mode
 export const isStairHole = (o: SlabOpening): boolean => !!o.generator?.key?.startsWith('stair-hole:');
 
 /** Otvory schodišť, která už nejsou: odemčené zmizí, zamčené zůstanou bez vazby. */
-function dropOrphans(m: Model): Model {
+export function dropOrphanStairHoles(m: Model): Model {
   const mine = Object.values(m.slabOpenings).filter(
     (o) => isStairHole(o) && m.stairs[o.generator?.generatorId ?? ''] === undefined,
   );
@@ -107,7 +107,17 @@ export function followStairs(before: Model, after: Model, newId: IdGenerator): M
   const stairs = Object.values(after.stairs ?? {});
   if (!stairs.length && !hadStairs) return after;
   if (!SHARED.some((k) => before[k] !== after[k]) && before.slabOpenings === after.slabOpenings) return after;
-  let m = dropOrphans(lockEdited(before, after));
+  let m = dropOrphanStairHoles(lockEdited(before, after));
   for (const s of stairs) m = generateStairHoles(m, s, newId);
   return m;
+}
+
+/**
+ * Přepočet otvorů všech schodišť bez zamykání (revize 08-1): po přenosu změny mezi instancemi skupin vznikla
+ * nová schodiště a nic neupravil uživatel ručně.
+ */
+export function refreshStairHoles(m: Model, newId: IdGenerator): Model {
+  let out = dropOrphanStairHoles(m);
+  for (const s of Object.values(out.stairs ?? {})) out = generateStairHoles(out, s, newId);
+  return out;
 }

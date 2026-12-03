@@ -180,4 +180,27 @@ describe('AI scénář: skupiny prvků', () => {
     const [sid] = c.ai.call<string[]>('schedule.create', { name: 'Skupiny', source: 'groups' });
     expect(sid).toBeTruthy();
   });
+  it('revize 08-1: AI seskupí schodiště, propojená kopie sleduje úpravu, smazání skupiny smaže i zábradlí a otvor', () => {
+    const c = setup();
+    const [s2] = c.ai.call<string[]>('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const slabTypeId = must(c.ai.call<{ id: string }[]>('slabType.list')[0]).id;
+    const rect = { a: { x: 0, y: 8000 }, b: { x: 16000, y: 12000 } };
+    c.ai.call('slab.create', { storeyId: s2, typeId: slabTypeId, rect, topOffset: 0 });
+    const preset = { storeyId: c.storeyId, shape: 'straight', origin: { x: 900, y: 9000 }, width: 1000 };
+    const [stair] = c.ai.call<string[]>('stair.createPreset', { ...preset, railings: 'left' });
+    const [g] = c.ai.call<string[]>('group.create', { memberIds: [stair], name: 'Schodiště' });
+    expect(must(c.groups().find((x) => x.id === g)).members).toEqual({ stair: [stair] });
+    const [g2] = c.ai.call<string[]>('group.copy', { groupId: g, vector: { x: 7000, y: 0 } });
+    c.ai.call('stair.update', { stairId: stair, width: 1200 });
+    const stairs = () => c.ai.call<{ id: string; width: number }[]>('stair.list');
+    expect(stairs().map((s) => s.width)).toEqual([1200, 1200]);
+    expect(c.ai.call<unknown[]>('railing.list')).toHaveLength(2);
+    c.ai.call('group.delete', { groupIds: [g2] });
+    expect(stairs().map((s) => s.id)).toEqual([stair]);
+    expect(c.ai.call<unknown[]>('railing.list')).toHaveLength(1);
+    expect(c.ai.call<{ ok: boolean; issues: unknown[] }>('model.integrity')).toMatchObject({
+      ok: true,
+      issues: [],
+    });
+  });
 });

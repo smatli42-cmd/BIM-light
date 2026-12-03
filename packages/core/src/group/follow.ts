@@ -4,6 +4,8 @@ import type { CommandContext } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { CommandFailure } from '../commands/types.ts';
+import { followRailings } from '../railing/follow.ts';
+import { refreshStairHoles } from '../stair/follow.ts';
 import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
 import { deleteMembers } from './delete.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
@@ -157,6 +159,8 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext): 
     if (c.kind === 'moved') m = withPlacementShift(m, g, c.v);
     else if (c.kind === 'content' && !sources.has(g.typeId)) sources.set(g.typeId, g);
   }
+  if (!sources.size) return m;
+  const base = m;
   for (const [typeId, source] of sources) {
     for (const target of instancesOf(m, typeId)) {
       if (target.id === source.id) continue;
@@ -164,5 +168,7 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext): 
       if (src) m = propagate(m, src, target, ctx);
     }
   }
-  return m;
+  // Přenos běží až po přepočtu schodišť: nová schodiště v cílových instancích si otvory ve stropě vyříznou
+  // tady a zábradlí bez hostitele zmizí (revize 08-1).
+  return followRailings(base, refreshStairHoles(m, ctx.newId));
 }

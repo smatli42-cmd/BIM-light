@@ -32,7 +32,7 @@ export const groupList = defineQuery<{ storeyId?: Id; typeId?: Id }, unknown>({
   description:
     'Skupiny prvků: název (patří typu), typ, linked (typ má víc instancí = propojené), id všech instancí ' +
     'typu, umístění {x, y, z, rotationDeg, mirrored}, nadřazená skupina (parentId, vnořené skupiny), členové ' +
-    '(memberIds a po druzích: wall, slab, roof, beam, opening, room, dimension, group…) a počet prvků ' +
+    '(memberIds a po druzích: wall, slab, roof, beam, stair, opening, room, dimension, group…) a počet prvků ' +
     'včetně vnořených. Filtr storeyId, typeId.',
   group: 'Skupiny',
   params: S.object({ storeyId: S.id, typeId: S.id }, []),

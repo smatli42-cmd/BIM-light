@@ -4,6 +4,7 @@ import type { Model } from '../../model/types.ts';
 import { anchors } from '../../group/follow.ts';
 import { outsideDims } from '../../group/dims.ts';
 import { leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
+import { ownedByStairs } from '../../group/stairs.ts';
 import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -13,9 +14,13 @@ import { assertFreeName, cleanName, defaultGroupName, groupRec, IDS, putGroups }
  * Prvek ve skupině se do nové skupiny vezme celou skupinou (vnořená); otvor patří své stěně; kóta vedoucí
  * i na prvek mimo skupinu se nevezme (skupiny-rozbor chyba 3).
  */
-function normalize(m: Model, ids: readonly Id[]): Id[] {
+function normalize(m: Model, input: readonly Id[]): Id[] {
+  // Zábradlí na vybraných schodištích a otvor ve stropě, který schodiště vyřízlo, patří schodišti (revize 08-1).
+  const owned = ownedByStairs(m, new Set(input.filter((id) => m.stairs[id])));
+  const ids = input.filter((id) => !owned.has(id));
   const out: Id[] = [];
   for (const id of ids) {
+    if (m.railings[id]) fail('invalid', 'Zábradlí jde do skupiny jen se schodištěm, na kterém je');
     if (!memberKind(m, id)) fail('not-found', `Prvek ${id} neexistuje`);
     const top = m.groups[id] ? (topGroupOf(m, id) ?? id) : topGroupOf(m, id);
     const pick = top ?? id;
@@ -29,8 +34,12 @@ function normalize(m: Model, ids: readonly Id[]): Id[] {
 
 function storeyOf(m: Model, ids: readonly Id[]): Id {
   for (const id of ids) {
-    const rec = (m.elements[id] ?? m.groups[id] ?? m.rooms[id] ?? m.dimensions[id] ?? m.openings[id]) as
-      { storeyId?: Id } | undefined;
+    const rec = (m.elements[id] ??
+      m.groups[id] ??
+      m.stairs[id] ??
+      m.rooms[id] ??
+      m.dimensions[id] ??
+      m.openings[id]) as { storeyId?: Id } | undefined;
     if (rec?.storeyId) return rec.storeyId;
   }
   return Object.keys(m.storeys)[0] ?? fail('invalid', 'Projekt nemá podlaží');
@@ -54,8 +63,9 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
   name: 'group.create',
   label: 'Seskupit',
   description:
-    'Seskupí prvky (stěny, desky, střechy, trámy, otvory, kóty, místnosti i jiné skupiny) do nové skupiny ' +
-    's názvem (např. „Plná vazba V1“). Vznikne typ skupiny a jeho první instance. Prvek, který už je ve ' +
+    'Seskupí prvky (stěny, desky, střechy, trámy, schodiště, otvory, kóty, místnosti i jiné skupiny) do nové ' +
+    'skupiny s názvem (např. „Plná vazba V1“). Vznikne typ skupiny a jeho první instance. Zábradlí na ' +
+    'schodišti a otvor ve stropě, který schodiště vyřízlo, jdou se schodištěm samy. Prvek, který už je ve ' +
     'skupině, se vezme celou skupinou (vnořená skupina). Kóta, která vede i na prvek mimo skupinu, se do ' +
     'skupiny nevezme. Prvky si nechají stav, typ i zámek generátoru. ' +
     'Vrací [id skupiny, id typu].',

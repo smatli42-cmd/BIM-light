@@ -5,10 +5,13 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Vec3 } from './copy.ts';
 import { leafMembers } from './members.ts';
+import { railingsOnStairs } from './stairs.ts';
 
-/** Záznam prvku libovolného druhu (prvek, otvor, místnost, kóta, otvor v desce, elektro, výšková kóta). */
+/** Záznam prvku libovolného druhu (prvek, schodiště, zábradlí, otvor, místnost, kóta, otvor v desce, elektro…). */
 export const recordOf = (m: Model, id: Id): unknown =>
   m.elements[id] ??
+  m.stairs[id] ??
+  m.railings[id] ??
   m.openings[id] ??
   m.rooms[id] ??
   m.dimensions[id] ??
@@ -19,12 +22,14 @@ export const recordOf = (m: Model, id: Id): unknown =>
   m.sectionDims[id] ??
   m.compositionTags[id];
 
-/** Id obsahu instance: členové + otvory a elektro ve stěnách skupiny. */
+/** Id obsahu instance: členové + otvory a elektro ve stěnách skupiny + zábradlí na schodištích skupiny. */
 export function contentIds(m: Model, groupId: Id): Id[] {
   const ids = leafMembers(m, groupId);
   const walls = new Set(ids.filter((id) => m.elements[id]?.category === 'wall'));
-  if (!walls.size) return ids;
+  const stairs = new Set(ids.filter((id) => m.stairs[id]));
+  if (!walls.size && !stairs.size) return ids;
   const set = new Set(ids);
+  for (const r of railingsOnStairs(m, stairs)) set.add(r.id);
   for (const o of Object.values(m.openings)) if (walls.has(o.hostId)) set.add(o.id);
   for (const e of Object.values(m.electroElements))
     if (e.host.kind === 'wall' && walls.has(e.host.wallId)) set.add(e.id);
@@ -39,6 +44,8 @@ export function anchors(m: Model, id: Id): Vec3[] {
   if (el?.category === 'wall') return [flat(el.path.start), flat(el.path.end)];
   if (el?.category === 'beam') return [el.start, el.end];
   if (el) return el.outline.map(flat);
+  const stair = m.stairs[id];
+  if (stair) return stair.points.map(flat);
   const room = m.rooms[id];
   if (room) return [flat(room.seed)];
   const hole = m.slabOpenings[id];

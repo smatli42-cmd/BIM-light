@@ -1,15 +1,17 @@
-// Smazání členů skupiny všech druhů (prvky i s otvory a kótami, otvory, místnosti, kóty, elektro).
+// Smazání členů skupiny všech druhů (prvky i s otvory a kótami, otvory, místnosti, kóty, elektro, schodiště
+// i s jejich zábradlím a otvorem ve stropě – revize 08-1).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { omitIds, removeDimensions, removeRooms, removeSlabOpenings } from '../model/update.ts';
 import { deleteElements, deleteOpenings } from '../rules/delete.ts';
 import { idsByKind } from './members.ts';
+import { deleteStairs } from './stairs.ts';
 
 export function deleteMembers(model: Model, ids: readonly Id[]): Model {
   const k = idsByKind(model, ids);
   let m = deleteOpenings(model, k.opening);
   m = removeSlabOpenings(removeDimensions(removeRooms(m, k.room), k.dimension), k.slabOpening);
-  m = deleteElements(m, [...k.wall, ...k.slab, ...k.roof, ...k.beam]);
+  m = deleteStairs(deleteElements(m, [...k.wall, ...k.slab, ...k.roof, ...k.beam]), k.stair);
   return {
     ...m,
     electroElements: omitIds(m.electroElements, k.electro),
