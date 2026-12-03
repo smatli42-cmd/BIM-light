@@ -18,6 +18,13 @@ import type { Hit3D } from './pick-hits.ts';
 
 const firsts = new WeakMap<Session, PickedMember>();
 
+/** První klik; zapomene se, když prvek mezitím zmizel (Zpět / Znovu, smazání – revize 50-2). */
+function firstOf(s: Session): PickedMember | undefined {
+  const first = firsts.get(s);
+  if (first && !s.model.elements[first.id]) firsts.delete(s);
+  return firsts.get(s);
+}
+
 const STEP: Partial<Record<BeamMethod, [string, string]>> = {
   wall: ['Ve 3D klikni na zeď – pozednice na její koruně.', ''],
   rafter: ['Ve 3D klikni do šikmé plochy střechy – krokev ve spádnici.', ''],
@@ -31,7 +38,7 @@ const STEP: Partial<Record<BeamMethod, [string, string]>> = {
 export function beam3DHint(s: Session): string {
   const step = STEP[beamMethod(s, '3d')];
   if (!step) return 'Ve 3D okně jde nástrojem Trám zadat prvky klikem na jiné prvky (Metoda v info boxu).';
-  return `${step[firsts.has(s) ? 1 : 0]} Tab = další prvek pod kurzorem, Esc zruší.`;
+  return `${step[firstOf(s) ? 1 : 0]} Tab = další prvek pod kurzorem, Esc zruší.`;
 }
 
 /** Druhy prvků, na které krok metody kliká. */
@@ -45,11 +52,11 @@ function kinds(m: BeamMethod, second: boolean): readonly string[] | null {
 /** Prvky pod kurzorem v pořadí přednosti kroku metody. */
 export function candidates3D(s: Session, hits: readonly Hit3D[]): Id[] {
   const m = beamMethod(s, '3d');
-  const k = kinds(m, firsts.has(s));
+  const k = kinds(m, !!firstOf(s));
   const ids = [...new Set(hits.map((h) => h.id))].filter(
     (id) => !k || k.includes(s.model.elements[id]?.category ?? ''),
   );
-  return preferRoles(s.model, ids, m, firsts.has(s));
+  return preferRoles(s.model, ids, m, !!firstOf(s));
 }
 
 /** Bod sloupku: na trámu promítnutý na jeho osu v půdorysu, jinak bod zásahu. */
@@ -72,7 +79,7 @@ function single(s: Session, m: BeamMethod, h: Hit3D): boolean {
   if (m === 'rafter')
     return !!s.run('beam.rafterAt', { roofId: h.id, point: { x: h.point.x, y: h.point.y }, ...c });
   if (m !== 'post') return false;
-  const first = firsts.get(s);
+  const first = firstOf(s);
   const byHeight = beamPlaceDefaults(s).postTop === 'height';
   if (!first && !byHeight) return (firsts.set(s, { id: h.id, at: postPoint(s, h) }), true);
   firsts.delete(s);
@@ -92,7 +99,7 @@ export function beam3DClick(s: Session, hits: readonly Hit3D[], tabbed: Id | nul
   if (!id || !hit) return s.toast('Klikni na prvek, který metoda čeká.', 'bad');
   if (single(s, m, hit)) return;
   const at = { x: hit.point.x, y: hit.point.y };
-  const first = firsts.get(s);
+  const first = firstOf(s);
   if (!first) {
     firsts.set(s, { id, at });
     return s.selection.set([], [], [], [], [], [], [], [], [], [id]);

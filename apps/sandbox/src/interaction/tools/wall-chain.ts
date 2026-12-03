@@ -1,6 +1,6 @@
 // Řetěz stěn: stav řetězu, napojení nového úseku na předchozí stěnu / existující stěny (základ 24)
 // a popisek přichycení u kurzoru. Používá nástroj Stěna (wall-tool.ts) i Oblouková stěna.
-import { tangentAt, type Id, type Path, type SnapResult, type Vec2 } from '@bim-light/core';
+import { tangentAt, type HistoryMark, type Id, type Path, type SnapResult, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { connectionAt } from './wall-links.ts';
 
@@ -11,7 +11,44 @@ export interface Chain {
   count: number;
   lastWallId: Id | null;
   firstWallId: Id | null;
-  stack: { pt: Vec2; prevDir: number | null; lastWallId: Id | null }[];
+  stack: ChainStep[];
+}
+
+/** Stav řetězu před nakreslením stěny a místo v historii těsně před jejím příkazem a po něm. */
+export interface ChainStep {
+  pt: Vec2;
+  prevDir: number | null;
+  lastWallId: Id | null;
+  before: HistoryMark;
+  after: HistoryMark;
+}
+
+/**
+ * Krok zpět v řetězu (Backspace, Ctrl+Z; revize 50-3): vrátí právě stěnu `wallId` tohoto řetězu, ne
+ * „poslední krok historie“. Když je její nakreslení posledním krokem a model se od něj nezměnil, krok se
+ * z historie vyjme (jako by nebyl – Znovu ho nevrátí). Když mezi kliky proběhl jiný příkaz (info box, AI),
+ * smaže se konkrétní stěna příkazem wall.delete. Vrací false, když není co vracet nebo smazání neprošlo.
+ */
+export function chainBack(s: Session, c: Chain): boolean {
+  const step = c.stack.at(-1);
+  if (!step || !removeChainWall(s, c.lastWallId, step)) return false;
+  c.stack.pop();
+  c.pt = step.pt;
+  c.prevDir = step.prevDir;
+  c.lastWallId = step.lastWallId;
+  c.count--;
+  if (c.count === 0) c.firstWallId = null;
+  return true;
+}
+
+function removeChainWall(s: Session, wallId: Id | null, step: ChainStep): boolean {
+  const e = s.editor;
+  const isLast = e.canUndoFrom(step.before) && !e.canUndoFrom(step.after);
+  if (isLast && s.model === step.after.model) {
+    e.rollback(step.before);
+    return true;
+  }
+  return !wallId || !s.model.elements[wallId] || s.run('wall.delete', { wallIds: [wallId] }).ok;
 }
 
 /** Napojení úseku: začátek na předchozí stěnu řetězu, konec na první stěnu (uzavření) nebo jinou. */

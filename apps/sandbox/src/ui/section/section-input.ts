@@ -193,6 +193,12 @@ export class SectionInput {
     return this.sel.card ?? this.beam.tabCard;
   }
 
+  /** Zpět / Znovu (revize 50-2): rozdělané operace okna řezu končí – kliky si drží id prvků. */
+  modelChanged() {
+    while (this.dims.escape() || this.tags.escape() || this.beam.escape()) continue;
+    this.drag = null;
+  }
+
   /** Esc a Del v aktivním okně řezu; true = zpracováno. */
   key(key: string, ctrl = false, shift = false): boolean {
     if (this.drafts.key({ key, ctrl, shift, alt: false })) return true;

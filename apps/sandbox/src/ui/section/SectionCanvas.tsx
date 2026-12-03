@@ -4,6 +4,7 @@
 // každé změně modelu (řez se počítá z modelu, nic se neukládá).
 import { useEffect, useRef } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
+import { onHistoryStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { SectionInput } from './section-input.ts';
@@ -112,7 +113,9 @@ function attach(
   const off = s.subscribe((kind) => sectionNeedsPaint(kind) && schedule());
   const offFont = onDrawingFontLoaded(schedule);
   const offEvents = events({ canvas, s, v, input, schedule, index, onCard, onTracker });
+  const offHistory = onHistoryStep(s, () => input.modelChanged());
   return () => {
+    offHistory();
     cancelAnimationFrame(frame);
     observer.disconnect();
     off();

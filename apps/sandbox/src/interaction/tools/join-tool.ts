@@ -60,6 +60,12 @@ export class JoinTool implements Tool {
     return joinEscape(this.s);
   }
 
+  /** Zpět / Znovu: první klik (id prvku) se zapomene (revize 50-2). */
+  modelChanged() {
+    joinEscape(this.s);
+    this.hover = null;
+  }
+
   overlay(): Overlay {
     const first = joinState(this.s).first;
     return {

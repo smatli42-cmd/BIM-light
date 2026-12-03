@@ -12,7 +12,7 @@ import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types
 import { arcGhost, arcInfo } from './arc-helpers.ts';
 import { newTaperParams } from '../../session/new-wall-taper.ts';
 import { taperFields, taperGhost } from './taper-helpers.ts';
-import { chainLinks, snapLabel, type Chain } from './wall-chain.ts';
+import { chainBack, chainLinks, snapLabel, type Chain } from './wall-chain.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from './wall-segment.ts';
 
 export class WallTool implements Tool {
@@ -121,6 +121,7 @@ export class WallTool implements Tool {
     const s = this.s;
     if (!c || dist(path.start, path.end) < 1) return;
     const closing = c.count >= 2 && dist(path.end, c.first) < 1 && c.firstWallId !== null;
+    const before = s.editor.mark();
     const r = s.run('wall.create', {
       storeyId: s.storeyId,
       typeId: s.wallTypeId,
@@ -135,7 +136,8 @@ export class WallTool implements Tool {
     });
     if (!r.ok) return;
     const id = r.created[0] as Id;
-    c.stack.push({ pt: c.pt, prevDir: c.prevDir, lastWallId: c.lastWallId });
+    const after = s.editor.mark();
+    c.stack.push({ pt: c.pt, prevDir: c.prevDir, lastWallId: c.lastWallId, before, after });
     c.prevDir = endDirection(path);
     c.pt = path.end;
     c.count++;
@@ -155,17 +157,18 @@ export class WallTool implements Tool {
     clearTyped(this.s.typed);
   }
 
-  /** Backspace bez napsaného čísla vrátí poslední stěnu řetězu (katalog kreslení 1.5). */
+  /** Backspace bez napsaného čísla (a Ctrl+Z) vrátí poslední stěnu řetězu (katalog kreslení 1.5). */
   private back() {
-    const c = this.chain;
-    const prev = c?.stack.pop();
-    if (!c || !prev) return;
-    this.s.editor.undo();
-    c.pt = prev.pt;
-    c.prevDir = prev.prevDir;
-    c.lastWallId = prev.lastWallId;
-    c.count--;
-    if (c.count === 0) c.firstWallId = null;
+    if (!this.chain || !chainBack(this.s, this.chain)) return;
+    this.through = null;
+    clearTyped(this.s.typed);
+  }
+
+  /** Zpět uprostřed řetězu = krok zpět v řetězu (revize 50-2); jinak obecné Zpět a řetěz skončí. */
+  history(dir: 'undo' | 'redo'): boolean {
+    if (dir !== 'undo' || !this.chain?.stack.length) return false;
+    this.back();
+    return true;
   }
 
   key(k: KeyInfo): boolean {
