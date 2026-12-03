@@ -98,24 +98,28 @@ describe('revize 54-1, 61-2: okna po změně dostanou kresbu aktuálního modelu
   });
 });
 
-describe('revize 54-1 / náhled rozdělaného nástroje (známé omezení, část 3b)', SLOW, () => {
+describe('revize 54-1, 51-1 / náhled rozdělaného nástroje', SLOW, () => {
   it('revize 54-1: náhledy mezipaměť nezaplní a po ukončení nástroje je zpět kresba skutečného modelu', () => {
     const s = houseSession();
     const plan = attachPlan(s);
     const real = shown(s);
     const wall = wallOf(s);
     const size = drawings(s).size;
-    // Každý pohyb myši = nový zkušební model (jako tažení úchopu).
-    s.tool.overlay = () => ({
-      previewModel: s.editor.preview('selection.delete', { wallIds: [wall] }) as Model,
-    });
+    // Každý pohyb myši = jiné parametry = nový zkušební model (jako tažení úchopu).
+    let y = 0;
+    const drag = () =>
+      s.editor.preview('selection.move', { wallIds: [wall], vector: { x: 0, y: ++y, z: 0 } });
+    s.tool.overlay = () => ({ previewModel: drag() as Model });
     const before = drawStats(s).view;
     moves(plan);
     expect(drawStats(s).view).toBe(before + 10);
     expect(drawings(s).size).toBe(size + PREVIEW_CACHE_LIMIT);
-    // Stejný zkušební model při dalším překreslení (model se mezi snímky nezměnil) se nepočítá znovu.
+    // Stejné parametry při dalším překreslení (myš stojí) = tentýž zkušební model, kresba se nepočítá znovu
+    // (revize 51-1: náhled se pamatuje v editoru podle modelu a parametrů).
+    s.tool.overlay = () => ({
+      previewModel: s.editor.preview('selection.delete', { wallIds: [wall] }) as Model,
+    });
     const preview = s.editor.preview('selection.delete', { wallIds: [wall] }) as Model;
-    s.tool.overlay = () => ({ previewModel: preview });
     moves(plan, 5);
     expect(drawStats(s).view).toBe(before + 11);
     expect(has(viewDrawing(s, preview, s.viewId), wall)).toBe(false);
@@ -133,12 +137,18 @@ describe('revize 54-1 / náhled rozdělaného nástroje (známé omezení, čás
     const real = sectionDrawing(s, s.model, sectionId);
     const wall = wallOf(s);
     const before = drawStats(s).section;
+    // Každé vykreslení jiný posun (tažení) = nová kresba; stejný posun znovu = hotová kresba (revize 51-1).
+    let y = 0;
+    sec.input.transform.previewModel = () =>
+      s.editor.preview('selection.move', { wallIds: [wall], vector: { x: 0, y: ++y, z: 0 } });
+    for (let i = 0; i < 6; i++) sec.paint();
+    expect(drawStats(s).section).toBe(before + 6);
     sec.input.transform.previewModel = () => s.editor.preview('selection.delete', { wallIds: [wall] });
     for (let i = 0; i < 6; i++) sec.paint();
-    expect(drawStats(s).section).toBe(before + 6);
+    expect(drawStats(s).section).toBe(before + 7);
     sec.input.transform.previewModel = () => null;
     for (let i = 0; i < 6; i++) sec.paint();
-    expect(drawStats(s).section).toBe(before + 6);
+    expect(drawStats(s).section).toBe(before + 7);
     expect(sectionDrawing(s, s.model, sectionId)).toBe(real);
   });
 });

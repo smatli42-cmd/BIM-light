@@ -9,7 +9,6 @@ import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types
 export class DormerTool implements Tool {
   readonly id = 'dormer';
   private at: Vec2 | null = null;
-  private cache: { key: string; model: Model | null } | null = null;
 
   constructor(private readonly s: Session) {}
 
@@ -27,9 +26,8 @@ export class DormerTool implements Tool {
     if (!this.at) return null;
     const p = this.params(this.at);
     if (!p) return null;
-    const key = JSON.stringify(p);
-    if (this.cache?.key !== key) this.cache = { key, model: this.s.editor.preview('dormer.create', p) };
-    return this.cache.model;
+    // Stejné parametry nad stejným modelem editor znovu nepočítá (revize 51-1).
+    return this.s.editor.preview('dormer.create', p);
   }
 
   down(p: PointerInfo) {

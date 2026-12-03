@@ -14,9 +14,10 @@ import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followGroups } from '../group/follow.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
 import { wallShapeViolation } from '../wall/shape.ts';
+import { ModelLru } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
 import { MAIN_MODEL, type Model, type VariantRef } from '../model/types.ts';
-import type { CommandRegistry } from './registry.ts';
+import type { AnyCommand, CommandRegistry } from './registry.ts';
 import { validate } from './schema.ts';
 import { CommandFailure, type CommandError, type CommandResult } from './types.ts';
 
@@ -26,6 +27,9 @@ export type QueryResult =
 export type ExecuteResult =
   | { readonly ok: true; readonly created: readonly string[] }
   | { readonly ok: false; readonly error: CommandError };
+
+/** Kolik posledních náhledů (model × příkaz × parametry) si editor drží (revize 51-1). */
+export const PREVIEW_MEMO_LIMIT = 8;
 
 interface HistoryEntry {
   readonly label: string;
@@ -52,6 +56,7 @@ export class Editor {
   private undoStack: HistoryEntry[] = [];
   private redoStack: HistoryEntry[] = [];
   private readonly listeners = new Set<(m: Model) => void>();
+  private readonly previews = new ModelLru<Model | null>(PREVIEW_MEMO_LIMIT);
   variant: VariantRef;
 
   constructor(
@@ -118,11 +123,16 @@ export class Editor {
 
   /**
    * Zkušební běh příkazu: vrátí model po změně, ale nic neuloží (náhled při tažení myší).
-   * Chyba nebo porušený zámek = null.
+   * Chyba nebo porušený zámek = null. Stejný příkaz a parametry nad stejným modelem = tentýž objekt.
    */
   preview(name: string, params: unknown): Model | null {
     const def = this.options.registry.get(name);
     if (!def || validate(def.params, params).length) return null;
+    const key = `${name}|${JSON.stringify(this.variant)}|${JSON.stringify(params)}`;
+    return this.previews.take(this.current, key, () => this.tryRun(def, params));
+  }
+
+  private tryRun(def: AnyCommand, params: unknown): Model | null {
     countWork('preview');
     try {
       const run = def.run(this.current, params, { newId: this.options.newId, variant: this.variant }).model;

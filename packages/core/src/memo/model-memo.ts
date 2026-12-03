@@ -17,6 +17,35 @@ interface Entry<T> {
   readonly value: T;
 }
 
+/** Omezený seznam výsledků podle modelu a klíče; při zaplnění vypadne nejdéle nepoužitý. */
+export class ModelLru<T> {
+  private readonly entries: Entry<T>[] = [];
+
+  constructor(private readonly limit = MODEL_MEMO_LIMIT) {}
+
+  /** Počet držených výsledků – nikdy víc než limit. */
+  get size(): number {
+    return this.entries.length;
+  }
+
+  /** Vrátí uložený výsledek pro model a klíč, nebo ho spočítá funkcí `build` a uloží. */
+  take(model: Model, key: string, build: () => T): T {
+    const { entries } = this;
+    const i = entries.findIndex((e) => e.model === model && e.key === key);
+    const hit = entries[i];
+    if (hit) {
+      // Naposledy použitý jde na konec, vypadává se od začátku.
+      if (i < entries.length - 1) entries.push(...entries.splice(i, 1));
+      return hit.value;
+    }
+    const value = build();
+    entries.push({ model, key, value });
+    const max = Math.max(1, this.limit);
+    if (entries.length > max) entries.splice(0, entries.length - max);
+    return value;
+  }
+}
+
 export interface ModelMemo<A extends readonly unknown[], T> {
   (model: Model, ...args: A): T;
   /** Počet držených výsledků – nikdy víc než limit. */
@@ -32,22 +61,9 @@ export function modelMemo<A extends readonly unknown[], T>(
   build: (model: Model, ...args: A) => T,
   limit = MODEL_MEMO_LIMIT,
 ): ModelMemo<A, T> {
-  const entries: Entry<T>[] = [];
-  const get = (model: Model, ...args: A): T => {
-    const key = keyOf(...args);
-    const i = entries.findIndex((e) => e.model === model && e.key === key);
-    const hit = entries[i];
-    if (hit) {
-      // Naposledy použitý jde na konec, vypadává se od začátku.
-      if (i < entries.length - 1) entries.push(...entries.splice(i, 1));
-      return hit.value;
-    }
-    const value = build(model, ...args);
-    entries.push({ model, key, value });
-    if (entries.length > Math.max(1, limit)) entries.splice(0, entries.length - Math.max(1, limit));
-    return value;
-  };
-  return Object.assign(get, { size: () => entries.length });
+  const lru = new ModelLru<T>(limit);
+  const get = (model: Model, ...args: A): T => lru.take(model, keyOf(...args), () => build(model, ...args));
+  return Object.assign(get, { size: () => lru.size });
 }
 
 /**

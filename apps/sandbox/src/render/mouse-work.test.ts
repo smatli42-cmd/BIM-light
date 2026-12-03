@@ -74,20 +74,17 @@ describe('revize 3b: pohyb myši bez změny modelu nic nepočítá znovu', SLOW,
   });
 
   // Před opravou: náhled = celý příkaz při každém vykreslení, i když se myš nepohnula.
-  it.fails(
-    'revize 51-1: stejný náhled nad stejným modelem se nepočítá znovu (bez pohybu i ve stejném bodě)',
-    () => {
-      const s = houseSession();
-      const plan = attachPlan(s);
-      startMove(s, plan);
-      plan.controller.move(at(420, 360));
-      const before = workCounts();
-      for (let i = 0; i < 5; i++) plan.paint();
-      for (let i = 0; i < 5; i++) plan.controller.move(at(420, 360));
-      expect(workSince(before).preview).toBe(0);
-      // Jiný bod = jiné parametry = právě jeden zkušební běh.
-      plan.controller.move(at(460, 380));
-      expect(workSince(before).preview).toBe(1);
-    },
-  );
+  it('revize 51-1: stejný náhled nad stejným modelem se nepočítá znovu (bez pohybu i ve stejném bodě)', () => {
+    const s = houseSession();
+    const plan = attachPlan(s);
+    startMove(s, plan);
+    plan.controller.move(at(300, 320));
+    const before = workCounts();
+    for (let i = 0; i < 5; i++) plan.paint();
+    for (let i = 0; i < 5; i++) plan.controller.move(at(300, 320));
+    expect(workSince(before).preview).toBe(0);
+    // Jiný bod = jiné parametry = právě jeden zkušební běh.
+    plan.controller.move(at(300, 340));
+    expect(workSince(before).preview).toBe(1);
+  });
 });

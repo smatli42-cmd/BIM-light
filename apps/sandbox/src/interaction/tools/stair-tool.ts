@@ -35,7 +35,6 @@ export class StairTool implements Tool {
   private last: PointerInfo | null = null;
   private length = 0;
   private angle = 0;
-  private cache: { key: string; model: Model | null } | null = null;
 
   constructor(private readonly s: Session) {}
 
@@ -113,9 +112,8 @@ export class StairTool implements Tool {
 
   private previewModel(cmd = this.command()): Model | null {
     if (!cmd) return null;
-    const key = JSON.stringify(cmd);
-    if (this.cache?.key !== key) this.cache = { key, model: this.s.editor.preview(cmd.name, cmd.params) };
-    return this.cache.model;
+    // Stejné parametry nad stejným modelem editor znovu nepočítá (revize 51-1).
+    return this.s.editor.preview(cmd.name, cmd.params);
   }
 
   private previewGeometry(points?: Vec2[]) {

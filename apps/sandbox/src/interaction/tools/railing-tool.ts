@@ -17,7 +17,6 @@ export class RailingTool implements Tool {
   private edge: { slabId: string; index: number } | null = null;
   private end: Vec2 | null = null;
   private snapRes: SnapResult | null = null;
-  private cache: { key: string; model: Model | null } | null = null;
 
   constructor(private readonly s: Session) {}
 
@@ -96,9 +95,8 @@ export class RailingTool implements Tool {
   private previewModel(): Model | null {
     const cmd = this.command();
     if (!cmd) return null;
-    const key = JSON.stringify(cmd);
-    if (this.cache?.key !== key) this.cache = { key, model: this.s.editor.preview(cmd.name, cmd.params) };
-    return this.cache.model;
+    // Stejné parametry nad stejným modelem editor znovu nepočítá (revize 51-1).
+    return this.s.editor.preview(cmd.name, cmd.params);
   }
 
   up() {}
