@@ -1,6 +1,6 @@
 // Klávesy, které platí ve všech nástrojích (pravidla-interakce: Výběr, Příkazy; katalog kreslení 2.3).
 // Nástroj dostane klávesu první (psaní čísel, Tab, Enter); tady je zbytek.
-import { allWallGeometry, boundsOf, boxSelect, type Vec2 } from '@bim-light/core';
+import { allWallGeometry, boundsOf, type Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { saveTrace } from '../session/screen-stored.ts';
 import { show3D } from '../view3d/state.ts';
@@ -12,14 +12,11 @@ import { excludeSelected } from '../session/group-actions.ts';
 import type { KeyInfo } from './types.ts';
 import { SHIFT_TOOL_KEYS, TOOL_KEYS } from '../keys/key-table.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
+import { boxPick } from './tools/select/box-pick.ts';
 
 /** Ctrl+C (do schránky) a Ctrl+D (rovnou vložit) – výběr všech druhů (skupiny-rozbor chyba 4). */
 function copyKey(s: Session, paste: boolean): boolean {
-  const clip = copyToClipboard(
-    s.model,
-    moveSelectionParams(s.selection),
-    selectedGroups(s).length > 0,
-  );
+  const clip = copyToClipboard(s.model, moveSelectionParams(s.selection), selectedGroups(s).length > 0);
   s.clipboard = clip ?? s.clipboard;
   if (clip && paste) s.setTool('paste');
   else if (clip) s.toast('Zkopírováno do schránky.');
@@ -48,22 +45,10 @@ function ctrlKey(s: Session, key: string): boolean {
     case 'y':
       s.redo();
       return true;
-    case 'a': {
-      const all = boxSelect(s.model, s.view, { x0: -1e12, y0: -1e12, x1: 1e12, y1: 1e12 }, false, s.filter);
-      s.selection.set(
-        all.wallIds,
-        all.dimensionIds,
-        all.openingIds,
-        all.slabIds,
-        all.slabOpeningIds,
-        all.roomIds,
-        [],
-        [],
-        [],
-        all.beamIds,
-      );
+    // Ctrl+A: vše, co jde v pohledu vybrat – stejné druhy jako rámeček (revize 50-5).
+    case 'a':
+      s.selection.setKinds(boxPick(s, null, false));
       return true;
-    }
     case 'c':
       return copyKey(s, false);
     case 'v':
@@ -107,7 +92,7 @@ export function editKey(s: Session, k: KeyInfo): boolean {
   if (k.ctrl && !k.alt && (lower === 'z' || lower === 'y')) return ctrlKey(s, k.shift ? 'y' : lower);
   if (k.key !== 'Delete' && k.key !== 'Backspace') return false;
   if (excludeSelected(s)) return true;
-  if (!s.selection.empty) s.run('selection.delete', s.selection.deleteParams());
+  if (!s.selection.empty) s.run('selection.delete', s.selection.byKind());
   return true;
 }
 
@@ -147,7 +132,7 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
   if ((k.key === 'Delete' || k.key === 'Backspace') && s.tool.id === 'select' && excludeSelected(s))
     return true;
   if (k.key === 'Delete' || (k.key === 'Backspace' && s.tool.id === 'select')) {
-    if (!s.selection.empty) s.run('selection.delete', s.selection.deleteParams());
+    if (!s.selection.empty) s.run('selection.delete', s.selection.byKind());
     return true;
   }
   if (k.ctrl || k.alt) return false;

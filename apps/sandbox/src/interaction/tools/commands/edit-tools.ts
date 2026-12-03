@@ -7,6 +7,7 @@ import {
   type Id,
   nearestOnPath,
   pickFace,
+  pickIdsOf,
   selectableWallGeometry,
   type Vec2,
   wallsAt,
@@ -139,7 +140,7 @@ export class RectTool extends PointCommand {
       status: this.s.options.newStatus,
       ...newWallParams(this.s),
     });
-    if (r.ok) this.s.selection.set(r.created);
+    if (r.ok) this.s.selection.only('wallIds', pickIdsOf(this.s.model, r.created).wallIds ?? []);
     this.points = [];
   }
 

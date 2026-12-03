@@ -14,15 +14,14 @@ export function beamUnder(s: Session, p: PointerInfo): Id | null {
   return beamsAt(s.model, s.view, p.world, s.viewport.px(3))[0] ?? null;
 }
 
-export const selectBeams = (s: Session, ids: readonly Id[]) =>
-  s.selection.set([], [], [], [], [], [], [], [], [], ids);
+export const selectBeams = (s: Session, ids: readonly Id[]) => s.selection.only('beamIds', ids);
 
 /** Stisk na trám: Shift přidá / ubere hned, jinak výběr a možné tažení. */
 export function pressBeam(s: Session, p: PointerInfo): Mode | null | undefined {
   const id = beamUnder(s, p);
   if (!id) return undefined;
   if (p.shift) {
-    s.selection.toggleBeam(id);
+    s.selection.toggle('beamIds', id);
     return null;
   }
   if (!s.selection.beams.includes(id)) selectBeams(s, [id]);

@@ -104,13 +104,13 @@ export class PressRoomMode implements Mode {
  */
 export function pressRoom(s: Session, id: Id, p: PointerInfo): Mode | null {
   if (p.shift) {
-    s.selection.toggleRoom(id);
+    s.selection.toggle('roomIds', id);
     return null;
   }
   const room = s.model.rooms[id];
   const face =
     room && s.selection.singleRoom === id ? faceAt(s.model, room, p.world, s.viewport.px(12)) : null;
-  if (!s.selection.rooms.includes(id)) s.selection.set([], [], [], [], [], [id]);
+  if (!s.selection.rooms.includes(id)) s.selection.only('roomIds', [id]);
   s.selection.face = face ? { roomId: id, wallId: face.wallId, side: face.side } : null;
   return face ? null : new PressRoomMode(s, id, p);
 }

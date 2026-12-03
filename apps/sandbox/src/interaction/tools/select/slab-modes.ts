@@ -30,8 +30,8 @@ export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair' | 'railing';
 const OPS = {
   slab: {
     ids: (s: Session) => s.selection.slabs,
-    select: (s: Session, id: Id) => s.selection.set([], [], [], [id]),
-    toggle: (s: Session, id: Id) => s.selection.toggleSlab(id),
+    select: (s: Session, id: Id) => s.selection.only('slabIds', [id]),
+    toggle: (s: Session, id: Id) => s.selection.toggle('slabIds', id),
     move: (s: Session, ids: Id[], vector: Vec2, preview: boolean) =>
       preview
         ? s.editor.preview('slab.move', { slabIds: ids, vector })
@@ -44,8 +44,8 @@ const OPS = {
   },
   hole: {
     ids: (s: Session) => s.selection.slabOpenings,
-    select: (s: Session, id: Id) => s.selection.set([], [], [], [], [id]),
-    toggle: (s: Session, id: Id) => s.selection.toggleSlabOpening(id),
+    select: (s: Session, id: Id) => s.selection.only('slabOpeningIds', [id]),
+    toggle: (s: Session, id: Id) => s.selection.toggle('slabOpeningIds', id),
     move: (s: Session, ids: Id[], vector: Vec2, preview: boolean) =>
       preview
         ? s.editor.preview('slabOpening.move', { openingIds: ids, vector })
@@ -59,8 +59,8 @@ const OPS = {
   // Střecha: klik vybere, tažení posune, uzel obrysu ref. čáry se táhne (roof.moveVertex).
   roof: {
     ids: (s: Session) => s.selection.roofs,
-    select: (s: Session, id: Id) => s.selection.set([], [], [], [], [], [], [], [], [id]),
-    toggle: (s: Session, id: Id) => s.selection.toggleRoof(id),
+    select: (s: Session, id: Id) => s.selection.only('roofIds', [id]),
+    toggle: (s: Session, id: Id) => s.selection.toggle('roofIds', id),
     move: (s: Session, ids: Id[], vector: Vec2, preview: boolean) =>
       preview
         ? s.editor.preview('roof.move', { roofIds: ids, vector })
@@ -74,8 +74,8 @@ const OPS = {
   // Schodiště (S2): klik vybere, tažení posune výběr, body zadané čáry jsou úchopy (stair.update).
   stair: {
     ids: (s: Session) => s.selection.stairs,
-    select: (s: Session, id: Id) => s.selection.set([], [], [], [], [], [], [], [], [], [], [], [id]),
-    toggle: (s: Session, id: Id) => s.selection.toggleStair(id),
+    select: (s: Session, id: Id) => s.selection.only('stairIds', [id]),
+    toggle: (s: Session, id: Id) => s.selection.toggle('stairIds', id),
     move: (s: Session, ids: Id[], v: Vec2, preview: boolean) => {
       const p = { stairIds: ids, vector: { x: v.x, y: v.y, z: 0 } };
       return preview ? s.editor.preview('selection.move', p) : (s.run('selection.move', p), null);

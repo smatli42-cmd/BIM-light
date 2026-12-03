@@ -83,10 +83,10 @@ export function pressPlanLevel(s: Session, p: PointerInfo): Mode | null {
   const hit = planLevelUnder(s, p);
   if (!hit) return null;
   if (p.shift) {
-    s.selection.toggleLevelDim(hit.id);
+    s.selection.toggle('planLevelDimIds', hit.id);
     return DONE;
   }
-  if (!s.selection.levelDims.includes(hit.id)) s.selection.set([], [], [], [], [], [], [], [hit.id]);
+  if (!s.selection.planLevelDims.includes(hit.id)) s.selection.only('planLevelDimIds', [hit.id]);
   const d = s.model.planLevelDims[hit.id];
   // Hodnota s odkazovou čarou (kroužek terénu, rámeček mimo bod) se táhne sama, bod zůstane.
   const leader = !!d && (d.marker === 'circle' || d.point.x !== d.textAt.x || d.point.y !== d.textAt.y);

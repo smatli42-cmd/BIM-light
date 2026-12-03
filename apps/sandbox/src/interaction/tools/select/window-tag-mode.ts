@@ -79,6 +79,6 @@ export function pressWindowTag(s: Session, p: PointerInfo): Mode | null {
   if (p.shift) return null;
   const id = windowTagUnder(s, p);
   if (!id) return null;
-  s.selection.set([], [], [id]);
+  s.selection.only('openingIds', [id]);
   return new TagDragMode(s, id, p);
 }

@@ -1,18 +1,9 @@
 // Výběr rámečkem a přesun výběru tažením myší (pravidla-interakce: Výběr; základ 25).
-import {
-  add,
-  allWallGeometry,
-  boxSelect,
-  draftsInRect,
-  rectOf,
-  roundTo,
-  sub,
-  type Id,
-  type Vec2,
-} from '@bim-light/core';
+import { add, allWallGeometry, rectOf, roundTo, sub, type Id, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
+import { boxPick } from './box-pick.ts';
 
 const far = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) > DRAG_PX;
 
@@ -44,38 +35,10 @@ export class BoxMode implements Mode {
     }
     const v = s.viewport;
     const r = rectOf(v.toWorld(this.a), v.toWorld(this.b));
-    const crossing = this.b.x < this.a.x;
-    const got = boxSelect(s.model, s.view, r, crossing, s.filter);
-    const owner = { kind: 'storey' as const, storeyId: s.view.storeyId };
-    const drafts = s.screen.isolate ? [] : draftsInRect(s.model, s.view, owner, r, crossing);
-    if (this.add)
-      s.selection.set(
-        [...s.selection.walls, ...got.wallIds],
-        [...s.selection.dims, ...got.dimensionIds],
-        [...s.selection.openings, ...got.openingIds],
-        [...s.selection.slabs, ...got.slabIds],
-        [...s.selection.slabOpenings, ...got.slabOpeningIds],
-        [...s.selection.rooms, ...got.roomIds],
-        [...s.selection.sections],
-        [...s.selection.levelDims],
-        [...s.selection.roofs],
-        [...s.selection.beams, ...got.beamIds],
-        [...s.selection.drafts, ...drafts],
-      );
-    else
-      s.selection.set(
-        got.wallIds,
-        got.dimensionIds,
-        got.openingIds,
-        got.slabIds,
-        got.slabOpeningIds,
-        got.roomIds,
-        [],
-        [],
-        [],
-        got.beamIds,
-        drafts,
-      );
+    // Všechny druhy, které vrací jádro; Shift přidá a nic neubere (revize 52-1).
+    const got = boxPick(s, r, this.b.x < this.a.x);
+    if (this.add) s.selection.add(got);
+    else s.selection.setKinds(got);
   }
 
   down() {
@@ -114,7 +77,7 @@ export class PressWallMode implements Mode {
     this.active = false;
     const s = this.s;
     if (!this.dragging) {
-      if (!p.shift) s.selection.set([this.wallId]);
+      if (!p.shift) s.selection.only('wallIds', [this.wallId]);
       return;
     }
     if (Math.hypot(this.vector.x, this.vector.y) > 0.5)

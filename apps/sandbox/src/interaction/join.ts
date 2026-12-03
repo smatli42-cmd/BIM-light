@@ -78,18 +78,7 @@ export function joinClick(s: Session, id: Id | null) {
   if (!st.first) {
     st.first = id;
     const k = el.category;
-    s.selection.set(
-      [],
-      [],
-      [],
-      k === 'slab' ? [id] : [],
-      [],
-      [],
-      [],
-      [],
-      k === 'roof' ? [id] : [],
-      k === 'beam' ? [id] : [],
-    );
+    s.selection.only(k === 'slab' ? 'slabIds' : k === 'roof' ? 'roofIds' : 'beamIds', [id]);
     return s.changed();
   }
   const a = st.first;

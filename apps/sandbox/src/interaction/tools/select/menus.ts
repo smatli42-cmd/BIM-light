@@ -125,7 +125,8 @@ export function wallMenu(s: Session, wallId: Id, at: Vec2) {
       label: 'Vybrat stejný typ',
       action: () => {
         const type = findWall(s.model, wallId)?.typeId;
-        s.selection.set(
+        s.selection.only(
+          'wallIds',
           allWalls(s.model)
             .filter((w) => w.typeId === type && w.storeyId === s.storeyId)
             .map((w) => w.id),
@@ -141,7 +142,7 @@ export function wallMenu(s: Session, wallId: Id, at: Vec2) {
     ...arcItems(s, wallId),
     ...tempItems(s),
     // Celý výběr (i trámy a desky skupiny), stejně jako Del (skupiny-rozbor chyba 5).
-    { label: 'Smazat (Del)', action: () => s.run('selection.delete', s.selection.deleteParams()) },
+    { label: 'Smazat (Del)', action: () => s.run('selection.delete', s.selection.byKind()) },
   ]);
 }
 

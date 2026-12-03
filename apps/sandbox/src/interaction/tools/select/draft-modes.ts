@@ -44,7 +44,7 @@ export const draftGripViews = (s: Session) =>
 
 const DONE: Mode = { active: false, move() {}, up() {}, down: () => false, escape() {}, overlay: () => ({}) };
 
-const selectDraft = (s: Session, id: Id) => s.selection.set([], [], [], [], [], [], [], [], [], [], [id]);
+const selectDraft = (s: Session, id: Id) => s.selection.only('draftIds', [id]);
 
 /** Stisk na kresbu (úchyt, čára; s `inside` i plocha šrafy); undefined = nic pod kurzorem. */
 export function pressDraft(s: Session, p: PointerInfo, inside = false): Mode | undefined {
@@ -52,7 +52,7 @@ export function pressDraft(s: Session, p: PointerInfo, inside = false): Mode | u
   if (grip && !p.shift) return new DraftGripMode(s, grip.id, grip.index, p);
   const id = draftUnder(s, p, inside);
   if (!id) return undefined;
-  if (p.shift) return (s.selection.toggleDraft(id), DONE);
+  if (p.shift) return (s.selection.toggle('draftIds', id), DONE);
   if (!s.selection.drafts.includes(id)) selectDraft(s, id);
   return new DraftMoveMode(s, p);
 }

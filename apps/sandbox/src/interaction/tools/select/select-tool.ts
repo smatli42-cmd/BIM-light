@@ -85,18 +85,18 @@ export class SelectTool implements Tool {
     const op = openingUnder(this.s, p);
     const roof = pressRoofLine(this.s, p);
     if (roof !== undefined) return void (this.mode = roof);
-    if (op && p.shift) return this.s.selection.toggleOpening(op);
+    if (op && p.shift) return this.s.selection.toggle('openingIds', op);
     if (op) {
-      if (!this.s.selection.openings.includes(op)) this.s.selection.set([], [], [op]);
+      if (!this.s.selection.openings.includes(op)) this.s.selection.only('openingIds', [op]);
       this.mode = new PressOpeningMode(this.s, op, p);
       return;
     }
     const beam = pressBeam(this.s, p);
     if (beam !== undefined) return void (this.mode = beam);
     const id = wallsUnder(this.s, p)[0];
-    if (id && p.shift) return this.s.selection.toggleWall(id);
+    if (id && p.shift) return this.s.selection.toggle('wallIds', id);
     if (id) {
-      if (!this.s.selection.walls.includes(id)) this.s.selection.set([id]);
+      if (!this.s.selection.walls.includes(id)) this.s.selection.only('wallIds', [id]);
       this.mode = new PressWallMode(this.s, id, p);
       return;
     }
@@ -153,7 +153,7 @@ export class SelectTool implements Tool {
     const s = this.s;
     const hit = hitAt(s, p.screen);
     if (hit && (hit.kind === 'dim-text' || hit.kind === 'dim-line' || hit.kind === 'lock')) {
-      if (!s.selection.dims.includes(hit.dim.id)) s.selection.set([], [hit.dim.id]);
+      if (!s.selection.dims.includes(hit.dim.id)) s.selection.only('dimensionIds', [hit.dim.id]);
       return dimMenu(s, hit.dim, p.screen);
     }
     if (hit?.kind === 'slab-vertex' && roomLeaderMenu(s, hit.grip, p.screen)) return;
@@ -162,12 +162,12 @@ export class SelectTool implements Tool {
     if (this.faceOfSelected(p, (face, id) => edgeMenu(s, id, face, p, (m) => (this.mode = m)))) return;
     const op = openingUnder(this.s, p);
     if (op) {
-      if (!s.selection.openings.includes(op)) s.selection.set([], [], [op]);
+      if (!s.selection.openings.includes(op)) s.selection.only('openingIds', [op]);
       return openingMenu(s, op, p.screen);
     }
     const id = wallsUnder(this.s, p)[0];
     if (!id) return tempMenu(s, p.screen);
-    if (!s.selection.walls.includes(id)) s.selection.set([id]);
+    if (!s.selection.walls.includes(id)) s.selection.only('wallIds', [id]);
     wallMenu(s, id, p.screen);
   }
 

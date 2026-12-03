@@ -57,7 +57,7 @@ export class PressOpeningMode implements Mode {
     this.active = false;
     const s = this.s;
     if (!this.dragging) {
-      if (!p.shift) s.selection.set([], [], [this.openingId]);
+      if (!p.shift) s.selection.only('openingIds', [this.openingId]);
       return;
     }
     if (Math.hypot(this.vector.x, this.vector.y) > 0.5) s.run('opening.move', this.params());

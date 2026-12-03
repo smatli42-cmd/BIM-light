@@ -1,6 +1,6 @@
 // Vložit ze schránky (Ctrl+V, Ctrl+D): náhled se nese na myši, klik vloží. Stěny přes wall.paste, výběr
 // všech druhů a skupiny přes selection.copy (skupina = nová instance Propojená / Samostatná).
-import { add, leftNormal, mul, norm, sub, type Vec2 } from '@bim-light/core';
+import { add, leftNormal, mul, norm, pickIdsOf, sub, type Vec2 } from '@bim-light/core';
 import type { Overlay } from '../../types.ts';
 import { typeThickness } from '../wall-links.ts';
 import { PointCommand } from './base.ts';
@@ -26,7 +26,7 @@ export class PasteTool extends PointCommand {
       vector: sub(p, c.base),
     });
     this.s.setTool('select');
-    if (r.ok) this.s.selection.set(r.created);
+    if (r.ok) this.s.selection.only('wallIds', pickIdsOf(this.s.model, r.created).wallIds ?? []);
   }
 
   private selParams(p: Vec2) {

@@ -21,8 +21,8 @@ export function railingEnds(m: Model, id: Id): Vec2[] {
 
 export const RAILING_OPS = {
   ids: (s: Session) => s.selection.railings,
-  select: (s: Session, id: Id) => s.selection.set([], [], [], [], [], [], [], [], [], [], [], [], [id]),
-  toggle: (s: Session, id: Id) => s.selection.toggleRailing(id),
+  select: (s: Session, id: Id) => s.selection.only('railingIds', [id]),
+  toggle: (s: Session, id: Id) => s.selection.toggle('railingIds', id),
   move: (s: Session, ids: Id[], v: Vec2, preview: boolean) => {
     const p = { railingIds: ids, vector: { x: v.x, y: v.y, z: 0 } };
     return preview ? s.editor.preview('selection.move', p) : (s.run('selection.move', p), null);

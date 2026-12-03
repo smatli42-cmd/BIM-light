@@ -122,10 +122,10 @@ export function pressSection(s: Session, p: PointerInfo): Mode | null {
   const id = sectionUnder(s, p);
   if (!id) return null;
   if (p.shift) {
-    s.selection.toggleSection(id);
+    s.selection.toggle('sectionIds', id);
     return DONE;
   }
-  if (!s.selection.sections.includes(id)) s.selection.set([], [], [], [], [], [], [id]);
+  if (!s.selection.sections.includes(id)) s.selection.only('sectionIds', [id]);
   return new SectionDragMode(s, id, p, null);
 }
 
