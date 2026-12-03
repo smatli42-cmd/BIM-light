@@ -10,7 +10,7 @@ import { followRoofFrames } from '../roof-frame/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followStairs } from '../stair/follow.ts';
 import { followRailings } from '../railing/follow.ts';
-import { followBeamPlaces } from '../beam/follow.ts';
+import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followGroups } from '../group/follow.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
 import { wallShapeViolation } from '../wall/shape.ts';
@@ -151,7 +151,11 @@ export class Editor {
       ),
       id,
     );
-    return followGroups(b, followElevations(b, m, id), { newId: id, variant: this.variant });
+    // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
+    const cut = followBeamCuts(b, m);
+    const grouped = followGroups(b, followElevations(b, cut, id), { newId: id, variant: this.variant });
+    // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
+    return grouped === cut ? grouped : followBeamCuts(b, grouped);
   }
 
   /** Spustí dotaz (jen čtení, bez Undo) podle jména s parametry v JSON. */

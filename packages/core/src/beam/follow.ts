@@ -71,3 +71,33 @@ export function followBeamPlaces(before: Model, after: Model): Model {
   }
   return m;
 }
+
+/** Cíl zakončení (prvek nebo střecha) ještě v modelu je? */
+function cutTargetExists(m: Model, c: NonNullable<Beam['startCut']>): boolean {
+  if (c.kind === 'element' || c.kind === 'miter') return !!m.elements[c.elementId];
+  if (c.kind === 'roof' || c.kind === 'roofPlane') return m.elements[c.roofId]?.category === 'roof';
+  return true;
+}
+
+/**
+ * Zakončení konce, jehož cíl (prvek, střecha) zmizel, se zruší (revize 41-1, nález kontroly celistvosti):
+ * geometrie se nemění – chybějící cíl se počítal jako kolmý řez – a v datech nezůstane odkaz do prázdna.
+ * Stejné pravidlo jako u umístění trámu (zmizí-li hostitel, umístění se zruší).
+ */
+export function followBeamCuts(before: Model, after: Model): Model {
+  if (before.elements === after.elements) return after;
+  const changed: Beam[] = [];
+  for (const e of Object.values(after.elements)) {
+    if (e.category !== 'beam' || (!e.startCut && !e.endCut)) continue;
+    const dropStart = !!e.startCut && !cutTargetExists(after, e.startCut);
+    const dropEnd = !!e.endCut && !cutTargetExists(after, e.endCut);
+    if (!dropStart && !dropEnd) continue;
+    const { startCut, endCut, ...rest } = e;
+    changed.push({
+      ...rest,
+      ...(startCut && !dropStart && { startCut }),
+      ...(endCut && !dropEnd && { endCut }),
+    });
+  }
+  return changed.length ? putElements(after, changed) : after;
+}
