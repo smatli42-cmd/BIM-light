@@ -22,12 +22,12 @@ export function toolChecks(s: Session) {
   const p = stairPresetParams(s, { x: 0, y: 0 }, 0);
   const m = s.editor.preview('stair.createPreset', { ...p, shape: 'straight' });
   if (!m) return { checks: null, label: '' };
-  let r = TOOL_CHECKS.get(m);
-  if (!r) {
-    const st = allStairs(m).find((x) => !s.model.stairs[x.id]);
-    const all = checksOf(m, st);
-    const checks = all.checks?.filter((c) => !['headroom', 'fit', 'railing'].includes(c.key)) ?? null;
-    TOOL_CHECKS.set(m, (r = { ...all, checks }));
-  }
+  const hit = TOOL_CHECKS.get(m);
+  if (hit) return hit;
+  const st = allStairs(m).find((x) => !s.model.stairs[x.id]);
+  const all = checksOf(m, st);
+  const checks = all.checks?.filter((c) => !['headroom', 'fit', 'railing'].includes(c.key)) ?? null;
+  const r = { ...all, checks };
+  TOOL_CHECKS.set(m, r);
   return r;
 }
