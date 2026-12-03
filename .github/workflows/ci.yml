@@ -13,6 +13,11 @@ jobs:
   check:
     name: Kontrola a testy
     runs-on: ubuntu-latest
+    # Novější push téže větve zruší rozběhnuté kontroly staršího (revize 71-3: série malých commitů už neběží
+    # souběžně). Jen u kontrol – nasazení má vlastní skupinu a nikdy se neruší v půlce.
+    concurrency:
+      group: kontrola-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,12 +35,25 @@ jobs:
         run: npm run check:size
       - name: Testy jádra (Vitest)
         run: npm test
-      - name: Prohlížeč pro e2e
-        run: npx playwright install --with-deps chromium
-      - name: Testy v prohlížeči (Playwright)
-        run: npm run test:e2e
       - name: Sestavení sandboxu
         run: npm run build
+      - name: Prohlížeč pro e2e
+        run: npx playwright install --with-deps chromium
+      # Testy běží proti sestavení z předchozího kroku (E2E_PREBUILT) – stejné soubory jdou pak na Pages.
+      - name: Testy v prohlížeči (Playwright)
+        run: npm run test:e2e
+        env:
+          E2E_PREBUILT: '1'
+      - name: Záznam selhání testů v prohlížeči
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            apps/sandbox/playwright-report
+            apps/sandbox/test-results
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
