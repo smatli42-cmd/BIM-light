@@ -37,7 +37,7 @@
 .schedule-table th {
   position: sticky;
   top: 0;
-  background: var(--panel);
+  background: var(--surface);
   font-weight: 600;
 }
 .schedule-table .num {
