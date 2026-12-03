@@ -16,14 +16,14 @@ import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { draftOf } from '../draft/shared.ts';
 import { electroOf } from '../electro/shared.ts';
-import { SELECTION_KEYS } from '../../transform/types.ts';
+import { PICK_KEYS, type PickKey } from '../../selection/keys.ts';
 import type { Model } from '../../model/types.ts';
 import { pruneDraftDims } from '../draft/prune.ts';
 
 const IDS = { type: 'array', items: S.id } as JsonSchema;
-/** Starší klíč: výškové kóty a popisy v řezu (levelDims, sectionDims, compositionTags) i výškové kóty půdorysu. */
-const KEYS = [...SELECTION_KEYS, 'levelDimIds'] as const;
-type DeleteKey = (typeof KEYS)[number];
+/** Klíče výběru rozhraní: `levelDimIds` = kóty a popisy v řezu (bere i výškové kóty půdorysu – starší volání). */
+const KEYS = PICK_KEYS;
+type DeleteKey = PickKey;
 type Params = Partial<Record<DeleteKey, Id[]>>;
 
 /** Kontrola, že prvek existuje – pro každý klíč výběru (nový klíč bez řádku neprojde překladem). */
