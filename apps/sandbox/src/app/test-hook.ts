@@ -44,6 +44,8 @@ export interface TestHook {
     rooms: string[];
     /** Vybraný líc stěny v místnosti (povrchy). */
     face: { roomId: string; wallId: string; side: string } | null;
+    /** Celý výběr po klíčích výběru z registru (jen neprázdné druhy). */
+    kinds: Record<string, readonly string[]>;
   };
   tool(): string;
   storeyId(): string;
@@ -106,6 +108,7 @@ function selectionOf(s: Session) {
     slabOpenings: [...s.selection.slabOpenings],
     rooms: [...s.selection.rooms],
     face: s.selection.face,
+    kinds: s.selection.byKind(),
   };
 }
 
