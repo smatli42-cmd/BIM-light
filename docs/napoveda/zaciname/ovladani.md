@@ -33,6 +33,27 @@ poradi: 2
 - Typicky: vyber rámečkem půl místnosti, Shift + rámečkem přidej schodiště, **M** přesune vše dohromady.
   Zkus na [ukázce](ukazka:registr-druhu).
 
+## Skrýt a izolovat výběr, vrstvy označených
+
+- Vybraný prvek je na plátně modře obtažený – stěna, deska, střecha, trám, schodiště (nášlapy) i zábradlí
+  (osa madla), ať jsi ho vybral klikem, rámečkem nebo Ctrl+A.
+- **Alt+H** vybrané v okně dočasně skryje, **Alt+I** ukáže jen vybrané (izolace), **Alt+R** vrátí vše. Totéž
+  je v info boxu (oddíl Zobrazení v okně) a v nabídce pravého tlačítka. **Skrýt v pohledu** skryje trvale –
+  pohled si to pamatuje – a **Odkrýt vše** to vrátí.
+- Jde to pro **všechny druhy** ve výběru: stěny, okna a dveře, desky, střechy, trámy, schodiště, zábradlí,
+  místnosti, kóty, značky řezů i 2D kresbu. Izolace prvku stavby nechá kóty a 2D kresbu být.
+  Kóty a popisy **v okně řezu** skrýt nejdou; program to napíše.
+- **Vrstvy označených** (spodní lišta › ikona Rychlé volby vrstev): **Skrýt vrstvy označených** skryje vrstvu každého vybraného
+  prvku, **Skrýt ostatní vrstvy** nechá jen je. Vrstva je přepínač viditelnosti celé kategorie prvků; bere se
+  z druhu prvku, u kót a 2D kresby je to jejich skupina anotací. Funguje s jakýmkoli vybraným prvkem – i s deskou,
+  střechou, trámem, schodištěm a zábradlím.
+- Co nakreslíš v režimu **Upravit skupinu** (stěnu, desku, trám i schodiště se zábradlím), patří po **Hotovo**
+  skupině.
+- Typicky: vyber schodiště → Alt+I → uprav ho bez okolí → Alt+R. Nebo vyber desku → Skrýt vrstvy označených →
+  desky z půdorysu zmizí. Zkus na [ukázce](ukazka:registr-druhu).
+- Pro AI totéž příkazy `view.hideTemporary`, `view.isolateTemporary`, `view.hideElements`
+  a `view.setLayerStates`.
+
 ## Nástroj ve 3D okně
 
 Ve 3D okně zatím jde jen **vybírat**, kreslit **trám** a **spojit prvky**. Když klikneš do 3D okna s nástrojem,
