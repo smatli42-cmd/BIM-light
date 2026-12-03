@@ -1,6 +1,7 @@
 // Verze projektu v úložišti (sekce 17a): atomický zápis (nová verze vedle staré, ověření přečtením zpět,
 // teprve pak přepnutí ukazatele), posledních N průběžných verzí, při poškozené poslední verzi předchozí,
 // hlídání místa a trvalé úložiště. Ruční (datované) verze se nemažou.
+import type { IntegrityIssue } from '../integrity/types.ts';
 import type { Model } from '../model/types.ts';
 import {
   isQuotaError,
@@ -42,6 +43,8 @@ export type LoadVersionResult =
       /** Otevřela se starší verze, protože novější byly poškozené. */
       readonly fallback: boolean;
       readonly migratedFrom?: number | undefined;
+      /** Porušení celistvosti nalezená při načtení (revize 02-1); verze se i tak otevře. */
+      readonly issues: readonly IntegrityIssue[];
     }
   | { readonly ok: false; readonly error: string };
 
@@ -169,7 +172,14 @@ export class ProjectArchive {
     const r = parseProject(v.text);
     if (!r.ok) return r;
     const { text: _text, ...version } = v;
-    return { ok: true, model: r.model, version, fallback: false, migratedFrom: r.migratedFrom };
+    return {
+      ok: true,
+      model: r.model,
+      version,
+      fallback: false,
+      migratedFrom: r.migratedFrom,
+      issues: r.issues,
+    };
   }
 
   /** Označí projekt jako uložený / neuložený do souboru (bez nové verze). */

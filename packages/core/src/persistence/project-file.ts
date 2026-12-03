@@ -1,5 +1,9 @@
 // Uložení a načtení projektu jako JSON (základy 9, 13; rozhodnutí 17).
 // Načtení projde migracemi podle SCHEMA_VERSION. Ruční uložení navíc vytvoří datovanou verzi.
+import { checkIntegrity } from '../integrity/check.ts';
+import { withAllParts } from '../integrity/check-structure.ts';
+import { RECORD_PARTS } from '../integrity/names.ts';
+import type { IntegrityIssue } from '../integrity/types.ts';
 import { SCHEMA_VERSION, type Model } from '../model/types.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import { PROJECT_MIGRATIONS } from './migrations.ts';
@@ -15,21 +19,50 @@ export function serializeProject(model: Model): string {
 }
 
 export type LoadResult =
-  | { readonly ok: true; readonly model: Model; readonly migratedFrom?: number }
+  | {
+      readonly ok: true;
+      readonly model: Model;
+      readonly migratedFrom?: number;
+      /** Porušení celistvosti nalezená při načtení (prázdné = v pořádku); model se kvůli nim nemění. */
+      readonly issues: readonly IntegrityIssue[];
+    }
   | { readonly ok: false; readonly error: string };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Kontrola tvaru po migraci (sekce 17a): bez ní se výsledek nepoužije. */
+/**
+ * Kontrola tvaru po migraci (sekce 17a, revize 02-1): bez ní se výsledek nepoužije. Část modelu, která není
+ * objekt, nebo záznam, který není objekt, se otevřít nedá (načte se starší verze). Chybějící část a odkazy
+ * do prázdna otevření nebrání – ohlásí je kontrola celistvosti.
+ */
 function shapeProblem(m: Record<string, unknown>): string | null {
   const project = m['project'];
   if (!isRecord(project) || typeof project['id'] !== 'string' || typeof project['name'] !== 'string')
     return 'chybí údaje projektu';
-  for (const part of ['buildings', 'storeys', 'elements', 'views', 'wallTypes'])
+  for (const part of RECORD_PARTS) {
+    if (!(part in m)) continue;
+    const rec = m[part];
+    if (!isRecord(rec) || Object.values(rec).some((x) => !isRecord(x))) return `poškozená část „${part}“`;
+  }
+  for (const part of ['display', 'joinPriorities', 'elevationsAround'])
     if (part in m && !isRecord(m[part])) return `poškozená část „${part}“`;
+  if (!isRecord(m['display'])) return 'chybí nastavení zobrazení';
   if (!isRecord(m['views']) || Object.keys(m['views']).length === 0) return 'projekt nemá žádný pohled';
   return null;
+}
+
+/**
+ * Kontrola celistvosti načteného modelu (vzor Revit Audit): soubor se otevře i s porušením a seznam řekne,
+ * co je poškozené. Nic se nemaže ani neopravuje; jen chybějící část modelu se doplní prázdná, aby šel
+ * projekt vůbec otevřít (a je v seznamu).
+ */
+function audited(raw: Model): { model: Model; issues: readonly IntegrityIssue[] } | string {
+  try {
+    return { model: withAllParts(raw).model, issues: checkIntegrity(raw) };
+  } catch (e) {
+    return `kontrola modelu selhala: ${e instanceof Error ? e.message : String(e)}`;
+  }
 }
 
 export function parseProject(text: string, migrations: Migrations = PROJECT_MIGRATIONS): LoadResult {
@@ -61,8 +94,9 @@ export function parseProject(text: string, migrations: Migrations = PROJECT_MIGR
   const problem = shapeProblem(result.data);
   if (problem) return { ok: false, error: `Soubor je poškozený (${problem})` };
   const from = result.applied[0];
-  const model = result.data as unknown as Model;
-  return from === undefined ? { ok: true, model } : { ok: true, model, migratedFrom: from };
+  const audit = audited(result.data as unknown as Model);
+  if (typeof audit === 'string') return { ok: false, error: `Soubor je poškozený (${audit})` };
+  return from === undefined ? { ok: true, ...audit } : { ok: true, ...audit, migratedFrom: from };
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

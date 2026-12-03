@@ -1,6 +1,7 @@
 // Otevřít / Uložit / Uložit jako přes platformu (sekce 17): ruční uložení zapíše soubor a v úložišti vytvoří
 // datovanou verzi („Projekt_2026-11-21_0915.bim“); otevření projde migracemi nad kopií a původní text souboru
 // zůstane jako jedna z verzí. Soubor se přepíše jen novým uložením, nikdy při otevření.
+import type { IntegrityIssue } from '../integrity/types.ts';
 import type { Model } from '../model/types.ts';
 import { PROJECT_EXTENSION, parseProject, serializeProject, versionedFileName } from './project-file.ts';
 import type { ProjectArchive } from './project-archive.ts';
@@ -12,6 +13,8 @@ export type OpenFileResult =
       readonly model: Model;
       readonly ref: FileRef;
       readonly migratedFrom?: number | undefined;
+      /** Porušení celistvosti nalezená při načtení (revize 02-1); soubor se i tak otevře. */
+      readonly issues: readonly IntegrityIssue[];
     }
   | { readonly ok: false; readonly cancelled: true }
   | { readonly ok: false; readonly cancelled: false; readonly error: string };
@@ -63,7 +66,7 @@ export async function openProjectFile(
     })
     .catch(() => undefined);
   await platform.files.remember(r.model.project.id, picked.ref).catch(() => undefined);
-  return { ok: true, model: r.model, ref: picked.ref, migratedFrom: r.migratedFrom };
+  return { ok: true, model: r.model, ref: picked.ref, migratedFrom: r.migratedFrom, issues: r.issues };
 }
 
 /** Uloží projekt do souboru: `ref` = Uložit (přepsat), bez něj nebo `as` = Uložit jako. */
