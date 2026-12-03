@@ -3,15 +3,8 @@
 import {
   isOutlineRef,
   allWallGeometry,
-  beamOutline,
-  findBeam,
-  findRoof,
-  roofGeometry,
   edgePath,
   facePath,
-  findSlab,
-  roomInfo,
-  openingOutline,
   tessellate,
   type Id,
   type Vec2,
@@ -20,6 +13,7 @@ import {
 import { uiPx } from '../session/ui-scale.ts';
 import type { Session } from '../session/session.ts';
 import type { Overlay } from '../interaction/types.ts';
+import { outlinesOf } from './outlines.ts';
 
 export const AUX = '#2b8cff';
 export const AUX_LIGHT = '#8cc6ff';
@@ -45,7 +39,7 @@ function poly(ctx: Ctx, s: Session, pts: readonly Vec2[], closed = true) {
   if (closed) ctx.closePath();
 }
 
-/** Obrysy stěn a otvorů (výběr, zvýraznění pod kurzorem). */
+/** Obrysy prvků všech druhů (výběr, zvýraznění pod kurzorem); obrys druhu dává tabulka v outlines.ts. */
 export function drawWallOutlines(
   ctx: Ctx,
   s: Session,
@@ -62,28 +56,6 @@ export function drawWallOutlines(
       poly(ctx, s, loop, closed);
       ctx.stroke();
     }
-}
-
-/** Obrysy prvku pro zvýraznění: [smyčka, uzavřená]; střecha = hrany (otevřené čáry). */
-function outlinesOf(
-  model: Model,
-  id: Id,
-  geoms: ReturnType<typeof allWallGeometry>,
-): [readonly Vec2[], boolean][] {
-  const o = model.openings[id];
-  if (o) return [[openingOutline(model, o), true]];
-  const room = model.rooms[id];
-  if (room) {
-    const g = roomInfo(model, room);
-    return [g.outline, ...g.holes].filter((l) => l.length).map((l) => [l, true]);
-  }
-  const beam = findBeam(model, id);
-  if (beam) return [[beamOutline(model, beam), true]];
-  const roof = findRoof(model, id);
-  if (roof) return roofGeometry(model, roof).lines.map((l) => [[l.a, l.b], false]);
-  const slab = findSlab(model, id) ?? model.slabOpenings[id];
-  if (slab) return [[slab.outline, true]];
-  return (geoms.get(id)?.outlines ?? []).map((l) => [l, true]);
 }
 
 function drawSnap(ctx: Ctx, s: Session, o: Overlay) {

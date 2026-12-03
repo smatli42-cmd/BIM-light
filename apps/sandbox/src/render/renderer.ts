@@ -21,6 +21,7 @@ import { drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
 import { viewDrawing } from './drawings.ts';
 import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, FLASH, SELECT } from './overlay.ts';
 import { drawLock, drawTempDim } from './overlay-dims.ts';
+import { outlined } from './outlines.ts';
 import { draftGripViews } from '../interaction/tools/select/draft-modes.ts';
 
 function drawModel(r: RenderContext, s: Session, model: Model, hidden: readonly string[]) {
@@ -42,19 +43,6 @@ function drawModel(r: RenderContext, s: Session, model: Model, hidden: readonly 
   for (const [p, c] of marked) drawPrimitive(r, p, c);
   drawRevealed(r, s, model, drawing);
 }
-
-/** Vybrané prvky, které se zvýrazní obrysem. */
-const outlined = (sel: Session['selection']) => [
-  ...sel.walls,
-  ...sel.openings,
-  ...sel.slabs,
-  ...sel.roofs,
-  ...sel.beams,
-  ...sel.stairs,
-  ...sel.railings,
-  ...sel.slabOpenings,
-  ...sel.rooms,
-];
 
 export function render(ctx: CanvasRenderingContext2D, s: Session) {
   const v = s.viewport;

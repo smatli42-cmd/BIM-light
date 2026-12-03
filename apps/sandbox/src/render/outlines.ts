@@ -1,0 +1,70 @@
+// Obrys vybraného prvku na plátně (zvýraznění výběru a prvku pod kurzorem). Jedna tabulka „druh → obrys“
+// (revize 04-3, kolo 5c): druhy jsou z registru jádra; test úplnosti hlídá, že každý druh, který jde vybrat
+// a není anotace, obrys má. Anotace (kóty, 2D kresba) se zvýrazňují barvou své kresby v renderer.ts.
+import {
+  beamOutline,
+  ELEMENT_KINDS,
+  itemOf,
+  openingOutline,
+  pickKeyOfKind,
+  railingGeometry,
+  roofGeometry,
+  roomInfo,
+  rulesFor,
+  stairPlanLoops,
+  type allWallGeometry,
+  type ElementKind,
+  type Id,
+  type KindRecords,
+  type Model,
+  type PickKey,
+  type Vec2,
+} from '@bim-light/core';
+import type { Selection } from '../session/selection.ts';
+
+/** Smyčka obrysu a zda je uzavřená (střecha a zábradlí = otevřené čáry). */
+export type OutlineLoop = [readonly Vec2[], boolean];
+
+type WallGeoms = ReturnType<typeof allWallGeometry>;
+type Outliner<K extends ElementKind> = (m: Model, rec: KindRecords[K], walls: WallGeoms) => OutlineLoop[];
+
+const closed = (loops: readonly (readonly Vec2[])[]): OutlineLoop[] =>
+  loops.filter((l) => l.length).map((l) => [l, true]);
+
+/** Obrys podle druhu prvku; druh bez řádku (anotace, krov, skupina…) obrys nemá. */
+export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
+  // Stěna přerušená otvorem má víc smyček (Z4); stěna mimo podlaží pohledu obrys nemá.
+  wall: (_m, w, walls) => closed(walls.get(w.id)?.outlines ?? []),
+  slab: (_m, sl) => [[sl.outline, true]],
+  // Střecha = hrany (okap, hřeben, nároží).
+  roof: (m, r) => roofGeometry(m, r).lines.map((l) => [[l.a, l.b], false]),
+  beam: (m, b) => [[beamOutline(m, b), true]],
+  // Schodiště = nášlapy a podesty (stejné plochy jako klik a rámeček).
+  stair: (m, st) => closed(stairPlanLoops(m, st)),
+  // Zábradlí = osa madla.
+  railing: (m, r) => {
+    const g = railingGeometry(m, r);
+    return typeof g === 'string' ? [] : [[g.parts.rail, false]];
+  },
+  opening: (m, o) => [[openingOutline(m, o), true]],
+  slabOpening: (_m, o) => [[o.outline, true]],
+  room: (m, room) => {
+    const g = roomInfo(m, room);
+    return closed([g.outline, ...g.holes]);
+  },
+};
+
+/** Obrysy prvku pro zvýraznění; neznámé id nebo druh bez obrysu = []. */
+export function outlinesOf(model: Model, id: Id, walls: WallGeoms): OutlineLoop[] {
+  const it = itemOf(model, id);
+  const fn = it && (OUTLINES[it.kind] as Outliner<ElementKind> | undefined);
+  return it && fn ? fn(model, it.record, walls) : [];
+}
+
+/** Klíče výběru, které se zvýrazňují obrysem: druhy z registru, které nejsou anotace. */
+export const OUTLINED_KEYS: readonly PickKey[] = [
+  ...new Set(ELEMENT_KINDS.filter((k) => !rulesFor(k).annotation).flatMap((k) => pickKeyOfKind(k) ?? [])),
+];
+
+/** Vybrané prvky, které se zvýrazní obrysem. */
+export const outlined = (sel: Selection): Id[] => OUTLINED_KEYS.flatMap((k) => sel.of(k));

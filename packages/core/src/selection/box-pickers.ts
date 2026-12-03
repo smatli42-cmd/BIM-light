@@ -17,7 +17,7 @@ import type { ElementKind } from '../rules/cross-rules.ts';
 import { itemsOfKind, type KindRecords } from '../rules/items.ts';
 import { selectableSlabOpenings } from '../slab-opening/pick.ts';
 import { selectableSlabs } from '../slab/pick.ts';
-import { stairGeometry } from '../stair/geometry.ts';
+import { stairPlanLoops } from '../stair/pick.ts';
 import { viewDimensionSettings } from '../style/dimension-settings.ts';
 import type { SelectionKey } from '../transform/types.ts';
 import { isDimensionVisible } from '../view/draw-view.ts';
@@ -87,12 +87,7 @@ export const BOX_PICKERS: Readonly<Record<SelectionKey, BoxPicker>> = {
       .filter((b) => c.take(beamOutline(c.model, b)))
       .map((b) => b.id),
   // Schodiště: nášlapy a podesty (stejné plochy jako klik – stair/pick.ts).
-  stairIds: (c) =>
-    pickKind(c, 'stair', (s) => {
-      const g = stairGeometry(c.model, s);
-      if (typeof g === 'string') return [];
-      return [...g.layout.treads.map((t) => t.outline), ...g.layout.landings.map((l) => l.outline)];
-    }),
+  stairIds: (c) => pickKind(c, 'stair', (s) => stairPlanLoops(c.model, s)),
   // Zábradlí: osa madla po úsecích.
   railingIds: (c) =>
     pickKind(c, 'railing', (r) => {
