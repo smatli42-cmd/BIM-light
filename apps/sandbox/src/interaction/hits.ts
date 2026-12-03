@@ -19,6 +19,7 @@ import {
   wallGeometry,
   wallOutward,
   viewDimensionLayouts,
+  wallDrawProblem,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { dormerGeo, dormerGripPoints } from './tools/select/dormer-modes.ts';
@@ -132,6 +133,8 @@ export function gripViews(s: Session): GripView[] {
   // Stěna vikýře má úchyty celého vikýře (slabGripViews).
   // Stěna z obrysu nemá konce ani zakřivení (STAV-steny-tvar); upravuje se obrysem.
   if (!w || s.tool.id !== 'select' || dormerOf(s.model, w.id) || w.outline) return [];
+  // Stěna, kterou nejde spočítat (revize 34-1: chybí typ), úchyty nemá – jde jen smazat.
+  if (wallDrawProblem(s.model, w) !== null) return [];
   const ends = (['start', 'end'] as const).map((end) => ({
     wallId: w.id,
     end,

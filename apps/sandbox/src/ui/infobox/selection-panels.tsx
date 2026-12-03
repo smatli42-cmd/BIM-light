@@ -2,7 +2,15 @@
 // ručních podmínek. Klíče jsou z registru druhů jádra (`PICK_KEYS`), takže chybějící řádek pro nový klíč
 // neprojde překladem. Pořadí řádků = pořadí panelů v info boxu. Panely si vybrané prvky čtou samy a bez nich
 // nevykreslí nic – při výběru více druhů se ukážou pod sebou.
-import { findSlab, findWall, openingsTitle, type PickKey, type Slab, type Wall } from '@bim-light/core';
+import {
+  findSlab,
+  findWall,
+  openingsTitle,
+  wallDrawProblem,
+  type PickKey,
+  type Slab,
+  type Wall,
+} from '@bim-light/core';
 import type { JSX } from 'preact';
 import type { Session } from '../../session/session.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
@@ -20,6 +28,7 @@ import { SelectedSectionsInfo } from './SectionInfo.tsx';
 import { SelectedSlabsInfo } from './SlabInfo.tsx';
 import { SelectedSlabOpenings } from './SlabOpeningInfo.tsx';
 import { SelectedWallsInfo } from './WallInfo.tsx';
+import { BrokenWalls } from './BrokenWalls.tsx';
 
 type Panel = (p: { s: Session }) => JSX.Element | null;
 
@@ -33,9 +42,15 @@ export interface InfoRow {
 }
 
 function WallsPanel({ s }: { s: Session }) {
-  const walls = s.selection.walls.map((id) => findWall(s.model, id)).filter((w): w is Wall => !!w);
-  if (!walls.length) return null;
-  return <SelectedWallsInfo key={walls.map((w) => w.id).join()} s={s} walls={walls} />;
+  const all = s.selection.walls.map((id) => findWall(s.model, id)).filter((w): w is Wall => !!w);
+  // Stěnu, kterou nejde spočítat (revize 34-1), panel vlastností neukáže – místo něj důvod a Smazat.
+  const walls = all.filter((w) => wallDrawProblem(s.model, w) === null);
+  return (
+    <>
+      <BrokenWalls s={s} walls={all.filter((w) => !walls.includes(w))} />
+      {walls.length > 0 && <SelectedWallsInfo key={walls.map((w) => w.id).join()} s={s} walls={walls} />}
+    </>
+  );
 }
 
 function SlabsPanel({ s }: { s: Session }) {
