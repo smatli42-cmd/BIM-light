@@ -95,6 +95,17 @@ describe('revize kódu 50-2, 50-3: Zpět / Znovu a rozdělaný nástroj', () => 
     expect(s.selection.walls).toEqual([a]);
   });
 
+  it('revize 50-2: Zpět vezme příkazu Přesun jeho výběr – nástroj se vrátí na Výběr bez chybové hlášky', () => {
+    const s = new Session();
+    const a = wall(s, 0);
+    s.selection.set([a]);
+    s.setTool('move');
+    expect(s.tool.id).toBe('move');
+    expect(s.undo()).toBe(true);
+    expect(s.tool.id).toBe('select');
+    expect(s.toasts).toEqual([]);
+  });
+
   it('revize 50-3: Backspace smaže stěnu řetězu, ne jiný příkaz, který proběhl mezi kliky', () => {
     const { s, c } = chain();
     const [first] = allWalls(s.model);

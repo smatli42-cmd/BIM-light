@@ -7,6 +7,7 @@
 // Cvičná lekce má vlastní historii (při startu se historie projektu odloží a po lekci vrátí), takže Zpět
 // během lekce na kroky projektu nedosáhne.
 import type { HistoryMark } from '@bim-light/core';
+import { NEEDS_SELECTION } from '../interaction/tools/index.ts';
 import type { Session } from './session.ts';
 
 interface Scope {
@@ -69,9 +70,11 @@ export function historyChanged(s: Session) {
   s.menu = null;
   s.pet = null;
   s.valueEdit = null;
-  // Výchozí chování: nástroj se vytvoří znovu (zůstává zvolený, jen bez rozdělaného stavu).
+  // Výchozí chování: nástroj se vytvoří znovu (zůstává zvolený, jen bez rozdělaného stavu). Příkaz nad
+  // výběrem, kterému krok zpět výběr vzal, končí návratem k Výběru.
+  const id = s.tool.id;
   if (s.tool.modelChanged) s.tool.modelChanged();
-  else s.setTool(s.tool.id);
+  else s.setTool(NEEDS_SELECTION.includes(id) && s.selection.empty ? 'select' : id);
   for (const fn of ui(s).watchers) fn();
   s.changed();
 }
