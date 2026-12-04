@@ -1,0 +1,1261 @@
+{
+  "format": "bim-light-display",
+  "schemaVersion": 12,
+  "layers": {
+    "000000000000000000000I": {
+      "id": "000000000000000000000I",
+      "name": "Stěny a sloupy",
+      "kind": "category",
+      "categories": [
+        "wall",
+        "column",
+        "curtain-wall"
+      ]
+    },
+    "000000000000000000000J": {
+      "id": "000000000000000000000J",
+      "name": "Okna a dveře",
+      "kind": "category",
+      "categories": [
+        "window",
+        "door",
+        "opening"
+      ]
+    },
+    "000000000000000000000K": {
+      "id": "000000000000000000000K",
+      "name": "Desky",
+      "kind": "category",
+      "categories": [
+        "slab",
+        "covering"
+      ]
+    },
+    "000000000000000000000L": {
+      "id": "000000000000000000000L",
+      "name": "Střechy",
+      "kind": "category",
+      "categories": [
+        "roof"
+      ]
+    },
+    "000000000000000000000M": {
+      "id": "000000000000000000000M",
+      "name": "Schodiště a zábradlí",
+      "kind": "category",
+      "categories": [
+        "stair",
+        "railing"
+      ]
+    },
+    "000000000000000000000N": {
+      "id": "000000000000000000000N",
+      "name": "Místnosti",
+      "kind": "category",
+      "categories": [
+        "room"
+      ]
+    },
+    "000000000000000000000O": {
+      "id": "000000000000000000000O",
+      "name": "Nábytek",
+      "kind": "category",
+      "categories": [
+        "furniture"
+      ]
+    },
+    "000000000000000000000P": {
+      "id": "000000000000000000000P",
+      "name": "Situace",
+      "kind": "category",
+      "categories": [
+        "terrain",
+        "earthwork"
+      ]
+    },
+    "000000000000000000000Q": {
+      "id": "000000000000000000000Q",
+      "name": "Značky",
+      "kind": "category",
+      "categories": [
+        "symbol"
+      ]
+    },
+    "000000000000000000000R": {
+      "id": "000000000000000000000R",
+      "name": "Kresba 2D",
+      "kind": "annotation",
+      "categories": []
+    },
+    "000000000000000000000S": {
+      "id": "000000000000000000000S",
+      "name": "Kóty a popisky – studie",
+      "kind": "annotation",
+      "categories": []
+    },
+    "000000000000000000000T": {
+      "id": "000000000000000000000T",
+      "name": "Kóty a popisky – DSP a PPS",
+      "kind": "annotation",
+      "categories": []
+    },
+    "000000000000000000000U": {
+      "id": "000000000000000000000U",
+      "name": "Kóty a popisky – PPS",
+      "kind": "annotation",
+      "categories": []
+    },
+    "ann-sections": {
+      "id": "ann-sections",
+      "name": "Řezy a pohledy",
+      "kind": "annotation",
+      "categories": []
+    },
+    "layer-electro": {
+      "id": "layer-electro",
+      "name": "Elektro",
+      "kind": "category",
+      "categories": [
+        "electrical"
+      ]
+    },
+    "ann-electro": {
+      "id": "ann-electro",
+      "name": "Kóty a popisky – elektro",
+      "kind": "annotation",
+      "categories": []
+    },
+    "layer-krov": {
+      "id": "layer-krov",
+      "name": "Krov",
+      "kind": "category",
+      "categories": [
+        "beam"
+      ]
+    }
+  },
+  "layerCombinations": {
+    "000000000000000000000g": {
+      "id": "000000000000000000000g",
+      "name": "Studie",
+      "states": {
+        "000000000000000000000I": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000J": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000K": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000L": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000M": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000N": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000O": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000P": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000Q": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000R": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000S": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000T": {
+          "visible": false,
+          "locked": false
+        },
+        "000000000000000000000U": {
+          "visible": false,
+          "locked": false
+        },
+        "ann-sections": {
+          "visible": true,
+          "locked": false
+        },
+        "layer-electro": {
+          "visible": false,
+          "locked": false
+        },
+        "ann-electro": {
+          "visible": false,
+          "locked": false
+        }
+      }
+    },
+    "000000000000000000000i": {
+      "id": "000000000000000000000i",
+      "name": "Projekt",
+      "states": {
+        "000000000000000000000I": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000J": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000K": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000L": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000M": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000N": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000O": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000P": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000Q": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000R": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000S": {
+          "visible": false,
+          "locked": false
+        },
+        "000000000000000000000T": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000U": {
+          "visible": true,
+          "locked": false
+        },
+        "ann-sections": {
+          "visible": true,
+          "locked": false
+        },
+        "layer-electro": {
+          "visible": false,
+          "locked": false
+        },
+        "ann-electro": {
+          "visible": false,
+          "locked": false
+        }
+      }
+    },
+    "lc-electro": {
+      "id": "lc-electro",
+      "name": "Elektro",
+      "states": {
+        "000000000000000000000I": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000J": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000K": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000L": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000M": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000N": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000O": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000P": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000Q": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000R": {
+          "visible": true,
+          "locked": false
+        },
+        "000000000000000000000S": {
+          "visible": false,
+          "locked": false
+        },
+        "000000000000000000000T": {
+          "visible": false,
+          "locked": false
+        },
+        "000000000000000000000U": {
+          "visible": false,
+          "locked": false
+        },
+        "ann-sections": {
+          "visible": true,
+          "locked": false
+        },
+        "layer-electro": {
+          "visible": true,
+          "locked": false
+        },
+        "ann-electro": {
+          "visible": true,
+          "locked": false
+        }
+      }
+    }
+  },
+  "rules": {
+    "000000000000000000000V": {
+      "id": "000000000000000000000V",
+      "name": "Stávající černě",
+      "conditions": [
+        {
+          "property": "status",
+          "op": "eq",
+          "value": "existing"
+        }
+      ],
+      "effect": {
+        "lineColor": "#000000"
+      }
+    },
+    "000000000000000000000W": {
+      "id": "000000000000000000000W",
+      "name": "Bourání žlutě čárkovaně",
+      "conditions": [
+        {
+          "property": "status",
+          "op": "eq",
+          "value": "demolished"
+        }
+      ],
+      "effect": {
+        "lineColor": "#d4a800",
+        "lineType": "dashed",
+        "fillColor": "#fff3b0",
+        "surfaceColor": "#f2c200",
+        "surfaceTransparency": 50,
+        "hatch": "none"
+      }
+    },
+    "000000000000000000000X": {
+      "id": "000000000000000000000X",
+      "name": "Nové červeně",
+      "conditions": [
+        {
+          "property": "status",
+          "op": "eq",
+          "value": "new"
+        }
+      ],
+      "effect": {
+        "lineColor": "#c62828"
+      }
+    },
+    "000000000000000000000Y": {
+      "id": "000000000000000000000Y",
+      "name": "Skrýt nové",
+      "conditions": [
+        {
+          "property": "status",
+          "op": "eq",
+          "value": "new"
+        }
+      ],
+      "effect": {
+        "visible": false
+      }
+    },
+    "000000000000000000000Z": {
+      "id": "000000000000000000000Z",
+      "name": "Skrýt bourané",
+      "conditions": [
+        {
+          "property": "status",
+          "op": "eq",
+          "value": "demolished"
+        }
+      ],
+      "effect": {
+        "visible": false
+      }
+    },
+    "rule-electro-grey": {
+      "id": "rule-electro-grey",
+      "name": "Elektro – stavba šedě",
+      "conditions": [
+        {
+          "property": "discipline",
+          "op": "neq",
+          "value": "electrical"
+        },
+        {
+          "property": "category",
+          "op": "neq",
+          "value": "room"
+        }
+      ],
+      "effect": {
+        "lineColor": "#9a9a9a",
+        "fillColor": "#ececec",
+        "hatch": "none",
+        "cutPen": 3
+      }
+    }
+  },
+  "overrideCombinations": {
+    "000000000000000000000a": {
+      "id": "000000000000000000000a",
+      "name": "Bez přepisů",
+      "ruleIds": []
+    },
+    "000000000000000000000b": {
+      "id": "000000000000000000000b",
+      "name": "Fáze – stávající stav",
+      "ruleIds": [
+        "000000000000000000000Y"
+      ],
+      "phase": true
+    },
+    "000000000000000000000c": {
+      "id": "000000000000000000000c",
+      "name": "Fáze – bourací práce",
+      "ruleIds": [
+        "000000000000000000000Y",
+        "000000000000000000000W",
+        "000000000000000000000V"
+      ],
+      "phase": true
+    },
+    "000000000000000000000d": {
+      "id": "000000000000000000000d",
+      "name": "Fáze – plánovaný stav",
+      "ruleIds": [
+        "000000000000000000000Z"
+      ],
+      "phase": true
+    },
+    "000000000000000000000e": {
+      "id": "000000000000000000000e",
+      "name": "Fáze – nový stav",
+      "ruleIds": [
+        "000000000000000000000Z",
+        "000000000000000000000X"
+      ],
+      "phase": true
+    },
+    "000000000000000000000f": {
+      "id": "000000000000000000000f",
+      "name": "Fáze – srovnávací",
+      "ruleIds": [
+        "000000000000000000000W",
+        "000000000000000000000X"
+      ],
+      "phase": true
+    },
+    "combo-electro": {
+      "id": "combo-electro",
+      "name": "Elektro – podklad šedě",
+      "ruleIds": [
+        "rule-electro-grey"
+      ]
+    }
+  },
+  "styles": {
+    "000000000000000000000h": {
+      "id": "000000000000000000000h",
+      "name": "Studie",
+      "layerCombinationId": "000000000000000000000g",
+      "detail": "coarse",
+      "overrideCombinationId": "000000000000000000000a",
+      "categoryGraphics": {
+        "wall": {
+          "fillColor": "#d9d9d9",
+          "lineColor": "#000000",
+          "hatch": "none"
+        }
+      },
+      "labels": {
+        "roomNumber": true,
+        "roomName": true,
+        "roomArea": true,
+        "elevations": false
+      },
+      "defaultScale": 100,
+      "hatchScale": 1,
+      "defaultAnnotationLayerId": "000000000000000000000S",
+      "dimension": {
+        "marker": "tick",
+        "markerSize": 2,
+        "markerPen": null,
+        "linePen": null,
+        "extensionPen": null,
+        "fontFamily": null,
+        "textHeight": 2.5,
+        "textBold": false,
+        "textGap": 1,
+        "extensionGap": 1,
+        "extensionOvershoot": 1.5,
+        "lineExtension": 0,
+        "extensionLength": null,
+        "unit": "mm",
+        "decimals": 1,
+        "trailingZeros": false,
+        "thousandsSeparator": true
+      },
+      "drawingFont": "ISOCPEUR"
+    },
+    "000000000000000000000j": {
+      "id": "000000000000000000000j",
+      "name": "Projekt",
+      "layerCombinationId": "000000000000000000000i",
+      "detail": "medium",
+      "overrideCombinationId": "000000000000000000000a",
+      "categoryGraphics": {
+        "wall": {
+          "fillColor": null,
+          "hatch": "material"
+        }
+      },
+      "labels": {
+        "roomNumber": true,
+        "roomName": true,
+        "roomArea": true,
+        "elevations": true
+      },
+      "defaultScale": 50,
+      "hatchScale": 1,
+      "defaultAnnotationLayerId": "000000000000000000000T",
+      "dimension": {
+        "marker": "tick",
+        "markerSize": 2,
+        "markerPen": null,
+        "linePen": null,
+        "extensionPen": null,
+        "fontFamily": null,
+        "textHeight": 2.5,
+        "textBold": false,
+        "textGap": 1,
+        "extensionGap": 1,
+        "extensionOvershoot": 1.5,
+        "lineExtension": 0,
+        "extensionLength": null,
+        "unit": "mm",
+        "decimals": 1,
+        "trailingZeros": false,
+        "thousandsSeparator": true
+      },
+      "drawingFont": "ISOCPEUR"
+    },
+    "style-electro": {
+      "id": "style-electro",
+      "name": "Elektro",
+      "layerCombinationId": "lc-electro",
+      "detail": "medium",
+      "overrideCombinationId": "combo-electro",
+      "categoryGraphics": {},
+      "labels": {
+        "roomNumber": true,
+        "roomName": true,
+        "roomArea": false,
+        "elevations": true,
+        "electroMarks": true,
+        "electroHeights": true
+      },
+      "tileJoints": false,
+      "defaultScale": 50,
+      "hatchScale": 1,
+      "defaultAnnotationLayerId": "ann-electro"
+    }
+  },
+  "penTable": {
+    "scales": [
+      20,
+      50,
+      100,
+      200,
+      500
+    ],
+    "pens": [
+      {
+        "pen": 1,
+        "widths": [
+          0.13,
+          0.13,
+          0.13,
+          0.13,
+          0.13
+        ]
+      },
+      {
+        "pen": 2,
+        "widths": [
+          0.18,
+          0.18,
+          0.18,
+          0.18,
+          0.18
+        ]
+      },
+      {
+        "pen": 3,
+        "widths": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "pen": 4,
+        "widths": [
+          0.35,
+          0.35,
+          0.35,
+          0.35,
+          0.35
+        ]
+      },
+      {
+        "pen": 5,
+        "widths": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "pen": 6,
+        "widths": [
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7
+        ]
+      },
+      {
+        "pen": 7,
+        "widths": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "baseGraphics": {
+    "visible": true,
+    "cutPen": 5,
+    "projectionPen": 3,
+    "layerPen": 1,
+    "lineColor": "#000000",
+    "lineType": "solid",
+    "fillColor": null,
+    "surfaceColor": null,
+    "surfaceTransparency": null,
+    "hatch": "none",
+    "transparency": 0,
+    "endLines": true,
+    "refLine": false
+  },
+  "categoryGraphics": {
+    "wall": {
+      "cutPen": 6,
+      "projectionPen": 3,
+      "layerPen": 1,
+      "hatch": "material"
+    },
+    "column": {
+      "cutPen": 6,
+      "projectionPen": 3,
+      "layerPen": 1,
+      "hatch": "material"
+    },
+    "slab": {
+      "projectionPen": 2,
+      "cutPen": 5,
+      "hatch": "material"
+    },
+    "roof": {
+      "projectionPen": 2,
+      "cutPen": 5,
+      "hatch": "material"
+    },
+    "beam": {
+      "projectionPen": 2,
+      "cutPen": 5,
+      "hatch": "material"
+    },
+    "window": {
+      "projectionPen": 3
+    },
+    "door": {
+      "projectionPen": 3
+    },
+    "symbol": {
+      "projectionPen": 2
+    },
+    "dimension": {
+      "projectionPen": 1,
+      "cutPen": 1
+    },
+    "label": {
+      "projectionPen": 1
+    },
+    "drawing-2d": {
+      "projectionPen": 1
+    },
+    "electrical": {
+      "projectionPen": 2,
+      "cutPen": 2
+    }
+  },
+  "paperSizes": {
+    "dimensionText": 2.5,
+    "labelText": 2.5,
+    "dimensionTick": 2,
+    "dimensionTextGap": 1,
+    "extensionGap": 1,
+    "extensionOvershoot": 1.5,
+    "levelMark": 2.5,
+    "levelText": 1.8,
+    "roomNumberText": 2.5,
+    "roomText": 1.8,
+    "roomLineSpacing": 1.3,
+    "electroSymbol": 4,
+    "electroText": 2
+  },
+  "farArea": {
+    "projectionPen": 1,
+    "lineColor": "#808080"
+  },
+  "hatches": {
+    "hatch.zdivo": {
+      "id": "hatch.zdivo",
+      "name": "Zdivo",
+      "group": "zdivo",
+      "order": 14,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "lines",
+          "angle": 45,
+          "spacing": 2,
+          "offset": 0,
+          "dash": []
+        },
+        {
+          "kind": "lines",
+          "angle": 135,
+          "spacing": 4,
+          "offset": 0,
+          "dash": []
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.zdivo",
+        "version": 3
+      }
+    },
+    "hatch.zdivo-mrizka": {
+      "id": "hatch.zdivo-mrizka",
+      "name": "Zdivo – mřížka",
+      "group": "zdivo",
+      "order": 15,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "lines",
+          "angle": 45,
+          "spacing": 2,
+          "offset": 0,
+          "dash": []
+        },
+        {
+          "kind": "lines",
+          "angle": 135,
+          "spacing": 2,
+          "offset": 0,
+          "dash": []
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.zdivo-mrizka",
+        "version": 3
+      }
+    },
+    "hatch.beton-vyztuzeny": {
+      "id": "hatch.beton-vyztuzeny",
+      "name": "Beton vyztužený (železobeton)",
+      "group": "beton",
+      "order": 9,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "lines",
+          "angle": 45,
+          "spacing": 4,
+          "offset": 0,
+          "dash": []
+        },
+        {
+          "kind": "lines",
+          "angle": 45,
+          "spacing": 4,
+          "offset": 0,
+          "dash": [
+            3.2,
+            0.8,
+            0.3,
+            0.8
+          ],
+          "shift": 2
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.beton-vyztuzeny",
+        "version": 3
+      }
+    },
+    "hatch.beton-prosty": {
+      "id": "hatch.beton-prosty",
+      "name": "Beton nevyztužený (prostý)",
+      "group": "beton",
+      "order": 10,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "lines",
+          "angle": 45,
+          "spacing": 4,
+          "offset": 0,
+          "dash": []
+        },
+        {
+          "kind": "lines",
+          "angle": 45,
+          "spacing": 4,
+          "offset": 0,
+          "dash": [
+            6.4,
+            1.2,
+            0.3,
+            1.2
+          ],
+          "shift": 2
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.beton-prosty",
+        "version": 3
+      }
+    },
+    "hatch.anhydrit": {
+      "id": "hatch.anhydrit",
+      "name": "Anhydrit (potěr)",
+      "group": "ostatni",
+      "order": 37,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "marks",
+          "shape": "dot",
+          "size": 0.3,
+          "dx": 3,
+          "dy": 2.6,
+          "rowShift": 1.5,
+          "angle": 0
+        },
+        {
+          "kind": "marks",
+          "shape": "dot",
+          "size": 0.25,
+          "dx": 4.3,
+          "dy": 3.7,
+          "rowShift": 1.1,
+          "angle": 21
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.anhydrit",
+        "version": 3
+      }
+    },
+    "hatch.tepelna-izolace": {
+      "id": "hatch.tepelna-izolace",
+      "name": "Tepelná izolace",
+      "group": "izolace",
+      "order": 24,
+      "version": 4,
+      "derived": false,
+      "families": [
+        {
+          "kind": "band",
+          "form": "coil",
+          "pitch": 0.65,
+          "loop": 0.3
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.tepelna-izolace",
+        "version": 4
+      }
+    },
+    "hatch.drevo": {
+      "id": "hatch.drevo",
+      "name": "Dřevo",
+      "group": "drevo-kov-sklo",
+      "order": 20,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "motif",
+          "curves": [
+            {
+              "points": [
+                {
+                  "x": 0.9,
+                  "y": 1.6
+                },
+                {
+                  "x": -0.9,
+                  "y": 0
+                },
+                {
+                  "x": 0.9,
+                  "y": -1.6
+                }
+              ],
+              "closed": false,
+              "smooth": false
+            }
+          ],
+          "dx": 2.4,
+          "dy": 4,
+          "rowShift": 0,
+          "angle": 0
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.drevo",
+        "version": 3
+      }
+    },
+    "hatch.omitky": {
+      "id": "hatch.omitky",
+      "name": "Omítky, sádra, stěrky",
+      "group": "ostatni",
+      "order": 35,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "marks",
+          "shape": "dot",
+          "size": 0.3,
+          "dx": 2.2,
+          "dy": 1.9,
+          "rowShift": 1.1,
+          "angle": 0
+        },
+        {
+          "kind": "marks",
+          "shape": "dot",
+          "size": 0.25,
+          "dx": 3.1,
+          "dy": 2.7,
+          "rowShift": 0.7,
+          "angle": 17
+        },
+        {
+          "kind": "marks",
+          "shape": "triangle",
+          "size": 0.6,
+          "dx": 5.3,
+          "dy": 4.1,
+          "rowShift": 2.9,
+          "angle": 23
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.omitky",
+        "version": 3
+      }
+    },
+    "hatch.sadrokarton": {
+      "id": "hatch.sadrokarton",
+      "name": "Sádrokarton",
+      "group": "ostatni",
+      "order": 36,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "marks",
+          "shape": "dot",
+          "size": 0.3,
+          "dx": 3.74,
+          "dy": 3.23,
+          "rowShift": 1.87,
+          "angle": 0
+        },
+        {
+          "kind": "marks",
+          "shape": "dot",
+          "size": 0.25,
+          "dx": 5.27,
+          "dy": 4.59,
+          "rowShift": 1.19,
+          "angle": 17
+        },
+        {
+          "kind": "marks",
+          "shape": "triangle",
+          "size": 0.6,
+          "dx": 9.01,
+          "dy": 6.969999999999999,
+          "rowShift": 4.93,
+          "angle": 23
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.sadrokarton",
+        "version": 3
+      }
+    },
+    "hatch.kovy": {
+      "id": "hatch.kovy",
+      "name": "Kovy",
+      "group": "drevo-kov-sklo",
+      "order": 32,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "lines",
+          "angle": 45,
+          "spacing": 1.1,
+          "offset": 0,
+          "dash": []
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.kovy",
+        "version": 3
+      }
+    },
+    "hatch.sterk": {
+      "id": "hatch.sterk",
+      "name": "Štěrk",
+      "group": "zeminy",
+      "order": 8,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "marks",
+          "shape": "dot",
+          "size": 0.45,
+          "dx": 2.4,
+          "dy": 2,
+          "rowShift": 1.2,
+          "angle": 0
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.sterk",
+        "version": 3
+      }
+    },
+    "hatch.teren": {
+      "id": "hatch.teren",
+      "name": "Terén (zemina)",
+      "group": "zeminy",
+      "order": 3,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "lines",
+          "angle": 45,
+          "spacing": 2,
+          "offset": 0,
+          "dash": []
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.teren",
+        "version": 3
+      }
+    },
+    "hatch.sklo": {
+      "id": "hatch.sklo",
+      "name": "Sklo",
+      "group": "drevo-kov-sklo",
+      "order": 33,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "motif",
+          "curves": [
+            {
+              "points": [
+                {
+                  "x": -0.9,
+                  "y": -0.8
+                },
+                {
+                  "x": 0.1,
+                  "y": 0.8
+                }
+              ],
+              "closed": false,
+              "smooth": false
+            },
+            {
+              "points": [
+                {
+                  "x": -0.3,
+                  "y": -0.8
+                },
+                {
+                  "x": 0.7,
+                  "y": 0.8
+                }
+              ],
+              "closed": false,
+              "smooth": false
+            }
+          ],
+          "dx": 5.6,
+          "dy": 4.8,
+          "rowShift": 2.8,
+          "angle": 0
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.sklo",
+        "version": 3
+      }
+    },
+    "hatch.bez-srafy": {
+      "id": "hatch.bez-srafy",
+      "name": "bez šrafy",
+      "group": "ostatni",
+      "order": 1,
+      "version": 3,
+      "derived": false,
+      "families": [],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.bez-srafy",
+        "version": 3
+      }
+    },
+    "hatch.krytina": {
+      "id": "hatch.krytina",
+      "name": "Krytina",
+      "group": "ostatni",
+      "order": 40,
+      "version": 3,
+      "derived": false,
+      "families": [
+        {
+          "kind": "lines",
+          "angle": 0,
+          "spacing": 1.9,
+          "offset": 0,
+          "dash": []
+        }
+      ],
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.krytina",
+        "version": 3
+      }
+    },
+    "hatch.izolace-voda": {
+      "id": "hatch.izolace-voda",
+      "name": "Izolace proti vodě (vyčerněná)",
+      "group": "izolace",
+      "order": 30,
+      "version": 3,
+      "derived": false,
+      "families": [],
+      "solid": true,
+      "source": {
+        "libraryId": "bim-light-hatches",
+        "itemId": "hatch.izolace-voda",
+        "version": 3
+      }
+    }
+  }
+}

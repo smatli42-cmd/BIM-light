@@ -5,4 +5,4 @@ package-lock.json
 playwright-report
 test-results
 .claude
-packages/core/src/persistence/vzory/projekt-v*.json
+packages/core/src/persistence/vzory/*.json

@@ -1,5 +1,6 @@
 // Sloučení importovaného balíčku zobrazení s projektem (katalog pohledů: Import a export).
-// Při shodě názvů: nahradit (zachová id, pohledy dál fungují), nebo ponechat obě (nové id, název „(2)“).
+// Při shodě názvů: nahradit (zachová id, pohledy dál fungují), nebo ponechat obě (nové id, název „(2)“,
+// při dalším importu „(3)“…, revize 35-2).
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { DisplaySettings, LayerCombination, OverrideCombination, Style } from './types.ts';
 
@@ -26,16 +27,26 @@ export function previewImport(current: DisplaySettings, incoming: DisplaySetting
   return Object.fromEntries(entries) as ImportPreview;
 }
 
+/** První volný název „… (2)“, „… (3)“… mezi názvy projektu i už dovezenými (revize 35-2). */
+function freeName(name: string, taken: Set<string>): string {
+  let n = 2;
+  while (taken.has(`${name} (${n})`)) n++;
+  return `${name} (${n})`;
+}
+
 function planIds(current: DisplaySettings, incoming: DisplaySettings, mode: ImportMode, newId: IdGenerator) {
   const idMap = new Map<Id, Id>();
   const names = new Map<Id, string>();
   for (const key of KEYS) {
     const existing = current[key] as Record<Id, Named>;
+    const taken = new Set(Object.values(existing).map((x) => x.name));
     for (const item of Object.values(incoming[key] as Record<Id, Named>)) {
       const same = byName(existing, item.name);
       if (same && mode === 'replace') idMap.set(item.id, same.id);
       else idMap.set(item.id, existing[item.id] ? newId() : item.id);
-      names.set(item.id, same && mode === 'keep-both' ? `${item.name} (2)` : item.name);
+      const name = same && mode === 'keep-both' ? freeName(item.name, taken) : item.name;
+      taken.add(name);
+      names.set(item.id, name);
     }
   }
   return { idMap, names };
@@ -53,6 +64,21 @@ function mergeInto<T extends Named>(
     out[mapped.id] = mapped;
   }
   return out;
+}
+
+/**
+ * Pera, výchozí grafika, grafika kategorií a velikosti na papíře v režimu „nahradit“ (revize 35-1). Balíček
+ * ze starší verze programu nemusí mít všechno (výškové kóty, elektro, střechy a trámy přibyly migrací
+ * projektu, ne balíčku): co balíček má, to nahradí, co nemá, zůstane z projektu – jako Přenést standardy
+ * projektu v Revitu. Grafika kategorie se nahrazuje celá (chybějící vlastnost v ní znamená „podle výchozí“).
+ */
+function replacedGlobals(current: DisplaySettings, incoming: DisplaySettings) {
+  return {
+    penTable: incoming.penTable,
+    baseGraphics: { ...current.baseGraphics, ...incoming.baseGraphics },
+    categoryGraphics: { ...current.categoryGraphics, ...incoming.categoryGraphics },
+    paperSizes: { ...current.paperSizes, ...incoming.paperSizes },
+  };
 }
 
 /** Sloučí balíček do nastavení projektu. */
@@ -87,7 +113,6 @@ export function mergeDisplay(
   };
   const merge = <T extends Named>(key: CollectionKey, fn: (x: T) => T) =>
     mergeInto(current, incoming, key, fn);
-  const globals = mode === 'replace' ? incoming : current;
   return {
     ...current,
     layers: merge('layers', base),
@@ -95,10 +120,7 @@ export function mergeDisplay(
     layerCombinations: merge('layerCombinations', remap.layerCombinations),
     overrideCombinations: merge('overrideCombinations', remap.overrideCombinations),
     styles: merge('styles', remap.styles),
-    penTable: globals.penTable,
-    baseGraphics: globals.baseGraphics,
-    categoryGraphics: globals.categoryGraphics,
-    paperSizes: globals.paperSizes,
+    ...(mode === 'replace' ? replacedGlobals(current, incoming) : {}),
     // Šrafy mají stabilní id (slug): „nahradit“ vezme importované, „ponechat obě“ nechá projektové.
     hatches:
       mode === 'replace'

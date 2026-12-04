@@ -1,6 +1,6 @@
 ---
 id: ukladani
-nazev: Ukládání a kopie projektu
+nazev: Ukládání, kopie a import zobrazení
 oddil: Začínáme
 poradi: 22
 ---
@@ -32,6 +32,18 @@ ho neumí a místo souřadnice by zapsal prázdné místo, které by se po otev�
 
 **Stáhnout projekt (záchrana)** v nabídce Nastavení projde vždy, i s neplatným číslem (to je pak v souboru
 prázdné). Každé odmítnutí je chyba programu – dej vědět, po kterém kroku se objevilo.
+
+## Nastavení zobrazení z jiného projektu
+
+Styly, vrstvy, pravidla, pera a velikosti na papíře jdou přenést jako **balíček zobrazení** (soubor JSON),
+zatím příkazem `display.import`. Model prvků se tím nemění. Při shodě názvů:
+
+- **Nahradit** – položky se stejným názvem se přepíšou, jejich id zůstane (pohledy dál fungují). Pera,
+  výchozí grafika, grafika kategorií a velikosti na papíře se přepíšou jen tam, kde je balíček má. Balíček
+  ze starší verze programu (bez výškových kót, elektra nebo střech) tak tyto části projektu nesmaže – jako
+  Přenést standardy projektu v Revitu.
+- **Ponechat obě** – dovezená položka dostane nové id a název „Projekt (2)“; při dalším importu téhož
+  balíčku „Projekt (3)“ a tak dál, nikdy dva stejné názvy.
 
 ## Související
 

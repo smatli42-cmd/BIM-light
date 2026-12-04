@@ -35,7 +35,6 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 35-1 | střední | A | Import balíčku zobrazení v režimu „nahradit“ přepíše pera, výchozí grafiku a velikosti na papíře bez migrace tvaru (`style/package-merge.ts`). |
 
 ## Příkazy, Zpět a model
 
@@ -235,7 +234,6 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 |---|---|---|---|
 | 34-3 | nízký | C | Mezipaměť viditelných stěn pohledu je podle `Model` a klíč nemá podlaží ani přepisy prvků (`view/visible-walls.ts`). |
 | 34-4 | nízký | C | Při skrytých prvcích se pro každé primitivum znovu staví množina skrytých (`view/draw-view.ts`). |
-| 35-2 | nízký | A | Druhý import téhož balíčku v režimu „ponechat obojí“ vytvoří další položku se stejným názvem „… (2)“ (`style/package-merge.ts`). |
 | 35-3 | nízký | C | `resolveGraphics` při každém volání vytváří objekty efektu a „proč“ – volá se pro každý prvek (`style/graphics.ts`). |
 | 36-1 | nízký | D | Role primitiva je volný český text a kód se podle něj rozhoduje (`drawing/primitives.ts`, viz 54-3). |
 | 37-1 | nízký | A | Odsazení oblouku o víc než poloměr dá záporný poloměr a oblouk se překlopí bez hlášky (`geometry/path.ts`). |
