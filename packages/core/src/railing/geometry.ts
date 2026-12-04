@@ -7,7 +7,7 @@ import { railingParts, type PostPlan, type RailingParts } from './parts.ts';
 import { stairSurfaceZ, stairTreadPosts } from './stair-posts.ts';
 import { PathStations } from './station.ts';
 import { adjustEnds } from './ends.ts';
-import { pathLengths, railingPath, railingPieces, railOffset, type RailPiece } from './path.ts';
+import { pathLengths, railingPath, railingPieces, stairRailOffset, type RailPiece } from './path.ts';
 import { RAILING_RULES_LIBRARY } from './library.ts';
 import type { Railing, RailingRules, RailingType } from './types.ts';
 
@@ -57,7 +57,7 @@ export function postPlan(
       h.g,
       h.width,
       h.side,
-      railOffset(model, r),
+      stairRailOffset(model, r, h.g),
       type.posts.onTread,
       type.posts.spacing,
     );
@@ -65,7 +65,9 @@ export function postPlan(
     for (const p of posts) {
       const s = st.locate(p.p);
       const q = st.at(s).p;
-      if (Math.hypot(q.x - p.p.x, q.y - p.p.y) < 1) fixed.push({ s, z: p.z });
+      // Kotvení z boku na boční schodnici: délka kotvení od horní hrany schodnice (STAV-schodiste 39).
+      const z = type.posts.mount === 'side' ? (p.side ?? p.z) : p.z;
+      if (Math.hypot(q.x - p.p.x, q.y - p.p.y) < 1) fixed.push({ s, z });
     }
     // Rameno ± půl stupně: začátek a konec trasy na rameni sloupek nedostanou (stojí na stupních).
     const b = h.g.steps.tread;

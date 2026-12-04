@@ -106,3 +106,29 @@ describe(`${K} 32: kotvení z boku posune zábradlí za okraj schodiště (hlá�
     for (const p of only(f).parts.bars.filter((b) => b.kind === 'post')) expect(p.a.y).toBeCloseTo(530, 6);
   });
 });
+
+describe(`${K} 32: kotvení z boku k boku boční schodnice (STAV-schodiste 39, S5a)`, () => {
+  it(`${K} 32: boční schodnice s odsazením – osa za vnějším lícem schodnice, kotvení od horní hrany schodnice`, () => {
+    const f = house();
+    const [typeId] = f.run('stairType.create', { from: 'bocni-schodnice' });
+    f.run('stairType.update', { typeId, stringers: { inset: 40 } });
+    f.run('stair.createPreset', {
+      storeyId: f.storeyId,
+      shape: 'straight',
+      origin: vec(0, 0),
+      typeId,
+      railings: 'left',
+    });
+    const r = allRailings(f.model)[0]!;
+    f.run('railingType.update', {
+      typeId: r.typeId,
+      posts: { mount: 'side', onTread: 'front', anchor: 150 },
+    });
+    // Rameno 1000: levý okraj y = 500, schodnice odsazená o 40 → líc y = 460; sloupek 40 → osa 460 + 20 + 10.
+    expect(only(f).path[0]?.y).toBeCloseTo(490, 6);
+    const post = only(f).parts.bars.find((b) => b.kind === 'post')!;
+    // Horní hrana schodnice u sloupku (0,2 b od přední hrany): h + 0,2 h + 60 nad nástupem; kotvení 150 pod ní.
+    const h = 3000 / 18;
+    expect(post.a.z).toBeCloseTo(h + 0.2 * h + 60 - 150, 6);
+  });
+});

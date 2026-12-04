@@ -89,10 +89,14 @@ function carriageSection(g: StairGeometry, c: RunCtx, k: number): Sec {
   return clampFloor(c, sec);
 }
 
+/** Horní hrana boční schodnice v místě u ramene (o ABOVE nad čárou předních hran). */
+export const sideStringerTop = (g: StairGeometry, run: StairRun, u: number): number =>
+  run.zStart + g.steps.riser + (u * g.steps.riser) / g.steps.tread + ABOVE;
+
 /** Průřez boční schodnice u stupně k: pás rovnoběžný s čárou předních hran, nad ní o ABOVE. */
 function sideSection(g: StairGeometry, c: RunCtx, k: number): Sec {
   const D = g.type.stringers.depth / Math.cos(Math.atan2(c.h, c.b));
-  const P = (u: number) => c.run.zStart + c.h + (u * c.h) / c.b + ABOVE;
+  const P = (u: number) => sideStringerTop(g, c.run, u);
   const [u0, u1] = [(k - 1) * c.b, k * c.b];
   return clampFloor(c, [
     [u0, P(u0) - D],

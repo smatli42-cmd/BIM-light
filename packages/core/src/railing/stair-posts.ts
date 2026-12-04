@@ -5,12 +5,15 @@
 // vždy. Spodek sloupku je na nášlapu stupně (ne na čáře předních hran), u kotvení z boku pod ním.
 import { add, dot, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from '../stair/geometry.ts';
+import { sideStringerTop } from '../stair/solids-assembled.ts';
 import type { RailingPostOnTread, RailingSide } from './types.ts';
 
 export interface TreadPost {
   readonly p: Vec2;
   /** Horní líc nášlapu pod sloupkem (mm nad ±0). */
   readonly z: number;
+  /** Horní hrana boční schodnice u sloupku (schodiště s bočními schodnicemi) – odtud kotvení z boku. */
+  readonly side?: number;
 }
 
 const FRACTION: Record<RailingPostOnTread, number> = { front: 0.2, middle: 0.5, back: 0.8 };
@@ -39,7 +42,8 @@ export function stairTreadPosts(
     treadPicks(run.treads, every).map((k) => {
       const u = (k - 1 + FRACTION[onTread]) * b;
       const p = add(add(run.start, mul(run.dir, u)), mul(leftNormal(run.dir), o));
-      return { p, z: run.zStart + k * h };
+      const z = run.zStart + k * h;
+      return g.type.structure === 'stringers' ? { p, z, side: sideStringerTop(g, run, u) } : { p, z };
     }),
   );
 }

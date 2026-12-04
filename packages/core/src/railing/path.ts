@@ -43,6 +43,15 @@ export function railOffset(m: Model, r: Railing): number {
   return posts?.mount === 'side' ? -(posts.depth / 2 + SIDE_GAP) : r.offset;
 }
 
+/**
+ * Odsazení osy na schodišti: u kotvení z boku na schodišti s bočními schodnicemi od vnějšího líce schodnice
+ * (okraj ramene posunutý dovnitř o odsazení schodnice; STAV-schodiste 39, S5a).
+ */
+export function stairRailOffset(m: Model, r: Railing, g: StairGeometry): number {
+  const side = m.railingTypes?.[r.typeId]?.posts.mount === 'side' && g.type.structure === 'stringers';
+  return railOffset(m, r) + (side ? g.type.stringers.inset : 0);
+}
+
 function piece(m: Model, r: Railing, s: RailingSegment): RailPiece | string {
   if (s.kind === 'stair') {
     const st = m.stairs?.[s.stairId];
@@ -51,7 +60,7 @@ function piece(m: Model, r: Railing, s: RailingSegment): RailPiece | string {
     if (typeof g === 'string') return g;
     const host = { g, width: st.width, side: s.side };
     return {
-      points: stairSidePath(g, st.width, s.side, railOffset(m, r)),
+      points: stairSidePath(g, st.width, s.side, stairRailOffset(m, r, g)),
       freeSide: s.side,
       stair: true,
       host,
