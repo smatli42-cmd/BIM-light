@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const DIR = 'apps/sandbox/e2e';
+const DIR = 'apps/web/e2e';
 const specs = readdirSync(DIR).filter((f) => f.endsWith('.spec.ts'));
 
 describe('revize 67-1: prohlížečové testy hlídají chyby stránky', () => {

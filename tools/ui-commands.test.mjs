@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../packages/core/src/index.ts';
 
-const ROOT = 'apps/sandbox/src';
+const ROOT = 'apps/web/src';
 
 function sources(dir = ROOT) {
   const out = [];

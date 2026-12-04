@@ -10,16 +10,16 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "npm run dev -w @bim-light/sandbox",
-    "build": "npm run build -w @bim-light/sandbox",
-    "preview": "npm run preview -w @bim-light/sandbox",
-    "typecheck": "tsc -p packages/core --noEmit && tsc -p packages/ifc --noEmit && tsc -p apps/sandbox --noEmit",
+    "dev": "npm run dev -w @bim-light/web",
+    "build": "npm run build -w @bim-light/web",
+    "preview": "npm run preview -w @bim-light/web",
+    "typecheck": "tsc -p packages/core --noEmit && tsc -p packages/ifc --noEmit && tsc -p apps/web --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test -c apps/sandbox/playwright.config.ts",
+    "test:e2e": "playwright test -c apps/web/playwright.config.ts",
     "check:size": "node tools/check-size.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:size && npm run test",
     "prepare": "husky"

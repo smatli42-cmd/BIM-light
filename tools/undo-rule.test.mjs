@@ -10,7 +10,7 @@ async function restricted(code, filePath) {
   return result.messages.filter((m) => m.ruleId === 'no-restricted-syntax').map((m) => m.message);
 }
 
-const UI = 'apps/sandbox/src/ui/layout/Example.ts';
+const UI = 'apps/web/src/ui/layout/Example.ts';
 const head = 'declare const s: { editor: { undo(): boolean; redo(): boolean }; undo(): boolean };\n';
 
 describe('revize kódu 60-2: přímé editor.undo() / redo() z rozhraní je zakázané', () => {
@@ -28,8 +28,8 @@ describe('revize kódu 60-2: přímé editor.undo() / redo() z rozhraní je zak�
   it('revize 60-2: s.undo() projde; session/history.ts a testy smějí editor volat přímo', async () => {
     expect(await restricted(`${head}s.undo();\n`, UI)).toEqual([]);
     const direct = `${head}s.editor.undo();\n`;
-    expect(await restricted(direct, 'apps/sandbox/src/session/history.ts')).toEqual([]);
-    expect(await restricted(direct, 'apps/sandbox/src/render/example.test.ts')).toEqual([]);
+    expect(await restricted(direct, 'apps/web/src/session/history.ts')).toEqual([]);
+    expect(await restricted(direct, 'apps/web/src/render/example.test.ts')).toEqual([]);
     expect(await restricted(direct, 'packages/core/src/commands/example.ts')).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ describe('rozhodnuti / základ 33: velikost souborů', () => {
     expect(evaluate({ path: 'packages/core/src/a.ts', lines: 251, bytes: 0 }).level).toBe('warn');
   });
   it('základ 33: kód nad 400 řádků (i test) dá chybu', () => {
-    expect(evaluate({ path: 'apps/sandbox/src/a.test.ts', lines: 401, bytes: 0 }).level).toBe('error');
+    expect(evaluate({ path: 'apps/web/src/a.test.ts', lines: 401, bytes: 0 }).level).toBe('error');
   });
   it('základ 33: zapsaná výjimka zvedne tvrdý limit', () => {
     const ex = [{ file: 'packages/core/src/a.ts', limit: 600, reason: 'test' }];
@@ -23,10 +23,10 @@ describe('rozhodnuti / základ 33: velikost souborů', () => {
     expect(evaluate({ path: 'docs/a.md', lines: 10, bytes: 41 * 1024 }).level).toBe('warn');
   });
   it('základ 33: kontroluje .ts, .tsx, .md mimo node_modules, dist a docs/reference', () => {
-    expect(isChecked('apps/sandbox/src/App.tsx')).toBe(true);
+    expect(isChecked('apps/web/src/App.tsx')).toBe(true);
     expect(isChecked('docs/STAV.md')).toBe(true);
     expect(isChecked('node_modules/x/index.ts')).toBe(false);
-    expect(isChecked('apps/sandbox/dist/a.ts')).toBe(false);
+    expect(isChecked('apps/web/dist/a.ts')).toBe(false);
     expect(isChecked('docs/reference/prototyp.md')).toBe(false);
     expect(isChecked('tools/check-size.mjs')).toBe(false);
   });

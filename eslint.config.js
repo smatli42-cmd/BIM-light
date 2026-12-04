@@ -55,14 +55,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/sandbox/**/*.{ts,tsx}'],
+    files: ['apps/web/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
   },
   {
     // Zpět / Znovu jen přes sezení (revize 60-2): pravidla (hranice úprav skupiny a dialogů, rozdělaný
     // nástroj) jsou na jednom místě v session/history.ts. Testy smějí volat editor přímo.
-    files: ['apps/sandbox/src/**/*.{ts,tsx}'],
-    ignores: ['apps/sandbox/src/session/history.ts', '**/*.test.ts'],
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    ignores: ['apps/web/src/session/history.ts', '**/*.test.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
