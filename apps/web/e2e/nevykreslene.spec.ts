@@ -64,7 +64,7 @@ test(`revize 48-1 / export IFC: hláška řekne počet zapsaných prvků a vynec
     await Promise.all([page.waitForEvent('download'), page.getByTestId('export-ifc').click()]);
   };
   await exportIfc();
-  await expect(page.getByTestId('toast').last()).toHaveText('Exportováno 4 prvky: Pískoviště.ifc');
+  await expect(page.getByTestId('toast').last()).toHaveText('Exportováno 4 prvky: Nový projekt.ifc');
   const data = { format: 'bim-light-project', ...(await model(page)) };
   const wall = data.elements[wallId]!;
   await openFile(page, 'stena-bez-typu.bim', {
@@ -83,6 +83,6 @@ test(`revize 48-1 / export IFC: hláška řekne počet zapsaných prvků a vynec
   await expect(page.getByTestId('skipped-notice')).toHaveCount(0);
   await exportIfc();
   await expect(
-    page.getByTestId('toast').filter({ hasText: /^Exportováno 3 prvky: Pískoviště\.ifc$/ }),
+    page.getByTestId('toast').filter({ hasText: /^Exportováno 3 prvky: Nový projekt\.ifc$/ }),
   ).toBeVisible();
 });

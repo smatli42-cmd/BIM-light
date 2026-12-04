@@ -106,7 +106,7 @@ export class Session {
 
   constructor(model?: Model) {
     const newId = () => createGlobalId();
-    const m = model ?? createEmptyProject(newId, 'Pískoviště');
+    const m = model ?? createEmptyProject(newId, 'Nový projekt');
     this.editor = new Editor(m, { registry: this.registry, newId });
     this.viewId = Object.keys(m.views)[0] as Id;
     this.wallTypeId = Object.values(m.wallTypes)[0]?.id ?? '';
