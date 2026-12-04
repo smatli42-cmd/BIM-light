@@ -22,6 +22,7 @@ import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { pickRoofEdge } from './roof-edge.ts';
 import { RAILING_OPS } from './railing-ops.ts';
+import { stairGripCommand, stairGripPoints } from './stair-grips.ts';
 
 /** Deska, otvor v desce, nebo střecha (obrys v půdorysu). */
 export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair' | 'railing';
@@ -71,7 +72,8 @@ const OPS = {
         : (s.run('roof.moveVertex', { roofId: id, index, point }), null),
     outline: (m: Model, id: Id) => findRoof(m, id)?.outline ?? [],
   },
-  // Schodiště (S2): klik vybere, tažení posune výběr, body zadané čáry jsou úchopy (stair.update).
+  // Schodiště (S2): klik vybere, tažení posune výběr, body zadané čáry jsou úchopy (stair.update), sloupky
+  // pod podestou také (stair.updateSupport, S5a).
   stair: {
     ids: (s: Session) => s.selection.stairs,
     select: (s: Session, id: Id) => s.selection.only('stairIds', [id]),
@@ -81,11 +83,10 @@ const OPS = {
       return preview ? s.editor.preview('selection.move', p) : (s.run('selection.move', p), null);
     },
     vertex: (s: Session, id: Id, index: number, point: Vec2, preview: boolean) => {
-      const points = (s.model.stairs[id]?.points ?? []).map((q, i) => (i === index ? point : q));
-      const p = { stairId: id, points };
-      return preview ? s.editor.preview('stair.update', p) : (s.run('stair.update', p), null);
+      const [name, p] = stairGripCommand(s.model, id, index, point);
+      return preview ? s.editor.preview(name, p) : (s.run(name, p), null);
     },
-    outline: (m: Model, id: Id) => m.stairs[id]?.points ?? [],
+    outline: stairGripPoints,
   },
   railing: RAILING_OPS,
 } as const;

@@ -9,6 +9,7 @@ import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { ChecksSection, InstanceSections, Num, Pick, Seg, type InstanceValues } from './StairFields.tsx';
 import { StairTypeHeader, StairTypeSections } from './StairTypeFields.tsx';
 import { StairTypeQuick } from './StairQuick.tsx';
+import { StairSupportsSection } from './StairSupportsFields.tsx';
 import { checksOf, toolChecks } from './tool-checks.ts';
 
 const storeyHeight = (s: Session) => s.model.storeys[s.storeyId]?.height ?? 3000;
@@ -99,6 +100,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
         <>
           <StairTypeQuick s={s} st={st} />
           <InstanceSections v={valuesOf(st)} set={set} storeyHeight={storeyHeight(s)} tid="stair-sel" />
+          <StairSupportsSection s={s} st={st} />
           <button
             data-testid="stair-delete"
             onClick={() => s.run('stair.delete', { stairIds: stairs.map((x) => x.id) })}

@@ -29,6 +29,7 @@ import { tempDimViews, type TempDimView } from './temp-layout.ts';
 import { taperGrips, type TaperGrip } from './tools/select/taper-mode.ts';
 import { wallOutlineGrips } from './tools/select/outline-vertex-mode.ts';
 import { railingGripViews } from './tools/select/railing-ops.ts';
+import { stairGripPoints } from './tools/select/stair-grips.ts';
 
 export interface PermDimView {
   readonly id: Id;
@@ -173,9 +174,9 @@ export function slabGripViews(s: Session): SlabGripView[] {
   const rail = railingGripViews(s);
   if (rail) return rail;
   const stair = s.selection.singleStair;
-  // Schodiště (S2): úchopy = body zadané čáry (stair.update).
+  // Schodiště (S2): úchopy = body zadané čáry (stair.update), za nimi sloupky pod podestou (S5a).
   if (stair)
-    return (s.model.stairs[stair]?.points ?? []).map((q, index) => ({
+    return stairGripPoints(s.model, stair).map((q, index) => ({
       kind: 'stair' as const,
       id: stair,
       index,
