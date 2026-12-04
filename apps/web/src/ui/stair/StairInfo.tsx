@@ -10,6 +10,7 @@ import { ChecksSection, InstanceSections, Num, Pick, Seg, type InstanceValues } 
 import { StairTypeHeader, StairTypeSections } from './StairTypeFields.tsx';
 import { StairTypeQuick } from './StairQuick.tsx';
 import { StairSupportsSection } from './StairSupportsFields.tsx';
+import { StairCorners } from './StairCorners.tsx';
 import { checksOf, toolChecks } from './tool-checks.ts';
 
 const storeyHeight = (s: Session) => s.model.storeys[s.storeyId]?.height ?? 3000;
@@ -74,6 +75,7 @@ function valuesOf(st: Stair): InstanceValues {
   return {
     lineAt: st.lineAt,
     corner: st.corners[0] ?? 'landing',
+    winderMethod: st.winderMethod,
     width: st.width,
     baseOffset: st.height.baseOffset,
     height: st.height.top.kind === 'height' ? st.height.top.value : null,
@@ -99,7 +101,13 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
       {tab === 'instance' ? (
         <>
           <StairTypeQuick s={s} st={st} />
-          <InstanceSections v={valuesOf(st)} set={set} storeyHeight={storeyHeight(s)} tid="stair-sel" />
+          <InstanceSections
+            v={valuesOf(st)}
+            set={set}
+            storeyHeight={storeyHeight(s)}
+            tid="stair-sel"
+            corners={st.corners.length > 1 && <StairCorners s={s} st={st} />}
+          />
           <StairSupportsSection s={s} st={st} />
           <button
             data-testid="stair-delete"

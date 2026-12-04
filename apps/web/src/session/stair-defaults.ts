@@ -1,7 +1,7 @@
 // Výchozí nastavení nového schodiště (nástroj Schodiště, katalog-schodiste 9a – Ardit „Výchozí nastavení
 // nových prvků“): metoda, tvar, poloha čáry, zalomení, šířka, úroveň, výška, zábradlí po nakreslení. Stav
 // rozhraní mimo model, jeden na session. Typ se nastavuje v typu (stairType.update).
-import type { StairCorner, StairLineAt, StairRailings, StairShape } from '@bim-light/core';
+import type { StairCorner, StairLineAt, StairRailings, StairShape, WinderMethod } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 export type StairMethod = 'line' | 'preset';
@@ -15,6 +15,7 @@ export interface StairDefaults {
   typeId: string;
   lineAt: StairLineAt;
   corner: StairCorner;
+  winderMethod: WinderMethod;
   width: number;
   baseOffset: number;
   /** Celková výška (mm); null = do podlaží nad (Ardit „prázdné = podlaží“). */
@@ -35,6 +36,7 @@ export function stairDefaults(s: Session): StairDefaults {
       typeId: '',
       lineAt: 'center',
       corner: 'landing',
+      winderMethod: 'proportional',
       width: 1000,
       baseOffset: 0,
       height: null,
@@ -55,6 +57,7 @@ function common(s: Session) {
     baseOffset: d.baseOffset,
     height: d.height,
     railings: d.railings,
+    winderMethod: d.winderMethod,
     status: s.options.newStatus,
     ...(s.model.stairTypes[d.typeId] && { typeId: d.typeId }),
   };

@@ -1,7 +1,7 @@
 // Sekce info boxu schodiště podle Arditu (katalog-schodiste 9a): Kontrola ČSN 73 4130 nahoře se stavem,
 // Výstupní čára vlevo / osa / vpravo, V zalomení, Úroveň, Ramena a stupně, Výška (prázdné = podlaží),
 // Zábradlí po nakreslení. Stejné sekce slouží nástroji (výchozí hodnoty) i vybranému schodišti (stair.update).
-import { parseNumber, type StairCheck } from '@bim-light/core';
+import { parseNumber, WINDER_METHODS, WINDER_METHOD_NAMES, type StairCheck } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from '../infobox/Section.tsx';
@@ -9,6 +9,7 @@ import { Section } from '../infobox/Section.tsx';
 export interface InstanceValues {
   lineAt: string;
   corner: string;
+  winderMethod: string;
   width: number;
   baseOffset: number;
   height: number | null;
@@ -128,7 +129,7 @@ const LINE_AT = [
 ] as const;
 const CORNERS = [
   ['landing', 'Podesta'],
-  ['winders', 'Zabíhající stupně (S4)'],
+  ['winders', 'Zabíhavé stupně'],
 ] as const;
 const RAILINGS = [
   ['none', 'Žádné'],
@@ -143,6 +144,8 @@ export function InstanceSections(props: {
   set: SetValue;
   storeyHeight: number;
   tid: string;
+  /** Zalomení na každém lomu zvlášť (vybrané schodiště s více lomy). */
+  corners?: ComponentChildren;
 }) {
   const { v, set, tid } = props;
   return (
@@ -150,7 +153,7 @@ export function InstanceSections(props: {
       <Section
         title="Výstupní čára"
         testid={`${tid}-line`}
-        info="Kde leží kreslená čára v šířce ramene (ve směru výstupu)."
+        info="Kde leží kreslená čára v šířce ramene (ve směru výstupu). V zalomení: podesta, nebo zabíhavé stupně (kosé, vyrovnané metodou úměrnosti nebo rozvinutí; šířka stupně na výstupní čáře zůstává b)."
       >
         <Seg testid={`${tid}-line-at`} value={v.lineAt} items={LINE_AT} on={(x) => set('lineAt', x)} />
         <Pick
@@ -160,6 +163,16 @@ export function InstanceSections(props: {
           items={CORNERS}
           on={(x) => set('corner', x)}
         />
+        {props.corners}
+        {(v.corner === 'winders' || props.corners) && (
+          <Pick
+            label="Vyrovnání stupňů"
+            testid={`${tid}-winder-method`}
+            value={v.winderMethod}
+            items={WINDER_METHODS.map((m) => [m, WINDER_METHOD_NAMES[m]] as const)}
+            on={(x) => set('winderMethod', x)}
+          />
+        )}
       </Section>
       <Section title="Úroveň">
         <Num
