@@ -47,6 +47,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 06-3 | nízký | A | Smazání stěny nebo desky nechá délkové kóty v řezu s odkazem na neexistující prvek (`rules/delete.ts`). |
 | 06-6 | nízký | D | Kopie podlaží jde oklikou o 10 km stranou a zpět – sčítání 1e7 mění souřadnice o zaokrouhlení (`commands/project/storey-duplicate.ts`). |
 | K4-1 ([stav](STAV-zpet-znovu.md)) | nízký | A | Ostatní dialogy (Editor typů, Nastavení podlaží, krovu…) nemají hranici Zpět – Ctrl+Z v nich jde do celé historie. |
+| R1204-8 | nízký | C | Pojistka proti nečíslu (`nonFiniteChange`) běží i v náhledu při pohybu myši a projde všechny záznamy změněných částí podle identity – u velkého modelu O(počet prvků) na náhled (`commands/editor.ts`, `model/non-finite.ts`). *(kontrola kola 9)* |
 
 ## Ukládání, migrace a start
 
@@ -66,6 +67,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 03-6 | nízký | D | Pět kroků migrací (49, 51, vikýř…) nemá test, který by je jmenoval. *(podezření)* |
 | 05-5 | nízký | A | Hranice chyb nabízí jen „Zkusit znovu“ – když spadne horní lišta, k záchrannému stažení se myší nejde dostat (`ui/guard/Guard.tsx`). |
 | 05-6 | nízký | D | Testovací `window.__bim` (i `run`) se instaluje i v nasazené aplikaci (`app/test-hook.ts`). |
+| R1204-7 | nízký | A | Kopie souboru se pozná jen podle názvu: soubor přejmenovaný na disku se otevře jako kopie (nové id), řada verzí a nabídka obnovy se rozdělí; nic se neztratí, hláška to řekne; bez testu na přejmenování (`persistence/project-copy.ts`). *(kontrola kola 9)* |
 
 ## Sezení sandboxu
 

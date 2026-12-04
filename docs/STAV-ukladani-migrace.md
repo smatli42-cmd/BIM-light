@@ -89,4 +89,8 @@ dat je stejný.
 - 03-2 (fronta): kombinace vrstev ze starého balíčku nemají stavy vrstev Elektro – po importu „nahradit“
   balíčku z verze 16 nebo 34 jsou elektro vrstvy ve Studii vidět (chybějící stav = viditelná).
 - 03-4 (fronta): kroky 62 → 63 a 64 → 65 hledají materiály podle názvu.
+- Kontrola rozdílu (pomocník `kontrola-rozdilu`, bez chyb): R1204-7 soubor přejmenovaný na disku se otevře jako
+  kopie (záměr: název je jediné, co prohlížeč o souboru ví; nic se neztratí), R1204-8 cena pojistky 02-2
+  v náhledu u velkého modelu – obojí ve frontě. Tabulka per se při „nahradit“ přepisuje celá záměrně
+  (Rozhodl Code 5); klíč náhledu s nečíslem nevznikne (parametry nečíslo odmítne kontrola schématu dřív).
 - Nová pojistka 02-2 hlídá jen změněné záznamy; model načtený ze souboru nečíslo mít nemůže (JSON ho neumí).
