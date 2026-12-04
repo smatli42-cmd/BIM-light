@@ -5,6 +5,8 @@
 import { add, cross, dot, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
+import { subPolyline, polyLength } from './polyline.ts';
+import { cutStation, splitPolyline, walkBreak, winderPieces } from './plan-winders.ts';
 
 export type Part = 'below' | 'above';
 
@@ -21,6 +23,9 @@ export interface BreakLine {
   readonly dir: Vec2;
   /** Polovina délky čáry přes šířku ramene. */
   readonly half: number;
+  /** Rameno se zabíhavými stupni: délka řezu po výstupní čáře a tečna výstupní čáry v řezu. */
+  readonly s?: number;
+  readonly t?: Vec2;
 }
 
 const runEnd = (r: StairRun, b: number) => add(r.start, mul(r.dir, r.treads * b));
@@ -31,6 +36,12 @@ export function breakLine(g: StairGeometry, cutZ: number, width: number, angleDe
   for (const r of g.layout.runs) {
     const zEnd = r.zStart + r.risers * h;
     if (cutZ >= zEnd) continue;
+    if (r.winders) {
+      const s = cutStation(g, r, cutZ);
+      const w = walkBreak(r, s, angleDeg);
+      const half = width / 2 / Math.max(0.2, Math.cos((angleDeg * Math.PI) / 180));
+      return { run: r.index, at: w.at, dir: w.dir, half, s, t: w.t };
+    }
     const u = Math.min(r.treads * b, Math.max(0, ((cutZ - r.zStart - h) * b) / h));
     const a = (angleDeg * Math.PI) / 180;
     const n = leftNormal(r.dir);
@@ -89,9 +100,12 @@ export function walkline(g: StairGeometry): { points: Vec2[]; run: number }[] {
     const prev = g.layout.runs[i - 1];
     if (prev) {
       const corners = g.center.slice(prev.segment + 1, r.segment + 1);
-      out.push({ points: [runEnd(prev, b), ...corners, r.start], run: i - 0.5 });
+      out.push({
+        points: [prev.walk.at(-1) ?? runEnd(prev, b), ...corners, r.walk[0] ?? r.start],
+        run: i - 0.5,
+      });
     }
-    out.push({ points: [r.start, runEnd(r, b)], run: i });
+    out.push({ points: r.winders ? [...r.walk] : [r.start, runEnd(r, b)], run: i });
   });
   return out;
 }
@@ -112,7 +126,8 @@ export function planLines(g: StairGeometry, width: number, br: BreakLine | null)
     return out.length;
   };
   for (const r of g.layout.runs)
-    for (const [p, q, role] of runSegs(r, b, width)) push(p, q, r.index, role, r.dir);
+    if (r.winders) out.push(...winderLines(g, r, partOf(r.index), br));
+    else for (const [p, q, role] of runSegs(r, b, width)) push(p, q, r.index, role, r.dir);
   const cutZ = br ? (g.layout.runs[br.run]?.zStart ?? 0) : Infinity;
   for (const l of g.layout.landings)
     out.push({
@@ -121,6 +136,11 @@ export function planLines(g: StairGeometry, width: number, br: BreakLine | null)
       role: 'podesta',
     });
   for (const w of walkline(g)) {
+    const wr = Number.isInteger(w.run) ? g.layout.runs[w.run] : undefined;
+    if (wr?.winders) {
+      out.push(...winderWalk(wr, partOf(wr.index), br));
+      continue;
+    }
     const segs = w.points.slice(1).map((q, i) => [w.points[i] as Vec2, q] as const);
     for (const [p, q] of segs) {
       const run = Math.ceil(w.run);
@@ -135,4 +155,36 @@ export function planLines(g: StairGeometry, width: number, br: BreakLine | null)
     }
   }
   return out;
+}
+
+/** Čáry ramene se zabíhavými stupni (okraje po stupních a hrany), rozdělené řezem. */
+function winderLines(g: StairGeometry, r: StairRun, part: Part | 'split', br: BreakLine | null): PlanLine[] {
+  const b = g.steps.tread;
+  const { sides, edges } = winderPieces(r);
+  const out: PlanLine[] = [];
+  const cut = part === 'split' && br?.s !== undefined && br.t ? { s: br.s, t: br.t } : null;
+  const add = (pts: readonly Vec2[], at: number, role: string) => {
+    if (!cut || !br) return out.push({ points: pts, part: part === 'above' ? 'above' : 'below', role });
+    if (at < cut.s - 1.5 * b || at > cut.s + 1.5 * b)
+      return out.push({ points: pts, part: at < cut.s ? 'below' : 'above', role });
+    const [lo, hi] = splitPolyline(pts, br.at, br.dir, cut.t);
+    for (const x of lo) out.push({ points: x, part: 'below', role });
+    for (const x of hi) out.push({ points: x, part: 'above', role });
+    return out.length;
+  };
+  sides.forEach((pair, i) => pair.forEach((pts) => add(pts, (i + 0.5) * b, 'bok ramene')));
+  edges.forEach(([p, q], k) => add([q, p], k * b, 'hrana stupně'));
+  return out;
+}
+
+/** Výstupní čára ramene se zabíhavými stupni rozdělená v délce řezu. */
+function winderWalk(r: StairRun, part: Part | 'split', br: BreakLine | null): PlanLine[] {
+  const role = 'výstupní čára';
+  if (part !== 'split' || br?.s === undefined)
+    return [{ points: r.walk, part: part === 'above' ? 'above' : 'below', role }];
+  const L = polyLength(r.walk);
+  return [
+    { points: subPolyline(r.walk, 0, br.s), part: 'below', role },
+    { points: subPolyline(r.walk, br.s, L), part: 'above', role },
+  ];
 }

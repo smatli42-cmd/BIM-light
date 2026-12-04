@@ -30,7 +30,23 @@ type Storey = { placement: Raw; elevation: number };
 export function stairPredefined(g: StairGeometry): string {
   const runs = g.layout.runs;
   const [first, last] = [runs[0], runs[runs.length - 1]];
-  if (runs.length <= 1 || !first || !last) return 'STRAIGHT_RUN_STAIR';
+  if (!first || !last) return 'STRAIGHT_RUN_STAIR';
+  // Zabíhavé stupně (S4a): směr na konci ramene = kolmice k poslední hraně.
+  const out = (r: typeof last) => {
+    const e = r.edges[r.edges.length - 1];
+    if (!r.winders || !e) return r.dir;
+    const d = { x: e[1].x - e[0].x, y: e[1].y - e[0].y };
+    const l = Math.hypot(d.x, d.y) || 1;
+    return { x: -d.y / l, y: d.x / l };
+  };
+  if (runs.some((r) => r.winders)) {
+    const [a, b] = [first.dir, out(last)];
+    const dot = a.x * b.x + a.y * b.y;
+    if (Math.abs(dot) < 0.01) return 'QUARTER_WINDING_STAIR';
+    if (dot < -0.99) return 'HALF_WINDING_STAIR';
+    return 'USERDEFINED';
+  }
+  if (runs.length <= 1) return 'STRAIGHT_RUN_STAIR';
   const [a, b] = [first.dir, last.dir];
   const dot = a.x * b.x + a.y * b.y;
   if (runs.length === 2 && dot > 0.99) return 'TWO_STRAIGHT_RUN_STAIR';
@@ -95,7 +111,7 @@ function writePart(
   else {
     const run = g.layout.runs[Number(p[1]) - 1];
     const n = [int(run?.risers ?? 0), int(run?.treads ?? 0), g.steps.riser, g.steps.tread];
-    e = c.w.add('IfcStairFlight', [...head, ...n, en('STRAIGHT')]);
+    e = c.w.add('IfcStairFlight', [...head, ...n, en(run?.winders ? 'WINDER' : 'STRAIGHT')]);
   }
   const matId = list[0]?.materialId ?? g.type.materialId;
   if (matId)

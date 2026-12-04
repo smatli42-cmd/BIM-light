@@ -9,6 +9,7 @@ import { add, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairLanding, StairRun } from './layout.ts';
 import { p3, prism } from './prism.ts';
+import { winderAssembled } from './solids-winders.ts';
 import type { StairSolid } from './solids.ts';
 
 /** Tloušťka nášlapu, když typ má 0 (monolitický povrch) – deska 40 mm. */
@@ -17,6 +18,7 @@ const DEFAULT_TREAD = 40;
 const RISER = 20;
 /** Přesah boční schodnice nad čáru předních hran (mm). */
 const ABOVE = 60;
+export const SIDE_ABOVE = ABOVE;
 /** Výška obvodového rámu podesty (mm). */
 const FRAME = 150;
 
@@ -191,7 +193,11 @@ function landingSolids(g: StairGeometry, l: StairLanding, i: number): StairSolid
 /** Tělesa skládaného schodiště (ramena po dílech, podesty). */
 export function assembledSolids(g: StairGeometry, width: number): StairSolid[] {
   return [
-    ...g.layout.runs.flatMap((r) => runSolids(g, r, width)),
+    ...g.layout.runs.flatMap((r) =>
+      r.winders
+        ? winderAssembled(g, r, width, { tread: DEFAULT_TREAD, riser: RISER, above: ABOVE, frame: FRAME })
+        : runSolids(g, r, width),
+    ),
     ...g.layout.landings.flatMap((l, i) => landingSolids(g, l, i)),
   ];
 }

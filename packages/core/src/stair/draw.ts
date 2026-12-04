@@ -4,11 +4,13 @@
 // schodiště plně (je pod podlahou). Podrobnost: hrubá = čáry; střední + popis „n × h/b“; jemná + čísla stupňů.
 // Pero, barva a typ čáry z funkce grafiky (základ 11); značky a texty v mm papíru (základ 29).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
-import { add, angleOf, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { add, angleOf, dist, leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import { LINE_USE } from '../line-type/uses.ts';
 import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { stepsLabel } from './calc.ts';
 import type { StairGeometry } from './geometry.ts';
+import type { StairTread } from './layout.ts';
+import { polygonCentroid } from './polyline.ts';
 import { breakLine, planLines, walkline, type BreakLine, type Part } from './plan-lines.ts';
 import { structureLines } from './plan-structure.ts';
 import type { Stair } from './types.ts';
@@ -123,7 +125,7 @@ function walkMarks(
       source: src('kroužek výstupní čáry'),
     });
   if (last) {
-    const [p, q] = [last.points[0] as Vec2, last.points[last.points.length - 1] as Vec2];
+    const [p, q] = [last.points[last.points.length - 2] as Vec2, last.points[last.points.length - 1] as Vec2];
     for (const pts of arrow(q, p, ARROW * k))
       out.push({ kind: 'line', points: pts, closed: false, stroke, source: src('šipka výstupní čáry') });
   }
@@ -143,7 +145,9 @@ function labels(
   const n = { x: -r.dir.y, y: r.dir.x };
   const angle = readable(angleOf(r.dir));
   const h = ctx.sizes.labelText;
-  const mid = add(r.start, mul(r.dir, (r.treads * g.steps.tread) / 2));
+  // Rameno se zabíhavými stupni: popis u první přímé části (do začátku oblouku výstupní čáry).
+  const firstLeg = r.winders ? dist(r.walk[0] as Vec2, r.walk[1] as Vec2) : Infinity;
+  const mid = add(r.start, mul(r.dir, Math.min(r.treads * g.steps.tread, firstLeg) / 2));
   const out: Primitive[] = [
     {
       kind: 'text',
@@ -158,9 +162,13 @@ function labels(
   ];
   if (ctx.detail === 'fine')
     for (const t of g.layout.treads) {
+      const run = g.layout.runs[t.run] ?? r;
+      if (run.winders) {
+        out.push(winderNumber(t, h, eff, src));
+        continue;
+      }
       const [a, b, c, d] = t.outline as [Vec2, Vec2, Vec2, Vec2];
       const center = mul(add(add(a, b), add(c, d)), 0.25);
-      const run = g.layout.runs[t.run] ?? r;
       out.push({
         kind: 'text',
         at: add(center, mul({ x: -run.dir.y, y: run.dir.x }, -s.width / 4)),
@@ -172,4 +180,24 @@ function labels(
       });
     }
   return out;
+}
+
+/** Číslo kosého stupně v těžišti nášlapu, natočené podle směru výstupu (kolmo k přední hraně). */
+function winderNumber(
+  t: StairTread,
+  h: number,
+  eff: ResolvedEffect,
+  src: (role: string) => { elementId: string; role: string },
+): Primitive {
+  const o = t.outline;
+  const front = norm(sub(o[0] as Vec2, o[o.length - 1] as Vec2));
+  return {
+    kind: 'text',
+    at: polygonCentroid(o),
+    text: String(t.number),
+    heightMm: h * 0.8,
+    angle: readable(angleOf(leftNormal(front))),
+    color: eff.lineColor,
+    source: src('číslo stupně'),
+  };
 }

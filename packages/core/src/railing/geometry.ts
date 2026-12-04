@@ -72,11 +72,14 @@ export function postPlan(
     // Rameno ± půl stupně: začátek a konec trasy na rameni sloupek nedostanou (stojí na stupních).
     const b = h.g.steps.tread;
     for (const run of h.g.layout.runs) {
-      const end = {
-        x: run.start.x + run.dir.x * run.treads * b,
-        y: run.start.y + run.dir.y * run.treads * b,
-      };
-      const [s0, s1] = [st.locate(run.start), st.locate(end)].sort((x, y) => x - y) as [number, number];
+      // Začátek a konec ramene = středy první a poslední hrany (i u zabíhavých stupňů).
+      const mid = (e: readonly [{ x: number; y: number }, { x: number; y: number }] | undefined) =>
+        e ? { x: (e[0].x + e[1].x) / 2, y: (e[0].y + e[1].y) / 2 } : run.start;
+      const start = run.winders ? mid(run.edges[0]) : run.start;
+      const end = run.winders
+        ? mid(run.edges[run.edges.length - 1])
+        : { x: run.start.x + run.dir.x * run.treads * b, y: run.start.y + run.dir.y * run.treads * b };
+      const [s0, s1] = [st.locate(start), st.locate(end)].sort((x, y) => x - y) as [number, number];
       sloped.push([s0 - b / 2, s1 + b / 2]);
     }
   }

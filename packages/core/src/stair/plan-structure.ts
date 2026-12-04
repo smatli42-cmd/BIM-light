@@ -3,7 +3,10 @@
 // (carriage) jsou zakryté – skrytou čarou (střední a jemná podrobnost); monolit a konzolové nic navíc.
 // Úsek u stupně nad rovinou řezu je „nad“ (čárkovaně / skrytý podle volby Zobrazit), jako hrany stupňů.
 import { add, leftNormal, mul, type Vec2 } from '../geometry/index.ts';
+import { offsetPolyline } from '../railing/offset.ts';
 import type { StairGeometry } from './geometry.ts';
+import { stationsOn } from './plan-winders.ts';
+import { subPolyline } from './polyline.ts';
 
 export interface StructureLine {
   readonly points: readonly Vec2[];
@@ -32,7 +35,22 @@ export function structureLines(g: StairGeometry, width: number, cutZ: number | n
   const { lats, hidden } = lateral(g, width);
   const role = hidden ? 'schodnice pod stupni' : 'boční schodnice';
   const b = g.steps.tread;
+  const partOf = (z: number) => (cutZ !== null && z > cutZ ? ('above' as const) : ('below' as const));
   return g.layout.runs.flatMap((run) => {
+    if (run.winders) {
+      // Zabíhavé rameno: čáry po ose ramene posunuté o boční polohy, po stupních mezi hranami.
+      const center = offsetPolyline(run.left, -width / 2);
+      return lats.flatMap((lat) => {
+        const line = offsetPolyline(center, lat);
+        const st = stationsOn(run, line);
+        return st.slice(1).map((s1, i) => ({
+          points: subPolyline(line, st[i] as number, s1),
+          part: partOf(run.zStart + (i + 1) * g.steps.riser),
+          hidden,
+          role,
+        }));
+      });
+    }
     const n = leftNormal(run.dir);
     return lats.flatMap((lat) =>
       Array.from({ length: run.treads }, (_, i) => {

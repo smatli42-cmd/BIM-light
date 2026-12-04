@@ -7,6 +7,7 @@ import { add, leftNormal, mul } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { assembledSolids } from './solids-assembled.ts';
+import { winderMonolith } from './solids-winders.ts';
 import { p3, prism } from './prism.ts';
 export { p3, prism } from './prism.ts';
 
@@ -65,7 +66,8 @@ function monolithSolids(g: StairGeometry, width: number): StairSolid[] {
       l.outline.map((p) => p3(p, l.z)),
     ),
   }));
-  return [...g.layout.runs.flatMap((r) => runSolids(g, r, width)), ...landings];
+  const runs = g.layout.runs.flatMap((r) => (r.winders ? winderMonolith(g, r) : runSolids(g, r, width)));
+  return [...runs, ...landings];
 }
 
 /** Trojúhelníky tělesa (vějíř z prvního vrcholu stěny). */

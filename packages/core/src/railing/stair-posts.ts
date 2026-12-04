@@ -5,7 +5,12 @@
 // vždy. Spodek sloupku je na nášlapu stupně (ne na čáře předních hran), u kotvení z boku pod ním.
 import { add, dot, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from '../stair/geometry.ts';
-import { sideStringerTop } from '../stair/solids-assembled.ts';
+import type { StairRun } from '../stair/layout.ts';
+import { stationsOn } from '../stair/plan-winders.ts';
+import { pointAtLength } from '../stair/polyline.ts';
+import { pointInPolygon } from '../selection/pick.ts';
+import { SIDE_ABOVE, sideStringerTop } from '../stair/solids-assembled.ts';
+import { sideLine } from './stair-side-winders.ts';
 import type { RailingPostOnTread, RailingSide } from './types.ts';
 
 export interface TreadPost {
@@ -38,20 +43,47 @@ export function stairTreadPosts(
   const { riser: h, tread: b } = g.steps;
   const every = Math.max(1, Math.floor(spacing / Math.hypot(b, h) + 1e-9));
   const o = (side === 'left' ? 1 : -1) * (width / 2 - inset);
+  const line = g.layout.runs.some((r) => r.winders) ? sideLine(g, width, side, inset) : [];
   return g.layout.runs.flatMap((run) =>
-    treadPicks(run.treads, every).map((k) => {
-      const u = (k - 1 + FRACTION[onTread]) * b;
-      const p = add(add(run.start, mul(run.dir, u)), mul(leftNormal(run.dir), o));
-      const z = run.zStart + k * h;
-      return g.type.structure === 'stringers' ? { p, z, side: sideStringerTop(g, run, u) } : { p, z };
-    }),
+    run.winders
+      ? winderPosts(g, run, line, every, onTread)
+      : treadPicks(run.treads, every).map((k) => {
+          const u = (k - 1 + FRACTION[onTread]) * b;
+          const p = add(add(run.start, mul(run.dir, u)), mul(leftNormal(run.dir), o));
+          const z = run.zStart + k * h;
+          return g.type.structure === 'stringers' ? { p, z, side: sideStringerTop(g, run, u) } : { p, z };
+        }),
   );
+}
+
+/** Sloupky na stupních ramene se zabíhavými stupni: po čáře strany mezi průsečíky s hranami stupňů. */
+function winderPosts(
+  g: StairGeometry,
+  run: StairRun,
+  line: readonly Vec2[],
+  every: number,
+  onTread: RailingPostOnTread,
+): TreadPost[] {
+  const st = stationsOn(run, line);
+  const h = g.steps.riser;
+  const f = FRACTION[onTread];
+  return treadPicks(run.treads, every).map((k) => {
+    const a = st[k - 1] as number;
+    const p = pointAtLength(line, a + f * ((st[k] as number) - a));
+    const z = run.zStart + k * h;
+    return g.type.structure === 'stringers' ? { p, z, side: z + f * h + SIDE_ABOVE } : { p, z };
+  });
 }
 
 /** Horní líc nášlapu nebo podesty schodiště pod bodem (v pásu šířky ramene + tolerance); null = mimo. */
 export function stairSurfaceZ(g: StairGeometry, width: number, p: Vec2, tol = 300): number | null {
   const { riser: h, tread: b } = g.steps;
   for (const run of g.layout.runs) {
+    if (run.winders) {
+      const z = winderSurface(g, run, p, tol);
+      if (z !== null) return z;
+      continue;
+    }
     const d = sub(p, run.start);
     const u = dot(d, run.dir);
     const lat = Math.abs(dot(d, leftNormal(run.dir)));
@@ -70,4 +102,28 @@ export function stairSurfaceZ(g: StairGeometry, width: number, p: Vec2, tol = 30
     if (inBox) return l.z;
   }
   return null;
+}
+
+/** Vzdálenost bodu od obrysu (0 uvnitř). */
+function distToOutline(o: readonly Vec2[], p: Vec2): number {
+  if (pointInPolygon(p, o)) return 0;
+  let best = Infinity;
+  o.forEach((a, i) => {
+    const b = o[(i + 1) % o.length] as Vec2;
+    const d = sub(b, a);
+    const t = Math.max(0, Math.min(1, dot(sub(p, a), d) / Math.max(1e-9, dot(d, d))));
+    best = Math.min(best, Math.hypot(p.x - a.x - d.x * t, p.y - a.y - d.y * t));
+  });
+  return best;
+}
+
+/** Nášlap kosého stupně pod bodem (nejbližší stupeň ramene do vzdálenosti tol); null = mimo. */
+function winderSurface(g: StairGeometry, run: StairRun, p: Vec2, tol: number): number | null {
+  let best: { d: number; z: number } | null = null;
+  for (const t of g.layout.treads) {
+    if (t.run !== run.index) continue;
+    const d = distToOutline(t.outline, p);
+    if (d <= tol && (!best || d < best.d)) best = { d, z: t.z };
+  }
+  return best?.z ?? null;
 }

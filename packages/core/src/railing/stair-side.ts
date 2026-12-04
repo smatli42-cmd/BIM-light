@@ -9,6 +9,7 @@ import type { StairGeometry } from '../stair/geometry.ts';
 import { segmentDirs } from '../stair/path.ts';
 import { offsetPolyline } from './offset.ts';
 import type { RailingSide } from './types.ts';
+import { winderSidePath } from './stair-side-winders.ts';
 
 /** Výška spodku zábradlí na úseku i osy ramen podle polohy t (mm od bodu osy i ve směru úseku). */
 function zOnSegment(g: StairGeometry, i: number): { z: (t: number) => number; breaks: number[] } {
@@ -31,6 +32,7 @@ function zOnSegment(g: StairGeometry, i: number): { z: (t: number) => number; br
 
 /** Body spodku zábradlí po straně schodiště (souřadnice ±0, z = nášlap / přední hrany stupňů). */
 export function stairSidePath(g: StairGeometry, width: number, side: RailingSide, inset: number): Vec3[] {
+  if (g.layout.runs.some((r) => r.winders)) return winderSidePath(g, width, side, inset);
   const c = g.center;
   const dirs = segmentDirs(c);
   const pts = offsetPolyline(c, (side === 'left' ? 1 : -1) * (width / 2 - inset));
