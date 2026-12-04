@@ -67,6 +67,27 @@ skříně s kótami a seznamem prvků. Truhlářský program nebyl v řetězu an
 varianta C nemá co přinést; B neřeší ztrátu značky a údajů. Pomůcky (korpus, police, dělení čel) zrychlí
 běžné případy, volné kreslení dílců pokryje složité konstrukce – zámek (základ 16) drží obojí pohromadě.
 
+## 3a. Vzor výkresu uživatele (rozbor, 2026-12-04)
+
+Uživatel dodal svůj výkres jednoduché skříně (atyp – úložný prostor v komoře, výkres z AutoCADu, jeden list).
+Soubor není v repu (reálná zakázka); zde jen obecné zvyklosti, které z něj plynou.
+
+| Část | Co na výkrese je | Pro BIM-light |
+|---|---|---|
+| List | Jeden atyp = jeden list; nadpis „název – označení atypu“ (např. A14). | Skříň nese **označení atypu** (pozice) a název; list se generuje pro jednu skříň. |
+| Tři výřezy vedle sebe | **Půdorys** (výřez místnosti: stěny v řezu, zařizovací předměty, rastr dlažby, značky pohledu A a řezu B s šipkou), **Pohled A** (čelo skříně), **Řez B** (svislý řez skříní). | Nejsou to izolované kresby skříně – jsou to **výřezy pohledů a řezů modelu** v okolí skříně (stěny, podlaha, podhled, zařízení). BIM-light je umí z modelu; skříň v nich kreslí jemná podrobnost. |
+| Okolí v pohledu a řezu | Stěny po stranách v řezu, podhled nad skříní, obklad a zařizovací předměty za řezem, **silueta člověka** pro měřítko. | Silueta = 2D značka (knihovna 2D prvků); okolí z modelu. |
+| Kóty | **Barevně odlišené (červeně)**, řetězové: tloušťky dílců (18), světlé šířky a výšky (383, 732, 414), spáry ke stěně (10), sokl (80), celkové rozměry (820, 280, 1500); poloha úchytky od hrany (100); dělení dvířek kótou s textem **„1/2“** místo čísla. | Automatické kóty skříně: řetěz po dílcích ve třech směrech + celkové; kóta s textem místo hodnoty („1/2“ = dělení na stejné díly). Barva kót = skupina anotací / styl (základy 11, 28). |
+| Dvířka | Čela s **úhlopříčkami otevírání** (vrchol na straně závěsů), úchytky jako kroužky. | Značka otevírání jako u oken (`window/plan-marks.ts`, `window/view-marks.ts`); úchytka = kování s polohou. |
+| Police | Za dvířky **čárkovaně**; v řezu plně s popiskem „fixní police“ / „nastavitelná police“. | Dílec má roli (police fixní / nastavitelná); skryté hrany čárkovaně (ISO 128, `line-type/`). |
+| Dolištování | Lišta mezi skříní a stěnou, spára 10 mm, „podle potřeby s ohledem na zakřivení zdí – minimalizovat“. | Dílec „dolištování“ vázaný na stěnu (hostitel), šířka ze spáry. |
+| Legenda | **Po skupinách dílců**, ne po kusech: korpusy a záda / dveře, sokly, dolištování / police → materiál (LTD tl. 18 mm), barva nebo dekor, hrana; pak kování, zámky, úchytky (typ, průměr, stav vzorkování). | **Legenda = výkaz seskupený podle role dílce** (základ 8); role nese materiál, dekor a hranu. Kování jako samostatné řádky. |
+| Poznámky | Ustálený text: výkres nenahrazuje výrobní dokumentaci dodavatele; detaily (barevnost, kotvení) se upřesní s výrobcem; rozměry ověřit na stavbě. | Text poznámek jako uložená předvolba listu (2D text). |
+| Neuvedeno | Měřítko na listu není vidět; spoje, vrtání, kování v detailu chybí (záměrně). | Měřítko listu zvolí uživatel; podrobnost jen „jemná“, žádné truhlářské detaily. |
+
+**Důsledek pro návrh:** výkres skříně není nový druh výkresu, ale **list se třemi výřezy existujících pohledů**
+(půdorys, pohled, řez) + automatické kóty skříně + legenda podle rolí dílců. To zmenšuje etapu N2.
+
 ## 4. Návrh etap (varianta A)
 
 Každá etapa: příkaz z registru + dotaz `queries/` + krok ve scénáři AI, scéna v `samples/scenes.ts`,
@@ -74,15 +95,15 @@ nápověda, grafika jen přes funkci grafiky (základy 6, 11, 15).
 
 | Etapa | Obsah | Výsledek |
 |---|---|---|
-| **N1 – skříň z dílců** (nejmenší použitelná) | Druh „skříň“ (umístění, natočení, podlaží, lokální souřadnice). Dílec = obdélníková deska (materiál, tloušťka, poloha, natočení: svislý podélný / svislý příčný / vodorovný). Pomůcka **korpus** (šířka × výška × hloubka → boky, dno, strop, záda, sokl, police), pak volné přidání, přesun, změna rozměru a smazání dílce (úchopy jako u ostatních prvků, kóty při výběru). Dvířka jako dílec s otevíráním (značka v pohledu). Půdorys ve 3 podrobnostech, 3D, seznam prvků (pozice, název, materiál, rozměry, počet). | Skříň v BIM a ve 3D; pokryje i nepravidelnou konstrukci přidáním dílců. |
-| N2 – výkres skříně | Pohledy (zepředu, z boku, půdorys) a svislý / vodorovný řez skříní; **kóty automaticky**: celkové, řetězové po dílcích, tloušťky, výšky polic; skryté dílce čárkovaně; čísla pozic s odkazem do seznamu prvků. Měřítko a vzhled **podle vzoru výkresu uživatele z AutoCADu** (nejdřív nastudovat, neodhadovat). | Náhrada výkresu z AutoCADu. |
+| **N1 – skříň z dílců** (nejmenší použitelná) | Druh „skříň“ (umístění, natočení, podlaží, lokální souřadnice, označení atypu a název). Dílec = obdélníková deska (**role** – korpus, záda, dvířka, sokl, dolištování, police fixní / nastavitelná; materiál, dekor, hrana podle role; tloušťka, poloha, natočení: svislý podélný / svislý příčný / vodorovný). Pomůcka **korpus** (šířka × výška × hloubka → boky, dno, strop, záda, sokl, police), pak volné přidání, přesun, změna rozměru a smazání dílce (úchopy jako u ostatních prvků, kóty při výběru). Dvířka jako dílec s otevíráním (značka v pohledu). Půdorys ve 3 podrobnostech, 3D, seznam prvků (pozice, název, materiál, rozměry, počet). | Skříň v BIM a ve 3D; pokryje i nepravidelnou konstrukci přidáním dílců. |
+| N2 – výkres skříně (podle vzoru, kap. 3a) | List atypu: výřez půdorysu se značkami pohledu a řezu, pohled na čelo a svislý řez – výřezy pohledů modelu s okolím. **Kóty automaticky** (řetěz po dílcích, spáry, sokl, celkové, poloha úchytek, kóta s textem „1/2“), skryté police čárkovaně, popisky fixní / nastavitelná police, úhlopříčky otevírání, úchytky, silueta člověka, legenda po rolích dílců, text poznámek. | Náhrada výkresu z AutoCADu. |
 | N3 – tvar a vazby | Dílec z obrysu (zkosení, šikmina, výřez, oblouk), ořez rovinou střechy; zámek ručních úprav vůči pomůckám (základ 16); pomůcky police / dělení / čela (mřížka polí), zásuvka jako čelo; napojení dílců (bok přes dno / dno mezi boky), aby změna rozměru posunula navazující dílce. | Složité vestavby, změny bez překreslování. |
 | N4 – sestavy a výstupy | Kuchyňská linka a vestavba: více skříní, pracovní deska, lišty, napojení na stěnu; export glTF / USD (rozhodnutí 14, společné s celým modelem) a IFC `IfcFurniture` s dílci. | Kuchyně, vizualizace v 3ds Max, výměna IFC. |
 
 ## 5. Otázky pro uživatele
 
-1. **Vzor výkresu**: můžeš dát jeden svůj výkres skříně z AutoCADu (bez údajů klienta)? Podle něj se udělá
-   N2 – které pohledy a řezy, měřítko, jak kótuješ, jestli číslo pozice a tabulka prvků.
+1. ~~Vzor výkresu~~ – dodán 2026-12-04 (jednoduchá skříň, rozbor v kap. 3a). Doplňující: v jakém měřítku
+   list tiskneš, a máš i vzor **složitější** skříně?
 2. **Typická „složitá“ konstrukce**: co nejčastěji nejde jednoduchým dělením – šikmina, nepravidelný půdorys
    (kout, zkosení), přesahující desky, otevřené police, rámová dvířka, oblouk? (Určí pořadí v N1 a N3.)
 3. **Vizualizace**: v čem ji děláš (3ds Max?) – podle toho glTF, nebo USD jako první.
@@ -90,7 +111,7 @@ nápověda, grafika jen přes funkci grafiky (základy 6, 11, 15).
 
 ## 6. Co se nepodařilo ověřit
 
-- Zvyklosti zjednodušeného výkresu skříně (měřítko, kótování) – nahradí vzor uživatele (otázka 1).
+- Měřítko výkresu skříně (na vzoru neuvedeno) – otázka 1.
 - Formáty Cabinet Vision a Optimiku; zda imos IFC nese 2D značku (pro variantu A nepodstatné).
 
 ## Zdroje
