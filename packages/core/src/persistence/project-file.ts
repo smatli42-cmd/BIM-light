@@ -4,6 +4,7 @@ import { checkIntegrity } from '../integrity/check.ts';
 import { withAllParts } from '../integrity/check-structure.ts';
 import { RECORD_PARTS } from '../integrity/names.ts';
 import type { IntegrityIssue } from '../integrity/types.ts';
+import { nonFiniteMessage, nonFinitePath } from '../model/non-finite.ts';
 import { SCHEMA_VERSION, type Model } from '../model/types.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import { PROJECT_MIGRATIONS } from './migrations.ts';
@@ -14,8 +15,20 @@ export const PROJECT_EXTENSION = '.bim';
 
 export { PROJECT_MIGRATIONS } from './migrations.ts';
 
-export function serializeProject(model: Model): string {
-  return JSON.stringify({ format: PROJECT_FORMAT, ...model });
+/**
+ * Text souboru projektu. Nečíslo (NaN, nekonečno) by JSON tiše zapsal jako `null` a soubor by byl poškozený,
+ * proto se uložení odmítne výjimkou s cestou k hodnotě (revize 02-2). Záchranné stažení (`rescue`) uloží
+ * i takový model – záchrana musí projít vždy (sekce 17a), nečíslo v ní bude `null`.
+ */
+export function serializeProject(model: Model, opts: { readonly rescue?: boolean } = {}): string {
+  let bad = false;
+  const check = (_key: string, v: unknown) => {
+    if (typeof v === 'number' && !Number.isFinite(v)) bad = true;
+    return v;
+  };
+  const text = JSON.stringify({ format: PROJECT_FORMAT, ...model }, opts.rescue ? undefined : check);
+  if (bad) throw new Error(`Projekt nejde uložit: ${nonFiniteMessage(nonFinitePath(model) ?? '?')}`);
+  return text;
 }
 
 export type LoadResult =

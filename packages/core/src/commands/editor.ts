@@ -13,6 +13,7 @@ import { validate } from './schema.ts';
 import { History, type HistoryMark, type HistoryState } from './history.ts';
 import { CommandFailure, type CommandError, type CommandResult } from './types.ts';
 import { copyParams } from './params-copy.ts';
+import { nonFiniteChange, nonFiniteMessage } from '../model/non-finite.ts';
 
 export type QueryResult =
   { readonly ok: true; readonly data: unknown } | { readonly ok: false; readonly error: CommandError };
@@ -111,6 +112,8 @@ export class Editor {
     if (bad) return { ok: false, error: { code: 'invalid', message: describeOpeningViolation(bad) } };
     const shape = wallShapeViolation(this.current, model);
     if (shape) return { ok: false, error: { code: 'invalid', message: shape } };
+    const nan = nonFiniteChange(this.current, model);
+    if (nan) return { ok: false, error: { code: 'invalid', message: nonFiniteMessage(nan) } };
     this.commit(def.label, model);
     return { ok: true, created: result.created ?? [], ...(notes.length ? { notes } : {}) };
   }
@@ -132,7 +135,8 @@ export class Editor {
       const run = def.run(this.current, params, { newId: this.options.newId, variant: this.variant }).model;
       const m = this.follow(run);
       const bad = lockViolations(m).length || openingViolations(this.current, m).length;
-      return bad || wallShapeViolation(this.current, m) ? null : m;
+      if (bad || wallShapeViolation(this.current, m)) return null;
+      return nonFiniteChange(this.current, m) === null ? m : null;
     } catch (e) {
       if (e instanceof CommandFailure) return null;
       throw e;

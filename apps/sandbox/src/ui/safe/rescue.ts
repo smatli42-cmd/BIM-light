@@ -15,7 +15,7 @@ export function downloadProject(s: Session) {
     endLesson(s);
     const name = versionedFileName(`${safeFileName(s.model.project.name)}_zachrana`, new Date());
     void browserPlatform
-      .writeTextAtomic(name, serializeProject(s.model))
+      .writeTextAtomic(name, serializeProject(s.model, { rescue: true }))
       .then(() => s.toast(`Staženo: ${name}`, 'ok'))
       .catch((e: unknown) => s.toast(`Stažení se nepovedlo: ${String(e)}`, 'bad'));
   } catch (e) {

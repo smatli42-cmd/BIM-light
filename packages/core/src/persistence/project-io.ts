@@ -76,8 +76,13 @@ export async function saveProjectFile(
   model: Model,
   opts: { ref?: FileRef | undefined; as?: boolean; sample?: string | undefined } = {},
 ): Promise<SaveFileResult> {
-  const text = serializeProject(model);
   let ref: FileRef | null;
+  let text: string;
+  try {
+    text = serializeProject(model);
+  } catch (e) {
+    return { ok: false, cancelled: false, error: why(e) };
+  }
   try {
     ref =
       opts.ref && !opts.as

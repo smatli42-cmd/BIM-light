@@ -103,7 +103,12 @@ export class ProjectArchive {
   }
 
   private async saveNow(input: SaveVersionInput): Promise<SaveVersionResult> {
-    const text = input.text ?? serializeProject(input.model);
+    let text: string;
+    try {
+      text = input.text ?? serializeProject(input.model);
+    } catch (e) {
+      return { ok: false, quota: false, error: why(e) };
+    }
     const key = input.model.project.id;
     if (!(await this.hasRoom(key, text.length)))
       return { ok: false, quota: true, error: 'V úložišti prohlížeče dochází místo' };

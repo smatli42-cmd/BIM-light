@@ -35,7 +35,6 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 02-2 | střední | A | `JSON.stringify` zapíše NaN a Infinity jako null – soubor s nečíslem z výpočtu se uloží poškozený (`persistence/project-file.ts`). *(podezření)* |
 | 02-3 | střední | A | Klíč projektu v prohlížeči je `project.id`; kopie souboru (varianta) sdílí s originálem verze a příznaky (`persistence/project-archive.ts`). |
 | 03-3 | střední | A | Staré kroky migrací volají dnešní knihovny a pomocníky (`defaultSchedules()`, `SLAB_TYPE_LIBRARY`…) – starý soubor dostane dnešní data místo tehdejších. |
 | 35-1 | střední | A | Import balíčku zobrazení v režimu „nahradit“ přepíše pera, výchozí grafiku a velikosti na papíře bez migrace tvaru (`style/package-merge.ts`). |
