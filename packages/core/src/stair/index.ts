@@ -8,6 +8,8 @@ export * from './headroom.ts';
 export * from './checks.ts';
 export * from './presets.ts';
 export * from './solids.ts';
+export * from './solids-all.ts';
+export * from './supports.ts';
 export * from './library.ts';
 export * from './project.ts';
 export * from './opening.ts';

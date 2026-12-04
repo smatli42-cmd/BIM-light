@@ -1,14 +1,15 @@
 // Schodiště v IFC (katalog-schodiste 36–37; připomínka uživatele 2026-12-02 – čtyři konstrukce): IfcStair
 // v podlaží (PredefinedType z tvaru – rovné, dvouramenné rovné, do L, do U), agreguje díly (IfcRelAggregates):
 // IfcStairFlight za rameno (stupně / deska ramene; NumberOfRisers, NumberOfTreads, RiserHeight, TreadLength),
-// IfcSlab LANDING za podestu (i s rámem), IfcMember STRINGER za schodnici ramene. Tělo dílů = IfcFacetedBrep
-// z konvexních těles jádra (stejná jako 3D). GlobalId dílů odvozené z GlobalId schodiště + klíče dílu.
-// IfcStairType: ElementType = konstrukce (Monolitické, Trámové, Konzolové, S bočními schodnicemi).
-// Pset_StairCommon: NumberOfRiser, NumberOfTreads, RiserHeight, TreadLength, Status.
+// IfcSlab LANDING za podestu (i s rámem), IfcMember STRINGER za schodnici ramene, IfcMember POST za sloupek
+// pod podestou, IfcFooting PAD_FOOTING za patku sloupku a patku pod nástupem (S5a, rozhodnutí S1 17).
+// Tělo dílů = IfcFacetedBrep z konvexních těles jádra (stejná jako 3D). GlobalId dílů odvozené z GlobalId
+// schodiště + klíče dílu. IfcStairType: ElementType = konstrukce (Monolitické, Trámové, Konzolové, S bočními
+// schodnicemi). Pset_StairCommon: NumberOfRiser, NumberOfTreads, RiserHeight, TreadLength, Status.
 import {
   STAIR_STRUCTURE_NAMES,
   stairGeometry,
-  stairSolids,
+  stairAllSolidsOf,
   type Id,
   type Model,
   type Stair,
@@ -46,9 +47,15 @@ function groups(solids: readonly StairSolid[]): Map<string, StairSolid[]> {
     const key =
       p[0] === 'landing'
         ? `landing:${p[1]}`
-        : p[2] === 'stringer'
-          ? `run:${p[1]}:stringer:${p[3]}`
-          : `run:${p[1]}`;
+        : p[0] === 'footing'
+          ? s.key
+          : p[0] === 'support'
+            ? p[2] === 'footing'
+              ? s.key
+              : `support:${p[1]}`
+            : p[2] === 'stringer'
+              ? `run:${p[1]}:stringer:${p[3]}`
+              : `run:${p[1]}`;
     out.set(key, [...(out.get(key) ?? []), s]);
   }
   return out;
@@ -82,6 +89,8 @@ function writePart(
   const p = key.split(':');
   let e: Raw;
   if (p[0] === 'landing') e = c.w.add('IfcSlab', [...head, en('LANDING')]);
+  else if (p[0] === 'footing' || p[2] === 'footing') e = c.w.add('IfcFooting', [...head, en('PAD_FOOTING')]);
+  else if (p[0] === 'support') e = c.w.add('IfcMember', [...head, en('POST')]);
   else if (p[2] === 'stringer') e = c.w.add('IfcMember', [...head, en('STRINGER')]);
   else {
     const run = g.layout.runs[Number(p[1]) - 1];
@@ -177,7 +186,7 @@ export function writeStairs(
         str(g.type.mark),
         en(stairPredefined(g)),
       ]);
-      const parts = [...groups(stairSolids(g, s.width))].map(([key, list]) =>
+      const parts = [...groups(stairAllSolidsOf(m, s, g))].map(([key, list]) =>
         writePart(c, m, s, g, key, list, st, mats),
       );
       c.w.add('IfcRelAggregates', [str(derivedGlobalId(`${s.id}/parts`)), null, null, null, e, parts]);

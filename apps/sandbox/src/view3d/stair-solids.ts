@@ -1,13 +1,13 @@
-// 3D těleso schodiště (katalog-schodiste S1): stupně a podesty z jádra (stair/solids.ts) v barvě materiálu
-// typu; hrany = obvody stěn těles. Zobrazí se jen schodiště hlavní varianty ve viditelné vrstvě (kategorie
-// stair). Výběr klikem ve 3D a kresba v půdorysu přijdou v S2.
+// 3D těleso schodiště (katalog-schodiste S1, S5a): stupně, podesty, sloupky a patky z jádra
+// (stair/solids-all.ts) v barvě materiálu dílu; hrany = obvody stěn těles. Zobrazí se jen schodiště hlavní
+// varianty ve viditelné vrstvě (kategorie stair).
 import {
   categoryState,
   resolveGraphics,
   stairFacts,
   viewShows,
   stairGeometry,
-  stairSolids,
+  stairAllSolidsOf,
   stairTriangles,
   type GraphicView,
   type Model,
@@ -25,7 +25,7 @@ export function stairSolids3d(model: Model, s: Stair): Solid[] {
   if (typeof g === 'string') return [];
   // Jedno těleso na materiál (ŽB deska, ocel schodnic, dřevo nášlapů – konstrukce podle typu).
   const byMat = new Map<string, StairSolid[]>();
-  for (const x of stairSolids(g, s.width)) {
+  for (const x of stairAllSolidsOf(model, s, g)) {
     const k = x.materialId ?? g.type.materialId ?? '';
     byMat.set(k, [...(byMat.get(k) ?? []), x]);
   }

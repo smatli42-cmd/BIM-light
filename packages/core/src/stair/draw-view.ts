@@ -1,12 +1,15 @@
 // Schodiště v kresbě půdorysu: v podlaží nástupu s rovinou řezu pohledu, v podlaží nad (nástup pod ním,
-// výstup v něm) celé plně. Hlavní model, viditelná vrstva Schodiště a zábradlí, funkce grafiky.
+// výstup v něm) celé plně; sloupky a patky (S5a) v podlaží nástupu. Hlavní model, viditelná vrstva Schodiště
+// a zábradlí, funkce grafiky.
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { categoryState, detailOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
+import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { drawStairPlan } from './draw.ts';
+import { drawStairSupports } from './plan-supports.ts';
 import { allStairs, stairGeometry } from './geometry.ts';
 import type { Stair } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
@@ -41,7 +44,9 @@ export function stairCutIn(
   return same && st.elevation > bottom + 1 && st.elevation <= top + 1 ? null : undefined;
 }
 
-export function drawStairs(model: Model, view: View, log?: SkipLog): Primitive[] {
+const NO_LOOK: DrawLookup = { material: () => undefined, hatch: () => undefined };
+
+export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawLookup): Primitive[] {
   if (!categoryState(model.display, view, 'stair').visible) return [];
   const detail = detailOf(model.display, view);
   return allStairs(model)
@@ -53,7 +58,10 @@ export function drawStairs(model: Model, view: View, log?: SkipLog): Primitive[]
         const cutZ = stairCutIn(model, s, view, g.bottom, g.top);
         if (cutZ === undefined) return [];
         const eff = resolveGraphics(model.display, view, stairFacts(model, s)).effect;
-        return drawStairPlan(s, g, { cutZ, scale: view.scale, detail, sizes: model.display.paperSizes }, eff);
+        return [
+          ...drawStairPlan(s, g, { cutZ, scale: view.scale, detail, sizes: model.display.paperSizes }, eff),
+          ...drawStairSupports(model, s, g, { cutZ, detail, look: look ?? NO_LOOK }, eff),
+        ];
       }),
     );
 }

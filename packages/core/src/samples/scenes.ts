@@ -57,6 +57,7 @@ import { STAIR_HOLE_SCENE, STAIR_PLAN_SCENE } from './scenes-schodiste-s2.ts';
 import { RAILING_SCENE } from './scenes-zabradli.ts';
 import { RAILING_EDIT_SCENE } from './scenes-zabradli-upravy.ts';
 import { STAIR_STRUCTURE_SCENE } from './scenes-schodiste-konstrukce.ts';
+import { STAIR_STEEL_SCENE } from './scenes-schodiste-ocelove.ts';
 import { GROUP_STAIR_SCENE } from './scenes-skupiny-schodiste.ts';
 import { INTEGRITY_SCENE } from './scenes-kontrola-modelu.ts';
 import { UNDO_SCENE } from './scenes-zpet-znovu.ts';
@@ -65,6 +66,7 @@ import { MERGE_DIMS_SCENE, PASTE_STOREY_SCENE } from './scenes-schranka-koty.ts'
 import { RAILING_EDGE_SCENE, SPLIT_REFS_SCENE } from './scenes-chyby-prikazu.ts';
 
 export const SCENES: readonly Sample[] = [
+  STAIR_STEEL_SCENE,
   SPLIT_REFS_SCENE,
   RAILING_EDGE_SCENE,
   MERGE_DIMS_SCENE,

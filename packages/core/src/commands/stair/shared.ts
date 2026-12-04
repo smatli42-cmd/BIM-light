@@ -68,7 +68,9 @@ export const STAIR_FIELDS: Record<string, JsonSchema> = {
   status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
   supports: {
     type: 'array',
-    description: 'podpory – sloupky pod podestou / ramenem (díly schodiště, ve 3D od S5)',
+    description:
+      'podpory – sloupky pod podestou / ramenem (díly schodiště); jeden sloupek: stair.addSupport / ' +
+      'updateSupport / deleteSupport',
     items: S.object(
       {
         point: S.point,
@@ -83,15 +85,17 @@ export const STAIR_FIELDS: Record<string, JsonSchema> = {
     oneOf: [
       S.object(
         {
-          length: S.number('mm', { exclusiveMinimum: 0 }),
-          width: S.number('mm', { exclusiveMinimum: 0 }),
-          height: S.number('mm', { exclusiveMinimum: 0 }),
+          length: S.number('délka napříč ramenem, podél nástupní hrany (mm)', { exclusiveMinimum: 0 }),
+          width: S.number('šířka ve směru výstupu (mm); začíná 100 mm před první podstupnicí', {
+            exclusiveMinimum: 0,
+          }),
+          height: S.number('výška bloku pod nástupem (mm)', { exclusiveMinimum: 0 }),
         },
         ['length', 'width', 'height'],
       ),
       { type: 'null' },
     ],
-    description: 'patka pod nástupem (betonový blok); null = stojí na podlaze',
+    description: 'patka pod nástupem (betonový blok, horní líc = nástup); null = stojí na podlaze',
   },
 };
 

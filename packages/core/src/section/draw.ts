@@ -28,6 +28,7 @@ import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import { joinBeamCuts } from './beam-joins.ts';
 import { beamCutCrosses } from '../beam/section.ts';
+import { stairSteelFills } from '../stair/section.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
@@ -180,6 +181,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
         ...drawProjection(proj, cutItems, ceilingSeamsOf(m, els.slabs, f)),
         ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
         ...beamCutCrosses(model, joined, detailOf(model.display, s)),
+        ...stairSteelFills(model, joined, detailOf(model.display, s)),
         ...drawLevels(model, {
           ...ext,
           range: s.range,

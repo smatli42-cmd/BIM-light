@@ -57,3 +57,31 @@ describe('katalog-schodiste 36: schodiště v IFC (ověřeno knihovnou web-ifc)'
     m.close();
   });
 });
+
+describe('katalog-schodiste 9b: sloupek a patky ocelového schodiště v IFC (S5a)', () => {
+  it('katalog-schodiste 9b: sloupek = IfcMember POST, patky = IfcFooting PAD_FOOTING, díly schodiště v IfcRelAggregates', () => {
+    const f = fixture();
+    f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const [typeId] = f.run('stairType.create', { from: 'bocni-schodnice' });
+    const [stairId = ''] = f.run('stair.createPreset', {
+      storeyId: f.storeyId,
+      shape: 'L-landing',
+      origin: { x: 0, y: 0 },
+      typeId,
+      startFooting: { length: 1100, width: 500, height: 150 },
+    });
+    f.run('stair.addSupport', { stairId });
+    const m = open(exportIfc(f.model));
+    const posts = m.lines(WebIFC.IFCMEMBER).filter((x) => x.PredefinedType.value === 'POST');
+    expect(posts.map((x) => x.Name.value)).toEqual(['support:1']);
+    const footings = m.lines(WebIFC.IFCFOOTING);
+    expect(footings.map((x) => [x.Name.value, x.PredefinedType.value]).sort()).toEqual([
+      ['footing:start', 'PAD_FOOTING'],
+      ['support:1:footing', 'PAD_FOOTING'],
+    ]);
+    const agg = m.lines(WebIFC.IFCRELAGGREGATES).find((r) => r.RelatedObjects.length > 4)!;
+    const ids = new Set(agg.RelatedObjects.map((o: { value: number }) => o.value));
+    for (const e of [...posts, ...footings]) expect(ids.has(e.expressID)).toBe(true);
+    m.close();
+  });
+});

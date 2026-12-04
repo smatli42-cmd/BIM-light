@@ -7,6 +7,8 @@ import { isSquareTurn, segmentDirs } from './path.ts';
 import { requiredHeadroom } from './calc.ts';
 import type { StairGeometry } from './geometry.ts';
 import { stairHeadroom } from './headroom.ts';
+import { stairSolids } from './solids.ts';
+import { supportParts } from './supports.ts';
 import { CANTILEVER_REACH, cantileverWall } from './wall.ts';
 import type { Stair, StairRules } from './types.ts';
 
@@ -22,6 +24,7 @@ export type StairCheckKey =
   | 'fit'
   | 'railing'
   | 'wall'
+  | 'support'
   | 'winders';
 
 export interface StairCheck {
@@ -124,6 +127,15 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
       source: 'BIM-light – konzolové schodiště (Revit / Archicad)',
     });
   }
+  if (s.supports.length)
+    for (const sp of supportParts(model, s, g, stairSolids(g, s.width)))
+      if (sp.top === null)
+        out.push({
+          key: 'support',
+          ok: false,
+          text: `sloupek ${sp.index + 1} neleží pod schodištěm (stair.updateSupport › point)`,
+          source: 'BIM-light – podpory ocelového schodiště',
+        });
   if (!stairRailings(model, s.id).length)
     out.push({
       key: 'railing',

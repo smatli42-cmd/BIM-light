@@ -4,12 +4,33 @@ import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { stairSteps, stepsLabel } from '../stair/calc.ts';
 import { stairChecks } from '../stair/checks.ts';
-import { allStairs, stairGeometry } from '../stair/geometry.ts';
+import { allStairs, stairGeometry, type StairGeometry } from '../stair/geometry.ts';
+import { stairSolids } from '../stair/solids.ts';
+import { startFootingOf, supportParts, type SupportFooting } from '../stair/supports.ts';
+import type { Stair } from '../stair/types.ts';
 import { stairTypeUsage } from '../stair/library.ts';
 import { stairHoles } from '../stair/opening.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Spočítané sloupky a patky (S5a): profil, spodek, vršek, délka, patka; startFootingAt = blok pod nástupem. */
+function supportInfo(m: Model, s: Stair, g: StairGeometry) {
+  const block = (f: SupportFooting | null) =>
+    f && { outline: f.outline, bottom: r1(f.bottom), top: r1(f.top) };
+  return {
+    supportParts: supportParts(m, s, g, stairSolids(g, s.width)).map((x) => ({
+      index: x.index,
+      point: x.point,
+      profile: x.label,
+      bottom: r1(x.bottom),
+      top: x.top === null ? null : r1(x.top),
+      length: x.top === null ? null : r1(x.top - x.bottom),
+      footing: block(x.footing),
+    })),
+    startFootingAt: block(startFootingOf(s, g)),
+  };
+}
 
 export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, unknown>({
   name: 'stair.list',
@@ -18,7 +39,8 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
     'Schodiště: id, podlaží, typ, čára points a lineAt, šířka, zalomení, stav; spočítané bottom / top (mm nad ' +
     '±0), height H, risers n, riser h (mm, přesně), tread b, slope (°), label „16 × 172,5/280“, ramena runs ' +
     '(počet výšek a nášlapů, nástup z), podesty landings (obrys, z), checks = kontroly ČSN 73 4130 (ok, text ' +
-    's mezí, zdroj), ok = všechny kontroly prošly, holes = otvory ve stropě vyříznuté schodištěm (locked = ručně upravený). error = proč nejde spočítat.',
+    's mezí, zdroj), ok = všechny kontroly prošly, supportParts = spočítané sloupky (profil, bottom, top, ' +
+    'length; top null = sloupek neleží pod schodištěm; footing = patka), startFootingAt = patka pod nástupem, holes = otvory ve stropě vyříznuté schodištěm (locked = ručně upravený). error = proč nejde spočítat.',
   group: 'Schodiště',
   params: S.object({ stairId: S.id, storeyId: S.id }, []),
   run: (m: Model, p) =>
@@ -61,6 +83,7 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
           label: stepsLabel(st.risers, st.riser, st.tread),
           runs: g.layout.runs.map((x) => ({ risers: x.risers, treads: x.treads, zStart: r1(x.zStart) })),
           landings: g.layout.landings.map((l) => ({ outline: l.outline, z: r1(l.z) })),
+          ...supportInfo(m, s, g),
           checks,
           ok: checks.every((c) => c.ok),
         };
