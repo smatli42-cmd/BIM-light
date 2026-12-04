@@ -1,6 +1,7 @@
 // Příkaz: rozdělit stěnu v bodě na dvě samostatné stěny (katalog kreslení 5.3).
 // Typ a výška se zdědí; napojení na konci přejde na druhou část; obě části se spojí rohem.
 // Otvory za bodem rozdělení přejdou na druhou část; rozdělení přes otvor se odmítne (Z4).
+// Co na stěně viselo (skupina, kóty, značky, deska, trám, schodiště), řeší wall/split-refs.ts.
 import {
   endPoint,
   pathLength,
@@ -17,6 +18,7 @@ import type { Model } from '../../model/types.ts';
 import { putElements, putRelations } from '../../model/update.ts';
 import type { WallConnection } from '../../relation/types.ts';
 import { connectionsOf, typeToEnd } from '../../wall/queries.ts';
+import { rehostAfterSplit } from '../../wall/split-refs.ts';
 import type { Wall } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -27,6 +29,7 @@ function reassign(model: Model, a: Wall, b: Wall, tSplit: number): WallConnectio
   const moveSide = (c: WallConnection, which: 'relating' | 'related'): WallConnection => ({
     ...c,
     [which]: { ...c[which], wallId: b.id },
+    ...(c.throughWallId === a.id && { throughWallId: b.id }),
   });
   const out: WallConnection[] = [];
   for (const c of connectionsOf(model, a.id)) {
@@ -107,6 +110,8 @@ export const wallSplit = defineCommand<{ wallId: Id; point: Vec2; gap?: number }
             },
           ];
     const m = rehostOpenings(putRelations(putElements(model, [a, b]), [...moved, ...join]), rehosted);
-    return { model: m, created: [b.id, ...join.map((j) => j.id)] };
+    // Skupina, kóty, značky a opřené prvky u správné části (revize 09-3).
+    const out = rehostAfterSplit(model, m, { w, a, b, sMid: sSplit });
+    return { model: out, created: [b.id, ...join.map((j) => j.id)] };
   },
 });

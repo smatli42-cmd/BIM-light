@@ -1,0 +1,188 @@
+// Revize 09-3: rozdělení stěny (i vybourání úseku a oříznutí uprostřed) – co na stěně viselo, zůstane na
+// místě a u správné části. Rozdělení je opak sloučení (wall.deleteNode, revize 09-2) a chová se souměrně.
+import { describe, expect, it } from 'vitest';
+import type { Beam } from '../../beam/types.ts';
+import { dimensionLine } from '../../dimension/align.ts';
+import { measureDimension } from '../../dimension/measure.ts';
+import type { Dimension } from '../../dimension/types.ts';
+import { electroFrame } from '../../electro/place.ts';
+import { electroFixture, T } from '../../electro/test-helpers.ts';
+import { vec } from '../../geometry/index.ts';
+import { leafMembers } from '../../group/members.ts';
+import { checkIntegrity } from '../../integrity/index.ts';
+import type { Id } from '../../ids/index.ts';
+import { signedArea } from '../../slab/geometry.ts';
+import type { Slab } from '../../slab/types.ts';
+import { fixture, room, type Fixture } from '../../testing/fixture.ts';
+import { allWalls } from '../../wall/queries.ts';
+
+const wallsOf = (f: Fixture, groupId: Id) =>
+  leafMembers(f.model, groupId).filter((id) => f.model.elements[id]);
+const lengths = (f: Fixture, ids: readonly Id[]) =>
+  ids
+    .map((id) => Math.round(Math.hypot(f.wall(id).path.end.x - f.wall(id).path.start.x)))
+    .sort((a, b) => a - b);
+const dim = (f: Fixture, id: Id) => f.model.dimensions[id] as Dimension;
+
+describe('revize 09-3: rozdělení stěny a navázané prvky', () => {
+  function grouped() {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(6000, 0));
+    const [g = ''] = f.run('group.create', { memberIds: [w], name: 'S1' });
+    const [g2 = ''] = f.run('group.copy', { groupId: g, vector: vec(0, 8000) });
+    return { f, w, g, g2 };
+  }
+
+  it('revize 09-3: nová část rozdělené stěny patří do skupiny; propojená instance má obě části', () => {
+    const { f, w, g, g2 } = grouped();
+    const [b = ''] = f.run('wall.split', { wallId: w, point: vec(2000, 0) });
+    expect(wallsOf(f, g).sort()).toEqual([w, b].sort());
+    expect(lengths(f, wallsOf(f, g2))).toEqual([2000, 4000]);
+    expect(allWalls(f.model)).toHaveLength(4);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('revize 09-3: vybourání úseku stěny ve skupině – všechny tři části jsou ve skupině i v propojené instanci', () => {
+    const { f, w, g, g2 } = grouped();
+    f.run('wall.demolishPart', { wallId: w, from: vec(2000, 0), to: vec(3000, 0) });
+    expect(lengths(f, wallsOf(f, g))).toEqual([1000, 2000, 3000]);
+    expect(lengths(f, wallsOf(f, g2))).toEqual([1000, 2000, 3000]);
+    const status = wallsOf(f, g2).map((id) => f.wall(id).status);
+    expect(status.filter((s) => s === 'demolished')).toHaveLength(1);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('revize 09-3: kóta mezi čely stěny měří po rozdělení dál celou délku a čára zůstane na místě', () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(6000, 0));
+    const [id = ''] = f.run('dimension.create', {
+      kind: 'linear',
+      refs: [
+        { wallId: w, face: 'start' },
+        { wallId: w, face: 'end' },
+      ],
+      viewId: f.viewId,
+    });
+    const line = dimensionLine(f.model, dim(f, id));
+    const [b = ''] = f.run('wall.split', { wallId: w, point: vec(2000, 0) });
+    expect(measureDimension(f.model, dim(f, id))).toBeCloseTo(6000, 3);
+    const d = dim(f, id);
+    expect(d.kind === 'linear' && d.refs.map((r) => ('wallId' in r ? r.wallId : ''))).toEqual([w, b]);
+    expect(dimensionLine(f.model, d)?.c).toBeCloseTo(line?.c ?? NaN, 3);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('revize 09-3: příčná kóta od líce dělené stěny zůstane na místě a měří stejně', () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(6000, 0));
+    const other = f.line(vec(0, 4000), vec(6000, 4000));
+    const [id = ''] = f.run('dimension.create', {
+      kind: 'linear',
+      refs: [
+        { wallId: w, face: 'ref' },
+        { wallId: other, face: 'ref' },
+      ],
+      viewId: f.viewId,
+    });
+    const before = { v: measureDimension(f.model, dim(f, id)), line: dimensionLine(f.model, dim(f, id)) };
+    f.run('wall.split', { wallId: w, point: vec(1000, 0) });
+    expect(measureDimension(f.model, dim(f, id))).toBeCloseTo(before.v, 3);
+    const line = dimensionLine(f.model, dim(f, id));
+    expect(line?.start.x).toBeCloseTo(before.line?.start.x ?? NaN, 3);
+    expect(line?.start.y).toBeCloseTo(before.line?.start.y ?? NaN, 3);
+  });
+
+  it('revize 09-3: kóta k hraně okna za bodem rozdělení odkazuje na novou část a měří stejně', () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(6000, 0));
+    const [op = ''] = f.run('opening.create', { wallId: w, offset: 4000, width: 1000 });
+    const [id = ''] = f.run('dimension.create', {
+      kind: 'linear',
+      refs: [
+        { wallId: w, face: 'start' },
+        { wallId: w, openingId: op, face: 'start' },
+      ],
+      viewId: f.viewId,
+    });
+    const [b = ''] = f.run('wall.split', { wallId: w, point: vec(2000, 0) });
+    expect(f.model.openings[op]?.hostId).toBe(b);
+    expect(measureDimension(f.model, dim(f, id))).toBeCloseTo(4000, 3);
+    const d = dim(f, id);
+    expect(d.kind === 'linear' && d.refs.map((r) => ('wallId' in r ? r.wallId : ''))).toEqual([w, b]);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('revize 09-3: značka typu za bodem rozdělení přejde na novou část a zůstane na místě', () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(6000, 0));
+    const [tag = ''] = f.run('wallTag.create', { wallIds: [w], position: 0.75, viewId: f.viewId });
+    const [b = ''] = f.run('wall.split', { wallId: w, point: vec(2000, 0) });
+    const t = f.model.wallTags[tag];
+    expect(t?.wallId).toBe(b);
+    // 0,75 × 6000 = 4500 od začátku = 2500 od začátku nové části dlouhé 4000.
+    expect(t?.position).toBeCloseTo(2500 / 4000, 6);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('revize 09-3: deska vázaná na stěny má po rozdělení ve vazbě obě části a stejný tvar', () => {
+    const f = fixture();
+    const walls = room(f, 4000, 3000);
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.slabFunction === 'structure')!.id;
+    const [slabId = ''] = f.run('slab.create', { storeyId: f.storeyId, typeId, walls: { wallIds: walls } });
+    const slab = () => f.model.elements[slabId] as Slab;
+    const linked = () => {
+      const l = slab().link;
+      return l?.kind === 'walls' ? l.wallIds : [];
+    };
+    const area = Math.abs(signedArea(slab().outline));
+    const [b = ''] = f.run('wall.split', { wallId: walls[1], point: vec(1500, 3000) });
+    expect(linked()).toContain(b);
+    expect(linked()).toHaveLength(5);
+    expect(Math.abs(signedArea(slab().outline))).toBeCloseTo(area, 0);
+    // Vazba žije dál: posun protější stěny obrys přepočítá.
+    f.run('wall.move', { wallIds: [walls[3]], vector: vec(0, -500) });
+    expect(Math.abs(signedArea(slab().outline))).not.toBeCloseTo(area, 0);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('revize 09-3: oříznutí stěny uprostřed – obě zbylé části jsou ve skupině i v propojené instanci', () => {
+    const { f, w, g, g2 } = grouped();
+    f.line(vec(2000, -1000), vec(2000, 1000));
+    f.line(vec(3000, -1000), vec(3000, 1000));
+    f.run('element.trim', { elementId: w, point: vec(2500, 0) });
+    expect(wallsOf(f, g)).toHaveLength(2);
+    expect(wallsOf(f, g2)).toHaveLength(2);
+    expect(lengths(f, wallsOf(f, g2))).toEqual(lengths(f, wallsOf(f, g)));
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('revize 09-3: zásuvka za bodem rozdělení přejde na novou část a zůstane na místě', () => {
+    const f = electroFixture();
+    const [id = ''] = f.run('electro.create', {
+      typeId: T('socket'),
+      wallId: f.wallId,
+      offset: 5000,
+      side: 'ref',
+    });
+    const at = () => electroFrame(f.model, f.model.electroElements[id]!)?.origin;
+    const before = at();
+    const r = f.editor.execute('wall.split', { wallId: f.wallId, point: vec(2000, 0) });
+    expect(r.ok && r.notes).toBeFalsy();
+    const host = f.model.electroElements[id]?.host;
+    expect(host?.kind === 'wall' && host.wallId).toBe(r.ok && r.created[0]);
+    expect(at()).toEqual(before);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('revize 09-3: pozednice na dělené stěně zůstane celá na místě (jako volný trám)', () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(6000, 0));
+    const [plate = ''] = f.run('beam.onWall', { wallIds: [w] });
+    const beam = () => f.model.elements[plate] as Beam;
+    const ends = [beam().start, beam().end];
+    f.run('wall.split', { wallId: w, point: vec(2000, 0) });
+    expect([beam().start, beam().end]).toEqual(ends);
+    expect(beam().place).toBeUndefined();
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+});
