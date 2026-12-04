@@ -5,6 +5,23 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### S5a ocelové schodiště – sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – `?ukazka=schodiste-ocelove`
+
+- Hotovo už 2026-12-02 (čtyři konstrukce): boční a středové schodnice, rovné / zubové, otevřené stupně s dřevěnými
+  nášlapy, podesta rámem ve 3D, řezu a IFC. Teď doplněno:
+- **Sloupek pod podestou** (`stair/supports.ts`): profil z ocelových typů trámů (výchozí jekl 100/100/5), vršek na
+  spodku schodiště nad bodem, spodek `bottomOffset` pod nástupem, patka; 3D, řez, půdorys (`plan-supports.ts`),
+  IFC IfcMember POST; příkazy `stair.addSupport / updateSupport / deleteSupport`; úchop v půdorysu
+  (`stair-grips.ts`); info box *Podpory a patky*; kontrola „sloupek neleží pod schodištěm“; jde se schodištěm
+  při přesunu, kopii, zrcadlení (dřív zůstával na místě).
+- **Patka pod nástupem** a **patka sloupku** – betonové bloky (IfcFooting PAD_FOOTING), v půdorysu skrytou čarou.
+- `stair.list` › `supportParts` (profil, spodek, vršek, délka, patka), `startFootingAt`; AI scénář
+  `ai/scenario-stair-steel.test.ts`; e2e `schodiste-ocelove.spec.ts`; nápověda `prvky/schodiste.md`.
+- **Ocel v řezu** schodiště a zábradlí vyčerněná v hrubé a střední podrobnosti (jako ocelový trám).
+- **Kotvení zábradlí z boku** k vnějšímu líci boční schodnice a od její horní hrany (bod 39 splněn).
+- Z fronty: 24-1 (smazaná stěna – vazba konzolového zrušena), 07-2 (kopie konzolového se váže na stěnu u sebe).
+- `SCHEMA_VERSION` beze změny (data z migrace 68 → 69 stačila).
+
 ### Konstrukce schodiště – čtyři typy, přepnutí typu, Kontrola ČSN dolů (připomínka uživatele 2026-12-02) – `?ukazka=schodiste-konstrukce`
 
 - **Chyba „přepínám typy a nic se neděje“**: 3D, řez ani půdorys konstrukci typu nebraly (vše monolit) a projekt
@@ -235,6 +252,28 @@ Další rozhodnutí S1:
 50. IFC: tvar do L = QUARTER_TURN_STAIR, U = HALF_TURN_STAIR, rovné s mezipodestou = TWO_STRAIGHT_RUN_STAIR;
     konstrukce v ObjectType / ElementType (IFC 4 nemá výčet konstrukce).
 
+51. Sloupek je svislý díl natočený podle prvního ramene; vršek = nejnižší spodní plocha těles schodiště nad osou
+    (svislý paprsek, tolerance půl profilu) – rám podesty, schodnice nebo deska. Sloupek mimo schodiště se nekreslí,
+    kontrola ho hlásí.
+52. Nový sloupek bez bodu: vnější roh první podesty (nejdál od konců ramen), osa 50 mm od hran (líc jeklu v líci
+    podesty, pod rámem). Příkazy dávají sloupek bez patky (jako `stair.update › supports`), tlačítko info boxu
+    *Přidat sloupek* s patkou. Výchozí profil jekl 100/100/5 z materiálu schodnic. Typ trámu použitý sloupkem
+    nejde smazat (`beamTypeUsage` počítá i sloupky).
+53. Patka sloupku 500 × 500 × 800 (nezámrzná hloubka), horní líc = spodek sloupku; rozměry pevné (data mají jen
+    ano / ne), proto beze změny `SCHEMA_VERSION`.
+54. Patka pod nástupem: `length` napříč ramenem, `width` ve směru výstupu od 100 mm před první podstupnicí, horní líc
+    = nástup, dolů o `height`; materiál Beton prostý. Info box zapne šířku ramene + 200 × 500 × 150.
+55. Půdorys: sloupek proříznutý rovinou řezu jako ocelový trám (vyčernění / šrafa, ČSN 01 3420), sloupek pod
+    podestou a patky skrytou čarou (ISO 128-20) od střední podrobnosti; v podlaží nad nic.
+56. Řez: ocelové díly schodiště i zábradlí (materiál se šrafou Kovy) v hrubé a střední podrobnosti vyčerněné.
+57. IFC: sloupek IfcMember POST, patky IfcFooting PAD_FOOTING, agregované do IfcStair (rozhodnutí 17).
+58. Kotvení z boku na bočních schodnicích: osa vně líce schodnice (okraj − odsazení) o půl sloupku + 10; spodek
+    sloupku o délku kotvení pod horní hranou schodnice (60 mm nad čárou předních hran). Na podestě beze změny.
+59. Úchopy vybraného schodiště: body čáry, za nimi sloupky.
+60. Ukázkový dům ocelové schodiště nemá – nemá balkon ani vstup ve 2.NP; doplní se s balkonem (fronta 45-5).
+61. Stupně konzolového do zdi ve 3D odloženy do fronty: řez neodečítá schodiště od stěny (šrafa by se překryla)
+    a v IFC by se tělesa protínala; patří k otvorům pro vetknutí (bod 48).
+
 ## Otevřené
 
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
@@ -243,5 +282,6 @@ Další rozhodnutí S1:
 - Zábradlí – zbývá: úchopy vnitřních bodů trasy, úsek na stěně, *Ohraničuje místnosti*, spojení madla v zalomení (Ardit),
   Editor typů › Zábradlí a 3D náhled typu, zábradlí ve skupinách, výkaz zábradlí (S5b), madlo na stěně.
 - Ověřit hodnoty ČSN 74 3305 (volná hloubka, výšky, koule, přesah madla) v textu normy (uživatel).
-- Další krok podle pořadí 9b: **S5a ocelové schodiště** (schodnice, otevřené stupně, podesta rámem, sloupek
-  a patka ve 3D a v půdorysu), pak S4.
+- Ocelové schodiště – zbývá: rozměry patek v datech (dnes pevné), sloupek pod ramenem s šikmým kotvením, kotvení
+  podesty do zdi, stupně konzolového do zdi (fronta), ocelové schodiště v `dum` s balkonem.
+- Další krok podle pořadí 9b: **S4 zabíhavé / točité stupně a náčrt**, pak S5b (výkazy, kusovník).

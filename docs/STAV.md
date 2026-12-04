@@ -1,12 +1,17 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – systém průběžné kontroly (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kolo 8 oprav z revize: chyby v příkazech a geometrii (`docs/STAV-chyby-prikazu.md`); kolo 7: schránka a kóty při sloučení (`docs/STAV-schranka-koty.md`); kolo 6: odolnost kresby (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kola 2–5 oprav z revize (celistvost, překreslování, Zpět / Znovu, registr druhů); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`), schodiště čtyři konstrukce, zábradlí S3 a připomínky; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – schodiště S5a ocelové (`docs/STAV-schodiste.md`); systém průběžné kontroly (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kolo 8 oprav z revize: chyby v příkazech a geometrii (`docs/STAV-chyby-prikazu.md`); kolo 7: schránka a kóty při sloučení (`docs/STAV-schranka-koty.md`); kolo 6: odolnost kresby (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kola 2–5 oprav z revize (celistvost, překreslování, Zpět / Znovu, registr druhů); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`), schodiště čtyři konstrukce, zábradlí S3 a připomínky; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61), scéna `?ukazka=schodiste-ocelove`
+
+- Sloupek (profil z ocelových typů trámů) a betonové patky jako díly schodiště – 3D, řez, půdorys, IFC, příkazy,
+  úchop, info box; ocel v řezu vyčerněná; zábradlí z boku za lícem schodnice; fronta 24-1, 07-2.
 
 ### Kolo 8 oprav z revize – chyby v příkazech a geometrii (2026-12-04) – v `docs/STAV-chyby-prikazu.md` (Rozhodl Code 1–14), scény `?ukazka=rozdeleni-steny`, `?ukazka=zabradli-hrana-desky`
 
@@ -249,6 +254,7 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 (oblast kroku, malé s sebou). Na konci každého kroku kontrola rozdílu (`docs/kontrola-kroku.md`, pomocník
 `kontrola-rozdilu`) a řádek do `docs/modely-chybovost.md`. K vyzkoušení z kol 7–8: `?ukazka=rozdeleni-steny`,
 `zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
+**Schodiště:** S5a ocelové hotové 2026-12-04 (`?ukazka=schodiste-ocelove`); další **S4 zabíhavé / točité stupně**.
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
@@ -257,15 +263,11 @@ Na počítači z 2026-12-02 stačilo nainstalovat přes winget `Git.Git`, `OpenJ
 - **Zábradlí S3** – nástroj Shift+R, výška podle ČSN 74 3305, trasa schodiště → hrana balkonu (`?ukazka=zabradli`);
   připomínky uživatele 1–6: úchopy konců, sloupek seříznutý podle madla, profily sloupku a madla (kov / dřevo),
   přesah madla na každém konci, oprava kotvení z boku (`?ukazka=zabradli-upravy`).
-- **Schodiště – čtyři konstrukce** (monolitické, trámové, konzolové, s bočními schodnicemi), oprava přepínání typu,
-  Kontrola ČSN na konci info boxu (`?ukazka=schodiste-konstrukce`). Chybí: stupně konzolového ve 3D do zdi.
-- Ikony schodiště a zábradlí čekají na odsouhlasení v galerii (`#ikony`). **Další: S5a ocelové schodnice
-  a otevřené stupně** (sloupek pod podestou, patka) → S4 zabíhavé / točité. Cíl: venkovní ocelové schodiště (katalog 9b).
-**Hotovo 2026-12-01:**
-- **Schodiště S1 + S2** (`docs/STAV-schodiste.md`, katalog `docs/katalog-schodiste-zabradli.md`): výpočet a kontrola
-  ČSN 73 4130, nástroj Shift+S, kresba podle ČSN, otvor ve stropě, výběr a úchopy, schodiště v `dum`.
-- Podlaží (správa, trasování), lichoběžníková stěna a stěna z obrysu, 2D kresba, typy čar ISO 128, rovina řezu
-  u otvorů, strop podkroví napojený na střechu, přesah střechy (P1 + P2), nástroj ve 3D, nové ikony (potvrzeno).
+- **Schodiště – čtyři konstrukce** a **S5a ocelové** (sloupek pod podestou, patky; `?ukazka=schodiste-konstrukce`,
+  `?ukazka=schodiste-ocelove`). Ikony schodiště a zábradlí čekají na odsouhlasení (`#ikony`). **Další: S4 zabíhavé /
+  točité stupně a náčrt** (katalog 10), pak S5b. Stupně konzolového do zdi ve 3D jsou ve frontě nálezů.
+**Hotovo 2026-12-01:** schodiště S1 + S2, podlaží, tvary stěn, 2D kresba, typy čar ISO 128, rovina řezu u otvorů,
+strop podkroví, přesah střechy, nástroj ve 3D, ikony (podrobně v Hotovo).
 **Odloženo / pozastaveno:**
 - Vikýř etapy 2–4 – uživatel studuje skladby (`docs/STAV-vikyr.md`).
 - Okna a dveře v řezu a formulář pravidel kresby – uživatel promýšlí zadání; rozdělaná práce jen v lokální větvi
@@ -298,7 +300,7 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
 5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků, vlastní sestavy rámečku,
    vazby vypínač → svítidla, okruhy a rozvaděč, legenda značek (vzor legendy Arditu, nový zdroj výkazu) – podrobně „Další krok“ v `docs/STAV-elektro.md`.
 
-**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `zpet-znovu`, `schodiste-konstrukce`, `zabradli-upravy`, `zabradli`, `nastroj-3d`, `trasovani`, `vikyr`, `skupiny`, `prodlouzit-oriznout`, `presun-kopie`, `krov-pudorys`, `skryti-pohled` (s `&3d`), `strechy-pozednice`, `krov-csn`, `krov-generator`, `krov-spojit`, `strechy-typy-rez`, `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
+**Uživatel může vyzkoušet** (ukázky `…/BIM-light/?ukazka=<klíč>`): `schodiste-ocelove`, `zpet-znovu`, `schodiste-konstrukce`, `zabradli-upravy`, `zabradli`, `nastroj-3d`, `trasovani`, `vikyr`, `skupiny`, `prodlouzit-oriznout`, `presun-kopie`, `krov-pudorys`, `skryti-pohled` (s `&3d`), `strechy-pozednice`, `krov-csn`, `krov-generator`, `krov-spojit`, `strechy-typy-rez`, `krov-rez`, `krov`, `strechy-s3`, `vyskove-koty-styly`, `elektro-barvy`, `priority-spojovani`, `strechy-polovalba`, `strechy-nastroj`, `strechy`, `popis-skladeb`, `rezy-uchopy`, `elektro`, `rezy`, `podlaha-dvere`, `typy-desek`, `desky-vazba`,
 `sparorez`, `povrchy`, `mistnosti`, `desky-d4`, `desky-presny-otvor`, `desky-otvory`, `desky-kresleni`,
 `desky`, `dum` (i s `&3d`). Starší seznam „vyzkouší“ je v `docs/STAV-archiv.md`.
 
