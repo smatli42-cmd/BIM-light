@@ -1,0 +1,39 @@
+// Navázané přepočty po příkazu (základ 4: nic se neukládá jako kresba, vše jde za svým hostitelem):
+// vikýře, schodiště, zábradlí, otvory, desky, elektro, trámy, krov, automatické pohledy, skupiny.
+// Vyčleněno z editor.ts (základ 33).
+import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
+import { followDormers } from '../dormer/follow.ts';
+import { followElectro } from '../electro/follow.ts';
+import { followGroups } from '../group/follow.ts';
+import type { Model } from '../model/types.ts';
+import { followOpenings } from '../opening/follow.ts';
+import { followRailings } from '../railing/follow.ts';
+import { followRoofFrames } from '../roof-frame/follow.ts';
+import { followSlabs } from '../slab/link.ts';
+import { followStairs } from '../stair/follow.ts';
+import { followElevations } from './section/auto.ts';
+import type { CommandContext } from './types.ts';
+
+/** Model po příkazu se všemi navázanými přepočty; `b` = model před příkazem. */
+export function followAll(b: Model, after: Model, ctx: CommandContext): Model {
+  const id = ctx.newId;
+  const m = followRoofFrames(
+    b,
+    followBeamPlaces(
+      b,
+      followElectro(
+        b,
+        followSlabs(
+          b,
+          followOpenings(b, followRailings(b, followStairs(b, followDormers(b, after, id), id))),
+        ),
+      ),
+    ),
+    id,
+  );
+  // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
+  const cut = followBeamCuts(b, m);
+  const grouped = followGroups(b, followElevations(b, cut, id), ctx);
+  // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
+  return grouped === cut ? grouped : followBeamCuts(b, grouped);
+}

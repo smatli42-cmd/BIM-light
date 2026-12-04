@@ -2,22 +2,13 @@
 // Každý úspěšný příkaz = jeden krok zpět. Model je neměnný, snímek je předchozí model.
 import { describeViolation, lockViolations } from '../constraints/locks.ts';
 import type { IdGenerator } from '../ids/index.ts';
-import { followOpenings } from '../opening/follow.ts';
-import { followSlabs } from '../slab/link.ts';
-import { followElectro } from '../electro/follow.ts';
-import { followElevations } from './section/auto.ts';
-import { followRoofFrames } from '../roof-frame/follow.ts';
-import { followDormers } from '../dormer/follow.ts';
-import { followStairs } from '../stair/follow.ts';
-import { followRailings } from '../railing/follow.ts';
-import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
-import { followGroups } from '../group/follow.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
 import { wallShapeViolation } from '../wall/shape.ts';
 import { ModelLru } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
 import { MAIN_MODEL, type Model, type VariantRef } from '../model/types.ts';
 import type { AnyCommand, CommandRegistry } from './registry.ts';
+import { followAll } from './follow.ts';
 import { validate } from './schema.ts';
 import { History, type HistoryMark, type HistoryState } from './history.ts';
 import { CommandFailure, type CommandError, type CommandResult } from './types.ts';
@@ -140,29 +131,9 @@ export class Editor {
     }
   }
 
-  /** Navázané přepočty po příkazu: vikýře, otvory, desky, elektro, trámy, krov, automatické pohledy, skupiny. */
+  /** Navázané přepočty po příkazu (commands/follow.ts). */
   private follow(after: Model): Model {
-    const b = this.current;
-    const id = this.options.newId;
-    const m = followRoofFrames(
-      b,
-      followBeamPlaces(
-        b,
-        followElectro(
-          b,
-          followSlabs(
-            b,
-            followOpenings(b, followRailings(b, followStairs(b, followDormers(b, after, id), id))),
-          ),
-        ),
-      ),
-      id,
-    );
-    // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
-    const cut = followBeamCuts(b, m);
-    const grouped = followGroups(b, followElevations(b, cut, id), { newId: id, variant: this.variant });
-    // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
-    return grouped === cut ? grouped : followBeamCuts(b, grouped);
+    return followAll(this.current, after, { newId: this.options.newId, variant: this.variant });
   }
 
   /** Spustí dotaz (jen čtení, bez Undo) podle jména s parametry v JSON. */
