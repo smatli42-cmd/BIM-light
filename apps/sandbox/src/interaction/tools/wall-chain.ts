@@ -51,6 +51,20 @@ function removeChainWall(s: Session, wallId: Id | null, step: ChainStep): boolea
   return !wallId || !s.model.elements[wallId] || s.run('wall.delete', { wallIds: [wallId] }).ok;
 }
 
+/**
+ * Srovná řetěz s modelem před dalším úsekem (revize 51-3): stěnu řetězu mohl mezi kliky smazat jiný příkaz
+ * (AI, info box). Smazaná poslední stěna = další úsek se napojí podle polohy; smazaná první stěna = obrys už
+ * na ni uzavřít nejde, řetěz se počítá od tohoto bodu.
+ */
+export function syncChain(s: Session, c: Chain): void {
+  const gone = (id: Id | null) => id !== null && !s.model.elements[id];
+  if (gone(c.lastWallId)) c.lastWallId = null;
+  if (!gone(c.firstWallId)) return;
+  c.firstWallId = null;
+  c.first = c.pt;
+  c.count = 0;
+}
+
 /** Napojení úseku: začátek na předchozí stěnu řetězu, konec na první stěnu (uzavření) nebo jinou. */
 export function chainLinks(s: Session, c: Chain, path: Path, closing: boolean) {
   const conns: { end: 'start' | 'end'; wallId: Id; at: string }[] = [];

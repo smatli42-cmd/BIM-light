@@ -128,4 +128,25 @@ describe('revize kódu 50-2, 50-3: Zpět / Znovu a rozdělaný nástroj', () => 
     expect(s.redo()).toBe(false);
     expect(count(s)).toBe(1);
   });
+  it('revize 51-3: stěnu řetězu smaže jiný příkaz (AI, info box) – další klik řetěz naváže dál', () => {
+    const { s, c } = chain();
+    const last = allWalls(s.model).at(-1)!;
+    expect(s.run('wall.delete', { wallIds: [last.id] }).ok).toBe(true);
+    click(c, 100, 100);
+    // Nová stěna vznikla bez odkazu na smazanou; žádná chybová hláška, řetěz nezůstal viset.
+    expect(count(s)).toBe(2);
+    expect(s.toasts.filter((t) => t.kind === 'bad')).toEqual([]);
+    click(c, 300, 100);
+    expect(count(s)).toBe(3);
+  });
+
+  it('revize 51-3: první stěnu řetězu smaže jiný příkaz – uzavření obrysu se na ni nenapojí', () => {
+    const { s, c } = chain();
+    const first = allWalls(s.model)[0]!;
+    expect(s.run('wall.delete', { wallIds: [first.id] }).ok).toBe(true);
+    click(c, 100, 100);
+    click(c, 100, 400);
+    expect(s.toasts.filter((t) => t.kind === 'bad')).toEqual([]);
+    expect(count(s)).toBe(3);
+  });
 });

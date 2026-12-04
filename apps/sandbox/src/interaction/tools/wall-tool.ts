@@ -12,7 +12,7 @@ import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types
 import { arcGhost, arcInfo } from './arc-helpers.ts';
 import { newTaperParams } from '../../session/new-wall-taper.ts';
 import { taperFields, taperGhost } from './taper-helpers.ts';
-import { chainBack, chainLinks, snapLabel, type Chain } from './wall-chain.ts';
+import { chainBack, chainLinks, snapLabel, syncChain, type Chain } from './wall-chain.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from './wall-segment.ts';
 
 export class WallTool implements Tool {
@@ -120,6 +120,7 @@ export class WallTool implements Tool {
     const c = this.chain;
     const s = this.s;
     if (!c || dist(path.start, path.end) < 1) return;
+    syncChain(s, c);
     const closing = c.count >= 2 && dist(path.end, c.first) < 1 && c.firstWallId !== null;
     const before = s.editor.mark();
     const r = s.run('wall.create', {
