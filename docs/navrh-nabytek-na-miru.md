@@ -1,139 +1,102 @@
 # Návrh: nábytek na míru (skříně, kuchyně, vestavby) – navrženo jednou, tři výstupy
 
-Koncepční rozbor k rozhodnutí uživatele (2026-12-04). Nic se neprogramuje; rozhodnutí v `docs/` se nemění.
-Cíl uživatele: skříň **v BIM** (půdorysná značka, parametry, výkaz), **ve vizualizaci** (3D) a **výrobní výkres
-pro truhláře** – bez trojího kreslení. Import z jiného programu dnes přijde o BIM parametry i značku.
+Koncepční rozbor k rozhodnutí uživatele (2026-12-04, upřesněno týž den). Nic se neprogramuje; rozhodnutí
+v `docs/` se nemění.
 
-Pojmy: **korpus** = skříňové těleso (boky, dno, strop, záda); **čelo** = dvířka a čela zásuvek; **dílec** =
-jeden kus desky (např. bok 18 mm DTD); **hranování / olepení** = nalepení pásky na viditelnou hranu dílce;
-**kusovník (seznam dílců)** = tabulka dílců s rozměry, materiálem a hranami, podle ní se desky nařežou.
+## 0. Zadání (upřesnění uživatele 2026-12-04)
+
+Dosud tři fáze, třikrát kreslení:
+
+| Fáze | Program | Co obsahuje |
+|---|---|---|
+| 1. Skříň v BIM | Revit | jednoduchá skříň (značka, údaje) |
+| 2. Vizualizace | modelář | skříň, jak bude vypadat – **jen zvenku** (záda a skryté části se neřeší) |
+| 3. Výkres pro truhláře | AutoCAD | **zjednodušený výkres: všechny kóty, vidět všechny jednotlivé prvky skříně**; bez truhlářských detailů (spoje, vrtání, kování – to truhlář ví sám) |
+
+Důsledky pro návrh:
+- **Výrobní dokumentace, CNC formáty a kusovník pro řezárnu nejsou potřeba** → truhlářský program jako článek řetězu odpadá.
+- **Konstrukce bývá složitá** (nábytek na míru) → skříň nesmí být jen „korpus + přidávání polí“. Musí jít volně
+  skládat z jednotlivých prvků (desek, lišt, soklů, dvířek…), parametrické pomůcky jen urychlují začátek.
+
+Pojmy: **dílec** = jeden prvek skříně (deska, bok, police, dvířka, lišta, sokl); **korpus** = skříňové těleso;
+**čelo** = dvířka a čela zásuvek; **sestava** = skříň jako celek složený z dílců.
 
 ## 1. Co už BIM-light má a co jde použít
 
 | Mechanismus | Kde | Použití pro skříň |
 |---|---|---|
-| Kategorie `furniture` → třída `IfcFurniture` | `packages/core/src/model/categories.ts` | Kategorie i třída IFC už existují, prvek (druh) zatím ne. |
-| Registr druhů prvků (21 druhů, základ 7) | `packages/core/src/rules/kinds-*.ts`, `docs/STAV-registr-druhu.md` | Skříň = nový druh: výběr, skrytí, kopie podlaží, průřezová pravidla, grafika přes registr. |
-| Typ + instance, typ v projektu = kopie z knihovny (základy 1, 21) | `wall-type/`, `slab/library.ts`, `window/library.ts` | Typ skříně (konstrukce: tloušťky, materiály, spáry, záda) × instance (šířka, výška, hloubka, čela). |
-| Skladby a vrstvy (základ 10) | `wall-type/`, `composition/` | Vzor pro „typ dílce“ = materiál + tloušťka + dekor + hrany. Skladba stěny se ale na skříň přímo nehodí (dílce nejsou vrstvy jedné desky). |
-| **Mřížka polí** (základ 18) – strom dělení na sloupce / řady, pole s otevíráním | `packages/core/src/panel-grid/` (`types.ts`, `layout.ts`, `edit.ts`) | **Čelní pohled skříně je mřížka polí**: dělení na sekce a řady, pole = dvířka (`door`), posuvné (`door-slide`), pevné, chybí jen „zásuvka“ a „police / otevřené pole“. Mechanismus nezná okno, jen obdélník a dělení → jde použít beze změny jádra mřížky. |
-| Okno: kování, značky otevírání, 3D tělesa | `window/hardware.ts`, `window/plan-marks.ts`, `window/solids.ts`, `window/elevation.ts` | Vzor pro kování (závěsy, úchytky, výsuvy) a pro značku otevírání dvířek v pohledu (trojúhelník jako u oken). |
-| Tři podrobnosti kresby (základ 5) | `view/effective.ts` (`detailOf`), použití např. `window/plan-draw.ts` | Hrubá = obrys tělesa; střední = korpus + dělení čel; jemná = tloušťky dílců, záda, kování. |
-| Výkazy a legendy jedním mechanismem (základ 8), export CSV | `schedule/` (`table.ts`, `csv.ts`), **`schedule/cut-list.ts` – kusovník krovu pro tesaře** | **Hotový vzor kusovníku**: zdroj `beams` → pozice, průřez, délka, počet, objem. Pro skříň nový zdroj `panels` (dílce) se stejným mechanismem a CSV. |
-| Materiály se šrafou a barvou (základ 34) | `material/`, `docs/katalog-sraf-materialu.md` | DTD, MDF, překližka, masiv → šrafa v řezu, barva / dekor do 3D. |
-| 3D tělesa a 3D okno (three.js) | `railing/solids.ts`, `window/solids.ts`, `apps/sandbox` (three 0.171) | Dílec = kvádr → 3D zdarma. Export glTF / USD do 3ds Max je rozhodnutý (rozhodnutí 14), **zatím neudělaný**. |
-| Export IFC | `packages/ifc/src/` (`export.ts`, `brep.ts`, `pset.ts`, `group.ts`) | Přidat `IfcFurniture` + typ `IfcFurnitureType`; dílce jako `IfcSystemFurnitureElement` (viz 2.4). |
-| 2D kresba, kóty, řezy, pohledy | `drafting/`, `dimension/`, `section/`, `view/` | Pohled a řez skříně v projektu; výrobní výkres skříně je ale samostatný list (viz etapa N4). |
+| Kategorie `furniture` → `IfcFurniture` | `packages/core/src/model/categories.ts` | Kategorie i třída IFC existují, druh prvku zatím ne. |
+| Registr druhů prvků (základ 7) | `packages/core/src/rules/kinds-*.ts` | Skříň = nový druh: výběr, skrytí, kopie podlaží, grafika, průřezová pravidla. |
+| Deska z obrysu + tloušťka | `slab/geometry.ts`, stěna z obrysu (`docs/STAV-steny-tvar.md`) | **Dílec = deska s obrysem a tloušťkou**, jen libovolně natočená (svisle, vodorovně). Obrys umí i zkosení, výřez, oblouk (šikmina, výřez pro trubku). |
+| Generované prvky a ruční úpravy se zámkem (základ 16) | `docs/rozhodnuti-bim-light.md` | **Klíč ke složité konstrukci:** pomůcka (korpus, police, dělení) vygeneruje dílce; uživatel je pak volně upraví, přidá nebo smaže; upravený dílec dostane zámek a pomůcka ho při změně rozměru nepřepíše. |
+| Skupiny | `packages/core/src/group/` | Vzor pro sestavu: dílce patří skříni, pohybují se s ní. |
+| Mřížka polí (základ 18) | `packages/core/src/panel-grid/` | Jen **jedna z pomůcek** – rychlé rozdělení čel na dvířka; ne celý koncept skříně. |
+| Typ + instance, knihovna (základy 1, 21) | `wall-type/`, `window/library.ts` | Typ = výchozí materiály a tloušťky; instance = konkrétní skříň na míru (většinou unikát). |
+| Tři podrobnosti (základ 5) | `view/effective.ts` (`detailOf`) | Hrubá = obrys tělesa (půdorysná značka); střední = korpus a čela; jemná = všechny dílce. |
+| Řezy, pohledy, kóty, typy čar | `section/`, `view/`, `dimension/`, `line-type/` (ISO 128, skryté hrany čárkovaně) | Výkres skříně = pohledy a řezy jednoho prvku s kótami; skryté dílce čárkovaně. |
+| Výkazy (základ 8), CSV | `schedule/`, vzor `schedule/cut-list.ts` (kusovník krovu) | Seznam prvků skříně (pozice, název, materiál, rozměry, počet) jako legenda na výkrese. |
+| 3D tělesa, 3D okno (three.js), IFC | `railing/solids.ts`, `apps/sandbox`, `packages/ifc/src/` | Dílec = těleso → 3D i IFC zdarma. Export glTF / USD do 3ds Max je rozhodnutý (rozhodnutí 14), **zatím neudělaný**. |
 
-**Odpověď na hlavní otázku:** ano. Skříň jde postavit jako parametrický prvek z existujících mechanismů:
-**korpus = generátor dílců** (kvádry z parametrů, nová malá složka `furniture/`), **čela = mřížka polí**
-(`panel-grid/`, beze změny), **kusovník = výkaz** (`schedule/`, nový zdroj jako u krovu), **3D a IFC = tělesa
-dílců**. Nové je jen: generátor dílců z korpusu, druh v registru, kresba ve 3 podrobnostech, zdroj výkazu.
-Pozn.: základ 18 vyjmenovává „okno, plášť, výplně“; rozšíření na čela nábytku je výklad, který potvrdí uživatel.
+**Závěr:** skříň jde postavit z existujících mechanismů. Nové je: druh „skříň“ (sestava dílců v lokálních
+souřadnicích), dílec jako natočená deska z obrysu, pomůcky pro generování dílců, editor skříně (pohledy
+a řez pro kreslení dílců) a výkres skříně.
 
-## 2. Jak to řeší jiné programy
-
-### 2.1 Architektonické BIM
+## 2. Jak to řeší jiné programy (stručně)
 
 | Program | Řešení | Poučení |
 |---|---|---|
-| Revit | Nábytek a „Casework“ jsou rodiny (families); každá geometrie má viditelnost podle podrobnosti Coarse / Medium / Fine. Běžný postup: hrubá = jen hmota, střední = úchytky a dělení čel, jemná = závěsy a profily desky. Výrobní výkres (shop drawing) z jedné rodiny je podle uživatelů fóra obtížný. | Tři podrobnosti = náš základ 5. Revit sám výrobní dokumentaci truhláře nedělá. |
-| Archicad | Kuchyňské skříňky jsou parametrické objekty GDL (skript); uživatelé narážejí na meze (vlastní díly, rámová dvířka) a sahají po doplňcích (Cadimage Cabinets, CI Tools Cabinet) nebo skládají skříň z kusů. | Jeden objekt s parametry stačí na architekta, ne na výrobu; výrobní úroveň řeší doplňky. |
-
-### 2.2 Truhlářské programy
-
-| Program | Co umí | Výstupy pro výrobu |
-|---|---|---|
-| imos (iX CAD) | Parametrický návrh nábytku, výroba, CNC; **export IFC** pro BIM. | Kusovník, CNC, IFC (podle výrobce). |
-| Cabinet Vision | Návrh skříní → výroba (CNC, kusovník). | Nepodařilo se ověřit formáty (viz kap. 6). |
-| Polyboard (Wood Designer) | Parametrické skříně; kusovník do **CSV / TXT s volitelnými sloupci** „podle formátu vaší pily“; export pro ERP; přímý výstup **MPR pro Homag / Weeke** (postprocesor). | CSV, MPR, DXF. IFC export nenalezen. |
-| SketchUp + OpenCutList | Seznam dílců z komponent, nářezové plány, štítky, rozložený pohled, **export SVG a DXF**. | CSV / DXF / SVG. |
-| Homag woodWOP | Řídicí program CNC, vlastní formát **MPR**; čte DXF (starší verze podle názvů hladin, nové bez zvláštních hladin). | MPR, DXF. |
-| Nářezové programy (optiCutter, OptiNest, česky Optimik) | Optimalizace nářezu desek z tabulky dílců; import CSV (délka, šířka, počet, **směr vláken**, skupina…). | CSV; formát Optimiku se nepodařilo ověřit. |
-
-### 2.3 Co truhlář opravdu chce (ověřeno, kde je zdroj)
-
-| Položka | Zdroj | Poznámka |
-|---|---|---|
-| Výrobní sada: typovníkový list, technická podmínka, **výrobní výkresy (pohledy, řezy, detaily)**, **kusovníkový list** | výukový materiál ČZU podle souhrnu vyhledávače (soubor nedohledán) a MU Brno – konstrukční dokumentace | Česká praxe nábytkářství. |
-| Kusovník: typ, materiál, tloušťka, počet, rozměry dílců | tamtéž | + hrany a směr vláken (řezárny, nářezové programy). |
-| Olepované hrany se zadávají **vyznačením na dílcích nebo tabulkou (Excel)** | KXN (služba olepování) | Značka na výkrese ověřena nebyla. |
-| Směr vláken / léta je sloupec tabulky dílců | optiCutter (import) | U dekorových DTD rozhoduje o natočení dílce v desce. |
-| Výkresy: půdorysy a pohledy 1:50 (1/4"), řezy a detaily 1:2 („half size“) | specifikace VA (USA) podle AWI | Zahraniční vzor; česká měřítka neověřena (otázka 3). |
-| Důvody vrácení výkresů: ne v měřítku, chybí detaily, **chybí seznam materiálů, chybí rozvržení kresby dřeva** | AWI Design Solutions | Potvrzuje: kusovník + směr vláken jsou povinné. |
-
-### 2.4 Formáty výměny
-
-| Formát | K čemu | Nese parametry? |
-|---|---|---|
-| IFC `IfcFurniture` + `IfcFurnitureType` | BIM výměna, celý kus nábytku | Ano (vlastnosti Pset, typ). Skládání: `IfcFurniture` **smí obsahovat** dílce `IfcSystemFurnitureElement` (PANEL, WORKSURFACE). Půdorysnou značku jako parametrický předpis IFC nenese – jen geometrii nebo 2D reprezentaci. |
-| CSV kusovníku | pila, nářezový program, řezárna | Jen tabulka; sloupce si každá dílna volí sama. |
-| DXF | výkres dílce, CNC (vrtání, frézování) | Ne; jen čáry, význam podle hladin. |
-| MPR (woodWOP), BPP (Biesse) | přímo stroj CNC | Ne; obrábění. Psát ho má truhlářský program, ne BIM. |
-| glTF / USD | vizualizace (3ds Max – rozhodnutí 14) | Jen geometrie + materiály + názvy. |
+| Revit | Nábytek a „Casework“ jako rodiny; geometrie s viditelností Coarse / Medium / Fine (hrubá = hmota, střední = úchytky a dělení čel, jemná = závěsy, profily desky). Výkres skříně z jedné rodiny je podle uživatelů obtížný. | Tři podrobnosti = náš základ 5; editor rodiny = vzor editoru skříně. |
+| Archicad | Kuchyňské skříňky jako objekty GDL s parametry; uživatelé narážejí na meze (vlastní díly, rámová dvířka) a skříň na míru skládají z kusů nebo kupují doplňky (Cadimage, CI Tools). | **Jeden parametrický objekt na nábytek na míru nestačí** – potvrzuje volné skládání z dílců. |
+| SketchUp + OpenCutList | Skříň se modeluje z jednotlivých desek (komponent); doplněk z nich udělá seznam dílců, rozložený pohled, SVG / DXF. | Vzor „model z dílců → seznam a výkres“. |
+| Truhlářské programy (imos, Polyboard, Cabinet Vision) | Parametrické skříně až po CNC (MPR pro Homag, CSV pro pily), imos i IFC. | Pro zadání uživatele zbytečně hluboké; případná pozdější výměna přes IFC / CSV. |
+| IFC | `IfcFurniture` + `IfcFurnitureType`; kus nábytku **smí obsahovat** dílce `IfcSystemFurnitureElement` (PANEL, WORKSURFACE). | Sestava z dílců má v IFC přímou obdobu. |
 
 ## 3. Varianty a doporučení
 
-| | **A) Prvek přímo v BIM-light** | **B) Truhlářský program → import** | **C) BIM-light drží parametry → export do truhlářského programu** |
+| | **A) Skříň z dílců přímo v BIM-light** | **B) Model jinde → import** | **C) BIM-light + export do truhlářského programu** |
 |---|---|---|---|
-| Kolikrát kreslí | 1× (parametry skříně) | 1× v truhlářském programu + v BIM jen umístit; značku a BIM údaje ručně nebo mapováním | 1× v BIM; v truhlářském programu jen doladění výroby (spoje, vrtání) |
-| Co se ztratí při změně | nic – vše se přepočítá | změna v BIM nejde zpět; při novém importu se ztratí ruční značka a údaje, pokud import nenese ID a parametry | změny po exportu (vrtání, spoje) se při novém exportu musí udělat znovu; směr BIM → výroba ano, zpět ne |
-| Co musí formát nést | – | IFC s `IfcFurnitureType`, vlastnostmi (šířka, výška, hloubka, typ čel), stabilním GlobalId a nejlépe 2D reprezentací; v praxi to umí jen část programů (imos ano, Polyboard nenalezen) | CSV kusovníku (+ DXF dílců); IFC pro BIM partnery |
-| Pracnost (hrubě) | N1–N4 ≈ 4 etapy do výrobního výkresu a kusovníku | import IFC (dnes jen export) + mapování na druh skříně ≈ 2–3 etapy, ale výsledek závisí na cizím souboru | = A (N1–N3) + exportní formát (N5) |
-| Závislost na cizím programu | žádná (výroba CNC mimo rozsah) | úplná – formát, verze, licence | malá – CSV je obecný; truhlář si ho načte do svého programu |
-| Riziko | výrobní podrobnosti (spoje, vrtání, kování) nikdy nebudou na úrovni imos / Polyboard | import ztratí značku i parametry (to, co uživatele dnes trápí); dvojí model | nízké; hranice „co je v BIM, co u truhláře“ musí být jasná |
+| Kolikrát kreslí | 1× | 1× jinde + v BIM doplnit značku a údaje | 1× v BIM + doladění jinde |
+| Co se ztratí při změně | nic – značka, 3D i výkres jsou pohledy na týž model | značka a údaje při novém importu | změny po exportu |
+| Pracnost | etapy N1–N4 (níže) | import IFC (dnes jen export) + mapování | = A + exporty |
+| Závislost na cizím programu | žádná (vizualizace jen přebírá 3D) | úplná | malá |
+| Riziko | editor dílců musí být pohodlný, jinak se vrátí AutoCAD | problém zůstává | zbytečná práce (truhlářský výkres není potřeba) |
 
-**Doporučení: C (= A až po kusovník a výkres, výrobu CNC předat dál).** Skříň se navrhuje jednou jako
-parametrický prvek BIM-light: z jednoho modelu vznikne půdorysná značka, 3D pro vizualizaci (glTF / IFC),
-výrobní výkres a kusovník v CSV. Spoje, vrtání a obrábění CNC zůstávají truhlářskému programu, který kusovník
-nebo IFC načte. Důvod: jen tak nic nekreslí dvakrát a značka s parametry se neztratí (B ten problém neřeší,
-jen přesouvá do formátu, který většina truhlářských programů neumí nést); CNC formáty a technologie spojů jsou
-obor sám pro sebe a v BIM by se nevyplatily. Varianta B zůstává jako pozdější doplněk: import IFC
-`IfcFurniture` jako „cizí nábytek“ s geometrií (bez parametrů) – pro katalogový nábytek výrobců.
+**Doporučení: A.** Skříň se kreslí jednou v BIM-light jako sestava dílců. Z téhož modelu vznikne půdorysná
+značka, 3D pro vizualizaci (export glTF / USD; venkovní vzhled je tentýž model, skryté dílce nevadí) a výkres
+skříně s kótami a seznamem prvků. Truhlářský program nebyl v řetězu ani dosud (AutoCAD jen kreslil), takže
+varianta C nemá co přinést; B neřeší ztrátu značky a údajů. Pomůcky (korpus, police, dělení čel) zrychlí
+běžné případy, volné kreslení dílců pokryje složité konstrukce – zámek (základ 16) drží obojí pohromadě.
 
-## 4. Návrh etap (varianta C)
+## 4. Návrh etap (varianta A)
 
-Každá etapa: příkaz z registru + dotaz `queries/` + krok ve scénáři AI, scéna v `samples/scenes.ts`, nápověda,
-grafika jen přes funkci grafiky (základy 6, 11, 15). Druh „skříň“ do registru (`rules/kinds-*.ts`).
+Každá etapa: příkaz z registru + dotaz `queries/` + krok ve scénáři AI, scéna v `samples/scenes.ts`,
+nápověda, grafika jen přes funkci grafiky (základy 6, 11, 15).
 
-| Etapa | Obsah | Výsledek pro uživatele |
+| Etapa | Obsah | Výsledek |
 |---|---|---|
-| **N1 – korpus, police, dvířka** (nejmenší použitelná) | Typ skříně (tloušťka korpusu a zad, materiál, spára čel, sokl) × instance (šířka, výška, hloubka, umístění, natočení, podlaží). Generátor dílců: 2 boky, dno, strop, záda, police (počet nebo výšky), sokl. Čela přes mřížku polí: dělení na sekce, pole = dvířka L / P / posuvná / otevřené. Půdorys ve 3 podrobnostech (hrubá obrys + úhlopříčka / střední korpus a čela / jemná tloušťky dílců), 3D tělesa, **seznam dílců** (výkaz: pozice, název, materiál, tloušťka, délka, šířka, počet) do CSV. IFC: `IfcFurniture` s vlastnostmi. | Skříň v BIM, ve 3D a s kusovníkem – už dnes použitelné pro poptávku u truhláře nebo řezárny. |
-| N2 – zásuvky, hrany, směr vláken, kování | Pole „zásuvka“ (čelo + korpus zásuvky nebo jen čelo s výsuvem), hrany dílce (které strany, materiál a tloušťka hrany; zkracují rozměr přířezu), směr vláken / dekoru, kování z knihovny (závěsy, úchytky, výsuvy) do výkazu kování. Kusovník po hranách (D1 / D2 / Š1 / Š2 podle zvyku truhláře – ověřit, otázka 3). | Kusovník přímo pro řezárnu a olepování. |
-| N3 – sestavy a vestavby | Skříňová sestava (kuchyňská linka): řada skříní s pracovní deskou, horní skříňky, napojení na stěnu (vztah k hostiteli jako okno), dorazy a lišty, vestavba mezi stěny a pod šikminu (ořez rovinou střechy). | Kuchyně a vestavby. |
-| N4 – výrobní výkres | List skříně: pohledy, řez, detail, kóty dílců, číslování pozic, tabulka dílců na listu. **Před zahájením nastudovat vzor** (výkres od truhláře uživatele + učebnice „Konstrukce nábytku“ / technické kreslení v dřevozpracujícím oboru); vzhled neodhadovat. | Výkres pro truhláře bez kreslení. |
-| N5 – export pro výrobu a vizualizaci | CSV kusovníku s volitelnými sloupci (jako Polyboard) a kódováním pro cílový program; DXF jednotlivých dílců; glTF / USD z 3D okna (rozhodnutí 14, společné pro celý model). | Načtení do truhlářského programu a do 3ds Max. |
-
-Zvyklosti výrobního výkresu (stav ověření k 2026-12-04): složení výrobní sady (pohledy, řezy, detaily,
-kusovník) je doložené; **měřítka, značka olepené hrany a značka směru léta na českém výkrese se ověřit
-nepodařilo** (vzorové výkresy na theses.cz nešly přečíst). Proto je výkres až v N4 a začíná vzorem od uživatele.
+| **N1 – skříň z dílců** (nejmenší použitelná) | Druh „skříň“ (umístění, natočení, podlaží, lokální souřadnice). Dílec = obdélníková deska (materiál, tloušťka, poloha, natočení: svislý podélný / svislý příčný / vodorovný). Pomůcka **korpus** (šířka × výška × hloubka → boky, dno, strop, záda, sokl, police), pak volné přidání, přesun, změna rozměru a smazání dílce (úchopy jako u ostatních prvků, kóty při výběru). Dvířka jako dílec s otevíráním (značka v pohledu). Půdorys ve 3 podrobnostech, 3D, seznam prvků (pozice, název, materiál, rozměry, počet). | Skříň v BIM a ve 3D; pokryje i nepravidelnou konstrukci přidáním dílců. |
+| N2 – výkres skříně | Pohledy (zepředu, z boku, půdorys) a svislý / vodorovný řez skříní; **kóty automaticky**: celkové, řetězové po dílcích, tloušťky, výšky polic; skryté dílce čárkovaně; čísla pozic s odkazem do seznamu prvků. Měřítko a vzhled **podle vzoru výkresu uživatele z AutoCADu** (nejdřív nastudovat, neodhadovat). | Náhrada výkresu z AutoCADu. |
+| N3 – tvar a vazby | Dílec z obrysu (zkosení, šikmina, výřez, oblouk), ořez rovinou střechy; zámek ručních úprav vůči pomůckám (základ 16); pomůcky police / dělení / čela (mřížka polí), zásuvka jako čelo; napojení dílců (bok přes dno / dno mezi boky), aby změna rozměru posunula navazující dílce. | Složité vestavby, změny bez překreslování. |
+| N4 – sestavy a výstupy | Kuchyňská linka a vestavba: více skříní, pracovní deska, lišty, napojení na stěnu; export glTF / USD (rozhodnutí 14, společné s celým modelem) a IFC `IfcFurniture` s dílci. | Kuchyně, vizualizace v 3ds Max, výměna IFC. |
 
 ## 5. Otázky pro uživatele
 
-1. **Jaký program používá truhlář** (a ty pro vizualizaci – 3ds Max?), a co od tebe dnes chce dostat: výkres
-   v PDF, tabulku dílců (Excel / CSV), nebo soubor do svého programu?
-2. **Můžeš dát vzor**: jeden výrobní výkres a kusovník, který truhlář považuje za dobrý (bez údajů klienta)?
-   Podle něj se udělá N2 (sloupce, značení hran) a N4 (vzhled výkresu).
-3. **Jak hluboko má jít BIM-light**: stačí korpus + čela + police + kusovník (spoje a vrtání dělá truhlář),
-   nebo chceš i spoje / vrtání (kolíky, konfirmáty, systém 32)?
-4. **Typické materiály a konstrukce**: lamino DTD 18 mm s ABS hranou, MDF lakované, masiv? Záda vložená
-   do drážky, nebo přibitá? (Určí výchozí typ skříně.)
-5. Souhlasíš, že **čela skříně jsou mřížka polí** (rozšíření výkladu základu 18 na nábytek)?
+1. **Vzor výkresu**: můžeš dát jeden svůj výkres skříně z AutoCADu (bez údajů klienta)? Podle něj se udělá
+   N2 – které pohledy a řezy, měřítko, jak kótuješ, jestli číslo pozice a tabulka prvků.
+2. **Typická „složitá“ konstrukce**: co nejčastěji nejde jednoduchým dělením – šikmina, nepravidelný půdorys
+   (kout, zkosení), přesahující desky, otevřené police, rámová dvířka, oblouk? (Určí pořadí v N1 a N3.)
+3. **Vizualizace**: v čem ji děláš (3ds Max?) – podle toho glTF, nebo USD jako první.
+4. **Půdorysná značka**: stačí obrys skříně s čely (jak kreslí Revit), nebo chceš i značku otevírání dvířek?
 
 ## 6. Co se nepodařilo ověřit
 
-- Formáty Cabinet Vision a formát importu Optimiku.
-- Česká měřítka výrobních výkresů nábytku, značka olepené hrany a šipky směru léta (zdroje nenalezeny / PDF nečitelná).
-- Zda imos IFC export nese i 2D půdorysnou reprezentaci (jen tvrzení výrobce o IFC exportu).
+- Zvyklosti zjednodušeného výkresu skříně (měřítko, kótování) – nahradí vzor uživatele (otázka 1).
+- Formáty Cabinet Vision a Optimiku; zda imos IFC nese 2D značku (pro variantu A nepodstatné).
 
 ## Zdroje
 
-- Revit – podrobnost: [Autodesk Help, Detail Levels](https://help.autodesk.com/cloudhelp/2024/ENU/Revit-Customize/files/GUID-0BB861D5-27CB-4276-93AE-F2E949B0D466.htm), [Novedge – detail-level representations](https://novedge.com/blogs/design-news/revit-tip-scale-dependent-revit-families-using-detail-level-representations), [Autodesk fórum – millwork drawings](https://forums.autodesk.com/t5/revit-architecture-forum/intuitive-millwork-drawings/m-p/8973923/highlight/true)
+- Revit: [Autodesk Help, Detail Levels](https://help.autodesk.com/cloudhelp/2024/ENU/Revit-Customize/files/GUID-0BB861D5-27CB-4276-93AE-F2E949B0D466.htm), [Novedge – detail-level representations](https://novedge.com/blogs/design-news/revit-tip-scale-dependent-revit-families-using-detail-level-representations), [Autodesk fórum – millwork drawings](https://forums.autodesk.com/t5/revit-architecture-forum/intuitive-millwork-drawings/m-p/8973923/highlight/true)
 - Archicad: [Graphisoft Community – Kitchen Cabinets units](https://community.graphisoft.com/t5/Libraries-objects/Kitchen-Cabinets-units/td-p/165755), [Cabinetry Archicad for interior designers](https://community.graphisoft.com/t5/Modeling/Cabinetry-Archicad-for-interior-designers-ever/m-p/630917)
-- imos: [iX CAD (IFC export)](https://imos3d.com/en/products/design-order/ix-cad-1)
-- Polyboard: [cutting list export](https://wooddesigner.org/help-centre/polyboard-cutting-list-export/), [ERP export](https://wooddesigner.org/help-centre/polyboard-erp-export/), [Homag / Weeke integration](https://wooddesigner.org/help-centre/homag-weeke-integration-polyboard/)
-- OpenCutList: [Open Collective – OpenCutList 7.0](https://opencollective.com/lairdubois-opencutlist-sketchup-extension/updates/opencutlist-7-0-ideas-nesting), [Shaper – SVG z OpenCutList](https://support.shapertools.com/hc/en-us/articles/23554199534491-Exporting-SVGs-from-SketchUp-Using-OpenCutList)
-- woodWOP: [Homag – Software CNC](https://www.homag.com/fileadmin/software/brochures/Software-CNC-en.pdf), [Stiles – woodWOP layer names to DXF](https://stilesmachinery.com/assigning-woodwop-layer-names-to-dxf-geometry/)
-- Nářezové programy: [optiCutter import](https://opticutter.com/public/doc/import), [OptiNest parts import](https://wooddesigner.org/help-centre/optinest-parts-import/)
+- SketchUp: [Open Collective – OpenCutList 7.0](https://opencollective.com/lairdubois-opencutlist-sketchup-extension/updates/opencutlist-7-0-ideas-nesting), [Fine Woodworking – cutlist ze SketchUpu](https://www.finewoodworking.com/2017/10/18/get-cutlist-sketchup-model)
+- Truhlářské programy: [imos iX CAD](https://imos3d.com/en/products/design-order/ix-cad-1), [Polyboard cutting list export](https://wooddesigner.org/help-centre/polyboard-cutting-list-export/), [Polyboard – Homag / Weeke](https://wooddesigner.org/help-centre/homag-weeke-integration-polyboard/), [Homag – Software CNC](https://www.homag.com/fileadmin/software/brochures/Software-CNC-en.pdf)
 - IFC: [IfcFurnitureType (IFC4.3)](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcFurnitureType.htm), [IfcSystemFurnitureElementType](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcSystemFurnitureElementType.htm), [IfcSharedFacilitiesElements](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/ifcsharedfacilitieselements/content.html)
-- Výrobní dokumentace: [MU Brno – konstrukční dokumentace](https://is.muni.cz/el/ped/podzim2018/TI1001/um/12_Konstrukcni_dokumentace.pdf), [KXN – olepování](https://www.kxn.cz/vyroba-a-sluzby/olepovani/), [VA specifikace – Casework](https://www.wbdg.org/FFC/VA/VANCAS/VANCA062000.pdf), [AWI Design Solutions 2021](https://nxtbook.com/nxtbooks/awi/designsolutions_2021spring/index.php?startid=53), [AWI – Manufactured Wood Casework](https://www.awinet.org/standards/manufactured-wood-casework/introduction)
