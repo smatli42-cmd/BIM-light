@@ -1,6 +1,6 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – kolo 8 oprav z revize: chyby v příkazech a geometrii (`docs/STAV-chyby-prikazu.md`); kolo 7: schránka a kóty při sloučení (`docs/STAV-schranka-koty.md`); kolo 6: odolnost kresby (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kola 2–5 oprav z revize (celistvost, překreslování, Zpět / Znovu, registr druhů); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`), schodiště čtyři konstrukce, zábradlí S3 a připomínky; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – systém průběžné kontroly (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kolo 8 oprav z revize: chyby v příkazech a geometrii (`docs/STAV-chyby-prikazu.md`); kolo 7: schránka a kóty při sloučení (`docs/STAV-schranka-koty.md`); kolo 6: odolnost kresby (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kola 2–5 oprav z revize (celistvost, překreslování, Zpět / Znovu, registr druhů); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`), schodiště čtyři konstrukce, zábradlí S3 a připomínky; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
@@ -244,11 +244,13 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-**Hotovo 2026-12-04, k vyzkoušení:** kolo 8 – `?ukazka=rozdeleni-steny`, `?ukazka=zabradli-hrana-desky`
-(`docs/STAV-chyby-prikazu.md`, Rozhodl Code 1–14 k potvrzení; 08-2 zachování id čeká na rozhodnutí). Kolo 7 –
-`?ukazka=schranka-podlazi`, `?ukazka=slouceni-koty`; kola 2–6 viz Hotovo.
-**Další: kolo 9 oprav z revize** – ukládání, migrace a styly: 01-3, 02-2, 02-3, 03-3, 35-1. Potom oddíl „levně
-a hned“ z `docs/revize/99-souhrn.md`; zbylé ruční výčty druhů v `STAV-registr-druhu.md`.
+**Hotovo 2026-12-04:** systém průběžné kontroly – kontrola rozdílu na konci kroku (`docs/kontrola-kroku.md`,
+pomocník `kontrola-rozdilu`), fronta nálezů (`docs/fronta-nalezu.md`, revize uzavřená), tabulka chybovosti
+modelů (`docs/modely-chybovost.md`). **Chybí** soubor pomocníka `.claude/agents/kontrola-rozdilu.md` – vedlejší
+session do `.claude/` zapisovat nesmí, vloží ho hlavní session (text předán koordinátorovi). Kola 7–8 k vyzkoušení: `?ukazka=rozdeleni-steny`, `zabradli-hrana-desky`,
+`schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
+**Další: kolo 9** (poslední opravné kolo) – 01-3, 02-2, 02-3, 03-3, 35-1. Ostatní nálezy jen s běžnou prací
+v oblasti podle fronty.
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.

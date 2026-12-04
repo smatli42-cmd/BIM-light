@@ -14,4 +14,4 @@ Sloupce: **CI napoprvé** = první push kroku prošel GitHub Actions; **kontrola
 | Kolo 7 – schránka a kóty | 2026-12-04 | Fable 5.2 | high | ano | – | 0 | – | Kontrola rozdílu ještě nebyla. |
 | Kolo 8 – chyby příkazů | 2026-12-04 | Fable 5.2 | high | ano | – | 0 | – | Session ukončila tah před pushem, koordinátor ji popostrčil (ne chyba). |
 | Zkušební kontrola kola 8 (`45ce12a..8b18f69`) | 2026-12-04 | Sonnet 5.5 | medium | – | 2 / 2 (+2 drobnosti) | – | – | První běh pomocníka: 52 souborů za 1,5 min, 132 tis. tokenů. Obě chyby ověřené čtením kódu, ale čísla řádků bral z výpisu rozdílu (opraveno v pokynech). Nálezy R1204-1 až 6 ve frontě, neopraveno. |
-| Systém průběžné kontroly (jen dokumenty) | 2026-12-04 | Sonnet 5.5 | high | ? | – | 0 | – | |
+| Systém průběžné kontroly (jen dokumenty) | 2026-12-04 | Sonnet 5.5 | high | doplní koordinátor | nespuštěna (jen dokumenty) | 0 | – | Soubor pomocníka do `.claude/agents/` vedlejší session zapsat nesmí – vloží hlavní session. |
