@@ -25,11 +25,14 @@ async function menu(page: Page, item: string) {
 /** Počká na průběžné uložení do prohlížeče (propiska názvu projektu). */
 const stored = (page: Page) => expect(title(page)).toHaveAttribute('title', /v prohlížeči uloženo/);
 
-async function saveAs(page: Page): Promise<string> {
+/** Uložit jako (stažení); soubor dostane navržené jméno jako skutečné stažení, ne dočasné jméno Playwrightu. */
+async function saveAs(page: Page, name?: string): Promise<string> {
   const download = page.waitForEvent('download');
   await menu(page, 'project-save-as');
   const d = await download;
-  return (await d.path())!;
+  const target = test.info().outputPath(name ?? d.suggestedFilename());
+  await d.saveAs(target);
+  return target;
 }
 
 test(`${T}: uložit → nový → otevřít dá stejný model, Zpět začíná čistě`, async ({ page }) => {
@@ -52,6 +55,23 @@ test(`${T}: uložit → nový → otevřít dá stejný model, Zpět začíná �
   expect(await model(page)).toEqual(before);
   await expect(page.getByTestId('undo')).toBeDisabled();
   await expect(title(page)).not.toContainText('*');
+});
+
+test('revize 02-3: kopie souboru s jiným názvem se otevře jako samostatný projekt s hláškou', async ({
+  page,
+}) => {
+  await open(page);
+  await room(page);
+  const id = (await model(page)).project.id;
+  const copy = await saveAs(page, 'Kopie domu.bim');
+  const chooser = page.waitForEvent('filechooser');
+  await menu(page, 'project-open');
+  await (await chooser).setFiles(copy);
+  await expect(page.getByTestId('toast').last()).toContainText(
+    /Kopie domu\.bim je kopie projektu ze souboru/,
+  );
+  expect((await model(page)).project.id).not.toBe(id);
+  expect(await elementCount(page)).toBe(4);
 });
 
 test(`${T}: Ctrl+S uloží (stažení) a hvězdička zmizí`, async ({ page }) => {
