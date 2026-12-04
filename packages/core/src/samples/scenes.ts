@@ -62,8 +62,11 @@ import { INTEGRITY_SCENE } from './scenes-kontrola-modelu.ts';
 import { UNDO_SCENE } from './scenes-zpet-znovu.ts';
 import { KIND_REGISTRY_SCENE } from './scenes-registr-druhu.ts';
 import { MERGE_DIMS_SCENE, PASTE_STOREY_SCENE } from './scenes-schranka-koty.ts';
+import { RAILING_EDGE_SCENE, SPLIT_REFS_SCENE } from './scenes-chyby-prikazu.ts';
 
 export const SCENES: readonly Sample[] = [
+  SPLIT_REFS_SCENE,
+  RAILING_EDGE_SCENE,
   MERGE_DIMS_SCENE,
   PASTE_STOREY_SCENE,
   KIND_REGISTRY_SCENE,
