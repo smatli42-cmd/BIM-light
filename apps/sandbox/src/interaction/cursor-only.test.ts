@@ -8,7 +8,13 @@ import { at, attachPlan, houseSession } from '../testing/house-session.ts';
 import { cursorOnly } from './cursor-only.ts';
 
 const SLOW = { timeout: 60_000 };
-const wallOf = (s: Session) => allWalls(s.model).find((w) => w.storeyId === s.storeyId)!.id;
+// Stěna bez elektro prvků: smazání stěny se zásuvkou přidá hlášku (revize 39-1) = druhé oznámení „stav“.
+const wallOf = (s: Session) => {
+  const hosts = new Set(
+    Object.values(s.model.electroElements).map((e) => (e.host.kind === 'wall' ? e.host.wallId : '')),
+  );
+  return allWalls(s.model).find((w) => w.storeyId === s.storeyId && !hosts.has(w.id))!.id;
+};
 /** Druhy oznámení, které přišly během `fn`. */
 function kinds(s: Session, fn: () => void): ChangeKind[] {
   const seen: ChangeKind[] = [];
