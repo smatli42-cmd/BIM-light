@@ -1,12 +1,18 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – kolo 6 oprav z revize: odolnost kresby a testy ukázek (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kolo 5 (5a–5c) oprav z revize: registr druhů prvků, výběr a rozhraní po druzích (`docs/STAV-registr-druhu.md`); kolo 4: Zpět / Znovu (`docs/STAV-zpet-znovu.md`); kola 3a + 3b: překreslování (`docs/STAV-vykon.md`); kolo 2: kontrola celistvosti modelu (`docs/STAV-celistvost.md`); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`) a první oprava z ní: cvičná lekce už nemůže přepsat soubor projektu (05-1); schodiště: čtyři konstrukce (monolitické, schodnicové, konzolové, s bočními schodnicemi), oprava přepínání typu, Kontrola ČSN dolů, IFC IfcStair; zábradlí podle připomínek (úchopy konců, vršek sloupku podle madla, profily madla a sloupku, přesah na obou koncích, oprava kotvení z boku); oprava zábradlí: sloupky na stupních vždy na stejném místě (shora / z boku), Editor typů › Zábradlí; schodiště S3 zábradlí (trasa po schodišti, hraně desky i volně, výška podle ČSN 74 3305, kontroly, nástroj Shift+R, půdorys, řez, 3D, IFC); starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – kolo 7 oprav z revize: vložení ze schránky na jiné podlaží a kóty při sloučení stěn (`docs/STAV-schranka-koty.md`); kolo 6: odolnost kresby a testy ukázek (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kola 2–5 oprav z revize (celistvost, překreslování, Zpět / Znovu, registr druhů); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`), schodiště čtyři konstrukce, zábradlí S3 a připomínky; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Kolo 7 oprav z revize – schránka na jiném podlaží, kóty při sloučení stěn (2026-12-04) – v `docs/STAV-schranka-koty.md` (Rozhodl Code 1–15), scény `?ukazka=schranka-podlazi`, `?ukazka=slouceni-koty`
+
+- Ctrl+V vloží výběr všech druhů do podlaží aktivního pohledu (`selection.copy` + `storeyId`, 50-1); kopie kót
+  při Duplikovat podlaží už neposouvá kótovací čáru.
+- Smazat uzel: půdorysné kóty přejdou na sloučenou stěnu a zůstanou na místě, kóty k uzlu se spojí (09-2).
 
 ### Kolo 6 oprav z revize – odolnost kresby a testy ukázek (2026-12-04) – v `docs/STAV-odolnost-kresby.md` (Rozhodl Code 1–12), zkusit `?ukazka=vikyr-strecha` (pohled Východní)
 
@@ -232,10 +238,11 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-**Hotovo 2026-12-04, k vyzkoušení:** kolo 6 – odolnost kresby a testy ukázek (`docs/STAV-odolnost-kresby.md`,
-Rozhodl Code 1–12 k potvrzení; `?ukazka=vikyr-strecha`, pohled Východní). Kola 2–5 viz Hotovo.
-**Další: kolo 7** = 50-1 a převod kót při sloučení stěn (09-2); pak oddíl „levně a hned“
-z `docs/revize/99-souhrn.md`. Zbylé ruční výčty druhů jsou v `STAV-registr-druhu.md` („Kolo 5 celé“).
+**Hotovo 2026-12-04, k vyzkoušení:** kolo 7 – vložení ze schránky na jiné podlaží (`?ukazka=schranka-podlazi`)
+a kóty při sloučení stěn (`?ukazka=slouceni-koty`); `docs/STAV-schranka-koty.md`, Rozhodl Code 1–15 k potvrzení.
+Kolo 6 (`?ukazka=vikyr-strecha`, `docs/STAV-odolnost-kresby.md`) a kola 2–5 viz Hotovo.
+**Další:** oddíl „levně a hned“ z `docs/revize/99-souhrn.md`. Zbylé ruční výčty druhů jsou
+v `STAV-registr-druhu.md` („Kolo 5 celé“).
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
@@ -290,8 +297,10 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
 
 ## Otevřené
 
-- **Kontrola celistvosti (kolo 2 oprav z revize):** převod půdorysných kót při sloučení stěn (09-2 zbytek),
-  opravný příkaz na sirotky, 06-5, 07-2, 01-12, 19-2 – v `docs/STAV-celistvost.md` (Otevřené).
+- **Kontrola celistvosti (kolo 2 oprav z revize):** opravný příkaz na sirotky, 06-5, 07-2, 01-12, 19-2 –
+  v `docs/STAV-celistvost.md` (Otevřené).
+- **Schránka a kóty při sloučení (kolo 7):** samotné okno na jiné podlaží, posun čáry kóty při `wall.split`,
+  číslo místnosti při Duplikovat podlaží – v `docs/STAV-schranka-koty.md` (Otevřené).
 - **Odolnost kresby (kolo 6):** 28-1, 3D okno a výkazy s vadným prvkem, jiné druhy než stěna – v
   `docs/STAV-odolnost-kresby.md` (Otevřené).
 - **Rovina řezu:** místní rovina řezu (Revit Plan Region), pás vícepásové stěny ve zvednuté rovině, výšková
@@ -385,7 +394,7 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po kole 6 oprav z revize, 2026-12-04)
+## Největší soubory (po kole 7 oprav z revize, 2026-12-04)
 
 **Rozděleno 2026-12-01 se souhlasem uživatele (základ 33):** `docs/STAV.md` měl 41 KB – podrobné Hotovo kroků
 2026-11-29 a 2026-11-30 je v `docs/STAV-archiv-3.md` (zde jen nadpisy); STAV.md teď 29 KB. Tabulka níže beze změny
@@ -399,9 +408,9 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 |---|---|
 | 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes vlastní soubory, `taper-mode.ts`) |
 | 249 | apps/sandbox/src/ui/section/section-input.ts (po kole 4: zrušení rozdělané operace po Zpět) |
+| 249 | packages/core/src/commands/wall/merge-dims.test.ts (kolo 7 – další test do nového souboru) |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 | 247 | apps/sandbox/src/interaction/tools/slab-tool.ts |
-| 247 | apps/sandbox/src/ui/infobox/WindowTypeFields.tsx |
 
 Rozděleno 2026-12-04 (kolo 6): `section/draw.ts` (249 → 200) → `section/items.ts`. Rozděleno 2026-12-03 (kolo 4): `commands/editor.ts` → `history.ts` (247), `session/session.ts` → `snap-cache.ts` (243). Kolo 5c: obrysy výběru z `render/overlay.ts` (248 → 220) do `outlines.ts`.
 

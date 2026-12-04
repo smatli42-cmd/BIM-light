@@ -55,13 +55,14 @@ Všechny nálezy z kola 2 při ověření proti dnešnímu kódu platily (každ�
    instance propojené skupiny a pro duplikaci podlaží; originál si označení nechá.
 9. **Sloučení stěn:** odmítne se při různé výšce (spodek, vršek, horní profil, připojení ke střeše), stavu,
    variantě nebo poloze těla. Značka typu a popis skladby druhé stěny přejdou, jen když sloučená stěna vlastní
-   nemá (jedna stěna = jedna značka), jinak zaniknou. Půdorysné kóty druhé stěny dál zanikají (viz Otevřené).
+   nemá (jedna stěna = jedna značka), jinak zaniknou. Půdorysné kóty druhé stěny od kola 7 přecházejí na
+   sloučenou stěnu (`docs/STAV-schranka-koty.md`, Rozhodl Code 10–15).
 10. Kontrola při otevření souboru – viz `docs/STAV-odolnost.md`, Rozhodl Code 10–13.
 
 ## Otevřené
 
-- **09-2 zbytek:** půdorysné kóty druhé stěny se při sloučení mažou, nepřevádějí. Převod chce přepočet polohy
-  kótovací čáry a rozhodnutí, co s kótou k čelu, které sloučením zmizí – větší zásah, nechávám na pokyn.
+- **09-2 zbytek:** hotovo v kole 7 (2026-12-04) – půdorysné kóty se při sloučení převádějí, viz
+  `docs/STAV-schranka-koty.md`.
 - **Opravný příkaz** („Vyčistit sirotky“) není. Zadání ho připouští jen jako pojmenovaný příkaz s Undo; chce
   rozhodnutí uživatele, co se má s kterým druhem porušení stát (smazat / přepojit / nechat).
 - **Starší soubory** mohou mít zdvojená označení oken z dřívějších kopií – pruh je ohlásí; oprava: Přečíslovat
