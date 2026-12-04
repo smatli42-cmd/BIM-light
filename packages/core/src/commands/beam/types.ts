@@ -121,13 +121,13 @@ export const beamTypeDuplicate = defineCommand<{ typeId: string; name?: string }
 export const beamTypeDelete = defineCommand<{ typeId: string }>({
   name: 'beamType.delete',
   label: 'Smazat typ trámu',
-  description: 'Smaže typ trámu, který žádný trám nepoužívá.',
+  description: 'Smaže typ trámu, který žádný trám ani sloupek schodiště nepoužívá.',
   group: 'Krov',
   params: S.object({ typeId: S.id }, ['typeId']),
   run(model, p) {
     beamTypeOf(model, p.typeId);
     const n = beamTypeUsage(model, p.typeId);
-    if (n) fail('invalid', `Typ používá ${n} trámů – nejdřív jim změň typ`);
+    if (n) fail('invalid', `Typ používá ${n} trámů nebo sloupků schodiště – nejdřív jim změň typ`);
     return { model: { ...model, beamTypes: omitIds(model.beamTypes, [p.typeId]) } };
   },
 });

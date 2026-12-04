@@ -39,7 +39,7 @@ describe(`AI scénář: ${P} / ocelové schodiště S5a`, () => {
       baseOffset: 150,
       startFooting: { length: 1100, width: 500, height: 150 },
     });
-    c.ai.call('stair.addSupport', { stairId: id, bottomOffset: 150 });
+    c.ai.call('stair.addSupport', { stairId: id, bottomOffset: 150, footing: true });
     const row = () => must(c.ai.call<Row[]>('stair.list', { stairId: id })[0]);
     const landingZ = must(row().landings[0]).z;
     const [p] = row().supportParts;

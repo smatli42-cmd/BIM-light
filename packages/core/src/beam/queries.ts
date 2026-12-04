@@ -11,6 +11,10 @@ export function findBeam(model: Model, id: Id | null | undefined): Beam | undefi
   return el?.category === 'beam' ? el : undefined;
 }
 
-/** Počet trámů typu (editor typů: smazat jde jen nepoužitý typ). */
+/** Počet trámů a sloupků schodišť (S5a) s typem (editor typů: smazat jde jen nepoužitý typ). */
 export const beamTypeUsage = (model: Model, typeId: Id): number =>
-  allBeams(model).filter((b) => b.typeId === typeId).length;
+  allBeams(model).filter((b) => b.typeId === typeId).length +
+  Object.values(model.stairs ?? {}).reduce(
+    (n, s) => n + s.supports.filter((x) => x.beamTypeId === typeId).length,
+    0,
+  );

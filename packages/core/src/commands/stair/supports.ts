@@ -25,7 +25,10 @@ const FIELDS: Record<string, JsonSchema> = {
     description: 'profil z typů trámů (beamType.list, ocelové profily); null = jekl 100/100/5',
   },
   bottomOffset: S.number('spodek sloupku pod úrovní nástupu (mm; kladně = níž, např. k terénu)'),
-  footing: { type: 'boolean', description: 'betonová patka 500 × 500 × 800 pod sloupkem' },
+  footing: {
+    type: 'boolean',
+    description: 'betonová patka 500 × 500 × 800 pod sloupkem (výchozí bez patky)',
+  },
 };
 
 function write(model: Model, s: Stair, supports: StairSupport[]) {
@@ -57,7 +60,7 @@ export const stairAddSupport = defineCommand<{ stairId: Id } & SupportFields>({
       point: { x: point.x, y: point.y },
       beamTypeId: p.beamTypeId ?? null,
       bottomOffset: p.bottomOffset ?? 0,
-      footing: p.footing ?? true,
+      footing: p.footing ?? false,
     };
     return write(model, s, [...s.supports, add]);
   },

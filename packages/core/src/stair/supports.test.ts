@@ -55,7 +55,7 @@ describe(`${K}: sloupek pod podestou (S5a)`, () => {
 
   it(`${K}: patka sloupku a patka pod nástupem – betonové bloky, horní líc = spodek sloupku / nástup`, () => {
     const f = steel();
-    f.run('stair.addSupport', { stairId: f.id, bottomOffset: 200 });
+    f.run('stair.addSupport', { stairId: f.id, bottomOffset: 200, footing: true });
     f.run('stair.update', { stairId: f.id, startFooting: { length: 1100, width: 500, height: 150 } });
     expect(keys(f)).toEqual(expect.arrayContaining(['support:1:footing', 'footing:start']));
     expect(Math.max(...zs(f, 'support:1:footing'))).toBeCloseTo(-200, 6);
@@ -88,6 +88,15 @@ describe(`${K}: sloupek pod podestou (S5a)`, () => {
     f.run('stair.deleteSupport', { stairId: f.id, index: 0 });
     expect(stairOf(f).supports).toEqual([]);
     expect(f.editor.execute('stair.deleteSupport', { stairId: f.id, index: 0 }).ok).toBe(false);
+  });
+
+  it(`${K}: typ trámu použitý sloupkem nejde smazat (kontrola rozdílu S5a)`, () => {
+    const f = steel();
+    const [ipe = ''] = f.run('beamType.create', { name: 'IPE 160', width: 82, height: 160 });
+    f.run('stair.addSupport', { stairId: f.id, beamTypeId: ipe });
+    expect(f.editor.execute('beamType.delete', { typeId: ipe }).ok).toBe(false);
+    f.run('stair.deleteSupport', { stairId: f.id, index: 0 });
+    expect(f.editor.execute('beamType.delete', { typeId: ipe }).ok).toBe(true);
   });
 
   it(`${K}: sloupek mimo schodiště nemá těleso a kontrola ho hlásí`, () => {

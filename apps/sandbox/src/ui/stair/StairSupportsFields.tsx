@@ -118,7 +118,10 @@ export function StairSupportsSection({ s, st }: { s: Session; st: Stair }) {
       {st.supports.map((_, i) => (
         <SupportRow key={i} s={s} st={st} i={i} length={len[i]} profiles={profiles} />
       ))}
-      <button data-testid="stair-support-add" onClick={() => s.run('stair.addSupport', { stairId: st.id })}>
+      <button
+        data-testid="stair-support-add"
+        onClick={() => s.run('stair.addSupport', { stairId: st.id, footing: true })}
+      >
         Přidat sloupek pod podestu
       </button>
       <StartFooting s={s} st={st} />

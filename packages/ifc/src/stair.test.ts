@@ -70,7 +70,7 @@ describe('katalog-schodiste 9b: sloupek a patky ocelového schodiště v IFC (S5
       typeId,
       startFooting: { length: 1100, width: 500, height: 150 },
     });
-    f.run('stair.addSupport', { stairId });
+    f.run('stair.addSupport', { stairId, footing: true });
     const m = open(exportIfc(f.model));
     const posts = m.lines(WebIFC.IFCMEMBER).filter((x) => x.PredefinedType.value === 'POST');
     expect(posts.map((x) => x.Name.value)).toEqual(['support:1']);
