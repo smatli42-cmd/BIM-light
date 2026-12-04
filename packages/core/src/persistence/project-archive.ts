@@ -133,6 +133,20 @@ export class ProjectArchive {
       await this.store.removeVersion(id).catch(() => undefined);
       return { ok: false, quota: isQuotaError(e), error: `Uložení do prohlížeče selhalo: ${why(e)}` };
     }
+    try {
+      await this.pointTo(key, id, version.createdAt, input);
+    } catch (e) {
+      // Ukazatel zůstal na staré dobré verzi; nová verze bez ukazatele se smaže (revize 02-6).
+      await this.store.removeVersion(id).catch(() => undefined);
+      return { ok: false, quota: isQuotaError(e), error: `Uložení do prohlížeče selhalo: ${why(e)}` };
+    }
+    // Chyba úklidu starých verzí uložení nezmaří; uklidí se příště.
+    await this.prune(key, this.keep).catch(() => 0);
+    return { ok: true, versionId: id };
+  }
+
+  /** Přepne ukazatel projektu na novou verzi (záznam projektu v úložišti). */
+  private async pointTo(key: string, id: string, at: string, input: SaveVersionInput) {
     const prev = await this.store.getMeta(key);
     const fileName = input.fileName ?? prev?.fileName;
     const sample = input.sample ?? prev?.sample;
@@ -140,13 +154,11 @@ export class ProjectArchive {
       key,
       name: input.model.project.name,
       head: id,
-      updatedAt: version.createdAt,
+      updatedAt: at,
       dirty: input.dirty,
       ...(fileName ? { fileName } : {}),
       ...(sample ? { sample } : {}),
     });
-    await this.prune(key, this.keep);
-    return { ok: true, versionId: id };
   }
 
   /** Smaže starší průběžné verze nad `keep`; ruční verze a ukazatel zůstanou. */

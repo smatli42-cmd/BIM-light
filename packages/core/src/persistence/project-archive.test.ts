@@ -38,6 +38,26 @@ describe(T, () => {
     expect(store.versions.size).toBe(1);
   });
 
+  it('revize 02-6: chyba záznamu projektu = odmítnutí { ok: false }, ne výjimka; ukazatel zůstane', async () => {
+    const { store, archive, f } = setup();
+    const first = await archive.save({ model: f.model, kind: 'auto', dirty: true });
+    room(f);
+    store.putMeta = () => Promise.reject(new Error('výpadek záznamu'));
+    const second = await archive.save({ model: f.model, kind: 'auto', dirty: true });
+    expect(second).toMatchObject({ ok: false, quota: false, error: /výpadek záznamu/ });
+    expect(first.ok && (await store.getMeta(f.model.project.id))?.head).toBe(first.ok && first.versionId);
+    expect(store.versions.size).toBe(1);
+  });
+
+  it('revize 02-6: chyba úklidu starých verzí uložení nezmaří', async () => {
+    const { store, archive, f } = setup(1);
+    await archive.save({ model: f.model, kind: 'auto', dirty: true });
+    store.removeVersion = () => Promise.reject(new Error('úklid selhal'));
+    const r = await archive.save({ model: f.model, kind: 'auto', dirty: true });
+    expect(r.ok).toBe(true);
+    expect((await store.getMeta(f.model.project.id))?.head).toBe(r.ok && r.versionId);
+  });
+
   it(`${T}: drží se posledních N průběžných verzí, ruční verze zůstanou všechny`, async () => {
     const { archive, f } = setup(3);
     await archive.save({ model: f.model, kind: 'manual', dirty: false, label: 'A_2026.bim' });

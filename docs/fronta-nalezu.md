@@ -63,7 +63,6 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 | 02-4 | střední | C | `listVersions` načte při každém průběžném uložení všechny verze i s celým textem (`platform/archive-idb.ts`). |
 | 03-1 (zbytek) | nízký | D | Vzory starých verzí (`persistence/vzory/`, kolo 9) jsou jen místnost ze 4 stěn ve verzích 1, 13, 16, 34, 37, 62; chybí bohatá ukázka (`dum`, desky, střechy, elektro) a vzor při každé změně schématu (`tools/vzory/make-sample.mjs`). |
 | 03-2 | střední | B | Migrace projektu 30 → 35 mění nastavení zobrazení, ale číslo verze balíčku zobrazení nezvedají (`persistence/migrations.ts`, `style/package.ts`). |
-| 02-6 | nízký | A | `save` slibuje `{ ok: false }`, ale chyba v `getMeta` / `putMeta` / `prune` vyletí jako výjimka (`persistence/project-archive.ts`). |
 | 02-7 | nízký | B | Záznamy projektů a odkazy na soubory z IndexedDB se čtou přetypováním bez kontroly tvaru (základ 35a) (`platform/archive-idb.ts`). |
 | 02-8 | nízký | A | Spojení s IndexedDB se drží napořád; když ho prohlížeč zavře, další zápisy selžou (`platform/idb.ts`). *(podezření)* |
 | 02-9 | nízký | A | `deleteByIndex` nemá `onabort` a `removeProject` jsou tři transakce – při chybě zůstane půl smazaný projekt (`platform/idb.ts`). |
