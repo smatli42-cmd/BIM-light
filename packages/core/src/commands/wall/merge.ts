@@ -2,19 +2,13 @@
 // v uzlu, se sloučí do jedné. Napojení na vzdálených koncích zůstanou; otvory obou stěn zůstanou na místě.
 import { cross, endPoint, tangentAt, type PathEnd } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import { dimensionWallIds } from '../../dimension/measure.ts';
-import {
-  putElements,
-  putRelations,
-  removeDimensions,
-  removeElements,
-  removeRelations,
-} from '../../model/update.ts';
+import { putElements, putRelations, removeElements, removeRelations } from '../../model/update.ts';
 import type { WallConnection } from '../../relation/types.ts';
 import { openingsOf } from '../../opening/geometry.ts';
 import { offsetOn, rehostOpenings } from '../../opening/rehost.ts';
 import { connectionsOf, endToType, sidesFor, typeToEnd } from '../../wall/queries.ts';
 import type { Model } from '../../model/types.ts';
+import { mergeDimensions } from '../../wall/merge-dims.ts';
 import { mergeBlock, rehostToMerged } from '../../wall/merge-refs.ts';
 import { variableAt } from '../../wall/taper.ts';
 import type { Wall } from '../../wall/types.ts';
@@ -41,8 +35,9 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
   label: 'Smazat uzel',
   description:
     'Sloučí dvě stěny stejného typu, které leží v jedné přímce a jsou spojené v uzlu, do jedné stěny. ' +
-    'Otvory, elektro prvky, značka typu, výškové kóty a popis skladby druhé stěny přejdou na sloučenou; ' +
-    'půdorysné kóty druhé stěny zaniknou. Stěny s různou výškou, stavem nebo polohou těla se nesloučí ' +
+    'Otvory, elektro prvky, značka typu, výškové kóty, popis skladby i půdorysné kóty druhé stěny přejdou ' +
+    'na sloučenou a kótovací čáry zůstanou na místě; úseky řetězové kóty se přes zaniklé čelo v uzlu spojí ' +
+    'v jeden, kóta jen k tomuto čelu zanikne. Stěny s různou výškou, stavem nebo polohou těla se nesloučí ' +
     '(hláška řekne proč).',
   group: 'Stěna',
   params: S.object({ wallId: S.id, end: END_SCHEMA }, ['wallId', 'end']),
@@ -78,11 +73,8 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
     m = putRelations(putElements(removeElements(m, [b.id]), [merged]), moved);
     // Elektro, značka typu, výškové kóty a další odkazy na druhou stěnu přejdou na sloučenou (revize 09-2).
     m = rehostToMerged(model, m, b, merged, sameDirection);
-    const dims = Object.values(m.dimensions).filter((d) => dimensionWallIds(d).includes(b.id));
-    m = removeDimensions(
-      m,
-      dims.map((d) => d.id),
-    );
+    // Půdorysné kóty obou stěn: odkazy přejdou na sloučenou stěnu, čára zůstane na místě (revize 09-2).
+    m = mergeDimensions(model, m, { a, aEnd: p.end, b, bEnd });
     return { model: m };
   },
 });
