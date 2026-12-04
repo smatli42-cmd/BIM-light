@@ -43,6 +43,25 @@ Podlaží s názvem ve tvaru **1.NP / 2.NP / 1.PP** se po vložení, smazání n
 (*Podkroví*, *Přízemí*) si název nechá. Přejmenovat jde i **dvojklikem** na podlaží v Obsahu. S podlažím
 se přejmenuje i jeho pracovní okno.
 
+## Vložení ze schránky na jiné podlaží
+
+**Ctrl+C** zkopíruje výběr, **Ctrl+V** ho vloží do podlaží, které máš právě otevřené – i když jsi mezitím
+přepnul na jiné (vzor Revit *Vložit zarovnaně na podlaží*, Archicad vložení do jiného podlaží). Platí to pro
+všechny druhy prvků stejně: stěny s okny, desky, střechy, trámy, schodiště se zábradlím, místnosti, elektro,
+kóty spolu s kótovanými prvky, 2D kresbu i celé skupiny (nová instance na cílovém podlaží).
+
+- **Výšky** zůstanou vůči podlaží stejné: stěna od podlahy 1.NP bude ve 2.NP stát od podlahy 2.NP.
+  Vršek navázaný na desku, kterou nekopíruješ, nebo na podlaží, které nad cílem není, se změní na pevnou výšku.
+- **Místo** určíš kliknutím; klik na stejný bod, kde leží originál, vloží kopii přesně nad něj.
+- Kopie stěn se napojí na volné konce stěn cílového podlaží, místnost dostane číslo podle podlaží (2.01).
+- **Prvek na hostiteli jde jen s ním:** okno a dveře se stěnou, otvor v desce s deskou, elektro prvek na
+  stěně se stěnou, zábradlí se schodištěm nebo deskou. Samotný se na jiné podlaží nevloží – program to
+  ohlásí a nevloží nic (žádná půlka výběru).
+- Trám položený na zdi nebo pod střechou je po vložení volný trám na stejném místě (jako u Duplikovat podlaží).
+- Vložení je **jeden krok**, `Ctrl+Z` ho vrátí celé. AI dělá totéž příkazem `selection.copy` s `storeyId`.
+
+Vyzkoušej to na scéně [Vložení na jiné podlaží](ukazka:schranka-podlazi).
+
 ## Úrovně v řezu
 
 V řezu a pohledu je každé podlaží čárkovaná čára s praporkem a textem „2.NP +3,000“ vlevo.

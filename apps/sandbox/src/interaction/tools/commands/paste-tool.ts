@@ -1,5 +1,6 @@
 // Vložit ze schránky (Ctrl+V, Ctrl+D): náhled se nese na myši, klik vloží. Stěny přes wall.paste, výběr
-// všech druhů a skupiny přes selection.copy (skupina = nová instance Propojená / Samostatná).
+// všech druhů a skupiny přes selection.copy (skupina = nová instance Propojená / Samostatná). Obojí vkládá
+// do podlaží aktivního pohledu (revize 50-1: selection.copy dostane storeyId).
 import { add, leftNormal, mul, norm, pickIdsOf, sub, type Vec2 } from '@bim-light/core';
 import type { Overlay } from '../../types.ts';
 import { typeThickness } from '../wall-links.ts';
@@ -32,7 +33,7 @@ export class PasteTool extends PointCommand {
   private selParams(p: Vec2) {
     const c = this.s.clipboard;
     const groups = groupUi(this.s).linked ? 'linked' : 'independent';
-    return { ...c?.sel, vector: c ? sub(p, c.base) : { x: 0, y: 0 }, groups };
+    return { ...c?.sel, vector: c ? sub(p, c.base) : { x: 0, y: 0 }, groups, storeyId: this.s.storeyId };
   }
 
   protected preview(): Overlay {

@@ -61,8 +61,10 @@ import { GROUP_STAIR_SCENE } from './scenes-skupiny-schodiste.ts';
 import { INTEGRITY_SCENE } from './scenes-kontrola-modelu.ts';
 import { UNDO_SCENE } from './scenes-zpet-znovu.ts';
 import { KIND_REGISTRY_SCENE } from './scenes-registr-druhu.ts';
+import { PASTE_STOREY_SCENE } from './scenes-schranka-koty.ts';
 
 export const SCENES: readonly Sample[] = [
+  PASTE_STOREY_SCENE,
   KIND_REGISTRY_SCENE,
   UNDO_SCENE,
   INTEGRITY_SCENE,
