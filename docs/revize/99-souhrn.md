@@ -1,5 +1,9 @@
 # 99 – Souhrn revize kódu
 
+> **Revize je uzavřená (2026-12-04).** Opravená kola 1–8 jsou v `docs/STAV.md`; neopravené nálezy jsou ve
+> frontě `docs/fronta-nalezu.md` a berou se s běžnou prací v dané oblasti. Nové kontroly dělá průběžně
+> pomocník podle `docs/kontrola-kroku.md`. Tento adresář zůstává beze změny jako archiv.
+
 Revize proběhla 2026-12-02 nad stavem větve `main` (schéma verze 73). Prošla 71 částí podle
 `00-plan.md`: jádro (`packages/core`), export IFC (`packages/ifc`), sandbox (`apps/sandbox`), testy
 v prohlížeči, nástroje a CI – asi 2 000 souborů a 170 000 řádků. Kód, testy ani dokumenty se neměnily.
