@@ -45,6 +45,26 @@ přidáš v *Editoru typů › Schodiště › Nový typ z knihovny*. Do IFC jde
 (IfcStairFlight), podestami (IfcSlab LANDING) a schodnicemi (IfcMember STRINGER). Ukázka:
 [konstrukce schodiště](ukazka:schodiste-konstrukce).
 
+## Sloupek pod podestou a patky (ocelové schodiště)
+
+Venkovní ocelové schodiště často nese podestu **sloupek** a nástup stojí na **betonové patce**. Obojí je díl
+schodiště: jde s ním při přesunu, kopii i zrcadlení a nekreslí se zvlášť.
+
+1. Vyber schodiště, v info boxu *Instance › Podpory a patky* klikni **Přidat sloupek pod podestu** – sloupek se
+   postaví pod vnější roh první podesty (líc jeklu v líci podesty).
+2. **Profil** vybereš z ocelových typů trámů (jekl, IPE, U, L); výchozí je jekl 100/100/5. **Spodek pod
+   nástupem** posune spodek sloupku níž (k terénu), **Patka** přidá betonový blok 500 × 500 × 800 pod něj.
+3. Polohu změníš **úchopem** sloupku v půdorysu (čtvereček za body čáry). Vršek sloupku sahá vždy ke spodku
+   podesty (rámu, desky) nad ním; když sloupek pod schodištěm neleží, ohlásí to Kontrola.
+4. **Patka pod nástupem** – zaškrtni a zadej délku napříč ramenem, šířku ve směru výstupu a výšku. Horní líc
+   patky je nástup schodiště (zvedni schodiště *Úrovní* o výšku patky, když má patka stát na terénu).
+
+Kresba: v půdorysu je sloupek proříznutý rovinou řezu vyčerněný (v jemné podrobnosti šrafa oceli), patky
+a sloupek pod podestou skrytou čarou (od střední podrobnosti). V řezu se ocelové díly vyčerní jako ocelové trámy.
+Do IFC jde sloupek jako IfcMember POST a patky jako IfcFooting. Zábradlí kotvené z boku na schodišti s bočními
+schodnicemi stojí za vnějším lícem schodnice a kotví se od její horní hrany. Ukázka:
+[ocelové schodiště](ukazka:schodiste-ocelove).
+
 ## Tvary
 
 - **rovné jednoramenné**, **rovné s mezipodestou**, **do L s podestou**, **dvouramenné lomené s podestou (U)**
