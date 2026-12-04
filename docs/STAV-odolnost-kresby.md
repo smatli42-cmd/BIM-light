@@ -100,7 +100,10 @@ Dva testy odolnosti (`odolnost.spec.ts`: chyba v panelu, chyba mimo vykreslován
     hlídá velikost dokumentů a `CLAUDE.md`, a pravidlo „po pushi ověř běh CI posledního commitu“ by u pushů
     jen s dokumenty nemělo co ověřit. Zbytečné běhy řeší rušení staršího běhu. Věta v `CLAUDE.md`
     „CI běží při každém pushi“ proto platí dál.
-11. **Bez ukázkové scény.** Vadný model nejde postavit příkazy (ty odkazy uklízejí), vzniká jen ze
+11. **Časový limit úloh CI** (kontroly 30 min, nasazení 10 min). Při ověřování kola uvázl běh commitu
+    `29ce843` 14 minut na stažení prohlížeče (výpadek běhounu GitHubu, ne chyba kódu); bez limitu by visel
+    až 6 hodin. Nový push zaseknutý běh zruší.
+12. **Bez ukázkové scény.** Vadný model nejde postavit příkazy (ty odkazy uklízejí), vzniká jen ze
     souboru. Stačí testy a stávající `vikyr-strecha`.
 
 ## Testy

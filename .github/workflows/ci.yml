@@ -13,6 +13,8 @@ jobs:
   check:
     name: Kontrola a testy
     runs-on: ubuntu-latest
+    # Běžný běh trvá 10–13 minut; krok, který uvázne (stažení prohlížeče 2026-12-04), se po limitu ukončí.
+    timeout-minutes: 30
     # Novější push téže větve zruší rozběhnuté kontroly staršího (revize 71-3: série malých commitů už neběží
     # souběžně). Jen u kontrol – nasazení má vlastní skupinu a nikdy se neruší v půlce.
     concurrency:
@@ -64,6 +66,7 @@ jobs:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write

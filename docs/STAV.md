@@ -8,7 +8,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
-### Kolo 6 oprav z revize – odolnost kresby a testy ukázek (2026-12-04) – v `docs/STAV-odolnost-kresby.md` (Rozhodl Code 1–11), zkusit `?ukazka=vikyr-strecha` (pohled Východní)
+### Kolo 6 oprav z revize – odolnost kresby a testy ukázek (2026-12-04) – v `docs/STAV-odolnost-kresby.md` (Rozhodl Code 1–12), zkusit `?ukazka=vikyr-strecha` (pohled Východní)
 
 - Vadný prvek nezruší výkres: přeskočí se, okno ukáže hlášku Nevykresleno s výběrem prvku, AI má dotaz
   `drawing.skipped` (34-1); export IFC řekne počet zapsaných a vynechaných prvků (48-1).
@@ -233,7 +233,7 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 ## Další krok
 
 **Hotovo 2026-12-04, k vyzkoušení:** kolo 6 – odolnost kresby a testy ukázek (`docs/STAV-odolnost-kresby.md`,
-Rozhodl Code 1–11 k potvrzení; `?ukazka=vikyr-strecha`, pohled Východní). Kola 2–5 viz Hotovo.
+Rozhodl Code 1–12 k potvrzení; `?ukazka=vikyr-strecha`, pohled Východní). Kola 2–5 viz Hotovo.
 **Další: kolo 7** = 50-1 a převod kót při sloučení stěn (09-2); pak oddíl „levně a hned“
 z `docs/revize/99-souhrn.md`. Zbylé ruční výčty druhů jsou v `STAV-registr-druhu.md` („Kolo 5 celé“).
 
