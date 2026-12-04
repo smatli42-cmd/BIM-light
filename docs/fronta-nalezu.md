@@ -170,9 +170,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 |---|---|---|---|
 | R1204-1 | střední | A | `followRailings` běží před `followSlabs` – když přepočet vázané desky (např. po `wall.split`) změní počet bodů obrysu, úseky zábradlí se nepřečíslují a skočí na jiné hrany; test to míjí (`commands/follow.ts:31`, `railing/edge-remap.ts`). *(kontrola kola 8)* |
 | S5a-1 | nízký | B | Stupně konzolového schodiště ve 3D nezasahují do stěny (vetknutí); řez by potřeboval odečíst schodiště od stěny a IFC otvor pro vetknutí – s detaily otvorů (`stair/solids-assembled.ts`, STAV-schodiste 61). |
-| R1204-9 | nízký | D | Tažení úchopu sloupku schodiště: pomocná čára (`guidePoints`) vede z posledního bodu čáry, ne ze sloupku (`select/slab-modes.ts:215`, úchopy `stair-grips.ts`). *(kontrola S5a)* |
 | 24-2 | nízký | A | Klíč otvoru ve stropě obsahuje pořadí mnohoúhelníku – po spojení otvorů se klíče posunou (`stair/opening.ts`). *(podezření)* |
-| 24-3 | nízký | D | `stairRules.update` přijme nesmyslná čísla (nejmenší krok větší než největší) bez kontroly (`commands/stair/type.ts`). |
 | 25-2 | nízký | A | Změna podlaží zábradlí přepíše jen `storeyId`, úseky dál odkazují na schodiště a desky původního podlaží (`commands/railing/edit.ts`). *(podezření)* |
 
 ## Místnosti a povrchy

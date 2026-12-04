@@ -202,10 +202,25 @@ export const stairRulesUpdate = defineCommand<RuleFields>({
   run(model, p) {
     const { rulesId, ...rest } = p;
     const r = model.stairRules?.[rulesId] ?? fail('not-found', `Sada pravidel ${rulesId} neexistuje`);
-    const next = { ...r, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)) };
+    const next: StairRules = {
+      ...r,
+      ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)),
+    };
+    const bad = rulesError(next);
+    if (bad) fail('invalid-params', bad);
     return { model: { ...model, stairRules: { ...model.stairRules, [r.id]: next } } };
   },
 });
+
+/** Meze, které si odporují (fronta 24-3); null = v pořádku. */
+function rulesError(r: StairRules): string | null {
+  if (r.stepMin > r.stepMax || r.stepTarget < r.stepMin || r.stepTarget > r.stepMax)
+    return `krok 2h + b: má platit nejmenší ${r.stepMin} ≤ cíl ${r.stepTarget} ≤ největší ${r.stepMax}`;
+  if (r.risersMin > r.risersMax)
+    return `počet stupňů v rameni: nejméně ${r.risersMin} je víc než nejvýš ${r.risersMax}`;
+  if (r.slopeMax <= 0 || r.slopeMax >= 90) return `sklon nejvýš ${r.slopeMax}° – má být mezi 0 a 90°`;
+  return null;
+}
 
 export const STAIR_TYPE_COMMANDS = [
   stairTypeCreate,

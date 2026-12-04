@@ -22,7 +22,7 @@ import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { pickRoofEdge } from './roof-edge.ts';
 import { RAILING_OPS } from './railing-ops.ts';
-import { stairGripCommand, stairGripPoints } from './stair-grips.ts';
+import { stairGripCommand, stairGripFrom, stairGripPoints } from './stair-grips.ts';
 
 /** Deska, otvor v desce, nebo střecha (obrys v půdorysu). */
 export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair' | 'railing';
@@ -212,7 +212,10 @@ export class OutlineVertexMode extends ClickOrDrag {
   protected update(p: PointerInfo) {
     this.last = p;
     const o = OPS[this.kind].outline(this.s.model, this.id);
-    const from = o[(this.index - 1 + o.length) % o.length] ?? null;
+    const from =
+      this.kind === 'stair'
+        ? stairGripFrom(this.s.model, this.id, this.index)
+        : (o[(this.index - 1 + o.length) % o.length] ?? null);
     // K vlastnímu (původnímu) obrysu se nepřichytává; pomocné čáry vedou z jeho ostatních bodů.
     const exclude = new Set([this.id]);
     const guidePoints = o.filter((_, i) => i !== this.index);

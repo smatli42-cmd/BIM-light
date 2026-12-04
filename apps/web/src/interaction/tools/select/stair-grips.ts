@@ -19,3 +19,14 @@ export function stairGripCommand(
   if (index >= pts.length) return ['stair.updateSupport', { stairId: id, index: index - pts.length, point }];
   return ['stair.update', { stairId: id, points: pts.map((q, i) => (i === index ? point : q)) }];
 }
+
+/**
+ * Odkud vede pomocná čára při tažení úchopu (fronta R1204-9): bod čáry od předchozího bodu (čára je otevřená,
+ * první bod žádnou), sloupek od své původní polohy.
+ */
+export function stairGripFrom(m: Model, id: Id, index: number): Vec2 | null {
+  const st = m.stairs[id];
+  if (!st) return null;
+  if (index >= st.points.length) return st.supports[index - st.points.length]?.point ?? null;
+  return index > 0 ? (st.points[index - 1] ?? null) : null;
+}
