@@ -13,8 +13,13 @@ model Sonnet, effort medium, jen čte). Tento soubor je jeho kontrolní seznam �
 4. Nález, který se může opakovat, dostane **automatický hlídač** (test nebo pravidlo ESLint), ne jen opravu.
 5. Řádek do `docs/modely-chybovost.md` (počet chyb a rizik z kontroly).
 
+Když typ `kontrola-rozdilu` v nástroji Agent není (session ho načte až po svém startu), spusť obecného
+subagenta s modelem Sonnet a effortem medium a pokynem: „přečti `.claude/agents/kontrola-rozdilu.md`
+a postupuj podle něj; výchozí commit …“.
+
 Pomocník nehledá styl, formát, pojmenování ani velikost souborů – to hlídá `npm run check` (lint, Prettier,
-`check:size`, hlídače v `tools/`). Hlásí jen to, co doloží konkrétním místem v rozdílu.
+`check:size`, hlídače v `tools/`). Hlásí jen to, co doloží konkrétním místem v rozdílu. Číslo řádku je řádek
+v dnešním souboru (ověřený přes Read nebo Grep), ne pozice ve výpisu `git diff`.
 
 **Závažnost:** **chyba** = špatné chování, ztráta nebo poškození dat, porušení závazného pravidla projektu;
 **riziko** = selže za určitých podmínek, chybí test rizikové cesty, výkon při pohybu myši; **drobnost** = ostatní.

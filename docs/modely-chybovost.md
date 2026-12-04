@@ -1,0 +1,17 @@
+# Chybovost modelů po krocích
+
+Podle této tabulky koordinátor doporučuje model a effort pro další krok: nižší model, dokud nedělá zbytečné
+chyby; když opakuje chybu téhož druhu, další krok téhož druhu jde na vyšší model.
+
+Vyplňuje session na konci kroku (řádek přidá do commitu se STAV), chyby nahlášené uživatelem doplní koordinátor.
+Sloupce: **CI napoprvé** = první push kroku prošel GitHub Actions; **kontrola** = nálezy kontroly rozdílu
+(`docs/kontrola-kroku.md`) chyby / rizika; **k opravě** = kolikrát se session vracela k opravě vlastní práce
+(padlý test po „hotovo“, oprava po kontrole, druhý push); **od uživatele** = chyby, které našel uživatel.
+
+| Krok | Datum | Model | Effort | CI napoprvé | Kontrola (chyby / rizika) | K opravě | Od uživatele | Poznámka |
+|---|---|---|---|---|---|---|---|---|
+| Kolo 6 – odolnost kresby | 2026-12-04 | Fable 5.2 | high | ano | – | 0 | – | Session ukončila tah před pushem, koordinátor ji popostrčil (ne chyba). Kontrola rozdílu ještě nebyla. |
+| Kolo 7 – schránka a kóty | 2026-12-04 | Fable 5.2 | high | ano | – | 0 | – | Kontrola rozdílu ještě nebyla. |
+| Kolo 8 – chyby příkazů | 2026-12-04 | Fable 5.2 | high | ano | – | 0 | – | Session ukončila tah před pushem, koordinátor ji popostrčil (ne chyba). |
+| Zkušební kontrola kola 8 (`45ce12a..8b18f69`) | 2026-12-04 | Sonnet 5.5 | medium | – | 2 / 2 (+2 drobnosti) | – | – | První běh pomocníka: 52 souborů za 1,5 min, 132 tis. tokenů. Obě chyby ověřené čtením kódu, ale čísla řádků bral z výpisu rozdílu (opraveno v pokynech). Nálezy R1204-1 až 6 ve frontě, neopraveno. |
+| Systém průběžné kontroly (jen dokumenty) | 2026-12-04 | Sonnet 5.5 | high | ? | – | 0 | – | |

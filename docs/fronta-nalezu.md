@@ -4,7 +4,7 @@ Neopravené nálezy z revize kódu (`docs/revize/`, uzavřená 2026-12-04) a chy
 stavových dokumentů kol 1–8. Nové nálezy sem zapisuje kontrola rozdílu na konci kroku (`docs/kontrola-kroku.md`).
 
 Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vyřazeno), 5 v kole 9 a 164 ve frontě
-(27 střední, 137 nízký, žádný vysoký); k tomu 24 bodů ze stavových dokumentů kol (1 střední, 23 nízký).
+(27 střední, 137 nízký, žádný vysoký); k tomu 24 bodů ze stavových dokumentů kol (1 střední, 23 nízký). Zkušební kontrola rozdílu kola 8 přidala 6 nálezů `R1204-*`.
 
 ## Pravidla
 
@@ -107,6 +107,7 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 |---|---|---|---|
 | 08-2 | střední | A | Zbytek: přenos změny skupiny maže a znovu kopíruje prvky ostatních instancí (nová id, GlobalId, ztráta kót a značek); hláška už hotová, zachování id čeká na rozhodnutí (`group/follow.ts`). |
 | 08-3 | střední | C | `followGroups` běží i při každém náhledu tažení – každý pohyb myši znovu zkopíruje obsah všech instancí (`group/follow.ts`). *(podezření)* |
+| R1204-6 | nízký | D | `followRailings` při přenosu skupin běží bez `notes` – zaniklé zábradlí se neohlásí, na rozdíl od kót a značek (`group/follow.ts:180`). *(kontrola kola 8)* |
 | 08-4 | nízký | A | Změní-li příkaz dvě propojené instance naráz, vyhraje první a změna druhé se tiše přepíše (`group/follow.ts`). *(podezření)* |
 | 08-5 | nízký | D | Kopie skupiny na podlaží má stejnou okliku o 10 km jako `storey.duplicate` – kód dvakrát (`group/storeys.ts`, viz 06-6). |
 | 08-6 | nízký | D | `group.create` s 2D kresbou nebo zábradlím skončí hláškou „Prvek neexistuje“ – `memberKind` je nezná (`group/copy.ts`, `group/members.ts`). |
@@ -115,9 +116,11 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
+| R1204-2 | střední | A | `OPENING_SCHEMA` ve `wall.paste` kontroluje jen offset, width, height, sill a nemá `additionalProperties: false` – otvor bez `kind` / `profile` / `side` nebo s cizím typem výplně a značkou generátoru projde do modelu (`commands/wall/paste.ts:18`). *(kontrola kola 8)* |
 | 10-1 | střední | C | `connectionsOf` pokaždé projde všechny vztahy modelu; volá se z 30 míst ve smyčkách (`wall/queries.ts`). |
 | 10-2 | střední | C | `connectionAt` při každém volání počítá geometrii všech stěn podlaží včetně napojení (`wall/auto-connect.ts`). |
 | 12-1 | střední | C | `slabWallCuts` počítá řezy všech dvojic stěna × deska a drží je podle objektu `Model` (`junction/slab-wall.ts`). *(podezření)* |
+| R1204-4 | nízký | A | Obrys stěny ve `wall.paste` projde se dvěma body (plocha 0) i sám se protínající; kontroluje se jen počet `bulges` (`commands/wall/paste.ts:33`, `:71`). *(kontrola kola 8)* |
 | 09-4 | nízký | A | `wall.fromDraft` s `deleteDraft` smaže 2D čáru bez kontroly zámku a bez úklidu kót na ni (`commands/wall/outline-convert.ts`). |
 | 09-5 | nízký | A | `wall.connect` uloží napojení bez kontroly, že konec už napojený není a že se stěny stýkají (`commands/wall/connect.ts`). |
 | 09-6 | nízký | D | `wall.setThickness` při každé tloušťce založí nový typ stěny bez původu; staré nepoužité typy zůstávají (`commands/wall/thickness.ts`). |
@@ -178,6 +181,7 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
+| R1204-1 | střední | A | `followRailings` běží před `followSlabs` – když přepočet vázané desky (např. po `wall.split`) změní počet bodů obrysu, úseky zábradlí se nepřečíslují a skočí na jiné hrany; test to míjí (`commands/follow.ts:31`, `railing/edge-remap.ts`). *(kontrola kola 8)* |
 | 24-1 | nízký | A | Po smazání stěny zůstane konzolovému schodišti `wallId` na neexistující stěnu (`stair/types.ts`, `stair/follow.ts`). |
 | 24-2 | nízký | A | Klíč otvoru ve stropě obsahuje pořadí mnohoúhelníku – po spojení otvorů se klíče posunou (`stair/opening.ts`). *(podezření)* |
 | 24-3 | nízký | D | `stairRules.update` přijme nesmyslná čísla (nejmenší krok větší než největší) bez kontroly (`commands/stair/type.ts`). |
@@ -200,6 +204,7 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
+| R1204-3 | nízký | A | Kóta délky líce (`length`) dělené stěny zůstane u první části a ukáže jen její délku; zamčená zablokuje `wall.split`; bez testu (`wall/split-refs.ts:70`). *(kontrola kola 8)* |
 | 28-2 | nízký | A | Kóty k hranám desek, otvorů v deskách a 2D kresby odkazují pořadovým číslem hrany – po změně obrysu přeskočí (`dimension/types.ts`). *(podezření)* |
 | 28-3 | nízký | B | „Zamčeno“ znamená u kót dvě věci: omezení modelu (půdorys) a jen ochranu před úpravou (výškové kóty, řez) (`constraints/locks.ts`). |
 | 29-1 | nízký | A | Zadání hodnoty kóty nevěří výsledku – když žádný pokus hodnotu nedá, uloží se nepřesná bez hlášky (`commands/dimension/set-value.ts`). |
@@ -258,6 +263,7 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
+| R1204-5 | nízký | A | Výkaz desek odečítá otvory po jednom – překryv dvou otvorů odečte dvakrát, liší se od `slabNetArea` (`schedule/source-slabs.ts:60`). *(kontrola kola 8)* |
 | 40-1 | nízký | A | Export CSV nechrání texty začínající `=`, `+`, `-`, `@` – Excel je vyhodnotí jako vzorec (`schedule/csv.ts`). |
 | 40-2 | nízký | A | Objem stěny odečítá otvor jako kvádr i u oblouku a kruhu (`schedule/quantities.ts`). *(podezření)* |
 | 40-3 | nízký | B | Zdroje výkazů nemají střechy, schodiště, zábradlí ani elektro (`schedule/types.ts`). |
