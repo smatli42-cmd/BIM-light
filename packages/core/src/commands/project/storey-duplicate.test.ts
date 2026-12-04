@@ -102,4 +102,25 @@ describe('revize 06-5: kopie podlaží kopíruje vše, co podlaží patří', ()
     const [copyId] = f.run('storey.duplicate', { storeyId: f.storeyId, withElements: false });
     expect(storeyItems(f.model, copyId as Id)).toEqual([]);
   });
+
+  it('revize 50-1 (cestou): kopie podlaží nechá kótovací čáru kopie kóty ve stejné poloze vůči stěně (i svislé)', () => {
+    const f = fixture();
+    f.run('wall.rectangle', {
+      storeyId: f.storeyId,
+      typeId: f.type('Zdivo 300'),
+      a: vec(0, 0),
+      b: vec(9000, 6000),
+    });
+    const walls = Object.values(f.model.elements).filter((e) => e.category === 'wall');
+    for (const w of walls)
+      f.run('dimension.create', { kind: 'length', ref: { wallId: w.id, face: 'ref' }, viewId: f.viewId });
+    const refs = [walls[0], walls[2]].map((w) => ({ wallId: w?.id, face: 'ref' }));
+    f.run('dimension.create', { kind: 'linear', refs, viewId: f.viewId });
+    const offsets = (storeyId: Id) =>
+      Object.values(f.model.dimensions)
+        .filter((d) => d.storeyId === storeyId)
+        .map((d) => ('offset' in d ? d.offset : null));
+    const [copyId] = f.run('storey.duplicate', { storeyId: f.storeyId });
+    expect(offsets(copyId as Id)).toEqual(offsets(f.storeyId));
+  });
 });

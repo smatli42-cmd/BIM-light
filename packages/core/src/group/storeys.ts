@@ -7,17 +7,30 @@ import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight, type HeightBinding } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
-import { moveSelection } from '../transform/registry.ts';
-import { copyGroupContent, selectionOf, translation } from './copy.ts';
+import { moveSelection, selectionSize } from '../transform/registry.ts';
+import { copyGroupContent, translation } from './copy.ts';
 import { compose, placed, type Similarity } from './placement.ts';
 import { leafMembers } from './members.ts';
 import { railingsOnStairs } from './stairs.ts';
 import { rulesFor } from '../rules/cross-rules.ts';
-import { updateItems } from '../rules/items.ts';
+import { selectionByKind, updateItems } from '../rules/items.ts';
 import type { Group } from './types.ts';
 
-const FAR = { x: 1e7, y: 0, z: 0 };
+/** Odkladiště daleko mimo výkres: kopie tam vznikne, aby se nenapojila na originál, a pak se vrátí. */
+export const FAR = { x: 1e7, y: 0, z: 0 };
 const BACK = { x: -FAR.x, y: 0, z: 0 };
+
+/**
+ * Vrátí kopie (`ids`) z odkladiště na místo. Otvory ve stěnách jdou se stěnou; kóty se neposouvají – jsou
+ * navázané na prvky a kopie kóty se do odkladiště neposunula (posun by odnesl kótovací čáru, revize 50-1).
+ */
+export function returnFromFar(m: Model, ids: readonly Id[], ctx: CommandContext): Model {
+  const { dimensionIds: _d, ...sel } = selectionByKind(
+    m,
+    ids.filter((id) => !m.openings[id]),
+  );
+  return selectionSize(sel) ? moveSelection(m, sel, BACK, ctx) : m;
+}
 
 /** Vazba výšky na cílovém podlaží: vršek k desce mimo kopie se převede na pevnou výšku. */
 function heightOn(m: Model, h: HeightBinding, map: ReadonlyMap<Id, Id>, storeyId: Id): HeightBinding {
@@ -65,16 +78,7 @@ export function copyContentToStorey(
   const fresh = Object.values(r.model.groups).filter((g) => !before.has(g.id));
   const leaves = r.memberIds.flatMap((id) => (r.model.groups[id] ? leafMembers(r.model, id) : [id]));
   const copies = new Set(leaves);
-  let out = retarget(r.model, copies, new Map(), storeyId);
-  out = moveSelection(
-    out,
-    selectionOf(
-      out,
-      leaves.filter((id) => !out.openings[id]),
-    ),
-    BACK,
-    ctx,
-  );
+  const out = returnFromFar(retarget(r.model, copies, new Map(), storeyId), leaves, ctx);
   const back = translation(BACK);
   const groups = { ...out.groups };
   for (const g of fresh) groups[g.id] = { ...g, storeyId, placement: placed(back, g.placement) };

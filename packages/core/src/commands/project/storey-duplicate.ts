@@ -2,21 +2,18 @@
 // stejné výšky se vloží nad vybrané a zkopírují se na něj prvky vybraného podlaží – stejné místo v půdorysu,
 // výšky vůči podlaží stejné (služba přesunu a kopie K1 + převázání jako u kopie skupiny na podlaží).
 // Kopie se dělá daleko mimo výkres a pak vrátí na místo, aby se nenapojila na originál.
-import { retarget } from '../../group/storeys.ts';
+import { FAR, retarget, returnFromFar } from '../../group/storeys.ts';
 import type { Id } from '../../ids/index.ts';
 import { isAutoStoreyName } from '../../model/storey-names.ts';
 import type { Model } from '../../model/types.ts';
 import { rulesFor } from '../../rules/cross-rules.ts';
 import { selectionByKind, storeyItems } from '../../rules/items.ts';
-import { copySelection, MOVERS, moveSelection, selectionSize } from '../../transform/registry.ts';
+import { copySelection, MOVERS, selectionSize } from '../../transform/registry.ts';
 import type { SelectionKey } from '../../transform/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, type CommandContext } from '../types.ts';
 import { runInsert } from './storey-insert.ts';
-
-const FAR = { x: 1e7, y: 0, z: 0 };
-const BACK = { x: -FAR.x, y: 0, z: 0 };
 
 /** Umí služba kopie druh s tímto klíčem výběru zkopírovat? (Řez se jen posouvá.) */
 const copies = (key: SelectionKey | null): boolean => !!key && !!MOVERS.find((mv) => mv.key === key)?.copy;
@@ -54,14 +51,8 @@ function copyContent(m: Model, before: Model, fromId: Id, toId: Id, ctx: Command
   if (!selectionSize(sel)) return { model: m, created: [] as Id[] };
   const r = copySelection(m, sel, [FAR], ctx);
   const map = r.maps[0] ?? new Map<Id, Id>();
-  let out = retarget(r.model, new Set(r.created), map, toId);
-  out = keepTops(out, before, map);
-  const back = selectionByKind(
-    out,
-    r.created.filter((id) => !out.openings[id]),
-  );
-  if (selectionSize(back)) out = moveSelection(out, back, BACK, ctx);
-  return { model: out, created: r.created };
+  const out = keepTops(retarget(r.model, new Set(r.created), map, toId), before, map);
+  return { model: returnFromFar(out, r.created, ctx), created: r.created };
 }
 
 export const storeyDuplicate = defineCommand<{ storeyId: Id; withElements?: boolean; name?: string }>({
