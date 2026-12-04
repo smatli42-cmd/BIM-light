@@ -57,6 +57,21 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 - Běžící session nepřerušovat bez důvodu; přerušenou nechat pokračovat, ne zakládat novou.
 - Effort high jako výchozí, vyšší jen na výslovný pokyn uživatele.
 
+## Průběžná kontrola kódu místo velkých revizí (2026-12-04)
+
+- Pokyn uživatele: „musí se udělat nějaký systém, který to bude dělat průběžně“ – revize 2026-12-02 a osm
+  opravných kol trvaly tři dny na nejdražším modelu. Opravná kola končí kolem 9.
+- **Na konci každého kroku před pushem** spustí session pomocníka `kontrola-rozdilu` (Agent, model Sonnet,
+  effort medium) s výchozím commitem kroku. Kontrolní seznam a postup: `docs/kontrola-kroku.md`.
+- Chyby z kontroly opraví hned (nejdřív test); rizika a drobnosti zapíše do `docs/fronta-nalezu.md`.
+  Nález, který se může opakovat, dostane hlídač (test nebo pravidlo ESLint), ne jen opravu.
+- **Fronta nálezů:** session si na začátku přečte otevřené nálezy své oblasti a malé vezme s sebou; hotový
+  nález smaže z fronty, commit „fronta NN-N“. Do zadání session to koordinátor připomene jednou větou.
+- **Pravidelná kontrola** jednou za zhruba 10 kroků nebo před novou etapou (oddíl v `docs/kontrola-kroku.md`).
+- **Chybovost modelů:** session na konci kroku přidá řádek do `docs/modely-chybovost.md`; koordinátor podle
+  ní doporučuje model a effort dalšího kroku (nižší model, dokud nedělá zbytečné chyby).
+- Kontrola kroku stojí pár minut a zlomek tokenů celé session; nespouští se opakovaně v jednom kroku.
+
 ## Připomínky přeskáčně, fronta (2026-11-29)
 
 - Uživatel při testování píše připomínky jednu přes druhou z různých částí programu. Koordinátor je sám
