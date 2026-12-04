@@ -1,6 +1,6 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – návrh schodiště a AI (`navrh-schodiste-ai.md`); schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
@@ -266,8 +266,7 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 `kontrola-rozdilu`) a řádek do `docs/modely-chybovost.md`. K vyzkoušení z kol 7–8: `?ukazka=rozdeleni-steny`,
 `zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
 Aplikace je od 2026-12-04 v `apps/web` (dřív `apps/sandbox`).
-**Schodiště:** S4a zabíhavé stupně hotové 2026-12-04 (`?ukazka=schodiste-zabihave`); další **S4b náčrt a skládací
-schodiště** (s ním točité a vřetenové, `docs/STAV-schodiste.md` › Otevřené).
+**Schodiště:** S4a zabíhavé stupně hotové 2026-12-04 (`?ukazka=schodiste-zabihave`); další práce pozastavena (viz Odloženo).
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
@@ -281,6 +280,8 @@ Na počítači z 2026-12-02 stačilo nainstalovat přes winget `Git.Git`, `OpenJ
 **Hotovo 2026-12-01:** schodiště S1 + S2, podlaží, tvary stěn, 2D kresba, typy čar ISO 128, rovina řezu u otvorů,
 strop podkroví, přesah střechy, nástroj ve 3D, ikony (podrobně v Hotovo).
 **Odloženo / pozastaveno:**
+- Schodiště S4b a dál – uživatel nespokojen; nový směr „geometrie rukou, konstrukce promptem“: návrh k rozhodnutí
+  `docs/navrh-schodiste-ai.md` (slovník konstrukce, AI přes registr, etapy AI-0 až AI-4, 5 otázek).
 - Vikýř etapy 2–4 – uživatel studuje skladby (`docs/STAV-vikyr.md`).
 - Okna a dveře v řezu a formulář pravidel kresby – uživatel promýšlí zadání; rozdělaná práce jen v lokální větvi
   `claude/okna-v-rezu-0515ea` na původním počítači (nepushnutá), formulář `docs/formular-okna-dvere*.json`.
