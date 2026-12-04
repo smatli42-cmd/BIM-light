@@ -22,6 +22,11 @@ balkonu.
    - **Po hraně desky** – klik na první a poslední hranu desky (Enter = jen jedna hrana).
 3. Výšku madla nech prázdnou – spočítá se podle normy; vyplň ji jen, když chceš jinou.
 
+**Zábradlí po hraně desky drží své hrany.** Když obrys desky upravíš (přidáš nebo ubereš bod, posuneš hranu,
+desku zrcadlíš), zábradlí zůstane na hranách, kde bylo; bod přidaný uvnitř jeho úseku do trasy patří. Když
+hrana se zábradlím z obrysu zmizí, úsek zábradlí zanikne a program to řekne hláškou (Zpět ho vrátí).
+Vyzkoušej ve scéně [Zábradlí na hraně desky](ukazka:zabradli-hrana-desky).
+
 ## Výška podle ČSN 74 3305
 
 Program spočítá **volnou hloubku** – o kolik je spodek zábradlí nad nejbližší deskou pod volnou stranou (bez

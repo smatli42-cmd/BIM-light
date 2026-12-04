@@ -72,6 +72,26 @@ a zrcadlení fungují jako u ostatních prvků; konce ani zakřivení referenčn
 
 Vyzkoušej ve scéně [Stěna z obrysu](ukazka:stena-obrys).
 
+## Rozdělení stěny a co na ní visí
+
+Nástroj **Rozdělit** (klávesa X) a klik na stěnu ji rozdělí na dvě stěny spojené v uzlu. Stejně pracuje
+**Vybourat úsek stěny** a **Oříznout** uprostřed stěny. Všechno, co na stěně viselo, zůstane na místě a patří
+té části, u které leží:
+
+- **Okna, dveře a elektro prvky** přejdou na svou část i s kótami k jejich hranám.
+- **Kóty** měří dál totéž: kóta k čelu na konci stěny přejde na novou část, kótovací čáry se nepohnou.
+  Délková kóta líce (jedna stěna = jedna délka) zůstane u první části.
+- **Značka typu** zůstane, kde byla; druhou část označíš tlačítkem *Označit všechny stěny*.
+- **Deska s obrysem podle stěn** sleduje obě části (obrys dostane v místě rozdělení bod).
+- **Pozednice** na koruně dělené stěny zůstane celá na místě jako volný trám (vazbu na zeď ztratí).
+- **Stěna ve skupině:** obě části zůstanou ve skupině a rozdělení se přenese do všech propojených skupin.
+
+Když příkaz cestou něco smaže, **řekne to hláškou** – například „Se stěnou zanikl 1 elektro prvek“ po smazání
+stěny se zásuvkou, nebo že přenos změny do propojených skupin smazal kótu či značku, která nebyla součástí
+skupiny. Jedno **Zpět** vrátí vše.
+
+Vyzkoušej ve scéně [Rozdělení stěny](ukazka:rozdeleni-steny).
+
 ## Sloučení dvou stěn a kóty
 
 Dvě stěny stejného typu, které leží v jedné přímce a stýkají se v uzlu, sloučíš do jedné: vyber stěnu,

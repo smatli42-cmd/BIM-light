@@ -43,8 +43,10 @@ pak ukáže hláška **Nevykresleno: 1 prvek**.
 3. Prvek smaž klávesou Delete. U stěny, kterou nejde spočítat, info box místo vlastností ukáže důvod
    a tlačítko **Smazat**.
 
-Kóty zarovnané do jedné řady se rozvrhují společně, proto vadná kóta vynechá celou svou řadu. AI má stejný
-seznam jako dotaz `drawing.skipped`.
+**Kóta s odkazem na prvek, který už neexistuje,** se nekreslí a v seznamu je s důvodem („Stěna … neexistuje“).
+Z řady zarovnaných kót vypadne jen ona, ostatní kóty řady se nakreslí. Taková kóta nic nezamyká a příkaz,
+který by ji měl změřit (nastavit hodnotu, zamknout), se odmítne s hláškou. AI má stejný seznam jako dotaz
+`drawing.skipped`; `dimension.list` u ní vrací `value: null` a důvod v `problem`.
 
 ## Export IFC s vadným prvkem
 
