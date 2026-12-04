@@ -148,6 +148,19 @@ export function hostIdsOf(it: ModelItem): readonly Id[] {
   return [];
 }
 
+/**
+ * Nositelé prvku: prvky, na kterých leží a bez kterých na jiném podlaží nedává smysl (kopie na jiné podlaží
+ * je chce ve výběru, revize 50-1) – stěna otvoru a elektro prvku, desky otvoru, schodiště a deska zábradlí.
+ */
+export function carrierIdsOf(it: ModelItem): readonly Id[] {
+  if (it.kind === 'electro') return it.record.host.kind === 'wall' ? [it.record.host.wallId] : [];
+  if (it.kind === 'railing')
+    return it.record.segments.flatMap((s) =>
+      s.kind === 'stair' ? [s.stairId] : s.kind === 'slab-edge' ? [s.slabId] : [],
+    );
+  return hostIdsOf(it);
+}
+
 /** Druh prvku ke klíči výběru. */
 export const kindOfKey = (key: SelectionKey): ElementKind =>
   ELEMENT_KINDS.find((k) => CROSS_RULES[k].selectionKey === key) as ElementKind;

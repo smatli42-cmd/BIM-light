@@ -1,0 +1,92 @@
+// Kopie na jiném podlaží nesmí zůstat navázaná na prvek původního podlaží (revize 50-1). Které pole je odkaz,
+// ví kontrola celistvosti: zeptáme se jí nad modelem bez prvků ostatních podlaží – každý odkaz kopie na ně
+// je tam „do prázdna“. Odkaz na prvek zkopírovaný zároveň se přepojí na jeho kopii, volitelná vazba (umístění
+// trámu, napojení na střechu, vetknutí schodiště) se zruší, cokoli jiného příkaz odmítne celý.
+import { fail } from '../commands/types.ts';
+import type { Id } from '../ids/index.ts';
+import { checkIntegrity } from '../integrity/check.ts';
+import type { RecordPart } from '../integrity/names.ts';
+import type { Model } from '../model/types.ts';
+import { CROSS_RULES } from '../rules/cross-rules.ts';
+import { allItems, itemStorey, kindName, updateItems, type ModelItem } from '../rules/items.ts';
+import type { CopyMaps } from './types.ts';
+
+/** Vazby, bez kterých prvek obstojí sám (zruší se, když jejich cíl na cílové podlaží nejde). */
+const OPTIONAL = new Set([
+  'place',
+  'startCut',
+  'endCut',
+  'roofAttach',
+  'roofBase',
+  'roofJoin',
+  'joinRoof',
+  'link',
+  'wallId',
+]);
+
+type Rec = Record<string, unknown>;
+
+/** Model bez prvků, které patří jinému podlaží než `storeyId` (prvky řezů a budovy zůstanou). */
+function withoutOtherStoreys(model: Model, storeyId: Id): Model {
+  const away = new Map<RecordPart, Set<Id>>();
+  for (const it of allItems(model)) {
+    const home = itemStorey(model, it);
+    if (home === null || home === storeyId) continue;
+    const part = CROSS_RULES[it.kind].part;
+    away.set(part, (away.get(part) ?? new Set<Id>()).add(it.id));
+  }
+  const kept = [...away].map(([part, ids]) => [
+    part,
+    Object.fromEntries(Object.entries(model[part] as Rec).filter(([id]) => !ids.has(id))),
+  ]);
+  return { ...model, ...Object.fromEntries(kept) };
+}
+
+/** Záznam s hodnotou na cestě `a.b[2].c` (cesty polí z kontroly celistvosti). */
+function setPath(rec: unknown, keys: readonly string[], value: unknown): unknown {
+  const [key, ...rest] = keys;
+  if (key === undefined) return value;
+  if (Array.isArray(rec)) return rec.map((x, i) => (String(i) === key ? setPath(x, rest, value) : x));
+  const r = (rec ?? {}) as Rec;
+  return { ...r, [key]: setPath(r[key], rest, value) };
+}
+
+const keysOf = (field: string): string[] => field.match(/[^.[\]]+/g) ?? [];
+
+function withoutLink(rec: Rec, key: string, field: string): Rec {
+  if (field === key) return { ...rec, [key]: null };
+  const { [key]: _dropped, ...rest } = rec;
+  return rest;
+}
+
+/**
+ * Kopie (`created`) na podlaží `storeyId` bez odkazů na prvky jiných podlaží: přepojené na kopie (`maps`),
+ * volitelné vazby zrušené. Odkaz, který přepojit ani zrušit nejde, příkaz odmítne.
+ */
+export function relinkToStorey(model: Model, created: readonly Id[], maps: CopyMaps, storeyId: Id): Model {
+  const made = new Set(created);
+  const foreign = checkIntegrity(withoutOtherStoreys(model, storeyId), { errorsOnly: true }).filter(
+    (i) => i.kind === 'dangling-ref' && made.has(i.id) && i.target,
+  );
+  if (!foreign.length) return model;
+  const mapOf = new Map<Id, ReadonlyMap<Id, Id>>();
+  for (const map of maps) for (const copy of map.values()) mapOf.set(copy, map);
+  return updateItems(model, new Set(foreign.map((i) => i.id)), (it: ModelItem) => {
+    let rec = it.record as unknown as Rec;
+    const drop = new Set<string>();
+    for (const i of foreign.filter((x) => x.id === it.id)) {
+      const keys = keysOf(i.field);
+      const to = mapOf.get(it.id)?.get(i.target?.id ?? '');
+      if (to) rec = setPath(rec, keys, to) as Rec;
+      else if (OPTIONAL.has(keys[0] ?? '')) drop.add(i.field);
+      else
+        fail(
+          'invalid',
+          `${kindName(it.kind)[0]} je na původním podlaží navázán na prvek, který se nekopíruje ` +
+            `(pole ${i.field}) – vyber ho také.`,
+        );
+    }
+    for (const field of drop) rec = withoutLink(rec, keysOf(field)[0] as string, field);
+    return rec as unknown as ModelItem['record'];
+  });
+}

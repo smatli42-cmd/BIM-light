@@ -11,6 +11,7 @@ import { defineCommand, fail, type CommandContext } from '../types.ts';
 import type { Model } from '../../model/types.ts';
 import { regroupCopies, type GroupCopyMode } from '../../group/regroup.ts';
 import { translation } from '../../group/copy.ts';
+import { copySelectionToStorey, leavesStorey } from '../../transform/storey-copy.ts';
 
 const IDS = { type: 'array', items: S.id } as JsonSchema;
 export const SELECTION_PROPS: Record<string, JsonSchema> = Object.fromEntries(
@@ -48,22 +49,36 @@ export const GROUPS_SCHEMA = S.enumOf(
   'celé vybrané skupiny: linked = Propojená kopie (výchozí, stejný typ), independent = Samostatná (V1-2)',
 );
 
-/** Kopie výběru + nové instance celých vybraných skupin (Propojená / Samostatná). */
+/** Nové skupiny (proti `before`) patří podlaží `storeyId` – kopie skupiny vložená na jiné podlaží. */
+function groupsOn(m: Model, before: Model, storeyId: Id): Model {
+  const groups = Object.fromEntries(
+    Object.values(m.groups).map((g) => [g.id, before.groups[g.id] ? g : { ...g, storeyId }]),
+  );
+  return { ...m, groups };
+}
+
+/**
+ * Kopie výběru + nové instance celých vybraných skupin (Propojená / Samostatná). S `storeyId` jiného
+ * podlaží, než na kterém výběr leží, vzniknou kopie na něm (revize 50-1, transform/storey-copy.ts).
+ */
 export function copyWithGroups(
   model: Model,
-  p: SelectionIds & { groups?: GroupCopyMode },
+  p: SelectionIds & { groups?: GroupCopyMode; storeyId?: Id },
   vs: readonly Vec3[],
   ctx: CommandContext,
 ) {
   const sel = pickSelection(p);
-  const r = copySelection(model, sel, vs, ctx);
+  const away = p.storeyId !== undefined && leavesStorey(model, sel, p.storeyId);
+  const r = away
+    ? copySelectionToStorey(model, sel, vs, p.storeyId as Id, ctx)
+    : copySelection(model, sel, vs, ctx);
   const ids = Object.values(sel).flatMap((x) => [...(x ?? [])]);
   const m = regroupCopies(model, r.model, ids, vs.map(translation), r.maps, p.groups ?? 'linked', ctx);
-  return { model: m, created: r.created as Id[] };
+  return { model: away ? groupsOn(m, r.model, p.storeyId as Id) : m, created: r.created as Id[] };
 }
 
 export const selectionCopy = defineCommand<
-  SelectionIds & { vector?: VectorIn; vectors?: VectorIn[]; groups?: GroupCopyMode }
+  SelectionIds & { vector?: VectorIn; vectors?: VectorIn[]; groups?: GroupCopyMode; storeyId?: Id }
 >({
   name: 'selection.copy',
   label: 'Kopírovat výběr',
@@ -71,7 +86,11 @@ export const selectionCopy = defineCommand<
     'Zkopíruje vybrané prvky: vector = jedna kopie, vectors = kopie pro každý vektor (vícenásobná kopie: ' +
     'každý vektor od originálu). Kopie stěn se v cíli napojí na volné konce, otvor najde stěnu pod sebou, ' +
     'trám přepojí zakončení k prvku ve stejné poloze (jinak kolmý řez); kóta se kopíruje jen s prvky, které ' +
-    'kótuje. Řez se nekopíruje. Celé vybrané skupiny se zkopírují jako nové instance (groups). Vrací id kopií. ' +
+    'kótuje. Řez se nekopíruje. Celé vybrané skupiny se zkopírují jako nové instance (groups). ' +
+    'storeyId = cílové podlaží (vložení ze schránky v jiném pohledu): kopie vzniknou na něm, výšky zůstanou ' +
+    'vůči podlaží stejné (vršek k desce mimo výběr nebo k podlaží, které nad cílem není, se změní na pevnou ' +
+    'výšku) a vektor smí být nulový (stejné místo v půdorysu); otvor, elektro prvek na stěně a zábradlí na ' +
+    'schodišti nebo hraně desky jdou jen se svým hostitelem, jinak se příkaz odmítne celý. Vrací id kopií. ' +
     SELECTION_HELP,
   group: 'Úpravy',
   icon: 'copy',
@@ -82,6 +101,7 @@ export const selectionCopy = defineCommand<
       vector: VECTOR3_SCHEMA,
       vectors: { type: 'array', items: VECTOR3_SCHEMA, minItems: 1 },
       groups: GROUPS_SCHEMA,
+      storeyId: S.id,
     },
     [],
   ),

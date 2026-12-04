@@ -74,7 +74,7 @@ export function connectionsWithin(model: Model, ids: readonly Id[]): SpecConnect
 }
 
 /** Volné konce nových stěn se napojí na volný konec jiné stěny (roh) nebo na její líc (T); stěny, které nová protíná, křížem. */
-function autoConnect(model: Model, newIds: readonly Id[], newId: IdGenerator): Model {
+export function autoConnect(model: Model, newIds: readonly Id[], newId: IdGenerator): Model {
   let m = model;
   for (const id of newIds)
     for (const end of ['start', 'end'] as const) {
