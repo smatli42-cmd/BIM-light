@@ -88,6 +88,38 @@ Soubor není v repu (reálná zakázka); zde jen obecné zvyklosti, které z ně
 **Důsledek pro návrh:** výkres skříně není nový druh výkresu, ale **list se třemi výřezy existujících pohledů**
 (půdorys, pohled, řez) + automatické kóty skříně + legenda podle rolí dílců. To zmenšuje etapu N2.
 
+## 3b. Druhý vzor – složitější sestava (šatna v podkroví, 2026-12-04)
+
+Jeden list, dva atypy (A12 šatní skříně, A14 botník) v šatně pod šikminou; měřítko **1:25**, formát 2× A4,
+razítko (stupeň, výkres, měřítko, formát, datum, číslo výkresu).
+
+| Co je nového proti prvnímu vzoru | Pro BIM-light |
+|---|---|
+| **Sestava** několika skříní do L a podél stěn; v půdorysu velké označení atypu (A12, A14) a **značky pohledů 01–04** (trojúhelník s číslem) | Sestava = skupina skříní s jedním označením atypu; značky pohledů = existující značky pohledu / řezu. Více atypů na jednom listu. |
+| **Šikmina**: skříně i dílce seříznuté rovinou střechy, šikmé čelo a strop | Ořez dílců rovinou střechy patří **už do N1 / N2** (podkroví je u uživatele běžné), ne až do N3. |
+| **Popisky rolí přímo na dílcích** („záda bílá“, „dřevodekor“, „nast. police – dřevodekor“, „fixní police“, „zaslepeno“) | Popiska dílce = role + materiál (značka / popiska prvku, základ 28), svisle i vodorovně podle tvaru dílce. |
+| **Vybavení** jako 2D značky: šatní tyč, ramínka, boty, zrcadlo (šrafa //), mřížková dvířka (síťová šrafa), zásuvka | Šatní tyč = dílec (role „tyč“, kov); ramínka a boty = 2D značky z knihovny (jen ve výkresu); zrcadlo a mřížka = povrchová šrafa materiálu dílce v pohledu. |
+| Otevřené police bez dvířek, kombinace dvířek a otevřených polí v jedné skříni | Dílec „dvířka“ je volitelný u každého pole. |
+| Kóty černé, řetězové; výškové kóty polic a tyčí, celkové rozměry; skryté police čárkovaně | Shodné s 3a (barva kót je věc stylu). |
+
+## 3c. Označení dílců pro 3ds Max a AI (přiřazení materiálů)
+
+Cíl uživatele: AI připojená ke 3ds Max (přes MCP) má sama přiřadit materiály, ne ručně. K tomu musí každý
+exportovaný objekt nést, **čím je** a **z čeho je**, a to tak, aby to přežilo jakýkoli formát.
+
+| Nositel | Obsah (příklad) | Proč |
+|---|---|---|
+| **Jméno objektu** | `A12-skrin2-dvirka-03` (atyp – skříň – role – pořadí) | Jméno uzlu přežije glTF, USD, FBX i OBJ; AI v Maxu ho čte vždy. Stabilní mezi exporty (rozhodnutí 14). |
+| **Jméno materiálu** | `LTD18-dub-dekor`, `LTD18-bila`, `zrcadlo`, `kov-cerny` (kód materiálu z knihovny BIM-light) | Max při importu založí materiál s tímto jménem → AI nahradí každý materiál stejného jména materiálem z uživatelovy knihovny (V-Ray / Corona) podle **převodní tabulky** „materiál BIM → materiál Max“. Jedna tabulka = celý model, i stěny a podlahy. |
+| **Vrstva / skupina** | vrstva `nabytek`, skupina `A12` | Výběr a skrytí v Maxu. |
+| **Vlastnosti objektu** (glTF `extras`, USD atributy, v Maxu „User Defined Properties“) | `role=dvirka; material=LTD18-dub-dekor; dekor=dub; hrana=dub; guid=…` | Bonus pro AI a pro opakovaný export; **zda je importér Maxu zachová, je neověřené** – proto hlavní informace nese jméno objektu a materiálu. |
+| **Směr dekoru** | mapovací souřadnice (UV) dílce natočené ve směru léta | Dřevodekor pak leží správně bez ručního natáčení mapy. |
+
+Postup pro AI v Maxu (návrh): projít materiály scény → pro každé jméno najít řádek převodní tabulky →
+přiřadit materiál z knihovny Maxu; neznámé jméno nahlásit. Převodní tabulka může být přímo v BIM-light
+(u materiálu pole „materiál pro vizualizaci“) a exportovat se s modelem. Ověřit na zkušebním exportu
+(glTF i USD) v uživatelově verzi Maxu, než se tvar ustálí.
+
 ## 4. Návrh etap (varianta A)
 
 Každá etapa: příkaz z registru + dotaz `queries/` + krok ve scénáři AI, scéna v `samples/scenes.ts`,
@@ -95,23 +127,26 @@ nápověda, grafika jen přes funkci grafiky (základy 6, 11, 15).
 
 | Etapa | Obsah | Výsledek |
 |---|---|---|
-| **N1 – skříň z dílců** (nejmenší použitelná) | Druh „skříň“ (umístění, natočení, podlaží, lokální souřadnice, označení atypu a název). Dílec = obdélníková deska (**role** – korpus, záda, dvířka, sokl, dolištování, police fixní / nastavitelná; materiál, dekor, hrana podle role; tloušťka, poloha, natočení: svislý podélný / svislý příčný / vodorovný). Pomůcka **korpus** (šířka × výška × hloubka → boky, dno, strop, záda, sokl, police), pak volné přidání, přesun, změna rozměru a smazání dílce (úchopy jako u ostatních prvků, kóty při výběru). Dvířka jako dílec s otevíráním (značka v pohledu). Půdorys ve 3 podrobnostech, 3D, seznam prvků (pozice, název, materiál, rozměry, počet). | Skříň v BIM a ve 3D; pokryje i nepravidelnou konstrukci přidáním dílců. |
+| **N1 – skříň z dílců** (nejmenší použitelná) | Druh „skříň“ (umístění, natočení, podlaží, lokální souřadnice, označení atypu a název). Dílec = obdélníková deska (**role** – korpus, záda, dvířka, sokl, dolištování, police fixní / nastavitelná; materiál, dekor, hrana podle role; tloušťka, poloha, natočení: svislý podélný / svislý příčný / vodorovný). Pomůcka **korpus** (šířka × výška × hloubka → boky, dno, strop, záda, sokl, police), pak volné přidání, přesun, změna rozměru a smazání dílce (úchopy jako u ostatních prvků, kóty při výběru). Dvířka jako dílec s otevíráním (značka v pohledu). **Ořez skříně a dílců rovinou střechy (šikmina, vzor 3b).** Půdorys ve 3 podrobnostech **se značkou otevírání dvířek** (oblouk jako u dveří, tenká čára; ve stylu vypínatelná), 3D, seznam prvků (pozice, název, materiál, rozměry, počet). | Skříň v BIM a ve 3D; pokryje i nepravidelnou konstrukci přidáním dílců. |
 | N2 – výkres skříně (podle vzoru, kap. 3a) | List atypu: výřez půdorysu se značkami pohledu a řezu, pohled na čelo a svislý řez – výřezy pohledů modelu s okolím. **Kóty automaticky** (řetěz po dílcích, spáry, sokl, celkové, poloha úchytek, kóta s textem „1/2“), skryté police čárkovaně, popisky fixní / nastavitelná police, úhlopříčky otevírání, úchytky, silueta člověka, legenda po rolích dílců, text poznámek. | Náhrada výkresu z AutoCADu. |
-| N3 – tvar a vazby | Dílec z obrysu (zkosení, šikmina, výřez, oblouk), ořez rovinou střechy; zámek ručních úprav vůči pomůckám (základ 16); pomůcky police / dělení / čela (mřížka polí), zásuvka jako čelo; napojení dílců (bok přes dno / dno mezi boky), aby změna rozměru posunula navazující dílce. | Složité vestavby, změny bez překreslování. |
-| N4 – sestavy a výstupy | Kuchyňská linka a vestavba: více skříní, pracovní deska, lišty, napojení na stěnu; export glTF / USD (rozhodnutí 14, společné s celým modelem) a IFC `IfcFurniture` s dílci. | Kuchyně, vizualizace v 3ds Max, výměna IFC. |
+| N3 – tvar a vazby | Dílec z obrysu (zkosení, výřez, oblouk); zámek ručních úprav vůči pomůckám (základ 16); pomůcky police / dělení / čela (mřížka polí), zásuvka jako čelo; napojení dílců (bok přes dno / dno mezi boky), aby změna rozměru posunula navazující dílce. | Složité vestavby, změny bez překreslování. |
+| N4 – sestavy a výstupy | Kuchyňská linka a vestavba: více skříní, pracovní deska, lišty, napojení na stěnu; export glTF / USD (rozhodnutí 14, společné s celým modelem) **s označením dílců podle 3c** a převodní tabulkou materiálů pro AI v 3ds Max a IFC `IfcFurniture` s dílci. | Kuchyně, vizualizace v 3ds Max, výměna IFC. |
 
-## 5. Otázky pro uživatele
+## 5. Odpovědi uživatele (2026-12-04)
 
-1. ~~Vzor výkresu~~ – dodán 2026-12-04 (jednoduchá skříň, rozbor v kap. 3a). Doplňující: v jakém měřítku
-   list tiskneš, a máš i vzor **složitější** skříně?
-2. **Typická „složitá“ konstrukce**: co nejčastěji nejde jednoduchým dělením – šikmina, nepravidelný půdorys
-   (kout, zkosení), přesahující desky, otevřené police, rámová dvířka, oblouk? (Určí pořadí v N1 a N3.)
-3. **Vizualizace**: v čem ji děláš (3ds Max?) – podle toho glTF, nebo USD jako první.
-4. **Půdorysná značka**: stačí obrys skříně s čely (jak kreslí Revit), nebo chceš i značku otevírání dvířek?
+| Otázka | Odpověď | Promítnuto |
+|---|---|---|
+| Vzor výkresu | dva vzory (jednoduchá skříň, šatna v podkroví) | kap. 3a, 3b |
+| Měřítko | **1:25** | výchozí měřítko listu atypu |
+| Složitější konstrukce | ano – šikmina, sestavy do L, kombinace polí, vybavení | 3b; ořez šikminou do N1 |
+| Vizualizace | **3ds Max**, AI napojená přes MCP má přiřadit materiály | 3c |
+| Značka otevírání | **ano, i v půdorysu** | N1 (Rozhodl Code: oblouk jako u dveří, tenkou čarou, vypínatelný ve stylu – vzor dveří v Revitu / Archicadu) |
+
+Otevřené (nebrání rozhodnutí): u posuvných dvířek šipka místo oblouku; zda se zásuvka v půdorysu značí.
 
 ## 6. Co se nepodařilo ověřit
 
-- Měřítko výkresu skříně (na vzoru neuvedeno) – otázka 1.
+- Zda importér glTF / USD v 3ds Max zachová vlastnosti objektu (`extras`, atributy) – ověřit zkušebním exportem.
 - Formáty Cabinet Vision a Optimiku; zda imos IFC nese 2D značku (pro variantu A nepodstatné).
 
 ## Zdroje
