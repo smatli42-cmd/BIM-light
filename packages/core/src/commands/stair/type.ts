@@ -207,7 +207,8 @@ export const stairRulesUpdate = defineCommand<RuleFields>({
       ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)),
     };
     const bad = rulesError(next);
-    if (bad) fail('invalid-params', bad);
+    // Odmítne jen nový rozpor; sada, která už rozpor měla (import), jde dál upravovat.
+    if (bad && bad !== rulesError(r)) fail('invalid-params', bad);
     return { model: { ...model, stairRules: { ...model.stairRules, [r.id]: next } } };
   },
 });

@@ -52,7 +52,8 @@ export const stairUpdate = defineCommand<UpdateParams>({
       typeId: p.typeId ?? old.typeId,
       lineAt: p.lineAt ?? old.lineAt,
       width: p.width ?? old.width,
-      corners: cornersFor(points, p.corners, p.points ? [] : old.corners),
+      // Zalomení zůstanou při posunu bodů (úchop); jiný počet bodů = nové lomy s podestou.
+      corners: cornersFor(points, p.corners, points.length === old.points.length ? old.corners : []),
       winderMethod: p.winderMethod ?? old.winderMethod,
       landingDepth: p.landingDepth ?? old.landingDepth,
       height: heightFrom(storeyId, p, old.height),
