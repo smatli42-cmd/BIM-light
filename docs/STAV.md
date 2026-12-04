@@ -244,13 +244,11 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-**Hotovo 2026-12-04:** systém průběžné kontroly – kontrola rozdílu na konci kroku (`docs/kontrola-kroku.md`,
-pomocník `kontrola-rozdilu`), fronta nálezů (`docs/fronta-nalezu.md`, revize uzavřená), tabulka chybovosti
-modelů (`docs/modely-chybovost.md`). **Chybí** soubor pomocníka `.claude/agents/kontrola-rozdilu.md` – vedlejší
-session do `.claude/` zapisovat nesmí, vloží ho hlavní session (text předán koordinátorovi). Kola 7–8 k vyzkoušení: `?ukazka=rozdeleni-steny`, `zabradli-hrana-desky`,
-`schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
-**Další: kolo 9** (poslední opravné kolo) – 01-3, 02-2, 02-3, 03-3, 35-1. Ostatní nálezy jen s běžnou prací
-v oblasti podle fronty.
+**Opravná kola revize jsou ukončená** (kola 1–9, poslední 2026-12-04: ukládání, migrace a styly –
+`docs/STAV-ukladani-migrace.md`). Další práce podle etap; nálezy se berou průběžně z `docs/fronta-nalezu.md`
+(oblast kroku, malé s sebou). Na konci každého kroku kontrola rozdílu (`docs/kontrola-kroku.md`, pomocník
+`kontrola-rozdilu`) a řádek do `docs/modely-chybovost.md`. K vyzkoušení z kol 7–8: `?ukazka=rozdeleni-steny`,
+`zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.

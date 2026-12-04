@@ -3,7 +3,7 @@
 Neopravené nálezy z revize kódu (`docs/revize/`, uzavřená 2026-12-04) a chyby či rizika z otevřených bodů
 stavových dokumentů kol 1–8. Nové nálezy sem zapisuje kontrola rozdílu na konci kroku (`docs/kontrola-kroku.md`).
 
-Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vyřazeno), 5 v kole 9 a 164 ve frontě
+Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vyřazeno), 5 v kole 9 a 164 ve frontě (kolo 9 vzalo navíc 35-2, 02-6 a většinu 03-1)
 (27 střední, 137 nízký, žádný vysoký); k tomu 24 bodů ze stavových dokumentů kol (1 střední, 23 nízký). Zkušební kontrola rozdílu kola 8 přidala 6 nálezů `R1204-*`.
 
 ## Pravidla
@@ -27,14 +27,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 - Opravný příkaz na sirotky („Vyčistit sirotky“) – `STAV-celistvost.md`, Otevřené.
 - Pozednice na dělené stěně (Rozhodl Code 13) – `STAV-chyby-prikazu.md`; zbytky v IFC po vynechaném prvku
   (rozhodnutí 6) – `STAV-odolnost-kresby.md`; samotné okno vložené na jiné podlaží – `STAV-schranka-koty.md`.
-
-## Kolo 9 – naplánováno
-
-Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/01-prikazy-jadro-model.md),
-[02](revize/02-ukladani-platforma.md), [03](revize/03-migrace-po-prvcich.md), [35](revize/35-styly.md)
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
 
 ## Příkazy, Zpět a model
 
@@ -62,7 +54,7 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 |---|---|---|---|
 | 02-4 | střední | C | `listVersions` načte při každém průběžném uložení všechny verze i s celým textem (`platform/archive-idb.ts`). |
 | 03-1 (zbytek) | nízký | D | Vzory starých verzí (`persistence/vzory/`, kolo 9) jsou jen místnost ze 4 stěn ve verzích 1, 13, 16, 34, 37, 62; chybí bohatá ukázka (`dum`, desky, střechy, elektro) a vzor při každé změně schématu (`tools/vzory/make-sample.mjs`). |
-| 03-2 | střední | B | Migrace projektu 30 → 35 mění nastavení zobrazení, ale číslo verze balíčku zobrazení nezvedají (`persistence/migrations.ts`, `style/package.ts`). |
+| 03-2 | střední | B | Migrace projektu 30 → 35 mění nastavení zobrazení, ale číslo verze balíčku zobrazení nezvedají (`persistence/migrations.ts`, `style/package.ts`). Ztrátu dat při „nahradit“ opravilo kolo 9 (35-1); zbývá: kombinace vrstev ze starého balíčku nemají stavy vrstev Elektro – po importu jsou elektro vrstvy ve Studii vidět. |
 | 02-7 | nízký | B | Záznamy projektů a odkazy na soubory z IndexedDB se čtou přetypováním bez kontroly tvaru (základ 35a) (`platform/archive-idb.ts`). |
 | 02-8 | nízký | A | Spojení s IndexedDB se drží napořád; když ho prohlížeč zavře, další zápisy selžou (`platform/idb.ts`). *(podezření)* |
 | 02-9 | nízký | A | `deleteByIndex` nemá `onabort` a `removeProject` jsou tři transakce – při chybě zůstane půl smazaný projekt (`platform/idb.ts`). |
