@@ -24,6 +24,15 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 - Před každým krokem ověřit zadání (`docs/`, `STAV.md`) proti kódu. Chybějící věci nahlásit, drobné
   rozpory rozumně opravit a zapsat do `STAV-rozhodnuti.md` (Rozhodl Code k potvrzení). V závěru říct, co se odchýlilo.
 
+## Nejdřív průzkum praxe, pak kód (2026-11-30, zdůrazněno 2026-12-04)
+
+- Před každou funkcí nejdřív zjistit, jak věc vypadá a funguje **v praxi**, ne jen co říká norma: co architekt
+  opravdu nastavuje a v jakém pořadí, katalogy a konfigurátory výrobců, ovládání v Revitu, Archicadu
+  a oborových programech (i jejich slabiny), návody praktiků, skutečné výkresy a realizace. Norma je mez.
+- Výstup průzkumu (proměnné, typické postupy, vzhled se zdrojem) dostane uživatel k odsouhlasení dřív, než se
+  programuje. Když má uživatel vzor, porovnat s ním. Do zadání vedlejších sessions to psát výslovně.
+- Důvod: kóty oken „podle ČSN“ (2026-11-30) a schodiště S1–S5a (2026-12-04) odpovídala normě, ale ne praxi.
+
 ## Rozhraní podle Ardit Designeru (2026-11-25)
 
 - Ovládání vychází z principu Ardit Designeru (`docs/koncepce-rozhrani.md`), ne z kopie: vlastní ikony,
