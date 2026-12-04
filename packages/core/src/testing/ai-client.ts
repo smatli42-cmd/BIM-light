@@ -11,6 +11,14 @@ export interface AiCallError {
   readonly message: string;
 }
 
+/** Odpověď nástroje; `notes` = upozornění příkazu (co cestou zaniklo), jen když nějaké je. */
+export interface AiRaw {
+  ok: boolean;
+  result?: unknown;
+  notes?: string[];
+  error?: AiCallError;
+}
+
 export function aiClient() {
   const registry = createCoreRegistry();
   const newId = sequentialIds();
@@ -20,13 +28,16 @@ export function aiClient() {
     readOnly: boolean;
   }[];
   /** Zavolá nástroj; argumenty i výsledek projdou přes text JSON. */
-  function raw(name: string, args: unknown): { ok: boolean; result?: unknown; error?: AiCallError } {
+  function raw(name: string, args: unknown): AiRaw {
     const tool = tools.find((t) => t.name === name);
     if (!tool) return { ok: false, error: { code: 'unknown-tool', message: `Nástroj ${name} neexistuje` } };
     const params: unknown = JSON.parse(JSON.stringify(args));
     const r = tool.readOnly ? editor.query(name, params) : editor.execute(name, params);
-    const out = r.ok ? { ok: true, result: 'data' in r ? r.data : r.created } : { ok: false, error: r.error };
-    return JSON.parse(JSON.stringify(out)) as { ok: boolean; result?: unknown; error?: AiCallError };
+    const notes = r.ok && 'notes' in r ? r.notes : undefined;
+    const out = r.ok
+      ? { ok: true, result: 'data' in r ? r.data : r.created, ...(notes && { notes }) }
+      : { ok: false, error: r.error };
+    return JSON.parse(JSON.stringify(out)) as AiRaw;
   }
   /** Zavolá nástroj a při chybě test shodí s čitelnou zprávou. */
   function call<T = unknown>(name: string, args: unknown = {}): T {

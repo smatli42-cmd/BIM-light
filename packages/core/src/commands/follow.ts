@@ -14,8 +14,11 @@ import { followStairs } from '../stair/follow.ts';
 import { followElevations } from './section/auto.ts';
 import type { CommandContext } from './types.ts';
 
-/** Model po příkazu se všemi navázanými přepočty; `b` = model před příkazem. */
-export function followAll(b: Model, after: Model, ctx: CommandContext): Model {
+/**
+ * Model po příkazu se všemi navázanými přepočty; `b` = model před příkazem. Do `notes` přepočty zapíší
+ * upozornění, co cestou zaniklo (nikdy potichu – revize 39-1, 08-2).
+ */
+export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: string[]): Model {
   const id = ctx.newId;
   const m = followRoofFrames(
     b,
@@ -27,6 +30,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext): Model {
           b,
           followOpenings(b, followRailings(b, followStairs(b, followDormers(b, after, id), id))),
         ),
+        notes,
       ),
     ),
     id,

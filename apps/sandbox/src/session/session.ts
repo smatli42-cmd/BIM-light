@@ -190,7 +190,11 @@ export class Session {
       this.toast(r.error.message, 'bad', unlock);
       this.flashDims = ids;
       this.changed();
-    } else this.flashDims = [];
+    } else {
+      this.flashDims = [];
+      // Upozornění navázaných přepočtů (co příkaz cestou smazal – revize 39-1): nikdy potichu.
+      r.notes?.forEach((n) => this.toast(n));
+    }
     return r;
   }
 

@@ -17,7 +17,12 @@ export type QueryResult =
   { readonly ok: true; readonly data: unknown } | { readonly ok: false; readonly error: CommandError };
 
 export type ExecuteResult =
-  | { readonly ok: true; readonly created: readonly string[] }
+  | {
+      readonly ok: true;
+      readonly created: readonly string[];
+      /** Upozornění navázaných přepočtů: co příkaz cestou smazal (elektro se stěnou…). Jen když nějaké je. */
+      readonly notes?: readonly string[];
+    }
   | { readonly ok: false; readonly error: CommandError };
 
 /** Kolik posledních náhledů (model × příkaz × parametry) si editor drží (revize 51-1). */
@@ -89,7 +94,8 @@ export class Editor {
       if (e instanceof CommandFailure) return { ok: false, error: { code: e.code, message: e.message } };
       throw e;
     }
-    const model = this.follow(result.model);
+    const notes: string[] = [];
+    const model = this.follow(result.model, notes);
     const violations = lockViolations(model);
     const first = violations[0];
     if (first) {
@@ -104,7 +110,7 @@ export class Editor {
     const shape = wallShapeViolation(this.current, model);
     if (shape) return { ok: false, error: { code: 'invalid', message: shape } };
     this.commit(def.label, model);
-    return { ok: true, created: result.created ?? [] };
+    return { ok: true, created: result.created ?? [], ...(notes.length ? { notes } : {}) };
   }
 
   /**
@@ -132,8 +138,8 @@ export class Editor {
   }
 
   /** Navázané přepočty po příkazu (commands/follow.ts). */
-  private follow(after: Model): Model {
-    return followAll(this.current, after, { newId: this.options.newId, variant: this.variant });
+  private follow(after: Model, notes?: string[]): Model {
+    return followAll(this.current, after, { newId: this.options.newId, variant: this.variant }, notes);
   }
 
   /** Spustí dotaz (jen čtení, bez Undo) podle jména s parametry v JSON. */

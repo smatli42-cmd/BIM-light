@@ -1,7 +1,7 @@
 // Elektro prvek jde se svou stěnou (koncepce 3, základ 4), stejně jako otvor (opening/follow.ts):
 // po každém příkazu se poloha po stěně přepočítá podle změny referenční čáry hostitele. Když hostitel
-// zmizí a na jeho místě vznikla nová stěna (rozdělení, sloučení), prvek se do ní přenese; jinak zaniká
-// se stěnou (průřezová pravidla: stěna → onDelete 'electro').
+// zmizí nebo se zkrátí a pod prvkem stojí jiná stěna (nová i dřívější – revize 39-1), prvek se do ní
+// přenese; jinak zaniká se stěnou (průřezová pravidla: stěna → onDelete 'electro') a příkaz to ohlásí.
 import { dist, dot, nearestOnPath, pathLength, sub, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { lengthAt, stationAt } from '../opening/along.ts';
@@ -35,21 +35,50 @@ export function hostOnWall(m: Model, el: ElectroElement, w: Wall, p: Vec2): Elec
   return { ...el, storeyId: w.storeyId, host: { kind: 'wall', wallId: w.id, offset, side } };
 }
 
-/** Nová stěna, na jejíž referenční čáře (do tloušťky) leží bod. */
-function newHostAt(before: Model, after: Model, el: ElectroElement, p: Vec2): Wall | undefined {
-  let best: { w: Wall; d: number } | undefined;
+/** Leží bod v těle stěny (mezi líci a konci, s tolerancí 1 mm)? */
+function inBody(m: Model, w: Wall, p: Vec2): boolean {
+  const s = lengthAt(w.path, p);
+  if (s < -1 || s > pathLength(w.path) + 1) return false;
+  const st = stationAt(w.path, s);
+  const o = dot(sub(p, st.point), st.normal);
+  const f = wallSection(m, w, undefined, fracAt(w, s)).faces;
+  return o >= Math.min(f.ref, f.opp) - 1 && o <= Math.max(f.ref, f.opp) + 1;
+}
+
+/**
+ * Náhradní hostitel pod bodem prvku (revize 39-1): stěna vzniklá tímto příkazem, na jejíž referenční čáře
+ * (do tloušťky) bod leží, má přednost; jinak stěna, která už stála a bod leží v jejím těle. `skip` = dosavadní
+ * hostitel (zkrácená stěna).
+ */
+function hostAt(before: Model, after: Model, el: ElectroElement, p: Vec2, skip?: string): Wall | undefined {
+  let best: { w: Wall; d: number; fresh: boolean } | undefined;
   for (const w of allWalls(after)) {
-    if (before.elements[w.id] || w.storeyId !== el.storeyId) continue;
+    if (w.id === skip || w.storeyId !== el.storeyId || w.outline) continue;
+    const fresh = !before.elements[w.id];
     const d = nearestOnPath(w.path, p).distance;
-    if (d <= wallSection(after, w).thickness + 1 && (!best || d < best.d)) best = { w, d };
+    const hit = fresh ? d <= wallSection(after, w).thickness + 1 : inBody(after, w, p);
+    if (!hit || (best && (best.fresh ? !fresh || d >= best.d : !fresh && d >= best.d))) continue;
+    best = { w, d, fresh };
   }
   return best?.w;
 }
 
-/** Přepočítá elektro prvky po příkazu (poloha po stěně, nový hostitel, zánik se stěnou). */
-export function followElectro(before: Model, after: Model): Model {
+/** Hláška o prvcích, které zanikly se stěnou (česká čísla: 1 prvek, 2–4 prvky, 5 prvků). */
+export function lostElectroNote(n: number): string {
+  if (n === 1) return 'Se stěnou zanikl 1 elektro prvek (Zpět ho vrátí).';
+  const few = n >= 2 && n <= 4;
+  return `Se stěnou ${few ? 'zanikly' : 'zaniklo'} ${n} elektro ${few ? 'prvky' : 'prvků'} (Zpět je vrátí).`;
+}
+
+/**
+ * Přepočítá elektro prvky po příkazu: poloha po stěně, nový hostitel, zánik se stěnou. Prvek, pod kterým po
+ * zániku nebo zkrácení hostitele žádná stěna nezbyla, zanikne (průřezová pravidla: stěna → elektro) a počet
+ * se zapíše do `notes` (upozornění příkazu) – nikdy potichu.
+ */
+export function followElectro(before: Model, after: Model, notes?: string[]): Model {
   const els = after.electroElements;
   if (!els || !Object.keys(els).length) return after;
+  const cascade = rulesFor('wall').onDelete.includes('electro');
   const next: Record<string, ElectroElement> = { ...els };
   const gone = new Set<string>();
   let changed = false;
@@ -61,21 +90,24 @@ export function followElectro(before: Model, after: Model): Model {
     const prev = before.electroElements?.[el.id];
     if (a && b && a.path !== b.path && prev?.host.kind === 'wall' && prev.host.wallId === h.wallId) {
       const offset = followOffset(h.offset, b.path, a.path);
-      // Rozdělení stěny: prvek za bodem rozdělení přejde na novou část.
-      const p = (offset < -1 || offset > pathLength(a.path) + 1) && electroFrame(before, el)?.origin;
-      const w = p && newHostAt(before, after, el, p);
+      // Prvek za koncem stěny (rozdělení, zkrácení, oříznutí): přejde na stěnu, která pod ním stojí.
+      const out = offset < -1 || offset > pathLength(a.path) + 1;
+      const p = out && electroFrame(before, el)?.origin;
+      const w = p && hostAt(before, after, el, p, a.id);
       if (w && p) next[el.id] = hostOnWall(after, el, w, p);
+      else if (out && cascade) gone.add(el.id);
       else if (Math.abs(offset - h.offset) > 1e-9) next[el.id] = { ...el, host: { ...h, offset } };
-      changed ||= next[el.id] !== el;
+      changed ||= next[el.id] !== el || gone.has(el.id);
     } else if (!a) {
       const p = b && electroFrame(before, el)?.origin;
-      const w = p && newHostAt(before, after, el, p);
+      const w = p && hostAt(before, after, el, p);
       if (w && p) next[el.id] = hostOnWall(after, el, w, p);
-      else if (rulesFor('wall').onDelete.includes('electro')) gone.add(el.id);
+      else if (cascade) gone.add(el.id);
       changed = true;
     }
   }
   if (!changed) return after;
+  if (gone.size) notes?.push(lostElectroNote(gone.size));
   const kept = Object.entries(next).filter(([id]) => !gone.has(id));
   return { ...after, electroElements: Object.fromEntries(kept) };
 }
