@@ -17,7 +17,7 @@ ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z po
    vpravo), *V zalomení*, šířku ramene, výšku (prázdné = do podlaží nad) a typ.
 3. Metoda **Výstupní čárou**: klik nástup, kliky lomy – jakmile se všechny stupně do čáry vejdou, schodiště se
    vytvoří samo (Enter / dvojklik dřív). Tracker ukazuje stupně a kolik čáry ještě chybí.
-4. Metoda **Předvolba tvaru** (rovné, s mezipodestou, do L, U): klik nástup, druhý klik směr výstupu.
+4. Metoda **Předvolba tvaru** (rovné, s mezipodestou, do L, U – s podestou i se zabíhavými stupni): klik nástup, druhý klik směr výstupu.
 5. *Správce typů…* otevře Editor typů › Schodiště (konstrukce, zobrazení v půdorysu, ramena a stupně).
 
 ## Výpočet stupňů
@@ -70,12 +70,26 @@ schodnicemi stojí za vnějším lícem schodnice a kotví se od její horní hr
 - **rovné jednoramenné**, **rovné s mezipodestou**, **do L s podestou**, **dvouramenné lomené s podestou (U)**
   se zrcadlem mezi rameny; dvouramenné má při lichém počtu stupňů první rameno o stupeň delší;
 - zadaná čára může ležet v **ose** ramene, nebo na **levém / pravém** okraji (ve směru výstupu);
-- v zalomení je **podesta** (čtverec šířky ramene); zabíhavé stupně, točité a vřetenové schodiště přijdou v S4.
+- v zalomení je **podesta** (čtverec šířky ramene), nebo **zabíhavé stupně**; u schodiště s více lomy jde
+  v info boxu (*Lom 1*, *Lom 2*…) zvolit každý lom zvlášť; předvolby **do L** a **do U se zabíhavými stupni**;
+- točité (po oblouku) a vřetenové schodiště přijdou později.
+
+## Zabíhavé stupně
+
+Ramena spojená zabíhavými lomy jsou **jedno rameno**: stupně se počítají po **výstupní čáře**, která v lomu
+jde po oblouku kolem vnitřního rohu. Podle ČSN 73 4130 leží u zakřiveného ramene 300 mm od vnějšího okraje
+(šířka do 900), 400 mm (do 1200), ve třetině šířky (do 1800), u širších v ose. Na výstupní čáře mají všechny
+stupně stejnou šířku *b*; u vnitřního okraje se kosé stupně zužují. **Vyrovnání stupňů** rozhodne jak:
+*metoda úměrnosti* (zúžení roste k lomu) nebo *metoda rozvinutí* (rovnoměrně po vnitřním okraji). Pásmo kosých
+stupňů se rozšiřuje, dokud nejužší stupeň u vnitřního okraje nemá aspoň 130 mm (nebo b/2). Kontrola ČSN
+ukáže **nejužší zabíhavý stupeň**; když se kosé stupně do lomu nevejdou, schodiště napíše, ať prodloužíš ramena
+nebo dáš podestu. Zábradlí sleduje okraj a stoupá s kosými stupni. Ukázka:
+[zabíhavé stupně](ukazka:schodiste-zabihave).
 
 ## Kontrola ČSN 73 4130
 
 U každého schodiště se počítají kontroly (stejné jako sekce *Kontrola ČSN 73 4130* v info boxu): krok
-**2h + b**, výška a šířka stupně, **sklon**, počet stupňů v rameni, šířka ramene, hloubka mezipodesty
+**2h + b**, výška a šířka stupně, **sklon**, počet stupňů v rameni, šířka ramene, hloubka mezipodesty, nejužší zabíhavý stupeň
 a **podchodná výška** (1500 + 750 / cos α, svisle nad hranou stupně ke spodnímu líci stropu). Kontrola
 **upozorní, nebrání** – u rekonstrukcí a půdních vestaveb se norma použije přiměřeně. Meze jsou v **sadě
 pravidel** (rodinný dům a byt, bytový dům, vedlejší a do podkroví); hodnoty jsou zatím z učebnic a čekají
