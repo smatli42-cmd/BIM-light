@@ -72,6 +72,7 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
     lineAt: p.lineAt ?? 'center',
     width,
     corners: cornersFor(p.points, p.corners),
+    winderMethod: p.winderMethod ?? 'proportional',
     landingDepth: p.landingDepth ?? width,
     height: heightFrom(p.storeyId, p),
     railings: p.railings ?? 'none',
@@ -88,8 +89,8 @@ export const stairCreate = defineCommand<CreateParams>({
   name: 'stair.create',
   label: 'Schodiště',
   description:
-    'Vytvoří schodiště ze zadané čáry points (od nástupu k výstupu; lomy rovně = mezipodesta, v pravém úhlu ' +
-    '= podesta, v S1 jiné úhly ne). lineAt říká, kde čára leží v šířce ramene (osa / levý / pravý okraj ve ' +
+    'Vytvoří schodiště ze zadané čáry points (od nástupu k výstupu; v lomu podle corners podesta – rovně = ' +
+    'mezipodesta, v pravém úhlu = podesta – nebo zabíhavé stupně v lomu do 150°). lineAt říká, kde čára leží v šířce ramene (osa / levý / pravý okraj ve ' +
     'směru výstupu). Výška z podlaží storeyId do podlaží nad (height null) nebo pevná; počet a výška stupňů ' +
     'se spočítají z typu (max. výška, min. hloubka stupně) podle ČSN 73 4130. Vrací id schodiště; ' +
     'výsledek a kontroly ukáže stair.list. railings = zábradlí po nakreslení (vrátí i jejich id).',

@@ -16,6 +16,7 @@ import {
   type StairRailings,
   type StairSupport,
 } from '../../stair/types.ts';
+import { WINDER_METHODS, type WinderMethod } from '../../stair/winders.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
@@ -27,6 +28,7 @@ export interface StairFields {
   lineAt?: StairLineAt;
   width?: number;
   corners?: StairCorner[];
+  winderMethod?: WinderMethod;
   landingDepth?: number;
   baseOffset?: number;
   /** Pevná výška (mm); null = do podlaží + topStoreys (Ardit „prázdné = podlaží“). */
@@ -50,9 +52,15 @@ export const STAIR_FIELDS: Record<string, JsonSchema> = {
   width: S.number('čistá šířka ramene (mm), výchozí 1000', { minimum: 300 }),
   corners: {
     type: 'array',
-    items: S.enumOf(STAIR_CORNERS, 'landing = podesta, winders = zabíhavé stupně (až v S4)'),
-    description: 'co je v každém vnitřním bodě čáry (výchozí podesta)',
+    items: S.enumOf(STAIR_CORNERS, 'landing = podesta, winders = zabíhavé stupně'),
+    description:
+      'co je v každém vnitřním bodě čáry (výchozí podesta); podesta jen v rovném nebo pravoúhlém lomu, ' +
+      'zabíhavé stupně v lomu do 150°',
   },
+  winderMethod: S.enumOf(
+    WINDER_METHODS,
+    'vyrovnání zabíhavých stupňů: proportional = metoda úměrnosti (výchozí), developed = metoda rozvinutí',
+  ),
   landingDepth: S.number('hloubka mezipodesty v rovném lomu (mm), výchozí = šířka ramene', { minimum: 0 }),
   baseOffset: S.number('posun spodku od podlaží (mm), výchozí 0'),
   height: {

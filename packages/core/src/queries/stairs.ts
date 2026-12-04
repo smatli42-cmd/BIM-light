@@ -13,6 +13,7 @@ import { stairHoles } from '../stair/opening.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+const pt1 = (p: { x: number; y: number }) => ({ x: r1(p.x), y: r1(p.y) });
 
 /** Spočítané sloupky a patky (S5a): profil, spodek, vršek, délka, patka; startFootingAt = blok pod nástupem. */
 function supportInfo(m: Model, s: Stair, g: StairGeometry) {
@@ -38,7 +39,9 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
   description:
     'Schodiště: id, podlaží, typ, čára points a lineAt, šířka, zalomení, stav; spočítané bottom / top (mm nad ' +
     '±0), height H, risers n, riser h (mm, přesně), tread b, slope (°), label „16 × 172,5/280“, ramena runs ' +
-    '(počet výšek a nášlapů, nástup z), podesty landings (obrys, z), checks = kontroly ČSN 73 4130 (ok, text ' +
+    '(počet výšek a nášlapů, nástup z, winders = se zabíhavými stupni, narrowest = nejužší zabíhavý stupeň na ' +
+    'vnitřním okraji v mm), treads = spočítané stupně (číslo, rameno, obrys), winderMethod = vyrovnání ' +
+    'zabíhavých stupňů, podesty landings (obrys, z), checks = kontroly ČSN 73 4130 (ok, text ' +
     's mezí, zdroj), ok = všechny kontroly prošly, supportParts = spočítané sloupky (profil, bottom, top, ' +
     'length; top null = sloupek neleží pod schodištěm; footing = patka), startFootingAt = patka pod nástupem, holes = otvory ve stropě vyříznuté schodištěm (locked = ručně upravený). error = proč nejde spočítat.',
   group: 'Schodiště',
@@ -55,6 +58,7 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
           lineAt: s.lineAt,
           width: s.width,
           corners: s.corners,
+          winderMethod: s.winderMethod,
           landingDepth: s.landingDepth,
           height: s.height,
           railings: s.railings,
@@ -81,7 +85,18 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
           tread: st.tread,
           slope: r1(st.slope),
           label: stepsLabel(st.risers, st.riser, st.tread),
-          runs: g.layout.runs.map((x) => ({ risers: x.risers, treads: x.treads, zStart: r1(x.zStart) })),
+          runs: g.layout.runs.map((x) => ({
+            risers: x.risers,
+            treads: x.treads,
+            zStart: r1(x.zStart),
+            winders: x.winders,
+            narrowest: x.narrowest === null ? null : r1(x.narrowest),
+          })),
+          treads: g.layout.treads.map((t) => ({
+            number: t.number,
+            run: t.run + 1,
+            outline: t.outline.map(pt1),
+          })),
           landings: g.layout.landings.map((l) => ({ outline: l.outline, z: r1(l.z) })),
           ...supportInfo(m, s, g),
           checks,

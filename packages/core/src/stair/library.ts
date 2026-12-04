@@ -29,6 +29,7 @@ export const STAIR_RULES_LIBRARY: readonly RuleData[] = [
     risersMax: 18,
     widthMin: 900,
     headroomMin: 2100,
+    winderMin: 130,
   },
   {
     key: 'csn-bd',
@@ -45,6 +46,7 @@ export const STAIR_RULES_LIBRARY: readonly RuleData[] = [
     risersMax: 16,
     widthMin: 1100,
     headroomMin: 2100,
+    winderMin: 130,
   },
   {
     key: 'csn-podkrovi',
@@ -61,6 +63,7 @@ export const STAIR_RULES_LIBRARY: readonly RuleData[] = [
     risersMax: 18,
     widthMin: 750,
     headroomMin: 1900,
+    winderMin: 130,
   },
 ];
 

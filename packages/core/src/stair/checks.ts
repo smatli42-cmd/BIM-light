@@ -88,7 +88,9 @@ function basic(g: StairGeometry, s: Stair, r: StairRules, src: string): StairChe
 function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: string): StairCheck[] {
   const out: StairCheck[] = [];
   const dirs = segmentDirs(g.center);
-  const straight = dirs.slice(1).some((d, i) => !isSquareTurn(dirs[i] as Vec2, d));
+  const straight = dirs
+    .slice(1)
+    .some((d, i) => s.corners[i] !== 'winders' && !isSquareTurn(dirs[i] as Vec2, d));
   if (straight && s.landingDepth < s.width)
     out.push({
       key: 'landing',
@@ -143,13 +145,16 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
       text: 'schodiště nemá zábradlí ani madlo (Zábradlí po nakreslení, railing.createOnStair)',
       source: 'ČSN 73 4130 – madlo aspoň po jedné straně',
     });
-  if (s.corners.includes('winders'))
+  const narrow = g.layout.runs.flatMap((x) => (x.narrowest === null ? [] : [x.narrowest]));
+  if (narrow.length) {
+    const least = Math.min(...narrow);
     out.push({
       key: 'winders',
-      ok: false,
-      text: 'zabíhavé stupně přijdou v etapě S4 – zatím je v zalomení podesta',
-      source: 'BIM-light',
+      ok: least >= r.winderMin - 0.5,
+      text: `nejužší zabíhavý stupeň ${Math.round(least)} mm (nejméně ${r.winderMin})`,
+      source: `${src}; kosé stupně v nejužším místě`,
     });
+  }
   return out;
 }
 
@@ -177,4 +182,5 @@ const NO_RULES: StairRules = {
   risersMax: Infinity,
   widthMin: 0,
   headroomMin: 0,
+  winderMin: 0,
 };

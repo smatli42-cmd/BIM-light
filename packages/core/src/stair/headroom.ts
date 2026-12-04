@@ -18,8 +18,13 @@ export interface StairHeadroom {
 
 /** Body u přední hrany nášlapu: oba kraje a střed, o 2 % dovnitř nášlapu (hrana otvoru = hrana stupně). */
 function frontPoints(outline: readonly Vec2[]): Vec2[] {
-  const [a, b, c, d] = outline as [Vec2, Vec2, Vec2, Vec2];
-  const center = mul(add(add(a, b), add(c, d)), 0.25);
+  // Obrys stupně začíná pravým a končí levým bodem přední hrany (layout.ts, i kosé stupně).
+  const a = outline[0] as Vec2;
+  const d = outline[outline.length - 1] as Vec2;
+  const center = mul(
+    outline.reduce((s, p) => add(s, p), { x: 0, y: 0 }),
+    1 / outline.length,
+  );
   const inward = (p: Vec2) => add(p, mul(add(center, mul(p, -1)), 0.02));
   return [inward(a), inward(mul(add(a, d), 0.5)), inward(d)];
 }

@@ -178,6 +178,7 @@ const RULE_NUMBERS = [
   'risersMax',
   'widthMin',
   'headroomMin',
+  'winderMin',
 ];
 
 export const stairRulesUpdate = defineCommand<RuleFields>({
@@ -186,7 +187,7 @@ export const stairRulesUpdate = defineCommand<RuleFields>({
   description:
     'Opraví sadu normových pravidel rulesId (hodnoty ČSN 73 4130 po ověření v textu normy): krok 2h + b ' +
     '(stepTarget, stepMin, stepMax), riserMax, treadMin, slopeMax (°), risersMin / risersMax v rameni, widthMin, ' +
-    'headroomMin, name, source a verified = true, když hodnoty odpovídají normě.',
+    'headroomMin, winderMin (nejužší místo zabíhavého stupně), name, source a verified = true, když hodnoty odpovídají normě.',
   group: GROUP,
   params: S.object(
     {

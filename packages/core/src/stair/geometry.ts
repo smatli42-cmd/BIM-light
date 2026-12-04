@@ -4,7 +4,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { stairSteps, type StairSteps } from './calc.ts';
-import { stairLayout, type StairLayout } from './layout.ts';
+import { stairLayoutOrError, type StairLayout } from './layout.ts';
 import { centerPath, pathError } from './path.ts';
 import type { Stair, StairRules, StairType } from './types.ts';
 
@@ -23,7 +23,7 @@ export interface StairGeometry {
 export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
   const type = model.stairTypes?.[s.typeId];
   if (!type) return `Typ schodiště ${s.typeId} neexistuje`;
-  const shape = pathError(s.points);
+  const shape = pathError(s.points, s.corners);
   if (shape) return shape;
   let h;
   try {
@@ -36,7 +36,12 @@ export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
   const rules = model.stairRules?.[type.rulesId] ?? null;
   const steps = stairSteps(H, type.riserMax, type.treadMin, rules?.stepTarget ?? 630);
   const center = centerPath(s.points, s.lineAt, s.width);
-  const layout = stairLayout(center, steps, s.width, s.landingDepth, h.bottom);
+  const layout = stairLayoutOrError(center, steps, s.width, s.landingDepth, h.bottom, {
+    corners: s.corners,
+    method: s.winderMethod ?? 'proportional',
+    winderMin: rules?.winderMin ?? 130,
+  });
+  if (typeof layout === 'string') return layout;
   return { type, rules, bottom: h.bottom, top: h.top, steps, center, layout };
 }
 

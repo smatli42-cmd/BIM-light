@@ -27,7 +27,7 @@ export const stairUpdate = defineCommand<UpdateParams>({
   label: 'Upravit schodiště',
   description:
     'Změní schodiště stairId: čáru points, podlaží storeyId, typ, polohu čáry lineAt, šířku ramene, zalomení ' +
-    'corners, hloubku mezipodesty, posun spodku, výšku (height číslo = pevná, null = do podlaží nad), ' +
+    'corners (podesta / zabíhavé stupně na každém lomu), metodu vyrovnání winderMethod, hloubku mezipodesty, posun spodku, výšku (height číslo = pevná, null = do podlaží nad), ' +
     'zábradlí po nakreslení, stav, stěnu konzolového schodiště wallId. Stupně se přepočítají.',
   group: GROUP,
   params: S.object(
@@ -53,6 +53,7 @@ export const stairUpdate = defineCommand<UpdateParams>({
       lineAt: p.lineAt ?? old.lineAt,
       width: p.width ?? old.width,
       corners: cornersFor(points, p.corners, p.points ? [] : old.corners),
+      winderMethod: p.winderMethod ?? old.winderMethod,
       landingDepth: p.landingDepth ?? old.landingDepth,
       height: heightFrom(storeyId, p, old.height),
       railings: p.railings ?? old.railings,

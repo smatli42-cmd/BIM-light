@@ -7,12 +7,13 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { HeightBinding } from '../model/height.ts';
 import type { Status, VariantRef } from '../model/types.ts';
+import type { WinderMethod } from './winders.ts';
 
 /** Kde leží zadaná čára v šířce ramene (Ardit „Výstupní čára“ vlevo / osa / vpravo, Revit Location Line). */
 export type StairLineAt = 'left' | 'center' | 'right';
 export const STAIR_LINE_AT: readonly StairLineAt[] = ['left', 'center', 'right'];
 
-/** Co je v zalomení čáry (Ardit „V zalomení“): podesta, nebo zabíhavé stupně (zabíhavé až v S4). */
+/** Co je v zalomení čáry (Ardit „V zalomení“): podesta, nebo zabíhavé stupně (S4a, na každém lomu zvlášť). */
 export type StairCorner = 'landing' | 'winders';
 export const STAIR_CORNERS: readonly StairCorner[] = ['landing', 'winders'];
 
@@ -120,6 +121,8 @@ export interface StairRules {
   readonly widthMin: number;
   /** Podchodná výška: 1500 + 750 / cos α, nejméně (mm). */
   readonly headroomMin: number;
+  /** Nejmenší šířka zabíhavého (kosého) stupně v nejužším místě (mm; ČSN 73 4130 – 130). */
+  readonly winderMin: number;
   /** Klíč v knihovně (původ, základ 21). */
   readonly key?: string;
 }
@@ -166,6 +169,8 @@ export interface Stair {
   readonly width: number;
   /** Co je v každém vnitřním bodě čáry (délka = počet bodů − 2). */
   readonly corners: readonly StairCorner[];
+  /** Metoda vyrovnání zabíhavých stupňů (katalog-schodiste 14): úměrnosti / rozvinutí. */
+  readonly winderMethod: WinderMethod;
   /** Hloubka mezipodesty v rovném lomu (mm); v pravoúhlém zalomení je podesta čtverec šířky ramene. */
   readonly landingDepth: number;
   /** Spodek = podlaží + posun (Ardit „Úroveň“), vršek = podlaží + 1 (Ardit „prázdné = podlaží“) nebo výška. */

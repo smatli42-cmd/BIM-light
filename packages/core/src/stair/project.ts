@@ -40,3 +40,14 @@ export const projectV72toV73 = (data: Obj): Obj => ({
   }),
   stairs: mapRec(data['stairs'], (s) => ({ wallId: null, ...s })),
 });
+
+/**
+ * Migrace 73 → 74 (S4a zabíhavé stupně): schodiště dostane metodu vyrovnání (úměrnosti), sada pravidel
+ * nejmenší šířku zabíhavého stupně 130 mm (ČSN 73 4130 – k ověření). Dosavadní schodiště se nezmění
+ * (zabíhavý lom se dřív kreslil jako podesta – teď se z něj stanou zabíhavé stupně, jak uživatel zadal).
+ */
+export const projectV73toV74 = (data: Obj): Obj => ({
+  ...data,
+  stairs: mapRec(data['stairs'], (s) => ({ winderMethod: 'proportional', ...s })),
+  stairRules: mapRec(data['stairRules'], (r) => ({ winderMin: 130, ...r })),
+});
