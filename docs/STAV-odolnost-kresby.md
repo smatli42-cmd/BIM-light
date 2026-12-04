@@ -53,7 +53,7 @@ nebo je vidět hláška „Nastala chyba“. Test, který chybu vyvolává schv�
 `pageErrors.allow(/vzor/, 'proč')`. `tools/e2e-base.test.mjs` hlídá, že žádný test základ neobchází.
 
 **Test všech oken ukázek (68-1)** – `e2e/ukazky-vsechna-okna.spec.ts`: 95 ukázek, v každé se z Obsahu otevře
-každé podlaží, řez a pohled. Lokálně 25 s (8 vláken), proto zůstal v hlavní sadě.
+každé podlaží, řez a pohled. Lokálně 25 s (8 vláken), na CI asi 70 s navíc, proto zůstal v hlavní sadě.
 
 **Záhlaví výkazu (66-1)** – `--surface`; `tools/css-vars.test.mjs` hlídá, že každá proměnná CSS použitá bez
 náhradní hodnoty je definovaná. Ověřeno v náhledu: světlý motiv `#f8f9fb`, tmavý `#161a21`.
@@ -61,6 +61,10 @@ náhradní hodnoty je definovaná. Ověřeno v náhledu: světlý motiv `#f8f9fb
 **CI (71-3)** – novější push zruší rozběhnuté kontroly staršího (nasazení má vlastní skupinu a neruší se),
 sandbox se sestaví jednou a e2e běží proti němu (`E2E_PREBUILT`), při selhání e2e se nahraje artefakt
 `playwright-report` (zpráva HTML, snímek obrazovky, záznam prvního opakování; 7 dní).
+
+**Doba CI (změřeno 2026-12-04, běh commitu `108e33a`):** kontroly 12 min 19 s, před kolem 11 min 39 s.
+Testy v prohlížeči 6 min 51 s (543 testů; před kolem 5 min 41 s se 448 testy a sestavením uvnitř), testy
+jádra 3 min 47 s (před kolem 3 min 55 s). Kolo tedy přidalo asi 40 s.
 
 ## Co odhalil hlídač 67-1
 
