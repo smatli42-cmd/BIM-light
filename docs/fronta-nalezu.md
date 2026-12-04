@@ -35,7 +35,6 @@ Udělá samostatná session (ukládání, migrace, styly). Revize: [01](revize/0
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 01-3 | střední | A | Parametry příkazu jdou odkazem a `wall.create` si je uloží do modelu – pozdější změna objektu volajícím změní model mimo příkaz (`commands/editor.ts`). *(podezření)* |
 | 02-2 | střední | A | `JSON.stringify` zapíše NaN a Infinity jako null – soubor s nečíslem z výpočtu se uloží poškozený (`persistence/project-file.ts`). *(podezření)* |
 | 02-3 | střední | A | Klíč projektu v prohlížeči je `project.id`; kopie souboru (varianta) sdílí s originálem verze a příznaky (`persistence/project-archive.ts`). |
 | 03-3 | střední | A | Staré kroky migrací volají dnešní knihovny a pomocníky (`defaultSchedules()`, `SLAB_TYPE_LIBRARY`…) – starý soubor dostane dnešní data místo tehdejších. |

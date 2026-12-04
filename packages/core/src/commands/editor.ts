@@ -12,6 +12,7 @@ import { followAll } from './follow.ts';
 import { validate } from './schema.ts';
 import { History, type HistoryMark, type HistoryState } from './history.ts';
 import { CommandFailure, type CommandError, type CommandResult } from './types.ts';
+import { copyParams } from './params-copy.ts';
 
 export type QueryResult =
   { readonly ok: true; readonly data: unknown } | { readonly ok: false; readonly error: CommandError };
@@ -81,7 +82,8 @@ export class Editor {
   }
 
   /** Spustí příkaz podle jména s parametry v JSON. Při chybě se model nezmění. */
-  execute(name: string, params: unknown): ExecuteResult {
+  execute(name: string, input: unknown): ExecuteResult {
+    const params = copyParams(input);
     const def = this.options.registry.get(name);
     if (!def) return { ok: false, error: { code: 'unknown-command', message: `Neznámý příkaz ${name}` } };
     const problems = validate(def.params, params);
@@ -121,7 +123,7 @@ export class Editor {
     const def = this.options.registry.get(name);
     if (!def || validate(def.params, params).length) return null;
     const key = `${name}|${JSON.stringify(this.variant)}|${JSON.stringify(params)}`;
-    return this.previews.take(this.current, key, () => this.tryRun(def, params));
+    return this.previews.take(this.current, key, () => this.tryRun(def, copyParams(params)));
   }
 
   private tryRun(def: AnyCommand, params: unknown): Model | null {

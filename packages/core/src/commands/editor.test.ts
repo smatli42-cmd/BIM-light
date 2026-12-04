@@ -53,6 +53,23 @@ describe('rozhodnutí / základ 6: každá změna je pojmenovaný příkaz s JSO
     expect(r.ok).toBe(false);
   });
 
+  it('revize 01-3: pozdější změna objektu parametrů nezmění model ani náhled', () => {
+    const f = fixture();
+    const start = { x: 0, y: 0 };
+    const params = {
+      storeyId: f.storeyId,
+      typeId: f.type('Zdivo 300'),
+      path: { kind: 'line', start, end: { x: 5000, y: 0 } },
+    };
+    const shown = f.editor.preview('wall.create', params);
+    const r = f.editor.execute('wall.create', params);
+    const id = r.ok ? (r.created[0] ?? '') : '';
+    start.x = 1234;
+    expect(f.wall(id).path.start.x).toBe(0);
+    const ghosts = Object.values(shown?.elements ?? {}).filter((e) => 'path' in e);
+    expect(ghosts.map((e) => ('path' in e ? e.path.start.x : NaN))).toEqual([0]);
+  });
+
   it('základ 6: posluchač dostane nový model po každé změně i po Undo', () => {
     const f = fixture();
     let calls = 0;
