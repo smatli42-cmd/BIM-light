@@ -102,12 +102,24 @@ function lockEdited(before: Model, after: Model): Model {
     : after;
 }
 
+/** Konzolové schodiště smazané stěny ztratí vazbu (fronta 24-1); kontrola pak hlásí chybějící stěnu. */
+function dropMissingWalls(m: Model): Model {
+  const lost = Object.values(m.stairs ?? {}).filter(
+    (s) => s.wallId && m.elements[s.wallId]?.category !== 'wall',
+  );
+  if (!lost.length) return m;
+  return {
+    ...m,
+    stairs: { ...m.stairs, ...Object.fromEntries(lost.map((s) => [s.id, { ...s, wallId: null }])) },
+  };
+}
+
 export function followStairs(before: Model, after: Model, newId: IdGenerator): Model {
   const hadStairs = Object.keys(before.stairs ?? {}).length > 0;
-  const stairs = Object.values(after.stairs ?? {});
-  if (!stairs.length && !hadStairs) return after;
+  if (!Object.keys(after.stairs ?? {}).length && !hadStairs) return after;
   if (!SHARED.some((k) => before[k] !== after[k]) && before.slabOpenings === after.slabOpenings) return after;
-  let m = dropOrphanStairHoles(lockEdited(before, after));
+  let m = dropOrphanStairHoles(lockEdited(before, dropMissingWalls(after)));
+  const stairs = Object.values(m.stairs ?? {});
   for (const s of stairs) m = generateStairHoles(m, s, newId);
   return m;
 }
