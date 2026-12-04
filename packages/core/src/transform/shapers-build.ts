@@ -10,6 +10,7 @@ import { slabOf } from '../commands/slab/shared.ts';
 import { roofOf } from '../commands/roof/shared.ts';
 import { beamOf, lockIfGenerated } from '../commands/beam/shared.ts';
 import { dropPlace } from '../beam/follow.ts';
+import { mirrorSlabEdges } from '../railing/edge-remap.ts';
 import type { Beam } from '../beam/types.ts';
 import type { Slab } from '../slab/types.ts';
 import type { Roof } from '../roof/types.ts';
@@ -67,14 +68,12 @@ export const slabShaper: Shaper = {
       .filter((o) => o.hostIds.every((h) => set.has(h)))
       .map((o) => ({ ...o, outline: mapOutline(t, o.outline) }));
     const m = putSlabOpenings(model, along);
-    return liftSlabs(
-      putElements(
-        m,
-        ids.map((id) => shapedSlab(slabOf(m, id), t)),
-      ),
-      ids,
-      t.z,
+    const shaped = putElements(
+      m,
+      ids.map((id) => shapedSlab(slabOf(m, id), t)),
     );
+    // Zrcadlení obrátí pořadí bodů obrysu – zábradlí po hranách desky zůstane na svých hranách (revize 25-1).
+    return liftSlabs(t.mirrored ? mirrorSlabEdges(shaped, set) : shaped, ids, t.z);
   },
   copy(model, ids, ts, ctx, maps) {
     const copies = ts.flatMap((t, i) =>

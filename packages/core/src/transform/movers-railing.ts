@@ -4,6 +4,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { fail } from '../commands/types.ts';
+import { mirroredSpan } from '../railing/edge-remap.ts';
 import { railingGeometry } from '../railing/geometry.ts';
 import type { Railing, RailingSegment } from '../railing/types.ts';
 import { mapPt, swapLR, type Shaper, type Similarity } from './similar.ts';
@@ -87,6 +88,13 @@ export const railingMover: Mover = {
   },
 };
 
+/** Úsek po hraně desky, která se kopíruje zrcadlově: pořadí bodů kopie je obrácené (revize 25-1). */
+function onCopy(m: Model, s: RailingSegment, t: Similarity, map: Map<Id, Id> | undefined): RailingSegment {
+  if (s.kind !== 'slab-edge' || !t.mirrored || !map?.has(s.slabId)) return s;
+  const slab = m.elements[s.slabId];
+  return slab?.category === 'slab' ? { ...s, ...mirroredSpan(slab.outline.length, s) } : s;
+}
+
 export const railingShaper: Shaper = {
   key: 'railingIds',
   // Strana na schodišti, které je ve výběru, se prohodí už se schodištěm (movers-stair.ts).
@@ -105,7 +113,7 @@ export const railingShaper: Shaper = {
         .filter((id) => !maps[i]?.has(id))
         .map((id) => {
           const r = railingOf(model, id);
-          const segments = r.segments.map((s) => remap(mapSeg(s, t), maps[i]));
+          const segments = r.segments.map((s) => remap(onCopy(model, mapSeg(s, t), t, maps[i]), maps[i]));
           const c: Railing = { ...r, id: ctx.newId(), segments };
           maps[i]?.set(id, c.id);
           return c;

@@ -28,7 +28,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
         b,
         followSlabs(
           b,
-          followOpenings(b, followRailings(b, followStairs(b, followDormers(b, after, id), id))),
+          followOpenings(b, followRailings(b, followStairs(b, followDormers(b, after, id), id), notes)),
         ),
         notes,
       ),
