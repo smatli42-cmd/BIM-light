@@ -95,8 +95,7 @@ Kóty při sloučení stěn (bod 10 je rozhodnutí koordinátora podle Revitu, z
 - `storey.duplicate` dává kopii místnosti číslo zdrojového podlaží („1.02“ ve 2.NP) – vložení ze schránky čísluje podle cíle.
 - Kopie v témže podlaží: kóta terénu zůstane navázaná na roh původní stěny, konzolové schodiště na původní
   stěnu (nález 07-2, mimo zadání).
-- `wall.split` posune čáru příčné kóty, jejíž první líc je líc dělené stěny (stejná příčina jako u sloučení;
-  mimo zadání, nalezeno při stavbě scény).
+- ~~`wall.split` posune čáru příčné kóty~~ – opraveno v kole 8 (09-3, `docs/STAV-chyby-prikazu.md`).
 - „Okótovat celou stěnu“ nejde na stěnu spojenou v přímce s další (konec není kolmý líc) – čelo v uzlu jde
   kótovat jen příkazem `dimension.createSet` nebo kótou vzniklou před spojením.
 - Úhlová kóta k druhé stěně může po sloučení ukázat doplňkový úhel, když vrchol leží uvnitř sloučené stěny

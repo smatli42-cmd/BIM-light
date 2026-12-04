@@ -118,8 +118,8 @@ Dva testy odolnosti (`odolnost.spec.ts`: chyba v panelu, chyba mimo vykreslován
 
 ## Otevřené
 
-- **28-1:** měření kóty s neplatným odkazem má vracet „nelze“ místo výjimky; pak by vadná kóta
-  nevynechala celou zarovnanou řadu.
+- ~~28-1~~ – hotovo v kole 8 (`docs/STAV-chyby-prikazu.md`): vadná kóta se měří jako „nelze“ a z řady vypadne
+  jen ona (tím se mění bod 3 v Rozhodl Code výše).
 - **3D okno a výkazy s vadným prvkem** nebyly ověřeny – nález 34-1 se týkal půdorysu, řezu a pohledu.
 - **Jiné druhy než stěna** (deska, střecha, schodiště…) se při kresbě přeskočí, ale výběr, úchyty a Info
   box na nich ověřené nejsou; vlastní panel jako stěna nemají.

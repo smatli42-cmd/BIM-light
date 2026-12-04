@@ -69,5 +69,5 @@ Všechny nálezy z kola 2 při ověření proti dnešnímu kódu platily (každ�
   okna / dveře.
 - Mimo zadání, stejné vzorce (nálezy revize): 06-5 (`storey.duplicate` nekopíruje schodiště a zábradlí), 07-2
   (kopie konzolového schodiště nese vazbu na původní stěnu), 01-12 (převázání výšek při vložení podlaží nezná
-  schodiště), 19-2 (kopie střechy vikýře nese `generator`), 08-2 a 08-6 (zbytek skupin).
+  schodiště), 19-2 (kopie střechy vikýře nese `generator`), 08-6 (zbytek skupin); 08-2 viz `docs/STAV-chyby-prikazu.md`.
 - `commands/editor.ts` má 237 řádků (limit 250) – další navázaný přepočet už do vlastního souboru.
