@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 const slabs = async (page: Page) => allSlabs((await model(page)) as unknown as Model);
 const maxX = (o: readonly { x: number }[]) => Math.round(Math.max(...o.map((p) => p.x)));
 
-test.describe('vazba desky v sandboxu', () => {
+test.describe('vazba desky v aplikaci', () => {
   test('desky – vazba 7: S → Podle místnosti, klik do místnosti = podlaha vázaná na místnost', async ({
     page,
   }) => {

@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await open(page);
 });
 
-test.describe('plan-steny / Z8: značky typu v sandboxu', () => {
+test.describe('plan-steny / Z8: značky typu v aplikaci', () => {
   test('plan-steny / Z8: info box – značka typu u vybrané stěny a změna strany', async ({ page }) => {
     const [left] = await room(page);
     await clickAt(page, -150, 1500);

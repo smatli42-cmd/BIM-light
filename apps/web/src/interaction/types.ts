@@ -1,4 +1,4 @@
-// Společné typy interakce sandboxu (základ 20: přichytávání, tracker, kóty a výběr jsou jedna služba).
+// Společné typy interakce aplikace (základ 20: přichytávání, tracker, kóty a výběr jsou jedna služba).
 import type { Dimension, DimRef, Id, Model, Vec2 } from '@bim-light/core';
 import type { TempDimView } from './temp-layout.ts';
 

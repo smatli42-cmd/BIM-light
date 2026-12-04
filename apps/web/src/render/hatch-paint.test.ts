@@ -25,7 +25,7 @@ function fakeCtx() {
 
 const AREA = { x0: 0, y0: 0, x1: 200, y1: 150, origin: { x: 0, y: 0 }, pxPerMm: 96 / 25.4 };
 
-describe('katalog-sraf-materialu: kreslení šraf v sandboxu', () => {
+describe('katalog-sraf-materialu: kreslení šraf v aplikaci', () => {
   it.each(HATCH_LIBRARY.filter((h) => h.families.length || h.solid).map((h) => [h.name, h]))(
     '%s se vykreslí (něco nakreslí do plochy)',
     (_name, h) => {

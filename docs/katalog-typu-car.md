@@ -5,7 +5,7 @@ mělo, aby čára byla vždycky stejně. Nastuduj si, jak mají správně čáry
 běžně používají, a udělej, ať se správně mění s měřítkem.“
 
 Kód: `packages/core/src/line-type/` (knihovna, přizpůsobení vzoru, použití v generátorech), vykreslení
-`apps/sandbox/src/render/line-dash.ts`, dotaz `lineType.list`, scéna `?ukazka=typy-car`.
+`apps/web/src/render/line-dash.ts`, dotaz `lineType.list`, scéna `?ukazka=typy-car`.
 
 ## 1. Nastudováno
 

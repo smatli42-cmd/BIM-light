@@ -1,6 +1,6 @@
 import { expect, test } from './base.ts';
 
-test('kostra: stránka BIM-light sandbox ukáže prázdné plátno', async ({ page }) => {
+test('kostra: stránka BIM-light ukáže prázdné plátno', async ({ page }) => {
   await page.goto('./');
   // Název záložky = název projektu (rozhodnutí 17: hvězdička při neuložených změnách).
   await expect(page).toHaveTitle(/BIM-light$/);
@@ -12,7 +12,7 @@ test('kostra: stránka BIM-light sandbox ukáže prázdné plátno', async ({ pa
   expect(box?.height ?? 0).toBeGreaterThan(100);
 });
 
-test('kostra: sandbox načte jádro', async ({ page }) => {
+test('kostra: aplikace načte jádro', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByTestId('core-name')).toHaveText('BIM-light core');
 });

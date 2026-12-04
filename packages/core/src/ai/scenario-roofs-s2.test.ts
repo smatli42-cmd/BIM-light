@@ -1,5 +1,5 @@
 // AI scénář střech S2 (pokyn uživatele 2026-11-28): střecha podle obrysu budovy, polovalba a posun hrany
-// obrysu – jen JSON voláními nástrojů, stejný výsledek jako myší v sandboxu.
+// obrysu – jen JSON voláními nástrojů, stejný výsledek jako myší v aplikaci.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 

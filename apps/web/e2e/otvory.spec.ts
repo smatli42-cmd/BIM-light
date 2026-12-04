@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 const openings = async (page: Parameters<typeof model>[0]) => Object.values((await model(page)).openings);
 
-test.describe('plan-steny / Z4: otvory ve stěně v sandboxu', () => {
+test.describe('plan-steny / Z4: otvory ve stěně v aplikaci', () => {
   test('plan-steny / Z4: nástroj Otvor vloží otvor klikem na stěnu, Esc vrátí výběr', async ({ page }) => {
     const w = await wall(page, { x: 0, y: 0 }, { x: 6000, y: 0 });
     await moveTo(page, 3000, 3000);

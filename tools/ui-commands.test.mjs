@@ -1,4 +1,4 @@
-// Hlídač pravidla „co jde udělat myší, jde udělat i přes AI“ (základy 6, 15): sandbox mění model
+// Hlídač pravidla „co jde udělat myší, jde udělat i přes AI“ (základy 6, 15): aplikace mění model
 // jen příkazy z registru jádra, tedy těmi, které AI vidí v seznamu nástrojů.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,7 +38,7 @@ describe('základy 6, 15: obrazovka používá jen příkazy, které vidí i AI'
     expect(tools.has(name)).toBe(true);
   });
 
-  it('sandbox nemění model jinou cestou (žádné editor.load / přímé přiřazení modelu)', () => {
+  it('aplikace nemění model jinou cestou (žádné editor.load / přímé přiřazení modelu)', () => {
     for (const file of sources()) {
       const src = readFileSync(file, 'utf8');
       expect(src, file).not.toMatch(/\.model\s*=[^=]/);

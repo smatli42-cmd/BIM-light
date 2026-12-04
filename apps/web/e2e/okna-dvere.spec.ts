@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await room(page);
 });
 
-test.describe('okna a dveře v sandboxu', () => {
+test.describe('okna a dveře v aplikaci', () => {
   test('katalog okna-dveře 21: Shift+O → klik na stěnu vloží okno ze šablony jako typ O1, další klik týž typ', async ({
     page,
   }) => {

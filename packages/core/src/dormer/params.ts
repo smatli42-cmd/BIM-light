@@ -1,5 +1,5 @@
 // Popis parametrů vikýře (základ 15): z jednoho seznamu polí vzniká schéma příkazů dormer.create / update
-// (AI) i pole info boxu vybraného vikýře v sandboxu.
+// (AI) i pole info boxu vybraného vikýře v aplikaci.
 import { S, type JsonSchema } from '../commands/schema.ts';
 import { DORMER_FRONTS, DORMER_LIMITS, DORMER_ROOF_TO, type DormerSettings } from './types.ts';
 

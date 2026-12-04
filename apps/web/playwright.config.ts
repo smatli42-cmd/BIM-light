@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const ci = !!process.env['CI'];
-// CI sestaví sandbox jednou a testy běží proti hotovému sestavení (revize 71-3); jinde si ho test sestaví sám.
+// CI sestaví aplikaci jednou a testy běží proti hotovému sestavení (revize 71-3); jinde si ho test sestaví sám.
 const prebuilt = !!process.env['E2E_PREBUILT'];
 
 // Testy běží proti sestavené stránce (vite preview), stejně jako na GitHub Pages.

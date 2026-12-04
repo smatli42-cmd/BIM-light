@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 const totalRow = (page: import('@playwright/test').Page) =>
   page.getByTestId('schedule-row-total').locator('td');
 
-test.describe('plan-steny / Z8: výkazy v sandboxu', () => {
+test.describe('plan-steny / Z8: výkazy v aplikaci', () => {
   test('plan-steny / Z8: Výkaz stěn – místnost 4 × 3 m: 4 stěny, osa 15,20 m; přepočet po otvoru', async ({
     page,
   }) => {

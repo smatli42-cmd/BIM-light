@@ -1,5 +1,5 @@
 // Výběr desky (pravidla-interakce: Výběr): klik do obrysu nebo na hranu v toleranci. Desky leží pod
-// stěnami, proto je výběr sandbox zkouší až po stěnách a otvorech. Body v mm modelu.
+// stěnami, proto je výběr v aplikaci zkouší až po stěnách a otvorech. Body v mm modelu.
 import { nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';

@@ -1,4 +1,4 @@
-// Kresba pohledu a řezu pro plátna oken: jediné místo, kudy si sandbox bere kresbu z jádra při překreslení
+// Kresba pohledu a řezu pro plátna oken: jediné místo, kudy si aplikace bere kresbu z jádra při překreslení
 // (revize 54-1, 61-2). Hotová kresba je v mezipaměti jádra (draw-cache) podle modelu, pohledu a voleb okna;
 // pohyb myši, posun a zoom ji jen vykreslí. Počet sestavení hlídá test výkonu (render/redraw-perf.test.ts).
 import { DrawingCache, type Drawing, type DrawingCacheStats, type Id, type Model } from '@bim-light/core';

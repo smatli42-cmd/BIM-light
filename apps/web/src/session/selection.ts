@@ -22,7 +22,7 @@ export interface FacePick {
 }
 
 /**
- * Klíče, které rozhraní zatím neumí vybrat klikem ani zvýraznit (elektro nemá v sandboxu nástroj ani info
+ * Klíče, které rozhraní zatím neumí vybrat klikem ani zvýraznit (elektro nemá v aplikaci nástroj ani info
  * box): rámeček, Ctrl+A a výběr podle id je vynechají. Výběr sám je umí (příkazy je berou).
  */
 export const NOT_PICKED: readonly PickKey[] = ['electroIds'];

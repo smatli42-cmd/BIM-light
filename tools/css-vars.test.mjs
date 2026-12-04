@@ -1,4 +1,4 @@
-// Hlídač proměnných CSS (revize 66-1): každá proměnná použitá ve stylech sandboxu jako `var(--x)` bez
+// Hlídač proměnných CSS (revize 66-1): každá proměnná použitá ve stylech aplikace jako `var(--x)` bez
 // náhradní hodnoty musí být někde definovaná (ve stylech, nebo ji nastavuje kód). Nedefinovaná proměnná
 // nehlásí chybu – vlastnost se potichu nepoužije (průhledné záhlaví výkazu).
 import { readdirSync, readFileSync } from 'node:fs';

@@ -2,7 +2,7 @@
 // stěna se vyřízne svislými hranoly jen v obdélníku opsaném tvaru (cut.ts, pásy jen kvůli ostění) a kouty
 // mezi obdélníkem a tvarem se vrátí jako výplně z materiálu vrstvy stěny – pruhy pod / nad křivkou
 // vytažené po hloubce vrstvy. Líc výplně je tak přesná křivka, ne schody po pásech. Půdorys a řez
-// zůstávají na pásech (cut.ts). Počítá se z modelu (základ 4), sandbox jen vykreslí.
+// zůstávají na pásech (cut.ts). Počítá se z modelu (základ 4), aplikace jen vykreslí.
 import type { Vec2 } from '../geometry/index.ts';
 import { frameLayers } from '../junction/frame.ts';
 import type { Model } from '../model/types.ts';

@@ -69,7 +69,7 @@ export function Gallery() {
         <label>
           <input type="checkbox" checked={zoom} onChange={() => setZoom(!zoom)} /> detail uzlu
         </label>
-        <a href="./">← zpět do sandboxu</a>
+        <a href="./">← zpět do aplikace</a>
       </header>
       <div class="gallery-grid">
         {examples.map((e) => (

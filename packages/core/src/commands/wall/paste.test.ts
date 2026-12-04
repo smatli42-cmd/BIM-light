@@ -7,7 +7,7 @@ import { fixture, near, type Fixture } from '../../testing/fixture.ts';
 import { allWalls } from '../../wall/queries.ts';
 import { specOf } from './instantiate.ts';
 
-/** Popis stěny tak, jak ho posílá schránka sandboxu (přes JSON). */
+/** Popis stěny tak, jak ho posílá schránka aplikace (přes JSON). */
 const clip = (f: Fixture, id: string) => JSON.parse(JSON.stringify(specOf(f.wall(id), f.model))) as object;
 const paste = (f: Fixture, wall: object) =>
   f.editor.execute('wall.paste', { storeyId: f.storeyId, walls: [wall], vector: vec(0, 5000) });

@@ -21,7 +21,7 @@ async function selectedRoom(page: import('@playwright/test').Page) {
 const coverings = async (page: import('@playwright/test').Page) =>
   Object.values((await model(page)).rooms)[0]!.coverings;
 
-test.describe('povrchy místností v sandboxu', () => {
+test.describe('povrchy místností v aplikaci', () => {
   test('prvky stavby 9: zóny stěn, podlaha a strop z info boxu, plochy po typech', async ({ page }) => {
     await selectedRoom(page);
     await page.getByTestId('covering-zones-type-0').selectOption({ label: 'Malba bílá' });

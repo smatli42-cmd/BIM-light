@@ -19,7 +19,7 @@ async function dimension(page: Page) {
 
 const visibleDims = (page: Page) => page.evaluate(() => window.__bim!.perms().length);
 
-test.describe('katalog-pohledy / krok 4: zobrazení v sandboxu', () => {
+test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
   test('přepínač stylu jedním klikem; přepnutí nemění model ani kóty', async ({ page }) => {
     await dimension(page);
     const before = JSON.stringify({ e: (await model(page)).elements, d: await dims(page) });

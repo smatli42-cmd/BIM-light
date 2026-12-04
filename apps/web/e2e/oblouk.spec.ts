@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 const arcOf = async (page: Parameters<typeof model>[0]) => (await walls(page)).map((w) => w.path);
 
-test.describe('plan-steny / Z5: oblouková stěna v sandboxu', () => {
+test.describe('plan-steny / Z5: oblouková stěna v aplikaci', () => {
   test('plan-steny / Z5: nástroj Oblouková stěna třemi body (začátek, konec, bod oblouku)', async ({
     page,
   }) => {

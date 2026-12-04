@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await open(page);
 });
 
-test.describe('místnosti v sandboxu', () => {
+test.describe('místnosti v aplikaci', () => {
   test('prvky stavby 9: N → klik dovnitř vloží místnost s plochou z líců stěn', async ({ page }) => {
     await room(page);
     await page.keyboard.press('n');

@@ -1,4 +1,4 @@
-// Pomocníci prohlížečových testů: otevření pískoviště s pevným výřezem, klikání na body v mm
+// Pomocníci prohlížečových testů: otevření aplikace s pevným výřezem, klikání na body v mm
 // a příprava scény příkazy z registru (přes window.__bim). Ukázková data jsou vymyšlená.
 import type { Page } from '@playwright/test';
 import type { Id, Model, Wall } from '@bim-light/core';
@@ -11,7 +11,7 @@ export interface Pt {
   y: number;
 }
 
-/** Otevře pískoviště; 0,1 px na mm, počátek modelu 300 px zleva a 500 px shora v plátně. */
+/** Otevře aplikaci; 0,1 px na mm, počátek modelu 300 px zleva a 500 px shora v plátně. */
 export async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./');

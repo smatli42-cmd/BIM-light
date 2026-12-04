@@ -1,12 +1,17 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – schodiště S5a ocelové (`docs/STAV-schodiste.md`); systém průběžné kontroly (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kolo 8 oprav z revize: chyby v příkazech a geometrii (`docs/STAV-chyby-prikazu.md`); kolo 7: schránka a kóty při sloučení (`docs/STAV-schranka-koty.md`); kolo 6: odolnost kresby (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kola 2–5 oprav z revize (celistvost, překreslování, Zpět / Znovu, registr druhů); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`), schodiště čtyři konstrukce, zábradlí S3 a připomínky; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – přejmenování `apps/sandbox` → `apps/web`; schodiště S5a ocelové (`docs/STAV-schodiste.md`); systém průběžné kontroly (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kolo 8 oprav z revize: chyby v příkazech a geometrii (`docs/STAV-chyby-prikazu.md`); kolo 7: schránka a kóty při sloučení (`docs/STAV-schranka-koty.md`); kolo 6: odolnost kresby (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kola 2–5 oprav z revize (celistvost, překreslování, Zpět / Znovu, registr druhů); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`), schodiště čtyři konstrukce, zábradlí S3 a připomínky; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Přejmenování pískoviště (2026-12-04)
+
+- Složka `apps/sandbox` → `apps/web` (balíček `@bim-light/web`), adresa webu beze změny; nový prázdný projekt
+  při startu se jmenuje „Nový projekt“ (dřív „Pískoviště“). Starší dokumenty mají starou cestu.
 
 ### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61), scéna `?ukazka=schodiste-ocelove`
 
@@ -254,6 +259,7 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 (oblast kroku, malé s sebou). Na konci každého kroku kontrola rozdílu (`docs/kontrola-kroku.md`, pomocník
 `kontrola-rozdilu`) a řádek do `docs/modely-chybovost.md`. K vyzkoušení z kol 7–8: `?ukazka=rozdeleni-steny`,
 `zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
+Aplikace je od 2026-12-04 v `apps/web` (dřív `apps/sandbox`).
 **Schodiště:** S5a ocelové hotové 2026-12-04 (`?ukazka=schodiste-ocelove`); další **S4 zabíhavé / točité stupně**.
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
@@ -417,9 +423,9 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 
 | Řádky | Soubor |
 |---|---|
-| 250 | apps/sandbox/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes vlastní soubory, `taper-mode.ts`) |
+| 250 | apps/web/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes vlastní soubory, `taper-mode.ts`) |
 | 250 | packages/core/src/dimension/layout.ts (kolo 8 – další změna rozvržení kót do vlastního souboru) |
-| 249 | apps/sandbox/src/ui/section/section-input.ts (po kole 4: zrušení rozdělané operace po Zpět) |
+| 249 | apps/web/src/ui/section/section-input.ts (po kole 4: zrušení rozdělané operace po Zpět) |
 | 249 | packages/core/src/commands/wall/merge-dims.test.ts (kolo 7 – další test do nového souboru) |
 | 249 | packages/core/src/samples/scenes-strechy.ts |
 

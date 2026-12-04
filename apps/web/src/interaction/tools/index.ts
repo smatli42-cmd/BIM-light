@@ -1,4 +1,4 @@
-// Registr nástrojů sandboxu. Příkazy nad výběrem bez výběru nezačnou (hláška, zůstane Výběr).
+// Registr nástrojů aplikace. Příkazy nad výběrem bez výběru nezačnou (hláška, zůstane Výběr).
 import type { Session } from '../../session/session.ts';
 import type { Tool, ToolId } from '../types.ts';
 import { AngleTool } from './angle-tool.ts';

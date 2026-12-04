@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await open(page);
 });
 
-test.describe('plan-steny / Z7: vlastnosti stěny v sandboxu', () => {
+test.describe('plan-steny / Z7: vlastnosti stěny v aplikaci', () => {
   test('plan-steny / Z7: info box – přepis nosnosti u stěny a návrat k typu', async ({ page }) => {
     const [left] = await room(page);
     await clickAt(page, -150, 1500);

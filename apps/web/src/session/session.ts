@@ -1,4 +1,4 @@
-// Stav pískoviště: editor (jediná cesta do dat, základ 6), pohled, výběr, aktivní nástroj
+// Stav aplikace: editor (jediná cesta do dat, základ 6), pohled, výběr, aktivní nástroj
 // a ovládací prvky. Změny modelu jdou jen přes `run` (příkazy z registru jádra).
 import {
   createCoreRegistry,

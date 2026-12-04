@@ -22,7 +22,7 @@ async function slab(page: Page, name: string, a: [number, number], b: [number, n
 const run = (page: Page, name: string, params: unknown) =>
   page.evaluate(({ name, params }) => window.__bim!.run(name, params), { name, params });
 
-test.describe('desky D4 v sandboxu', () => {
+test.describe('desky D4 v aplikaci', () => {
   test('desky D4: info box stěny – Vršek k desce; změna desky výšku přepočítá', async ({ page }) => {
     const [s2] = await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
     const rc = await slab(page, 'ŽB strop 250', [-1000, -1000], [6000, 4000], s2);

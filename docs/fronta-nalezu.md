@@ -69,7 +69,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 05-6 | nízký | D | Testovací `window.__bim` (i `run`) se instaluje i v nasazené aplikaci (`app/test-hook.ts`). |
 | R1204-7 | nízký | A | Kopie souboru se pozná jen podle názvu: soubor přejmenovaný na disku se otevře jako kopie (nové id), řada verzí a nabídka obnovy se rozdělí; nic se neztratí, hláška to řekne; bez testu na přejmenování (`persistence/project-copy.ts`). *(kontrola kola 9)* |
 
-## Sezení sandboxu
+## Sezení aplikace
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
@@ -303,7 +303,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 49-1 | nízký | A | `IsExternal` oken a dveří se odvozuje z druhu výplně, ne z modelu – vstupní dveře vyjdou jako vnitřní (`ifc/window.ts`). |
 | 49-2 | nízký | A | Deska, střecha, zábradlí a schodiště bez podlaží nebo geometrie se z IFC potichu vynechají (jako 48-1) (`ifc/slab.ts` a další). |
 
-## Interakce a nástroje (sandbox)
+## Interakce a nástroje (aplikace)
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|

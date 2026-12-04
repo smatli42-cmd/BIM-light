@@ -1,6 +1,6 @@
 # Licence převzatých ikon
 
-Obecné ikony v `apps/sandbox/src/ui/icons/paths-lucide.ts` (a rohy ikon přiblížení v `paths.ts`) jsou
+Obecné ikony v `apps/web/src/ui/icons/paths-lucide.ts` (a rohy ikon přiblížení v `paths.ts`) jsou
 převzaté z **Lucide** (https://lucide.dev, balík `lucide-static` 0.460.0). Zkopírované jsou jen cesty SVG
 potřebných ikon; vlastní BIM ikony projektu (`paths.ts`) pod touto licencí nejsou.
 

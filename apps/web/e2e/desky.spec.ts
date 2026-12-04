@@ -22,7 +22,7 @@ async function rcSlab(page: Page) {
   });
 }
 
-test.describe('D2: nástroj Deska v sandboxu', () => {
+test.describe('D2: nástroj Deska v aplikaci', () => {
   test('D2: mnohoúhelník – body klikem, klik na první bod obrys uzavře', async ({ page }) => {
     await moveTo(page, 6000, 6000);
     await page.keyboard.press('s');

@@ -1,4 +1,4 @@
-// Okno do pískoviště pro prohlížečové testy (Playwright): čtení modelu, převod mm → px
+// Okno do aplikace pro prohlížečové testy (Playwright): čtení modelu, převod mm → px
 // a příprava scény příkazy z registru. Data mění zase jen příkazy (základ 6).
 import type { Model, Vec2 } from '@bim-light/core';
 import { gripViews, permDimViews } from '../interaction/hits.ts';

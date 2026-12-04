@@ -1,5 +1,5 @@
 // Tabulka tlouštěk čar (základ 32): pero × měřítko → mm na papíře.
-// Jádro vrací v kresbě jen číslo pera; tuto funkci volá až vykreslení (sandbox, PDF, DXF).
+// Jádro vrací v kresbě jen číslo pera; tuto funkci volá až vykreslení (aplikace, PDF, DXF).
 import type { PenTable } from './types.ts';
 
 /** Výchozí měřítka sloupců (katalog pohledů: Tloušťky čar). */

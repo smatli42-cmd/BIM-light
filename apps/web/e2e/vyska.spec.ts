@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   await open(page);
 });
 
-test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v sandboxu', () => {
+test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v aplikaci', () => {
   test('plan-steny / Z3: změna výšky 1.NP v záložce Podlaží změní výšku vybrané stěny', async ({ page }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await clickAt(page, 2000, 150);

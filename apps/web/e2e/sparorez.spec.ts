@@ -21,7 +21,7 @@ async function tiledRoom(page: import('@playwright/test').Page) {
 const origins = async (page: import('@playwright/test').Page) =>
   Object.values((await model(page)).rooms)[0]!.coverings?.tileOrigins;
 
-test.describe('spárořez v sandboxu', () => {
+test.describe('spárořez v aplikaci', () => {
   test('prvky stavby 9: počty dlaždic, úzké řezy a posun počátku číslem', async ({ page }) => {
     await tiledRoom(page);
     await expect(page.getByTestId('tiles-count')).toContainText('Dlažba 600×600 šedá');

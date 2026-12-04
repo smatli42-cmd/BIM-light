@@ -30,5 +30,5 @@ skupiny: [Stěna, Typ stěny]
 - Odkazy: `[Stěny](napoveda:steny)`, oddíl `[Metody](napoveda:steny#metody)`, ukázka `[dům](ukazka:dum)`.
   Na příkaz odkazuj jménem v `kódu` (`wall.create`), popis neopisuj.
 - Obrázky zatím ne (etapa N3: kreslené z modelu ze scén, ne screenshoty).
-- Testy (`apps/sandbox/src/help/pages.test.ts`) hlídají hlavičku, jedinečná `id`, platné odkazy na stránky,
+- Testy (`apps/web/src/help/pages.test.ts`) hlídají hlavičku, jedinečná `id`, platné odkazy na stránky,
   ukázky a příkazy a známé generované části.

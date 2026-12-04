@@ -109,14 +109,15 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
   Nový prvek = nová složka.
 - Jádro vrací kresbu jako seznam primitiv (čáry, výplně, šrafy, texty) s číslem pera, barvou a typem čáry;
   canvas ani mm čáry nezná.
-- `apps/sandbox` – web (Vite + Preact, canvas 2D). Interakce po modulech (kreslení, přichytávání, výběr, kóty,
-  příkazy). E2E testy v `apps/sandbox/e2e`.
+- `apps/web` – webová aplikace (Vite + Preact, canvas 2D). Interakce po modulech (kreslení, přichytávání, výběr, kóty,
+  příkazy). E2E testy v `apps/web/e2e`. Do 2026-12-04 to bylo `apps/sandbox` („pískoviště“); starší
+  dokumenty (archivy, revize, STAV-*) mají starou cestu.
 - `tools/` – pomocné skripty; `.github/workflows/ci.yml` – CI a nasazení na GitHub Pages.
 
 ## Příkazy
 
 - `npm install` – nainstalovat (Node LTS).
-- `npm run dev` – sandbox na http://localhost:5173/BIM-light/
+- `npm run dev` – aplikace na http://localhost:5173/BIM-light/
 - `npm run test` – testy jádra a nástrojů (Vitest).
 - `npm run test:e2e` – testy v prohlížeči (Playwright, Chromium; poprvé `npx playwright install chromium`).
 - `npm run typecheck`, `npm run lint`, `npm run format`, `npm run check:size`.
@@ -130,7 +131,7 @@ Když uživatel napíše „pokračujeme“ nebo „pokračuj“ (nebo začíná
    Ověř `git status` (čisto) a že poslední commit odpovídá GitHubu.
 2. Node LTS (22+) a npm; `npm install` (nastaví i husky), `npx playwright install chromium`.
 3. `npm run check` a `npm run test:e2e` – musí být zelené. Když ne, nejdřív oprav a řekni uživateli.
-4. Přečti `docs/STAV.md` (hlavně „Další krok“) a pokračuj podle něj; náhled sandboxu přes `.claude/launch.json`.
+4. Přečti `docs/STAV.md` (hlavně „Další krok“) a pokračuj podle něj; náhled aplikace přes `.claude/launch.json`.
 
 ## Etapa 0 – mimo rozsah
 
