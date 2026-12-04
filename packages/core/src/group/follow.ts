@@ -10,6 +10,7 @@ import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
 import { deleteMembers } from './delete.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
+import { lostAnnotations, lostAnnotationsNote } from './follow-notes.ts';
 import { instancesOf, leafMembers, memberKind, nestedGroups } from './members.ts';
 import { relative } from './placement.ts';
 import type { Group } from './types.ts';
@@ -147,7 +148,7 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
 }
 
 /** Po příkazu: úklid, posun instancí a přenos změny obsahu propojených instancí. */
-export function followGroups(before: Model, input: Model, ctx: CommandContext): Model {
+export function followGroups(before: Model, input: Model, ctx: CommandContext, notes?: string[]): Model {
   let m = pruneGroups(input);
   if (!Object.keys(m.groups).length) return m;
   const sources = new Map<Id, Group>();
@@ -161,13 +162,19 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext): 
   }
   if (!sources.size) return m;
   const base = m;
+  const replaced = new Set<Id>();
   for (const [typeId, source] of sources) {
     for (const target of instancesOf(m, typeId)) {
       if (target.id === source.id) continue;
       const src = m.groups[source.id];
-      if (src) m = propagate(m, src, target, ctx);
+      if (!src) continue;
+      for (const id of leafMembers(m, target.id)) replaced.add(id);
+      m = propagate(m, src, target, ctx);
     }
   }
+  // Kóty a značky, které na nahrazených prvcích visely a nebyly členy skupiny, zanikly – nikdy potichu (08-2).
+  const lost = lostAnnotations(base, m, replaced);
+  if (lost) notes?.push(lostAnnotationsNote(lost));
   // Přenos běží až po přepočtu schodišť: nová schodiště v cílových instancích si otvory ve stropě vyříznou
   // tady a zábradlí bez hostitele zmizí (revize 08-1).
   return followRailings(base, refreshStairHoles(m, ctx.newId));

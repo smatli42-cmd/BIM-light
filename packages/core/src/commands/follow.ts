@@ -37,7 +37,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   );
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
   const cut = followBeamCuts(b, m);
-  const grouped = followGroups(b, followElevations(b, cut, id), ctx);
+  const grouped = followGroups(b, followElevations(b, cut, id), ctx, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
   return grouped === cut ? grouped : followBeamCuts(b, grouped);
 }
