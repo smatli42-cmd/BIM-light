@@ -45,7 +45,9 @@ test('katalog-schodiste 14: předvolba do L se zabíhavými stupni, kontrola nej
   await expect.poll(async () => (await stairs(page))[0]?.winderMethod).toBe('proportional');
 });
 
-test('katalog-schodiste 14: trojramenné – na druhém lomu zabíhavé stupně, na prvním podesta', async ({ page }) => {
+test('katalog-schodiste 14: trojramenné – na druhém lomu zabíhavé stupně, na prvním podesta', async ({
+  page,
+}) => {
   await open(page);
   const storeyId = await storeyAbove(page);
   const points = [

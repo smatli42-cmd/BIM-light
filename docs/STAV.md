@@ -1,6 +1,6 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – přejmenování `apps/sandbox` → `apps/web`; schodiště S5a ocelové (`docs/STAV-schodiste.md`); systém průběžné kontroly (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kolo 8 oprav z revize: chyby v příkazech a geometrii (`docs/STAV-chyby-prikazu.md`); kolo 7: schránka a kóty při sloučení (`docs/STAV-schranka-koty.md`); kolo 6: odolnost kresby (`docs/STAV-odolnost-kresby.md`); 2026-12-03 – kola 2–5 oprav z revize (celistvost, překreslování, Zpět / Znovu, registr druhů); 2026-12-02 – revize kódu (`docs/revize/`, souhrn `99-souhrn.md`), schodiště čtyři konstrukce, zábradlí S3 a připomínky; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
@@ -12,6 +12,12 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 - Složka `apps/sandbox` → `apps/web` (balíček `@bim-light/web`), adresa webu beze změny; nový prázdný projekt
   při startu se jmenuje „Nový projekt“ (dřív „Pískoviště“). Starší dokumenty mají starou cestu.
+
+### Schodiště S4a – zabíhavé stupně (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 62–67), scéna `?ukazka=schodiste-zabihave`
+
+- Zabíhavé stupně v lomu (do L, do U, každý lom zvlášť podesta / zabíhavé), výstupní čára podle ČSN 73 4130,
+  vyrovnání metodou úměrnosti / rozvinutí, kontrola nejužšího stupně; půdorys, 3D, řez, zábradlí, IFC; migrace
+  73 → 74. Točité a vřetenové zbývají.
 
 ### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61), scéna `?ukazka=schodiste-ocelove`
 
@@ -260,7 +266,8 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 `kontrola-rozdilu`) a řádek do `docs/modely-chybovost.md`. K vyzkoušení z kol 7–8: `?ukazka=rozdeleni-steny`,
 `zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
 Aplikace je od 2026-12-04 v `apps/web` (dřív `apps/sandbox`).
-**Schodiště:** S5a ocelové hotové 2026-12-04 (`?ukazka=schodiste-ocelove`); další **S4 zabíhavé / točité stupně**.
+**Schodiště:** S4a zabíhavé stupně hotové 2026-12-04 (`?ukazka=schodiste-zabihave`); další **S4b náčrt a skládací
+schodiště** (s ním točité a vřetenové, `docs/STAV-schodiste.md` › Otevřené).
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
@@ -270,8 +277,7 @@ Na počítači z 2026-12-02 stačilo nainstalovat přes winget `Git.Git`, `OpenJ
   připomínky uživatele 1–6: úchopy konců, sloupek seříznutý podle madla, profily sloupku a madla (kov / dřevo),
   přesah madla na každém konci, oprava kotvení z boku (`?ukazka=zabradli-upravy`).
 - **Schodiště – čtyři konstrukce** a **S5a ocelové** (sloupek pod podestou, patky; `?ukazka=schodiste-konstrukce`,
-  `?ukazka=schodiste-ocelove`). Ikony schodiště a zábradlí čekají na odsouhlasení (`#ikony`). **Další: S4 zabíhavé /
-  točité stupně a náčrt** (katalog 10), pak S5b. Stupně konzolového do zdi ve 3D jsou ve frontě nálezů.
+  `?ukazka=schodiste-ocelove`). Ikony schodiště a zábradlí čekají na odsouhlasení (`#ikony`).
 **Hotovo 2026-12-01:** schodiště S1 + S2, podlaží, tvary stěn, 2D kresba, typy čar ISO 128, rovina řezu u otvorů,
 strop podkroví, přesah střechy, nástroj ve 3D, ikony (podrobně v Hotovo).
 **Odloženo / pozastaveno:**

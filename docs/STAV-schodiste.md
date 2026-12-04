@@ -5,6 +5,26 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### S4a zabíhavé stupně (2026-12-04) – `?ukazka=schodiste-zabihave`
+
+- **Zabíhavé stupně v lomu** do L, do U i trojramenné; každý lom zvlášť podesta / zabíhavé (`corners`, info box
+  *Lom 1, Lom 2…*). Ramena spojená zabíhavými lomy jsou jedno rameno (`stair/layout-units.ts`).
+- **Výstupní čára** (`stair/walk.ts`) podle ČSN 73 4130 od vnějšího okraje (300 / 400 / třetina / osa), v lomu
+  oblouk kolem vnitřního rohu; šířka stupně b se měří po ní.
+- **Vyrovnání stupňů** (`stair/winders.ts`): metoda úměrnosti (výchozí) a metoda rozvinutí (`winderMethod`);
+  pásmo kosých stupňů roste, dokud nejužší stupeň u vnitřního okraje nemá aspoň `winderMin` (130) nebo b/2.
+- **Kontrola ČSN** „nejužší zabíhavý stupeň“ (`winderMin` v sadách pravidel); jasné odmítnutí, když se kosé
+  stupně do lomu nevejdou nebo se kříží.
+- Půdorys (kosé hrany, výstupní čára s obloukem, zlom v rovině řezu, čísla stupňů), 3D a řez všech čtyř konstrukcí
+  (nekonvexní stupeň u rohu se rozloží na konvexní tělesa), otvor ve stropě, zábradlí po okraji (stoupá s kosými
+  stupni, sloupky na nášlapech), IFC (`WINDER`, `QUARTER_` / `HALF_WINDING_STAIR`).
+- Předvolby **do L / do U se zabíhavými stupni**, trojramenné; lomy s podestou jen rovné / pravoúhlé, zabíhavé
+  do 150°.
+- `stair.list` › `treads` (číslo, rameno, obrys), `runs.winders`, `runs.narrowest`, `winderMethod`; AI scénář
+  `ai/scenario-stair-winders.test.ts`; e2e `schodiste-zabihave.spec.ts`; nápověda `prvky/schodiste.md`.
+- Migrace **73 → 74**: `stair.winderMethod`, `stairRules.winderMin`.
+- Z fronty: R1204-9 (pomocná čára úchopu sloupku), 24-3 (kontrola mezí `stairRules.update`).
+
 ### S5a ocelové schodiště – sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – `?ukazka=schodiste-ocelove`
 
 - Hotovo už 2026-12-02 (čtyři konstrukce): boční a středové schodnice, rovné / zubové, otevřené stupně s dřevěnými
@@ -273,6 +293,20 @@ Další rozhodnutí S1:
 60. Ukázkový dům ocelové schodiště nemá – nemá balkon ani vstup ve 2.NP; doplní se s balkonem (fronta 45-5).
 61. Stupně konzolového do zdi ve 3D odloženy do fronty: řez neodečítá schodiště od stěny (šrafa by se překryla)
     a v IFC by se tělesa protínala; patří k otvorům pro vetknutí (bod 48).
+62. (S4a, nahrazuje bod 11) Výstupní čára zakřiveného ramene podle ČSN 73 4130 od vnějšího okraje (do 900 → 300,
+    do 1200 → 400, do 1800 → třetina, širší → osa; citováno podle Dashöfer / estav.cz, ověřit v textu normy);
+    v lomu oblouk se středem ve vnitřním rohu ramene. Lomy na různé strany (S) → výstupní čára v ose.
+63. Vyrovnání: hrany stupňů procházejí body výstupní čáry po b; v pásmu kolem lomu jdou z bodu na vnitřním okraji
+    (rozdělení podle metody) přes bod výstupní čáry k vnějšímu okraji. Pásmo roste po stupni, dokud nejužší
+    stupeň nemá max(`winderMin`, b/2); hranice pásma je v polovině ke sousednímu lomu. Výchozí metoda úměrnosti.
+64. Zabíhavé lomy do 150°, podesta jen v rovném nebo pravoúhlém lomu; lomy na stejnou stranu blíž než 1,5 b
+    (U bez mezery) mají jedno pásmo.
+65. Monolit: podhled každého kosého stupně je rovina skloněná po tětivě výstupní čáry (spodní líc je lomený,
+    ne zborcená plocha).
+66. Zubová schodnice na zabíhavém rameni se kreslí rovně (jako boční); boční schodnice jdou po celých okrajích
+    ramene, nášlapy přes celou šířku (u bočních schodnic se do schodnice nezkracují – fronta).
+67. Ukázkový dům zabíhavé schodiště nemá: U s podestou v chodbě drží otvor a kótu k nosné zdi (D4); ukázka je
+    ve scéně `schodiste-zabihave`.
 
 ## Otevřené
 
@@ -284,4 +318,8 @@ Další rozhodnutí S1:
 - Ověřit hodnoty ČSN 74 3305 (volná hloubka, výšky, koule, přesah madla) v textu normy (uživatel).
 - Ocelové schodiště – zbývá: rozměry patek v datech (dnes pevné), sloupek pod ramenem s šikmým kotvením, kotvení
   podesty do zdi, stupně konzolového do zdi (fronta), ocelové schodiště v `dum` s balkonem.
-- Další krok podle pořadí 9b: **S4 zabíhavé / točité stupně a náčrt**, pak S5b (výkazy, kusovník).
+- S4a – zbývá: **točité** (rameno po oblouku) a **vřetenové** schodiště (střed, poloměr, úhel, vřeteno, kontrola
+  ČSN); zubová schodnice po kosých stupních; nášlapy zabíhavého ramene zkrátit k bočním schodnicím; ověřit
+  polohu výstupní čáry a 130 mm v textu ČSN 73 4130 (uživatel).
+- Další krok podle pořadí 9b: **S4b náčrt a skládací schodiště** (a dokončení točitého / vřetenového), pak S5b
+  (výkazy, kusovník).
