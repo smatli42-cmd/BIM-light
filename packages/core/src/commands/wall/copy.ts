@@ -1,6 +1,5 @@
-// Příkazy: kopie, zrcadlení, pole (i radiální), otočení s kopií a vložení ze schránky
-// (pravidla-interakce: Příkazy nad výběrem). Kopie si nese vzájemná napojení stěn.
-import { REFERENCE_LINES } from '../../wall/types.ts';
+// Příkazy: kopie, zrcadlení, pole (i radiální) a otočení s kopií (pravidla-interakce: Příkazy nad výběrem).
+// Kopie si nese vzájemná napojení stěn. Vložení ze schránky je v paste.ts.
 import {
   add,
   dot,
@@ -16,16 +15,10 @@ import type { Id } from '../../ids/index.ts';
 import { deleteElements } from '../../rules/delete.ts';
 import type { WallSide } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
-import { PATH_SCHEMA, S, type JsonSchema } from '../schema.ts';
+import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import type { Model } from '../../model/types.ts';
-import {
-  connectionsWithin,
-  instantiateWalls,
-  specOf,
-  type SpecConnection,
-  type WallSpec,
-} from './instantiate.ts';
+import { connectionsWithin, instantiateWalls, specOf, type WallSpec } from './instantiate.ts';
 import { WALL_IDS } from './shared.ts';
 
 export type WallTransform =
@@ -55,7 +48,7 @@ function mirrorPoint(p: Vec2, a: Vec2, d: Vec2): Vec2 {
 }
 
 /** Zrcadlení obrátí orientaci: oblouk mění směr a tloušťka přejde na druhou stranu. */
-function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
+export function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
   if (t.kind === 'translate') return { ...s, path: translatePath(s.path, t.vector) };
   if (t.kind === 'rotate') return { ...s, path: rotatePath(s.path, t.center, (t.angleDeg * Math.PI) / 180) };
   const d = norm(sub(t.b, t.a));
@@ -127,61 +120,5 @@ export const wallCopy = defineCommand<CopyParams>({
       created.push(...r.ids);
     }
     return { model: m, created };
-  },
-});
-
-const SPEC_SCHEMA = S.object(
-  {
-    typeId: S.id,
-    path: PATH_SCHEMA,
-    side: S.enumOf(['left', 'right'], 'strana'),
-    referenceLine: S.enumOf(
-      REFERENCE_LINES,
-      'referenční čára (face = líc u první vrstvy, opp-face = protilehlý líc)',
-    ),
-    height: { type: 'object' },
-    topProfile: { type: 'object' },
-    status: { type: 'string' },
-    discipline: { type: 'string' },
-    openings: { type: 'array', items: { type: 'object' } },
-  },
-  ['typeId', 'path', 'side', 'referenceLine'],
-);
-
-const SIDE_SCHEMA = S.object(
-  { index: { type: 'integer' }, at: S.enumOf(['ATSTART', 'ATEND', 'ATPATH'], 'místo') },
-  ['index', 'at'],
-);
-
-export interface PasteParams {
-  storeyId: Id;
-  walls: WallSpec[];
-  connections?: SpecConnection[];
-  vector?: Vec2;
-}
-
-export const wallPaste = defineCommand<PasteParams>({
-  name: 'wall.paste',
-  label: 'Vložit',
-  description: 'Vloží stěny ze schránky (popis stěn a jejich napojení), posunuté o vektor.',
-  group: 'Úpravy',
-  shortcut: 'Ctrl+V',
-  params: S.object(
-    {
-      storeyId: S.id,
-      walls: { type: 'array', items: SPEC_SCHEMA, minItems: 1 },
-      connections: {
-        type: 'array',
-        items: S.object({ relating: SIDE_SCHEMA, related: SIDE_SCHEMA }, ['relating', 'related']),
-      },
-      vector: S.point,
-    },
-    ['storeyId', 'walls'],
-  ),
-  run(model, p, ctx) {
-    const v = p.vector ?? { x: 0, y: 0 };
-    const specs = p.walls.map((s) => transformSpec(s, { kind: 'translate', vector: v }));
-    const r = instantiateWalls(model, p.storeyId, specs, p.connections ?? [], ctx);
-    return { model: r.model, created: r.ids };
   },
 });

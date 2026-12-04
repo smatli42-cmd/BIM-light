@@ -44,7 +44,7 @@ export const wallSetHeight = defineCommand<{ wallIds: Id[]; height: HeightInput;
 });
 
 const POINT = S.object({ x: S.number('mm po stěně'), z: S.number('mm nad spodkem') }, ['x', 'z']);
-const PROFILE_SCHEMA: JsonSchema = {
+export const PROFILE_SCHEMA: JsonSchema = {
   oneOf: [
     S.object({ kind: S.enumOf(['flat'], 'rovný') }, ['kind']),
     S.object(
