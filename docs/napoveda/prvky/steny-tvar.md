@@ -72,4 +72,22 @@ a zrcadlení fungují jako u ostatních prvků; konce ani zakřivení referenčn
 
 Vyzkoušej ve scéně [Stěna z obrysu](ukazka:stena-obrys).
 
+## Sloučení dvou stěn a kóty
+
+Dvě stěny stejného typu, které leží v jedné přímce a stýkají se v uzlu, sloučíš do jedné: vyber stěnu,
+klikni na její uzel a v paletě zvol **Smazat uzel** (opak rozdělení stěny, klávesa X). Otvory, elektro,
+značka typu i výškové kóty zůstanou na místě.
+
+**Půdorysné kóty zůstanou také** (jako v Revitu): kóty k lícům, ose, vzdálenému čelu a k oknům a dveřím
+druhé stěny se převážou na sloučenou stěnu a kótovací čára se ve výkresu nepohne. **Čelo ve společném
+uzlu zaniká** – dvě kóty jedné řady, které k němu vedly z obou stran, se spojí v jednu (1 000 + 2 500 →
+3 500); kóta, která vedla jen k němu a nemá souseda, se smaže. Dvě stejné délkové kóty obou stěn zůstanou
+jednou. Jedno **Zpět** vrátí obě stěny i všechny kóty.
+
+- **Sloučení se odmítne kvůli zamčené kótě**, když by se její hodnota změnila (např. zamčená délka jedné
+  části) – kótu nejdřív odemkni.
+- Dvě zamčené kóty k uzlu se spojí v jednu zamčenou se součtem; je-li zamčená jen jedna, spojená je odemčená.
+
+Vyzkoušej ve scéně [Kóty při sloučení stěn](ukazka:slouceni-koty).
+
 <!-- generuje: prikazy Stěna -->

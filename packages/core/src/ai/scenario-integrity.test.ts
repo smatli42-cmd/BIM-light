@@ -19,6 +19,11 @@ interface OpeningRow {
   wallId: string;
   fill?: { tag: string };
 }
+interface DimRow {
+  id: string;
+  value: number;
+  refs?: { wallId?: string }[];
+}
 interface StoreyRow {
   id: string;
   name: string;
@@ -82,11 +87,37 @@ describe('AI scénář: kontrola celistvosti modelu', () => {
     expect(tags.sort()).toEqual(['O01', 'O02']);
 
     // 09-2: sloučení dvou částí stěny – okno i vypínač zůstanou, stěna je jedna.
-    c.ai.call('wall.split', { wallId: wall, point: P(6000, -4000) });
+    const [piece] = c.ai.call<string[]>('wall.split', { wallId: wall, point: P(6000, -4000) });
     const walls = () => c.ai.call<{ id: string }[]>('wall.list', { storeyId: c.storeyId }).length;
     const before = walls();
+    // 09-2 zbytek (kolo 7): kóty druhé části přejdou na sloučenou stěnu, úseky k zaniklému čelu se spojí.
+    const dims = () => c.ai.call<DimRow[]>('dimension.list', { storeyId: c.storeyId });
+    const windowId = must(c.ai.call<OpeningRow[]>('opening.list', { wallId: wall })[0]).id;
+    const [length] = c.ai.call<string[]>('dimension.create', {
+      kind: 'length',
+      ref: { wallId: piece, face: 'ref' },
+      viewId: c.viewId,
+    });
+    const toNode = [
+      { wallId: wall, openingId: windowId, face: 'end' },
+      { wallId: wall, face: 'end' },
+    ];
+    const pieceCaps = ['start', 'end'].map((face) => ({ wallId: piece, face }));
+    const chain = c.ai.call<string[]>('dimension.createSet', {
+      viewId: c.viewId,
+      items: [toNode, pieceCaps].map((refs) => ({ kind: 'linear', refs })),
+      point: P(0, -5000),
+    });
+    const parts = dims().filter((d) => chain.includes(d.id));
     c.ai.call('wall.deleteNode', { wallId: wall, end: 'end' });
     expect(walls()).toBe(before - 1);
+    expect(must(dims().find((d) => d.id === length))).toMatchObject({
+      value: 10000,
+      refs: [{ wallId: wall }],
+    });
+    const joined = dims().filter((d) => chain.includes(d.id));
+    expect(joined).toHaveLength(1);
+    expect(joined[0]?.value).toBeCloseTo(must(parts[0]).value + must(parts[1]).value, 1);
 
     // 13-1: materiál typu trámu jde smazat jen s náhradou.
     const beamType = must(c.ai.call<{ materialId: string }[]>('beamType.list')[0]);
