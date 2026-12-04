@@ -27,7 +27,7 @@ const must = <T>(v: T | undefined): T => {
 };
 /**
  * Kóta navázaná na neexistující stěnu (28-1) – jako po načtení souboru s visícím odkazem. `alone` ji vyjme ze
- * zarovnané řady (řada se rozvrhuje společně, viz test níže).
+ * zarovnané řady (i v řadě vynechá jen sebe, viz test níže).
  */
 function withBadDimension(m: Model, alone = true) {
   const linear = Object.values(m.dimensions).flatMap((x) => (x.kind === 'linear' ? [x] : []));
@@ -65,13 +65,13 @@ describe('revize 34-1: vadný prvek nezruší kresbu', () => {
     expect(dims(d).size).toBe(dims(good).size - 1);
   });
 
-  it('revize 34-1 / 28-1: kóta v zarovnané řadě vezme s sebou jen svou řadu (řada se rozvrhuje společně)', () => {
+  it('revize 34-1 / 28-1: kóta v zarovnané řadě vynechá jen sebe, zbytek řady se nakreslí', () => {
     const { bad, dimId, viewId, row } = withBadDimension(house, false);
-    const skipped = drawView(bad, viewId).skipped ?? [];
-    expect(skipped.map((s) => s.id)).toContain(dimId);
-    for (const s of skipped) expect(bad.dimensions[must(s.id ?? undefined)]?.alignGroupId).toBe(row);
-    const inRow = Object.values(bad.dimensions).filter((x) => x.alignGroupId === row).length;
-    expect(skipped.length).toBeLessThanOrEqual(inRow);
+    const d = drawView(bad, viewId);
+    expect((d.skipped ?? []).map((s) => s.id)).toEqual([dimId]);
+    const rest = Object.values(bad.dimensions).filter((x) => x.alignGroupId === row && x.id !== dimId);
+    expect(rest.length).toBeGreaterThan(0);
+    for (const x of rest) expect(idsOf(d).has(x.id)).toBe(true);
   });
 
   it('revize 34-1 / 10-3: stěna bez typu se přeskočí, ostatní stěny, desky a kóty se nakreslí', () => {

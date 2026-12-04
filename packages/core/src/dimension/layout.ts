@@ -27,7 +27,7 @@ import type { Model } from '../model/types.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
 import { arcLine, measuredFace } from './arc-dim.ts';
 import { readableAngle, textOffset, textPlace } from './layout-text.ts';
-import { angleGeometry, facePath, isArcPath } from './measure.ts';
+import { angleGeometry, dimensionProblem, facePath, isArcPath } from './measure.ts';
 import {
   isRadial,
   type AngularDimension,
@@ -135,7 +135,9 @@ function rowReach(model: Model, d: LinearDimension, own: number): number {
     (x): x is LinearDimension =>
       x.kind === 'linear' && !x.arc && x.alignGroupId === d.alignGroupId && x.id !== d.id,
   );
-  return Math.min(own, ...row.map((x) => anchors(model, x).reach));
+  // Vadná kóta řady (revize 28-1) se do společného rozvrhu nepočítá – vypadne jen ona.
+  const ok = row.filter((x) => !dimensionProblem(model, x));
+  return Math.min(own, ...ok.map((x) => anchors(model, x).reach));
 }
 
 function linearLayout(model: Model, d: LinearDimension, ext: Ext, k: number, paper: DimensionSettings) {
@@ -233,6 +235,7 @@ export function layoutDimension(
   scale: number,
   paper: DimensionSettings,
 ): DimensionLayout | null {
+  if (dimensionProblem(model, d)) return null;
   countWork('dimensionLayout');
   const fixed = paper.extensionLength === null ? null : paper.extensionLength * scale;
   const ext: Ext = (f, t) =>

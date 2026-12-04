@@ -2,6 +2,7 @@
 // měřítko jen tloušťky čar (základ 29) – ty ale určí až vykreslení přes tabulku per.
 import { findWall } from '../wall/queries.ts';
 import { drawDimension } from '../dimension/draw.ts';
+import { dimensionProblem } from '../dimension/measure.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
 import type { Dimension } from '../dimension/types.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
@@ -152,6 +153,11 @@ function drawDimensions(model: Model, view: View, log: SkipLog): Primitive[] {
   return Object.values(model.dimensions).flatMap(
     each(log, 'dimension', (d) => {
       if (!isDimensionVisible(model, view, d)) return [];
+      const why = dimensionProblem(model, d);
+      if (why) {
+        log.add('dimension', d.id, why);
+        return [];
+      }
       const g = resolveGraphics(model.display, view, dimensionFacts(d)).effect;
       return drawDimension(model, d, view.scale, dimSet, g, dimOpts);
     }),

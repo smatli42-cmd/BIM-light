@@ -19,7 +19,7 @@ import {
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { measuredFace } from './arc-dim.ts';
-import { facePath } from './measure.ts';
+import { dimensionProblem, facePath } from './measure.ts';
 import { isRadial, type Dimension } from './types.ts';
 
 export interface DimensionLine {
@@ -48,7 +48,7 @@ function lineFrom(start: Vec2, end: Vec2): DimensionLine | null {
 
 /** Kótovací čára délkové nebo vzdálenostní kóty (úhlová nemá přímou čáru → null). */
 export function dimensionLine(model: Model, d: Dimension): DimensionLine | null {
-  if (d.kind === 'angular' || (d.kind === 'linear' && d.arc)) return null;
+  if (d.kind === 'angular' || (d.kind === 'linear' && d.arc) || dimensionProblem(model, d)) return null;
   if (d.kind === 'length') {
     const face = facePath(model, d.ref);
     if (isRadial(d.measure)) return null;
@@ -76,7 +76,7 @@ export function dimensionLine(model: Model, d: Dimension): DimensionLine | null 
 
 /** Kóta s odsazením takovým, aby čára procházela bodem `p` (nese se na myši). */
 export function withLineThrough(model: Model, d: Dimension, p: Vec2): Dimension {
-  if (d.kind === 'angular') return d;
+  if (d.kind === 'angular' || dimensionProblem(model, d)) return d;
   if (d.kind === 'linear' && d.arc) {
     const face = measuredFace(model, d.arc);
     return face ? { ...d, offset: dist(p, arcData(face).center) - arcData(face).radius } : d;

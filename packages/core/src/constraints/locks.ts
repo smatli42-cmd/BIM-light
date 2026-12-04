@@ -1,6 +1,6 @@
 // Jeden řešič zámků na jednom místě (katalog kreslení, část 4.6; základ 7).
 // Zatím kontroluje: zamčená kóta musí mít svou hodnotu, jinak se změna odmítne a řekne proč.
-import { measureDimension } from '../dimension/measure.ts';
+import { dimensionProblem, measureDimension } from '../dimension/measure.ts';
 import { LOCK_TOLERANCE, type Dimension } from '../dimension/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -17,7 +17,8 @@ const tolerance = (d: Dimension) => (d.kind === 'angular' ? LOCK_TOLERANCE.angle
 export function lockViolations(model: Model): LockViolation[] {
   const out: LockViolation[] = [];
   for (const d of Object.values(model.dimensions)) {
-    if (!d.locked) continue;
+    // Kóta, kterou nejde změřit (neplatný odkaz, revize 28-1), nic nezamyká – jinak by blokovala každý příkaz.
+    if (!d.locked || dimensionProblem(model, d)) continue;
     const actual = measureDimension(model, d);
     if (!(Math.abs(actual - d.value) <= tolerance(d))) {
       out.push({ dimensionId: d.id, locked: d.value, actual });

@@ -4,7 +4,7 @@ import {
   isOutlineRef,
   allWallGeometry,
   edgePath,
-  facePath,
+  facePathOrNull,
   tessellate,
   type Id,
   type Vec2,
@@ -98,7 +98,8 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
   ctx.lineWidth = 3;
   for (const f of o.faces ?? []) {
     const g = isOutlineRef(f) ? undefined : geoms.get(f.wallId);
-    const path = isOutlineRef(f) || f.openingId ? facePath(s.model, f) : g ? edgePath(g, f.face) : undefined;
+    const path =
+      isOutlineRef(f) || f.openingId ? facePathOrNull(s.model, f) : g ? edgePath(g, f.face) : undefined;
     if (!path) continue;
     poly(ctx, s, tessellate(path), false);
     ctx.stroke();
