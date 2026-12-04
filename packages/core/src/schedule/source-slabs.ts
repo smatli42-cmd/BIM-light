@@ -4,11 +4,11 @@
 // podlaha odečte půdorys stěn (`slabScheduleArea`).
 import type { Model } from '../model/types.ts';
 import { groupNameOf } from './source-groups.ts';
-import { polygonArea, slabArea, slabPerimeter, slabThickness } from '../slab/geometry.ts';
+import { slabArea, slabPerimeter, slabThickness } from '../slab/geometry.ts';
 import { slabScheduleArea } from '../slab/floor-area.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
-import { slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
+import { openingAreaIn, slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { overlapArea, slabCutsByWalls } from '../junction/slab-wall.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
@@ -57,7 +57,7 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
       // Ruční podlaha přes více místností: bez půdorysu stěn (Revit, k potvrzení).
       const area = slabScheduleArea(m, s);
       const walls = slabArea(s) - area;
-      const holes = slabOpeningsOf(m, s.id).map((o) => polygonArea(o.outline));
+      const holes = slabOpeningsOf(m, s.id).map((o) => openingAreaIn(s, o));
       const minHole = def.minOpeningArea * 1e6;
       const net = Math.max(0, area - holes.filter((h) => h > minHole).reduce((a, h) => a + h, 0));
       // Uložení stropu: vrstvy stěn s předností (zateplení přes čelo) desku ořízly (junction/slab-wall.ts).

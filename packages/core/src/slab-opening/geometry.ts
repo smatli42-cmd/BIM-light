@@ -1,9 +1,10 @@
 // Geometrie otvoru v desce: překryv obrysů (které desky otvor prořízne) a čistá plocha desky.
+import { clipRect, difference, planePolygon, polygonsArea } from '../covering/polygon.ts';
 import { cross, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
-import { polygonArea, slabArea } from '../slab/geometry.ts';
+import { slabPlan } from '../slab/plan.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
 import type { SlabOpening } from './types.ts';
@@ -37,11 +38,16 @@ export const allSlabOpenings = (model: Model): SlabOpening[] => Object.values(mo
 export const slabOpeningsOf = (model: Model, slabId: Id): SlabOpening[] =>
   allSlabOpenings(model).filter((o) => o.hostIds.includes(slabId));
 
+/** Plocha té části otvoru, která leží v desce (průnik s obrysem desky bez ostrovů), mm² – revize 18-1. */
+export function openingAreaIn(s: Slab, o: SlabOpening): number {
+  if (o.outline.length < 3) return 0;
+  return polygonsArea(clipRect(difference(planePolygon(s.outline), s.holes ?? []), o.outline));
+}
+
 /**
- * Čistá plocha desky bez otvorů (mm²). Otvor se odečte celou plochou; otvor přesahující okraj desky se
- * zatím neořezává (D3, k potvrzení).
+ * Čistá plocha desky bez otvorů (mm²): obrys minus ostrovy a ta část každého otvoru, která v desce leží.
+ * Otvor přes dvě desky nebo přes okraj se odečte jen svou částí; překryv dvou otvorů jen jednou (revize 18-1).
  */
 export function slabNetArea(model: Model, s: Slab): number {
-  const holes = slabOpeningsOf(model, s.id).reduce((a, o) => a + polygonArea(o.outline), 0);
-  return Math.max(0, slabArea(s) - holes);
+  return polygonsArea(slabPlan(model, s));
 }
