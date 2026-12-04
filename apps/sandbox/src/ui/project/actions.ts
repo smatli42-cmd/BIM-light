@@ -45,6 +45,10 @@ export async function openFile(s: Session) {
       `Projekt ze starší verze programu (schéma ${r.migratedFrom}) byl převeden. Soubor se nezmění, dokud ho neuložíte.`,
     );
   else n.toast(`Otevřeno: ${r.ref.name}`);
+  if (r.copyOf)
+    n.toast(
+      `${r.ref.name} je kopie projektu ze souboru ${r.copyOf}. V prohlížeči má vlastní verze, originál se nemění.`,
+    );
 }
 
 export async function saveFile(s: Session, as = false) {

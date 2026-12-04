@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { PROJECT_EXTENSION, parseProject, serializeProject, versionedFileName } from './project-file.ts';
 import type { ProjectArchive } from './project-archive.ts';
 import type { FileRef, ProjectPlatform } from './project-files.ts';
+import { asCopy, copiedFrom } from './project-copy.ts';
 
 export type OpenFileResult =
   | {
@@ -15,6 +16,8 @@ export type OpenFileResult =
       readonly migratedFrom?: number | undefined;
       /** Porušení celistvosti nalezená při načtení (revize 02-1); soubor se i tak otevře. */
       readonly issues: readonly IntegrityIssue[];
+      /** Soubor je kopie projektu, který v prohlížeči patří tomuto souboru; dostal nové id (revize 02-3). */
+      readonly copyOf?: string;
     }
   | { readonly ok: false; readonly cancelled: true }
   | { readonly ok: false; readonly cancelled: false; readonly error: string };
@@ -53,20 +56,16 @@ export async function openProjectFile(
   if (!picked) return { ok: false, cancelled: true };
   const r = parseProject(picked.text);
   if (!r.ok) return { ok: false, cancelled: false, error: `${picked.ref.name}: ${r.error}` };
+  const copyOf = await copiedFrom(archive, r.model.project.id, picked.ref.name);
+  const { model, text } = copyOf ? asCopy(r.model, picked.text) : { model: r.model, text: picked.text };
   // Původní text souboru jako verze (u staršího schématu „původní“); chyba úložiště otevření nebrání.
   const kind = r.migratedFrom === undefined ? 'opened' : 'original';
   await archive
-    .save({
-      model: r.model,
-      kind,
-      dirty: false,
-      text: picked.text,
-      fileName: picked.ref.name,
-      schemaVersion: r.migratedFrom,
-    })
+    .save({ model, kind, dirty: false, text, fileName: picked.ref.name, schemaVersion: r.migratedFrom })
     .catch(() => undefined);
-  await platform.files.remember(r.model.project.id, picked.ref).catch(() => undefined);
-  return { ok: true, model: r.model, ref: picked.ref, migratedFrom: r.migratedFrom, issues: r.issues };
+  await platform.files.remember(model.project.id, picked.ref).catch(() => undefined);
+  const base = { ok: true as const, model, ref: picked.ref, migratedFrom: r.migratedFrom, issues: r.issues };
+  return copyOf ? { ...base, copyOf } : base;
 }
 
 /** Uloží projekt do souboru: `ref` = Uložit (přepsat), bez něj nebo `as` = Uložit jako. */
