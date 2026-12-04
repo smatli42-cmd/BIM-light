@@ -272,7 +272,7 @@ strop podkroví, přesah střechy, nástroj ve 3D, ikony (podrobně v Hotovo).
 - Vikýř etapy 2–4 – uživatel studuje skladby (`docs/STAV-vikyr.md`).
 - Okna a dveře v řezu a formulář pravidel kresby – uživatel promýšlí zadání; rozdělaná práce jen v lokální větvi
   `claude/okna-v-rezu-0515ea` na původním počítači (nepushnutá), formulář `docs/formular-okna-dvere*.json`.
-Nábytek na míru (skříně, kuchyně, vestavby): koncepční rozbor k rozhodnutí v `docs/navrh-nabytek-na-miru.md` (upřesněno uživatelem: místo truhlářského výkresu zjednodušený výkres s kótami a všemi prvky; doporučena varianta A – skříň z dílců, etapy N1–N4, 4 otázky).
+Nábytek na míru (skříně, kuchyně, vestavby): koncepční rozbor k rozhodnutí v `docs/navrh-nabytek-na-miru.md` (upřesněno uživatelem: místo truhlářského výkresu zjednodušený výkres s kótami a všemi prvky; doporučena varianta A – skříň z dílců, etapy N1–N4; rozbor dvou vzorových výkresů uživatele, měřítko 1:25, označení dílců pro AI v 3ds Max).
 Zapsáno do plánu (pokyn uživatele, zatím nedělat): režim řezu / pohledu skryté hrany / čárový / stínovaný se
 sluncem a povrchy zap./vyp. (`katalog-pohledy-styly-zobrazeni.md`), šrafa řezu a povrchu zvlášť (`katalog-sraf-materialu.md`).
 Zbývá ze skrývání: skryté prvky červeně i v půdorysu a řezu (dnes jen 3D).
