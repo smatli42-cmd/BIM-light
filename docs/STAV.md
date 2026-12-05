@@ -1,6 +1,6 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-04 – návrh schodiště a AI (`navrh-schodiste-ai.md`); schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-06 – návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
@@ -280,8 +280,8 @@ Na počítači z 2026-12-02 stačilo nainstalovat přes winget `Git.Git`, `OpenJ
 **Hotovo 2026-12-01:** schodiště S1 + S2, podlaží, tvary stěn, 2D kresba, typy čar ISO 128, rovina řezu u otvorů,
 strop podkroví, přesah střechy, nástroj ve 3D, ikony (podrobně v Hotovo).
 **Odloženo / pozastaveno:**
-- Schodiště S4b a dál – uživatel nespokojen; nový směr „geometrie rukou, konstrukce promptem“: návrh k rozhodnutí
-  `docs/navrh-schodiste-ai.md` (slovník konstrukce, AI přes registr, etapy AI-0 až AI-4, 5 otázek).
+- Schodiště S4b a dál – uživatel nespokojen; návrh k rozhodnutí `docs/navrh-schodiste-ai-2.md` (stopa → kostra →
+  díly, 15 nástrojů pro AI, etapy K0–K6, 5 věcí od uživatele); první návrh `navrh-schodiste-ai.md` je jen podklad.
 - Vikýř etapy 2–4 – uživatel studuje skladby (`docs/STAV-vikyr.md`).
 - Okna a dveře v řezu a formulář pravidel kresby – uživatel promýšlí zadání; rozdělaná práce jen v lokální větvi
   `claude/okna-v-rezu-0515ea` na původním počítači (nepushnutá), formulář `docs/formular-okna-dvere*.json`.
