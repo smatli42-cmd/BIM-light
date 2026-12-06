@@ -1,11 +1,11 @@
 // Kresba zábradlí v půdorysu (katalog-schodiste 34, ČSN 01 3420): madlo jednou čarou v ose (hrubá, střední),
 // dvěma tenkými čarami po líci madla v jemné podrobnosti a sloupky obrysem. Část, jejíž spodek je nad rovinou
-// řezu (zábradlí na rameni nad zlomem), čárkovaně jako schodiště (LINE_USE.above); v podlaží nad celé plně.
+// řezu (zábradlí na rameni nad zlomem), čárkovaně jako schodiště (aboveStroke); v podlaží nad celé plně.
 // Pero, barva a typ čáry z funkce grafiky (základ 11).
 import type { Vec3 } from '../covering/frame.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, dist, leftNormal, mul, type Vec2 } from '../geometry/index.ts';
-import { LINE_USE } from '../line-type/uses.ts';
+import { aboveStroke } from '../line-type/uses.ts';
 import type { Detail, ResolvedEffect } from '../style/types.ts';
 import type { RailingGeometry } from './geometry.ts';
 import { offsetPolyline } from './offset.ts';
@@ -79,7 +79,7 @@ export function drawRailingPlan(
 ): Primitive[] {
   if (!eff.visible) return [];
   const solid: Stroke = { pen: eff.projectionPen, color: eff.lineColor, lineType: eff.lineType };
-  const dashed: Stroke = { ...solid, lineType: LINE_USE.above };
+  const dashed: Stroke = aboveStroke({ color: eff.lineColor });
   const src = (role: string) => ({ elementId: r.id, role });
   const out: Primitive[] = [];
   const fine = ctx.detail === 'fine';

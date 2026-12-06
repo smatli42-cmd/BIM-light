@@ -1,8 +1,8 @@
 // Kresba otvoru, který stěnu v rovině řezu nepřeruší (plán stěn Z4, rozhodnutí 2: české zvyklosti):
 // otvor celý nad rovinou řezu nebo pod ní = čárkovaný obrys v tloušťce stěny. Pero a barva z funkce
 // grafiky (základ 11); otvor v řezu nekreslí nic navíc – stěnu přeruší výřez vrstev.
-import { LINE_USE } from '../line-type/uses.ts';
-import type { Primitive } from '../drawing/primitives.ts';
+import { LINE_USE, aboveStroke } from '../line-type/uses.ts';
+import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import type { ResolvedEffect } from '../style/types.ts';
@@ -48,13 +48,16 @@ export function drawOpening(model: Model, o: Opening, cutPlane: number, g: Resol
   const relation = cutRelation(model, o, host, cutPlane);
   if (relation === 'cut') return [];
   // U1 (2026-12-06): nad rovinou řezu čerchovaně, pod ní (skrytá hrana) čárkovaně.
-  const lineType = relation === 'above' ? LINE_USE.above : LINE_USE.hidden;
+  const stroke: Stroke =
+    relation === 'above'
+      ? aboveStroke({ color: g.lineColor })
+      : { pen: g.projectionPen, color: g.lineColor, lineType: LINE_USE.hidden };
   return [
     {
       kind: 'line',
       points: openingOutline(model, o),
       closed: true,
-      stroke: { pen: g.projectionPen, color: g.lineColor, lineType },
+      stroke,
       source: { elementId: o.id, role: 'otvor mimo řez' },
     },
   ];

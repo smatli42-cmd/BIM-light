@@ -1,8 +1,8 @@
 // Doplňky kresby stěn v půdorysu (plán stěn Z6): stěna mimo rovinu řezu, značka referenční čáry,
 // konstrukční zobrazení (které vrstvy se kreslí) a poznání čelní hrany volného konce.
 // Pero, barva a zapnutí vždy z funkce grafiky (základ 11); typ čáry „mimo řez“ je pravidlo kresby.
-import { LINE_USE } from '../line-type/uses.ts';
-import type { Primitive } from '../drawing/primitives.ts';
+import { LINE_USE, aboveStroke } from '../line-type/uses.ts';
+import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { cross, dist, dot, endPoint, sub, tessellate, type Vec2 } from '../geometry/index.ts';
 import type { PathEnd } from '../geometry/index.ts';
 import type { ResolvedEffect } from '../style/types.ts';
@@ -32,12 +32,15 @@ export function drawProjected(
   g: ResolvedEffect,
   cut: Exclude<WallCut, 'cut'>,
 ): Primitive[] {
-  const lineType = cut === 'above' ? LINE_USE.above : g.lineType;
+  const stroke: Stroke =
+    cut === 'above'
+      ? aboveStroke({ color: g.lineColor })
+      : { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
   return geom.outlines.map((points) => ({
     kind: 'line',
     points,
     closed: true,
-    stroke: { pen: g.projectionPen, color: g.lineColor, lineType },
+    stroke,
     source: { elementId: geom.wallId, role: cut === 'above' ? 'stěna nad řezem' : 'stěna pod řezem' },
   }));
 }

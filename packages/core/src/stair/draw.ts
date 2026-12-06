@@ -1,11 +1,11 @@
 // Kresba schodiště v půdorysu (ČSN 01 3420, katalog-schodiste 22–25, Ardit „Zobrazení v půdorysu“).
-// Podlaží nástupu: část pod rovinou řezu plně, nad ní čárkovaně (LINE_USE.above), šikmá čára řezu (dvojitá /
+// Podlaží nástupu: část pod rovinou řezu plně, nad ní čárkovaně (aboveStroke), šikmá čára řezu (dvojitá /
 // jednoduchá / bez), výstupní čára s kroužkem na první podstupnici a šipkou na výstupu. Podlaží nad: celé
 // schodiště plně (je pod podlahou). Podrobnost: hrubá = čáry; střední + popis „n × h/b“; jemná + čísla stupňů.
 // Pero, barva a typ čáry z funkce grafiky (základ 11); značky a texty v mm papíru (základ 29).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, angleOf, dist, leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
-import { LINE_USE } from '../line-type/uses.ts';
+import { LINE_USE, aboveStroke } from '../line-type/uses.ts';
 import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { stepsLabel } from './calc.ts';
 import type { StairGeometry } from './geometry.ts';
@@ -69,7 +69,7 @@ export function drawStairPlan(
   const plan = g.type.plan;
   const k = ctx.scale;
   const solid: Stroke = { pen: eff.projectionPen, color: eff.lineColor, lineType: eff.lineType };
-  const dashed: Stroke = { ...solid, lineType: LINE_USE.above };
+  const dashed: Stroke = aboveStroke({ color: eff.lineColor });
   const whole = ctx.cutZ === null || plan.show === 'all';
   const cutZ = ctx.cutZ === null ? null : plan.cutAbove !== null ? g.bottom + plan.cutAbove : ctx.cutZ;
   const br = whole || cutZ === null ? null : breakLine(g, cutZ, s.width, plan.cutAngle);

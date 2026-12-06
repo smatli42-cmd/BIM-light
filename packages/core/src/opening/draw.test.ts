@@ -18,7 +18,7 @@ describe('plan-steny / Z4: kresba otvoru podle roviny řezu (rozhodnutí 2, čes
     f.run('opening.create', { wallId: w, offset: 3000, width: 1000, sill: 2000, height: 500 });
     const lines = dashed(f);
     expect(lines).toHaveLength(1);
-    expect(lines[0]?.kind === 'line' && lines[0].stroke.lineType).toBe('dash-dot');
+    expect(lines[0]?.kind === 'line' && lines[0].stroke.lineType).toBe('dash-double-dot');
     // Rovina řezu 2450: první otvor (900–2400) je pod ní = čárkovaně, druhý (2000–2500) ji protíná.
     f.run('view.setCutPlane', { viewId: f.viewId, height: 2450 });
     expect(dashed(f).map((p) => p.source.elementId)).toHaveLength(1);

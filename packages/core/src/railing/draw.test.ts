@@ -49,7 +49,7 @@ describe(`${K} 34: zábradlí v půdorysu, řezu a ve scéně cílového vzoru`,
   it(`${K} 34: podlaží nástupu – madlo jednou čarou, nad rovinou řezu čárkovaně; jemná = dvě čáry a sloupky`, () => {
     const ed = scene();
     const ps = railPrims(ed.model, '1.NP');
-    expect(lineTypes(ps)).toEqual(new Set(['solid', 'dash-dot']));
+    expect(lineTypes(ps)).toEqual(new Set(['solid', 'dash-double-dot']));
     expect(ps.some((p) => p.source.role === 'sloupek')).toBe(false);
     const n = ps.filter((p) => p.source.role === 'madlo').length;
     ed.execute('view.setDetail', { viewId: viewOf(ed.model, '1.NP').id, detail: 'fine' });

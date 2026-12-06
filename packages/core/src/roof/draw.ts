@@ -2,7 +2,7 @@
 // (okap, štít, hřeben, nároží, úžlabí), část pod rovinou řezu (pohled dolů v podkroví) plnou čarou pohledu
 // a průsečík střechy s rovinou řezu (horní a spodní líc skladby) perem řezu. Pero, barva a typ čáry jen
 // z funkce grafiky (základ 11); stejné ve všech podrobnostech (základ 5).
-import { LINE_USE } from '../line-type/uses.ts';
+import { aboveStroke } from '../line-type/uses.ts';
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
@@ -88,11 +88,10 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, g: Resolved
     stroke: s,
     source: { elementId: roof.id, role },
   });
-  const seen = (above: boolean): Stroke => ({
-    pen: g.projectionPen,
-    color: g.lineColor,
-    lineType: above ? LINE_USE.above : g.lineType,
-  });
+  const seen = (above: boolean): Stroke =>
+    above
+      ? aboveStroke({ color: g.lineColor })
+      : { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
   const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
   const top = geo.planes.map((p) => ({ ...p, polygon: surface(p, last, 'top') }));
   const holes = roofHoles(model, roof.id);

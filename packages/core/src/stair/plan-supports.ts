@@ -8,7 +8,7 @@
 import { union } from '../covering/polygon.ts';
 import { steelCutLook, steelFill } from '../beam/csn.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
-import { LINE_USE } from '../line-type/uses.ts';
+import { LINE_USE, aboveStroke } from '../line-type/uses.ts';
 import type { Model } from '../model/types.ts';
 import type { Detail, ResolvedEffect } from '../style/types.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
@@ -58,7 +58,7 @@ export function drawStairSupports(
         for (const r of [sh.outer, ...sh.holes])
           out.push({ kind: 'line', points: r, closed: true, stroke: cut, source: src('sloupek v řezu') });
     } else if (fine) {
-      const stroke = sp.bottom >= cutZ ? { ...hidden, lineType: LINE_USE.above } : hidden;
+      const stroke = sp.bottom >= cutZ ? aboveStroke({ color: hidden.color }) : hidden;
       out.push({
         kind: 'line',
         points: sp.outline,

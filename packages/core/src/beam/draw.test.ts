@@ -17,7 +17,7 @@ describe('rozhodnutí 11 / krovy S4a: kresba trámu z modelu', () => {
     const prims = drawView(ed.model, viewId).primitives;
     const above = lines(of(prims, high), 'trám nad řezem');
     expect(above).toHaveLength(1);
-    expect(above[0]?.kind === 'line' && above[0].stroke.lineType).toBe('dash-dot');
+    expect(above[0]?.kind === 'line' && above[0].stroke.lineType).toBe('dash-double-dot');
     expect(lines(of(prims, high), 'trám pod řezem')).toHaveLength(0);
     const below = lines(of(prims, low), 'trám pod řezem');
     expect(below[0]?.kind === 'line' && below[0].stroke.lineType).toBe('solid');

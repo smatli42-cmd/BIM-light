@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ABOVE_PEN } from '../line-type/uses.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
@@ -29,7 +30,7 @@ describe('D1: deska v půdorysu', () => {
     const lines = slabLines(f).map((p) =>
       p.kind === 'line' ? [p.source.role, p.stroke.lineType, p.stroke.pen] : [],
     );
-    expect(lines).toContainEqual(['deska nad řezem', 'dash-dot', 2]);
+    expect(lines).toContainEqual(['deska nad řezem', 'dash-double-dot', ABOVE_PEN]);
     expect(lines).toContainEqual(['deska v řezu', 'solid', 5]);
   });
 
