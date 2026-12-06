@@ -1,101 +1,25 @@
 // Kontroly podle ČSN 73 4130 (katalog-schodiste 15, Ardit „Kontrola ČSN 73 4130“ nahoře v info boxu):
 // každé pravidlo má stav a mez v závorce ze sady pravidel typu. Upozorní, nebrání (rozhodnutí 7).
-import type { Vec2 } from '../geometry/index.ts';
+import { dot, type Vec2 } from '../geometry/index.ts';
 import { stairRailings } from '../railing/geometry.ts';
 import type { Model } from '../model/types.ts';
-import { isSquareTurn, segmentDirs } from './path.ts';
 import { requiredHeadroom } from './calc.ts';
+import { mm, stepChecks, type StairCheck } from './checks-steps.ts';
 import type { StairGeometry } from './geometry.ts';
 import { stairHeadroom } from './headroom.ts';
 import { stairSolids } from './solids.ts';
 import { supportParts } from './supports.ts';
 import { CANTILEVER_REACH, cantileverWall } from './wall.ts';
 import type { Stair, StairRules } from './types.ts';
-
-export type StairCheckKey =
-  | 'step'
-  | 'riser'
-  | 'tread'
-  | 'slope'
-  | 'risersPerRun'
-  | 'width'
-  | 'landing'
-  | 'headroom'
-  | 'fit'
-  | 'railing'
-  | 'wall'
-  | 'support'
-  | 'winders';
-
-export interface StairCheck {
-  readonly key: StairCheckKey;
-  readonly ok: boolean;
-  /** Text jako v Arditu: „2h + b = 630 mm (600–650, ideál 630)“. */
-  readonly text: string;
-  /** Zdroj meze (norma, sada pravidel). */
-  readonly source: string;
-}
-
-const mm = (v: number) => (Math.round(v * 10) / 10).toString().replace('.', ',');
-
-function basic(g: StairGeometry, s: Stair, r: StairRules, src: string): StairCheck[] {
-  const { riser: h, tread: b, slope } = g.steps;
-  const step = 2 * h + b;
-  const runs = g.layout.runs.map((x) => x.risers);
-  const most = Math.max(...runs);
-  const least = Math.min(...runs);
-  return [
-    {
-      key: 'step',
-      ok: step >= r.stepMin - 0.5 && step <= r.stepMax + 0.5,
-      text: `2h + b = ${mm(step)} mm (${r.stepMin}–${r.stepMax}, ideál ${r.stepTarget})`,
-      source: src,
-    },
-    {
-      key: 'riser',
-      ok: h <= r.riserMax + 1e-6,
-      text: `výška stupně ${mm(h)} mm (nejvýš ${r.riserMax})`,
-      source: src,
-    },
-    {
-      key: 'tread',
-      ok: b >= r.treadMin,
-      text: `šířka stupně ${mm(b)} mm (nejméně ${r.treadMin})`,
-      source: src,
-    },
-    {
-      key: 'slope',
-      ok: slope <= r.slopeMax + 1e-6,
-      text: `sklon ${mm(slope)}° (nejvýš ${r.slopeMax}°)`,
-      source: src,
-    },
-    {
-      key: 'risersPerRun',
-      ok: least >= r.risersMin && most <= r.risersMax,
-      text: `stupňů v rameni ${runs.join(' + ')} (${r.risersMin}–${r.risersMax})`,
-      source: src,
-    },
-    {
-      key: 'width',
-      ok: s.width >= r.widthMin,
-      text: `šířka ramene ${mm(s.width)} mm (nejméně ${r.widthMin})`,
-      source: src,
-    },
-  ];
-}
-
 /** Doplňkové kontroly: mezipodesta, podchodná výška, délka čáry, zabíhavé stupně. */
 function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: string): StairCheck[] {
   const out: StairCheck[] = [];
-  const dirs = segmentDirs(g.center);
-  const straight = dirs
-    .slice(1)
-    .some((d, i) => s.corners[i] !== 'winders' && !isSquareTurn(dirs[i] as Vec2, d));
-  if (straight && s.landingDepth < s.width)
+  const shallow = shallowLanding(g);
+  if (shallow)
     out.push({
       key: 'landing',
       ok: false,
-      text: `hloubka mezipodesty ${mm(s.landingDepth)} mm (nejméně šířka ramene ${mm(s.width)})`,
+      text: `hloubka mezipodesty ${mm(shallow.depth)} mm (nejméně šířka ramene ${mm(shallow.width)})`,
       source: src,
     });
   const need = Math.max(r.headroomMin, requiredHeadroom(g.steps.slope));
@@ -130,7 +54,7 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
     });
   }
   if (s.supports.length)
-    for (const sp of supportParts(model, s, g, stairSolids(g, s.width)))
+    for (const sp of supportParts(model, s, g, stairSolids(g)))
       if (sp.top === null)
         out.push({
           key: 'support',
@@ -158,14 +82,40 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
   return out;
 }
 
-/** Všechny kontroly schodiště (bez sady pravidel jen délka čáry a zabíhavé stupně). */
+/** Mezipodesta mezi rameny stejného směru mělčí než šířka ramene (z kostry), nebo null. */
+function shallowLanding(g: StairGeometry): { depth: number; width: number } | null {
+  const fl = g.skeleton.flights;
+  for (let i = 1; i < fl.length; i++) {
+    const [a, b] = [fl[i - 1] as (typeof fl)[number], fl[i] as (typeof fl)[number]];
+    if (a.winders || b.winders || dot(a.dir, b.dir) < 0.999) continue;
+    const pts = g.skeleton.landings.filter((l) => Math.abs(l.z - b.zStart) < 0.01).flatMap((l) => l.outline);
+    if (!pts.length) continue;
+    const us = pts.map((p: Vec2) => dot(p, a.dir));
+    const depth = Math.max(...us) - Math.min(...us);
+    if (depth < a.width - 0.5) return { depth, width: a.width };
+  }
+  return null;
+}
+
+/**
+ * Všechny kontroly schodiště (bez sady pravidel jen délka čáry a zabíhavé stupně). Kontrola nikdy nebrání
+ * příkazu, jen vrací nálezy (rozhodnutí C2); sada pravidel „Stávající schodiště“ (`silent`) nehlásí nic.
+ */
 export function stairChecks(model: Model, s: Stair, g: StairGeometry): StairCheck[] {
   const r = g.rules;
+  if (r?.silent) return [];
   if (!r)
     return extra(model, g, s, NO_RULES, 'bez kontrol').filter((c) => c.key === 'fit' || c.key === 'winders');
   const src = r.verified ? r.source : `${r.name} – hodnoty k ověření`;
-  return [...basic(g, s, r, src), ...extra(model, g, s, r, src)];
+  return [...stepChecks(g, s, r, src), ...extra(model, g, s, r, src)];
 }
+
+/** Jen nálezy (co neprošlo) – pro dotaz `stair.check` a seznam schodišť s nálezy (doplněk E15). */
+export const stairFindings = (model: Model, s: Stair, g: StairGeometry): StairCheck[] =>
+  stairChecks(model, s, g).filter((c) => !c.ok);
+
+export type { StairCheck, StairCheckKey } from './checks-steps.ts';
+export type { StairFix } from './fixes.ts';
 
 const NO_RULES: StairRules = {
   id: '',
@@ -183,4 +133,5 @@ const NO_RULES: StairRules = {
   widthMin: 0,
   headroomMin: 0,
   winderMin: 0,
+  silent: false,
 };
