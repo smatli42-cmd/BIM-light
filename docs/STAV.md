@@ -280,8 +280,8 @@ Na počítači z 2026-12-02 stačilo nainstalovat přes winget `Git.Git`, `OpenJ
 **Hotovo 2026-12-01:** schodiště S1 + S2, podlaží, tvary stěn, 2D kresba, typy čar ISO 128, rovina řezu u otvorů,
 strop podkroví, přesah střechy, nástroj ve 3D, ikony (podrobně v Hotovo).
 **Odloženo / pozastaveno:**
-- Schodiště S4b a dál – uživatel nespokojen; návrh k rozhodnutí `docs/navrh-schodiste-ai-2.md` (stopa → kostra →
-  díly, 15 nástrojů pro AI, etapy K0–K6, 5 věcí od uživatele) + doplňky z Archicadu `navrh-schodiste-ai-2-archicad.md`.
+- Schodiště S4b a dál – nahrazuje návrh 2 (stopa → kostra → díly, AI); závazné shrnutí a další kroky
+  `docs/navrh-schodiste-ai-2-rozhodnuti.md` (2026-12-06), zdůvodnění `navrh-schodiste-ai-2*.md`. Čeká na pokyn.
 - Vikýř etapy 2–4 – uživatel studuje skladby (`docs/STAV-vikyr.md`).
 - Okna a dveře v řezu a formulář pravidel kresby – uživatel promýšlí zadání; rozdělaná práce jen v lokální větvi
   `claude/okna-v-rezu-0515ea` na původním počítači (nepushnutá), formulář `docs/formular-okna-dvere*.json`.
