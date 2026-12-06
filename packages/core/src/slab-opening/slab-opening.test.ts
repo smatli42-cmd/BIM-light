@@ -58,7 +58,7 @@ describe('základ 19 / prvky stavby 15 / D3: otvor v desce', () => {
     expect(below.every((p) => p.kind === 'line' && p.stroke.lineType === 'solid')).toBe(true);
     f.run('slab.update', { slabIds: Object.keys(f.model.elements), topOffset: 2900 });
     const above = lines(drawView(f.model, f.viewId));
-    expect(above.every((p) => p.kind === 'line' && p.stroke.lineType === 'dashed')).toBe(true);
+    expect(above.every((p) => p.kind === 'line' && p.stroke.lineType === 'dash-dot')).toBe(true);
   });
 
   it('základ 25 / D3: posun desky vezme otvor s sebou, posun otvoru desku nechá; bod obrysu', () => {

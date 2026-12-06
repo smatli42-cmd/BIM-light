@@ -42,16 +42,19 @@ export function openingOutline(model: Model, o: Opening) {
   return [...st.map((s) => at(s, a)), ...st.reverse().map((s) => at(s, b))];
 }
 
-/** Čárkovaný obrys otvoru mimo rovinu řezu; otvor v řezu = nic. */
+/** Obrys otvoru mimo rovinu řezu (nad řezem čerchovaně, pod ním čárkovaně); otvor v řezu = nic. */
 export function drawOpening(model: Model, o: Opening, cutPlane: number, g: ResolvedEffect): Primitive[] {
   const host = getWall(model, o.hostId);
-  if (cutRelation(model, o, host, cutPlane) === 'cut') return [];
+  const relation = cutRelation(model, o, host, cutPlane);
+  if (relation === 'cut') return [];
+  // U1 (2026-12-06): nad rovinou řezu čerchovaně, pod ní (skrytá hrana) čárkovaně.
+  const lineType = relation === 'above' ? LINE_USE.above : LINE_USE.hidden;
   return [
     {
       kind: 'line',
       points: openingOutline(model, o),
       closed: true,
-      stroke: { pen: g.projectionPen, color: g.lineColor, lineType: LINE_USE.hidden },
+      stroke: { pen: g.projectionPen, color: g.lineColor, lineType },
       source: { elementId: o.id, role: 'otvor mimo řez' },
     },
   ];

@@ -72,8 +72,8 @@ describe('typy čar (katalog-typu-car)', () => {
     expect(patternLength('dashed')).toBe(7.5);
   });
 
-  it('ČSN 01 3420 / použití: nad řezem a skryté čárkovaně, osa a stopa řezu čerchovaně', () => {
-    expect(LINE_USE.above).toBe('dashed');
+  it('ČSN 01 3420 / použití: nad řezem, osa a stopa řezu čerchovaně, skryté čárkovaně (U1)', () => {
+    expect(LINE_USE.above).toBe('dash-dot');
     expect(LINE_USE.hidden).toBe('dashed');
     expect(LINE_USE.axis).toBe('dash-dot');
     expect(LINE_USE.sectionPlane).toBe('dash-dot');

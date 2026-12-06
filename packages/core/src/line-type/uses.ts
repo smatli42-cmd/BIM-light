@@ -3,8 +3,9 @@
 import type { LineType } from './library.ts';
 
 export const LINE_USE = {
-  /** Konstrukce nad rovinou řezu (stěna, deska, střecha, trám, otvor nad řezem). */
-  above: 'dashed',
+  /** Konstrukce nad rovinou řezu (stěna, deska, střecha, trám, otvor nad řezem); čerchovaně
+   * ve všech výkresech u všech prvků (změněno 2026-12-06 rozhodnutím uživatele U1, dřív čárkovaně). */
+  above: 'dash-dot',
   /** Skryté hrany, otvor mimo řez, otevírání čárkovaně, úrovně podlaží v řezu. */
   hidden: 'dashed',
   /** Osa prvku (trám, referenční čára stěny). */

@@ -37,7 +37,7 @@ describe(`${K} 22–25: kresba schodiště v půdorysu (ČSN 01 3420)`, () => {
   it(`${K} 22: podlaží nástupu – pod řezem plně, nad řezem čárkovaně, dvojitá čára řezu, kroužek a šipka`, () => {
     const { ed } = scene('schodiste-u');
     const ps = stairPrims(ed.model, '1.NP');
-    expect(lineTypes(ps)).toEqual(new Set(['solid', 'dashed']));
+    expect(lineTypes(ps)).toEqual(new Set(['solid', 'dash-dot']));
     expect(roles(ps).filter((r) => r === 'čára řezu')).toHaveLength(2);
     expect(roles(ps).filter((r) => r === 'kroužek výstupní čáry')).toHaveLength(1);
     expect(roles(ps).filter((r) => r === 'šipka výstupní čáry')).toHaveLength(1);

@@ -37,7 +37,7 @@ describe('plan-steny / Z6: stěna a rovina řezu', () => {
       height: { baseOffset: 1500, top: { kind: 'height', value: 1000 } },
     });
     const above = lines(prims(f, id));
-    expect(above.every((p) => p.kind === 'line' && p.stroke.lineType === 'dashed')).toBe(true);
+    expect(above.every((p) => p.kind === 'line' && p.stroke.lineType === 'dash-dot')).toBe(true);
   });
 
   it('změna roviny řezu přepne parapetní zídku do řezu', () => {
