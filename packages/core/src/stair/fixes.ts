@@ -42,8 +42,11 @@ export function goingFixes(stairId: Id, sk: StairSkeleton, r: StairRules, auto: 
     args: { stairId, risers: k },
     effect: `${why}: ${k} výšek po ${mm(sk.height / k)} mm`,
   });
-  if (steps.some((x) => x < r.stepMin) && n > sk.flights.length) out.push(count(n - 1, 'o výšku méně'));
-  if (steps.some((x) => x > r.stepMax)) out.push(count(n + 1, 'o výšku více'));
+  // Jiný počet výšek jde rozdělit jen tehdy, když aspoň jedno rameno nemá špendlík počtu.
+  const free = sk.flights.some((f) => !f.pinned);
+  if (free && steps.some((x) => x < r.stepMin) && n > sk.flights.length)
+    out.push(count(n - 1, 'o výšku méně'));
+  if (free && steps.some((x) => x > r.stepMax)) out.push(count(n + 1, 'o výšku více'));
   if (!auto)
     out.push({
       command: 'stair.setDivision',
@@ -85,12 +88,18 @@ export function riseFixes(stairId: Id, sk: StairSkeleton): StairFix[] {
 
 /** Opravy stupňů přečnívajících zónu (pevné b): zónu prodloužit, nebo b přizpůsobit zóně. */
 export function overFixes(stairId: Id, f: SkeletonFlight): StairFix[] {
+  // Délku jde zadat jen přímému rameni (zabíhavé má okraje s lomy – upraví se po bodech).
+  const longer: StairFix[] = f.winders
+    ? []
+    : [
+        {
+          command: 'stair.setFootprint',
+          args: { stairId, zone: f.zone + 1, length: Math.round((f.length + f.over) * 10) / 10 },
+          effect: `zónu ramene ${f.index + 1} prodloužit o ${mm(f.over)} mm`,
+        },
+      ];
   return [
-    {
-      command: 'stair.setFootprint',
-      args: { stairId, zone: f.zone + 1, length: Math.round((f.length + f.over) * 10) / 10 },
-      effect: `zónu ramene ${f.index + 1} prodloužit o ${mm(f.over)} mm`,
-    },
+    ...longer,
     {
       command: 'stair.setDivision',
       args: { stairId, going: 'fit' },

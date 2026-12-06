@@ -108,7 +108,8 @@ export const DIVISION_FIELDS: Record<keyof DivisionFields, JsonSchema> = {
         ['from', 'offset'],
       ),
     ],
-    description: 'poloha výstupní čáry (měří se na ní b)',
+    description:
+      'poloha výstupní čáry (měří se na ní b); platí pro přímá ramena – zabíhavé rameno má zatím vždy čáru podle normy',
   },
 };
 

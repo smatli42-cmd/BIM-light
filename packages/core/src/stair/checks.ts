@@ -33,13 +33,16 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
         : `podchodná výška ${Math.round(hr.min)} mm nad stupněm ${hr.at} (nejméně ${Math.round(need)})`,
     source: `${src}; 1500 + 750 / cos α`,
   });
-  if (g.layout.overflow > 0)
+  if (g.layout.overflow > 0) {
+    // Přesah je v násobcích b posledního ramene (skeleton-layout.ts).
+    const b = g.layout.runs[g.layout.runs.length - 1]?.going ?? g.steps.tread;
     out.push({
       key: 'fit',
       ok: false,
-      text: `čára je krátká o ${Math.round(g.layout.overflow * g.steps.tread)} mm (poslední rameno se prodlouží)`,
+      text: `čára je krátká o ${Math.round(g.layout.overflow * b)} mm (poslední rameno se prodlouží)`,
       source: 'BIM-light',
     });
+  }
   if (g.type.structure === 'cantilever') {
     const w = s.wallId ? cantileverWall(model, s, g, s.wallId) : null;
     out.push({

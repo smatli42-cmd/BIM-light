@@ -110,7 +110,13 @@ function writePart(
   else if (p[2] === 'stringer') e = c.w.add('IfcMember', [...head, en('STRINGER')]);
   else {
     const run = g.layout.runs[Number(p[1]) - 1];
-    const n = [int(run?.risers ?? 0), int(run?.treads ?? 0), g.steps.riser, g.steps.tread];
+    // Výška a šířka stupně ramene (ramena se po úpravě stopy nebo špendlíkem můžou lišit).
+    const n = [
+      int(run?.risers ?? 0),
+      int(run?.treads ?? 0),
+      run?.rise ?? g.steps.riser,
+      run?.going || g.steps.tread,
+    ];
     e = c.w.add('IfcStairFlight', [...head, ...n, en(run?.winders ? 'WINDER' : 'STRAIGHT')]);
   }
   const matId = list[0]?.materialId ?? g.type.materialId;
