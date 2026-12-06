@@ -1,12 +1,19 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-06 – návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Schodiště K1a – stopa ze zón, dělení se špendlíky, kostra (2026-12-06) – v `docs/STAV-schodiste.md` (Rozhodl Code 68–81), scény `?ukazka=schodiste-z1`, `schodiste-spendlik`, `schodiste-stavajici`
+
+- Schodiště se ukládá jako stopa ze zón a pravidla dělení (migrace 74 → 75, kresba dnešních schodišť beze změny); jádro
+  z nich počítá kostru. Stopa je pevná: co nevyjde, hlásí kontrola s opravami jako hotovými příkazy. Příkazy
+  `stair.setFootprint / setDivision / setStep`, dotazy `stair.get / check`; v info boxu Dělení stupňů a tlačítka oprav.
+  Sada pravidel „Stávající schodiště (bez kontrol)“. Otevřené pro K1b v `docs/STAV-schodiste.md`.
 
 ### Oprava U1: nad rovinou řezu dvojčerchovaně (2026-12-06), scéna `?ukazka=cara-nad-rezem`
 
@@ -280,7 +287,7 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 `kontrola-rozdilu`) a řádek do `docs/modely-chybovost.md`. K vyzkoušení z kol 7–8: `?ukazka=rozdeleni-steny`,
 `zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
 Aplikace je od 2026-12-04 v `apps/web` (dřív `apps/sandbox`).
-**Schodiště:** S4a zabíhavé stupně hotové 2026-12-04 (`?ukazka=schodiste-zabihave`); další práce pozastavena (viz Odloženo).
+**Schodiště (nové pojetí):** K1a hotové 2026-12-06 (`?ukazka=schodiste-z1`, `schodiste-spendlik`, `schodiste-stavajici`); další krok **K1b** (nástroj, úprava hranic, značka podle ČSN, zabíhavé stupně), pak K0 a K2 – `docs/navrh-schodiste-ai-2-rozhodnuti.md` část 4. Stará řada S je zastavená.
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.
@@ -432,7 +439,10 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po kole 8 oprav z revize, 2026-12-04)
+## Největší soubory (po K1a, 2026-12-06)
+
+**Návrh rozdělení (2026-12-06, čeká na souhlas uživatele):** `docs/STAV.md` má 43 KB – podrobné Hotovo kroků
+z 2026-12-01 a 2026-12-02 přesunout do `docs/STAV-archiv-4.md` (zde nechat jen nadpisy s odkazem).
 
 **Rozděleno 2026-12-01 se souhlasem uživatele (základ 33):** `docs/STAV.md` měl 41 KB – podrobné Hotovo kroků
 2026-11-29 a 2026-11-30 je v `docs/STAV-archiv-3.md` (zde jen nadpisy); STAV.md teď 29 KB. Tabulka níže beze změny
@@ -448,7 +458,7 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 | 250 | packages/core/src/dimension/layout.ts (kolo 8 – další změna rozvržení kót do vlastního souboru) |
 | 249 | apps/web/src/ui/section/section-input.ts (po kole 4: zrušení rozdělané operace po Zpět) |
 | 249 | packages/core/src/commands/wall/merge-dims.test.ts (kolo 7 – další test do nového souboru) |
-| 249 | packages/core/src/samples/scenes-strechy.ts |
+| 250 | packages/core/src/stair/library.ts (K1a: sada „Stávající schodiště“ – další sada nebo typ do vlastního souboru) |
 
 Rozděleno 2026-12-04 (kolo 8): `commands/editor.ts` → `commands/follow.ts`, `commands/wall/copy.ts` → `paste.ts`. Kolo 6: `section/draw.ts` (249 → 200) → `section/items.ts`. Rozděleno 2026-12-03 (kolo 4): `commands/editor.ts` → `history.ts` (247), `session/session.ts` → `snap-cache.ts` (243). Kolo 5c: obrysy výběru z `render/overlay.ts` (248 → 220) do `outlines.ts`.
 

@@ -5,6 +5,31 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K1a stopa → kostra (2026-12-06) – nové pojetí podle `navrh-schodiste-ai-2-rozhodnuti.md`; scény `?ukazka=schodiste-z1`, `schodiste-spendlik`, `schodiste-stavajici`
+
+- **Data (migrace 74 → 75):** schodiště nese `footprint` (stopa = zóny od nástupu k výstupu: rameno `left` / `right`,
+  podesta `outline` nebo `auto`), `footprintFrom` (`line` / `zones`), `division` (`risers` auto / číslo, `going` fit /
+  číslo, `top` below / flush, `walkline`) a `steps` (výjimky stupňů: `level`, `riserLine`). Špendlíky jsou u zón:
+  `risers` u ramene, `level` u podesty. Migrace vytvoří stopu z dnešní čáry stejným výpočtem – rozvržení všech
+  ukázek se schodištěm je beze změny (`stair/footprint-from-line.test.ts`).
+- **Kostra** (`stair/skeleton*.ts`, `division.ts`): počet výšek, rozdělení mezi ramena podle délek zón, E9 (rameno
+  s n výškami má n − 1 stupnic, součet ramen = celkem), E7 (`flush`), úrovně lineárně mezi pevnými body (podesty,
+  výjimky stupňů), hrany stupňů přímého ramene rovnoměrně mezi připíchnutými hranami; zabíhavé zóny dnešním
+  `winders.ts`. Stopa je pevná, nic se samo neposouvá.
+- **Odběratelé:** adaptér `skeleton-layout.ts` (kostra → `StairLayout`); řez, 3D, IFC, zábradlí, otvor ve stropě,
+  podpory a půdorys čtou šířku, b a h **po ramenech** (ramena se po úpravě stopy nebo špendlíkem můžou lišit).
+- **Kontroly** (`checks-steps.ts`, `fixes.ts`): 2h + b, b a sklon po ramenech; nové nálezy `going` (ramena mají
+  různé b), `rise` (nestejné výšky), `zone` (stupně přes konec zóny), `pins` (špendlík nejde dodržet). Nálezy nesou
+  opravy `{command, args, effect}`. Sada pravidel „Stávající schodiště (bez kontrol)“ nehlásí nic. Kontrola nikdy
+  nebrání příkazu ani kresbě.
+- **Příkazy a dotazy:** `stair.setFootprint` (celá stopa / jedna zóna / délka ramene), `stair.setDivision` (pravidla
+  a špendlíky), `stair.setStep` (výjimka stupně), `stair.create` s `footprint`; `stair.get` (záměr a kostra,
+  `detail: 'steps'`), `stair.check` (jen nálezy s opravami). Dnešní `stair.*` a nástroj fungují dál. Scénář AI
+  `ai/scenario-stair-footprint.test.ts`.
+- **Info box:** sekce *Dělení stupňů* (počty výšek po ramenech, špendlík počtu výšek ramene a výšky podesty – pole
+  z popisu parametrů `STAIR_PIN_FIELDS`, prázdné = dopočítat), v *Kontrole* tlačítka oprav; u stopy po zónách se
+  skryjí pole čáry a šířky a úchopy bodů čáry. E2E `apps/web/e2e/schodiste-stopa.spec.ts`.
+
 ### S4a zabíhavé stupně (2026-12-04) – `?ukazka=schodiste-zabihave`
 
 - **Zabíhavé stupně v lomu** do L, do U i trojramenné; každý lom zvlášť podesta / zabíhavé (`corners`, info box
@@ -308,8 +333,44 @@ Další rozhodnutí S1:
 67. Ukázkový dům zabíhavé schodiště nemá: U s podestou v chodbě drží otvor a kótu k nosné zdi (D4); ukázka je
     ve scéně `schodiste-zabihave`.
 
+68. (K1a) **Adaptér kostra → `StairLayout`** místo přepisu odběratelů: řez, 3D, IFC, zábradlí, otvor a půdorys čtou
+    ramena, podesty a stupně jako dosud, vstupem je kostra. Rameno nese navíc `width`, `going`, `rise`, `zEnd`.
+69. Čára se šířkou zůstává u schodiště jako **rychlé vytvoření stopy** (`footprintFrom: 'line'`): `stair.update`
+    s čárou, šířkou, polohou čáry nebo lomy vytvoří stopu znovu z čáry (dnešní nástroj a úchopy fungují dál). Změna
+    výšky nebo typu stopu nemění – dřív se poslední rameno samo prodloužilo, teď to ohlásí kontrola s opravou.
+    U stopy `zones` jsou `points` jen osa pro odběratele; `stair.update` se šířkou, polohou čáry nebo lomy se
+    odmítne s odkazem na `stair.setFootprint`.
+70. Špendlíky jsou uložené u zón: rameno `risers`, podesta `level` = výška **nad nástupem** (Revit *Relative
+    Height*); výjimky stupňů ve `steps` podle čísla výšky od nástupu.
+71. Špendlík výšky podesty platí **přesně**; h se pak mezi úseky liší a kontrola nabídne „dát na násobek h“ nebo
+    „zrušit špendlík“. Zaokrouhlení na násobek h by špendlík tiše měnilo.
+72. Špendlík, který nejde dodržet (podesta mimo sousední úrovně, hrana mimo rameno), příkaz odmítne; stane-li se
+    nedodržitelným později (změna výšky), kostra ho vynechá a kontrola hlásí nález `pins`.
+73. Pevné b (`going` číslem): stupně od začátku zóny; zbytek zóny je vodorovný kus v úrovni horního konce ramene,
+    přesah zóny je nález `zone` s opravami (prodloužit zónu / b podle zóny).
+74. Podesta `auto` = plocha mezi rameny z průsečíků okrajů (rovně, do L). Ramena proti sobě (U) plochu nedají –
+    chyba „zadejte obrys“.
+75. Rameno s jedinou výškou bez stupnice je zóna s okraji nulové délky (směr výstupu kolmo k hraně).
+76. Adresování v příkazech: `zone` od 1 (`stair.setFootprint`), `flight` od 1 a `landing` k = podesty nad ramenem k
+    (`stair.setDivision`), `step` = číslo výšky od nástupu (`stair.setStep`).
+77. Opravy míří na b = max(nejmenší b sady, ⌊ideál 2h + b − 2h⌋); první rameno se mění u nástupu, ostatní u svého
+    konce (podesta se nehýbe). Vždy se nabízí i „o výšku méně / více“ a zrušení špendlíku.
+78. „Stávající schodiště (bez kontrol)“ je další sada pravidel (`silent`), přiřazuje se typu jako ostatní; migrace
+    ji doplní do projektů, které už sady mají.
+79. Výsledek příkazu nálezy nenese (tvar výsledku je společný všem příkazům) – AI volá `stair.check`. Zvážit v K0.
+80. Půdorysná kresba (značka, popis, výstupní čára) zůstává dnešní, jen čte b a šířku po ramenech; popis podle U2,
+    `flush` v kresbě a výstupní čára podle E8 patří do K1b.
+81. Info box: táž oprava se nabízí jen u prvního nálezu; schodiště se stopou po zónách nenabízí úchopy bodů čáry
+    (tažení by stopu vytvořilo znovu z čáry).
+
 ## Otevřené
 
+- **Pro K1b (nové pojetí):** nástroj ukládající stopu s náhledem zbývajících stupňů (E1); úchopy okrajů zón
+  a obrysu podesty (bod 4 uživatele – dnes jen příkazem `stair.setFootprint`); půdorysná značka podle ČSN z kostry
+  (U2 n × h × b po ramenech, E7–E12, `flush`); zábradlí a schodnice podle okrajů kostry (dnes z osy a šířky ramene);
+  obecné okraje zabíhavé zóny (dnes jen okraje se stejným počtem lomů přes `winders.ts`) a `walkline` v ní;
+  skládané konstrukce s nestejnými stupni v rameni (zubová schodnice počítá s průměrným b a h); `flush` ověřit
+  v řezu a 3D; výjimka obrysu stupně (K3); nálezy v odpovědi příkazu (K0).
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
 - Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).
 - Úchop šířky ramene a šipka „+/− stupeň“ na konci ramene; barvy fází schodiště ve 3D.
