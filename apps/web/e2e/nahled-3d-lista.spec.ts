@@ -96,11 +96,15 @@ test('3D lišta / Arditu: procházka – Shift+F3, W jde vpřed v úrovni očí,
   await expect.poll(async () => (await scene(page)).walking).toBe(true);
   const e0 = (await scene(page)).eye;
   expect(e0[2]).toBeCloseTo(1.6, 2);
+  // Čeká na posun, ne pevnou dobu: v CI běží snímky pomaleji (nález R1206-1).
+  const moved = async () => {
+    const e = (await scene(page)).eye;
+    return Math.hypot(e[0]! - e0[0]!, e[1]! - e0[1]!);
+  };
   await page.keyboard.down('w');
-  await page.waitForTimeout(400);
+  await expect.poll(moved).toBeGreaterThan(0.2);
   await page.keyboard.up('w');
   const e1 = (await scene(page)).eye;
-  expect(Math.hypot(e1[0]! - e0[0]!, e1[1]! - e0[1]!)).toBeGreaterThan(0.2);
   expect(e1[2]).toBeCloseTo(1.6, 2);
   // W během procházky nespustí nástroj stěny v půdorysu.
   expect(await page.evaluate(() => window.__bim!.tool())).toBe('select');

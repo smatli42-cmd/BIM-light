@@ -350,7 +350,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 |---|---|---|---|
 | 71-1 | střední | D | Hlídač „generátory nevolí vzhled samy“ kontroluje jen soubory `draw*` – asi čtvrtinu generátorů (`tools/generator-rules.test.mjs`). |
 | 71-2 | střední | D | Hlídač „rozhraní jen přes příkazy AI“ nevidí příkazy předané proměnnou (`tools/ui-commands.test.mjs`). |
-| R1206-1 | střední | D | Nestabilní e2e „3D lišta / procházka – W jde vpřed“ (`e2e/nahled-3d-lista.spec.ts:93`): po 400 ms držení W čeká posun > 0,2 m, v CI vyšlo 0,1999 a 0,19985 (i při opakování) – práh na hraně rychlosti chůze; shodil CI u commitu jen s dokumenty (024e336) a zablokoval nasazení. Čekat na posun dotazem (`expect.poll`), ne pevnou dobou. |
 | 00-1 | nízký | D | Funkce delší než 50 řádků (lint varuje): nejdřív `StairPartsFields.tsx` a `StairTypeFields.tsx`, rozdělit při doteku. |
 | 67-2 | nízký | D | Stejné malé pomůcky (`at`, `click`, `beams`…) se v e2e píšou znovu v mnoha souborech (`e2e/*.spec.ts`). |
 | 70-1 | nízký | D | Neúspěšný e2e test se v CI jednou zopakuje bez hlášení – občas padající test zůstane nevidět (`playwright.config.ts`). |
