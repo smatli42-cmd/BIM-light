@@ -89,7 +89,7 @@ export function drawStairPlan(
       });
   for (const l of structureLines(g, s.width, br ? cutZ : null)) {
     if (!shown(l.part) || (l.hidden && ctx.detail === 'coarse')) continue;
-    const stroke = l.hidden ? { ...solid, lineType: LINE_USE.hidden } : l.part === 'below' ? solid : dashed;
+    const stroke = l.part === 'above' ? dashed : l.hidden ? { ...solid, lineType: LINE_USE.hidden } : solid;
     out.push({ kind: 'line', points: l.points, closed: false, stroke, source: src(l.role) });
   }
   if (br) {

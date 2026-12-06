@@ -19,12 +19,13 @@ describe('rozhodnutí / U1: čára nad rovinou řezu', () => {
 
   it(`${K}: stěna, deska, otvor ve stropě, trám a okno nad řezem`, () => {
     for (const [name, re] of [
+      ['stěna', /^stěna nad řezem/],
       ['deska', /^deska nad řezem/],
       ['otvor ve stropě', /^otvor v desce/],
       ['trám', /^trám nad řezem/],
       ['okno nad řezem', /^otvor mimo řez/],
     ] as const) {
-      const found = withRole(ps, re).filter((p) => lt(p) !== 'solid');
+      const found = withRole(ps, re);
       expect(found.length, name).toBeGreaterThan(0);
       expect(
         found.every((p) => lt(p) === 'dash-dot'),
@@ -49,9 +50,7 @@ describe('rozhodnutí / U1: čára nad rovinou řezu', () => {
   });
 
   it('rozhodnuti / U1: skrytá hrana pod řezem zůstala čárkovaná', () => {
-    const f = withRole(ps, /^otvor mimo řez/);
-    expect(f.length).toBeGreaterThan(0);
-    // okno s parapetem 900 leží v řezu (neprochází sem); otvor pod řezem má čárkovaně: rovina řezu nad ním.
+    // Rovina řezu 2 500 mm: okno s parapetem 900 je celé pod ní.
     const m2 = buildSample(findSample('cara-nad-rezem')!, sequentialIds());
     const v = Object.values(m2.views)[0]!;
     (m2.views[v.id] as { cutPlane: number }).cutPlane = 2500;

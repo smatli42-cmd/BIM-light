@@ -25,6 +25,17 @@ export const ABOVE_CUT_SCENE: Sample = {
       c.run('window.place', { wallId: south, template: 'okno-1k', center: vec(2000, 0), sill: 900 });
       c.run('window.place', { wallId: south, template: 'okno-kulate', center: vec(6000, 0), sill: 2200 });
     }
+    const pillar = c.run('wall.rectangle', {
+      storeyId: c.storeyId,
+      typeId: c.type('Zdivo 300'),
+      a: vec(3500, 2000),
+      b: vec(4100, 2600),
+      status: 'new',
+    });
+    c.run('wall.setHeight', {
+      wallIds: pillar,
+      height: { baseOffset: 1500, top: { kind: 'height', value: 1000 } },
+    });
     c.run('slab.create', {
       storeyId: c.storeyId,
       typeId: c.slabType('ŽB strop 250'),
