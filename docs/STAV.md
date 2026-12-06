@@ -8,7 +8,15 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
-### Čára nad rovinou řezu čerchovaně – U1 (2026-12-06), scéna `?ukazka=cara-nad-rezem`
+### Oprava U1: nad rovinou řezu dvojčerchovaně (2026-12-06), scéna `?ukazka=cara-nad-rezem`
+
+- `LINE_USE.above = 'dash-double-dot'` (ISO 128-2 typ 05, dvě tečky; zdroj skripta ČVUT FA, Jirka, PS I, 2021); osy a stopa
+  řezu zůstávají `dash-dot`, skryté hrany pod řezem `dashed`. Pero čar nad řezem je jedno číslo `ABOVE_PEN` (výchozí 5,
+  tlusté) v `line-type/uses.ts`; všechny generátory berou čáru z `aboveStroke()`. Rozhodl Code: pero je konstanta jádra,
+  ne nastavení stylu pohledu. Otevřené: uživatel ověří tloušťku (podle něj nebude úplně tlustá) – změna = jedna hodnota.
+- Chyba byla v zadání U1 (jedna tečka); dokumenty, nápověda, testy a scéna opraveny.
+
+### Čára nad rovinou řezu čerchovaně – U1 (2026-12-06; typ čáry viz oprava výše)
 
 - Rozhodnutí uživatele U1: vše nad rovinou řezu je v půdorysu čerchované (`LINE_USE.above = 'dash-dot'`) u všech
   prvků; otvor nad řezem se kreslí čerchovaně, pod řezem (skrytá hrana) čárkovaně. Opraveny dokumenty (katalog typů čar,

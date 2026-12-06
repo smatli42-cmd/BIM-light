@@ -21,13 +21,13 @@ Každý typ má vzor **v milimetrech na papíře** (čárka 6 mm, mezera 1,5 mm,
 
 - **plná** – obrysy, viditelné hrany, kóty;
 - **čárkovaná** (i krátká, dlouhá a řídká) – skryté hrany pod rovinou řezu, bourání;
-- **čerchovaná** (i krátká a s čárkou) – osy, stopa roviny řezu (tenká, konce tlustě) a všechny konstrukce nad rovinou řezu;
-- **dvojčerchovaná** – hranice pozemku, obrysy přilehlých částí;
+- **čerchovaná** (i krátká a s čárkou) – osy, stopa roviny řezu (tenká, konce tlustě);
+- **dvojčerchovaná** (dvě tečky) – všechny konstrukce nad rovinou řezu, hranice pozemku, obrysy přilehlých částí;
 - **tečkovaná** – části před rovinou řezu, pomocné čáry.
 
-Program sám používá čerchovanou pro **všechno nad rovinou řezu** (u všech prvků, ve všech výkresech; rozhodnutí
-uživatele 2026-12-06), pro osy a stopu řezu, čárkovanou pro skryté hrany pod řezem a bourání. Vyzkoušej ve scéně
-`?ukazka=cara-nad-rezem`.
+Program sám používá dvojčerchovanou pro **všechno nad rovinou řezu** (u všech prvků, ve všech výkresech; rozhodnutí
+uživatele 2026-12-06), pro osy a stopu řezu čerchovanou (jedna tečka), čárkovanou pro skryté hrany pod řezem a bourání. Vyzkoušej ve scéně
+`?ukazka=cara-nad-rezem` (rozdíl jedné a dvou teček vidíš u osy trámu a u otvoru ve stropě). Tloušťka těchto čar je zatím jedna společná; pokud ti přijde moc silná, řekni.
 
 ## Jak na to
 

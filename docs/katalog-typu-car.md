@@ -29,8 +29,8 @@ převzala ČSN EN ISO 7519 z 2024)
 | 01 plná tlustá / velmi tlustá | obrysy řezaných konstrukcí, tlusté konce stopy řezu |
 | 01 plná tenká | viditelné hrany pod rovinou řezu, kóty, šrafy, odkazové čáry |
 | 02 čárkovaná | skryté hrany pod rovinou řezu, bourání, hranice |
-| 04 čerchovaná tenká | osy, osy souměrnosti, stopa roviny řezu mezi tlustými konci a **všechny konstrukce nad rovinou řezu** (překlady, trámy, otvory ve stropě…) *(změněno 2026-12-06 rozhodnutím uživatele U1)* |
-| 05 dvojčerchovaná | hranice pozemku (tlustá), obrysy přilehlých částí, krajní polohy pohyblivých částí |
+| 04 čerchovaná tenká | osy, osy souměrnosti, stopa roviny řezu mezi tlustými konci |
+| 05 dvojčerchovaná | **všechny konstrukce nad rovinou řezu** (překlady, trámy, otvory ve stropě…; tlustá, pero `ABOVE_PEN`), hranice pozemku (tlustá), obrysy přilehlých částí, krajní polohy pohyblivých částí *(nad řezem: U1 2026-12-06, opraveno téhož dne z jedné tečky na dvě, zdroj skripta ČVUT FA, Jirka, Pozemní stavitelství I, 2021)* |
 | 07 tečkovaná | ISO 128-23: obrysy částí **před** rovinou řezu; pomocné a orientační čáry |
 
 Poměr tlouštěk tenká : tlustá : velmi tlustá = 1 : 2 : 4 (ČSN 01 3420).
@@ -63,15 +63,21 @@ fórum Graphisoft „Line type scales“.
 | dashed-short | čárkovaná krátká | z 02 | 3 / 1,5 | drobné skryté hrany, otevírání |
 | dashed-long | čárkovaná dlouhá | z 02 | 12 / 3 | dlouhé skryté hrany ve velkém měřítku |
 | dashed-spaced | čárkovaná řídká | 03 | 6 / 9 | orientační hranice |
-| dash-dot | čerchovaná | 04 | 12 / 1,5 / 0,5 / 1,5 | osy, stopa roviny řezu, konstrukce nad rovinou řezu |
+| dash-dot | čerchovaná | 04 | 12 / 1,5 / 0,5 / 1,5 | osy, stopa roviny řezu |
 | dash-dot-short | čerchovaná krátká | 10 | 6 / 1,5 / 0,5 / 1,5 | osy malých prvků |
 | long-short-dash | čerchovaná s čárkou | 08 | 12 / 1,5 / 3 / 1,5 | osy, kde tečka zaniká |
-| dash-double-dot | dvojčerchovaná | 05 | 12 / 1,5 / 0,5 / 1,5 / 0,5 / 1,5 | hranice pozemku, přilehlé části |
+| dash-double-dot | dvojčerchovaná | 05 | 12 / 1,5 / 0,5 / 1,5 / 0,5 / 1,5 | konstrukce nad rovinou řezu, hranice pozemku, přilehlé části |
 | dotted | tečkovaná | 07 | 0,5 / 1,5 | části před rovinou řezu, pomocné čáry |
 
-Použití v generátorech je na jednom místě (`line-type/uses.ts`, `LINE_USE`): nad řezem, osa a stopa řezu
-čerchovaně, skryté hrany a hranice (čára 1,30 m v podkroví) čárkovaně. **Čára nad rovinou řezu je vždy ve všech
-výkresech čerchovaná, nehledě na prvek** (změněno 2026-12-06 rozhodnutím uživatele U1; dřív čárkovaně).
+Použití v generátorech je na jednom místě (`line-type/uses.ts`, `LINE_USE`): nad řezem dvojčerchovaně,
+osa a stopa řezu čerchovaně, skryté hrany a hranice (čára 1,30 m v podkroví) čárkovaně. **Čára nad rovinou řezu je
+vždy ve všech výkresech čerchovaná se dvěma tečkami (ISO 128-2 typ 05), nehledě na prvek** (U1 2026-12-06 zadala
+„čerchovaně“, opraveno téhož dne na dvě tečky; zdroj: skripta ČVUT FA, Jirka, Pozemní stavitelství I, 2021: „nad:
+čerchovaně se 2 tečkami, osy prvků: čerchovaně s 1 tečkou, zakryté hmotou: čárkovaně“; pořadí při splývání: řezové
+a viditelné > zakryté > hrany nad > řezová rovina > osy). **Tloušťka:** jedno číslo pera `ABOVE_PEN` v `uses.ts`
+(výchozí 5 = tlustá podle skript; uživatel si tloušťku ověří, změna = jedna hodnota; všechny generátory berou čáru
+z `aboveStroke()`). Rozhodl Code: pero je konstanta jádra, ne nastavení stylu pohledu (to by chtělo novou kategorii
+grafiky; zatím nepotřeba).
 
 ## 4. Rozhodl Code (k potvrzení)
 

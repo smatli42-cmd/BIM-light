@@ -6,7 +6,7 @@ jsou zdůvodnění; **při rozporu platí tento soubor**. Část 1 rozhodl uživ
 
 ## 1. Rozhodl uživatel
 
-- **U1 – nad rovinou řezu čerchovaně.** „Čára nad rovinou řezu je vždy ve všech výkresech čerchovaná, nehledě na
+- **U1 – nad rovinou řezu čerchovaně se dvěma tečkami** (opraveno 2026-12-06: uživatel napsal „čerchovaná“, upřesnil „se dvěma tečkami“; zdroj skripta ČVUT FA, ISO 128-2 typ 05, `dash-double-dot`; tloušťku uživatel ještě ověří, jedno číslo `ABOVE_PEN`). „Čára nad rovinou řezu je vždy ve všech výkresech čerchovaná, nehledě na
   to, o jaký objekt se jedná.“ Mění dosavadní „čárkovaně“ (rozhodnutí prvky stavby 7, `katalog-typu-car.md`,
   `katalog-okna-dvere.md` ř. 83, `katalog-schodiste-zabradli.md` bod 8). Provede se samostatným krokem: užití čáry
   `LINE_USE.above`, dotčené dokumenty a testy najednou. Skryté hrany pod řezem zůstávají čárkovaně.
@@ -66,7 +66,7 @@ kvůli příčce v patře nad (E11); stěna pod ramenem jako vazba stěny (E13);
 
 | Krok | Obsah | Model, effort |
 |---|---|---|
-| U1 | čára nad rovinou řezu čerchovaně u všech prvků: `LINE_USE.above`, dokumenty, testy, ukázka | Sonnet 5.5, medium |
+| U1 | čára nad rovinou řezu dvojčerchovaně u všech prvků: `LINE_USE.above`, dokumenty, testy, ukázka | Sonnet 5.5, medium |
 | K1a | data stopy a kostry, dělení (přímá ramena a podesty), špendlíky, migrace z čáry, kontroly z kostry | Fable 5.2, high |
 | K1b | nástroj (čára vlevo / střed / vpravo, náhled E1), úprava hranic, půdorysná značka podle ČSN, zabíhavé stupně | Fable 5.2, high |
 | K0 | most k AI (MCP server, obrázek zpět) | Opus 5.5, high |

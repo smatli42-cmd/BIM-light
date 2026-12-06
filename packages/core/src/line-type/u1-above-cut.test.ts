@@ -51,14 +51,26 @@ describe('rozhodnutí / U1: čára nad rovinou řezu', () => {
   });
 
   it(`${K}: pero čar nad řezem je u všech prvků stejné a pochází z ABOVE_PEN`, () => {
-    const above = ps.filter((p) => p.kind === 'line' && /nad řezem|^otvor v desce|^otvor mimo/.test(p.source.role));
+    const above = ps.filter(
+      (p) => p.kind === 'line' && /nad řezem|^otvor v desce|^otvor mimo/.test(p.source.role),
+    );
     const pens = new Set(
       above.filter((p) => lt(p) === 'dash-double-dot').map((p) => (p.kind === 'line' ? p.stroke.pen : 0)),
     );
     expect([...pens]).toEqual([ABOVE_PEN]);
     const roles = new Set(above.map((p) => (p.kind === 'line' ? p.source.role : '')));
     expect(roles.size).toBeGreaterThan(3);
-    expect(aboveStroke({ color: '#000' })).toEqual({ pen: ABOVE_PEN, color: '#000', lineType: LINE_USE.above });
+    expect(aboveStroke({ color: '#000' })).toEqual({
+      pen: ABOVE_PEN,
+      color: '#000',
+      lineType: LINE_USE.above,
+    });
+  });
+
+  it(`${K}: ve scéně je vidět rozdíl – osy (referenční čára) mají jednu tečku, nad řezem dvě`, () => {
+    const axes = withRole(ps, /^referenční čára/);
+    expect(axes.length).toBeGreaterThan(0);
+    expect(axes.every((p) => lt(p) === 'dash-dot')).toBe(true);
   });
 
   it('rozhodnuti / U1: skrytá hrana pod řezem zůstala čárkovaná', () => {

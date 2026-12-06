@@ -16,7 +16,7 @@ a parapety se kreslí jako u běžného okna. Tak to dělá Revit (okno v řezan
 ČSN 01 3420 (rovina řezu se vede okny).
 
 Výjimka podle ČSN: otvor s **parapetem od 2 000 mm** nad podlažím (nadsvětlík, vysoko položené pásové okno)
-zůstává **nad rovinou** – kreslí se čerchovaným obrysem a stěnu nepřeruší. Stejné pravidlo platí pro niky
+zůstává **nad rovinou** – kreslí se dvojčerchovaným obrysem a stěnu nepřeruší. Stejné pravidlo platí pro niky
 a prázdné otvory. Otvor celý pod rovinou řezu se kreslí čárkovaně (skrytá hrana).
 
 ## Zobrazení v půdorysu u otvoru
@@ -25,7 +25,7 @@ Vyber okno, dveře nebo otvor → info box › **Zobrazení v půdorysu** (pří
 
 - *automaticky* – pravidlo výše;
 - *vždy řezem* – otvor se řeže vždy (i nadsvětlík), ve středu své výšky;
-- *nad rovinou (čerchovaně)* – otvor je vždy čerchovaný, např. pásové okno, které na výkrese nechceš řezem.
+- *nad rovinou (dvojčerchovaně)* – otvor je vždy dvojčerchovaný, např. pásové okno, které na výkrese nechceš řezem.
 
 Výšku, ve které se otvor v půdorysu řeže, ukáže dotaz `opening.list` (`planCutHeight`).
 
