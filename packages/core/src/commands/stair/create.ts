@@ -9,11 +9,21 @@ import { stairGeometry } from '../../stair/geometry.ts';
 import { defaultStairType } from '../../stair/library.ts';
 import { cantileverWall } from '../../stair/wall.ts';
 import { presetPoints, STAIR_SHAPES, STAIR_SHAPE_NAMES, type StairShape } from '../../stair/presets.ts';
+import { DEFAULT_DIVISION, type StairZone } from '../../stair/footprint.ts';
 import type { Stair } from '../../stair/types.ts';
 import { createRailing } from '../railing/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
+  DIVISION_FIELDS,
+  divisionFrom,
+  withLineFootprint,
+  withZones,
+  ZONES_SCHEMA,
+  type DivisionFields,
+} from './intent.ts';
+import {
+  checkCorners,
   checkStair,
   cornersFor,
   GROUP,
@@ -25,7 +35,9 @@ import {
 
 interface CreateParams extends StairFields {
   storeyId: Id;
-  points: Vec2[];
+  points?: Vec2[];
+  footprint?: StairZone[];
+  division?: DivisionFields;
   railingTypeId?: Id;
 }
 
@@ -58,8 +70,10 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
   if (!model.storeys[p.storeyId]) fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
   const t = p.typeId ? { model, typeId: p.typeId } : defaultStairType(model, newId);
   if (!t.model.stairTypes[t.typeId]) fail('not-found', `Typ schodiště ${t.typeId} neexistuje`);
+  if (!p.points && !p.footprint) fail('invalid-params', 'Zadejte points (čára) nebo footprint (zóny)');
   const width = p.width ?? 1000;
-  const s: Stair = {
+  const line = p.points ?? [];
+  const base: Stair = {
     id: newId(),
     ifcClass: 'IfcStair',
     category: 'stair',
@@ -68,10 +82,14 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
     variant,
     storeyId: p.storeyId,
     typeId: t.typeId,
-    points: p.points.map((q) => ({ x: q.x, y: q.y })),
+    footprint: [],
+    footprintFrom: 'line',
+    division: divisionFrom(p.division ?? {}, DEFAULT_DIVISION),
+    steps: {},
+    points: line.map((q) => ({ x: q.x, y: q.y })),
     lineAt: p.lineAt ?? 'center',
     width,
-    corners: cornersFor(p.points, p.corners),
+    corners: cornersFor(line, p.corners),
     winderMethod: p.winderMethod ?? 'proportional',
     landingDepth: p.landingDepth ?? width,
     height: heightFrom(p.storeyId, p),
@@ -80,6 +98,9 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
     startFooting: p.startFooting ?? null,
     wallId: p.wallId ?? null,
   };
+  if (!p.footprint) checkCorners(base);
+  // Stopa: zadané zóny, nebo rychlé vytvoření z čáry se šířkou (rozhodnutí C1); dál je pevná.
+  const s = p.footprint ? withZones(base, p.footprint) : withLineFootprint(t.model, base);
   const st = checkStair(t.model, autoWall(t.model, s));
   const r = withRailings({ ...t.model, stairs: { ...t.model.stairs, [st.id]: st } }, st, p, newId, variant);
   return { model: r.model, created: [s.id, ...r.ids] };
@@ -89,7 +110,9 @@ export const stairCreate = defineCommand<CreateParams>({
   name: 'stair.create',
   label: 'Schodiště',
   description:
-    'Vytvoří schodiště ze zadané čáry points (od nástupu k výstupu; v lomu podle corners podesta – rovně = ' +
+    'Vytvoří schodiště. Stopa (kde jsou stupně a kde podesta) buď po zónách footprint (ramena s levým ' +
+    'a pravým okrajem, podesty obrysem – přesně tam, kde je chcete; pravidla dělení division), nebo rychle ' +
+    'ze zadané čáry points (od nástupu k výstupu; v lomu podle corners podesta – rovně = ' +
     'mezipodesta, v pravém úhlu = podesta – nebo zabíhavé stupně v lomu do 150°). lineAt říká, kde čára leží v šířce ramene (osa / levý / pravý okraj ve ' +
     'směru výstupu). Výška z podlaží storeyId do podlaží nad (height null) nebo pevná; počet a výška stupňů ' +
     'se spočítají z typu (max. výška, min. hloubka stupně) podle ČSN 73 4130. Vrací id schodiště; ' +
@@ -99,10 +122,15 @@ export const stairCreate = defineCommand<CreateParams>({
     {
       storeyId: S.id,
       points: { type: 'array', items: S.point, minItems: 2 },
+      footprint: ZONES_SCHEMA,
+      division: {
+        ...S.object(DIVISION_FIELDS, []),
+        description: 'pravidla dělení stupňů (stair.setDivision)',
+      },
       ...STAIR_FIELDS,
       railingTypeId: { ...S.id, description: 'typ zábradlí po nakreslení (railingType.list)' },
     },
-    ['storeyId', 'points'],
+    ['storeyId'],
   ),
   run: (model, p, ctx) => createStair(model, p, ctx.newId, ctx.variant),
 });

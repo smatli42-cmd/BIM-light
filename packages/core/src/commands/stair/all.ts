@@ -1,6 +1,8 @@
 // Příkazy schodiště (katalog-schodiste, S1) pro registr jádra.
 import { stairCreate, stairCreatePreset } from './create.ts';
+import { stairSetDivision, stairSetStep } from './division.ts';
 import { stairDelete, stairUpdate } from './edit.ts';
+import { stairSetFootprint } from './footprint.ts';
 import { STAIR_SUPPORT_COMMANDS } from './supports.ts';
 import { STAIR_TYPE_COMMANDS } from './type.ts';
 
@@ -9,6 +11,9 @@ export const STAIR_COMMANDS = [
   stairCreatePreset,
   stairUpdate,
   stairDelete,
+  stairSetFootprint,
+  stairSetDivision,
+  stairSetStep,
   ...STAIR_SUPPORT_COMMANDS,
   ...STAIR_TYPE_COMMANDS,
 ] as const;

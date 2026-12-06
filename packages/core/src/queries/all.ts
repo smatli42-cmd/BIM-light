@@ -64,6 +64,7 @@ import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
 import { roofFrameList, roofFramePreview, roofFrameTrusses } from './roof-frames.ts';
 import { dormerList, dormerTypeList } from './dormers.ts';
+import { stairCheck, stairGet } from './stair-skeleton.ts';
 import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
 
@@ -106,6 +107,8 @@ export const CORE_QUERIES = [
   dormerList,
   dormerTypeList,
   stairList,
+  stairGet,
+  stairCheck,
   stairSolve,
   stairTypeList,
   stairRulesList,

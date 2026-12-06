@@ -132,10 +132,15 @@ export function heightFrom(storeyId: Id, p: StairFields, prev?: HeightBinding): 
   return { baseStoreyId: storeyId, baseOffset, top: { kind: 'storey', storeys, offset } };
 }
 
-/** Zkontroluje schodiště proti projektu; chyba = fail (příkaz se odmítne). */
-export function checkStair(m: Model, s: Stair): Stair {
+/** Zalomení musí odpovídat vnitřním bodům čáry. */
+export function checkCorners(s: Pick<Stair, 'corners' | 'points'>): void {
   if (s.corners.length !== Math.max(0, s.points.length - 2))
     fail('invalid-params', `corners: má mít ${Math.max(0, s.points.length - 2)} položek (vnitřní body čáry)`);
+}
+
+/** Zkontroluje schodiště proti projektu; chyba = fail (příkaz se odmítne). */
+export function checkStair(m: Model, s: Stair): Stair {
+  checkCorners(s);
   for (const x of s.supports)
     if (x.beamTypeId && !m.beamTypes[x.beamTypeId])
       fail('not-found', `Typ profilu ${x.beamTypeId} neexistuje`);

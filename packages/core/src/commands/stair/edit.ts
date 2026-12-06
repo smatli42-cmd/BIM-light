@@ -5,6 +5,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Stair } from '../../stair/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { withLineFootprint } from './intent.ts';
 import {
   checkStair,
   cornersFor,
@@ -15,6 +16,8 @@ import {
   supportsFrom,
   type StairFields,
 } from './shared.ts';
+
+const LINE_KEYS = ['points', 'lineAt', 'width', 'corners', 'landingDepth'] as const;
 
 interface UpdateParams extends StairFields {
   stairId: Id;
@@ -28,7 +31,9 @@ export const stairUpdate = defineCommand<UpdateParams>({
   description:
     'Změní schodiště stairId: čáru points, podlaží storeyId, typ, polohu čáry lineAt, šířku ramene, zalomení ' +
     'corners (podesta / zabíhavé stupně na každém lomu), metodu vyrovnání winderMethod, hloubku mezipodesty, posun spodku, výšku (height číslo = pevná, null = do podlaží nad), ' +
-    'zábradlí po nakreslení, stav, stěnu konzolového schodiště wallId. Stupně se přepočítají.',
+    'zábradlí po nakreslení, stav, stěnu konzolového schodiště wallId. Čára, šířka, lineAt, corners nebo ' +
+    'landingDepth vytvoří stopu znovu z čáry; jinak stopa zůstává (je pevná) a stupně se v ní přepočítají – ' +
+    'co nevyjde (např. po změně výšky), vrátí stair.check s opravami.',
   group: GROUP,
   params: S.object(
     {
@@ -63,8 +68,15 @@ export const stairUpdate = defineCommand<UpdateParams>({
       startFooting: p.startFooting === undefined ? old.startFooting : p.startFooting,
       wallId: p.wallId === undefined ? old.wallId : p.wallId,
     };
-    checkStair(model, s);
-    return { model: { ...model, stairs: { ...model.stairs, [s.id]: s } } };
+    // Čára, šířka nebo lomy = stopa z čáry znovu (rychlé vytvoření); jinak stopa zůstává (je pevná).
+    const line = LINE_KEYS.some((k) => p[k] !== undefined);
+    if (line && old.footprintFrom === 'zones' && !p.points)
+      fail(
+        'invalid',
+        'Schodiště má stopu zadanou po zónách: šířku, polohu čáry a lomy mění stair.setFootprint (nové points stopu vytvoří znovu z čáry)',
+      );
+    const next = checkStair(model, line ? withLineFootprint(model, s) : s);
+    return { model: { ...model, stairs: { ...model.stairs, [s.id]: next } } };
   },
 });
 

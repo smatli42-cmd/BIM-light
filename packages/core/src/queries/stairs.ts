@@ -20,7 +20,7 @@ function supportInfo(m: Model, s: Stair, g: StairGeometry) {
   const block = (f: SupportFooting | null) =>
     f && { outline: f.outline, bottom: r1(f.bottom), top: r1(f.top) };
   return {
-    supportParts: supportParts(m, s, g, stairSolids(g, s.width)).map((x) => ({
+    supportParts: supportParts(m, s, g, stairSolids(g)).map((x) => ({
       index: x.index,
       point: x.point,
       profile: x.label,
@@ -37,7 +37,7 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
   name: 'stair.list',
   label: 'Schodiště',
   description:
-    'Schodiště: id, podlaží, typ, čára points a lineAt, šířka, zalomení, stav; spočítané bottom / top (mm nad ' +
+    'Schodiště: id, podlaží, typ, footprintFrom (line = stopa z čáry, zones = po zónách; stopu a kostru vrací stair.get), division, čára points a lineAt, šířka, zalomení, stav; spočítané bottom / top (mm nad ' +
     '±0), height H, risers n, riser h (mm, přesně), tread b, slope (°), label „16 × 172,5/280“, ramena runs ' +
     '(počet výšek a nášlapů, nástup z, winders = se zabíhavými stupni, narrowest = nejužší zabíhavý stupeň na ' +
     'vnitřním okraji v mm), treads = spočítané stupně (číslo, rameno, obrys), winderMethod = vyrovnání ' +
@@ -54,6 +54,8 @@ export const stairList = defineQuery<{ stairId?: string; storeyId?: string }, un
           id: s.id,
           storeyId: s.storeyId,
           typeId: s.typeId,
+          footprintFrom: s.footprintFrom,
+          division: s.division,
           points: s.points,
           lineAt: s.lineAt,
           width: s.width,
