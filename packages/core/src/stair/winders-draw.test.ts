@@ -51,8 +51,8 @@ describe(`${K} 27: zabíhavé stupně ve 3D a v řezu`, () => {
   it(`${K} 27: monolit i boční schodnice – tělesa jsou konvexní (kosý stupeň u rohu se rozloží)`, () => {
     const m = model();
     for (const i of [0, 1, 2, 3]) {
-      const { s, g } = geo(m, i);
-      const solids = stairSolids(g, s.width);
+      const { g } = geo(m, i);
+      const solids = stairSolids(g);
       expect(solids.length).toBeGreaterThan(g.layout.treads.length - 1);
       for (const x of solids) expect(convex(x.faces)).toBe(true);
     }
@@ -60,8 +60,8 @@ describe(`${K} 27: zabíhavé stupně ve 3D a v řezu`, () => {
 
   it(`${K} 27: boční schodnice zabíhavého ramene jdou po obou okrajích celého ramene`, () => {
     const m = model();
-    const { s, g } = geo(m, 3);
-    const keys = stairSolids(g, s.width).map((x) => x.key);
+    const { g } = geo(m, 3);
+    const keys = stairSolids(g).map((x) => x.key);
     expect(keys.filter((k) => k.includes(':stringer:1:')).length).toBeGreaterThanOrEqual(17);
     expect(keys.filter((k) => k.includes(':stringer:2:')).length).toBeGreaterThanOrEqual(17);
   });

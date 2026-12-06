@@ -42,7 +42,7 @@ export function drawStairSupports(
     if (f && fine)
       out.push({ kind: 'line', points: f.outline, closed: true, stroke: hidden, source: src(role) });
   };
-  for (const sp of supportParts(m, s, g, stairSolids(g, s.width))) {
+  for (const sp of supportParts(m, s, g, stairSolids(g))) {
     hiddenBlock(sp.footing, 'patka sloupku');
     if (sp.top === null) continue;
     if (sp.bottom < cutZ && sp.top > cutZ) {

@@ -7,7 +7,7 @@ import { supportSolids } from './supports.ts';
 import type { Stair } from './types.ts';
 
 export function stairAllSolidsOf(model: Model, s: Stair, g: StairGeometry): StairSolid[] {
-  const body = stairSolids(g, s.width);
+  const body = stairSolids(g);
   return [...body, ...supportSolids(model, s, g, body)];
 }
 

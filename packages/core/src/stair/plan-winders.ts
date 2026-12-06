@@ -60,10 +60,7 @@ export function splitPolyline(pts: readonly Vec2[], o: Vec2, d: Vec2, t: Vec2): 
 
 /** Délka řezu po výstupní čáře ramene (nášlap stupně dosáhne roviny řezu). */
 export const cutStation = (g: StairGeometry, run: StairRun, cutZ: number): number =>
-  Math.min(
-    run.treads * g.steps.tread,
-    Math.max(0, ((cutZ - run.zStart - g.steps.riser) * g.steps.tread) / g.steps.riser),
-  );
+  Math.min(run.treads * run.going, Math.max(0, ((cutZ - run.zStart - run.rise) * run.going) / run.rise));
 
 /** Délky po čáře (okraj, schodnice, zábradlí) v průsečících s hranami stupňů ramene. */
 export function stationsOn(run: StairRun, line: readonly Vec2[]): number[] {

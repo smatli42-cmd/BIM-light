@@ -70,8 +70,8 @@ export function postPlan(
       if (Math.hypot(q.x - p.p.x, q.y - p.p.y) < 1) fixed.push({ s, z });
     }
     // Rameno ± půl stupně: začátek a konec trasy na rameni sloupek nedostanou (stojí na stupních).
-    const b = h.g.steps.tread;
     for (const run of h.g.layout.runs) {
+      const b = run.going;
       // Začátek a konec ramene = středy první a poslední hrany (i u zabíhavých stupňů).
       const mid = (e: readonly [{ x: number; y: number }, { x: number; y: number }] | undefined) =>
         e ? { x: (e[0].x + e[1].x) / 2, y: (e[0].y + e[1].y) / 2 } : run.start;

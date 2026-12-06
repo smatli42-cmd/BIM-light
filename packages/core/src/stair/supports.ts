@@ -203,8 +203,7 @@ export function supportSolids(
 export function defaultSupportPoint(g: StairGeometry): Vec2 | null {
   const l = g.layout.landings[0];
   if (!l) return null;
-  const b = g.steps.tread;
-  const ends = g.layout.runs.flatMap((r) => [r.start, add(r.start, mul(r.dir, r.treads * b))]);
+  const ends = g.layout.runs.flatMap((r) => [r.start, add(r.start, mul(r.dir, r.treads * r.going))]);
   const far = (p: Vec2) => Math.min(...ends.map((e) => dist(e, p)));
   const corner = l.outline.reduce((a, p) => (far(p) > far(a) + 1e-6 ? p : a));
   const c = mul(

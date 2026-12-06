@@ -147,7 +147,7 @@ function labels(
   const h = ctx.sizes.labelText;
   // Rameno se zabíhavými stupni: popis u první přímé části (do začátku oblouku výstupní čáry).
   const firstLeg = r.winders ? dist(r.walk[0] as Vec2, r.walk[1] as Vec2) : Infinity;
-  const mid = add(r.start, mul(r.dir, Math.min(r.treads * g.steps.tread, firstLeg) / 2));
+  const mid = add(r.start, mul(r.dir, Math.min(r.treads * r.going, firstLeg) / 2));
   const out: Primitive[] = [
     {
       kind: 'text',

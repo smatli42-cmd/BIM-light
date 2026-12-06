@@ -1,5 +1,5 @@
 // Schodiště ve společné službě přesunu, kopie, otočení a zrcadlení (pravidla-interakce: Přesun a kopie):
-// posune / zobrazí se zadaná čára; zrcadlení prohodí polohu čáry vlevo ↔ vpravo. Otvory ve stropě
+// posune / zobrazí se stopa i zadaná čára; zrcadlení prohodí polohu čáry a okraje zón vlevo ↔ vpravo. Otvory ve stropě
 // se po příkazu přepočítají samy (stair/follow.ts). Svislý posun schodiště nemění (výška je z podlaží).
 // Sloupky pod podestou jdou se schodištěm (S5a); kopie konzolového se naváže na stěnu u svého okraje.
 import type { Id } from '../ids/index.ts';
@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { fail } from '../commands/types.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { mapZones } from '../stair/footprint.ts';
 import { stairGeometry } from '../stair/geometry.ts';
 import type { Stair } from '../stair/types.ts';
 import { cantileverWall } from '../stair/wall.ts';
@@ -22,9 +23,20 @@ const put = (m: Model, list: readonly Stair[]): Model => ({
 });
 const shift = (p: Vec2, v: Vec3): Vec2 => ({ x: p.x + v.x, y: p.y + v.y });
 /** Body schodiště i jeho sloupků (díly schodiště, S5a) přenesené zobrazením f. */
-const mapped = (s: Stair, f: (p: Vec2) => Vec2): Stair => ({
+const mapped = (s: Stair, f: (p: Vec2) => Vec2, flip = false): Stair => ({
   ...s,
   points: s.points.map(f),
+  // Stopa a připíchnuté hrany jdou se schodištěm; zrcadlení prohodí levý a pravý okraj zón.
+  footprint: mapZones(s.footprint, f, flip),
+  steps: Object.fromEntries(
+    Object.entries(s.steps).map(([k, o]) => [
+      k,
+      {
+        ...o,
+        riserLine: o.riserLine && ([f(o.riserLine[flip ? 1 : 0]), f(o.riserLine[flip ? 0 : 1])] as const),
+      },
+    ]),
+  ),
   supports: s.supports.map((x) => ({ ...x, point: f(x.point) })),
 });
 const moved = (s: Stair, v: Vec3): Stair => mapped(s, (p) => shift(p, v));
@@ -82,7 +94,7 @@ export const stairShaper: Shaper = {
         model,
         ids.map((id) => {
           const s = stairOf(model, id);
-          return { ...mapped(s, (p) => mapPt(t, p)), lineAt: swapLR(t, s.lineAt) };
+          return { ...mapped(s, (p) => mapPt(t, p), t.mirrored), lineAt: swapLR(t, s.lineAt) };
         }),
       ),
       ids,
@@ -93,7 +105,7 @@ export const stairShaper: Shaper = {
       ids.map((id) => {
         const s = stairOf(model, id);
         const c = rebind(model, {
-          ...mapped(s, (p) => mapPt(t, p)),
+          ...mapped(s, (p) => mapPt(t, p), t.mirrored),
           id: ctx.newId(),
           lineAt: swapLR(t, s.lineAt),
         });

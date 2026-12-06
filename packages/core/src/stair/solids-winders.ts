@@ -21,7 +21,7 @@ const body = (part: readonly Vec2[], z0: (p: Vec2) => number, z1: (p: Vec2) => n
 
 /** Monolitické rameno se zabíhavými stupni. */
 export function winderMonolith(g: StairGeometry, run: StairRun): StairSolid[] {
-  const { riser: h, tread: b } = g.steps;
+  const { rise: h, going: b } = run;
   const T = g.type.slabThickness / Math.cos(Math.atan2(h, b));
   const floor = run.index === 0 ? g.bottom : run.zStart - g.type.slabThickness;
   return treadsOf(g, run).flatMap((t, i) => {
@@ -47,7 +47,7 @@ export function winderAssembled(
   width: number,
   consts: AssembledConsts,
 ): StairSolid[] {
-  const h = g.steps.riser;
+  const h = run.rise;
   const t = g.type.treads;
   const T = t.thickness > 0 ? t.thickness : consts.tread;
   const tmat = t.materialId ?? g.type.materialId;
@@ -96,7 +96,7 @@ function winderStringers(
   floor: number,
 ): StairSolid[] {
   const out: StairSolid[] = [];
-  const { riser: h, tread: b } = g.steps;
+  const { rise: h, going: b } = run;
   const kind = g.type.structure;
   const s = g.type.stringers;
   const D = s.depth / Math.cos(Math.atan2(h, b));

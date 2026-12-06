@@ -40,14 +40,14 @@ export function stairTreadPosts(
   onTread: RailingPostOnTread,
   spacing: number,
 ): TreadPost[] {
-  const { riser: h, tread: b } = g.steps;
-  const every = Math.max(1, Math.floor(spacing / Math.hypot(b, h) + 1e-9));
+  const every = Math.max(1, Math.floor(spacing / Math.hypot(g.steps.tread, g.steps.riser) + 1e-9));
   const o = (side === 'left' ? 1 : -1) * (width / 2 - inset);
   const line = g.layout.runs.some((r) => r.winders) ? sideLine(g, width, side, inset) : [];
   return g.layout.runs.flatMap((run) =>
     run.winders
       ? winderPosts(g, run, line, every, onTread)
       : treadPicks(run.treads, every).map((k) => {
+          const { rise: h, going: b } = run;
           const u = (k - 1 + FRACTION[onTread]) * b;
           const p = add(add(run.start, mul(run.dir, u)), mul(leftNormal(run.dir), o));
           const z = run.zStart + k * h;
@@ -65,7 +65,7 @@ function winderPosts(
   onTread: RailingPostOnTread,
 ): TreadPost[] {
   const st = stationsOn(run, line);
-  const h = g.steps.riser;
+  const h = run.rise;
   const f = FRACTION[onTread];
   return treadPicks(run.treads, every).map((k) => {
     const a = st[k - 1] as number;
@@ -77,8 +77,8 @@ function winderPosts(
 
 /** Horní líc nášlapu nebo podesty schodiště pod bodem (v pásu šířky ramene + tolerance); null = mimo. */
 export function stairSurfaceZ(g: StairGeometry, width: number, p: Vec2, tol = 300): number | null {
-  const { riser: h, tread: b } = g.steps;
   for (const run of g.layout.runs) {
+    const { rise: h, going: b } = run;
     if (run.winders) {
       const z = winderSurface(g, run, p, tol);
       if (z !== null) return z;

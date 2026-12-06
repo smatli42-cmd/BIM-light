@@ -26,7 +26,7 @@ describe(`${K}: scény schodiště`, () => {
       const g = s && stairGeometry(m, s);
       if (!s || !g || typeof g === 'string') throw new Error(String(g));
       expect(stairChecks(m, s, g).filter((c) => !c.ok)).toEqual([]);
-      const solids = stairSolids(g, s.width);
+      const solids = stairSolids(g);
       expect(solids.filter((x) => x.key.includes('tread'))).toHaveLength(key === 'schodiste-u' ? 16 : 17);
       for (const x of solids) expect(x.faces.length).toBeGreaterThanOrEqual(6);
     },

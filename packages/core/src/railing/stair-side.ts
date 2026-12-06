@@ -13,17 +13,17 @@ import { winderSidePath } from './stair-side-winders.ts';
 
 /** Výška spodku zábradlí na úseku i osy ramen podle polohy t (mm od bodu osy i ve směru úseku). */
 function zOnSegment(g: StairGeometry, i: number): { z: (t: number) => number; breaks: number[] } {
-  const { riser: h, tread: b } = g.steps;
   const dir = segmentDirs(g.center)[i] as Vec2;
   const run = g.layout.runs.find((r) => r.segment === i);
   if (!run) {
     const before = g.layout.runs.filter((r) => r.segment < i).pop();
-    const z = before ? before.zStart + before.risers * h : g.bottom;
+    const z = before ? before.zEnd : g.bottom;
     return { z: () => z, breaks: [] };
   }
   const from = dot(sub(run.start, g.center[i] as Vec2), dir);
+  const { rise: h, going: b } = run;
   const z0 = run.zStart;
-  const z1 = run.zStart + run.risers * h;
+  const z1 = run.zEnd;
   return {
     z: (t) => Math.max(z0, Math.min(z1, z0 + h + ((t - from) * h) / b)),
     breaks: [from - b, from + run.treads * b],
@@ -41,7 +41,7 @@ export function stairSidePath(g: StairGeometry, width: number, side: RailingSide
   const li = dirs.length - 1;
   if (lastRun && lastRun.segment === li) {
     const d = dirs[li] as Vec2;
-    const end = dot(sub(lastRun.start, c[li] as Vec2), d) + lastRun.treads * g.steps.tread;
+    const end = dot(sub(lastRun.start, c[li] as Vec2), d) + lastRun.treads * lastRun.going;
     const tEnd = dot(sub(pts[li + 1] as Vec2, c[li] as Vec2), d);
     if (end > tEnd + 0.5) pts[li + 1] = add(pts[li + 1] as Vec2, mul(d, end - tEnd));
   }

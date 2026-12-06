@@ -93,7 +93,7 @@ function carriageSection(g: StairGeometry, c: RunCtx, k: number): Sec {
 
 /** Horní hrana boční schodnice v místě u ramene (o ABOVE nad čárou předních hran). */
 export const sideStringerTop = (g: StairGeometry, run: StairRun, u: number): number =>
-  run.zStart + g.steps.riser + (u * g.steps.riser) / g.steps.tread + ABOVE;
+  run.zStart + run.rise + (u * run.rise) / run.going + ABOVE;
 
 /** Průřez boční schodnice u stupně k: pás rovnoběžný s čárou předních hran, nad ní o ABOVE. */
 function sideSection(g: StairGeometry, c: RunCtx, k: number): Sec {
@@ -109,7 +109,7 @@ function sideSection(g: StairGeometry, c: RunCtx, k: number): Sec {
 }
 
 function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[] {
-  const { riser: h, tread: b } = g.steps;
+  const { rise: h, going: b } = run;
   const n = leftNormal(run.dir);
   const at = (u: number, z: number, lat: number) => p3(add(add(run.start, mul(run.dir, u)), mul(n, lat)), z);
   const floor = run.index === 0 ? g.bottom : run.zStart - FRAME;
@@ -191,12 +191,12 @@ function landingSolids(g: StairGeometry, l: StairLanding, i: number): StairSolid
 }
 
 /** Tělesa skládaného schodiště (ramena po dílech, podesty). */
-export function assembledSolids(g: StairGeometry, width: number): StairSolid[] {
+export function assembledSolids(g: StairGeometry): StairSolid[] {
   return [
     ...g.layout.runs.flatMap((r) =>
       r.winders
-        ? winderAssembled(g, r, width, { tread: DEFAULT_TREAD, riser: RISER, above: ABOVE, frame: FRAME })
-        : runSolids(g, r, width),
+        ? winderAssembled(g, r, r.width, { tread: DEFAULT_TREAD, riser: RISER, above: ABOVE, frame: FRAME })
+        : runSolids(g, r, r.width),
     ),
     ...g.layout.landings.flatMap((l, i) => landingSolids(g, l, i)),
   ];

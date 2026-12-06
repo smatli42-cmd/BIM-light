@@ -26,7 +26,7 @@ const solids = (f: Fixture) => {
   const s = allStairs(f.model)[0]!;
   const g = stairGeometry(f.model, s);
   if (typeof g === 'string') throw new Error(g);
-  return stairSolids(g, s.width);
+  return stairSolids(g);
 };
 
 describe(`${K}: přepnutí typu schodiště změní konstrukci (hlášení uživatele 2026-12-02)`, () => {
@@ -99,9 +99,7 @@ describe(`${K}: čtyři konstrukce schodiště`, () => {
     expect(s.wallId).not.toBeNull();
     const g = stairGeometry(f.model, s);
     if (typeof g === 'string') throw new Error(g);
-    expect(stairSolids(g, s.width).every((x) => x.key.includes('tread') || x.key.startsWith('landing'))).toBe(
-      true,
-    );
+    expect(stairSolids(g).every((x) => x.key.includes('tread') || x.key.startsWith('landing'))).toBe(true);
     const q = f.editor.query('stair.list', { stairId: id });
     const wall =
       q.ok &&

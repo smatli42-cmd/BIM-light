@@ -35,10 +35,10 @@ export function sideLine(g: StairGeometry, width: number, side: RailingSide, ins
 
 /** Výšky ramen po délce čáry strany (zalomení o stupeň před nástupem, konec na výstupu). */
 function runKnots(g: StairGeometry, line: readonly Vec2[]): Knot[][] {
-  const h = g.steps.riser;
   return g.layout.runs.map((run) => {
+    const h = run.rise;
     const st = stationsOn(run, line);
-    const first = (st[1] ?? (st[0] as number) + g.steps.tread) - (st[0] as number);
+    const first = (st[1] ?? (st[0] as number) + run.going) - (st[0] as number);
     const knots: Knot[] = [{ s: (st[0] as number) - first, z: run.zStart }];
     st.forEach((s, j) => knots.push({ s, z: run.zStart + Math.min(run.risers, j + 1) * h }));
     return knots;

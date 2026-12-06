@@ -3,7 +3,7 @@
 // průřez v rovině ramene (nášlap nahoře, podhled desky dole – rovnoběžný se sklonem, tloušťka kolmo; u nástupu
 // oříznutý podlahou) protažený přes šířku ramene. Podesta = deska tloušťky typu pod horním lícem.
 import type { Vec3 } from '../covering/frame.ts';
-import { add, leftNormal, mul } from '../geometry/index.ts';
+import { add, dot, leftNormal, mid, mul, sub } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { assembledSolids } from './solids-assembled.ts';
@@ -32,7 +32,7 @@ function treadSection(u0: number, u1: number, top: number, soffit: (u: number) =
 }
 
 function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[] {
-  const { riser: h, tread: b } = g.steps;
+  const { rise: h, going: b } = run;
   const t = g.type.slabThickness / Math.cos(Math.atan2(h, b));
   const soffit = (u: number) => run.zStart + h + (u * h) / b - t;
   const floor = run.index === 0 ? g.bottom : run.zStart - g.type.slabThickness;
@@ -40,8 +40,11 @@ function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[]
   const at = (u: number, z: number, side: number) =>
     p3(add(add(run.start, mul(run.dir, u)), mul(n, side)), z);
   const out: StairSolid[] = [];
+  // Hrany a úrovně z kostry: stupně ramene nemusí být po stejném b ani h (špendlíky, zaměřené schodiště).
+  const us = run.edges.map(([l, r]) => dot(sub(mid(l, r), run.start), run.dir));
+  const zs = g.layout.treads.filter((x) => x.run === run.index).map((x) => x.z);
   for (let i = 1; i <= run.treads; i++) {
-    const sec = treadSection((i - 1) * b, i * b, run.zStart + i * h, soffit, floor);
+    const sec = treadSection(us[i - 1] as number, us[i] as number, zs[i - 1] as number, soffit, floor);
     const faces = prism(
       sec.map(([u, z]) => at(u, z, -1)),
       sec.map(([u, z]) => at(u, z, 1)),
@@ -52,12 +55,12 @@ function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[]
 }
 
 /** Tělesa celého schodiště podle konstrukce typu (monolit zde, ostatní v solids-assembled.ts). */
-export function stairSolids(g: StairGeometry, width: number): StairSolid[] {
-  return g.type.structure === 'slab' ? monolithSolids(g, width) : assembledSolids(g, width);
+export function stairSolids(g: StairGeometry): StairSolid[] {
+  return g.type.structure === 'slab' ? monolithSolids(g) : assembledSolids(g);
 }
 
 /** Monolitické: ramena po stupních, podesty deskou. */
-function monolithSolids(g: StairGeometry, width: number): StairSolid[] {
+function monolithSolids(g: StairGeometry): StairSolid[] {
   const T = g.type.slabThickness;
   const landings = g.layout.landings.map((l, i) => ({
     key: `landing:${i + 1}`,
@@ -66,7 +69,7 @@ function monolithSolids(g: StairGeometry, width: number): StairSolid[] {
       l.outline.map((p) => p3(p, l.z)),
     ),
   }));
-  const runs = g.layout.runs.flatMap((r) => (r.winders ? winderMonolith(g, r) : runSolids(g, r, width)));
+  const runs = g.layout.runs.flatMap((r) => (r.winders ? winderMonolith(g, r) : runSolids(g, r, r.width)));
   return [...runs, ...landings];
 }
 

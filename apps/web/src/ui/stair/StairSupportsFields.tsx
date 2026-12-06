@@ -21,7 +21,7 @@ const footingFor = (st: Stair): StairFooting => ({ length: st.width + 200, width
 function lengths(m: Model, st: Stair): (number | null)[] {
   const g = stairGeometry(m, st);
   if (typeof g === 'string') return st.supports.map(() => null);
-  return supportParts(m, st, g, stairSolids(g, st.width)).map((x) =>
+  return supportParts(m, st, g, stairSolids(g)).map((x) =>
     x.top === null ? null : Math.round(x.top - x.bottom),
   );
 }

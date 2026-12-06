@@ -17,7 +17,7 @@ export const CANTILEVER_REACH = 300;
 function sidePoints(g: StairGeometry, width: number): Record<'left' | 'right', Vec2[]> {
   const run = g.layout.runs[0];
   if (!run) return { left: [], right: [] };
-  const L = Math.max(1, run.treads) * g.steps.tread;
+  const L = Math.max(1, run.treads) * (run.going || g.steps.tread);
   const n = leftNormal(run.dir);
   const pts = (k: number) =>
     [0.25, 0.5, 0.75].map((f) => add(add(run.start, mul(run.dir, f * L)), mul(n, (k * width) / 2)));

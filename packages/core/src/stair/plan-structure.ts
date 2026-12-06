@@ -34,7 +34,6 @@ function lateral(g: StairGeometry, width: number): { lats: number[]; hidden: boo
 export function structureLines(g: StairGeometry, width: number, cutZ: number | null): StructureLine[] {
   const { lats, hidden } = lateral(g, width);
   const role = hidden ? 'schodnice pod stupni' : 'boční schodnice';
-  const b = g.steps.tread;
   const partOf = (z: number) => (cutZ !== null && z > cutZ ? ('above' as const) : ('below' as const));
   return g.layout.runs.flatMap((run) => {
     if (run.winders) {
@@ -45,16 +44,17 @@ export function structureLines(g: StairGeometry, width: number, cutZ: number | n
         const st = stationsOn(run, line);
         return st.slice(1).map((s1, i) => ({
           points: subPolyline(line, st[i] as number, s1),
-          part: partOf(run.zStart + (i + 1) * g.steps.riser),
+          part: partOf(run.zStart + (i + 1) * run.rise),
           hidden,
           role,
         }));
       });
     }
     const n = leftNormal(run.dir);
+    const b = run.going;
     return lats.flatMap((lat) =>
       Array.from({ length: run.treads }, (_, i) => {
-        const z = run.zStart + (i + 1) * g.steps.riser;
+        const z = run.zStart + (i + 1) * run.rise;
         const a = add(add(run.start, mul(run.dir, i * b)), mul(n, lat));
         const points = [a, add(a, mul(run.dir, b))];
         return {
