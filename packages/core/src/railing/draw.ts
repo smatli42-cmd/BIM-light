@@ -1,6 +1,6 @@
 // Kresba zábradlí v půdorysu (katalog-schodiste 34, ČSN 01 3420): madlo jednou čarou v ose (hrubá, střední),
 // dvěma tenkými čarami po líci madla v jemné podrobnosti a sloupky obrysem. Část, jejíž spodek je nad rovinou
-// řezu (zábradlí na rameni nad zlomem), čárkovaně jako schodiště (aboveStroke); v podlaží nad celé plně.
+// řezu (zábradlí na rameni nad zlomem), dvojčerchovaně jako schodiště (aboveStroke); v podlaží nad celé plně.
 // Pero, barva a typ čáry z funkce grafiky (základ 11).
 import type { Vec3 } from '../covering/frame.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';

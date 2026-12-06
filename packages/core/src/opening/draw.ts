@@ -47,7 +47,7 @@ export function drawOpening(model: Model, o: Opening, cutPlane: number, g: Resol
   const host = getWall(model, o.hostId);
   const relation = cutRelation(model, o, host, cutPlane);
   if (relation === 'cut') return [];
-  // U1 (2026-12-06): nad rovinou řezu čerchovaně, pod ní (skrytá hrana) čárkovaně.
+  // U1 (2026-12-06): nad rovinou řezu dvojčerchovaně, pod ní (skrytá hrana) čárkovaně.
   const stroke: Stroke =
     relation === 'above'
       ? aboveStroke({ color: g.lineColor })

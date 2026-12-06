@@ -139,7 +139,7 @@ oblastí jsou v jejich `docs/STAV-*.md`.
   poloha je obrys v půdorysu, ne staničení po stěně; společné je IFC (IfcOpeningElement), kategorie
   „opening“ (vrstva, grafika, filtr) a mazání. V IFC jeden otvor modelu = jeden IfcOpeningElement na každou
   desku (IFC dovoluje jednoho hostitele). Čistá plocha odečte celý otvor (přesah přes okraj se neořezává).
-  Kříž kreslím i u otvoru nad řezem (čárkovaně). Šachta přes více podlaží a otvor ze schodiště až později.
+  Kříž kreslím i u otvoru nad řezem (dvojčerchovaně od 2026-12-06). Šachta přes více podlaží a otvor ze schodiště až později.
 
 - **Desky D2:** metoda „podle stěn“ jako Revit „Vybrat stěny“ (klik na stěny), ne klik do místnosti
   (kouzelná hůlka až s místnostmi); obrys vede po vnitřním líci, volba „líc nosného jádra“ (Revit „k jádru“).

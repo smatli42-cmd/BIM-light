@@ -1,5 +1,5 @@
 // Kresba otvoru v desce v půdorysu (D3; rozhodnutí prvky stavby 15, české zvyklosti): obrys otvoru
-// a úhlopříčky (křížem, u nekonvexního obrysu jen uvnitř – cross.ts); otvor jen v deskách nad rovinou řezu čárkovaně. Pero, barva a typ čáry z funkce
+// a úhlopříčky (křížem, u nekonvexního obrysu jen uvnitř – cross.ts); otvor jen v deskách nad rovinou řezu dvojčerchovaně. Pero, barva a typ čáry z funkce
 // grafiky kategorie „opening“ (základ 11); stejné ve všech podrobnostech (základ 5).
 import { aboveStroke } from '../line-type/uses.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';

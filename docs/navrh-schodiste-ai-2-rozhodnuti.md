@@ -10,7 +10,7 @@ jsou zdůvodnění; **při rozporu platí tento soubor**. Část 1 rozhodl uživ
   to, o jaký objekt se jedná.“ Mění dosavadní „čárkovaně“ (rozhodnutí prvky stavby 7, `katalog-typu-car.md`,
   `katalog-okna-dvere.md` ř. 83, `katalog-schodiste-zabradli.md` bod 8). Provede se samostatným krokem: užití čáry
   `LINE_USE.above`, dotčené dokumenty a testy najednou. Skryté hrany pod řezem zůstávají čárkovaně.
-  **Provedeno 2026-12-06** (`LINE_USE.above = 'dash-dot'`, test `line-type/u1-above-cut.test.ts`, scéna `?ukazka=cara-nad-rezem`).
+  **Provedeno 2026-12-06** (`LINE_USE.above = 'dash-double-dot'` (opraveno z dash-dot), test `line-type/u1-above-cut.test.ts`, scéna `?ukazka=cara-nad-rezem`).
 - **U2 – popis schodiště podle normy:** n × h × b u každého ramene.
 - **U3 – výstupní stupeň a odskok hran u mezipodesty** nemají obvyklý stav, „vše záleží na tom, o jaké konkrétní
   schodiště se jedná“ → obojí je nastavení schodiště, program nic nevynucuje.

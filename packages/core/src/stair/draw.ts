@@ -1,5 +1,5 @@
 // Kresba schodiště v půdorysu (ČSN 01 3420, katalog-schodiste 22–25, Ardit „Zobrazení v půdorysu“).
-// Podlaží nástupu: část pod rovinou řezu plně, nad ní čárkovaně (aboveStroke), šikmá čára řezu (dvojitá /
+// Podlaží nástupu: část pod rovinou řezu plně, nad ní dvojčerchovaně (aboveStroke), šikmá čára řezu (dvojitá /
 // jednoduchá / bez), výstupní čára s kroužkem na první podstupnici a šipkou na výstupu. Podlaží nad: celé
 // schodiště plně (je pod podlahou). Podrobnost: hrubá = čáry; střední + popis „n × h/b“; jemná + čísla stupňů.
 // Pero, barva a typ čáry z funkce grafiky (základ 11); značky a texty v mm papíru (základ 29).

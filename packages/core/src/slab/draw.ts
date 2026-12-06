@@ -1,5 +1,5 @@
 // Kresba desky v půdorysu (D1). Deska pod rovinou řezu = obrys v pohledu (plná čára, pero pohledu),
-// nad rovinou řezu = čárkovaně (jako otvor nad řezem, české zvyklosti), protnutá rovinou řezu = obrys
+// nad rovinou řezu = dvojčerchovaně (jako otvor nad řezem, české zvyklosti), protnutá rovinou řezu = obrys
 // perem řezu. Volitelná plná výplň z grafiky (`fillColor`). Pero, barva a typ čáry vždy z funkce
 // grafiky (základ 11); stejné ve všech třech podrobnostech (základ 5) – vrstvy přijdou s řezem.
 import { aboveStroke } from '../line-type/uses.ts';

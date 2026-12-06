@@ -58,7 +58,7 @@ podle role, jde změnit; každá metoda = jeden příkaz, stejně pro AI):
   od střední podrobnosti (dřív měl kříž, to bylo chybně).
 - **Pohled shora** (část pod rovinou řezu – půdorys krovu s rovinou řezu nad hřebenem): vodorovný prvek
   (sklon osy do 5°) perem pohledu, šikmý tenkým perem (pero vrstev kategorie).
-- **Nad rovinou řezu čárkovaně** (jako střecha a deska nad řezem, ČSN 01 3420 – konstrukce nad rovinou
+- **Nad rovinou řezu dvojčerchovaně** (dřív čárkovaně; U1, opraveno 2026-12-06) (jako střecha a deska nad řezem, ČSN 01 3420 – konstrukce nad rovinou
   řezu); v jemné podrobnosti osa prvku čerchovaně.
 - Testy `beam/csn.test.ts` („ČSN 01 3420 / …“), upravené `beam/draw.test.ts`.
 
