@@ -3,7 +3,7 @@
 // záměru a kostry, špendlík „podesta na +1,400“, nálezy s opravami a výběr opravy, úprava hranice zóny,
 // zaměřené stávající schodiště mimo normu. AI nepočítá souřadnice stupňů – jen volí, připichuje a přepisuje.
 import { describe, expect, it } from 'vitest';
-import { z1Params } from '../testing/stair-z1.ts';
+import { z1Params } from '../samples/stair-z1.ts';
 import { must, start } from './scenario-helpers.ts';
 
 const P = 'navrh-schodiste-2 / 3';

@@ -27,6 +27,30 @@ stupně* 290 mm. Počet stupňů je nejmenší, při kterém výška stupně h =
 Výška stupně se nezaokrouhluje, šířka stupně je **b = 630 − 2h** dolů na celé milimetry (ne méně než min.
 hloubka). Popis ramene je ve tvaru **18 × 166,7/296** (počet × výška / šířka).
 
+## Stopa, dělení stupňů a špendlíky
+
+Nakreslené schodiště si pamatuje svou **stopu** – půdorysný tvar složený ze **zón**: rameno má levý a pravý okraj,
+podesta svůj obrys. Stopa je **pevná, nic se samo neposouvá**: když změníš výšku podlaží nebo typ, stupně se do
+stopy rozdělí znovu, ale ramena se sama neprodlouží ani nezkrátí. Co nevyjde, řekne *Kontrola* dole a u nálezu
+nabídne **opravy** – tlačítka, která změnu rovnou provedou (např. *rameno 1 prodloužit o 256 mm*, *o výšku méně*,
+*podestu dát na 1377,8 mm*). Každá oprava je jeden krok Zpět.
+
+Sekce **Dělení stupňů** v info boxu vybraného schodiště ukazuje počet výšek po ramenech (např. *9 + 9 = 18*;
+rameno s 9 výškami má 8 stupnic, devátý nášlap je podesta nebo podlaha). Do výpočtu zasáhneš **špendlíkem**:
+
+- **Počet výšek (špendlík)** u ramene – rameno dostane přesně tolik výšek, zbytek se rozdělí mezi ostatní;
+- **Podesta: výška nad nástupem (špendlík)** – podesta bude přesně v zadané výšce, i když pak stupně pod ní
+  a nad ní vyjdou různě vysoké (kontrola to ohlásí).
+
+Prázdné pole znamená *dopočítat*. Špendlík platí vždy; norma jen upozorňuje.
+
+**Stávající schodiště mimo normu** (zaměřené při rekonstrukci): typu nastav sadu pravidel *Stávající schodiště
+(bez kontrol)* – kontrola pak nehlásí nic – a každému stupni můžeš dát vlastní zaměřenou výšku (příkaz *Výjimka
+stupně*, zatím přes AI nebo konzoli; ukázka `?ukazka=schodiste-stavajici`).
+
+Okraje zón a obrys podesty jdou zatím měnit jen příkazem *Stopa schodiště* (AI, konzole); nástroj a úchopy pro
+úpravu hranic myší přijdou v další etapě. Schodiště nakreslené čárou se dál upravuje čárou, šířkou a úchopy bodů.
+
 ## Konstrukce (typy)
 
 S prvním schodištěm jsou v projektu **čtyři typy** – vybereš je v info boxu (*Instance › Typ a konstrukce*) a
@@ -92,7 +116,7 @@ U každého schodiště se počítají kontroly (stejné jako sekce *Kontrola Č
 **2h + b**, výška a šířka stupně, **sklon**, počet stupňů v rameni, šířka ramene, hloubka mezipodesty, nejužší zabíhavý stupeň
 a **podchodná výška** (1500 + 750 / cos α, svisle nad hranou stupně ke spodnímu líci stropu). Kontrola
 **upozorní, nebrání** – u rekonstrukcí a půdních vestaveb se norma použije přiměřeně. Meze jsou v **sadě
-pravidel** (rodinný dům a byt, bytový dům, vedlejší a do podkroví); hodnoty jsou zatím z učebnic a čekají
+pravidel** (rodinný dům a byt, bytový dům, vedlejší a do podkroví, stávající schodiště bez kontrol); hodnoty jsou zatím z učebnic a čekají
 na ověření v textu normy – opravíš je příkazem *Upravit pravidla schodiště*.
 
 ## Typický postup

@@ -1,7 +1,7 @@
 // Příkazy nového pojetí schodišť (etapa K1a): stopa, dělení, špendlíky, výjimka stupně a kontrola s opravami.
 import { describe, expect, it } from 'vitest';
 import { must, start } from '../../ai/scenario-helpers.ts';
-import { z1Params } from '../../testing/stair-z1.ts';
+import { z1Params } from '../../samples/stair-z1.ts';
 
 const N = 'navrh-schodiste-2';
 
