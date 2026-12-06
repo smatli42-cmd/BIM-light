@@ -3,7 +3,8 @@
 Návrh k rozhodnutí uživatele (2026-12-06, Claude Code, Fable 5.2). **Nic se neprogramuje.** Nahrazuje směr
 z `docs/navrh-schodiste-ai.md` (ten zůstává jako podklad). Podklady průzkumu se zdroji:
 `docs/navrh-schodiste-ai-2-pruzkum.md` (A kresba podle ČSN, B konstrukce) a
-`docs/navrh-schodiste-ai-2-pruzkum-programy-ai.md` (C jiné programy, D AI a geometrie). Drží se rozhodnutí
+`docs/navrh-schodiste-ai-2-pruzkum-programy-ai.md` (C jiné programy, D AI a geometrie);
+**doplňky E1–E16 z rozboru Archicadu** (videa od uživatele): `docs/navrh-schodiste-ai-2-archicad.md`. Drží se rozhodnutí
 prvky stavby 7 („schodiště = geometrie stupňů + vyměnitelná konstrukce“, dva způsoby: čárou a náčrtem) –
 oba způsoby spojuje do jednoho modelu.
 
