@@ -173,6 +173,9 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1204-11 | nízký | C | Zabíhavé rameno se počítá při každém `stairGeometry` (pásmo vyrovnání zkouší rozšíření s průsečíky) bez mezipaměti – výběr a pohyb myši volají opakovaně; neměřeno (`stair/winders.ts`, `stair/geometry.ts`). *(kontrola S4a)* |
 | 24-2 | nízký | A | Klíč otvoru ve stropě obsahuje pořadí mnohoúhelníku – po spojení otvorů se klíče posunou (`stair/opening.ts`). *(podezření)* |
 | 25-2 | nízký | A | Změna podlaží zábradlí přepíše jen `storeyId`, úseky dál odkazují na schodiště a desky původního podlaží (`commands/railing/edit.ts`). *(podezření)* |
+| K1a-1 | střední | A | Zábradlí na schodišti a půdorysné čáry schodnic se odsazují od osy o `s.width / 2` – u stopy po zónách s rameny různé šířky (nebo nesouměrnou kolem osy) neleží na okrajích ramen; mají číst okraje kostry (`railing/path.ts:63`, `railing/pick.ts:50`, `stair/draw.ts` › `structureLines`). Patří do K1b. *(kontrola K1a, nereprodukováno)* |
+| K1a-2 | střední | A | Skládané konstrukce (schodnice, nášlapy), sloupky zábradlí na stupních a čáry schodnic počítají úrovně `zStart + k · h` a polohy `(k − 1) · b` z průměru ramene; výjimky stupňů (`stair.setStep` – vlastní výška, připíchnutá hrana) proto vidí jen monolit, půdorys a podhled (`stair/solids-assembled.ts:51`, `railing/stair-posts.ts:43`, `stair/plan-structure.ts:57`). Při stejných stupních v rameni bez rozdílu. *(kontrola K1a)* |
+| K1a-3 | nízký | B | Oprava délky ramene míří na b ořezané mezí `treadMin` – když 2h + `treadMin` přesáhne `stepMax`, nález 2h + b nezmizí (`stair/fixes.ts` › `idealGoing`); `division.walkline` a připíchnutá hrana se u zabíhavého ramene nepoužijí (`stair/skeleton-flight.ts` › `buildFlight`). *(kontrola K1a)* |
 
 ## Místnosti a povrchy
 

@@ -29,6 +29,10 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 - **Info box:** sekce *Dělení stupňů* (počty výšek po ramenech, špendlík počtu výšek ramene a výšky podesty – pole
   z popisu parametrů `STAIR_PIN_FIELDS`, prázdné = dopočítat), v *Kontrole* tlačítka oprav; u stopy po zónách se
   skryjí pole čáry a šířky a úchopy bodů čáry. E2E `apps/web/e2e/schodiste-stopa.spec.ts`.
+- **Kontrola kroku** (`kontrola-rozdilu`, 2026-12-06): bez chyb; hned opraveno – oprava „prodloužit zónu“ se nenabízí
+  zabíhavému rameni, „o výšku méně / více“ jen když je aspoň jedno rameno bez špendlíku, IFC `IfcStairFlight` nese h a b
+  svého ramene, text „čára je krátká“ počítá s b posledního ramene; test `commands/stair/fixes.test.ts` (každá nabídnutá
+  oprava jde provést). Do fronty: K1a-1 až K1a-3 (`docs/fronta-nalezu.md`).
 
 ### S4a zabíhavé stupně (2026-12-04) – `?ukazka=schodiste-zabihave`
 
