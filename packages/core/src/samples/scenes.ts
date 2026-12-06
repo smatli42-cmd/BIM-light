@@ -65,8 +65,10 @@ import { UNDO_SCENE } from './scenes-zpet-znovu.ts';
 import { KIND_REGISTRY_SCENE } from './scenes-registr-druhu.ts';
 import { MERGE_DIMS_SCENE, PASTE_STOREY_SCENE } from './scenes-schranka-koty.ts';
 import { RAILING_EDGE_SCENE, SPLIT_REFS_SCENE } from './scenes-chyby-prikazu.ts';
+import { ABOVE_CUT_SCENE } from './scenes-cara-nad-rezem.ts';
 
 export const SCENES: readonly Sample[] = [
+  ABOVE_CUT_SCENE,
   STAIR_WINDERS_SCENE,
   STAIR_STEEL_SCENE,
   SPLIT_REFS_SCENE,
