@@ -62,7 +62,9 @@ test('katalog-schodiste 7: nástroj Schodiště – předvolba U dvěma kliky, E
   await expect(page.getByTestId('stair-type-editor')).toBeVisible();
   await page.getByTestId('stair-riser-max').last().fill('160');
   await page.getByTestId('stair-riser-max').last().press('Enter');
-  await expect.poll(async () => (await stairs(page))[0]?.label).toBe('19 × 157,9/314');
+  // Nové pojetí (navrh-schodiste-2 část 2.4, K1a): stopa je pevná – změna typu přidá výšku, ramena se sama
+  // neprodlouží (dřív 19 × 157,9/314); první rameno má 9 stupnic na původní délce a kontrola nabídne opravu.
+  await expect.poll(async () => (await stairs(page))[0]?.label).toBe('19 × 157,9/263');
 });
 
 test('katalog-schodiste 46: výběr schodiště klikem, info box Instance / Typ, úchop bodu čáry, Delete, Ctrl+Z', async ({

@@ -1,7 +1,7 @@
 // Sekce info boxu schodiště podle Arditu (katalog-schodiste 9a): Kontrola ČSN 73 4130 nahoře se stavem,
 // Výstupní čára vlevo / osa / vpravo, V zalomení, Úroveň, Ramena a stupně, Výška (prázdné = podlaží),
 // Zábradlí po nakreslení. Stejné sekce slouží nástroji (výchozí hodnoty) i vybranému schodišti (stair.update).
-import { parseNumber, WINDER_METHODS, WINDER_METHOD_NAMES, type StairCheck } from '@bim-light/core';
+import { parseNumber, WINDER_METHODS, WINDER_METHOD_NAMES } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from '../infobox/Section.tsx';
@@ -102,26 +102,6 @@ export function OptNum(props: {
   );
 }
 
-/** Kontrola ČSN 73 4130 se stavem každého pravidla (✓ / ⚠) a mezí v závorce. */
-export function ChecksSection(props: { checks: readonly StairCheck[] | null; extra?: ComponentChildren }) {
-  return (
-    <Section
-      title="Kontrola ČSN 73 4130"
-      testid="stair-checks"
-      info="Kontrola upozorní, nebrání (u rekonstrukcí se norma použije přiměřeně). Meze jsou ze sady pravidel typu – hodnoty k ověření v textu normy."
-    >
-      <ul class="stair-checks">
-        {(props.checks ?? []).map((c) => (
-          <li key={c.key} class={c.ok ? 'ok' : 'warn'} title={c.source} data-testid={`stair-check-${c.key}`}>
-            {c.ok ? '✓' : '⚠'} {c.text}
-          </li>
-        ))}
-      </ul>
-      {props.extra}
-    </Section>
-  );
-}
-
 const LINE_AT = [
   ['left', 'vlevo'],
   ['center', 'osa'],
@@ -138,42 +118,59 @@ const RAILINGS = [
   ['both', 'Obě strany'],
 ] as const;
 
-/** Instance: poloha čáry, zalomení, úroveň, šířka ramene, výška, zábradlí. */
-export function InstanceSections(props: {
+interface InstanceProps {
   v: InstanceValues;
   set: SetValue;
   storeyHeight: number;
   tid: string;
   /** Zalomení na každém lomu zvlášť (vybrané schodiště s více lomy). */
   corners?: ComponentChildren;
-}) {
+  /** Stopa zadaná po zónách: čára, zalomení a šířka neplatí – tvar určují okraje zón. */
+  zones?: boolean;
+}
+
+/** Poloha čáry v šířce ramene a zalomení (jen stopa z čáry). */
+function LineSection({ v, set, tid, corners }: InstanceProps) {
+  return (
+    <Section
+      title="Výstupní čára"
+      testid={`${tid}-line`}
+      info="Kde leží kreslená čára v šířce ramene (ve směru výstupu). V zalomení: podesta, nebo zabíhavé stupně (kosé, vyrovnané metodou úměrnosti nebo rozvinutí; šířka stupně na výstupní čáře zůstává b)."
+    >
+      <Seg testid={`${tid}-line-at`} value={v.lineAt} items={LINE_AT} on={(x) => set('lineAt', x)} />
+      <Pick
+        label="V zalomení"
+        testid={`${tid}-corner`}
+        value={v.corner}
+        items={CORNERS}
+        on={(x) => set('corner', x)}
+      />
+      {corners}
+      {(v.corner === 'winders' || corners) && (
+        <Pick
+          label="Vyrovnání stupňů"
+          testid={`${tid}-winder-method`}
+          value={v.winderMethod}
+          items={WINDER_METHODS.map((m) => [m, WINDER_METHOD_NAMES[m]] as const)}
+          on={(x) => set('winderMethod', x)}
+        />
+      )}
+    </Section>
+  );
+}
+
+/** Instance: poloha čáry, zalomení, úroveň, šířka ramene, výška, zábradlí. */
+export function InstanceSections(props: InstanceProps) {
   const { v, set, tid } = props;
   return (
     <>
-      <Section
-        title="Výstupní čára"
-        testid={`${tid}-line`}
-        info="Kde leží kreslená čára v šířce ramene (ve směru výstupu). V zalomení: podesta, nebo zabíhavé stupně (kosé, vyrovnané metodou úměrnosti nebo rozvinutí; šířka stupně na výstupní čáře zůstává b)."
-      >
-        <Seg testid={`${tid}-line-at`} value={v.lineAt} items={LINE_AT} on={(x) => set('lineAt', x)} />
-        <Pick
-          label="V zalomení"
-          testid={`${tid}-corner`}
-          value={v.corner}
-          items={CORNERS}
-          on={(x) => set('corner', x)}
-        />
-        {props.corners}
-        {(v.corner === 'winders' || props.corners) && (
-          <Pick
-            label="Vyrovnání stupňů"
-            testid={`${tid}-winder-method`}
-            value={v.winderMethod}
-            items={WINDER_METHODS.map((m) => [m, WINDER_METHOD_NAMES[m]] as const)}
-            on={(x) => set('winderMethod', x)}
-          />
-        )}
-      </Section>
+      {props.zones ? (
+        <Section title="Stopa" testid={`${tid}-zones`}>
+          <p>Stopa je zadaná po zónách – šířku a tvar ramen určují okraje zón, podestu její obrys.</p>
+        </Section>
+      ) : (
+        <LineSection {...props} />
+      )}
       <Section title="Úroveň">
         <Num
           label="Posun spodku od podlaží"
@@ -182,9 +179,11 @@ export function InstanceSections(props: {
           on={(x) => set('baseOffset', x)}
         />
       </Section>
-      <Section title="Ramena a stupně">
-        <Num label="Šířka ramene" testid={`${tid}-width`} value={v.width} on={(x) => set('width', x)} />
-      </Section>
+      {!props.zones && (
+        <Section title="Ramena a stupně">
+          <Num label="Šířka ramene" testid={`${tid}-width`} value={v.width} on={(x) => set('width', x)} />
+        </Section>
+      )}
       <Section title="Výška">
         <OptNum
           label="Celková výška (prázdné = podlaží)"

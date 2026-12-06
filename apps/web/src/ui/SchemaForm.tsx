@@ -13,7 +13,7 @@ interface Props {
   readonly value: Readonly<Record<string, unknown>>;
   /** Pole s vlastním seznamem možností (např. šrafa z knihovny). */
   readonly options?: Readonly<Record<string, readonly FieldOption[]>>;
-  /** Odvozené hodnoty pro pole s null (např. 2D barvy z barvy materiálu). */
+  /** Odvozené hodnoty pro pole s null (např. 2D barvy z barvy materiálu, dopočítaný počet výšek). */
   readonly derived?: Readonly<Record<string, string>>;
   readonly onChange: (key: string, value: unknown) => void;
 }
@@ -65,6 +65,21 @@ function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
       />
     );
   if (isColor(s) || (nullable(s) && isColor(s.oneOf?.[0] ?? {}))) return <ColorField k={k} s={s} p={p} />;
+  const inner = nullable(s) ? s.oneOf?.find((x) => x.type === 'integer' || x.type === 'number') : undefined;
+  // Číslo s null (špendlík): prázdné pole = null, odvozená hodnota jako nápověda v poli.
+  if (inner)
+    return (
+      <input
+        data-testid={`field-${k}`}
+        type="number"
+        min={inner.minimum}
+        max={inner.maximum}
+        step={inner.type === 'integer' ? 1 : 'any'}
+        value={v === null || v === undefined ? '' : Number(v)}
+        placeholder={p.derived?.[k]}
+        onChange={(e) => set(e.currentTarget.value.trim() === '' ? null : Number(e.currentTarget.value))}
+      />
+    );
   if (s.type === 'integer' || s.type === 'number')
     return (
       <input

@@ -277,3 +277,9 @@
 .stair-checks li.warn {
   color: var(--warn, #c25e00);
 }
+/* Nabídnutá oprava nálezu (hotové volání příkazu z jádra). */
+.stair-checks .stair-fix {
+  display: block;
+  margin: 2px 0 2px 18px;
+  text-align: left;
+}
