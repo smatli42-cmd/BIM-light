@@ -1,11 +1,14 @@
-// Spočítané schodiště (základ 4): výška z vazby na podlaží, stupně z typu, osa ramen a rozvržení.
-// Jedna funkce pro dotazy, kontroly, 3D a (v S2) kresbu.
+// Spočítané schodiště (základ 4): výška z vazby na podlaží, kostra ze stopy a pravidel dělení (skeleton.ts)
+// a z ní rozvržení pro kresbu, řez, 3D, IFC a zábradlí (skeleton-layout.ts). Jedna funkce pro dotazy,
+// kontroly i kresbu.
 import type { Vec2 } from '../geometry/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
-import { stairSteps, type StairSteps } from './calc.ts';
-import { stairLayoutOrError, type StairLayout } from './layout.ts';
+import type { StairSteps } from './calc.ts';
+import type { StairLayout } from './layout.ts';
 import { centerPath, pathError } from './path.ts';
+import { skeletonLayout } from './skeleton-layout.ts';
+import { stairSkeleton, type StairSkeleton } from './skeleton.ts';
 import type { Stair, StairRules, StairType } from './types.ts';
 
 export interface StairGeometry {
@@ -14,16 +17,19 @@ export interface StairGeometry {
   /** Spodek (nástup) a vršek (výstup) nad ±0 (mm). */
   readonly bottom: number;
   readonly top: number;
+  /** Souhrn: H, počet výšek n, h = H / n, b prvního ramene se stupnicemi, sklon. */
   readonly steps: StairSteps;
   readonly center: readonly Vec2[];
   readonly layout: StairLayout;
+  readonly skeleton: StairSkeleton;
 }
 
-/** Geometrie schodiště, nebo text chyby (neznámý typ, špatná čára, výška). */
+/** Geometrie schodiště, nebo text chyby (neznámý typ, stopa nejde postavit, výška). */
 export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
   const type = model.stairTypes?.[s.typeId];
   if (!type) return `Typ schodiště ${s.typeId} neexistuje`;
-  const shape = pathError(s.points, s.corners);
+  const fromLine = s.footprintFrom === 'line';
+  const shape = fromLine ? pathError(s.points, s.corners) : null;
   if (shape) return shape;
   let h;
   try {
@@ -34,15 +40,30 @@ export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
   const H = h.top - h.bottom;
   if (!(H > 0)) return 'Vršek schodiště musí být nad nástupem';
   const rules = model.stairRules?.[type.rulesId] ?? null;
-  const steps = stairSteps(H, type.riserMax, type.treadMin, rules?.stepTarget ?? 630);
-  const center = centerPath(s.points, s.lineAt, s.width);
-  const layout = stairLayoutOrError(center, steps, s.width, s.landingDepth, h.bottom, {
-    corners: s.corners,
-    method: s.winderMethod ?? 'proportional',
+  const skeleton = stairSkeleton({
+    zones: s.footprint,
+    division: s.division,
+    steps: s.steps,
+    bottom: h.bottom,
+    height: H,
+    riserMax: type.riserMax,
+    winderMethod: s.winderMethod ?? 'proportional',
     winderMin: rules?.winderMin ?? 130,
   });
-  if (typeof layout === 'string') return layout;
-  return { type, rules, bottom: h.bottom, top: h.top, steps, center, layout };
+  if (typeof skeleton === 'string') return skeleton;
+  const { layout, center } = skeletonLayout(
+    skeleton,
+    fromLine ? centerPath(s.points, s.lineAt, s.width) : null,
+  );
+  const tread = skeleton.flights.find((f) => f.treads > 0)?.going ?? 0;
+  const steps: StairSteps = {
+    height: H,
+    risers: skeleton.risers,
+    riser: skeleton.rise,
+    tread,
+    slope: (Math.atan2(skeleton.rise, tread) * 180) / Math.PI,
+  };
+  return { type, rules, bottom: h.bottom, top: h.top, steps, center, layout, skeleton };
 }
 
 export const allStairs = (model: Model): Stair[] => Object.values(model.stairs ?? {});

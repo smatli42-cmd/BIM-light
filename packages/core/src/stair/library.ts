@@ -30,6 +30,7 @@ export const STAIR_RULES_LIBRARY: readonly RuleData[] = [
     widthMin: 900,
     headroomMin: 2100,
     winderMin: 130,
+    silent: false,
   },
   {
     key: 'csn-bd',
@@ -47,6 +48,7 @@ export const STAIR_RULES_LIBRARY: readonly RuleData[] = [
     widthMin: 1100,
     headroomMin: 2100,
     winderMin: 130,
+    silent: false,
   },
   {
     key: 'csn-podkrovi',
@@ -64,8 +66,34 @@ export const STAIR_RULES_LIBRARY: readonly RuleData[] = [
     widthMin: 750,
     headroomMin: 1900,
     winderMin: 130,
+    silent: false,
   },
 ];
+
+/**
+ * Sada pro zaměřené stávající schodiště (rozhodnutí C2): nehlásí nic a dovolí vlastní výšku a hranu každého
+ * stupně. Meze jsou otevřené; podchodná výška se pro otvor ve stropě bere 2100.
+ */
+export const EXISTING_STAIR_RULES: RuleData = {
+  key: 'stavajici',
+  name: 'Stávající schodiště (bez kontrol)',
+  source: 'BIM-light – zaměřené stávající schodiště se neposuzuje',
+  verified: true,
+  stepTarget: 630,
+  stepMin: 0,
+  stepMax: 10000,
+  riserMax: 10000,
+  treadMin: 0,
+  slopeMax: 90,
+  risersMin: 1,
+  risersMax: 1000,
+  widthMin: 0,
+  headroomMin: 2100,
+  winderMin: 0,
+  silent: true,
+};
+/** Id sady v projektech převedených migrací 74 → 75 (migrace nemá generátor id). */
+export const EXISTING_STAIR_RULES_ID = 'stair-rules-stavajici';
 
 /** Výchozí typ (Ardit „Schodiště 170/290“, ŽB monolitická deska 150). */
 export const DEFAULT_STAIR_TYPE = {
@@ -101,7 +129,7 @@ export function ensureStairRules(model: Model, newId: IdGenerator): { model: Mod
     const first = have.find((r) => r.key === STAIR_RULES_LIBRARY[0]?.key) ?? have[0];
     return { model, rulesId: first?.id ?? '' };
   }
-  const rules = STAIR_RULES_LIBRARY.map((r) => ({ ...r, id: newId() }));
+  const rules = [...STAIR_RULES_LIBRARY, EXISTING_STAIR_RULES].map((r) => ({ ...r, id: newId() }));
   return {
     model: { ...model, stairRules: Object.fromEntries(rules.map((r) => [r.id, r])) },
     rulesId: rules[0]?.id ?? '',

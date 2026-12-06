@@ -43,7 +43,13 @@ import { projectV63toV64 } from '../drafting/migrate-v63.ts';
 import { projectV64toV65 } from '../roof-overhang/library.ts';
 import { projectV65toV66 } from '../wall/migrate-v65.ts';
 import { projectV66toV67 } from '../wall/migrate-v66.ts';
-import { projectV67toV68, projectV68toV69, projectV72toV73, projectV73toV74 } from '../stair/project.ts';
+import {
+  projectV67toV68,
+  projectV68toV69,
+  projectV72toV73,
+  projectV73toV74,
+  projectV74toV75,
+} from '../stair/project.ts';
 import { projectV69toV70, projectV70toV71, projectV71toV72 } from '../railing/project.ts';
 import { projectV42toV43 } from '../section/migrate-v42.ts';
 import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
@@ -176,4 +182,5 @@ export const PROJECT_MIGRATIONS: Migrations = {
   71: projectV71toV72,
   72: projectV72toV73,
   73: projectV73toV74,
+  74: projectV74toV75,
 };

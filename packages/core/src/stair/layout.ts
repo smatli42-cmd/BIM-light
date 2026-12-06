@@ -18,8 +18,13 @@ export interface StairRun {
   readonly dir: Vec2;
   readonly treads: number;
   readonly risers: number;
-  /** Úroveň nástupu ramene (mm nad ±0). */
+  /** Úroveň nástupu a výstupu ramene (mm nad ±0). */
   readonly zStart: number;
+  readonly zEnd: number;
+  /** Šířka ramene mezi okraji a průměrná šířka b a výška h stupně ramene (mm). */
+  readonly width: number;
+  readonly going: number;
+  readonly rise: number;
   /** Rameno se zabíhavými stupni (přes lom). */
   readonly winders: boolean;
   /** Přední hrany stupňů k = 0…treads (levý a pravý bod; hrana k je nášlap stupně k + 1, k = treads výstup). */
@@ -153,6 +158,10 @@ export function stairLayoutOrError(
       treads: s.treads,
       risers: s.treads + 1,
       zStart: z,
+      zEnd: z + (s.treads + 1) * steps.riser,
+      width,
+      going: steps.tread,
+      rise: steps.riser,
       winders: s.winders,
       edges: built.edges,
       left: built.left,

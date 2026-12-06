@@ -1,12 +1,14 @@
-// Schodiště (katalog-schodiste-zabradli.md, etapa S1; rozhodnutí prvky stavby 7). Uložená je jen zadaná čára
-// (poloha v rameni vlevo / osa / vpravo), šířka, zalomení, vazba výšky na podlaží a typ; ramena, podesty
-// a stupně se počítají (základ 4) – vzor Archicad (schodiště základní čarou), úchopy dílů přijdou v S2.
+// Schodiště (katalog-schodiste-zabradli.md; nové pojetí navrh-schodiste-ai-2-rozhodnuti.md, etapa K1a).
+// Uložený je záměr: stopa ze zón (footprint.ts), pravidla dělení se špendlíky, vazba výšky na podlaží a typ;
+// kostra (stupně, podesty) se počítá (základ 4, skeleton.ts). Zadaná čára se šířkou zůstává jako rychlé
+// vytvoření stopy (footprint-from-line.ts).
 // Typ (IfcStairType, základ 21) nese pravidla stupně (max. výška, min. hloubka – Ardit „Schodiště 170/290“),
 // konstrukci a zobrazení v půdorysu. Normová pravidla (ČSN 73 4130) jsou data v projektu „k ověření“.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { HeightBinding } from '../model/height.ts';
 import type { Status, VariantRef } from '../model/types.ts';
+import type { StairDivision, StairFootprintFrom, StairStepOverride, StairZone } from './footprint.ts';
 import type { WinderMethod } from './winders.ts';
 
 /** Kde leží zadaná čára v šířce ramene (Ardit „Výstupní čára“ vlevo / osa / vpravo, Revit Location Line). */
@@ -123,6 +125,8 @@ export interface StairRules {
   readonly headroomMin: number;
   /** Nejmenší šířka zabíhavého (kosého) stupně v nejužším místě (mm; ČSN 73 4130 – 130). */
   readonly winderMin: number;
+  /** Sada nic nehlásí (stávající schodiště mimo normu, rozhodnutí C2) – kontrola vrátí prázdný seznam. */
+  readonly silent: boolean;
   /** Klíč v knihovně (původ, základ 21). */
   readonly key?: string;
 }
@@ -162,7 +166,18 @@ export interface Stair {
   /** Podlaží, kde schodiště začíná (= height.baseStoreyId). */
   readonly storeyId: Id;
   readonly typeId: Id;
-  /** Zadaná čára v půdorysu od nástupu k výstupu (lomená, nejméně 2 body). */
+  /**
+   * Stopa ze zón od nástupu k výstupu (navrh-schodiste-2, rozhodnutí C1) – uložený tvar; je pevná, dělení
+   * stupňů se jí přizpůsobuje. `footprintFrom` = `line`: vznikla z čáry níž a `stair.update` s čárou, šířkou
+   * nebo lomy ji vytvoří znovu; `zones`: zadaná po zónách (`stair.setFootprint`), čára je pak jen její osa.
+   */
+  readonly footprint: readonly StairZone[];
+  readonly footprintFrom: StairFootprintFrom;
+  /** Pravidla dělení stupňů (počet výšek, b, napojení nahoře, výstupní čára). */
+  readonly division: StairDivision;
+  /** Výjimky stupňů podle čísla výšky od nástupu (úroveň nášlapu, připíchnutá hrana). */
+  readonly steps: Readonly<Record<string, StairStepOverride>>;
+  /** Zadaná čára v půdorysu od nástupu k výstupu (lomená, nejméně 2 body) – rychlé vytvoření stopy. */
   readonly points: readonly Vec2[];
   readonly lineAt: StairLineAt;
   /** Čistá šířka ramene (mm). */
