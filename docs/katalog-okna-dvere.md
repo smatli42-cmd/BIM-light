@@ -80,8 +80,8 @@ Archicadu – k potvrzení uživatelem.
 16. **Půdorys** podle ČSN 01 3420, ve třech podrobnostech, pera a barvy jen z funkce grafiky (kategorie
     Okna / Dveře): **hrubá** – rám jako obdélník přes hloubku rámu, u dveří křídlo čárou a oblouk;
     **střední** – rám, sklo (jedna čára), parapety, křídlo a oblouk otvírání, práh; **jemná** – navíc křídla
-    oken (profil) a zábradlí. Okno / dveře celé nad rovinou řezu nebo pod ní = čárkovaně (jedno pravidlo pro
-    všechny otvory, rozhodnutí 2). Posuvné dveře: křídlo u líce + šipka.
+    oken (profil) a zábradlí. Okno / dveře celé nad rovinou řezu = čerchovaně, celé pod ní = čárkovaně (jedno pravidlo pro
+    všechny otvory, rozhodnutí 2; nad řezem změněno 2026-12-06 rozhodnutím uživatele U1). Posuvné dveře: křídlo u líce + šipka.
 17. **Popis** u otvoru (Ardit značka, Archicad Marker): značka typu a pod ní „š × v“ (stavební otvor),
     u okna „P = parapet“; písmo v mm na papíře (základ 29), zapíná se v sadě zobrazení. **[Code]**
 18. **Pohled na okno** (editor, výpis, fasáda): rám, křídla, sklo, značky otvírání ČSN (trojúhelník

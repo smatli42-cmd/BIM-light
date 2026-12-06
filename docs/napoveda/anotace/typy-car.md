@@ -20,13 +20,14 @@ Každý typ má vzor **v milimetrech na papíře** (čárka 6 mm, mezera 1,5 mm,
 ## Které typy jsou k dispozici
 
 - **plná** – obrysy, viditelné hrany, kóty;
-- **čárkovaná** (i krátká, dlouhá a řídká) – skryté hrany, konstrukce nad rovinou řezu, bourání;
-- **čerchovaná** (i krátká a s čárkou) – osy, stopa roviny řezu (tenká, konce tlustě);
+- **čárkovaná** (i krátká, dlouhá a řídká) – skryté hrany pod rovinou řezu, bourání;
+- **čerchovaná** (i krátká a s čárkou) – osy, stopa roviny řezu (tenká, konce tlustě) a všechny konstrukce nad rovinou řezu;
 - **dvojčerchovaná** – hranice pozemku, obrysy přilehlých částí;
 - **tečkovaná** – části před rovinou řezu, pomocné čáry.
 
-Program sám používá čárkovanou pro konstrukce nad rovinou řezu a skryté hrany a čerchovanou pro osy
-a stopu řezu.
+Program sám používá čerchovanou pro **všechno nad rovinou řezu** (u všech prvků, ve všech výkresech; rozhodnutí
+uživatele 2026-12-06), pro osy a stopu řezu, čárkovanou pro skryté hrany pod řezem a bourání. Vyzkoušej ve scéně
+`?ukazka=cara-nad-rezem`.
 
 ## Jak na to
 

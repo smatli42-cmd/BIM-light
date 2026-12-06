@@ -28,8 +28,8 @@ převzala ČSN EN ISO 7519 z 2024)
 | --- | --- |
 | 01 plná tlustá / velmi tlustá | obrysy řezaných konstrukcí, tlusté konce stopy řezu |
 | 01 plná tenká | viditelné hrany pod rovinou řezu, kóty, šrafy, odkazové čáry |
-| 02 čárkovaná | skryté hrany; v české praxi i konstrukce **nad rovinou řezu** (překlady, trámy, otvory ve stropě), bourání |
-| 04 čerchovaná tenká | osy, osy souměrnosti, stopa roviny řezu mezi tlustými konci |
+| 02 čárkovaná | skryté hrany pod rovinou řezu, bourání, hranice |
+| 04 čerchovaná tenká | osy, osy souměrnosti, stopa roviny řezu mezi tlustými konci a **všechny konstrukce nad rovinou řezu** (překlady, trámy, otvory ve stropě…) *(změněno 2026-12-06 rozhodnutím uživatele U1)* |
 | 05 dvojčerchovaná | hranice pozemku (tlustá), obrysy přilehlých částí, krajní polohy pohyblivých částí |
 | 07 tečkovaná | ISO 128-23: obrysy částí **před** rovinou řezu; pomocné a orientační čáry |
 
@@ -59,18 +59,19 @@ fórum Graphisoft „Line type scales“.
 | id | název | ISO | vzor (mm na papíře) | použití |
 | --- | --- | --- | --- | --- |
 | solid | plná | 01 | – | obrysy, viditelné hrany, kóty |
-| dashed | čárkovaná | 02 | 6 / 1,5 | skryté hrany, nad rovinou řezu, bourání |
+| dashed | čárkovaná | 02 | 6 / 1,5 | skryté hrany pod rovinou řezu, bourání |
 | dashed-short | čárkovaná krátká | z 02 | 3 / 1,5 | drobné skryté hrany, otevírání |
 | dashed-long | čárkovaná dlouhá | z 02 | 12 / 3 | dlouhé skryté hrany ve velkém měřítku |
 | dashed-spaced | čárkovaná řídká | 03 | 6 / 9 | orientační hranice |
-| dash-dot | čerchovaná | 04 | 12 / 1,5 / 0,5 / 1,5 | osy, stopa roviny řezu |
+| dash-dot | čerchovaná | 04 | 12 / 1,5 / 0,5 / 1,5 | osy, stopa roviny řezu, konstrukce nad rovinou řezu |
 | dash-dot-short | čerchovaná krátká | 10 | 6 / 1,5 / 0,5 / 1,5 | osy malých prvků |
 | long-short-dash | čerchovaná s čárkou | 08 | 12 / 1,5 / 3 / 1,5 | osy, kde tečka zaniká |
 | dash-double-dot | dvojčerchovaná | 05 | 12 / 1,5 / 0,5 / 1,5 / 0,5 / 1,5 | hranice pozemku, přilehlé části |
 | dotted | tečkovaná | 07 | 0,5 / 1,5 | části před rovinou řezu, pomocné čáry |
 
-Použití v generátorech je na jednom místě (`line-type/uses.ts`, `LINE_USE`): nad řezem a skryté čárkovaně,
-osa a stopa řezu čerchovaně, hranice (čára 1,30 m v podkroví) čárkovaně.
+Použití v generátorech je na jednom místě (`line-type/uses.ts`, `LINE_USE`): nad řezem, osa a stopa řezu
+čerchovaně, skryté hrany a hranice (čára 1,30 m v podkroví) čárkovaně. **Čára nad rovinou řezu je vždy ve všech
+výkresech čerchovaná, nehledě na prvek** (změněno 2026-12-06 rozhodnutím uživatele U1; dřív čárkovaně).
 
 ## 4. Rozhodl Code (k potvrzení)
 

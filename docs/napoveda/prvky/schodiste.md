@@ -106,7 +106,7 @@ na ověření v textu normy – opravíš je příkazem *Upravit pravidla schodi
 ## Kresba v půdorysu a otvor ve stropě
 
 V podlaží, kde schodiště začíná, se kreslí podle ČSN 01 3420: část **pod rovinou řezu plně**, část **nad ní
-čárkovaně**, v místě řezu **šikmá dvojitá čára**, **výstupní čára** s kroužkem na první podstupnici a šipkou na
+čerchovaně**, v místě řezu **šikmá dvojitá čára**, **výstupní čára** s kroužkem na první podstupnici a šipkou na
 výstupu. V podlaží nad je celé schodiště plně. Střední podrobnost přidá popis **18 × 166,7/296**, jemná čísla
 stupňů. Typ schodiště určuje *Zobrazit* (obě části / jen pod / jen nad rovinou řezu / celé plně), *Rovinu řezu
 nad nástupem*, *Čáru řezu* a její *Úhel*.

@@ -8,6 +8,12 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
+### Čára nad rovinou řezu čerchovaně – U1 (2026-12-06), scéna `?ukazka=cara-nad-rezem`
+
+- Rozhodnutí uživatele U1: vše nad rovinou řezu je v půdorysu čerchované (`LINE_USE.above = 'dash-dot'`) u všech
+  prvků; otvor nad řezem se kreslí čerchovaně, pod řezem (skrytá hrana) čárkovaně. Opraveny dokumenty (katalog typů čar,
+  prvky stavby, okna a dveře, schodiště, nápověda) a testy; nový test `line-type/u1-above-cut.test.ts`.
+
 ### Přejmenování pískoviště (2026-12-04)
 
 - Složka `apps/sandbox` → `apps/web` (balíček `@bim-light/web`), adresa webu beze změny; nový prázdný projekt

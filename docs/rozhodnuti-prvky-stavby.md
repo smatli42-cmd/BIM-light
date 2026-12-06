@@ -10,7 +10,7 @@ Značení: **[R]** = rozhodl uživatel, **(já)** = Claude podle Revitu/Archicad
   - **Výstupní čárou** (automat): klik začátek a lomy, výška se převezme z podlaží (např. 1.NP → 2.NP, viz základ 12), počet stupňů se dopočítá. Tvary: přímé, lomené s podestou, se zakřivenými (vyrovnanými) stupni, točité. (já)
   - **[R] Náčrtem – libovolné schodiště:** nakreslí se obrys a čáry jednotlivých stupňů libovolně (i do oblouku, nepravidelně), program z nich udělá 3D schodiště. Výšky stupňů rovnoměrně dopočítané, nebo zadané u každého stupně zvlášť (zaměřené stávající schodiště). Důvod: v Revitu se tak řešila oblouková schodiště, která automat neuměl.
 - Kontroly podle ČSN během kreslení (2h + b, výška stupně, podchodná výška, šířka ramene): upozorní, nebrání. (já)
-- Půdorysná značka podle českých zvyklostí, počítaná z modelu: výstupní čára s kroužkem a šipkou, zlom v rovině řezu, část nad řezem čárkovaně, popis „9 × 166,7 / 295“, volitelně číslování stupňů. (já)
+- Půdorysná značka podle českých zvyklostí, počítaná z modelu: výstupní čára s kroužkem a šipkou, zlom v rovině řezu, část nad řezem čerchovaně *(změněno 2026-12-06 rozhodnutím uživatele U1)*, popis „9 × 166,7 / 295“, volitelně číslování stupňů. (já)
 - **[R] Zábradlí stojí na obecném nástroji „profil po trase“:** trasa + profil (madlo, lišta…) + prvky v rozteči (sloupky, výplň). Trasa napojená na schodiště, nebo volná. Stejný nástroj udělá lišty, sokly, římsy, okapy, ploty. (Revitovský „trik se zábradlím“ záměrně jako obecný nástroj.)
 
 ### Konstrukce schodiště (podnět: ocelová zubová schodnice z výpalku + dřevěné stupně; v Revitu jen částečně, zbytek ve 3ds Max)
@@ -146,7 +146,7 @@ Migrace: stávající typy = obdélník dřevo. Grafika krovu podle ČSN a už r
 
 ## 15. Otvory v deskách a střechách, vikýře
 
-- Společný mechanismus otvoru (základ 19). Otvor ořízne obě desky najednou (nosný strop i skladbu podlahy). V půdorysu podle českých zvyklostí: otvor ve stropě s úhlopříčkami (křížem), nad rovinou řezu čárkovaně. (já)
+- Společný mechanismus otvoru (základ 19). Otvor ořízne obě desky najednou (nosný strop i skladbu podlahy). V půdorysu podle českých zvyklostí: otvor ve stropě s úhlopříčkami (křížem), nad rovinou řezu čerchovaně *(změněno 2026-12-06 rozhodnutím uživatele U1)*. (já)
 
 ### Otvor pro schodiště
 - **[R] Automaticky ze schodiště:** schodiště samo vyřízne otvor do stropu nad sebou, velikost z kontroly podchodné výšky podle ČSN; při posunu/otočení schodiště jde otvor s ním. Ruční úprava obrysu = zámek (základ 16), program pak jen upozorní, když podchodná výška nevychází.

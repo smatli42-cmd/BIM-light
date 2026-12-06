@@ -96,12 +96,12 @@ Revitu / Archicadu – k potvrzení uživatelem (otázky v části 11). Stav: S1
 
 22. **Půdorys podlaží, kde schodiště začíná:** rovina řezu = `view.cutPlane`. Stupně **pod rovinou** plnou
     čarou (hrany nášlapů, obrys ramen), v místě roviny řezu **šikmá dvojitá čára lomu** přes celé rameno
-    (úhel 60° k ose ramene, mezera 1 mm na papíře), část **nad rovinou** čárkovaně (volba stylu:
-    čárkovaně / skrýt). **Výstupní čára** tenká plná, **kroužek** (Ø 2 mm papíru) na první podstupnici,
-    **šipka** na výstupu; za zlomem čárkovaně. **[Code]**
+    (úhel 60° k ose ramene, mezera 1 mm na papíře), část **nad rovinou** čerchovaně (volba stylu:
+    čerchovaně / skrýt; změněno 2026-12-06 rozhodnutím uživatele U1). **Výstupní čára** tenká plná, **kroužek** (Ø 2 mm papíru) na první podstupnici,
+    **šipka** na výstupu; za zlomem čerchovaně. **[Code]**
 23. **Půdorys podlaží nad:** celé schodiště pod podlahou plnou čarou s výstupní čarou až k šipce; otvor ve
     stropě vidět jako ořez desky (bez úhlopříček). Schodiště přes víc podlaží: na mezipodlaží spodní část
-    plně, nad rovinou čárkovaně. Řídí to rozsah pohledu (rovina řezu + hloubka pohledu), ne volba prvku.
+    plně, nad rovinou čerchovaně (U1). Řídí to rozsah pohledu (rovina řezu + hloubka pohledu), ne volba prvku.
 24. **Podrobnosti** (styl pohledu):
     - **hrubá:** obrys ramen a podest, hrany stupňů, výstupní čára, zlom;
     - **střední:** + popis „16 × 172,5/280“, zábradlí (čára), konstrukce pod stupni neviditelná;
@@ -315,6 +315,6 @@ zabíhavé stupně dřív, část S4 (L se zabíhavými) se přesune do S2 (otá
    sokly, římsy později)? Doporučuji **ano** – jádro obecné, nástroje postupně.
 7. **Výška zábradlí automaticky z volné hloubky** spočtené z modelu (900 / 1000 / 1100 podle ČSN 74 3305),
    s možností přepsat? Doporučuji **ano**.
-8. **Půdorys nad rovinou řezu:** část schodiště nad řezem **čárkovaně** (ČSN, výchozí) s volbou stylu
-   „skrýt“; výstupní čára za zlomem čárkovaně až k šipce. Doporučuji **ano** (pošli prosím i screenshot
+8. **Půdorys nad rovinou řezu:** část schodiště nad řezem **čerchovaně** (změněno 2026-12-06 rozhodnutím
+   uživatele U1; dřív čárkovaně) s volbou stylu „skrýt“; výstupní čára za zlomem čerchovaně až k šipce. Doporučuji **ano** (pošli prosím i screenshot
    z Arditu, jak to kreslí on – bod 48 d).
