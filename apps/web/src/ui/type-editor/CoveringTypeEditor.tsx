@@ -77,6 +77,27 @@ function TileFields({ s, t }: { s: Session; t: CoveringType }) {
   );
 }
 
+/** Náhrada používaného typu při smazání (jen typy pro stejná místa, nebo bez úpravy). */
+function Replacement(p: { others: readonly CoveringType[]; by: string; onBy: (v: string) => void }) {
+  return (
+    <label>
+      Náhrada při smazání
+      <select
+        data-testid="covering-type-replacement"
+        value={p.by}
+        onChange={(e) => p.onBy(e.currentTarget.value)}
+      >
+        <option value="">bez úpravy</option>
+        {p.others.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function Delete({ s, t }: { s: Session; t: CoveringType }) {
   const used = coveringTypeUsage(s.model, t.id);
   const places = [...coveringTypePlaces(s.model, t.id)];
@@ -89,23 +110,7 @@ function Delete({ s, t }: { s: Session; t: CoveringType }) {
       <p class="muted" data-testid="covering-type-usage">
         Používá {used} místností – změna je přepočítá.
       </p>
-      {used > 0 && (
-        <label>
-          Náhrada při smazání
-          <select
-            data-testid="covering-type-replacement"
-            value={by}
-            onChange={(e) => setBy(e.currentTarget.value)}
-          >
-            <option value="">bez úpravy</option>
-            {others.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      {used > 0 && <Replacement others={others} by={by} onBy={setBy} />}
       <div class="row-buttons">
         <button
           data-testid="covering-type-duplicate"

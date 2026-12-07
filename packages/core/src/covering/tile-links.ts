@@ -49,8 +49,8 @@ export function wrapOrigins(faces: readonly LinkFace[]): Map<string, { origin: V
       const next = list.find(
         (f) => !out.has(f.surface.id) && near(dir > 0 ? a1 : a0, ends(f)[dir > 0 ? 0 : 1]),
       );
-      if (!next) return undefined;
-      const o = out.get(from.surface.id)!.origin;
+      const o = out.get(from.surface.id)?.origin;
+      if (!next || !o) return undefined;
       const raw = { x: dir > 0 ? o.x - len(from) : o.x + len(next), y: o.y };
       const target = alignAnchor(next.surface.polygons, next.tile);
       out.set(next.surface.id, { origin: nearestOrigin(raw, target, next.tile), master: master.surface.id });
