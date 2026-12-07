@@ -4,8 +4,10 @@
 // Každá změna = jeden příkaz s Undo (základ 6). Kopie, smazání (používaný typ jen s náhradou).
 import {
   COVERING_KIND_LABELS,
+  COVERING_KIND_PLACES,
   COVERING_KINDS,
   COVERING_TYPE_FIELDS,
+  coveringTypePlaces,
   coveringTypeUsage,
   DEFAULT_TILE,
   TILE_ALIGN_LABELS,
@@ -77,7 +79,10 @@ function TileFields({ s, t }: { s: Session; t: CoveringType }) {
 
 function Delete({ s, t }: { s: Session; t: CoveringType }) {
   const used = coveringTypeUsage(s.model, t.id);
-  const others = Object.values(s.model.coveringTypes).filter((x) => x.id !== t.id);
+  const places = [...coveringTypePlaces(s.model, t.id)];
+  const others = Object.values(s.model.coveringTypes).filter(
+    (x) => x.id !== t.id && places.every((p) => COVERING_KIND_PLACES[x.kind].includes(p)),
+  );
   const [by, setBy] = useState(others.find((x) => x.kind === t.kind)?.id ?? '');
   return (
     <>

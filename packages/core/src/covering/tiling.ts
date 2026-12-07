@@ -1,25 +1,16 @@
 // Spárořez plochy povrchu (prvky stavby 9): mřížka formátu a spáry v rovině plochy (u, v) od počátku podle
-// zarovnání (od rohu / na střed / na osu spáry) + uložený posun, oříznutá na obrys plochy minus otvory.
-// Výsledek: celé kusy, odřezy s rozměry, upozornění na úzké řezy a spáry jako úsečky (osy spár).
+// zarovnání (od rohu / na střed / na osu spáry) + uložený posun, s vazbou řad (na střih / na půl / na
+// třetinu) a natočením kolem počátku, oříznutá na obrys plochy minus otvory. Výsledek: celé kusy, odřezy
+// s rozměry, upozornění na úzké řezy a spáry jako úsečky (osy spár). Natočená mřížka se počítá v rovině
+// otočené zpět (dlaždice jsou tam osově rovnoběžné) a výsledek se otočí (`tile-frame.ts`).
 import type { Vec2 } from '../geometry/index.ts';
-import { clipSegment, type Segment } from './clip-line.ts';
-import { clipRect, polygonsArea, rect, type PlanePolygon } from './polygon.ts';
+import type { Segment } from './clip-line.ts';
+import { type PlanePolygon } from './polygon.ts';
+import { rotateAbout, rotatePolygon, tileAngle } from './tile-frame.ts';
+import { gridOf, jointsOf, piecesOf, type TilePiece } from './tile-grid.ts';
 import type { TileFormat } from './types.ts';
 
-export interface TilePiece {
-  /** Sloupec a řada v mřížce (0, 0 = dlaždice v počátku). */
-  readonly col: number;
-  readonly row: number;
-  readonly polygons: readonly PlanePolygon[];
-  /** Plocha kusu (mm²). */
-  readonly area: number;
-  /** Rozměr kusu (obálka, mm) ve směru u a v. */
-  readonly width: number;
-  readonly height: number;
-  readonly whole: boolean;
-  /** Řez užší než mez (`narrowLimit`). */
-  readonly narrow: boolean;
-}
+export { narrowLimit, type TilePiece } from './tile-grid.ts';
 
 export interface TileLayout {
   /** Bod zarovnání (roh obálky plochy, nebo její střed) a skutečný počátek mřížky = bod + posun. */
@@ -33,12 +24,6 @@ export interface TileLayout {
   readonly narrow: number;
 }
 
-/**
- * Mez úzkého řezu ve směru s rozměrem dlaždice `size` (mm): třetina formátu, aspoň 50 mm, ale nejvýš
- * polovina formátu (mozaika). Praxe obkladačů: řez pod třetinu dlaždice se láme a vypadá jako chyba.
- */
-export const narrowLimit = (size: number): number => Math.min(size / 2, Math.max(50, size / 3));
-
 /** Obálka mnohoúhelníků plochy. */
 export function bounds(polys: readonly PlanePolygon[]) {
   const pts = polys.flatMap((p) => p.outer);
@@ -49,102 +34,32 @@ export function bounds(polys: readonly PlanePolygon[]) {
 
 /**
  * Bod zarovnání: od rohu = levý dolní roh obálky (roh dlaždice), na střed = střed obálky (střed dlaždice),
- * na osu = střed obálky (osa spáry). Počátek mřížky je vždy levý dolní roh dlaždice (0, 0).
+ * na osu = střed obálky (osa spáry). Počátek mřížky = bod + posun.
  */
-export function gridOrigin(polys: readonly PlanePolygon[], tile: TileFormat, offset: Vec2) {
+export function alignAnchor(polys: readonly PlanePolygon[], tile: TileFormat): Vec2 {
   const b = bounds(polys);
-  const corner = tile.align === 'corner';
-  const anchor = corner ? { x: b.u0, y: b.v0 } : { x: (b.u0 + b.u1) / 2, y: (b.v0 + b.v1) / 2 };
-  const shift =
-    tile.align === 'center'
-      ? { x: -tile.width / 2, y: -tile.height / 2 }
-      : tile.align === 'axis'
-        ? { x: tile.joint / 2, y: tile.joint / 2 }
-        : { x: 0, y: 0 };
-  const origin = { x: anchor.x + offset.x, y: anchor.y + offset.y };
-  return { anchor, origin, corner: { x: origin.x + shift.x, y: origin.y + shift.y }, b };
+  return tile.align === 'corner' ? { x: b.u0, y: b.v0 } : { x: (b.u0 + b.u1) / 2, y: (b.v0 + b.v1) / 2 };
 }
 
-/** Rozsah indexů mřížky, které zasahují do intervalu [a0, a1]. */
-const range = (a0: number, a1: number, start: number, pitch: number) => ({
-  from: Math.floor((a0 - start) / pitch) - 1,
-  to: Math.ceil((a1 - start) / pitch) + 1,
-});
-
-function piece(polys: readonly PlanePolygon[], tile: TileFormat, col: number, row: number, r: Vec2[]) {
-  const cut = clipRect(polys, r);
-  if (!cut.length) return null;
-  const area = polygonsArea(cut);
-  const b = bounds(cut);
-  const width = b.u1 - b.u0;
-  const height = b.v1 - b.v0;
-  if (width < 1 || height < 1) return null;
-  const whole = area >= tile.width * tile.height - 1;
-  const narrowU = width < tile.width - 0.5 && width < narrowLimit(tile.width);
-  const narrowV = height < tile.height - 0.5 && height < narrowLimit(tile.height);
-  return { col, row, polygons: cut, area, width, height, whole, narrow: !whole && (narrowU || narrowV) };
+/** Roh dlaždice (0, 0) vůči počátku podle zarovnání (v osách dlaždice). */
+export function alignShift(tile: TileFormat): Vec2 {
+  if (tile.align === 'center') return { x: -tile.width / 2, y: -tile.height / 2 };
+  if (tile.align === 'axis') return { x: tile.joint / 2, y: tile.joint / 2 };
+  return { x: 0, y: 0 };
 }
 
-/** Kusy dlaždic (celé / odřezy): ořez každé dlaždice obrysem plochy – drahé u mozaiky. */
-function piecesOf(polys: readonly PlanePolygon[], tile: TileFormat, g: Grid): TilePiece[] {
-  const pieces: TilePiece[] = [];
-  for (let row = g.rows.from; row <= g.rows.to; row++) {
-    for (let col = g.cols.from; col <= g.cols.to; col++) {
-      const u = g.corner.x + col * g.pu;
-      const v = g.corner.y + row * g.pv;
-      if (u > g.b.u1 || v > g.b.v1 || u + tile.width < g.b.u0 || v + tile.height < g.b.v0) continue;
-      const p = piece(polys, tile, col, row, rect(u, v, u + tile.width, v + tile.height));
-      if (p) pieces.push(p);
-    }
-  }
-  return pieces;
-}
-
-/** Osy spár: čáry mřížky oříznuté obrysem plochy (levné – jen úsečky). */
-function jointsOf(polys: readonly PlanePolygon[], tile: TileFormat, g: Grid): Segment[] {
-  const joints: Segment[] = [];
-  const half = tile.joint / 2;
-  for (let col = g.cols.from; col <= g.cols.to; col++) {
-    const u = g.corner.x + col * g.pu - half;
-    if (u > g.b.u0 && u < g.b.u1)
-      joints.push(...clipSegment(polys, { x: u, y: g.b.v0 }, { x: u, y: g.b.v1 }));
-  }
-  for (let row = g.rows.from; row <= g.rows.to; row++) {
-    const v = g.corner.y + row * g.pv - half;
-    if (v > g.b.v0 && v < g.b.v1)
-      joints.push(...clipSegment(polys, { x: g.b.u0, y: v }, { x: g.b.u1, y: v }));
-  }
-  return joints;
-}
-
-type Grid = ReturnType<typeof gridOrigin> & {
-  pu: number;
-  pv: number;
-  cols: { from: number; to: number };
-  rows: { from: number; to: number };
-};
-
-/**
- * Spárořez plochy: kusy (celé / odřezy) a spáry. Kusy a počty se spočítají až při prvním čtení (3D okno
- * a půdorys potřebují jen spáry; mozaika 100 × 100 na velké ploše = tisíce ořezů).
- */
-export function tileLayout(polys: readonly PlanePolygon[], tile: TileFormat, offset: Vec2): TileLayout {
-  const o = gridOrigin(polys, tile, offset);
-  const pu = tile.width + tile.joint;
-  const pv = tile.height + tile.joint;
-  const g: Grid = {
-    ...o,
-    pu,
-    pv,
-    cols: range(o.b.u0, o.b.u1, o.corner.x, pu),
-    rows: range(o.b.v0, o.b.v1, o.corner.y, pv),
-  };
+/** Rozvržení s líně počítanými kusy (mozaika 100 × 100 na velké ploše = tisíce ořezů). */
+function lazyLayout(
+  place: { anchor: Vec2; origin: Vec2 },
+  joints: readonly Segment[],
+  compute: () => TilePiece[],
+): TileLayout {
   let cache: TilePiece[] | null = null;
-  const all = () => (cache ??= piecesOf(polys, tile, g));
+  const all = () => (cache ??= compute());
   return {
-    anchor: o.anchor,
-    origin: o.origin,
-    joints: jointsOf(polys, tile, g),
+    anchor: place.anchor,
+    origin: place.origin,
+    joints,
     get pieces() {
       return all();
     },
@@ -158,4 +73,40 @@ export function tileLayout(polys: readonly PlanePolygon[], tile: TileFormat, off
       return all().filter((p) => p.narrow).length;
     },
   };
+}
+
+const turnSegment = (s: Segment, c: Vec2, a: number): Segment => ({
+  a: rotateAbout(s.a, c, a),
+  b: rotateAbout(s.b, c, a),
+});
+
+/**
+ * Spárořez plochy: kusy (celé / odřezy) a spáry. Kusy a počty se spočítají až při prvním čtení (3D okno
+ * a půdorys potřebují jen spáry). `pin` = pevný počátek mřížky (navázání na sousední plochu – ostění, roh);
+ * bod zarovnání je pak počátek minus posun, takže tažení křížku mění týž uložený posun.
+ */
+export function tileLayout(
+  polys: readonly PlanePolygon[],
+  tile: TileFormat,
+  offset: Vec2,
+  pin?: Vec2,
+): TileLayout {
+  const anchor = pin ? { x: pin.x - offset.x, y: pin.y - offset.y } : alignAnchor(polys, tile);
+  const origin = pin ?? { x: anchor.x + offset.x, y: anchor.y + offset.y };
+  const shift = alignShift(tile);
+  const corner = { x: origin.x + shift.x, y: origin.y + shift.y };
+  const a = tileAngle(tile);
+  if (Math.abs(a) < 1e-12) {
+    const g = gridOf(polys, tile, corner);
+    return lazyLayout({ anchor, origin }, jointsOf(polys, tile, g), () => piecesOf(polys, tile, g));
+  }
+  const local = polys.map((p) => rotatePolygon(p, origin, -a));
+  const g = gridOf(local, tile, corner);
+  const joints = jointsOf(local, tile, g).map((s) => turnSegment(s, origin, a));
+  return lazyLayout({ anchor, origin }, joints, () =>
+    piecesOf(local, tile, g).map((p) => ({
+      ...p,
+      polygons: p.polygons.map((q) => rotatePolygon(q, origin, a)),
+    })),
+  );
 }

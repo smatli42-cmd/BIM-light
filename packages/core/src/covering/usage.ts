@@ -3,7 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
-import type { CoveringZone, RoomCoverings } from './types.ts';
+import type { CoveringPlace, CoveringZone, RoomCoverings } from './types.ts';
 
 const zonesUse = (zs: readonly CoveringZone[] | undefined, id: Id) => !!zs?.some((z) => z.typeId === id);
 
@@ -35,4 +35,18 @@ export function replaceCoveringType(r: Room, id: Id, by: Id | null): Room {
       ...(c.ceiling === id && { ceiling: by }),
     },
   };
+}
+
+/** Místa (stěna / podlaha / strop), kde typ místnosti modelu používají. */
+export function coveringTypePlaces(m: Model, id: Id): Set<CoveringPlace> {
+  const out = new Set<CoveringPlace>();
+  for (const r of Object.values(m.rooms)) {
+    const c = r.coverings;
+    if (!c) continue;
+    if (c.floor === id) out.add('floor');
+    if (c.ceiling === id) out.add('ceiling');
+    if (zonesUse(c.wallZones, id) || Object.values(c.wallOverrides ?? {}).some((zs) => zonesUse(zs, id)))
+      out.add('wall');
+  }
+  return out;
 }

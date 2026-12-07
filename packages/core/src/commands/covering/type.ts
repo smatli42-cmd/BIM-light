@@ -85,7 +85,8 @@ function tileOf(kind: CoveringKind, base: TileFormat | undefined, p: Editable['t
   if (!required && !base && !p) return undefined;
   const tile = { ...DEFAULT_TILE, ...base, ...p };
   if (!/^#[0-9a-fA-F]{6}$/.test(tile.jointColor)) fail('invalid', 'Barva spáry musí být #rrggbb');
-  if (!Number.isFinite(tile.rotation ?? 0)) fail('invalid', 'Natočení musí být číslo');
+  if (!(tile.width > 0 && tile.height > 0 && tile.joint >= 0)) fail('invalid', 'Formát musí být kladný');
+  if (!(Math.abs(tile.rotation ?? 0) <= 360)) fail('invalid', 'Natočení musí být −360 až 360°');
   return tile;
 }
 

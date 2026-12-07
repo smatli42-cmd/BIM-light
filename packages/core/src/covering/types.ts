@@ -41,6 +41,23 @@ export const COVERING_IFC_TYPE: Readonly<Record<CoveringKind, string>> = {
   skirting: 'SKIRTINGBOARD',
 };
 
+/** Místa, kam druh úpravy patří (výběr v info boxu, kontrola náhrady při smazání typu). */
+export type CoveringPlace = 'wall' | 'floor' | 'ceiling';
+export const COVERING_KIND_PLACES: Readonly<Record<CoveringKind, readonly CoveringPlace[]>> = {
+  paint: ['wall', 'ceiling'],
+  plaster: ['wall', 'ceiling'],
+  skim: ['wall', 'floor', 'ceiling'],
+  tiling: ['wall'],
+  'floor-tiles': ['floor'],
+  flooring: ['floor'],
+  ceiling: ['ceiling'],
+  skirting: ['wall'],
+};
+
+/** Druhy úprav vhodné pro místo (v pořadí COVERING_KINDS). */
+export const kindsFor = (place: CoveringPlace): CoveringKind[] =>
+  COVERING_KINDS.filter((k) => COVERING_KIND_PLACES[k].includes(place));
+
 /** Druhy, které můžou mít formát dlaždic (spárořez); podhled jen volitelně (kazetový podhled). */
 export const TILED_KINDS: readonly CoveringKind[] = ['tiling', 'floor-tiles', 'skirting', 'ceiling'];
 

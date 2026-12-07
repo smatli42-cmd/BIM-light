@@ -17,6 +17,17 @@ describe('základ 9: migrace projektu 26 → 27 (úpravy povrchů)', () => {
     if (!r.ok) return;
     const types = Object.values(r.model.coveringTypes);
     expect(types.map((t) => t.name)).toContain('Obklad 300×600 bílý');
+    // Zmrazená knihovna: pozdější vzory (kazetový podhled, stěrka) do starých projektů nepatří.
+    expect(types.map((t) => t.id).sort()).toEqual([
+      'cov-ceiling-sdk',
+      'cov-floor-tiles-600',
+      'cov-paint-beige',
+      'cov-paint-white',
+      'cov-plaster',
+      'cov-skirting-tiles',
+      'cov-tiling-300x600',
+      'cov-vinyl-oak',
+    ]);
     expect(types.every((t) => t.materialId && r.model.materials[t.materialId])).toBe(true);
     const names = Object.values(r.model.materials).map((m) => m.name);
     expect(names.filter((n) => n === 'Omítka')).toHaveLength(1);

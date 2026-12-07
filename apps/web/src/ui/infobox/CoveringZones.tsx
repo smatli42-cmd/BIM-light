@@ -1,12 +1,12 @@
 // Výběr typu úpravy a editor výškových zón stěn (prvky stavby 9; info box místnosti podle Arditu):
 // řádek zóny = typ úpravy + horní hrana nad čistou podlahou (mm); poslední zóna jde ke stropu.
-import type { CoveringKind, CoveringZone, Id } from '@bim-light/core';
+import { kindsFor, type CoveringKind, type CoveringZone, type Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 
-export const WALL_KINDS: readonly CoveringKind[] = ['paint', 'plaster', 'tiling', 'skirting'];
-export const FLOOR_KINDS: readonly CoveringKind[] = ['floor-tiles', 'flooring'];
-export const CEILING_KINDS: readonly CoveringKind[] = ['paint', 'plaster', 'ceiling'];
+export const WALL_KINDS: readonly CoveringKind[] = kindsFor('wall');
+export const FLOOR_KINDS: readonly CoveringKind[] = kindsFor('floor');
+export const CEILING_KINDS: readonly CoveringKind[] = kindsFor('ceiling');
 
 /** Výběr typu úpravy (jen druhy vhodné pro místo; přiřazený jiný druh zůstane v nabídce). */
 export function TypeSelect(p: {

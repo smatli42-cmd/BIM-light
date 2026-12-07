@@ -61,8 +61,8 @@ describe('rozhodnuti-prvky-stavby / 9: typy úprav povrchů – příkazy okna t
   it('rozhodnuti-prvky-stavby / 9: používaný typ jde smazat jen s náhradou (jiný typ nebo bez úpravy)', () => {
     const f = fixture();
     const roomId = roomWith(f);
-    const [a] = f.run('coveringType.create', { name: 'Dlažba A', kind: 'floor-tiles' });
-    const [b] = f.run('coveringType.create', { name: 'Dlažba B', kind: 'floor-tiles' });
+    const [a] = f.run('coveringType.create', { name: 'Stěrka A', kind: 'skim' });
+    const [b] = f.run('coveringType.create', { name: 'Stěrka B', kind: 'skim' });
     f.run('covering.assign', { roomId, place: 'floor', typeId: a });
     f.run('covering.setZones', {
       roomId,
@@ -89,5 +89,26 @@ describe('rozhodnuti-prvky-stavby / 9: typy úprav povrchů – příkazy okna t
     f.run('coveringType.update', { typeId: a, name: 'Obklad 2' });
     f.editor.undo();
     expect(f.model.coveringTypes[a!]?.name).toBe('Obklad');
+  });
+});
+
+describe('rozhodnuti-prvky-stavby / 9: kontrola kroku – druhy podle místa a formát', () => {
+  it('rozhodnuti-prvky-stavby / 9: náhrada při smazání musí patřit na stejná místa (podlaha ≠ malba)', () => {
+    const f = fixture();
+    const roomId = roomWith(f);
+    const [a] = f.run('coveringType.create', { name: 'Dlažba A', kind: 'floor-tiles' });
+    f.run('covering.assign', { roomId, place: 'floor', typeId: a });
+    expect(fails(f, 'coveringType.delete', { typeId: a, replacementId: 'cov-paint-white' })).toMatch(
+      /nepatří/,
+    );
+    f.run('coveringType.delete', { typeId: a, replacementId: 'cov-skim-grey' });
+    expect(f.model.rooms[roomId]!.coverings?.floor).toBe('cov-skim-grey');
+  });
+
+  it('rozhodnuti-prvky-stavby / 9: formát musí být kladný a natočení v mezích', () => {
+    const f = fixture();
+    const [a] = f.run('coveringType.create', { name: 'Obklad', kind: 'tiling' });
+    expect(fails(f, 'coveringType.update', { typeId: a, tile: { rotation: 400 } })).not.toBe('');
+    expect(fails(f, 'coveringType.update', { typeId: a, tile: { width: 0 } })).not.toBe('');
   });
 });
