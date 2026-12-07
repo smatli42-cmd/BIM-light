@@ -203,7 +203,7 @@ function tiling(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
       marked.add(t.originKey);
       const size = (c.paper.tileOriginMark ?? 4) * c.scale;
       out.push(
-        ...originMark(toDrawing(p, t.layout.origin), size, strokeOf(l.line, l.line.projectionPen), c.room.id),
+        ...originMark(toDrawing(p, t.layout.cross), size, strokeOf(l.line, l.line.projectionPen), c.room.id),
       );
     }
   }

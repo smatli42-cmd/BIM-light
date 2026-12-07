@@ -52,8 +52,9 @@ describe('připomínky výkres obkladu 2026-12-07 / B: přichycení počátku sp
     expect(m.snapped.v?.label).toBe('hrana zóny');
     f.run('covering.setOrigin', m.params);
     const now = wallA();
-    expect(now.origin.x).toBeCloseTo(axis);
-    expect(now.origin.y).toBeCloseTo(100);
+    // Na osu okna × hranu soklu přijde křížení spár (křížek), rozhodnutí uživatele 2026-12-07 / 1.
+    expect(now.cross.x).toBeCloseTo(axis);
+    expect(now.cross.y).toBeCloseTo(100);
     // Bez přichycení (Alt): přesně na bod.
     const free = moveOrigin(room(), now, { x: target.x, y: target.y }, 0);
     expect(free.snapped.u).toBeNull();
@@ -67,12 +68,12 @@ describe('připomínky výkres obkladu 2026-12-07 / B: přichycení počátku sp
     expect(originUnder(f.model, id, { x: -1e6, y: -1e6 })).toBeNull();
   });
 
-  it('B5: covering.setOrigin s at = bod roviny dá počátek do bodu (posun se dopočítá); offset i at chyba', () => {
+  it('B5: covering.setOrigin s at = bod roviny dá křížení spár do bodu (posun se dopočítá); offset i at chyba', () => {
     const { f, roomId, wallA } = setup();
     const a = wallA();
     const [wallId, side] = a.key.split(':');
     f.run('covering.setOrigin', { roomId, place: 'wall', wallId, side, at: { x: 700, y: 100 } });
-    expect(wallA().origin).toEqual({ x: 700, y: 100 });
+    expect(wallA().cross).toEqual({ x: 700, y: 100 });
     const both = f.editor.execute('covering.setOrigin', {
       roomId,
       place: 'floor',
@@ -83,6 +84,6 @@ describe('připomínky výkres obkladu 2026-12-07 / B: přichycení počátku sp
     f.run('covering.setOrigin', { roomId, place: 'floor', at: { x: 300, y: 300 } });
     const q = f.editor.query('covering.originPoints', { roomId, place: 'floor' });
     if (!q.ok) throw new Error(q.error.message);
-    expect((q.data as { origin: { x: number; y: number } }[])[0]!.origin).toEqual({ x: 300, y: 300 });
+    expect((q.data as { cross: { x: number; y: number } }[])[0]!.cross).toEqual({ x: 300, y: 300 });
   });
 });

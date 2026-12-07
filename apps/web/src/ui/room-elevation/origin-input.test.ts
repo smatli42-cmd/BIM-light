@@ -18,7 +18,7 @@ function setup() {
 }
 
 describe('připomínky výkres obkladu 2026-12-07 / B: počátek spárořezu v okně', () => {
-  it('B6: „Posunout počátek“ + klik u hrany okna a hrany soklu = počátek přesně tam, jeden krok Zpět', () => {
+  it('B6: „Posunout počátek“ + klik u hrany okna a hrany soklu = křížení spár (křížek) přesně tam, jeden krok Zpět', () => {
     const { s, v, input, wall } = setup();
     const o = wall();
     const room = s.model.rooms[o.roomId]!;
@@ -36,8 +36,8 @@ describe('připomínky výkres obkladu 2026-12-07 / B: počátek spárořezu v o
     expect(s.model).not.toBe(before);
     expect(s.elevationEdit.pickOrigin).toBeUndefined();
     const now = wall();
-    expect(now.origin.x).toBeCloseTo(axis);
-    expect(now.origin.y).toBeCloseTo(100);
+    expect(now.cross.x).toBeCloseTo(axis);
+    expect(now.cross.y).toBeCloseTo(100);
     s.undo();
     expect(wall().origin.x).toBeCloseTo(o.origin.x);
   });

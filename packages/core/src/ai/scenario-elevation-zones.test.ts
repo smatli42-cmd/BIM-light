@@ -122,11 +122,11 @@ describe('AI scénář: povrchy stěn ve výkresu obkladu', () => {
       typeId: tiles,
     });
     c.ai.call('covering.setOrigin', { ...face(a), place: 'wall', region: sq, at: { x: mid, y: 900 } });
-    const pts = c.ai.call<{ region?: string; origin: { x: number; y: number } }[]>('covering.originPoints', {
+    const pts = c.ai.call<{ region?: string; cross: { x: number; y: number } }[]>('covering.originPoints', {
       ...face(a),
       place: 'wall',
     });
-    expect(pts.find((x) => x.region === sq)?.origin).toEqual({ x: mid, y: 900 });
+    expect(pts.find((x) => x.region === sq)?.cross).toEqual({ x: mid, y: 900 });
     const tiled = c.ai.call<{ surfaces: { region?: string; originKey: string | null }[] }[]>(
       'covering.tiles',
       {

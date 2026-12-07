@@ -25,11 +25,12 @@ export const coveringOriginPoints = defineQuery<Params, unknown>({
   description:
     'Počátek spárořezu jedné plochy (podlaha, strop, nebo líc stěny wallId + side) po úsecích líce: ' +
     'align (corner = počátek je roh dlaždice, center = střed dlaždice, axis = osa spáry), anchor = bod ' +
-    'zarovnání, origin = počátek, offset = uložený posun, box = rozsah plochy (u po líci, v výška nad ' +
+    'zarovnání, origin = počátek, cross = křížení spár nejblíž počátku (křížek ve výkresu, roh dlaždice v ose ' +
+    'spáry), offset = uložený posun, box = rozsah plochy (u po líci, v výška nad ' +
     'čistou podlahou; podlaha x, y půdorysu) a snaps = body k přichycení po osách (u: roh stěny, střed ' +
     'stěny, osa / hrana otvoru, hrana plochy; v: podlaha, strop, střed výšky, parapet, nadpraží, hrana ' +
     'zóny, hrana plochy). Plocha přes zóny (covering.addRegion) má vlastní záznam s region. Posun: ' +
-    'covering.setOrigin s at = {x: hodnota u, y: hodnota v} (a region u plochy).',
+    'covering.setOrigin s at = {x: hodnota u, y: hodnota v} (a region u plochy) – na ten bod přijde cross.',
   group: 'Povrchy',
   params: S.object(
     {
@@ -59,6 +60,7 @@ export const coveringOriginPoints = defineQuery<Params, unknown>({
             align: t.tile.align,
             anchor: pt(t.layout.anchor),
             origin: pt(t.layout.origin),
+            cross: pt(t.layout.cross),
             offset: pt(t.offset),
             box: { u0: r1(panel.box.u0), v0: r1(panel.box.v0), u1: r1(panel.box.u1), v1: r1(panel.box.v1) },
             snaps: { u: s.u.map(label), v: s.v.map(label) },

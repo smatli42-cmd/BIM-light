@@ -41,6 +41,7 @@ test('připomínky výkres obkladu A: rozpiska se vzorky v okně, velikost vzork
 
 interface OriginPts {
   origin: { x: number; y: number };
+  cross: { x: number; y: number };
   box: { u0: number; v0: number };
 }
 
@@ -95,7 +96,7 @@ test('připomínky výkres obkladu B: úchyt s nápovědou, Posunout počátek �
   await page.mouse.move(corner.x, corner.y);
   await expect(page.getByTestId('hint')).toContainText('Klikni na bod stěny');
   await page.mouse.click(corner.x, corner.y);
-  await expect.poll(async () => (await pts())[0]!.origin).toEqual({ x: before.box.u0, y: before.box.v0 });
+  await expect.poll(async () => (await pts())[0]!.cross).toEqual({ x: before.box.u0, y: before.box.v0 });
   await expect(page.getByTestId('elevation-pick-origin')).not.toHaveClass(/(^| )on( |$)/);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await pts())[0]!.origin).toEqual(before.origin);

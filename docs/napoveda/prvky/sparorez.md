@@ -43,10 +43,13 @@ Vyzkoušej na ukázce [výkres obkladu](ukazka:vykres-obkladu).
 **Počátek spárořezu** je bod, od kterého se kladou dlaždice (roh první celé dlaždice). Obkladač ho volí tak,
 aby u okna, v koutě nebo na hraně obkladu nevyšly úzké řezy.
 
+- **Křížek leží vždy přesně na křížení spár** (roh dlaždice v ose spáry) – ať je zarovnání od rohu, na
+  střed nebo na osu. Kam ho přitáhneš, tam se potkají spáry.
 - **Ve výkresu obkladu:** počátek každé plochy je bílý kroužek s křížkem (vidět v každé podrobnosti); po
   najetí myší napíše stavový řádek dole, co s ním jde dělat. Táhni ho, nebo klikni na **Posunout počátek**
   v liště výkresu a pak jedním klikem na bod stěny – myš se přichytí ke **rohu stěny**, podlaze a stropu,
-  **ose a hranám okna či dveří** (i parapetu a nadpraží), **hraně zóny** a **středu stěny**; vodorovně a svisle
+  **ose a hranám okna či dveří** (i parapetu a nadpraží), **hraně zóny**, **hraně plochy** (dělicí čáry)
+  a **středu stěny**; vodorovně a svisle
   zvlášť (např. osa okna × hrana obkladu). Během tažení ukáže čárkovaná vodítka a popisek, ke kterému bodu se
   počátek chytil a jak daleko je od rohu. **Alt** = bez přichytávání, Esc = konec.
 - **V půdorysu (dlažba):** vyber místnost a táhni křížek počátku, nebo v info boxu › Spárořez › **Posunout
@@ -54,7 +57,8 @@ aby u okna, v koutě nebo na hraně obkladu nevyšly úzké řezy.
   stejné tlačítko otevře výkres obkladu a zapne volbu bodu.
 - **Číselně:** info box › Spárořez › posun X / Y (od rohu nebo středu podle volby Zarovnání).
 - Pro AI: dotaz `covering.originPoints` vrátí body k přichycení s popisky, příkaz `covering.setOrigin` bere
-  posun (`offset`) nebo přímo bod (`at`) – stejný výsledek jako klik myší.
+  posun (`offset`) nebo přímo bod (`at` = kam přijde křížení spár, v dotazu `cross`) – stejný výsledek
+  jako klik myší.
 
 Vyzkoušej na ukázce [počátek spárořezu](ukazka:pocatek-sparorezu): v koupelně je počátek stěny s oknem
 v ose okna.

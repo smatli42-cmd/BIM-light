@@ -1,5 +1,5 @@
 // Počátek spárořezu dlažby v půdorysu (prvky stavby 9): ve vybrané místnosti s dlažbou je křížek
-// v počátku mřížky; tažení ho posune s přichytáváním půdorysu (rohy, středy a osy stěn, otvory – krok B
+// na křížení spár u počátku mřížky; tažení ho posune s přichytáváním půdorysu (rohy, středy a osy stěn, otvory – krok B
 // připomínek 2026-12-07; Alt volně) a řezy se hned přepočítají v náhledu. Uloží se příkazem
 // covering.setOrigin jako posun vůči bodu zarovnání (základ 14).
 import { add, roomTiling, sub, type Id, type SnapResult, type Vec2 } from '@bim-light/core';
@@ -23,7 +23,11 @@ export function floorOrigin(s: Session): FloorOrigin | null {
   const room = id ? s.model.rooms[id] : undefined;
   if (!room || room.storeyId !== s.view.storeyId) return null;
   const t = roomTiling(s.model, room).find((x) => x.originKey === 'floor');
-  return t ? { roomId: room.id, anchor: t.layout.anchor, origin: t.layout.origin } : null;
+  if (!t) return null;
+  // Křížek leží na křížení spár (rozhodnutí uživatele 2026-12-07 / 1); bod zarovnání posunutý o týž odstup,
+  // takže křížek − bod zarovnání = uložený posun počátku.
+  const d = sub(t.layout.cross, t.layout.origin);
+  return { roomId: room.id, anchor: add(t.layout.anchor, d), origin: t.layout.cross };
 }
 
 /** Křížek počátku: dvě úsečky o velikosti 12 px. */

@@ -35,8 +35,9 @@ test.describe('spárořez v aplikaci', () => {
 
   test('základ 14: tažení křížku počátku dlažby v půdorysu uloží posun', async ({ page }) => {
     await tiledRoom(page);
-    // Dlažba na střed: počátek je ve středu podlahy (2000, 1500).
-    await dragPx(page, await px(page, 2000, 1500), await px(page, 2300, 1500));
+    // Dlažba na střed: počátek je ve středu podlahy (2000, 1500), křížek na nejbližším křížení spár
+    // (roh středové dlaždice v ose spáry 3 mm: −301,5 v obou osách; rozhodnutí uživatele 2026-12-07 / 1).
+    await dragPx(page, await px(page, 1698.5, 1198.5), await px(page, 1998.5, 1198.5));
     await expect.poll(async () => (await origins(page))?.floor?.x).toBeGreaterThan(200);
     await expect.poll(async () => (await selection(page)).rooms.length).toBe(1);
   });

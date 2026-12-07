@@ -65,7 +65,8 @@ function panelsOf(panels: RoomElevationPanel[] | string) {
       originKey: t.originKey,
       typeId: t.type.id,
       origin: pt(t.layout.origin),
-      at: pt(toDrawing(p, t.layout.origin)),
+      cross: pt(t.layout.cross),
+      at: pt(toDrawing(p, t.layout.cross)),
       offset: pt(t.offset),
       narrow: t.layout.narrow,
     })),
@@ -81,7 +82,8 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
     'roomElevation.update s wallId / side, nebo smaž), scale, narrowCuts (zvýrazněné úzké řezy), styleId a panels = stěny v pořadí A, B… (mark, wallId, side, ' +
     'x0 = levý okraj panelu ve výkresu, width, height v mm; svisle je výkres stěny v mm nad čistou podlahou, ' +
     'zóny a jejich výšky ukáže covering.faceZones, ' +
-    'openings s rozsahem u / v, origins = počátek spárořezu v rovině plochy, at = křížek ve výkresu (mm), ' +
+    'openings s rozsahem u / v, origins = počátek spárořezu v rovině plochy, cross = křížení spár, at = křížek ' +
+    've výkresu (mm, na křížení spár), ' +
     'posun, počet úzkých řezů), ' +
     'u celé místnosti i podlaha a strop s formátem dlaždic; legend = rozpiska pod výkresem (mark = číslo u ' +
     'vzorku, typeId, name, kind, format, joint, areaM2, whole / cut / narrow = celé, řezané kusy a úzké řezy, ' +

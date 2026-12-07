@@ -213,6 +213,11 @@ Výkres obkladu:
    (`NARROW_CUT_FILL`) jako vlastní výchozí grafika (patro 1), pravidlo nebo styl ji přepíše. Počet úzkých
    řezů je v info boxu a rozpisce vždy. Mez úzkého řezu beze změny (`narrowLimit`: třetina, aspoň 50 mm).
 4. Počátek spárořezu = křížek s kroužkem 4 mm na papíře (`paperSizes.tileOriginMark`), pero pohledu úpravy.
+   **Rozhodnutí uživatele 2026-12-07:** křížek leží přesně na křížení spár nejblíž počátku (roh dlaždice
+   v ose spáry: od rohu −spára/2, na osu 0, na střed −(dlaždice + spára)/2, natočený s mřížkou;
+   `crossOffset`, `TileLayout.cross`), ve výkresu i v půdorysu; tažení a klik přichytí křížení ke stěnám,
+   otvorům, hranám zón a ploch; `covering.setOrigin at` = bod křížení. Uložený posun zůstává posunem
+   počátku vůči bodu zarovnání (starší soubory beze změny vzhledu spárořezu).
 5. Podlaha (půdorys dlažby) a strop (zrcadlově) se v pohledu celé místnosti kreslí jen s formátem dlaždic;
    strop se svislým posunem obráceně (tah nahoru ve výkresu = křížek jde s myší).
 6. Výchozí styl výkresu: styl prvního půdorysu, je-li hrubý (Studie), tak první se střední podrobností

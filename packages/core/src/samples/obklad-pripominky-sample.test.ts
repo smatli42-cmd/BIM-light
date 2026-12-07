@@ -28,7 +28,7 @@ describe('připomínky výkres obkladu 2026-12-07 / A: scéna rozpiska-obkladu',
 });
 
 describe('připomínky výkres obkladu 2026-12-07 / B: scéna pocatek-sparorezu a dům', () => {
-  it('B: stěna s oknem má počátek na ose okna (scéna nad hranou soklu, dům u podlahy)', () => {
+  it('B: stěna s oknem má křížení spár (křížek) na ose okna (scéna nad hranou soklu, dům u podlahy)', () => {
     for (const [sample, y] of [
       [TILE_ORIGIN_SCENE, 100],
       [HOUSE, 0],
@@ -38,8 +38,8 @@ describe('připomínky výkres obkladu 2026-12-07 / B: scéna pocatek-sparorezu 
       const view = Object.values(m.roomElevations).find((e) => e.roomId === bath.id && e.face === null)!;
       const o = elevationOrigins(m, view.id).find((x) => x.panel.openings.some((q) => q.v0 > 500))!;
       const axis = originSnaps(bath, o.panel).u.find((x) => x.label === 'osa otvoru')!.value;
-      expect(o.origin.x).toBeCloseTo(axis);
-      expect(o.origin.y).toBeCloseTo(y);
+      expect(o.cross.x).toBeCloseTo(axis);
+      expect(o.cross.y).toBeCloseTo(y);
     }
   });
 });

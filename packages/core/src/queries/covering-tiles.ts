@@ -64,7 +64,8 @@ export const coveringTiles = defineQuery<
     'Počty dlaždic po místnostech a typech: whole (celé), cut (řezané – každý odřez = 1 dlaždice), narrow ' +
     '(úzké řezy pod třetinu formátu, aspoň 50 mm), total (celé + řezané), totalWithWaste (s prořezem ' +
     'wastePercent, výchozí 10 %, nahoru na kusy), area (m²). surfaces = plochy se spárořezem: surfaceId, ' +
-    'place, wallId + side, originKey, anchor (bod zarovnání), origin (počátek = anchor + offset), offset ' +
+    'place, wallId + side, originKey, anchor (bod zarovnání), origin (počátek = anchor + offset), cross (křížení spár nejblíž ' +
+    'počátku = křížek), offset ' +
     '(posun z covering.setOrigin, mm v rovině plochy), whole, cut, narrowCuts [{width, height}] (mm).',
   group: 'Povrchy',
   params: S.object(
@@ -95,6 +96,7 @@ export const coveringTiles = defineQuery<
             originKey: t.originKey,
             anchor: pt(t.layout.anchor),
             origin: pt(t.layout.origin),
+            cross: pt(t.layout.cross),
             offset: pt(t.offset),
             whole: t.layout.whole,
             cut: t.layout.cut,

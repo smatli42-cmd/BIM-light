@@ -101,9 +101,10 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
       at: { x: 1350, y: 900 },
     });
     const t1 = roomTiling(f.model, room()).find((t) => t.originKey === key)!;
-    expect(t1.layout.origin).toEqual({ x: 1350, y: 900 });
+    // Na bod přijde křížení spár (od rohu: roh dlaždice minus půl spáry 2 mm).
+    expect(t1.layout.cross).toEqual({ x: 1350, y: 900 });
     expect(zoneOrigin()).toEqual(before);
-    expect(room().coverings?.tileOrigins?.[key]).toEqual({ x: 150, y: 0 });
+    expect(room().coverings?.tileOrigins?.[key]).toEqual({ x: 151, y: 1 });
     f.run('covering.removeRegion', { ...face, regionId: 'p1' });
     expect(room().coverings?.tileOrigins?.[key]).toBeUndefined();
     expect(room().coverings?.wallRegions?.[`${face.wallId}:${face.side}`]).toBeUndefined();

@@ -17,10 +17,11 @@ export interface ElevationOrigin {
   readonly region?: string;
   readonly bounds?: { readonly u0: number; readonly v0: number; readonly u1: number; readonly v1: number };
   readonly panel: RoomElevationPanel;
-  /** Bod zarovnání a počátek v rovině plochy (u, v). */
+  /** Bod zarovnání, počátek a křížení spár (křížek) v rovině plochy (u, v). */
   readonly anchor: Vec2;
   readonly origin: Vec2;
-  /** Křížek ve výkresu. */
+  readonly cross: Vec2;
+  /** Křížek ve výkresu (na křížení spár, rozhodnutí uživatele 2026-12-07 / 1). */
   readonly at: Vec2;
 }
 
@@ -38,7 +39,7 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
       const key = t.originKey;
       if (!key || seen.has(`${panel.key}|${key}`)) return [];
       seen.add(`${panel.key}|${key}`);
-      const { anchor, origin } = t.layout;
+      const { anchor, origin, cross } = t.layout;
       const region = t.surface.region;
       return [
         {
@@ -47,7 +48,8 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
           panel,
           anchor,
           origin,
-          at: toDrawing(panel, origin),
+          cross,
+          at: toDrawing(panel, cross),
           ...(region && { region, bounds: bounds(t.surface.polygons) }),
         },
       ];

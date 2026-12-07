@@ -16,6 +16,11 @@ export interface TileLayout {
   /** Bod zarovnání (roh obálky plochy, nebo její střed) a skutečný počátek mřížky = bod + posun. */
   readonly anchor: Vec2;
   readonly origin: Vec2;
+  /**
+   * Křížení spár nejblíž počátku (roh dlaždice v ose spáry; rozhodnutí uživatele 2026-12-07 / 1): sem se
+   * kreslí křížek a k tomuto bodu se přichytává. Leží o `crossOffset` od počátku.
+   */
+  readonly cross: Vec2;
   readonly pieces: readonly TilePiece[];
   /** Osy spár uvnitř plochy (u, v). */
   readonly joints: readonly Segment[];
@@ -48,9 +53,19 @@ export function alignShift(tile: TileFormat): Vec2 {
   return { x: 0, y: 0 };
 }
 
+/**
+ * Křížení spár vůči počátku mřížky: roh dlaždice (0, 0) podle zarovnání minus půl spáry v obou osách,
+ * natočený s mřížkou. Od rohu = −spára/2, na osu = 0, na střed = −(dlaždice + spára)/2.
+ */
+export function crossOffset(tile: TileFormat): Vec2 {
+  const s = alignShift(tile);
+  const p = { x: s.x - tile.joint / 2, y: s.y - tile.joint / 2 };
+  return rotateAbout(p, { x: 0, y: 0 }, tileAngle(tile));
+}
+
 /** Rozvržení s líně počítanými kusy (mozaika 100 × 100 na velké ploše = tisíce ořezů). */
 function lazyLayout(
-  place: { anchor: Vec2; origin: Vec2 },
+  place: { anchor: Vec2; origin: Vec2; cross: Vec2 },
   joints: readonly Segment[],
   compute: () => TilePiece[],
 ): TileLayout {
@@ -59,6 +74,7 @@ function lazyLayout(
   return {
     anchor: place.anchor,
     origin: place.origin,
+    cross: place.cross,
     joints,
     get pieces() {
       return all();
@@ -96,14 +112,16 @@ export function tileLayout(
   const shift = alignShift(tile);
   const corner = { x: origin.x + shift.x, y: origin.y + shift.y };
   const a = tileAngle(tile);
+  const co = crossOffset(tile);
+  const place = { anchor, origin, cross: { x: origin.x + co.x, y: origin.y + co.y } };
   if (Math.abs(a) < 1e-12) {
     const g = gridOf(polys, tile, corner);
-    return lazyLayout({ anchor, origin }, jointsOf(polys, tile, g), () => piecesOf(polys, tile, g));
+    return lazyLayout(place, jointsOf(polys, tile, g), () => piecesOf(polys, tile, g));
   }
   const local = polys.map((p) => rotatePolygon(p, origin, -a));
   const g = gridOf(local, tile, corner);
   const joints = jointsOf(local, tile, g).map((s) => turnSegment(s, origin, a));
-  return lazyLayout({ anchor, origin }, joints, () =>
+  return lazyLayout(place, joints, () =>
     piecesOf(local, tile, g).map((p) => ({
       ...p,
       polygons: p.polygons.map((q) => rotatePolygon(q, origin, a)),

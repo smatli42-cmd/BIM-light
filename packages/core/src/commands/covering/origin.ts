@@ -14,7 +14,8 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
 /**
- * Posun, který dá počátek do bodu `at` roviny plochy: vůči bodu zarovnání spárořezu té plochy. Stěna
+ * Posun, který dá křížení spár (křížek, rozhodnutí uživatele 2026-12-07 / 1) do bodu `at` roviny plochy:
+ * vůči bodu zarovnání spárořezu té plochy (počátek = at − odstup křížení od počátku). Stěna
  * navázaná přes roh zapíše posun hlavní stěny (jako tažení křížku), takže se pohne celý pás.
  */
 function offsetFor(model: Model, room: Room, place: string, key: string, at: Vec2): [string, Vec2] {
@@ -22,7 +23,9 @@ function offsetFor(model: Model, room: Room, place: string, key: string, at: Vec
     place === 'wall' ? x.surface.place === 'wall' && tileOriginKey(x.surface) === key : x.originKey === key,
   );
   if (!t?.originKey) return fail('not-found', 'Plocha nemá spárořez (typ úpravy bez formátu dlaždic)');
-  return [t.originKey, { x: at.x - t.layout.anchor.x, y: at.y - t.layout.anchor.y }];
+  const l = t.layout;
+  const co = { x: l.cross.x - l.origin.x, y: l.cross.y - l.origin.y };
+  return [t.originKey, { x: at.x - co.x - l.anchor.x, y: at.y - co.y - l.anchor.y }];
 }
 
 export const coveringSetOrigin = defineCommand<{
@@ -40,7 +43,8 @@ export const coveringSetOrigin = defineCommand<{
     'Posune počátek spárořezu obkladu / dlažby vůči bodu zarovnání typu (od rohu = levý dolní roh plochy, ' +
     'na střed / na osu = střed plochy). offset = {x, y} v mm v rovině plochy (podlaha: x, y půdorysu; ' +
     'stěna: x po líci, y nahoru), null = bez posunu. Plochu určí place (floor / ceiling / wall) a u stěny ' +
-    'wallId + side, u plochy přes zóny navíc region (id plochy, vlastní počátek). Místo offset jde zadat at = bod v rovině plochy, kam má počátek přijít (např. osa okna ' +
+    'wallId + side, u plochy přes zóny navíc region (id plochy, vlastní počátek). Místo offset jde zadat at = bod v rovině plochy, kam má přijít ' +
+    'křížení spár (křížek ve výkresu, roh dlaždice v ose spáry; např. osa okna ' +
     'nebo hrana soklu z dotazu covering.originPoints); posun se dopočítá. Řezy se hned přepočítají ' +
     '(dotaz covering.tiles).',
   group: 'Povrchy',
@@ -52,7 +56,7 @@ export const coveringSetOrigin = defineCommand<{
       side: S.enumOf(FACE_SIDES, 'strana stěny (ref / opp / start / end)'),
       region: { type: 'string', description: 'id plochy přes zóny na líci (covering.faceZones › regions)' },
       offset: { oneOf: [S.point, { type: 'null' }], description: 'posun (mm); null = zrušit' },
-      at: { ...S.point, description: 'bod v rovině plochy (mm), kam přijde počátek – místo offset' },
+      at: { ...S.point, description: 'bod v rovině plochy (mm), kam přijde křížení spár – místo offset' },
     },
     ['roomId', 'place'],
   ),
