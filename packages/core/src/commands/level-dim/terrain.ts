@@ -11,9 +11,13 @@ import { styleOfView } from '../../view/effective.ts';
 import { S } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
 import { defineCommand, fail } from '../types.ts';
+import { LEVEL_LEFT } from '../../section/levels.ts';
 
-/** Praporek terénu kousek od rohu ven od budovy (mm na výkrese). */
-export const TERRAIN_GAP = 600;
+/**
+ * Praporek terénu od rohu ven od budovy (mm na papíře, násobí se měřítkem řezu): vpravo 6 mm, vlevo navíc za
+ * značky úrovní podlaží (LEVEL_LEFT), aby se texty nepřekryly.
+ */
+export const TERRAIN_GAP = 6;
 
 type Which = 'rt' | 'ut' | 'both';
 
@@ -24,7 +28,8 @@ export const levelDimTerrain = defineCommand<{ sectionId: Id; planLevelDimIds?: 
     'V řezu nebo pohledu (sectionId) vloží výškové kóty terénu z kót terénu u nároží v půdorysu (kroužek ' +
     'RT / UT, planLevelDim.list): planLevelDimIds = jen tyto, jinak všechny, jejichž roh je v řezu vidět ' +
     '(v šířce výkresu, na rovině řezu nebo za ní). which = ut / rt / both (výchozí podle stylu řezu). ' +
-    'Upravený terén nad čarou, rostlý pod ní; praporky stojí 600 mm od rohu ven od budovy a hýbou se s ním. ' +
+    'Upravený terén nad čarou, rostlý pod ní; praporky stojí od rohu ven od budovy (vpravo 6 mm papíru, vlevo ' +
+    'za značkami úrovní podlaží) a hýbou se s ním. ' +
     'Hodnota a popisek („UT=-0,150“) jdou za kótou v půdorysu. Existující kóty se neopakují.',
   group: 'Řezy a pohledy',
   params: S.object(
@@ -55,7 +60,7 @@ export const levelDimTerrain = defineCommand<{ sectionId: Id; planLevelDimIds?: 
           id: ctx.newId(),
           sectionId: s.id,
           ref: { kind: 'terrainMark' as const, planLevelDimId: id, which },
-          at: (u < mid ? -1 : 1) * TERRAIN_GAP,
+          at: (u < mid ? -(LEVEL_LEFT + TERRAIN_GAP) : TERRAIN_GAP) * s.scale,
           below: which === 'rt',
           absolute: false,
           annotationLayerId: SECTION_LAYER.id,

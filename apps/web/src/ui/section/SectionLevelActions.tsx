@@ -1,9 +1,12 @@
 // Výškové kóty v záhlaví okna řezu (Revit: typ Spot Elevation – plný symbol; Archicad: nastavení výškové
 // kóty): přepínač stylu „Plné praporky“ (style.setLevelMarkFill – všechny praporky plné jako Ardit, jinak
-// ČSN 01 3420: relativní prázdné) a hromadné vložení kót terénu a otvorů (levelDim.terrain, levelDim.openings).
-// Každé tlačítko je jeden příkaz jádra; Ctrl+Z ho vrátí.
+// ČSN 01 3420: relativní prázdné) a rozbalovač Okótovat… – kóty terénu a otvorů (levelDim.terrain,
+// levelDim.openings). Každá volba je jeden příkaz jádra; Ctrl+Z ho vrátí.
 import { styleOfView, type Section } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+
+/** Zavřený rozbalovač ukazuje jen „Okótovat…“ – úzký, aby v záhlaví zůstalo místo pro výběr řezu. */
+const ADD_WIDTH = { width: '7.5em' };
 
 export function SectionLevelActions({ s, sec, suffix }: { s: Session; sec: Section; suffix: string }) {
   const style = styleOfView(s.model.display, sec);
@@ -22,20 +25,26 @@ export function SectionLevelActions({ s, sec, suffix }: { s: Session; sec: Secti
       >
         Plné praporky
       </button>
-      <button
-        data-testid={`section-level-terrain${suffix}`}
-        title="Výškové kóty terénu (UT nad, RT pod čarou) u rohů s kótou terénu v půdorysu, které jsou v řezu vidět"
-        onClick={() => s.run('levelDim.terrain', { sectionId: sec.id })}
+      <select
+        data-testid={`section-level-add${suffix}`}
+        value=""
+        style={ADD_WIDTH}
+        title={
+          'Okótovat výškově: terén = UT nad a RT pod čarou u rohů s kótou terénu v půdorysu; otvory = parapet ' +
+          'a nadpraží oken a dveří viditelných v řezu'
+        }
+        onChange={(e) => {
+          const v = e.currentTarget.value;
+          e.currentTarget.value = '';
+          // Názvy příkazů vypsané (hlídač tools/ui-commands.test.mjs je hledá v kódu).
+          if (v === 'terrain') s.run('levelDim.terrain', { sectionId: sec.id });
+          if (v === 'openings') s.run('levelDim.openings', { sectionId: sec.id });
+        }}
       >
-        Kóty terénu
-      </button>
-      <button
-        data-testid={`section-level-openings${suffix}`}
-        title="Výškové kóty parapetu a nadpraží všech oken a dveří viditelných v řezu"
-        onClick={() => s.run('levelDim.openings', { sectionId: sec.id })}
-      >
-        Kóty otvorů
-      </button>
+        <option value="">Okótovat…</option>
+        <option value="terrain">Terén (RT / UT)</option>
+        <option value="openings">Parapety a nadpraží</option>
+      </select>
     </>
   );
 }
