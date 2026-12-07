@@ -53,6 +53,7 @@ import { DRAFTING_SCENE } from './scenes-kresba-2d.ts';
 import { LINE_TYPES_SCENE } from './scenes-typy-car.ts';
 import { WALL_OUTLINE_SCENE, WALL_TAPER_SCENE } from './scenes-stena-tvar.ts';
 import { STAIR_STRAIGHT_SCENE, STAIR_U_SCENE } from './scenes-schodiste.ts';
+import { STAIR_K2_SCENES } from './scenes-schodiste-k2.ts';
 import { STAIR_HOLE_SCENE, STAIR_PLAN_SCENE } from './scenes-schodiste-s2.ts';
 import { RAILING_SCENE } from './scenes-zabradli.ts';
 import { RAILING_EDIT_SCENE } from './scenes-zabradli-upravy.ts';
@@ -76,6 +77,7 @@ import { COVERING_TYPES_SCENE } from './scenes-povrchy-typy.ts';
 import { STAIR_AI_HALL, STAIR_AI_HALL_L } from './scenes-schodiste-ai.ts';
 
 export const SCENES: readonly Sample[] = [
+  ...STAIR_K2_SCENES,
   SECTION_TERRAIN_SCENE,
   SECTION_3D_SCENE,
   STAIR_AI_HALL,
