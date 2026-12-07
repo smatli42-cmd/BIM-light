@@ -79,6 +79,11 @@ export default tseslint.config(
     rules: { 'max-lines-per-function': 'off', '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   {
+    // Most k AI (etapa K0): jediné místo mimo aplikaci, které smí na disk (soubor projektu zadaný klientem).
+    files: ['packages/mcp/**/*.{ts,mjs}'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['tools/**/*.mjs', '*.config.{js,ts}', 'apps/*/*.config.ts'],
     languageOptions: { globals: globals.node },
   },

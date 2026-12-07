@@ -1,0 +1,19 @@
+{
+  "name": "@bim-light/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server BIM-light: AI pracuje s projektovým souborem přes nástroje programu (etapa K0).",
+  "bin": {
+    "bim-light-mcp": "bin/bim-light-mcp.mjs"
+  },
+  "scripts": {
+    "eval": "node bin/eval.mjs"
+  },
+  "dependencies": {
+    "@bim-light/core": "0.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "tsx": "^4.23.15"
+  }
+}

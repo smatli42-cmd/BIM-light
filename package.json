@@ -13,7 +13,7 @@
     "dev": "npm run dev -w @bim-light/web",
     "build": "npm run build -w @bim-light/web",
     "preview": "npm run preview -w @bim-light/web",
-    "typecheck": "tsc -p packages/core --noEmit && tsc -p packages/ifc --noEmit && tsc -p apps/web --noEmit",
+    "typecheck": "tsc -p packages/core --noEmit && tsc -p packages/ifc --noEmit && tsc -p packages/mcp --noEmit && tsc -p apps/web --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -21,6 +21,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test -c apps/web/playwright.config.ts",
     "check:size": "node tools/check-size.mjs",
+    "mcp": "node packages/mcp/bin/bim-light-mcp.mjs",
+    "eval:ai": "node packages/mcp/bin/eval.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:size && npm run test",
     "prepare": "husky"
   },
