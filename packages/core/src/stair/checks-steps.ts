@@ -23,7 +23,9 @@ export type StairCheckKey =
   | 'railing'
   | 'wall'
   | 'support'
-  | 'winders';
+  | 'winders'
+  | 'clash'
+  | 'door';
 
 export interface StairCheck {
   readonly key: StairCheckKey;
@@ -34,6 +36,8 @@ export interface StairCheck {
   readonly source: string;
   /** Návrhy opravy jako hotová volání příkazů (jen u nálezu). */
   readonly fixes?: readonly StairFix[];
+  /** Prvky, kterých se nález týká (stěna, otvor – kontrola kolizí K3). */
+  readonly elementIds?: readonly string[];
 }
 
 export const mm = (v: number) => (Math.round(v * 10) / 10).toString().replace('.', ',');

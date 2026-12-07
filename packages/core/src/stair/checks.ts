@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { requiredHeadroom } from './calc.ts';
 import { mm, stepChecks, type StairCheck } from './checks-steps.ts';
 import { winderFixes } from './fixes-winders.ts';
+import { clashChecks } from './clash-checks.ts';
 import { stairGeometry, type StairGeometry } from './geometry.ts';
 import { stairHeadroom } from './headroom.ts';
 import { stairSolids } from './solids.ts';
@@ -110,10 +111,16 @@ function shallowLanding(g: StairGeometry): { depth: number; width: number } | nu
 export function stairChecks(model: Model, s: Stair, g: StairGeometry): StairCheck[] {
   const r = g.rules;
   if (r?.silent) return [];
+  // Kolize se stěnami a dveřmi (K3) hlídají i opravy ostatních nálezů: stopa nesmí vést za líc stěny (K0-1).
+  const clash = clashChecks(model, s, g, r);
+  const guarded = (list: StairCheck[]) =>
+    list.map((c) => (c.fixes?.length ? { ...c, fixes: clash.guard(c.fixes) } : c));
   if (!r)
-    return extra(model, g, s, NO_RULES, 'bez kontrol').filter((c) => c.key === 'fit' || c.key === 'winders');
+    return guarded(
+      extra(model, g, s, NO_RULES, 'bez kontrol').filter((c) => c.key === 'fit' || c.key === 'winders'),
+    );
   const src = r.verified ? r.source : `${r.name} – hodnoty k ověření`;
-  return [...stepChecks(g, s, r, src), ...extra(model, g, s, r, src)];
+  return [...guarded([...stepChecks(g, s, r, src), ...extra(model, g, s, r, src)]), ...clash.checks];
 }
 
 /** Jen nálezy (co neprošlo) – pro dotaz `stair.check` a seznam schodišť s nálezy (doplněk E15). */

@@ -128,6 +128,8 @@ export interface StairRules {
   readonly winderMin: number;
   /** Sada nic nehlásí (stávající schodiště mimo normu, rozhodnutí C2) – kontrola vrátí prázdný seznam. */
   readonly silent: boolean;
+  /** Prostor před dveřmi na každou stranu stěny, kde nesmí být stupně (mm; chybí = 1000, kontrola kolizí K3). */
+  readonly doorClearance?: number;
   /** Klíč v knihovně (původ, základ 21). */
   readonly key?: string;
 }
