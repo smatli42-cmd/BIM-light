@@ -105,6 +105,7 @@ export const stairGet = defineQuery<{ stairId: string; detail?: 'overview' | 'st
     'výšce nástupu, překryv půdorysů), firstNumber = číslo prvního stupně při průběžném číslování přes podlaží ' +
     '(styl numbering building). findings = počet nálezů kontroly (stair.check).',
   group: 'Schodiště',
+  examples: [{ stairId: 'STAIR_ID' }, { stairId: 'STAIR_ID', detail: 'steps' }],
   params: S.object(
     { stairId: S.id, detail: S.enumOf(['overview', 'steps'], 'podrobnost (výchozí overview)') },
     ['stairId'],
@@ -133,6 +134,7 @@ export const stairCheck = defineQuery<{ stairId?: string }, unknown>({
     '{command, args, effect} – stačí jedno vybrat a zavolat. Kontrola nikdy nebrání příkazu; sada pravidel ' +
     '„Stávající schodiště“ nehlásí nic. ok = bez nálezů; error = schodiště nejde spočítat.',
   group: 'Schodiště',
+  examples: [{ stairId: 'STAIR_ID' }, {}],
   params: S.object({ stairId: S.id }, []),
   run: (m: Model, p) =>
     allStairs(m)

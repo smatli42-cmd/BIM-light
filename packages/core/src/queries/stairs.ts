@@ -153,6 +153,7 @@ export const stairTypeList = defineQuery<{ typeId?: string }, unknown>({
     'sada pravidel rulesId, zobrazení v půdorysu plan a počet schodišť used. Prázdný seznam = výchozí typ ' +
     '„Schodiště 170/290“ se zkopíruje s prvním schodištěm.',
   group: 'Schodiště',
+  examples: [{}],
   params: S.object({ typeId: S.id }, []),
   run: (m: Model, p) =>
     Object.values(m.stairTypes ?? {})
@@ -168,6 +169,7 @@ export const stairRulesList = defineQuery<Record<string, never>, unknown>({
     'meze kroku 2h + b, výšky a šířky stupně, sklonu, stupňů v rameni, šířky ramene, podchodné výšky; ' +
     'verified = ověřeno uživatelem v textu normy.',
   group: 'Schodiště',
+  examples: [{}],
   params: S.object({}, []),
   run: (m: Model) => Object.values(m.stairRules ?? {}),
 });

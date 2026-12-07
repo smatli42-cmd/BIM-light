@@ -38,6 +38,8 @@ export interface CommandDef<P = never> {
   readonly icon?: string;
   readonly shortcut?: string;
   readonly params: JsonSchema;
+  /** Příklady volání pro AI (2–3; id v nich jsou zástupná, např. STAIR_ID); každý projde schématem params. */
+  readonly examples?: readonly Readonly<Record<string, unknown>>[];
   /** Provede změnu nad neměnným modelem a vrátí nový. Chybu hlásí přes `fail`. */
   readonly run: (model: Model, params: P, ctx: CommandContext) => CommandResult;
 }

@@ -15,6 +15,8 @@ export interface ToolDescription {
   readonly description: string;
   readonly inputSchema: JsonSchema;
   readonly readOnly: boolean;
+  /** Příklady volání (jen u nástrojů, které je mají). */
+  readonly examples?: readonly Readonly<Record<string, unknown>>[];
 }
 
 export class CommandRegistry {
@@ -67,6 +69,7 @@ export class CommandRegistry {
       description: c.description,
       inputSchema: c.params,
       readOnly,
+      ...(c.examples ? { examples: c.examples } : {}),
     });
     return [...this.listQueries().map((q) => tool(q, true)), ...this.list().map((c) => tool(c, false))];
   }

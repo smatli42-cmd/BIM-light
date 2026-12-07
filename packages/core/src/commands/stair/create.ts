@@ -14,6 +14,7 @@ import { DEFAULT_DIVISION, type StairZone } from '../../stair/footprint.ts';
 import type { Stair } from '../../stair/types.ts';
 import { createRailing } from '../railing/shared.ts';
 import { S } from '../schema.ts';
+import { STAIR_CREATE_EXAMPLES } from './examples.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
   DIVISION_FIELDS,
@@ -129,6 +130,7 @@ export const stairCreate = defineCommand<CreateParams>({
     'se spočítají z typu (max. výška, min. hloubka stupně) podle ČSN 73 4130. Vrací id schodiště; ' +
     'výsledek a kontroly ukáže stair.list. railings = zábradlí po nakreslení (vrátí i jejich id).',
   group: GROUP,
+  examples: STAIR_CREATE_EXAMPLES,
   params: S.object(
     {
       storeyId: S.id,

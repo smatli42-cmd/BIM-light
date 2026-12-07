@@ -75,6 +75,7 @@ export const railingTypeList = defineQuery<{ typeId?: string }, unknown>({
     'infill (pruty / lanka / sklo / plech / žádná, mezera, spodní mezera), přesah madla a počet zábradlí used. ' +
     'Prázdný seznam = knihovna se zkopíruje s prvním zábradlím.',
   group: 'Zábradlí',
+  examples: [{}],
   params: S.object({ typeId: S.id }, []),
   run: (m: Model, p) =>
     Object.values(m.railingTypes ?? {})

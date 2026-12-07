@@ -35,6 +35,10 @@ export const stairUpdate = defineCommand<UpdateParams>({
     'landingDepth vytvoří stopu znovu z čáry; jinak stopa zůstává (je pevná) a stupně se v ní přepočítají – ' +
     'co nevyjde (např. po změně výšky), vrátí stair.check s opravami.',
   group: GROUP,
+  examples: [
+    { stairId: 'STAIR_ID', typeId: 'STAIR_TYPE_ID' },
+    { stairId: 'STAIR_ID', railings: 'none' },
+  ],
   params: S.object(
     {
       stairId: S.id,
@@ -85,6 +89,7 @@ export const stairDelete = defineCommand<{ stairIds: Id[] }>({
   label: 'Smazat schodiště',
   description: 'Smaže schodiště stairIds (typ zůstane v projektu).',
   group: GROUP,
+  examples: [{ stairIds: ['STAIR_ID'] }, { stairIds: ['STAIR_ID', 'STAIR_ID_2'] }],
   params: S.object({ stairIds: { type: 'array', items: S.id, minItems: 1 } }, ['stairIds']),
   run(model, p) {
     p.stairIds.forEach((id) => stairOf(model, id));

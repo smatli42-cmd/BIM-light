@@ -66,6 +66,11 @@ export const stairSetDivision = defineCommand<DivisionParams>({
     's opravami. Příklady: {stairId, risers: 17} · {stairId, flightRisers: [{flight: 1, risers: 10}]} · ' +
     '{stairId, landingLevels: [{landing: 1, level: 1400}]}.',
   group: GROUP,
+  examples: [
+    { stairId: 'STAIR_ID', risers: 17 },
+    { stairId: 'STAIR_ID', flightRisers: [{ flight: 1, risers: 10 }] },
+    { stairId: 'STAIR_ID', walkline: { from: 'right', offset: 300 } },
+  ],
   params: S.object(
     {
       stairId: S.id,
@@ -122,6 +127,10 @@ export const stairSetStep = defineCommand<StepParams>({
     'se rozdělí rovnoměrně mezi pevnými hranami). null hodnotu zruší. Norma jen upozorní (sada pravidel ' +
     '„Stávající schodiště“ nehlásí nic). Příklad: {stairId, step: 3, level: 540}.',
   group: GROUP,
+  examples: [
+    { stairId: 'STAIR_ID', step: 1, level: 190 },
+    { stairId: 'STAIR_ID', step: 1, level: null },
+  ],
   params: S.object(
     {
       stairId: S.id,

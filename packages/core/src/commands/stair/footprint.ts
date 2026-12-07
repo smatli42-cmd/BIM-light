@@ -54,6 +54,11 @@ export const stairSetFootprint = defineCommand<Params>({
     '{stairId, zone: 1, length: 2200} · {stairId, zone: 2, outline: "auto"} · {stairId, turn: 1, as: ' +
     '"winders"} · {stairId, zones: [{kind: "flight", left: [...], right: [...]}, ...]}.',
   group: GROUP,
+  examples: [
+    { stairId: 'STAIR_ID', zone: 1, length: 2200 },
+    { stairId: 'STAIR_ID', turn: 1, as: 'winders' },
+    { stairId: 'STAIR_ID', zone: 2, outline: 'auto' },
+  ],
   params: S.object(
     {
       stairId: S.id,

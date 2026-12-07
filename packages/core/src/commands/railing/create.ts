@@ -42,6 +42,10 @@ export const railingCreateOnStair = defineCommand<OnStairParams>({
     'Přidá zábradlí na stranu schodiště stairId (side left / right ve směru výstupu, both = obě – dvě ' +
     'zábradlí). Trasa vede souvisle po ramenech i podestách a jde za schodištěm. Vrací id zábradlí.',
   group: GROUP,
+  examples: [
+    { stairId: 'STAIR_ID', side: 'right' },
+    { stairId: 'STAIR_ID', side: 'both' },
+  ],
   params: S.object(
     { stairId: S.id, side: S.enumOf(['left', 'right', 'both'], 'strana'), ...RAILING_FIELDS },
     ['stairId', 'side'],

@@ -11,6 +11,8 @@ export interface QueryDef<P = never, R = unknown> {
   readonly description: string;
   readonly group: string;
   readonly params: JsonSchema;
+  /** Příklady volání pro AI (2–3; id v nich jsou zástupná, např. STAIR_ID); každý projde schématem params. */
+  readonly examples?: readonly Readonly<Record<string, unknown>>[];
   /** Přečte model; chybu hlásí přes `fail` (stejně jako příkazy). */
   readonly run: (model: Model, params: P) => R;
 }
