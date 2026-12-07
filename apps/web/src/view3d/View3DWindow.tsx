@@ -175,8 +175,11 @@ function useScene(s: Session) {
     const boxed = box ? clipSolids(raw, box) : raw;
     return cut && exactCut(cut) ? cutSolids(boxed, cut) : boxed;
   }, [raw, box, cut]);
-  const sheets = useMemo(() => (reveal ? [] : viewSheets(s.model, v, null, box)), [s.model, v, box, reveal]);
-  return { raw, solids, sheets };
+  const surfaces = useMemo(
+    () => (reveal ? { sheets: [], joints: [] } : viewSheets(s.model, v, null, box)),
+    [s.model, v, box, reveal],
+  );
+  return { raw, solids, ...surfaces };
 }
 
 export function View3DWindow({ s }: { s: Session }) {
@@ -185,8 +188,8 @@ export function View3DWindow({ s }: { s: Session }) {
   const { viewer, error } = useViewer(s, canvas);
   const st = view3d(s);
   const v = active3d(s);
-  const { raw, solids, sheets } = useScene(s);
-  useEffect(() => viewer?.setSolids(solids, sheets), [viewer, solids, sheets]);
+  const { raw, solids, sheets, joints } = useScene(s);
+  useEffect(() => viewer?.setSolids(solids, sheets, joints), [viewer, solids, sheets, joints]);
   useViewLook(s, viewer, solids);
   useEffect(() => viewer?.setBox(v.sectionBox), [viewer, v.sectionBox]);
   useEffect(() => viewer?.fit(), [viewer, st.fit]);

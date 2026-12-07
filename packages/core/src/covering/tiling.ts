@@ -85,43 +85,77 @@ function piece(polys: readonly PlanePolygon[], tile: TileFormat, col: number, ro
   return { col, row, polygons: cut, area, width, height, whole, narrow: !whole && (narrowU || narrowV) };
 }
 
-/** Spárořez plochy: kusy (celé / odřezy) a spáry. */
-export function tileLayout(polys: readonly PlanePolygon[], tile: TileFormat, offset: Vec2): TileLayout {
-  const g = gridOrigin(polys, tile, offset);
-  const pu = tile.width + tile.joint;
-  const pv = tile.height + tile.joint;
-  const cols = range(g.b.u0, g.b.u1, g.corner.x, pu);
-  const rows = range(g.b.v0, g.b.v1, g.corner.y, pv);
+/** Kusy dlaždic (celé / odřezy): ořez každé dlaždice obrysem plochy – drahé u mozaiky. */
+function piecesOf(polys: readonly PlanePolygon[], tile: TileFormat, g: Grid): TilePiece[] {
   const pieces: TilePiece[] = [];
-  for (let row = rows.from; row <= rows.to; row++) {
-    for (let col = cols.from; col <= cols.to; col++) {
-      const u = g.corner.x + col * pu;
-      const v = g.corner.y + row * pv;
+  for (let row = g.rows.from; row <= g.rows.to; row++) {
+    for (let col = g.cols.from; col <= g.cols.to; col++) {
+      const u = g.corner.x + col * g.pu;
+      const v = g.corner.y + row * g.pv;
       if (u > g.b.u1 || v > g.b.v1 || u + tile.width < g.b.u0 || v + tile.height < g.b.v0) continue;
       const p = piece(polys, tile, col, row, rect(u, v, u + tile.width, v + tile.height));
       if (p) pieces.push(p);
     }
   }
+  return pieces;
+}
+
+/** Osy spár: čáry mřížky oříznuté obrysem plochy (levné – jen úsečky). */
+function jointsOf(polys: readonly PlanePolygon[], tile: TileFormat, g: Grid): Segment[] {
   const joints: Segment[] = [];
   const half = tile.joint / 2;
-  for (let col = cols.from; col <= cols.to; col++) {
-    const u = g.corner.x + col * pu - half;
+  for (let col = g.cols.from; col <= g.cols.to; col++) {
+    const u = g.corner.x + col * g.pu - half;
     if (u > g.b.u0 && u < g.b.u1)
       joints.push(...clipSegment(polys, { x: u, y: g.b.v0 }, { x: u, y: g.b.v1 }));
   }
-  for (let row = rows.from; row <= rows.to; row++) {
-    const v = g.corner.y + row * pv - half;
+  for (let row = g.rows.from; row <= g.rows.to; row++) {
+    const v = g.corner.y + row * g.pv - half;
     if (v > g.b.v0 && v < g.b.v1)
       joints.push(...clipSegment(polys, { x: g.b.u0, y: v }, { x: g.b.u1, y: v }));
   }
-  const whole = pieces.filter((p) => p.whole).length;
+  return joints;
+}
+
+type Grid = ReturnType<typeof gridOrigin> & {
+  pu: number;
+  pv: number;
+  cols: { from: number; to: number };
+  rows: { from: number; to: number };
+};
+
+/**
+ * Spárořez plochy: kusy (celé / odřezy) a spáry. Kusy a počty se spočítají až při prvním čtení (3D okno
+ * a půdorys potřebují jen spáry; mozaika 100 × 100 na velké ploše = tisíce ořezů).
+ */
+export function tileLayout(polys: readonly PlanePolygon[], tile: TileFormat, offset: Vec2): TileLayout {
+  const o = gridOrigin(polys, tile, offset);
+  const pu = tile.width + tile.joint;
+  const pv = tile.height + tile.joint;
+  const g: Grid = {
+    ...o,
+    pu,
+    pv,
+    cols: range(o.b.u0, o.b.u1, o.corner.x, pu),
+    rows: range(o.b.v0, o.b.v1, o.corner.y, pv),
+  };
+  let cache: TilePiece[] | null = null;
+  const all = () => (cache ??= piecesOf(polys, tile, g));
   return {
-    anchor: g.anchor,
-    origin: g.origin,
-    pieces,
-    joints,
-    whole,
-    cut: pieces.length - whole,
-    narrow: pieces.filter((p) => p.narrow).length,
+    anchor: o.anchor,
+    origin: o.origin,
+    joints: jointsOf(polys, tile, g),
+    get pieces() {
+      return all();
+    },
+    get whole() {
+      return all().filter((p) => p.whole).length;
+    },
+    get cut() {
+      return all().filter((p) => !p.whole).length;
+    },
+    get narrow() {
+      return all().filter((p) => p.narrow).length;
+    },
   };
 }

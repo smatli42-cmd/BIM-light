@@ -103,3 +103,20 @@ export const view3dSetGrid = defineCommand<{ viewId: Id; grid: boolean }>({
   params: viewParam('grid', { type: 'boolean' }),
   run: (model, p) => ({ model: putView3d(model, { ...view3dOf(model, p.viewId), grid: p.grid }) }),
 });
+
+export const view3dSetTileJoints = defineCommand<{ viewId: Id; visible: boolean | null }>({
+  name: 'view3d.setTileJoints',
+  label: 'Spárořez ve 3D',
+  description:
+    'Zapne / vypne spáry obkladů a dlažeb ve 3D pohledu (čáry na povrchu, režim materiály, bílý model a ' +
+    'skryté hrany). null = podle stylu pohledu (jako půdorys: střední a jemná podrobnost ano, Studie ne).',
+  group: 'Zobrazení',
+  params: viewParam('visible', {
+    oneOf: [{ type: 'boolean' }, { type: 'null' }],
+    description: 'zapnuto, null = podle stylu',
+  }),
+  run(model, p) {
+    const { tileJoints: _old, ...v } = view3dOf(model, p.viewId);
+    return { model: putView3d(model, p.visible === null ? v : { ...v, tileJoints: p.visible }) };
+  },
+});

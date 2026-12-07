@@ -175,6 +175,29 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
 - E2E `nahled-3d-smazat.spec.ts` (napřed padal): okna vedle sebe i 3D místo jediného okna – trám, střecha,
   deska, stěna, skupina; Ctrl+Z vrátí. Scéna `?ukazka=strecha-podlazi`.
 
+## Hotovo (spáry obkladů a dlažeb ve 3D, 2026-12-07, úkol koordinátora)
+
+- Spáry z jádra (`roomTiling`, stejná data jako dotaz `covering.joints`) jako čáry na povrchu obkladu / dlažby,
+  2 mm před lícem (povrch je 1 mm) a s posunem hloubky v shaderu (`Materials.joint`, `JOINT_DEPTH_BIAS`),
+  protože čáry nemají polygon offset jako povrchy (`view3d/joint-lines.ts`, `sheets-mesh.ts`). Spára po líci
+  obloukové stěny jde po tětivách mřížky jádra (stejně jako povrch), svislá zůstane úsečkou.
+- Barva a pero z funkce grafiky (kategorie covering, barva spáry typu = vlastní výchozí, jako v půdorysu);
+  vypnutá vrstva povrchů nebo pravidlo „skrýt“ spáry skryje. Jen na plochách, které 3D ukazuje (filtr stěn,
+  podlaží, F4 / izolace); ořezový kvádr a rovina řezu oříznou i spáry (`cutSegments`).
+- **Přepínač Spáry** v liště 3D okna vedle mřížky; jádro: nepovinné `View3d.tileJoints` (bez migrace),
+  příkaz `view3d.setTileJoints` (null = podle stylu), `showsTileJoints3d`, ve `view3d.list` `tileJoints`
+  a `tileJointsSet`; krok v AI scénáři spárořezu. Test hook `scene().joints / jointMeshes`.
+- **Výkon (měřeno 2026-12-07, Vitest, scéna `sparorez-3d`: hala 6 × 4,9 m mozaika 100×100 ≈ 2 900 dlaždic +
+  koupelna):** jádro dřív u každé plochy ořezávalo každou dlaždici (kusy pro počty) – ~65 ms na halu při
+  každé změně modelu. Kusy a počty v `tileLayout` jsou teď líné (gettery, spočítají se až při čtení počtů),
+  spáry 3D tak stojí **1–4 ms** na změnu modelu (206 spár, 14 sítí = jedna síť úseček na plochu). Počítá se
+  jen při změně modelu / pohledu (`useMemo` jako povrchy); otáčení kamery nic nepřepočítává, GPU kreslí
+  14 volání LineSegments.
+- Testy: `view3d/joint-lines.test.ts` (počet = covering.joints, barva z grafiky, odsazení, volba pohledu,
+  ořez, oblouk), `view-3d/look.test.ts`, `ai/scenario-tiling.test.ts`, e2e `nahled-3d-spary.spec.ts`
+  (počet čar = dotaz, tlačítko, Ctrl+Z, režimy). Nápověda `docs/napoveda/prvky/sparorez.md`.
+- Scéna `?ukazka=sparorez-3d&3d`.
+
 ## Co zkusit
 
 - `?ukazka=krov-skryti&3d` → klik do 3D okna, panel Vrstvy (3D) › oko u Střechy; vyber krokev ve 3D a Alt+H;
@@ -252,6 +275,15 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
   jsou ovládání kamery, ne data pohledu. Ukázkový dům (`house.ts`) beze změny – nastavení je ve scéně
   `3d-lista` (dům se pak nemusí měnit kvůli e2e testům výchozího 3D).
 
+- **Spáry ve 3D (2026-12-07):** přepínač je volba **3D pohledu** v liště (jako mřížka), ne jen stylu – Revit má
+  modelové šrafy ve Viditelnosti / grafice pohledu, Archicad spárořez povrchu v 3D okně; bez volby platí styl
+  pohledu jako v půdorysu (`style.setTileJoints`: střední a jemná podrobnost ano, Studie ne). Spáry jsou
+  v režimu **Materiály, Bílý model a Skryté hrany** (Revit kreslí modelové vzory i ve skrytých čarách),
+  v **Čárovém** ne (prosvítaly by stěnami) a ve **Skice** ne (má vlastní kreslené hrany). WebGL kreslí čáry
+  vždy 1 px, takže **pero** se zatím jen nese v datech (`JointLines.pen`) – silné čáry až s exportem / renderem.
+  Spáry nejdou vybrat kliknutím (klik trefí stěnu, jako u povrchů). Plocha bez spár (úzké ostění menší než
+  dlaždice) nemá síť.
+
 ## Potřebuji od hlavní session (změny jádra)
 
 1. **Exportovat `visibleWalls`** z `view/index.ts` (teď je jen interní). 3D si filtr skládá sám
@@ -283,8 +315,8 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
 - Skrývání: samostatná vrstva **Povrchy** (dnes ve vrstvě Desky), přichytávání bez dočasně skrytých prvků, Skrýt
   kategorii (Revit HC / IC), místnosti ve 3D.
 
-- Povrchy ve 3D: **spárořez** obkladu a dlažby čarami (formát a spára jsou v typu úpravy), výběr / karta
-  povrchu kliknutím ve 3D.
+- Povrchy ve 3D: ~~spárořez~~ hotovo 2026-12-07; výběr / karta povrchu kliknutím ve 3D. Spáry: silné čáry
+  podle pera (fat lines), řídnutí husté mozaiky na dálku (moaré při pohledu pod ostrým úhlem).
 - **Úpravy myší přímo ve 3D** (táhnout uzly, hrany, výšky; pokyn uživatele 2026-11-27 – samostatná
   kategorie, až ke konci). Teď se ve 3D jen vybírá a mění přes info box.
 - **Další kroky lišty podle Arditu** (zapsáno na pokyn 2026-11-27):

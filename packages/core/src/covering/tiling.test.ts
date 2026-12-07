@@ -71,4 +71,13 @@ describe('prvky stavby 9: spárořez – mřížka formátu a spáry ořezaná n
     expect(moved.narrow).toBe(2);
     expect(widths(tileLayout(area(1250, 600), t, { x: 325, y: 0 }))).toEqual([325, 600, 325]);
   });
+
+  it('prvky stavby 9 / výkon 3D: kusy a počty jsou líné, ale čitelné opakovaně a ve spreadu', () => {
+    const l = tileLayout(area(2000, 1000), tile(300, 300, 0, 'corner'), { x: 0, y: 0 });
+    expect(l.joints.length).toBeGreaterThan(0);
+    expect(l.pieces).toBe(l.pieces);
+    const copy = { ...l };
+    expect(copy.whole + copy.cut).toBe(l.pieces.length);
+    expect(JSON.parse(JSON.stringify(l)).narrow).toBe(l.narrow);
+  });
 });

@@ -30,6 +30,9 @@ export interface TestHook3D {
     walking: boolean;
     eye: number[];
     sheets: number;
+    /** Sítě spár (jedna na plochu) a počet spár v nich (podle jádra). */
+    jointMeshes: number;
+    joints: number;
   };
   /** Bod stránky (px), kde klik trefí prvek `id` (hledá v mřížce po 8 px), nebo null. */
   hitOf(id: string): { x: number; y: number } | null;
@@ -76,6 +79,12 @@ function isolated(s: Session): string[] | null {
   return t?.mode === 'isolate' ? [...t.elementIds] : null;
 }
 
+/** Spáry ve scéně: počet sítí a součet spár (userData.count z view3d/joint-lines.ts). */
+function jointsOf(v: Viewer): { jointMeshes: number; joints: number } {
+  const lines = v.root.children.filter((g) => g.userData.joints).flatMap((g) => g.children);
+  return { jointMeshes: lines.length, joints: lines.reduce((n, l) => n + (l.userData.count as number), 0) };
+}
+
 export function installTestHook3D(s: Session, v: Viewer): () => void {
   window.__bim3d = {
     elements: () => v.elementIds,
@@ -105,6 +114,7 @@ export function installTestHook3D(s: Session, v: Viewer): () => void {
       walking: v.walk.active,
       eye: v.camera.position.toArray(),
       sheets: v.root.children.reduce((n, g) => n + (g.userData.sheets ? g.children.length : 0), 0),
+      ...jointsOf(v),
     }),
     hitOf(id) {
       const r = v.canvas.getBoundingClientRect();

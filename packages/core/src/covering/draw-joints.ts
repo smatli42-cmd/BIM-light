@@ -6,14 +6,19 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
-import type { View } from '../view/types.ts';
+import type { GraphicView, View } from '../view/types.ts';
+import type { View3d } from '../view-3d/types.ts';
 import { coveringFacts } from './color.ts';
 import { roomTiling } from './tiles.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Kreslí pohled spárořez? Volba stylu, jinak podle podrobnosti pohledu (hrubá ne). */
-export const showsTileJoints = (model: Model, view: View): boolean =>
+export const showsTileJoints = (model: Model, view: GraphicView): boolean =>
   styleOfView(model.display, view).tileJoints ?? detailOf(model.display, view) !== 'coarse';
+
+/** Kreslí 3D pohled spárořez? Volba pohledu (`view3d.setTileJoints`), jinak jako půdorys podle stylu. */
+export const showsTileJoints3d = (model: Model, view: View3d): boolean =>
+  view.tileJoints ?? showsTileJoints(model, view);
 
 export function drawTileJoints(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!showsTileJoints(model, view)) return [];

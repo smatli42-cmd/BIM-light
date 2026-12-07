@@ -1,8 +1,8 @@
 // Nástroje 3D okna podle lišty Ardit Designeru (koncepce rozhraní, část 2 E): otáčet / posouvat / přiblížit
-// vše, Persp. / Axon., režim zobrazení, slunce a stíny, procházka, Ořez (kvádr), Řez rovinou, mřížka.
-// Projekce, režim, slunce, řez a mřížka jsou data 3D pohledu (příkazy view3d.* – jdou přes AI i Undo);
+// vše, Persp. / Axon., režim zobrazení, slunce a stíny, procházka, Ořez (kvádr), Řez rovinou, mřížka, spáry.
+// Projekce, režim, slunce, řez, mřížka a spáry jsou data 3D pohledu (příkazy view3d.* – jdou přes AI i Undo);
 // otáčet / posouvat a procházka jsou jen ovládání kamery.
-import type { RenderMode3d } from '@bim-light/core';
+import { showsTileJoints3d, type RenderMode3d } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { IconButton } from '../ui/icons/Icon.tsx';
 import { CutControls } from './Cut3D.tsx';
@@ -118,6 +118,22 @@ export function Toolbar3D(props: {
         pressed={v.grid}
         onClick={() => s.run('view3d.setGrid', { viewId: v.id, grid: !v.grid })}
       />
+      <TileJointsButton s={s} />
     </span>
+  );
+}
+
+/** Spáry obkladů a dlažeb ve 3D: volba 3D pohledu, výchozí podle stylu (jako spárořez v půdorysu). */
+function TileJointsButton({ s }: { s: Session }) {
+  const v = active3d(s);
+  const on = showsTileJoints3d(s.model, v);
+  return (
+    <IconButton
+      icon="tile-joints"
+      label="Spáry obkladů a dlažeb (materiály, bílý model, skryté hrany)"
+      testid="view3d-joints"
+      pressed={on}
+      onClick={() => s.run('view3d.setTileJoints', { viewId: v.id, visible: !on })}
+    />
   );
 }
