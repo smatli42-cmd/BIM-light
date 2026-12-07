@@ -8,15 +8,15 @@ import type { Id } from '../ids/index.ts';
 import type { SampleContext } from './types.ts';
 
 export function houseStair(c: SampleContext, groundId: Id, upperId: Id) {
-  const [stairId] = c.run('stair.createPreset', {
+  // Stopa po zónách mezi příčkou (x 3500) a nosnou zdí (líc x 6670, obklad stupňů přesahuje hrany o 20): podesta
+  // 900 u příčky. Dřív předvolba s nástupem 160 mm ve zdi a podestou 98 mm v příčce (našla kontrola kolizí K3).
+  const [stairId] = c.run('stair.create', {
     storeyId: groundId,
-    shape: 'U-landing',
-    origin: vec(6830, 5600),
-    direction: 180,
-    turn: 'right',
-    width: 900,
-    // Stopa ze zón jako z nástroje (K1b, fronta R1207-3): úchopy hranic, značka po ramenech, zábradlí po okrajích.
-    footprintFrom: 'zones',
+    footprint: [
+      { kind: 'flight', left: [vec(6650, 5150), vec(4400, 5150)], right: [vec(6650, 6050), vec(4400, 6050)] },
+      { kind: 'landing', outline: [vec(3500, 5150), vec(4400, 5150), vec(4400, 6950), vec(3500, 6950)] },
+      { kind: 'flight', left: [vec(4400, 6950), vec(6650, 6950)], right: [vec(4400, 6050), vec(6650, 6050)] },
+    ],
     // Zábradlí po nakreslení na vnitřní straně (u zrcadla), výška podle ČSN 74 3305 (S3).
     railings: 'right',
   });
