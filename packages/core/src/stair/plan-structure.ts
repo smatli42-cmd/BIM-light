@@ -52,10 +52,9 @@ export function structureLines(g: StairGeometry, cutZ: number | null): Structure
         const ring = spindleOutline(run.arc?.center ?? run.start, p.diameter);
         return { points: [...ring, ring[0] as Vec2], part: 'below' as const, hidden: false, role: 'vřeteno' };
       });
-      if (spindles.length) return spindles;
       // Zabíhavé rameno: čáry po ose ramene posunuté o boční polohy, po stupních mezi hranami.
       const center = offsetPolyline(run.left, -width / 2);
-      return lats.flatMap((lat) => {
+      const lines = lats.flatMap((lat) => {
         const line = offsetPolyline(center, lat);
         const st = stationsOn(run, line);
         return st.slice(1).map((s1, i) => ({
@@ -65,6 +64,7 @@ export function structureLines(g: StairGeometry, cutZ: number | null): Structure
           role,
         }));
       });
+      return [...spindles, ...lines];
     }
     const asm = g.type.assembly;
     if (asm?.parts.length)

@@ -39,11 +39,21 @@ function frontPoints(outline: readonly Vec2[]): Vec2[] {
 /** Nejmenší podchodná výška pod vyššími stupni téhož schodiště (mm), nebo null, když nic nad sebou neleží. */
 export function selfHeadroom(g: StairGeometry): { min: number; at: number } | null {
   const depth = treadDepth(g.type);
+  const treads = g.layout.treads;
+  // Obálky obrysů: bod mimo obálku se neporovnává s obrysem (běží u každého schodiště při každé kontrole).
+  const boxes = treads.map((t) => {
+    const xs = t.outline.map((p) => p.x);
+    const ys = t.outline.map((p) => p.y);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as const;
+  });
+  const inBox = (p: Vec2, b: readonly [number, number, number, number]) =>
+    p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3];
   let best: { min: number; at: number } | null = null;
-  for (const t of g.layout.treads)
+  for (const t of treads)
     for (const p of frontPoints(t.outline))
-      for (const u of g.layout.treads) {
-        if (u.z <= t.z + 1 || !pointInPolygon(p, u.outline)) continue;
+      for (const [k, u] of treads.entries()) {
+        const b = boxes[k];
+        if (u.z <= t.z + 1 || !b || !inBox(p, b) || !pointInPolygon(p, u.outline)) continue;
         const h = u.z - depth - t.z;
         if (!best || h < best.min) best = { min: h, at: t.number };
       }

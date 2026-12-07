@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../../geometry/index.ts';
 import { allStairs, stairGeometry, type StairGeometry } from '../geometry.ts';
+import { structureLines } from '../plan-structure.ts';
 import { stairAllSolids } from '../solids-all.ts';
 import type { StairSolid } from '../solids.ts';
 import { testEditor } from '../test-editor.ts';
@@ -71,6 +72,11 @@ describe(`${N}: díly po obrysech stupňů a po ploškách`, () => {
     e.call('stair.setPart', { stairId: s.id, part: 'spindle', kind: 'member', diameter: 200 });
     const cur = allStairs(e.model()).find((x) => x.id === s.id)!;
     expect(stairAllSolids(e.model(), cur).filter((x) => x.partId === 'spindle')).toHaveLength(1);
+    // Půdorys (kontrola rozdílu K4b): obrys vřetena i čáry bočnic téhož ramene.
+    const g2 = stairGeometry(e.model(), cur) as StairGeometry;
+    const roles = new Set(structureLines(g2, null).map((l) => l.role));
+    expect(roles.has('vřeteno')).toBe(true);
+    expect(roles.has('boční schodnice')).toBe(true);
     const straight = stair('straight', 'bocnice');
     straight.e.call('stair.setPart', { stairId: straight.s.id, part: 'spindle', kind: 'member' });
     const st2 = allStairs(straight.e.model())[0]!;
