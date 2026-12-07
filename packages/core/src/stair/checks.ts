@@ -1,5 +1,6 @@
 // Kontroly podle ČSN 73 4130 (katalog-schodiste 15, Ardit „Kontrola ČSN 73 4130“ nahoře v info boxu):
 // každé pravidlo má stav a mez v závorce ze sady pravidel typu. Upozorní, nebrání (rozhodnutí 7).
+import { arcFixes } from './fixes-arc.ts';
 import { dot, type Vec2 } from '../geometry/index.ts';
 import { stairRailings } from '../railing/geometry.ts';
 import type { Model } from '../model/types.ts';
@@ -79,12 +80,21 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
   if (narrow.length) {
     const least = Math.min(...narrow);
     const ok = least >= r.winderMin - 0.5;
+    // Po oblouku (K4) je nejužší místo tětiva stupně na vnitřním okraji (u zrcadla / vřetena).
+    const arc = g.layout.runs.some((x) => x.arc && x.narrowest !== null && x.narrowest <= least + 0.01);
     out.push({
       key: 'winders',
       ok,
-      text: `nejužší zabíhavý stupeň ${Math.round(least)} mm (nejméně ${r.winderMin})`,
+      text: `${arc ? 'nejužší stupeň u vnitřního okraje' : 'nejužší zabíhavý stupeň'} ${Math.round(least)} mm (nejméně ${r.winderMin})`,
       source: `${src}; kosé stupně v nejužším místě`,
-      ...(ok ? {} : { fixes: winderFixes(model, s, r.winderMin, stairGeometry) }),
+      ...(ok
+        ? {}
+        : {
+            fixes: [
+              ...arcFixes(model, s, g, r.winderMin, stairGeometry),
+              ...winderFixes(model, s, r.winderMin, stairGeometry),
+            ],
+          }),
     });
   }
   return out;

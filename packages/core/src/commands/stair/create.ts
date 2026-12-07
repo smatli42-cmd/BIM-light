@@ -4,12 +4,19 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import { resolveHeight } from '../../model/height.ts';
 import type { Model, VariantRef } from '../../model/types.ts';
-import { stairSteps } from '../../stair/calc.ts';
+import { stairSteps, type StairSteps } from '../../stair/calc.ts';
 import { mergeLandings } from '../../stair/footprint-edit.ts';
 import { stairGeometry } from '../../stair/geometry.ts';
 import { defaultStairType } from '../../stair/library.ts';
 import { cantileverWall } from '../../stair/wall.ts';
-import { presetPoints, STAIR_SHAPES, STAIR_SHAPE_NAMES, type StairShape } from '../../stair/presets.ts';
+import {
+  ARC_SHAPES,
+  presetPoints,
+  STAIR_SHAPES,
+  STAIR_SHAPE_NAMES,
+  type StairShape,
+} from '../../stair/presets.ts';
+import { arcPresetZone } from '../../stair/presets-arc.ts';
 import { DEFAULT_DIVISION, type StairZone } from '../../stair/footprint.ts';
 import type { Stair } from '../../stair/types.ts';
 import { createRailing } from '../railing/shared.ts';
@@ -158,6 +165,8 @@ interface PresetParams extends Omit<StairFields, 'lineAt' | 'corners'> {
   direction?: number;
   turn?: 'left' | 'right';
   gap?: number;
+  radius?: number;
+  sweep?: number | null;
 }
 
 export const stairCreatePreset = defineCommand<PresetParams>({
@@ -169,7 +178,9 @@ export const stairCreatePreset = defineCommand<PresetParams>({
     '): origin = střed první podstupnice (nástup), direction = směr výstupu prvního ramene ve stupních ' +
     '(0 = +x, 90 = +y), turn = otočení L a U doleva / doprava, gap = zrcadlo mezi rameny U (mm, menší než ' +
     'šířka stupně), width = šířka ramene. Výška z podlaží storeyId do podlaží nad; ramena se dopočítají tak, ' +
-    'aby stupně vyšly přesně (dvouramenné: první rameno o stupeň delší při lichém počtu). Vrací id schodiště.',
+    'aby stupně vyšly přesně (dvouramenné: první rameno o stupeň delší při lichém počtu). Točité (curved): ' +
+    'turn = kam se točí (střed oblouku na té straně), radius = vnitřní poloměr (zrcadlo), sweep = středový úhel ' +
+    '(°, prázdné = z počtu stupňů a b typu, nejvýš 360); stopa se uloží jako zóna po oblouku. Vrací id schodiště.',
   group: GROUP,
   params: S.object(
     {
@@ -179,6 +190,14 @@ export const stairCreatePreset = defineCommand<PresetParams>({
       direction: S.number('směr výstupu prvního ramene (°), výchozí 0'),
       turn: S.enumOf(['left', 'right'], 'otočení L a U (výchozí left)'),
       gap: S.number('zrcadlo U (mm), výchozí 0', { minimum: 0 }),
+      radius: S.number('točité: vnitřní poloměr (mm), výchozí 500', { minimum: 20 }),
+      sweep: {
+        oneOf: [
+          S.number('točité: středový úhel (°)', { exclusiveMinimum: 0, maximum: 360 }),
+          { type: 'null' },
+        ],
+        description: 'točité: středový úhel (°); null / chybí = z počtu stupňů a b typu',
+      },
       ...Object.fromEntries(Object.entries(STAIR_FIELDS).filter(([k]) => k !== 'lineAt' && k !== 'corners')),
       railingTypeId: { ...S.id, description: 'typ zábradlí po nakreslení (railingType.list)' },
       footprintFrom: FOOTPRINT_FROM,
@@ -194,6 +213,7 @@ export const stairCreatePreset = defineCommand<PresetParams>({
     const steps = stairSteps(h.top - h.bottom, type.riserMax, type.treadMin, rules?.stepTarget);
     const width = p.width ?? 1000;
     const landingDepth = p.landingDepth ?? width;
+    if (ARC_SHAPES.includes(p.shape)) return arcPreset(t.model, t.typeId, p, steps, width, ctx);
     const r = presetPoints(
       {
         shape: p.shape,
@@ -224,3 +244,33 @@ export const stairCreatePreset = defineCommand<PresetParams>({
     );
   },
 });
+
+/** Předvolba po oblouku: stopa = jedna zóna po oblouku (K4a), uloží se po zónách. */
+function arcPreset(
+  model: Model,
+  typeId: Id,
+  p: PresetParams,
+  steps: StairSteps,
+  width: number,
+  ctx: { newId: IdGenerator; variant: VariantRef },
+) {
+  const zone = arcPresetZone(
+    {
+      origin: p.origin,
+      direction: p.direction ?? 0,
+      turn: p.turn ?? 'left',
+      width,
+      radius: p.radius ?? 500,
+      sweep: p.sweep ?? null,
+    },
+    steps,
+  );
+  if (typeof zone === 'string') fail('invalid', zone);
+  const { shape: _s, origin: _o, direction: _d, turn: _t, gap: _g, radius: _r, sweep: _w, ...rest } = p;
+  return createStair(
+    model,
+    { ...rest, typeId, width, footprint: [zone], footprintFrom: 'zones' },
+    ctx.newId,
+    ctx.variant,
+  );
+}

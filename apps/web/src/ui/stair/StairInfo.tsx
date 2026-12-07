@@ -7,7 +7,7 @@ import { stairDefaults } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { ChecksSection } from './StairChecks.tsx';
-import { InstanceSections, Num, Pick, Seg, type InstanceValues } from './StairFields.tsx';
+import { InstanceSections, Num, OptNum, Pick, Seg, type InstanceValues } from './StairFields.tsx';
 import { StairTypeHeader, StairTypeSections } from './StairTypeFields.tsx';
 import { StairTypeQuick } from './StairQuick.tsx';
 import { StairSupportsSection } from './StairSupportsFields.tsx';
@@ -57,6 +57,23 @@ export function NewStairInfo({ s }: { s: Session }) {
               items={TURN}
               on={(v) => set('turn', v)}
             />
+            {d.shape === 'curved' && (
+              <>
+                <Num
+                  label="Vnitřní poloměr"
+                  testid="stair-radius"
+                  value={d.radius}
+                  on={(v) => set('radius', v)}
+                />
+                <OptNum
+                  label="Středový úhel (°)"
+                  testid="stair-sweep"
+                  value={d.sweep}
+                  placeholder="ze stupňů"
+                  on={(v) => set('sweep', v)}
+                />
+              </>
+            )}
           </>
         )}
         <Num label="Zrcadlo (U)" testid="stair-gap" value={d.gap} on={(v) => set('gap', v)} />

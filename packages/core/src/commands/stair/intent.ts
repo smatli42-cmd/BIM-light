@@ -45,7 +45,7 @@ export const ZONES_SCHEMA: JsonSchema = {
   minItems: 1,
   description:
     'stopa = zóny od nástupu k výstupu: rameno { kind: "flight", left, right } = levý a pravý okraj ve směru ' +
-    'výstupu od první k poslední podstupnici (přímé rameno = dva body na každém okraji, rovnoběžně), podesta ' +
+    'výstupu od první k poslední podstupnici (přímé rameno = dva body na každém okraji, rovnoběžně; rameno po oblouku navíc arc { center, sweep }), podesta ' +
     '{ kind: "landing", outline } = mnohoúhelník, nebo "auto" = plocha mezi sousedními rameny (do L, rovně; ' +
     'ramena proti sobě potřebují obrys)',
   items: {
@@ -56,6 +56,20 @@ export const ZONES_SCHEMA: JsonSchema = {
           left: points(2, 'levý okraj ve směru výstupu'),
           right: points(2, 'pravý okraj ve směru výstupu'),
           risers: STAIR_PIN_FIELDS.risers,
+          arc: nullable(
+            S.object(
+              {
+                center: { ...S.point, description: 'střed oblouků okrajů' },
+                sweep: S.number('středový úhel (°): kladný = doleva (proti směru hodin), záporný = doprava', {
+                  minimum: -360,
+                  maximum: 360,
+                }),
+              },
+              ['center', 'sweep'],
+            ),
+            'rameno po oblouku (točité, vřetenové): okraje jsou soustředné oblouky; left / right = [začátek, ' +
+              'konec], konec se dopočítá ze začátku a úhlu; první hrana leží na paprsku ze středu',
+          ),
         },
         ['kind', 'left', 'right'],
       ),

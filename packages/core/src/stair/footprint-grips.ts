@@ -5,11 +5,13 @@
 // ramene: b „přizpůsobit“ (fit) → stupně se natáhnou, b pevné → stupně zůstanou a roste vodorovný kus
 // (podesta) – obojí dělá kostra sama (division.going). Výsledkem je celá stopa pro `stair.setFootprint`.
 import { add, dist, dot, leftNormal, mid, mul, sub, type Vec2 } from '../geometry/index.ts';
-import { flightDir, isRiserOnly, isStraightFlight, type StairZone } from './footprint.ts';
+import { flightDir, isArcFlight, isRiserOnly, isStraightFlight, type StairZone } from './footprint.ts';
+import { arcGrips, dragArcGrip, type ArcGripKind } from './footprint-grips-arc.ts';
 import { followEdge } from './landing-edit.ts';
 import { autoLanding } from './skeleton-landing.ts';
 
-export type FootprintGripKind = 'start' | 'end' | 'left' | 'right' | 'left-point' | 'right-point' | 'outline';
+export type FootprintGripKind =
+  'start' | 'end' | 'left' | 'right' | 'left-point' | 'right-point' | 'outline' | ArcGripKind;
 
 export interface FootprintGrip {
   readonly point: Vec2;
@@ -41,6 +43,10 @@ export function footprintGrips(zones: readonly StairZone[]): FootprintGrip[] {
       return;
     }
     if (isRiserOnly(z)) return;
+    if (isArcFlight(z)) {
+      for (const a of arcGrips(z)) out.push({ point: a.point, zone, kind: a.kind, index: 0 });
+      return;
+    }
     if (!isStraightFlight(z)) {
       z.left.forEach((point, index) => out.push({ point, zone, kind: 'left-point', index }));
       z.right.forEach((point, index) => out.push({ point, zone, kind: 'right-point', index }));
@@ -80,6 +86,11 @@ export function dragFootprintGrip(
     const o = landingOutline(zones, g.zone);
     if (!o) return `Zóna ${g.zone + 1}: obrys podesty nejde spočítat`;
     return zones.map((x, k) => (k === g.zone ? { ...z, outline: o.map(at(g.index, to)) } : x));
+  }
+  if (g.kind === 'arc-end' || g.kind === 'arc-inner' || g.kind === 'arc-outer') {
+    if (!isArcFlight(z)) return `Zóna ${g.zone + 1}: úchop oblouku jen u ramene po oblouku`;
+    const next = dragArcGrip(z, g.kind, to);
+    return zones.map((x, k) => (k === g.zone ? next : x));
   }
   if (g.kind === 'left-point' || g.kind === 'right-point') {
     const side = g.kind === 'left-point' ? 'left' : 'right';

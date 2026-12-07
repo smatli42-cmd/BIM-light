@@ -11,6 +11,9 @@ export interface StairDefaults {
   shape: StairShape;
   turn: 'left' | 'right';
   gap: number;
+  /** Točité (K4a): vnitřní poloměr (mm) a středový úhel (°; null = z počtu stupňů). */
+  radius: number;
+  sweep: number | null;
   /** Typ schodiště ('' = výchozí, zkopíruje se s prvním schodištěm). */
   typeId: string;
   lineAt: StairLineAt;
@@ -33,6 +36,8 @@ export function stairDefaults(s: Session): StairDefaults {
       shape: 'straight',
       turn: 'left',
       gap: 0,
+      radius: 500,
+      sweep: null,
       typeId: '',
       lineAt: 'center',
       corner: 'landing',
@@ -84,6 +89,7 @@ export function stairPresetParams(s: Session, origin: { x: number; y: number }, 
     direction,
     turn: d.turn,
     gap: d.gap,
+    ...(d.shape === 'curved' && { radius: d.radius, sweep: d.sweep }),
     // Hotové schodiště má stopu ze zón (úchopy okrajů), ne čáru (rozhodnutí C1).
     footprintFrom: 'zones' as const,
   };

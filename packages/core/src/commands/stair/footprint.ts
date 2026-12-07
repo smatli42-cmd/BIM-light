@@ -5,7 +5,8 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { resizeFlight } from '../../stair/footprint-edit.ts';
 import { setTurnKind, type TurnKind } from '../../stair/footprint-turn.ts';
-import type { StairZone } from '../../stair/footprint.ts';
+import { isArcFlight, type StairZone } from '../../stair/footprint.ts';
+import { resizeArc } from '../../stair/footprint-grips-arc.ts';
 import { shiftStair } from '../../stair/transform-map.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -24,6 +25,9 @@ interface Params {
   turn?: number;
   as?: TurnKind;
   move?: Vec2;
+  sweep?: number;
+  inner?: number;
+  outer?: number;
 }
 
 const pts = { type: 'array', items: S.point, minItems: 2 } as const;
@@ -33,6 +37,10 @@ function editZone(z: StairZone, p: Params): StairZone {
   if (z.kind === 'landing') {
     if (p.outline === undefined) fail('invalid-params', 'Zóna je podesta – zadejte outline');
     return { ...z, outline: p.outline };
+  }
+  if (p.sweep !== undefined || p.inner !== undefined || p.outer !== undefined) {
+    if (!isArcFlight(z)) fail('invalid', 'sweep, inner a outer jdou zadat jen rameni po oblouku (arc)');
+    return resizeArc(z, { sweep: p.sweep, inner: p.inner, outer: p.outer });
   }
   if (p.length !== undefined) {
     const r = resizeFlight(z, p.length, p.keep ?? 'start');
@@ -55,12 +63,15 @@ export const stairSetFootprint = defineCommand<Params>({
     '"landing" (podesta) / "winders" (zabíhavé stupně – ramena a podesta se sloučí v jednu zónu). Příklady: ' +
     '{stairId, zone: 1, length: 2200} · {stairId, zone: 2, outline: "auto"} · {stairId, turn: 1, as: ' +
     '"winders"} · {stairId, zones: [{kind: "flight", left: [...], right: [...]}, ...]}. Nebo move {x, y} = ' +
-    'posun celého schodiště v půdorysu (mm) i s výjimkami stupňů a sloupky – opravy kolize se stěnou a dveřmi.',
+    'posun celého schodiště v půdorysu (mm) i s výjimkami stupňů a sloupky – opravy kolize se stěnou a dveřmi. ' +
+    'Rameno po oblouku (zóna s arc): sweep = středový úhel, inner / outer = vnitřní / vnější poloměr – začátek ' +
+    'a střed zůstanou ({stairId, zone: 1, sweep: 270} · {stairId, zone: 1, inner: 600}).',
   group: GROUP,
   examples: [
     { stairId: 'STAIR_ID', zone: 1, length: 2200 },
     { stairId: 'STAIR_ID', move: { x: 0, y: 120 } },
     { stairId: 'STAIR_ID', turn: 1, as: 'winders' },
+    { stairId: 'STAIR_ID', zone: 1, sweep: 270 },
   ],
   params: S.object(
     {
@@ -78,6 +89,12 @@ export const stairSetFootprint = defineCommand<Params>({
       turn: { type: 'integer', minimum: 1, description: 'pořadí lomu od 1 (stair.get › turns)' },
       as: S.enumOf(['landing', 'winders'], 'lom jako podesta / zabíhavé stupně'),
       move: { ...S.point, description: 'posun celého schodiště v půdorysu (mm)' },
+      sweep: S.number('rameno po oblouku: středový úhel (°, bez znaménka – směr otáčení zůstane)', {
+        exclusiveMinimum: 0,
+        maximum: 360,
+      }),
+      inner: S.number('rameno po oblouku: vnitřní poloměr (mm)', { minimum: 20 }),
+      outer: S.number('rameno po oblouku: vnější poloměr (mm)', { exclusiveMinimum: 20 }),
     },
     ['stairId'],
   ),

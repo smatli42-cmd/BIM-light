@@ -33,7 +33,20 @@ const flightInfo = (f: SkeletonFlight) => ({
   pinned: f.pinned,
   winders: f.winders,
   narrowest: f.narrowest === null ? null : r1(f.narrowest),
-  walkline: f.walk.map(pt),
+  // Po oblouku (K4) jen začátek, střed a konec – celá kružnice je v `arc`.
+  walkline: f.arc
+    ? [0, f.walk.length >> 1, f.walk.length - 1].flatMap((i) => (f.walk[i] ? [pt(f.walk[i])] : []))
+    : f.walk.map(pt),
+  ...(f.arc && {
+    arc: {
+      center: pt(f.arc.center),
+      sweep: f.arc.sweep,
+      inner: r1(f.arc.inner),
+      outer: r1(f.arc.outer),
+      walkRadius: r1(f.arc.walk),
+      stepAngle: Math.round(f.arc.step * 100) / 100,
+    },
+  }),
 });
 
 /** Kostra pro výpis: ramena, podesty a (na požádání) stupně. */

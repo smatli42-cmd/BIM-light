@@ -5,7 +5,7 @@ import { fail } from '../commands/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { roomGeometry } from '../room/geometry.ts';
-import { STAIR_SHAPES, type StairShape } from '../stair/presets.ts';
+import { ARC_SHAPES, STAIR_SHAPES, type StairShape } from '../stair/presets.ts';
 import { proposeStairs } from '../stair/propose.ts';
 import { polygonArea } from '../stair/step-outline.ts';
 import { defineQuery } from './types.ts';
@@ -24,7 +24,8 @@ interface Params {
 }
 
 /** Výchozí tvary: všechny předvolby kromě trojramenného (to jen na přání). */
-const DEFAULT_SHAPES = STAIR_SHAPES.filter((s) => s !== 'three-run');
+// Trojramenné a tvary po oblouku jen na přání (shapes) – vkládání do rohů prostoru počítá s pravoúhlou stopou.
+const DEFAULT_SHAPES = STAIR_SHAPES.filter((s) => s !== 'three-run' && !ARC_SHAPES.includes(s));
 
 function spaceOf(m: Model, p: Params): { storeyId: string; space: Vec2[] } {
   if (p.roomId) {
