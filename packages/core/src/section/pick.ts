@@ -128,12 +128,17 @@ function contains(sh: PlanePolygon, p: Vec2, tol: number): boolean {
   return pointInPolygon(p, sh.outer) && !sh.holes.some((h) => pointInPolygon(p, h) && !nearRing(p, h, tol));
 }
 
-/** Prvky pod bodem výkresu řezu (u, z), nejbližší první; tolerance v mm výkresu. */
+/**
+ * Prvky pod bodem výkresu řezu (u, z), nejbližší první; tolerance v mm výkresu. Plocha, do které bod padne
+ * přesně, má přednost před plochou jen v toleranci (úzký proužek stěny řezané podélně vedle rámu dveří –
+ * detail výstupu schodiště K5b).
+ */
 export function sectionPickAt(model: Model, s: Section, p: Vec2, tol: number): Id[] {
   const hits = sectionShapes(model, s)
     .filter((x) => x.shapes.some((sh) => contains(sh, p, tol)))
-    .sort((a, b) => a.depth - b.depth);
-  return [...new Set(hits.map((h) => h.id))];
+    .map((x) => ({ x, exact: x.shapes.some((sh) => contains(sh, p, 0)) }))
+    .sort((a, b) => Number(b.exact) - Number(a.exact) || a.x.depth - b.x.depth);
+  return [...new Set(hits.map((h) => h.x.id))];
 }
 
 /** Rámeček na výkrese: `crossing` = i protnuté (zprava doleva), jinak jen celé prvky (zleva doprava). */

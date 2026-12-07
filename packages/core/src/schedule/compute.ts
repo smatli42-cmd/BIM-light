@@ -13,6 +13,7 @@ import { TILES_SOURCE } from './source-tiles.ts';
 import { BEAMS_SOURCE } from './source-beams.ts';
 import { GROUPS_SOURCE } from './source-groups.ts';
 import { WINDOWS_SOURCE } from './source-windows.ts';
+import { STAIR_PARTS_SOURCE, STAIRS_SOURCE } from './source-stairs.ts';
 import type { CellValue, ScheduleDef, ScheduleRow, ScheduleSource } from './types.ts';
 
 export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourceDef>> = {
@@ -26,6 +27,8 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   beams: BEAMS_SOURCE,
   groups: GROUPS_SOURCE,
   windows: WINDOWS_SOURCE,
+  stairs: STAIRS_SOURCE,
+  'stair-parts': STAIR_PARTS_SOURCE,
 };
 
 export interface ScheduleTableRow {
