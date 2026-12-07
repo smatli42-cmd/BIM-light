@@ -1,0 +1,69 @@
+// Stručný rozdíl dvou modelů pro odpověď AI (navrh-schodiste-2 část 3, zásady odpovědí): co přibylo, zmizelo
+// a změnilo se, po částech modelu. Model je neměnný – nezměněný záznam je tentýž objekt, takže stačí porovnat
+// odkazy; u různých objektů rozhodne obsah (navázané přepočty můžou záznam vytvořit znovu beze změny).
+import { RECORD_PARTS, type RecordPart } from '../integrity/names.ts';
+import type { Model } from '../model/types.ts';
+import { stairFindings } from '../stair/checks.ts';
+import { allStairs, stairGeometry } from '../stair/geometry.ts';
+
+export interface PartDiff {
+  readonly added: string[];
+  readonly removed: string[];
+  readonly changed: string[];
+}
+
+export type ModelDiff = Partial<Record<RecordPart, PartDiff>>;
+
+function partDiff(
+  a: Readonly<Record<string, unknown>>,
+  b: Readonly<Record<string, unknown>>,
+): PartDiff | null {
+  if (a === b) return null;
+  const added = Object.keys(b).filter((id) => !(id in a));
+  const removed = Object.keys(a).filter((id) => !(id in b));
+  const changed = Object.keys(b).filter(
+    (id) => id in a && a[id] !== b[id] && JSON.stringify(a[id]) !== JSON.stringify(b[id]),
+  );
+  return added.length || removed.length || changed.length ? { added, removed, changed } : null;
+}
+
+/** Rozdíl po částech; jen části, kde se něco stalo. */
+export function modelDiff(before: Model, after: Model): ModelDiff {
+  const out: ModelDiff = {};
+  if (before === after) return out;
+  for (const part of RECORD_PARTS) {
+    const d = partDiff(before[part] ?? {}, after[part] ?? {});
+    if (d) out[part] = d;
+  }
+  return out;
+}
+
+export interface FindingRow {
+  readonly stairId: string;
+  readonly key: string;
+  readonly text: string;
+}
+
+const rowKey = (f: FindingRow) => `${f.stairId}|${f.key}|${f.text}`;
+
+/** Nálezy kontroly všech schodišť (bez oprav – ty vrací stair.check). */
+export function findingRows(m: Model): FindingRow[] {
+  return allStairs(m).flatMap((s) => {
+    const g = stairGeometry(m, s);
+    if (typeof g === 'string') return [{ stairId: s.id, key: 'error', text: g }];
+    return stairFindings(m, s, g).map((f) => ({ stairId: s.id, key: f.key, text: f.text }));
+  });
+}
+
+/** Co v nálezech přibylo a co zmizelo (oprava často rozbije něco jiného – AI to musí vidět). */
+export function findingsDelta(before: Model, after: Model) {
+  const a = findingRows(before);
+  const b = findingRows(after);
+  const had = new Set(a.map(rowKey));
+  const has = new Set(b.map(rowKey));
+  return {
+    added: b.filter((f) => !had.has(rowKey(f))),
+    removed: a.filter((f) => !has.has(rowKey(f))),
+    open: b.length,
+  };
+}

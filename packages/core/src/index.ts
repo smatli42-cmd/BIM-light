@@ -63,3 +63,6 @@ export * from './samples/index.ts';
 export * from './panel-grid/index.ts';
 export * from './window/index.ts';
 export * from './help/index.ts';
+export * from './ai-session/index.ts';
+export { drawingToSvg, type SvgOptions } from './drawing/svg.ts';
+export { renderStair, type RenderKind, type RenderResult } from './ai-render/stair-render.ts';

@@ -72,8 +72,11 @@ import { STAIR_K1B_SCENES } from './scenes-schodiste-k1b.ts';
 import { SPARY_3D_SCENE } from './scenes-sparorez-3d.ts';
 import { TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
 import { COVERING_TYPES_SCENE } from './scenes-povrchy-typy.ts';
+import { STAIR_AI_HALL, STAIR_AI_HALL_L } from './scenes-schodiste-ai.ts';
 
 export const SCENES: readonly Sample[] = [
+  STAIR_AI_HALL,
+  STAIR_AI_HALL_L,
   COVERING_TYPES_SCENE,
   STAIR_K1C_SYMBOL_SCENE,
   STAIR_WINDER_ZONES_SCENE,
