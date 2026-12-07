@@ -96,3 +96,49 @@ na celé řady a na otvory** (lepší než náčrt v Revitu), stejný výsledek 
 - Testy jádra (příkazy, dotaz, zásah, přichycení) s názvem „navrh-pohled-steny-edit N: …“, e2e
   `vykres-obkladu-edit.spec.ts` (klik, štětec, tažení hranice, Ctrl+Z), scéna `pohled-steny-edit` nahoře
   v `samples/scenes.ts` (koupelna se třemi různými stěnami), nápověda v `napoveda/prvky/sparorez.md`.
+
+## 6. Volné dělení líce stěny – plochy přes zóny (připomínky uživatele 2026-12-07, krok C)
+
+Připomínka: „rozdělení stěn na segmenty i vodorovně i svisle nezávisle na ostatních stěnách … na jedné stěně
+tři pruhy a na druhé jen dva … stěnu rozdělit i svisle, třeba uprostřed stěny čtverec, ať je to univerzální.“
+
+**Praxe (krátký průzkum; Revit a Archicad z dokumentace v části 1, programy na koupelny z obecné znalosti,
+bez ověřeného odkazu):**
+
+- **Revit – Split Face + Paint:** na líci se načrtne čára nebo uzavřená smyčka (svislá čára = svislé dělení,
+  obdélník = plocha uprostřed), každá vzniklá plocha se obarví zvlášť. Plocha nemá vlastní spárořez (vzor
+  materiálu se zarovná jen ručně) a náčrt je vázaný na geometrii líce – po větší změně stěny se ztratí.
+- **Archicad:** svislé dělení stěny přímo není; řeší se rozdělením stěny, přepisem povrchu celé strany nebo
+  2D výplní v pohledu. Doplněk ArchiTiles a programy na koupelny (obkladačské CAD) pracují s **obkladovými
+  plochami** na stěně: libovolný obdélník / mnohoúhelník, každá plocha má vlastní obklad a **vlastní počátek
+  kladení**, plochy se kreslí v pohledu na stěnu s přichycením k rohům, oknům a hranám jiných ploch.
+- **Obkladač / projektant:** typicky kout sprchy do stropu jen v části délky stěny (svislé dělení u rohu),
+  zrcadlová nebo dekorační plocha uprostřed obkladu, listela jen nad umyvadlem; každá taková plocha má
+  počátek kladení v ose (zrcadlo, umyvadlo) a na výkresu kótované hrany.
+
+**Rozhodl Code (připomínka nečeká na potvrzení, nastavitelné):**
+
+1. Model: výškové **zóny líce zůstávají** (pruhy celé stěny, každá stěna může mít vlastní – „tři a dva
+   pruhy“ už jde přepínačem Úpravy › Stěna nebo Ctrl). Navíc **plochy přes zóny** (`CoveringRegion`,
+   `room.coverings.wallRegions` po lících `wallId:strana`): obdélník u0–u1 × v0–v1 s vlastním typem
+   a vlastním počátkem spárořezu (`tileOrigins` s klíčem `wallId:strana#p1`). Pozdější plocha leží nad
+   dřívější. Obdélník pokryje svislé dělení, čtverec uprostřed i obklad jen v části délky; obecný
+   mnohoúhelník zatím ne (otevřené).
+2. **Logický odkaz (základ 14):** svislé hrany se ukládají jako vzdálenost od začátku nebo od konce líce
+   (výchozí: od bližšího konce, příkaz `bind` to změní), výšky nad čistou podlahou, horní hrana `null` = ke
+   stropu. Prodloužení stěny tak nechá kout sprchy v koutě; rozdělení stěny plochy zkopíruje na obě části
+   (jako přepis zón).
+3. **Svislé dělení** = jeden klik: plocha od místa dělení k **bližšímu rohu na celou výšku** (Revit Split
+   Face svislou čarou); typ zóny pod kurzorem, nebo typ ze štětce. **Plocha** = tažení obdélníku. Obojí
+   přichytává ke stejným bodům jako počátek spárořezu (rohy, střed, osa a hrany otvorů, parapet, nadpraží,
+   hrany zón a ploch), Alt volně; po vytvoření se kreslení ukončí a plocha vybere.
+4. Klik do plochy = výběr (info box › typ, hrany od začátku líce, výšky, Smazat plochu; Delete ve výkresu),
+   štětec obarví, tažení hrany ji posune (náhled během tahu). Klik na úchyt počátku má přednost.
+5. Výkres: plocha má obrys perem pohledu, kóty jejích hran v řadách otvorů (pod a vpravo od panelu),
+   vlastní křížek počátku; plochy, 3D, výkaz ploch a dlaždic i rozpiska berou plochy z jednoho výpočtu
+   (`covering/surfaces.ts`). Sokl se pod plochou nepočítá do délky zóny.
+6. Ostění otvorů dál navazují na zóny líce, ne na plochu (jako část 4 bod 5); spárořez plochy nenavazuje
+   přes roh (vlastní počátek).
+7. Příkazy `covering.addRegion` / `updateRegion` / `removeRegion`, dotaz `covering.faceZones › regions`
+   a `covering.originPoints` (záznam na plochu), `covering.setOrigin` s `region`; krok AI ve
+   `scenario-elevation-zones.test.ts`, scéna `deleni-steny`, v domě kout sprchy v koupelně.

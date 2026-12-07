@@ -3,7 +3,7 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
-## Připomínky k výkresu obkladu (2026-12-07; scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, …)
+## Připomínky k výkresu obkladu (2026-12-07; scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, `?ukazka=deleni-steny`)
 
 - **A – rozpiska úprav se vzorky:** pod výkresem tabulka (`room-elevation/legend.ts`, data `legend-rows.ts`,
   vzorek `legend-swatch.ts`): číslo + čtvereček vzorku (barva z funkce grafiky, zmenšený spárořez typu s vazbou
@@ -21,6 +21,18 @@ v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
   `covering.setOrigin` nově i s bodem `at`, dotaz `covering.originPoints`. Testy `origin-snaps.test.ts`,
   `apps/web/src/ui/room-elevation/origin-input.test.ts`, krok AI ve `scenario-tile-drawing.test.ts`, e2e
   `rozpiska-obkladu.spec.ts`; v `?ukazka=dum` je počátek stěny koupelny s oknem v ose okna.
+- **C – volné dělení líce stěny:** plochy přes zóny (`CoveringRegion`, `room.coverings.wallRegions`,
+  `covering/regions.ts`): obdélník s vlastním typem a počátkem spárořezu (`wallId:strana#p1`), svislé hrany
+  vázané na začátek / konec líce; plochy v `wall-surfaces.ts` (ze zón se vyříznou), spárořez bez navázání
+  přes roh. Příkazy `covering.addRegion / updateRegion / removeRegion`, `covering.setOrigin › region`, dotazy
+  `covering.faceZones › regions`, `covering.originPoints` (záznam na plochu), `covering.tiles › region`.
+  Výkres: obrys a kóty hran (`room-elevation/draw-regions.ts`, `draw-dims.ts`), zásah a kreslení
+  (`room-elevation/regions.ts`), přichycení i k hranám ploch. Okno: Svislé dělení / Plocha v liště,
+  `ui/room-elevation/region-input.ts`, `region-overlay.ts`, info box `CoveringRegionPick.tsx`, Delete.
+  Použití typu, náhrada při smazání, celistvost, rozdělení stěny. Testy `commands/covering/region.test.ts`
+  (C1–C6), `room-elevation/regions.test.ts` (C7–C10), `region-input.test.ts` (C11–C13), krok AI
+  ve `scenario-elevation-zones.test.ts`, e2e `deleni-steny.spec.ts`; scéna `?ukazka=deleni-steny`, v domě
+  kout sprchy v koupelně. Průzkum a rozhodnutí: `navrh-pohled-steny-edit.md` část 6.
 
 ## Úpravy povrchů v pohledu na stěnu (2026-12-07; scéna `?ukazka=pohled-steny-edit`, sprcha i v `?ukazka=dum`)
 
@@ -169,6 +181,9 @@ Připomínky k výkresu obkladu (2026-12-07):
     používá běžné přichytávání aplikace (rohy, středy, osy, průsečíky), ne vlastní seznam.
 34. `covering.setOrigin` přijme buď `offset`, nebo bod `at` (rovina plochy, mm) – posun se dopočítá z vazby
     a zarovnání typu; u spár přes roh se zapíše do řídicí stěny pásu.
+35. Volné dělení: zóny zůstávají, navíc plochy přes zóny (obdélník, pozdější nahoře) – podrobně
+    `navrh-pohled-steny-edit.md` část 6 (body 1–7). Svislé dělení = plocha k bližšímu rohu na celou výšku;
+    hrany vázané na bližší konec líce; obecný mnohoúhelník zatím ne.
 
 Úpravy v pohledu (2026-12-07):
 
@@ -184,7 +199,7 @@ Připomínky k výkresu obkladu (2026-12-07):
     platí i na podlahu a strop ve druhé řadě (`covering.assign`), ale jen typ, který tam patří (stěrka ano,
     malba na podlahu ne – hláška). Po sloučení zón nebo Sjednotit se výběr zóny zruší (líc zůstane).
 25. Klik na hranici bez tahu vybere zónu pod hranicí (v malém přiblížení je hranice široká jako pás).
-26. Svislé dělení zóny (obklad jen v části délky líce, kout sprchy) zatím není – zóny jsou výškové přes celý líc.
+26. Svislé dělení zóny (obklad jen v části délky líce, kout sprchy) – hotovo jako plochy přes zóny (krok C, 35).
 
 Výkres obkladu:
 

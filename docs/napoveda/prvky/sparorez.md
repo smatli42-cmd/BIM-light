@@ -97,6 +97,31 @@ Typický postup: nastav obklad celé místnosti tažením hranice na celou řadu
 obkladem až ke stropu a nakonec zkontroluj úzké řezy. Vyzkoušej na ukázce
 [povrchy v pohledu na stěnu](ukazka:pohled-steny-edit).
 
+## Svislé dělení a plochy na stěně
+
+Každá stěna může mít **vlastní pruhy** (lišta výkresu › Úpravy: **Stěna**, nebo Ctrl při úpravě) – na jedné
+stěně tři pruhy, na druhé dva. Navíc jde stěnu dělit **svisle** a kreslit na ni **plochy**: obdélník s vlastní
+úpravou a vlastním spárořezem, který leží přes pruhy (kout sprchy do stropu jen v části délky, čtverec mozaiky
+uprostřed obkladu, obklad jen za umyvadlem).
+
+- **Svislé dělení:** v liště výkresu **Svislé dělení** a klik na místo dělení – vznikne plocha od něj
+  k bližšímu rohu na celou výšku. Typ je zatím stejný jako pruh pod kurzorem (vybraný typ v liště = štětec
+  ho dá rovnou).
+- **Plocha:** v liště **Plocha** a táhni obdélník. Obojí se přichytí na roh, střed stěny, osu a hrany okna,
+  parapet, nadpraží, hrany pruhů a jiných ploch (čárkovaně s popiskem a rozměrem), **Alt** volně, **Esc** konec.
+- **Úpravy:** klik do plochy ji vybere – info box › Povrchy ukáže typ, svislé hrany (mm od začátku stěny,
+  „od začátku / od konce“ = ke kterému rohu je hrana vázaná), výšky (horní 0 = do stropu) a **Smazat plochu**
+  (nebo **Delete**). Hrany jdou táhnout myší, štětec plochu obarví, každá úprava je jeden krok Zpět.
+- **Spárořez plochy** má vlastní počátek (křížek v ploše), posouvá se stejně jako u stěny.
+- **Při změně stěny** drží plocha vzdálenost od svého rohu: kout sprchy zůstane v koutě i po prodloužení stěny.
+- Plochy se počítají ve výkazech ploch i dlaždic, v rozpisce, ve 3D a na výkresu mají kótované hrany.
+- Pro AI: `covering.addRegion` (u0–u1 po líci, v0–v1, typeId), `covering.updateRegion`,
+  `covering.removeRegion`, plochy v dotazu `covering.faceZones › regions`, počátek `covering.setOrigin`
+  s `region`.
+
+Vyzkoušej na ukázce [dělení stěny](ukazka:deleni-steny): stěna A tři pruhy, stěna B dva pruhy a kout sprchy
+s mozaikou do stropu, stěna C čtverec mozaiky uprostřed s počátkem ve středu.
+
 ## Ostění a spáry přes roh
 
 - **Ostění** okna, dveří a niky má stejný obklad jako zóna stěny a jeho spárořez **navazuje na stěnu**:

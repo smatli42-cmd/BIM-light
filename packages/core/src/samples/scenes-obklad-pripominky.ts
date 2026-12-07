@@ -86,4 +86,60 @@ export const TILE_ORIGIN_SCENE: Sample = {
   },
 };
 
-export const TILE_FEEDBACK_SCENES: readonly Sample[] = [TILE_ORIGIN_SCENE, TILE_LEGEND_SCENE];
+export const WALL_SPLIT_SCENE: Sample = {
+  key: 'deleni-steny',
+  title: 'Volné dělení stěny – pruhy každé stěny, svislé dělení, plocha uprostřed',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Koupelna, kde má každá stěna jiné dělení: stěna A tři pruhy (sokl, obklad 300×600 do 1 200, malba), ' +
+    'stěna B dva pruhy (metro do 1 500, malba) a v koutě sprchy svislé dělení – posledních 900 mm modrá ' +
+    'mozaika až ke stropu, stěna C čtverec 600 × 600 mozaiky uprostřed obkladu s vlastním počátkem ' +
+    'spárořezu ve středu. Zkus: Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. Dole v liště ' +
+    '„Svislé dělení“ (klik na místo dělení) nebo „Plocha“ (táhni obdélník) – přichytí se na rohy, osu a ' +
+    'hrany okna, hrany zón a ploch; typ ze štětce. Klik do plochy ji vybere (info box › typ, hrany, ' +
+    'Smazat plochu), hrany jdou táhnout, Delete smaže. Plocha v koutě drží vzdálenost od rohu i po ' +
+    'prodloužení stěny. Pruhy jen jedné stěny: v liště Úpravy › Stěna (nebo Ctrl).',
+  build(c) {
+    const { bath, mosaic, metro, face } = richBath(c);
+    const [a, b, cc] = [face(0), face(1), face(2)];
+    c.run('covering.setZones', {
+      ...a,
+      zones: [
+        { typeId: 'cov-skirting-tiles', top: 100 },
+        { typeId: 'cov-tiling-300x600', top: 1200 },
+        { typeId: 'cov-paint-white', top: null },
+      ],
+    });
+    c.run('covering.setZones', {
+      ...b,
+      zones: [
+        { typeId: metro, top: 1500 },
+        { typeId: 'cov-paint-beige', top: null },
+      ],
+    });
+    const len = (f: typeof b) => {
+      const p = elevationPanels(c.model, bath, null, 25).find(
+        (x) => x.wallId === f.wallId && x.side === f.side,
+      );
+      return p ? p.box.u1 : 0;
+    };
+    c.run('covering.addRegion', { ...b, u0: len(b) - 900, u1: len(b), typeId: mosaic });
+    const mid = Math.round(len(cc) / 2);
+    const [sq] = c.run('covering.addRegion', {
+      ...cc,
+      u0: mid - 300,
+      u1: mid + 300,
+      v0: 900,
+      v1: 1500,
+      typeId: mosaic,
+    });
+    c.run('covering.setOrigin', { ...cc, place: 'wall', region: sq, at: { x: mid, y: 1200 } });
+  },
+};
+
+export const TILE_FEEDBACK_SCENES: readonly Sample[] = [
+  WALL_SPLIT_SCENE,
+  TILE_ORIGIN_SCENE,
+  TILE_LEGEND_SCENE,
+];

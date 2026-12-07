@@ -9,7 +9,7 @@ import type { SampleContext } from './types.ts';
  * s počátkem spárořezu posunutým o půl dlaždice (bez úzkých řezů u stěn) a kazetovým podhledem 600 × 600
  * (rastr na střed), pokoje sokl a vinyl;
  * koupelna má výkres obkladu (rozvinutý pohled) a stěna A (sprcha) vlastní zóny – obklad až ke stropu,
- * stěna s oknem počátek spárořezu na ose okna.
+ * stěna B kout sprchy (svislé dělení, obklad do stropu u rohu), stěna s oknem počátek spárořezu na ose okna.
  */
 export function coverings(c: SampleContext, roomId: Id, name: string) {
   const wet = name === 'Koupelna';
@@ -37,6 +37,19 @@ export function coverings(c: SampleContext, roomId: Id, name: string) {
   const shower = { roomId, wallId: a?.wallId, side: a?.side, index: 1, typeId: 'cov-tiling-300x600' };
   if (a?.wallId) c.run('covering.setZone', shower);
   originOnWindowAxis(c, roomId);
+  showerCorner(c, roomId);
+}
+
+/**
+ * Krok C připomínek 2026-12-07: kout sprchy pokračuje za roh – na stěně B svislé dělení, prvních 900 mm
+ * od rohu se sprchou obklad až ke stropu (plocha přes zóny, navázaná na začátek líce).
+ */
+function showerCorner(c: SampleContext, roomId: Id) {
+  const room = c.model.rooms[roomId];
+  const b = room && elevationPanels(c.model, room, null, 25).filter((p) => p.wallId)[1];
+  if (!b?.wallId || !b.side) return;
+  const face = { roomId, wallId: b.wallId, side: b.side };
+  c.run('covering.addRegion', { ...face, u0: 0, u1: 900, typeId: 'cov-tiling-300x600' });
 }
 
 /**

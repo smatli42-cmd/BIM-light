@@ -4,7 +4,9 @@ import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import { legendRows } from '../room-elevation/legend-rows.ts';
 import { buildSample } from './build.ts';
-import { TILE_LEGEND_SCENE, TILE_ORIGIN_SCENE } from './scenes-obklad-pripominky.ts';
+import { TILE_LEGEND_SCENE, TILE_ORIGIN_SCENE, WALL_SPLIT_SCENE } from './scenes-obklad-pripominky.ts';
+import { elevationRegions } from '../room-elevation/regions.ts';
+import { zoneBands, zonesFor } from '../covering/zones.ts';
 import { HOUSE } from './house.ts';
 import { elevationOrigins } from '../room-elevation/origins.ts';
 import { originSnaps } from '../room-elevation/origin-snaps.ts';
@@ -39,5 +41,25 @@ describe('připomínky výkres obkladu 2026-12-07 / B: scéna pocatek-sparorezu 
       expect(o.origin.x).toBeCloseTo(axis);
       expect(o.origin.y).toBeCloseTo(y);
     }
+  });
+});
+
+describe('připomínky výkres obkladu 2026-12-07 / C: scéna deleni-steny a dům', () => {
+  it('C: stěny se liší (3 a 2 pruhy), kout sprchy a čtverec jsou plochy s vlastním spárořezem; dům má kout sprchy', () => {
+    const m = buildSample(WALL_SPLIT_SCENE, sequentialIds());
+    const bath = Object.values(m.rooms).find((r) => r.name === 'Koupelna')!;
+    const view = Object.values(m.roomElevations).find((e) => e.face === null)!;
+    const panels = elevationPanels(m, bath, null, 25).filter((p) => p.wallId);
+    const bands = (i: number) => zoneBands(zonesFor(bath, panels[i]!.wallId!, panels[i]!.side!), 2500).length;
+    expect([bands(0), bands(1)]).toEqual([3, 2]);
+    const regions = elevationRegions(m, view.id);
+    expect(regions.map((r) => Math.round(r.span.u1 - r.span.u0))).toEqual([900, 600]);
+    const own = elevationOrigins(m, view.id).filter((o) => o.region);
+    expect(own).toHaveLength(2);
+    expect(drawRoomElevation(m, view.id).skipped).toEqual([]);
+    const house = buildSample(HOUSE, sequentialIds());
+    const hb = Object.values(house.rooms).find((r) => r.name === 'Koupelna')!;
+    const hv = Object.values(house.roomElevations).find((e) => e.roomId === hb.id && e.face === null)!;
+    expect(elevationRegions(house, hv.id).map((r) => r.region.u0.from)).toEqual(['start']);
   });
 });
