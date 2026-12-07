@@ -61,6 +61,7 @@ import { wallTypeLibrary, wallTypeList } from './wall-types.ts';
 import { coveringSurfaces, coveringTypeLibrary, coveringTypeList } from './coverings.ts';
 import { coveringRoom } from './covering-room.ts';
 import { coveringFaceZones } from './covering-face-zones.ts';
+import { coveringOriginPoints } from './covering-origin-points.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
 import { roomElevationList } from './room-elevations.ts';
 import { electroList, electroTypeList } from './electro.ts';
@@ -148,6 +149,7 @@ export const CORE_QUERIES = [
   coveringTypeLibrary,
   coveringRoom,
   coveringFaceZones,
+  coveringOriginPoints,
   coveringSurfaces,
   coveringJoints,
   coveringTiles,

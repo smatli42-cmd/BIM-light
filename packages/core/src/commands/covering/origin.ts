@@ -2,18 +2,35 @@
 // zarovnání typu (roh / střed / osa) pro podlahu, strop, nebo líc stěny (wallId + strana). Logicky,
 // ne souřadnicí – změna stěn a otvorů spárořez přepočítá a posun zůstane.
 import { FACE_SIDES, faceKey, type FaceSide } from '../../covering/types.ts';
+import { roomTiling, tileOriginKey } from '../../covering/tiles.ts';
+import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import type { Room } from '../../room/types.ts';
 import { putRooms } from '../../model/update.ts';
 import { roomOf } from '../room/room.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+
+/**
+ * Posun, který dá počátek do bodu `at` roviny plochy: vůči bodu zarovnání spárořezu té plochy. Stěna
+ * navázaná přes roh zapíše posun hlavní stěny (jako tažení křížku), takže se pohne celý pás.
+ */
+function offsetFor(model: Model, room: Room, place: string, key: string, at: Vec2): [string, Vec2] {
+  const t = roomTiling(model, room).find((x) =>
+    place === 'wall' ? x.surface.place === 'wall' && tileOriginKey(x.surface) === key : x.originKey === key,
+  );
+  if (!t?.originKey) return fail('not-found', 'Plocha nemá spárořez (typ úpravy bez formátu dlaždic)');
+  return [t.originKey, { x: at.x - t.layout.anchor.x, y: at.y - t.layout.anchor.y }];
+}
 
 export const coveringSetOrigin = defineCommand<{
   roomId: Id;
   place: 'floor' | 'ceiling' | 'wall';
   wallId?: Id;
   side?: FaceSide;
-  offset: { x: number; y: number } | null;
+  offset?: { x: number; y: number } | null;
+  at?: { x: number; y: number };
 }>({
   name: 'covering.setOrigin',
   label: 'Počátek spárořezu',
@@ -21,7 +38,9 @@ export const coveringSetOrigin = defineCommand<{
     'Posune počátek spárořezu obkladu / dlažby vůči bodu zarovnání typu (od rohu = levý dolní roh plochy, ' +
     'na střed / na osu = střed plochy). offset = {x, y} v mm v rovině plochy (podlaha: x, y půdorysu; ' +
     'stěna: x po líci, y nahoru), null = bez posunu. Plochu určí place (floor / ceiling / wall) a u stěny ' +
-    'wallId + side. Řezy se hned přepočítají (dotaz covering.tiles).',
+    'wallId + side. Místo offset jde zadat at = bod v rovině plochy, kam má počátek přijít (např. osa okna ' +
+    'nebo hrana soklu z dotazu covering.originPoints); posun se dopočítá. Řezy se hned přepočítají ' +
+    '(dotaz covering.tiles).',
   group: 'Povrchy',
   params: S.object(
     {
@@ -30,8 +49,9 @@ export const coveringSetOrigin = defineCommand<{
       wallId: S.id,
       side: S.enumOf(FACE_SIDES, 'strana stěny (ref / opp / start / end)'),
       offset: { oneOf: [S.point, { type: 'null' }], description: 'posun (mm); null = zrušit' },
+      at: { ...S.point, description: 'bod v rovině plochy (mm), kam přijde počátek – místo offset' },
     },
-    ['roomId', 'place', 'offset'],
+    ['roomId', 'place'],
   ),
   run(model, p) {
     const room = roomOf(model, p.roomId);
@@ -39,10 +59,13 @@ export const coveringSetOrigin = defineCommand<{
       if (!p.wallId || !p.side) fail('invalid-params', 'U stěny chybí wallId a side');
       if (model.elements[p.wallId]?.category !== 'wall') fail('not-found', `Stěna ${p.wallId} neexistuje`);
     } else if (p.wallId) fail('invalid-params', 'wallId jde zadat jen u place = wall');
-    const key = p.place === 'wall' ? faceKey(p.wallId as Id, p.side as FaceSide) : p.place;
+    if ((p.offset === undefined) === (p.at === undefined)) fail('invalid-params', 'Zadej offset, nebo at');
+    let key = p.place === 'wall' ? faceKey(p.wallId as Id, p.side as FaceSide) : p.place;
+    let offset = p.offset ?? null;
+    if (p.at) [key, offset] = offsetFor(model, room, p.place, key, p.at);
     const c = room.coverings ?? {};
     const { [key]: _old, ...rest } = c.tileOrigins ?? {};
-    const off = p.offset && (Math.abs(p.offset.x) > 1e-6 || Math.abs(p.offset.y) > 1e-6) ? p.offset : null;
+    const off = offset && (Math.abs(offset.x) > 1e-6 || Math.abs(offset.y) > 1e-6) ? offset : null;
     const tileOrigins = off ? { ...rest, [key]: { x: off.x, y: off.y } } : rest;
     return { model: putRooms(model, [{ ...room, coverings: { ...c, tileOrigins } }]) };
   },

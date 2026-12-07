@@ -101,5 +101,18 @@ describe('AI scénář: výkres obkladu', () => {
     expect(tiles.whole).toBeGreaterThan(0);
     c.ai.call('display.setPaperSizes', { paperSizes: { legendSwatch: 10, legendRowGap: 3 } });
     expect(() => c.ai.call('display.setPaperSizes', { paperSizes: { legendSwatch: -1 } })).toThrow();
+
+    // Počátek spárořezu od osy okna a hrany soklu (připomínky 2026-12-07 / B): body z dotazu, příkaz s at.
+    const where = { roomId, place: 'wall', wallId: withWindow.wallId, side: withWindow.side };
+    type Snap = { value: number; label: string };
+    const pts = () =>
+      c.ai.call<{ origin: { x: number; y: number }; snaps: { u: Snap[]; v: Snap[] } }[]>(
+        'covering.originPoints',
+        where,
+      );
+    const axis = must(must(pts()[0]).snaps.u.find((x) => x.label === 'osa otvoru')).value;
+    const edge = must(must(pts()[0]).snaps.v.find((x) => x.label === 'hrana zóny')).value;
+    c.ai.call('covering.setOrigin', { ...where, at: { x: axis, y: edge } });
+    expect(must(pts()[0]).origin).toEqual({ x: axis, y: edge });
   });
 });

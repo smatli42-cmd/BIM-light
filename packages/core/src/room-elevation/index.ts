@@ -4,5 +4,6 @@ export * from './panels.ts';
 export * from './face-missing.ts';
 export * from './draw.ts';
 export * from './origins.ts';
+export * from './origin-snaps.ts';
 export * from './zones.ts';
 export * from './zone-snaps.ts';

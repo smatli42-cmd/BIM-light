@@ -4,6 +4,8 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import type { Room } from '../room/types.ts';
+import { originSnaps, snapOrigin, type SnappedOrigin } from './origin-snaps.ts';
 import { elevationPanels, toDrawing, toPlaneDelta, type RoomElevationPanel } from './panels.ts';
 
 export interface ElevationOrigin {
@@ -46,4 +48,42 @@ export function originParams(o: ElevationOrigin, delta: Vec2) {
   return wallId
     ? { roomId: o.roomId, place: 'wall' as const, wallId, side, offset }
     : { roomId: o.roomId, place: o.key as 'floor' | 'ceiling', offset };
+}
+
+/** Bod výkresu → rovina plochy panelu (strop je zrcadlený). */
+export const toPlane = (p: RoomElevationPanel, q: Vec2): Vec2 => ({
+  x: q.x - p.dx,
+  y: p.flipV ? -(q.y - p.dy) : q.y - p.dy,
+});
+
+/** Počátek, do jehož panelu padne bod výkresu `at` (klik „Posunout počátek“), nebo null. */
+export function originUnder(model: Model, elevationId: Id, at: Vec2): ElevationOrigin | null {
+  return (
+    elevationOrigins(model, elevationId).find((o) => {
+      const q = toPlane(o.panel, at);
+      const b = o.panel.box;
+      return q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;
+    }) ?? null
+  );
+}
+
+export interface OriginMove {
+  /** Parametry covering.setOrigin. */
+  readonly params: ReturnType<typeof originParams>;
+  /** Nový počátek ve výkresu a přichycení (pro vodítko a popisek). */
+  readonly at: Vec2;
+  readonly snapped: SnappedOrigin;
+}
+
+/**
+ * Přesun počátku na bod výkresu `target`: přichycení k bodům panelu v dosahu `tol` (mm výkresu; 0 = volně)
+ * a parametry příkazu. Tažení i klik „Posunout počátek“ i AI (přes dotaz covering.originPoints) dávají
+ * týž výsledek.
+ */
+export function moveOrigin(room: Room, o: ElevationOrigin, target: Vec2, tol: number): OriginMove {
+  const plane = toPlane(o.panel, target);
+  const snapped =
+    tol > 0 ? snapOrigin(originSnaps(room, o.panel), plane, tol) : { point: plane, u: null, v: null };
+  const at = toDrawing(o.panel, snapped.point);
+  return { params: originParams(o, { x: at.x - o.at.x, y: at.y - o.at.y }), at, snapped };
 }
