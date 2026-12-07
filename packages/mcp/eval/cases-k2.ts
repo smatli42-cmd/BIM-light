@@ -49,6 +49,8 @@ export const K2_CASES: readonly EvalCase[] = [
           { part: 'tread', sideOffset: -20 },
         ],
       });
+      // Stupnice přesahují 20 do stran – u stěny by šly do zdi: kontrola (K3) nabídne posun od stěny.
+      autoFix(p, id);
       p.call('railing_createOnStair', { stairId: id, side: 'right' });
       p.call('ai_batch', { action: 'commit' });
       const r = p.call<Parts>('stair_parts', { stairId: id });
