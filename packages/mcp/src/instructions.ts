@@ -6,6 +6,8 @@ export const INSTRUCTIONS = [
   'Postup: 1) project_open (cesta od uživatele; create + sample pro zkoušku). 2) project_summary, stair_context',
   '(líce stěn, strop, dveře, výška k překonání). 3) ai_batch begin. 4) stair_create se stopou footprint mezi líci',
   'stěn (levý / pravý okraj ve směru výstupu), případně stair_setDivision / setStep / railing_createOnStair.',
+  'Konstrukci (ŽB deska, obklad, schodnice, pásy) nastav stair_setAssembly se skladbou ze stairAssembly_library',
+  'a díly uprav stair_setPart (každý díl zvlášť, zakončení foot / head); stair_parts ukáže díly a objemy.',
   '5) Každý zápis vrací diff a findings (co přibylo / zmizelo); opravy z stair_check volej přesně podle fixes',
   '(pole tool + args). Nejvýš tři kola oprav, pak stav předej uživateli. Změnu půdorysu, kterou uživatel nezadal,',
   'nejdřív s ním potvrď. 6) drawing_render plan a section – obrázek je druhá kontrola tvaru, čísla ber',

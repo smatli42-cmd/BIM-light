@@ -5,6 +5,7 @@
 import { autoFix, Expect, findings, getStair, openSample } from './kit.ts';
 import { L, STRAIGHT, Z1 } from './shapes.ts';
 import { TOOL_CASES } from './cases-tools.ts';
+import { K2_CASES } from './cases-k2.ts';
 import type { EvalCase } from './kit.ts';
 
 export { Expect, openSample };
@@ -162,4 +163,5 @@ export const CASES: readonly EvalCase[] = [
     },
   },
   ...TOOL_CASES,
+  ...K2_CASES,
 ];
