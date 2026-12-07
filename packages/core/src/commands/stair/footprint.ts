@@ -6,6 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import { resizeFlight } from '../../stair/footprint-edit.ts';
 import { setTurnKind, type TurnKind } from '../../stair/footprint-turn.ts';
 import type { StairZone } from '../../stair/footprint.ts';
+import { shiftStair } from '../../stair/transform-map.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { withZones, ZONES_SCHEMA } from './intent.ts';
@@ -22,6 +23,7 @@ interface Params {
   keep?: 'start' | 'end';
   turn?: number;
   as?: TurnKind;
+  move?: Vec2;
 }
 
 const pts = { type: 'array', items: S.point, minItems: 2 } as const;
@@ -52,12 +54,13 @@ export const stairSetFootprint = defineCommand<Params>({
     'nevyjde, vrátí stair.check s opravami. Nebo lom turn (pořadí od 1, stair.get › turns) přepne as = ' +
     '"landing" (podesta) / "winders" (zabíhavé stupně – ramena a podesta se sloučí v jednu zónu). Příklady: ' +
     '{stairId, zone: 1, length: 2200} · {stairId, zone: 2, outline: "auto"} · {stairId, turn: 1, as: ' +
-    '"winders"} · {stairId, zones: [{kind: "flight", left: [...], right: [...]}, ...]}.',
+    '"winders"} · {stairId, zones: [{kind: "flight", left: [...], right: [...]}, ...]}. Nebo move {x, y} = ' +
+    'posun celého schodiště v půdorysu (mm) i s výjimkami stupňů a sloupky – opravy kolize se stěnou a dveřmi.',
   group: GROUP,
   examples: [
     { stairId: 'STAIR_ID', zone: 1, length: 2200 },
+    { stairId: 'STAIR_ID', move: { x: 0, y: 120 } },
     { stairId: 'STAIR_ID', turn: 1, as: 'winders' },
-    { stairId: 'STAIR_ID', zone: 2, outline: 'auto' },
   ],
   params: S.object(
     {
@@ -74,11 +77,16 @@ export const stairSetFootprint = defineCommand<Params>({
       keep: S.enumOf(['start', 'end'], 'konec ramene, který zůstane na místě (výchozí start)'),
       turn: { type: 'integer', minimum: 1, description: 'pořadí lomu od 1 (stair.get › turns)' },
       as: S.enumOf(['landing', 'winders'], 'lom jako podesta / zabíhavé stupně'),
+      move: { ...S.point, description: 'posun celého schodiště v půdorysu (mm)' },
     },
     ['stairId'],
   ),
   run(model, p) {
     const old = stairOf(model, p.stairId);
+    if (p.move) {
+      const s = checkStair(model, shiftStair(old, p.move));
+      return { model: { ...model, stairs: { ...model.stairs, [s.id]: s } } };
+    }
     let zones: StairZone[];
     if (p.zones) zones = p.zones;
     else if (p.turn !== undefined) {

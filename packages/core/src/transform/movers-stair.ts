@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { fail } from '../commands/types.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import { mapZones } from '../stair/footprint.ts';
+import { mapStair } from '../stair/transform-map.ts';
 import { stairGeometry } from '../stair/geometry.ts';
 import type { Stair } from '../stair/types.ts';
 import { cantileverWall } from '../stair/wall.ts';
@@ -22,26 +22,7 @@ const put = (m: Model, list: readonly Stair[]): Model => ({
   stairs: { ...m.stairs, ...Object.fromEntries(list.map((s) => [s.id, s])) },
 });
 const shift = (p: Vec2, v: Vec3): Vec2 => ({ x: p.x + v.x, y: p.y + v.y });
-/** Body schodiště i jeho sloupků (díly schodiště, S5a) přenesené zobrazením f. */
-const mapped = (s: Stair, f: (p: Vec2) => Vec2, flip = false): Stair => ({
-  ...s,
-  points: s.points.map(f),
-  // Stopa a připíchnuté hrany jdou se schodištěm; zrcadlení prohodí levý a pravý okraj zón.
-  footprint: mapZones(s.footprint, f, flip),
-  steps: Object.fromEntries(
-    Object.entries(s.steps).map(([k, o]) => [
-      k,
-      {
-        ...o,
-        riserLine: o.riserLine && ([f(o.riserLine[flip ? 1 : 0]), f(o.riserLine[flip ? 0 : 1])] as const),
-        // Vlastní obrys stupně (K3) jde se schodištěm; zrcadlení obrátí pořadí bodů i kotvu.
-        ...(o.outline && { outline: flip ? o.outline.map(f).reverse() : o.outline.map(f) }),
-        ...(o.anchor && { anchor: [f(o.anchor[flip ? 1 : 0]), f(o.anchor[flip ? 0 : 1])] as const }),
-      },
-    ]),
-  ),
-  supports: s.supports.map((x) => ({ ...x, point: f(x.point) })),
-});
+const mapped = mapStair;
 const moved = (s: Stair, v: Vec3): Stair => mapped(s, (p) => shift(p, v));
 
 /** Kopie konzolového schodiště se naváže na stěnu u svého okraje, ne na stěnu originálu (fronta 07-2). */

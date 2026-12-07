@@ -24,15 +24,20 @@ function z1() {
   return { ...c, id, geo, step };
 }
 
+/** Obrys stupně (test spadne, když chybí). */
+const ol = (x: { outline: readonly { x: number; y: number }[] | null }) => {
+  if (!x.outline) throw new Error('stupeň bez obrysu');
+  return x.outline;
+};
 const xs = (p: readonly { x: number }[]) => p.map((q) => q.x);
 const ys = (p: readonly { y: number }[]) => p.map((q) => q.y);
 
 describe(`${N}: obrys stupně`, () => {
   it(`${N}: extend rozšíří první stupeň do stran a dopředu, round zaoblí přední rohy`, () => {
     const s = z1();
-    const before = must(s.step(1).outline);
+    const before = ol(s.step(1));
     s.ai.call('stair.setStep', { stairId: s.id, step: 1, extend: { left: 300, right: 200, front: 100 } });
-    const o = must(s.step(1).outline);
+    const o = ol(s.step(1));
     expect(s.step(1).custom).toBe(true);
     // Rameno 1 vede v +x, levý okraj y = 1000, pravý y = 0, nástup x = 0.
     expect(Math.max(...ys(o))).toBeCloseTo(1300, 3);
@@ -40,7 +45,7 @@ describe(`${N}: obrys stupně`, () => {
     expect(Math.min(...xs(o))).toBeCloseTo(-100, 3);
     expect(Math.max(...xs(o))).toBeCloseTo(Math.max(...xs(before)), 3);
     s.ai.call('stair.setStep', { stairId: s.id, step: 1, extend: { left: 300, right: 300 }, round: 200 });
-    const r = must(s.step(1).outline);
+    const r = ol(s.step(1));
     expect(r.length).toBeGreaterThan(8);
     const rect = (1000 + 600) * 275;
     expect(polygonArea(r)).toBeLessThan(rect - 1000);
@@ -60,7 +65,7 @@ describe(`${N}: obrys stupně`, () => {
       shape: { kind: 'polyline', path: { points: ring, bulges: [0, 0, 0, 0.4], closed: true } },
     });
     s.ai.call('stair.setStep', { stairId: s.id, step: 1, shapeId });
-    const o = must(s.step(1).outline);
+    const o = ol(s.step(1));
     expect(Math.min(...xs(o))).toBeLessThan(-200);
     expect(s.ai.model().stairs[s.id]?.steps['1']?.shapeId).toBe(shapeId);
     const [line] = s.ai.call<string[]>('draft.create', {
@@ -93,12 +98,12 @@ describe(`${N}: obrys stupně`, () => {
   it(`${N}: zámek – se zámkem obrys stojí, bez zámku jde se stupněm při změně dělení`, () => {
     const s = z1();
     s.ai.call('stair.setStep', { stairId: s.id, step: 3, extend: { left: 100 }, lock: true });
-    const locked = must(s.step(3).outline);
+    const locked = ol(s.step(3));
     s.ai.call('stair.setStep', { stairId: s.id, step: 4, extend: { left: 100 }, lock: false });
-    const free = must(s.step(4).outline);
+    const free = ol(s.step(4));
     s.ai.call('stair.setDivision', { stairId: s.id, risers: 20 });
-    expect(must(s.step(3).outline)).toEqual(locked);
-    const moved = must(s.step(4).outline);
+    expect(ol(s.step(3))).toEqual(locked);
+    const moved = ol(s.step(4));
     expect(Math.min(...xs(moved))).not.toBeCloseTo(Math.min(...xs(free)), 1);
     expect(Math.min(...xs(moved))).toBeCloseTo(Math.min(...xs(must(s.step(4).front))), 1);
     // null vrátí obrys z kostry; výjimka bez ostatních hodnot zmizí.
@@ -129,8 +134,8 @@ describe(`${N}: obrys stupně`, () => {
   it(`${N}: obrys stupně jde se schodištěm při přesunu (selection.move)`, () => {
     const s = z1();
     s.ai.call('stair.setStep', { stairId: s.id, step: 1, extend: { right: 200 } });
-    const before = must(s.step(1).outline);
+    const before = ol(s.step(1));
     s.ai.call('selection.move', { stairIds: [s.id], vector: { x: 500, y: 0, z: 0 } });
-    expect(must(s.step(1).outline).map((p) => p.x - 500)).toEqual(before.map((p) => p.x));
+    expect(ol(s.step(1)).map((p) => p.x - 500)).toEqual(before.map((p) => p.x));
   });
 });
