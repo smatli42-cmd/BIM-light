@@ -6,20 +6,39 @@ import type { Model } from '../model/types.ts';
 import { elevationPanels, toDrawing, type RoomElevationPanel } from '../room-elevation/panels.ts';
 import type { RoomElevation } from '../room-elevation/types.ts';
 import { faceMissing } from '../room-elevation/face-missing.ts';
+import { legendRows } from '../room-elevation/legend-rows.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const pt = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
 
-function panelsOf(m: Model, e: RoomElevation) {
+function safePanels(m: Model, e: RoomElevation): RoomElevationPanel[] | string {
   const room = m.rooms[e.roomId];
   if (!room) return [];
-  let panels: RoomElevationPanel[];
   try {
-    panels = elevationPanels(m, room, e.face, e.scale);
+    return elevationPanels(m, room, e.face, e.scale);
   } catch (err) {
-    return [{ error: err instanceof Error ? err.message : String(err) }];
+    return err instanceof Error ? err.message : String(err);
   }
+}
+
+/** Rozpiska úprav pod výkresem (stejná data jako kresba): značka, typ, formát, spára, m², kusy. */
+const legendOf = (m: Model, panels: readonly RoomElevationPanel[]) =>
+  legendRows(m, panels).map((r) => ({
+    mark: r.mark,
+    typeId: r.type.id,
+    name: r.type.name,
+    kind: r.kind,
+    format: r.format,
+    joint: r.joint,
+    areaM2: Math.round(r.area / 1e4) / 100,
+    whole: r.whole,
+    cut: r.cut,
+    narrow: r.narrow,
+  }));
+
+function panelsOf(panels: RoomElevationPanel[] | string) {
+  if (typeof panels === 'string') return [{ error: panels }];
   return panels.map((p) => ({
     mark: p.mark,
     place: p.place,
@@ -56,20 +75,26 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
     'zóny a jejich výšky ukáže covering.faceZones, ' +
     'openings s rozsahem u / v, origins = počátek spárořezu v rovině plochy, at = křížek ve výkresu (mm), ' +
     'posun, počet úzkých řezů), ' +
-    'u celé místnosti i podlaha a strop s formátem dlaždic. roomId = jen pohledy této místnosti.',
+    'u celé místnosti i podlaha a strop s formátem dlaždic; legend = rozpiska pod výkresem (mark = číslo u ' +
+    'vzorku, typeId, name, kind, format, joint, areaM2, whole / cut / narrow = celé, řezané kusy a úzké řezy, ' +
+    'null bez formátu). roomId = jen pohledy této místnosti.',
   group: 'Povrchy',
   params: S.object({ roomId: S.id }, []),
   run: (m, p) =>
     Object.values(m.roomElevations)
       .filter((e) => !p.roomId || e.roomId === p.roomId)
-      .map((e) => ({
-        id: e.id,
-        name: e.name,
-        roomId: e.roomId,
-        face: e.face,
-        faceMissing: faceMissing(m, e),
-        scale: e.scale,
-        styleId: e.styleId,
-        panels: panelsOf(m, e),
-      })),
+      .map((e) => {
+        const panels = safePanels(m, e);
+        return {
+          id: e.id,
+          name: e.name,
+          roomId: e.roomId,
+          face: e.face,
+          faceMissing: faceMissing(m, e),
+          scale: e.scale,
+          styleId: e.styleId,
+          panels: panelsOf(panels),
+          legend: typeof panels === 'string' ? [] : legendOf(m, panels),
+        };
+      }),
 });

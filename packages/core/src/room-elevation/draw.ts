@@ -1,7 +1,7 @@
 // Kresba rozvinutého pohledu místnosti = výkres obkladu (prvky stavby 9, základy 4, 5, 11, 26, 29):
 // panely stěn vedle sebe (panels.ts), každý s výplněmi zón, spárořezem, otvory, kótami a nadpisem; pod nimi
-// legenda úprav. Nic se neukládá – kresba se počítá z modelu a pamatuje pro daný model (každá změna je nový
-// model). Chyba jednoho panelu ho vynechá a zapíše do `skipped`, ostatní se nakreslí.
+// rozpiska úprav se vzorky (legend.ts). Nic se neukládá – kresba se počítá z modelu a pamatuje pro daný
+// model (každá změna je nový model). Chyba jednoho panelu ho vynechá a zapíše do `skipped`, ostatní se nakreslí.
 import type { Drawing, Primitive, SkippedItem } from '../drawing/primitives.ts';
 import { showsTileJoints } from '../covering/draw-joints.ts';
 import type { Id } from '../ids/index.ts';
@@ -12,7 +12,8 @@ import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { categoryState, detailOf } from '../view/effective.ts';
 import { drawPanelDims, panelBottom } from './draw-dims.ts';
 import { drawPanel, type PanelCtx } from './draw-panel.ts';
-import { drawLegend, legendLines } from './legend.ts';
+import { drawLegend, legendNotes } from './legend.ts';
+import { legendRows } from './legend-rows.ts';
 import { elevationLook } from './look.ts';
 import { elevationPanels } from './panels.ts';
 import type { RoomElevation } from './types.ts';
@@ -63,8 +64,11 @@ function compute(model: Model, id: Id): Drawing {
   }
   if (!panels.length) {
     const lines = ['Místnost nemá uzavřený obrys, nebo stěna už k ní nepatří.'];
-    out.push(...drawLegend(c, lines, 0, 0));
-  } else out.push(...drawLegend(c, legendLines(model, panels, c.joints && c.coverings), 0, bottom));
+    out.push(...drawLegend(c, [], lines, 0, 0));
+  } else {
+    const rows = c.coverings ? legendRows(model, panels) : [];
+    out.push(...drawLegend(c, rows, rows.length ? legendNotes(c.joints) : [], 0, bottom));
+  }
   const font = styleDrawingFont(model.display.styles[view.styleId]);
   return { scale: view.scale, primitives: withDrawingFont(out, font), skipped };
 }

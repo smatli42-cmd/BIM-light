@@ -3,6 +3,16 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
+## Připomínky k výkresu obkladu (2026-12-07; scény `?ukazka=rozpiska-obkladu`, …)
+
+- **A – rozpiska úprav se vzorky:** pod výkresem tabulka (`room-elevation/legend.ts`, data `legend-rows.ts`,
+  vzorek `legend-swatch.ts`): číslo + čtvereček vzorku (barva z funkce grafiky, zmenšený spárořez typu s vazbou
+  a natočením, perem a barvou spár), úprava, formát, spára, plocha, celé / řezané / úzké řezy; řádek = vzorek
+  + mezera, text na středu vzorku. `paperSizes.legendSwatch` (8 mm) a `legendRowGap` (2 mm), příkaz
+  `display.setPaperSizes`, dotaz `roomElevation.list › legend`. Testy `room-elevation/legend.test.ts`, krok AI
+  ve `scenario-tile-drawing.test.ts`, ukázka `samples/obklad-pripominky-sample.test.ts`, e2e
+  `rozpiska-obkladu.spec.ts`; nápověda `sparorez.md` › Rozpiska.
+
 ## Úpravy povrchů v pohledu na stěnu (2026-12-07; scéna `?ukazka=pohled-steny-edit`, sprcha i v `?ukazka=dum`)
 
 - Návrh a průzkum praxe: `docs/navrh-pohled-steny-edit.md` (schválen uživatelem 2026-12-07, výchozí rozsah
@@ -131,6 +141,17 @@ Typy úprav (2026-12-07):
 
 19. Kazetový podhled leží ve výšce stropní plochy místnosti (výška místnosti), závěs pod deskou se zatím
     nemodeluje; v ukázkovém domě má kazetový podhled kuchyně (jinde se v rodinném domě nepoužívá).
+
+Připomínky k výkresu obkladu (2026-12-07):
+
+27. Rozpiska = tabulka se záhlavím a čarou pod ním (rozpiska / legenda materiálů výkresu interiéru), bez mřížky
+    buněk; vzorek 8 × 8 mm, mezera řádků 2 mm (≥ výška textu 1,8 mm), čísla zarovnaná vpravo. Značka = pořadové
+    číslo v pohledu (1, 2, …), ne kód typu – typy kód nemají; na stěnách se značky nekreslí (vzorek stačí).
+28. Vzorek velkého formátu se zmenší tak, aby po delší straně byly aspoň 3 dlaždice (jinak by 600×1200 ve
+    čtverečku 1:25 = 200 mm nemělo spáru); malý formát zůstane v měřítku výkresu. Úzké řezy ve vzorku nejsou.
+29. Rozpiska se kreslí jen s viditelnou vrstvou úprav povrchů (bez výplní na stěnách by vzorky nic neříkaly).
+30. Velikosti na papíře jsou nově nastavitelné příkazem `display.setPaperSizes` (všechny klíče); okno nastavení
+    velikostí v rozhraní zatím není (stejně jako u ostatních velikostí na papíře).
 
 Úpravy v pohledu (2026-12-07):
 

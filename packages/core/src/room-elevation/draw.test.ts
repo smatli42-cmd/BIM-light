@@ -41,8 +41,8 @@ describe('rozhodnuti-prvky-stavby / 9 spárořez: kresba výkresu obkladu', () =
       'Legenda úprav povrchů',
     ])
       expect(t).toContain(s);
-    expect(t.some((s) => s.startsWith('Obklad 300×600 bílý – 300×600 mm, spára'))).toBe(true);
-    expect(t.some((s) => s.startsWith('Malba bílá –'))).toBe(true);
+    for (const s of ['Obklad 300×600 bílý', '300×600 mm', 'Malba bílá', 'Značka', 'Úzké řezy'])
+      expect(t).toContain(s);
   });
 
   it('kóty: výšky zón 100 a 2 000 a délka stěny 3 000', () => {

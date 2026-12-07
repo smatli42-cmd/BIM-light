@@ -21,6 +21,7 @@ interface Elevation {
   faceMissing: boolean;
   scale: number;
   panels: Panel[];
+  legend: { mark: string; typeId: string; name: string; format: string | null; whole: number | null }[];
 }
 
 describe('AI scénář: výkres obkladu', () => {
@@ -90,5 +91,15 @@ describe('AI scénář: výkres obkladu', () => {
     });
     c.ai.call('roomElevation.delete', { roomElevationId: one });
     expect(list()).toHaveLength(1);
+
+    // Rozpiska pod výkresem (připomínky 2026-12-07 / A): AI přečte značky, formáty a počty jako v kresbě
+    // a velikost vzorku / mezeru řádků nastaví v mm na papíře.
+    const legend = must(list()[0]).legend;
+    expect(legend.map((r) => r.name)).toEqual(expect.arrayContaining(['Obklad 300×600 bílý', 'Malba bílá']));
+    const tiles = must(legend.find((r) => r.typeId === 'cov-tiling-300x600'));
+    expect(tiles.format).toBe('300×600');
+    expect(tiles.whole).toBeGreaterThan(0);
+    c.ai.call('display.setPaperSizes', { paperSizes: { legendSwatch: 10, legendRowGap: 3 } });
+    expect(() => c.ai.call('display.setPaperSizes', { paperSizes: { legendSwatch: -1 } })).toThrow();
   });
 });

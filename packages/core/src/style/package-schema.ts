@@ -3,6 +3,7 @@ import { DIMENSION_SETTINGS_SCHEMA } from './dimension-schema.ts';
 import { S, type JsonSchema } from '../commands/schema.ts';
 import { LINE_TYPES } from '../line-type/library.ts';
 import { STAIR_SYMBOL_FIELDS } from '../stair/symbol.ts';
+import { PAPER_SIZE_KEYS } from './types.ts';
 
 const str: JsonSchema = { type: 'string' };
 const num: JsonSchema = { type: 'number' };
@@ -161,23 +162,7 @@ export const DISPLAY_SETTINGS_SCHEMA: JsonSchema = {
         'extensionGap',
         'extensionOvershoot',
       ],
-      properties: Object.fromEntries(
-        [
-          'dimensionText',
-          'labelText',
-          'dimensionTick',
-          'dimensionTextGap',
-          'extensionGap',
-          'extensionOvershoot',
-          'roomNumberText',
-          'roomText',
-          'roomLineSpacing',
-          'levelMark',
-          'levelText',
-          'electroSymbol',
-          'electroText',
-        ].map((k) => [k, num]),
-      ),
+      properties: Object.fromEntries(PAPER_SIZE_KEYS.map((k) => [k, num])),
     },
   },
 };

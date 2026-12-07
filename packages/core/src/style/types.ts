@@ -132,7 +132,30 @@ export interface PaperSizes {
   readonly electroText?: number;
   /** Velikost křížku počátku spárořezu ve výkresu obkladu; chybí = 4 mm. */
   readonly tileOriginMark?: number;
+  /** Rozpiska úprav pod výkresem obkladu: velikost čtverečku vzorku a mezera mezi řádky; chybí = 8 a 2 mm. */
+  readonly legendSwatch?: number;
+  readonly legendRowGap?: number;
 }
+
+/** Všechny klíče velikostí na papíře (schéma balíčku zobrazení, příkaz display.setPaperSizes). */
+export const PAPER_SIZE_KEYS = [
+  'dimensionText',
+  'labelText',
+  'dimensionTick',
+  'dimensionTextGap',
+  'extensionGap',
+  'extensionOvershoot',
+  'roomNumberText',
+  'roomText',
+  'roomLineSpacing',
+  'levelMark',
+  'levelText',
+  'electroSymbol',
+  'electroText',
+  'tileOriginMark',
+  'legendSwatch',
+  'legendRowGap',
+] as const satisfies readonly (keyof PaperSizes)[];
 
 export type CategoryGraphics = Partial<Readonly<Record<Category, GraphicEffect>>>;
 

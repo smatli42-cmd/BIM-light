@@ -20,6 +20,7 @@ import { dimensionCreateSet, dimensionFlipSide, dimensionPlace } from './dimensi
 import { CORE_QUERIES } from '../queries/all.ts';
 import { CommandRegistry } from './registry.ts';
 import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScale } from './view/display.ts';
+import { displaySetPaperSizes } from './view/paper-sizes.ts';
 import { styleSetWallDrawing } from './view/wall-drawing.ts';
 import { viewSetPhaseFilter } from './view/phase.ts';
 import { TEMPORARY_COMMANDS } from './view/temporary.ts';
@@ -210,6 +211,7 @@ export const CORE_COMMANDS = [
   viewSetPhaseFilter,
   displayImport,
   displaySetPenWidth,
+  displaySetPaperSizes,
   materialCreate,
   materialDuplicate,
   materialUpdate,

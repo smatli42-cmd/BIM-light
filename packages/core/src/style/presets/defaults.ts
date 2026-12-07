@@ -49,6 +49,12 @@ export const LEVEL_LAYER = { id: 'ann-levels', name: 'Výškové kóty' } as con
 /** Razítko místnosti (ČSN 01 3420, výkresy 1:50 / 1:100): číslo 2,5 mm tučně, ostatní 1,8 mm, řádkování 1,3. */
 export const ROOM_PAPER_SIZES = { roomNumberText: 2.5, roomText: 1.8, roomLineSpacing: 1.3 } as const;
 
+/**
+ * Rozpiska úprav pod výkresem obkladu (výchozí, když `paperSizes` hodnotu nemá): čtvereček vzorku 8 mm
+ * (vzorkovnice materiálů na výkresech interiéru 8–10 mm), mezera mezi řádky 2 mm (aspoň výška textu).
+ */
+export const LEGEND_PAPER = { legendSwatch: 8, legendRowGap: 2 } as const;
+
 /** Výchozí velikosti textů a značek na papíře v mm (čísla kót 2,5 mm). */
 export const PAPER_SIZES: PaperSizes = {
   dimensionText: 2.5,

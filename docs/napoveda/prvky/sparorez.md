@@ -14,8 +14,8 @@ nebo okno a spáry se přepočítají v půdorysu, rozvinutém pohledu i ve 3D.
 ## Výkres obkladu (rozvinutý pohled)
 
 **Výkres obkladu** (rozvinutý pohled místnosti) ukazuje každou stěnu místnosti zevnitř, jak ji vidí obkladač:
-zóny (sokl, obklad, malba), spárořez, okna a dveře, kóty výšek zón, otvorů a délek stěn a pod tím legendu
-úprav (formát, spára, m², celé + řezané kusy). Stěny jsou označené A, B, C… – A je stěna, na kterou se díváš
+zóny (sokl, obklad, malba), spárořez, okna a dveře, kóty výšek zón, otvorů a délek stěn a pod tím rozpisku
+úprav. Stěny jsou označené A, B, C… – A je stěna, na kterou se díváš
 k severu (nahoru v půdorysu), další jsou vpravo po směru hodin. U celé místnosti je ve druhé řadě i dlažba
 a obklad stropu (pohled nahoru zrcadlově = v orientaci půdorysu), mají-li formát dlaždic. Nic se neukládá
 jako kresba: posuneš okno a výkres se přepočítá.
@@ -35,6 +35,20 @@ jako kresba: posuneš okno a výkres se přepočítá.
   `roomElevation.update` s `wallId` + `side` (null = celá místnost).
 
 Vyzkoušej na ukázce [výkres obkladu](ukazka:vykres-obkladu).
+
+## Rozpiska úprav pod výkresem
+
+**Rozpiska** (legenda materiálů) je tabulka pod výkresem: u každé úpravy v pohledu **číslo** a **čtvereček
+vzorku** přesně jako na stěně – barva úpravy a zmenšený spárořez s vazbou a natočením typu (aby bylo poznat,
+kde je která malba nebo dlažba) – a dál název, formát, spára, plocha v tomto pohledu a kusy dlaždic (celé,
+řezané, úzké řezy; stejně jako výkaz dlaždic). Řádky jsou od sebe odsazené, text je na středu vzorku.
+
+- V hrubé podrobnosti mají vzorky jen barvu (jako stěny), spárořez od střední podrobnosti.
+- **Velikost čtverečku a mezera řádků** jsou mm na papíře (stejné v každém měřítku): příkaz
+  `display.setPaperSizes` s `legendSwatch` (výchozí 8 mm) a `legendRowGap` (výchozí 2 mm).
+- Pro AI: `roomElevation.list` → `legend` (značka, typ, formát, spára, m², kusy).
+
+Vyzkoušej na ukázce [rozpiska obkladu](ukazka:rozpiska-obkladu).
 
 ## Úpravy povrchů přímo ve výkresu
 

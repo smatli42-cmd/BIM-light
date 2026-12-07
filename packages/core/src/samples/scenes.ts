@@ -84,8 +84,10 @@ import { STAIR_K3B_SCENES } from './scenes-schodiste-k3b.ts';
 import { SECTION_WINDOWS_SCENE } from './scenes-rez-okna.ts';
 import { STAIR_K4A_SCENES } from './scenes-schodiste-k4.ts';
 import { STAIR_K4B_SCENES } from './scenes-schodiste-k4b.ts';
+import { TILE_FEEDBACK_SCENES } from './scenes-obklad-pripominky.ts';
 
 export const SCENES: readonly Sample[] = [
+  ...TILE_FEEDBACK_SCENES,
   ...STAIR_K4B_SCENES,
   ...STAIR_K4A_SCENES,
   ...STAIR_K3B_SCENES,
