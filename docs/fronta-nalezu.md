@@ -127,6 +127,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 13-3 | nízký | C | Náhled priorit spojování staví pro každé vykreslení celý malý projekt s editorem (`join-priority/preview.ts`). *(podezření)* |
+| 13-4 | nízký | A | Výběr materiálu přes „…“ si pamatuje cíl (typ, vrstvu) z doby otevření; smaže-li se cíl nebo vrátí Zpět během výběru, Použít skončí chybou příkazu (nic se nepoškodí) (`apps/web/src/session/material-pick.ts`). |
 
 ## Otvory, okna a dveře
 
