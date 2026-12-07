@@ -107,4 +107,70 @@ describe(`AI scénář: ${P} – tvar z 2D kresby, kolize s opravou`, () => {
     expect(ctx.walls).toHaveLength(2);
     expect(ctx.truncated?.walls).toBe(4);
   });
+
+  it(`${P} / varianta A a U1: stair.propose → create → skladba s podlahami „podle modelu“ → informace o stupních`, () => {
+    const c = start();
+    const [upper = ''] = c.ai.call<string[]>('storey.create', {
+      name: '2.NP',
+      elevation: 3100,
+      height: 3000,
+    });
+    c.ai.call('wall.rectangle', {
+      storeyId: c.storeyId,
+      typeId: c.typeId,
+      a: { x: 0, y: 0 },
+      b: { x: 4000, y: 6000 },
+    });
+    const slabType = (name: string) =>
+      must(c.ai.call<{ id: string; name: string }[]>('slabType.list').find((t) => t.name === name)).id;
+    const rect = { a: { x: -300, y: -300 }, b: { x: 4300, y: 6300 } };
+    c.ai.call('slab.create', {
+      storeyId: c.storeyId,
+      typeId: slabType('ŽB základová deska 300'),
+      rect,
+      topOffset: -150,
+    });
+    c.ai.call('slab.create', {
+      storeyId: c.storeyId,
+      typeId: slabType('Podlaha anhydrit 150'),
+      rect,
+      topOffset: 0,
+    });
+    c.ai.call('slab.create', { storeyId: upper, typeId: slabType('ŽB strop 250'), rect, topOffset: -120 });
+    c.ai.call('slab.create', {
+      storeyId: upper,
+      typeId: slabType('Podlaha dřevěná 120'),
+      rect,
+      topOffset: 0,
+    });
+    // „Navrhni schodiště do haly“: program navrhne tvary, AI vybere první bez nálezů a založí ho jeho voláním.
+    const space = [
+      { x: 0, y: 0 },
+      { x: 4000, y: 0 },
+      { x: 4000, y: 6000 },
+      { x: 0, y: 6000 },
+    ];
+    const prop = c.ai.call<{ variants: { ok: boolean; create: { command: string; args: object } }[] }>(
+      'stair.propose',
+      { storeyId: c.storeyId, space },
+    );
+    expect(prop.variants.length).toBeGreaterThanOrEqual(3);
+    const pick = must(prop.variants.find((v) => v.ok) ?? prop.variants[0]);
+    const [id = ''] = c.ai.call<string[]>(pick.create.command, pick.create.args);
+    // U1: ŽB deska s obkladem, nosná úroveň dole i nahoře podle skladeb podlah v modelu.
+    c.ai.call('stair.setAssembly', {
+      stairId: id,
+      from: 'zb-deska-obklad',
+      parts: [
+        {
+          part: 'body',
+          foot: { shape: 'horizontal', auto: true },
+          head: { shape: 'horizontal', auto: true },
+        },
+      ],
+    });
+    const list = must(c.ai.call<{ checks: Finding[] }[]>('stair.list', { stairId: id })[0]);
+    const info = must(list.checks.find((x) => x.key === 'floors'));
+    expect(info.text).toMatch(/^první stupeň nosné konstrukce vyšší o 110 mm, poslední nižší o 80 mm/);
+  });
 });

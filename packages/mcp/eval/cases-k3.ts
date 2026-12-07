@@ -95,4 +95,35 @@ export const K3_CASES: readonly EvalCase[] = [
       e.ok('schodiště existuje', getStair(p, id).risers > 0);
     },
   },
+  {
+    id: 'a-navrh-z-prostoru',
+    source: 'K3 stair.propose (varianta A „prostor“)',
+    prompt: 'Nevím, jaký tvar – navrhni schodiště do haly, ať se tam vejde a nevadí dveřím.',
+    sample: 'schodiste-ai-hala-l',
+    solve(p, e, { storeyId }) {
+      const space = [
+        { x: 0, y: 0 },
+        { x: 3600, y: 0 },
+        { x: 3600, y: 3600 },
+        { x: 0, y: 3600 },
+      ];
+      const r = p.call<{
+        variants: { ok: boolean; label: string; create: { args: Record<string, unknown> } }[];
+      }>('stair_propose', {
+        storeyId,
+        space,
+      });
+      e.ok('aspoň dvě varianty', r.variants.length >= 2);
+      const pick = r.variants.find((v) => v.ok) ?? r.variants[0];
+      p.call('ai_batch', { action: 'begin', label: 'Schodiště z návrhu' });
+      const id = created(p.call('stair_create', pick?.create.args ?? {}));
+      p.call('ai_batch', { action: 'commit' });
+      e.eq('n × h/b jako v návrhu', getStair(p, id).label, pick?.label);
+      e.eq(
+        'bez kolizí',
+        findings(p, id).filter((f) => f.key === 'clash' || f.key === 'door'),
+        [],
+      );
+    },
+  },
 ];
