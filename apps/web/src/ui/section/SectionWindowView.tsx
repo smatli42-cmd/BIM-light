@@ -15,6 +15,7 @@ import { CanvasOverlays } from '../Overlays.tsx';
 import { TempFrame } from '../TempFrame.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
+import { SectionLevelActions } from './SectionLevelActions.tsx';
 
 /** Tracker úchopu u kurzoru (jako tracker v půdorysu). */
 function TrackerBox({ t }: { t: SectionTracker }) {
@@ -84,6 +85,7 @@ export function SectionWindowView(p: { s: Session; index: number; sec: Section; 
             </option>
           ))}
         </select>
+        <SectionLevelActions s={s} sec={sec} suffix={suffix} />
         <span class="spacer" />
         <ScaleSelect value={sec.scale} onPick={(scale) => upd({ scale })} testid={`section-scale${suffix}`} />
       </div>
