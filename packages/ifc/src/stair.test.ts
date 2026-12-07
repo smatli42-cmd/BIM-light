@@ -103,4 +103,25 @@ describe('navrh-schodiste-ai-2-rozhodnuti C7: skladba v IFC', () => {
     expect(m.lines(WebIFC.IFCSTAIR)[0].ObjectType.value).toBe('Trámové (schodnicové)');
     m.close();
   });
+
+  it('navrh-schodiste-ai-2 K4: točité = CURVED_RUN_STAIR s ramenem CURVED, vřetenové = SPIRAL_STAIR, vřeteno IfcMember POST', () => {
+    const f = fixture();
+    f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const at = (x: number, shape: string) =>
+      f.run('stair.createPreset', { storeyId: f.storeyId, shape, origin: { x, y: 0 }, direction: 90 })[0];
+    const curved = at(0, 'curved');
+    const spiral = at(6000, 'spiral');
+    const m = open(exportIfc(f.model));
+    const types = new Map(m.lines(WebIFC.IFCSTAIR).map((s) => [s.GlobalId.value, s.PredefinedType.value]));
+    expect(types.get(curved)).toBe('CURVED_RUN_STAIR');
+    expect(types.get(spiral)).toBe('SPIRAL_STAIR');
+    const flights = m
+      .lines(WebIFC.IFCSTAIRFLIGHT)
+      .map((x) => x.PredefinedType.value)
+      .sort();
+    expect(flights).toEqual(['CURVED', 'SPIRAL']);
+    const posts = m.lines(WebIFC.IFCMEMBER).filter((x) => x.PredefinedType.value === 'POST');
+    expect(posts).toHaveLength(1);
+    m.close();
+  });
 });

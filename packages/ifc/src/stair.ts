@@ -39,6 +39,8 @@ export function stairPredefined(g: StairGeometry): string {
     const l = Math.hypot(d.x, d.y) || 1;
     return { x: -d.y / l, y: d.x / l };
   };
+  // Po oblouku (K4b): s vřetenem SPIRAL_STAIR, jinak CURVED_RUN_STAIR (IFC 4 IfcStairTypeEnum).
+  if (runs.some((r) => r.arc)) return isSpiral(g) ? 'SPIRAL_STAIR' : 'CURVED_RUN_STAIR';
   if (runs.some((r) => r.winders)) {
     const [a, b] = [first.dir, out(last)];
     const dot = a.x * b.x + a.y * b.y;
@@ -55,7 +57,16 @@ export function stairPredefined(g: StairGeometry): string {
   return 'USERDEFINED';
 }
 
-/** Díly schodiště podle klíče tělesa: rameno, schodnice ramene, podesta. */
+const isSpiral = (g: StairGeometry) =>
+  !!g.type.assembly?.parts.some((p) => p.kind === 'member' && p.at === 'center');
+
+/** IfcStairFlightTypeEnum ramene: SPIRAL (kolem vřetena), CURVED (po oblouku), WINDER, STRAIGHT. */
+function flightType(g: StairGeometry, run: StairGeometry['layout']['runs'][number] | undefined): string {
+  if (run?.arc) return isSpiral(g) ? 'SPIRAL' : 'CURVED';
+  return run?.winders ? 'WINDER' : 'STRAIGHT';
+}
+
+/** Díly schodiště podle klíče tělesa: rameno, schodnice ramene, vřeteno, podesta. */
 function groups(solids: readonly StairSolid[]): Map<string, StairSolid[]> {
   const out = new Map<string, StairSolid[]>();
   for (const s of solids) {
@@ -69,8 +80,8 @@ function groups(solids: readonly StairSolid[]): Map<string, StairSolid[]> {
             ? p[2] === 'footing'
               ? s.key
               : `support:${p[1]}`
-            : p[2] === 'stringer'
-              ? `run:${p[1]}:stringer:${p[3]}`
+            : p[2] === 'stringer' || p[2] === 'member'
+              ? `run:${p[1]}:${p[2]}:${p[3]}`
               : `run:${p[1]}`;
     out.set(key, [...(out.get(key) ?? []), s]);
   }
@@ -108,6 +119,7 @@ function writePart(
   else if (p[0] === 'footing' || p[2] === 'footing') e = c.w.add('IfcFooting', [...head, en('PAD_FOOTING')]);
   else if (p[0] === 'support') e = c.w.add('IfcMember', [...head, en('POST')]);
   else if (p[2] === 'stringer') e = c.w.add('IfcMember', [...head, en('STRINGER')]);
+  else if (p[2] === 'member') e = c.w.add('IfcMember', [...head, en('POST')]);
   else {
     const run = g.layout.runs[Number(p[1]) - 1];
     // Výška a šířka stupně ramene (ramena se po úpravě stopy nebo špendlíkem můžou lišit).
@@ -117,7 +129,7 @@ function writePart(
       run?.rise ?? g.steps.riser,
       run?.going || g.steps.tread,
     ];
-    e = c.w.add('IfcStairFlight', [...head, ...n, en(run?.winders ? 'WINDER' : 'STRAIGHT')]);
+    e = c.w.add('IfcStairFlight', [...head, ...n, en(flightType(g, run))]);
   }
   const matId = list[0]?.materialId ?? g.type.materialId;
   if (matId)
