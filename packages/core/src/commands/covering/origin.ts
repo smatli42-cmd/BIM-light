@@ -1,6 +1,7 @@
 // Posun počátku spárořezu (prvky stavby 9, základ 14): uloží se v místnosti jako posun vůči bodu
 // zarovnání typu (roh / střed / osa) pro podlahu, strop, nebo líc stěny (wallId + strana). Logicky,
 // ne souřadnicí – změna stěn a otvorů spárořez přepočítá a posun zůstane.
+import { regionsFor } from '../../covering/regions.ts';
 import { FACE_SIDES, faceKey, type FaceSide } from '../../covering/types.ts';
 import { roomTiling, tileOriginKey } from '../../covering/tiles.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -29,6 +30,7 @@ export const coveringSetOrigin = defineCommand<{
   place: 'floor' | 'ceiling' | 'wall';
   wallId?: Id;
   side?: FaceSide;
+  region?: string;
   offset?: { x: number; y: number } | null;
   at?: { x: number; y: number };
 }>({
@@ -38,7 +40,7 @@ export const coveringSetOrigin = defineCommand<{
     'Posune počátek spárořezu obkladu / dlažby vůči bodu zarovnání typu (od rohu = levý dolní roh plochy, ' +
     'na střed / na osu = střed plochy). offset = {x, y} v mm v rovině plochy (podlaha: x, y půdorysu; ' +
     'stěna: x po líci, y nahoru), null = bez posunu. Plochu určí place (floor / ceiling / wall) a u stěny ' +
-    'wallId + side. Místo offset jde zadat at = bod v rovině plochy, kam má počátek přijít (např. osa okna ' +
+    'wallId + side, u plochy přes zóny navíc region (id plochy, vlastní počátek). Místo offset jde zadat at = bod v rovině plochy, kam má počátek přijít (např. osa okna ' +
     'nebo hrana soklu z dotazu covering.originPoints); posun se dopočítá. Řezy se hned přepočítají ' +
     '(dotaz covering.tiles).',
   group: 'Povrchy',
@@ -48,6 +50,7 @@ export const coveringSetOrigin = defineCommand<{
       place: S.enumOf(['floor', 'ceiling', 'wall'], 'podlaha, strop, líc stěny'),
       wallId: S.id,
       side: S.enumOf(FACE_SIDES, 'strana stěny (ref / opp / start / end)'),
+      region: { type: 'string', description: 'id plochy přes zóny na líci (covering.faceZones › regions)' },
       offset: { oneOf: [S.point, { type: 'null' }], description: 'posun (mm); null = zrušit' },
       at: { ...S.point, description: 'bod v rovině plochy (mm), kam přijde počátek – místo offset' },
     },
@@ -58,9 +61,12 @@ export const coveringSetOrigin = defineCommand<{
     if (p.place === 'wall') {
       if (!p.wallId || !p.side) fail('invalid-params', 'U stěny chybí wallId a side');
       if (model.elements[p.wallId]?.category !== 'wall') fail('not-found', `Stěna ${p.wallId} neexistuje`);
-    } else if (p.wallId) fail('invalid-params', 'wallId jde zadat jen u place = wall');
+      if (p.region && !regionsFor(room, p.wallId, p.side).some((r) => r.id === p.region))
+        fail('not-found', `Plocha ${p.region} na stěně neexistuje`);
+    } else if (p.wallId || p.region) fail('invalid-params', 'wallId a region jde zadat jen u place = wall');
     if ((p.offset === undefined) === (p.at === undefined)) fail('invalid-params', 'Zadej offset, nebo at');
-    let key = p.place === 'wall' ? faceKey(p.wallId as Id, p.side as FaceSide) : p.place;
+    const face = p.place === 'wall' ? faceKey(p.wallId as Id, p.side as FaceSide) : p.place;
+    let key = p.region ? `${face}#${p.region}` : face;
     let offset = p.offset ?? null;
     if (p.at) [key, offset] = offsetFor(model, room, p.place, key, p.at);
     const c = room.coverings ?? {};

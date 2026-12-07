@@ -1,17 +1,22 @@
 // Použití typu úpravy povrchu v místnostech (prvky stavby 9): kolik místností typ používá (zóny, přepisy
-// stěn, podlaha, strop) a náhrada typu v přiřazení – pro smazání s náhradou (jako materiál, Revit Purge).
+// stěn, plochy přes zóny, podlaha, strop) a náhrada typu v přiřazení – pro smazání s náhradou (jako materiál, Revit Purge).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import type { CoveringPlace, CoveringZone, RoomCoverings } from './types.ts';
 
 const zonesUse = (zs: readonly CoveringZone[] | undefined, id: Id) => !!zs?.some((z) => z.typeId === id);
+const regionsUse = (c: RoomCoverings, id: Id) =>
+  Object.values(c.wallRegions ?? {}).some((rs) => rs.some((r) => r.typeId === id));
+const wallUse = (c: RoomCoverings, id: Id) =>
+  zonesUse(c.wallZones, id) ||
+  Object.values(c.wallOverrides ?? {}).some((zs) => zonesUse(zs, id)) ||
+  regionsUse(c, id);
 
 /** Používá místnost typ úpravy? */
 export function roomUsesCoveringType(c: RoomCoverings | undefined, id: Id): boolean {
   if (!c) return false;
-  if (c.floor === id || c.ceiling === id || zonesUse(c.wallZones, id)) return true;
-  return Object.values(c.wallOverrides ?? {}).some((zs) => zonesUse(zs, id));
+  return c.floor === id || c.ceiling === id || wallUse(c, id);
 }
 
 /** Počet místností, které typ úpravy používají. */
@@ -22,7 +27,8 @@ export const coveringTypeUsage = (m: Model, id: Id): number =>
 export function replaceCoveringType(r: Room, id: Id, by: Id | null): Room {
   const c = r.coverings;
   if (!c || !roomUsesCoveringType(c, id)) return r;
-  const zones = (zs: readonly CoveringZone[]) => zs.map((z) => (z.typeId === id ? { ...z, typeId: by } : z));
+  const zones = <T extends { typeId: Id | null }>(zs: readonly T[]) =>
+    zs.map((z) => (z.typeId === id ? { ...z, typeId: by } : z));
   return {
     ...r,
     coverings: {
@@ -30,6 +36,9 @@ export function replaceCoveringType(r: Room, id: Id, by: Id | null): Room {
       ...(c.wallZones && { wallZones: zones(c.wallZones) }),
       ...(c.wallOverrides && {
         wallOverrides: Object.fromEntries(Object.entries(c.wallOverrides).map(([k, v]) => [k, zones(v)])),
+      }),
+      ...(c.wallRegions && {
+        wallRegions: Object.fromEntries(Object.entries(c.wallRegions).map(([k, v]) => [k, zones(v)])),
       }),
       ...(c.floor === id && { floor: by }),
       ...(c.ceiling === id && { ceiling: by }),
@@ -45,8 +54,7 @@ export function coveringTypePlaces(m: Model, id: Id): Set<CoveringPlace> {
     if (!c) continue;
     if (c.floor === id) out.add('floor');
     if (c.ceiling === id) out.add('ceiling');
-    if (zonesUse(c.wallZones, id) || Object.values(c.wallOverrides ?? {}).some((zs) => zonesUse(zs, id)))
-      out.add('wall');
+    if (wallUse(c, id)) out.add('wall');
   }
   return out;
 }

@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { roomSurfaces } from './surfaces.ts';
+import { regionOriginKey } from './regions.ts';
 import { jambOrigin, wrapOrigins } from './tile-links.ts';
 import { alignAnchor, tileLayout, type TileLayout } from './tiling.ts';
 import type { CoveringType, TileFormat } from './types.ts';
@@ -14,7 +15,7 @@ export interface SurfaceTiling {
   readonly surface: CoveringSurface;
   readonly type: CoveringType;
   readonly tile: TileFormat;
-  /** Klíč posunu počátku v místnosti (`floor`, `ceiling`, `wallId:strana`); ostění nemá vlastní. */
+  /** Klíč posunu počátku v místnosti (`floor`, `ceiling`, `wallId:strana`, `wallId:strana#plocha`); ostění nemá vlastní. */
   readonly originKey: string | null;
   /** Uložený posun vůči bodu zarovnání (mm, u, v). */
   readonly offset: Vec2;
@@ -27,7 +28,8 @@ const cache = new WeakMap<Model, Map<string, SurfaceTiling[]>>();
 /** Klíč posunu počátku spárořezu plochy (základ 14). */
 export function tileOriginKey(s: CoveringSurface): string | null {
   if (s.place === 'floor' || s.place === 'ceiling') return s.place;
-  if (s.place === 'wall' && s.wallId && s.side) return `${s.wallId}:${s.side}`;
+  if (s.place === 'wall' && s.wallId && s.side)
+    return s.region ? regionOriginKey(s.wallId, s.side, s.region) : `${s.wallId}:${s.side}`;
   return null;
 }
 
@@ -64,7 +66,8 @@ function items(model: Model, room: Room): Item[] {
 /** Stěny s konečným počátkem: vlastní, nebo navázaný přes roh (klíč a posun hlavní stěny – táhne se jím). */
 function wallFaces(room: Room, list: readonly Item[]): Map<string, Item & { origin: Vec2; pinned: boolean }> {
   const walls = list
-    .filter((i) => i.surface.place === 'wall')
+    // Plocha přes zóny má vlastní počátek (nenavazuje přes roh).
+    .filter((i) => i.surface.place === 'wall' && !i.surface.region)
     .map((i) => {
       const a = alignAnchor(i.surface.polygons, i.tile);
       return { ...i, typeId: i.type.id, origin: { x: a.x + i.offset.x, y: a.y + i.offset.y } };

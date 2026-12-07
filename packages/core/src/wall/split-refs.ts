@@ -163,11 +163,17 @@ function coverings(room: Room, s: SplitParts): Room {
     );
   };
   const wallOverrides = split(c.wallOverrides);
+  const wallRegions = split(c.wallRegions);
   const tileOrigins = split(c.tileOrigins);
-  if (!wallOverrides && !tileOrigins) return room;
+  if (!wallOverrides && !wallRegions && !tileOrigins) return room;
   return {
     ...room,
-    coverings: { ...c, ...(wallOverrides && { wallOverrides }), ...(tileOrigins && { tileOrigins }) },
+    coverings: {
+      ...c,
+      ...(wallOverrides && { wallOverrides }),
+      ...(wallRegions && { wallRegions }),
+      ...(tileOrigins && { tileOrigins }),
+    },
   };
 }
 

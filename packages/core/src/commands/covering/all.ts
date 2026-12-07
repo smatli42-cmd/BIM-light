@@ -2,6 +2,7 @@
 import { coveringAssign, coveringSetZones } from './assign.ts';
 import { coveringSetOrigin, coveringSetTileWrap } from './origin.ts';
 import { coveringClearOverrides, coveringRemoveZone, coveringSetZone, coveringSplitZone } from './zone.ts';
+import { coveringAddRegion, coveringRemoveRegion, coveringUpdateRegion } from './region.ts';
 import { styleSetTileJoints } from './style.ts';
 import { coveringTypeCreate, coveringTypeDuplicate, coveringTypeUpdate } from './type.ts';
 import { coveringTypeDelete } from './type-delete.ts';
@@ -19,6 +20,9 @@ export const COVERING_COMMANDS = [
   coveringSplitZone,
   coveringRemoveZone,
   coveringClearOverrides,
+  coveringAddRegion,
+  coveringUpdateRegion,
+  coveringRemoveRegion,
   coveringSetOrigin,
   coveringSetTileWrap,
   styleSetTileJoints,

@@ -126,6 +126,33 @@ export interface CoveringZone {
   readonly top: number | null;
 }
 
+/**
+ * Svislá hrana plochy na líci: vzdálenost od začátku, nebo od konce líce (mm). Plocha v koutě u konce
+ * stěny tak zůstane v koutě i po prodloužení stěny (navázání na hranu líce, základ 14).
+ */
+export interface RegionEdge {
+  readonly from: 'start' | 'end';
+  readonly d: number;
+}
+
+/**
+ * Plocha na líci stěny (Revit Split Face + Paint): obdélník s vlastním typem úpravy a vlastním počátkem
+ * spárořezu, leží přes výškové zóny líce (např. kout sprchy do stropu, čtverec uprostřed stěny). Pozdější
+ * plocha v seznamu leží nad dřívější.
+ */
+export interface CoveringRegion {
+  /** Id plochy v rámci líce (`p1`, `p2`…). */
+  readonly id: string;
+  readonly typeId: Id | null;
+  /** Úsek líce, ke kterému plocha patří (líc přerušený jinou stěnou má víc úseků); výchozí 0. */
+  readonly run?: number;
+  readonly u0: RegionEdge;
+  readonly u1: RegionEdge;
+  /** Spodní a horní hrana nad čistou podlahou (mm); v1 null = ke stropu. */
+  readonly v0: number;
+  readonly v1: number | null;
+}
+
 /** Strana stěny, na kterou se v místnosti díváme: líc (ref / opp), nebo čelo volného konce. */
 export const FACE_SIDES = ['ref', 'opp', 'start', 'end'] as const;
 export type FaceSide = (typeof FACE_SIDES)[number];
@@ -136,11 +163,13 @@ export interface RoomCoverings {
   readonly wallZones?: readonly CoveringZone[];
   /** Přepis pro jednu stěnu a stranu; klíč `wallId:strana`. */
   readonly wallOverrides?: Readonly<Record<string, readonly CoveringZone[]>>;
+  /** Plochy na líci stěny přes zóny (svislé dělení, obdélník); klíč `wallId:strana`. */
+  readonly wallRegions?: Readonly<Record<string, readonly CoveringRegion[]>>;
   readonly floor?: Id | null;
   readonly ceiling?: Id | null;
   /**
    * Posun počátku spárořezu vůči bodu zarovnání (mm v rovině plochy u, v); klíč `floor`, `ceiling`,
-   * nebo `wallId:strana` (základ 14 – logicky, ne souřadnicí).
+   * `wallId:strana`, nebo `wallId:strana#idPlochy` (základ 14 – logicky, ne souřadnicí).
    */
   readonly tileOrigins?: Readonly<Record<string, { readonly x: number; readonly y: number }>>;
   /**

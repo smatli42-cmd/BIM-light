@@ -6,7 +6,12 @@ import type { Room } from '../room/types.ts';
 import { checkHeight, checkPlaced, checkTop, checkVariant, req } from './check-elements.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
-function checkZones(r: Report, o: Owner, field: string, zones: readonly CoveringZone[] | undefined): void {
+function checkZones(
+  r: Report,
+  o: Owner,
+  field: string,
+  zones: readonly Pick<CoveringZone, 'typeId'>[] | undefined,
+): void {
   zones?.forEach((z, i) => r.ref(o, `${field}[${i}].typeId`, 'coveringTypes', z.typeId));
 }
 
@@ -19,6 +24,8 @@ function checkRoom(r: Report, o: Owner, room: Room): void {
   checkZones(r, o, 'coverings.wallZones', c.wallZones);
   for (const [face, zones] of Object.entries(c.wallOverrides ?? {}))
     checkZones(r, o, `coverings.wallOverrides.${face}`, zones);
+  for (const [face, regions] of Object.entries(c.wallRegions ?? {}))
+    checkZones(r, o, `coverings.wallRegions.${face}`, regions);
   r.ref(o, 'coverings.floor', 'coveringTypes', c.floor);
   r.ref(o, 'coverings.ceiling', 'coveringTypes', c.ceiling);
 }

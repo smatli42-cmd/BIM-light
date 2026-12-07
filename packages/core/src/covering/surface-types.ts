@@ -32,6 +32,8 @@ export interface CoveringSurface {
   readonly faceLength?: number;
   /** Index výškové zóny (stěny a ostění). */
   readonly zone?: number;
+  /** Id plochy líce (`CoveringRegion`), když plocha není zóna, ale plocha přes zóny. */
+  readonly region?: string;
   readonly openingId?: Id;
   readonly jambPart?: JambPart;
   /** U ostění: rozsah otvoru v rovině líce stěny (u, v) a hloubka ostění – navázání spárořezu na stěnu. */
