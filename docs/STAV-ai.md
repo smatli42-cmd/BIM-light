@@ -5,6 +5,12 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### K2 nástroje skladby (2026-12-07)
+
+- Sada mostu +4 nástroje (23): `stairAssembly.library`, `stair.parts`, `stair.setAssembly`, `stair.setPart`
+  (příklady v registru, `dryRun`); pokyny AI doplněné o skladbu. Zkušební zadání +3 (`eval/cases-k2.ts`): Z3 dva
+  středové pásy, Z1 s obkladem upraveným zvlášť, zakončení desky – `npm run eval:ai` 15 / 15.
+
 ### K0 most k AI (2026-12-07) – scény `?ukazka=schodiste-ai-hala`, `schodiste-ai-hala-l`
 
 - **Balíček `packages/mcp`** – MCP server (oficiální SDK `@modelcontextprotocol/sdk`, stdio): otevře soubor

@@ -5,6 +5,26 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K2 skladba a díly, zakončení, zkouška Z3 (2026-12-07) – scény `?ukazka=schodiste-skladby`, `schodiste-z3`
+
+- **Skladba = seznam dílů typu** (`StairType.assembly`, `stair/parts/`): těleso pod stupni `body` (tloušťka kolmo
+  od kořenů stupňů, spodek rovný / zubatý – lomenice / vodorovný), schodnice `stringer` (boční po stranách nebo pásy
+  pod stupni – počet, odsazení od okrajů, tloušťka × výška, rovná / zubová), stupnice `tread` (tloušťka, přesah vpřed
+  a do stran) a podstupnice `riser`. Každý díl má svůj materiál a upravuje se sám; stupnice a podstupnice na tělese
+  jsou obklad (těleso se zmenší, hrany zůstanou na kostře). Na podestách deska, pochozí vrstva, rám.
+- **Knihovna čtyř skladeb (C7):** ŽB deska, ŽB deska s obkladem, dvě bočnice se stupnicemi, dva středové pásy se
+  stupnicemi (Z3). Bez skladby platí dosavadní konstrukce typu beze změny; pole konstrukce se ze skladby odvozují.
+- **Zakončení dole a nahoře (C6)** u nosných dílů: na nosnou desku (dosedací plocha), do líce, ozub; nosná úroveň
+  = podlaha − skladba podlahy (nosná na nosnou); bez tělesových operací (U5).
+- **Kresba:** 3D, řez (po materiálech; hrubá = jeden obrys) a půdorys (boční schodnice plně, pásy pod stupni skrytě
+  – střední osou, jemná oba líce; přesah stupnic do stran), IFC (pásy = IfcMember STRINGER).
+- **Příkazy a dotazy:** `stair.setAssembly`, `stair.setPart` (sdílený typ se zkopíruje), `stairType.setAssembly`,
+  `stairType.setPart`; `stair.parts` (díly, počty, objemy, délky pásů), `stairAssembly.library`. Info box › Typ ›
+  **Skladba** (pole dílů z popisu parametrů). Most k AI: 4 nové nástroje (23 celkem), 3 zkušební zadání.
+- Ukázkový dům: schodiště ŽB deska s dřevěným obkladem, dole na nosnou desku pod podlahou 100.
+- Testy: `stair/parts/parts.test.ts`, `ifc/stair.test.ts` (Z3), scénář `ai/scenario-stair-k2.test.ts`, eval
+  `mcp/eval/cases-k2.ts`, e2e `schodiste-k2`. Rozhodl Code 94–105.
+
 ### K1c zabíhavé stupně v novém modelu, značka, fronta (2026-12-07) – scény `?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`
 
 - **Zabíhavá zóna ze dvou obecných okrajů** (`walk-edges.ts`, `winders.ts`): výstupní čára od vnějšího okraje podle
@@ -233,6 +253,9 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 
 ## Otevřené
 
+- **Po K2:** díly po zabíhavých stupních (K4), díly `member` / `frame` / `free`, výjimky dílů u jednotlivých stupňů
+  (K3), převod čtyř konstrukcí na skladby migrací; rozměry Z3 od uživatele; tloušťka dosavadního monolitu (fronta
+  K2-1).
 - **Po K1c:** souběh dvou schodišť nad sebou v půdorysu (plná čára vyhrává); výstupní čára „plná i nad řezem“
   (norma) × pravidlo projektu `LINE_USE.above` – k rozhodnutí uživatele; ruční posun značky zlomu a popisu (E11),
   rovina řezu 2/3 výšky (E12); popis v řezu; `flush` ověřit v řezu a 3D; výjimka obrysu stupně (K3); nálezy

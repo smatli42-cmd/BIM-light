@@ -204,3 +204,35 @@ Další rozhodnutí S1:
     (±5 mm) a rameno vede od podlahy; kreslí se polovina na straně ramene.
 93. Číslování průběžně (výchozí, ČSN): schodiště navazuje, když spodní končí ve výšce nástupu (±1 mm), je ve stejné
     budově a půdorysy se překrývají; volba stylu „každé od 1“. Souběh čar dvou schodišť nad sebou zůstává otevřený.
+94. (K2) **Skladba = seznam dílů v typu** (`StairType.assembly`, návrh 2.6 „skladba = typ“, základ 21). Bez skladby
+    (chybí / `null`) platí dosavadní konstrukce `structure` beze změny kresby; převod čtyř konstrukcí na skladby
+    migrací se odkládá (změnil by kresbu dnešních projektů). Pole je volitelné – `SCHEMA_VERSION` beze změny.
+95. Pole konstrukce typu (`structure`, `slabThickness`, `materialId`, `treads`, `stringers`, `landing`) se ze skladby
+    odvozují (`stair/parts/sync.ts`) – kontrola konzolového, kotvení zábradlí z boku, IFC, otvor ve stropě
+    a zabíhavá ramena je čtou dál. Název typu „Skladba h/b“, dokud ho uživatel nepřejmenuje.
+96. Stavebnice v K2: díly `body`, `stringer`, `tread`, `riser` (C7, body 5–6 uživatele). `member`, `frame`, `free`
+    přijdou s potřebou; podpory a patky zůstávají `supports` / `startFooting`, rám podesty = `stringer` s `landings`.
+97. `stair.setAssembly` / `stair.setPart` u schodiště se sdíleným typem typ nejdřív zkopírují (další značka) – AI
+    tak nezmění jiná schodiště; `stairType.setAssembly` / `setPart` mění celý typ (info box, jako Revit).
+98. Tloušťka tělesa (`body`) se měří kolmo od kořenů stupňů (Revit *Structural depth*). Dosavadní monolit ji měří
+    od čáry hran, v kořeni stupně tak zbývá t − h · cos α (~5 mm) – fronta K2-1; kresbu starých typů K2 nemění.
+99. **Obklad:** stupnice na tělese ho sníží o svou tloušťku, podstupnice posune dozadu o svou; hotové hrany zůstávají
+    na kostře. Stupnice sahá pod vyšší podstupnici, podstupnice stojí na nižší stupnici (první na podlaze) a vede
+    ke spodnímu líci vyšší stupnice, poslední k úrovni výstupu ramene (pod pochozí vrstvu podesty).
+100. **Zakončení (C6):** `horizontal` (uložení na nosnou desku) / `vertical` (do líce) / `notch` (ozub) + `depth`
+     (skladba podlahy – nosná na nosnou) + `length`. Dole se nosný díl vždy ořízne nosnou úrovní a dostane
+     dosedací plochu / nos; nahoře jen doplněk (dosedací plocha v tloušťce podlahy, nos pod nosnou úrovní). Ozub
+     se do desky jen zakreslí (U5). Platí na začátku prvního ramene a na konci posledního, když končí v podlaží
+     nad; spoj s podestou dělá deska / rám podesty.
+101. Výchozí zakončení dole „na nosnou desku“ s délkou 0 (jen ořez) a nahoře „do líce“ – stejný tvar jako dosavadní
+     monolit. Skladba „dva středové pásy“ má dole i nahoře dosedací plochu 150.
+102. Rozměry Z3 uživatel nedodal – Code zvolil rovné, šířka 1000, H 3000, pásy P15 × 200 odsazené 150, dřevěné
+     stupnice 40 s přesahem 20 do stran, podlaha 100. Po dodání se upraví scéna `schodiste-z3` a zadání
+     `z3-stredove-pasy`.
+103. **Podrobnost:** hrubá – řez jedním obrysem se šrafou nosného materiálu, půdorys bez dílů; střední – řez po
+     materiálech, pásy pod stupni osou skrytou čarou; jemná – oba líce pásů. Boční schodnice a přesah stupnic do
+     stran od střední. 3D vždy všechny díly.
+104. Zabíhavé rameno se skladbou kreslí dosavadní generátor z odvozených polí (s tělesem jen deska bez obkladu) –
+     díly po zabíhavých stupních přijdou s K4 (oblouky).
+105. Díl jen na některých ramenech (`flights`) jde zatím jen příkazem (AI, konzole); info box ukazuje pole bez
+     seznamů. Pole formuláře dílů se tvoří z popisu parametrů (`STAIR_PART_FIELDS`, základ 15).

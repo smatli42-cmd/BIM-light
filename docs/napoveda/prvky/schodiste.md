@@ -76,6 +76,40 @@ přidáš v *Editoru typů › Schodiště › Nový typ z knihovny*. Do IFC jde
 (IfcStairFlight), podestami (IfcSlab LANDING) a schodnicemi (IfcMember STRINGER). Ukázka:
 [konstrukce schodiště](ukazka:schodiste-konstrukce).
 
+## Skladba a díly (monolit, obklad, schodnice, pásy)
+
+**Co to je.** Skladba je seznam **dílů** typu schodiště: *těleso pod stupni* (ŽB deska se stupni), *schodnice*
+(boční, nebo pásy pod stupni), *stupnice* a *podstupnice*. Každý díl má vlastní materiál a rozměry a upravuje
+se sám – na železobetonové desce může ležet dřevěný obklad a změna obkladu desku nezmění (deska se o tloušťku
+stupnice sníží a o podstupnici ustoupí, hotové hrany stupňů zůstávají). Díly se kreslí ve 3D, v řezu, v půdorysu
+a jdou do IFC.
+
+**Jak na to.** Vyber schodiště › záložka *Typ* › sekce **Skladba** › *Skladba z knihovny*:
+
+- **ŽB deska** – tloušťka (kolmo od kořenů stupňů), spodek *rovný* (se sklonem), *zubatý* (lomenice) nebo
+  *vodorovný* (plné stupně);
+- **ŽB deska s obkladem** – deska a dřevěná stupnice s přesahem a podstupnice, každá zvlášť;
+- **Dvě bočnice se stupnicemi** – stupnice mezi bočnicemi, bez podstupnic;
+- **Dva středové pásy se stupnicemi** – ocelové pásy pod stupni (počet, odsazení od okrajů, tloušťka × výška,
+  rovná / zubová horní hrana), dřevěné stupnice, které mohou přesahovat do stran.
+
+Pod výběrem je sekce každého dílu (pole se tvoří z popisu příkazu), *Odebrat díl* a *Přidat díl…*. Skladba mění
+**celý typ**; když ji přes AI měníš u jednoho schodiště, jehož typ sdílí i jiná, typ se nejdřív zkopíruje.
+*Bez skladby* vrátí dosavadní konstrukci typu (sekce *Konstrukce*, *Nášlapy*, *Schodnice*).
+
+**Zakončení dole a nahoře** (nosné díly – těleso a schodnice): *uložení na nosnou desku* (vodorovná dosedací
+plocha dané délky), *do líce* (svislý řez – díl visí na nosníku či stěně) nebo *ozub* (nos pod nosnou úrovní,
+leží na ozubu desky). *Nosná úroveň pod podlahou* = tloušťka skladby podlahy – díl dosedá na nosnou desku, ne
+na hotovou podlahu. Tvar konce se jen zakreslí; jak se díl prolne s deskou (tělesové operace), se řeší zvlášť.
+
+**Podrobnost.** Hrubá: v řezu jeden obrys se šrafou nosného materiálu, v půdorysu bez schodnic. Střední: díly
+po materiálech, pásy pod stupni osou skrytou čarou. Jemná: oba líce pásů. Boční schodnice a přesah stupnic do
+stran jsou vidět vždy od střední.
+
+**Typický postup.** Nakresli schodiště → *Typ › Skladba* (nebo AI: „dva ocelové pásy pod stupni a dubové
+stupnice“) → uprav díly (odsazení pásů, tloušťku stupnic) → nastav zakončení podle skladby podlahy → zkontroluj
+řez. Ukázky: [čtyři skladby](ukazka:schodiste-skladby), [zkouška Z3 – dva ocelové pásy](ukazka:schodiste-z3).
+
 ## Sloupek pod podestou a patky (ocelové schodiště)
 
 Venkovní ocelové schodiště často nese podestu **sloupek** a nástup stojí na **betonové patce**. Obojí je díl
