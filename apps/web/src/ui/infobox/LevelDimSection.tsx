@@ -1,14 +1,7 @@
 // Vybraná výšková kóta v řezu (ČSN 01 3420; vzor uživatele 2026-11-30 – šipka s odkazovou čarou): hodnota
 // z modelu, na co ukazuje, tvar značky (praporek / šipka), strana ramene šipky, absolutní, pod hranou, zámek.
 // Rozděleno z LevelDimInfo.tsx (základ 33). Mění jen příkazy levelDim.update.
-import {
-  absoluteText,
-  elevationText,
-  levelDimSymbol,
-  openingName,
-  type LevelDimension,
-  type LevelMarker,
-} from '@bim-light/core';
+import { levelDimSymbol, openingName, type LevelDimension, type LevelMarker } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 
@@ -59,6 +52,8 @@ export function refLabel(s: Session, ref: LevelDimension['ref']): string {
     return `${ref.boundary === 0 ? 'horní líc' : `hranice vrstev ${ref.boundary}`} – ${el?.category === 'roof' ? 'střecha' : 'deska'}`;
   }
   if (ref.kind === 'terrain') return 'terén (zadaná výška)';
+  if (ref.kind === 'terrainMark')
+    return `${ref.which === 'ut' ? 'upravený' : 'rostlý'} terén – kóta terénu z půdorysu`;
   if (ref.kind === 'storey') return `úroveň podlaží ${s.model.storeys[ref.storeyId]?.name ?? '?'}`;
   if (ref.kind === 'draft') return `bod ${ref.vertex + 1} – 2D kresba`;
   if (ref.kind === 'opening')
@@ -72,7 +67,7 @@ export function SectionLevelDim({ s, d }: { s: Session; d: LevelDimension }) {
   const upd = (patch: Record<string, unknown>) => s.run('levelDim.update', { levelDimId: d.id, ...patch });
   const sec = s.model.sections[d.sectionId];
   const sym = sec ? levelDimSymbol(s.model, sec, d) : null;
-  const text = !sym ? '–' : d.absolute ? absoluteText(s.model, sym.z) : elevationText(sym.z);
+  const text = sym?.text ?? '–';
   const arrow = d.marker === 'arrow';
   return (
     <Section title="Výšková kóta" info="Hodnota se počítá z modelu – po změně výšky prvku se přepočítá.">

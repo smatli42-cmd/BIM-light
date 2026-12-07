@@ -21,7 +21,12 @@ export type LevelRef =
    */
   | { readonly kind: 'layer'; readonly elementId: Id; readonly boundary: number }
   /** Bod 2D kresby řezu (úchyt vertex podle draft.list): výška = jeho z (připomínka uživatele 2026-12-01). */
-  | { readonly kind: 'draft'; readonly draftId: Id; readonly vertex: number };
+  | { readonly kind: 'draft'; readonly draftId: Id; readonly vertex: number }
+  /**
+   * Kóta terénu z půdorysu (kroužek RT / UT u nároží, `planLevelDimId`): výška `which` = rostlý / upravený
+   * terén; praporek stojí u rohu stěny (`at` = posun od něj na výkrese), level-dim/terrain-section.ts.
+   */
+  | { readonly kind: 'terrainMark'; readonly planLevelDimId: Id; readonly which: 'rt' | 'ut' };
 
 /**
  * Tvar značky výškové kóty v řezu: praporek (ČSN 01 3420, výchozí), nebo otevřená šipka se svislou odkazovou

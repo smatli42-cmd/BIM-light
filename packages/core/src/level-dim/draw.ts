@@ -13,6 +13,14 @@ import { openingDimOptions } from '../dimension/opening-text.ts';
 import { ARROW_RISE, type LevelDimension } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { terrainMarkText } from './terrain-section.ts';
+
+/** Text výškové kóty v řezu: „+2,750“, absolutně „250,850 m n. m.“, kóta terénu „UT=-0,150“ (popisky stylu). */
+export function levelDimText(model: Model, s: Section, d: LevelDimension, z: number): string {
+  if (d.ref.kind === 'terrainMark')
+    return terrainMarkText(model, styleOfView(model.display, s), d.ref.which, z, d.absolute);
+  return d.absolute ? absoluteText(model, z) : elevationText(z);
+}
 
 /** Výšková kóta jako značka (bod, text, výplň); null = odkaz už neplatí. */
 export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
@@ -20,9 +28,9 @@ export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
   const z = x === null ? null : levelZ(model, d.ref, { s, u: x });
   if (z === null || x === null) return null;
   // ČSN 01 3420 (rozhodnutí uživatele): relativní prázdná, absolutní a terén plné.
-  const filled =
-    d.absolute || d.ref.kind === 'terrain' || styleOfView(model.display, s).levelMarkFilled === true;
-  const text = d.absolute ? absoluteText(model, z) : elevationText(z);
+  const terrain = d.ref.kind === 'terrain' || d.ref.kind === 'terrainMark';
+  const filled = d.absolute || terrain || styleOfView(model.display, s).levelMarkFilled === true;
+  const text = levelDimText(model, s, d, z);
   const arrow =
     d.marker === 'arrow' ? { marker: d.marker, side: d.side ?? 'right', rise: d.rise ?? ARROW_RISE } : {};
   return { x, z, text, below: d.below, filled, ...arrow };

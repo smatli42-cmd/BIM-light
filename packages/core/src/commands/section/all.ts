@@ -6,6 +6,7 @@ import { sectionPresetCreate, sectionPresetDelete, sectionPresetUpdate } from '.
 import { levelDimCreate, levelDimDelete, levelDimMove, levelDimUpdate } from '../level-dim/level-dim.ts';
 import { styleSetLevelMarkFill } from '../level-dim/style.ts';
 import { levelDimOpenings } from '../level-dim/openings.ts';
+import { levelDimTerrain } from '../level-dim/terrain.ts';
 import { styleSetTerrainLabels } from '../level-dim/terrain-style.ts';
 import { sectionDimCreate, sectionDimUpdate } from '../section-dim/section-dim.ts';
 import { COMPOSITION_TAG_COMMANDS } from '../composition-tag/composition-tag.ts';
@@ -27,6 +28,7 @@ export const SECTION_COMMANDS = [
   levelDimDelete,
   styleSetLevelMarkFill,
   levelDimOpenings,
+  levelDimTerrain,
   planLevelDimCreate,
   planLevelDimMove,
   planLevelDimUpdate,

@@ -10,6 +10,8 @@ import { levelZ } from './value.ts';
 import { sectionOpenings } from './opening.ts';
 import { layerTargets, targetZ } from './targets-layers.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
+import type { Section } from '../section/types.ts';
+import { sectionTerrainMarks } from './terrain-section.ts';
 
 export interface LevelTarget {
   readonly ref: LevelRef;
@@ -33,6 +35,17 @@ function draftTargets(model: Model, sectionId: Id): LevelTarget[] {
         u1: p.x,
       })),
     );
+}
+
+/** Kóty terénu z půdorysu (RT / UT u nároží) v místě rohu na výkrese – přednost jako u otvorů. */
+function terrainTargets(model: Model, s: Section): LevelTarget[] {
+  return sectionTerrainMarks(model, s).flatMap(({ id, u }) =>
+    (['ut', 'rt'] as const).flatMap((which) => {
+      const ref: LevelRef = { kind: 'terrainMark', planLevelDimId: id, which };
+      const z = levelZ(model, ref);
+      return z === null ? [] : [{ ref, z, u0: u, u1: u }];
+    }),
+  );
 }
 
 export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
@@ -66,7 +79,14 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   );
   // Hranice vrstev skladby desek a řezaných střech (detail skladby).
   const layers = layerTargets(model, s, c.cut);
-  return [...draftTargets(model, sectionId), ...openings, ...edges, ...layers, ...storeys];
+  return [
+    ...draftTargets(model, sectionId),
+    ...terrainTargets(model, s),
+    ...openings,
+    ...edges,
+    ...layers,
+    ...storeys,
+  ];
 }
 
 /** Nejbližší cíl k bodu výkresu (u, z) do tolerance; hrana prvku má přednost před úrovní podlaží. */
@@ -81,7 +101,8 @@ export function levelTargetAt(
   for (const t of targets) {
     if (u < t.u0 - tol || u > t.u1 + tol) continue;
     const k = t.ref.kind;
-    const bonus = k === 'draft' ? 3e-3 : k === 'opening' ? 2e-3 : k === 'storey' ? 0 : 1e-3;
+    const bonus =
+      k === 'draft' ? 3e-3 : k === 'opening' || k === 'terrainMark' ? 2e-3 : k === 'storey' ? 0 : 1e-3;
     const d = Math.abs(targetZ(t, u) - z) - bonus;
     if (d <= bestD) {
       best = t;

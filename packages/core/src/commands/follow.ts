@@ -12,6 +12,7 @@ import { followRoofFrames } from '../roof-frame/follow.ts';
 import { followSlabs } from '../slab/link.ts';
 import { followStairs } from '../stair/follow.ts';
 import { followElevations } from './section/auto.ts';
+import { followTerrainLevels } from '../level-dim/terrain-section.ts';
 import type { CommandContext } from './types.ts';
 
 /**
@@ -37,7 +38,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   );
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
   const cut = followBeamCuts(b, m);
-  const grouped = followGroups(b, followElevations(b, cut, id), ctx, notes);
+  const grouped = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
   return grouped === cut ? grouped : followBeamCuts(b, grouped);
 }

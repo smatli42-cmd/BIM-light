@@ -64,10 +64,20 @@ const LEVEL_REF: JsonSchema = {
       },
       ['kind', 'elementId', 'boundary'],
     ),
+    S.object(
+      {
+        kind: { type: 'string', enum: ['terrainMark'] },
+        planLevelDimId: S.id,
+        which: S.enumOf(['rt', 'ut'], 'rostlý / upravený terén'),
+      },
+      ['kind', 'planLevelDimId', 'which'],
+    ),
   ],
   description:
     `${REF.description ?? ''}, { kind: "layer", elementId, boundary } = hranice vrstev skladby desky nebo ` +
-    'střechy počítaná shora (0 = horní líc, počet vrstev = spodní líc; u střechy výška v místě kóty)',
+    'střechy počítaná shora (0 = horní líc, počet vrstev = spodní líc; u střechy výška v místě kóty), ' +
+    '{ kind: "terrainMark", planLevelDimId, which: "rt" | "ut" } = kóta terénu z půdorysu (kroužek RT / UT ' +
+    'u nároží, planLevelDim.list); praporek stojí u rohu (at = posun od něj), hodnota jde za kótou v půdorysu',
 };
 
 export const levelDimOf = (m: Model, id: Id): LevelDimension =>

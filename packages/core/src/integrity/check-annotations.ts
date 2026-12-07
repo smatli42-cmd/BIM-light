@@ -23,6 +23,8 @@ function checkLevelRef(r: Report, o: Owner, field: string, ref: LevelRef): void 
     r.element(o, `${field}.elementId`, req(ref.elementId));
   else if (ref.kind === 'opening') r.ref(o, `${field}.openingId`, 'openings', req(ref.openingId));
   else if (ref.kind === 'draft') r.ref(o, `${field}.draftId`, 'drafts', req(ref.draftId));
+  else if (ref.kind === 'terrainMark')
+    r.ref(o, `${field}.planLevelDimId`, 'planLevelDims', req(ref.planLevelDimId));
 }
 
 function checkSectionRef(r: Report, o: Owner, field: string, ref: SectionDimRef): void {

@@ -4,7 +4,8 @@ import { S } from '../commands/schema.ts';
 import { sectionOf } from '../commands/section/section.ts';
 import { levelTargets } from '../level-dim/targets.ts';
 import { levelDimX } from '../level-dim/opening.ts';
-import { absoluteText, elevationText, levelZ } from '../level-dim/value.ts';
+import { levelZ } from '../level-dim/value.ts';
+import { levelDimText } from '../level-dim/draw.ts';
 import { planLevelPoint, planLevelTexts } from '../level-dim/plan.ts';
 import { sectionDimPoints } from '../section-dim/draw.ts';
 import { sideTargets } from '../section-dim/value.ts';
@@ -16,7 +17,7 @@ export const levelDimList = defineQuery<{ sectionId?: string }, unknown>({
   description:
     'Výškové kóty v řezech (volitelně jen sectionId): id, řez, odkaz (ref), z = výška nad ±0,000 v mm ' +
     'spočítaná z modelu, text tak, jak je na výkrese (±0,000 / +2,750 / -0,450, absolutní „m n. m.“), ' +
-    'poloha at (mm po výkrese; u parapetu / nadpraží otvoru se hýbe s otvorem), marker (flag = praporek, ' +
+    'poloha at (mm po výkrese; u parapetu / nadpraží otvoru a kóty terénu se hýbe s otvorem / rohem), marker (flag = praporek, ' +
     'arrow = šipka s odkazovou čarou; rise, side), below, absolute, locked.',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id }, []),
@@ -27,7 +28,7 @@ export const levelDimList = defineQuery<{ sectionId?: string }, unknown>({
         const s = m.sections[d.sectionId];
         const u = s ? levelDimX(m, s, d) : null;
         const z = s && u !== null ? levelZ(m, d.ref, { s, u }) : null;
-        const text = z === null ? null : d.absolute ? absoluteText(m, z) : elevationText(z);
+        const text = z === null || !s ? null : levelDimText(m, s, d, z);
         return { ...d, marker: d.marker ?? 'flag', at: u ?? d.at, z, text };
       }),
 });

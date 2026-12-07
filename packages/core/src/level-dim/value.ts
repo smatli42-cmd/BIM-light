@@ -45,6 +45,10 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (ref.kind === 'layer') return layerZ(model, ref.elementId, ref.boundary, at);
   if (ref.kind === 'storey') return model.storeys[ref.storeyId]?.elevation ?? null;
   if (ref.kind === 'terrain') return ref.z;
+  if (ref.kind === 'terrainMark') {
+    const mark = model.planLevelDims[ref.planLevelDimId];
+    return mark?.marker === 'circle' ? (mark[ref.which] ?? null) : null;
+  }
   if (ref.kind === 'opening') return openingLevel(model, ref.openingId, ref.edge);
   if (ref.kind === 'draft') return draftPoint(model, ref.draftId, ref.vertex)?.y ?? null;
   const el = model.elements[ref.elementId];

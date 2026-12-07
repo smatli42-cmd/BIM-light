@@ -13,6 +13,7 @@ import { atFrame, effectiveFrame, toFrame, type SectionFrame } from '../section/
 import type { Section } from '../section/types.ts';
 import { getWall } from '../wall/queries.ts';
 import type { LevelDimension, LevelRef } from './types.ts';
+import { terrainMarkInSection } from './terrain-section.ts';
 
 export interface OpeningInSection {
   /** Osa otvoru a jeho rozsah na výkrese (mm). */
@@ -56,8 +57,11 @@ function hidden(model: Model, o: Opening, f: SectionFrame, u: number, d0: number
   });
 }
 
-/** Osa otvoru na výkrese, je-li kóta vázaná na otvor; jinak 0 (poloha je absolutní). */
+/**
+ * Osa otvoru (roh kóty terénu) na výkrese, je-li kóta vázaná na otvor (terén); jinak 0 (poloha je absolutní).
+ */
 function base(model: Model, s: Section, ref: LevelRef): number | null {
+  if (ref.kind === 'terrainMark') return terrainMarkInSection(model, s, ref.planLevelDimId)?.u ?? null;
   if (ref.kind !== 'opening') return 0;
   const o = model.openings[ref.openingId];
   return o ? (openingInSection(model, s, o)?.u ?? null) : null;
