@@ -1,6 +1,6 @@
 # Návrh – úpravy povrchů stěn přímo ve výkresu obkladu (pohled na stěnu / místnost)
 
-Stav: **návrh k odsouhlasení** (2026-12-07). Navazuje na `STAV-povrchy.md` (výkres obkladu, přepis zón
+Stav: **schváleno uživatelem 2026-12-07** (výchozí rozsah = celá místnost, viz 2 a 4.1). Navazuje na `STAV-povrchy.md` (výkres obkladu, přepis zón
 jedné stěny `covering.setZones` s `wallId` + `side`). Dnes jde v okně výkresu jen táhnout počátek spárořezu.
 
 ## 1. Jak to funguje v praxi
@@ -28,7 +28,7 @@ jedné stěny `covering.setZones` s `wallId` + `side`). Dnes jde v okně výkres
   běžně liší (sprcha do stropu, umyvadlo 1500, zbytek malba). Výkres obkladu = pohled každé stěny zvlášť
   s kótami výšek zón (máme).
 
-Z toho plyne: **klik na plochu → jedna stěna** (Revit Paint), **výška obkladu tažením hranice s přichycením
+Z toho plyne: **klik na plochu vybere zónu**, **výška obkladu tažením hranice s přichycením
 na celé řady a na otvory** (lepší než náčrt v Revitu), stejný výsledek jedním příkazem pro AI.
 
 ## 2. Co bude v okně výkresu jít
@@ -46,11 +46,12 @@ na celé řady a na otvory** (lepší než náčrt v Revitu), stejný výsledek 
 | Tažení křížku počátku spárořezu | beze změny | `covering.setOrigin` |
 
 - **Přednost pod kurzorem:** křížek počátku > hranice zóny > plocha zóny > posun výkresu (tah do prázdna).
-- **Rozsah úpravy:** výchozí **jen kliknutá stěna** (jako Revit Paint – stěny koupelny se liší). Když stěna
-  ještě nemá vlastní zóny, příkaz je založí z zón místnosti a změní jen jednu zónu. Přepínač v liště okna
-  „Úpravy: tato stěna / celá místnost“ (pamatuje se), Ctrl při kliku / puštění = opačný rozsah jednou.
-  Úprava celé místnosti mění zóny místnosti; stěny s vlastními zónami nechá (jako přepis instance) a info box
-  napíše „2 stěny mají vlastní zóny – Sjednotit“ (`covering.clearOverrides`).
+- **Rozsah úpravy (rozhodnutí uživatele 2026-12-07: „Celá místnost“):** výchozí úprava platí pro zóny
+  **celé místnosti** – mění se všechny stěny, které nemají vlastní zóny. Jen pro kliknutou stěnu přepínačem
+  v liště okna „Úpravy: místnost / stěna“ (pamatuje se), nebo jednorázově s Ctrl (obrácený rozsah). Úprava
+  jedné stěny bez vlastních zón je založí ze zón místnosti a změní jen jednu zónu. Kliknutá stěna, která už
+  vlastní zóny má, se upravuje vždy ve svých zónách (co vidím, to měním); info box napíše „2 stěny mají
+  vlastní zóny – Sjednotit“ (`covering.clearOverrides`).
 - **Přichycení výšky** (nastavitelné, Alt = bez přichycení, jinak po 1 mm): konec celé řady dlaždic
   zóny pod hranicí (horní řada celá), horní hrana otvorů a parapety v té stěně, výšky zón ostatních stěn
   místnosti (stejná výška obkladu dokola). Vodítko čárkovaně přes panel, popisek „celá řada 7“ / „nadpraží“.
@@ -81,7 +82,8 @@ na celé řady a na otvory** (lepší než náčrt v Revitu), stejný výsledek 
 
 ## 4. Rozhodl Code (k potvrzení spolu s návrhem)
 
-1. Rozsah úprav výchozí „tato stěna“; celá místnost přepínačem v liště okna nebo Ctrl.
+1. Rozsah úprav výchozí „celá místnost“ (rozhodnutí uživatele 2026-12-07); jedna stěna přepínačem v liště
+   okna nebo s Ctrl. Stěna s vlastními zónami se upravuje ve svých zónách i v rozsahu místnosti (Code).
 2. Štětec a přetažení z palety v liště okna (ne z Obsahu): typy stěn (malba, omítka, stěrka, obklad, sokl).
 3. Přichycení výšky: celé řady, otvory, jiné stěny; po 1 mm; Alt vypne. Volba přichycení v liště okna.
 4. Hvězdička u označení stěny s vlastními zónami jen na obrazovce, ne v tisku.

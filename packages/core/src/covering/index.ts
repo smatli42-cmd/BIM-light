@@ -14,3 +14,4 @@ export * from './tiling.ts';
 export * from './tiles.ts';
 export * from './draw-joints.ts';
 export * from './usage.ts';
+export * from './zone-edit.ts';

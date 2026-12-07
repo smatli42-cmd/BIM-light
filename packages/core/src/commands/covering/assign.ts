@@ -16,8 +16,11 @@ import { defineCommand, fail } from '../types.ts';
 import { roomOf } from '../room/room.ts';
 
 const GROUP = 'Povrchy';
-const TYPE_ID: JsonSchema = { oneOf: [S.id, { type: 'null' }], description: 'typ úpravy; null = bez úpravy' };
-const SIDE = S.enumOf(FACE_SIDES, 'strana stěny: ref / opp = líc, start / end = čelo volného konce');
+export const TYPE_ID: JsonSchema = {
+  oneOf: [S.id, { type: 'null' }],
+  description: 'typ úpravy; null = bez úpravy',
+};
+export const SIDE = S.enumOf(FACE_SIDES, 'strana stěny: ref / opp = líc, start / end = čelo volného konce');
 const ZONES: JsonSchema = {
   type: 'array',
   description: 'zóny odspodu nahoru; top = horní hrana nad čistou podlahou (mm), null = až ke stropu',
@@ -27,23 +30,27 @@ const ZONES: JsonSchema = {
   ]),
 };
 
-function checkType(m: Model, id: Id | null) {
+export function checkType(m: Model, id: Id | null) {
   if (id && !m.coveringTypes[id]) fail('not-found', `Typ úpravy ${id} neexistuje`);
 }
 
-function checkWall(m: Model, wallId: Id | undefined, side: FaceSide | undefined) {
+export function checkWall(m: Model, wallId: Id | undefined, side: FaceSide | undefined) {
   if (wallId === undefined) return;
   if (!m.elements[wallId] || m.elements[wallId].category !== 'wall')
     fail('not-found', `Stěna ${wallId} neexistuje`);
   if (!side) fail('invalid-params', 'U stěny chybí strana (side)');
 }
 
-function setCoverings(m: Model, roomId: Id, change: (c: RoomCoverings) => RoomCoverings): Model {
+export function setCoverings(m: Model, roomId: Id, change: (c: RoomCoverings) => RoomCoverings): Model {
   const r = roomOf(m, roomId);
   return putRooms(m, [{ ...r, coverings: change(r.coverings ?? {}) }]);
 }
 
-function withOverride(c: RoomCoverings, key: string, zones: readonly CoveringZone[] | null): RoomCoverings {
+export function withOverride(
+  c: RoomCoverings,
+  key: string,
+  zones: readonly CoveringZone[] | null,
+): RoomCoverings {
   const { [key]: _old, ...rest } = c.wallOverrides ?? {};
   return { ...c, wallOverrides: zones ? { ...rest, [key]: zones } : rest };
 }
