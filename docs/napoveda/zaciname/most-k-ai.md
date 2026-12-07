@@ -1,0 +1,56 @@
+---
+id: most-k-ai
+nazev: Most k AI – schodiště z Claude Code
+oddil: Začínáme
+poradi: 40
+---
+**Most k AI** je malý program (MCP server), přes který AI – například **Claude Code** – pracuje s tvým
+projektovým souborem `.bim` stejnými nástroji jako program sám. Napíšeš větu („v tomto projektu udělej
+schodiště…“), AI přečte okolí, zadá schodiště, nechá ho zkontrolovat podle ČSN, pošle ti **obrázek půdorysu
+a řezu** a soubor uloží. Ten pak otevřeš tady přes *Soubor › Otevřít*. MCP (Model Context Protocol) je
+dohodnutý způsob, jak AI volá nástroje cizího programu.
+
+Zatím umí **schodiště** (etapa K0): AI nepočítá souřadnice stupňů, jen zadá stopu (kde jsou ramena a podesty)
+a pravidla dělení – stupně spočítá program. Podrobnosti o schodišti: [Schodiště](napoveda:schodiste).
+
+## Jak na to
+
+1. Na počítači s Claude Code mít stažený BIM-light (`git clone`, `npm install` – návod v README).
+2. Jednou zapojit most do Claude Code (v příkazové řádce, cestu uprav podle sebe):
+   `claude mcp add --scope user bim-light -- node D:/Claude/BIM-light/packages/mcp/bin/bim-light-mcp.mjs`
+3. Spustit Claude Code (kdekoli) a napsat úkol s cestou k souboru, např.
+   „Otevři D:/projekty/dum.bim a v 1.NP udělej přímé schodiště podél levé stěny haly, zábradlí na volné straně.“
+4. Na zkoušku bez vlastního projektu: „Založ D:/zkouska/hala.bim z ukázky schodiste-ai-hala a udělej
+   dvouramenné schodiště s mezipodestou, 18 stupňů.“ – ukázka [hala pro schodiště](ukazka:schodiste-ai-hala)
+   (a [hala do L](ukazka:schodiste-ai-hala-l)) je i tady v programu.
+5. Výsledný soubor otevři tady: *Soubor › Otevřít*.
+
+## Co AI dostane
+
+Jen kurátorovanou sadu nástrojů (asi 20, ne celý registr): soubor (`project_open`, `project_save`), přehled
+(`project_summary`), okolí schodiště (`stair_context` – výška k překonání, spodní líc stropu, líce stěn,
+dveře a okna, místnosti), schodiště (`stair_get`, `stair_check`, `stair_create`, `stair_setFootprint`,
+`stair_setDivision`, `stair_setStep`, `stair_update`, `stair_delete`), zábradlí (`railing_createOnStair`),
+obrázek (`drawing_render` – půdorys se všemi čísly stupňů a kótami, řez v ose prvního ramene) a dávku
+(`ai_batch`, `history_undo`).
+
+- **Každý zápis vrátí rozdíl a nálezy kontroly** – co přibylo a co zmizelo; oprava z `stair_check` je hotové
+  volání, AI ho jen vybere.
+- **Nanečisto:** každý zápis jde pustit s `dryRun: true` – AI uvidí výsledek, model se nezmění.
+- **Dávka = jeden krok Zpět:** celou úpravu podle jedné věty dělá AI v dávce (`ai_batch` begin / commit);
+  `rollback` ji zahodí celou.
+- AI se drží pravidla: nejvýš tři kola oprav, změnu půdorysu, kterou jsi nezadal, s tebou nejdřív potvrdí.
+
+## Bezpečnost
+
+- Most pracuje **jen se souborem, který mu zadáš** (úplná cesta, přípona `.bim`); jiný existující soubor
+  nepřepíše bez výslovného `overwrite`. Neumí spouštět kód ani sahat na síť.
+- Žádné klíče ani hesla: AI je tvoje Claude Code, most běží u tebe na počítači.
+
+## Časté potíže
+
+- **Claude Code nástroje nevidí** – `claude mcp list` musí ukázat `bim-light` jako připojený; po přidání
+  spusť Claude Code znovu. Most potřebuje Node 22+ a `npm install` v repozitáři.
+- **Obrázek bez textů** – na počítači chybí systémové písmo (Arial / DejaVu Sans); kresba je jinak úplná.
+- **Kontrola kvality nástrojů:** `npm run eval:ai` projde sadu 12 zkušebních zadání bez AI (postup s AI je
+  v `packages/mcp/eval/README.md`).
