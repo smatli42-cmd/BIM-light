@@ -34,4 +34,21 @@ describe(`AI scénář: ${P} – nástroj a úpravy hranic (K1b)`, () => {
     expect(after.flights[0]?.going).toBeGreaterThan(get.flights[0]?.going ?? 0);
     expect(after.zones[2]).toEqual(get.zones[2]);
   });
+
+  it('navrh-schodiste-2 / 5.1: značka v půdorysu je nastavení stylu – AI ji přečte a změní jedním příkazem', () => {
+    const c = start();
+    const q = c.ai.call<{ styleId: string; symbol: { breakLine: string; label: string } }>(
+      'style.stairSymbol',
+      {},
+    );
+    expect(q.symbol).toEqual({
+      breakLine: 'zigzag',
+      walkOverLanding: false,
+      label: 'flights',
+      numbers: 'ends',
+    });
+    c.ai.call('style.setStairSymbol', { styleId: q.styleId, breakLine: 'double', label: 'whole' });
+    const after = c.ai.call<typeof q>('style.stairSymbol', { styleId: q.styleId });
+    expect(after.symbol).toMatchObject({ breakLine: 'double', label: 'whole', numbers: 'ends' });
+  });
 });

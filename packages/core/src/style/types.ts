@@ -1,4 +1,5 @@
 // Nastavení zobrazení jako data (základy 26–32). Celé jde exportovat a importovat jako JSON (základ 31).
+import type { StairSymbol } from '../stair/symbol.ts';
 import type { Id } from '../ids/index.ts';
 import type { Category } from '../model/categories.ts';
 import type { Hatch } from '../hatch/types.ts';
@@ -160,6 +161,8 @@ export interface Style {
    * nevyplněná, absolutní (Bpv) plná.
    */
   readonly levelMarkFilled?: boolean;
+  /** Půdorysná značka schodiště (stair/symbol.ts); chybí položka = výchozí podle ČSN 01 3420. */
+  readonly stairSymbol?: Partial<StairSymbol>;
   /** Kóta terénu v půdorysu: popisky rostlého / upraveného terénu a co se zobrazí; chybí = RT, UT, obojí. */
   readonly terrainLabels?: TerrainLabels;
   /**

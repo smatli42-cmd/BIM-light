@@ -2,7 +2,7 @@
 // obrysy podest a výstupní čára; rozdělené šikmou čarou řezu na část pod rovinou řezu (plně) a nad ní
 // (čárkovaně). Čára řezu leží v rameni, kde přední hrany stupňů dosáhnou roviny řezu; `angle` = odklon od
 // kolmice k ose ramene (Ardit „Úhel čáry řezu“ 30°). Jen geometrie, grafiku dodá draw.ts.
-import { add, cross, dot, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
+import { add, cross, dist, dot, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { subPolyline, polyLength } from './polyline.ts';
@@ -14,6 +14,8 @@ export interface PlanLine {
   readonly points: readonly Vec2[];
   readonly part: Part;
   readonly role: string;
+  /** Výstupní čára: rameno (celé číslo) nebo kus přes podestu (n + 0,5). */
+  readonly run?: number;
 }
 
 /** Čára řezu: bod na ose ramene a směr čáry. */
@@ -84,9 +86,23 @@ function runSegs(r: StairRun): [Vec2, Vec2, string][] {
     [sub(r.start, n), sub(end, n), 'bok ramene'],
     [add(r.start, n), add(end, n), 'bok ramene'],
   ];
-  // Hrany z kostry (pravý → levý bod): po úpravě stopy nemusí být po stejném b ani kolmo.
-  for (const [l, q] of r.edges) out.push([q, l, 'hrana stupně']);
+  // Hrany z kostry (pravý → levý bod): po úpravě stopy nemusí být po stejném b ani kolmo. Výstupní stupeň
+  // v úrovni podlahy (E7, treads = risers): zadní hrana navazuje na podlahu, jako hrana navíc se nekreslí.
+  const edges = exitStep(r) ? r.edges.slice(0, -1) : r.edges;
+  for (const [l, q] of edges) out.push([q, l, 'hrana stupně']);
   return out;
+}
+
+/** Rameno končí výstupním stupněm v úrovni podlahy (division.top = flush, E7). */
+export const exitStep = (r: StairRun): boolean => r.treads === r.risers && r.edges.length > r.treads;
+
+const edgeMid = (e: readonly [Vec2, Vec2]) => mul(add(e[0], e[1]), 0.5);
+
+/** Výstupní čára ramene; s výstupním stupněm (E7) končí na jeho přední hraně – tam se vystoupí na podlahu. */
+export function runWalk(r: StairRun): readonly Vec2[] {
+  if (!exitStep(r) || r.treads < 1) return r.walk;
+  const b = dist(edgeMid(r.edges[r.treads - 1] as [Vec2, Vec2]), edgeMid(r.edges[r.treads] as [Vec2, Vec2]));
+  return subPolyline(r.walk, 0, Math.max(0, polyLength(r.walk) - b));
 }
 
 /** Výstupní čára: osa ramen přes podesty (lomy osy) od první do poslední podstupnice. */
@@ -101,23 +117,25 @@ export function walkline(g: StairGeometry): { points: Vec2[]; run: number }[] {
         run: i - 0.5,
       });
     }
-    out.push({ points: [...r.walk], run: i });
+    out.push({ points: [...runWalk(r)], run: i });
   });
   return out;
 }
 
-/** Všechny čáry půdorysu rozdělené na část pod a nad rovinou řezu (bez řezu = vše pod). */
-export function planLines(g: StairGeometry, _width: number, br: BreakLine | null): PlanLine[] {
+/** Všechny čáry půdorysu rozdělené na část pod a nad rovinou řezu (bez řezu = vše pod); `overLanding` =
+ * výstupní čára i přes podesty (volba stylu, E8 d), jinak každé rameno zvlášť. */
+export function planLines(g: StairGeometry, br: BreakLine | null, overLanding = true): PlanLine[] {
   const partOf = (run: number): Part | 'split' =>
     !br || run < br.run ? 'below' : run > br.run ? 'above' : 'split';
   const out: PlanLine[] = [];
   const push = (p: Vec2, q: Vec2, run: number, role: string, dir: Vec2) => {
     const part = partOf(run);
+    const w = role === 'výstupní čára' ? { run } : {};
     if (part !== 'split' || !br)
-      return out.push({ points: [p, q], part: part === 'split' ? 'below' : part, role });
+      return out.push({ points: [p, q], part: part === 'split' ? 'below' : part, role, ...w });
     const [lo, hi] = splitSeg(p, q, br, dir);
-    if (lo) out.push({ points: lo, part: 'below', role });
-    if (hi) out.push({ points: hi, part: 'above', role });
+    if (lo) out.push({ points: lo, part: 'below', role, ...w });
+    if (hi) out.push({ points: hi, part: 'above', role, ...w });
     return out.length;
   };
   for (const r of g.layout.runs)
@@ -131,6 +149,7 @@ export function planLines(g: StairGeometry, _width: number, br: BreakLine | null
       role: 'podesta',
     });
   for (const w of walkline(g)) {
+    if (!overLanding && !Number.isInteger(w.run)) continue;
     const wr = Number.isInteger(w.run) ? g.layout.runs[w.run] : undefined;
     if (wr?.winders) {
       out.push(...winderWalk(wr, partOf(wr.index), br));
@@ -146,6 +165,7 @@ export function planLines(g: StairGeometry, _width: number, br: BreakLine | null
           points: [p, q],
           part: partOf(run - 1) === 'below' ? 'below' : 'above',
           role: 'výstupní čára',
+          run: w.run,
         });
     }
   }
@@ -175,11 +195,13 @@ function winderLines(r: StairRun, part: Part | 'split', br: BreakLine | null): P
 /** Výstupní čára ramene se zabíhavými stupni rozdělená v délce řezu. */
 function winderWalk(r: StairRun, part: Part | 'split', br: BreakLine | null): PlanLine[] {
   const role = 'výstupní čára';
+  const run = r.index;
+  const walk = runWalk(r);
   if (part !== 'split' || br?.s === undefined)
-    return [{ points: r.walk, part: part === 'above' ? 'above' : 'below', role }];
-  const L = polyLength(r.walk);
+    return [{ points: walk, part: part === 'above' ? 'above' : 'below', role, run }];
+  const L = polyLength(walk);
   return [
-    { points: subPolyline(r.walk, 0, br.s), part: 'below', role },
-    { points: subPolyline(r.walk, br.s, L), part: 'above', role },
+    { points: subPolyline(walk, 0, br.s), part: 'below', role, run },
+    { points: subPolyline(walk, br.s, L), part: 'above', role, run },
   ];
 }

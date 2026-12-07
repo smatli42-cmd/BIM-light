@@ -5,11 +5,12 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { categoryState, detailOf } from '../view/effective.ts';
+import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { drawStairPlan } from './draw.ts';
 import { drawStairSupports } from './plan-supports.ts';
+import { stairSymbolOf } from './symbol.ts';
 import { allStairs, stairGeometry } from './geometry.ts';
 import type { Stair } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
@@ -49,6 +50,8 @@ const NO_LOOK: DrawLookup = { material: () => undefined, hatch: () => undefined 
 export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawLookup): Primitive[] {
   if (!categoryState(model.display, view, 'stair').visible) return [];
   const detail = detailOf(model.display, view);
+  const symbol = stairSymbolOf(styleOfView(model.display, view));
+  const sizes = model.display.paperSizes;
   return allStairs(model)
     .filter((s) => s.variant.kind === 'main')
     .flatMap(
@@ -59,7 +62,7 @@ export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawL
         if (cutZ === undefined) return [];
         const eff = resolveGraphics(model.display, view, stairFacts(model, s)).effect;
         return [
-          ...drawStairPlan(s, g, { cutZ, scale: view.scale, detail, sizes: model.display.paperSizes }, eff),
+          ...drawStairPlan(s, g, { cutZ, scale: view.scale, detail, sizes, symbol }, eff),
           ...drawStairSupports(model, s, g, { cutZ, detail, look: look ?? NO_LOOK }, eff),
         ];
       }),

@@ -31,17 +31,18 @@ function convex(faces: readonly (readonly Vec3[])[]): boolean {
 }
 
 describe(`${K} 22–25: zabíhavé stupně v půdorysu`, () => {
-  it(`${K} 22: kosé hrany stupňů, výstupní čára s obloukem, zlom, kroužek a šipka, čísla stupňů`, () => {
+  it(`${K} 22, navrh-schodiste-2 / 5.1: kosé hrany, výstupní čára s obloukem, zlom, kroužek a šipka, čísla krajních stupňů`, () => {
     const m = model();
     const { s } = geo(m, 0);
     const view = Object.values(m.views).find((v) => v.storeyId === s.storeyId)!;
     const ps = drawView(m, view.id).primitives.filter((p) => p.source.elementId === s.id);
     const roles = ps.map((p) => p.source.role);
     expect(roles.filter((r) => r === 'hrana stupně').length).toBeGreaterThanOrEqual(18);
-    expect(roles.filter((r) => r === 'čára řezu')).toHaveLength(2);
+    expect(roles.filter((r) => r === 'čára řezu')).toHaveLength(1);
     expect(roles.filter((r) => r === 'kroužek výstupní čáry')).toHaveLength(1);
     expect(roles.filter((r) => r === 'šipka výstupní čáry')).toHaveLength(1);
-    expect(roles.filter((r) => r === 'číslo stupně')).toHaveLength(17);
+    const nums = ps.flatMap((p) => (p.kind === 'text' && p.source.role === 'číslo stupně' ? [p.text] : []));
+    expect(nums).toEqual(['1', '17']);
     const walk = ps.filter((p) => p.source.role === 'výstupní čára' && p.kind === 'line');
     expect(walk.some((p) => p.kind === 'line' && p.points.length > 3)).toBe(true);
   });

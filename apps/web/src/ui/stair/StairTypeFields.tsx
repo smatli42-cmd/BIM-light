@@ -24,7 +24,7 @@ const SHOW = [
   ['all', 'celé plně (bez řezu)'],
 ] as const;
 const CUT_LINE = [
-  ['default', 'výchozí (dvojitá)'],
+  ['default', 'podle stylu (ČSN: se zalomením)'],
   ['double', 'dvojitá'],
   ['single', 'jednoduchá'],
   ['none', 'bez čáry řezu'],

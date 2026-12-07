@@ -91,7 +91,7 @@ export interface StairPlanDisplay {
   readonly show: 'both' | 'below' | 'above' | 'all';
   /** Rovina řezu nad nástupem (mm); null = rovina řezu pohledu. */
   readonly cutAbove: number | null;
-  /** Čára řezu (lomu); default = dvojitá podle ČSN 01 3420. */
+  /** Čára řezu (zlomu); default = podle značky ve stylu pohledu (stair/symbol.ts, ČSN: se zalomením). */
   readonly cutLine: 'default' | 'double' | 'single' | 'none';
   /** Úhel čáry řezu k ose ramene (°). */
   readonly cutAngle: number;

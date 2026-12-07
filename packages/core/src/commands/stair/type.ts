@@ -45,7 +45,10 @@ const PLAN = S.object(
       oneOf: [S.number('mm nad nástupem'), { type: 'null' }],
       description: 'rovina řezu; null = pohledu',
     },
-    cutLine: S.enumOf(['default', 'double', 'single', 'none'], 'čára řezu (výchozí = dvojitá podle ČSN)'),
+    cutLine: S.enumOf(
+      ['default', 'double', 'single', 'none'],
+      'čára řezu (default = podle značky ve stylu pohledu, style.setStairSymbol)',
+    ),
     cutAngle: S.number('úhel čáry řezu (°)', { minimum: 0, maximum: 90 }),
     walkline: { type: 'boolean', description: 'výstupní čára' },
   },

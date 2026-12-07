@@ -4,6 +4,7 @@ import { stairSetDivision, stairSetStep } from './division.ts';
 import { stairDelete, stairUpdate } from './edit.ts';
 import { stairSetFootprint } from './footprint.ts';
 import { STAIR_SUPPORT_COMMANDS } from './supports.ts';
+import { styleSetStairSymbol } from './symbol.ts';
 import { STAIR_TYPE_COMMANDS } from './type.ts';
 
 export const STAIR_COMMANDS = [
@@ -14,6 +15,7 @@ export const STAIR_COMMANDS = [
   stairSetFootprint,
   stairSetDivision,
   stairSetStep,
+  styleSetStairSymbol,
   ...STAIR_SUPPORT_COMMANDS,
   ...STAIR_TYPE_COMMANDS,
 ] as const;

@@ -2,6 +2,7 @@
 import { DIMENSION_SETTINGS_SCHEMA } from './dimension-schema.ts';
 import { S, type JsonSchema } from '../commands/schema.ts';
 import { LINE_TYPES } from '../line-type/library.ts';
+import { STAIR_SYMBOL_FIELDS } from '../stair/symbol.ts';
 
 const str: JsonSchema = { type: 'string' };
 const num: JsonSchema = { type: 'number' };
@@ -96,6 +97,7 @@ export const STYLE_SCHEMA: JsonSchema = {
     labels: { type: 'object' },
     roomStamp: { type: 'array', items: str },
     tileJoints: { type: 'boolean' },
+    stairSymbol: { type: 'object', properties: STAIR_SYMBOL_FIELDS, description: 'značka schodiště' },
     parts: { type: 'object', description: 'podprvky kresby: klíč položky → vidět (style/parts.ts)' },
     dimension: DIMENSION_SETTINGS_SCHEMA,
     drawingFont: { type: 'string', description: 'písmo výkresu: jméno rodiny písma' },

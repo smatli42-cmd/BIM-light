@@ -34,13 +34,13 @@ const lineTypes = (ps: readonly Primitive[]) =>
   new Set(ps.flatMap((p) => (p.kind === 'line' ? [p.stroke.lineType] : [])));
 
 describe(`${K} 22–25: kresba schodiště v půdorysu (ČSN 01 3420)`, () => {
-  it(`${K} 22: podlaží nástupu – pod řezem plně, nad řezem čárkovaně, dvojitá čára řezu, kroužek a šipka`, () => {
+  it(`${K} 22, navrh-schodiste-2 / 5.1: pod řezem plně, nad řezem čerchovaně, zlom jednou čarou, kroužek a šipka u každého ramene`, () => {
     const { ed } = scene('schodiste-u');
     const ps = stairPrims(ed.model, '1.NP');
     expect(lineTypes(ps)).toEqual(new Set(['solid', 'dash-double-dot']));
-    expect(roles(ps).filter((r) => r === 'čára řezu')).toHaveLength(2);
-    expect(roles(ps).filter((r) => r === 'kroužek výstupní čáry')).toHaveLength(1);
-    expect(roles(ps).filter((r) => r === 'šipka výstupní čáry')).toHaveLength(1);
+    expect(roles(ps).filter((r) => r === 'čára řezu')).toHaveLength(1);
+    expect(roles(ps).filter((r) => r === 'kroužek výstupní čáry')).toHaveLength(2);
+    expect(roles(ps).filter((r) => r === 'šipka výstupní čáry')).toHaveLength(2);
   });
 
   it(`${K} 23: podlaží nad – celé schodiště plně, bez čáry řezu`, () => {
@@ -51,11 +51,11 @@ describe(`${K} 22–25: kresba schodiště v půdorysu (ČSN 01 3420)`, () => {
     expect(roles(ps)).not.toContain('čára řezu');
   });
 
-  it(`${K} 25: popis „n × h/b“ ve střední podrobnosti`, () => {
+  it(`${K} 25, navrh-schodiste-2 / 5.1 popis: „n × h × b“ a čísla prvního a posledního stupně ve střední podrobnosti`, () => {
     const { ed, run } = scene('schodiste-rovne');
     run('view.setDetail', { viewId: viewOf(ed.model, '1.NP').id, detail: 'medium' });
     const texts = stairPrims(ed.model, '1.NP').flatMap((p) => (p.kind === 'text' ? [p.text] : []));
-    expect(texts).toContain('18 × 166,7/296');
+    expect(texts).toEqual(['18 × 166,7 × 296', '1', '17']);
   });
 
   it(`${K} 9a: Zobrazit „jen pod rovinou“ a čára řezu jednoduchá (typ, Ardit)`, () => {
