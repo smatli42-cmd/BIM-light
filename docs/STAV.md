@@ -8,12 +8,12 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
-### Schodiště K1b, K1c – nástroj, úchopy, značka podle ČSN, zabíhavé stupně v novém modelu (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 82–93), scény `?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`, `schodiste-kresleni`, `schodiste-uchopy`, `schodiste-u-znacka`
+### Schodiště K1b, K1c – nástroj, úchopy, značka podle ČSN, zabíhavé stupně v novém modelu (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 82–93 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`, `schodiste-kresleni`, `schodiste-uchopy`, `schodiste-u-znacka`
 
 - K1c: zabíhavá zóna ze dvou obecných okrajů (b po tětivě), lom podesta / zabíhavé (`stair.setFootprint › turn`),
   půlkroužek výstupní čáry, čísla stupňů průběžně přes podlaží, fronta R1207-1 až 3. Otevřené v `STAV-schodiste.md`.
 
-### Schodiště K1a – stopa ze zón, dělení se špendlíky, kostra (2026-12-06) – v `docs/STAV-schodiste.md` (Rozhodl Code 68–81), scény `?ukazka=schodiste-z1`, `schodiste-spendlik`, `schodiste-stavajici`
+### Schodiště K1a – stopa ze zón, dělení se špendlíky, kostra (2026-12-06) – v `docs/STAV-schodiste.md` (Rozhodl Code 68–81 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-z1`, `schodiste-spendlik`, `schodiste-stavajici`
 
 - Schodiště se ukládá jako stopa ze zón a pravidla dělení (migrace 74 → 75, kresba dnešních schodišť beze změny); jádro
   z nich počítá kostru. Stopa je pevná: co nevyjde, hlásí kontrola s opravami jako hotovými příkazy. Příkazy
@@ -39,13 +39,13 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - Složka `apps/sandbox` → `apps/web` (balíček `@bim-light/web`), adresa webu beze změny; nový prázdný projekt
   při startu se jmenuje „Nový projekt“ (dřív „Pískoviště“). Starší dokumenty mají starou cestu.
 
-### Schodiště S4a – zabíhavé stupně (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 62–67), scéna `?ukazka=schodiste-zabihave`
+### Schodiště S4a – zabíhavé stupně (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 62–67 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-zabihave`
 
 - Zabíhavé stupně v lomu (do L, do U, každý lom zvlášť podesta / zabíhavé), výstupní čára podle ČSN 73 4130,
   vyrovnání metodou úměrnosti / rozvinutí, kontrola nejužšího stupně; půdorys, 3D, řez, zábradlí, IFC; migrace
   73 → 74. Točité a vřetenové zbývají.
 
-### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61), scéna `?ukazka=schodiste-ocelove`
+### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-ocelove`
 
 - Sloupek (profil z ocelových typů trámů) a betonové patky jako díly schodiště – 3D, řez, půdorys, IFC, příkazy,
   úchop, info box; ocel v řezu vyčerněná; zábradlí z boku za lícem schodnice; fronta 24-1, 07-2.
@@ -78,206 +78,53 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - 5c: rozhraní čte druhy z registru – Skrýt / Izolovat myší, nakreslené v úpravách skupiny (i schodiště), tabulka
   panelů info boxu, vrstvy označených, obrys vybraného schodiště a zábradlí (04-3, 59-3, 63-1).
 
+Podrobnosti následujících kroků jsou v `docs/STAV-archiv-4.md` (starší v `STAV-archiv*.md`):
+
 ### Kola 2–4 oprav z revize (2026-12-03)
-
-- Kolo 4, Zpět / Znovu: `docs/STAV-zpet-znovu.md`, scéna `?ukazka=zpet-znovu`. Kola 3a + 3b, překreslování:
-  `docs/STAV-vykon.md`. Kolo 2, kontrola celistvosti modelu: `docs/STAV-celistvost.md`, scény
-  `?ukazka=kontrola-modelu`, `?ukazka=skupiny-schodiste`.
-
 ### Revize kódu a oprava 05-1 – pojistky ukládání během lekce (2026-12-02)
-
-- **Revize kódu** (jen analýza): 71 částí a souhrn v `docs/revize/` – 234 nálezů, 4 s vysokým dopadem, TOP 5 doporučení
-  v `docs/revize/99-souhrn.md`. Opravy jdou podle souhrnu, každá nejdřív testem.
-- **Oprava 05-1:** Ctrl+S / Uložit během cvičné lekce nic neuloží (hláška „Cvičný projekt lekce se neukládá“) –
-  dřív přepsal soubor projektu cvičným projektem. Nový / Otevřít / ukázka a „Stáhnout projekt (záchrana)“ během
-  lekce nejdřív lekci ukončí, takže pracují s projektem uživatele; před začátkem cvičné lekce se rozpracovaný
-  projekt uloží do prohlížeče (zavření záložky během lekce). Stav „neuloženo“ se u průběžného uložení zjišťuje
-  hned, ne až při zápisu. Testy: `e2e/lekce.spec.ts` „revize 05-1“ (2). Zkusit: Lekce › Výběr a úpravy › Ctrl+S.
-  Bez testovací scény – chyba se netýká modelu, ale sezení.
-- **Opravy 05-2 a 05-3:** návrat k verzi z prohlížeče se zastaví, když uložení do prohlížeče selže a uživatel na
-  dotaz „Zahodit neuložené změny?“ zvolí Zrušit (dřív proběhl stejně); otevření projektu z prohlížeče jde vždy přes
-  odchod z projektu (05-2 se z rozhraní vyvolat nedala – jen pojistka, bez testu). Test: `e2e/ukladani-pojistky.spec.ts`.
-- **Opravy 04-2, 05-4, 02-5 (ukládání do prohlížeče):** zápisy verzí jednoho archivu jdou ve frontě v pořadí volání
-  (`ProjectArchive.save`), ruční uložení nejdřív dokončí rozdělané průběžné – ruční verze je vždy poslední a příznak
-  „neuloženo“ sedí; chyba jednoho průběžného uložení (i výjimka z rozhraní) už nezastaví další; když dochází místo,
-  uklidí se průběžné verze projektu nad 3 (`MIN_AUTO_VERSIONS`) a zápis se zkusí znovu, teprve pak hláška. Ruční verze
-  se dál nemažou. Testy: `persistence/project-archive-queue.test.ts` (3), `session/project.test.ts` (1).
-
-### Schodiště – čtyři konstrukce, oprava přepínání typu (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 46–50), scéna `?ukazka=schodiste-konstrukce`
-
-- Typy monolitické / schodnicové / konzolové (vazba na stěnu) / s bočními schodnicemi v knihovně, kresba 3D,
-  řez, půdorys, IFC IfcStair + díly; Kontrola ČSN v info boxu na konci; migrace 72 → 73.
-
-### Zábradlí – úchopy konců, profily, přesah, kotvení z boku (připomínky uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 41–45), scéna `?ukazka=zabradli-upravy`
-
-- `railing.setEnd` a úchopy konců, vršek sloupku podle madla, `railingType.setProfile` + `railingProfile.list`,
-  přesah madla na začátku / konci (typ i instance), oprava kotvení z boku (test napřed); migrace 71 → 72.
-
-### Oprava zábradlí – sloupky na stupních, Editor typů › Zábradlí (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 38–40), scéna `?ukazka=zabradli`
-
-- Sloupky na rameni na každém n-tém stupni vždy na stejném místě, spodek na nášlapu nebo kotvení z boku
-  (`railing/stair-posts.ts`, typ `posts.mount / onTread / anchor`, migrace 70 → 71); záložka Editoru typů Zábradlí s náhledem.
-
-### Schodiště S3 – zábradlí (2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 28–37), scéna `?ukazka=zabradli`, zábradlí i v `dum`
-
-- `railing/` (trasa z úseků: strana schodiště, hrana desky, volně; typy madlo / sloupky / výplň, ČSN 74 3305 jako
-  data), příkazy `railing.*`, `railingType.*`, `railingRules.update`, dotazy `railing.list`, `railingType.list`,
-  `railingRules.list`, zábradlí po nakreslení schodiště; půdorys, řez, 3D, IFC `IfcRailing`; nástroj Zábradlí
-  (Shift+R), info box s Kontrolou ČSN 74 3305; migrace 69 → 70. Řez konvexních těles společný se schodištěm
-  (`section/convex-solids.ts`).
-
-### Schodiště S2c – výběr, úchopy, přesun, schodiště v domě (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 24–27), `?ukazka=dum`
-
-### Schodiště S2b – nástroj Schodiště a info box (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 21–23)
-
-### Schodiště S2a – kresba v půdorysu, otvor ve stropě, řez (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 18–20), scény `?ukazka=schodiste-pudorys`, `?ukazka=schodiste-otvor`
-
-### Schodiště S1 – jádro a výpočet (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 1–17), scény `?ukazka=schodiste-rovne`, `?ukazka=schodiste-u`
-
-- Rozbor a katalog `docs/schodiste-rozbor.md`, `docs/katalog-schodiste-zabradli.md` (+ rozbor screenshotů Arditu 9a).
-- `stair/`: schodiště čárou, typ „Schodiště 170/290“, sady pravidel ČSN jako data k ověření, výpočet a kontroly,
-  předvolby rovné / mezipodesta / L / U, 3D; příkazy `stair.*`, `stairType.*`, `stairRules.update`, dotazy
-  `stair.list`, `stair.solve`; migrace 67 → 68. Kresba v půdorysu, nástroj a info box v S2.
-- Cílový vzor uživatele – venkovní ocelové schodiště (katalog 9b): data otevřených stupňů, schodnic, podesty
-  rámem, sloupku a patky (migrace 68 → 69); pořadí etap S2 → S3 → S5a → S4 → S5b.
-
+### Schodiště – čtyři konstrukce, oprava přepínání typu (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 46–50 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-konstrukce`
+### Zábradlí – úchopy konců, profily, přesah, kotvení z boku (připomínky uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 41–45 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=zabradli-upravy`
+### Oprava zábradlí – sloupky na stupních, Editor typů › Zábradlí (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 38–40 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=zabradli`
+### Schodiště S3 – zábradlí (2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 28–37 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=zabradli`, zábradlí i v `dum`
+### Schodiště S2c – výběr, úchopy, přesun, schodiště v domě (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 24–27 v `STAV-schodiste-rozhodnuti.md`), `?ukazka=dum`
+### Schodiště S2b – nástroj Schodiště a info box (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 21–23 v `STAV-schodiste-rozhodnuti.md`)
+### Schodiště S2a – kresba v půdorysu, otvor ve stropě, řez (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 18–20 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-pudorys`, `?ukazka=schodiste-otvor`
+### Schodiště S1 – jádro a výpočet (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 1–17 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-rovne`, `?ukazka=schodiste-u`
 ### Oprava: šrafa izolace v lichoběžníkové stěně (připomínka uživatele 2026-12-01) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 15–18), scéna `?ukazka=stena-lichobeznik`
-
-- Vlnovka izolace leží v pásu se šikmými líci (`hatch/band.ts` › `end`), u proměnné izolace výška smyček podle
-  místní tloušťky, rozteč stálá; zaškrtávátko Proměnná vrstva v editoru typů, `wallType.updateLayer` › `variable`.
-
 ### Stěna z obrysu (úkol uživatele 2026-12-01, vzor Archicad mnohoúhelníková stěna) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 10–14), scéna `?ukazka=stena-obrys`, záhon v `dum`
-
-- `outline` u stěny (obrys v místních souřadnicích ref. čáry), jen jednovrstvý typ, překryv podle priority
-  (`junction/outline.ts`); `wall.fromOutline` / `setOutline` / `fromDraft` / `fromRegion` (kouzelná hůlka
-  `region/wand.ts`); metody Z obrysu a Kouzelná hůlka, Převést na stěnu u 2D čáry, úchyty uzlů obrysu; migrace 66 → 67.
-
 ### Lichoběžníková stěna (úkol uživatele 2026-12-01, vzor Archicad) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 1–9), scéna `?ukazka=stena-lichobeznik`, zídka u terasy v `dum`
-
-- `taper` u stěny (tloušťka proměnné vrstvy na koncích), řez v místě po délce, šikmé hranice vrstev v napojení
-  (`junction/frame.ts`, `junction/band.ts`); příkazy `wall.setTaper` / `wall.removeTaper`, `wall.create`
-  › `thicknessStart` / `thicknessEnd`; metoda Lichoběžníková, sekce Geometrie stěny, úchyty tloušťky;
-  migrace 65 → 66. Rozděleno: `commands/opening/all.ts`, `junction/band.ts`,
-  `persistence/migrations.ts` (seznam migrací z `project-file.ts`).
-
 ### Typy čar podle ISO 128-20 a měřítko (úkol uživatele 2026-12-01) – v `docs/katalog-typu-car.md` (nastudováno, Rozhodl Code 1–5, Otevřené 1–4), scéna `?ukazka=typy-car`
-
-- Knihovna `line-type/` (10 typů: plná, čárkovaná + krátká / dlouhá / řídká, čerchovaná + krátká / s čárkou,
-  dvojčerchovaná, tečkovaná), vzor v mm na papíře (prvky ISO 128-20 pro d = 0,5 mm); vzor se přizpůsobí délce,
-  aby čára začínala a končila čárkou; použití v generátorech na jednom místě (`LINE_USE`).
-- Sandbox kreslí čárky v mm na papíře (`render/line-dash.ts`), dřív pevné px obrazovky – proto se neměnily
-  s měřítkem. Typ čáry u 2D kresby ze seznamu s číslem ISO a náhledem; dotaz `lineType.list`; bez migrace.
-
 ### Přesah střechy jen z části skladby a podbití (pokyn uživatele 2026-12-01, P1 + P2) – v `docs/STAV-strechy.md` (Rozhodl Code 1–7), scéna `?ukazka=presah-strechy`, přesah i v `dum`
-
-- Izolace, parozábrana a SDK končí v líci zdi, do přesahu okapu i štítu jdou jen vrstvy nad krokvemi; volba
-  *V přesahu* u vrstvy, podbití okapu (rovnoběžně / vodorovně) a štítu u typu; řez, 3D, popis skladby, IFC;
-  `roofType.setOverhang`, `roofType.setLayerOverhang`, dotaz `roof.overhang`; migrace 64 → 65.
-
 ### 2D kresba – pomocné čáry a kóty na čarách (připomínka uživatele 2026-12-01) – v `docs/STAV-kresba-2d.md` (Rozhodl Code 11–14), scéna `?ukazka=kresba-2d`
-
-- Pomocné čáry z bodů řetězu i v tečném oblouku, kroky 15°, rovnoběžky a kolmice k hranám; kóty na body
-  a úseky 2D čar (vzdálenost, délka, poloměr, oblouk) v půdorysu, výšková kóta a kóta v řezu na body kresby
-  řezu; kóta se přepočítá po posunu čáry a smaže se s ní.
-
 ### 2D kresba – čáry, oblouky, šrafy (úkol uživatele 2026-12-01, základ 22) – v `docs/STAV-kresba-2d.md` (Rozhodl Code 1–10), scéna `?ukazka=kresba-2d`, terasa a osa v `dum`
-
-- Jádro `drafting/` (položky v `model.drafts`, vlastník podlaží nebo řez, pero a typ čáry, šrafa z knihovny,
-  ostrůvky), příkazy `draft.*`, `draftIds` ve službě výběru, `element.extend` / `trim` i pro 2D čáry, dotaz
-  `draft.list`; přichytávání ke kresbě; nástroje Shift+L / P / A / K / B / H v paletě, v půdorysu i v řezu;
-  Stěna z čáry (V) po 2D čáře; migrace 63 → 64. Rozděleno: anotace řezu do `section/annotations.ts`,
-  stisk na anotace do `select/annotation-press.ts`, zkratky řezu do `section-tool-key.ts`.
-
 ### Rovina řezu v místě otvoru (pokyn uživatele 2026-12-01, vzor Revit / Archicad / ČSN) – v `docs/STAV-rovina-rezu.md` (průzkum, Rozhodl Code 1–5), scéna `?ukazka=rovina-rezu`, okno koupelny v `dum`
-
-- Okno, dveře, nika i otvor celé nad rovinou řezu (parapet pod 2 000) se řežou ve středu své výšky: stěna
-  přerušená, okno kreslené; nadsvětlík čárkovaně. `opening/plan-cut.ts`, příkaz `opening.setPlanDisplay`
-  (info box *Zobrazení v půdorysu*), dotaz `opening.list` › `planCutHeight`; bez migrace.
-
 ### Strop podkroví napojený na střechu (pokyn uživatele 2026-12-01, vzor Archicad) – v `docs/STAV-strechy.md` (Rozhodl Code 1–8), scéna `?ukazka=strop-strecha`, strop i v `dum`
-
-- Funkce desky **Strop** a typ S1 (SDK, parozábrana, krokve s TI); `slab.joinRoof` / `slab.unjoinRoof`, dotaz
-  `slab.roofJoins`; Spojit prvky (E) strop × střecha, info box *Napojení na střechu*; společné vrstvy v pokosu
-  bez čáry, nad stropem jen krytina a podklad (řez, 3D, výkaz, popis skladby, IFC); migrace 62 → 63.
-  Otvor v napojeném stropu (půdní schody) se vyřízne i ve 3D (dodělávka 2026-12-01).
-
 ### Nástroj ve 3D okně (připomínka uživatele 2026-12-01) – v `docs/STAV-3d.md` (Rozhodl Code), scéna `?ukazka=nastroj-3d`
-
-- Ve 3D jen Výběr, Trám, Spojit; jiný nástroj se při aktivaci 3D přepne na Výběr, v paletě zašedlý, návrat do půdorysu ho vrátí.
-
 ### Vikýř na hřeben bez otvoru u hřebene (připomínka uživatele 2026-12-01) – v `docs/STAV-vikyr.md` (Rozhodl Code 23), scéna `?ukazka=vikyr-strecha`
-
-- Střecha vikýře na hřeben se s protější rovinou spojí jako hřeben (pokos přes všechny vrstvy), otvor sahá
-  k hřebeni, žádný klín; s posunem pod hřeben zůstává zlom.
-
 ### Zlom střechy vikýře a hlavní střechy (hlášení uživatele 2026-12-01) – v `docs/STAV-vikyr.md` (nastudováno, Rozhodl Code 21–22), scéna `?ukazka=vikyr-strecha`
-
-- Vrstvy nad izolací se ve zlomu spojí pokosem (krytina hlavní střechy pod vikýř nepokračuje), izolace obou
-  střech jedna plocha, svislá hrana otvoru na horní výměně; vikýř na hřeben nepřeleze hřeben.
-
 ### Trasování podlaží – šedý odkaz a přichytávání (připomínka uživatele 2026-12-01) – v `docs/STAV-rozhrani.md` (Rozhodl Code), scéna `?ukazka=trasovani`
-
-- Odkaz jednou šedou (intenzita = odstín), výplně a šrafy plnou světlejší šedou (`trace/look.ts`); přichytávání
-  k bodům a hranám stěn, desek, střech, otvorů a trámů odkazu (`snap/trace-snap.ts`, popisek „· odkaz“, bez
-  napojení); volba v nabídce, Shift+F2, zapamatování (`bim-light.trace`); dotazy `trace.reference`, `plan.snapPoint`.
-
 ### Oprava vikýře v řezu (hlášení uživatele 2026-12-01) – v `docs/STAV-vikyr.md` (Rozhodl Code 18–20), scéna `?ukazka=vikyr-strecha`
-
-- Střecha vikýře na hřeben (výchozí, sklon se spočítá; *Pod hřebenem o*, *Zadaným sklonem*), napojení na
-  horní líc hlavní střechy (`roof.joinRoof`, Revit Join Roof) bez klínu a překryvu, střecha za řezem jako
-  průmět těles vrstev; migrace 61 → 62.
-
 ### Správa podlaží – okno Nastavení podlaží (připomínka uživatele 2026-12-01) – v `docs/STAV-podlazi.md` (Rozhodl Code 1–7), scéna `?ukazka=podlazi`, 1.PP v `dum`
-
-- Okno jako Archicad: Vložit nad / pod (1.PP), Duplikovat, Smazat, přečíslování; v řezu tažení a přejmenování úrovně.
-
 ### Vikýř – etapa 1: typ vikýře a skladby (cesta A schválena uživatelem 2026-12-01) – v `docs/STAV-vikyr.md` (Rozhodl Code 12–17 k potvrzení), scéna `?ukazka=vikyr-typ`, typ i v `dum`
-
-- Typ vikýře (tvar, typ stěny čela a bočnic, střecha – *jako hlavní*), výchozí „Pultový – dřevěná rámová stěna“
-  (rámová stěna 260), změna typu přestaví vikýře; příkazy `dormerType.*`, dotaz `dormerType.list`; rohy čela
-  a bočnic jako uložená napojení; nadezdívka pod čelem v líci fasády přerušená otvorem; Editor typů › Vikýře;
-  migrace 60 → 61.
-
-Podrobnosti kroků z 2026-11-29 a 2026-11-30 jsou v `docs/STAV-archiv-3.md`.
-
 ### Výšková kóta šipkou s odkazovou čarou (pokyn uživatele 2026-11-30, vzor detailu R1) – v `docs/STAV-rezy.md` (Rozhodl Code), scéna `?ukazka=vyskova-sipka`
-
 ### Odkazová čára popisky místnosti (pokyn uživatele 2026-11-30) – scéna `?ukazka=mistnost-odkaz`, komora ve 2.NP v `dum`
-
 ### Ikony – pravidla stylu, galerie, obecné akce z Lucide (připomínka uživatele 2026-11-30) – zkusit `…/BIM-light/#ikony` (Nastavení ▸ Galerie ikon)
-
 ### Tab a karta prvku (připomínka uživatele 2026-11-30) – scéna `?ukazka=tab-karta`
-
 ### Trám v řezu – šrafa konstrukce obtéká trám, pozednice ořízne krokev (pokyn uživatele 2026-11-30) – v `docs/STAV-krov.md` (Rozhodl Code), scéna `?ukazka=tram-v-rezu`
-
 ### Oprava: krov v pohledu prosvítal střechou (hlášení uživatele 2026-11-30) – v `docs/STAV-krov.md` (Rozhodl Code), scéna `?ukazka=krov-pohled-zakryt`
-
 ### Vikýř – pultový vikýř, otvor ve střeše, výměny v krovu (2026-11-30) – v `docs/STAV-vikyr.md` (průzkum, Rozhodl Code 1–11), scéna `?ukazka=vikyr`, vikýř i v `dum`
-
 ### Spodní lišta v jednom řádku, nahoře o řádek méně (připomínka uživatele 2026-11-30) – výchozí stránka
-
 ### Krov S4d – výstupy pro tesaře (2026-11-30) – v `docs/STAV-krov.md`, scéna `?ukazka=krov-kusovnik`, výkresy i v `dum`
-
 ### Krov S4c – plné vazby: ležatá stolice, stávající krov podle zaměření (2026-11-30) – v `docs/STAV-krov.md`, scény `?ukazka=krov-vazby`, `?ukazka=krov-lezata`
-
 ### Nastavení kót ve stylu (pokyn uživatele 2026-11-30) – v `docs/STAV-koty-nastaveni.md` (průzkum Revit / Archicad / ČSN, Rozhodl Code 1–9), scéna `?ukazka=nastaveni-kot`
-
 ### Písmo kót ISOCPEUR a číslo 1 mm nad kótou (pokyn uživatele 2026-11-30), scéna `?ukazka=koty-oken`
-
 ### Kótování oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30) – v `docs/STAV-okna-dvere.md` (i Rozhodl Code 20–23), scéna `?ukazka=koty-oken`
-
 ### Nápověda N1 – panel, stránky v markdownu, přehledy příkazů a kláves (2026-11-30) – v `docs/STAV-napoveda.md` (i Rozhodl Code 1–5), zkusit `?napoveda`
-
 ### Okna a dveře – popisky O01 a dveří, zateplení přes rám (2026-11-30) – v `docs/STAV-okna-dvere.md` (Rozhodl Code 5, 24–26), scéna `?ukazka=okna-popisky`
-
 ### Okna a dveře – směr otevírání a kování v pohledech, co je vidět ve stylu (2026-11-30) – v `docs/STAV-okna-dvere.md` (Rozhodl Code 13, 18, 19), scéna `?ukazka=okna-otevirani`
-
 ### Připomínky k oknům a dveřím 1–7 (2026-11-30) – v `docs/STAV-okna-dvere.md` (i Rozhodl Code 6, 7, 15–17), scéna `?ukazka=okna-oblouk`
-
 ### Pásek zadaný výškou napojení na sloupek od podlahy a úhlem (pokyn uživatele 2026-11-30) – v `docs/STAV-krov.md` (i Rozhodl Code), scéna `?ukazka=krov-pasek-vyska`
-
 ### Připomínky k rozhraní – aktivní ikony, karta prvku u všech prvků, tlačítka Zobrazení v okně, záhlaví 3D (2026-11-30) – v `docs/STAV-rozhrani.md` (i Rozhodl Code), scéna `?ukazka=ui-pripominky`
-
 ### Starší kroky 2026-11-26 až 2026-11-29 (okna a dveře F1–F4, ukládání, krov, skupiny, střechy, řezy, desky, stěny, šrafy) – nadpisy v `docs/STAV-archiv-2.md`
 
 ## Rozhodl Code (k potvrzení)
