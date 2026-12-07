@@ -187,12 +187,11 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 26-2 | střední | C | `roomInfo` pro jednu místnost počítá geometrii všech místností podlaží a volá se v cyklech (`room/queries.ts`). |
 | 26-3 | nízký | A | Kopie místnosti přebírá výjimky povrchů klíčované id stěn původní místnosti (`transform/movers-hosted.ts`). |
 | 26-4 | nízký | B | Odkazová čára popisky místnosti má typ čáry napevno `solid` (`room/draw-leader.ts`). |
-| 27-1 | nízký | A | Smazání typu úpravy ho bez dotazu odebere ze všech místností, jiné typy použité smazat nejdou (`commands/covering/type.ts`). |
 | 27-2 | nízký | C | Mezipaměti ploch povrchů a spárořezu jsou klíčované celým `Model` (`covering/surfaces.ts`, `tiles.ts`). |
 | 27-3 | nízký | B | Náhradní barva povrchu bez materiálu je napevno `#d8d8d8` mimo funkci grafiky (`covering/color.ts`). |
 | 27-4 | nízký | A | Výjimky povrchů pro stěnu zůstávají v místnosti i po smazání stěny (`covering/types.ts`, `rules/delete.ts`). |
-| R1207-4 | nízký | C | Tažení počátku v okně výkresu obkladu počítá každý snímek `editor.preview` + celou kresbu pohledu (panely jsou v mezipaměti jen pro týž model); ve velké místnosti s malým formátem zkusit ztlumit na snímek (`apps/web/src/ui/room-elevation/RoomElevationCanvas.tsx`, `elevation-input.ts`). *(kontrola výkresu obkladu)* |
 | R1207-5 | nízký | A | Výkres obkladu jedné stěny (`face` = `wallId:strana`) po smazání stěny zůstane a kreslí jen hlášku (jako Revit, STAV-povrchy Rozhodl Code 8); nic ho nenabídne smazat ani přesměrovat na novou stěnu (`room-elevation/types.ts`, `integrity/check-views.ts`). *(kontrola výkresu obkladu)* |
+| R1207-6 | nízký | D | Volné jméno kopie typu (`freeName`) je napsané pětkrát zvlášť – v okně typů (`CoveringTypes.tsx`, `RoofTypes.tsx`, `SlabTypeActions.tsx`, `TypeList.tsx`) i v jádře (`covering/type-load.ts`, `material/shared.ts`); sjednotit do jedné funkce jádra. *(kontrola typů úprav)* |
 
 ## Kóty
 

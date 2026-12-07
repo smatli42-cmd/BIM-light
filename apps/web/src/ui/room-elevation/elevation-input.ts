@@ -22,6 +22,8 @@ export class ElevationInput {
   private delta: Vec2 = { x: 0, y: 0 };
   private dragging = false;
   private pan: Vec2 | null = null;
+  /** Poslední zkušební model: stejný posun nad stejným modelem = tentýž náhled i kresba z mezipaměti. */
+  private last: { base: Model; key: string; model: Model | null } | null = null;
 
   constructor(
     private readonly s: Session,
@@ -75,13 +77,24 @@ export class ElevationInput {
       this.s.run('covering.setOrigin', originParams(o, this.delta));
     this.origin = this.start = this.pan = null;
     this.dragging = false;
+    this.last = null;
   }
 
-  /** Zkušební model během tažení (náhled přepočteného spárořezu), jinak null. */
+  /**
+   * Zkušební model během tažení (náhled přepočteného spárořezu), jinak null. Snímky se stejným posunem
+   * (zaokrouhleno na mm) dostanou tentýž model, takže se spárořez ani kresba pohledu nepočítají znovu
+   * (fronta R1207-4).
+   */
   previewModel(): Model | null {
     const o = this.origin;
     if (!o || !this.dragging) return null;
-    return this.s.editor.preview('covering.setOrigin', originParams(o, this.delta));
+    const params = originParams(o, this.delta);
+    const key = JSON.stringify(params);
+    const base = this.s.model;
+    if (this.last?.base === base && this.last.key === key) return this.last.model;
+    const model = this.s.editor.preview('covering.setOrigin', params);
+    this.last = { base, key, model };
+    return model;
   }
 
   /** Kurzor: nad křížkem ruka s křížem (move), při posunu výkresu ručička. */
