@@ -1,9 +1,7 @@
 // Info box – záložka Typ okna / dveří (Ardit „Typ okna (IfcWindowType)“, katalog okna-dveře 22): pole se
 // generují z popisu parametrů příkazu windowType.update (základ 15b), každá změna = jeden příkaz (Undo).
 import {
-  HANDLE_NAMES,
-  LOCK_NAMES,
-  ROSETTE_NAMES,
+  DEFAULT_LINTEL,
   describeGrid,
   EMPTY_PROPS,
   windowInstancesOf,
@@ -15,86 +13,16 @@ import type { Session } from '../../session/session.ts';
 import { openWindowEditor } from '../../session/window-state.ts';
 import { SchemaForm } from '../SchemaForm.tsx';
 
-export const WINDOW_LABELS: Record<string, string> = {
-  name: 'Název typu',
-  mark: 'Značka',
-  width: 'Šířka otvoru',
-  height: 'Výška otvoru',
-  joint: 'Připojovací spára',
-  sill: 'Výchozí parapet',
-  kind: 'Druh',
-  rise: 'Vzepětí',
-  high: 'Vyšší strana',
-  depth: 'Hloubka',
-  color: 'Barva rámu',
-  materialName: 'Materiál rámu',
-  sash: 'Šířka křídla',
-  ref: 'Osazení od',
-  offset: 'Odsazení',
-  left: 'vlevo',
-  right: 'vpravo',
-  top: 'nahoře',
-  on: 'Zapnuto',
-  overhang: 'Přesah přes líc',
-  thickness: 'Tloušťka',
-  leaf: 'Tloušťka křídla',
-  threshold: 'Výška prahu',
-  railing: 'Zábradlí – výška',
-  handle: 'Klika / madlo',
-  rosette: 'Rozeta / štít',
-  lock: 'Zámek',
-  hinges: 'Počet závěsů',
-  handleHeight: 'Výška kliky (0 = střed)',
-  closer: 'Samozavírač',
-  ventilation: 'Mikroventilace',
-  childLock: 'Dětská pojistka',
-  product: 'Výrobek kování',
-};
+import {
+  LINTEL_LABELS,
+  OPTIONS,
+  PROP_LABELS,
+  REVEAL_KINDS,
+  SHAPE_KINDS,
+  WINDOW_LABELS,
+} from './window-type-labels.ts';
 
-const opts = (pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
-const SHAPE_KINDS = opts([
-  ['rect', 'rovná'],
-  ['arch', 'půlkruh'],
-  ['segment', 'segment'],
-  ['slope', 'šikmá'],
-  ['round', 'kruh'],
-]);
-const REVEAL_KINDS = opts([
-  ['straight', 'rovné'],
-  ['rebate', 'zalomené (polodrážka)'],
-  ['splay', 'šikmé'],
-]);
-
-const named = (m: Readonly<Record<string, string>>) =>
-  Object.entries(m).map(([value, label]) => ({ value, label }));
-
-const OPTIONS = {
-  handle: named(HANDLE_NAMES),
-  rosette: named(ROSETTE_NAMES),
-  lock: named(LOCK_NAMES),
-  high: [
-    { value: 'left', label: 'vlevo' },
-    { value: 'right', label: 'vpravo' },
-  ],
-  ref: [
-    { value: 'center', label: 'středu stěny' },
-    { value: 'exterior', label: 'vnějšího líce' },
-    { value: 'core', label: 'líce jádra' },
-    { value: 'interior', label: 'vnitřního líce' },
-  ],
-};
-
-const PROP_LABELS: Record<string, string> = {
-  reference: 'Reference (Pset)',
-  product: 'Výrobek',
-  lintel: 'Překlad',
-  glazing: 'Zasklení',
-  thermal: 'Uw (ThermalTransmittance)',
-  fire: 'Požární odolnost',
-  security: 'Bezpečnostní třída',
-  acoustic: 'Akustická třída',
-  note: 'Poznámka',
-};
+export { WINDOW_LABELS } from './window-type-labels.ts';
 
 type Obj = Record<string, unknown>;
 
@@ -125,6 +53,11 @@ function Group({
   value: Obj;
   keys?: string[];
 }) {
+  const lintel = path[0] === 'lintel';
+  const materials = [
+    { value: '', label: 'Železobeton (výchozí)' },
+    ...Object.values(s.model.materials).map((m) => ({ value: m.id, label: m.name })),
+  ];
   const run = (k: string, v: unknown) =>
     s.run('windowType.update', {
       typeId: t.id,
@@ -135,8 +68,12 @@ function Group({
       <summary>{title}</summary>
       <SchemaForm
         fields={part(s, path, keys)}
-        labels={WINDOW_LABELS}
-        options={{ ...OPTIONS, kind: path[0] === 'shape' ? SHAPE_KINDS : REVEAL_KINDS }}
+        labels={lintel ? { ...WINDOW_LABELS, ...LINTEL_LABELS } : WINDOW_LABELS}
+        options={{
+          ...OPTIONS,
+          kind: path[0] === 'shape' ? SHAPE_KINDS : REVEAL_KINDS,
+          ...(lintel ? { materialId: materials } : {}),
+        }}
         value={value}
         onChange={run}
       />
@@ -175,11 +112,14 @@ const GROUPS: readonly [string, string[], string[] | null, 'window' | 'door' | n
   ['Parapet vnější', ['sills', 'outer'], null, 'window'],
   ['Zábradlí', [], ['railing'], 'window'],
   ['Křídlo a práh', ['door'], null, 'door'],
+  ['Překlad (řez)', ['lintel'], null, null],
   ['Kování', ['hardware'], null, null],
 ];
 
 const at = (t: WindowType, path: string[]): Obj =>
-  path.reduce<Obj>((o, k) => (o[k] ?? {}) as Obj, t as unknown as Obj);
+  path[0] === 'lintel'
+    ? ((t.lintel ?? { ...DEFAULT_LINTEL, on: false }) as unknown as Obj)
+    : path.reduce<Obj>((o, k) => (o[k] ?? {}) as Obj, t as unknown as Obj);
 
 function TypeButtons({ s, t }: { s: Session; t: WindowType }) {
   const n = windowInstancesOf(s.model, t.id);
