@@ -33,11 +33,12 @@ test('katalog-schodiste 45: nástroj Schodiště výstupní čárou do L, kontro
   await page.getByTestId('tool-stair').click();
   await expect(page.getByTestId('stair-check-step')).toContainText('2h + b');
   await expect(page.getByTestId('stair-new-label')).toContainText('18 × 166,7/296');
+  // Čára v ose: klik nástup, klik konec 1. ramene (9 × 296), klik doprava = podesta v rohu a 2. rameno.
   await clickAt(page, 0, 0);
-  await clickAt(page, 3300, 0);
-  await moveTo(page, 3300, -2700);
+  await clickAt(page, 2700, 0);
+  await moveTo(page, 3164, -2700);
   expect(await page.evaluate(() => !!window.__bim!.overlay().previewModel)).toBe(true);
-  await clickAt(page, 3300, -2700);
+  await clickAt(page, 3164, -2700);
   await expect.poll(async () => (await stairs(page)).length).toBe(1);
   const [s] = await stairs(page);
   expect(s?.runs.map((r) => r.risers)).toEqual([10, 8]);

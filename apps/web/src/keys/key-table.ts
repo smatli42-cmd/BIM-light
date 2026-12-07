@@ -10,6 +10,7 @@ export type KeyContext =
   | 'Výkres'
   | 'Výběr'
   | 'Kreslení stěny'
+  | 'Kreslení schodiště'
   | 'Kreslení 2D'
   | 'Trám'
   | 'Okno a dveře'
@@ -116,6 +117,9 @@ const OTHER: readonly KeyEntry[] = [
   k('M', 'Kreslení stěny', 'Druh úseku řetězu (úsečka / oblouk)'),
   k('Enter', 'Kreslení stěny', 'Dokončit řetěz'),
   k('Backspace', 'Kreslení stěny', 'Ubrat poslední bod'),
+  k('Space', 'Kreslení schodiště', 'Poloha čáry: levý okraj / osa / pravý okraj'),
+  k('Enter', 'Kreslení schodiště', 'Vytvořit schodiště z nakreslených ramen'),
+  k('Backspace', 'Kreslení schodiště', 'Ubrat poslední rameno'),
   k('Space', 'Trám', 'Svislé zarovnání trámu'),
   k('Tab', 'Trám', 'Další prvek pod kurzorem'),
   k('Shift+Tab', 'Trám', 'Předchozí prvek pod kurzorem'),

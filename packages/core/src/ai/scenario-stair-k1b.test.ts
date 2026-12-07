@@ -1,0 +1,31 @@
+// AI scénář – schodiště etapa K1b (navrh-schodiste-ai-2-rozhodnuti U6 body 1, 3, 4; C1, C4): totéž, co
+// nástroj a úchopy myší, jedním příkazem z registru. Kreslení čárou = stair.create se zónami (každý klik konec
+// ramene, podesta za ním); předvolba se uloží po zónách (footprintFrom zones); úprava hranice = stair.setFootprint.
+import { describe, expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+const P = 'navrh-schodiste-2 / 2.3';
+
+interface Get {
+  perFlight: number[];
+  flights: { going: number }[];
+  zones: { kind: string }[];
+}
+
+describe(`AI scénář: ${P} – nástroj a úpravy hranic (K1b)`, () => {
+  it(`${P}: předvolba U uložená po zónách, rameno vedle ramene, podesta přes obě`, () => {
+    const c = start();
+    const [id] = c.ai.call<string[]>('stair.createPreset', {
+      storeyId: c.storeyId,
+      shape: 'U-landing',
+      origin: { x: 0, y: 0 },
+      height: 3000,
+      footprintFrom: 'zones',
+    });
+    const s = must(c.ai.call<{ footprintFrom: string }[]>('stair.list', { stairId: id })[0]);
+    expect(s.footprintFrom).toBe('zones');
+    const get = c.ai.call<Get>('stair.get', { stairId: id });
+    expect(get.zones.map((z) => z.kind)).toEqual(['flight', 'landing', 'flight']);
+    expect(get.perFlight.reduce((a, b) => a + b, 0)).toBe(18);
+  });
+});

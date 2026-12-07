@@ -1,6 +1,7 @@
 // Úpravy stopy (navrh-schodiste-2 část 2.3, doplněk E3): délka přímého ramene od pevného konce (pohne se jen
 // druhý konec – základ 25), osa stopy pro přesun a úchopy a přenesení špendlíků na novou stopu.
 import { add, dist, dot, mid, mul, sub, type Vec2 } from '../geometry/index.ts';
+import { convexHull } from '../wall-roof/section.ts';
 import { flightDir, isStraightFlight, type StairFlightZone, type StairZone } from './footprint.ts';
 
 /** Přímé rameno dané délky; `keep` = který konec zůstane na místě. */
@@ -50,4 +51,24 @@ export function keepPins(next: readonly StairZone[], old: readonly StairZone[]):
     if (z.kind === 'landing' && o.kind === 'landing') return { ...z, level: z.level ?? o.level };
     return z;
   });
+}
+
+/**
+ * Sousední podesty z čáry (U = dva rohy a nulový kus mezi nimi) spojené do jedné zóny – obrys je konvexní
+ * obal (podesty z čáry jsou obdélníky vedle sebe). Pro uložení stopy po zónách: jedna podesta = jeden obrys
+ * s úchopy.
+ */
+export function mergeLandings(zones: readonly StairZone[]): StairZone[] {
+  const out: StairZone[] = [];
+  for (const z of zones) {
+    const last = out[out.length - 1];
+    if (z.kind === 'landing' && last?.kind === 'landing' && z.outline !== 'auto' && last.outline !== 'auto')
+      out[out.length - 1] = {
+        kind: 'landing',
+        outline: convexHull([...last.outline, ...z.outline]),
+        level: last.level ?? z.level,
+      };
+    else out.push(z);
+  }
+  return out;
 }

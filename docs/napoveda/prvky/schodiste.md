@@ -15,8 +15,15 @@ ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z po
 1. Nástroj **Schodiště** v paletě vlevo (ikona stupňů, *Shift+S*).
 2. V info boxu nahoře je **Kontrola ČSN 73 4130** pro výšku podlaží; nastav *Výstupní čáru* (vlevo / osa /
    vpravo), *V zalomení*, šířku ramene, výšku (prázdné = do podlaží nad) a typ.
-3. Metoda **Výstupní čárou**: klik nástup, kliky lomy – jakmile se všechny stupně do čáry vejdou, schodiště se
-   vytvoří samo (Enter / dvojklik dřív). Tracker ukazuje stupně a kolik čáry ještě chybí.
+3. Metoda **Výstupní čárou**: kreslíš čáru se šířkou ramene, která leží na **levém okraji, v ose nebo na pravém
+   okraji** (*Mezerník* přepíná, jako strana stěny). Klik = nástup, každý další klik = **konec ramene** – hrana
+   ramene je přesně tam, kde klikneš. Konec se chytá na **celé stupně**, na **líc stěny** a na **hranu otvoru ve
+   stropě**. **Podesta** za ramenem vznikne sama podle směru dalšího kliku: rovně = mezipodesta, doleva / doprava
+   = podesta v rohu (do L), zpět vedle = podesta přes obě ramena (do U, mezera *Zrcadlo (U)*). V zalomení
+   *Zabíhavé stupně* se roh do L vyplní kosými stupni. U kurzoru je **Stupně 9 / 18 · b · h · 2h + b · Délka**
+   a zbylé stupně jsou **šedě** za koncem ramene. Jakmile jsou nakreslené všechny stupně, schodiště se vytvoří
+   samo (Enter / dvojklik dřív, *Backspace* ubere poslední rameno). Uloží se **stopa ze zón** – hranice jdou potom
+   táhnout úchopy.
 4. Metoda **Předvolba tvaru** (rovné, s mezipodestou, do L, U – s podestou i se zabíhavými stupni): klik nástup, druhý klik směr výstupu.
 5. *Správce typů…* otevře Editor typů › Schodiště (konstrukce, zobrazení v půdorysu, ramena a stupně).
 

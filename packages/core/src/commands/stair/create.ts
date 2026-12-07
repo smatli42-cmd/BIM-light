@@ -5,6 +5,7 @@ import type { Id, IdGenerator } from '../../ids/index.ts';
 import { resolveHeight } from '../../model/height.ts';
 import type { Model, VariantRef } from '../../model/types.ts';
 import { stairSteps } from '../../stair/calc.ts';
+import { mergeLandings } from '../../stair/footprint-edit.ts';
 import { stairGeometry } from '../../stair/geometry.ts';
 import { defaultStairType } from '../../stair/library.ts';
 import { cantileverWall } from '../../stair/wall.ts';
@@ -39,7 +40,14 @@ interface CreateParams extends StairFields {
   footprint?: StairZone[];
   division?: DivisionFields;
   railingTypeId?: Id;
+  footprintFrom?: 'line' | 'zones';
 }
+
+const FOOTPRINT_FROM = S.enumOf(
+  ['line', 'zones'],
+  'stopa z čáry: line = stair.update s čárou ji vytvoří znovu (výchozí), zones = uloží se po zónách ' +
+    '(dál se upravuje stair.setFootprint)',
+);
 
 /** Zábradlí po nakreslení (Ardit, Revit): na stranu / obě strany nového schodiště (S3). */
 function withRailings(model: Model, s: Stair, p: CreateParams, newId: IdGenerator, variant: VariantRef) {
@@ -100,7 +108,10 @@ function createStair(model: Model, p: CreateParams, newId: IdGenerator, variant:
   };
   if (!p.footprint) checkCorners(base);
   // Stopa: zadané zóny, nebo rychlé vytvoření z čáry se šířkou (rozhodnutí C1); dál je pevná.
-  const s = p.footprint ? withZones(base, p.footprint) : withLineFootprint(t.model, base);
+  const lined = p.footprint ? withZones(base, p.footprint) : withLineFootprint(t.model, base);
+  // `zones` = stopa z čáry se uloží po zónách a dál se z čáry nepřepočítá (nástroj, úchopy okrajů).
+  const s =
+    p.footprintFrom === 'zones' && !p.footprint ? withZones(lined, mergeLandings(lined.footprint)) : lined;
   const st = checkStair(t.model, autoWall(t.model, s));
   const r = withRailings({ ...t.model, stairs: { ...t.model.stairs, [st.id]: st } }, st, p, newId, variant);
   return { model: r.model, created: [s.id, ...r.ids] };
@@ -129,6 +140,7 @@ export const stairCreate = defineCommand<CreateParams>({
       },
       ...STAIR_FIELDS,
       railingTypeId: { ...S.id, description: 'typ zábradlí po nakreslení (railingType.list)' },
+      footprintFrom: FOOTPRINT_FROM,
     },
     ['storeyId'],
   ),
@@ -137,6 +149,7 @@ export const stairCreate = defineCommand<CreateParams>({
 
 interface PresetParams extends Omit<StairFields, 'lineAt' | 'corners'> {
   railingTypeId?: Id;
+  footprintFrom?: 'line' | 'zones';
   storeyId: Id;
   shape: StairShape;
   origin: Vec2;
@@ -166,6 +179,7 @@ export const stairCreatePreset = defineCommand<PresetParams>({
       gap: S.number('zrcadlo U (mm), výchozí 0', { minimum: 0 }),
       ...Object.fromEntries(Object.entries(STAIR_FIELDS).filter(([k]) => k !== 'lineAt' && k !== 'corners')),
       railingTypeId: { ...S.id, description: 'typ zábradlí po nakreslení (railingType.list)' },
+      footprintFrom: FOOTPRINT_FROM,
     },
     ['storeyId', 'shape', 'origin'],
   ),

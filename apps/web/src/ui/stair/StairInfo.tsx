@@ -55,9 +55,9 @@ export function NewStairInfo({ s }: { s: Session }) {
               items={TURN}
               on={(v) => set('turn', v)}
             />
-            <Num label="Zrcadlo (U)" testid="stair-gap" value={d.gap} on={(v) => set('gap', v)} />
           </>
         )}
+        <Num label="Zrcadlo (U)" testid="stair-gap" value={d.gap} on={(v) => set('gap', v)} />
       </Section>
       <InstanceSections v={d as InstanceValues} set={set} storeyHeight={storeyHeight(s)} tid="stair-new" />
       <Section title="Typ schodiště">
@@ -110,6 +110,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
             tid="stair-sel"
             corners={st.corners.length > 1 && <StairCorners s={s} st={st} />}
             zones={st.footprintFrom === 'zones'}
+            winders={st.footprint.some((z) => z.kind === 'flight' && z.left.length > 2)}
           />
           <StairDivisionSection s={s} st={st} />
           <StairSupportsSection s={s} st={st} />

@@ -6,6 +6,8 @@ export * from './layout.ts';
 export * from './footprint.ts';
 export * from './footprint-edit.ts';
 export * from './footprint-from-line.ts';
+export * from './footprint-draw.ts';
+export * from './draw-stops.ts';
 export * from './division.ts';
 export * from './skeleton.ts';
 export { skeletonLayout } from './skeleton-layout.ts';

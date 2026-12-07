@@ -70,6 +70,9 @@ function drawSnap(ctx: Ctx, s: Session, o: Overlay) {
   ctx.fillText(o.snap.label, p.x + 10, p.y - 10);
 }
 
+/** Šedá rozpracovaného zbytku (barva rozhraní, ne kresby modelu). */
+const PENDING = '#9a9a9a';
+
 export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
   const v = s.viewport;
   // Předzvýraznění jen pod kurzorem v okně (po odjetí myši, např. do 3D okna, zmizí).
@@ -80,6 +83,13 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
   for (const g of o.ghosts ?? []) {
     poly(ctx, s, g);
     ctx.fillStyle = 'rgba(43,140,255,0.12)';
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.strokeStyle = PENDING;
+  for (const g of o.pending ?? []) {
+    poly(ctx, s, g);
+    ctx.fillStyle = 'rgba(128,128,128,0.12)';
     ctx.fill();
     ctx.stroke();
   }

@@ -127,6 +127,8 @@ interface InstanceProps {
   corners?: ComponentChildren;
   /** Stopa zadaná po zónách: čára, zalomení a šířka neplatí – tvar určují okraje zón. */
   zones?: boolean;
+  /** Stopa po zónách má zabíhavé rameno (okraje s lomy): nabídne vyrovnání stupňů. */
+  winders?: boolean;
 }
 
 /** Poloha čáry v šířce ramene a zalomení (jen stopa z čáry). */
@@ -146,16 +148,20 @@ function LineSection({ v, set, tid, corners }: InstanceProps) {
         on={(x) => set('corner', x)}
       />
       {corners}
-      {(v.corner === 'winders' || corners) && (
-        <Pick
-          label="Vyrovnání stupňů"
-          testid={`${tid}-winder-method`}
-          value={v.winderMethod}
-          items={WINDER_METHODS.map((m) => [m, WINDER_METHOD_NAMES[m]] as const)}
-          on={(x) => set('winderMethod', x)}
-        />
-      )}
+      {(v.corner === 'winders' || corners) && <WinderPick v={v} set={set} tid={tid} />}
     </Section>
+  );
+}
+
+function WinderPick({ v, set, tid }: Pick<InstanceProps, 'v' | 'set' | 'tid'>) {
+  return (
+    <Pick
+      label="Vyrovnání stupňů"
+      testid={`${tid}-winder-method`}
+      value={v.winderMethod}
+      items={WINDER_METHODS.map((m) => [m, WINDER_METHOD_NAMES[m]] as const)}
+      on={(x) => set('winderMethod', x)}
+    />
   );
 }
 
@@ -167,6 +173,7 @@ export function InstanceSections(props: InstanceProps) {
       {props.zones ? (
         <Section title="Stopa" testid={`${tid}-zones`}>
           <p>Stopa je zadaná po zónách – šířku a tvar ramen určují okraje zón, podestu její obrys.</p>
+          {props.winders && <WinderPick {...props} />}
         </Section>
       ) : (
         <LineSection {...props} />

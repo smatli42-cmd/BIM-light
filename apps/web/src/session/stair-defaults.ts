@@ -84,5 +84,12 @@ export function stairPresetParams(s: Session, origin: { x: number; y: number }, 
     direction,
     turn: d.turn,
     gap: d.gap,
+    // Hotové schodiště má stopu ze zón (úchopy okrajů), ne čáru (rozhodnutí C1).
+    footprintFrom: 'zones' as const,
   };
+}
+
+/** stair.create se stopou ze zón (nástroj kreslí čárou, ukládá zóny – rozhodnutí C1). */
+export function stairZoneParams(s: Session, footprint: readonly unknown[]) {
+  return { ...common(s), footprint };
 }

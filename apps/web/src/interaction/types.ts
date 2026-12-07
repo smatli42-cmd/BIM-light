@@ -73,6 +73,8 @@ export interface Overlay {
   readonly snap?: { readonly point: Vec2; readonly label: string } | null;
   /** Náhled stěn (obrysy v mm). */
   readonly ghosts?: readonly (readonly Vec2[])[];
+  /** Šedý náhled toho, co ještě zbývá nakreslit (zbylé stupně schodiště, doplněk E1). */
+  readonly pending?: readonly (readonly Vec2[])[];
   /** Pomocné úsečky (osa zrcadlení, směr otočení…). */
   readonly lines?: readonly (readonly [Vec2, Vec2])[];
   /** Základní body příkazů. */
