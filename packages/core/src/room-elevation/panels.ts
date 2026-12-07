@@ -71,11 +71,13 @@ function wallRuns(model: Model, room: Room): WallRun[] {
   const byId = new Map(walls.map((w) => [w.id, w]));
   const count = new Map<string, number>();
   return [g.outline, ...g.holes].flatMap((loop) =>
-    loopRuns(model, walls, loop).map((run) => {
+    loopRuns(model, walls, loop).flatMap((run) => {
+      const wall = byId.get(run.wallId);
+      if (!wall) return [];
       const key = `${run.wallId}:${run.side}`;
       const index = count.get(key) ?? 0;
       count.set(key, index + 1);
-      return { run, index, wall: byId.get(run.wallId) as Wall };
+      return [{ run, index, wall }];
     }),
   );
 }

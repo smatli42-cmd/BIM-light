@@ -6,6 +6,7 @@ import type { Drawing, Primitive, SkippedItem } from '../drawing/primitives.ts';
 import { showsTileJoints } from '../covering/draw-joints.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import type { Room } from '../room/types.ts';
 import { viewDimensionSettings } from '../style/dimension-settings.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { categoryState, detailOf } from '../view/effective.ts';
@@ -14,8 +15,19 @@ import { drawPanel, type PanelCtx } from './draw-panel.ts';
 import { drawLegend, legendLines } from './legend.ts';
 import { elevationLook } from './look.ts';
 import { elevationPanels } from './panels.ts';
+import type { RoomElevation } from './types.ts';
 
 const cache = new WeakMap<Model, Map<Id, Drawing>>();
+
+/** Panely pohledu; chyba výpočtu (spárořez, výšky líců) se zapíše do `skipped` a kreslí se prázdný pohled. */
+function safePanels(model: Model, room: Room, view: RoomElevation, skipped: SkippedItem[]) {
+  try {
+    return elevationPanels(model, room, view.face, view.scale);
+  } catch (e) {
+    skipped.push({ kind: 'room', id: room.id, reason: e instanceof Error ? e.message : String(e) });
+    return [];
+  }
+}
 
 function compute(model: Model, id: Id): Drawing {
   const view = model.roomElevations[id];
@@ -33,9 +45,9 @@ function compute(model: Model, id: Id): Drawing {
     joints: showsTileJoints(model, view),
   };
   const set = viewDimensionSettings(model.display, view);
-  const panels = elevationPanels(model, room, view.face, view.scale);
   const out: Primitive[] = [];
   const skipped: SkippedItem[] = [];
+  const panels = safePanels(model, room, view, skipped);
   let bottom = 0;
   for (const p of panels) {
     try {

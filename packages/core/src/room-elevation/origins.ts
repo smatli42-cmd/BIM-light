@@ -18,7 +18,10 @@ export interface ElevationOrigin {
   readonly at: Vec2;
 }
 
-/** Počátky spárořezu pohledu (jeden na klíč – stejný líc rozdělený otvorem má jeden počátek). */
+/**
+ * Počátky spárořezu pohledu: jeden křížek na panel a klíč. Líc rozdělený na víc úseků má křížek v každém
+ * úseku, všechny táhnou týž `covering.setOrigin`, takže se pohnou spolu.
+ */
 export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin[] {
   const e = model.roomElevations[elevationId];
   const room = e && model.rooms[e.roomId];

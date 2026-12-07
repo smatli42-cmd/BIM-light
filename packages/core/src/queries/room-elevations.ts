@@ -3,7 +3,7 @@
 import { S } from '../commands/schema.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { elevationPanels, toDrawing } from '../room-elevation/panels.ts';
+import { elevationPanels, toDrawing, type RoomElevationPanel } from '../room-elevation/panels.ts';
 import type { RoomElevation } from '../room-elevation/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -13,7 +13,13 @@ const pt = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
 function panelsOf(m: Model, e: RoomElevation) {
   const room = m.rooms[e.roomId];
   if (!room) return [];
-  return elevationPanels(m, room, e.face, e.scale).map((p) => ({
+  let panels: RoomElevationPanel[];
+  try {
+    panels = elevationPanels(m, room, e.face, e.scale);
+  } catch (err) {
+    return [{ error: err instanceof Error ? err.message : String(err) }];
+  }
+  return panels.map((p) => ({
     mark: p.mark,
     place: p.place,
     ...(p.wallId && { wallId: p.wallId, side: p.side }),
