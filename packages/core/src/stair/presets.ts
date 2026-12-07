@@ -9,7 +9,14 @@ import type { StairCorner } from './types.ts';
 import { walklineFromOuter } from './walk.ts';
 
 export type StairShape =
-  'straight' | 'straight-landing' | 'L-landing' | 'L-winders' | 'U-landing' | 'U-winders' | 'three-run';
+  | 'straight'
+  | 'straight-landing'
+  | 'L-landing'
+  | 'L-winders'
+  | 'U-landing'
+  | 'U-winders'
+  | 'three-run'
+  | 'curved';
 export const STAIR_SHAPES: readonly StairShape[] = [
   'straight',
   'straight-landing',
@@ -18,7 +25,11 @@ export const STAIR_SHAPES: readonly StairShape[] = [
   'U-landing',
   'U-winders',
   'three-run',
+  'curved',
 ];
+
+/** Tvary po oblouku (K4): stopa = zóna po oblouku (`presets-arc.ts`), ne čára. */
+export const ARC_SHAPES: readonly StairShape[] = ['curved'];
 
 export const STAIR_SHAPE_NAMES: Readonly<Record<StairShape, string>> = {
   straight: 'rovné jednoramenné',
@@ -28,6 +39,7 @@ export const STAIR_SHAPE_NAMES: Readonly<Record<StairShape, string>> = {
   'U-landing': 'dvouramenné lomené s podestou (U)',
   'U-winders': 'do U se zabíhavými stupni',
   'three-run': 'trojramenné se dvěma podestami',
+  curved: 'točité (rameno po oblouku)',
 };
 
 export interface PresetInput {
@@ -81,6 +93,7 @@ export function presetPoints(p: PresetInput, steps: StairSteps): PresetResult | 
   const side = p.turn === 'left' ? leftNormal(d) : mul(leftNormal(d), -1);
   const b = steps.tread;
   const o = p.origin;
+  if (ARC_SHAPES.includes(p.shape)) return 'Tvar po oblouku se zadává středem a poloměrem (arcPresetZone)';
   if (p.shape === 'straight')
     return { points: [o, add(o, mul(d, (steps.risers - 1) * b))].map(round), corners: [] };
   const [t1, t2] = splitTreads(steps.risers);

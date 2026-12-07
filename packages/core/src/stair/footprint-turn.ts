@@ -5,7 +5,7 @@
 // vnitřní přes zrcadlo). Na podestu: zóna se rozdělí kolmicemi k výstupní čáře na začátku a na konci ohybu,
 // podesta je plocha mezi nimi. Čistá geometrie – výsledek jde do `stair.setFootprint`.
 import { add, cross, dist, dot, mid, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
-import type { StairFlightZone, StairZone } from './footprint.ts';
+import { isArcFlight, zoneSide, type StairFlightZone, type StairZone } from './footprint.ts';
 import { edgeHit, polyLength, subPolyline } from './polyline.ts';
 import { landingOutline } from './footprint-grips.ts';
 import { walkAt, type WalkTurn } from './walk.ts';
@@ -31,6 +31,7 @@ const dirIn = (p: readonly Vec2[], end: boolean) =>
 
 /** Ohyby výstupní čáry zabíhavé zóny (U = jeden lom). */
 function bends(z: StairFlightZone): { from: number; to: number }[] {
+  if (isArcFlight(z)) return []; // rameno po oblouku nemá lom (K4)
   const w = walkFromEdges(z.left, z.right);
   if (typeof w === 'string') return [];
   const width = dist(z.left[0] as Vec2, z.right[0] as Vec2);
@@ -55,7 +56,7 @@ export function stairTurns(zones: readonly StairZone[]): StairTurn[] {
         turn: 0,
         kind: 'landing',
         zones: Array.from({ length: i - lastFlight + 1 }, (_, k) => lastFlight + k),
-        straight: dot(dirIn(prev.left, true), dirIn(z.left, false)) > 0.999,
+        straight: dot(dirIn(zoneSide(prev, 'left'), true), dirIn(zoneSide(z, 'left'), false)) > 0.999,
       });
     for (const b of bends(z)) out.push({ turn: 0, kind: 'winders', zones: [i], straight: false, ...b });
     lastFlight = i;

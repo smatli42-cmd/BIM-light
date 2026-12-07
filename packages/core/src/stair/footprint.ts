@@ -2,7 +2,10 @@
 // Zóna stupňů (rameno) má levý a pravý okraj ve směru výstupu, zóna podesty mnohoúhelník nebo „sama“
 // (plocha mezi sousedními rameny). Stopa je uložený záměr a je pevná – dělení stupňů se jí přizpůsobuje,
 // nic se samo neposouvá. Špendlíky: počet výšek v zóně, výška podesty; výjimka stupně (úroveň, hrana).
-import { cross, dist, dot, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { cross, dist, dot, mid, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { arcEnd, arcError, arcPolyline, arcTangent, type StairFlightArc } from './arc-zone.ts';
+
+export type { StairFlightArc } from './arc-zone.ts';
 
 /** Zóna stupňů: okraje od první k poslední podstupnici; `risers` = špendlík počtu výšek (null = dopočítat). */
 export interface StairFlightZone {
@@ -10,6 +13,8 @@ export interface StairFlightZone {
   readonly left: readonly Vec2[];
   readonly right: readonly Vec2[];
   readonly risers: number | null;
+  /** Okraje jsou soustředné oblouky (točité, vřetenové – K4); chybí / null = lomené čáry. */
+  readonly arc?: StairFlightArc | null;
 }
 
 /** Zóna podesty: obrys, nebo `auto` = plocha mezi rameny; `level` = špendlík výšky nad nástupem (mm). */
@@ -73,8 +78,18 @@ const polyLen = (p: readonly Vec2[]) => p.slice(1).reduce((s, q, i) => s + dist(
 export const isRiserOnly = (z: StairFlightZone): boolean =>
   z.left.length === 2 && z.right.length === 2 && polyLen(z.left) < MIN_EDGE && polyLen(z.right) < MIN_EDGE;
 
+/** Je zóna rameno po oblouku (K4)? */
+export const isArcFlight = (z: StairFlightZone): z is StairFlightZone & { arc: StairFlightArc } => !!z.arc;
+
+/** Okraj zóny jako lomená čára (oblouk rozložený na krátké úsečky). */
+export function zoneSide(z: StairFlightZone, side: 'left' | 'right'): readonly Vec2[] {
+  const p = side === 'left' ? z.left : z.right;
+  return isArcFlight(z) ? arcPolyline(z.arc.center, p[0] as Vec2, z.arc.sweep) : p;
+}
+
 /** Směr výstupu na začátku ramene. */
 export function flightDir(z: StairFlightZone): Vec2 {
+  if (isArcFlight(z)) return arcTangent(z.arc, mid(z.left[0] as Vec2, z.right[0] as Vec2));
   if (!isRiserOnly(z)) return norm(sub(z.left[1] as Vec2, z.left[0] as Vec2));
   const e = sub(z.left[0] as Vec2, z.right[0] as Vec2);
   return norm({ x: e.y, y: -e.x });
@@ -82,6 +97,7 @@ export function flightDir(z: StairFlightZone): Vec2 {
 
 /** Je zóna přímé rameno (dva rovnoběžné přímé okraje stejného směru)? */
 export function isStraightFlight(z: StairFlightZone): boolean {
+  if (isArcFlight(z)) return false;
   if (z.left.length !== 2 || z.right.length !== 2) return false;
   if (isRiserOnly(z)) return true;
   const dl = norm(sub(z.left[1] as Vec2, z.left[0] as Vec2));
@@ -110,6 +126,11 @@ export function footprintError(zones: readonly StairZone[]): string | null {
     if (dist(z.left[0] as Vec2, z.right[0] as Vec2) < MIN_EDGE) return `${name}: rameno má nulovou šířku`;
     if (z.risers !== null && (!Number.isInteger(z.risers) || z.risers < 1))
       return `${name}: počet výšek musí být celé číslo od 1`;
+    if (isArcFlight(z)) {
+      const e = arcError(z.arc, z.left[0] as Vec2, z.right[0] as Vec2);
+      if (e) return `${name}: ${e}`;
+      continue;
+    }
     if (isRiserOnly(z)) continue;
     if (polyLen(z.left) < MIN_EDGE || polyLen(z.right) < MIN_EDGE)
       return `${name}: okraj ramene má nulovou délku`;
@@ -126,7 +147,9 @@ export function footprintError(zones: readonly StairZone[]): string | null {
 export const cloneZones = (zones: readonly StairZone[]): StairZone[] =>
   zones.map((z) =>
     z.kind === 'flight'
-      ? { kind: 'flight', left: z.left.map(pt), right: z.right.map(pt), risers: z.risers ?? null }
+      ? z.arc
+        ? arcZone(z.arc, pt(z.left[0] as Vec2), pt(z.right[0] as Vec2), z.risers ?? null)
+        : { kind: 'flight', left: z.left.map(pt), right: z.right.map(pt), risers: z.risers ?? null }
       : {
           kind: 'landing',
           outline: z.outline === 'auto' ? 'auto' : z.outline.map(pt),
@@ -136,6 +159,23 @@ export const cloneZones = (zones: readonly StairZone[]): StairZone[] =>
 
 const pt = (p: Vec2): Vec2 => ({ x: p.x, y: p.y });
 
+/** Zóna po oblouku ze začátků okrajů; konce se dopočítají (začátek otočený o středový úhel). */
+export function arcZone(
+  arc: StairFlightArc,
+  left0: Vec2,
+  right0: Vec2,
+  risers: number | null,
+): StairFlightZone {
+  const a = { center: pt(arc.center), sweep: arc.sweep };
+  return {
+    kind: 'flight',
+    left: [left0, arcEnd(a, left0)],
+    right: [right0, arcEnd(a, right0)],
+    risers,
+    arc: a,
+  };
+}
+
 /** Stopa přenesená zobrazením f; `flip` = zrcadlení (prohodí levý a pravý okraj, otočí obrys podesty). */
 export function mapZones(zones: readonly StairZone[], f: (p: Vec2) => Vec2, flip = false): StairZone[] {
   return zones.map((z) => {
@@ -143,6 +183,12 @@ export function mapZones(zones: readonly StairZone[], f: (p: Vec2) => Vec2, flip
       return z.outline === 'auto'
         ? z
         : { ...z, outline: flip ? z.outline.map(f).reverse() : z.outline.map(f) };
+    if (isArcFlight(z)) {
+      // Střed jde se zónou, zrcadlení obrátí směr otáčení; konce se dopočítají znovu.
+      const arc = { center: f(z.arc.center), sweep: flip ? -z.arc.sweep : z.arc.sweep };
+      const [l0, r0] = [f(z.left[0] as Vec2), f(z.right[0] as Vec2)];
+      return flip ? arcZone(arc, r0, l0, z.risers) : arcZone(arc, l0, r0, z.risers);
+    }
     const left = z.left.map(f);
     const right = z.right.map(f);
     return flip ? { ...z, left: right, right: left } : { ...z, left, right };

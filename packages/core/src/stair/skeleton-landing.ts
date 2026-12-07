@@ -3,7 +3,7 @@
 // proti sobě (U) plochu nedají: hloubku podesty musí říct obrys. A osa schodiště ze stopy pro kresbu
 // výstupní čáry přes podesty a pro trasu zábradlí (dnešní odběratelé čtou osu a šířku).
 import { add, cross, dist, dot, mid, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
-import type { StairFlightZone, StairZone } from './footprint.ts';
+import { zoneSide, type StairFlightZone, type StairZone } from './footprint.ts';
 import type { SkeletonFlight, SkeletonInput, SkeletonLanding } from './skeleton-types.ts';
 
 const dirAt = (p: readonly Vec2[], end: boolean): Vec2 =>
@@ -21,9 +21,10 @@ const area = (p: readonly Vec2[]) =>
 
 /** Obrys podesty mezi dvěma rameny, nebo null (bez plochy). */
 export function autoLanding(prev: StairFlightZone, next: StairFlightZone): Vec2[] | null {
-  const [l1, r1] = [prev.left[prev.left.length - 1], prev.right[prev.right.length - 1]] as [Vec2, Vec2];
+  const [pl, pr, nl] = [zoneSide(prev, 'left'), zoneSide(prev, 'right'), zoneSide(next, 'left')];
+  const [l1, r1] = [pl[pl.length - 1], pr[pr.length - 1]] as [Vec2, Vec2];
   const [l2, r2] = [next.left[0], next.right[0]] as [Vec2, Vec2];
-  const [d1, d2] = [dirAt(prev.left, true), dirAt(next.left, false)];
+  const [d1, d2] = [dirAt(pl, true), dirAt(nl, false)];
   const raw = [r1, meet(r1, d1, r2, d2), r2, l2, meet(l1, d1, l2, d2), l1].filter((p): p is Vec2 => !!p);
   const pts = raw.filter((p, i) => dist(p, raw[(i + raw.length - 1) % raw.length] as Vec2) > 0.5);
   return pts.length >= 3 && Math.abs(area(pts)) > 1 ? pts : null;

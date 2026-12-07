@@ -209,5 +209,6 @@ function flightOf(
     right: b.right,
     walk: b.walk,
     pinned: fr.zone.risers !== null,
+    ...(b.arc ? { arc: b.arc } : {}),
   };
 }

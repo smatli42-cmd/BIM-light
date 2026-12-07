@@ -6,7 +6,8 @@
 // (E8), hrany přes dělicí body a v ohybu vyrovnané (winders.ts).
 import { add, cross, dist, dot, mid, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairFlightZone, StairWalkline } from './footprint.ts';
-import { flightDir, isStraightFlight } from './footprint.ts';
+import { flightDir, isArcFlight, isStraightFlight } from './footprint.ts';
+import { arcInfoOf, buildArc, type ArcInfo } from './skeleton-arc.ts';
 import { flightTreads, shapeFromEdges, type FlightShape, type WinderMethod } from './winders.ts';
 import { fitChord } from './walk-edges.ts';
 
@@ -24,6 +25,8 @@ export interface FlightFrame {
   /** Délka výstupní čáry zóny (mm). */
   readonly length: number;
   readonly shape: FlightShape | null;
+  /** Rameno po oblouku (K4): stupně klíny mezi soustřednými okraji. */
+  readonly arc?: boolean;
 }
 
 export interface BuiltFlight {
@@ -42,12 +45,28 @@ export interface BuiltFlight {
   /** O kolik stupně přečnívají konec zóny (mm, pevné b). */
   readonly over: number;
   readonly ignoredPins: readonly number[];
+  /** Údaje oblouku (rameno po oblouku, K4). */
+  readonly arc?: ArcInfo;
 }
 
 export function flightFrame(z: StairFlightZone, walkline: StairWalkline = 'norm'): FlightFrame | string {
   const start = mid(z.left[0] as Vec2, z.right[0] as Vec2);
   const width = dist(z.left[0] as Vec2, z.right[0] as Vec2);
   const dir = flightDir(z);
+  if (isArcFlight(z)) {
+    const a = arcInfoOf(z, walkline);
+    return {
+      zone: z,
+      straight: false,
+      start,
+      dir,
+      endDir: a.endDir,
+      width: a.width,
+      length: a.length,
+      shape: null,
+      arc: true,
+    };
+  }
   if (isStraightFlight(z)) {
     const end = mid(z.left[1] as Vec2, z.right[1] as Vec2);
     const length = Math.max(0, dot(sub(end, start), dir));
@@ -152,6 +171,10 @@ function straightFlight(f: FlightFrame, o: Opts): BuiltFlight {
 
 /** Hrany a obrysy stupňů ramene; text = zabíhavé stupně nejdou postavit. */
 export function buildFlight(f: FlightFrame, o: Opts): BuiltFlight | string {
+  if (f.arc && isArcFlight(f.zone)) {
+    const a = buildArc(f.zone, o.walkline, o.treads, o.going);
+    return { ...a, arc: a.info, ignoredPins: [...o.pins.keys()] };
+  }
   if (f.straight || !f.shape) return straightFlight(f, o);
   const T = o.treads;
   const b = o.going === 'fit' ? fitChord(f.shape.walk, Math.max(1, T)) : o.going;

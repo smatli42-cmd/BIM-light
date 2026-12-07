@@ -2,7 +2,7 @@
 // druhý konec – základ 25), osa stopy pro přesun a úchopy a přenesení špendlíků na novou stopu.
 import { add, dist, dot, mid, mul, sub, type Vec2 } from '../geometry/index.ts';
 import { convexHull } from '../wall-roof/section.ts';
-import { flightDir, isStraightFlight, type StairFlightZone, type StairZone } from './footprint.ts';
+import { flightDir, isStraightFlight, zoneSide, type StairFlightZone, type StairZone } from './footprint.ts';
 
 /** Přímé rameno dané délky; `keep` = který konec zůstane na místě. */
 export function resizeFlight(
@@ -25,12 +25,15 @@ export function resizeFlight(
 export function zonesAxis(zones: readonly StairZone[]): Vec2[] {
   const out: Vec2[] = [];
   for (const z of zones)
-    if (z.kind === 'flight')
-      z.left.forEach((p, i) => {
-        const c = mid(p, z.right[Math.min(i, z.right.length - 1)] as Vec2);
+    if (z.kind === 'flight') {
+      // Oblouk (K4) po krátkých úsečkách – oba okraje mají stejný počet bodů.
+      const [L, R] = [zoneSide(z, 'left'), zoneSide(z, 'right')];
+      L.forEach((p, i) => {
+        const c = mid(p, R[Math.min(i, R.length - 1)] as Vec2);
         const last = out[out.length - 1];
         if (!last || dist(last, c) > 1) out.push(c);
       });
+    }
   const first = out[0] ?? { x: 0, y: 0 };
   return out.length >= 2 ? out : [first, add(first, { x: 1, y: 0 })];
 }

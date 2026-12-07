@@ -3,6 +3,7 @@
 // zabíhavými lomy jsou jedno rameno, winders.ts). Stupně se plní do ramen v pořadí podle délek (u zabíhavých
 // délka výstupní čáry); úsek mezi dvěma podestami kratší než jeden stupeň je jen podesta (U se zrcadlem).
 // Co se nevejde, prodlouží poslední rameno (výstraha `overflow`). Nic se neukládá (základ 4).
+import type { ArcInfo } from './skeleton-arc.ts';
 import { add, mul, type Vec2 } from '../geometry/index.ts';
 import type { StairSteps } from './calc.ts';
 import { flightUnits, stairBand, straightEdges, type Unit } from './layout-units.ts';
@@ -37,6 +38,8 @@ export interface StairRun {
   readonly walk: readonly Vec2[];
   /** Nejmenší šířka zabíhavého stupně na vnitřním okraji (mm); null = jen rovné stupně. */
   readonly narrowest: number | null;
+  /** Rameno po oblouku (točité, vřetenové – K4): střed, poloměry, úhel stupně; je i `winders`. */
+  readonly arc?: ArcInfo;
 }
 
 export interface StairLanding {

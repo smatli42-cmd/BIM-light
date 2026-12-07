@@ -2,6 +2,7 @@
 // dělení. Jen typy – výpočet je v skeleton.ts, hrany ramene v skeleton-flight.ts, podesty v skeleton-landing.ts.
 import type { Vec2 } from '../geometry/index.ts';
 import type { DivisionNote } from './division.ts';
+import type { ArcInfo } from './skeleton-arc.ts';
 import type { StairDivision, StairStepOverride, StairZone } from './footprint.ts';
 import type { WinderMethod } from './winders.ts';
 
@@ -51,6 +52,8 @@ export interface SkeletonFlight {
   readonly right: readonly Vec2[];
   readonly walk: readonly Vec2[];
   readonly pinned: boolean;
+  /** Rameno po oblouku (K4): střed, poloměry, úhel stupně. */
+  readonly arc?: ArcInfo;
 }
 
 export interface SkeletonLanding {

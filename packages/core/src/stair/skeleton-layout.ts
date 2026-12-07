@@ -44,6 +44,7 @@ const runOf = (f: SkeletonFlight, segment: number): StairRun => ({
   right: f.right,
   walk: f.walk,
   narrowest: f.narrowest,
+  ...(f.arc ? { arc: f.arc } : {}),
 });
 
 /** Rozvržení pro dnešní odběratele a osa schodiště; `lineCenter` = osa zadané čáry (stopa z čáry). */

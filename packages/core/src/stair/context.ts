@@ -15,6 +15,7 @@ import { wallGeometry } from '../wall/geometry.ts';
 import { allWalls, findWall, wallSection } from '../wall/queries.ts';
 import { allStairs, stairGeometry } from './geometry.ts';
 import type { Stair } from './types.ts';
+import { zoneSide } from './footprint.ts';
 
 export interface Box {
   readonly min: Vec2;
@@ -42,7 +43,11 @@ const overlaps = (a: Box, b: Box | null) =>
 /** Body stopy schodiště (okraje ramen a obrysy podest) – obálka pro okolí a výřez kresby. */
 export function stairPoints(s: Stair): Vec2[] {
   const zones = s.footprint.flatMap((z) =>
-    z.kind === 'flight' ? [...z.left, ...z.right] : z.outline === 'auto' ? [] : z.outline,
+    z.kind === 'flight'
+      ? [...zoneSide(z, 'left'), ...zoneSide(z, 'right')]
+      : z.outline === 'auto'
+        ? []
+        : z.outline,
   );
   return zones.length ? zones : [...s.points];
 }
