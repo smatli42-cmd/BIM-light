@@ -75,8 +75,10 @@ import { SPARY_3D_SCENE } from './scenes-sparorez-3d.ts';
 import { TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
 import { COVERING_TYPES_SCENE } from './scenes-povrchy-typy.ts';
 import { STAIR_AI_HALL, STAIR_AI_HALL_L } from './scenes-schodiste-ai.ts';
+import { SECTION_WINDOWS_SCENE } from './scenes-rez-okna.ts';
 
 export const SCENES: readonly Sample[] = [
+  SECTION_WINDOWS_SCENE,
   ...STAIR_K2_SCENES,
   SECTION_TERRAIN_SCENE,
   SECTION_3D_SCENE,
