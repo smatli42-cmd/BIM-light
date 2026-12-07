@@ -8,11 +8,10 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
-### Schodiště K1b – nástroj, úchopy hranic, značka podle ČSN, díly podle kostry (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 82–88), scény `?ukazka=schodiste-kresleni`, `schodiste-uchopy`, `schodiste-u-znacka`, `schodiste-zabradli-okraje`
+### Schodiště K1b, K1c – nástroj, úchopy, značka podle ČSN, zabíhavé stupně v novém modelu (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 82–93), scény `?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`, `schodiste-kresleni`, `schodiste-uchopy`, `schodiste-u-znacka`
 
-- Kreslení čárou se šířkou (klik = konec ramene, podesta sama, náhled zbytku), úchopy hranic hotového schodiště,
-  půdorysná značka podle ČSN 01 3420 jako nastavení stylu (`style.setStairSymbol`), zábradlí a díly po okrajích
-  a stupních kostry. Otevřené pro K1c v `docs/STAV-schodiste.md`.
+- K1c: zabíhavá zóna ze dvou obecných okrajů (b po tětivě), lom podesta / zabíhavé (`stair.setFootprint › turn`),
+  půlkroužek výstupní čáry, čísla stupňů průběžně přes podlaží, fronta R1207-1 až 3. Otevřené v `STAV-schodiste.md`.
 
 ### Schodiště K1a – stopa ze zón, dělení se špendlíky, kostra (2026-12-06) – v `docs/STAV-schodiste.md` (Rozhodl Code 68–81), scény `?ukazka=schodiste-z1`, `schodiste-spendlik`, `schodiste-stavajici`
 
@@ -293,7 +292,7 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 `kontrola-rozdilu`) a řádek do `docs/modely-chybovost.md`. K vyzkoušení z kol 7–8: `?ukazka=rozdeleni-steny`,
 `zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
 Aplikace je od 2026-12-04 v `apps/web` (dřív `apps/sandbox`).
-**Schodiště (nové pojetí):** K1a hotové 2026-12-06, K1b 2026-12-07 (`?ukazka=schodiste-kresleni`, `schodiste-uchopy`, `schodiste-u-znacka`, `schodiste-zabradli-okraje`); další krok **K1c** (obecné zabíhavé zóny, zbytky značky – seznam v `docs/STAV-schodiste.md`), pak K0 a K2 – `docs/navrh-schodiste-ai-2-rozhodnuti.md` část 4. Stará řada S je zastavená.
+**Schodiště (nové pojetí):** K1a hotové 2026-12-06, K1b a K1c 2026-12-07 (`?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`); další krok **K0 a K2** (zbytky po K1c v `docs/STAV-schodiste.md`) – `docs/navrh-schodiste-ai-2-rozhodnuti.md` část 4. Stará řada S je zastavená.
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.

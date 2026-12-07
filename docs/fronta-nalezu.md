@@ -175,6 +175,9 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 25-2 | nízký | A | Změna podlaží zábradlí přepíše jen `storeyId`, úseky dál odkazují na schodiště a desky původního podlaží (`commands/railing/edit.ts`). *(podezření)* |
 | K1a-2 | nízký | A | Zbytek po K1c: horní hrana **boční schodnice přímého ramene** (`sideStringerTop`) počítá sklon z průměru ramene; ostatní díly (i zabíhavé zóny – nášlapy, podstupnice, sloupky, schodnice, podhled) berou výšku a polohu stupně z kostry. |
 | K1a-3 | nízký | B | Zbytek po K1c: připíchnutá hrana stupně (`steps`) se u zabíhavé zóny nepoužije (`stair/skeleton-flight.ts` › `buildFlight`); `division.walkline` a oprava délky ramene při 2h + `treadMin` > `stepMax` už hotové. *(kontrola K1a)* |
+| K1c-1 | nízký | A | Přepnutí lomu (`setTurnKind`) ruší připíchnutí: `toWinders` zahodí `level` podesty a `risers` obou ramen, `toLanding` dá oběma ramenům `risers: null` – tiše, bez hlášky a bez testu (`stair/footprint-turn.ts`). *(kontrola K1c)* |
+| K1c-2 | nízký | A | `stairTurns` bere zónu jen s výškou (`isRiserOnly`) jako rameno – směr z jejích dvou bodů nemá s ramenem nic společného; chybí test lomu u takové zóny (`stair/footprint-turn.ts`). *(kontrola K1c)* |
+| K1c-3 | nízký | D | Schodiště z čáry se zabíhavými stupni: madlo a výplň jdou dál z osy + šířka / 2 (`railing/stair-side.ts` › `stairSidePath`), sloupky po okrajích ramene (`stair-posts.ts`) – dvě trasy pro totéž (dnes se kryjí, test chybí). *(kontrola K1c)* |
 
 ## Místnosti a povrchy
 
