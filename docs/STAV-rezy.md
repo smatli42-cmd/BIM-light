@@ -4,6 +4,26 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 
 ## Hotovo
 
+### Řezy dál – kóty terénu, plné praporky, Řez A / B ve 3D, 2026-12-07 (STAV Další krok 1; scény `?ukazka=rezy-praporky`, `?ukazka=rez-3d&3d`)
+
+- **Kóty terénu v řezu:** nový odkaz výškové kóty `{ kind: 'terrainMark', planLevelDimId, which: 'rt' | 'ut' }`
+  navázaný na kótu terénu u nároží v půdorysu (kroužek RT / UT). Hodnota i popisek („UT=-0,150“ podle
+  `terrainLabels` stylu řezu) jdou za ní; praporek stojí u rohu (uložené `at` = posun od rohu na výkrese),
+  plný (ČSN 01 3420). Roh je v řezu vidět v šířce výkresu a v pásmu pohledu (na rovině nebo za ní); rohy
+  promítnuté na stejné místo zastoupí bližší (`level-dim/terrain-section.ts`). Smazaná kóta terénu vezme
+  praporky s sebou ve všech cestách mazání (`followTerrainLevels` v `commands/follow.ts`). Kontrola
+  celistvosti zná nový odkaz. Příkaz `levelDim.terrain` (sectionId, planLevelDimIds, which), roh je i cíl
+  nástroje Výšková kóta (`levelDim.targets`), karta kóty ukazuje „upravený / rostlý terén“.
+- **Plné praporky:** tlačítko v záhlaví okna řezu (příkaz `style.setLevelMarkFill` stylu řezu, existoval jen
+  pro AI); stav vidí AI v `style.dimensionSettings` (`levelMarkFilled`).
+- **Okótovat…** v záhlaví okna řezu: Terén (RT / UT) a Parapety a nadpraží (`levelDim.openings`).
+- **Řez A / Řez B ve 3D:** rozbalovač Řez v liště 3D okna nabízí řezy projektu; příkaz
+  `view3d.cutBySection` uloží rovinu z `section.list → cutPlane3d`, kamera se natočí kolmo na řez;
+  `view3d.list` má `cutSectionId` (pozná se porovnáním roviny, `view-3d/cut-section.ts`).
+- Testy `level-dim/terrain-section.test.ts`, `view-3d/cut-section.test.ts`, AI `scenario-sections-terrain`,
+  e2e `rezy-teren-3d.spec.ts`; nápověda `anotace/vyskove-koty.md` (Kóty terénu, Plné praporky),
+  `anotace/rez-ve-3d.md`; kóty terénu i v Řezu A ukázkového domu.
+
 ### Výšková kóta šipkou s odkazovou čarou, hranice vrstev skladby, 2026-11-30 (pokyn uživatele se vzorem detailu R1; scéna `?ukazka=vyskova-sipka`)
 
 - Nový tvar značky výškové kóty v řezu `marker: 'arrow'` (vedle praporku `flag`): otevřená šipka (dvě čárky
@@ -67,6 +87,19 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 ### Starší kroky z 2026-11-27 – v `docs/STAV-rezy-archiv.md`
 
 ## Rozhodl Code (k potvrzení)
+
+- **Řezy dál (2026-12-07, standard Revit / Archicad):** (1) Terén v modelu stále není, proto kóta terénu
+  v řezu bere výšku z kóty terénu u nároží v půdorysu (asociativně, jako Revit Spot Elevation na toposurface)
+  – ne nové číslo; ruční `ref: terrain` zůstal. (2) UT nad čarou, RT pod ní (nepřekryjí se ani při stejné
+  výšce); co se vkládá, říká `terrainLabels.show` stylu řezu. (3) Praporek terénu od rohu ven od budovy:
+  vpravo 6 mm papíru, vlevo 18 + 6 mm (za značkami úrovní podlaží, jinak se texty překrývaly) – poloha se
+  uloží v mm výkresu, změna měřítka ji nepřepočítá (jako ostatní praporky); jde táhnout. (4) Viditelnost rohu:
+  v šířce výkresu, od roviny řezu (1 mm tolerance) do hloubky pohledu; zakrytí stěnou se nezkoumá (u pohledu
+  rozhodne „bližší roh“). (5) Plné praporky jsou vlastnost stylu (ne kóty) – tlačítko je v záhlaví okna řezu,
+  protože tam je styl řezu vidět; v okně Nastavení kót (styl půdorysu) není. (6) Řez ve 3D = jednorázové
+  převzetí roviny (Revit Orient to View), ne trvalá vazba: posunutý řez 3D nepřesune, rozbalovač pak ukáže
+  ruční rovinu. Zalomený řez = rovina prvního úseku. Hloubka pohledu řezu se ve 3D neuplatní (zatím jen rovina,
+  ne kvádr). Pohledy (fasády) v rozbalovači nejsou. Kamera po volbě řezu vodorovně kolmo na řez (bez náklonu).
 
 - **Výšková kóta šipkou (2026-11-30, vzor uživatele) – potvrzeno uživatelem 2026-12-01 („výšková kóta je ok“):** text ČSN 01 3420 ani ČSN 01 3495 není volně
   k dispozici (ověřeno vyhledáním; učební texty FAST VUT o tvaru značky nic neříkají), takže tvar podle

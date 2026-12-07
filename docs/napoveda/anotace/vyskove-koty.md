@@ -30,13 +30,38 @@ přepočítá. V řezu má dva tvary značky:
 - V info boxu kóty: **Tvar v řezu**, **Strana ramene**, absolutní kóta (m n. m. Bpv), zámek. **Del** smaže.
 - Zamčenou kótu nejde posunout ani změnit, smazat jde.
 
+## Kóty terénu v řezu
+
+Terén v řezu se kótuje z **kót terénu u nároží v půdorysu** (kroužek s RT / UT, nástroj Výšková kóta
+v půdorysu, značka kroužek). V záhlaví okna řezu rozbal **Okótovat… ▸ Terén (RT / UT)**: u každého rohu,
+který je v řezu vidět (v šířce řezu, na rovině řezu nebo za ní), přibude plný praporek **UT=−0,150** nad
+čarou a **RT=−0,350** pod ní. U pohledu (fasády) se přední a zadní roh promítnou na stejné místo – kótu dostane
+bližší (přední). Praporky stojí kousek od rohu ven od budovy (vlevo za značkami podlaží) a jdou s rohem.
+Hodnotu i popisek berou z kóty v půdorysu: změníš RT / UT v půdorysu (nebo popisky terénu ve stylu) a řez
+se přepočítá; smažeš kótu terénu – zmizí i její praporky v řezech. Co se vkládá (RT, UT, obojí), říká
+nastavení popisků terénu ve stylu. Stejně jde jedním klikem okótovat **Parapety a nadpraží** všech
+viditelných oken a dveří.
+
+## Plné praporky
+
+Podle ČSN 01 3420 je relativní kóta (k ±0,000) **prázdný** trojúhelník, absolutní kóta (m n. m.) a terén
+**plný**. Tlačítko **Plné praporky** v záhlaví okna řezu přepne styl řezu tak, že jsou plné všechny praporky
+(jako v Arditu) – platí pro všechny řezy a pohledy se stejným stylem, znovu stisknuté vrátí ČSN. Ctrl+Z vrátí.
+
 ## Typický postup – detail skladby střechy
 
 Otevři řez detailu (měřítko 1:20), nástroj Výšková kóta, tvar **šipka**, klik na horní líc skladby – vznikne
 kóta jako *+7,951* nad ramenem. Další šipky dej na rozhraní vrstev (např. EPS / ŽB) a rameno táhni tak,
 aby se texty nepřekrývaly. Vyzkoušej v ukázce [Výšková kóta šipkou](ukazka:vyskova-sipka).
 
+## Typický postup – terén v řezu
+
+V půdorysu 1.NP dej k nárožím kóty terénu (kroužek, RT a UT), otevři Řez A, **Okótovat… ▸ Terén**. Praporky,
+které překáží, táhni po výkrese. Vyzkoušej v ukázce [Řez – kóty terénu a plné praporky](ukazka:rezy-praporky).
+
 ## Pro AI
 
-`levelDim.create` s `marker: "arrow"` (volitelně `rise` v mm papíru a `side`), cíle včetně hranic vrstev
+`levelDim.terrain` (sectionId, volitelně planLevelDimIds a which: ut / rt / both) vloží kóty terénu s odkazem
+`ref: { kind: "terrainMark", planLevelDimId, which }`; plné praporky `style.setLevelMarkFill`, stav ukáže
+`style.dimensionSettings` (levelMarkFilled). `levelDim.create` s `marker: "arrow"` (volitelně `rise` v mm papíru a `side`), cíle včetně hranic vrstev
 (`ref: { kind: "layer", elementId, boundary }`, 0 = horní líc) vrací dotaz `levelDim.targets`.
