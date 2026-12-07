@@ -1,12 +1,17 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-07 – výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-07 – schodiště K5a výkres: kóty a řez (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Schodiště K5a – kóty v půdorysu, řez schodištěm, E6, E7 (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 140–148), scény `?ukazka=schodiste-vykres`, `schodiste-rez-tocite`
+
+- `stair.dimension` (kóty ramen, podest, zrcadla a výška podesty; jdou se schodištěm), `stair.section` (řez nástupním
+  ramenem 1 : 50 s popisem ramen, zakrytými hranami, výškami podest a světlými výškami), dotaz `stair.drawing`.
 
 ### Výkres obkladu – připomínky uživatele: A rozpiska se vzorky, B posun počátku spárořezu, C volné dělení stěny, doplnění 1–3, D strop a niky (2026-12-07) – v `docs/STAV-povrchy.md` (Rozhodl Code 3, 4, 5, 27–36), scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, `?ukazka=deleni-steny`, `?ukazka=krizek-sparorezu`, `?ukazka=nika-strop`
 
@@ -188,7 +193,7 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 `kontrola-rozdilu`) a řádek do `docs/modely-chybovost.md`. K vyzkoušení z kol 7–8: `?ukazka=rozdeleni-steny`,
 `zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
 Aplikace je od 2026-12-04 v `apps/web` (dřív `apps/sandbox`).
-**Schodiště (nové pojetí):** K1a hotové 2026-12-06, K1b a K1c 2026-12-07 (`?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`); K0, K2 a K3 hotové 2026-12-07; K4 (točité a vřetenové, `?ukazka=schodiste-tocite`, `schodiste-vretenove`) hotové 2026-12-07; další krok K5 na pokyn uživatele – `docs/navrh-schodiste-ai-2-rozhodnuti.md` část 4. Stará řada S je zastavená.
+**Schodiště (nové pojetí):** K1a hotové 2026-12-06, K1b a K1c 2026-12-07 (`?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`); K0, K2 a K3 hotové 2026-12-07; K4 (točité a vřetenové, `?ukazka=schodiste-tocite`, `schodiste-vretenove`) hotové 2026-12-07; K5a (výkres: kóty, řez, `?ukazka=schodiste-vykres`) hotové 2026-12-07, K5b běží – `docs/navrh-schodiste-ai-2-rozhodnuti.md` část 4. Stará řada S je zastavená.
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
 Na novém počítači stačí napsat „pokračuj“ (postup v `CLAUDE.md`), pracovní pokyny jsou v `docs/pracovni-postup.md`.

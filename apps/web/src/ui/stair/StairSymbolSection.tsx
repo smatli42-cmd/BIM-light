@@ -13,7 +13,7 @@ export function StairSymbolSection({ s }: { s: Session }) {
   const sym = stairSymbolOf(style);
   const set = (k: string, v: unknown) => s.run('style.setStairSymbol', { styleId: style.id, [k]: v });
   return (
-    <Section title={`Značka v půdorysu (styl ${style.name})`} testid="stair-symbol">
+    <Section title={`Značka schodiště (styl ${style.name})`} testid="stair-symbol">
       <Pick
         label="Zlom"
         testid="stair-symbol-break"
@@ -50,6 +50,15 @@ export function StairSymbolSection({ s }: { s: Session }) {
           onChange={(e) => set('walkOverLanding', e.currentTarget.checked)}
         />
         Výstupní čára i přes podestu
+      </label>
+      <label class="check">
+        <input
+          type="checkbox"
+          data-testid="stair-symbol-section-label"
+          checked={sym.sectionLabel}
+          onChange={(e) => set('sectionLabel', e.currentTarget.checked)}
+        />
+        Popis ramen v řezu (n × h × b)
       </label>
     </Section>
   );

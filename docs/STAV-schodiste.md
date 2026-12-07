@@ -5,6 +5,19 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K5a výkres schodiště – kóty, řez, E6, E7 (2026-12-07) – scény `?ukazka=schodiste-vykres`, `schodiste-rez-tocite`
+
+- **Kóty v půdorysu** (`stair.dimension`, info box › Výkres › Okótovat schodiště): délky ramen a podest, šířky
+  ramen a zrcadlo, celkové rozměry, výška podesty v rámečku; kóty se drží hran schodiště (obrys `stair`,
+  `stair/dim-edges.ts`), jdou s ním a zaniknou se smazáním. Dotaz `stair.drawing` (hrany, kóty, výšky, řezy).
+- **Řez schodištěm** (`stair.section`, tlačítko Řez schodištěm): osou nástupního ramene, 1 : 50, řezané se šrafou,
+  druhé rameno v pohledu, zakryté hrany schodiště čárkovaně (`section/hidden-parts.ts`), popis ramen podél sklonu
+  (`stair/section-labels.ts`), výšky podest čistá / hrubá a světlé výšky (`stair/section-annotations.ts`);
+  točité celé v pohledu. Výškové kóty mají nový odkaz `stair` (zóna podesty, `stair/levels.ts`).
+- E6 ověřeno testem (stejný materiál schodiště × deska bez čáry), E7 výstupní stupeň v řezu s popisem.
+- Dům: schodiště okótované a „Řez C – schodiště“. Rozhodl Code 140–148. Testy `dim-plan`, `section-k5`,
+  `section-e6-e7`, scénář `ai/scenario-stair-k5.test.ts`, e2e `schodiste-k5`.
+
 ### K4b vřetenové, díly po oblouku, řez, IFC, AI (2026-12-07) – scény `?ukazka=schodiste-vretenove`, `schodiste-vretenove-450`, `schodiste-oblouk-skladba`, `schodiste-ai-hala-ctverec`
 
 - **Vřetenové** (`stair.createPreset` › `spiral`, nástroj › Předvolba › Vřetenové): typ se skladbou Vřetenové
@@ -309,7 +322,7 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 ## Otevřené
 
 - **Po K4:** podestový poslední stupeň vřetenového (dnes atyp stupně ručně), distanční kroužky pod stupni,
-  zakončení dílů (ozub, svislý řez) a přesah stupnice na zabíhavém rameni, rovina řezu „točité v pohledu“ (K5),
+  zakončení dílů (ozub, svislý řez) a přesah stupnice na zabíhavém rameni, 
   ověřit s ČSN výstupní čáru po oblouku a posouzení vřetenových stupňů.
 - **Po K2:** díly `member` (jiná pravidla než vřeteno), `frame`, `free`, výjimky dílů u jednotlivých stupňů
   (atyp stupně je hotový v K3a, díly skladby po atypu zatím blok + stupnice), převod čtyř konstrukcí na skladby migrací; rozměry Z3 od uživatele; tloušťka dosavadního monolitu (fronta

@@ -274,7 +274,7 @@ podlahu. Když v podlaží nad leží nástup ramene přesně pod hranou podlahy
 podlaží**: schodiště, které navazuje na schodiště pod sebou (začíná ve výšce jeho konce a leží nad ním), číslo
 pokračuje (po 18 výškách dolního začne horní číslem 19). Ukázka: `?ukazka=schodiste-pulkrouzek-cisla`.
 
-**Značka v půdorysu** (info box vybraného schodiště) patří **stylu pohledu**, ne schodišti – změna platí pro všechna
+**Značka schodiště** (info box vybraného schodiště) patří **stylu pohledu**, ne schodišti – změna platí pro všechna
 schodiště v pohledech s tímto stylem: *Zlom* (se zalomením / dvojitá šikmá / jednoduchá / bez), *Popis* (po ramenech /
 jeden za schodiště / bez), *Čísla stupňů* (první a poslední / všechna / bez), *Číslování* (průběžně od
 nejnižšího podlaží / každé schodiště od 1) a *Výstupní čára i přes podestu*.
@@ -283,6 +283,31 @@ nástupem*, *Úhel* čáry řezu a může zlom určit sám (*Čára řezu* jiná
 
 Schodiště samo **vyřízne otvor ve stropě** nad sebou tam, kde by nevyšla podchodná výška. Když obrys otvoru
 upravíš ručně, otvor se **zamkne** a program ho dál nemění – jen kontrola upozorní, když podchodná výška nevyjde.
+
+## Výkres schodiště (kóty a řez)
+
+**Co to je:** podklady pro DPS podle ČSN 01 3420 – kóty schodiště v půdorysu a řez schodištěm. Nic se nekreslí
+ručně: kóty i řez se počítají ze schodiště a jdou s ním, když stopu upravíš.
+
+**Jak na to:** vyber schodiště, v info boxu › **Výkres**:
+
+- **Okótovat schodiště** – v půdorysu podlaží nástupu přidá řadu kót podél nástupního ramene (délky ramen
+  a hloubky podest, pod ní celková délka prostoru), příčnou řadu před nástupem (šířky ramen a zrcadlo, pod ní
+  celková šířka) a **výšku podesty v rámečku**. Kóty jsou běžné kóty podlaží ve skupině anotací – jdou posunout,
+  zamknout i smazat. Opakované kliknutí nahradí jen kóty z minula; ručně přidané a zamčené zůstanou. Ruční kótu
+  na hranu schodiště (nástupní a výstupní hrana, okraj ramene, hrana podesty) dáš nástrojem Kóta.
+- **Řez schodištěm** – založí řez v měřítku 1 : 50 vedený **nástupním ramenem** a otevře ho. Řezané části jsou
+  tlustě se šrafou, části v pohledu tence, hrany schodiště zakryté řezaným ramenem **čárkovaně**. Podél sklonu
+  každého ramene je popis **9 × 172,2 × 275** (výstupní stupeň jiné délky „+ h × b“). U každé podesty praporek
+  **čisté** úrovně (nášlap) nad čarou a **hrubé** (bez pochozí vrstvy) pod ní a **světlá výška** od podlahy
+  u nástupu ke stropu. **Točité a vřetenové** schodiště se neřeže – čára řezu leží vně a schodiště je celé
+  v pohledu.
+
+Popis ramen v řezu vypneš ve stylu: *Značka schodiště › Popis ramen v řezu*. Stejný materiál schodiště a desky
+(železobeton) se v řezu spojí bez dělicí čáry.
+
+**Typický postup:** nakresli schodiště → *Okótovat schodiště* → *Řez schodištěm* → doplň kóty v řezu podle
+potřeby. Ukázky: `?ukazka=schodiste-vykres`, `?ukazka=schodiste-rez-tocite`.
 
 ## Výběr a úpravy
 

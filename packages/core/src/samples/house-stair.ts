@@ -49,3 +49,14 @@ export function houseStair(c: SampleContext, groundId: Id, upperId: Id) {
     offset: 0,
   });
 }
+
+/**
+ * Výkres schodiště (K5): kóty schodiště v půdorysu 1.NP (délka ramen, podesta, šířky, zrcadlo, výška podesty)
+ * a řez schodištěm nástupním ramenem s výškovými kótami a světlou výškou. Až po řezech domu (písmena A, B).
+ */
+export function houseStairDrawing(c: SampleContext) {
+  const stair = Object.values(c.model.stairs)[0];
+  if (!stair) return;
+  c.run('stair.dimension', { stairId: stair.id, viewId: c.viewId, distance: 900 });
+  c.run('stair.section', { stairId: stair.id });
+}

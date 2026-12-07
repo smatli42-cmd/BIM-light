@@ -352,3 +352,31 @@ Další rozhodnutí S1:
 139. **Řez:** „točité vždy v pohledu“ (průzkum Z4) je pravidlo vedení roviny řezu ve výkresu (K5); když rovina
      oblouk protne, kreslí se skutečný průřez těles po ploškách.
 
+
+### K5a výkres schodiště – kóty, řez, E6, E7 (2026-12-07)
+
+140. **Hrany schodiště pro kóty:** obrys `stair` v odkazu kóty, číslo hrany = zóna · 32 + k (rameno: 0 nástup,
+     1 konec, 2+ úseky levého okraje, 16+ pravého; podesta: hrany obrysu, u `auto` z kostry). Číslo zůstává při
+     změně stopy, kóta zanikne jen se zánikem hrany (jako obrys desky). Dotaz `stair.drawing` hrany vypíše.
+141. **Rameno po oblouku** dává pro kóty jen nástupní a koncovou hranu; oblouk se kótuje poloměrem (zatím ne).
+142. **Rozvržení kót v půdorysu (`stair.dimension`):** řada podél ramen (délky ramen a podest) vpravo od směru
+     chůze nástupního ramene, příčná řada (šířky ramen, zrcadlo) před nástupem; 600 od stopy, druhá řada celková
+     o 400 dál (výchozí, parametry `distance`, `spacing`). Výška podesty v rámečku (čistá) v těžišti souvislých
+     podest stejné výšky. Generované kóty nesou `generatorId` = schodiště: nové volání je nahradí, zamčené a ruční
+     kóty zůstávají (základ 16). Kóty patří podlaží nástupu a skupině anotací pohledu.
+143. **Řez schodištěm (`stair.section`):** osou nástupního ramene, 1000 za stopu na obě strany, pohled na stranu
+     s větší částí schodiště (při shodě doleva), hloubka = rozsah schodiště + 300, měřítko 1 : 50, podrobnost
+     střední (kvůli popisu a zakrytým hranám). Točité (první rameno po oblouku): čára 500 vně, celé v pohledu (139).
+144. **Kóty v řezu:** u každé souvislé podesty čistá výška nad, hrubá pod (jen když se liší); světlá výška od
+     podlahy podlaží a od každé podesty ke spodnímu líci nejbližší desky nad – bod v otvoru desky se přeskočí
+     (nad podestou u otvoru pro schodiště proto kóta není). Kóty mají vazbu `stair` a zaniknou se zónou.
+145. **Zakryté hrany v řezu** (střední a jemná podrobnost): čárkovaně jen hrany schodiště za jeho vlastním řezaným
+     tělesem (hloubka > 1 mm), ostatní prvky ne – vzor Archicad „skryté hrany“ jen u schodiště.
+146. **E6:** spoj schodiště × deska stejného materiálu bez čáry řeší obecné slučování řezaných ploch stejného
+     materiálu (`section/cut-lines.ts`); priorita napojení se neměnila, hlídá test `section-e6-e7`.
+147. **E7:** výstupní stupeň (`flush`) je v řezu vidět jako těleso v úrovni podlahy; popis ramene v řezu je týž
+     text jako v půdorysu („n × h × b + h × b“), podél čáry předních hran, u přímých ramen rovnoběžných s řezem;
+     volba stylu `sectionLabel` (Styl › Značka schodiště › Popis ramen v řezu).
+148. **AI:** `stair.dimension` a `stair.section` jsou v registru (a tedy v nástrojích AI), do sady mostu MCP se
+     nepřidávají (počet nástrojů mostu beze změny); kótu na hranu schodiště zadá AI i ručně `dimension.create`
+     s obrysem `stair`.
