@@ -70,7 +70,10 @@ class TileOriginMode implements Mode {
     if (!this.dragging) return;
     const target = add(this.o.origin, sub(p.world, this.start.world));
     this.snap = this.s.snap(target, { alt: p.alt });
-    this.vector = sub(p.alt ? target : this.snap.point, this.o.origin);
+    const free = p.alt || !this.snap.snap;
+    const v = sub(free ? target : this.snap.point, this.o.origin);
+    // Mimo přichycení po celých mm (uložený posun bez desetin), Alt přesně.
+    this.vector = free && !p.alt ? { x: Math.round(v.x), y: Math.round(v.y) } : v;
   }
 
   up() {

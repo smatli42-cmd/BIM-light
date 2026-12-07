@@ -98,6 +98,15 @@ test('připomínky výkres obkladu B: úchyt s nápovědou, Posunout počátek �
   await expect(page.getByTestId('elevation-pick-origin')).not.toHaveClass(/(^| )on( |$)/);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await pts())[0]!.origin).toEqual(before.origin);
+  // Štětec a výběr bodu počátku se vzájemně vypínají (kontrola kroku B).
+  const on = /(^| )on( |$)/;
+  await page.getByTestId('elevation-pick-origin').click();
+  await page.getByTestId('elevation-brush-none').click();
+  await expect(page.getByTestId('elevation-pick-origin')).not.toHaveClass(on);
+  await page.getByTestId('elevation-pick-origin').click();
+  await expect(page.getByTestId('elevation-brush-none')).not.toHaveClass(on);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('elevation-pick-origin')).not.toHaveClass(on);
 });
 
 test('připomínky výkres obkladu B: v půdorysu info box › Posunout počátek → klik = počátek dlažby', async ({

@@ -148,9 +148,10 @@ export class OriginInput {
     return this.dragging || (screen && this.hit(screen)) ? 'move' : null;
   }
 
-  /** Esc: konec výběru bodu. */
+  /** Esc nebo zavření okna: konec výběru bodu i rozpracovaného tažení (bez příkazu). */
   cancel() {
     delete this.s.elevationEdit.pickOrigin;
-    this.shown = this.shownPanel = null;
+    this.origin = this.start = this.shown = this.shownPanel = this.last = null;
+    this.dragging = false;
   }
 }

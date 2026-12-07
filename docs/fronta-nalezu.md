@@ -194,6 +194,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 27-2 | nízký | C | Mezipaměti ploch povrchů a spárořezu jsou klíčované celým `Model` (`covering/surfaces.ts`, `tiles.ts`). |
 | 27-3 | nízký | B | Náhradní barva povrchu bez materiálu je napevno `#d8d8d8` mimo funkci grafiky (`covering/color.ts`). |
 | 27-4 | nízký | A | Výjimky povrchů pro stěnu zůstávají v místnosti i po smazání stěny (`covering/types.ts`, `rules/delete.ts`). |
+| R1207-10 | nízký | A | `covering.setOrigin` s `at` počítá posun vůči kotvě první plochy líce se spárořezem (`commands/covering/origin.ts › offsetFor`); u líce s víc dlážděnými zónami / úseky má každá plocha vlastní kotvu – výkres (úchyt první plochy) a dotaz `covering.originPoints` berou tutéž, ale pořadí není vynucené testem. *(kontrola kroku B)* |
+| R1207-11 | nízký | D | Chybí testy posunu počátku na stropu (`flipV` v `room-elevation/origins.ts › toPlane`), u stěny navázané přes roh s `at` a nástroje `tileOrigin` v půdorysu mimo e2e. *(kontrola kroku B)* |
 
 ## Kóty
 

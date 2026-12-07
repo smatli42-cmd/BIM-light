@@ -17,7 +17,10 @@ function Chip(p: { s: Session; id: Id | null; name: string; color?: string | und
   const on = s.elevationEdit.brush === id;
   const toggle = () => {
     if (on) delete s.elevationEdit.brush;
-    else s.elevationEdit.brush = id;
+    else {
+      s.elevationEdit.brush = id;
+      delete s.elevationEdit.pickOrigin;
+    }
     s.changed();
   };
   return (
@@ -49,6 +52,28 @@ function PickOrigin(p: { on: boolean; toggle: () => void }) {
   );
 }
 
+/** Přepínač rozsahu úprav: celá místnost / jen stěna (Ctrl obrátí jednou). */
+function Scope({ scope, set }: { scope: 'room' | 'wall'; set: (scope: 'room' | 'wall') => void }) {
+  return (
+    <span class="zone-scope" title="Čí zóny klik a tažení mění; Ctrl obrátí jednou">
+      <button
+        class={scope === 'room' ? 'on' : ''}
+        data-testid="elevation-scope-room"
+        onClick={() => set('room')}
+      >
+        Místnost
+      </button>
+      <button
+        class={scope === 'wall' ? 'on' : ''}
+        data-testid="elevation-scope-wall"
+        onClick={() => set('wall')}
+      >
+        Stěna
+      </button>
+    </span>
+  );
+}
+
 export function ZonePalette({ s }: { s: Session }) {
   const e = s.elevationEdit;
   const set = (patch: Partial<typeof e>) => {
@@ -58,26 +83,16 @@ export function ZonePalette({ s }: { s: Session }) {
   };
   const types = Object.values(s.model.coveringTypes).filter((t) => WALL_KINDS.includes(t.kind));
   const color = (id: Id | null) => (id ? s.model.materials[id]?.color : undefined);
+  // Štětec a výběr bodu počátku se vzájemně vypínají (jinak by klik zachytil počátek a štětec nemaloval).
+  const pick = () => {
+    delete e.brush;
+    set({ pickOrigin: !e.pickOrigin });
+  };
   return (
     <div class="zone-palette" data-testid="elevation-zone-palette">
-      <PickOrigin on={!!e.pickOrigin} toggle={() => set({ pickOrigin: !e.pickOrigin })} />
+      <PickOrigin on={!!e.pickOrigin} toggle={pick} />
       <span class="muted">Úpravy:</span>
-      <span class="zone-scope" title="Čí zóny klik a tažení mění; Ctrl obrátí jednou">
-        <button
-          class={e.scope === 'room' ? 'on' : ''}
-          data-testid="elevation-scope-room"
-          onClick={() => set({ scope: 'room' })}
-        >
-          Místnost
-        </button>
-        <button
-          class={e.scope === 'wall' ? 'on' : ''}
-          data-testid="elevation-scope-wall"
-          onClick={() => set({ scope: 'wall' })}
-        >
-          Stěna
-        </button>
-      </span>
+      <Scope scope={e.scope} set={(scope) => set({ scope })} />
       <label
         class="check"
         title="Hranice zóny se přichytí k celým řadám, otvorům a výškám jiných stěn (Alt = volně)"

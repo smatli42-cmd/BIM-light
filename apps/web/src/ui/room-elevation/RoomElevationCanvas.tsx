@@ -71,7 +71,7 @@ function keyDown(s: Session, index: number, e: KeyboardEvent, input: ElevationIn
   if (undoKey(s, index, e)) e.preventDefault();
   else if (e.key === 'Escape' && s.active === index) {
     const e2 = s.elevationEdit;
-    if (e2.brush === undefined && !e2.pickOrigin) return;
+    if (e2.brush === undefined && !e2.pickOrigin && !input.origins.active) return;
     delete e2.brush;
     input.origins.cancel();
     s.changed();
@@ -172,6 +172,7 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
   canvas.addEventListener('mousedown', onDown);
   const offWindow = listenWindow({ mousemove: onMove, mouseup: onUp, keydown: onKey });
   return () => {
+    input.origins.cancel();
     setStatus(s, undefined);
     offWindow();
     cancelAnimationFrame(frame);
