@@ -35,6 +35,20 @@ function Chip(p: { s: Session; id: Id | null; name: string; color?: string | und
   );
 }
 
+/** Tlačítko „Posunout počátek“: další klik do výkresu = nový počátek spárořezu (B, připomínky 2026-12-07). */
+function PickOrigin(p: { on: boolean; toggle: () => void }) {
+  return (
+    <button
+      class={p.on ? 'zone-origin on' : 'zone-origin'}
+      data-testid="elevation-pick-origin"
+      title="Posunout počátek spárořezu: klikni na bod stěny, kde má kladení začínat (roh, střed, osa okna, hrana zóny); Esc konec"
+      onClick={p.toggle}
+    >
+      Posunout počátek
+    </button>
+  );
+}
+
 export function ZonePalette({ s }: { s: Session }) {
   const e = s.elevationEdit;
   const set = (patch: Partial<typeof e>) => {
@@ -46,6 +60,7 @@ export function ZonePalette({ s }: { s: Session }) {
   const color = (id: Id | null) => (id ? s.model.materials[id]?.color : undefined);
   return (
     <div class="zone-palette" data-testid="elevation-zone-palette">
+      <PickOrigin on={!!e.pickOrigin} toggle={() => set({ pickOrigin: !e.pickOrigin })} />
       <span class="muted">Úpravy:</span>
       <span class="zone-scope" title="Čí zóny klik a tažení mění; Ctrl obrátí jednou">
         <button

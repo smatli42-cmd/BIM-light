@@ -21,11 +21,13 @@
   display: inline-flex;
 }
 .zone-scope button.on,
+.zone-origin.on,
 .zone-chip.on {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
 .zone-scope button,
+.zone-origin,
 .zone-chip {
   padding: 0.1rem 0.5rem;
   flex: none;

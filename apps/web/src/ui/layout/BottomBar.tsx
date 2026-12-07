@@ -50,8 +50,9 @@ function menuRows(s: Session): MoreRow[] {
 function Status({ s }: { s: Session }) {
   useCursor(s);
   const w = s.cursor.world;
-  // Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje.
-  const hint = cycleStatus(s) ?? s.tool.hint();
+  // Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje; nad oknem výkresu
+  // obkladu jeho nápověda (počátek spárořezu, zóny).
+  const hint = s.elevationEdit.status ?? cycleStatus(s) ?? s.tool.hint();
   return (
     <>
       <span class="hint" data-testid="hint" data-flex title={hint}>

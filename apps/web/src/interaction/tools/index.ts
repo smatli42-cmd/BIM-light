@@ -16,6 +16,7 @@ import { DimensionTool } from './dimension-tool.ts';
 import { OpeningTool } from './opening-tool.ts';
 import { WindowTool } from './window-tool.ts';
 import { PickLineTool } from './pick-line-tool.ts';
+import { TileOriginTool } from './tile-origin-tool.ts';
 import { RoomTool } from './room-tool.ts';
 import { DormerTool } from './dormer-tool.ts';
 import { StairTool } from './stair-tool.ts';
@@ -61,6 +62,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   zoomwin: (s) => new ZoomWindowTool(s),
   paste: (s) => new PasteTool(s),
   pickline: (s) => new PickLineTool(s),
+  tileOrigin: (s) => new TileOriginTool(s),
   wallOutline: (s) => new OutlineWallTool(s),
   wallWand: (s) => new WandWallTool(s),
   window: (s) => new WindowTool(s, 'window'),

@@ -24,6 +24,7 @@ import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
 import { faceOverlay, flatUnder, pressRoom, roomUnder, stampUnder } from './room-modes.ts';
 import { withTileOrigin } from './tile-origin-mode.ts';
+import { selectHint } from './select-hint.ts';
 import { openSectionAt, withSectionMarks } from './section-modes.ts';
 import { openSelectedSettings } from '../../../session/frame-dialog.ts';
 import { allUnder } from './plan-under.ts';
@@ -46,12 +47,7 @@ export class SelectTool implements Tool {
   }
 
   hint(): string {
-    if (this.mode?.active && this.mode.hint) return this.mode.hint;
-    if (this.s.selection.singleOpening)
-      return 'Táhni otvor po stěně nebo na jinou stěnu; klik na číslo kóty ho posune. Del smaže.';
-    if (this.s.selection.single)
-      return 'Táhni uzel nebo líc; klik na číslo kóty změní hodnotu; kolečko = trvalá kóta. Mezerník přehodí stranu.';
-    return 'Klikni na stěnu, Shift přidá. Tažení zleva = celé, zprava = i protnuté. Ctrl+A vše, Del smaže.';
+    return this.mode?.active && this.mode.hint ? this.mode.hint : selectHint(this.s);
   }
 
   /** Klik vybere celou skupinu, Ctrl+klik přidá / ubere jako Shift (pravidla-interakce: Skupiny 1, 3). */

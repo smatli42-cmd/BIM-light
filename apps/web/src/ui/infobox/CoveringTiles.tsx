@@ -1,12 +1,30 @@
 // Info box místnosti – spárořez (prvky stavby 9): počty dlaždic po typech (celé, řezané, celkem), upozornění
-// na úzké řezy, spáry přes roh (covering.setTileWrap) a posun počátku spárořezu číslem (podlaha a vybraná stěna). Tažení počátku dlažby je
-// v půdorysu (křížek ve vybrané místnosti). Vše příkazem covering.setOrigin; počítá jádro (roomTiling).
+// na úzké řezy, spáry přes roh (covering.setTileWrap) a posun počátku spárořezu číslem (podlaha a vybraná
+// stěna) nebo tlačítkem Posunout počátek (klik na bod v půdorysu / ve výkresu obkladu). Tažení počátku
+// dlažby je v půdorysu (křížek ve vybrané místnosti). Vše příkazem covering.setOrigin; počítá jádro.
 import { narrowLimit, roomTiling, tileCounts, type Room, type SurfaceTiling } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { openRoomElevation } from '../../session/section-windows.ts';
 import { NumberInput } from '../NumberInput.tsx';
 
 const r0 = (v: number) => Math.round(v);
 const SIDE_NAME: Record<string, string> = { floor: 'Podlaha', ceiling: 'Strop' };
+const FROM: Record<string, string> = { corner: 'od rohu', center: 'od středu', axis: 'od středu' };
+
+/**
+ * „Posunout počátek“ (krok B 2026-12-07): dlažba = nástroj v půdorysu (klik na bod), stěna = výkres obkladu
+ * místnosti s klikem na bod. Bez výkresu obkladu stěny zůstane posun číslem.
+ */
+function pickOrigin(s: Session, r: Room, key: string) {
+  if (!key.includes(':')) return s.setTool('tileOrigin');
+  const e = Object.values(s.model.roomElevations).find(
+    (x) => x.roomId === r.id && (x.face === null || x.face === key),
+  );
+  if (!e) return;
+  openRoomElevation(s, e.id);
+  s.elevationEdit.pickOrigin = true;
+  s.changed();
+}
 
 /** Posun počátku jedné plochy (X po ploše, Y nahoru / v půdorysu). */
 function OriginRow({ s, r, t }: { s: Session; r: Room; t: SurfaceTiling }) {
@@ -22,9 +40,23 @@ function OriginRow({ s, r, t }: { s: Session; r: Room; t: SurfaceTiling }) {
       offset: { x, y },
     });
   const id = wallId ? 'wall' : key;
+  const canPick =
+    !wallId ||
+    Object.values(s.model.roomElevations).some((x) => x.roomId === r.id && (x.face ?? key) === key);
   return (
     <div class="ib-row" data-testid={`tiles-origin-${id}`}>
-      <span class="muted">{SIDE_NAME[key] ?? 'Vybraná stěna'} – posun počátku</span>
+      <span class="muted">
+        {SIDE_NAME[key] ?? 'Vybraná stěna'} – posun počátku {FROM[t.tile.align]}
+      </span>
+      {canPick && (
+        <button
+          data-testid={`tiles-origin-${id}-pick`}
+          title="Klikni na bod (roh, střed stěny, osa okna…), kde má spárořez začínat"
+          onClick={() => pickOrigin(s, r, key)}
+        >
+          Posunout počátek
+        </button>
+      )}
       <span>
         X{' '}
         <NumberInput

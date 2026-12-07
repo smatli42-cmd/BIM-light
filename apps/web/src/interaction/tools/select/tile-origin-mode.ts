@@ -1,7 +1,9 @@
 // Počátek spárořezu dlažby v půdorysu (prvky stavby 9): ve vybrané místnosti s dlažbou je křížek
-// v počátku mřížky; tažení ho posune (zaokrouhleně, Alt přesně) a řezy se hned přepočítají v náhledu.
-// Uloží se příkazem covering.setOrigin jako posun vůči bodu zarovnání (základ 14).
-import { add, roomTiling, roundTo, sub, type Id, type Vec2 } from '@bim-light/core';
+// v počátku mřížky; tažení ho posune s přichytáváním půdorysu (rohy, středy a osy stěn, otvory – krok B
+// připomínek 2026-12-07; Alt volně) a řezy se hned přepočítají v náhledu. Uloží se příkazem
+// covering.setOrigin jako posun vůči bodu zarovnání (základ 14).
+import { add, roomTiling, sub, type Id, type SnapResult, type Vec2 } from '@bim-light/core';
+import { snapLabel } from '../wall-chain.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
@@ -48,7 +50,8 @@ class TileOriginMode implements Mode {
   active = true;
   private dragging = false;
   private vector: Vec2 = { x: 0, y: 0 };
-  readonly hint = 'Táhni počátek spárořezu dlažby; Alt = bez zaokrouhlení.';
+  private snap: SnapResult | null = null;
+  readonly hint = 'Táhni počátek spárořezu dlažby – přichytí se na roh, střed stěny, osu otvoru; Alt volně.';
 
   constructor(
     private readonly s: Session,
@@ -65,8 +68,9 @@ class TileOriginMode implements Mode {
     const far = Math.hypot(p.screen.x - this.start.screen.x, p.screen.y - this.start.screen.y) > DRAG_PX;
     if (!this.dragging && far) this.dragging = true;
     if (!this.dragging) return;
-    const v = sub(p.world, this.start.world);
-    this.vector = p.alt ? v : { x: roundTo(v.x), y: roundTo(v.y) };
+    const target = add(this.o.origin, sub(p.world, this.start.world));
+    this.snap = this.s.snap(target, { alt: p.alt });
+    this.vector = sub(p.alt ? target : this.snap.point, this.o.origin);
   }
 
   up() {
@@ -87,9 +91,10 @@ class TileOriginMode implements Mode {
     const at = add(this.o.origin, this.vector);
     return {
       ...(this.dragging && { previewModel: this.s.editor.preview('covering.setOrigin', this.params()) }),
-      guides: cross(this.s, at),
+      guides: [...cross(this.s, at), ...(this.snap?.guides ?? [])],
       markers: [at],
       selected: [this.o.roomId],
+      snap: this.snap?.snap ? { point: at, label: snapLabel(this.snap) } : null,
     };
   }
 }

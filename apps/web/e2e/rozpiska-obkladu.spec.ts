@@ -1,5 +1,7 @@
-// Prohlížečové testy připomínek k výkresu obkladu (2026-12-07): A rozpiska úprav se vzorky pod výkresem.
+// Prohlížečové testy připomínek k výkresu obkladu (2026-12-07): A rozpiska úprav se vzorky pod výkresem,
+// B posun počátku spárořezu (úchyt, nápověda, Posunout počátek ve výkresu i v půdorysu).
 import { expect, test, type Page } from './base.ts';
+import { clickAt, selection } from './helpers.ts';
 
 interface LegendRow {
   mark: string;
@@ -34,4 +36,85 @@ test('připomínky výkres obkladu A: rozpiska se vzorky v okně, velikost vzork
   await page.evaluate(() => window.__bim!.run('display.setPaperSizes', { paperSizes: { legendSwatch: 12 } }));
   // Větší čtvereček = víc spár ve vzorku; kresba se přepočítá bez chyby.
   await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeGreaterThan(before);
+});
+
+interface OriginPts {
+  origin: { x: number; y: number };
+  box: { u0: number; v0: number };
+}
+
+/** Bod výkresu (mm) na stránce podle data-view plátna výkresu. */
+async function onCanvas(page: Page, x: number, y: number) {
+  const c = page.getByTestId('elevation-canvas');
+  const box = (await c.boundingBox())!;
+  const v = JSON.parse((await c.getAttribute('data-view')) ?? '{}') as { s: number; ox: number; oy: number };
+  return { x: box.x + v.ox + x * v.s, y: box.y + v.oy - y * v.s };
+}
+
+test('připomínky výkres obkladu B: úchyt s nápovědou, Posunout počátek → klik na roh stěny, Ctrl+Z', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=pocatek-sparorezu');
+  await page.waitForFunction(
+    () => !!window.__bim && Object.keys(window.__bim.model().roomElevations).length > 0,
+  );
+  type Panel = {
+    mark: string;
+    wallId?: string;
+    side?: string;
+    x0: number;
+    origins: { at: { x: number; y: number } }[];
+  };
+  const all = (await page.evaluate(() => window.__bim!.query('roomElevation.list', {}))) as {
+    id: string;
+    name: string;
+    face: string | null;
+    roomId: string;
+    panels: Panel[];
+  }[];
+  const full = all.find((e) => e.face === null)!;
+  await page.getByTestId('ct-project').click();
+  await page.getByTestId(`open-elevation-${full.name}`).click();
+  const canvas = page.getByTestId('elevation-canvas');
+  await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeGreaterThan(200);
+  const a = full.panels.find((p) => p.mark === 'A' && p.origins.length)!;
+  const where = { roomId: full.roomId, place: 'wall', wallId: a.wallId, side: a.side };
+  const pts = () =>
+    page.evaluate((w) => window.__bim!.query('covering.originPoints', w), where) as Promise<OriginPts[]>;
+  // Nad úchytem nápověda ve stavovém řádku.
+  const g = await onCanvas(page, a.origins[0]!.at.x, a.origins[0]!.at.y);
+  await page.mouse.move(g.x, g.y);
+  await expect(page.getByTestId('hint')).toContainText('Počátek spárořezu');
+  // Posunout počátek → klik kousek od levého dolního rohu stěny = přichytí se do rohu.
+  const before = (await pts())[0]!;
+  await page.getByTestId('elevation-pick-origin').click();
+  await expect(page.getByTestId('elevation-pick-origin')).toHaveClass(/(^| )on( |$)/);
+  const corner = await onCanvas(page, a.x0 + 30, 30);
+  await page.mouse.move(corner.x, corner.y);
+  await expect(page.getByTestId('hint')).toContainText('Klikni na bod stěny');
+  await page.mouse.click(corner.x, corner.y);
+  await expect.poll(async () => (await pts())[0]!.origin).toEqual({ x: before.box.u0, y: before.box.v0 });
+  await expect(page.getByTestId('elevation-pick-origin')).not.toHaveClass(/(^| )on( |$)/);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await pts())[0]!.origin).toEqual(before.origin);
+});
+
+test('připomínky výkres obkladu B: v půdorysu info box › Posunout počátek → klik = počátek dlažby', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=pocatek-sparorezu');
+  await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().rooms).length > 0);
+  await clickAt(page, 1200, 1000);
+  await expect.poll(async () => (await selection(page)).rooms.length).toBe(1);
+  await expect(page.getByTestId('hint')).toContainText('Místnost s dlažbou');
+  await page.getByTestId('tiles-origin-floor-pick').click();
+  await expect(page.getByTestId('hint')).toContainText('Klikni, kde má začínat spárořez dlažby');
+  await clickAt(page, 700, 600, 'Alt');
+  const floor = async () =>
+    Object.values((await page.evaluate(() => window.__bim!.model())).rooms).find(
+      (r) => r.name === 'Koupelna',
+    )!.coverings?.tileOrigins?.['floor'];
+  await expect.poll(floor).toBeDefined();
 });

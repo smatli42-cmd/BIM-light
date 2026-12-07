@@ -63,7 +63,8 @@ export type ToolId =
   | 'draftArc'
   | 'draftCircle'
   | 'draftRect'
-  | 'draftHatch';
+  | 'draftHatch'
+  | 'tileOrigin';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */
 export interface Overlay {

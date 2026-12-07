@@ -11,6 +11,7 @@ import { activate } from '../../session/windows.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { ElevationInput } from './elevation-input.ts';
 import { drawZoneOverlay } from './zone-overlay.ts';
+import { drawOriginOverlay } from './origin-overlay.ts';
 import { NO_TYPE, TYPE_MIME } from './ZonePalette.tsx';
 
 function fit(v: Viewport, d: Drawing) {
@@ -44,6 +45,7 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: Elev
     const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
     drawDrawing(r, d);
     drawZoneOverlay(ctx, v, s, model, id, input.zones);
+    drawOriginOverlay(ctx, v, s.model, id, input.origins);
   };
 }
 
@@ -64,13 +66,24 @@ function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
   return true;
 }
 
-/** Klávesy okna: Zpět / Znovu, Esc vypne štětec. */
-function keyDown(s: Session, index: number, e: KeyboardEvent) {
+/** Klávesy okna: Zpět / Znovu, Esc vypne štětec a výběr bodu počátku. */
+function keyDown(s: Session, index: number, e: KeyboardEvent, input: ElevationInput) {
   if (undoKey(s, index, e)) e.preventDefault();
-  else if (e.key === 'Escape' && s.active === index && s.elevationEdit.brush !== undefined) {
-    delete s.elevationEdit.brush;
+  else if (e.key === 'Escape' && s.active === index) {
+    const e2 = s.elevationEdit;
+    if (e2.brush === undefined && !e2.pickOrigin) return;
+    delete e2.brush;
+    input.origins.cancel();
     s.changed();
   }
+}
+
+/** Nápověda okna do stavového řádku: překreslí jen lištu, když se text změnil. */
+function setStatus(s: Session, text: string | undefined) {
+  if (s.elevationEdit.status === text) return;
+  if (text === undefined) delete s.elevationEdit.status;
+  else s.elevationEdit.status = text;
+  s.changed('cursor');
 }
 
 /** Přetažení typu úpravy z palety okna na pás zóny (stejný příkaz jako štětec); vrátí odpojení. */
@@ -92,6 +105,31 @@ function dropTarget(canvas: HTMLCanvasElement, input: ElevationInput, at: (e: Mo
   };
 }
 
+/** Posluchače okna prohlížeče; vrátí jejich odebrání. */
+function listenWindow(on: {
+  mousemove: (e: MouseEvent) => void;
+  mouseup: () => void;
+  keydown: (e: KeyboardEvent) => void;
+}): () => void {
+  window.addEventListener('mousemove', on.mousemove);
+  window.addEventListener('mouseup', on.mouseup);
+  window.addEventListener('keydown', on.keydown);
+  return () => {
+    window.removeEventListener('keydown', on.keydown);
+    window.removeEventListener('mousemove', on.mousemove);
+    window.removeEventListener('mouseup', on.mouseup);
+  };
+}
+
+/** Rozměr plátna podle rámečku a hustoty pixelů displeje. */
+function fitCanvas(canvas: HTMLCanvasElement, v: Viewport): void {
+  const ratio = window.devicePixelRatio || 1;
+  const { width, height } = canvas.getBoundingClientRect();
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  v.resize(width, height);
+}
+
 function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number): () => void {
   const v = new Viewport();
   const input = new ElevationInput(s, id, v);
@@ -105,27 +143,25 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
-  const resize = () => {
-    const ratio = window.devicePixelRatio || 1;
-    const { width, height } = canvas.getBoundingClientRect();
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    v.resize(width, height);
-    schedule();
-  };
+  const resize = () => (fitCanvas(canvas, v), schedule());
   const onWheel = (e: WheelEvent) => (
     e.preventDefault(),
     v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15),
     schedule()
   );
-  const onDown = (e: MouseEvent) => (input.down(at(e), e.button, e.ctrlKey || e.metaKey), schedule());
+  const onDown = (e: MouseEvent) => (
+    input.down(at(e), e.button, e.ctrlKey || e.metaKey, e.altKey),
+    schedule()
+  );
   const onMove = (e: MouseEvent) => {
     mouse = at(e);
     input.move(mouse, e.altKey);
+    const inside = e.target === canvas;
+    setStatus(s, inside || input.origins.active ? input.status(mouse) : undefined);
     schedule();
   };
   const onUp = () => (input.up(), schedule());
-  const onKey = (e: KeyboardEvent) => keyDown(s, index, e);
+  const onKey = (e: KeyboardEvent) => keyDown(s, index, e, input);
   const offDrop = dropTarget(canvas, input, at);
   resize();
   const observer = new ResizeObserver(resize);
@@ -134,11 +170,10 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
   const offFont = onDrawingFontLoaded(schedule);
   canvas.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('mousedown', onDown);
-  window.addEventListener('mousemove', onMove);
-  window.addEventListener('mouseup', onUp);
-  window.addEventListener('keydown', onKey);
+  const offWindow = listenWindow({ mousemove: onMove, mouseup: onUp, keydown: onKey });
   return () => {
-    window.removeEventListener('keydown', onKey);
+    setStatus(s, undefined);
+    offWindow();
     cancelAnimationFrame(frame);
     observer.disconnect();
     off();
@@ -146,8 +181,6 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
     canvas.removeEventListener('wheel', onWheel);
     canvas.removeEventListener('mousedown', onDown);
     offDrop();
-    window.removeEventListener('mousemove', onMove);
-    window.removeEventListener('mouseup', onUp);
   };
 }
 

@@ -11,9 +11,13 @@ export interface ElevationEdit {
   snap: boolean;
   /** Štětec: typ úpravy (null = bez úpravy), undefined = vypnutý (klik vybírá). */
   brush?: Id | null;
+  /** „Posunout počátek“: další klik do výkresu dá počátek spárořezu do bodu (krok B, 2026-12-07). */
+  pickOrigin?: boolean;
+  /** Nápověda okna výkresu pro stavový řádek (co je pod kurzorem); nepamatuje se. */
+  status?: string;
 }
 
-export const ELEVATION_EDIT_STORED: StoredSpec<Omit<ElevationEdit, 'brush'>> = {
+export const ELEVATION_EDIT_STORED: StoredSpec<Pick<ElevationEdit, 'scope' | 'snap'>> = {
   key: 'bim-light.elevation-edit',
   version: 1,
   fallback: () => ({ scope: 'room', snap: true }),
