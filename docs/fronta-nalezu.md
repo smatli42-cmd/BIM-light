@@ -126,7 +126,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 13-2 | nízký | A | Barva materiálu je ve schématu jen „řetězec“ – neplatná barva se uloží a plátno ji tiše ignoruje (`commands/material/shared.ts`). |
 | 13-3 | nízký | C | Náhled priorit spojování staví pro každé vykreslení celý malý projekt s editorem (`join-priority/preview.ts`). *(podezření)* |
 
 ## Otvory, okna a dveře
