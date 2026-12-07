@@ -269,6 +269,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 43-1 | nízký | D | Testovací klient AI předává kopii parametrů přes JSON – žádný test nespustí příkaz s živým objektem (`testing/ai-client.ts`, viz 01-3). |
 | 44-1 | nízký | D | Test úplnosti schémat kontroluje jen nejvyšší úroveň – vnořené „objekt“ bez vlastností projde (`ai/tools.test.ts`). |
 | 44-2 | nízký | B | Jádro exportuje všechno včetně pomocníků „jen pro příkazy“ (`putElements`…) (`index.ts`). |
+| K0-1 ([stav](STAV-ai.md)) | střední | A | Kontrola schodiště nevidí stěny – oprava „prodloužit rameno“ (`stair.setFootprint`) může vést za líc stěny; most ji proto nabízí AI až nakonec (`stair/check*`, K3 kolize). |
+| K0-2 ([stav](STAV-ai.md)) | nízký | D | `stair.context` se `storeyId` bez `region` vrátí celé podlaží (všechny desky, stěny, otvory, místnosti) – u velkého projektu dlouhá odpověď pro AI; omezit počet nebo region povinný (`queries/stair-context.ts`). |
 
 ## Registr druhů (ruční výčty)
 

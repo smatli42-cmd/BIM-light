@@ -236,7 +236,7 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 - **Po K1c:** souběh dvou schodišť nad sebou v půdorysu (plná čára vyhrává); výstupní čára „plná i nad řezem“
   (norma) × pravidlo projektu `LINE_USE.above` – k rozhodnutí uživatele; ruční posun značky zlomu a popisu (E11),
   rovina řezu 2/3 výšky (E12); popis v řezu; `flush` ověřit v řezu a 3D; výjimka obrysu stupně (K3); nálezy
-  v odpovědi příkazu (K0); připíchnutá hrana v zabíhavé zóně (K1a-3); `STAV-schodiste.md` přes 40 KB – návrh rozdělit
+  v odpovědi příkazu (K0 – hotovo v mostu k AI, `STAV-ai.md`); připíchnutá hrana v zabíhavé zóně (K1a-3); `STAV-schodiste.md` přes 40 KB – návrh rozdělit
   „Rozhodl Code“ do `STAV-schodiste-rozhodnuti.md`.
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
 - Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).
