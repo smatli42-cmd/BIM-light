@@ -5,6 +5,19 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K4a točité – rameno po oblouku (2026-12-07) – scény `?ukazka=schodiste-tocite`, `schodiste-oblouk-rameno`
+
+- **Zóna po oblouku** (`stair/arc-zone.ts`, `footprint.ts` › `arc`): střed + středový úhel, okraje jako soustředné
+  oblouky; kostra (`skeleton-arc.ts`) dělí úhel na stupně se stejným b po tětivě na výstupní čáře (400 od vnějšího
+  / 300 od vnitřního okraje), pevné b se zbytkem jako podesta, nejužší stupeň u vnitřního okraje.
+- **Předvolba Točité** (`presets-arc.ts`, `stair.createPreset` › `curved`, `radius`, `sweep`), nástroj › Předvolba;
+  úchopy konce a okrajů (`footprint-grips-arc.ts`), `stair.setFootprint` › `sweep` / `inner` / `outer`, oprava
+  úzkého stupně vnitřním poloměrem (`fixes-arc.ts`). `stair.get` vrací u ramene `arc` (poloměry, výstupní čára).
+- Půdorys, zábradlí, otvor a řez přes obecné rameno (`winders` + polyliny po 3°); okraje kreslené souvisle;
+  3D monolit se šroubovým podhledem z rovinných plošek (`solids-arc.ts`). Rozhodl Code 124–130.
+- Testy: `skeleton-arc`, `arc-edit`, `stair-k4-sample`, scénář `ai/scenario-stair-k4.test.ts`, e2e `schodiste-k4`.
+- Běželo na Opus 5.5 místo plánovaného Fable 5.2.
+
 ### K3b návrh z prostoru, skladby podlah (2026-12-07) – scény `?ukazka=schodiste-navrh`, `schodiste-ai-navrh`
 
 - **`stair.propose`** (`stair/propose.ts`, `propose-fit.ts`, dotaz `queries/stair-propose.ts`): pro obrys prostoru
@@ -283,7 +296,9 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 
 ## Otevřené
 
-- **Po K2:** díly po zabíhavých stupních (K4), díly `member` / `frame` / `free`, výjimky dílů u jednotlivých stupňů
+- **K4b (další):** vřetenové schodiště, díly skladby po šroubovici (fronta K2-2), zabíhavé se skladbou, řez
+  „v pohledu“, IFC, AI (eval).
+- **Po K2:** díly po zabíhavých stupních (K4b), díly `member` / `frame` / `free`, výjimky dílů u jednotlivých stupňů
   (atyp stupně je hotový v K3a, díly skladby po atypu zatím blok + stupnice), převod čtyř konstrukcí na skladby migrací; rozměry Z3 od uživatele; tloušťka dosavadního monolitu (fronta
   K2-1).
 - **Po K1c:** souběh dvou schodišť nad sebou v půdorysu (plná čára vyhrává); výstupní čára „plná i nad řezem“

@@ -294,3 +294,28 @@ Další rozhodnutí S1:
      zábradlí, žádná = obě). Nález „chybí zábradlí“ se proto v návrhu nehlásí.
 123. Návrh je jen dotaz pro AI (varianta A), v aplikaci nemá vlastní ovládání; ukázka `schodiste-navrh` ho
      pouští v receptu (dotaz čte model, zapisuje jen hotové volání).
+
+### K4a točité – rameno po oblouku (2026-12-07)
+
+124. **Zóna po oblouku:** zóna ramene má `arc {center, sweep}` (° , kladný = doleva); okraje se ukládají jako
+     [začátek, konec], konec se vždy dopočítá ze začátku a úhlu. První hrana leží na paprsku ze středu; vnitřní
+     poloměr aspoň 20 mm, |úhel| nejvýš 360° (víc než otáčka = vřetenové po patrech, mimo rozsah).
+125. **Výstupní čára po oblouku** podle zadání K4 (k ověření s ČSN 73 4130): šířka do 1 100 mm → 400 mm od vnějšího
+     okraje (u užšího než 800 v ose), širší → 300 mm od vnitřního. Dosavadní pravidlo zabíhavých stupňů
+     (300 / 400 / třetina / osa) se nemění; rozdíl obou pravidel je zapsán k ověření.
+126. **b po tětivě na výstupní čáře** (E8): zbytek úhlu při pevném b je vodorovná část (podesta) na konci ramene;
+     přečnívání se ohlásí jako u přímého ramene. Rameno po oblouku je v rozvržení obecné rameno (`winders`)
+     s údaji `arc` – půdorys, zábradlí, 3D, řez a otvor jedou po rozložených polylinách (krok 3°).
+127. **Nejužší stupeň = tětiva na vnitřním okraji** (text „nejužší stupeň u vnitřního okraje“), mez jako u kosých
+     stupňů (130 mm / b/2). Oprava = vnitřní poloměr zaokrouhlený nahoru na 10 mm, jen když zbude šířka ≥ 600 mm;
+     vyzkouší se nanečisto.
+128. **Předvolba Točité (`curved`):** nástup = střed první podstupnice, střed na straně otočení ve vzdálenosti
+     poloměr + šířka/2; prázdný úhel = (n − 1) stupnic × úhel tětivy b; víc než otáčka se odmítne s radou.
+     Výchozí vnitřní poloměr v nástroji 500 mm. `stair.propose` točité nenabízí (jen na přání).
+129. **Úchopy ramene po oblouku:** konec (úhel, začátek stojí), vnitřní a vnější okraj (poloměr, šířka aspoň
+     100 mm); příkaz `stair.setFootprint` › `sweep` / `inner` / `outer` mění jednu zónu po oblouku, směr otáčení
+     zůstane. Zrcadlení obrátí znaménko úhlu.
+130. **3D monolit po oblouku:** stupeň se dělí na výseče po nejvýš 3°, spodní plocha každé výseče jsou dva
+     trojúhelníky (rovinné plošky), podhled leží o tloušťku desky kolmo pod spojnicí hran stupňů a nejvýš 10 mm
+     pod stupnicí, nejníž na podlaze. Půdorys kreslí okraje ramene souvisle (čárkování se nepřerušuje
+     u úzkých stupňů).
