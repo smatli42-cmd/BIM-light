@@ -6,6 +6,7 @@ import {
   view3dSetProjection,
   view3dSetRenderMode,
   view3dSetSun,
+  view3dSetTileJoints,
 } from './look.ts';
 import {
   view3dCreate,
@@ -29,4 +30,5 @@ export const VIEW3D_COMMANDS = [
   view3dSetSun,
   view3dSetCutPlane,
   view3dSetGrid,
+  view3dSetTileJoints,
 ] as const;

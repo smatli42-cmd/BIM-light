@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fixture } from '../testing/fixture.ts';
 import { projectV25toV26 } from './migrate-v25.ts';
 import { VIEW3D_LOOK } from './types.ts';
+import { showsTileJoints3d } from '../covering/draw-joints.ts';
 
 const first = (f: ReturnType<typeof fixture>) => Object.keys(f.model.views3d)[0]!;
 
@@ -46,6 +47,22 @@ describe('3D náhled / lišta podle Arditu: projekce, režim, slunce, řez a mř
     expect(f.editor.execute('view3d.setCutPlane', { viewId, plane: zero }).ok).toBe(false);
     f.run('view3d.setCutPlane', { viewId, plane: null });
     expect(f.model.views3d[viewId]!.cutPlane).toBeNull();
+  });
+
+  it('3D náhled / spáry: view3d.setTileJoints přepíše styl pohledu, null vrátí výchozí podle stylu; Undo', () => {
+    const f = fixture();
+    const viewId = first(f);
+    const v = () => f.model.views3d[viewId]!;
+    const byStyle = showsTileJoints3d(f.model, v());
+    expect(v().tileJoints).toBeUndefined();
+    f.run('view3d.setTileJoints', { viewId, visible: !byStyle });
+    expect(showsTileJoints3d(f.model, v())).toBe(!byStyle);
+    f.run('view3d.setTileJoints', { viewId, visible: null });
+    expect('tileJoints' in v()).toBe(false);
+    expect(showsTileJoints3d(f.model, v())).toBe(byStyle);
+    f.editor.undo();
+    expect(v().tileJoints).toBe(!byStyle);
+    expect(f.editor.execute('view3d.setTileJoints', { viewId, visible: 'ano' }).ok).toBe(false);
   });
 
   it('základ 9: migrace 25 → 26 doplní výchozí vzhled, uložené hodnoty nechá', () => {

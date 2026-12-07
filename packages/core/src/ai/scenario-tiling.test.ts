@@ -1,5 +1,5 @@
 // AI scénář spárořez (prvky stavby 9, základ 14): dlažba na podlaze, počty dlaždic, úzké řezy, posun
-// počátku, spáry pro 3D, spárořez ve stylu a výkaz dlaždic s prořezem – jen JSON voláními.
+// počátku, spáry pro 3D (i zapnutí ve 3D pohledu), spárořez ve stylu a výkaz dlaždic s prořezem – jen JSON voláními.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -65,6 +65,14 @@ describe('AI scénář: spárořez', () => {
 
     const view = c.ai.call<{ style: { id: string } }>('view.info', { viewId: c.viewId });
     c.ai.call('style.setTileJoints', { styleId: view.style.id, visible: true });
+
+    // Spáry ve 3D okně: volba 3D pohledu (přepíše styl), null = zase podle stylu.
+    type V3 = { id: string; tileJoints: boolean; tileJointsSet: boolean | null };
+    const v3 = () => must(c.ai.call<V3[]>('view3d.list')[0]);
+    c.ai.call('view3d.setTileJoints', { viewId: v3().id, visible: false });
+    expect(v3()).toMatchObject({ tileJoints: false, tileJointsSet: false });
+    c.ai.call('view3d.setTileJoints', { viewId: v3().id, visible: null });
+    expect(v3().tileJointsSet).toBeNull();
 
     c.ai.call('schedule.update', { scheduleId: 'schedule-tiles', wastePercent: 0 });
     const t = c.ai.call<Table>('schedule.table', { scheduleId: 'schedule-tiles' });

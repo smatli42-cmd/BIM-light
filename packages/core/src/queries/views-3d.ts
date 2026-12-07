@@ -1,5 +1,6 @@
 // Dotaz na 3D pohledy pro AI a 3D okno: název, styl, filtr rekonstrukce, podlaží, ořezový kvádr.
 import { S } from '../commands/schema.ts';
+import { showsTileJoints3d } from '../covering/draw-joints.ts';
 import { sunOf } from '../sun/position.ts';
 import { layerState } from '../view/effective.ts';
 import { defineQuery } from './types.ts';
@@ -10,7 +11,8 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
   description:
     '3D pohledy projektu: id, název, styl (id a název), filtr rekonstrukce, zobrazená podlaží (null = ' +
     'všechna), ořezový kvádr (mm, null = vypnutý), projekce, režim zobrazení, slunce (s vypočtenou ' +
-    'polohou sunAzimuth / sunAltitude), rovina řezu, mřížka, stav vrstev (layers: viditelná / zamčená) ' +
+    'polohou sunAzimuth / sunAltitude), rovina řezu, mřížka, spárořez (tileJoints: zobrazený, ' +
+    'tileJointsSet: volba pohledu, null = podle stylu), stav vrstev (layers: viditelná / zamčená) ' +
     'a dočasné skrytí / izolace (temporary, null = vše).',
   group: 'Zobrazení',
   params: S.object({}, []),
@@ -31,6 +33,8 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
       sunAltitude: Math.round(sunOf(m, v.sun).altitude * 10) / 10,
       cutPlane: v.cutPlane,
       grid: v.grid,
+      tileJoints: showsTileJoints3d(m, v),
+      tileJointsSet: v.tileJoints ?? null,
       layersModified: Object.keys(v.local.layerStates ?? {}).length > 0,
       layers: Object.values(m.display.layers).map((l) => ({
         id: l.id,

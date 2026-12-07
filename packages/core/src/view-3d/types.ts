@@ -65,6 +65,11 @@ export interface View3d extends GraphicView {
   readonly cutPlane: CutPlane3d | null;
   /** Mřížka v pracovní rovině (úroveň aktivního podlaží). */
   readonly grid: boolean;
+  /**
+   * Spárořez obkladů a dlažeb ve 3D (jako modelové šrafy v Revitu, viditelnost v pohledu); chybí = podle
+   * stylu (`tileJoints`, jinak střední a jemná podrobnost ano). Nepovinné, bez migrace.
+   */
+  readonly tileJoints?: boolean;
 }
 
 export const DEFAULT_SUN: Sun3d = {
