@@ -95,4 +95,29 @@ describe('AI scénář: typy úprav povrchů', () => {
     const after = c.ai.call<{ types: { typeId: string; total: number }[] }[]>('covering.tiles', { roomId });
     expect(must(after[0]?.types.find((t) => t.typeId === floor)).total).toBeLessThan(before);
   });
+
+  it('rozhodnuti-prvky-stavby / 9: ostění okna navázané na stěnu a spáry přes roh (covering.setTileWrap)', () => {
+    const c = start();
+    const [left] = room(c);
+    c.ai.call('opening.create', { wallId: left, offset: 1000, width: 1000, height: 1200, sill: 900 });
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    const [wall] = c.ai.call<string[]>('coveringType.create', {
+      name: 'Obklad 200',
+      kind: 'tiling',
+      tile: { width: 200, height: 200, joint: 0 },
+    });
+    c.ai.call('covering.setZones', { roomId, zones: [{ typeId: wall, top: null }] });
+    c.ai.call('covering.setTileWrap', { roomId, wrap: true });
+    expect(c.ai.call<{ tileWrap: boolean }>('covering.room', { roomId }).tileWrap).toBe(true);
+    type Surf = { place: string; jambPart?: string; originKey: string | null };
+    const tiles = c.ai.call<{ surfaces: Surf[] }[]>('covering.tiles', { roomId });
+    const surfaces = must(tiles[0]).surfaces;
+    expect(new Set(surfaces.filter((x) => x.place === 'wall').map((x) => x.originKey)).size).toBe(1);
+    const jambs = surfaces.filter((x) => x.place === 'jamb');
+    expect(jambs.map((x) => x.jambPart).sort()).toEqual(['head', 'left', 'right', 'sill']);
+    expect(jambs.every((x) => x.originKey === null)).toBe(true);
+  });
 });

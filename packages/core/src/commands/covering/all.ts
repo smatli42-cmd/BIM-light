@@ -1,6 +1,6 @@
 // Příkazy úprav povrchů (prvky stavby 9) pro registr jádra.
 import { coveringAssign, coveringSetZones } from './assign.ts';
-import { coveringSetOrigin } from './origin.ts';
+import { coveringSetOrigin, coveringSetTileWrap } from './origin.ts';
 import { styleSetTileJoints } from './style.ts';
 import { coveringTypeCreate, coveringTypeDuplicate, coveringTypeUpdate } from './type.ts';
 import { coveringTypeDelete } from './type-delete.ts';
@@ -15,5 +15,6 @@ export const COVERING_COMMANDS = [
   coveringSetZones,
   coveringAssign,
   coveringSetOrigin,
+  coveringSetTileWrap,
   styleSetTileJoints,
 ] as const;

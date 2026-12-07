@@ -143,6 +143,11 @@ export interface RoomCoverings {
    * nebo `wallId:strana` (základ 14 – logicky, ne souřadnicí).
    */
   readonly tileOrigins?: Readonly<Record<string, { readonly x: number; readonly y: number }>>;
+  /**
+   * Spárořez stěn navázaný přes roh (rozvinutý pás od nejdelší stěny); jinak má každá stěna vlastní
+   * zarovnání. Ostění navazuje na stěnu vždy.
+   */
+  readonly tileWrap?: boolean;
 }
 
 export const faceKey = (wallId: Id, side: FaceSide): string => `${wallId}:${side}`;

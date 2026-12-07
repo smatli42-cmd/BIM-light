@@ -1,5 +1,5 @@
 // Info box místnosti – spárořez (prvky stavby 9): počty dlaždic po typech (celé, řezané, celkem), upozornění
-// na úzké řezy a posun počátku spárořezu číslem (podlaha a vybraná stěna). Tažení počátku dlažby je
+// na úzké řezy, spáry přes roh (covering.setTileWrap) a posun počátku spárořezu číslem (podlaha a vybraná stěna). Tažení počátku dlažby je
 // v půdorysu (křížek ve vybrané místnosti). Vše příkazem covering.setOrigin; počítá jádro (roomTiling).
 import { narrowLimit, roomTiling, tileCounts, type Room, type SurfaceTiling } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
@@ -66,7 +66,13 @@ export function CoveringTiles({ s, r }: { s: Session; r: Room }) {
   const list = roomTiling(s.model, r);
   if (!list.length) return null;
   const f = s.selection.face;
-  const face = f && f.roomId === r.id ? list.find((t) => t.originKey === `${f.wallId}:${f.side}`) : undefined;
+  // Se spárami přes roh má stěna klíč hlavní stěny – posun pak táhne celý pás.
+  const face =
+    f && f.roomId === r.id
+      ? list.find(
+          (t) => t.surface.place === 'wall' && t.surface.wallId === f.wallId && t.surface.side === f.side,
+        )
+      : undefined;
   const floor = list.find((t) => t.originKey === 'floor');
   return (
     <div data-testid="covering-tiles">
@@ -80,6 +86,15 @@ export function CoveringTiles({ s, r }: { s: Session; r: Room }) {
         </div>
       ))}
       <Narrow list={list} />
+      <label class="check" title="Spáry pokračují ze stěny na stěnu jako rozvinutý pás od nejdelší stěny">
+        <input
+          type="checkbox"
+          data-testid="tiles-wrap"
+          checked={!!r.coverings?.tileWrap}
+          onChange={(e) => s.run('covering.setTileWrap', { roomId: r.id, wrap: e.currentTarget.checked })}
+        />
+        Navázat spáry přes roh
+      </label>
       {floor && <OriginRow s={s} r={r} t={floor} />}
       {face && <OriginRow s={s} r={r} t={face} />}
     </div>

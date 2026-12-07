@@ -61,7 +61,7 @@ function compute(model: Model, room: Room): CoveringSurface[] {
     const { vb, vt } = faceHeights(model, wall, floorZ, g.height);
     return [
       ...wallFaceSurfaces(model, room, wall, run, index, { floorZ, roomH: g.height }, fos),
-      ...jambSurfaces(model, room, wall, run, { floorZ, vb, vt }, fos),
+      ...jambSurfaces(model, room, wall, run, { floorZ, vb, vt, runIndex: index }, fos),
     ];
   });
   return [

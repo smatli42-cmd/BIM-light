@@ -85,7 +85,7 @@ export function jambSurfaces(
   room: Room,
   wall: Wall,
   run: FaceRun,
-  level: { floorZ: number; vb: number; vt: number },
+  level: { floorZ: number; vb: number; vt: number; runIndex: number },
   openings: readonly FaceOpening[],
 ): CoveringSurface[] {
   const thickness = wallSection(model, wall).thickness;
@@ -110,9 +110,11 @@ export function jambSurfaces(
             place: 'jamb' as const,
             wallId: wall.id,
             side: run.side,
+            run: level.runIndex,
             zone: b?.index ?? 0,
             openingId: o.id,
             jambPart: p.part,
+            jambAt: { u0: fo.u0, v0: fo.v0, v1: fo.v1, depth },
             typeId: b?.typeId ?? null,
             polygons,
             frame: p.frame,

@@ -64,3 +64,21 @@ test('rozhodnuti-prvky-stavby / 9: kazetový podhled z knihovny a smazání pou�
   const ceiling = Object.values(((await model(page)) as unknown as Model).rooms)[0]!.coverings?.ceiling;
   expect(ceiling).toBe('cov-ceiling-grid-600');
 });
+
+test('rozhodnuti-prvky-stavby / 9: Navázat spáry přes roh v info boxu – jeden klíč počátku, Zpět vrátí', async ({
+  page,
+}) => {
+  await page.getByTestId('covering-zones-type-0').selectOption({ label: 'Obklad 300×600 bílý' });
+  const keys = async () => {
+    const t = (await page.evaluate(() => window.__bim!.query('covering.tiles', {}))) as {
+      surfaces: { place: string; originKey: string }[];
+    }[];
+    return new Set(t[0]!.surfaces.filter((x) => x.place === 'wall').map((x) => x.originKey)).size;
+  };
+  await expect.poll(keys).toBe(4);
+  await page.getByTestId('tiles-wrap').check();
+  await expect.poll(keys).toBe(1);
+  await page.getByTestId('undo').click();
+  await expect.poll(keys).toBe(4);
+  await expect(page.getByTestId('tiles-wrap')).not.toBeChecked();
+});

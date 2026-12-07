@@ -26,7 +26,7 @@ export const coveringRoom = defineQuery<{ roomId: string }, unknown>({
     'Úpravy povrchů místnosti: wallZones (zóny stěn celé místnosti odspodu, top v mm nad čistou podlahou, ' +
     'null = ke stropu), floor a ceiling (typ), faces = líce stěn v místnosti (wallId, side, length v m, ' +
     'override = vlastní zóny stěny, nebo null, zones = platné zóny), totals = m² po typech pro stěny ' +
-    '(včetně ostění), podlahu a strop.',
+    '(včetně ostění), podlahu a strop, tileWrap = spárořez stěn navázaný přes roh (covering.setTileWrap).',
   group: 'Povrchy',
   params: S.object({ roomId: S.id }, ['roomId']),
   run(m, p) {
@@ -46,6 +46,7 @@ export const coveringRoom = defineQuery<{ roomId: string }, unknown>({
       floorName: typeName(m, c.floor),
       ceiling: c.ceiling ?? null,
       ceilingName: typeName(m, c.ceiling),
+      tileWrap: !!c.tileWrap,
       faces: [...faces.values()].map((f) => {
         const side = f.side as 'ref' | 'opp' | 'start' | 'end';
         const own = hasOverride(room, f.wallId, side);

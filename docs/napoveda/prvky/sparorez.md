@@ -32,6 +32,17 @@ jako kresba: posuneš okno a výkres se přepočítá.
 
 Vyzkoušej na ukázce [výkres obkladu](ukazka:vykres-obkladu).
 
+## Ostění a spáry přes roh
+
+- **Ostění** okna, dveří a niky má stejný obklad jako zóna stěny a jeho spárořez **navazuje na stěnu**:
+  řady boků pokračují ze stěny, sloupce nadpraží a parapetu pokračují ze řady nad / pod otvorem a u hrany
+  ostění je vždy celá hrana dlaždice (řez jde k rámu). Ostění se kladou na střih a rovně (bez natočení).
+  Posuneš počátek stěny a ostění se posune s ní.
+- **Navázat spáry přes roh** (info box místnosti › Povrchy › Spárořez, příkaz `covering.setTileWrap`): spáry
+  pokračují ze stěny na stěnu, jako by se stěny rozvinuly do pásu. Pás začíná na nejdelší stěně a postupuje
+  oběma směry po obvodu; nenavazující roh vyjde naproti ní. Posun počátku kterékoli stěny posune celý pás.
+  Bez volby má každá stěna vlastní zarovnání (symetrické řezy u rohů).
+
 ## Spáry ve 3D
 
 Ve 3D okně jsou spáry čarami přímo na povrchu obkladu a dlažby (kousek před plochou, aby neblikaly).

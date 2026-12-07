@@ -11,6 +11,13 @@ export type SurfacePlace = 'wall' | 'jamb' | 'floor' | 'ceiling';
 /** Část ostění: boky, nadpraží, parapet (spodek), dno niky. */
 export type JambPart = 'left' | 'right' | 'head' | 'sill' | 'back';
 
+export interface JambAt {
+  readonly u0: number;
+  readonly v0: number;
+  readonly v1: number;
+  readonly depth: number;
+}
+
 export interface CoveringSurface {
   /** Stabilní klíč plochy (místnost / místo / stěna:strana / úsek / zóna). */
   readonly id: string;
@@ -27,6 +34,8 @@ export interface CoveringSurface {
   readonly zone?: number;
   readonly openingId?: Id;
   readonly jambPart?: JambPart;
+  /** U ostění: rozsah otvoru v rovině líce stěny (u, v) a hloubka ostění – navázání spárořezu na stěnu. */
+  readonly jambAt?: JambAt;
   /** Typ úpravy; null = nepřiřazeno. */
   readonly typeId: Id | null;
   /** Obrys v rovině plochy (u, v v mm). */

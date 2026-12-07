@@ -26,6 +26,17 @@ v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 - Testy `covering/tile-bond.test.ts`, krok AI ve `scenario-covering-types.test.ts`, ukázka a výkres obkladu
   v `povrchy-typy-sample.test.ts`, e2e `vazba-dlazby.spec.ts`.
 
+## Ostění a spáry přes roh (2026-12-07)
+
+- Ostění (`jambs.ts`) nese `run` a `jambAt` (rozsah otvoru v líci a hloubka); `tile-links.ts › jambOrigin`
+  připne počátek mřížky ostění na líc stěny (stejná stěna, strana, úsek, zóna): boky pokračují řadami, nadpraží
+  a parapet sloupci řady nad / pod otvorem (s vazbou), u hrany ostění celá hrana dlaždice, dno niky jako stěna.
+- Volba místnosti `coverings.tileWrap` (příkaz `covering.setTileWrap`, info box › Spárořez › Navázat spáry
+  přes roh, dotaz `covering.room › tileWrap`): `wrapOrigins` rozvine stěny stejné zóny a typu od nejdelší
+  oběma směry po obvodu; navázané stěny mají klíč a posun hlavní stěny (tažení kterékoli posune pás).
+- Testy `covering/tile-links.test.ts`, krok AI ve `scenario-covering-types.test.ts`, e2e v
+  `typy-povrchu.spec.ts`, ukázka `povrchy-typy` (okno s ostěním, spáry přes roh), nápověda `sparorez.md`.
+
 ## Průzkum praxe (2026-12-07, krátký, web)
 
 - Kladečský plán / „spárořez“ je běžný výstup návrhářů koupelen pro obkladače: pohledy stěn, plán dlažby,
@@ -85,6 +96,14 @@ Typy úprav (2026-12-07):
 
 15. Rozměr řezu natočené dlažby (jemná podrobnost, úzký řez) se měří v osách dlaždice, ne vodorovně.
 
+16. Spáry přes roh jsou volba místnosti (ne typu): navázání je rozhodnutí o rozvržení konkrétní místnosti
+    jako posun počátku (ArchiTiles „průběžně“, obkladač volí podle místnosti). Výchozí vypnuto = každá stěna
+    vlastní zarovnání (dosavadní chování). Pás začíná na nejdelší stěně, nenavazující roh vychází naproti.
+17. Ostění navazuje na stěnu vždy (bez volby) – praxe: celá (továrně rovná) hrana dlaždice na vnější hraně
+    ostění, řez k rámu; ostění na střih a bez natočení (natočený obklad stěny ostění nenavazuje).
+18. Ostění se ve výkresu obkladu nekreslí (v pohledu na stěnu je vidět jen hranou, jako Revit Interior
+    Elevation); spárořez ostění je vidět ve 3D a počítá se ve výkazu dlaždic.
+
 Výkres obkladu:
 
 1. Stěny každá zvlášť vedle sebe (praxe), ne spojitý rozvinutý pás; mezera 32 mm na papíře.
@@ -108,8 +127,8 @@ Výkres obkladu:
   přiřazením typu obkladu stropu. Přidat formát i podhledu = změna `TILED_KINDS` bez přidání formátu
   existujícím podhledům (SDK).
 - Zařizovací předměty (vana, WC, umyvadlo) v pohledu – až budou v modelu.
-- Ostění v pohledu (boky a nadpraží jako proužky kolem okna), vazba spárořezu přes roh (spára navazuje na
-  sousední stěnu), zarovnání na osu zařizovacího předmětu.
+- Ostění v pohledu jako proužky kolem okna (rozvinuté boky a nadpraží), zarovnání na osu zařizovacího
+  předmětu.
 - Výkres obkladu na listu (etapa 7), tisk / PDF; uložené kóty a popisky v pohledu (anotace pohledu).
 - Výběr a karta prvku v okně výkresu (dnes jen tažení počátku a posun / zoom).
 - Fronta nálezů: R1207-4 (výkon tažení počátku), R1207-5 (výkres smazané stěny).

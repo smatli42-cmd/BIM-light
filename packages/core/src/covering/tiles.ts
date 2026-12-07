@@ -6,7 +6,8 @@ import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { roomSurfaces } from './surfaces.ts';
-import { tileLayout, type TileLayout } from './tiling.ts';
+import { jambOrigin, wrapOrigins } from './tile-links.ts';
+import { alignAnchor, tileLayout, type TileLayout } from './tiling.ts';
 import type { CoveringType, TileFormat } from './types.ts';
 
 export interface SurfaceTiling {
@@ -47,23 +48,68 @@ export function layoutTile(type: CoveringType): TileFormat | null {
   return { ...t, width: Math.max(1, t.width - t.joint), height: Math.max(1, t.height - t.joint) };
 }
 
-function compute(model: Model, room: Room): SurfaceTiling[] {
+type Item = Omit<SurfaceTiling, 'layout'>;
+
+function items(model: Model, room: Room): Item[] {
   return roomSurfaces(model, room).flatMap((surface) => {
     const type = tiledType(model, surface);
     const tile = type && layoutTile(type);
     if (!type || !tile || !surface.polygons.length) return [];
     const originKey = tileOriginKey(surface);
     const offset = (originKey && room.coverings?.tileOrigins?.[originKey]) || ZERO;
-    return [
-      {
-        surface,
-        type,
-        tile,
-        originKey,
-        offset,
-        layout: tileLayout(surface.polygons, tile, offset),
-      },
-    ];
+    return [{ surface, type, tile, originKey, offset }];
+  });
+}
+
+/** Stěny s konečným počátkem: vlastní, nebo navázaný přes roh (klíč a posun hlavní stěny – táhne se jím). */
+function wallFaces(room: Room, list: readonly Item[]): Map<string, Item & { origin: Vec2; pinned: boolean }> {
+  const walls = list
+    .filter((i) => i.surface.place === 'wall')
+    .map((i) => {
+      const a = alignAnchor(i.surface.polygons, i.tile);
+      return { ...i, typeId: i.type.id, origin: { x: a.x + i.offset.x, y: a.y + i.offset.y } };
+    });
+  const wrap = room.coverings?.tileWrap ? wrapOrigins(walls) : new Map<string, never>();
+  const byId = new Map(walls.map((w) => [w.surface.id, w]));
+  return new Map(
+    walls.map((w) => {
+      const link = wrap.get(w.surface.id);
+      const m = link && link.master !== w.surface.id ? byId.get(link.master) : undefined;
+      const next = m && link ? { ...w, origin: link.origin, originKey: m.originKey, offset: m.offset } : w;
+      return [w.surface.id, { ...next, pinned: !!m }];
+    }),
+  );
+}
+
+/** Ostění navázané na líc stěny (stejná stěna, strana, úsek a zóna). */
+function jambTiling(i: Item, walls: ReadonlyMap<string, Item & { origin: Vec2 }>): SurfaceTiling {
+  const s = i.surface;
+  const wall = [...walls.values()].find(
+    (w) =>
+      w.surface.wallId === s.wallId &&
+      w.surface.side === s.side &&
+      w.surface.run === s.run &&
+      w.surface.zone === s.zone,
+  );
+  const link = wall && jambOrigin(s, { ...wall, typeId: wall.type.id }, i.tile);
+  if (!link) return { ...i, layout: tileLayout(s.polygons, i.tile, i.offset) };
+  return { ...i, tile: link.tile, layout: tileLayout(s.polygons, link.tile, ZERO, link.origin) };
+}
+
+function compute(model: Model, room: Room): SurfaceTiling[] {
+  const list = items(model, room);
+  const walls = wallFaces(room, list);
+  return list.map((i) => {
+    if (i.surface.place === 'jamb') return jambTiling(i, walls);
+    const w = walls.get(i.surface.id);
+    if (w?.pinned)
+      return {
+        ...i,
+        originKey: w.originKey,
+        offset: w.offset,
+        layout: tileLayout(i.surface.polygons, i.tile, w.offset, w.origin),
+      };
+    return { ...i, layout: tileLayout(i.surface.polygons, i.tile, i.offset) };
   });
 }
 

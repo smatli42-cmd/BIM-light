@@ -47,3 +47,23 @@ export const coveringSetOrigin = defineCommand<{
     return { model: putRooms(model, [{ ...room, coverings: { ...c, tileOrigins } }]) };
   },
 });
+
+export const coveringSetTileWrap = defineCommand<{ roomId: Id; wrap: boolean }>({
+  name: 'covering.setTileWrap',
+  label: 'Spáry přes roh',
+  description:
+    'Zapne / vypne spárořez stěn místnosti navázaný přes roh: spáry pokračují ze stěny na stěnu jako ' +
+    'rozvinutý pás od nejdelší stěny (stejná zóna a typ), posun počátku kterékoli stěny posune celý pás. ' +
+    'Vypnuto = každá stěna má vlastní zarovnání. Ostění otvorů navazuje na stěnu vždy.',
+  group: 'Povrchy',
+  params: S.object({ roomId: S.id, wrap: { type: 'boolean', description: 'navázat přes roh' } }, [
+    'roomId',
+    'wrap',
+  ]),
+  run(model, p) {
+    const room = roomOf(model, p.roomId);
+    const { tileWrap: _old, ...c } = room.coverings ?? {};
+    const coverings = p.wrap ? { ...c, tileWrap: true } : c;
+    return { model: putRooms(model, [{ ...room, coverings }]) };
+  },
+});
