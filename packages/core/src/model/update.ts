@@ -51,10 +51,19 @@ export const putRooms = (m: Model, rooms: readonly Room[]): Model => ({
   ...m,
   rooms: rooms.reduce(put, m.rooms),
 });
-export const removeRooms = (m: Model, ids: Iterable<Id>): Model => ({
-  ...m,
-  rooms: drop(m.rooms, ids),
-});
+/** Smaže místnosti i jejich rozvinuté pohledy (pohled bez místnosti nemá co kreslit). */
+export function removeRooms(m: Model, ids: Iterable<Id>): Model {
+  const gone = new Set(ids);
+  const elevs = Object.values(m.roomElevations).filter((e) => gone.has(e.roomId));
+  return {
+    ...m,
+    rooms: drop(m.rooms, gone),
+    roomElevations: drop(
+      m.roomElevations,
+      elevs.map((e) => e.id),
+    ),
+  };
+}
 
 export const putRelations = (m: Model, rels: readonly Relation[]): Model => ({
   ...m,

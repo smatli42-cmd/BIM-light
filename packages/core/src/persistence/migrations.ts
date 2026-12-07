@@ -51,6 +51,7 @@ import {
   projectV74toV75,
 } from '../stair/project.ts';
 import { projectV69toV70, projectV70toV71, projectV71toV72 } from '../railing/project.ts';
+import { projectV75toV76 } from '../room-elevation/migrate-v75.ts';
 import { projectV42toV43 } from '../section/migrate-v42.ts';
 import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
 import { projectV44toV45 } from '../electro/migrate-v44.ts';
@@ -183,4 +184,5 @@ export const PROJECT_MIGRATIONS: Migrations = {
   72: projectV72toV73,
   73: projectV73toV74,
   74: projectV74toV75,
+  75: projectV75toV76,
 };

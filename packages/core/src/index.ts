@@ -28,6 +28,7 @@ export * from './slab-roof/index.ts';
 export * from './roof-overhang/index.ts';
 export * from './room/index.ts';
 export * from './covering/index.ts';
+export * from './room-elevation/index.ts';
 export * from './view-3d/types.ts';
 export * from './section/index.ts';
 export * from './level-dim/index.ts';

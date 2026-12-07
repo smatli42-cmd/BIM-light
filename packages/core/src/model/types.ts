@@ -26,6 +26,7 @@ import type { CoveringType } from '../covering/types.ts';
 import type { ElevationsAround, Section, SectionPreset } from '../section/types.ts';
 import type { LevelDimension } from '../level-dim/types.ts';
 import type { PlanLevelDimension } from '../level-dim/plan.ts';
+import type { RoomElevation } from '../room-elevation/types.ts';
 import type { SectionDimension } from '../section-dim/types.ts';
 import type { CompositionTag } from '../composition-tag/types.ts';
 import type { Group, GroupType } from '../group/types.ts';
@@ -36,7 +37,7 @@ import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 75;
+export const SCHEMA_VERSION = 76;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -187,6 +188,8 @@ export interface Model {
   readonly views3d: Readonly<Record<Id, View3d>>;
   /** Řezy a pohledy (fasády) generované z modelu (rozhodnutí 19); značka řezu je anotace v půdorysu. */
   readonly sections: Readonly<Record<Id, Section>>;
+  /** Rozvinuté pohledy místností (výkres obkladu): pohled zevnitř na stěny se spárořezem. */
+  readonly roomElevations: Readonly<Record<Id, RoomElevation>>;
   /** Styly řezu: pojmenované předvolby hloubky a vzdálené oblasti (Ardit „Styl“ u nástroje Řez). */
   readonly sectionPresets: Readonly<Record<Id, SectionPreset>>;
   /** Automatické pohledy 1–4 kolem budovy: odstup a smazané (vznikají a přepočítávají se samy). */

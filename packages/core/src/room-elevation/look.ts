@@ -1,0 +1,53 @@
+// Grafika výkresu obkladu vždy přes funkci grafiky (základy 11, 30, 32): obrys místnosti perem řezu
+// (fakta místnosti), zóny, hranice zón a počátek perem pohledu (fakta úpravy), spáry perem vrstev s barvou
+// spáry typu jako vlastní výchozí grafikou (patro 1, jako v půdorysu), otvory podle faktů otvoru, kóty
+// a texty podle kategorie kót. Úzký řez má vlastní výchozí výplň (patro 1) – pravidlo nebo styl ji přepíše.
+import type { Stroke } from '../drawing/primitives.ts';
+import { coveringFacts } from '../covering/color.ts';
+import type { CoveringType } from '../covering/types.ts';
+import type { Model } from '../model/types.ts';
+import { openingFacts } from '../opening/draw.ts';
+import type { Opening } from '../opening/types.ts';
+import { roomFacts } from '../room/draw.ts';
+import type { Room } from '../room/types.ts';
+import { annotationFacts } from '../section/facts.ts';
+import { resolveGraphics } from '../style/graphics.ts';
+import type { ResolvedEffect } from '../style/types.ts';
+import type { RoomElevation } from './types.ts';
+
+/** Výchozí výplň úzkého řezu (vlastní výchozí grafika, patro 1): světle červená jako upozornění. */
+export const NARROW_CUT_FILL = '#f4b4a8';
+
+export const strokeOf = (e: ResolvedEffect, pen: number): Stroke => ({
+  pen,
+  color: e.lineColor,
+  lineType: e.lineType,
+});
+
+/** Efekty pohledu pro jednu místnost (počítá se jednou na typ). */
+export function elevationLook(model: Model, view: RoomElevation, room: Room) {
+  const g = (f: Parameters<typeof resolveGraphics>[2]) => resolveGraphics(model.display, view, f).effect;
+  const types = new Map<string, ReturnType<typeof typeLook>>();
+  const typeLook = (t: CoveringType) => {
+    const base = coveringFacts(room, t);
+    return {
+      line: g(base),
+      joint: g(t.tile ? { ...base, ownDefault: { lineColor: t.tile.jointColor } } : base),
+      narrow: g({ ...base, ownDefault: { fillColor: NARROW_CUT_FILL } }),
+    };
+  };
+  return {
+    room: g({ ...roomFacts(model, room), ownDefault: {} }),
+    annotation: g(annotationFacts(view.id, 'dimension')),
+    opening: (o: Opening) => g(openingFacts(o)),
+    type(t: CoveringType) {
+      const hit = types.get(t.id);
+      if (hit) return hit;
+      const l = typeLook(t);
+      types.set(t.id, l);
+      return l;
+    },
+  };
+}
+
+export type ElevationLook = ReturnType<typeof elevationLook>;
