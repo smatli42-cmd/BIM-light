@@ -72,21 +72,48 @@ export function faceOpenings(
     });
 }
 
-/** Otvory v obdélníku (plocha pro pravidlo odečtu) a šířka otvorů u spodní hrany v rozsahu u0–u1 (dveře – sokl). */
-function openingShares(
-  openings: readonly FaceOpening[],
-  box: Vec2[],
-  bottom: number,
-  u0: number,
-  u1: number,
-) {
+/** Výřez plochy v rovině líce: obdélník, co z něj zakrývají jiné plochy, a zakryté úseky spodní hrany. */
+interface FaceBox {
+  readonly rect: Vec2[];
+  readonly bottom: number;
+  readonly u0: number;
+  readonly u1: number;
+  /** Obdélníky ploch, které leží nad touto (otvor v nich se tu neodečítá). */
+  readonly minus: readonly Vec2[][];
+  /** Úseky spodní hrany zakryté jinou plochou (sokl tam není). */
+  readonly covered: readonly (readonly [number, number])[];
+}
+
+/** Délka sjednocení úseků oříznutých na u0–u1. */
+function unionLength(spans: readonly (readonly [number, number])[], u0: number, u1: number): number {
+  const xs = spans
+    .map(([a, b]) => [Math.max(a, u0), Math.min(b, u1)] as const)
+    .filter(([a, b]) => b > a)
+    .sort((p, q) => p[0] - q[0]);
+  let sum = 0;
+  let end = -Infinity;
+  for (const [a, b] of xs) {
+    if (b <= end) continue;
+    sum += b - Math.max(a, end);
+    end = b;
+  }
+  return sum;
+}
+
+/** Otvory ve výřezu (plocha pro pravidlo odečtu) a délka spodní hrany bez dveří a zakrytých úseků (sokl). */
+function openingShares(openings: readonly FaceOpening[], box: FaceBox) {
   const cut = openings
-    .map((o) => ({ openingId: o.opening.id, area: polygonsArea(clipRect(planePolygon(o.outline), box)) }))
+    .map((o) => {
+      const inBox = clipRect(planePolygon(o.outline), box.rect);
+      const own = box.minus.length ? difference(inBox, box.minus) : inBox;
+      return { openingId: o.opening.id, area: polygonsArea(own) };
+    })
     .filter((o) => o.area > 1);
   const doors = openings
-    .filter((o) => o.v0 <= bottom + 1 && o.v1 > bottom)
-    .reduce((s, o) => s + Math.max(0, Math.min(o.u1, u1) - Math.max(o.u0, u0)), 0);
-  return { cut, doors };
+    .filter((o) => o.v0 <= box.bottom + 1 && o.v1 > box.bottom)
+    .map((o) => [o.u0, o.u1] as const);
+  const length = box.u1 - box.u0 - unionLength([...doors, ...box.covered], box.u0, box.u1);
+  return { cut, length: Math.max(0, length) };
 }
 
 interface FaceCtx {
@@ -103,9 +130,9 @@ function faceSurface(
   c: FaceCtx,
   key: { suffix: string | number; zone?: number; region?: string; typeId: Id | null },
   polygons: PlanePolygon[],
-  box: { rect: Vec2[]; bottom: number; u0: number; u1: number; covered: number },
+  box: FaceBox,
 ): CoveringSurface {
-  const { cut, doors } = openingShares(c.openings, box.rect, box.bottom, box.u0, box.u1);
+  const { cut, length } = openingShares(c.openings, box);
   return {
     id: `${c.room.id}/wall/${c.wall.id}:${c.run.side}/${c.runIndex}/${key.suffix}`,
     roomId: c.room.id,
@@ -121,7 +148,7 @@ function faceSurface(
     polygons,
     frame: c.frame,
     area: polygonsArea(polygons),
-    length: Math.max(0, box.u1 - box.u0 - doors - box.covered),
+    length,
     openings: cut,
   };
 }
@@ -136,11 +163,11 @@ function runRegions(room: Room, wall: Wall, run: FaceRun, runIndex: number, vt: 
     });
 }
 
-/** Šířka ploch přes zóny, které zakrývají spodní hranu pásu (sokl tam není). */
+/** Úseky ploch přes zóny, které zakrývají spodní hranu pásu ve výšce `bottom` (sokl tam není). */
 const coveredAt = (regions: ReturnType<typeof runRegions>, bottom: number) =>
   regions
     .filter((r) => r.span.v0 <= bottom + 1 && r.span.v1 > bottom + 1)
-    .reduce((s, r) => s + r.span.u1 - r.span.u0, 0);
+    .map((r) => [r.span.u0, r.span.u1] as const);
 
 /**
  * Plochy úseku líce: obdélník u × v minus otvory, rozdělený do výškových zón; plochy přes zóny (svislé
@@ -169,23 +196,27 @@ export function wallFaceSurfaces(
       const bottom = Math.max(b.v0, vb);
       const band = rect(-1, bottom, run.length + 1, b.v1);
       const clipped = clipRect(net, band);
-      const polygons = regions.length
-        ? difference(
-            clipped,
-            regions.map((r) => r.rect),
-          )
-        : clipped;
+      const minus = regions.map((r) => r.rect);
+      const polygons = minus.length ? difference(clipped, minus) : clipped;
       if (!polygons.length) return [];
-      const box = { rect: band, bottom, u0: 0, u1: run.length, covered: coveredAt(regions, bottom) };
+      const box = { rect: band, bottom, u0: 0, u1: run.length, minus, covered: coveredAt(regions, bottom) };
       return [faceSurface(c, { suffix: b.index, zone: b.index, typeId: b.typeId }, polygons, box)];
     });
   const own = regions.flatMap((r, i) => {
-    const above = regions.slice(i + 1).map((x) => x.rect);
+    const later = regions.slice(i + 1);
+    const above = later.map((x) => x.rect);
     const clipped = clipRect(net, r.rect);
     const polygons = above.length ? difference(clipped, above) : clipped;
     if (!polygons.length) return [];
     const bottom = Math.max(r.span.v0, vb);
-    const box = { rect: r.rect, bottom, u0: r.span.u0, u1: r.span.u1, covered: 0 };
+    const box = {
+      rect: r.rect,
+      bottom,
+      u0: r.span.u0,
+      u1: r.span.u1,
+      minus: above,
+      covered: coveredAt(later, bottom),
+    };
     const key = { suffix: `r:${r.region.id}`, region: r.region.id, typeId: r.region.typeId };
     return [faceSurface(c, key, polygons, box)];
   });

@@ -19,6 +19,7 @@ import { putElements, putRelations } from '../../model/update.ts';
 import type { WallConnection } from '../../relation/types.ts';
 import { connectionsOf, typeToEnd } from '../../wall/queries.ts';
 import { rehostAfterSplit } from '../../wall/split-refs.ts';
+import { splitFaceRegions } from '../../covering/split-regions.ts';
 import type { Wall } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -111,7 +112,9 @@ export const wallSplit = defineCommand<{ wallId: Id; point: Vec2; gap?: number }
           ];
     const m = rehostOpenings(putRelations(putElements(model, [a, b]), [...moved, ...join]), rehosted);
     // Skupina, kóty, značky a opřené prvky u správné části (revize 09-3).
-    const out = rehostAfterSplit(model, m, { w, a, b, sMid: sSplit });
+    const moved2 = rehostAfterSplit(model, m, { w, a, b, sMid: sSplit });
+    // Plochy na líci zůstanou na svém místě (krok C 2026-12-07).
+    const out = splitFaceRegions(model, moved2, w.id, [a.id, b.id]);
     return { model: out, created: [b.id, ...join.map((j) => j.id)] };
   },
 });

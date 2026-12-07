@@ -141,7 +141,10 @@ function leaning(el: Element, s: SplitParts): Element {
   return { ...(free ? dropPlace(el) : el), ...(startCut && { startCut }), ...(endCut && { endCut }) };
 }
 
-/** Přepis povrchu a počátek spárořezu na líci původní stěny platí pro obě části; vzdálené čelo jde s novou. */
+/**
+ * Přepis povrchu a počátek spárořezu na líci původní stěny platí pro obě části; vzdálené čelo jde s novou.
+ * Plochy na líci (wallRegions) rozdělí podle místa `covering/split-regions.ts`.
+ */
 function coverings(room: Room, s: SplitParts): Room {
   const c = room.coverings;
   if (!c) return room;
@@ -163,15 +166,13 @@ function coverings(room: Room, s: SplitParts): Room {
     );
   };
   const wallOverrides = split(c.wallOverrides);
-  const wallRegions = split(c.wallRegions);
   const tileOrigins = split(c.tileOrigins);
-  if (!wallOverrides && !wallRegions && !tileOrigins) return room;
+  if (!wallOverrides && !tileOrigins) return room;
   return {
     ...room,
     coverings: {
       ...c,
       ...(wallOverrides && { wallOverrides }),
-      ...(wallRegions && { wallRegions }),
       ...(tileOrigins && { tileOrigins }),
     },
   };

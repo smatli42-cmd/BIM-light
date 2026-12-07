@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
-import { loopRuns } from './faces.ts';
+import { loopRuns, type FaceRun } from './faces.ts';
 import type { FaceSide } from './types.ts';
 
 export interface RoomFace {
@@ -18,14 +18,22 @@ export interface RoomFace {
   readonly length: number;
 }
 
-/** Líce stěn po obvodu místnosti a kolem ostrovů. */
-export function roomFaces(model: Model, room: Room): RoomFace[] {
+/** Úseky líců stěn po obvodu místnosti a kolem ostrovů (v pořadí obrysu). */
+export function roomRuns(model: Model, room: Room): FaceRun[] {
   const g = roomInfo(model, room);
   if (g.state !== 'ok') return [];
   const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
-  return [g.outline, ...g.holes]
-    .flatMap((loop) => loopRuns(model, walls, loop))
-    .map((r) => ({ wallId: r.wallId, side: r.side, points: r.points, length: r.length }));
+  return [g.outline, ...g.holes].flatMap((loop) => loopRuns(model, walls, loop));
+}
+
+/** Líce stěn po obvodu místnosti a kolem ostrovů. */
+export function roomFaces(model: Model, room: Room): RoomFace[] {
+  return roomRuns(model, room).map((r) => ({
+    wallId: r.wallId,
+    side: r.side,
+    points: r.points,
+    length: r.length,
+  }));
 }
 
 /** Vzdálenost bodu od úsečky. */

@@ -50,6 +50,22 @@ function put(model: Model, f: Face, list: readonly CoveringRegion[]): Model {
   });
 }
 
+/** Plocha musí mít po oříznutí na líc šířku (hrany mimo líc se jinak slijí do jednoho bodu). */
+function checkWidth(r: CoveringRegion, length: number): void {
+  const clamp = (u: number) => Math.max(0, Math.min(length, u));
+  const w = Math.abs(clamp(edgeU(r.u1, length)) - clamp(edgeU(r.u0, length)));
+  if (!(w > 0.5)) fail('invalid', `Plocha musí mít na líci šířku (líc je dlouhý ${Math.round(length)} mm)`);
+}
+
+/** Smaže posun počátku spárořezu plochy `id` (i osiřelý po dřívější ploše se stejným id). */
+function dropOrigin(model: Model, f: Face, id: string): Model {
+  const key = `${faceKey(f.wallId, f.side)}#${id}`;
+  return setCoverings(model, f.roomId, (c) => {
+    const { [key]: _o, ...rest } = c.tileOrigins ?? {};
+    return c.tileOrigins?.[key] ? { ...c, tileOrigins: rest } : c;
+  });
+}
+
 const edge = (u: number, length: number, bind: Bind | undefined, old?: RegionEdge): RegionEdge =>
   regionEdgeAt(
     u,
@@ -133,7 +149,8 @@ export const coveringAddRegion = defineCommand<
       v0,
       v1,
     };
-    return { model: put(model, p, [...list, region]), created: [region.id] };
+    checkWidth(region, length);
+    return { model: dropOrigin(put(model, p, [...list, region]), p, region.id), created: [region.id] };
   },
 });
 
@@ -179,7 +196,9 @@ export const coveringUpdateRegion = defineCommand<Face & Patch & { regionId: str
     if (p.typeId !== undefined) checkType(model, p.typeId);
     const list = regionsFor(room, p.wallId, p.side);
     const r = list.find((x) => x.id === p.regionId) ?? fail('not-found', `Plocha ${p.regionId} neexistuje`);
-    const next = patched(r, p, faceLength(model, room, p, r.run ?? 0));
+    const length = faceLength(model, room, p, r.run ?? 0);
+    const next = patched(r, p, length);
+    checkWidth(next, length);
     if (JSON.stringify(next) === JSON.stringify(r)) fail('invalid', 'Plocha se nemění');
     return {
       model: put(
@@ -213,12 +232,6 @@ export const coveringRemoveRegion = defineCommand<Face & { regionId: string }>({
       p,
       list.filter((x) => x.id !== p.regionId),
     );
-    const key = `${faceKey(p.wallId, p.side)}#${p.regionId}`;
-    return {
-      model: setCoverings(next, p.roomId, (c) => {
-        const { [key]: _o, ...rest } = c.tileOrigins ?? {};
-        return c.tileOrigins?.[key] ? { ...c, tileOrigins: rest } : c;
-      }),
-    };
+    return { model: dropOrigin(next, p, p.regionId) };
   },
 });

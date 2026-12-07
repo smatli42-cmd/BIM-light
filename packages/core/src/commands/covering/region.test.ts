@@ -138,5 +138,49 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
       f.run('covering.addRegion', { roomId: face.roomId, wallId: outside[0], side: 'ref', u0: 0, u1: 100 }),
     ).toThrow(/neohraničuje/);
     expect(north).toBeTruthy();
+    // Obě hrany za koncem líce = nulová šířka po oříznutí (kontrola kroku C).
+    expect(() => f.run('covering.addRegion', { ...face, u0: 3500, u1: 4000 })).toThrow(/šířku/);
+    f.run('covering.addRegion', { ...face, u0: 0, u1: 500 });
+    expect(() => f.run('covering.updateRegion', { ...face, regionId: 'p1', u0: 3200, u1: 3600 })).toThrow(
+      /šířku/,
+    );
+  });
+
+  it('C18: sokl pod překrytými plochami se odečte jen jednou; otvor se odečte jen v ploše, která ho kryje', () => {
+    const { f, face, ofFace } = setup();
+    const skirting = () => ofFace().find((s) => s.zone === 0)!;
+    const full = skirting().length;
+    f.run('covering.addRegion', { ...face, u0: 500, u1: 1500, v0: 0, v1: 1000 });
+    f.run('covering.addRegion', { ...face, u0: 1000, u1: 2000, v0: 0, v1: 1000 });
+    expect(skirting().length).toBeCloseTo(full - 1500);
+    const p1 = ofFace().find((s) => s.region === 'p1')!;
+    // Pozdější plocha p2 leží nahoře – spodní hrana p1 bez soklu jen tam, kde ji p2 nekryje.
+    expect(p1.length).toBeCloseTo(500);
+  });
+
+  it('C19: nová plocha se stejným id jako smazaná nedostane její starý posun počátku', () => {
+    const { f, face, room } = setup();
+    f.run('covering.addRegion', { ...face, u0: 0, u1: 500 });
+    f.run('covering.setOrigin', { ...face, place: 'wall', region: 'p1', offset: { x: 30, y: 0 } });
+    f.run('covering.removeRegion', { ...face, regionId: 'p1' });
+    f.run('covering.addRegion', { ...face, u0: 0, u1: 500 });
+    expect(Object.keys(room().coverings?.tileOrigins ?? {})).toEqual([]);
+  });
+
+  it('C20: poškozená plocha v souboru výpočet neshodí; celistvost ji ohlásí (i dvě plochy se stejným id)', () => {
+    const { f, face, room, ofFace } = setup();
+    f.run('covering.addRegion', { ...face, u0: 0, u1: 500 });
+    const key = `${face.wallId}:${face.side}`;
+    const good = room().coverings!.wallRegions![key]![0]!;
+    const bad = { id: 'p2', typeId: null, u0: { from: 'start' }, v0: 0, v1: null } as unknown as typeof good;
+    const c = { ...room().coverings!, wallRegions: { [key]: [good, bad, good] } };
+    const model = { ...f.model, rooms: { ...f.model.rooms, [face.roomId]: { ...room(), coverings: c } } };
+    expect(() => roomSurfaces(model, model.rooms[face.roomId]!)).not.toThrow();
+    expect(ofFace().some((s) => s.region === 'p1')).toBe(true);
+    const issues = (modelIntegrity.run(model, {}) as { issues: { kind: string; field: string }[] }).issues;
+    expect(issues.filter((i) => i.kind === 'malformed').map((i) => i.field)).toEqual([
+      `coverings.wallRegions.${key}[1]`,
+      `coverings.wallRegions.${key}[2].id`,
+    ]);
   });
 });

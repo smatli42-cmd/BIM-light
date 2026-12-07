@@ -27,7 +27,7 @@ export const coveringSurfaces = defineQuery<{ storeyId?: string; roomId?: string
     label: 'Plochy povrchů',
     description:
       'Spočítané plochy povrchů místností (podlaží, jedné místnosti, nebo celého modelu): place (wall / jamb / ' +
-      'floor / ceiling), wallId + side, openingId + jambPart u ostění, zone, typeId, typeName, kind, ' +
+      'floor / ceiling), wallId + side, openingId + jambPart u ostění, zone, region (plocha přes zóny), typeId, typeName, kind, ' +
       'polygons = obrysy v rovině plochy [{outer, holes}] (u, v v mm), frame = transformace do 3D ' +
       '(plane: origin, u, v, normal; cylinder: center, radius, angle0, dir – bod = center + radius·(cos a, ' +
       'sin a) + v·z, a = angle0 + dir·u/radius), color (#rrggbb přes funkci grafiky v pohledu viewId, jinak ' +
@@ -55,6 +55,7 @@ export const coveringSurfaces = defineQuery<{ storeyId?: string; roomId?: string
             ...(s.wallId && { wallId: s.wallId, side: s.side }),
             ...(s.openingId && { openingId: s.openingId, jambPart: s.jambPart }),
             ...(s.zone !== undefined && { zone: s.zone }),
+            ...(s.region !== undefined && { region: s.region }),
             typeId: s.typeId,
             typeName: type?.name ?? null,
             kind: type?.kind ?? null,

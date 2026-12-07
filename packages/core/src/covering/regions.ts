@@ -13,9 +13,11 @@ export interface RegionSpan {
   readonly v1: number;
 }
 
-/** Plochy líce (v pořadí kreslení: pozdější leží nahoře). */
-export const regionsFor = (room: Room, wallId: Id, side: FaceSide): readonly CoveringRegion[] =>
-  room.coverings?.wallRegions?.[faceKey(wallId, side)] ?? [];
+/** Plochy líce (v pořadí kreslení: pozdější leží nahoře); poškozené záznamy vynechá (hlásí je celistvost). */
+export const regionsFor = (room: Room, wallId: Id, side: FaceSide): readonly CoveringRegion[] => {
+  const list = room.coverings?.wallRegions?.[faceKey(wallId, side)];
+  return Array.isArray(list) ? list.filter((r) => regionError(r) === null) : [];
+};
 
 /** Poloha hrany na líci délky `length`. */
 export const edgeU = (e: RegionEdge, length: number): number => (e.from === 'start' ? e.d : length - e.d);
@@ -37,11 +39,19 @@ export function regionSpan(r: CoveringRegion, length: number, height: number): R
   return u1 - u0 > 0.5 && v1 - v0 > 0.5 ? { u0, u1, v0, v1 } : null;
 }
 
-/** Kontrola plochy: kladné vzdálenosti hran, horní hrana nad spodní. */
+const isEdge = (e: unknown): boolean => {
+  const x = e as Partial<RegionEdge> | null | undefined;
+  return (x?.from === 'start' || x?.from === 'end') && typeof x.d === 'number' && x.d >= 0 && x.d < Infinity;
+};
+
+/** Kontrola plochy: tvar záznamu, kladné vzdálenosti hran, horní hrana nad spodní. */
 export function regionError(r: CoveringRegion): string | null {
-  if (!(r.u0.d >= 0) || !(r.u1.d >= 0)) return 'Hrany plochy musí ležet na líci (vzdálenost od konce ≥ 0)';
-  if (!(r.v0 >= 0)) return 'Spodní hrana plochy musí být nad podlahou (v0 ≥ 0)';
-  if (r.v1 !== null && !(r.v1 > r.v0)) return 'Horní hrana plochy musí být nad spodní';
+  const x = r as Partial<CoveringRegion> | null | undefined;
+  if (typeof x?.id !== 'string' || !x.id) return 'Plocha musí mít id';
+  if (!isEdge(x.u0) || !isEdge(x.u1)) return 'Hrany plochy musí ležet na líci (vzdálenost od konce ≥ 0)';
+  if (typeof r.v0 !== 'number' || !(r.v0 >= 0)) return 'Spodní hrana plochy musí být nad podlahou (v0 ≥ 0)';
+  if (r.v1 !== null && !(typeof r.v1 === 'number' && r.v1 > r.v0))
+    return 'Horní hrana plochy musí být nad spodní';
   return null;
 }
 
