@@ -161,6 +161,23 @@ lom zvlášť (*Lom 1: Podesta / Zabíhavé stupně*) – ramena a podesta se sl
 v ohybu; jeden krok Zpět. Když je kosý stupeň užší než 130 mm, *Kontrola ČSN* nabídne opravy: podestu v lomu,
 nebo druhou metodu vyrovnání, pokud pomůže. Ukázka: [zabíhavé stupně ze dvou okrajů](ukazka:schodiste-zabihave-zony).
 
+## Atyp stupně (vlastní tvar)
+
+Nástupní stupeň s obloučkem, rozšířený první stupeň nebo stupeň obejitý kolem sloupu má **vlastní obrys**. Program
+ho nekreslí sám od sebe: tvar buď **nakreslíš 2D kresbou** (uzavřená lomená čára, kružnice, šrafa), nebo
+**rozšíříš** vypočtený stupeň.
+
+1. Vyber schodiště, v info boxu *Instance › Atyp stupně* zvol **Stupeň** (číslo od nástupu).
+2. **Rozšíření** vlevo / vpravo / dopředu (mm) a **Zaoblení** předních rohů – stupeň se zvětší
+   od vypočteného tvaru. Nebo vyber **Tvar z 2D kresby** – obrys se zkopíruje (kresbu pak můžeš smazat).
+3. **Zamknout tvar**: zamčený stupeň drží svůj tvar, i když se schodiště přepočítá (výchozí); odemčený se
+   posouvá s hranou stupně, když změníš počet stupňů nebo stopu. **Vrátit vypočtený tvar** atyp zruší.
+
+V půdorysu se kreslí obrys stupně, ve 3D blok stupně (od stupně pod ním) se stupnicí podle skladby. Přenos,
+kopie a zrcadlení schodiště nesou atypy s sebou. AI: „první stupeň rozšiř o 300 vlevo a zaobli“, nebo nakresli
+tvar a napiš „tohle je tvar prvního stupně“ (AI najde tvar dotazem *Nakreslené tvary* a předá jeho id).
+Ukázky: [atyp nástupního stupně](ukazka:schodiste-atyp), [tvar nakreslený pro AI](ukazka:schodiste-ai-atyp).
+
 ## Kontrola ČSN 73 4130
 
 U každého schodiště se počítají kontroly (stejné jako sekce *Kontrola ČSN 73 4130* v info boxu): krok
@@ -169,6 +186,14 @@ a **podchodná výška** (1500 + 750 / cos α, svisle nad hranou stupně ke spod
 **upozorní, nebrání** – u rekonstrukcí a půdních vestaveb se norma použije přiměřeně. Meze jsou v **sadě
 pravidel** (rodinný dům a byt, bytový dům, vedlejší a do podkroví, stávající schodiště bez kontrol); hodnoty jsou zatím z učebnic a čekají
 na ověření v textu normy – opravíš je příkazem *Upravit pravidla schodiště*.
+
+**Kolize se stěnami a dveřmi.** Kontrola hlídá i to, zda schodiště (stupně, desky, schodnice, sloupky)
+**nezasahuje do stěny** – napíše o kolik a které stupně – a zda nestojí v **prostoru před dveřmi** (šířka dveří
+× 1000 mm na obě strany, nastavitelné v sadě pravidel jako *Prostor před dveřmi*): stupně v prostoru, schodiště
+nad dveřmi níž než nadpraží, rameno hned za prahem bez podesty. Konzolové schodiště do své stěny a bourané stěny
+se nehlásí. Opravy (posunout schodiště od stěny či dveří, zkrátit rameno u stěny) se nabídnou jen ty, které
+program nanečisto vyzkoušel a kolize po nich zmizí; ani jiné opravy (prodloužit rameno) nevedou za líc stěny.
+Kliknutím na nález se vybere stěna nebo dveře. Ukázka: [kolize se stěnou a dveřmi](ukazka:schodiste-kolize).
 
 ## Typický postup
 

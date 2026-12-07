@@ -29,12 +29,14 @@ a pravidla dělení – stupně spočítá program. Podrobnosti o schodišti: [S
 
 Jen kurátorovanou sadu nástrojů (asi 20, ne celý registr): soubor (`project_open`, `project_save`), přehled
 (`project_summary`), okolí schodiště (`stair_context` – výška k překonání, spodní líc stropu, líce stěn,
-dveře a okna, místnosti), schodiště (`stair_get`, `stair_check`, `stair_create`, `stair_setFootprint`,
+dveře a okna, místnosti; u velkého projektu nejvýš 40 položek na skupinu), co jsi nakreslil 2D kresbou
+(`input_shapes` – „ukázat místo popsat“: tvar stupně nakreslíš, AI ho předá jako `shapeId`), schodiště (`stair_get`, `stair_check`, `stair_create`, `stair_setFootprint`,
 `stair_setDivision`, `stair_setStep`, `stair_update`, `stair_delete`), skladba a díly (`stairAssembly_library`,
 `stair_setAssembly`, `stair_setPart`, `stair_parts`), zábradlí (`railing_createOnStair`),
 obrázek (`drawing_render` – půdorys se všemi čísly stupňů a kótami, řez v ose prvního ramene) a dávku
 (`ai_batch`, `history_undo`).
 
+- **Kolize:** `stair_check` hlásí i zásah do stěny a do prostoru před dveřmi, s opravami vyzkoušenými nanečisto.
 - **Každý zápis vrátí rozdíl a nálezy kontroly** – co přibylo a co zmizelo; oprava z `stair_check` je hotové
   volání, AI ho jen vybere.
 - **Nanečisto:** každý zápis jde pustit s `dryRun: true` – AI uvidí výsledek, model se nezmění.
