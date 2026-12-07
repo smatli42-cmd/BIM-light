@@ -236,3 +236,8 @@ Další rozhodnutí S1:
      díly po zabíhavých stupních přijdou s K4 (oblouky).
 105. Díl jen na některých ramenech (`flights`) jde zatím jen příkazem (AI, konzole); info box ukazuje pole bez
      seznamů. Pole formuláře dílů se tvoří z popisu parametrů (`STAIR_PART_FIELDS`, základ 15).
+106. (K2, po kontrole kroku) U typu se skladbou `stairType.update` odmítne `structure`, `slabThickness`, `treads`,
+     `stringers`, `landing` (skladba je zdroj pravdy, mění se díly); info box tloušťku desky u skladby neukazuje.
+     Dva díly téhož druhu (těleso, stupnice, podstupnice) se nesmí krýt na rameni ani na podestě – jiná ramena
+     `flights` nebo `landings: false`; schodnic může být víc. Materiály dílů hlídá mazání materiálu i kontrola
+     celistvosti.
