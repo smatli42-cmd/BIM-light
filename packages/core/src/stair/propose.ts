@@ -3,7 +3,7 @@
 // stěn prostoru, vloží je do rohů prostoru (nebo k zadanému nástupu), nechá jen ty, které se do prostoru
 // vejdou, nanečisto je založí (i s navázanými přepočty – otvor ve stropě) a spočítá kontroly. Vrací 3–5
 // variant s n × h × b, nálezy a hotovým voláním stair.create (stopa po zónách). Model se nemění.
-import { stairCreatePreset } from '../commands/stair/create.ts';
+import { stairCreatePreset } from '../commands/stair/create-preset.ts';
 import { followAll } from '../commands/follow.ts';
 import type { CommandContext } from '../commands/types.ts';
 import { add, dot, vec, type Vec2 } from '../geometry/index.ts';
