@@ -131,6 +131,27 @@ describe(`${N}: obrys stupně`, () => {
     expect(Math.min(...ys3)).toBeCloseTo(-300, 3);
   });
 
+  it(`${N} / kontrola K3a: zúžený atyp monolitu – z klínu stupně zůstane jen pás desky pod nižším nášlapem`, () => {
+    const s = z1();
+    const o = ol(s.step(3));
+    const [x0, x1] = [Math.min(...xs(o)), Math.max(...xs(o))];
+    const [y0, y1] = [Math.min(...ys(o)) + 200, Math.max(...ys(o)) - 200];
+    const rect = [
+      { x: x0, y: y0 },
+      { x: x1, y: y0 },
+      { x: x1, y: y1 },
+      { x: x0, y: y1 },
+    ];
+    s.ai.call('stair.setStep', { stairId: s.id, step: 3, outline: rect });
+    const st = s.step(3);
+    const solids = stairAllSolids(s.ai.model(), must(s.ai.model().stairs[s.id]));
+    const wedge = solids.filter((x) => x.key === 'run:1:tread:3').flatMap((b) => b.faces.flat().map((p) => p.z));
+    expect(wedge.length).toBeGreaterThan(0);
+    expect(Math.max(...wedge)).toBeLessThanOrEqual(st.z - st.rise + 0.5);
+    const block = solids.filter((x) => x.key.startsWith('run:1:step:3')).flatMap((b) => b.faces.flat());
+    expect(Math.min(...block.map((p) => p.y))).toBeCloseTo(y0, 3);
+  });
+
   it(`${N}: obrys stupně jde se schodištěm při přesunu (selection.move)`, () => {
     const s = z1();
     s.ai.call('stair.setStep', { stairId: s.id, step: 1, extend: { right: 200 } });

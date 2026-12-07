@@ -4,6 +4,9 @@
 import { add, cross, dist, dot, mid, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { BreakLine, Part, PlanLine } from './plan-lines.ts';
+
+/** Role výstupní čáry v půdorysu (plan-lines ji kreslí, atyp ji nechá i uvnitř obrysu stupně). */
+export const WALKLINE = 'výstupní čára';
 import type { SkeletonStep } from './skeleton-types.ts';
 
 /** Leží bod uvnitř mnohoúhelníku (ne na hraně – tolerance 0,5 mm)? */
@@ -68,7 +71,7 @@ export function withCustomSteps(g: StairGeometry, br: BreakLine | null, lines: P
   const polys = custom.map((x) => x.outline as readonly Vec2[]);
   const out: PlanLine[] = [];
   for (const l of lines) {
-    if (l.role === 'výstupní čára') {
+    if (l.role === WALKLINE) {
       out.push(l);
       continue;
     }

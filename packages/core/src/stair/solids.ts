@@ -47,8 +47,16 @@ function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[]
   // Hrany a úrovně z kostry: stupně ramene nemusí být po stejném b ani h (špendlíky, zaměřené schodiště).
   const us = run.edges.map(([l, r]) => dot(sub(mid(l, r), run.start), run.dir));
   const zs = g.layout.treads.filter((x) => x.run === run.index).map((x) => x.z);
+  // Atyp stupně (K3): klín monolitu zůstane jen pod nášlapem nižšího stupně (pás desky); stupeň je hranol po obrysu.
+  const f = g.skeleton.flights[run.index];
+  const custom = new Map(
+    g.skeleton.steps.filter((x) => x.custom && x.outline && x.flight === run.index).map((x) => [x.number, x]),
+  );
   for (let i = 1; i <= run.treads; i++) {
-    const sec = treadSection(us[i - 1] as number, us[i] as number, zs[i - 1] as number, soffit, floor);
+    const own = custom.get((f?.firstStep ?? 1) + i - 1);
+    const top = (zs[i - 1] as number) - (own?.rise ?? 0);
+    if (own && top <= floor + 10) continue;
+    const sec = treadSection(us[i - 1] as number, us[i] as number, top, soffit, floor);
     const faces = prism(
       sec.map(([u, z]) => at(u, z, -1)),
       sec.map(([u, z]) => at(u, z, 1)),

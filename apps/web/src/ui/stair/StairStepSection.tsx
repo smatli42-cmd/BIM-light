@@ -49,7 +49,7 @@ export function StairStepSection({ s, st }: { s: Session; st: Stair }) {
     <Section
       title="Atyp stupně"
       testid="stair-step"
-      info="Vlastní obrys stupně: rozšíření do stran a dopředu se zaoblením (nástupní stupeň), nebo uzavřený tvar nakreslený 2D kresbou nad stupněm. Zámek = obrys zůstane, kde je; bez zámku jde se stupněm při změně dělení. Půdorys, 3D, řez i otvor ve stropě berou obrys stupně."
+      info="Vlastní obrys stupně: rozšíření do stran a dopředu se zaoblením (nástupní stupeň; vždy od vypočteného tvaru – zadej všechna pole znovu), nebo uzavřený tvar nakreslený 2D kresbou nad stupněm. Zámek = obrys zůstane, kde je; bez zámku jde se stupněm při změně dělení. Půdorys, 3D, řez i otvor ve stropě berou obrys stupně."
     >
       <label>
         Stupeň{' '}

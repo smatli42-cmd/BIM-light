@@ -55,7 +55,7 @@ function stepOf(m: Model, s: Stair, n: number, plain: boolean): SkeletonStep {
 
 /** Nový obrys z parametrů (body, tvar z kresby, nebo rozšíření obrysu z kostry); undefined = beze změny. */
 function newOutline(m: Model, s: Stair, p: StepParams): Vec2[] | null | undefined {
-  const given = [p.outline != null, p.shapeId !== undefined, p.extend !== undefined || p.round !== undefined];
+  const given = [p.outline !== undefined, p.shapeId !== undefined, p.extend !== undefined || p.round !== undefined];
   if (given.filter(Boolean).length > 1)
     fail('invalid-params', 'Zadejte jen jedno z: outline, shapeId, nebo extend / round');
   if (p.outline === null) return null;

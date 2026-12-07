@@ -51,7 +51,7 @@ function stepSolids(g: StairGeometry, x: SkeletonStep, b: StepBuild): StairSolid
   const key = `run:${x.flight + 1}:step:${k}`;
   const out: StairSolid[] = [];
   const outline = x.outline ?? [];
-  const tread = b.tread > 0 ? b.tread : b.solid ? 0 : 40;
+  const tread = b.tread > 0 ? b.tread : b.solid ? 0 : g.type.treads.thickness || 40;
   if (b.solid && x.rise - tread > 1)
     out.push(
       ...slabParts(key, outline, x.z - x.rise, x.z - tread).map((s) => ({ ...s, materialId: b.bodyMat })),

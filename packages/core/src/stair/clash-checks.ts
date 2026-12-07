@@ -2,12 +2,14 @@
 // posunout schodiště od stěny / od dveří, zkrátit rameno. Každá oprava se nanečisto vyzkouší a nabídne se jen
 // ta, po které kolize zmizí a nevznikne nová. Táž zkouška hlídá opravy ostatních nálezů (fronta K0-1):
 // „prodloužit rameno“, po kterém by schodiště vedlo za líc stěny, se nenabídne.
-import { dot, mul, type Vec2 } from '../geometry/index.ts';
+import { arcData, dot, mul, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingName } from '../opening/name.ts';
 import type { Opening } from '../opening/types.ts';
 import { allTags } from '../window/tags.ts';
-import { findWall } from '../wall/queries.ts';
+import { allWalls, findWall } from '../wall/queries.ts';
+import type { Wall } from '../wall/types.ts';
+import { boxesMeet, boxOfPts, type Box2 } from './clash-geom.ts';
 import { stairClashes, DOOR_REACH, type DoorClash, type StairClashes, type WallClash } from './clash.ts';
 import type { StairCheck } from './checks-steps.ts';
 import { resizeFlight } from './footprint-edit.ts';
@@ -149,6 +151,37 @@ function doorText(c: Ctx, dc: DoorClash): string {
   return `${where} v prostoru ${name} (hloubka ${c.reach} mm na obě strany)`;
 }
 
+/** Rámeček stěny podle osy (u oblouku celý kruh) – levné předběžné síto. */
+function wallBox(w: Wall): Box2 {
+  if (w.path.kind !== 'arc') return boxOfPts([w.path.start, w.path.end]);
+  const a = arcData(w.path);
+  return boxOfPts([
+    { x: a.center.x - a.radius, y: a.center.y - a.radius },
+    { x: a.center.x + a.radius, y: a.center.y + a.radius },
+  ]);
+}
+
+/** Dosah opravy (prodloužení, posun), do kterého se hledají stěny (mm). */
+const NEAR = 3000;
+
+/** Je v okolí schodiště nějaká stěna? Bez ní se kolize ani zkoušky oprav nepočítají (kontrola K3a). */
+function wallsNear(m: Model, s: Stair, g: StairGeometry, reach: number): boolean {
+  const pts = [
+    ...g.skeleton.steps.flatMap((x) => x.outline ?? []),
+    ...g.skeleton.landings.flatMap((l) => l.outline),
+  ];
+  if (!pts.length) return false;
+  const box = boxOfPts(pts);
+  const tol = Math.max(reach, NEAR) + 1000;
+  return allWalls(m).some(
+    (w) =>
+      w.id !== s.wallId &&
+      w.status !== 'demolished' &&
+      w.variant.kind === 'main' &&
+      boxesMeet(wallBox(w), box, tol),
+  );
+}
+
 /** Nálezy kolizí a hlídač oprav ostatních nálezů (fronta K0-1). */
 export function clashChecks(
   m: Model,
@@ -157,6 +190,7 @@ export function clashChecks(
   r: StairRules | null,
 ): { checks: StairCheck[]; guard: (fixes: readonly StairFix[]) => StairFix[] } {
   const reach = r?.doorClearance ?? DOOR_REACH;
+  if (!wallsNear(m, s, g, reach)) return { checks: [], guard: (fixes) => [...fixes] };
   const now = stairClashes(m, s, g, stairAllSolidsOf(m, s, g), reach);
   const c: Ctx = { m, s, g, now, reach };
   const checks: StairCheck[] = [

@@ -84,6 +84,11 @@ export const stairSetFootprint = defineCommand<Params>({
   run(model, p) {
     const old = stairOf(model, p.stairId);
     if (p.move) {
+      const other = (['zones', 'zone', 'turn', 'length', 'outline', 'left', 'right'] as const).filter(
+        (k) => p[k] !== undefined,
+      );
+      if (other.length)
+        fail('invalid-params', `move posouvá celé schodiště – nezadávejte s ním ${other.join(', ')}`);
       const s = checkStair(model, shiftStair(old, p.move));
       return { model: { ...model, stairs: { ...model.stairs, [s.id]: s } } };
     }

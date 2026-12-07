@@ -7,7 +7,7 @@ import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { subPolyline, polyLength } from './polyline.ts';
 import { cutStation, splitPolyline, walkBreak, winderPieces } from './plan-winders.ts';
-import { withCustomSteps } from './plan-custom.ts';
+import { WALKLINE, withCustomSteps } from './plan-custom.ts';
 
 export type Part = 'below' | 'above';
 
@@ -131,7 +131,7 @@ export function planLines(g: StairGeometry, br: BreakLine | null, overLanding = 
   const out: PlanLine[] = [];
   const push = (p: Vec2, q: Vec2, run: number, role: string, dir: Vec2) => {
     const part = partOf(run);
-    const w = role === 'výstupní čára' ? { run } : {};
+    const w = role === WALKLINE ? { run } : {};
     if (part !== 'split' || !br)
       return out.push({ points: [p, q], part: part === 'split' ? 'below' : part, role, ...w });
     const [lo, hi] = splitSeg(p, q, br, dir);
@@ -160,12 +160,12 @@ export function planLines(g: StairGeometry, br: BreakLine | null, overLanding = 
     for (const [p, q] of segs) {
       const run = Math.ceil(w.run);
       const dir = dot(sub(q, p), sub(q, p)) > 0 ? sub(q, p) : { x: 1, y: 0 };
-      if (Number.isInteger(w.run)) push(p, q, run, 'výstupní čára', dir);
+      if (Number.isInteger(w.run)) push(p, q, run, WALKLINE, dir);
       else
         out.push({
           points: [p, q],
           part: partOf(run - 1) === 'below' ? 'below' : 'above',
-          role: 'výstupní čára',
+          role: WALKLINE,
           run: w.run,
         });
     }
@@ -195,7 +195,7 @@ function winderLines(r: StairRun, part: Part | 'split', br: BreakLine | null): P
 
 /** Výstupní čára ramene se zabíhavými stupni rozdělená v délce řezu. */
 function winderWalk(r: StairRun, part: Part | 'split', br: BreakLine | null): PlanLine[] {
-  const role = 'výstupní čára';
+  const role = WALKLINE;
   const run = r.index;
   const walk = runWalk(r);
   if (part !== 'split' || br?.s === undefined)
