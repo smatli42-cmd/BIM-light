@@ -1,6 +1,8 @@
 // Migrace projektu 76 → 77: materiál dostal fyzikální vlastnosti λ, ρ, c, μ (rozhodnutí uživatele
 // 2026-12-08). Materiál z knihovny dostane orientační hodnoty své knihovny (zmrazená tabulka – pozdější
-// změny knihovny staré projekty nemění), ostatní null = neurčeno. Hodnota, která už je, zůstane.
+// změny knihovny staré projekty nemění), ostatní null = neurčeno. Hodnota, která už je, zůstane. Barvy
+// se srovnají na #rrggbb (#rgb rozepíše, neplatná barva → šedá, neplatná 2D barva → null = odvodit), aby
+// úprava materiálu neselhala na kontrole barvy (kontrola kroku 2026-12-08).
 type Obj = Record<string, unknown>;
 type Phys = readonly [number | null, number | null, number | null, number | null];
 
@@ -41,10 +43,27 @@ const FROZEN: Readonly<Record<string, Phys>> = {
 
 const KEYS = ['lambda', 'density', 'heatCapacity', 'mu'] as const;
 
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+const HEX3 = /^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])$/;
+
+/** Barva #rrggbb, nebo `fallback`, když z hodnoty nejde udělat. */
+function hex(v: unknown, fallback: string | null): string | null {
+  if (typeof v !== 'string') return fallback;
+  const c = v.trim();
+  if (HEX6.test(c)) return c;
+  const s = HEX3.exec(c);
+  return s ? `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}` : fallback;
+}
+
 function migrateMaterial(m: Obj): Obj {
   const src = (m['source'] ?? {}) as Obj;
   const lib = FROZEN[`${String(src['libraryId'])}:${String(src['itemId'])}`];
-  const out: Obj = { ...m };
+  const out: Obj = {
+    ...m,
+    color: hex(m['color'], '#c8c8c8'),
+    lineColor: hex(m['lineColor'], null),
+    fillColor: hex(m['fillColor'], null),
+  };
   KEYS.forEach((k, i) => {
     const v = m[k];
     out[k] = typeof v === 'number' && Number.isFinite(v) ? v : (lib?.[i] ?? null);

@@ -3,6 +3,7 @@
 import { templateByKey, type GridPath, type Id, type WindowKind, type WindowType } from '@bim-light/core';
 import { openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
+import { dropMaterialPick } from './material-pick.ts';
 
 /** Co nástroj vloží: typ projektu, nebo šablonu (při prvním použití se zkopíruje do projektu). */
 export type WindowChoice = { readonly typeId: Id } | { readonly template: string };
@@ -60,6 +61,7 @@ export function openWindowEditor(s: Session, typeId: Id) {
   // Zpět v editoru nevrátí nic staršího než jeho otevření (revize 62-1).
   openUndoScope(s, 'window-editor', () => windowUi(s).editor !== null);
   windowUi(s).editor = { typeId, path: null, tool: 'select', side: 'inside', view: '2d' };
+  dropMaterialPick(s);
   s.typeEditor = null;
   s.changed();
 }

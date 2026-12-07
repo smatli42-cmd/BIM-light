@@ -36,6 +36,7 @@ import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
 import { cancelMaterialPick, dropMaterialPick, materialPickOf } from '../../session/material-pick.ts';
 
 export function openTypeEditor(s: Session, typeId?: string) {
+  dropMaterialPick(s);
   s.typeEditor = typeId ?? s.wallTypeId;
   s.changed();
 }

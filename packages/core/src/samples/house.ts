@@ -178,7 +178,6 @@ export const HOUSE: Sample = {
     'prázdné 1.PP pod přízemím (Nastavení ▸ Nastavení podlaží…); 2D kresba: terasa (šrafa s ostrůvkem), osa vstupu; lichoběžníková zídka u terasy (400 → 250), záhon jako stěna z obrysu; ' +
     'materiály XPS a OSB načtené z knihovny a Malba šalvějová (Editor typů › Materiály).',
   build(c) {
-    houseMaterials(c);
     ground(c);
     upper(c);
     houseRoof(c, W, H);
@@ -193,6 +192,7 @@ export const HOUSE: Sample = {
     houseDrafts(c, W);
     houseWallShapes(c);
     houseOutlineWall(c);
+    houseMaterials(c);
     // 1.PP pod přízemím (správa podlaží 2026-12-01): vložení pod 1.NP na ±0,000 roste dolů, nic se nehne.
     c.run('storey.insert', { storeyId: c.storeyId, where: 'below', height: 2600 });
   },

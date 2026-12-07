@@ -25,14 +25,16 @@ export const materialPickOf = (s: Session): MaterialPick | undefined => picks.ge
 
 /** Otevře záložku Materiály (s materiálem, je-li v projektu). */
 export function openMaterials(s: Session, materialId?: Id | null) {
+  picks.delete(s);
   s.typeEditor = materialId && s.model.materials[materialId] ? materialId : MATERIALS_TAB;
   s.changed();
 }
 
 /** „…“ u výběru materiálu: záložka Materiály s aktuálním materiálem a lišta Použít / Zpět. */
 export function startMaterialPick(s: Session, current: Id | null, label: string, apply: (id: Id) => void) {
-  picks.set(s, { returnTo: s.typeEditor, current, label, apply });
+  const returnTo = s.typeEditor;
   openMaterials(s, current);
+  picks.set(s, { returnTo, current, label, apply });
 }
 
 /** Potvrdí výběr: zapíše materiál a vrátí okno na původní místo. */
