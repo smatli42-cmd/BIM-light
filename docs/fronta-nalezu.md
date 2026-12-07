@@ -181,6 +181,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | K2-1 | střední | A | Dosavadní monolit (konstrukce `slab` bez skladby) měří tloušťku desky od čáry předních hran, ne od kořenů stupňů – v kořenu zbývá jen pár mm (`stair/solids.ts` › `runSolids`, `solids-winders.ts` › `winderMonolith`). Díl `body` skladby už měří od kořenů (Rozhodl Code 98); oprava dosavadního změní ukázky a IFC, proto zvlášť. *(K2)* |
 | K2-2 | nízký | B | Rameno se zabíhavými stupni se skladbou kreslí dosavadní generátor (monolit nebo sestavu) – díly skladby, materiály dílů a zakončení se tam zatím nepoužijí (`stair/parts/solids.ts` › `winderRun`, K4). *(K2)* |
 | K3-1 | nízký | D | Ukázkový dům: schodiště má nástup i výstup u líce nosné zdi (přístup jen z boku) – po přestavbě mezi příčku a nosnou zeď (rozhodl Code 114) ověřit dispozici s uživatelem, případně posunout příčku (`samples/house-stair.ts`). |
+| K4-1 | nízký | C | Monolit po oblouku: podhled se u každého stupně ořízne 10 mm pod stupnicí; je-li deska kolmo ke sklonu tlustší než výška stupně, podhled mezi stupni skočí (jen vzhled, `stair/solids-arc.ts`). *(K4a)* |
+| K4-2 | nízký | D | Točité schodiště není v ukázkovém domě (`samples/house.ts`) – jen ve scénách `schodiste-tocite`, `schodiste-oblouk-rameno`; dům má schodiště na místě podle K3-1 (čeká na uživatele). *(K4a)* |
 
 ## Místnosti a povrchy
 
