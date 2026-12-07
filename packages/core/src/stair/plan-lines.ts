@@ -7,6 +7,7 @@ import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { subPolyline, polyLength } from './polyline.ts';
 import { cutStation, splitPolyline, walkBreak, winderPieces } from './plan-winders.ts';
+import { withCustomSteps } from './plan-custom.ts';
 
 export type Part = 'below' | 'above';
 
@@ -169,7 +170,7 @@ export function planLines(g: StairGeometry, br: BreakLine | null, overLanding = 
         });
     }
   }
-  return out;
+  return withCustomSteps(g, br, out);
 }
 
 /** Čáry ramene se zabíhavými stupni (okraje po stupních a hrany), rozdělené řezem. */

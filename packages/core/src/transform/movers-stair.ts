@@ -34,6 +34,9 @@ const mapped = (s: Stair, f: (p: Vec2) => Vec2, flip = false): Stair => ({
       {
         ...o,
         riserLine: o.riserLine && ([f(o.riserLine[flip ? 1 : 0]), f(o.riserLine[flip ? 0 : 1])] as const),
+        // Vlastní obrys stupně (K3) jde se schodištěm; zrcadlení obrátí pořadí bodů i kotvu.
+        ...(o.outline && { outline: flip ? o.outline.map(f).reverse() : o.outline.map(f) }),
+        ...(o.anchor && { anchor: [f(o.anchor[flip ? 1 : 0]), f(o.anchor[flip ? 0 : 1])] as const }),
       },
     ]),
   ),

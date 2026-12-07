@@ -1,12 +1,11 @@
-// Příkazy dělení stupňů (navrh-schodiste-2 část 2.4 a 3, etapa K1a): stair.setDivision = pravidla (počet výšek,
-// b, napojení nahoře, výstupní čára) a špendlíky (počet výšek ramene, výška podesty); stair.setStep = výjimka
-// jednoho stupně (úroveň nášlapu – zaměřené stávající schodiště – a připíchnutá přední hrana; obrys až K3).
+// Příkaz dělení stupňů (navrh-schodiste-2 část 2.4 a 3, etapa K1a): stair.setDivision = pravidla (počet výšek,
+// b, napojení nahoře, výstupní čára) a špendlíky (počet výšek ramene, výška podesty). Výjimka jednoho stupně
+// (stair.setStep) je v step.ts.
 // Špendlíky platí vždy; norma jen upozorňuje (rozhodnutí C2). Špendlík, který nejde dodržet, příkaz odmítne.
-import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { stairGeometry } from '../../stair/geometry.ts';
-import type { StairStepOverride, StairZone } from '../../stair/footprint.ts';
+import type { StairZone } from '../../stair/footprint.ts';
 import type { Stair } from '../../stair/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -41,7 +40,7 @@ function withPins(zones: readonly StairZone[], p: DivisionParams): StairZone[] {
 }
 
 /** Zapíše schodiště; špendlík, který kostra nedodržela, odmítne s vysvětlením. */
-function write(model: Model, s: Stair, before: Stair) {
+export function write(model: Model, s: Stair, before: Stair) {
   const next = checkStair(model, s);
   const notes = (x: Stair) => {
     const g = stairGeometry(model, x);
@@ -109,53 +108,3 @@ export const stairSetDivision = defineCommand<DivisionParams>({
     );
   },
 });
-
-interface StepParams {
-  stairId: Id;
-  step: number;
-  level?: number | null;
-  riserLine?: Vec2[] | null;
-}
-
-export const stairSetStep = defineCommand<StepParams>({
-  name: 'stair.setStep',
-  label: 'Výjimka stupně',
-  description:
-    'Výjimka jednoho stupně schodiště stairId: step = číslo výšky od nástupu (stair.get › steps), level = ' +
-    'úroveň nášlapu nad nástupem v mm (zaměřené stávající schodiště; ostatní výšky se rozdělí rovnoměrně mezi ' +
-    'pevnými úrovněmi), riserLine = připíchnutá přední hrana stupně (dva body; jen v přímém rameni – stupně ' +
-    'se rozdělí rovnoměrně mezi pevnými hranami). null hodnotu zruší. Norma jen upozorní (sada pravidel ' +
-    '„Stávající schodiště“ nehlásí nic). Příklad: {stairId, step: 3, level: 540}.',
-  group: GROUP,
-  examples: [
-    { stairId: 'STAIR_ID', step: 1, level: 190 },
-    { stairId: 'STAIR_ID', step: 1, level: null },
-  ],
-  params: S.object(
-    {
-      stairId: S.id,
-      step: { type: 'integer', minimum: 1, description: 'číslo výšky od nástupu' },
-      level: { oneOf: [S.number('úroveň nášlapu nad nástupem (mm)'), { type: 'null' }] },
-      riserLine: {
-        oneOf: [{ type: 'array', items: S.point, minItems: 2, maxItems: 2 }, { type: 'null' }],
-        description: 'přední hrana stupně: dva body napříč ramenem',
-      },
-    },
-    ['stairId', 'step'],
-  ),
-  run(model, p) {
-    const old = stairOf(model, p.stairId);
-    const key = String(p.step);
-    const prev: StepOverride = old.steps[key] ?? { level: null, riserLine: null };
-    const line = p.riserLine === undefined ? prev.riserLine : p.riserLine;
-    const next: StepOverride = {
-      level: p.level === undefined ? prev.level : p.level,
-      riserLine: line ? [{ ...(line[0] as Vec2) }, { ...(line[1] as Vec2) }] : null,
-    };
-    const { [key]: _gone, ...rest } = old.steps;
-    const steps = next.level === null && next.riserLine === null ? rest : { ...rest, [key]: next };
-    return write(model, { ...old, steps }, old);
-  },
-});
-
-type StepOverride = StairStepOverride;

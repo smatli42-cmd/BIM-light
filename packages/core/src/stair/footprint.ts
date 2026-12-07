@@ -44,10 +44,22 @@ export const DEFAULT_DIVISION: StairDivision = {
   walkline: 'norm',
 };
 
-/** Výjimka stupně (klíč = číslo výšky od nástupu): úroveň nášlapu nad nástupem a připíchnutá přední hrana. */
+/**
+ * Výjimka stupně (klíč = číslo výšky od nástupu): úroveň nášlapu nad nástupem, připíchnutá přední hrana
+ * a vlastní obrys stupnice (atyp, K3 – rozšířený nástupní stupeň, tvar z 2D kresby). Pole obrysu jsou volitelná
+ * (starší projekty je nemají, SCHEMA_VERSION beze změny).
+ */
 export interface StairStepOverride {
   readonly level: number | null;
   readonly riserLine: readonly [Vec2, Vec2] | null;
+  /** Vlastní obrys stupnice v půdorysu (mm, proti směru hodin); chybí / null = obrys z kostry. */
+  readonly outline?: readonly Vec2[] | null;
+  /** Zámek (základ 16): true = obrys zůstane, kde je nakreslený; false = jde se stupněm (vztažený k `anchor`). */
+  readonly locked?: boolean;
+  /** Přední hrana stupně v době zadání obrysu (obrys bez zámku se k ní vztahuje). */
+  readonly anchor?: readonly [Vec2, Vec2] | null;
+  /** Původ obrysu: id položky 2D kresby (jen informace – obrys je kopie, kresbu jde smazat). */
+  readonly shapeId?: string | null;
 }
 
 /** Odkud je stopa: z čáry se šířkou (rychlé vytvoření, `stair.update` ji vytvoří znovu), nebo po zónách. */

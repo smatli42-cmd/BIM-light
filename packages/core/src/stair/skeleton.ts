@@ -3,10 +3,11 @@
 // Čistá geometrie povrchů, po kterých se chodí; na konstrukci nezávisí. Nic se neukládá (základ 4) a nic se
 // samo neposouvá: stopa je pevná, co nevyjde, ohlásí kontrola (checks.ts) s návrhem opravy.
 import type { Vec2 } from '../geometry/index.ts';
-import { divideStair } from './division.ts';
+import { divideStair, type DivisionNote } from './division.ts';
 import { flightZones, footprintError, type StairWalkline, type StairZone } from './footprint.ts';
 import { buildFlight, flightFrame, type BuiltFlight, type FlightFrame } from './skeleton-flight.ts';
 import { landingsOf } from './skeleton-landing.ts';
+import { followStep } from './step-outline.ts';
 import type {
   SkeletonFlight,
   SkeletonInput,
@@ -112,14 +113,41 @@ export function stairSkeleton(inp: SkeletonInput): StairSkeleton | string {
   const landings = landingsOf(inp, flights, div.levels);
   if (typeof landings === 'string') return landings;
   return {
+    ...skeletonOf(inp, flights, landings, rests, div.risers),
+    steps: steps.map((x) => customStep(x, inp, notes)),
+    notes,
+  };
+}
+
+/** Vlastní obrys stupně (výjimka, K3): se zámkem tam, kde je nakreslený, jinak jde s přední hranou stupně. */
+function customStep(x: SkeletonStep, inp: SkeletonInput, notes: DivisionNote[]): SkeletonStep {
+  const o = inp.steps[String(x.number)];
+  if (!o?.outline) return x;
+  if (!x.outline) {
+    notes.push({
+      kind: 'stepLevel',
+      text: `stupeň ${x.number} nemá stupnici (nášlap je podesta) – obrys nejde použít`,
+    });
+    return x;
+  }
+  const outline = o.locked === false && o.anchor ? followStep(o.outline, o.anchor, x.front) : o.outline;
+  return { ...x, outline, custom: true };
+}
+
+function skeletonOf(
+  inp: SkeletonInput,
+  flights: SkeletonFlight[],
+  landings: SkeletonLanding[],
+  rests: SkeletonLanding[],
+  risers: number,
+) {
+  return {
     height: inp.height,
     bottom: inp.bottom,
-    risers: div.risers,
-    rise: inp.height / div.risers,
+    risers,
+    rise: inp.height / risers,
     flights,
     landings: [...landings, ...rests].sort((a, b) => a.z - b.z),
-    steps,
-    notes,
   };
 }
 

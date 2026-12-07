@@ -20,6 +20,8 @@ export interface SkeletonStep {
   readonly z: number;
   /** Šířka stupně b na výstupní čáře (mm); null bez stupnice. */
   readonly going: number | null;
+  /** Obrys je vlastní (výjimka stupně, K3), ne spočítaný z kostry. */
+  readonly custom?: boolean;
 }
 
 export interface SkeletonFlight {

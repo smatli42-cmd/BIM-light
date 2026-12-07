@@ -8,6 +8,7 @@ import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { assemblySolids } from './parts/solids.ts';
 import { assembledSolids } from './solids-assembled.ts';
+import { withCustomSolids } from './solids-custom.ts';
 import { winderMonolith } from './solids-winders.ts';
 import { p3, prism, slabParts } from './prism.ts';
 export { p3, prism } from './prism.ts';
@@ -59,8 +60,12 @@ function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[]
 
 /** Tělesa celého schodiště: podle skladby (parts/), jinak podle konstrukce typu (monolit zde, ostatní v solids-assembled.ts). */
 export function stairSolids(g: StairGeometry): StairSolid[] {
-  if (g.type.assembly?.parts.length) return assemblySolids(g, g.type.assembly);
-  return g.type.structure === 'slab' ? monolithSolids(g) : assembledSolids(g);
+  const base = g.type.assembly?.parts.length
+    ? assemblySolids(g, g.type.assembly)
+    : g.type.structure === 'slab'
+      ? monolithSolids(g)
+      : assembledSolids(g);
+  return withCustomSolids(g, base);
 }
 
 /** Monolitické: ramena po stupních, podesty deskou. */
