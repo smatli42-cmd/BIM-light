@@ -13,6 +13,7 @@ interface Elevation {
   id: string;
   name: string;
   face: string | null;
+  narrowCuts: boolean;
   legend: LegendRow[];
 }
 
@@ -126,4 +127,26 @@ test('připomínky výkres obkladu B: v půdorysu info box › Posunout počáte
       (r) => r.name === 'Koupelna',
     )!.coverings?.tileOrigins?.['floor'];
   await expect.poll(floor).toBeDefined();
+});
+
+test('rozhodnutí uživatele 2026-12-07 / 3: úzké řezy ve výkresu výchozí bez výplně, zapnou se v liště', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=rozpiska-obkladu');
+  await page.waitForFunction(
+    () => !!window.__bim && Object.keys(window.__bim.model().roomElevations).length > 0,
+  );
+  const full = (await list(page)).find((e) => e.face === null)!;
+  await page.getByTestId('ct-project').click();
+  await page.getByTestId(`open-elevation-${full.name}`).click();
+  const toggle = page.getByTestId('elevation-narrow');
+  await expect(toggle).not.toBeChecked();
+  const canvas = page.getByTestId('elevation-canvas');
+  await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeGreaterThan(200);
+  const before = Number(await canvas.getAttribute('data-primitives'));
+  await toggle.check();
+  const on = async () => (await list(page)).find((e) => e.id === full.id)?.narrowCuts;
+  await expect.poll(on).toBe(true);
+  await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeGreaterThan(before);
 });

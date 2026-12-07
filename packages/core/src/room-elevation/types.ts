@@ -13,6 +13,11 @@ export interface RoomElevation extends GraphicView {
   readonly face: string | null;
   /** Měřítko (jmenovatel); mění jen tloušťky čar (základ 29). */
   readonly scale: number;
+  /**
+   * Zvýraznit úzké řezy výplní (rozhodnutí uživatele 2026-12-07: výchozí vypnuto – červené dlaždice mátly,
+   * vypadaly jako jiná dlažba). Počet úzkých řezů je ve výkazu dlaždic vždy.
+   */
+  readonly narrowCuts?: boolean;
 }
 
 /** Výchozí měřítko výkresu obkladu (praxe koupelen 1:20 – 1:25). */

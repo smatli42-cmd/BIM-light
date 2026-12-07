@@ -78,7 +78,7 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
   description:
     'Rozvinuté pohledy místností (výkresy obkladu): id, name, roomId, face (null = celá místnost, jinak ' +
     'wallId:strana), faceMissing (true = stěna výkresu už místnost neohraničuje – přesměruj ' +
-    'roomElevation.update s wallId / side, nebo smaž), scale, styleId a panels = stěny v pořadí A, B… (mark, wallId, side, ' +
+    'roomElevation.update s wallId / side, nebo smaž), scale, narrowCuts (zvýrazněné úzké řezy), styleId a panels = stěny v pořadí A, B… (mark, wallId, side, ' +
     'x0 = levý okraj panelu ve výkresu, width, height v mm; svisle je výkres stěny v mm nad čistou podlahou, ' +
     'zóny a jejich výšky ukáže covering.faceZones, ' +
     'openings s rozsahem u / v, origins = počátek spárořezu v rovině plochy, at = křížek ve výkresu (mm), ' +
@@ -100,6 +100,7 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
           face: e.face,
           faceMissing: faceMissing(m, e),
           scale: e.scale,
+          narrowCuts: e.narrowCuts === true,
           styleId: e.styleId,
           panels: panelsOf(panels),
           legend: typeof panels === 'string' ? [] : legendOf(m, panels),

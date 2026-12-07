@@ -191,7 +191,7 @@ function tiling(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   for (const t of p.tilings) {
     const l = c.look.type(t.type);
     if (!l.line.visible) continue;
-    const narrow = l.narrow.fillColor;
+    const narrow = c.view.narrowCuts === true && l.narrow.fillColor;
     if (narrow)
       for (const k of t.layout.pieces.filter((x) => x.narrow))
         out.push(...fills(k.polygons, p, narrow, l.narrow.transparency, c.room.id, 'úzký řez'));

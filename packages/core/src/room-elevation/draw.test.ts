@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixture, type Fixture } from '../testing/fixture.ts';
+import { roomElevationList } from '../queries/room-elevations.ts';
 import { drawRoomElevation } from './draw.ts';
 import { testBath } from './test-room.ts';
 
@@ -53,7 +54,7 @@ describe('rozhodnuti-prvky-stavby / 9 spárořez: kresba výkresu obkladu', () =
     expect(t).toContain('3000');
   });
 
-  it('úzké řezy zvýrazněné výplní; posun počátku covering.setOrigin je odstraní a kresba se přepočítá', () => {
+  it('rozhodnutí uživatele 2026-12-07 / 3: úzké řezy se ve výchozím stavu nezvýrazní; zapnuté ano a posun počátku je odstraní', () => {
     const { f, id, north, roomId } = setup();
     f.run('covering.setOrigin', {
       roomId,
@@ -62,6 +63,11 @@ describe('rozhodnuti-prvky-stavby / 9 spárořez: kresba výkresu obkladu', () =
       side: sideOf(f, id, north),
       offset: { x: 280, y: 0 },
     });
+    expect(count(f, id, 'úzký řez')).toBe(0);
+    expect(roomElevationList.run(f.model, {})).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id, narrowCuts: false })]),
+    );
+    f.run('roomElevation.update', { roomElevationId: id, narrowCuts: true });
     const narrow = count(f, id, 'úzký řez');
     expect(narrow).toBeGreaterThan(0);
     f.run('covering.setOrigin', {

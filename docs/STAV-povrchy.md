@@ -206,8 +206,12 @@ Výkres obkladu:
 1. Stěny každá zvlášť vedle sebe (praxe), ne spojitý rozvinutý pás; mezera 32 mm na papíře.
 2. Označení A, B, C…: A = stěna, na kterou se díváme nejvíc k +Y (sever modelu), dál po směru hodin = stěna
    vpravo (Revit Interior Elevation má 4 šipky S, V, J, Z); pohled na jednu stěnu si označení ponechá.
-3. Úzký řez = světle červená výplň (`NARROW_CUT_FILL`) jako vlastní výchozí grafika (patro 1); pravidlo
-   nebo styl ji přepíše. Mez úzkého řezu beze změny (`narrowLimit`: třetina, aspoň 50 mm).
+3. **Rozhodnutí uživatele 2026-12-07:** úzké řezy se ve výkresu ve výchozím stavu **nezvýrazňují** (červené
+   dlaždice mátly – vypadaly jako jiná dlažba; v praxi se řezy ve výkresu obkladu barvou běžně neoznačují,
+   kontrolují se v rozpisce a výkazu). Zvýraznění je volitelné: přepínač „Úzké řezy“ v liště okna výkresu =
+   `roomElevation.update` `narrowCuts: true` (pro každý výkres zvlášť). Zapnuté = světle červená výplň
+   (`NARROW_CUT_FILL`) jako vlastní výchozí grafika (patro 1), pravidlo nebo styl ji přepíše. Počet úzkých
+   řezů je v info boxu a rozpisce vždy. Mez úzkého řezu beze změny (`narrowLimit`: třetina, aspoň 50 mm).
 4. Počátek spárořezu = křížek s kroužkem 4 mm na papíře (`paperSizes.tileOriginMark`), pero pohledu úpravy.
 5. Podlaha (půdorys dlažby) a strop (zrcadlově) se v pohledu celé místnosti kreslí jen s formátem dlaždic;
    strop se svislým posunem obráceně (tah nahoru ve výkresu = křížek jde s myší).

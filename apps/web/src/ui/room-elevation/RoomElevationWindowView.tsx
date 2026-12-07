@@ -18,6 +18,23 @@ const DETAILS = [
   ['fine', 'Jemná'],
 ] as const;
 
+function DetailSelect(p: { value: string; suffix: string; onPick: (d: string) => void }) {
+  return (
+    <select
+      data-testid={`elevation-detail${p.suffix}`}
+      title="Podrobnost: hrubá = zóny a kóty, střední = + spárořez a počátek, jemná = + rozměry řezů"
+      value={p.value}
+      onChange={(ev) => p.onPick(ev.currentTarget.value)}
+    >
+      {DETAILS.map(([k, label]) => (
+        <option key={k} value={k}>
+          {label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomElevation; cls: string }) {
   const { s, index, e } = p;
   const suffix = index === s.active ? '' : '-passive';
@@ -53,18 +70,19 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
             </option>
           ))}
         </select>
-        <select
-          data-testid={`elevation-detail${suffix}`}
-          title="Podrobnost: hrubá = zóny a kóty, střední = + spárořez a úzké řezy, jemná = + rozměry řezů"
-          value={detail}
-          onChange={(ev) => upd({ detail: ev.currentTarget.value })}
+        <DetailSelect value={detail} suffix={suffix} onPick={(d) => upd({ detail: d })} />
+        <label
+          class="muted"
+          title="Zvýraznit úzké řezy dlaždic výplní (výchozí vypnuto; počet úzkých řezů je v info boxu vždy)"
         >
-          {DETAILS.map(([k, label]) => (
-            <option key={k} value={k}>
-              {label}
-            </option>
-          ))}
-        </select>
+          <input
+            type="checkbox"
+            data-testid={`elevation-narrow${suffix}`}
+            checked={e.narrowCuts === true}
+            onChange={(ev) => upd({ narrowCuts: ev.currentTarget.checked })}
+          />
+          Úzké řezy
+        </label>
         <span class="spacer" />
         <ScaleSelect value={e.scale} onPick={(scale) => upd({ scale })} testid={`elevation-scale${suffix}`} />
       </div>

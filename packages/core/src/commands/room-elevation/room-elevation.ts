@@ -113,6 +113,7 @@ type UpdateParams = {
   styleId?: Id;
   phaseFilterId?: Id | null;
   detail?: Detail;
+  narrowCuts?: boolean;
 };
 
 export const roomElevationUpdate = defineCommand<UpdateParams>({
@@ -121,9 +122,10 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
   description:
     'Změní rozvinutý pohled: název, měřítko (mění jen tloušťky čar), styl zobrazení (místní úpravy se ' +
     'zruší), filtr rekonstrukce (phaseFilterId, null = vše), podrobnost (detail: coarse = zóny a kóty, ' +
-    'medium = + spárořez, úzké řezy a počátek, fine = + rozměry řezaných kusů), stěnu (wallId + side = jiná ' +
+    'medium = + spárořez a počátek, fine = + rozměry řezaných kusů), stěnu (wallId + side = jiná ' +
     'stěna místnosti, wallId null = celá místnost; přesměrování výkresu, jehož stěna zmizela – faceMissing ' +
-    'v roomElevation.list). Chybějící parametr zůstane.',
+    'v roomElevation.list), narrowCuts = zvýraznit úzké řezy výplní (výchozí false). Chybějící ' +
+    'parametr zůstane.',
   group: GROUP,
   params: S.object(
     {
@@ -135,6 +137,7 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
       styleId: S.id,
       phaseFilterId: { oneOf: [S.id, { type: 'null' }] },
       detail: S.enumOf(DETAILS, 'podrobnost'),
+      narrowCuts: { type: 'boolean', description: 'zvýraznit úzké řezy výplní (výchozí false)' },
     },
     ['roomElevationId'],
   ),
@@ -155,6 +158,7 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
       ...(p.scale !== undefined && { scale: p.scale }),
       ...(p.styleId !== undefined && { styleId: p.styleId }),
       ...(p.phaseFilterId !== undefined && { phaseFilterId: p.phaseFilterId }),
+      ...(p.narrowCuts !== undefined && { narrowCuts: p.narrowCuts }),
       ...(restyled && { local: {} }),
     };
     if (p.detail) return { model: put(model, { ...next, local: { ...next.local, detail: p.detail } }) };

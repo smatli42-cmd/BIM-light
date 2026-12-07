@@ -26,9 +26,10 @@ jako kresba: posuneš okno a výkres se přepočítá.
 - **Počátek spárořezu:** táhni bílý kroužek s křížkem – řezy se přepočítají už během tažení, po puštění je to
   jeden příkaz `covering.setOrigin` (stejný jako tažení v půdorysu) a jeden krok Zpět. Podrobně níže
   › Posun počátku spárořezu.
-- **Úzké řezy** (užší než třetina dlaždice, aspoň 50 mm) jsou vyplněné světle červeně; barvu přepíše pravidlo
-  grafiky nebo styl.
-- **Podrobnost** v záhlaví okna: hrubá = zóny, otvory a kóty; střední = + spárořez, úzké řezy, počátek;
+- **Úzké řezy** (užší než třetina dlaždice, aspoň 50 mm) se ve výkresu ve výchozím stavu nezvýrazňují, jejich
+  počet je v info boxu a v rozpisce. Přepínač **Úzké řezy** v záhlaví okna je vyplní světle červeně (jen pro
+  kontrolu; barvu přepíše pravidlo grafiky nebo styl), příkaz `roomElevation.update` s `narrowCuts`.
+- **Podrobnost** v záhlaví okna: hrubá = zóny, otvory a kóty; střední = + spárořez a počátek;
   jemná = + rozměry řezaných kusů. Styl, měřítko a název mění `roomElevation.update`.
 - **Smazaná stěna:** výkres jedné stěny se smazáním stěny nesmaže (jako Revit). Nad kresbou se ukáže lišta
   „Stěna tohoto výkresu už místnost neohraničuje“ s volbami **Přesměrovat na stěnu…** (např. na stěnu nakreslenou
@@ -149,7 +150,7 @@ povrchů ji přepíše stejně jako v půdorysu.
 
 1. Místnosti přiřaď obklad a dlažbu (info box místnosti › Povrchy).
 2. Otevři Výkres obkladu a posunem počátku (tažení nebo Posunout počátek › klik na osu okna či roh)
-   odstraň úzké řezy (nebo v info boxu › Spárořez posun X / Y).
+   odstraň úzké řezy (nebo v info boxu › Spárořez posun X / Y); pro kontrolu zapni v záhlaví Úzké řezy.
 3. Otevři 3D (Shift+F4) a zkontroluj, jak spáry navazují na okna a dveře; tlačítkem Spáry je vypneš pro
    čistý obraz.
 
