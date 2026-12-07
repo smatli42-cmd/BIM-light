@@ -7,7 +7,7 @@ import { convexParts } from './polyline.ts';
 export const p3 = (p: Vec2, z: number): Vec3 => ({ x: p.x, y: p.y, z });
 
 /** Otočí stěny tak, aby normála mířila od těžiště tělesa. */
-function outward(faces: Vec3[][]): Vec3[][] {
+export function outward(faces: Vec3[][]): Vec3[][] {
   const all = faces.flat();
   const c = all.reduce((a, p) => ({ x: a.x + p.x, y: a.y + p.y, z: a.z + p.z }), { x: 0, y: 0, z: 0 });
   const k = 1 / all.length;

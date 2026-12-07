@@ -2,6 +2,7 @@
 // v solids-assembled.ts (připomínka uživatele 2026-12-02). Každý stupeň je konvexní hranol:
 // průřez v rovině ramene (nášlap nahoře, podhled desky dole – rovnoběžný se sklonem, tloušťka kolmo; u nástupu
 // oříznutý podlahou) protažený přes šířku ramene. Podesta = deska tloušťky typu pod horním lícem.
+import { arcMonolith } from './solids-arc.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { add, dot, leftNormal, mid, mul, sub } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
@@ -82,7 +83,9 @@ function monolithSolids(g: StairGeometry): StairSolid[] {
   const landings = g.layout.landings.flatMap((l, i) =>
     slabParts(`landing:${i + 1}`, l.outline, l.z - T, l.z),
   );
-  const runs = g.layout.runs.flatMap((r) => (r.winders ? winderMonolith(g, r) : runSolids(g, r, r.width)));
+  const runs = g.layout.runs.flatMap((r) =>
+    r.arc ? arcMonolith(g, r) : r.winders ? winderMonolith(g, r) : runSolids(g, r, r.width),
+  );
   return [...runs, ...landings];
 }
 

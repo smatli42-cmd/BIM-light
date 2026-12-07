@@ -188,8 +188,26 @@ function winderLines(r: StairRun, part: Part | 'split', br: BreakLine | null): P
     for (const x of hi) out.push({ points: x, part: 'above', role });
     return out.length;
   };
-  sides.forEach((pair, i) => pair.forEach((pts) => add(pts, (i + 0.5) * b, 'bok ramene')));
+  // Okraj každé strany souvisle (vzor čáry nezačíná znovu u každého stupně – úzké stupně u zrcadla, K4a).
+  for (const side of [0, 1]) {
+    const from = out.length;
+    sides.forEach((pair, i) => add(pair[side] as Vec2[], (i + 0.5) * b, 'bok ramene'));
+    out.splice(from, out.length - from, ...joinRuns(out.slice(from)));
+  }
   edges.forEach(([p, q], k) => add([q, p], k * b, 'hrana stupně'));
+  return out;
+}
+
+/** Navazující úseky téže části (konec = začátek dalšího) spojené do jedné lomené čáry. */
+function joinRuns(lines: readonly PlanLine[]): PlanLine[] {
+  const out: PlanLine[] = [];
+  for (const l of lines) {
+    const last = out[out.length - 1];
+    const end = last?.points[last.points.length - 1];
+    if (last && end && last.part === l.part && dist(end, l.points[0] as Vec2) < 0.01)
+      out[out.length - 1] = { ...last, points: [...last.points, ...l.points.slice(1)] };
+    else out.push(l);
+  }
   return out;
 }
 
