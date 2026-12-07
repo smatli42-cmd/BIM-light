@@ -182,6 +182,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | K3-1 | nízký | D | Ukázkový dům: schodiště má nástup i výstup u líce nosné zdi (přístup jen z boku) – po přestavbě mezi příčku a nosnou zeď (rozhodl Code 114) ověřit dispozici s uživatelem, případně posunout příčku (`samples/house-stair.ts`). |
 | K4-1 | nízký | C | Monolit po oblouku: podhled se u každého stupně ořízne 10 mm pod stupnicí; je-li deska kolmo ke sklonu tlustší než výška stupně, podhled mezi stupni skočí (jen vzhled, `stair/solids-arc.ts`). *(K4a)* |
 | K4-2 | nízký | D | Točité schodiště není v ukázkovém domě (`samples/house.ts`) – jen ve scénách `schodiste-tocite`, `schodiste-oblouk-rameno`; dům má schodiště na místě podle K3-1 (čeká na uživatele). *(K4a)* |
+| K5a-1 | nízký | A | Kóty a výškové kóty schodiště odkazují na pořadí zóny stopy (hrana = zóna · 32 + k, `zone`): vložení nebo odebrání zóny uprostřed (`stair.setFootprint`) přečísluje další zóny a ruční / zamčené kóty tiše ukážou na jinou hranu nebo podestu; chráněné je jen přidání na konec (Rozhodl Code 140). Přečíslovat odkazy v příkazech stopy, nebo trvalé id zón (`stair/dim-edges.ts`, `stair/levels.ts`). *(kontrola K5a)* |
+| K5a-2 | nízký | D | `pruneStairAnnotations` běží jen při změně `stairs`; změna typu, podlaží nebo desek, která zneplatní podestu, nechá výškovou kótu s prázdnou hodnotou (kreslí se „?“ / nic) – chybí test (`stair/follow.ts`). *(kontrola K5a)* |
 
 ## Místnosti a povrchy
 

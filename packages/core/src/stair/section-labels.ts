@@ -12,7 +12,7 @@ import { resolveGraphics } from '../style/graphics.ts';
 import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { stairFacts } from './draw-view.ts';
-import { allStairs, stairGeometry } from './geometry.ts';
+import { allStairs, stairGeometryOf } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { readable, runLabel } from './plan-labels.ts';
 import { stairSymbolOf } from './symbol.ts';
@@ -40,7 +40,7 @@ export function drawStairSectionLabels(model: Model, s: Section, f: SectionFrame
   return allStairs(model)
     .filter((st) => st.variant.kind === 'main' && viewShows(model, s, st.id))
     .flatMap((st) => {
-      const g = stairGeometry(model, st);
+      const g = stairGeometryOf(model, st);
       const eff = resolveGraphics(model.display, s, stairFacts(model, st)).effect;
       if (typeof g === 'string' || !eff.visible) return [];
       return g.layout.runs.flatMap((r): Primitive[] => {

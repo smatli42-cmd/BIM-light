@@ -6,7 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { withLineThrough } from '../../dimension/align.ts';
 import { measureDimension } from '../../dimension/measure.ts';
-import type { Dimension, OutlineRef } from '../../dimension/types.ts';
+import { isOutlineRef, type DimRef, type Dimension, type OutlineRef } from '../../dimension/types.ts';
 import type { PlanLevelDimension } from '../../level-dim/plan.ts';
 import { putDimensions, removeDimensions } from '../../model/update.ts';
 import { stairDimPlan, type StairDimPlan } from '../../stair/dim-plan.ts';
@@ -28,15 +28,34 @@ interface Params {
 const ref = (stairId: Id, edge: number): OutlineRef => ({ outline: 'stair', ownerId: stairId, edge });
 
 function layerOf(m: Model, p: Params, storeyId: Id): Id {
+  const v = p.viewId ? m.views[p.viewId] : undefined;
+  if (v && v.storeyId !== storeyId)
+    fail(
+      'invalid-params',
+      'Pohled viewId je jiného podlaží – kóty schodiště patří podlaží nástupu (základ 28)',
+    );
   if (p.viewId || p.annotationLayerId) return annotationLayerFor(m, p);
   const view = Object.values(m.views).find((v) => v.storeyId === storeyId);
   return view ? activeAnnotationLayer(m, view) : fail('invalid', 'Podlaží nemá půdorys – zadejte viewId');
 }
 
-/** Odemčené kóty z dřívějšího volání pryč (ruční a zamčené zůstanou – základ 16). */
+const onStair = (stairId: Id) => (r: DimRef) => isOutlineRef(r) && r.ownerId === stairId;
+
+/**
+ * Odemčené kóty z dřívějšího volání pryč (ruční a zamčené zůstanou – základ 16). Jen ty, které pořád měří
+ * toto schodiště: kopie výškové kóty do jiného podlaží (nový odkaz) generátor nese, ale nezmizí (kontrola K5a).
+ */
 function dropOld(m: Model, stairId: Id): Model {
-  const dims = Object.values(m.dimensions).filter((d) => !d.locked && d.generatorId === stairId);
-  const levels = Object.values(m.planLevelDims).filter((d) => !d.locked && d.generatorId === stairId);
+  const own = onStair(stairId);
+  const dims = Object.values(m.dimensions).filter(
+    (d) =>
+      !d.locked &&
+      d.generatorId === stairId &&
+      (d.kind === 'linear' ? d.refs.every(own) : d.kind === 'length' && own(d.ref)),
+  );
+  const levels = Object.values(m.planLevelDims).filter(
+    (d) => !d.locked && d.generatorId === stairId && d.ref.kind === 'stair' && d.ref.stairId === stairId,
+  );
   const gone = new Set(levels.map((d) => d.id));
   const planLevelDims = Object.fromEntries(Object.entries(m.planLevelDims).filter(([id]) => !gone.has(id)));
   return removeDimensions(

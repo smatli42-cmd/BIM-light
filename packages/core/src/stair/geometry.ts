@@ -27,6 +27,22 @@ export interface StairGeometry {
   readonly floors: StairFloors;
 }
 
+const perModel = new WeakMap<Model, WeakMap<Stair, StairGeometry | string>>();
+
+/**
+ * stairGeometry s mezipamětí pro jeden stav modelu (model i schodiště jsou neměnné): kresba kót, výškových kót
+ * a popisů v řezu se ptá na totéž schodiště mnohokrát za jedno překreslení (kontrola K5a).
+ */
+export function stairGeometryOf(model: Model, s: Stair): StairGeometry | string {
+  let m = perModel.get(model);
+  if (!m) perModel.set(model, (m = new WeakMap()));
+  const hit = m.get(s);
+  if (hit) return hit;
+  const g = stairGeometry(model, s);
+  m.set(s, g);
+  return g;
+}
+
 /** Geometrie schodiště, nebo text chyby (neznámý typ, stopa nejde postavit, výška). */
 export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
   const type = model.stairTypes?.[s.typeId];

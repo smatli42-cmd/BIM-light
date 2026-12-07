@@ -3,7 +3,7 @@
 // vrstvou (díl stupnice skladby na podestách, u rámu pochozí vrstva typu). Kóta odkazuje na zónu stopy.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { stairGeometry } from './geometry.ts';
+import { stairGeometryOf } from './geometry.ts';
 import { partsOfKind } from './parts/types.ts';
 import type { StairType } from './types.ts';
 
@@ -18,7 +18,7 @@ export function landingFinish(t: StairType): number {
 export function stairLandingLevel(model: Model, stairId: Id, zone: number, rough = false): number | null {
   const s = model.stairs?.[stairId];
   if (!s || s.footprint[zone]?.kind !== 'landing') return null;
-  const g = stairGeometry(model, s);
+  const g = stairGeometryOf(model, s);
   if (typeof g === 'string') return null;
   const l = g.skeleton.landings.find((x) => x.zone === zone);
   if (!l) return null;

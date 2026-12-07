@@ -67,4 +67,27 @@ describe(`${P}`, () => {
     expect(c.ai.call<unknown[]>('planLevelDim.list')).toEqual([]);
     expect(c.ai.call<{ issues: unknown[] }>('model.integrity').issues).toEqual([]);
   });
+  it(`${P} (kontrola K5a): kopie výškové kóty do jiného podlaží opakované okótování nesmaže`, () => {
+    const { c, id } = uStair();
+    c.ai.call('stair.dimension', { stairId: id });
+    const [lvl] = c.ai.call<{ id: string }[]>('planLevelDim.list');
+    const info = c.ai.call<{ storeys: { id: string }[] }>('project.info');
+    const upper = must(info.storeys.find((x) => x.id !== c.storeyId)).id;
+    const [copy] = c.ai.call<string[]>('selection.copy', {
+      planLevelDimIds: [must(lvl).id],
+      vector: { x: 0, y: 0, z: 0 },
+      storeyId: upper,
+    });
+    c.ai.call('stair.dimension', { stairId: id });
+    const ids = c.ai.call<{ id: string }[]>('planLevelDim.list').map((d) => d.id);
+    expect(ids).toContain(must(copy));
+  });
+
+  it(`${P} (kontrola K5a): pohled jiného podlaží příkaz odmítne – kóty patří podlaží nástupu`, () => {
+    const { c, id } = uStair();
+    const info = c.ai.call<{ views: { id: string; storeyId: string }[] }>('project.info');
+    const other = info.views.find((v) => v.storeyId !== c.storeyId);
+    const r = c.ai.raw('stair.dimension', { stairId: id, viewId: must(other).id });
+    expect(r.error?.message).toMatch(/jiného podlaží/);
+  });
 });

@@ -7,7 +7,7 @@
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { isArcFlight, isRiserOnly, type StairFlightZone } from './footprint.ts';
-import { stairGeometry } from './geometry.ts';
+import { stairGeometryOf } from './geometry.ts';
 import type { Stair } from './types.ts';
 
 export const STAIR_DIM_STRIDE = 32;
@@ -41,15 +41,20 @@ function flightEdges(z: StairFlightZone, zone: number): StairDimEdge[] {
   return out;
 }
 
-// Obrys podesty `auto` závisí jen na stopě – mezipaměť podle objektu schodiště (data jsou neměnná).
-const cache = new WeakMap<Stair, StairDimEdge[]>();
+const hasAuto = (s: Stair) => s.footprint.some((z) => z.kind === 'landing' && z.outline === 'auto');
 
-/** Všechny kótovatelné hrany schodiště (prázdné, když schodiště nejde postavit). */
+/**
+ * Hrany schodiště jsou známé: bez podesty `auto` vždy, s ní jen když schodiště jde postavit. Přechodně
+ * neplatné schodiště (např. po změně výšky) kóty na podestě nesmaže (kontrola K5a).
+ */
+export function stairDimEdgesKnown(model: Model, s: Stair): boolean {
+  return !hasAuto(s) || typeof stairGeometryOf(model, s) !== 'string';
+}
+
+/** Všechny kótovatelné hrany schodiště (podesty `auto` chybí, když schodiště nejde postavit). */
 export function stairDimEdges(model: Model, s: Stair): StairDimEdge[] {
-  const hit = cache.get(s);
-  if (hit) return hit;
-  const auto = s.footprint.some((z) => z.kind === 'landing' && z.outline === 'auto');
-  const g = auto ? stairGeometry(model, s) : null;
+  const auto = hasAuto(s);
+  const g = auto ? stairGeometryOf(model, s) : null;
   const landings = !g || typeof g === 'string' ? [] : g.skeleton.landings;
   const out = s.footprint.flatMap((z, zone) => {
     if (z.kind === 'flight') return flightEdges(z, zone);
@@ -60,7 +65,6 @@ export function stairDimEdges(model: Model, s: Stair): StairDimEdge[] {
       return e ? [{ edge: zone * STAIR_DIM_STRIDE + i, zone, role: 'landing' as const, ...e }] : [];
     });
   });
-  if (!auto || (g && typeof g !== 'string')) cache.set(s, out);
   return out;
 }
 

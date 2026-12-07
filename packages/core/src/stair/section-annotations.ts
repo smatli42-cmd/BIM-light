@@ -15,7 +15,7 @@ import { pointInSlab } from '../slab/pick.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { landingLevels } from './dim-plan.ts';
 import { flightDir, flightZones } from './footprint.ts';
-import { stairGeometry } from './geometry.ts';
+import { stairGeometryOf } from './geometry.ts';
 import { stairLandingLevel } from './levels.ts';
 import type { Stair } from './types.ts';
 
@@ -50,7 +50,7 @@ export function stairSectionAnnotations(
   sec: Section,
 ): { levels: LevelSpec[]; clear: ClearSpec[] } {
   const f = effectiveFrame(model.sectionPresets, sec);
-  const g = stairGeometry(model, s);
+  const g = stairGeometryOf(model, s);
   const first = flightZones(s.footprint)[0];
   if (typeof g === 'string' || !first) return { levels: [], clear: [] };
   const levels: LevelSpec[] = [];
