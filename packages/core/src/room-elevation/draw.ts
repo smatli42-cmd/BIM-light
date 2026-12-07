@@ -15,7 +15,7 @@ import { drawPanel, type PanelCtx } from './draw-panel.ts';
 import { drawLegend, legendNotes } from './legend.ts';
 import { legendRows } from './legend-rows.ts';
 import { elevationLook } from './look.ts';
-import { elevationPanels } from './panels.ts';
+import { elevationPanels, type RoomElevationPanel } from './panels.ts';
 import type { RoomElevation } from './types.ts';
 
 const cache = new WeakMap<Model, Map<Id, Drawing>>();
@@ -26,6 +26,26 @@ function safePanels(model: Model, room: Room, view: RoomElevation, skipped: Skip
     return elevationPanels(model, room, view.face, view.scale);
   } catch (e) {
     skipped.push({ kind: 'room', id: room.id, reason: e instanceof Error ? e.message : String(e) });
+    return [];
+  }
+}
+
+/** Rozpiska pod výkresem; chyba (vadný typ, spárořez) ji vynechá a zapíše do `skipped`, výkres zůstane. */
+function safeLegend(
+  c: PanelCtx,
+  panels: readonly RoomElevationPanel[],
+  bottom: number,
+  skipped: SkippedItem[],
+) {
+  try {
+    const rows = c.coverings ? legendRows(c.model, panels) : [];
+    return drawLegend(c, rows, rows.length ? legendNotes(c.joints) : [], 0, bottom);
+  } catch (e) {
+    skipped.push({
+      kind: 'room',
+      id: c.room.id,
+      reason: `rozpiska: ${e instanceof Error ? e.message : String(e)}`,
+    });
     return [];
   }
 }
@@ -65,10 +85,7 @@ function compute(model: Model, id: Id): Drawing {
   if (!panels.length) {
     const lines = ['Místnost nemá uzavřený obrys, nebo stěna už k ní nepatří.'];
     out.push(...drawLegend(c, [], lines, 0, 0));
-  } else {
-    const rows = c.coverings ? legendRows(model, panels) : [];
-    out.push(...drawLegend(c, rows, rows.length ? legendNotes(c.joints) : [], 0, bottom));
-  }
+  } else out.push(...safeLegend(c, panels, bottom, skipped));
   const font = styleDrawingFont(model.display.styles[view.styleId]);
   return { scale: view.scale, primitives: withDrawingFont(out, font), skipped };
 }

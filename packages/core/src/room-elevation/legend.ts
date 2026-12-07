@@ -4,7 +4,7 @@
 // vzorek + mezera (`paperSizes.legendSwatch`, `legendRowGap`), text svisle na střed vzorku. Šířky sloupců
 // podle nejdelšího textu (odhad, písmo zná jen vykreslení). Čísla zarovnaná vpravo.
 import type { Primitive } from '../drawing/primitives.ts';
-import { textWidth } from '../level-dim/terrain.ts';
+import { textWidth } from '../drawing/text-width.ts';
 import { areaM2 } from '../room/queries.ts';
 import { LEGEND_PAPER } from '../style/presets/defaults.ts';
 import type { PanelCtx } from './draw-panel.ts';

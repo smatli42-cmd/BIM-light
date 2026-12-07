@@ -22,20 +22,28 @@ function safePanels(m: Model, e: RoomElevation): RoomElevationPanel[] | string {
   }
 }
 
-/** Rozpiska úprav pod výkresem (stejná data jako kresba): značka, typ, formát, spára, m², kusy. */
-const legendOf = (m: Model, panels: readonly RoomElevationPanel[]) =>
-  legendRows(m, panels).map((r) => ({
-    mark: r.mark,
-    typeId: r.type.id,
-    name: r.type.name,
-    kind: r.kind,
-    format: r.format,
-    joint: r.joint,
-    areaM2: Math.round(r.area / 1e4) / 100,
-    whole: r.whole,
-    cut: r.cut,
-    narrow: r.narrow,
-  }));
+/** Řádek rozpisky úprav pod výkresem (stejná data jako kresba): značka, typ, formát, spára, m², kusy. */
+const legendRow = (r: ReturnType<typeof legendRows>[number]) => ({
+  mark: r.mark,
+  typeId: r.type.id,
+  name: r.type.name,
+  kind: r.kind,
+  format: r.format,
+  joint: r.joint,
+  areaM2: Math.round(r.area / 1e4) / 100,
+  whole: r.whole,
+  cut: r.cut,
+  narrow: r.narrow,
+});
+
+/** Rozpiska; chyba výpočtu (vadný typ, spárořez) = `{ error }` místo řádků, dotaz neselže. */
+function legendOf(m: Model, panels: readonly RoomElevationPanel[]) {
+  try {
+    return legendRows(m, panels).map(legendRow);
+  } catch (err) {
+    return [{ error: err instanceof Error ? err.message : String(err) }];
+  }
+}
 
 function panelsOf(panels: RoomElevationPanel[] | string) {
   if (typeof panels === 'string') return [{ error: panels }];

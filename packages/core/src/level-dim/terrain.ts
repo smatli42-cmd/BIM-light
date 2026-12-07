@@ -3,6 +3,7 @@
 // terén), pod ní „UT=-0,150“ (upravený terén). Terén zatím v modelu není – RT a UT jsou čísla u značky
 // (mm k ±0,000); až bude terén, vezmou se z něj. Značka je navázaná na roh stěny (líc u konce stěny), takže
 // se s ním posune. Popisky a co se zobrazí (RT, UT, obojí) jsou ve stylu (`Style.terrainLabels`).
+import { textWidth } from '../drawing/text-width.ts';
 import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
 import { dist, endPoint, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -60,8 +61,8 @@ export function terrainLines(
   return rows;
 }
 
-/** Přibližná šířka textu na papíře (mm) – písmo kreslí vykreslení, jádro jen odhaduje. */
-export const textWidth = (text: string, h: number) => text.length * h * 0.62;
+/** Přibližná šířka textu na papíře (mm) – společný odhad v `drawing/text-width.ts`. */
+export { textWidth };
 
 export const circle = (c: Vec2, r: number, a0: number, a1: number, n = 24): Vec2[] =>
   Array.from({ length: n + 1 }, (_, i) => {
