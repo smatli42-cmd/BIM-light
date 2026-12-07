@@ -31,6 +31,8 @@ export const COVERING_MATERIALS: readonly Material[] = [
   mat('mat-cov-tile-grey', 'Dlažba keramická šedá', '#9b9890', 'hatch.bez-srafy'),
   mat('mat-cov-vinyl-oak', 'Vinyl dub', '#b8946a', 'hatch.bez-srafy'),
   mat('mat-cov-plasterboard', 'Sádrokarton', '#cfcfc8', 'hatch.sadrokarton'),
+  mat('mat-cov-skim-grey', 'Stěrka cementová šedá', '#bdbab3', 'hatch.bez-srafy'),
+  mat('mat-cov-mineral-tile', 'Kazeta minerální bílá', '#efeee8', 'hatch.bez-srafy'),
 ];
 
 const t = (
@@ -69,6 +71,21 @@ export const COVERING_TYPE_LIBRARY: readonly CoveringType[] = [
   }),
   t('cov-vinyl-oak', 'Vinyl dub', 'flooring', 'mat-cov-vinyl-oak'),
   t('cov-ceiling-sdk', 'Podhled SDK', 'ceiling', 'mat-cov-plasterboard'),
+  t('cov-ceiling-grid-600', 'Podhled kazetový 600×600', 'ceiling', 'mat-cov-mineral-tile', {
+    width: 600,
+    height: 600,
+    joint: 24,
+    jointColor: '#a8a8a8',
+    align: 'center',
+  }),
+  t('cov-ceiling-grid-1200', 'Podhled kazetový 600×1200', 'ceiling', 'mat-cov-mineral-tile', {
+    width: 600,
+    height: 1200,
+    joint: 24,
+    jointColor: '#a8a8a8',
+    align: 'center',
+  }),
+  t('cov-skim-grey', 'Stěrka cementová šedá', 'skim', 'mat-cov-skim-grey'),
   t('cov-skirting-tiles', 'Sokl z dlažby', 'skirting', 'mat-cov-tile-grey', {
     width: 600,
     height: 80,
@@ -79,21 +96,27 @@ export const COVERING_TYPE_LIBRARY: readonly CoveringType[] = [
 ];
 
 /**
- * Doplní do materiálů projektu chybějící materiály úprav a vrátí typy úprav s odkazem na materiál
+ * Doplní do materiálů projektu chybějící materiály úprav (jen ty, které typy knihovny používají; `only`
+ * omezí knihovnu na vyjmenované typy – zmrazený obsah staré migrace) a vrátí typy úprav s odkazem na materiál
  * projektu (stejné jméno = stejný materiál).
  */
-export function coveringLibraryFor(materials: Readonly<Record<Id, Material>>): {
+export function coveringLibraryFor(
+  materials: Readonly<Record<Id, Material>>,
+  only?: ReadonlySet<Id>,
+): {
   materials: Record<Id, Material>;
   types: Record<Id, CoveringType>;
 } {
   const out: Record<Id, Material> = { ...materials };
   const idOf = new Map<Id, Id>();
-  for (const m of COVERING_MATERIALS) {
+  const lib = only ? COVERING_TYPE_LIBRARY.filter((t) => only.has(t.id)) : COVERING_TYPE_LIBRARY;
+  const used = new Set(lib.map((t) => t.materialId));
+  for (const m of COVERING_MATERIALS.filter((x) => used.has(x.id))) {
     const same = Object.values(out).find((o) => o.name === m.name);
     if (!same) out[m.id] = m;
     idOf.set(m.id, same?.id ?? m.id);
   }
-  const types = COVERING_TYPE_LIBRARY.map((c) => ({
+  const types = lib.map((c) => ({
     ...c,
     materialId: idOf.get(c.materialId ?? '') ?? null,
   }));

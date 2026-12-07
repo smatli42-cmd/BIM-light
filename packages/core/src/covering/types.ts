@@ -1,5 +1,6 @@
-// Úprava povrchu (prvky stavby 9, základ 14; IFC IfcCovering): typ úpravy (malba, omítka, obklad, dlažba,
-// podlahovina, podhled, sokl) s materiálem projektu a u obkladu a dlažby s formátem, spárou a zarovnáním.
+// Úprava povrchu (prvky stavby 9, základ 14; IFC IfcCovering): typ úpravy (malba, omítka, stěrka, obklad,
+// dlažba, podlahovina, podhled, sokl) s materiálem projektu a u obkladu, dlažby, soklu a kazetového podhledu
+// s formátem, spárou, zarovnáním, vazbou a natočením.
 // Přiřazení je logické: místnost + stěna + strana + výšková zóna, nebo místnost + podlaha / strop.
 // Plochy se nikdy neukládají, vždy se počítají z modelu (`surfaces.ts`, základ 4).
 import type { Id } from '../ids/index.ts';
@@ -8,6 +9,7 @@ import type { LibraryRef } from '../model/types.ts';
 export const COVERING_KINDS = [
   'paint',
   'plaster',
+  'skim',
   'tiling',
   'floor-tiles',
   'flooring',
@@ -19,6 +21,7 @@ export type CoveringKind = (typeof COVERING_KINDS)[number];
 export const COVERING_KIND_LABELS: Readonly<Record<CoveringKind, string>> = {
   paint: 'malba',
   plaster: 'omítka',
+  skim: 'stěrka',
   tiling: 'obklad',
   'floor-tiles': 'dlažba',
   flooring: 'podlahovina',
@@ -30,6 +33,7 @@ export const COVERING_KIND_LABELS: Readonly<Record<CoveringKind, string>> = {
 export const COVERING_IFC_TYPE: Readonly<Record<CoveringKind, string>> = {
   paint: 'CLADDING',
   plaster: 'CLADDING',
+  skim: 'CLADDING',
   tiling: 'CLADDING',
   'floor-tiles': 'FLOORING',
   flooring: 'FLOORING',
@@ -37,14 +41,42 @@ export const COVERING_IFC_TYPE: Readonly<Record<CoveringKind, string>> = {
   skirting: 'SKIRTINGBOARD',
 };
 
-/** Druhy s formátem dlaždic (spárořez). */
-export const TILED_KINDS: readonly CoveringKind[] = ['tiling', 'floor-tiles', 'skirting'];
+/** Druhy, které můžou mít formát dlaždic (spárořez); podhled jen volitelně (kazetový podhled). */
+export const TILED_KINDS: readonly CoveringKind[] = ['tiling', 'floor-tiles', 'skirting', 'ceiling'];
+
+/** Druhy, které formát mít musí (obklad, dlažba, sokl); u podhledu je volitelný. */
+export const TILE_REQUIRED_KINDS: readonly CoveringKind[] = ['tiling', 'floor-tiles', 'skirting'];
+
+/**
+ * Vazba (posun řad): stack = na střih (spáry průběžné), half = na půl (cihlová), third = na třetinu.
+ * Řada se posouvá ve směru šířky dlaždice (u), po natočení ve směru natočené šířky.
+ */
+export const TILE_BONDS = ['stack', 'half', 'third'] as const;
+export type TileBond = (typeof TILE_BONDS)[number];
+
+export const TILE_BOND_LABELS: Readonly<Record<TileBond, string>> = {
+  stack: 'na střih',
+  half: 'na půl',
+  third: 'na třetinu',
+};
+
+/** Posun řady (podíl šířky dlaždice + spáry) podle vazby. */
+export const TILE_BOND_SHIFT: Readonly<Record<TileBond, number>> = { stack: 0, half: 1 / 2, third: 1 / 3 };
 
 /** Zarovnání spárořezu: od rohu, na střed plochy, na osu spáry ve středu. */
 export const TILE_ALIGNS = ['corner', 'center', 'axis'] as const;
 export type TileAlign = (typeof TILE_ALIGNS)[number];
 
-/** Formát obkladu / dlažby; spárořez se z něj počítá (`tiling.ts`). */
+export const TILE_ALIGN_LABELS: Readonly<Record<TileAlign, string>> = {
+  corner: 'od rohu',
+  center: 'na střed',
+  axis: 'na osu spáry',
+};
+
+/**
+ * Formát obkladu / dlažby; spárořez se z něj počítá (`tiling.ts`). U kazetového podhledu je šířka a výška
+ * rastr os profilů (modul 600 × 600) a spára šířka profilu – kazeta je o profil menší (`tiles.ts`).
+ */
 export interface TileFormat {
   /** Šířka a výška dlaždice (mm). */
   readonly width: number;
@@ -53,6 +85,10 @@ export interface TileFormat {
   readonly joint: number;
   readonly jointColor: string;
   readonly align: TileAlign;
+  /** Vazba řad (výchozí na střih). */
+  readonly bond?: TileBond;
+  /** Natočení mřížky kolem počátku (°, proti směru hodin v rovině plochy; výchozí 0). */
+  readonly rotation?: number;
 }
 
 export interface CoveringType {

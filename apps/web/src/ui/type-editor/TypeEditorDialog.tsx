@@ -30,6 +30,7 @@ import { WindowTypesBody } from './WindowTypes.tsx';
 import { DormerTypesBody } from './DormerTypes.tsx';
 import { StairTypesBody } from './StairTypes.tsx';
 import { RailingTypesBody } from './RailingTypes.tsx';
+import { CoveringTypesBody } from './CoveringTypes.tsx';
 import { firstOf, KINDS, kindOf, OWN, type Kind, type OwnKind } from './type-kinds.ts';
 
 export function openTypeEditor(s: Session, typeId?: string) {
@@ -146,6 +147,7 @@ function RoofBody({ s, type, pick }: { s: Session; type: RoofType; pick: Pick })
 function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
   if (kind === 'stairs') return <StairTypesBody s={s} />;
   if (kind === 'railings') return <RailingTypesBody s={s} />;
+  if (kind === 'coverings') return <CoveringTypesBody s={s} />;
   return kind === 'openings' ? <WindowTypesBody s={s} /> : <DormerTypesBody s={s} />;
 }
 

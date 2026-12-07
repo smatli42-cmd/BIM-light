@@ -2,13 +2,16 @@
 import { coveringAssign, coveringSetZones } from './assign.ts';
 import { coveringSetOrigin } from './origin.ts';
 import { styleSetTileJoints } from './style.ts';
-import { coveringTypeCreate, coveringTypeDelete, coveringTypeDuplicate, coveringTypeUpdate } from './type.ts';
+import { coveringTypeCreate, coveringTypeDuplicate, coveringTypeUpdate } from './type.ts';
+import { coveringTypeDelete } from './type-delete.ts';
+import { coveringTypeLoad } from './type-load.ts';
 
 export const COVERING_COMMANDS = [
   coveringTypeCreate,
   coveringTypeUpdate,
   coveringTypeDuplicate,
   coveringTypeDelete,
+  coveringTypeLoad,
   coveringSetZones,
   coveringAssign,
   coveringSetOrigin,

@@ -3,8 +3,10 @@
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { surfaceLook } from '../covering/color.ts';
+import { COVERING_TYPE_LIBRARY } from '../covering/library.ts';
 import { allSurfaces, roomSurfaces } from '../covering/surfaces.ts';
 import { COVERING_KIND_LABELS } from '../covering/types.ts';
+import { coveringTypeUsage } from '../covering/usage.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { GraphicView } from '../view/types.ts';
@@ -72,9 +74,10 @@ export const coveringTypeList = defineQuery<Record<string, never>, unknown>({
   name: 'coveringType.list',
   label: 'Typy úprav povrchů',
   description:
-    'Typy úprav povrchů (IfcCovering): id, name, kind (paint / plaster / tiling / floor-tiles / flooring / ' +
-    'ceiling / skirting) a kindLabel, materialId a materialName, tile (formát mm, spára, barva spáry, ' +
-    'zarovnání) u obkladu, dlažby a soklu, used = počet místností, které typ používají.',
+    'Typy úprav povrchů (IfcCovering): id, name, kind (paint / plaster / skim / tiling / floor-tiles / ' +
+    'flooring / ceiling / skirting) a kindLabel, materialId a materialName, tile (formát mm, spára, barva ' +
+    'spáry, zarovnání, vazba, natočení) u obkladu, dlažby, soklu a kazetového podhledu, used = počet ' +
+    'místností, které typ používají, source = klíč původu v knihovně (coveringType.load).',
   group: 'Povrchy',
   params: S.object({}, []),
   run: (m) =>
@@ -86,7 +89,26 @@ export const coveringTypeList = defineQuery<Record<string, never>, unknown>({
       materialId: t.materialId,
       materialName: m.materials[t.materialId ?? '']?.name ?? null,
       tile: t.tile ?? null,
-      used: Object.values(m.rooms).filter((r) => JSON.stringify(r.coverings ?? {}).includes(`"${t.id}"`))
-        .length,
+      used: coveringTypeUsage(m, t.id),
+      source: t.source?.itemId ?? null,
+    })),
+});
+
+export const coveringTypeLibrary = defineQuery<Record<string, never>, unknown>({
+  name: 'coveringType.library',
+  label: 'Knihovna typů úprav',
+  description:
+    'Typy úprav v knihovně (vzory pro coveringType.load): key, name, kind, kindLabel, tile; inProject = ' +
+    'projekt už má typ s tímto původem.',
+  group: 'Povrchy',
+  params: S.object({}, []),
+  run: (m) =>
+    COVERING_TYPE_LIBRARY.map((t) => ({
+      key: t.id,
+      name: t.name,
+      kind: t.kind,
+      kindLabel: COVERING_KIND_LABELS[t.kind],
+      tile: t.tile ?? null,
+      inProject: Object.values(m.coveringTypes).some((x) => x.source?.itemId === t.id),
     })),
 });

@@ -1,70 +1,100 @@
-// Příkazy typů úprav povrchů (prvky stavby 9, IfcCovering): nový, úprava, kopie, smazání. Formát,
-// spára a zarovnání; spárořez se z nich počítá (`covering/tiling.ts`).
+// Příkazy typů úprav povrchů (prvky stavby 9, IfcCovering): nový, úprava, kopie. Formát, spára, zarovnání,
+// vazba a natočení; spárořez se z nich počítá (`covering/tiling.ts`). Smazání a knihovna v `type-delete.ts`
+// a `type-load.ts`. Popis polí (COVERING_TYPE_FIELDS) generuje i okno typů v aplikaci (základ 15).
 import {
   COVERING_KINDS,
   TILE_ALIGNS,
+  TILE_BONDS,
+  TILE_REQUIRED_KINDS,
   TILED_KINDS,
   type CoveringKind,
   type CoveringType,
-  type CoveringZone,
   type TileFormat,
 } from '../../covering/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { putRooms } from '../../model/update.ts';
-import type { Room } from '../../room/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
 const GROUP = 'Povrchy';
 const KIND = S.enumOf(
   COVERING_KINDS,
-  'druh: paint = malba, plaster = omítka, tiling = obklad, floor-tiles = dlažba, flooring = podlahovina, ' +
-    'ceiling = podhled, skirting = sokl',
+  'druh: paint = malba, plaster = omítka, skim = stěrka, tiling = obklad, floor-tiles = dlažba, ' +
+    'flooring = podlahovina, ceiling = podhled (s formátem = kazetový), skirting = sokl',
 );
-const TILE: JsonSchema = S.object(
-  {
-    width: S.number('šířka dlaždice (mm)', { minimum: 1 }),
-    height: S.number('výška dlaždice (mm)', { minimum: 1 }),
-    joint: S.number('spára (mm)', { minimum: 0 }),
-    jointColor: { type: 'string', description: 'barva spáry #rrggbb' },
-    align: S.enumOf(TILE_ALIGNS, 'zarovnání: corner = od rohu, center = na střed, axis = na osu spáry'),
-  },
-  [],
-);
-const PROPS = {
+
+/** Pole formátu dlaždice (obklad, dlažba, sokl, kazetový podhled). */
+export const TILE_FIELDS = {
+  width: S.number('šířka dlaždice (mm; u podhledu rastr profilů)', { minimum: 1 }),
+  height: S.number('výška dlaždice (mm; u podhledu rastr profilů)', { minimum: 1 }),
+  joint: S.number('spára (mm; u podhledu šířka profilu)', { minimum: 0 }),
+  jointColor: { type: 'string', description: 'barva spáry #rrggbb' },
+  align: S.enumOf(TILE_ALIGNS, 'zarovnání: corner = od rohu, center = na střed, axis = na osu spáry'),
+  bond: S.enumOf(TILE_BONDS, 'vazba řad: stack = na střih, half = na půl, third = na třetinu'),
+  rotation: S.number('natočení mřížky (°, proti směru hodin; 0 = rovně, 45 = úhlopříčně)', {
+    minimum: -360,
+    maximum: 360,
+  }),
+} as const satisfies Record<string, JsonSchema>;
+
+const TILE: JsonSchema = S.object(TILE_FIELDS, []);
+
+/** Pole typu úpravy (bez formátu). */
+export const COVERING_TYPE_FIELDS = {
   name: { type: 'string', description: 'název typu' },
   kind: KIND,
   materialId: { oneOf: [S.id, { type: 'null' }], description: 'materiál projektu (barva ve 3D)' },
-  tile: TILE,
+} as const satisfies Record<string, JsonSchema>;
+
+const PROPS = {
+  ...COVERING_TYPE_FIELDS,
+  tile: {
+    oneOf: [TILE, { type: 'null' }],
+    description: 'formát dlaždic; null = bez formátu (jen podhled – hladký místo kazetového)',
+  },
 } as const satisfies Record<string, JsonSchema>;
 
 interface Editable {
   name?: string;
   kind?: CoveringKind;
   materialId?: Id | null;
-  tile?: Partial<TileFormat>;
+  tile?: Partial<TileFormat> | null;
 }
 
-const DEFAULT_TILE: TileFormat = {
+export const DEFAULT_TILE: TileFormat = {
   width: 300,
   height: 300,
   joint: 3,
   jointColor: '#a0a0a0',
   align: 'corner',
+  bond: 'stack',
+  rotation: 0,
 };
 
 export const coveringTypeOf = (m: Model, id: Id): CoveringType =>
   m.coveringTypes[id] ?? fail('not-found', `Typ úpravy ${id} neexistuje`);
+
+/** Formát po úpravě: povinný u obkladu, dlažby a soklu, volitelný u podhledu, jinak žádný. */
+function tileOf(kind: CoveringKind, base: TileFormat | undefined, p: Editable['tile']) {
+  if (!TILED_KINDS.includes(kind)) return undefined;
+  const required = TILE_REQUIRED_KINDS.includes(kind);
+  if (p === null) {
+    if (required) fail('invalid', 'Obklad, dlažba a sokl musí mít formát');
+    return undefined;
+  }
+  if (!required && !base && !p) return undefined;
+  const tile = { ...DEFAULT_TILE, ...base, ...p };
+  if (!/^#[0-9a-fA-F]{6}$/.test(tile.jointColor)) fail('invalid', 'Barva spáry musí být #rrggbb');
+  if (!Number.isFinite(tile.rotation ?? 0)) fail('invalid', 'Natočení musí být číslo');
+  return tile;
+}
 
 function build(m: Model, base: CoveringType, p: Editable): Model {
   if (p.materialId && !m.materials[p.materialId]) fail('not-found', `Materiál ${p.materialId} neexistuje`);
   const name = p.name?.trim() ?? base.name;
   if (!name) fail('invalid', 'Název typu nesmí být prázdný');
   const kind = p.kind ?? base.kind;
-  const tiled = TILED_KINDS.includes(kind);
-  const tile = tiled ? { ...DEFAULT_TILE, ...base.tile, ...p.tile } : undefined;
-  if (tile && !/^#[0-9a-fA-F]{6}$/.test(tile.jointColor)) fail('invalid', 'Barva spáry musí být #rrggbb');
+  const tile = tileOf(kind, base.tile, p.tile);
   const { tile: _old, ...rest } = base;
   const next: CoveringType = {
     ...rest,
@@ -80,8 +110,8 @@ export const coveringTypeCreate = defineCommand<Editable & { name: string; kind:
   name: 'coveringType.create',
   label: 'Nový typ úpravy povrchu',
   description:
-    'Vytvoří typ úpravy povrchu (IfcCovering): název, druh, materiál projektu, u obkladu, dlažby a soklu ' +
-    'formát dlaždice, spáru, barvu spáry a zarovnání. Vrací id typu.',
+    'Vytvoří typ úpravy povrchu (IfcCovering): název, druh, materiál projektu, u obkladu, dlažby, soklu ' +
+    'a kazetového podhledu formát dlaždice, spáru, barvu spáry, zarovnání, vazbu a natočení. Vrací id typu.',
   group: GROUP,
   params: S.object(PROPS, ['name', 'kind']),
   run(model, p, ctx) {
@@ -93,7 +123,9 @@ export const coveringTypeCreate = defineCommand<Editable & { name: string; kind:
 export const coveringTypeUpdate = defineCommand<Editable & { typeId: Id }>({
   name: 'coveringType.update',
   label: 'Upravit typ úpravy povrchu',
-  description: 'Změní název, druh, materiál nebo formát typu úpravy; plochy všech místností se přepočítají.',
+  description:
+    'Změní název (přejmenování), druh, materiál nebo formát typu úpravy (tile jen měněná pole, u podhledu ' +
+    'null = bez kazet); plochy, spárořez a výkazy všech místností se přepočítají.',
   group: GROUP,
   params: S.object({ typeId: S.id, ...PROPS }, ['typeId']),
   run: (model, p) => ({ model: build(model, coveringTypeOf(model, p.typeId), p) }),
@@ -112,39 +144,5 @@ export const coveringTypeDuplicate = defineCommand<{ typeId: Id; name?: string }
       model: { ...model, coveringTypes: { ...model.coveringTypes, [copy.id]: copy } },
       created: [copy.id],
     };
-  },
-});
-
-/** Místnost bez odkazů na smazaný typ (zóny a podlaha / strop dostanou null). */
-function withoutType(r: Room, id: Id): Room {
-  const c = r.coverings;
-  if (!c) return r;
-  const zones = (zs: readonly CoveringZone[]) =>
-    zs.map((z) => (z.typeId === id ? { ...z, typeId: null } : z));
-  return {
-    ...r,
-    coverings: {
-      ...c,
-      ...(c.wallZones && { wallZones: zones(c.wallZones) }),
-      ...(c.wallOverrides && {
-        wallOverrides: Object.fromEntries(Object.entries(c.wallOverrides).map(([k, v]) => [k, zones(v)])),
-      }),
-      ...(c.floor === id && { floor: null }),
-      ...(c.ceiling === id && { ceiling: null }),
-    },
-  };
-}
-
-export const coveringTypeDelete = defineCommand<{ typeId: Id }>({
-  name: 'coveringType.delete',
-  label: 'Smazat typ úpravy povrchu',
-  description: 'Smaže typ úpravy; plochy, které ho měly, zůstanou bez úpravy (zóny zůstanou).',
-  group: GROUP,
-  params: S.object({ typeId: S.id }, ['typeId']),
-  run(model, p) {
-    coveringTypeOf(model, p.typeId);
-    const { [p.typeId]: _gone, ...rest } = model.coveringTypes;
-    const rooms = Object.values(model.rooms).map((r) => withoutType(r, p.typeId));
-    return { model: putRooms({ ...model, coveringTypes: rest }, rooms) };
   },
 });

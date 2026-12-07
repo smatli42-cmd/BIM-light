@@ -194,3 +194,8 @@
   stroke: var(--ink);
   stroke-width: 6;
 }
+.ct-svg {
+  width: 100%;
+  max-width: 28rem;
+  border: 1px solid var(--line);
+}

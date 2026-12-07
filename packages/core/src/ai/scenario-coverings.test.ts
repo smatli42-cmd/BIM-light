@@ -90,7 +90,7 @@ describe('AI scénář: povrchy místností', () => {
     expect(rows).toContainEqual(['Stěny', 'Obklad 200×200 modrý', 12]);
 
     // Smazaný typ: plochy zůstanou, jen bez úpravy.
-    c.ai.call('coveringType.delete', { typeId: blue });
+    c.ai.call('coveringType.delete', { typeId: blue, replacementId: null });
     const after = c.ai.call<SurfaceRow[]>('covering.surfaces', { roomId });
     expect(after.filter((s) => s.typeId === null && s.place === 'wall').length).toBeGreaterThan(0);
   });

@@ -13,3 +13,4 @@ export * from './clip-line.ts';
 export * from './tiling.ts';
 export * from './tiles.ts';
 export * from './draw-joints.ts';
+export * from './usage.ts';

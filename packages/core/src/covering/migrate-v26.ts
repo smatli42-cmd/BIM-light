@@ -9,10 +9,22 @@ import { coveringLibraryFor } from './library.ts';
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** Knihovna úprav v době migrace (zmrazená – pozdější vzory do starých projektů nepatří). */
+const V27_TYPES: ReadonlySet<string> = new Set([
+  'cov-paint-white',
+  'cov-paint-beige',
+  'cov-plaster',
+  'cov-tiling-300x600',
+  'cov-floor-tiles-600',
+  'cov-vinyl-oak',
+  'cov-ceiling-sdk',
+  'cov-skirting-tiles',
+]);
+
 export function projectV26toV27(data: Obj): Obj {
   if (isObj(data['coveringTypes'])) return data;
   const materials = (isObj(data['materials']) ? data['materials'] : {}) as Record<string, Material>;
-  const lib = coveringLibraryFor(materials);
+  const lib = coveringLibraryFor(materials, V27_TYPES);
   const schedules = isObj(data['schedules']) ? data['schedules'] : {};
   const display = data['display'] as DisplaySettings | undefined;
   return {

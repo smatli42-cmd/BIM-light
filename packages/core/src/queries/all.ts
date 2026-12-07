@@ -57,7 +57,7 @@ import { wallTopChoicesQuery, wallTopSlab } from './wall-top.ts';
 import { roomCategoryList, roomList } from './rooms.ts';
 import { roomTagLeaders } from './room-leaders.ts';
 import { wallTypeLibrary, wallTypeList } from './wall-types.ts';
-import { coveringSurfaces, coveringTypeList } from './coverings.ts';
+import { coveringSurfaces, coveringTypeLibrary, coveringTypeList } from './coverings.ts';
 import { coveringRoom } from './covering-room.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
 import { roomElevationList } from './room-elevations.ts';
@@ -132,6 +132,7 @@ export const CORE_QUERIES = [
   roomCategoryList,
   roomTagLeaders,
   coveringTypeList,
+  coveringTypeLibrary,
   coveringRoom,
   coveringSurfaces,
   coveringJoints,

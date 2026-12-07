@@ -36,20 +36,32 @@ export function tiledType(model: Model, s: CoveringSurface): CoveringType | null
   return t?.tile && t.tile.width > 0 && t.tile.height > 0 ? t : null;
 }
 
+/**
+ * Formát pro spárořez: u kazetového podhledu je zadaný rastr os profilů (modul) a spára šířka profilu,
+ * kazeta je tedy o profil menší a rozteč = rastr. Ostatní druhy beze změny.
+ */
+export function layoutTile(type: CoveringType): TileFormat | null {
+  const t = type.tile;
+  if (!t || t.width <= 0 || t.height <= 0) return null;
+  if (type.kind !== 'ceiling') return t;
+  return { ...t, width: Math.max(1, t.width - t.joint), height: Math.max(1, t.height - t.joint) };
+}
+
 function compute(model: Model, room: Room): SurfaceTiling[] {
   return roomSurfaces(model, room).flatMap((surface) => {
     const type = tiledType(model, surface);
-    if (!type?.tile || !surface.polygons.length) return [];
+    const tile = type && layoutTile(type);
+    if (!type || !tile || !surface.polygons.length) return [];
     const originKey = tileOriginKey(surface);
     const offset = (originKey && room.coverings?.tileOrigins?.[originKey]) || ZERO;
     return [
       {
         surface,
         type,
-        tile: type.tile,
+        tile,
         originKey,
         offset,
-        layout: tileLayout(surface.polygons, type.tile, offset),
+        layout: tileLayout(surface.polygons, tile, offset),
       },
     ];
   });

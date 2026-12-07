@@ -1,7 +1,21 @@
-# Stav – povrchy místností: výkres obkladu (rozvinutý pohled)
+# Stav – povrchy místností: typy úprav, vazba a natočení, ostění, kazetový podhled; výkres obkladu
 
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
+
+## Typy úprav povrchů – okno typů (2026-12-07; scéna `?ukazka=povrchy-typy`)
+
+- Editor typů › záložka **Povrchy** (i info box místnosti › Povrchy › Typy úprav…): seznam po druzích
+  s počtem místností, + Nový typ (druh), Z knihovny úprav (`coveringType.load`, kopie s původem), náhled
+  výseku se spárořezem z jádra (`tileLayout`), vlastnosti z popisu parametrů (`COVERING_TYPE_FIELDS`,
+  `TILE_FIELDS`, SchemaForm), Kopie, Smazat s náhradou.
+- Jádro: druh **stěrka** (`skim`), formát má **vazbu** (`bond`: stack / half / third) a **natočení**
+  (`rotation`, °), podhled může mít formát (kazetový, `layoutTile` = rastr os profilů minus profil),
+  `coveringType.delete` používaného typu jen s `replacementId` (null = bez úpravy), dotaz
+  `coveringType.library`, `coveringTypeUsage`. Knihovna: Podhled kazetový 600×600 a 600×1200, Stěrka.
+  Migrace 26 → 27 má zmrazený obsah knihovny (otisky migrací).
+- Testy `commands/covering/type-commands.test.ts`, AI `ai/scenario-covering-types.test.ts`, ukázka
+  `samples/povrchy-typy-sample.test.ts`, e2e `typy-povrchu.spec.ts`; nápověda `napoveda/prvky/typy-uprav.md`.
 
 ## Průzkum praxe (2026-12-07, krátký, web)
 
@@ -47,6 +61,20 @@ v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
   `samples/vykres-obkladu-sample.test.ts`, e2e `vykres-obkladu.spec.ts`; nápověda `napoveda/prvky/sparorez.md`.
 
 ## Rozhodl Code (k potvrzení)
+
+Typy úprav (2026-12-07):
+
+10. Okno typů úprav je záložka Povrchy v Editoru typů (jako stěny, zábradlí), ne samostatné okno; vzor
+    Ardit Správce typů / Revit Type Properties. Nový typ se zakládá podle druhu (Revit Duplicate + druh).
+11. Smazání používaného typu chce náhradu jako materiál (Revit: smazání typu smaže prvky – tady by zmizely
+    povrchy, proto náhrada); AI musí náhradu napsat výslovně, `null` = bez úpravy.
+12. Načtení z knihovny typ, který projekt už má (podle původu), odmítne – jako `wallType.load`.
+13. Kazetový podhled = druh podhled s formátem; šířka × výška = rastr os profilů (modul), spára = šířka
+    profilu (24 mm), kazeta = rastr − profil. Výchozí zarovnání na střed (symetrické okrajové kazety).
+14. Vazba posouvá řady ve směru šířky dlaždice; natočení je úhel mřížky kolem počátku (proti směru hodin
+    v rovině plochy, u podlahy v půdorysu).
+
+Výkres obkladu:
 
 1. Stěny každá zvlášť vedle sebe (praxe), ne spojitý rozvinutý pás; mezera 32 mm na papíře.
 2. Označení A, B, C…: A = stěna, na kterou se díváme nejvíc k +Y (sever modelu), dál po směru hodin = stěna

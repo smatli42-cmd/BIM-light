@@ -14,6 +14,8 @@ import { CoveringTiles } from './CoveringTiles.tsx';
 import { CoveringDrawing } from './CoveringDrawing.tsx';
 import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, ZoneEditor } from './CoveringZones.tsx';
 import { Section } from './Section.tsx';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
+import { COVERINGS_TAB } from '../type-editor/CoveringTypes.tsx';
 
 const dec = (v: number, d: number) => v.toFixed(d).replace('.', ',');
 const SIDE: Record<string, string> = {
@@ -85,6 +87,20 @@ function FacePanel({ s, r }: { s: Session; r: Room }) {
   );
 }
 
+/** Otevře okno typů úprav na typu podlahy (nebo první zóny stěn). */
+function TypesButton({ s, r }: { s: Session; r: Room }) {
+  const c = r.coverings ?? {};
+  return (
+    <button
+      data-testid="covering-types-open"
+      title="Okno typů úprav: formát, spára, vazba, natočení, kazetový podhled"
+      onClick={() => openTypeEditor(s, c.floor ?? c.wallZones?.[0]?.typeId ?? COVERINGS_TAB)}
+    >
+      Typy úprav…
+    </button>
+  );
+}
+
 export function CoveringSection({ s, r }: { s: Session; r: Room }) {
   const c = r.coverings ?? {};
   const list = roomSurfaces(s.model, r);
@@ -124,6 +140,7 @@ export function CoveringSection({ s, r }: { s: Session; r: Room }) {
           onSet={(v) => assign('ceiling', v)}
         />
       </label>
+      <TypesButton s={s} r={r} />
       <Totals m={s.model} list={list} />
       <CoveringTiles s={s} r={r} />
       <CoveringDrawing s={s} r={r} />
