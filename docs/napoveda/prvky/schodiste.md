@@ -284,7 +284,7 @@ nástupem*, *Úhel* čáry řezu a může zlom určit sám (*Čára řezu* jiná
 Schodiště samo **vyřízne otvor ve stropě** nad sebou tam, kde by nevyšla podchodná výška. Když obrys otvoru
 upravíš ručně, otvor se **zamkne** a program ho dál nemění – jen kontrola upozorní, když podchodná výška nevyjde.
 
-## Výkres schodiště (kóty a řez)
+## Výkres schodiště (kóty, řez, detaily, výpis)
 
 **Co to je:** podklady pro DPS podle ČSN 01 3420 – kóty schodiště v půdorysu a řez schodištěm. Nic se nekreslí
 ručně: kóty i řez se počítají ze schodiště a jdou s ním, když stopu upravíš.
@@ -306,8 +306,23 @@ ručně: kóty i řez se počítají ze schodiště a jdou s ním, když stopu u
 Popis ramen v řezu vypneš ve stylu: *Značka schodiště › Popis ramen v řezu*. Stejný materiál schodiště a desky
 (železobeton) se v řezu spojí bez dělicí čáry.
 
-**Typický postup:** nakresli schodiště → *Okótovat schodiště* → *Řez schodištěm* → doplň kóty v řezu podle
-potřeby. Ukázky: `?ukazka=schodiste-vykres`, `?ukazka=schodiste-rez-tocite`.
+- **Detaily nástupu a výstupu** – dva krátké řezy 1 : 20 v jemné podrobnosti: podlaha před nástupem s prvními
+  třemi stupni a poslední tři stupně s napojením na strop; výška je oříznutá jen na to podstatné.
+- **Výpis schodišť** a **Výpis dílů** – běžné výkazy projektu (Obsah › Výkazy): značka, typ, podlaží,
+  n × h × b, sklon, šířka, výška, počet ramen a podest; díly skladby s materiálem, počtem kusů a objemem.
+  Výpis je jeden na projekt – další klik ho jen otevře.
+
+**Úprava značky v půdorysu:** když popis ramene nebo zlom koliduje s jinou kresbou (příčka v patře nad),
+vyber schodiště a **táhni popis** nebo **čáru zlomu** – zlom skáče po stupních. V info boxu › *Úprava značky*
+zadáš *Zlom na stupni č.*, natočení zlomu a popisu; *Zamknout úpravu* zakáže změny, *Obnovit výchozí* vrátí zlom
+podle roviny řezu a popis na místo. Úprava patří schodišti a jde s ním.
+
+**Podlaží nad:** ve stylu *Značka schodiště › Podlaží nad* zvolíš *celé schodiště* (výchozí) nebo *jen od
+zlomu výš* – v půdorysu podlaží nad je pak vidět jen část nad zlomem se zlomem.
+
+**Typický postup:** nakresli schodiště → *Okótovat schodiště* → *Řez schodištěm* → *Detaily* → *Výpis
+schodišť* → doplň kóty v řezu podle potřeby. Ukázky: `?ukazka=schodiste-vykres`, `?ukazka=schodiste-rez-tocite`,
+`?ukazka=schodiste-detaily`, `?ukazka=schodiste-znacka-uprava`.
 
 ## Výběr a úpravy
 

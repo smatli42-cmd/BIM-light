@@ -170,7 +170,7 @@ export const HOUSE: Sample = {
     'nika, oblouková příčka), 2.NP nástavba s valbovou střechou. Desky: základová deska, strop nad 1.NP s otvorem pro schodiště (vyřízlo ho schodiště U z 1.NP) a podlahy vázané na místnosti; ' +
     'nové příčky 1.NP mají vršek ke stropu, kóta od otvoru ve stropě k nosné zdi, výkaz desek. Kóty, ' +
     'značky typů, výkazy; místnosti s plochou podle ČSN 73 4301, Výpis místností, povrchy (obklad, ' +
-    'dlažba, sokl, malba) a Výkaz povrchů; řezy A, B a 4 pohledy (Obsah → Projekt); schodiště okótované a s řezem C – schodiště; filtr rekonstrukce ' +
+    'dlažba, sokl, malba) a Výkaz povrchů; řezy A, B a 4 pohledy (Obsah → Projekt); schodiště okótované, s řezem C – schodiště, detaily nástupu a výstupu a výpisy schodišť a dílů; filtr rekonstrukce ' +
     've spodní liště; elektro v 1.NP (přepínač Elektro nahoře); okna a dveře O1–O3, D1–D3 (francouzské okno ve 2.NP); ' +
     'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry, písmo Arial Narrow); krov s výkresy ' +
     'Půdorys krovu a Příčná vazba a Kusovníkem krovu; pultový vikýř s oknem v ploše střechy (výměny v krovu); ' +

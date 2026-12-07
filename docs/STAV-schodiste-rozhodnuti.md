@@ -380,3 +380,27 @@ Další rozhodnutí S1:
 148. **AI:** `stair.dimension` a `stair.section` jsou v registru (a tedy v nástrojích AI), do sady mostu MCP se
      nepřidávají (počet nástrojů mostu beze změny); kótu na hranu schodiště zadá AI i ručně `dimension.create`
      s obrysem `stair`.
+
+### K5b úprava značky, podlaží nad, detaily, výpis (2026-12-07)
+
+149. **E11 – ruční úprava značky** patří schodišti (podlaží nástupu), ne pohledu: `planMark` se zlomem na stupni
+     č. (čára protne stupeň v polovině nášlapu), natočením zlomu (přepíše úhel typu) a posunem / natočením popisu
+     ramene v osách ramene (along, across, angle) – jde se schodištěm, zrcadlení převrátí stranu a úhly. Zámek:
+     úpravu nejde měnit ani obnovit (`lock-violation`), nejdřív odemknout. Stupeň, který po změně schodiště
+     zmizí, se nepoužije (zlom zase podle roviny řezu). Myší jen u vybraného schodiště (první klik vybere, pak
+     tažení popisu nebo čáry zlomu), natočení v info boxu.
+150. **Detaily nástupu a výstupu (`stair.details`):** dva řezy 1 : 20, jemná podrobnost, po výstupní čáře přes
+     tři stupně a 800 mm podlahy před nástupem / za výstupem, výška oříznutá rozsahem řezu (600 pod podlahou,
+     500 nad třetím stupněm / nad podlahou výstupu), pohled doleva do poloviny šířky ramene + 100.
+151. **E12 – podlaží nad:** volba stylu `upper` = `whole` (výchozí, E10) / `fromBreak`; zlom v podlaží nad
+     z úpravy E11, výšky řezu typu, jinak z roviny řezu pohledu podlaží nad přenesené na podlaží nástupu
+     (úroveň nástupu + výška roviny řezu pohledu); část nad zlomem plně, pod ním nic.
+152. **Výpis schodišť a dílů:** zdroje obecných výkazů `stairs` a `stair-parts` (fronta 40-3 pro schodiště);
+     nejsou ve výchozích výkazech nového projektu – zakládá je tlačítko v info boxu (jeden na projekt) nebo
+     `schedule.create`. Díly = díly skladby typu (dosavadní konstrukce bez skladby řádky dílů nemá), objem
+     z těles 3D.
+153. **AI:** `stair.setPlanMark`, `stair.resetPlanMark`, `stair.details` jsou v registru (nástroje AI), do sady
+     mostu MCP se nepřidávají (E11: „do sady AI až podle potřeby“); úchyty značky vrací `stair.drawing` s viewId.
+154. **Výběr v řezu:** plocha, do které klik padne přesně, má přednost před plochou jen v toleranci (dřív vyhrála
+     menší hloubka) – detail výstupu v domě řeže stěnu podélně a 15mm proužek stěny vedle rámu dveří vybíral
+     dveře (test `section/pick.test.ts` přes všechny řezy domu).

@@ -16,6 +16,7 @@ import { StairDivisionSection } from './StairDivisionSection.tsx';
 import { StairStepSection } from './StairStepSection.tsx';
 import { StairSymbolSection } from './StairSymbolSection.tsx';
 import { StairDrawingSection } from './StairDrawingSection.tsx';
+import { StairMarkSection } from './StairMarkSection.tsx';
 import { checksOf, toolChecks } from './tool-checks.ts';
 
 const storeyHeight = (s: Session) => s.model.storeys[s.storeyId]?.height ?? 3000;
@@ -146,6 +147,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
           <StairStepSection s={s} st={st} />
           <StairSupportsSection s={s} st={st} />
           <StairSymbolSection s={s} />
+          <StairMarkSection s={s} st={st} />
           <StairDrawingSection s={s} st={st} />
           <button
             data-testid="stair-delete"

@@ -267,7 +267,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1204-5 | nízký | A | Výkaz desek odečítá otvory po jednom – překryv dvou otvorů odečte dvakrát, liší se od `slabNetArea` (`schedule/source-slabs.ts:60`). *(kontrola kola 8)* |
 | 40-1 | nízký | A | Export CSV nechrání texty začínající `=`, `+`, `-`, `@` – Excel je vyhodnotí jako vzorec (`schedule/csv.ts`). |
 | 40-2 | nízký | A | Objem stěny odečítá otvor jako kvádr i u oblouku a kruhu (`schedule/quantities.ts`). *(podezření)* |
-| 40-3 | nízký | B | Zdroje výkazů nemají střechy, schodiště, zábradlí ani elektro (`schedule/types.ts`). |
+| 40-3 | nízký | B | Zdroje výkazů nemají střechy, zábradlí ani elektro (`schedule/types.ts`); schodiště a díly schodiště hotové v K5b. |
 
 ## Dotazy a AI
 

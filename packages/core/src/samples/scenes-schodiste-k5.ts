@@ -1,6 +1,7 @@
 // Testovací scény etapy K5 – výkres schodiště (navrh-schodiste-ai-2 tabulka etap K5, část 5.1): kóty schodiště
 // v půdorysu (stair.dimension) a řez schodištěm (stair.section) s výškovými kótami podest, světlými výškami,
-// popisem ramen a zakrytými hranami; točité celé v pohledu. Jen příkazy z registru, data vymyšlená.
+// popisem ramen a zakrytými hranami; točité celé v pohledu. K5b: ruční úprava zlomu a popisu, podlaží nad
+// od zlomu, detaily nástupu a výstupu, výpisy schodišť a dílů. Jen příkazy z registru, data vymyšlená.
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { mapZones, type StairZone } from '../stair/footprint.ts';
 import { rect } from './scene-helpers.ts';
@@ -76,4 +77,44 @@ export const STAIR_CURVED_SECTION_SCENE: Sample = {
   },
 };
 
+export const STAIR_MARK_SCENE: Sample = {
+  key: 'schodiste-znacka-uprava',
+  title: 'Schodiště K5b – ruční úprava zlomu a popisu, podlaží nad od zlomu',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Schodiště Z1 se zlomem posunutým na 5. stupeň a popisem druhého ramene odsunutým od zdi; styl kreslí ' +
+    'v podlaží nad jen část od zlomu výš (E11, E12). Zkus: 1) Vyber schodiště a táhni popis ramene nebo čáru ' +
+    'zlomu – zlom skáče po stupních. 2) Info box › Úprava značky: natočení zlomu a popisu, Zamknout (táhnout ' +
+    'ani měnit pak nejde), Obnovit výchozí. 3) Přepni na 2.NP – je vidět jen část nad zlomem se zlomem; ' +
+    'Značka schodiště › Podlaží nad › celé schodiště vrátí celé.',
+  build(c) {
+    const stairId = z1Room(c);
+    c.run('view.setDetail', { viewId: c.viewId, detail: 'medium' });
+    c.run('stair.setPlanMark', { stairId, breakStep: 5, label: { run: 1, across: 250 } });
+    const styleId = c.model.views[c.viewId]?.styleId;
+    if (styleId) c.run('style.setStairSymbol', { styleId, upper: 'fromBreak' });
+  },
+};
+
+export const STAIR_DETAILS_SCENE: Sample = {
+  key: 'schodiste-detaily',
+  title: 'Schodiště K5b – detaily nástupu a výstupu, výpis schodišť a dílů',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Schodiště Z1 (ŽB deska s dřevěným obkladem) s detaily nástupu a výstupu 1 : 20 a výpisy obecnými výkazy ' +
+    '(základ 8). Zkus: 1) Obsah › Řezy › „detail nástupu“ – podlaha před nástupem, první tři stupně se všemi ' +
+    'díly skladby; „detail výstupu“ – poslední stupně a napojení na strop. 2) Obsah › Výkazy › Výpis schodišť ' +
+    '(n × h × b, sklon, šířka, výška) a Výpis dílů schodiště (díly skladby, kusy, objem). 3) Změň počet výšek ' +
+    'v info boxu – výpisy i detaily se přepočítají.',
+  build(c) {
+    const stairId = z1Room(c);
+    c.run('stair.details', { stairId });
+    c.run('schedule.create', { source: 'stairs', name: 'Výpis schodišť' });
+    c.run('schedule.create', { source: 'stair-parts', name: 'Výpis dílů schodiště' });
+  },
+};
+
 export const STAIR_K5A_SCENES = [STAIR_DRAWING_SCENE, STAIR_CURVED_SECTION_SCENE] as const;
+export const STAIR_K5B_SCENES = [STAIR_DETAILS_SCENE, STAIR_MARK_SCENE] as const;

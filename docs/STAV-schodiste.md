@@ -5,6 +5,17 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K5b úprava značky, podlaží nad, detaily, výpis (2026-12-07) – scény `?ukazka=schodiste-znacka-uprava`, `schodiste-detaily`
+
+- **E11:** `stair.setPlanMark` (zlom na stupni č., natočení zlomu, posun a natočení popisu ramene, zámek) a
+  `stair.resetPlanMark` (Obnovit výchozí); tažení popisu a zlomu myší u vybraného schodiště
+  (`select/stair-mark-mode.ts`), info box › Úprava značky; úchyty v `stair.drawing` s viewId.
+- **E12:** styl › Značka schodiště › Podlaží nad: celé schodiště / jen od zlomu výš (`stair/draw.ts` › `planBreak`).
+- **Detaily** nástupu a výstupu (`stair.details`, 1 : 20, jemně, oříznutý rozsah) a **výpis schodišť a dílů**
+  (zdroje výkazů `stairs`, `stair-parts`); tlačítka v info boxu › Výkres; dům má detaily i výpisy.
+- Rozhodl Code 149–154. Testy `plan-mark`, `details-schedule`, scénář `ai/scenario-stair-k5.test.ts`, e2e
+  `schodiste-k5`.
+
 ### K5a výkres schodiště – kóty, řez, E6, E7 (2026-12-07) – scény `?ukazka=schodiste-vykres`, `schodiste-rez-tocite`
 
 - **Kóty v půdorysu** (`stair.dimension`, info box › Výkres › Okótovat schodiště): délky ramen a podest, šířky
@@ -321,6 +332,10 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 
 ## Otevřené
 
+- **Po K5:** kóta poloměru ramene po oblouku (dnes jen nástupní a výstupní hrana); odkazy kót na zóny při vložení
+  zóny uprostřed (fronta K5a-1); úchyt natočení popisu a zlomu přímo ve výkresu (dnes číslem v info boxu);
+  úprava značky jen jedna na schodiště (ne podle pohledu / měřítka); výpis zábradlí (40-3); popis detailů
+  (odkazy detailů v řezu 1 : 50).
 - **Po K4:** podestový poslední stupeň vřetenového (dnes atyp stupně ručně), distanční kroužky pod stupni,
   zakončení dílů (ozub, svislý řez) a přesah stupnice na zabíhavém rameni, 
   ověřit s ČSN výstupní čáru po oblouku a posouzení vřetenových stupňů.
@@ -328,8 +343,7 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
   (atyp stupně je hotový v K3a, díly skladby po atypu zatím blok + stupnice), převod čtyř konstrukcí na skladby migrací; rozměry Z3 od uživatele; tloušťka dosavadního monolitu (fronta
   K2-1).
 - **Po K1c:** souběh dvou schodišť nad sebou v půdorysu (plná čára vyhrává); výstupní čára „plná i nad řezem“
-  (norma) × pravidlo projektu `LINE_USE.above` – k rozhodnutí uživatele; ruční posun značky zlomu a popisu (E11),
-  rovina řezu 2/3 výšky (E12); popis v řezu; `flush` ověřit v řezu a 3D; výjimka obrysu stupně (K3); nálezy
+  (norma) × pravidlo projektu `LINE_USE.above` – k rozhodnutí uživatele; rovina řezu 2/3 výšky;  `flush` ověřit v řezu a 3D; výjimka obrysu stupně (K3); nálezy
   v odpovědi příkazu (K0 – hotovo v mostu k AI, `STAV-ai.md`); připíchnutá hrana v zabíhavé zóně (K1a-3); `STAV-schodiste.md` přes 40 KB – návrh rozdělit
   „Rozhodl Code“ do `STAV-schodiste-rozhodnuti.md`.
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).

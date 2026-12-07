@@ -2,7 +2,7 @@
 // „Okótovat schodiště“ (stair.dimension) a „Řez schodištěm“ (stair.section, otevře řez), jeden krok Zpět.
 // Data vymyšlená (scéna schodiste-vykres).
 import { expect, test, type Page } from './base.ts';
-import { clickAt } from './helpers.ts';
+import { clickAt, dragPx } from './helpers.ts';
 
 const N = 'navrh-schodiste-ai-2 K5';
 
@@ -39,4 +39,61 @@ test(`${N}: ukázka schodiste-vykres – Okótovat obnoví kóty, Řez schodišt
   await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-primitives', /.+/);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await counts(page)).sections).toBe(start.sections);
+});
+
+// K5b (E11, E12): tažení popisu ramene u vybraného schodiště, zámek, Obnovit výchozí, Zpět; podlaží nad.
+const mark = (page: Page) =>
+  page.evaluate(() => Object.values(window.__bim!.model().stairs)[0]!.planMark ?? null);
+
+test(`${N}b E11: popis ramene jde táhnout, zámek zakáže úpravy, Obnovit výchozí a Ctrl+Z`, async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=schodiste-znacka-uprava');
+  await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().stairs).length > 0);
+  await page.evaluate(() => window.__bim!.setView(0.12, 300, 800));
+  await clickAt(page, 2200, 1100);
+  await expect.poll(() => page.evaluate(() => window.__bim!.selection().stairs.length)).toBe(1);
+  const at = await page.evaluate(() => {
+    const b = window.__bim!;
+    const id = Object.keys(b.model().stairs)[0]!;
+    const d = b.query('stair.drawing', { stairId: id, viewId: b.viewId() }) as {
+      handles: { labels: { run: number; at: { x: number; y: number } }[] };
+    };
+    const l = d.handles.labels.find((x) => x.run === 0)!;
+    return b.toPage(l.at.x, l.at.y);
+  });
+  await dragPx(page, at, { x: at.x, y: at.y - 40 });
+  await expect.poll(async () => (await mark(page))?.labels?.['0']?.across ?? 0).toBeGreaterThan(100);
+  await page.getByTestId('stair-mark-lock').check();
+  await expect(page.getByTestId('stair-mark-reset')).toBeDisabled();
+  await page.getByTestId('stair-mark-lock').uncheck();
+  await page.getByTestId('stair-mark-reset').click();
+  await expect.poll(() => mark(page)).toBeNull();
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await mark(page))?.breakStep).toBe(5);
+  // E12: podlaží nad je volba stylu (ukázka má „jen od zlomu výš“).
+  await expect(page.getByTestId('stair-symbol-upper')).toHaveValue('fromBreak');
+  await page.getByTestId('stair-symbol-upper').selectOption('whole');
+  const upper = () =>
+    page.evaluate(
+      () => (window.__bim!.query('style.stairSymbol', {}) as { symbol: { upper: string } }).symbol.upper,
+    );
+  await expect.poll(upper).toBe('whole');
+});
+
+test(`${N}b: Detaily nástupu a výstupu otevřou řez, Výpis schodišť založí výkaz`, async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=schodiste-vykres');
+  await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().stairs).length > 0);
+  await page.evaluate(() => window.__bim!.setView(0.12, 300, 800));
+  const start = await counts(page);
+  await clickAt(page, 2200, 1100);
+  await page.getByTestId('stair-details').click();
+  await expect.poll(async () => (await counts(page)).sections).toBe(start.sections + 2);
+  await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-primitives', /.+/);
+  const sources = () =>
+    page.evaluate(() => Object.values(window.__bim!.model().schedules).map((x) => x.source));
+  await page.getByTestId('stair-schedule').click();
+  await expect.poll(sources).toContain('stairs');
 });

@@ -59,4 +59,8 @@ export function houseStairDrawing(c: SampleContext) {
   if (!stair) return;
   c.run('stair.dimension', { stairId: stair.id, viewId: c.viewId, distance: 900 });
   c.run('stair.section', { stairId: stair.id });
+  // K5b: detaily nástupu a výstupu 1 : 20 a výpisy schodišť a dílů (obecné výkazy).
+  c.run('stair.details', { stairId: stair.id });
+  c.run('schedule.create', { source: 'stairs', name: 'Výpis schodišť' });
+  c.run('schedule.create', { source: 'stair-parts', name: 'Výpis dílů schodiště' });
 }
