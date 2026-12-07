@@ -1,5 +1,6 @@
 // Testovací scény k připomínkám uživatele k výkresu obkladu (2026-12-07): A rozpiska úprav se vzorky,
 // B posun počátku spárořezu, C volné dělení plochy stěny. Data vymyšlená.
+import { originSnaps } from '../room-elevation/origin-snaps.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import type { Sample, SampleContext } from './types.ts';
 import { TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
@@ -59,4 +60,30 @@ export const TILE_LEGEND_SCENE: Sample = {
   },
 };
 
-export const TILE_FEEDBACK_SCENES: readonly Sample[] = [TILE_LEGEND_SCENE];
+export const TILE_ORIGIN_SCENE: Sample = {
+  key: 'pocatek-sparorezu',
+  title: 'Posun počátku spárořezu – úchyt, přichycení, Posunout počátek',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Koupelna z ukázky Výkres obkladu; otevři Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. ' +
+    'Počátek spárořezu má každá obkládaná ' +
+    'stěna jako modrý kroužek s křížem (vidět v každé podrobnosti); najeď na něj – stavový řádek dole ' +
+    'řekne, co dělat. Táhni ho: přichytí se na roh stěny, střed stěny, osu a hranu okna, parapet a hranu ' +
+    'zóny (čárkované vodítko a popisek „osa otvoru × hrana zóny · 1 200 / 100 od rohu“), Alt volně. Nebo ' +
+    'dole v liště „Posunout počátek“ a klikni na bod. Ctrl+Z vrátí jedním krokem. V půdorysu: klik do ' +
+    'koupelny, křížek dlažby jde táhnout s přichytáváním, v info boxu Spárořez › Posunout počátek → klik ' +
+    'na bod (např. osa dveří). Stěna s oknem tu už má počátek na ose okna nad soklem.',
+  build(c) {
+    TILE_DRAWING_SCENE.build(c);
+    const bath = Object.values(c.model.rooms).find((r) => r.name === 'Koupelna');
+    if (!bath) return;
+    const p = elevationPanels(c.model, bath, null, 25).find((x) => x.openings.some((o) => o.v0 > 1000));
+    if (!p?.wallId || !p.side) return;
+    const axis = originSnaps(bath, p).u.find((x) => x.label === 'osa otvoru');
+    const where = { roomId: bath.id, place: 'wall', wallId: p.wallId, side: p.side };
+    if (axis) c.run('covering.setOrigin', { ...where, at: { x: axis.value, y: 100 } });
+  },
+};
+
+export const TILE_FEEDBACK_SCENES: readonly Sample[] = [TILE_ORIGIN_SCENE, TILE_LEGEND_SCENE];

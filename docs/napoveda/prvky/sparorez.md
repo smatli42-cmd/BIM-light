@@ -23,8 +23,9 @@ jako kresba: posuneš okno a výkres se přepočítá.
 - **Založit:** info box místnosti › Povrchy › **Výkres obkladu** (celá místnost), u vybraného líce stěny
   **Pohled na stěnu**; příkaz `roomElevation.create`. Výchozí měřítko 1:25.
 - **Otevřít:** Obsah › Projekt › Výkresy obkladu; výkres se otevře v okně jako řez (záložka okna).
-- **Počátek spárořezu:** táhni křížek s kroužkem – řezy se přepočítají už během tažení, po puštění je to
-  jeden příkaz `covering.setOrigin` (stejný jako tažení v půdorysu) a jeden krok Zpět. Alt = bez zaokrouhlení.
+- **Počátek spárořezu:** táhni bílý kroužek s křížkem – řezy se přepočítají už během tažení, po puštění je to
+  jeden příkaz `covering.setOrigin` (stejný jako tažení v půdorysu) a jeden krok Zpět. Podrobně níže
+  › Posun počátku spárořezu.
 - **Úzké řezy** (užší než třetina dlaždice, aspoň 50 mm) jsou vyplněné světle červeně; barvu přepíše pravidlo
   grafiky nebo styl.
 - **Podrobnost** v záhlaví okna: hrubá = zóny, otvory a kóty; střední = + spárořez, úzké řezy, počátek;
@@ -35,6 +36,27 @@ jako kresba: posuneš okno a výkres se přepočítá.
   `roomElevation.update` s `wallId` + `side` (null = celá místnost).
 
 Vyzkoušej na ukázce [výkres obkladu](ukazka:vykres-obkladu).
+
+## Posun počátku spárořezu
+
+**Počátek spárořezu** je bod, od kterého se kladou dlaždice (roh první celé dlaždice). Obkladač ho volí tak,
+aby u okna, v koutě nebo na hraně obkladu nevyšly úzké řezy.
+
+- **Ve výkresu obkladu:** počátek každé plochy je bílý kroužek s křížkem (vidět v každé podrobnosti); po
+  najetí myší napíše stavový řádek dole, co s ním jde dělat. Táhni ho, nebo klikni na **Posunout počátek**
+  v liště výkresu a pak jedním klikem na bod stěny – myš se přichytí ke **rohu stěny**, podlaze a stropu,
+  **ose a hranám okna či dveří** (i parapetu a nadpraží), **hraně zóny** a **středu stěny**; vodorovně a svisle
+  zvlášť (např. osa okna × hrana obkladu). Během tažení ukáže čárkovaná vodítka a popisek, ke kterému bodu se
+  počátek chytil a jak daleko je od rohu. **Alt** = bez přichytávání, Esc = konec.
+- **V půdorysu (dlažba):** vyber místnost a táhni křížek počátku, nebo v info boxu › Spárořez › **Posunout
+  počátek** a klikni do půdorysu – chytá se ke stejným bodům jako kreslení (rohy, středy, osy). U stěny
+  stejné tlačítko otevře výkres obkladu a zapne volbu bodu.
+- **Číselně:** info box › Spárořez › posun X / Y (od rohu nebo středu podle volby Zarovnání).
+- Pro AI: dotaz `covering.originPoints` vrátí body k přichycení s popisky, příkaz `covering.setOrigin` bere
+  posun (`offset`) nebo přímo bod (`at`) – stejný výsledek jako klik myší.
+
+Vyzkoušej na ukázce [počátek spárořezu](ukazka:pocatek-sparorezu): v koupelně je počátek stěny s oknem
+v ose okna.
 
 ## Rozpiska úprav pod výkresem
 
@@ -101,7 +123,8 @@ povrchů ji přepíše stejně jako v půdorysu.
 ## Typický postup
 
 1. Místnosti přiřaď obklad a dlažbu (info box místnosti › Povrchy).
-2. Otevři Výkres obkladu a tažením počátku odstraň úzké řezy (nebo v info boxu › Spárořez posun X / Y).
+2. Otevři Výkres obkladu a posunem počátku (tažení nebo Posunout počátek › klik na osu okna či roh)
+   odstraň úzké řezy (nebo v info boxu › Spárořez posun X / Y).
 3. Otevři 3D (Shift+F4) a zkontroluj, jak spáry navazují na okna a dveře; tlačítkem Spáry je vypneš pro
    čistý obraz.
 

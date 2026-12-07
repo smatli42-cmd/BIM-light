@@ -1,5 +1,6 @@
 // Povrchy místností ukázkového domu (prvky stavby 9): přesunuto z house.ts (základ 33).
 import type { Id } from '../ids/index.ts';
+import { originSnaps } from '../room-elevation/origin-snaps.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import type { SampleContext } from './types.ts';
 
@@ -7,7 +8,8 @@ import type { SampleContext } from './types.ts';
  * Povrchy místnosti (prvky stavby 9): koupelna obklad do 1,50 m a dlažba na střed, kuchyně dlažba
  * s počátkem spárořezu posunutým o půl dlaždice (bez úzkých řezů u stěn) a kazetovým podhledem 600 × 600
  * (rastr na střed), pokoje sokl a vinyl;
- * koupelna má výkres obkladu (rozvinutý pohled) a stěna A (sprcha) vlastní zóny – obklad až ke stropu.
+ * koupelna má výkres obkladu (rozvinutý pohled) a stěna A (sprcha) vlastní zóny – obklad až ke stropu,
+ * stěna s oknem počátek spárořezu na ose okna.
  */
 export function coverings(c: SampleContext, roomId: Id, name: string) {
   const wet = name === 'Koupelna';
@@ -34,4 +36,26 @@ export function coverings(c: SampleContext, roomId: Id, name: string) {
   const a = room && elevationPanels(c.model, room, null, 25).find((p) => p.wallId);
   const shower = { roomId, wallId: a?.wallId, side: a?.side, index: 1, typeId: 'cov-tiling-300x600' };
   if (a?.wallId) c.run('covering.setZone', shower);
+  originOnWindowAxis(c, roomId);
+}
+
+/**
+ * Krok B připomínek 2026-12-07: stěna koupelny s oknem má počátek spárořezu na ose okna nad hranou obkladu
+ * (dotaz covering.originPoints → covering.setOrigin s at), jak ho obkladač zarovná podle okna.
+ */
+function originOnWindowAxis(c: SampleContext, roomId: Id) {
+  const room = c.model.rooms[roomId];
+  const p =
+    room &&
+    elevationPanels(c.model, room, null, 25).find((x) => x.wallId && x.openings.some((o) => o.v0 > 500));
+  if (!room || !p?.wallId || !p.side) return;
+  const axis = originSnaps(room, p).u.find((x) => x.label === 'osa otvoru');
+  if (axis)
+    c.run('covering.setOrigin', {
+      roomId,
+      place: 'wall',
+      wallId: p.wallId,
+      side: p.side,
+      at: { x: axis.value, y: 0 },
+    });
 }

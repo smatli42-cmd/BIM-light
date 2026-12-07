@@ -3,7 +3,7 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
-## Připomínky k výkresu obkladu (2026-12-07; scény `?ukazka=rozpiska-obkladu`, …)
+## Připomínky k výkresu obkladu (2026-12-07; scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, …)
 
 - **A – rozpiska úprav se vzorky:** pod výkresem tabulka (`room-elevation/legend.ts`, data `legend-rows.ts`,
   vzorek `legend-swatch.ts`): číslo + čtvereček vzorku (barva z funkce grafiky, zmenšený spárořez typu s vazbou
@@ -12,6 +12,15 @@ v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
   `display.setPaperSizes`, dotaz `roomElevation.list › legend`. Testy `room-elevation/legend.test.ts`, krok AI
   ve `scenario-tile-drawing.test.ts`, ukázka `samples/obklad-pripominky-sample.test.ts`, e2e
   `rozpiska-obkladu.spec.ts`; nápověda `sparorez.md` › Rozpiska.
+- **B – posun počátku spárořezu:** úchyty počátku (bílý kroužek s křížkem) ve výkresu v každé podrobnosti
+  (`ui/room-elevation/origin-overlay.ts`, vstup `origin-input.ts`), nápověda ve stavovém řádku nad úchytem,
+  tlačítko **Posunout počátek** v liště výkresu (jeden klik na bod stěny) a v info boxu › Spárořez (podlaha =
+  nástroj `tileOrigin` v půdorysu, stěna = otevře výkres s volbou bodu). Přichytávání ve výkresu
+  `room-elevation/origin-snaps.ts` (rohy, podlaha / strop, hrany zón, osa a hrany otvorů, parapet, nadpraží,
+  střed), v půdorysu běžné přichytávání aplikace; vodítka a popisek „osa otvoru × hrana zóny · X / Y od rohu“.
+  `covering.setOrigin` nově i s bodem `at`, dotaz `covering.originPoints`. Testy `origin-snaps.test.ts`,
+  `apps/web/src/ui/room-elevation/origin-input.test.ts`, krok AI ve `scenario-tile-drawing.test.ts`, e2e
+  `rozpiska-obkladu.spec.ts`; v `?ukazka=dum` je počátek stěny koupelny s oknem v ose okna.
 
 ## Úpravy povrchů v pohledu na stěnu (2026-12-07; scéna `?ukazka=pohled-steny-edit`, sprcha i v `?ukazka=dum`)
 
@@ -152,6 +161,14 @@ Připomínky k výkresu obkladu (2026-12-07):
 29. Rozpiska se kreslí jen s viditelnou vrstvou úprav povrchů (bez výplní na stěnách by vzorky nic neříkaly).
 30. Velikosti na papíře jsou nově nastavitelné příkazem `display.setPaperSizes` (všechny klíče); okno nastavení
     velikostí v rozhraní zatím není (stejně jako u ostatních velikostí na papíře).
+31. Příčina „nenašel jsem, jak pohnout spárořezem“: křížek byl jen ve střední a jemné podrobnosti, 4 mm, na
+    obrysu stěny a bez nápovědy. Úchyt je teď vždy (i v hrubé), bílý kroužek, nápověda ve stavovém řádku.
+32. Přichytávání počátku ve výkresu po osách zvlášť (vodorovně a svisle, jako Revit Align k referencím);
+    při shodě dvou bodů má přednost roh / hrana zóny / otvor, střed stěny je poslední. Tolerance 10 px.
+33. **Posunout počátek** = jeden klik a konec (jako Revit Move s jedním cílem); Esc zruší. V půdorysu se
+    používá běžné přichytávání aplikace (rohy, středy, osy, průsečíky), ne vlastní seznam.
+34. `covering.setOrigin` přijme buď `offset`, nebo bod `at` (rovina plochy, mm) – posun se dopočítá z vazby
+    a zarovnání typu; u spár přes roh se zapíše do řídicí stěny pásu.
 
 Úpravy v pohledu (2026-12-07):
 
