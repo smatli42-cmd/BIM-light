@@ -1,7 +1,24 @@
-# Stav – povrchy místností: typy úprav, vazba a natočení, ostění, kazetový podhled; výkres obkladu
+# Stav – povrchy místností: typy úprav, vazba a natočení, ostění, kazetový podhled; výkres obkladu; úpravy v pohledu
 
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
+
+## Úpravy povrchů v pohledu na stěnu (2026-12-07; scéna `?ukazka=pohled-steny-edit`, sprcha i v `?ukazka=dum`)
+
+- Návrh a průzkum praxe: `docs/navrh-pohled-steny-edit.md` (schválen uživatelem 2026-12-07, výchozí rozsah
+  „Celá místnost“).
+- Jádro: `covering/zone-edit.ts` (změna / rozdělení / sloučení zóny, `zoneTarget` = čí zóny se mění),
+  příkazy `covering.setZone`, `covering.splitZone`, `covering.removeZone`, `covering.clearOverrides`
+  (`commands/covering/zone.ts`); `room-elevation/zones.ts` (pásy zón ve výkresu, zásah hranice / plochy),
+  `room-elevation/zone-snaps.ts` (výšky k přichycení: celé řady, parapet, nadpraží, výšky jiných stěn);
+  dotaz `covering.faceZones`; `roomElevation.list` má u panelu `x0` (levý okraj ve výkresu).
+- Aplikace: okno výkresu – klik do pásu = výběr zóny (obrys, info box › Povrchy › Zóna: typ, horní hrana,
+  Rozdělit, Sloučit s horní), tažení hranice s náhledem, vodítkem a popiskem přichycení (Alt volně), lišta
+  dole: Úpravy Místnost / Stěna (pamatuje se), Přichytit, paleta typů (klik = štětec, Esc konec; tažení na
+  pás); Ctrl obrátí rozsah jedné akce; hvězdička u stěny s vlastními zónami; „Sjednotit“ v info boxu.
+- Testy `covering/zone-edit.test.ts`, `commands/covering/zone.test.ts`, `room-elevation/zones.test.ts`,
+  AI `ai/scenario-elevation-zones.test.ts`, web `ui/room-elevation/zone-input.test.ts`, ukázka
+  `samples/vykres-obkladu-sample.test.ts`, e2e `vykres-obkladu-edit.spec.ts`; nápověda `napoveda/prvky/sparorez.md`.
 
 ## Typy úprav povrchů – okno typů (2026-12-07; scéna `?ukazka=povrchy-typy`)
 
@@ -115,6 +132,21 @@ Typy úprav (2026-12-07):
 19. Kazetový podhled leží ve výšce stropní plochy místnosti (výška místnosti), závěs pod deskou se zatím
     nemodeluje; v ukázkovém domě má kazetový podhled kuchyně (jinde se v rodinném domě nepoužívá).
 
+Úpravy v pohledu (2026-12-07):
+
+20. Výchozí rozsah úprav ve výkresu = celá místnost (rozhodnutí uživatele 2026-12-07); stěna, která už vlastní
+    zóny má, se upravuje vždy ve svých (co vidím, to měním) – Revit Paint mění jen kliknutou plochu.
+21. Sloučení zóny: horní zóna převezme rozsah odebrané (poslední se slučuje se spodní).
+22. Rozdělit v info boxu dělí v polovině pásu (zaokrouhleno na 10 mm, u zóny ke stropu 1 000 mm nad spodkem);
+    hranice se pak dotáhne ve výkresu (přichycení), ne zadáním výšky předem.
+23. Přichycení výšky: horní hrana celé řady zóny pod hranicí (od rohu z rozvržení, na střed / na osu jen
+    výšky, kde řady po přepočtu znovu sednou; natočený obklad bez řad), parapet, nadpraží, výšky zón jiných
+    stěn; dosah 8 px, jinak po 1 mm; Alt nebo „Přichytit“ vypne.
+24. Paleta typů je v liště okna (dole), ne v Obsahu; ukazuje typy pro stěny + „bez úpravy“; štětec i přetažení
+    platí i na podlahu a strop ve druhé řadě (`covering.assign`).
+25. Klik na hranici bez tahu vybere zónu pod hranicí (v malém přiblížení je hranice široká jako pás).
+26. Svislé dělení zóny (obklad jen v části délky líce, kout sprchy) zatím není – zóny jsou výškové přes celý líc.
+
 Výkres obkladu:
 
 1. Stěny každá zvlášť vedle sebe (praxe), ne spojitý rozvinutý pás; mezera 32 mm na papíře.
@@ -143,5 +175,6 @@ Výkres obkladu:
 - Ostění v pohledu jako proužky kolem okna (rozvinuté boky a nadpraží), zarovnání na osu zařizovacího
   předmětu.
 - Výkres obkladu na listu (etapa 7), tisk / PDF; uložené kóty a popisky v pohledu (anotace pohledu).
-- Výběr a karta prvku v okně výkresu (dnes jen tažení počátku a posun / zoom).
+- Karta prvku v okně výkresu (výběr zóny hotový 2026-12-07); svislé dělení zóny (obklad jen v části délky
+  líce, např. kout sprchy) – zóna s rozsahem u0–u1.
 - Fronta nálezů: R1207-4 (výkon tažení počátku).

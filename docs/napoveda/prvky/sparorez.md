@@ -36,6 +36,31 @@ jako kresba: posuneš okno a výkres se přepočítá.
 
 Vyzkoušej na ukázce [výkres obkladu](ukazka:vykres-obkladu).
 
+## Úpravy povrchů přímo ve výkresu
+
+Ve výkresu obkladu jde povrchy stěn rovnou měnit – obklad nebo malba se na jednotlivých stěnách často liší
+(sprcha do stropu, za umyvadlem do 1,5 m, jinde malba). **Zóna** je vodorovný pás jedné úpravy (sokl, obklad,
+malba) od podlahy do své horní hrany.
+
+- **Rozsah:** úpravy výchozí mění **celou místnost** (všechny stěny bez vlastních zón). Jen jednu stěnu
+  změníš s **Ctrl** nebo přepínačem **Stěna** v liště dole; stěna pak dostane vlastní zóny (v okně hvězdička
+  u označení). Stěna, která vlastní zóny už má, se upravuje vždy ve svých.
+- **Výška obkladu:** táhni vodorovnou hranici zóny. Přichytí se k horní hraně celé řady dlaždic, k parapetu,
+  nadpraží a k výškám jiných stěn (popisek u kurzoru); Alt = volně po 1 mm, přichycení vypne i „Přichytit“
+  v liště. Po puštění je to jeden příkaz `covering.setZone` a jeden krok Zpět.
+- **Výběr:** klik do pásu vybere zónu – info box místnosti › Povrchy › Zóna: typ, horní hrana, **Rozdělit**
+  (v polovině, hranici pak dotáhni) a **Sloučit s horní** (`covering.splitZone`, `covering.removeZone`).
+- **Štětec a přetažení:** v liště dole klikni na typ úpravy a klikej do pásů (Esc štětec vypne), nebo typ
+  přetáhni na pás. Funguje i na dlažbu a strop ve druhé řadě.
+- **Sjednotit:** info box › Povrchy › „N stěny mají vlastní zóny – Sjednotit“ vrátí všechny stěny k zónám
+  místnosti (`covering.clearOverrides`).
+- **Pro AI:** `covering.faceZones` ukáže zóny stěny a doporučené výšky hranic (celé řady, nadpraží,
+  parapety, výšky jiných stěn); úpravy stejnými příkazy jako myš.
+
+Typický postup: nastav obklad celé místnosti tažením hranice na celou řadu, pak s Ctrl obarvi stěnu se sprchou
+obkladem až ke stropu a nakonec zkontroluj úzké řezy. Vyzkoušej na ukázce
+[povrchy v pohledu na stěnu](ukazka:pohled-steny-edit).
+
 ## Ostění a spáry přes roh
 
 - **Ostění** okna, dveří a niky má stejný obklad jako zóna stěny a jeho spárořez **navazuje na stěnu**:

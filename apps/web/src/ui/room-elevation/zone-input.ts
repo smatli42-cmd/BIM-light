@@ -92,10 +92,12 @@ export class ZoneInput {
     return { roomId: z.roomId, ...where, index: z.index, top: this.v };
   }
 
+  /** Puštění: po tahu jeden příkaz covering.setZone; bez tahu je to klik (výběr / štětec) na zónu pod hranicí. */
   up() {
     const d = this.drag;
     if (d && this.moved && Math.abs(this.v - d.bound.top) > 0.5)
       this.s.run('covering.setZone', this.params(d));
+    else if (d && !this.moved) this.click(d.start, d.ctrl);
     this.drag = null;
     this.moved = false;
     this.last = null;
