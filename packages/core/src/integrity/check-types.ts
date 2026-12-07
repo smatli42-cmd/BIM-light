@@ -43,6 +43,9 @@ function checkStairAndRailingTypes(r: Report): void {
     r.ref(o, 'materialId', 'materials', t.materialId);
     r.ref(o, 'treads.materialId', 'materials', t.treads.materialId);
     r.ref(o, 'stringers.materialId', 'materials', t.stringers.materialId);
+    t.assembly?.parts.forEach((p, i) =>
+      r.ref(o, `assembly.parts[${i}].materialId`, 'materials', p.materialId),
+    );
   });
   each(r, 'railingTypes', (t, o) => {
     r.ref(o, 'topRail.materialId', 'materials', t.topRail.materialId);

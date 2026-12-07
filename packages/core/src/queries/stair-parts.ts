@@ -39,7 +39,8 @@ function stringerLength(g: StairGeometry, p: StairPart): number {
 function partInfo(g: StairGeometry, p: StairPart, solids: readonly StairSolid[]) {
   const own = solids.filter((s) => s.partId === p.id);
   const runs = (word: string) =>
-    new Set(own.filter((s) => s.key.includes(`:${word}:`)).map((s) => s.key)).size;
+    new Set(own.filter((s) => s.key.startsWith('run:') && s.key.includes(`:${word}:`)).map((s) => s.key))
+      .size;
   const extra =
     p.kind === 'stringer'
       ? { lines: stringerLats(p, g.layout.runs[0]?.width ?? 0).length, length: r1(stringerLength(g, p)) }

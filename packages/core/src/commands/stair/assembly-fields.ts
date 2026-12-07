@@ -109,6 +109,20 @@ function mergeEnd(cur: StairEnd, v: unknown): StairEnd {
   return { ...cur, ...(v as Partial<StairEnd>) };
 }
 
+const meets = (a: StairPart, b: StairPart) =>
+  (a.landings && b.landings) || !a.flights || !b.flights || a.flights.some((x) => b.flights?.includes(x));
+
+/** Těleso, stupnice a podstupnice: dva díly téhož druhu se nesmí krýt (rameno ani podesta) – klíče těles a IFC. */
+function checkOverlap(parts: readonly StairPart[], p: StairPart): void {
+  if (p.kind === 'stringer') return;
+  const other = parts.find((q) => q.id !== p.id && q.kind === p.kind && meets(p, q));
+  if (other)
+    fail(
+      'invalid-params',
+      `Díl ${p.id} se kryje s dílem ${other.id} (${p.kind}) – zadejte jiná ramena flights, nebo landings: false`,
+    );
+}
+
 /** Použije záplatu na seznam dílů (přidá / odebere / změní); chyba = srozumitelná hláška. */
 export function applyPartPatch(m: Model, parts: readonly StairPart[], patch: PartPatch): StairPart[] {
   const { part: id, kind, delete: del, ...fields } = patch;
@@ -135,6 +149,7 @@ export function applyPartPatch(m: Model, parts: readonly StairPart[], patch: Par
   const mat = next['materialId'] as Id | null;
   if (mat && !m.materials[mat]) fail('not-found', `Materiál ${mat} neexistuje`);
   const out = next as unknown as StairPart;
+  checkOverlap(parts, out);
   return cur ? parts.map((p) => (p.id === id ? out : p)) : [...parts, out];
 }
 

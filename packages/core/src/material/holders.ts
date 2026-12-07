@@ -42,7 +42,12 @@ const HOLDERS: Holders = {
   },
   beamTypes: one,
   coveringTypes: one,
-  stairTypes: (t, f) => keep(one(t, f), { treads: one(t.treads, f), stringers: one(t.stringers, f) }),
+  stairTypes: (t, f) => {
+    const base = keep(one(t, f), { treads: one(t.treads, f), stringers: one(t.stringers, f) });
+    const a = t.assembly;
+    const parts = a?.parts.map((p) => one(p, f)) ?? [];
+    return a && parts.some((p, i) => p !== a.parts[i]) ? { ...base, assembly: { ...a, parts } } : base;
+  },
   railingTypes: (t, f) =>
     keep(t, { topRail: one(t.topRail, f), posts: one(t.posts, f), infill: one(t.infill, f) }),
 };

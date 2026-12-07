@@ -74,7 +74,16 @@ const FIELDS = {
 export const stairTypeOf = (m: Model, id: Id): StairType =>
   m.stairTypes?.[id] ?? fail('not-found', `Typ schodiště ${id} neexistuje`);
 
+/** Pole konstrukce, která u typu se skladbou odvozuje skladba (Rozhodl Code 95) – mění se jen díly. */
+const ASSEMBLY_OWNED = ['structure', 'slabThickness', 'treads', 'stringers', 'landing'] as const;
+
 function apply(m: Model, t: StairType, p: TypeFields): StairType {
+  const owned = ASSEMBLY_OWNED.filter((k) => p[k] !== undefined);
+  if (t.assembly?.parts.length && owned.length)
+    fail(
+      'invalid-params',
+      `Typ má skladbu – ${owned.join(', ')} se mění u dílů (stairType.setPart / setAssembly)`,
+    );
   const { plan, name, mark, treads: _t, stringers: _s, landing: _l, ...rest } = p;
   const defined = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined));
   const out: StairType = applyParts(m, { ...t, ...defined, plan: { ...t.plan, ...plan } }, p);

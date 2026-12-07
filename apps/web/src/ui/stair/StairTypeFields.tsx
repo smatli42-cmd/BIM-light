@@ -172,12 +172,14 @@ export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefin
           value={t.treadMin}
           on={(v) => up({ treadMin: v })}
         />
-        <Num
-          label="Tloušťka desky ramene"
-          testid="stair-slab"
-          value={t.slabThickness}
-          on={(v) => up({ slabThickness: v })}
-        />
+        {!t.assembly && (
+          <Num
+            label="Tloušťka desky ramene"
+            testid="stair-slab"
+            value={t.slabThickness}
+            on={(v) => up({ slabThickness: v })}
+          />
+        )}
         <Pick
           label="Materiál"
           testid="stair-material"
