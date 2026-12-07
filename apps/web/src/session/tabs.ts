@@ -10,14 +10,17 @@ export type ViewTab =
   | { readonly kind: 'plan'; readonly id: Id }
   | { readonly kind: 'section'; readonly id: Id }
   | { readonly kind: 'schedule'; readonly id: Id }
+  | { readonly kind: 'roomElevation'; readonly id: Id }
   | { readonly kind: '3d'; readonly id: Id };
 
 export const tabKey = (t: ViewTab): string => `${t.kind}:${t.id}`;
 export const sameTab = (a: ViewTab, b: ViewTab): boolean => tabKey(a) === tabKey(b);
 
-/** Co okno právě ukazuje (výkaz > řez > půdorys). */
+/** Co okno právě ukazuje (výkaz > rozvinutý pohled > řez > půdorys). */
 export function currentTab(s: Session, w: WindowState): ViewTab {
   if (w.scheduleId && s.model.schedules[w.scheduleId]) return { kind: 'schedule', id: w.scheduleId };
+  const re = w.roomElevationId;
+  if (re && s.model.roomElevations[re]) return { kind: 'roomElevation', id: re };
   if (w.sectionId && s.model.sections[w.sectionId]) return { kind: 'section', id: w.sectionId };
   return { kind: 'plan', id: w.viewId };
 }
@@ -27,6 +30,7 @@ export function tabExists(s: Session, t: ViewTab): boolean {
   if (t.kind === 'plan') return !!s.model.views[t.id];
   if (t.kind === 'section') return !!s.model.sections[t.id];
   if (t.kind === 'schedule') return !!s.model.schedules[t.id];
+  if (t.kind === 'roomElevation') return !!s.model.roomElevations[t.id];
   return !!s.model.views3d[t.id];
 }
 
@@ -55,6 +59,7 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
   const w = s.windows[i];
   if (!w || !tabExists(s, t)) return;
   w.tabs = windowTabs(s, i);
+  if (t.kind !== 'schedule') w.roomElevationId = t.kind === 'roomElevation' ? t.id : null;
   if (t.kind === 'plan') {
     w.sectionId = null;
     w.scheduleId = null;
@@ -63,7 +68,8 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
   } else if (t.kind === 'section') {
     w.sectionId = t.id;
     w.scheduleId = null;
-  } else w.scheduleId = t.id;
+  } else if (t.kind === 'roomElevation') w.scheduleId = null;
+  else w.scheduleId = t.id;
   w.tabs = withTab(w.tabs, t);
   s.changed();
 }

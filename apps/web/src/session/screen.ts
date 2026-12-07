@@ -18,6 +18,8 @@ export interface WindowState {
   readonly viewport: Viewport;
   /** Okno ukazuje řez / pohled (fasádu) místo půdorysu; null / chybí = půdorys `viewId`. */
   sectionId?: Id | null;
+  /** Okno ukazuje rozvinutý pohled místnosti (výkres obkladu); přednost před řezem. */
+  roomElevationId?: Id | null;
   /** Okno ukazuje výkaz / výpis (tabulku) místo půdorysu; přednost před řezem. */
   scheduleId?: Id | null;
   /** Záložky pohledů okna (session/tabs.ts); chybí = jen to, co okno ukazuje. */
