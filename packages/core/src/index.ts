@@ -30,6 +30,7 @@ export * from './room/index.ts';
 export * from './covering/index.ts';
 export * from './room-elevation/index.ts';
 export * from './view-3d/types.ts';
+export * from './view-3d/cut-section.ts';
 export * from './section/index.ts';
 export * from './level-dim/index.ts';
 export * from './section-dim/index.ts';

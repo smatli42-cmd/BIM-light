@@ -4,6 +4,7 @@ import { showsTileJoints3d } from '../covering/draw-joints.ts';
 import { sunOf } from '../sun/position.ts';
 import { layerState } from '../view/effective.ts';
 import { defineQuery } from './types.ts';
+import { view3dCutSectionId } from '../view-3d/cut-section.ts';
 
 export const view3dList = defineQuery<Record<string, never>, unknown>({
   name: 'view3d.list',
@@ -11,7 +12,8 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
   description:
     '3D pohledy projektu: id, název, styl (id a název), filtr rekonstrukce, zobrazená podlaží (null = ' +
     'všechna), ořezový kvádr (mm, null = vypnutý), projekce, režim zobrazení, slunce (s vypočtenou ' +
-    'polohou sunAzimuth / sunAltitude), rovina řezu, mřížka, spárořez (tileJoints: zobrazený, ' +
+    'polohou sunAzimuth / sunAltitude), rovina řezu (cutSectionId = řez projektu, jehož rovinou je oříznutý, ' +
+    'null = ruční / bez řezu), mřížka, spárořez (tileJoints: zobrazený, ' +
     'tileJointsSet: volba pohledu, null = podle stylu), stav vrstev (layers: viditelná / zamčená) ' +
     'a dočasné skrytí / izolace (temporary, null = vše).',
   group: 'Zobrazení',
@@ -32,6 +34,7 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
       sunAzimuth: Math.round(sunOf(m, v.sun).azimuth * 10) / 10,
       sunAltitude: Math.round(sunOf(m, v.sun).altitude * 10) / 10,
       cutPlane: v.cutPlane,
+      cutSectionId: view3dCutSectionId(m, v),
       grid: v.grid,
       tileJoints: showsTileJoints3d(m, v),
       tileJointsSet: v.tileJoints ?? null,

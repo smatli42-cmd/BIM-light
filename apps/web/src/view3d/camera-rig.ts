@@ -132,6 +132,19 @@ export class CameraRig {
     this.controls.update();
   }
 
+  /**
+   * Natočí kameru vodorovně do směru `dir` (cíl a vzdálenost zůstanou) – pohled kolmo na rovinu řezu
+   * (Revit „Orient to View“).
+   */
+  lookAlong(dir: Vector3) {
+    const d = dir.clone().setZ(0);
+    if (d.lengthSq() < 1e-9) return;
+    const c = this.camera;
+    const dist = c.position.distanceTo(this.controls.target);
+    c.position.copy(this.controls.target).addScaledVector(d.normalize(), -dist);
+    this.controls.update();
+  }
+
   /** Vodorovný směr pohledu (jednotkový, z = 0). */
   horizontalDir(): Vector3 {
     const d = this.controls.target.clone().sub(this.camera.position).setZ(0);

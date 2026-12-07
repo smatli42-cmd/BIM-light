@@ -134,7 +134,8 @@ export function partZone(f: SectionFrame, part: SectionPart, from = 0): Vec2[] {
 export function sectionCutPlane3d(s: Section): CutPlane3d {
   const f = sectionFrame(s);
   const p = s.points[0] as Vec2;
-  return { origin: { x: p.x, y: p.y, z: 0 }, normal: { x: f.look.x, y: f.look.y, z: 0 } };
+  // + 0 = bez záporné nuly v datech (-0 z leftNormal).
+  return { origin: { x: p.x, y: p.y, z: 0 }, normal: { x: f.look.x + 0, y: f.look.y + 0, z: 0 } };
 }
 
 /** Souřadnice řezu s hloubkou podle stylu řezu (nebo vlastní). */

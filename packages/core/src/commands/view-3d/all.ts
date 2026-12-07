@@ -15,6 +15,7 @@ import {
   view3dSetSectionBox,
   view3dSetStoreys,
 } from './view-3d.ts';
+import { view3dCutBySection } from './cut-section.ts';
 
 export const VIEW3D_COMMANDS = [
   view3dCreate,
@@ -29,6 +30,7 @@ export const VIEW3D_COMMANDS = [
   view3dSetRenderMode,
   view3dSetSun,
   view3dSetCutPlane,
+  view3dCutBySection,
   view3dSetGrid,
   view3dSetTileJoints,
 ] as const;
