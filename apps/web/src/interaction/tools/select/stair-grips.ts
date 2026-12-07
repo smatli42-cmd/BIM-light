@@ -33,17 +33,18 @@ export function stairGripCommand(
   id: Id,
   index: number,
   point: Vec2,
-): [string, Record<string, unknown>] {
+): [string, Record<string, unknown>] | null {
   const st = m.stairs[id];
+  if (!st) return null;
   const pts = linePoints(st);
   const zones = zoneGrips(st);
   if (index < pts.length)
     return ['stair.update', { stairId: id, points: pts.map((q, i) => (i === index ? point : q)) }];
   const g = zones[index - pts.length];
-  if (st && g) {
+  if (g) {
     const r = dragFootprintGrip(st.footprint, g, point);
-    // Tažení, které nejde (text), nechá stopu beze změny.
-    return ['stair.setFootprint', { stairId: id, zones: typeof r === 'string' ? st.footprint : r }];
+    // Tažení, které nejde (text), nic neprovede – žádný prázdný krok Zpět (fronta R1207-2).
+    return typeof r === 'string' ? null : ['stair.setFootprint', { stairId: id, zones: r }];
   }
   return ['stair.updateSupport', { stairId: id, index: index - pts.length - zones.length, point }];
 }

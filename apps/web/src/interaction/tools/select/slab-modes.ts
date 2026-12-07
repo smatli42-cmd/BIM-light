@@ -83,8 +83,9 @@ const OPS = {
       return preview ? s.editor.preview('selection.move', p) : (s.run('selection.move', p), null);
     },
     vertex: (s: Session, id: Id, index: number, point: Vec2, preview: boolean) => {
-      const [name, p] = stairGripCommand(s.model, id, index, point);
-      return preview ? s.editor.preview(name, p) : (s.run(name, p), null);
+      const c = stairGripCommand(s.model, id, index, point);
+      if (!c) return null;
+      return preview ? s.editor.preview(c[0], c[1]) : (s.run(c[0], c[1]), null);
     },
     outline: stairGripPoints,
   },

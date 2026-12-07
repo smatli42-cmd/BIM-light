@@ -25,6 +25,9 @@ function resize(stairId: Id, f: SkeletonFlight, r: StairRules): StairFix | null 
   const b = idealGoing(f.rise, r);
   const by = f.treads * b - f.length;
   if (Math.abs(by) < 0.5) return null;
+  // b ořezané mezí treadMin a krok 2h + b pořád nad mezí: délka ramene nález nevyřeší, když b už mez splňuje
+  // (pomůže „o výšku více“; fronta K1a-3).
+  if (2 * f.rise + b > r.stepMax + 0.5 && f.going >= r.treadMin - 0.5) return null;
   return {
     command: 'stair.setFootprint',
     args: { stairId, zone: f.zone + 1, length: f.treads * b, keep: f.index === 0 ? 'end' : 'start' },

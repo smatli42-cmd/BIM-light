@@ -173,12 +173,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1204-11 | nízký | C | Zabíhavé rameno se počítá při každém `stairGeometry` (pásmo vyrovnání zkouší rozšíření s průsečíky) bez mezipaměti – výběr a pohyb myši volají opakovaně; neměřeno (`stair/winders.ts`, `stair/geometry.ts`). *(kontrola S4a)* |
 | 24-2 | nízký | A | Klíč otvoru ve stropě obsahuje pořadí mnohoúhelníku – po spojení otvorů se klíče posunou (`stair/opening.ts`). *(podezření)* |
 | 25-2 | nízký | A | Změna podlaží zábradlí přepíše jen `storeyId`, úseky dál odkazují na schodiště a desky původního podlaží (`commands/railing/edit.ts`). *(podezření)* |
-| K1a-1 | nízký | A | Zbytek po K1b: zábradlí na schodišti se **zabíhavou zónou** (stopa po zónách) jde dál z osy ramen posunuté o `s.width / 2` (`railing/stair-side.ts` › `stairSide` → `winderSidePath`); přímá ramena a podesty už po okrajích kostry (`railing/stair-side-edges.ts`). Patří do K1c. |
-| K1a-2 | nízký | A | Zbytek po K1b: horní hrana **boční schodnice** (`sideStringerTop`) a díly **zabíhavých ramen** (`stair/solids-winders.ts`, `winderPosts`) počítají sklon z průměru ramene; nášlapy, podstupnice, schodnice pod stupni, sloupky a čáry schodnic už berou výšku a polohu stupně z kostry (`stair/run-steps.ts`). |
-| K1a-3 | nízký | B | Oprava délky ramene míří na b ořezané mezí `treadMin` – když 2h + `treadMin` přesáhne `stepMax`, nález 2h + b nezmizí (`stair/fixes.ts` › `idealGoing`); `division.walkline` a připíchnutá hrana se u zabíhavého ramene nepoužijí (`stair/skeleton-flight.ts` › `buildFlight`). *(kontrola K1a)* |
-| R1207-1 | nízký | C | Nástroj Schodiště (kreslení čárou): `update`, `pending` a `tracker` volají při každém pohybu myši `newStairSteps` (preview `stair.createPreset` + `stairGeometry` bez mezipaměti) – kostra 3–4× na pohyb; spočítat jednou za pohyb (`apps/web/src/interaction/tools/stair-draw.ts`). *(kontrola K1b)* |
-| R1207-2 | nízký | D | Tažení úchopu hranice, které jádro odmítne (`dragFootprintGrip` vrátí text), pošle `stair.setFootprint` s nezměněnou stopou – prázdný krok Zpět; tažení má nic neprovést (`select/stair-grips.ts` › `stairGripCommand`). *(kontrola K1b)* |
-| R1207-3 | nízký | D | Ukázkový projekt (`samples/house*.ts`) má schodiště ze stopy z čáry – úchopy hranic, značka po ramenech a zábradlí po okrajích se v něm neukážou; doplnit schodiště po zónách. *(kontrola K1b)* |
+| K1a-2 | nízký | A | Zbytek po K1c: horní hrana **boční schodnice přímého ramene** (`sideStringerTop`) počítá sklon z průměru ramene; ostatní díly (i zabíhavé zóny – nášlapy, podstupnice, sloupky, schodnice, podhled) berou výšku a polohu stupně z kostry. |
+| K1a-3 | nízký | B | Zbytek po K1c: připíchnutá hrana stupně (`steps`) se u zabíhavé zóny nepoužije (`stair/skeleton-flight.ts` › `buildFlight`); `division.walkline` a oprava délky ramene při 2h + `treadMin` > `stepMax` už hotové. *(kontrola K1a)* |
 
 ## Místnosti a povrchy
 

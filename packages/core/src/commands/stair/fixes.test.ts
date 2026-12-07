@@ -4,7 +4,9 @@
 import { describe, expect, it } from 'vitest';
 import { must, start } from '../../ai/scenario-helpers.ts';
 import { z1Params } from '../../samples/stair-z1.ts';
-import { overFixes } from '../../stair/fixes.ts';
+import { goingFixes, overFixes } from '../../stair/fixes.ts';
+import type { StairSkeleton } from '../../stair/skeleton-types.ts';
+import type { StairRules } from '../../stair/types.ts';
 import type { SkeletonFlight } from '../../stair/skeleton-types.ts';
 
 const N = 'navrh-schodiste-2';
@@ -111,5 +113,30 @@ describe('pravidla-interakce / přesun a kopie: výjimky stupňů jdou se schodi
         .map((p) => p.y)
         .sort((a, b) => a - b),
     ).toEqual([-1000, 0]);
+  });
+});
+
+describe(`${N} / K1a-3: oprava délky ramene, která krok 2h + b nevyřeší, se nenabízí`, () => {
+  const rules = { treadMin: 260, stepMin: 600, stepTarget: 630, stepMax: 650 } as StairRules;
+  const flight = (going: number) =>
+    ({
+      index: 0,
+      zone: 0,
+      treads: 8,
+      rise: 200,
+      going,
+      length: 8 * going,
+      winders: false,
+      pinned: false,
+    }) as unknown as SkeletonFlight;
+  const sk = (f: SkeletonFlight) => ({ flights: [f], risers: 9, height: 1800 }) as unknown as StairSkeleton;
+  it(`${N} / K1a-3: h = 200, b = 270 (2h + b = 670) – „zkrátit“ na 260 by krok nevyřešil, nabídne o výšku více`, () => {
+    const fx = goingFixes('s', sk(flight(270)), rules, true).map((f) => f.effect);
+    expect(fx.some((e) => /zkrátit|prodloužit/.test(e))).toBe(false);
+    expect(fx.some((e) => /o výšku více/.test(e))).toBe(true);
+  });
+  it(`${N} / K1a-3: b pod mezí (240) – prodloužení na treadMin se nabídne dál (vyřeší nález b)`, () => {
+    const fx = goingFixes('s', sk(flight(240)), rules, true).map((f) => f.effect);
+    expect(fx.some((e) => /prodloužit/.test(e))).toBe(true);
   });
 });

@@ -31,13 +31,21 @@ export interface ToolSteps {
   readonly tread: number;
 }
 
-/** Stupně nového schodiště podle typu a výšky podlaží (zkušební rovné schodiště; editor ho drží v mezipaměti). */
+/** Mezipaměť stupňů pro týž model a stejné volby nástroje (fronta R1207-1: dřív kostra 3–4× na pohyb myši). */
+const stepsCache = new WeakMap<Model, { key: string; v: ToolSteps | null }>();
+
+/** Stupně nového schodiště podle typu a výšky podlaží (zkušební rovné schodiště, jednou pro model a volby). */
 export function newStairSteps(s: Session): ToolSteps | null {
-  const p = stairPresetParams(s, { x: 0, y: 0 }, 0);
-  const m = s.editor.preview('stair.createPreset', { ...p, shape: 'straight' });
+  const p = { ...stairPresetParams(s, { x: 0, y: 0 }, 0), shape: 'straight' };
+  const key = JSON.stringify(p);
+  const c = stepsCache.get(s.model);
+  if (c && c.key === key) return c.v;
+  const m = s.editor.preview('stair.createPreset', p);
   const st = m && allStairs(m).find((x) => !s.model.stairs[x.id]);
   const g = m && st ? stairGeometry(m, st) : null;
-  return g && typeof g !== 'string' ? g.steps : null;
+  const v = g && typeof g !== 'string' ? g.steps : null;
+  stepsCache.set(s.model, { key, v });
+  return v;
 }
 
 const treadsOf = (f: DrawnFlight, b: number) =>

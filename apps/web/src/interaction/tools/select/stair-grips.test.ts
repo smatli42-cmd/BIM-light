@@ -31,7 +31,7 @@ describe('navrh-schodiste-2 / 2.3: úchopy schodiště se stopou po zónách', (
       stairs: { s: { ...model.stairs['s'], footprintFrom: 'zones', footprint: [] } },
     } as unknown as Model;
     expect(stairGripPoints(zones, 's')).toEqual([{ x: 3000, y: -500 }]);
-    expect(stairGripCommand(zones, 's', 0, { x: 1, y: 2 })[0]).toBe('stair.updateSupport');
+    expect(stairGripCommand(zones, 's', 0, { x: 1, y: 2 })?.[0]).toBe('stair.updateSupport');
     expect(stairGripPoints(model, 's')).toHaveLength(4);
   });
 });
@@ -70,10 +70,14 @@ describe('navrh-schodiste-2 / 2.3: úchopy hranic zón (K1b, U6 bod 4)', () => {
   });
 
   it('navrh-schodiste-2 / E3: tažení konce ramene = stair.setFootprint s celou stopou, začátek stojí', () => {
-    const [name, p] = stairGripCommand(m, 's', 1, { x: 2400, y: 700 });
+    const [name, p] = stairGripCommand(m, 's', 1, { x: 2400, y: 700 }) ?? ['', {}];
     expect(name).toBe('stair.setFootprint');
     const z = (p['zones'] as { left: { x: number }[] }[])[0];
     expect(z?.left.map((q) => q.x)).toEqual([0, 2400]);
     expect(stairGripFrom(m, 's', 1)).toEqual({ x: 2000, y: 500 });
+  });
+
+  it('fronta R1207-2: tažení, které nejde provést, nic nepošle (žádný prázdný krok Zpět)', () => {
+    expect(stairGripCommand(m, 'neni', 1, { x: 2400, y: 700 })).toBeNull();
   });
 });

@@ -14,6 +14,8 @@ export function houseStair(c: SampleContext, groundId: Id, upperId: Id) {
     direction: 180,
     turn: 'right',
     width: 900,
+    // Stopa ze zón jako z nástroje (K1b, fronta R1207-3): úchopy hranic, značka po ramenech, zábradlí po okrajích.
+    footprintFrom: 'zones',
     // Zábradlí po nakreslení na vnitřní straně (u zrcadla), výška podle ČSN 74 3305 (S3).
     railings: 'right',
   });
