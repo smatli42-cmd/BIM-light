@@ -2,8 +2,7 @@
 import { dimensionCreate } from './dimension/create.ts';
 import { STAIR_COMMANDS } from './stair/all.ts';
 import { RAILING_COMMANDS } from './railing/all.ts';
-import { STYLE_PART_COMMANDS } from './view/parts.ts';
-import { styleSetDimensionSettings, styleSetDrawingFont } from './view/dimension-settings.ts';
+import { VIEW_COMMANDS } from './view/all.ts';
 import {
   dimensionDelete,
   dimensionSetAlignGroup,
@@ -19,26 +18,8 @@ import { dimensionOpenings } from './dimension/openings.ts';
 import { dimensionCreateSet, dimensionFlipSide, dimensionPlace } from './dimension/place.ts';
 import { CORE_QUERIES } from '../queries/all.ts';
 import { CommandRegistry } from './registry.ts';
-import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScale } from './view/display.ts';
-import { displaySetPaperSizes } from './view/paper-sizes.ts';
-import { styleSetWallDrawing } from './view/wall-drawing.ts';
-import { viewSetPhaseFilter } from './view/phase.ts';
 import { TEMPORARY_COMMANDS } from './view/temporary.ts';
 import { HIDDEN_COMMANDS } from './view/hidden.ts';
-import { elementSetGraphicOverride } from './view/overrides.ts';
-import { viewDelete, viewLoadSettings, viewRename, viewSave } from './view/saved.ts';
-import {
-  viewCreate,
-  viewResetToStyle,
-  viewSetLayerCombination,
-  viewSetLayerStates,
-  viewSetActiveAnnotationLayer,
-  viewSetDetail,
-  viewSetLayerState,
-  viewSetOverrideCombination,
-  viewSetScale,
-  viewSetStyle,
-} from './view/view.ts';
 import { wallConnect, wallDelete, wallDisconnect } from './wall/connect.ts';
 import { wallCross, wallSetJoin } from './wall/join.ts';
 import { wallSetJoinStyle } from './wall/join-style.ts';
@@ -76,7 +57,6 @@ import { elementExtend, elementTrim } from './edit/extend-trim.ts';
 import { elementSetEdgeLevel } from './edit/edge-level.ts';
 import { OPENING_COMMANDS } from './opening/all.ts';
 import { WINDOW_COMMANDS } from './window/all.ts';
-import { viewSetCutPlane } from './view/cut-plane.ts';
 import { materialCreate, materialDelete, materialDuplicate, materialUpdate } from './material/edit.ts';
 import { wallTypeSetLayerMaterial } from './material/layer.ts';
 import { PRIORITY_COMMANDS } from './material/priorities.ts';
@@ -186,32 +166,7 @@ export const CORE_COMMANDS = [
   dimensionEqualize,
   dimensionWholeWall,
   dimensionOpenings,
-  viewCreate,
-  viewSave,
-  viewLoadSettings,
-  viewRename,
-  viewDelete,
-  viewSetStyle,
-  viewSetScale,
-  viewSetLayerState,
-  viewSetLayerCombination,
-  viewSetLayerStates,
-  viewSetOverrideCombination,
-  viewSetDetail,
-  viewResetToStyle,
-  viewSetActiveAnnotationLayer,
-  viewSetCutPlane,
-  elementSetGraphicOverride,
-  styleSaveFromView,
-  ...STYLE_PART_COMMANDS,
-  styleSetDimensionSettings,
-  styleSetDrawingFont,
-  styleSetHatchScale,
-  styleSetWallDrawing,
-  viewSetPhaseFilter,
-  displayImport,
-  displaySetPenWidth,
-  displaySetPaperSizes,
+  ...VIEW_COMMANDS,
   materialCreate,
   materialDuplicate,
   materialUpdate,

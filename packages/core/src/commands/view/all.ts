@@ -1,0 +1,52 @@
+// Příkazy pohledů, stylů a nastavení zobrazení (základy 26–32) jako jedna skupina registru (základ 15a);
+// pořadí v registru beze změny. Nový příkaz zobrazení = nový soubor + řádek zde.
+import { styleSetDimensionSettings, styleSetDrawingFont } from './dimension-settings.ts';
+import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScale } from './display.ts';
+import { displaySetPaperSizes } from './paper-sizes.ts';
+import { STYLE_PART_COMMANDS } from './parts.ts';
+import { styleSetWallDrawing } from './wall-drawing.ts';
+import { viewSetPhaseFilter } from './phase.ts';
+import { elementSetGraphicOverride } from './overrides.ts';
+import { viewDelete, viewLoadSettings, viewRename, viewSave } from './saved.ts';
+import { viewSetCutPlane } from './cut-plane.ts';
+import {
+  viewCreate,
+  viewResetToStyle,
+  viewSetLayerCombination,
+  viewSetLayerStates,
+  viewSetActiveAnnotationLayer,
+  viewSetDetail,
+  viewSetLayerState,
+  viewSetOverrideCombination,
+  viewSetScale,
+  viewSetStyle,
+} from './view.ts';
+
+export const VIEW_COMMANDS = [
+  viewCreate,
+  viewSave,
+  viewLoadSettings,
+  viewRename,
+  viewDelete,
+  viewSetStyle,
+  viewSetScale,
+  viewSetLayerState,
+  viewSetLayerCombination,
+  viewSetLayerStates,
+  viewSetOverrideCombination,
+  viewSetDetail,
+  viewResetToStyle,
+  viewSetActiveAnnotationLayer,
+  viewSetCutPlane,
+  elementSetGraphicOverride,
+  styleSaveFromView,
+  ...STYLE_PART_COMMANDS,
+  styleSetDimensionSettings,
+  styleSetDrawingFont,
+  styleSetHatchScale,
+  styleSetWallDrawing,
+  viewSetPhaseFilter,
+  displayImport,
+  displaySetPenWidth,
+  displaySetPaperSizes,
+];
