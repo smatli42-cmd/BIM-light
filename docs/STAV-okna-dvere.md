@@ -234,13 +234,14 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 
 ## Otevřené
 
-- Okna a dveře v řezu a formulář pravidel kresby odloženy 2026-12-01 (uživatel promýšlí zadání); rozdělaná
-  práce ve větvi `claude/okna-v-rezu-0515ea`, formulář `docs/formular-okna-dvere*.json`.
+- Okna a dveře v řezu hotová 2026-12-07 (v `docs/STAV-rezy.md`); formulář pravidel kresby
+  (`docs/formular-okna-dvere*.json`) čeká na uživatele. Překlad zatím jen v řezu – v půdorysu (čárkovaně)
+  a ve 3D chybí; schod ostění (ozub) v řezu, řez podél okna, kování v řezu.
 - IFC: IfcOpeningElement u okna s tvarem (oblouk, kruh) je dál kvádr; tvar má jen tělo okna.
-- Překlad v řezu (řezy „Další krok“ 1). Kóta otvoru k ose okna (Revit) jako volba.
+- Kóta otvoru k ose okna (Revit) jako volba.
 - Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), tažení sloupku myší, výběr sloupku a více polí
   Shiftem; přepínač Instance / Typ v editoru typů. Dočasné kóty při vkládání jen v trackeru (ne ve výkresu).
 - Okno nad rovinou řezu kreslit i s rámem čárkovaně. Přetažení zateplení u oken s tvarem / ostěním
   (3D a řez) a pás izolace v ostění v řezu. Tažení popisky okna nemá e2e test (jen příkaz a jádro).
-- Značky otvírání (trojúhelníky) ve fasádě; řez rámem v řezu (dnes pohledové plochy).
+- Značky otvírání (trojúhelníky) ve fasádě.
 - Později podle katalogu část 8 (střešní okno, šambrány, příčky ve skle, stínění…).

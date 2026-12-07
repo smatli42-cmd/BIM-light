@@ -4,6 +4,23 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 
 ## Hotovo
 
+### Okna a dveře v řezu, překlad, 2026-12-07 (etapa 4, katalog okna-dveře 20; scéna `?ukazka=rez-okno-dvere`, Řez A domu)
+
+- **Okno / dveře v řezu napříč stěnou:** díly okna jsou hranoly v (x, z) × hloubka v (`window/prisms.ts` –
+  společné pro 3D i řez); řez je protne svislou čarou (`window/section-cut.ts`) a kreslí průřez
+  (`section/fill-cut.ts`): rám a sloupek perem řezu, křídlo, sklo, parapety a zábradlí perem pohledu,
+  dveřní křídlo a práh perem řezu, vnější parapet s okapničkou. Tři podrobnosti: hrubá = obdélník hloubky
+  rámu + osa skla, střední = průřezy dílů + sklo čarou, jemná = zasklení jako balík. Pera a barvy přes
+  `resolveGraphics` otvoru, parapety vypíná podprvek stylu `window.sills`.
+- **Za rovinou:** líc ostění (otvor se už „neprohlédne“ skrz) a vzdálený bok rámu jako pohledové hrany;
+  průřez okna zakrývá to, co je za ním.
+- **Překlad** (`window/lintel.ts`): data typu `WindowType.lintel { on, height, bearing, materialId }`, nový typ
+  ze šablony 250 / 150 mm, Železobeton; v řezu další vrstva stěny nad nadpražím s hranicí vrstvy a šrafou.
+  Příkaz `windowType.update` (`lintel`), dotaz `windowType.list` (`lintel`), kontrola celistvosti zná
+  materiál, info box Typ › **Překlad (řez)**.
+- `section.elements` vrací `fills` (okna v řezu s díly). Testy `section/fill-cut.test.ts`, `window/lintel.test.ts`,
+  AI `scenario-section-windows`, e2e `rez-okna.spec.ts`; nápověda `anotace/okna-v-rezu.md`.
+
 ### Řezy dál – kóty terénu, plné praporky, Řez A / B ve 3D, 2026-12-07 (STAV Další krok 1; scény `?ukazka=rezy-praporky`, `?ukazka=rez-3d&3d`)
 
 - **Kóty terénu v řezu:** nový odkaz výškové kóty `{ kind: 'terrainMark', planLevelDimId, which: 'rt' | 'ut' }`
@@ -87,6 +104,16 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 ### Starší kroky z 2026-11-27 – v `docs/STAV-rezy-archiv.md`
 
 ## Rozhodl Code (k potvrzení)
+
+- **Okna v řezu (2026-12-07, Revit / Archicad, formulář okna-dveře sloupec řez):** (1) Okno se řeže jen řezem
+  napříč stěnou (úhel řezu se stěnou nad 60°); řez podél stěny okno neřeže a ukáže ho pohledem. (2) Šikmý řez
+  bere polohu x každého dílu ve středu jeho hloubky. (3) Křídlo, sklo, parapety a zábradlí perem pohledu
+  (formulář: střední „obrys tence“), rám, sloupek, dveřní křídlo a práh perem řezu otvoru. (4) Okapnička
+  30 mm svisle dolů na přední hraně vnějšího parapetu. (5) Za rovinou se kreslí líc ostění místo průhledu
+  otvorem (Revit). (6) Překlad: nový typ ze šablony ho má zapnutý (250 mm, uložení 150, Železobeton projektu,
+  jinak materiál jádra stěny); typ bez údaje (starší projekt) překlad nemá – bez migrace. Překlad zabírá
+  tloušťku nosného jádra, ne zateplení ani omítky, a kreslí se jako další vrstva stěny (hranice vrstvy).
+  Vše nastavitelné v typu okna.
 
 - **Řezy dál (2026-12-07, standard Revit / Archicad):** (1) Terén v modelu stále není, proto kóta terénu
   v řezu bere výšku z kóty terénu u nároží v půdorysu (asociativně, jako Revit Spot Elevation na toposurface)
