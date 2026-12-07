@@ -165,7 +165,7 @@ describe(`${N}: rameno po oblouku – kostra`, () => {
     expect(dist(s.flights[0]!.start, vec(0, 0))).toBeLessThan(0.2);
     expect(z.arc!.sweep).toBeLessThan(0);
     const big = arcPresetZone(
-      { origin: vec(0, 0), direction: 0, turn: 'left', width: 600, radius: 20, sweep: null },
+      { origin: vec(0, 0), direction: 0, turn: 'left', width: 300, radius: 20, sweep: null },
       steps,
     );
     expect(typeof big).toBe('string');

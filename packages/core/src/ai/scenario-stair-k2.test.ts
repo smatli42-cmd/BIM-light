@@ -37,7 +37,13 @@ describe(`AI scénář: ${P} – skladba z knihovny, díly zvlášť, zakončen�
     const id = must(stairId);
 
     const lib = c.ai.call<{ key: string; parts: { kind: string }[] }[]>('stairAssembly.library', {});
-    expect(lib.map((a) => a.key)).toEqual(['zb-deska', 'zb-deska-obklad', 'bocnice', 'stredove-pasy']);
+    expect(lib.map((a) => a.key)).toEqual([
+      'zb-deska',
+      'zb-deska-obklad',
+      'bocnice',
+      'stredove-pasy',
+      'vretenove',
+    ]);
 
     // Z3: dva ocelové pásy pod stupni, dřevěné stupnice bez podstupnic, pásy nahoře na nosnou desku.
     c.ai.call('stair.setAssembly', {

@@ -35,9 +35,9 @@ describe(`${N}: úchopy a úpravy ramene po oblouku`, () => {
 
   it(`${N}, kontrola rozdílu K4a: tažení konce přes počátek úhel nepřeklopí, úzký okraj úchop nezmění`, () => {
     const big = arcZone({ center: C, sweep: 350 }, vec(400, 0), vec(1300, 0), null) as typeof z;
-    // Kousek za počátkem (paprsek +x, +2°) – zůstane u meze 360°, ne 2°.
+    // Kousek za počátkem (paprsek +x, +2°) – pokračuje do druhé otáčky (362°), nepřeskočí na 2°.
     const past = dragArcGrip(big, 'arc-end', vec(850 * Math.cos(0.035), 850 * Math.sin(0.035)));
-    expect(past.arc?.sweep).toBe(360);
+    expect(past.arc?.sweep).toBeCloseTo(362, 0);
     const small = arcZone({ center: C, sweep: 10 }, vec(400, 0), vec(1300, 0), null) as typeof z;
     const before = dragArcGrip(small, 'arc-end', vec(850 * Math.cos(-0.05), 850 * Math.sin(-0.05)));
     expect(before.arc?.sweep).toBe(1);
