@@ -1,0 +1,113 @@
+// Kresba jádra → SVG (etapa K0: obrázek půdorysu a řezu pro AI; později i export). Stejná pravidla jako
+// vykreslení na webu (apps/web/src/render): tloušťka čáry z tabulky per a měřítka (základ 32), čárkování
+// podle typu čáry v mm na papíře (katalog typů čar), texty v mm na papíře (základ 29). Šrafy jen výplní
+// (rozhodl Code: obrázek pro AI má být čitelný, vzor šrafy čtení tvaru nepomáhá). Jen text, bez DOM.
+import type { Vec2 } from '../geometry/index.ts';
+import { lineDashMm } from '../line-type/fit.ts';
+import { penWidthMm } from '../style/pens.ts';
+import type { PenTable } from '../style/types.ts';
+import type { Drawing, Primitive } from './primitives.ts';
+
+/** 1 mm na papíře = 96 / 25,4 px při 100 % (jako na obrazovce). */
+const PX_PER_PAPER_MM = 96 / 25.4;
+/** Obrázek pro AI je ostřejší než obrazovka při 100 % (čáry jako při dvojnásobném rozlišení). */
+const LINE_BOOST = 2;
+/** Nejkratší opakování čárkování v px – při malém zvětšení čárky nesplynou v plnou čáru. */
+const MIN_PERIOD_PX = 8;
+/** Poměr výšky číslic k velikosti písma (osifont, Arial ~0,72). */
+const CAP_RATIO = 0.72;
+
+export interface SvgOptions {
+  readonly pens: PenTable;
+  /** Výřez v mm modelu; souřadnice kresby (u řezu: x po čáře řezu, y = výška). */
+  readonly box: { readonly min: Vec2; readonly max: Vec2 };
+  /** Šířka obrázku v px (výška podle poměru výřezu). */
+  readonly widthPx: number;
+  readonly background?: string;
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const n = (v: number) => (Math.round(v * 100) / 100).toString();
+
+function polylineLength(pts: readonly Vec2[], closed: boolean): number {
+  let len = 0;
+  const all = closed && pts.length > 2 ? [...pts, pts[0] as Vec2] : pts;
+  for (let i = 1; i < all.length; i++) {
+    const a = all[i - 1] as Vec2;
+    const b = all[i] as Vec2;
+    len += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  return len;
+}
+
+/** Převod souřadnic modelu na px obrázku (osa y nahoru → dolů). */
+function frame(o: SvgOptions) {
+  const w = Math.max(1, o.box.max.x - o.box.min.x);
+  const h = Math.max(1, o.box.max.y - o.box.min.y);
+  const k = o.widthPx / w;
+  return {
+    k,
+    width: Math.round(o.widthPx),
+    height: Math.max(1, Math.round(h * k)),
+    at: (p: Vec2) => `${n((p.x - o.box.min.x) * k)},${n((o.box.max.y - p.y) * k)}`,
+  };
+}
+
+type Frame = ReturnType<typeof frame>;
+
+function line(p: Extract<Primitive, { kind: 'line' }>, f: Frame, o: SvgOptions, scale: number): string {
+  if (p.points.length < 2) return '';
+  const pts = p.points.map(f.at).join(' ');
+  const width = Math.max(1, penWidthMm(o.pens, p.stroke.pen, scale) * PX_PER_PAPER_MM * LINE_BOOST);
+  const dash = lineDashMm(p.stroke.lineType, polylineLength(p.points, p.closed) / scale);
+  const pxPerPaperMm = scale * f.k;
+  const period = dash.reduce((a, b) => a + b, 0) * pxPerPaperMm;
+  const boost = period > 0 && period < MIN_PERIOD_PX ? MIN_PERIOD_PX / period : 1;
+  const dashAttr = dash.length
+    ? ` stroke-dasharray="${dash.map((d) => n(d * pxPerPaperMm * boost)).join(' ')}"`
+    : '';
+  const tag = p.closed ? 'polygon' : 'polyline';
+  return `<${tag} points="${pts}" fill="none" stroke="${esc(p.stroke.color)}" stroke-width="${n(width)}"${dashAttr}/>`;
+}
+
+function fill(polygon: readonly Vec2[], color: string, opacity: number, f: Frame): string {
+  if (polygon.length < 3) return '';
+  const op = opacity < 1 ? ` fill-opacity="${n(opacity)}"` : '';
+  return `<polygon points="${polygon.map(f.at).join(' ')}" fill="${esc(color)}"${op} stroke="${esc(color)}" stroke-width="0.5"/>`;
+}
+
+function text(p: Extract<Primitive, { kind: 'text' }>, f: Frame, scale: number, halo: string): string {
+  const cap = p.heightMm * scale * f.k;
+  if (cap < 3) return '';
+  const [x, y] = f.at(p.at).split(',');
+  const anchor = p.align === 'left' ? 'start' : p.align === 'right' ? 'end' : 'middle';
+  const deg = n((-p.angle * 180) / Math.PI);
+  const weight = p.bold ? ' font-weight="bold"' : '';
+  return (
+    `<text transform="translate(${x},${y}) rotate(${deg})" y="${n(cap / 2)}" font-size="${n(cap / CAP_RATIO)}" ` +
+    `text-anchor="${anchor}"${weight} fill="${esc(p.color)}" stroke="${esc(halo)}" stroke-width="3" ` +
+    `paint-order="stroke">${esc(p.text)}</text>`
+  );
+}
+
+/** SVG z kresby: výplně, pak šrafy (výplní), pak čáry a texty – stejné pořadí jako na webu. */
+export function drawingToSvg(d: Drawing, o: SvgOptions): { svg: string; width: number; height: number } {
+  const f = frame(o);
+  // Pozadí obrázku (výchozí bílé jako papír) a stejnou barvou lem textů, aby čísla šla číst přes čáry.
+  const bg = o.background ?? '#ffffff';
+  const out: string[] = [];
+  for (const p of d.primitives)
+    if (p.kind === 'fill') out.push(fill(p.polygon, p.color, 1 - p.transparency / 100, f));
+  for (const p of d.primitives)
+    if (p.kind === 'hatch' && p.fillColor) out.push(fill(p.polygon, p.fillColor, 1, f));
+  for (const p of d.primitives) {
+    if (p.kind === 'line') out.push(line(p, f, o, d.scale));
+    if (p.kind === 'text') out.push(text(p, f, d.scale, bg));
+  }
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${f.width}" height="${f.height}" ` +
+    `viewBox="0 0 ${f.width} ${f.height}" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">` +
+    `<rect width="100%" height="100%" fill="${esc(bg)}"/>${out.filter(Boolean).join('')}</svg>`;
+  return { svg, width: f.width, height: f.height };
+}
