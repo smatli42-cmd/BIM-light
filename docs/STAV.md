@@ -335,7 +335,7 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
 1. **Řezy – dál:** výškové kóty terénu (parapety a nadpraží hotové 2026-11-30), tlačítko „plné praporky“ ve stylu, „Řez A / Řez B“ v rozbalovači 3D okna (data:
    `section.list` → `cutPlane3d`), okna a dveře v řezu (etapa 4), terén.
 2. ~~**Spáry ve 3D**~~ hotovo 2026-12-07 (tlačítko Spáry v liště 3D, `view3d.setTileJoints`, scéna `?ukazka=sparorez-3d&3d`) – v `docs/STAV-3d.md`.
-3. **Podlahy a stropy** (poslední část povrchů místností) a rozvinutý pohled stěny se spárořezem (Otevřené).
+3. ~~**Výkres obkladu**~~ (rozvinutý pohled místnosti se spárořezem) hotovo 2026-12-07 (`?ukazka=vykres-obkladu`) – v `docs/STAV-povrchy.md`.
 4. Zbylé body „Rozhodl Code (k potvrzení)“ projít s uživatelem (viz výše).
 5. **Elektro, krok 2** (po probrání se screenshoty Arditu): nástroj pro vkládání a výběr elektro prvků, vlastní sestavy rámečku,
    vazby vypínač → svítidla, okruhy a rozvaděč, legenda značek (vzor legendy Arditu, nový zdroj výkazu) – podrobně „Další krok“ v `docs/STAV-elektro.md`.
@@ -383,8 +383,8 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
   rovinou podrobněji (rohy šikmo viděných stěn, ostění u fasády), místnosti a kóty v řezu, výškové kóty
   parapetů a nadpraží na fasádě, uložení vlastní polohy výškových kót.
 
-- **Povrchy – zbývá:** okno typů úprav (dnes jen příkazy / AI a výběr v info boxu), rozvinutý pohled
-  stěny se spárořezem (dotaz `covering.joints` ho umí), spárořez stropu (podhledu) v pohledu nahoru, vazba
+- **Povrchy – zbývá:** okno typů úprav (dnes jen příkazy / AI a výběr v info boxu), výkres obkladu – zbytek
+  v `docs/STAV-povrchy.md`, kazetový podhled s rastrem, vazba
   spárořezu stěn přes roh (dnes každý líc od svého rohu), vazba (na střih / půl / třetinu) a natočení dlažby, IfcCovering v exportu IFC, ostění u otvoru s obecným obrysem, plochy nad započítaným výklenkem,
   povrchy ve 3D (3D proud).
 
