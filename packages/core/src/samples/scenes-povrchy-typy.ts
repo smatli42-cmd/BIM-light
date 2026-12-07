@@ -14,7 +14,9 @@ export const COVERING_TYPES_SCENE: Sample = {
     '(nebo pravá lišta → Editor typů → Povrchy): vlevo typy po druzích s počtem místností, uprostřed náhled ' +
     'se spárořezem, vpravo vlastnosti – formát, spára a její barva, zarovnání, vazba (na střih / na půl / ' +
     'na třetinu) a natočení. Dlažba 300×300 je na střih pod 45°, obklad 200×100 „metro“ na půl, strop ' +
-    'kazetový podhled 600×600. Změna pole = jeden krok Zpět; smazání používaného typu chce náhradu.',
+    'kazetový podhled 600×600. Změna pole = jeden krok Zpět; smazání používaného typu chce náhradu. ' +
+    'Vazba a natočení se hned projeví v půdorysu (styl Projekt), ve 3D (Shift+F4, tlačítko Spáry), ve ' +
+    'výkresu obkladu (Obsah → Projekt → Výkresy obkladu) i ve výkazu dlaždic – zkus natočení změnit na 0°.',
   build(c) {
     const [top, , , left] = rect(c, 'Obvodová zateplená 465', 3000, 2400);
     c.run('opening.create', { wallId: top, offset: 1000, width: 900, height: 900, sill: 1200 });
@@ -41,5 +43,6 @@ export const COVERING_TYPES_SCENE: Sample = {
     });
     c.run('covering.assign', { roomId: bath, place: 'floor', typeId: floor });
     c.run('covering.assign', { roomId: bath, place: 'ceiling', typeId: 'cov-ceiling-grid-600' });
+    c.run('roomElevation.create', { roomId: bath });
   },
 };

@@ -17,6 +17,15 @@ v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 - Testy `commands/covering/type-commands.test.ts`, AI `ai/scenario-covering-types.test.ts`, ukázka
   `samples/povrchy-typy-sample.test.ts`, e2e `typy-povrchu.spec.ts`; nápověda `napoveda/prvky/typy-uprav.md`.
 
+## Vazba a natočení spárořezu (2026-12-07)
+
+- `tileLayout` (jádro, `tiling.ts` + `tile-grid.ts` + `tile-frame.ts`): řady posunuté podle vazby (na střih
+  = průběžné svislé spáry, na půl / na třetinu = svislé spáry po řadách), natočení = plocha se otočí kolem
+  počátku do os dlaždice, mřížka se spočítá a kusy i spáry se otočí zpět. Volitelný pevný počátek (`pin`)
+  pro navazující plochy. Vše ostatní (půdorys, 3D, výkres obkladu, výkaz, dotazy) bere výsledek beze změny.
+- Testy `covering/tile-bond.test.ts`, krok AI ve `scenario-covering-types.test.ts`, ukázka a výkres obkladu
+  v `povrchy-typy-sample.test.ts`, e2e `vazba-dlazby.spec.ts`.
+
 ## Průzkum praxe (2026-12-07, krátký, web)
 
 - Kladečský plán / „spárořez“ je běžný výstup návrhářů koupelen pro obkladače: pohledy stěn, plán dlažby,
@@ -73,6 +82,8 @@ Typy úprav (2026-12-07):
     profilu (24 mm), kazeta = rastr − profil. Výchozí zarovnání na střed (symetrické okrajové kazety).
 14. Vazba posouvá řady ve směru šířky dlaždice; natočení je úhel mřížky kolem počátku (proti směru hodin
     v rovině plochy, u podlahy v půdorysu).
+
+15. Rozměr řezu natočené dlažby (jemná podrobnost, úzký řez) se měří v osách dlaždice, ne vodorovně.
 
 Výkres obkladu:
 

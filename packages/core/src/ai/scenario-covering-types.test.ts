@@ -56,4 +56,43 @@ describe('AI scénář: typy úprav povrchů', () => {
     c.ai.call('coveringType.delete', { typeId: tile, replacementId: 'cov-tiling-300x600' });
     expect(must(types().find((t) => t.id === 'cov-tiling-300x600')).used).toBe(1);
   });
+
+  it('rozhodnuti-prvky-stavby / 9: vazba na půl a dlažba pod 45° – spáry a počty dlaždic z dotazů', () => {
+    const c = start();
+    room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    const [wall] = c.ai.call<string[]>('coveringType.create', {
+      name: 'Obklad na půl',
+      kind: 'tiling',
+      tile: { width: 300, height: 150, joint: 0, bond: 'half' },
+    });
+    const [floor] = c.ai.call<string[]>('coveringType.create', {
+      name: 'Dlažba úhlopříčně',
+      kind: 'floor-tiles',
+      tile: { width: 400, height: 400, joint: 0, align: 'axis', rotation: 45 },
+    });
+    c.ai.call('covering.setZones', {
+      roomId,
+      zones: [
+        { typeId: wall, top: 1500 },
+        { typeId: null, top: null },
+      ],
+    });
+    c.ai.call('covering.assign', { roomId, place: 'floor', typeId: floor });
+    type Seg = { a: { x: number; y: number }; b: { x: number; y: number } };
+    const joints = c.ai.call<{ place: string; segments: Seg[] }[]>('covering.joints', { roomId });
+    const walls = joints.filter((j) => j.place === 'wall').flatMap((j) => j.segments);
+    const vertical = walls.filter((s) => s.a.x === s.b.x);
+    expect(vertical.every((s) => Math.abs(s.b.y - s.a.y) <= 150.1)).toBe(true);
+    const diag = joints.find((j) => j.place === 'floor')!.segments;
+    expect(diag.every((s) => Math.abs(Math.abs(s.b.x - s.a.x) - Math.abs(s.b.y - s.a.y)) < 0.3)).toBe(true);
+    const tiles = c.ai.call<{ types: { typeId: string; total: number }[] }[]>('covering.tiles', { roomId });
+    const before = must(tiles[0]?.types.find((t) => t.typeId === floor)).total;
+    c.ai.call('coveringType.update', { typeId: floor, tile: { rotation: 0 } });
+    const after = c.ai.call<{ types: { typeId: string; total: number }[] }[]>('covering.tiles', { roomId });
+    expect(must(after[0]?.types.find((t) => t.typeId === floor)).total).toBeLessThan(before);
+  });
 });

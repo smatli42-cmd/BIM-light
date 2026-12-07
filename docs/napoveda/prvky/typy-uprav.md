@@ -32,7 +32,10 @@ a z tvaru místnosti se počítá [spárořez](napoveda:sparorez), plochy i výk
   na osu spáry (spára uprostřed). Počátek se dál posouvá tažením (viz [spárořez](napoveda:sparorez)).
 - **Vazba:** na střih (spáry průběžné), na půl (každá druhá řada posunutá o půl dlaždice – cihlová vazba),
   na třetinu (posun o třetinu, u velkých obdélníkových formátů).
-- **Natočení:** úhel mřížky ve stupních; 45° = dlažba „úhlopříčně“ (do kosočtverce).
+- **Natočení:** úhel mřížky ve stupních kolem počátku spárořezu; 45° = dlažba „úhlopříčně“ (do kosočtverce),
+  nejlépe se zarovnáním na osu spáry nebo na střed.
+- Vazba i natočení se hned projeví všude, kde je spárořez: v půdorysu, ve 3D, ve výkresu obkladu a ve výkazu
+  dlaždic (natočená dlažba má víc řezaných kusů). Rozměry řezů se u natočené dlažby měří v osách dlaždice.
 
 ## Kazetový podhled
 
