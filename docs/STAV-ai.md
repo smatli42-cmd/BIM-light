@@ -5,6 +5,12 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### K3b návrh z prostoru (2026-12-07)
+
+- Sada mostu +1 nástroj (25): `stair.propose` – 3–5 variant tvaru pro prostor s hotovým voláním `stair_create`;
+  pokyny AI: když uživatel tvar nezadá, navrhnout z prostoru; podlahy `auto`. Zkušební zadání
+  `a-navrh-z-prostoru` – `npm run eval:ai` 19 / 19.
+
 ### K3a tvary z kresby a kolize (2026-12-07)
 
 - Sada mostu +1 nástroj (24): `input.shapes` („ukázat místo popsat“ – co uživatel nakreslil 2D kresbou, uzavřenost,

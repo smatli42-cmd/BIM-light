@@ -5,6 +5,19 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K3b návrh z prostoru, skladby podlah (2026-12-07) – scény `?ukazka=schodiste-navrh`, `schodiste-ai-navrh`
+
+- **`stair.propose`** (`stair/propose.ts`, `propose-fit.ts`, dotaz `queries/stair-propose.ts`): pro obrys prostoru
+  (`space` nebo `roomId`) 3–5 tvarů z předvoleb vložených do rohů, nanečisto založených a zkontrolovaných; vrací
+  n × h/b, rozměry, nálezy a hotové volání `stair.create` (zóny + zábradlí na volné straně). Nic nezapisuje.
+- **Skladby podlah u nástupu a výstupu** (`stair/floors.ts`, `floors-checks.ts`): nosná úroveň dílů z desek
+  modelu (`foot` / `head` › `auto`, info box *Podle skladby podlahy*), informace o hrubém prvním a posledním
+  stupni a nález nesouladu s opravou. Ukázkový dům: těleso dole podle podlahy.
+- Po kontrole K3a: zúžený atyp monolitu, mezipaměť kontrol, kolize jen se stěnami v okolí, odmítnuté kombinace
+  parametrů (`move`, `outline: null`). Rozhodl Code 117–123.
+- Testy: `floors`, `propose`, `stair-k3-sample`, scénář `ai/scenario-stair-k3.test.ts`, eval `a-navrh-z-prostoru`,
+  e2e `schodiste-k3`.
+
 ### K3a atyp stupně a kolize (2026-12-07) – scény `?ukazka=schodiste-kolize`, `schodiste-atyp`, `schodiste-ai-atyp`
 
 - **Vlastní obrys stupně** (`stair.setStep` › `outline` / `shapeId` z 2D kresby / `extend` + `round`, `lock`;
@@ -21,8 +34,6 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 - Ukázkový dům: schodiště přestavěné mezi příčku a nosnou zeď (kontrola našla kolize). Rozhodl Code 107–116.
 - Testy: `step-custom`, `clash`, `stair-k3-sample`, scénář `ai/scenario-stair-k3.test.ts`, eval
   `mcp/eval/cases-k3.ts`, e2e `schodiste-k3`.
-- **Zbývá K3b:** dotaz `stair.propose` (program navrhne tvar z prostoru) a první / poslední stupeň se skladbami
-  podlah.
 
 ### K2 skladba a díly, zakončení, zkouška Z3 (2026-12-07) – scény `?ukazka=schodiste-skladby`, `schodiste-z3`
 

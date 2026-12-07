@@ -270,3 +270,27 @@ Další rozhodnutí S1:
 115. **`stair.context` limit (fronta K0-2):** nejvýš 40 položek na skupinu (`limit`), zbytek jako `truncated`
      s počtem a radou zúžit dotaz.
 116. **Zkušební zadání:** rozsah 10–15 platí pro základní sadu K0; etapy K2, K3… přidávají svá zadání navíc.
+
+### K3b návrh z prostoru a skladby podlah (2026-12-07)
+
+117. **Nosná úroveň z modelu (`foot` / `head` › `auto`):** bod 150 mm před první hranou a za poslední hranou;
+     nosná deska = nejvyšší nosná deska (typ nosný nebo funkce „nosná“) pod bodem, jejíž horní líc bez vrstev nad
+     jádrem leží do 600 mm pod hotovou podlahou; hloubka = podlaha − nosný líc. Vrstvy skladby desky jsou zdola
+     nahoru. Bez nalezené desky platí zadané `depth`. Výchozí `auto` je vypnuté (dosavadní skladby beze změny).
+118. **Informace „první stupeň nosné konstrukce vyšší o …, poslední nižší o …“** (Kontrola, `floors`, ok):
+     skladba podlahy dole − stupnice, nahoře skladba − stupnice; jen u schodiště se skladbou dílů a nenulovou
+     skladbou podlahy.
+119. **Nález nesouladu** (`floors`, neprošlo): nosný díl zakončený na desku (vodorovně, ozub) počítá s jinou
+     skladbou, než je v modelu (rozdíl > 5 mm) – oprava `stair.setPart` › `auto: true`. Zakončení do líce se
+     nekontroluje (na desku nedosedá). Ukázkový dům: těleso dole „podle skladby“ (anhydrit 150).
+120. **`stair.propose` – kandidáti:** předvolby (bez trojramenného, jen na přání) ve čtyřech směrech podél
+     nejdelší hrany prostoru, L a U otočené doleva i doprava; stopa se vloží do čtyř rohů prostoru v soustavě
+     směru výstupu, nebo nástupem do zadaného `start`. Vejde se = plocha stopy mimo prostor do 1 000 mm².
+121. **Pořadí:** předběžně podle prostoru dveří (stopa v něm = dozadu), vzdálenosti výstupu od `end` a plochy;
+     u každého tvaru se nanečisto založí (i s otvorem ve stropě) tři nejlepší polohy a vybere ta s nejméně nálezy.
+     Výsledek: nejvýš jedna varianta na tvar, bez nálezů dřív, 3–5 (výchozí 4).
+122. **Hotové volání:** `stair.create` se stopou po zónách (ne předvolba – stopa B je jediný uložený tvar)
+     a `railings` na volné straně (bok ramen, jehož úseky neleží u hranice prostoru; obě strany u stěny = bez
+     zábradlí, žádná = obě). Nález „chybí zábradlí“ se proto v návrhu nehlásí.
+123. Návrh je jen dotaz pro AI (varianta A), v aplikaci nemá vlastní ovládání; ukázka `schodiste-navrh` ho
+     pouští v receptu (dotaz čte model, zapisuje jen hotové volání).
