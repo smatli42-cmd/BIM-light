@@ -22,9 +22,10 @@ import { clipPlaneOf, CutGizmo } from './cut-gizmo.ts';
 import { makeGrid } from './grid.ts';
 import { buildMeshes, DEFAULT_LOOK, disposeGroup, highlight, Materials, type Look } from './mesh.ts';
 import type { Solid } from './solids.ts';
-import { buildSheets } from './sheets-mesh.ts';
+import { buildJoints, buildSheets } from './sheets-mesh.ts';
 import { SunLight } from './sun-light.ts';
 import type { Sheet } from './surface-sheets.ts';
+import type { JointLines } from './joint-lines.ts';
 import { Walk } from './walk.ts';
 import { pickHits } from './pick-hits.ts';
 
@@ -41,6 +42,7 @@ export class Viewer {
   private groups = new Map<string, Group>();
   solids: readonly Solid[] = [];
   private sheets: readonly Sheet[] = [];
+  private joints: readonly JointLines[] = [];
   private readonly selectedMat: MeshLambertMaterial;
   private frame = 0;
   readonly gizmo: BoxGizmo;
@@ -162,9 +164,10 @@ export class Viewer {
   }
 
   /** Nahradí obsah scény tělesy modelu a povrchy místností. */
-  setSolids(solids: readonly Solid[], sheets: readonly Sheet[] = []) {
+  setSolids(solids: readonly Solid[], sheets: readonly Sheet[] = [], joints: readonly JointLines[] = []) {
     this.solids = solids;
     this.sheets = sheets;
+    this.joints = joints;
     this.rebuild();
   }
 
@@ -178,6 +181,7 @@ export class Viewer {
     this.groups = buildMeshes(this.solids, this.mats);
     for (const g of this.groups.values()) this.root.add(g);
     this.root.add(buildSheets(this.sheets, this.mats));
+    this.root.add(buildJoints(this.joints, this.mats));
     this.updateSun();
     this.render();
   }

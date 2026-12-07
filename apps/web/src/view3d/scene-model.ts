@@ -25,7 +25,9 @@ import {
 import type { Box3D } from './clip.ts';
 import { cutTriangles, exactCut } from './clip-plane.ts';
 import { clipTriangles } from './clip-triangles.ts';
-import { surfaceSheets, type Sheet } from './surface-sheets.ts';
+import { surfaceSheets, type Sheet, type SheetFilter } from './surface-sheets.ts';
+import { surfaceJoints, type JointLines } from './joint-lines.ts';
+import { boxPlanes, cutSegments } from './clip-mesh.ts';
 import { resolveOverlaps } from './overlaps.ts';
 import { patchLook, patchSolid } from './patches.ts';
 import { slabSolids } from './slab-solids.ts';
@@ -152,13 +154,8 @@ export function selectionElements(
   return new Set([...walls, ...hosts, ...slabs, ...slabHosts, ...roofs, ...beams]);
 }
 
-/** Povrchy místností pro 3D okno: na zobrazených stěnách, podle podlaží a výběru, oříznuté kvádrem a řezem. */
-export function viewSheets(
-  model: Model,
-  view: View3d,
-  only: ReadonlySet<Id> | null,
-  box: Box3D | null,
-): Sheet[] {
+/** Filtr povrchů 3D pohledu: zobrazené stěny, podlaží, výběr F4 nebo izolace. */
+function sheetFilter(model: Model, view: View3d, only: ReadonlySet<Id> | null): SheetFilter {
   const t = view.temporary;
   const walls = new Set(
     shownModel(model, view)
@@ -167,12 +164,30 @@ export function viewSheets(
   );
   const storeys = view.storeyIds ? new Set(view.storeyIds) : null;
   const isolated = t?.mode === 'isolate' ? new Set(t.elementIds) : null;
-  const sheets = surfaceSheets(model, view, { walls, storeys, only: only ?? isolated });
+  return { walls, storeys, only: only ?? isolated };
+}
+
+/** Povrchy místností a jejich spáry pro 3D okno: podle filtru, oříznuté kvádrem a řezem. */
+export function viewSheets(
+  model: Model,
+  view: View3d,
+  only: ReadonlySet<Id> | null,
+  box: Box3D | null,
+): { sheets: Sheet[]; joints: JointLines[] } {
+  const all = surfaceSheets(model, view, sheetFilter(model, view, only));
+  const joints = surfaceJoints(model, view, new Set(all.map((x) => x.id)));
   const cut = view.cutPlane && exactCut(view.cutPlane) ? view.cutPlane : null;
-  if (!box && !cut) return sheets;
+  if (!box && !cut) return { sheets: all, joints };
+  const planes = [...(box ? boxPlanes(box) : []), ...(cut ? [cut] : [])];
   const clip = (p: readonly number[]) => {
     const inBox = box ? clipTriangles(p, box) : [...p];
     return cut ? cutTriangles(inBox, cut) : inBox;
   };
-  return sheets.map((x) => ({ ...x, positions: clip(x.positions) })).filter((x) => x.positions.length > 0);
+  const clipLines = (p: readonly number[]) => planes.reduce<number[]>((q, pl) => cutSegments(q, pl), [...p]);
+  return {
+    sheets: all.map((x) => ({ ...x, positions: clip(x.positions) })).filter((x) => x.positions.length > 0),
+    joints: joints
+      .map((x) => ({ ...x, positions: clipLines(x.positions) }))
+      .filter((x) => x.positions.length > 0),
+  };
 }

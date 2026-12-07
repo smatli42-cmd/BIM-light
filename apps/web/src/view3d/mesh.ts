@@ -60,6 +60,9 @@ export const DEFAULT_LOOK: Look = {
   shadows: false,
 };
 
+/** Posun čar spár v hloubce (NDC) ke kameře – aby vyhrály nad povrchem s polygon offsetem. */
+export const JOINT_DEPTH_BIAS = 2e-5;
+
 /** Barva bílého modelu a skici. */
 const WHITE = '#f4f3ef';
 /** Vlastní jas bílého modelu: plochy na slunci skoro bílé, ve stínu světle šedé (jako v Arditu). */
@@ -115,6 +118,28 @@ export class Materials {
     if (!m) {
       m = new LineBasicMaterial({ color: c, clippingPlanes: [...this.look.clip] });
       this.lines.set(c, m);
+    }
+    return m;
+  }
+
+  /**
+   * Čára spáry na povrchu místnosti: barva z funkce grafiky beze změny. Čáry nemají polygon offset, proto
+   * se v shaderu posunou v hloubce mírně ke kameře (jako povrch, `front`), aby nad povrchem nezmizely.
+   */
+  joint(color: string): LineBasicMaterial {
+    const key = `joint|${color}`;
+    let m = this.lines.get(key);
+    if (!m) {
+      m = new LineBasicMaterial({ color, clippingPlanes: [...this.look.clip] });
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\n\tgl_Position.z -= JOINT_BIAS * gl_Position.w;',
+        );
+        sh.vertexShader = `#define JOINT_BIAS ${JOINT_DEPTH_BIAS.toExponential()}\n${sh.vertexShader}`;
+      };
+      m.customProgramCacheKey = () => 'joint-line';
+      this.lines.set(key, m);
     }
     return m;
   }
