@@ -32,11 +32,10 @@ function zOnSegment(g: StairGeometry, i: number): { z: (t: number) => number; br
   };
 }
 
-/** Trasa po straně schodiště: stopa po zónách po okrajích kostry (K1a-1; zabíhavé zatím z osy, K1c),
- * stopa z čáry z osy ramen posunuté o polovinu šířky. */
+/** Trasa po straně schodiště: stopa po zónách po okrajích kostry (K1a-1, zabíhavé zóny K1c), stopa z čáry
+ * z osy ramen posunuté o polovinu šířky. */
 export function stairSide(g: StairGeometry, s: Stair, side: RailingSide, inset: number): Vec3[] {
-  const zones = s.footprintFrom === 'zones' && !g.layout.runs.some((r) => r.winders);
-  return zones ? edgeSidePath(g, side, inset) : stairSidePath(g, s.width, side, inset);
+  return s.footprintFrom === 'zones' ? edgeSidePath(g, side, inset) : stairSidePath(g, s.width, side, inset);
 }
 
 /** Body spodku zábradlí po straně schodiště (souřadnice ±0, z = nášlap / přední hrany stupňů). */

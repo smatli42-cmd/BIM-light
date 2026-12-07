@@ -4,7 +4,7 @@
 // samo neposouvá: stopa je pevná, co nevyjde, ohlásí kontrola (checks.ts) s návrhem opravy.
 import type { Vec2 } from '../geometry/index.ts';
 import { divideStair } from './division.ts';
-import { flightZones, footprintError, type StairZone } from './footprint.ts';
+import { flightZones, footprintError, type StairWalkline, type StairZone } from './footprint.ts';
 import { buildFlight, flightFrame, type BuiltFlight, type FlightFrame } from './skeleton-flight.ts';
 import { landingsOf } from './skeleton-landing.ts';
 import type {
@@ -37,10 +37,10 @@ function landingPins(zones: readonly StairZone[]) {
 }
 
 /** Rámy ramen (délka výstupní čáry je známá dřív než počet stupňů), nebo text chyby. */
-function framesOf(zones: readonly StairZone[]): FlightFrame[] | string {
+function framesOf(zones: readonly StairZone[], walkline: StairWalkline): FlightFrame[] | string {
   const frames: FlightFrame[] = [];
   for (const f of flightZones(zones)) {
-    const fr = flightFrame(f.z);
+    const fr = flightFrame(f.z, walkline);
     if (typeof fr === 'string') return `Zóna ${f.zone + 1}: ${fr}`;
     frames.push(fr);
   }
@@ -76,7 +76,7 @@ export function stairSkeleton(inp: SkeletonInput): StairSkeleton | string {
   const bad = footprintError(inp.zones);
   if (bad) return bad;
   const fz = flightZones(inp.zones);
-  const frames = framesOf(inp.zones);
+  const frames = framesOf(inp.zones, inp.division.walkline);
   if (typeof frames === 'string') return frames;
   const div = divisionOf(inp, frames);
   const notes = [...div.notes];

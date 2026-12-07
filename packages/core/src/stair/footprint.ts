@@ -101,13 +101,11 @@ export function footprintError(zones: readonly StairZone[]): string | null {
     if (isRiserOnly(z)) continue;
     if (polyLen(z.left) < MIN_EDGE || polyLen(z.right) < MIN_EDGE)
       return `${name}: okraj ramene má nulovou délku`;
-    if (isStraightFlight(z)) {
-      const d = flightDir(z);
-      // Levý okraj musí být vlevo ve směru výstupu.
-      if (cross(d, sub(z.left[0] as Vec2, z.right[0] as Vec2)) <= 0)
-        return `${name}: levý a pravý okraj jsou prohozené (levý je vlevo ve směru výstupu)`;
-    } else if (z.left.length !== z.right.length || z.left.length === 2)
-      return `${name}: zatím jen rovnoběžné okraje (přímé rameno) nebo okraje se stejným počtem lomů (zabíhavé stupně); obecné okraje přijdou v K1b`;
+    // Levý okraj musí být vlevo ve směru výstupu (u zabíhavé zóny okraje s libovolným počtem lomů, K1c).
+    if (cross(flightDir(z), sub(z.left[0] as Vec2, z.right[0] as Vec2)) <= 0)
+      return `${name}: levý a pravý okraj jsou prohozené (levý je vlevo ve směru výstupu)`;
+    if (!isStraightFlight(z) && z.left.length === 2 && z.right.length === 2)
+      return `${name}: okraje ramene bez lomu musí být rovnoběžné (přímé rameno)`;
   }
   return null;
 }

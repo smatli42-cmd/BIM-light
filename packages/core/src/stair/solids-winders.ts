@@ -8,7 +8,9 @@ import { offsetPolyline } from '../railing/offset.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { convexParts, lineHits, pointAtLength, subPolyline } from './polyline.ts';
+import { stationsOn } from './plan-winders.ts';
 import { p3, prism } from './prism.ts';
+import { treadTop } from './run-steps.ts';
 import type { StairSolid } from './solids.ts';
 
 const treadsOf = (g: StairGeometry, run: StairRun) => g.layout.treads.filter((t) => t.run === run.index);
@@ -24,11 +26,13 @@ export function winderMonolith(g: StairGeometry, run: StairRun): StairSolid[] {
   const { rise: h, going: b } = run;
   const T = g.type.slabThickness / Math.cos(Math.atan2(h, b));
   const floor = run.index === 0 ? g.bottom : run.zStart - g.type.slabThickness;
+  // Body výstupní čáry na hranách stupňů (b po tětivě, E8) a výška stupně z kostry (nález K1a-2).
+  const st = stationsOn(run, run.walk);
   return treadsOf(g, run).flatMap((t, i) => {
     const k = i + 1;
-    const p0 = pointAtLength(run.walk, (k - 1) * b);
-    const dir = norm(sub(pointAtLength(run.walk, k * b), p0));
-    const soffit = (p: Vec2) => run.zStart + h + ((k - 1) * b + dot(sub(p, p0), dir)) * (h / b) - T;
+    const p0 = pointAtLength(run.walk, st[k - 1] ?? (k - 1) * b);
+    const dir = norm(sub(pointAtLength(run.walk, st[k] ?? k * b), p0));
+    const soffit = (p: Vec2) => t.z + dot(sub(p, p0), dir) * (h / b) - T;
     const zs = t.outline.map(soffit);
     const ok = zs.every((z) => z >= floor && z <= t.z - 10);
     const flat = Math.min(t.z - 10, Math.max(floor, zs.reduce((a, z) => a + z, 0) / zs.length));
@@ -70,7 +74,7 @@ export function winderAssembled(
     const [L, R] = run.edges[i] as readonly [Vec2, Vec2];
     const f = mul(leftNormal(norm(sub(R, L))), consts.riser);
     const ring = [L, R, add(R, f), add(L, f)];
-    const z0 = Math.max(floor, tr.z - h);
+    const z0 = Math.max(floor, i === 0 ? run.zStart : (treadsOf(g, run)[i - 1]?.z ?? tr.z - h));
     out.push({
       faces: body(
         ring,
@@ -101,16 +105,17 @@ function winderStringers(
   const s = g.type.stringers;
   const D = s.depth / Math.cos(Math.atan2(h, b));
   const smat = s.materialId ?? g.type.materialId;
-  const center = offsetPolyline(run.left, -width / 2);
-  const sideAt = width / 2 - s.inset - s.width / 2;
+  // Obecné okraje zóny (K1c): boční schodnice po okrajích z kostry, středová po středech hran stupňů;
+  // horní hrana po výškách stupňů z kostry (nález K1a-2).
+  const sideAt = s.inset + s.width / 2;
   const lines =
     kind === 'stringers' || s.layout === 'sides'
-      ? [offsetPolyline(center, sideAt), offsetPolyline(center, -sideAt)]
-      : [center];
+      ? [offsetPolyline(run.left, -sideAt), offsetPolyline(run.right, sideAt)]
+      : [run.edges.map(([a, c]) => mul(add(a, c), 0.5))];
   const top =
     kind === 'stringers'
-      ? (j: number) => run.zStart + (j + 1) * h + consts.above
-      : (j: number) => run.zStart + j * h - T;
+      ? (j: number) => treadTop(g, run, j + 1) + consts.above
+      : (j: number) => treadTop(g, run, j) - T;
   lines.forEach((line, li) => {
     let n = 0;
     for (let j = 0; j < run.edges.length - 1; j++) {

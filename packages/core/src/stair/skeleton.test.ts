@@ -148,7 +148,7 @@ describe(`${N} / 2.2: kostra ze stopy`, () => {
     );
     const f = Z1[0] as StairZone & { kind: 'flight' };
     expect(footprintError([{ ...f, left: f.right, right: f.left }])).toMatch(/prohozené/);
-    expect(footprintError([{ ...f, left: [vec(0, 1000), vec(2200, 1400)] }])).toMatch(/K1b/);
+    expect(footprintError([{ ...f, left: [vec(0, 1000), vec(2200, 1400)] }])).toMatch(/rovnoběžné/);
   });
 
   it(`${N} / archicad E3: délka ramene se mění od pevného konce, druhý konec se pohne (základ 25)`, () => {

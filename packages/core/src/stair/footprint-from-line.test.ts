@@ -80,7 +80,9 @@ describe(`${N} / 2.9: stopa z čáry – kresba dosavadních schodišť se nemě
       SAMPLES.find((x) => x.key === key)!,
       sequentialIds(),
     );
-    for (const s of allStairs(m).filter((x) => x.footprintFrom === 'line' && x.division.going === 'fit')) {
+    // Zabíhavá schodiště měří od K1c b po tětivě (E8) – hlídá je s tolerancí winders-migrate.test.ts.
+    const fit = (x: Stair) => x.footprintFrom === 'line' && x.division.going === 'fit';
+    for (const s of allStairs(m).filter((x) => fit(x) && !x.corners.includes('winders'))) {
       const g = stairGeometry(m, s);
       const old = fromLine(m, s);
       if (typeof g === 'string' || typeof old === 'string')

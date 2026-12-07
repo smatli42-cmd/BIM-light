@@ -8,6 +8,7 @@ import type { StairSteps } from './calc.ts';
 import { flightUnits, stairBand, straightEdges, type Unit } from './layout-units.ts';
 import type { StairCorner } from './types.ts';
 import { flightShape, flightTreads, type WinderMethod } from './winders.ts';
+import { chordStations } from './walk-edges.ts';
 
 export interface StairRun {
   readonly index: number;
@@ -93,14 +94,17 @@ type Built = Pick<StairRun, 'edges' | 'left' | 'right' | 'walk' | 'narrowest'> &
 
 /** Rameno se zabíhavými stupni; poslední rameno se při přetečení prodlouží. */
 function windersRun(u: Unit, b: number, width: number, opts: LayoutOptions): Built | string {
-  const need = u.treads * b - u.avail;
   const center = [...u.center];
+  let sh = flightShape(center, width);
+  if (typeof sh === 'string') return sh;
+  // b po tětivě (E8): stupně sahají o kus dál než n · b po oblouku.
+  const need = (chordStations(sh.walk, u.treads, b)[u.treads] as number) - sh.walk.length;
   if (need > 0.5) {
     const i = center.length - 1;
     center[i] = add(center[i] as Vec2, mul(u.lastDir, need));
+    sh = flightShape(center, width);
+    if (typeof sh === 'string') return sh;
   }
-  const sh = flightShape(center, width);
-  if (typeof sh === 'string') return sh;
   const t = flightTreads(
     sh,
     u.treads,

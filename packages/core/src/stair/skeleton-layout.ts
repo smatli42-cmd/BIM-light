@@ -71,7 +71,8 @@ export function skeletonLayout(
     const n = center.length;
     const d = norm(sub(center[n - 1] as Vec2, center[n - 2] as Vec2));
     const e = dot(sub(endOf(last), center[n - 1] as Vec2), d);
-    if (e > 0.5 && last.going > 0) overflow = e / last.going;
+    // Pár cm přes konec čáry je tětiva v obloucích (E8, U až ~20 mm), ne chybějící stupeň.
+    if (e > Math.max(0.5, 0.25 * last.going) && last.going > 0) overflow = e / last.going;
     if (e < -0.5) spare = -e;
   }
   return {

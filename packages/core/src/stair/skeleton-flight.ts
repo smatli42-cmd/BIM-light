@@ -2,11 +2,13 @@
 // okraje): b = délka zóny / počet stupnic, hrany kolmo k ose přes dělicí body výstupní čáry; připíchnutá
 // hrana stupně drží místo a stupně se dělí rovnoměrně mezi pevnými hranami. Pevné b (číslo) klade stupně od
 // začátku zóny – co se nevejde, přečnívá a kontrola to ohlásí (žádné tiché prodloužení). Zóna, jejíž okraje
-// zahýbají, jde zatím dnešním vyrovnáním zabíhavých stupňů (winders.ts) přes osu = střed okrajů (zobecnění K1b).
+// zahýbají (K1c): výstupní čára ze dvou obecných okrajů podle ČSN 73 4130 nebo `division.walkline`, b po tětivě
+// (E8), hrany přes dělicí body a v ohybu vyrovnané (winders.ts).
 import { add, cross, dist, dot, mid, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairFlightZone, StairWalkline } from './footprint.ts';
 import { flightDir, isStraightFlight } from './footprint.ts';
-import { flightShape, flightTreads, type FlightShape, type WinderMethod } from './winders.ts';
+import { flightTreads, shapeFromEdges, type FlightShape, type WinderMethod } from './winders.ts';
+import { fitChord } from './walk-edges.ts';
 
 type Edge = readonly [Vec2, Vec2];
 
@@ -42,7 +44,7 @@ export interface BuiltFlight {
   readonly ignoredPins: readonly number[];
 }
 
-export function flightFrame(z: StairFlightZone): FlightFrame | string {
+export function flightFrame(z: StairFlightZone, walkline: StairWalkline = 'norm'): FlightFrame | string {
   const start = mid(z.left[0] as Vec2, z.right[0] as Vec2);
   const width = dist(z.left[0] as Vec2, z.right[0] as Vec2);
   const dir = flightDir(z);
@@ -53,11 +55,10 @@ export function flightFrame(z: StairFlightZone): FlightFrame | string {
     const w = Math.abs(cross(dir, sub(z.left[0] as Vec2, z.right[0] as Vec2)));
     return { zone: z, straight: true, start, dir, endDir: dir, width: w, length, shape: null };
   }
-  const center = z.left.map((p, i) => mid(p, z.right[i] as Vec2));
-  const shape = flightShape(center, width);
+  const shape = shapeFromEdges(z.left, z.right, walkline);
   if (typeof shape === 'string') return shape;
-  const n = z.left.length;
-  const endDir = norm(sub(z.left[n - 1] as Vec2, z.left[n - 2] as Vec2));
+  const n = shape.left.length;
+  const endDir = norm(sub(shape.left[n - 1] as Vec2, shape.left[n - 2] as Vec2));
   return { zone: z, straight: false, start, dir, endDir, width, length: shape.walk.length, shape };
 }
 
@@ -153,7 +154,7 @@ function straightFlight(f: FlightFrame, o: Opts): BuiltFlight {
 export function buildFlight(f: FlightFrame, o: Opts): BuiltFlight | string {
   if (f.straight || !f.shape) return straightFlight(f, o);
   const T = o.treads;
-  const b = o.going === 'fit' ? f.length / Math.max(1, T) : o.going;
+  const b = o.going === 'fit' ? fitChord(f.shape.walk, Math.max(1, T)) : o.going;
   const t = flightTreads(f.shape, T, b, o.method, Math.max(o.winderMin, b / 2));
   if (typeof t === 'string') return t;
   return {
@@ -165,7 +166,7 @@ export function buildFlight(f: FlightFrame, o: Opts): BuiltFlight | string {
     walk: t.walk,
     narrowest: t.narrowest,
     rest: null,
-    over: Math.max(0, T * b - f.length),
+    over: Math.max(0, t.reach - f.length),
     ignoredPins: [...o.pins.keys()],
   };
 }

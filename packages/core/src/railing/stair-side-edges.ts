@@ -13,6 +13,31 @@ import type { RailingSide } from './types.ts';
 
 const TOL = 0.5;
 
+/** Délka po lomené čáře k bodu (průmět na nejbližší úsek). */
+function stationOn(line: readonly Vec2[], p: Vec2): number {
+  let [best, at, acc] = [Infinity, 0, 0];
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1] as Vec2, line[i] as Vec2];
+    const L = dist(a, b);
+    const t = L > 1e-9 ? Math.max(0, Math.min(L, dot(sub(p, a), sub(b, a)) / L)) : 0;
+    const q = L > 1e-9 ? { x: a.x + ((b.x - a.x) * t) / L, y: a.y + ((b.y - a.y) * t) / L } : a;
+    if (dist(p, q) < best) [best, at] = [dist(p, q), acc + t];
+    acc += L;
+  }
+  return at;
+}
+
+/** Vrcholy lomené čáry mezi délkami sa a sb (bez krajních). */
+function verticesBetween(line: readonly Vec2[], sa: number, sb: number): { p: Vec2; s: number }[] {
+  const out: { p: Vec2; s: number }[] = [];
+  let acc = 0;
+  for (let i = 1; i < line.length - 1; i++) {
+    acc += dist(line[i - 1] as Vec2, line[i] as Vec2);
+    if (acc > sa + TOL && acc < sb - TOL) out.push({ p: line[i] as Vec2, s: acc });
+  }
+  return out;
+}
+
 function onSeg(p: Vec2, a: Vec2, b: Vec2): boolean {
   const d = sub(b, a);
   const L = Math.hypot(d.x, d.y);
@@ -101,7 +126,19 @@ export function edgeSidePath(g: StairGeometry, side: RailingSide, inset: number)
         push(knee, z);
       }
     }
-    run.edges.forEach((e, j) => push(e[s], j < run.treads ? treadTop(g, run, j + 1) : run.zEnd));
+    const rim = s === 0 ? run.left : run.right;
+    run.edges.forEach((e, j) => {
+      const z = j < run.treads ? treadTop(g, run, j + 1) : run.zEnd;
+      const a = run.edges[j - 1]?.[s];
+      // Zabíhavá zóna (K1c): lomy okraje mezi hranami stupňů, výška lineárně po okraji.
+      if (a && run.winders) {
+        const za = pts[pts.length - 1]?.z ?? z;
+        const [sa, sb] = [stationOn(rim, a), stationOn(rim, e[s])];
+        for (const v of verticesBetween(rim, sa, sb))
+          push(v.p, za + ((z - za) * (v.s - sa)) / Math.max(1e-9, sb - sa));
+      }
+      push(e[s], z);
+    });
   });
   return simplify(offset3(simplify(pts), (side === 'left' ? -1 : 1) * inset));
 }

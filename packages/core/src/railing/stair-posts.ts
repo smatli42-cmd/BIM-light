@@ -11,7 +11,7 @@ import { pointAtLength } from '../stair/polyline.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { runPoint, treadSpan, treadTop } from '../stair/run-steps.ts';
 import { SIDE_ABOVE, sideStringerTop } from '../stair/solids-assembled.ts';
-import { sideLine } from './stair-side-winders.ts';
+import { offsetPolyline } from './offset.ts';
 import type { RailingPostOnTread, RailingSide } from './types.ts';
 
 export interface TreadPost {
@@ -43,10 +43,12 @@ export function stairTreadPosts(
   spacing: number,
 ): TreadPost[] {
   const every = Math.max(1, Math.floor(spacing / Math.hypot(g.steps.tread, g.steps.riser) + 1e-9));
-  const line = g.layout.runs.some((r) => r.winders) ? sideLine(g, width, side, inset) : [];
+  // Zabíhavé rameno: čára strany = okraj ramene z kostry odsazený o inset (obecné okraje, K1c).
+  const line = (run: StairRun) =>
+    offsetPolyline(side === 'left' ? run.left : run.right, (side === 'left' ? -1 : 1) * inset);
   return g.layout.runs.flatMap((run) =>
     run.winders
-      ? winderPosts(g, run, line, every, onTread)
+      ? winderPosts(g, run, line(run), every, onTread)
       : treadPicks(run.treads, every).map((k) => {
           const [u0, u1] = treadSpan(run, k);
           const u = u0 + FRACTION[onTread] * (u1 - u0);

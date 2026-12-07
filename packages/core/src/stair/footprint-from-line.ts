@@ -27,6 +27,7 @@ function winderEdges(
 ): Pick<StairZone & { kind: 'flight' }, 'left' | 'right'> {
   const center = run.left.map((p, i) => mid(p, run.right[i] as Vec2));
   const walk = buildWalk(center, width);
+  // Konec zóny jako dosud v délce stupnic × b po čáře; b po tětivě (E8) pak vyjde o zlomek mm menší.
   const spare = typeof walk === 'string' ? 0 : walk.length - run.treads * b;
   const n = center.length;
   const lastLen = dist(center[n - 1] as Vec2, center[n - 2] as Vec2);

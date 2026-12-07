@@ -30,16 +30,16 @@ function layoutOf(shape: 'L-winders' | 'U-winders', method: 'proportional' | 'de
   return stairLayout(r.points, steps, 1000, 1000, 0, { corners: r.corners, method, winderMin: 130 });
 }
 
-/** Šířka stupně na výstupní čáře = vzdálenost průsečíků sousedních hran s výstupní čárou (po čáře). */
+/** Šířka stupně na výstupní čáře = tětiva mezi průsečíky sousedních hran s výstupní čárou (E8). */
 function walkWidths(l: ReturnType<typeof layoutOf>): number[] {
   const run = l.runs[0]!;
   const w = run.walk;
   const at = run.edges.map(([a, b]) => {
     const d = { x: b.x - a.x, y: b.y - a.y };
     const n = Math.hypot(d.x, d.y);
-    return lineHits(w, a, { x: d.x / n, y: d.y / n }).sort((x, y) => x.s - y.s)[0]!.s;
+    return lineHits(w, a, { x: d.x / n, y: d.y / n }).sort((x, y) => x.s - y.s)[0]!.p;
   });
-  return at.slice(1).map((s, i) => s - at[i]!);
+  return at.slice(1).map((p, i) => dist(p, at[i]!));
 }
 
 describe(`${CSN}: poloha výstupní čáry zakřiveného ramene od vnějšího okraje`, () => {
@@ -70,9 +70,10 @@ describe(`${K}: zabíhavé stupně do L a U`, () => {
     expect(l.overflow).toBe(0);
   });
 
-  it(`${CSN}: šířka stupně na výstupní čáře je u všech stupňů b (i u kosých)`, () => {
+  it(`${CSN}: šířka stupně na výstupní čáře je u všech stupňů b (i u kosých, po tětivě – E8)`, () => {
     // Výstupní čára je v oblouku vzorkovaná po 10° (tětivy), proto tolerance ±5 mm.
-    for (const w of walkWidths(layoutOf('L-winders'))) expect(w).toBeCloseTo(280, -1);
+    // Výstupní čára rozvržení je oblouk lomený po 10° (průhyb do 2 mm); přesně hlídá walk-edges.test.ts.
+    for (const w of walkWidths(layoutOf('L-winders'))) expect(Math.abs(w - 280)).toBeLessThan(1.5);
   });
 
   it(`${CSN}: kosé stupně mají v nejužším místě aspoň 130 mm (vyrovnání úměrností)`, () => {

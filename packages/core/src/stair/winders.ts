@@ -5,10 +5,13 @@
 // - `proportional` (metoda úměrnosti): zúžení stupňů na vnitřním okraji roste lineárně směrem k lomu;
 // - `developed` (metoda rozvinutí): rozvinutá délka vnitřního okraje v pásmu se rozdělí rovnoměrně.
 // Pásmo se rozšiřuje po stupni na obě strany, dokud nejužší stupeň nemá aspoň `target` (nejvýš po sousední lom).
+// K1c: okraje jsou dva obecné okraje zóny (různý počet lomů), dělicí body jsou od sebe o tětivu b (E8).
 import { leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import { offsetPolyline } from '../railing/offset.ts';
-import { lineHits, nearestHit, pointAtLength, subPolyline } from './polyline.ts';
+import type { StairWalkline } from './footprint.ts';
+import { lineHits, nearestHit, pointAtLength, polyLength, subPolyline, type LineHit } from './polyline.ts';
 import { buildWalk, sampleWalk, walkAt, type Walk, type WalkTurn } from './walk.ts';
+import { chordStations, dedupe, walkFromEdges } from './walk-edges.ts';
 
 export type WinderMethod = 'proportional' | 'developed';
 export const WINDER_METHODS: readonly WinderMethod[] = ['proportional', 'developed'];
@@ -18,7 +21,6 @@ export const WINDER_METHOD_NAMES: Readonly<Record<WinderMethod, string>> = {
 };
 
 export interface FlightShape {
-  readonly center: readonly Vec2[];
   readonly left: readonly Vec2[];
   readonly right: readonly Vec2[];
   readonly walk: Walk;
@@ -33,13 +35,26 @@ export interface FlightTreads {
   readonly walk: readonly Vec2[];
   /** Nejmenší šířka kosého stupně na vnitřním okraji (mm); null = žádný kosý stupeň. */
   readonly narrowest: number | null;
+  /** Délka po výstupní čáře k poslední hraně (mm). */
+  readonly reach: number;
 }
 
 /** Tvar ramene (okraje, výstupní čára) z osy bez podest. */
 export function flightShape(center: readonly Vec2[], width: number): FlightShape | string {
   const walk = buildWalk(center, width);
   if (typeof walk === 'string') return walk;
-  return { center, walk, left: offsetPolyline(center, width / 2), right: offsetPolyline(center, -width / 2) };
+  return { walk, left: offsetPolyline(center, width / 2), right: offsetPolyline(center, -width / 2) };
+}
+
+/** Tvar zabíhavé zóny ze dvou obecných okrajů a polohy výstupní čáry (K1c). */
+export function shapeFromEdges(
+  left: readonly Vec2[],
+  right: readonly Vec2[],
+  walkline: StairWalkline,
+): FlightShape | string {
+  const walk = walkFromEdges(left, right, walkline);
+  if (typeof walk === 'string') return walk;
+  return { walk, left: dedupe(left), right: dedupe(right) };
 }
 
 interface Zone {
@@ -68,22 +83,45 @@ interface Edge {
 function naturalEdge(sh: FlightShape, s: number): Edge | null {
   const { p, t } = walkAt(sh.walk, s);
   const n = leftNormal(t);
-  const l = nearestHit(lineHits(sh.left, p, n), 0, -1);
-  const r = nearestHit(lineHits(sh.right, p, mul(n, -1)), 0, -1);
+  // Okraj otočený v jednom bodě (U bez zrcadla) protne kolmici dvakrát ve stejné vzdálenosti – platí
+  // průsečík v poměrné délce okraje nejbližší poloze na výstupní čáře.
+  const pick = (edge: readonly Vec2[], hits: LineHit[]) => {
+    const near = nearestHit(hits, 0, -1);
+    if (!near) return null;
+    const want = (s / Math.max(1, sh.walk.length)) * polyLength(edge);
+    const tied = hits.filter((h) => h.t >= -1 && Math.abs(Math.abs(h.t) - Math.abs(near.t)) < 0.5);
+    return tied.reduce((a, h) => (Math.abs(h.s - want) < Math.abs(a.s - want) ? h : a), near);
+  };
+  const l = pick(sh.left, lineHits(sh.left, p, n));
+  const r = pick(sh.right, lineHits(sh.right, p, mul(n, -1)));
   return l && r ? { l, r } : null;
 }
 
-/** Šířky stupňů pásma na vnitřním okraji (součet = délka vnitřního okraje v pásmu). */
-function innerWidths(m: number, ka: number, b: number, inner: number, peaks: number[], method: WinderMethod) {
-  const D = m * b - inner;
-  const R = Math.max(...peaks.map((S) => Math.max(S - ka * b, (ka + m) * b - S))) + b;
-  const w = Array.from({ length: m }, (_, i) => {
-    const s = (ka + i + 0.5) * b;
+/** Šířky stupňů pásma ka…kb na vnitřním okraji (součet = délka vnitřního okraje v pásmu). */
+function innerWidths(st: readonly number[], ka: number, kb: number, inner: number, peaks: number[], method: WinderMethod) {
+  const at = (k: number) => st[k] as number;
+  const D = at(kb) - at(ka) - inner;
+  const b = (at(kb) - at(ka)) / Math.max(1, kb - ka);
+  const R = Math.max(...peaks.map((S) => Math.max(S - at(ka), at(kb) - S))) + b;
+  const g = Array.from({ length: kb - ka }, (_, i) => at(ka + i + 1) - at(ka + i));
+  const w = g.map((_, i) => {
+    const s = (at(ka + i) + at(ka + i + 1)) / 2;
     return method === 'developed' ? 1 : Math.max(...peaks.map((S) => 1 - Math.abs(s - S) / R));
   });
   const sum = w.reduce((a, x) => a + x, 0);
-  return w.map((x) => b - (D * x) / sum);
+  return w.map((x, i) => (g[i] as number) - (D * x) / sum);
 }
+
+/** Poslední dělicí bod nejvýš v délce s / první aspoň v délce s. */
+const below = (st: readonly number[], s: number) =>
+  st.reduce((best, x, i) => (x <= s + 1e-9 ? i : best), 0);
+const above = (st: readonly number[], s: number) => {
+  const i = st.findIndex((x) => x >= s - 1e-9);
+  return i < 0 ? st.length : i;
+};
+/** Dělicí bod nejblíž délce s. */
+const nearest = (st: readonly number[], s: number) =>
+  st.reduce((best, x, i) => (Math.abs(x - s) < Math.abs((st[best] as number) - s) ? i : best), 0);
 
 interface Plan {
   ka: number;
@@ -95,7 +133,7 @@ interface Plan {
 function planZone(
   sh: FlightShape,
   z: Zone,
-  b: number,
+  st: readonly number[],
   lo: number,
   hi: number,
   method: WinderMethod,
@@ -103,8 +141,8 @@ function planZone(
 ): Plan | string {
   const first = z.turns[0] as WalkTurn;
   const last = z.turns[z.turns.length - 1] as WalkTurn;
-  const ka0 = Math.floor(first.from / b + 1e-9);
-  const kb0 = Math.ceil(last.to / b - 1e-9);
+  const ka0 = below(st, first.from);
+  const kb0 = above(st, last.to);
   if (ka0 < lo || kb0 > hi)
     return 'Zabíhavé stupně se do lomu nevejdou – prodlužte ramena, nebo dejte podestu';
   const peaks = z.turns.map((t) => (t.from + t.to) / 2);
@@ -112,12 +150,12 @@ function planZone(
   for (let m = 0; ; m++) {
     const ka = Math.max(lo, ka0 - m);
     const kb = Math.min(hi, kb0 + m);
-    const ea = naturalEdge(sh, ka * b);
-    const eb = naturalEdge(sh, kb * b);
+    const ea = naturalEdge(sh, st[ka] as number);
+    const eb = naturalEdge(sh, st[kb] as number);
     if (ea && eb) {
       const ua = z.side === 1 ? ea.l.s : ea.r.s;
       const ub = z.side === 1 ? eb.l.s : eb.r.s;
-      const widths = innerWidths(kb - ka, ka, b, ub - ua, peaks, method);
+      const widths = innerWidths(st, ka, kb, ub - ua, peaks, method);
       best = { ka, kb, widths };
       if (Math.min(...widths) >= target) return best;
     }
@@ -129,7 +167,13 @@ function planZone(
 }
 
 /** Kosé hrany pásma: bod na vnitřním okraji po šířkách pásma, přes bod výstupní čáry k vnějšímu okraji. */
-function applyZone(sh: FlightShape, z: Zone, plan: Plan, edges: (Edge | null)[], b: number): string | null {
+function applyZone(
+  sh: FlightShape,
+  z: Zone,
+  plan: Plan,
+  edges: (Edge | null)[],
+  st: readonly number[],
+): string | null {
   const inner = z.side === 1 ? sh.left : sh.right;
   const outer = z.side === 1 ? sh.right : sh.left;
   const ea = edges[plan.ka];
@@ -140,7 +184,7 @@ function applyZone(sh: FlightShape, z: Zone, plan: Plan, edges: (Edge | null)[],
     const k = plan.ka + j + 1;
     if (k >= plan.kb) return;
     const q = pointAtLength(inner, u);
-    const p = walkAt(sh.walk, k * b).p;
+    const p = walkAt(sh.walk, st[k] as number).p;
     const d = norm(sub(p, q));
     const o = nearestHit(lineHits(outer, q, d), 0, 1);
     if (!o) return;
@@ -150,7 +194,7 @@ function applyZone(sh: FlightShape, z: Zone, plan: Plan, edges: (Edge | null)[],
   return null;
 }
 
-/** Hrany, obrysy stupňů a výstupní čára ramene s n nášlapy šířky b. */
+/** Hrany, obrysy stupňů a výstupní čára ramene s n nášlapy šířky b (tětiva na výstupní čáře, E8). */
 export function flightTreads(
   sh: FlightShape,
   n: number,
@@ -158,18 +202,19 @@ export function flightTreads(
   method: WinderMethod,
   target: number,
 ): FlightTreads | string {
-  const edges: (Edge | null)[] = Array.from({ length: n + 1 }, (_, k) => naturalEdge(sh, k * b));
+  const st = chordStations(sh.walk, n, b);
+  const edges: (Edge | null)[] = st.map((s) => naturalEdge(sh, s));
   const zs = zones(sh.walk.turns, b);
   let narrowest: number | null = null;
   for (let i = 0; i < zs.length; i++) {
     const z = zs[i] as Zone;
     const prev = zs[i - 1]?.turns.at(-1);
     const next = zs[i + 1]?.turns[0];
-    const lo = prev ? Math.round((prev.to + (z.turns[0] as WalkTurn).from) / 2 / b) : 0;
-    const hi = next ? Math.round(((z.turns.at(-1) as WalkTurn).to + next.from) / 2 / b) : n;
-    const plan = planZone(sh, z, b, lo, hi, method, target);
+    const lo = prev ? nearest(st, (prev.to + (z.turns[0] as WalkTurn).from) / 2) : 0;
+    const hi = next ? nearest(st, ((z.turns.at(-1) as WalkTurn).to + next.from) / 2) : n;
+    const plan = planZone(sh, z, st, lo, hi, method, target);
     if (typeof plan === 'string') return plan;
-    const err = applyZone(sh, z, plan, edges, b);
+    const err = applyZone(sh, z, plan, edges, st);
     if (err) return err;
     const least = Math.min(...plan.widths);
     narrowest = narrowest === null ? least : Math.min(narrowest, least);
@@ -189,7 +234,8 @@ export function flightTreads(
   return {
     edges: es.map((e) => [e.l.p, e.r.p] as const),
     outlines,
-    walk: sampleWalk(sh.walk, 0, n * b),
+    walk: sampleWalk(sh.walk, 0, st[n] as number),
     narrowest,
+    reach: st[n] as number,
   };
 }
