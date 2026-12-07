@@ -180,6 +180,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | K1c-3 | nízký | D | Schodiště z čáry se zabíhavými stupni: madlo a výplň jdou dál z osy + šířka / 2 (`railing/stair-side.ts` › `stairSidePath`), sloupky po okrajích ramene (`stair-posts.ts`) – dvě trasy pro totéž (dnes se kryjí, test chybí). *(kontrola K1c)* |
 | K2-1 | střední | A | Dosavadní monolit (konstrukce `slab` bez skladby) měří tloušťku desky od čáry předních hran, ne od kořenů stupňů – v kořenu zbývá jen pár mm (`stair/solids.ts` › `runSolids`, `solids-winders.ts` › `winderMonolith`). Díl `body` skladby už měří od kořenů (Rozhodl Code 98); oprava dosavadního změní ukázky a IFC, proto zvlášť. *(K2)* |
 | K2-2 | nízký | B | Rameno se zabíhavými stupni se skladbou kreslí dosavadní generátor (monolit nebo sestavu) – díly skladby, materiály dílů a zakončení se tam zatím nepoužijí (`stair/parts/solids.ts` › `winderRun`, K4). *(K2)* |
+| K3-1 | nízký | D | Ukázkový dům: schodiště má nástup i výstup u líce nosné zdi (přístup jen z boku) – po přestavbě mezi příčku a nosnou zeď (rozhodl Code 114) ověřit dispozici s uživatelem, případně posunout příčku (`samples/house-stair.ts`). |
 
 ## Místnosti a povrchy
 
@@ -269,8 +270,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 43-1 | nízký | D | Testovací klient AI předává kopii parametrů přes JSON – žádný test nespustí příkaz s živým objektem (`testing/ai-client.ts`, viz 01-3). |
 | 44-1 | nízký | D | Test úplnosti schémat kontroluje jen nejvyšší úroveň – vnořené „objekt“ bez vlastností projde (`ai/tools.test.ts`). |
 | 44-2 | nízký | B | Jádro exportuje všechno včetně pomocníků „jen pro příkazy“ (`putElements`…) (`index.ts`). |
-| K0-1 ([stav](STAV-ai.md)) | střední | A | Kontrola schodiště nevidí stěny – oprava „prodloužit rameno“ (`stair.setFootprint`) může vést za líc stěny; most ji proto nabízí AI až nakonec (`stair/check*`, K3 kolize). |
-| K0-2 ([stav](STAV-ai.md)) | nízký | D | `stair.context` se `storeyId` bez `region` vrátí celé podlaží (všechny desky, stěny, otvory, místnosti) – u velkého projektu dlouhá odpověď pro AI; omezit počet nebo region povinný (`queries/stair-context.ts`). |
 
 ## Registr druhů (ruční výčty)
 

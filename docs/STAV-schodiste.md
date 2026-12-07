@@ -5,6 +5,25 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K3a atyp stupně a kolize (2026-12-07) – scény `?ukazka=schodiste-kolize`, `schodiste-atyp`, `schodiste-ai-atyp`
+
+- **Vlastní obrys stupně** (`stair.setStep` › `outline` / `shapeId` z 2D kresby / `extend` + `round`, `lock`;
+  `stair/step-outline.ts`, `step-shape.ts`): kostra nese obrys (`custom`), půdorys kreslí obrys stupně
+  (`plan-custom.ts`), 3D blok + stupnice (`solids-custom.ts`), výběr a otvor ve stropě z obrysu. Zamčený obrys
+  stojí, odemčený jde s přední hranou. Info box › *Atyp stupně* (`StairStepSection.tsx`).
+- **Přenesení schodiště v jádře** (`transform-map.ts`, `stair.setFootprint` › `move`) – posun celého schodiště
+  i s atypy jedním příkazem (opravy kolizí).
+- **Kolize se stěnami a s prostorem dveří** (`clash-geom.ts`, `clash.ts`, `clash-checks.ts`): nálezy `clash`
+  a `door` v Kontrole s hloubkou a stupni, klik vybere stěnu / dveře; opravy posun / zkrácení ramene jen
+  vyzkoušené nanečisto; hlídač oprav ostatních nálezů (fronta K0-1). Hloubka prostoru dveří v sadě pravidel
+  (`doorClearance`).
+- Dotaz `input.shapes` (tvary 2D kresby pro AI i info box), `stair.context` › `limit` (fronta K0-2).
+- Ukázkový dům: schodiště přestavěné mezi příčku a nosnou zeď (kontrola našla kolize). Rozhodl Code 107–116.
+- Testy: `step-custom`, `clash`, `stair-k3-sample`, scénář `ai/scenario-stair-k3.test.ts`, eval
+  `mcp/eval/cases-k3.ts`, e2e `schodiste-k3`.
+- **Zbývá K3b:** dotaz `stair.propose` (program navrhne tvar z prostoru) a první / poslední stupeň se skladbami
+  podlah.
+
 ### K2 skladba a díly, zakončení, zkouška Z3 (2026-12-07) – scény `?ukazka=schodiste-skladby`, `schodiste-z3`
 
 - **Skladba = seznam dílů typu** (`StairType.assembly`, `stair/parts/`): těleso pod stupni `body` (tloušťka kolmo
@@ -254,7 +273,7 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 ## Otevřené
 
 - **Po K2:** díly po zabíhavých stupních (K4), díly `member` / `frame` / `free`, výjimky dílů u jednotlivých stupňů
-  (K3), převod čtyř konstrukcí na skladby migrací; rozměry Z3 od uživatele; tloušťka dosavadního monolitu (fronta
+  (atyp stupně je hotový v K3a, díly skladby po atypu zatím blok + stupnice), převod čtyř konstrukcí na skladby migrací; rozměry Z3 od uživatele; tloušťka dosavadního monolitu (fronta
   K2-1).
 - **Po K1c:** souběh dvou schodišť nad sebou v půdorysu (plná čára vyhrává); výstupní čára „plná i nad řezem“
   (norma) × pravidlo projektu `LINE_USE.above` – k rozhodnutí uživatele; ruční posun značky zlomu a popisu (E11),

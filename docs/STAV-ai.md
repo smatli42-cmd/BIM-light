@@ -5,6 +5,15 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### K3a tvary z kresby a kolize (2026-12-07)
+
+- Sada mostu +1 nástroj (24): `input.shapes` („ukázat místo popsat“ – co uživatel nakreslil 2D kresbou, uzavřenost,
+  body, plocha, nad kterými stupni tvar leží); `stair.setStep` umí obrys stupně (`outline`, `shapeId`, `extend`
+  + `round`, `lock`). `stair.check` hlásí kolize se stěnami a prostor dveří s opravami vyzkoušenými nanečisto
+  (fronta K0-1); `stair.context` má `limit` 40 položek na skupinu (fronta K0-2). Pokyny AI doplněné.
+- Zkušební zadání +3 (`eval/cases-k3.ts`): nástupní stupeň podle nakresleného tvaru (U4), kolize se stěnou
+  a dveřmi, oprava u stěny nevede za líc – `npm run eval:ai` 18 / 18. Scénář `ai/scenario-stair-k3.test.ts`.
+
 ### K2 nástroje skladby (2026-12-07)
 
 - Sada mostu +4 nástroje (23): `stairAssembly.library`, `stair.parts`, `stair.setAssembly`, `stair.setPart`

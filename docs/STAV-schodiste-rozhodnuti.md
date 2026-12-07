@@ -241,3 +241,32 @@ Další rozhodnutí S1:
      Dva díly téhož druhu (těleso, stupnice, podstupnice) se nesmí krýt na rameni ani na podestě – jiná ramena
      `flights` nebo `landings: false`; schodnic může být víc. Materiály dílů hlídá mazání materiálu i kontrola
      celistvosti.
+
+### K3a atyp stupně a kolize (2026-12-07)
+
+107. **Atyp stupně ve 3D:** blok od úrovně stupně pod ním po spodek stupnice + deska stupnice (tloušťka ze skladby,
+     jinak z typu); vypočtená stupnice a díl tělesa pod atypem se vynechají. Půdorys kreslí obrys stupně, čáry
+     ramene uvnitř obrysu se skryjí (výstupní čára zůstane). Obrys je jen výjimka stupně (`Stair.steps`), bez
+     migrace schématu; stupeň mimo stupnici (podesta) atyp nemá.
+108. **Kolize se stěnou:** tělesa schodiště (stupně, desky, schodnice, sloupky) × obrys stěny v rozsahu její výšky;
+     tolerance 2 mm. Průchozí otvor kolizi ruší, když těleso projde celé pod nadpražím. Konzolové schodiště do své
+     stěny, bourané stěny a stěny jiných variant se nehlásí. Hloubka = nejhlubší průnik kolmo ke stěně.
+109. **Prostor dveří:** šířka dveří × (tloušťka stěny + 1000 mm na obě strany), od prahu k nadpraží; dveře = průchozí
+     otvor s parapetem do 50 mm. Hloubka je v sadě pravidel (`doorClearance`, *Prostor před dveřmi*).
+110. **Druhy nálezu u dveří:** stupně v prostoru; schodiště nad prostorem výš než 1000 nad prahem, ale pod
+     nadpražím („nad prostorem dveří“); rameno, které hned za prahem klesá o 20–600 mm („chybí podesta“). Nástup
+     v úrovni prahu (±20) je v pořádku.
+111. **Opravy kolizí se zkoušejí nanečisto:** nabídne se jen posun / zkrácení, po kterém kolize zmizí a jiná
+     se nezhorší (nová stěna, hlubší průnik); posun = hloubka + 1 mm, u dveří nejvýš dvě nejkratší. Totéž hlídá
+     opravy ostatních nálezů (fronta K0-1): změna stopy, která by vedla za líc stěny, se nenabídne.
+112. **Zámek atypu:** výchozí zamčený (obrys zůstane na místě i po změně dělení – Revit „uzamknout náčrt“);
+     odemčený si pamatuje přední hranu stupně a jde s ní (posun a otočení).
+113. **Tvar z 2D kresby (`shapeId`):** obrys se zkopíruje (oblouky rozložené na úsečky), na kresbu se neváže –
+     kresbu jde smazat. Uzavřený tvar = uzavřená lomená čára, kružnice nebo hranice šrafy. `input.shapes` přiřadí
+     tvar ke stupni, když překryje aspoň 20 % jeho plochy.
+114. **Ukázky po kontrole kolizí:** schodiště domu `dum` bylo 160 mm v nosné zdi a 98 mm v příčce – přestaveno mezi
+     příčku a líc nosné zdi; hala do L (`schodiste-ai-hala-l`) má dveře v horní stěně, ne pod ramenem; zadání Z3
+     po změně skladby pouští `autoFix` (přesah stupnic do stěny).
+115. **`stair.context` limit (fronta K0-2):** nejvýš 40 položek na skupinu (`limit`), zbytek jako `truncated`
+     s počtem a radou zúžit dotaz.
+116. **Zkušební zadání:** rozsah 10–15 platí pro základní sadu K0; etapy K2, K3… přidávají svá zadání navíc.
