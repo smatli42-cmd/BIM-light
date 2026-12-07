@@ -24,6 +24,7 @@ const where = (t: SurfaceTiling) => ({
   ...(t.surface.wallId && { wallId: t.surface.wallId, side: t.surface.side }),
   ...(t.surface.openingId && { openingId: t.surface.openingId, jambPart: t.surface.jambPart }),
   ...(t.surface.zone !== undefined && { zone: t.surface.zone }),
+  ...(t.surface.region !== undefined && { region: t.surface.region }),
 });
 
 const PARAMS = S.object({ storeyId: S.id, roomId: S.id }, []);
