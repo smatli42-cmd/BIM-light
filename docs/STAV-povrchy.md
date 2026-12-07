@@ -130,6 +130,9 @@ Výkres obkladu:
 7. Kóty jsou generované (ne uložené kóty), stejná kresba jako délková kóta v řezu, nastavení kót stylu.
 8. Smazání místnosti smaže i její výkresy obkladu (pohled bez místnosti nemá co kreslit), smazání stěny
    výkres jedné stěny nesmaže – jako Revit (pohled zůstane, kreslí hlášku); celistvost modelu je čistá.
+   Doplněno 2026-12-07 (fronta R1207-5): výkres bez stěny pozná dotaz (`faceMissing`) a lišta v okně výkresu
+   nabídne přesměrovat ho na jinou stěnu (`roomElevation.update` wallId + side), na celou místnost nebo smazat;
+   automatické přesměrování při novém nakreslení stěny se nedělá (Revit ani Archicad pohled nepřevádí).
 9. Změna stylu výkresu zruší místní úpravy včetně podrobnosti (stejně jako u řezu).
 
 ## Otevřené
@@ -141,4 +144,4 @@ Výkres obkladu:
   předmětu.
 - Výkres obkladu na listu (etapa 7), tisk / PDF; uložené kóty a popisky v pohledu (anotace pohledu).
 - Výběr a karta prvku v okně výkresu (dnes jen tažení počátku a posun / zoom).
-- Fronta nálezů: R1207-4 (výkon tažení počátku), R1207-5 (výkres smazané stěny).
+- Fronta nálezů: R1207-4 (výkon tažení počátku).

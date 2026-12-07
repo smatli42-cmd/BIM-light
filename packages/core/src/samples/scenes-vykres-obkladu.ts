@@ -45,3 +45,25 @@ export const TILE_DRAWING_SCENE: Sample = {
     if (wall) c.run('roomElevation.create', { roomId: bath, wallId: partition, side: wall.side });
   },
 };
+
+/** Oprava R1207-5: výkres příčky, jejíž příčka byla smazána a nakreslena znovu (nové id). */
+export const TILE_DRAWING_ORPHAN_SCENE: Sample = {
+  key: 'vykres-bez-steny',
+  title: 'Výkres obkladu bez své stěny – přesměrovat nebo smazat',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Koupelna z ukázky Výkres obkladu, ale příčka se dveřmi byla smazána a nakreslena znovu (je to nová stěna). ' +
+    'Výkres příčky zůstal (jako v Revitu). Zkus: Obsah → Projekt → Výkresy obkladu → druhý výkres – nad ' +
+    'kresbou je lišta: Přesměrovat na stěnu… (vyber novou příčku), Celá místnost, nebo Smazat výkres; Ctrl+Z ' +
+    'vrátí. Výkres celé místnosti lištu nemá.',
+  build(c) {
+    TILE_DRAWING_SCENE.build(c);
+    const partition = Object.values(c.model.elements).find(
+      (e) => e.category === 'wall' && e.path.start.x === 2400 && e.path.end.x === 2400,
+    );
+    if (!partition || partition.category !== 'wall') return;
+    c.run('selection.delete', { wallIds: [partition.id] });
+    c.line(vec(2400, 0), vec(2400, 2100), { typeId: c.type('Příčka 125'), referenceLine: 'axis' });
+  },
+};

@@ -39,3 +39,19 @@
 .skipped-notice li > span {
   overflow-wrap: anywhere;
 }
+
+/* Výkres obkladu bez své stěny (fronta-nalezu R1207-5): lišta nad kresbou s nabídkou přesměrovat / smazat. */
+.face-missing {
+  position: absolute;
+  left: 0.8rem;
+  top: 3.2rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-sm);
+}

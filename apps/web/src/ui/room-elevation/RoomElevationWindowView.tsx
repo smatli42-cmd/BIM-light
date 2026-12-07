@@ -9,6 +9,7 @@ import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { ScaleSelect } from '../ViewControls.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
 import { RoomElevationCanvas } from './RoomElevationCanvas.tsx';
+import { FaceMissingBar } from './FaceMissingBar.tsx';
 
 const DETAILS = [
   ['coarse', 'Hrubá'],
@@ -70,6 +71,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
         <span class="view-label" data-testid={`elevation-label${suffix}`}>
           Výkres obkladu · {e.name} · 1:{e.scale}
         </span>
+        <FaceMissingBar s={s} e={e} />
         <RoomElevationCanvas s={s} id={e.id} index={index} />
         {!suffix && <CanvasOverlays session={s} />}
       </main>

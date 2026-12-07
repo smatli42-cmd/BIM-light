@@ -192,7 +192,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 27-2 | nízký | C | Mezipaměti ploch povrchů a spárořezu jsou klíčované celým `Model` (`covering/surfaces.ts`, `tiles.ts`). |
 | 27-3 | nízký | B | Náhradní barva povrchu bez materiálu je napevno `#d8d8d8` mimo funkci grafiky (`covering/color.ts`). |
 | 27-4 | nízký | A | Výjimky povrchů pro stěnu zůstávají v místnosti i po smazání stěny (`covering/types.ts`, `rules/delete.ts`). |
-| R1207-5 | nízký | A | Výkres obkladu jedné stěny (`face` = `wallId:strana`) po smazání stěny zůstane a kreslí jen hlášku (jako Revit, STAV-povrchy Rozhodl Code 8); nic ho nenabídne smazat ani přesměrovat na novou stěnu (`room-elevation/types.ts`, `integrity/check-views.ts`). *(kontrola výkresu obkladu)* |
 
 ## Kóty
 

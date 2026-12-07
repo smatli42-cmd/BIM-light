@@ -72,12 +72,13 @@ import { STAIR_FOOTPRINT_SCENES } from './scenes-schodiste-stopa.ts';
 import { STAIR_K1B_SCENES } from './scenes-schodiste-k1b.ts';
 import { SECTION_3D_SCENE, SECTION_TERRAIN_SCENE } from './scenes-rezy-dal.ts';
 import { SPARY_3D_SCENE } from './scenes-sparorez-3d.ts';
-import { TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
+import { TILE_DRAWING_ORPHAN_SCENE, TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
 import { COVERING_TYPES_SCENE } from './scenes-povrchy-typy.ts';
 import { STAIR_AI_HALL, STAIR_AI_HALL_L } from './scenes-schodiste-ai.ts';
 import { SECTION_WINDOWS_SCENE } from './scenes-rez-okna.ts';
 
 export const SCENES: readonly Sample[] = [
+  TILE_DRAWING_ORPHAN_SCENE,
   SECTION_WINDOWS_SCENE,
   ...STAIR_K2_SCENES,
   SECTION_TERRAIN_SCENE,

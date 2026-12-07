@@ -18,6 +18,7 @@ interface Elevation {
   id: string;
   name: string;
   face: string | null;
+  faceMissing: boolean;
   scale: number;
   panels: Panel[];
 }
@@ -80,6 +81,13 @@ describe('AI scénář: výkres obkladu', () => {
       name: 'Koupelna – obklady',
     });
     expect(must(list().find((x) => x.id === id))).toMatchObject({ scale: 20, name: 'Koupelna – obklady' });
+    // Přesměrování výkresu stěny (fronta R1207-5): jiná stěna místnosti; faceMissing hlásí stěnu, která zmizela.
+    const other = must(e.panels.find((p) => p.wallId && p.wallId !== withWindow.wallId));
+    c.ai.call('roomElevation.update', { roomElevationId: one, wallId: other.wallId, side: other.side });
+    expect(must(list().find((x) => x.id === one))).toMatchObject({
+      face: `${other.wallId}:${other.side}`,
+      faceMissing: false,
+    });
     c.ai.call('roomElevation.delete', { roomElevationId: one });
     expect(list()).toHaveLength(1);
   });

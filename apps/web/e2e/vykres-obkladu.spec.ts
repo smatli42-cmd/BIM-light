@@ -1,7 +1,8 @@
 // Prohlížečové testy výkresu obkladu (rozvinutý pohled místnosti, prvky stavby 9, základy 14, 26): založení
-// z info boxu místnosti, otevření z Obsahu v okně, tažení počátku spárořezu = jeden příkaz, Ctrl+Z ho vrátí.
+// z info boxu místnosti, otevření z Obsahu v okně, tažení počátku spárořezu = jeden příkaz, Ctrl+Z ho vrátí; výkres
+// stěny, jejíž stěna zmizela, nabídne přesměrování (R1207-5).
 import { expect, test, type Page } from './base.ts';
-import { clickAt, selection } from './helpers.ts';
+import { clickAt, run, selection } from './helpers.ts';
 
 interface Origin {
   originKey: string | null;
@@ -11,8 +12,9 @@ interface Origin {
 interface Elevation {
   id: string;
   name: string;
+  roomId: string;
   face: string | null;
-  panels: { mark: string; place: string; origins: Origin[] }[];
+  panels: { mark: string; place: string; wallId: string; side: string; origins: Origin[] }[];
 }
 
 const list = (page: Page) =>
@@ -77,4 +79,24 @@ test('rozhodnuti-prvky-stavby / 9 spárořez: info box místnosti › Výkres ob
   const medium = Number(await canvas.getAttribute('data-primitives'));
   await page.getByTestId('elevation-detail').selectOption('coarse');
   await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeLessThan(medium);
+});
+
+test('fronta-nalezu R1207-5: výkres stěny po smazání stěny nabídne přesměrování, Celá místnost ho přepne', async ({
+  page,
+}) => {
+  const full = (await list(page)).find((e) => e.face === null)!;
+  const a = full.panels.find((p) => p.mark === 'A')!;
+  const [id] = await run(page, 'roomElevation.create', {
+    roomId: full.roomId,
+    wallId: a.wallId,
+    side: a.side,
+  });
+  await run(page, 'selection.delete', { wallIds: [a.wallId] });
+  await page.getByTestId('ct-project').click();
+  const one = (await list(page)).find((e) => e.id === id)!;
+  await page.getByTestId(`open-elevation-${one.name}`).click();
+  await expect(page.getByTestId('elevation-face-missing')).toBeVisible();
+  await page.getByTestId('elevation-whole-room').click();
+  await expect.poll(async () => (await list(page)).find((e) => e.id === id)?.face).toBeNull();
+  await expect(page.getByTestId('elevation-face-missing')).toHaveCount(0);
 });

@@ -29,6 +29,10 @@ jako kresba: posuneš okno a výkres se přepočítá.
   grafiky nebo styl.
 - **Podrobnost** v záhlaví okna: hrubá = zóny, otvory a kóty; střední = + spárořez, úzké řezy, počátek;
   jemná = + rozměry řezaných kusů. Styl, měřítko a název mění `roomElevation.update`.
+- **Smazaná stěna:** výkres jedné stěny se smazáním stěny nesmaže (jako Revit). Nad kresbou se ukáže lišta
+  „Stěna tohoto výkresu už místnost neohraničuje“ s volbami **Přesměrovat na stěnu…** (např. na stěnu nakreslenou
+  znovu), **Celá místnost** a **Smazat výkres**. Pro AI: `roomElevation.list` → `faceMissing`,
+  `roomElevation.update` s `wallId` + `side` (null = celá místnost).
 
 Vyzkoušej na ukázce [výkres obkladu](ukazka:vykres-obkladu).
 

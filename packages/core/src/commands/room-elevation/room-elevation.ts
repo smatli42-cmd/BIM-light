@@ -98,8 +98,16 @@ export const roomElevationCreate = defineCommand<CreateParams>({
   },
 });
 
+/** Stěna z parametrů úpravy (wallId null = celá místnost). */
+const wallOf = (p: { wallId?: Id | null; side?: FaceSide }) => ({
+  ...(p.wallId && { wallId: p.wallId }),
+  ...(p.side && { side: p.side }),
+});
+
 type UpdateParams = {
   roomElevationId: Id;
+  wallId?: Id | null;
+  side?: FaceSide;
   name?: string;
   scale?: number;
   styleId?: Id;
@@ -113,11 +121,15 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
   description:
     'Změní rozvinutý pohled: název, měřítko (mění jen tloušťky čar), styl zobrazení (místní úpravy se ' +
     'zruší), filtr rekonstrukce (phaseFilterId, null = vše), podrobnost (detail: coarse = zóny a kóty, ' +
-    'medium = + spárořez, úzké řezy a počátek, fine = + rozměry řezaných kusů). Chybějící parametr zůstane.',
+    'medium = + spárořez, úzké řezy a počátek, fine = + rozměry řezaných kusů), stěnu (wallId + side = jiná ' +
+    'stěna místnosti, wallId null = celá místnost; přesměrování výkresu, jehož stěna zmizela – faceMissing ' +
+    'v roomElevation.list). Chybějící parametr zůstane.',
   group: GROUP,
   params: S.object(
     {
       roomElevationId: S.id,
+      wallId: { oneOf: [S.id, { type: 'null' }] },
+      side: S.enumOf(FACE_SIDES, 'strana stěny'),
       name: { type: 'string' },
       scale: { type: 'number' },
       styleId: S.id,
@@ -135,8 +147,10 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
     const name = p.name?.trim();
     if (p.name !== undefined && !name) fail('invalid', 'Název nesmí být prázdný');
     const restyled = p.styleId !== undefined && p.styleId !== e.styleId;
+    const face = p.wallId === undefined ? e.face : faceOf(model, e.roomId, wallOf(p)).face;
     const next: RoomElevation = {
       ...e,
+      face,
       ...(name && { name }),
       ...(p.scale !== undefined && { scale: p.scale }),
       ...(p.styleId !== undefined && { styleId: p.styleId }),

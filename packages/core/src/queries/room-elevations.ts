@@ -5,6 +5,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { elevationPanels, toDrawing, type RoomElevationPanel } from '../room-elevation/panels.ts';
 import type { RoomElevation } from '../room-elevation/types.ts';
+import { faceMissing } from '../room-elevation/face-missing.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -48,7 +49,8 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
   label: 'Rozvinuté pohledy',
   description:
     'Rozvinuté pohledy místností (výkresy obkladu): id, name, roomId, face (null = celá místnost, jinak ' +
-    'wallId:strana), scale, styleId a panels = stěny v pořadí A, B… (mark, wallId, side, width, height v mm, ' +
+    'wallId:strana), faceMissing (true = stěna výkresu už místnost neohraničuje – přesměruj ' +
+    'roomElevation.update s wallId / side, nebo smaž), scale, styleId a panels = stěny v pořadí A, B… (mark, wallId, side, width, height v mm, ' +
     'openings s rozsahem u / v, origins = počátek spárořezu v rovině plochy, at = křížek ve výkresu (mm), ' +
     'posun, počet úzkých řezů), ' +
     'u celé místnosti i podlaha a strop s formátem dlaždic. roomId = jen pohledy této místnosti.',
@@ -62,6 +64,7 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
         name: e.name,
         roomId: e.roomId,
         face: e.face,
+        faceMissing: faceMissing(m, e),
         scale: e.scale,
         styleId: e.styleId,
         panels: panelsOf(m, e),
