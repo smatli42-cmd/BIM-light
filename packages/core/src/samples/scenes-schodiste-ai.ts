@@ -9,24 +9,24 @@ export interface HallSize {
   readonly length: number;
   readonly width: number;
   readonly height: number;
+  /** Dveře v horní stěně u levého rohu (výchozí v dolní u pravého) – hala pro L podél dolní a pravé stěny. */
+  readonly doorTop?: boolean;
 }
 
 /** Hala: obvodové zdivo 300 (vnitřní líce 0 – length, 0 – width), dveře, 2.NP o `height` výš a ŽB strop 250 nad celou halou; vrátí id 2.NP. */
 export function stairHall(c: SampleContext, size: HallSize): string {
   const t = 300;
-  const [, , bottom] = c.run('wall.rectangle', {
+  const [top, , bottom] = c.run('wall.rectangle', {
     storeyId: c.storeyId,
     typeId: c.type('Zdivo 300'),
     a: vec(0, 0),
     b: vec(size.length, size.width),
   });
-  if (bottom)
-    c.run('window.place', {
-      wallId: bottom,
-      template: 'dvere-1k',
-      center: vec(size.length - 700, 0),
-      sill: 0,
-    });
+  const door = size.doorTop
+    ? { wallId: top, center: vec(700, size.width) }
+    : { wallId: bottom, center: vec(size.length - 700, 0) };
+  if (door.wallId)
+    c.run('window.place', { wallId: door.wallId, template: 'dvere-1k', center: door.center, sill: 0 });
   const [upper = ''] = c.run('storey.create', { name: '2.NP', elevation: size.height, height: 3000 });
   c.run('slab.create', {
     storeyId: upper,
@@ -62,6 +62,7 @@ export const STAIR_AI_HALL_L: Sample = {
     '„otevři ukázku schodiste-ai-hala-l a udělej schodiště do L podél dolní a pravé stěny se zabíhavými ' +
     'stupni a zábradlím na volné straně“.',
   build(c) {
-    stairHall(c, { length: 3600, width: 3600, height: 2900 });
+    // Dveře v horní stěně: schodiště do L podél dolní a pravé stěny by jinak vedlo nad nimi (kontrola K3).
+    stairHall(c, { length: 3600, width: 3600, height: 2900, doorTop: true });
   },
 };

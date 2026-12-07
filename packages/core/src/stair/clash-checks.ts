@@ -18,7 +18,7 @@ import { stairAllSolidsOf } from './solids-all.ts';
 import { shiftStair } from './transform-map.ts';
 import type { Stair, StairRules } from './types.ts';
 
-const r0 = (v: number) => Math.round(v);
+const r0 = (v: number) => Math.round(v) || 0;
 
 const wallName = (m: Model, id: string) => m.wallTypes[findWall(m, id)?.typeId ?? '']?.name ?? 'stěna';
 
