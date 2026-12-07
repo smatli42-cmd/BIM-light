@@ -51,7 +51,11 @@ function put(model: Model, f: Face, list: readonly CoveringRegion[]): Model {
 }
 
 const edge = (u: number, length: number, bind: Bind | undefined, old?: RegionEdge): RegionEdge =>
-  regionEdgeAt(u, length, bind === 'start' || bind === 'end' ? bind : bind === 'auto' ? undefined : old?.from);
+  regionEdgeAt(
+    u,
+    length,
+    bind === 'start' || bind === 'end' ? bind : bind === 'auto' ? undefined : old?.from,
+  );
 
 const FACE_PARAMS = {
   roomId: S.id,

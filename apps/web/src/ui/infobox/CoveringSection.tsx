@@ -15,6 +15,7 @@ import { CoveringDrawing } from './CoveringDrawing.tsx';
 import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, ZoneEditor } from './CoveringZones.tsx';
 import { Section } from './Section.tsx';
 import { OverridesNote, ZonePick } from './CoveringZonePick.tsx';
+import { RegionPick } from './CoveringRegionPick.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { COVERINGS_TAB } from '../type-editor/CoveringTypes.tsx';
 
@@ -133,6 +134,7 @@ export function CoveringSection({ s, r }: { s: Session; r: Room }) {
       <OverridesNote s={s} r={r} />
       <FacePanel s={s} r={r} />
       <ZonePick s={s} r={r} />
+      <RegionPick s={s} r={r} />
       <label>
         Strop
         <TypeSelect

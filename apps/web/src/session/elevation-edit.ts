@@ -13,6 +13,8 @@ export interface ElevationEdit {
   brush?: Id | null;
   /** „Posunout počátek“: další klik do výkresu dá počátek spárořezu do bodu (krok B, 2026-12-07). */
   pickOrigin?: boolean;
+  /** Kreslení plochy přes zóny (krok C): svislé dělení jedním klikem, nebo obdélník tažením. */
+  draw?: 'split' | 'rect';
   /** Nápověda okna výkresu pro stavový řádek (co je pod kurzorem); nepamatuje se. */
   status?: string;
 }

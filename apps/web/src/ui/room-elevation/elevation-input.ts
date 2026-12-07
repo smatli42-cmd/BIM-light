@@ -1,17 +1,19 @@
 // Myš v okně výkresu obkladu (prvky stavby 9): počátek spárořezu obslouží `OriginInput` (tažení úchytu
 // s přichycením, „Posunout počátek“ = klik na bod), hranice a pásy zón povrchů `ZoneInput` (výška obkladu,
 // výběr, štětec). Prostřední tlačítko nebo tah mimo úchyt a hranici posune výkres, klik bez tahu vybere
-// zónu. Stavový řádek dostane nápovědu podle toho, co je pod kurzorem.
+// zónu. Plochy přes zóny (svislé dělení, obdélník, hrany, výběr) obslouží `RegionInput` (krok C).
+// Stavový řádek dostane nápovědu podle toho, co je pod kurzorem.
 import type { Model, Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
 import { OriginInput } from './origin-input.ts';
+import { RegionInput } from './region-input.ts';
 import { ZoneInput } from './zone-input.ts';
 
 const DRAG_PX = 3;
 const IDLE_HINT =
   'Výkres obkladu: táhni úchyt počátku spárořezu (modrý kroužek) nebo hranici zóny; klik do pásu vybere ' +
-  'zónu, typ z lišty dole = štětec. Kolečko přiblíží, tah posune výkres.';
+  'zónu, typ z lišty dole = štětec; Svislé dělení / Plocha rozdělí stěnu. Kolečko přiblíží, tah posune výkres.';
 
 export class ElevationInput {
   private pan: Vec2 | null = null;
@@ -19,6 +21,7 @@ export class ElevationInput {
   private click: { at: Vec2; ctrl: boolean } | null = null;
   readonly zones: ZoneInput;
   readonly origins: OriginInput;
+  readonly regions: RegionInput;
 
   constructor(
     private readonly s: Session,
@@ -27,6 +30,7 @@ export class ElevationInput {
   ) {
     this.zones = new ZoneInput(s, id, v);
     this.origins = new OriginInput(s, id, v);
+    this.regions = new RegionInput(s, id, v);
   }
 
   get panning(): boolean {
@@ -36,6 +40,7 @@ export class ElevationInput {
   down(screen: Vec2, button: number, ctrl = false, alt = false) {
     this.click = null;
     if (button === 0 && this.origins.down(screen, alt)) return;
+    if (button === 0 && this.regions.down(screen, alt)) return;
     if (button === 0 && this.zones.down(screen, ctrl)) return;
     if (button === 0 || button === 1) {
       this.pan = screen;
@@ -45,6 +50,7 @@ export class ElevationInput {
 
   move(screen: Vec2, alt: boolean): boolean {
     if (this.zones.active) return this.zones.move(screen, alt);
+    if (this.regions.active || this.regions.drawing) return this.regions.move(screen, alt);
     const c = this.click;
     if (c && Math.hypot(screen.x - c.at.x, screen.y - c.at.y) > DRAG_PX) this.click = null;
     if (this.pan) {
@@ -57,25 +63,34 @@ export class ElevationInput {
 
   up() {
     if (this.zones.active) return this.zones.up();
+    if (this.regions.up()) return;
     if (this.click) this.zones.click(this.click.at, this.click.ctrl);
     this.click = null;
     this.origins.up();
     this.pan = null;
   }
 
+  /** Esc nebo zavření okna: konec výběru bodu počátku, kreslení plochy a rozpracovaných tažení. */
+  cancel() {
+    this.origins.cancel();
+    this.regions.cancel();
+  }
+
   /** Zkušební model během tažení počátku nebo hranice zóny (náhled přepočteného spárořezu), jinak null. */
   previewModel(): Model | null {
-    return this.zones.previewModel() ?? this.origins.previewModel();
+    return this.zones.previewModel() ?? this.regions.previewModel() ?? this.origins.previewModel();
   }
 
   /** Nápověda do stavového řádku podle stavu a toho, co je pod kurzorem. */
   status(screen: Vec2 | null): string {
-    return this.origins.status(screen) ?? IDLE_HINT;
+    return this.origins.status(screen) ?? this.regions.status(screen) ?? IDLE_HINT;
   }
 
   /** Kurzor: počátek (move / zaměřovač), hranice zóny svisle, při posunu ručička. */
   cursor(screen: Vec2 | null): string {
     if (this.pan && !this.click) return 'grabbing';
-    return this.origins.cursor(screen) ?? this.zones.cursor(screen) ?? 'default';
+    return (
+      this.origins.cursor(screen) ?? this.regions.cursor(screen) ?? this.zones.cursor(screen) ?? 'default'
+    );
   }
 }

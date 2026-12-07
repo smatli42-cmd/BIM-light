@@ -128,7 +128,7 @@ export function rectRegionParams(roomId: Id, p: RoomElevationPanel, a: Vec2, b: 
 
 /** Parametry covering.addRegion pro svislé dělení v `u`: plocha od dělení k bližšímu konci, na celou výšku. */
 export function splitRegionParams(roomId: Id, p: RoomElevationPanel, u: number) {
-  const end = u > (p.box.u0 + p.box.u1) / 2;
+  const end = u >= (p.box.u0 + p.box.u1) / 2 - 0.5;
   const [u0, u1] = end ? [u, p.box.u1] : [p.box.u0, u];
   return { ...face(roomId, p), u0: Math.round(u0), u1: Math.round(u1), v0: 0, v1: null };
 }

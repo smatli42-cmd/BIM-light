@@ -38,6 +38,49 @@ function Chip(p: { s: Session; id: Id | null; name: string; color?: string | und
   );
 }
 
+const DRAW = [
+  {
+    mode: 'split',
+    label: 'Svislé dělení',
+    title:
+      'Svislé dělení stěny: klikni na místo dělení – plocha od něj k bližšímu rohu na celou výšku (kout sprchy)',
+  },
+  {
+    mode: 'rect',
+    label: 'Plocha',
+    title:
+      'Plocha na stěně: táhni obdélník (čtverec uprostřed stěny, obklad jen v části délky); vlastní typ a spárořez',
+  },
+] as const;
+
+/** Kreslení plochy přes zóny (krok C připomínek 2026-12-07): svislé dělení, obdélník; typ ze štětce. */
+function DrawButtons({ s }: { s: Session }) {
+  const e = s.elevationEdit;
+  const toggle = (mode: 'split' | 'rect') => {
+    if (e.draw === mode) delete e.draw;
+    else {
+      e.draw = mode;
+      delete e.pickOrigin;
+    }
+    s.changed();
+  };
+  return (
+    <>
+      {DRAW.map((d) => (
+        <button
+          key={d.mode}
+          class={e.draw === d.mode ? 'zone-origin on' : 'zone-origin'}
+          data-testid={`elevation-draw-${d.mode}`}
+          title={`${d.title}; typ ze štětce, Esc konec`}
+          onClick={() => toggle(d.mode)}
+        >
+          {d.label}
+        </button>
+      ))}
+    </>
+  );
+}
+
 /** Tlačítko „Posunout počátek“: další klik do výkresu = nový počátek spárořezu (B, připomínky 2026-12-07). */
 function PickOrigin(p: { on: boolean; toggle: () => void }) {
   return (
@@ -84,13 +127,16 @@ export function ZonePalette({ s }: { s: Session }) {
   const types = Object.values(s.model.coveringTypes).filter((t) => WALL_KINDS.includes(t.kind));
   const color = (id: Id | null) => (id ? s.model.materials[id]?.color : undefined);
   // Štětec a výběr bodu počátku se vzájemně vypínají (jinak by klik zachytil počátek a štětec nemaloval).
+  // Kreslení plochy bere typ ze štětce (zůstává), výběr bodu počátku a kreslení se vylučují.
   const pick = () => {
     delete e.brush;
+    delete e.draw;
     set({ pickOrigin: !e.pickOrigin });
   };
   return (
     <div class="zone-palette" data-testid="elevation-zone-palette">
       <PickOrigin on={!!e.pickOrigin} toggle={pick} />
+      <DrawButtons s={s} />
       <span class="muted">Úpravy:</span>
       <Scope scope={e.scope} set={(scope) => set({ scope })} />
       <label

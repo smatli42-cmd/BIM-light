@@ -12,6 +12,7 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { ElevationInput } from './elevation-input.ts';
 import { drawZoneOverlay } from './zone-overlay.ts';
 import { drawOriginOverlay } from './origin-overlay.ts';
+import { drawRegionOverlay } from './region-overlay.ts';
 import { NO_TYPE, TYPE_MIME } from './ZonePalette.tsx';
 
 function fit(v: Viewport, d: Drawing) {
@@ -45,6 +46,7 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: Elev
     const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
     drawDrawing(r, d);
     drawZoneOverlay(ctx, v, s, model, id, input.zones);
+    drawRegionOverlay(ctx, v, s, model, id, input.regions);
     drawOriginOverlay(ctx, v, s.model, id, input.origins);
   };
 }
@@ -66,14 +68,27 @@ function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
   return true;
 }
 
-/** Klávesy okna: Zpět / Znovu, Esc vypne štětec a výběr bodu počátku. */
+/** Klávesy okna: Zpět / Znovu, Esc vypne štětec, výběr bodu počátku a kreslení plochy, Delete smaže plochu. */
 function keyDown(s: Session, index: number, e: KeyboardEvent, input: ElevationInput) {
   if (undoKey(s, index, e)) e.preventDefault();
   else if (e.key === 'Escape' && s.active === index) {
     const e2 = s.elevationEdit;
-    if (e2.brush === undefined && !e2.pickOrigin && !input.origins.active) return;
+    if (
+      e2.brush === undefined &&
+      !e2.pickOrigin &&
+      !e2.draw &&
+      !input.origins.active &&
+      !input.regions.active
+    )
+      return;
     delete e2.brush;
-    input.origins.cancel();
+    input.cancel();
+    s.changed();
+  } else if (e.key === 'Delete' && s.active === index && !(e.target instanceof HTMLInputElement)) {
+    const f = s.selection.face;
+    if (!f?.region) return;
+    const face = { roomId: f.roomId, wallId: f.wallId, side: f.side };
+    if (s.run('covering.removeRegion', { ...face, regionId: f.region }).ok) s.selection.face = face;
     s.changed();
   }
 }
@@ -172,7 +187,7 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
   canvas.addEventListener('mousedown', onDown);
   const offWindow = listenWindow({ mousemove: onMove, mouseup: onUp, keydown: onKey });
   return () => {
-    input.origins.cancel();
+    input.cancel();
     setStatus(s, undefined);
     offWindow();
     cancelAnimationFrame(frame);
