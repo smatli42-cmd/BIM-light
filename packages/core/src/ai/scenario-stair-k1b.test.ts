@@ -27,5 +27,11 @@ describe(`AI scénář: ${P} – nástroj a úpravy hranic (K1b)`, () => {
     const get = c.ai.call<Get>('stair.get', { stairId: id });
     expect(get.zones.map((z) => z.kind)).toEqual(['flight', 'landing', 'flight']);
     expect(get.perFlight.reduce((a, b) => a + b, 0)).toBe(18);
+
+    // Úchop konce ramene = stair.setFootprint s délkou ramene: začátek stojí, ostatní zóny také, b se natáhne.
+    c.ai.call('stair.setFootprint', { stairId: id, zone: 1, length: 2800 });
+    const after = c.ai.call<Get>('stair.get', { stairId: id });
+    expect(after.flights[0]?.going).toBeGreaterThan(get.flights[0]?.going ?? 0);
+    expect(after.zones[2]).toEqual(get.zones[2]);
   });
 });

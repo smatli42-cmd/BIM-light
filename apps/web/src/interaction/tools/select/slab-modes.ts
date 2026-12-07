@@ -72,8 +72,8 @@ const OPS = {
         : (s.run('roof.moveVertex', { roofId: id, index, point }), null),
     outline: (m: Model, id: Id) => findRoof(m, id)?.outline ?? [],
   },
-  // Schodiště (S2): klik vybere, tažení posune výběr, body zadané čáry jsou úchopy (stair.update), sloupky
-  // pod podestou také (stair.updateSupport, S5a).
+  // Schodiště (S2): klik vybere, tažení posune výběr; úchopy = body zadané čáry (stair.update) nebo hranice
+  // zón (stair.setFootprint, K1b), sloupky pod podestou (stair.updateSupport, S5a).
   stair: {
     ids: (s: Session) => s.selection.stairs,
     select: (s: Session, id: Id) => s.selection.only('stairIds', [id]),

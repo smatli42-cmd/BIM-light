@@ -2,6 +2,7 @@
 // stěny otočené normálou ven podle těžiště.
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { convexParts } from './polyline.ts';
 
 export const p3 = (p: Vec2, z: number): Vec3 => ({ x: p.x, y: p.y, z });
 
@@ -34,4 +35,18 @@ export function prism(a: Vec3[], b: Vec3[]): Vec3[][] {
     return [p, a[j] as Vec3, b[j] as Vec3, b[i] as Vec3];
   });
   return outward([a, b, ...sides]);
+}
+
+/**
+ * Deska podesty mezi z0 a z1: nekonvexní obrys (podesta se zubem po úpravě hranic, K1b) se rozloží na konvexní
+ * hranoly – 3D, řez a IFC počítají s konvexními tělesy. První díl má klíč `key`, další `key:2`, `key:3`…
+ */
+export function slabParts(key: string, outline: readonly Vec2[], z0: number, z1: number) {
+  return convexParts(outline).map((part, k) => ({
+    key: k ? `${key}:${k + 1}` : key,
+    faces: prism(
+      part.map((p) => p3(p, z0)),
+      part.map((p) => p3(p, z1)),
+    ),
+  }));
 }

@@ -50,4 +50,22 @@ export const STAIR_DRAW_SCENE: Sample = {
   },
 };
 
-export const STAIR_K1B_SCENES: readonly Sample[] = [STAIR_DRAW_SCENE];
+export const STAIR_GRIPS_SCENE: Sample = {
+  key: 'schodiste-uchopy',
+  title: 'Schodiště K1b – úpravy hranic hotového schodiště úchopy (konec ramene, okraje, obrys podesty)',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Schodiště do U (9 + 9 výšek, b = 296) nakreslené nástrojem; uložená je stopa ze zón. Zkus: 1) Vyber ' +
+    'schodiště – modré úchopy jsou na začátku a konci ramen, uprostřed jejich okrajů a v rozích podesty. ' +
+    '2) Táhni konec prvního ramene dál: stupně se natáhnou (b roste), druhé rameno stojí a podesta dostane ' +
+    'zub. Ctrl+Z vrátí jedním krokem. 3) Info box › Dělení stupňů nebo AI: b pevné (stair.setDivision ' +
+    '{ going: 296 }) – teď tažení konce ramene stupně nemění a přibude vodorovný kus. 4) Táhni vnější okraj ' +
+    'ramene ven – rameno se rozšíří a bok podesty s ním. 5) Táhni roh podesty – mění se jen podesta.',
+  build(c) {
+    hall(c);
+    c.run('stair.create', { storeyId: c.storeyId, footprint: drawnU(vec(3150, 150)), railings: 'none' });
+  },
+};
+
+export const STAIR_K1B_SCENES: readonly Sample[] = [STAIR_GRIPS_SCENE, STAIR_DRAW_SCENE];

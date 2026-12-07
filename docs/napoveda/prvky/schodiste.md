@@ -148,8 +148,15 @@ upravíš ručně, otvor se **zamkne** a program ho dál nemění – jen kontro
 ## Výběr a úpravy
 
 Klik do nášlapu nebo podesty schodiště vybere (v půdorysu, v řezu i ve 3D; Tab přepíná prvky pod kurzorem).
-Info box ukáže **Instance / Typ**; sekce **Kontrola ČSN** je na konci. Modré **úchopy** na bodech čáry mění tvar (stupně se
-přepočítají), tažení schodiště ho posune. Přesunout, Kopírovat, Otočit a Zrcadlit fungují jako u ostatních
+Info box ukáže **Instance / Typ**; sekce **Kontrola ČSN** je na konci. Tažení schodiště ho posune.
+
+**Úpravy hranic (úchopy):** schodiště se stopou po zónách má modré úchopy na **konci a začátku každého ramene**,
+na jeho **levém a pravém okraji** (uprostřed hrany) a v **bodech obrysu podesty** – jako obrys desky. Hýbe se jen
+uchopená hranice, ostatní stojí: když prodloužíš rameno, druhé rameno zůstane a podesta se zmenší (u U dostane
+zub, aby vyplnila přesně to, co rameno uvolnilo nebo zabralo); vnější okraj ramene vezme s sebou i bok podesty.
+Při *b = přizpůsobit* se stupně natáhnou, při pevném b zůstanou a přibude vodorovný kus (podesta). Každé tažení je
+jeden krok Zpět a jde také příkazem `stair.setFootprint`. Starší schodiště zadané čárou má úchopy na bodech čáry
+(stupně se přepočítají z čáry). Přesunout, Kopírovat, Otočit a Zrcadlit fungují jako u ostatních
 prvků; otvor ve stropě jde se schodištěm. *Delete* schodiště smaže i s jeho otvorem a zábradlím.
 
 ## Zábradlí

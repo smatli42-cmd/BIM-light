@@ -8,7 +8,7 @@
 import { add, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairLanding, StairRun } from './layout.ts';
-import { p3, prism } from './prism.ts';
+import { p3, prism, slabParts } from './prism.ts';
 import { winderAssembled } from './solids-winders.ts';
 import type { StairSolid } from './solids.ts';
 
@@ -142,29 +142,14 @@ function landingSolids(g: StairGeometry, l: StairLanding, i: number): StairSolid
   const key = `landing:${i + 1}`;
   if (g.type.landing !== 'frame') {
     const T = g.type.slabThickness;
-    return [
-      {
-        key,
-        faces: prism(
-          l.outline.map((p) => p3(p, l.z - T)),
-          l.outline.map((p) => p3(p, l.z)),
-        ),
-        materialId: g.type.materialId,
-      },
-    ];
+    return slabParts(key, l.outline, l.z - T, l.z).map((x) => ({ ...x, materialId: g.type.materialId }));
   }
   const t = g.type.treads;
   const T = t.thickness > 0 ? t.thickness : DEFAULT_TREAD;
-  const out: StairSolid[] = [
-    {
-      key,
-      faces: prism(
-        l.outline.map((p) => p3(p, l.z - T)),
-        l.outline.map((p) => p3(p, l.z)),
-      ),
-      materialId: t.materialId ?? g.type.materialId,
-    },
-  ];
+  const out: StairSolid[] = slabParts(key, l.outline, l.z - T, l.z).map((x) => ({
+    ...x,
+    materialId: t.materialId ?? g.type.materialId,
+  }));
   const o = l.outline;
   const c = mul(
     o.reduce((a, p) => add(a, p), { x: 0, y: 0 }),

@@ -8,7 +8,7 @@ import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { assembledSolids } from './solids-assembled.ts';
 import { winderMonolith } from './solids-winders.ts';
-import { p3, prism } from './prism.ts';
+import { p3, prism, slabParts } from './prism.ts';
 export { p3, prism } from './prism.ts';
 
 export interface StairSolid {
@@ -62,13 +62,9 @@ export function stairSolids(g: StairGeometry): StairSolid[] {
 /** Monolitické: ramena po stupních, podesty deskou. */
 function monolithSolids(g: StairGeometry): StairSolid[] {
   const T = g.type.slabThickness;
-  const landings = g.layout.landings.map((l, i) => ({
-    key: `landing:${i + 1}`,
-    faces: prism(
-      l.outline.map((p) => p3(p, l.z - T)),
-      l.outline.map((p) => p3(p, l.z)),
-    ),
-  }));
+  const landings = g.layout.landings.flatMap((l, i) =>
+    slabParts(`landing:${i + 1}`, l.outline, l.z - T, l.z),
+  );
   const runs = g.layout.runs.flatMap((r) => (r.winders ? winderMonolith(g, r) : runSolids(g, r, r.width)));
   return [...runs, ...landings];
 }

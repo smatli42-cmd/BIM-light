@@ -174,7 +174,7 @@ export function slabGripViews(s: Session): SlabGripView[] {
   const rail = railingGripViews(s);
   if (rail) return rail;
   const stair = s.selection.singleStair;
-  // Schodiště (S2): úchopy = body zadané čáry (stair.update), za nimi sloupky pod podestou (S5a).
+  // Schodiště: úchopy = body zadané čáry (S2) nebo hranice zón (K1b), za nimi sloupky pod podestou (S5a).
   if (stair)
     return stairGripPoints(s.model, stair).map((q, index) => ({
       kind: 'stair' as const,

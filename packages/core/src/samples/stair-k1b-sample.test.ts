@@ -27,3 +27,13 @@ describe(`${P}: scény K1b`, () => {
     expect(bad.map((c) => c.key)).toEqual([]);
   });
 });
+
+describe(`${P}: scéna úchopů (K1b)`, () => {
+  it(`${P} / 2.3 scéna schodiste-uchopy – stopa po zónách s úchopy ramen i podesty`, async () => {
+    const { footprintGrips } = await import('../stair/footprint-grips.ts');
+    const { s } = scene('schodiste-uchopy');
+    const kinds = footprintGrips(s.footprint).map((g) => g.kind);
+    expect(kinds.filter((k) => k === 'end')).toHaveLength(2);
+    expect(kinds.filter((k) => k === 'outline')).toHaveLength(4);
+  });
+});
