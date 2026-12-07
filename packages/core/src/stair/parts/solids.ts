@@ -1,15 +1,14 @@
 // Tělesa schodiště ze skladby (K2): díly na rovných ramenech (body.ts, stringer.ts, cladding.ts) a na podestách.
-// Rameno se zabíhavými stupni zatím kreslí dosavadní generátor z polí typu, která skladba udržuje
-// (syncLegacy v sync.ts) – díly po zabíhavých stupních přijdou s oblouky (K4).
+// Rameno se zabíhavými stupni a po oblouku má díly po obrysech stupňů a po ploškách (winder.ts, K4b).
 import type { StairGeometry } from '../geometry.ts';
 import type { StairLanding } from '../layout.ts';
 import { slabParts } from '../prism.ts';
-import { winderAssembled, winderMonolith } from '../solids-winders.ts';
 import type { StairSolid } from '../solids.ts';
 import { bodyRun } from './body.ts';
 import { riserRun, treadLanding, treadRun } from './cladding.ts';
 import { runCtx, stringerLats } from './frame.ts';
 import { stringerLanding, stringerRun } from './stringer.ts';
+import { winderParts } from './winder.ts';
 import { onFlight, partsOfKind, type StairAssembly, type StairPart } from './types.ts';
 
 const matOf = (g: StairGeometry, p: StairPart) => p.materialId ?? g.type.materialId;
@@ -23,23 +22,6 @@ function stringerFirst(parts: readonly StairPart[], width: number): Map<string, 
     i += stringerLats(p, width).length;
   }
   return out;
-}
-
-function winderRun(
-  g: StairGeometry,
-  run: StairGeometry['layout']['runs'][number],
-  parts: readonly StairPart[],
-) {
-  const on = parts.filter((p) => onFlight(p, run.index));
-  const tread = partsOfKind(on, 'tread')[0];
-  if (on.some((p) => p.kind === 'body')) return winderMonolith(g, run);
-  const consts = {
-    tread: tread?.thickness || 40,
-    riser: partsOfKind(on, 'riser')[0]?.thickness || 20,
-    above: 60,
-    frame: 150,
-  };
-  return winderAssembled(g, run, run.width, consts);
 }
 
 function landingSolids(
@@ -70,7 +52,7 @@ export function assemblySolids(g: StairGeometry, asm: StairAssembly): StairSolid
   const out: StairSolid[] = [];
   for (const run of g.layout.runs) {
     if (run.winders) {
-      out.push(...winderRun(g, run, parts));
+      out.push(...winderParts(g, run, parts, (p) => matOf(g, p)));
       continue;
     }
     const c = runCtx(g, run, parts);
@@ -81,7 +63,7 @@ export function assemblySolids(g: StairGeometry, asm: StairAssembly): StairSolid
       if (p.kind === 'body') out.push(...bodyRun(c, p, m));
       else if (p.kind === 'stringer') out.push(...stringerRun(c, p, m, first.get(p.id) ?? 1));
       else if (p.kind === 'tread') out.push(...treadRun(c, p, m));
-      else out.push(...riserRun(c, p, m, tl));
+      else if (p.kind === 'riser') out.push(...riserRun(c, p, m, tl));
     }
   }
   g.layout.landings.forEach((l, i) => out.push(...landingSolids(g, l, i, parts)));
