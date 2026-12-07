@@ -6,6 +6,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
 import type { Room } from '../room/types.ts';
 import type { RoomElevationPanel } from './panels.ts';
+import { panelRegions } from './panel-regions.ts';
 
 export interface OriginSnap {
   readonly value: number;
@@ -25,8 +26,8 @@ function unique(list: readonly OriginSnap[]): OriginSnap[] {
   return out.sort((a, b) => a.value - b.value);
 }
 
-/** Body přichycení počátku pro panel výkresu (rovina plochy panelu). */
-export function originSnaps(room: Room, p: RoomElevationPanel): OriginSnaps {
+/** Body přichycení počátku pro panel výkresu (rovina plochy panelu); `skip` = plocha, jejíž hrany se táhnou. */
+export function originSnaps(room: Room, p: RoomElevationPanel, skip?: string): OriginSnaps {
   const { u0, v0, u1, v1 } = p.box;
   const wall = p.place === 'wall';
   const u: OriginSnap[] = [
@@ -40,6 +41,10 @@ export function originSnaps(room: Room, p: RoomElevationPanel): OriginSnaps {
   if (wall && p.wallId && p.side)
     for (const b of zoneBands(zonesFor(room, p.wallId, p.side), v1))
       if (b.v1 > v0 + 1 && b.v1 < v1 - 1) v.push({ value: b.v1, label: 'hrana zóny' });
+  for (const r of panelRegions(room, p).filter((x) => x.region.id !== skip)) {
+    u.push({ value: r.span.u0, label: 'hrana plochy' }, { value: r.span.u1, label: 'hrana plochy' });
+    v.push({ value: r.span.v0, label: 'hrana plochy' }, { value: r.span.v1, label: 'hrana plochy' });
+  }
   for (const o of p.openings) {
     u.push({ value: (o.u0 + o.u1) / 2, label: 'osa otvoru' });
     u.push({ value: o.u0, label: 'hrana otvoru' }, { value: o.u1, label: 'hrana otvoru' });

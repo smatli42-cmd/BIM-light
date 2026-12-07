@@ -27,8 +27,9 @@ export const coveringOriginPoints = defineQuery<Params, unknown>({
     'align (corner = počátek je roh dlaždice, center = střed dlaždice, axis = osa spáry), anchor = bod ' +
     'zarovnání, origin = počátek, offset = uložený posun, box = rozsah plochy (u po líci, v výška nad ' +
     'čistou podlahou; podlaha x, y půdorysu) a snaps = body k přichycení po osách (u: roh stěny, střed ' +
-    'stěny, osa / hrana otvoru; v: podlaha, strop, střed výšky, parapet, nadpraží, hrana zóny). Posun: ' +
-    'covering.setOrigin s at = {x: hodnota u, y: hodnota v}.',
+    'stěny, osa / hrana otvoru, hrana plochy; v: podlaha, strop, střed výšky, parapet, nadpraží, hrana ' +
+    'zóny, hrana plochy). Plocha přes zóny (covering.addRegion) má vlastní záznam s region. Posun: ' +
+    'covering.setOrigin s at = {x: hodnota u, y: hodnota v} (a region u plochy).',
   group: 'Povrchy',
   params: S.object(
     {
@@ -46,13 +47,14 @@ export const coveringOriginPoints = defineQuery<Params, unknown>({
     const panels = elevationPanels(m, room, face, 1).filter((x) => x.place === p.place);
     return panels.flatMap((panel) =>
       panel.tilings
-        .filter((t) => t.originKey)
-        .slice(0, 1)
+        // Jeden záznam na klíč (líc, plocha přes zóny): první plocha klíče = kotva pro at (fronta R1207-10).
+        .filter((t, i, all) => t.originKey && all.findIndex((x) => x.originKey === t.originKey) === i)
         .map((t) => {
           const s = originSnaps(room, panel);
           const label = (l: { value: number; label: string }) => ({ value: r1(l.value), label: l.label });
           return {
             key: t.originKey,
+            ...(t.surface.region && { region: t.surface.region }),
             typeId: t.type.id,
             align: t.tile.align,
             anchor: pt(t.layout.anchor),

@@ -4,14 +4,18 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { bounds } from '../covering/tiling.ts';
 import type { Room } from '../room/types.ts';
 import { originSnaps, snapOrigin, type SnappedOrigin } from './origin-snaps.ts';
 import { elevationPanels, toDrawing, toPlaneDelta, type RoomElevationPanel } from './panels.ts';
 
 export interface ElevationOrigin {
   readonly roomId: Id;
-  /** Klíč posunu (`floor`, `ceiling`, `wallId:strana`). */
+  /** Klíč posunu (`floor`, `ceiling`, `wallId:strana`, `wallId:strana#plocha`). */
   readonly key: string;
+  /** Plocha přes zóny (vlastní počátek) a její obálka v rovině panelu. */
+  readonly region?: string;
+  readonly bounds?: { readonly u0: number; readonly v0: number; readonly u1: number; readonly v1: number };
   readonly panel: RoomElevationPanel;
   /** Bod zarovnání a počátek v rovině plochy (u, v). */
   readonly anchor: Vec2;
@@ -35,7 +39,18 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
       if (!key || seen.has(`${panel.key}|${key}`)) return [];
       seen.add(`${panel.key}|${key}`);
       const { anchor, origin } = t.layout;
-      return [{ roomId: room.id, key, panel, anchor, origin, at: toDrawing(panel, origin) }];
+      const region = t.surface.region;
+      return [
+        {
+          roomId: room.id,
+          key,
+          panel,
+          anchor,
+          origin,
+          at: toDrawing(panel, origin),
+          ...(region && { region, bounds: bounds(t.surface.polygons) }),
+        },
+      ];
     }),
   );
 }
@@ -44,9 +59,10 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
 export function originParams(o: ElevationOrigin, delta: Vec2) {
   const d = toPlaneDelta(o.panel, delta);
   const offset = { x: o.origin.x + d.x - o.anchor.x, y: o.origin.y + d.y - o.anchor.y };
-  const [wallId, side] = o.key.includes(':') ? o.key.split(':') : [];
+  const [face, region] = o.key.split('#');
+  const [wallId, side] = face?.includes(':') ? face.split(':') : [];
   return wallId
-    ? { roomId: o.roomId, place: 'wall' as const, wallId, side, offset }
+    ? { roomId: o.roomId, place: 'wall' as const, wallId, side, ...(region && { region }), offset }
     : { roomId: o.roomId, place: o.key as 'floor' | 'ceiling', offset };
 }
 
@@ -56,15 +72,17 @@ export const toPlane = (p: RoomElevationPanel, q: Vec2): Vec2 => ({
   y: p.flipV ? -(q.y - p.dy) : q.y - p.dy,
 });
 
-/** Počátek, do jehož panelu padne bod výkresu `at` (klik „Posunout počátek“), nebo null. */
+const inside = (q: Vec2, b: { u0: number; v0: number; u1: number; v1: number }) =>
+  q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;
+
+/**
+ * Počátek pro bod výkresu `at` (klik „Posunout počátek“): plocha přes zóny, do které bod padne (horní
+ * vyhrává), jinak počátek líce / podlahy / stropu jeho panelu; nebo null.
+ */
 export function originUnder(model: Model, elevationId: Id, at: Vec2): ElevationOrigin | null {
-  return (
-    elevationOrigins(model, elevationId).find((o) => {
-      const q = toPlane(o.panel, at);
-      const b = o.panel.box;
-      return q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;
-    }) ?? null
-  );
+  const list = elevationOrigins(model, elevationId).filter((o) => inside(toPlane(o.panel, at), o.panel.box));
+  const own = list.filter((o) => o.bounds && inside(toPlane(o.panel, at), o.bounds));
+  return own[own.length - 1] ?? list.find((o) => !o.region) ?? null;
 }
 
 export interface OriginMove {

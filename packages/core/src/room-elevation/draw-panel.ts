@@ -9,6 +9,8 @@ import { difference, planePolygon, rect, type PlanePolygon } from '../covering/p
 import type { SurfaceTiling } from '../covering/tiles.ts';
 import type { TilePiece } from '../covering/tiling.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
+import { regionLines, spanRect } from './draw-regions.ts';
+import { panelRegions } from './panel-regions.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { simplePieces } from '../section/pieces.ts';
@@ -73,10 +75,9 @@ function zoneFills(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
 function zoneLines(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   if (p.place !== 'wall' || !p.wallId || !p.side) return [];
   const { u0, v0, u1, v1 } = p.box;
-  const net = difference(
-    planePolygon(rect(u0, v0, u1, v1)),
-    p.openings.map((o) => o.outline),
-  );
+  // Hranice zón se v plochách přes zóny nekreslí (plocha má vlastní obrys, draw-regions.ts).
+  const cuts = [...p.openings.map((o) => o.outline), ...panelRegions(c.room, p).map(spanRect)];
+  const net = difference(planePolygon(rect(u0, v0, u1, v1)), cuts);
   const st = strokeOf(c.look.room, c.look.room.projectionPen);
   return zoneBands(zonesFor(c.room, p.wallId, p.side), v1)
     .map((b) => b.v1)
@@ -215,6 +216,7 @@ export function drawPanel(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
     ...(c.coverings ? zoneFills(c, p) : []),
     ...(c.coverings && c.joints ? tiling(c, p) : []),
     ...(c.coverings ? zoneLines(c, p) : []),
+    ...(c.coverings ? regionLines(c, p) : []),
     ...openings(c, p),
     ...outline(c, p),
   ];

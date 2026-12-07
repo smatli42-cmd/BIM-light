@@ -7,3 +7,5 @@ export * from './origins.ts';
 export * from './origin-snaps.ts';
 export * from './zones.ts';
 export * from './zone-snaps.ts';
+export * from './panel-regions.ts';
+export * from './regions.ts';

@@ -4,6 +4,7 @@
 // stejná jako délková kóta v řezu (section-dim/draw.ts), nastavení kót ze stylu pohledu.
 import type { Primitive } from '../drawing/primitives.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
+import { panelRegions } from './panel-regions.ts';
 import { drawSectionDim } from '../section-dim/draw.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
 import type { PanelCtx } from './draw-panel.ts';
@@ -72,10 +73,12 @@ function wallDims(c: PanelCtx, p: RoomElevationPanel, set: DimensionSettings): P
   const tops = p.wallId && p.side ? zoneBands(zonesFor(c.room, p.wallId, p.side), v1).map((b) => b.v1) : [];
   const id = `${c.view.id}/${p.key}`;
   const out = chain(c, set, `${id}/zóny`, true, x0 - ROW_MM * k, stops(v0, v1, tops));
-  const has = p.openings.length > 0;
+  // Hrany otvorů a ploch přes zóny (kout sprchy, čtverec na stěně) v řadě pod a vpravo od panelu.
+  const regions = panelRegions(c.room, p).map((r) => r.span);
+  const has = p.openings.length > 0 || regions.length > 0;
   if (has) {
-    const vs = p.openings.flatMap((o) => [o.v0, o.v1]);
-    const us = p.openings.flatMap((o) => [o.u0, o.u1]).map((u) => u + p.dx);
+    const vs = [...p.openings, ...regions].flatMap((o) => [o.v0, o.v1]);
+    const us = [...p.openings, ...regions].flatMap((o) => [o.u0, o.u1]).map((u) => u + p.dx);
     out.push(...chain(c, set, `${id}/výšky otvorů`, true, x1 + ROW_MM * k, stops(v0, v1, vs)));
     out.push(...chain(c, set, `${id}/otvory`, false, v0 - ROW_MM * k, stops(x0, x1, us)));
   }
@@ -107,6 +110,6 @@ export function drawPanelDims(c: PanelCtx, p: RoomElevationPanel, set: Dimension
 export function panelBottom(c: PanelCtx, p: RoomElevationPanel): number {
   const a = toDrawing(p, { x: p.box.u0, y: p.box.v0 }).y;
   const b = toDrawing(p, { x: p.box.u1, y: p.box.v1 }).y;
-  const rows = p.place === 'wall' && p.openings.length ? 2 : 1;
+  const rows = p.place === 'wall' && (p.openings.length || panelRegions(c.room, p).length) ? 2 : 1;
   return Math.min(a, b) - (rows * ROW_MM + 9 + 4) * c.scale;
 }
