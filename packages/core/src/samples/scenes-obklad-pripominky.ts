@@ -5,6 +5,7 @@ import { originSnaps } from '../room-elevation/origin-snaps.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import type { Sample, SampleContext } from './types.ts';
 import { TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
+import { showerNiche } from './niche.ts';
 
 /** Koupelna z ukázky Výkres obkladu s víc druhy úprav: modrá mozaika, metro, béžová malba. */
 export function richBath(c: SampleContext) {
@@ -165,7 +166,29 @@ export const TILE_PARTS_SCENE: Sample = {
   },
 };
 
+export const NICHE_CEILING_SCENE: Sample = {
+  key: 'nika-strop',
+  title: 'Strop a nika ve výkresu obkladu – výměra malby a obkladu',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Koupelna z ukázky Výkres obkladu se stropem v bílé malbě a nikou 600 × 400 (hloubka 100) ve sprše. ' +
+    'Otevři Obsah → Projekt → Výkresy obkladu → rozvinutý pohled: ve druhé řadě je vždy strop (i malba ' +
+    'bez dlaždic), v rozpisce pod výkresem má malba plochu stěn i stropu dohromady – z ní spočítáš barvu. ' +
+    'Nika je ve stěně A vidět se spárořezem svého dna; boky, nadpraží a parapet niky se nekreslí (jsou ' +
+    'kolmo k pohledu), ale v rozpisce i ve výkazu úprav (Obsah → Výkazy) jsou započtené. Ve 3D (Shift+F4) ' +
+    'je nika obložená ze všech stran.',
+  build(c) {
+    TILE_DRAWING_SCENE.build(c);
+    const bath = Object.values(c.model.rooms).find((r) => r.name === 'Koupelna');
+    if (!bath) return;
+    c.run('covering.assign', { roomId: bath.id, place: 'ceiling', typeId: 'cov-paint-white' });
+    showerNiche(c, bath.id, 0, 900);
+  },
+};
+
 export const TILE_FEEDBACK_SCENES: readonly Sample[] = [
+  NICHE_CEILING_SCENE,
   TILE_PARTS_SCENE,
   WALL_SPLIT_SCENE,
   TILE_ORIGIN_SCENE,

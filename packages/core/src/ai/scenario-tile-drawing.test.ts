@@ -54,7 +54,8 @@ describe('AI scénář: výkres obkladu', () => {
     const e = must(list()[0]);
     expect(e.scale).toBe(25);
     expect(e.face).toBeNull();
-    expect(e.panels.map((p) => p.mark)).toEqual(['A', 'B', 'C', 'D', '']);
+    // Podlaha (dlažba) a strop vždy (krok D 2026-12-07: malba stropu do množství barvy).
+    expect(e.panels.map((p) => p.mark)).toEqual(['A', 'B', 'C', 'D', '', '']);
     const withWindow = must(e.panels.find((p) => p.openings.length));
     expect(must(withWindow.openings[0]).v0).toBe(1500);
 

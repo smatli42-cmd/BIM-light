@@ -27,7 +27,8 @@ test('připomínky výkres obkladu A: rozpiska se vzorky v okně, velikost vzork
     () => !!window.__bim && Object.keys(window.__bim.model().roomElevations).length > 0,
   );
   const full = (await list(page)).find((e) => e.face === null)!;
-  expect(full.legend.map((r) => r.mark)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  // Osmý řádek = úprava stropu (strop se kreslí vždy – rozhodnutí uživatele 2026-12-07 / D).
+  expect(full.legend.map((r) => r.mark)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
   expect(full.legend.find((r) => r.name === 'Mozaika 50×50 modrá')!.format).toBe('50×50');
   await page.getByTestId('ct-project').click();
   await page.getByTestId(`open-elevation-${full.name}`).click();
@@ -150,4 +151,30 @@ test('rozhodnutí uživatele 2026-12-07 / 3: úzké řezy ve výkresu výchozí 
   const on = async () => (await list(page)).find((e) => e.id === full.id)?.narrowCuts;
   await expect.poll(on).toBe(true);
   await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeGreaterThan(before);
+});
+
+test('připomínka uživatele 2026-12-07 / D: výkres obkladu má strop v malbě a nika je v rozpisce', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=nika-strop');
+  await page.waitForFunction(
+    () => !!window.__bim && Object.keys(window.__bim.model().roomElevations).length > 0,
+  );
+  const full = (await list(page)).find((e) => e.face === null)!;
+  await page.getByTestId('ct-project').click();
+  await page.getByTestId(`open-elevation-${full.name}`).click();
+  const canvas = page.getByTestId('elevation-canvas');
+  await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeGreaterThan(200);
+  const panels = await page.evaluate(
+    () =>
+      (
+        window.__bim!.query('roomElevation.list', {}) as {
+          face: string | null;
+          panels: { place: string }[];
+        }[]
+      ).find((e) => e.face === null)!.panels,
+  );
+  expect(panels.map((p) => p.place)).toContain('ceiling');
+  expect(full.legend.map((r) => r.name)).toContain('Malba bílá');
 });

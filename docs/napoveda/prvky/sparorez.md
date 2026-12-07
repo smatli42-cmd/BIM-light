@@ -17,7 +17,10 @@ nebo okno a spáry se přepočítají v půdorysu, rozvinutém pohledu i ve 3D.
 zóny (sokl, obklad, malba), spárořez, okna a dveře, kóty výšek zón, otvorů a délek stěn a pod tím rozpisku
 úprav. Stěny jsou označené A, B, C… – A je stěna, na kterou se díváš
 k severu (nahoru v půdorysu), další jsou vpravo po směru hodin. U celé místnosti je ve druhé řadě i dlažba
-a obklad stropu (pohled nahoru zrcadlově = v orientaci půdorysu), mají-li formát dlaždic. Nic se neukládá
+(má-li formát dlaždic) a vždy strop (pohled nahoru zrcadlově = v orientaci půdorysu), i když je jen
+vymalovaný – rozpiska pak dává m² barvy. **Nika** se kreslí dnem na svém místě ve stěně; její boky, nadpraží
+a parapet ve výkresu vidět nejsou, ale jejich plocha je v rozpisce (i ve výkazu a ve 3D). Vyzkoušej na ukázce
+[nika a strop](ukazka:nika-strop). Nic se neukládá
 jako kresba: posuneš okno a výkres se přepočítá.
 
 - **Založit:** info box místnosti › Povrchy › **Výkres obkladu** (celá místnost), u vybraného líce stěny

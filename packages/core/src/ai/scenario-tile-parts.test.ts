@@ -66,4 +66,47 @@ describe('AI scénář: části stěny s vlastním počátkem spárořezu', () =
     const on = c.ai.call<{ narrowCuts: boolean }[]>('roomElevation.list', { roomId });
     expect(must(on[0]).narrowCuts).toBe(true);
   });
+
+  it('připomínka uživatele 2026-12-07 / D: strop v malbě a nika – výměra barvy a obkladu z rozpisky výkresu', () => {
+    const c = start();
+    const [left] = room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    c.ai.call('covering.setZones', {
+      roomId,
+      zones: [
+        { typeId: 'cov-tiling-300x600', top: 1500 },
+        { typeId: 'cov-paint-white', top: null },
+      ],
+    });
+    c.ai.call('covering.assign', { roomId, place: 'ceiling', typeId: 'cov-paint-white' });
+    type Row = { place: string; wallId?: string; side?: string; typeId: string | null; area: number };
+    const rows = () => c.ai.call<Row[]>('covering.surfaces', { roomId });
+    const side = must(rows().find((r) => r.place === 'wall' && r.wallId === left)).side;
+    c.ai.call('opening.create', {
+      wallId: left,
+      offset: 1000,
+      width: 600,
+      height: 400,
+      sill: 800,
+      kind: 'niche',
+      depth: 100,
+      side,
+    });
+    expect(rows().filter((r) => r.place === 'jamb')).toHaveLength(5);
+    c.ai.call('roomElevation.create', { roomId });
+    type Legend = { typeId: string; areaM2: number };
+    const e = must(
+      c.ai.call<{ panels: { place: string }[]; legend: Legend[] }[]>('roomElevation.list', { roomId })[0],
+    );
+    expect(e.panels.some((p) => p.place === 'ceiling')).toBe(true);
+    for (const typeId of ['cov-paint-white', 'cov-tiling-300x600']) {
+      const sum = rows()
+        .filter((r) => r.typeId === typeId)
+        .reduce((a, r) => a + r.area, 0);
+      expect(must(e.legend.find((l) => l.typeId === typeId)).areaM2).toBeCloseTo(sum, 1);
+    }
+  });
 });

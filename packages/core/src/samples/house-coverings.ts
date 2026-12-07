@@ -2,6 +2,7 @@
 import type { Id } from '../ids/index.ts';
 import { originSnaps } from '../room-elevation/origin-snaps.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
+import { showerNiche } from './niche.ts';
 import type { SampleContext } from './types.ts';
 
 /**
@@ -9,7 +10,7 @@ import type { SampleContext } from './types.ts';
  * s počátkem spárořezu posunutým o půl dlaždice (bez úzkých řezů u stěn) a kazetovým podhledem 600 × 600
  * (rastr na střed), pokoje sokl a vinyl;
  * koupelna má výkres obkladu (rozvinutý pohled) a stěna A (sprcha) vlastní zóny – obklad až ke stropu,
- * stěna B kout sprchy (svislé dělení, obklad do stropu u rohu), stěna s oknem počátek spárořezu na ose okna.
+ * stěna B kout sprchy (svislé dělení, obklad do stropu u rohu) s nikou, stěna s oknem počátek spárořezu na ose okna.
  */
 export function coverings(c: SampleContext, roomId: Id, name: string) {
   const wet = name === 'Koupelna';
@@ -38,6 +39,9 @@ export function coverings(c: SampleContext, roomId: Id, name: string) {
   if (a?.wallId) c.run('covering.setZone', shower);
   originOnWindowAxis(c, roomId);
   showerCorner(c, roomId);
+  // Krok D 2026-12-07: nika uprostřed obvodové stěny D (boky, nadpraží, parapet i dno v obkladu a výměře);
+  // ne u rohu: posun sousední stěny by ji vytlačil ze zkrácené stěny.
+  showerNiche(c, roomId, 3, 1450);
 }
 
 /**

@@ -61,15 +61,17 @@ function panelsOf(panels: RoomElevationPanel[] | string) {
       v0: r1(o.v0),
       v1: r1(o.v1),
     })),
-    origins: p.tilings.map((t) => ({
-      originKey: t.originKey,
-      typeId: t.type.id,
-      origin: pt(t.layout.origin),
-      cross: pt(t.layout.cross),
-      at: pt(toDrawing(p, t.layout.cross)),
-      offset: pt(t.offset),
-      narrow: t.layout.narrow,
-    })),
+    origins: p.tilings
+      .filter((t) => t.originKey)
+      .map((t) => ({
+        originKey: t.originKey,
+        typeId: t.type.id,
+        origin: pt(t.layout.origin),
+        cross: pt(t.layout.cross),
+        at: pt(toDrawing(p, t.layout.cross)),
+        offset: pt(t.offset),
+        narrow: t.layout.narrow,
+      })),
   }));
 }
 
@@ -85,8 +87,8 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
     'openings s rozsahem u / v, origins = počátek spárořezu v rovině plochy, cross = křížení spár, at = křížek ' +
     've výkresu (mm, na křížení spár), ' +
     'posun, počet úzkých řezů), ' +
-    'u celé místnosti i podlaha a strop s formátem dlaždic; legend = rozpiska pod výkresem (mark = číslo u ' +
-    'vzorku, typeId, name, kind, format, joint, areaM2, whole / cut / narrow = celé, řezané kusy a úzké řezy, ' +
+    'u celé místnosti podlaha s formátem dlaždic a strop vždy; legend = rozpiska pod výkresem (mark = číslo u ' +
+    'vzorku, typeId, name, kind, format, joint, areaM2 (i ostění a strany nik), whole / cut / narrow = celé, řezané kusy a úzké řezy, ' +
     'null bez formátu). roomId = jen pohledy této místnosti.',
   group: 'Povrchy',
   params: S.object({ roomId: S.id }, []),

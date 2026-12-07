@@ -25,8 +25,12 @@ export interface LegendRow {
 
 /** Řádky rozpisky pro typy použité v panelech (pořadí podle prvního výskytu, A → D, podlaha, strop). */
 export function legendRows(model: Model, panels: readonly RoomElevationPanel[]): LegendRow[] {
-  const surfaces = panels.flatMap((p) => p.surfaces).filter((s) => s.typeId);
-  const counts = new Map(tileCounts(panels.flatMap((p) => p.tilings)).map((t) => [t.typeId, t]));
+  // I ostění a boky nik (kolmé na pohled, nekreslí se) – výměra sedí s výkazem (krok D 2026-12-07).
+  const surfaces = panels
+    .flatMap((p) => [...p.surfaces, ...(p.counted?.surfaces ?? [])])
+    .filter((s) => s.typeId);
+  const tilings = panels.flatMap((p) => [...p.tilings, ...(p.counted?.tilings ?? [])]);
+  const counts = new Map(tileCounts(tilings).map((t) => [t.typeId, t]));
   const ids = [...new Set(surfaces.map((s) => s.typeId as string))];
   const types = ids.flatMap((id) => (model.coveringTypes[id] ? [model.coveringTypes[id]] : []));
   return types.map((type, i) => {

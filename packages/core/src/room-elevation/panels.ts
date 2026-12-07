@@ -2,7 +2,8 @@
 // zevnitř, u zleva doprava, v nad čistou podlahou), panely vedle sebe s mezerou. Pořadí jako Revit Interior
 // Elevation: A = stěna, na kterou se díváme nejvíc k +Y výkresu (sever modelu), dál po směru hodin – další
 // panel je stěna vpravo. U celé místnosti druhá řada: podlaha (půdorys) a strop (pohled nahoru zrcadlově,
-// tedy v orientaci půdorysu), mají-li formát dlaždic. Vše se počítá z ploch povrchů (covering/surfaces.ts).
+// tedy v orientaci půdorysu): strop vždy, podlaha s formátem dlaždic. Dno niky je v panelu stěny
+// (panel-jambs.ts). Vše se počítá z ploch povrchů (covering/surfaces.ts).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -17,6 +18,7 @@ import { roomTiling, type SurfaceTiling } from '../covering/tiles.ts';
 import { bounds } from '../covering/tiling.ts';
 import type { FaceSide } from '../covering/types.ts';
 import { faceHeights, faceOpenings, type FaceOpening } from '../covering/wall-surfaces.ts';
+import { panelJambs } from './panel-jambs.ts';
 
 export interface PanelBox {
   readonly u0: number;
@@ -42,6 +44,11 @@ export interface RoomElevationPanel {
   readonly surfaces: readonly CoveringSurface[];
   readonly tilings: readonly SurfaceTiling[];
   readonly openings: readonly FaceOpening[];
+  /** Ostění a boky nik: v pohledu kolmé, nekreslí se, ale počítají se do rozpisky (krok D 2026-12-07). */
+  readonly counted?: {
+    readonly surfaces: readonly CoveringSurface[];
+    readonly tilings: readonly SurfaceTiling[];
+  };
 }
 
 /** Bod plochy panelu ve výkrese. */
@@ -126,6 +133,12 @@ function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[],
       (s) => s.place === 'wall' && s.wallId === run.wallId && s.side === run.side && s.run === index,
     );
     const ids = new Set(mine.map((s) => s.id));
+    const j = panelJambs(
+      surfaces.filter(
+        (s) => s.place === 'jamb' && s.wallId === run.wallId && s.side === run.side && s.run === index,
+      ),
+      tilings,
+    );
     const p: RoomElevationPanel = {
       key: `${run.wallId}:${run.side}/${index}`,
       mark: markOf(i),
@@ -136,9 +149,10 @@ function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[],
       dx: x,
       dy: 0,
       flipV: false,
-      surfaces: mine,
-      tilings: tilings.filter((t) => ids.has(t.surface.id)),
+      surfaces: [...mine, ...j.shown],
+      tilings: [...tilings.filter((t) => ids.has(t.surface.id)), ...j.shownTilings],
       openings: faceOpenings(model, room, wall, run, floorZ),
+      counted: { surfaces: j.hidden, tilings: j.hiddenTilings },
     };
     x += run.length + gap;
     return p;
@@ -146,19 +160,24 @@ function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[],
 }
 
 /** Panel podlahy / stropu ve druhé řadě s horní hranou v `top` a levou v `left`. */
-function flatPanel(t: SurfaceTiling, left: number, top: number): RoomElevationPanel {
-  const b = bounds(t.surface.polygons);
-  const flipV = t.surface.place === 'ceiling';
+function flatPanel(
+  s: CoveringSurface,
+  t: SurfaceTiling | undefined,
+  left: number,
+  top: number,
+): RoomElevationPanel {
+  const b = bounds(s.polygons);
+  const flipV = s.place === 'ceiling';
   return {
-    key: t.surface.place,
+    key: s.place,
     mark: '',
-    place: t.surface.place as 'floor' | 'ceiling',
+    place: s.place as 'floor' | 'ceiling',
     box: { u0: b.u0, v0: b.v0, u1: b.u1, v1: b.v1 },
     dx: left - b.u0,
     dy: flipV ? top + b.v0 : top - b.v1,
     flipV,
-    surfaces: [t.surface],
-    tilings: [t],
+    surfaces: [s],
+    tilings: t ? [t] : [],
     openings: [],
   };
 }
@@ -196,10 +215,13 @@ function computePanels(model: Model, room: Room, face: string | null, scale: num
   }
   const top = -ROW_GAP_MM * scale;
   let left = 0;
+  const surfaces = roomSurfaces(model, room);
   const flats = (['floor', 'ceiling'] as const).flatMap((place) => {
     const t = tilings.find((x) => x.surface.place === place);
-    if (!t) return [];
-    const p = flatPanel(t, left, top);
+    // Strop vždy (malba = množství barvy, rozhodnutí uživatele 2026-12-07 / D), podlaha s formátem dlaždic.
+    const s = place === 'ceiling' ? surfaces.find((x) => x.place === 'ceiling') : t?.surface;
+    if (!s || !s.polygons.length) return [];
+    const p = flatPanel(s, t, left, top);
     left += p.box.u1 - p.box.u0 + PANEL_GAP_MM * scale;
     return [p];
   });

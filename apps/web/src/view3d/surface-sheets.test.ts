@@ -110,4 +110,32 @@ describe('3D náhled / povrchy místností (prvky stavby 9): tenké plochy z já
     }
     expect(cuts.length).toBeGreaterThan(5);
   });
+
+  it('připomínka uživatele 2026-12-07 / D: nika ve 3D – boky, nadpraží, parapet i dno jako ve výkazu', () => {
+    const { f, walls, roomId, view } = room();
+    f.run('covering.assign', { roomId, place: 'walls', typeId: type(f.model, 'Malba bílá') });
+    const rows = () => {
+      const r = f.editor.query('covering.surfaces', { roomId });
+      return (r.ok ? r.data : []) as { place: string; wallId?: string; side?: string; area: number }[];
+    };
+    const side = rows().find((x) => x.place === 'wall' && x.wallId === walls[0])!.side;
+    f.run('opening.create', {
+      wallId: walls[0],
+      offset: 1000,
+      width: 600,
+      height: 400,
+      sill: 1000,
+      kind: 'niche',
+      depth: 100,
+      side,
+    });
+    const jambs = rows().filter((x) => x.place === 'jamb');
+    expect(jambs).toHaveLength(5);
+    const filter = { walls: new Set(walls), storeys: null, only: null };
+    const total = surfaceSheets(f.model, view, filter).reduce((a, x) => a + area(x.positions), 0);
+    const expected = rows()
+      .filter((x) => x.place === 'wall' || x.place === 'jamb')
+      .reduce((a, x) => a + x.area, 0);
+    expect(total / 1e6).toBeCloseTo(expected, 1);
+  });
 });

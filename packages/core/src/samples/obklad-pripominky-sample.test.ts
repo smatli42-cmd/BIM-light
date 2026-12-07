@@ -4,7 +4,9 @@ import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import { legendRows } from '../room-elevation/legend-rows.ts';
 import { buildSample } from './build.ts';
+import { roomSurfaces } from '../covering/surfaces.ts';
 import {
+  NICHE_CEILING_SCENE,
   TILE_LEGEND_SCENE,
   TILE_ORIGIN_SCENE,
   TILE_PARTS_SCENE,
@@ -85,5 +87,23 @@ describe('rozhodnutí uživatele 2026-12-07 / 1–3: scéna krizek-sparorezu', (
     const d = drawRoomElevation(m, view.id);
     expect(d.skipped).toEqual([]);
     expect(d.primitives.some((p) => p.source.role === 'úzký řez')).toBe(false);
+  });
+});
+
+describe('připomínka uživatele 2026-12-07 / D: scéna nika-strop a dům', () => {
+  it('strop v malbě ve výkresu, nika s pěti plochami; rozpiska sčítá malbu stěn i stropu', () => {
+    for (const sample of [NICHE_CEILING_SCENE, HOUSE]) {
+      const m = buildSample(sample, sequentialIds());
+      const bath = Object.values(m.rooms).find((r) => r.name === 'Koupelna')!;
+      const all = roomSurfaces(m, bath);
+      const niche = all.filter((s) => s.place === 'jamb' && m.openings[s.openingId!]?.kind === 'niche');
+      expect(new Set(niche.map((s) => s.jambPart))).toEqual(
+        new Set(['left', 'right', 'head', 'sill', 'back']),
+      );
+      const panels = elevationPanels(m, bath, null, 25);
+      expect(panels.some((p) => p.place === 'ceiling')).toBe(true);
+      const view = Object.values(m.roomElevations).find((e) => e.roomId === bath.id && e.face === null)!;
+      expect(drawRoomElevation(m, view.id).skipped).toEqual([]);
+    }
   });
 });

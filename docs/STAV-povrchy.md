@@ -3,7 +3,11 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
-## Připomínky k výkresu obkladu (2026-12-07; scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, `?ukazka=deleni-steny`)
+## Připomínky k výkresu obkladu (2026-12-07; scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, `?ukazka=deleni-steny`, `?ukazka=nika-strop`)
+
+- **D – strop a niky ve výměrách:** výkres celé místnosti kreslí strop vždy (i malbu), rozpiska sčítá m² všech
+  úprav včetně stropu a stran nik (Rozhodl Code 5 – rozhodnutí uživatele). Nika v koupelně scény i domu
+  `?ukazka=dum` (`samples/niche.ts`), krok AI `ai/scenario-tile-parts.test.ts`, e2e `rozpiska-obkladu.spec.ts`.
 
 - **A – rozpiska úprav se vzorky:** pod výkresem tabulka (`room-elevation/legend.ts`, data `legend-rows.ts`,
   vzorek `legend-swatch.ts`): číslo + čtvereček vzorku (barva z funkce grafiky, zmenšený spárořez typu s vazbou
@@ -226,8 +230,13 @@ Výkres obkladu:
    `crossOffset`, `TileLayout.cross`), ve výkresu i v půdorysu; tažení a klik přichytí křížení ke stěnám,
    otvorům, hranám zón a ploch; `covering.setOrigin at` = bod křížení. Uložený posun zůstává posunem
    počátku vůči bodu zarovnání (starší soubory beze změny vzhledu spárořezu).
-5. Podlaha (půdorys dlažby) a strop (zrcadlově) se v pohledu celé místnosti kreslí jen s formátem dlaždic;
-   strop se svislým posunem obráceně (tah nahoru ve výkresu = křížek jde s myší).
+5. **Rozhodnutí uživatele 2026-12-07 / D** (dříve Rozhodl Code: podlaha i strop jen s formátem dlaždic):
+   strop (zrcadlově) se v pohledu celé místnosti kreslí **vždy**, i malba bez formátu, aby rozpiska dala
+   m² barvy; podlaha (půdorys dlažby) dál jen s formátem dlaždic. Strop se svislým posunem obráceně (tah
+   nahoru ve výkresu = křížek jde s myší). Niky: dno (zadní plocha) je ve výkresu vidět na svém místě
+   ve stěně i se spárořezem, boky, nadpraží a parapet se nekreslí, ale sčítají se do rozpisky (`counted`
+   u panelu, `room-elevation/panel-jambs.ts`); dotaz ploch, výkaz i 3D je počítaly už dřív (ověřeno testy
+   `room-elevation/niche-ceiling.test.ts`, `view3d/surface-sheets.test.ts`).
 6. Výchozí styl výkresu: styl prvního půdorysu, je-li hrubý (Studie), tak první se střední podrobností
    (Projekt) – výkres obkladu bez spár nedává smysl. Měřítko 1:25 (praxe 1:20–1:25).
 7. Kóty jsou generované (ne uložené kóty), stejná kresba jako délková kóta v řezu, nastavení kót stylu.
