@@ -9,13 +9,12 @@ import { elevationPanels } from '../../room-elevation/panels.ts';
 import { DEFAULT_ROOM_ELEVATION_SCALE, type RoomElevation } from '../../room-elevation/types.ts';
 import type { Detail } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
-
-const DETAILS = ['coarse', 'medium', 'fine'] as const;
 import { roomOf } from '../room/room.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
 const GROUP = 'Povrchy';
+const DETAILS = ['coarse', 'medium', 'fine'] as const;
 
 export const roomElevationOf = (m: Model, id: Id): RoomElevation =>
   m.roomElevations[id] ?? fail('not-found', `Rozvinutý pohled ${id} neexistuje`);
