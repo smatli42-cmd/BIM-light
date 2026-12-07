@@ -3,6 +3,7 @@
 // při dalším importu „(3)“…, revize 35-2).
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { DisplaySettings, LayerCombination, OverrideCombination, Style } from './types.ts';
+import { uniqueName } from '../model/unique-name.ts';
 
 export type ImportMode = 'replace' | 'keep-both';
 
@@ -27,13 +28,6 @@ export function previewImport(current: DisplaySettings, incoming: DisplaySetting
   return Object.fromEntries(entries) as ImportPreview;
 }
 
-/** První volný název „… (2)“, „… (3)“… mezi názvy projektu i už dovezenými (revize 35-2). */
-function freeName(name: string, taken: Set<string>): string {
-  let n = 2;
-  while (taken.has(`${name} (${n})`)) n++;
-  return `${name} (${n})`;
-}
-
 function planIds(current: DisplaySettings, incoming: DisplaySettings, mode: ImportMode, newId: IdGenerator) {
   const idMap = new Map<Id, Id>();
   const names = new Map<Id, string>();
@@ -44,7 +38,7 @@ function planIds(current: DisplaySettings, incoming: DisplaySettings, mode: Impo
       const same = byName(existing, item.name);
       if (same && mode === 'replace') idMap.set(item.id, same.id);
       else idMap.set(item.id, existing[item.id] ? newId() : item.id);
-      const name = same && mode === 'keep-both' ? freeName(item.name, taken) : item.name;
+      const name = same && mode === 'keep-both' ? uniqueName(taken, item.name) : item.name;
       taken.add(name);
       names.set(item.id, name);
     }

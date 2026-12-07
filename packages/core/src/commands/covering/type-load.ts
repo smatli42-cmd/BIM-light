@@ -7,6 +7,7 @@ import type { Model } from '../../model/types.ts';
 import { putMaterial } from '../material/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { uniqueName } from '../../model/unique-name.ts';
 
 function ensureMaterial(model: Model, key: Id | null, newId: IdGenerator): { model: Model; id: Id | null } {
   const lib = COVERING_MATERIALS.find((m) => m.id === key);
@@ -19,12 +20,11 @@ function ensureMaterial(model: Model, key: Id | null, newId: IdGenerator): { mod
   return { model: putMaterial(model, { ...lib, id }), id };
 }
 
-function freeName(m: Model, base: string): string {
-  const names = new Set(Object.values(m.coveringTypes).map((t) => t.name));
-  let name = base;
-  for (let i = 2; names.has(name); i++) name = `${base} ${i}`;
-  return name;
-}
+const freeName = (m: Model, base: string) =>
+  uniqueName(
+    Object.values(m.coveringTypes).map((t) => t.name),
+    base,
+  );
 
 export const coveringTypeLoad = defineCommand<{ key: string }>({
   name: 'coveringType.load',

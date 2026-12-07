@@ -1,7 +1,13 @@
 // Záložka Střechy v okně Editor typů (hlášení uživatele 2026-11-28, vzor záložky Desky): vlevo hledání
 // a seznam typů (značka, tloušťka skladby, počet střech), uprostřed náhled řezu skladbou (šrafy, kóty,
 // referenční rovina = spodní líc nosné vrstvy), dole Duplikovat a Smazat. Vše přes příkazy roofType.*.
-import { roofLayerOffsets, roofTypeThickness, roofTypeUsage, type RoofType } from '@bim-light/core';
+import {
+  roofLayerOffsets,
+  roofTypeThickness,
+  roofTypeUsage,
+  type RoofType,
+  uniqueName,
+} from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { CompositionPreview } from './CompositionPreview.tsx';
@@ -77,12 +83,12 @@ export function RoofTypePreview(p: {
   );
 }
 
-function freeName(s: Session, base: string): string {
-  const names = new Set(Object.values(s.model.roofTypes).map((t) => t.name));
-  let name = base;
-  for (let i = 2; names.has(name); i++) name = `${base} (${i})`;
-  return name;
-}
+/** Volné jméno typu (jedna funkce jádra, R1207-6). */
+const freeName = (s: Session, base: string) =>
+  uniqueName(
+    Object.values(s.model.roofTypes).map((t) => t.name),
+    base,
+  );
 
 /** Použití, Duplikovat (vlastní kopie skladby) a Smazat (jen typ bez střech). */
 export function RoofTypeActions({ s, type }: { s: Session; type: RoofType }) {

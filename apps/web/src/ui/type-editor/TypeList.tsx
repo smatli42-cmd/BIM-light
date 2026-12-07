@@ -1,15 +1,15 @@
 // Levý sloupec okna Editor typů: seznam typů s hledáním, tloušťkou a použitím; nový typ, načtení
 // z knihovny typů a vyčištění nepoužitých. Vše přes příkazy jádra (wallType.*).
-import { bandThickness, WALL_TYPE_LIBRARY, wallTypeUsage } from '@bim-light/core';
+import { bandThickness, WALL_TYPE_LIBRARY, wallTypeUsage, uniqueName } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 
-function freeName(s: Session, base: string): string {
-  const names = new Set(Object.values(s.model.wallTypes).map((t) => t.name));
-  let name = base;
-  for (let i = 2; names.has(name); i++) name = `${base} ${i}`;
-  return name;
-}
+/** Volné jméno typu (jedna funkce jádra, R1207-6). */
+const freeName = (s: Session, base: string) =>
+  uniqueName(
+    Object.values(s.model.wallTypes).map((t) => t.name),
+    base,
+  );
 
 const pick = (s: Session, id: string | null | undefined) => {
   s.typeEditor = id ?? null;

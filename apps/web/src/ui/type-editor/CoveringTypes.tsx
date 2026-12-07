@@ -8,6 +8,7 @@ import {
   COVERING_TYPE_LIBRARY,
   coveringTypeUsage,
   type CoveringKind,
+  uniqueName,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { CoveringTypeEditor, pickNew } from './CoveringTypeEditor.tsx';
@@ -17,12 +18,12 @@ export { COVERINGS_TAB } from './covering-tab.ts';
 
 const order = (k: CoveringKind) => COVERING_KINDS.indexOf(k);
 
-function freeName(s: Session, base: string): string {
-  const names = new Set(Object.values(s.model.coveringTypes).map((t) => t.name));
-  let name = base;
-  for (let i = 2; names.has(name); i++) name = `${base} ${i}`;
-  return name;
-}
+/** Volné jméno typu (jedna funkce jádra, R1207-6). */
+const freeName = (s: Session, base: string) =>
+  uniqueName(
+    Object.values(s.model.coveringTypes).map((t) => t.name),
+    base,
+  );
 
 function Add({ s }: { s: Session }) {
   const inProject = new Set(Object.values(s.model.coveringTypes).map((t) => t.source?.itemId));

@@ -1,14 +1,14 @@
 // Spodek editoru typu desky: použití, Duplikovat (kopie dostane vlastní skladbu – jako Duplikovat
 // v Revitu) a Smazat (jen typ, který žádná deska nepoužívá). Vše přes příkazy slabType.* (základ 6).
-import { slabTypeUsage, type SlabType } from '@bim-light/core';
+import { slabTypeUsage, type SlabType, uniqueName } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
-function freeName(s: Session, base: string): string {
-  const names = new Set(Object.values(s.model.slabTypes).map((t) => t.name));
-  let name = base;
-  for (let i = 2; names.has(name); i++) name = `${base} (${i})`;
-  return name;
-}
+/** Volné jméno typu (jedna funkce jádra, R1207-6). */
+const freeName = (s: Session, base: string) =>
+  uniqueName(
+    Object.values(s.model.slabTypes).map((t) => t.name),
+    base,
+  );
 
 export function SlabTypeActions({ s, type }: { s: Session; type: SlabType }) {
   const used = slabTypeUsage(s.model, type.id);

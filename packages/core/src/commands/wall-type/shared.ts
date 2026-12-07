@@ -10,6 +10,7 @@ import { LAYER_FUNCTIONS, type HeightBand, type WallLayer, type WallType } from 
 import { wallTypeErrors } from '../../wall-type/validate.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
+import { uniqueName } from '../../model/unique-name.ts';
 
 /** Vlastnosti vrstvy (popis parametrů, základ 15b). */
 export const LAYER_FIELDS: Record<string, JsonSchema> = {
@@ -92,12 +93,8 @@ export function putValidType(model: Model, given: WallType): Model {
 
 /** Volný název typu: „X“, jinak „X (2)“, „X (3)“… */
 export function freeTypeName(model: Model, wanted: string, except?: Id): string {
-  const names = new Set(
-    Object.values(model.wallTypes)
-      .filter((t) => t.id !== except)
-      .map((t) => t.name),
-  );
-  let name = wanted;
-  for (let i = 2; names.has(name); i++) name = `${wanted} (${i})`;
-  return name;
+  const names = Object.values(model.wallTypes)
+    .filter((t) => t.id !== except)
+    .map((t) => t.name);
+  return uniqueName(names, wanted);
 }

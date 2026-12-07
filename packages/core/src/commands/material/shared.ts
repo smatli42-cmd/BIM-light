@@ -6,6 +6,7 @@ import { MATERIAL_CATEGORIES, type Material } from '../../material/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
+import { uniqueName } from '../../model/unique-name.ts';
 
 const color: JsonSchema = { type: 'string', description: 'barva #rrggbb' };
 const colorOrNull: JsonSchema = {
@@ -47,9 +48,9 @@ export function putMaterial(model: Model, m: Material): Model {
 }
 
 /** Volný název: „X (kopie)“, „X (kopie 2)“… */
-export function freeName(model: Model, base: string): string {
-  const names = new Set(Object.values(model.materials).map((m) => m.name));
-  let name = `${base} (kopie)`;
-  for (let i = 2; names.has(name); i++) name = `${base} (kopie ${i})`;
-  return name;
-}
+export const freeName = (model: Model, base: string): string =>
+  uniqueName(
+    Object.values(model.materials).map((m) => m.name),
+    `${base} (kopie)`,
+    (i) => `${base} (kopie ${i})`,
+  );
