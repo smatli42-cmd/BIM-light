@@ -171,6 +171,20 @@ export function elevationPanels(
   face: string | null,
   scale: number,
 ): RoomElevationPanel[] {
+  // Pamatuje se pro daný model (pohyb myši v okně výkresu se ptá na počátky při každém překreslení).
+  const m = cache.get(model) ?? new Map<string, RoomElevationPanel[]>();
+  cache.set(model, m);
+  const key = `${room.id}|${face ?? ''}|${scale}`;
+  const hit = m.get(key);
+  if (hit) return hit;
+  const out = computePanels(model, room, face, scale);
+  m.set(key, out);
+  return out;
+}
+
+const cache = new WeakMap<Model, Map<string, RoomElevationPanel[]>>();
+
+function computePanels(model: Model, room: Room, face: string | null, scale: number): RoomElevationPanel[] {
   const tilings = roomTiling(model, room);
   const walls = wallPanels(model, room, tilings, PANEL_GAP_MM * scale);
   if (face !== null) {
