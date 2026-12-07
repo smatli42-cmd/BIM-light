@@ -6,6 +6,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { add, dot, leftNormal, mid, mul, sub } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
+import { assemblySolids } from './parts/solids.ts';
 import { assembledSolids } from './solids-assembled.ts';
 import { winderMonolith } from './solids-winders.ts';
 import { p3, prism, slabParts } from './prism.ts';
@@ -18,6 +19,8 @@ export interface StairSolid {
   readonly key: string;
   /** Materiál dílu (chybí = materiál konstrukce typu). */
   readonly materialId?: string | null;
+  /** Díl skladby, ze kterého těleso je (K2); chybí u dosavadní konstrukce a podpor. */
+  readonly partId?: string;
 }
 
 /** Průřez stupně v souřadnicích (u podél ramene, z) – konvexní mnohoúhelník. */
@@ -54,8 +57,9 @@ function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[]
   return out;
 }
 
-/** Tělesa celého schodiště podle konstrukce typu (monolit zde, ostatní v solids-assembled.ts). */
+/** Tělesa celého schodiště: podle skladby (parts/), jinak podle konstrukce typu (monolit zde, ostatní v solids-assembled.ts). */
 export function stairSolids(g: StairGeometry): StairSolid[] {
+  if (g.type.assembly?.parts.length) return assemblySolids(g, g.type.assembly);
   return g.type.structure === 'slab' ? monolithSolids(g) : assembledSolids(g);
 }
 

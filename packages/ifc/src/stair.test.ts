@@ -85,3 +85,22 @@ describe('katalog-schodiste 9b: sloupek a patky ocelového schodiště v IFC (S5
     m.close();
   });
 });
+
+describe('navrh-schodiste-ai-2-rozhodnuti C7: skladba v IFC', () => {
+  it('navrh-schodiste-ai-2-rozhodnuti C7: dva středové pásy (Z3) – dva IfcMember STRINGER, stupnice v IfcStairFlight', () => {
+    const f = fixture();
+    f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const [stairId] = f.run('stair.createPreset', {
+      storeyId: f.storeyId,
+      shape: 'straight',
+      origin: { x: 0, y: 0 },
+    });
+    f.run('stair.setAssembly', { stairId, from: 'stredove-pasy' });
+    const m = open(exportIfc(f.model));
+    const members = m.lines(WebIFC.IFCMEMBER).filter((x) => x.PredefinedType.value === 'STRINGER');
+    expect(members).toHaveLength(2);
+    expect(m.lines(WebIFC.IFCSTAIRFLIGHT)).toHaveLength(1);
+    expect(m.lines(WebIFC.IFCSTAIR)[0].ObjectType.value).toBe('Trámové (schodnicové)');
+    m.close();
+  });
+});

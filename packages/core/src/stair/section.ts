@@ -19,12 +19,21 @@ import type { Stair } from './types.ts';
 const solidsOf = (model: Model, s: Stair): StairSolid[] => stairAllSolids(model, s);
 
 /** Průřez schodiště rovinou řezu (po úsecích zalomeného řezu). */
-export function stairCut(model: Model, s: Stair, f: SectionFrame, range: SectionRange | null): CutPiece[] {
+export function stairCut(
+  model: Model,
+  s: Stair,
+  f: SectionFrame,
+  range: SectionRange | null,
+  detail: Detail = 'medium',
+): CutPiece[] {
   // Průřez po materiálech dílů (ocel schodnic, dřevo nášlapů, ŽB deska) se šrafou každého materiálu.
-  const fallback = model.stairTypes?.[s.typeId]?.materialId ?? '';
+  // Skladba v hrubé podrobnosti: jeden obrys se šrafou nosného materiálu typu (obklad se nerozlišuje, K2).
+  const type = model.stairTypes?.[s.typeId];
+  const fallback = type?.materialId ?? '';
+  const merge = detail === 'coarse' && !!type?.assembly?.parts.length;
   const byMat = new Map<string, StairSolid[]>();
   for (const x of solidsOf(model, s)) {
-    const k = x.materialId ?? fallback ?? '';
+    const k = (merge ? fallback : (x.materialId ?? fallback)) ?? '';
     byMat.set(k, [...(byMat.get(k) ?? []), x]);
   }
   return [...byMat].flatMap(([mat, list]) => convexCut(s.id, mat, list, f, range));

@@ -9,6 +9,7 @@ import type { Id } from '../ids/index.ts';
 import type { HeightBinding } from '../model/height.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 import type { StairDivision, StairFootprintFrom, StairStepOverride, StairZone } from './footprint.ts';
+import type { StairAssembly } from './parts/types.ts';
 import type { WinderMethod } from './winders.ts';
 
 /** Kde leží zadaná čára v šířce ramene (Ardit „Výstupní čára“ vlevo / osa / vpravo, Revit Location Line). */
@@ -152,6 +153,11 @@ export interface StairType {
   /** Sada normových pravidel pro kontrolu. */
   readonly rulesId: Id;
   readonly plan: StairPlanDisplay;
+  /**
+   * Skladba dílů (K2, rozhodnutí C7): když je, kreslí se díly (stair/parts/) a pole konstrukce výše se z ní
+   * odvozují (parts/sync.ts); chybí / null = dosavadní konstrukce `structure`.
+   */
+  readonly assembly?: StairAssembly | null;
   readonly source?: { readonly libraryId: string; readonly itemId: string; readonly version: number };
 }
 

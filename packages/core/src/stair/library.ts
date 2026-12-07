@@ -4,7 +4,10 @@
 // (příkaz stairRules.update). Rozhodl Code k potvrzení (STAV-schodiste.md).
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { STAIR_STRUCTURE_NAMES, type StairRules, type StairType } from './types.ts';
+import { stairTypeName } from './parts/sync.ts';
+import type { StairRules, StairType } from './types.ts';
+
+export { stairTypeName };
 
 export const STAIR_LIBRARY_ID = 'bim-light-stairs';
 
@@ -109,10 +112,6 @@ export const DEFAULT_STAIR_PARTS: Pick<StairType, 'treads' | 'stringers' | 'land
   stringers: { layout: 'sides', shape: 'straight', width: 60, depth: 250, inset: 0, materialId: null },
   landing: 'slab',
 };
-
-/** Název typu podle konstrukce a stupně: „Monolitické 170/290“ (mění se s typem, dokud ho uživatel nepřejmenuje). */
-export const stairTypeName = (t: Pick<StairType, 'riserMax' | 'treadMin' | 'structure'>): string =>
-  `${STAIR_STRUCTURE_NAMES[t.structure] ?? 'Schodiště'} ${t.riserMax}/${t.treadMin}`;
 
 /** Další volná značka SCH1, SCH2… */
 export function nextStairMark(m: Model): string {
