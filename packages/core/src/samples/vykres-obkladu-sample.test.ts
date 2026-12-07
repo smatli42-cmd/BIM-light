@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
 import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { buildSample } from './build.ts';
-import { TILE_DRAWING_ORPHAN_SCENE, TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
+import {
+  TILE_DRAWING_ORPHAN_SCENE,
+  TILE_DRAWING_SCENE,
+  WALL_VIEW_EDIT_SCENE,
+} from './scenes-vykres-obkladu.ts';
 import { faceMissing } from '../room-elevation/face-missing.ts';
 
 describe('rozhodnuti-prvky-stavby / 9 spárořez: ukázka vykres-obkladu', () => {
@@ -25,5 +29,19 @@ describe('fronta-nalezu R1207-5: scéna vykres-bez-steny', () => {
     const m = buildSample(TILE_DRAWING_ORPHAN_SCENE, sequentialIds());
     const views = Object.values(m.roomElevations);
     expect(views.map((e) => faceMissing(m, e))).toEqual([false, true]);
+  });
+});
+
+describe('navrh-pohled-steny-edit 5: scéna pohled-steny-edit', () => {
+  it('obklad místnosti do 1302, jedna stěna (sprcha) má vlastní zóny ke stropu a svůj výkres', () => {
+    const m = buildSample(WALL_VIEW_EDIT_SCENE, sequentialIds());
+    const bath = Object.values(m.rooms).find((r) => r.name === 'Koupelna')!;
+    expect(bath.coverings?.wallZones?.[1]).toEqual({ typeId: 'cov-tiling-300x600', top: 1302 });
+    const own = Object.values(bath.coverings?.wallOverrides ?? {});
+    expect(own).toHaveLength(1);
+    expect(own[0]![2]).toEqual({ typeId: 'cov-tiling-300x600', top: null });
+    const views = Object.values(m.roomElevations);
+    expect(views.map((e) => e.name)).toContain('Sprcha');
+    for (const e of views) expect(drawRoomElevation(m, e.id).skipped).toEqual([]);
   });
 });

@@ -10,6 +10,8 @@ import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { ElevationInput } from './elevation-input.ts';
+import { drawZoneOverlay } from './zone-overlay.ts';
+import { NO_TYPE, TYPE_MIME } from './ZonePalette.tsx';
 
 function fit(v: Viewport, d: Drawing) {
   const pts = d.primitives.flatMap((p) =>
@@ -26,7 +28,8 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: Elev
   let fitted = false;
   return (mouse: Vec2 | null) => {
     if (!ctx || !s.model.roomElevations[id]) return;
-    const d = drawRoomElevation(input.previewModel() ?? s.model, id);
+    const model = input.previewModel() ?? s.model;
+    const d = drawRoomElevation(model, id);
     if (!fitted) {
       fit(v, d);
       fitted = true;
@@ -40,6 +43,7 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: Elev
     ctx.fillRect(0, 0, v.width, v.height);
     const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
     drawDrawing(r, d);
+    drawZoneOverlay(ctx, v, s, model, id, input.zones);
   };
 }
 
@@ -58,6 +62,34 @@ function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
   else s.redo();
   s.changed();
   return true;
+}
+
+/** Klávesy okna: Zpět / Znovu, Esc vypne štětec. */
+function keyDown(s: Session, index: number, e: KeyboardEvent) {
+  if (undoKey(s, index, e)) e.preventDefault();
+  else if (e.key === 'Escape' && s.active === index && s.elevationEdit.brush !== undefined) {
+    delete s.elevationEdit.brush;
+    s.changed();
+  }
+}
+
+/** Přetažení typu úpravy z palety okna na pás zóny (stejný příkaz jako štětec); vrátí odpojení. */
+function dropTarget(canvas: HTMLCanvasElement, input: ElevationInput, at: (e: MouseEvent) => Vec2) {
+  const over = (e: DragEvent) => {
+    if (e.dataTransfer?.types.includes(TYPE_MIME)) e.preventDefault();
+  };
+  const drop = (e: DragEvent) => {
+    const raw = e.dataTransfer?.getData(TYPE_MIME);
+    if (!raw) return;
+    e.preventDefault();
+    input.zones.paintAt(at(e), raw === NO_TYPE ? null : raw, e.ctrlKey || e.metaKey);
+  };
+  canvas.addEventListener('dragover', over);
+  canvas.addEventListener('drop', drop);
+  return () => {
+    canvas.removeEventListener('dragover', over);
+    canvas.removeEventListener('drop', drop);
+  };
 }
 
 function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number): () => void {
@@ -86,14 +118,15 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
     v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15),
     schedule()
   );
-  const onDown = (e: MouseEvent) => (input.down(at(e), e.button), schedule());
+  const onDown = (e: MouseEvent) => (input.down(at(e), e.button, e.ctrlKey || e.metaKey), schedule());
   const onMove = (e: MouseEvent) => {
     mouse = at(e);
     input.move(mouse, e.altKey);
     schedule();
   };
   const onUp = () => (input.up(), schedule());
-  const onKey = (e: KeyboardEvent) => undoKey(s, index, e) && e.preventDefault();
+  const onKey = (e: KeyboardEvent) => keyDown(s, index, e);
+  const offDrop = dropTarget(canvas, input, at);
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -112,6 +145,7 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
     offFont();
     canvas.removeEventListener('wheel', onWheel);
     canvas.removeEventListener('mousedown', onDown);
+    offDrop();
     window.removeEventListener('mousemove', onMove);
     window.removeEventListener('mouseup', onUp);
   };

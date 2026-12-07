@@ -34,6 +34,7 @@ import type { ScreenOptions, WindowState } from './screen.ts';
 import { initialScreen } from './screen-stored.ts';
 import { applyTheme, loadUi, saveUi, type Theme } from '../ui/theme.ts';
 import { applyUiSize, type UiSize } from './ui-scale.ts';
+import { loadElevationEdit } from './elevation-edit.ts';
 import type {
   MenuState,
   PetState,
@@ -92,6 +93,8 @@ export class Session {
   };
   /** Volby zobrazení okna ze spodní lišty (session/screen.ts). */
   screen: ScreenOptions = initialScreen();
+  /** Úpravy povrchů v okně výkresu obkladu: rozsah, přichycení, štětec (session/elevation-edit.ts). */
+  elevationEdit = loadElevationEdit();
   /** Zvolená sada zobrazení (styl) – filtruje Obsah (session/sets.ts); null = podle pracovního okna. */
   setStyleId: Id | null = null;
   /** Geometrická metoda nástroje Stěna (koncepce rozhraní, část 2 D). */

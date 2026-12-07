@@ -67,3 +67,41 @@ export const TILE_DRAWING_ORPHAN_SCENE: Sample = {
     c.line(vec(2400, 0), vec(2400, 2100), { typeId: c.type('Příčka 125'), referenceLine: 'axis' });
   },
 };
+
+/**
+ * Úpravy povrchů v pohledu na stěnu (návrh pohled-steny-edit, 2026-12-07): obklad místnosti do celé řady,
+ * jižní stěna = sprcha obložená až ke stropu (vlastní zóny), samostatný výkres sprchy.
+ */
+export const WALL_VIEW_EDIT_SCENE: Sample = {
+  key: 'pohled-steny-edit',
+  title: 'Povrchy v pohledu na stěnu – výška obkladu tažením, štětec, sprcha do stropu',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Koupelna z ukázky Výkres obkladu: obklad celé místnosti končí celou druhou řadou (1 302 mm), stěna se ' +
+    'sprchou má vlastní zóny – obklad až ke stropu (v okně hvězdička u označení). Zkus: Obsah → Projekt → ' +
+    'Výkresy obkladu → rozvinutý pohled. Táhni vodorovnou hranici obkladu – přichytí se na celé řady, ' +
+    'parapet a nadpraží (popisek u kurzoru), Alt volně; mění celou místnost, Ctrl nebo přepínač „Stěna“ ' +
+    'dole jen tu stěnu. Klik do pásu ho vybere (info box › Povrchy › Zóna: typ, výška, Rozdělit, Sloučit). ' +
+    'V liště dole klikni na typ (štětec) a klikej do pásů, nebo typ přetáhni na pás; Esc štětec vypne. ' +
+    'Každá úprava je jeden krok Ctrl+Z; „Sjednotit“ v info boxu vrátí stěny k místnosti.',
+  build(c) {
+    TILE_DRAWING_SCENE.build(c);
+    const bath = Object.values(c.model.rooms).find((r) => r.name === 'Koupelna');
+    if (!bath) return;
+    c.run('covering.setZone', { roomId: bath.id, index: 1, top: 1302 });
+    const south = elevationPanels(c.model, bath, null, 25).find((p) => {
+      const w = p.wallId ? c.model.elements[p.wallId] : undefined;
+      return w?.category === 'wall' && w.path.start.y === w.path.end.y && w.path.start.y < 100;
+    });
+    if (!south?.wallId) return;
+    const where = { roomId: bath.id, wallId: south.wallId, side: south.side };
+    c.run('covering.setZone', { ...where, index: 2, typeId: 'cov-tiling-300x600' });
+    c.run('roomElevation.create', {
+      roomId: bath.id,
+      wallId: south.wallId,
+      side: south.side,
+      name: 'Sprcha',
+    });
+  },
+};

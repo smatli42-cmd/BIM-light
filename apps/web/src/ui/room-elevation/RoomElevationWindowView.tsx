@@ -10,6 +10,7 @@ import { ScaleSelect } from '../ViewControls.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
 import { RoomElevationCanvas } from './RoomElevationCanvas.tsx';
 import { FaceMissingBar } from './FaceMissingBar.tsx';
+import { ZonePalette } from './ZonePalette.tsx';
 
 const DETAILS = [
   ['coarse', 'Hrubá'],
@@ -73,6 +74,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
         </span>
         <FaceMissingBar s={s} e={e} />
         <RoomElevationCanvas s={s} id={e.id} index={index} />
+        {!suffix && <ZonePalette s={s} />}
         {!suffix && <CanvasOverlays session={s} />}
       </main>
     </section>

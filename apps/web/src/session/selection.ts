@@ -19,6 +19,8 @@ export interface FacePick {
   readonly roomId: Id;
   readonly wallId: Id;
   readonly side: FaceSide;
+  /** Vybraná výšková zóna líce (klik do pásu ve výkresu obkladu); chybí = celý líc. */
+  readonly zone?: number;
 }
 
 /**
