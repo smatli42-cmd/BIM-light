@@ -144,7 +144,7 @@ schodnicemi stojí za vnějším lícem schodnice a kotví se od její horní hr
 - zadaná čára může ležet v **ose** ramene, nebo na **levém / pravém** okraji (ve směru výstupu);
 - v zalomení je **podesta** (čtverec šířky ramene), nebo **zabíhavé stupně**; u schodiště s více lomy jde
   v info boxu (*Lom 1*, *Lom 2*…) zvolit každý lom zvlášť; předvolby **do L** a **do U se zabíhavými stupni**;
-- točité (po oblouku) a vřetenové schodiště přijdou později.
+- **točité** (rameno po oblouku kolem volného zrcadla, viz níže); vřetenové schodiště přijde později.
 
 ## Zabíhavé stupně
 
@@ -167,6 +167,26 @@ a nakresli L nebo U (rovná mezipodesta zůstane podestou). U hotového schodiš
 lom zvlášť (*Lom 1: Podesta / Zabíhavé stupně*) – ramena a podesta se sloučí v jednu zónu, nebo zóna rozdělí
 v ohybu; jeden krok Zpět. Když je kosý stupeň užší než 130 mm, *Kontrola ČSN* nabídne opravy: podestu v lomu,
 nebo druhou metodu vyrovnání, pokud pomůže. Ukázka: [zabíhavé stupně ze dvou okrajů](ukazka:schodiste-zabihave-zony).
+
+## Točité schodiště (rameno po oblouku)
+
+Rameno po oblouku je zóna stopy, jejíž okraje jsou dva soustředné oblouky kolem **středu**; hrany stupňů leží
+na paprscích ze středu (klínové stupně). Zadává se středem, **vnitřním poloměrem** (zrcadlo), šířkou ramene
+a **středovým úhlem** (nejvýš jedna otáčka, 360°). Výstupní čára je kružnice: u ramene širokého do 1 100 mm
+leží 400 mm od vnějšího okraje (u užšího v ose), u širšího 300 mm od vnitřního okraje. Na ní mají všechny
+stupně stejné *b* (po tětivě). Kontrola ČSN hlídá **nejužší stupeň u vnitřního okraje** (aspoň 130 mm, nebo
+b/2) a nabídne opravu – větší vnitřní poloměr. Rameno po oblouku může navazovat na přímé rameno přes podestu.
+
+**Jak na to:** nástroj *Schodiště › Předvolba › Točité*, nastav *Vnitřní poloměr* a *Středový úhel* (prázdné =
+úhel vyjde z počtu stupňů a b typu), klikni nástup (střed první podstupnice) a směr výstupu; *Otočení* (doleva / doprava)
+určí, kde je střed. U hotového schodiště má rameno po oblouku tři úchopy: **konec** (mění úhel, začátek stojí)
+a **vnitřní / vnější okraj** (mění poloměr). AI zadá totéž příkazy `stair.createPreset` (`shape: "curved"`,
+`radius`, `sweep`), `stair.create` se zónou `arc: {center, sweep}` (kladný úhel = doleva) a `stair.setFootprint`
+(`sweep`, `inner`, `outer`). V 3D má monolit šroubový podhled složený z rovinných plošek.
+
+**Typický postup:** zvol vnitřní poloměr podle místa (zrcadlo 300–600 mm), nech úhel vyjít z výpočtu a podívej
+se do Kontroly; je-li nejužší stupeň u zrcadla úzký, přijmi opravu nebo zvětši šířku. Ukázky:
+[točité kolem zrcadla](ukazka:schodiste-tocite), [rameno po oblouku za podestou](ukazka:schodiste-oblouk-rameno).
 
 ## Atyp stupně (vlastní tvar)
 

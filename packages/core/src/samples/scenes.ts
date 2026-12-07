@@ -82,8 +82,10 @@ import { STAIR_AI_HALL, STAIR_AI_HALL_L } from './scenes-schodiste-ai.ts';
 import { STAIR_K3_SCENES } from './scenes-schodiste-k3.ts';
 import { STAIR_K3B_SCENES } from './scenes-schodiste-k3b.ts';
 import { SECTION_WINDOWS_SCENE } from './scenes-rez-okna.ts';
+import { STAIR_K4A_SCENES } from './scenes-schodiste-k4.ts';
 
 export const SCENES: readonly Sample[] = [
+  ...STAIR_K4A_SCENES,
   ...STAIR_K3B_SCENES,
   WALL_VIEW_EDIT_SCENE,
   ...STAIR_K3_SCENES,
