@@ -4,7 +4,12 @@ import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import { legendRows } from '../room-elevation/legend-rows.ts';
 import { buildSample } from './build.ts';
-import { TILE_LEGEND_SCENE, TILE_ORIGIN_SCENE, WALL_SPLIT_SCENE } from './scenes-obklad-pripominky.ts';
+import {
+  TILE_LEGEND_SCENE,
+  TILE_ORIGIN_SCENE,
+  TILE_PARTS_SCENE,
+  WALL_SPLIT_SCENE,
+} from './scenes-obklad-pripominky.ts';
 import { elevationRegions } from '../room-elevation/regions.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
 import { HOUSE } from './house.ts';
@@ -36,8 +41,10 @@ describe('připomínky výkres obkladu 2026-12-07 / B: scéna pocatek-sparorezu 
       const m = buildSample(sample, sequentialIds());
       const bath = Object.values(m.rooms).find((r) => r.name === 'Koupelna')!;
       const view = Object.values(m.roomElevations).find((e) => e.roomId === bath.id && e.face === null)!;
-      const o = elevationOrigins(m, view.id).find((x) => x.panel.openings.some((q) => q.v0 > 500))!;
-      const axis = originSnaps(bath, o.panel).u.find((x) => x.label === 'osa otvoru')!.value;
+      const wall = elevationOrigins(m, view.id).filter((x) => x.panel.openings.some((q) => q.v0 > 500));
+      const axis = originSnaps(bath, wall[0]!.panel).u.find((x) => x.label === 'osa otvoru')!.value;
+      // Posun dostala část obkladu, do které bod padl (rozhodnutí uživatele 2026-12-07 / 2).
+      const o = wall.find((x) => Math.abs(x.cross.x - axis) < 0.01)!;
       expect(o.cross.x).toBeCloseTo(axis);
       expect(o.cross.y).toBeCloseTo(y);
     }
@@ -61,5 +68,22 @@ describe('připomínky výkres obkladu 2026-12-07 / C: scéna deleni-steny a dů
     const hb = Object.values(house.rooms).find((r) => r.name === 'Koupelna')!;
     const hv = Object.values(house.roomElevations).find((e) => e.roomId === hb.id && e.face === null)!;
     expect(elevationRegions(house, hv.id).map((r) => r.region.u0.from)).toEqual(['start']);
+  });
+});
+
+describe('rozhodnutí uživatele 2026-12-07 / 1–3: scéna krizek-sparorezu', () => {
+  it('sokl za dveřmi má vlastní křížek na hraně dveří, před dveřmi své zarovnání; úzké řezy bez výplně', () => {
+    const m = buildSample(TILE_PARTS_SCENE, sequentialIds());
+    const view = Object.values(m.roomElevations).find((e) => e.face === null)!;
+    const all = elevationOrigins(m, view.id);
+    const wall = all.filter((o) => o.panel.openings.some((q) => q.v0 < 10));
+    const door = wall[0]!.panel.openings.find((q) => q.v0 < 10)!;
+    const sokl = wall.filter((o) => o.bounds && o.bounds.v1 <= 101);
+    expect(sokl).toHaveLength(2);
+    expect(sokl.some((o) => Math.abs(o.cross.x - door.u1) < 0.01 && Math.abs(o.cross.y) < 0.01)).toBe(true);
+    expect(view.narrowCuts).toBeUndefined();
+    const d = drawRoomElevation(m, view.id);
+    expect(d.skipped).toEqual([]);
+    expect(d.primitives.some((p) => p.source.role === 'úzký řez')).toBe(false);
   });
 });

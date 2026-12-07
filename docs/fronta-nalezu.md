@@ -194,8 +194,10 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 27-2 | nízký | C | Mezipaměti ploch povrchů a spárořezu jsou klíčované celým `Model` (`covering/surfaces.ts`, `tiles.ts`). |
 | 27-3 | nízký | B | Náhradní barva povrchu bez materiálu je napevno `#d8d8d8` mimo funkci grafiky (`covering/color.ts`). |
 | 27-4 | nízký | A | Výjimky povrchů pro stěnu zůstávají v místnosti i po smazání stěny (`covering/types.ts`, `rules/delete.ts`). |
-| R1207-10 | nízký | A | `covering.setOrigin` s `at` počítá posun vůči kotvě první plochy líce se spárořezem (`commands/covering/origin.ts › offsetFor`); u líce s víc dlážděnými zónami / úseky má každá plocha vlastní kotvu – výkres (úchyt první plochy) a dotaz `covering.originPoints` berou tutéž, ale pořadí není vynucené testem. *(kontrola kroku B)* |
 | R1207-11 | nízký | D | Chybí testy posunu počátku na stropu (`flipV` v `room-elevation/origins.ts › toPlane`), u stěny navázané přes roh s `at` a nástroje `tileOrigin` v půdorysu mimo e2e. *(kontrola kroku B)* |
+| R1207-12 | nízký | C | Najetí myší ve výkresu obkladu volá `elevationRegions` (plochy přes zóny všech panelů) bez paměti při každém pohybu (`room-elevation/regions.ts`, `ui/room-elevation/region-input.ts`); u velké místnosti s mnoha plochami může zpomalit. *(kontrola kroku C)* |
+| R1207-13 | nízký | A | `originUnder` vybírá část líce podle obálky, ne podle obrysu (`room-elevation/origins.ts`); u části ve tvaru L kolem plochy může klik „Posunout počátek“ trefit jinou část, než pod kterou je. *(doplnění 2)* |
+| R1207-14 | nízký | A | Po `wall.split` obrys místnosti v místě řezu nemá vrchol, takže celý líc (zóny, plochy, spárořez) dál patří jedné části (`covering/faces.ts › classify`); plochy se proto přesouvají jen tam, kde líc opravdu leží (`covering/split-regions.ts`). *(kontrola kroku C)* |
 
 ## Kóty
 

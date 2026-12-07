@@ -35,6 +35,24 @@ function DetailSelect(p: { value: string; suffix: string; onPick: (d: string) =>
   );
 }
 
+/** Zvýraznění úzkých řezů (rozhodnutí uživatele 2026-12-07 / 3: výchozí vypnuto). */
+function NarrowToggle(p: { on: boolean; suffix: string; onSet: (v: boolean) => void }) {
+  return (
+    <label
+      class="muted"
+      title="Zvýraznit úzké řezy dlaždic výplní (výchozí vypnuto; počet úzkých řezů je v info boxu vždy)"
+    >
+      <input
+        type="checkbox"
+        data-testid={`elevation-narrow${p.suffix}`}
+        checked={p.on}
+        onChange={(ev) => p.onSet(ev.currentTarget.checked)}
+      />
+      Úzké řezy
+    </label>
+  );
+}
+
 export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomElevation; cls: string }) {
   const { s, index, e } = p;
   const suffix = index === s.active ? '' : '-passive';
@@ -71,18 +89,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
           ))}
         </select>
         <DetailSelect value={detail} suffix={suffix} onPick={(d) => upd({ detail: d })} />
-        <label
-          class="muted"
-          title="Zvýraznit úzké řezy dlaždic výplní (výchozí vypnuto; počet úzkých řezů je v info boxu vždy)"
-        >
-          <input
-            type="checkbox"
-            data-testid={`elevation-narrow${suffix}`}
-            checked={e.narrowCuts === true}
-            onChange={(ev) => upd({ narrowCuts: ev.currentTarget.checked })}
-          />
-          Úzké řezy
-        </label>
+        <NarrowToggle on={e.narrowCuts === true} suffix={suffix} onSet={(v) => upd({ narrowCuts: v })} />
         <span class="spacer" />
         <ScaleSelect value={e.scale} onPick={(scale) => upd({ scale })} testid={`elevation-scale${suffix}`} />
       </div>

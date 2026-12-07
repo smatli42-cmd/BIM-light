@@ -137,6 +137,11 @@ s mozaikou do stropu, stěna C čtverec mozaiky uprostřed s počátkem ve stře
   pokračují ze stěny na stěnu, jako by se stěny rozvinuly do pásu. Pás začíná na nejdelší stěně a postupuje
   oběma směry po obvodu; nenavazující roh vyjde naproti ní. Posun počátku kterékoli stěny posune celý pás.
   Bez volby má každá stěna vlastní zarovnání (symetrické řezy u rohů).
+- **Každá oddělená část má svůj křížek** (bez spár přes roh): sokl, obklad nad ním, kus soklu za dveřmi,
+  plocha na stěně – každou zarovnáš zvlášť a ostatní se nehnou. Číselný posun v info boxu platí pro
+  vybranou zónu nebo plochu. Pro AI: `covering.originPoints` vrátí každou část s `part` a `bounds`,
+  `covering.setOrigin` s `part` (nebo `at` do části); bez `part` posune celou stěnu. Vyzkoušej na ukázce
+  [křížek spárořezu](ukazka:krizek-sparorezu).
 
 ## Spáry ve 3D
 

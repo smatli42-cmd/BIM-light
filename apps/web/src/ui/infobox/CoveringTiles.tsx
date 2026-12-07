@@ -2,7 +2,14 @@
 // na úzké řezy, spáry přes roh (covering.setTileWrap) a posun počátku spárořezu číslem (podlaha a vybraná
 // stěna) nebo tlačítkem Posunout počátek (klik na bod v půdorysu / ve výkresu obkladu). Tažení počátku
 // dlažby je v půdorysu (křížek ve vybrané místnosti). Vše příkazem covering.setOrigin; počítá jádro.
-import { narrowLimit, roomTiling, tileCounts, type Room, type SurfaceTiling } from '@bim-light/core';
+import {
+  narrowLimit,
+  roomTiling,
+  splitPartKey,
+  tileCounts,
+  type Room,
+  type SurfaceTiling,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { openRoomElevation } from '../../session/section-windows.ts';
 import { NumberInput } from '../NumberInput.tsx';
@@ -26,33 +33,43 @@ function pickOrigin(s: Session, r: Room, key: string) {
   s.changed();
 }
 
+/** Klíč části líce / plochy (rozhodnutí uživatele 2026-12-07 / 2): `wallId:strana#plocha/část`. */
+function parseKey(key: string) {
+  const { base, part } = splitPartKey(key);
+  const [face = base, region] = base.split('#');
+  const [wallId, side] = face.includes(':') ? face.split(':') : [];
+  return { face, region, part, wallId, side };
+}
+
 /** Posun počátku jedné plochy (X po ploše, Y nahoru / v půdorysu). */
 function OriginRow({ s, r, t }: { s: Session; r: Room; t: SurfaceTiling }) {
   const key = t.originKey;
   if (!key) return null;
-  const [wallId, side] = key.includes(':') ? key.split(':') : [];
+  const { face, region, part, wallId, side } = parseKey(key);
   const place = wallId ? 'wall' : key;
   const set = (x: number, y: number) =>
     s.run('covering.setOrigin', {
       roomId: r.id,
       place,
       ...(wallId && { wallId, side }),
+      ...(region && { region }),
+      ...(part && { part }),
       offset: { x, y },
     });
   const id = wallId ? 'wall' : key;
   const canPick =
     !wallId ||
-    Object.values(s.model.roomElevations).some((x) => x.roomId === r.id && (x.face ?? key) === key);
+    Object.values(s.model.roomElevations).some((x) => x.roomId === r.id && (x.face ?? face) === face);
   return (
     <div class="ib-row" data-testid={`tiles-origin-${id}`}>
       <span class="muted">
-        {SIDE_NAME[key] ?? 'Vybraná stěna'} – posun počátku {FROM[t.tile.align]}
+        {SIDE_NAME[key] ?? (region ? 'Vybraná plocha' : 'Vybraná stěna')} – posun počátku {FROM[t.tile.align]}
       </span>
       {canPick && (
         <button
           data-testid={`tiles-origin-${id}-pick`}
           title="Klikni na bod (roh, střed stěny, osa okna…), kde má spárořez začínat"
-          onClick={() => pickOrigin(s, r, key)}
+          onClick={() => pickOrigin(s, r, face)}
         >
           Posunout počátek
         </button>
@@ -94,17 +111,25 @@ function Narrow({ list }: { list: readonly SurfaceTiling[] }) {
   );
 }
 
+/** Spárořez vybraného líce: část vybrané plochy přes zóny, jinak vybrané zóny, jinak první část líce. */
+function faceTiling(
+  list: readonly SurfaceTiling[],
+  f: { wallId: string; side: string; zone?: number; region?: string },
+): SurfaceTiling | undefined {
+  const mine = list.filter(
+    (t) => t.surface.place === 'wall' && t.surface.wallId === f.wallId && t.surface.side === f.side,
+  );
+  if (f.region) return mine.find((t) => t.surface.region === f.region);
+  const zones = mine.filter((t) => !t.surface.region);
+  return (f.zone !== undefined && zones.find((t) => t.surface.zone === f.zone)) || zones[0];
+}
+
 export function CoveringTiles({ s, r }: { s: Session; r: Room }) {
   const list = roomTiling(s.model, r);
   if (!list.length) return null;
   const f = s.selection.face;
   // Se spárami přes roh má stěna klíč hlavní stěny – posun pak táhne celý pás.
-  const face =
-    f && f.roomId === r.id
-      ? list.find(
-          (t) => t.surface.place === 'wall' && t.surface.wallId === f.wallId && t.surface.side === f.side,
-        )
-      : undefined;
+  const face = f && f.roomId === r.id ? faceTiling(list, f) : undefined;
   const floor = list.find((t) => t.originKey === 'floor');
   return (
     <div data-testid="covering-tiles">

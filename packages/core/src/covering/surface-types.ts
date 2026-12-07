@@ -13,6 +13,8 @@ export type JambPart = 'left' | 'right' | 'head' | 'sill' | 'back';
 
 export interface JambAt {
   readonly u0: number;
+  /** Druhý okraj otvoru na líci (pravé ostění). */
+  readonly u1?: number;
   readonly v0: number;
   readonly v1: number;
   readonly depth: number;

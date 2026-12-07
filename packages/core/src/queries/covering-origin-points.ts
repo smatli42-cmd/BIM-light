@@ -3,6 +3,7 @@
 // z `snaps` a zavolá covering.setOrigin s `at`.
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
+import { bounds } from '../covering/tiling.ts';
 import { FACE_SIDES, faceKey, type FaceSide } from '../covering/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { originSnaps } from '../room-elevation/origin-snaps.ts';
@@ -19,6 +20,13 @@ interface Params {
   side?: FaceSide;
 }
 
+const bnd = (b: { u0: number; v0: number; u1: number; v1: number }) => ({
+  u0: r1(b.u0),
+  v0: r1(b.v0),
+  u1: r1(b.u1),
+  v1: r1(b.v1),
+});
+
 export const coveringOriginPoints = defineQuery<Params, unknown>({
   name: 'covering.originPoints',
   label: 'Počátek spárořezu',
@@ -29,8 +37,10 @@ export const coveringOriginPoints = defineQuery<Params, unknown>({
     'spáry), offset = uložený posun, box = rozsah plochy (u po líci, v výška nad ' +
     'čistou podlahou; podlaha x, y půdorysu) a snaps = body k přichycení po osách (u: roh stěny, střed ' +
     'stěny, osa / hrana otvoru, hrana plochy; v: podlaha, strop, střed výšky, parapet, nadpraží, hrana ' +
-    'zóny, hrana plochy). Plocha přes zóny (covering.addRegion) má vlastní záznam s region. Posun: ' +
-    'covering.setOrigin s at = {x: hodnota u, y: hodnota v} (a region u plochy) – na ten bod přijde cross.',
+    'zóny, hrana plochy). Každá oddělená část ' +
+    'líce (zóna, kus oddělený otvorem nebo plochou) má vlastní záznam s part a bounds (obálka části), ' +
+    'plocha přes zóny (covering.addRegion) navíc region. Posun: ' +
+    'covering.setOrigin s at = {x: hodnota u, y: hodnota v} (a region, part) – na ten bod přijde cross.',
   group: 'Povrchy',
   params: S.object(
     {
@@ -48,7 +58,7 @@ export const coveringOriginPoints = defineQuery<Params, unknown>({
     const panels = elevationPanels(m, room, face, 1).filter((x) => x.place === p.place);
     return panels.flatMap((panel) =>
       panel.tilings
-        // Jeden záznam na klíč (líc, plocha přes zóny): první plocha klíče = kotva pro at (fronta R1207-10).
+        // Jeden záznam na klíč = část líce nebo plochy (rozhodnutí uživatele 2026-12-07 / 2).
         .filter((t, i, all) => t.originKey && all.findIndex((x) => x.originKey === t.originKey) === i)
         .map((t) => {
           const s = originSnaps(room, panel);
@@ -56,13 +66,14 @@ export const coveringOriginPoints = defineQuery<Params, unknown>({
           return {
             key: t.originKey,
             ...(t.surface.region && { region: t.surface.region }),
+            ...(t.part && { part: t.part, bounds: bnd(bounds(t.polygons)) }),
             typeId: t.type.id,
             align: t.tile.align,
             anchor: pt(t.layout.anchor),
             origin: pt(t.layout.origin),
             cross: pt(t.layout.cross),
             offset: pt(t.offset),
-            box: { u0: r1(panel.box.u0), v0: r1(panel.box.v0), u1: r1(panel.box.u1), v1: r1(panel.box.v1) },
+            box: bnd(panel.box),
             snaps: { u: s.u.map(label), v: s.v.map(label) },
           };
         }),

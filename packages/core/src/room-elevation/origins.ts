@@ -4,6 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { splitPartKey } from '../covering/tile-parts.ts';
 import { bounds } from '../covering/tiling.ts';
 import type { Room } from '../room/types.ts';
 import { originSnaps, snapOrigin, type SnappedOrigin } from './origin-snaps.ts';
@@ -11,10 +12,11 @@ import { elevationPanels, toDrawing, toPlaneDelta, type RoomElevationPanel } fro
 
 export interface ElevationOrigin {
   readonly roomId: Id;
-  /** Klíč posunu (`floor`, `ceiling`, `wallId:strana`, `wallId:strana#plocha`). */
+  /** Klíč posunu (`floor`, `ceiling`, část líce `wallId:strana/r0z1p0`, část plochy `…#plocha/p0`). */
   readonly key: string;
-  /** Plocha přes zóny (vlastní počátek) a její obálka v rovině panelu. */
+  /** Plocha přes zóny, část (rozhodnutí uživatele 2026-12-07 / 2) a obálka části v rovině panelu. */
   readonly region?: string;
+  readonly part?: string;
   readonly bounds?: { readonly u0: number; readonly v0: number; readonly u1: number; readonly v1: number };
   readonly panel: RoomElevationPanel;
   /** Bod zarovnání, počátek a křížení spár (křížek) v rovině plochy (u, v). */
@@ -26,8 +28,9 @@ export interface ElevationOrigin {
 }
 
 /**
- * Počátky spárořezu pohledu: jeden křížek na panel a klíč. Líc rozdělený na víc úseků má křížek v každém
- * úseku, všechny táhnou týž `covering.setOrigin`, takže se pohnou spolu.
+ * Počátky spárořezu pohledu: jeden křížek na panel a klíč – každá oddělená část líce (zóna, kus oddělený
+ * otvorem nebo plochou, plocha přes zóny) má svůj. Se spárami přes roh mají stěny klíč hlavní stěny
+ * a táhnou týž `covering.setOrigin`, takže se pohnou spolu.
  */
 export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin[] {
   const e = model.roomElevations[elevationId];
@@ -41,6 +44,7 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
       seen.add(`${panel.key}|${key}`);
       const { anchor, origin, cross } = t.layout;
       const region = t.surface.region;
+      const own = region || t.part;
       return [
         {
           roomId: room.id,
@@ -50,7 +54,9 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
           origin,
           cross,
           at: toDrawing(panel, cross),
-          ...(region && { region, bounds: bounds(t.surface.polygons) }),
+          ...(region && { region }),
+          ...(t.part && { part: t.part }),
+          ...(own && { bounds: bounds(t.polygons) }),
         },
       ];
     }),
@@ -61,10 +67,19 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
 export function originParams(o: ElevationOrigin, delta: Vec2) {
   const d = toPlaneDelta(o.panel, delta);
   const offset = { x: o.origin.x + d.x - o.anchor.x, y: o.origin.y + d.y - o.anchor.y };
-  const [face, region] = o.key.split('#');
+  const { base, part } = splitPartKey(o.key);
+  const [face, region] = base.split('#');
   const [wallId, side] = face?.includes(':') ? face.split(':') : [];
   return wallId
-    ? { roomId: o.roomId, place: 'wall' as const, wallId, side, ...(region && { region }), offset }
+    ? {
+        roomId: o.roomId,
+        place: 'wall' as const,
+        wallId,
+        side,
+        ...(region && { region }),
+        ...(part && { part }),
+        offset,
+      }
     : { roomId: o.roomId, place: o.key as 'floor' | 'ceiling', offset };
 }
 
@@ -78,8 +93,8 @@ const inside = (q: Vec2, b: { u0: number; v0: number; u1: number; v1: number }) 
   q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;
 
 /**
- * Počátek pro bod výkresu `at` (klik „Posunout počátek“): plocha přes zóny, do které bod padne (horní
- * vyhrává), jinak počátek líce / podlahy / stropu jeho panelu; nebo null.
+ * Počátek pro bod výkresu `at` (klik „Posunout počátek“): část, do které bod padne (plocha přes zóny leží
+ * nahoře a vyhrává), jinak počátek líce / podlahy / stropu jeho panelu; nebo null.
  */
 export function originUnder(model: Model, elevationId: Id, at: Vec2): ElevationOrigin | null {
   const list = elevationOrigins(model, elevationId).filter((o) => inside(toPlane(o.panel, at), o.panel.box));

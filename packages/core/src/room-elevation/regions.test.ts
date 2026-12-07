@@ -88,7 +88,7 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy přes zóny ve vý
     const d = drawRoomElevation(f.model, id);
     expect(d.primitives.filter((x) => x.source?.role === 'hranice plochy').length).toBeGreaterThanOrEqual(4);
     const own = elevationOrigins(f.model, id).find((o) => o.region === 'p1')!;
-    expect(own.key).toBe(`${p.wallId}:${p.side}#p1`);
+    expect(own.key).toBe(`${p.wallId}:${p.side}#p1/p0`);
     expect(originUnder(f.model, id, { x: p.dx + 500, y: 600 })?.region).toBe('p1');
     expect(originUnder(f.model, id, { x: p.dx + 1500, y: 600 })?.region).toBeUndefined();
     const pts = coveringOriginPoints.run(f.model, {
@@ -97,7 +97,8 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy přes zóny ve vý
       wallId: p.wallId!,
       side: p.side!,
     }) as { region?: string; snaps: { u: { label: string }[] } }[];
-    expect(pts.map((x) => x.region ?? null)).toEqual([null, 'p1']);
+    expect(pts.filter((x) => x.region).map((x) => x.region)).toEqual(['p1']);
+    expect(pts.length).toBeGreaterThan(1);
     expect(pts[0]!.snaps.u.map((x) => x.label)).toContain('hrana plochy');
   });
 });

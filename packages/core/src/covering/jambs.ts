@@ -114,7 +114,7 @@ export function jambSurfaces(
             zone: b?.index ?? 0,
             openingId: o.id,
             jambPart: p.part,
-            jambAt: { u0: fo.u0, v0: fo.v0, v1: fo.v1, depth },
+            jambAt: { u0: fo.u0, u1: fo.u1, v0: fo.v0, v1: fo.v1, depth },
             typeId: b?.typeId ?? null,
             polygons,
             frame: p.frame,

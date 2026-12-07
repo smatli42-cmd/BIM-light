@@ -92,15 +92,17 @@ function originsFor(
 ): Record<string, { x: number; y: number }> {
   const out: Record<string, { x: number; y: number }> = {};
   for (const [k, v] of Object.entries(origins)) {
-    const [face, id] = k.split('#');
+    const [face, rest] = k.split('#');
     const [w, side] = (face ?? '').split(':');
-    if (id === undefined || !parts.includes(w ?? '')) {
+    if (rest === undefined || !parts.includes(w ?? '')) {
       out[k] = v;
       continue;
     }
-    const src = origins[`${wallId}:${side}#${id}`] ?? v;
+    // Klíč plochy i její části (`#p1`, `#p1/p0`).
+    const id = rest.split('/')[0];
+    const src = origins[`${wallId}:${side}#${rest}`] ?? v;
     for (const p of parts) {
-      if (regions[`${p}:${side}`]?.some((r) => r.id === id)) out[`${p}:${side}#${id}`] = src;
+      if (regions[`${p}:${side}`]?.some((r) => r.id === id)) out[`${p}:${side}#${rest}`] = src;
     }
   }
   return out;

@@ -184,6 +184,14 @@ Připomínky k výkresu obkladu (2026-12-07):
 35. Volné dělení: zóny zůstávají, navíc plochy přes zóny (obdélník, pozdější nahoře) – podrobně
     `navrh-pohled-steny-edit.md` část 6 (body 1–7). Svislé dělení = plocha k bližšímu rohu na celou výšku;
     hrany vázané na bližší konec líce; obecný mnohoúhelník zatím ne.
+36. **Rozhodnutí uživatele 2026-12-07:** každá oddělená část líce má vlastní počátek a křížek – výšková zóna,
+    kus zóny oddělený otvorem (dveře v soklu), plocha přes zóny i její kusy. Klíč části `wallId:strana/r0z1p0`
+    (úsek, zóna, pořadí části zleva), u plochy `…#p1/p0`; výchozí každá část své zarovnání (obálka části).
+    Posun bez vlastního klíče části se bere z klíče líce (starší soubory, `covering.setOrigin` bez `part` =
+    celá stěna). `at` bez `part` zapíše část, do které bod padne (na hraně dvou částí větší). Se spárami
+    přes roh (`tileWrap`) se zóny nedělí – stěny táhne hlavní stěna jako dřív („navázat na sousední část“);
+    plochy přes zóny se dělí vždy. Ostění navazuje na část líce u své hrany. Podlaha a strop se nedělí.
+    Kusy pod 1 cm² (šum ořezu) patří k největší části.
 
 Úpravy v pohledu (2026-12-07):
 

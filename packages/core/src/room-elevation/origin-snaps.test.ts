@@ -69,11 +69,14 @@ describe('připomínky výkres obkladu 2026-12-07 / B: přichycení počátku sp
   });
 
   it('B5: covering.setOrigin s at = bod roviny dá křížení spár do bodu (posun se dopočítá); offset i at chyba', () => {
-    const { f, roomId, wallA } = setup();
+    const { f, id, roomId, wallA } = setup();
     const a = wallA();
-    const [wallId, side] = a.key.split(':');
+    const { wallId, side } = a.panel;
     f.run('covering.setOrigin', { roomId, place: 'wall', wallId, side, at: { x: 700, y: 100 } });
-    expect(wallA().cross).toEqual({ x: 700, y: 100 });
+    // Bod na hraně soklu a obkladu: posun dostane větší část (obklad), sokl má dál svůj počátek.
+    const parts = elevationOrigins(f.model, id).filter((o) => o.panel.key === a.panel.key);
+    expect(parts.map((o) => o.cross)).toContainEqual({ x: 700, y: 100 });
+    expect(parts.find((o) => o.cross.x === 700)?.bounds?.v0).toBeCloseTo(100);
     const both = f.editor.execute('covering.setOrigin', {
       roomId,
       place: 'floor',

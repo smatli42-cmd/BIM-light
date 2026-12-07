@@ -57,12 +57,14 @@ function checkWidth(r: CoveringRegion, length: number): void {
   if (!(w > 0.5)) fail('invalid', `Plocha musí mít na líci šířku (líc je dlouhý ${Math.round(length)} mm)`);
 }
 
-/** Smaže posun počátku spárořezu plochy `id` (i osiřelý po dřívější ploše se stejným id). */
+/** Smaže posuny počátku spárořezu plochy `id` i jejích částí (i osiřelé po dřívější ploše se stejným id). */
 function dropOrigin(model: Model, f: Face, id: string): Model {
   const key = `${faceKey(f.wallId, f.side)}#${id}`;
+  const mine = (k: string) => k === key || k.startsWith(`${key}/`);
   return setCoverings(model, f.roomId, (c) => {
-    const { [key]: _o, ...rest } = c.tileOrigins ?? {};
-    return c.tileOrigins?.[key] ? { ...c, tileOrigins: rest } : c;
+    const all = Object.entries(c.tileOrigins ?? {});
+    if (!all.some(([k]) => mine(k))) return c;
+    return { ...c, tileOrigins: Object.fromEntries(all.filter(([k]) => !mine(k))) };
   });
 }
 

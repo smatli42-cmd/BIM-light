@@ -88,9 +88,10 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
   it('C4: plocha má vlastní počátek spárořezu (covering.setOrigin s region); zóny se nehnou', () => {
     const { f, room, face } = setup();
     f.run('covering.addRegion', { ...face, u0: 1200, u1: 1800, v0: 900, v1: 1500, typeId: TILES });
-    const key = `${face.wallId}:${face.side}#p1`;
+    const key = `${face.wallId}:${face.side}#p1/p0`;
     const zoneOrigin = () =>
-      roomTiling(f.model, room()).find((t) => t.originKey === `${face.wallId}:${face.side}`)!.layout.origin;
+      roomTiling(f.model, room()).find((t) => t.surface.zone === 1 && t.surface.wallId === face.wallId)!
+        .layout.origin;
     const before = zoneOrigin();
     const t0 = roomTiling(f.model, room()).find((t) => t.originKey === key)!;
     expect(t0.layout.anchor).toEqual({ x: 1200, y: 900 }); // od rohu plochy
@@ -106,7 +107,7 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
     expect(zoneOrigin()).toEqual(before);
     expect(room().coverings?.tileOrigins?.[key]).toEqual({ x: 151, y: 1 });
     f.run('covering.removeRegion', { ...face, regionId: 'p1' });
-    expect(room().coverings?.tileOrigins?.[key]).toBeUndefined();
+    expect(Object.keys(room().coverings?.tileOrigins ?? {})).toEqual([]);
     expect(room().coverings?.wallRegions?.[`${face.wallId}:${face.side}`]).toBeUndefined();
   });
 

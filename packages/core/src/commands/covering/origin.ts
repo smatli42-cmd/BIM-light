@@ -3,7 +3,8 @@
 // ne souřadnicí – změna stěn a otvorů spárořez přepočítá a posun zůstane.
 import { regionsFor } from '../../covering/regions.ts';
 import { FACE_SIDES, faceKey, type FaceSide } from '../../covering/types.ts';
-import { roomTiling, tileOriginKey } from '../../covering/tiles.ts';
+import { partAt, partKey } from '../../covering/tile-parts.ts';
+import { roomTiling, tileOriginKey, type SurfaceTiling } from '../../covering/tiles.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -13,15 +14,20 @@ import { roomOf } from '../room/room.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
+/** Spárořezy líce nebo plochy přes zóny `base` (po částech), nebo podlahy / stropu. */
+function tilingsOf(model: Model, room: Room, place: string, base: string): SurfaceTiling[] {
+  return roomTiling(model, room).filter((x) =>
+    place === 'wall' ? x.surface.place === 'wall' && tileOriginKey(x.surface) === base : x.originKey === base,
+  );
+}
+
 /**
  * Posun, který dá křížení spár (křížek, rozhodnutí uživatele 2026-12-07 / 1) do bodu `at` roviny plochy:
- * vůči bodu zarovnání spárořezu té plochy (počátek = at − odstup křížení od počátku). Stěna
- * navázaná přes roh zapíše posun hlavní stěny (jako tažení křížku), takže se pohne celý pás.
+ * vůči bodu zarovnání spárořezu části, do které bod padne (nebo zadané části). Stěna navázaná přes roh
+ * zapíše posun hlavní stěny (jako tažení křížku), takže se pohne celý pás.
  */
-function offsetFor(model: Model, room: Room, place: string, key: string, at: Vec2): [string, Vec2] {
-  const t = roomTiling(model, room).find((x) =>
-    place === 'wall' ? x.surface.place === 'wall' && tileOriginKey(x.surface) === key : x.originKey === key,
-  );
+function offsetFor(list: readonly SurfaceTiling[], at: Vec2, part?: string): [string, Vec2] {
+  const t = part ? list.find((x) => x.part === part) : partAt(list, at);
   if (!t?.originKey) return fail('not-found', 'Plocha nemá spárořez (typ úpravy bez formátu dlaždic)');
   const l = t.layout;
   const co = { x: l.cross.x - l.origin.x, y: l.cross.y - l.origin.y };
@@ -34,6 +40,7 @@ export const coveringSetOrigin = defineCommand<{
   wallId?: Id;
   side?: FaceSide;
   region?: string;
+  part?: string;
   offset?: { x: number; y: number } | null;
   at?: { x: number; y: number };
 }>({
@@ -43,9 +50,12 @@ export const coveringSetOrigin = defineCommand<{
     'Posune počátek spárořezu obkladu / dlažby vůči bodu zarovnání typu (od rohu = levý dolní roh plochy, ' +
     'na střed / na osu = střed plochy). offset = {x, y} v mm v rovině plochy (podlaha: x, y půdorysu; ' +
     'stěna: x po líci, y nahoru), null = bez posunu. Plochu určí place (floor / ceiling / wall) a u stěny ' +
-    'wallId + side, u plochy přes zóny navíc region (id plochy, vlastní počátek). Místo offset jde zadat at = bod v rovině plochy, kam má přijít ' +
+    'wallId + side, u plochy přes zóny navíc region (id plochy, vlastní počátek). Každá ' +
+    'oddělená část líce (zóna, kus oddělený otvorem nebo plochou) má vlastní počátek: part = část z dotazu ' +
+    'covering.originPoints; offset bez part platí pro celý líc (části bez vlastního posunu). Místo offset jde zadat at = bod v rovině plochy, kam má přijít ' +
     'křížení spár (křížek ve výkresu, roh dlaždice v ose spáry; např. osa okna ' +
-    'nebo hrana soklu z dotazu covering.originPoints); posun se dopočítá. Řezy se hned přepočítají ' +
+    'nebo hrana soklu z dotazu covering.originPoints); posun se dopočítá a ' +
+    'zapíše se části, do které bod padne (nebo zadané part). Řezy se hned přepočítají ' +
     '(dotaz covering.tiles).',
   group: 'Povrchy',
   params: S.object(
@@ -55,6 +65,7 @@ export const coveringSetOrigin = defineCommand<{
       wallId: S.id,
       side: S.enumOf(FACE_SIDES, 'strana stěny (ref / opp / start / end)'),
       region: { type: 'string', description: 'id plochy přes zóny na líci (covering.faceZones › regions)' },
+      part: { type: 'string', description: 'část líce / plochy (covering.originPoints › part)' },
       offset: { oneOf: [S.point, { type: 'null' }], description: 'posun (mm); null = zrušit' },
       at: { ...S.point, description: 'bod v rovině plochy (mm), kam přijde křížení spár – místo offset' },
     },
@@ -67,12 +78,16 @@ export const coveringSetOrigin = defineCommand<{
       if (model.elements[p.wallId]?.category !== 'wall') fail('not-found', `Stěna ${p.wallId} neexistuje`);
       if (p.region && !regionsFor(room, p.wallId, p.side).some((r) => r.id === p.region))
         fail('not-found', `Plocha ${p.region} na stěně neexistuje`);
-    } else if (p.wallId || p.region) fail('invalid-params', 'wallId a region jde zadat jen u place = wall');
+    } else if (p.wallId || p.region || p.part)
+      fail('invalid-params', 'wallId, region a part jde zadat jen u place = wall');
     if ((p.offset === undefined) === (p.at === undefined)) fail('invalid-params', 'Zadej offset, nebo at');
     const face = p.place === 'wall' ? faceKey(p.wallId as Id, p.side as FaceSide) : p.place;
-    let key = p.region ? `${face}#${p.region}` : face;
+    const base = p.region ? `${face}#${p.region}` : face;
+    const list = tilingsOf(model, room, p.place, base);
+    if (p.part && !list.some((x) => x.part === p.part)) fail('not-found', `Část ${p.part} plochy neexistuje`);
+    let key = p.part ? partKey(base, p.part) : base;
     let offset = p.offset ?? null;
-    if (p.at) [key, offset] = offsetFor(model, room, p.place, key, p.at);
+    if (p.at) [key, offset] = offsetFor(list, p.at, p.part);
     const c = room.coverings ?? {};
     const { [key]: _old, ...rest } = c.tileOrigins ?? {};
     const off = offset && (Math.abs(offset.x) > 1e-6 || Math.abs(offset.y) > 1e-6) ? offset : null;

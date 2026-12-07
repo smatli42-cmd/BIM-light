@@ -133,7 +133,8 @@ describe('AI scénář: povrchy stěn ve výkresu obkladu', () => {
         roomId,
       },
     );
-    const key = `${must(a).wallId}:${must(a).side}#${sq}`;
+    // Plocha má vlastní počátek jako svou jedinou část p0 (rozhodnutí uživatele 2026-12-07 / 2).
+    const key = `${must(a).wallId}:${must(a).side}#${sq}/p0`;
     expect(must(tiled[0]).surfaces.some((t) => t.region === sq && t.originKey === key)).toBe(true);
 
     c.ai.call('covering.removeRegion', { ...face(b), regionId: shower });

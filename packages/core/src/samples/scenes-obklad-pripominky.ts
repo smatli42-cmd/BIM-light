@@ -1,5 +1,6 @@
 // Testovací scény k připomínkám uživatele k výkresu obkladu (2026-12-07): A rozpiska úprav se vzorky,
-// B posun počátku spárořezu, C volné dělení plochy stěny. Data vymyšlená.
+// B posun počátku spárořezu, C volné dělení plochy stěny, doplnění 1–3 (křížek na křížení spár, křížek
+// každé části, úzké řezy volitelně). Data vymyšlená.
 import { originSnaps } from '../room-elevation/origin-snaps.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -138,7 +139,34 @@ export const WALL_SPLIT_SCENE: Sample = {
   },
 };
 
+export const TILE_PARTS_SCENE: Sample = {
+  key: 'krizek-sparorezu',
+  title: 'Křížek na křížení spár a vlastní počátek každé části stěny',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Koupelna z ukázky Výkres obkladu; otevři Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. ' +
+    'Křížek počátku leží vždy přesně na křížení spár. Každá oddělená část má svůj křížek: sokl, obklad, ' +
+    'kus soklu za dveřmi zvlášť (dveře ho rozdělí). Na stěně se dveřmi je křížek soklu za dveřmi už na ' +
+    'hraně dveří, sokl před dveřmi má své zarovnání. Táhni kterýkoli křížek – přichytí se k rohu stěny, ' +
+    'hraně a ose otvoru, hraně zóny i plochy; ostatní části stojí. Úzké řezy nejsou zvýrazněné; zapneš ' +
+    'je v liště okna zaškrtnutím „Úzké řezy“. Spáry přes roh (info box místnosti › Spárořez) části zase ' +
+    'navážou do jednoho pásu.',
+  build(c) {
+    TILE_DRAWING_SCENE.build(c);
+    const bath = Object.values(c.model.rooms).find((r) => r.name === 'Koupelna');
+    if (!bath) return;
+    const p = elevationPanels(c.model, bath, null, 25).find((x) => x.openings.some((o) => o.v0 < 10));
+    const door = p?.openings.find((o) => o.v0 < 10);
+    if (!p?.wallId || !p.side || !door) return;
+    // Sokl za dveřmi (část vpravo od dveří) začíná celou dlaždicí u hrany dveří.
+    const where = { roomId: bath.id, place: 'wall', wallId: p.wallId, side: p.side };
+    c.run('covering.setOrigin', { ...where, at: { x: door.u1, y: 0 } });
+  },
+};
+
 export const TILE_FEEDBACK_SCENES: readonly Sample[] = [
+  TILE_PARTS_SCENE,
   WALL_SPLIT_SCENE,
   TILE_ORIGIN_SCENE,
   TILE_LEGEND_SCENE,

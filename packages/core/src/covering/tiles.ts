@@ -7,16 +7,24 @@ import type { Room } from '../room/types.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { roomSurfaces } from './surfaces.ts';
 import { regionOriginKey } from './regions.ts';
+import type { PlanePolygon } from './polygon.ts';
 import { jambOrigin, wrapOrigins } from './tile-links.ts';
-import { alignAnchor, tileLayout, type TileLayout } from './tiling.ts';
+import { partId, partKey, surfaceParts } from './tile-parts.ts';
+import { alignAnchor, bounds, tileLayout, type TileLayout } from './tiling.ts';
 import type { CoveringType, TileFormat } from './types.ts';
 
 export interface SurfaceTiling {
   readonly surface: CoveringSurface;
   readonly type: CoveringType;
   readonly tile: TileFormat;
-  /** Klíč posunu počátku v místnosti (`floor`, `ceiling`, `wallId:strana`, `wallId:strana#plocha`); ostění nemá vlastní. */
+  /**
+   * Klíč posunu počátku v místnosti (`floor`, `ceiling`, část líce `wallId:strana/r0z1p0`, část plochy
+   * `wallId:strana#plocha/p0`; se spárami přes roh klíč hlavní stěny `wallId:strana`); ostění nemá vlastní.
+   */
   readonly originKey: string | null;
+  /** Část plochy s vlastním počátkem (rozhodnutí uživatele 2026-12-07 / 2) a její obrys. */
+  readonly part?: string;
+  readonly polygons: readonly PlanePolygon[];
   /** Uložený posun vůči bodu zarovnání (mm, u, v). */
   readonly offset: Vec2;
   readonly layout: TileLayout;
@@ -50,69 +58,106 @@ export function layoutTile(type: CoveringType): TileFormat | null {
   return { ...t, width: Math.max(1, t.width - t.joint), height: Math.max(1, t.height - t.joint) };
 }
 
-type Item = Omit<SurfaceTiling, 'layout'>;
+type Item = Omit<SurfaceTiling, 'layout'> & { readonly key: string };
 
+/**
+ * Plochy se spárořezem po částech: líc stěny (bez spár přes roh) a plocha přes zóny se rozpadnou na
+ * souvislé části s vlastním klíčem; posun části, jinak posun líce / plochy, jinak žádný.
+ */
 function items(model: Model, room: Room): Item[] {
+  const own = room.coverings?.tileOrigins ?? {};
+  const wrap = !!room.coverings?.tileWrap;
   return roomSurfaces(model, room).flatMap((surface) => {
     const type = tiledType(model, surface);
     const tile = type && layoutTile(type);
     if (!type || !tile || !surface.polygons.length) return [];
-    const originKey = tileOriginKey(surface);
-    const offset = (originKey && room.coverings?.tileOrigins?.[originKey]) || ZERO;
-    return [{ surface, type, tile, originKey, offset }];
+    const base = tileOriginKey(surface);
+    const split = surface.place === 'wall' && !!base && (!wrap || !!surface.region);
+    const parts = split ? surfaceParts(surface.polygons) : [surface.polygons];
+    return parts.map((polygons, k) => {
+      const part = split ? partId(surface, k) : undefined;
+      const originKey = base && part ? partKey(base, part) : base;
+      const offset = (originKey && own[originKey]) || (base && own[base]) || ZERO;
+      const key = part ? `${surface.id}~${part}` : surface.id;
+      return { surface, type, tile, originKey, offset, polygons, key, ...(part && { part }) };
+    });
   });
 }
 
+type Wall = Item & { origin: Vec2; pinned: boolean };
+
 /** Stěny s konečným počátkem: vlastní, nebo navázaný přes roh (klíč a posun hlavní stěny – táhne se jím). */
-function wallFaces(room: Room, list: readonly Item[]): Map<string, Item & { origin: Vec2; pinned: boolean }> {
+function wallFaces(room: Room, list: readonly Item[]): Map<string, Wall> {
   const walls = list
     // Plocha přes zóny má vlastní počátek (nenavazuje přes roh).
     .filter((i) => i.surface.place === 'wall' && !i.surface.region)
     .map((i) => {
-      const a = alignAnchor(i.surface.polygons, i.tile);
+      const a = alignAnchor(i.polygons, i.tile);
       return { ...i, typeId: i.type.id, origin: { x: a.x + i.offset.x, y: a.y + i.offset.y } };
     });
+  // Spáry přes roh: líc se nedělí na části (klíč = id plochy).
   const wrap = room.coverings?.tileWrap ? wrapOrigins(walls) : new Map<string, never>();
-  const byId = new Map(walls.map((w) => [w.surface.id, w]));
+  const byId = new Map(walls.map((w) => [w.key, w]));
   return new Map(
     walls.map((w) => {
-      const link = wrap.get(w.surface.id);
-      const m = link && link.master !== w.surface.id ? byId.get(link.master) : undefined;
+      const link = wrap.get(w.key);
+      const m = link && link.master !== w.key ? byId.get(link.master) : undefined;
       const next = m && link ? { ...w, origin: link.origin, originKey: m.originKey, offset: m.offset } : w;
-      return [w.surface.id, { ...next, pinned: !!m }];
+      return [w.key, { ...next, pinned: !!m }];
     }),
   );
 }
 
-/** Ostění navázané na líc stěny (stejná stěna, strana, úsek a zóna). */
-function jambTiling(i: Item, walls: ReadonlyMap<string, Item & { origin: Vec2 }>): SurfaceTiling {
+/** Vzdálenost bodu od obálky části. */
+function gap(polys: readonly PlanePolygon[], p: Vec2): number {
+  const b = bounds(polys);
+  return Math.hypot(Math.max(b.u0 - p.x, 0, p.x - b.u1), Math.max(b.v0 - p.y, 0, p.y - b.v1));
+}
+
+/** Bod líce u hrany ostění (levé u u0, pravé u u1, nadpraží nahoře, parapet dole). */
+function jambEdge(s: CoveringSurface): Vec2 | null {
+  const at = s.jambAt;
+  if (!at) return null;
+  const u1 = at.u1 ?? at.u0;
+  const um = (at.u0 + u1) / 2;
+  const vm = (at.v0 + at.v1) / 2;
+  if (s.jambPart === 'left') return { x: at.u0, y: vm };
+  if (s.jambPart === 'right') return { x: u1, y: vm };
+  if (s.jambPart === 'head') return { x: um, y: at.v1 };
+  return { x: um, y: at.v0 };
+}
+
+/** Ostění navázané na líc stěny (stejná stěna, strana, úsek a zóna; část líce u hrany ostění). */
+function jambTiling(i: Item, walls: ReadonlyMap<string, Wall>): SurfaceTiling {
   const s = i.surface;
-  const wall = [...walls.values()].find(
+  const edge = jambEdge(s);
+  const same = [...walls.values()].filter(
     (w) =>
       w.surface.wallId === s.wallId &&
       w.surface.side === s.side &&
       w.surface.run === s.run &&
       w.surface.zone === s.zone,
   );
+  const wall = edge ? same.sort((a, b) => gap(a.polygons, edge) - gap(b.polygons, edge))[0] : same[0];
   const link = wall && jambOrigin(s, { ...wall, typeId: wall.type.id }, i.tile);
-  if (!link) return { ...i, layout: tileLayout(s.polygons, i.tile, i.offset) };
-  return { ...i, tile: link.tile, layout: tileLayout(s.polygons, link.tile, ZERO, link.origin) };
+  if (!link) return { ...i, layout: tileLayout(i.polygons, i.tile, i.offset) };
+  return { ...i, tile: link.tile, layout: tileLayout(i.polygons, link.tile, ZERO, link.origin) };
 }
 
 function compute(model: Model, room: Room): SurfaceTiling[] {
   const list = items(model, room);
   const walls = wallFaces(room, list);
-  return list.map((i) => {
-    if (i.surface.place === 'jamb') return jambTiling(i, walls);
-    const w = walls.get(i.surface.id);
+  return list.map(({ key, ...i }) => {
+    if (i.surface.place === 'jamb') return jambTiling({ key, ...i }, walls);
+    const w = walls.get(key);
     if (w?.pinned)
       return {
         ...i,
         originKey: w.originKey,
         offset: w.offset,
-        layout: tileLayout(i.surface.polygons, i.tile, w.offset, w.origin),
+        layout: tileLayout(i.polygons, i.tile, w.offset, w.origin),
       };
-    return { ...i, layout: tileLayout(i.surface.polygons, i.tile, i.offset) };
+    return { ...i, layout: tileLayout(i.polygons, i.tile, i.offset) };
   });
 }
 

@@ -19,7 +19,7 @@ function setup() {
 
 describe('připomínky výkres obkladu 2026-12-07 / B: počátek spárořezu v okně', () => {
   it('B6: „Posunout počátek“ + klik u hrany okna a hrany soklu = křížení spár (křížek) přesně tam, jeden krok Zpět', () => {
-    const { s, v, input, wall } = setup();
+    const { s, id, v, input, wall } = setup();
     const o = wall();
     const room = s.model.rooms[o.roomId]!;
     // Hrana okna (osa okna tu leží skoro ve středu stěny, vyhrál by bližší z obou).
@@ -35,11 +35,12 @@ describe('připomínky výkres obkladu 2026-12-07 / B: počátek spárořezu v o
     input.up();
     expect(s.model).not.toBe(before);
     expect(s.elevationEdit.pickOrigin).toBeUndefined();
-    const now = wall();
-    expect(now.cross.x).toBeCloseTo(axis);
-    expect(now.cross.y).toBeCloseTo(100);
+    // Posun dostala část nad soklem, do které padl klik (rozhodnutí uživatele 2026-12-07 / 2).
+    const parts = () => elevationOrigins(s.model, id).filter((x) => x.panel.key === o.panel.key);
+    const moved = parts().find((x) => Math.abs(x.cross.x - axis) < 0.01)!;
+    expect(moved.cross.y).toBeCloseTo(100);
     s.undo();
-    expect(wall().origin.x).toBeCloseTo(o.origin.x);
+    expect(parts().some((x) => Math.abs(x.cross.x - axis) < 0.01)).toBe(false);
   });
 
   it('B7: nad úchytem nápověda k počátku, mimo něj obecná nápověda okna; Alt = bez přichycení', () => {
