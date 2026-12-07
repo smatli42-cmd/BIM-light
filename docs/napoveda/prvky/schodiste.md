@@ -102,6 +102,13 @@ plocha dané délky), *do líce* (svislý řez – díl visí na nosníku či st
 leží na ozubu desky). *Nosná úroveň pod podlahou* = tloušťka skladby podlahy – díl dosedá na nosnou desku, ne
 na hotovou podlahu. Tvar konce se jen zakreslí; jak se díl prolne s deskou (tělesové operace), se řeší zvlášť.
 
+**Podle skladby podlahy.** Zaškrtni u zakončení *Podle skladby podlahy* a nosnou úroveň vezme program z desek
+modelu: najde nosnou desku pod podlahou před nástupem a za výstupem (nejvýš 600 mm pod hotovou podlahou)
+a hloubku spočítá sám – změníš-li podlahu, díl se přizpůsobí. Bez nosné desky platí zadané číslo. *Kontrola*
+pak ukáže, o kolik je **hrubý první stupeň vyšší a poslední nižší** (skladba podlahy minus obklad stupnice);
+když díl počítá s jinou skladbou, než je v modelu, nabídne opravu „podle skladby podlahy“. Ukázka:
+[schodiště z návrhu s podlahami](ukazka:schodiste-navrh).
+
 **Podrobnost.** Hrubá: v řezu jeden obrys se šrafou nosného materiálu, v půdorysu bez schodnic. Střední: díly
 po materiálech, pásy pod stupni osou skrytou čarou. Jemná: oba líce pásů. Boční schodnice a přesah stupnic do
 stran jsou vidět vždy od střední.
@@ -194,6 +201,16 @@ nad dveřmi níž než nadpraží, rameno hned za prahem bez podesty. Konzolové
 se nehlásí. Opravy (posunout schodiště od stěny či dveří, zkrátit rameno u stěny) se nabídnou jen ty, které
 program nanečisto vyzkoušel a kolize po nich zmizí; ani jiné opravy (prodloužit rameno) nevedou za líc stěny.
 Kliknutím na nález se vybere stěna nebo dveře. Ukázka: [kolize se stěnou a dveřmi](ukazka:schodiste-kolize).
+
+## Návrh tvaru z prostoru (AI)
+
+Když nevíš, jaký tvar schodiště zvolit, napiš AI „navrhni schodiště do haly“. Program (dotaz *Návrh tvaru
+schodiště z prostoru*) zkusí předvolby – rovné, s mezipodestou, do L, do U, se zabíhavými stupni – ve čtyřech
+směrech podél stěn, vloží je do rohů prostoru (nebo k zadanému nástupu), nechá jen ty, které se vejdou,
+a každou nanečisto zkontroluje. Vrátí 3–5 variant s n × h/b, rozměry a nálezy; přednost mají varianty bez
+nálezů, mimo prostor před dveřmi a s výstupem blíž tam, kam chceš. Vybranou variantu AI založí jako stopu po
+zónách se zábradlím na volné straně – pak ji doladíš jako každé jiné schodiště. Nic se nezapíše, dokud
+variantu nevybereš. Ukázka: [prázdná hala pro AI](ukazka:schodiste-ai-navrh).
 
 ## Typický postup
 

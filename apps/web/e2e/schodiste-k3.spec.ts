@@ -50,3 +50,29 @@ test(`${N} atyp: rozšíření a zaoblení prvního stupně, obrys z kostry, tva
   await box.getByTestId('stair-step-shape').selectOption(shape);
   await expect.poll(async () => (await stair(page, id)).steps['1']?.shapeId).toBe(shape);
 });
+
+test(`${N}b podlahy: Kontrola ukáže hrubý první a poslední stupeň; odškrtnutí „podle skladby“ = nález s opravou`, async ({
+  page,
+}) => {
+  const id = await openScene(page, 'schodiste-navrh');
+  const where = await page.evaluate((sid) => {
+    const s = window.__bim!.model().stairs[sid]!;
+    const z = s.footprint[0]!;
+    const p = z.kind === 'flight' ? z.left[0]! : { x: 0, y: 0 };
+    const q = z.kind === 'flight' ? z.right[1]! : { x: 0, y: 0 };
+    return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+  }, id);
+  await clickAt(page, where.x, where.y);
+  await expect.poll(() => page.evaluate(() => window.__bim!.selection().stairs)).toEqual([id]);
+  await expect(page.getByTestId('stair-check-floors')).toContainText(
+    'první stupeň nosné konstrukce vyšší o 110',
+  );
+  await page.getByTestId('ib-type').click();
+  const auto = page.getByTestId('stair-part-body-foot').getByTestId('field-auto');
+  await expect(auto).toBeChecked();
+  await auto.uncheck();
+  await page.getByTestId('ib-instance').click();
+  await expect(page.getByTestId('stair-fix-floors-1')).toBeVisible();
+  await page.getByTestId('stair-fix-floors-1').click();
+  await expect(page.getByTestId('stair-fix-floors-1')).toHaveCount(0);
+});
