@@ -57,6 +57,15 @@ export function NewStairInfo({ s }: { s: Session }) {
               items={TURN}
               on={(v) => set('turn', v)}
             />
+            {d.shape === 'spiral' && (
+              <OptNum
+                label="Středový úhel (°)"
+                testid="stair-sweep"
+                value={d.sweep}
+                placeholder="ze stupňů"
+                on={(v) => set('sweep', v)}
+              />
+            )}
             {d.shape === 'curved' && (
               <>
                 <Num

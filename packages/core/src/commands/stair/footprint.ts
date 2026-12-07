@@ -49,7 +49,10 @@ function editZone(z: StairZone, p: Params): StairZone {
   }
   if (!p.left || !p.right) fail('invalid-params', 'Zóna je rameno – zadejte left a right, nebo length');
   if (isArcFlight(z))
-    fail('invalid', 'Rameno po oblouku: konce se počítají ze středu a úhlu – zadejte sweep, inner nebo outer');
+    fail(
+      'invalid',
+      'Rameno po oblouku: konce se počítají ze středu a úhlu – zadejte sweep, inner nebo outer',
+    );
   return { ...z, left: p.left, right: p.right };
 }
 
@@ -93,7 +96,7 @@ export const stairSetFootprint = defineCommand<Params>({
       move: { ...S.point, description: 'posun celého schodiště v půdorysu (mm)' },
       sweep: S.number('rameno po oblouku: středový úhel (°, bez znaménka – směr otáčení zůstane)', {
         exclusiveMinimum: 0,
-        maximum: 360,
+        maximum: 720,
       }),
       inner: S.number('rameno po oblouku: vnitřní poloměr (mm)', { minimum: 20 }),
       outer: S.number('rameno po oblouku: vnější poloměr (mm)', { exclusiveMinimum: 20 }),

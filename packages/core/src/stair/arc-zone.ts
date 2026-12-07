@@ -8,12 +8,12 @@ import { add, angleOf, cross, dist, mul, norm, rotate, sub, type Vec2 } from '..
 export interface StairFlightArc {
   /** Střed oblouků okrajů (mm). */
   readonly center: Vec2;
-  /** Středový úhel zóny (°); kladný = doleva (proti směru hodin), záporný = doprava. |sweep| ≤ 360. */
+  /** Středový úhel zóny (°); kladný = doleva (proti směru hodin), záporný = doprava. |sweep| ≤ 720. */
   readonly sweep: number;
 }
 
-/** Nejvyšší středový úhel jedné zóny (°); víc otáček = víc schodišť nad sebou (E14 až později). */
-export const ARC_MAX_SWEEP = 360;
+/** Nejvyšší středový úhel jedné zóny (°): dvě otáčky (vřetenové přes vysoké podlaží, E14 – zkouška 450°). */
+export const ARC_MAX_SWEEP = 720;
 /** Nejmenší vnitřní poloměr (mm): hrany stupňů se nesmí sbíhat do jednoho bodu (vřeteno má vždy průměr). */
 export const ARC_MIN_INNER = 20;
 /** Nejdelší úsek oblouku při rozložení na úsečky (°). */
@@ -54,7 +54,7 @@ export function arcError(a: StairFlightArc, left: Vec2, right: Vec2): string | n
   if (!Number.isFinite(a.sweep) || Math.abs(a.sweep) < 1)
     return 'oblouk ramene potřebuje středový úhel aspoň 1°';
   if (Math.abs(a.sweep) > ARC_MAX_SWEEP + 1e-9)
-    return `oblouk ramene může mít nejvýš ${ARC_MAX_SWEEP}° (víc otáček = další schodiště nad ním)`;
+    return `oblouk ramene může mít nejvýš ${ARC_MAX_SWEEP}° (dvě otáčky; víc = další schodiště nad ním)`;
   const { left: rl, right: rr } = arcRadii(a, left, right);
   const [ri, ro] = innerSide(a) === 'left' ? [rl, rr] : [rr, rl];
   if (ri < ARC_MIN_INNER)

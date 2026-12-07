@@ -16,7 +16,8 @@ export type StairShape =
   | 'U-landing'
   | 'U-winders'
   | 'three-run'
-  | 'curved';
+  | 'curved'
+  | 'spiral';
 export const STAIR_SHAPES: readonly StairShape[] = [
   'straight',
   'straight-landing',
@@ -26,10 +27,11 @@ export const STAIR_SHAPES: readonly StairShape[] = [
   'U-winders',
   'three-run',
   'curved',
+  'spiral',
 ];
 
 /** Tvary po oblouku (K4): stopa = zóna po oblouku (`presets-arc.ts`), ne čára. */
-export const ARC_SHAPES: readonly StairShape[] = ['curved'];
+export const ARC_SHAPES: readonly StairShape[] = ['curved', 'spiral'];
 
 export const STAIR_SHAPE_NAMES: Readonly<Record<StairShape, string>> = {
   straight: 'rovné jednoramenné',
@@ -40,6 +42,7 @@ export const STAIR_SHAPE_NAMES: Readonly<Record<StairShape, string>> = {
   'U-winders': 'do U se zabíhavými stupni',
   'three-run': 'trojramenné se dvěma podestami',
   curved: 'točité (rameno po oblouku)',
+  spiral: 'vřetenové (kolem vřetena)',
 };
 
 export interface PresetInput {

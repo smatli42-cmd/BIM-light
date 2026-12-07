@@ -10,6 +10,7 @@ import { winderFixes } from './fixes-winders.ts';
 import { clashChecks } from './clash-checks.ts';
 import { floorChecks } from './floors-checks.ts';
 import { stairGeometry, type StairGeometry } from './geometry.ts';
+import { selfHeadroom, spindleChecks, spindleOf } from './checks-spindle.ts';
 import { stairHeadroom } from './headroom.ts';
 import { stairSolids } from './solids.ts';
 import { supportParts } from './supports.ts';
@@ -27,7 +28,9 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
       source: src,
     });
   const need = Math.max(r.headroomMin, requiredHeadroom(g.steps.slope));
-  const hr = stairHeadroom(model, g.layout);
+  const slab = stairHeadroom(model, g.layout);
+  const self = selfHeadroom(g);
+  const hr = self && (slab.min === null || self.min < slab.min) ? self : slab;
   out.push({
     key: 'headroom',
     ok: hr.min === null || hr.min >= need - 0.5,
@@ -47,7 +50,9 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
       source: 'BIM-light',
     });
   }
-  if (g.type.structure === 'cantilever') {
+  out.push(...spindleChecks(g, s));
+  // Vřetenové: stupně nese vřeteno, ne stěna (konzolová kontrola stěny se nepoužije).
+  if (g.type.structure === 'cantilever' && !spindleOf(g.type)) {
     const w = s.wallId ? cantileverWall(model, s, g, s.wallId) : null;
     out.push({
       key: 'wall',
@@ -76,7 +81,11 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
       text: 'schodiště nemá zábradlí ani madlo (Zábradlí po nakreslení, railing.createOnStair)',
       source: 'ČSN 73 4130 – madlo aspoň po jedné straně',
     });
-  const narrow = g.layout.runs.flatMap((x) => (x.narrowest === null ? [] : [x.narrowest]));
+  // Vřetenové: stupně se u vřetena sbíhají ze své podstaty – posuzuje se b na výstupní čáře (Rozhodl Code 133).
+  const spindle = !!spindleOf(g.type);
+  const narrow = g.layout.runs
+    .filter((x) => !(spindle && x.arc))
+    .flatMap((x) => (x.narrowest === null ? [] : [x.narrowest]));
   if (narrow.length) {
     const least = Math.min(...narrow);
     const ok = least >= r.winderMin - 0.5;

@@ -6,6 +6,7 @@ import type { Model, VariantRef } from '../../model/types.ts';
 import { mergeLandings } from '../../stair/footprint-edit.ts';
 import { stairGeometry } from '../../stair/geometry.ts';
 import { defaultStairType } from '../../stair/library.ts';
+import { spindleOf } from '../../stair/checks-spindle.ts';
 import { cantileverWall } from '../../stair/wall.ts';
 import { DEFAULT_DIVISION, type StairZone } from '../../stair/footprint.ts';
 import type { Stair } from '../../stair/types.ts';
@@ -65,7 +66,8 @@ function withRailings(model: Model, s: Stair, p: CreateParams, newId: IdGenerato
 
 /** Konzolové schodiště bez zadané stěny: stěna u okraje ramene se naváže sama (stair/wall.ts). */
 function autoWall(model: Model, s: Stair): Stair {
-  if (s.wallId || model.stairTypes[s.typeId]?.structure !== 'cantilever') return s;
+  const t = model.stairTypes[s.typeId];
+  if (s.wallId || t?.structure !== 'cantilever' || spindleOf(t)) return s;
   const g = stairGeometry(model, s);
   const w = typeof g === 'string' ? null : cantileverWall(model, s, g);
   return w ? { ...s, wallId: w.wallId } : s;

@@ -26,7 +26,8 @@ export type StairCheckKey =
   | 'winders'
   | 'clash'
   | 'door'
-  | 'floors';
+  | 'floors'
+  | 'spindle';
 
 export interface StairCheck {
   readonly key: StairCheckKey;

@@ -1,11 +1,13 @@
 // Příkaz stair.createPreset (S1, K4a): schodiště z tvaru – rovné, s mezipodestou, do L, U (čára se šířkou)
-// a točité (jedna zóna po oblouku). Výška z podlaží, stupně se dopočítají; zápis přes createStair.
+// a točité / vřetenové (jedna zóna po oblouku; vřetenové s typem se skladbou s vřetenem). Výška z podlaží, stupně se dopočítají; zápis přes createStair.
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import { resolveHeight } from '../../model/height.ts';
 import type { Model, VariantRef } from '../../model/types.ts';
-import { stairSteps, type StairSteps } from '../../stair/calc.ts';
+import { requiredHeadroom, stairSteps, type StairSteps } from '../../stair/calc.ts';
+import { spindleOf, treadDepth } from '../../stair/checks-spindle.ts';
 import { defaultStairType } from '../../stair/library.ts';
+import { spiralStairType } from '../../stair/spiral-type.ts';
 import {
   ARC_SHAPES,
   presetPoints,
@@ -13,7 +15,7 @@ import {
   STAIR_SHAPE_NAMES,
   type StairShape,
 } from '../../stair/presets.ts';
-import { arcPresetZone } from '../../stair/presets-arc.ts';
+import { arcPresetZone, spiralSweepFor } from '../../stair/presets-arc.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { createStair, FOOTPRINT_FROM } from './create.ts';
@@ -43,8 +45,30 @@ export const stairCreatePreset = defineCommand<PresetParams>({
     'šířka stupně), width = šířka ramene. Výška z podlaží storeyId do podlaží nad; ramena se dopočítají tak, ' +
     'aby stupně vyšly přesně (dvouramenné: první rameno o stupeň delší při lichém počtu). Točité (curved): ' +
     'turn = kam se točí (střed oblouku na té straně), radius = vnitřní poloměr (zrcadlo), sweep = středový úhel ' +
-    '(°, prázdné = z počtu stupňů a b typu, nejvýš 360); stopa se uloží jako zóna po oblouku. Vrací id schodiště.',
+    '(°, prázdné = z počtu stupňů a b typu, nejvýš 720 = dvě otáčky); stopa se uloží jako zóna po oblouku. ' +
+    'Vřetenové (spiral): totéž kolem vřetena – bez typeId vezme / založí typ se skladbou Vřetenové (vřeteno ' +
+    'Ø 160 + klínové stupnice), radius = vnitřní poloměr (výchozí poloměr vřetena), width výchozí 900; úhel bez zadání nejvýš tak, aby vyšla podchodná výška nad sebou. ' +
+    'Vrací id schodiště.',
   group: GROUP,
+  examples: [
+    { storeyId: 'STOREY_ID', shape: 'U-landing', origin: { x: 500, y: 300 }, direction: 90, gap: 100 },
+    {
+      storeyId: 'STOREY_ID',
+      shape: 'curved',
+      origin: { x: 2000, y: 0 },
+      direction: 90,
+      turn: 'left',
+      width: 900,
+      radius: 400,
+    },
+    {
+      storeyId: 'STOREY_ID',
+      shape: 'spiral',
+      origin: { x: 1730, y: 1200 },
+      direction: 90,
+      railings: 'right',
+    },
+  ],
   params: S.object(
     {
       storeyId: S.id,
@@ -53,10 +77,12 @@ export const stairCreatePreset = defineCommand<PresetParams>({
       direction: S.number('směr výstupu prvního ramene (°), výchozí 0'),
       turn: S.enumOf(['left', 'right'], 'otočení L a U (výchozí left)'),
       gap: S.number('zrcadlo U (mm), výchozí 0', { minimum: 0 }),
-      radius: S.number('točité: vnitřní poloměr (mm), výchozí 500', { minimum: 20 }),
+      radius: S.number('točité / vřetenové: vnitřní poloměr (mm), výchozí 500 / poloměr vřetena', {
+        minimum: 20,
+      }),
       sweep: {
         oneOf: [
-          S.number('točité: středový úhel (°)', { exclusiveMinimum: 0, maximum: 360 }),
+          S.number('točité / vřetenové: středový úhel (°)', { exclusiveMinimum: 0, maximum: 720 }),
           { type: 'null' },
         ],
         description: 'točité: středový úhel (°); null / chybí = z počtu stupňů a b typu',
@@ -68,15 +94,27 @@ export const stairCreatePreset = defineCommand<PresetParams>({
     ['storeyId', 'shape', 'origin'],
   ),
   run(model, p, ctx) {
-    const t = p.typeId ? { model, typeId: p.typeId } : defaultStairType(model, ctx.newId);
+    const t = p.typeId
+      ? { model, typeId: p.typeId }
+      : p.shape === 'spiral'
+        ? spiralStairType(model, ctx.newId)
+        : defaultStairType(model, ctx.newId);
     const type = t.model.stairTypes[t.typeId] ?? fail('not-found', `Typ schodiště ${t.typeId} neexistuje`);
     if (!t.model.storeys[p.storeyId]) fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
     const h = resolveHeight(t.model, heightFrom(p.storeyId, p));
     const rules = t.model.stairRules[type.rulesId];
     const steps = stairSteps(h.top - h.bottom, type.riserMax, type.treadMin, rules?.stepTarget);
-    const width = p.width ?? 1000;
+    const width = p.width ?? (p.shape === 'spiral' ? 900 : 1000);
     const landingDepth = p.landingDepth ?? width;
-    if (ARC_SHAPES.includes(p.shape)) return arcPreset(t.model, t.typeId, p, steps, width, ctx);
+    if (ARC_SHAPES.includes(p.shape)) {
+      const spindle = spindleOf(type);
+      const radius = p.radius ?? (spindle ? Math.ceil(spindle.diameter / 2) : 500);
+      const need = (slope: number) => Math.max(rules?.headroomMin ?? 0, requiredHeadroom(slope));
+      const sweep =
+        p.sweep ??
+        (p.shape === 'spiral' ? spiralSweepFor(steps, radius, width, need, treadDepth(type)) : null);
+      return arcPreset(t.model, t.typeId, { ...p, radius, sweep }, steps, width, ctx);
+    }
     const r = presetPoints(
       {
         shape: p.shape,

@@ -2,7 +2,7 @@
 // (vnitřní poloměr = poloměr vřetena). Výsledkem je stopa po zónách – jedna zóna po oblouku, nic jiného se
 // neukládá. Nástup: `origin` = střed první podstupnice, `direction` = směr výstupu, `turn` = kam se schodiště
 // točí (střed oblouku je na té straně). Středový úhel se buď zadá, nebo vyjde z počtu stupnic a b typu
-// (b po tětivě na výstupní čáře, E8); více než jedna otáčka se odmítne (zvětšit poloměr / pevný úhel).
+// (b po tětivě na výstupní čáře, E8); víc než dvě otáčky se odmítnou (zvětšit poloměr / pevný úhel).
 import { add, leftNormal, mul, vec, type Vec2 } from '../geometry/index.ts';
 import { ARC_MAX_SWEEP, ARC_MIN_INNER } from './arc-zone.ts';
 import type { StairSteps } from './calc.ts';
@@ -30,6 +30,32 @@ export function arcSweepFor(steps: StairSteps, radius: number, width: number): n
   return (Math.max(1, steps.risers - 1) * step * 180) / Math.PI;
 }
 
+/**
+ * Středový úhel vřetenového schodiště (K4b): z počtu stupnic a b typu, ale nejvýš tolik, aby nad každým stupněm
+ * zbyla podchodná výška k vyššímu stupni o otáčku dál (`need(sklon)` + hloubka konstrukce `depth`). Sklon
+ * závisí na b, které závisí na úhlu – tři kroky stačí (mění se o jednotky mm).
+ */
+export function spiralSweepFor(
+  steps: StairSteps,
+  radius: number,
+  width: number,
+  need: (slopeDeg: number) => number,
+  depth: number,
+): number {
+  const free = arcSweepFor(steps, radius, width);
+  const rw = radius + width - walklineCurved(width);
+  const n = Math.max(1, steps.risers - 1);
+  let sweep = free;
+  for (let i = 0; i < 3; i++) {
+    const b = 2 * rw * Math.sin(((sweep / n) * Math.PI) / 360);
+    const slope = (Math.atan2(steps.riser, b) * 180) / Math.PI;
+    // O otáčku výš leží nejméně ⌊360 / Δθ⌋ stupňů: (360 / Δθ − 1) · h ≥ need + depth.
+    const cap = (n * 360) / ((need(slope) + depth) / steps.riser + 1);
+    sweep = Math.min(free, cap);
+  }
+  return Math.floor(sweep);
+}
+
 /** Zóna po oblouku pro předvolbu, nebo text chyby. */
 export function arcPresetZone(p: ArcPresetInput, steps: StairSteps): StairFlightZone | string {
   if (p.radius < ARC_MIN_INNER) return `Vnitřní poloměr musí být aspoň ${ARC_MIN_INNER} mm`;
@@ -37,7 +63,7 @@ export function arcPresetZone(p: ArcPresetInput, steps: StairSteps): StairFlight
   const sweep = p.sweep ?? arcSweepFor(steps, p.radius, p.width);
   if (sweep > ARC_MAX_SWEEP + 1e-6)
     return (
-      `Stupně se do jedné otáčky nevejdou (${Math.round(sweep)}°) – zvětšete vnitřní poloměr nebo šířku, ` +
+      `Stupně se do dvou otáček nevejdou (${Math.round(sweep)}°) – zvětšete vnitřní poloměr nebo šířku, ` +
       'nebo zadejte středový úhel (stupně budou užší)'
     );
   const a = (p.direction * Math.PI) / 180;

@@ -90,6 +90,8 @@ export function stairPresetParams(s: Session, origin: { x: number; y: number }, 
     turn: d.turn,
     gap: d.gap,
     ...(d.shape === 'curved' && { radius: d.radius, sweep: d.sweep }),
+    // Vřetenové: vnitřní poloměr = poloměr vřetena typu, šířka z typu ramene (stair.createPreset).
+    ...(d.shape === 'spiral' && { sweep: d.sweep }),
     // Hotové schodiště má stopu ze zón (úchopy okrajů), ne čáru (rozhodnutí C1).
     footprintFrom: 'zones' as const,
   };

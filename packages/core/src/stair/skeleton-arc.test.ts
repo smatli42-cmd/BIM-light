@@ -124,8 +124,8 @@ describe(`${N}: rameno po oblouku – kostra`, () => {
     expect(over.flights[0]!.over).toBeGreaterThan(0);
   });
 
-  it(`${N}: chyby tvaru – víc než otáčka, malý vnitřní poloměr, prohozené okraje, hrana mimo paprsek`, () => {
-    expect(footprintError([curved(400, 1300, 361)])).toMatch(/360/);
+  it(`${N}: chyby tvaru – víc než dvě otáčky, malý vnitřní poloměr, prohozené okraje, hrana mimo paprsek`, () => {
+    expect(footprintError([curved(400, 1300, 721)])).toMatch(/720/);
     expect(footprintError([curved(5, 900, 200)])).toMatch(/poloměr/);
     const swapped = arcZone({ center: C, sweep: 180 }, vec(1300, 0), vec(400, 0), null);
     expect(footprintError([swapped])).toMatch(/vnitřní/);

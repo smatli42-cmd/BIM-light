@@ -61,8 +61,8 @@ export const ZONES_SCHEMA: JsonSchema = {
               {
                 center: { ...S.point, description: 'střed oblouků okrajů' },
                 sweep: S.number('středový úhel (°): kladný = doleva (proti směru hodin), záporný = doprava', {
-                  minimum: -360,
-                  maximum: 360,
+                  minimum: -720,
+                  maximum: 720,
                 }),
               },
               ['center', 'sweep'],
