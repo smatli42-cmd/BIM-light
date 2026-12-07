@@ -9,6 +9,7 @@ export const STAIR_TOOLSET = [
   'project.summary',
   'stair.context',
   'input.shapes',
+  'stair.propose',
   'stair.get',
   'stair.check',
   'stair.parts',
