@@ -17,7 +17,8 @@ export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: s
   description:
     'Nastavení kót stylu styleId nebo stylu pohledu / řezu viewId: settings (zakončení, pera, číslo, odkazové ' +
     'čáry, jednotky, písmo), defaults (výchozí podle ČSN), labels (české názvy), markers (druhy zakončení), ' +
-    'drawingFont (písmo výkresu stylu, změna style.setDrawingFont) a commonFonts (běžná písma). ' +
+    'drawingFont (písmo výkresu stylu, změna style.setDrawingFont), commonFonts (běžná písma) a levelMarkFilled ' +
+    '(plné praporky výškových kót v řezech, změna style.setLevelMarkFill). ' +
     'Bez parametrů styl prvního pohledu. Změna: style.setDimensionSettings.',
   group: 'Zobrazení',
   params: S.object({ styleId: S.id, viewId: S.id }, []),
@@ -35,6 +36,7 @@ export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: s
       labels: DIMENSION_LABELS,
       markers: MARKER_LABELS,
       drawingFont: styleDrawingFont(style),
+      levelMarkFilled: style.levelMarkFilled === true,
       commonFonts: COMMON_FONTS,
     };
   },
