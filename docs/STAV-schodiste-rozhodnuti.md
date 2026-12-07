@@ -319,3 +319,36 @@ Další rozhodnutí S1:
      trojúhelníky (rovinné plošky), podhled leží o tloušťku desky kolmo pod spojnicí hran stupňů a nejvýš 10 mm
      pod stupnicí, nejníž na podlaze. Půdorys kreslí okraje ramene souvisle (čárkování se nepřerušuje
      u úzkých stupňů).
+
+### K4b vřetenové, díly po oblouku, řez, IFC, AI (2026-12-07)
+
+131. **Až dvě otáčky:** zóna po oblouku má |úhel| nejvýš 720° (E14 – zkouška 450°); úchop konce bere z možností
+     úhlu tu nejbližší dosavadní hodnotě, takže přes počátek nepřeskočí a nad 360° zůstane v téže otáčce.
+132. **Vřeteno = díl skladby `member`** (`at: center`, průměr, přesah nad poslední stupeň, uložení dole): stojí ve
+     středu oblouku jen na rameni po oblouku (na rovném rameni nic). 3D jako 24úhelník od nosné úrovně u nástupu,
+     v půdorysu obrys kruhu plně (stojí přes rovinu řezu), v IFC `IfcMember POST`.
+133. **Vřetenové – kontroly:** nejužší stupeň u vřetena se neposuzuje (stupně se u vřetena sbíhají ze své
+     podstaty; posuzuje se b na výstupní čáře, k ověření s ČSN 73 4130); místo toho nález „vřeteno zasahuje do
+     stupňů“ s opravou vnitřního poloměru. Typ s vřetenem nehlásí chybějící stěnu konzolového schodiště
+     a `stair.create` k němu stěnu nepřiváže.
+134. **Díly na zabíhavém rameni a po oblouku (fronta K2-2):** těleso = monolit z kostry s tloušťkou dílu, snížený
+     o stupnici (po oblouku šroubový podhled); stupnice po obrysu stupně (přesah a boční odsazení se tu
+     nepoužijí); podstupnice u tělesa před hranou stupně, jinak za ní; pásy po úsecích čáry (boční po okrajích,
+     pod stupni v poměrné poloze mezi okraji); ze zakončení jen nosná úroveň dole (ozub a svislý řez ne).
+     Úsek pásu, který by u nástupu ležel pod podlahou, se vynechá (i u dosavadních zabíhavých).
+135. **Předvolba Vřetenové (`spiral`):** bez `typeId` vezme typ projektu s vřetenem, jinak založí „Vřetenové“
+     (kopie typu konzolového se skladbou `vretenove` – vřeteno Ø 160 + dřevěné stupnice 50 – a sadou pravidel
+     „vedlejší a do podkroví“); vnitřní poloměr = poloměr vřetena, šířka 900; úhel = méně ze dvou: ze stupňů
+     a b typu, nebo tolik, aby o otáčku výš zbyla podchodná výška ((360/Δθ − 1)·h ≥ potřebná + hloubka
+     konstrukce).
+136. **Podchodná výška nad sebou:** z bodů u přední hrany každého stupně k vyššímu stupni téhož schodiště, jehož
+     obrys bod obsahuje; spodní líc = stupnice − (stupnice + těleso skladby, nebo deska / stupnice typu).
+     Kontrola hlásí nižší z výšky k desce stropu a k vlastnímu stupni.
+137. **IFC:** rameno po oblouku `IfcStairFlight CURVED` (s vřetenem `SPIRAL`), schodiště `CURVED_RUN_STAIR`
+     (s vřetenem `SPIRAL_STAIR`).
+138. **AI:** do sady nástrojů přibyl `stair.createPreset` (příklady U, točité, vřetenové); most má 26 nástrojů
+     (hlídač počtu zvednut z 25). Pokyny pro AI zmiňují točité a vřetenové; zkušební zadání `k4-tocite`,
+     `k4-vretenove` v prázdné hale `schodiste-ai-hala-ctverec`.
+139. **Řez:** „točité vždy v pohledu“ (průzkum Z4) je pravidlo vedení roviny řezu ve výkresu (K5); když rovina
+     oblouk protne, kreslí se skutečný průřez těles po ploškách.
+

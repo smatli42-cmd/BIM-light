@@ -5,6 +5,18 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K4b vřetenové, díly po oblouku, řez, IFC, AI (2026-12-07) – scény `?ukazka=schodiste-vretenove`, `schodiste-vretenove-450`, `schodiste-oblouk-skladba`, `schodiste-ai-hala-ctverec`
+
+- **Vřetenové** (`stair.createPreset` › `spiral`, nástroj › Předvolba › Vřetenové): typ se skladbou Vřetenové
+  (`spiral-type.ts`), díl `member` vřeteno (`parts/member.ts`) ve 3D, půdorysu a IFC; úhel podle podchodné výšky
+  nad sebou; až dvě otáčky (E14). Kontroly vřetena a podchodné výšky nad sebou (`checks-spindle.ts`).
+- **Díly skladby na zabíhavém rameni a po oblouku** (`parts/winder.ts`, fronta K2-2): těleso, obklad, pásy po
+  úsecích a vřeteno s materiály dílů; monolit a podhled s volbami dílu (`MonoOpts`).
+- IFC `CURVED_RUN_STAIR` / `SPIRAL_STAIR`, ramena `CURVED` / `SPIRAL`; řez přes oblouk po ploškách (test).
+- AI: `stair.createPreset` v sadě nástrojů, pokyny, zkušební zadání `k4-tocite`, `k4-vretenove`, scénář AI.
+- Rozhodl Code 131–139. Testy: `spiral`, `parts/winder`, `section-arc`, IFC `stair.test`, scénář
+  `ai/scenario-stair-k4.test.ts`, e2e `schodiste-k4`. Běželo na Opus 5.5 místo plánovaného Fable 5.2.
+
 ### K4a točité – rameno po oblouku (2026-12-07) – scény `?ukazka=schodiste-tocite`, `schodiste-oblouk-rameno`
 
 - **Zóna po oblouku** (`stair/arc-zone.ts`, `footprint.ts` › `arc`): střed + středový úhel, okraje jako soustředné
@@ -296,9 +308,10 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 
 ## Otevřené
 
-- **K4b (další):** vřetenové schodiště, díly skladby po šroubovici (fronta K2-2), zabíhavé se skladbou, řez
-  „v pohledu“, IFC, AI (eval).
-- **Po K2:** díly po zabíhavých stupních (K4b), díly `member` / `frame` / `free`, výjimky dílů u jednotlivých stupňů
+- **Po K4:** podestový poslední stupeň vřetenového (dnes atyp stupně ručně), distanční kroužky pod stupni,
+  zakončení dílů (ozub, svislý řez) a přesah stupnice na zabíhavém rameni, rovina řezu „točité v pohledu“ (K5),
+  ověřit s ČSN výstupní čáru po oblouku a posouzení vřetenových stupňů.
+- **Po K2:** díly `member` (jiná pravidla než vřeteno), `frame`, `free`, výjimky dílů u jednotlivých stupňů
   (atyp stupně je hotový v K3a, díly skladby po atypu zatím blok + stupnice), převod čtyř konstrukcí na skladby migrací; rozměry Z3 od uživatele; tloušťka dosavadního monolitu (fronta
   K2-1).
 - **Po K1c:** souběh dvou schodišť nad sebou v půdorysu (plná čára vyhrává); výstupní čára „plná i nad řezem“
