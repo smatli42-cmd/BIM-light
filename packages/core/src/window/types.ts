@@ -69,6 +69,14 @@ export interface DoorParts {
   readonly threshold: number;
 }
 
+/** Překlad nad otvorem (window/lintel.ts): výška, uložení na každou stranu, materiál (null = Železobeton). */
+export interface WindowLintel {
+  readonly on: boolean;
+  readonly height: number;
+  readonly bearing: number;
+  readonly materialId: Id | null;
+}
+
 /** Vlastnosti Pset_WindowCommon / Pset_DoorCommon a výpisu (texty, prázdné = neuvedeno). */
 export interface WindowProps {
   readonly reference: string;
@@ -113,6 +121,8 @@ export interface WindowType {
   readonly props: WindowProps;
   /** Přetažení vnějšího zateplení přes rám (mm, pokyn uživatele 2026-11-30); chybí = 30. */
   readonly insulationOverlap?: number;
+  /** Překlad nad otvorem (řez); chybí = bez překladu (typy z doby před 2026-12-07). */
+  readonly lintel?: WindowLintel;
 }
 
 /** Výplň otvoru = instance okna / dveří. */

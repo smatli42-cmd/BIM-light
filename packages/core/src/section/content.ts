@@ -4,7 +4,8 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { slabCut, wallCut, type CutPiece } from './cut.ts';
-import { effectiveFrame } from './frame.ts';
+import { effectiveFrame, type SectionFrame } from './frame.ts';
+import { fillSectionCut } from '../window/section-cut.ts';
 import { ringsOf } from './pieces.ts';
 import { slabProjection, wallProjection, type Projected } from './projection.ts';
 import type { Section } from './types.ts';
@@ -78,6 +79,31 @@ function cutRow(id: Id, category: string, pieces: readonly CutPiece[]): CutRow[]
   ];
 }
 
+/** Okno / dveře proříznuté rovinou řezu: rozsah a které díly řez protíná (window/section-cut.ts). */
+export interface FillRow {
+  readonly elementId: Id;
+  readonly mark: string;
+  readonly kind: string;
+  readonly u0: number;
+  readonly u1: number;
+  readonly bottom: number;
+  readonly top: number;
+  /** Díly v rovině řezu: frame, bar, sash, glass, leaf, threshold, railing, innerSill, outerSill. */
+  readonly parts: readonly string[];
+}
+
+function fillRows(m: Model, wallIds: ReadonlySet<Id>, f: SectionFrame): FillRow[] {
+  return Object.values(m.openings).flatMap((o): FillRow[] => {
+    const t = o.fill && wallIds.has(o.hostId) ? m.windowTypes[o.fill.typeId] : undefined;
+    const c = t ? fillSectionCut(m, o, f) : null;
+    if (!t || !c) return [];
+    const b = bounds([c.symbol.box]);
+    return [
+      { elementId: o.id, mark: t.mark, kind: t.kind, ...b, parts: [...new Set(c.slices.map((x) => x.role))] },
+    ];
+  });
+}
+
 function seenRow(category: string, p: Projected | null): SeenRow[] {
   if (!p) return [];
   const { u0, u1 } = bounds(ringsOf(p.shapes));
@@ -91,7 +117,10 @@ function merged(category: string, elementId: Id, ps: readonly Projected[]): Seen
   return seenRow(category, { elementId, depth, shapes: ps.flatMap((p) => p.shapes) });
 }
 
-export function sectionContent(model: Model, s: Section): { cut: CutRow[]; seen: SeenRow[] } {
+export function sectionContent(
+  model: Model,
+  s: Section,
+): { cut: CutRow[]; seen: SeenRow[]; fills: FillRow[] } {
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
@@ -127,5 +156,6 @@ export function sectionContent(model: Model, s: Section): { cut: CutRow[]; seen:
     ...els.roofs.flatMap(({ roof }) => merged('roof', roof.id, roofProjection(m, roof, f, s.range))),
     ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
   ].sort((a, b) => a.depth - b.depth);
-  return { cut, seen };
+  const fills = s.kind === 'section' ? fillRows(m, new Set(els.walls.map((w) => w.wall.id)), f) : [];
+  return { cut, seen, fills };
 }

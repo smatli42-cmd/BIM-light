@@ -41,11 +41,17 @@ describe('rozhodnutí 19: kresba řezu z modelu', () => {
       const y = ys(p);
       expect(Math.min(...y) >= 2400 - 1e-6 || Math.max(...y) <= 900 + 1e-6).toBe(true);
     }
-    // Ostění za rovinou řezu: pohledové hrany otvoru (parapet, nadpraží) perem pohledu.
-    const edges = byRole(prims(f, id), 'pohledová hrana');
-    expect(edges.some((p) => p.kind === 'line' && p.points.every((q) => Math.abs(q.y - 900) < 1e-6))).toBe(
-      true,
-    );
+    // Ostění za rovinou řezu (okna a dveře v řezu 2026-12-07): v otvoru je vidět líc ostění – svislé
+    // pohledové hrany líců stěny mezi parapetem a nadpražím, ne průhled na prvky za stěnou.
+    const edges = byRole(prims(f, id), 'pohledová hrana').filter((p) => p.source.elementId === wall);
+    const spansOpening = (p: Primitive) => {
+      if (p.kind !== 'line') return false;
+      const zs = p.points.map((q) => q.y);
+      return (
+        p.points.every((q) => q.x === p.points[0]?.x) && Math.min(...zs) <= 900 && Math.max(...zs) >= 2400
+      );
+    };
+    expect(edges.filter(spansOpening).length).toBe(2);
   });
 
   it('základ 5: hrubá podrobnost (Studie) bez šraf, jen výplň z grafiky a obrys', () => {

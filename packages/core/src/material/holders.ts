@@ -22,7 +22,14 @@ const keep = <T extends object>(t: T, next: Partial<T>): T =>
   (Object.keys(next) as (keyof T)[]).every((k) => next[k] === t[k]) ? t : { ...t, ...next };
 
 type Part =
-  'compositions' | 'wallTypes' | 'roofTypes' | 'beamTypes' | 'coveringTypes' | 'stairTypes' | 'railingTypes';
+  | 'compositions'
+  | 'wallTypes'
+  | 'roofTypes'
+  | 'beamTypes'
+  | 'coveringTypes'
+  | 'stairTypes'
+  | 'railingTypes'
+  | 'windowTypes';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
 
@@ -50,6 +57,8 @@ const HOLDERS: Holders = {
   },
   railingTypes: (t, f) =>
     keep(t, { topRail: one(t.topRail, f), posts: one(t.posts, f), infill: one(t.infill, f) }),
+  // Překlad okna / dveří (window/lintel.ts).
+  windowTypes: (t, f) => (t.lintel ? keep(t, { lintel: one(t.lintel, f) }) : t),
 };
 
 const PARTS = Object.keys(HOLDERS) as Part[];

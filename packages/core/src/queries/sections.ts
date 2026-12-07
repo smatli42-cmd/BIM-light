@@ -75,7 +75,9 @@ export const sectionElementsQuery = defineQuery<{ sectionId: string }, unknown>(
     'vrstev, pieces = řezané kusy po vrstvách s materiálem a rozsahem – uložení stropu: zdivo končí pod ' +
     'deskou, zateplení jde přes čelo; holes = počet výřezů v kusu – trám procházející deskou, střechou nebo ' +
     'stěnou se z jejího řezu odečte), seen = prvky za rovinou do hloubky pohledu (depth = nejbližší vzdálenost za rovinou v mm, ' +
-    'u0–u1). Pohled (fasáda) nemá cut. Prvky skryté filtrem rekonstrukce nebo vrstvou chybí.',
+    'u0–u1), fills = okna a dveře proříznuté rovinou (elementId otvoru, mark, kind, rozsah u0–u1 a ' +
+    'bottom–top hloubky rámu přes výšku otvoru, parts = díly v řezu: frame, bar, sash, glass, leaf, threshold, ' +
+    'railing, innerSill, outerSill); překlad nad otvorem je kus stěny s materiálem překladu. Pohled (fasáda) nemá cut. Prvky skryté filtrem rekonstrukce nebo vrstvou chybí.',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id }, ['sectionId']),
   run: (m, p) => sectionContent(m, sectionOf(m, p.sectionId)),

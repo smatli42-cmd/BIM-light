@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingCutters } from '../opening/cutters.ts';
 import { openingsOf } from '../opening/geometry.ts';
+import { lintelBlocks } from '../window/lintel.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
@@ -75,6 +76,35 @@ export const horizontal = (u0: number, u1: number, z: number, thickness: number)
   extend: 0,
 });
 
+/** Překlady nad otvory stěny v řezu: obdélník (u, z) a materiál (window/lintel.ts). */
+function lintelRects(model: Model, wall: Wall, f: SectionFrame): { r: Vec2[]; materialId: Id }[] {
+  return lintelBlocks(model, wall).flatMap((b) =>
+    lineIntervals(f, [b.footprint]).map(([u0, u1]) => ({
+      r: rect(u0, b.bottom, u1, b.top),
+      materialId: b.materialId,
+    })),
+  );
+}
+
+/**
+ * Vrstva bez překladů a průřezy překladů (překlad nahradí jádro, šrafa svého materiálu; jako další vrstva
+ * prvku – hranice mezi překladem a zdivem je hranice vrstvy).
+ */
+function splitLintels(
+  body: PlanePolygon[],
+  lintels: readonly { r: Vec2[]; materialId: Id }[],
+): { body: PlanePolygon[]; parts: { k: number; shapes: PlanePolygon[]; materialId: Id }[] } {
+  if (!lintels.length) return { body, parts: [] };
+  const parts = lintels.map((l, k) => ({ k, shapes: clipRect(body, l.r), materialId: l.materialId }));
+  return {
+    body: difference(
+      body,
+      lintels.map((l) => l.r),
+    ),
+    parts: parts.filter((x) => x.shapes.length),
+  };
+}
+
 /** Řezané vrstvy stěny z geometrie jednoho výškového pásu (`zs` = výška pásu, null = celá stěna). */
 function bandCut(
   model: Model,
@@ -86,6 +116,7 @@ function bandCut(
 ): LayerPiece[] {
   const levels = layerLevels(model, wall, g.layers.length);
   const holes = openingRects(model, wall, f);
+  const lintels = lintelRects(model, wall, f);
   const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
     const { bottom, top } = levels[i] as { bottom: number; top: number };
@@ -96,21 +127,46 @@ function bandCut(
       const slabs = wallLayerSlabCuts(model, wall.id, i).flatMap((c) =>
         lineIntervals(f, [c.footprint]).map(([a, b]) => rect(a, c.bottom, b, c.top)),
       );
-      const body = difference(
+      const whole = difference(
         prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)),
         [...holes, ...slabs],
       );
-      const inBand = band ? clipRect(body, rect(-BIG, band.bottom, BIG, band.top)) : body;
-      const shapes = cropToRange(inBand, range);
-      if (!shapes.length) return [];
-      const piece: CutPiece = {
-        elementId: wall.id,
-        materialId: layer.span.layer.materialId,
-        core: layer.span.layer.function === 'core',
-        shapes,
-        band: vertical(u0, bottom, top, u1 - u0),
-      };
-      return [{ layer: i, piece }];
+      const { body, parts } = splitLintels(whole, lintels);
+      const crop = (x: PlanePolygon[]) =>
+        cropToRange(band ? clipRect(x, rect(-BIG, band.bottom, BIG, band.top)) : x, range);
+      const shapes = crop(body);
+      const core = layer.span.layer.function === 'core';
+      const out: LayerPiece[] = shapes.length
+        ? [
+            {
+              layer: i,
+              piece: {
+                elementId: wall.id,
+                materialId: layer.span.layer.materialId,
+                core,
+                shapes,
+                band: vertical(u0, bottom, top, u1 - u0),
+              },
+            },
+          ]
+        : [];
+      for (const x of parts) {
+        const s = crop(x.shapes);
+        const zs = (lintels[x.k]?.r ?? []).map((q) => q.y);
+        const [lb, lt] = [Math.min(...zs), Math.max(...zs)];
+        if (s.length)
+          out.push({
+            layer: g.layers.length + x.k,
+            piece: {
+              elementId: wall.id,
+              materialId: x.materialId,
+              core,
+              shapes: s,
+              band: horizontal(u0, u1, lb, lt - lb),
+            },
+          });
+      }
+      return out;
     });
   });
 }

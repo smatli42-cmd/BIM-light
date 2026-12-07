@@ -10,6 +10,7 @@ import { resolveGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { slabCut, wallCut, type CutPiece } from './cut.ts';
 import { fillItems, type ProjItem } from './draw-fills.ts';
+import { fillCutItems, fillFarItems, type FillCutItem } from './fill-cut.ts';
 import type { SectionFrame } from './frame.ts';
 import { slabProjection, wallProjection } from './projection.ts';
 import { sectionStairs } from './stairs.ts';
@@ -127,14 +128,14 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
   ];
 }
 
-/** Řezané kusy a pohledové plochy řezu; u pohledu (fasády) se nic neřeže. */
+/** Řezané kusy, okna proříznutá rovinou a pohledové plochy řezu; u pohledu (fasády) se nic neřeže. */
 export function sectionItems(
   m: Model,
   s: Section,
   els: SectionElements,
   f: SectionFrame,
   log: SkipLog,
-): { cut: CutItem[]; proj: ProjItem[] } {
+): { cut: CutItem[]; proj: ProjItem[]; fills: FillCutItem[] } {
   let stairs: ReturnType<typeof sectionStairs> = { cut: [], proj: [] };
   try {
     stairs = sectionStairs(m, s, f);
@@ -142,8 +143,10 @@ export function sectionItems(
     log.add('stair', null, e);
   }
   const cut = s.kind === 'section' ? [...cutItemsOf(m, s, els, f, log), ...stairs.cut] : [];
+  const fills = fillCutItems(m, s, els.walls, f, log);
   return {
     cut: cut.filter((c) => c.pieces.length),
-    proj: [...projItemsOf(m, s, els, f, log), ...stairs.proj],
+    proj: [...projItemsOf(m, s, els, f, log), ...fillFarItems(fills), ...stairs.proj],
+    fills,
   };
 }

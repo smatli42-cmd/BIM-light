@@ -3,6 +3,7 @@
 import { EMPTY_PROPS, STRAIGHT, type WindowType } from './types.ts';
 import type { WindowTemplate } from './templates.ts';
 import { defaultHardware } from './hardware.ts';
+import { DEFAULT_LINTEL } from './lintel.ts';
 
 export { WINDOW_TEMPLATES, templateByKey, type WindowTemplate } from './templates.ts';
 
@@ -36,5 +37,6 @@ export function typeFromTemplate(t: WindowTemplate): Omit<WindowType, 'id' | 'ma
     railing: t.railing ?? 0,
     hardware: defaultHardware(t.kind, t.key),
     props: EMPTY_PROPS,
+    lintel: DEFAULT_LINTEL,
   };
 }

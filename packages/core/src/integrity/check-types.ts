@@ -52,6 +52,8 @@ function checkStairAndRailingTypes(r: Report): void {
     r.ref(o, 'posts.materialId', 'materials', t.posts.materialId);
     r.ref(o, 'infill.materialId', 'materials', t.infill.materialId);
   });
+  // Překlad nad otvorem (window/lintel.ts): null = Železobeton z knihovny.
+  each(r, 'windowTypes', (t, o) => r.ref(o, 'lintel.materialId', 'materials', t.lintel?.materialId));
 }
 
 export function checkTypes(r: Report): void {

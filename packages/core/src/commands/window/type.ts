@@ -7,9 +7,11 @@ import {
   REVEAL_KINDS,
   SHAPE_KINDS,
   type Reveal,
+  type WindowLintel,
   type WindowShape,
   type WindowType,
 } from '../../window/types.ts';
+import { DEFAULT_LINTEL } from '../../window/lintel.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { HANDLES, LOCKS, ROSETTES } from '../../window/hardware.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -82,6 +84,15 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   door: S.object({ leaf: num('tloušťka křídla (mm)'), threshold: num('výška prahu (mm)') }, []),
   railing: num('zábradlí: výška nad spodkem otvoru (mm), 0 = bez'),
   insulationOverlap: num('přetažení vnějšího zateplení přes rám (mm, výchozí 30, 0 = bez)'),
+  lintel: S.object(
+    {
+      on: { type: 'boolean', description: 'překlad nad otvorem (kreslí se v řezu)' },
+      height: num('výška překladu (mm)'),
+      bearing: num('uložení na každou stranu otvoru (mm)'),
+      materialId: { type: 'string', description: 'id materiálu (prázdné = Železobeton)' },
+    },
+    [],
+  ),
   hardware: S.object(
     {
       handle: S.enumOf(HANDLES, 'klika / madlo'),
@@ -104,8 +115,12 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
 };
 
 type Patch = Partial<
-  Omit<WindowType, 'shape' | 'frame' | 'placement' | 'reveals' | 'sills' | 'door' | 'props' | 'hardware'>
+  Omit<
+    WindowType,
+    'shape' | 'frame' | 'placement' | 'reveals' | 'sills' | 'door' | 'props' | 'hardware' | 'lintel'
+  >
 > & {
+  lintel?: Partial<Omit<WindowLintel, 'materialId'>> & { materialId?: string | null };
   shape?: { kind: WindowShape['kind']; rise?: number; high?: 'left' | 'right' };
   frame?: Partial<WindowType['frame']>;
   placement?: Partial<WindowType['placement']>;
@@ -148,7 +163,15 @@ export function patched(t: WindowType, p: Patch): WindowType {
     door: { ...t.door, ...p.door },
     hardware: { ...t.hardware, ...p.hardware },
     props: { ...t.props, ...(p.props as Partial<WindowType['props']>) },
+    ...(p.lintel ? { lintel: lintelPatched(t.lintel, p.lintel) } : {}),
   };
+}
+
+/** Překlad po úpravě; typ bez překladu začne z výchozího (vypnutého, dokud ho patch nezapne). */
+function lintelPatched(old: WindowLintel | undefined, p: NonNullable<Patch['lintel']>): WindowLintel {
+  const base = old ?? { ...DEFAULT_LINTEL, on: false };
+  const materialId = p.materialId === undefined ? base.materialId : p.materialId || null;
+  return { ...base, ...p, materialId };
 }
 
 function checkType(t: WindowType): void {
@@ -163,7 +186,8 @@ export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
   label: 'Upravit typ okna / dveří',
   description:
     'Změní parametry typu (název, značka, rozměr stavebního otvoru, spára, výchozí parapet, tvar, rám, ' +
-    'osazení v tloušťce stěny, ostění vně / uvnitř, přetažení zateplení přes rám, parapety, dveře – křídlo a práh, zábradlí, kování, ' +
+    'osazení v tloušťce stěny, ostění vně / uvnitř, přetažení zateplení přes rám, parapety, překlad (výška, ' +
+    'uložení, materiál – kreslí se v řezu), dveře – křídlo a práh, zábradlí, kování, ' +
     'vlastnosti). Vnořené části stačí zadat jen změněné. Změna rozměru přepočítá všechny instance ' +
     '(střed zůstane); když by okno nevešlo do stěny, změna se odmítne.',
   group: 'Okno',
@@ -172,6 +196,8 @@ export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
     const { typeId, ...patch } = p;
     const t = patched(typeOf(model, typeId), patch);
     checkType(t);
+    const lm = t.lintel?.materialId;
+    if (lm && !model.materials[lm]) fail('not-found', `Materiál ${lm} neexistuje`);
     const dup = Object.values(model.windowTypes).find((x) => x.id !== t.id && x.mark === t.mark);
     if (dup) fail('invalid', `Značku ${t.mark} už má typ ${dup.name}`);
     return { model: syncInstances(putType(model, t), t.id) };

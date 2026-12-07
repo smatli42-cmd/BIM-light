@@ -75,6 +75,7 @@ export function typeSummary(m: Model, t: WindowType) {
     sills: t.sills,
     door: t.door,
     railing: t.railing,
+    lintel: t.lintel ?? null,
     hardware: t.hardware,
     hardwareText: hardwareText(t.hardware),
     props: t.props,
@@ -90,7 +91,7 @@ export const windowTypeList = defineQuery<{ kind?: 'window' | 'door' }, unknown>
   label: 'Typy oken a dveří',
   description:
     'Typy oken a dveří v projektu: značka, název, druh, rozměr otvoru a rámu, spára, parapet, tvar, rám, ' +
-    'osazení, ostění, parapety, dveře, zábradlí, kování (hardware + text), vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
+    'osazení, ostění, parapety, překlad (lintel: on, height, bearing, materialId; null = bez), dveře, zábradlí, kování (hardware + text), vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
     's cestami (path pro windowType.setPanel / splitPanel), počet instancí.',
   group: 'Okno',
   params: S.object({ kind: S.enumOf(['window', 'door'], 'jen okna / dveře') }, []),

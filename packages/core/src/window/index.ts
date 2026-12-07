@@ -19,3 +19,5 @@ export * from './hardware-solids.ts';
 export { SILL_SHAPES, sillShapeOf, type SillShape, type SillSide } from './sill.ts';
 export * from './tags.ts';
 export { tagGeometry, doorWidth, type TagGeometry } from './plan-tags.ts';
+export { DEFAULT_LINTEL, lintelOf, lintelBlocks, lintelMaterial, type LintelBlock } from './lintel.ts';
+export { fillSectionCut, crossesWall, type FillSectionCut, type FillSlice } from './section-cut.ts';

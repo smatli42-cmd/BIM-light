@@ -13,6 +13,8 @@ import type { OpeningFill } from './types.ts';
 export const SILL_EXT = 20;
 /** Výška vnějšího parapetu (plech s okapničkou) nad spodním ostěním (mm). */
 export const OUTER_SILL = 20;
+/** Okapnička vnějšího parapetu: zahnutý konec plechu dolů (mm, řez oknem). */
+export const DRIP = 30;
 
 export type SillSide = 'inner' | 'outer';
 /** Tvar parapetu v obloukové stěně: rovný, nebo podle stěny. */

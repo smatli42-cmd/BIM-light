@@ -17,6 +17,7 @@ import { drawCutLines, type CutLineItem, type CutLinePiece } from '../wall/cut-l
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { drawMarks, type ProjItem } from './draw-fills.ts';
+import { drawFillCuts, fillCutOccluders } from './fill-cut.ts';
 import { sectionItems, type CutItem } from './items.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { group, SkipLog } from '../draw-guard/skip-log.ts';
@@ -117,8 +118,10 @@ function drawProjection(
   items: readonly ProjItem[],
   cut: readonly CutItem[],
   seams: Vec2[][] = [],
+  more: readonly Occluder[] = [],
 ): Primitive[] {
   const occ: Occluder[] = [
+    ...more,
     ...cut.flatMap((c) => c.pieces.map((p) => occluder(`řez:${c.elementId}`, -1, ringsOf(p.shapes)))),
     // Pokos napojeného stropu (slab-roof/section.ts): společná hrana řezu stropu a střechy.
     ...seams.map((r) => occluder('řez:spára', -1, [r])),
@@ -166,7 +169,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
-  const { cut: cutItems, proj } = sectionItems(m, s, els, f, log);
+  const { cut: cutItems, proj, fills } = sectionItems(m, s, els, f, log);
   // Řezané kusy spojené s trámy (šrafa obtéká trám); zakrývání bere plochu řezu před spojením (stejná plocha,
   // bez hran výřezů – pohledová hrana trámu za rovinou by jinak zdvojila obrys řezu).
   const joined = joinBeamCuts(m, cutItems);
@@ -178,8 +181,10 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
     primitives: withDrawingFont(
       [
         ...drawProjectionFills(proj, cutItems),
-        ...drawProjection(proj, cutItems, ceilingSeamsOf(m, els.slabs, f)),
+        ...drawProjection(proj, cutItems, ceilingSeamsOf(m, els.slabs, f), fillCutOccluders(fills)),
         ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+        // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
+        ...drawFillCuts(fills),
         ...beamCutCrosses(model, joined, detailOf(model.display, s)),
         ...stairSteelFills(model, joined, detailOf(model.display, s)),
         ...drawLevels(model, {

@@ -16,6 +16,7 @@ import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismSilhouette } from '../wall-roof/section.ts';
 import { fillOpeningShape } from '../window/section-proj.ts';
+import { cutsOpening } from '../window/section-cut.ts';
 import { cropToRange, slabPlan } from './cut.ts';
 import { ceilingProjection } from '../slab-roof/section.ts';
 import { partZone, toFrame, type SectionFrame } from './frame.ts';
@@ -71,8 +72,11 @@ const loops = (outlines: readonly (readonly Vec2[])[]): PlanePolygon[] =>
  */
 function openingRects(model: Model, wall: Wall, f: SectionFrame, front: FrontDepth): Vec2[][] {
   return openingsOf(model, wall.id).flatMap((o) => {
-    const rings = zoneRings(f, loops([openingFootprint(model, o, wall)]));
-    const e = extentInZone(f, loops([openingFootprint(model, o, wall)]));
+    const footprint = openingFootprint(model, o, wall);
+    // Otvor proříznutý rovinou napříč stěnou: za rovinou je ostění (líc stěny), ne průhled (řez oknem).
+    if (cutsOpening(f, wall, o, footprint)) return [];
+    const rings = zoneRings(f, loops([footprint]));
+    const e = extentInZone(f, loops([footprint]));
     if (!e) return [];
     const u = (e.u0 + e.u1) / 2;
     if (frontDepth(rings)(u) > front(u) + FACE_TOL) return [];
