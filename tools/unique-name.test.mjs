@@ -15,9 +15,11 @@ function sources(dir) {
 }
 
 describe('fronta-nalezu R1207-6: volné jméno jednou funkcí jádra', () => {
-  it('R1207-6: žádná vlastní funkce freeName v aplikaci ani v jádře', () => {
+  it('R1207-6: žádná vlastní funkce freeName v aplikaci ani v jádře (obal smí jen volat uniqueName)', () => {
     const own = [...sources('apps/web/src'), ...sources('packages/core/src')].filter((f) =>
-      /function freeName\b/.test(readFileSync(f, 'utf8')),
+      [...readFileSync(f, 'utf8').matchAll(/(function|const)\s+freeName\b[\s\S]{0,160}/g)].some(
+        (m) => !m[0].includes('uniqueName('),
+      ),
     );
     expect(own).toEqual([]);
   });
