@@ -43,13 +43,23 @@ export const REF: JsonSchema = {
       { kind: { type: 'string', enum: ['draft'] }, draftId: S.id, vertex: { type: 'integer', minimum: 0 } },
       ['kind', 'draftId', 'vertex'],
     ),
+    S.object(
+      {
+        kind: { type: 'string', enum: ['stair'] },
+        stairId: S.id,
+        zone: { type: 'integer', minimum: 0, description: 'zóna podesty ve stopě (stair.get › zones)' },
+        rough: { type: 'boolean', description: 'hrubá úroveň (bez pochozí vrstvy); výchozí čistá' },
+      },
+      ['kind', 'stairId', 'zone'],
+    ),
   ],
   description:
     'na co kóta ukazuje: { kind: "storey", storeyId } = úroveň podlaží, { kind: "edge", elementId, edge: ' +
     '"top" | "bottom" } = horní / spodní hrana stěny nebo desky (dotaz levelDim.targets), { kind: ' +
     '"terrain", z } = terén zadaný číslem (mm k ±0,000; plný trojúhelník), { kind: "opening", openingId, ' +
     'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem), { kind: ' +
-    '"draft", draftId, vertex } = bod 2D kresby řezu (úchyt podle draft.list; jen v řezu)',
+    '"draft", draftId, vertex } = bod 2D kresby řezu (úchyt podle draft.list; jen v řezu), { kind: "stair", ' +
+    'stairId, zone, rough } = podesta schodiště (čistá, rough = hrubá; jde se schodištěm)',
 };
 
 /** Odkaz výškové kóty v řezu: navíc hranice vrstev skladby desky a střechy (detail). */

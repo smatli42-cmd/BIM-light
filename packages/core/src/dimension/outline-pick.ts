@@ -10,6 +10,10 @@ import { selectableSlabs } from '../slab/pick.ts';
 import { beamDimEdge, beamDimPoints } from '../beam/dim-points.ts';
 import { selectableBeams } from '../beam/pick.ts';
 import type { View } from '../view/types.ts';
+import { stairDimEdges } from '../stair/dim-edges.ts';
+import { allStairs } from '../stair/geometry.ts';
+import { categoryState } from '../view/effective.ts';
+import { viewShows } from '../view/hidden.ts';
 import type { OutlineRef } from './types.ts';
 
 export interface OutlineHit {
@@ -29,8 +33,22 @@ interface Owner {
   readonly paths?: readonly Path[];
 }
 
+/** Schodiště podlaží pohledu (K5): jen hrany (zóna × 32 + hrana v zóně), řídké pole. */
+function stairOwners(model: Model, view: View): Owner[] {
+  const st = categoryState(model.display, view, 'stair');
+  if (!st.visible || st.locked) return [];
+  return allStairs(model)
+    .filter((s) => s.storeyId === view.storeyId && s.variant.kind === 'main' && viewShows(model, view, s.id))
+    .map((s) => {
+      const edges: ({ start: Vec2; end: Vec2 } | null)[] = [];
+      for (const e of stairDimEdges(model, s)) edges[e.edge] = { start: e.start, end: e.end };
+      return { outline: 'stair' as const, id: s.id, pts: [], edges: Array.from(edges, (e) => e ?? null) };
+    });
+}
+
 function owners(model: Model, view: View): Owner[] {
   return [
+    ...stairOwners(model, view),
     ...selectableSlabOpenings(model, view).map((o) => ({
       outline: 'slabOpening' as const,
       id: o.id,

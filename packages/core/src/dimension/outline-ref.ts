@@ -11,6 +11,8 @@ import type { Beam } from '../beam/types.ts';
 import { dropPlace } from '../beam/follow.ts';
 import { draftDimEdges, draftDimPoints } from '../drafting/dim-points.ts';
 import { translateShape } from '../drafting/transform.ts';
+import { stairDimEdge, stairDimEdges } from '../stair/dim-edges.ts';
+import { shiftStair } from '../stair/transform-map.ts';
 
 /** Body obrysu vlastníka odkazu, nebo null (vlastník neexistuje). */
 export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null {
@@ -18,6 +20,10 @@ export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null
   if (ref.outline === 'draft') {
     const d = model.drafts[ref.ownerId];
     return d ? draftDimPoints(d) : null;
+  }
+  if (ref.outline === 'stair') {
+    const st = model.stairs?.[ref.ownerId];
+    return st ? stairDimEdges(model, st).flatMap((e) => [e.start, e.end]) : null;
   }
   const el = model.elements[ref.ownerId];
   if (ref.outline === 'beam') return el?.category === 'beam' ? beamDimPoints(model, el) : null;
@@ -29,6 +35,10 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
   const pts = outlineOf(model, ref);
   const i = ref.edge ?? ref.vertex;
   if (!pts || i === undefined || !Number.isInteger(i) || i < 0) return false;
+  if (ref.outline === 'stair') {
+    const st = model.stairs?.[ref.ownerId];
+    return ref.edge !== undefined && !!st && !!stairDimEdge(model, st, ref.edge);
+  }
   if (ref.outline === 'draft') {
     const d = model.drafts[ref.ownerId];
     return ref.vertex !== undefined ? i < pts.length : !!d && i < draftDimEdges(d).length;
@@ -46,6 +56,7 @@ export function outlineStorey(model: Model, ref: OutlineRef): Id | null {
     const o = model.drafts[ref.ownerId]?.owner;
     return o?.kind === 'storey' ? o.storeyId : null;
   }
+  if (ref.outline === 'stair') return model.stairs?.[ref.ownerId]?.storeyId ?? null;
   return model.elements[ref.ownerId]?.storeyId ?? null;
 }
 
@@ -57,6 +68,11 @@ export function outlineRefPath(model: Model, ref: OutlineRef): Path {
   const el = model.elements[ref.ownerId];
   const draft = ref.outline === 'draft' ? model.drafts[ref.ownerId] : undefined;
   if (ref.edge !== undefined && draft) return draftDimEdges(draft)[ref.edge] as Path;
+  const stair = ref.outline === 'stair' ? model.stairs[ref.ownerId] : undefined;
+  if (ref.edge !== undefined && stair) {
+    const e = stairDimEdge(model, stair, ref.edge) as { start: Vec2; end: Vec2 };
+    return { kind: 'line', ...e };
+  }
   if (ref.edge !== undefined && ref.outline === 'beam' && el?.category === 'beam') {
     const e = beamDimEdge(model, el, ref.edge) as { start: Vec2; end: Vec2 };
     return { kind: 'line', ...e };
@@ -93,7 +109,7 @@ export function orientPair(model: Model, a: DimRef, b: DimRef, path: (r: DimRef)
   return [a, { ...(b as OutlineRef), dir: angleOf(tangentAt(path(a), 'start')) }];
 }
 
-/** Desky, otvory v deskách, trámy a 2D kresba, na které kóta odkazuje. */
+/** Desky, otvory v deskách, trámy, 2D kresba a schodiště, na které kóta odkazuje. */
 export function dimensionOutlineIds(d: Dimension): Id[] {
   if (d.kind === 'length') return isOutlineRef(d.ref) ? [d.ref.ownerId] : [];
   return d.kind === 'linear' ? d.refs.flatMap((r) => (isOutlineRef(r) ? [r.ownerId] : [])) : [];
@@ -126,6 +142,8 @@ export function translateOutlineOwner(model: Model, ref: OutlineRef, v: Vec2): M
       ...model,
       drafts: { ...model.drafts, [draft.id]: { ...draft, shape: translateShape(draft.shape, v) } },
     };
+  const stair = ref.outline === 'stair' ? model.stairs[ref.ownerId] : undefined;
+  if (stair) return { ...model, stairs: { ...model.stairs, [stair.id]: shiftStair(stair, v) } };
   const el = model.elements[ref.ownerId];
   if (el?.category === 'beam') {
     // Jako beam.move: ruční posun zruší uložené umístění a zamkne trám z generátoru (základ 16).

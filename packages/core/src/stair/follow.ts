@@ -9,6 +9,7 @@ import type { SlabOpening } from '../slab-opening/types.ts';
 import { stairGeometry } from './geometry.ts';
 import { stairHoleOutlines, stairHoles } from './opening.ts';
 import type { Stair } from './types.ts';
+import { pruneStairAnnotations } from './follow-annotations.ts';
 
 const SHARED = [
   'stairs',
@@ -121,7 +122,7 @@ export function followStairs(before: Model, after: Model, newId: IdGenerator): M
   let m = dropOrphanStairHoles(lockEdited(before, dropMissingWalls(after)));
   const stairs = Object.values(m.stairs ?? {});
   for (const s of stairs) m = generateStairHoles(m, s, newId);
-  return m;
+  return before.stairs === after.stairs ? m : pruneStairAnnotations(m);
 }
 
 /**

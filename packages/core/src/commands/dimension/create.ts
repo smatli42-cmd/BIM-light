@@ -36,9 +36,11 @@ export const FACE_REF_SCHEMA: JsonSchema = S.object(
 export const OUTLINE_REF_SCHEMA: JsonSchema = S.object(
   {
     outline: S.enumOf(
-      ['slab', 'slabOpening', 'beam', 'draft'],
+      ['slab', 'slabOpening', 'beam', 'draft', 'stair'],
       'obrys desky, otvoru v desce, trám (hrana 0–3 boky a čela, 4 = osa; bod 0–3 rohy, 4–5 konce osy), ' +
-        'nebo 2D kresba (hrana = úsek tvaru, bod = úchyt podle draft.list vertices)',
+        '2D kresba (hrana = úsek tvaru, bod = úchyt podle draft.list vertices), nebo schodiště (jen hrana: ' +
+        'zóna × 32 + 0 nástupní, 1 výstupní, 2… levý, 16… pravý okraj ramene, u podesty hrana obrysu; ' +
+        'seznam dává stair.drawing)',
     ),
     ownerId: S.id,
     edge: { type: 'integer', minimum: 0, description: 'hrana i = úsečka bod i → bod i + 1 obrysu' },

@@ -26,7 +26,12 @@ export type LevelRef =
    * Kóta terénu z půdorysu (kroužek RT / UT u nároží, `planLevelDimId`): výška `which` = rostlý / upravený
    * terén; praporek stojí u rohu stěny (`at` = posun od něj na výkrese), level-dim/terrain-section.ts.
    */
-  | { readonly kind: 'terrainMark'; readonly planLevelDimId: Id; readonly which: 'rt' | 'ut' };
+  | { readonly kind: 'terrainMark'; readonly planLevelDimId: Id; readonly which: 'rt' | 'ut' }
+  /**
+   * Podesta schodiště (K5): `zone` = zóna podesty ve stopě; čistá = horní líc (nášlap), `rough` = hrubá
+   * (horní líc nosné konstrukce pod pochozí vrstvou, stair/levels.ts). Jde se schodištěm.
+   */
+  | { readonly kind: 'stair'; readonly stairId: Id; readonly zone: number; readonly rough?: boolean };
 
 /**
  * Tvar značky výškové kóty v řezu: praporek (ČSN 01 3420, výchozí), nebo otevřená šipka se svislou odkazovou

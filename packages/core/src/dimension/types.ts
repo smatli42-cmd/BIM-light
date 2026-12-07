@@ -22,7 +22,8 @@ export interface FaceRef {
 export interface OutlineRef {
   /** `beam` = trám (K3): hrany 0–3 boky a čela, 4 osa; body 0–3 rohy, 4–5 konce osy (beam/dim-points.ts). */
   /** `draft` = 2D kresba: hrany = úseky tvaru (i oblouk), body = úchyty (drafting/dim-points.ts). */
-  readonly outline: 'slab' | 'slabOpening' | 'beam' | 'draft';
+  /** `stair` = schodiště (K5): hrany podle stair/dim-edges.ts (zóna × 32 + hrana v zóně), body ne. */
+  readonly outline: 'slab' | 'slabOpening' | 'beam' | 'draft' | 'stair';
   readonly ownerId: Id;
   readonly edge?: number;
   readonly vertex?: number;
@@ -55,6 +56,11 @@ interface DimensionBase {
    * kótu (krátké kóty) – kótovací čára se pod ně prodlouží (pokyn uživatele 2026-11-27).
    */
   readonly textShift?: number;
+  /**
+   * Generátor (základ 16, K5): id prvku, jehož příkaz kótu vytvořil (stair.dimension). Opakované volání
+   * nahradí jen odemčené kóty se stejným generátorem; ruční kóty a zamčené zůstanou. Chybí = ruční kóta.
+   */
+  readonly generatorId?: Id;
 }
 
 /** Vzdálenost mezi dvěma rovnoběžnými líci (příčná kóta). */

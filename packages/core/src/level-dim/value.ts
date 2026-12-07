@@ -27,6 +27,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { openingClearHeight } from '../dimension/opening-text.ts';
 import { layerZ, type LevelAt } from './layers.ts';
+import { stairLandingLevel } from '../stair/levels.ts';
 
 /** Parapet / nadpraží otvoru nad ±0,000; nadpraží v nejužším místě (polodrážka), jako výška u kóty šířky. */
 function openingLevel(model: Model, id: string, edge: 'sill' | 'head'): number | null {
@@ -51,6 +52,7 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   }
   if (ref.kind === 'opening') return openingLevel(model, ref.openingId, ref.edge);
   if (ref.kind === 'draft') return draftPoint(model, ref.draftId, ref.vertex)?.y ?? null;
+  if (ref.kind === 'stair') return stairLandingLevel(model, ref.stairId, ref.zone, ref.rough === true);
   const el = model.elements[ref.elementId];
   if (!el) return null;
   if (el.category === 'beam') return beamLevel(model, el, ref.edge);

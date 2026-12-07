@@ -58,6 +58,7 @@ export function refLabel(s: Session, ref: LevelDimension['ref']): string {
   if (ref.kind === 'draft') return `bod ${ref.vertex + 1} – 2D kresba`;
   if (ref.kind === 'opening')
     return `${ref.edge === 'sill' ? 'parapet' : 'nadpraží'} – ${opName(s, ref.openingId)}`;
+  if (ref.kind === 'stair') return `${ref.rough ? 'hrubá' : 'čistá'} úroveň podesty – schodiště`;
   const el = s.model.elements[ref.elementId];
   const what = el?.category === 'slab' ? 'deska' : 'stěna';
   return `${ref.edge === 'top' ? 'horní' : 'spodní'} hrana – ${what}`;

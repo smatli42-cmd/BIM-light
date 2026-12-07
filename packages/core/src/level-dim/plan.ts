@@ -48,6 +48,8 @@ export interface PlanLevelDimension {
   readonly anchor?: CornerAnchor | null;
   readonly annotationLayerId: Id;
   readonly locked: boolean;
+  /** Generátor (K5): schodiště, jehož stair.dimension kótu vytvořil; chybí = ruční kóta. */
+  readonly generatorId?: Id;
 }
 
 /** Na co kóta v bodě ukazuje: horní líc nejvyšší desky podlaží pod bodem, jinak úroveň podlaží. */
