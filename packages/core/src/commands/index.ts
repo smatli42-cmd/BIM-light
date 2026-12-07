@@ -9,6 +9,7 @@ export { MATERIAL_FIELDS } from './material/shared.ts';
 export { COVERING_TYPE_FIELDS, DEFAULT_TILE, TILE_FIELDS } from './covering/type.ts';
 export { LAYER_FIELDS } from './wall-type/shared.ts';
 export { STAIR_PIN_FIELDS } from './stair/intent.ts';
+export { STAIR_STEP_FIELDS } from './stair/step.ts';
 export { STAIR_PART_FIELDS, PART_KIND_FIELDS, STAIR_PART_LABELS } from './stair/assembly-fields.ts';
 export { joinKind } from './beam/join.ts';
 export { CROSS_PLACES, type CrossPlace } from './beam/in-section.ts';

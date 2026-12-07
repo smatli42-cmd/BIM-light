@@ -13,6 +13,7 @@ import { StairTypeQuick } from './StairQuick.tsx';
 import { StairSupportsSection } from './StairSupportsFields.tsx';
 import { StairCorners, StairTurns } from './StairCorners.tsx';
 import { StairDivisionSection } from './StairDivisionSection.tsx';
+import { StairStepSection } from './StairStepSection.tsx';
 import { StairSymbolSection } from './StairSymbolSection.tsx';
 import { checksOf, toolChecks } from './tool-checks.ts';
 
@@ -115,6 +116,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
             winders={st.footprint.some((z) => z.kind === 'flight' && z.left.length > 2)}
           />
           <StairDivisionSection s={s} st={st} />
+          <StairStepSection s={s} st={st} />
           <StairSupportsSection s={s} st={st} />
           <StairSymbolSection s={s} />
           <button

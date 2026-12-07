@@ -30,6 +30,14 @@ interface StepParams {
 
 const EMPTY: StairStepOverride = { level: null, riserLine: null };
 
+/** Pole rozšíření obrysu stupně (info box Atyp stupně – formulář z popisu parametrů, základ 15). */
+export const STAIR_STEP_FIELDS = {
+  left: S.number('rozšíření vlevo ve směru výstupu (mm)'),
+  right: S.number('rozšíření vpravo ve směru výstupu (mm)'),
+  front: S.number('rozšíření dopředu proti směru výstupu (mm)'),
+  round: S.number('poloměr zaoblení předních rohů (mm)', { minimum: 0 }),
+};
+
 /** Stupeň v kostře schodiště `s` (bez vlastního obrysu = `plain`), nebo chyba. */
 function stepOf(m: Model, s: Stair, n: number, plain: boolean): SkeletonStep {
   const key = String(n);
@@ -120,16 +128,12 @@ export const stairSetStep = defineCommand<StepParams>({
       shapeId: { ...S.id, description: 'uzavřený tvar z 2D kresby (input.shapes) jako obrys stupnice' },
       extend: {
         ...S.object(
-          {
-            left: S.number('vlevo ve směru výstupu (mm)'),
-            right: S.number('vpravo ve směru výstupu (mm)'),
-            front: S.number('dopředu proti směru výstupu (mm)'),
-          },
+          { left: STAIR_STEP_FIELDS.left, right: STAIR_STEP_FIELDS.right, front: STAIR_STEP_FIELDS.front },
           [],
         ),
         description: 'rozšíření obrysu z kostry (záporně = zúžení)',
       },
-      round: S.number('poloměr zaoblení předních rohů obrysu (mm)', { minimum: 0 }),
+      round: STAIR_STEP_FIELDS.round,
       lock: { type: 'boolean', description: 'zámek obrysu: true = zůstane na místě, false = jde se stupněm' },
     },
     ['stairId', 'step'],
