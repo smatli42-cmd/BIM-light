@@ -1,0 +1,40 @@
+// Info box místnosti – výkres obkladu (prvky stavby 9): tlačítko otevře rozvinutý pohled celé místnosti
+// (už založený, jinak ho založí příkazem roomElevation.create), u vybraného líce stěny pohled jen na ni.
+import type { Id, Room } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { openRoomElevation } from '../../session/section-windows.ts';
+
+/** Otevře pohled místnosti (face null = celá) – existující, nebo nově založený. */
+function openOrCreate(s: Session, r: Room, wall?: { wallId: Id; side: string }) {
+  const face = wall ? `${wall.wallId}:${wall.side}` : null;
+  const have = Object.values(s.model.roomElevations).find((e) => e.roomId === r.id && e.face === face);
+  if (have) return openRoomElevation(s, have.id);
+  const res = s.run('roomElevation.create', { roomId: r.id, ...wall });
+  const id = res.ok ? res.created[0] : undefined;
+  if (id) openRoomElevation(s, id);
+}
+
+export function CoveringDrawing({ s, r }: { s: Session; r: Room }) {
+  const f = s.selection.face;
+  const face = f && f.roomId === r.id ? { wallId: f.wallId, side: f.side } : undefined;
+  return (
+    <div class="ib-row" data-testid="covering-drawing">
+      <button
+        data-testid="room-elevation-open"
+        title="Rozvinutý pohled všech stěn místnosti se spárořezem, kótami a legendou (1:25)"
+        onClick={() => openOrCreate(s, r)}
+      >
+        Výkres obkladu
+      </button>
+      {face && (
+        <button
+          data-testid="room-elevation-wall"
+          title="Pohled jen na vybranou stěnu"
+          onClick={() => openOrCreate(s, r, face)}
+        >
+          Pohled na stěnu
+        </button>
+      )}
+    </div>
+  );
+}

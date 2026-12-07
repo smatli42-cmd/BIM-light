@@ -7,6 +7,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { activeSectionId, openSection } from '../../session/section-windows.ts';
+import { RoomElevations } from './RoomElevations.tsx';
 
 function RenameInput(p: { s: Session; sec: Section; done: () => void }) {
   // Esc zavře pole bez změny; blur při zavření pak už nic nepřejmenuje.
@@ -107,6 +108,7 @@ export function Sections({ s }: { s: Session }) {
     <>
       <Group title="Řezy" kind="section" s={s} />
       <Group title="Pohledy" kind="elevation" s={s} />
+      <RoomElevations s={s} />
     </>
   );
 }

@@ -101,6 +101,7 @@ import { ROOF_FRAME_COMMANDS } from './roof-frame/all.ts';
 import { GROUP_COMMANDS } from './group/all.ts';
 import { ROOM_COMMANDS } from './room/all.ts';
 import { COVERING_COMMANDS } from './covering/all.ts';
+import { ROOM_ELEVATION_COMMANDS } from './room-elevation/room-elevation.ts';
 import { VIEW3D_COMMANDS } from './view-3d/all.ts';
 import { SECTION_COMMANDS } from './section/all.ts';
 import { ELECTRO_COMMANDS } from './electro/all.ts';
@@ -161,6 +162,7 @@ export const CORE_COMMANDS = [
   ...GROUP_COMMANDS,
   ...ROOM_COMMANDS,
   ...COVERING_COMMANDS,
+  ...ROOM_ELEVATION_COMMANDS,
   ...VIEW3D_COMMANDS,
   ...TEMPORARY_COMMANDS,
   ...HIDDEN_COMMANDS,

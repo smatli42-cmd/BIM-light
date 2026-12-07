@@ -1,0 +1,78 @@
+// Výkres obkladu (rozvinutý pohled místnosti) v pracovním okně místo půdorysu, jako řez: záhlaví se
+// záložkami, výběrem pohledu, stylem, podrobností a měřítkem (příkaz roomElevation.update), pod ním kresba.
+import type { RoomElevation } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { openRoomElevation } from '../../session/section-windows.ts';
+import { activate } from '../../session/windows.ts';
+import { Icon } from '../icons/Icon.tsx';
+import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
+import { ScaleSelect } from '../ViewControls.tsx';
+import { CanvasOverlays } from '../Overlays.tsx';
+import { RoomElevationCanvas } from './RoomElevationCanvas.tsx';
+
+const DETAILS = [
+  ['coarse', 'Hrubá'],
+  ['medium', 'Střední'],
+  ['fine', 'Jemná'],
+] as const;
+
+export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomElevation; cls: string }) {
+  const { s, index, e } = p;
+  const suffix = index === s.active ? '' : '-passive';
+  const upd = (patch: Record<string, unknown>) =>
+    s.run('roomElevation.update', { roomElevationId: e.id, ...patch });
+  const detail = e.local.detail ?? s.model.display.styles[e.styleId]?.detail ?? 'medium';
+  return (
+    <section class={p.cls} data-testid={`window${suffix}`}>
+      <div class="window-head" onMouseDown={() => activate(s, index)}>
+        <PlanWindowTabs s={s} index={index} />
+        <span class="window-tab">
+          <Icon name="elevation" size={16} />
+          <select
+            data-testid={`elevation-select${suffix}`}
+            value={e.id}
+            onChange={(ev) => openRoomElevation(s, ev.currentTarget.value)}
+          >
+            {Object.values(s.model.roomElevations).map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </span>
+        <select
+          data-testid={`elevation-style${suffix}`}
+          value={e.styleId}
+          onChange={(ev) => upd({ styleId: ev.currentTarget.value })}
+        >
+          {Object.values(s.model.display.styles).map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+        <select
+          data-testid={`elevation-detail${suffix}`}
+          title="Podrobnost: hrubá = zóny a kóty, střední = + spárořez a úzké řezy, jemná = + rozměry řezů"
+          value={detail}
+          onChange={(ev) => upd({ detail: ev.currentTarget.value })}
+        >
+          {DETAILS.map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <span class="spacer" />
+        <ScaleSelect value={e.scale} onPick={(scale) => upd({ scale })} testid={`elevation-scale${suffix}`} />
+      </div>
+      <main class="workspace">
+        <span class="view-label" data-testid={`elevation-label${suffix}`}>
+          Výkres obkladu · {e.name} · 1:{e.scale}
+        </span>
+        <RoomElevationCanvas s={s} id={e.id} index={index} />
+        {!suffix && <CanvasOverlays session={s} />}
+      </main>
+    </section>
+  );
+}

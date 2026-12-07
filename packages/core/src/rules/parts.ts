@@ -32,5 +32,6 @@ export const DEFINITION_PARTS = [
   // pohledy a výkazy
   'views',
   'views3d',
+  'roomElevations',
   'schedules',
 ] as const satisfies readonly RecordPart[];

@@ -1,0 +1,86 @@
+// AI scénář výkres obkladu (prvky stavby 9, základy 6, 15, 26): rozvinutý pohled koupelny – založení pro
+// celou místnost a pro jednu stěnu, stěny A–D a otvory z dotazu, posun počátku spárořezu stejným příkazem
+// jako v půdorysu, podrobnost a měřítko, smazání – jen JSON voláními.
+import { describe, expect, it } from 'vitest';
+import { must, room, start } from './scenario-helpers.ts';
+
+interface Panel {
+  mark: string;
+  place: string;
+  wallId?: string;
+  side?: string;
+  width: number;
+  height: number;
+  openings: { openingId: string; v0: number; v1: number }[];
+  origins: { originKey: string | null; offset: { x: number; y: number }; narrow: number }[];
+}
+interface Elevation {
+  id: string;
+  name: string;
+  face: string | null;
+  scale: number;
+  panels: Panel[];
+}
+
+describe('AI scénář: výkres obkladu', () => {
+  it('rozvinutý pohled koupelny, pohled na jednu stěnu, posun počátku, podrobnost, smazání', () => {
+    const c = start();
+    const walls = room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+      name: 'Koupelna',
+    });
+    c.ai.call('opening.create', {
+      wallId: must(walls[1]),
+      offset: 2000,
+      width: 900,
+      height: 600,
+      sill: 1500,
+    });
+    c.ai.call('covering.setZones', {
+      roomId,
+      zones: [
+        { typeId: 'cov-tiling-300x600', top: 2100 },
+        { typeId: 'cov-paint-white', top: null },
+      ],
+    });
+    c.ai.call('covering.assign', { roomId, place: 'floor', typeId: 'cov-floor-tiles-600' });
+
+    const [id] = c.ai.call<string[]>('roomElevation.create', { roomId });
+    const list = () => c.ai.call<Elevation[]>('roomElevation.list', { roomId });
+    const e = must(list()[0]);
+    expect(e.scale).toBe(25);
+    expect(e.face).toBeNull();
+    expect(e.panels.map((p) => p.mark)).toEqual(['A', 'B', 'C', 'D', '']);
+    const withWindow = must(e.panels.find((p) => p.openings.length));
+    expect(must(withWindow.openings[0]).v0).toBe(1500);
+
+    // Počátek spárořezu stěny s oknem: stejný příkaz jako v půdorysu, posun se ukáže v dotazu.
+    c.ai.call('covering.setOrigin', {
+      roomId,
+      place: 'wall',
+      wallId: withWindow.wallId,
+      side: withWindow.side,
+      offset: { x: 150, y: 0 },
+    });
+    const moved = must(list()[0]).panels.find((p) => p.wallId === withWindow.wallId);
+    expect(must(moved?.origins[0]).offset).toEqual({ x: 150, y: 0 });
+
+    const [one] = c.ai.call<string[]>('roomElevation.create', {
+      roomId,
+      wallId: withWindow.wallId,
+      side: withWindow.side,
+    });
+    expect(must(list().find((x) => x.id === one)).panels).toHaveLength(1);
+    c.ai.call('roomElevation.update', {
+      roomElevationId: id,
+      detail: 'fine',
+      scale: 20,
+      name: 'Koupelna – obklady',
+    });
+    expect(must(list().find((x) => x.id === id))).toMatchObject({ scale: 20, name: 'Koupelna – obklady' });
+    c.ai.call('roomElevation.delete', { roomElevationId: one });
+    expect(list()).toHaveLength(1);
+  });
+});

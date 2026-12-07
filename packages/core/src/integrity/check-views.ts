@@ -62,6 +62,10 @@ export function checkViews(r: Report, anyId: ReadonlySet<Id>): void {
     r.display(o, 'annotationLayerId', 'layers', req(s.annotationLayerId));
     checkGraphicView(r, o, s, anyId);
   });
+  each(r, 'roomElevations', (e, o) => {
+    r.ref(o, 'roomId', 'rooms', req(e.roomId));
+    checkGraphicView(r, o, e, anyId);
+  });
   each(r, 'schedules', (s, o) =>
     s.filter.storeyIds.forEach((id, i) => r.ref(o, `filter.storeyIds[${i}]`, 'storeys', id)),
   );

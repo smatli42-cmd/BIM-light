@@ -60,6 +60,7 @@ import { wallTypeLibrary, wallTypeList } from './wall-types.ts';
 import { coveringSurfaces, coveringTypeList } from './coverings.ts';
 import { coveringRoom } from './covering-room.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
+import { roomElevationList } from './room-elevations.ts';
 import { electroList, electroTypeList } from './electro.ts';
 import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
@@ -135,6 +136,7 @@ export const CORE_QUERIES = [
   coveringSurfaces,
   coveringJoints,
   coveringTiles,
+  roomElevationList,
   outlineTempDimensionList,
   view3dList,
   slabTypeList,

@@ -17,6 +17,7 @@ export function defaultSectionPresets(): Record<Id, SectionPreset> {
 /** Řezy a výškové kóty nového projektu: žádné řezy ani kóty, výchozí styly řezu. */
 export const emptySectionData = () => ({
   sections: {},
+  roomElevations: {},
   sectionPresets: defaultSectionPresets(),
   elevationsAround: { margin: ELEVATION_MARGIN, removed: [] },
   levelDims: {},

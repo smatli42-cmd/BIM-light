@@ -1,0 +1,93 @@
+// Myš v okně výkresu obkladu (prvky stavby 9): tažení křížku počátku spárořezu (zaokrouhleně na mm, Alt
+// přesně) s náhledem zkušebním příkazem, po puštění jeden příkaz covering.setOrigin = jeden krok Zpět
+// (stejný příkaz jako tažení v půdorysu). Prostřední tlačítko nebo tah mimo křížek posune výkres.
+import {
+  elevationOrigins,
+  originParams,
+  roundTo,
+  type ElevationOrigin,
+  type Model,
+  type Vec2,
+} from '@bim-light/core';
+import type { Viewport } from '../../canvas/viewport.ts';
+import type { Session } from '../../session/session.ts';
+
+/** Zásah do křížku (px) a práh tažení (px). */
+const HIT_PX = 10;
+const DRAG_PX = 3;
+
+export class ElevationInput {
+  private origin: ElevationOrigin | null = null;
+  private start: Vec2 | null = null;
+  private delta: Vec2 = { x: 0, y: 0 };
+  private dragging = false;
+  private pan: Vec2 | null = null;
+
+  constructor(
+    private readonly s: Session,
+    private readonly id: string,
+    private readonly v: Viewport,
+  ) {}
+
+  get panning(): boolean {
+    return !!this.pan;
+  }
+
+  /** Křížek pod kurzorem (px obrazovky). */
+  hit(screen: Vec2): ElevationOrigin | null {
+    let best: ElevationOrigin | null = null;
+    let dist = HIT_PX;
+    for (const o of elevationOrigins(this.s.model, this.id)) {
+      const c = this.v.toScreen(o.at);
+      const d = Math.hypot(c.x - screen.x, c.y - screen.y);
+      if (d <= dist) [best, dist] = [o, d];
+    }
+    return best;
+  }
+
+  down(screen: Vec2, button: number) {
+    const o = button === 0 ? this.hit(screen) : null;
+    if (o) {
+      this.origin = o;
+      this.start = screen;
+      this.delta = { x: 0, y: 0 };
+      this.dragging = false;
+    } else if (button === 0 || button === 1) this.pan = screen;
+  }
+
+  move(screen: Vec2, alt: boolean): boolean {
+    if (this.pan) {
+      this.v.pan(screen.x - this.pan.x, screen.y - this.pan.y);
+      this.pan = screen;
+      return true;
+    }
+    if (!this.origin || !this.start) return false;
+    if (Math.hypot(screen.x - this.start.x, screen.y - this.start.y) > DRAG_PX) this.dragging = true;
+    if (!this.dragging) return false;
+    const d = { x: (screen.x - this.start.x) / this.v.s, y: -(screen.y - this.start.y) / this.v.s };
+    this.delta = alt ? d : { x: roundTo(d.x), y: roundTo(d.y) };
+    return true;
+  }
+
+  up() {
+    const o = this.origin;
+    if (o && this.dragging && Math.hypot(this.delta.x, this.delta.y) > 0.5)
+      this.s.run('covering.setOrigin', originParams(o, this.delta));
+    this.origin = this.start = this.pan = null;
+    this.dragging = false;
+  }
+
+  /** Zkušební model během tažení (náhled přepočteného spárořezu), jinak null. */
+  previewModel(): Model | null {
+    const o = this.origin;
+    if (!o || !this.dragging) return null;
+    return this.s.editor.preview('covering.setOrigin', originParams(o, this.delta));
+  }
+
+  /** Kurzor: nad křížkem ruka s křížem (move), při posunu výkresu ručička. */
+  cursor(screen: Vec2 | null): string {
+    if (this.pan) return 'grabbing';
+    if (this.dragging || (screen && this.hit(screen))) return 'move';
+    return 'default';
+  }
+}

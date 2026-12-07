@@ -40,6 +40,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   views3d: ['3D pohled', '3D pohled'],
   sections: ['Řez', 'řez'],
   sectionPresets: ['Styl řezu', 'styl řezu'],
+  roomElevations: ['Rozvinutý pohled', 'rozvinutý pohled'],
   levelDims: ['Výšková kóta', 'výšková kóta'],
   planLevelDims: ['Výšková kóta v půdorysu', 'výšková kóta v půdorysu'],
   sectionDims: ['Kóta v řezu', 'kóta v řezu'],

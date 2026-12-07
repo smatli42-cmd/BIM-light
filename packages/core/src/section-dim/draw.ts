@@ -16,6 +16,9 @@ import type { SectionDimension } from './types.ts';
 import { sectionRefCoord } from './value.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
+/** Co kresba kóty potřebuje z kóty (i generované kóty výkresu obkladu, room-elevation/draw-dims.ts). */
+export type DimLike = Pick<SectionDimension, 'id' | 'orientation'>;
+
 /** Body kóty na výkrese řezu (začátek a konec kótovací čáry); null = odkaz neplatí. */
 export function sectionDimPoints(model: Model, s: Section, d: SectionDimension): [Vec2, Vec2] | null {
   const a = sectionRefCoord(model, s, d.a);
@@ -47,7 +50,7 @@ function across(p: Vec2, vertical: boolean, ext: number): Vec2[] {
 
 /** Číslo kóty v řezu nad čarou (u svislé natočené, čitelné zprava). */
 function sectionDimText(
-  d: SectionDimension,
+  d: DimLike,
   a: Vec2,
   b: Vec2,
   mid: Vec2,
@@ -75,7 +78,7 @@ const TICK_DIR = { x: 1, y: 0 };
 
 /** Kóta v řezu podle nastavení kót stylu řezu (zakončení, pera, číslo, jednotky). */
 export function drawSectionDim(
-  d: SectionDimension,
+  d: DimLike,
   pts: [Vec2, Vec2],
   set: DimensionSettings,
   scale: number,

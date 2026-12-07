@@ -1,0 +1,19 @@
+// Rozvinutý pohled místnosti = výkres obkladu (prvky stavby 9, základ 26; Revit Interior Elevation, Archicad
+// Interior Elevation): pohled zevnitř na každou stěnu místnosti se zónami, spárořezem, otvory a kótami,
+// u celé místnosti navíc dlažba podlahy a podhled stropu (pohled nahoru zrcadlově), mají-li formát.
+// Pohled si drží jen odkaz na místnost (a stěnu); kresba se vždy počítá z modelu (základ 4).
+import type { Id } from '../ids/index.ts';
+import type { GraphicView } from '../view/types.ts';
+
+export interface RoomElevation extends GraphicView {
+  readonly id: Id;
+  readonly name: string;
+  readonly roomId: Id;
+  /** Jedna stěna (klíč `wallId:strana`), nebo null = všechny stěny místnosti, podlaha a strop. */
+  readonly face: string | null;
+  /** Měřítko (jmenovatel); mění jen tloušťky čar (základ 29). */
+  readonly scale: number;
+}
+
+/** Výchozí měřítko výkresu obkladu (praxe koupelen 1:20 – 1:25). */
+export const DEFAULT_ROOM_ELEVATION_SCALE = 25;

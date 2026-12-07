@@ -1,0 +1,47 @@
+// Testovací scéna k výkresu obkladu (rozvinutý pohled místnosti, prvky stavby 9; 2026-12-07).
+import { vec } from '../geometry/index.ts';
+import { elevationPanels } from '../room-elevation/panels.ts';
+import { rect } from './scene-helpers.ts';
+import type { Sample } from './types.ts';
+
+export const TILE_DRAWING_SCENE: Sample = {
+  key: 'vykres-obkladu',
+  title: 'Výkres obkladu – rozvinutý pohled koupelny se spárořezem',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Koupelna 2,4 × 2,1 m s oknem a dveřmi: sokl z dlažby do 100 mm, obklad 300×600 do 2 100 mm, nad ním ' +
+    'malba, dlažba 600×600 na střed. Zkus: Obsah → Projekt → Výkresy obkladu → „Koupelna – rozvinutý pohled“ ' +
+    '(nebo klik do koupelny → info box Povrchy → Výkres obkladu). Pohledy A–D jsou stěny zevnitř po směru ' +
+    'hodin od severní, pod nimi dlažba a legenda; kóty výšek zón, otvorů a délek. Úzké řezy jsou zvýrazněné ' +
+    'červeně – táhni křížek s kroužkem (počátek spárořezu) a řezy se hned přepočítají, Ctrl+Z vrátí jedním ' +
+    'krokem. V záhlaví okna podrobnost (hrubá = zóny a kóty, jemná = rozměry řezů) a měřítko 1:25. ' +
+    'Druhý výkres je jen příčka se dveřmi.',
+  build(c) {
+    const sid = c.storeyId;
+    const [top, , , left] = rect(c, 'Obvodová zateplená 465', 4000, 2100);
+    const partition = c.line(vec(2400, 0), vec(2400, 2100), {
+      typeId: c.type('Příčka 125'),
+      referenceLine: 'axis',
+    });
+    c.run('opening.create', { wallId: partition, offset: 600, width: 700, height: 1970, sill: 0 });
+    c.run('opening.create', { wallId: top, offset: 700, width: 900, height: 600, sill: 1500 });
+    c.run('opening.create', { wallId: left, offset: 1000, width: 600, height: 600, sill: 1500 });
+    const [bath] = c.run('room.create', { storeyId: sid, point: vec(1200, 1000), name: 'Koupelna' });
+    c.run('covering.setZones', {
+      roomId: bath,
+      zones: [
+        { typeId: 'cov-skirting-tiles', top: 100 },
+        { typeId: 'cov-tiling-300x600', top: 2100 },
+        { typeId: 'cov-paint-white', top: null },
+      ],
+    });
+    c.run('covering.assign', { roomId: bath, place: 'floor', typeId: 'cov-floor-tiles-600' });
+    c.run('covering.assign', { roomId: bath, place: 'ceiling', typeId: 'cov-ceiling-sdk' });
+    c.run('roomElevation.create', { roomId: bath });
+    // Druhý výkres jen na příčku se dveřmi (strana, kterou příčka koupelnu ohraničuje).
+    const room = c.model.rooms[bath as string];
+    const wall = room && elevationPanels(c.model, room, null, 25).find((p) => p.wallId === partition);
+    if (wall) c.run('roomElevation.create', { roomId: bath, wallId: partition, side: wall.side });
+  },
+};

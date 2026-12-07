@@ -130,6 +130,8 @@ export interface PaperSizes {
   /** Velikost elektro značky (Ardit 4 mm) a výška popisků označení a výšky; chybí = 4 a 2 mm. */
   readonly electroSymbol?: number;
   readonly electroText?: number;
+  /** Velikost křížku počátku spárořezu ve výkresu obkladu; chybí = 4 mm. */
+  readonly tileOriginMark?: number;
 }
 
 export type CategoryGraphics = Partial<Readonly<Record<Category, GraphicEffect>>>;

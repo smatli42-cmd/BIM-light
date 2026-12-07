@@ -10,7 +10,8 @@ import { activate, setWindowView } from '../../session/windows.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { useSession } from '../use-session.ts';
 import { NewView, ScaleSelect } from '../ViewControls.tsx';
-import { windowSchedule, windowSection } from '../../session/section-windows.ts';
+import { windowRoomElevation, windowSchedule, windowSection } from '../../session/section-windows.ts';
+import { RoomElevationWindowView } from '../room-elevation/RoomElevationWindowView.tsx';
 import { ScheduleWindowView } from '../schedule/ScheduleWindowView.tsx';
 import { PlanWindowTabs } from './WindowTabs.tsx';
 import { SectionWindowView } from '../section/SectionWindowView.tsx';
@@ -24,13 +25,15 @@ function storeyLabel(s: Session, storeyId: string): string {
   return `Půdorys · ${st.name} (${e > 0 ? '+' : e < 0 ? '−' : '±'}${Math.abs(e)})`;
 }
 
-/** Okno: řez / pohled, je-li do něj otevřený, jinak půdorys. */
+/** Okno: výkaz, výkres obkladu nebo řez / pohled, je-li do něj otevřený, jinak půdorys. */
 export function ViewWindow(p: { s: Session; controller: Controller; index: number }) {
   useSession(p.s);
   const active = p.index === p.s.active;
   const cls = active && !is3DFocused(p.s) ? 'window active' : 'window';
   const schedule = windowSchedule(p.s, p.index);
   if (schedule) return <ScheduleWindowView s={p.s} index={p.index} scheduleId={schedule} cls={cls} />;
+  const re = windowRoomElevation(p.s, p.index);
+  if (re) return <RoomElevationWindowView s={p.s} index={p.index} e={re} cls={cls} />;
   const sec = windowSection(p.s, p.index);
   if (sec) return <SectionWindowView s={p.s} index={p.index} sec={sec} cls={cls} />;
   return <PlanWindow {...p} cls={cls} />;
