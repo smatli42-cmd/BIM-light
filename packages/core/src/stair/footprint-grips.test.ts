@@ -156,6 +156,34 @@ describe('obrys podesty U při tažení konce ramene (navrh-schodiste-2 2.3, zá
     ]);
   });
 
+  it(`${N} / K1c začátek druhého ramene U přes podestu: zub na straně druhého ramene, první stojí`, () => {
+    const g = grip(z1, 2, 'start');
+    expect(g.point).toEqual(vec(2200, 1600));
+    const into = drag(z1, g, vec(2500, 1600));
+    expect(outline(into)).toEqual([
+      vec(2200, 0),
+      vec(3300, 0),
+      vec(3300, 2100),
+      vec(2500, 2100),
+      vec(2500, 1100),
+      vec(2200, 1100),
+    ]);
+    expect(into[0]).toEqual(z1[0]);
+    expect(footprintError(into)).toBeNull();
+    expect(sk(into).flights.map((f) => f.risers)).toHaveLength(2);
+    const back = drag(z1, g, vec(1900, 1600));
+    expect(outline(back)).toEqual([
+      vec(1900, 1100),
+      vec(2200, 1100),
+      vec(2200, 0),
+      vec(3300, 0),
+      vec(3300, 2100),
+      vec(1900, 2100),
+    ]);
+    expect(back[0]).toEqual(z1[0]);
+    expect(footprintError(back)).toBeNull();
+  });
+
   it(`${N} / 2.3 vnější bok ramene: podesta se rozšíří s ním, vnitřní bok podestu nemění`, () => {
     const out = drag(z1, grip(z1, 0, 'right'), vec(1000, -200));
     expect(outline(out)).toEqual([vec(2200, -200), vec(3300, -200), vec(3300, 2100), vec(2200, 2100)]);

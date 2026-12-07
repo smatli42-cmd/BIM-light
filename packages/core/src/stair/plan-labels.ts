@@ -89,7 +89,8 @@ function treadNumber(
   src: Src,
 ): Primitive {
   const h = ctx.sizes.labelText * 0.8;
-  const base = { kind: 'text', text: String(t.number), heightMm: h, color: eff.lineColor } as const;
+  const text = String(t.number + (ctx.numberOffset ?? 0));
+  const base = { kind: 'text', text, heightMm: h, color: eff.lineColor } as const;
   if (!run || run.winders) {
     const o = t.outline;
     const front = norm(sub(o[0] as Vec2, o[o.length - 1] as Vec2));

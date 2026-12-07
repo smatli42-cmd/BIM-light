@@ -9,6 +9,7 @@ import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { drawStairPlan } from './draw.ts';
+import { stairNumberOffset } from './numbering.ts';
 import { drawStairSupports } from './plan-supports.ts';
 import { stairSymbolOf } from './symbol.ts';
 import { allStairs, stairGeometry } from './geometry.ts';
@@ -61,8 +62,11 @@ export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawL
         const cutZ = stairCutIn(model, s, view, g.bottom, g.top);
         if (cutZ === undefined) return [];
         const eff = resolveGraphics(model.display, view, stairFacts(model, s)).effect;
+        const numbered = symbol.numbers !== 'none' && symbol.numbering === 'building' && detail !== 'coarse';
+        const numberOffset = numbered ? stairNumberOffset(model, s, g) : 0;
+        const ctx = { cutZ, scale: view.scale, detail, sizes, symbol, numberOffset };
         return [
-          ...drawStairPlan(s, g, { cutZ, scale: view.scale, detail, sizes, symbol }, eff),
+          ...drawStairPlan(s, g, ctx, eff),
           ...drawStairSupports(model, s, g, { cutZ, detail, look: look ?? NO_LOOK }, eff),
         ];
       }),

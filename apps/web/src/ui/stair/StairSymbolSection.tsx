@@ -35,6 +35,13 @@ export function StairSymbolSection({ s }: { s: Session }) {
         items={items(STAIR_SYMBOL_NAMES.numbers)}
         on={(v) => set('numbers', v)}
       />
+      <Pick
+        label="Číslování"
+        testid="stair-symbol-numbering"
+        value={sym.numbering}
+        items={items(STAIR_SYMBOL_NAMES.numbering)}
+        on={(v) => set('numbering', v)}
+      />
       <label class="check">
         <input
           type="checkbox"

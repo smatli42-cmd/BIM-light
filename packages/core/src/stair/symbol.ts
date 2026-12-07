@@ -14,6 +14,8 @@ export interface StairSymbol {
   readonly label: 'flights' | 'whole' | 'none';
   /** Čísla stupňů: první a poslední stupeň ramene (ČSN), všechny, žádná. */
   readonly numbers: 'ends' | 'all' | 'none';
+  /** Číslování: průběžně od nejnižšího podlaží přes schodiště nad sebou (ČSN, K1c), nebo každé od 1. */
+  readonly numbering: 'building' | 'stair';
 }
 
 export const DEFAULT_STAIR_SYMBOL: StairSymbol = {
@@ -21,6 +23,7 @@ export const DEFAULT_STAIR_SYMBOL: StairSymbol = {
   walkOverLanding: false,
   label: 'flights',
   numbers: 'ends',
+  numbering: 'building',
 };
 
 /** Značka schodiště ve stylu (chybějící položky = výchozí podle ČSN). */
@@ -53,6 +56,13 @@ export const STAIR_SYMBOL_FIELDS: Record<keyof StairSymbol, JsonSchema> = {
     enum: ['ends', 'all', 'none'],
     description: 'čísla stupňů: ends = první a poslední stupeň ramene (výchozí), all = všechny, none',
   },
+  numbering: {
+    type: 'string',
+    enum: ['building', 'stair'],
+    description:
+      'číslování: building = průběžně od nejnižšího podlaží, schodiště nad sebou navazují (ČSN, výchozí), ' +
+      'stair = každé schodiště od 1',
+  },
 };
 
 export const STAIR_SYMBOL_NAMES = {
@@ -64,4 +74,5 @@ export const STAIR_SYMBOL_NAMES = {
   },
   label: { flights: 'po ramenech n × h × b (ČSN)', whole: 'jeden za schodiště', none: 'bez popisu' },
   numbers: { ends: 'první a poslední v rameni (ČSN)', all: 'všechny', none: 'bez čísel' },
+  numbering: { building: 'průběžně od nejnižšího podlaží (ČSN)', stair: 'každé schodiště od 1' },
 } as const;

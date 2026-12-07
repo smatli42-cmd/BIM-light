@@ -9,6 +9,7 @@ import { allStairs, stairGeometry, type StairGeometry } from '../stair/geometry.
 import type { SkeletonFlight } from '../stair/skeleton-types.ts';
 import type { Stair } from '../stair/types.ts';
 import { stairTurns } from '../stair/footprint-turn.ts';
+import { stairBelow, stairNumberOffset } from '../stair/numbering.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -100,7 +101,9 @@ export const stairGet = defineQuery<{ stairId: string; detail?: 'overview' | 'st
     'po ramenech (součet = n), flights (rameno: risers, treads = stupnic, riser h, going b na výstupní čáře, ' +
     'step 2h + b, čísla první a poslední výšky, úrovně, šířka, délka zóny, walkline), landings (level nad ' +
     'nástupem, z nad ±0). detail "steps" přidá steps: každý stupeň s číslem, výškou riser, šířkou going, ' +
-    'úrovní nášlapu, přední hranou front a obrysem. findings = počet nálezů kontroly (stair.check).',
+    'úrovní nášlapu, přední hranou front a obrysem. below = schodiště, na které navazuje zespodu (konec ve ' +
+    'výšce nástupu, překryv půdorysů), firstNumber = číslo prvního stupně při průběžném číslování přes podlaží ' +
+    '(styl numbering building). findings = počet nálezů kontroly (stair.check).',
   group: 'Schodiště',
   params: S.object(
     { stairId: S.id, detail: S.enumOf(['overview', 'steps'], 'podrobnost (výchozí overview)') },
@@ -114,6 +117,8 @@ export const stairGet = defineQuery<{ stairId: string; detail?: 'overview' | 'st
     return {
       ...intent(s),
       ...skeletonInfo(g, p.detail === 'steps'),
+      below: stairBelow(m, s, g)?.s.id ?? null,
+      firstNumber: stairNumberOffset(m, s, g) + 1,
       findings: stairFindings(m, s, g).length,
     };
   },

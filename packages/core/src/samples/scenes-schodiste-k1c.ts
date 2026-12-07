@@ -68,3 +68,25 @@ export const STAIR_WINDER_ZONES_SCENE: Sample = {
     c.run('section.create', { start: vec(-1000, 0), end: vec(19500, 0), direction: 'left' });
   },
 };
+
+export const STAIR_K1C_SYMBOL_SCENE: Sample = {
+  key: 'schodiste-pulkrouzek-cisla',
+  title: 'Schodiště K1c – půlkroužek výstupní čáry a čísla stupňů průběžně přes podlaží (U nad sebou)',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Dvě stejná schodiště do U nad sebou (1.NP → 2.NP → 3.NP). Zkus: 1) Přepni na 2.NP: dolní schodiště je ' +
+    'celé plně a nástup jeho prvního ramene leží přesně pod hranou podlahy – výstupní čára začíná ' +
+    'půlkroužkem (ČSN 01 3420). 2) Čísla stupňů horního schodiště navazují na dolní (od 19), jak ' +
+    'chce ČSN – průběžně od nejnižšího podlaží. 3) Vyber schodiště – info box › Značka v půdorysu › ' +
+    'Číslování: „každé schodiště od 1“ (platí pro styl pohledu). 4) Vyber první rameno a táhni úchop ' +
+    'začátku druhého ramene do podesty – podesta dostane zub, první rameno stojí; Ctrl+Z vrátí.',
+  build(c) {
+    const [second = ''] = c.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    c.run('storey.create', { name: '3.NP', elevation: 6000, height: 3000 });
+    c.line(vec(-1000, -1000), vec(5000, -1000));
+    for (const storeyId of [c.storeyId, second])
+      c.run('stair.create', { storeyId, footprint: zonesU(0), railings: 'none' });
+    for (const v of Object.values(c.model.views)) c.run('view.setDetail', { viewId: v.id, detail: 'medium' });
+  },
+};

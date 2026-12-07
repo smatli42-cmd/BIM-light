@@ -2,9 +2,12 @@
 // Výstupní čára každé rameno zvlášť: kroužek na hraně nástupního stupně, šipka na hraně výstupního (u výstupního
 // stupně v úrovni podlahy tam, kde se vystoupí na podlahu, E7); volba stylu „i přes podestu“ = jedna čára
 // s jedním kroužkem a jednou šipkou. Zlom = jedna tenká čára se zalomením (výchozí), dvojitá / jednoduchá šikmá
-// jako volba. Velikosti v mm papíru (základ 29); grafiku (pero, typ čáry) dodá volající.
+// jako volba. Půlkroužek (etapa K1c), když schodiště vede do zobrazovaného podlaží a hrana výstupu (volná hrana
+// podesty / podlahy) se v průmětu kryje s nástupní hranou ramene pod ní: kreslí se jen polovina na straně ramene.
+// Velikosti v mm papíru (základ 29); grafiku (pero, typ čáry) dodá volající.
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
-import { add, angleOf, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { add, angleOf, dot, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
+import type { StairLayout } from './layout.ts';
 import type { BreakLine, Part, PlanLine } from './plan-lines.ts';
 import type { StairSymbol } from './symbol.ts';
 
@@ -19,6 +22,36 @@ export function circle(c: Vec2, r: number): Vec2[] {
   return Array.from({ length: 17 }, (_, i) => {
     const t = (i / 16) * 2 * Math.PI;
     return { x: c.x + r * Math.cos(t), y: c.y + r * Math.sin(t) };
+  });
+}
+
+/** Polovina kroužku na straně `dir` (oblouk bez průměru – průměr leží na hraně podesty). */
+export function halfCircle(c: Vec2, r: number, dir: Vec2): Vec2[] {
+  const a0 = angleOf(dir) - Math.PI / 2;
+  return Array.from({ length: 9 }, (_, i) => {
+    const t = a0 + (i / 8) * Math.PI;
+    return { x: c.x + r * Math.cos(t), y: c.y + r * Math.sin(t) };
+  });
+}
+
+/**
+ * Nástupy ramen, nad kterými leží volná hrana podlahy výstupu: přímka poslední hrany posledního ramene (u U přes
+ * celé zrcadlo) prochází nástupem (±5 mm) a rameno vede od podlahy pryč (podlaha je za hranou výstupu).
+ */
+export function coveredStarts(layout: StairLayout, starts: readonly Vec2[]): boolean[] {
+  const last = layout.runs[layout.runs.length - 1];
+  const top = last?.edges[last.edges.length - 1];
+  const w = last?.walk ?? [];
+  const [p0, p1] = [w[w.length - 2], w[w.length - 1]];
+  if (!top || !p0 || !p1) return starts.map(() => false);
+  const along = norm(sub(top[1], top[0]));
+  const out = norm(sub(p1, p0));
+  return starts.map((p, i) => {
+    const r = layout.runs[i];
+    if (!r || i === layout.runs.length - 1) return false;
+    const off = sub(p, top[0]);
+    const across = Math.abs(off.x * along.y - off.y * along.x);
+    return across < 5 && dot(r.dir, out) < -0.5;
   });
 }
 
@@ -55,20 +88,23 @@ export function walkMarks(
   stroke: (p: Part) => Stroke,
   k: number,
   src: Src,
+  covered: readonly boolean[] = [],
 ): Primitive[] {
   const groups = sym.walkOverLanding
-    ? [{ start: starts[0], pieces: walk }]
-    : starts.map((start, i) => ({ start, pieces: walk.filter((l) => l.run === i) }));
+    ? [{ start: starts[0], pieces: walk, half: !!covered[0] }]
+    : starts.map((start, i) => ({ start, pieces: walk.filter((l) => l.run === i), half: !!covered[i] }));
   const out: Primitive[] = [];
-  for (const { start, pieces } of groups) {
+  for (const { start, pieces, half } of groups) {
     const first = pieces.find((l) => start && near(l.points[0] as Vec2, start));
+    const next = first?.points[1];
     if (first && start)
       out.push({
         kind: 'line',
-        points: circle(start, CIRCLE * k),
-        closed: true,
+        points:
+          half && next ? halfCircle(start, CIRCLE * k, norm(sub(next, start))) : circle(start, CIRCLE * k),
+        closed: !(half && next),
         stroke: stroke(first.part),
-        source: src('kroužek výstupní čáry'),
+        source: src(half && next ? 'půlkroužek výstupní čáry' : 'kroužek výstupní čáry'),
       });
     const last = pieces[pieces.length - 1];
     if (!last || last.points.length < 2) continue;

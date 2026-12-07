@@ -81,4 +81,26 @@ describe(`AI scénář: ${P} – zabíhavé stupně ve stopě po zónách`, () =
     c.ai.call('stair.setFootprint', { stairId: id, turn: 1, as: 'landing' });
     expect(get().zones.map((z) => z.kind)).toEqual(['flight', 'landing', 'flight']);
   });
+
+  it(`${P}: schodiště nad sebou – čísla stupňů navazují (stair.get › below, firstNumber), styl numbering`, () => {
+    const c = start();
+    const [second = ''] = c.ai.call<string[]>('storey.create', {
+      name: '2.NP',
+      elevation: 3000,
+      height: 3000,
+    });
+    c.ai.call('storey.create', { name: '3.NP', elevation: 6000, height: 3000 });
+    const [lower = ''] = c.ai.call<string[]>('stair.create', { storeyId: c.storeyId, footprint: L });
+    const [upper = ''] = c.ai.call<string[]>('stair.create', { storeyId: second, footprint: L });
+    const get = (id: string) =>
+      c.ai.call<{ below: string | null; firstNumber: number }>('stair.get', { stairId: id });
+    expect(get(upper)).toMatchObject({ below: lower, firstNumber: 19 });
+    // Volba stylu: každé schodiště od 1 (styl pohledu, ne schodiště).
+    const q = c.ai.call<{ styleId: string; symbol: { numbering: string } }>('style.stairSymbol', {
+      viewId: c.viewId,
+    });
+    expect(q.symbol.numbering).toBe('building');
+    c.ai.call('style.setStairSymbol', { styleId: q.styleId, numbering: 'stair' });
+    expect(c.ai.call<typeof q>('style.stairSymbol', { styleId: q.styleId }).symbol.numbering).toBe('stair');
+  });
 });

@@ -9,7 +9,7 @@ import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import type { StairGeometry } from './geometry.ts';
 import { planLabels } from './plan-labels.ts';
 import { breakLine, planLines, runWalk, type Part } from './plan-lines.ts';
-import { breakMarks, walkMarks } from './plan-marks.ts';
+import { breakMarks, coveredStarts, walkMarks } from './plan-marks.ts';
 import { structureLines } from './plan-structure.ts';
 import { DEFAULT_STAIR_SYMBOL, type StairSymbol } from './symbol.ts';
 import type { Stair } from './types.ts';
@@ -22,6 +22,8 @@ export interface StairPlanContext {
   readonly sizes: PaperSizes;
   /** Značka schodiště ze stylu pohledu (stairSymbolOf); chybí = výchozí podle ČSN. */
   readonly symbol: StairSymbol;
+  /** Výšek schodišť pod tímto (průběžné číslování přes podlaží, stairNumberOffset); chybí = 0. */
+  readonly numberOffset?: number;
 }
 
 /** Primitiva schodiště v půdorysu. */
@@ -64,7 +66,9 @@ export function drawStairPlan(
   if (plan.walkline) {
     const walk = lines.filter((l) => l.role === 'výstupní čára');
     const starts = g.layout.runs.map((r) => runWalk(r)[0] ?? r.start);
-    out.push(...walkMarks(walk, starts, ctx.symbol, stroke, k, src));
+    // Půlkroužek jen v podlaží výstupu (schodiště vede do zobrazovaného podlaží, ČSN 01 3420).
+    const covered = ctx.cutZ === null ? coveredStarts(g.layout, starts) : [];
+    out.push(...walkMarks(walk, starts, ctx.symbol, stroke, k, src, covered));
   }
   if (ctx.detail !== 'coarse') out.push(...planLabels(g, ctx, eff, src));
   return out;

@@ -11,6 +11,7 @@ export * from './draw-stops.ts';
 export * from './footprint-grips.ts';
 export * from './footprint-turn.ts';
 export * from './symbol.ts';
+export * from './numbering.ts';
 export * from './division.ts';
 export * from './skeleton.ts';
 export { skeletonLayout } from './skeleton-layout.ts';

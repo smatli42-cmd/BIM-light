@@ -152,11 +152,15 @@ ramene zvlášť: kroužek na hraně nástupního stupně, šipka na hraně výs
 podrobnost přidá nad výstupní čáru každého ramene popis **9 × 166,7 × 296** (počet výšek × výška × délka stupně)
 a čísla **prvního a posledního stupně** ramene. V podlaží nad je celé schodiště plně a bez popisu. Když schodiště
 končí **výstupním stupněm v úrovni podlahy**, jeho zadní hrana se nekreslí a šipka končí tam, kde se vystoupí na
-podlahu.
+podlahu. Když v podlaží nad leží nástup ramene přesně pod hranou podlahy (typicky první rameno U), začíná výstupní
+čára **půlkroužkem** – druhá polovina je pod podlahou. **Čísla stupňů** jdou podle ČSN **průběžně od nejnižšího
+podlaží**: schodiště, které navazuje na schodiště pod sebou (začíná ve výšce jeho konce a leží nad ním), číslo
+pokračuje (po 18 výškách dolního začne horní číslem 19). Ukázka: `?ukazka=schodiste-pulkrouzek-cisla`.
 
 **Značka v půdorysu** (info box vybraného schodiště) patří **stylu pohledu**, ne schodišti – změna platí pro všechna
 schodiště v pohledech s tímto stylem: *Zlom* (se zalomením / dvojitá šikmá / jednoduchá / bez), *Popis* (po ramenech /
-jeden za schodiště / bez), *Čísla stupňů* (první a poslední / všechna / bez) a *Výstupní čára i přes podestu*.
+jeden za schodiště / bez), *Čísla stupňů* (první a poslední / všechna / bez), *Číslování* (průběžně od
+nejnižšího podlaží / každé schodiště od 1) a *Výstupní čára i přes podestu*.
 Typ schodiště určuje *Zobrazit* (obě části / jen pod / jen nad rovinou řezu / celé plně), *Rovinu řezu nad
 nástupem*, *Úhel* čáry řezu a může zlom určit sám (*Čára řezu* jiná než „podle stylu“).
 
@@ -171,7 +175,8 @@ Info box ukáže **Instance / Typ**; sekce **Kontrola ČSN** je na konci. Tažen
 **Úpravy hranic (úchopy):** schodiště se stopou po zónách má modré úchopy na **konci a začátku každého ramene**,
 na jeho **levém a pravém okraji** (uprostřed hrany) a v **bodech obrysu podesty** – jako obrys desky. Hýbe se jen
 uchopená hranice, ostatní stojí: když prodloužíš rameno, druhé rameno zůstane a podesta se zmenší (u U dostane
-zub, aby vyplnila přesně to, co rameno uvolnilo nebo zabralo); vnější okraj ramene vezme s sebou i bok podesty.
+zub, aby vyplnila přesně to, co rameno uvolnilo nebo zabralo). Totéž platí pro **začátek druhého ramene U**:
+táhni ho do podesty nebo ven, první rameno stojí a podesta dostane zub na straně druhého ramene; vnější okraj ramene vezme s sebou i bok podesty.
 Při *b = přizpůsobit* se stupně natáhnou, při pevném b zůstanou a přibude vodorovný kus (podesta). Každé tažení je
 jeden krok Zpět a jde také příkazem `stair.setFootprint`. Starší schodiště zadané čárou má úchopy na bodech čáry
 (stupně se přepočítají z čáry). Přesunout, Kopírovat, Otočit a Zrcadlit fungují jako u ostatních
