@@ -33,6 +33,32 @@ describe(`${N}: úchopy a úpravy ramene po oblouku`, () => {
     expect(dist(outer.right[0]!, C)).toBe(1500);
   });
 
+  it(`${N}, kontrola rozdílu K4a: tažení konce přes počátek úhel nepřeklopí, úzký okraj úchop nezmění`, () => {
+    const big = arcZone({ center: C, sweep: 350 }, vec(400, 0), vec(1300, 0), null) as typeof z;
+    // Kousek za počátkem (paprsek +x, +2°) – zůstane u meze 360°, ne 2°.
+    const past = dragArcGrip(big, 'arc-end', vec(850 * Math.cos(0.035), 850 * Math.sin(0.035)));
+    expect(past.arc?.sweep).toBe(360);
+    const small = arcZone({ center: C, sweep: 10 }, vec(400, 0), vec(1300, 0), null) as typeof z;
+    const before = dragArcGrip(small, 'arc-end', vec(850 * Math.cos(-0.05), 850 * Math.sin(-0.05)));
+    expect(before.arc?.sweep).toBe(1);
+    const thin = arcZone({ center: C, sweep: 90 }, vec(30, 0), vec(110, 0), null) as typeof z;
+    expect(dragArcGrip(thin, 'arc-inner', vec(0, 25))).toBe(thin);
+  });
+
+  it(`${N}: pravá zatáčka – úchopy na správné straně, konec mění úhel se záporným znaménkem`, () => {
+    const r = arcZone({ center: C, sweep: -270 }, vec(1300, 0), vec(400, 0), null) as typeof z;
+    const g = arcGrips(r);
+    // Polovina oblouku doprava (−135°): úchopy okrajů leží ve třetím kvadrantu.
+    expect(g[1]!.point.x).toBeLessThan(0);
+    expect(g[1]!.point.y).toBeLessThan(0);
+    expect(dist(g[1]!.point, C)).toBeCloseTo(400, 6);
+    expect(dist(g[2]!.point, C)).toBeCloseTo(1300, 6);
+    const half = dragArcGrip(r, 'arc-end', vec(-850, 0));
+    expect(half.arc?.sweep).toBeCloseTo(-180, 6);
+    const inner = dragArcGrip(r, 'arc-inner', vec(0, 600));
+    expect(dist(inner.right[0]!, C)).toBe(600);
+  });
+
   it(`${N}: úchopy jdou přes společný úchop stopy (footprintGrips / dragFootprintGrip)`, () => {
     const grips = footprintGrips([z]);
     expect(grips).toHaveLength(3);
@@ -48,30 +74,36 @@ describe(`${N}: úchopy a úpravy ramene po oblouku`, () => {
     expect(dist(r.right[1]!, C)).toBeCloseTo(500, 6);
   });
 
-  it(`${N}, ČSN 73 4130: úzký stupeň u zrcadla – oprava vnitřním poloměrem jde provést a nález zmizí`, () => {
-    const e = testEditor();
-    e.call('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
-    const [id] = e.call<string[]>('stair.createPreset', {
-      storeyId: e.storeyId,
-      shape: 'curved',
-      origin: vec(1300, 0),
-      direction: 90,
-      turn: 'left',
-      width: 1100,
-      radius: 200,
+  for (const turn of ['left', 'right'] as const)
+    it(`${N}, ČSN 73 4130: úzký stupeň u zrcadla (${turn}) – oprava vnitřním poloměrem jde provést a nález zmizí`, () => {
+      const e = testEditor();
+      e.call('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+      const [id] = e.call<string[]>('stair.createPreset', {
+        storeyId: e.storeyId,
+        shape: 'curved',
+        origin: vec(1300, 0),
+        direction: 90,
+        turn,
+        width: 1100,
+        radius: 200,
+      });
+      const s = () => allStairs(e.model()).find((x) => x.id === id)!;
+      const g = stairGeometry(e.model(), s());
+      if (typeof g === 'string') throw new Error(g);
+      const f = stairFindings(e.model(), s(), g).find((x) => x.key === 'winders');
+      expect(f?.text).toMatch(/u vnitřního okraje/);
+      const fix = f?.fixes?.find((x) => 'inner' in x.args);
+      expect(fix).toBeTruthy();
+      e.call(fix!.command, fix!.args);
+      const g2 = stairGeometry(e.model(), s());
+      if (typeof g2 === 'string') throw new Error(g2);
+      expect(stairFindings(e.model(), s(), g2).some((x) => x.key === 'winders')).toBe(false);
+      expect(() => e.call('stair.setFootprint', { stairId: id, zone: 1, length: 2000 })).toThrow();
+      expect(() => e.call('stair.setFootprint', { stairId: id, zone: 1, sweep: 200 })).not.toThrow();
+      // Konce ramene po oblouku se počítají – poslané left / right se nezahodí potichu, ale odmítnou.
+      const zone = s().footprint[0] as StairFlightZone;
+      expect(() =>
+        e.call('stair.setFootprint', { stairId: id, zone: 1, left: zone.left, right: zone.right }),
+      ).toThrow(/sweep/);
     });
-    const s = () => allStairs(e.model()).find((x) => x.id === id)!;
-    const g = stairGeometry(e.model(), s());
-    if (typeof g === 'string') throw new Error(g);
-    const f = stairFindings(e.model(), s(), g).find((x) => x.key === 'winders');
-    expect(f?.text).toMatch(/u vnitřního okraje/);
-    const fix = f?.fixes?.find((x) => 'inner' in x.args);
-    expect(fix).toBeTruthy();
-    e.call(fix!.command, fix!.args);
-    const g2 = stairGeometry(e.model(), s());
-    if (typeof g2 === 'string') throw new Error(g2);
-    expect(stairFindings(e.model(), s(), g2).some((x) => x.key === 'winders')).toBe(false);
-    expect(() => e.call('stair.setFootprint', { stairId: id, zone: 1, length: 2000 })).toThrow();
-    expect(() => e.call('stair.setFootprint', { stairId: id, zone: 1, sweep: 200 })).not.toThrow();
-  });
 });

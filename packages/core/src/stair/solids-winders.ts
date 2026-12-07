@@ -21,25 +21,36 @@ const body = (part: readonly Vec2[], z0: (p: Vec2) => number, z1: (p: Vec2) => n
     part.map((p) => p3(p, z1(p))),
   );
 
+/** Volby monolitu pro díl skladby `body` (K4b): tloušťka, snížení o obklad stupnice, spodní mez, klíč. */
+export interface MonoOpts {
+  readonly slab?: number;
+  readonly drop?: number;
+  readonly floor?: number;
+  readonly part?: string;
+}
+
 /** Monolitické rameno se zabíhavými stupni. */
-export function winderMonolith(g: StairGeometry, run: StairRun): StairSolid[] {
+export function winderMonolith(g: StairGeometry, run: StairRun, o: MonoOpts = {}): StairSolid[] {
   const { rise: h, going: b } = run;
-  const T = g.type.slabThickness / Math.cos(Math.atan2(h, b));
-  const floor = run.index === 0 ? g.bottom : run.zStart - g.type.slabThickness;
+  const slab = o.slab ?? g.type.slabThickness;
+  const drop = o.drop ?? 0;
+  const T = slab / Math.cos(Math.atan2(h, b));
+  const floor = o.floor ?? (run.index === 0 ? g.bottom : run.zStart - slab);
   // Body výstupní čáry na hranách stupňů (b po tětivě, E8) a výška stupně z kostry (nález K1a-2).
   const st = stationsOn(run, run.walk);
   return treadsOf(g, run).flatMap((t, i) => {
     const k = i + 1;
     const p0 = pointAtLength(run.walk, st[k - 1] ?? (k - 1) * b);
     const dir = norm(sub(pointAtLength(run.walk, st[k] ?? k * b), p0));
-    const soffit = (p: Vec2) => t.z + dot(sub(p, p0), dir) * (h / b) - T;
+    const top = t.z - drop;
+    const soffit = (p: Vec2) => top + dot(sub(p, p0), dir) * (h / b) - T;
     const zs = t.outline.map(soffit);
-    const ok = zs.every((z) => z >= floor && z <= t.z - 10);
-    const flat = Math.min(t.z - 10, Math.max(floor, zs.reduce((a, z) => a + z, 0) / zs.length));
+    const ok = zs.every((z) => z >= floor && z <= top - 10);
+    const flat = Math.min(top - 10, Math.max(floor, zs.reduce((a, z) => a + z, 0) / zs.length));
     const z0 = ok ? soffit : () => flat;
     return convexParts(t.outline).map((part) => ({
-      faces: body(part, z0, () => t.z),
-      key: `run:${run.index + 1}:tread:${k}`,
+      faces: body(part, z0, () => top),
+      key: `run:${run.index + 1}:${o.part ?? 'tread'}:${k}`,
     }));
   });
 }
@@ -120,9 +131,15 @@ function winderStringers(
     let n = 0;
     for (let j = 0; j < run.edges.length - 1; j++) {
       for (const seg of segPlates(run, line, top, j, s.width)) {
+        // U nástupu může horní hrana vyjít pod podlahou (pod stupnicí prvního stupně) – ta část se vynechá.
+        if (seg.ring.every((p) => seg.z(p) <= floor + 1)) continue;
         n++;
         out.push({
-          faces: body(seg.ring, (p) => Math.max(floor, seg.z(p) - D), seg.z),
+          faces: body(
+            seg.ring,
+            (p) => Math.max(floor, seg.z(p) - D),
+            (p) => Math.max(floor + 1, seg.z(p)),
+          ),
           key: `run:${run.index + 1}:stringer:${li + 1}:${n}`,
           materialId: smat,
         });
@@ -140,7 +157,7 @@ export interface AssembledConsts {
 }
 
 /** Desky schodnice mezi hranami j a j + 1 (rozdělené ve vrcholech čáry); horní hrana lineárně po čáře. */
-function segPlates(
+export function segPlates(
   run: StairRun,
   line: readonly Vec2[],
   top: (j: number) => number,

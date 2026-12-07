@@ -48,6 +48,8 @@ function editZone(z: StairZone, p: Params): StairZone {
     return r;
   }
   if (!p.left || !p.right) fail('invalid-params', 'Zóna je rameno – zadejte left a right, nebo length');
+  if (isArcFlight(z))
+    fail('invalid', 'Rameno po oblouku: konce se počítají ze středu a úhlu – zadejte sweep, inner nebo outer');
   return { ...z, left: p.left, right: p.right };
 }
 

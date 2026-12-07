@@ -9,6 +9,7 @@ import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { outward } from './prism.ts';
 import type { StairSolid } from './solids.ts';
+import type { MonoOpts } from './solids-winders.ts';
 
 const SLICE_DEG = 3;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -42,14 +43,16 @@ function slice(
 }
 
 /** Monolitické rameno po oblouku: výseče stupňů se šroubovým podhledem. */
-export function arcMonolith(g: StairGeometry, run: StairRun): StairSolid[] {
+export function arcMonolith(g: StairGeometry, run: StairRun, o: MonoOpts = {}): StairSolid[] {
   const a = run.arc;
   if (!a) return [];
   const { rise: h } = run;
   const b = Math.max(1, run.going);
   // Tloušťka desky kolmo ke sklonu na výstupní čáře.
-  const T = g.type.slabThickness / Math.cos(Math.atan2(h, b));
-  const floor = run.index === 0 ? g.bottom : run.zStart - g.type.slabThickness;
+  const slab = o.slab ?? g.type.slabThickness;
+  const drop = o.drop ?? 0;
+  const T = slab / Math.cos(Math.atan2(h, b));
+  const floor = o.floor ?? (run.index === 0 ? g.bottom : run.zStart - slab);
   const step = rad(a.step);
   const [l0, r0] = run.edges[0] as readonly [Vec2, Vec2];
   const [pi, po] = a.sweep > 0 ? [l0, r0] : [r0, l0];
@@ -57,12 +60,13 @@ export function arcMonolith(g: StairGeometry, run: StairRun): StairSolid[] {
   const treads = g.layout.treads.filter((t) => t.run === run.index);
   return treads.flatMap((t, i) => {
     // Čára nosů: přední hrana stupně k (úhel (k − 1)·Δθ) leží ve výšce jeho stupnice.
-    const nose = (ang: number) => t.z + ((ang - i * step) / step) * h;
-    const soffit = (ang: number) => Math.min(t.z - 10, Math.max(floor, nose(ang) - T));
+    const top = t.z - drop;
+    const nose = (ang: number) => top + ((ang - i * step) / step) * h;
+    const soffit = (ang: number) => Math.min(top - 10, Math.max(floor, nose(ang) - T));
     const n = Math.max(1, Math.ceil(Math.abs(a.step) / SLICE_DEG));
     return Array.from({ length: n }, (_, j) => ({
-      faces: slice(a.center, ui, uo, (i + j / n) * step, (i + (j + 1) / n) * step, t.z, soffit),
-      key: `run:${run.index + 1}:tread:${i + 1}`,
+      faces: slice(a.center, ui, uo, (i + j / n) * step, (i + (j + 1) / n) * step, top, soffit),
+      key: `run:${run.index + 1}:${o.part ?? 'tread'}:${i + 1}`,
     }));
   });
 }

@@ -28,12 +28,14 @@ export function arcGrips(z: ArcFlight): { kind: ArcGripKind; point: Vec2 }[] {
   ];
 }
 
-/** Úhel od paprsku a k paprsku b ve směru otáčení (°, 0…360). */
-function sweepTo(c: Vec2, a: Vec2, b: Vec2, sign: number): number {
-  let d = ((angleOf(sub(b, c)) - angleOf(sub(a, c))) * 180) / Math.PI;
-  d *= sign;
-  while (d <= 0) d += 360;
-  while (d > 360) d -= 360;
+/**
+ * Úhel od paprsku a k paprsku b ve směru otáčení (°): z možností d + k·360 ta nejbližší dosavadnímu úhlu `cur`
+ * – tažení přes počátek ramene tak úhel nepřeklopí z ~1° na 360° (a naopak), jen se zastaví na mezi.
+ */
+export function sweepTo(c: Vec2, a: Vec2, b: Vec2, sign: number, cur: number): number {
+  let d = (((angleOf(sub(b, c)) - angleOf(sub(a, c))) * 180) / Math.PI) * sign;
+  while (d - cur > 180) d -= 360;
+  while (cur - d > 180) d += 360;
   return d;
 }
 
@@ -44,12 +46,15 @@ export function dragArcGrip(z: ArcFlight, kind: ArcGripKind, to: Vec2): StairFli
   const leftInner = innerSide(z.arc) === 'left';
   if (kind === 'arc-end') {
     const sign = Math.sign(z.arc.sweep);
-    const sweep = Math.min(ARC_MAX_SWEEP, Math.max(1, sweepTo(c, mid(l0, r0), to, sign)));
+    const cur = Math.abs(z.arc.sweep);
+    const sweep = Math.min(ARC_MAX_SWEEP, Math.max(1, sweepTo(c, mid(l0, r0), to, sign, cur)));
     return arcZone({ center: c, sweep: (sign * Math.round(sweep * 100)) / 100 }, l0, r0, z.risers);
   }
   const [pi, po] = leftInner ? [l0, r0] : [r0, l0];
   const [ri, ro] = [dist(pi, c), dist(po, c)];
   const r = Math.round(dist(to, c));
+  // Užší rameno než MIN_WIDTH nevznikne: úzký okraj u malého poloměru úchop nechá beze změny.
+  if (kind === 'arc-inner' && ro - MIN_WIDTH < ARC_MIN_INNER) return z;
   return kind === 'arc-inner'
     ? resizeArc(z, { inner: Math.max(ARC_MIN_INNER, Math.min(ro - MIN_WIDTH, r)) })
     : resizeArc(z, { outer: Math.max(ri + MIN_WIDTH, r) });
