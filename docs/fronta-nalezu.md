@@ -198,6 +198,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1207-12 | nízký | C | Najetí myší ve výkresu obkladu volá `elevationRegions` (plochy přes zóny všech panelů) bez paměti při každém pohybu (`room-elevation/regions.ts`, `ui/room-elevation/region-input.ts`); u velké místnosti s mnoha plochami může zpomalit. *(kontrola kroku C)* |
 | R1207-13 | nízký | A | `originUnder` vybírá část líce podle obálky, ne podle obrysu (`room-elevation/origins.ts`); u části ve tvaru L kolem plochy může klik „Posunout počátek“ trefit jinou část, než pod kterou je. *(doplnění 2)* |
 | R1207-14 | nízký | A | Po `wall.split` obrys místnosti v místě řezu nemá vrchol, takže celý líc (zóny, plochy, spárořez) dál patří jedné části (`covering/faces.ts › classify`); plochy se proto přesouvají jen tam, kde líc opravdu leží (`covering/split-regions.ts`). *(kontrola kroku C)* |
+| R1207-15 | nízký | A | Id části líce je pořadí zleva a zdola (`covering/tile-parts.ts › partId`, `r0z1p<k>`); přidání, posun nebo smazání otvoru či plochy může vlastní posun části přesunout na jinou část nebo ho nechat viset (pak platí posun líce). Stabilní identita části (např. podle sousedního otvoru) až na pokyn. *(kontrola doplnění 2)* |
 
 ## Kóty
 

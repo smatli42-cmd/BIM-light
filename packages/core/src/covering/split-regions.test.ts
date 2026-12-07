@@ -100,3 +100,22 @@ describe('připomínky výkres obkladu 2026-12-07 / C (kontrola): kus plochy na 
     expect(regionPiece(region, R, run(1500, 3000), 1)).toEqual(expect.objectContaining({ run: 1 }));
   });
 });
+
+describe('připomínky výkres obkladu 2026-12-07 / 2 (kontrola): rozdělení stěny s posunem části', () => {
+  it('C18: posun části čela přejde s čelem na novou část (s příponou části), posun části líce na obě části', () => {
+    const f = fixture();
+    const bath = testBath(f);
+    // Výstupek stěny do koupelny: jeho čelo (end) ohraničuje místnost.
+    const stub = f.line(vec(1500, 0), vec(1500, 900));
+    const tiles = () => roomSurfaces(f.model, f.model.rooms[bath.roomId]!).filter((s) => s.wallId === stub);
+    const sides = new Set(tiles().map((s) => s.side));
+    expect(sides.has('end')).toBe(true);
+    const face = (side: string) => ({ roomId: bath.roomId, place: 'wall', wallId: stub, side });
+    f.run('covering.setOrigin', { ...face('end'), part: 'r0z1p0', offset: { x: 10, y: 0 } });
+    const ref = [...sides].find((s) => s !== 'end' && s !== 'start')!;
+    f.run('covering.setOrigin', { ...face(ref), part: 'r0z1p0', offset: { x: 20, y: 0 } });
+    const [b = ''] = f.run('wall.split', { wallId: stub, point: vec(1500, 450) });
+    const keys = Object.keys(f.model.rooms[bath.roomId]!.coverings?.tileOrigins ?? {}).sort();
+    expect(keys).toEqual([`${b}:end/r0z1p0`, `${b}:${ref}/r0z1p0`, `${stub}:${ref}/r0z1p0`].sort());
+  });
+});

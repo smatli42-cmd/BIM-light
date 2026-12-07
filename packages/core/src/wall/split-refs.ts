@@ -152,15 +152,17 @@ function coverings(room: Room, s: SplitParts): Room {
     if (!rec || !Object.keys(rec).some((k) => k.startsWith(`${s.w.id}:`))) return undefined;
     return Object.fromEntries(
       Object.entries(rec).flatMap(([k, v]) => {
-        const [wallId, side] = k.split(':');
+        const [wallId, rest = ''] = k.split(':');
         if (wallId !== s.w.id) return [[k, v]];
+        // Klíč části nebo plochy má za stranou příponu (`W:end/r0z1p0`, `W:ref#p1/p0`).
+        const side = rest.split(/[/#]/)[0];
         return side === 'end'
-          ? [[`${s.b.id}:end`, v]]
+          ? [[`${s.b.id}:${rest}`, v]]
           : side === 'start'
             ? [[k, v]]
             : [
                 [k, v],
-                [`${s.b.id}:${side}`, v],
+                [`${s.b.id}:${rest}`, v],
               ];
       }),
     );
