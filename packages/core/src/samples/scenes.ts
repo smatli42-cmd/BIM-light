@@ -69,8 +69,10 @@ import { ABOVE_CUT_SCENE } from './scenes-cara-nad-rezem.ts';
 import { STAIR_FOOTPRINT_SCENES } from './scenes-schodiste-stopa.ts';
 import { STAIR_K1B_SCENES } from './scenes-schodiste-k1b.ts';
 import { SPARY_3D_SCENE } from './scenes-sparorez-3d.ts';
+import { TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
 
 export const SCENES: readonly Sample[] = [
+  TILE_DRAWING_SCENE,
   ...STAIR_K1B_SCENES,
   SPARY_3D_SCENE,
   ...STAIR_FOOTPRINT_SCENES,
