@@ -96,7 +96,8 @@ function rooms(c: SampleContext, storeyId: Id, list: readonly (readonly [number,
 
 /**
  * Povrchy místnosti (prvky stavby 9): koupelna obklad do 1,50 m a dlažba na střed, kuchyně dlažba
- * s počátkem spárořezu posunutým o půl dlaždice (bez úzkých řezů u stěn), pokoje sokl a vinyl;
+ * s počátkem spárořezu posunutým o půl dlaždice (bez úzkých řezů u stěn) a kazetovým podhledem 600 × 600
+ * (rastr na střed), pokoje sokl a vinyl;
  * koupelna má výkres obkladu (rozvinutý pohled).
  */
 function coverings(c: SampleContext, roomId: Id, name: string) {
@@ -114,7 +115,8 @@ function coverings(c: SampleContext, roomId: Id, name: string) {
   c.run('covering.setZones', { roomId, zones });
   const floor = tiled ? 'cov-floor-tiles-600' : 'cov-vinyl-oak';
   c.run('covering.assign', { roomId, place: 'floor', typeId: floor });
-  c.run('covering.assign', { roomId, place: 'ceiling', typeId: wet ? 'cov-ceiling-sdk' : 'cov-paint-white' });
+  const ceiling = wet ? 'cov-ceiling-sdk' : name === 'Kuchyně' ? 'cov-ceiling-grid-600' : 'cov-paint-white';
+  c.run('covering.assign', { roomId, place: 'ceiling', typeId: ceiling });
   if (name === 'Kuchyně') c.run('covering.setOrigin', { roomId, place: 'floor', offset: { x: 300, y: 0 } });
   // Výkres obkladu koupelny (rozvinutý pohled, Obsah → Projekt → Výkresy obkladu).
   if (wet) c.run('roomElevation.create', { roomId });

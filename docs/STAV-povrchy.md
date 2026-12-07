@@ -37,6 +37,14 @@ v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 - Testy `covering/tile-links.test.ts`, krok AI ve `scenario-covering-types.test.ts`, e2e v
   `typy-povrchu.spec.ts`, ukázka `povrchy-typy` (okno s ostěním, spáry přes roh), nápověda `sparorez.md`.
 
+## Kazetový podhled (2026-12-07)
+
+- Typ podhledu s formátem (`layoutTile`: rastr os profilů − profil = kazeta), knihovna 600×600 a 600×1200
+  (minerální kazeta, profil 24 mm šedý, na střed). Rastr ve 3D na stropní ploše, ve výkresu obkladu celé
+  místnosti v pohledu nahoru (zrcadlově), počty kazet ve výkazu dlaždic, v `covering.tiles` a v info boxu.
+  Ukázkový dům: kuchyně má kazetový podhled 600×600.
+- Testy `covering/ceiling-grid.test.ts`, `view3d/ceiling-grid-3d.test.ts`, krok AI, e2e v `typy-povrchu.spec.ts`.
+
 ## Průzkum praxe (2026-12-07, krátký, web)
 
 - Kladečský plán / „spárořez“ je běžný výstup návrhářů koupelen pro obkladače: pohledy stěn, plán dlažby,
@@ -104,6 +112,9 @@ Typy úprav (2026-12-07):
 18. Ostění se ve výkresu obkladu nekreslí (v pohledu na stěnu je vidět jen hranou, jako Revit Interior
     Elevation); spárořez ostění je vidět ve 3D a počítá se ve výkazu dlaždic.
 
+19. Kazetový podhled leží ve výšce stropní plochy místnosti (výška místnosti), závěs pod deskou se zatím
+    nemodeluje; v ukázkovém domě má kazetový podhled kuchyně (jinde se v rodinném domě nepoužívá).
+
 Výkres obkladu:
 
 1. Stěny každá zvlášť vedle sebe (praxe), ne spojitý rozvinutý pás; mezera 32 mm na papíře.
@@ -123,9 +134,8 @@ Výkres obkladu:
 
 ## Otevřené
 
-- Kazetový podhled s rastrem: druh `ceiling` nemá formát dlaždic (`TILED_KINDS`); obklad stropu jde dnes
-  přiřazením typu obkladu stropu. Přidat formát i podhledu = změna `TILED_KINDS` bez přidání formátu
-  existujícím podhledům (SDK).
+- Kazetový podhled: svítidla a výústě v rastru (až budou prvky TZB), závěsná výška podhledu pod stropem
+  (dnes rastr leží na stropní ploše místnosti), obvodový L-profil jako čára.
 - Zařizovací předměty (vana, WC, umyvadlo) v pohledu – až budou v modelu.
 - Ostění v pohledu jako proužky kolem okna (rozvinuté boky a nadpraží), zarovnání na osu zařizovacího
   předmětu.

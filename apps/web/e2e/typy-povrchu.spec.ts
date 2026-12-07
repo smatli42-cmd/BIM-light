@@ -63,6 +63,9 @@ test('rozhodnuti-prvky-stavby / 9: kazetový podhled z knihovny a smazání pou�
   await expect.poll(async () => (await types(page)).some((t) => t.name === 'Podhled SDK')).toBe(false);
   const ceiling = Object.values(((await model(page)) as unknown as Model).rooms)[0]!.coverings?.ceiling;
   expect(ceiling).toBe('cov-ceiling-grid-600');
+  // Kazety se počítají jako dlaždice (info box místnosti › Spárořez).
+  await dialog.getByTestId('type-editor-close').click();
+  await expect(page.getByTestId('covering-tiles')).toContainText('Podhled kazetový 600×600');
 });
 
 test('rozhodnuti-prvky-stavby / 9: Navázat spáry přes roh v info boxu – jeden klíč počátku, Zpět vrátí', async ({

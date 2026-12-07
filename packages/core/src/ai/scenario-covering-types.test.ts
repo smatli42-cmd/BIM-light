@@ -120,4 +120,29 @@ describe('AI scénář: typy úprav povrchů', () => {
     expect(jambs.map((x) => x.jambPart).sort()).toEqual(['head', 'left', 'right', 'sill']);
     expect(jambs.every((x) => x.originKey === null)).toBe(true);
   });
+
+  it('rozhodnuti-prvky-stavby / 9: kazetový podhled 600×1200 – rastr na stropě a počty kazet', () => {
+    const c = start();
+    room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    c.ai.call('covering.assign', { roomId, place: 'ceiling', typeId: 'cov-ceiling-grid-1200' });
+    const joints = c.ai.call<{ place: string; segments: unknown[] }[]>('covering.joints', { roomId });
+    expect(must(joints.find((j) => j.place === 'ceiling')).segments.length).toBeGreaterThan(5);
+    const tiles = c.ai.call<{ types: { typeId: string; whole: number; total: number }[] }[]>(
+      'covering.tiles',
+      {
+        roomId,
+        wastePercent: 0,
+      },
+    );
+    const grid = must(must(tiles[0]).types.find((t) => t.typeId === 'cov-ceiling-grid-1200'));
+    // Místnost 6000 × 4000: 10 × 3,33 rastrů 600 × 1200 → aspoň 20 celých kazet.
+    expect(grid.whole).toBeGreaterThanOrEqual(20);
+    c.ai.call('coveringType.update', { typeId: 'cov-ceiling-grid-1200', tile: null });
+    const after = c.ai.call<{ place: string }[]>('covering.joints', { roomId });
+    expect(after.some((j) => j.place === 'ceiling')).toBe(false);
+  });
 });

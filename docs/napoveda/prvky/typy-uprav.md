@@ -41,7 +41,10 @@ a z tvaru místnosti se počítá [spárořez](napoveda:sparorez), plochy i výk
 
 Podhled bez formátu je hladký (sádrokarton). Zaškrtnutím **Kazetový podhled (rastr)** dostane rastr profilů:
 šířka a délka jsou **osové vzdálenosti profilů** (600 × 600, 600 × 1200), spára je šířka profilu (24 mm).
-Kazety se počítají a kreslí stejně jako dlaždice.
+Kazety se počítají a kreslí stejně jako dlaždice: rastr je ve 3D na stropě (tlačítko Spáry), ve výkresu
+obkladu celé místnosti jako pohled nahoru (zrcadlově, v orientaci půdorysu), počet kazet (celé + řezané) je
+v info boxu › Spárořez i ve Výkazu dlaždic. Počátek rastru jde posunout stejně jako u dlažby. V knihovně jsou
+vzory 600 × 600 a 600 × 1200; v [ukázkovém domě](ukazka:dum) má kazetový podhled kuchyně.
 
 ## Typický postup
 

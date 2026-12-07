@@ -23,6 +23,8 @@ describe('rozhodnuti-prvky-stavby / 9: ukázka povrchy-typy', () => {
     const id = Object.keys(m.roomElevations)[0]!;
     const d = drawRoomElevation(m, id);
     expect(d.skipped).toEqual([]);
+    const texts = d.primitives.flatMap((p) => (p.kind === 'text' ? [p.text] : []));
+    expect(texts).toContain('Strop – pohled nahoru (zrcadlově)');
     const joints = d.primitives.flatMap((p) =>
       p.kind === 'line' && p.source.role === 'spárořez' ? [p.points] : [],
     );
