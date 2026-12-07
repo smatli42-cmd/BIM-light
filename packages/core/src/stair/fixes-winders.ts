@@ -11,8 +11,11 @@ import { WINDER_METHOD_NAMES, type WinderMethod } from './winders.ts';
 
 type Geometry = (m: Model, s: Stair) => StairGeometry | string;
 
-const least = (g: StairGeometry) =>
-  Math.min(...g.layout.runs.flatMap((r) => (r.narrowest === null ? [] : [r.narrowest])));
+/** Nejužší zabíhavý stupeň; bez zabíhavých ramen −∞ (oprava se pak nenabídne). */
+const least = (g: StairGeometry) => {
+  const w = g.layout.runs.flatMap((r) => (r.narrowest === null ? [] : [r.narrowest]));
+  return w.length ? Math.min(...w) : -Infinity;
+};
 
 /** Návrhy oprav úzkého zabíhavého stupně (min = mez sady pravidel). */
 export function winderFixes(model: Model, s: Stair, min: number, geometry: Geometry): StairFix[] {

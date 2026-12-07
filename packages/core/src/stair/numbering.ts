@@ -23,16 +23,34 @@ const overlap = (a: Box, b: Box) => a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 <
 
 const buildingOf = (m: Model, s: Stair) => m.storeys[s.storeyId]?.buildingId;
 
+type Entry = { s: Stair; g: StairGeometry; box: Box };
+/** Geometrie hlavních schodišť jednou pro model (kresba volá číslování u každého schodiště – kontrola K1c). */
+const entries = new WeakMap<Model, Entry[]>();
+
+function entriesOf(model: Model): Entry[] {
+  const hit = entries.get(model);
+  if (hit) return hit;
+  const out = allStairs(model).flatMap((s) => {
+    if (s.variant.kind !== 'main') return [];
+    const g = stairGeometry(model, s);
+    return typeof g === 'string' ? [] : [{ s, g, box: boxOf(g) }];
+  });
+  entries.set(model, out);
+  return out;
+}
+
 /** Schodiště, na které `s` navazuje zespodu (konec ve výšce nástupu, stejná budova, překryv půdorysů). */
 export function stairBelow(model: Model, s: Stair, g: StairGeometry): { s: Stair; g: StairGeometry } | null {
   const box = boxOf(g);
-  for (const t of allStairs(model)) {
-    if (t.id === s.id || t.variant.kind !== 'main' || buildingOf(model, t) !== buildingOf(model, s)) continue;
-    const tg = stairGeometry(model, t);
-    if (typeof tg === 'string' || Math.abs(tg.top - g.bottom) > 1) continue;
-    if (overlap(box, boxOf(tg))) return { s: t, g: tg };
-  }
-  return null;
+  const b = buildingOf(model, s);
+  const t = entriesOf(model).find(
+    (e) =>
+      e.s.id !== s.id &&
+      buildingOf(model, e.s) === b &&
+      Math.abs(e.g.top - g.bottom) <= 1 &&
+      overlap(box, e.box),
+  );
+  return t ? { s: t.s, g: t.g } : null;
 }
 
 /** Počet výšek navazujících schodišť pod `s` (0 = schodiště začíná v nejnižším podlaží řady). */
