@@ -47,6 +47,7 @@ describe(`AI scénář: ${P} – nástroj a úpravy hranic (K1b)`, () => {
       label: 'flights',
       numbers: 'ends',
       numbering: 'building',
+      sectionLabel: true,
     });
     c.ai.call('style.setStairSymbol', { styleId: q.styleId, breakLine: 'double', label: 'whole' });
     const after = c.ai.call<typeof q>('style.stairSymbol', { styleId: q.styleId });

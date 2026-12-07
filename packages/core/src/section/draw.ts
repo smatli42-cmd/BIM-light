@@ -30,6 +30,9 @@ import { sectionElements } from './visible.ts';
 import { joinBeamCuts } from './beam-joins.ts';
 import { beamCutCrosses } from '../beam/section.ts';
 import { stairSteelFills } from '../stair/section.ts';
+import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
+import { hiddenByOwnCut } from './hidden-parts.ts';
+import { LINE_USE } from '../line-type/uses.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
@@ -119,6 +122,7 @@ function drawProjection(
   cut: readonly CutItem[],
   seams: Vec2[][] = [],
   more: readonly Occluder[] = [],
+  hiddenOf: ReadonlySet<string> = new Set(),
 ): Primitive[] {
   const occ: Occluder[] = [
     ...more,
@@ -130,17 +134,22 @@ function drawProjection(
   const out: Primitive[] = [];
   for (const p of items) {
     const stroke: Stroke = { pen: p.g.projectionPen, color: p.g.lineColor, lineType: p.g.lineType };
+    // Zakryté hrany jen u těles celých za rovinou (průřezu se netýkají – vnitřní hrany řezaného ramene ne).
+    const hidden = hiddenOf.has(p.elementId) && p.depth > 1 ? { ...stroke, lineType: LINE_USE.hidden } : null;
+    const line = (pts: [Vec2, Vec2], st: Stroke, role: string): Primitive => ({
+      kind: 'line',
+      points: pts,
+      closed: false,
+      stroke: st,
+      source: { elementId: p.elementId, role },
+    });
     for (const ring of ringsOf(p.shapes))
       ring.forEach((a, i) => {
         const b = ring[(i + 1) % ring.length] as typeof a;
-        for (const [x, y] of visibleParts(a, b, p, occ))
-          out.push({
-            kind: 'line',
-            points: [x, y],
-            closed: false,
-            stroke,
-            source: { elementId: p.elementId, role: 'pohledová hrana' },
-          });
+        const seen = visibleParts(a, b, p, occ);
+        for (const x of seen) out.push(line(x, stroke, 'pohledová hrana'));
+        if (hidden)
+          for (const x of hiddenByOwnCut(a, b, p, occ, seen)) out.push(line(x, hidden, 'zakrytá hrana'));
       });
     out.push(...drawMarks(p, occ, stroke));
   }
@@ -181,7 +190,13 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
     primitives: withDrawingFont(
       [
         ...drawProjectionFills(proj, cutItems),
-        ...drawProjection(proj, cutItems, ceilingSeamsOf(m, els.slabs, f), fillCutOccluders(fills)),
+        ...drawProjection(
+          proj,
+          cutItems,
+          ceilingSeamsOf(m, els.slabs, f),
+          fillCutOccluders(fills),
+          stairHiddenIds(m, s, detailOf(model.display, s)),
+        ),
         ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
         // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
         ...drawFillCuts(fills),
@@ -196,6 +211,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
           filled: styleOfView(model.display, s).levelMarkFilled === true,
         }),
         ...drawSectionAnnotations(model, s, log),
+        ...group(log, 'stair', () => drawStairSectionLabels(m, s, f)),
         ...group(log, 'beam', () =>
           drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
         ),

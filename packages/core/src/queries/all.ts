@@ -72,6 +72,7 @@ import { dormerList, dormerTypeList } from './dormers.ts';
 import { stairCheck, stairGet } from './stair-skeleton.ts';
 import { stairContextQuery } from './stair-context.ts';
 import { stairPropose } from './stair-propose.ts';
+import { stairDrawing } from './stair-drawing.ts';
 import { stairAssemblyLibrary, stairPartsQuery } from './stair-parts.ts';
 import { drawingRender } from './drawing-render.ts';
 import { projectSummary } from './project-summary.ts';
@@ -121,6 +122,7 @@ export const CORE_QUERIES = [
   stairCheck,
   stairContextQuery,
   stairPropose,
+  stairDrawing,
   stairPartsQuery,
   stairAssemblyLibrary,
   drawingRender,

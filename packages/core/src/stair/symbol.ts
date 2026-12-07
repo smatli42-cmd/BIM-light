@@ -16,6 +16,8 @@ export interface StairSymbol {
   readonly numbers: 'ends' | 'all' | 'none';
   /** Číslování: průběžně od nejnižšího podlaží přes schodiště nad sebou (ČSN, K1c), nebo každé od 1. */
   readonly numbering: 'building' | 'stair';
+  /** Popis ramen n × h × b v řezu podél sklonu (ČSN 01 3420, K5). */
+  readonly sectionLabel: boolean;
 }
 
 export const DEFAULT_STAIR_SYMBOL: StairSymbol = {
@@ -24,6 +26,7 @@ export const DEFAULT_STAIR_SYMBOL: StairSymbol = {
   label: 'flights',
   numbers: 'ends',
   numbering: 'building',
+  sectionLabel: true,
 };
 
 /** Značka schodiště ve stylu (chybějící položky = výchozí podle ČSN). */
@@ -62,6 +65,10 @@ export const STAIR_SYMBOL_FIELDS: Record<keyof StairSymbol, JsonSchema> = {
     description:
       'číslování: building = průběžně od nejnižšího podlaží, schodiště nad sebou navazují (ČSN, výchozí), ' +
       'stair = každé schodiště od 1',
+  },
+  sectionLabel: {
+    type: 'boolean',
+    description: 'popis ramen n × h × b v řezu podél sklonu (výchozí ano, ČSN 01 3420)',
   },
 };
 
