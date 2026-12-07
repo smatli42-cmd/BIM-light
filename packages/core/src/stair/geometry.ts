@@ -1,6 +1,7 @@
 // Spočítané schodiště (základ 4): výška z vazby na podlaží, kostra ze stopy a pravidel dělení (skeleton.ts)
 // a z ní rozvržení pro kresbu, řez, 3D, IFC a zábradlí (skeleton-layout.ts). Jedna funkce pro dotazy,
 // kontroly i kresbu.
+import { stairFloors, type StairFloors } from './floors.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
@@ -22,6 +23,8 @@ export interface StairGeometry {
   readonly center: readonly Vec2[];
   readonly layout: StairLayout;
   readonly skeleton: StairSkeleton;
+  /** Skladba podlahy u nástupu a výstupu z desek modelu (díly skladby s `auto`). */
+  readonly floors: StairFloors;
 }
 
 /** Geometrie schodiště, nebo text chyby (neznámý typ, stopa nejde postavit, výška). */
@@ -63,7 +66,8 @@ export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
     tread,
     slope: (Math.atan2(skeleton.rise, tread) * 180) / Math.PI,
   };
-  return { type, rules, bottom: h.bottom, top: h.top, steps, center, layout, skeleton };
+  const floors = stairFloors(model, layout, h.bottom, h.top);
+  return { type, rules, bottom: h.bottom, top: h.top, steps, center, layout, skeleton, floors };
 }
 
 export const allStairs = (model: Model): Stair[] => Object.values(model.stairs ?? {});

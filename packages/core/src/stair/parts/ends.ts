@@ -1,12 +1,18 @@
 // Zakončení nosných dílů dole a nahoře (rozhodnutí C6, Archicad *Zakončení konstrukce*): jen tvar konce
 // a uložení „nosná na nosnou“ – nosná úroveň je hotová podlaha minus `depth` (skladba podlahy). Žádné tělesové
 // operace s deskou (U5): ozub dílu se do desky jen zakreslí (prolnutí řeší téma těles).
+import type { StairFloorAt } from '../floors.ts';
 import type { Sec } from './frame.ts';
 import { box, clipZ } from './frame.ts';
 import type { StairEnd } from './types.ts';
 
 /** Nosná úroveň konce (mm nad ±0). */
-export const bearingLevel = (floor: number, end: StairEnd): number => floor - Math.max(0, end.depth);
+export const bearingLevel = (floor: number, end: StairEnd, at?: StairFloorAt | null): number =>
+  floor - Math.max(0, endDepth(end, at));
+
+/** Hloubka nosné úrovně pod podlahou: z modelu (`auto` a nosná deska nalezena), jinak zadaná. */
+export const endDepth = (end: StairEnd, at?: StairFloorAt | null): number =>
+  end.auto && at ? at.depth : end.depth;
 
 /**
  * Spodek dílu u nástupu: průřez se ořízne nosnou úrovní (díl na ni dosedne, nikam pod ni nejde).

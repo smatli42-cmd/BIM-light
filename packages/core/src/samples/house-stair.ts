@@ -20,11 +20,12 @@ export function houseStair(c: SampleContext, groundId: Id, upperId: Id) {
     // Zábradlí po nakreslení na vnitřní straně (u zrcadla), výška podle ČSN 74 3305 (S3).
     railings: 'right',
   });
-  // Skladba (K2): ŽB deska s dřevěným obkladem, dole uložená na nosnou desku pod podlahou 100.
+  // Skladba (K2): ŽB deska s dřevěným obkladem, dole uložená na nosnou desku; nosná úroveň podle skladby
+  // podlahy v modelu (K3b – anhydrit 150 na ŽB desce).
   c.run('stair.setAssembly', {
     stairId,
     from: 'zb-deska-obklad',
-    parts: [{ part: 'body', foot: { shape: 'horizontal', depth: 100, length: 0 } }],
+    parts: [{ part: 'body', foot: { shape: 'horizontal', depth: 150, auto: true, length: 0 } }],
   });
   // Hrana otvoru nejblíž nosné zdi (svislá hrana s největším x) – kóta k líci zdi.
   const hole = Object.values(c.model.slabOpenings).find(

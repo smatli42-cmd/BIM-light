@@ -42,7 +42,9 @@ export function stringerRun(
   first: number,
 ): StairSolid[] {
   const n = c.run.index + 1;
-  const floor = c.foot ? bearingLevel(c.g.bottom, p.foot) : c.run.zStart - c.tread - p.depth;
+  const floor = c.foot
+    ? bearingLevel(c.g.bottom, p.foot, c.g.floors?.foot)
+    : c.run.zStart - c.tread - p.depth;
   const out: StairSolid[] = [];
   stringerLats(p, c.run.width).forEach((lat, i) => {
     const [l0, l1] = [lat - p.width / 2, lat + p.width / 2];
@@ -61,7 +63,7 @@ export function stringerRun(
       endExtra(p.foot, at, 'foot').forEach((s, j) => raw(s, `foot:${j + 1}`));
     }
     if (c.head) {
-      const level = bearingLevel(c.g.top, p.head);
+      const level = bearingLevel(c.g.top, p.head, c.g.floors?.head);
       const at = { u: c.edge(c.run.treads), level, height: p.depth, topLimit: c.g.top - under };
       endExtra(p.head, at, 'head').forEach((s, j) => raw(s, `head:${j + 1}`));
     }

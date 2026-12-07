@@ -25,6 +25,11 @@ const END: JsonSchema = {
         minimum: 0,
         maximum: 1000,
       }),
+      auto: {
+        type: 'boolean',
+        description:
+          'nosnou úroveň vzít ze skladby podlahy v modelu (nosná deska u nástupu / výstupu); bez desky platí depth',
+      },
       length: S.number('délka dosedací plochy / ozubu (mm)', { minimum: 0, maximum: 2000 }),
     },
     [],
@@ -174,5 +179,6 @@ export const STAIR_PART_LABELS: Readonly<Record<string, string>> = {
   head: 'Zakončení nahoře',
   'end.shape': 'Tvar',
   'end.depth': 'Nosná úroveň pod podlahou',
+  'end.auto': 'Podle skladby podlahy',
   'end.length': 'Délka uložení / ozubu',
 };

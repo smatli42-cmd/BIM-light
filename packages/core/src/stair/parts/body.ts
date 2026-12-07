@@ -41,7 +41,7 @@ function stepped(c: RunCtx, p: StairBodyPart, k: number, floor: number): Sec[] {
 
 /** Úroveň, pod kterou těleso ramene nejde: dole nosná úroveň zakončení, nad podestou spodek její desky. */
 const floorOf = (c: RunCtx, p: StairBodyPart): number =>
-  c.foot ? bearingLevel(c.g.bottom, p.foot) : c.run.zStart - c.tread - p.thickness;
+  c.foot ? bearingLevel(c.g.bottom, p.foot, c.g.floors?.foot) : c.run.zStart - c.tread - p.thickness;
 
 /** Tělesa dílu `body` na rovném rameni. */
 export function bodyRun(c: RunCtx, p: StairBodyPart, materialId: string | null): StairSolid[] {
@@ -64,7 +64,7 @@ export function bodyRun(c: RunCtx, p: StairBodyPart, materialId: string | null):
     endExtra(p.foot, at, 'foot').forEach((s, i) => raw(s, `run:${n}:body:foot:${i + 1}`));
   }
   if (c.head) {
-    const level = bearingLevel(c.g.top, p.head);
+    const level = bearingLevel(c.g.top, p.head, c.g.floors?.head);
     const at = { u: c.edge(c.run.treads) + c.riser, level, height: p.thickness, topLimit: c.g.top - c.tread };
     endExtra(p.head, at, 'head').forEach((s, i) => raw(s, `run:${n}:body:head:${i + 1}`));
   }

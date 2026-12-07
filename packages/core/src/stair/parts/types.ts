@@ -28,6 +28,8 @@ export interface StairEnd {
   readonly shape: StairEndShape;
   /** O kolik je nosná úroveň pod hotovou podlahou (skladba podlahy – nosná na nosnou, mm). */
   readonly depth: number;
+  /** Nosnou úroveň vzít ze skladby podlahy v modelu (nosná deska u nástupu / výstupu); bez desky platí `depth`. */
+  readonly auto?: boolean;
   /** Délka dosedací plochy nebo ozubu (mm). */
   readonly length: number;
 }
