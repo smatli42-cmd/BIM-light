@@ -9,6 +9,7 @@ export * from './footprint-from-line.ts';
 export * from './footprint-draw.ts';
 export * from './draw-stops.ts';
 export * from './footprint-grips.ts';
+export * from './footprint-turn.ts';
 export * from './symbol.ts';
 export * from './division.ts';
 export * from './skeleton.ts';

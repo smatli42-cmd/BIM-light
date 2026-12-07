@@ -114,7 +114,11 @@ describe(`${N}: zabíhavá zóna s obecnými okraji`, () => {
   });
 
   it(`${N}: lom pod libovolným úhlem (120°) a dvě ramena různé délky`, () => {
-    const c = [vec(0, 0), vec(2600, 0), vec(2600 - 2000 * Math.cos(Math.PI / 3), 2000 * Math.sin(Math.PI / 3))];
+    const c = [
+      vec(0, 0),
+      vec(2600, 0),
+      vec(2600 - 2000 * Math.cos(Math.PI / 3), 2000 * Math.sin(Math.PI / 3)),
+    ];
     const s = skel(fromAxis(c));
     sound(s);
   });

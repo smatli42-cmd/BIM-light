@@ -59,6 +59,7 @@ import { RAILING_EDIT_SCENE } from './scenes-zabradli-upravy.ts';
 import { STAIR_STRUCTURE_SCENE } from './scenes-schodiste-konstrukce.ts';
 import { STAIR_STEEL_SCENE } from './scenes-schodiste-ocelove.ts';
 import { STAIR_WINDERS_SCENE } from './scenes-schodiste-zabihave.ts';
+import { STAIR_WINDER_ZONES_SCENE } from './scenes-schodiste-k1c.ts';
 import { GROUP_STAIR_SCENE } from './scenes-skupiny-schodiste.ts';
 import { INTEGRITY_SCENE } from './scenes-kontrola-modelu.ts';
 import { UNDO_SCENE } from './scenes-zpet-znovu.ts';
@@ -71,6 +72,7 @@ import { STAIR_K1B_SCENES } from './scenes-schodiste-k1b.ts';
 import { SPARY_3D_SCENE } from './scenes-sparorez-3d.ts';
 
 export const SCENES: readonly Sample[] = [
+  STAIR_WINDER_ZONES_SCENE,
   ...STAIR_K1B_SCENES,
   SPARY_3D_SCENE,
   ...STAIR_FOOTPRINT_SCENES,

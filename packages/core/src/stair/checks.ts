@@ -5,7 +5,8 @@ import { stairRailings } from '../railing/geometry.ts';
 import type { Model } from '../model/types.ts';
 import { requiredHeadroom } from './calc.ts';
 import { mm, stepChecks, type StairCheck } from './checks-steps.ts';
-import type { StairGeometry } from './geometry.ts';
+import { winderFixes } from './fixes-winders.ts';
+import { stairGeometry, type StairGeometry } from './geometry.ts';
 import { stairHeadroom } from './headroom.ts';
 import { stairSolids } from './solids.ts';
 import { supportParts } from './supports.ts';
@@ -75,11 +76,13 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
   const narrow = g.layout.runs.flatMap((x) => (x.narrowest === null ? [] : [x.narrowest]));
   if (narrow.length) {
     const least = Math.min(...narrow);
+    const ok = least >= r.winderMin - 0.5;
     out.push({
       key: 'winders',
-      ok: least >= r.winderMin - 0.5,
+      ok,
       text: `nejužší zabíhavý stupeň ${Math.round(least)} mm (nejméně ${r.winderMin})`,
       source: `${src}; kosé stupně v nejužším místě`,
+      ...(ok ? {} : { fixes: winderFixes(model, s, r.winderMin, stairGeometry) }),
     });
   }
   return out;

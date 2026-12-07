@@ -69,6 +69,18 @@ export function nearestHit(hits: readonly LineHit[], near: number, tMin = -Infin
   return best;
 }
 
+/**
+ * Průsečík přímky o + t·d s okrajem: nejbližší (t ≥ −1); okraj otočený v jednom bodě (U bez zrcadla) ji protne
+ * dvakrát ve stejné vzdálenosti – pak platí průsečík s délkou po okraji nejblíž `want`.
+ */
+export function edgeHit(edge: readonly Vec2[], o: Vec2, d: Vec2, want: number): LineHit | null {
+  const hits = lineHits(edge, o, d);
+  const near = nearestHit(hits, 0, -1);
+  if (!near) return null;
+  const tied = hits.filter((h) => h.t >= -1 && Math.abs(Math.abs(h.t) - Math.abs(near.t)) < 0.5);
+  return tied.reduce((a, h) => (Math.abs(h.s - want) < Math.abs(a.s - want) ? h : a), near);
+}
+
 /** Těžiště mnohoúhelníku (plošné; u degenerovaného průměr vrcholů). */
 export function polygonCentroid(p: readonly Vec2[]): Vec2 {
   let a = 0;

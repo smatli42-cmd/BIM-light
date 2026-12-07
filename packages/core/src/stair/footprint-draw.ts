@@ -2,10 +2,11 @@
 // čáru se šířkou, která leží na levém / pravém okraji nebo v ose ramene. Každý klik je **konec ramene** –
 // hrana ramene leží přesně v kliknutém bodě (žádné skryté odsazení). Za koncem ramene se podesta doplní sama
 // podle směru dalšího kliku: rovně = mezipodesta, doleva / doprava = čtverec v rohu, zpět = podesta přes obě
-// ramena vedle sebe (U se zrcadlem). V zalomení „zabíhavé“ se rameno, roh a další rameno spojí do jedné zóny
-// s lomenými okraji. Čistá geometrie – nástroj z ní skládá `stair.create { footprint }`.
+// ramena vedle sebe (U se zrcadlem). V zalomení „zabíhavé“ se rameno, roh (L i U) a další rameno spojí do jedné
+// zóny s lomenými okraji (K1c). Čistá geometrie – nástroj z ní skládá `stair.create { footprint }`.
 import { add, cross, dist, dot, leftNormal, mid, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairZone } from './footprint.ts';
+import { setTurnKind, stairTurns } from './footprint-turn.ts';
 import type { StairCorner, StairLineAt } from './types.ts';
 
 export type DrawTurn = 'straight' | 'left' | 'right' | 'u-left' | 'u-right';
@@ -133,33 +134,21 @@ const flightZone = (f: DrawnFlight): StairZone => ({
   risers: null,
 });
 
-/** Spojí rameno a další rameno přes roh do L v jednu zabíhavou zónu (okraje přes rohy čtverce). */
-function winderZone(z: StairZone & { kind: 'flight' }, f: DrawnFlight): StairZone {
-  const [l, r] = [z.left[z.left.length - 1] as Vec2, z.right[z.right.length - 1] as Vec2];
-  const d = norm(sub(l, z.left[z.left.length - 2] as Vec2));
-  const W = dist(l, r);
-  const left = f.turn === 'left' ? l : add(l, mul(d, W));
-  const right = f.turn === 'right' ? r : add(r, mul(d, W));
-  return {
-    kind: 'flight',
-    left: [...z.left.slice(0, -1), left, f.end[0]],
-    right: [...z.right.slice(0, -1), right, f.end[1]],
-    risers: null,
-  };
-}
-
-/** Stopa z nakreslených ramen; v rohu do L se zalomením „zabíhavé“ jedna zóna, jinak podesta obrysem. */
+/**
+ * Stopa z nakreslených ramen: mezi rameny podesta obrysem; se zalomením „zabíhavé“ se každý lom do L i do U
+ * přepne na zabíhavé stupně (footprint-turn.ts, stejně jako přepnutí u hotového schodiště), rovný zůstane podestou.
+ */
 export function drawnZones(flights: readonly DrawnFlight[], corner: StairCorner): StairZone[] {
-  const zones: StairZone[] = [];
+  let zones: StairZone[] = [];
   for (const f of flights) {
-    const last = zones[zones.length - 1];
-    const bend = f.turn === 'left' || f.turn === 'right';
-    if (last?.kind === 'flight' && bend && corner === 'winders') {
-      zones[zones.length - 1] = winderZone(last, f);
-      continue;
-    }
-    if (last) zones.push({ kind: 'landing', outline: f.landing.map((p) => ({ ...p })), level: null });
+    if (zones.length) zones.push({ kind: 'landing', outline: f.landing.map((p) => ({ ...p })), level: null });
     zones.push(flightZone(f));
+  }
+  if (corner !== 'winders') return zones;
+  // Od posledního lomu, ať se pořadí dřívějších lomů nezmění.
+  for (const t of stairTurns(zones).reverse()) {
+    const r = setTurnKind(zones, t.turn, 'winders');
+    if (typeof r !== 'string') zones = r;
   }
   return zones;
 }

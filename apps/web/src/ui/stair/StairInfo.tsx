@@ -11,7 +11,7 @@ import { InstanceSections, Num, Pick, Seg, type InstanceValues } from './StairFi
 import { StairTypeHeader, StairTypeSections } from './StairTypeFields.tsx';
 import { StairTypeQuick } from './StairQuick.tsx';
 import { StairSupportsSection } from './StairSupportsFields.tsx';
-import { StairCorners } from './StairCorners.tsx';
+import { StairCorners, StairTurns } from './StairCorners.tsx';
 import { StairDivisionSection } from './StairDivisionSection.tsx';
 import { StairSymbolSection } from './StairSymbolSection.tsx';
 import { checksOf, toolChecks } from './tool-checks.ts';
@@ -111,6 +111,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
             tid="stair-sel"
             corners={st.corners.length > 1 && <StairCorners s={s} st={st} />}
             zones={st.footprintFrom === 'zones'}
+            turns={<StairTurns s={s} st={st} />}
             winders={st.footprint.some((z) => z.kind === 'flight' && z.left.length > 2)}
           />
           <StairDivisionSection s={s} st={st} />

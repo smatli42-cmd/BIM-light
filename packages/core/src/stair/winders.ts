@@ -9,7 +9,7 @@
 import { leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import { offsetPolyline } from '../railing/offset.ts';
 import type { StairWalkline } from './footprint.ts';
-import { lineHits, nearestHit, pointAtLength, polyLength, subPolyline, type LineHit } from './polyline.ts';
+import { edgeHit, lineHits, nearestHit, pointAtLength, polyLength, subPolyline } from './polyline.ts';
 import { buildWalk, sampleWalk, walkAt, type Walk, type WalkTurn } from './walk.ts';
 import { chordStations, dedupe, walkFromEdges } from './walk-edges.ts';
 
@@ -83,22 +83,21 @@ interface Edge {
 function naturalEdge(sh: FlightShape, s: number): Edge | null {
   const { p, t } = walkAt(sh.walk, s);
   const n = leftNormal(t);
-  // Okraj otočený v jednom bodě (U bez zrcadla) protne kolmici dvakrát ve stejné vzdálenosti – platí
-  // průsečík v poměrné délce okraje nejbližší poloze na výstupní čáře.
-  const pick = (edge: readonly Vec2[], hits: LineHit[]) => {
-    const near = nearestHit(hits, 0, -1);
-    if (!near) return null;
-    const want = (s / Math.max(1, sh.walk.length)) * polyLength(edge);
-    const tied = hits.filter((h) => h.t >= -1 && Math.abs(Math.abs(h.t) - Math.abs(near.t)) < 0.5);
-    return tied.reduce((a, h) => (Math.abs(h.s - want) < Math.abs(a.s - want) ? h : a), near);
-  };
-  const l = pick(sh.left, lineHits(sh.left, p, n));
-  const r = pick(sh.right, lineHits(sh.right, p, mul(n, -1)));
+  const want = (edge: readonly Vec2[]) => (s / Math.max(1, sh.walk.length)) * polyLength(edge);
+  const l = edgeHit(sh.left, p, n, want(sh.left));
+  const r = edgeHit(sh.right, p, mul(n, -1), want(sh.right));
   return l && r ? { l, r } : null;
 }
 
 /** Šířky stupňů pásma ka…kb na vnitřním okraji (součet = délka vnitřního okraje v pásmu). */
-function innerWidths(st: readonly number[], ka: number, kb: number, inner: number, peaks: number[], method: WinderMethod) {
+function innerWidths(
+  st: readonly number[],
+  ka: number,
+  kb: number,
+  inner: number,
+  peaks: number[],
+  method: WinderMethod,
+) {
   const at = (k: number) => st[k] as number;
   const D = at(kb) - at(ka) - inner;
   const b = (at(kb) - at(ka)) / Math.max(1, kb - ka);
@@ -113,8 +112,7 @@ function innerWidths(st: readonly number[], ka: number, kb: number, inner: numbe
 }
 
 /** Poslední dělicí bod nejvýš v délce s / první aspoň v délce s. */
-const below = (st: readonly number[], s: number) =>
-  st.reduce((best, x, i) => (x <= s + 1e-9 ? i : best), 0);
+const below = (st: readonly number[], s: number) => st.reduce((best, x, i) => (x <= s + 1e-9 ? i : best), 0);
 const above = (st: readonly number[], s: number) => {
   const i = st.findIndex((x) => x >= s - 1e-9);
   return i < 0 ? st.length : i;

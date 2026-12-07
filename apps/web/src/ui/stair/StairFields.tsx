@@ -129,6 +129,8 @@ interface InstanceProps {
   zones?: boolean;
   /** Stopa po zónách má zabíhavé rameno (okraje s lomy): nabídne vyrovnání stupňů. */
   winders?: boolean;
+  /** Lomy stopy po zónách (podesta / zabíhavé stupně). */
+  turns?: ComponentChildren;
 }
 
 /** Poloha čáry v šířce ramene a zalomení (jen stopa z čáry). */
@@ -173,6 +175,7 @@ export function InstanceSections(props: InstanceProps) {
       {props.zones ? (
         <Section title="Stopa" testid={`${tid}-zones`}>
           <p>Stopa je zadaná po zónách – šířku a tvar ramen určují okraje zón, podestu její obrys.</p>
+          {props.turns}
           {props.winders && <WinderPick {...props} />}
         </Section>
       ) : (

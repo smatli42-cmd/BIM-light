@@ -41,7 +41,7 @@ export function skeletonCenter(
   const segments: number[] = [];
   const axis = (f: SkeletonFlight): Vec2[] =>
     f.winders
-      ? f.left.map((p, i) => mid(p, f.right[i] as Vec2))
+      ? f.edges.map(([l, r]) => mid(l, r)) // obecné okraje (K1c): středy hran stupňů
       : [f.start, mid(...(f.edges[f.edges.length - 1] as [Vec2, Vec2]))];
   flights.forEach((f, i) => {
     const ax = axis(f);

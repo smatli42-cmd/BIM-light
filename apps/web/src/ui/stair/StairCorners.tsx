@@ -1,6 +1,7 @@
 // Zalomení na každém lomu zvlášť (katalog-schodiste 9a „navrhuji lépe“ 3, S4a): u schodiště s více lomy
-// jde v každém lomu zvolit podestu, nebo zabíhavé stupně (stair.update › corners).
-import type { Stair } from '@bim-light/core';
+// jde v každém lomu zvolit podestu, nebo zabíhavé stupně (stair.update › corners; stopa po zónách
+// stair.setFootprint › turn).
+import { stairTurns, type Stair } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Pick } from './StairFields.tsx';
 
@@ -22,6 +23,27 @@ export function StairCorners({ s, st }: { s: Session; st: Stair }) {
           value={c}
           items={ITEMS}
           on={(v) => set(i, v)}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Lomy schodiště se stopou po zónách (K1c): podesta / zabíhavé stupně přes stair.setFootprint {turn, as};
+ * rovná mezipodesta volbu nemá. */
+export function StairTurns({ s, st }: { s: Session; st: Stair }) {
+  const turns = stairTurns(st.footprint).filter((t) => !t.straight);
+  if (!turns.length) return null;
+  return (
+    <div data-testid="stair-turns">
+      {turns.map((t) => (
+        <Pick
+          key={t.turn}
+          label={`Lom ${t.turn}`}
+          testid={`stair-turn-${t.turn}`}
+          value={t.kind}
+          items={ITEMS}
+          on={(v) => s.run('stair.setFootprint', { stairId: st.id, turn: t.turn, as: v })}
         />
       ))}
     </div>

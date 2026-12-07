@@ -8,6 +8,7 @@ import { stairFindings } from '../stair/checks.ts';
 import { allStairs, stairGeometry, type StairGeometry } from '../stair/geometry.ts';
 import type { SkeletonFlight } from '../stair/skeleton-types.ts';
 import type { Stair } from '../stair/types.ts';
+import { stairTurns } from '../stair/footprint-turn.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -79,6 +80,11 @@ const intent = (s: Stair) => ({
   height: s.height,
   footprintFrom: s.footprintFrom,
   zones: s.footprint.map((z, i) => ({ zone: i + 1, ...z })),
+  turns: stairTurns(s.footprint).map((t) => ({
+    turn: t.turn,
+    kind: t.kind,
+    zones: t.zones.map((z) => z + 1),
+  })),
   division: s.division,
   stepOverrides: s.steps,
 });
@@ -88,7 +94,8 @@ export const stairGet = defineQuery<{ stairId: string; detail?: 'overview' | 'st
   label: 'Schodiště – záměr a kostra',
   description:
     'Jedno schodiště stairId: záměr = stopa zones (pořadí zone od 1; rameno left / right a špendlík risers, ' +
-    'podesta outline a špendlík level), pravidla dělení division, výjimky stupňů stepOverrides, footprintFrom ' +
+    'podesta outline a špendlík level), lomy turns (turn od 1, kind landing / winders, zones – přepíná ' +
+    'stair.setFootprint {turn, as}), pravidla dělení division, výjimky stupňů stepOverrides, footprintFrom ' +
     '(line = stopa z čáry, zones = zadaná po zónách); kostra = H, risers n, riser h, perFlight = počty výšek ' +
     'po ramenech (součet = n), flights (rameno: risers, treads = stupnic, riser h, going b na výstupní čáře, ' +
     'step 2h + b, čísla první a poslední výšky, úrovně, šířka, délka zóny, walkline), landings (level nad ' +

@@ -4,6 +4,7 @@
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { resizeFlight } from '../../stair/footprint-edit.ts';
+import { setTurnKind, type TurnKind } from '../../stair/footprint-turn.ts';
 import type { StairZone } from '../../stair/footprint.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -19,6 +20,8 @@ interface Params {
   outline?: Vec2[] | 'auto';
   length?: number;
   keep?: 'start' | 'end';
+  turn?: number;
+  as?: TurnKind;
 }
 
 const pts = { type: 'array', items: S.point, minItems: 2 } as const;
@@ -46,8 +49,10 @@ export const stairSetFootprint = defineCommand<Params>({
     '(pořadí od 1): rameni left + right (okraje), nebo length (délka přímého ramene v mm; keep = který ' +
     'konec zůstane na místě: start – výchozí – nebo end), podestě outline (body, nebo "auto"). Stopa je ' +
     'pevná: ostatní zóny se nepohnou, stupně se v zónách přepočítají (b = délka zóny / počet stupnic) a co ' +
-    'nevyjde, vrátí stair.check s opravami. Příklady: {stairId, zone: 1, length: 2200} · {stairId, zone: 2, ' +
-    'outline: "auto"} · {stairId, zones: [{kind: "flight", left: [...], right: [...]}, ...]}.',
+    'nevyjde, vrátí stair.check s opravami. Nebo lom turn (pořadí od 1, stair.get › turns) přepne as = ' +
+    '"landing" (podesta) / "winders" (zabíhavé stupně – ramena a podesta se sloučí v jednu zónu). Příklady: ' +
+    '{stairId, zone: 1, length: 2200} · {stairId, zone: 2, outline: "auto"} · {stairId, turn: 1, as: ' +
+    '"winders"} · {stairId, zones: [{kind: "flight", left: [...], right: [...]}, ...]}.',
   group: GROUP,
   params: S.object(
     {
@@ -62,6 +67,8 @@ export const stairSetFootprint = defineCommand<Params>({
       },
       length: S.number('délka přímého ramene (mm)', { exclusiveMinimum: 0 }),
       keep: S.enumOf(['start', 'end'], 'konec ramene, který zůstane na místě (výchozí start)'),
+      turn: { type: 'integer', minimum: 1, description: 'pořadí lomu od 1 (stair.get › turns)' },
+      as: S.enumOf(['landing', 'winders'], 'lom jako podesta / zabíhavé stupně'),
     },
     ['stairId'],
   ),
@@ -69,7 +76,12 @@ export const stairSetFootprint = defineCommand<Params>({
     const old = stairOf(model, p.stairId);
     let zones: StairZone[];
     if (p.zones) zones = p.zones;
-    else {
+    else if (p.turn !== undefined) {
+      if (!p.as) fail('invalid-params', 'U lomu zadejte as: "landing" nebo "winders"');
+      const r = setTurnKind(old.footprint, p.turn, p.as);
+      if (typeof r === 'string') fail('invalid', r);
+      zones = r;
+    } else {
       const i = (p.zone ?? 0) - 1;
       const z = old.footprint[i] ?? fail('invalid-params', `Zóna ${p.zone} neexistuje (stair.get › zones)`);
       zones = old.footprint.map((x, k) => (k === i ? editZone(z, p) : x));
