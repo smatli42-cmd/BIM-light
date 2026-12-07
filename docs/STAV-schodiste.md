@@ -5,6 +5,27 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K1b nástroj, úchopy, značka, díly podle kostry (2026-12-07) – scény `?ukazka=schodiste-kresleni`, `schodiste-uchopy`, `schodiste-u-znacka`, `schodiste-zabradli-okraje`
+
+- **Nástroj** (metoda *Výstupní čárou*): klik = konec ramene, podesta se doplní sama podle směru dalšího kliku
+  (rovně / do L / do U), stopa se ukládá po zónách (`stair/footprint-draw.ts`, `interaction/tools/stair-draw.ts`);
+  mezerník přepíná polohu čáry (levý okraj / osa / pravý okraj), konec ramene se chytá na celé stupně, líc stěny
+  a hranu otvoru ve stropě (`draw-stops.ts`, E2); šedě zbývající stupně a tracker „Stupně 9 / 18 · b · h · 2h + b ·
+  Délka“ (E1); Backspace ubere rameno, Enter vytvoří dřív. Předvolba tvaru se také uloží po zónách.
+- **Úchopy hranic** hotového schodiště (`footprint-grips.ts`, `landing-edit.ts`): začátek, konec a okraje ramene,
+  body obrysu podesty; vše jedním `stair.setFootprint` (jeden krok Zpět); b přizpůsobit → stupně se natáhnou,
+  b pevné → přibude vodorovný kus (E3). Nekonvexní podesta (zub) se ve 3D a řezu rozloží na konvexní desky.
+- **Půdorysná značka podle ČSN 01 3420 z kostry** (`plan-marks.ts`, `plan-labels.ts`, `symbol.ts`): výstupní čára
+  po ramenech s kroužkem a šipkou, popis „9 × 166,7 × 296“ u každého ramene nad výstupní čarou (výstupní stupeň jiné
+  délky „+ h × b“), čísla prvního a posledního stupně ramene, zlom jednou čarou se zalomením, u `flush` se zadní hrana
+  výstupního stupně nekreslí a šipka končí na jeho přední hraně, v podlaží nad bez popisu. Nastavení je ve **stylu
+  pohledu** (`style.setStairSymbol`, dotaz `style.stairSymbol`, sekce *Značka v půdorysu* v info boxu).
+- **Díly podle kostry** (nálezy K1a-1, K1a-2): zábradlí na stopě po zónách po okrajích ramen a obrysu podesty
+  (`railing/stair-side-edges.ts`); nášlapy, podstupnice, schodnice pod stupni, sloupky zábradlí a čáry schodnic
+  berou výšku a polohu stupně z kostry (`stair/run-steps.ts`) a šířku ramene, ne schodiště.
+- Testy: `footprint-draw`, `footprint-grips`, `symbol-draw`, `railing/stair-side-edges`, scénář
+  `ai/scenario-stair-k1b.test.ts`, e2e `schodiste-nastroj`, `schodiste-uchopy`, `schodiste-znacka`.
+
 ### K1a stopa → kostra (2026-12-06) – nové pojetí podle `navrh-schodiste-ai-2-rozhodnuti.md`; scény `?ukazka=schodiste-z1`, `schodiste-spendlik`, `schodiste-stavajici`
 
 - **Data (migrace 74 → 75):** schodiště nese `footprint` (stopa = zóny od nástupu k výstupu: rameno `left` / `right`,
@@ -366,14 +387,34 @@ Další rozhodnutí S1:
     `flush` v kresbě a výstupní čára podle E8 patří do K1b.
 81. Info box: táž oprava se nabízí jen u prvního nálezu; schodiště se stopou po zónách nenabízí úchopy bodů čáry
     (tažení by stopu vytvořilo znovu z čáry).
+82. (K1b) **Nástroj:** klik = konec ramene (hrana přesně v kliku, C4); druh podesty podle směru dalšího kliku – odklon
+    pod 45° rovně, do 135° do L, víc do U (Revit *Run* + Archicad *zalomení*). Hloubka podesty = šířka ramene, zrcadlo
+    U = pole *Zrcadlo (U)*; zalomení „kosé stupně“ v rohu L sloučí obě ramena do jedné zabíhavé zóny, u U je podesta.
+    Mezerník = poloha čáry (jako u stěn), přichycení konce ramene 12 px, otvory ve stropě téhož a horního podlaží.
+83. Předvolba tvaru se uloží po zónách (`footprintFrom: 'zones'`), podesty mezi rameny sloučené v jednu (konvexní
+    obal); počty výšek ramen se nepřipíchnou (dělení je dál volné).
+84. **Úchopy:** konec ramene posune jeho hranu; sousední podesta (jen sousední zóna) hranu sleduje – u L a rovného
+    zůstane obdélníkem, u U, kde zadní hranu sdílejí obě ramena, dostane zub (druhé rameno stojí, základ 25). Bok
+    ramene posune body podesty v jeho přímce. Schodiště z čáry má dál úchopy bodů čáry.
+85. **Značka patří stylu pohledu** (U4, E10), výchozí podle ČSN: zlom se zalomením, výstupní čára po ramenech, popis
+    po ramenech, čísla krajních stupňů. Typ může zlom určit sám (*Čára řezu* jiná než „podle stylu“ – dřív
+    „výchozí (dvojitá)“). Popis a čísla od střední podrobnosti, v hrubé jen čáry a výstupní čára.
+86. Výstupní čára nad řezem zůstává čerchovaná se dvěma tečkami (`LINE_USE.above`, pravidlo projektu 2026-12-06),
+    i když norma uvádí „plná i nad řezem“ – k rozhodnutí uživatele (Otevřené).
+87. Popis ramene „n × h × b“ (h na 0,1 mm, b na mm, desetinná čárka); výstupní stupeň (`flush`) se stejnou délkou jako
+    ostatní se nepíše zvlášť, s jinou délkou „(n − 1) × h × b + h × b′“. Číslo stupně = číslo výšky od nástupu.
+88. Zábradlí po okrajích kostry jen u stopy po zónách bez zabíhavé zóny; schodiště z čáry a zabíhavé zóny drží dnešní
+    trasu z osy (výsledek u nich stejný; zabíhavé v K1c). Ve vnitřním rohu bez místa na zalomení svislý skok
+    o výšku stupně (jako dosud).
 
 ## Otevřené
 
-- **Pro K1b (nové pojetí):** nástroj ukládající stopu s náhledem zbývajících stupňů (E1); úchopy okrajů zón
-  a obrysu podesty (bod 4 uživatele – dnes jen příkazem `stair.setFootprint`); půdorysná značka podle ČSN z kostry
-  (U2 n × h × b po ramenech, E7–E12, `flush`); zábradlí a schodnice podle okrajů kostry (dnes z osy a šířky ramene);
-  obecné okraje zabíhavé zóny (dnes jen okraje se stejným počtem lomů přes `winders.ts`) a `walkline` v ní;
-  skládané konstrukce s nestejnými stupni v rameni (zubová schodnice počítá s průměrným b a h); `flush` ověřit
+- **Pro K1c (nové pojetí):** obecné okraje zabíhavé zóny (dnes jen okraje se stejným počtem lomů přes `winders.ts`)
+  a `walkline` v ní; zábradlí a boční schodnice zabíhavé zóny po okrajích kostry (fronta K1a-1, K1a-2 zbytek);
+  úchop začátku druhého ramene U (posun přes podestu); půlkroužek výstupní čáry, když se hrana podesty kryje
+  s nástupní hranou pod ní; čísla stupňů průběžně od nejnižšího podlaží a souběh dvou schodišť nad sebou (plná čára
+  vyhrává); výstupní čára „plná i nad řezem“ (norma) × pravidlo projektu „nad řezem `LINE_USE.above`“ – k rozhodnutí
+  uživatele; ruční posun značky zlomu a popisu (E11), rovina řezu 2/3 výšky (E12); popis v řezu; `flush` ověřit
   v řezu a 3D; výjimka obrysu stupně (K3); nálezy v odpovědi příkazu (K0).
 - Ověřit hodnoty sad pravidel v textu ČSN 73 4130 a ČSN 74 3305 (uživatel).
 - Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).

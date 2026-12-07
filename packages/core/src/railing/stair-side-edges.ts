@@ -79,8 +79,8 @@ export function edgeSidePath(g: StairGeometry, side: RailingSide, inset: number)
   g.layout.runs.forEach((run, i) => {
     const prev = g.layout.runs[i - 1];
     const first = run.edges[0]?.[s];
-    if (prev && first) {
-      const a = prev.edges[prev.edges.length - 1]?.[s] as Vec2;
+    const a = prev?.edges[prev.edges.length - 1]?.[s];
+    if (prev && first && a) {
       const land = g.layout.landings.find((l) =>
         [a, first].every((p) =>
           l.outline.some((q, k) => onSeg(p, q, l.outline[(k + 1) % l.outline.length] as Vec2)),
