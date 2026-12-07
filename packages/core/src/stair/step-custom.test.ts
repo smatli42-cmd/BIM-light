@@ -145,7 +145,9 @@ describe(`${N}: obrys stupně`, () => {
     s.ai.call('stair.setStep', { stairId: s.id, step: 3, outline: rect });
     const st = s.step(3);
     const solids = stairAllSolids(s.ai.model(), must(s.ai.model().stairs[s.id]));
-    const wedge = solids.filter((x) => x.key === 'run:1:tread:3').flatMap((b) => b.faces.flat().map((p) => p.z));
+    const wedge = solids
+      .filter((x) => x.key === 'run:1:tread:3')
+      .flatMap((b) => b.faces.flat().map((p) => p.z));
     expect(wedge.length).toBeGreaterThan(0);
     expect(Math.max(...wedge)).toBeLessThanOrEqual(st.z - st.rise + 0.5);
     const block = solids.filter((x) => x.key.startsWith('run:1:step:3')).flatMap((b) => b.faces.flat());
