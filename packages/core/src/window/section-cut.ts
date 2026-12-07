@@ -104,7 +104,8 @@ function cutByPart(p: FillPlace, f: SectionFrame, part: SectionPart): FillSectio
   const slices: FillSlice[] = [];
   const far: Vec2[][] = [];
   const z0 = p.bottom;
-  for (const pr of fillPrisms(p)) {
+  const prisms = fillPrisms(p);
+  for (const pr of prisms) {
     const x = crossX(p, f, part, (pr.v0 + pr.v1) / 2) ?? xm;
     const [ua, ub] = [uAt(pr.v0), uAt(pr.v1)];
     const rings = pr.inner ? [pr.outer, pr.inner] : [pr.outer];
@@ -123,7 +124,7 @@ function cutByPart(p: FillPlace, f: SectionFrame, part: SectionPart): FillSectio
         drip.push({ x: Math.abs(a - front) < Math.abs(b - front) ? a : b, y: z0 + s.z0 });
     }
   }
-  const frameZ = zIntervals([fillPrisms(p)[0]?.outer ?? []], xm).flat();
+  const frameZ = zIntervals([prisms[0]?.outer ?? []], xm).flat();
   const [zb, zt] = frameZ.length ? [Math.min(...frameZ), Math.max(...frameZ)] : [0, p.height];
   const [ua, ub] = [uAt(d0), uAt(d1)];
   return {

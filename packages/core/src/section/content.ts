@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { slabCut, wallCut, type CutPiece } from './cut.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { fillSectionCut } from '../window/section-cut.ts';
+import { each, SkipLog } from '../draw-guard/skip-log.ts';
 import { ringsOf } from './pieces.ts';
 import { slabProjection, wallProjection, type Projected } from './projection.ts';
 import type { Section } from './types.ts';
@@ -92,16 +93,25 @@ export interface FillRow {
   readonly parts: readonly string[];
 }
 
+/** Vadné okno se přeskočí (základ 35) – stejně jako v kresbě řezu (fill-cut.ts). */
 function fillRows(m: Model, wallIds: ReadonlySet<Id>, f: SectionFrame): FillRow[] {
-  return Object.values(m.openings).flatMap((o): FillRow[] => {
-    const t = o.fill && wallIds.has(o.hostId) ? m.windowTypes[o.fill.typeId] : undefined;
-    const c = t ? fillSectionCut(m, o, f) : null;
-    if (!t || !c) return [];
-    const b = bounds([c.symbol.box]);
-    return [
-      { elementId: o.id, mark: t.mark, kind: t.kind, ...b, parts: [...new Set(c.slices.map((x) => x.role))] },
-    ];
-  });
+  return Object.values(m.openings).flatMap(
+    each(new SkipLog(), 'opening', (o): FillRow[] => {
+      const t = o.fill && wallIds.has(o.hostId) ? m.windowTypes[o.fill.typeId] : undefined;
+      const c = t ? fillSectionCut(m, o, f) : null;
+      if (!t || !c) return [];
+      const b = bounds([c.symbol.box]);
+      return [
+        {
+          elementId: o.id,
+          mark: t.mark,
+          kind: t.kind,
+          ...b,
+          parts: [...new Set(c.slices.map((x) => x.role))],
+        },
+      ];
+    }),
+  );
 }
 
 function seenRow(category: string, p: Projected | null): SeenRow[] {
