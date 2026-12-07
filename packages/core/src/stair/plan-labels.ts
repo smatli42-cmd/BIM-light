@@ -8,13 +8,13 @@ import type { ResolvedEffect } from '../style/types.ts';
 import type { StairPlanContext } from './draw.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun, StairTread } from './layout.ts';
-import { exitStep, runWalk } from './plan-lines.ts';
+import { exitStep } from './plan-lines.ts';
+import { labelPlace, readable } from './plan-mark.ts';
 import { polygonCentroid } from './polyline.ts';
 
 type Src = (role: string) => { elementId: string; role: string };
 
-/** Čitelný úhel textu (zdola nebo zprava). */
-export const readable = (a: number) => (a > Math.PI / 2 + 1e-6 || a <= -Math.PI / 2 + 1e-6 ? a + Math.PI : a);
+export { readable } from './plan-mark.ts';
 
 const mm = (x: number) => (Math.round(x * 10) / 10).toString().replace('.', ',');
 
@@ -31,17 +31,20 @@ export function runLabel(r: StairRun): string {
   return `${flightLabel(r.risers - 1, r.rise, others)} + ${mm(r.rise)} × ${Math.round(exit)}`;
 }
 
-/** Text nad výstupní čarou ramene uprostřed první přímé části. */
-function labelAt(r: StairRun, text: string, ctx: StairPlanContext, color: string, src: Src): Primitive {
-  const w = runWalk(r);
-  const [p, q] = [w[0] ?? r.start, w[1] ?? add(r.start, r.dir)];
-  const d = norm(sub(q, p));
-  const angle = readable(angleOf(d));
-  const up = { x: -Math.sin(angle), y: Math.cos(angle) };
+/** Text nad výstupní čarou ramene uprostřed první přímé části; ruční úprava `key` posune a otočí (E11). */
+function labelAt(
+  r: StairRun,
+  key: number,
+  text: string,
+  ctx: StairPlanContext,
+  color: string,
+  src: Src,
+): Primitive {
   const h = ctx.sizes.labelText;
+  const { at, angle } = labelPlace(r, h * ctx.scale, ctx.mark?.labels?.[String(key)]);
   return {
     kind: 'text',
-    at: add(mul(add(p, q), 0.5), mul(up, h * ctx.scale)),
+    at,
     text,
     heightMm: h,
     angle,
@@ -64,8 +67,10 @@ export function planLabels(
   if (ctx.cutZ !== null && label !== 'none' && runs[0]) {
     if (label === 'whole') {
       const text = flightLabel(g.steps.risers, g.steps.riser, g.steps.tread);
-      out.push(labelAt(runs[0], text, ctx, eff.lineColor, src));
-    } else for (const r of runs) if (r.risers > 0) out.push(labelAt(r, runLabel(r), ctx, eff.lineColor, src));
+      out.push(labelAt(runs[0], 0, text, ctx, eff.lineColor, src));
+    } else
+      for (const r of runs)
+        if (r.risers > 0) out.push(labelAt(r, r.index, runLabel(r), ctx, eff.lineColor, src));
   }
   if (numbers === 'none') return out;
   const ends = new Set(runs.flatMap((r) => endNumbers(g.layout.treads, r.index)));

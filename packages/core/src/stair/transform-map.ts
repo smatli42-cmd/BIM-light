@@ -3,6 +3,7 @@
 // (transform/movers-stair.ts) i opravy kontroly kolizí (posun stopy, clash-fixes.ts).
 import type { Vec2 } from '../geometry/index.ts';
 import { mapZones } from './footprint.ts';
+import { flipPlanMark } from './plan-mark.ts';
 import type { Stair } from './types.ts';
 
 /** Body schodiště i jeho sloupků přenesené zobrazením f; `flip` = zrcadlení (prohodí levou a pravou stranu). */
@@ -24,6 +25,8 @@ export const mapStair = (s: Stair, f: (p: Vec2) => Vec2, flip = false): Stair =>
     ]),
   ),
   supports: s.supports.map((x) => ({ ...x, point: f(x.point) })),
+  // Úprava značky je v osách ramene – jde se schodištěm; zrcadlení převrátí stranu a úhly (E11).
+  ...(s.planMark && flip && { planMark: flipPlanMark(s.planMark) }),
 });
 
 /** Schodiště posunuté v půdorysu o v (mm). */

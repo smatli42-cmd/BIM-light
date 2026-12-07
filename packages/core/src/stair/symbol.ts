@@ -18,6 +18,8 @@ export interface StairSymbol {
   readonly numbering: 'building' | 'stair';
   /** Popis ramen n × h × b v řezu podél sklonu (ČSN 01 3420, K5). */
   readonly sectionLabel: boolean;
+  /** Podlaží nad: celé schodiště (výchozí, E10), nebo jen část nad zlomem podlaží nástupu (E12). */
+  readonly upper: 'whole' | 'fromBreak';
 }
 
 export const DEFAULT_STAIR_SYMBOL: StairSymbol = {
@@ -27,6 +29,7 @@ export const DEFAULT_STAIR_SYMBOL: StairSymbol = {
   numbers: 'ends',
   numbering: 'building',
   sectionLabel: true,
+  upper: 'whole',
 };
 
 /** Značka schodiště ve stylu (chybějící položky = výchozí podle ČSN). */
@@ -70,6 +73,13 @@ export const STAIR_SYMBOL_FIELDS: Record<keyof StairSymbol, JsonSchema> = {
     type: 'boolean',
     description: 'popis ramen n × h × b v řezu podél sklonu (výchozí ano, ČSN 01 3420)',
   },
+  upper: {
+    type: 'string',
+    enum: ['whole', 'fromBreak'],
+    description:
+      'podlaží nad: whole = celé schodiště plně (výchozí), fromBreak = jen část nad zlomem podlaží nástupu ' +
+      '(se zlomem, část pod zlomem se nekreslí – Archicad „od zlomu výš“)',
+  },
 };
 
 export const STAIR_SYMBOL_NAMES = {
@@ -82,4 +92,5 @@ export const STAIR_SYMBOL_NAMES = {
   label: { flights: 'po ramenech n × h × b (ČSN)', whole: 'jeden za schodiště', none: 'bez popisu' },
   numbers: { ends: 'první a poslední v rameni (ČSN)', all: 'všechny', none: 'bez čísel' },
   numbering: { building: 'průběžně od nejnižšího podlaží (ČSN)', stair: 'každé schodiště od 1' },
+  upper: { whole: 'celé schodiště', fromBreak: 'jen od zlomu výš' },
 } as const;

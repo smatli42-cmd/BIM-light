@@ -64,7 +64,13 @@ export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawL
         const eff = resolveGraphics(model.display, view, stairFacts(model, s)).effect;
         const numbered = symbol.numbers !== 'none' && symbol.numbering === 'building' && detail !== 'coarse';
         const numberOffset = numbered ? stairNumberOffset(model, s, g) : 0;
-        const ctx = { cutZ, scale: view.scale, detail, sizes, symbol, numberOffset };
+        const base = model.storeys[s.storeyId];
+        const upperCutZ = cutZ === null && base ? base.elevation + view.cutPlane : undefined;
+        const ctx = {
+          ...{ cutZ, scale: view.scale, detail, sizes, symbol, numberOffset },
+          ...(s.planMark && { mark: s.planMark }),
+          ...(upperCutZ !== undefined && { upperCutZ }),
+        };
         return [
           ...drawStairPlan(s, g, ctx, eff),
           ...drawStairSupports(model, s, g, { cutZ, detail, look: look ?? NO_LOOK }, eff),

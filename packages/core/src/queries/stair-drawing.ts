@@ -7,6 +7,7 @@ import { isOutlineRef } from '../dimension/types.ts';
 import { dist } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { stairDimEdges } from '../stair/dim-edges.ts';
+import { stairMarkHandles } from '../stair/plan-mark-handles.ts';
 import { defineQuery } from './types.ts';
 
 const ROLE_NAMES = {
@@ -19,7 +20,7 @@ const ROLE_NAMES = {
 
 const round = (v: number) => Math.round(v * 10) / 10;
 
-export const stairDrawing = defineQuery<{ stairId: string }, unknown>({
+export const stairDrawing = defineQuery<{ stairId: string; viewId?: string }, unknown>({
   name: 'stair.drawing',
   label: 'Výkres schodiště – hrany a anotace',
   description:
@@ -27,9 +28,11 @@ export const stairDrawing = defineQuery<{ stairId: string }, unknown>({
     'ownerId: stairId, edge }, zone, role nástupní / výstupní / levý / pravý okraj ramene / hrana podesty, ' +
     'start, end, length) a co už na výkrese je: dimensions (kóty na hrany schodiště: id, locked), levels ' +
     '(výškové kóty podest v půdorysu i v řezu: id, kde, zone, rough) a sections (řezy, ve kterých jsou ' +
-    'výškové kóty schodiště). Kóty vloží stair.dimension, řez stair.section.',
+    'výškové kóty schodiště), planMark = ruční úprava zlomu a popisu (stair.setPlanMark) nebo null; s viewId ' +
+    'i handles = kde v pohledu leží popisy ramen (run, at) a čára zlomu (a, b, step). Kóty vloží ' +
+    'stair.dimension, řez stair.section.',
   group: 'Schodiště',
-  params: S.object({ stairId: S.id }, ['stairId']),
+  params: S.object({ stairId: S.id, viewId: S.id }, ['stairId']),
   run(m: Model, p) {
     const s = m.stairs[p.stairId] ?? fail('not-found', `Schodiště ${p.stairId} neexistuje (stair.list)`);
     const edges = stairDimEdges(m, s).map((e) => ({
@@ -62,6 +65,8 @@ export const stairDrawing = defineQuery<{ stairId: string }, unknown>({
           .map((d) => d.sectionId),
       ),
     ].map((id) => ({ id, name: m.sections[id]?.name ?? id }));
-    return { edges, dimensions, levels, sections };
+    const view = p.viewId ? (m.views[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`)) : null;
+    const handles = view ? stairMarkHandles(m, s, view) : undefined;
+    return { edges, dimensions, levels, sections, planMark: s.planMark ?? null, ...(view && { handles }) };
   },
 });

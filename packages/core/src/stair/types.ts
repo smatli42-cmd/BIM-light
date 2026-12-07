@@ -10,6 +10,7 @@ import type { HeightBinding } from '../model/height.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 import type { StairDivision, StairFootprintFrom, StairStepOverride, StairZone } from './footprint.ts';
 import type { StairAssembly } from './parts/types.ts';
+import type { StairPlanMark } from './plan-mark.ts';
 import type { WinderMethod } from './winders.ts';
 
 /** Kde leží zadaná čára v šířce ramene (Ardit „Výstupní čára“ vlevo / osa / vpravo, Revit Location Line). */
@@ -205,4 +206,6 @@ export interface Stair {
   readonly startFooting: StairFooting | null;
   /** Stěna, do které jsou vetknuté stupně konzolového schodiště (uložená vazba, základ 24); null = žádná. */
   readonly wallId: Id | null;
+  /** Ruční úprava značky v půdorysu – zlom na stupni, popis posunutý (E11, K5b); chybí = výchozí. */
+  readonly planMark?: StairPlanMark;
 }

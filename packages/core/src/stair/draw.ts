@@ -1,7 +1,9 @@
 // Kresba schodiště v půdorysu (ČSN 01 3420, katalog-schodiste 22–25, navrh-schodiste-2 část 5.1, 5.2).
 // Podlaží nástupu: část pod rovinou řezu plně, nad ní čarou „nad řezem“ (aboveStroke, LINE_USE.above), zlom,
 // výstupní čára s kroužkem a šipkou, popis n × h × b a čísla stupňů podle značky ve stylu pohledu (StairSymbol).
-// Podlaží nad: celé schodiště plně (je pod podlahou), bez popisu (E10). Podrobnost: hrubá = čáry a značky
+// Podlaží nad: celé schodiště plně (je pod podlahou), bez popisu (E10); volba stylu „jen od zlomu výš“ (E12)
+// kreslí jen část nad zlomem podlaží nástupu, plně, se zlomem. Ruční úprava zlomu a popisu (E11) v planMark
+// schodiště (stair/plan-mark.ts). Podrobnost: hrubá = čáry a značky
 // výstupní čáry; střední a jemná + popis a čísla. Pero, barva a typ čáry z funkce grafiky (základ 11).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { LINE_USE, aboveStroke } from '../line-type/uses.ts';
@@ -11,6 +13,7 @@ import { planLabels } from './plan-labels.ts';
 import { breakLine, planLines, runWalk, type Part } from './plan-lines.ts';
 import { breakMarks, coveredStarts, walkMarks } from './plan-marks.ts';
 import { structureLines } from './plan-structure.ts';
+import { markCutZ, type StairPlanMark } from './plan-mark.ts';
 import { DEFAULT_STAIR_SYMBOL, type StairSymbol } from './symbol.ts';
 import type { Stair } from './types.ts';
 
@@ -24,6 +27,26 @@ export interface StairPlanContext {
   readonly symbol: StairSymbol;
   /** Výšek schodišť pod tímto (průběžné číslování přes podlaží, stairNumberOffset); chybí = 0. */
   readonly numberOffset?: number;
+  /** Ruční úprava zlomu a popisu (E11). */
+  readonly mark?: StairPlanMark;
+  /** Podlaží nad: rovina řezu podlaží nástupu (pro volbu stylu „jen od zlomu výš“, E12). */
+  readonly upperCutZ?: number;
+}
+
+/** Zlom schodiště v kontextu kresby (podlaží nástupu, nebo nad s volbou „jen od zlomu výš“), nebo null. */
+export function planBreak(
+  s: Stair,
+  g: StairGeometry,
+  ctx: Omit<StairPlanContext, 'symbol'> & { symbol: StairSymbol },
+) {
+  const plan = g.type.plan;
+  const upper = ctx.cutZ === null && ctx.symbol.upper === 'fromBreak' && ctx.upperCutZ !== undefined;
+  if ((ctx.cutZ === null && !upper) || plan.show === 'all') return { br: null, upper, cutZ: ctx.cutZ };
+  const marked = ctx.mark?.breakStep !== undefined ? markCutZ(g, ctx.mark.breakStep) : null;
+  const viewZ = ctx.cutZ ?? (ctx.upperCutZ as number);
+  const cutZ = marked ?? (plan.cutAbove !== null ? g.bottom + plan.cutAbove : viewZ);
+  const br = breakLine(g, cutZ, s.width, ctx.mark?.breakAngle ?? plan.cutAngle);
+  return { br, upper: upper && !!br, cutZ };
 }
 
 /** Primitiva schodiště v půdorysu. */
@@ -39,12 +62,14 @@ export function drawStairPlan(
   const k = ctx.scale;
   const solid: Stroke = { pen: eff.projectionPen, color: eff.lineColor, lineType: eff.lineType };
   const dashed: Stroke = aboveStroke({ color: eff.lineColor });
-  const stroke = (p: Part) => (p === 'below' ? solid : dashed);
-  const whole = ctx.cutZ === null || plan.show === 'all';
-  const cutZ = ctx.cutZ === null ? null : plan.cutAbove !== null ? g.bottom + plan.cutAbove : ctx.cutZ;
-  const br = whole || cutZ === null ? null : breakLine(g, cutZ, s.width, plan.cutAngle);
+  const { br, upper, cutZ } = planBreak(s, g, ctx);
+  // Podlaží nad „jen od zlomu výš“: část nad zlomem plně (je pod podlahou), část pod zlomem se nekreslí.
+  const stroke = (p: Part) => (p === 'below' || upper ? solid : dashed);
   const shown = (part: Part) =>
-    !br || plan.show === 'both' || (plan.show === 'below' ? part === 'below' : part === 'above');
+    !br ||
+    (upper
+      ? part === 'above'
+      : plan.show === 'both' || (plan.show === 'below' ? part === 'below' : part === 'above'));
   const src = (role: string) => ({ elementId: s.id, role });
   const out: Primitive[] = [];
   const lines = planLines(g, br, ctx.symbol.walkOverLanding).filter(
@@ -55,7 +80,8 @@ export function drawStairPlan(
   for (const l of structureLines(g, br ? cutZ : null)) {
     if (!shown(l.part)) continue;
     if (l.levels ? !l.levels.includes(ctx.detail) : l.hidden && ctx.detail === 'coarse') continue;
-    const st = l.part === 'above' ? dashed : l.hidden ? { ...solid, lineType: LINE_USE.hidden } : solid;
+    const st =
+      l.part === 'above' && !upper ? dashed : l.hidden ? { ...solid, lineType: LINE_USE.hidden } : solid;
     out.push({ kind: 'line', points: l.points, closed: false, stroke: st, source: src(l.role) });
   }
   if (br) {
