@@ -45,7 +45,13 @@ export function houseSections(c: SampleContext, W: number, H: number) {
   const points = [vec(-2500, 6500), vec(5000, 6500), vec(5000, 8000), vec(W + 2500, 8000)];
   c.run('section.create', { points, direction: 'right', presetId: preset, styleId: projectStyle(c) });
   // Pohledy 1–4 (Jižní, Východní…) vznikly samy s první stěnou a jdou za obálkou domu.
-  // Výškové kóty v půdorysu 1.NP: podlaha obývacího pokoje v rámečku, kóta terénu RT / UT u nároží stavby.
+  housePlanLevels(c, H);
+  // Kóty terénu v Řezu A z kót u nároží (UT nad čarou, RT pod ní), 2026-12-07.
+  if (a) c.run('levelDim.terrain', { sectionId: a });
+}
+
+/** Výškové kóty v půdorysu 1.NP: podlaha v rámečku, kóty terénu RT / UT u dvou nároží. */
+function housePlanLevels(c: SampleContext, H: number) {
   const plan = { storeyId: c.storeyId, viewId: c.viewId };
   c.run('planLevelDim.create', { ...plan, point: vec(1500, 3000) });
   c.run('planLevelDim.create', {
@@ -54,6 +60,14 @@ export function houseSections(c: SampleContext, W: number, H: number) {
     textAt: vec(-2000, -1200),
     marker: 'circle',
     rt: -200,
+    ut: -150,
+  });
+  c.run('planLevelDim.create', {
+    ...plan,
+    point: vec(-465, H + 465),
+    textAt: vec(-2000, H + 1200),
+    marker: 'circle',
+    rt: -300,
     ut: -150,
   });
   // Výškové kóty patří skupině stylu jako délkové (rozhodnutí uživatele 2026-11-28): Projekt má vlastní.
