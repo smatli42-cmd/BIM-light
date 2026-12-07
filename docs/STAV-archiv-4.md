@@ -23,13 +23,13 @@ Přesunuto z `docs/STAV.md` 2026-12-08 se souhlasem uživatele (STAV.md měl 42 
 - Složka `apps/sandbox` → `apps/web` (balíček `@bim-light/web`), adresa webu beze změny; nový prázdný projekt
   při startu se jmenuje „Nový projekt“ (dřív „Pískoviště“). Starší dokumenty mají starou cestu.
 
-### Schodiště S4a – zabíhavé stupně (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 62–67 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-zabihave`
+### Schodiště S4a – zabíhavé stupně (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 62–67 v `STAV-schodiste-rozhodnuti-s.md`), scéna `?ukazka=schodiste-zabihave`
 
 - Zabíhavé stupně v lomu (do L, do U, každý lom zvlášť podesta / zabíhavé), výstupní čára podle ČSN 73 4130,
   vyrovnání metodou úměrnosti / rozvinutí, kontrola nejužšího stupně; půdorys, 3D, řez, zábradlí, IFC; migrace
   73 → 74. Točité a vřetenové zbývají.
 
-### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-ocelove`
+### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61 v `STAV-schodiste-rozhodnuti-s.md`), scéna `?ukazka=schodiste-ocelove`
 
 - Sloupek (profil z ocelových typů trámů) a betonové patky jako díly schodiště – 3D, řez, půdorys, IFC, příkazy,
   úchop, info box; ocel v řezu vyčerněná; zábradlí z boku za lícem schodnice; fronta 24-1, 07-2.

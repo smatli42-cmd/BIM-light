@@ -82,8 +82,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 ### Oprava U1: nad rovinou řezu dvojčerchovaně (2026-12-06), scéna `?ukazka=cara-nad-rezem`
 ### Čára nad rovinou řezu čerchovaně – U1 (2026-12-06; typ čáry viz oprava výše)
 ### Přejmenování pískoviště (2026-12-04)
-### Schodiště S4a – zabíhavé stupně (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 62–67 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-zabihave`
-### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-ocelove`
+### Schodiště S4a – zabíhavé stupně (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 62–67 v `STAV-schodiste-rozhodnuti-s.md`), scéna `?ukazka=schodiste-zabihave`
+### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61 v `STAV-schodiste-rozhodnuti-s.md`), scéna `?ukazka=schodiste-ocelove`
 ### Kolo 8 oprav z revize – chyby v příkazech a geometrii (2026-12-04) – v `docs/STAV-chyby-prikazu.md` (Rozhodl Code 1–14), scény `?ukazka=rozdeleni-steny`, `?ukazka=zabradli-hrana-desky`
 ### Kolo 7 oprav z revize – schránka na jiném podlaží, kóty při sloučení stěn (2026-12-04) – v `docs/STAV-schranka-koty.md` (Rozhodl Code 1–15), scény `?ukazka=schranka-podlazi`, `?ukazka=slouceni-koty`
 ### Kolo 6 oprav z revize – odolnost kresby a testy ukázek (2026-12-04) – v `docs/STAV-odolnost-kresby.md` (Rozhodl Code 1–12), zkusit `?ukazka=vikyr-strecha` (pohled Východní)
@@ -93,14 +93,14 @@ Podrobnosti kroků od „Oprava U1“ výše a následujících jsou v `docs/STA
 
 ### Kola 2–4 oprav z revize (2026-12-03)
 ### Revize kódu a oprava 05-1 – pojistky ukládání během lekce (2026-12-02)
-### Schodiště – čtyři konstrukce, oprava přepínání typu (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 46–50 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-konstrukce`
-### Zábradlí – úchopy konců, profily, přesah, kotvení z boku (připomínky uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 41–45 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=zabradli-upravy`
-### Oprava zábradlí – sloupky na stupních, Editor typů › Zábradlí (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 38–40 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=zabradli`
-### Schodiště S3 – zábradlí (2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 28–37 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=zabradli`, zábradlí i v `dum`
-### Schodiště S2c – výběr, úchopy, přesun, schodiště v domě (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 24–27 v `STAV-schodiste-rozhodnuti.md`), `?ukazka=dum`
-### Schodiště S2b – nástroj Schodiště a info box (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 21–23 v `STAV-schodiste-rozhodnuti.md`)
-### Schodiště S2a – kresba v půdorysu, otvor ve stropě, řez (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 18–20 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-pudorys`, `?ukazka=schodiste-otvor`
-### Schodiště S1 – jádro a výpočet (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 1–17 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-rovne`, `?ukazka=schodiste-u`
+### Schodiště – čtyři konstrukce, oprava přepínání typu (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 46–50 v `STAV-schodiste-rozhodnuti-s.md`), scéna `?ukazka=schodiste-konstrukce`
+### Zábradlí – úchopy konců, profily, přesah, kotvení z boku (připomínky uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 41–45 v `STAV-schodiste-rozhodnuti-s.md`), scéna `?ukazka=zabradli-upravy`
+### Oprava zábradlí – sloupky na stupních, Editor typů › Zábradlí (připomínka uživatele 2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 38–40 v `STAV-schodiste-rozhodnuti-s.md`), scéna `?ukazka=zabradli`
+### Schodiště S3 – zábradlí (2026-12-02) – v `docs/STAV-schodiste.md` (Rozhodl Code 28–37 v `STAV-schodiste-rozhodnuti-s.md`), scéna `?ukazka=zabradli`, zábradlí i v `dum`
+### Schodiště S2c – výběr, úchopy, přesun, schodiště v domě (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 24–27 v `STAV-schodiste-rozhodnuti-s.md`), `?ukazka=dum`
+### Schodiště S2b – nástroj Schodiště a info box (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 21–23 v `STAV-schodiste-rozhodnuti-s.md`)
+### Schodiště S2a – kresba v půdorysu, otvor ve stropě, řez (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 18–20 v `STAV-schodiste-rozhodnuti-s.md`), scény `?ukazka=schodiste-pudorys`, `?ukazka=schodiste-otvor`
+### Schodiště S1 – jádro a výpočet (2026-12-01) – v `docs/STAV-schodiste.md` (Rozhodl Code 1–17 v `STAV-schodiste-rozhodnuti-s.md`), scény `?ukazka=schodiste-rovne`, `?ukazka=schodiste-u`
 ### Oprava: šrafa izolace v lichoběžníkové stěně (připomínka uživatele 2026-12-01) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 15–18), scéna `?ukazka=stena-lichobeznik`
 ### Stěna z obrysu (úkol uživatele 2026-12-01, vzor Archicad mnohoúhelníková stěna) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 10–14), scéna `?ukazka=stena-obrys`, záhon v `dum`
 ### Lichoběžníková stěna (úkol uživatele 2026-12-01, vzor Archicad) – v `docs/STAV-steny-tvar.md` (Rozhodl Code 1–9), scéna `?ukazka=stena-lichobeznik`, zídka u terasy v `dum`
@@ -308,8 +308,8 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
 
 ## Největší soubory (po K2, 2026-12-07)
 
-**Návrh rozdělení (K5, 2026-12-07, čeká na souhlas uživatele):** `docs/STAV-schodiste-rozhodnuti.md` má 40 KB –
-Rozhodl Code 1–67 (stará řada S1–S5) přesunout do `docs/STAV-schodiste-rozhodnuti-s.md`, zde nechat K1a dál.
+**Rozděleno 2026-12-08 se souhlasem uživatele:** `docs/STAV-schodiste-rozhodnuti.md` (40 KB) – Rozhodl Code 1–67
+(stará řada S1–S5) je v `docs/STAV-schodiste-rozhodnuti-s.md` (14 KB), zde K1a dál (27 KB).
 
 **Rozděleno 2026-12-08 se souhlasem uživatele:** `docs/STAV.md` (42 KB) – podrobné Hotovo kroků 2026-12-03 až
 2026-12-06 je v `docs/STAV-archiv-4.md` (zde nadpisy), STAV.md teď 38 KB; `docs/fronta-nalezu.md` (42 KB) – oblasti

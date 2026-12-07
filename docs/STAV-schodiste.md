@@ -328,7 +328,7 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Rozhodl Code (k potvrzení)
 
-V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokračuje).
+V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokračuje); 1–67 (stará řada S) v `STAV-schodiste-rozhodnuti-s.md`.
 
 ## Otevřené
 
