@@ -50,7 +50,7 @@ export const STAIR_PART_FIELDS: Readonly<Record<string, JsonSchema>> = {
     STAIR_BODY_BOTTOMS,
     'body – spodek: parallel = rovný (rovnoběžně se sklonem), stepped = zubatý (lomenice), horizontal = vodorovný (plné stupně)',
   ),
-  foot: { ...END, description: 'body / stringer – zakončení dole (u nástupu)' },
+  foot: { ...END, description: 'body / stringer / member – zakončení dole (u nástupu)' },
   head: { ...END, description: 'body / stringer – zakončení nahoře (u výstupu)' },
   position: S.enumOf(['side', 'under'], 'stringer – side = boční (stupně mezi nimi), under = pod stupni'),
   sides: S.enumOf(['both', 'left', 'right'], 'stringer side – strana (left / right ve směru výstupu)'),
@@ -67,6 +67,9 @@ export const STAIR_PART_FIELDS: Readonly<Record<string, JsonSchema>> = {
   }),
   shape: S.enumOf(['straight', 'sawtooth'], 'stringer under – rovná / zubová (pilová) horní hrana'),
   nosing: S.number('tread – přesah přes nižší stupeň (mm)', { minimum: 0, maximum: 100 }),
+  at: S.enumOf(['center'], 'member – poloha: center = ve středu oblouku ramene (vřeteno)'),
+  diameter: S.number('member – průměr trubky vřetena (mm)', { minimum: 20, maximum: 1000 }),
+  extend: S.number('member – přesah nad stupnici posledního stupně (mm)', { minimum: 0, maximum: 2000 }),
   sideOffset: S.number('tread – odsazení od okraje ramene (mm, záporné = přesah do stran)', {
     minimum: -300,
     maximum: 300,
@@ -92,6 +95,7 @@ export const PART_KIND_FIELDS: Readonly<Record<StairPartKind, readonly string[]>
   ],
   tread: [...COMMON, 'thickness', 'nosing', 'sideOffset'],
   riser: [...COMMON, 'thickness'],
+  member: [...COMMON, 'at', 'diameter', 'extend', 'foot'],
 };
 
 /** Záplata dílu: `part` = klíč, `kind` přidá nový díl, `delete` díl odebere, ostatní pole změní. */
@@ -100,7 +104,7 @@ export type PartPatch = { part: string; kind?: StairPartKind; delete?: boolean }
 export const PART_PATCH: JsonSchema = {
   ...S.object(
     {
-      part: { type: 'string', description: 'klíč dílu ve skladbě (body, tread, riser, stringer…)' },
+      part: { type: 'string', description: 'klíč dílu ve skladbě (body, tread, riser, stringer, member…)' },
       kind: S.enumOf(STAIR_PART_KINDS, 'přidat nový díl tohoto druhu (klíč part ještě není ve skladbě)'),
       delete: { type: 'boolean', description: 'odebrat díl ze skladby' },
       ...STAIR_PART_FIELDS,
@@ -119,7 +123,7 @@ const meets = (a: StairPart, b: StairPart) =>
 
 /** Těleso, stupnice a podstupnice: dva díly téhož druhu se nesmí krýt (rameno ani podesta) – klíče těles a IFC. */
 function checkOverlap(parts: readonly StairPart[], p: StairPart): void {
-  if (p.kind === 'stringer') return;
+  if (p.kind === 'stringer' || p.kind === 'member') return;
   const other = parts.find((q) => q.id !== p.id && q.kind === p.kind && meets(p, q));
   if (other)
     fail(
@@ -175,6 +179,9 @@ export const STAIR_PART_LABELS: Readonly<Record<string, string>> = {
   shape: 'Horní hrana',
   nosing: 'Přesah vpřed',
   sideOffset: 'Odsazení od okraje (− přesah)',
+  at: 'Poloha',
+  diameter: 'Průměr',
+  extend: 'Přesah nahoře',
   foot: 'Zakončení dole',
   head: 'Zakončení nahoře',
   'end.shape': 'Tvar',

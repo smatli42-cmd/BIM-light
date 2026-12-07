@@ -6,13 +6,14 @@
 // žádné tělesové operace s okolními prvky (U5).
 import type { Id } from '../../ids/index.ts';
 
-export type StairPartKind = 'body' | 'stringer' | 'tread' | 'riser';
-export const STAIR_PART_KINDS: readonly StairPartKind[] = ['body', 'stringer', 'tread', 'riser'];
+export type StairPartKind = 'body' | 'stringer' | 'tread' | 'riser' | 'member';
+export const STAIR_PART_KINDS: readonly StairPartKind[] = ['body', 'stringer', 'tread', 'riser', 'member'];
 export const STAIR_PART_KIND_NAMES: Readonly<Record<StairPartKind, string>> = {
   body: 'Těleso pod stupni',
   stringer: 'Schodnice (pás)',
   tread: 'Stupnice / nášlap',
   riser: 'Podstupnice / čelo',
+  member: 'Prut (vřeteno)',
 };
 
 /**
@@ -98,7 +99,20 @@ export interface StairRiserPart extends PartBase {
   readonly thickness: number;
 }
 
-export type StairPart = StairBodyPart | StairStringerPart | StairTreadPart | StairRiserPart;
+/** Prut (K4b): zatím vřeteno – svislá trubka ve středu oblouku ramene, nese klínové stupně. */
+export interface StairMemberPart extends PartBase {
+  readonly kind: 'member';
+  /** Kde prut stojí: `center` = ve středu oblouku ramene (vřeteno). */
+  readonly at: 'center';
+  /** Průměr trubky (mm). */
+  readonly diameter: number;
+  /** Přesah nad stupnici posledního stupně ramene (mm). */
+  readonly extend: number;
+  /** Uložení dole (nosná úroveň pod podlahou). */
+  readonly foot: StairEnd;
+}
+
+export type StairPart = StairBodyPart | StairStringerPart | StairTreadPart | StairRiserPart | StairMemberPart;
 
 /** Skladba = pojmenovaný seznam dílů typu (`key` = původ v knihovně skladeb, null = vlastní). */
 export interface StairAssembly {
@@ -140,6 +154,8 @@ export function defaultPart(kind: StairPartKind, id: string): StairPart {
       head: END_DEFAULT,
     };
   if (kind === 'tread') return { ...b, kind, thickness: 40, nosing: 0, sideOffset: 0 };
+  if (kind === 'member')
+    return { ...b, kind, landings: false, at: 'center', diameter: 160, extend: 1000, foot: FOOT_DEFAULT };
   return { ...b, kind, thickness: 20 };
 }
 

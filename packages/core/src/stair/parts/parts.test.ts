@@ -34,12 +34,13 @@ const maxZ = (list: StairSolid[]) => Math.max(...zs(list));
 const mat = (f: F, key: string) => Object.values(f.model.materials).find((m) => m.source?.itemId === key)?.id;
 
 describe(`${C7}: knihovna skladeb`, () => {
-  it(`${C7}: čtyři skladby – ŽB deska, s obkladem, dvě bočnice, dva středové pásy`, () => {
+  it(`${C7}, navrh 2.7 (K4b): čtyři skladby – ŽB deska, s obkladem, dvě bočnice, dva středové pásy – a vřetenové`, () => {
     expect(STAIR_ASSEMBLY_LIBRARY.map((a) => a.key)).toEqual([
       'zb-deska',
       'zb-deska-obklad',
       'bocnice',
       'stredove-pasy',
+      'vretenove',
     ]);
   });
 

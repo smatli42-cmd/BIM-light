@@ -2,9 +2,11 @@
 // boční schodnice (stringers) jsou vidět – dvě čáry po vnitřním líci podél ramen; schodnice pod stupni
 // (carriage) jsou zakryté – skrytou čarou (střední a jemná podrobnost); monolit a konzolové nic navíc.
 // Úsek u stupně nad rovinou řezu je „nad“ (čárkovaně / skrytý podle volby Zobrazit), jako hrany stupňů.
-// Typ se skladbou (K2) kreslí čáry svých dílů (parts/plan.ts) i s podrobnostmi, ve kterých jsou.
+// Typ se skladbou (K2) kreslí čáry svých dílů (parts/plan.ts) i s podrobnostmi, ve kterých jsou; vřeteno
+// ramene po oblouku (K4b) jako obrys kruhu.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Detail } from '../style/types.ts';
+import { spindleOutline, spindlesOn } from './parts/member.ts';
 import { partPlanLines } from './parts/plan.ts';
 import { offsetPolyline } from '../railing/offset.ts';
 import type { StairGeometry } from './geometry.ts';
@@ -45,6 +47,12 @@ export function structureLines(g: StairGeometry, cutZ: number | null): Structure
     const { lats, hidden } = lateral(g, width);
     const role = hidden ? 'schodnice pod stupni' : 'boční schodnice';
     if (run.winders) {
+      // Vřeteno (K4b) stojí přes rovinu řezu – obrys kruhu plně (pod rovinou řezu viditelný).
+      const spindles = spindlesOn(g.type.assembly?.parts ?? [], run).map((p) => {
+        const ring = spindleOutline(run.arc?.center ?? run.start, p.diameter);
+        return { points: [...ring, ring[0] as Vec2], part: 'below' as const, hidden: false, role: 'vřeteno' };
+      });
+      if (spindles.length) return spindles;
       // Zabíhavé rameno: čáry po ose ramene posunuté o boční polohy, po stupních mezi hranami.
       const center = offsetPolyline(run.left, -width / 2);
       return lats.flatMap((lat) => {

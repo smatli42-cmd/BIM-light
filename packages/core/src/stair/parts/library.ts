@@ -6,6 +6,7 @@ import {
   defaultPart,
   type StairAssembly,
   type StairBodyPart,
+  type StairMemberPart,
   type StairPart,
   type StairRiserPart,
   type StairStringerPart,
@@ -45,7 +46,14 @@ const stringer = (p: Partial<StairStringerPart>, material: string): LibPart => (
   material,
 });
 
-/** Čtyři skladby (C7); první je ŽB deska. */
+const member = (p: Partial<StairMemberPart>): LibPart => ({
+  ...(defaultPart('member', 'spindle') as StairMemberPart),
+  name: 'Vřeteno',
+  ...p,
+  material: 'steel',
+});
+
+/** Skladby (C7: čtyři základní, K4b vřetenové); první je ŽB deska. */
 export const STAIR_ASSEMBLY_LIBRARY: readonly LibAssembly[] = [
   {
     key: 'zb-deska',
@@ -101,6 +109,14 @@ export const STAIR_ASSEMBLY_LIBRARY: readonly LibAssembly[] = [
       ),
       tread({}),
     ],
+  },
+  {
+    key: 'vretenove',
+    name: 'Vřetenové',
+    description:
+      'ocelové vřeteno Ø 160 ve středu oblouku (nad poslední stupeň o 1 000), dřevěné klínové stupnice 50 ' +
+      'bez podstupnic – stupně nese vřeteno (K4b)',
+    parts: [member({}), tread({ thickness: 50, landings: false })],
   },
 ];
 
