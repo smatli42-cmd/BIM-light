@@ -23,7 +23,7 @@ nespouštěj.
    (soubor:řádek v novém stavu) a umíš říct, co se stane. Domněnky bez dokladu nehlas. Číslo řádku ověř
    v dnešním souboru (Read nebo Grep) – pozice ve výpisu `git diff` není číslo řádku.
 4. Nehledej styl, formát, pojmenování, délku souborů ani lint – to hlídá `npm run check`. Nehlas věci, které
-   rozdíl nemění (staré nálezy jsou v `docs/fronta-nalezu.md`; když změna některý z nich zhoršuje, napiš jeho ID).
+   rozdíl nemění (staré nálezy jsou v `docs/fronta-nalezu.md` a `fronta-nalezu-2.md`; když změna některý z nich zhoršuje, napiš jeho ID).
 
 ## Výstup
 

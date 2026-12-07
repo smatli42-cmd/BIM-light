@@ -9,7 +9,7 @@ model Sonnet, effort medium, jen čte). Tento soubor je jeho kontrolní seznam �
 1. Před pushem session spustí pomocníka (nástroj Agent, typ `kontrola-rozdilu`) a předá mu **výchozí commit
    kroku** (commit, na kterém krok začal). Pomocník projde jen `git diff <výchozí>..HEAD`.
 2. **Chyby** opraví session hned, ještě v kroku (oprava chyby = nejdřív test, který ji chytí).
-3. **Rizika a drobnosti** zapíše do `docs/fronta-nalezu.md` do své oblasti (ID `R<MMDD>-<n>`).
+3. **Rizika a drobnosti** zapíše do `docs/fronta-nalezu.md` nebo `fronta-nalezu-2.md` (podle oblasti) do své oblasti (ID `R<MMDD>-<n>`).
 4. Nález, který se může opakovat, dostane **automatický hlídač** (test nebo pravidlo ESLint), ne jen opravu.
 5. Řádek do `docs/modely-chybovost.md` (počet chyb a rizik z kontroly).
 
@@ -70,7 +70,7 @@ ne jen rozdíl). Hledá, co rozdíl jednoho kroku nevidí:
 - rostoucí soubory a funkce (blízko 250 řádků, funkce nad 50 řádků) – návrh rozdělení;
 - výkon: co se přidalo do cesty pohybu myši, náhledu a kresby.
 
-Výsledek: nálezy do `docs/fronta-nalezu.md`, řádek do `docs/modely-chybovost.md` (krok „pravidelná kontrola“)
+Výsledek: nálezy do `docs/fronta-nalezu.md` / `-2.md`, řádek do `docs/modely-chybovost.md` (krok „pravidelná kontrola“)
 a sem nový commit poslední kontroly. Značky v gitu se nepoužívají.
 
 **Poslední pravidelná kontrola:** `8b18f69` (2026-12-04, konec opravných kol 1–8; výchozí hodnota).

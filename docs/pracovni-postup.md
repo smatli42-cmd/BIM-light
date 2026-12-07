@@ -72,7 +72,7 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
   opravných kol trvaly tři dny na nejdražším modelu. Opravná kola končí kolem 9.
 - **Na konci každého kroku před pushem** spustí session pomocníka `kontrola-rozdilu` (Agent, model Sonnet,
   effort medium) s výchozím commitem kroku. Kontrolní seznam a postup: `docs/kontrola-kroku.md`.
-- Chyby z kontroly opraví hned (nejdřív test); rizika a drobnosti zapíše do `docs/fronta-nalezu.md`.
+- Chyby z kontroly opraví hned (nejdřív test); rizika a drobnosti zapíše do `docs/fronta-nalezu.md` (oblasti aplikace, 3D, rozhraní a testů do `fronta-nalezu-2.md`).
   Nález, který se může opakovat, dostane hlídač (test nebo pravidlo ESLint), ne jen opravu.
 - **Fronta nálezů:** session si na začátku přečte otevřené nálezy své oblasti a malé vezme s sebou; hotový
   nález smaže z fronty, commit „fronta NN-N“. Do zadání session to koordinátor připomene jednou větou.

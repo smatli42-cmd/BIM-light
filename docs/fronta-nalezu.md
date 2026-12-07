@@ -8,6 +8,9 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 ## Pravidla
 
+- **Fronta má dvě části.** Oblasti Registr druhů, Odolnost kresby, Ukázky, Export IFC, Interakce a nástroje,
+  3D, Rozhraní a Testy, hlídače a CI jsou v `docs/fronta-nalezu-2.md` (rozděleno 2026-12-08); ostatní zde.
+
 - **Session, která pracuje v některé oblasti, si na začátku přečte otevřené nálezy té oblasti** a malé
   (do zhruba hodiny práce, stejné soubory) vezme s sebou. Velké jen zmíní v závěrečné zprávě.
 - Hotový nález se **z fronty smaže** (historie je v gitu); commit má v popisu „fronta NN-N“ (u bodů kol „fronta K7-3“).
@@ -18,8 +21,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
   stavového dokumentu kola (odkaz v řádku); `R<MMDD>-<n>` = nález kontroly rozdílu.
 - Pořadí: v oblasti podle dopadu (střední před nízkým), pak podle ID. Kategorie: **A** chyba a riziko pro data,
   **B** architektura, **C** výkon, **D** čitelnost a testy. „Podezření“ = ověřit testem před opravou.
-- Soubor má limit dokumentů (~40 KB / 500 řádků). Když ho přeroste, návrh rozdělení po oblastech do
-  `docs/STAV.md`; sám ho nerozděluj.
+- Každá část má limit dokumentů (~40 KB / 500 řádků). Když ho přeroste, návrh rozdělení po oblastech do
+  `docs/STAV.md`; sám ji nerozděluj.
 
 ## Čeká na rozhodnutí uživatele (jen odkazy)
 
@@ -282,97 +285,3 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 43-1 | nízký | D | Testovací klient AI předává kopii parametrů přes JSON – žádný test nespustí příkaz s živým objektem (`testing/ai-client.ts`, viz 01-3). |
 | 44-1 | nízký | D | Test úplnosti schémat kontroluje jen nejvyšší úroveň – vnořené „objekt“ bez vlastností projde (`ai/tools.test.ts`). |
 | 44-2 | nízký | B | Jádro exportuje všechno včetně pomocníků „jen pro příkazy“ (`putElements`…) (`index.ts`). |
-
-## Registr druhů (ruční výčty)
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
-| K5-1 ([stav](STAV-registr-druhu.md)) | střední | B | Zbylé ruční výčty druhů v jádře i sandboxu – seznam v oddílu „Kolo 5 celé – co zbylo“ (vzorec 1). |
-| K5-2 ([stav](STAV-registr-druhu.md)) | nízký | B | `selection.delete` má pořadí mazání po druzích ručně, `onDelete` nových druhů je jen popis. |
-| K5-3 ([stav](STAV-registr-druhu.md)) | nízký | B | Nečtené sloupce registru (`movable`, `offsettable`, `lockable`…) – napojit na služby, nebo po dohodě zrušit. |
-| K5-4 ([stav](STAV-registr-druhu.md)) | nízký | B | Přichytávání schodiště a zábradlí není v registru (sloupec `snaps` prázdný, body dává nástroj). |
-
-## Odolnost kresby
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
-| K6-1 ([stav](STAV-odolnost-kresby.md)) | nízký | A | 3D okno a výkazy s vadným prvkem (i kótou s neplatným odkazem, 28-1) neověřeny. |
-| K6-2 ([stav](STAV-odolnost-kresby.md)) | nízký | A | Vadný prvek jiného druhu než stěna (deska, střecha, schodiště): výběr, úchyty a info box neověřeny. |
-| K6-3 ([stav](STAV-odolnost-kresby.md)) | nízký | A | Druh se společným výpočtem (místnosti, spárořez): chyba jednoho prvku vynechá celý druh, zápis bez id a bez Vybrat. |
-| K6-4 ([stav](STAV-odolnost.md)) | nízký | D | Hlášky se kreslí v aktivním okně pohledu – když spadne, je vidět jen hláška hranice chyb. |
-
-## Ukázky
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
-| 45-3 | nízký | C | Pět scén je celý ukázkový dům – test všech ukázek staví dům šestkrát (`samples/scenes*.ts`). |
-| 45-4 | nízký | D | Recepty ukázek potichu přeskočí kroky, když nenajdou, co čekají (14 souborů) (`samples/house.ts` a další). |
-| 45-5 | nízký | D | Ukázkový dům nemá samostatné zábradlí, ruční kóty v řezu a další nové funkce (`samples/house*.ts`). |
-| 46-1 | nízký | D | Recepty hledají typy podle názvu, ale materiály a povrchy pevným id z knihovny (`samples/scene-helpers.ts`). |
-| 46-2 | nízký | D | Pořadí ukázek „od nejnovější“ drží jen ruční vkládání, pole `date` se nepoužívá (`samples/scenes.ts`). |
-
-## Export IFC
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
-| 48-2 | nízký | B | Do skupin IFC se nepřiřadí okna, dveře, otvory, místnosti a elektro (`ifc/export.ts`, `ifc/group.ts`). |
-| 48-3 | nízký | A | Znaky mimo základní rovinu Unicode se zapisují `\X2\` místo `\X4\` (`ifc/step.ts`). |
-| 48-4 | nízký | D | Moduly oken a otvorů v IFC sdílí skrytou tabulku – pořadí zápisu je nehlídaná závislost (`ifc/opening.ts`, `window.ts`). |
-| 49-1 | nízký | A | `IsExternal` oken a dveří se odvozuje z druhu výplně, ne z modelu – vstupní dveře vyjdou jako vnitřní (`ifc/window.ts`). |
-| 49-2 | nízký | A | Deska, střecha, zábradlí a schodiště bez podlaží nebo geometrie se z IFC potichu vynechají (jako 48-1) (`ifc/slab.ts` a další). |
-
-## Interakce a nástroje (aplikace)
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
-| 51-2 | střední | D | Nástroje nemají jednotkové testy (0 testů v 77 souborech), jen e2e (`interaction/tools/`). |
-| 50-4 | nízký | A | Home a Z (přiblížit) počítají jen se stěnami – v podlaží bez stěn nedělají nic (`interaction/keyboard.ts`). |
-| 53-1 | nízký | B | Dvě cesty pro tytéž úpravy: příkazy jen pro stěny (`wall.copy`, `wall.scale`…) vedle společné služby výběru (`commands/array-tool.ts` a další). |
-| 54-3 | nízký | B | Plátno poznává 2D kresbu a šrafy podle českého textu role primitiva (`render/renderer.ts`, viz 36-1). |
-| K3-2 ([stav](STAV-vykon.md)) | nízký | C | Hledání pod kurzorem prochází všechny stěny podlaží bez prostorového indexu. |
-| K4-2 ([stav](STAV-zpet-znovu.md)) | nízký | A | Příkaz od AI během rozdělaného nástroje nástroj neohlásí – nástroj může držet prvek, který AI smazala. |
-
-## 3D
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
-| 55-1 | střední | C | Při každé změně modelu se 3D scéna staví celá znovu včetně objektů grafické karty (`View3DWindow.tsx`, `viewer.ts`). |
-| 56-1 | střední | C | Pro 3D se vyrábí zúžená kopie modelu – mezipaměti jádra podle `Model` se zahodí (`view3d/scene-model.ts`). |
-| 55-2 | nízký | C | Okno 3D se při každé změně sezení odhlásí a znovu přihlásí k posluchačům (`View3DWindow.tsx`). |
-| 55-3 | nízký | B | „Zobrazit výběr ve 3D“ (F4) nezná schodiště a zábradlí – ruční výčet druhů (`view3d/state.ts`, `scene-model.ts`). |
-| 56-2 | nízký | C | Záplaty rekonstrukce se pro každou stěnu hledají průchodem všech otvorů (`view3d/scene-model.ts`). |
-| 56-3 | nízký | B | Skládání 3D těles stěn a desek je zvlášť v sandboxu a zvlášť v IFC (`view3d/solids.ts` a další). |
-| 57-1 | nízký | A | `dispose` prohlížeče zruší snímek a `setGrid(null)` naplánuje nový, který kreslí do uvolněného kontextu (`view3d/viewer.ts`). |
-| 57-2 | nízký | B | Klik ve 3D rozhoduje o druhu prvku ruční řadou podmínek místo registru (`view3d/use-viewer.ts`). |
-| 57-3 | nízký | C | `preserveDrawingBuffer: true` jen kvůli testům kopíruje plátno každý snímek (`view3d/viewer.ts`). *(podezření)* |
-
-## Rozhraní: info box, editory, CSS
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
-| 58-2 | nízký | A | Číselné pole zapíše hodnotu jen Enterem – po Tab nebo kliku jinam číslo zmizí bez hlášky (`ui/NumberInput.tsx`). |
-| 58-3 | nízký | B | Formulář ze schématu pozná barvu podle slova „barva“ v popisu; smazané číslo pošle chybnou hodnotu (`ui/SchemaForm.tsx`). |
-| 58-4 | nízký | D | Hlášky (i důvody odmítnutí) zmizí po 4 s a nikde se neukládají (`session/session.ts`, `ui/Overlays.tsx`). |
-| 59-1 | nízký | C | Panel střechy počítá geometrii střechy dvakrát při každém vykreslení (`ui/infobox/RoofInfo.tsx`). |
-| 59-2 | nízký | D | Výsledek „Zkontrolovat podlaží“ se po úpravě modelu neobnoví ani neoznačí jako starý (`ui/infobox/ModelCheck.tsx`). |
-| 60-3 | nízký | C | Panel místností počítá `roomInfo` každé vybrané místnosti při každém vykreslení (`ui/infobox/RoomInfo.tsx`). |
-| 62-2 | nízký | A | 3D náhled okna vytváří při každé změně typu nový vykreslovač WebGL bez vynuceného zániku kontextu (`window-editor/Preview3D.tsx`). *(podezření)* |
-| 62-3 | nízký | B | Editor typů rozlišuje osm druhů ruční řadou podmínek (`type-editor/TypeEditorDialog.tsx`). |
-| 63-2 | nízký | B | „Zpět změnu vrstev“ pozná změnu vrstev podle českého popisku kroku historie (`bottom/layer-actions.ts`). |
-| 66-2 | nízký | D | Proměnné `--border`, `--ok`, `--warn` motiv nedefinuje – v tmavém motivu zůstane světlá barva (`styles/*.css`). |
-| 66-3 | nízký | D | Pořadí vrstev (`z-index`) je rozeseté po šesti CSS souborech bez přehledu (`styles/*.css`). |
-| K3-4 ([stav](STAV-vykon.md)) | nízký | C | `Gallery.tsx` a `JoinPreviewView.tsx` volají `drawView` / `drawSection` přímo mimo mezipaměť kresby. |
-
-## Testy, hlídače a CI
-
-| ID | Dopad | Kat. | Co a kde |
-|---|---|---|---|
-| 71-1 | střední | D | Hlídač „generátory nevolí vzhled samy“ kontroluje jen soubory `draw*` – asi čtvrtinu generátorů (`tools/generator-rules.test.mjs`). |
-| 71-2 | střední | D | Hlídač „rozhraní jen přes příkazy AI“ nevidí příkazy předané proměnnou (`tools/ui-commands.test.mjs`). |
-| 00-1 | nízký | D | Funkce delší než 50 řádků (lint varuje): nejdřív `StairPartsFields.tsx` a `StairTypeFields.tsx`, rozdělit při doteku. |
-| 67-2 | nízký | D | Stejné malé pomůcky (`at`, `click`, `beams`…) se v e2e píšou znovu v mnoha souborech (`e2e/*.spec.ts`). |
-| 70-1 | nízký | D | Neúspěšný e2e test se v CI jednou zopakuje bez hlášení – občas padající test zůstane nevidět (`playwright.config.ts`). |
-| 70-2 | nízký | D | Žádný e2e test neotevírá soubor uložený starší verzí schématu (`e2e/ukladani.spec.ts`). |
-| 71-4 | nízký | D | Zákaz API prohlížeče v jádře nezahrnuje `Date`, `Math.random`, `performance` (`eslint.config.js`). |
-| R1204-10 | nízký | D | Po přejmenování `apps/sandbox` → `apps/web` mají živé návrhy a rozhodnutí starou cestu: `navrh-napovedy.md` (ř. 23, 51, 52, 55), `navrh-ikon.md` (22, 30), `rozhodnuti-platforma-ui-vystupy.md` (66) – opravit na pokyn uživatele. *(kontrola přejmenování)* |
-| U1-1 | střední | D | Pero čar nad řezem je konstanta `ABOVE_PEN` (`line-type/uses.ts`), obchází funkci grafiky (základy 11, 32): styl a přepis `projectionPen` se na ně neuplatní. Až uživatel určí tloušťku, zvážit pero jako položku grafiky. |

@@ -24,7 +24,7 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
 - Na konci každého kroku aktualizuj `docs/STAV.md` (hotovo, rozhodl Code, otevřené, 5 největších souborů).
 - **Průběžná kontrola (pokyn uživatele 2026-12-04):** na konci každého kroku před pushem spusť pomocníka
   `kontrola-rozdilu` s výchozím commitem kroku (`docs/kontrola-kroku.md`). Chyby oprav hned; rizika a drobnosti
-  do `docs/fronta-nalezu.md` (na začátku kroku přečti nálezy své oblasti, malé vezmi s sebou); nález, který se
+  do `docs/fronta-nalezu.md` a `-2.md` (na začátku kroku přečti nálezy své oblasti, malé vezmi s sebou); nález, který se
   může opakovat, dostane hlídač (test nebo ESLint). Řádek do `docs/modely-chybovost.md`. Podrobně `pracovni-postup.md`.
 - **Ukázky (pokyn uživatele 2026-11-26):** ke každému hotovému kroku nebo opravě přidej testovací scénu
   (recept z příkazů) nahoru do `packages/core/src/samples/scenes.ts`; nové funkce doplň i do ukázkového

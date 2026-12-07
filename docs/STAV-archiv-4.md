@@ -1,6 +1,66 @@
-# BIM-light – stav práce, archiv 4 (podrobnosti hotových kroků 2026-11-30 až 2026-12-03)
+# BIM-light – stav práce, archiv 4 (podrobnosti hotových kroků 2026-11-30 až 2026-12-06)
 
 Přesunuto z `docs/STAV.md` 2026-12-07 se souhlasem uživatele (základ 33, STAV.md měl 42 KB). V `STAV.md` zůstaly nadpisy.
+
+Přesunuto z `docs/STAV.md` 2026-12-08 se souhlasem uživatele (STAV.md měl 42 KB): kroky 2026-12-03 až 2026-12-06.
+
+### Oprava U1: nad rovinou řezu dvojčerchovaně (2026-12-06), scéna `?ukazka=cara-nad-rezem`
+
+- `LINE_USE.above = 'dash-double-dot'` (ISO 128-2 typ 05, dvě tečky; zdroj skripta ČVUT FA, Jirka, PS I, 2021); osy a stopa
+  řezu zůstávají `dash-dot`, skryté hrany pod řezem `dashed`. Pero čar nad řezem je jedno číslo `ABOVE_PEN` (výchozí 5,
+  tlusté) v `line-type/uses.ts`; všechny generátory berou čáru z `aboveStroke()`. Rozhodl Code: pero je konstanta jádra,
+  ne nastavení stylu pohledu. Otevřené: uživatel ověří tloušťku (podle něj nebude úplně tlustá) – změna = jedna hodnota.
+- Chyba byla v zadání U1 (jedna tečka); dokumenty, nápověda, testy a scéna opraveny.
+
+### Čára nad rovinou řezu čerchovaně – U1 (2026-12-06; typ čáry viz oprava výše)
+
+- Rozhodnutí uživatele U1: vše nad rovinou řezu je v půdorysu čerchované (původně `dash-dot`, opraveno výše na `dash-double-dot`) u všech
+  prvků; otvor nad řezem se kreslí čerchovaně, pod řezem (skrytá hrana) čárkovaně. Opraveny dokumenty (katalog typů čar,
+  prvky stavby, okna a dveře, schodiště, nápověda) a testy; nový test `line-type/u1-above-cut.test.ts`.
+
+### Přejmenování pískoviště (2026-12-04)
+
+- Složka `apps/sandbox` → `apps/web` (balíček `@bim-light/web`), adresa webu beze změny; nový prázdný projekt
+  při startu se jmenuje „Nový projekt“ (dřív „Pískoviště“). Starší dokumenty mají starou cestu.
+
+### Schodiště S4a – zabíhavé stupně (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 62–67 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-zabihave`
+
+- Zabíhavé stupně v lomu (do L, do U, každý lom zvlášť podesta / zabíhavé), výstupní čára podle ČSN 73 4130,
+  vyrovnání metodou úměrnosti / rozvinutí, kontrola nejužšího stupně; půdorys, 3D, řez, zábradlí, IFC; migrace
+  73 → 74. Točité a vřetenové zbývají.
+
+### Schodiště S5a – ocelové: sloupek pod podestou, patky, kotvení zábradlí ke schodnici (2026-12-04) – v `docs/STAV-schodiste.md` (Rozhodl Code 51–61 v `STAV-schodiste-rozhodnuti.md`), scéna `?ukazka=schodiste-ocelove`
+
+- Sloupek (profil z ocelových typů trámů) a betonové patky jako díly schodiště – 3D, řez, půdorys, IFC, příkazy,
+  úchop, info box; ocel v řezu vyčerněná; zábradlí z boku za lícem schodnice; fronta 24-1, 07-2.
+
+### Kolo 8 oprav z revize – chyby v příkazech a geometrii (2026-12-04) – v `docs/STAV-chyby-prikazu.md` (Rozhodl Code 1–14), scény `?ukazka=rozdeleni-steny`, `?ukazka=zabradli-hrana-desky`
+
+- Rozdělení stěny drží skupinu, kóty, značku, elektro a desku (09-3); zábradlí drží hrany desky (25-1); vadná
+  kóta nevynechá řadu (28-1); čistá plocha desky (18-1); `wall.paste` hlídá tvar (09-1); řetěz stěn (51-3).
+- Příkaz řekne hláškou, co cestou smazal (`notes`: elektro se stěnou 39-1, přenos skupin 08-2 – část).
+
+### Kolo 7 oprav z revize – schránka na jiném podlaží, kóty při sloučení stěn (2026-12-04) – v `docs/STAV-schranka-koty.md` (Rozhodl Code 1–15), scény `?ukazka=schranka-podlazi`, `?ukazka=slouceni-koty`
+
+- Ctrl+V vloží výběr všech druhů do podlaží aktivního pohledu (`selection.copy` + `storeyId`, 50-1); kopie kót
+  při Duplikovat podlaží už neposouvá kótovací čáru.
+- Smazat uzel: půdorysné kóty přejdou na sloučenou stěnu a zůstanou na místě, kóty k uzlu se spojí (09-2).
+
+### Kolo 6 oprav z revize – odolnost kresby a testy ukázek (2026-12-04) – v `docs/STAV-odolnost-kresby.md` (Rozhodl Code 1–12), zkusit `?ukazka=vikyr-strecha` (pohled Východní)
+
+- Vadný prvek nezruší výkres: přeskočí se, okno ukáže hlášku Nevykresleno s výběrem prvku, AI má dotaz
+  `drawing.skipped` (34-1); export IFC řekne počet zapsaných a vynechaných prvků (48-1).
+- Testy: každá ukázka se vykreslí v jádře (45-1) i otevře v prohlížeči se všemi okny (68-1); každý e2e test
+  selže při chybě stránky (67-1). Oprava pohledu `vikyr-strecha` (47-1), záhlaví výkazu (66-1), CI (71-3).
+
+### Kolo 5 (5a–5c) oprav z revize – registr druhů prvků (2026-12-03) – v `docs/STAV-registr-druhu.md` (Rozhodl Code 1–9, 5b-1 až 5b-8, 5c-1 až 5c-8), scéna `?ukazka=registr-druhu`
+
+- 5a: tabulka základu 7 rozšířená na 21 druhů (`rules/`); čtou ji kopie a mazání podlaží, výběr rámečkem, skrytí
+  a izolace, dotazy `element.*` a `selection.delete` (01-10, 06-4, 06-5, 06-1, 07-4, 34-2, 41-2).
+- 5b: výběr v sandboxu je jeden záznam po klíčích registru; rámeček, Shift + rámeček a Ctrl+A berou všechny
+  druhy; dotaz `selection.box` (04-3, 52-2, 52-1, 50-5).
+- 5c: rozhraní čte druhy z registru – Skrýt / Izolovat myší, nakreslené v úpravách skupiny (i schodiště), tabulka
+  panelů info boxu, vrstvy označených, obrys vybraného schodiště a zábradlí (04-3, 59-3, 63-1).
 
 ### Kola 2–4 oprav z revize (2026-12-03)
 
