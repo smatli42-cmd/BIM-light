@@ -5,6 +5,7 @@
 import type { StairType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
+import { MaterialField } from '../materials/MaterialPicker.tsx';
 import { Num, Pick } from './StairFields.tsx';
 
 const LAYOUT = [
@@ -22,10 +23,6 @@ const LANDING = [
 
 export function StairPartsSections({ s, t }: { s: Session; t: StairType }) {
   const up = (p: Record<string, unknown>) => s.run('stairType.update', { typeId: t.id, ...p });
-  const mats = [
-    ['', 'jako konstrukce'] as const,
-    ...Object.values(s.model.materials).map((m) => [m.id, m.name] as const),
-  ];
   const tr = (k: string, v: unknown) => up({ treads: { [k]: v } });
   const st = (k: string, v: unknown) => up({ stringers: { [k]: v } });
   const kind = t.structure;
@@ -54,12 +51,13 @@ export function StairPartsSections({ s, t }: { s: Session; t: StairType }) {
             value={t.treads.nosing}
             on={(v) => tr('nosing', v)}
           />
-          <Pick
-            label="Materiál nášlapu"
+          <MaterialField
+            s={s}
+            title="Materiál nášlapu"
             testid="stair-treads-material"
             value={t.treads.materialId ?? ''}
-            items={mats}
-            on={(v) => tr('materialId', v || null)}
+            empty="jako konstrukce"
+            onPick={(v) => tr('materialId', v || null)}
           />
         </Section>
       )}
@@ -104,12 +102,13 @@ export function StairPartsSections({ s, t }: { s: Session; t: StairType }) {
             value={t.stringers.inset}
             on={(v) => st('inset', v)}
           />
-          <Pick
-            label="Materiál schodnic"
+          <MaterialField
+            s={s}
+            title="Materiál schodnic"
             testid="stair-stringers-material"
             value={t.stringers.materialId ?? ''}
-            items={mats}
-            on={(v) => st('materialId', v || null)}
+            empty="jako konstrukce"
+            onPick={(v) => st('materialId', v || null)}
           />
         </Section>
       )}

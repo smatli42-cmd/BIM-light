@@ -5,6 +5,7 @@
 import { LAYER_FIELDS, materialFill, materialLines, type WallLayer } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { HatchSwatch } from '../HatchSwatch.tsx';
+import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { LayerOverhangChoice } from './RoofOverhangFields.tsx';
 import { SchemaForm } from '../SchemaForm.tsx';
 
@@ -152,12 +153,12 @@ export function LayerRow(props: RowProps) {
     >
       <div class="type-layer-row">
         <Swatch s={s} materialId={layer.materialId} />
-        <Choice
-          k="materialId"
-          title="Materiál"
+        <MaterialPicker
+          s={s}
+          testid="field-materialId"
+          label={`materiál vrstvy ${i + 1}`}
           value={layer.materialId}
-          options={Object.values(s.model.materials).map((x) => ({ value: x.id, label: x.name }))}
-          onPick={update}
+          onPick={(id) => update('materialId', id)}
         />
         <input
           data-testid="field-thickness"

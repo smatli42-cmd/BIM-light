@@ -21,6 +21,7 @@ import {
   SHAPE_KINDS,
   WINDOW_LABELS,
 } from './window-type-labels.ts';
+import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 
 export { WINDOW_LABELS } from './window-type-labels.ts';
 
@@ -54,10 +55,16 @@ function Group({
   keys?: string[];
 }) {
   const lintel = path[0] === 'lintel';
-  const materials = [
-    { value: '', label: 'Železobeton (výchozí)' },
-    ...Object.values(s.model.materials).map((m) => ({ value: m.id, label: m.name })),
-  ];
+  const material = (v: unknown, set: (x: unknown) => void) => (
+    <MaterialPicker
+      s={s}
+      testid="field-materialId"
+      label="materiál překladu"
+      value={String(v ?? '')}
+      empty="Železobeton (výchozí)"
+      onPick={set}
+    />
+  );
   const run = (k: string, v: unknown) =>
     s.run('windowType.update', {
       typeId: t.id,
@@ -72,8 +79,8 @@ function Group({
         options={{
           ...OPTIONS,
           kind: path[0] === 'shape' ? SHAPE_KINDS : REVEAL_KINDS,
-          ...(lintel ? { materialId: materials } : {}),
         }}
+        {...(lintel ? { custom: { materialId: material } } : {})}
         value={value}
         onChange={run}
       />

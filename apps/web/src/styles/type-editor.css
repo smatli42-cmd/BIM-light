@@ -199,3 +199,65 @@
   max-width: 28rem;
   border: 1px solid var(--line);
 }
+/* Záložka Materiály a výběr materiálu s „…“ (rozhodnutí uživatele 2026-12-08). */
+.material-picker {
+  display: flex;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.material-picker select {
+  flex: 1;
+  min-width: 0;
+}
+.material-more {
+  padding: 0 0.6rem;
+}
+.mat-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex: 1;
+  min-height: 0;
+}
+.mat-pick-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+.mat-pick-bar span {
+  flex: 1;
+}
+.mat-color-3d {
+  width: 160px;
+  height: 2.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.mat-physics {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+.mat-physics div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+.mat-physics dd {
+  margin: 0;
+}
+.mat-library {
+  align-items: stretch;
+  overflow: auto;
+}
+.mat-library label.material-row {
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+}
+.mat-library .material-list {
+  width: 100%;
+}

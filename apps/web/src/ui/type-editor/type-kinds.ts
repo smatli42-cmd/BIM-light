@@ -1,6 +1,7 @@
 // Druhy typů v okně Editor typů (záložky): pořadí, popisky, první typ druhu a druh podle id typu.
 // Vyčleněno z TypeEditorDialog.tsx (základ 33).
 import { roofDefaults } from '../../session/roof-defaults.ts';
+import { MATERIALS_TAB } from '../../session/material-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { COVERINGS_TAB } from './CoveringTypes.tsx';
 import { DORMERS_TAB } from './DormerTypes.tsx';
@@ -8,9 +9,9 @@ import { RAILINGS_TAB } from './RailingTypes.tsx';
 import { STAIRS_TAB } from './StairTypes.tsx';
 import { WINDOWS_TAB } from './WindowTypes.tsx';
 
-export type OwnKind = 'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings';
+export type OwnKind = 'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'materials';
 export type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | OwnKind;
-export const OWN: readonly Kind[] = ['openings', 'dormers', 'stairs', 'railings', 'coverings'];
+export const OWN: readonly Kind[] = ['openings', 'dormers', 'stairs', 'railings', 'coverings', 'materials'];
 
 /** Druhy typů v okně; stěny, desky, střechy a trámy krovu (S4a), ostatní přibudou se svými prvky. */
 export const KINDS: [string, string, boolean][] = [
@@ -23,6 +24,7 @@ export const KINDS: [string, string, boolean][] = [
   ['stairs', 'Schodiště', true],
   ['railings', 'Zábradlí', true],
   ['coverings', 'Povrchy', true],
+  ['materials', 'Materiály', true],
 ];
 
 /** První typ druhu (u desek nosná deska z nástroje Deska, jinak první v seznamu). */
@@ -32,6 +34,7 @@ export function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'stairs') return Object.keys(s.model.stairTypes)[0] ?? STAIRS_TAB;
   if (kind === 'railings') return Object.keys(s.model.railingTypes)[0] ?? RAILINGS_TAB;
   if (kind === 'coverings') return Object.keys(s.model.coveringTypes)[0] ?? COVERINGS_TAB;
+  if (kind === 'materials') return MATERIALS_TAB;
   if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
   if (kind === 'roofs') return roofDefaults(s).typeId || null;
   if (kind === 'walls')
@@ -45,6 +48,7 @@ export function kindOf(s: Session, id: string): Kind {
   if (id === STAIRS_TAB || s.model.stairTypes[id]) return 'stairs';
   if (id === RAILINGS_TAB || s.model.railingTypes[id]) return 'railings';
   if (id === COVERINGS_TAB || s.model.coveringTypes[id]) return 'coverings';
+  if (id === MATERIALS_TAB || s.model.materials[id]) return 'materials';
   return s.model.slabTypes[id]
     ? 'slabs'
     : s.model.beamTypes[id]

@@ -86,8 +86,10 @@ import { STAIR_K4A_SCENES } from './scenes-schodiste-k4.ts';
 import { STAIR_K4B_SCENES } from './scenes-schodiste-k4b.ts';
 import { STAIR_K5A_SCENES, STAIR_K5B_SCENES } from './scenes-schodiste-k5.ts';
 import { TILE_FEEDBACK_SCENES } from './scenes-obklad-pripominky.ts';
+import { MATERIALS_SCENE } from './scenes-materialy.ts';
 
 export const SCENES: readonly Sample[] = [
+  MATERIALS_SCENE,
   ...STAIR_K5B_SCENES,
   ...STAIR_K5A_SCENES,
   ...TILE_FEEDBACK_SCENES,

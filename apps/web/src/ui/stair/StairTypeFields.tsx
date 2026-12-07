@@ -13,6 +13,7 @@ import { StairPartsSections } from './StairPartsFields.tsx';
 import type { Session } from '../../session/session.ts';
 import { selectIds } from '../../session/groups.ts';
 import { Section } from '../infobox/Section.tsx';
+import { MaterialField } from '../materials/MaterialPicker.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { Num, OptNum, Pick } from './StairFields.tsx';
 
@@ -91,7 +92,6 @@ export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefin
   if (!t) return null;
   const up = (p: Record<string, unknown>) => s.run('stairType.update', { typeId: t.id, ...p });
   const plan = (k: string, v: unknown) => up({ plan: { [k]: v } });
-  const mats = Object.values(s.model.materials).map((m) => [m.id, m.name] as const);
   const rules = Object.values(s.model.stairRules).map(
     (r) => [r.id, r.verified ? r.name : `${r.name} (k ověření)`] as const,
   );
@@ -180,12 +180,12 @@ export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefin
             on={(v) => up({ slabThickness: v })}
           />
         )}
-        <Pick
-          label="Materiál"
+        <MaterialField
+          s={s}
+          title="Materiál"
           testid="stair-material"
           value={t.materialId ?? ''}
-          items={mats}
-          on={(v) => up({ materialId: v })}
+          onPick={(v) => up({ materialId: v })}
         />
       </Section>
     </>

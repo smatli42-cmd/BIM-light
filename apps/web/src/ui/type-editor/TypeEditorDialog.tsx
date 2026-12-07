@@ -32,6 +32,8 @@ import { StairTypesBody } from './StairTypes.tsx';
 import { RailingTypesBody } from './RailingTypes.tsx';
 import { CoveringTypesBody } from './CoveringTypes.tsx';
 import { firstOf, KINDS, kindOf, OWN, type Kind, type OwnKind } from './type-kinds.ts';
+import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
+import { cancelMaterialPick, dropMaterialPick, materialPickOf } from '../../session/material-pick.ts';
 
 export function openTypeEditor(s: Session, typeId?: string) {
   s.typeEditor = typeId ?? s.wallTypeId;
@@ -39,8 +41,17 @@ export function openTypeEditor(s: Session, typeId?: string) {
 }
 
 function close(s: Session) {
+  dropMaterialPick(s);
   s.typeEditor = null;
   s.changed();
+}
+
+/** Esc: při výběru materiálu přes „…“ návrat zpět bez změny, jinak zavřít okno. */
+function onKey(s: Session, e: KeyboardEvent) {
+  e.stopPropagation();
+  if (e.key !== 'Escape') return;
+  if (materialPickOf(s)) cancelMaterialPick(s);
+  else close(s);
 }
 
 /** Vybraná vrstva (sdílí náhled a tabulka vrstev) a pohled náhledu. */
@@ -94,7 +105,9 @@ function Head({ s, kind }: { s: Session; kind: Kind }) {
             aria-selected={id === kind}
             class={id === kind ? 'active' : ''}
             disabled={!on}
-            onClick={() => id !== kind && ((s.typeEditor = firstOf(s, id as Kind) ?? ''), s.changed())}
+            onClick={() =>
+              id !== kind && (dropMaterialPick(s), (s.typeEditor = firstOf(s, id as Kind) ?? ''), s.changed())
+            }
             title={on ? label : `${label} přibudou s dalšími prvky`}
           >
             {label}
@@ -143,11 +156,12 @@ function RoofBody({ s, type, pick }: { s: Session; type: RoofType; pick: Pick })
   );
 }
 
-/** Záložky s vlastním tělem (okna a dveře, vikýře). */
+/** Záložky s vlastním tělem (okna a dveře, vikýře, schodiště, zábradlí, povrchy, materiály). */
 function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
   if (kind === 'stairs') return <StairTypesBody s={s} />;
   if (kind === 'railings') return <RailingTypesBody s={s} />;
   if (kind === 'coverings') return <CoveringTypesBody s={s} />;
+  if (kind === 'materials') return <MaterialsTabBody s={s} />;
   return kind === 'openings' ? <WindowTypesBody s={s} /> : <DormerTypesBody s={s} />;
 }
 
@@ -173,10 +187,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         role="dialog"
         aria-label="Editor typů"
         data-testid="type-editor-dialog"
-        onKeyDown={(e) => {
-          e.stopPropagation();
-          if (e.key === 'Escape') close(s);
-        }}
+        onKeyDown={(e) => onKey(s, e)}
       >
         <Head s={s} kind={kind} />
         {OWN.includes(kind) ? (

@@ -1,8 +1,10 @@
-// Vrstvy typu vybrané stěny: materiál každé vrstvy jde změnit (příkaz wallType.setLayerMaterial);
+// Vrstvy typu vybrané stěny: materiál každé vrstvy jde změnit (příkaz wallType.setLayerMaterial; „…“ otevře
+// Editor typů › Materiály);
 // šrafa v řezu se změní hned (střední podrobnost, styl Projekt). Změna platí pro celý typ.
 import { materialFill, materialLines, type Wall } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { HatchSwatch } from './HatchSwatch.tsx';
+import { MaterialPicker } from './materials/MaterialPicker.tsx';
 
 const FUNCTION_LABEL: Record<string, string> = { core: 'jádro', insulation: 'izolace', finish: 'povrch' };
 
@@ -10,7 +12,6 @@ export function LayerMaterials({ s, wall }: { s: Session; wall: Wall }) {
   const type = s.model.wallTypes[wall.typeId];
   const band = type?.bands[0];
   if (!type || !band) return null;
-  const mats = Object.values(s.model.materials);
   return (
     <div class="layers" data-testid="layer-materials">
       <p class="muted">Vrstvy typu {type.name} (změna platí pro všechny stěny typu)</p>
@@ -29,23 +30,15 @@ export function LayerMaterials({ s, wall }: { s: Session; wall: Wall }) {
             <span>
               {l.thickness} mm · {FUNCTION_LABEL[l.function] ?? l.function}
             </span>
-            <select
-              data-testid={`layer-material-${i}`}
+            <MaterialPicker
+              s={s}
+              testid={`layer-material-${i}`}
+              label={`materiál vrstvy ${i + 1} typu ${type.name}`}
               value={l.materialId}
-              onChange={(e) =>
-                s.run('wallType.setLayerMaterial', {
-                  typeId: type.id,
-                  layerIndex: i,
-                  materialId: e.currentTarget.value,
-                })
+              onPick={(materialId) =>
+                s.run('wallType.setLayerMaterial', { typeId: type.id, layerIndex: i, materialId })
               }
-            >
-              {mats.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
+            />
           </label>
         );
       })}

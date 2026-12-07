@@ -21,6 +21,7 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { SchemaForm, type FieldOption } from '../SchemaForm.tsx';
 import { COVERINGS_TAB } from './covering-tab.ts';
+import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 
 const LABELS: Record<string, string> = {
   name: 'Název typu',
@@ -145,7 +146,6 @@ export function pickNew(s: Session, r: { ok: boolean; created?: readonly string[
 }
 
 export function CoveringTypeEditor({ s, t }: { s: Session; t: CoveringType }) {
-  const materials = Object.values(s.model.materials).map((m) => ({ value: m.id, label: m.name }));
   const update = (k: string, v: unknown) =>
     s.run('coveringType.update', { typeId: t.id, [k]: k === 'materialId' && v === '' ? null : v });
   return (
@@ -154,7 +154,19 @@ export function CoveringTypeEditor({ s, t }: { s: Session; t: CoveringType }) {
         fields={COVERING_TYPE_FIELDS}
         labels={LABELS}
         value={{ ...t, materialId: t.materialId ?? '' }}
-        options={{ kind: KIND_OPTIONS, materialId: [{ value: '', label: 'bez materiálu' }, ...materials] }}
+        options={{ kind: KIND_OPTIONS }}
+        custom={{
+          materialId: (v, set) => (
+            <MaterialPicker
+              s={s}
+              testid="field-materialId"
+              label="materiál úpravy"
+              value={String(v ?? '')}
+              empty="bez materiálu"
+              onPick={set}
+            />
+          ),
+        }}
         onChange={update}
       />
       {TILED_KINDS.includes(t.kind) && <TileFields s={s} t={t} />}

@@ -15,6 +15,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { SchemaForm, type FieldOption } from '../SchemaForm.tsx';
 import { Section } from '../infobox/Section.tsx';
+import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { Pick } from './StairFields.tsx';
 
 const ENUM_LABELS: Record<string, string> = {
@@ -41,14 +42,22 @@ function flatFields(kind: StairPart['kind']): Record<string, JsonSchema> {
   return Object.fromEntries(keys.map((k) => [k, STAIR_PART_FIELDS[k] as JsonSchema]));
 }
 
+/** Materiál dílu: výběr s „…“, prázdná volba = jako typ. */
+const partMaterial = (s: Session, p: StairPart) => (v: unknown, put: (x: unknown) => void) => (
+  <MaterialPicker
+    s={s}
+    testid="field-materialId"
+    label={`materiál dílu ${p.name}`}
+    value={String(v ?? '')}
+    empty="jako typ"
+    onPick={put}
+  />
+);
+
 function PartSection({ s, t, p }: { s: Session; t: StairType; p: StairPart }) {
   const set = (args: Record<string, unknown>) =>
     s.run('stairType.setPart', { typeId: t.id, part: p.id, ...args });
   const fields = flatFields(p.kind);
-  const mats: FieldOption[] = [
-    { value: '', label: 'jako typ' },
-    ...Object.values(s.model.materials).map((m) => ({ value: m.id, label: m.name })),
-  ];
   const options = Object.fromEntries(
     Object.entries(fields).flatMap(([k, f]) => {
       const o = enumOptions(f);
@@ -63,7 +72,8 @@ function PartSection({ s, t, p }: { s: Session; t: StairType; p: StairPart }) {
         fields={fields}
         labels={STAIR_PART_LABELS}
         value={{ ...p, materialId: p.materialId ?? '' }}
-        options={{ ...options, materialId: mats }}
+        options={options}
+        custom={{ materialId: partMaterial(s, p) }}
         onChange={(k, v) => set({ [k]: k === 'materialId' ? v || null : v })}
       />
       {ends.map((k) => (

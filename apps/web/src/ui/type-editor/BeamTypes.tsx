@@ -5,6 +5,7 @@ import { beamTypeUsage, profileLabel, type BeamType } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { MaterialField } from '../materials/MaterialPicker.tsx';
 import { BeamProfileFields, profileRects } from './BeamProfileFields.tsx';
 
 const pick = (s: Session, id: string) => ((s.typeEditor = id), s.changed());
@@ -112,20 +113,13 @@ export function BeamTypeEditor({ s, type }: { s: Session; type: BeamType }) {
         <NumberInput testid="beam-type-height" value={type.height} onSet={(height) => update({ height })} />
       </label>
       <BeamProfileFields s={s} type={type} />
-      <label>
-        Materiál
-        <select
-          data-testid="beam-type-material"
-          value={type.materialId}
-          onChange={(e) => update({ materialId: e.currentTarget.value })}
-        >
-          {Object.values(s.model.materials).map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <MaterialField
+        s={s}
+        title="Materiál"
+        testid="beam-type-material"
+        value={type.materialId}
+        onPick={(materialId) => update({ materialId })}
+      />
       <p class="muted">Používá {used} trámů – změna se projeví u všech.</p>
       <Actions s={s} type={type} used={used} />
     </div>

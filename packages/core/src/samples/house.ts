@@ -14,6 +14,7 @@ import { houseWindows } from './house-windows.ts';
 import { houseSections } from './house-sections.ts';
 import { houseDrafts } from './house-drafts.ts';
 import { houseOutlineWall, houseWallShapes } from './house-wall-shape.ts';
+import { houseMaterials } from './house-materials.ts';
 
 const W = 12000;
 const H = 9000;
@@ -174,8 +175,10 @@ export const HOUSE: Sample = {
     've spodní liště; elektro v 1.NP (přepínač Elektro nahoře); okna a dveře O1–O3, D1–D3 (francouzské okno ve 2.NP); ' +
     'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry, písmo Arial Narrow); krov s výkresy ' +
     'Půdorys krovu a Příčná vazba a Kusovníkem krovu; pultový vikýř s oknem v ploše střechy (výměny v krovu); ' +
-    'prázdné 1.PP pod přízemím (Nastavení ▸ Nastavení podlaží…); 2D kresba: terasa (šrafa s ostrůvkem), osa vstupu; lichoběžníková zídka u terasy (400 → 250), záhon jako stěna z obrysu.',
+    'prázdné 1.PP pod přízemím (Nastavení ▸ Nastavení podlaží…); 2D kresba: terasa (šrafa s ostrůvkem), osa vstupu; lichoběžníková zídka u terasy (400 → 250), záhon jako stěna z obrysu; ' +
+    'materiály XPS a OSB načtené z knihovny a Malba šalvějová (Editor typů › Materiály).',
   build(c) {
+    houseMaterials(c);
     ground(c);
     upper(c);
     houseRoof(c, W, H);

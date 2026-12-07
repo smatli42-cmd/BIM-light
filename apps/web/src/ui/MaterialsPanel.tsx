@@ -1,100 +1,11 @@
-// Panel Materiály (podle arditu): hlavička s počtem, hledání, seznam s náhledem šrafy; rozbalení =
-// pole z popisu parametrů (základ 15b), Použití, Duplikovat, Smazat (s náhradou). Vše přes příkazy.
-import {
-  HATCH_LIBRARY,
-  MATERIAL_FIELDS,
-  materialFill,
-  materialLines,
-  materialUsage,
-  type Material,
-} from '@bim-light/core';
+// Panel Materiály (podle arditu): hlavička s počtem, Nový, hledání, seznam s náhledem šrafy; rozbalení =
+// vlastnosti materiálu (MaterialDetail, stejné jako v Editoru typů › Materiály). Vše přes příkazy.
 import { useState } from 'preact/hooks';
+import { openMaterials } from '../session/material-pick.ts';
 import type { Session } from '../session/session.ts';
-import { HatchSwatch } from './HatchSwatch.tsx';
-import { SchemaForm } from './SchemaForm.tsx';
-import { LevelSelect } from './priorities/LevelList.tsx';
-import { openPriorities } from '../session/priorities-dialog.ts';
-
-const LABELS: Record<string, string> = {
-  name: 'Název',
-  category: 'Kategorie',
-  color: 'Barva',
-  hatchId: 'Šrafa',
-  hatchPen: 'Pero šrafy',
-  lineColor: 'Barva čar 2D',
-  fillColor: 'Barva výplně 2D',
-  transparent3D: 'Průhledný ve 3D',
-  note: 'Poznámka',
-};
-
-/** Pole panelu bez úrovně priority (ta má vlastní volbu s odkazem na okno priorit). */
-const { joinLevelId: _level, ...FIELDS } = MATERIAL_FIELDS;
-
-const HATCH_OPTIONS = HATCH_LIBRARY.map((h) => ({ value: h.id, label: `${h.order}. ${h.name}` }));
-
-/** Úroveň priority spojování materiálu a odkaz na okno Nastavení → Priority spojování. */
-function JoinLevelField({ s, m }: { s: Session; m: Material }) {
-  return (
-    <>
-      <label>
-        Priorita spojování
-        <span class="muted">spoje stěn: úroveň výš projede nižší</span>
-        <LevelSelect s={s} m={m} testid="material-join-level" />
-      </label>
-      <button data-testid="material-priorities" onClick={() => openPriorities(s)}>
-        Priority spojování…
-      </button>
-    </>
-  );
-}
-
-function Detail({ s, m }: { s: Session; m: Material }) {
-  const use = materialUsage(s.model, m.id);
-  const others = Object.values(s.model.materials).filter((x) => x.id !== m.id);
-  const [replacement, setReplacement] = useState(others[0]?.id ?? '');
-  const update = (key: string, value: unknown) =>
-    s.run('material.update', { materialId: m.id, [key]: value });
-  return (
-    <div class="material-detail" data-testid="material-detail">
-      <SchemaForm
-        fields={FIELDS}
-        labels={LABELS}
-        value={m as unknown as Record<string, unknown>}
-        options={{ hatchId: HATCH_OPTIONS }}
-        derived={{ lineColor: materialLines(m), fillColor: materialFill(m) }}
-        onChange={update}
-      />
-      <JoinLevelField s={s} m={m} />
-      <p class="muted" data-testid="material-usage">
-        Použití: {use.elements} prvků, {use.types} skladeb
-      </p>
-      <button onClick={() => s.run('material.duplicate', { materialId: m.id })}>Duplikovat</button>
-      {use.types > 0 && (
-        <label>
-          Náhrada při smazání
-          <select value={replacement} onChange={(e) => setReplacement(e.currentTarget.value)}>
-            {others.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <button
-        data-testid="material-delete"
-        onClick={() =>
-          s.run('material.delete', {
-            materialId: m.id,
-            ...(use.types > 0 ? { replacementId: replacement } : {}),
-          })
-        }
-      >
-        Smazat
-      </button>
-    </div>
-  );
-}
+import { MaterialDetail } from './materials/MaterialDetail.tsx';
+import { MaterialSwatch } from './materials/MaterialSwatch.tsx';
+import { createMaterial } from './materials/new-material.ts';
 
 export function MaterialsPanel({ s }: { s: Session }) {
   const [query, setQuery] = useState('');
@@ -102,9 +13,23 @@ export function MaterialsPanel({ s }: { s: Session }) {
   const all = Object.values(s.model.materials);
   const q = query.trim().toLowerCase();
   const shown = all.filter((m) => !q || `${m.name} ${m.category}`.toLowerCase().includes(q));
+  const add = () => {
+    const id = createMaterial(s, (open && s.model.materials[open]?.category) || 'Ostatní');
+    if (!id) return;
+    setQuery('');
+    setOpen(id);
+  };
   return (
     <section data-testid="materials">
       <h2>Materiály · {all.length}</h2>
+      <span class="row">
+        <button data-testid="material-new" onClick={add}>
+          + Nový
+        </button>
+        <button data-testid="material-open-tab" onClick={() => openMaterials(s, open)}>
+          Editor materiálů…
+        </button>
+      </span>
       <input
         data-testid="material-search"
         placeholder="Hledat…"
@@ -119,16 +44,13 @@ export function MaterialsPanel({ s }: { s: Session }) {
               data-testid="material-row"
               onClick={() => setOpen(open === m.id ? null : m.id)}
             >
-              <HatchSwatch
-                hatch={s.model.display.hatches[m.hatchId]}
-                lines={materialLines(m)}
-                fill={materialFill(m)}
-                size={28}
-              />
+              <MaterialSwatch model={s.model} m={m} size={28} />
               <span>{m.name}</span>
               <span class="muted">{m.category}</span>
             </button>
-            {open === m.id && <Detail s={s} m={m} />}
+            {open === m.id && (
+              <MaterialDetail s={s} m={m} onDuplicated={setOpen} onDeleted={() => setOpen(null)} />
+            )}
           </li>
         ))}
       </ul>

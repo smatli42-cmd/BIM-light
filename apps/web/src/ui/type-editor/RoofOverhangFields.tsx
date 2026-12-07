@@ -4,6 +4,7 @@
 import { layerOverhang, type RoofType, type Soffit, type WallLayer } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { MaterialField } from '../materials/MaterialPicker.tsx';
 
 const LABEL = { continue: 'pokračuje', stop: 'končí u stěny' } as const;
 
@@ -45,18 +46,7 @@ export function LayerOverhangChoice(p: {
 }
 
 function SoffitMaterial(p: { s: Session; value: string; onPick: (id: string) => void }) {
-  return (
-    <label>
-      Materiál
-      <select value={p.value} onChange={(e) => p.onPick(e.currentTarget.value)}>
-        {Object.values(p.s.model.materials).map((m) => (
-          <option key={m.id} value={m.id}>
-            {m.name}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  return <MaterialField s={p.s} title="Materiál podbití" value={p.value} onPick={p.onPick} />;
 }
 
 function SoffitFields(p: { s: Session; type: RoofType; which: 'eave' | 'gable'; label: string }) {

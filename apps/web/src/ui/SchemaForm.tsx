@@ -1,6 +1,7 @@
 // Formulář generovaný z popisu parametrů příkazu (základ 15b): typ pole podle JSON schématu,
 // popisek z popisu. Přidání vlastnosti = záznam v popisu, ne nové pole v UI.
 import type { JsonSchema } from '@bim-light/core';
+import type { ComponentChild } from 'preact';
 
 export interface FieldOption {
   readonly value: string;
@@ -16,6 +17,8 @@ interface Props {
   /** Odvozené hodnoty pro pole s null (např. 2D barvy z barvy materiálu, dopočítaný počet výšek). */
   readonly derived?: Readonly<Record<string, string>>;
   readonly onChange: (key: string, value: unknown) => void;
+  /** Pole s vlastním ovládáním (např. výběr materiálu s „…“): dostane hodnotu a zápis. */
+  readonly custom?: Readonly<Record<string, (value: unknown, set: (v: unknown) => void) => ComponentChild>>;
 }
 
 const isColor = (s: JsonSchema) => /barva/.test(s.description ?? '') && !s.enum;
@@ -102,7 +105,7 @@ export function SchemaForm(p: Props) {
       {Object.entries(p.fields).map(([k, s]) => (
         <label key={k}>
           {p.labels[k] ?? k}
-          <Field k={k} s={s} p={p} />
+          {p.custom?.[k]?.(p.value[k], (x) => p.onChange(k, x)) ?? <Field k={k} s={s} p={p} />}
         </label>
       ))}
     </div>
