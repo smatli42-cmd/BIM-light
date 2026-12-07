@@ -1,0 +1,37 @@
+// Povrchy místností ukázkového domu (prvky stavby 9): přesunuto z house.ts (základ 33).
+import type { Id } from '../ids/index.ts';
+import { elevationPanels } from '../room-elevation/panels.ts';
+import type { SampleContext } from './types.ts';
+
+/**
+ * Povrchy místnosti (prvky stavby 9): koupelna obklad do 1,50 m a dlažba na střed, kuchyně dlažba
+ * s počátkem spárořezu posunutým o půl dlaždice (bez úzkých řezů u stěn) a kazetovým podhledem 600 × 600
+ * (rastr na střed), pokoje sokl a vinyl;
+ * koupelna má výkres obkladu (rozvinutý pohled) a stěna A (sprcha) vlastní zóny – obklad až ke stropu.
+ */
+export function coverings(c: SampleContext, roomId: Id, name: string) {
+  const wet = name === 'Koupelna';
+  const tiled = wet || name === 'Kuchyně';
+  const zones = wet
+    ? [
+        { typeId: 'cov-tiling-300x600', top: 1500 },
+        { typeId: 'cov-paint-white', top: null },
+      ]
+    : [
+        { typeId: 'cov-skirting-tiles', top: 80 },
+        { typeId: 'cov-paint-white', top: null },
+      ];
+  c.run('covering.setZones', { roomId, zones });
+  const floor = tiled ? 'cov-floor-tiles-600' : 'cov-vinyl-oak';
+  c.run('covering.assign', { roomId, place: 'floor', typeId: floor });
+  const ceiling = wet ? 'cov-ceiling-sdk' : name === 'Kuchyně' ? 'cov-ceiling-grid-600' : 'cov-paint-white';
+  c.run('covering.assign', { roomId, place: 'ceiling', typeId: ceiling });
+  if (name === 'Kuchyně') c.run('covering.setOrigin', { roomId, place: 'floor', offset: { x: 300, y: 0 } });
+  // Výkres obkladu koupelny (rozvinutý pohled, Obsah → Projekt → Výkresy obkladu).
+  if (!wet) return;
+  c.run('roomElevation.create', { roomId });
+  const room = c.model.rooms[roomId];
+  const a = room && elevationPanels(c.model, room, null, 25).find((p) => p.wallId);
+  const shower = { roomId, wallId: a?.wallId, side: a?.side, index: 1, typeId: 'cov-tiling-300x600' };
+  if (a?.wallId) c.run('covering.setZone', shower);
+}
