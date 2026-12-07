@@ -144,7 +144,7 @@ schodnicemi stojí za vnějším lícem schodnice a kotví se od její horní hr
 - zadaná čára může ležet v **ose** ramene, nebo na **levém / pravém** okraji (ve směru výstupu);
 - v zalomení je **podesta** (čtverec šířky ramene), nebo **zabíhavé stupně**; u schodiště s více lomy jde
   v info boxu (*Lom 1*, *Lom 2*…) zvolit každý lom zvlášť; předvolby **do L** a **do U se zabíhavými stupni**;
-- **točité** (rameno po oblouku kolem volného zrcadla, viz níže); vřetenové schodiště přijde později.
+- **točité** (rameno po oblouku kolem volného zrcadla) a **vřetenové** (kolem vřetena), viz níže.
 
 ## Zabíhavé stupně
 
@@ -187,6 +187,27 @@ a **vnitřní / vnější okraj** (mění poloměr). AI zadá totéž příkazy 
 **Typický postup:** zvol vnitřní poloměr podle místa (zrcadlo 300–600 mm), nech úhel vyjít z výpočtu a podívej
 se do Kontroly; je-li nejužší stupeň u zrcadla úzký, přijmi opravu nebo zvětši šířku. Ukázky:
 [točité kolem zrcadla](ukazka:schodiste-tocite), [rameno po oblouku za podestou](ukazka:schodiste-oblouk-rameno).
+
+## Vřetenové schodiště
+
+Vřetenové schodiště má klínové stupně kolem **vřetena** – svislé trubky ve středu oblouku, která stupně nese.
+Vřeteno je díl skladby typu (*Prut (vřeteno)*: průměr, přesah nad poslední stupeň, uložení dole); v půdorysu
+je obrys kruhu, ve 3D trubka, v IFC sloupek. Schodiště může mít až **dvě otáčky** (vysoké podlaží) – kde
+stupně leží nad sebou, Kontrola měří **podchodnou výšku** k vyššímu stupni. U vřetena se stupně sbíhají ze své
+podstaty, proto se posuzuje *b* na výstupní čáře; Kontrola hlídá, aby vřeteno nezasahovalo do stupňů
+(oprava: vnitřní poloměr na líc vřetena).
+
+**Jak na to:** nástroj *Schodiště › Předvolba › Vřetenové*, klikni nástup a směr výstupu. Program sám vezme
+(nebo založí) typ **Vřetenové** – vřeteno Ø 160, dřevěné stupnice, pravidla pro vedlejší schodiště – a středový
+úhel spočítá tak, aby nad sebou vyšla podchodná výška; úhel jde zadat i ručně. AI: `stair.createPreset`
+(`shape: "spiral"`). **Typický postup:** vřetenové dej do rohu nebo do kruhového otvoru, zábradlí na vnější
+straně; ve vysokém podlaží nech úhel přes 360° a podívej se do Kontroly. Ukázky:
+[vřetenové](ukazka:schodiste-vretenove), [450° ve vysokém podlaží](ukazka:schodiste-vretenove-450).
+
+**Díly skladby po oblouku a na zabíhavých stupních.** Těleso, obklad stupnic a čel, pásy pod stupni i boční
+schodnice se na rameni po oblouku a se zabíhavými stupni skládají z rovných plošek po stupních – každý díl
+s vlastním materiálem. Přesah stupnice a tvar zakončení (ozub, svislý řez) se tu zatím nepoužijí. Ukázka:
+[díly po oblouku](ukazka:schodiste-oblouk-skladba).
 
 ## Atyp stupně (vlastní tvar)
 

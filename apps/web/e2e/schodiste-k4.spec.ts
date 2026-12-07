@@ -1,6 +1,7 @@
 // Prohlížečové testy etapy K4a (navrh-schodiste-ai-2 tabulka etap K4 – oblouky): nástroj Schodiště › Předvolba ›
 // Točité (vnitřní poloměr, středový úhel), výběr klikem do stupně, Kontrola nejužšího stupně u zrcadla, úchop
-// konce oblouku mění středový úhel, Ctrl+Z; ukázka schodiste-tocite se načte.
+// konce oblouku mění středový úhel, Ctrl+Z; ukázka schodiste-tocite se načte. K4b: předvolba Vřetenové
+// (typ se skladbou s vřetenem), ukázky vřetenových a dílů po oblouku.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, open, run } from './helpers.ts';
 
@@ -53,4 +54,30 @@ test(`${N}: ukázka schodiste-tocite – změna úhlu příkazem, jeden krok Zp�
   await expect.poll(async () => (await zones(page))[0]?.[0]?.arc?.sweep).toBe(300);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await zones(page))[0]?.[0]?.arc?.sweep).toBe(before);
+});
+
+test(`${N}: předvolba Vřetenové – typ se skladbou s vřetenem, úhel ze stupňů`, async ({ page }) => {
+  await open(page);
+  await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+  await page.getByTestId('tool-stair').click();
+  await page.getByTestId('stair-method-preset').click();
+  await page.getByTestId('stair-preset').selectOption('spiral');
+  await expect(page.getByTestId('stair-radius')).toHaveCount(0);
+  await clickAt(page, 2000, 0);
+  await clickAt(page, 2000, 1000);
+  await expect.poll(async () => (await zones(page))[0]?.[0]?.arc?.sweep ?? 0).toBeGreaterThan(200);
+  const asm = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const s = Object.values(m.stairs)[0]!;
+    return m.stairTypes[s.typeId]?.assembly?.key;
+  });
+  expect(asm).toBe('vretenove');
+});
+
+test(`${N}: ukázky vřetenových a dílů po oblouku se načtou bez chyby`, async ({ page }) => {
+  for (const key of ['schodiste-vretenove', 'schodiste-vretenove-450', 'schodiste-oblouk-skladba']) {
+    await page.goto(`./?ukazka=${key}`);
+    await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().stairs).length > 0);
+    await expect(page.getByTestId('guard-error')).toHaveCount(0);
+  }
 });
