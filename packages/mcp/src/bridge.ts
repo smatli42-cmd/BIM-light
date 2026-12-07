@@ -2,9 +2,17 @@
 // Nástroje sady jsou z registru jádra přes AiSession (základ 15 – popisy a schémata se nepíšou ručně); tady
 // přibývají jen nástroje souboru (project.open / project.save) a převod obrázku na PNG. Bez přenosu (stdio)
 // – ten je v main.ts, takže most jde testovat bez sítě.
-import { AiSession, aiTools, type Model, type ToolDescription } from '@bim-light/core';
+import {
+  AiSession,
+  aiTools,
+  describeTool,
+  objectSchema,
+  toToolName,
+  withToolNames,
+  type Model,
+  type ToolDescription,
+} from '@bim-light/core';
 import { FileError, openProject, saveTarget, writeProject } from './files.ts';
-import { toMcpName, withToolNames } from './names.ts';
 import { svgToPng } from './png.ts';
 import { PROJECT_TOOLS } from './project-tools.ts';
 
@@ -29,20 +37,6 @@ const error = (code: string, message: string): McpResult => ({
   isError: true,
 });
 
-/** Popis pro AI: text z registru, příklady volání a u zápisu zásady odpovědi. */
-function describe(t: ToolDescription): string {
-  const examples = (t.examples ?? []).map((e) => `  ${toMcpName(t.name)} ${JSON.stringify(e)}`);
-  const write = t.readOnly
-    ? ''
-    : '\nZápis vrací diff (co přibylo / zmizelo / změnilo se) a findings (nálezy kontroly added / removed, ' +
-      'open = kolik jich zbývá); dryRun: true = nanečisto.';
-  return `${t.description}${write}${examples.length ? `\nPříklady:\n${examples.join('\n')}` : ''}`;
-}
-
-/** Schéma pro MCP: vrchol musí být objekt (i u schématu s alternativami oneOf). */
-const objectSchema = (s: ToolDescription['inputSchema']) =>
-  ({ type: 'object', ...s }) as unknown as Record<string, unknown>;
-
 /** Nástroje, které mohou zahodit nebo přepsat práci (klient MCP je může nechat potvrdit). */
 const DESTRUCTIVE = new Set(['stair.delete', 'project.open', 'project.save']);
 
@@ -57,14 +51,14 @@ export class Bridge {
 
   constructor() {
     const tools = [...PROJECT_TOOLS, ...aiTools()];
-    for (const t of tools) this.byMcp.set(toMcpName(t.name), t);
+    for (const t of tools) this.byMcp.set(toToolName(t.name), t);
     this.known = new Set(tools.map((t) => t.name));
   }
 
   listTools(): McpTool[] {
     return [...this.byMcp.entries()].map(([name, t]) => ({
       name,
-      description: describe(t),
+      description: describeTool(t),
       inputSchema: objectSchema(t.inputSchema),
       annotations: {
         readOnlyHint: t.readOnly,

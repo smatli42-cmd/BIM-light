@@ -49,6 +49,9 @@ export class Editor {
   private readonly steps: History;
   private readonly listeners = new Set<(m: Model) => void>();
   private readonly previews = new ModelLru<Model | null>(PREVIEW_MEMO_LIMIT);
+  /** Id, která se vydají přednostně (přehrání dávky AI se stejnými id jako v náhledu, K6). */
+  private idQueue: string[] = [];
+  private readonly nextId = () => this.idQueue.shift() ?? this.options.newId();
   variant: VariantRef;
 
   constructor(
@@ -92,7 +95,7 @@ export class Editor {
       return { ok: false, error: { code: 'invalid-params', message: problems.join('; ') } };
     let result: CommandResult;
     try {
-      result = def.run(this.current, params, { newId: this.options.newId, variant: this.variant });
+      result = def.run(this.current, params, { newId: this.nextId, variant: this.variant });
     } catch (e) {
       if (e instanceof CommandFailure) return { ok: false, error: { code: e.code, message: e.message } };
       throw e;
@@ -132,7 +135,7 @@ export class Editor {
   private tryRun(def: AnyCommand, params: unknown): Model | null {
     countWork('preview');
     try {
-      const run = def.run(this.current, params, { newId: this.options.newId, variant: this.variant }).model;
+      const run = def.run(this.current, params, { newId: this.nextId, variant: this.variant }).model;
       const m = this.follow(run);
       const bad = lockViolations(m).length || openingViolations(this.current, m).length;
       if (bad || wallShapeViolation(this.current, m)) return null;
@@ -145,7 +148,20 @@ export class Editor {
 
   /** Navázané přepočty po příkazu (commands/follow.ts). */
   private follow(after: Model, notes?: string[]): Model {
-    return followAll(this.current, after, { newId: this.options.newId, variant: this.variant }, notes);
+    return followAll(this.current, after, { newId: this.nextId, variant: this.variant }, notes);
+  }
+
+  /**
+   * Spustí `fn` tak, že nová id se berou nejdřív ze seznamu `ids`, pak zase z generátoru (přehrání zápisů
+   * dávky AI: prvky dostanou stejná id jako v náhledu, takže na ně navazující příkazy sedí).
+   */
+  withIds<T>(ids: readonly string[], fn: () => T): T {
+    this.idQueue = [...ids];
+    try {
+      return fn();
+    } finally {
+      this.idQueue = [];
+    }
   }
 
   /** Spustí dotaz (jen čtení, bez Undo) podle jména s parametry v JSON. */

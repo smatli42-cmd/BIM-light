@@ -7,11 +7,12 @@ import { Editor, type HistoryMark } from '../commands/editor.ts';
 import type { CommandRegistry, ToolDescription } from '../commands/registry.ts';
 import { createGlobalId } from '../ids/global-id.ts';
 import type { IdGenerator } from '../ids/index.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, VariantRef } from '../model/types.ts';
 import { stepsLabel } from '../stair/calc.ts';
 import { stairGeometry } from '../stair/geometry.ts';
 import { findingsDelta, modelDiff } from './diff.ts';
 import { SESSION_TOOLS, STAIR_TOOLSET, withDryRun } from './toolset.ts';
+import { WriteLog, type AiWrite } from './write-log.ts';
 
 export interface ToolReply {
   readonly ok: boolean;
@@ -23,36 +24,65 @@ export interface AiSessionOptions {
   readonly registry?: CommandRegistry;
   readonly newId?: IdGenerator;
   readonly toolset?: readonly string[];
+  /** Nástroje sezení (ai.batch, history.undo); výchozí oba. Okno AI v aplikaci má dávku samo (K6). */
+  readonly sessionTools?: readonly string[];
+  /** Varianta modelu, ve které se pracuje (jako editor aplikace). */
+  readonly variant?: VariantRef;
 }
+
+export type AiChanges = ReturnType<AiSession['changes']>;
 
 type StairLine = { id: string; error: string } | { id: string; label: string; perFlight: number[] };
 
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
 
-/** Nástroje sady pro AI bez otevřeného projektu (seznam pro klienta MCP). */
+/** Nástroje sady pro AI bez otevřeného projektu (seznam pro klienta MCP i okno AI v aplikaci). */
 export function aiTools(
   registry: CommandRegistry = createCoreRegistry(),
   names: ReadonlySet<string> = new Set(STAIR_TOOLSET),
+  sessionTools: ReadonlySet<string> = new Set(SESSION_TOOLS.map((t) => t.name)),
 ): ToolDescription[] {
   const fromRegistry = registry
     .toolDescriptions()
     .filter((t) => names.has(t.name))
     .map((t) => (t.readOnly ? t : { ...t, inputSchema: withDryRun(t.inputSchema) }));
-  return [...fromRegistry, ...SESSION_TOOLS];
+  return [...fromRegistry, ...SESSION_TOOLS.filter((t) => sessionTools.has(t.name))];
 }
 
 export class AiSession {
   private readonly registry: CommandRegistry;
   private readonly newId: IdGenerator;
   private readonly names: ReadonlySet<string>;
+  private readonly own: ReadonlySet<string>;
+  private readonly variant: VariantRef | undefined;
   private editor: Editor;
   private batch: { mark: HistoryMark; label: string } | null = null;
+  private log = new WriteLog();
+  /** Id vydaná během právě běžícího zápisu (záznam pro přehrání). */
+  private recording: string[] | null = null;
 
   constructor(model: Model, options: AiSessionOptions = {}) {
     this.registry = options.registry ?? createCoreRegistry();
-    this.newId = options.newId ?? (() => createGlobalId());
+    const base = options.newId ?? (() => createGlobalId());
+    this.newId = () => {
+      const id = base();
+      this.recording?.push(id);
+      return id;
+    };
     this.names = new Set(options.toolset ?? STAIR_TOOLSET);
-    this.editor = new Editor(model, { registry: this.registry, newId: this.newId });
+    this.own = new Set(options.sessionTools ?? SESSION_TOOLS.map((t) => t.name));
+    this.variant = options.variant;
+    this.editor = this.createEditor(model);
+  }
+
+  private createEditor(model: Model): Editor {
+    const variant = this.variant ? { variant: this.variant } : {};
+    return new Editor(model, { registry: this.registry, newId: this.newId, ...variant });
+  }
+
+  /** Zápisy, které změnily model (bez nanečisto, bez vrácených) – pro přehrání po Potvrdit (K6). */
+  get writes(): AiWrite[] {
+    return this.log.writes;
   }
 
   get model(): Model {
@@ -65,20 +95,21 @@ export class AiSession {
 
   /** Nahradí projekt (otevření souboru): historie a dávka se zahodí. */
   load(model: Model) {
-    this.editor = new Editor(model, { registry: this.registry, newId: this.newId });
+    this.editor = this.createEditor(model);
     this.batch = null;
+    this.log = new WriteLog();
   }
 
   /** Popisy nástrojů sady: z registru (zápisy s dryRun) a nástroje sezení. */
   tools(): ToolDescription[] {
-    return aiTools(this.registry, this.names);
+    return aiTools(this.registry, this.names, this.own);
   }
 
   /** Zavolá nástroj; argumenty i výsledek jsou JSON. */
   call(name: string, args: unknown = {}): ToolReply {
     const params = (args ?? {}) as Record<string, unknown>;
-    if (name === 'ai.batch') return this.batchCall(params);
-    if (name === 'history.undo') return this.undo();
+    if (this.own.has(name) && name === 'ai.batch') return this.batchCall(params);
+    if (this.own.has(name) && name === 'history.undo') return this.undo();
     if (!this.names.has(name)) return fail('unknown-tool', `Nástroj ${name} není v sadě (seznam nástrojů)`);
     if (this.registry.getQuery(name)) {
       const r = this.editor.query(name, params);
@@ -91,7 +122,11 @@ export class AiSession {
     const { dryRun, ...rest } = params;
     const before = this.editor.model;
     const mark = dryRun === true ? this.editor.mark() : null;
+    this.recording = mark ? null : [];
     const r = this.editor.execute(name, rest);
+    const ids = this.recording ?? [];
+    this.recording = null;
+    if (r.ok && !mark) this.log.add({ name, params: rest, ids });
     if (!r.ok) {
       if (mark) this.editor.rollback(mark);
       return { ok: false, error: r.error };
@@ -103,15 +138,15 @@ export class AiSession {
       data: {
         created: r.created,
         ...(mark ? { dryRun: true } : {}),
-        ...this.report(before, after),
+        ...this.changes(before, after),
         ...(r.notes ? { notes: r.notes } : {}),
         ...(this.batch ? { batch: this.batch.label } : {}),
       },
     };
   }
 
-  /** Rozdíl, změna nálezů a souhrn dotčených schodišť. */
-  private report(before: Model, after: Model) {
+  /** Rozdíl, změna nálezů a souhrn dotčených schodišť (výchozí `after` = současný model sezení). */
+  changes(before: Model, after: Model = this.editor.model) {
     const diff = modelDiff(before, after);
     const touched = [...(diff.stairs?.added ?? []), ...(diff.stairs?.changed ?? [])];
     const stairs = touched.flatMap((id): StairLine[] => {
@@ -132,6 +167,7 @@ export class AiSession {
         return fail('invalid', `Dávka „${this.batch.label}“ je otevřená – commit nebo rollback`);
       const label = typeof p['label'] === 'string' && p['label'] ? p['label'] : 'Úprava AI';
       this.batch = { mark: this.editor.mark(), label };
+      this.log.begin();
       return { ok: true, data: { batch: label } };
     }
     if (action !== 'commit' && action !== 'rollback')
@@ -141,10 +177,12 @@ export class AiSession {
     this.batch = null;
     if (action === 'rollback') {
       this.editor.rollback(b.mark);
+      this.log.rollback();
       return { ok: true, data: { rolledBack: b.label } };
     }
-    const report = this.report(b.mark.model, this.editor.model);
+    const report = this.changes(b.mark.model);
     const squashed = this.editor.squash(b.mark, b.label);
+    this.log.commit();
     return { ok: true, data: { committed: b.label, steps: squashed ? 1 : 0, ...report } };
   }
 
@@ -153,6 +191,7 @@ export class AiSession {
     const label = this.editor.history.at(-1);
     const before = this.editor.model;
     if (!this.editor.undo()) return fail('invalid', 'Není co vracet');
-    return { ok: true, data: { undone: label, ...this.report(before, this.editor.model) } };
+    this.log.undo();
+    return { ok: true, data: { undone: label, ...this.changes(before) } };
   }
 }
