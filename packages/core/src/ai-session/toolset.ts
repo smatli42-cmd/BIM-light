@@ -1,4 +1,4 @@
-// Kurátorovaná sada nástrojů pro AI – schodiště (navrh-schodiste-2 část 3, etapa K0). AI nedostane celý registr
+// Kurátorovaná sada nástrojů pro AI – schodiště (navrh-schodiste-2 část 3, etapa K0; skladba a díly K2). AI nedostane celý registr
 // (~460 nástrojů), jen tuto sadu; popisy a schémata se berou z registru (základ 15), sezení přidá jen `dryRun`
 // u zápisů a své nástroje (dávka, krok zpět). Fixes v stair.check smějí volat jen příkazy z této sady.
 import type { JsonSchema } from '../commands/schema.ts';
@@ -10,6 +10,8 @@ export const STAIR_TOOLSET = [
   'stair.context',
   'stair.get',
   'stair.check',
+  'stair.parts',
+  'stairAssembly.library',
   'drawing.render',
   'stairType.list',
   'stairRules.list',
@@ -20,6 +22,8 @@ export const STAIR_TOOLSET = [
   'stair.setFootprint',
   'stair.setDivision',
   'stair.setStep',
+  'stair.setAssembly',
+  'stair.setPart',
   'railing.createOnStair',
 ] as const;
 

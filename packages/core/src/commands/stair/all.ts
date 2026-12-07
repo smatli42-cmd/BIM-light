@@ -1,4 +1,5 @@
 // Příkazy schodiště (katalog-schodiste, S1) pro registr jádra.
+import { STAIR_ASSEMBLY_COMMANDS } from './assembly.ts';
 import { stairCreate, stairCreatePreset } from './create.ts';
 import { stairSetDivision, stairSetStep } from './division.ts';
 import { stairDelete, stairUpdate } from './edit.ts';
@@ -18,4 +19,5 @@ export const STAIR_COMMANDS = [
   styleSetStairSymbol,
   ...STAIR_SUPPORT_COMMANDS,
   ...STAIR_TYPE_COMMANDS,
+  ...STAIR_ASSEMBLY_COMMANDS,
 ] as const;

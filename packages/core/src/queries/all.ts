@@ -68,6 +68,7 @@ import { roofFrameList, roofFramePreview, roofFrameTrusses } from './roof-frames
 import { dormerList, dormerTypeList } from './dormers.ts';
 import { stairCheck, stairGet } from './stair-skeleton.ts';
 import { stairContextQuery } from './stair-context.ts';
+import { stairAssemblyLibrary, stairPartsQuery } from './stair-parts.ts';
 import { drawingRender } from './drawing-render.ts';
 import { projectSummary } from './project-summary.ts';
 import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
@@ -115,6 +116,8 @@ export const CORE_QUERIES = [
   stairGet,
   stairCheck,
   stairContextQuery,
+  stairPartsQuery,
+  stairAssemblyLibrary,
   drawingRender,
   projectSummary,
   stairSolve,
