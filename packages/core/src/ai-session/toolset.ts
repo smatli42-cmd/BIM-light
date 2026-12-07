@@ -8,6 +8,7 @@ import type { ToolDescription } from '../commands/registry.ts';
 export const STAIR_TOOLSET = [
   'project.summary',
   'stair.context',
+  'input.shapes',
   'stair.get',
   'stair.check',
   'stair.parts',

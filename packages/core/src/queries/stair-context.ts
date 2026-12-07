@@ -11,6 +11,29 @@ interface Params {
   storeyId?: string;
   region?: Box;
   margin?: number;
+  limit?: number;
+}
+
+const LISTS = ['slabs', 'walls', 'openings', 'rooms', 'stairs'] as const;
+
+/** Bez oblasti by u velkého projektu přišlo celé podlaží (fronta K0-2): seznamy se zkrátí na `limit`. */
+function capped<T extends Record<string, unknown>>(ctx: T, limit: number): T & { truncated?: object } {
+  const cut = Object.fromEntries(
+    LISTS.flatMap((k) => {
+      const list = ctx[k];
+      return Array.isArray(list) && list.length > limit ? [[k, list.length]] : [];
+    }),
+  );
+  if (!Object.keys(cut).length) return ctx;
+  const out: Record<string, unknown> = { ...ctx };
+  for (const k of Object.keys(cut)) out[k] = (ctx[k] as unknown[]).slice(0, limit);
+  return {
+    ...(out as T),
+    truncated: {
+      ...cut,
+      hint: `seznamy zkrácené na ${limit} – zadejte region nebo stairId, nebo vyšší limit`,
+    },
+  };
 }
 
 function target(m: Model, p: Params): { storeyId: string; box: Box } {
@@ -38,7 +61,8 @@ export const stairContextQuery = defineQuery<Params, unknown>({
     'ceiling = strop nad, other; horní a spodní líc nad ±0, tloušťka, vrstvy skladby, obrys, otvory – stairId ' +
     'u otvoru vyříznutého schodištěm), walls (líce ref a opp jako úsečky, tloušťka, typ), openings (dveře, ' +
     'okna a otvory ve stěnách: střed na referenční čáře, šířka, výška, parapet, úrovně), rooms (obrys) ' +
-    'a stairs (schodiště v oblasti). Čti před stair.create, abys stopu položil mezi líce stěn.',
+    'a stairs (schodiště v oblasti). Seznamy delší než limit (výchozí 40) se zkrátí a truncated řekne kolik ' +
+    'jich je – pak zadej region. Čti před stair.create, abys stopu položil mezi líce stěn.',
   group: 'Schodiště',
   params: S.object(
     {
@@ -49,6 +73,7 @@ export const stairContextQuery = defineQuery<Params, unknown>({
         description: 'obdélník oblasti v mm (min = vlevo dole, max = vpravo nahoře)',
       },
       margin: S.number('rozšíření oblasti (mm), výchozí 1500', { minimum: 0 }),
+      limit: { type: 'integer', minimum: 1, description: 'nejvýš položek v každém seznamu (výchozí 40)' },
     },
     [],
   ),
@@ -59,6 +84,7 @@ export const stairContextQuery = defineQuery<Params, unknown>({
   ],
   run(m, p) {
     const t = target(m, p);
-    return stairContext(m, t.storeyId, t.box);
+    const ctx = stairContext(m, t.storeyId, t.box);
+    return ctx && capped(ctx, p.limit ?? 40);
   },
 });

@@ -1,6 +1,7 @@
 // Všechny dotazy jádra (čtení modelu pro AI). Nový dotaz = nový soubor + řádek zde.
 import { wallRoofTop } from './wall-roof.ts';
 import { draftList } from './drafts.ts';
+import { inputShapes } from './input-shapes.ts';
 import { lineTypeList } from './line-types.ts';
 import { groupList, groupOfQuery } from './groups.ts';
 import { view3dList } from './views-3d.ts';
@@ -186,5 +187,6 @@ export const CORE_QUERIES = [
   groupList,
   groupOfQuery,
   draftList,
+  inputShapes,
   lineTypeList,
 ];
