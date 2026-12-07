@@ -16,6 +16,8 @@ export interface JsonSchema {
   readonly minimum?: number;
   readonly maximum?: number;
   readonly exclusiveMinimum?: number;
+  /** Regulární výraz pro text (např. barva #rrggbb). */
+  readonly pattern?: string;
   readonly oneOf?: readonly JsonSchema[];
 }
 
@@ -66,6 +68,8 @@ export function validate(s: JsonSchema, v: unknown, at = 'params', out: string[]
   }
   if (s.enum && !s.enum.includes(v as string)) out.push(`${at}: povoleno ${s.enum.join(' / ')}`);
   if (t === 'number' || t === 'integer') checkNumber(s, v as number, at, out);
+  if (t === 'string' && s.pattern && !new RegExp(s.pattern).test(v as string))
+    out.push(`${at}: neplatný tvar (${s.description ?? s.pattern})`);
   if (t === 'object') checkObject(s, v as Record<string, unknown>, at, out);
   if (t === 'array') checkArray(s, v as unknown[], at, out);
   return out;

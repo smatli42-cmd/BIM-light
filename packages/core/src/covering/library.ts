@@ -2,12 +2,14 @@
 // s odkazem na původ (základ 21); id jsou stabilní kvůli migraci a scénám. Materiál, který projekt už má
 // stejného jména (Omítka, Sádrokarton), se použije a nový se nezakládá.
 import type { Id } from '../ids/index.ts';
-import type { Material } from '../material/types.ts';
+import { NO_PHYSICS, type Material, type MaterialPhysicsKey } from '../material/types.ts';
 import type { CoveringType } from './types.ts';
 
 export const COVERING_LIBRARY_ID = 'bim-light-coverings';
 
-const mat = (id: Id, name: string, color: string, hatchId = 'hatch.omitky'): Material => ({
+type Phys = Partial<Record<MaterialPhysicsKey, number>>;
+
+const mat = (id: Id, name: string, color: string, hatchId = 'hatch.omitky', phys: Phys = {}): Material => ({
   id,
   name,
   category: 'Omítky',
@@ -18,20 +20,31 @@ const mat = (id: Id, name: string, color: string, hatchId = 'hatch.omitky'): Mat
   fillColor: null,
   transparent3D: false,
   joinLevelId: null,
+  ...NO_PHYSICS,
+  ...phys,
   note: '',
   source: { libraryId: COVERING_LIBRARY_ID, itemId: id, version: 1 },
 });
+
+/** Orientační λ, ρ, c, μ obecných druhů (ČSN 73 0540-3); malby, vinyl a kazety neurčeno. */
+const PLASTER: Phys = { lambda: 0.88, density: 2000, heatCapacity: 840, mu: 19 };
+const CERAMIC: Phys = { lambda: 1.01, density: 2000, heatCapacity: 840, mu: 200 };
 
 /** Materiály povrchových úprav (jen pro úpravy, ne pro vrstvy stěn). */
 export const COVERING_MATERIALS: readonly Material[] = [
   mat('mat-cov-paint-white', 'Malba bílá', '#f3f1ea'),
   mat('mat-cov-paint-beige', 'Malba béžová', '#e9dcc3'),
-  mat('mat-cov-plaster', 'Omítka', '#d8cfc0'),
-  mat('mat-cov-tile-white', 'Obklad keramický bílý', '#e6edf0', 'hatch.bez-srafy'),
-  mat('mat-cov-tile-grey', 'Dlažba keramická šedá', '#9b9890', 'hatch.bez-srafy'),
+  mat('mat-cov-plaster', 'Omítka', '#d8cfc0', 'hatch.omitky', PLASTER),
+  mat('mat-cov-tile-white', 'Obklad keramický bílý', '#e6edf0', 'hatch.bez-srafy', CERAMIC),
+  mat('mat-cov-tile-grey', 'Dlažba keramická šedá', '#9b9890', 'hatch.bez-srafy', CERAMIC),
   mat('mat-cov-vinyl-oak', 'Vinyl dub', '#b8946a', 'hatch.bez-srafy'),
-  mat('mat-cov-plasterboard', 'Sádrokarton', '#cfcfc8', 'hatch.sadrokarton'),
-  mat('mat-cov-skim-grey', 'Stěrka cementová šedá', '#bdbab3', 'hatch.bez-srafy'),
+  mat('mat-cov-plasterboard', 'Sádrokarton', '#cfcfc8', 'hatch.sadrokarton', {
+    lambda: 0.22,
+    density: 750,
+    heatCapacity: 1060,
+    mu: 9,
+  }),
+  mat('mat-cov-skim-grey', 'Stěrka cementová šedá', '#bdbab3', 'hatch.bez-srafy', PLASTER),
   mat('mat-cov-mineral-tile', 'Kazeta minerální bílá', '#efeee8', 'hatch.bez-srafy'),
 ];
 

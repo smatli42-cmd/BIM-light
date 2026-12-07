@@ -52,6 +52,7 @@ import {
 } from '../stair/project.ts';
 import { projectV69toV70, projectV70toV71, projectV71toV72 } from '../railing/project.ts';
 import { projectV75toV76 } from '../room-elevation/migrate-v75.ts';
+import { beforePhysics, projectV76toV77 } from '../material/migrate-v76.ts';
 import { projectV42toV43 } from '../section/migrate-v42.ts';
 import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
 import { projectV44toV45 } from '../electro/migrate-v44.ts';
@@ -70,7 +71,7 @@ import { projectV56toV57 } from '../style/migrate-v11.ts';
 import { projectV57toV58 } from '../schedule/cut-list.ts';
 import { projectV59toV60 } from '../room/migrate-v59.ts';
 import { projectV58toV59, projectV60toV61, projectV61toV62 } from '../dormer/project.ts';
-import type { Migrations } from './migrate.ts';
+import type { MigrationStep, Migrations } from './migrate.ts';
 
 /**
  * Migrace projektu: klíč = verze, ze které se převádí. 1 → 2: šrafy jako knihovna (základ 34);
@@ -107,9 +108,10 @@ import type { Migrations } from './migrate.ts';
  * 67 → 68: schodiště (S1); 68 → 69: nášlapy, schodnice, podpory a patka schodiště; 69 → 70: zábradlí (S3); 70 → 71: kotvení a místo sloupků zábradlí na stupni;
  * 71 → 72: profily madla a sloupku, přesah madla na obou koncích, prodloužení konců zábradlí;
  * 72 → 73: čtyři konstrukce schodiště (schodnicové, konzolové se stěnou);
- * 73 → 74: zabíhavé stupně (metoda vyrovnání schodiště, nejmenší šířka zabíhavého stupně v sadě pravidel).
+ * 73 → 74: zabíhavé stupně (metoda vyrovnání schodiště, nejmenší šířka zabíhavého stupně v sadě pravidel);
+ * 76 → 77: fyzikální vlastnosti materiálu λ, ρ, c, μ (starší kroky je nedávají – LIBRARY_STEPS).
  */
-export const PROJECT_MIGRATIONS: Migrations = {
+const STEPS: Migrations = {
   1: projectV1toV2,
   2: projectV2toV3,
   3: projectV3toV4,
@@ -185,4 +187,16 @@ export const PROJECT_MIGRATIONS: Migrations = {
   73: projectV73toV74,
   74: projectV74toV75,
   75: projectV75toV76,
+  76: projectV76toV77,
+};
+
+/**
+ * Kroky, které doplňují materiály z dnešních knihoven (úpravy povrchů, střechy, dřevo C24, ocel S235):
+ * výsledek bez λ, ρ, c, μ jako v době kroku (otisky revize 03-3); hodnoty doplní krok 76 → 77.
+ */
+const LIBRARY_STEPS: readonly number[] = [26, 41, 46, 50];
+
+export const PROJECT_MIGRATIONS: Migrations = {
+  ...STEPS,
+  ...Object.fromEntries(LIBRARY_STEPS.map((v) => [v, beforePhysics(STEPS[v] as MigrationStep)])),
 };

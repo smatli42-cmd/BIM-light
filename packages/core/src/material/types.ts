@@ -1,6 +1,6 @@
-// Materiál (základy 10, 34; katalog šraf a materiálů): jen základní vlastnosti. Šrafu jen odkazuje
-// (šrafa je samostatná položka knihovny), barva je u materiálu. Tepelné vlastnosti, cena, GWP aj.
-// zatím ne: přidají se novou verzí schématu s migrací a popisem parametru (základy 9, 15b).
+// Materiál (základy 10, 34; katalog šraf a materiálů): základní vlastnosti a fyzikální vlastnosti pro
+// výpočet skladby (λ, ρ, c, μ; rozhodnutí uživatele 2026-12-08). Šrafu jen odkazuje (šrafa je samostatná
+// položka knihovny), barva je u materiálu. Cena, GWP a vzduchová vrstva zatím ne (etapa výpočtů).
 import type { Id } from '../ids/index.ts';
 import type { LibraryRef } from '../model/types.ts';
 
@@ -39,6 +39,45 @@ export interface Material {
    * projede úroveň níž (join-priority/rank.ts).
    */
   readonly joinLevelId: Id | null;
+  /** Tepelná vodivost λ [W/(m·K)]; null = neurčeno. */
+  readonly lambda: number | null;
+  /** Objemová hmotnost ρ [kg/m³]; null = neurčeno. */
+  readonly density: number | null;
+  /** Měrná tepelná kapacita c [J/(kg·K)]; null = neurčeno. */
+  readonly heatCapacity: number | null;
+  /** Faktor difuzního odporu μ [–]; null = neurčeno (u kovů a skla parotěsné). */
+  readonly mu: number | null;
   readonly note: string;
   readonly source?: LibraryRef;
 }
+
+export type MaterialPhysicsKey = 'lambda' | 'density' | 'heatCapacity' | 'mu';
+
+/** Popis fyzikální vlastnosti: značka, jednotka a rozumný rozsah (kontrola vstupu). */
+export interface MaterialPhysicsInfo {
+  readonly key: MaterialPhysicsKey;
+  readonly label: string;
+  readonly unit: string;
+  readonly min: number;
+  readonly max: number;
+}
+
+/** Fyzikální vlastnosti materiálu pro výpočet U a kondenzace (ČSN 73 0540); rozsah = mez fyziky. */
+export const MATERIAL_PHYSICS: readonly MaterialPhysicsInfo[] = [
+  { key: 'lambda', label: 'Tepelná vodivost λ', unit: 'W/(m·K)', min: 0.001, max: 500 },
+  { key: 'density', label: 'Objemová hmotnost ρ', unit: 'kg/m³', min: 1, max: 25000 },
+  { key: 'heatCapacity', label: 'Měrná tepelná kapacita c', unit: 'J/(kg·K)', min: 1, max: 10000 },
+  { key: 'mu', label: 'Faktor difuzního odporu μ', unit: '–', min: 1, max: 10000000 },
+];
+
+/** Bez fyzikálních vlastností (všechny neurčené). */
+export const NO_PHYSICS: Readonly<Record<MaterialPhysicsKey, null>> = {
+  lambda: null,
+  density: null,
+  heatCapacity: null,
+  mu: null,
+};
+
+/** Platná barva materiálu: #rrggbb. */
+export const HEX_COLOR = '^#[0-9a-fA-F]{6}$';
+export const isHexColor = (c: string): boolean => new RegExp(HEX_COLOR).test(c);

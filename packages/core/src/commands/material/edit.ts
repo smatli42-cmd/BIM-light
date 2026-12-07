@@ -1,6 +1,6 @@
 // Příkazy materiálu (katalog šraf a materiálů): vytvoř, duplikuj, uprav, smaž (s náhradou).
 // Každý je jeden krok Undo (základ 6). Šrafu materiál jen odkazuje (základ 34).
-import type { Material, MaterialCategory } from '../../material/types.ts';
+import { NO_PHYSICS, type Material, type MaterialCategory } from '../../material/types.ts';
 import { mapMaterials } from '../../material/holders.ts';
 import { materialUsage } from '../../material/usage.ts';
 import { S } from '../schema.ts';
@@ -17,7 +17,9 @@ export const materialCreate = defineCommand<
   description:
     'Vytvoří materiál: název (jedinečný), kategorie, barva (#rrggbb, 2D barvy se z ní odvodí), šrafa ' +
     '(id z hatch.list), volitelně pero šrafy, přepsané 2D barvy, průhlednost ve 3D, úroveň priority ' +
-    'spojování joinLevelId (výchozí null = podle kategorie; viz material.priorities) a poznámka.',
+    'spojování joinLevelId (výchozí null = podle kategorie; viz material.priorities), fyzikální vlastnosti ' +
+    'lambda λ W/(m·K), density ρ kg/m³, heatCapacity c J/(kg·K), mu μ (null = neurčeno) a poznámka. ' +
+    'Víc materiálů najednou: material.createMany; z knihovny: material.load.',
   group: 'Materiál',
   params: S.object(MATERIAL_FIELDS, ['name', 'category', 'color', 'hatchId']),
   run(model, p, ctx) {
@@ -27,6 +29,7 @@ export const materialCreate = defineCommand<
       fillColor: null,
       transparent3D: false,
       joinLevelId: null,
+      ...NO_PHYSICS,
       note: '',
       ...p,
       id: ctx.newId(),

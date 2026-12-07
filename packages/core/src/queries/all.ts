@@ -10,7 +10,7 @@ import { elementGraphics } from './element-graphics.ts';
 import { elementInfoQuery } from './element-info.ts';
 import { elementFind } from './find.ts';
 import { selectionBox } from './selection-box.ts';
-import { hatchList, materialList } from './materials.ts';
+import { hatchList, materialLibrary, materialList } from './materials.ts';
 import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
 import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
@@ -162,6 +162,7 @@ export const CORE_QUERIES = [
   dimensionList,
   hatchList,
   materialList,
+  materialLibrary,
   materialPriorities,
   viewInfo,
   styleParts,

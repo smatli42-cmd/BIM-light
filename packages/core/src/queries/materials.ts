@@ -4,6 +4,7 @@ import { HATCH_LIBRARY } from '../hatch/registry.ts';
 import { materialFill, materialLines } from '../material/colors.ts';
 import { materialUsage } from '../material/usage.ts';
 import { joinRank, materialLevel } from '../join-priority/rank.ts';
+import { catalogInProject, materialCatalog } from '../material/catalog.ts';
 import { defineQuery } from './types.ts';
 
 export const hatchList = defineQuery<Record<string, never>, unknown>({
@@ -32,7 +33,8 @@ export const materialList = defineQuery<Record<string, never>, unknown>({
   description:
     'Vrátí materiály projektu: id, název, kategorie, barva, šrafa (id), pero šrafy, výsledné 2D barvy ' +
     'čar a výplně (odvozené nebo přepsané), průhlednost ve 3D, úroveň priority spojování (joinLevelId, výslovně / podle kategorie, joinRank = pořadí zdola), poznámka a použití ' +
-    '(počet prvků a skladeb).',
+    '(počet prvků a skladeb), fyzikální vlastnosti lambda λ W/(m·K), density ρ kg/m³, heatCapacity c ' +
+    'J/(kg·K), mu μ (null = neurčeno) a původ v knihovně (source).',
   group: 'Materiál',
   params: S.object({}, []),
   run(m) {
@@ -49,8 +51,39 @@ export const materialList = defineQuery<Record<string, never>, unknown>({
       joinLevelId: materialLevel(m, x.id)?.id ?? null,
       joinLevelExplicit: x.joinLevelId !== null,
       joinRank: joinRank(m, x.id),
+      lambda: x.lambda,
+      density: x.density,
+      heatCapacity: x.heatCapacity,
+      mu: x.mu,
       note: x.note,
       usage: materialUsage(m, x.id),
+      source: x.source ?? null,
+    }));
+  },
+});
+
+export const materialLibrary = defineQuery<Record<string, never>, unknown>({
+  name: 'material.library',
+  label: 'Knihovna materiálů',
+  description:
+    'Vrátí materiály knihoven (základní, úpravy povrchů, střechy, trámy): klíč pro material.load, knihovna, ' +
+    'název, kategorie, barva, šrafa, lambda / density / heatCapacity / mu (orientační tabulkové hodnoty) ' +
+    'a inProject = id materiálu projektu se stejným původem nebo názvem (null = v projektu není).',
+  group: 'Materiál',
+  params: S.object({}, []),
+  run(m) {
+    return materialCatalog().map((e) => ({
+      key: e.key,
+      library: e.library,
+      name: e.material.name,
+      category: e.material.category,
+      color: e.material.color,
+      hatchId: e.material.hatchId,
+      lambda: e.material.lambda,
+      density: e.material.density,
+      heatCapacity: e.material.heatCapacity,
+      mu: e.material.mu,
+      inProject: catalogInProject(m, e)?.id ?? null,
     }));
   },
 });

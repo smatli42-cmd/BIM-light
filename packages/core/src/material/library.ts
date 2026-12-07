@@ -1,49 +1,74 @@
-// Výchozí knihovna materiálů (15 základních, vymyšlená data). Projekt dostane kopie s odkazem
-// na původ (základ 21). Šrafu materiál jen odkazuje (základ 34); barva je u materiálu.
-import type { Material, MaterialCategory } from './types.ts';
+// Výchozí knihovna materiálů (vymyšlená data, obecné druhy): skupiny v `library/*.ts` (základ 33) –
+// nový materiál = nový řádek ve skupině, kód se nemění. Projekt dostane kopie s odkazem na původ
+// (základ 21); nový projekt jen základní sadu NEW_PROJECT_KEYS, ostatní jde načíst z knihovny.
+import { libraryHatch } from '../hatch/registry.ts';
+import { BETON } from './library/beton.ts';
+import { DREVO } from './library/drevo.ts';
+import { IZOLACE } from './library/izolace.ts';
+import { KOVY_SKLO } from './library/kovy-sklo.ts';
+import type { LibraryMaterial } from './library/make.ts';
+import { OMITKY } from './library/omitky.ts';
+import { ZDIVO } from './library/zdivo.ts';
+import { ZEMINY } from './library/zeminy.ts';
+import { isHexColor, MATERIAL_PHYSICS } from './types.ts';
+
+export type { LibraryMaterial } from './library/make.ts';
 
 export const MATERIAL_LIBRARY_ID = 'bim-light-basic';
 
-export type LibraryMaterial = Omit<Material, 'id' | 'source'> & { readonly key: string };
-
-const m = (
-  key: string,
-  name: string,
-  category: MaterialCategory,
-  hatchId: string,
-  color: string,
-  extra: Partial<LibraryMaterial> = {},
-): LibraryMaterial => ({
-  key,
-  name,
-  category,
-  color,
-  hatchId,
-  hatchPen: 1,
-  lineColor: null,
-  fillColor: null,
-  transparent3D: false,
-  joinLevelId: null,
-  note: '',
-  ...extra,
-});
-
-export const BASIC_MATERIALS: readonly LibraryMaterial[] = [
-  m('masonry-ceramic', 'Zdivo keramické', 'Zdivo', 'hatch.zdivo', '#b5694a'),
-  m('brick-solid', 'Cihly plné', 'Zdivo', 'hatch.zdivo-mrizka', '#a4553a'),
-  m('masonry-existing', 'Stávající zdivo (neurčeno)', 'Zdivo', 'hatch.zdivo', '#8f7f72'),
-  m('reinforced-concrete', 'Železobeton', 'Beton a potěry', 'hatch.beton-vyztuzeny', '#8c8c8c', {
-    joinLevelId: 'join-rc',
-  }),
-  m('concrete', 'Beton prostý', 'Beton a potěry', 'hatch.beton-prosty', '#a3a3a3'),
-  m('anhydrite', 'Anhydrit', 'Beton a potěry', 'hatch.anhydrit', '#c9c2a8', { joinLevelId: 'join-screed' }),
-  m('mineral-wool', 'Minerální vata', 'Izolace', 'hatch.tepelna-izolace', '#d9c24a'),
-  m('insulation-eps', 'Tepelná izolace EPS', 'Izolace', 'hatch.tepelna-izolace', '#e8e3b0'),
-  m('wood', 'Dřevo', 'Dřevo', 'hatch.drevo', '#a8783f'),
-  m('plaster', 'Omítka', 'Omítky', 'hatch.omitky', '#d8cfc0'),
-  m('plasterboard', 'Sádrokarton', 'Ostatní', 'hatch.sadrokarton', '#cfcfc8', { joinLevelId: 'join-boards' }),
-  m('steel', 'Ocel', 'Kov', 'hatch.kovy', '#6f7c87'),
-  m('gravel', 'Štěrk', 'Zemina a sypaniny', 'hatch.sterk', '#9c9483'),
-  m('soil', 'Zemina', 'Zemina a sypaniny', 'hatch.teren', '#7a6045'),
-  m('glass', 'Sklo', 'Sklo', 'hatch.sklo', '#9cc7d6', { transparent3D: true }),
+/** Celá knihovna základních materiálů (pořadí skupin = pořadí v okně). */
+export const MATERIAL_LIBRARY: readonly LibraryMaterial[] = [
+  ...ZDIVO,
+  ...BETON,
+  ...IZOLACE,
+  ...DREVO,
+  ...OMITKY,
+  ...KOVY_SKLO,
+  ...ZEMINY,
 ];
+
+/** Základní sada nového projektu; pořadí je pevné (id nových projektů a scén se nesmí posunout). */
+export const NEW_PROJECT_KEYS = [
+  'masonry-ceramic',
+  'brick-solid',
+  'masonry-existing',
+  'reinforced-concrete',
+  'concrete',
+  'anhydrite',
+  'mineral-wool',
+  'insulation-eps',
+  'wood',
+  'plaster',
+  'plasterboard',
+  'steel',
+  'gravel',
+  'soil',
+  'glass',
+] as const;
+
+export const libraryMaterial = (key: string): LibraryMaterial | undefined =>
+  MATERIAL_LIBRARY.find((m) => m.key === key);
+
+export const BASIC_MATERIALS: readonly LibraryMaterial[] = NEW_PROJECT_KEYS.map(
+  (k) => libraryMaterial(k) as LibraryMaterial,
+);
+
+/** Kontrola knihovny (test): jedinečné klíče a názvy, šrafa existuje, barva #rrggbb, vlastnosti v rozsahu. */
+export function materialLibraryErrors(items: readonly LibraryMaterial[] = MATERIAL_LIBRARY): string[] {
+  const out: string[] = [];
+  const keys = new Set<string>();
+  const names = new Set<string>();
+  for (const m of items) {
+    if (keys.has(m.key)) out.push(`${m.key}: klíč se opakuje`);
+    if (names.has(m.name)) out.push(`${m.key}: název ${m.name} se opakuje`);
+    keys.add(m.key);
+    names.add(m.name);
+    if (!libraryHatch(m.hatchId)) out.push(`${m.key}: šrafa ${m.hatchId} není v knihovně`);
+    if (!isHexColor(m.color)) out.push(`${m.key}: barva ${m.color}`);
+    for (const p of MATERIAL_PHYSICS) {
+      const v = m[p.key];
+      if (v !== null && (v < p.min || v > p.max)) out.push(`${m.key}: ${p.label} ${v} mimo rozsah`);
+    }
+  }
+  return out;
+}

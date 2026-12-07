@@ -27,11 +27,11 @@ describe('katalog-sraf-materialu / materiál odkazuje šrafu', () => {
     }
   });
 
-  it('materiál neukládá vlastnosti ze seznamu „zatím nedělej“', () => {
+  it('materiál neukládá vlastnosti ze seznamu „zatím nedělej“ (λ, ρ, c, μ ano – rozhodnutí 2026-12-08)', () => {
     const f = fixture();
     const keys = new Set(Object.values(f.model.materials).flatMap((m) => Object.keys(m)));
-    for (const k of ['lambda', 'density', 'heatCapacity', 'gwp', 'mu', 'price', 'airLayer'])
-      expect(keys.has(k)).toBe(false);
+    for (const k of ['gwp', 'price', 'airLayer']) expect(keys.has(k)).toBe(false);
+    for (const k of ['lambda', 'density', 'heatCapacity', 'mu']) expect(keys.has(k)).toBe(true);
   });
 
   it('změna šrafy v projektu změní vzhled všech materiálů, které ji používají', () => {

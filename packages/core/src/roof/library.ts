@@ -4,7 +4,7 @@
 // stejného jména (Dřevo, Sádrokarton), se použije a nový se nezakládá.
 import type { Composition } from '../composition/types.ts';
 import type { Id } from '../ids/index.ts';
-import type { Material, MaterialCategory } from '../material/types.ts';
+import { NO_PHYSICS, type Material, type MaterialCategory } from '../material/types.ts';
 import type { LayerFunction, WallLayer } from '../wall-type/types.ts';
 import type { RoofType } from './types.ts';
 
@@ -21,12 +21,17 @@ const mat = (id: Id, name: string, category: MaterialCategory, color: string, ha
   fillColor: null,
   transparent3D: false,
   joinLevelId: null,
+  ...NO_PHYSICS,
   note: '',
   source: { libraryId: ROOF_LIBRARY_ID, itemId: id, version: 1 },
 });
 
 /** Fólie: úroveň Hydroizolace a fólie (nad tepelnou izolací). */
 const membrane = (m: Material): Material => ({ ...m, joinLevelId: 'join-membrane' });
+
+/** Orientační λ, ρ, c, μ (stejné jako základní Dřevo a Sádrokarton, ČSN 73 0540-3). */
+const WOOD = { lambda: 0.18, density: 400, heatCapacity: 2510, mu: 157 };
+const SDK = { lambda: 0.22, density: 750, heatCapacity: 1060, mu: 9 };
 
 /** Materiály střech (Dřevo a Sádrokarton se vezmou z projektu podle jména). */
 export const ROOF_MATERIALS: readonly Material[] = [
@@ -35,8 +40,8 @@ export const ROOF_MATERIALS: readonly Material[] = [
   membrane(mat('mat-roof-membrane', 'Pojistná hydroizolace', 'Izolace', '#3f6f8f', 'hatch.izolace-voda')),
   membrane(mat('mat-roof-vapour', 'Parozábrana', 'Izolace', '#8a6fa8', 'hatch.izolace-voda')),
   mat('mat-roof-rafters', 'Krokve s tepelnou izolací', 'Izolace', '#d4b85a', 'hatch.tepelna-izolace'),
-  mat('mat-roof-wood', 'Dřevo', 'Dřevo', '#a8783f', 'hatch.drevo'),
-  mat('mat-roof-plasterboard', 'Sádrokarton', 'Ostatní', '#cfcfc8', 'hatch.sadrokarton'),
+  { ...mat('mat-roof-wood', 'Dřevo', 'Dřevo', '#a8783f', 'hatch.drevo'), ...WOOD },
+  { ...mat('mat-roof-plasterboard', 'Sádrokarton', 'Ostatní', '#cfcfc8', 'hatch.sadrokarton'), ...SDK },
 ];
 
 interface LibraryRoofType {

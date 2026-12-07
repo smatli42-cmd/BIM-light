@@ -1,7 +1,7 @@
 // Příkaz: načíst typ z knihovny typů do projektu (základ 21: kopie s odkazem na původ).
 // Chybějící materiály se načtou z knihovny materiálů s kopiemi šraf (základ 34).
 import type { IdGenerator } from '../../ids/index.ts';
-import { BASIC_MATERIALS, MATERIAL_LIBRARY_ID } from '../../material/library.ts';
+import { libraryMaterial, MATERIAL_LIBRARY_ID } from '../../material/library.ts';
 import type { Model } from '../../model/types.ts';
 import { libraryWallTypeByKey, WALL_TYPE_LIBRARY, wallTypeFromLibrary } from '../../wall-type/library.ts';
 import { putMaterial } from '../material/shared.ts';
@@ -15,8 +15,7 @@ function ensureMaterial(model: Model, key: string, newId: IdGenerator): { model:
     (m) => m.source?.libraryId === MATERIAL_LIBRARY_ID && m.source.itemId === key,
   );
   if (found) return { model, id: found.id };
-  const lib =
-    BASIC_MATERIALS.find((m) => m.key === key) ?? fail('not-found', `Materiál ${key} není v knihovně`);
+  const lib = libraryMaterial(key) ?? fail('not-found', `Materiál ${key} není v knihovně`);
   const { key: _k, ...rest } = lib;
   const taken = Object.values(model.materials).some((m) => m.name === rest.name);
   const id = newId();

@@ -2,13 +2,19 @@
 // základ 15b), uložení materiálu a doplnění kopie šrafy do projektu (základy 21, 34).
 import { hatchExists, withHatchesFor } from '../../hatch/project.ts';
 import type { Id } from '../../ids/index.ts';
-import { MATERIAL_CATEGORIES, type Material } from '../../material/types.ts';
+import {
+  HEX_COLOR,
+  isHexColor,
+  MATERIAL_CATEGORIES,
+  MATERIAL_PHYSICS,
+  type Material,
+} from '../../material/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
 
-const color: JsonSchema = { type: 'string', description: 'barva #rrggbb' };
+const color: JsonSchema = { type: 'string', pattern: HEX_COLOR, description: 'barva #rrggbb' };
 const colorOrNull: JsonSchema = {
   oneOf: [color, { type: 'null' }],
   description: 'barva nebo null = odvodit',
@@ -28,8 +34,29 @@ export const MATERIAL_FIELDS: Record<string, JsonSchema> = {
     oneOf: [{ type: 'string' }, { type: 'null' }],
     description: 'úroveň priority spojování (id z material.priorities) nebo null = podle kategorie',
   },
+  ...Object.fromEntries(
+    MATERIAL_PHYSICS.map((p) => [
+      p.key,
+      {
+        oneOf: [{ type: 'number', minimum: p.min, maximum: p.max }, { type: 'null' }],
+        description: `${p.label} [${p.unit}], ${p.min}–${p.max}; null = neurčeno`,
+      } satisfies JsonSchema,
+    ]),
+  ),
   note: { type: 'string', description: 'poznámka' },
 };
+
+/** Kontrola hodnot, které schéma příkazu nemusí vidět (materiál z knihovny, z migrace). */
+function checkValues(m: Material) {
+  if (!m.name.trim()) fail('invalid', 'Materiál musí mít název');
+  for (const c of [m.color, m.lineColor, m.fillColor])
+    if (c !== null && !isHexColor(c)) fail('invalid', `Barva ${c} materiálu „${m.name}“ není #rrggbb`);
+  for (const p of MATERIAL_PHYSICS) {
+    const v = m[p.key];
+    if (v !== null && !(Number.isFinite(v) && v >= p.min && v <= p.max))
+      fail('invalid', `${p.label} materiálu „${m.name}“ musí být ${p.min}–${p.max} ${p.unit}`);
+  }
+}
 
 export function materialOf(model: Model, id: Id): Material {
   return model.materials[id] ?? fail('not-found', `Materiál ${id} neexistuje`);
@@ -37,7 +64,7 @@ export function materialOf(model: Model, id: Id): Material {
 
 /** Uloží materiál; zkontroluje jedinečný název a existenci šrafy a doplní její kopii do projektu. */
 export function putMaterial(model: Model, m: Material): Model {
-  if (!m.name.trim()) fail('invalid', 'Materiál musí mít název');
+  checkValues(m);
   const clash = Object.values(model.materials).find((o) => o.id !== m.id && o.name === m.name);
   if (clash) fail('invalid', `Materiál „${m.name}“ už v projektu je`);
   if (!hatchExists(model.display, m.hatchId)) fail('not-found', `Šrafa ${m.hatchId} neexistuje`);
