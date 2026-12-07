@@ -105,4 +105,48 @@ export const STAIR_SYMBOL_SCENE: Sample = {
   },
 };
 
-export const STAIR_K1B_SCENES: readonly Sample[] = [STAIR_SYMBOL_SCENE, STAIR_GRIPS_SCENE, STAIR_DRAW_SCENE];
+export const STAIR_RAILING_EDGES_SCENE: Sample = {
+  key: 'schodiste-zabradli-okraje',
+  title: 'Schodiště K1b – zábradlí a schodnice po okrajích ramen z kostry (různě široká ramena)',
+  kind: 'scena',
+  date: '2026-12-07',
+  description:
+    'Ocelové schodiště s bočními schodnicemi do U: první rameno 1 000 mm, druhé 1 300 mm, podesta přes obě; ' +
+    'zábradlí na obou stranách. Zábradlí i čáry schodnic vedou po skutečných okrajích každého ramene (dřív od ' +
+    'osy o polovinu šířky schodiště) a mezi rameny po obrysu podesty. Třetí stupeň má vlastní výšku (výjimka ' +
+    'stupně) – nášlap, schodnice i sloupek zábradlí ji znají. Zkus: 1) 3D (vpravo) – zábradlí po okrajích. ' +
+    '2) Vyber schodiště a táhni vnější okraj druhého ramene – zábradlí a schodnice jdou s ním.',
+  build(c) {
+    hall(c);
+    const pt = (x: number, y: number) => vec(x, y);
+    const [x, y] = [2150, 150];
+    const footprint = [
+      { kind: 'flight', left: [pt(x, y), pt(x, y + 2368)], right: [pt(x + 1000, y), pt(x + 1000, y + 2368)] },
+      {
+        kind: 'landing',
+        outline: [
+          pt(x - 1400, y + 2368),
+          pt(x + 1000, y + 2368),
+          pt(x + 1000, y + 3368),
+          pt(x - 1400, y + 3368),
+        ],
+      },
+      {
+        kind: 'flight',
+        left: [pt(x - 100, y + 2368), pt(x - 100, y)],
+        right: [pt(x - 1400, y + 2368), pt(x - 1400, y)],
+      },
+    ];
+    const [typeId] = c.run('stairType.create', { from: 'bocni-schodnice' });
+    const [id = ''] = c.run('stair.create', { storeyId: c.storeyId, footprint, typeId, railings: 'none' });
+    c.run('stair.setStep', { stairId: id, step: 3, level: 520 });
+    c.run('railing.createOnStair', { stairId: id, side: 'both' });
+  },
+};
+
+export const STAIR_K1B_SCENES: readonly Sample[] = [
+  STAIR_RAILING_EDGES_SCENE,
+  STAIR_SYMBOL_SCENE,
+  STAIR_GRIPS_SCENE,
+  STAIR_DRAW_SCENE,
+];

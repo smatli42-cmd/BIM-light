@@ -11,7 +11,7 @@ import { allRailings, railingGeometry } from './geometry.ts';
 import { selectableSlabs, slabEdges } from '../slab/pick.ts';
 import { stairsAt } from '../stair/pick.ts';
 import { stairGeometry } from '../stair/geometry.ts';
-import { stairSidePath } from './stair-side.ts';
+import { stairSide } from './stair-side.ts';
 import type { RailingSide } from './types.ts';
 
 function segDist(p: Vec2, a: Vec2, b: Vec2): number {
@@ -47,7 +47,7 @@ export function stairSideAt(model: Model, view: View, p: Vec2): { stairId: Id; s
     const s = model.stairs[id];
     const g = s && stairGeometry(model, s);
     if (!s || !g || typeof g === 'string') continue;
-    const d = (side: RailingSide) => nearPath(p, stairSidePath(g, s.width, side, 0));
+    const d = (side: RailingSide) => nearPath(p, stairSide(g, s, side, 0));
     return { stairId: id, side: d('left') <= d('right') ? 'left' : 'right' };
   }
   return null;

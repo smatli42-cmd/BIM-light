@@ -134,11 +134,11 @@ describe(`${K} 24: konstrukce v půdorysu`, () => {
     const s = allStairs(f.model)[0]!;
     const g = stairGeometry(f.model, s);
     if (typeof g === 'string') throw new Error(g);
-    expect(structureLines(g, s.width, null).filter((l) => !l.hidden)).toHaveLength(4 * 17);
+    expect(structureLines(g, null).filter((l) => !l.hidden)).toHaveLength(4 * 17);
     f.run('stairType.update', { typeId: t, structure: 'carriage', stringers: { layout: 'center' } });
     const g2 = stairGeometry(f.model, allStairs(f.model)[0]!);
     if (typeof g2 === 'string') throw new Error(g2);
-    expect(structureLines(g2, s.width, null).every((l) => l.hidden)).toBe(true);
+    expect(structureLines(g2, null).every((l) => l.hidden)).toBe(true);
   });
 });
 

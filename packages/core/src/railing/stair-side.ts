@@ -10,6 +10,8 @@ import { segmentDirs } from '../stair/path.ts';
 import { offsetPolyline } from './offset.ts';
 import type { RailingSide } from './types.ts';
 import { winderSidePath } from './stair-side-winders.ts';
+import { edgeSidePath } from './stair-side-edges.ts';
+import type { Stair } from '../stair/types.ts';
 
 /** Výška spodku zábradlí na úseku i osy ramen podle polohy t (mm od bodu osy i ve směru úseku). */
 function zOnSegment(g: StairGeometry, i: number): { z: (t: number) => number; breaks: number[] } {
@@ -28,6 +30,13 @@ function zOnSegment(g: StairGeometry, i: number): { z: (t: number) => number; br
     z: (t) => Math.max(z0, Math.min(z1, z0 + h + ((t - from) * h) / b)),
     breaks: [from - b, from + run.treads * b],
   };
+}
+
+/** Trasa po straně schodiště: stopa po zónách po okrajích kostry (K1a-1; zabíhavé zatím z osy, K1c),
+ * stopa z čáry z osy ramen posunuté o polovinu šířky. */
+export function stairSide(g: StairGeometry, s: Stair, side: RailingSide, inset: number): Vec3[] {
+  const zones = s.footprintFrom === 'zones' && !g.layout.runs.some((r) => r.winders);
+  return zones ? edgeSidePath(g, side, inset) : stairSidePath(g, s.width, side, inset);
 }
 
 /** Body spodku zábradlí po straně schodiště (souřadnice ±0, z = nášlap / přední hrany stupňů). */

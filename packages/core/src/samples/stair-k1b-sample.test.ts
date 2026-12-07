@@ -37,3 +37,20 @@ describe(`${P}: scéna úchopů (K1b)`, () => {
     expect(kinds.filter((k) => k === 'outline')).toHaveLength(4);
   });
 });
+
+describe(`${P}: scéna zábradlí po okrajích (K1b, nálezy K1a-1, K1a-2)`, () => {
+  it(`${P} / K1a-1 scéna schodiste-zabradli-okraje – zábradlí na obou stranách po okrajích ramen`, async () => {
+    const { allRailings, railingGeometry } = await import('../railing/geometry.ts');
+    const { m } = scene('schodiste-zabradli-okraje');
+    const rails = allRailings(m);
+    expect(rails).toHaveLength(2);
+    const xs = rails.flatMap((r) => {
+      const g = railingGeometry(m, r);
+      if (typeof g === 'string') throw new Error(g);
+      return g.path.map((p) => p.x);
+    });
+    // Vnější okraj širšího druhého ramene je na x = 750; zábradlí leží na něm nebo kousek uvnitř.
+    expect(Math.min(...xs)).toBeGreaterThan(740);
+    expect(Math.min(...xs)).toBeLessThan(950);
+  });
+});

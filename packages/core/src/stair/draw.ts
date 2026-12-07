@@ -50,7 +50,7 @@ export function drawStairPlan(
   );
   for (const l of lines)
     out.push({ kind: 'line', points: l.points, closed: false, stroke: stroke(l.part), source: src(l.role) });
-  for (const l of structureLines(g, s.width, br ? cutZ : null)) {
+  for (const l of structureLines(g, br ? cutZ : null)) {
     if (!shown(l.part) || (l.hidden && ctx.detail === 'coarse')) continue;
     const st = l.part === 'above' ? dashed : l.hidden ? { ...solid, lineType: LINE_USE.hidden } : solid;
     out.push({ kind: 'line', points: l.points, closed: false, stroke: st, source: src(l.role) });

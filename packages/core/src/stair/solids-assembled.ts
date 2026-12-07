@@ -9,6 +9,7 @@ import { add, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairLanding, StairRun } from './layout.ts';
 import { p3, prism, slabParts } from './prism.ts';
+import { treadSpan, treadTop } from './run-steps.ts';
 import { winderAssembled } from './solids-winders.ts';
 import type { StairSolid } from './solids.ts';
 
@@ -48,8 +49,11 @@ function treadParts(g: StairGeometry, c: RunCtx, l0: number, l1: number): StairS
   const mat = t.materialId ?? g.type.materialId;
   const out: StairSolid[] = [];
   for (let k = 1; k <= c.run.treads; k++) {
-    const top = c.run.zStart + k * c.h;
-    const [u0, u1] = [(k - 1) * c.b - t.nosing, k * c.b];
+    // Výška a poloha stupně z kostry (vlastní výška, připíchnutá hrana – nález K1a-2).
+    const top = treadTop(g, c.run, k);
+    const below = treadTop(g, c.run, k - 1);
+    const [r0, u1] = treadSpan(c.run, k);
+    const u0 = r0 - t.nosing;
     const sec: Sec = [
       [u0, top - T],
       [u1, top - T],
@@ -58,10 +62,9 @@ function treadParts(g: StairGeometry, c: RunCtx, l0: number, l1: number): StairS
     ];
     out.push({ faces: extrude(c, sec, l0, l1), key: `run:${c.run.index + 1}:tread:${k}`, materialId: mat });
     if (t.open) continue;
-    const r0 = (k - 1) * c.b;
     const riser: Sec = [
-      [r0, top - c.h],
-      [r0 + RISER, top - c.h],
+      [r0, below],
+      [r0 + RISER, below],
       [r0 + RISER, top - T],
       [r0, top - T],
     ];
@@ -79,9 +82,9 @@ function carriageSection(g: StairGeometry, c: RunCtx, k: number): Sec {
   const T = g.type.treads.thickness > 0 ? g.type.treads.thickness : DEFAULT_TREAD;
   const s = g.type.stringers;
   const D = s.depth / Math.cos(Math.atan2(c.h, c.b));
-  const top = c.run.zStart + k * c.h - T;
-  const [u0, u1] = [(k - 1) * c.b, k * c.b];
-  const L0 = top - c.h;
+  const top = treadTop(g, c.run, k) - T;
+  const [u0, u1] = treadSpan(c.run, k);
+  const L0 = treadTop(g, c.run, k - 1) - T;
   const sec: Sec = [
     [u0, L0 - D],
     [u1, top - D],

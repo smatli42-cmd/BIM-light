@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { stairGeometry, type StairGeometry } from '../stair/geometry.ts';
 import { offsetPolyline } from './offset.ts';
-import { stairSidePath } from './stair-side.ts';
+import { stairSide } from './stair-side.ts';
 import type { Railing, RailingSegment, RailingSide } from './types.ts';
 
 /** Kde je volná hloubka vůči směru trasy: vlevo, vpravo, nebo nevíme (volný úsek – obě strany). */
@@ -60,7 +60,7 @@ function piece(m: Model, r: Railing, s: RailingSegment): RailPiece | string {
     if (typeof g === 'string') return g;
     const host = { g, width: st.width, side: s.side };
     return {
-      points: stairSidePath(g, st.width, s.side, stairRailOffset(m, r, g)),
+      points: stairSide(g, st, s.side, stairRailOffset(m, r, g)),
       freeSide: s.side,
       stair: true,
       host,

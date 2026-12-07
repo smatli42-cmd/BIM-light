@@ -51,4 +51,22 @@ describe(`AI scénář: ${P} – nástroj a úpravy hranic (K1b)`, () => {
     const after = c.ai.call<typeof q>('style.stairSymbol', { styleId: q.styleId });
     expect(after.symbol).toMatchObject({ breakLine: 'double', label: 'whole', numbers: 'ends' });
   });
+
+  it('navrh-schodiste-2 / K1a-1: zábradlí na stopě po zónách vede po okraji ramen, i když jsou různě široká', () => {
+    const c = start();
+    const pt = (x: number, y: number) => ({ x, y });
+    const footprint = [
+      { kind: 'flight', left: [pt(0, 1000), pt(2200, 1000)], right: [pt(0, 0), pt(2200, 0)] },
+      { kind: 'landing', outline: [pt(2200, 0), pt(3300, 0), pt(3300, 2400), pt(2200, 2400)] },
+      { kind: 'flight', left: [pt(2200, 1100), pt(0, 1100)], right: [pt(2200, 2400), pt(0, 2400)] },
+    ];
+    const [id] = c.ai.call<string[]>('stair.create', { storeyId: c.storeyId, footprint, railings: 'none' });
+    const [rid] = c.ai.call<string[]>('railing.createOnStair', { stairId: id, side: 'right' });
+    const r = must(
+      c.ai.call<{ path: { y: number }[]; offset: number }[]>('railing.list', { railingId: rid })[0],
+    );
+    // Vnější okraj širšího druhého ramene je na y = 2400 (zábradlí odsazené dovnitř o offset typu).
+    expect(Math.max(...r.path.map((p) => p.y))).toBeGreaterThan(2400 - 200);
+    expect(Math.max(...r.path.map((p) => p.y))).toBeLessThanOrEqual(2400);
+  });
 });

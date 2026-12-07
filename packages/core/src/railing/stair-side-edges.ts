@@ -1,0 +1,107 @@
+// Trasa zábradlí po okraji kostry schodiště (nález K1a-1; navrh-schodiste-2 část 2.2, 5.2): u stopy po zónách
+// jde po okraji každého ramene (body hran stupňů na té straně, výška = přední hrana stupně z kostry, vlastní
+// výšky stupňů platí – K1a-2) a mezi rameny po obrysu podesty na téže straně (levá strana: stupně vpravo od
+// trasy). Ramena různé šířky, zrcadlo U i podesta se zubem tak sedí na okrajích. Zalomení šikmá → vodorovná
+// jako u trasy z osy (stair-side.ts): o jeden stupeň před první podstupnicí, když tam podesta pokračuje rovně.
+import type { Vec3 } from '../covering/frame.ts';
+import { cross, dist, dot, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { signedArea } from '../slab/geometry.ts';
+import type { StairGeometry } from '../stair/geometry.ts';
+import { treadTop } from '../stair/run-steps.ts';
+import { offsetPolyline } from './offset.ts';
+import type { RailingSide } from './types.ts';
+
+const TOL = 0.5;
+
+function onSeg(p: Vec2, a: Vec2, b: Vec2): boolean {
+  const d = sub(b, a);
+  const L = Math.hypot(d.x, d.y);
+  if (L < 1e-9) return dist(p, a) < TOL;
+  const t = dot(sub(p, a), d) / L;
+  return Math.abs(cross(d, sub(p, a))) / L < TOL && t > -TOL && t < L + TOL;
+}
+
+/** Body obrysu od a do b; `ccw` = proti směru hodinových ručiček (vnitřek obrysu vlevo od trasy). */
+export function outlineBetween(o: readonly Vec2[], a: Vec2, b: Vec2, ccw: boolean): Vec2[] {
+  const n = o.length;
+  const at = (i: number) => o[((i % n) + n) % n] as Vec2;
+  const edge = (p: Vec2) => o.findIndex((q, i) => onSeg(p, q, at(i + 1)));
+  const [ia, ib] = [edge(a), edge(b)];
+  if (ia < 0 || ib < 0) return [a, b];
+  const fwd = ccw === signedArea(o) > 0;
+  const t = (p: Vec2, i: number) => dot(sub(p, at(i)), sub(at(i + 1), at(i)));
+  if (ia === ib && (fwd ? t(a, ia) <= t(b, ia) : t(a, ia) >= t(b, ia))) return [a, b];
+  const out = [a];
+  for (let k = fwd ? ia + 1 : ia, i = 0; i <= n; i++, k += fwd ? 1 : -1) {
+    out.push(at(k));
+    if (((k % n) + n) % n === (fwd ? ib : (ib + 1) % n)) break;
+  }
+  return [...out, b];
+}
+
+/** Trasa bez opakovaných bodů a bez bodů v přímce se sousedy (ve 3D). */
+function simplify(pts: readonly Vec3[]): Vec3[] {
+  const out: Vec3[] = [];
+  for (const p of pts) {
+    const last = out[out.length - 1];
+    if (last && Math.hypot(last.x - p.x, last.y - p.y, last.z - p.z) < 0.01) continue;
+    const prev = out[out.length - 2];
+    if (last && prev) {
+      const u = { x: last.x - prev.x, y: last.y - prev.y, z: last.z - prev.z };
+      const v = { x: p.x - last.x, y: p.y - last.y, z: p.z - last.z };
+      const c = Math.hypot(u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x);
+      if (c < 1e-3 * Math.hypot(u.x, u.y, u.z) * Math.hypot(v.x, v.y, v.z) && u.x * v.x + u.y * v.y >= 0)
+        out.pop();
+    }
+    out.push(p);
+  }
+  return out;
+}
+
+/** Posun trasy v půdorysu o o (kladně vlevo); svislé skoky (stejný bod půdorysu) zůstanou. */
+function offset3(pts: readonly Vec3[], o: number): Vec3[] {
+  if (!o) return [...pts];
+  const flat: Vec2[] = [];
+  const idx = pts.map((p) => {
+    const last = flat[flat.length - 1];
+    if (!last || dist(last, p) > 0.01) flat.push({ x: p.x, y: p.y });
+    return flat.length - 1;
+  });
+  const moved = offsetPolyline(flat, o);
+  return pts.map((p, i) => ({ ...(moved[idx[i] as number] as Vec2), z: p.z }));
+}
+
+/** Body spodku zábradlí po okraji kostry (souřadnice ±0, z = přední hrany stupňů / nášlap podesty). */
+export function edgeSidePath(g: StairGeometry, side: RailingSide, inset: number): Vec3[] {
+  const s = side === 'left' ? 0 : 1;
+  const pts: Vec3[] = [];
+  const push = (p: Vec2, z: number) => pts.push({ x: p.x, y: p.y, z });
+  g.layout.runs.forEach((run, i) => {
+    const prev = g.layout.runs[i - 1];
+    const first = run.edges[0]?.[s];
+    if (prev && first) {
+      const a = prev.edges[prev.edges.length - 1]?.[s] as Vec2;
+      const land = g.layout.landings.find((l) =>
+        [a, first].every((p) =>
+          l.outline.some((q, k) => onSeg(p, q, l.outline[(k + 1) % l.outline.length] as Vec2)),
+        ),
+      );
+      const path = land ? outlineBetween(land.outline, a, first, side === 'right') : [a, first];
+      const z = land?.z ?? run.zStart;
+      path.forEach((p) => push(p, z));
+      // Zalomení o stupeň před první podstupnicí, když poslední kus podesty vede ve směru ramene.
+      const before = path[path.length - 2];
+      const knee = sub(first, mul(run.dir, run.going));
+      if (
+        before &&
+        dot(norm(sub(first, before)), run.dir) > 0.999 &&
+        dist(before, first) >= run.going - TOL
+      ) {
+        pts.pop();
+        push(knee, z);
+      }
+    }
+    run.edges.forEach((e, j) => push(e[s], j < run.treads ? treadTop(g, run, j + 1) : run.zEnd));
+  });
+  return simplify(offset3(simplify(pts), (side === 'left' ? -1 : 1) * inset));
+}

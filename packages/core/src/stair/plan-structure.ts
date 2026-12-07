@@ -2,11 +2,12 @@
 // boční schodnice (stringers) jsou vidět – dvě čáry po vnitřním líci podél ramen; schodnice pod stupni
 // (carriage) jsou zakryté – skrytou čarou (střední a jemná podrobnost); monolit a konzolové nic navíc.
 // Úsek u stupně nad rovinou řezu je „nad“ (čárkovaně / skrytý podle volby Zobrazit), jako hrany stupňů.
-import { add, leftNormal, mul, type Vec2 } from '../geometry/index.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import { offsetPolyline } from '../railing/offset.ts';
 import type { StairGeometry } from './geometry.ts';
 import { stationsOn } from './plan-winders.ts';
 import { subPolyline } from './polyline.ts';
+import { runPoint, treadSpan, treadTop } from './run-steps.ts';
 
 export interface StructureLine {
   readonly points: readonly Vec2[];
@@ -30,12 +31,14 @@ function lateral(g: StairGeometry, width: number): { lats: number[]; hidden: boo
   return { lats: centers.flatMap((x) => [x - s.width / 2, x + s.width / 2]), hidden: true };
 }
 
-/** Čáry konstrukce po stupních (cutZ null = celé pod rovinou). */
-export function structureLines(g: StairGeometry, width: number, cutZ: number | null): StructureLine[] {
-  const { lats, hidden } = lateral(g, width);
-  const role = hidden ? 'schodnice pod stupni' : 'boční schodnice';
+/** Čáry konstrukce po stupních (cutZ null = celé pod rovinou); boční polohy od okrajů ramene z kostry (šířka
+ * ramene, ne schodiště), výška a poloha stupňů z kostry (nálezy K1a-1, K1a-2). */
+export function structureLines(g: StairGeometry, cutZ: number | null): StructureLine[] {
   const partOf = (z: number) => (cutZ !== null && z > cutZ ? ('above' as const) : ('below' as const));
   return g.layout.runs.flatMap((run) => {
+    const width = run.width;
+    const { lats, hidden } = lateral(g, width);
+    const role = hidden ? 'schodnice pod stupni' : 'boční schodnice';
     if (run.winders) {
       // Zabíhavé rameno: čáry po ose ramene posunuté o boční polohy, po stupních mezi hranami.
       const center = offsetPolyline(run.left, -width / 2);
@@ -44,25 +47,17 @@ export function structureLines(g: StairGeometry, width: number, cutZ: number | n
         const st = stationsOn(run, line);
         return st.slice(1).map((s1, i) => ({
           points: subPolyline(line, st[i] as number, s1),
-          part: partOf(run.zStart + (i + 1) * run.rise),
+          part: partOf(treadTop(g, run, i + 1)),
           hidden,
           role,
         }));
       });
     }
-    const n = leftNormal(run.dir);
-    const b = run.going;
     return lats.flatMap((lat) =>
       Array.from({ length: run.treads }, (_, i) => {
-        const z = run.zStart + (i + 1) * run.rise;
-        const a = add(add(run.start, mul(run.dir, i * b)), mul(n, lat));
-        const points = [a, add(a, mul(run.dir, b))];
-        return {
-          points,
-          part: cutZ !== null && z > cutZ ? ('above' as const) : ('below' as const),
-          hidden,
-          role,
-        };
+        const [u0, u1] = treadSpan(run, i + 1);
+        const points = [runPoint(run, u0, lat), runPoint(run, u1, lat)];
+        return { points, part: partOf(treadTop(g, run, i + 1)), hidden, role };
       }),
     );
   });

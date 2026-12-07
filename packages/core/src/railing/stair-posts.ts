@@ -3,12 +3,13 @@
 // stojí sloupek na každém n-tém stupni, na všech stupních na stejném místě (u přední hrany / uprostřed / u zadní
 // hrany), n je největší, při kterém rozteč po sklonu nepřesáhne rozteč typu; poslední stupeň ramene má sloupek
 // vždy. Spodek sloupku je na nášlapu stupně (ne na čáře předních hran), u kotvení z boku pod ním.
-import { add, dot, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
+import { dot, leftNormal, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from '../stair/geometry.ts';
 import type { StairRun } from '../stair/layout.ts';
 import { stationsOn } from '../stair/plan-winders.ts';
 import { pointAtLength } from '../stair/polyline.ts';
 import { pointInPolygon } from '../selection/pick.ts';
+import { runPoint, treadSpan, treadTop } from '../stair/run-steps.ts';
 import { SIDE_ABOVE, sideStringerTop } from '../stair/solids-assembled.ts';
 import { sideLine } from './stair-side-winders.ts';
 import type { RailingPostOnTread, RailingSide } from './types.ts';
@@ -31,7 +32,8 @@ export function treadPicks(treads: number, every: number): number[] {
   return out;
 }
 
-/** Sloupky na stupních všech ramen jedné strany (osa odsazená o inset od okraje). */
+/** Sloupky na stupních všech ramen jedné strany (osa odsazená o inset od okraje ramene z kostry; výška a
+ * poloha každého stupně z kostry – nálezy K1a-1, K1a-2). */
 export function stairTreadPosts(
   g: StairGeometry,
   width: number,
@@ -41,16 +43,15 @@ export function stairTreadPosts(
   spacing: number,
 ): TreadPost[] {
   const every = Math.max(1, Math.floor(spacing / Math.hypot(g.steps.tread, g.steps.riser) + 1e-9));
-  const o = (side === 'left' ? 1 : -1) * (width / 2 - inset);
   const line = g.layout.runs.some((r) => r.winders) ? sideLine(g, width, side, inset) : [];
   return g.layout.runs.flatMap((run) =>
     run.winders
       ? winderPosts(g, run, line, every, onTread)
       : treadPicks(run.treads, every).map((k) => {
-          const { rise: h, going: b } = run;
-          const u = (k - 1 + FRACTION[onTread]) * b;
-          const p = add(add(run.start, mul(run.dir, u)), mul(leftNormal(run.dir), o));
-          const z = run.zStart + k * h;
+          const [u0, u1] = treadSpan(run, k);
+          const u = u0 + FRACTION[onTread] * (u1 - u0);
+          const p = runPoint(run, u, (side === 'left' ? 1 : -1) * (run.width / 2 - inset));
+          const z = treadTop(g, run, k);
           return g.type.structure === 'stringers' ? { p, z, side: sideStringerTop(g, run, u) } : { p, z };
         }),
   );
@@ -70,7 +71,7 @@ function winderPosts(
   return treadPicks(run.treads, every).map((k) => {
     const a = st[k - 1] as number;
     const p = pointAtLength(line, a + f * ((st[k] as number) - a));
-    const z = run.zStart + k * h;
+    const z = treadTop(g, run, k);
     return g.type.structure === 'stringers' ? { p, z, side: z + f * h + SIDE_ABOVE } : { p, z };
   });
 }

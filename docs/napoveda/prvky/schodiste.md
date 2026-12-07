@@ -171,3 +171,8 @@ prvků; otvor ve stropě jde se schodištěm. *Delete* schodiště smaže i s je
 
 *Zábradlí po nakreslení* (vlevo / vpravo / obě strany, výchozí obě) přidá k novému schodišti zábradlí, které jde za
 schodištěm; kopie schodiště vezme zábradlí s sebou. Podrobně v nápovědě [Zábradlí](napoveda:zabradli).
+
+U schodiště zadaného **po zónách** (nakresleného čárou se šířkou) vede zábradlí po **skutečném okraji každého
+ramene** – i když jsou ramena různě široká – a mezi rameny po obrysu podesty. Stejně tak čáry bočních schodnic
+v půdorysu. Nášlapy, schodnice a sloupky zábradlí berou výšku každého stupně z kostry, takže sedí i stupeň
+s vlastní výškou (výjimka stupně).
