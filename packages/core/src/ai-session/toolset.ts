@@ -19,6 +19,7 @@ export const STAIR_TOOLSET = [
   'stairRules.list',
   'railingType.list',
   'stair.create',
+  'stair.createPreset',
   'stair.update',
   'stair.delete',
   'stair.setFootprint',

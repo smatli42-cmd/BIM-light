@@ -1,6 +1,7 @@
 // AI scénář – oblouky, etapa K4a (navrh-schodiste-ai-2 tabulka etap K4): točité schodiště předvolbou
 // (createPreset › curved, radius, sweep), stair.get ukáže oblouk ramene, kontrola nejužšího stupně u zrcadla;
-// rameno po oblouku zadané zónou (arc { center, sweep }) za přímým ramenem a podestou; tažení úhlu = setFootprint.
+// rameno po oblouku zadané zónou (arc { center, sweep }) za přímým ramenem a podestou; tažení úhlu = setFootprint;
+// K4b: vřetenové předvolbou (typ s vřetenem, díl member, kontrola vřetena s opravou).
 import { describe, expect, it } from 'vitest';
 import { must, start } from './scenario-helpers.ts';
 
@@ -60,7 +61,7 @@ describe(`AI scénář: ${P} – točité a rameno po oblouku`, () => {
     );
   });
 
-  it(`${P}: rameno po oblouku zónou za přímým ramenem a podestou; víc než otáčka se odmítne`, () => {
+  it(`${P}: rameno po oblouku zónou za přímým ramenem a podestou; víc než dvě otáčky se odmítnou`, () => {
     const c = start();
     c.ai.call('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
     const footprint = [
@@ -102,9 +103,38 @@ describe(`AI scénář: ${P} – točité a rameno po oblouku`, () => {
     expect(get.flights).toHaveLength(2);
     expect(get.flights.reduce((a, x) => a + x.risers, 0)).toBe(18);
     expect(get.flights[1]?.arc?.sweep).toBe(-90);
-    const bad = { ...footprint[2], arc: { center: { x: 1000, y: 1800 }, sweep: -400 } };
+    const bad = { ...footprint[2], arc: { center: { x: 1000, y: 1800 }, sweep: -800 } };
     expect(() =>
       c.ai.call('stair.setFootprint', { stairId: id, zones: [footprint[0], footprint[1], bad] }),
     ).toThrow();
+  });
+
+  it(`${P}: vřetenové předvolbou – typ s vřetenem, díl member ve skladbě, oprava vnitřního poloměru`, () => {
+    const c = start();
+    c.ai.call('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const [id] = c.ai.call<string[]>('stair.createPreset', {
+      storeyId: c.storeyId,
+      shape: 'spiral',
+      origin: { x: 2000, y: 0 },
+      direction: 90,
+      turn: 'right',
+      railings: 'left',
+    });
+    const f = must(c.ai.call<Get>('stair.get', { stairId: id }).flights[0]);
+    expect(f.arc).toMatchObject({ inner: 80, outer: 980 });
+    expect(f.arc!.sweep).toBeLessThan(0);
+    const parts = c.ai.call<{ parts: { kind: string; id: string }[] }>('stair.parts', { stairId: id }).parts;
+    expect(parts.map((x) => x.kind)).toContain('member');
+    // Tlustší vřeteno: kontrola ohlásí zásah do stupňů a nabídne vnitřní poloměr; oprava podle fixes.
+    c.ai.call('stair.setPart', { stairId: id, part: 'spindle', diameter: 300 });
+    const [check] = c.ai.call<{ findings: (Finding & { fixes?: { command: string; args: object }[] })[] }[]>(
+      'stair.check',
+      { stairId: id },
+    );
+    const sp = check?.findings.find((x) => x.key === 'spindle');
+    expect(sp?.fixes?.[0]?.args).toMatchObject({ inner: 150 });
+    c.ai.call(sp!.fixes![0]!.command, sp!.fixes![0]!.args);
+    const [after] = c.ai.call<{ findings: Finding[] }[]>('stair.check', { stairId: id });
+    expect(after?.findings.some((x) => x.key === 'spindle')).toBe(false);
   });
 });

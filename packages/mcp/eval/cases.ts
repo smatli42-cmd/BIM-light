@@ -7,6 +7,7 @@ import { L, STRAIGHT, Z1 } from './shapes.ts';
 import { TOOL_CASES } from './cases-tools.ts';
 import { K2_CASES } from './cases-k2.ts';
 import { K3_CASES } from './cases-k3.ts';
+import { K4_CASES } from './cases-k4.ts';
 import type { EvalCase } from './kit.ts';
 
 export { Expect, openSample };
@@ -166,4 +167,5 @@ export const CASES: readonly EvalCase[] = [
   ...TOOL_CASES,
   ...K2_CASES,
   ...K3_CASES,
+  ...K4_CASES,
 ];
