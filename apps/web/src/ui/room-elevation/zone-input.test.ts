@@ -49,3 +49,18 @@ describe('navrh-pohled-steny-edit 2: myš na zónách výkresu obkladu', () => {
     expect(s.selection.face).toEqual({ roomId: z.roomId, wallId: z.wallId, side: z.side, zone: 1 });
   });
 });
+
+describe('navrh-pohled-steny-edit 2 / kontrola rozdílu: štětec na podlaze a stropu', () => {
+  it('typ, který na podlahu nepatří (malba), podlahu nezmění; stěrka ano', () => {
+    const { s, input } = setup();
+    const id = Object.values(s.model.roomElevations).find((e) => e.face === null)!.id;
+    const floor = elevationZones(s.model, id).find((x) => x.place === 'floor')!;
+    const room = () => s.model.rooms[floor.roomId]!;
+    const before = room().coverings?.floor;
+    input.zones.paint(floor, 'cov-paint-white', false);
+    expect(room().coverings?.floor).toBe(before);
+    const skim = Object.values(s.model.coveringTypes).find((t) => t.kind === 'skim')!;
+    input.zones.paint(floor, skim.id, false);
+    expect(room().coverings?.floor).toBe(skim.id);
+  });
+});

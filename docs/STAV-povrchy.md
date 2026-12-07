@@ -143,7 +143,8 @@ Typy úprav (2026-12-07):
     výšky, kde řady po přepočtu znovu sednou; natočený obklad bez řad), parapet, nadpraží, výšky zón jiných
     stěn; dosah 8 px, jinak po 1 mm; Alt nebo „Přichytit“ vypne.
 24. Paleta typů je v liště okna (dole), ne v Obsahu; ukazuje typy pro stěny + „bez úpravy“; štětec i přetažení
-    platí i na podlahu a strop ve druhé řadě (`covering.assign`).
+    platí i na podlahu a strop ve druhé řadě (`covering.assign`), ale jen typ, který tam patří (stěrka ano,
+    malba na podlahu ne – hláška). Po sloučení zón nebo Sjednotit se výběr zóny zruší (líc zůstane).
 25. Klik na hranici bez tahu vybere zónu pod hranicí (v malém přiblížení je hranice široká jako pás).
 26. Svislé dělení zóny (obklad jen v části délky líce, kout sprchy) zatím není – zóny jsou výškové přes celý líc.
 

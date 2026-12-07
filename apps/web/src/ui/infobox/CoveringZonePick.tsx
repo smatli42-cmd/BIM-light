@@ -6,6 +6,13 @@ import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { TypeSelect, WALL_KINDS } from './CoveringZones.tsx';
 
+/** Po sloučení zón se pořadí posune: výběr zóny zrušit (líc zůstane vybraný). */
+function dropZone(s: Session) {
+  const f = s.selection.face;
+  if (f) s.selection.face = { roomId: f.roomId, wallId: f.wallId, side: f.side };
+  s.changed();
+}
+
 const round10 = (v: number) => Math.round(v / 10) * 10;
 
 export function ZonePick({ s, r }: { s: Session; r: Room }) {
@@ -71,7 +78,7 @@ function ZoneButtons(p: { s: Session; base: object; index: number; mid: number; 
         data-testid="covering-zone-merge"
         title="Odebere zónu, zóna nad ní převezme její rozsah"
         disabled={!p.canMerge}
-        onClick={() => p.s.run('covering.removeZone', { ...p.base, index: p.index })}
+        onClick={() => p.s.run('covering.removeZone', { ...p.base, index: p.index }).ok && dropZone(p.s)}
       >
         Sloučit s horní
       </button>
@@ -88,7 +95,7 @@ export function OverridesNote({ s, r }: { s: Session; r: Room }) {
       <span class="muted">{n === 1 ? '1 stěna má' : `${n} stěny mají`} vlastní zóny</span>
       <button
         data-testid="covering-clear-overrides"
-        onClick={() => s.run('covering.clearOverrides', { roomId: r.id })}
+        onClick={() => s.run('covering.clearOverrides', { roomId: r.id }).ok && dropZone(s)}
       >
         Sjednotit
       </button>

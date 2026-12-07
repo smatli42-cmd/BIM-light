@@ -3,6 +3,7 @@
 // (jádro `faceZoneBoundaries`), Alt bez přichycení po 1 mm. Po puštění jeden příkaz covering.setZone = jeden
 // krok Zpět. Rozsah: celá místnost (výchozí) nebo stěna, Ctrl obrátí (`zoneTarget` v jádře).
 import {
+  COVERING_KIND_PLACES,
   elevationZoneAt,
   faceZoneBoundaries,
   nearestZoneSnap,
@@ -23,6 +24,7 @@ import type { Session } from '../../session/session.ts';
 const EDGE_PX = 5;
 const SNAP_PX = 8;
 const DRAG_PX = 3;
+const PLACE = { floor: 'podlahu', ceiling: 'strop' } as const;
 
 interface Drag {
   readonly zone: ElevationZone;
@@ -132,6 +134,10 @@ export class ZoneInput {
   /** Obarví zónu typem (štětec, přetažení typu z palety). */
   paint(z: ElevationZone, typeId: Id | null, ctrl: boolean) {
     if (z.place !== 'wall') {
+      // Paleta nabízí typy stěn; na podlahu / strop jen ty, které tam patří (malba ne na podlahu).
+      const type = typeId ? this.s.model.coveringTypes[typeId] : undefined;
+      if (type && !COVERING_KIND_PLACES[type.kind].includes(z.place))
+        return this.s.toast(`Typ „${type.name}“ na ${PLACE[z.place]} nepatří`, 'bad');
       this.s.run('covering.assign', { roomId: z.roomId, place: z.place, typeId });
       return;
     }
