@@ -8,6 +8,7 @@ import {
   stairTypeUsage,
   type StairType,
 } from '@bim-light/core';
+import { StairAssemblySections } from './StairAssemblySection.tsx';
 import { StairPartsSections } from './StairPartsFields.tsx';
 import type { Session } from '../../session/session.ts';
 import { selectIds } from '../../session/groups.ts';
@@ -97,13 +98,15 @@ export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefin
   return (
     <>
       <Section title="Konstrukce" testid="stair-structure">
-        <Pick
-          label="Nosná konstrukce"
-          testid="stair-structure-kind"
-          value={t.structure}
-          items={STRUCTURES}
-          on={(v) => up({ structure: v })}
-        />
+        {!t.assembly && (
+          <Pick
+            label="Nosná konstrukce"
+            testid="stair-structure-kind"
+            value={t.structure}
+            items={STRUCTURES}
+            on={(v) => up({ structure: v })}
+          />
+        )}
         <Pick
           label="Sada pravidel"
           testid="stair-rules"
@@ -112,7 +115,8 @@ export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefin
           on={(v) => up({ rulesId: v })}
         />
       </Section>
-      <StairPartsSections s={s} t={t} />
+      <StairAssemblySections s={s} t={t} />
+      {!t.assembly && <StairPartsSections s={s} t={t} />}
       <Section
         title="Zobrazení v půdorysu"
         testid="stair-plan"
