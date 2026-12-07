@@ -84,11 +84,24 @@ describe(`${P}: ruční úprava značky`, () => {
     ok('stair.setPlanMark', { stairId: id, breakStep: 4, locked: true });
     const r1 = run('stair.setPlanMark', { stairId: id, breakStep: 5 });
     expect(!r1.ok && r1.error.code).toBe('lock-violation');
+    // Odemknout a upravit jedním voláním nejde (kontrola K5b).
+    const r0 = run('stair.setPlanMark', { stairId: id, breakStep: 5, locked: false });
+    expect(!r0.ok && r0.error.code).toBe('lock-violation');
     const r2 = run('stair.resetPlanMark', { stairId: id });
     expect(!r2.ok && r2.error.code).toBe('lock-violation');
     ok('stair.setPlanMark', { stairId: id, locked: false });
     ok('stair.resetPlanMark', { stairId: id });
     expect(ed.model.stairs[id]!.planMark).toBeUndefined();
+    // Vrácení jen popisů nenechá prázdnou úpravu; Zpět vrátí úpravu zpět.
+    ok('stair.setPlanMark', { stairId: id, label: { run: 0, across: 100 } });
+    ok('stair.resetPlanMark', { stairId: id, part: 'labels' });
+    expect(ed.model.stairs[id]!.planMark).toBeUndefined();
+    ed.undo();
+    expect(ed.model.stairs[id]!.planMark?.labels?.['0']?.across).toBe(100);
+    // Kopie schodiště nese úpravu značky s sebou.
+    const r4 = run('selection.copy', { stairIds: [id], vector: { x: 0, y: 6000, z: 0 } });
+    const copy = r4.ok ? (r4.created as string[]).find((x) => ed.model.stairs[x]) : undefined;
+    expect(ed.model.stairs[copy!]!.planMark?.labels?.['0']?.across).toBe(100);
     const r3 = run('stair.setPlanMark', { stairId: id, breakStep: 999 });
     expect(!r3.ok && r3.error.code).toBe('invalid-params');
   });

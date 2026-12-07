@@ -184,6 +184,10 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | K4-2 | nízký | D | Točité schodiště není v ukázkovém domě (`samples/house.ts`) – jen ve scénách `schodiste-tocite`, `schodiste-oblouk-rameno`; dům má schodiště na místě podle K3-1 (čeká na uživatele). *(K4a)* |
 | K5a-1 | nízký | A | Kóty a výškové kóty schodiště odkazují na pořadí zóny stopy (hrana = zóna · 32 + k, `zone`): vložení nebo odebrání zóny uprostřed (`stair.setFootprint`) přečísluje další zóny a ruční / zamčené kóty tiše ukážou na jinou hranu nebo podestu; chráněné je jen přidání na konec (Rozhodl Code 140). Přečíslovat odkazy v příkazech stopy, nebo trvalé id zón (`stair/dim-edges.ts`, `stair/levels.ts`). *(kontrola K5a)* |
 | K5a-2 | nízký | D | `pruneStairAnnotations` běží jen při změně `stairs`; změna typu, podlaží nebo desek, která zneplatní podestu, nechá výškovou kótu s prázdnou hodnotou (kreslí se „?“ / nic) – chybí test (`stair/follow.ts`). *(kontrola K5a)* |
+| K5b-1 | nízký | A | Úprava značky (`planMark`) ukládá číslo stupně a pořadí ramene: po změně počtu stupňů nebo ramen se zlom tiše vrátí na výchozí a popis se může přilepit na jiné rameno; příkaz ani celistvost to nehlídá (`stair/draw.ts` › `planBreak`, `plan-labels.ts`). *(kontrola K5b)* |
+| K5b-2 | nízký | D | `stair.details` při opakování založí další dva řezy (bez vazby na schodiště); po smazání schodiště detaily zůstanou – vazba detailu na schodiště, nebo tlačítko otevře existující (`commands/stair/details.ts`). *(kontrola K5b)* |
+| K5b-3 | nízký | D | Výběr v řezu: přesný zásah má nově přednost před tolerancí (Rozhodl Code 154) – chybí samostatný test „blízký přední prvek × přesný zadní“; dnes hlídá jen test přes řezy domu (`section/pick.ts`). *(kontrola K5b)* |
+| K5b-4 | nízký | D | E12: v podlaží nad se výška roviny řezu bere z pohledu podlaží nad (přenesená na podlaží nástupu), ne z pohledu podlaží nástupu – při různých výškách řezu pohledů je zlom jinde (`stair/draw-view.ts`). *(kontrola K5b)* |
 
 ## Místnosti a povrchy
 

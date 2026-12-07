@@ -29,7 +29,7 @@ export interface StairPlanContext {
   readonly numberOffset?: number;
   /** Ruční úprava zlomu a popisu (E11). */
   readonly mark?: StairPlanMark;
-  /** Podlaží nad: rovina řezu podlaží nástupu (pro volbu stylu „jen od zlomu výš“, E12). */
+  /** Podlaží nad: výška roviny řezu pohledu přenesená na podlaží nástupu (volba „jen od zlomu výš“, E12). */
   readonly upperCutZ?: number;
 }
 
@@ -41,7 +41,7 @@ export function planBreak(
 ) {
   const plan = g.type.plan;
   const upper = ctx.cutZ === null && ctx.symbol.upper === 'fromBreak' && ctx.upperCutZ !== undefined;
-  if ((ctx.cutZ === null && !upper) || plan.show === 'all') return { br: null, upper, cutZ: ctx.cutZ };
+  if ((ctx.cutZ === null && !upper) || plan.show === 'all') return { br: null, upper: false, cutZ: ctx.cutZ };
   const marked = ctx.mark?.breakStep !== undefined ? markCutZ(g, ctx.mark.breakStep) : null;
   const viewZ = ctx.cutZ ?? (ctx.upperCutZ as number);
   const cutZ = marked ?? (plan.cutAbove !== null ? g.bottom + plan.cutAbove : viewZ);

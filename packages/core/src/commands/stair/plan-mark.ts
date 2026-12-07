@@ -25,8 +25,11 @@ interface SetParams {
   locked?: boolean;
 }
 
-const put = (m: Model, s: Stair, mark: StairPlanMark) => {
+/** Zapíše úpravu; prázdné popisy i úplně prázdná úprava se nezapisují (dotaz pak vrací null). */
+const put = (m: Model, s: Stair, next: StairPlanMark) => {
   const { planMark: _old, ...rest } = s;
+  const { labels, ...plain } = next;
+  const mark = labels && Object.keys(labels).length ? { ...plain, labels } : plain;
   const empty = Object.keys(mark).length === 0;
   return { model: { ...m, stairs: { ...m.stairs, [s.id]: empty ? rest : { ...rest, planMark: mark } } } };
 };
@@ -96,7 +99,8 @@ export const stairSetPlanMark = defineCommand<SetParams>({
     const s = stairOf(model, p.stairId);
     const old = s.planMark ?? {};
     const edits = p.breakStep !== undefined || p.breakAngle !== undefined || p.label !== undefined;
-    if (old.locked && edits && p.locked !== false) lockedFail();
+    // Odemknout a upravit jedním voláním nejde – zámek se ruší zvlášť (základ 16, kontrola K5b).
+    if (old.locked && edits) lockedFail();
     checkStep(model, s, p.breakStep);
     let mark = setField(setField(old, 'breakStep', p.breakStep), 'breakAngle', p.breakAngle);
     if (p.label) mark = withLabel(model, s, mark, p.label);
