@@ -7,6 +7,22 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### SP1 – styly jako sady (2026-12-08, návrh `navrh-sablony-pohledy.md` části 2, 6, 9)
+
+- **Styl = úplná sada:** nová pole `phaseFilterId` (výchozí filtr rekonstrukce), `order`, `hidden` (jen pro
+  výkresy, ne v přepínači), `presetOf` (Studie / Projekt / Elektro). Migrace projektu 80 → 81; balíček zobrazení
+  zůstává 13 (pole jsou nepovinná), při importu pořadí patří projektu (`remapStyle`, `renumberStyles`).
+- **Fáze pohledu:** `null` = podle stylu, `"all"` (`PHASE_ALL`) = vše i proti stylu; účinná fáze `phaseFilterOf`
+  (funkce grafiky, view.info › phaseFilter, lišty Fáze, 3D, Nastavení pohledu přes `phaseChoice`).
+- **Příkazy:** `style.create { preset: study | project | electro | empty }` vedle `fromStyleId`, `style.duplicate`
+  (vlastní kopie kombinace vrstev i přepisů, `shareCombinations`), `style.rename`, `style.delete { replaceWith,
+  purgeCombinations }` (pohledy, 3D, řezy, pohledy místnosti přejdou i s úpravami), `style.setOptions`,
+  `layerCombination.setStates`. **Dotaz** `style.summary`. AI scénář `ai/scenario-styles.test.ts`.
+- **Okno Nastavení zobrazení:** název stylu „Projekt ▾“ v hlavičce sloupce otevře nabídku stylu (`StyleOptions.tsx`,
+  `StyleManage.tsx`); ✎ u kombinace vrstev přepne panel Vrstvy do režimu „upravit kombinaci“ (`layers-edit.ts`).
+  Přepínač sad a výběry stylu v pořadí stylu, bez skrytých. Scéna `styly-vlastni`, e2e `styly-sady.spec.ts`,
+  nápověda `anotace/styly-sady.md`. Zlaté snímky: jen nové řádky scény.
+
 ### NZ2 – okno (2026-12-08)
 
 - **Sloupce:** *Styly* (vedle sebe), *Tento pohled*, nově *Podrobnosti* (tovární hrubá / střední / jemná, jen ke
@@ -101,12 +117,29 @@ Etapa NZ2:
 zná položku kresby a vrací její čáru i důvod“; základ 5 „podrobnost je předloha továrních hodnot položek,
 styl má jednu sadu hodnot“.
 
+Etapa SP1 (návrh šablon a pohledů; body 1–18 návrhu platí):
+
+23. **Kombinace „patří“ stylu, když se jmenuje jako styl a jiný styl ji nepoužívá** – jen ty se přejmenují se
+    stylem a smažou s ním (tovární „Bez přepisů“ a fáze se nikdy nesmažou); kombinace přepisů použitá pohledem zůstane.
+24. **„Vše“ výslovně v pohledu = `"all"`;** `null` u pohledu dřív znamenalo vše a dnes „podle stylu“ – protože
+    žádný styl po migraci fázi nemá, kresba se nemění.
+25. **Prázdná předloha** = vše vidět (i skupiny kót), bez přepisů a úprav, střední podrobnost, 1:50.
+26. **Předlohy Studie / Projekt nad cizím projektem párují vrstvy podle názvu** (id vrstev má každý projekt jiná);
+    vrstva Elektro je v nich skrytá, Řezy a pohledy viditelné.
+27. **Nový a duplikovaný styl je v přepínači poslední;** pořadí se mění šipkami ◀ ▶ v nabídce stylu.
+28. **Poslední viditelný styl nejde skrýt z přepínače;** zvolený skrytý styl se v přepínači ukáže, dokud je zvolen.
+29. **✎ kombinace vrstev zavře okno a otevře panel Vrstvy** v režimu úpravy kombinace; Hotovo okno znovu otevře.
+30. **Nabídka stylu plave nad tabulkou** (pevná poloha pod názvem), protože tabulka se posouvá a ořezávala by ji.
+
 ## Otevřené
+
+- SP1: „Obnovit podle předlohy“ (`presetOf`) a výběr předlohy u existujícího stylu zatím nejsou; editor
+  kombinace přepisů (pravidla) je NZ8; jedinečnost názvu stylu – fronta SP1-1.
 
 - `element.setGraphicOverride` umí jen stěny a místnosti (stávající omezení); přepis položky u jiného prvku
   jde zatím jen v pohledu (`view.elementOverrides`). Rozšířit v NZ7.
 - Okno: klik na čáru v náhledu → položka (NZ7, klíč položky v primitivech); úprava továrních hodnot
-  podrobností v projektu (NZ7); nabídka stylu SP1, výčet úprav pohledu SP2.
+  podrobností v projektu (NZ7); výčet úprav pohledu SP2.
 - Sloupec „Tento pohled“ = půdorys nebo řez v aktivním okně; ve 3D okně je to podkladový půdorys (3D pohled
   položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde.
 - Ráčna: 40 míst v 26 souborech čeká na NZ3–NZ6 (`tools/display-ratchet.json` je seznam práce).
