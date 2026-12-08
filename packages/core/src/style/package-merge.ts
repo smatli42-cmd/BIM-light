@@ -78,6 +78,20 @@ function replacedGlobals(current: DisplaySettings, incoming: DisplayPackage) {
   };
 }
 
+/** Styl z balíčku s id projektu; pořadí v přepínači sad patří projektu (nahrazený zůstane, nový na konec). */
+function remapStyle(current: DisplaySettings, s: Style, named: Style, id: (x: Id) => Id): Style {
+  const { order: _o, ...rest } = named;
+  const order = current.styles[id(s.id)]?.order;
+  return {
+    ...rest,
+    ...(order !== undefined && { order }),
+    layerCombinationId: id(s.layerCombinationId),
+    overrideCombinationId: id(s.overrideCombinationId),
+    defaultAnnotationLayerId: id(s.defaultAnnotationLayerId),
+    ...(s.phaseFilterId && { phaseFilterId: id(s.phaseFilterId) }),
+  };
+}
+
 /** Sloučí balíček do nastavení projektu. */
 export function mergeDisplay(
   current: DisplaySettings,
@@ -101,19 +115,7 @@ export function mergeDisplay(
       ...base(c),
       ruleIds: c.ruleIds.map(id),
     }),
-    styles: (s: Style): Style => {
-      // Pořadí v přepínači sad patří projektu: nahrazený styl zůstane na svém místě, nový jde na konec.
-      const { order: _o, ...rest } = base(s);
-      const order = current.styles[id(s.id)]?.order;
-      return {
-        ...rest,
-        ...(order !== undefined && { order }),
-        layerCombinationId: id(s.layerCombinationId),
-        overrideCombinationId: id(s.overrideCombinationId),
-        defaultAnnotationLayerId: id(s.defaultAnnotationLayerId),
-        ...(s.phaseFilterId && { phaseFilterId: id(s.phaseFilterId) }),
-      };
-    },
+    styles: (s: Style): Style => remapStyle(current, s, base(s), id),
   };
   const merge = <T extends Named>(key: CollectionKey, fn: (x: T) => T) =>
     mergeInto(current, incoming, key, fn);
