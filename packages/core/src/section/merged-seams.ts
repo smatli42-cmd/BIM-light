@@ -79,8 +79,14 @@ function outside(a: Vec2, b: Vec2, seams: readonly Seg[]): [Vec2, Vec2][] {
 export function withoutSeams(prims: readonly Primitive[], seams: readonly Seg[]): Primitive[] {
   if (!seams.length) return [...prims];
   return prims.flatMap((p) => {
-    if (p.kind !== 'line' || p.points.length !== 2 || !ROLES.has(p.source.role)) return [p];
-    const [a, b] = p.points as [Vec2, Vec2];
-    return outside(a, b, seams).map((pts): Primitive => ({ ...p, points: pts }));
+    if (p.kind !== 'line' || p.points.length < 2 || !ROLES.has(p.source.role)) return [p];
+    // Lomená čára po úsečkách; úsečka mimo spáry zůstane celá, lomená čára beze spáry beze změny.
+    const segs: [Vec2, Vec2][] = p.points
+      .slice(p.closed ? 0 : 1)
+      .map((q, i) => [p.points[p.closed ? (i + p.points.length - 1) % p.points.length : i] as Vec2, q]);
+    const parts = segs.map(([a, b]) => outside(a, b, seams));
+    if (parts.every((x, i) => x.length === 1 && x[0]?.[0] === segs[i]?.[0] && x[0]?.[1] === segs[i]?.[1]))
+      return [p];
+    return parts.flat().map((pts): Primitive => ({ ...p, points: pts, closed: false }));
   });
 }

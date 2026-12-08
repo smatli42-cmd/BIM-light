@@ -48,7 +48,7 @@ const overlap = (a: readonly PlanePolygon[], b: readonly PlanePolygon[]) =>
 
 const RC = 'Železobeton';
 
-/** Překryv schodiště s ostatními před spojením a po něm; plochy kusů (`mat` = jen kusy toho materiálu). */
+/** Překryv schodiště s ostatními před spojením a po něm; plochy kusů (`name` = u ostatních jen ten materiál). */
 function stats(m: Model, sectionId: string, other: (id: string) => boolean, name?: string) {
   const { before, after } = cuts(m, sectionId);
   const mat = name && must(Object.values(m.materials).find((x) => x.name === name)).id;
@@ -56,8 +56,8 @@ function stats(m: Model, sectionId: string, other: (id: string) => boolean, name
   return {
     overlapBefore: overlap(shapes(before, stair), shapes(before, other)),
     overlapAfter: overlap(shapes(after, stair), shapes(after, other)),
-    stairBefore: area(shapes(before, stair, mat)),
-    stairAfter: area(shapes(after, stair, mat)),
+    stairBefore: area(shapes(before, stair)),
+    stairAfter: area(shapes(after, stair)),
     otherBefore: area(shapes(before, other, mat)),
     otherAfter: area(shapes(after, other, mat)),
   };
@@ -88,8 +88,35 @@ function hall() {
     parts: [{ part: 'body', foot: { auto: true }, head: { auto: true } }],
   });
   const [sectionId = ''] = ai.call<string[]>('stair.section', { stairId: id });
-  return { m: ai.model(), sectionId, base, ceiling, floorDown, floorUp };
+  return { ai, m: ai.model(), sectionId, base, ceiling, floorDown, floorUp };
 }
+
+/** Materiál anhydritu přesunutý do úrovně priority s názvem `level` (výjimka materiálu). */
+function anhydritTo(h: ReturnType<typeof hall>, level: string) {
+  const anhydrite = must(Object.values(h.m.materials).find((x) => x.name.startsWith('Anhydrit')));
+  const mat = anhydrite.id;
+  const levelId = must(must(h.m.joinPriorities).levels.find((l) => l.name === level)).id;
+  h.ai.call('material.setJoinLevel', { materialIds: [mat], levelId });
+  // Plochy jen anhydritu (izolace pod ním zůstává níž a ustupuje dál).
+  return stats(h.ai.model(), h.sectionId, (id) => id === h.floorDown, anhydrite.name);
+}
+
+describe(`${P}: pořadí přednosti (MS1)`, () => {
+  it(`${P} anhydrit přesunutý nad železobeton: podlaha ořízne těleso schodiště, ne naopak`, () => {
+    const st = anhydritTo(hall(), 'Ocel a kovy');
+    expect(st.overlapBefore).toBeGreaterThan(1000);
+    expect(st.overlapAfter).toBeLessThan(1);
+    expect(st.otherAfter).toBeCloseTo(st.otherBefore, -1);
+    expect(st.stairAfter).toBeLessThan(st.stairBefore - 100);
+  });
+
+  it(`${P} stejná úroveň, jiný materiál: schodiště ustoupí desce (sectionJoin.order deska 4 > schodiště 2)`, () => {
+    const st = anhydritTo(hall(), 'Nosný železobeton');
+    expect(st.overlapAfter).toBeLessThan(1);
+    expect(st.otherAfter).toBeCloseTo(st.otherBefore, -1);
+    expect(st.stairAfter).toBeLessThan(st.stairBefore - 1000);
+  });
+});
 
 describe(`${P}: schodiště × deska a podlaha (MS1)`, () => {
   it(`${P} nástup na potěru: ŽB těleso prořízne anhydrit (Beton prostý / anhydrit je níž), nic se nepřekrývá`, () => {

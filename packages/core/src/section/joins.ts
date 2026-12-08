@@ -5,6 +5,7 @@
 // (sloupec `sectionJoin`, základ 7), pak id. Řeší se jen páry, kde aspoň jeden druh má `resolve` (schodiště) –
 // stěny a desky mezi sebou spojuje už geometrie napojení. Stejný materiál po oříznutí na sebe jen doléhá
 // a cut-lines ho nakreslí bez dělicí čáry.
+import { polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { joinRank } from '../join-priority/rank.ts';
@@ -57,20 +58,28 @@ export const sectionJoinsOf = (model: Model, items: readonly JoinCutItem[]): (Se
 export function joinPriorityCuts<T extends JoinCutItem>(model: Model, items: readonly T[]): T[] {
   const joins = sectionJoinsOf(model, items);
   if (!joins.some((j) => j?.resolve)) return [...items];
-  const all = items.flatMap((it, i) => {
+  // Pořadí každého kusu se spočítá jednou (výkon: kusy × kusy jen při porovnání).
+  const ranks = items.map((it, i) => {
     const join = joins[i];
     return join ? it.pieces.map((p) => ranked(model, i, it.elementId, join, p)) : [];
   });
+  const all = ranks.flat();
   return items.map((it, i) => {
     const join = joins[i];
     if (!join) return it;
-    const pieces = it.pieces.flatMap((p) => {
-      const me = ranked(model, i, it.elementId, join, p);
+    const pieces = it.pieces.flatMap((p, k) => {
+      const me = ranks[i]?.[k] as Ranked;
       const cutters = all.filter((q) => q.item !== i && (q.join.resolve || join.resolve) && wins(q, me));
-      return minus(
+      if (!cutters.length) return [p];
+      const cut = minus(
         [p],
         cutters.flatMap((q) => q.rings),
       );
+      // Ořezávač jen sdílel obdélník a nic neubral: kus zůstane, jak byl (stejné pořadí vrcholů).
+      const same =
+        cut.length === 1 &&
+        Math.abs(polygonsArea([...(cut[0] as CutPiece).shapes]) - polygonsArea([...p.shapes])) < 1e-6;
+      return same ? [p] : cut;
     });
     return { ...it, pieces };
   });
