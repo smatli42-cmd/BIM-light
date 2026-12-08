@@ -49,6 +49,10 @@ test('připomínka 2026-11-30 / úzké okno: lišta se nezalomí, položky přet
   await expect(page.getByTestId('view-more')).toContainText('+');
   // Přeteklé položky jsou dosažitelné v nabídce (rozvržení oken ustupuje první).
   await viewMore(page);
+  // Nízké okno: celá nabídka zůstane na obrazovce (část s přepínači se posouvá), nic nevyjede nad okraj.
+  const menu = (await page.getByTestId('view-more-menu').boundingBox())!;
+  expect(menu.y).toBeGreaterThanOrEqual(0);
+  expect(menu.y + menu.height).toBeLessThanOrEqual(700);
   await expect(page.getByTestId('layout-2')).toBeVisible();
   await page.getByTestId('layout-2').click();
   await expect(page.locator('.window')).toHaveCount(2);

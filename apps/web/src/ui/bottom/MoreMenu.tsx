@@ -95,7 +95,7 @@ export function MoreMenu(p: {
             ))}
           </div>
         )}
-        <div class="bar-sec">
+        <div class="bar-sec more-toggles">
           {p.toggles.map((t) => (
             <ToggleItem key={t.testid} t={t} />
           ))}

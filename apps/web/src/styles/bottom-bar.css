@@ -38,6 +38,19 @@
    (nad výkresem; vpravo by v úzkém okně přetekly přes okraj). */
 .more-pop {
   min-width: 30rem;
+  /* Nízké okno: nabídka nesmí vyjet nad horní okraj. Posouvá se jen část s přepínači – celá nabídka
+     posuvná být nemůže, ořízla by vnořené nabídky řádků, které se otevírají vlevo. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 4.4rem);
+}
+.more-pop .bar-sec {
+  flex: none;
+}
+.more-pop .more-toggles {
+  flex: 0 1 auto;
+  min-height: 6rem;
+  overflow-y: auto;
 }
 .more-pop[hidden] {
   display: none;
