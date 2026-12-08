@@ -2,9 +2,30 @@
 
 Návrh: `docs/navrh-nastaveni-zobrazeni.md` (+ `-soupis.md`, `-pruzkum.md`). Rozhodnutí uživatele 2026-12-08:
 **každý styl má jednu sadu hodnot položek; podrobnost je jen předloha továrních hodnot; styl ukládá jen odchylky.**
-Scéna `?ukazka=nastaveni-zobrazeni`, nápověda `docs/napoveda/anotace/nastaveni-zobrazeni.md`.
+Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápověda
+`docs/napoveda/anotace/nastaveni-zobrazeni.md`.
 
 ## Hotovo
+
+### NZ2 – okno (2026-12-08)
+
+- **Sloupce:** *Styly* (vedle sebe), *Tento pohled*, nově *Podrobnosti* (tovární hrubá / střední / jemná, jen ke
+  čtení; `detailItemRows`, dotaz `display.items { detail }`).
+- **Hlavička sloupce** (`ColumnHead.tsx`): název, předloha podrobnosti, měřítko, kombinace vrstev; ↺ skupina;
+  nabídka ⋯ z `columnActions` (actions.ts) – styl: *Uložit jako nový styl…* (`style.create`), *Obnovit výchozí –
+  celý styl*; pohled: *Uložit jako nový styl…* (`style.saveFromView`), *Vrátit položky k stylu*. SP1 sem přidá
+  správu stylu bez změny hlavičky. Sloupec pohledu ukáže **● upraveno oproti stylu (N)**.
+- **Jednoduché / Podrobné:** jednoduché = jen kreslit / skryto a volby, podrobné i pero, typ čáry, barva.
+- **Detail buňky:** barva (`ColorField`), obecný formulář voleb položky z `ItemOption` (`ItemFields.tsx`),
+  „proč“ i pro barvu a volby, *Obnovit ve všech stylech* (`display.resetItems { keys, allStyles: true }`).
+- **Náhled** (`display-preview/preview.ts`, `PreviewPanel.tsx`): vzorek skupiny = ukázka z receptu, kreslená
+  `drawView` / `drawSection` s nastavením zobrazení projektu, v každém sloupci vedle sebe, půdorys / řez.
+  Dotaz pro AI `display.preview` (SVG).
+- **„Proč“ v info boxu:** sekce *Položky kresby* u jednoho vybraného prvku (`DrawItemsInfo.tsx`, jádro
+  `elementGraphicsData` = dotaz `element.graphics`), odkaz *Upravit ve stylu…* otevře okno na řádku ve sloupci
+  stylu pohledu.
+- Hledání je v řádku lišty (dřív na vlastním řádku). AI scénář `ai/scenario-display-window.test.ts`, e2e
+  `nastaveni-zobrazeni-okno.spec.ts`, scéna `nastaveni-zobrazeni-okno`. Zlaté snímky: jen nové řádky scény.
 
 ### NZ1 – jádro a významy čar (2026-12-08)
 
@@ -58,6 +79,24 @@ Scéna `?ukazka=nastaveni-zobrazeni`, nápověda `docs/napoveda/anotace/nastaven
     (balíček je nikdy nenesl; z kontroly rozdílu). Balíček z dnešní verze je přenese.
 13. **`display.compare` vrací hodnoty podle id stylu** (názvy stylů se mohou opakovat), názvy jsou ve `styles`.
 
+Etapa NZ2:
+
+14. **Náhled kreslí existující ukázky** (tabulka skupina → ukázka v `display-preview/preview.ts`), ne zvláštní
+    vzorek; test hlídá, že každá skupina má náhled ve všech zobrazeních, kde má položky.
+15. **Klik na čáru v náhledu zatím položku nevybírá:** primitiva klíč položky nenesou (hlídač 3 návrhu, NZ7);
+    přidat ho teď by změnilo všechny zlaté snímky.
+16. **Náhled podrobnosti** kreslí první styl projektu bez jeho úprav položek a významů čar (grafika kategorií
+    zůstává ze stylu).
+17. **Náhled je pod tabulkou,** ne vpravo nahoře jako v nákresu: tři styly vedle sebe potřebují šířku.
+18. **Výchozí je Podrobné** (jako NZ1); u Významů čar je vždy podrobné (jiné vlastnosti nemají).
+19. **Obnovit řádek = ve všech stylech** jedním příkazem (`allStyles`), jeden krok Zpět.
+20. **Hlavička stylu je zatím jen ke čtení** (předloha, měřítko, vrstvy); změnu předlohy, přejmenování
+    a smazání dělá SP1 (`style.setOptions` aj.).
+21. **„Upraveno oproti stylu (N)“ počítá jen položky kresby;** jiné místní úpravy pohledu ukáže jen nápověda
+    štítku. Úplný výčet (`view.diff`) je SP2.
+22. **Volby položek:** formulář je hotový, ale katalog žádnou volbu nemá – v prohlížeči ho ověří až první
+    volba (NZ3).
+
 **Návrh doplnění základů (čeká na pokyn, `rozhodnuti-bim-light.md` jsem neměnil):** základ 11 „funkce grafiky
 zná položku kresby a vrací její čáru i důvod“; základ 5 „podrobnost je předloha továrních hodnot položek,
 styl má jednu sadu hodnot“.
@@ -66,8 +105,8 @@ styl má jednu sadu hodnot“.
 
 - `element.setGraphicOverride` umí jen stěny a místnosti (stávající omezení); přepis položky u jiného prvku
   jde zatím jen v pohledu (`view.elementOverrides`). Rozšířit v NZ7.
-- Okno: chybí náhled, barva a volby položek (velikosti, úhly), přepínač jednoduché / podrobné, „proč“
-  v info boxu – NZ2. Hledání je na vlastním řádku (kosmetické).
+- Okno: klik na čáru v náhledu → položka (NZ7, klíč položky v primitivech); úprava továrních hodnot
+  podrobností v projektu (NZ7); nabídka stylu SP1, výčet úprav pohledu SP2.
 - Sloupec „Tento pohled“ = půdorys nebo řez v aktivním okně; ve 3D okně je to podkladový půdorys (3D pohled
   položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde.
 - Ráčna: 40 míst v 26 souborech čeká na NZ3–NZ6 (`tools/display-ratchet.json` je seznam práce).

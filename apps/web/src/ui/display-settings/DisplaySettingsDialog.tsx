@@ -12,7 +12,7 @@ import { CellDetail } from './CellDetail.tsx';
 import { ItemTable } from './ItemTable.tsx';
 import { PreviewPanel } from './PreviewPanel.tsx';
 import { closeDisplaySettings, displayUi, setDisplayUi, type Look } from './state.ts';
-import { MEANINGS_GROUP, displayTable, filterRows, type ColumnMode } from './table-model.ts';
+import { MEANINGS_GROUP, displayTable, filterRows, type ColumnMode, type Table } from './table-model.ts';
 
 const MODES: readonly { id: ColumnMode; label: string; title: string }[] = [
   { id: 'styles', label: 'Styly', title: 'Styly vedle sebe – porovnání a úprava stylu' },
@@ -24,6 +24,26 @@ const LOOKS: readonly { id: Look; label: string; title: string }[] = [
   { id: 'simple', label: 'Jednoduché', title: 'Jen co se kreslí (vidět / skrýt) a volby' },
   { id: 'full', label: 'Podrobné', title: 'I pero, typ čáry a barva' },
 ];
+
+function LookSwitch({ s }: { s: Session }) {
+  const ui = displayUi(s);
+  return (
+    <div class="seg ds-look" role="group" aria-label="Rozsah">
+      {LOOKS.map((l) => (
+        <button
+          key={l.id}
+          title={l.title}
+          data-testid={`ds-look-${l.id}`}
+          aria-pressed={ui.look === l.id}
+          class={ui.look === l.id ? 'active' : ''}
+          onClick={() => setDisplayUi(s, { look: l.id })}
+        >
+          {l.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function Toolbar({ s }: { s: Session }) {
   const ui = displayUi(s);
@@ -44,20 +64,7 @@ function Toolbar({ s }: { s: Session }) {
           {m.label}
         </label>
       ))}
-      <div class="seg ds-look" role="group" aria-label="Rozsah">
-        {LOOKS.map((l) => (
-          <button
-            key={l.id}
-            title={l.title}
-            data-testid={`ds-look-${l.id}`}
-            aria-pressed={ui.look === l.id}
-            class={ui.look === l.id ? 'active' : ''}
-            onClick={() => setDisplayUi(s, { look: l.id })}
-          >
-            {l.label}
-          </button>
-        ))}
-      </div>
+      <LookSwitch s={s} />
       <label>
         <input
           type="checkbox"
@@ -98,6 +105,21 @@ function Groups({ s, groups }: { s: Session; groups: readonly string[] }) {
   );
 }
 
+/** Detail vybrané buňky, nebo nápověda, když není nic vybráno. */
+function Detail({ s, table }: { s: Session; table: Table }) {
+  const ui = displayUi(s);
+  const row = table.rows.find((r) => r.key === ui.cell?.row);
+  const col = table.columns.findIndex((c) => c.id === ui.cell?.column);
+  const column = table.columns[col];
+  const cell = row?.cells[col];
+  if (row && column && cell) return <CellDetail s={s} row={row} column={column} cell={cell} />;
+  return (
+    <div class="ds-detail muted" data-testid="ds-detail-empty">
+      Vyber buňku tabulky: uvidíš, proč je hodnota taková, a můžeš ji změnit.
+    </div>
+  );
+}
+
 export function DisplaySettingsDialog({ s }: { s: Session }) {
   useSession(s);
   const ui = displayUi(s);
@@ -106,10 +128,6 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
   const view = windowSection(s, s.active) ?? s.view;
   const table = displayTable(s.model, view, ui.mode, ui.group);
   const rows = filterRows(table.rows, ui.query, ui.onlyModified);
-  const row = table.rows.find((r) => r.key === ui.cell?.row);
-  const col = table.columns.findIndex((c) => c.id === ui.cell?.column);
-  const column = table.columns[col];
-  const cell = row?.cells[col];
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeDisplaySettings(s)}>
       <div
@@ -139,13 +157,7 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
             <ItemTable s={s} group={ui.group} columns={table.columns} rows={rows} />
             <PreviewPanel s={s} columns={table.columns} view={view} group={ui.group} />
           </div>
-          {row && column && cell ? (
-            <CellDetail s={s} row={row} column={column} cell={cell} />
-          ) : (
-            <div class="ds-detail muted" data-testid="ds-detail-empty">
-              Vyber buňku tabulky: uvidíš, proč je hodnota taková, a můžeš ji změnit.
-            </div>
-          )}
+          <Detail s={s} table={table} />
         </div>
       </div>
     </div>

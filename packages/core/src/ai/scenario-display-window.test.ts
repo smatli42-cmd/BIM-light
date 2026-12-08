@@ -63,7 +63,15 @@ describe('AI scénář: okno Nastavení zobrazení (NZ2)', () => {
     c.ai.call('display.resetItems', { keys: ['wall.above'], allStyles: true });
     for (const name of ['Studie', 'Projekt'])
       expect(row({ styleId: id(name) }, 'wall.above').modified).toBe(false);
-    const bad = c.ai.raw('display.resetItems', { styleId: id('Studie'), allStyles: true });
-    expect(bad.ok).toBe(false);
+    for (const target of [{ styleId: id('Studie') }, { viewId: c.viewId }])
+      expect(c.ai.raw('display.resetItems', { ...target, allStyles: true }).ok).toBe(false);
+    // allStyles + lineMeanings vrátí i významy čar ve všech stylech.
+    c.ai.call('display.setLineMeanings', { styleId: id('Studie'), meanings: { above: { pen: 2 } } });
+    c.ai.call('display.resetItems', { allStyles: true, lineMeanings: true });
+    type M = { meanings: { key: string; modified: boolean }[] };
+    const aboveMeaning = c.ai
+      .call<M>('display.items', { styleId: id('Studie') })
+      .meanings.find((x) => x.key === 'above');
+    expect(aboveMeaning?.modified).toBe(false);
   });
 });

@@ -46,59 +46,76 @@ function parse(o: ItemOption, raw: string | boolean): OptionValue | null {
   return o.type === 'number' ? Number(raw) : raw;
 }
 
-function OptionField(p: Props & { name: string; o: ItemOption }) {
-  const { s, row, column, cell, name, o } = p;
-  const stored = cell.stored.options?.[name];
-  const value = cell.options[name];
-  const set = (raw: string | boolean) => setCell(s, column, row, { options: { [name]: parse(o, raw) } });
-  const id = `ds-option-${name}`;
-  if (o.enum)
-    return (
-      <label class="dim-row" title={o.description}>
-        {o.label}
-        <select
-          data-testid={id}
-          disabled={!column.editable}
-          value={stored === undefined ? '' : String(stored)}
-          onChange={(e) => set(e.currentTarget.value)}
-        >
-          <option value="">výchozí ({String(value ?? '–')})</option>
-          {o.enum.map((v) => (
-            <option key={v} value={v}>
-              {v}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  if (o.type === 'number')
-    return (
-      <label class="dim-row" title={o.description}>
-        {o.label}
-        <input
-          type="number"
-          data-testid={id}
-          disabled={!column.editable}
-          min={o.min}
-          max={o.max}
-          placeholder={`výchozí ${String(value ?? '')}`}
-          value={stored === undefined ? '' : String(stored)}
-          onChange={(e) => set(e.currentTarget.value)}
-        />
-      </label>
-    );
+type FieldProps = Props & { name: string; o: ItemOption };
+
+const fieldState = (p: FieldProps) => ({
+  stored: p.cell.stored.options?.[p.name],
+  value: p.cell.options[p.name],
+  set: (raw: string | boolean) => setCell(p.s, p.column, p.row, { options: { [p.name]: parse(p.o, raw) } }),
+  id: `ds-option-${p.name}`,
+});
+
+function EnumField(p: FieldProps) {
+  const { stored, value, set, id } = fieldState(p);
   return (
-    <label class="dim-row" title={o.description}>
+    <label class="dim-row" title={p.o.description}>
+      {p.o.label}
+      <select
+        data-testid={id}
+        disabled={!p.column.editable}
+        value={stored === undefined ? '' : String(stored)}
+        onChange={(e) => set(e.currentTarget.value)}
+      >
+        <option value="">výchozí ({String(value ?? '–')})</option>
+        {(p.o.enum ?? []).map((v) => (
+          <option key={v} value={v}>
+            {v}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function NumberField(p: FieldProps) {
+  const { stored, value, set, id } = fieldState(p);
+  return (
+    <label class="dim-row" title={p.o.description}>
+      {p.o.label}
+      <input
+        type="number"
+        data-testid={id}
+        disabled={!p.column.editable}
+        min={p.o.min}
+        max={p.o.max}
+        placeholder={`výchozí ${String(value ?? '')}`}
+        value={stored === undefined ? '' : String(stored)}
+        onChange={(e) => set(e.currentTarget.value)}
+      />
+    </label>
+  );
+}
+
+function BooleanField(p: FieldProps) {
+  const { value, set, id } = fieldState(p);
+  return (
+    <label class="dim-row" title={p.o.description}>
       <input
         type="checkbox"
         data-testid={id}
-        disabled={!column.editable}
+        disabled={!p.column.editable}
         checked={value === true}
         onChange={(e) => set(e.currentTarget.checked)}
       />
-      {o.label}
+      {p.o.label}
     </label>
   );
+}
+
+/** Pole volby podle popisu: výčet, číslo, jinak ano / ne. */
+function OptionField(p: FieldProps) {
+  if (p.o.enum) return <EnumField {...p} />;
+  return p.o.type === 'number' ? <NumberField {...p} /> : <BooleanField {...p} />;
 }
 
 /** Všechny volby položky v pořadí katalogu. */

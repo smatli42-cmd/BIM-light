@@ -54,6 +54,8 @@ describe('návrh nastavení zobrazení 4: náhled v okně Nastavení zobrazení'
     const svg = previewSvg(ed.model.display, p, 300);
     expect(svg.svg.startsWith('<svg')).toBe(true);
     expect(svg.width).toBe(300);
+    // Kontrola NZ2: SVG se pamatuje (okno se překresluje při každém kliknutí), nová úprava dá nový náhled.
+    expect(previewSvg(ed.model.display, p, 300)).toBe(svg);
   });
 
   it('návrh 4: místní úprava pohledu a tovární podrobnost jdou do náhledu taky', () => {

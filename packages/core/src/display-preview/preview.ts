@@ -127,7 +127,17 @@ function draw(d: DisplaySettings, key: string, kind: PreviewKind, target: Previe
   return { sample: key, drawing, box: drawingBox(drawing) };
 }
 
-/** Náhled jako SVG (okno Nastavení zobrazení i dotaz display.preview pro AI). */
+const svgs = new WeakMap<Preview, Map<number, ReturnType<typeof drawingToSvg>>>();
+
+/**
+ * Náhled jako SVG (okno Nastavení zobrazení i dotaz display.preview pro AI). Pamatuje se u náhledu a šířky:
+ * okno se překresluje při každém kliknutí, SVG se skládá jen po změně nastavení (kontrola NZ2).
+ */
 export function previewSvg(display: DisplaySettings, p: Preview, widthPx: number) {
-  return drawingToSvg(p.drawing, { pens: display.penTable, box: p.box, widthPx });
+  let byWidth = svgs.get(p);
+  if (!byWidth) svgs.set(p, (byWidth = new Map()));
+  let out = byWidth.get(widthPx);
+  if (!out)
+    byWidth.set(widthPx, (out = drawingToSvg(p.drawing, { pens: display.penTable, box: p.box, widthPx })));
+  return out;
 }
