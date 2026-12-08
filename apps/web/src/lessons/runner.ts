@@ -12,6 +12,7 @@ import { zoomTo } from '../interaction/keyboard.ts';
 import { finishEdit } from '../session/groups.ts';
 import type { Session } from '../session/session.ts';
 import { flushAutosave } from '../session/project.ts';
+import { blockedByLock } from '../session/edit-lock.ts';
 import { browserArchive } from '../platform/project-platform.ts';
 import type { Lesson } from './types.ts';
 
@@ -53,6 +54,8 @@ function show(s: Session, run: RunningLesson) {
 }
 
 export function startLesson(s: Session, lesson: Lesson) {
+  // AI upravuje projekt přes most (navrh-most-nazivo RC 2): cvičný projekt by vyměnil model pod dávkou.
+  if (blockedByLock(s)) return;
   endLesson(s);
   // Rozdělané úpravy skupiny se před lekcí dokončí (značka v historii by po výměně projektu neplatila).
   finishEdit(s, true);

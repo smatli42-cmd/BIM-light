@@ -5,6 +5,9 @@ import { buildSample, findSample, parsePageMessage, sequentialIds, type Sample }
 import { afterEach, describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { aiState } from '../ai-state.ts';
+import { LESSONS } from '../../lessons/catalog.ts';
+import { startLesson } from '../../lessons/runner.ts';
+import type { Lesson } from '../../lessons/types.ts';
 import { askAi } from '../ai-actions.ts';
 import {
   connectAi,
@@ -77,6 +80,10 @@ describe(`${P} / M1 – nástroje mostu nad živým editorem`, () => {
     expect(s.undo()).toBe(false);
     expect(Object.keys(s.model.stairs)).toHaveLength(1);
     expect(s.toasts.at(-1)?.text).toMatch(/AI upravuje projekt/);
+    // Ani cvičná lekce nevymění model pod dávkou.
+    const practice = LESSONS.find((l) => l.practice) as Lesson;
+    startLesson(s, practice);
+    expect(Object.keys(s.model.stairs)).toHaveLength(1);
     expect(runLiveTool(s, 'ai.batch', { action: 'commit' }).ok).toBe(true);
     expect(s.editor.history).toEqual(['AI: Schodiště do haly']);
     // Po dávce jde ruční práce i Zpět – vrátí celou dávku.
