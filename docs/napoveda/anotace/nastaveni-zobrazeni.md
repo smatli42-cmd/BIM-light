@@ -26,7 +26,8 @@ Postupně do něj přibudou další prvky (dveře, okna, schodiště, kóty).
 2. Vlevo vyber skupinu: **Významy čar**, Stěny, Desky, Okna a dveře a další.
 3. Uprostřed je tabulka se **styly vedle sebe**. Buňka ukazuje vzorek čáry, číslo pera a barvu, nebo
    *skryto*. Tečka znamená *upraveno oproti výchozímu*. Hlavička sloupce ukazuje, z čeho se styl skládá:
-   předlohu podrobnosti, měřítko a kombinaci vrstev.
+   předlohu podrobnosti, měřítko a kombinaci vrstev. Klik na **název stylu ▾** otevře nabídku stylu jako sady
+   (vrstvy, přepisy, fáze, měřítko, nový styl, smazat…) – viz [Styly a sady](napoveda:styly-sady).
 4. Pod tabulkou je **náhled**: malý vzorek skupiny (dům se stěnami a stropem, okna, schodiště, krov…)
    nakreslený stejně jako výkres, v každém stylu vedle sebe. U skupin s řezem přepneš *půdorys / řez*.
 5. Klikni na buňku. Vpravo změníš **Kreslit**, **Pero**, **Typ čáry** a **Barvu** (a volby položky, pokud je

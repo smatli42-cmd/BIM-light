@@ -1,0 +1,54 @@
+---
+id: styly-sady
+nazev: Styly a sady
+oddil: Anotace a pohledy
+poradi: 13
+skupiny: []
+---
+**Styl** (sada zobrazení) je úplná sada všeho, co určuje vzhled výkresu: kombinace vrstev (i skupin kót),
+kombinace grafických přepisů, předloha podrobnosti, položky kresby a významy čar, kóty, písmo, výchozí měřítko,
+šrafy a výchozí filtr rekonstrukce (fáze). Obdoba je *šablona pohledu* v Revitu a *pohledová mapa* s kombinacemi
+v Archicadu. **Studie, Projekt a Elektro** jsou jen první tři styly – dají se upravit, přejmenovat i smazat;
+k nim si založíš vlastní (např. *Pro statika*, *Bourací práce*).
+
+## Kde se styl upravuje
+
+V okně **Nastavení zobrazení** (Zobrazení ⋯ ▸ Nastavení zobrazení…) klikni na **název stylu ▾** v hlavičce
+sloupce. Nabídka stylu má:
+
+- **Předloha podrobnosti** – hrubá / střední / jemná: z ní se berou výchozí hodnoty položek kresby.
+- **Kombinace vrstev** – které vrstvy a skupiny kót styl ukazuje. Tlačítko **✎** otevře panel **Vrstvy**
+  v režimu *upravit kombinaci*: oko a zámek pak mění kombinaci pro všechny pohledy stylu (ne jen tento
+  pohled). **Hotovo** tě vrátí do okna.
+- **Kombinace přepisů** – grafická pravidla stylu (např. Elektro: stavba šedě).
+- **Filtr rekonstrukce** – výchozí fáze pohledů stylu (např. *bourací práce*). Pohled ji smí přepsat
+  v liště **Fáze**; volba *Vše* platí i proti stylu.
+- **Výchozí měřítko**, **Šrafy ×** (měřítko šraf) a **Kóty do** (skupina pro nové kóty).
+- **Pořadí v přepínači** (◀ ▶) a **skrýt z přepínače** – styl jen pro výkresy, v přepínači sad nahoře
+  nebude (pohledy ho používat smí).
+
+Dole je správa stylu: **Nový styl…** (z předlohy Studie / Projekt / Elektro, prázdný, nebo kopie tohoto
+stylu), **Duplikovat** (kopie *Název (kopie)* i s vlastní kopií kombinace vrstev a přepisů, aby úprava kopie
+nezměnila původní styl), **Přejmenovat…** a **Smazat…**.
+
+## Smazat s náhradou
+
+Smazat… řekne, kolik pohledů styl používá, a nabídne **náhradní styl**: pohledy, 3D pohledy, řezy a pohledy
+místnosti na něj přejdou i se svými místními úpravami. Kombinace pojmenované jako styl, které jiný styl
+nepoužívá, se smažou s ním (zaškrtávátko). Poslední styl smazat nejde. Ctrl+Z vše vrátí.
+
+## Typický postup: styl Pro statika
+
+1. Okno Nastavení zobrazení ▸ **Projekt ▾** ▸ **Nový styl…** ▸ název *Pro statika*, *předloha Projekt* ▸ Založit.
+2. **Pro statika ▾** ▸ ✎ u kombinace vrstev ▸ v panelu Vrstvy skryj Nábytek a Elektro ▸ Hotovo.
+3. Nahoře v přepínači sad klikni na **Pro statika** – pracovní okno se překreslí.
+4. Až styl nebude potřeba: **Pro statika ▾** ▸ **Smazat…** ▸ nahradit stylem *Projekt*.
+
+Vyzkoušej na ukázce [Styly jako sady](ukazka:styly-vlastni). Související:
+[Nastavení zobrazení](napoveda:nastaveni-zobrazeni).
+
+## AI
+
+AI dělá totéž příkazy `style.create` (s `preset`), `style.duplicate`, `style.rename`, `style.delete`
+(s `replaceWith`), `style.setOptions` a `layerCombination.setStates`; úplnou sadu stylu a kolik pohledů ho
+používá vrátí dotaz `style.summary`.
