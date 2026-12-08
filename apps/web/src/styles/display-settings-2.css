@@ -1,0 +1,115 @@
+/* Okno Nastavení zobrazení, etapa NZ2: hlavička sloupce, nabídka sloupce, náhled, barva; odkaz v info boxu. */
+.ds-table thead th {
+  position: sticky;
+  vertical-align: top;
+}
+.ds-col-head {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.ds-col-info {
+  font-weight: 400;
+  font-size: 0.85em;
+  white-space: normal;
+}
+.ds-changed {
+  display: block;
+  color: var(--accent);
+  font-weight: 400;
+  font-size: 0.85em;
+}
+.ds-menu {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 18rem;
+  padding: 0.3rem;
+  background: var(--panel, #fff);
+  border: 1px solid var(--border, #ccc);
+  border-radius: var(--r-sm, 4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+.panel .ds-menu button {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  text-align: left;
+  font-weight: 400;
+}
+.panel .ds-menu button:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.06));
+}
+.ds-color {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 2px;
+  border: 1px solid var(--border, #ccc);
+}
+.panel .ds-color-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ds-color-row input[type='color'] {
+  width: 3.2rem;
+  height: 2rem;
+  padding: 0;
+}
+.ds-resets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.ds-preview {
+  margin-top: 1rem;
+}
+.panel .ds-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.panel .ds-preview-head label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ds-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+}
+.ds-sample {
+  margin: 0;
+  border: 1px solid var(--border, #ccc);
+  border-radius: var(--r-sm, 4px);
+  padding: 0.3rem;
+}
+.ds-sample.on {
+  border-color: var(--accent);
+}
+.ds-sample figcaption {
+  font-size: 0.85em;
+  text-align: center;
+}
+.ds-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 22rem;
+}
+/* Info box: odkaz „Upravit ve stylu…“ u položky kresby. */
+.panel .why button.link {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  min-height: 0;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  font-size: 0.9em;
+}

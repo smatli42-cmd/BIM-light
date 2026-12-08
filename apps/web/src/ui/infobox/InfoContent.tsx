@@ -22,6 +22,7 @@ import { NewSectionInfo } from './SectionInfo.tsx';
 import { NewLevelDimInfo } from './LevelDimInfo.tsx';
 import { NewCompositionTagInfo } from './CompositionTagInfo.tsx';
 import { TempSection } from './TempSection.tsx';
+import { DrawItemsInfo } from './DrawItemsInfo.tsx';
 import { SelectedGroupsInfo } from './GroupInfo.tsx';
 import { SELECTION_PANELS } from './selection-panels.tsx';
 import { NewDraftInfo } from './DraftInfo.tsx';
@@ -38,6 +39,7 @@ function Selection({ s }: { s: Session }) {
       {SELECTION_PANELS.map((Panel, i) => (
         <Panel key={i} s={s} />
       ))}
+      <DrawItemsInfo s={s} />
       <TempSection s={s} />
     </>
   );

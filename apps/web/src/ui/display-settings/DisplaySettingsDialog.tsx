@@ -1,19 +1,28 @@
-// Okno Nastavení zobrazení – první podoba (návrh nastavení zobrazení 4, etapa NZ1): vlevo skupiny (Významy
-// čar a skupiny položek kresby), uprostřed tabulka se styly vedle sebe (nebo s aktivním pohledem), vpravo
-// detail vybrané buňky s „proč“. Celé se generuje z katalogu jádra; každá změna je příkaz registru
-// (display.setItems, display.setLineMeanings, display.resetItems), Ctrl+Z ji vrátí a výkres se hned překreslí.
+// Okno Nastavení zobrazení (návrh nastavení zobrazení 4, etapy NZ1–NZ2): vlevo skupiny (Významy čar a skupiny
+// položek kresby), uprostřed tabulka se sloupci vedle sebe (styly, aktivní pohled, nebo tovární podrobnosti)
+// a pod ní náhled vzorku v každém sloupci, vpravo detail vybrané buňky s „proč“. Jednoduché / Podrobné
+// přepíná, zda se ukazuje jen viditelnost, nebo i pera, typy čar a barvy. Celé se generuje z katalogu jádra;
+// každá změna je příkaz registru (display.setItems, display.setLineMeanings, display.resetItems), Ctrl+Z ji
+// vrátí a výkres i náhled se hned překreslí.
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
 import { CellDetail } from './CellDetail.tsx';
 import { ItemTable } from './ItemTable.tsx';
-import { closeDisplaySettings, displayUi, setDisplayUi } from './state.ts';
+import { PreviewPanel } from './PreviewPanel.tsx';
+import { closeDisplaySettings, displayUi, setDisplayUi, type Look } from './state.ts';
 import { MEANINGS_GROUP, displayTable, filterRows, type ColumnMode } from './table-model.ts';
 
 const MODES: readonly { id: ColumnMode; label: string; title: string }[] = [
   { id: 'styles', label: 'Styly', title: 'Styly vedle sebe – porovnání a úprava stylu' },
   { id: 'view', label: 'Tento pohled', title: 'Účinná hodnota v aktivním pohledu a jeho místní úprava' },
+  { id: 'details', label: 'Podrobnosti', title: 'Tovární hodnoty hrubé, střední a jemné podrobnosti' },
+];
+
+const LOOKS: readonly { id: Look; label: string; title: string }[] = [
+  { id: 'simple', label: 'Jednoduché', title: 'Jen co se kreslí (vidět / skrýt) a volby' },
+  { id: 'full', label: 'Podrobné', title: 'I pero, typ čáry a barva' },
 ];
 
 function Toolbar({ s }: { s: Session }) {
@@ -35,6 +44,20 @@ function Toolbar({ s }: { s: Session }) {
           {m.label}
         </label>
       ))}
+      <div class="seg ds-look" role="group" aria-label="Rozsah">
+        {LOOKS.map((l) => (
+          <button
+            key={l.id}
+            title={l.title}
+            data-testid={`ds-look-${l.id}`}
+            aria-pressed={ui.look === l.id}
+            class={ui.look === l.id ? 'active' : ''}
+            onClick={() => setDisplayUi(s, { look: l.id })}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
       <label>
         <input
           type="checkbox"
@@ -80,7 +103,8 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
   const ui = displayUi(s);
   if (!ui.open) return null;
   // „Tento pohled“ = to, co aktivní okno ukazuje: řez / pohled na fasádu, jinak půdorys.
-  const table = displayTable(s.model, windowSection(s, s.active) ?? s.view, ui.mode, ui.group);
+  const view = windowSection(s, s.active) ?? s.view;
+  const table = displayTable(s.model, view, ui.mode, ui.group);
   const rows = filterRows(table.rows, ui.query, ui.onlyModified);
   const row = table.rows.find((r) => r.key === ui.cell?.row);
   const col = table.columns.findIndex((c) => c.id === ui.cell?.column);
@@ -113,6 +137,7 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
           <Groups s={s} groups={table.groups} />
           <div class="ds-center">
             <ItemTable s={s} group={ui.group} columns={table.columns} rows={rows} />
+            <PreviewPanel s={s} columns={table.columns} view={view} group={ui.group} />
           </div>
           {row && column && cell ? (
             <CellDetail s={s} row={row} column={column} cell={cell} />

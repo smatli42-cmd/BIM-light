@@ -58,7 +58,7 @@ describe('návrh nastavení zobrazení 4: tabulka okna Nastavení zobrazení', (
     p.run('display.setItems', { viewId: section().id, items: { 'section.levelLine': { visible: false } } });
     const group = DRAW_ITEMS.find((d) => d.key === 'section.levelLine')!.group;
     const t = displayTable(p.ed.model, section(), 'view', group);
-    expect(t.columns[0]?.target).toEqual({ kind: 'view', viewId: section().id });
+    expect(t.columns[0]?.target).toMatchObject({ kind: 'view', viewId: section().id, plan: false });
     const cell = t.rows.find((r) => r.key === 'section.levelLine')!.cells[0]!;
     expect(cell).toMatchObject({ visible: false, modified: true });
   });

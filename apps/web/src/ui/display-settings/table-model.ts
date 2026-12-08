@@ -1,57 +1,55 @@
-// Model tabulky okna Nastavení zobrazení (návrh nastavení zobrazení 4, etapa NZ1): řádky = významy čar nebo
-// položky kresby jedné skupiny, sloupce = projekt a styly vedle sebe, nebo aktivní pohled. Vše se generuje
-// z katalogu jádra (základ 15: styleItemRows / viewItemRows / meaningRows) – okno nezná žádnou položku jménem.
+// Model tabulky okna Nastavení zobrazení (návrh nastavení zobrazení 4, etapy NZ1–NZ2): řádky = významy čar
+// nebo položky kresby jedné skupiny, sloupce = styly vedle sebe, aktivní pohled, nebo tovární hodnoty
+// podrobností (columns.ts). Vše se generuje z katalogu jádra (základ 15: styleItemRows / viewItemRows /
+// detailItemRows / meaningRows) – okno nezná žádnou položku jménem.
 import {
-  DETAIL_NAMES,
   DRAW_ITEM_GROUPS,
+  detailItemRows,
   meaningRows,
   styleItemRows,
-  styleOfView,
   viewItemRows,
+  type ItemOption,
   type ItemRow,
   type LineType,
   type MeaningRow,
   type Model,
+  type OptionValue,
   type PenRef,
-  type GraphicView,
   type Reason,
 } from '@bim-light/core';
+import { columnsFor, styleColumns, type Column, type ColumnMode, type TableView } from './columns.ts';
+
+export type { Column, ColumnMode, ColumnTarget, TableView } from './columns.ts';
 
 /** Název skupiny významů čar v levém seznamu (první řádek, před skupinami položek). */
 export const MEANINGS_GROUP = 'Významy čar';
 
-export type ColumnMode = 'styles' | 'view';
-
-/** Pohled sloupce „Tento pohled“: půdorys, nebo řez / pohled na fasádu (oba mají místní úpravy). */
-export type TableView = GraphicView & { readonly id: string };
-
-/** Kam sloupec zapisuje: tabulka projektu (jen významy čar), styl, nebo místní úprava pohledu. */
-export type ColumnTarget =
-  | { readonly kind: 'project' }
-  | { readonly kind: 'style'; readonly styleId: string }
-  | { readonly kind: 'view'; readonly viewId: string };
-
-export interface Column {
-  /** Klíč výběru: „project“, id stylu, nebo „view“. */
-  readonly id: string;
-  /** Nadpis sloupce (a název do testů): „Tabulka projektu“, název stylu, „Tento pohled“. */
-  readonly name: string;
-  readonly hint: string;
-  readonly target: ColumnTarget;
-}
-
 export interface Cell {
   readonly visible: boolean;
-  /** Položka má čáru (jde nastavit pero a typ čáry); jinak jen vidět / skrýt. */
+  /** Položka má čáru (jde nastavit pero, typ čáry a barvu); jinak jen vidět / skrýt a volby. */
   readonly hasLine: boolean;
   readonly pen: number | PenRef;
   readonly lineType: LineType | 'element';
+  /** null = barva prvku. */
   readonly color: string | null;
+  readonly options: Readonly<Record<string, OptionValue>>;
   /** Hodnota je v tomto sloupci uložená (liší se od výchozí). */
   readonly modified: boolean;
   /** Co je ve sloupci uložené – pro pole „výchozí“ v detailu. */
-  readonly stored: { readonly visible?: boolean; readonly pen?: number | PenRef; readonly lineType?: string };
-  readonly why: { readonly visible?: Reason; readonly pen: Reason; readonly lineType: Reason };
+  readonly stored: {
+    readonly visible?: boolean;
+    readonly pen?: number | PenRef;
+    readonly lineType?: string;
+    readonly color?: string;
+    readonly options?: Readonly<Record<string, OptionValue>>;
+  };
+  readonly why: {
+    readonly visible?: Reason;
+    readonly pen: Reason;
+    readonly lineType: Reason;
+    readonly color?: Reason;
+    readonly options?: Readonly<Record<string, Reason>>;
+  };
 }
 
 export interface Row {
@@ -59,6 +57,8 @@ export interface Row {
   readonly kind: 'item' | 'meaning';
   readonly label: string;
   readonly description: string;
+  /** Vlastní volby položky z katalogu (pole v detailu se generují z popisu). */
+  readonly options: Readonly<Record<string, ItemOption>>;
   readonly cells: readonly Cell[];
 }
 
@@ -68,15 +68,25 @@ export interface Table {
   readonly rows: readonly Row[];
 }
 
+const values = <T>(parts: Readonly<Record<string, { value: T; why: Reason }>>, pick: 'value' | 'why') =>
+  Object.fromEntries(Object.entries(parts).map(([k, p]) => [k, p[pick]]));
+
 const itemCell = (r: ItemRow): Cell => ({
   visible: r.spec.visible.value,
   hasLine: r.def.line !== undefined,
   pen: r.spec.pen.value,
   lineType: r.spec.lineType.value,
   color: r.spec.color.value,
+  options: values(r.spec.options, 'value') as Record<string, OptionValue>,
   modified: r.stored !== undefined,
   stored: r.stored ?? {},
-  why: { visible: r.spec.visible.why, pen: r.spec.pen.why, lineType: r.spec.lineType.why },
+  why: {
+    visible: r.spec.visible.why,
+    pen: r.spec.pen.why,
+    lineType: r.spec.lineType.why,
+    color: r.spec.color.why,
+    options: values(r.spec.options, 'why') as Record<string, Reason>,
+  },
 });
 
 const meaningCell = (r: MeaningRow, stored: Cell['stored']): Cell => ({
@@ -85,6 +95,7 @@ const meaningCell = (r: MeaningRow, stored: Cell['stored']): Cell => ({
   pen: r.pen,
   lineType: r.lineType,
   color: null,
+  options: {},
   modified: r.modified,
   stored,
   why: r.why,
@@ -98,14 +109,11 @@ function meaningTable(model: Model): Pick<Table, 'columns' | 'rows'> {
       id: 'project',
       name: 'Tabulka projektu',
       hint: 'Platí ve všech stylech, které význam nemají jinak',
+      info: ['všechny styly'],
       target: { kind: 'project' },
+      editable: true,
     },
-    ...styles.map((s): Column => ({
-      id: s.id,
-      name: s.name,
-      hint: 'Styl: jen to, co má jinak než tabulka projektu',
-      target: { kind: 'style', styleId: s.id },
-    })),
+    ...styleColumns(model),
   ];
   const perColumn = [meaningRows(d), ...styles.map((s) => meaningRows(d, s))];
   const rows = (perColumn[0] ?? []).map((first, i): Row => ({
@@ -113,6 +121,7 @@ function meaningTable(model: Model): Pick<Table, 'columns' | 'rows'> {
     kind: 'meaning',
     label: first.def.label,
     description: first.def.description,
+    options: {},
     cells: perColumn.map((col, c) => {
       const r = col[i] as MeaningRow;
       const style = c > 0 ? styles[c - 1] : undefined;
@@ -123,31 +132,18 @@ function meaningTable(model: Model): Pick<Table, 'columns' | 'rows'> {
   return { columns, rows };
 }
 
-function itemTable(
-  model: Model,
-  view: TableView,
-  mode: ColumnMode,
-  group: string,
-): Pick<Table, 'columns' | 'rows'> {
+function rowsOf(model: Model, view: TableView, col: Column): ItemRow[] {
   const d = model.display;
-  const styles = Object.values(d.styles);
-  const columns: Column[] =
-    mode === 'view'
-      ? [
-          {
-            id: 'view',
-            name: 'Tento pohled',
-            hint: `${view.name} · styl ${styleOfView(d, view).name} + místní úprava`,
-            target: { kind: 'view', viewId: view.id },
-          },
-        ]
-      : styles.map((s) => ({
-          id: s.id,
-          name: s.name,
-          hint: `předloha: ${DETAIL_NAMES[s.detail]} podrobnost`,
-          target: { kind: 'style', styleId: s.id },
-        }));
-  const perColumn = mode === 'view' ? [viewItemRows(d, view)] : styles.map((s) => styleItemRows(d, s));
+  const t = col.target;
+  if (t.kind === 'view') return viewItemRows(d, view);
+  if (t.kind === 'detail') return detailItemRows(d, t.detail);
+  const style = t.kind === 'style' ? d.styles[t.styleId] : undefined;
+  return style ? styleItemRows(d, style) : [];
+}
+
+function itemTable(model: Model, view: TableView, mode: ColumnMode, group: string) {
+  const columns = columnsFor(model, view, mode);
+  const perColumn = columns.map((c) => rowsOf(model, view, c));
   const rows = (perColumn[0] ?? []).flatMap((first, i): Row[] =>
     first.def.group !== group
       ? []
@@ -157,6 +153,7 @@ function itemTable(
             kind: 'item',
             label: first.def.label,
             description: first.def.description,
+            options: first.def.options ?? {},
             cells: perColumn.map((col) => itemCell(col[i] as ItemRow)),
           },
         ],

@@ -1,10 +1,13 @@
-// Detail vybrané buňky okna Nastavení zobrazení (návrh nastavení zobrazení 4): vidět, pero, typ čáry, řádek
-// „proč“ (patro a zdroj, základ 11) a Obnovit výchozí. Pole se řídí popisem položky v katalogu – položka
-// bez čáry má jen viditelnost.
+// Detail vybrané buňky okna Nastavení zobrazení (návrh nastavení zobrazení 4): vidět, pero, typ čáry, barva,
+// volby položky, řádek „proč“ (patro a zdroj, základ 11) a Obnovit výchozí. Pole se řídí popisem položky
+// v katalogu – položka bez čáry má jen viditelnost a volby. Režim Jednoduché ukáže jen viditelnost a volby;
+// sloupec podrobnosti (tovární hodnoty) je jen ke čtení.
 import { LINE_TYPES, PEN_REFS, lineTypeDef, penRefName, type PenRef, type Reason } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { LineTypeSwatch } from '../LineTypeSwatch.tsx';
-import { setCell, type CellPatch } from './actions.ts';
+import { resetRowInStyles, setCell, type CellPatch } from './actions.ts';
+import { ColorField, OptionFields } from './ItemFields.tsx';
+import { displayUi } from './state.ts';
 import type { Cell, Column, Row } from './table-model.ts';
 
 const isRef = (p: number | string): p is PenRef => (PEN_REFS as readonly string[]).includes(String(p));
@@ -44,6 +47,7 @@ function PenField({ s, row, column, cell }: Props) {
       Pero
       <select
         data-testid="ds-pen"
+        disabled={!column.editable}
         value={String(meaning ? cell.pen : (cell.stored.pen ?? ''))}
         onChange={(e) => set(e.currentTarget.value)}
       >
@@ -64,6 +68,7 @@ function LineTypeField({ s, row, column, cell }: Props) {
       Typ čáry
       <select
         data-testid="ds-line-type"
+        disabled={!column.editable}
         value={meaning ? cell.lineType : (cell.stored.lineType ?? '')}
         onChange={(e) => setCell(s, column, row, { lineType: e.currentTarget.value || null })}
       >
@@ -77,8 +82,47 @@ function LineTypeField({ s, row, column, cell }: Props) {
   );
 }
 
+function LineFields(p: Props) {
+  const { row, cell } = p;
+  return (
+    <>
+      <PenField {...p} />
+      <LineTypeField {...p} />
+      {cell.lineType !== 'element' && <LineTypeSwatch lineType={cell.lineType} width={160} />}
+      {row.kind === 'item' && <ColorField {...p} />}
+    </>
+  );
+}
+
+function Resets({ s, row, column, cell }: Props) {
+  if (!column.editable) return <p class="muted">Tovární hodnoty se zatím jen čtou; upravuje se styl.</p>;
+  return (
+    <div class="ds-resets">
+      <button
+        data-testid="ds-reset-cell"
+        disabled={!cell.modified}
+        title="Smaže úpravu v tomto sloupci; platí výchozí hodnota"
+        onClick={() => setCell(s, column, row, null)}
+      >
+        Obnovit výchozí
+      </button>
+      {column.target.kind === 'style' && row.kind === 'item' && (
+        <button
+          data-testid="ds-reset-row"
+          title="Smaže úpravy této položky ve všech stylech (jeden krok Zpět)"
+          onClick={() => resetRowInStyles(s, row)}
+        >
+          Obnovit ve všech stylech
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function CellDetail(p: Props) {
   const { s, row, column, cell } = p;
+  const full = displayUi(s).look === 'full' || row.kind === 'meaning';
+  const line = full && cell.hasLine;
   return (
     <div class="ds-detail" data-testid="ds-detail">
       <strong>
@@ -90,28 +134,25 @@ export function CellDetail(p: Props) {
           <input
             type="checkbox"
             data-testid="ds-visible"
+            disabled={!column.editable}
             checked={cell.visible}
             onChange={(e) => setCell(s, column, row, { visible: e.currentTarget.checked })}
           />
           Kreslit
         </label>
       )}
-      {cell.hasLine && <PenField {...p} />}
-      {cell.hasLine && <LineTypeField {...p} />}
-      {cell.hasLine && cell.lineType !== 'element' && <LineTypeSwatch lineType={cell.lineType} width={160} />}
+      {line && <LineFields {...p} />}
+      {row.kind === 'item' && <OptionFields {...p} />}
       <dl class="ds-why" data-testid="ds-why">
         {row.kind === 'item' && <Why label="vidět" r={cell.why.visible} />}
-        {cell.hasLine && <Why label="pero" r={cell.why.pen} />}
-        {cell.hasLine && <Why label="typ čáry" r={cell.why.lineType} />}
+        {line && <Why label="pero" r={cell.why.pen} />}
+        {line && <Why label="typ čáry" r={cell.why.lineType} />}
+        {line && <Why label="barva" r={cell.why.color} />}
+        {Object.entries(row.options).map(([name, o]) => (
+          <Why key={name} label={o.label} r={cell.why.options?.[name]} />
+        ))}
       </dl>
-      <button
-        data-testid="ds-reset-cell"
-        disabled={!cell.modified}
-        title="Smaže úpravu v tomto sloupci; platí výchozí hodnota"
-        onClick={() => setCell(s, column, row, null)}
-      >
-        Obnovit výchozí
-      </button>
+      <Resets {...p} />
     </div>
   );
 }

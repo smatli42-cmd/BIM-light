@@ -23,10 +23,12 @@
   align-items: center;
   gap: 0.4rem;
 }
-.panel .ds-toolbar .ds-search {
+/* Vyšší váha než obecné .panel input (controls.css), aby hledání zůstalo v řádku lišty. */
+.panel.ds-dialog .ds-toolbar input.ds-search[placeholder] {
   margin-left: auto;
-  width: 20rem;
-  flex: none;
+  width: auto;
+  min-width: 12rem;
+  flex: 0 1 20rem;
 }
 .ds-body {
   display: grid;
