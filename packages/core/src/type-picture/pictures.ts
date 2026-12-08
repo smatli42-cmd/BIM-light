@@ -23,17 +23,20 @@ export interface TypePicture {
 export const TYPE_PICTURE_WIDTH = 560;
 
 interface Memo {
-  readonly display: unknown;
-  readonly materials: unknown;
+  /** Části projektu, které kresba bere do vzoru (sample.ts) – jiná = kreslit znovu. */
+  readonly deps: readonly unknown[];
   readonly byKey: Map<string, TypePicture | string>;
 }
+
+const depsOf = (p: Model): unknown[] => [p.display, p.materials, p.stairRules, p.railingRules, p.beamTypes];
 const memo = new WeakMap<object, Memo>();
 
-/** Pamatuje obrázek u typu; jiné nastavení zobrazení nebo materiály projektu = kreslit znovu. */
+/** Pamatuje obrázek u typu; jiné zobrazení, materiály, pravidla nebo nosníky projektu = kreslit znovu. */
 function remember(project: Model, type: object, key: string, make: () => TypePicture | string) {
   let m = memo.get(type);
-  if (!m || m.display !== project.display || m.materials !== project.materials) {
-    m = { display: project.display, materials: project.materials, byKey: new Map() };
+  const deps = depsOf(project);
+  if (!m || m.deps.some((d, i) => d !== deps[i])) {
+    m = { deps, byKey: new Map() };
     memo.set(type, m);
   }
   const byKey = m.byKey;

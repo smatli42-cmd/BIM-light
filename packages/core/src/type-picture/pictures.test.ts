@@ -110,6 +110,14 @@ describe(`${R}: obrázky kreslí jádro ze vzoru`, () => {
     expect(stairTypePicture(m, t, 'plan.show')).toBe(stairTypePicture(m, t, 'plan.show'));
   });
 
+  it(`${R}: jiné zobrazení, materiály, pravidla nebo nosníky projektu = obrázek se kreslí znovu (kontrola kroku)`, () => {
+    const m = project('schodiste-obrazky-typu');
+    const t = firstType(m);
+    const a = stairTypePicture(m, t, 'riserMax');
+    for (const k of ['display', 'materials', 'stairRules', 'railingRules', 'beamTypes'] as const)
+      expect(stairTypePicture({ ...m, [k]: { ...m[k] } }, t, 'riserMax'), k).not.toBe(a);
+  });
+
   it(`${R}: generátor nemá pevnou barvu zvýraznění – obrys kreslí currentColor (barva z motivu rozhraní)`, () => {
     const m = project('schodiste-obrazky-typu');
     const svg = svgOf(stairPartPicture(m, firstType(m), 'body', 'thickness'));

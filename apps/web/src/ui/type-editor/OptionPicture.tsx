@@ -44,9 +44,12 @@ export function WithPicture(props: { first: string; children: ComponentChildren 
     const k = keyAt(e);
     if (k && k !== key) setKey(k);
   };
+  // Volba zmizela (smazaný díl skladby) → zpět na první volbu sekce.
+  const own = source(key);
+  const shown = typeof own === 'string' && key !== props.first ? props.first : key;
   return (
     <div class="tp-host" onMouseOver={pick} onFocusIn={pick}>
-      <Figure k={key} pic={source(key)} />
+      <Figure k={shown} pic={shown === key ? own : source(shown)} />
       {props.children}
     </div>
   );
