@@ -83,3 +83,21 @@ export const STAIR_AI_WINDOW: Sample = {
     c.run('slabOpening.create', { storeyId: upper, rect: { a: vec(2400, 0), b: vec(3600, 3600) } });
   },
 };
+
+/** Most naživo M1 (navrh-most-nazivo): hala otevřená v programu, AI z Claude Code pracuje přímo v ní. */
+export const STAIR_AI_LIVE: Sample = {
+  key: 'most-nazivo',
+  title: 'Most k AI naživo – Claude Code pracuje v otevřeném projektu',
+  kind: 'scena',
+  date: '2026-12-08',
+  description:
+    'Hala 2 600 × 5 200, 1.NP → 2.NP 3 100, ŽB strop, dveře. Zkus: 1) V Claude Code musí běžet most bim-light ' +
+    '(nápověda Most k AI). 2) Tady Soubor › Připojit AI – nahoře pruh „AI připojena (Claude Code) · Odpojit“. ' +
+    '3) V Claude Code napiš bez cesty k souboru: „v otevřeném projektu udělej přímé schodiště podél levé stěny ' +
+    's zábradlím“. Schodiště se objeví hned na plátně; během úpravy je pruh „AI upravuje projekt · Přerušit“ ' +
+    'a ruční úpravy počkají. 4) Ctrl+Z vrátí celou úpravu AI jedním krokem. 5) Přerušit během úpravy ji vrátí ' +
+    'celou; Odpojit uprostřed úpravy taky. Ukládáš ty: Soubor › Uložit.',
+  build(c) {
+    stairHall(c, { length: 2600, width: 5200, height: 3100 });
+  },
+};

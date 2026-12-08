@@ -5,7 +5,8 @@ oddil: Začínáme
 poradi: 40
 ---
 **Most k AI** je malý program (MCP server), přes který AI – například **Claude Code** – pracuje s tvým
-projektovým souborem `.bim` stejnými nástroji jako program sám. Napíšeš větu („v tomto projektu udělej
+projektem stejnými nástroji jako program sám: buď **naživo v otevřeném programu** (změny vidíš hned na
+plátně), nebo se souborem `.bim` mimo program. Napíšeš větu („v tomto projektu udělej
 schodiště…“), AI přečte okolí, zadá schodiště, nechá ho zkontrolovat podle ČSN, pošle ti **obrázek půdorysu
 a řezu** a soubor uloží. Ten pak otevřeš tady přes *Soubor › Otevřít*. MCP (Model Context Protocol) je
 dohodnutý způsob, jak AI volá nástroje cizího programu.
@@ -24,6 +25,26 @@ a pravidla dělení – stupně spočítá program. Podrobnosti o schodišti: [S
    dvouramenné schodiště s mezipodestou, 18 stupňů.“ – ukázka [hala pro schodiště](ukazka:schodiste-ai-hala)
    (a [hala do L](ukazka:schodiste-ai-hala-l)) je i tady v programu.
 5. Výsledný soubor otevři tady: *Soubor › Otevřít*.
+
+## Jak na to – naživo v otevřeném programu
+
+AI pracuje přímo v projektu, který máš otevřený, jako MCP pro 3ds Max nebo Blender: změny vidíš hned.
+
+1. Most zapojený v Claude Code jako výše (nic dalšího se neinstaluje); Claude Code běží.
+2. Tady *Soubor › Připojit AI*. Program najde most na tomto počítači a nahoře se ukáže pruh
+   **„AI připojena (Claude Code) · Odpojit“**. Běží-li víc oken Claude Code, pruh nabídne, ke kterému se připojit.
+   Chrome se u webové verze při prvním připojení zeptá na přístup k místní síti – povol.
+3. V Claude Code napiš úkol **bez cesty k souboru**: „v otevřeném projektu udělej přímé schodiště podél levé
+   stěny se zábradlím“. AI si najde připojený program (`app_list`, `app_use`) a pracuje v něm.
+4. Během úpravy je pruh **„AI upravuje projekt · Přerušit“**: ruční úpravy a Zpět počkají, pohled (posun,
+   zoom, podlaží, 3D) jde dál. **Přerušit** vrátí vše, co AI v této úpravě udělala.
+5. Celá úprava podle jedné věty je **jeden krok Zpět** „AI: …“ – Ctrl+Z ji vrátí celou.
+6. Ukládáš ty: *Soubor › Uložit*. Most na disk nesahá; AI ti to připomene.
+7. **Odpojit** v pruhu (nebo *Soubor › Odpojit AI*) spojení ukončí; rozpracovaná úprava AI se přitom vrátí.
+
+Okno AI v programu ([Okno AI](napoveda:okno-ai)) a most naživo nepracují současně – když jeden upravuje
+projekt, druhý počká. Zkus to na ukázce [Most naživo](ukazka:most-nazivo). Nástroj `app_state` dává AI stav
+programu (projekt, pohled, výběr, nástroj, kroky Zpět); snímek plátna přijde v další etapě.
 
 ## Co AI dostane
 
@@ -61,11 +82,17 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
 ## Bezpečnost
 
 - Most pracuje **jen se souborem, který mu zadáš** (úplná cesta, přípona `.bim`); jiný existující soubor
-  nepřepíše bez výslovného `overwrite`. Neumí spouštět kód ani sahat na síť.
+  nepřepíše bez výslovného `overwrite`. Neumí spouštět kód.
+- **Naživo – jen localhost:** most poslouchá jen na tomto počítači (adresa 127.0.0.1, porty 17321–17325) a přijme
+  spojení jen od stránky BIM-light (místní vývojová verze nebo web na GitHub Pages); cizí web ani jiný počítač se
+  nepřipojí. Spojení otevíráš jen ty (*Soubor › Připojit AI*), nikdy samo, a pruh nahoře ukazuje, že je AI
+  připojená. Stránka přijme jen nástroje sady (žádný kód, žádné soubory).
 - Žádné klíče ani hesla: AI je tvoje Claude Code, most běží u tebe na počítači.
 
 ## Časté potíže
 
+- **Připojit AI hlásí „Most k AI nenalezen“** – Claude Code s mostem neběží, nebo běží starší most (spusť
+  Claude Code znovu po `git pull`). Porty 17321–17325 nesmí blokovat jiný program.
 - **Claude Code nástroje nevidí** – `claude mcp list` musí ukázat `bim-light` jako připojený; po přidání
   spusť Claude Code znovu. Most potřebuje Node 22+ a `npm install` v repozitáři.
 - **Obrázek bez textů** – na počítači chybí systémové písmo (Arial / DejaVu Sans); kresba je jinak úplná.
