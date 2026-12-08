@@ -20,6 +20,7 @@ import { nextRoomNumber } from '../room/queries.ts';
 import type { ElectroElement } from '../electro/types.ts';
 import type { Room } from '../room/types.ts';
 import { flat, has, type Mover, type SelectionIds, type Vec3 } from './types.ts';
+import { coveringsForCopies } from '../covering/face-keys.ts';
 
 const openingsFree = (m: Model, ids: readonly Id[], sel: SelectionIds) =>
   ids.filter((id) => !has(sel.wallIds, openingOf(m, id).hostId));
@@ -164,7 +165,13 @@ export const roomMover: Mover = {
     vs.forEach((v, i) =>
       ids.forEach((id) => {
         const r = roomOf(model, id);
-        const c = { ...shiftedRoom(r, v), id: ctx.newId(), number: nextRoomNumber(m, r.storeyId) };
+        const map = maps[i] ?? new Map<Id, Id>();
+        const c = {
+          ...shiftedRoom(r, v),
+          id: ctx.newId(),
+          number: nextRoomNumber(m, r.storeyId),
+          ...(r.coverings && { coverings: coveringsForCopies(r.coverings, map) }),
+        };
         m = putRooms(m, [c]);
         maps[i]?.set(id, c.id);
         created.push(c.id);
