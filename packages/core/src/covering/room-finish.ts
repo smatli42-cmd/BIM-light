@@ -2,7 +2,7 @@
 // skladbou podlahy (nášlapná vrstva s tloušťkou je její horní vrstva), úprava povrchu určí jen kladení
 // (formát, spára, vazba, barva). Tady se hledá deska podlahy místnosti a nášlapná vrstva její skladby.
 import type { Id } from '../ids/index.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, VariantRef } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { Slab, SlabType } from '../slab/types.ts';
@@ -13,27 +13,46 @@ export interface RoomFloor {
   readonly slab: Slab;
   readonly type: SlabType | undefined;
   readonly layers: readonly WallLayer[];
-  /** Nášlapná vrstva = horní vrstva skladby s funkcí „povrch“; null = skladba ji nemá. */
+  /** Nášlapná vrstva = horní vrstva skladby s funkcí povrch (`finish`); null = skladba ji nemá. */
   readonly top: WallLayer | null;
 }
 
 const isFloor = (e: Model['elements'][Id]): e is Slab =>
   e?.category === 'slab' && (e as Slab).slabFunction === 'floor';
 
+const sameVariant = (a: VariantRef, b: VariantRef): boolean =>
+  a.kind === 'main'
+    ? b.kind === 'main'
+    : b.kind === 'variant' && a.setId === b.setId && a.variantId === b.variantId;
+
+/** Desky podlah modelu (paměť podle modelu – info box a výkaz je volají pro každou místnost). */
+const floorCache = new WeakMap<Model, readonly Slab[]>();
+function floorSlabs(m: Model): readonly Slab[] {
+  const hit = floorCache.get(m);
+  if (hit) return hit;
+  const list = Object.values(m.elements).filter(isFloor);
+  floorCache.set(m, list);
+  return list;
+}
+
 /**
- * Deska podlahy místnosti: navázaná na místnost (vazba `room`), jinak deska podlahy stejného podlaží,
- * ve které leží bod místnosti (podlaha nakreslená ručně). undefined = místnost podlahu nemá.
+ * Deska podlahy místnosti: navázaná na místnost (vazba `room`), jinak deska podlahy stejného podlaží
+ * a varianty, ve které leží bod místnosti (podlaha nakreslená ručně) – přednost má deska ve stavu místnosti,
+ * bouraná až nakonec. undefined = místnost podlahu nemá.
  */
 export function roomFloorSlab(m: Model, room: Room): Slab | undefined {
-  const floors = Object.values(m.elements).filter(isFloor);
+  const floors = floorSlabs(m);
   const linked = floors.find((s) => s.link?.kind === 'room' && s.link.roomId === room.id);
   if (linked) return linked;
-  return floors.find(
+  const under = floors.filter(
     (s) =>
       s.storeyId === room.storeyId &&
-      s.variant.kind === room.variant.kind &&
+      sameVariant(s.variant, room.variant) &&
       pointInPolygon(room.seed, s.outline) &&
       !(s.holes ?? []).some((h) => pointInPolygon(room.seed, h)),
+  );
+  return (
+    under.find((s) => s.status === room.status) ?? under.find((s) => s.status !== 'demolished') ?? under[0]
   );
 }
 

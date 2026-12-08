@@ -97,6 +97,21 @@ describe('STAV-povrchy / skladba × úprava 3: dlažba zadaná dvakrát', () => 
     expect(w[0]!.message).toContain('Vinyl dub');
   });
 
+  it('kontrola kroku: ručně kreslená podlaha z jiné varianty se nebere, ze stejného stavu má přednost', () => {
+    const { f, id } = room('Zdivo 300');
+    f.run('covering.assign', { roomId: id, place: 'floor', typeId: 'cov-floor-tiles-600' });
+    const rect = { a: vec(-500, -500), b: vec(4500, 3500) };
+    const plain = slabType(f, 'Podlaha anhydrit 150');
+    const [old] = f.run('slab.create', { storeyId: f.storeyId, typeId: plain, rect, status: 'existing' });
+    const [own] = f.run('slab.create', { storeyId: f.storeyId, typeId: plain, rect });
+    const r = f.model.rooms[id]!;
+    expect(roomFloor(f.model, r)?.slab.id).toBe(own);
+    const other = { kind: 'variant' as const, setId: 's', variantId: 'v' };
+    const elements = { ...f.model.elements };
+    for (const s of [old!, own!]) elements[s] = { ...elements[s]!, variant: other };
+    expect(roomFloor({ ...f.model, elements }, r)).toBeUndefined();
+  });
+
   it('podlaha bez úpravy dlažba / podlahovina (stěrka, nic) se nekontroluje', () => {
     const { f, id } = room('Zdivo 300');
     expect(codes(f, id)).toEqual([]);
