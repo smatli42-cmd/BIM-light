@@ -3,6 +3,45 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
+## Dělení ploch D1 (2026-12-08; scéna `?ukazka=deleni-ploch`, stěna C v `?ukazka=dum`)
+
+Návrh `docs/navrh-deleni-ploch.md` (schválen 2026-12-08, i D3). Hotovo:
+
+- Jádro `packages/core/src/division/`: dělicí čáry (svisle / vodorovně, vazba od začátku / konce líce, od
+  podlahy / stropu, konce na okraji, hranici zóny nebo jiné čáře), buňky z čar a hranic zón, podpisy buněk
+  (`d1+ d2-`, stabilní při prodloužení stěny i posunu okna), díly = sousední buňky s typem a počátkem (i L, U).
+  Data `room.coverings.divisions[wallId:strana]` (D3 přidá `floor` / `ceiling`).
+- Migrace 79 → 80: plochy přes zóny (`wallRegions`) → čáry + díl, id dílu = id plochy (klíče počátku
+  `#p1`, `#p1/p0` platí dál); kout sprchy v `dum` i `deleni-steny` vypadá stejně (test proti starým datům).
+- Příkazy `covering.divide` (čára přes díl / buňku / zónu, Shift = přes plochu, bez polohy v polovině),
+  `divideGrid` (n × m), `mergeParts` (jen přes hranu), `setPart`, `unmergePart`, `moveDivider`,
+  `removeDivider`; dotaz `covering.division` (čáry, buňky, díly, sousedé, m², tvar). `addRegion` /
+  `updateRegion` / `removeRegion` zůstaly jako zkratky nad díly. Přečíslování zón na jednom místě
+  (`division/zone-remap.ts`, volá `setCoverings`).
+- Plochy, spárořez dílu tvaru L (jeden počátek), výkazy, rozpiska, 3D a kóty hranic počítají z dílů.
+- Výkres obkladu: nástroj **Dělit** (ikona, X, mezerník směr, Shift přes plochu, náhled se vzdálenostmi),
+  **Plocha** (obdélník), výběr dílu klikem, Shift+klik více dílů, tažení dělicí čáry, menu pravého tlačítka,
+  Delete = zrušit dělení; info box › díl: typ, m², Rozdělit Svisle / Vodorovně / n × m, Sloučit, Zrušit
+  dělení; zóna: „Rozdělit“ → **Vodorovně**, nově Díly Svisle / 2 × 2. Lišta okna se zalamuje.
+- Testy „navrh-deleni-ploch / …“ (jádro, příkazy, migrace, AI scénář `ai/scenario-division.test.ts`, okno
+  `region-input.test.ts`, e2e `deleni-steny.spec.ts`), nápověda `sparorez.md` › Dělení ploch.
+
+Rozhodl Code (D1, k potvrzení):
+
+1. Buňky z **mřížky všech poloh čar** + sjednocení přes nepřerušené hrany (union-find) místo rovinného grafu
+   z kouzelné hůlky (odchylka od bodu 5 návrhu): bez šikmých čar je to jednodušší a přesné; rovinný graf přijde
+   s šikmými čarami v D2.
+2. Díl sedí na buňce, když buňka splní všechny členy podpisu dílu (chybějící čára = splněno); při překryvu
+   vyhrává pozdější díl (jako „pozdější plocha nahoře“).
+3. `covering.setOrigin` dál bere parametr `region` = id dílu (`part` už znamená část `/p0` spárořezu).
+4. Ve výkresu jde Shift+klikem vybírat jen díly; buňky zón sloučí AI přes `mergeParts › cells` nebo info box
+   zóny (Díly). Výběr a smazání samotné čáry (Delete) až v D2 – v D1 se čára táhne, maže přes Zrušit dělení.
+5. Přesná poloha čáry: tažení s přichycením, AI `d` + `from`; číslo do trackeru až v D2 (výkres obkladu
+   tracker nemá). Ikona Dělit = ikona Rozdělit z lišty B.
+6. Hranice dílu na obrysu panelu se nekreslí (obrys místnosti ji překryje silnějším perem) – výkres proti
+   ploše přes zóny o tři neviditelné čáry kratší.
+7. `divideGrid` dělí obálku cíle na stejná pole (bez `sizes`); zóna jako cíl = největší volná buňka zóny.
+
 ## Skladba × úprava povrchu (rozhodnutí uživatele 2026-12-08; scéna `?ukazka=skladba-uprava`, podlahy i v `?ukazka=dum`)
 
 - **Platí a zůstává:** skladba (typ stěny / desky) = vrstvy s tloušťkou (zdivo, izolace, jádrová omítka, SDK,
@@ -251,6 +290,8 @@ Připomínky k výkresu obkladu (2026-12-07):
     celá stěna). `at` bez `part` zapíše část, do které bod padne (na hraně dvou částí větší). Se spárami
     přes roh (`tileWrap`) se zóny nedělí – stěny táhne hlavní stěna jako dřív („navázat na sousední část“);
     plochy přes zóny se dělí vždy. Ostění navazuje na část líce u své hrany. Podlaha a strop se nedělí.
+    **Změna – rozhodnutí uživatele 2026-12-08:** podlaha a strop se budou dělit na díly stejně jako stěny
+    (`navrh-deleni-ploch.md`, etapa D3); do té doby platí věta výše.
     Kusy pod 1 cm² (šum ořezu) patří k největší části.
 
 Úpravy v pohledu (2026-12-07):
@@ -305,9 +346,9 @@ Výkres obkladu:
 
 ## Otevřené
 
-- **Dělení a slučování ploch – návrh k odsouhlasení** (`docs/navrh-deleni-ploch.md`, 2026-12-08): dělicí
-  čáry svisle / vodorovně / šikmo, díly ze sousedních buněk (i L), každý díl s typem a počátkem; nahradí plochy
-  přes zóny (migrace, klíče `#p1` zůstanou). Podlaha a strop čekají na odpověď uživatele (mění rozhodnutí 36).
+- **Dělení ploch D2 a D3** (`docs/navrh-deleni-ploch.md`, schváleno 2026-12-08): D2 šikmé čáry, výběr
+  a mazání čáry (Delete), vazba čar na otvory, přichycení na spáru celé dlaždice, číslo do trackeru; D3 podlaha
+  a strop (klíče `floor` / `ceiling`, příkazy je zatím odmítnou s hláškou „etapa D3“).
 
 - **Skladba × úprava (2026-12-08):** knihovna typů desek bez skladby podlahy s nášlapnou vrstvou (návrh: P3
   s dlažbou, P4 s vinylem na pokyn); upozornění v panelu Kontrola; kód odstínu v rozpisce výkresu obkladu;

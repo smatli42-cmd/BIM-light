@@ -53,9 +53,7 @@ async function openBath(page: Page) {
   return { walls, regions };
 }
 
-test('navrh-deleni-ploch / 3.3: klik do dílu → info box, změna typu, Delete, Ctrl+Z', async ({
-  page,
-}) => {
+test('navrh-deleni-ploch / 3.3: klik do dílu → info box, změna typu, Delete, Ctrl+Z', async ({ page }) => {
   const { walls, regions } = await openBath(page);
   const c = walls[2]!;
   const [sq] = await regions(c);

@@ -1,6 +1,7 @@
 # Návrh – univerzální dělení a slučování ploch povrchů
 
-Stav: **návrh k odsouhlasení** (2026-12-08), bez kódu. Navazuje na `STAV-povrchy.md` (zóny líce, plochy přes
+Stav: **schváleno uživatelem 2026-12-08** (i podlaha a strop – etapa D3); etapa **D1 hotová** 2026-12-08
+(`STAV-povrchy.md` › Dělení ploch D1). Navazuje na `STAV-povrchy.md` (zóny líce, plochy přes
 zóny – krok C, Rozhodl Code 35, rozhodnutí uživatele 36) a `navrh-pohled-steny-edit.md` část 6.
 
 Připomínka uživatele 2026-12-08: „u spárořezu není možnost rozdělit plochu svisle, i když jsem to v požadavcích
@@ -198,7 +199,10 @@ může sloučit). Krok ve scénáři AI: přesně příklad uživatele (2 × 2, 
 - **D3 – podlaha a strop** (jen se souhlasem, mění větu rozhodnutí 36): stejný nástroj v půdorysu a ve výkresu
   stropu, čáry vázané na líce stěn a otvory (dlažba sprchy jiná než místnost, pruh u vstupu).
 
-## 6. Otázka pro uživatele
+## 6. Otázka pro uživatele – zodpovězeno
 
 Mám dělení a slučování udělat i pro **podlahu a strop** (etapa D3)? Tím se mění vaše rozhodnutí 36 („podlaha
 a strop se nedělí“); stěny (D1, D2) se udělají tak jako tak.
+
+**Odpověď uživatele 2026-12-08: ano** – návrh schválen, podlaha a strop se dělí také (etapa D3). Rozhodnutí 36
+v `STAV-povrchy.md` je podle toho upravené; data D1 už nesou klíče `floor` / `ceiling` (bez další migrace).

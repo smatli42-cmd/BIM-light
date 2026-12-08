@@ -1,12 +1,17 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-08 – most k AI naživo M2: snímek plátna 2D / 3D (`app_capture`), `app_view`, `app_selection`, chyby programu v `app_state` (`docs/STAV-ai.md`); M1: Soubor › Připojit AI, dávka = jeden krok Zpět, zámek, Přerušit; nastavení zobrazení NZ1: položky kresby, významy čar, okno Nastavení zobrazení (`docs/STAV-zobrazeni.md`); kopie prvků mezi projekty: schránka s plnými daty, Ctrl+C / Ctrl+V mezi kartami, soubor `.bimmod`, most k AI (`docs/STAV-kopie-mezi-projekty.md`); návrh mostu k AI naživo (`docs/navrh-most-nazivo.md`, k potvrzení); skladba × úprava povrchu: kategorie Povrchové úpravy, omítka a dlažba dvakrát, kód odstínu, výpis povrchových úprav (`docs/STAV-povrchy.md`); okno AI K6a a K6b v aplikaci (`docs/STAV-ai.md`); nástroj Materiály: záložka v Editoru typů, „…“ u výběru materiálu, λ ρ c μ, knihovna po skupinách, `material.createMany` (`docs/STAV-materialy.md`); 2026-12-07 – schodiště K5 výkres: kóty, řez, úprava značky, detaily, výpis (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-08 – dělení ploch D1: nástroj Dělit, díly i do L, n × m, Sloučit, migrace ploch přes zóny (`docs/STAV-povrchy.md`); most k AI naživo M2: snímek plátna 2D / 3D (`app_capture`), `app_view`, `app_selection`, chyby programu v `app_state` (`docs/STAV-ai.md`); M1: Soubor › Připojit AI, dávka = jeden krok Zpět, zámek, Přerušit; nastavení zobrazení NZ1: položky kresby, významy čar, okno Nastavení zobrazení (`docs/STAV-zobrazeni.md`); kopie prvků mezi projekty: schránka s plnými daty, Ctrl+C / Ctrl+V mezi kartami, soubor `.bimmod`, most k AI (`docs/STAV-kopie-mezi-projekty.md`); návrh mostu k AI naživo (`docs/navrh-most-nazivo.md`, k potvrzení); skladba × úprava povrchu: kategorie Povrchové úpravy, omítka a dlažba dvakrát, kód odstínu, výpis povrchových úprav (`docs/STAV-povrchy.md`); okno AI K6a a K6b v aplikaci (`docs/STAV-ai.md`); nástroj Materiály: záložka v Editoru typů, „…“ u výběru materiálu, λ ρ c μ, knihovna po skupinách, `material.createMany` (`docs/STAV-materialy.md`); 2026-12-07 – schodiště K5 výkres: kóty, řez, úprava značky, detaily, výpis (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Dělení ploch D1 – stěny svisle a vodorovně, n × m, slučování do L (2026-12-08) – v `docs/STAV-povrchy.md` (Rozhodl Code D1 1–7), scéna `?ukazka=deleni-ploch`, stěna C v `?ukazka=dum`
+
+- Jádro `division/` (čáry, buňky, podpisy, díly), migrace 79 → 80, příkazy `covering.divide` … `removeDivider`,
+  dotaz `covering.division`; výkres obkladu: Dělit (X), výběr a Shift+klik, menu pravého tlačítka, info box díl.
 
 ### Most k AI naživo M1 a M2 – zápis a ověření snímkem v otevřeném programu (2026-12-08) – v `docs/STAV-ai.md` (Rozhodl Code 22–38), scény `?ukazka=most-nazivo`, `most-nazivo-snimek`
 
@@ -129,9 +134,8 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
-**Dělení a slučování ploch povrchů – návrh k odsouhlasení** (`docs/navrh-deleni-ploch.md`, připomínka
-uživatele 2026-12-08: rozdělit na čtyři čtverce, tři sloučit do L). Proč svislé dělení nebylo k nalezení je
-v části 1; etapy D1–D3, jedna otázka (podlaha a strop). Kód až po odsouhlasení.
+**Dělení ploch D2 a D3** (`docs/navrh-deleni-ploch.md`, schváleno 2026-12-08; D1 hotová): D2 šikmé čáry,
+výběr a mazání čáry, přichycení na spáry; D3 podlaha a strop.
 
 **Opravná kola revize jsou ukončená** (kola 1–9, poslední 2026-12-04: ukládání, migrace a styly –
 `docs/STAV-ukladani-migrace.md`). Další práce podle etap; nálezy se berou průběžně z `docs/fronta-nalezu.md`
