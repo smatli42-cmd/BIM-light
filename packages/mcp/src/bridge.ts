@@ -16,10 +16,11 @@ import {
   type Model,
   type ToolDescription,
 } from '@bim-light/core';
-import { FileError, openProject, saveTarget, writeProject } from './files.ts';
+import { baseName, checkNewPath, FileError, openProject, saveTarget, writeProject } from './files.ts';
 import { svgToPng } from './png.ts';
 import { PROJECT_TOOLS } from './project-tools.ts';
 import { checkClipPath, CLIP_CORE_TOOLS, CLIP_TOOLS, readClipFile, writeClipFile } from './clip-tools.ts';
+import { listTemplates, modelFromTemplate, saveTemplate, TEMPLATE_TOOLS } from './template-tools.ts';
 
 export interface McpTool {
   name: string;
@@ -52,6 +53,9 @@ function captureReply(d: LiveCapture): McpResult {
 /** Nástroje, které mohou zahodit nebo přepsat práci (klient MCP je může nechat potvrdit). */
 const DESTRUCTIVE = new Set(['stair.delete', 'project.open', 'project.save']);
 
+/** Nástroje šablon běží asynchronně (složka šablon přes Platform) – volá je Router přes templateTool. */
+export const TEMPLATE_TOOL_NAMES = new Set(TEMPLATE_TOOLS.map((t) => t.name));
+
 export class Bridge {
   private session: AiSession | null = null;
   private path = '';
@@ -62,7 +66,7 @@ export class Bridge {
   private readonly known: Set<string>;
 
   constructor() {
-    const tools = [...PROJECT_TOOLS, ...CLIP_TOOLS, ...LIVE_TOOLS, ...aiTools()];
+    const tools = [...PROJECT_TOOLS, ...TEMPLATE_TOOLS, ...CLIP_TOOLS, ...LIVE_TOOLS, ...aiTools()];
     for (const t of tools) this.byMcp.set(toToolName(t.name), t);
     this.known = new Set(tools.map((t) => t.name));
   }
@@ -105,6 +109,7 @@ export class Bridge {
       if (e instanceof FileError) return error('file', e.message);
       throw e;
     }
+    if (TEMPLATE_TOOL_NAMES.has(t.name)) return error('async', `${mcpName} běží přes Router (templateTool)`);
     if (t.name.startsWith('app.'))
       return error('no-app', 'Žádná stránka BIM-light není připojená (app_list)');
     if (!this.session)
@@ -163,6 +168,52 @@ export class Bridge {
   private open(args: Record<string, unknown>): McpResult {
     const path = String(args['path'] ?? '');
     const sample = typeof args['sample'] === 'string' ? args['sample'] : undefined;
+    const blocked = this.openBlocked(args);
+    if (blocked) return blocked;
+    const o = openProject(path, { create: args['create'] === true, ...(sample ? { sample } : {}) });
+    const info = { path: o.path, created: o.created, migratedFrom: o.migratedFrom ?? null, issues: o.issues };
+    return this.adopt(o.model, o.path, info);
+  }
+
+  /** Otevřený soubor = nové sezení nad modelem; vrací souhrn projektu. */
+  private adopt(model: Model, path: string, info: Record<string, unknown>): McpResult {
+    this.session = new AiSession(model, {
+      toolset: [...STAIR_TOOLSET, ...CLIP_CORE_TOOLS, 'template.pack'],
+    });
+    this.saved = model;
+    this.path = path;
+    const summary = this.session.call('project.summary').data;
+    return { content: [text({ ...info, summary })] };
+  }
+
+  /** Nástroje šablon (template_list, template_saveAs, project_newFromTemplate). */
+  async templateTool(name: string, args: Record<string, unknown>): Promise<McpResult> {
+    try {
+      if (name === 'template.list') return { content: [text(await listTemplates(args))] };
+      if (name === 'template.saveAs') {
+        if (!this.session) return error('no-project', 'Nejdřív otevři projekt (project_open)');
+        const parts = args['parts'] ?? {};
+        const r = this.session.call('template.pack', { parts });
+        if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
+        const saved = await saveTemplate((r.data as { project: Model }).project, args);
+        return { content: [text({ ...saved, summary: (r.data as { summary: unknown }).summary })] };
+      }
+      const blocked = this.openBlocked(args);
+      if (blocked) return blocked;
+      const path = checkNewPath(String(args['path'] ?? ''));
+      const nameArg = typeof args['name'] === 'string' ? args['name'] : '';
+      const model = await modelFromTemplate(args, nameArg || baseName(path));
+      writeProject(path, model);
+      return this.adopt(model, path, { path, created: true, template: model.project.templateRef });
+    } catch (e) {
+      if (e instanceof FileError) return error('file', e.message);
+      if (e instanceof Error) return error('template', e.message);
+      throw e;
+    }
+  }
+
+  /** Otevřená dávka nebo neuložené změny brání otevření jiného souboru. */
+  private openBlocked(args: Record<string, unknown>): McpResult | null {
     if (this.session?.batchOpen)
       return error(
         'batch-open',
@@ -173,13 +224,7 @@ export class Bridge {
         'unsaved',
         `${this.path} má neuložené změny – project_save, nebo project_open s discard: true`,
       );
-    const o = openProject(path, { create: args['create'] === true, ...(sample ? { sample } : {}) });
-    this.session = new AiSession(o.model, { toolset: [...STAIR_TOOLSET, ...CLIP_CORE_TOOLS] });
-    this.saved = o.model;
-    this.path = o.path;
-    const summary = this.session.call('project.summary').data;
-    const info = { path: o.path, created: o.created, migratedFrom: o.migratedFrom ?? null, issues: o.issues };
-    return { content: [text({ ...info, summary })] };
+    return null;
   }
 
   private save(args: Record<string, unknown>): McpResult {

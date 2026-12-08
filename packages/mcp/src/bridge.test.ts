@@ -48,8 +48,9 @@ describe(`${P}: seznam nástrojů`, () => {
   it(`${P}: jména pro klienty MCP (písmena, číslice, _), schéma je objekt, popis s příklady`, () => {
     expect(tools.length).toBeGreaterThanOrEqual(15);
     // 26: stair_createPreset pro točité a vřetenové (K4b, Rozhodl Code 138); 28: výběr do souboru
-    // a ze souboru (kopie mezi projekty); 31: app_list, app_use, app_state (most naživo, M1); 34: app_capture, app_view, app_selection (M2).
-    expect(tools.length).toBeLessThanOrEqual(34);
+    // a ze souboru (kopie mezi projekty); 31: app_list, app_use, app_state (most naživo, M1); 34: app_capture, app_view, app_selection (M2);
+    // 37: template_list, template_saveAs, project_newFromTemplate (šablony projektu, SP3).
+    expect(tools.length).toBeLessThanOrEqual(37);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
       expect(t.inputSchema['type']).toBe('object');

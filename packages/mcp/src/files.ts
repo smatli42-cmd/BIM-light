@@ -25,6 +25,16 @@ function checkPath(path: string): string {
   return path;
 }
 
+/** Cesta k novému souboru projektu: úplná, .bim, ještě neexistuje. */
+export function checkNewPath(path: string): string {
+  checkPath(path);
+  if (existsSync(path)) throw new FileError(`Soubor už existuje – otevři ho project_open: ${path}`);
+  return path;
+}
+
+/** Název souboru bez přípony (název nového projektu). */
+export const baseName = (path: string) => basename(path, extname(path));
+
 export interface Opened {
   readonly model: Model;
   readonly path: string;

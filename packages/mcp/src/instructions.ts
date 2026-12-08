@@ -21,4 +21,6 @@ export const INSTRUCTIONS = [
   'Přenos prvků mezi projekty (např. schodiště ze zkušebního souboru): project_open zdroj, clipboard_saveFile',
   '(ids, cesta .bimmod), project_open cíl, clipboard_pasteFile (storeyId, point; nejdřív dryRun), stair_check,',
   'project_save. Typy a materiály jdou s prvky; stejné jméno s jiným obsahem = „Název (2)“ – řekni to uživateli.',
+  'Šablony projektu (styly, typy, podlaží, pohledy bez prvků): template_list, nový projekt',
+  'project_newFromTemplate {path, templateId}, uložení otevřeného souboru jako šablony template_saveAs {name}.',
 ].join(' ');

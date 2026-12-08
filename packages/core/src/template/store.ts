@@ -38,8 +38,8 @@ export class TemplateStore {
       const meta = text === null ? null : peekTemplate(text);
       out.push(meta ? { ...meta, file } : { file, broken: 'Soubor není čitelná šablona BIM-light' });
     }
-    const name = (t: StoredTemplate) => ('name' in t ? t.name : `~${t.file}`);
-    return out.sort((a, b) => name(a).localeCompare(name(b), 'cs'));
+    const key = (t: StoredTemplate) => (t.broken ? `1${t.file}` : `0${t.name}`);
+    return out.sort((a, b) => key(a).localeCompare(key(b), 'cs'));
   }
 
   /** Šablona podle id (projde migracemi). */

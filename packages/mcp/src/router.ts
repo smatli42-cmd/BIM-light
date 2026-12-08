@@ -2,7 +2,7 @@
 // liší se jen, kde běží: v souboru (Bridge nad AiSession v Node), nebo v připojené stránce BIM-light (LivePages –
 // stránka je spustí svým AiSession nad živým editorem). app_list / app_use / app_state vybírají stránku a čtou
 // stav programu; project_open s cestou přepne zpět na soubor; project_save v programu jen poradí (RC 4).
-import { error, type Bridge, type McpResult, type McpTool } from './bridge.ts';
+import { error, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool } from './bridge.ts';
 import type { LivePages } from './live-pages.ts';
 
 const text = (data: unknown): McpResult => ({ content: [{ type: 'text', text: JSON.stringify(data) }] });
@@ -13,6 +13,8 @@ const FILE_ONLY: Record<string, string> = {
     'V otevřeném programu ukládá uživatel: Soubor › Uložit (Ctrl+S). Řekni mu to; most na disk nesahá.',
   'clipboard.saveFile': 'Přenos přes soubor .bimmod jde zatím jen v režimu souboru (project_open s cestou).',
   'clipboard.pasteFile': 'Přenos přes soubor .bimmod jde zatím jen v režimu souboru (project_open s cestou).',
+  'template.saveAs':
+    'V otevřeném programu ukládá šablonu uživatel: Soubor › Uložit jako šablonu…. Řekni mu to; most ukládá šablony jen ze souboru (project_open).',
 };
 
 export class Router {
@@ -37,13 +39,20 @@ export class Router {
     if (!t) return this.bridge.callTool(mcpName, args);
     if (t.name === 'app.list') return text(this.listing());
     if (t.name === 'app.use') return this.use(args);
-    if (t.name === 'project.open') {
-      const r = this.bridge.callTool(mcpName, args);
+    if (t.name === 'project.open' || t.name === 'project.newFromTemplate') {
+      const r =
+        t.name === 'project.open'
+          ? this.bridge.callTool(mcpName, args)
+          : await this.bridge.templateTool(t.name, args);
       if (!r.isError) this.appId = null;
       return r;
     }
+    if (t.name === 'template.list') return this.bridge.templateTool(t.name, args);
     if (this.mode === 'file' && (t.name === 'app.state' || !this.bridge.openPath)) this.autoUse();
-    if (this.mode === 'file') return this.bridge.callTool(mcpName, args);
+    if (this.mode === 'file')
+      return TEMPLATE_TOOL_NAMES.has(t.name)
+        ? this.bridge.templateTool(t.name, args)
+        : this.bridge.callTool(mcpName, args);
     const hint = FILE_ONLY[t.name];
     if (hint) return error('live', hint);
     return this.forward(t.name, args);
