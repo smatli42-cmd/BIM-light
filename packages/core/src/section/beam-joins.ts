@@ -3,7 +3,6 @@
 // konstrukce trám obtéká, trám má vlastní obrys a křížek. Trám × trám: vyšší priorita ořízne nižší
 // (pozednice / vaznice ořízne krokev – osedlání), průnik se kreslí jen jednou. Pořadí: priorita spojování
 // materiálu (join-priority, ocel × dřevo), pak role v krovu (tesařská praxe), pak větší průřez, pak id.
-import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { joinRank } from '../join-priority/rank.ts';
@@ -11,6 +10,7 @@ import type { Model } from '../model/types.ts';
 import { beamSection } from '../beam/geometry.ts';
 import type { Beam, BeamRole } from '../beam/types.ts';
 import type { CutPiece } from './cut.ts';
+import { minus } from './cut-minus.ts';
 
 /**
  * Role v krovu podle tesařské praxe: na čem prvek leží, to ho ořízne. Pozednice, vaznice a vazný trám nesou
@@ -56,30 +56,6 @@ function wins(ka: readonly number[], kb: readonly number[], ia: Id, ib: Id): boo
 
 const outers = (pieces: readonly CutPiece[]): Vec2[][] =>
   pieces.flatMap((p) => p.shapes.map((s) => [...s.outer]));
-
-const box = (rings: readonly (readonly Vec2[])[]) => {
-  const pts = rings.flat();
-  return {
-    x0: Math.min(...pts.map((p) => p.x)),
-    x1: Math.max(...pts.map((p) => p.x)),
-    y0: Math.min(...pts.map((p) => p.y)),
-    y1: Math.max(...pts.map((p) => p.y)),
-  };
-};
-
-function minus(pieces: readonly CutPiece[], cutters: readonly (readonly Vec2[])[]): CutPiece[] {
-  if (!cutters.length) return [...pieces];
-  return pieces.flatMap((p) => {
-    const b = box(p.shapes.map((s) => s.outer));
-    const near = cutters.filter((c) => {
-      const k = box([c]);
-      return k.x1 > b.x0 && k.x0 < b.x1 && k.y1 > b.y0 && k.y0 < b.y1;
-    });
-    if (!near.length) return [p];
-    const shapes: PlanePolygon[] = difference(p.shapes, near).filter((s) => polygonsArea([s]) > 1e-3);
-    return shapes.length ? [{ ...p, shapes }] : [];
-  });
-}
 
 /**
  * Řezané kusy po spojení s trámy: konstrukce bez průřezů trámů, trám bez průřezů trámů s předností.
