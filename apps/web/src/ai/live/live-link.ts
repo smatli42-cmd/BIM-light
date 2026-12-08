@@ -171,7 +171,10 @@ export function disconnectAi() {
   for (const p of pending) p.socket.close();
   pending = [];
   if (liveLink.status === 'choose') Object.assign(liveLink, { status: 'off', found: [] });
-  socket?.close();
+  // Hned odpojit: zprávy, které ještě dorazí do zavírajícího se spojení, se už neprovedou.
+  const ws = socket;
+  if (ws) dropped(ws);
+  ws?.close();
   changed();
 }
 

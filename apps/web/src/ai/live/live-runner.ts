@@ -4,7 +4,7 @@
 // (RC 2); okno AI a most nepracují současně (RC 3); Přerušit a odpojení vrátí dávku (RC 6).
 import { AiSession, LIVE_PAGE_TOOLS, type ToolReply } from '@bim-light/core';
 import { setEditLock } from '../../session/edit-lock.ts';
-import { historyChanged } from '../../session/history.ts';
+import { historyChanged, undoFloor } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { aiState } from '../ai-state.ts';
 import { liveAppState } from './live-state.ts';
@@ -50,6 +50,8 @@ export function runLiveTool(s: Session, tool: string, args: Record<string, unkno
       'busy',
       'Projekt upravuje AI v okně programu (náhled čeká na Potvrdit / Zahodit) – počkej, nebo ať ho uživatel vyřídí.',
     );
+  const undo = tool === 'history.undo' ? undoRefused(s) : null;
+  if (undo) return undo;
   const before = s.editor.model;
   let r: ToolReply;
   try {
@@ -61,6 +63,16 @@ export function runLiveTool(s: Session, tool: string, args: Record<string, unkno
   // Model se změnil mimo nástroj: rozdělaná operace končí, výběr se pročistí, plátno se překreslí.
   if (s.editor.model !== before) historyChanged(s);
   return r;
+}
+
+/** AI v programu vrací Zpět jen své kroky „AI: …“ a ne přes hranici (úpravy skupiny, dialog – history.ts). */
+function undoRefused(s: Session): ToolReply | null {
+  const last = s.editor.history.at(-1) ?? '';
+  if (!s.editor.canUndoFrom(undoFloor(s)))
+    return fail('invalid', 'Není co vracet (nebo je otevřený dialog / úpravy skupiny)');
+  if (!last.startsWith('AI: '))
+    return fail('invalid', `Poslední krok „${last}“ udělal uživatel – AI vrací jen své kroky „AI: …“.`);
+  return null;
 }
 
 /**

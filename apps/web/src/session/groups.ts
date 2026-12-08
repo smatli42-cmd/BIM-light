@@ -12,6 +12,7 @@ import {
   type Model,
 } from '@bim-light/core';
 import { historyChanged, openUndoScope } from './history.ts';
+import { blockedByLock } from './edit-lock.ts';
 import { uiPick } from './selection.ts';
 import type { Session } from './session.ts';
 
@@ -152,7 +153,8 @@ export function startEdit(s: Session, groupId: Id) {
 
 export function finishEdit(s: Session, ok: boolean) {
   const e = groupUi(s).edit;
-  if (!e) return;
+  // Konec úprav skupiny přepisuje historii – ne pod otevřenou dávkou AI (navrh-most-nazivo RC 2).
+  if (!e || blockedByLock(s)) return;
   // Co se v režimu úprav nakreslilo, patří skupině (Revit; skupiny-rozbor 10). Druhy bere jádro z registru
   // (revize 04-3): i schodiště – jeho zábradlí a otvor ve stropě jdou s ním.
   const fresh = ok && s.model.groups[e.groupId] ? drawnSince(e.base, s.model) : [];

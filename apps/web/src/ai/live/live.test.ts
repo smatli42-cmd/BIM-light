@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { aiState } from '../ai-state.ts';
 import { LESSONS } from '../../lessons/catalog.ts';
-import { startLesson } from '../../lessons/runner.ts';
+import { endLesson, startLesson } from '../../lessons/runner.ts';
 import type { Lesson } from '../../lessons/types.ts';
 import { askAi } from '../ai-actions.ts';
 import {
@@ -127,6 +127,43 @@ describe(`${P} / M1 – nástroje mostu nad živým editorem`, () => {
     await askAi(s, 'udělej schodiště', { send: async () => ({}) as never });
     expect(aiState(s).lines.at(-1)?.text).toMatch(/upravuje AI přes most/);
     expect(aiState(s).status).toBe('idle');
+  });
+});
+
+describe(`${P} / M1 – opravy z kontroly rozdílu`, () => {
+  it(`${P} / vzorec 2: AI vrací Zpět jen své kroky „AI: …“, ruční krok uživatele ne`, () => {
+    const s = hall();
+    expect(s.run('storey.create', { name: '3.NP', elevation: 6000, height: 3000 }).ok).toBe(true);
+    expect(runLiveTool(s, 'history.undo', {}).error?.message).toMatch(/udělal uživatel/);
+    expect(Object.keys(s.model.storeys)).toHaveLength(3);
+    expect(runLiveTool(s, 'stair.createPreset', preset(s)).ok).toBe(true);
+    expect(runLiveTool(s, 'history.undo', {}).ok).toBe(true);
+    expect(Object.keys(s.model.stairs)).toHaveLength(0);
+  });
+
+  it(`${P} / RC 2: Ukončit lekci ani konec úprav skupiny nepřepíšou historii pod dávkou`, () => {
+    const s = hall();
+    const practice = LESSONS.find((l) => l.practice) as Lesson;
+    startLesson(s, practice);
+    runLiveTool(s, 'ai.batch', { action: 'begin', label: 'V lekci' });
+    runLiveTool(s, 'stair.createPreset', preset(s));
+    const model = s.model;
+    endLesson(s);
+    expect(s.model).toBe(model);
+    expect(runLiveTool(s, 'ai.batch', { action: 'rollback' }).ok).toBe(true);
+    endLesson(s);
+    expect(s.model).not.toBe(model);
+  });
+
+  it(`${P} / RC 6: po Odpojit se zprávy z mostu už neprovedou`, async () => {
+    const s = hall();
+    FakeSocket.bridges.add(17324);
+    await connectAi(s);
+    const bridge = FakeSocket.last as FakeSocket;
+    disconnectAi();
+    expect(liveLink.status).toBe('off');
+    bridge.receive({ type: 'call', id: 9, tool: 'stair.createPreset', args: preset(s) });
+    expect(Object.keys(s.model.stairs)).toHaveLength(0);
   });
 });
 

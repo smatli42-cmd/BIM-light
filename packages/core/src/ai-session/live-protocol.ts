@@ -18,6 +18,7 @@ export const LIVE_PORTS: readonly number[] = [17321, 17322, 17323, 17324, 17325]
  */
 export const LIVE_ORIGINS: readonly string[] = [
   'http://localhost:5173',
+  'http://127.0.0.1:5173',
   'http://localhost:4317',
   'https://smatli42-cmd.github.io',
 ];

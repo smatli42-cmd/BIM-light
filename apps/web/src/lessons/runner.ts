@@ -84,7 +84,8 @@ export function goStep(s: Session, step: number) {
 
 export function endLesson(s: Session) {
   const run = state.get(s);
-  if (!run) return;
+  // Konec lekce vrací model projektu – ne pod otevřenou dávkou AI (navrh-most-nazivo RC 2).
+  if (!run || blockedByLock(s)) return;
   state.delete(s);
   if (run.saved) {
     s.setTool('select');
