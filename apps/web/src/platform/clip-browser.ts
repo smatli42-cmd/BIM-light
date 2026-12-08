@@ -19,15 +19,17 @@ export const SHARED_CLIP: StoredSpec<SharedClip | null> = {
   parse(data) {
     const o = plainObject(data);
     const stamp = finiteNumber(o?.['stamp']);
-    return o && typeof o['text'] === 'string' && stamp !== undefined ? { text: o['text'], stamp } : undefined;
+    if (!o || typeof o['text'] !== 'string' || stamp === undefined) return undefined;
+    const error = typeof o['error'] === 'string' ? { error: o['error'] } : {};
+    return { text: o['text'], stamp, ...error };
   },
 };
 
 const TYPES = [{ description: 'Výběr BIM-light', accept: { 'application/json': [CLIP_EXTENSION] } }];
 
 export const browserClip: ClipPlatform = {
-  write(text, stamp) {
-    writeStored(SHARED_CLIP, { text, stamp });
+  write(clip) {
+    writeStored(SHARED_CLIP, clip);
     return Promise.resolve();
   },
   read: () => Promise.resolve(readStored(SHARED_CLIP)),

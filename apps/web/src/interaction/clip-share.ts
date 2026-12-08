@@ -26,9 +26,14 @@ export const clipPlatform: { current: ClipPlatform } = { current: browserClip };
 export function packClip(s: Session, sel: SelectionIds): Partial<Clipboard> {
   const stamp = Date.now();
   const r = s.editor.query('clipboard.pack', sel);
-  if (!r.ok) return { projectId: s.model.project.id, stamp, packError: r.error.message };
+  const share = (text: string, error?: string) =>
+    void clipPlatform.current.write({ text, stamp, ...(error ? { error } : {}) }).catch(() => undefined);
+  if (!r.ok) {
+    share('', r.error.message);
+    return { projectId: s.model.project.id, stamp, packError: r.error.message };
+  }
   const pkg = r.data as ClipPackage;
-  void clipPlatform.current.write(serializeClipPackage(pkg), stamp).catch(() => undefined);
+  share(serializeClipPackage(pkg));
   return { projectId: s.model.project.id, stamp, pkg };
 }
 
@@ -46,6 +51,10 @@ export const clipFromPackage = (pkg: ClipPackage, stamp: number): Clipboard => (
 export async function pullShared(s: Session): Promise<void> {
   const shared = await clipPlatform.current.read().catch(() => null);
   if (!shared || shared.stamp <= (s.clipboard?.stamp ?? 0)) return;
+  if (shared.error) {
+    s.clipboard = { walls: [], connections: [], base: { x: 0, y: 0 }, packError: shared.error, stamp: shared.stamp };
+    return;
+  }
   try {
     s.clipboard = clipFromPackage(readClipPackage(shared.text), shared.stamp);
   } catch {

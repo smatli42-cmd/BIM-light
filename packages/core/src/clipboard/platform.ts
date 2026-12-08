@@ -7,11 +7,13 @@ export interface SharedClip {
   readonly text: string;
   /** Kdy byl výběr zkopírován (ms) – novější schránka vyhrává nad vlastní. */
   readonly stamp: number;
+  /** Výběr nešel zabalit (okno bez stěny): jiná karta při Ctrl+V ukáže tuto hlášku, ne starší výběr. */
+  readonly error?: string;
 }
 
 export interface ClipPlatform {
   /** Zapíše balíček do schránky sdílené s ostatními kartami (okny) aplikace. */
-  write(text: string, stamp: number): Promise<void>;
+  write(clip: SharedClip): Promise<void>;
   /** Poslední balíček ve sdílené schránce; null = prázdná nebo nečitelná. */
   read(): Promise<SharedClip | null>;
   /** Dialog Uložit výběr do souboru; vrací název souboru, null = zrušeno. */
@@ -38,7 +40,7 @@ export function memoryClipPlatform(): ClipPlatform & { file: string | null } {
   let shared: SharedClip | null = null;
   const p = {
     file: null as string | null,
-    write: (text: string, stamp: number) => ((shared = { text, stamp }), Promise.resolve()),
+    write: (clip: SharedClip) => ((shared = clip), Promise.resolve()),
     read: () => Promise.resolve(shared),
     saveFile: (name: string, text: string) => ((p.file = text), Promise.resolve(name)),
     openFile: () => Promise.resolve(p.file),
