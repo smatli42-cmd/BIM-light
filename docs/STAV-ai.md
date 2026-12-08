@@ -5,6 +5,29 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### M2 most naživo – ověření snímkem (2026-12-08) – scéna `?ukazka=most-nazivo-snimek`
+
+Návrh `docs/navrh-most-nazivo.md` etapa M2 (část 3, 4, Rozhodl Code 7).
+
+- **`app_capture`** {target: active / plan / 3d / id pohledu, maxSize}: PNG plátna, jak ho vidí uživatel – 2D okno
+  půdorysu překreslené hned (výběr, úchopy, kóty), 3D okno vykreslené na požádání a přečtené ve stejném snímku
+  (bez trvalého `preserveDrawingBuffer`); delší strana nejvýš 1 600 px. Most vrátí obrázek MCP (`image`) a popis
+  (druh, pohled, podlaží, měřítko, velikost, počet vybraných). Plátna se zapisují do `ai/live/live-surfaces.ts`.
+- **`app_view`** {viewId, storey (id nebo název), mode 2d / 3d, zoomTo id / all} a **`app_selection`** {ids}:
+  stejné funkce rozhraní jako myš, mění jen pohled a výběr (model ani Zpět ne); `ai/live/live-view.ts`.
+- **`app_state › errors`**: chyby programu od připojení – hranice chyb, `console.error`, nezachycené výjimky
+  a sliby (posledních 20 + `errorCount`; `ai/live/live-errors.ts`).
+- **Pokyny mostu** (`packages/mcp/src/instructions.ts`): ověřovací smyčka – po každém zápisu `app_capture`
+  a `app_state` (chyby), čísla z `stair_get` / `stair_check`, nejvýš tři kola oprav.
+- **Testy:** popisy a příklady (`live-protocol.test.ts`, scénář `ai/scenario-live.test.ts`), most s falešnou
+  stránkou – obrázek projde jako `image` (`mcp/src/live-capture.test.ts`), stránka – pohled, podlaží, 3D, výběr,
+  rady snímku, chyby (`apps/web/src/ai/live/live-m2.test.ts`), hlídač obsluhy `app.*` ve stránce
+  (`tools/ui-commands.test.mjs`), e2e: snímek 2D i 3D velikosti plátna a ne jedné barvy, podlaží, 3D, výběr,
+  chyba z konzole v `app_state` (`e2e/most-nazivo.spec.ts`, testy souboru běží po sobě – stránka zkouší všechny
+  porty). Nápověda *Most k AI*: oddíl „AI si výsledek prohlédne snímkem“.
+- Opravy z kontroly: čekání na plátno časovačem (na skryté záložce rAF nepřijde), volání od mostu ve stránce
+  po jednom (zápis nepředběhne rozpracovaný `app_view`), hranice chyb hlásí přes obecný hák (`setBoundaryReporter`).
+
 ### M1 most naživo – spojení a zápis v otevřeném programu (2026-12-08) – scéna `?ukazka=most-nazivo`
 
 Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl Code 1–7), etapa M1.
@@ -168,10 +191,30 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     až podle potřeby.
 30. Rozpracovaná operace nástroje skončí po každém zápisu AI (jako po Zpět – `historyChanged`).
 
+## Rozhodl Code – most naživo M2 (k potvrzení)
+
+31. `app_view` a `app_selection` nejsou příkazy registru jádra (model nemění, jako posun a zoom) – „registr
+    příkazů rozhraní“ zatím v aplikaci není. Obsluha je v jedné tabulce stránky (`live-runner.ts › UI_TOOLS`)
+    a volá stejné funkce jako myš (Obsah › pohled, záložka 3D, výběr kliknutím, přiblížení); hlídač
+    `tools/ui-commands.test.mjs` ověří, že každý nástroj `app.*`, který stránka přijímá, má obsluhu.
+32. `app_capture` pohled nemění: když cíl není vidět (3D zavřené, pohled v žádném okně), vrátí chybu s radou
+    `app_view` – snímek je to, co vidí uživatel, a přepnutí by ho překvapilo.
+33. `preserveDrawingBuffer` z 3D okna odstraněn (byl tam trvale, nic jiného ho nepotřebovalo); snímek volá
+    `renderNow` a čte plátno ve stejné úloze. Celé e2e prošlo beze změny.
+34. Snímek má bílý podklad tam, kde je plátno průhledné; `maxSize` 200–1 600 px.
+35. Chyby se zapisují jen během připojení (při připojení se vynulují): posledních 20, zpráva zkrácená na
+    400 znaků, celkový počet `errorCount`; hranice chyb zapisuje sama (její výpis do konzole se nezdvojí).
+36. `app_view` dělá kroky v pořadí viewId → storey → mode → zoomTo; `storey` přijme id i název (bez ohledu na
+    velikost písmen) a otevře půdorys podlaží, který už je v některém okně, jinak první pohled podlaží.
+37. `zoomTo` v půdorysu počítá obálku z kresby pohledu (primitiva prvku) – funguje pro všechny druhy (Home jen
+    pro stěny); prvek mimo pohled = `not-in-view`. Ve 3D kamera na obálku těles prvků, `all` = jako při otevření.
+38. `app_selection` vybere i prvek jiného podlaží (jako výběr ve 3D), neznámé id vrátí v `missing`; nástroj
+    zůstane (výběr přes API nemění nástroj – Archicad).
+
 ## Otevřené
 
-- **Most naživo M2** (snímek plátna `app_capture` 2D i 3D, `app_view`, `app_selection`, chyby programu do
-  `app_state`, pokyny ověřovací smyčky) a **M3** (zkouška se skutečnou AI) – na pokyn uživatele.
+- **Most naživo M3** (zkouška se skutečnou AI v otevřeném webu, výsledek do tabulky Běhy s AI) – na pokyn
+  uživatele. Snímek celé obrazovky programu (panely, dialogy) zatím ne – jen plátno.
 - Běh zkušebních zadání se skutečnou AI (Claude Code) – výsledek do tabulky výše; opakovaná chyba = změna pokynů
   (`packages/mcp/src/instructions.ts`) nebo popisu nástroje.
 - Kontrola nevidí schodiště za lícem stěny – oprava „prodloužit rameno“ může vést do zdi (fronta K0-1, K3).
