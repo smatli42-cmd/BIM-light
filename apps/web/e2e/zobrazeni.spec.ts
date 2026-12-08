@@ -62,7 +62,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await hw.check();
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
     const view = Object.values((await model(page)).views)[0]!;
-    expect(view.local.parts).toEqual({ 'window.planHardware': true });
+    expect(view.local.items).toEqual({ 'window.planHardware': { visible: true } });
     await page.getByTestId('style-reset').click();
     await expect(hw).not.toBeChecked();
   });

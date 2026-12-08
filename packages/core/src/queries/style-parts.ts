@@ -25,8 +25,8 @@ export const styleParts = defineQuery<{ styleId?: string; viewId?: string }, unk
       const s = m.display.styles[p.styleId] ?? fail('not-found', `Styl ${p.styleId} neexistuje`);
       return DRAWING_PARTS.map((d) => ({
         ...d,
-        visible: s.parts?.[d.key] ?? partDefault(d.key, s.detail === 'coarse'),
-        stored: s.parts?.[d.key] !== undefined,
+        visible: s.items?.[d.key]?.visible ?? partDefault(d.key, s.detail === 'coarse'),
+        stored: s.items?.[d.key]?.visible !== undefined,
       }));
     }
     return DRAWING_PARTS;

@@ -3,6 +3,7 @@
 import { styleSetDimensionSettings, styleSetDrawingFont } from './dimension-settings.ts';
 import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScale } from './display.ts';
 import { displaySetPaperSizes } from './paper-sizes.ts';
+import { DISPLAY_ITEM_COMMANDS } from './items.ts';
 import { STYLE_PART_COMMANDS } from './parts.ts';
 import { styleSetWallDrawing } from './wall-drawing.ts';
 import { viewSetPhaseFilter } from './phase.ts';
@@ -49,4 +50,5 @@ export const VIEW_COMMANDS = [
   displayImport,
   displaySetPenWidth,
   displaySetPaperSizes,
+  ...DISPLAY_ITEM_COMMANDS,
 ];

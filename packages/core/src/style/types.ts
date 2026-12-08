@@ -6,6 +6,7 @@ import type { Hatch } from '../hatch/types.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { DimensionSettings } from './dimension-settings.ts';
 import type { LineType } from '../line-type/library.ts';
+import type { ItemValues, LineMeaningOverrides, LineMeanings } from './items/types.ts';
 
 /** Podrobnost kresby (základ 5): hrubá / střední / jemná. */
 export type Detail = 'coarse' | 'medium' | 'fine';
@@ -52,10 +53,12 @@ export interface GraphicEffect {
   readonly endLines?: boolean;
   /** Značka referenční čáry stěny: tenká čerchovaná čára (plán stěn Z6); výchozí vypnuto. */
   readonly refLine?: boolean;
+  /** Hodnoty položek kresby prvku (style/items/): pravidlo nebo přepis prvku tak míří na jednu položku. */
+  readonly items?: ItemValues;
 }
 
-/** Úplná grafika (patro 1 musí určit vše). */
-export type ResolvedEffect = Required<GraphicEffect>;
+/** Úplná grafika (patro 1 musí určit vše); hodnoty položek se počítají zvlášť (`g.item()`). */
+export type ResolvedEffect = Required<Omit<GraphicEffect, 'items'>>;
 
 /** Vrstva: modelová (prvky podle kategorie) nebo anotační = skupina anotací (základ 28). */
 export interface Layer {
@@ -191,10 +194,12 @@ export interface Style {
   /** Kóta terénu v půdorysu: popisky rostlého / upraveného terénu a co se zobrazí; chybí = RT, UT, obojí. */
   readonly terrainLabels?: TerrainLabels;
   /**
-   * Podprvky kresby – co z prvků je vidět (style/parts.ts: směr otevírání, kování, parapety, popis…);
-   * chybí položka = výchozí podle podrobnosti.
+   * Hodnoty položek kresby (style/items/): jen odchylky od tovární hodnoty katalogu pro podrobnost stylu;
+   * jedna hodnota na položku (rozhodnutí uživatele 2026-12-08). Do verze 12 `parts` (jen vidět / skrýt).
    */
-  readonly parts?: Readonly<Record<string, boolean>>;
+  readonly items?: ItemValues;
+  /** Významy čar, které má styl jinak než projekt (např. čáry nad rovinou řezu tenčeji). */
+  readonly lineMeanings?: LineMeaningOverrides;
   /**
    * Nastavení kót (zakončení, pera, číslo, odkazové čáry, jednotky – style/dimension-settings.ts); chybí
    * položka = z velikostí na papíře projektu. Migrace 10 → 11 ho stylům doplní celé.
@@ -228,6 +233,8 @@ export interface DisplaySettings {
   readonly penTable: PenTable;
   /** Patro 1: výchozí grafika (úplná) a grafika podle kategorie. */
   readonly baseGraphics: ResolvedEffect;
+  /** Významy čar projektu (style/items/meanings.ts): pero a typ čáry podle toho, co čára znamená. */
+  readonly lineMeanings: LineMeanings;
   readonly categoryGraphics: CategoryGraphics;
   readonly paperSizes: PaperSizes;
   /**

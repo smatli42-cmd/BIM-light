@@ -4,6 +4,7 @@ import type { Id } from '../../ids/index.ts';
 import { putView, setDisplay } from '../../model/update.ts';
 import { mergeDisplay, type ImportMode } from '../../style/package-merge.ts';
 import { parseDisplayPackage } from '../../style/package.ts';
+import { withItems } from '../../style/items/store.ts';
 import { withPenWidth } from '../../style/pens.ts';
 import type { Style } from '../../style/types.ts';
 import { detailOf, layerState } from '../../view/effective.ts';
@@ -27,14 +28,13 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
     const states = Object.fromEntries(Object.keys(d.layers).map((id) => [id, layerState(d, view, id)]));
     const combo = { id: ctx.newId(), name: p.name, states };
     const next: Style = {
-      ...style,
+      ...withItems(style, view.local.items ?? {}),
       id: ctx.newId(),
       name: p.name,
       layerCombinationId: combo.id,
       detail: detailOf(d, view),
       overrideCombinationId: view.local.overrideCombinationId ?? style.overrideCombinationId,
       categoryGraphics: { ...style.categoryGraphics, ...view.local.categoryGraphics },
-      ...(style.parts || view.local.parts ? { parts: { ...style.parts, ...view.local.parts } } : {}),
     };
     const display = {
       ...d,

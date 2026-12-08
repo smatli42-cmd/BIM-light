@@ -1,0 +1,25 @@
+// Položky kresby střechy v půdorysu (návrh nastavení zobrazení 2.2, 2.6). Řez střechou doplní NZ4.
+import { ALWAYS, type DrawItem } from '../style/items/types.ts';
+
+export const ROOF_ITEMS = [
+  {
+    key: 'roof.below',
+    kind: 'roof',
+    group: 'Střechy',
+    label: 'Hrany střechy pod rovinou řezu',
+    description: 'Půdorys: okap, hřeben, nároží, úžlabí a obrys otvoru ve střeše pod rovinou řezu.',
+    views: ['plan'],
+    line: 'projection',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'roof.above',
+    kind: 'roof',
+    group: 'Střechy',
+    label: 'Hrany střechy nad rovinou řezu',
+    description: 'Půdorys: okap, hřeben, nároží, úžlabí a obrys otvoru ve střeše nad rovinou řezu.',
+    views: ['plan'],
+    line: 'above',
+    defaults: ALWAYS,
+  },
+] as const satisfies readonly DrawItem[];

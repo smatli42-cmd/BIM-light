@@ -2,6 +2,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { CategoryGraphics, Detail, GraphicEffect, LayerState } from '../style/types.ts';
+import type { ItemValues } from '../style/items/types.ts';
 import type { TempVisibility } from './temporary.ts';
 
 /** Místní úpravy pohledu oproti stylu; prázdné = „styl beze změn“. */
@@ -11,8 +12,8 @@ export interface ViewLocalOverrides {
   readonly overrideCombinationId?: Id;
   /** Úprava grafiky podle kategorie (patro 4). */
   readonly categoryGraphics?: CategoryGraphics;
-  /** Úprava podprvků kresby (style/parts.ts: kování, směr otevírání…). */
-  readonly parts?: Readonly<Record<string, boolean>>;
+  /** Místní úprava položek kresby (style/items/: vidět / skrýt, pero, typ čáry…); do verze 78 `parts`. */
+  readonly items?: ItemValues;
 }
 
 /** Co z pohledu potřebuje funkce grafiky (půdorys i 3D pohled): styl, místní úpravy, fáze, přepisy. */

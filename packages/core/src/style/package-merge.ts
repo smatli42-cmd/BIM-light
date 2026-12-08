@@ -72,6 +72,7 @@ function replacedGlobals(current: DisplaySettings, incoming: DisplaySettings) {
     baseGraphics: { ...current.baseGraphics, ...incoming.baseGraphics },
     categoryGraphics: { ...current.categoryGraphics, ...incoming.categoryGraphics },
     paperSizes: { ...current.paperSizes, ...incoming.paperSizes },
+    lineMeanings: { ...current.lineMeanings, ...incoming.lineMeanings },
   };
 }
 

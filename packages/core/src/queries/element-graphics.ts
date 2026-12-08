@@ -16,6 +16,7 @@ import { slabOpeningFacts } from '../slab-opening/draw.ts';
 import { stairFacts } from '../stair/draw-view.ts';
 import { elementFacts, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import { DRAW_ITEMS, isItemKey, type ItemKey } from '../style/items/catalog.ts';
 import { tagFacts } from '../tag/draw.ts';
 import { dimensionFacts } from '../view/draw-view.ts';
 import { defineQuery } from './types.ts';
@@ -73,7 +74,8 @@ export const elementGraphics = defineQuery<{ elementId: string; viewId: string }
     'pravidla, úprava pohledu, přepis prvku, přepis v pohledu) a název pravidla nebo stylu. Pro všechny ' +
     'druhy: stěna, deska, střecha, trám, schodiště, zábradlí, otvor, místnost, elektro, kóty, značky, 2D ' +
     'kresba, značka řezu; viewId = půdorys, pro kóty a popisy v řezu id řezu. Krov, vikýř a skupina ' +
-    'vlastní grafiku nemají (odpověď to řekne).',
+    'vlastní grafiku nemají (odpověď to řekne). items = položky kresby tohoto druhu prvku (display.items) ' +
+    's hodnotou u tohoto prvku (vidět, pero, typ čáry, barva, volby) a důvodem každé vlastnosti.',
   group: 'Zobrazení',
   params: S.object({ elementId: S.id, viewId: S.id }, ['elementId', 'viewId']),
   run(m, p) {
@@ -81,6 +83,11 @@ export const elementGraphics = defineQuery<{ elementId: string; viewId: string }
       m.views[p.viewId] ?? m.sections[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`);
     const it = itemOf(m, p.elementId);
     if (!it) return fail('not-found', `Prvek ${p.elementId} neexistuje`);
-    return resolveGraphics(m.display, view, factsOf(m, it));
+    const g = resolveGraphics(m.display, view, factsOf(m, it));
+    const items = DRAW_ITEMS.filter((d) => d.kind === it.kind && isItemKey(d.key)).map((d) => {
+      const { why, ...state } = g.itemState(d.key as ItemKey);
+      return { ...state, label: d.label, hasLine: d.line !== undefined, why };
+    });
+    return { effect: g.effect, why: g.why, items };
   },
 });

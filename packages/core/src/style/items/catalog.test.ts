@@ -1,0 +1,93 @@
+// Návrh nastavení zobrazení (2026-12-08) část 2.2 a hlídač 6: katalog položek kresby je úplný – každá položka
+// má název, popis, tři tovární hodnoty a popsané volby; klíče jsou jedinečné. Rychlé volby panelu Vrstvy
+// (dřívější DRAWING_PARTS) jsou tytéž položky ve stejném pořadí a se stejnými výchozími stavy.
+import { describe, expect, it } from 'vitest';
+import { LINE_TYPES } from '../../line-type/library.ts';
+import { ELEMENT_KINDS } from '../../rules/cross-rules.ts';
+import { DRAWING_PARTS } from '../parts.ts';
+import { DRAW_ITEMS, DRAW_ITEM_GROUPS, drawItem } from './catalog.ts';
+import { defaultLineMeanings, LINE_MEANING_DEFS } from './meanings.ts';
+import { LINE_MEANING_KEYS, PEN_REFS } from './types.ts';
+
+const K = 'návrh nastavení zobrazení 2.2';
+const DETAILS = ['coarse', 'medium', 'fine'] as const;
+
+describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
+  it(`${K}: klíče položek jsou jedinečné a mají tvar druh.název`, () => {
+    const keys = DRAW_ITEMS.map((i) => i.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const k of keys) expect(k).toMatch(/^[a-zA-Z]+\.[a-zA-Z]+$/);
+  });
+
+  it.each(DRAW_ITEMS.map((i) => [i.key, i] as const))(`${K} / hlídač 6: %s má úplný popis`, (_, item) => {
+    expect(item.label.length).toBeGreaterThan(3);
+    expect(item.description.length).toBeGreaterThan(15);
+    expect(item.group.length).toBeGreaterThan(2);
+    expect(item.views.length).toBeGreaterThan(0);
+    expect(ELEMENT_KINDS as readonly string[]).toContain(item.kind);
+    if (item.line) expect(LINE_MEANING_KEYS).toContain(item.line);
+    for (const d of DETAILS) {
+      const v = item.defaults[d];
+      expect(typeof v.visible, `${d}: tovární viditelnost`).toBe('boolean');
+      // Každá volba má v každé podrobnosti tovární hodnotu (jinak by generátor dostal undefined).
+      for (const name of Object.keys(item.options ?? {})) expect(v.options?.[name]).toBeDefined();
+      // Položka bez významu čáry umí jen vidět / skrýt.
+      if (!item.line) expect(Object.keys(v)).toEqual(['visible']);
+    }
+    for (const o of Object.values(item.options ?? {})) {
+      expect(o.label.length).toBeGreaterThan(1);
+      expect(o.description.length).toBeGreaterThan(3);
+    }
+  });
+
+  it(`${K}: skupiny jsou v pořadí katalogu a každá položka jde najít klíčem`, () => {
+    expect(DRAW_ITEM_GROUPS[0]).toBe('Stěny');
+    for (const i of DRAW_ITEMS) expect(drawItem(i.key)).toBe(i);
+    expect(drawItem('nic.neni')).toBeUndefined();
+  });
+
+  it(`${K} 2.5: rychlé volby panelu Vrstvy = dřívějších 14 podprvků kresby beze změny`, () => {
+    expect(DRAWING_PARTS.map((p) => [p.key, p.study, p.project])).toEqual([
+      ['window.planSwing', true, true],
+      ['window.planHardware', false, true],
+      ['window.viewOpening', true, true],
+      ['window.viewHardware', false, true],
+      ['window.sills', false, true],
+      ['window.tag', false, true],
+      ['window.doorLabel', false, true],
+      ['window.doorTag', false, false],
+      ['dimension.openingHeight', true, true],
+      ['dimension.openingSill', false, true],
+      ['dimension.openingLevels', false, true],
+      ['beam.tag', false, false],
+      ['beam.label', false, false],
+      ['room.tagLeader', true, true],
+    ]);
+  });
+});
+
+describe('návrh nastavení zobrazení 2.1: významy čar', () => {
+  it('návrh 2.1: tovární tabulka = dřívější konstanty LINE_USE a ABOVE_PEN (kresba se nemění)', () => {
+    expect(defaultLineMeanings()).toEqual({
+      cut: { pen: 'cut', lineType: 'element' },
+      projection: { pen: 'projection', lineType: 'element' },
+      layer: { pen: 'layer', lineType: 'element' },
+      above: { pen: 5, lineType: 'dash-double-dot' },
+      hidden: { pen: 'projection', lineType: 'dashed' },
+      axis: { pen: 'layer', lineType: 'dash-dot' },
+      sectionPlane: { pen: 'projection', lineType: 'dash-dot' },
+      boundary: { pen: 'layer', lineType: 'dashed' },
+    });
+  });
+
+  it('návrh 2.1: každý význam má název, popis a platnou tovární hodnotu', () => {
+    expect(LINE_MEANING_DEFS.map((d) => d.key)).toEqual([...LINE_MEANING_KEYS]);
+    for (const d of LINE_MEANING_DEFS) {
+      expect(d.label.length).toBeGreaterThan(2);
+      expect(d.description.length).toBeGreaterThan(10);
+      const { pen, lineType } = d.factory;
+      expect(typeof pen === 'number' ? pen >= 1 : PEN_REFS.includes(pen)).toBe(true);
+      expect(lineType === 'element' || (LINE_TYPES as readonly string[]).includes(lineType)).toBe(true);
+    }
+  });
+});

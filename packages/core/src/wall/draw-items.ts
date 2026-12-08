@@ -1,0 +1,38 @@
+// Položky kresby stěny (návrh nastavení zobrazení 2.2, 2.6). NZ1: čáry mimo rovinu řezu a značka referenční
+// čáry; obrys řezu, vrstvy, jádro a šrafu doplní etapa NZ4 (šablona vrstvených konstrukcí).
+import { ALWAYS, type DrawItem } from '../style/items/types.ts';
+
+export const WALL_ITEMS = [
+  {
+    key: 'wall.above',
+    kind: 'wall',
+    group: 'Stěny',
+    label: 'Stěna nad rovinou řezu',
+    description: 'Půdorys: obrys stěny, která leží celá nad rovinou řezu (i část stěny pod střechou).',
+    views: ['plan'],
+    line: 'above',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'wall.below',
+    kind: 'wall',
+    group: 'Stěny',
+    label: 'Stěna pod rovinou řezu',
+    description: 'Půdorys: obrys stěny, která leží celá pod rovinou řezu (nízká zídka) – viditelná hrana.',
+    views: ['plan'],
+    line: 'projection',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'wall.refLine',
+    kind: 'wall',
+    group: 'Stěny',
+    label: 'Značka referenční čáry',
+    description:
+      'Půdorys: tenká čára po referenční čáře stěny. Zapíná se ve stylu (style.setWallDrawing, refLine); ' +
+      'tady se nastavuje její pero a typ čáry.',
+    views: ['plan'],
+    line: 'axis',
+    defaults: ALWAYS,
+  },
+] as const satisfies readonly DrawItem[];

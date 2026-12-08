@@ -1,0 +1,46 @@
+// Katalog položek kresby (návrh nastavení zobrazení 2.2): každý druh prvku má katalog ve své složce
+// (`<druh>/draw-items.ts`), tady se jen sbírají. Nová položka = řádek v katalogu druhu; nový druh = řádek zde.
+// Okno Nastavení zobrazení, příkaz display.setItems, dotaz display.items i schéma balíčku se generují odsud.
+import { BEAM_ITEMS } from '../../beam/draw-items.ts';
+import { DIMENSION_ITEMS } from '../../dimension/draw-items.ts';
+import { OPENING_ITEMS } from '../../opening/draw-items.ts';
+import { RAILING_ITEMS } from '../../railing/draw-items.ts';
+import { ROOF_ITEMS } from '../../roof/draw-items.ts';
+import { ROOM_ITEMS } from '../../room/draw-items.ts';
+import { SECTION_ITEMS } from '../../section/draw-items.ts';
+import { SLAB_OPENING_ITEMS } from '../../slab-opening/draw-items.ts';
+import { SLAB_ITEMS } from '../../slab/draw-items.ts';
+import { STAIR_ITEMS } from '../../stair/draw-items.ts';
+import { WALL_ITEMS } from '../../wall/draw-items.ts';
+import { WINDOW_ITEMS } from '../../window/draw-items.ts';
+import type { DrawItem } from './types.ts';
+
+/** Všechny položky v pořadí skupin okna Nastavení zobrazení. */
+const ALL = [
+  ...WALL_ITEMS,
+  ...SLAB_ITEMS,
+  ...SLAB_OPENING_ITEMS,
+  ...ROOF_ITEMS,
+  ...OPENING_ITEMS,
+  ...WINDOW_ITEMS,
+  ...STAIR_ITEMS,
+  ...RAILING_ITEMS,
+  ...DIMENSION_ITEMS,
+  ...BEAM_ITEMS,
+  ...ROOM_ITEMS,
+  ...SECTION_ITEMS,
+] as const;
+
+/** Klíč položky kresby – generátor smí použít jen klíč z katalogu (hlídá kontrola typů). */
+export type ItemKey = (typeof ALL)[number]['key'];
+
+export const DRAW_ITEMS: readonly DrawItem[] = ALL;
+export const DRAW_ITEM_KEYS: readonly string[] = ALL.map((i) => i.key);
+
+const byKey = new Map<string, DrawItem>(ALL.map((i) => [i.key, i]));
+/** Záznam katalogu; neznámý klíč = undefined (data ze souboru nebo od AI). */
+export const drawItem = (key: string): DrawItem | undefined => byKey.get(key);
+export const isItemKey = (key: string): key is ItemKey => byKey.has(key);
+
+/** Skupiny v pořadí katalogu (levý sloupec okna). */
+export const DRAW_ITEM_GROUPS: readonly string[] = [...new Set(ALL.map((i) => i.group))];

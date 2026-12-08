@@ -3,6 +3,7 @@ import { DIMENSION_SETTINGS_SCHEMA } from './dimension-schema.ts';
 import { S, type JsonSchema } from '../commands/schema.ts';
 import { LINE_TYPES } from '../line-type/library.ts';
 import { STAIR_SYMBOL_FIELDS } from '../stair/symbol.ts';
+import { ITEM_VALUES_SCHEMA, LINE_MEANING_OVERRIDES_SCHEMA, LINE_MEANINGS_SCHEMA } from './items/schema.ts';
 import { PAPER_SIZE_KEYS } from './types.ts';
 
 const str: JsonSchema = { type: 'string' };
@@ -38,6 +39,7 @@ const effect: JsonSchema = {
       ],
     },
     transparency: { type: 'number', minimum: 0, maximum: 100 },
+    items: ITEM_VALUES_SCHEMA,
   },
 };
 
@@ -99,7 +101,8 @@ export const STYLE_SCHEMA: JsonSchema = {
     roomStamp: { type: 'array', items: str },
     tileJoints: { type: 'boolean' },
     stairSymbol: { type: 'object', properties: STAIR_SYMBOL_FIELDS, description: 'značka schodiště' },
-    parts: { type: 'object', description: 'podprvky kresby: klíč položky → vidět (style/parts.ts)' },
+    items: ITEM_VALUES_SCHEMA,
+    lineMeanings: LINE_MEANING_OVERRIDES_SCHEMA,
     dimension: DIMENSION_SETTINGS_SCHEMA,
     drawingFont: { type: 'string', description: 'písmo výkresu: jméno rodiny písma' },
     defaultScale: { type: 'number', exclusiveMinimum: 0 },
@@ -120,6 +123,7 @@ export const DISPLAY_SETTINGS_SCHEMA: JsonSchema = {
     'styles',
     'penTable',
     'baseGraphics',
+    'lineMeanings',
     'categoryGraphics',
     'paperSizes',
     'hatches',
@@ -150,6 +154,7 @@ export const DISPLAY_SETTINGS_SCHEMA: JsonSchema = {
       ['scales', 'pens'],
     ),
     baseGraphics: effect,
+    lineMeanings: LINE_MEANINGS_SCHEMA,
     farArea: effect,
     categoryGraphics: { type: 'object' },
     paperSizes: {

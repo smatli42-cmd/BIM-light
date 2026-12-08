@@ -53,7 +53,9 @@ describe('pokyn uživatele 2026-11-30: co je ve stylu vidět (podprvky kresby, z
     expect(partVisible(f.model.display, v(), 'window.planHardware')).toBe(true);
     expect(isViewModified(v())).toBe(true);
     const [styleId] = f.run('style.saveFromView', { viewId: f.viewId, name: 'Projekt s kováním' });
-    expect(f.model.display.styles[styleId as string]!.parts?.['window.planHardware']).toBe(true);
+    expect(f.model.display.styles[styleId as string]!.items?.['window.planHardware']).toEqual({
+      visible: true,
+    });
     expect(isViewModified(v())).toBe(false);
     f.run('view.setParts', { viewId: f.viewId, parts: { 'window.planHardware': null } });
     expect(isViewModified(v())).toBe(false);
@@ -69,7 +71,7 @@ describe('pokyn uživatele 2026-11-30: co je ve stylu vidět (podprvky kresby, z
     const s = f.model.display.styles[id!]!;
     expect(s.name).toBe('Stavební povolení');
     expect(s.layerCombinationId).toBe(combo);
-    expect(s.parts).toEqual({ 'window.viewHardware': false });
+    expect(s.items).toEqual({ 'window.viewHardware': { visible: false } });
     expect(() => f.run('style.setParts', { styleId: id, parts: { 'okno.nesmysl': true } })).toThrow(
       /Neznámé/,
     );
@@ -82,7 +84,7 @@ describe('pokyn uživatele 2026-11-30: co je ve stylu vidět (podprvky kresby, z
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
       const s = Object.values(parsed.settings.styles).find((x) => x.name === 'Studie')!;
-      expect(s.parts).toEqual({ 'window.viewHardware': true });
+      expect(s.items).toEqual({ 'window.viewHardware': { visible: true } });
     }
   });
 

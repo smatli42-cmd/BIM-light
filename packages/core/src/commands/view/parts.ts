@@ -1,10 +1,13 @@
 // Sada zobrazení = styl (pokyn uživatele 2026-11-30): nový styl z existujícího (předvolba Studie / Projekt),
 // zapnutí / vypnutí podprvků kresby ve stylu a místní úprava v pohledu („upraveno“). Stejné pro myš i AI:
 // AI zjistí položky dotazem style.parts, založí styl a nastaví je najednou. Nemění prvky modelu (základ 31).
+// Od NZ1 zapisují do úložiště položek kresby (`items`); nový jednotný příkaz je display.setItems (items.ts),
+// style.setParts a view.setParts zůstávají do etapy NZ7.
 import type { Id } from '../../ids/index.ts';
 import { putView, setDisplay } from '../../model/update.ts';
 import { DIMENSION_SETTINGS_SCHEMA } from '../../style/dimension-schema.ts';
 import type { DimensionSettings } from '../../style/dimension-settings.ts';
+import { withItems, type ItemPatches } from '../../style/items/store.ts';
 import { DRAWING_PART_KEYS } from '../../style/parts.ts';
 import type { Style } from '../../style/types.ts';
 import { styleOf, viewOf } from '../lookup.ts';
@@ -23,15 +26,9 @@ function checkKeys(parts: Readonly<Record<string, unknown>>): void {
   if (bad.length) fail('invalid', `Neznámé položky kresby: ${bad.join(', ')} (seznam: dotaz style.parts)`);
 }
 
-/** Bez položek s hodnotou null (= výchozí); prázdné = undefined. */
-function merged(
-  base: Readonly<Record<string, boolean>> | undefined,
-  patch: Readonly<Record<string, boolean | null>>,
-): Record<string, boolean> | undefined {
-  const all = { ...base, ...patch };
-  const out = Object.fromEntries(Object.entries(all).filter((e): e is [string, boolean] => e[1] !== null));
-  return Object.keys(out).length ? out : undefined;
-}
+/** Dřívější tvar „klíč → vidět / null“ jako úprava položek kresby (jen viditelnost; null = výchozí). */
+const asPatches = (parts: Readonly<Record<string, boolean | null>>): ItemPatches =>
+  Object.fromEntries(Object.entries(parts).map(([key, visible]) => [key, { visible }]));
 
 export const styleCreate = defineCommand<{
   name: string;
@@ -57,14 +54,12 @@ export const styleCreate = defineCommand<{
     const d = model.display;
     const combo = d.layerCombinations[from.layerCombinationId];
     const comboId = ctx.newId();
-    const parts = merged(from.parts, p.parts ?? {});
-    const { parts: _p, source: _s, ...rest } = from;
+    const { source: _s, ...rest } = withItems(from, asPatches(p.parts ?? {}));
     const next: Style = {
       ...rest,
       id: ctx.newId(),
       name: p.name.trim(),
       layerCombinationId: combo ? comboId : from.layerCombinationId,
-      ...(parts ? { parts } : {}),
       ...(p.dimension ? { dimension: { ...from.dimension, ...p.dimension } } : {}),
     };
     const display = {
@@ -88,11 +83,9 @@ export const styleSetParts = defineCommand<{ styleId: Id; parts: Record<string, 
   params: S.object({ styleId: S.id, parts: PARTS }, ['styleId', 'parts']),
   run(model, p) {
     checkKeys(p.parts);
-    const { parts: old, ...style } = styleOf(model, p.styleId);
-    const parts = merged(old, p.parts);
+    const next = withItems(styleOf(model, p.styleId), asPatches(p.parts));
     const d = model.display;
-    const next = parts ? { ...style, parts } : style;
-    return { model: setDisplay(model, { ...d, styles: { ...d.styles, [style.id]: next } }) };
+    return { model: setDisplay(model, { ...d, styles: { ...d.styles, [next.id]: next } }) };
   },
 });
 
@@ -108,9 +101,7 @@ export const viewSetParts = defineCommand<{ viewId: Id; parts: Record<string, bo
     checkKeys(p.parts);
     const sec = model.sections[p.viewId];
     const view = sec ?? viewOf(model, p.viewId);
-    const { parts: old, ...local } = view.local;
-    const parts = merged(old, p.parts);
-    const nextLocal = parts ? { ...local, parts } : local;
+    const nextLocal = withItems(view.local, asPatches(p.parts));
     return {
       model: sec
         ? putSection(model, { ...sec, local: nextLocal })

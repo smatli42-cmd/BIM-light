@@ -19,6 +19,7 @@ import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
 import { planSnapPoint, traceReference } from './trace.ts';
 import { viewInfo } from './views.ts';
 import { styleParts } from './style-parts.ts';
+import { displayCompare, displayItems } from './display-items.ts';
 import { styleDimensionSettings } from './style-dimension.ts';
 import { styleStairSymbol } from './style-stair-symbol.ts';
 import { viewTemporary } from './temporary.ts';
@@ -171,6 +172,8 @@ export const CORE_QUERIES = [
   materialPriorities,
   viewInfo,
   styleParts,
+  displayItems,
+  displayCompare,
   styleDimensionSettings,
   styleStairSymbol,
   wallTypeList,

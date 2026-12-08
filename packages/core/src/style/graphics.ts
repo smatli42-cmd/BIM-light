@@ -1,37 +1,42 @@
 // Funkce grafiky (základ 11): jedno místo, pevné pořadí 6 pater přepisů, vyšší patro vyhrává.
 // Vrací výslednou grafiku i „proč“ (které patro a které pravidlo rozhodlo o každé vlastnosti).
-// Generátory nikdy nevolí barvu, čáru ani šrafu samy.
+// Generátory nikdy nevolí barvu, čáru ani šrafu samy. Od NZ1 zná funkce i položky kresby: `g.item('klíč')`
+// vrátí hotovou čáru položky (nebo nic, když je skrytá) ze stejných šesti pater (`items/resolve.ts`).
 import type { GraphicView } from '../view/types.ts';
 import { matches, type ElementFacts } from './conditions.ts';
+import { drawItem, type ItemKey } from './items/catalog.ts';
+import { itemLine, itemSpec, itemState, type ItemLayer, type ItemState } from './items/resolve.ts';
+import type { DrawItem, ItemLine, ItemValues } from './items/types.ts';
+import { itemContext } from './items/view-items.ts';
+import { LEVEL_NAMES, type Level, type Reason } from './reason.ts';
 import type { DisplaySettings, GraphicEffect, ResolvedEffect } from './types.ts';
 
-export type Level = 1 | 2 | 3 | 4 | 5 | 6;
+export { LEVEL_NAMES, type Level, type Reason } from './reason.ts';
 
-export const LEVEL_NAMES: Readonly<Record<Level, string>> = {
-  1: 'materiál a kategorie',
-  2: 'styl',
-  3: 'pravidla',
-  4: 'úprava pohledu',
-  5: 'přepis prvku ve všech pohledech',
-  6: 'přepis prvku v tomto pohledu',
-};
-
-export interface Reason {
-  readonly level: Level;
-  readonly levelName: string;
-  /** Co přesně rozhodlo: název kategorie, stylu, pravidla… */
-  readonly source: string;
+/**
+ * Grafika prvku pro generátor kresby: vlastnosti celého prvku (`effect`: výplň, šrafa, barva…) a čáry
+ * položek kresby. Vzor použití v generátoru:
+ *   const it = g.item('wall.above');
+ *   if (it) out.push({ kind: 'line', points, closed: true, stroke: it.stroke, source });
+ */
+export interface ElementGraphics {
+  readonly effect: ResolvedEffect;
+  /** Čára a volby položky kresby; null = položka (nebo celý prvek) je skrytá. */
+  item(key: ItemKey): ItemLine | null;
 }
 
-export interface GraphicsResult {
-  readonly effect: ResolvedEffect;
+export interface GraphicsResult extends ElementGraphics {
   readonly why: Readonly<Record<keyof ResolvedEffect, Reason>>;
+  /** Hodnoty položky u tohoto prvku s důvodem každé vlastnosti (info box, dotaz element.graphics). */
+  itemState(key: ItemKey): ItemState;
 }
 
 interface Layer {
   readonly level: Level;
   readonly source: string;
-  readonly effect: GraphicEffect | undefined;
+  readonly effect?: GraphicEffect | undefined;
+  /** Hodnoty položek mimo efekt (styl, místní úprava pohledu); jinak `effect.items`. */
+  readonly items?: ItemValues | undefined;
 }
 
 /** Pravidla z kombinace přepisů, která na prvek platí; první v seznamu má přednost. */
@@ -53,19 +58,30 @@ function layersFor(display: DisplaySettings, view: GraphicView, facts: ElementFa
   const style = display.styles[view.styleId];
   const cat = facts.category;
   const comboId = view.local.overrideCombinationId ?? style?.overrideCombinationId ?? '';
+  const items = itemContext(display, view);
   return [
     { level: 1, source: `kategorie ${cat}`, effect: display.categoryGraphics[cat] },
     { level: 1, source: facts.ownDefaultSource ?? 'kategorie místnosti', effect: facts.ownDefault },
+    items.styleLayer,
     { level: 2, source: `styl ${style?.name ?? '?'}`, effect: style?.categoryGraphics[cat] },
     ...ruleLayers(display, comboId, facts),
     // Filtr rekonstrukce (fáze) má přednost před grafickými přepisy, oba jsou patro pravidel.
     ...ruleLayers(display, view.phaseFilterId ?? '', facts),
     { level: 4, source: 'vzdálená oblast řezu', effect: facts.zoneEffect },
+    items.viewLayer,
     { level: 4, source: `pohled ${view.name}`, effect: view.local.categoryGraphics?.[cat] },
     { level: 5, source: 'přepis prvku', effect: facts.graphicOverride },
     { level: 6, source: `přepis prvku v pohledu ${view.name}`, effect: view.elementOverrides[facts.id] },
   ];
 }
+
+const itemLayers = (layers: readonly Layer[]): ItemLayer[] =>
+  layers.map((l) => ({
+    level: l.level,
+    levelName: LEVEL_NAMES[l.level],
+    source: l.source,
+    items: l.items ?? l.effect?.items,
+  }));
 
 /** Výsledná grafika prvku v pohledu a důvod pro každou vlastnost. */
 export function resolveGraphics(
@@ -73,15 +89,24 @@ export function resolveGraphics(
   view: GraphicView,
   facts: ElementFacts,
 ): GraphicsResult {
-  const effect: Record<string, unknown> = { ...display.baseGraphics };
+  const values: Record<string, unknown> = { ...display.baseGraphics };
   const base: Reason = { level: 1, levelName: LEVEL_NAMES[1], source: 'výchozí grafika projektu' };
-  const why: Record<string, Reason> = Object.fromEntries(Object.keys(effect).map((k) => [k, base]));
-  for (const layer of layersFor(display, view, facts)) {
+  const reasons: Record<string, Reason> = Object.fromEntries(Object.keys(values).map((k) => [k, base]));
+  const layers = layersFor(display, view, facts);
+  for (const layer of layers) {
     for (const [key, value] of Object.entries(layer.effect ?? {})) {
-      if (value === undefined || !(key in effect)) continue;
-      effect[key] = value;
-      why[key] = { level: layer.level, levelName: LEVEL_NAMES[layer.level], source: layer.source };
+      if (value === undefined || !(key in values)) continue;
+      values[key] = value;
+      reasons[key] = { level: layer.level, levelName: LEVEL_NAMES[layer.level], source: layer.source };
     }
   }
-  return { effect: effect as ResolvedEffect, why: why as GraphicsResult['why'] };
+  const effect = values as ResolvedEffect;
+  const why = reasons as GraphicsResult['why'];
+  const ctx = itemContext(display, view);
+  let forItems: ItemLayer[] | null = null;
+  const state = (key: ItemKey): ItemState => {
+    forItems ??= itemLayers(layers);
+    return itemState(itemSpec(drawItem(key) as DrawItem, ctx.detail, forItems, ctx.meaning), effect, why);
+  };
+  return { effect, why, itemState: state, item: (key) => itemLine(state(key)) };
 }
