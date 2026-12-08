@@ -358,3 +358,25 @@ pohledů a mít pro každou jiné úpravy. Rozhoduje to o tvaru dat, proto se pt
 8. **Konstrukční zobrazení** – stejný výřez jako celá skladba a jen jádro, v půdorysu a v řezu.
 9. Nastavení **stěny, desky a střechy** pro půdorys: čáry nad a pod rovinou řezu.
 10. **Tentýž výřez** (stěna s oknem a dveřmi, schodiště) ve Studii, Projektu a Elektru, přiblížený na ostění.
+
+## 9. Doplněk podle snímků z Arditu (2026-12-08, koordinátor; k potvrzení)
+
+Uživatel dodal šest snímků: panel Vrstvy, okno Nová sada vlastností, Značky oken a dveří, přepínač Volby
+zobrazení modelu (spodní lišta), okno Grafické přepisy a přepínač Konstrukční zobrazení (spodní lišta).
+
+| Snímek | Co ukazuje | Důsledek pro návrh |
+|---|---|---|
+| Vrstvy | vrstvy s viditelností a zámkem, vlastní vrstvy, anotační vrstvy po stupních (kóty a popisy studie / DSP / PPS); sada zobrazení určuje i viditelné vrstvy | u nás už je: styl má kombinaci vrstev (`layerCombinationId`), anotace mají skupiny (základ 28). **Doplnit:** hlavička sloupce stylu v okně ukáže a změní i kombinaci vrstev, kombinaci přepisů a rozsah skladby – vše, z čeho se styl skládá, na jednom místě |
+| Volby zobrazení modelu, Grafické přepisy | kombinace přepisů (Šrafy, Prezentace, Barvy hmot ČSN 01 3406, Tepelná obálka, Statika, Elektro…), pravidla, pořadí pravidel v kombinaci (shora má přednost), rychlý přepínač ve spodní liště | stejný model jako naše patro 3 (základ 30). **Změna bodu 16:** editor pravidel podle tohoto snímku se přidává jako etapa NZ8 – bez něj by pravidla šla zadat jen přes AI, což odporuje cíli „bez programování“ |
+| Konstrukční zobrazení | celá skladba / bez povrchů / jen jádro / jen jádro nosných prvků; jen zobrazení, model beze změny | shodné s volbou „skladba (rozsah)“ v části 2.6 a s bodem 9; přepínač ve spodní liště zůstane rychlou volbou pohledu |
+| Značky oken a dveří | tři zaškrtávátka (značky v půdorysu, dělený kroužek T / Z a P / L, písmena otevírání v pohledu) | Ardit zde nabízí méně, než uživatel chce; potvrzuje režim „Jednoduché“. Do katalogu ★: dělený kroužek značky, písmena otevírání v pohledu |
+| Nová sada vlastností | vlastní vlastnosti prvků (IfcPropertySet) se vzorci; hodnoty v panelu, výpisech a IFC | není nastavení zobrazení. Souvisí jen tím, že pravidlo přepisu může mít podmínku na vlastnost (např. splnění U). Mimo tento návrh; otevřené: samostatný návrh „vlastní vlastnosti prvků“ |
+
+- **Ardit nemá pojem podrobnosti:** sada zobrazení = vrstvy + přepisy + rozsah skladby + značky. Podporuje to
+  doporučení „jedna sada hodnot na styl“ (bod 5, otázka pro uživatele).
+- **Nová etapa NZ8 Grafické přepisy** (po NZ7; 1–2 díly, Opus 5.5 high): okno Kombinace / Pravidla / pořadí,
+  podmínka + efekt z popisu (základ 15), efekt smí mířit na položku, přepínač kombinace ve spodní liště,
+  knihovna předvoleb (Prezentace, Barvy hmot ČSN 01 3406). Vyzkoušení: pravidlo „bourané dveře bez oblouku“
+  naklikané v okně.
+- Ze seznamu snímků výše stále chybí: rozbalené pravidlo přepisu (jaké vlastnosti nastavuje), pera a barvy,
+  nastavení okna a dveří (ostění, zárubeň), značka schodiště, nastavení kót. Etapu NZ1 neblokují.
