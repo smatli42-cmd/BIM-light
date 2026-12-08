@@ -69,12 +69,22 @@ describe('připomínky výkres obkladu 2026-12-07 / C: scéna deleni-steny a dů
     const house = buildSample(HOUSE, sequentialIds());
     const hb = Object.values(house.rooms).find((r) => r.name === 'Koupelna')!;
     const hv = Object.values(house.roomElevations).find((e) => e.roomId === hb.id && e.face === null)!;
-    const hp = elevationParts(house, hv.id);
+    // Kout sprchy (stěna B) + tři pole stěny C (dělení ploch D1).
+    const hp = elevationParts(house, hv.id).filter((x) => x.panel === hpanel(house, hb, 1));
     expect(hp).toHaveLength(1);
+    expect(elevationParts(house, hv.id)).toHaveLength(4);
     const div = hb.coverings?.divisions?.[hp[0]!.surface];
     expect(div?.dividers.filter((d) => d.dir === 'v').map((d) => d.at.from)).toEqual(['start']);
   });
 });
+
+function hpanel(
+  m: Parameters<typeof elevationPanels>[0],
+  room: Parameters<typeof elevationPanels>[1],
+  i: number,
+) {
+  return elevationPanels(m, room, null, 25).filter((p) => p.wallId)[i];
+}
 
 describe('rozhodnutí uživatele 2026-12-07 / 1–3: scéna krizek-sparorezu', () => {
   it('sokl za dveřmi má vlastní křížek na hraně dveří, před dveřmi své zarovnání; úzké řezy bez výplně', () => {

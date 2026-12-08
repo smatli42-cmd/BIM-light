@@ -10,7 +10,8 @@ import type { SampleContext } from './types.ts';
  * s počátkem spárořezu posunutým o půl dlaždice (bez úzkých řezů u stěn) a kazetovým podhledem 600 × 600
  * (rastr na střed), pokoje sokl a vinyl;
  * koupelna má výkres obkladu (rozvinutý pohled) a stěna A (sprcha) vlastní zóny – obklad až ke stropu,
- * stěna B kout sprchy (svislé dělení, obklad do stropu u rohu) s nikou, stěna s oknem počátek spárořezu na ose okna.
+ * stěna B kout sprchy (svislé dělení, obklad do stropu u rohu) s nikou, stěna C tři pole (prostřední za
+ * skříní bez obkladu), stěna s oknem počátek spárořezu na ose okna.
  */
 export function coverings(c: SampleContext, roomId: Id, name: string) {
   const wet = name === 'Koupelna';
@@ -39,6 +40,7 @@ export function coverings(c: SampleContext, roomId: Id, name: string) {
   if (a?.wallId) c.run('covering.setZone', shower);
   originOnWindowAxis(c, roomId);
   showerCorner(c, roomId);
+  cabinetGap(c, roomId);
   // Krok D 2026-12-07: nika uprostřed obvodové stěny D (boky, nadpraží, parapet i dno v obkladu a výměře);
   // ne u rohu: posun sousední stěny by ji vytlačil ze zkrácené stěny.
   showerNiche(c, roomId, 3, 1450);
@@ -54,6 +56,20 @@ function showerCorner(c: SampleContext, roomId: Id) {
   if (!b?.wallId || !b.side) return;
   const face = { roomId, wallId: b.wallId, side: b.side };
   c.run('covering.addRegion', { ...face, u0: 0, u1: 900, typeId: 'cov-tiling-300x600' });
+}
+
+/**
+ * Dělení ploch (etapa D1): stěna C rozdělená na tři pole, prostřední za vestavěnou skříní zůstane bez
+ * obkladu (malba) – stejné příkazy jako Dělit › n × m a typ dílu v info boxu.
+ */
+function cabinetGap(c: SampleContext, roomId: Id) {
+  const room = c.model.rooms[roomId];
+  const w = room && elevationPanels(c.model, room, null, 25).filter((p) => p.wallId)[2];
+  if (!w?.wallId || !w.side) return;
+  const face = { roomId, surface: `${w.wallId}:${w.side}` };
+  const created = c.run('covering.divideGrid', { ...face, zone: 0, cols: 3, rows: 1 });
+  const middle = created.filter((id) => id.startsWith('p'))[1];
+  if (middle) c.run('covering.setPart', { ...face, partId: middle, typeId: 'cov-paint-white' });
 }
 
 /**

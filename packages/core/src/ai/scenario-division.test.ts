@@ -1,0 +1,61 @@
+// AI scénář dělení ploch (návrh `docs/navrh-deleni-ploch.md`, příklad uživatele): stěnu rozdělit 2 × 2,
+// tři pole sloučit do tvaru L s obkladem, čtvrté pole mozaika – jen JSON voláními, stejné příkazy jako
+// nástroj Dělit, info box a menu ve výkresu obkladu. Dotaz covering.division ukáže díly, sousedy a m².
+import { describe, expect, it } from 'vitest';
+import { must, room, start } from './scenario-helpers.ts';
+
+interface Part {
+  id: string;
+  typeId: string | null;
+  box: { u0: number; u1: number; v0: number; v1: number };
+  shape: string;
+  area: number;
+  neighbours: string[];
+  originKey: string;
+}
+interface Division {
+  runs: { length: number; parts: Part[] }[];
+}
+
+describe('AI scénář: dělení ploch', () => {
+  it('navrh-deleni-ploch / příklad uživatele: 2 × 2, tři pole do L s obkladem, čtvrté mozaika', () => {
+    const c = start();
+    room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    c.ai.call('covering.setZones', { roomId, zones: [{ typeId: 'cov-paint-white', top: null }] });
+    const [mosaic] = c.ai.call<string[]>('coveringType.create', {
+      name: 'Mozaika 50',
+      kind: 'tiling',
+      tile: { width: 50, height: 50, joint: 2, align: 'center' },
+    });
+    c.ai.call('roomElevation.create', { roomId });
+    const panels = must(
+      c.ai.call<{ panels: { wallId?: string; side?: string }[] }[]>('roomElevation.list', { roomId })[0],
+    ).panels;
+    const wall = must(panels.find((p) => p.wallId));
+    const surface = `${wall.wallId}:${wall.side}`;
+    const division = () => must(c.ai.call<Division>('covering.division', { roomId, surface }).runs[0]);
+
+    // 2 × 2 přes celou zónu stěny: čtyři díly, sousedé přes hranu.
+    c.ai.call('covering.divideGrid', { roomId, surface, zone: 0, cols: 2, rows: 2 });
+    const four = division().parts;
+    expect(four.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    const corner = must(four.find((p) => p.id === 'p4'));
+    const l = four.filter((p) => p.id !== 'p4').map((p) => p.id);
+    // Tři pole do L s obkladem, čtvrté mozaika.
+    c.ai.call('covering.mergeParts', { roomId, surface, parts: l, typeId: 'cov-tiling-300x600' });
+    c.ai.call('covering.setPart', { roomId, surface, partId: 'p4', typeId: mosaic });
+    const after = division().parts;
+    expect(after.map((p) => [p.id, p.typeId, p.shape])).toEqual([
+      ['p1', 'cov-tiling-300x600', 'polygon'],
+      ['p4', mosaic, 'rect'],
+    ]);
+    const total = four.reduce((s, p) => s + p.area, 0);
+    expect(must(after[0]).area).toBeCloseTo(total - corner.area, 2);
+    expect(must(after[0]).neighbours).toEqual(['p4']);
+    expect(must(after[0]).originKey).toBe(`${surface}#p1`);
+  });
+});

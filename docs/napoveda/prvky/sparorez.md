@@ -105,30 +105,38 @@ Typický postup: nastav obklad celé místnosti tažením hranice na celou řadu
 obkladem až ke stropu a nakonec zkontroluj úzké řezy. Vyzkoušej na ukázce
 [povrchy v pohledu na stěnu](ukazka:pohled-steny-edit).
 
-## Svislé dělení a plochy na stěně
+## Dělení ploch
 
 Každá stěna může mít **vlastní pruhy** (lišta výkresu › Úpravy: **Stěna**, nebo Ctrl při úpravě) – na jedné
-stěně tři pruhy, na druhé dva. Navíc jde stěnu dělit **svisle** a kreslit na ni **plochy**: obdélník s vlastní
-úpravou a vlastním spárořezem, který leží přes pruhy (kout sprchy do stropu jen v části délky, čtverec mozaiky
-uprostřed obkladu, obklad jen za umyvadlem).
+stěně tři pruhy, na druhé dva. Navíc jde plochu stěny **dělit na díly** jako v Revitu (Split Face) nebo
+Archicadu: čáry svisle a vodorovně, mřížka n × m, sousední díly sloučit do libovolného tvaru (L, U). Každý díl
+má vlastní úpravu a vlastní spárořez (kout sprchy do stropu, čtverec mozaiky v obkladu, listela, obklad jen
+za umyvadlem).
 
-- **Svislé dělení:** v liště výkresu **Svislé dělení** a klik na místo dělení – vznikne plocha od něj
-  k bližšímu rohu na celou výšku. Typ je zatím stejný jako pruh pod kurzorem (vybraný typ v liště = štětec
-  ho dá rovnou).
-- **Plocha:** v liště **Plocha** a táhni obdélník. Obojí se přichytí na roh, střed stěny, osu a hrany okna,
-  parapet, nadpraží, hrany pruhů a jiných ploch (čárkovaně s popiskem a rozměrem), **Alt** volně, **Esc** konec.
-- **Úpravy:** klik do plochy ji vybere – info box › Povrchy ukáže typ, svislé hrany (mm od začátku stěny,
-  „od začátku / od konce“ = ke kterému rohu je hrana vázaná), výšky (horní 0 = do stropu) a **Smazat plochu**
-  (nebo **Delete**). Hrany jdou táhnout myší, štětec plochu obarví, každá úprava je jeden krok Zpět.
-- **Spárořez plochy** má vlastní počátek (křížek v ploše), posouvá se stejně jako u stěny.
-- **Při změně stěny** drží plocha vzdálenost od svého rohu: kout sprchy zůstane v koutě i po prodloužení stěny.
-- Plochy se počítají ve výkazech ploch i dlaždic, v rozpisce, ve 3D a na výkresu mají kótované hrany.
-- Pro AI: `covering.addRegion` (u0–u1 po líci, v0–v1, typeId), `covering.updateRegion`,
-  `covering.removeRegion`, plochy v dotazu `covering.faceZones › regions`, počátek `covering.setOrigin`
-  s `region`.
+- **Dělit** (lišta výkresu dole, klávesa **X**): klik do dílu nebo pásu zóny – čára přes díl pod kurzorem.
+  **Mezerník** přepne svisle / vodorovně, **Shift** = čára přes celou plochu. Náhled ukáže vzdálenosti
+  od okrajů dílu; čára se přichytí na roh, střed, osu a hrany okna, parapet, nadpraží, hrany zón a dílů
+  (**Alt** volně). Nástroj zůstane zapnutý, **Esc** konec.
+- **Plocha:** v liště **Plocha** a táhni obdélník – díl s typem ze štětce (čtverec uprostřed stěny).
+- **Výběr:** klik do dílu ho vybere, **Shift+klik** přidá další. Info box › Povrchy ukáže typ, m² a tlačítka
+  **Rozdělit: Svisle · Vodorovně · n × m**, **Sloučit** (jen díly se společnou hranou – roh nestačí) a
+  **Zrušit dělení dílu** (nebo **Delete**). Totéž nabídne **pravé tlačítko** na dílu.
+- U vybrané zóny (klik do pásu) je **Vodorovně** (dřívější Rozdělit zónu v celé místnosti) a nově **Díly:
+  Svisle / 2 × 2** jen na této stěně.
+- **Dělicí čára** jde táhnout myší (kurzor ↔ / ↕), přichytí se stejně; štětec díl obarví. Každá úprava je
+  jeden krok Zpět.
+- **Spárořez dílu** má vlastní počátek (křížek v dílu); sloučený díl tvaru L má jeden spárořez přes celé L.
+- **Při změně stěny** drží čáry vzdálenost od svého rohu (od začátku / konce líce, od podlahy / stropu):
+  kout sprchy zůstane v koutě i po prodloužení stěny, posun okna díly nerozbije.
+- Díly se počítají ve výkazech ploch i dlaždic, v rozpisce, ve 3D a na výkresu mají kótované hrany.
+- Podlaha a strop se budou dělit stejně v etapě D3; šikmé čáry v etapě D2.
+- Pro AI: `covering.divide` (dir, d + from nebo bod at, cíl part / cell / zone, extent surface),
+  `covering.divideGrid`, `covering.mergeParts`, `covering.setPart`, `covering.unmergePart`,
+  `covering.moveDivider`, `covering.removeDivider`; co kde je, ukáže dotaz `covering.division` (díly, buňky,
+  sousedé, m²). Obdélník dál `covering.addRegion`; počátek `covering.setOrigin` s `region` = id dílu.
 
-Vyzkoušej na ukázce [dělení stěny](ukazka:deleni-steny): stěna A tři pruhy, stěna B dva pruhy a kout sprchy
-s mozaikou do stropu, stěna C čtverec mozaiky uprostřed s počátkem ve středu.
+Vyzkoušej na ukázce [dělení ploch](ukazka:deleni-ploch): stěna A rozdělená 2 × 2, tři pole sloučená do L
+s obkladem a čtvrté mozaika, stěna B listela v koutě; starší ukázka [dělení stěny](ukazka:deleni-steny).
 
 ## Ostění a spáry přes roh
 

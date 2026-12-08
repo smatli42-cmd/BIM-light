@@ -1,5 +1,5 @@
-// Prohlížečové testy kroku C připomínek k výkresu obkladu (2026-12-07): plochy přes zóny na stěně –
-// výběr plochy do info boxu, Delete a Zpět, kreslení obdélníku a svislé dělení v okně výkresu.
+// Prohlížečové testy dělení ploch ve výkresu obkladu (návrh dělení ploch 3.3; dřív krok C připomínek
+// 2026-12-07): výběr dílu do info boxu, Delete a Zpět, obdélník, nástroj Dělit, Shift+klik a Sloučit z menu.
 import { expect, test, type Page } from './base.ts';
 
 interface Panel {
@@ -53,7 +53,7 @@ async function openBath(page: Page) {
   return { walls, regions };
 }
 
-test('připomínky výkres obkladu C: klik do plochy → info box, změna typu, Delete, Ctrl+Z', async ({
+test('navrh-deleni-ploch / 3.3: klik do dílu → info box, změna typu, Delete, Ctrl+Z', async ({
   page,
 }) => {
   const { walls, regions } = await openBath(page);
@@ -61,9 +61,9 @@ test('připomínky výkres obkladu C: klik do plochy → info box, změna typu, 
   const [sq] = await regions(c);
   const inside = await onCanvas(page, c.x0 + sq!.u0 + 100, sq!.v0 + 150);
   await page.mouse.move(inside.x, inside.y);
-  await expect(page.getByTestId('hint')).toContainText('Plocha na stěně');
+  await expect(page.getByTestId('hint')).toContainText('Díl plochy');
   await page.mouse.click(inside.x, inside.y);
-  await expect(page.getByTestId('covering-region-pick')).toContainText('Plocha p1');
+  await expect(page.getByTestId('covering-region-pick')).toContainText('Díl p1');
   await page.getByTestId('covering-region-type').selectOption('cov-paint-white');
   await expect.poll(async () => (await regions(c)).length).toBe(1);
   await page.mouse.click(inside.x, inside.y);
@@ -73,7 +73,7 @@ test('připomínky výkres obkladu C: klik do plochy → info box, změna typu, 
   await expect.poll(async () => (await regions(c)).length).toBe(1);
 });
 
-test('připomínky výkres obkladu C: Plocha = tažení obdélníku, Svislé dělení = klik; každé jeden krok Zpět', async ({
+test('navrh-deleni-ploch / 3.3: Plocha = tažení obdélníku, Dělit = klik (čára přes pás); každé jeden krok Zpět', async ({
   page,
 }) => {
   const { walls, regions } = await openBath(page);
@@ -96,12 +96,39 @@ test('připomínky výkres obkladu C: Plocha = tažení obdélníku, Svislé dě
   await expect(page.getByTestId('elevation-draw-rect')).not.toHaveClass(/(^| )on( |$)/);
 
   const d = walls[3]!;
-  await page.getByTestId('elevation-draw-split').click();
+  await page.getByTestId('elevation-draw-divide').click();
   const at = await onCanvas(page, d.x0 + d.width - 700, 1000);
+  await page.keyboard.down('Alt');
   await page.mouse.click(at.x, at.y);
-  await expect.poll(async () => (await regions(d)).length).toBe(1);
-  const [s] = await regions(d);
-  expect(Math.round(s!.u1)).toBe(Math.round(d.width));
+  await page.keyboard.up('Alt');
+  await expect.poll(async () => (await regions(d)).length).toBe(2);
+  const right = (await regions(d)).find((x) => x.u1 > d.width - 1)!;
+  expect(Math.abs(right.u0 - (d.width - 700))).toBeLessThan(30);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await regions(d)).length).toBe(0);
+});
+
+test('navrh-deleni-ploch / 3.3: Dělit svisle a vodorovně, Shift+klik dva díly, pravé tlačítko › Sloučit vybrané', async ({
+  page,
+}) => {
+  const { walls, regions } = await openBath(page);
+  const d = walls[3]!;
+  const pt = (u: number, v: number) => onCanvas(page, d.x0 + u, v);
+  await page.getByTestId('elevation-draw-divide').click();
+  await page.keyboard.down('Alt');
+  const a = await pt(d.width / 2, 600);
+  await page.mouse.click(a.x, a.y);
+  await page.keyboard.up('Alt');
+  await expect.poll(async () => (await regions(d)).length).toBe(2);
+  await page.keyboard.press('Escape');
+  const left = await pt(d.width / 4, 600);
+  const right = await pt((3 * d.width) / 4, 600);
+  await page.mouse.click(left.x, left.y);
+  await page.keyboard.down('Shift');
+  await page.mouse.click(right.x, right.y);
+  await page.keyboard.up('Shift');
+  await expect(page.getByTestId('covering-part-merge')).toBeEnabled();
+  await page.mouse.click(right.x, right.y, { button: 'right' });
+  await page.getByTestId('part-menu-merge').click();
+  await expect.poll(async () => (await regions(d)).length).toBe(1);
 });
