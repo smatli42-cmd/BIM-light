@@ -96,9 +96,10 @@ import { DIVISION_SCENE } from './scenes-deleni-ploch.ts';
 import { MATERIALS_SCENE } from './scenes-materialy.ts';
 import { FINISH_BUILDUP_SCENE } from './scenes-skladba-uprava.ts';
 import { COPY_BETWEEN_PROJECTS_SCENE } from './scenes-kopie.ts';
-import { DISPLAY_SETTINGS_SCENE } from './scenes-nastaveni-zobrazeni.ts';
+import { DISPLAY_SETTINGS_SCENE, DISPLAY_WINDOW_SCENE } from './scenes-nastaveni-zobrazeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  DISPLAY_WINDOW_SCENE,
   DIVISION_SCENE,
   STAIR_AI_SNAPSHOT,
   STAIR_AI_LIVE,

@@ -29,3 +29,25 @@ export const DISPLAY_SETTINGS_SCENE: Sample = {
     if (projekt) c.run('display.setItems', { styleId: projekt, items: { 'beam.axis': { visible: true } } });
   },
 };
+
+/** NZ2: celé okno – náhled, podrobnosti, barva položky, místní úprava pohledu („upraveno oproti stylu“). */
+export const DISPLAY_WINDOW_SCENE: Sample = {
+  key: 'nastaveni-zobrazeni-okno',
+  title: 'Nastavení zobrazení – okno s náhledem',
+  kind: 'scena',
+  date: '2026-12-08',
+  description:
+    'Stejný dům jako „Nastavení zobrazení“. Ve stylu Projekt jsou stěny nad rovinou řezu červeně; tento pohled ' +
+    'má místní úpravu (kreslí kování oken) – hlavička sloupce „Tento pohled“ ukáže „upraveno oproti stylu (1)“. ' +
+    'Zkus: Zobrazení ⋯ › Nastavení zobrazení… › Stěny – pod tabulkou je náhled ve všech stylech vedle sebe; ' +
+    'změň buňku a náhled se hned překreslí. Přepni Sloupce › Podrobnosti (tovární hrubá / střední / jemná) ' +
+    'a Jednoduché / Podrobné. Vyber pilíř uprostřed domu: info box › Položky kresby řekne proč, ' +
+    '„Upravit ve stylu…“ otevře okno na správném řádku. ⋯ v hlavičce sloupce = Uložit jako nový styl.',
+  build(c) {
+    DISPLAY_SETTINGS_SCENE.build(c);
+    const projekt = styleId(c, 'Projekt');
+    if (projekt)
+      c.run('display.setItems', { styleId: projekt, items: { 'wall.above': { color: '#c00000' } } });
+    c.run('display.setItems', { viewId: c.viewId, items: { 'window.planHardware': { visible: true } } });
+  },
+};

@@ -7,7 +7,7 @@ skupiny: []
 ---
 **Nastavení zobrazení** je jedno okno, kde se určuje, **co se z prvku kreslí a jakou čarou**. Obdoba v Revitu
 je *Visibility / Graphics* a *Object Styles*, v Archicadu *Model View Options* a *Graphic Overrides*.
-Okno je první podoba: postupně do něj přibudou další prvky (dveře, okna, schodiště, kóty).
+Postupně do něj přibudou další prvky (dveře, okna, schodiště, kóty).
 
 ## Tři pojmy
 
@@ -24,12 +24,19 @@ Okno je první podoba: postupně do něj přibudou další prvky (dveře, okna, 
 1. Otevři **Zobrazení ⋯ ▸ Nastavení zobrazení…** ve spodní liště. Stejné okno otevře **Nastavení ▸ Nastavení
    zobrazení…** a tlačítko v panelu **Vrstvy**.
 2. Vlevo vyber skupinu: **Významy čar**, Stěny, Desky, Okna a dveře a další.
-3. Uprostřed je tabulka se **styly vedle sebe**. Buňka ukazuje vzorek čáry a číslo pera, nebo *skryto*.
-   Tečka znamená *upraveno oproti výchozímu*.
-4. Klikni na buňku. Vpravo změníš **Kreslit**, **Pero** a **Typ čáry**. Řádek **proč** říká, odkud hodnota
-   pochází (výchozí podle podrobnosti, význam čáry, styl, úprava pohledu).
-5. **Obnovit výchozí** smaže úpravu buňky. Šipka ↺ v hlavičce sloupce vrátí celou skupinu, *↺ vše* všechny
-   položky stylu.
+3. Uprostřed je tabulka se **styly vedle sebe**. Buňka ukazuje vzorek čáry, číslo pera a barvu, nebo
+   *skryto*. Tečka znamená *upraveno oproti výchozímu*. Hlavička sloupce ukazuje, z čeho se styl skládá:
+   předlohu podrobnosti, měřítko a kombinaci vrstev.
+4. Pod tabulkou je **náhled**: malý vzorek skupiny (dům se stěnami a stropem, okna, schodiště, krov…)
+   nakreslený stejně jako výkres, v každém stylu vedle sebe. U skupin s řezem přepneš *půdorys / řez*.
+5. Klikni na buňku. Vpravo změníš **Kreslit**, **Pero**, **Typ čáry** a **Barvu** (a volby položky, pokud je
+   má). Řádek **proč** říká, odkud hodnota pochází (výchozí podle podrobnosti, význam čáry, styl, pohled).
+6. **Obnovit výchozí** smaže úpravu buňky, **Obnovit ve všech stylech** úpravu položky ve všech stylech
+   najednou. Šipka ↺ v hlavičce sloupce vrátí celou skupinu; nabídka **⋯** má *Obnovit výchozí – celý styl*
+   a **Uložit jako nový styl…** (kopie stylu se všemi úpravami).
+
+**Jednoduché / Podrobné** (vpravo nahoře): *Jednoduché* ukáže jen to, co se kreslí (ano / skryto); *Podrobné*
+i pera, typy čar a barvy.
 
 Každá změna se hned projeví na výkrese a **Ctrl+Z** ji vrátí.
 
@@ -38,11 +45,20 @@ Každá změna se hned projeví na výkrese a **Ctrl+Z** ji vrátí.
 Přepínač **Sloupce** nahoře určuje, kam se zapisuje:
 
 - **Styly** – úprava platí ve všech pohledech a řezech s tím stylem.
-- **Tento pohled** – místní úprava aktivního pohledu. Pohled pak ukazuje *upraveno* a **Uložit jako styl**
-  v panelu Vrstvy z úpravy udělá nový styl.
+- **Tento pohled** – místní úprava aktivního pohledu. Hlavička sloupce ukáže **● upraveno oproti stylu (N)**;
+  nabídka ⋯ má *Vrátit položky k stylu* a *Uložit jako nový styl…* (styl i s úpravou, pohled ho začne
+  používat).
+- **Podrobnosti** – tovární hodnoty hrubé, střední a jemné podrobnosti: předloha, ze které styl vychází. Zatím
+  jen ke čtení; upravuje se styl.
 
 Zaškrtávátka v panelu **Vrstvy** (kování, parapety, popisky oken…) jsou rychlá volba pro tento pohled. Zapisují
 do stejného místa jako sloupec *Tento pohled*.
+
+## Proč tak vypadá vybraný prvek
+
+Vyber prvek (stěnu, desku, okno…). V info boxu je sekce **Položky kresby**: každá položka prvku s hodnotou
+v tomto pohledu a důvodem (*patro · zdroj*). **Upravit ve stylu…** otevře okno Nastavení zobrazení rovnou
+na řádku položky ve sloupci stylu pohledu.
 
 ## Významy čar
 
@@ -66,12 +82,15 @@ pohledu → přepis prvku → přepis prvku v pohledu. Je to stejné pořadí ja
 ## Pro AI
 
 Dotaz `display.items` vrátí položky a významy čar s hodnotou, příznakem *upraveno* a důvodem pro styl nebo
-pohled; bez parametrů vrátí celý katalog. `display.compare` vrátí jen rozdíly mezi styly.
-Zápis: `display.setItems`, `display.setLineMeanings`, návrat `display.resetItems`. Proč je čára u konkrétního
+pohled; s `detail` tovární hodnoty podrobnosti; bez parametrů celý katalog. `display.compare` vrátí jen rozdíly
+mezi styly a `display.preview` náhled skupiny jako obrázek (SVG) ve stylu, pohledu nebo podrobnosti.
+Zápis: `display.setItems`, `display.setLineMeanings`, návrat `display.resetItems` (s `allStyles` ve všech
+stylech najednou), nový styl `style.create`. Proč je čára u konkrétního
 prvku taková, řekne `element.graphics` (část `items`). Starší `style.setParts` a `view.setParts` fungují dál.
 
 **Typický postup:** ve Studii mají být čáry nad řezem tenké → skupina *Významy čar* → buňka *Nad rovinou
-řezu · Studie* → pero 2. Vyzkoušej na [ukázce nastavení zobrazení](ukazka:nastaveni-zobrazeni).
+řezu · Studie* → pero 2 a v náhledu pod tabulkou porovnej se stylem Projekt. Vyzkoušej na [ukázce
+nastavení zobrazení](ukazka:nastaveni-zobrazeni) a [ukázce okna s náhledem](ukazka:nastaveni-zobrazeni-okno).
 
 ## Související
 
