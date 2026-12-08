@@ -80,6 +80,25 @@ kde je která malba nebo dlažba) – a dál název, formát, spára, plocha v t
 
 Vyzkoušej na ukázce [rozpiska obkladu](ukazka:rozpiska-obkladu).
 
+## Ovládání okna výkresu obkladu
+
+Všechno, co patří ke spárořezům a malbám, se ovládá **v okně výkresu** (jako panel nástrojů a vlastností
+v Revitu / Archicadu); levý info box místnosti dál ukazuje všechny vlastnosti místnosti.
+
+- **Nástroje vlevo v okně:** **Výběr**, **Dělit**, **Plocha** (obdélník), **Počátek** spárořezu, **Štětec**
+  (typ úpravy). Vždy běží právě jeden; nahoře uprostřed **štítek** ukáže, který (u Výběru štítek není).
+- **Výběr je výchozí.** Po jedné akci (čára, obdélník, nový počátek) se nástroj sám vrátí na Výběr; tlačítko
+  se **zámkem** (klávesa **L**) nástroj podrží pro více akcí. **Esc** vždy vrátí Výběr. Štětec běží, dokud ho
+  nevypneš.
+- **Dělicí čára:** ve Výběru klik na čáru ji vybere – ve výkresu kóty k okrajům plochy, vpravo v panelu
+  **poloha** číslem a **vazba** (od začátku / od konce líce, od podlahy / od stropu; změna vazby nechá čáru
+  na místě), **Delete** ji smaže (sousední díly se sloučí, větší vyhraje). Tah čáru posune.
+- **Panel výběru vpravo** ukáže, co je vybrané: dělicí čáru, díl (typ, m², Rozdělit, Sloučit), zónu, stěnu
+  (vlastní zóny, počátek spárořezu) a štětec; bez výběru zóny místnosti.
+- Klávesy nástrojů jsou v tabulce kláves (kontext Výkres obkladu).
+
+Vyzkoušej na ukázce [ovládání výkresu obkladu](ukazka:ovladani-vykresu-obkladu).
+
 ## Úpravy povrchů přímo ve výkresu
 
 Ve výkresu obkladu jde povrchy stěn rovnou měnit – obklad nebo malba se na jednotlivých stěnách často liší
@@ -92,9 +111,9 @@ malba) od podlahy do své horní hrany.
 - **Výška obkladu:** táhni vodorovnou hranici zóny. Přichytí se k horní hraně celé řady dlaždic, k parapetu,
   nadpraží a k výškám jiných stěn (popisek u kurzoru); Alt = volně po 1 mm, přichycení vypne i „Přichytit“
   v liště. Po puštění je to jeden příkaz `covering.setZone` a jeden krok Zpět.
-- **Výběr:** klik do pásu vybere zónu – info box místnosti › Povrchy › Zóna: typ, horní hrana, **Rozdělit**
+- **Výběr:** klik do pásu vybere zónu – panel výběru vpravo v okně › Zóna: typ, horní hrana, **Rozdělit**
   (v polovině, hranici pak dotáhni) a **Sloučit s horní** (`covering.splitZone`, `covering.removeZone`).
-- **Štětec a přetažení:** v liště dole klikni na typ úpravy a klikej do pásů (Esc štětec vypne), nebo typ
+- **Štětec a přetažení:** v panelu výběru vpravo (Štětec) klikni na typ úpravy a klikej do pásů (Esc štětec vypne), nebo typ
   přetáhni na pás. Funguje i na dlažbu a strop ve druhé řadě.
 - **Sjednotit:** info box › Povrchy › „N stěny mají vlastní zóny – Sjednotit“ vrátí všechny stěny k zónám
   místnosti (`covering.clearOverrides`).
@@ -113,12 +132,12 @@ Archicadu: čáry svisle a vodorovně, mřížka n × m, sousední díly slouči
 má vlastní úpravu a vlastní spárořez (kout sprchy do stropu, čtverec mozaiky v obkladu, listela, obklad jen
 za umyvadlem).
 
-- **Dělit** (lišta výkresu dole, klávesa **X**): klik do dílu nebo pásu zóny – čára přes díl pod kurzorem.
+- **Dělit** (nástroje vlevo v okně, klávesa **X**): klik do dílu nebo pásu zóny – čára přes díl pod kurzorem.
   **Mezerník** přepne svisle / vodorovně, **Shift** = čára přes celou plochu. Náhled ukáže vzdálenosti
   od okrajů dílu; čára se přichytí na roh, střed, osu a hrany okna, parapet, nadpraží, hrany zón a dílů
-  (**Alt** volně). Nástroj zůstane zapnutý, **Esc** konec.
-- **Plocha:** v liště **Plocha** a táhni obdélník – díl s typem ze štětce (čtverec uprostřed stěny).
-- **Výběr:** klik do dílu ho vybere, **Shift+klik** přidá další. Info box › Povrchy ukáže typ, m² a tlačítka
+  (**Alt** volně). Po kliku se vrátí Výběr (zámek **L** nástroj podrží), **Esc** = Výběr.
+- **Plocha:** nástroj **Plocha** a táhni obdélník – díl s typem ze štětce (čtverec uprostřed stěny).
+- **Výběr:** klik do dílu ho vybere, **Shift+klik** přidá další. Panel výběru vpravo v okně ukáže typ, m² a tlačítka
   **Rozdělit: Svisle · Vodorovně · n × m**, **Sloučit** (jen díly se společnou hranou – roh nestačí) a
   **Zrušit dělení dílu** (nebo **Delete**). Totéž nabídne **pravé tlačítko** na dílu.
 - U vybrané zóny (klik do pásu) je **Vodorovně** (dřívější Rozdělit zónu v celé místnosti) a nově **Díly:

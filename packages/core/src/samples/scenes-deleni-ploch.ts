@@ -15,9 +15,9 @@ export const DIVISION_SCENE: Sample = {
     'pole sloučená do tvaru L s obkladem 300×600 (jeden spárořez přes celé L), čtvrté pole modrá mozaika; ' +
     'stěna B obklad rozdělený svisle 900 mm od rohu a v pruhu u rohu vodorovně – listela z mozaiky; stěna C ' +
     'čtverec mozaiky. ' +
-    'Zkus: Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. Klik do dílu ho vybere (info box › typ, ' +
-    'm², Rozdělit Svisle / Vodorovně / n × m, Zrušit dělení), Shift+klik přidá další díl → Sloučit; pravé ' +
-    'tlačítko na dílu = totéž v menu. Dole Dělit (X): klik do dílu = čára přes díl, mezerník = směr, ' +
+    'Zkus: Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. Klik do dílu ho vybere (panel výběru vpravo ' +
+    '› typ, m², Rozdělit Svisle / Vodorovně / n × m, Zrušit dělení), Shift+klik přidá další díl → Sloučit; ' +
+    'pravé tlačítko na dílu = totéž v menu. Vlevo Dělit (X): klik do dílu = čára přes díl, mezerník = směr, ' +
     'Shift = přes celou plochu; dělicí čáru jde táhnout (přichytí se).',
   build(c) {
     const { bath, mosaic, face } = richBath(c);
@@ -40,4 +40,19 @@ export const DIVISION_SCENE: Sample = {
     const mid = Math.round(len(cc) / 2);
     c.run('covering.addRegion', { ...cc, u0: mid - 300, u1: mid + 300, v0: 300, v1: 900, typeId: mosaic });
   },
+};
+
+/** Scéna ovládání okna výkresu obkladu (návrh ovládání výkresu obkladu, etapy VO1 / VO2): stejná koupelna. */
+export const ELEVATION_CONTROLS_SCENE: Sample = {
+  key: 'ovladani-vykresu-obkladu',
+  title: 'Výkres obkladu – nástroje v okně, výběr dělicí čáry, panel výběru vpravo',
+  kind: 'scena',
+  date: '2026-12-08',
+  description:
+    'Koupelna s děleními ploch. Zkus: Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. Vlevo v okně ' +
+    'jsou nástroje (Výběr V, Dělit X, Plocha R, Počátek O, Štětec B, zámek L), nahoře štítek, který nástroj ' +
+    'běží; Esc vždy vrátí Výběr. Po Dělit klik na čáru čáru vybere: kóty k okrajům ve výkresu, vpravo ' +
+    'v panelu poloha a vazba (od začátku / od konce), Delete ji smaže. Klik do dílu ho vybere, panel vpravo ' +
+    'ukáže typ, m², Rozdělit a Sloučit; bez výběru zóny místnosti. Levý info box místnosti zůstává.',
+  build: (c) => DIVISION_SCENE.build(c),
 };
