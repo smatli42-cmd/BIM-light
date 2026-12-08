@@ -6,6 +6,7 @@ import {
   AiSession,
   aiTools,
   describeTool,
+  LIVE_TOOLS,
   objectSchema,
   STAIR_TOOLSET,
   toToolName,
@@ -35,7 +36,7 @@ export interface McpResult {
 }
 
 const text = (data: unknown): McpContent => ({ type: 'text', text: JSON.stringify(data) });
-const error = (code: string, message: string): McpResult => ({
+export const error = (code: string, message: string): McpResult => ({
   content: [text({ ok: false, error: { code, message } })],
   isError: true,
 });
@@ -53,7 +54,7 @@ export class Bridge {
   private readonly known: Set<string>;
 
   constructor() {
-    const tools = [...PROJECT_TOOLS, ...CLIP_TOOLS, ...aiTools()];
+    const tools = [...PROJECT_TOOLS, ...CLIP_TOOLS, ...LIVE_TOOLS, ...aiTools()];
     for (const t of tools) this.byMcp.set(toToolName(t.name), t);
     this.known = new Set(tools.map((t) => t.name));
   }
@@ -74,6 +75,17 @@ export class Bridge {
     return this.path;
   }
 
+  /** Popis nástroje k jménu z MCP (stair_create → stair.create). */
+  tool(mcpName: string): ToolDescription | undefined {
+    return this.byMcp.get(mcpName);
+  }
+
+  /** Výsledek nástroje pro klienta MCP: kresba jako obrázek PNG, jinak JSON s doplněným `tool` u oprav. */
+  reply(name: string, data: unknown): McpResult {
+    if (name === 'drawing.render') return this.image(data);
+    return { content: [text(withToolNames(data, this.known))] };
+  }
+
   callTool(mcpName: string, args: Record<string, unknown> = {}): McpResult {
     const t = this.byMcp.get(mcpName);
     if (!t) return error('unknown-tool', `Nástroj ${mcpName} neexistuje (seznam nástrojů)`);
@@ -84,7 +96,13 @@ export class Bridge {
       if (e instanceof FileError) return error('file', e.message);
       throw e;
     }
-    if (!this.session) return error('no-project', 'Nejdřív otevři projekt: project_open {path}');
+    if (t.name.startsWith('app.'))
+      return error('no-app', 'Žádná stránka BIM-light není připojená (app_list)');
+    if (!this.session)
+      return error(
+        'no-project',
+        'Nejdřív otevři projekt: project_open {path}, nebo pracuj v otevřeném programu: app_list, app_use',
+      );
     try {
       if (t.name === 'clipboard.saveFile') return this.clipSave(this.session, args);
       if (t.name === 'clipboard.pasteFile') return this.clipPaste(this.session, args);
@@ -94,8 +112,7 @@ export class Bridge {
     }
     const r = this.session.call(t.name, args);
     if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
-    if (t.name === 'drawing.render') return this.image(r.data);
-    return { content: [text(withToolNames(r.data, this.known))] };
+    return this.reply(t.name, r.data);
   }
 
   /** Výběr do souboru .bimmod (kopie mezi projekty). */

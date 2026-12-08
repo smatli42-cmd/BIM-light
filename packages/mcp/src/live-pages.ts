@@ -1,0 +1,140 @@
+// Připojené stránky BIM-light (most naživo, navrh-most-nazivo část 4, M1). Stránka po připojení pošle `hello`,
+// most odpoví `welcome` (nebo `refuse` při jiné verzi protokolu) a pak jí posílá volání nástrojů a čeká na
+// odpovědi. Přenos je schovaný za PageSocket – test jde bez sítě s falešnou stránkou (live-pages.test.ts),
+// skutečný WebSocket je v live-server.ts. Odpojení během volání = chyba `disconnected` (RC 6).
+import {
+  LIVE_PROTOCOL_VERSION,
+  parsePageMessage,
+  type LiveHello,
+  type LiveReply,
+  type ToolReply,
+} from '@bim-light/core';
+
+/** Spojení se stránkou (WebSocket nebo jeho náhrada v testu). */
+export interface PageSocket {
+  send(text: string): void;
+  close(code?: number, reason?: string): void;
+  onMessage(fn: (text: string) => void): void;
+  onClose(fn: () => void): void;
+}
+
+export interface PageInfo {
+  readonly appId: string;
+  readonly projectName: string;
+  readonly url: string;
+  readonly appVersion: string;
+  readonly schemaVersion: number;
+  /** Projekt právě upravuje AI (otevřená dávka mostu nebo okna AI). */
+  readonly busy: boolean;
+}
+
+export interface LivePagesOptions {
+  /** Jméno klienta MCP (Claude Code), pro pruh „AI připojena (…)“ ve stránce. */
+  readonly client: () => string;
+  /** Port, na kterém most poslouchá (jde stránce ve `welcome`). */
+  readonly port: () => number;
+  /** Jak dlouho čekat na odpověď stránky (ms). */
+  readonly timeoutMs?: number;
+}
+
+interface Page {
+  info: PageInfo;
+  readonly socket: PageSocket;
+  readonly pending: Map<number, (r: ToolReply) => void>;
+}
+
+const DISCONNECTED: ToolReply = {
+  ok: false,
+  error: {
+    code: 'disconnected',
+    message:
+      'Stránka BIM-light se odpojila; rozpracovaná dávka se v programu vrátila. Uživatel ji připojí znovu ' +
+      '(Soubor › Připojit AI), pak app_list a app_use.',
+  },
+};
+
+export class LivePages {
+  private readonly pages = new Map<string, Page>();
+  private seq = 0;
+  private callSeq = 0;
+
+  constructor(private readonly options: LivePagesOptions) {}
+
+  /** Nové spojení: stránka se zapíše až po platném `hello`. */
+  attach(socket: PageSocket) {
+    let page: Page | null = null;
+    socket.onMessage((raw) => {
+      const msg = parsePageMessage(raw);
+      if (!msg) return;
+      if (msg.type === 'hello') page = page ?? this.hello(socket, msg);
+      else if (page && msg.type === 'status')
+        page.info = { ...page.info, projectName: msg.projectName, busy: msg.busy };
+      else if (page && msg.type === 'reply') this.reply(page, msg);
+    });
+    socket.onClose(() => {
+      if (!page) return;
+      this.pages.delete(page.info.appId);
+      for (const done of page.pending.values()) done(DISCONNECTED);
+      page.pending.clear();
+    });
+  }
+
+  private hello(socket: PageSocket, msg: LiveHello): Page | null {
+    if (msg.protocol !== LIVE_PROTOCOL_VERSION) {
+      const message = `Most umí protokol ${LIVE_PROTOCOL_VERSION}, stránka ${msg.protocol} – aktualizuj program nebo most.`;
+      socket.send(JSON.stringify({ type: 'refuse', message }));
+      socket.close(1008, 'protocol');
+      return null;
+    }
+    const appId = `app-${++this.seq}`;
+    const { projectName, url, appVersion, schemaVersion, busy } = msg;
+    const page: Page = {
+      info: { appId, projectName, url, appVersion, schemaVersion, busy },
+      socket,
+      pending: new Map(),
+    };
+    this.pages.set(appId, page);
+    const welcome = { type: 'welcome', protocol: LIVE_PROTOCOL_VERSION, client: this.options.client() };
+    socket.send(JSON.stringify({ ...welcome, port: this.options.port() }));
+    return page;
+  }
+
+  private reply(page: Page, msg: LiveReply) {
+    const done = page.pending.get(msg.id);
+    if (!done) return;
+    page.pending.delete(msg.id);
+    const fallback = { code: 'error', message: 'Chyba stránky' };
+    done(msg.ok ? { ok: true, data: msg.data } : { ok: false, error: msg.error ?? fallback });
+  }
+
+  list(): PageInfo[] {
+    return [...this.pages.values()].map((p) => p.info);
+  }
+
+  has(appId: string): boolean {
+    return this.pages.has(appId);
+  }
+
+  /** Zavolá nástroj ve stránce; odpojení nebo nečinnost stránky = chyba, nikdy výjimka. */
+  call(appId: string, tool: string, args: Record<string, unknown>): Promise<ToolReply> {
+    const page = this.pages.get(appId);
+    if (!page) return Promise.resolve(DISCONNECTED);
+    const id = ++this.callSeq;
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        page.pending.delete(id);
+        resolve({ ok: false, error: { code: 'timeout', message: 'Stránka BIM-light neodpověděla včas.' } });
+      }, this.options.timeoutMs ?? 60_000);
+      page.pending.set(id, (r) => {
+        clearTimeout(timer);
+        resolve(r);
+      });
+      page.socket.send(JSON.stringify({ type: 'call', id, tool, args }));
+    });
+  }
+
+  /** Zavře všechna spojení (konec mostu). */
+  closeAll() {
+    for (const p of this.pages.values()) p.socket.close(1001, 'bridge-exit');
+  }
+}

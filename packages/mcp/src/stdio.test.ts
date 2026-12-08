@@ -16,7 +16,13 @@ describe(`${P}: server přes stdio`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'bim-stdio-'));
     const client = new Client({ name: 'test', version: '0.0.0' });
     await client.connect(
-      new StdioClientTransport({ command: process.execPath, args: [BIN], stderr: 'ignore' }),
+      new StdioClientTransport({
+        command: process.execPath,
+        args: [BIN],
+        stderr: 'ignore',
+        // Most naživo na testovacím portu (neobsadí porty mostu uživatele).
+        env: { ...(process.env as Record<string, string>), BIM_LIGHT_LIVE_PORTS: '17391' },
+      }),
     );
     try {
       expect(client.getInstructions()).toMatch(/stair_context/);

@@ -1,10 +1,16 @@
 // Pokyny pro AI při připojení (MCP „instructions“): společné zásady schodiště z jádra (sdílí je i okno AI
-// v aplikaci, K6) a postup mostu – soubor, dávka, uložení.
+// v aplikaci, K6), práce v otevřeném programu (most naživo, M1) a postup se souborem – dávka, uložení.
 import { STAIR_GUIDE } from '@bim-light/core';
 
 export const INSTRUCTIONS = [
   STAIR_GUIDE,
-  'Postup mostu: 1) project_open (cesta od uživatele; create + sample pro zkoušku). 2) project_summary,',
+  'Kde pracuješ: když uživatel nedá cestu k souboru („v otevřeném projektu…“), pracuj v otevřeném programu:',
+  'app_list (stránky, kde uživatel klikl Soubor › Připojit AI), app_use (při jedné stránce bez appId). Zápisy pak',
+  'uživatel vidí hned na plátně; celou úpravu podle jedné věty dělej v ai_batch begin … commit (jeden krok Zpět',
+  '„AI: název“), po zápisu ověř app_state (projekt, pohled, výběr, kroky Zpět) a čísla z stair_get / stair_check.',
+  'V programu neukládáš: project_save jen poradí Soubor › Uložit – řekni to uživateli. Když app_list nic nenajde,',
+  'požádej uživatele o Soubor › Připojit AI. Chyba disconnected = stránka se odpojila a dávka se vrátila.',
+  'Postup se souborem: 1) project_open (cesta od uživatele; create + sample pro zkoušku). 2) project_summary,',
   'stair_context. 3) ai_batch begin. 4) zápisy (stair_create, …), opravy podle findings. 5) drawing_render.',
   '6) ai_batch commit, project_save. Uživateli řekni n × h × b po ramenech, zbylé nálezy a kde je soubor',
   '(na webu Soubor › Otevřít).',
