@@ -12,8 +12,7 @@ import type { Roof } from '../roof/types.ts';
 import { allBeams } from '../beam/queries.ts';
 import type { Beam } from '../beam/types.ts';
 import { elementFacts } from '../style/conditions.ts';
-import { resolveGraphics } from '../style/graphics.ts';
-import type { ResolvedEffect } from '../style/types.ts';
+import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { categoryState } from '../view/effective.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
@@ -23,21 +22,21 @@ import type { Section } from './types.ts';
 export interface SectionElements {
   /** Model bez skrytých stěn, jejich napojení a skrytých otvorů (pro geometrii). */
   readonly model: Model;
-  readonly walls: readonly { readonly wall: Wall; readonly g: ResolvedEffect }[];
-  readonly slabs: readonly { readonly slab: Slab; readonly g: ResolvedEffect }[];
-  readonly roofs: readonly { readonly roof: Roof; readonly g: ResolvedEffect }[];
-  readonly beams: readonly { readonly beam: Beam; readonly g: ResolvedEffect }[];
+  readonly walls: readonly { readonly wall: Wall; readonly g: ElementGraphics }[];
+  readonly slabs: readonly { readonly slab: Slab; readonly g: ElementGraphics }[];
+  readonly roofs: readonly { readonly roof: Roof; readonly g: ElementGraphics }[];
+  readonly beams: readonly { readonly beam: Beam; readonly g: ElementGraphics }[];
 }
 
 function shown<T extends Wall | Slab | Roof | Beam>(model: Model, s: Section, items: readonly T[]) {
-  const out: { el: T; g: ResolvedEffect }[] = [];
+  const out: { el: T; g: ElementGraphics }[] = [];
   const hidden = new Set<Id>();
   for (const el of items) {
     if (el.variant.kind !== 'main') continue;
     // Skrytý (i dočasně) prvek se nekreslí, ale v modelu zůstane (napojení a ořezy ostatních se nemění).
     if (!viewShows(model, s, el.id)) continue;
-    const g = resolveGraphics(model.display, s, elementFacts(model, el)).effect;
-    if (categoryState(model.display, s, el.category).visible && g.visible) out.push({ el, g });
+    const g = resolveGraphics(model.display, s, elementFacts(model, el));
+    if (categoryState(model.display, s, el.category).visible && g.effect.visible) out.push({ el, g });
     else hidden.add(el.id);
   }
   return { out, hidden };

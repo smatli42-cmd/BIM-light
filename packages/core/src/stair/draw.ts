@@ -1,13 +1,13 @@
 // Kresba schodiště v půdorysu (ČSN 01 3420, katalog-schodiste 22–25, navrh-schodiste-2 část 5.1, 5.2).
-// Podlaží nástupu: část pod rovinou řezu plně, nad ní čarou „nad řezem“ (aboveStroke, LINE_USE.above), zlom,
+// Podlaží nástupu: část pod rovinou řezu plně, nad ní čarou „nad řezem“ (položka stair.above), zlom,
 // výstupní čára s kroužkem a šipkou, popis n × h × b a čísla stupňů podle značky ve stylu pohledu (StairSymbol).
 // Podlaží nad: celé schodiště plně (je pod podlahou), bez popisu (E10); volba stylu „jen od zlomu výš“ (E12)
 // kreslí jen část nad zlomem podlaží nástupu, plně, se zlomem. Ruční úprava zlomu a popisu (E11) v planMark
 // schodiště (stair/plan-mark.ts). Podrobnost: hrubá = čáry a značky
 // výstupní čáry; střední a jemná + popis a čísla. Pero, barva a typ čáry z funkce grafiky (základ 11).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
-import { LINE_USE, aboveStroke } from '../line-type/uses.ts';
-import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
+import type { Detail, PaperSizes } from '../style/types.ts';
 import type { StairGeometry } from './geometry.ts';
 import { planLabels } from './plan-labels.ts';
 import { breakLine, planLines, runWalk, type Part } from './plan-lines.ts';
@@ -54,22 +54,25 @@ export function drawStairPlan(
   s: Stair,
   g: StairGeometry,
   context: Omit<StairPlanContext, 'symbol'> & { symbol?: StairSymbol },
-  eff: ResolvedEffect,
+  gx: ElementGraphics,
 ): Primitive[] {
+  const eff = gx.effect;
   if (!eff.visible) return [];
   const ctx: StairPlanContext = { ...context, symbol: context.symbol ?? DEFAULT_STAIR_SYMBOL };
   const plan = g.type.plan;
   const k = ctx.scale;
   const solid: Stroke = { pen: eff.projectionPen, color: eff.lineColor, lineType: eff.lineType };
-  const dashed: Stroke = aboveStroke({ color: eff.lineColor });
+  const [above, hidden] = [gx.item('stair.above'), gx.item('stair.hidden')];
   const { br, upper, cutZ } = planBreak(s, g, ctx);
   // Podlaží nad „jen od zlomu výš“: část nad zlomem plně (je pod podlahou), část pod zlomem se nekreslí.
-  const stroke = (p: Part) => (p === 'below' || upper ? solid : dashed);
+  const stroke = (p: Part) => (p === 'below' || upper || !above ? solid : above.stroke);
+  // Část nad rovinou řezu se kreslí, jen když je položka „nad rovinou řezu“ zapnutá.
   const shown = (part: Part) =>
-    !br ||
-    (upper
-      ? part === 'above'
-      : plan.show === 'both' || (plan.show === 'below' ? part === 'below' : part === 'above'));
+    (part === 'below' || upper || !!above) &&
+    (!br ||
+      (upper
+        ? part === 'above'
+        : plan.show === 'both' || (plan.show === 'below' ? part === 'below' : part === 'above')));
   const src = (role: string) => ({ elementId: s.id, role });
   const out: Primitive[] = [];
   const lines = planLines(g, br, ctx.symbol.walkOverLanding).filter(
@@ -80,8 +83,8 @@ export function drawStairPlan(
   for (const l of structureLines(g, br ? cutZ : null)) {
     if (!shown(l.part)) continue;
     if (l.levels ? !l.levels.includes(ctx.detail) : l.hidden && ctx.detail === 'coarse') continue;
-    const st =
-      l.part === 'above' && !upper ? dashed : l.hidden ? { ...solid, lineType: LINE_USE.hidden } : solid;
+    const st = l.part === 'above' && !upper ? stroke(l.part) : l.hidden ? hidden?.stroke : solid;
+    if (!st) continue;
     out.push({ kind: 'line', points: l.points, closed: false, stroke: st, source: src(l.role) });
   }
   if (br) {

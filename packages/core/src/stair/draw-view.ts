@@ -61,7 +61,7 @@ export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawL
         if (typeof g === 'string') return [];
         const cutZ = stairCutIn(model, s, view, g.bottom, g.top);
         if (cutZ === undefined) return [];
-        const eff = resolveGraphics(model.display, view, stairFacts(model, s)).effect;
+        const eff = resolveGraphics(model.display, view, stairFacts(model, s));
         const numbered = symbol.numbers !== 'none' && symbol.numbering === 'building' && detail !== 'coarse';
         const numberOffset = numbered ? stairNumberOffset(model, s, g) : 0;
         const base = model.storeys[s.storeyId];

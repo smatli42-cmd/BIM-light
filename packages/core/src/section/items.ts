@@ -6,7 +6,7 @@ import type { Id } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { elementFacts } from '../style/conditions.ts';
-import { resolveGraphics } from '../style/graphics.ts';
+import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { slabCut, wallCut, type CutPiece } from './cut.ts';
 import { fillItems, type ProjItem } from './draw-fills.ts';
@@ -33,16 +33,17 @@ export interface CutItem {
 function farGraphics(model: Model, s: Section) {
   const { farClip } = sectionLimits(model.sectionPresets, s);
   const effect = model.display.farArea;
-  return (el: Element, depth: number): ResolvedEffect | null => {
+  return (el: Element, depth: number): ElementGraphics | null => {
     if (farClip === null || !effect || depth < farClip) return null;
-    return resolveGraphics(model.display, s, { ...elementFacts(model, el), zoneEffect: effect }).effect;
+    return resolveGraphics(model.display, s, { ...elementFacts(model, el), zoneEffect: effect });
   };
 }
 
 /** Konstrukce proříznuté rovinou řezu. */
 function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame, log: SkipLog): CutItem[] {
-  const item = (elementId: Id, g: ResolvedEffect, pieces: readonly CutPiece[]): CutItem[] => [
-    { elementId, g, pieces },
+  // Řezané kusy zatím berou jen efekt prvku; položky řezu (obrys, vrstvy, šrafa) doplní etapa NZ4.
+  const item = (elementId: Id, g: ElementGraphics, pieces: readonly CutPiece[]): CutItem[] => [
+    { elementId, g: g.effect, pieces },
   ];
   return [
     ...els.walls.flatMap(

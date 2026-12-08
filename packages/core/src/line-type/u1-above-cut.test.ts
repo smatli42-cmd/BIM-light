@@ -5,7 +5,7 @@ import { sequentialIds } from '../ids/index.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
-import { ABOVE_PEN, LINE_USE, aboveStroke } from './uses.ts';
+import { defaultLineMeanings } from '../style/items/meanings.ts';
 import { drawView } from '../view/draw-view.ts';
 
 const K = 'rozhodnuti / U1 nad rovinou řezu dvojčerchovaně';
@@ -50,21 +50,17 @@ describe('rozhodnutí / U1: čára nad rovinou řezu', () => {
     expect(types.has('dashed')).toBe(false);
   });
 
-  it(`${K}: pero čar nad řezem je u všech prvků stejné a pochází z ABOVE_PEN`, () => {
+  it(`${K}: pero čar nad řezem je u všech prvků stejné a pochází z významu čáry „nad rovinou řezu“`, () => {
     const above = ps.filter(
       (p) => p.kind === 'line' && /nad řezem|^otvor v desce|^otvor mimo/.test(p.source.role),
     );
     const pens = new Set(
       above.filter((p) => lt(p) === 'dash-double-dot').map((p) => (p.kind === 'line' ? p.stroke.pen : 0)),
     );
-    expect([...pens]).toEqual([ABOVE_PEN]);
+    expect([...pens]).toEqual([defaultLineMeanings().above.pen]);
     const roles = new Set(above.map((p) => (p.kind === 'line' ? p.source.role : '')));
     expect(roles.size).toBeGreaterThan(3);
-    expect(aboveStroke({ color: '#000' })).toEqual({
-      pen: ABOVE_PEN,
-      color: '#000',
-      lineType: LINE_USE.above,
-    });
+    expect(defaultLineMeanings().above).toEqual({ pen: 5, lineType: 'dash-double-dot' });
   });
 
   it(`${K}: ve scéně je vidět rozdíl – osy (referenční čára) mají jednu tečku, nad řezem dvě`, () => {

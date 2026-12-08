@@ -1,6 +1,6 @@
 // Položky kresby schodiště v půdorysu (návrh nastavení zobrazení 2.2, 2.6). NZ1: čáry nad rovinou řezu
 // a zakryté čáry; stupně, zlom, výstupní čáru, popis a čísla doplní etapa NZ5.
-import { ALWAYS, type DrawItem } from '../style/items/types.ts';
+import { ALWAYS, FROM, type DrawItem } from '../style/items/types.ts';
 
 export const STAIR_ITEMS = [
   {
@@ -28,19 +28,20 @@ export const STAIR_ITEMS = [
     kind: 'stair',
     group: 'Schodiště a zábradlí',
     label: 'Sloupky a patky pod schodištěm',
-    description: 'Půdorys: sloupek pod podestou a patky pod rovinou řezu, zakryté schodištěm.',
+    description:
+      'Půdorys: sloupek pod podestou a patky pod rovinou řezu, zakryté schodištěm (od střední podrobnosti).',
     views: ['plan'],
     line: 'hidden',
-    defaults: ALWAYS,
+    defaults: FROM.medium,
   },
   {
     key: 'stair.supportAbove',
     kind: 'stair',
     group: 'Schodiště a zábradlí',
     label: 'Sloupky nad rovinou řezu',
-    description: 'Půdorys: sloupek pod podestou, který začíná nad rovinou řezu.',
+    description: 'Půdorys: sloupek pod podestou, který začíná nad rovinou řezu (od střední podrobnosti).',
     views: ['plan'],
     line: 'above',
-    defaults: ALWAYS,
+    defaults: FROM.medium,
   },
 ] as const satisfies readonly DrawItem[];

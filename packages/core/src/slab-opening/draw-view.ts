@@ -20,12 +20,7 @@ export function drawSlabOpenings(model: Model, view: View, log?: SkipLog): Primi
       .filter((o) => o.storeyId === view.storeyId && o.variant.kind === 'main' && !roofOnly(model, o.hostIds))
       .flatMap(
         each(log, 'slabOpening', (o) =>
-          drawSlabOpening(
-            model,
-            o,
-            view.cutPlane,
-            resolveGraphics(model.display, view, slabOpeningFacts(o)).effect,
-          ),
+          drawSlabOpening(model, o, view.cutPlane, resolveGraphics(model.display, view, slabOpeningFacts(o))),
         ),
       )
   );

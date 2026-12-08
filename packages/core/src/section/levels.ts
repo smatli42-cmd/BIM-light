@@ -1,13 +1,14 @@
 // Úrovně podlaží v řezu a pohledu (rozhodnutí 19, vzor Arditu, ČSN 01 3420): tenká čárkovaná čára úrovně
 // podlaží přes celý výkres a vlevo mimo budovu malý prázdný praporek hrotem na čáře, nad ním drobný text
 // „2.NP +3,000“ (název a výška na jednom řádku). Navíc kóta nejvyššího bodu konstrukcí. Velikosti na papíře
-// (základ 29: `paperSizes.levelMark`, `levelText`), pero a barva z funkce grafiky (kategorie kót, základ 11).
-import { LINE_USE } from '../line-type/uses.ts';
+// (základ 29: `paperSizes.levelMark`, `levelText`), pero a barva z funkce grafiky (kategorie kót, základ 11);
+// čára úrovně je položka kresby section.levelLine.
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { drawLevelSymbol, LEVEL_ARM, levelMarkSize } from '../level-dim/symbol.ts';
 import { elevationText } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
-import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
+import type { PaperSizes } from '../style/types.ts';
 import type { SectionRange } from './types.ts';
 
 export interface LevelsInput {
@@ -19,7 +20,7 @@ export interface LevelsInput {
   readonly range: SectionRange | null;
   readonly scale: number;
   readonly sizes: PaperSizes;
-  readonly g: ResolvedEffect;
+  readonly g: ElementGraphics;
   /** Styl vyplňuje i relativní kóty (Ardit); ČSN = nevyplněné. */
   readonly filled: boolean;
 }
@@ -34,7 +35,7 @@ export const STOREY_LEVEL_ROLE = 'úroveň podlaží';
 const inRange = (z: number, r: SectionRange | null) => !r || (z >= r.bottom - 1e-6 && z <= r.top + 1e-6);
 
 const mark = (i: LevelsInput, x: number, z: number, text: string) =>
-  drawLevelSymbol({ x, z, text, below: false, filled: i.filled }, i.sizes, i.scale, i.g, {
+  drawLevelSymbol({ x, z, text, below: false, filled: i.filled }, i.sizes, i.scale, i.g.effect, {
     role: 'výšková kóta',
   });
 
@@ -44,7 +45,7 @@ export function drawLevels(model: Model, i: LevelsInput): Primitive[] {
   const x0 = i.u0 - LEVEL_LEFT * k;
   const x1 = i.u1 + LEVEL_RIGHT * k;
   const markX = x0 + (LEVEL_LEFT / 2) * k;
-  const line: Stroke = { pen: i.g.projectionPen, color: i.g.lineColor, lineType: LINE_USE.hidden };
+  const line = i.g.item('section.levelLine');
   const out: Primitive[] = [];
   const storeys = Object.values(model.storeys).sort((a, b) => a.elevation - b.elevation);
   for (const st of storeys) {
@@ -54,13 +55,14 @@ export function drawLevels(model: Model, i: LevelsInput): Primitive[] {
       { x: x0, y: z },
       { x: x1, y: z },
     ];
-    out.push({
-      kind: 'line',
-      points,
-      closed: false,
-      stroke: line,
-      source: { elementId: st.id, role: STOREY_LEVEL_ROLE },
-    });
+    if (line)
+      out.push({
+        kind: 'line',
+        points,
+        closed: false,
+        stroke: line.stroke,
+        source: { elementId: st.id, role: STOREY_LEVEL_ROLE },
+      });
     out.push(...mark(i, markX, z, `${st.name} ${elevationText(z)}`));
   }
   const top = i.top;
@@ -69,7 +71,8 @@ export function drawLevels(model: Model, i: LevelsInput): Primitive[] {
       { x: markX - levelMarkSize(i.sizes) * LEVEL_ARM * k, y: top },
       { x: i.u0, y: top },
     ];
-    const stroke: Stroke = { ...line, lineType: 'solid' };
+    const g = i.g.effect;
+    const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
     out.push({ kind: 'line', points, closed: false, stroke, source: { role: 'úroveň vrcholu' } });
     out.push(...mark(i, markX, top, elevationText(top)));
   }

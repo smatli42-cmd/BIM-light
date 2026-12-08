@@ -10,9 +10,9 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingFacts } from '../opening/draw.ts';
-import { resolveGraphics } from '../style/graphics.ts';
+import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { partVisible } from '../style/parts.ts';
-import type { Detail, ResolvedEffect } from '../style/types.ts';
+import type { Detail } from '../style/types.ts';
 import { detailOf } from '../view/effective.ts';
 import { fillSectionCut, type FillSectionCut, type FillSlice } from '../window/section-cut.ts';
 import { DRIP } from '../window/sill.ts';
@@ -23,7 +23,7 @@ import type { Section } from './types.ts';
 
 export interface FillCutItem {
   readonly elementId: Id;
-  readonly g: ResolvedEffect;
+  readonly g: ElementGraphics;
   readonly cut: FillSectionCut;
   readonly detail: Detail;
   readonly sills: boolean;
@@ -44,8 +44,8 @@ export function fillCutItems(
   return Object.values(m.openings).flatMap(
     each(log, 'opening', (o): FillCutItem[] => {
       if (!o.fill || !ids.has(o.hostId)) return [];
-      const g = resolveGraphics(m.display, s, openingFacts(o)).effect;
-      const cut = g.visible ? fillSectionCut(m, o, f) : null;
+      const g = resolveGraphics(m.display, s, openingFacts(o));
+      const cut = g.effect.visible ? fillSectionCut(m, o, f) : null;
       return cut ? [{ elementId: o.id, g, cut, detail, sills }] : [];
     }),
   );
@@ -111,8 +111,9 @@ function glassAxis(r: readonly Vec2[]): Vec2[] {
 
 function drawItem(it: FillCutItem): Primitive[] {
   const id = it.elementId;
-  const cut: Stroke = { pen: it.g.cutPen, color: it.g.lineColor, lineType: it.g.lineType };
-  const thin: Stroke = { pen: it.g.projectionPen, color: it.g.lineColor, lineType: it.g.lineType };
+  const g = it.g.effect;
+  const cut: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
+  const thin: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
   if (it.detail === 'coarse')
     return [
       line(id, it.cut.symbol.box, thin, 'okno v řezu', true),

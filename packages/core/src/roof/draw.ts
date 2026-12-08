@@ -1,14 +1,12 @@
 // Kresba střechy v půdorysu (rozhodnutí 11, S1; české zvyklosti): část střechy nad rovinou řezu čárkovaně
 // (okap, štít, hřeben, nároží, úžlabí), část pod rovinou řezu (pohled dolů v podkroví) plnou čarou pohledu
 // a průsečík střechy s rovinou řezu (horní a spodní líc skladby) perem řezu. Pero, barva a typ čáry jen
-// z funkce grafiky (základ 11); stejné ve všech podrobnostech (základ 5).
-import { aboveStroke } from '../line-type/uses.ts';
+// z funkce grafiky (základ 11): položky roof.above a roof.below.
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
-import { resolveGraphics } from '../style/graphics.ts';
-import type { ResolvedEffect } from '../style/types.ts';
+import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import type { EdgeLine } from './edge-lines.ts';
@@ -72,7 +70,8 @@ function contour(geo: RoofGeometry, p: RoofPlane, poly: readonly Vec2[], z: numb
  * líce a spodního líce na ploše spodního líce. Sousední roviny mají v každé vrstvě společné hrany, takže
  * se čáry v rozích potkají.
  */
-export function drawRoof(model: Model, roof: Roof, cutPlane: number, g: ResolvedEffect): Primitive[] {
+export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: ElementGraphics): Primitive[] {
+  const g = gx.effect;
   if (!g.visible) return [];
   const geo = roofGeometry(model, roof);
   const offsets = roofLayerOffsets(roofLayers(model, roof));
@@ -88,16 +87,18 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, g: Resolved
     stroke: s,
     source: { elementId: roof.id, role },
   });
-  const seen = (above: boolean): Stroke =>
-    above
-      ? aboveStroke({ color: g.lineColor })
-      : { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
+  const [over, under] = [gx.item('roof.above'), gx.item('roof.below')];
+  /** Viditelná hrana střechy: část nad rovinou řezu a pod ní; vypnutá položka nekreslí nic. */
+  const seen = (a: Vec2, b: Vec2, above: boolean, role: string): Primitive[] => {
+    const item = above ? over : under;
+    return item ? [line(a, b, item.stroke, role)] : [];
+  };
   const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
   const top = geo.planes.map((p) => ({ ...p, polygon: surface(p, last, 'top') }));
   const holes = roofHoles(model, roof.id);
   const out: Primitive[] = [];
   for (const l of classifyLines(top, geo.edges, geo))
-    for (const [a, b, above] of split(l.a, l.b, cut)) out.push(line(a, b, seen(above), ROLE[l.kind]));
+    for (const [a, b, above] of split(l.a, l.b, cut)) out.push(...seen(a, b, above, ROLE[l.kind]));
   for (const p of geo.planes) {
     const sec = 1 / p.normal.z;
     const faces: [readonly Vec2[], number][] = [
@@ -112,7 +113,7 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, g: Resolved
   for (const rim of roofHoleRims(model, roof, geo))
     rim.top.forEach((a, i) => {
       const b = rim.top[(i + 1) % rim.top.length] as Vec3;
-      for (const [p, q, above] of split(a, b, cut)) out.push(line(p, q, seen(above), 'otvor ve střeše'));
+      for (const [p, q, above] of split(a, b, cut)) out.push(...seen(p, q, above, 'otvor ve střeše'));
     });
   return out;
 }
@@ -131,12 +132,7 @@ export function drawRoofs(model: Model, view: View, log?: SkipLog): Primitive[] 
     .filter((r) => r.storeyId === view.storeyId && r.variant.kind === 'main')
     .flatMap(
       each(log, 'roof', (r) =>
-        drawRoof(
-          model,
-          r,
-          view.cutPlane,
-          resolveGraphics(model.display, view, elementFacts(model, r)).effect,
-        ),
+        drawRoof(model, r, view.cutPlane, resolveGraphics(model.display, view, elementFacts(model, r))),
       ),
     );
 }

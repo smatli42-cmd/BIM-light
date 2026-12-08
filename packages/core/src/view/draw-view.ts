@@ -101,10 +101,10 @@ function drawWalls(model: Model, view: View, merge: boolean, structure: Structur
     const level = (model.storeys[w.storeyId]?.elevation ?? 0) + view.cutPlane;
     const split = cut === 'cut' ? wallRoofSplit(model, w, geom, level) : null;
     if (split) {
-      if (split.cut) items.push({ geom: filterLayers(split.cut, structure), g });
+      if (split.cut) items.push({ geom: filterLayers(split.cut, structure), g: g.effect });
       if (split.below) extra.push(...drawProjected(split.below, g, 'below'));
       if (split.over) extra.push(...drawProjected(split.over, g, 'above'));
-    } else if (cut === 'cut') items.push({ geom: filterLayers(geom, structure), g });
+    } else if (cut === 'cut') items.push({ geom: filterLayers(geom, structure), g: g.effect });
     else extra.push(...drawProjected(geom, g, cut));
     extra.push(...drawRefLine(geom, g));
   }
@@ -125,9 +125,9 @@ function drawOpenings(model: Model, view: View, structure: Structure, log: SkipL
     each(log, 'opening', (o) => {
       if (o.storeyId !== view.storeyId || o.variant.kind !== 'main' || hidden.has(o.hostId)) return [];
       if (structure === 'bearing-core' && !hostBearing(model, o.hostId)) return [];
-      const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
-      if (!g.visible) return [];
-      const fill = o.fill ? drawFillInView(model, o, view, g) : [];
+      const g = resolveGraphics(model.display, view, openingFacts(o));
+      if (!g.effect.visible) return [];
+      const fill = o.fill ? drawFillInView(model, o, view, g.effect) : [];
       return [...drawOpening(model, o, view.cutPlane, g), ...fill];
     }),
   );

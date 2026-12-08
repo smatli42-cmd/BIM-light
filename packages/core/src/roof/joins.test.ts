@@ -10,6 +10,7 @@ import { roofSolids } from './solids.ts';
 import type { Roof } from './types.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { BASE_GRAPHICS } from '../style/presets/defaults.ts';
+import { plainGraphics } from '../style/items/plain.ts';
 
 type Edit = { readonly indices: readonly number[]; readonly slope?: number; readonly overhang?: number };
 function lRoof(edits: readonly Edit[] = []) {
@@ -70,7 +71,7 @@ describe('hlášení uživatele 2026-11-28 / střechy: rohy L s různými sklony
     'půdorys – %s: čáry průsečíku s rovinou řezu se v rozích potkají konec na konec (žádné schody)',
     (_, edits) => {
       const { m, roof } = lRoof([...edits]);
-      const lines = drawRoof(m, roof, 1000, BASE_GRAPHICS).flatMap((p) =>
+      const lines = drawRoof(m, roof, 1000, plainGraphics(BASE_GRAPHICS)).flatMap((p) =>
         p.kind === 'line' ? [{ pts: p.points as readonly Vec2[], role: p.source?.role }] : [],
       );
       const cuts = lines.filter((l) => l.role === 'střecha v řezu');
@@ -92,7 +93,7 @@ describe('hlášení uživatele 2026-11-28 / střechy: rohy L s různými sklony
 
   it.each(CASES)('půdorys – %s: nároží a úžlabí jsou přímky až do obrysu okapu', (_, edits) => {
     const { m, roof } = lRoof([...edits]);
-    const prims = drawRoof(m, roof, 1000, BASE_GRAPHICS);
+    const prims = drawRoof(m, roof, 1000, plainGraphics(BASE_GRAPHICS));
     const hips = prims.flatMap((p) =>
       p.kind === 'line' && (p.source?.role === 'nároží' || p.source?.role === 'úžlabí') ? [p.points] : [],
     );

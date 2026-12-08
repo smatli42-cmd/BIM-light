@@ -2,14 +2,13 @@
 // část pod ní plnou čarou pohledu, průřez rovinou řezu (sloupek, krokev procházející řezem) perem řezu se
 // šrafou materiálu. Tři podrobnosti (základ 5): hrubá = průřez s úhlopříčkami (kříž) bez šrafy, střední =
 // šrafa materiálu, jemná = navíc osa trámu tence čerchovaně. Pero, barva, typ čáry a šrafa jen z funkce
-// grafiky a materiálu (základy 11, 34).
-import { LINE_USE, aboveStroke } from '../line-type/uses.ts';
+// grafiky a materiálu (základy 11, 34); čára nad řezem a osa jsou položky beam.above a beam.axis.
 import type { Vec3 } from '../covering/frame.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
-import { resolveGraphics } from '../style/graphics.ts';
+import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { Detail, ResolvedEffect } from '../style/types.ts';
 import { categoryState, detailOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
@@ -65,24 +64,25 @@ export function drawBeam(
   model: Model,
   b: Beam,
   cutPlane: number,
-  g: ResolvedEffect,
+  gx: ElementGraphics,
   detail: Detail,
   look: DrawLookup,
 ): Primitive[] {
+  const g = gx.effect;
   if (!g.visible) return [];
   const s = beamSolid(model, b);
   const z = (model.storeys[b.storeyId]?.elevation ?? 0) + cutPlane;
   const parts = beamPlanParts(s, z);
   // Pohled shora: vodorovný prvek pero pohledu, šikmý tenké pero (praxe výkresů krovu, beam/csn.ts).
   const seenPen = isLevelMember(s.frame.a) ? g.projectionPen : g.layerPen;
-  const seen = (dashed: boolean): Stroke =>
-    dashed ? aboveStroke({ color: g.lineColor }) : { pen: seenPen, color: g.lineColor, lineType: g.lineType };
+  const below: Stroke = { pen: seenPen, color: g.lineColor, lineType: g.lineType };
+  const above = gx.item('beam.above');
   const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
   const out: Primitive[] = [];
   // Obrys, který leží přesně na průřezu (svislý sloupek), se nekreslí – jen průřez.
   const show = (poly: readonly Vec2[]) => poly.length >= 3 && !sameArea(poly, parts.cut);
-  if (show(parts.above)) out.push(line(b, parts.above, true, seen(true), 'trám nad řezem'));
-  if (show(parts.below)) out.push(line(b, parts.below, true, seen(false), 'trám pod řezem'));
+  if (above && show(parts.above)) out.push(line(b, parts.above, true, above.stroke, 'trám nad řezem'));
+  if (show(parts.below)) out.push(line(b, parts.below, true, below, 'trám pod řezem'));
   const type = beamSection(model, b).type;
   if (parts.cut.length >= 3 && isSteelProfile(type?.profile)) {
     out.push(...steelPlanCut(model, b, z, g, detail, look, cutStroke));
@@ -92,13 +92,13 @@ export function drawBeam(
     if (lk.hatch) out.push(...materialHatch(materialId, parts.cut, g, look, b.id));
     if (lk.cross)
       for (const [p, q] of sectionCross(parts.cut))
-        out.push(line(b, [p, q], false, { ...seen(false), pen: g.projectionPen }, 'kříž průřezu'));
+        out.push(line(b, [p, q], false, { ...below, pen: g.projectionPen }, 'kříž průřezu'));
     out.push(line(b, parts.cut, true, cutStroke, 'trám v řezu'));
   }
-  if (detail === 'fine') {
-    const axis: Stroke = { pen: g.layerPen, color: g.lineColor, lineType: LINE_USE.axis };
+  const axis = gx.item('beam.axis');
+  if (axis) {
     const [p, q] = [s.axis.a, s.axis.b];
-    if (Math.hypot(q.x - p.x, q.y - p.y) > 1) out.push(line(b, [p, q], false, axis, 'osa trámu'));
+    if (Math.hypot(q.x - p.x, q.y - p.y) > 1) out.push(line(b, [p, q], false, axis.stroke, 'osa trámu'));
   }
   return out;
 }
@@ -135,9 +135,9 @@ export function drawBeams(model: Model, view: View, look: DrawLookup, log?: Skip
     .filter((b) => b.storeyId === view.storeyId && b.variant.kind === 'main')
     .flatMap(
       each(log, 'beam', (b) => {
-        const g = resolveGraphics(model.display, view, elementFacts(model, b)).effect;
+        const g = resolveGraphics(model.display, view, elementFacts(model, b));
         const drawn = drawBeam(model, b, view.cutPlane, g, detail, look);
-        if (g.visible) places.push(planTagPlace(b, g));
+        if (g.effect.visible) places.push(planTagPlace(b, g.effect));
         return drawn;
       }),
     );

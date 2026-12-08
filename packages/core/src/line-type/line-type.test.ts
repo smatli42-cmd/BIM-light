@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fitPattern, lineDashMm, patternLength } from './fit.ts';
 import { LINE_ELEMENT_MM, LINE_TYPE_LIBRARY, LINE_TYPES, lineTypeDef } from './library.ts';
-import { LINE_USE } from './uses.ts';
+import { defaultLineMeanings } from '../style/items/meanings.ts';
 
 const sum = (a: readonly number[]) => a.reduce((x, y) => x + y, 0);
 
@@ -73,9 +73,11 @@ describe('typy čar (katalog-typu-car)', () => {
   });
 
   it('ČSN 01 3420 / použití: nad řezem dvojčerchovaně (opraveno 2026-12-06), osa a stopa řezu čerchovaně, skryté čárkovaně (U1)', () => {
-    expect(LINE_USE.above).toBe('dash-double-dot');
-    expect(LINE_USE.hidden).toBe('dashed');
-    expect(LINE_USE.axis).toBe('dash-dot');
-    expect(LINE_USE.sectionPlane).toBe('dash-dot');
+    // Od NZ1 jsou použití typů čar data projektu (významy čar, style/items/meanings.ts) – tovární hodnoty.
+    const use = defaultLineMeanings();
+    expect(use.above.lineType).toBe('dash-double-dot');
+    expect(use.hidden.lineType).toBe('dashed');
+    expect(use.axis.lineType).toBe('dash-dot');
+    expect(use.sectionPlane.lineType).toBe('dash-dot');
   });
 });

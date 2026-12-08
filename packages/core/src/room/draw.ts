@@ -2,12 +2,12 @@
 // Razítko = řádky textu podle údajů razítka stylu pohledu (`stamp.ts`), velikost písma pevná na papíře
 // (základ 29), barva, pero a výplň vždy z funkce grafiky (základy 11, 30): výplň dá barva kategorie
 // (patro 1), styl, pravidlo nebo přepis místnosti. Neuzavřená místnost ukáže varování místo ploch.
-import { LINE_USE } from '../line-type/uses.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { variantKey } from '../style/conditions.ts';
-import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
+import type { PaperSizes } from '../style/types.ts';
 import type { RoomGeometry } from './geometry.ts';
 import type { Model } from '../model/types.ts';
 import { stampValue, type RoomStampField } from './stamp.ts';
@@ -84,22 +84,24 @@ export function stampLayout(lines: readonly StampLine[], scale: number, paper: P
 
 /**
  * Podkroví (ČSN 73 4301, česká výkresová zvyklost): čárkovaná čára hranice světlé výšky 1,30 m s popisem
- * „h = 1,30“ u nejdelšího úseku; pero a barva z funkce grafiky místnosti.
+ * „h = 1,30“ u nejdelšího úseku; pero, typ čáry a barva z funkce grafiky (položka room.heightLine).
  */
 function atticLines(
   r: Room,
   g: RoomGeometry,
-  eff: ResolvedEffect,
+  gx: ElementGraphics,
   paper: PaperSizes,
   scale: number,
 ): Primitive[] {
+  const eff = gx.effect;
   const segs = g.attic?.limitLines ?? [];
-  if (!segs.length || !g.attic) return [];
+  const item = gx.item('room.heightLine');
+  if (!segs.length || !g.attic || !item) return [];
   const out: Primitive[] = segs.map(([a, b]) => ({
     kind: 'line',
     points: [a, b],
     closed: false,
-    stroke: { pen: eff.layerPen, color: eff.lineColor, lineType: LINE_USE.boundary },
+    stroke: item.stroke,
     source: { elementId: r.id, role: 'čára 1,30 m' },
   }));
   const [a, b] = [...segs].sort(
@@ -132,9 +134,10 @@ export function drawRoom(
   g: RoomGeometry,
   scale: number,
   fields: readonly RoomStampField[],
-  eff: ResolvedEffect,
+  gx: ElementGraphics,
   leader = true,
 ): Primitive[] {
+  const eff = gx.effect;
   const paper = model.display.paperSizes;
   if (!eff.visible) return [];
   const source = (role: string) => ({ elementId: r.id, role });
@@ -149,7 +152,7 @@ export function drawRoom(
       source: source('výplň místnosti'),
     });
   }
-  out.push(...atticLines(r, g, eff, paper, scale));
+  out.push(...atticLines(r, g, gx, paper, scale));
   const lines = stampLines(model, r, g, fields);
   const lay = stampLayout(lines, scale, paper);
   const c = stampCenter(r);

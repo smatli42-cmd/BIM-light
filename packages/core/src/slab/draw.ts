@@ -1,11 +1,10 @@
 // Kresba desky v půdorysu (D1). Deska pod rovinou řezu = obrys v pohledu (plná čára, pero pohledu),
 // nad rovinou řezu = dvojčerchovaně (jako otvor nad řezem, české zvyklosti), protnutá rovinou řezu = obrys
 // perem řezu. Volitelná plná výplň z grafiky (`fillColor`). Pero, barva a typ čáry vždy z funkce
-// grafiky (základ 11); stejné ve všech třech podrobnostech (základ 5) – vrstvy přijdou s řezem.
-import { aboveStroke } from '../line-type/uses.ts';
+// grafiky (základ 11): položky slab.below, slab.cut a slab.above; vrstvy přijdou s řezem.
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
-import type { ResolvedEffect } from '../style/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
 import { slabLevels } from './geometry.ts';
 import type { Slab } from './types.ts';
 
@@ -26,7 +25,8 @@ const ROLE: Record<SlabCut, string> = {
   above: 'deska nad řezem',
 };
 
-export function drawSlab(model: Model, s: Slab, cutPlane: number, g: ResolvedEffect): Primitive[] {
+export function drawSlab(model: Model, s: Slab, cutPlane: number, gx: ElementGraphics): Primitive[] {
+  const g = gx.effect;
   if (!g.visible) return [];
   const rel = slabCutRelation(model, s, cutPlane);
   const out: Primitive[] = [];
@@ -40,15 +40,14 @@ export function drawSlab(model: Model, s: Slab, cutPlane: number, g: ResolvedEff
     });
   }
   // Ostrovy (sloup v místnosti) jsou konstrukce – kreslí se přes výplň; tady jen jejich obrys.
+  const item = gx.item(`slab.${rel}`);
+  if (!item) return out;
   for (const loop of [s.outline, ...(s.holes ?? [])])
     out.push({
       kind: 'line',
       points: loop,
       closed: true,
-      stroke:
-        rel === 'above'
-          ? aboveStroke({ color: g.lineColor })
-          : { pen: rel === 'cut' ? g.cutPen : g.projectionPen, color: g.lineColor, lineType: g.lineType },
+      stroke: item.stroke,
       source: { elementId: s.id, role: ROLE[rel] },
     });
   return out;

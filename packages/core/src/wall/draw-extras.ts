@@ -1,11 +1,10 @@
 // Doplňky kresby stěn v půdorysu (plán stěn Z6): stěna mimo rovinu řezu, značka referenční čáry,
 // konstrukční zobrazení (které vrstvy se kreslí) a poznání čelní hrany volného konce.
-// Pero, barva a zapnutí vždy z funkce grafiky (základ 11); typ čáry „mimo řez“ je pravidlo kresby.
-import { LINE_USE, aboveStroke } from '../line-type/uses.ts';
-import type { Primitive, Stroke } from '../drawing/primitives.ts';
+// Pero, barva, typ čáry a zapnutí vždy z funkce grafiky (základ 11): položky wall.above, wall.below, wall.refLine.
+import type { Primitive } from '../drawing/primitives.ts';
 import { cross, dist, dot, endPoint, sub, tessellate, type Vec2 } from '../geometry/index.ts';
 import type { PathEnd } from '../geometry/index.ts';
-import type { ResolvedEffect } from '../style/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
 import type { WallCut } from './cut.ts';
 import type { WallGeometry } from './geometry.ts';
 
@@ -26,34 +25,33 @@ export function filterLayers(geom: WallGeometry, structure: Structure): WallGeom
   return { ...geom, layers: keep, outlines, outline: outlines[0] ?? [] };
 }
 
-/** Stěna celá pod rovinou řezu (plná čára, pohled) nebo nad ní (čárkovaně): jen obrys, bez výplně. */
+/** Stěna celá pod rovinou řezu (viditelná hrana) nebo nad ní (čára nad řezem): jen obrys, bez výplně. */
 export function drawProjected(
   geom: WallGeometry,
-  g: ResolvedEffect,
+  g: ElementGraphics,
   cut: Exclude<WallCut, 'cut'>,
 ): Primitive[] {
-  const stroke: Stroke =
-    cut === 'above'
-      ? aboveStroke({ color: g.lineColor })
-      : { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
+  const item = g.item(cut === 'above' ? 'wall.above' : 'wall.below');
+  if (!item) return [];
   return geom.outlines.map((points) => ({
     kind: 'line',
     points,
     closed: true,
-    stroke,
+    stroke: item.stroke,
     source: { elementId: geom.wallId, role: cut === 'above' ? 'stěna nad řezem' : 'stěna pod řezem' },
   }));
 }
 
 /** Značka referenční čáry: tenká čerchovaná čára po referenční čáře (zapíná ji grafika `refLine`). */
-export function drawRefLine(geom: WallGeometry, g: ResolvedEffect): Primitive[] {
-  if (!g.refLine) return [];
+export function drawRefLine(geom: WallGeometry, g: ElementGraphics): Primitive[] {
+  const item = g.effect.refLine ? g.item('wall.refLine') : null;
+  if (!item) return [];
   return [
     {
       kind: 'line',
       points: tessellate(geom.path),
       closed: false,
-      stroke: { pen: g.layerPen, color: g.lineColor, lineType: LINE_USE.axis },
+      stroke: item.stroke,
       source: { elementId: geom.wallId, role: 'referenční čára' },
     },
   ];

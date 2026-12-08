@@ -4,7 +4,7 @@ import type { Model } from '../model/types.ts';
 import { railingFacts } from '../railing/draw-view.ts';
 import { allRailings } from '../railing/geometry.ts';
 import { railingCut, railingProjection } from '../railing/section.ts';
-import { resolveGraphics } from '../style/graphics.ts';
+import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { stairFacts } from '../stair/draw-view.ts';
 import { allStairs } from '../stair/geometry.ts';
@@ -17,15 +17,16 @@ import type { Projected } from './projection.ts';
 import type { Section } from './types.ts';
 
 type Cut = { elementId: string; g: ResolvedEffect; pieces: CutPiece[] };
-type Proj = Projected & { g: ResolvedEffect };
+type Proj = Projected & { g: ElementGraphics };
 
 function railings(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: Proj[]) {
   if (!categoryState(model.display, s, 'railing').visible) return;
   for (const r of allRailings(model)) {
     if (r.variant.kind !== 'main' || !viewShows(model, s, r.id)) continue;
-    const g = resolveGraphics(model.display, s, railingFacts(model, r)).effect;
-    if (!g.visible) continue;
-    if (s.kind === 'section') cut.push({ elementId: r.id, g, pieces: railingCut(model, r, f, s.range) });
+    const g = resolveGraphics(model.display, s, railingFacts(model, r));
+    if (!g.effect.visible) continue;
+    if (s.kind === 'section')
+      cut.push({ elementId: r.id, g: g.effect, pieces: railingCut(model, r, f, s.range) });
     for (const p of railingProjection(model, r, f, s.range)) proj.push({ ...p, g });
   }
 }
@@ -37,10 +38,12 @@ export function sectionStairs(model: Model, s: Section, f: SectionFrame) {
   if (!categoryState(model.display, s, 'stair').visible) return { cut, proj };
   for (const st of allStairs(model)) {
     if (st.variant.kind !== 'main' || !viewShows(model, s, st.id)) continue;
-    const g = resolveGraphics(model.display, s, stairFacts(model, st)).effect;
-    if (!g.visible) continue;
-    if (s.kind === 'section')
-      cut.push({ elementId: st.id, g, pieces: stairCut(model, st, f, s.range, detailOf(model.display, s)) });
+    const g = resolveGraphics(model.display, s, stairFacts(model, st));
+    if (!g.effect.visible) continue;
+    if (s.kind === 'section') {
+      const pieces = stairCut(model, st, f, s.range, detailOf(model.display, s));
+      cut.push({ elementId: st.id, g: g.effect, pieces });
+    }
     for (const p of stairProjection(model, st, f, s.range)) proj.push({ ...p, g });
   }
   return { cut, proj };

@@ -1,12 +1,12 @@
 // Kresba otvoru v desce v půdorysu (D3; rozhodnutí prvky stavby 15, české zvyklosti): obrys otvoru
-// a úhlopříčky (křížem, u nekonvexního obrysu jen uvnitř – cross.ts); otvor jen v deskách nad rovinou řezu dvojčerchovaně. Pero, barva a typ čáry z funkce
-// grafiky kategorie „opening“ (základ 11); stejné ve všech podrobnostech (základ 5).
-import { aboveStroke } from '../line-type/uses.ts';
-import type { Primitive, Stroke } from '../drawing/primitives.ts';
+// a úhlopříčky (křížem, u nekonvexního obrysu jen uvnitř – cross.ts); otvor jen v deskách nad rovinou řezu
+// čarou nad řezem. Pero, barva a typ čáry z funkce grafiky kategorie „opening“ (základ 11): položky
+// slabOpening.outline a slabOpening.above.
+import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { slabCutRelation } from '../slab/draw.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
-import type { ResolvedEffect } from '../style/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
 import { slabOpeningCross } from './cross.ts';
 import type { SlabOpening } from './types.ts';
 
@@ -33,13 +33,13 @@ export function drawSlabOpening(
   model: Model,
   o: SlabOpening,
   cutPlane: number,
-  g: ResolvedEffect,
+  g: ElementGraphics,
 ): Primitive[] {
-  if (!g.visible) return [];
+  if (!g.effect.visible) return [];
   const above = slabOpeningAbove(model, o, cutPlane);
-  const stroke: Stroke = above
-    ? aboveStroke({ color: g.lineColor })
-    : { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
+  const item = g.item(above ? 'slabOpening.above' : 'slabOpening.outline');
+  if (!item) return [];
+  const { stroke } = item;
   const source = { elementId: o.id, role: above ? 'otvor v desce nad řezem' : 'otvor v desce' };
   return [
     { kind: 'line', points: o.outline, closed: true, stroke, source },

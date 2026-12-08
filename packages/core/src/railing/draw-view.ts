@@ -56,7 +56,7 @@ export function drawRailings(model: Model, view: View, log?: SkipLog): Primitive
         if (cutZ === undefined) return [];
         const g = railingGeometry(model, r);
         if (typeof g === 'string') return [];
-        const eff = resolveGraphics(model.display, view, railingFacts(model, r)).effect;
+        const eff = resolveGraphics(model.display, view, railingFacts(model, r));
         return drawRailingPlan(r, g, { cutZ, detail }, eff);
       }),
     );

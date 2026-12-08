@@ -32,7 +32,6 @@ import { beamCutCrosses } from '../beam/section.ts';
 import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
-import { LINE_USE } from '../line-type/uses.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
@@ -97,7 +96,7 @@ function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]
   return [...items]
     .sort((a, b) => b.depth - a.depth)
     .flatMap((p) => {
-      const color = p.g.surfaceColor;
+      const color = p.g.effect.surfaceColor;
       if (!color) return [];
       const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap((q) => ringsOf(q.shapes));
       return difference(p.shapes, [...cutRings, ...nearer])
@@ -106,7 +105,7 @@ function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]
           kind: 'fill',
           polygon,
           color,
-          transparency: p.g.surfaceTransparency ?? 0,
+          transparency: p.g.effect.surfaceTransparency ?? 0,
           source: { elementId: p.elementId, role: 'pohledová plocha' },
         }));
     });
@@ -133,9 +132,11 @@ function drawProjection(
   ];
   const out: Primitive[] = [];
   for (const p of items) {
-    const stroke: Stroke = { pen: p.g.projectionPen, color: p.g.lineColor, lineType: p.g.lineType };
+    const g = p.g.effect;
+    const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
     // Zakryté hrany jen u těles celých za rovinou (průřezu se netýkají – vnitřní hrany řezaného ramene ne).
-    const hidden = hiddenOf.has(p.elementId) && p.depth > 1 ? { ...stroke, lineType: LINE_USE.hidden } : null;
+    const hidden =
+      hiddenOf.has(p.elementId) && p.depth > 1 ? (p.g.item('section.hiddenEdge')?.stroke ?? null) : null;
     const line = (pts: [Vec2, Vec2], st: Stroke, role: string): Primitive => ({
       kind: 'line',
       points: pts,
@@ -183,7 +184,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
   // bez hran výřezů – pohledová hrana trámu za rovinou by jinak zdvojila obrys řezu).
   const joined = joinBeamCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
-  const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension')).effect;
+  const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
   const font = styleDrawingFont(model.display.styles[s.styleId]);
   return {
     scale: s.scale,

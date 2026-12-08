@@ -1,3 +1,4 @@
+import { plainGraphics } from '../style/items/plain.ts';
 import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample, findSample } from '../samples/index.ts';
@@ -54,7 +55,7 @@ describe(`${P}`, () => {
     const roof = Object.values(m.elements).find((e) => e.category === 'roof' && !e.generator);
     if (roof?.category !== 'roof') throw new Error('střecha');
     const g = { visible: true, projectionPen: 1, cutPen: 3, lineColor: '#000', lineType: 'solid' } as never;
-    const prims = drawRoof(m, roof, 1000, g);
+    const prims = drawRoof(m, roof, 1000, plainGraphics(g));
     expect(prims.filter((p) => p.source?.role === 'otvor ve střeše').length).toBeGreaterThanOrEqual(8);
   });
 });

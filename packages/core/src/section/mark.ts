@@ -3,11 +3,10 @@
 // podle skupiny anotací řezu (základ 28), pera a barva z funkce grafiky (kategorie značek, základ 11),
 // velikosti na papíře (základ 29) odvozené od výšky popisu. Kreslí se v půdorysech podlaží, která řez
 // protíná (podle rozsahu výšky; bez rozsahu ve všech). Pohledy (fasády) značku v půdorysu nemají.
-import { LINE_USE } from '../line-type/uses.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, dist, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { resolveGraphics } from '../style/graphics.ts';
+import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { layerState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
@@ -44,18 +43,21 @@ function arrow(at: Vec2, look: Vec2, h: number, g: ResolvedEffect, stroke: Strok
 /** Značka jednoho řezu v měřítku pohledu. */
 export function drawSectionMark(
   s: Section,
-  g: ResolvedEffect,
+  gx: ElementGraphics,
   scale: number,
   labelText: number,
 ): Primitive[] {
+  const g = gx.effect;
   if (!g.visible) return [];
   const h = labelText * scale;
   const f = sectionFrame(s);
   const pts = s.points;
   const thick: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: 'solid' };
-  const thin: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: LINE_USE.sectionPlane };
+  const trace = gx.item('section.markLine');
   const src = { elementId: s.id, role: 'značka řezu' };
-  const out: Primitive[] = [{ kind: 'line', points: pts, closed: false, stroke: thin, source: src }];
+  const out: Primitive[] = trace
+    ? [{ kind: 'line', points: pts, closed: false, stroke: trace.stroke, source: src }]
+    : [];
   // Tlusté úsečky na koncích a u každého zalomení (do obou směrů), česky „zalomení vyznačit tlustě“.
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i] as Vec2;
@@ -73,7 +75,7 @@ export function drawSectionMark(
   }
   const ends = [pts[0] as Vec2, pts[pts.length - 1] as Vec2];
   for (const p of ends) {
-    out.push(...arrow(p, f.look, h, g, { ...thin, lineType: 'solid' }));
+    out.push(...arrow(p, f.look, h, g, { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' }));
     const at = add(p, mul(f.look, (MARK_SIZES.arrow + MARK_SIZES.letter * 0.7) * h));
     out.push({
       kind: 'text',
@@ -95,7 +97,7 @@ export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primi
     each(log, 'section', (s) => {
       if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
       if (!layerState(model.display, view, s.annotationLayerId).visible) return [];
-      const g = resolveGraphics(model.display, view, annotationFacts(s.id, 'symbol')).effect;
+      const g = resolveGraphics(model.display, view, annotationFacts(s.id, 'symbol'));
       return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText);
     }),
   );

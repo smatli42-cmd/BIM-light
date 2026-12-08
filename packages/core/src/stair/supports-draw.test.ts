@@ -5,7 +5,6 @@ import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { sequentialIds } from '../ids/index.ts';
-import { LINE_USE } from '../line-type/uses.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
@@ -35,7 +34,7 @@ describe(`${K}: sloupek a patky v půdorysu (S5a)`, () => {
     for (const role of ['patka sloupku', 'patka pod nástupem']) {
       const lines = byRole(ps, role);
       expect(lines).toHaveLength(2);
-      for (const l of lines) expect(l.kind === 'line' && l.stroke.lineType).toBe(LINE_USE.hidden);
+      for (const l of lines) expect(l.kind === 'line' && l.stroke.lineType).toBe('dashed');
     }
     expect(byRole(ps, 'ocel v řezu')).toHaveLength(0);
   });

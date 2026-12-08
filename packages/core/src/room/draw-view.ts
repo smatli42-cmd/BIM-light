@@ -21,7 +21,7 @@ export function drawRooms(model: Model, view: View, log?: SkipLog): Primitive[] 
     .flatMap(
       each(log, 'room', (r) => {
         const g = geo.get(r.id);
-        const eff = resolveGraphics(model.display, view, roomFacts(model, r)).effect;
+        const eff = resolveGraphics(model.display, view, roomFacts(model, r));
         return g ? drawRoom(model, r, g, view.scale, fields, eff, leader) : [];
       }),
     );

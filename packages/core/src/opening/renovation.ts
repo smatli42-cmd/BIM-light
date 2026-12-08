@@ -49,14 +49,14 @@ function patch(model: Model, view: View, o: Opening, host: Wall, hostG: Resolved
 export function drawRenovationPatches(
   model: Model,
   view: View,
-  shown: readonly { readonly wall: Wall; readonly g: ResolvedEffect }[],
+  shown: readonly { readonly wall: Wall; readonly g: { readonly effect: ResolvedEffect } }[],
   log?: SkipLog,
 ): Primitive[] {
   const hosts = new Map(shown.map((s) => [s.wall.id, s]));
   return Object.values(model.openings).flatMap(
     each(log, 'opening', (o) => {
       const h = hosts.get(o.hostId);
-      return h ? patch(model, view, o, h.wall, h.g) : [];
+      return h ? patch(model, view, o, h.wall, h.g.effect) : [];
     }),
   );
 }

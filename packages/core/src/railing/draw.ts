@@ -1,12 +1,12 @@
 // Kresba zábradlí v půdorysu (katalog-schodiste 34, ČSN 01 3420): madlo jednou čarou v ose (hrubá, střední),
 // dvěma tenkými čarami po líci madla v jemné podrobnosti a sloupky obrysem. Část, jejíž spodek je nad rovinou
-// řezu (zábradlí na rameni nad zlomem), dvojčerchovaně jako schodiště (aboveStroke); v podlaží nad celé plně.
+// řezu (zábradlí na rameni nad zlomem), čarou nad řezem jako schodiště (položka railing.above); v podlaží nad celé plně.
 // Pero, barva a typ čáry z funkce grafiky (základ 11).
 import type { Vec3 } from '../covering/frame.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, dist, leftNormal, mul, type Vec2 } from '../geometry/index.ts';
-import { aboveStroke } from '../line-type/uses.ts';
-import type { Detail, ResolvedEffect } from '../style/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
+import type { Detail } from '../style/types.ts';
 import type { RailingGeometry } from './geometry.ts';
 import { offsetPolyline } from './offset.ts';
 import type { Railing } from './types.ts';
@@ -75,17 +75,19 @@ export function drawRailingPlan(
   r: Railing,
   g: RailingGeometry,
   ctx: RailingPlanContext,
-  eff: ResolvedEffect,
+  gx: ElementGraphics,
 ): Primitive[] {
+  const eff = gx.effect;
   if (!eff.visible) return [];
   const solid: Stroke = { pen: eff.projectionPen, color: eff.lineColor, lineType: eff.lineType };
-  const dashed: Stroke = aboveStroke({ color: eff.lineColor });
+  const above = gx.item('railing.above');
   const src = (role: string) => ({ elementId: r.id, role });
   const out: Primitive[] = [];
   const fine = ctx.detail === 'fine';
   const w = g.type.topRail.width;
   for (const run of railRuns(g, ctx.cutZ)) {
-    const stroke = run.part === 'below' ? solid : dashed;
+    const stroke = run.part === 'below' ? solid : above?.stroke;
+    if (!stroke) continue;
     const lines = fine
       ? [offsetPolyline(run.points, w / 2), offsetPolyline(run.points, -w / 2)]
       : [run.points];

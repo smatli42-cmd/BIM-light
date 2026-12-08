@@ -16,12 +16,7 @@ export function drawSlabs(model: Model, view: View, log?: SkipLog): Primitive[] 
     .filter((s) => s.storeyId === view.storeyId && s.variant.kind === 'main')
     .flatMap(
       each(log, 'slab', (s) =>
-        drawSlab(
-          model,
-          s,
-          view.cutPlane,
-          resolveGraphics(model.display, view, elementFacts(model, s)).effect,
-        ),
+        drawSlab(model, s, view.cutPlane, resolveGraphics(model.display, view, elementFacts(model, s))),
       ),
     );
 }
