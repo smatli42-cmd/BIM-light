@@ -1,5 +1,6 @@
 // 3D těleso schodiště (katalog-schodiste S1, S5a): stupně, podesty, sloupky a patky z jádra
-// (stair/solids-all.ts) v barvě materiálu dílu; hrany = obvody stěn těles. Zobrazí se jen schodiště hlavní
+// (stair/solids-all.ts) v barvě materiálu dílu; hrany = obrys sjednocení kusů jednoho materiálu
+// (stair/solid-edges.ts – spáry mezi stupni a deskou podesty se nekreslí, hlášení 2026-12-09). Zobrazí se jen schodiště hlavní
 // varianty ve viditelné vrstvě (kategorie stair).
 import {
   categoryState,
@@ -8,6 +9,7 @@ import {
   viewShows,
   stairGeometry,
   stairAllSolidsOf,
+  solidEdges,
   stairTriangles,
   type GraphicView,
   type Model,
@@ -25,7 +27,8 @@ export function stairSolids3d(model: Model, s: Stair): Solid[] {
   if (typeof g === 'string') return [];
   // Jedno těleso na materiál (ŽB deska, ocel schodnic, dřevo nášlapů – konstrukce podle typu).
   const byMat = new Map<string, StairSolid[]>();
-  for (const x of stairAllSolidsOf(model, s, g)) {
+  const all = stairAllSolidsOf(model, s, g);
+  for (const x of all) {
     const k = x.materialId ?? g.type.materialId ?? '';
     byMat.set(k, [...(byMat.get(k) ?? []), x]);
   }
@@ -38,8 +41,9 @@ export function stairSolids3d(model: Model, s: Stair): Solid[] {
       opacity: materialOpacity(mat),
       slabs: [],
       mesh: list.flatMap((x) => stairTriangles(x).flatMap(flat)),
-      edges: list.flatMap((x) =>
-        x.faces.flatMap((f) => f.flatMap((p, i) => flat([p, f[(i + 1) % f.length] as Vec3]))),
+      edges: solidEdges(
+        list,
+        all.filter((x) => !list.includes(x)),
       ),
     };
   });

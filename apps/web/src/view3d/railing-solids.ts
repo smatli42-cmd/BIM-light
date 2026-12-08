@@ -1,5 +1,5 @@
 // 3D tělesa zábradlí (katalog-schodiste S3): madlo, sloupky a výplň z jádra (railing/solids.ts), jedno těleso
-// na materiál (ocel, sklo – průhledné podle materiálu). Zobrazí se jen zábradlí hlavní varianty ve viditelné
+// na materiál (ocel, sklo – průhledné podle materiálu); hrany = obrys sjednocení kusů (stair/solid-edges.ts). Zobrazí se jen zábradlí hlavní varianty ve viditelné
 // vrstvě (kategorie railing), po filtru fáze, pravidlech grafiky a skrytí v pohledu.
 import {
   categoryState,
@@ -7,6 +7,7 @@ import {
   railingGeometry,
   railingSolids,
   resolveGraphics,
+  solidEdges,
   stairTriangles,
   viewShows,
   type GraphicView,
@@ -24,8 +25,8 @@ export function railingSolids3d(model: Model, r: Railing): Solid[] {
   const g = railingGeometry(model, r);
   if (typeof g === 'string') return [];
   const byMat = new Map<string, RailingSolid[]>();
-  for (const x of railingSolids(g.parts))
-    byMat.set(x.materialId ?? '', [...(byMat.get(x.materialId ?? '') ?? []), x]);
+  const all = railingSolids(g.parts);
+  for (const x of all) byMat.set(x.materialId ?? '', [...(byMat.get(x.materialId ?? '') ?? []), x]);
   return [...byMat].map(([materialId, list]) => {
     const mat = materialId ? model.materials[materialId] : undefined;
     return {
@@ -35,8 +36,9 @@ export function railingSolids3d(model: Model, r: Railing): Solid[] {
       opacity: materialOpacity(mat),
       slabs: [],
       mesh: list.flatMap((x) => stairTriangles(x).flatMap(flat)),
-      edges: list.flatMap((x) =>
-        x.faces.flatMap((f) => f.flatMap((p, i) => flat([p, f[(i + 1) % f.length] as Vec3]))),
+      edges: solidEdges(
+        list,
+        all.filter((x) => !list.includes(x)),
       ),
     };
   });
