@@ -125,6 +125,8 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Otevřené
 
+- **Most naživo** (návrh `docs/navrh-most-nazivo.md`, k potvrzení 2026-12-08): AI pracuje v otevřené stránce
+  BIM-light a ověří výsledek snímkem plátna a stavem programu; etapy M1–M3.
 - Běh zkušebních zadání se skutečnou AI (Claude Code) – výsledek do tabulky výše; opakovaná chyba = změna pokynů
   (`packages/mcp/src/instructions.ts`) nebo popisu nástroje.
 - Kontrola nevidí schodiště za lícem stěny – oprava „prodloužit rameno“ může vést do zdi (fronta K0-1, K3).
