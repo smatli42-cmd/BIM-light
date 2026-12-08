@@ -1,4 +1,4 @@
-# Návrh: šablony projektu, styly jako úplné sady a uložené pohledy (2026-12-08, k odsouhlasení)
+# Návrh: šablony projektu, styly jako úplné sady a uložené pohledy (2026-12-08, schváleno uživatelem)
 
 Zadání uživatele (2026-12-08):
 
@@ -9,7 +9,8 @@ Zadání uživatele (2026-12-08):
    využije, protože můžu mít na pohledy úplně specifické požadavky, co a jak má být vidět, a to musí jít nastavit.“
 3. „Udělej návrh šablon a toto do toho zakomponuj.“
 
-**Tento dokument je návrh. Kód se nemění, dokud ho uživatel neschválí. Rozhodnutí v `docs/` neměním.**
+**Schváleno uživatelem 2026-12-08** odpovědí na otázku části 10 („Ano, s označením“ = první možnost:
+úpravy v uloženém pohledu se ukládají rovnou do pohledu s označením „upraveno oproti stylu“, zámek je volba).
 Navazuje na `navrh-nastaveni-zobrazeni.md` (dál jen „návrh NZ“; položky kresby, významy čar, okno Nastavení
 zobrazení, etapy NZ1–NZ8) a na `koncepce-rozhrani.md` část 4 (sady, pohledy, výkresy). Co se v nich mění,
 shrnuje část 8.
@@ -431,6 +432,8 @@ Celkem asi 6 dílů. Fable 5.2 jen pro SP4; ostatní Opus 5.5.
 18. **Uložení do šablony a převzetí ze šablony je jeden mechanismus** dvěma směry.
 
 ### Jedna otázka pro uživatele
+
+**Odpověď uživatele 2026-12-08: první možnost** – úpravy rovnou v pohledu s označením „upraveno oproti stylu“.
 
 **Mají se úpravy v uloženém pohledu (třeba skrytá vrstva nábytku) ukládat do pohledu rovnou, s tečkou
 „upraveno oproti stylu“ – nebo má být uložený pohled vždy zamčený na svůj styl a každá výjimka se musí udělat
