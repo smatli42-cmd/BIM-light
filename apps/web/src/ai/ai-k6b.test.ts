@@ -123,6 +123,34 @@ describe(`${P}: odolnost (kontrola K6a)`, () => {
     expect(text(s)).toMatch(/během návrhu změnil/);
   });
 
+  it(`${P}: výjimka příkazu při Potvrdit – hláška v okně, projekt beze změny (kontrola K6b)`, async () => {
+    const s = hall();
+    await askAi(s, 'schodiště', { send: fakeSend([create(s), { text: 'Hotovo.' }]) });
+    const base = s.model;
+    s.editor.execute = () => {
+      throw new Error('vnitřní chyba');
+    };
+    confirmAi(s);
+    expect(s.model).toBe(base);
+    expect(text(s)).toMatch(/chyba programu \(vnitřní chyba\)/);
+    expect(aiState(s).status).toBe('preview');
+  });
+
+  it(`${P}: po chybě API v dalším kole (výsledky nástrojů) jde nová zpráva hned za ně`, async () => {
+    const s = hall();
+    let n = 0;
+    const base = fakeSend([create(s)]);
+    const flaky: AiSend = async (req, signal) => {
+      if (++n === 2) throw new Anthropic.APIConnectionError({ message: 'fetch failed' });
+      return base(req, signal);
+    };
+    await askAi(s, 'první', { send: flaky });
+    const send = fakeSend([{ text: 'ok' }]);
+    await askAi(s, 'druhá', { send });
+    const roles = send.requests[0]?.messages.map((m) => m.role);
+    expect(roles).toEqual(['user', 'assistant', 'user', 'user']);
+  });
+
   it(`${P}: okno ví, které kolo běží (kolo n / strop)`, async () => {
     const s = hall();
     const seen: number[] = [];

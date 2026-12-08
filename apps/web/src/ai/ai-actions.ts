@@ -108,7 +108,15 @@ export function confirmAi(s: Session) {
   // Projekt se během návrhu změnil (ruční úprava): zapíše se nad současný stav, když to příkazy dovolí, a okno
   // to řekne – výsledek se může od náhledu lišit, Zpět vrátí celou dávku.
   const moved = s.editor.model !== st.base;
-  const r = replayWrites(s.editor, st.ai.writes, `AI: ${st.label}`);
+  let r: ReturnType<typeof replayWrites>;
+  try {
+    r = replayWrites(s.editor, st.ai.writes, `AI: ${st.label}`);
+  } catch (e) {
+    // Neočekávaná chyba příkazu: editor je už vrácený před dávku (replayWrites), okno to řekne.
+    say(st, 'error', `Dávku nejde zapsat – chyba programu (${e instanceof Error ? e.message : String(e)}).`);
+    s.changed();
+    return;
+  }
   if (!r.ok) {
     say(
       st,
