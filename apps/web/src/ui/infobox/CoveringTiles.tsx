@@ -1,6 +1,6 @@
 // Info box místnosti – spárořez (prvky stavby 9): počty dlaždic po typech (celé, řezané, celkem), upozornění
-// na úzké řezy, spáry přes roh (covering.setTileWrap) a posun počátku spárořezu číslem (podlaha a vybraná
-// stěna) nebo tlačítkem Posunout počátek (klik na bod v půdorysu / ve výkresu obkladu). Tažení počátku
+// na úzké řezy, spáry přes roh (covering.setTileWrap) a posun počátku spárořezu číslem (podlaha; vybraná
+// stěna v panelu výběru okna výkresu obkladu – `FaceOrigin`) nebo tlačítkem Posunout počátek (klik na bod v půdorysu / ve výkresu obkladu). Tažení počátku
 // dlažby je v půdorysu (křížek ve vybrané místnosti). Vše příkazem covering.setOrigin; počítá jádro.
 import {
   narrowLimit,
@@ -127,9 +127,6 @@ function faceTiling(
 export function CoveringTiles({ s, r }: { s: Session; r: Room }) {
   const list = roomTiling(s.model, r);
   if (!list.length) return null;
-  const f = s.selection.face;
-  // Se spárami přes roh má stěna klíč hlavní stěny – posun pak táhne celý pás.
-  const face = f && f.roomId === r.id ? faceTiling(list, f) : undefined;
   const floor = list.find((t) => t.originKey === 'floor');
   return (
     <div data-testid="covering-tiles">
@@ -153,7 +150,16 @@ export function CoveringTiles({ s, r }: { s: Session; r: Room }) {
         Navázat spáry přes roh
       </label>
       {floor && <OriginRow s={s} r={r} t={floor} />}
-      {face && <OriginRow s={s} r={r} t={face} />}
     </div>
   );
+}
+
+/**
+ * Počátek spárořezu vybrané stěny / zóny / dílu (panel výběru okna výkresu obkladu, VO2). Se spárami přes
+ * roh má stěna klíč hlavní stěny – posun pak táhne celý pás.
+ */
+export function FaceOrigin({ s, r }: { s: Session; r: Room }) {
+  const f = s.selection.face;
+  const face = f && f.roomId === r.id ? faceTiling(roomTiling(s.model, r), f) : undefined;
+  return face ? <OriginRow s={s} r={r} t={face} /> : null;
 }

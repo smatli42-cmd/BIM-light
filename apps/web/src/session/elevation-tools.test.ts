@@ -1,0 +1,48 @@
+// Nástroje okna výkresu obkladu (návrh ovládání výkresu obkladu, část 3.1 a Rozhodl Code 1, 2): jeden aktivní
+// nástroj, výchozí Výběr, po akci zpět na Výběr, zámek nástroj drží, štětec drží do Esc.
+import { describe, expect, it } from 'vitest';
+import { ELEVATION_TOOL_KEYS } from '../keys/key-table.ts';
+import { actionDone, activeTool, setTool } from './elevation-tools.ts';
+import type { ElevationEdit } from './elevation-edit.ts';
+
+const edit = (): ElevationEdit => ({ scope: 'room', snap: true });
+
+describe('navrh-ovladani-vykresu-obkladu / nástroje okna', () => {
+  it('výchozí nástroj je Výběr; nástroj je vždy právě jeden', () => {
+    const e = edit();
+    expect(activeTool(e)).toBe('select');
+    setTool(e, 'divide');
+    expect(activeTool(e)).toBe('divide');
+    setTool(e, 'origin');
+    expect([activeTool(e), e.draw]).toEqual(['origin', undefined]);
+    setTool(e, 'brush', 'cov-paint-white');
+    expect([activeTool(e), e.pickOrigin, e.brush]).toEqual(['brush', undefined, 'cov-paint-white']);
+    setTool(e, 'rect');
+    expect([activeTool(e), e.brush]).toEqual(['rect', undefined]);
+  });
+
+  it('Rozhodl Code 2: po akci zpět na Výběr; zamčený nástroj (L) zůstane', () => {
+    const e = edit();
+    setTool(e, 'divide');
+    actionDone(e);
+    expect(activeTool(e)).toBe('select');
+    e.lock = true;
+    setTool(e, 'divide');
+    actionDone(e);
+    expect(activeTool(e)).toBe('divide');
+  });
+
+  it('štětec bez typu (null = typ zóny) je pořád štětec; Výběr ho ukončí', () => {
+    const e = edit();
+    setTool(e, 'brush');
+    expect(activeTool(e)).toBe('brush');
+    setTool(e, 'select');
+    expect(e.brush).toBeUndefined();
+  });
+
+  it('klávesy nástrojů jsou jen v jedné tabulce a každý nástroj má klávesu', () => {
+    const keys = Object.values(ELEVATION_TOOL_KEYS).map((k) => k.keys);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(Object.keys(ELEVATION_TOOL_KEYS).sort()).toEqual(['brush', 'divide', 'origin', 'rect', 'select']);
+  });
+});

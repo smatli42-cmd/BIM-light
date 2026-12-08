@@ -82,7 +82,7 @@ export class OriginInput {
       const m = o && this.moveTo(o, alt ? at : { x: roundTo(at.x), y: roundTo(at.y) }, alt);
       if (m) {
         this.s.run('covering.setOrigin', m.params);
-        delete this.s.elevationEdit.pickOrigin;
+        if (!this.s.elevationEdit.lock) delete this.s.elevationEdit.pickOrigin;
         this.shown = this.shownPanel = null;
         this.s.changed();
       }

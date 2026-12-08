@@ -1,6 +1,6 @@
 // Info box místnosti – sekce Povrchy (prvky stavby 9, základ 14; podle principu Arditu): zóny stěn celé
-// místnosti, podlaha, strop, vybraný líc stěny (klik u líce v půdorysu) s vlastními zónami a plochy po
-// typech úprav. Vše příkazy covering.* (i pro AI); plochy počítá jádro (roomSurfaces).
+// místnosti, podlaha, strop, plochy po typech úprav a spárořez podlahy. Úpravy jedné stěny (vlastní zóny,
+// díly, počátky) jsou v okně výkresu obkladu (návrh ovládání výkresu obkladu VO2). Vše příkazy covering.* (i pro AI); plochy počítá jádro (roomSurfaces).
 import {
   NO_ZONES,
   roomFaces,
@@ -15,18 +15,26 @@ import { CoveringDrawing } from './CoveringDrawing.tsx';
 import { CoveringWarnings } from './CoveringWarnings.tsx';
 import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, ZoneEditor } from './CoveringZones.tsx';
 import { Section } from './Section.tsx';
-import { OverridesNote, ZonePick } from './CoveringZonePick.tsx';
-import { RegionPick } from './CoveringRegionPick.tsx';
+import { OverridesNote } from './CoveringZonePick.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { COVERINGS_TAB } from '../type-editor/CoveringTypes.tsx';
 
 const dec = (v: number, d: number) => v.toFixed(d).replace('.', ',');
-const SIDE: Record<string, string> = {
-  ref: 'líc',
-  opp: 'protější líc',
-  start: 'čelo (začátek)',
-  end: 'čelo (konec)',
-};
+
+/**
+ * Vybraný líc stěny (klik u líce v půdorysu): zóny, díly a spárořez stěny se upravují ve výkresu obkladu
+ * (návrh ovládání výkresu obkladu, odpověď uživatele 2026-12-08); tady jen odkaz (Pohled na stěnu níže).
+ */
+function FaceHint({ s, r }: { s: Session; r: Room }) {
+  const f = s.selection.face;
+  if (!f || f.roomId !== r.id)
+    return <p class="muted">Jednu stěnu nastavíte jinak: klikněte uvnitř místnosti kousek od jejího líce.</p>;
+  return (
+    <p class="muted" data-testid="covering-face-hint">
+      Vybraná stěna: zóny, díly a spárořez stěny upravte ve výkresu obkladu (Pohled na stěnu dole).
+    </p>
+  );
+}
 
 /** Součty ploch po typech (m²). */
 function Totals({ m, list }: { m: Model; list: readonly CoveringSurface[] }) {
@@ -43,49 +51,6 @@ function Totals({ m, list }: { m: Model; list: readonly CoveringSurface[] }) {
           <strong>{dec(a / 1e6, 2)} m²</strong>
         </div>
       ))}
-    </div>
-  );
-}
-
-/** Vybraný líc stěny: vlastní zóny (přepis), nebo zóny místnosti. */
-function FacePanel({ s, r }: { s: Session; r: Room }) {
-  const f = s.selection.face;
-  if (!f || f.roomId !== r.id) {
-    return <p class="muted">Jednu stěnu nastavíte jinak: klikněte uvnitř místnosti kousek od jejího líce.</p>;
-  }
-  const len = roomFaces(s.model, r).find((x) => x.wallId === f.wallId && x.side === f.side)?.length ?? 0;
-  const own = r.coverings?.wallOverrides?.[`${f.wallId}:${f.side}`];
-  const params = { roomId: r.id, wallId: f.wallId, side: f.side };
-  return (
-    <div class="ib-face" data-testid="covering-face">
-      <div class="ib-row">
-        <strong>Vybraná stěna</strong>
-        <span class="muted">
-          {SIDE[f.side]}, {dec(len / 1000, 2)} m
-        </span>
-      </div>
-      <label class="check">
-        <input
-          type="checkbox"
-          data-testid="covering-face-own"
-          checked={!!own}
-          onChange={(e) =>
-            s.run('covering.setZones', {
-              ...params,
-              zones: e.currentTarget.checked ? (r.coverings?.wallZones ?? NO_ZONES) : null,
-            })
-          }
-        />
-        Vlastní zóny této stěny
-      </label>
-      {own && (
-        <ZoneEditor
-          s={s}
-          zones={own}
-          testid="covering-face-zones"
-          onSet={(zones) => s.run('covering.setZones', { ...params, zones })}
-        />
-      )}
     </div>
   );
 }
@@ -134,9 +99,7 @@ export function CoveringSection({ s, r }: { s: Session; r: Room }) {
         onSet={(zones) => s.run('covering.setZones', { roomId: r.id, zones })}
       />
       <OverridesNote s={s} r={r} />
-      <FacePanel s={s} r={r} />
-      <ZonePick s={s} r={r} />
-      <RegionPick s={s} r={r} />
+      <FaceHint s={s} r={r} />
       <label>
         Strop
         <TypeSelect

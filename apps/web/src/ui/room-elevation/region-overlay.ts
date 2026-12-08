@@ -1,6 +1,13 @@
 // Pomocná kresba dělení ploch v okně výkresu obkladu (jen obrazovka): vybrané díly obrysem výběru, při
 // kreslení čárkovaný obdélník (Plocha) nebo čára nástroje Dělit přes cílový díl s popiskem přichycení.
-import { elevationParts, toDrawing, type Model, type RoomElevationPanel, type Vec2 } from '@bim-light/core';
+import {
+  elevationDividerById,
+  elevationParts,
+  toDrawing,
+  type Model,
+  type RoomElevationPanel,
+  type Vec2,
+} from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, SELECT } from '../../render/overlay.ts';
 import type { Session } from '../../session/session.ts';
@@ -59,6 +66,43 @@ function drawing(ctx: CanvasRenderingContext2D, v: Viewport, input: RegionInput)
   if (t) label(ctx, scr(at.point.x, at.point.y), t);
 }
 
+/** Dočasná kóta mezi body `a` a `b` (obrazovka) s číslem `mm` uprostřed. */
+function tempDim(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, mm: number) {
+  if (mm < 1) return;
+  ctx.strokeStyle = SELECT;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+  for (const p of [a, b]) ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+  ctx.fillStyle = SELECT;
+  ctx.font = '12px sans-serif';
+  ctx.fillText(String(Math.round(mm)), (a.x + b.x) / 2 + 4, (a.y + b.y) / 2 - 4);
+}
+
+/** Vybraná dělicí čára: silněji a dočasné kóty ke krajům plochy (VO1, jako Revit). */
+function selectedDivider(ctx: CanvasRenderingContext2D, v: Viewport, s: Session, model: Model, id: string) {
+  const f = s.selection.face;
+  const hit = f?.divider && elevationDividerById(model, id, f.wallId, f.side, f.divider);
+  if (!hit) return;
+  const { panel: p, boundary: l } = hit;
+  const scr = (u: number, w: number) => v.toScreen(toDrawing(p, { x: u, y: w }));
+  const vert = l.dir === 'v';
+  const [a, b] = vert ? [scr(l.pos, l.a), scr(l.pos, l.b)] : [scr(l.a, l.pos), scr(l.b, l.pos)];
+  ctx.strokeStyle = SELECT;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+  const mid = (l.a + l.b) / 2;
+  const [lo, hi] = vert ? [p.box.u0, p.box.u1] : [p.box.v0, p.box.v1];
+  const at = (x: number) => (vert ? scr(x, mid) : scr(mid, x));
+  tempDim(ctx, at(lo), at(l.pos), l.pos - lo);
+  tempDim(ctx, at(l.pos), at(hi), hi - l.pos);
+}
+
 /** Překreslí pomocnou kresbu dělení nad výkresem. */
 export function drawRegionOverlay(
   ctx: CanvasRenderingContext2D,
@@ -82,5 +126,6 @@ export function drawRegionOverlay(
       }
     }
   }
+  selectedDivider(ctx, v, s, model, id);
   if (input.drawing || input.active) drawing(ctx, v, input);
 }

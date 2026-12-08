@@ -4,7 +4,10 @@
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { ElevationInput } from './elevation-input.ts';
-import { selectParts, selectedParts, unmergeSelected } from './part-actions.ts';
+import { ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
+import { setTool, type ElevationTool } from '../../session/elevation-tools.ts';
+import { pickTool } from './ElevationTools.tsx';
+import { removeSelectedDivider, selectParts, selectedParts, unmergeSelected } from './part-actions.ts';
 
 /** Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) v aktivním okně výkresu: jedno Zpět vrátí celé tažení počátku. */
 function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
@@ -26,39 +29,39 @@ function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
 const typing = (t: EventTarget | null) =>
   t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
 
-/** Esc: konec štětce, výběru bodu počátku, kreslení, menu a rozpracovaných tažení. */
+/** Esc: konec rozpracované akce a zpět na Výběr (VO1). */
 function escape(s: Session, input: ElevationInput) {
-  const e2 = s.elevationEdit;
-  if (
-    e2.brush === undefined &&
-    !e2.pickOrigin &&
-    !e2.draw &&
-    !e2.menu &&
-    !input.origins.active &&
-    !input.regions.active
-  )
-    return;
-  delete e2.brush;
   input.cancel();
+  setTool(s.elevationEdit, 'select');
   s.changed();
 }
 
+const plain = (e: KeyboardEvent) => !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+
+/** Klávesa nástroje z tabulky kláves (V, X, R, O, B), nebo null. */
+function toolKey(e: KeyboardEvent): ElevationTool | null {
+  if (!plain(e)) return null;
+  const hit = Object.entries(ELEVATION_TOOL_KEYS).find(([, t]) => t.keys === e.key.toUpperCase());
+  return hit ? (hit[0] as ElevationTool) : null;
+}
+
 /**
- * Klávesy okna (tabulka kláves, kontext „Výkres obkladu“): Zpět / Znovu, Esc, X = nástroj Dělit, mezerník =
- * směr čáry Dělit, Delete = zrušit dělení vybraných dílů.
+ * Klávesy okna (tabulka kláves, kontext „Výkres obkladu“): Zpět / Znovu, Esc = Výběr, nástroje, L = zámek,
+ * mezerník = směr čáry Dělit, Delete = smazat vybranou čáru / zrušit dělení vybraných dílů.
  */
 export function keyDown(s: Session, index: number, e: KeyboardEvent, input: ElevationInput) {
   if (undoKey(s, index, e)) return e.preventDefault();
   if (s.active !== index || typing(e.target)) return;
   const ed = s.elevationEdit;
+  const tool = toolKey(e);
   if (e.key === 'Escape') escape(s, input);
-  else if (e.key === 'Delete' && selectedParts(s)) unmergeSelected(s);
-  else if (/^x$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
-    if (ed.draw === 'divide') delete ed.draw;
-    else {
-      ed.draw = 'divide';
-      delete ed.pickOrigin;
-    }
+  else if (e.key === 'Delete') {
+    if (!removeSelectedDivider(s) && selectedParts(s)) unmergeSelected(s);
+  } else if (tool) {
+    input.cancel();
+    pickTool(s, tool);
+  } else if (plain(e) && e.key.toUpperCase() === 'L') {
+    ed.lock = !ed.lock;
     s.changed();
   } else if (e.key === ' ' && ed.draw === 'divide') {
     e.preventDefault();

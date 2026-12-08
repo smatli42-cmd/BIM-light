@@ -12,6 +12,9 @@ import { RoomElevationCanvas } from './RoomElevationCanvas.tsx';
 import { FaceMissingBar } from './FaceMissingBar.tsx';
 import { ZonePalette } from './ZonePalette.tsx';
 import { PartMenu } from './PartMenu.tsx';
+import { ElevationTools, ToolBadge } from './ElevationTools.tsx';
+import { ElevationProps } from './ElevationProps.tsx';
+import '../../styles/elevation-tools.css';
 
 const DETAILS = [
   ['coarse', 'Hrubá'],
@@ -54,10 +57,12 @@ function NarrowToggle(p: { on: boolean; suffix: string; onSet: (v: boolean) => v
   );
 }
 
-/** Lišta úprav, menu dílu a překryvy jen v aktivním okně. */
+/** Nástroje, štítek nástroje, lišta úprav, menu dílu a překryvy jen v aktivním okně (návrh VO1). */
 function ActiveOverlays({ s }: { s: Session }) {
   return (
     <>
+      <ElevationTools s={s} />
+      <ToolBadge s={s} />
       <ZonePalette s={s} />
       <PartMenu s={s} />
       <CanvasOverlays session={s} />
@@ -70,6 +75,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
   const suffix = index === s.active ? '' : '-passive';
   const upd = (patch: Record<string, unknown>) =>
     s.run('roomElevation.update', { roomElevationId: e.id, ...patch });
+  const room = s.model.rooms[e.roomId];
   const detail = e.local.detail ?? s.model.display.styles[e.styleId]?.detail ?? 'medium';
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
@@ -105,14 +111,17 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
         <span class="spacer" />
         <ScaleSelect value={e.scale} onPick={(scale) => upd({ scale })} testid={`elevation-scale${suffix}`} />
       </div>
-      <main class="workspace">
-        <span class="view-label" data-testid={`elevation-label${suffix}`}>
-          Výkres obkladu · {e.name} · 1:{e.scale}
-        </span>
-        <FaceMissingBar s={s} e={e} />
-        <RoomElevationCanvas s={s} id={e.id} index={index} />
-        {!suffix && <ActiveOverlays s={s} />}
-      </main>
+      <div class="elev-body">
+        <main class="workspace">
+          <span class="view-label" data-testid={`elevation-label${suffix}`}>
+            Výkres obkladu · {e.name} · 1:{e.scale}
+          </span>
+          <FaceMissingBar s={s} e={e} />
+          <RoomElevationCanvas s={s} id={e.id} index={index} />
+          {!suffix && <ActiveOverlays s={s} />}
+        </main>
+        {!suffix && room && <ElevationProps s={s} r={room} />}
+      </div>
     </section>
   );
 }

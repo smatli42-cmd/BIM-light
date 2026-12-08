@@ -1,0 +1,75 @@
+/* Ovládání okna výkresu obkladu (návrh ovládání výkresu obkladu VO1 / VO2): svislá lišta nástrojů vlevo,
+   štítek aktivního nástroje nahoře, panel výběru vpravo vedle kresby. */
+.elev-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.elev-body > .workspace {
+  min-width: 0;
+}
+.elev-tools {
+  position: absolute;
+  left: 0.8rem;
+  top: 3.2rem;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.elev-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+}
+.elev-tools button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.elev-tools-sep {
+  height: 1px;
+  margin: 0.2rem 0;
+  background: var(--line);
+}
+.elev-badge {
+  position: absolute;
+  left: 50%;
+  top: 0.6rem;
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 0.2rem 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+}
+.elev-props {
+  flex: none;
+  width: 26rem;
+  overflow-y: auto;
+  padding: 0.6rem;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+.elev-props-head {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.elev-props-section h4 {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+.elev-brushes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}

@@ -52,7 +52,7 @@ describe('navrh-deleni-ploch / 3.3 ovládání ve výkresu obkladu', () => {
     expect(parts(s, id)).toEqual([]);
   });
 
-  it('Dělit: klik do pásu = čára přes pás (přichytí se na střed), nástroj zůstane; Shift+klik vybere dva díly, Sloučit', () => {
+  it('Dělit: klik do pásu = čára přes pás (přichytí se na střed), pak Výběr (navrh-ovladani-vykresu-obkladu VO1); zamčený nástroj zůstane; Shift+klik vybere dva díly, Sloučit', () => {
     const { s, id, input, panel, scr } = setup();
     s.elevationEdit.draw = 'divide';
     const mid = (panel.box.u0 + panel.box.u1) / 2;
@@ -62,15 +62,18 @@ describe('navrh-deleni-ploch / 3.3 ovládání ve výkresu obkladu', () => {
     expect(input.regions.divideBox).not.toBeNull();
     input.down(at, 0);
     input.up();
-    expect(s.elevationEdit.draw).toBe('divide');
+    expect(s.elevationEdit.draw).toBeUndefined();
     const two = parts(s, id).filter((p) => p.wallId === panel.wallId);
     expect(two).toHaveLength(2);
-    // Vodorovná čára přes levý díl.
+    // Vodorovná čára přes levý díl, nástroj zamčený (L): zůstane Dělit.
+    s.elevationEdit.draw = 'divide';
+    s.elevationEdit.lock = true;
     s.elevationEdit.divideDir = 'h';
     input.move(scr(panel, mid / 2, 600), true);
     input.down(scr(panel, mid / 2, 600), 0, false, true);
     input.up();
     expect(parts(s, id).filter((p) => p.wallId === panel.wallId)).toHaveLength(3);
+    expect(s.elevationEdit.draw).toBe('divide');
     delete s.elevationEdit.draw;
     // Klik + Shift+klik: dva sousední díly, Sloučit = jeden díl.
     input.down(scr(panel, mid / 2, 300), 0);

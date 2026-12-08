@@ -20,6 +20,8 @@ export interface ElevationEdit {
   draw?: 'divide' | 'rect';
   /** Směr čáry nástroje Dělit (mezerník přepne). */
   divideDir?: 'v' | 'h';
+  /** Zamčený nástroj (VO1): po akci zůstane, jinak se vrátí Výběr. */
+  lock?: boolean;
   /** Pravé tlačítko na dílu: místo menu v px plátna okna (jen obrazovka). */
   menu?: { x: number; y: number };
   /** Nápověda okna výkresu pro stavový řádek (co je pod kurzorem); nepamatuje se. */

@@ -21,7 +21,8 @@ import {
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
-import { selectParts } from './part-actions.ts';
+import { actionDone } from '../../session/elevation-tools.ts';
+import { clickPart, selectDivider, selectParts } from './part-actions.ts';
 import { DRAW_HINT, LINE_HINT, PART_HINT } from './region-hints.ts';
 
 export { DRAW_HINT } from './region-hints.ts';
@@ -161,37 +162,17 @@ export class RegionInput {
     if (!d) return false;
     const c = this.command();
     const r = c && this.s.run(c.name, c.params);
+    // Po dělení a obdélníku zpět na Výběr (zamčený nástroj zůstane); nový díl obdélníkem se vybere.
+    if (c && r?.ok && c.name !== 'covering.moveDivider') actionDone(this.s.elevationEdit);
     if (c && r?.ok && c.name === 'covering.addRegion' && r.created[0]) {
-      // Nový díl obdélníkem: konec kreslení a výběr dílu (info box › typ, dělení). Dělit zůstává zapnutý.
-      delete this.s.elevationEdit.draw;
       const f = c.params as { roomId: string; wallId: string; side: 'ref' | 'opp' };
       selectParts(this.s, { roomId: f.roomId, wallId: f.wallId, side: f.side }, [r.created[0]]);
     }
-    if (d.click && !this.moved) this.click(d.click);
+    if (d.click && !this.moved) clickPart(this.s, d.click, this.shift);
+    if (d.drag && !this.moved) selectDivider(this.s, d.drag);
     this.draft = this.last = null;
     this.moved = false;
     return true;
-  }
-
-  /** Klik do dílu: se štětcem ho obarví, jinak ho vybere (Shift přidá / ubere k výběru). */
-  private click(p: ElevationPart) {
-    const brush = this.s.elevationEdit.brush;
-    if (brush !== undefined && brush !== p.part.typeId)
-      this.s.run('covering.setPart', {
-        roomId: p.roomId,
-        surface: p.surface,
-        partId: p.part.id,
-        typeId: brush,
-      });
-    const f = this.s.selection.face;
-    const same = f && f.roomId === p.roomId && f.wallId === p.wallId && f.side === p.side;
-    const had = same && f.region ? [f.region, ...(f.parts ?? [])] : [];
-    const ids = !this.shift
-      ? [p.part.id]
-      : had.includes(p.part.id)
-        ? had.filter((x) => x !== p.part.id)
-        : [...had, p.part.id];
-    selectParts(this.s, p, ids);
   }
 
   /** Zkušební model během tažení čáry (náhled přepočtených dílů a spárořezu). */

@@ -4,12 +4,12 @@ export const DRAW_HINT = {
   divide:
     'Dělit: klikni do dílu nebo pásu zóny – čára přes díl pod kurzorem (mezerník = svisle / vodorovně, ' +
     'Shift = přes celou plochu); přichytí se na rohy, střed, osu a hrany okna, hrany zón a dílů (Alt volně). ' +
-    'Esc konec.',
+    'Po kliku zpět Výběr (L = zamknout nástroj), Esc = Výběr.',
   rect:
     'Plocha: táhni obdélník na stěně (např. kout sprchy, čtverec uprostřed); přichytí se na rohy, otvory, ' +
-    'hrany zón a dílů (Alt volně). Díl má vlastní typ a vlastní počátek spárořezu. Esc konec.',
+    'hrany zón a dílů (Alt volně). Díl má vlastní typ a spárořez. Po tahu zpět Výběr, Esc = Výběr.',
 } as const;
 export const PART_HINT =
-  'Díl plochy: klik vybere (Shift přidá další – Sloučit), pravé tlačítko = menu, typ z lišty = štětec, Delete zruší dělení.';
+  'Díl plochy: klik vybere (Shift přidá další – Sloučit), pravé tlačítko = menu, štětec obarví, Delete zruší dělení.';
 export const LINE_HINT =
-  'Dělicí čára: táhni ji (posune hranici dílů); zruší ji Zrušit dělení dílu (info box, menu, Delete).';
+  'Dělicí čára: klik vybere (kóty ve výkresu, poloha v panelu vpravo, Delete smaže), tah posune s přichycením.';

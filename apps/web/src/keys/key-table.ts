@@ -74,6 +74,15 @@ const TOOLS: readonly KeyEntry[] = [
   tool('Shift+H', 'draftHatch', 'Šrafa (2D kresba)'),
 ];
 
+/** Nástroje okna výkresu obkladu (návrh ovládání výkresu obkladu VO1); panel nástrojů bere klávesy odsud. */
+export const ELEVATION_TOOL_KEYS = {
+  select: { keys: 'V', action: 'Výběr' },
+  divide: { keys: 'X', action: 'Dělit' },
+  rect: { keys: 'R', action: 'Plocha (obdélník)' },
+  origin: { keys: 'O', action: 'Počátek spárořezu' },
+  brush: { keys: 'B', action: 'Štětec (typ úpravy)' },
+} as const;
+
 const k = (keys: string, context: KeyContext, action: string, command?: string): KeyEntry => ({
   keys,
   context,
@@ -128,10 +137,11 @@ const OTHER: readonly KeyEntry[] = [
   k('M', 'Kreslení 2D', 'Druh úseku řetězové čáry a šrafy (úsečka / oblouk)'),
   k('Enter', 'Kreslení 2D', 'Dokončit řetězovou čáru / uzavřít šrafu'),
   k('Backspace', 'Kreslení 2D', 'Ubrat poslední bod'),
-  k('X', 'Výkres obkladu', 'Nástroj Dělit (dělení ploch) zapnout / vypnout'),
+  ...Object.values(ELEVATION_TOOL_KEYS).map((t) => k(t.keys, 'Výkres obkladu', `Nástroj ${t.action}`)),
+  k('L', 'Výkres obkladu', 'Zamknout nástroj (po akci zůstane, jinak zpět Výběr)'),
   k('Space', 'Výkres obkladu', 'Dělit: směr čáry svisle / vodorovně'),
-  k('Delete', 'Výkres obkladu', 'Zrušit dělení vybraných dílů', 'covering.unmergePart'),
-  k('Escape', 'Výkres obkladu', 'Konec nástroje, štětce a menu'),
+  k('Delete', 'Výkres obkladu', 'Smazat vybranou dělicí čáru / zrušit dělení vybraných dílů'),
+  k('Escape', 'Výkres obkladu', 'Zpět na Výběr (konec nástroje, štětce a menu)'),
   k('Tab', 'Zadávání čísel', 'Další pole trackeru (ΔX, ΔY, délka, úhel)'),
   k('Enter', 'Zadávání čísel', 'Potvrdit zadané číslo'),
 ];

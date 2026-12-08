@@ -1,0 +1,121 @@
+// Panel nástrojů okna výkresu obkladu (návrh ovládání výkresu obkladu VO1; Ardit paleta C, Revit Modify):
+// svisle vlevo ve výkresu, ikony s bublinou (název + klávesa), aktivní nástroj zvýrazněný, zámek. Nástroje
+// jsou seznam dat – další skupiny (zařizovací předměty, popisky, kóty, návrh 3.4) přibudou jako položky.
+import { ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
+import { activeTool, setTool, type ElevationTool } from '../../session/elevation-tools.ts';
+import type { Session } from '../../session/session.ts';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/paths.ts';
+
+export interface ToolDef {
+  readonly id: ElevationTool;
+  readonly icon: IconName;
+  readonly group: 'vyber' | 'povrchy';
+  readonly testid: string;
+  readonly hint: string;
+}
+
+/** Nástroje okna (pořadí = pořadí v panelu); klávesy a názvy z tabulky kláves. */
+export const ELEVATION_TOOLS: readonly ToolDef[] = [
+  {
+    id: 'select',
+    icon: 'select',
+    group: 'vyber',
+    testid: 'elevation-tool-select',
+    hint: 'klik vybere díl, pás, čáru; tah posune',
+  },
+  {
+    id: 'divide',
+    icon: 'split',
+    group: 'povrchy',
+    testid: 'elevation-draw-divide',
+    hint: 'klik do dílu = čára (mezerník směr, Shift přes plochu)',
+  },
+  {
+    id: 'rect',
+    icon: 'rect',
+    group: 'povrchy',
+    testid: 'elevation-draw-rect',
+    hint: 'tah = obdélníkový díl',
+  },
+  {
+    id: 'origin',
+    icon: 'tile-origin',
+    group: 'povrchy',
+    testid: 'elevation-pick-origin',
+    hint: 'klik = počátek spárořezu',
+  },
+  {
+    id: 'brush',
+    icon: 'brush',
+    group: 'povrchy',
+    testid: 'elevation-tool-brush',
+    hint: 'klik = typ úpravy do dílu / pásu (typ vpravo › Štětec)',
+  },
+];
+
+export const toolName = (t: ElevationTool) => ELEVATION_TOOL_KEYS[t].action;
+
+/** Zapne nástroj (znovu klik na aktivní = Výběr); štětec vezme první typ, když žádný není vybraný. */
+export function pickTool(s: Session, t: ElevationTool) {
+  const e = s.elevationEdit;
+  setTool(e, activeTool(e) === t ? 'select' : t, e.brush ?? null);
+  s.changed();
+}
+
+export function ElevationTools({ s }: { s: Session }) {
+  const e = s.elevationEdit;
+  const on = activeTool(e);
+  return (
+    <div class="elev-tools" data-testid="elevation-tools">
+      {ELEVATION_TOOLS.map((t, i) => (
+        <>
+          {i > 0 && ELEVATION_TOOLS[i - 1]!.group !== t.group && <span class="elev-tools-sep" />}
+          <button
+            key={t.id}
+            class={on === t.id ? 'on' : ''}
+            data-testid={t.testid}
+            aria-pressed={on === t.id}
+            title={`${toolName(t.id)} (${ELEVATION_TOOL_KEYS[t.id].keys}): ${t.hint}`}
+            onClick={() => pickTool(s, t.id)}
+          >
+            <Icon name={t.icon} size={20} />
+          </button>
+        </>
+      ))}
+      <span class="elev-tools-sep" />
+      <button
+        class={e.lock ? 'on' : ''}
+        data-testid="elevation-tool-lock"
+        aria-pressed={!!e.lock}
+        title="Zamknout nástroj (L): po akci zůstane zapnutý; jinak se vrátí Výběr"
+        onClick={() => ((e.lock = !e.lock), s.changed())}
+      >
+        <Icon name={e.lock ? 'lock' : 'lock-open'} size={20} />
+      </button>
+    </div>
+  );
+}
+
+/** Štítek aktivního nástroje v rohu výkresu (u Výběru se neukazuje). */
+export function ToolBadge({ s }: { s: Session }) {
+  const e = s.elevationEdit;
+  const t = activeTool(e);
+  if (t === 'select') return null;
+  const def = ELEVATION_TOOLS.find((x) => x.id === t);
+  const dir = t === 'divide' ? ((e.divideDir ?? 'v') === 'v' ? ' (svisle)' : ' (vodorovně)') : '';
+  const type =
+    t === 'brush' ? ` – ${e.brush ? (s.model.coveringTypes[e.brush]?.name ?? '') : 'bez úpravy'}` : '';
+  return (
+    <div class="elev-badge" data-testid="elevation-tool-badge">
+      {def && <Icon name={def.icon} size={16} />}
+      <strong>
+        {toolName(t)}
+        {dir}
+        {type}
+      </strong>
+      {e.lock && <span> · zamčeno</span>}
+      <span class="muted"> · Esc = Výběr</span>
+    </div>
+  );
+}

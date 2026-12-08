@@ -1,6 +1,12 @@
 // Akce s vybranými díly dělení ploch (návrh dělení ploch 3.3): společné pro info box › Plocha povrchu,
 // menu pravého tlačítka a klávesy okna výkresu obkladu. Každá = jeden příkaz z registru = jeden krok Zpět.
-import { faceKey, type FaceSide, type Id } from '@bim-light/core';
+import {
+  faceKey,
+  type ElevationDividerHit,
+  type ElevationPart,
+  type FaceSide,
+  type Id,
+} from '@bim-light/core';
 import type { FacePick } from '../../session/selection.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -53,4 +59,38 @@ export function unmergeSelected(s: Session) {
   const x = selectedParts(s);
   if (!x) return;
   if (s.run('covering.unmergePart', { ...base(x.face), partIds: x.ids }).ok) selectParts(s, x.face, []);
+}
+
+/** Klik do dílu: se štětcem ho obarví, jinak ho vybere (Shift přidá / ubere k výběru). */
+export function clickPart(s: Session, p: ElevationPart, shift: boolean) {
+  const brush = s.elevationEdit.brush;
+  if (brush !== undefined && brush !== p.part.typeId)
+    s.run('covering.setPart', { roomId: p.roomId, surface: p.surface, partId: p.part.id, typeId: brush });
+  const f = s.selection.face;
+  const same = f && f.roomId === p.roomId && f.wallId === p.wallId && f.side === p.side;
+  const had = same && f.region ? [f.region, ...(f.parts ?? [])] : [];
+  const ids = !shift
+    ? [p.part.id]
+    : had.includes(p.part.id)
+      ? had.filter((x) => x !== p.part.id)
+      : [...had, p.part.id];
+  selectParts(s, p, ids);
+}
+
+/** Vybere dělicí čáru (VO1): panel výběru ukáže polohu a vazbu, výkres kóty, Delete ji smaže. */
+export function selectDivider(s: Session, hit: ElevationDividerHit) {
+  const { wallId, side } = hit.panel;
+  if (!wallId || !side) return;
+  s.selection.only('roomIds', [hit.roomId]);
+  s.selection.face = { roomId: hit.roomId, wallId, side: side as FaceSide, divider: hit.boundary.id };
+  s.changed();
+}
+
+/** Smaže vybranou dělicí čáru (sousední díly se sloučí, větší vyhraje) – jeden krok Zpět. */
+export function removeSelectedDivider(s: Session): boolean {
+  const f = s.selection.face;
+  if (!f?.divider) return false;
+  const face = { roomId: f.roomId, wallId: f.wallId, side: f.side };
+  if (s.run('covering.removeDivider', { ...base(face), dividerId: f.divider }).ok) selectParts(s, face, []);
+  return true;
 }

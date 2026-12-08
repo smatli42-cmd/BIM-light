@@ -25,6 +25,8 @@ export interface FacePick {
   readonly region?: string;
   /** Další vybrané díly téže plochy (Shift+klik) – Sloučit; `region` je první z nich. */
   readonly parts?: readonly string[];
+  /** Vybraná dělicí čára plochy (`Divider.id`, návrh ovládání výkresu obkladu VO1). */
+  readonly divider?: string;
 }
 
 /**
