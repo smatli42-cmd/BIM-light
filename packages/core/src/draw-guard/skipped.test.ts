@@ -127,14 +127,13 @@ describe('revize 34-1: vadný prvek nezruší kresbu', () => {
     const r = skippedDrawings(bad);
     expect(r.ok).toBe(false);
     expect(r.checked).toBe(Object.keys(bad.views).length + Object.keys(bad.sections).length);
-    expect(r.drawings).toEqual([
-      {
-        target: 'view',
-        id: viewId,
-        name: bad.views[viewId]?.name,
-        skipped: [{ kind: 'dimension', id: dimId, reason: 'Stěna neni neexistuje' }],
-      },
-    ]);
+    const skipped = [{ kind: 'dimension', id: dimId, reason: 'Stěna neni neexistuje' }];
+    expect(r.drawings).toContainEqual({ target: 'view', id: viewId, name: bad.views[viewId]?.name, skipped });
+    // Kóta patří podlaží: hlásí ji každý pohled podlaží, kde je vidět (dům má i uložené pohledy 1.NP, SP2).
+    for (const d of r.drawings) {
+      expect(d.skipped).toEqual(skipped);
+      expect(bad.views[d.id]?.storeyId).toBe(bad.views[viewId]?.storeyId);
+    }
     expect(skippedDrawings(bad, { sectionId: must(Object.keys(bad.sections)[0]) })).toMatchObject({
       ok: true,
       checked: 1,

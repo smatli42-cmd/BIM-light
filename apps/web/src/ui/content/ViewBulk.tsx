@@ -40,7 +40,7 @@ export function ViewBulk({ s, ids, from }: { s: Session; ids: readonly Id[]; fro
   const many = (p: Record<string, unknown>) => s.run('view.setMany', { viewIds, ...p });
   const changed = viewIds.filter((id) => {
     const v = s.model.views[id];
-    return v && (Object.keys(v.local).length > 0 || v.phaseFilterId !== null);
+    return v && viewDiff(s.model.display, v).length > 0;
   });
   const lock = () => {
     if (

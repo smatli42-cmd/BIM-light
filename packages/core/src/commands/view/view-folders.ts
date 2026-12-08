@@ -4,6 +4,7 @@ import type { Id } from '../../ids/index.ts';
 import { putView, setDisplay } from '../../model/update.ts';
 import { RULE_PROPERTIES } from '../../style/conditions.ts';
 import type { GraphicEffect, Predicate, Rule } from '../../style/types.ts';
+import { viewDiff } from '../../view/diff.ts';
 import { styleOf, viewOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -72,9 +73,10 @@ export const viewSetMany = defineCommand<{
       }
       if (p.locked !== undefined) {
         if (p.locked && !v.saved) fail('invalid', 'Zamknout jde jen uložený pohled');
-        if (p.locked && (Object.keys(v.local).length || v.phaseFilterId !== null))
+        if (p.locked && viewDiff(m.display, v).length)
           fail('invalid', `Pohled ${v.name} má úpravy oproti stylu – použij view.setLock s onConflict`);
-        v = { ...v, locked: p.locked };
+        // Zamčený pohled sleduje styl přesně: zbytky úprav shodných se stylem se zahodí (jako view.setLock).
+        v = p.locked ? { ...v, local: {}, phaseFilterId: null, locked: true } : { ...v, locked: false };
       }
       m = putView(m, v);
     }

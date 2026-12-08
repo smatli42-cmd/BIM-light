@@ -93,27 +93,37 @@ export interface ToStyle {
   readonly view: View;
 }
 
+/** Úprava se do stylu nepřenesla celá (nebo by v pohledu přestala platit) → v pohledu zůstane. */
+const KEEP = 'keep';
+type Kept = typeof KEEP;
+
 function moveOne(
   d: DisplaySettings,
   style: Style,
   view: View,
   { part, key }: Pick,
-): [DisplaySettings, Style] {
+): [DisplaySettings, Style, (Kept | undefined)?] {
   const l = view.local;
   if (part === 'layer') {
     const combo = d.layerCombinations[style.layerCombinationId];
     const st = l.layerStates?.[key];
-    if (!combo || !st) return [d, style];
+    if (!combo || !st) return [d, style, KEEP];
     const next = { ...combo, states: { ...combo.states, [key]: st } };
     return [{ ...d, layerCombinations: { ...d.layerCombinations, [combo.id]: next } }, style];
   }
   if (part === 'rule') {
     const combo = d.overrideCombinations[style.overrideCombinationId];
-    if (!combo || combo.ruleIds.includes(key)) return [d, style];
+    if (!combo) return [d, style, KEEP];
+    // Pohled s vlastní kombinací přepisů pravidla stylu nevidí → pravidlo zůstane i v pohledu.
+    const own = l.overrideCombinationId !== undefined && l.overrideCombinationId !== combo.id;
+    if (combo.ruleIds.includes(key)) return [d, style, own ? KEEP : undefined];
     // Pravidla pohledu mají přednost před pravidly stylu → do stylu na začátek seznamu.
-    const ruleIds = [key, ...combo.ruleIds];
-    const next = { ...combo, ruleIds };
-    return [{ ...d, overrideCombinations: { ...d.overrideCombinations, [combo.id]: next } }, style];
+    const next = { ...combo, ruleIds: [key, ...combo.ruleIds] };
+    return [
+      { ...d, overrideCombinations: { ...d.overrideCombinations, [combo.id]: next } },
+      style,
+      own ? KEEP : undefined,
+    ];
   }
   if (part === 'item' && l.items?.[key]) return [d, withItems(style, { [key]: { ...l.items[key] } })];
   if (part === 'category') {
@@ -147,7 +157,12 @@ export function entriesToStyle(display: DisplaySettings, view: View, picks: read
     .filter((p) => p.part === 'rule')
     .sort((a, b) => order.indexOf(b.key) - order.indexOf(a.key));
   const ordered = [...picks.filter((p) => p.part !== 'rule'), ...rules];
-  for (const p of ordered) [d, style] = moveOne(d, style, view, p);
+  const moved: Pick[] = [];
+  for (const p of ordered) {
+    let kept: Kept | undefined;
+    [d, style, kept] = moveOne(d, style, view, p);
+    if (!kept) moved.push(p);
+  }
   d = { ...d, styles: { ...d.styles, [style.id]: style } };
-  return { display: d, view: removeEntries(view, picks) };
+  return { display: d, view: removeEntries(view, moved) };
 }
