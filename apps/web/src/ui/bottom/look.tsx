@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import { BarMenu } from './BarMenu.tsx';
 import { setScreen } from './groups.tsx';
 import { groupUi, toggleSuspend } from '../../session/groups.ts';
+import { openDisplaySettings } from '../display-settings/state.ts';
 import type { MoreToggle } from './MoreMenu.tsx';
 
 /** Přepínače vzhledu okna pro nabídku „Zobrazení ⋯“ (dřív ikony v liště; připomínka uživatele 2026-11-30). */
@@ -58,6 +59,13 @@ export function lookToggles(s: Session, openPens: () => void): MoreToggle[] {
       testid: 'groups-suspend',
       pressed: groupUi(s).suspended,
       onPick: () => toggleSuspend(s),
+    },
+    {
+      icon: 'overrides',
+      label: 'Nastavení zobrazení…',
+      description: 'Významy čar a položky kresby ve stylech a v tomto pohledu',
+      testid: 'display-settings-open',
+      onPick: () => openDisplaySettings(s),
     },
     { icon: 'pen', label: 'Pera a barvy…', testid: 'pens-open', onPick: openPens },
   ];

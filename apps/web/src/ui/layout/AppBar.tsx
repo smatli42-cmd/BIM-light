@@ -9,6 +9,7 @@ import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
 import { openPriorities } from '../../session/priorities-dialog.ts';
 import { canRedo, canUndo } from '../../session/history.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
+import { openDisplaySettings } from '../display-settings/state.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { SamplesDialog } from '../samples/SamplesDialog.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
@@ -99,6 +100,14 @@ function SettingsMenu({ s }: { s: Session }) {
             onClick={() => (setOpen(false), openDimensionSettings(s))}
           >
             Nastavení kót…
+          </button>
+          <button
+            role="menuitem"
+            data-testid="settings-display"
+            title="Významy čar a položky kresby: co se kreslí a jakou čarou, styly vedle sebe"
+            onClick={() => (setOpen(false), openDisplaySettings(s))}
+          >
+            Nastavení zobrazení…
           </button>
           <button
             role="menuitem"

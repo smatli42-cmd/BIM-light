@@ -16,6 +16,7 @@ import type { Session } from '../session/session.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
 import { DrawingParts } from './DrawingParts.tsx';
 import { openDimensionSettings } from './dimension-settings/DimensionSettingsDialog.tsx';
+import { openDisplaySettings } from './display-settings/state.ts';
 
 /** Pohled, který panel řídí, a příkazy pro něj. */
 interface Target {
@@ -123,6 +124,15 @@ export function LayersPanel({ s }: { s: Session }) {
         ))}
       </ul>
       {!t.is3d && <DrawingParts s={s} view={s.view} />}
+      {!t.is3d && (
+        <button
+          data-testid="layers-display-settings"
+          title="Všechny položky kresby a významy čar, styly vedle sebe"
+          onClick={() => openDisplaySettings(s)}
+        >
+          Nastavení zobrazení…
+        </button>
+      )}
       {!t.is3d && (
         <button data-testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
           Nastavení kót…

@@ -195,10 +195,17 @@ export const HOUSE: Sample = {
     houseOutlineWall(c);
     houseMaterials(c);
     houseFinishes(c);
+    houseDisplayItems(c);
     // 1.PP pod přízemím (správa podlaží 2026-12-01): vložení pod 1.NP na ±0,000 roste dolů, nic se nehne.
     c.run('storey.insert', { storeyId: c.storeyId, where: 'below', height: 2600 });
   },
 };
+
+/** Nastavení zobrazení (NZ1): ve Studii jsou čáry nad rovinou řezu tenčí – význam čáry upravený ve stylu. */
+function houseDisplayItems(c: SampleContext) {
+  const study = Object.values(c.model.display.styles).find((s) => s.name === 'Studie');
+  if (study) c.run('display.setLineMeanings', { styleId: study.id, meanings: { above: { pen: 3 } } });
+}
 
 /** Výkresy krovu (S4d): Půdorys krovu se značkami pozic, Příčná vazba s kótami; výpis = Kusovník krovu. */
 function houseRoofDrawings(c: SampleContext) {

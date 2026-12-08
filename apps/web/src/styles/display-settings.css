@@ -1,0 +1,146 @@
+/* Okno Nastavení zobrazení (ui/display-settings): u pravého okraje, aby byla změna na výkrese vidět. */
+.dialog-back:has(.ds-dialog) {
+  justify-content: flex-end;
+  background: transparent;
+}
+.ds-dialog {
+  width: min(124rem, 80vw);
+  max-height: 90vh;
+  margin-right: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow: hidden;
+}
+.ds-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+.panel .ds-toolbar label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+.panel .ds-toolbar .ds-search {
+  margin-left: auto;
+  width: 20rem;
+  flex: none;
+}
+.ds-body {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 27rem;
+  gap: 1.2rem;
+  min-height: 0;
+  overflow: hidden;
+}
+.ds-groups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+}
+.panel .ds-groups button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--r-sm, 4px);
+}
+.panel .ds-groups button.on {
+  background: var(--accent-soft, rgba(0, 0, 0, 0.08));
+  font-weight: 600;
+}
+.ds-center {
+  overflow: auto;
+  min-height: 24rem;
+}
+.ds-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ds-table th,
+.ds-table td {
+  padding: 0.2rem 0.4rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border, #ccc);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.ds-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel, #fff);
+  font-weight: 600;
+}
+.panel .ds-reset {
+  border: 0;
+  min-height: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0 0.4rem;
+  opacity: 0.6;
+}
+.ds-reset:hover {
+  opacity: 1;
+}
+.panel .ds-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-width: 11rem;
+  min-height: 0;
+  border: 1px solid transparent;
+  background: none;
+  box-shadow: none;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--r-sm, 4px);
+}
+.panel .ds-cell:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.06));
+}
+.panel .ds-cell.on {
+  border-color: var(--accent);
+}
+.ds-swatch {
+  width: 56px;
+}
+.ds-pen {
+  min-width: 1.2rem;
+}
+.ds-dot {
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: auto;
+}
+.ds-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow: auto;
+  min-width: 0;
+}
+.ds-detail p {
+  margin: 0;
+}
+.ds-why {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.92em;
+}
+.ds-why-row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.6rem;
+}
+.ds-why dt {
+  opacity: 0.7;
+}
+.ds-why dd {
+  margin: 0;
+}

@@ -89,8 +89,10 @@ import { TILE_FEEDBACK_SCENES } from './scenes-obklad-pripominky.ts';
 import { MATERIALS_SCENE } from './scenes-materialy.ts';
 import { FINISH_BUILDUP_SCENE } from './scenes-skladba-uprava.ts';
 import { COPY_BETWEEN_PROJECTS_SCENE } from './scenes-kopie.ts';
+import { DISPLAY_SETTINGS_SCENE } from './scenes-nastaveni-zobrazeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  DISPLAY_SETTINGS_SCENE,
   COPY_BETWEEN_PROJECTS_SCENE,
   FINISH_BUILDUP_SCENE,
   STAIR_AI_WINDOW,
