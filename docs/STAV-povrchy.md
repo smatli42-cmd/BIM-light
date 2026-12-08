@@ -346,6 +346,9 @@ Výkres obkladu:
 
 ## Otevřené
 
+- **Ovládání výkresu obkladu – návrh k odsouhlasení** (`docs/navrh-ovladani-vykresu-obkladu.md`, připomínka
+  uživatele 2026-12-08): nástroje a vlastnosti v okně výkresu, výchozí Výběr, výběr dělicí čáry s kótou.
+
 - **Dělení ploch D2 a D3** (`docs/navrh-deleni-ploch.md`, schváleno 2026-12-08): D2 šikmé čáry, výběr
   a mazání čáry (Delete), vazba čar na otvory, přichycení na spáru celé dlaždice, číslo do trackeru; D3 podlaha
   a strop (klíče `floor` / `ceiling`, příkazy je zatím odmítnou s hláškou „etapa D3“).
