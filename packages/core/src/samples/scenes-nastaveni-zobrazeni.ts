@@ -51,3 +51,35 @@ export const DISPLAY_WINDOW_SCENE: Sample = {
     c.run('display.setItems', { viewId: c.viewId, items: { 'window.planHardware': { visible: true } } });
   },
 };
+
+/**
+ * SP1 – styly jako sady (návrh šablon a pohledů 2): k Studii, Projektu a Elektru vlastní styl „Bourací práce“
+ * z předlohy Projekt bez nábytku, s výchozí fází bourací práce, v přepínači sad za Projektem. Uživatel si pak sám
+ * založí styl „Pro statika“ a smaže ho s náhradou.
+ */
+export const STYLE_SETS_SCENE: Sample = {
+  key: 'styly-vlastni',
+  title: 'Styly jako sady – vlastní styl',
+  kind: 'scena',
+  date: '2026-12-08',
+  description:
+    'Dům 8 × 6 m s vlastním stylem „Bourací práce“ (z předlohy Projekt, bez nábytku, výchozí fáze bourací ' +
+    'práce) v přepínači sad hned za Projektem. Zkus: Zobrazení ⋯ › Nastavení zobrazení… – klikni na název ' +
+    'stylu „Projekt ▾“ v hlavičce sloupce: předloha podrobnosti, kombinace vrstev (✎ ji upraví v panelu ' +
+    'Vrstvy), kombinace přepisů, filtr rekonstrukce, měřítko, šrafy, Kóty do, pořadí a skrytí v přepínači. ' +
+    'Dole Nový styl… (předloha nebo kopie) – založ „Pro statika“, skryj v ✎ Nábytek a Elektro, pak ho ' +
+    'Smazat… s náhradou Projekt: pohledy přejdou na Projekt.',
+  build(c) {
+    ABOVE_CUT_SCENE.build(c);
+    const [id, comboId] = c.run('style.create', { name: 'Bourací práce', preset: 'project' });
+    const d = c.model.display;
+    const furniture = Object.values(d.layers).find((l) => l.name === 'Nábytek');
+    const phase = Object.values(d.overrideCombinations).find((o) => o.name === 'Fáze – bourací práce');
+    if (comboId && furniture)
+      c.run('layerCombination.setStates', {
+        combinationId: comboId,
+        states: { [furniture.id]: { visible: false } },
+      });
+    c.run('style.setOptions', { styleId: id, order: 2, phaseFilterId: phase?.id ?? null });
+  },
+};

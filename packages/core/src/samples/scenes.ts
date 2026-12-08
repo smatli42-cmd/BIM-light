@@ -95,9 +95,14 @@ import { MATERIALS_SCENE } from './scenes-materialy.ts';
 import { FINISH_BUILDUP_SCENE } from './scenes-skladba-uprava.ts';
 import { COPY_BETWEEN_PROJECTS_SCENE } from './scenes-kopie.ts';
 import { COMPOSITION_TAG_SCENE, SECTION_GRIPS_SCENE } from './scenes-rezy-starsi.ts';
-import { DISPLAY_SETTINGS_SCENE, DISPLAY_WINDOW_SCENE } from './scenes-nastaveni-zobrazeni.ts';
+import {
+  DISPLAY_SETTINGS_SCENE,
+  DISPLAY_WINDOW_SCENE,
+  STYLE_SETS_SCENE,
+} from './scenes-nastaveni-zobrazeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  STYLE_SETS_SCENE,
   ELEVATION_CONTROLS_SCENE,
   DISPLAY_WINDOW_SCENE,
   DIVISION_SCENE,
