@@ -4,6 +4,8 @@
 // (stejné body jako počátek spárořezu). Okno aplikace jen převede myš do mm výkresu a spustí příkaz.
 import { cellAt } from '../division/cells.ts';
 import { divisionFor } from '../division/data.ts';
+import { runExtent } from '../division/extent.ts';
+import { partRects, rectsBox, runLayout } from '../division/layout.ts';
 import type { DivisionPart } from '../division/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -197,4 +199,30 @@ export function panelCellAt(
   const k = cellAt(l.grid, q.x, q.y);
   const c = k >= 0 && l.owner[k] === null ? l.grid.cells[k] : undefined;
   return c ? { cell: c.key, zone: c.zone } : null;
+}
+
+/**
+ * Obálka cíle nástroje Dělit v bodě `q` roviny panelu (náhled čáry): díl pod bodem, jinak buňka zóny;
+ * `surface` = celý panel (Shift). Null mimo panel stěny.
+ */
+export function divideTargetBox(
+  room: Room,
+  p: RoomElevationPanel,
+  q: Vec2,
+  surface = false,
+): { u0: number; u1: number; v0: number; v1: number } | null {
+  if (p.place !== 'wall' || !p.wallId || !p.side) return null;
+  if (surface) return { u0: p.box.u0, u1: p.box.u1, v0: p.box.v0, v1: p.box.v1 };
+  const l =
+    panelLayout(room, p) ??
+    runLayout(
+      divisionFor(room, p.wallId, p.side),
+      panelRun(p),
+      runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1),
+    );
+  const k = cellAt(l.grid, q.x, q.y);
+  const owner = l.owner[k];
+  const c = l.grid.cells[k];
+  if (!c) return null;
+  return rectsBox(owner ? partRects(l, owner) : c.rects);
 }

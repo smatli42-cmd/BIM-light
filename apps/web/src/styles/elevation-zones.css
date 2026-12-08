@@ -6,8 +6,10 @@
   z-index: 5;
   max-width: calc(100% - 1.6rem);
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  /* Lišta se zalomí, neořízne (návrh dělení ploch 3.3). */
+  flex-wrap: wrap;
+  max-height: 50%;
+  overflow-y: auto;
   white-space: nowrap;
   align-items: center;
   gap: 0.4rem;
@@ -43,4 +45,33 @@
   height: 1rem;
   border: 1px solid var(--line);
   border-radius: 2px;
+}
+
+.zone-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+/* Menu pravého tlačítka na dílu dělení ploch (návrh dělení ploch 3.3). */
+.part-menu {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  min-width: 16rem;
+  padding: 0.3rem;
+  font-size: 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+.part-menu button {
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 0.3rem 0.6rem;
+}
+.part-menu button:hover:not(:disabled) {
+  background: var(--accent-soft);
 }

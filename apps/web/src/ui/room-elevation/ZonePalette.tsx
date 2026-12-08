@@ -1,9 +1,10 @@
 // Lišta úprav povrchů v okně výkresu obkladu (návrh pohled-steny-edit): rozsah úprav (celá místnost / stěna,
 // rozhodnutí uživatele 2026-12-07), přichycení výšky hranice a paleta typů úprav stěn – klik zapne štětec,
-// tažení typu na pás zóny ho přiřadí (stejný příkaz covering.setZone jako štětec a AI).
+// tažení typu na pás zóny ho přiřadí (stejný příkaz covering.setZone jako štětec a AI); nástroje Dělit a Plocha.
 import { kindsFor, type Id } from '@bim-light/core';
 import { saveElevationEdit } from '../../session/elevation-edit.ts';
 import type { Session } from '../../session/session.ts';
+import { Icon } from '../icons/Icon.tsx';
 import '../../styles/elevation-zones.css';
 
 /** Typ přetahovaných dat (id typu úpravy, `NO_TYPE` = bez úpravy). */
@@ -38,25 +39,15 @@ function Chip(p: { s: Session; id: Id | null; name: string; color?: string | und
   );
 }
 
-const DRAW = [
-  {
-    mode: 'split',
-    label: 'Svislé dělení',
-    title:
-      'Svislé dělení stěny: klikni na místo dělení – plocha od něj k bližšímu rohu na celou výšku (kout sprchy)',
-  },
-  {
-    mode: 'rect',
-    label: 'Plocha',
-    title:
-      'Plocha na stěně: táhni obdélník (čtverec uprostřed stěny, obklad jen v části délky); vlastní typ a spárořez',
-  },
-] as const;
+const DIRS = { v: 'Svisle', h: 'Vodorovně' } as const;
 
-/** Kreslení plochy přes zóny (krok C připomínek 2026-12-07): svislé dělení, obdélník; typ ze štětce. */
+/**
+ * Nástroje dělení ploch (návrh dělení ploch 3.3): Dělit (klávesa X, mezerník = směr čáry) a Plocha
+ * (obdélník); typ nové plochy ze štětce.
+ */
 function DrawButtons({ s }: { s: Session }) {
   const e = s.elevationEdit;
-  const toggle = (mode: 'split' | 'rect') => {
+  const toggle = (mode: 'divide' | 'rect') => {
     if (e.draw === mode) delete e.draw;
     else {
       e.draw = mode;
@@ -64,19 +55,36 @@ function DrawButtons({ s }: { s: Session }) {
     }
     s.changed();
   };
+  const dir = e.divideDir ?? 'v';
   return (
     <>
-      {DRAW.map((d) => (
+      <button
+        class={e.draw === 'divide' ? 'zone-origin on' : 'zone-origin'}
+        data-testid="elevation-draw-divide"
+        title="Dělit (X): klik do dílu nebo pásu zóny = čára přes díl pod kurzorem; Shift = přes celou plochu; mezerník = svisle / vodorovně; Esc konec"
+        onClick={() => toggle('divide')}
+      >
+        <Icon name="split" size={16} />
+        Dělit
+      </button>
+      {e.draw === 'divide' && (
         <button
-          key={d.mode}
-          class={e.draw === d.mode ? 'zone-origin on' : 'zone-origin'}
-          data-testid={`elevation-draw-${d.mode}`}
-          title={`${d.title}; typ ze štětce, Esc konec`}
-          onClick={() => toggle(d.mode)}
+          class="zone-origin"
+          data-testid="elevation-divide-dir"
+          title="Směr čáry nástroje Dělit (mezerník)"
+          onClick={() => ((e.divideDir = dir === 'v' ? 'h' : 'v'), s.changed())}
         >
-          {d.label}
+          {DIRS[dir]}
         </button>
-      ))}
+      )}
+      <button
+        class={e.draw === 'rect' ? 'zone-origin on' : 'zone-origin'}
+        data-testid="elevation-draw-rect"
+        title="Plocha na stěně: táhni obdélník (čtverec uprostřed stěny, kout sprchy); vlastní typ a spárořez; typ ze štětce, Esc konec"
+        onClick={() => toggle('rect')}
+      >
+        Plocha
+      </button>
     </>
   );
 }

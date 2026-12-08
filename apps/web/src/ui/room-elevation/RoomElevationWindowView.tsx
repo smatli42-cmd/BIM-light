@@ -11,6 +11,7 @@ import { CanvasOverlays } from '../Overlays.tsx';
 import { RoomElevationCanvas } from './RoomElevationCanvas.tsx';
 import { FaceMissingBar } from './FaceMissingBar.tsx';
 import { ZonePalette } from './ZonePalette.tsx';
+import { PartMenu } from './PartMenu.tsx';
 
 const DETAILS = [
   ['coarse', 'Hrubá'],
@@ -50,6 +51,17 @@ function NarrowToggle(p: { on: boolean; suffix: string; onSet: (v: boolean) => v
       />
       Úzké řezy
     </label>
+  );
+}
+
+/** Lišta úprav, menu dílu a překryvy jen v aktivním okně. */
+function ActiveOverlays({ s }: { s: Session }) {
+  return (
+    <>
+      <ZonePalette s={s} />
+      <PartMenu s={s} />
+      <CanvasOverlays session={s} />
+    </>
   );
 }
 
@@ -99,8 +111,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
         </span>
         <FaceMissingBar s={s} e={e} />
         <RoomElevationCanvas s={s} id={e.id} index={index} />
-        {!suffix && <ZonePalette s={s} />}
-        {!suffix && <CanvasOverlays session={s} />}
+        {!suffix && <ActiveOverlays s={s} />}
       </main>
     </section>
   );

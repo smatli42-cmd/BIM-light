@@ -21,8 +21,10 @@ export interface FacePick {
   readonly side: FaceSide;
   /** Vybraná výšková zóna líce (klik do pásu ve výkresu obkladu); chybí = celý líc. */
   readonly zone?: number;
-  /** Vybraná plocha přes zóny (`CoveringRegion.id`), krok C připomínek 2026-12-07. */
+  /** Vybraný díl dělení plochy (`DivisionPart.id`, návrh dělení ploch 3.3); dřív plocha přes zóny. */
   readonly region?: string;
+  /** Další vybrané díly téže plochy (Shift+klik) – Sloučit; `region` je první z nich. */
+  readonly parts?: readonly string[];
 }
 
 /**

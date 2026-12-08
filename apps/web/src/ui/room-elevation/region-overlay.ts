@@ -1,6 +1,6 @@
-// Pomocná kresba ploch přes zóny v okně výkresu obkladu (jen obrazovka): vybraná plocha obrysem výběru,
-// při kreslení čárkovaný obdélník nebo svislá čára dělení s popiskem přichycení a rozměry.
-import { elevationRegions, toDrawing, type Model, type RoomElevationPanel, type Vec2 } from '@bim-light/core';
+// Pomocná kresba dělení ploch v okně výkresu obkladu (jen obrazovka): vybrané díly obrysem výběru, při
+// kreslení čárkovaný obdélník (Plocha) nebo čára nástroje Dělit přes cílový díl s popiskem přichycení.
+import { elevationParts, toDrawing, type Model, type RoomElevationPanel, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, SELECT } from '../../render/overlay.ts';
 import type { Session } from '../../session/session.ts';
@@ -25,6 +25,21 @@ function label(ctx: CanvasRenderingContext2D, at: Vec2, text: string) {
 
 const snapText = (input: RegionInput) => [input.at?.u?.label, input.at?.v?.label].filter(Boolean).join(' × ');
 
+/** Čára nástroje Dělit přes obálku cíle a vzdálenosti od levého / spodního okraje dílu. */
+function divideLine(ctx: CanvasRenderingContext2D, input: RegionInput, scr: (u: number, w: number) => Vec2) {
+  const b = input.divideBox;
+  const at = input.at;
+  if (!b || !at) return;
+  const v = input.dir === 'v';
+  const pos = v ? Math.min(b.u1, Math.max(b.u0, at.point.x)) : Math.min(b.v1, Math.max(b.v0, at.point.y));
+  dashed(ctx, v ? [scr(pos, b.v0), scr(pos, b.v1)] : [scr(b.u0, pos), scr(b.u1, pos)], false);
+  const d = Math.round(v ? pos - b.u0 : pos - b.v0);
+  const rest = Math.round(v ? b.u1 - pos : b.v1 - pos);
+  const where = input.shift ? 'celá plocha' : 'díl';
+  const text = [snapText(input), `${d} | ${rest} mm (${where})`].filter(Boolean).join(' · ');
+  label(ctx, v ? scr(pos, b.v1) : scr(b.u1, pos), text);
+}
+
 function drawing(ctx: CanvasRenderingContext2D, v: Viewport, input: RegionInput) {
   const p: RoomElevationPanel | null = input.panel;
   const at = input.at;
@@ -39,17 +54,12 @@ function drawing(ctx: CanvasRenderingContext2D, v: Viewport, input: RegionInput)
     label(ctx, scr(r.b.x, r.b.y), [snapText(input), size].filter(Boolean).join(' · '));
     return;
   }
-  if (input.drawing === 'split') {
-    dashed(ctx, [scr(at.point.x, p.box.v0), scr(at.point.x, p.box.v1)], false);
-    const fromEnd = Math.round(Math.min(at.point.x - p.box.u0, p.box.u1 - at.point.x));
-    label(ctx, scr(at.point.x, p.box.v1), [at.u?.label, `${fromEnd} mm od rohu`].filter(Boolean).join(' · '));
-    return;
-  }
+  if (input.drawing === 'divide') return divideLine(ctx, input, scr);
   const t = snapText(input);
   if (t) label(ctx, scr(at.point.x, at.point.y), t);
 }
 
-/** Překreslí pomocnou kresbu ploch nad výkresem. */
+/** Překreslí pomocnou kresbu dělení nad výkresem. */
 export function drawRegionOverlay(
   ctx: CanvasRenderingContext2D,
   v: Viewport,
@@ -59,14 +69,18 @@ export function drawRegionOverlay(
   input: RegionInput,
 ) {
   const f = s.selection.face;
-  if (f?.region)
-    for (const r of elevationRegions(model, id)) {
-      if (r.region.id !== f.region || r.wallId !== f.wallId || r.side !== f.side) continue;
-      const a = v.toScreen({ x: r.x0, y: r.y1 });
-      const b = v.toScreen({ x: r.x1, y: r.y0 });
-      ctx.strokeStyle = SELECT;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+  if (f?.region) {
+    const ids = [f.region, ...(f.parts ?? [])];
+    ctx.strokeStyle = SELECT;
+    ctx.lineWidth = 2;
+    for (const x of elevationParts(model, id)) {
+      if (!ids.includes(x.part.id) || x.wallId !== f.wallId || x.side !== f.side) continue;
+      for (const r of x.rects) {
+        const a = v.toScreen({ x: r.x0, y: r.y1 });
+        const b = v.toScreen({ x: r.x1, y: r.y0 });
+        ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      }
     }
+  }
   if (input.drawing || input.active) drawing(ctx, v, input);
 }

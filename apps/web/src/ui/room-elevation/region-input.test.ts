@@ -1,9 +1,9 @@
-// Krok C připomínek 2026-12-07: plochy přes zóny v okně výkresu obkladu – obdélník tažením, svislé dělení
-// klikem, tažení hrany, klik = výběr / štětec, Esc; vše jedním příkazem = jeden krok Zpět.
+// Dělení ploch v okně výkresu obkladu (návrh dělení ploch 3.3; dřív krok C připomínek 2026-12-07): obdélník
+// tažením, Dělit klikem, Shift+klik výběr více dílů, Sloučit, tažení čáry, štětec, Esc; každé = jeden krok Zpět.
 import {
   buildSample,
   elevationOrigins,
-  elevationRegions,
+  elevationParts,
   findSample,
   sequentialIds,
   type RoomElevationPanel,
@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { Viewport } from '../../canvas/viewport.ts';
 import { Session } from '../../session/session.ts';
 import { ElevationInput } from './elevation-input.ts';
+import { mergeSelected } from './part-actions.ts';
 
 function setup() {
   const s = new Session(buildSample(findSample('vykres-obkladu')!, sequentialIds()));
@@ -28,54 +29,81 @@ function setup() {
   return { s, id, v, input, panel, scr };
 }
 
-describe('připomínky výkres obkladu 2026-12-07 / C: plochy na stěně v okně výkresu', () => {
-  it('C11: „Plocha“ + tažení obdélníku = covering.addRegion, výběr nové plochy, konec kreslení, Zpět', () => {
+const parts = (s: Session, id: string) => elevationParts(s.model, id);
+const width = (r: { rects: readonly { x0: number; x1: number }[] }) =>
+  Math.max(...r.rects.map((x) => x.x1)) - Math.min(...r.rects.map((x) => x.x0));
+
+describe('navrh-deleni-ploch / 3.3 ovládání ve výkresu obkladu', () => {
+  it('C11: „Plocha“ + tažení obdélníku = covering.addRegion, výběr nového dílu, konec kreslení, Zpět', () => {
     const { s, id, input, panel, scr } = setup();
     s.elevationEdit.draw = 'rect';
     s.elevationEdit.brush = 'cov-paint-white';
     expect(input.status(null)).toMatch(/Plocha: táhni obdélník/);
-    const a = scr(panel, 400, 700);
-    const b = scr(panel, 1000, 1300);
-    input.down(a, 0, false, true);
-    input.move(b, true);
+    input.down(scr(panel, 400, 700), 0, false, true);
+    input.move(scr(panel, 1000, 1300), true);
     expect(input.regions.rect).not.toBeNull();
     input.up();
-    const [r] = elevationRegions(s.model, id);
-    expect(r!.region.typeId).toBe('cov-paint-white');
-    expect(r!.span.u1 - r!.span.u0).toBeCloseTo(600, -1);
+    const [r] = parts(s, id);
+    expect(r!.part.typeId).toBe('cov-paint-white');
+    expect(width(r!)).toBeCloseTo(600, -1);
     expect(s.elevationEdit.draw).toBeUndefined();
-    expect(s.selection.face?.region).toBe(r!.region.id);
+    expect(s.selection.face?.region).toBe(r!.part.id);
     s.undo();
-    expect(elevationRegions(s.model, id)).toEqual([]);
+    expect(parts(s, id)).toEqual([]);
   });
 
-  it('C12: svislé dělení klikem u rohu (přichytí se na roh / střed), tažení hrany, klik se štětcem obarví', () => {
+  it('Dělit: klik do pásu = čára přes pás (přichytí se na střed), nástroj zůstane; Shift+klik vybere dva díly, Sloučit', () => {
     const { s, id, input, panel, scr } = setup();
-    s.elevationEdit.draw = 'split';
+    s.elevationEdit.draw = 'divide';
     const mid = (panel.box.u0 + panel.box.u1) / 2;
     const at = scr(panel, mid + 3, 1000);
     input.move(at, false);
     expect(input.regions.at?.u?.label).toBe('střed stěny');
+    expect(input.regions.divideBox).not.toBeNull();
     input.down(at, 0);
     input.up();
-    const r = elevationRegions(s.model, id)[0]!;
-    expect(r.span.u0).toBeCloseTo(Math.round(mid), 0);
-    expect(r.span.v1).toBeCloseTo(panel.box.v1);
-    // Tažení levé hrany o 300 mm doleva (Alt = bez přichycení).
-    const edge = scr(panel, r.span.u0, 1000);
-    expect(input.cursor(edge)).toBe('ew-resize');
-    input.down(edge, 0, false, true);
-    input.move(scr(panel, r.span.u0 - 300, 1000), true);
+    expect(s.elevationEdit.draw).toBe('divide');
+    const two = parts(s, id).filter((p) => p.wallId === panel.wallId);
+    expect(two).toHaveLength(2);
+    // Vodorovná čára přes levý díl.
+    s.elevationEdit.divideDir = 'h';
+    input.move(scr(panel, mid / 2, 600), true);
+    input.down(scr(panel, mid / 2, 600), 0, false, true);
+    input.up();
+    expect(parts(s, id).filter((p) => p.wallId === panel.wallId)).toHaveLength(3);
+    delete s.elevationEdit.draw;
+    // Klik + Shift+klik: dva sousední díly, Sloučit = jeden díl.
+    input.down(scr(panel, mid / 2, 300), 0);
+    input.up();
+    input.down(scr(panel, mid / 2, 900), 0, false, false, true);
+    input.up();
+    expect([s.selection.face?.region, ...(s.selection.face?.parts ?? [])]).toHaveLength(2);
+    mergeSelected(s);
+    expect(parts(s, id).filter((p) => p.wallId === panel.wallId)).toHaveLength(2);
+    s.undo();
+    expect(parts(s, id).filter((p) => p.wallId === panel.wallId)).toHaveLength(3);
+  });
+
+  it('tažení dělicí čáry ji posune (náhled, kurzor), klik se štětcem obarví díl', () => {
+    const { s, id, input, panel, scr } = setup();
+    s.elevationEdit.draw = 'divide';
+    const mid = Math.round((panel.box.u0 + panel.box.u1) / 2);
+    input.down(scr(panel, mid, 1000), 0, false, true);
+    input.up();
+    delete s.elevationEdit.draw;
+    const line = scr(panel, mid, 1000);
+    expect(input.cursor(line)).toBe('ew-resize');
+    input.down(line, 0, false, true);
+    input.move(scr(panel, mid - 300, 1000), true);
     expect(input.previewModel()).not.toBeNull();
     input.up();
-    expect(elevationRegions(s.model, id)[0]!.span.u0).toBeCloseTo(r.span.u0 - 300, -1);
-    // Štětec: klik do plochy ji obarví.
+    const left = parts(s, id).find((p) => p.wallId === panel.wallId)!;
+    expect(width(left)).toBeCloseTo(mid - 300 - panel.box.u0, -1);
     s.elevationEdit.brush = 'cov-paint-white';
-    const inside = scr(panel, panel.box.u1 - 100, 500);
-    input.down(inside, 0);
+    input.down(scr(panel, panel.box.u1 - 100, 500), 0);
     input.up();
-    expect(elevationRegions(s.model, id)[0]!.region.typeId).toBe('cov-paint-white');
-    expect(s.selection.face?.region).toBe('p1');
+    const right = parts(s, id).filter((p) => p.wallId === panel.wallId)[1]!;
+    expect(right.part.typeId).toBe('cov-paint-white');
   });
 
   it('C13: Esc během kreslení zruší kreslení bez příkazu', () => {
@@ -86,6 +114,6 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na stěně v okně
     input.cancel();
     input.up();
     expect(s.elevationEdit.draw).toBeUndefined();
-    expect(elevationRegions(s.model, id)).toEqual([]);
+    expect(parts(s, id)).toEqual([]);
   });
 });

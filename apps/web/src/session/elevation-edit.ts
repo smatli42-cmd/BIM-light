@@ -13,8 +13,15 @@ export interface ElevationEdit {
   brush?: Id | null;
   /** „Posunout počátek“: další klik do výkresu dá počátek spárořezu do bodu (krok B, 2026-12-07). */
   pickOrigin?: boolean;
-  /** Kreslení plochy přes zóny (krok C): svislé dělení jedním klikem, nebo obdélník tažením. */
-  draw?: 'split' | 'rect';
+  /**
+   * Nástroj okna (návrh dělení ploch 3.3): `divide` = Dělit (klik = čára přes díl nebo buňku pod kurzorem,
+   * Shift = přes celou plochu), `rect` = Plocha (obdélník tažením).
+   */
+  draw?: 'divide' | 'rect';
+  /** Směr čáry nástroje Dělit (mezerník přepne). */
+  divideDir?: 'v' | 'h';
+  /** Pravé tlačítko na dílu: místo menu v px plátna okna (jen obrazovka). */
+  menu?: { x: number; y: number };
   /** Nápověda okna výkresu pro stavový řádek (co je pod kurzorem); nepamatuje se. */
   status?: string;
 }

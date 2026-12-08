@@ -1,7 +1,8 @@
 // Info box místnosti › Povrchy: zóna vybraná klikem ve výkresu obkladu (návrh pohled-steny-edit) – typ,
 // horní hrana, rozdělit / sloučit; mění zóny místnosti, nebo jen stěny podle rozsahu z lišty okna výkresu
 // (`zoneTarget` v jádře, stejný výsledek jako klik a tažení). Pod tím počet stěn s vlastními zónami.
-import { hasOverride, zonesFor, zoneTarget, type Room } from '@bim-light/core';
+import { faceKey, hasOverride, zonesFor, zoneTarget, type Room } from '@bim-light/core';
+import { selectParts } from '../room-elevation/part-actions.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { TypeSelect, WALL_KINDS } from './CoveringZones.tsx';
@@ -59,6 +60,39 @@ export function ZonePick({ s, r }: { s: Session; r: Room }) {
         )}
       </div>
       <ZoneButtons s={s} base={base} index={i} mid={mid} canMerge={zones.length > 1 && i < zones.length} />
+      <ZoneDivide s={s} r={r} zone={i} />
+    </div>
+  );
+}
+
+/**
+ * Dělení pásu zóny na díly (návrh dělení ploch 3.3): svisle v polovině nebo mřížka 2 × 2 – jen na vybrané
+ * stěně, pás se rozdělí na díly s typem zóny (čáru pak dotáhnout ve výkresu, díly sloučit / přebarvit).
+ */
+function ZoneDivide({ s, r, zone }: { s: Session; r: Room; zone: number }) {
+  const f = s.selection.face;
+  if (!f) return null;
+  const base = { roomId: r.id, surface: faceKey(f.wallId, f.side), zone };
+  const pick = (created: readonly string[]) => {
+    const part = created.find((id) => id.startsWith('p'));
+    if (part) selectParts(s, f, [part]);
+  };
+  const run = (name: string, extra: object) => {
+    const res = s.run(name, { ...base, ...extra });
+    if (res.ok) pick(res.created);
+  };
+  return (
+    <div class="ib-row" title="Rozdělí pás zóny jen na této stěně na díly s vlastním typem a spárořezem">
+      <span class="muted">Díly</span>
+      <button data-testid="covering-zone-divide-v" onClick={() => run('covering.divide', { dir: 'v' })}>
+        Svisle
+      </button>
+      <button
+        data-testid="covering-zone-divide-grid"
+        onClick={() => run('covering.divideGrid', { cols: 2, rows: 2 })}
+      >
+        2 × 2
+      </button>
     </div>
   );
 }
@@ -72,7 +106,7 @@ function ZoneButtons(p: { s: Session; base: object; index: number; mid: number; 
         title={`Rozdělí zónu ve výšce ${p.mid} mm; hranici pak dotáhněte ve výkresu`}
         onClick={() => p.s.run('covering.splitZone', { ...p.base, at: p.mid })}
       >
-        Rozdělit
+        Vodorovně
       </button>
       <button
         data-testid="covering-zone-merge"

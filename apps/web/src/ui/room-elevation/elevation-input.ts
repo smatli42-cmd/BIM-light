@@ -1,7 +1,7 @@
 // Myš v okně výkresu obkladu (prvky stavby 9): počátek spárořezu obslouží `OriginInput` (tažení úchytu
 // s přichycením, „Posunout počátek“ = klik na bod), hranice a pásy zón povrchů `ZoneInput` (výška obkladu,
 // výběr, štětec). Prostřední tlačítko nebo tah mimo úchyt a hranici posune výkres, klik bez tahu vybere
-// zónu. Plochy přes zóny (svislé dělení, obdélník, hrany, výběr) obslouží `RegionInput` (krok C).
+// zónu. Dělení ploch (Dělit, Plocha, tažení čáry, výběr dílů) obslouží `RegionInput` (návrh dělení ploch).
 // Stavový řádek dostane nápovědu podle toho, co je pod kurzorem.
 import type { Model, Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
@@ -13,7 +13,7 @@ import { ZoneInput } from './zone-input.ts';
 const DRAG_PX = 3;
 const IDLE_HINT =
   'Výkres obkladu: táhni úchyt počátku spárořezu (modrý kroužek) nebo hranici zóny; klik do pásu vybere ' +
-  'zónu, typ z lišty dole = štětec; Svislé dělení / Plocha rozdělí stěnu. Kolečko přiblíží, tah posune výkres.';
+  'zónu, typ z lišty dole = štětec; Dělit / Plocha rozdělí stěnu na díly. Kolečko přiblíží, tah posune výkres.';
 
 export class ElevationInput {
   private pan: Vec2 | null = null;
@@ -37,10 +37,10 @@ export class ElevationInput {
     return !!this.pan;
   }
 
-  down(screen: Vec2, button: number, ctrl = false, alt = false) {
+  down(screen: Vec2, button: number, ctrl = false, alt = false, shift = false) {
     this.click = null;
     if (button === 0 && this.origins.down(screen, alt)) return;
-    if (button === 0 && this.regions.down(screen, alt)) return;
+    if (button === 0 && this.regions.down(screen, alt, shift)) return;
     if (button === 0 && this.zones.down(screen, ctrl)) return;
     if (button === 0 || button === 1) {
       this.pan = screen;
@@ -48,9 +48,9 @@ export class ElevationInput {
     }
   }
 
-  move(screen: Vec2, alt: boolean): boolean {
+  move(screen: Vec2, alt: boolean, shift = false): boolean {
     if (this.zones.active) return this.zones.move(screen, alt);
-    if (this.regions.active || this.regions.drawing) return this.regions.move(screen, alt);
+    if (this.regions.active || this.regions.drawing) return this.regions.move(screen, alt, shift);
     const c = this.click;
     if (c && Math.hypot(screen.x - c.at.x, screen.y - c.at.y) > DRAG_PX) this.click = null;
     if (this.pan) {

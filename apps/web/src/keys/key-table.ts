@@ -14,6 +14,7 @@ export type KeyContext =
   | 'Kreslení 2D'
   | 'Trám'
   | 'Okno a dveře'
+  | 'Výkres obkladu'
   | 'Zadávání čísel';
 
 export interface KeyEntry {
@@ -127,6 +128,10 @@ const OTHER: readonly KeyEntry[] = [
   k('M', 'Kreslení 2D', 'Druh úseku řetězové čáry a šrafy (úsečka / oblouk)'),
   k('Enter', 'Kreslení 2D', 'Dokončit řetězovou čáru / uzavřít šrafu'),
   k('Backspace', 'Kreslení 2D', 'Ubrat poslední bod'),
+  k('X', 'Výkres obkladu', 'Nástroj Dělit (dělení ploch) zapnout / vypnout'),
+  k('Space', 'Výkres obkladu', 'Dělit: směr čáry svisle / vodorovně'),
+  k('Delete', 'Výkres obkladu', 'Zrušit dělení vybraných dílů', 'covering.unmergePart'),
+  k('Escape', 'Výkres obkladu', 'Konec nástroje, štětce a menu'),
   k('Tab', 'Zadávání čísel', 'Další pole trackeru (ΔX, ΔY, délka, úhel)'),
   k('Enter', 'Zadávání čísel', 'Potvrdit zadané číslo'),
 ];

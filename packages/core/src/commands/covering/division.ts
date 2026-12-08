@@ -2,6 +2,7 @@
 // svisle / vodorovně přes díl nebo celou plochu, mřížka n × m. Stejné příkazy volá info box, pravé tlačítko,
 // nástroj Dělit ve výkresu obkladu i AI; každý je jeden krok Zpět.
 import { bindAt, divideGrid, divideTarget } from '../../division/divide.ts';
+import { rectsBox } from '../../division/layout.ts';
 import { dividerPos } from '../../division/segments.ts';
 import type { DividerAt } from '../../division/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -25,10 +26,11 @@ const FROM = S.enumOf(
   'od čeho se d měří: svislá start / end (začátek / konec líce), vodorovná floor / ceiling',
 );
 
-/** Poloha čáry z `d` + `from`, jinak z bodu `at` (vazba na bližší konec / podlahu). */
+/** Poloha čáry z `d` + `from`, jinak z bodu `at` (vazba na bližší konec / podlahu), jinak střed cíle `mid`. */
 function positionOf(
   p: { dir: 'v' | 'h'; d?: number; from?: DividerAt['from']; at?: { u: number; v: number } },
   ext: Parameters<typeof bindAt>[2],
+  mid: number,
 ): DividerAt {
   if (p.d !== undefined) {
     const from = p.from ?? (p.dir === 'v' ? 'start' : 'floor');
@@ -36,8 +38,7 @@ function positionOf(
       fail('invalid-params', 'Svislá čára se měří od start / end, vodorovná od floor / ceiling');
     return { from, d: p.d };
   }
-  if (!p.at) fail('invalid-params', 'Zadej polohu čáry d, nebo bod at');
-  return bindAt(p.dir, p.dir === 'v' ? p.at.u : p.at.v, ext);
+  return bindAt(p.dir, p.at ? (p.dir === 'v' ? p.at.u : p.at.v) : Math.round(mid), ext);
 }
 
 export const coveringDivide = defineCommand<
@@ -48,7 +49,7 @@ export const coveringDivide = defineCommand<
   description:
     'Rozdělí díl plochy povrchu (nebo buňku zóny) čarou: dir v = svislá, h = vodorovná. Cíl: part (id dílu), ' +
     'cell, at (bod u, v – díl nebo buňka pod ním), nebo zone. Poloha d (mm) od from (svislá start / end líce, ' +
-    'vodorovná floor / ceiling), nebo bod at. extent part (výchozí) = čára jen přes díl, surface = přes ' +
+    'vodorovná floor / ceiling), nebo bod at; bez polohy v polovině cíle. extent part (výchozí) = čára jen přes díl, surface = přes ' +
     'celou plochu. Díl vlevo / dole si nechá id, typ a počátek, nový díl má stejný typ (created = [id čáry, ' +
     'id nového dílu]); buňka zóny se rozdělí na dva díly s typem zóny. Díly ukáže dotaz covering.division.',
   group: GROUP,
@@ -72,7 +73,10 @@ export const coveringDivide = defineCommand<
     const c = faceCtx(model, p.roomId, p.surface);
     const t = targetOf(c, p);
     const ext = c.exts[t.run] ?? fail('not-found', 'Úsek neexistuje');
-    const at = positionOf(p, ext);
+    const l = c.layout(t.run);
+    const box = rectsBox(t.cells.flatMap((k) => l.grid.cells[k]?.rects ?? []));
+    const mid = box ? (p.dir === 'v' ? (box.u0 + box.u1) / 2 : (box.v0 + box.v1) / 2) : 0;
+    const at = positionOf(p, ext, mid);
     const near = p.at ? (p.dir === 'v' ? p.at.v : p.at.u) : undefined;
     const pos = dividerPos({ id: '', dir: p.dir, at, ends: ['edge', 'edge'] }, ext);
     if (!(pos > 0 && pos < (p.dir === 'v' ? ext.length : ext.vt))) fail('invalid', 'Čára leží mimo plochu');
