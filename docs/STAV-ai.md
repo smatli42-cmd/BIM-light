@@ -5,6 +5,16 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### K6b obrázek zpět AI, odolnost, průběh (2026-12-08) – scéna `?ukazka=schodiste-ai-okno&ai`
+
+- Kresba z `drawing.render` jde AI jako **obrázek PNG** (canvas v prohlížeči, `ai/svg-png.ts`, delší strana nejvýš
+  1 600 px) s popisem; AI si výsledek prohlédne a opraví sama. Když převod selže, dostane aspoň popis.
+- Okno: „AI pracuje… kolo 3 / 12 · 25 s“, nástroje česky s kódem v závorce, cena celého rozhovoru; panel na výšku
+  okna (náhled a rozhovor se posouvají, pole zadání a Potvrdit / Zahodit vždy vidět).
+- Opravy z kontroly K6a: výjimka nástroje jde AI zpět jako chyba (rozhovor se nerozbije), výjimka při přehrání
+  vrátí editor před dávku, po chybě API se další zpráva spojí s nezodpovězenou, Potvrdit po ruční změně projektu
+  zapíše nad současný stav a řekne to. Testy `ai-k6b.test.ts`, e2e `okno-ai-k6b.spec.ts` (pomocník `ai-mock.ts`).
+
 ### K6a okno AI v aplikaci (2026-12-08) – scéna `?ukazka=schodiste-ai-okno&ai`
 
 - Pravá lišta › **AI**: rozhovor, vlastní klíč k API Claude (Nastavení AI: klíč, model, strop kol), zadání slovy.
@@ -106,7 +116,12 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 16. Ke každému dotazu jde AI řádek „Kontext aplikace“ (aktivní podlaží, vybrané prvky), aby „v tomto otvoru“
     šlo najít bez dotazu.
 17. Po Potvrdit rozhovor pokračuje nad novou kopií (AI ví, co se zapsalo); Nový rozhovor začne načisto.
-18. Cena dotazu je odhad z ceníku (vstup, výstup, mezipaměť); přesná čísla jsou v Claude Console.
+18. Cena dotazu je odhad z ceníku (vstup, výstup, mezipaměť); přesná čísla jsou v Claude Console. Cena
+    rozhovoru se počítá cenou právě zvoleného modelu.
+19. Obrázek pro AI: PNG z canvasu, bílé pozadí, delší strana nejvýš 1 600 px (víc obrázek nezlepší, ≈ 2 000 tokenů).
+20. Potvrdit po ruční změně projektu během návrhu: neblokuje se (zamknout projekt by zdržovalo; návrh se použije na
+    současný stav); příkazy, které už nesedí, dávku celou odmítnou, jinak se zapíše s upozorněním v okně.
+21. Během běhu AI zůstává projekt ovladatelný (AI pracuje na kopii); okno ukazuje kolo a čas, Přerušit platí hned.
 
 ## Otevřené
 
@@ -115,5 +130,6 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 - Kontrola nevidí schodiště za lícem stěny – oprava „prodloužit rameno“ může vést do zdi (fronta K0-1, K3).
 - `stair.context` bez `region` vrátí celé podlaží (fronta K0-2).
 - `stair.context` zatím neříká, kde je nástup / výstup vůči dveřím (průchodná výška nad dveřmi až v K3).
-- Okno AI: obrázek kresby zpět AI jako PNG a samooprava podle něj (K6b).
+- Okno AI: ukládat rozhovor s projektem? (teď platí do zavření stránky); streamování textu odpovědi.
+- Běh okna AI se skutečným klíčem (uživatel) – výsledek do tabulky Běhy s AI.
 - Další nástroje mostu podle etap K1–K3 (štítky, vazby k hraně, kontrola kolizí); obrázek 3D až s 3D v jádře.

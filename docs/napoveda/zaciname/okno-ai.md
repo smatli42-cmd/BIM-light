@@ -17,7 +17,9 @@ stejná sada nástrojů jako [Most k AI](napoveda:most-k-ai)).
    zavření stránky.
 2. Napiš zadání a **Odeslat** (Enter; nový řádek Shift+Enter). „Tento otvor“ nebo „tato místnost“ = to, co
    máš právě vybrané – AI dostane podlaží a vybrané prvky jako kontext.
-3. AI pracuje na **kopii projektu**: v okně vidíš, co čte a co zadává (řádky ›). Projekt se zatím nemění.
+3. AI pracuje na **kopii projektu**: v okně vidíš, co čte a co zadává (řádky › s názvem příkazu), které kolo
+   běží a jak dlouho. Výsledek si AI nechá nakreslit a **prohlédne si obrázek** půdorysu – co na něm nesedí,
+   opraví sama. Projekt se zatím nemění.
 4. Na konci se ukáže **náhled**: půdorys schodiště, n × h × b, výšky po ramenech, nálezy kontroly a seznam
    příkazů. **Potvrdit** zapíše celou dávku do projektu jako **jeden krok Zpět** („AI: …“), **Zahodit** ji
    zahodí beze stopy.
@@ -40,8 +42,8 @@ Zkus to na ukázce [hala s otvorem ve stropě](ukazka:schodiste-ai-okno).
 ## Kolik to stojí
 
 Platíš přímo Anthropicu podle spotřeby tokenů (token ≈ ¾ slova). Pod rozhovorem je řádek **Poslední dotaz**:
-tokeny vstupu (z toho z mezipaměti) a výstupu a odhad ceny v USD. Orientačně jedno schodiště (5–10 kol volání
-nástrojů, obrázek kresby):
+tokeny vstupu (z toho z mezipaměti) a výstupu a odhad ceny v USD; od druhého dotazu i **rozhovor celkem**. Orientačně jedno schodiště (5–10 kol volání
+nástrojů, jeden až dva obrázky kresby po asi 2 000 tokenech):
 
 | Model | Cena za milion tokenů (vstup / výstup) | Jedno zadání schodiště |
 |---|---|---|
@@ -67,4 +69,6 @@ v Claude Console (Usage).
 - **„Chyba sítě“** – bez internetu AI nejde; projekt se nezměnil.
 - **AI došel počet kol** – zkontroluj náhled; napiš „pokračuj“, nebo zvyš strop v Nastavení AI.
 - **„Dávku nejde zapsat“** – mezitím jsi projekt změnil tak, že příkaz AI už nesedí; Zahodit a zadat znovu.
+- **„Projekt se během návrhu změnil“** – zapsalo se nad současný stav; výsledek zkontroluj (Zpět vrátí celou
+  dávku).
 - **Přerušit** zastaví AI hned; co stihla, je v náhledu a projekt se nezměnil.

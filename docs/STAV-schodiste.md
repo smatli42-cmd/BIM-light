@@ -5,6 +5,10 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K6b okno AI: kresba zpět AI jako obrázek (2026-12-08)
+
+- AI si navržené schodiště nakreslí a prohlédne obrázek půdorysu; podrobně v `docs/STAV-ai.md` (K6b, 19–21).
+
 ### K6a okno AI v aplikaci (2026-12-08) – scéna `?ukazka=schodiste-ai-okno&ai`
 
 - Schodiště jde zadat slovy v okně AI (pravá lišta › AI, vlastní klíč): náhled půdorysu, n × h × b a nálezy
