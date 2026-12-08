@@ -18,7 +18,7 @@ import { relinkToStorey } from './storey-relink.ts';
 import type { CopyMaps, SelectionIds, Vec3 } from './types.ts';
 
 /** Nositel v hlášce: [s čím, co vybrat]. */
-const CARRIER: Partial<Record<ElementKind, readonly [string, string]>> = {
+export const CARRIER: Partial<Record<ElementKind, readonly [string, string]>> = {
   wall: ['se stěnou', 'stěnu'],
   slab: ['s deskou', 'desku'],
   roof: ['se střechou', 'střechu'],
@@ -57,7 +57,7 @@ function assertCarried(model: Model, sel: SelectionIds): void {
 }
 
 /** Vazba výšky prvku (stěna, schodiště podle registru; místnost má vršek zvlášť); null = výšku nemá. */
-function bindingOf(it: ModelItem): HeightBinding | null {
+export function bindingOf(it: ModelItem): HeightBinding | null {
   if (rulesFor(it.kind).heightBound) return (it.record as { height: HeightBinding }).height;
   if (it.kind !== 'room') return null;
   return { baseStoreyId: it.record.storeyId, baseOffset: it.record.floorOffset ?? 0, top: it.record.top };

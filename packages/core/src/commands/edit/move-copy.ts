@@ -74,7 +74,11 @@ export function copyWithGroups(
     : copySelection(model, sel, vs, ctx);
   const ids = Object.values(sel).flatMap((x) => [...(x ?? [])]);
   const m = regroupCopies(model, r.model, ids, vs.map(translation), r.maps, p.groups ?? 'linked', ctx);
-  return { model: away ? groupsOn(m, r.model, p.storeyId as Id) : m, created: r.created as Id[] };
+  return {
+    model: away ? groupsOn(m, r.model, p.storeyId as Id) : m,
+    created: r.created as Id[],
+    maps: r.maps,
+  };
 }
 
 export const selectionCopy = defineCommand<

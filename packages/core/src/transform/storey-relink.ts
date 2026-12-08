@@ -12,7 +12,7 @@ import { allItems, itemStorey, kindName, updateItems, type ModelItem } from '../
 import type { CopyMaps } from './types.ts';
 
 /** Vazby, bez kterých prvek obstojí sám (zruší se, když jejich cíl na cílové podlaží nejde). */
-const OPTIONAL = new Set([
+export const OPTIONAL = new Set([
   'place',
   'startCut',
   'endCut',
@@ -43,7 +43,7 @@ function withoutOtherStoreys(model: Model, storeyId: Id): Model {
 }
 
 /** Záznam s hodnotou na cestě `a.b[2].c` (cesty polí z kontroly celistvosti). */
-function setPath(rec: unknown, keys: readonly string[], value: unknown): unknown {
+export function setPath(rec: unknown, keys: readonly string[], value: unknown): unknown {
   const [key, ...rest] = keys;
   if (key === undefined) return value;
   if (Array.isArray(rec)) return rec.map((x, i) => (String(i) === key ? setPath(x, rest, value) : x));
@@ -51,9 +51,9 @@ function setPath(rec: unknown, keys: readonly string[], value: unknown): unknown
   return { ...r, [key]: setPath(r[key], rest, value) };
 }
 
-const keysOf = (field: string): string[] => field.match(/[^.[\]]+/g) ?? [];
+export const keysOf = (field: string): string[] => field.match(/[^.[\]]+/g) ?? [];
 
-function withoutLink(rec: Rec, key: string, field: string): Rec {
+export function withoutLink(rec: Rec, key: string, field: string): Rec {
   if (field === key) return { ...rec, [key]: null };
   const { [key]: _dropped, ...rest } = rec;
   return rest;

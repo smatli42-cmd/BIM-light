@@ -81,10 +81,13 @@ import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.t
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
+import { clipboardInspect, clipboardPack } from './clipboard.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
 
 export const CORE_QUERIES = [
   selectionGripsQuery,
+  clipboardPack,
+  clipboardInspect,
   selectionBox,
   sectionMoveVectorQuery,
   viewTemporary,

@@ -27,6 +27,7 @@ import { wallCreate } from './wall/create.ts';
 import { wallChain } from './wall/chain.ts';
 import { wallCopy } from './wall/copy.ts';
 import { wallPaste } from './wall/paste.ts';
+import { clipboardPaste } from './edit/clipboard.ts';
 import { wallAlign, wallRectangle, wallTrimToCorner } from './wall/corner.ts';
 import { wallMoveEndpoint, wallSetLength } from './wall/endpoint.ts';
 import { wallMove, wallOffset, wallRotate } from './wall/move.ts';
@@ -128,6 +129,7 @@ export const CORE_COMMANDS = [
   wallConnect,
   wallCopy,
   wallPaste,
+  clipboardPaste,
   wallTrimToCorner,
   wallAlign,
   wallRectangle,

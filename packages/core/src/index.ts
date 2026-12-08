@@ -54,6 +54,7 @@ export * from './snap/index.ts';
 export * from './trace/index.ts';
 export * from './selection/index.ts';
 export * from './transform/index.ts';
+export * from './clipboard/index.ts';
 export * from './commands/index.ts';
 export * from './queries/index.ts';
 export * from './persistence/index.ts';
