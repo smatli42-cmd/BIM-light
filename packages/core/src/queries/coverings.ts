@@ -78,7 +78,8 @@ export const coveringTypeList = defineQuery<Record<string, never>, unknown>({
     'Typy úprav povrchů (IfcCovering): id, name, kind (paint / plaster / skim / tiling / floor-tiles / ' +
     'flooring / ceiling / skirting) a kindLabel, materialId a materialName, tile (formát mm, spára, barva ' +
     'spáry, zarovnání, vazba, natočení) u obkladu, dlažby, soklu a kazetového podhledu, used = počet ' +
-    'místností, které typ používají, source = klíč původu v knihovně (coveringType.load).',
+    'místností, které typ používají, source = klíč původu v knihovně (coveringType.load), shade = kód ' +
+    'odstínu NCS / RAL, manufacturer, product (prázdné = neurčeno; jen informace, barvu dává materiál).',
   group: 'Povrchy',
   params: S.object({}, []),
   run: (m) =>
@@ -92,6 +93,9 @@ export const coveringTypeList = defineQuery<Record<string, never>, unknown>({
       tile: t.tile ?? null,
       used: coveringTypeUsage(m, t.id),
       source: t.source?.itemId ?? null,
+      shade: t.shade ?? '',
+      manufacturer: t.manufacturer ?? '',
+      product: t.product ?? '',
     })),
 });
 

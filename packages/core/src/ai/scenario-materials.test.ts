@@ -34,7 +34,7 @@ describe('AI scénář: materiály – knihovna, hromadné přidání, použití
     const [xpsId] = c.ai.call<string[]>('material.load', { keys: [xps.key] });
     const ids = c.ai.call<string[]>('material.createMany', {
       materials: [
-        { name: 'Malba zelená', category: 'Omítky', color: '#cfe0b8', hatchId: 'hatch.omitky' },
+        { name: 'Malba zelená', category: 'Povrchové úpravy', color: '#cfe0b8', hatchId: 'hatch.bez-srafy' },
         {
           name: 'Omítka tepelněizolační',
           category: 'Omítky',

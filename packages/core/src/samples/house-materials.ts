@@ -8,9 +8,9 @@ export function houseMaterials(c: SampleContext) {
     materials: [
       {
         name: 'Malba šalvějová',
-        category: 'Omítky',
+        category: 'Povrchové úpravy',
         color: '#b8c4a6',
-        hatchId: 'hatch.omitky',
+        hatchId: 'hatch.bez-srafy',
         note: 'Ukázka: malba jiné barvy přidaná v Editoru typů › Materiály',
       },
     ],

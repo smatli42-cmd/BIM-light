@@ -60,6 +60,7 @@ import { roomTagLeaders } from './room-leaders.ts';
 import { wallTypeLibrary, wallTypeList } from './wall-types.ts';
 import { coveringSurfaces, coveringTypeLibrary, coveringTypeList } from './coverings.ts';
 import { coveringRoom } from './covering-room.ts';
+import { coveringFinishCheck } from './covering-finish-check.ts';
 import { coveringFaceZones } from './covering-face-zones.ts';
 import { coveringOriginPoints } from './covering-origin-points.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
@@ -150,6 +151,7 @@ export const CORE_QUERIES = [
   coveringTypeList,
   coveringTypeLibrary,
   coveringRoom,
+  coveringFinishCheck,
   coveringFaceZones,
   coveringOriginPoints,
   coveringSurfaces,

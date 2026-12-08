@@ -27,8 +27,8 @@ export const MATERIALS_SCENE: Sample = {
     c.run('material.load', { keys: ['insulation-xps'] });
     c.run('material.createMany', {
       materials: [
-        { name: 'Malba zelená', category: 'Omítky', color: '#cfe0b8', hatchId: 'hatch.omitky' },
-        { name: 'Malba modrá', category: 'Omítky', color: '#c4d6e8', hatchId: 'hatch.omitky' },
+        { name: 'Malba zelená', category: 'Povrchové úpravy', color: '#cfe0b8', hatchId: 'hatch.bez-srafy' },
+        { name: 'Malba modrá', category: 'Povrchové úpravy', color: '#c4d6e8', hatchId: 'hatch.bez-srafy' },
         {
           name: 'Omítka tepelněizolační',
           category: 'Omítky',
