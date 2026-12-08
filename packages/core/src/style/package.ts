@@ -95,6 +95,8 @@ function checkReferences(s: DisplaySettings): string[] {
       errors.push(`styl ${st.name}: chybí kombinace přepisů`);
     if (s.layers[st.defaultAnnotationLayerId]?.kind !== 'annotation')
       errors.push(`styl ${st.name}: chybí skupina anotací`);
+    if (st.phaseFilterId && s.overrideCombinations[st.phaseFilterId]?.phase !== true)
+      errors.push(`styl ${st.name}: chybí předvolba fáze`);
   }
   return errors;
 }

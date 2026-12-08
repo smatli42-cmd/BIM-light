@@ -33,6 +33,8 @@ function checkOptions(model: Model, style: Style, p: StyleOptions): void {
   const oc = p.overrideCombinationId;
   if (oc !== undefined && !d.overrideCombinations[oc])
     fail('not-found', `Kombinace přepisů ${oc} neexistuje`);
+  if (oc !== undefined && d.overrideCombinations[oc]?.phase)
+    fail('invalid', 'Předvolba fáze patří do phaseFilterId, ne do kombinace přepisů');
   if (p.phaseFilterId === 'all') fail('invalid', 'Výchozí „vše“ stylu je null');
   checkPhaseFilter(model, p.phaseFilterId);
   const ann = p.defaultAnnotationLayerId;

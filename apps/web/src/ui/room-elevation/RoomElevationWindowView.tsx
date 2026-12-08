@@ -1,3 +1,4 @@
+import { orderedStyles } from '@bim-light/core';
 // Výkres obkladu (rozvinutý pohled místnosti) v pracovním okně místo půdorysu, jako řez: záhlaví se
 // záložkami, výběrem pohledu, stylem, podrobností a měřítkem (příkaz roomElevation.update), pod ním kresba.
 import type { RoomElevation } from '@bim-light/core';
@@ -65,7 +66,7 @@ function StyleSelect(p: { s: Session; value: string; suffix: string; onPick: (id
       value={p.value}
       onChange={(ev) => p.onPick(ev.currentTarget.value)}
     >
-      {Object.values(p.s.model.display.styles).map((x) => (
+      {orderedStyles(p.s.model.display).map((x) => (
         <option key={x.id} value={x.id}>
           {x.name}
         </option>

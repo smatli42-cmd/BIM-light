@@ -1,7 +1,7 @@
 // Nastavení uloženého pohledu (koncepce rozhraní, části 2 F a 4): název, zdroj, styl (kombinace),
 // měřítko, řezná rovina, filtr rekonstrukce; varianta je připravená („podle okna“, přijde s etapou
 // variant). Vše přes příkazy jádra.
-import { workingViewOf, type Id, type View } from '@bim-light/core';
+import { workingViewOf, type Id, type View, orderedStyles } from '@bim-light/core';
 import { phaseChoice, phaseFilters } from '../bottom/phase.tsx';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
@@ -69,7 +69,7 @@ function StyleField({ s, viewId, styleId }: { s: Session; viewId: Id; styleId: I
         value={styleId}
         onChange={(e) => s.run('view.setStyle', { viewId, styleId: e.currentTarget.value })}
       >
-        {Object.values(s.model.display.styles).map((st) => (
+        {orderedStyles(s.model.display).map((st) => (
           <option key={st.id} value={st.id}>
             {st.name}
           </option>

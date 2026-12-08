@@ -1,3 +1,4 @@
+import { orderedStyles } from '@bim-light/core';
 // Řez / pohled (fasáda) v pracovním okně místo půdorysu (pokyn uživatele 2026-11-27, jako 3D pohled):
 // záhlaví okna s výběrem řezu, stylem a měřítkem (příkaz section.update), pod ním kresba z modelu.
 import type { Section } from '@bim-light/core';
@@ -79,7 +80,7 @@ export function SectionWindowView(p: { s: Session; index: number; sec: Section; 
           value={sec.styleId}
           onChange={(e) => upd({ styleId: e.currentTarget.value })}
         >
-          {Object.values(s.model.display.styles).map((x) => (
+          {orderedStyles(s.model.display).map((x) => (
             <option key={x.id} value={x.id}>
               {x.name}
             </option>
