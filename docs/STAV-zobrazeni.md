@@ -7,6 +7,21 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### SP3 – šablony projektu (2026-12-08, návrh `navrh-sablony-pohledy.md` části 4, 6, 9)
+
+- **Jádro** (`core/src/template/`): šablona = projekt bez prvků ve stejném tvaru (`templateModel`, části
+  podlaží / pohledy / prvky), soubor `.bimtpl` (`serializeTemplate`, `parseTemplate` přes `parseProject` –
+  stejné migrace, kontrola tvaru i celistvosti; novější nebo poškozený soubor se odmítne), `TemplateStore`
+  přes `Platform` (složka `sablony/`, verze +1 při přepsání, nahrání ze souboru, poškozený soubor v seznamu),
+  vestavěné *BIM-light – základní* a *Ukázková – rodinný dům* z kódu, `projectFromTemplate` (nová id projektu,
+  budovy a podlaží) a `project.templateRef` pro SP4 (nepovinné, bez migrace). Dotazy `template.pack`,
+  `template.inspect`; AI scénář `ai/scenario-templates.test.ts`.
+- **Aplikace** (`ui/templates/`): Soubor › Nový… (výchozí nahoře, náhled styly / podlaží / pohledy / typy),
+  Uložit jako šablonu… (části, přepsat = nová verze, nastavit výchozí), Šablony… (výchozí, přejmenovat,
+  smazat, stáhnout, nahrát). Šablony v IndexedDB (`platform/template-platform.ts`), výchozí v uloženém
+  nastavení (`template-files.ts`). E2E `sablony.spec.ts`, scéna `sablona`, nápověda `zaciname/sablony-projektu.md`.
+- **Most k AI:** `template_list`, `template_saveAs`, `project_newFromTemplate` (`mcp/src/template-tools.ts`).
+
 ### SP2 – uložené pohledy (2026-12-08, návrh `navrh-sablony-pohledy.md` části 3, 6, 9)
 
 - **Data pohledu:** nepovinné `folder` (složka), `locked` (zámek „přesně podle stylu“), `local.ruleIds` (pravidla
@@ -174,8 +189,32 @@ Etapa SP2 (uložené pohledy; body 1–18 návrhu platí):
 40. **Hromadné změny jsou jeden příkaz `view.setMany`** (jeden krok Zpět); hromadné zamknutí s úpravami se
     zeptá a použije `reset`.
 
+Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
+
+41. **Prvek = vše, co není definice** (`rules/parts.ts`) + napojení stěn a rozvinuté pohledy místností; pohledy
+    v šabloně bez skrytých prvků a přepisů prvků. Automatické pohledy 1–4 se v novém projektu obnoví samy.
+42. **Bez části „podlaží“ zůstane podlaží nejblíž ±0,000**, bez „pohledů“ jeden pohled na podlaží (pracovní
+    okno); „včetně prvků“ ponechá všechna podlaží (prvky by jinak visely ve vzduchu).
+43. **Nový projekt ze šablony: nová id projektu, budovy a podlaží** (IFC instance stavby); typy, styly,
+    materiály a pohledy si id nechají jako v Revitu – SP4 podle nich páruje převzetí.
+44. **`templateRef { id, name, version }` je nepovinné pole projektu bez migrace**; zapíše ho Nový ze šablony.
+45. **Úprava šablony = Nový z ní + Uložit jako šablonu › přepsat** (dialog to předvybere, verze +1); zvláštní
+    režim „Upravujete šablonu“ s pruhem se nezavádí (méně režimů, stejný výsledek).
+46. **Ctrl+N není** – prohlížeč zkratku nepustí (otevře nové okno); doplnit v Tauri.
+47. **Vestavěné šablony mají verzi = SCHEMA_VERSION**; v Šablony… jdou jen nastavit jako výchozí a stáhnout.
+48. **Výchozí šablona je v uloženém nastavení pod `bim-light.project.sablona-vychozi`** – Obnovit rozhraní ji
+    nesmaže; chybí-li šablona, Nový použije *BIM-light – základní* a řekne to.
+49. **Nahrání ze souboru se stejným id nepřepíše novější verzi starší**; přejmenování verzi nemění.
+50. **Šablony v prohlížeči jsou v IndexedDB** (úložiště `sablony`, databáze verze 2); most má složku
+    Dokumenty/BIM-light/sablony (`BIM_LIGHT_SABLONY`, parametr `dir`). V režimu programu `template_saveAs` jen
+    poradí Soubor › Uložit jako šablonu (most na stránku neukládá).
+51. **Údaje projektu (adresa, investor) model zatím nemá;** šablona nuluje jen georeferenci.
+
 ## Otevřené
 
+- SP3: „Uložit do šablony…“ u stylu, typu nebo skupiny v okně Nastavení zobrazení patří k SP4 (stejný
+  mechanismus jako Převzít nastavení); šablony v Tauri ve složce dokumentů; Ctrl+N (Tauri). Náhled ukázkové
+  šablony se poprvé staví z receptu (asi sekundu).
 - SP1: „Obnovit podle předlohy“ (`presetOf`) a výběr předlohy u existujícího stylu zatím nejsou; editor
   kombinace přepisů (pravidla) je NZ8; jedinečnost názvu stylu – fronta SP1-1.
 
