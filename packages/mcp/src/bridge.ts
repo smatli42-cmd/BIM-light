@@ -12,6 +12,7 @@ import {
   toToolName,
   withToolNames,
   type ClipPackage,
+  type LiveCapture,
   type Model,
   type ToolDescription,
 } from '@bim-light/core';
@@ -40,6 +41,13 @@ export const error = (code: string, message: string): McpResult => ({
   content: [text({ ok: false, error: { code, message } })],
   isError: true,
 });
+
+/** Snímek plátna ze stránky (most naživo M2): PNG jako obrázek MCP a popis (pohled, podlaží, měřítko, velikost). */
+function captureReply(d: LiveCapture): McpResult {
+  if (typeof d?.png !== 'string' || !d.png) return error('capture', 'Stránka nevrátila obrázek');
+  const { png, ...info } = d;
+  return { content: [{ type: 'image', data: png, mimeType: 'image/png' }, text(info)] };
+}
 
 /** Nástroje, které mohou zahodit nebo přepsat práci (klient MCP je může nechat potvrdit). */
 const DESTRUCTIVE = new Set(['stair.delete', 'project.open', 'project.save']);
@@ -83,6 +91,7 @@ export class Bridge {
   /** Výsledek nástroje pro klienta MCP: kresba jako obrázek PNG, jinak JSON s doplněným `tool` u oprav. */
   reply(name: string, data: unknown): McpResult {
     if (name === 'drawing.render') return this.image(data);
+    if (name === 'app.capture') return captureReply(data as LiveCapture);
     return { content: [text(withToolNames(data, this.known))] };
   }
 

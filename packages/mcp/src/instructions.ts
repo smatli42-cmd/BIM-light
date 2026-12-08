@@ -1,5 +1,5 @@
 // Pokyny pro AI při připojení (MCP „instructions“): společné zásady schodiště z jádra (sdílí je i okno AI
-// v aplikaci, K6), práce v otevřeném programu (most naživo, M1) a postup se souborem – dávka, uložení.
+// v aplikaci, K6), práce v otevřeném programu (most naživo, M1) s ověřením snímkem (M2) a postup se souborem.
 import { STAIR_GUIDE } from '@bim-light/core';
 
 export const INSTRUCTIONS = [
@@ -7,7 +7,11 @@ export const INSTRUCTIONS = [
   'Kde pracuješ: když uživatel nedá cestu k souboru („v otevřeném projektu…“), pracuj v otevřeném programu:',
   'app_list (stránky, kde uživatel klikl Soubor › Připojit AI), app_use (při jedné stránce bez appId). Zápisy pak',
   'uživatel vidí hned na plátně; celou úpravu podle jedné věty dělej v ai_batch begin … commit (jeden krok Zpět',
-  '„AI: název“), po zápisu ověř app_state (projekt, pohled, výběr, kroky Zpět) a čísla z stair_get / stair_check.',
+  '„AI: název“). Ověřovací smyčka v programu: po každém zápisu app_capture (snímek plátna, jak ho vidí uživatel;',
+  'na 3D app_view mode 3d + zoomTo id prvku, na jiné podlaží app_view storey) a app_state (errors = chyby programu',
+  'od připojení – nová chyba = oprav nebo řekni uživateli); snímek porovnej se zadáním, čísla ber dál z stair_get /',
+  'stair_check. Nejvýš tři kola oprav, pak stav předej uživateli. app_selection ukáže uživateli, o čem mluvíš.',
+  'app_view a app_selection mění jen pohled a výběr, model ani Zpět ne.',
   'V programu neukládáš: project_save jen poradí Soubor › Uložit – řekni to uživateli. Když app_list nic nenajde,',
   'požádej uživatele o Soubor › Připojit AI. Chyba disconnected = stránka se odpojila a dávka se vrátila.',
   'Postup se souborem: 1) project_open (cesta od uživatele; create + sample pro zkoušku). 2) project_summary,',
