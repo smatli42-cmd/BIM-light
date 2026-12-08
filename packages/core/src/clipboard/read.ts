@@ -12,6 +12,20 @@ import { CLIP_FORMAT, type ClipPackage } from './types.ts';
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** Id výběru jsou seznamy záznamů balíčku a základní bod je číslo – jinak by vložení spadlo nebo ujelo (NaN). */
+function consistent(pkg: ClipPackage, model: Model): boolean {
+  const parts = Object.values(model).filter(isRecord);
+  const known = (id: unknown) => typeof id === 'string' && parts.some((p) => isRecord(p[id]));
+  const ids = Object.values(pkg.selection as Record<string, unknown>);
+  return (
+    Number.isFinite(pkg.base.x) &&
+    Number.isFinite(pkg.base.y) &&
+    isRecord(pkg.source) &&
+    typeof pkg.source.projectName === 'string' &&
+    ids.every((list) => list === undefined || (Array.isArray(list) && list.every(known)))
+  );
+}
+
 /** Balíček z textu JSON nebo z objektu; chyba = odmítnutí s hláškou (příkaz nic nezmění). */
 export function readClipPackage(input: unknown): ClipPackage {
   let raw = input;
@@ -47,6 +61,7 @@ export function readClipPackage(input: unknown): ClipPackage {
   }
   if (!r.ok) fail('invalid', r.error.replace('Soubor', 'Výběr'));
   const model = withAllParts(r.data as unknown as Model).model;
+  if (!consistent(pkg, model)) fail('invalid-params', 'Výběr ve schránce je poškozený');
   if (!r.applied.length) return { ...pkg, model };
   const again = packSelection(model, pkg.selection);
   return { ...again, source: pkg.source, base: pkg.base };

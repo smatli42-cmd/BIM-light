@@ -88,4 +88,19 @@ describe('kopie mezi projekty – definice', () => {
     const r = t.editor.execute('clipboard.paste', { package: { format: 'jiny' }, storeyId: t.storeyId });
     expect(r.ok ? '' : r.error.message).toMatch(/neobsahuje výběr z BIM-light/);
   });
+
+  it('kopie mezi projekty 2 (kontrola kroku): poškozený balíček – id mimo balíček, základ NaN – se odmítne', () => {
+    const p = project(1);
+    const walls = roomWalls(p);
+    const pkg = pack(p, { wallIds: walls }) as unknown as Record<string, unknown>;
+    const t = project(2);
+    const paste = (bad: Record<string, unknown>) => {
+      const r = t.editor.execute('clipboard.paste', { package: { ...pkg, ...bad }, storeyId: t.storeyId });
+      return r.ok ? '' : r.error.message;
+    };
+    expect(paste({ selection: { wallIds: ['NEEXISTUJE'] } })).toMatch(/poškozený/);
+    expect(paste({ selection: { wallIds: 'x' } })).toMatch(/poškozený/);
+    expect(paste({ base: { x: 'a', y: 0 } })).toMatch(/poškozený/);
+    expect(paste({})).toBe('');
+  });
 });

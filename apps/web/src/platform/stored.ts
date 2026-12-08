@@ -94,13 +94,19 @@ export function readStored<T>(spec: StoredSpec<T>, store = browserStore()): T {
   }
 }
 
-/** Zapíše hodnotu v obálce s verzí; bez úložiště nebo v bezpečném režimu se jen nezapamatuje. */
-export function writeStored<T>(spec: StoredSpec<T>, value: T, store = browserStore()) {
-  if (safeMode || !store) return;
+/**
+ * Zapíše hodnotu v obálce s verzí; bez úložiště nebo v bezpečném režimu se jen nezapamatuje.
+ * Vrací false, jen když úložiště zápis odmítlo (plné, zakázané) – schránka mezi kartami pak ohlásí, že se
+ * výběr nevešel. Bez úložiště a v bezpečném režimu je to záměr, ne chyba (true).
+ */
+export function writeStored<T>(spec: StoredSpec<T>, value: T, store = browserStore()): boolean {
+  if (safeMode || !store) return true;
   try {
     store.setItem(spec.key, JSON.stringify({ v: spec.version, data: value }));
+    return true;
   } catch {
     // Plné nebo zakázané úložiště: volba se jen nezapamatuje.
+    return false;
   }
 }
 

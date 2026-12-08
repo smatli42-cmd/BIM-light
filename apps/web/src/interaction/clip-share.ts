@@ -27,7 +27,9 @@ export function packClip(s: Session, sel: SelectionIds): Partial<Clipboard> {
   const stamp = Date.now();
   const r = s.editor.query('clipboard.pack', sel);
   const share = (text: string, error?: string) =>
-    void clipPlatform.current.write({ text, stamp, ...(error ? { error } : {}) }).catch(() => undefined);
+    void clipPlatform.current
+      .write({ text, stamp, ...(error ? { error } : {}) })
+      .catch((e: unknown) => s.toast(e instanceof Error ? e.message : String(e), 'bad'));
   if (!r.ok) {
     share('', r.error.message);
     return { projectId: s.model.project.id, stamp, packError: r.error.message };
@@ -52,7 +54,13 @@ export async function pullShared(s: Session): Promise<void> {
   const shared = await clipPlatform.current.read().catch(() => null);
   if (!shared || shared.stamp <= (s.clipboard?.stamp ?? 0)) return;
   if (shared.error) {
-    s.clipboard = { walls: [], connections: [], base: { x: 0, y: 0 }, packError: shared.error, stamp: shared.stamp };
+    s.clipboard = {
+      walls: [],
+      connections: [],
+      base: { x: 0, y: 0 },
+      packError: shared.error,
+      stamp: shared.stamp,
+    };
     return;
   }
   try {
@@ -80,7 +88,9 @@ export function pasteNote(pkg: ClipPackage, count: number, uses: readonly Defini
   const added = uses.filter((u) => u.action !== 'reuse' && !u.part.startsWith('display.'));
   const names = added.slice(0, 4).map((u) => u.as);
   const more = added.length > 4 ? ` a ${added.length - 4} dalších` : '';
-  const defs = added.length ? ` Nové v projektu: ${names.join(', ')}${more}.` : ' Typy a materiály už v projektu byly.';
+  const defs = added.length
+    ? ` Nové v projektu: ${names.join(', ')}${more}.`
+    : ' Typy a materiály už v projektu byly.';
   return `Vloženo z projektu „${pkg.source.projectName}“: ${count} prvků.${defs}`;
 }
 
@@ -93,7 +103,8 @@ export async function saveSelectionFile(s: Session): Promise<void> {
   const what = kinds.size === 1 && kinds.has('stairIds') ? kindName('stair')[0] : 'Výběr';
   try {
     const name = await clipPlatform.current.saveFile(clipFileName(pkg, what), serializeClipPackage(pkg));
-    if (name) s.toast(`Výběr uložen do souboru ${name}. Vložíš ho v jiném projektu: Soubor › Vložit ze souboru…`);
+    if (name)
+      s.toast(`Výběr uložen do souboru ${name}. Vložíš ho v jiném projektu: Soubor › Vložit ze souboru…`);
   } catch (e) {
     s.toast(`Uložení výběru selhalo: ${e instanceof Error ? e.message : String(e)}`, 'bad');
   }

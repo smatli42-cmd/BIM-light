@@ -51,6 +51,17 @@ describe(`${T}: bezpečné čtení uloženého nastavení`, () => {
     expect(() => writeStored(COUNT, { n: 1 }, undefined)).not.toThrow();
   });
 
+  it('kopie mezi projekty (kontrola kroku): plné úložiště – zápis vrátí false (schránka mezi kartami to ohlásí)', () => {
+    const full = {
+      ...memory(),
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    };
+    expect(writeStored(COUNT, { n: 1 }, full)).toBe(false);
+    expect(writeStored(COUNT, { n: 1 }, memory())).toBe(true);
+  });
+
   it(`${T}: zápis a čtení v obálce s verzí`, () => {
     const st = memory();
     writeStored(COUNT, { n: 7 }, st);
