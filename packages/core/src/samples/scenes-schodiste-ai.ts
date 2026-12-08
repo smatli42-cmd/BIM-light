@@ -66,3 +66,20 @@ export const STAIR_AI_HALL_L: Sample = {
     stairHall(c, { length: 3600, width: 3600, height: 2900, doorTop: true });
   },
 };
+
+/** Etapa K6 – okno AI v aplikaci: hala do L s otvorem ve stropě nad pravou částí (pro „v tomto otvoru…“). */
+export const STAIR_AI_WINDOW: Sample = {
+  key: 'schodiste-ai-okno',
+  title: 'Schodiště K6 – okno AI v aplikaci: hala s otvorem ve stropě',
+  kind: 'scena',
+  date: '2026-12-08',
+  description:
+    'Hala 3 600 × 3 600, 1.NP → 2.NP 2 900, ve ŽB stropě otvor 1 200 × 3 600 u pravé stěny. Otevři v pravé ' +
+    'liště AI, v Nastavení AI zadej svůj klíč k API Claude a napiš: „v otvoru ve stropě udělej schodiště do L ' +
+    's podestou, ŽB s dřevěným obkladem“. AI pracuje na kopii projektu, ukáže náhled (kresba, n × h × b, ' +
+    'nálezy, příkazy) a teprve Potvrdit ho zapíše jako jeden krok Zpět; Zahodit nic nezmění.',
+  build(c) {
+    const upper = stairHall(c, { length: 3600, width: 3600, height: 2900, doorTop: true });
+    c.run('slabOpening.create', { storeyId: upper, rect: { a: vec(2400, 0), b: vec(3600, 3600) } });
+  },
+};

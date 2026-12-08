@@ -1,8 +1,11 @@
 // F – Obsah projektu vpravo a F' – svislá lišta sekcí (koncepce rozhraní, část 2). Křížek panel skryje
 // (víc místa pro výkres), ikona sekce ho znovu otevře. Obsah se záložkami Projekt / Pohledy je krok UI3.
-// Sekce Nápověda: panel nápovědy (návrh nápovědy N1).
+// Sekce Nápověda: panel nápovědy (návrh nápovědy N1). Sekce AI: okno AI s vlastním klíčem (etapa K6).
 import { useEffect, useState } from 'preact/hooks';
 import { helpState } from '../../help/help-state.ts';
+import { AiPanel } from '../ai/AiPanel.tsx';
+import { aiFromUrl } from '../../ai/ai-state.ts';
+import { Guard } from '../guard/Guard.tsx';
 import { HelpPanel } from '../help/HelpPanel.tsx';
 import type { Session } from '../../session/session.ts';
 import { Contents } from '../content/Contents.tsx';
@@ -15,7 +18,7 @@ import { MaterialsPanel } from '../MaterialsPanel.tsx';
 import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
 
-type Section = 'contents' | 'layers' | 'types' | 'materials' | 'hatches' | 'help';
+type Section = 'contents' | 'layers' | 'types' | 'materials' | 'hatches' | 'ai' | 'help';
 /** Typy se upravují ve vlastním okně Editor typů, ne v panelu. */
 const SECTIONS: [Section, IconName, string][] = [
   ['contents', 'contents', 'Obsah'],
@@ -23,6 +26,7 @@ const SECTIONS: [Section, IconName, string][] = [
   ['types', 'wall-types', 'Editor typů'],
   ['materials', 'materials', 'Materiály'],
   ['hatches', 'hatches', 'Šrafy'],
+  ['ai', 'ai', 'AI'],
   // Nápověda (rozhodnutí 2026-11-30, návrh nápovědy 9 bod 1); otevře ji i ?napoveda=<id>.
   ['help', 'book', 'Nápověda'],
 ];
@@ -30,7 +34,7 @@ const SECTIONS: [Section, IconName, string][] = [
 export function ContentPanel({ s }: { s: Session }) {
   useSession(s);
   const help = helpState(s).request;
-  const [open, setOpen] = useState<Section | null>(help > 0 ? 'help' : 'contents');
+  const [open, setOpen] = useState<Section | null>(help > 0 ? 'help' : aiFromUrl() ? 'ai' : 'contents');
   useEffect(() => {
     if (help > 0) setOpen('help');
   }, [help]);
@@ -48,6 +52,11 @@ export function ContentPanel({ s }: { s: Session }) {
           {open === 'layers' && <LayersPanel s={s} />}
           {open === 'materials' && <MaterialsPanel s={s} />}
           {open === 'hatches' && <HatchLibrary />}
+          {open === 'ai' && (
+            <Guard name="Okno AI">
+              <AiPanel s={s} />
+            </Guard>
+          )}
           {open === 'help' && <HelpPanel s={s} />}
         </aside>
       )}

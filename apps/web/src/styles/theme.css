@@ -27,6 +27,9 @@
   --hover: #e9edf3;
   --danger: #d32f2f;
   --danger-soft: #fdeceb;
+  --ok: #2e7d32;
+  --warn: #c25e00;
+  --border: var(--line-strong);
   --aux: #2b8cff;
   --shadow: 0 10px 30px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
   --card-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
@@ -67,6 +70,9 @@
   --hover: #232a35;
   --danger: #ff6b66;
   --danger-soft: #3a1d20;
+  --ok: #66bb6a;
+  --warn: #f0a040;
+  --border: var(--line-strong);
   --aux: #4aa3ff;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
   --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);

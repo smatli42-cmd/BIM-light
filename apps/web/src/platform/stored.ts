@@ -104,6 +104,15 @@ export function writeStored<T>(spec: StoredSpec<T>, value: T, store = browserSto
   }
 }
 
+/** Smaže uloženou hodnotu (Smazat klíč AI); bez úložiště nic. Platí i v bezpečném režimu – mazání nic neohrozí. */
+export function removeStored<T>(spec: StoredSpec<T>, store = browserStore()) {
+  try {
+    store?.removeItem(spec.key);
+  } catch {
+    // Zakázané úložiště: není co mazat.
+  }
+}
+
 /** Klíče nastavení rozhraní (vše `bim-light.` kromě projektů). */
 export function uiKeys(store: KeyValueStore): string[] {
   const keys: string[] = [];

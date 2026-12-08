@@ -1,0 +1,166 @@
+/* Okno AI v pravém panelu (etapa K6): rozhovor, nastavení klíče, náhled dávky. Panel s oknem AI je
+   sloupec na výšku okna: rozhovor a náhled se posouvají, pole zadání a tlačítka zůstávají vidět. */
+.content.panel:has(> .ai) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ai {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 0;
+  flex: 1;
+}
+.ai > :not(.ai-lines):not(.ai-preview) {
+  flex: none;
+}
+.ai-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ai-bar .muted {
+  flex: 1;
+}
+.ai-setup,
+.ai-key {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+.ai-key {
+  padding: 0;
+  border: 0;
+}
+.ai-setup label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.ai-setup label.ai-check {
+  flex-direction: row;
+  align-items: center;
+}
+.ai-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.ai-lines {
+  flex: 1;
+  min-height: 6rem;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  line-height: 1.4;
+}
+.ai-line {
+  display: flex;
+  gap: 0.6rem;
+}
+.ai-who {
+  flex: none;
+  width: 2.2rem;
+  color: var(--muted);
+}
+.ai-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-user .ai-text {
+  font-weight: 600;
+}
+.ai-tool {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.ai-error .ai-text {
+  color: var(--danger);
+}
+.ai-note .ai-text {
+  color: var(--warn);
+}
+.ai-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  flex: 0 1 auto;
+  min-height: 9rem;
+  max-height: 60%;
+  overflow: hidden;
+}
+/* Kresba a nálezy se posouvají, Potvrdit / Zahodit zůstávají vidět pod nimi. */
+.ai-preview-body {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.ai-preview > h3,
+.ai-buttons {
+  flex: none;
+}
+.ai-preview h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--heading);
+}
+.ai-drawing {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.ai-findings {
+  margin: 0.3rem 0;
+  padding-left: 1.6rem;
+  color: var(--warn);
+}
+.ai-ok {
+  margin: 0.3rem 0;
+  color: var(--ok);
+}
+.ai-writes {
+  margin: 0.3rem 0;
+  padding-left: 2rem;
+}
+.ai-buttons,
+.ai-prompt {
+  display: flex;
+  gap: 0.6rem;
+}
+.ai-prompt {
+  align-items: flex-end;
+}
+.ai-prompt textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+}
+.ai-usage {
+  margin: 0;
+  font-size: 0.92em;
+}
+.ai-running {
+  margin: 0;
+}
+.ai button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.ai button.primary:disabled {
+  opacity: 0.5;
+}

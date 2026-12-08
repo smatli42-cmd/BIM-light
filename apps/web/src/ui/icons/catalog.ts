@@ -147,14 +147,15 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   // Aplikace a soubor (lišta A)
   undo: ['soubor', 'Lišta A – Zpět; nápověda zpět'],
   redo: ['soubor', 'Lišta A – Znovu'],
-  'new-file': ['soubor', UNUSED],
+  'new-file': ['soubor', 'Okno AI – nový rozhovor'],
   open: ['soubor', UNUSED],
   save: ['soubor', UNUSED],
   export: ['soubor', UNUSED],
   help: ['soubor', 'Lišta A – průvodní lekce'],
   book: ['soubor', "Lišta F' – Nápověda"],
+  ai: ['panely', "Lišta F' – Okno AI"],
   search: ['soubor', 'Lišta B – hledat příkaz'],
-  settings: ['soubor', UNUSED],
+  settings: ['soubor', 'Okno AI – nastavení (klíč, model)'],
   lock: ['soubor', UNUSED + ' – zámek ručních úprav'],
   'lock-open': ['soubor', UNUSED + ' – odemčeno'],
   // Panely a ovládání (F, F', dialogy)

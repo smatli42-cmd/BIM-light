@@ -78,7 +78,7 @@ import {
   WALL_VIEW_EDIT_SCENE,
 } from './scenes-vykres-obkladu.ts';
 import { COVERING_TYPES_SCENE } from './scenes-povrchy-typy.ts';
-import { STAIR_AI_HALL, STAIR_AI_HALL_L } from './scenes-schodiste-ai.ts';
+import { STAIR_AI_HALL, STAIR_AI_HALL_L, STAIR_AI_WINDOW } from './scenes-schodiste-ai.ts';
 import { STAIR_K3_SCENES } from './scenes-schodiste-k3.ts';
 import { STAIR_K3B_SCENES } from './scenes-schodiste-k3b.ts';
 import { SECTION_WINDOWS_SCENE } from './scenes-rez-okna.ts';
@@ -89,6 +89,7 @@ import { TILE_FEEDBACK_SCENES } from './scenes-obklad-pripominky.ts';
 import { MATERIALS_SCENE } from './scenes-materialy.ts';
 
 export const SCENES: readonly Sample[] = [
+  STAIR_AI_WINDOW,
   MATERIALS_SCENE,
   ...STAIR_K5B_SCENES,
   ...STAIR_K5A_SCENES,

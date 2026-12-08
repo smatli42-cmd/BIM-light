@@ -30,6 +30,7 @@ import './styles/storeys.css';
 import './styles/project.css';
 import './styles/active-hover.css';
 import './styles/help.css';
+import './styles/ai.css';
 import './styles/icon-gallery.css';
 
 // Bezpečný start (základ 35b): značka „start běží“ před vykreslením, smaže se po prvním snímku.
