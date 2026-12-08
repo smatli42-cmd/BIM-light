@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
+import { RATCHET_FILES, RATCHET_IGNORES, RATCHET_RULES, readRatchet } from './tools/display-ratchet.mjs';
 
 export default tseslint.config(
   {
@@ -53,6 +54,14 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // Ráčna nastavení zobrazení (NZ1): generátory kresby nevolí pero ani typ čáry a nevětví podle
+    // podrobnosti – patří to do katalogu položek kresby. Dnešní místa jsou v tools/display-ratchet.json
+    // (smí jen ubývat, hlídá tools/display-ratchet.test.mjs); kdekoli jinde je to chyba.
+    files: RATCHET_FILES,
+    ignores: [...RATCHET_IGNORES, ...Object.keys(readRatchet())],
+    rules: { 'no-restricted-syntax': ['error', ...RATCHET_RULES] },
   },
   {
     files: ['apps/web/**/*.{ts,tsx}'],

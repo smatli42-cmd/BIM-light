@@ -11,7 +11,9 @@ function generators(dir = ROOT) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...generators(path));
-    else if (/^draw.*\.ts$/.test(entry.name) && !entry.name.endsWith('.test.ts')) out.push(path);
+    // Katalog položek kresby (draw-items.ts) jsou data s továrními hodnotami, ne generátor.
+    else if (/^draw.*\.ts$/.test(entry.name) && !/\.test\.ts$|^draw-items\.ts$/.test(entry.name))
+      out.push(path);
   }
   return out;
 }
