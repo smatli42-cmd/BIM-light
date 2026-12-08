@@ -1,16 +1,20 @@
-// Plochy na líci při rozdělení stěny (krok C, nález kontroly 2026-12-07): plocha zůstane na svém místě.
-// Leží-li celá na jedné části, přejde na ni (hrana navázaná na konec líce se naváže na konec té části);
-// plocha přes místo řezu se rozdělí na dvě se stejným id. Počátek spárořezu plochy jde s ní.
-import type { Vec2 } from '../geometry/index.ts';
+// Dělení ploch na líci při rozdělení stěny (návrh dělení ploch Rozhodl Code 8; dřív plochy přes zóny,
+// nález kontroly 2026-12-07): čáry zůstanou na svém místě na té části, kde leží, čáry mimo část se zahodí
+// (díl za nimi se vyhodnotí podle strany, na které část leží); díly se pak spočítají znovu na části
+// (`settle`), díl přes místo řezu je na obou částech se stejným id. Počátek spárořezu dílu jde s ním.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
+import { divisionAt } from '../division/data.ts';
+import { faceExtents } from '../division/extent.ts';
+import { partRun } from '../division/layout.ts';
+import { settle } from '../division/settle.ts';
+import type { Divider, DividerAt, SurfaceDivision } from '../division/types.ts';
 import type { FaceRun } from './faces.ts';
 import { roomRuns } from './pick.ts';
-import { edgeU, regionEdgeAt } from './regions.ts';
-import type { CoveringRegion, RegionEdge } from './types.ts';
 
 type Runs = ReadonlyMap<string, readonly FaceRun[]>;
+type Origins = Readonly<Record<string, { x: number; y: number }>>;
 
 function runsByFace(model: Model, room: Room): Runs {
   const out = new Map<string, FaceRun[]>();
@@ -21,75 +25,105 @@ function runsByFace(model: Model, room: Room): Runs {
   return out;
 }
 
-/** Nová hrana: neoříznutá drží navázání původní hrany, oříznutá se naváže na konec, kde je řez. */
-function edge(u: number, raw: number, len: number, from: RegionEdge['from']): RegionEdge {
-  if (Math.abs(u - raw) < 0.5) return regionEdgeAt(u, len, from);
-  return regionEdgeAt(u, len, u < len / 2 ? 'start' : 'end');
+const posOf = (d: Divider, len: number) => (d.at.from === 'end' ? len - d.at.d : d.at.d);
+
+/** Vazba svislé čáry v `u` na části: drží původní konec, leží-li konec líce i na části, jinak bližší konec. */
+function bind(d: Divider, u: number, R: FaceRun, P: FaceRun): DividerAt {
+  const keepStart = d.at.from === 'start' && Math.abs(P.uOf(R.at(0).point)) < 1;
+  const keepEnd = d.at.from === 'end' && Math.abs(P.uOf(R.at(R.length).point) - P.length) < 1;
+  const r = (x: number) => Math.round(x * 10) / 10;
+  if (keepStart || (!keepEnd && u <= P.length / 2)) return { from: 'start', d: r(u) };
+  return { from: 'end', d: r(P.length - u) };
 }
 
-/** Kus plochy (rozsah lo–hi na původním úseku R) na úseku části P, nebo null. */
-export function regionPiece(r: CoveringRegion, R: FaceRun, P: FaceRun, run: number): CoveringRegion | null {
-  const a = edgeU(r.u0, R.length);
-  const b = edgeU(r.u1, R.length);
-  const [lo, hi] = a <= b ? [r.u0, r.u1] : [r.u1, r.u0];
-  const uLo = Math.min(a, b);
-  const uHi = Math.max(a, b);
-  const pa = P.uOf(R.at(uLo).point);
-  const pb = P.uOf(R.at(uHi).point);
-  const clamp = (u: number) => Math.max(0, Math.min(P.length, u));
-  const s0 = clamp(Math.min(pa, pb));
-  const s1 = clamp(Math.max(pa, pb));
-  if (s1 - s0 <= 0.5) return null;
-  const mid: Vec2 = P.at((s0 + s1) / 2).point;
-  const back = R.uOf(mid);
-  if (back < uLo - 1 || back > uHi + 1) return null;
-  const forward = pa <= pb;
-  const e0 = edge(s0, Math.min(pa, pb), P.length, (forward ? lo : hi).from);
-  const e1 = edge(s1, Math.max(pa, pb), P.length, (forward ? hi : lo).from);
-  const { run: _run, ...rest } = r;
-  return { ...rest, ...(run > 0 && { run }), u0: e0, u1: e1 };
+/**
+ * Dělení úseku `r` líce R přenesené na úsek `j` části P (bez přepočtu dílů), nebo null, když část úsek
+ * nepřekrývá. Podpis s čarou mimo část: strana, na které část leží, se vypustí; opačná podpis zruší.
+ */
+export function divisionPiece(
+  div: SurfaceDivision,
+  r: number,
+  R: FaceRun,
+  P: FaceRun,
+  j: number,
+): SurfaceDivision | null {
+  const back = R.uOf(P.at(P.length / 2).point);
+  if (back < -1 || back > R.length + 1) return null;
+  const own = div.dividers.filter((d) => partRun(d) === r);
+  const pos = new Map(own.map((d) => [d.id, d.dir === 'v' ? P.uOf(R.at(posOf(d, R.length)).point) : NaN]));
+  const sideOf = (id: string): '+' | '-' | null => {
+    const u = pos.get(id);
+    if (u === undefined || Number.isNaN(u)) return null;
+    return u <= 0.5 ? '+' : u >= P.length - 0.5 ? '-' : null;
+  };
+  const out = new Set(own.filter((d) => sideOf(d.id) !== null).map((d) => d.id));
+  // Vodorovná čára, jejíž oba konce jsou za stejným okrajem části, na části neleží.
+  for (const d of own)
+    if (d.dir === 'h') {
+      const [a, b] = d.ends.map(sideOf);
+      if (a && a === b) out.add(d.id);
+    }
+  const run = j > 0 ? { run: j } : {};
+  const dividers = own
+    .filter((d) => !out.has(d.id))
+    .map((d): Divider => {
+      const { run: _r, ...rest } = d;
+      const ends = d.ends.map((e) => (out.has(e) ? 'edge' : e)) as [string, string];
+      const at = d.dir === 'v' ? bind(d, pos.get(d.id) as number, R, P) : d.at;
+      return { ...rest, ...run, at, ends };
+    });
+  const parts = div.parts
+    .filter((p) => partRun(p) === r)
+    .flatMap((p) => {
+      const cells = p.cells.flatMap((sig) => {
+        const terms = sig.split(' ').filter(Boolean);
+        if (terms.some((t) => out.has(t.slice(0, -1)) && sideOf(t.slice(0, -1)) !== t.slice(-1))) return [];
+        return [terms.filter((t) => !out.has(t.slice(0, -1))).join(' ')];
+      });
+      const { run: _r, ...rest } = p;
+      return cells.length ? [{ ...rest, ...run, cells }] : [];
+    });
+  return { dividers, parts };
 }
 
-/** Plochy líců původní stěny rozdělené na části `parts` (první nese id původní stěny). */
-function roomRegions(before: Model, after: Model, room: Room, wallId: Id, parts: readonly Id[]): Room {
+/** Dělení líců původní stěny rozdělené na části `parts` (první nese id původní stěny) a počátky dílů. */
+function roomDivisions(before: Model, after: Model, room: Room, wallId: Id, parts: readonly Id[]): Room {
   const c = room.coverings;
-  const old = c?.wallRegions;
-  if (!c || !old || !Object.keys(old).some((k) => k.startsWith(`${wallId}:`))) return room;
+  const old = c?.divisions;
   const prev = before.rooms[room.id];
-  if (!prev) return room;
+  if (!c || !old || !prev || !Object.keys(old).some((k) => k.startsWith(`${wallId}:`))) return room;
   const R = runsByFace(before, prev);
   const P = runsByFace(after, room);
-  const next: Record<string, CoveringRegion[]> = {};
-  for (const [k, list] of Object.entries(old)) {
+  const next: Record<string, SurfaceDivision> = {};
+  for (const [k, d] of Object.entries(old)) {
     const [w, side] = k.split(':');
     if (w !== wallId) {
-      next[k] = [...list];
+      next[k] = d;
       continue;
     }
-    for (const r of list) {
-      const src = R.get(k)?.[r.run ?? 0];
-      const pieces = src
-        ? parts.flatMap((p) =>
-            (P.get(`${p}:${side}`) ?? []).map((run, j) => ({
-              key: `${p}:${side}`,
-              x: regionPiece(r, src, run, j),
-            })),
-          )
-        : [{ key: k, x: r }];
-      for (const { key, x } of pieces) if (x) next[key] = [...(next[key] ?? []), x];
+    const div = divisionAt(room, k);
+    for (const p of parts) {
+      const key = `${p}:${side}`;
+      const exts = faceExtents(after, room, p, side as 'ref');
+      const pieces = (P.get(key) ?? []).flatMap((run, j) =>
+        (R.get(k) ?? []).flatMap((src, r) => divisionPiece(div, r, src, run, j) ?? []),
+      );
+      const merged = { dividers: pieces.flatMap((x) => x.dividers), parts: pieces.flatMap((x) => x.parts) };
+      const s = settle(merged, exts).division;
+      if (s.parts.length) next[key] = s;
     }
   }
   const tileOrigins = c.tileOrigins && originsFor(c.tileOrigins, next, wallId, parts);
-  return { ...room, coverings: { ...c, wallRegions: next, ...(tileOrigins && { tileOrigins }) } };
+  return { ...room, coverings: { ...c, divisions: next, ...(tileOrigins && { tileOrigins }) } };
 }
 
-/** Počátky ploch: kopie původního na každou část, kde plocha leží; jinde se smaže. */
+/** Počátky dílů: kopie původního na každou část, kde díl leží; jinde se smaže. */
 function originsFor(
-  origins: Readonly<Record<string, { x: number; y: number }>>,
-  regions: Readonly<Record<string, readonly CoveringRegion[]>>,
+  origins: Origins,
+  divs: Readonly<Record<string, SurfaceDivision>>,
   wallId: Id,
   parts: readonly Id[],
-): Record<string, { x: number; y: number }> {
+) {
   const out: Record<string, { x: number; y: number }> = {};
   for (const [k, v] of Object.entries(origins)) {
     const [face, rest] = k.split('#');
@@ -98,22 +132,21 @@ function originsFor(
       out[k] = v;
       continue;
     }
-    // Klíč plochy i její části (`#p1`, `#p1/p0`).
+    // Klíč dílu i jeho části (`#p1`, `#p1/p0`).
     const id = rest.split('/')[0];
     const src = origins[`${wallId}:${side}#${rest}`] ?? v;
-    for (const p of parts) {
-      if (regions[`${p}:${side}`]?.some((r) => r.id === id)) out[`${p}:${side}#${rest}`] = src;
-    }
+    for (const p of parts)
+      if (divs[`${p}:${side}`]?.parts.some((r) => r.id === id)) out[`${p}:${side}#${rest}`] = src;
   }
   return out;
 }
 
-/** Model po rozdělení stěny `wallId` na části `parts`: plochy na líci u správné části a na svém místě. */
+/** Model po rozdělení stěny `wallId` na části `parts`: dělení ploch na líci u správné části a na svém místě. */
 export function splitFaceRegions(before: Model, after: Model, wallId: Id, parts: readonly Id[]): Model {
   let changed = false;
   const rooms = Object.fromEntries(
     Object.entries(after.rooms).map(([id, r]) => {
-      const x = roomRegions(before, after, r, wallId, parts);
+      const x = roomDivisions(before, after, r, wallId, parts);
       if (x !== r) changed = true;
       return [id, x];
     }),

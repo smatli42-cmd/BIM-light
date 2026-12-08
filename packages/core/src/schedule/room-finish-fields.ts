@@ -5,6 +5,7 @@ import { finishWarnings, type FinishWarningCode } from '../covering/finish-check
 import { finishText } from '../covering/finish.ts';
 import { floorBuildupText, floorTopText, roomFloor } from '../covering/room-finish.ts';
 import type { CoveringType, CoveringZone } from '../covering/types.ts';
+import { divisionTypeIds, roomParts } from '../division/room.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
@@ -43,7 +44,7 @@ function usedTypes(m: Model, r: Room): CoveringType[] {
   const ids = [
     c.floor,
     ...allZoneLists(r).flatMap((z) => z.map((x) => x.typeId)),
-    ...Object.values(c.wallRegions ?? {}).flatMap((l) => l.map((x) => x.typeId)),
+    ...divisionTypeIds(r),
     c.ceiling,
   ];
   const out = new Map<Id, CoveringType>();
@@ -70,9 +71,9 @@ function tileHeightText(m: Model, r: Room): string {
   const isTiling = (id: Id | null) => (id ? m.coveringTypes[id]?.kind === 'tiling' : false);
   const tops = [
     ...allZoneLists(r).flatMap((z) => z.filter((x) => isTiling(x.typeId)).map((x) => x.top)),
-    ...Object.values(r.coverings?.wallRegions ?? {}).flatMap((l) =>
-      l.filter((x) => isTiling(x.typeId)).map((x) => x.v1),
-    ),
+    ...roomParts(m, r)
+      .filter((x) => isTiling(x.part.typeId))
+      .map((x) => (x.toCeiling ? null : Math.round(x.box.v1))),
   ];
   if (!tops.length) return '';
   const nums = tops.filter((t): t is number => t !== null).sort((a, b) => a - b);
@@ -91,7 +92,7 @@ function wallZonesText(m: Model, r: Room): string {
   const extra = new Set<string>();
   const ids = [
     ...Object.values(r.coverings?.wallOverrides ?? {}).flatMap((z) => z.map((x) => x.typeId)),
-    ...Object.values(r.coverings?.wallRegions ?? {}).flatMap((l) => l.map((x) => x.typeId)),
+    ...divisionTypeIds(r),
   ];
   for (const id of ids) if (id && !inRoom.has(id) && m.coveringTypes[id]) extra.add(m.coveringTypes[id].name);
   return [base, extra.size ? `jen některé stěny: ${[...extra].join(', ')}` : ''].filter(Boolean).join('; ');

@@ -9,8 +9,7 @@ import { difference, planePolygon, rect, type PlanePolygon } from '../covering/p
 import type { SurfaceTiling } from '../covering/tiles.ts';
 import type { TilePiece } from '../covering/tiling.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
-import { regionLines, spanRect } from './draw-regions.ts';
-import { panelRegions } from './panel-regions.ts';
+import { partRings, regionLines } from './draw-regions.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { simplePieces } from '../section/pieces.ts';
@@ -75,8 +74,8 @@ function zoneFills(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
 function zoneLines(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   if (p.place !== 'wall' || !p.wallId || !p.side) return [];
   const { u0, v0, u1, v1 } = p.box;
-  // Hranice zón se v plochách přes zóny nekreslí (plocha má vlastní obrys, draw-regions.ts).
-  const cuts = [...p.openings.map((o) => o.outline), ...panelRegions(c.room, p).map(spanRect)];
+  // Hranice zón se uvnitř dílů dělení nekreslí (díl má vlastní hranice, draw-regions.ts).
+  const cuts = [...p.openings.map((o) => o.outline), ...partRings(c, p)];
   const net = difference(planePolygon(rect(u0, v0, u1, v1)), cuts);
   const st = strokeOf(c.look.room, c.look.room.projectionPen);
   return zoneBands(zonesFor(c.room, p.wallId, p.side), v1)

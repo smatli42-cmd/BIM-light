@@ -1,5 +1,5 @@
 // Použití typu úpravy povrchu v místnostech (prvky stavby 9): kolik místností typ používá (zóny, přepisy
-// stěn, plochy přes zóny, podlaha, strop) a náhrada typu v přiřazení – pro smazání s náhradou (jako materiál, Revit Purge).
+// stěn, díly dělení ploch, podlaha, strop) a náhrada typu v přiřazení – pro smazání s náhradou (jako materiál, Revit Purge).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
@@ -7,7 +7,7 @@ import type { CoveringPlace, CoveringZone, RoomCoverings } from './types.ts';
 
 const zonesUse = (zs: readonly CoveringZone[] | undefined, id: Id) => !!zs?.some((z) => z.typeId === id);
 const regionsUse = (c: RoomCoverings, id: Id) =>
-  Object.values(c.wallRegions ?? {}).some((rs) => rs.some((r) => r.typeId === id));
+  Object.values(c.divisions ?? {}).some((d) => d.parts?.some((p) => p.typeId === id));
 const wallUse = (c: RoomCoverings, id: Id) =>
   zonesUse(c.wallZones, id) ||
   Object.values(c.wallOverrides ?? {}).some((zs) => zonesUse(zs, id)) ||
@@ -37,8 +37,10 @@ export function replaceCoveringType(r: Room, id: Id, by: Id | null): Room {
       ...(c.wallOverrides && {
         wallOverrides: Object.fromEntries(Object.entries(c.wallOverrides).map(([k, v]) => [k, zones(v)])),
       }),
-      ...(c.wallRegions && {
-        wallRegions: Object.fromEntries(Object.entries(c.wallRegions).map(([k, v]) => [k, zones(v)])),
+      ...(c.divisions && {
+        divisions: Object.fromEntries(
+          Object.entries(c.divisions).map(([k, v]) => [k, { ...v, parts: zones(v.parts ?? []) }]),
+        ),
       }),
       ...(c.floor === id && { floor: by }),
       ...(c.ceiling === id && { ceiling: by }),

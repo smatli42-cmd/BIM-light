@@ -17,15 +17,15 @@ function rekey<T>(
   );
 }
 
-/** Povrchy kopie místnosti: přepisy, plochy a počátky spárořezu míří na kopie stěn podle `map`. */
+/** Povrchy kopie místnosti: přepisy, dělení ploch a počátky spárořezu míří na kopie stěn podle `map`. */
 export function coveringsForCopies(c: RoomCoverings, map: ReadonlyMap<Id, Id>): RoomCoverings {
   const wallOverrides = rekey(c.wallOverrides, map);
-  const wallRegions = rekey(c.wallRegions, map);
+  const divisions = rekey(c.divisions, map);
   const tileOrigins = rekey(c.tileOrigins, map);
   return {
     ...c,
     ...(wallOverrides && { wallOverrides }),
-    ...(wallRegions && { wallRegions }),
+    ...(divisions && { divisions }),
     ...(tileOrigins && { tileOrigins }),
   };
 }

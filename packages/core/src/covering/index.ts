@@ -6,7 +6,6 @@ export * from './polygon.ts';
 export * from './surface-types.ts';
 export * from './surfaces.ts';
 export * from './zones.ts';
-export * from './regions.ts';
 export * from './color.ts';
 export * from './finish.ts';
 export * from './pick.ts';

@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { roomSurfaces } from './surfaces.ts';
-import { regionOriginKey } from './regions.ts';
+import { partOriginKey } from '../division/data.ts';
 import type { PlanePolygon } from './polygon.ts';
 import { jambOrigin, wrapOrigins } from './tile-links.ts';
 import { partId, partKey, surfaceParts } from './tile-parts.ts';
@@ -37,7 +37,7 @@ const cache = new WeakMap<Model, Map<string, SurfaceTiling[]>>();
 export function tileOriginKey(s: CoveringSurface): string | null {
   if (s.place === 'floor' || s.place === 'ceiling') return s.place;
   if (s.place === 'wall' && s.wallId && s.side)
-    return s.region ? regionOriginKey(s.wallId, s.side, s.region) : `${s.wallId}:${s.side}`;
+    return s.region ? partOriginKey(`${s.wallId}:${s.side}`, s.region) : `${s.wallId}:${s.side}`;
   return null;
 }
 

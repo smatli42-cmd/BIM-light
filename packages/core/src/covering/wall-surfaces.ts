@@ -14,10 +14,20 @@ import { wallHeight } from '../wall-height/resolve.ts';
 import type { FaceRun } from './faces.ts';
 import { withFloor, type SurfaceFrame } from './frame.ts';
 import { clipRect, difference, planePolygon, polygonsArea, rect, type PlanePolygon } from './polygon.ts';
-import { regionSpan, regionsFor } from './regions.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { zoneBands, zonesFor } from './zones.ts';
 import { fracAt } from '../wall/taper.ts';
+import type { CellRect } from '../division/cells.ts';
+import { divisionFor } from '../division/data.ts';
+import {
+  otherRects,
+  ownedRects,
+  partRects,
+  partsOn,
+  rectsBox,
+  runLayout,
+  type RunLayout,
+} from '../division/layout.ts';
 
 /** Otvor promítnutý do roviny úseku líce. */
 export interface FaceOpening {
@@ -153,25 +163,40 @@ function faceSurface(
   };
 }
 
-/** Plochy přes zóny na úseku (v pořadí, pozdější nahoře) s obdélníkem v rovině líce. */
-function runRegions(room: Room, wall: Wall, run: FaceRun, runIndex: number, vt: number) {
-  return regionsFor(room, wall.id, run.side)
-    .filter((r) => (r.run ?? 0) === runIndex)
-    .flatMap((region) => {
-      const span = regionSpan(region, run.length, vt);
-      return span ? [{ region, span, rect: rect(span.u0, span.v0, span.u1, span.v1) }] : [];
-    });
+const toRing = (r: CellRect): Vec2[] => rect(r.u0, r.v0, r.u1, r.v1);
+
+/** Úseky políček, které zakrývají spodní hranu pásu ve výšce `bottom` (sokl tam není). */
+const coveredAt = (rs: readonly CellRect[], bottom: number) =>
+  rs.filter((r) => r.v0 <= bottom + 1 && r.v1 > bottom + 1).map((r) => [r.u0, r.u1] as const);
+
+/** Plochy dílů dělení: obálka dílu ořízne líc, políčka jiných dílů v obálce se odečtou (L, U). */
+function partSurfaces(
+  c: FaceCtx,
+  div: ReturnType<typeof divisionFor>,
+  l: RunLayout,
+  net: PlanePolygon[],
+  vb: number,
+): CoveringSurface[] {
+  return partsOn(div, l).flatMap((part) => {
+    const bb = rectsBox(partRects(l, part.id));
+    if (!bb) return [];
+    const others = otherRects(l, part.id).filter(
+      (r) => r.u1 > bb.u0 && r.u0 < bb.u1 && r.v1 > bb.v0 && r.v0 < bb.v1,
+    );
+    const minus = others.map(toRing);
+    const clipped = clipRect(net, toRing(bb));
+    const polygons = minus.length ? difference(clipped, minus) : clipped;
+    if (!polygons.length) return [];
+    const bottom = Math.max(bb.v0, vb);
+    const box = { rect: toRing(bb), bottom, u0: bb.u0, u1: bb.u1, minus, covered: coveredAt(others, bottom) };
+    const key = { suffix: `r:${part.id}`, region: part.id, typeId: part.typeId };
+    return [faceSurface(c, key, polygons, box)];
+  });
 }
 
-/** Úseky ploch přes zóny, které zakrývají spodní hranu pásu ve výšce `bottom` (sokl tam není). */
-const coveredAt = (regions: ReturnType<typeof runRegions>, bottom: number) =>
-  regions
-    .filter((r) => r.span.v0 <= bottom + 1 && r.span.v1 > bottom + 1)
-    .map((r) => [r.span.u0, r.span.u1] as const);
-
 /**
- * Plochy úseku líce: obdélník u × v minus otvory, rozdělený do výškových zón; plochy přes zóny (svislé
- * dělení, obdélník) se ze zón vyříznou a jsou samostatné plochy s vlastním typem a spárořezem.
+ * Plochy úseku líce: obdélník u × v minus otvory, rozdělený do výškových zón; díly dělení ploch (čáry
+ * a sloučené buňky, `division/`) se ze zón vyříznou a jsou samostatné plochy s vlastním typem a spárořezem.
  */
 export function wallFaceSurfaces(
   model: Model,
@@ -189,36 +214,20 @@ export function wallFaceSurfaces(
     openings.map((o) => o.outline),
   );
   const c: FaceCtx = { room, wall, run, runIndex, frame: withFloor(run.frame, level.floorZ), openings };
-  const regions = runRegions(room, wall, run, runIndex, vt);
-  const zones = zoneBands(zonesFor(room, wall.id, run.side), vt)
-    .filter((b) => b.v1 > vb)
-    .flatMap((b) => {
-      const bottom = Math.max(b.v0, vb);
-      const band = rect(-1, bottom, run.length + 1, b.v1);
-      const clipped = clipRect(net, band);
-      const minus = regions.map((r) => r.rect);
-      const polygons = minus.length ? difference(clipped, minus) : clipped;
-      if (!polygons.length) return [];
-      const box = { rect: band, bottom, u0: 0, u1: run.length, minus, covered: coveredAt(regions, bottom) };
-      return [faceSurface(c, { suffix: b.index, zone: b.index, typeId: b.typeId }, polygons, box)];
-    });
-  const own = regions.flatMap((r, i) => {
-    const later = regions.slice(i + 1);
-    const above = later.map((x) => x.rect);
-    const clipped = clipRect(net, r.rect);
-    const polygons = above.length ? difference(clipped, above) : clipped;
+  const bands = zoneBands(zonesFor(room, wall.id, run.side), vt).filter((b) => b.v1 > vb);
+  const div = divisionFor(room, wall.id, run.side);
+  const l = div.parts.length ? runLayout(div, runIndex, { length: run.length, vb, vt, bands }) : null;
+  const owned = l ? ownedRects(l) : [];
+  const zones = bands.flatMap((b) => {
+    const bottom = Math.max(b.v0, vb);
+    const band = rect(-1, bottom, run.length + 1, b.v1);
+    const clipped = clipRect(net, band);
+    const minus = owned.map(toRing);
+    const polygons = minus.length ? difference(clipped, minus) : clipped;
     if (!polygons.length) return [];
-    const bottom = Math.max(r.span.v0, vb);
-    const box = {
-      rect: r.rect,
-      bottom,
-      u0: r.span.u0,
-      u1: r.span.u1,
-      minus: above,
-      covered: coveredAt(later, bottom),
-    };
-    const key = { suffix: `r:${r.region.id}`, region: r.region.id, typeId: r.region.typeId };
-    return [faceSurface(c, key, polygons, box)];
+    const box = { rect: band, bottom, u0: 0, u1: run.length, minus, covered: coveredAt(owned, bottom) };
+    return [faceSurface(c, { suffix: b.index, zone: b.index, typeId: b.typeId }, polygons, box)];
   });
+  const own = l ? partSurfaces(c, div, l, net, vb) : [];
   return [...zones, ...own];
 }

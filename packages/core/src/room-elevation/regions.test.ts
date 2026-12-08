@@ -3,13 +3,14 @@ import { coveringOriginPoints } from '../queries/covering-origin-points.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawRoomElevation } from './draw.ts';
 import { elevationOrigins, originUnder } from './origins.ts';
+import { panelParts } from './panel-parts.ts';
 import {
-  dragRegionParams,
-  elevationRegionAt,
-  elevationRegions,
+  divideParams,
+  elevationDividerAt,
+  elevationPartAt,
+  moveDividerParams,
   rectRegionParams,
   snapOnPanel,
-  splitRegionParams,
   wallPanelAt,
 } from './regions.ts';
 import { testBath } from './test-room.ts';
@@ -26,7 +27,7 @@ function setup() {
   return { f, id: id!, room, panelA, ...bath };
 }
 
-describe('připomínky výkres obkladu 2026-12-07 / C: plochy přes zóny ve výkresu obkladu', () => {
+describe('připomínky výkres obkladu 2026-12-07 / C: plochy a dělení ve výkresu obkladu', () => {
   it('C7: obdélník tažený ve výkresu se přichytí k hraně otvoru a hraně zóny a založí plochu', () => {
     const { f, id, room, panelA } = setup();
     const p = panelA();
@@ -41,41 +42,38 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy přes zóny ve vý
     ]);
     const params = rectRegionParams(room().id, p, a.point, b.point);
     f.run('covering.addRegion', { ...params, typeId: TILES });
-    const [r] = elevationRegions(f.model, id);
-    expect(r!.span).toEqual({ u0: Math.round(o.u0), u1: Math.round(o.u1), v0: 100, v1: 2100 });
+    const [r] = panelParts(room(), wallPanelAt(f.model, id, { x: 10, y: 1000 })!);
+    expect(r!.box).toEqual({ u0: Math.round(o.u0), u1: Math.round(o.u1), v0: 100, v1: 2100 });
   });
 
-  it('C8: svislé dělení u konce stěny = plocha ke konci na celou výšku (horní hrana = strop)', () => {
+  it('C8 (navrh-deleni-ploch / nástroj Dělit): svislá čára u konce stěny rozdělí kliknutou zónu, ne celou výšku', () => {
     const { f, id, room, panelA } = setup();
     const p = panelA();
-    const params = splitRegionParams(room().id, p, p.box.u1 - 900);
-    expect(params).toMatchObject({ u1: Math.round(p.box.u1), v0: 0, v1: null });
-    f.run('covering.addRegion', params);
-    const [r] = elevationRegions(f.model, id);
-    expect(r!.span.v1).toBeCloseTo(p.box.v1);
-    expect(r!.region.u0.from).toBe('end');
+    const params = divideParams(room().id, p, 'v', { x: p.box.u1 - 900, y: 1000 });
+    const created = f.run('covering.divide', params);
+    expect(created).toHaveLength(3);
+    const parts = panelParts(room(), wallPanelAt(f.model, id, { x: 10, y: 1000 })!);
+    expect(parts.map((x) => [x.box.v0, x.box.v1])).toEqual([
+      [100, 2100],
+      [100, 2100],
+    ]);
+    const d = room().coverings?.divisions?.[params.surface]?.dividers[0];
+    expect(d).toMatchObject({ dir: 'v', at: { from: 'end', d: 900 }, ends: ['zone:0', 'zone:1'] });
+    expect(elevationPartAt(f.model, id, { x: p.dx + p.box.u1 - 100, y: 1000 })?.part.id).toBe(created[2]);
   });
 
-  it('C9: hrana plochy pod kurzorem se táhne (updateRegion), vnitřek = výběr; Zpět vrátí', () => {
+  it('C9 (navrh-deleni-ploch / tažení čáry): čára pod kurzorem se táhne (moveDivider), díly jdou s ní; Zpět vrátí', () => {
     const { f, id, room, panelA } = setup();
     const p = panelA();
-    f.run('covering.addRegion', {
-      ...rectRegionParams(room().id, p, { x: 200, y: 0 }, { x: 800, y: 1200 }),
-      typeId: TILES,
-    });
-    const r = elevationRegions(f.model, id)[0]!;
-    expect(elevationRegionAt(f.model, id, { x: r.x1 + 2, y: 600 }, 5)?.edge).toBe('u1');
-    expect(elevationRegionAt(f.model, id, { x: r.x0 + 300, y: 600 }, 5)?.edge).toBeNull();
-    expect(elevationRegionAt(f.model, id, { x: r.x1 + 300, y: 600 }, 5)).toBeNull();
-    f.run('covering.updateRegion', dragRegionParams(r, 'u1', { x: 1000, y: 600 }));
-    expect(elevationRegions(f.model, id)[0]!.span.u1).toBe(1000);
-    f.run(
-      'covering.updateRegion',
-      dragRegionParams(elevationRegions(f.model, id)[0]!, 'v1', { x: 0, y: p.box.v1 }),
-    );
-    expect(f.model.rooms[room().id]!.coverings?.wallRegions?.[`${p.wallId}:${p.side}`]?.[0]?.v1).toBeNull();
+    f.run('covering.divide', divideParams(room().id, p, 'v', { x: 800, y: 1000 }));
+    const hit = elevationDividerAt(f.model, id, { x: p.dx + 802, y: 1000 }, 5)!;
+    expect(hit.boundary.pos).toBe(800);
+    expect(elevationDividerAt(f.model, id, { x: p.dx + 900, y: 1000 }, 5)).toBeNull();
+    f.run('covering.moveDivider', moveDividerParams(f.model, hit, { x: 1000, y: 600 }));
+    const box = () => panelParts(room(), wallPanelAt(f.model, id, { x: 10, y: 1000 })!)[0]!.box;
+    expect(box().u1).toBe(1000);
     f.editor.undo();
-    expect(elevationRegions(f.model, id)[0]!.span.v1).toBe(1200);
+    expect(box().u1).toBe(800);
   });
 
   it('C10: výkres – obrys plochy, kóty jejích hran, vlastní křížek počátku; klik „Posunout počátek“ do plochy', () => {

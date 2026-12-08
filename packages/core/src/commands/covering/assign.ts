@@ -8,6 +8,7 @@ import {
   type FaceSide,
 } from '../../covering/types.ts';
 import { zonesError } from '../../covering/zones.ts';
+import { remapDivisionZones } from '../../division/zone-remap.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putRooms } from '../../model/update.ts';
@@ -41,9 +42,10 @@ export function checkWall(m: Model, wallId: Id | undefined, side: FaceSide | und
   if (!side) fail('invalid-params', 'U stěny chybí strana (side)');
 }
 
+/** Zapíše povrchy místnosti; odkazy dělení ploch na hranice zón se přečíslují podle změny zón. */
 export function setCoverings(m: Model, roomId: Id, change: (c: RoomCoverings) => RoomCoverings): Model {
   const r = roomOf(m, roomId);
-  return putRooms(m, [{ ...r, coverings: change(r.coverings ?? {}) }]);
+  return putRooms(m, [{ ...r, coverings: remapDivisionZones(r, change(r.coverings ?? {})) }]);
 }
 
 export function withOverride(

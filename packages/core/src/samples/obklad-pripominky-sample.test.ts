@@ -12,7 +12,7 @@ import {
   TILE_PARTS_SCENE,
   WALL_SPLIT_SCENE,
 } from './scenes-obklad-pripominky.ts';
-import { elevationRegions } from '../room-elevation/regions.ts';
+import { elevationParts } from '../room-elevation/regions.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
 import { HOUSE } from './house.ts';
 import { elevationOrigins } from '../room-elevation/origins.ts';
@@ -61,15 +61,18 @@ describe('připomínky výkres obkladu 2026-12-07 / C: scéna deleni-steny a dů
     const panels = elevationPanels(m, bath, null, 25).filter((p) => p.wallId);
     const bands = (i: number) => zoneBands(zonesFor(bath, panels[i]!.wallId!, panels[i]!.side!), 2500).length;
     expect([bands(0), bands(1)]).toEqual([3, 2]);
-    const regions = elevationRegions(m, view.id);
-    expect(regions.map((r) => Math.round(r.span.u1 - r.span.u0))).toEqual([900, 600]);
+    const regions = elevationParts(m, view.id);
+    expect(regions.map((r) => Math.round(r.rects[0]!.x1 - r.rects[0]!.x0))).toEqual([900, 600]);
     const own = elevationOrigins(m, view.id).filter((o) => o.region);
     expect(own).toHaveLength(2);
     expect(drawRoomElevation(m, view.id).skipped).toEqual([]);
     const house = buildSample(HOUSE, sequentialIds());
     const hb = Object.values(house.rooms).find((r) => r.name === 'Koupelna')!;
     const hv = Object.values(house.roomElevations).find((e) => e.roomId === hb.id && e.face === null)!;
-    expect(elevationRegions(house, hv.id).map((r) => r.region.u0.from)).toEqual(['start']);
+    const hp = elevationParts(house, hv.id);
+    expect(hp).toHaveLength(1);
+    const div = hb.coverings?.divisions?.[hp[0]!.surface];
+    expect(div?.dividers.filter((d) => d.dir === 'v').map((d) => d.at.from)).toEqual(['start']);
   });
 });
 

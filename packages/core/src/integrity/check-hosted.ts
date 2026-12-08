@@ -1,6 +1,7 @@
 // Celistvost – místnosti, schodiště, zábradlí, elektro, generátory (krov, vikýř) a skupiny.
-import { regionError } from '../covering/regions.ts';
-import type { CoveringRegion, CoveringZone } from '../covering/types.ts';
+import type { CoveringZone } from '../covering/types.ts';
+import { dividerError, partError } from '../division/data.ts';
+import type { SurfaceDivision } from '../division/types.ts';
 import { memberKind } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import type { Room } from '../room/types.ts';
@@ -16,19 +17,34 @@ function checkZones(
   zones?.forEach((z, i) => r.ref(o, `${field}[${i}].typeId`, 'coveringTypes', z.typeId));
 }
 
-/** Plochy na líci: tvar záznamu, jedinečné id a odkaz na typ (krok C, kontrola 2026-12-07). */
-function checkRegions(r: Report, o: Owner, face: string, regions: readonly CoveringRegion[]): void {
-  const field = `coverings.wallRegions.${face}`;
-  if (!Array.isArray(regions)) return r.add('malformed', o, field, `${who(o)}: ${field} není seznam ploch`);
+/** Seznam záznamů: tvar (chyba), jedinečné id. */
+function checkList<T extends { id: string }>(
+  r: Report,
+  o: Owner,
+  field: string,
+  list: readonly T[] | undefined,
+  err: (x: T) => string | null,
+  each: (x: T, i: number) => void,
+): void {
+  if (!Array.isArray(list)) return r.add('malformed', o, field, `${who(o)}: ${field} není seznam`);
   const ids = new Set<string>();
-  regions.forEach((x, i) => {
-    const err = regionError(x);
-    if (err) return r.add('malformed', o, `${field}[${i}]`, `${who(o)}: plocha ${field}[${i}] – ${err}`);
-    if (ids.has(x.id))
-      r.add('malformed', o, `${field}[${i}].id`, `${who(o)}: dvě plochy ${x.id} na líci ${face}`);
+  list.forEach((x, i) => {
+    const e = err(x);
+    if (e) return r.add('malformed', o, `${field}[${i}]`, `${who(o)}: ${field}[${i}] – ${e}`);
+    if (ids.has(x.id)) r.add('malformed', o, `${field}[${i}].id`, `${who(o)}: dvakrát ${x.id} v ${field}`);
     ids.add(x.id);
-    r.ref(o, `${field}[${i}].typeId`, 'coveringTypes', x.typeId);
+    each(x, i);
   });
+}
+
+/** Dělení ploch: tvar čar a dílů, jedinečná id, odkaz dílu na typ (návrh dělení ploch 3.4). */
+function checkDivision(r: Report, o: Owner, face: string, d: SurfaceDivision): void {
+  const field = `coverings.divisions.${face}`;
+  if (typeof d !== 'object' || d === null) return r.add('malformed', o, field, `${who(o)}: ${field} chybí`);
+  checkList(r, o, `${field}.dividers`, d.dividers, dividerError, () => undefined);
+  checkList(r, o, `${field}.parts`, d.parts, partError, (x, i) =>
+    r.ref(o, `${field}.parts[${i}].typeId`, 'coveringTypes', x.typeId),
+  );
 }
 
 function checkRoom(r: Report, o: Owner, room: Room): void {
@@ -40,7 +56,7 @@ function checkRoom(r: Report, o: Owner, room: Room): void {
   checkZones(r, o, 'coverings.wallZones', c.wallZones);
   for (const [face, zones] of Object.entries(c.wallOverrides ?? {}))
     checkZones(r, o, `coverings.wallOverrides.${face}`, zones);
-  for (const [face, regions] of Object.entries(c.wallRegions ?? {})) checkRegions(r, o, face, regions);
+  for (const [face, d] of Object.entries(c.divisions ?? {})) checkDivision(r, o, face, d);
   r.ref(o, 'coverings.floor', 'coveringTypes', c.floor);
   r.ref(o, 'coverings.ceiling', 'coveringTypes', c.ceiling);
 }

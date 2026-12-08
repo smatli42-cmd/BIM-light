@@ -22,7 +22,7 @@ function setup() {
     coveringFaceZones.run(f.model, face) as {
       length: number;
       height: number;
-      regions: { id: string; u0: number; u1: number; v0: number; v1: number; bind: { u0: string } }[];
+      regions: { id: string; u0: number; u1: number; v0: number; v1: number; shape?: string }[];
     };
   const ofFace = () => wall().filter((s) => s.wallId === face.wallId && s.side === face.side);
   return { f, room, face, faceZones, ofFace, ...bath };
@@ -44,9 +44,9 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
         u1: 3000,
         v0: 0,
         v1: z.height,
-        bind: { u0: 'end', u1: 'end' },
       }),
     ]);
+    expect(z.regions[0]!.shape).toBeUndefined();
     const region = ofFace().find((s) => s.region === 'p1')!;
     expect(region.typeId).toBe(TILES);
     expect(region.area).toBeCloseTo(1000 * z.height, -2);
@@ -108,7 +108,7 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
     expect(room().coverings?.tileOrigins?.[key]).toEqual({ x: 151, y: 1 });
     f.run('covering.removeRegion', { ...face, regionId: 'p1' });
     expect(Object.keys(room().coverings?.tileOrigins ?? {})).toEqual([]);
-    expect(room().coverings?.wallRegions?.[`${face.wallId}:${face.side}`]).toBeUndefined();
+    expect(room().coverings?.divisions?.[`${face.wallId}:${face.side}`]).toBeUndefined();
   });
 
   it('C5: typ v ploše se počítá do použití typu, náhrada při smazání ho vymění, odkaz hlídá celistvost', () => {
@@ -121,7 +121,7 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
     f.run('covering.addRegion', { ...face, u0: 0, u1: 900, typeId: own });
     expect(coveringTypeUsage(f.model, own!)).toBe(1);
     const r = replaceCoveringType(room(), own!, TILES);
-    expect(r.coverings?.wallRegions?.[`${face.wallId}:${face.side}`]?.[0]?.typeId).toBe(TILES);
+    expect(r.coverings?.divisions?.[`${face.wallId}:${face.side}`]?.parts[0]?.typeId).toBe(TILES);
     const issues = modelIntegrity.run(f.model, {}).issues;
     expect(issues).toEqual([]);
   });
@@ -173,16 +173,17 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
     const { f, face, room, ofFace } = setup();
     f.run('covering.addRegion', { ...face, u0: 0, u1: 500 });
     const key = `${face.wallId}:${face.side}`;
-    const good = room().coverings!.wallRegions![key]![0]!;
-    const bad = { id: 'p2', typeId: null, u0: { from: 'start' }, v0: 0, v1: null } as unknown as typeof good;
-    const c = { ...room().coverings!, wallRegions: { [key]: [good, bad, good] } };
+    const div = room().coverings!.divisions![key]!;
+    const good = div.parts[0]!;
+    const bad = { id: 'p2', typeId: null, cells: 'x' } as unknown as typeof good;
+    const c = { ...room().coverings!, divisions: { [key]: { ...div, parts: [good, bad, good] } } };
     const model = { ...f.model, rooms: { ...f.model.rooms, [face.roomId]: { ...room(), coverings: c } } };
     expect(() => roomSurfaces(model, model.rooms[face.roomId]!)).not.toThrow();
     expect(ofFace().some((s) => s.region === 'p1')).toBe(true);
     const issues = (modelIntegrity.run(model, {}) as { issues: { kind: string; field: string }[] }).issues;
     expect(issues.filter((i) => i.kind === 'malformed').map((i) => i.field)).toEqual([
-      `coverings.wallRegions.${key}[1]`,
-      `coverings.wallRegions.${key}[2].id`,
+      `coverings.divisions.${key}.parts[1]`,
+      `coverings.divisions.${key}.parts[2].id`,
     ]);
   });
 });

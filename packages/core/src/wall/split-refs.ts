@@ -143,7 +143,7 @@ function leaning(el: Element, s: SplitParts): Element {
 
 /**
  * Přepis povrchu a počátek spárořezu na líci původní stěny platí pro obě části; vzdálené čelo jde s novou.
- * Plochy na líci (wallRegions) rozdělí podle místa `covering/split-regions.ts`.
+ * Dělení líce (divisions) rozdělí podle místa `covering/split-regions.ts`.
  */
 function coverings(room: Room, s: SplitParts): Room {
   const c = room.coverings;

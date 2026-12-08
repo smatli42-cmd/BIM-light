@@ -63,6 +63,7 @@ import { coveringSurfaces, coveringTypeLibrary, coveringTypeList } from './cover
 import { coveringRoom } from './covering-room.ts';
 import { coveringFinishCheck } from './covering-finish-check.ts';
 import { coveringFaceZones } from './covering-face-zones.ts';
+import { coveringDivision } from './covering-division.ts';
 import { coveringOriginPoints } from './covering-origin-points.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
 import { roomElevationList } from './room-elevations.ts';
@@ -156,6 +157,7 @@ export const CORE_QUERIES = [
   coveringTypeLibrary,
   coveringRoom,
   coveringFinishCheck,
+  coveringDivision,
   coveringFaceZones,
   coveringOriginPoints,
   coveringSurfaces,

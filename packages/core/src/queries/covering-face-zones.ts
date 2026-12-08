@@ -4,7 +4,9 @@
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { FACE_SIDES, type FaceSide } from '../covering/types.ts';
-import { regionOriginKey, regionSpan, regionsFor } from '../covering/regions.ts';
+import { partOriginKey } from '../division/data.ts';
+import { isRect } from '../division/layout.ts';
+import { roomParts } from '../division/room.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
 import { hasOverride, zoneBands, zonesFor } from '../covering/zones.ts';
 import { faceZoneBoundaries } from '../room-elevation/zone-snaps.ts';
@@ -21,10 +23,10 @@ export const coveringFaceZones = defineQuery<{ roomId: string; wallId: string; s
     'zones = platné zóny (index odspodu od 0, typeId, top v mm, null = ke stropu), bands = pásy na líci ' +
     '(index, typeName, v0, v1 v mm nad čistou podlahou), boundaries = hranice zón (index zóny, top, min, ' +
     'max a snaps = doporučené výšky: row = horní hrana celé řady dlaždic, head = nadpraží, sill = parapet, ' +
-    'zone = výška zón jiné stěny), length = délka líce (mm), regions = plochy přes zóny (id, typeId, u0–u1 ' +
-    'po líci, v0–v1 nad podlahou, bind = navázání svislých hran na start / end líce, originKey = klíč ' +
-    'počátku spárořezu). Úpravy: covering.setZone / splitZone / removeZone, plochy covering.addRegion / ' +
-    'updateRegion / removeRegion.',
+    'zone = výška zón jiné stěny), length = délka líce (mm), regions = díly dělení ploch (id, typeId, obálka u0–u1 ' +
+    'po líci, v0–v1 nad podlahou, shape polygon = díl tvaru L / U, originKey = klíč ' +
+    'počátku spárořezu). Úpravy: covering.setZone / splitZone / removeZone, díly covering.divide / divideGrid / mergeParts (podrobně covering.division), ' +
+    'obdélník covering.addRegion.',
   group: 'Povrchy',
   params: S.object({ roomId: S.id, wallId: S.id, side: S.enumOf(FACE_SIDES, 'strana stěny') }, [
     'roomId',
@@ -55,20 +57,20 @@ export const coveringFaceZones = defineQuery<{ roomId: string; wallId: string; s
         v1: r1(b.v1),
       })),
       length: r1(lengths.get(0) ?? 0),
-      regions: regionsFor(room, p.wallId, p.side).map((r) => {
-        const span = regionSpan(r, lengths.get(r.run ?? 0) ?? 0, top);
-        return {
-          id: r.id,
-          typeId: r.typeId,
-          typeName: name(r.typeId),
-          ...(r.run && { run: r.run }),
-          ...(span
-            ? { u0: r1(span.u0), u1: r1(span.u1), v0: r1(span.v0), v1: r1(span.v1) }
-            : { outside: true }),
-          bind: { u0: r.u0.from, u1: r.u1.from },
-          originKey: regionOriginKey(p.wallId, p.side, r.id),
-        };
-      }),
+      regions: roomParts(m, room)
+        .filter((x) => x.key === `${p.wallId}:${p.side}`)
+        .map((x) => ({
+          id: x.part.id,
+          typeId: x.part.typeId,
+          typeName: name(x.part.typeId),
+          ...(x.run && { run: x.run }),
+          u0: r1(x.box.u0),
+          u1: r1(x.box.u1),
+          v0: r1(x.box.v0),
+          v1: r1(x.box.v1),
+          ...(!isRect(x.rects) && { shape: 'polygon' }),
+          originKey: partOriginKey(x.key, x.part.id),
+        })),
       boundaries: faceZoneBoundaries(m, room, p.wallId, p.side).map((b) => ({
         ...b,
         snaps: b.snaps.map((s) => ({ ...s, v: r1(s.v) })),

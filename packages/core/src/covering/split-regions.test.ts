@@ -1,12 +1,13 @@
-// Plochy na líci při rozdělení stěny (krok C, nález kontroly 2026-12-07): plocha zůstane na místě.
+// Dělení ploch na líci při rozdělení stěny (krok C, nález kontroly 2026-12-07; dělení ploch RC 8): díl zůstane na místě.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { modelIntegrity } from '../queries/integrity.ts';
 import { testBath } from '../room-elevation/test-room.ts';
 import { fixture } from '../testing/fixture.ts';
 import type { Wall } from '../wall/types.ts';
+import type { SurfaceDivision } from '../division/types.ts';
 import type { FaceRun } from './faces.ts';
-import { regionPiece } from './split-regions.ts';
+import { divisionPiece } from './split-regions.ts';
 import { roomSurfaces } from './surfaces.ts';
 
 const TILES = 'cov-tiling-300x600';
@@ -45,7 +46,7 @@ describe('připomínky výkres obkladu 2026-12-07 / C (kontrola): rozdělení st
     expect(total(walls())).toBeCloseTo(wallArea, -3);
     const host = after[0]!.wallId as string;
     const c = f.model.rooms[face.roomId]!.coverings!;
-    expect(Object.keys(c.wallRegions ?? {})).toEqual([`${host}:${face.side}`]);
+    expect(Object.keys(c.divisions ?? {})).toEqual([`${host}:${face.side}`]);
     expect(Object.keys(c.tileOrigins ?? {})).toEqual([`${host}:${face.side}#p1`]);
     expect([face.wallId, b]).toContain(host);
     expect(modelIntegrity.run(f.model, {})).toEqual(expect.objectContaining({ ok: true }));
@@ -64,7 +65,7 @@ describe('připomínky výkres obkladu 2026-12-07 / C (kontrola): rozdělení st
   });
 });
 
-describe('připomínky výkres obkladu 2026-12-07 / C (kontrola): kus plochy na části líce', () => {
+describe('připomínky výkres obkladu 2026-12-07 / C (kontrola): dělení plochy na části líce', () => {
   /** Rovný úsek líce po ose x od `x0` do `x1` (u od x0). */
   const run = (x0: number, x1: number) =>
     ({
@@ -73,31 +74,31 @@ describe('připomínky výkres obkladu 2026-12-07 / C (kontrola): kus plochy na 
       at: (u: number) => ({ point: { x: x0 + u, y: 0 }, dir: { x: 1, y: 0 } }),
     }) as unknown as FaceRun;
   const R = run(0, 3000);
-  const region = {
-    id: 'p1',
-    typeId: TILES,
-    u0: { from: 'start', d: 1000 },
-    u1: { from: 'end', d: 1000 },
-    v0: 0,
-    v1: null,
-  } as const;
+  // Plocha 1 000 od začátku až 1 000 od konce, na celou výšku (dělení ploch: dvě svislé čáry a díl mezi nimi).
+  const div = {
+    dividers: [
+      { id: 'd1', dir: 'v', at: { from: 'start', d: 1000 }, ends: ['edge', 'edge'] },
+      { id: 'd2', dir: 'v', at: { from: 'end', d: 1000 }, ends: ['edge', 'edge'] },
+    ],
+    parts: [{ id: 'p1', typeId: TILES, cells: ['d1+ d2-'] }],
+  } as const satisfies SurfaceDivision;
 
-  it('C16: plocha přes řez se rozdělí; hrana u řezu se naváže na konec části, ostatní drží navázání', () => {
-    expect(regionPiece(region, R, run(0, 1500), 0)).toEqual({
-      ...region,
-      u0: { from: 'start', d: 1000 },
-      u1: { from: 'end', d: 0 },
+  it('C16: díl přes řez je na obou částech; čára u řezu zmizí, ostatní drží navázání na svůj konec', () => {
+    expect(divisionPiece(div, 0, R, run(0, 1500), 0)).toEqual({
+      dividers: [div.dividers[0]],
+      parts: [{ ...div.parts[0], cells: ['d1+'] }],
     });
-    expect(regionPiece(region, R, run(1500, 3000), 0)).toEqual({
-      ...region,
-      u0: { from: 'start', d: 0 },
-      u1: { from: 'end', d: 1000 },
+    expect(divisionPiece(div, 0, R, run(1500, 3000), 0)).toEqual({
+      dividers: [div.dividers[1]],
+      parts: [{ ...div.parts[0], cells: ['d2-'] }],
     });
   });
 
-  it('C17: plocha mimo část na ní nic nevytvoří; druhý úsek části dostane run', () => {
-    expect(regionPiece(region, R, run(2100, 3000), 0)).toBeNull();
-    expect(regionPiece(region, R, run(1500, 3000), 1)).toEqual(expect.objectContaining({ run: 1 }));
+  it('C17: díl mimo část na ní nic nevytvoří; druhý úsek části dostane run', () => {
+    expect(divisionPiece(div, 0, R, run(2100, 3000), 0)?.parts).toEqual([]);
+    const second = divisionPiece(div, 0, R, run(1500, 3000), 1);
+    expect(second?.parts[0]).toEqual(expect.objectContaining({ run: 1 }));
+    expect(second?.dividers[0]).toEqual(expect.objectContaining({ run: 1 }));
   });
 });
 

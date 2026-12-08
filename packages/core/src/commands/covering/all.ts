@@ -3,6 +3,14 @@ import { coveringAssign, coveringSetZones } from './assign.ts';
 import { coveringSetOrigin, coveringSetTileWrap } from './origin.ts';
 import { coveringClearOverrides, coveringRemoveZone, coveringSetZone, coveringSplitZone } from './zone.ts';
 import { coveringAddRegion, coveringRemoveRegion, coveringUpdateRegion } from './region.ts';
+import { coveringDivide, coveringDivideGrid } from './division.ts';
+import {
+  coveringMergeParts,
+  coveringMoveDivider,
+  coveringRemoveDivider,
+  coveringSetPart,
+  coveringUnmergePart,
+} from './division-parts.ts';
 import { styleSetTileJoints } from './style.ts';
 import { coveringTypeCreate, coveringTypeDuplicate, coveringTypeUpdate } from './type.ts';
 import { coveringTypeDelete } from './type-delete.ts';
@@ -23,6 +31,13 @@ export const COVERING_COMMANDS = [
   coveringAddRegion,
   coveringUpdateRegion,
   coveringRemoveRegion,
+  coveringDivide,
+  coveringDivideGrid,
+  coveringMergeParts,
+  coveringSetPart,
+  coveringUnmergePart,
+  coveringMoveDivider,
+  coveringRemoveDivider,
   coveringSetOrigin,
   coveringSetTileWrap,
   styleSetTileJoints,
