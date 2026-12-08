@@ -54,6 +54,9 @@ Scéna `?ukazka=nastaveni-zobrazeni`, nápověda `docs/napoveda/anotace/nastaven
 9. **Řezané konstrukce zatím berou čáry z efektu prvku** (`CutItem.g`); na položky je převede NZ4.
 10. **Zlaté snímky jsou přísné** (nová ukázka bez otisku = chyba), aby nešla přidat scéna mimo hlídání.
 11. **Ukázkový dům:** Studie má čáry nad řezem perem 3 (tenčí než Projekt), aby byl rozdíl stylů vidět.
+12. **Balíček zobrazení ze starší verze programu nepřepíše významy čar projektu** ani v režimu „nahradit“
+    (balíček je nikdy nenesl; z kontroly rozdílu). Balíček z dnešní verze je přenese.
+13. **`display.compare` vrací hodnoty podle id stylu** (názvy stylů se mohou opakovat), názvy jsou ve `styles`.
 
 **Návrh doplnění základů (čeká na pokyn, `rozhodnuti-bim-light.md` jsem neměnil):** základ 11 „funkce grafiky
 zná položku kresby a vrací její čáru i důvod“; základ 5 „podrobnost je předloha továrních hodnot položek,
@@ -65,7 +68,8 @@ styl má jednu sadu hodnot“.
   jde zatím jen v pohledu (`view.elementOverrides`). Rozšířit v NZ7.
 - Okno: chybí náhled, barva a volby položek (velikosti, úhly), přepínač jednoduché / podrobné, „proč“
   v info boxu – NZ2. Hledání je na vlastním řádku (kosmetické).
-- Sloupec „Tento pohled“ bere aktivní pohled okna; pohled z listu výkresu zatím vybrat nejde.
+- Sloupec „Tento pohled“ = půdorys nebo řez v aktivním okně; ve 3D okně je to podkladový půdorys (3D pohled
+  položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde.
 - Ráčna: 40 míst v 26 souborech čeká na NZ3–NZ6 (`tools/display-ratchet.json` je seznam práce).
 - Podmínku „zakryté stupně jen když je schodiště pod deskou“ nechává `stair.hidden` v generátoru (NZ5).
 

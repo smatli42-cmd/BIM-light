@@ -59,6 +59,9 @@ function printsOf(sample) {
   return out;
 }
 
+// Velká ukázka (dům) se při plné sadě testů kreslí desítky sekund; výchozích 20 s nestačí.
+const SLOW = 180_000;
+
 const HOW =
   'Když se kresba změnit měla, zapiš otisky: ZLATE_SNIMKY=zapis npx vitest run tools/golden-drawings ' +
   '(a zkontroluj rozdíl tools/vzory/zlate-snimky.json).';
@@ -73,13 +76,17 @@ describe('návrh nastavení zobrazení 5 / hlídač 5: zlaté snímky kresby uk�
   const fresh = {};
 
   for (const s of SAMPLES)
-    it(`zlaté snímky: ukázka „${s.key}“ se kreslí stejně jako uložený otisk`, () => {
-      const now = printsOf(s);
-      Object.assign(fresh, now);
-      if (WRITE) return;
-      const want = Object.fromEntries(Object.keys(now).map((k) => [k, stored[k] ?? 'chybí otisk']));
-      expect(now, HOW).toEqual(want);
-    });
+    it(
+      `zlaté snímky: ukázka „${s.key}“ se kreslí stejně jako uložený otisk`,
+      () => {
+        const now = printsOf(s);
+        Object.assign(fresh, now);
+        if (WRITE) return;
+        const want = Object.fromEntries(Object.keys(now).map((k) => [k, stored[k] ?? 'chybí otisk']));
+        expect(now, HOW).toEqual(want);
+      },
+      SLOW,
+    );
 
   it('zlaté snímky: v souboru nejsou otisky kreseb, které už neexistují', () => {
     if (WRITE) {

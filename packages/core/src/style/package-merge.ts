@@ -2,6 +2,7 @@
 // Při shodě názvů: nahradit (zachová id, pohledy dál fungují), nebo ponechat obě (nové id, název „(2)“,
 // při dalším importu „(3)“…, revize 35-2).
 import type { Id, IdGenerator } from '../ids/index.ts';
+import type { DisplayPackage } from './package.ts';
 import type { DisplaySettings, LayerCombination, OverrideCombination, Style } from './types.ts';
 import { uniqueName } from '../model/unique-name.ts';
 
@@ -19,7 +20,7 @@ const byName = (rec: Readonly<Record<Id, Named>>, name: string) =>
   Object.values(rec).find((x) => x.name === name);
 
 /** Náhled importu: kolik položek přibude a kolik se nahradí (při režimu „nahradit“). */
-export function previewImport(current: DisplaySettings, incoming: DisplaySettings): ImportPreview {
+export function previewImport(current: DisplaySettings, incoming: DisplayPackage): ImportPreview {
   const entries = KEYS.map((key) => {
     const items = Object.values(incoming[key] as Record<Id, Named>);
     const replace = items.filter((i) => byName(current[key] as Record<Id, Named>, i.name)).length;
@@ -28,7 +29,7 @@ export function previewImport(current: DisplaySettings, incoming: DisplaySetting
   return Object.fromEntries(entries) as ImportPreview;
 }
 
-function planIds(current: DisplaySettings, incoming: DisplaySettings, mode: ImportMode, newId: IdGenerator) {
+function planIds(current: DisplaySettings, incoming: DisplayPackage, mode: ImportMode, newId: IdGenerator) {
   const idMap = new Map<Id, Id>();
   const names = new Map<Id, string>();
   for (const key of KEYS) {
@@ -48,7 +49,7 @@ function planIds(current: DisplaySettings, incoming: DisplaySettings, mode: Impo
 
 function mergeInto<T extends Named>(
   current: DisplaySettings,
-  incoming: DisplaySettings,
+  incoming: DisplayPackage,
   key: CollectionKey,
   fn: (x: T) => T,
 ): Record<Id, T> {
@@ -66,7 +67,7 @@ function mergeInto<T extends Named>(
  * projektu, ne balíčku): co balíček má, to nahradí, co nemá, zůstane z projektu – jako Přenést standardy
  * projektu v Revitu. Grafika kategorie se nahrazuje celá (chybějící vlastnost v ní znamená „podle výchozí“).
  */
-function replacedGlobals(current: DisplaySettings, incoming: DisplaySettings) {
+function replacedGlobals(current: DisplaySettings, incoming: DisplayPackage) {
   return {
     penTable: incoming.penTable,
     baseGraphics: { ...current.baseGraphics, ...incoming.baseGraphics },
@@ -79,7 +80,7 @@ function replacedGlobals(current: DisplaySettings, incoming: DisplaySettings) {
 /** Sloučí balíček do nastavení projektu. */
 export function mergeDisplay(
   current: DisplaySettings,
-  incoming: DisplaySettings,
+  incoming: DisplayPackage,
   mode: ImportMode,
   newId: IdGenerator,
 ): DisplaySettings {

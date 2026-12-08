@@ -57,8 +57,15 @@ export function exportDisplayPackage(display: DisplaySettings): string {
   return JSON.stringify({ format: DISPLAY_PACKAGE_FORMAT, ...display }, null, 2);
 }
 
+/**
+ * Obsah balíčku po migraci. Významy čar chybí u balíčku ze starší verze programu (před 13): doplněné
+ * tovární hodnoty by při importu „nahradit“ přepsaly nastavení projektu, které balíček nikdy nenesl.
+ */
+export type DisplayPackage = Omit<DisplaySettings, 'lineMeanings'> &
+  Partial<Pick<DisplaySettings, 'lineMeanings'>>;
+
 export type ParseResult =
-  | { readonly ok: true; readonly settings: DisplaySettings; readonly warnings: readonly string[] }
+  | { readonly ok: true; readonly settings: DisplayPackage; readonly warnings: readonly string[] }
   | { readonly ok: false; readonly errors: readonly string[] };
 
 const COLLECTIONS: [keyof DisplaySettings, JsonSchema][] = [
@@ -124,6 +131,7 @@ export function parseDisplayPackage(text: string, migrations: Migrations = DISPL
     return { ok: false, errors: ['Soubor není balíček zobrazení BIM-light'] };
   }
   const { format: _format, ...body } = raw as Record<string, unknown>;
+  const carriesMeanings = 'lineMeanings' in body;
   const migrated = migrate(body, DISPLAY_SCHEMA_VERSION, migrations);
   if (!migrated.ok) return { ok: false, errors: [migrated.error] };
   const errors = [
@@ -138,5 +146,6 @@ export function parseDisplayPackage(text: string, migrations: Migrations = DISPL
   const rules = Object.fromEntries(
     Object.entries(settings.rules).map(([id, r]) => [id, disableUnknown(r, warnings)]),
   );
-  return { ok: true, settings: { ...settings, rules }, warnings };
+  const { lineMeanings, ...rest } = settings;
+  return { ok: true, settings: { ...rest, rules, ...(carriesMeanings ? { lineMeanings } : {}) }, warnings };
 }

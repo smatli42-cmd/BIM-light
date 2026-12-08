@@ -51,6 +51,18 @@ describe('návrh nastavení zobrazení 4: tabulka okna Nastavení zobrazení', (
     expect(cells('view')['Tento pohled']).toMatchObject({ visible: false, pen: 2, modified: true });
   });
 
+  it('návrh 4 / kontrola NZ1: sloupec Tento pohled umí i řez – čte a míří na místní úpravu řezu', () => {
+    const p = project();
+    p.run('section.create', { start: { x: 0, y: 0 }, end: { x: 5000, y: 0 } });
+    const section = () => Object.values(p.ed.model.sections)[0]!;
+    p.run('display.setItems', { viewId: section().id, items: { 'section.levelLine': { visible: false } } });
+    const group = DRAW_ITEMS.find((d) => d.key === 'section.levelLine')!.group;
+    const t = displayTable(p.ed.model, section(), 'view', group);
+    expect(t.columns[0]?.target).toEqual({ kind: 'view', viewId: section().id });
+    const cell = t.rows.find((r) => r.key === 'section.levelLine')!.cells[0]!;
+    expect(cell).toMatchObject({ visible: false, modified: true });
+  });
+
   it('návrh 4: filtr „jen upravené“ a hledání v názvu a popisu', () => {
     const p = project();
     p.run('display.setItems', { styleId: p.style('Studie').id, items: { 'wall.above': { pen: 2 } } });

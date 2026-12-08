@@ -157,6 +157,9 @@ describe('návrh nastavení zobrazení 6: příkazy display.setItems, resetItems
     expect(style().items).toBeUndefined();
     expect(style().lineMeanings).toBeUndefined();
     expect(f.editor.execute('display.resetItems', { styleId: styleId(), group: 'Nic' }).ok).toBe(false);
+    // Kontrola NZ1: významy čar má jen styl – u pohledu příkaz neprojde tiše bez účinku.
+    const viewId = Object.keys(f.model.views)[0];
+    expect(f.editor.execute('display.resetItems', { viewId, lineMeanings: true }).ok).toBe(false);
   });
 
   it(`${K} 6: jeden příkaz = jeden krok Zpět`, () => {
@@ -180,7 +183,7 @@ describe('návrh nastavení zobrazení 6: příkazy display.setItems, resetItems
     const s = parsed.settings.styles[styleId()]!;
     expect(s.items).toEqual({ 'wall.above': { pen: 2, lineType: 'dashed' } });
     expect(s.lineMeanings).toEqual({ above: { pen: 3 } });
-    expect(parsed.settings.lineMeanings.axis.lineType).toBe('dash-dot-short');
+    expect(parsed.settings.lineMeanings?.axis.lineType).toBe('dash-dot-short');
   });
 
   it('základ 31: balíček s neplatnou hodnotou položky se odmítne, neznámý klíč položky nevadí', () => {

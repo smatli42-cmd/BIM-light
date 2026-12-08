@@ -4,7 +4,8 @@ import { sequentialIds } from '../../ids/index.ts';
 import { createEmptyProject } from '../../model/create.ts';
 import { SCHEMA_VERSION } from '../../model/types.ts';
 import { parseProject, serializeProject } from '../../persistence/project-file.ts';
-import { DISPLAY_PACKAGE_FORMAT, parseDisplayPackage } from '../package.ts';
+import { fixture } from '../../testing/fixture.ts';
+import { DISPLAY_PACKAGE_FORMAT, exportDisplayPackage, parseDisplayPackage } from '../package.ts';
 import { DISPLAY_SCHEMA_VERSION } from '../presets/create.ts';
 import { partVisible } from '../parts.ts';
 import { defaultLineMeanings } from './meanings.ts';
@@ -75,9 +76,22 @@ describe('základ 9: migrace 78 → 79 (významy čar, položky kresby místo po
     const r = parseDisplayPackage(JSON.stringify({ format: DISPLAY_PACKAGE_FORMAT, ...display }));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.settings.lineMeanings).toEqual(defaultLineMeanings());
+    expect(r.settings.lineMeanings).toBeUndefined();
     const style = Object.values(r.settings.styles)[0]!;
     expect(style.items?.['window.planHardware']).toEqual({ visible: true });
+  });
+
+  it('základ 31 / kontrola NZ1: starý balíček (bez významů čar) v režimu „nahradit“ nepřepíše významy čar projektu', () => {
+    const f = fixture();
+    f.run('display.setLineMeanings', { meanings: { above: { pen: 2 } } });
+    const old = JSON.stringify({ format: DISPLAY_PACKAGE_FORMAT, ...(v78()['display'] as Obj) });
+    f.run('display.import', { json: old, mode: 'replace' });
+    expect(f.model.display.lineMeanings.above.pen).toBe(2);
+    // Balíček z dnešní verze významy čar nese a v režimu „nahradit“ je přenese.
+    const other = fixture();
+    other.run('display.setLineMeanings', { meanings: { above: { pen: 4 } } });
+    f.run('display.import', { json: exportDisplayPackage(other.model.display), mode: 'replace' });
+    expect(f.model.display.lineMeanings.above.pen).toBe(4);
   });
 
   it('základ 9: krok je opakovatelný – už převedená data nezmění', () => {

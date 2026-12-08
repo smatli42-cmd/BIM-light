@@ -83,6 +83,8 @@ export const displayResetItems = defineCommand<ResetParams>({
       fail('invalid', `Neznámé položky kresby: ${bad.join(', ')} (seznam: dotaz display.items)`);
     if (p.group !== undefined && !DRAW_ITEMS.some((d) => d.group === p.group))
       fail('invalid', `Neznámá skupina položek „${p.group}“ (seznam: dotaz display.items)`);
+    if (p.lineMeanings && !p.styleId)
+      fail('invalid', 'Významy čar má jen styl: lineMeanings jde použít jen se styleId');
     const keys = DRAW_ITEMS.filter(
       (d) => (!p.keys || p.keys.includes(d.key)) && (p.group === undefined || d.group === p.group),
     ).map((d) => d.key);

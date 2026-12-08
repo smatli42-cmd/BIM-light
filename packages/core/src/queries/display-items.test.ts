@@ -126,8 +126,9 @@ describe('návrh nastavení zobrazení 6: dotazy na položky kresby', () => {
     c.ai.call('display.setLineMeanings', { styleId: b, meanings: { axis: { pen: 1 } } });
     const diff = c.ai.call<Compare>('display.compare', { styleIds: [a, b] });
     const wall = must(diff.items.find((i) => i.key === 'wall.above'));
-    expect(wall.values['Studie']?.pen).toBe(2);
-    expect(wall.values['Projekt']?.pen).toBe(5);
+    expect(wall.values[a]?.pen).toBe(2);
+    expect(wall.values[b]?.pen).toBe(5);
+    expect(diff.styles.map((s) => s.name)).toEqual(['Studie', 'Projekt']);
     expect(diff.meanings.map((m) => m.key)).toEqual(['axis']);
     expect(() => c.ai.call('display.compare', { styleIds: [a, 'neexistuje'] })).toThrow();
   });

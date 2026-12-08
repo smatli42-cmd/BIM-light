@@ -2,6 +2,7 @@
 // čar a skupiny položek kresby), uprostřed tabulka se styly vedle sebe (nebo s aktivním pohledem), vpravo
 // detail vybrané buňky s „proč“. Celé se generuje z katalogu jádra; každá změna je příkaz registru
 // (display.setItems, display.setLineMeanings, display.resetItems), Ctrl+Z ji vrátí a výkres se hned překreslí.
+import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
@@ -78,7 +79,8 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
   useSession(s);
   const ui = displayUi(s);
   if (!ui.open) return null;
-  const table = displayTable(s.model, s.view, ui.mode, ui.group);
+  // „Tento pohled“ = to, co aktivní okno ukazuje: řez / pohled na fasádu, jinak půdorys.
+  const table = displayTable(s.model, windowSection(s, s.active) ?? s.view, ui.mode, ui.group);
   const rows = filterRows(table.rows, ui.query, ui.onlyModified);
   const row = table.rows.find((r) => r.key === ui.cell?.row);
   const col = table.columns.findIndex((c) => c.id === ui.cell?.column);

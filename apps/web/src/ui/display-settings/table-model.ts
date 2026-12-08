@@ -13,14 +13,17 @@ import {
   type MeaningRow,
   type Model,
   type PenRef,
+  type GraphicView,
   type Reason,
-  type View,
 } from '@bim-light/core';
 
 /** Název skupiny významů čar v levém seznamu (první řádek, před skupinami položek). */
 export const MEANINGS_GROUP = 'Významy čar';
 
 export type ColumnMode = 'styles' | 'view';
+
+/** Pohled sloupce „Tento pohled“: půdorys, nebo řez / pohled na fasádu (oba mají místní úpravy). */
+export type TableView = GraphicView & { readonly id: string };
 
 /** Kam sloupec zapisuje: tabulka projektu (jen významy čar), styl, nebo místní úprava pohledu. */
 export type ColumnTarget =
@@ -122,7 +125,7 @@ function meaningTable(model: Model): Pick<Table, 'columns' | 'rows'> {
 
 function itemTable(
   model: Model,
-  view: View,
+  view: TableView,
   mode: ColumnMode,
   group: string,
 ): Pick<Table, 'columns' | 'rows'> {
@@ -162,7 +165,7 @@ function itemTable(
 }
 
 /** Tabulka pro vybranou skupinu; významy čar mají vždy sloupce Projekt + styly. */
-export function displayTable(model: Model, view: View, mode: ColumnMode, group: string): Table {
+export function displayTable(model: Model, view: TableView, mode: ColumnMode, group: string): Table {
   const groups = [MEANINGS_GROUP, ...DRAW_ITEM_GROUPS];
   const body = group === MEANINGS_GROUP ? meaningTable(model) : itemTable(model, view, mode, group);
   return { groups, ...body };

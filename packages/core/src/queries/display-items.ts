@@ -72,7 +72,8 @@ export const displayCompare = defineQuery<{ styleIds?: string[] }, unknown>({
   label: 'Porovnání stylů',
   description:
     'Rozdíly nastavení zobrazení mezi styly (všemi, nebo styleIds): jen významy čar a položky kresby, ve ' +
-    'kterých se styly liší; u každé hodnota v každém stylu (vidět, pero, typ čáry, barva, volby). To, co ' +
+    'kterých se styly liší; u každé hodnota v každém stylu (values podle id stylu: vidět, pero, typ čáry, ' +
+    'barva, volby; názvy stylů jsou ve styles). To, co ' +
     'ukazuje tabulka okna Nastavení zobrazení se styly vedle sebe.',
   group: 'Zobrazení',
   params: S.object({ styleIds: { type: 'array', items: S.id, minItems: 2 } }, []),
@@ -90,7 +91,7 @@ export const displayCompare = defineQuery<{ styleIds?: string[] }, unknown>({
       (rows[0] ?? []).flatMap((first, i) => {
         const cells = rows.map((r) => cell(r[i] as T));
         if (same(cells)) return [];
-        const values = Object.fromEntries(styles.map((s, k) => [s.name, cells[k]]));
+        const values = Object.fromEntries(styles.map((s, k) => [s.id, cells[k]]));
         return [{ key: first.key, label: first.label, values }];
       });
     return {
