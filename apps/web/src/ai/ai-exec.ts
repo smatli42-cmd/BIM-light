@@ -31,7 +31,17 @@ export class ToolRunner {
     return this.byApi.get(apiName) ?? apiName;
   }
 
+  /** Výsledek ke každému volání – i neočekávaná výjimka jde AI zpět jako chyba (jinak by rozhovor zůstal
+   *  s tool_use bez tool_result a API by další dotaz odmítlo). */
   async run(block: BetaToolUseBlock): Promise<BetaToolResultBlockParam> {
+    try {
+      return await this.tryRun(block);
+    } catch (e) {
+      return error(block.id, 'exception', e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  private async tryRun(block: BetaToolUseBlock): Promise<BetaToolResultBlockParam> {
     const id = block.id;
     const name = this.byApi.get(block.name);
     if (!name) return error(id, 'unknown-tool', `Nástroj ${block.name} neexistuje (seznam nástrojů)`);

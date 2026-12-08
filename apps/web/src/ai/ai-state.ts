@@ -36,6 +36,9 @@ export interface AiState {
   /** Poznámka do další zprávy pro AI (uživatel zahodil návrh). */
   pendingNote: string;
   abort: AbortController | null;
+  /** Běžící dotaz: kolo a začátek (ms) pro „kolo 3 / 12 · 25 s“. */
+  round: number;
+  startedAt: number;
 }
 
 const states = new WeakMap<Session, AiState>();
@@ -63,6 +66,8 @@ export function aiState(s: Session): AiState {
       total: emptyUsage(),
       pendingNote: '',
       abort: null,
+      round: 0,
+      startedAt: 0,
     };
     states.set(s, st);
   }

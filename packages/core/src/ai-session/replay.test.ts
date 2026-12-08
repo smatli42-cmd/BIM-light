@@ -102,6 +102,20 @@ describe(`${P}: Potvrdit = přehrání příkazy registru jako jeden krok Zpět`
     expect(Object.keys(ai.model.stairs)).toContain(id);
   });
 
+  it(`${P}: výjimka uprostřed přehrání vrátí editor před dávku (kontrola K6a)`, () => {
+    const { app, base, ai, storeyId } = setup();
+    stairWithRailing(ai, storeyId);
+    const run = app.execute.bind(app);
+    let n = 0;
+    app.execute = ((name: string, params: unknown) => {
+      if (++n === 2) throw new Error('vnitřní chyba');
+      return run(name, params);
+    }) as typeof app.execute;
+    expect(() => replayWrites(app, ai.writes, 'AI')).toThrow('vnitřní chyba');
+    expect(app.model).toBe(base);
+    expect(app.canUndo).toBe(false);
+  });
+
   it(`${P}: prázdná dávka nevytvoří krok Zpět`, () => {
     const { app } = setup();
     expect(replayWrites(app, [], 'AI')).toMatchObject({ ok: true, steps: 0 });

@@ -29,6 +29,8 @@ export interface LoopOptions {
   /** Spotřeba se sčítá sem průběžně (zůstane i po chybě uprostřed). */
   readonly usage: AiUsage;
   readonly onEvent: (e: LoopEvent) => void;
+  /** Začíná kolo č. (pro „kolo 3 / 12“ v okně). */
+  readonly onRound?: (round: number) => void;
 }
 
 export interface LoopResult {
@@ -50,6 +52,7 @@ export async function runLoop(
 ): Promise<LoopResult> {
   for (let round = 1; round <= o.maxRounds; round++) {
     if (o.signal.aborted) return { stop: 'aborted', rounds: round - 1 };
+    o.onRound?.(round);
     const msg = await send({ system: o.system, tools: o.tools, messages }, o.signal);
     addUsage(o.usage, msg.usage);
     for (const b of msg.content)

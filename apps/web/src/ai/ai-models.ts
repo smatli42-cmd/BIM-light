@@ -70,13 +70,13 @@ export function usageCost(u: AiUsage, model: AiModel): number {
 
 const n = (x: number) => x.toLocaleString('cs-CZ');
 
+/** Cena slovy („0,07 USD“). */
+export const usdText = (u: AiUsage, model: AiModel) =>
+  `${usageCost(u, model).toLocaleString('cs-CZ', { maximumFractionDigits: 3, minimumFractionDigits: 2 })} USD`;
+
 /** „12 400 tokenů vstupu (z toho 9 000 z mezipaměti), 1 300 výstupu ≈ 0,07 USD“. */
 export function usageText(u: AiUsage, model: AiModel): string {
   const input = u.input + u.cacheRead + u.cacheWrite;
   const cached = u.cacheRead ? ` (z toho ${n(u.cacheRead)} z mezipaměti)` : '';
-  const usd = usageCost(u, model).toLocaleString('cs-CZ', {
-    maximumFractionDigits: 3,
-    minimumFractionDigits: 2,
-  });
-  return `${n(input)} tokenů vstupu${cached}, ${n(u.output)} výstupu ≈ ${usd} USD`;
+  return `${n(input)} tokenů vstupu${cached}, ${n(u.output)} výstupu ≈ ${usdText(u, model)}`;
 }

@@ -3,8 +3,9 @@
 // náhled → Potvrdit / Zahodit. Klíč a model v Nastavení AI.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { askAi, stopAi } from '../../ai/ai-actions.ts';
-import { modelById, usageText } from '../../ai/ai-models.ts';
-import { aiState, newChat, type ChatLine } from '../../ai/ai-state.ts';
+import { modelById, usageText, usdText } from '../../ai/ai-models.ts';
+import { aiState, newChat, type AiState, type ChatLine } from '../../ai/ai-state.ts';
+import { svgToPng } from '../../ai/svg-png.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
@@ -41,7 +42,7 @@ function Prompt({ s }: { s: Session }) {
   const running = st.status === 'running';
   const send = () => {
     if (!text.trim() || running) return;
-    void askAi(s, text);
+    void askAi(s, text, { toPng: svgToPng });
     setText('');
   };
   return (
@@ -72,6 +73,21 @@ function Prompt({ s }: { s: Session }) {
   );
 }
 
+/** „AI pracuje… kolo 3 / 12 · 25 s“ – obnovuje se každou sekundu, dokud AI běží. */
+function Running({ st }: { st: AiState }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const sec = Math.max(0, Math.round((Date.now() - st.startedAt) / 1000));
+  return (
+    <p class="ai-running muted" data-testid="ai-running">
+      AI pracuje… kolo {Math.max(1, st.round)} / {st.settings.maxRounds} · {sec} s (projekt se nemění)
+    </p>
+  );
+}
+
 export function AiPanel({ s }: { s: Session }) {
   useSession(s);
   const st = aiState(s);
@@ -91,15 +107,12 @@ export function AiPanel({ s }: { s: Session }) {
       </div>
       {st.setup && <AiSetup s={s} />}
       <Lines lines={st.lines} />
-      {st.status === 'running' && (
-        <p class="ai-running muted" data-testid="ai-running">
-          AI pracuje… (model projektu se nemění)
-        </p>
-      )}
+      {st.status === 'running' && <Running st={st} />}
       {st.status === 'preview' && st.preview && <AiPreview s={s} p={st.preview} />}
       {(st.total.input > 0 || st.total.output > 0) && (
         <p class="ai-usage muted" data-testid="ai-usage" title="Odhad podle ceníku; přesně v Claude Console">
           Poslední dotaz: {usageText(st.usage, model)}
+          {st.total.output > st.usage.output && ` · rozhovor celkem ≈ ${usdText(st.total, model)}`}
         </p>
       )}
       <Prompt s={s} />

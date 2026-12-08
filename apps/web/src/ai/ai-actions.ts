@@ -49,8 +49,10 @@ export async function askAi(s: Session, prompt: string, deps: AskDeps = {}) {
   say(st, 'user', text);
   const note = st.pendingNote ? `${st.pendingNote}\n` : '';
   st.pendingNote = '';
-  st.messages.push({ role: 'user', content: `${note}${text}\n\n${appContext(s)}` });
+  pushUser(st, `${note}${text}\n\n${appContext(s)}`);
   st.status = 'running';
+  st.round = 0;
+  st.startedAt = Date.now();
   st.usage = emptyUsage();
   st.abort = new AbortController();
   s.changed();
@@ -64,6 +66,10 @@ export async function askAi(s: Session, prompt: string, deps: AskDeps = {}) {
       maxRounds: st.settings.maxRounds,
       signal: st.abort.signal,
       usage: st.usage,
+      onRound: (n) => {
+        st.round = n;
+        s.changed();
+      },
       onEvent: (e) => {
         const text = e.kind === 'tool' ? toolLabel(s, e.text) : e.text;
         say(st, e.kind === 'text' ? 'ai' : 'tool', e.error ? `${text} – chyba, AI opraví` : text);
@@ -99,6 +105,9 @@ export function stopAi(s: Session) {
 export function confirmAi(s: Session) {
   const st = aiState(s);
   if (st.status !== 'preview' || !st.ai) return;
+  // Projekt se během návrhu změnil (ruční úprava): zapíše se nad současný stav, když to příkazy dovolí, a okno
+  // to řekne – výsledek se může od náhledu lišit, Zpět vrátí celou dávku.
+  const moved = s.editor.model !== st.base;
   const r = replayWrites(s.editor, st.ai.writes, `AI: ${st.label}`);
   if (!r.ok) {
     say(
@@ -110,6 +119,8 @@ export function confirmAi(s: Session) {
     return;
   }
   say(st, 'note', `Zapsáno do projektu jako jeden krok Zpět „AI: ${st.label}“.`);
+  if (moved)
+    say(st, 'note', 'Projekt se během návrhu změnil – výsledek se může od náhledu lišit, zkontroluj ho.');
   Object.assign(st, { ai: null, base: null, preview: null, label: '', status: 'idle' });
   s.changed();
 }
@@ -130,4 +141,11 @@ export function discardAi(s: Session) {
 function toolLabel(s: Session, name: string): string {
   const label = s.registry.get(name)?.label ?? s.registry.getQuery(name)?.label;
   return label ? `${label} (${name})` : name;
+}
+
+/** Zpráva uživatele; po chybě API nebo přerušení před odpovědí se spojí s předchozí (žádné dvě za sebou). */
+function pushUser(st: AiState, text: string) {
+  const last = st.messages.at(-1);
+  if (last?.role === 'user' && typeof last.content === 'string') last.content = `${last.content}\n\n${text}`;
+  else st.messages.push({ role: 'user', content: text });
 }
