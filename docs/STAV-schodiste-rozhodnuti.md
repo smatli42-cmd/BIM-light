@@ -297,3 +297,12 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
      nenastavují (název, seznam ramen dílu), obrázek nemají.
 166. **Bez příkazu a dotazu pro AI:** obrázky jsou nápověda rozhraní, model nemění; AI má `drawing_render`.
 
+167. **Napojení ramene na podestu** (hlášení 2026-12-09; Archicad / Revit monolit): spodní líc ramene pokračuje
+     pod podestu do průsečíku se spodním lícem její desky (zalomení v jedné čáře); deska podesty má tloušťku dílu
+     svisle, deska ramene kolmo ke sklonu (jako dosud). Podesta kratší než průsečík klín utne svisle. Zubatý spodek
+     dostane sloupek pod hranou podesty. Dosedací plocha u nástupu sahá až ke spodnímu líci ramene.
+168. **Výchozí typ Monolitické** (bez skladby) měří tloušťku desky od kořenů stupňů jako skladba (dřív od čáry
+     hran – deska byla tenčí a druhé rameno začínalo nad spodkem podesty). Mění řezy a pohledy starších schodišť.
+169. **3D hrany schodiště a zábradlí** = obrys sjednocení kusů jednoho materiálu (`stair/solid-edges.ts`): spára
+     ve stejné rovině, hrana uvnitř tělesa nebo zcela uvnitř jiného materiálu prvku a lom pod 20° (dílky oblouku)
+     se nekreslí; hranice dvou materiálů na povrchu ano.

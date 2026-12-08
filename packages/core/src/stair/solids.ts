@@ -7,7 +7,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { add, dot, leftNormal, mid, mul, sub } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
-import { kneeSec } from './parts/body-landing.ts';
+import { kneeSec, landingNear } from './parts/body-landing.ts';
 import { assemblySolids } from './parts/solids.ts';
 import { assembledSolids } from './solids-assembled.ts';
 import { withCustomSolids } from './solids-custom.ts';
@@ -67,7 +67,7 @@ function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[]
     out.push({ faces, key: `run:${run.index + 1}:tread:${i}` });
   }
   // Konec ramene na podestě: spodní líc ramene přejde do spodního líce podesty v průsečíku (hlášení 2026-12-09).
-  const landing = g.layout.landings.find((l) => Math.abs(l.z - run.zEnd) < 1);
+  const landing = landingNear(g.layout.landings, run, us[run.treads] as number, run.zEnd);
   const knee =
     landing && kneeSec(run, landing, us[run.treads] as number, soffit, run.zEnd - g.type.slabThickness);
   if (knee) {

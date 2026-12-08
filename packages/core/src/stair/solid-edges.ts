@@ -5,7 +5,7 @@
 // Postup: každá hrana stěny se rozdělí ve vrcholech, které na ní leží (T-styky); u středu každého úseku se
 // v rovině kolmé na hranu obejde kružnice malého poloměru a zjistí, kde je materiál skupiny (stěny jsou konvexní,
 // test „uvnitř“ = pod všemi rovinami stěn). Plný nebo prázdný kruh = hrana uvnitř / mimo; materiál v půlkruhu
-// = rovná plocha; jinak hrana s úhlem lomu. Hrana schovaná uvnitř jiného materiálu (`cover`) se vynechá.
+// = rovná plocha; jinak hrana s úhlem lomu. Nekonvexní kus (výjimka) se kreslí obvody svých stěn. Hrana schovaná uvnitř jiného materiálu (`cover`) se vynechá.
 import type { Vec3 } from '../covering/frame.ts';
 
 /** Jemnější lom než tento úhel (°) hranu nedostane – plynulá plocha z dílků (oblouk). */
@@ -40,6 +40,7 @@ interface Body {
   readonly planes: readonly Plane[];
   readonly lo: V;
   readonly hi: V;
+  readonly convex: boolean;
 }
 
 /** Rovina stěny (Newell; normála ven podle pořadí vrcholů). */
@@ -67,10 +68,13 @@ function bodyOf(s: EdgeSolid): Body {
     y: Math.max(...pts.map((p) => p.y)),
     z: Math.max(...pts.map((p) => p.z)),
   };
-  const planes = s.faces.map(planeOf).filter((p): p is Plane => !!p);
-  // Ověření směru normál: střed tělesa musí být pod všemi rovinami (jinak se rovina otočí).
-  const c = mul(add(lo, hi), 0.5);
-  return { lo, hi, planes: planes.map((p) => (dot(p.n, c) - p.d > 0 ? { n: mul(p.n, -1), d: -p.d } : p)) };
+  const raw = s.faces.map(planeOf).filter((p): p is Plane => !!p);
+  // Směr normál: těžiště vrcholů (u konvexního tělesa leží uvnitř, i u klínu) musí být pod všemi rovinami.
+  const c = mul(pts.reduce(add, { x: 0, y: 0, z: 0 }), 1 / (pts.length || 1));
+  const planes = raw.map((p) => (dot(p.n, c) - p.d > 0 ? { n: mul(p.n, -1), d: -p.d } : p));
+  // Nekonvexní kus (vrchol nad rovinou jiné stěny) test „uvnitř“ neumí – kreslí se obvody jeho stěn.
+  const convex = pts.every((q) => planes.every((pl) => dot(pl.n, q) - pl.d <= 0.01));
+  return { lo, hi, planes, convex };
 }
 
 const near = (b: Body, p: V, e: number) =>
@@ -106,6 +110,36 @@ function isCrease(occ: readonly boolean[]): boolean {
   return Math.abs(deg - 180) > SMOOTH_DEG;
 }
 
+/** Vrcholy seřazené podle x – výběr vrcholů v rozsahu úsečky půlením. */
+function byX(verts: readonly V[]): (lo: V, hi: V) => V[] {
+  const sorted = [...verts].sort((a, b) => a.x - b.x);
+  const first = (x: number) => {
+    let [i, j] = [0, sorted.length];
+    while (i < j) {
+      const k = (i + j) >> 1;
+      if ((sorted[k] as V).x < x) i = k + 1;
+      else j = k;
+    }
+    return i;
+  };
+  return (lo, hi) => {
+    const out: V[] = [];
+    for (let i = first(lo.x - 0.01); i < sorted.length && (sorted[i] as V).x <= hi.x + 0.01; i++) {
+      const v = sorted[i] as V;
+      if (v.y >= lo.y - 0.01 && v.y <= hi.y + 0.01 && v.z >= lo.z - 0.01 && v.z <= hi.z + 0.01) out.push(v);
+    }
+    return out;
+  };
+}
+
+const perimeters = (s: EdgeSolid): number[] =>
+  s.faces.flatMap((f) =>
+    f.flatMap((p, i) => {
+      const q = f[(i + 1) % f.length] as V;
+      return [p.x, p.y, p.z, q.x, q.y, q.z];
+    }),
+  );
+
 const key = (p: V) => `${Math.round(p.x * 10)},${Math.round(p.y * 10)},${Math.round(p.z * 10)}`;
 
 /** Body na úsečce a–b (vrcholy jiných stěn – T-styky) jako parametry 0…1, seřazené. */
@@ -127,12 +161,13 @@ function splits(a: V, b: V, verts: readonly V[]): number[] {
  * `cover` = tělesa ostatních materiálů téhož prvku: hrana zcela uvnitř sjednocení se nekreslí.
  */
 export function solidEdges(group: readonly EdgeSolid[], cover: readonly EdgeSolid[] = []): number[] {
-  const own = group.map(bodyOf);
-  const all = [...own, ...cover.map(bodyOf)];
-  const verts = group.flatMap((s) => s.faces.flat());
+  const bodies = group.map(bodyOf);
+  const own = bodies.filter((b) => b.convex);
+  const all = [...own, ...cover.map(bodyOf).filter((b) => b.convex)];
+  const near3 = byX(group.flatMap((s) => s.faces.flat()));
   const seen = new Set<string>();
-  const out: number[] = [];
-  for (const s of group)
+  const out: number[] = group.filter((_, i) => !bodies[i]?.convex).flatMap(perimeters);
+  for (const s of group.filter((_, i) => bodies[i]?.convex))
     for (const f of s.faces)
       f.forEach((a, i) => {
         const b = f[(i + 1) % f.length] as V;
@@ -141,12 +176,7 @@ export function solidEdges(group: readonly EdgeSolid[], cover: readonly EdgeSoli
         const dir = unit(d);
         const lo = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), z: Math.min(a.z, b.z) };
         const hi = { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y), z: Math.max(a.z, b.z) };
-        const box = { lo, hi, planes: [] };
-        const ts = splits(
-          a,
-          b,
-          verts.filter((v) => near(box, v, 0.01)),
-        );
+        const ts = splits(a, b, near3(lo, hi));
         ts.slice(1).forEach((t1, j) => {
           const [p, q] = [add(a, mul(d, ts[j] as number)), add(a, mul(d, t1))];
           const id = [key(p), key(q)].sort().join('|');

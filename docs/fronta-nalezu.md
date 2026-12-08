@@ -194,6 +194,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | K5b-2 | nízký | D | `stair.details` při opakování založí další dva řezy (bez vazby na schodiště); po smazání schodiště detaily zůstanou – vazba detailu na schodiště, nebo tlačítko otevře existující (`commands/stair/details.ts`). *(kontrola K5b)* |
 | K5b-3 | nízký | D | Výběr v řezu: přesný zásah má nově přednost před tolerancí (Rozhodl Code 154) – chybí samostatný test „blízký přední prvek × přesný zadní“; dnes hlídá jen test přes řezy domu (`section/pick.ts`). *(kontrola K5b)* |
 | K5b-4 | nízký | D | E12: v podlaží nad se výška roviny řezu bere z pohledu podlaží nad (přenesená na podlaží nástupu), ne z pohledu podlaží nástupu – při různých výškách řezu pohledů je zlom jinde (`stair/draw-view.ts`). *(kontrola K5b)* |
+| PS1209-1 | střední | B | Zabíhavé a točité rameno končící na podestě nedostane klín pod podestu – zub na podhledu tam zůstává (`solids-winders.ts`, `solids-arc.ts`, `parts/winder.ts`; rovná ramena opravena 2026-12-09, Rozhodl Code 167). *(kontrola opravy podesty)* |
+| PS1209-2 | nízký | C | 3D hrany schodiště a zábradlí se počítají při každém sestavení scény bez mezipaměti a úhel hladkého lomu 20° je pevný (`stair/solid-edges.ts`, `view3d/stair-solids.ts`); výkonový test hlídá jen vřetenové schodiště. *(kontrola opravy 3D)* |
 
 ## Místnosti a povrchy
 

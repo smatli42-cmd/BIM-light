@@ -107,3 +107,55 @@ describe(`${P}: hrany sjednocení kusů`, () => {
       expect(n).toBeLessThan(perimeters);
     });
 });
+
+const p3s = (pts: [number, number][], z: number) => pts.map(([x, y]) => ({ x, y, z }));
+
+describe(`${P}: kontrola rozdílu – klín, nekonvexní kus, zalomení u podesty, výkon`, () => {
+  it(`${P}: pravoúhlý klín (trojboký hranol, těžiště na přeponě bboxu) – 9 hran`, () => {
+    const tri: [number, number][] = [
+      [0, 0],
+      [300, 0],
+      [0, 200],
+    ];
+    const wedge = { faces: prism(p3s(tri, 0), p3s(tri, 1000)) };
+    expect(segs(solidEdges([wedge]))).toHaveLength(9);
+  });
+
+  it(`${P}: nekonvexní kus (L) se nekreslí špatně – obvody jeho stěn zůstanou`, () => {
+    const L: [number, number][] = [
+      [0, 0],
+      [200, 0],
+      [200, 100],
+      [100, 100],
+      [100, 200],
+      [0, 200],
+    ];
+    const solid = { faces: prism(p3s(L, 0), p3s(L, 100)) };
+    const n = solid.faces.reduce((a, f) => a + f.length, 0);
+    expect(segs(solidEdges([solid]))).toHaveLength(n);
+  });
+
+  it(`${P}: rameno s podestou – zalomení podhledu pod podestou je hrana, spára na hraně podesty ne`, () => {
+    const g = stair('straight-landing', 'zb-deska');
+    const l = g.layout.landings[0]!;
+    const run = g.layout.runs[0]!;
+    const u = (p: Seg['a']) => (p.x - run.start.x) * run.dir.x + (p.y - run.start.y) * run.dir.y;
+    const edge = Math.min(...l.outline.map((p) => u({ ...p, z: 0 })));
+    const e = segs(solidEdges(stairSolids(g)));
+    const transverse = (x: Seg) => Math.abs(u(x.a) - u(x.b)) < 0.01 && Math.abs(x.a.z - x.b.z) < 0.01;
+    const soffit = e.filter((x) => transverse(x) && Math.abs(x.a.z - (l.z - 150)) < 0.5);
+    // Zalomení leží za hranou podesty (průsečík spodních líců); na hraně podesty pod kořenem poslední
+    // podstupnice (stupeň pod podestou) žádná hrana – dřív tam byl zub.
+    expect(soffit.some((x) => u(x.a) > edge + 50)).toBe(true);
+    expect(e.some((x) => transverse(x) && Math.abs(u(x.a) - edge) < 0.5 && x.a.z < l.z - run.rise - 1)).toBe(
+      false,
+    );
+  });
+
+  it(`${P}: výkon – vřetenové schodiště (stovky kusů) do 2 s`, () => {
+    const list = stairSolids(stair('spiral', ''));
+    const t0 = Date.now();
+    solidEdges(list);
+    expect(Date.now() - t0).toBeLessThan(2000);
+  });
+});

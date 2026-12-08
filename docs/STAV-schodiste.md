@@ -23,6 +23,16 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
   obrázek nad poli sekce. V info boxu obrázky nejsou (úzký). Rozhodl Code 161–166. Testy
   `type-picture/pictures.test.ts`, e2e `schodiste-obrazky.spec.ts`; nápověda `prvky/schodiste.md`, `zabradli.md`.
 
+### Oprava 2026-12-09: rameno a podesta jedno těleso, 3D bez spár – scéna `?ukazka=schodiste-podesta-teleso`
+
+- Hlášení uživatele: zub na spodním líci u napojení ramene na podestu a ve 3D vidět kusy tělesa. Řez, 3D
+  i půdorys berou tělesa z jednoho místa (`stair/solids.ts`, `parts/`): konec ramene na podestě dostane klín
+  pod podestou do průsečíku spodních líců (`parts/body-landing.ts`), skladba s obkladem bez mezery pod první
+  a poslední podstupnicí, výchozí typ Monolitické měří tloušťku od kořenů stupňů jako skladba.
+- 3D hrany `stair/solid-edges.ts`: jen skutečné hrany tvaru sjednocení kusů jednoho materiálu (spáry, hrany
+  uvnitř a jemný lom oblouku pod 20° ne) – schodiště i zábradlí. Rozhodl Code 167–169; testy
+  `parts/landing-join.test.ts`, `solid-edges.test.ts`. Zlaté snímky: jen řezy a pohledy se schodištěm.
+
 ### MS1 materiály dílů v řezu a spojování podle priorit (2026-12-08) – scéna `?ukazka=schodiste-materialy-rez`
 
 - Návrh `docs/navrh-schodiste-materialy-rez.md` schválen 2026-12-08 („Ano, podle priorit“). Řez: díly schodiště

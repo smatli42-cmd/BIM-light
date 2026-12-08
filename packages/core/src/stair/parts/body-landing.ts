@@ -4,7 +4,8 @@
 // - pod obkladem poslední podstupnice těleso dosáhne k desce podesty;
 // - začátek ramene na podestě: těleso sahá až k hraně podesty i pod obkladem první podstupnice (bez mezery).
 // Deska podesty má tloušťku dílu svisle, deska ramene kolmo ke sklonu – v průsečíku se potkají.
-import { dot, sub } from '../../geometry/index.ts';
+import { dot, sub, type Vec2 } from '../../geometry/index.ts';
+import { runPoint } from '../run-steps.ts';
 import type { StairLanding, StairRun } from '../layout.ts';
 import { box, type RunCtx, type Sec } from './frame.ts';
 import type { StairBodyPart } from './types.ts';
@@ -17,8 +18,33 @@ export function soffitAt(c: RunCtx, p: StairBodyPart): (u: number) => number {
   return (u) => c.run.zStart - c.tread + ((u - c.riser) * h) / b - t;
 }
 
-const landingAt = (c: RunCtx, z: number): StairLanding | undefined =>
-  c.g.layout.landings.find((l) => Math.abs(l.z - z) < 1);
+/** Vzdálenost bodu od obrysu podesty (0 = na hraně). */
+function gap(o: readonly Vec2[], q: Vec2): number {
+  return Math.min(
+    ...o.map((a, i) => {
+      const b = o[(i + 1) % o.length] as Vec2;
+      const d = sub(b, a);
+      const t = Math.max(0, Math.min(1, dot(sub(q, a), d) / (dot(d, d) || 1)));
+      return Math.hypot(q.x - a.x - d.x * t, q.y - a.y - d.y * t);
+    }),
+  );
+}
+
+/**
+ * Podesta, na které rameno v poloze u (osa) a výšce z začíná / končí: ve stejné výšce a nejblíž hraně ramene
+ * (dvě podesty ve stejné výšce se nespletou); dál než 50 mm = žádná.
+ */
+export function landingNear(landings: readonly StairLanding[], run: StairRun, u: number, z: number) {
+  const q = runPoint(run, u, 0);
+  const near = landings
+    .filter((l) => Math.abs(l.z - z) < 1)
+    .map((l) => ({ l, d: gap(l.outline, q) }))
+    .sort((a, b) => a.d - b.d)[0];
+  return near && near.d < 50 ? near.l : undefined;
+}
+
+const landingAt = (c: RunCtx, z: number, u: number): StairLanding | undefined =>
+  landingNear(c.g.layout.landings, c.run, u, z);
 
 /** Spodní líc desky podesty na úrovni z. */
 export const landingSoffit = (c: RunCtx, p: StairBodyPart, z: number) => z - c.landingTread - p.thickness;
@@ -27,12 +53,12 @@ export const landingSoffit = (c: RunCtx, p: StairBodyPart, z: number) => z - c.l
 export function landingJoins(c: RunCtx, p: StairBodyPart): Sec[] {
   if (!p.landings) return [];
   const out: Sec[] = [];
-  const start = c.run.index > 0 ? landingAt(c, c.run.zStart) : undefined;
+  const start = c.run.index > 0 ? landingAt(c, c.run.zStart, c.edge(0)) : undefined;
   if (start && c.riser > 0) {
     const u = c.edge(0);
     out.push(box(u, u + c.riser, landingSoffit(c, p, c.run.zStart), c.run.zStart - c.landingTread));
   }
-  const end = c.head ? undefined : landingAt(c, c.run.zEnd);
+  const end = c.head ? undefined : landingAt(c, c.run.zEnd, c.edge(c.run.treads));
   if (end) out.push(...endKnee(c, p, end));
   return out.filter((s) => s.length);
 }
@@ -64,6 +90,7 @@ export function kneeSec(
   if (s0 >= zl - 0.5) return null;
   // Podesta končí nejdál tady (průmět obrysu do osy ramene).
   const uMax = Math.max(...l.outline.map((q) => dot(sub(q, run.start), run.dir)));
+  if (uMax <= u0 + 0.5) return null;
   const ux = u0 + ((zl - s0) * (run.going || 1)) / run.rise;
   if (ux <= uMax)
     return [
