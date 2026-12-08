@@ -1,0 +1,76 @@
+// Model šablony z projektu (návrh šablon a pohledů 4.1): nastavení zobrazení, typy, skladby, materiály, šrafy,
+// kombinace a pohledy zůstanou; prvky, vztahy mezi nimi a údaje stavby (georeference) se odeberou. Co je prvek,
+// neříká ruční seznam: vše, co není definice (rules/parts.ts), je prvek – nová část modelu se zařadí sama.
+import type { Id } from '../ids/index.ts';
+import type { RecordPart } from '../integrity/names.ts';
+import { RECORD_PARTS } from '../integrity/names.ts';
+import type { Model, Storey } from '../model/types.ts';
+import { DEFINITION_PARTS } from '../rules/parts.ts';
+import type { View } from '../view/types.ts';
+import type { View3d } from '../view-3d/types.ts';
+import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from './types.ts';
+
+/** Definice, které přesto patří prvkům: napojení stěn a rozvinuté pohledy místností. */
+const ELEMENT_BOUND: readonly RecordPart[] = ['relations', 'roomElevations'];
+
+/** Části modelu, které šablona bez prvků vyprázdní. */
+export const TEMPLATE_ELEMENT_PARTS: readonly RecordPart[] = RECORD_PARTS.filter(
+  (p) => !(DEFINITION_PARTS as readonly string[]).includes(p) || ELEMENT_BOUND.includes(p),
+);
+
+const EMPTY_GEOREF = { sjtskY: 0, sjtskX: 0, rotationDeg: 0, elevationBpv: 0 } as const;
+
+/** Pohled bez odkazů na prvky (skryté prvky, přepisy prvků, dočasné skrytí). */
+function cleanView<T extends View | View3d>(v: T): T {
+  const { hiddenElements: _h, temporary: _t, ...rest } = v;
+  return { ...rest, elementOverrides: {} } as T;
+}
+
+/** Podlaží nejblíž ±0,000 (při vypnuté části „podlaží“ zůstane jen ono). */
+function groundStorey(storeys: readonly Storey[]): Storey | undefined {
+  return [...storeys].sort((a, b) => Math.abs(a.elevation) - Math.abs(b.elevation))[0];
+}
+
+/** Na každém podlaží jen jeden pohled: pracovní okno, jinak první podle názvu. */
+function onePerStorey(views: readonly View[]): View[] {
+  const out = new Map<Id, View>();
+  const sorted = [...views].sort((a, b) => Number(a.saved) - Number(b.saved) || a.name.localeCompare(b.name));
+  for (const v of sorted) if (!out.has(v.storeyId)) out.set(v.storeyId, v);
+  return [...out.values()];
+}
+
+function keepStoreys(m: Model, parts: TemplateParts): Set<Id> {
+  const all = Object.values(m.storeys);
+  if (parts.storeys || parts.elements) return new Set(all.map((s) => s.id));
+  const g = groundStorey(all);
+  return new Set(g ? [g.id] : []);
+}
+
+const byId = <T extends { id: Id }>(items: readonly T[]) => Object.fromEntries(items.map((x) => [x.id, x]));
+
+/** Model šablony; `parts` podle tabulky 4.1 (výchozí: podlaží a pohledy ano, prvky ne). */
+export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPLATE_PARTS): Model {
+  const storeyIds = keepStoreys(model, parts);
+  const storeys = Object.values(model.storeys).filter((s) => storeyIds.has(s.id));
+  const buildingIds = new Set(storeys.map((s) => s.buildingId));
+  let views = Object.values(model.views).filter((v) => storeyIds.has(v.storeyId));
+  if (!parts.views) views = onePerStorey(views);
+  const views3d = Object.values(model.views3d).map((v) => {
+    const ids = v.storeyIds?.filter((id) => storeyIds.has(id)) ?? null;
+    return { ...v, storeyIds: ids && ids.length ? ids : null };
+  });
+  const { templateRef: _ref, ...project } = model.project;
+  const out: Record<string, unknown> = {
+    ...model,
+    project: { ...project, georef: EMPTY_GEOREF },
+    buildings: byId(Object.values(model.buildings).filter((b) => buildingIds.has(b.id))),
+    storeys: byId(storeys),
+    views: byId(parts.elements ? views : views.map(cleanView)),
+    views3d: byId(parts.elements ? views3d : views3d.map(cleanView)),
+  };
+  if (!parts.elements) {
+    for (const p of TEMPLATE_ELEMENT_PARTS) out[p] = {};
+    out['elevationsAround'] = { ...model.elevationsAround, removed: [] };
+  }
+  return out as unknown as Model;
+}

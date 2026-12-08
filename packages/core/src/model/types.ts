@@ -73,6 +73,18 @@ export interface Project {
   readonly georef: Georeference;
   /** Pravidla plochy místností (ČSN 73 4301); chybí = výchozí (hranice podkroví 1300 mm). */
   readonly roomArea?: RoomAreaRules;
+  /**
+   * Šablona, ze které projekt vznikl (návrh šablon a pohledů 5.3; SP3 zapisuje, SP4 porovná verzi).
+   * Nepovinné (starší projekty bez migrace).
+   */
+  readonly templateRef?: TemplateRef;
+}
+
+/** Odkaz projektu na šablonu: trvalé id, název a verze v době vzniku (nebo posledního převzetí). */
+export interface TemplateRef {
+  readonly id: string;
+  readonly name: string;
+  readonly version: number;
 }
 
 /** Pravidla výpočtu plochy místností nastavitelná v projektu (prvky stavby 9). */

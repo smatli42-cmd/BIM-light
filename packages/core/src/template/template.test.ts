@@ -1,0 +1,132 @@
+// Testy šablony projektu (navrh-sablony-pohledy část 4, SP3): bez prvků, tam a zpět beze ztráty, nový projekt.
+import { describe, expect, it } from 'vitest';
+import { checkIntegrity } from '../integrity/check.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { createEmptyProject } from '../model/create.ts';
+import { buildSample } from '../samples/build.ts';
+import { HOUSE } from '../samples/house.ts';
+import { builtinTemplate, builtinTemplates, BUILTIN_BASIC, BUILTIN_HOUSE } from './builtin.ts';
+import { parseTemplate, serializeTemplate } from './file.ts';
+import { projectFromTemplate } from './new-project.ts';
+import { templateModel, TEMPLATE_ELEMENT_PARTS } from './strip.ts';
+import { summarizeTemplate } from './summary.ts';
+import type { Template } from './types.ts';
+
+const house = buildSample(HOUSE, sequentialIds());
+const errors = (m: Template['project']) => checkIntegrity(m).filter((i) => i.severity === 'error');
+const tpl = (project: Template['project']): Template => ({
+  id: 'T1',
+  name: 'Kancelář',
+  description: 'firemní standard',
+  version: 3,
+  savedAt: '2026-12-08T10:00:00.000Z',
+  project,
+});
+
+describe('navrh-sablony-pohledy / část 4.1: obsah šablony', () => {
+  const m = templateModel(house);
+
+  it('šablona nemá prvky, vztahy ani georeferenci a je celistvá', () => {
+    for (const p of TEMPLATE_ELEMENT_PARTS) expect(Object.keys(m[p]), p).toHaveLength(0);
+    expect(m.project.georef).toEqual({ sjtskY: 0, sjtskX: 0, rotationDeg: 0, elevationBpv: 0 });
+    expect(errors(m)).toEqual([]);
+  });
+
+  it('nese nastavení zobrazení, typy, materiály, podlaží a uložené pohledy beze změny', () => {
+    expect(m.display).toEqual(house.display);
+    expect(m.wallTypes).toEqual(house.wallTypes);
+    expect(m.materials).toEqual(house.materials);
+    expect(m.storeys).toEqual(house.storeys);
+    expect(Object.keys(m.views)).toEqual(Object.keys(house.views));
+    expect(Object.values(m.views).some((v) => v.folder)).toBe(true);
+  });
+
+  it('pohledy nesou jen nastavení, ne odkazy na prvky', () => {
+    for (const v of Object.values(m.views)) {
+      expect(v.hiddenElements).toBeUndefined();
+      expect(v.elementOverrides).toEqual({});
+    }
+  });
+
+  it('bez podlaží zůstane jen podlaží ±0,000 a jeho pohledy; bez pohledů jeden na podlaží', () => {
+    const one = templateModel(house, { storeys: false, views: true, elements: false });
+    expect(Object.values(one.storeys).map((s) => s.elevation)).toEqual([0]);
+    expect(errors(one)).toEqual([]);
+    const few = templateModel(house, { storeys: true, views: false, elements: false });
+    expect(Object.keys(few.views)).toHaveLength(Object.keys(house.storeys).length);
+    expect(errors(few)).toEqual([]);
+  });
+
+  it('volba „včetně prvků“ prvky ponechá (firemní razítko, typický detail)', () => {
+    const all = templateModel(house, { storeys: false, views: true, elements: true });
+    expect(all.elements).toEqual(house.elements);
+    expect(summarizeTemplate(all).elements).toBeGreaterThan(0);
+  });
+});
+
+describe('navrh-sablony-pohledy / část 4.3: soubor .bimtpl', () => {
+  it('šablona tam a zpět beze ztráty', () => {
+    const t = tpl(templateModel(house));
+    const r = parseTemplate(serializeTemplate(t));
+    expect(r.ok && r.template).toEqual(t);
+  });
+
+  it('poškozený soubor se nenačte a řekne proč', () => {
+    const good = JSON.parse(serializeTemplate(tpl(templateModel(house)))) as Record<string, unknown>;
+    const bad = (x: unknown) => {
+      const r = parseTemplate(typeof x === 'string' ? x : JSON.stringify(x));
+      return r.ok ? '' : r.error;
+    };
+    expect(bad('{nesmysl')).toMatch(/JSON/);
+    expect(bad({ ...good, format: 'bim-light-project' })).toMatch(/není šablona/);
+    expect(bad({ ...good, name: '' })).toMatch(/název/);
+    expect(bad({ ...good, version: 0 })).toMatch(/verze/);
+    expect(bad({ ...good, project: 5 })).toMatch(/projekt/);
+    const project = good['project'] as Record<string, unknown>;
+    expect(bad({ ...good, project: { ...project, wallTypes: 3 } })).toMatch(/poškozen/);
+    expect(bad({ ...good, project: { ...project, schemaVersion: 9999 } })).toMatch(/novější/);
+  });
+});
+
+describe('navrh-sablony-pohledy / část 4.2: nový projekt ze šablony', () => {
+  const t = tpl(templateModel(house));
+  const m = projectFromTemplate(t, sequentialIds(5000), 'Bytový dům Lipová');
+
+  it('projekt má nové id, název a pamatuje si šablonu (templateRef pro SP4)', () => {
+    expect(m.project.id).not.toBe(house.project.id);
+    expect(m.project.name).toBe('Bytový dům Lipová');
+    expect(m.project.templateRef).toEqual({ id: 'T1', name: 'Kancelář', version: 3 });
+  });
+
+  it('budova a podlaží dostanou nová id, pohledy na ně dál ukazují; typy a styly si id nechají', () => {
+    const old = new Set(Object.keys(house.storeys));
+    expect(Object.keys(m.storeys).some((id) => old.has(id))).toBe(false);
+    expect(Object.values(m.storeys).map((s) => s.name)).toEqual(
+      Object.values(house.storeys).map((s) => s.name),
+    );
+    expect(Object.keys(m.wallTypes)).toEqual(Object.keys(house.wallTypes));
+    expect(Object.keys(m.display.styles)).toEqual(Object.keys(house.display.styles));
+    expect(errors(m)).toEqual([]);
+  });
+});
+
+describe('navrh-sablony-pohledy / část 4.2: vestavěné šablony vznikají z kódu', () => {
+  it.each(builtinTemplates().map((b) => b.id))('%s je celistvá a bez prvků', (id) => {
+    const b = builtinTemplate(id, sequentialIds());
+    expect(b).not.toBeNull();
+    if (!b) return;
+    expect(errors(b.project)).toEqual([]);
+    expect(summarizeTemplate(b.project).elements).toBe(0);
+  });
+
+  it('základní = createEmptyProject bez prvků, ukázková má víc podlaží a uložené pohledy', () => {
+    const basic = builtinTemplate(BUILTIN_BASIC, sequentialIds());
+    const empty = createEmptyProject(sequentialIds(), 'x');
+    expect(basic?.project.display).toEqual(empty.display);
+    const dum = builtinTemplate(BUILTIN_HOUSE, sequentialIds());
+    const s = summarizeTemplate(dum?.project ?? empty);
+    expect(s.storeys.length).toBeGreaterThan(1);
+    expect(s.views).toBeGreaterThan(0);
+    expect(builtinTemplate('neni', sequentialIds())).toBeNull();
+  });
+});

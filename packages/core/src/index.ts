@@ -59,6 +59,7 @@ export * from './clipboard/index.ts';
 export * from './commands/index.ts';
 export * from './queries/index.ts';
 export * from './persistence/index.ts';
+export * from './template/index.ts';
 export * from './composition/index.ts';
 export * from './check/walls.ts';
 export * from './integrity/index.ts';
