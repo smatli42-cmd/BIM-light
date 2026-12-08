@@ -63,7 +63,7 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
     name: 'app.selection',
     description:
       'Vybere prvky v programu (jako klik myší): uživatel vidí, o čem mluvíš, a snímek ukáže úchopy. Prázdné ids ' +
-      '= zrušit výběr. Prvky jiného podlaží se nevyberou (přepni podlaží app_view). Model ani Zpět nemění.',
+      '= zrušit výběr. Prvek jiného podlaží se vybere, ale půdorys ho neukáže – přepni podlaží app_view. Model ani Zpět nemění.',
     inputSchema: {
       type: 'object',
       properties: { ids: IDS },
