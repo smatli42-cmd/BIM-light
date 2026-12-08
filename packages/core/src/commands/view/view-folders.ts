@@ -36,12 +36,14 @@ export const viewSetMany = defineCommand<{
   scale?: number;
   folder?: string;
   locked?: boolean;
+  reset?: boolean;
 }>({
   name: 'view.setMany',
   label: 'Upravit vybrané pohledy',
   description:
     'Hromadně změní vybraným pohledům styl (místní úpravy se zruší jako u view.setStyle), měřítko, složku nebo ' +
-    'zámek. Zamknout jde jen pohled bez úprav (jinak view.setLock s onConflict). Jeden krok Zpět.',
+    'zámek; reset vrátí všechny úpravy k stylu. Zamknout jde jen pohled bez úprav (jinak reset: true, nebo ' +
+    'view.setLock s onConflict). Jeden krok Zpět.',
   group: 'Zobrazení',
   params: S.object(
     {
@@ -50,6 +52,7 @@ export const viewSetMany = defineCommand<{
       scale: S.number('jmenovatel měřítka', { exclusiveMinimum: 0 }),
       folder: FOLDER,
       locked: { type: 'boolean' },
+      reset: { type: 'boolean', description: 'vrátit všechny úpravy pohledů k stylu (před zamčením)' },
     },
     ['viewIds'],
   ),
@@ -60,6 +63,7 @@ export const viewSetMany = defineCommand<{
       let v = viewOf(m, id);
       if (p.styleId && p.styleId !== v.styleId)
         v = { ...v, styleId: p.styleId, local: {}, phaseFilterId: null, activeAnnotationLayerId: null };
+      if (p.reset) v = { ...v, local: {}, phaseFilterId: null };
       if (p.scale !== undefined) v = { ...v, scale: p.scale };
       if (p.folder !== undefined) {
         const { folder: _old, ...rest } = v;

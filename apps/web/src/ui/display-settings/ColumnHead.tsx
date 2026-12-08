@@ -34,16 +34,24 @@ function Menu({ s, col, close }: { s: Session; col: Column; close: () => void })
   );
 }
 
-/** „upraveno oproti stylu (N)“ u sloupce pohledu; jiné místní úpravy než položky jen slovem. */
+/** „upraveno oproti stylu (N)“ u sloupce pohledu (všechny úpravy z view.diff), nebo zámek. */
 function Changes({ col }: { col: Column }) {
   const c = col.changes;
-  if (!c || (!c.items && !c.other)) return <span class="muted">přesně podle stylu</span>;
-  const n = c.items ? ` (${c.items})` : '';
+  if (col.locked)
+    return (
+      <span class="muted" data-testid="ds-view-locked">
+        🔒 přesně podle stylu
+      </span>
+    );
+  if (!c || !c.total) return <span class="muted">přesně podle stylu</span>;
+  const n = ` (${c.total})`;
   return (
     <span
       class="ds-changed"
       data-testid="ds-view-changed"
-      title={c.other ? 'Pohled má i jiné místní úpravy (vrstvy, podrobnost…) – panel Vrstvy' : undefined}
+      title={
+        c.other ? 'Výčet úprav a jejich vrácení: Obsah › Pohledy (vrstvy, podrobnost, pravidla…)' : undefined
+      }
     >
       ● upraveno oproti stylu{n}
     </span>

@@ -48,13 +48,13 @@ describe('návrh nastavení zobrazení 4: sloupce a hlavičky okna (NZ2)', () =>
   it('návrh šablon a pohledů 3.3: sloupec Tento pohled ukáže „upraveno oproti stylu“ s počtem položek', () => {
     const p = project();
     const col = () => displayTable(p.ed.model, p.view(), 'view', 'Stěny').columns[0]!;
-    expect(col().changes).toEqual({ items: 0, other: false });
+    expect(col().changes).toEqual({ items: 0, other: false, total: 0 });
     p.run('display.setItems', {
       viewId: p.view().id,
       items: { 'wall.above': { visible: false }, 'wall.refLine': { visible: true } },
     });
     p.run('view.setDetail', { viewId: p.view().id, detail: 'fine' });
-    expect(col().changes).toEqual({ items: 2, other: true });
+    expect(col().changes).toEqual({ items: 2, other: true, total: 3 });
     expect(col().info).toContain(`styl ${p.style('Studie').name}`);
     expect(columnActions(col()).map((a) => a.id)).toEqual(['save-as', 'reset']);
   });

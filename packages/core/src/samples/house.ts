@@ -16,6 +16,7 @@ import { houseDrafts } from './house-drafts.ts';
 import { houseOutlineWall, houseWallShapes } from './house-wall-shape.ts';
 import { houseMaterials } from './house-materials.ts';
 import { houseFinishes } from './house-finishes.ts';
+import { savedViewsWithOverrides } from './scenes-pohledy-upravy.ts';
 
 const W = 12000;
 const H = 9000;
@@ -198,6 +199,8 @@ export const HOUSE: Sample = {
     houseDisplayItems(c);
     // 1.PP pod přízemím (správa podlaží 2026-12-01): vložení pod 1.NP na ±0,000 roste dolů, nic se nehne.
     c.run('storey.insert', { storeyId: c.storeyId, where: 'below', height: 2600 });
+    // Uložené pohledy ve složkách (SP2) až na konci, aby se id ostatních prvků neposunula.
+    savedViewsWithOverrides(c);
   },
 };
 

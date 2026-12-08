@@ -7,6 +7,27 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### SP2 – uložené pohledy (2026-12-08, návrh `navrh-sablony-pohledy.md` části 3, 6, 9)
+
+- **Data pohledu:** nepovinné `folder` (složka), `locked` (zámek „přesně podle stylu“), `local.ruleIds` (pravidla
+  jen pro pohled). Bez migrace (nepovinná pole jako `hiddenElements`); celistvost hlídá `local.ruleIds` → pravidla.
+- **Výčet úprav** (`view/diff.ts`, dotaz `view.diff`): vrstvy, položky, pravidla pohledu, grafika kategorií,
+  podrobnost, kombinace přepisů, filtr rekonstrukce; id „část:klíč“. Úprava shodná se stylem se nepočítá.
+- **Pravidla pohledu v patře 3:** po kombinaci přepisů stylu, před filtrem rekonstrukce; „proč“ = „pravidlo
+  pohledu <název>: …“. Zlaté snímky beze změny (jen 88 nových řádků nových pohledů).
+- **Příkazy:** `view.resetOverrides`, `view.copyOverrides`, `view.setRules`, `rule.create`,
+  `style.applyViewOverrides`, `view.setLock { onConflict }`, `view.setFolder`, `view.setMany { styleId, scale,
+  folder, locked, reset }`; `view.resetToStyle` vrací i fázi; `style.saveFromView` bere pravidla pohledu
+  a fázi. Zamčený pohled odmítne každou místní úpravu vzhledu (`editableViewOf` v `commands/lookup.ts`).
+  **Dotazy** `view.list`, `view.diff`; `view.info` vrací i `overrides`, `locked`, `folder`, `ruleIds`.
+- **Obsah › Pohledy** (`ui/content/ViewsTab.tsx`, `ViewList`, `ViewBulk`, `ViewChanges`, `ViewRules`): složky,
+  filtr sada / všechny sady, hledání, ● N / 🔒, klik vybere, dvojklik otevře, hromadné změny zaškrtnutých,
+  výčet úprav s ↺ a ↥, Vrátit vše, Uložit do stylu…, Uložit jako nový styl…, zámek s otázkou, pravidla pohledu.
+  Záložka okna má ● / 🔒; panel Vrstvy a sloupec „Tento pohled“ jsou u zamčeného pohledu jen ke čtení;
+  „upraveno oproti stylu (N)“ v okně počítá celý výčet (vyřízen Rozhodl Code 21).
+- Scéna `pohledy-upravy`, dům má tři uložené pohledy ve složkách; AI scénář `ai/scenario-views.test.ts`, e2e
+  `pohledy-upravy.spec.ts`, nápověda `anotace/ulozene-pohledy.md`.
+
 ### SP1 – styly jako sady (2026-12-08, návrh `navrh-sablony-pohledy.md` části 2, 6, 9)
 
 - **Styl = úplná sada:** nová pole `phaseFilterId` (výchozí filtr rekonstrukce), `order`, `hidden` (jen pro
@@ -131,6 +152,28 @@ Etapa SP1 (návrh šablon a pohledů; body 1–18 návrhu platí):
 29. **✎ kombinace vrstev zavře okno a otevře panel Vrstvy** v režimu úpravy kombinace; Hotovo okno znovu otevře.
 30. **Nabídka stylu plave nad tabulkou** (pevná poloha pod názvem), protože tabulka se posouvá a ořezávala by ji.
 
+Etapa SP2 (uložené pohledy; body 1–18 návrhu platí):
+
+31. **Nová pole pohledu jsou nepovinná a bez migrace** (`folder`, `locked`, `local.ruleIds`) – starší projekt
+    je čte jako „bez složky, odemčeno, bez pravidel“; souběžné MS1 tak nekoliduje v číslech migrací.
+32. **Pravidla pohledu jsou za kombinací stylu a před filtrem rekonstrukce** (fáze má přednost dál, jak bylo
+    rozhodnuto 2026-11-26).
+33. **Přepisy prvků v pohledu a skryté prvky nepatří do výčtu úprav** ani pod zámek (vztah k prvku, ne ke
+    stylu; návrh 3.4 to říká pro skrytí).
+34. **Filtr rekonstrukce je úprava oproti stylu** (když se liší od výchozí fáze stylu); „Vrátit vše“ ho vrací
+    na „podle stylu“.
+35. **Uložit do stylu zapisuje vrstvy a pravidla do kombinace vrstev / přepisů stylu**; sdílí-li ji jiný styl,
+    změní se i on (stejně jako ✎ v okně SP1). Pravidla pohledu jdou na začátek kombinace (zachovají přednost).
+36. **Zamknutí zahodí i úpravy shodné se stylem,** aby zamčený pohled sledoval styl přesně i po jeho změně.
+    Zamknout jde jen uložený pohled.
+37. **Klik v seznamu pohled vybere, dvojklik otevře** (dřív klik otevřel; návrh 3.2 = pohledová mapa Archicadu).
+38. **Složka se přiřazuje polem** (Nastavení pohledu › Složka, hromadně v liště), ne přetažením – přetažení
+    doplní NZ8 / výkresy, data jsou stejná.
+39. **Nové pravidlo v okně je jednoduché „vrstva → barva čar“** (`rule.create` s kategoriemi vrstvy); úplný
+    editor pravidel je NZ8. AI umí `rule.create` s libovolnými podmínkami a efektem.
+40. **Hromadné změny jsou jeden příkaz `view.setMany`** (jeden krok Zpět); hromadné zamknutí s úpravami se
+    zeptá a použije `reset`.
+
 ## Otevřené
 
 - SP1: „Obnovit podle předlohy“ (`presetOf`) a výběr předlohy u existujícího stylu zatím nejsou; editor
@@ -139,9 +182,12 @@ Etapa SP1 (návrh šablon a pohledů; body 1–18 návrhu platí):
 - `element.setGraphicOverride` umí jen stěny a místnosti (stávající omezení); přepis položky u jiného prvku
   jde zatím jen v pohledu (`view.elementOverrides`). Rozšířit v NZ7.
 - Okno: klik na čáru v náhledu → položka (NZ7, klíč položky v primitivech); úprava továrních hodnot
-  podrobností v projektu (NZ7); výčet úprav pohledu SP2.
+  podrobností v projektu (NZ7).
+- SP2: složky přetažením, úplný editor pravidel (NZ8), mazání pravidel; zámek a pravidla pohledu zatím jen pro
+  půdorysy (řez a 3D pohled mají místní úpravy bez zámku); hlídač, který by u nového příkazu s `viewId`
+  vynutil `editableViewOf`, zatím není (fronta SP2-1).
 - Sloupec „Tento pohled“ = půdorys nebo řez v aktivním okně; ve 3D okně je to podkladový půdorys (3D pohled
-  položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde.
+  položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde (seznam pohledů je hotový, listy až s výkresy).
 - Ráčna: 40 míst v 26 souborech čeká na NZ3–NZ6 (`tools/display-ratchet.json` je seznam práce).
 - Podmínku „zakryté stupně jen když je schodiště pod deskou“ nechává `stair.hidden` v generátoru (NZ5).
 

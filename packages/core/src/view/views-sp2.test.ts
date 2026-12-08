@@ -107,6 +107,7 @@ describe(`${K} / část 3.4: zámek „přesně podle stylu“`, () => {
       ['display.setItems', { viewId: f.a, items: { 'wall.above': { pen: 2 } } }],
       ['view.setParts', { viewId: f.a, parts: { 'window.planHardware': false } }],
       ['view.copyOverrides', { fromViewId: f.b, toViewIds: [f.a] }],
+      ['view.loadSettings', { viewId: f.a, fromViewId: f.b }],
     ] as const;
     for (const [name, params] of refused) {
       const r = f.editor.execute(name, params);

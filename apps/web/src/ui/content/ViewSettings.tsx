@@ -61,6 +61,22 @@ function NameField({ s, viewId, name }: { s: Session; viewId: Id; name: string }
   );
 }
 
+function FolderField({ s, viewId, folder }: { s: Session; viewId: Id; folder: string }) {
+  const set = (value: string) =>
+    value.trim() !== folder && s.run('view.setFolder', { viewIds: [viewId], folder: value });
+  return (
+    <Row label="Složka">
+      <input
+        data-testid="vs-folder"
+        defaultValue={folder}
+        placeholder="bez složky"
+        onKeyDown={(e) => e.key === 'Enter' && set(e.currentTarget.value)}
+        onBlur={(e) => set(e.currentTarget.value)}
+      />
+    </Row>
+  );
+}
+
 function StyleField({ s, viewId, styleId }: { s: Session; viewId: Id; styleId: Id }) {
   return (
     <Row label="Styl (kombinace)">
@@ -86,6 +102,7 @@ export function ViewSettings({ s, viewId }: { s: Session; viewId: Id }) {
   return (
     <Section title="Nastavení pohledu" testid="view-settings">
       <NameField s={s} viewId={viewId} name={v.name} />
+      <FolderField s={s} viewId={viewId} folder={v.folder ?? ''} />
       <Row label="Zdroj">
         <input value={`Půdorys ${s.model.storeys[v.storeyId]?.name ?? ''}`} disabled />
       </Row>

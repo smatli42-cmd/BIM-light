@@ -66,6 +66,7 @@ import { KIND_REGISTRY_SCENE } from './scenes-registr-druhu.ts';
 import { MERGE_DIMS_SCENE, PASTE_STOREY_SCENE } from './scenes-schranka-koty.ts';
 import { RAILING_EDGE_SCENE, SPLIT_REFS_SCENE } from './scenes-chyby-prikazu.ts';
 import { ABOVE_CUT_SCENE } from './scenes-cara-nad-rezem.ts';
+import { SAVED_VIEWS_SCENE } from './scenes-pohledy-upravy.ts';
 import { STAIR_FOOTPRINT_SCENES } from './scenes-schodiste-stopa.ts';
 import { STAIR_K1B_SCENES } from './scenes-schodiste-k1b.ts';
 import { SECTION_3D_SCENE, SECTION_TERRAIN_SCENE } from './scenes-rezy-dal.ts';
@@ -103,6 +104,7 @@ import {
 } from './scenes-nastaveni-zobrazeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  SAVED_VIEWS_SCENE,
   STAIR_MATERIALS_SECTION_SCENE,
   STYLE_SETS_SCENE,
   ELEVATION_CONTROLS_SCENE,

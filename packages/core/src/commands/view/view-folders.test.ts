@@ -2,6 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { viewList } from '../../queries/view-list.ts';
 import { fixture } from '../../testing/fixture.ts';
+import { sequentialIds } from '../../ids/index.ts';
+import { buildSample, findSample } from '../../samples/index.ts';
+import { viewDiff } from '../../view/diff.ts';
 
 const K = 'navrh-sablony-pohledy';
 
@@ -48,11 +51,17 @@ describe(`${K} / část 3.2: seznam pohledů (Obsah › Pohledy)`, () => {
     );
   });
 
-  it(`${K} / část 3.2: hromadně zamknout jde jen pohledy bez úprav; nic se nezmění`, () => {
+  it(`${K} / část 3.2: hromadně zamknout jde jen pohledy bez úprav, nebo s reset`, () => {
     const { f, ids } = views();
     f.run('view.setDetail', { viewId: ids[1], detail: 'fine' });
     expect(f.editor.execute('view.setMany', { viewIds: ids, locked: true }).ok).toBe(false);
     expect(list(f).every((r) => !r.locked)).toBe(true);
+    f.run('view.setMany', { viewIds: ids, reset: true, locked: true });
+    expect(list(f).map((r) => [r.locked, r.overrides])).toEqual([
+      [true, 0],
+      [true, 0],
+      [true, 0],
+    ]);
   });
 
   it(`${K} / část 6: rule.create založí pravidlo; prázdný název se odmítne`, () => {
@@ -65,5 +74,19 @@ describe(`${K} / část 3.2: seznam pohledů (Obsah › Pohledy)`, () => {
     });
     expect(f.model.display.rules[id as string]).toMatchObject({ name: 'Trámy červeně' });
     expect(f.editor.execute('rule.create', { name: ' ', conditions: cond, effect: {} }).ok).toBe(false);
+  });
+});
+
+describe(`${K} / část 7: ukázka pohledy-upravy a dům`, () => {
+  it.each(['pohledy-upravy', 'dum'])(`${K} / část 7: %s – pohled s úpravami (3) a zamčený pohled`, (key) => {
+    const m = buildSample(findSample(key)!, sequentialIds());
+    const v = (name: string) => Object.values(m.views).find((x) => x.name === name)!;
+    expect(viewDiff(m.display, v('Půdorys 1.NP – s úpravami')).map((e) => e.part)).toEqual([
+      'layer',
+      'item',
+      'rule',
+    ]);
+    expect(v('Půdorys 1.NP – podle stylu')).toMatchObject({ locked: true, folder: 'Půdorysy DSP' });
+    expect(v('Půdorys 1.NP – studie').folder).toBe('Studie');
   });
 });

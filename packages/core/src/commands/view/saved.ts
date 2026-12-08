@@ -4,7 +4,7 @@ import type { Id } from '../../ids/index.ts';
 import { omitIds, putView } from '../../model/update.ts';
 import type { View } from '../../view/types.ts';
 import { freeViewName } from '../../view/working.ts';
-import { storeyOf, viewOf } from '../lookup.ts';
+import { editableViewOf, storeyOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -44,7 +44,7 @@ export const viewLoadSettings = defineCommand<{ viewId: Id; fromViewId: Id }>({
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, fromViewId: S.id }, ['viewId', 'fromViewId']),
   run(model, p) {
-    const v = viewOf(model, p.viewId);
+    const v = editableViewOf(model, p.viewId);
     return { model: putView(model, { ...v, ...settingsOf(viewOf(model, p.fromViewId)) }) };
   },
 });

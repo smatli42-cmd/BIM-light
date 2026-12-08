@@ -6,6 +6,7 @@ import {
   DETAIL_NAMES,
   orderedStyles,
   styleOfView,
+  viewDiff,
   type GraphicView,
   type ItemDetail,
   type Model,
@@ -34,8 +35,13 @@ export interface Column {
   readonly target: ColumnTarget;
   /** Jde do sloupce zapisovat (tovární hodnoty podrobností zatím ne – NZ7). */
   readonly editable: boolean;
-  /** Pohled: počet položek upravených oproti stylu a jiné místní úpravy (vrstvy, podrobnost…). */
-  readonly changes?: { readonly items: number; readonly other: boolean };
+  /**
+   * Pohled: počet položek upravených oproti stylu, jiné místní úpravy (vrstvy, podrobnost…) a celkový počet
+   * úprav z výčtu jádra (view.diff, štítek „upraveno oproti stylu (N)“).
+   */
+  readonly changes?: { readonly items: number; readonly other: boolean; readonly total: number };
+  /** Pohled zamčený „přesně podle stylu“ (sloupec je jen ke čtení). */
+  readonly locked?: boolean;
 }
 
 export const DETAILS: readonly ItemDetail[] = ['coarse', 'medium', 'fine'];
@@ -66,14 +72,22 @@ export function styleColumns(model: Model): Column[] {
 
 export function viewColumn(model: Model, view: TableView): Column {
   const style = styleOfView(model.display, view);
+  const locked = model.views[view.id]?.locked === true;
   return {
     id: 'view',
     name: 'Tento pohled',
-    hint: `${view.name} · styl ${style.name} + místní úprava`,
-    info: [view.name, `styl ${style.name}`],
+    hint: locked
+      ? `${view.name} je zamčený na styl ${style.name} – odemkněte ho (Obsah › Pohledy), nebo upravte styl`
+      : `${view.name} · styl ${style.name} + místní úprava`,
+    info: [view.name, `styl ${style.name}`, ...(locked ? ['🔒 přesně podle stylu'] : [])],
     target: { kind: 'view', viewId: view.id, styleId: style.id, plan: !!model.views[view.id] },
-    editable: true,
-    changes: { items: Object.keys(view.local.items ?? {}).length, other: otherLocal(view) },
+    editable: !locked,
+    locked,
+    changes: {
+      items: Object.keys(view.local.items ?? {}).length,
+      other: otherLocal(view),
+      total: viewDiff(model.display, view).length,
+    },
   };
 }
 

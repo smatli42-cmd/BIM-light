@@ -1,0 +1,106 @@
+/* Obsah › Pohledy (návrh šablon a pohledů 3.2–3.4): složky, značky úprav a zámku, hromadné změny, výčet úprav. */
+.view-filter {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.view-filter input {
+  flex: 1;
+  min-width: 0;
+}
+.view-list > li > ul {
+  margin: 0 0 0.2rem;
+}
+.panel .content-list button.view-folder {
+  font-weight: 600;
+  padding: 0.3rem 0.4rem;
+}
+.view-row {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.view-row > input[type='checkbox'] {
+  flex: none;
+}
+.panel .content-list .view-row button {
+  gap: 0.5rem;
+  min-width: 0;
+}
+.view-style {
+  max-width: 6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.view-mark,
+.tab-mark {
+  flex: none;
+  font-size: 0.85em;
+}
+.view-mark.changed,
+.tab-mark.changed {
+  color: var(--accent);
+}
+.view-bulk,
+.view-change-actions,
+.view-lock-ask,
+.view-rule-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+.view-changes {
+  margin: 0.6rem 0;
+}
+.view-changes p {
+  margin: 0 0 0.3rem;
+}
+.view-change-list {
+  list-style: none;
+  margin: 0.3rem 0;
+  padding: 0;
+}
+.view-change {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.view-change > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.view-rules fieldset,
+.layer-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.view-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* Vyšší přednost než pole přes celou šířku panelu (controls.css). */
+.panel
+  :is(.view-filter, .view-bulk)
+  > :is(select, input):not([type='checkbox']):not([type='color']):not([type='radio']) {
+  width: auto;
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+.panel .view-lock label,
+.panel .view-rule {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+.panel .view-lock input,
+.panel .view-rule input {
+  width: auto;
+  margin: 0;
+}

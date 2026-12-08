@@ -11,6 +11,7 @@ import {
   type ViewTab,
 } from '../../session/tabs.ts';
 import { activate } from '../../session/windows.ts';
+import { viewDiff } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -34,6 +35,23 @@ export function tabLabel(s: Session, t: ViewTab): string {
   if (t.kind === 'schedule') return s.model.schedules[t.id]?.name ?? '?';
   if (t.kind === 'roomElevation') return s.model.roomElevations[t.id]?.name ?? '?';
   return s.model.views3d[t.id]?.name ?? '?';
+}
+
+/** Značka uloženého pohledu v záložce: ● upraveno oproti stylu, 🔒 zamčeno (návrh šablon a pohledů 3.3). */
+function TabMark({ s, t }: { s: Session; t: ViewTab }) {
+  const v = t.kind === 'plan' ? s.model.views[t.id] : undefined;
+  if (!v?.saved) return null;
+  if (v.locked)
+    return (
+      <span class="tab-mark" data-testid="tab-locked" title="Přesně podle stylu">
+        🔒
+      </span>
+    );
+  return viewDiff(s.model.display, v).length ? (
+    <span class="tab-mark changed" data-testid="tab-changed" title="Upraveno oproti stylu">
+      ●
+    </span>
+  ) : null;
 }
 
 export function WindowTabs(p: {
@@ -62,6 +80,7 @@ export function WindowTabs(p: {
             >
               <Icon name={tabIcon(s, t)} size={14} />
               <span>{label}</span>
+              <TabMark s={s} t={t} />
             </button>
             {p.tabs.length > 1 && (
               <button

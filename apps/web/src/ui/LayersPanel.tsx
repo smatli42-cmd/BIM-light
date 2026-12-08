@@ -168,6 +168,7 @@ export function LayersPanel({ s }: { s: Session }) {
   const layers = Object.values(d.layers).filter((l) => !q || l.name.toLowerCase().includes(q));
   const modified = !edit && isViewModified(t.view);
   const plan = !edit && !t.is3d;
+  const locked = !edit && 'locked' in t.view && t.view.locked === true;
   return (
     <section data-testid="layers-panel" data-target={edit ? 'combination' : t.is3d ? '3d' : 'plan'}>
       {edit ? (
@@ -183,12 +184,19 @@ export function LayersPanel({ s }: { s: Session }) {
           × Zrušit úpravy
         </button>
       )}
+      {locked && (
+        <p class="muted" data-testid="layers-locked">
+          🔒 Pohled je zamčený na styl {style.name} – odemkněte ho (Obsah › Pohledy), nebo upravte styl.
+        </p>
+      )}
       <input placeholder="Hledat vrstvu…" value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
-      <ul class="layer-list">
-        {layers.map((l) => (
-          <LayerRow key={l.id} t={t} layer={l} />
-        ))}
-      </ul>
+      <fieldset class="layer-fieldset" disabled={locked}>
+        <ul class="layer-list">
+          {layers.map((l) => (
+            <LayerRow key={l.id} t={t} layer={l} />
+          ))}
+        </ul>
+      </fieldset>
       {plan && <PlanTools s={s} styleName={style.name} />}
     </section>
   );

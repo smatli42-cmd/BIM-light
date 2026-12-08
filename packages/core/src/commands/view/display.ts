@@ -35,10 +35,14 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
       ? {
           id: ctx.newId(),
           name: p.name,
-          ruleIds: [...viewRules, ...(d.overrideCombinations[baseCombo]?.ruleIds ?? []).filter((r) => !viewRules.includes(r))],
+          ruleIds: [
+            ...viewRules,
+            ...(d.overrideCombinations[baseCombo]?.ruleIds ?? []).filter((r) => !viewRules.includes(r)),
+          ],
         }
       : null;
-    const phase = view.phaseFilterId === PHASE_ALL ? null : (view.phaseFilterId ?? style.phaseFilterId ?? null);
+    const phase =
+      view.phaseFilterId === PHASE_ALL ? null : (view.phaseFilterId ?? style.phaseFilterId ?? null);
     const next: Style = {
       ...withItems(style, view.local.items ?? {}),
       id: ctx.newId(),
@@ -55,7 +59,12 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
       overrideCombinations: rules ? { ...d.overrideCombinations, [rules.id]: rules } : d.overrideCombinations,
       styles: { ...d.styles, [next.id]: next },
     };
-    const m = putView(setDisplay(model, display), { ...view, styleId: next.id, local: {}, phaseFilterId: null });
+    const m = putView(setDisplay(model, display), {
+      ...view,
+      styleId: next.id,
+      local: {},
+      phaseFilterId: null,
+    });
     return { model: m, created: [next.id, combo.id, ...(rules ? [rules.id] : [])] };
   },
 });
