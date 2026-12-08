@@ -78,6 +78,8 @@ export class TemplateStore {
     const r = parseTemplate(text);
     if (!r.ok) return r;
     const old = await this.read(r.template.id);
+    if (!old.ok && (await this.platform.exists(this.path(r.template.id))))
+      return { ok: false, error: `${old.error} – poškozený soubor se stejným id nejdřív smaž (Šablony…)` };
     if (old.ok && old.template.version > r.template.version)
       return {
         ok: false,

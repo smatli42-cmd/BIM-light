@@ -11,7 +11,10 @@ import { defineQuery } from './types.ts';
 
 const PARTS = S.object(
   {
-    storeys: { type: 'boolean', description: 'budova a všechna podlaží (false = jen podlaží ±0,000)' },
+    storeys: {
+      type: 'boolean',
+      description: 'budova a všechna podlaží (false = jen podlaží ±0,000; s elements: true vždy všechna)',
+    },
     views: { type: 'boolean', description: 'uložené pohledy (false = jen pracovní okno podlaží)' },
     elements: {
       type: 'boolean',

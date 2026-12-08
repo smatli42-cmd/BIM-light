@@ -1,16 +1,19 @@
-// Nový projekt ze šablony (Soubor › Nový, návrh šablon a pohledů 4.2). Projekt dostane nové id a název; budova
-// a podlaží (IFC instance stavby) nová id, aby dva projekty z jedné šablony neměly stejné GlobalId. Typy, styly,
+// Nový projekt ze šablony (Soubor › Nový, návrh šablon a pohledů 4.2). Projekt dostane nové id a název; budova,
+// podlaží a prvky šablony „včetně prvků“ (IFC instance) nová id, aby dva projekty z jedné šablony neměly stejné
+// GlobalId. Typy, styly,
 // materiály a pohledy si id ponechají (jako Revit u šablony) – SP4 podle nich páruje převzetí nastavení.
 import { idMap, remapIds } from '../clipboard/remap.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { TEMPLATE_ELEMENT_PARTS } from './strip.ts';
 import { summarizeTemplate } from './summary.ts';
 import type { Template, TemplateSummary } from './types.ts';
 
 export function projectFromTemplate(t: Template, newId: IdGenerator, name: string): Model {
   const map = new Map<Id, Id>();
-  for (const id of [...Object.keys(t.project.buildings), ...Object.keys(t.project.storeys)])
-    map.set(id, newId());
+  const p = t.project as unknown as Record<string, object>;
+  for (const part of ['buildings', 'storeys', ...TEMPLATE_ELEMENT_PARTS])
+    for (const id of Object.keys(p[part] ?? {})) map.set(id, newId());
   const m = remapIds(t.project, idMap(map));
   const { templateRef: _old, ...project } = m.project;
   return {

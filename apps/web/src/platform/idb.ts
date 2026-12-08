@@ -35,7 +35,15 @@ export function openDb(): Promise<IDBDatabase> {
   opening ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => upgrade(req.result);
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      // Nová verze programu v jiné kartě zvedá verzi databáze: tato karta spojení pustí (jinak by ji
+      // zablokovala); další zápis databázi otevře znovu.
+      req.result.onversionchange = () => {
+        req.result.close();
+        opening = null;
+      };
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error ?? new Error('IndexedDB se nepodařilo otevřít'));
     req.onblocked = () => reject(new Error('IndexedDB je zablokovaná jinou záložkou'));
   }).catch((e: unknown) => {

@@ -37,7 +37,7 @@ export const TEMPLATE_TOOLS: readonly ToolDescription[] = [
     description:
       'Uloží otevřený projekt jako šablonu (.bimtpl): nastavení zobrazení (styly, kombinace, pera, šrafy), typy, ' +
       'skladby, materiály, podlaží a uložené pohledy – bez prvků a georeference. replaceId = přepsat šablonu ' +
-      '(nová verze, stejné id). parts: storeys / views / elements jako u template.pack. Na webu ji uživatel ' +
+      '(nová verze, stejné id). parts: storeys / views / elements jako u template.pack (elements ponechá všechna podlaží). Na webu ji uživatel ' +
       'nahraje přes Soubor › Šablony… › Nahrát ze souboru.',
     inputSchema: {
       type: 'object',
@@ -58,7 +58,7 @@ export const TEMPLATE_TOOLS: readonly ToolDescription[] = [
       required: ['name'],
       additionalProperties: false,
     },
-    readOnly: true,
+    readOnly: false,
     examples: [{ name: 'Kancelář 2027' }, { name: 'Kancelář 2027', replaceId: 'TEMPLATE_ID' }],
   },
   {

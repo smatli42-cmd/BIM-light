@@ -69,6 +69,15 @@ describe('navrh-sablony-pohledy / část 4.3: uložení šablon přes Platform',
     expect((await store.list()).map((x) => ('id' in x ? x.id : ''))).toContain('CIZI');
   });
 
+  it('nahrání nepřepíše poškozený soubor se stejným id (základ 35)', async () => {
+    const { p, store } = setup();
+    const t = await store.save(model(), { name: 'A' });
+    p.files.set('sablony/TPL1.bimtpl', '{rozbito');
+    const r = await store.importText(serializeTemplate(t));
+    expect(r.ok ? '' : r.error).toMatch(/smaž/);
+    expect(p.files.get('sablony/TPL1.bimtpl')).toBe('{rozbito');
+  });
+
   it('smazání odebere soubor', async () => {
     const { p, store } = setup();
     await store.save(model(), { name: 'A' });

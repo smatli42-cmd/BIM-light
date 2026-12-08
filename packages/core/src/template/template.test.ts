@@ -98,6 +98,15 @@ describe('navrh-sablony-pohledy / část 4.2: nový projekt ze šablony', () => 
     expect(m.project.templateRef).toEqual({ id: 'T1', name: 'Kancelář', version: 3 });
   });
 
+  it('šablona „včetně prvků“: prvky dostanou nová id, odkazy sedí', () => {
+    const withAll = tpl(templateModel(house, { storeys: true, views: true, elements: true }));
+    const p = projectFromTemplate(withAll, sequentialIds(9000), 'X');
+    const old = new Set(Object.keys(house.elements));
+    expect(Object.keys(p.elements)).toHaveLength(old.size);
+    expect(Object.keys(p.elements).some((id) => old.has(id))).toBe(false);
+    expect(errors(p)).toEqual([]);
+  });
+
   it('budova a podlaží dostanou nová id, pohledy na ně dál ukazují; typy a styly si id nechají', () => {
     const old = new Set(Object.keys(house.storeys));
     expect(Object.keys(m.storeys).some((id) => old.has(id))).toBe(false);
