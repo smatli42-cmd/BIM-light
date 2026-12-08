@@ -31,6 +31,36 @@ export const ROOMS_SCHEDULE: ScheduleDef = {
 };
 
 /**
+ * Výpis povrchových úprav místností (rozhodnutí uživatele 2026-12-08; česká DPS: skladby zvlášť, úpravy po
+ * místnostech zvlášť): zdroj „místnosti“, řádek = místnost s podlahou (skladba, nášlapná vrstva, úprava),
+ * soklem, stěnami po zónách, výškou obkladu, stropem, odstínem a upozorněním skladba × úprava.
+ */
+export const ROOM_FINISHES_SCHEDULE: ScheduleDef = {
+  id: 'schedule-room-finishes',
+  name: 'Výpis povrchových úprav',
+  source: 'rooms',
+  fields: [
+    'number',
+    'name',
+    'floorBuildup',
+    'floorTop',
+    'floorFinish',
+    'skirting',
+    'wallZones',
+    'tileHeight',
+    'ceilingFinish',
+    'shade',
+    'product',
+    'finishCheck',
+  ],
+  groupBy: ['storey'],
+  itemize: true,
+  sortBy: 'number',
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+};
+
+/**
  * Výkaz povrchů (prvky stavby 9): m² po místnostech a typech úprav, délky soklů. Rozpočtová praxe:
  * otvory do 4 m² se neodečítají a jejich ostění se nepřičítá; větší se odečtou a ostění přičte.
  */
@@ -135,6 +165,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   },
   SLABS_SCHEDULE,
   ROOMS_SCHEDULE,
+  ROOM_FINISHES_SCHEDULE,
   COVERINGS_SCHEDULE,
   TILES_SCHEDULE,
   BEAMS_SCHEDULE,

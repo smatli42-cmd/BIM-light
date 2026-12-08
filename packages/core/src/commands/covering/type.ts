@@ -2,11 +2,14 @@
 // vazba a natočení; spárořez se z nich počítá (`covering/tiling.ts`). Smazání a knihovna v `type-delete.ts`
 // a `type-load.ts`. Popis polí (COVERING_TYPE_FIELDS) generuje i okno typů v aplikaci (základ 15).
 import {
+  COVERING_INFO_KEYS,
   COVERING_KINDS,
+  normalizeShade,
   TILE_ALIGNS,
   TILE_BONDS,
   TILE_REQUIRED_KINDS,
   TILED_KINDS,
+  type CoveringInfoKey,
   type CoveringKind,
   type CoveringType,
   type TileFormat,
@@ -19,7 +22,8 @@ import { defineCommand, fail } from '../types.ts';
 const GROUP = 'Povrchy';
 const KIND = S.enumOf(
   COVERING_KINDS,
-  'druh: paint = malba, plaster = omítka, skim = stěrka, tiling = obklad, floor-tiles = dlažba, ' +
+  'druh: paint = malba, plaster = štuková / dekorativní omítka (tenkovrstvá úprava; jádrová omítka patří ' +
+    'do skladby stěny), skim = stěrka, tiling = obklad, floor-tiles = dlažba, ' +
     'flooring = podlahovina, ceiling = podhled (s formátem = kazetový), skirting = sokl',
 );
 
@@ -44,6 +48,13 @@ export const COVERING_TYPE_FIELDS = {
   name: { type: 'string', description: 'název typu' },
   kind: KIND,
   materialId: { oneOf: [S.id, { type: 'null' }], description: 'materiál projektu (barva ve 3D)' },
+  shade: {
+    type: 'string',
+    description:
+      'kód odstínu NCS nebo RAL, např. „NCS S 0502-Y“, „RAL 9010“ (jen informace; barvu dává materiál)',
+  },
+  manufacturer: { type: 'string', description: 'výrobce (nepovinné, informace pro výpis)' },
+  product: { type: 'string', description: 'výrobek / obchodní název (nepovinné)' },
 } as const satisfies Record<string, JsonSchema>;
 
 const PROPS = {
@@ -59,6 +70,24 @@ interface Editable {
   kind?: CoveringKind;
   materialId?: Id | null;
   tile?: Partial<TileFormat> | null;
+  shade?: string;
+  manufacturer?: string;
+  product?: string;
+}
+
+/** Odstín, výrobce, výrobek po úpravě: prázdný text pole odebere (neurčeno). */
+function infoOf(base: CoveringType, p: Editable): Partial<Record<CoveringInfoKey, string>> {
+  const out: Partial<Record<CoveringInfoKey, string>> = {};
+  for (const k of COVERING_INFO_KEYS) {
+    let v = (p[k] ?? base[k] ?? '').trim();
+    if (k === 'shade') {
+      const n = normalizeShade(v);
+      if (n === null) fail('invalid', 'Kód odstínu začíná NCS nebo RAL (např. NCS S 0502-Y, RAL 9010)');
+      v = n;
+    }
+    if (v) out[k] = v;
+  }
+  return out;
 }
 
 export const DEFAULT_TILE: TileFormat = {
@@ -96,13 +125,14 @@ function build(m: Model, base: CoveringType, p: Editable): Model {
   if (!name) fail('invalid', 'Název typu nesmí být prázdný');
   const kind = p.kind ?? base.kind;
   const tile = tileOf(kind, base.tile, p.tile);
-  const { tile: _old, ...rest } = base;
+  const { tile: _old, shade: _s, manufacturer: _m, product: _p, ...rest } = base;
   const next: CoveringType = {
     ...rest,
     name,
     kind,
     materialId: p.materialId === undefined ? base.materialId : p.materialId,
     ...(tile && { tile }),
+    ...infoOf(base, p),
   };
   return { ...m, coveringTypes: { ...m.coveringTypes, [next.id]: next } };
 }
@@ -111,8 +141,9 @@ export const coveringTypeCreate = defineCommand<Editable & { name: string; kind:
   name: 'coveringType.create',
   label: 'Nový typ úpravy povrchu',
   description:
-    'Vytvoří typ úpravy povrchu (IfcCovering): název, druh, materiál projektu, u obkladu, dlažby, soklu ' +
-    'a kazetového podhledu formát dlaždice, spáru, barvu spáry, zarovnání, vazbu a natočení. Vrací id typu.',
+    'Vytvoří typ úpravy povrchu (IfcCovering): název, druh, materiál projektu, kód odstínu NCS / RAL, výrobce ' +
+    'a výrobek, u obkladu, dlažby, soklu a kazetového podhledu formát dlaždice, spáru, barvu spáry, ' +
+    'zarovnání, vazbu a natočení. Úprava nemá tloušťku (ta je ve skladbě). Vrací id typu.',
   group: GROUP,
   params: S.object(PROPS, ['name', 'kind']),
   run(model, p, ctx) {
@@ -125,8 +156,9 @@ export const coveringTypeUpdate = defineCommand<Editable & { typeId: Id }>({
   name: 'coveringType.update',
   label: 'Upravit typ úpravy povrchu',
   description:
-    'Změní název (přejmenování), druh, materiál nebo formát typu úpravy (tile jen měněná pole, u podhledu ' +
-    'null = bez kazet); plochy, spárořez a výkazy všech místností se přepočítají.',
+    'Změní název (přejmenování), druh, materiál, kód odstínu (shade, prázdný = neurčeno), výrobce, výrobek ' +
+    'nebo formát typu úpravy (tile jen měněná pole, u podhledu null = bez kazet); plochy, spárořez a výkazy ' +
+    'všech místností se přepočítají.',
   group: GROUP,
   params: S.object({ typeId: S.id, ...PROPS }, ['typeId']),
   run: (model, p) => ({ model: build(model, coveringTypeOf(model, p.typeId), p) }),

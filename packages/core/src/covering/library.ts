@@ -1,18 +1,22 @@
 // Výchozí knihovna úprav povrchů (vymyšlená data): materiály povrchů a typy úprav. Projekt dostane kopie
 // s odkazem na původ (základ 21); id jsou stabilní kvůli migraci a scénám. Materiál, který projekt už má
-// stejného jména (Omítka, Sádrokarton), se použije a nový se nezakládá.
+// stejného jména (Sádrokarton), se použije a nový se nezakládá. Materiály jsou v kategorii Povrchové úpravy
+// (rozhodnutí uživatele 2026-12-08); tenké úpravy se v řezu nešrafují (výchozí „bez šrafy“).
 import type { Id } from '../ids/index.ts';
-import { NO_PHYSICS, type Material, type MaterialPhysicsKey } from '../material/types.ts';
+import { FINISH_CATEGORY, NO_PHYSICS, type Material, type MaterialPhysicsKey } from '../material/types.ts';
 import type { CoveringType } from './types.ts';
 
 export const COVERING_LIBRARY_ID = 'bim-light-coverings';
 
 type Phys = Partial<Record<MaterialPhysicsKey, number>>;
 
-const mat = (id: Id, name: string, color: string, hatchId = 'hatch.omitky', phys: Phys = {}): Material => ({
+/** Výchozí šrafa materiálu úpravy: bez šrafy (úprava nemá tloušťku, v řezu je nanejvýš čára). */
+export const FINISH_HATCH = 'hatch.bez-srafy';
+
+const mat = (id: Id, name: string, color: string, hatchId = FINISH_HATCH, phys: Phys = {}): Material => ({
   id,
   name,
-  category: 'Omítky',
+  category: FINISH_CATEGORY,
   color,
   hatchId,
   hatchPen: 1,
@@ -34,7 +38,8 @@ const CERAMIC: Phys = { lambda: 1.01, density: 2000, heatCapacity: 840, mu: 200 
 export const COVERING_MATERIALS: readonly Material[] = [
   mat('mat-cov-paint-white', 'Malba bílá', '#f3f1ea'),
   mat('mat-cov-paint-beige', 'Malba béžová', '#e9dcc3'),
-  mat('mat-cov-plaster', 'Omítka', '#d8cfc0', 'hatch.omitky', PLASTER),
+  // Štuková (tenkovrstvá) omítka jako úprava; jádrová omítka „Omítka“ je materiál skladby (Omítky).
+  mat('mat-cov-plaster', 'Omítka štuková', '#d8cfc0', FINISH_HATCH, PLASTER),
   mat('mat-cov-tile-white', 'Obklad keramický bílý', '#e6edf0', 'hatch.bez-srafy', CERAMIC),
   mat('mat-cov-tile-grey', 'Dlažba keramická šedá', '#9b9890', 'hatch.bez-srafy', CERAMIC),
   mat('mat-cov-vinyl-oak', 'Vinyl dub', '#b8946a', 'hatch.bez-srafy'),
@@ -110,12 +115,13 @@ export const COVERING_TYPE_LIBRARY: readonly CoveringType[] = [
 
 /**
  * Doplní do materiálů projektu chybějící materiály úprav (jen ty, které typy knihovny používají; `only`
- * omezí knihovnu na vyjmenované typy – zmrazený obsah staré migrace) a vrátí typy úprav s odkazem na materiál
+ * a `libraryMaterials` omezí knihovnu na zmrazený obsah staré migrace) a vrátí typy úprav s odkazem na materiál
  * projektu (stejné jméno = stejný materiál).
  */
 export function coveringLibraryFor(
   materials: Readonly<Record<Id, Material>>,
   only?: ReadonlySet<Id>,
+  libraryMaterials: readonly Material[] = COVERING_MATERIALS,
 ): {
   materials: Record<Id, Material>;
   types: Record<Id, CoveringType>;
@@ -124,7 +130,7 @@ export function coveringLibraryFor(
   const idOf = new Map<Id, Id>();
   const lib = only ? COVERING_TYPE_LIBRARY.filter((t) => only.has(t.id)) : COVERING_TYPE_LIBRARY;
   const used = new Set(lib.map((t) => t.materialId));
-  for (const m of COVERING_MATERIALS.filter((x) => used.has(x.id))) {
+  for (const m of libraryMaterials.filter((x) => used.has(x.id))) {
     const same = Object.values(out).find((o) => o.name === m.name);
     if (!same) out[m.id] = m;
     idOf.set(m.id, same?.id ?? m.id);

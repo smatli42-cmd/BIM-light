@@ -21,10 +21,37 @@ const V27_TYPES: ReadonlySet<string> = new Set([
   'cov-skirting-tiles',
 ]);
 
+const V27_MATERIAL = (id: string, name: string, color: string, hatchId: string) =>
+  ({
+    id,
+    name,
+    category: 'Omítky',
+    color,
+    hatchId,
+    hatchPen: 1,
+    lineColor: null,
+    fillColor: null,
+    transparent3D: false,
+    joinLevelId: null,
+    note: '',
+    source: { libraryId: 'bim-light-coverings', itemId: id, version: 1 },
+  }) as unknown as Material;
+
+/** Materiály úprav v době migrace (zmrazené: kategorii Povrchové úpravy dostanou až krokem 77 → 78). */
+const V27_MATERIALS: readonly Material[] = [
+  V27_MATERIAL('mat-cov-paint-white', 'Malba bílá', '#f3f1ea', 'hatch.omitky'),
+  V27_MATERIAL('mat-cov-paint-beige', 'Malba béžová', '#e9dcc3', 'hatch.omitky'),
+  V27_MATERIAL('mat-cov-plaster', 'Omítka', '#d8cfc0', 'hatch.omitky'),
+  V27_MATERIAL('mat-cov-tile-white', 'Obklad keramický bílý', '#e6edf0', 'hatch.bez-srafy'),
+  V27_MATERIAL('mat-cov-tile-grey', 'Dlažba keramická šedá', '#9b9890', 'hatch.bez-srafy'),
+  V27_MATERIAL('mat-cov-vinyl-oak', 'Vinyl dub', '#b8946a', 'hatch.bez-srafy'),
+  V27_MATERIAL('mat-cov-plasterboard', 'Sádrokarton', '#cfcfc8', 'hatch.sadrokarton'),
+];
+
 export function projectV26toV27(data: Obj): Obj {
   if (isObj(data['coveringTypes'])) return data;
   const materials = (isObj(data['materials']) ? data['materials'] : {}) as Record<string, Material>;
-  const lib = coveringLibraryFor(materials, V27_TYPES);
+  const lib = coveringLibraryFor(materials, V27_TYPES, V27_MATERIALS);
   const schedules = isObj(data['schedules']) ? data['schedules'] : {};
   const display = data['display'] as DisplaySettings | undefined;
   return {

@@ -48,6 +48,8 @@ export const DEFAULT_CATEGORY_LEVELS: Readonly<Record<MaterialCategory, Id>> = {
   Ostatní: 'join-other',
   Izolace: 'join-insulation',
   Omítky: 'join-finish',
+  // Úpravy povrchů nejníž s omítkami (tenká vrstva bez tloušťky ve skladbě; Archicad: povrch nejnižší).
+  'Povrchové úpravy': 'join-finish',
   'Zemina a sypaniny': 'join-soil',
 };
 

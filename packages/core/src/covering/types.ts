@@ -20,7 +20,7 @@ export type CoveringKind = (typeof COVERING_KINDS)[number];
 
 export const COVERING_KIND_LABELS: Readonly<Record<CoveringKind, string>> = {
   paint: 'malba',
-  plaster: 'omítka',
+  plaster: 'štuková / dekorativní omítka',
   skim: 'stěrka',
   tiling: 'obklad',
   'floor-tiles': 'dlažba',
@@ -115,7 +115,26 @@ export interface CoveringType {
   /** Materiál projektu (barva ve 3D); null = bez materiálu. */
   readonly materialId: Id | null;
   readonly tile?: TileFormat;
+  /**
+   * Kód odstínu NCS nebo RAL (např. „NCS S 0502-Y“, „RAL 9010“), výrobce a výrobek – jen informace pro výpis
+   * povrchových úprav a nápovědu; barvu dál dává materiál (rozhodnutí uživatele 2026-12-08). Chybí = neurčeno.
+   */
+  readonly shade?: string;
+  readonly manufacturer?: string;
+  readonly product?: string;
   readonly source?: LibraryRef;
+}
+
+/** Informační pole typu úpravy (odstín, výrobce, výrobek). */
+export const COVERING_INFO_KEYS = ['shade', 'manufacturer', 'product'] as const;
+export type CoveringInfoKey = (typeof COVERING_INFO_KEYS)[number];
+
+/** Kód odstínu: prázdný, nebo začíná NCS / RAL (velikost písmen se srovná). null = neplatný. */
+export function normalizeShade(v: string): string | null {
+  const t = v.trim().replace(/\s+/g, ' ');
+  if (!t) return '';
+  const m = /^(ncs|ral)(?![a-z])\s*(.*)$/i.exec(t);
+  return m ? `${(m[1] as string).toUpperCase()} ${m[2] ?? ''}`.trim() : null;
 }
 
 /** Výšková zóna na stěně: typ úpravy od horní hrany předchozí zóny do `top` nad čistou podlahou. */

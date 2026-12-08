@@ -10,12 +10,19 @@ export const MATERIAL_CATEGORIES = [
   'Beton a potěry',
   'Izolace',
   'Omítky',
+  'Povrchové úpravy',
   'Kov',
   'Sklo',
   'Zemina a sypaniny',
   'Ostatní',
 ] as const;
 export type MaterialCategory = (typeof MATERIAL_CATEGORIES)[number];
+
+/**
+ * Kategorie materiálů úprav povrchů (malba, štuková omítka, obklad, dlažba, podlahovina, podhled; rozhodnutí
+ * uživatele 2026-12-08): úprava nemá tloušťku a do skladby nepatří – jádrová omítka je ve skladbě (Omítky).
+ */
+export const FINISH_CATEGORY: MaterialCategory = 'Povrchové úpravy';
 
 export interface Material {
   readonly id: Id;

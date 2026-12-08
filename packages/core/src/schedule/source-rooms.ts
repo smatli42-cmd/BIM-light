@@ -9,6 +9,7 @@ import { allRoomGeometry } from '../room/queries.ts';
 import type { Room, RoomState } from '../room/types.ts';
 import { areaSplit, levelText } from '../room/stamp.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
+import { ROOM_FINISH_FIELDS, roomFinishCells } from './room-finish-fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef } from './types.ts';
 
@@ -54,6 +55,7 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
     text('floorFinish', 'Podlaha'),
     text('wallFinish', 'Stěny'),
     text('ceilingFinish', 'Strop'),
+    ...ROOM_FINISH_FIELDS,
     num('occupants', 'Počet osob', 'os.', 0),
     num('temperature', 'Teplota', '°C', 0, false),
     text('note', 'Poznámka'),
@@ -62,6 +64,9 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
   ],
   rows: (m, def) => {
     const geo = allRoomGeometry(m);
+    // Pole výpisu povrchových úprav se počítají, jen když je výkaz má (plochy povrchů všech místností).
+    const used = new Set([...def.fields, ...def.groupBy, def.sortBy]);
+    const finish = ROOM_FINISH_FIELDS.some((f) => used.has(f.key));
     return filteredRooms(m, def).map((r) => {
       const g = geo.get(r.id);
       const ok = g?.state === 'ok';
@@ -93,6 +98,7 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
         note: p.note ?? '',
         check: g?.attic?.lowHeadroom ? LOW_HEADROOM : ROOM_STATE_LABELS[g?.state ?? 'not-enclosed'],
         count: 1,
+        ...(finish && roomFinishCells(m, r)),
       };
     });
   },

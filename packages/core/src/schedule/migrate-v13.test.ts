@@ -30,6 +30,7 @@ describe('základ 9 / plan-steny Z8: migrace projektu 13 → 14', () => {
       'Kusovník krovu', // přidá migrace 57 → 58 (krov S4d)
       'Řezivo po průřezech', // přidá migrace 57 → 58 (krov S4d)
       'Výpis oken a dveří', // přidá migrace 51 → 52 (okna a dveře)
+      'Výpis povrchových úprav', // přidá migrace 77 → 78 (skladba × úprava povrchu)
     ]);
   });
 });

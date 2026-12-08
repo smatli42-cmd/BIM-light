@@ -4,12 +4,18 @@ import { defaultSchedules } from './defaults.ts';
 
 type Obj = Record<string, unknown>;
 
+/** Výkazy přidané později vlastní migrací (krok 13 je nesmí přidat – zmrazený výsledek, revize 03-3). */
+const LATER: ReadonlySet<string> = new Set(['schedule-room-finishes']);
+
+const v14Schedules = () =>
+  Object.fromEntries(Object.entries(defaultSchedules()).filter(([id]) => !LATER.has(id)));
+
 export function projectV13toV14(data: Obj): Obj {
   const types = Object.entries((data['wallTypes'] ?? {}) as Record<string, Obj>);
   const marked = types.map(([id, t], i) => [id, { ...t, mark: t['mark'] ?? `S${i + 1}` }]);
   return {
     ...data,
     wallTypes: Object.fromEntries(marked),
-    schedules: data['schedules'] ?? defaultSchedules(),
+    schedules: data['schedules'] ?? v14Schedules(),
   };
 }

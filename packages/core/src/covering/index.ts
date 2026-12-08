@@ -17,3 +17,5 @@ export * from './tile-parts.ts';
 export * from './draw-joints.ts';
 export * from './usage.ts';
 export * from './zone-edit.ts';
+export * from './room-finish.ts';
+export * from './finish-check.ts';
