@@ -27,7 +27,7 @@ async function onCanvas(page: Page, x: number, y: number) {
 }
 
 async function openBath(page: Page) {
-  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.setViewportSize({ width: 2000, height: 1000 });
   await page.goto('./?ukazka=deleni-steny');
   await page.waitForFunction(
     () => !!window.__bim && Object.keys(window.__bim.model().roomElevations).length > 0,
@@ -129,4 +129,38 @@ test('navrh-deleni-ploch / 3.3: Dělit svisle a vodorovně, Shift+klik dva díly
   await page.mouse.click(right.x, right.y, { button: 'right' });
   await page.getByTestId('part-menu-merge').click();
   await expect.poll(async () => (await regions(d)).length).toBe(1);
+});
+
+test('navrh-ovladani-vykresu-obkladu / Rozhodl Code 8: štítek nástroje, po Dělit zpět Výběr, klik na čáru ji vybere, Esc = Výběr', async ({
+  page,
+}) => {
+  const { walls, regions } = await openBath(page);
+  const d = walls[3]!;
+  const badge = page.getByTestId('elevation-tool-badge');
+  await expect(badge).toHaveCount(0);
+  await expect(page.getByTestId('elevation-tool-select')).toHaveClass(/(^| )on( |$)/);
+  // Klávesa X = Dělit: štítek ukáže nástroj; Esc vrátí Výběr.
+  await page.getByTestId('elevation-canvas').hover();
+  await page.keyboard.press('x');
+  await expect(badge).toContainText('Dělit');
+  await page.keyboard.press('Escape');
+  await expect(badge).toHaveCount(0);
+  // Dělit → klik: čára vznikne a nástroj se vrátí na Výběr.
+  await page.getByTestId('elevation-draw-divide').click();
+  const at = await onCanvas(page, d.x0 + d.width / 2, 600);
+  await page.keyboard.down('Alt');
+  await page.mouse.click(at.x, at.y);
+  await page.keyboard.up('Alt');
+  await expect.poll(async () => (await regions(d)).length).toBe(2);
+  await expect(badge).toHaveCount(0);
+  // Klik na čáru ji vybere (ne rozdělí): panel vpravo ukáže polohu, Delete ji smaže.
+  await page.mouse.click(at.x, at.y);
+  await expect.poll(async () => (await regions(d)).length).toBe(2);
+  await expect(page.getByTestId('elevation-divider-props')).toContainText('Dělicí čára');
+  await expect(page.getByTestId('elevation-props-head')).toContainText('Dělicí čára');
+  // Smazání čáry: díly se sloučí do jednoho (větší vyhraje).
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await regions(d)).length).toBe(1);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await regions(d)).length).toBe(2);
 });

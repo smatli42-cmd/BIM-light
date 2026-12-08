@@ -44,11 +44,16 @@ test.describe('povrchy místností v aplikaci', () => {
     await expect(page.getByTestId('covering-totals')).toContainText('Dlažba 600×600 šedá12,00 m²');
   });
 
-  test('prvky stavby 9: klik u líce vybere stěnu, vlastní zóny platí jen pro ni', async ({ page }) => {
+  test('prvky stavby 9: klik u líce vybere stěnu, vlastní zóny platí jen pro ni (ovládání v okně výkresu obkladu)', async ({
+    page,
+  }) => {
     const [, top] = await selectedRoom(page);
     await page.getByTestId('covering-zones-type-0').selectOption({ label: 'Malba bílá' });
     await clickAt(page, 2000, 2960);
     await expect.poll(async () => (await selection(page)).face?.wallId).toBe(top);
+    // navrh-ovladani-vykresu-obkladu 3.3: levý info box jen odkáže do okna, ovládání stěny je v panelu výběru.
+    await expect(page.getByTestId('covering-face-hint')).toBeVisible();
+    await page.getByTestId('room-elevation-wall').click();
     await expect(page.getByTestId('covering-face')).toContainText('4,00 m');
     await page.getByTestId('covering-face-own').check();
     await page.getByTestId('covering-face-zones-type-0').selectOption({ label: 'Obklad 300×600 bílý' });
