@@ -305,6 +305,10 @@ Výkres obkladu:
 
 ## Otevřené
 
+- **Dělení a slučování ploch – návrh k odsouhlasení** (`docs/navrh-deleni-ploch.md`, 2026-12-08): dělicí
+  čáry svisle / vodorovně / šikmo, díly ze sousedních buněk (i L), každý díl s typem a počátkem; nahradí plochy
+  přes zóny (migrace, klíče `#p1` zůstanou). Podlaha a strop čekají na odpověď uživatele (mění rozhodnutí 36).
+
 - **Skladba × úprava (2026-12-08):** knihovna typů desek bez skladby podlahy s nášlapnou vrstvou (návrh: P3
   s dlažbou, P4 s vinylem na pokyn); upozornění v panelu Kontrola; kód odstínu v rozpisce výkresu obkladu;
   kontrola omítky na ostění a čelech; kontrola omítky jen v pásu, kde zóna leží (teď kterýkoli pás).

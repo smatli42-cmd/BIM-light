@@ -128,6 +128,10 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 ## Další krok
 
+**Dělení a slučování ploch povrchů – návrh k odsouhlasení** (`docs/navrh-deleni-ploch.md`, připomínka
+uživatele 2026-12-08: rozdělit na čtyři čtverce, tři sloučit do L). Proč svislé dělení nebylo k nalezení je
+v části 1; etapy D1–D3, jedna otázka (podlaha a strop). Kód až po odsouhlasení.
+
 **Opravná kola revize jsou ukončená** (kola 1–9, poslední 2026-12-04: ukládání, migrace a styly –
 `docs/STAV-ukladani-migrace.md`). Další práce podle etap; nálezy se berou průběžně z `docs/fronta-nalezu.md`
 (oblast kroku, malé s sebou). Na konci každého kroku kontrola rozdílu (`docs/kontrola-kroku.md`, pomocník
