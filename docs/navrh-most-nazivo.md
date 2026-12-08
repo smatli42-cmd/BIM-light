@@ -1,6 +1,6 @@
 # Návrh – most k AI naživo: AI pracuje v otevřeném programu a ověří, co udělala
 
-Stav: **k potvrzení uživatelem** (zapsáno 2026-12-08 na pokyn uživatele „zapiš návrh“). Navazuje na most K0
+Stav: **schváleno uživatelem 2026-12-08** (i Rozhodl Code 1–7; zapsáno 2026-12-08 na pokyn uživatele „zapiš návrh“). Navazuje na most K0
 (`STAV-ai.md`, `napoveda/zaciname/most-k-ai.md`) a okno AI K6. Etapy M1–M3 níže.
 
 **Proč:** dnešní most pracuje jen se souborem `.bim` mimo program. AI dostane kresbu z jádra (SVG → PNG), ale
@@ -96,7 +96,7 @@ Claude Code ──stdio──► most (Node, packages/mcp) ──WebSocket 127.0
   (AI je Claude Code uživatele, okno AI K6 s vlastním klíčem je oddělené).
 - Nápověda *Most k AI*, oddíl Bezpečnost, se upraví: most nově sahá na místní síť (jen localhost).
 
-## 5. Rozhodl Code (k potvrzení)
+## 5. Rozhodl Code (schváleno 2026-12-08)
 
 1. Změny AI se v programu dějí **hned** (jako 3ds Max, Revit), ne v náhledu s Potvrdit jako okno AI K6 – jinak by
    snímek neukázal výsledek. Pojistka = dávka jako jeden krok Zpět a Přerušit.
