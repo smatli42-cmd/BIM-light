@@ -2,7 +2,7 @@
 // krok Zpět, zámek ručních úprav, Přerušit, vyloučení s oknem AI, odpojení během dávky. Most zastupuje falešný
 // WebSocket – žádná síť.
 import { buildSample, findSample, parsePageMessage, sequentialIds, type Sample } from '@bim-light/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { aiState } from '../ai-state.ts';
 import { LESSONS } from '../../lessons/catalog.ts';
@@ -203,5 +203,19 @@ describe(`${P} / M1 – spojení stránky s mostem`, () => {
     await connectAi(s);
     expect(liveLink.status).toBe('choose');
     expect(liveLink.found.map((f) => f.port)).toEqual([17321, 17322]);
+  });
+
+  it(`${P} / M2: volání jdou v pořadí od mostu – zápis počká, až dokončí app_view (kontrola M2)`, async () => {
+    const s = hall();
+    FakeSocket.bridges.add(17322);
+    await connectAi(s);
+    const bridge = FakeSocket.last as FakeSocket;
+    bridge.receive({ type: 'call', id: 1, tool: 'app.view', args: { zoomTo: 'all' } });
+    bridge.receive({ type: 'call', id: 2, tool: 'stair.createPreset', args: preset(s) });
+    // Zápis se ještě neprovedl – čeká za rozpracovaným app_view.
+    expect(Object.keys(s.model.stairs)).toHaveLength(0);
+    await vi.waitFor(() => expect(Object.keys(s.model.stairs)).toHaveLength(1));
+    const replies = bridge.sent.map((t) => JSON.parse(t)).filter((m) => m.type === 'reply');
+    expect(replies.map((r) => r.id)).toEqual([1, 2]);
   });
 });

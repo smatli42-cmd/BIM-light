@@ -148,6 +148,10 @@ function adopt(f: Found) {
   changed();
 }
 
+/** Rozpracovaná asynchronní volání (snímek, pohled); další volání počkají, ať jdou v pořadí od mostu. */
+let waiting = 0;
+let chain: Promise<void> = Promise.resolve();
+
 function onCall(raw: string) {
   const m = parseBridgeMessage(raw);
   if (m?.type !== 'call' || !current || !socket) return;
@@ -158,9 +162,22 @@ function onCall(raw: string) {
     ws.send(JSON.stringify({ type: 'reply', id: m.id, ...r }));
     sendStatus();
   };
-  const r = runLiveCall(current, m.tool, m.args);
-  if (r instanceof Promise) void r.then(send);
-  else send(r);
+  const run = (): Promise<void> | undefined => {
+    if (ws !== socket || !current) return undefined;
+    const r = runLiveCall(current, m.tool, m.args);
+    if (r instanceof Promise) return r.then(send);
+    send(r);
+    return undefined;
+  };
+  if (waiting === 0) {
+    const p = run();
+    if (!p) return;
+    waiting++;
+    chain = p.finally(() => waiting--);
+    return;
+  }
+  waiting++;
+  chain = chain.then(run).finally(() => waiting--);
 }
 
 function dropped(ws: WebSocket) {

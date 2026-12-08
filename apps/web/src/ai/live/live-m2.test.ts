@@ -4,8 +4,9 @@
 import { buildSample, findSample, sequentialIds, type Sample } from '@bim-light/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
+import { Guard } from '../../ui/guard/Guard.tsx';
 import { view3d } from '../../view3d/state.ts';
-import { recordLiveError, reportBoundaryError, startLiveErrors, stopLiveErrors } from './live-errors.ts';
+import { recordLiveError, startLiveErrors, stopLiveErrors } from './live-errors.ts';
 import { runLiveCall, runLiveTool } from './live-runner.ts';
 
 const P = 'navrh-most-nazivo / M2';
@@ -96,7 +97,14 @@ describe(`${P} – chyby programu v app_state`, () => {
     } finally {
       console.error = quiet;
     }
-    reportBoundaryError('Info box', new Error('pád'));
+    // Hranice chyb hlásí přes hák (setBoundaryReporter), který si most při připojení zapojí.
+    const quiet2 = console.error;
+    console.error = (() => {}) as typeof console.error;
+    try {
+      new Guard({ name: 'Info box' }).componentDidCatch(new Error('pád'));
+    } finally {
+      console.error = quiet2;
+    }
     const st = runLiveTool(s, 'app.state', {}).data as { errors: { source: string; message: string }[] };
     expect(st.errors.map((e) => [e.source, e.message])).toEqual([
       ['console', 'Chyba kresby detail'],

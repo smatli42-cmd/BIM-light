@@ -3,6 +3,7 @@
 // pozná, že program něco nezvládl, i když kresba vypadá dobře. Drží se nejvýš MAX_KEPT nejnovějších; posluchače
 // se přidají jednou při prvním připojení, zapisuje se jen během připojení.
 import { LIVE_ERRORS_SHOWN, type LiveAppError } from '@bim-light/core';
+import { setBoundaryReporter } from '../../ui/guard/Guard.tsx';
 
 const MAX_KEPT = LIVE_ERRORS_SHOWN;
 /** Delší zprávy (výpis zásobníku) se zkrátí – AI stačí první řádky. */
@@ -49,6 +50,7 @@ export function reportBoundaryError(part: string, error: unknown) {
 }
 
 function install() {
+  setBoundaryReporter(reportBoundaryError);
   if (installed || typeof window === 'undefined') return;
   installed = true;
   const original = console.error.bind(console);

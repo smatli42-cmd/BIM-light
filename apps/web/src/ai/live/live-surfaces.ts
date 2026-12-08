@@ -33,16 +33,11 @@ export function registerSurface(s: Session, key: string, surface: LiveSurface): 
 
 export const liveSurface = (s: Session, key: string): LiveSurface | undefined => of(s).get(key);
 
-/** Další snímek prohlížeče (v testu bez prohlížeče časovač). */
-const nextFrame = () =>
-  new Promise<void>((resolve) =>
-    typeof requestAnimationFrame === 'undefined'
-      ? setTimeout(resolve, 16)
-      : requestAnimationFrame(() => resolve()),
-  );
+/** Krátká pauza přes časovač, ne requestAnimationFrame – na skryté záložce by rAF nepřišel a čekání by viselo. */
+const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 16));
 
 /**
- * Počká, až plocha vznikne (po app_view se okno teprve vykreslí): nejvýš `ms`, po snímcích prohlížeče.
+ * Počká, až plocha vznikne (po app_view se okno teprve vykreslí): nejvýš `ms` (i na skryté záložce).
  * Vrací plochu, nebo undefined.
  */
 export async function waitSurface(s: Session, key: string, ms = 3000): Promise<LiveSurface | undefined> {
@@ -50,6 +45,6 @@ export async function waitSurface(s: Session, key: string, ms = 3000): Promise<L
   for (;;) {
     const f = liveSurface(s, key);
     if (f || Date.now() > end) return f;
-    await nextFrame();
+    await pause();
   }
 }
