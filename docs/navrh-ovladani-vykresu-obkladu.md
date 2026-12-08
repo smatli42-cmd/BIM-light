@@ -1,6 +1,7 @@
 # Návrh – ovládání spárořezu a povrchů v okně výkresu obkladu
 
-Stav: **návrh k odsouhlasení** (2026-12-08), bez kódu. Navazuje na `STAV-povrchy.md` (výkres obkladu, úpravy
+Stav: **schváleno uživatelem 2026-12-08** s úpravou (levý info box místnosti zůstává celý, viz část 6);
+etapy VO1 a VO2 se dělají. Navazuje na `STAV-povrchy.md` (výkres obkladu, úpravy
 v pohledu, připomínky 2026-12-07, dělení ploch D1), `navrh-deleni-ploch.md` a `koncepce-rozhrani.md`.
 
 Připomínka uživatele 2026-12-08: „Co bych změnil u nastavování spárořezu je ovládání. V levém sloupci
@@ -122,12 +123,21 @@ vždy vrací k Výběru, vlastnosti vybraného jsou **u výkresu**, ne v jiném 
 - Stejně hranice zóny (výška) a křížek počátku: vybrat, kóta, tah, číslo.
 - Díl se vybírá klikem dovnitř; když je kurzor do 5 px od čáry, má přednost čára (jako dnes tah).
 
-### 3.3 Co zůstane v levém info boxu místnosti
+### 3.3 Levý info box místnosti (upraveno podle odpovědi uživatele 2026-12-08)
 
-Jen **souhrn a vstup do okna**: podlaha a strop (typ), výměry, upozornění a velké tlačítko **„Upravit povrchy
-ve výkresu obkladu“** (otevře / vytvoří výkres a přepne do něj). Zóny, díly, spárořez a počátky se v info boxu
-už neupravují (Rozhodl Code 3). Bez výkresu obkladu (jen půdorys) dál jde podlaha a strop a posun počátku
-podlahy (půdorys výkres obkladu nemá).
+Panel vlastností místnosti **zůstává vlevo se všemi vlastnostmi místnosti** (podlaha, strop, zóny místnosti,
+výměry, upozornění, typy úprav, spárořez podlahy pro půdorys). **Veškeré ovládání spárořezu a maleb / obkladů
+stěn** – vlastní zóny stěny, vybraná zóna, díly a dělení, počátky stěn, štětec, nástroje – je v okně výkresu
+obkladu (panel nástrojů + panel výběru). V levém boxu u vybrané stěny zůstane jen odkaz „Upravit ve výkresu
+obkladu“, který výkres otevře (nebo vytvoří).
+
+### 3.4 Příprava na další obsah okna (jen připravit, nedělat)
+
+Uživatel plánuje v okně výkresu obkladu i **zařizovací předměty s popisky s odkazem** (číslované kroužky
+s odkazovou čarou) a **kótování** (svislé kóty výšek). Proto: nástroje okna jsou **seznam dat** (id, ikona,
+klávesa, název, nápověda, skupina) a panel výběru je **seznam sekcí** (kdy se ukáže, nadpis, obsah) – nový
+nástroj nebo sekce = nová položka seznamu, bez zásahu do rozložení. Skupiny nástrojů: Výběr · Povrchy (Dělit,
+Plocha, Počátek, Štětec) · později Předměty, Popisky, Kóty.
 
 ## 4. Rozhodl Code (k potvrzení)
 
@@ -136,8 +146,11 @@ podlahy (půdorys výkres obkladu nemá).
    Rozhodl Code (Dělit zůstával zapnutý). Štětec zůstává zapnutý vždy (jako kapátko / Paint), Esc ho vypne.
 2. Paleta nástrojů je **v okně výkresu** (ne v globální paletě aplikace), protože nástroje platí jen tam;
    klávesy mají v tabulce kláves kontext „Výkres obkladu“ (test kolizí), V / X / R / O / B / L.
-3. Levý info box už povrchy **neupravuje** (jen souhrn + otevřít výkres); jedno místo pro nastavení
-   (koncepce rozhraní 3) je pro výkres obkladu panel Vlastnosti v okně. Půdorys: podlaha a strop zůstávají.
+3. **Upraveno podle uživatele 2026-12-08:** levý info box zůstává se všemi vlastnostmi místnosti (podlaha,
+   strop, zóny místnosti, výměry, spárořez podlahy). Ovládání stěn – vlastní zóny stěny, vybraná zóna, díly,
+   počátky stěn, štětec, úzké řezy a spáry přes roh – je jen v okně výkresu (panel výběru); u vybrané stěny
+   v levém boxu odkaz „Upravit ve výkresu obkladu“. Zóny místnosti jdou upravit na obou místech (stejný
+   příkaz) – v okně je sekce „Místnost“, když není nic vybráno.
 4. Panel Vlastnosti v okně používá stejné komponenty jako dnes (TypeSelect, ZoneEditor, NumberInput), jen
    jinde a v sekcích; žádná logika v UI (příkazy z registru jako dnes, AI beze změny).
 5. Pasivní okno (dvě okna vedle sebe) ukazuje jen štítek a výkres; nástroje a Vlastnosti má aktivní okno.
@@ -146,14 +159,25 @@ podlahy (půdorys výkres obkladu nemá).
    okraji dílu jen pro informaci; zadané číslo zapíše `covering.moveDivider` (d, from).
 8. Nová e2e: Esc vždy vrátí Výběr; po Dělit klik na čáru čáru vybere (ne rozdělí); štítek nástroje viditelný.
 
-## 5. Etapy
+## 5. Etapy (VO = výkres obkladu – ovládání; O1–O3 patří návrhu nastavení zobrazení)
 
-- **O1 – nástroje a Výběr:** panel nástrojů v okně, štítek aktivního nástroje, návrat k Výběru, zámek, výběr
+- **VO1 – nástroje a Výběr:** panel nástrojů v okně, štítek aktivního nástroje, návrat k Výběru, zámek, výběr
   dělicí čáry a hranice zóny s kótou a číslem, Delete čáry; klávesy; nápověda.
-- **O2 – panel Vlastnosti v okně:** sekce podle výběru (místnost, stěna / zóna, díl, čára, štětec), přesun
+- **VO2 – panel výběru v okně:** sekce podle výběru (místnost, stěna / zóna, díl, čára, štětec), přesun
   spárořezu a počátku sem; levý info box jen souhrn + „Upravit povrchy ve výkresu obkladu“.
 
-## 6. Otázka pro uživatele
+## 6. Otázka pro uživatele – zodpovězeno
 
 Má panel **Vlastnosti** být **vpravo v okně výkresu** (vždy vidět vedle výkresu, okno se o něj zúží), nebo
 **plovoucí panel nad výkresem**, který jde posunout a sbalit (výkres zůstane celý)? Navrhuji vpravo v okně.
+
+**Odpověď uživatele 2026-12-08:** „Panel vlastnosti místnosti zůstane, kde je vlevo od výkresového prostoru, se
+všemi vlastnostmi, ale veškeré ovládání, které souvisí se spárořezy a malbami, bude v hlavním okně. Časem ještě
+přibudou další funkčnosti: v tomto okně se budou zobrazovat zařizovací předměty a jejich popisky a půjde zde
+také kótovat.“ (Přiložený obrázek budoucí podoby – rozvinutý pohled WC s předměty, odkazy a kótami – není
+v repu.) Umístění panelu výběru v okně rozhodl Code: **vpravo v okně** (sbalitelný).
+
+## 7. Otevřené (až po VO1 / VO2)
+
+- Zařizovací předměty v rozvinutém pohledu (v programu zatím nejsou), popisky s odkazem (číslovaný kroužek
+  a odkazová čára), kótování přímo ve výkresu obkladu – nové skupiny nástrojů a sekce panelu výběru (3.4).
