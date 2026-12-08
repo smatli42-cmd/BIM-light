@@ -1,12 +1,15 @@
-// Nabídka Soubor v horní liště (sekce 17): Nový, Otevřít…, Uložit, Uložit jako…, Verze, Exportovat IFC,
+// Nabídka Soubor v horní liště (sekce 17): Nový (ze šablony), Uložit jako šablonu…, Šablony…, Otevřít…, Uložit, Uložit jako…, Verze, Exportovat IFC,
 // výběr do souboru a ze souboru (kopie mezi projekty), Připojit / Odpojit AI (most naživo), Poslední projekty.
 import type { ArchiveMeta } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { browserArchive } from '../../platform/project-platform.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
-import { newProject, openFile, openRecent, removeProject, saveFile, versionTime } from './actions.ts';
+import { openFile, openRecent, removeProject, saveFile, versionTime } from './actions.ts';
 import { VersionsDialog } from './VersionsDialog.tsx';
+import { NewProjectDialog } from '../templates/NewProjectDialog.tsx';
+import { SaveTemplateDialog } from '../templates/SaveTemplateDialog.tsx';
+import { TemplatesDialog } from '../templates/TemplatesDialog.tsx';
 import { exportIfcFile } from '../ExportIfc.tsx';
 import { pasteFromFile, saveSelectionFile } from '../../interaction/clip-share.ts';
 import { connectAi, disconnectAi, liveLink } from '../../ai/live/live-link.ts';
@@ -56,6 +59,8 @@ function Recent({ s, close }: { s: Session; close: () => void }) {
 export function ProjectMenu({ s }: { s: Session }) {
   const [open, setOpen] = useState(false);
   const [versions, setVersions] = useState(false);
+  const [dialog, setDialog] = useState<'new' | 'save-template' | 'templates' | null>(null);
+  const closeDialog = () => setDialog(null);
   const close = () => setOpen(false);
   const item = (testid: string, label: string, run: () => void, shortcut?: string) => (
     <button role="menuitem" data-testid={testid} onClick={() => (close(), run())}>
@@ -74,11 +79,13 @@ export function ProjectMenu({ s }: { s: Session }) {
       </button>
       {open && (
         <div class="settings-list panel" role="menu">
-          {item('project-new', 'Nový', () => void newProject(s))}
+          {item('project-new', 'Nový…', () => setDialog('new'))}
           {item('project-open', 'Otevřít…', () => void openFile(s))}
           {item('project-save', 'Uložit', () => void saveFile(s), 'Ctrl+S')}
           {item('project-save-as', 'Uložit jako…', () => void saveFile(s, true), 'Ctrl+Shift+S')}
           {item('project-versions', 'Verze v prohlížeči…', () => setVersions(true))}
+          {item('template-save-as', 'Uložit jako šablonu…', () => setDialog('save-template'))}
+          {item('templates', 'Šablony…', () => setDialog('templates'))}
           {item('export-ifc', 'Exportovat IFC', () => exportIfcFile(s))}
           {item('clip-save', 'Uložit výběr do souboru…', () => void saveSelectionFile(s))}
           {item('clip-open', 'Vložit ze souboru…', () => void pasteFromFile(s))}
@@ -90,6 +97,9 @@ export function ProjectMenu({ s }: { s: Session }) {
         </div>
       )}
       {versions && <VersionsDialog s={s} onClose={() => setVersions(false)} />}
+      {dialog === 'new' && <NewProjectDialog s={s} onClose={closeDialog} />}
+      {dialog === 'save-template' && <SaveTemplateDialog s={s} onClose={closeDialog} />}
+      {dialog === 'templates' && <TemplatesDialog s={s} onClose={closeDialog} />}
     </div>
   );
 }

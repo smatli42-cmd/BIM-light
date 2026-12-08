@@ -46,6 +46,7 @@ test(`${T}: uložit → nový → otevřít dá stejný model, Zpět začíná �
     /Staženo: .*\.bim \(verze .*_\d{4}-\d\d-\d\d_\d{4}\.bim\)/,
   );
   await menu(page, 'project-new');
+  await page.getByTestId('new-project-create').click();
   await expect(title(page)).toHaveText('Nový projekt');
   expect(await elementCount(page)).toBe(0);
   const chooser = page.waitForEvent('filechooser');

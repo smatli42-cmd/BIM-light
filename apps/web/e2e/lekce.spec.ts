@@ -67,6 +67,7 @@ test('revize 05-1: Nový projekt během cvičné lekce nejdřív vrátí původn
   expect((await walls(page)).length).toBe(4);
   await page.getByTestId('project-menu').click();
   await page.getByTestId('project-new').click();
+  await page.getByTestId('new-project-create').click();
   await expect.poll(async () => (await walls(page)).length).toBe(0);
   await page.getByTestId('project-menu').click();
   await expect(page.getByTestId('recent-item')).toHaveCount(1);

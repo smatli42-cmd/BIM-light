@@ -1,0 +1,113 @@
+// Soubor › Šablony… (návrh šablon a pohledů 4.2): správa šablon v prohlížeči – nastavit výchozí, přejmenovat,
+// smazat, stáhnout jako soubor .bimtpl a nahrát ze souboru (přenos mezi počítači a kolegy). Vestavěné šablony
+// jdou jen nastavit jako výchozí a stáhnout. Poškozený soubor jde smazat.
+import { useEffect, useState } from 'preact/hooks';
+import type { Session } from '../../session/session.ts';
+import {
+  defaultTemplateId,
+  downloadTemplate,
+  removeTemplate,
+  renameTemplate,
+  setDefaultTemplate,
+  templateRows,
+  uploadTemplate,
+  type TemplateRow,
+} from './actions.ts';
+import { TemplateDialog } from './TemplateDialog.tsx';
+
+const when = (iso: string) =>
+  iso ? new Date(iso).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '';
+
+function Rename({ row, done }: { row: TemplateRow; done: (name: string | null) => void }) {
+  const [name, setName] = useState(row.name);
+  return (
+    <input
+      data-testid="template-rename-input"
+      value={name}
+      ref={(el) => el?.focus()}
+      onInput={(e) => setName(e.currentTarget.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') done(name.trim() || null);
+        if (e.key !== 'Escape') return;
+        e.stopPropagation();
+        done(null);
+      }}
+      onBlur={() => done(null)}
+    />
+  );
+}
+
+function Row(p: { s: Session; row: TemplateRow; def: boolean; reload: () => void }) {
+  const { s, row, reload } = p;
+  const [renaming, setRenaming] = useState(false);
+  const finish = (name: string | null) => {
+    setRenaming(false);
+    if (name && name !== row.name) void renameTemplate(s, row.id, name).then(reload);
+  };
+  const info = row.broken ?? (row.builtin ? 'vestavěná' : `verze ${row.version} · ${when(row.savedAt)}`);
+  return (
+    <li class="sample" data-testid="template-item">
+      <div>
+        {renaming ? <Rename row={row} done={finish} /> : <strong>{row.name}</strong>}{' '}
+        <span class={row.broken ? 'bad' : 'muted'}>
+          {p.def ? '★ výchozí · ' : ''}
+          {info}
+        </span>
+        <p class="muted">{row.description}</p>
+      </div>
+      <div class="template-row-actions">
+        {!row.broken && !p.def && (
+          <button data-testid="template-set-default" onClick={() => (setDefaultTemplate(row.id), reload())}>
+            Nastavit výchozí
+          </button>
+        )}
+        {!row.broken && !row.builtin && (
+          <button data-testid="template-rename" onClick={() => setRenaming(true)}>
+            Přejmenovat
+          </button>
+        )}
+        {!row.broken && (
+          <button data-testid="template-download" onClick={() => void downloadTemplate(s, row.id)}>
+            Stáhnout
+          </button>
+        )}
+        {!row.builtin && (
+          <button data-testid="template-remove" onClick={() => void removeTemplate(s, row).then(reload)}>
+            Smazat
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function TemplatesDialog({ s, onClose }: { s: Session; onClose: () => void }) {
+  const [rows, setRows] = useState<TemplateRow[] | null>(null);
+  const [def, setDef] = useState(defaultTemplateId());
+  const reload = () => void templateRows().then((r) => (setRows(r), setDef(defaultTemplateId())));
+  useEffect(reload, []);
+  return (
+    <TemplateDialog
+      title="Šablony projektu"
+      note="uložené v tomto prohlížeči"
+      testid="templates-dialog"
+      onClose={onClose}
+    >
+      {rows === null && <p class="muted">Načítám…</p>}
+      <ul class="samples">
+        {rows?.map((r) => (
+          <Row key={r.id} s={s} row={r} def={r.id === def} reload={reload} />
+        ))}
+      </ul>
+      <div class="dialog-buttons">
+        <button
+          data-testid="template-upload"
+          onClick={() => void uploadTemplate(s).then((ok) => ok && reload())}
+        >
+          Nahrát ze souboru…
+        </button>
+        <button onClick={onClose}>Zavřít</button>
+      </div>
+    </TemplateDialog>
+  );
+}

@@ -54,3 +54,60 @@
   background: var(--accent-soft, var(--surface));
   border-bottom-color: var(--accent, var(--line));
 }
+
+/* Šablony projektu (návrh šablon a pohledů 4.2, SP3): Nový ze šablony, Uložit jako šablonu, Šablony…. */
+.template-dialog {
+  width: min(48rem, 94vw);
+}
+.template-dialog .sample {
+  cursor: pointer;
+}
+.template-dialog .sample.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.template-field {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.template-field input[type='text'],
+.template-field input:not([type]),
+.template-field select {
+  flex: 1;
+  min-width: 14rem;
+}
+.template-preview {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1.2rem;
+  margin: 0;
+}
+.template-preview dd {
+  margin: 0;
+}
+.template-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0.6rem 0.8rem;
+}
+.template-row-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.dialog-buttons button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}

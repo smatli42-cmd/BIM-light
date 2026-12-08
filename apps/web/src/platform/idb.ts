@@ -2,8 +2,14 @@
 // oddělená od nastavení rozhraní (localStorage), takže Obnovit rozhraní projekty nikdy nesmaže (sekce 17a).
 
 export const DB_NAME = 'bim-light-projekty';
-const DB_VERSION = 1;
-export const STORES = { meta: 'projekty', versions: 'verze', handles: 'soubory' } as const;
+/** 2 = úložiště šablon projektu (SP3); upgrade jen přidává, projekty zůstanou. */
+const DB_VERSION = 2;
+export const STORES = {
+  meta: 'projekty',
+  versions: 'verze',
+  handles: 'soubory',
+  templates: 'sablony',
+} as const;
 type StoreName = (typeof STORES)[keyof typeof STORES];
 
 let opening: Promise<IDBDatabase> | null = null;
@@ -21,6 +27,7 @@ function upgrade(db: IDBDatabase) {
     v.createIndex('key', 'key');
   }
   if (!db.objectStoreNames.contains(STORES.handles)) db.createObjectStore(STORES.handles);
+  if (!db.objectStoreNames.contains(STORES.templates)) db.createObjectStore(STORES.templates);
 }
 
 export function openDb(): Promise<IDBDatabase> {

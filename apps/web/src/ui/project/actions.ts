@@ -1,12 +1,6 @@
-// Nabídka Soubor (sekce 17): Nový, Otevřít…, Uložit (Ctrl+S), Uložit jako… (Ctrl+Shift+S), Poslední projekty,
+// Nabídka Soubor (sekce 17): Otevřít… (Nový ze šablony je v ui/templates/), Uložit (Ctrl+S), Uložit jako… (Ctrl+Shift+S), Poslední projekty,
 // verze v prohlížeči. Nejsou to příkazy modelu (model nemění), proto nejsou v registru pro AI (Rozhodl Code).
-import {
-  createEmptyProject,
-  createGlobalId,
-  openProjectFile,
-  saveProjectFile,
-  type LoadVersionResult,
-} from '@bim-light/core';
+import { openProjectFile, saveProjectFile, type LoadVersionResult } from '@bim-light/core';
 import { openSession } from '../../app/boot.ts';
 import { browserArchive, browserProjectPlatform } from '../../platform/project-platform.ts';
 import { flushAutosave, markSaved, ownModel, projectState } from '../../session/project.ts';
@@ -23,14 +17,6 @@ const time = (iso: string) =>
     hour: '2-digit',
     minute: '2-digit',
   });
-
-export async function newProject(s: Session) {
-  if (!(await leaveProject(s))) return;
-  openSession(
-    createEmptyProject(() => createGlobalId(), 'Nový projekt'),
-    {},
-  );
-}
 
 export async function openFile(s: Session) {
   if (!(await leaveProject(s))) return;

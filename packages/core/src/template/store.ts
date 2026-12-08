@@ -38,7 +38,7 @@ export class TemplateStore {
       const meta = text === null ? null : peekTemplate(text);
       out.push(meta ? { ...meta, file } : { file, broken: 'Soubor není čitelná šablona BIM-light' });
     }
-    const key = (t: StoredTemplate) => (t.broken ? `1${t.file}` : `0${t.name}`);
+    const key = (t: StoredTemplate) => ('name' in t ? `0${t.name}` : `1${t.file}`);
     return out.sort((a, b) => key(a).localeCompare(key(b), 'cs'));
   }
 
