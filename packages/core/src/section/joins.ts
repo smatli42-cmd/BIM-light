@@ -1,0 +1,82 @@
+// Spojování řezaných kusů v řezu (navrh-schodiste-materialy-rez 3.2, etapa MS1; Archicad priority stavebních
+// materiálů, Revit Join Geometry): jedna funkce pro všechny prvky. Napřed trámy podle svých pravidel
+// (beam-joins.ts, výsledek beze změny), pak překryvy kusů různých prvků podle priorit spojování materiálů:
+// vyšší úroveň (`joinRank`) ořízne nižší, při stejné úrovni rozhodne pořadí druhu z tabulky druhů prvků
+// (sloupec `sectionJoin`, základ 7), pak id. Řeší se jen páry, kde aspoň jeden druh má `resolve` (schodiště) –
+// stěny a desky mezi sebou spojuje už geometrie napojení. Stejný materiál po oříznutí na sebe jen doléhá
+// a cut-lines ho nakreslí bez dělicí čáry.
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import { joinRank } from '../join-priority/rank.ts';
+import type { Model } from '../model/types.ts';
+import { rulesFor, type ElementKind } from '../rules/cross-rules.ts';
+import type { SectionJoin } from '../rules/kind-types.ts';
+import { joinBeamCuts, type JoinCutItem } from './beam-joins.ts';
+import type { CutPiece } from './cut.ts';
+import { minus } from './cut-minus.ts';
+
+/** Druh prvku řezaného kusu (prvky v `elements` podle kategorie, schodiště a zábradlí podle své části). */
+function kindOf(model: Model, id: Id): ElementKind | null {
+  if (model.stairs?.[id]) return 'stair';
+  if (model.railings?.[id]) return 'railing';
+  const cat = model.elements[id]?.category;
+  return cat === 'wall' || cat === 'slab' || cat === 'roof' || cat === 'beam' ? cat : null;
+}
+
+interface Ranked {
+  readonly item: number;
+  readonly id: Id;
+  readonly join: SectionJoin;
+  readonly rank: number;
+  readonly rings: readonly (readonly Vec2[])[];
+}
+
+/** Má kus `a` přednost před kusem `b` (a ořízne b)? Úroveň materiálu, pořadí druhu, id prvku. */
+function wins(a: Ranked, b: Ranked): boolean {
+  if (a.rank !== b.rank) return a.rank > b.rank;
+  if (a.join.order !== b.join.order) return a.join.order > b.join.order;
+  return a.id < b.id;
+}
+
+const ranked = (model: Model, item: number, id: Id, join: SectionJoin, p: CutPiece): Ranked => ({
+  item,
+  id,
+  join,
+  rank: joinRank(model, p.materialId),
+  rings: p.shapes.map((s) => s.outer),
+});
+
+/** Sloupec `sectionJoin` tabulky druhů pro každou položku (null = neúčastní se). */
+export const sectionJoinsOf = (model: Model, items: readonly JoinCutItem[]): (SectionJoin | null)[] =>
+  items.map((it) => {
+    const kind = kindOf(model, it.elementId);
+    return kind ? rulesFor(kind).sectionJoin : null;
+  });
+
+/** Překryvy kusů různých prvků podle priorit spojování (jen páry s druhem `resolve`). */
+export function joinPriorityCuts<T extends JoinCutItem>(model: Model, items: readonly T[]): T[] {
+  const joins = sectionJoinsOf(model, items);
+  if (!joins.some((j) => j?.resolve)) return [...items];
+  const all = items.flatMap((it, i) => {
+    const join = joins[i];
+    return join ? it.pieces.map((p) => ranked(model, i, it.elementId, join, p)) : [];
+  });
+  return items.map((it, i) => {
+    const join = joins[i];
+    if (!join) return it;
+    const pieces = it.pieces.flatMap((p) => {
+      const me = ranked(model, i, it.elementId, join, p);
+      const cutters = all.filter((q) => q.item !== i && (q.join.resolve || join.resolve) && wins(q, me));
+      return minus(
+        [p],
+        cutters.flatMap((q) => q.rings),
+      );
+    });
+    return { ...it, pieces };
+  });
+}
+
+/** Řezané kusy po spojení: trámy (beam-joins.ts), pak priority spojování materiálů. */
+export function joinSectionCuts<T extends JoinCutItem>(model: Model, items: readonly T[]): T[] {
+  return joinPriorityCuts(model, joinBeamCuts(model, items));
+}

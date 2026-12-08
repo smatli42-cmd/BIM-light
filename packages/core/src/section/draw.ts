@@ -27,7 +27,8 @@ import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { ringsOf, simplePieces } from './pieces.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
-import { joinBeamCuts } from './beam-joins.ts';
+import { joinSectionCuts } from './joins.ts';
+import { mergedSeams, withoutSeams } from './merged-seams.ts';
 import { beamCutCrosses } from '../beam/section.ts';
 import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
@@ -180,9 +181,9 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
   const els = sectionElements(model, s);
   const m = els.model;
   const { cut: cutItems, proj, fills } = sectionItems(m, s, els, f, log);
-  // Řezané kusy spojené s trámy (šrafa obtéká trám); zakrývání bere plochu řezu před spojením (stejná plocha,
+  // Řezané kusy spojené s trámy a podle priorit spojování (section/joins.ts); zakrývání bere plochu řezu před spojením (stejná plocha,
   // bez hran výřezů – pohledová hrana trámu za rovinou by jinak zdvojila obrys řezu).
-  const joined = joinBeamCuts(m, cutItems);
+  const joined = joinSectionCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
   const font = styleDrawingFont(model.display.styles[s.styleId]);
@@ -191,12 +192,16 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
     primitives: withDrawingFont(
       [
         ...drawProjectionFills(proj, cutItems),
-        ...drawProjection(
-          proj,
-          cutItems,
-          ceilingSeamsOf(m, els.slabs, f),
-          fillCutOccluders(fills),
-          stairHiddenIds(m, s, detailOf(model.display, s)),
+        // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
+        ...withoutSeams(
+          drawProjection(
+            proj,
+            cutItems,
+            ceilingSeamsOf(m, els.slabs, f),
+            fillCutOccluders(fills),
+            stairHiddenIds(m, s, detailOf(model.display, s)),
+          ),
+          mergedSeams(m, joined),
         ),
         ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
         // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.

@@ -1,0 +1,86 @@
+// Spáry spojeného materiálu v řezu (navrh-schodiste-materialy-rez 3.2, MS1): kde na sebe doléhají kusy stejného
+// materiálu dvou prvků (ŽB těleso schodiště a ŽB deska), cut-lines dělicí čáru nekreslí. Pohledová nebo
+// zakrytá hrana tělesa za rovinou, která leží přesně na té spáře, by tam čáru vrátila – proto se z ní ta část
+// vypustí. Jen skupiny s druhem `resolve` (schodiště), ostatní kresba se nemění.
+import type { Primitive } from '../drawing/primitives.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import { neighbours, subEdges } from '../junction/edges.ts';
+import type { Model } from '../model/types.ts';
+import type { JoinCutItem } from './beam-joins.ts';
+import { sectionJoinsOf } from './joins.ts';
+import { simplePieces } from './pieces.ts';
+
+type Seg = readonly [Vec2, Vec2];
+
+/** Dílčí hrany, kde se dotýkají kusy stejného materiálu různých prvků (aspoň jeden druh s `resolve`). */
+export function mergedSeams(model: Model, items: readonly JoinCutItem[]): Seg[] {
+  const joins = sectionJoinsOf(model, items);
+  const polys = items.flatMap((it, item) => {
+    const join = joins[item];
+    if (!join) return [];
+    return it.pieces.flatMap((p) =>
+      p.shapes
+        .flatMap(simplePieces)
+        .map((poly) => ({ poly, item, mat: p.materialId, resolve: join.resolve })),
+    );
+  });
+  if (!polys.some((p) => p.resolve)) return [];
+  const set = subEdges(polys.map((p) => p.poly));
+  const nb = neighbours(set);
+  const out: Seg[] = [];
+  set.edges.forEach((e, i) => {
+    const j = nb[i] ?? -1;
+    if (j < 0) return;
+    const other = set.edges[j]?.owner ?? -1;
+    const p = polys[e.owner];
+    const q = polys[other];
+    if (!p || !q || e.owner > other || p.item === q.item || p.mat !== q.mat || !(p.resolve || q.resolve))
+      return;
+    out.push([set.points[e.ia] as Vec2, set.points[e.ib] as Vec2]);
+  });
+  return out;
+}
+
+const TOL = 0.5;
+const ROLES = new Set(['pohledová hrana', 'zakrytá hrana']);
+
+/** Úsek parametru (0–1) úsečky a–b, který leží na spáře s; null = neleží. */
+function onSeam(a: Vec2, b: Vec2, s: Seg): [number, number] | null {
+  const d = { x: b.x - a.x, y: b.y - a.y };
+  const len = Math.hypot(d.x, d.y);
+  if (len < 1e-9) return null;
+  const off = (p: Vec2) => Math.abs((p.x - a.x) * d.y - (p.y - a.y) * d.x) / len;
+  if (off(s[0]) > TOL || off(s[1]) > TOL) return null;
+  const t = (p: Vec2) => ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / (len * len);
+  const lo = Math.max(0, Math.min(t(s[0]), t(s[1])));
+  const hi = Math.min(1, Math.max(t(s[0]), t(s[1])));
+  return hi - lo > TOL / len ? [lo, hi] : null;
+}
+
+/** Části úsečky mimo spáry. */
+function outside(a: Vec2, b: Vec2, seams: readonly Seg[]): [Vec2, Vec2][] {
+  const cuts = seams
+    .map((s) => onSeam(a, b, s))
+    .filter((c): c is [number, number] => c !== null)
+    .sort((x, y) => x[0] - y[0]);
+  if (!cuts.length) return [[a, b]];
+  const at = (t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const out: [Vec2, Vec2][] = [];
+  let from = 0;
+  for (const [lo, hi] of cuts) {
+    if (lo > from + 1e-9) out.push([at(from), at(lo)]);
+    from = Math.max(from, hi);
+  }
+  if (from < 1 - 1e-9) out.push([at(from), b]);
+  return out;
+}
+
+/** Pohledové a zakryté hrany bez částí na spárách spojeného materiálu. */
+export function withoutSeams(prims: readonly Primitive[], seams: readonly Seg[]): Primitive[] {
+  if (!seams.length) return [...prims];
+  return prims.flatMap((p) => {
+    if (p.kind !== 'line' || p.points.length !== 2 || !ROLES.has(p.source.role)) return [p];
+    const [a, b] = p.points as [Vec2, Vec2];
+    return outside(a, b, seams).map((pts): Primitive => ({ ...p, points: pts }));
+  });
+}

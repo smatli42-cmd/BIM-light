@@ -5,6 +5,7 @@ import { PLAIN_RULES, type CrossRules } from './kind-types.ts';
 export const BUILD_KINDS = {
   wall: {
     ...PLAIN_RULES,
+    sectionJoin: { order: 3, resolve: false },
     part: 'elements',
     category: 'wall',
     home: 'storey',
@@ -25,6 +26,7 @@ export const BUILD_KINDS = {
   /** Deska (D1, D3): s deskou zaniknou její otvory (otvor bez hostitele); kóty k hranám přijdou s D4. */
   slab: {
     ...PLAIN_RULES,
+    sectionJoin: { order: 4, resolve: false },
     part: 'elements',
     category: 'slab',
     home: 'storey',
@@ -39,6 +41,7 @@ export const BUILD_KINDS = {
   /** Střecha (rozhodnutí 11, S1): roviny se počítají; nese krov, vikýře a otvory (střešní okna). */
   roof: {
     ...PLAIN_RULES,
+    sectionJoin: { order: 3, resolve: false },
     part: 'elements',
     category: 'roof',
     home: 'storey',
@@ -67,6 +70,7 @@ export const BUILD_KINDS = {
    */
   stair: {
     ...PLAIN_RULES,
+    sectionJoin: { order: 2, resolve: true },
     part: 'stairs',
     category: 'stair',
     home: 'storey',

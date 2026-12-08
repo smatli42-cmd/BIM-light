@@ -25,6 +25,8 @@ export const CATEGORY_GRAPHICS: CategoryGraphics = {
   slab: { projectionPen: 2, cutPen: 5, hatch: 'material' },
   roof: { projectionPen: 2, cutPen: 5, hatch: 'material' },
   beam: { projectionPen: 2, cutPen: 5, hatch: 'material' },
+  /** Schodiště v řezu se šrafou materiálu dílů (navrh-schodiste-materialy-rez, MS1; migrace 81 → 82). */
+  stair: { hatch: 'material' },
   window: { projectionPen: 3 },
   door: { projectionPen: 3 },
   symbol: { projectionPen: 2 },

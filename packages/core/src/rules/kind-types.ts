@@ -65,6 +65,16 @@ export type MemberKind =
   | 'electro'
   | 'group';
 
+/**
+ * Spojování řezaných kusů v řezu podle priorit spojování materiálů (navrh-schodiste-materialy-rez 3.2):
+ * `order` = pořadí druhu při stejné úrovni materiálu (vyšší ořízne nižší), `resolve` = překryvy druhu se
+ * řeší v řezu (u stěn a desek je řeší už geometrie napojení – junction –, proto jen páry s druhem `resolve`).
+ */
+export interface SectionJoin {
+  readonly order: number;
+  readonly resolve: boolean;
+}
+
 export interface CrossRules {
   /** Část modelu, kde záznamy druhu leží; v části `elements` určuje druh pole `category` záznamu. */
   readonly part: RecordPart;
@@ -102,6 +112,8 @@ export interface CrossRules {
   readonly hosts: readonly ElementKind[];
   /** Lze vybrat ve výkresu (pokud vrstva není zamčená). */
   readonly selectable: boolean;
+  /** Spojování v řezu podle priorit; null = neúčastní se (trámy mají vlastní pravidla, beam-joins.ts). */
+  readonly sectionJoin: SectionJoin | null;
 }
 
 /** Výchozí hodnoty řádku: druh bez kót, přichytávání a hostitelů (řádek přepíše, co platí jinak). */
@@ -122,4 +134,5 @@ export const PLAIN_RULES = {
   onDelete: [],
   hosts: [],
   selectable: true,
+  sectionJoin: null,
 } as const satisfies Partial<CrossRules>;

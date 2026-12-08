@@ -11,7 +11,7 @@ import { ringsOf } from './pieces.ts';
 import { slabProjection, wallProjection, type Projected } from './projection.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
-import { joinBeamCuts } from './beam-joins.ts';
+import { joinSectionCuts } from './joins.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
 
@@ -137,7 +137,7 @@ export function sectionContent(
   // Řezané kusy spojené s trámy jako v kresbě (beam-joins.ts): kus konstrukce kolem trámu, trám oříznutý.
   const cut =
     s.kind === 'section'
-      ? joinBeamCuts(m, [
+      ? joinSectionCuts(m, [
           ...els.walls.map(({ wall }) => ({
             elementId: wall.id,
             cat: 'wall',
