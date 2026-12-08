@@ -5,6 +5,24 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### Obrázky voleb v Editoru typů (2026-12-09) – scéna `?ukazka=schodiste-obrazky-typu`
+
+- Požadavek uživatele 2026-12-09: u nastavení schodiště obrázky „co které nastavení znamená a jak vypadá“, jako
+  Archicad; zakončení v řezu. **Průzkum:** Archicad (Nastavení schodiště) má u každého panelu (Struktura,
+  Stupně, Schodnice, Zakončení dole / nahoře) náhled, který se mění podle zvolené volby a ukazuje zakončení
+  v řezu; Revit má u Type Properties jen jeden náhled celého typu (Preview), volby nemají obrázky. Zdroj:
+  nápověda obou programů z paměti modelu, na webu neověřeno. **Plán = provedení:** Archicad – obrázek u sekce,
+  mění se podle volby pod myší a podle hodnoty.
+- Jádro `type-picture/`: vzorové schodiště (scéna, rovné s mezipodestou mezi podlahami 120 mm, zábradlí vpravo;
+  díl Prut na vzoru vřetenového), do kopie se vloží upravovaný typ a výřez se nakreslí řezem nebo půdorysem přes
+  funkci grafiky (`drawSection` / `drawView`) – stejný mechanismus jako náhled Nastavení zobrazení. Výřezy:
+  nástup, výstup, rameno, stupně, podesta, příčný řez, půdorys, pohled na zábradlí, madlo, pata sloupku, vřeteno.
+  Co volba mění = obrys barvou motivu (`currentColor`). Katalog voleb typu, dílů skladby (i zakončení) a zábradlí
+  s větou do bubliny; test hlídá, že nové pole typu nebo dílu bez obrázku neprojde.
+- Editor typů › Schodiště: vlastnosti přes celou šířku, u každé sekce obrázek vlevo (Archicad); Zábradlí:
+  obrázek nad poli sekce. V info boxu obrázky nejsou (úzký). Rozhodl Code 161–166. Testy
+  `type-picture/pictures.test.ts`, e2e `schodiste-obrazky.spec.ts`; nápověda `prvky/schodiste.md`, `zabradli.md`.
+
 ### MS1 materiály dílů v řezu a spojování podle priorit (2026-12-08) – scéna `?ukazka=schodiste-materialy-rez`
 
 - Návrh `docs/navrh-schodiste-materialy-rez.md` schválen 2026-12-08 („Ano, podle priorit“). Řez: díly schodiště

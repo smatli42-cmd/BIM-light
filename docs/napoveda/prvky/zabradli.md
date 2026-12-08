@@ -48,6 +48,8 @@ na začátku, konci a v každém lomu trasy), **výplň** (svislé pruty, vodoro
 plech, bez výplně) se spodní mezerou a **přesah madla** za první a poslední stupeň. V knihovně jsou typy *Ocel –
 svislé pruty*, *Ocel – vodorovná lanka* a *Sklo s madlem*. Typy upravíš v **Editoru typů › Zábradlí** (tlačítko
 *Správce typů…* v info boxu): seznam typů, náhled pohledu na zábradlí, nový typ z knihovny, Duplikovat, Smazat.
+Nad poli každé sekce je **obrázek volby** pod myší (kotvení sloupku v řezu, madlo, výplň a přesahy v pohledu),
+zvýrazněné je to, co volba mění – stejně jako u schodiště (Obrázky voleb v Editoru typů).
 
 ## Profily, přesah a konce
 

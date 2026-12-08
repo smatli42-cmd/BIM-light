@@ -279,3 +279,21 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
      prořízne anhydrit, izolaci i dřevěnou podlahu; dřevěný obklad stupně ustoupí potěru, kde se překryjí.
 160. **Uvnitř schodiště** (pás × stupnice) a **zábradlí** se v MS1 nespojují – MS3; dotaz `section.content` (AI)
      schodiště zatím nevrací – MS2 (`section.joins`).
+
+### Obrázky voleb v Editoru typů (2026-12-09)
+
+161. **Jeden mechanismus obrázků = kresba jádra ze vzoru** (jako náhled Nastavení zobrazení, `display-preview/`),
+     ne izometrie krovu (`beam-schema/`): obrázek krovu je ručně skládaná izometrie v UI pro výběr role, obrázky
+     voleb musí odpovídat skutečné kresbě (zadání: jádro, funkce grafiky, žádné pevné barvy). Krov zůstává, jak je.
+162. **Obrázek u sekce, ne u každého pole** (Archicad): sekce ukáže obrázek volby pod myší nebo v zaměření
+     (klávesnice), jinak první volby sekce; věta pod obrázkem a v bublině. Kreslí se jen to, na co se uživatel
+     dívá (rychlost: obrázek = řez kopie vzoru, pamatuje se u typu).
+163. **Zvýraznění barvou motivu** (`currentColor` → `--accent`), ne kótou: kóta by u tloušťek kolmo ke sklonu
+     překrývala kresbu; hodnota je hned vedle v poli.
+164. **Vzor místo schodiště projektu:** obrázek je vždy stejné rovné schodiště s mezipodestou (vřetenové pro díl
+     Prut), aby výřezy (nástup, výstup, stupně) byly vždy na stejném místě; typ, materiály, pravidla a nastavení
+     zobrazení jsou z projektu. Zábradlí se v obrázcích schodiště nekreslí (čistší), u zábradlí ano.
+165. **Nášlapy a schodnice dosavadní konstrukce** (bez skladby) mají obrázky taky; volby, které se v Editoru
+     nenastavují (název, seznam ramen dílu), obrázek nemají.
+166. **Bez příkazu a dotazu pro AI:** obrázky jsou nápověda rozhraní, model nemění; AI má `drawing_render`.
+

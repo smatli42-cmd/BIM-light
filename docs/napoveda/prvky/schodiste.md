@@ -25,7 +25,21 @@ ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z po
    samo (Enter / dvojklik dřív, *Backspace* ubere poslední rameno). Uloží se **stopa ze zón** – hranice jdou potom
    táhnout úchopy.
 4. Metoda **Předvolba tvaru** (rovné, s mezipodestou, do L, U – s podestou i se zabíhavými stupni): klik nástup, druhý klik směr výstupu.
-5. *Správce typů…* otevře Editor typů › Schodiště (konstrukce, zobrazení v půdorysu, ramena a stupně).
+5. *Správce typů…* otevře Editor typů › Schodiště (konstrukce, zobrazení v půdorysu, ramena a stupně). U každé
+   sekce je vlevo **obrázek volby** – viz Obrázky voleb v Editoru typů.
+
+## Obrázky voleb v Editoru typů
+
+**Co to je:** v Editoru typů › Schodiště má každá sekce vlevo obrázek, který ukazuje, co volba dělá a jak
+schodiště s tvou hodnotou vypadá – zakončení dole a nahoře v řezu u nástupu a výstupu, tloušťky na pár stupních,
+schodnice v příčném řezu, zobrazení v půdorysu. To, co volba mění, je **barevně**; pod obrázkem je jedna věta.
+Obrázek kreslí program z malého vzorového schodiště stejně jako výkres (styl a materiály tvého projektu).
+
+**Jak na to:** najeď myší na pole (nebo do něj přejdi klávesou Tab) – obrázek sekce se přepne na tuto volbu.
+Změň hodnotu – obrázek se hned překreslí (např. *Zakončení dole › Tvar*: na nosnou desku / do líce / ozub).
+
+**Typický postup:** vyber skladbu, projdi díly odshora a u každého pole se podívej na obrázek; zakončení nastav
+podle řezu u nástupu a výstupu. Vzorové schodiště je ukázka `schodiste-obrazky-typu`.
 
 ## Výpočet stupňů
 
