@@ -23,7 +23,9 @@ import { pasteMode, pasteNote } from '../../clip-share.ts';
 
 /** Obrysy stěn a obálka výběru z balíčku (náhled bez přepočtu celého vložení při každém pohybu myši). */
 function packageGhosts(pkg: ClipPackage): Vec2[][] {
-  const walls = [...allWallGeometry(pkg.model, pkg.storeyId).values()].flatMap((g) => g.outlines.map((o) => [...o]));
+  const walls = [...allWallGeometry(pkg.model, pkg.storeyId).values()].flatMap((g) =>
+    g.outlines.map((o) => [...o]),
+  );
   const pts = selectionGrips(pkg.model, pkg.selection).map((g) => g.point);
   if (!pts.length) return walls;
   const b = boundsOf(pts);

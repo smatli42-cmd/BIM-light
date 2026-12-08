@@ -103,7 +103,10 @@ test(`${T}: místnost se stěnami přes soubor .bimmod – okna, povrchy a typ �
   expect(await clean(b)).toEqual([]);
 });
 
-test(`${T}: samotné okno se do jiného projektu nevloží – hláška, model beze změny`, async ({ page, context }) => {
+test(`${T}: samotné okno se do jiného projektu nevloží – hláška, model beze změny`, async ({
+  page,
+  context,
+}) => {
   await load(page, 'kopie-mezi-projekty', 'stairs');
   const b = await context.newPage();
   await load(b, 'dum', 'rooms');

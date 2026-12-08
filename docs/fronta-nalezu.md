@@ -87,7 +87,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 07-3 | nízký | D | `mapOpenings` páruje otvory originálu a kopie stěny podle pořadí, ne podle původu (`transform/movers-build.ts`). *(podezření)* |
 | 07-5 | nízký | A | `boundsOf` volá `Math.min(...xs)` nad všemi body – nad ~100 000 hodnot spadne (`selection/box.ts`). *(podezření)* |
 | 07-6 | nízký | D | Přesun a kopie nemají testy pro otvor v desce, elektro, místnost a další druhy (`transform/*.test.ts`). *(podezření)* |
-| K7-1 ([stav](STAV-schranka-koty.md)) | nízký | A | Schránka drží jen id originálů – po smazání originálu není co vložit. |
+| R1208-3 | nízký | C | Každé Ctrl+C (i Ctrl+D v témže projektu) synchronně balí výběr pro kopii mezi projekty (`clipboard.pack`: uzávěr přes kontrolu celistvosti, převod na text) – u velkého výběru zdrží stisk klávesy; šlo by balit až při přepnutí karty nebo na pozadí (`apps/web/src/interaction/keyboard.ts › copyKey`). *(kontrola kopie mezi projekty)* |
+| R1208-4 | nízký | D | Nečitelná sdílená schránka (jiná verze, poškozená) se při Ctrl+V tiše přeskočí a vloží se vlastní starší výběr bez hlášky (`clip-share.ts › pullShared`). *(kontrola kopie mezi projekty)* |
 | K7-2 ([stav](STAV-schranka-koty.md)) | nízký | A | Seříznutí trámu střechou se při kopii na jiné podlaží zruší. |
 | K7-3 ([stav](STAV-schranka-koty.md)) | nízký | A | `storey.duplicate` dá kopii místnosti číslo zdrojového podlaží („1.02“ ve 2.NP). |
 
