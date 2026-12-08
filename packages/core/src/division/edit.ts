@@ -4,10 +4,10 @@ import { components, neighbours } from './adjacency.ts';
 import { cellAt } from './cells.ts';
 import { nextPartId } from './data.ts';
 import { partRun, runLayout } from './layout.ts';
-import type { RunExtent } from './segments.ts';
+import { dividerPos, type RunExtent } from './segments.ts';
 import { settle, withoutDividers } from './settle.ts';
 import type { Target } from './divide.ts';
-import type { DividerAt, DivisionPart, SurfaceDivision } from './types.ts';
+import type { Divider, DividerAt, DivisionPart, SurfaceDivision } from './types.ts';
 
 type Result = { division: SurfaceDivision; created: string[]; removed: string[] } | string;
 
@@ -83,6 +83,14 @@ export function moveDivider(
   if (!okFrom.includes(at.from)) return `Vazba čáry ${id} musí být ${okFrom.join(' / ')}`;
   const next = { ...div, dividers: div.dividers.map((x) => (x.id === id ? { ...x, at } : x)) };
   return { ...settle(next, exts), created: [] };
+}
+
+/** Vzdálenost čáry od nové vazby tak, aby zůstala na místě (moveDivider jen s from). */
+export function rebindDistance(d: Divider, ext: RunExtent | undefined, from: DividerAt['from']): number {
+  if (!ext) return d.at.d;
+  const pos = dividerPos(d, ext);
+  const near = from === 'start' || from === 'floor';
+  return Math.round(near ? pos : (d.dir === 'v' ? ext.length : ext.vt) - pos);
 }
 
 /** Zruší díl: jeho buňky dostanou zase typ zóny; čáry, které pak nic nedělí, se smažou. */

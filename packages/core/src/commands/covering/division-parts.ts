@@ -1,7 +1,13 @@
 // Příkazy dílů a čar dělení ploch (návrh `docs/navrh-deleni-ploch.md` 3.6): sloučení sousedních dílů
 // (i do L, U), typ dílu, zrušení dílu, posun a smazání čáry. Rozhodl Code 4 (typ a počátek prvního vybraného)
 // a 6 (po smazání čáry vyhraje větší díl).
-import { mergeTargets, moveDivider, removeDivider, unmergePart } from '../../division/edit.ts';
+import {
+  mergeTargets,
+  moveDivider,
+  rebindDistance,
+  removeDivider,
+  unmergePart,
+} from '../../division/edit.ts';
 import type { DividerAt } from '../../division/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
@@ -98,13 +104,14 @@ export const coveringUnmergePart = defineCommand<Face & { partId?: string; partI
 });
 
 export const coveringMoveDivider = defineCommand<
-  Face & { dividerId: string; d: number; from?: DividerAt['from'] }
+  Face & { dividerId: string; d?: number; from?: DividerAt['from'] }
 >({
   name: 'covering.moveDivider',
   label: 'Posunout dělicí čáru',
   description:
     'Posune dělicí čáru plochy: d (mm) od from (svislá start / end líce, vodorovná floor / ceiling; bez from ' +
-    'zůstane dosavadní vazba). Díly po obou stranách se změní spolu.',
+    'zůstane dosavadní vazba). Jen from bez d změní vazbu a čáru nechá na místě (d se přepočte od druhého ' +
+    'okraje). Díly po obou stranách se změní spolu.',
   group: GROUP,
   params: S.object(
     {
@@ -113,14 +120,15 @@ export const coveringMoveDivider = defineCommand<
       d: { type: 'number', minimum: 0 },
       from: S.enumOf(['start', 'end', 'floor', 'ceiling'], 'vazba polohy'),
     },
-    ['roomId', 'surface', 'dividerId', 'd'],
+    ['roomId', 'surface', 'dividerId'],
   ),
   run(model, p) {
     const c = faceCtx(model, p.roomId, p.surface);
     const old =
       c.division.dividers.find((x) => x.id === p.dividerId) ??
       fail('not-found', `Čára ${p.dividerId} neexistuje`);
-    const at = { from: p.from ?? old.at.from, d: p.d };
+    const from = p.from ?? old.at.from;
+    const at = { from, d: p.d ?? rebindDistance(old, c.exts[old.run ?? 0], from) };
     if (at.from === old.at.from && at.d === old.at.d) fail('invalid', 'Čára se nemění');
     const r = must(moveDivider(c.division, c.exts, p.dividerId, at));
     return { model: putDivision(model, c, r.division, r.removed) };

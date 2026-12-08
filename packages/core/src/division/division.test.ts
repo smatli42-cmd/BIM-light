@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { divideGrid, divideTarget, type Target } from './divide.ts';
-import { mergeTargets, removeDivider, unmergePart } from './edit.ts';
+import { mergeTargets, rebindDistance, removeDivider, unmergePart } from './edit.ts';
 import { partRects, runLayout, type RunLayout } from './layout.ts';
 import type { RunExtent } from './segments.ts';
 import type { SurfaceDivision } from './types.ts';
@@ -103,5 +103,13 @@ describe('navrh-deleni-ploch / příklad uživatele', () => {
     const u1 = ok(unmergePart(r.division, [ext()], r.division.parts[0]?.id ?? ''));
     const u2 = ok(unmergePart(u1.division, [ext()], u1.division.parts[0]?.id ?? ''));
     expect(u2.division).toEqual(EMPTY);
+  });
+
+  it('navrh-ovladani-vykresu-obkladu / panel výběru: změna vazby čáry nechá čáru na místě', () => {
+    const v = { id: 'd1', dir: 'v', at: { from: 'start', d: 1200 }, ends: ['edge', 'edge'] } as const;
+    expect(rebindDistance(v, ext(), 'end')).toBe(1800);
+    expect(rebindDistance({ ...v, at: { from: 'end', d: 1800 } }, ext(), 'start')).toBe(1200);
+    const h = { id: 'd2', dir: 'h', at: { from: 'floor', d: 900 }, ends: ['edge', 'edge'] } as const;
+    expect(rebindDistance(h, ext(), 'ceiling')).toBe(1700);
   });
 });

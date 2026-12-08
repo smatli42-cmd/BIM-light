@@ -13,8 +13,14 @@ interface Part {
   neighbours: string[];
   originKey: string;
 }
+interface Line {
+  id: string;
+  pos: number;
+  from: string;
+  d: number;
+}
 interface Division {
-  runs: { length: number; parts: Part[] }[];
+  runs: { length: number; parts: Part[]; dividers: Line[] }[];
 }
 
 describe('AI scénář: dělení ploch', () => {
@@ -57,5 +63,29 @@ describe('AI scénář: dělení ploch', () => {
     expect(must(after[0]).area).toBeCloseTo(total - corner.area, 2);
     expect(must(after[0]).neighbours).toEqual(['p4']);
     expect(must(after[0]).originKey).toBe(`${surface}#p1`);
+  });
+
+  it('navrh-ovladani-vykresu-obkladu / panel výběru: čáru přeměřit od konce líce, smazat', () => {
+    const c = start();
+    room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    c.ai.call('roomElevation.create', { roomId });
+    const panels = must(
+      c.ai.call<{ panels: { wallId?: string; side?: string }[] }[]>('roomElevation.list', { roomId })[0],
+    ).panels;
+    const wall = must(panels.find((p) => p.wallId));
+    const surface = `${wall.wallId}:${wall.side}`;
+    const run = () => must(c.ai.call<Division>('covering.division', { roomId, surface }).runs[0]);
+    c.ai.call('covering.divide', { roomId, surface, dir: 'v', at: { u: 1000, v: 500 } });
+    const line = must(run().dividers[0]);
+    // Jen vazba: čára zůstane na místě, d se přepočte od konce líce.
+    c.ai.call('covering.moveDivider', { roomId, surface, dividerId: line.id, from: 'end' });
+    const moved = must(run().dividers[0]);
+    expect([moved.from, moved.pos, moved.d]).toEqual(['end', line.pos, run().length - 1000]);
+    c.ai.call('covering.removeDivider', { roomId, surface, dividerId: line.id });
+    expect(run().dividers).toEqual([]);
   });
 });
