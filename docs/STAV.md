@@ -1,12 +1,22 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-08 – kopie prvků mezi projekty: schránka s plnými daty, Ctrl+C / Ctrl+V mezi kartami, soubor `.bimmod`, most k AI (`docs/STAV-kopie-mezi-projekty.md`); návrh mostu k AI naživo (`docs/navrh-most-nazivo.md`, k potvrzení); skladba × úprava povrchu: kategorie Povrchové úpravy, omítka a dlažba dvakrát, kód odstínu, výpis povrchových úprav (`docs/STAV-povrchy.md`); okno AI K6a a K6b v aplikaci (`docs/STAV-ai.md`); nástroj Materiály: záložka v Editoru typů, „…“ u výběru materiálu, λ ρ c μ, knihovna po skupinách, `material.createMany` (`docs/STAV-materialy.md`); 2026-12-07 – schodiště K5 výkres: kóty, řez, úprava značky, detaily, výpis (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-08 – nastavení zobrazení NZ1: položky kresby, významy čar, okno Nastavení zobrazení (`docs/STAV-zobrazeni.md`); kopie prvků mezi projekty: schránka s plnými daty, Ctrl+C / Ctrl+V mezi kartami, soubor `.bimmod`, most k AI (`docs/STAV-kopie-mezi-projekty.md`); návrh mostu k AI naživo (`docs/navrh-most-nazivo.md`, k potvrzení); skladba × úprava povrchu: kategorie Povrchové úpravy, omítka a dlažba dvakrát, kód odstínu, výpis povrchových úprav (`docs/STAV-povrchy.md`); okno AI K6a a K6b v aplikaci (`docs/STAV-ai.md`); nástroj Materiály: záložka v Editoru typů, „…“ u výběru materiálu, λ ρ c μ, knihovna po skupinách, `material.createMany` (`docs/STAV-materialy.md`); 2026-12-07 – schodiště K5 výkres: kóty, řez, úprava značky, detaily, výpis (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Nastavení zobrazení NZ1 – jádro a významy čar (2026-12-08) – v `docs/STAV-zobrazeni.md` (Rozhodl Code 1–13, návod pro NZ2–NZ8), scéna `?ukazka=nastaveni-zobrazeni`
+
+- Katalog položek kresby a významy čar jako data (projekt, styl), funkce grafiky zná položku (`g.item`), šest
+  pater i „proč“; migrace 78 → 79, balíček zobrazení 12 → 13. `LINE_USE` a `ABOVE_PEN` zrušeny (nález U1-1).
+- Příkazy `display.setItems` / `resetItems` / `setLineMeanings`, dotazy `display.items` / `display.compare`;
+  okno Nastavení zobrazení (styly vedle sebe, pero, typ čáry, viditelnost, upraveno, obnovit výchozí).
+- **Pojistky pro všechny sessions:** zlaté snímky kresby (`tools/golden-drawings.test.mjs` – změněný i chybějící
+  otisk je chyba; nová scéna nebo záměrná změna kresby = `ZLATE_SNIMKY=zapis npx vitest run tools/golden-drawings`)
+  a ráčna ESLint (v generátorech nesmí přibýt pevné pero, typ čáry ani podmínka na podrobnost).
 
 ### Kopie prvků mezi projekty (2026-12-08) – v `docs/STAV-kopie-mezi-projekty.md` (průzkum Revit / Archicad, Rozhodl Code), scéna `?ukazka=kopie-mezi-projekty`
 
@@ -118,7 +128,7 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 `zabradli-hrana-desky`, `schranka-podlazi`, `slouceni-koty` (08-2 zachování id čeká na rozhodnutí).
 Aplikace je od 2026-12-04 v `apps/web` (dřív `apps/sandbox`).
 **Schodiště (nové pojetí):** K1a hotové 2026-12-06, K1b a K1c 2026-12-07 (`?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`); K0, K2 a K3 hotové 2026-12-07; K4 (točité a vřetenové, `?ukazka=schodiste-tocite`, `schodiste-vretenove`) hotové 2026-12-07; K5 (výkres: kóty, řez, úprava značky, detaily, výpis – `?ukazka=schodiste-vykres`, `schodiste-detaily`) hotové 2026-12-07; K6 okno AI v aplikaci hotové 2026-12-08 (`?ukazka=schodiste-ai-okno&ai`); další etapa na pokyn uživatele – `docs/navrh-schodiste-ai-2-rozhodnuti.md` část 4. Stará řada S je zastavená.
-**Jednotné nastavení zobrazení (návrh k odsouhlasení, 2026-12-08):** `docs/navrh-nastaveni-zobrazeni.md` (položky kresby v jednom katalogu, významy čar, okno Nastavení zobrazení, etapy NZ1–NZ7 a O1–O3, jedna otázka pro uživatele), přílohy `-soupis.md` a `-pruzkum.md`. Kód se nemění, dokud uživatel návrh neschválí.
+**Jednotné nastavení zobrazení:** NZ1 hotové 2026-12-08 (`docs/STAV-zobrazeni.md`, `?ukazka=nastaveni-zobrazeni`). Další NZ2 (okno: náhled, volby, jednoduché / podrobné, „proč“ v info boxu), pak NZ3–NZ6 podle návodu ve STAV-zobrazeni; řada O1–O3 je nezávislá. K potvrzení: Rozhodl Code 1–16 návrhu a 1–13 STAV-zobrazeni, doplnění základů 5 a 11 (čeká na pokyn).
 **Most k AI naživo (návrh k odsouhlasení, 2026-12-08):** `docs/navrh-most-nazivo.md` – AI z Claude Code pracuje v otevřeném programu (Soubor › Připojit AI, WebSocket jen na localhost) a ověří výsledek snímkem plátna a stavem programu (`app_capture`, `app_state`), jako MCP pro 3ds Max; etapy M1–M3, Rozhodl Code 1–7 k potvrzení. Kód se nemění, dokud uživatel návrh neschválí.
 
 Stav k 2026-12-02 (sedmý přechod na jiný počítač): vše je v `main`, CI zelené, žádná session neběží.
@@ -275,7 +285,7 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po skladbě × úpravě, 2026-12-08)
+## Největší soubory (po nastavení zobrazení NZ1, 2026-12-08)
 
 **Rozděleno 2026-12-08 (podruhé) se souhlasem uživatele:** `docs/STAV.md` (41,5 KB) – podrobné Hotovo kroků
 2026-12-06 a 2026-12-07 (schodiště K1a–K5b, výkres obkladu, povrchy v pohledu, řezy, most k AI) je
@@ -303,6 +313,8 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 | 249 | apps/web/src/ui/section/section-input.ts (po kole 4: zrušení rozdělané operace po Zpět) |
 | 249 | packages/core/src/commands/wall/merge-dims.test.ts (kolo 7 – další test do nového souboru) |
 | 249 | packages/core/src/samples/scenes-strechy.ts (další scéna střech do nového souboru) |
+
+NZ1: tabulka beze změny; `style/types.ts` 247 (další pole stylu do `style/items/types.ts`), `samples/scenes.ts` 237, `section/draw.ts` 224.
 
 Povrchy v pohledu (2026-12-07): `apps/web/src/session/session.ts` 250 (pole `elevationEdit`; další stav okna do vlastního souboru `session/*.ts`), `samples/house.ts` 245.
 Okna v řezu (2026-12-07): tabulka beze změny; `WindowTypeFields.tsx` (247, se skupinou Překlad by přerostl 250 → 187) – popisky do `window-type-labels.ts`, díly okna z `window/solids.ts` do `window/prisms.ts` (společné pro 3D a řez).

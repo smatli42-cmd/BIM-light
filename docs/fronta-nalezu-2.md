@@ -94,4 +94,3 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | 70-2 | nízký | D | Žádný e2e test neotevírá soubor uložený starší verzí schématu (`e2e/ukladani.spec.ts`). |
 | 71-4 | nízký | D | Zákaz API prohlížeče v jádře nezahrnuje `Date`, `Math.random`, `performance` (`eslint.config.js`). |
 | R1204-10 | nízký | D | Po přejmenování `apps/sandbox` → `apps/web` mají živé návrhy a rozhodnutí starou cestu: `navrh-napovedy.md` (ř. 23, 51, 52, 55), `navrh-ikon.md` (22, 30), `rozhodnuti-platforma-ui-vystupy.md` (66) – opravit na pokyn uživatele. *(kontrola přejmenování)* |
-| U1-1 | střední | D | Pero čar nad řezem je konstanta `ABOVE_PEN` (`line-type/uses.ts`), obchází funkci grafiky (základy 11, 32): styl a přepis `projectionPen` se na ně neuplatní. Až uživatel určí tloušťku, zvážit pero jako položku grafiky. |

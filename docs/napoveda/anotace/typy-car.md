@@ -27,7 +27,9 @@ Každý typ má vzor **v milimetrech na papíře** (čárka 6 mm, mezera 1,5 mm,
 
 Program sám používá dvojčerchovanou pro **všechno nad rovinou řezu** (u všech prvků, ve všech výkresech; rozhodnutí
 uživatele 2026-12-06), pro osy a stopu řezu čerchovanou (jedna tečka), čárkovanou pro skryté hrany pod řezem a bourání. Vyzkoušej ve scéně
-`?ukazka=cara-nad-rezem` (rozdíl jedné a dvou teček vidíš u osy trámu a u otvoru ve stropě). Tloušťka těchto čar je zatím jedna společná; pokud ti přijde moc silná, řekni.
+`?ukazka=cara-nad-rezem` (rozdíl jedné a dvou teček vidíš u osy trámu a u otvoru ve stropě). Pero a typ těchto
+čar jde změnit v okně [Nastavení zobrazení](napoveda:nastaveni-zobrazeni), skupina *Významy čar* – pro celý
+projekt nebo jen pro jeden styl.
 
 ## Jak na to
 
@@ -40,4 +42,5 @@ nebo `draft.update` (`lineType`). Vyzkoušej v ukázce [typy čar](ukazka:typy-c
 
 ## Související
 
-[2D kresba](napoveda:kresba-2d) · [Rovina řezu](napoveda:rovina-rezu)
+[2D kresba](napoveda:kresba-2d) · [Rovina řezu](napoveda:rovina-rezu) ·
+[Nastavení zobrazení](napoveda:nastaveni-zobrazeni)
