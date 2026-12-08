@@ -28,6 +28,10 @@ export interface AiSessionOptions {
   readonly sessionTools?: readonly string[];
   /** Varianta modelu, ve které se pracuje (jako editor aplikace). */
   readonly variant?: VariantRef;
+  /** Editor, ve kterém se pracuje (most naživo, M1: živý editor aplikace); jinak vlastní nad modelem. */
+  readonly editor?: Editor;
+  /** Předpona kroků Zpět („AI: “): zápis mimo dávku = vlastní krok „AI: Schodiště“, dávka „AI: název“. */
+  readonly stepPrefix?: string;
 }
 
 export type AiChanges = ReturnType<AiSession['changes']>;
@@ -55,6 +59,7 @@ export class AiSession {
   private readonly names: ReadonlySet<string>;
   private readonly own: ReadonlySet<string>;
   private readonly variant: VariantRef | undefined;
+  private readonly prefix: string;
   private editor: Editor;
   private batch: { mark: HistoryMark; label: string } | null = null;
   private log = new WriteLog();
@@ -72,7 +77,8 @@ export class AiSession {
     this.names = new Set(options.toolset ?? STAIR_TOOLSET);
     this.own = new Set(options.sessionTools ?? SESSION_TOOLS.map((t) => t.name));
     this.variant = options.variant;
-    this.editor = this.createEditor(model);
+    this.prefix = options.stepPrefix ?? '';
+    this.editor = options.editor ?? this.createEditor(model);
   }
 
   private createEditor(model: Model): Editor {
@@ -91,6 +97,17 @@ export class AiSession {
 
   get batchOpen(): boolean {
     return this.batch !== null;
+  }
+
+  /** Název otevřené dávky, nebo null. */
+  get batchLabel(): string | null {
+    return this.batch?.label ?? null;
+  }
+
+  /** Zahodí otevřenou dávku (Přerušit, odpojení mostu – RC 6); vrátí její název, nebo null. */
+  abortBatch(): string | null {
+    const r = this.batch ? this.batchCall({ action: 'rollback' }) : null;
+    return r?.ok ? (r.data as { rolledBack: string }).rolledBack : null;
   }
 
   /** Nahradí projekt (otevření souboru): historie a dávka se zahodí. */
@@ -122,11 +139,13 @@ export class AiSession {
     const { dryRun, ...rest } = params;
     const before = this.editor.model;
     const mark = dryRun === true ? this.editor.mark() : null;
+    const step = !mark && !this.batch && this.prefix ? this.editor.mark() : null;
     this.recording = mark ? null : [];
     const r = this.editor.execute(name, rest);
     const ids = this.recording ?? [];
     this.recording = null;
     if (r.ok && !mark) this.log.add({ name, params: rest, ids });
+    if (r.ok && step) this.editor.squash(step, `${this.prefix}${this.registry.get(name)?.label ?? name}`);
     if (!r.ok) {
       if (mark) this.editor.rollback(mark);
       return { ok: false, error: r.error };
@@ -181,7 +200,7 @@ export class AiSession {
       return { ok: true, data: { rolledBack: b.label } };
     }
     const report = this.changes(b.mark.model);
-    const squashed = this.editor.squash(b.mark, b.label);
+    const squashed = this.editor.squash(b.mark, `${this.prefix}${b.label}`);
     this.log.commit();
     return { ok: true, data: { committed: b.label, steps: squashed ? 1 : 0, ...report } };
   }

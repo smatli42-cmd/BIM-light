@@ -1,0 +1,125 @@
+// Protokol mostu k AI naživo (navrh-most-nazivo část 4, etapa M1): most (packages/mcp) je server WebSocket na
+// 127.0.0.1, stránka BIM-light (apps/web) se k němu připojí sama na pokyn uživatele (Soubor › Připojit AI).
+// Tady jsou jen typy zpráv, kontrola jejich tvaru, porty a povolené adresy stránky – jedno místo pro obě strany.
+// Přenos (WebSocket) je v apps/web a packages/mcp; jádro síť nezná (základy 9, 13).
+
+/** Verze protokolu; jiná verze na druhé straně = spojení se odmítne s hláškou. */
+export const LIVE_PROTOCOL_VERSION = 1;
+
+/** Most poslouchá jen na místní adrese (cizí počítač se nepřipojí). */
+export const LIVE_HOST = '127.0.0.1';
+
+/** Porty mostu: první volný (víc oken Claude Code najednou); stránka zkusí všechny. */
+export const LIVE_PORTS: readonly number[] = [17321, 17322, 17323, 17324, 17325];
+
+/**
+ * Adresy stránky, ze kterých most spojení přijme (hlavička Origin): vývoj (`npm run dev`), náhled sestavení
+ * a e2e testy (`vite preview`) a web na GitHub Pages. Cizí web se k mostu nepřipojí.
+ */
+export const LIVE_ORIGINS: readonly string[] = [
+  'http://localhost:5173',
+  'http://localhost:4317',
+  'https://smatli42-cmd.github.io',
+];
+
+export const isLiveOrigin = (origin: string | undefined): boolean =>
+  typeof origin === 'string' && LIVE_ORIGINS.includes(origin);
+
+export interface LiveError {
+  readonly code: string;
+  readonly message: string;
+}
+
+/** Stránka → most: první zpráva po připojení. */
+export interface LiveHello {
+  readonly type: 'hello';
+  readonly protocol: number;
+  readonly appVersion: string;
+  readonly schemaVersion: number;
+  readonly projectName: string;
+  readonly url: string;
+  /** Projekt upravuje AI (otevřená dávka mostu nebo okna AI). */
+  readonly busy: boolean;
+}
+
+/** Stránka → most: změnil se projekt nebo obsazenost (otevřený jiný projekt, dávka). */
+export interface LiveStatus {
+  readonly type: 'status';
+  readonly projectName: string;
+  readonly busy: boolean;
+}
+
+/** Stránka → most: odpověď na volání nástroje. */
+export interface LiveReply {
+  readonly type: 'reply';
+  readonly id: number;
+  readonly ok: boolean;
+  readonly data?: unknown;
+  readonly error?: LiveError;
+}
+
+/** Most → stránka: přijetí `hello` (kdo je na druhé straně, pro pruh „AI připojena (Claude Code)“). */
+export interface LiveWelcome {
+  readonly type: 'welcome';
+  readonly protocol: number;
+  readonly client: string;
+  readonly port: number;
+}
+
+/** Most → stránka: odmítnutí (jiná verze protokolu); most pak spojení zavře. */
+export interface LiveRefuse {
+  readonly type: 'refuse';
+  readonly message: string;
+}
+
+/** Most → stránka: zavolej nástroj sady (jméno z registru s tečkou, např. stair.create). */
+export interface LiveCall {
+  readonly type: 'call';
+  readonly id: number;
+  readonly tool: string;
+  readonly args: Record<string, unknown>;
+}
+
+export type PageMessage = LiveHello | LiveStatus | LiveReply;
+export type BridgeMessage = LiveWelcome | LiveRefuse | LiveCall;
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
+const str = (o: Obj, k: string) => typeof o[k] === 'string';
+const num = (o: Obj, k: string) => typeof o[k] === 'number' && Number.isFinite(o[k]);
+const bool = (o: Obj, k: string) => typeof o[k] === 'boolean';
+const isError = (v: unknown) => isObj(v) && str(v, 'code') && str(v, 'message');
+
+function parse(raw: string): Obj | null {
+  try {
+    const v: unknown = JSON.parse(raw);
+    return isObj(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Zpráva od stránky s kontrolou tvaru; cokoli jiného = null (most ji zahodí). */
+export function parsePageMessage(raw: string): PageMessage | null {
+  const o = parse(raw);
+  if (!o) return null;
+  const hello = ['appVersion', 'projectName', 'url'].every((k) => str(o, k));
+  if (o['type'] === 'hello' && hello && num(o, 'protocol') && num(o, 'schemaVersion') && bool(o, 'busy'))
+    return o as unknown as LiveHello;
+  if (o['type'] === 'status' && str(o, 'projectName') && bool(o, 'busy')) return o as unknown as LiveStatus;
+  if (o['type'] === 'reply' && num(o, 'id') && bool(o, 'ok') && (o['ok'] || isError(o['error'])))
+    return o as unknown as LiveReply;
+  return null;
+}
+
+/** Zpráva od mostu s kontrolou tvaru; cokoli jiného = null (stránka ji zahodí). */
+export function parseBridgeMessage(raw: string): BridgeMessage | null {
+  const o = parse(raw);
+  if (!o) return null;
+  if (o['type'] === 'welcome' && num(o, 'protocol') && str(o, 'client') && num(o, 'port'))
+    return o as unknown as LiveWelcome;
+  if (o['type'] === 'refuse' && str(o, 'message')) return o as unknown as LiveRefuse;
+  if (o['type'] === 'call' && num(o, 'id') && str(o, 'tool') && isObj(o['args']))
+    return o as unknown as LiveCall;
+  return null;
+}
