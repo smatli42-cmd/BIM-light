@@ -20,6 +20,7 @@ import { planSnapPoint, traceReference } from './trace.ts';
 import { viewInfo } from './views.ts';
 import { styleParts } from './style-parts.ts';
 import { displayCompare, displayItems } from './display-items.ts';
+import { displayPreviewQuery } from './display-preview.ts';
 import { styleDimensionSettings } from './style-dimension.ts';
 import { styleStairSymbol } from './style-stair-symbol.ts';
 import { viewTemporary } from './temporary.ts';
@@ -176,6 +177,7 @@ export const CORE_QUERIES = [
   styleParts,
   displayItems,
   displayCompare,
+  displayPreviewQuery,
   styleDimensionSettings,
   styleStairSymbol,
   wallTypeList,

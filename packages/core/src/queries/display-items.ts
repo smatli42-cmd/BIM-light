@@ -7,12 +7,14 @@ import type { Model } from '../model/types.ts';
 import { DRAW_ITEMS, DRAW_ITEM_GROUPS } from '../style/items/catalog.ts';
 import { LINE_MEANING_DEFS } from '../style/items/meanings.ts';
 import {
+  detailItemRows,
   itemRowData,
   meaningRowData,
   meaningRows,
   styleItemRows,
   viewItemRows,
 } from '../style/items/table.ts';
+import type { ItemDetail } from '../style/items/types.ts';
 import type { Style } from '../style/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -26,7 +28,7 @@ const catalog = () => ({
   items: DRAW_ITEMS.map((d) => ({ ...d, hasLine: d.line !== undefined })),
 });
 
-export const displayItems = defineQuery<{ styleId?: string; viewId?: string }, unknown>({
+export const displayItems = defineQuery<{ styleId?: string; viewId?: string; detail?: ItemDetail }, unknown>({
   name: 'display.items',
   label: 'Položky kresby a významy čar',
   description:
@@ -35,11 +37,26 @@ export const displayItems = defineQuery<{ styleId?: string; viewId?: string }, u
     'pero – číslo nebo pero prvku cut / projection / layer, typ čáry, barva – null = barva prvku, volby) ' +
     'pro styl styleId, nebo pro pohled či řez viewId (styl + místní úprava). modified = upraveno oproti ' +
     'výchozímu, why = patro 1–6 a zdroj. Bez parametrů katalog s továrními hodnotami pro hrubou / střední / ' +
-    'jemnou podrobnost. Zápis: display.setItems, display.setLineMeanings, návrat: display.resetItems.',
+    'jemnou podrobnost; detail = coarse / medium / fine vrátí tovární hodnoty té podrobnosti (sloupce ' +
+    '„Podrobnosti“ v okně, bez stylu, jen ke čtení). Zápis: display.setItems, display.setLineMeanings, návrat: display.resetItems.',
   group: 'Zobrazení',
-  params: S.object({ styleId: S.id, viewId: S.id }, []),
-  examples: [{ styleId: 'STYLE_ID' }, { viewId: 'VIEW_ID' }, {}],
+  params: S.object(
+    {
+      styleId: S.id,
+      viewId: S.id,
+      detail: S.enumOf(['coarse', 'medium', 'fine'], 'tovární hodnoty podrobnosti (bez stylu)'),
+    },
+    [],
+  ),
+  examples: [{ styleId: 'STYLE_ID' }, { viewId: 'VIEW_ID' }, { detail: 'coarse' }, {}],
   run(m, p) {
+    if (p.detail)
+      return {
+        target: { detail: p.detail },
+        groups: DRAW_ITEM_GROUPS,
+        meanings: meaningRows(m.display).map(meaningRowData),
+        items: detailItemRows(m.display, p.detail).map(itemRowData),
+      };
     if (p.viewId) {
       const v =
         m.views[p.viewId] ?? m.sections[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`);

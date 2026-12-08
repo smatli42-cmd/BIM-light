@@ -5,8 +5,8 @@ import type { Reason } from '../reason.ts';
 import type { DisplaySettings, Style } from '../types.ts';
 import { DRAW_ITEMS } from './catalog.ts';
 import { LINE_MEANING_DEFS, resolveMeaning, type LineMeaningDef } from './meanings.ts';
-import type { ItemSpec } from './resolve.ts';
-import type { DrawItem, ItemValue, LineMeaning } from './types.ts';
+import { itemSpec, type ItemSpec } from './resolve.ts';
+import type { DrawItem, ItemDetail, ItemValue, LineMeaning, LineMeaningKey } from './types.ts';
 import { itemContext, specIn, styleItemContext } from './view-items.ts';
 
 export interface ItemRow {
@@ -35,6 +35,15 @@ export function styleItemRows(display: DisplaySettings, style: Style): ItemRow[]
 export function viewItemRows(display: DisplaySettings, view: GraphicView): ItemRow[] {
   const ctx = itemContext(display, view);
   return DRAW_ITEMS.map((def) => ({ def, spec: specIn(ctx, def), stored: view.local.items?.[def.key] }));
+}
+
+/**
+ * Tovární hodnoty pro podrobnost (NZ2, sloupce „Podrobnosti“): jen patro 1 – katalog a významy čar projektu,
+ * bez stylu. Úprava těchto hodnot v projektu přijde v NZ7; zatím jen ke čtení.
+ */
+export function detailItemRows(display: DisplaySettings, detail: ItemDetail): ItemRow[] {
+  const meaning = (key: LineMeaningKey) => resolveMeaning(display, undefined, key);
+  return DRAW_ITEMS.map((def) => ({ def, spec: itemSpec(def, detail, [], meaning), stored: undefined }));
 }
 
 /** Významy čar projektu (bez stylu), nebo účinné ve stylu. */

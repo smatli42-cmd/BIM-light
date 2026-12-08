@@ -19,6 +19,7 @@ import { resolveGraphics } from '../style/graphics.ts';
 import { DRAW_ITEMS, isItemKey, type ItemKey } from '../style/items/catalog.ts';
 import { tagFacts } from '../tag/draw.ts';
 import { dimensionFacts } from '../view/draw-view.ts';
+import type { GraphicView } from '../view/types.ts';
 import { defineQuery } from './types.ts';
 
 type FactsOf<K extends ElementKind> = ((m: Model, rec: KindRecords[K]) => ElementFacts) | null;
@@ -65,6 +66,24 @@ function factsOf(m: Model, it: ModelItem): ElementFacts {
   return make(m, it.record as never);
 }
 
+/**
+ * Grafika prvku v pohledu s důvodem a položky kresby jeho druhu (dotaz element.graphics i sekce Zobrazení
+ * v info boxu – NZ2 „proč“ v info boxu). Druh bez vlastní grafiky = chyba s vysvětlením.
+ */
+export function elementGraphicsData(m: Model, view: GraphicView, elementId: string) {
+  const it = itemOf(m, elementId);
+  if (!it) return fail('not-found', `Prvek ${elementId} neexistuje`);
+  const g = resolveGraphics(m.display, view, factsOf(m, it));
+  const items = DRAW_ITEMS.filter((d) => d.kind === it.kind && isItemKey(d.key)).map((d) => {
+    const { why, ...state } = g.itemState(d.key as ItemKey);
+    return { ...state, label: d.label, group: d.group, hasLine: d.line !== undefined, why };
+  });
+  return { kind: it.kind, effect: g.effect, why: g.why, items };
+}
+
+/** Má druh prvku vlastní grafiku (a tedy položky v info boxu)? */
+export const hasOwnGraphics = (kind: ElementKind): boolean => FACTS[kind] !== null;
+
 export const elementGraphics = defineQuery<{ elementId: string; viewId: string }, unknown>({
   name: 'element.graphics',
   label: 'Grafika prvku a proč',
@@ -81,13 +100,6 @@ export const elementGraphics = defineQuery<{ elementId: string; viewId: string }
   run(m, p) {
     const view =
       m.views[p.viewId] ?? m.sections[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`);
-    const it = itemOf(m, p.elementId);
-    if (!it) return fail('not-found', `Prvek ${p.elementId} neexistuje`);
-    const g = resolveGraphics(m.display, view, factsOf(m, it));
-    const items = DRAW_ITEMS.filter((d) => d.kind === it.kind && isItemKey(d.key)).map((d) => {
-      const { why, ...state } = g.itemState(d.key as ItemKey);
-      return { ...state, label: d.label, hasLine: d.line !== undefined, why };
-    });
-    return { effect: g.effect, why: g.why, items };
+    return elementGraphicsData(m, view, p.elementId);
   },
 });

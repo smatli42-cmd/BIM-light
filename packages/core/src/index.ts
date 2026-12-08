@@ -68,4 +68,5 @@ export * from './window/index.ts';
 export * from './help/index.ts';
 export * from './ai-session/index.ts';
 export { drawingToSvg, type SvgOptions } from './drawing/svg.ts';
+export * from './display-preview/preview.ts';
 export { renderStair, type RenderKind, type RenderResult } from './ai-render/stair-render.ts';

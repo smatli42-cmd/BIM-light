@@ -57,7 +57,15 @@ export const displaySetItems = defineCommand<Target & { items: ItemPatches }>({
   run: (model, p) => ({ model: applyItems(model, p, p.items) }),
 });
 
-type ResetParams = Target & { keys?: string[]; group?: string; lineMeanings?: boolean };
+type ResetParams = Target & { keys?: string[]; group?: string; lineMeanings?: boolean; allStyles?: boolean };
+
+/** Položky stylu na výchozí, případně i jeho významy čar. */
+function resetStyle(model: Model, styleId: Id, patches: ItemPatches, meanings?: boolean): Model {
+  const next = applyItems(model, { styleId }, patches);
+  if (!meanings) return next;
+  const { lineMeanings: _old, ...style } = styleOf(next, styleId);
+  return putStyle(next, style);
+}
 
 export const displayResetItems = defineCommand<ResetParams>({
   name: 'display.resetItems',
@@ -65,7 +73,8 @@ export const displayResetItems = defineCommand<ResetParams>({
   description:
     'Vrátí položky kresby ve stylu (styleId) nebo v pohledu (viewId) na výchozí: vyjmenované (keys), celou ' +
     'skupinu (group, např. „Stěny“), nebo všechny (bez keys a group). lineMeanings: true vrátí ve stylu ' +
-    'i významy čar na hodnoty projektu.',
+    'i významy čar na hodnoty projektu. allStyles: true místo styleId = ve všech stylech najednou (řádek ' +
+    'okna Nastavení zobrazení „Obnovit ve všech stylech“, jeden krok Zpět).',
   group: 'Zobrazení',
   params: S.object(
     {
@@ -73,6 +82,7 @@ export const displayResetItems = defineCommand<ResetParams>({
       keys: { type: 'array', items: { type: 'string' }, description: 'klíče položek' },
       group: { type: 'string', description: 'skupina položek (dotaz display.items)' },
       lineMeanings: { type: 'boolean', description: 'i významy čar stylu' },
+      allStyles: { type: 'boolean', description: 've všech stylech (bez styleId a viewId)' },
     },
     [],
   ),
@@ -83,15 +93,17 @@ export const displayResetItems = defineCommand<ResetParams>({
       fail('invalid', `Neznámé položky kresby: ${bad.join(', ')} (seznam: dotaz display.items)`);
     if (p.group !== undefined && !DRAW_ITEMS.some((d) => d.group === p.group))
       fail('invalid', `Neznámá skupina položek „${p.group}“ (seznam: dotaz display.items)`);
-    if (p.lineMeanings && !p.styleId)
-      fail('invalid', 'Významy čar má jen styl: lineMeanings jde použít jen se styleId');
     const keys = DRAW_ITEMS.filter(
       (d) => (!p.keys || p.keys.includes(d.key)) && (p.group === undefined || d.group === p.group),
     ).map((d) => d.key);
-    const next = applyItems(model, p, Object.fromEntries(keys.map((k) => [k, null])));
-    if (!p.lineMeanings || !p.styleId) return { model: next };
-    const { lineMeanings: _old, ...style } = styleOf(next, p.styleId);
-    return { model: putStyle(next, style) };
+    const patches = Object.fromEntries(keys.map((k) => [k, null]));
+    if (p.allStyles && (p.styleId || p.viewId))
+      fail('invalid', 'allStyles se nekombinuje se styleId / viewId');
+    const ids = p.allStyles ? Object.keys(model.display.styles) : null;
+    if (ids) return { model: ids.reduce((m, id) => resetStyle(m, id, patches, p.lineMeanings), model) };
+    if (p.styleId) return { model: resetStyle(model, p.styleId, patches, p.lineMeanings) };
+    if (p.lineMeanings) fail('invalid', 'Významy čar má jen styl: lineMeanings jde použít jen se styleId');
+    return { model: applyItems(model, p, patches) };
   },
 });
 
