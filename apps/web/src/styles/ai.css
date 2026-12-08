@@ -164,3 +164,25 @@
 .ai button.primary:disabled {
   opacity: 0.5;
 }
+
+/* Pruh mostu k AI naživo (navrh-most-nazivo část 2): vidět vždy, když je AI připojená. */
+.live-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-bottom: 1px solid var(--accent);
+  font-size: 1.3rem;
+}
+
+.live-banner span {
+  flex: 1 1 30rem;
+}
+
+.live-banner.busy {
+  background: var(--danger-soft);
+  border-bottom-color: var(--danger);
+}

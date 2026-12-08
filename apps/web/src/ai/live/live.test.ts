@@ -1,0 +1,163 @@
+// Most naživo ve stránce (navrh-most-nazivo část 4, RC 1–3, 6; M1): nástroje nad živým editorem, dávka = jeden
+// krok Zpět, zámek ručních úprav, Přerušit, vyloučení s oknem AI, odpojení během dávky. Most zastupuje falešný
+// WebSocket – žádná síť.
+import { buildSample, findSample, parsePageMessage, sequentialIds, type Sample } from '@bim-light/core';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Session } from '../../session/session.ts';
+import { aiState } from '../ai-state.ts';
+import { askAi } from '../ai-actions.ts';
+import {
+  connectAi,
+  disconnectAi,
+  interruptAi,
+  liveLink,
+  setLiveSession,
+  setLiveSocketFactory,
+} from './live-link.ts';
+import { liveBatch, runLiveTool } from './live-runner.ts';
+
+const P = 'navrh-most-nazivo';
+const hall = () => new Session(buildSample(findSample('schodiste-ai-hala') as Sample, sequentialIds()));
+const preset = (s: Session) => ({
+  storeyId: s.storeyId,
+  shape: 'straight',
+  origin: { x: 600, y: 300 },
+  width: 1000,
+});
+
+/** Falešný WebSocket: na portu `port` odpoví most welcome, jinde se spojení nepovede. */
+class FakeSocket {
+  static bridges = new Set<number>();
+  static last: FakeSocket | null = null;
+  onopen: (() => void) | null = null;
+  onmessage: ((e: { data: string }) => void) | null = null;
+  onclose: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  readonly sent: string[] = [];
+  closed = false;
+  constructor(readonly url: string) {
+    const port = Number(url.split(':').at(-1));
+    queueMicrotask(() => (FakeSocket.bridges.has(port) ? this.onopen?.() : this.onerror?.()));
+    if (FakeSocket.bridges.has(port)) FakeSocket.last = this;
+  }
+  send(t: string) {
+    this.sent.push(t);
+    const m = parsePageMessage(t);
+    if (m?.type === 'hello') {
+      const port = Number(this.url.split(':').at(-1));
+      queueMicrotask(() => this.receive({ type: 'welcome', protocol: 1, client: 'claude-code', port }));
+    }
+  }
+  receive(msg: unknown) {
+    this.onmessage?.({ data: JSON.stringify(msg) });
+  }
+  close() {
+    if (this.closed) return;
+    this.closed = true;
+    queueMicrotask(() => this.onclose?.());
+  }
+}
+setLiveSocketFactory((url) => new FakeSocket(url) as unknown as WebSocket);
+
+afterEach(async () => {
+  disconnectAi();
+  await new Promise((r) => setTimeout(r, 0));
+  FakeSocket.bridges.clear();
+});
+
+describe(`${P} / M1 – nástroje mostu nad živým editorem`, () => {
+  it(`${P} / RC 1, 2: dávka = jeden krok „AI: …“, během ní zámek ručních úprav i Zpět; pohled ne`, () => {
+    const s = hall();
+    expect(runLiveTool(s, 'ai.batch', { action: 'begin', label: 'Schodiště do haly' }).ok).toBe(true);
+    expect(runLiveTool(s, 'stair.createPreset', preset(s)).ok).toBe(true);
+    expect(Object.keys(s.model.stairs)).toHaveLength(1);
+    // Ruční úprava i Zpět se odmítnou, model zůstane; přepnutí pohledu jde.
+    const r = s.run('storey.create', { name: '3.NP', elevation: 6000, height: 3000 });
+    expect(r.ok).toBe(false);
+    expect(s.undo()).toBe(false);
+    expect(Object.keys(s.model.stairs)).toHaveLength(1);
+    expect(s.toasts.at(-1)?.text).toMatch(/AI upravuje projekt/);
+    expect(runLiveTool(s, 'ai.batch', { action: 'commit' }).ok).toBe(true);
+    expect(s.editor.history).toEqual(['AI: Schodiště do haly']);
+    // Po dávce jde ruční práce i Zpět – vrátí celou dávku.
+    expect(s.undo()).toBe(true);
+    expect(Object.keys(s.model.stairs)).toHaveLength(0);
+  });
+
+  it(`${P} / RC 1: zápis mimo dávku = vlastní krok „AI: …“; app.state ukáže projekt, pohled a kroky`, () => {
+    const s = hall();
+    expect(runLiveTool(s, 'stair.createPreset', preset(s)).ok).toBe(true);
+    expect(s.editor.history.at(-1)).toMatch(/^AI: /);
+    const st = runLiveTool(s, 'app.state', {}).data as Record<string, unknown>;
+    expect(st).toMatchObject({ batch: null, aiWindow: 'idle', undo: s.editor.history, tool: 'select' });
+    expect(st['counts']).toMatchObject({ stairs: 1 });
+    expect(st['view']).toMatchObject({ mode: '2d', storey: { id: s.storeyId } });
+    // Nástroje mimo sadu a souborové stránka nepřijme.
+    expect(runLiveTool(s, 'wall.create', {}).error?.code).toBe('unknown-tool');
+    expect(runLiveTool(s, 'project.save', {}).error?.code).toBe('unknown-tool');
+  });
+
+  it(`${P} / RC 6: Přerušit vrátí dávku, AI se to dozví při dalším zápisu`, () => {
+    const s = hall();
+    setLiveSession(s);
+    runLiveTool(s, 'ai.batch', { action: 'begin', label: 'Pokus' });
+    runLiveTool(s, 'stair.createPreset', preset(s));
+    interruptAi();
+    expect(Object.keys(s.model.stairs)).toHaveLength(0);
+    expect(liveBatch(s)).toBeNull();
+    expect(s.run('storey.create', { name: '3.NP', elevation: 6000, height: 3000 }).ok).toBe(true);
+    expect(runLiveTool(s, 'ai.batch', { action: 'commit' }).error?.code).toBe('aborted');
+    expect(runLiveTool(s, 'project.summary', {}).ok).toBe(true);
+  });
+
+  it(`${P} / RC 3: okno AI a most nepracují současně`, async () => {
+    const s = hall();
+    aiState(s).status = 'preview';
+    expect(runLiveTool(s, 'stair.createPreset', preset(s)).error?.code).toBe('busy');
+    expect(runLiveTool(s, 'project.summary', {}).ok).toBe(true);
+    aiState(s).status = 'idle';
+    runLiveTool(s, 'ai.batch', { action: 'begin', label: 'Most' });
+    await askAi(s, 'udělej schodiště', { send: async () => ({}) as never });
+    expect(aiState(s).lines.at(-1)?.text).toMatch(/upravuje AI přes most/);
+    expect(aiState(s).status).toBe('idle');
+  });
+});
+
+describe(`${P} / M1 – spojení stránky s mostem`, () => {
+  it(`${P} / část 2: Připojit AI najde most, odpojení během dávky ji vrátí (RC 6)`, async () => {
+    const s = hall();
+    FakeSocket.bridges.add(17323);
+    await connectAi(s);
+    expect(liveLink).toMatchObject({ status: 'on', client: 'claude-code', port: 17323 });
+    const bridge = FakeSocket.last as FakeSocket;
+    expect(JSON.parse(bridge.sent[0] ?? '')).toMatchObject({ type: 'hello', protocol: 1, busy: false });
+    bridge.receive({ type: 'call', id: 1, tool: 'ai.batch', args: { action: 'begin', label: 'Most' } });
+    bridge.receive({ type: 'call', id: 2, tool: 'stair.createPreset', args: preset(s) });
+    // Most ví, že je projekt obsazený (app_list › busy).
+    expect(bridge.sent.map((t) => JSON.parse(t))).toContainEqual(
+      expect.objectContaining({ type: 'status', busy: true }),
+    );
+    expect(bridge.sent.map((t) => JSON.parse(t)).filter((m) => m.type === 'reply')).toMatchObject([
+      { id: 1, ok: true },
+      { id: 2, ok: true },
+    ]);
+    expect(Object.keys(s.model.stairs)).toHaveLength(1);
+    bridge.close();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(liveLink.status).toBe('off');
+    expect(Object.keys(s.model.stairs)).toHaveLength(0);
+    expect(s.editor.history).toEqual([]);
+    expect(s.toasts.at(-1)?.text).toMatch(/vrátila/);
+  });
+
+  it(`${P} / část 4: víc mostů = výběr; žádný most = hláška`, async () => {
+    const s = hall();
+    await connectAi(s);
+    expect(liveLink.status).toBe('off');
+    expect(s.toasts.at(-1)?.text).toMatch(/Most k AI nenalezen/);
+    FakeSocket.bridges.add(17321).add(17322);
+    await connectAi(s);
+    expect(liveLink.status).toBe('choose');
+    expect(liveLink.found.map((f) => f.port)).toEqual([17321, 17322]);
+  });
+});

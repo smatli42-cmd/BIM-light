@@ -9,6 +9,8 @@ import { ToolRunner, type ToPng } from './ai-exec.ts';
 import { runLoop, type LoopStop } from './ai-loop.ts';
 import { emptyUsage, modelById, addUsage } from './ai-models.ts';
 import { aiState, appContext, type AiState, type ChatLine } from './ai-state.ts';
+import { blockedByLock } from '../session/edit-lock.ts';
+import { liveBatch } from './live/live-runner.ts';
 
 export interface AskDeps {
   /** Náhrada volání API (testy); jinak SDK s klíčem uživatele. */
@@ -44,6 +46,7 @@ export async function askAi(s: Session, prompt: string, deps: AskDeps = {}) {
     s.changed();
     return;
   }
+  if (liveBusy(s, st)) return;
   const ai = ensureSession(s, st);
   if (!st.label) st.label = text.length > 48 ? `${text.slice(0, 47)}…` : text;
   say(st, 'user', text);
@@ -83,6 +86,14 @@ export async function askAi(s: Session, prompt: string, deps: AskDeps = {}) {
   finish(s, st);
 }
 
+/** Most naživo a okno AI nepracují současně (navrh-most-nazivo RC 3). */
+function liveBusy(s: Session, st: AiState): boolean {
+  if (!liveBatch(s)) return false;
+  say(st, 'error', 'Projekt právě upravuje AI přes most (Claude Code) – počkej na konec úpravy.');
+  s.changed();
+  return true;
+}
+
 function finish(s: Session, st: AiState) {
   addUsage(st.total, {
     input_tokens: st.usage.input,
@@ -104,7 +115,7 @@ export function stopAi(s: Session) {
 /** Potvrdit: zápisy AI se přehrají do projektu jako jeden krok Zpět. */
 export function confirmAi(s: Session) {
   const st = aiState(s);
-  if (st.status !== 'preview' || !st.ai) return;
+  if (st.status !== 'preview' || !st.ai || blockedByLock(s)) return;
   // Projekt se během návrhu změnil (ruční úprava): zapíše se nad současný stav, když to příkazy dovolí, a okno
   // to řekne – výsledek se může od náhledu lišit, Zpět vrátí celou dávku.
   const moved = s.editor.model !== st.base;

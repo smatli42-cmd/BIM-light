@@ -8,6 +8,7 @@
 // během lekce na kroky projektu nedosáhne.
 import type { HistoryMark } from '@bim-light/core';
 import { NEEDS_SELECTION } from '../interaction/tools/index.ts';
+import { blockedByLock } from './edit-lock.ts';
 import type { Session } from './session.ts';
 
 interface Scope {
@@ -80,6 +81,8 @@ export function historyChanged(s: Session) {
 }
 
 function step(s: Session, dir: 'undo' | 'redo'): boolean {
+  // AI upravuje projekt v dávce (most naživo, RC 2): Zpět vrátí celou dávku až po jejím konci (Přerušit).
+  if (blockedByLock(s)) return false;
   // Nástroj s rozdělanou operací může krok vyřídit sám (řetěz stěn smaže svou poslední stěnu příkazem).
   if (s.tool.history?.(dir)) {
     s.changed();

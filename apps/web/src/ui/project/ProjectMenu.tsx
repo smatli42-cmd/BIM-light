@@ -1,5 +1,5 @@
 // Nabídka Soubor v horní liště (sekce 17): Nový, Otevřít…, Uložit, Uložit jako…, Verze, Exportovat IFC,
-// výběr do souboru a ze souboru (kopie mezi projekty), Poslední projekty.
+// výběr do souboru a ze souboru (kopie mezi projekty), Připojit / Odpojit AI (most naživo), Poslední projekty.
 import type { ArchiveMeta } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { browserArchive } from '../../platform/project-platform.ts';
@@ -9,6 +9,7 @@ import { newProject, openFile, openRecent, removeProject, saveFile, versionTime 
 import { VersionsDialog } from './VersionsDialog.tsx';
 import { exportIfcFile } from '../ExportIfc.tsx';
 import { pasteFromFile, saveSelectionFile } from '../../interaction/clip-share.ts';
+import { connectAi, disconnectAi, liveLink } from '../../ai/live/live-link.ts';
 
 const RECENT = 8;
 
@@ -81,6 +82,9 @@ export function ProjectMenu({ s }: { s: Session }) {
           {item('export-ifc', 'Exportovat IFC', () => exportIfcFile(s))}
           {item('clip-save', 'Uložit výběr do souboru…', () => void saveSelectionFile(s))}
           {item('clip-open', 'Vložit ze souboru…', () => void pasteFromFile(s))}
+          {liveLink.status === 'off'
+            ? item('live-connect', 'Připojit AI', () => void connectAi(s))
+            : item('live-disconnect-menu', 'Odpojit AI', disconnectAi)}
           <div class="content-group">Poslední projekty</div>
           <Recent s={s} close={close} />
         </div>

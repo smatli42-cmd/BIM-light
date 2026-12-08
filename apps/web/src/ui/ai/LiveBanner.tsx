@@ -1,0 +1,65 @@
+// Pruh mostu k AI naživo (navrh-most-nazivo část 2, bezpečnost): když je AI připojená, je to vidět vždy –
+// „AI připojena (Claude Code) · Odpojit“, během dávky „AI upravuje projekt · Přerušit“ (vrátí celou úpravu),
+// při hledání a při více mostech nabídka. Spojení otevírá jen uživatel (Soubor › Připojit AI).
+import { chooseBridge, clientName, disconnectAi, interruptAi, liveLink } from '../../ai/live/live-link.ts';
+import { liveBatch } from '../../ai/live/live-runner.ts';
+import type { Session } from '../../session/session.ts';
+import { useSession } from '../use-session.ts';
+
+/** Víc mostů najednou (víc oken Claude Code): uživatel vybere, ke kterému se stránka připojí. */
+function Choose() {
+  return (
+    <>
+      <span>Běží víc mostů k AI (víc oken Claude Code) – vyber, ke kterému se připojit:</span>
+      {liveLink.found.map((f) => (
+        <button
+          key={f.port}
+          data-testid="live-choose"
+          data-port={f.port}
+          onClick={() => chooseBridge(f.port)}
+        >
+          {clientName(f.client)} · port {f.port}
+        </button>
+      ))}
+    </>
+  );
+}
+
+export function LiveBanner({ s }: { s: Session }) {
+  useSession(s);
+  const l = liveLink;
+  if (l.status === 'off') return null;
+  const batch = liveBatch(s);
+  return (
+    <div class={`live-banner${batch ? ' busy' : ''}`} role="status" data-testid="live-banner">
+      {l.status === 'searching' && <span>Hledám most k AI na tomto počítači…</span>}
+      {l.status === 'choose' && <Choose />}
+      {l.status === 'on' && (
+        <span data-testid="live-banner-text">
+          {batch ? (
+            <>
+              <strong>AI upravuje projekt</strong> („{batch}“) – ruční úpravy počkají, pohled jde dál.
+            </>
+          ) : (
+            <>
+              <strong>AI připojena ({clientName(l.client)})</strong> – pracuje v tomto projektu, změny uvidíš
+              hned.
+            </>
+          )}
+        </span>
+      )}
+      {batch && (
+        <button
+          data-testid="live-interrupt"
+          title="Vrátit vše, co AI v této úpravě udělala"
+          onClick={interruptAi}
+        >
+          Přerušit
+        </button>
+      )}
+      <button data-testid="live-disconnect" onClick={disconnectAi}>
+        {l.status === 'on' ? 'Odpojit' : 'Zrušit'}
+      </button>
+    </div>
+  );
+}

@@ -13,6 +13,7 @@ import { applyPanelSizes, applyWindowSplit } from '../ui/panel-sizes.ts';
 import { sampleFromUrl, SAMPLE_PARAM } from '../ui/samples/open.ts';
 import { applyTheme } from '../ui/theme.ts';
 import { installTestHook } from './test-hook.ts';
+import { setLiveSession } from '../ai/live/live-link.ts';
 
 export interface Boot {
   readonly id: number;
@@ -35,6 +36,7 @@ function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped
   watchGroups(s);
   initProject(s, init);
   watchAutosave(s, browserArchive);
+  setLiveSession(s);
   return { id: ++seq, session: s, controller: new Controller(s), fit, skipped };
 }
 

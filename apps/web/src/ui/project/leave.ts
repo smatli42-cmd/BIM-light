@@ -4,8 +4,11 @@ import { browserArchive } from '../../platform/project-platform.ts';
 import { flushAutosave, isDirty, projectState, projectTitle } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { endLesson } from '../../lessons/runner.ts';
+import { blockedByLock } from '../../session/edit-lock.ts';
 
 export async function leaveProject(s: Session): Promise<boolean> {
+  // AI upravuje projekt přes most (RC 2): jiný projekt až po konci dávky nebo Přerušit.
+  if (blockedByLock(s)) return false;
   // Běží-li cvičná lekce, nejdřív se vrátí projekt uživatele, aby se uložil on (revize 05-1).
   endLesson(s);
   await flushAutosave(s, browserArchive);
