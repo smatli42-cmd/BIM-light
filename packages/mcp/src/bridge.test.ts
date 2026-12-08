@@ -47,8 +47,9 @@ describe(`${P}: seznam nástrojů`, () => {
 
   it(`${P}: jména pro klienty MCP (písmena, číslice, _), schéma je objekt, popis s příklady`, () => {
     expect(tools.length).toBeGreaterThanOrEqual(15);
-    // 26: stair_createPreset pro točité a vřetenové (K4b, Rozhodl Code 138).
-    expect(tools.length).toBeLessThanOrEqual(26);
+    // 26: stair_createPreset pro točité a vřetenové (K4b, Rozhodl Code 138); 28: výběr do souboru
+    // a ze souboru (kopie mezi projekty).
+    expect(tools.length).toBeLessThanOrEqual(28);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
       expect(t.inputSchema['type']).toBe('object');

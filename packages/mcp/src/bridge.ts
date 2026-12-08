@@ -7,14 +7,17 @@ import {
   aiTools,
   describeTool,
   objectSchema,
+  STAIR_TOOLSET,
   toToolName,
   withToolNames,
+  type ClipPackage,
   type Model,
   type ToolDescription,
 } from '@bim-light/core';
 import { FileError, openProject, saveTarget, writeProject } from './files.ts';
 import { svgToPng } from './png.ts';
 import { PROJECT_TOOLS } from './project-tools.ts';
+import { checkClipPath, CLIP_CORE_TOOLS, CLIP_TOOLS, readClipFile, writeClipFile } from './clip-tools.ts';
 
 export interface McpTool {
   name: string;
@@ -50,7 +53,7 @@ export class Bridge {
   private readonly known: Set<string>;
 
   constructor() {
-    const tools = [...PROJECT_TOOLS, ...aiTools()];
+    const tools = [...PROJECT_TOOLS, ...CLIP_TOOLS, ...aiTools()];
     for (const t of tools) this.byMcp.set(toToolName(t.name), t);
     this.known = new Set(tools.map((t) => t.name));
   }
@@ -82,10 +85,42 @@ export class Bridge {
       throw e;
     }
     if (!this.session) return error('no-project', 'Nejdřív otevři projekt: project_open {path}');
+    try {
+      if (t.name === 'clipboard.saveFile') return this.clipSave(this.session, args);
+      if (t.name === 'clipboard.pasteFile') return this.clipPaste(this.session, args);
+    } catch (e) {
+      if (e instanceof FileError) return error('file', e.message);
+      throw e;
+    }
     const r = this.session.call(t.name, args);
     if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
     if (t.name === 'drawing.render') return this.image(r.data);
     return { content: [text(withToolNames(r.data, this.known))] };
+  }
+
+  /** Výběr do souboru .bimmod (kopie mezi projekty). */
+  private clipSave(session: AiSession, args: Record<string, unknown>): McpResult {
+    const path = checkClipPath(String(args['path'] ?? ''));
+    const r = session.call('clipboard.pack', { ids: args['ids'] ?? [] });
+    if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
+    const pkg = r.data as ClipPackage;
+    writeClipFile(path, pkg, args['overwrite'] === true);
+    const kinds = Object.fromEntries(Object.entries(pkg.selection).map(([k, v]) => [k, v?.length ?? 0]));
+    const hint = 'Otevři cílový projekt (project_open) a vlož clipboard_pasteFile {path, storeyId, point}.';
+    return { content: [text({ saved: path, from: pkg.source.projectName, selection: kinds, hint })] };
+  }
+
+  /** Soubor .bimmod do otevřeného projektu (jeden zápis = jeden krok Zpět, v dávce její součást). */
+  private clipPaste(session: AiSession, args: Record<string, unknown>): McpResult {
+    const { path, ...rest } = args;
+    const pkg = readClipFile(String(path ?? ''));
+    const info = session.call('clipboard.inspect', { package: pkg });
+    if (!info.ok) return error(info.error?.code ?? 'error', info.error?.message ?? 'Chyba');
+    const r = session.call('clipboard.paste', { ...rest, package: pkg });
+    if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
+    const { definitions, source } = info.data as { definitions: unknown; source: unknown };
+    const data = { ...(r.data as object), source, definitions };
+    return { content: [text(withToolNames(data, this.known))] };
   }
 
   private image(data: unknown): McpResult {
@@ -113,7 +148,7 @@ export class Bridge {
         `${this.path} má neuložené změny – project_save, nebo project_open s discard: true`,
       );
     const o = openProject(path, { create: args['create'] === true, ...(sample ? { sample } : {}) });
-    this.session = new AiSession(o.model);
+    this.session = new AiSession(o.model, { toolset: [...STAIR_TOOLSET, ...CLIP_CORE_TOOLS] });
     this.saved = o.model;
     this.path = o.path;
     const summary = this.session.call('project.summary').data;
