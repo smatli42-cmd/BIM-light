@@ -73,6 +73,6 @@ test('STAV-materialy: panel Materiály – + Nový založí a rozbalí materiál
   await open(page);
   await page.getByTestId('tab-materials').click();
   await page.getByTestId('material-new').click();
-  await expect(page.locator('[data-testid=materials] h2')).toContainText('Materiály · 30');
+  await expect(page.locator('[data-testid=materials] h2')).toContainText('Materiály · 31');
   await expect(page.getByTestId('material-detail').getByTestId('field-name')).toHaveValue('Nový materiál');
 });
