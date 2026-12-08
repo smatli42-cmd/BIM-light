@@ -1,8 +1,15 @@
 // Sloupce okna Nastavení zobrazení (návrh nastavení zobrazení 4, etapy NZ1–NZ2): styly vedle sebe, aktivní
 // pohled, nebo tovární hodnoty podrobností. Hlavička sloupce stylu ukazuje, z čeho se styl skládá (předloha
-// podrobnosti, měřítko, kombinace vrstev); nabídku stylu (přejmenovat, duplikovat, smazat…) doplní etapa SP1
-// do `columnActions` (actions.ts) – struktura hlavičky se nemění.
-import { DETAIL_NAMES, styleOfView, type GraphicView, type ItemDetail, type Model } from '@bim-light/core';
+// podrobnosti, měřítko, kombinace vrstev, výchozí fáze); styly v pořadí přepínače sad. Nabídku stylu
+// (vlastnosti a správa) otevře název sloupce (SP1, StyleOptions.tsx a StyleManage.tsx).
+import {
+  DETAIL_NAMES,
+  orderedStyles,
+  styleOfView,
+  type GraphicView,
+  type ItemDetail,
+  type Model,
+} from '@bim-light/core';
 
 export type ColumnMode = 'styles' | 'view' | 'details';
 
@@ -41,7 +48,7 @@ function otherLocal(view: TableView): boolean {
 
 export function styleColumns(model: Model): Column[] {
   const d = model.display;
-  return Object.values(d.styles).map((s) => ({
+  return orderedStyles(d).map((s) => ({
     id: s.id,
     name: s.name,
     hint: 'Styl: úprava platí ve všech pohledech a řezech s tímto stylem',
@@ -49,6 +56,8 @@ export function styleColumns(model: Model): Column[] {
       `předloha: ${DETAIL_NAMES[s.detail]}`,
       `1:${s.defaultScale}`,
       `vrstvy: ${d.layerCombinations[s.layerCombinationId]?.name ?? '–'}`,
+      ...(s.phaseFilterId ? [`fáze: ${d.overrideCombinations[s.phaseFilterId]?.name ?? '–'}`] : []),
+      ...(s.hidden ? ['skrytý v přepínači'] : []),
     ],
     target: { kind: 'style', styleId: s.id },
     editable: true,

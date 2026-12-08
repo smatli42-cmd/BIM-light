@@ -1,7 +1,14 @@
 // Ovládání pohledu (katalog pohledů: jednoduché ovládání, úroveň 1): nový pohled, přepínač stylu
 // jedním klikem, „styl (upraveno)“ + Vrátit, měřítko, šrafy, rovina řezu a aktivní skupina anotací.
 // Vše přes příkazy. Rozmístění v okně: koncepce rozhraní, část 2 (A, E, G).
-import { activeAnnotationLayer, DEFAULT_SCALES, isViewModified, styleOfView } from '@bim-light/core';
+import {
+  activeAnnotationLayer,
+  DEFAULT_SCALES,
+  isViewModified,
+  orderedStyles,
+  styleOfView,
+  switcherStyles,
+} from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { currentSet, switchSet } from '../session/sets.ts';
@@ -10,7 +17,7 @@ import { windowSection } from '../session/section-windows.ts';
 
 export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
   const storeys = Object.values(s.model.storeys);
-  const styles = Object.values(s.model.display.styles);
+  const styles = orderedStyles(s.model.display);
   const [storeyId, setStorey] = useState(s.storeyId);
   const [styleId, setStyle] = useState(s.view.styleId);
   const [scale, setScale] = useState(s.model.display.styles[s.view.styleId]?.defaultScale ?? 100);
@@ -72,7 +79,8 @@ export function ScaleSelect(props: { value: number; onPick: (v: number) => void;
 
 /**
  * Přepínač sad (koncepce rozhraní, část 4): překreslí pracovní okno stylem sady a filtruje Obsah. Stav
- * ukazuje styl aktivního okna (u uloženého pohledu jeho vlastní).
+ * ukazuje styl aktivního okna (u uloženého pohledu jeho vlastní). Styly v pořadí stylu, bez stylů skrytých
+ * z přepínače – kromě právě zvoleného (návrh šablon a pohledů 2.1, SP1).
  */
 export function StyleSwitch({ s }: { s: Session }) {
   const v = s.view;
@@ -83,16 +91,18 @@ export function StyleSwitch({ s }: { s: Session }) {
   return (
     <span class="style-switch">
       <span class="seg">
-        {Object.values(s.model.display.styles).map((st) => (
-          <button
-            key={st.id}
-            data-testid={`style-${st.name}`}
-            class={st.id === set ? 'active' : ''}
-            onClick={() => switchSet(s, st.id)}
-          >
-            {st.name}
-          </button>
-        ))}
+        {switcherStyles(s.model.display)
+          .concat(s.model.display.styles[set]?.hidden ? [s.model.display.styles[set]] : [])
+          .map((st) => (
+            <button
+              key={st.id}
+              data-testid={`style-${st.name}`}
+              class={st.id === set ? 'active' : ''}
+              onClick={() => switchSet(s, st.id)}
+            >
+              {st.name}
+            </button>
+          ))}
       </span>
       <span class="muted" data-testid="style-state">
         {sec ? `řez: ${sec.name} · ` : v.saved ? `pohled: ${v.name} · ` : ''}styl: {style.name}

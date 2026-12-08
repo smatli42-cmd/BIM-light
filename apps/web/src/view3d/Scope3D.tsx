@@ -2,10 +2,10 @@
 // který 3D pohled, filtr rekonstrukce (fáze) a viditelná podlaží – dřív tři tlačítka v liště, teď jedno
 // „Pohled ›“ se třemi sekcemi (jako nabídka pohledu v Arditu). Co je zvolené, ukazuje popisek tlačítka
 // a štítek v rohu 3D okna (scopeLabel). Vše jsou příkazy view3d.* (AI, Undo).
-import type { Id } from '@bim-light/core';
+import { phaseFilterOf, type Id } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { BarMenu, type MenuItem, type MenuSection } from '../ui/bottom/BarMenu.tsx';
-import { phaseFilters } from '../ui/bottom/phase.tsx';
+import { phaseChoice, phaseFilters } from '../ui/bottom/phase.tsx';
 import { storeySections, storeysLabel } from './Controls3D.tsx';
 import { active3d, pick3d } from './state.ts';
 
@@ -33,20 +33,22 @@ function viewSections(s: Session): MenuSection[] {
 function phaseSection(s: Session): MenuSection {
   const v = active3d(s);
   const set = (filterId: Id | null) => s.run('view3d.setPhaseFilter', { viewId: v.id, filterId });
+  const { current, pick } = phaseChoice(s.model, v, set);
   const items: MenuItem[] = [
     ...phaseFilters(s.model).map((f) => ({
       label: f.label,
-      checked: f.id === v.phaseFilterId,
+      checked: f.id === current,
       testid: `view3d-phase-${f.label}`,
-      onPick: () => set(f.id),
+      onPick: () => pick(f.id),
     })),
-    { label: 'Vše', checked: v.phaseFilterId === null, testid: 'view3d-phase-Vše', onPick: () => set(null) },
+    { label: 'Vše', checked: current === null, testid: 'view3d-phase-Vše', onPick: () => pick(null) },
   ];
   return { title: 'Fáze (filtr rekonstrukce)', items };
 }
 
 export const phaseLabel = (s: Session): string =>
-  phaseFilters(s.model).find((f) => f.id === active3d(s).phaseFilterId)?.label ?? 'Všechny fáze';
+  phaseFilters(s.model).find((f) => f.id === phaseFilterOf(s.model.display, active3d(s)))?.label ??
+  'Všechny fáze';
 
 /** Souhrn rozsahu: „3D · Bourací práce · 1.NP“. */
 export const scopeLabel = (s: Session): string =>

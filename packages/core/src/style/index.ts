@@ -10,3 +10,4 @@ export * from './items/index.ts';
 export * from './dimension-settings.ts';
 export * from './drawing-font.ts';
 export * from './sets.ts';
+export { NEW_STYLE_PRESETS, type NewStylePreset } from './presets/from-preset.ts';

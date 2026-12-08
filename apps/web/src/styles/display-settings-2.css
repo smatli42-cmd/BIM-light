@@ -113,3 +113,59 @@
   text-decoration: underline;
   font-size: 0.9em;
 }
+/* Nabídka stylu jako sady (návrh šablon a pohledů 2.3, SP1). */
+.panel .ds-style-name {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+}
+.ds-style-menu {
+  position: fixed;
+  z-index: 30;
+  width: 430px;
+  max-height: 80vh;
+  overflow: auto;
+  text-align: left;
+  white-space: normal;
+  gap: 0.3rem;
+  font-weight: 400;
+}
+.ds-style-options,
+.ds-style-actions,
+.ds-style-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.ds-style-actions,
+.ds-style-form {
+  flex-flow: row wrap;
+  align-items: center;
+  border-top: 1px solid var(--border, #ccc);
+  padding-top: 0.3rem;
+}
+.panel .ds-style-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+}
+.ds-style-field > span:first-child {
+  flex: 0 0 13rem;
+}
+.ds-style-field select {
+  flex: 1;
+  min-width: 0;
+}
+.panel .ds-style-field label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+.ds-style-field input[type='number'] {
+  width: 4.5em;
+}

@@ -2,7 +2,7 @@
 // měřítko, řezná rovina, filtr rekonstrukce; varianta je připravená („podle okna“, přijde s etapou
 // variant). Vše přes příkazy jádra.
 import { workingViewOf, type Id, type View } from '@bim-light/core';
-import { phaseFilters } from '../bottom/phase.tsx';
+import { phaseChoice, phaseFilters } from '../bottom/phase.tsx';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { ScaleSelect } from '../ViewControls.tsx';
@@ -19,15 +19,16 @@ function Row({ label, children }: { label: string; children: preact.ComponentChi
 
 /** Filtr rekonstrukce pohledu (jako v Arditu) a varianta (zatím jen „podle okna“, přijde s etapou variant). */
 function PhaseAndVariant({ s, view }: { s: Session; view: View }) {
+  const phase = phaseChoice(s.model, view, (filterId) =>
+    s.run('view.setPhaseFilter', { viewId: view.id, filterId }),
+  );
   return (
     <>
       <Row label="Filtr rekonstrukce">
         <select
           data-testid="vs-phase"
-          value={view.phaseFilterId ?? ''}
-          onChange={(e) =>
-            s.run('view.setPhaseFilter', { viewId: view.id, filterId: e.currentTarget.value || null })
-          }
+          value={phase.current ?? ''}
+          onChange={(e) => phase.pick(e.currentTarget.value || null)}
         >
           {phaseFilters(s.model).map((f) => (
             <option key={f.id} value={f.id}>

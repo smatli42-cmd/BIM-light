@@ -64,8 +64,8 @@ export interface ColumnAction {
 
 /**
  * Nabídka hlavičky sloupce. Styl: uložit jako nový styl (kopie), obnovit vše. Pohled: uložit jako nový styl
- * (i s místní úpravou), vrátit položky k stylu. Etapa SP1 sem přidá přejmenovat, duplikovat, smazat
- * a kombinace vrstev (návrh šablon a pohledů 2.3).
+ * (i s místní úpravou), vrátit položky k stylu. Vlastnosti a správu stylu (SP1) má nabídka pod názvem stylu
+ * (StyleOptions.tsx, StyleManage.tsx).
  */
 export function columnActions(col: Column): ColumnAction[] {
   const t = col.target;

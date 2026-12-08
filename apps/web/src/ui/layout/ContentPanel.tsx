@@ -13,6 +13,7 @@ import { HatchLibrary } from '../HatchLibrary.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { LayersPanel } from '../LayersPanel.tsx';
+import { layerEdit } from '../layers-edit.ts';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { MaterialsPanel } from '../MaterialsPanel.tsx';
 import { useSession } from '../use-session.ts';
@@ -38,6 +39,11 @@ export function ContentPanel({ s }: { s: Session }) {
   useEffect(() => {
     if (help > 0) setOpen('help');
   }, [help]);
+  // ✎ u kombinace vrstev stylu (okno Nastavení zobrazení) otevře panel Vrstvy v režimu úpravy kombinace.
+  const layersRequest = layerEdit(s)?.request ?? 0;
+  useEffect(() => {
+    if (layersRequest > 0) setOpen('layers');
+  }, [layersRequest]);
   const title = SECTIONS.find((x) => x[0] === open)?.[2] ?? '';
   return (
     <>
