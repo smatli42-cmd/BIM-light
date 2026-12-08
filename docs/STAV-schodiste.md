@@ -341,6 +341,7 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 
 ## Otevřené
 
+- **Materiály dílů v řezu a priority spojování** (požadavek 2026-12-08): návrh `docs/navrh-schodiste-materialy-rez.md`, etapy MS1–MS3 – čeká na odpověď uživatele (podlaha u nástupu podle priorit, nebo schodiště vždy vyhraje). Dnes se schodiště se stropem spojí jen při dotyku; překryv s vrstvami podlahy (zakončení na nosnou) se kreslí dvakrát.
 - **Po K5:** kóta poloměru ramene po oblouku (dnes jen nástupní a výstupní hrana); odkazy kót na zóny při vložení
   zóny uprostřed (fronta K5a-1); úchyt natočení popisu a zlomu přímo ve výkresu (dnes číslem v info boxu);
   úprava značky jen jedna na schodiště (ne podle pohledu / měřítka); výpis zábradlí (40-3); popis detailů
