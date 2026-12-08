@@ -3,6 +3,8 @@
 // celá úprava podle jedné věty = dávka = jeden krok Zpět „AI: název“. Stránka přijme jen nástroje sady.
 import { describe, expect, it } from 'vitest';
 import { LIVE_PAGE_TOOLS, LIVE_TOOLS } from '../ai-session/live-tools.ts';
+import { LIVE_VIEW_TOOLS } from '../ai-session/live-view-tools.ts';
+import { validate } from '../commands/schema.ts';
 import { AiSession } from '../ai-session/session.ts';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
@@ -45,5 +47,21 @@ describe(`AI scénář: ${P} – schodiště v otevřeném projektu, jeden krok 
     expect(Object.keys(app.model.railings)).toHaveLength(1);
     app.undo();
     expect(app.model).toBe(base);
+  });
+});
+
+describe(`AI scénář: navrh-most-nazivo / M2 – ověření snímkem`, () => {
+  it('navrh-most-nazivo / M2, RC 7: po zápisu snímek (app.capture) a stav; pohled a výběr model nemění', () => {
+    // Smyčka AI: zápis → app.view (3D, přiblížit) → app.selection → app.capture → app.state (chyby).
+    const names = LIVE_VIEW_TOOLS.map((t) => t.name);
+    expect(names).toEqual(['app.capture', 'app.view', 'app.selection']);
+    for (const t of LIVE_VIEW_TOOLS) {
+      expect(LIVE_PAGE_TOOLS.has(t.name), t.name).toBe(true);
+      expect(t.readOnly, t.name).toBe(true);
+      for (const ex of t.examples ?? []) expect(validate(t.inputSchema, ex), t.name).toEqual([]);
+    }
+    const view = LIVE_VIEW_TOOLS.find((t) => t.name === 'app.view');
+    expect(validate(view!.inputSchema, { zoomTo: 'nic' })).not.toEqual([]);
+    expect(validate(view!.inputSchema, { mode: '4d' })).not.toEqual([]);
   });
 });

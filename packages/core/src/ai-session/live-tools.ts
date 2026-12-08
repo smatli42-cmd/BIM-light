@@ -1,7 +1,8 @@
-// Nástroje mostu naživo (navrh-most-nazivo část 3, etapa M1): popisy ve stejném tvaru jako nástroje registru
+// Nástroje mostu naživo (navrh-most-nazivo část 3, etapy M1 a M2 – snímek, pohled, výběr v live-view-tools.ts): popisy ve stejném tvaru jako nástroje registru
 // (ToolDescription), aby šly do seznamu pro AI stejnou cestou (základ 15). Model nemění – vybírají stránku
 // a čtou stav programu. Stránka přijme jen nástroje z LIVE_PAGE_TOOLS (žádný kód, žádné soubory).
 import type { ToolDescription } from '../commands/registry.ts';
+import { LIVE_VIEW_TOOLS, type LiveAppError } from './live-view-tools.ts';
 import { SESSION_TOOLS, STAIR_TOOLSET } from './toolset.ts';
 
 const EMPTY = { type: 'object', properties: {}, additionalProperties: false } as const;
@@ -36,11 +37,13 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
     description:
       'Stav programu v připojené stránce: projekt (název, soubor, neuložené změny), aktivní pohled (podlaží, ' +
       'styl, měřítko, 2D / 3D), okna, výběr podle druhů, nástroj, posledních 10 kroků Zpět, otevřená dávka AI ' +
-      'a počty prvků. Po zápisu ověř, že změna je v programu.',
+      'a počty prvků; errors = chyby programu od připojení (nejnovější poslední). Po zápisu ověř, že změna je ' +
+      'v programu a že nepřibyla chyba.',
     inputSchema: EMPTY,
     readOnly: true,
     examples: [{}],
   },
+  ...LIVE_VIEW_TOOLS,
 ];
 
 /** Nástroje, které stránka přijme od mostu: sada schodiště, dávka a krok zpět, stav programu. */
@@ -48,6 +51,7 @@ export const LIVE_PAGE_TOOLS: ReadonlySet<string> = new Set([
   ...STAIR_TOOLSET,
   ...SESSION_TOOLS.map((t) => t.name),
   'app.state',
+  ...LIVE_VIEW_TOOLS.map((t) => t.name),
 ]);
 
 /** Odpověď `app.state` (stránka ji skládá ze stavu rozhraní, most ji jen předá). */
@@ -64,7 +68,10 @@ export interface LiveAppState {
     readonly storey: { readonly id: string; readonly name: string } | null;
     readonly style: string | null;
     readonly scale: number;
+    /** Kde se pracuje: 2D půdorys, nebo 3D okno. */
     readonly mode: '2d' | '3d';
+    /** Otevřené 3D okno (jeho 3D pohled), nebo null. */
+    readonly view3d: { readonly id: string; readonly name: string } | null;
   } | null;
   readonly windows: readonly { readonly viewId: string; readonly name: string; readonly active: boolean }[];
   readonly selection: Readonly<Record<string, readonly string[]>>;
@@ -75,4 +82,7 @@ export interface LiveAppState {
   /** Okno AI v aplikaci (K6): idle / running / preview. */
   readonly aiWindow: string;
   readonly counts: Readonly<Record<string, number>>;
+  /** Chyby programu od připojení (nejvýš LIVE_ERRORS_SHOWN, nejnovější poslední) a kolik jich bylo celkem. */
+  readonly errors: readonly LiveAppError[];
+  readonly errorCount: number;
 }

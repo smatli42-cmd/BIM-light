@@ -64,11 +64,21 @@ describe(`${P} / část 4 – protokol a bezpečnost`, () => {
   });
 
   it(`${P} / část 3: nástroje app.* mají popis a příklady; stránka přijme jen sadu`, () => {
-    expect(LIVE_TOOLS.map((t) => t.name)).toEqual(['app.list', 'app.use', 'app.state']);
+    expect(LIVE_TOOLS.map((t) => t.name)).toEqual([
+      'app.list',
+      'app.use',
+      'app.state',
+      'app.capture',
+      'app.view',
+      'app.selection',
+    ]);
     for (const t of LIVE_TOOLS) expect(t.examples?.length).toBeGreaterThan(0);
     expect(LIVE_PAGE_TOOLS.has('stair.create')).toBe(true);
     expect(LIVE_PAGE_TOOLS.has('ai.batch')).toBe(true);
     expect(LIVE_PAGE_TOOLS.has('app.state')).toBe(true);
+    // M2: snímek, pohled a výběr obsluhuje stránka; model nemění (readOnly).
+    for (const n of ['app.capture', 'app.view', 'app.selection']) expect(LIVE_PAGE_TOOLS.has(n)).toBe(true);
+    expect(LIVE_TOOLS.every((t) => t.readOnly)).toBe(true);
     // Nástroje souborů a nástroje mimo sadu stránka nepřijme.
     for (const n of ['project.open', 'project.save', 'clipboard.saveFile', 'wall.create', 'app.use'])
       expect(LIVE_PAGE_TOOLS.has(n)).toBe(false);

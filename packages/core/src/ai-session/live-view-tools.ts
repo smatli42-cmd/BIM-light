@@ -1,0 +1,101 @@
+// Nástroje mostu naživo pro ověření snímkem (navrh-most-nazivo část 3, etapa M2): snímek plátna, přepnutí pohledu
+// a výběr. Model nemění (mění jen pohled a výběr – jako myš v rozhraní); popisy ve tvaru ToolDescription, aby
+// šly do seznamu pro AI stejnou cestou jako nástroje registru (základ 15). Obsluhu má stránka (apps/web/src/ai/live).
+import type { ToolDescription } from '../commands/registry.ts';
+import type { JsonSchema } from '../commands/schema.ts';
+
+/** Delší strana snímku nejvýš (px) – víc obrázek AI nezlepší a stojí tokeny (jako kresba v okně AI, RC 19). */
+export const CAPTURE_MAX_PX = 1600;
+
+const IDS: JsonSchema = {
+  type: 'array',
+  items: { type: 'string' },
+  description: 'id prvků (stair_get, project_summary)',
+};
+
+export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
+  {
+    name: 'app.capture',
+    description:
+      'Snímek plátna programu, jak ho vidí uživatel (PNG): kresba pohledu, výběr, úchopy, kóty, 3D. Po každém ' +
+      'zápisu si výsledek prohlédni a porovnej se zadáním; čísla ber dál z stair_get / stair_check. target: ' +
+      'active (kde se pracuje), plan (půdorys aktivního okna), 3d (3D okno – musí být otevřené, app_view mode 3d), ' +
+      'nebo id pohledu. Vrací obrázek a popis (pohled, podlaží, měřítko, velikost).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        target: { type: 'string', description: "'active' | 'plan' | '3d' | id pohledu; výchozí active" },
+        maxSize: {
+          type: 'integer',
+          minimum: 200,
+          maximum: CAPTURE_MAX_PX,
+          description: `delší strana obrázku v px (nejvýš ${CAPTURE_MAX_PX})`,
+        },
+      },
+      additionalProperties: false,
+    },
+    readOnly: true,
+    examples: [{}, { target: '3d' }, { target: 'plan', maxSize: 1000 }],
+  },
+  {
+    name: 'app.view',
+    description:
+      'Přepne, co program ukazuje, aby sis mohl výsledek prohlédnout (app_capture): pohled (viewId), podlaží ' +
+      '(storey = id nebo název), 2D / 3D (mode) a přiblížení (zoomTo = id prvků, nebo all). Mění jen pohled, ' +
+      'model ani Zpět ne. Vrací nový stav pohledu.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        viewId: { type: 'string', description: 'id půdorysného nebo 3D pohledu (app_state › windows)' },
+        storey: { type: 'string', description: 'id nebo název podlaží – otevře jeho půdorys' },
+        mode: { type: 'string', enum: ['2d', '3d'] },
+        zoomTo: {
+          oneOf: [IDS, { type: 'string', enum: ['all'] }],
+          description: 'přiblížit na prvky (id), nebo all = celý obsah',
+        },
+      },
+      additionalProperties: false,
+    },
+    readOnly: true,
+    examples: [{ mode: '3d', zoomTo: 'all' }, { storey: '1NP', zoomTo: ['stair-1'] }, { mode: '2d' }],
+  },
+  {
+    name: 'app.selection',
+    description:
+      'Vybere prvky v programu (jako klik myší): uživatel vidí, o čem mluvíš, a snímek ukáže úchopy. Prázdné ids ' +
+      '= zrušit výběr. Prvky jiného podlaží se nevyberou (přepni podlaží app_view). Model ani Zpět nemění.',
+    inputSchema: {
+      type: 'object',
+      properties: { ids: IDS },
+      required: ['ids'],
+      additionalProperties: false,
+    },
+    readOnly: true,
+    examples: [{ ids: ['stair-1'] }, { ids: [] }],
+  },
+];
+
+/** Odpověď stránky na `app.capture` (most z ní udělá obrázek MCP a popis). */
+export interface LiveCapture {
+  /** PNG v base64 (bez předpony data:). */
+  readonly png: string;
+  readonly width: number;
+  readonly height: number;
+  /** Co snímek ukazuje: 2D půdorys, nebo 3D okno. */
+  readonly kind: '2d' | '3d';
+  readonly view: { readonly id: string; readonly name: string };
+  readonly storey: string | null;
+  /** Měřítko půdorysu (1:n); ve 3D null. */
+  readonly scale: number | null;
+  readonly selection: number;
+}
+
+/** Chyba programu od připojení (hranice chyb, console.error, nezachycená výjimka) – do `app.state`. */
+export interface LiveAppError {
+  readonly at: string;
+  readonly source: 'boundary' | 'console' | 'exception';
+  readonly message: string;
+}
+
+/** Kolik posledních chyb programu `app.state` ukáže. */
+export const LIVE_ERRORS_SHOWN = 20;

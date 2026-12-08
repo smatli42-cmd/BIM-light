@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createCoreRegistry } from '../packages/core/src/index.ts';
+import { createCoreRegistry, LIVE_PAGE_TOOLS } from '../packages/core/src/index.ts';
 
 const ROOT = 'apps/web/src';
 
@@ -43,5 +43,20 @@ describe('základy 6, 15: obrazovka používá jen příkazy, které vidí i AI'
       const src = readFileSync(file, 'utf8');
       expect(src, file).not.toMatch(/\.model\s*=[^=]/);
     }
+  });
+});
+
+describe('navrh-most-nazivo / část 3: nástroje rozhraní mostu (app_*) obsluhuje stránka', () => {
+  // app_view, app_selection, app_capture, app_state mění jen to, co program ukazuje; obsluha je v jedné
+  // tabulce live-runner.ts (UI_TOOLS) – nástroj z jádra bez obsluhy by AI dostala, ale stránka by ho odmítla.
+  const runner = readFileSync(join(ROOT, 'ai/live/live-runner.ts'), 'utf8');
+  const app = [...LIVE_PAGE_TOOLS].filter((n) => n.startsWith('app.'));
+
+  it('hlídač něco kontroluje', () => {
+    expect(app.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it.each(app)('%s má obsluhu ve stránce', (name) => {
+    expect(runner).toContain(`'${name}':`);
   });
 });
