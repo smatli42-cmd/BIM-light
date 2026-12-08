@@ -101,3 +101,27 @@ export const STAIR_AI_LIVE: Sample = {
     stairHall(c, { length: 2600, width: 5200, height: 3100 });
   },
 };
+
+/** Most naživo M2 (navrh-most-nazivo): hala se schodištěm a zábradlím – AI si výsledek prohlédne snímkem. */
+export const STAIR_AI_SNAPSHOT: Sample = {
+  key: 'most-nazivo-snimek',
+  title: 'Most k AI naživo – AI si výsledek prohlédne snímkem (půdorys i 3D)',
+  kind: 'scena',
+  date: '2026-12-08',
+  description:
+    'Hala z ukázky most-nazivo s přímým schodištěm a zábradlím podél levé stěny. Zkus: 1) Soubor › Připojit AI. ' +
+    '2) V Claude Code: „v otevřeném projektu vyber schodiště, ukaž ho ve 3D a pošli mi snímek“ – AI zavolá ' +
+    'app_selection (schodiště má úchopy), app_view (3D, přiblížit) a app_capture; snímek uvidíš v Claude Code. ' +
+    '3) „Prodluž schodiště o jeden stupeň a zkontroluj to snímkem“ – po zápisu si AI udělá snímek a přečte ' +
+    'app_state (chyby programu). Pohled a výběr AI mění jen to, co vidíš, model ani Zpět ne.',
+  build(c) {
+    stairHall(c, { length: 2600, width: 5200, height: 3100 });
+    const [stairId = ''] = c.run('stair.createPreset', {
+      storeyId: c.storeyId,
+      shape: 'straight',
+      origin: vec(600, 300),
+      width: 1000,
+    });
+    c.run('railing.createOnStair', { stairId, side: 'right' });
+  },
+};

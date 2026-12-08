@@ -44,7 +44,23 @@ AI pracuje přímo v projektu, který máš otevřený, jako MCP pro 3ds Max neb
 
 Okno AI v programu ([Okno AI](napoveda:okno-ai)) a most naživo nepracují současně – když jeden upravuje
 projekt, druhý počká. Zkus to na ukázce [Most naživo](ukazka:most-nazivo). Nástroj `app_state` dává AI stav
-programu (projekt, pohled, výběr, nástroj, kroky Zpět); snímek plátna přijde v další etapě.
+programu (projekt, pohled, výběr, nástroj, kroky Zpět a chyby programu od připojení).
+
+### AI si výsledek prohlédne snímkem
+
+Jako MCP pro 3ds Max: po každém zápisu si AI udělá **snímek plátna** a podívá se, jestli výsledek odpovídá
+zadání; když ne, opraví ho (nejvýš tři kola, pak se zeptá tebe). Snímek vidíš i ty v Claude Code.
+
+- `app_capture` – snímek toho, co vidíš: půdorys aktivního okna s výběrem, úchopy a kótami, nebo 3D okno
+  (delší strana nejvýš 1 600 px). Když cíl není vidět (3D zavřené), AI dostane radu, jak ho ukázat.
+- `app_view` – AI přepne pohled, podlaží, 2D / 3D a přiblíží na prvek, aby si ho prohlédla. Mění jen to, co
+  program ukazuje – model ani Zpět ne. Můžeš si to pak přepnout zpět jako obvykle.
+- `app_selection` – AI vybere prvky, o kterých mluví (jako klik myší); vidíš je zvýrazněné.
+- `app_state › errors` – chyby programu od připojení (pád části rozhraní, chyba v konzoli); AI pozná, že
+  program něco nezvládl, i když kresba vypadá dobře.
+
+Typický postup: „v otevřeném projektu vyber schodiště, ukaž ho ve 3D a pošli mi snímek“, nebo „prodluž
+schodiště o stupeň a zkontroluj to snímkem“. Zkus to na ukázce [Most – snímek](ukazka:most-nazivo-snimek).
 
 ## Co AI dostane
 
@@ -95,6 +111,9 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
   Claude Code znovu po `git pull`). Porty 17321–17325 nesmí blokovat jiný program.
 - **Claude Code nástroje nevidí** – `claude mcp list` musí ukázat `bim-light` jako připojený; po přidání
   spusť Claude Code znovu. Most potřebuje Node 22+ a `npm install` v repozitáři.
+- **Nové nástroje (`app_capture`…) AI nevidí** – po `git pull` spusť Claude Code znovu, most se načte jen
+  při startu.
+- **Snímek 3D hlásí „Okno 3D není otevřené“** – AI má nejdřív zavolat `app_view` s `mode: 3d`; řekni jí to.
 - **Obrázek bez textů** – na počítači chybí systémové písmo (Arial / DejaVu Sans); kresba je jinak úplná.
 - **Kontrola kvality nástrojů:** `npm run eval:ai` projde sadu 12 zkušebních zadání bez AI (postup s AI je
   v `packages/mcp/eval/README.md`).
