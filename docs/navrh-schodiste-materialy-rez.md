@@ -7,13 +7,16 @@ Navazuje na: `navrh-schodiste-ai-2-rozhodnuti.md` (U5 – tělesa v řezu se ře
 tělesových operací), `STAV-schodiste.md` (K2 skladba a díly, K5a řez), `STAV-materialy.md` (priority spojování),
 `katalog-sraf-materialu.md` (základ 34). Tento návrh je první krok tématu U5 pro schodiště. Kód zatím nezměněn.
 
+**Stav: schváleno uživatelem 2026-12-08** („Ano, podle priorit“ – odpověď na otázku v části 5; Rozhodl Code 4
+platí). **MS1 hotová 2026-12-08** (`STAV-schodiste.md`, Rozhodl Code 155–160 v `STAV-schodiste-rozhodnuti.md`); MS2 a MS3 na pokyn.
+
 ## 1. Co jde dnes (ověřeno v kódu)
 
 | Věc | Stav | Kde |
 |---|---|---|
 | Materiál dílu | **ano** – každý díl skladby (těleso, schodnice, stupnice, podstupnice, vřeteno) má `materialId`, null = materiál typu | `stair/parts/types.ts` |
 | Přepis materiálu u jednoho schodiště | jen kopií typu (`stair.setPart` sdílený typ zkopíruje) | `commands/stair` |
-| Řez – šrafa a barva | **ano** – průřez po materiálech dílů, šrafa materiálu, výplň a čáry z funkce grafiky; ocel vyčerněná (hrubá, střední); hrubá = jeden obrys s materiálem typu | `stair/section.ts`, `section/draw.ts` |
+| Řez – šrafa a barva | průřez po materiálech dílů je, ale **výchozí grafika kategorie Schodiště šrafu neměla** – díly se kreslily jen obrysem (zjištěno v MS1, opraveno migrací 81 → 82); ocel vyčerněná (hrubá, střední) | `stair/section.ts`, `style/presets/defaults.ts` |
 | Bez čáry mezi stejnými materiály | **jen když se tělesa dotýkají** – společná hrana dvou prvků se stejným materiálem se nekreslí (test E6: ŽB těleso × ŽB strop) | `wall/cut-lines.ts` › `roleOf` |
 | Priorita spojování (kdo koho prořízne) | **u schodiště ne.** Platí pro stěny (půdorys, roh, T), uložení stropu na stěně a trámy v řezu; schodiště se s nikým neořezává | `join-priority/rank.ts`, `junction/frame.ts`, `junction/slab-wall.ts`, `section/beam-joins.ts` |
 | Překryv těles | **chyba vzhledu:** zakončení tělesa „na nosnou“ (K2, C6) sedí pod hotovou podlahou, takže blok u nástupu a dosedací plocha u výstupu **leží ve vrstvách podlahy desky** (potěr, izolace). Obojí se kreslí přes sebe – dvojitá šrafa, čáry vrstev podlahy přes těleso. Totéž vetknuté stupně konzolového schodiště ve zdi (fronta S5a-1) | `stair/parts/ends.ts`, `stair/floors.ts` |
@@ -132,3 +135,5 @@ rovnou dobře, protože priority už jsou jedna funkce (`joinRank`) a schodišt�
 Má se při spojování **podlaha (potěr, dlažba) u nástupu a výstupu řídit tabulkou priorit** – tj. ŽB těleso
 schodiště prořízne podlahu až k nosné desce a dřevěný obklad stupně ustoupí potěru (Rozhodl Code 4) – nebo
 chcete, aby **schodiště vždy vyhrálo nad podlahou** bez ohledu na materiál?
+
+**Odpověď uživatele 2026-12-08:** „Ano, podle priorit“ – podlaha se řídí tabulkou priorit.

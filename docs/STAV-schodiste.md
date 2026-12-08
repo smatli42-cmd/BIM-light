@@ -5,6 +5,16 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### MS1 materiály dílů v řezu a spojování podle priorit (2026-12-08) – scéna `?ukazka=schodiste-materialy-rez`
+
+- Návrh `docs/navrh-schodiste-materialy-rez.md` schválen 2026-12-08 („Ano, podle priorit“). Řez: díly schodiště
+  se šrafou a barvou materiálu (dřív jen obrys – migrace 81 → 82), překryv s deskou, podlahou a stěnou podle
+  priorit spojování – jedna funkce `section/joins.ts` (trámy beze změny), sloupec `sectionJoin` v tabulce druhů;
+  stejný materiál bez čáry i pro pohledové hrany na spáře (`section/merged-seams.ts`).
+- Zlaté snímky se změnily jen u řezů se schodištěm a půdorysu ocelového schodiště (šrafa sloupků a patek).
+- Rozhodl Code 155–160. Testy `stair/section-joins.test.ts` (nástup na potěru, výstup do stropu, vetknutí do
+  zdi, Z1, Z3, spára), `style/migrate-v81.test.ts`; nápověda `prvky/schodiste.md`.
+
 ### K6b okno AI: kresba zpět AI jako obrázek (2026-12-08)
 
 - AI si navržené schodiště nakreslí a prohlédne obrázek půdorysu; podrobně v `docs/STAV-ai.md` (K6b, 19–21).
@@ -341,7 +351,7 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 
 ## Otevřené
 
-- **Materiály dílů v řezu a priority spojování** (požadavek 2026-12-08): návrh `docs/navrh-schodiste-materialy-rez.md`, etapy MS1–MS3 – čeká na odpověď uživatele (podlaha u nástupu podle priorit, nebo schodiště vždy vyhraje). Dnes se schodiště se stropem spojí jen při dotyku; překryv s vrstvami podlahy (zakončení na nosnou) se kreslí dvakrát.
+- **Materiály dílů – MS2 a MS3** (`docs/navrh-schodiste-materialy-rez.md`, na pokyn): přepis materiálu dílu u schodiště, `stairFacts` se všemi materiály dílů, dotaz `section.joins`; půdorys se šrafou řezaných dílů, zábradlí a díly uvnitř schodiště do spojování, výkaz objemu podle materiálu.
 - **Po K5:** kóta poloměru ramene po oblouku (dnes jen nástupní a výstupní hrana); odkazy kót na zóny při vložení
   zóny uprostřed (fronta K5a-1); úchyt natočení popisu a zlomu přímo ve výkresu (dnes číslem v info boxu);
   úprava značky jen jedna na schodiště (ne podle pohledu / měřítka); výpis zábradlí (40-3); popis detailů

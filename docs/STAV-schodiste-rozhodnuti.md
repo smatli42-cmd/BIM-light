@@ -262,3 +262,20 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
 154. **Výběr v řezu:** plocha, do které klik padne přesně, má přednost před plochou jen v toleranci (dřív vyhrála
      menší hloubka) – detail výstupu v domě řeže stěnu podélně a 15mm proužek stěny vedle rámu dveří vybíral
      dveře (test `section/pick.test.ts` přes všechny řezy domu).
+155. **MS1 – jedna funkce spojování v řezu** `section/joins.ts`: napřed trámy podle svých pravidel (výsledek beze
+     změny), pak překryvy podle `joinRank`; při stejné úrovni pořadí druhu ze sloupce `sectionJoin` tabulky druhů
+     (deska 4 > stěna, střecha 3 > schodiště 2), pak id. Řeší se jen páry se schodištěm (`resolve`) – stěny
+     a desky mezi sebou spojuje geometrie napojení (junction) a jejich kresba se nemění.
+156. **Spojení jen ve 2D průřezu** (řez), ne ve 3D ani IFC (návrh, Rozhodl Code 1): rychlé, stejný výsledek na
+     výkresu.
+157. **Šrafa materiálu schodiště v řezu je výchozí** (`CATEGORY_GRAPHICS.stair.hatch = 'material'`, migrace
+     81 → 82; vlastní nastavení kategorie zůstane). Ověřením se ukázalo, že díly schodiště se dosud kreslily jen
+     obrysem bez šrafy a výplně – požadavek „materiály v řezu“ to potřebuje. Mění kresbu všech řezů se
+     schodištěm ve střední a jemné podrobnosti a sloupků / patek ocelového schodiště v půdorysu.
+158. **Spára spojeného materiálu:** pohledová nebo zakrytá hrana tělesa za rovinou, která leží přesně na spáře
+     dvou kusů stejného materiálu (ŽB těleso × ŽB deska), se nekreslí (`section/merged-seams.ts`) – jinak by tam
+     zůstala tenká čára, kterou cut-lines právě vynechal.
+159. **Podlaha u nástupu a výstupu podle priorit** (odpověď uživatele 2026-12-08 „Ano, podle priorit“): ŽB těleso
+     prořízne anhydrit, izolaci i dřevěnou podlahu; dřevěný obklad stupně ustoupí potěru, kde se překryjí.
+160. **Uvnitř schodiště** (pás × stupnice) a **zábradlí** se v MS1 nespojují – MS3; dotaz `section.content` (AI)
+     schodiště zatím nevrací – MS2 (`section.joins`).

@@ -303,8 +303,15 @@ ručně: kóty i řez se počítají ze schodiště a jdou s ním, když stopu u
   u nástupu ke stropu. **Točité a vřetenové** schodiště se neřeže – čára řezu leží vně a schodiště je celé
   v pohledu.
 
-Popis ramen v řezu vypneš ve stylu: *Značka schodiště › Popis ramen v řezu*. Stejný materiál schodiště a desky
-(železobeton) se v řezu spojí bez dělicí čáry.
+Popis ramen v řezu vypneš ve stylu: *Značka schodiště › Popis ramen v řezu*.
+
+**Materiály dílů v řezu a priority spojování:** každý díl skladby (těleso, stupnice, podstupnice, schodnice) se
+v řezu kreslí šrafou a barvou svého materiálu (ve střední a jemné podrobnosti; v hrubé jen obrys). Kde se
+schodiště potká s deskou, podlahou nebo stěnou, rozhoduje tabulka **Nastavení › Priority spojování**: materiál
+z vyšší úrovně prořízne nižší – ŽB těleso tak prořízne potěr, izolaci i dřevěnou podlahu u nástupu a výstupu.
+**Stejný materiál** (ŽB schodiště, ŽB deska, ŽB podesta) se spojí v jeden celek bez dělicí čáry. Při stejné
+úrovni a jiném materiálu ustoupí schodiště desce a stěně. Chceš jiné pořadí? Přesuň úroveň v okně Priority
+spojování – řez se hned překreslí. Ukázka: `?ukazka=schodiste-materialy-rez`.
 
 - **Detaily nástupu a výstupu** – dva krátké řezy 1 : 20 v jemné podrobnosti: podlaha před nástupem s prvními
   třemi stupni a poslední tři stupně s napojením na strop; výška je oříznutá jen na to podstatné.
