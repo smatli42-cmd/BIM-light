@@ -5,6 +5,31 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### M1 most naživo – spojení a zápis v otevřeném programu (2026-12-08) – scéna `?ukazka=most-nazivo`
+
+Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl Code 1–7), etapa M1.
+
+- **Most** (`packages/mcp`): server WebSocket (balíček `ws`) jen na 127.0.0.1, první volný port 17321–17325,
+  přijme jen stránku ze známých adres (hlavička Origin, jinak 403); `hello` → `welcome` (jméno klienta MCP),
+  jiná verze protokolu = `refuse`. Přepínač soubor / program (`router.ts`): nástroje `app_list`, `app_use`
+  (jediná stránka se vybere sama, i bez otevřeného souboru), `app_state`; ostatní nástroje sady se v programu
+  pošlou stránce (stejná jména a výsledky, kresba dál jako PNG); `project_open` s cestou přepne zpět na soubor;
+  `project_save` a přenos `.bimmod` v programu jen poradí. Odpojení během volání = chyba `disconnected`.
+- **Jádro:** typy a kontrola tvaru zpráv, porty a adresy na jednom místě (`ai-session/live-protocol.ts`), popisy
+  nástrojů `app.*` a seznam, co stránka přijme (`live-tools.ts`); `AiSession` umí pracovat nad cizím editorem
+  (`editor`), kroky Zpět s předponou „AI: “ (`stepPrefix`) a vrátit dávku (`abortBatch`).
+- **Web:** *Soubor › Připojit AI* / *Odpojit AI*, klient WebSocket (`ai/live/live-link.ts`), pruh „AI připojena
+  (Claude Code) · Odpojit“ / „AI upravuje projekt · Přerušit“ (při více mostech výběr); nástroje běží
+  AiSession nad živým editorem (`ai/live/live-runner.ts`), `app_state` (`live-state.ts`): projekt, pohled,
+  okna, výběr, nástroj, 10 kroků Zpět, dávka, počty. Zámek ručních úprav během dávky (`session/edit-lock.ts`:
+  příkazy rozhraní, Zpět / Znovu, Nový / Otevřít; pohled ne), okno AI K6 a most se vylučují, Přerušit
+  a odpojení dávku vrátí.
+- **Testy:** protokol a sezení nad živým editorem (`ai-session/live-protocol.test.ts`), scénář
+  `ai/scenario-live.test.ts`, most s falešnou stránkou bez sítě (`mcp/src/live.test.ts`), server – porty
+  a Origin (`live-server.test.ts`), web – dávka, zámek, Přerušit, vyloučení s oknem AI, odpojení
+  (`apps/web/src/ai/live/live.test.ts`), e2e stránka + spuštěný most + klient MCP (`e2e/most-nazivo.spec.ts`).
+  Nápověda *Most k AI*: oddíl naživo a bezpečnost (localhost).
+
 ### K6b obrázek zpět AI, odolnost, průběh (2026-12-08) – scéna `?ukazka=schodiste-ai-okno&ai`
 
 - Kresba z `drawing.render` jde AI jako **obrázek PNG** (canvas v prohlížeči, `ai/svg-png.ts`, delší strana nejvýš
@@ -123,10 +148,30 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
     současný stav); příkazy, které už nesedí, dávku celou odmítnou, jinak se zapíše s upozorněním v okně.
 21. Během běhu AI zůstává projekt ovladatelný (AI pracuje na kopii); okno ukazuje kolo a čas, Přerušit platí hned.
 
+## Rozhodl Code – most naživo M1 (k potvrzení)
+
+22. *Připojit AI* není příkaz registru (model nemění, jako Otevřít / Uložit – `ui/project/actions.ts`); je
+    v nabídce Soubor. Pravidlo základu 15 platí pro zápisy, ty jdou dál jen registrem.
+23. Povolené adresy stránky: `http://localhost:5173` (vývoj), `http://localhost:4317` (náhled sestavení a e2e)
+    a `https://smatli42-cmd.github.io`; adresa s cestou nebo podobná doména se odmítne.
+24. Běží-li víc mostů (víc oken Claude Code), pruh nabídne výběr podle portu; při jednom se stránka připojí
+    rovnou. Proměnná `BIM_LIGHT_LIVE_PORTS` mostu je jen pro testy (e2e nepotká most uživatele).
+25. „Při jedné stránce se vybere sama“ (RC 5): když AI zavolá nástroj sady bez otevřeného souboru, nebo
+    `app_state`, a připojená je právě jedna stránka. S otevřeným souborem rozhoduje `app_use` / `project_open`.
+26. Zámek během dávky brání i Zpět / Znovu, odchodu z projektu (Nový, Otevřít, Poslední) a spuštění lekce
+    (cvičný projekt by vyměnil model pod dávkou); hláška řekne
+    „Přerušit v pruhu nahoře“. Výběr, nástroje bez zápisu a pohled jdou dál.
+27. Po Přerušit dostane AI při dalším zápisu chybu `aborted` (jednou), aby věděla, že dávka je pryč; čtení jde.
+28. Okno AI K6 s čekajícím náhledem (nebo během běhu) = zápisy mostu se odmítnou `busy`, čtení jde; dávka mostu
+    = okno AI zprávu nepošle a Potvrdit se odmítne s hláškou zámku (RC 3).
+29. `clipboard_saveFile` / `pasteFile` v programu zatím jen poradí (režim souboru) – přenos `.bimmod` naživo
+    až podle potřeby.
+30. Rozpracovaná operace nástroje skončí po každém zápisu AI (jako po Zpět – `historyChanged`).
+
 ## Otevřené
 
-- **Most naživo** (návrh `docs/navrh-most-nazivo.md`, k potvrzení 2026-12-08): AI pracuje v otevřené stránce
-  BIM-light a ověří výsledek snímkem plátna a stavem programu; etapy M1–M3.
+- **Most naživo M2** (snímek plátna `app_capture` 2D i 3D, `app_view`, `app_selection`, chyby programu do
+  `app_state`, pokyny ověřovací smyčky) a **M3** (zkouška se skutečnou AI) – na pokyn uživatele.
 - Běh zkušebních zadání se skutečnou AI (Claude Code) – výsledek do tabulky výše; opakovaná chyba = změna pokynů
   (`packages/mcp/src/instructions.ts`) nebo popisu nástroje.
 - Kontrola nevidí schodiště za lícem stěny – oprava „prodloužit rameno“ může vést do zdi (fronta K0-1, K3).
