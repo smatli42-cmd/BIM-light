@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import { endLesson } from '../../lessons/runner.ts';
 import { applyPanelSizes, applyWindowSplit } from '../panel-sizes.ts';
 import { LOOK_DEFAULT } from '../theme.ts';
+import { setLook } from '../../session/look.ts';
 
 /** Stáhne aktuální model jako soubor projektu .bim (stejný formát jako ruční uložení). */
 export function downloadProject(s: Session) {
@@ -28,6 +29,6 @@ export function resetUi(s: Session) {
   clearUiStorage();
   applyPanelSizes();
   applyWindowSplit();
-  s.setLook({ ...LOOK_DEFAULT });
+  setLook(s, { ...LOOK_DEFAULT });
   s.toast('Rozhraní obnoveno na výchozí.', 'ok');
 }

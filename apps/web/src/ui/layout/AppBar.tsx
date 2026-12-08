@@ -3,6 +3,7 @@
 import { CORE_NAME } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { isUiSize, UI_SIZES } from '../../session/ui-scale.ts';
+import { setLook } from '../../session/look.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useState } from 'preact/hooks';
 import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
@@ -37,14 +38,14 @@ function LookToggles({ s }: { s: Session }) {
         description="Přepne podklad výkresu (papír / tmavý). Tisk a export mají vždy původní barvy."
         testid="paper-toggle"
         pressed={s.paper === 'dark'}
-        onClick={() => s.setLook({ paper: s.paper === 'dark' ? 'light' : 'dark' })}
+        onClick={() => setLook(s, { paper: s.paper === 'dark' ? 'light' : 'dark' })}
       />
       <IconButton
         icon={dark ? 'sun' : 'moon'}
         label={dark ? 'Světlý motiv' : 'Tmavý motiv'}
         description="Přepne motiv rozhraní; podklad výkresu jde s ním (lze změnit vedle)."
         testid="theme-toggle"
-        onClick={() => s.setLook({ theme: dark ? 'light' : 'dark', paper: dark ? 'light' : 'dark' })}
+        onClick={() => setLook(s, { theme: dark ? 'light' : 'dark', paper: dark ? 'light' : 'dark' })}
       />
       <select
         class="ui-size"
@@ -54,7 +55,7 @@ function LookToggles({ s }: { s: Session }) {
         value={s.uiSize}
         onChange={(e) => {
           const v = e.currentTarget.value;
-          if (isUiSize(v)) s.setLook({ size: v });
+          if (isUiSize(v)) setLook(s, { size: v });
         }}
       >
         {UI_SIZES.map((o) => (

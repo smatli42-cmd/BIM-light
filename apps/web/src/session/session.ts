@@ -25,6 +25,7 @@ import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
 import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
 import { redoStep, undoStep } from './history.ts';
+import { editLocked } from './edit-lock.ts';
 import { Selection } from './selection.ts';
 import { SnapCache, snapPoint, type SnapRequest } from './snap-cache.ts';
 import { keepNewTypes, newSlabDefaults, type SlabDefaults } from './slab-defaults.ts';
@@ -32,7 +33,7 @@ import { OPENING_DEFAULTS, TOOL_OPTIONS, type OpeningDefaults } from './opening-
 import type { Paper } from '../render/paper.ts';
 import type { ScreenOptions, WindowState } from './screen.ts';
 import { initialScreen } from './screen-stored.ts';
-import { applyTheme, loadUi, saveUi, type Theme } from '../ui/theme.ts';
+import { loadUi, type Theme } from '../ui/theme.ts';
 import { applyUiSize, type UiSize } from './ui-scale.ts';
 import { loadElevationEdit } from './elevation-edit.ts';
 import type {
@@ -130,17 +131,6 @@ export class Session {
     });
   }
 
-  /** Přepne motiv (světlý / tmavý), podklad výkresu nebo velikost rozhraní a zapamatuje volbu. */
-  setLook(look: { theme?: Theme; paper?: Paper; size?: UiSize }) {
-    this.theme = look.theme ?? this.theme;
-    this.paper = look.paper ?? this.paper;
-    this.uiSize = look.size ?? this.uiSize;
-    applyTheme(this.theme);
-    applyUiSize(this.uiSize);
-    saveUi({ theme: this.theme, paper: this.paper, size: this.uiSize });
-    this.changed();
-  }
-
   get model(): Model {
     return this.editor.model;
   }
@@ -186,7 +176,8 @@ export class Session {
 
   /** Spustí příkaz jádra; chybu ukáže hláškou a zvýrazní kóty, které brání (katalog kreslení 4). */
   run(name: string, params: unknown): ExecuteResult {
-    const r = this.editor.execute(name, params);
+    // Ruční úpravy stojí, dokud AI upravuje projekt (most naživo, RC 2); pohled jde dál.
+    const r = editLocked(this) ?? this.editor.execute(name, params);
     if (!r.ok) {
       const ids = [...(r.error.dimensionIds ?? [])];
       const unlock = ids.length ? { label: 'Odemknout kótu', run: () => this.unlock(ids) } : undefined;
