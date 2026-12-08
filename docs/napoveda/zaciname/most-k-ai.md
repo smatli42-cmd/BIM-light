@@ -34,8 +34,8 @@ dveře a okna, místnosti; u velkého projektu nejvýš 40 položek na skupinu),
 z prostoru (`stair_propose` – 3–5 variant s hotovým voláním, nic nezapíše), schodiště (`stair_get`, `stair_check`, `stair_create`, `stair_setFootprint`,
 `stair_setDivision`, `stair_setStep`, `stair_update`, `stair_delete`), skladba a díly (`stairAssembly_library`,
 `stair_setAssembly`, `stair_setPart`, `stair_parts`), zábradlí (`railing_createOnStair`),
-obrázek (`drawing_render` – půdorys se všemi čísly stupňů a kótami, řez v ose prvního ramene) a dávku
-(`ai_batch`, `history_undo`).
+obrázek (`drawing_render` – půdorys se všemi čísly stupňů a kótami, řez v ose prvního ramene), dávku
+(`ai_batch`, `history_undo`) a přenos výběru mezi soubory (`clipboard_saveFile`, `clipboard_pasteFile`).
 
 - **Kolize:** `stair_check` hlásí i zásah do stěny a do prostoru před dveřmi, s opravami vyzkoušenými nanečisto.
 - **Každý zápis vrátí rozdíl a nálezy kontroly** – co přibylo a co zmizelo; oprava z `stair_check` je hotové
@@ -44,6 +44,19 @@ obrázek (`drawing_render` – půdorys se všemi čísly stupňů a kótami, ř
 - **Dávka = jeden krok Zpět:** celou úpravu podle jedné věty dělá AI v dávce (`ai_batch` begin / commit);
   `rollback` ji zahodí celou.
 - AI se drží pravidla: nejvýš tři kola oprav, změnu půdorysu, kterou jsi nezadal, s tebou nejdřív potvrdí.
+
+## Přenos schodiště do jiného projektu
+
+Schodiště vyladěné ve zkušebním souboru přeneseš do skutečného projektu i s typy, skladbou a materiály
+(podrobně [Kopie mezi projekty](napoveda:kopie-mezi-projekty)). Stačí napsat např. „Přenes schodiště
+ze D:/zkouska/hala.bim do D:/projekty/dum.bim do 1.NP k levé stěně haly.“ AI pak:
+
+1. `project_open` zkušební soubor, `clipboard_saveFile` – výběr (id schodiště, zábradlí jde s ním) do souboru
+   `.bimmod` vedle projektu,
+2. `project_open` cílový projekt, `clipboard_pasteFile` s podlažím a bodem (nejdřív klidně `dryRun: true`),
+3. `stair_check` v novém okolí a `project_save`.
+
+Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti řekne, co se s typy stalo.
 
 ## Bezpečnost
 

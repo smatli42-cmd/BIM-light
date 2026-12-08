@@ -88,8 +88,10 @@ import { STAIR_K5A_SCENES, STAIR_K5B_SCENES } from './scenes-schodiste-k5.ts';
 import { TILE_FEEDBACK_SCENES } from './scenes-obklad-pripominky.ts';
 import { MATERIALS_SCENE } from './scenes-materialy.ts';
 import { FINISH_BUILDUP_SCENE } from './scenes-skladba-uprava.ts';
+import { COPY_BETWEEN_PROJECTS_SCENE } from './scenes-kopie.ts';
 
 export const SCENES: readonly Sample[] = [
+  COPY_BETWEEN_PROJECTS_SCENE,
   FINISH_BUILDUP_SCENE,
   STAIR_AI_WINDOW,
   MATERIALS_SCENE,
