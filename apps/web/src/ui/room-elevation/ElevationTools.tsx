@@ -1,10 +1,12 @@
 // Panel nástrojů okna výkresu obkladu (návrh ovládání výkresu obkladu VO1; Ardit paleta C, Revit Modify):
 // svisle vlevo ve výkresu, ikony s bublinou (název + klávesa), aktivní nástroj zvýrazněný, zámek. Nástroje
 // jsou seznam dat – další skupiny (zařizovací předměty, popisky, kóty, návrh 3.4) přibudou jako položky.
+import { Fragment } from 'preact';
 import { ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
-import { activeTool, setTool, type ElevationTool } from '../../session/elevation-tools.ts';
+import { activeTool, setTool, toggleLock, type ElevationTool } from '../../session/elevation-tools.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { wallBrushTypes } from './BrushPalette.tsx';
 import type { IconName } from '../icons/paths.ts';
 
 export interface ToolDef {
@@ -56,10 +58,11 @@ export const ELEVATION_TOOLS: readonly ToolDef[] = [
 
 export const toolName = (t: ElevationTool) => ELEVATION_TOOL_KEYS[t].action;
 
-/** Zapne nástroj (znovu klik na aktivní = Výběr); štětec vezme první typ, když žádný není vybraný. */
+/** Zapne nástroj (znovu klik na aktivní = Výběr); štětec vezme první typ stěn, když žádný není vybraný
+ * (Revit Paint: vždy s materiálem) – „bez úpravy“ jen výslovnou volbou v paletě. */
 export function pickTool(s: Session, t: ElevationTool) {
   const e = s.elevationEdit;
-  setTool(e, activeTool(e) === t ? 'select' : t, e.brush ?? null);
+  setTool(e, activeTool(e) === t ? 'select' : t, e.brush ?? wallBrushTypes(s.model)[0]?.id ?? null);
   s.changed();
 }
 
@@ -69,10 +72,9 @@ export function ElevationTools({ s }: { s: Session }) {
   return (
     <div class="elev-tools" data-testid="elevation-tools">
       {ELEVATION_TOOLS.map((t, i) => (
-        <>
-          {i > 0 && ELEVATION_TOOLS[i - 1]!.group !== t.group && <span class="elev-tools-sep" />}
+        <Fragment key={t.id}>
+          {i > 0 && ELEVATION_TOOLS[i - 1]?.group !== t.group && <span class="elev-tools-sep" />}
           <button
-            key={t.id}
             class={on === t.id ? 'on' : ''}
             data-testid={t.testid}
             aria-pressed={on === t.id}
@@ -81,7 +83,7 @@ export function ElevationTools({ s }: { s: Session }) {
           >
             <Icon name={t.icon} size={20} />
           </button>
-        </>
+        </Fragment>
       ))}
       <span class="elev-tools-sep" />
       <button
@@ -89,7 +91,7 @@ export function ElevationTools({ s }: { s: Session }) {
         data-testid="elevation-tool-lock"
         aria-pressed={!!e.lock}
         title="Zamknout nástroj (L): po akci zůstane zapnutý; jinak se vrátí Výběr"
-        onClick={() => ((e.lock = !e.lock), s.changed())}
+        onClick={() => (toggleLock(e), s.changed())}
       >
         <Icon name={e.lock ? 'lock' : 'lock-open'} size={20} />
       </button>

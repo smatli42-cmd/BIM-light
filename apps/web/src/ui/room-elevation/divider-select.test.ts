@@ -12,7 +12,8 @@ import { describe, expect, it } from 'vitest';
 import { Viewport } from '../../canvas/viewport.ts';
 import { Session } from '../../session/session.ts';
 import { ElevationInput } from './elevation-input.ts';
-import { removeSelectedDivider } from './part-actions.ts';
+import { pickTool } from './ElevationTools.tsx';
+import { currentFace, removeSelectedDivider } from './part-actions.ts';
 
 function setup() {
   const s = new Session(buildSample(findSample('vykres-obkladu')!, sequentialIds()));
@@ -64,5 +65,27 @@ describe('navrh-ovladani-vykresu-obkladu / Rozhodl Code 8: výběr dělicí čá
     const after = divisionFor(s.model.rooms[f.roomId]!, f.wallId, f.side).dividers[0]!;
     expect(after.at.from).toBe('end');
     expect(after.at.d).toBe(Math.round(panel.box.u1 - panel.box.u0 - before.at.d));
+  });
+
+  it('kontrola-rozdilu VO: vybraná čára po Zpět z výběru vypadne (panel ukáže stěnu)', () => {
+    const { s, input, panel, at } = setup();
+    s.elevationEdit.draw = 'divide';
+    const mid = Math.round((panel.box.u0 + panel.box.u1) / 2);
+    input.down(at(mid, 1000), 0, false, true);
+    input.up();
+    input.down(at(mid, 1000), 0, false, true);
+    input.up();
+    const room = () => s.model.rooms[s.selection.face!.roomId]!;
+    expect(currentFace(s, room())?.divider).toBe('d1');
+    s.undo();
+    const f = currentFace(s, room());
+    expect(f?.divider).toBeUndefined();
+    expect(f?.wallId).toBe(panel.wallId);
+  });
+
+  it('kontrola-rozdilu VO: Štětec (B) bez vybraného typu vezme první typ stěn, ne „bez úpravy“', () => {
+    const { s } = setup();
+    pickTool(s, 'brush');
+    expect(typeof s.elevationEdit.brush).toBe('string');
   });
 });

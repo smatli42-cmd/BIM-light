@@ -4,6 +4,7 @@ import {
   elevationDividerById,
   elevationParts,
   toDrawing,
+  type FaceSide,
   type Model,
   type RoomElevationPanel,
   type Vec2,
@@ -81,10 +82,20 @@ function tempDim(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, mm: number) {
   ctx.fillText(String(Math.round(mm)), (a.x + b.x) / 2 + 4, (a.y + b.y) / 2 - 4);
 }
 
+let memo: { model: Model; key: string; hit: ReturnType<typeof elevationDividerById> } | null = null;
+
+/** Vybraná čára z mezipaměti (přepočet panelů jen po změně modelu nebo výběru, ne při pohybu myši). */
+function dividerHit(model: Model, id: string, f: { wallId: string; side: FaceSide; divider: string }) {
+  const key = `${id}|${f.wallId}|${f.side}|${f.divider}`;
+  if (memo?.model !== model || memo.key !== key)
+    memo = { model, key, hit: elevationDividerById(model, id, f.wallId, f.side, f.divider) };
+  return memo.hit;
+}
+
 /** Vybraná dělicí čára: silněji a dočasné kóty ke krajům plochy (VO1, jako Revit). */
 function selectedDivider(ctx: CanvasRenderingContext2D, v: Viewport, s: Session, model: Model, id: string) {
   const f = s.selection.face;
-  const hit = f?.divider && elevationDividerById(model, id, f.wallId, f.side, f.divider);
+  const hit = f?.divider && dividerHit(model, id, { wallId: f.wallId, side: f.side, divider: f.divider });
   if (!hit) return;
   const { panel: p, boundary: l } = hit;
   const scr = (u: number, w: number) => v.toScreen(toDrawing(p, { x: u, y: w }));

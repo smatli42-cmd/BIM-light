@@ -57,6 +57,23 @@ function NarrowToggle(p: { on: boolean; suffix: string; onSet: (v: boolean) => v
   );
 }
 
+/** Výběr stylu zobrazení výkresu. */
+function StyleSelect(p: { s: Session; value: string; suffix: string; onPick: (id: string) => void }) {
+  return (
+    <select
+      data-testid={`elevation-style${p.suffix}`}
+      value={p.value}
+      onChange={(ev) => p.onPick(ev.currentTarget.value)}
+    >
+      {Object.values(p.s.model.display.styles).map((x) => (
+        <option key={x.id} value={x.id}>
+          {x.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 /** Nástroje, štítek nástroje, lišta úprav, menu dílu a překryvy jen v aktivním okně (návrh VO1). */
 function ActiveOverlays({ s }: { s: Session }) {
   return (
@@ -95,17 +112,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
             ))}
           </select>
         </span>
-        <select
-          data-testid={`elevation-style${suffix}`}
-          value={e.styleId}
-          onChange={(ev) => upd({ styleId: ev.currentTarget.value })}
-        >
-          {Object.values(s.model.display.styles).map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}
-            </option>
-          ))}
-        </select>
+        <StyleSelect s={s} value={e.styleId} suffix={suffix} onPick={(styleId) => upd({ styleId })} />
         <DetailSelect value={detail} suffix={suffix} onPick={(d) => upd({ detail: d })} />
         <NarrowToggle on={e.narrowCuts === true} suffix={suffix} onSet={(v) => upd({ narrowCuts: v })} />
         <span class="spacer" />

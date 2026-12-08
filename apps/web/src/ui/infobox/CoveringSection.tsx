@@ -1,17 +1,10 @@
 // Info box místnosti – sekce Povrchy (prvky stavby 9, základ 14; podle principu Arditu): zóny stěn celé
 // místnosti, podlaha, strop, plochy po typech úprav a spárořez podlahy. Úpravy jedné stěny (vlastní zóny,
 // díly, počátky) jsou v okně výkresu obkladu (návrh ovládání výkresu obkladu VO2). Vše příkazy covering.* (i pro AI); plochy počítá jádro (roomSurfaces).
-import {
-  NO_ZONES,
-  roomFaces,
-  roomSurfaces,
-  type CoveringSurface,
-  type Model,
-  type Room,
-} from '@bim-light/core';
+import { NO_ZONES, roomSurfaces, type CoveringSurface, type Model, type Room } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { CoveringTiles } from './CoveringTiles.tsx';
-import { CoveringDrawing } from './CoveringDrawing.tsx';
+import { CoveringDrawing, openOrCreate } from './CoveringDrawing.tsx';
 import { CoveringWarnings } from './CoveringWarnings.tsx';
 import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, ZoneEditor } from './CoveringZones.tsx';
 import { Section } from './Section.tsx';
@@ -30,9 +23,16 @@ function FaceHint({ s, r }: { s: Session; r: Room }) {
   if (!f || f.roomId !== r.id)
     return <p class="muted">Jednu stěnu nastavíte jinak: klikněte uvnitř místnosti kousek od jejího líce.</p>;
   return (
-    <p class="muted" data-testid="covering-face-hint">
-      Vybraná stěna: zóny, díly a spárořez stěny upravte ve výkresu obkladu (Pohled na stěnu dole).
-    </p>
+    <div class="ib-row" data-testid="covering-face-hint">
+      <span class="muted">Vybraná stěna: zóny, díly a spárořez stěny jsou ve výkresu obkladu.</span>
+      <button
+        data-testid="covering-face-edit"
+        title="Otevře (nebo založí) výkres obkladu celé místnosti; ovládání stěny je v panelu vpravo v okně"
+        onClick={() => openOrCreate(s, r)}
+      >
+        Upravit ve výkresu obkladu
+      </button>
+    </div>
   );
 }
 

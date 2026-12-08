@@ -75,6 +75,12 @@ const TOOLS: readonly KeyEntry[] = [
 ];
 
 /** Nástroje okna výkresu obkladu (návrh ovládání výkresu obkladu VO1); panel nástrojů bere klávesy odsud. */
+/** Zámek nástroje okna výkresu obkladu (VO1): po akci nástroj zůstane, jinak zpět Výběr. */
+export const ELEVATION_LOCK_KEY = {
+  keys: 'L',
+  action: 'Zamknout nástroj (po akci zůstane, jinak zpět Výběr)',
+} as const;
+
 export const ELEVATION_TOOL_KEYS = {
   select: { keys: 'V', action: 'Výběr' },
   divide: { keys: 'X', action: 'Dělit' },
@@ -138,7 +144,7 @@ const OTHER: readonly KeyEntry[] = [
   k('Enter', 'Kreslení 2D', 'Dokončit řetězovou čáru / uzavřít šrafu'),
   k('Backspace', 'Kreslení 2D', 'Ubrat poslední bod'),
   ...Object.values(ELEVATION_TOOL_KEYS).map((t) => k(t.keys, 'Výkres obkladu', `Nástroj ${t.action}`)),
-  k('L', 'Výkres obkladu', 'Zamknout nástroj (po akci zůstane, jinak zpět Výběr)'),
+  k(ELEVATION_LOCK_KEY.keys, 'Výkres obkladu', ELEVATION_LOCK_KEY.action),
   k('Space', 'Výkres obkladu', 'Dělit: směr čáry svisle / vodorovně'),
   k('Delete', 'Výkres obkladu', 'Smazat vybranou dělicí čáru / zrušit dělení vybraných dílů'),
   k('Escape', 'Výkres obkladu', 'Zpět na Výběr (konec nástroje, štětce a menu)'),

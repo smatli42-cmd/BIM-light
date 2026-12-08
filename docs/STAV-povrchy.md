@@ -3,6 +3,30 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
+## Ovládání výkresu obkladu VO1 / VO2 (2026-12-08; scéna `?ukazka=ovladani-vykresu-obkladu`)
+
+Návrh `docs/navrh-ovladani-vykresu-obkladu.md` (schválen 2026-12-08 s úpravou: levý info box místnosti zůstává
+se všemi vlastnostmi, ovládání spárořezů a maleb je v okně). Hotovo:
+
+- VO1: svislá lišta nástrojů vlevo v okně (Výběr, Dělit, Plocha, Počátek, Štětec, zámek), štítek aktivního
+  nástroje nahoře; Výběr výchozí, po akci zpět Výběr, zámek L nástroj podrží, Esc vždy Výběr, štětec do Esc
+  (`session/elevation-tools.ts`); klávesy V / X / R / O / B / L jen v tabulce `ELEVATION_TOOL_KEYS`.
+- Výběr dělicí čáry klikem (i hned po Dělit): zvýraznění, dočasné kóty k okrajům plochy, Delete ji smaže
+  (`covering.removeDivider`), tah ji dál posune. Jádro: `elevationDividerById`; `covering.moveDivider` jen
+  s `from` nechá čáru na místě (d od druhého okraje, `rebindDistance`).
+- VO2: panel výběru vpravo v okně – sekce jako data (`PROP_SECTIONS`): dělicí čára (poloha, vazba, Smazat),
+  díl, zóna, stěna (vlastní zóny), spárořez stěny (počátek), štětec, bez výběru zóny místnosti. Levý info box:
+  zóny místnosti, podlaha, strop, spárořez místnosti, součty; u vybrané stěny jen odkaz do okna.
+- Testy: nástroje, výběr čáry, změna vazby, AI scénář, e2e Rozhodl Code 8; scéna, nápověda (spárořez ›
+  Ovládání okna výkresu obkladu).
+
+Rozhodl Code (VO): (1) Dělit se zámkem: klik na čáru dál dělí (zamčený nástroj je výslovná volba; ve Výběru
+čáru vybere). (2) Panel výběru má pevnou šířku 26 rem a ukáže se jen v aktivním okně. (3) Lišta Úpravy dole
+zůstala jen pro rozsah (Místnost / Stěna) a Přichytit.
+
+Otevřené: výběr hranice zóny a křížku počátku do panelu, klikatelná dočasná kóta, sbalení a posuvná hrana
+panelu (fronta R1208-8); zařizovací předměty, popisky a kóty v okně (návrh 3.4) až na pokyn.
+
 ## Dělení ploch D1 (2026-12-08; scéna `?ukazka=deleni-ploch`, stěna C v `?ukazka=dum`)
 
 Návrh `docs/navrh-deleni-ploch.md` (schválen 2026-12-08, i D3). Hotovo:

@@ -5,7 +5,7 @@ import type { Session } from '../../session/session.ts';
 import { openRoomElevation } from '../../session/section-windows.ts';
 
 /** Otevře pohled místnosti (face null = celá) – existující, nebo nově založený. */
-function openOrCreate(s: Session, r: Room, wall?: { wallId: Id; side: string }) {
+export function openOrCreate(s: Session, r: Room, wall?: { wallId: Id; side: string }) {
   const face = wall ? `${wall.wallId}:${wall.side}` : null;
   const have = Object.values(s.model.roomElevations).find((e) => e.roomId === r.id && e.face === face);
   if (have) return openRoomElevation(s, have.id);

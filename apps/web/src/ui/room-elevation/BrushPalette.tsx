@@ -1,7 +1,7 @@
 // Štětec v panelu výběru okna výkresu obkladu (VO2; dřív dole v liště): typy úprav stěn – klik zapne nástroj
 // Štětec s tímto typem (klik do pásu / dílu ho přiřadí), tažení typu na pás zóny ho přiřadí rovnou
 // (stejný příkaz covering.setZone / setPart jako štětec a AI). Znovu klik na zapnutý typ = Výběr.
-import { kindsFor, type Id } from '@bim-light/core';
+import { kindsFor, type Id, type Model } from '@bim-light/core';
 import { setTool } from '../../session/elevation-tools.ts';
 import type { Session } from '../../session/session.ts';
 import { NO_TYPE, TYPE_MIME } from './ZonePalette.tsx';
@@ -32,8 +32,12 @@ function Chip(p: { s: Session; id: Id | null; name: string; color?: string | und
   );
 }
 
+/** Typy úprav pro štětec (stěny), v pořadí palety. */
+export const wallBrushTypes = (m: Model) =>
+  Object.values(m.coveringTypes).filter((t) => WALL_KINDS.includes(t.kind));
+
 export function BrushPalette({ s }: { s: Session }) {
-  const types = Object.values(s.model.coveringTypes).filter((t) => WALL_KINDS.includes(t.kind));
+  const types = wallBrushTypes(s.model);
   const color = (id: Id | null) => (id ? s.model.materials[id]?.color : undefined);
   return (
     <div class="elev-brushes" data-testid="elevation-zone-palette">

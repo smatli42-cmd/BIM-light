@@ -15,6 +15,7 @@ import {
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
+import { actionDone } from '../../session/elevation-tools.ts';
 
 /** Zásah do úchytu (px), práh tažení (px) a dosah přichycení (px). */
 const HIT_PX = 10;
@@ -82,7 +83,7 @@ export class OriginInput {
       const m = o && this.moveTo(o, alt ? at : { x: roundTo(at.x), y: roundTo(at.y) }, alt);
       if (m) {
         this.s.run('covering.setOrigin', m.params);
-        if (!this.s.elevationEdit.lock) delete this.s.elevationEdit.pickOrigin;
+        actionDone(this.s.elevationEdit);
         this.shown = this.shownPanel = null;
         this.s.changed();
       }

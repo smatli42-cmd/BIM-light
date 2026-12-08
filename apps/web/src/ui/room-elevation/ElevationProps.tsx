@@ -13,6 +13,7 @@ import { ZoneEditor } from '../infobox/CoveringZones.tsx';
 import { ZonePick } from '../infobox/CoveringZonePick.tsx';
 import { BrushPalette } from './BrushPalette.tsx';
 import { DividerProps } from './DividerProps.tsx';
+import { currentFace } from './part-actions.ts';
 
 type Props = { s: Session; r: Room };
 
@@ -55,8 +56,7 @@ function caption(f: FacePick | null): string {
 }
 
 export function ElevationProps({ s, r }: Props) {
-  const raw = s.selection.face;
-  const f = raw && raw.roomId === r.id ? raw : null;
+  const f = currentFace(s, r);
   return (
     <aside class="elev-props infobox" data-testid="elevation-props">
       <div class="elev-props-head" data-testid="elevation-props-head">

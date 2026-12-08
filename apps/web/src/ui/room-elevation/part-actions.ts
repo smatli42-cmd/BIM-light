@@ -1,16 +1,27 @@
 // Akce s vybranými díly dělení ploch (návrh dělení ploch 3.3): společné pro info box › Plocha povrchu,
 // menu pravého tlačítka a klávesy okna výkresu obkladu. Každá = jeden příkaz z registru = jeden krok Zpět.
 import {
+  divisionFor,
   faceKey,
   type ElevationDividerHit,
   type ElevationPart,
   type FaceSide,
   type Id,
+  type Room,
 } from '@bim-light/core';
 import type { FacePick } from '../../session/selection.ts';
 import type { Session } from '../../session/session.ts';
 
 type Face = { roomId: Id; wallId: Id; side: FaceSide };
+
+/** Výběr líce místnosti `r`; dělicí čára, která už neexistuje (Zpět, sloučení), z výběru vypadne. */
+export function currentFace(s: Session, r: Room): FacePick | null {
+  const f = s.selection.face;
+  if (!f || f.roomId !== r.id) return null;
+  if (!f.divider || divisionFor(r, f.wallId, f.side).dividers.some((d) => d.id === f.divider)) return f;
+  const { divider: _gone, ...rest } = f;
+  return rest;
+}
 
 /** Vybere díly `ids` líce (první = hlavní, ostatní pro Sloučit); prázdné = jen líc. */
 export function selectParts(s: Session, f: Face, ids: readonly string[]) {

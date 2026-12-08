@@ -28,3 +28,8 @@ export function setTool(e: ElevationEdit, tool: ElevationTool, brush: string | n
 export function actionDone(e: ElevationEdit): void {
   if (!e.lock) setTool(e, 'select');
 }
+
+/** Zámek nástroje (L / tlačítko): po akci nástroj zůstane. */
+export function toggleLock(e: ElevationEdit) {
+  e.lock = !e.lock;
+}
