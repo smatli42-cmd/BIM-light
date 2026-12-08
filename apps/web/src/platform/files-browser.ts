@@ -4,7 +4,7 @@
 import { PROJECT_EXTENSION, type FileRef, type ProjectFiles } from '@bim-light/core';
 import { STORES, tx } from './idb.ts';
 
-interface Handle {
+export interface Handle {
   readonly name: string;
   getFile(): Promise<File>;
   createWritable(): Promise<{ write(t: string): Promise<void>; close(): Promise<void> }>;
@@ -18,19 +18,19 @@ export interface BrowserFileRef extends FileRef {
 
 const TYPES = [{ description: 'Projekt BIM-light', accept: { 'application/json': [PROJECT_EXTENSION] } }];
 
-interface Pickers {
+export interface Pickers {
   showOpenFilePicker?(o: unknown): Promise<Handle[]>;
   showSaveFilePicker?(o: unknown): Promise<Handle>;
 }
-const pickers = () => window as unknown as Pickers;
+export const pickers = () => window as unknown as Pickers;
 
 /** Souborové API je k dispozici (Chrome, Edge). */
 export const hasFileAccess = () =>
   typeof pickers().showOpenFilePicker === 'function' && typeof pickers().showSaveFilePicker === 'function';
 
-const cancelled = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
+export const cancelled = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
 
-function download(name: string, text: string) {
+export function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
@@ -40,12 +40,15 @@ function download(name: string, text: string) {
 }
 
 /** Výběr souboru bez souborového API; zrušení dialogu = null. */
-function pickWithInput(): Promise<File | null> {
+export function pickWithInput(
+  accept = `${PROJECT_EXTENSION},application/json`,
+  testid = 'project-file-input',
+): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = `${PROJECT_EXTENSION},application/json`;
-    input.dataset['testid'] = 'project-file-input';
+    input.accept = accept;
+    input.dataset['testid'] = testid;
     input.style.display = 'none';
     input.addEventListener('change', () => (resolve(input.files?.[0] ?? null), input.remove()));
     input.addEventListener('cancel', () => (resolve(null), input.remove()));
@@ -54,7 +57,7 @@ function pickWithInput(): Promise<File | null> {
   });
 }
 
-async function writeHandle(h: Handle, text: string) {
+export async function writeHandle(h: Handle, text: string) {
   if (h.queryPermission && (await h.queryPermission({ mode: 'readwrite' })) !== 'granted') {
     const p = await h.requestPermission?.({ mode: 'readwrite' });
     if (p !== 'granted') throw new Error('prohlížeč nepovolil zápis do souboru');

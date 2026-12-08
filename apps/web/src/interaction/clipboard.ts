@@ -1,7 +1,10 @@
 // Schránka (Ctrl+C / Ctrl+V / Ctrl+D): samotné stěny jako popis stěn a jejich napojení (vložení přes wall.paste
 // funguje i po smazání originálu); výběr s jinými prvky nebo se skupinami jako výběr pro selection.copy
 // (všechny druhy, skupina = nová instance; skupiny-rozbor chyba 4) – originál musí při vložení existovat.
+// Navíc nese balíček s plnými daty (kopie mezi projekty, clip-share.ts): ten se použije v jiném projektu
+// nebo když originál zmizel.
 import {
+  type ClipPackage,
   boundsOf,
   connectionsWithin,
   findWall,
@@ -23,6 +26,14 @@ export interface Clipboard {
   readonly base: Vec2;
   /** Výběr všech druhů (vloží se kopií výběru, celé skupiny jako nové instance); chybí = jen stěny. */
   readonly sel?: SelectionIds;
+  /** Projekt, ve kterém se kopírovalo (jiný projekt = vložení z balíčku). */
+  readonly projectId?: Id;
+  /** Balíček s prvky a jejich typy, materiály a šrafami (vložení do jiného projektu). */
+  readonly pkg?: ClipPackage;
+  /** Proč výběr nejde do jiného projektu (okno bez stěny…); hláška při vložení jinam. */
+  readonly packError?: string;
+  /** Kdy se kopírovalo (ms): novější schránka z jiné karty vyhrává. */
+  readonly stamp?: number;
 }
 
 /** Ctrl+C výběru: jen stěny bez skupin = popis stěn, jinak výběr všech druhů. Null = nic k zkopírování. */

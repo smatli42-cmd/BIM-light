@@ -6,6 +6,7 @@ import { saveTrace } from '../session/screen-stored.ts';
 import { show3D } from '../view3d/state.ts';
 import { endReveal } from '../view3d/reveal.ts';
 import { copyToClipboard } from './clipboard.ts';
+import { packClip, pullShared } from './clip-share.ts';
 import { openSelectedSettings } from '../session/frame-dialog.ts';
 import { groupKey, selectedGroups, toggleSuspend } from '../session/groups.ts';
 import { excludeSelected } from '../session/group-actions.ts';
@@ -16,8 +17,9 @@ import { boxPick } from './tools/select/box-pick.ts';
 
 /** Ctrl+C (do schránky) a Ctrl+D (rovnou vložit) – výběr všech druhů (skupiny-rozbor chyba 4). */
 function copyKey(s: Session, paste: boolean): boolean {
-  const clip = copyToClipboard(s.model, moveSelectionParams(s.selection), selectedGroups(s).length > 0);
-  s.clipboard = clip ?? s.clipboard;
+  const sel = moveSelectionParams(s.selection);
+  const clip = copyToClipboard(s.model, sel, selectedGroups(s).length > 0);
+  s.clipboard = clip ? { ...clip, ...packClip(s, sel) } : s.clipboard;
   if (clip && paste) s.setTool('paste');
   else if (clip) s.toast('Zkopírováno do schránky.');
   return true;
@@ -51,8 +53,9 @@ function ctrlKey(s: Session, key: string): boolean {
       return true;
     case 'c':
       return copyKey(s, false);
+    // Ctrl+V: novější výběr z jiné karty (kopie mezi projekty) nahradí vlastní schránku.
     case 'v':
-      s.setTool('paste');
+      void pullShared(s).then(() => s.setTool('paste'));
       return true;
     case 'k':
       s.setTool('scale');
