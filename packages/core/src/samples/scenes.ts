@@ -96,6 +96,7 @@ import { DIVISION_SCENE, ELEVATION_CONTROLS_SCENE } from './scenes-deleni-ploch.
 import { MATERIALS_SCENE } from './scenes-materialy.ts';
 import { STAIR_MATERIALS_SECTION_SCENE } from './scenes-schodiste-materialy.ts';
 import { STAIR_PICTURE_SCENE } from './scenes-schodiste-obrazky.ts';
+import { STAIR_LANDING_BODY_SCENE } from './scenes-schodiste-podesta.ts';
 import { FINISH_BUILDUP_SCENE } from './scenes-skladba-uprava.ts';
 import { COPY_BETWEEN_PROJECTS_SCENE } from './scenes-kopie.ts';
 import { COMPOSITION_TAG_SCENE, SECTION_GRIPS_SCENE } from './scenes-rezy-starsi.ts';
@@ -106,6 +107,7 @@ import {
 } from './scenes-nastaveni-zobrazeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  STAIR_LANDING_BODY_SCENE,
   STAIR_PICTURE_SCENE,
   TEMPLATE_SCENE,
   SAVED_VIEWS_SCENE,

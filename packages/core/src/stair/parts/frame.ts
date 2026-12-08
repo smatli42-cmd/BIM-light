@@ -52,6 +52,8 @@ export interface RunCtx {
   /** Tloušťka stupnice a podstupnice na rameni (0 = díl chybí). */
   readonly tread: number;
   readonly riser: number;
+  /** Tloušťka pochozí vrstvy na podestách (stupnice s `landings`; 0 = deska podesty je nahoře). */
+  readonly landingTread: number;
   /** Rameno začíná na podlaze (zakončení dole) / končí v podlaží nad (zakončení nahoře). */
   readonly foot: boolean;
   readonly head: boolean;
@@ -94,6 +96,7 @@ export function runCtx(g: StairGeometry, run: StairRun, parts: readonly StairPar
     run,
     tread: tread?.thickness ?? 0,
     riser: riser?.thickness ?? 0,
+    landingTread: partsOfKind(parts, 'tread').find((t) => t.landings)?.thickness ?? 0,
     foot: run.index === 0,
     head: run.index === last && Math.abs(run.zEnd - g.top) < 1,
     lat: [right, left],

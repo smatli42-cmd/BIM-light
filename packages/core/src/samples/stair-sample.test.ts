@@ -28,7 +28,9 @@ describe(`${K}: scény schodiště`, () => {
       expect(stairChecks(m, s, g).filter((c) => !c.ok)).toEqual([]);
       const solids = stairSolids(g);
       expect(solids.filter((x) => x.key.includes('tread'))).toHaveLength(key === 'schodiste-u' ? 16 : 17);
-      for (const x of solids) expect(x.faces.length).toBeGreaterThanOrEqual(6);
+      // Klín pod podestou (trojboký hranol, hlášení 2026-12-09) má 5 stěn, ostatní kusy aspoň 6.
+      for (const x of solids)
+        expect(x.faces.length).toBeGreaterThanOrEqual(x.key.endsWith(':landing') ? 5 : 6);
     },
   );
 

@@ -3,6 +3,7 @@
 // podstupnice dozadu – hotové hrany stupňů zůstávají na kostře. Spodek: rovnoběžně se sklonem (tloušťka kolmo),
 // zubatý (lomenice – tloušťka svisle i vodorovně) nebo vodorovně (plné stupně) na nosnou úroveň.
 import type { StairSolid } from '../solids.ts';
+import { landingJoins, landingSoffit, soffitAt } from './body-landing.ts';
 import { bearingLevel, clipFoot, endExtra } from './ends.ts';
 import { box, clipZ, extrude, type RunCtx, type Sec } from './frame.ts';
 import type { StairBodyPart } from './types.ts';
@@ -12,14 +13,10 @@ import type { StairBodyPart } from './types.ts';
  * stupnici) posunutá o tloušťku kolmo ke sklonu (Revit *Structural depth*, Archicad tloušťka konstrukce).
  */
 function parallel(c: RunCtx, p: StairBodyPart, k: number, floor: number): Sec {
-  const { run } = c;
-  const h = run.rise;
-  const b = run.going || 1;
-  const t = p.thickness / Math.cos(Math.atan2(h, b));
   const u0 = c.edge(k - 1) + c.riser;
   const u1 = c.edge(k) + c.riser;
   const top = c.top(k) - c.tread;
-  const soffit = (u: number) => run.zStart - c.tread + ((u - c.riser) * h) / b - t;
+  const soffit = soffitAt(c, p);
   const bot = (u: number) => Math.min(top - 10, Math.max(soffit(u), floor));
   const sec: Sec = [[u0, bot(u0)]];
   const [s0, s1] = [soffit(u0), soffit(u1)];
@@ -41,7 +38,11 @@ function stepped(c: RunCtx, p: StairBodyPart, k: number, floor: number): Sec[] {
 
 /** Úroveň, pod kterou těleso ramene nejde: dole nosná úroveň zakončení, nad podestou spodek její desky. */
 const floorOf = (c: RunCtx, p: StairBodyPart): number =>
-  c.foot ? bearingLevel(c.g.bottom, p.foot, c.g.floors?.foot) : c.run.zStart - c.tread - p.thickness;
+  c.foot
+    ? bearingLevel(c.g.bottom, p.foot, c.g.floors?.foot)
+    : p.landings
+      ? landingSoffit(c, p, c.run.zStart)
+      : c.run.zStart - c.tread - p.thickness;
 
 /** Tělesa dílu `body` na rovném rameni. */
 export function bodyRun(c: RunCtx, p: StairBodyPart, materialId: string | null): StairSolid[] {
@@ -60,7 +61,10 @@ export function bodyRun(c: RunCtx, p: StairBodyPart, materialId: string | null):
     else push(box(c.edge(k - 1) + c.riser, c.edge(k) + c.riser, floor, c.top(k) - c.tread), key);
   }
   if (c.foot) {
-    const at = { u: c.riser, level: floor, height: p.thickness, topLimit: c.top(1) - c.tread };
+    // Dosedací plocha sahá až ke spodnímu líci ramene (jedno těleso, žádná dutina nad blokem).
+    const reach = p.bottom === 'parallel' ? soffitAt(c, p)(c.riser + p.foot.length) - floor : 0;
+    const height = Math.max(p.thickness, reach);
+    const at = { u: c.riser, level: floor, height, topLimit: c.top(1) - c.tread };
     endExtra(p.foot, at, 'foot').forEach((s, i) => raw(s, `run:${n}:body:foot:${i + 1}`));
   }
   if (c.head) {
@@ -68,5 +72,6 @@ export function bodyRun(c: RunCtx, p: StairBodyPart, materialId: string | null):
     const at = { u: c.edge(c.run.treads) + c.riser, level, height: p.thickness, topLimit: c.g.top - c.tread };
     endExtra(p.head, at, 'head').forEach((s, i) => raw(s, `run:${n}:body:head:${i + 1}`));
   }
+  landingJoins(c, p).forEach((s, i) => raw(s, `run:${n}:body:landing:${i + 1}`));
   return out;
 }

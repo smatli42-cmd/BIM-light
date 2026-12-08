@@ -7,6 +7,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { add, dot, leftNormal, mid, mul, sub } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
+import { kneeSec } from './parts/body-landing.ts';
 import { assemblySolids } from './parts/solids.ts';
 import { assembledSolids } from './solids-assembled.ts';
 import { withCustomSolids } from './solids-custom.ts';
@@ -39,7 +40,8 @@ function treadSection(u0: number, u1: number, top: number, soffit: (u: number) =
 function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[] {
   const { rise: h, going: b } = run;
   const t = g.type.slabThickness / Math.cos(Math.atan2(h, b));
-  const soffit = (u: number) => run.zStart + h + (u * h) / b - t;
+  // Spodní líc = čára kořenů stupňů (vnitřní rohy) posunutá o tloušťku kolmo – stejně jako skladba (body.ts).
+  const soffit = (u: number) => run.zStart + (u * h) / b - t;
   const floor = run.index === 0 ? g.bottom : run.zStart - g.type.slabThickness;
   const n = mul(leftNormal(run.dir), width / 2);
   const at = (u: number, z: number, side: number) =>
@@ -63,6 +65,17 @@ function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[]
       sec.map(([u, z]) => at(u, z, 1)),
     );
     out.push({ faces, key: `run:${run.index + 1}:tread:${i}` });
+  }
+  // Konec ramene na podestě: spodní líc ramene přejde do spodního líce podesty v průsečíku (hlášení 2026-12-09).
+  const landing = g.layout.landings.find((l) => Math.abs(l.z - run.zEnd) < 1);
+  const knee =
+    landing && kneeSec(run, landing, us[run.treads] as number, soffit, run.zEnd - g.type.slabThickness);
+  if (knee) {
+    const faces = prism(
+      knee.map(([u, z]) => at(u, z, -1)),
+      knee.map(([u, z]) => at(u, z, 1)),
+    );
+    out.push({ faces, key: `run:${run.index + 1}:landing` });
   }
   return out;
 }
