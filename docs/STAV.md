@@ -9,55 +9,13 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 ## Hotovo
 
 ### Dělení ploch D1 – stěny svisle a vodorovně, n × m, slučování do L (2026-12-08) – v `docs/STAV-povrchy.md` (Rozhodl Code D1 1–7), scéna `?ukazka=deleni-ploch`, stěna C v `?ukazka=dum`
-
-- Jádro `division/` (čáry, buňky, podpisy, díly), migrace 79 → 80, příkazy `covering.divide` … `removeDivider`,
-  dotaz `covering.division`; výkres obkladu: Dělit (X), výběr a Shift+klik, menu pravého tlačítka, info box díl.
-
 ### Most k AI naživo M1 a M2 – zápis a ověření snímkem v otevřeném programu (2026-12-08) – v `docs/STAV-ai.md` (Rozhodl Code 22–38), scény `?ukazka=most-nazivo`, `most-nazivo-snimek`
-
-- M1: most (MCP) je server WebSocket na 127.0.0.1 (porty 17321–17325); *Soubor › Připojit AI*, pruh; `app_list`,
-  `app_use`, `app_state`; nástroje schodiště nad živým modelem, dávka = jeden krok Zpět „AI: …“, zámek, Přerušit.
-- M2: `app_capture` (PNG plátna 2D / 3D, jak ho vidí uživatel, nejvýš 1 600 px, k AI jako obrázek), `app_view`
-  (pohled, podlaží, 2D / 3D, přiblížení), `app_selection`, chyby programu od připojení v `app_state`; pokyny AI:
-  po každém zápisu snímek + stav, nejvýš tři kola oprav. 3D okno už nemá trvalý `preserveDrawingBuffer`.
-
 ### Nastavení zobrazení NZ1 – jádro a významy čar (2026-12-08) – v `docs/STAV-zobrazeni.md` (Rozhodl Code 1–13, návod pro NZ2–NZ8), scéna `?ukazka=nastaveni-zobrazeni`
-
-- Katalog položek kresby a významy čar jako data (projekt, styl), funkce grafiky zná položku (`g.item`), šest
-  pater i „proč“; migrace 78 → 79, balíček zobrazení 12 → 13. `LINE_USE` a `ABOVE_PEN` zrušeny (nález U1-1).
-- Příkazy `display.setItems` / `resetItems` / `setLineMeanings`, dotazy `display.items` / `display.compare`;
-  okno Nastavení zobrazení (styly vedle sebe, pero, typ čáry, viditelnost, upraveno, obnovit výchozí).
-- **Pojistky pro všechny sessions:** zlaté snímky kresby (`tools/golden-drawings.test.mjs` – změněný i chybějící
-  otisk je chyba; nová scéna nebo záměrná změna kresby = `ZLATE_SNIMKY=zapis npx vitest run tools/golden-drawings`)
-  a ráčna ESLint (v generátorech nesmí přibýt pevné pero, typ čáry ani podmínka na podrobnost).
-
 ### Kopie prvků mezi projekty (2026-12-08) – v `docs/STAV-kopie-mezi-projekty.md` (průzkum Revit / Archicad, Rozhodl Code), scéna `?ukazka=kopie-mezi-projekty`
-
-- Balíček výběru s typy, skladbami, materiály a šrafami (závislosti podle kontroly celistvosti), příkaz
-  `clipboard.paste` (jedno Zpět; stejný obsah = cílový typ, jiný obsah = „Název (2)“), dotazy `clipboard.pack`,
-  `clipboard.inspect`; Ctrl+C / Ctrl+V mezi kartami, *Soubor › Uložit výběr do souboru… / Vložit ze souboru…*;
-  most k AI `clipboard_saveFile`, `clipboard_pasteFile` (schodiště z jednoho `.bim` do druhého).
-
 ### Skladba × úprava povrchu (2026-12-08) – v `docs/STAV-povrchy.md` (Rozhodl Code 37–47), scéna `?ukazka=skladba-uprava`
-
-- Kategorie materiálu Povrchové úpravy (migrace 77 → 78), upozornění na omítku a dlažbu zadané dvakrát
-  (`covering.finishCheck`), kód odstínu NCS / RAL u typu úpravy, Výpis povrchových úprav místností.
-
 ### Okno AI K6b – kresba zpět AI jako obrázek, kolo a čas běhu, cena rozhovoru, opravy z kontroly (2026-12-08) – v `docs/STAV-ai.md` (Rozhodl Code 19–21), scéna `?ukazka=schodiste-ai-okno&ai`
-
-- AI si výsledek nechá nakreslit a prohlédne obrázek PNG; odolnost: výjimka nástroje, chyba API, změna projektu.
-
 ### Okno AI K6a – vlastní klíč, zadání slovy, náhled dávky, Potvrdit / Zahodit (2026-12-08) – v `docs/STAV-ai.md` (Rozhodl Code 10–18), scéna `?ukazka=schodiste-ai-okno&ai`
-
-- Pravá lišta › AI: rozhovor s Claude přes vlastní klíč (jen v prohlížeči), nástroje registru nad kopií projektu,
-  náhled (kresba, n × h × b, nálezy, příkazy), Potvrdit = jeden krok Zpět; nápověda *Okno AI* (klíč, cena).
-
 ### Nástroj Materiály – záložka v Editoru typů, „…“ u výběru, λ ρ c μ, knihovna, hromadné přidání (2026-12-08) – v `docs/STAV-materialy.md` (Rozhodl Code 1–13), scéna `?ukazka=materialy`
-
-- Editor typů › Materiály (seznam po kategoriích s λ, náhled, Načíst z knihovny, vlastnosti, Nový / Duplikovat /
-  Smazat s náhradou); „…“ u všech výběrů materiálu vrátí vybraný materiál stejným příkazem; migrace 76 → 77;
-  příkazy `material.createMany`, `material.load`, dotaz `material.library`; fronta 13-2.
-
 ### Schodiště K5b – úprava zlomu a popisu, podlaží nad od zlomu, detaily nástupu a výstupu, výpis (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 149–154), scény `?ukazka=schodiste-znacka-uprava`, `schodiste-detaily`
 ### Schodiště K5a – kóty v půdorysu, řez schodištěm, E6, E7 (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 140–148), scény `?ukazka=schodiste-vykres`, `schodiste-rez-tocite`
 ### Výkres obkladu – připomínky uživatele: A rozpiska se vzorky, B posun počátku spárořezu, C volné dělení stěny, doplnění 1–3, D strop a niky (2026-12-07) – v `docs/STAV-povrchy.md` (Rozhodl Code 3, 4, 5, 27–36), scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, `?ukazka=deleni-steny`, `?ukazka=krizek-sparorezu`, `?ukazka=nika-strop`
@@ -79,7 +37,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 ### Kolo 6 oprav z revize – odolnost kresby a testy ukázek (2026-12-04) – v `docs/STAV-odolnost-kresby.md` (Rozhodl Code 1–12), zkusit `?ukazka=vikyr-strecha` (pohled Východní)
 ### Kolo 5 (5a–5c) oprav z revize – registr druhů prvků (2026-12-03) – v `docs/STAV-registr-druhu.md` (Rozhodl Code 1–9, 5b-1 až 5b-8, 5c-1 až 5c-8), scéna `?ukazka=registr-druhu`
 
-Podrobnosti kroků od „Schodiště K5b“ výše a následujících jsou v `docs/STAV-archiv-4.md` (starší v `STAV-archiv*.md`):
+Podrobnosti kroků od „Dělení ploch D1“ výše a následujících jsou v `docs/STAV-archiv-4.md` (starší v `STAV-archiv*.md`):
 
 ### Kola 2–4 oprav z revize (2026-12-03)
 ### Revize kódu a oprava 05-1 – pojistky ukládání během lekce (2026-12-02)
