@@ -1,9 +1,22 @@
-# Most k AI (MCP) – stav práce
+# AI – most (MCP) a okno AI v aplikaci – stav práce
 
-Etapa K0 návrhu `docs/navrh-schodiste-ai-2.md` (část 3 a 6, rozhodnutí v `navrh-schodiste-ai-2-rozhodnuti.md`).
+Etapa K0 (most) a K6 (okno AI) návrhu `docs/navrh-schodiste-ai-2.md` (část 3 a 6, rozhodnutí v `navrh-schodiste-ai-2-rozhodnuti.md`).
 Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky s AI v `packages/mcp/eval/README.md`.
 
 ## Hotovo
+
+### K6a okno AI v aplikaci (2026-12-08) – scéna `?ukazka=schodiste-ai-okno&ai`
+
+- Pravá lišta › **AI**: rozhovor, vlastní klíč k API Claude (Nastavení AI: klíč, model, strop kol), zadání slovy.
+  AI pracuje nástroji registru (stejná sada jako most K0, sdílené popisy `ai-session/api-tools.ts` a pokyny
+  `ai-session/instructions.ts`) nad **kopií** projektu; projekt se nemění.
+- **Náhled dávky**: kresba půdorysu každého dotčeného schodiště (`drawing.render`), n × h × b, nálezy kontroly,
+  seznam příkazů; **Potvrdit** = přehrání zápisů do projektu jako jeden krok Zpět (`replayWrites`, stejná id),
+  **Zahodit** = beze stopy (AI se to dozví v dalším dotazu).
+- Chyby API česky (neplatný klíč, limit, síť, kredit, přetížení), Přerušit, strop kol, odhad ceny dotazu.
+- Jádro: záznam zápisů sezení (`WriteLog`), `Editor.withIds`, `batchPreview`; scénář `ai/scenario-stair-k6.test.ts`.
+  Web: `apps/web/src/ai/` (klient SDK, smyčka nástrojů, stav, akce), `ui/ai/` (panel, nastavení, náhled), e2e
+  `okno-ai.spec.ts` s náhradou API (žádný klíč ani síť v testech). Nápověda *Okno AI* (`zaciname/okno-ai.md`).
 
 ### K3b návrh z prostoru (2026-12-07)
 
@@ -77,6 +90,24 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 9. Zkušební „hráč“ vybírá opravy kontroly bez změny stopy, změnu stopy až nakonec (jako pokyn AI: půdorys jen
    po potvrzení).
 
+10. Okno AI pracuje nad kopií modelu a Potvrdit **přehraje** zaznamenané příkazy do projektu se stejnými id
+    (`Editor.withIds`) jako jeden krok Zpět – žádný nový příkaz „vlož model“, každá změna jde dál přes registr
+    (základ 6). Když se projekt mezitím změnil a přehrání selže, nic se nezapíše a okno to řekne.
+11. Sada okna je sada mostu bez `ai.batch` a `history.undo` (dávku a Zpět řídí okno: Potvrdit / Zahodit).
+12. Okno je sekce pravého panelu (vzor Autodesk Assistant / Archicad AI Assistant – panel vedle výkresu), ne
+    plovoucí okno; `?ai` v adrese ho otevře.
+13. Klíč: `localStorage` pod předponou `bim-light-secret.` (nemaže ho Obnovit rozhraní ani bezpečný start), volba
+    „nepamatovat“ = jen do zavření stránky; v okně jen zkrácený (`sk-ant-…abcd`), tlačítko Smazat klíč. Do
+    projektu, exportu, logu ani adresy se nedostane (hlídá test zdrojů `ai-settings.test.ts`).
+14. Modely: Claude Opus 5.5 (výchozí, nejlepší výsledky) a Sonnet 5.5 (levnější); effort `high`, `max_tokens`
+    16 000, bez streamování (odpovědi jsou krátké, nástroje vrací jádro); záložní model při přetížení (`fallbacks`)
+    zapnutý; mezipaměť promptu (pokyny + nástroje ≈ 18 tisíc tokenů se platí jednou za 5 minut).
+15. Strop 12 kol na dotaz (nastavitelný 3–40); po stropu zůstane rozpracovaný náhled a AI jde říct „pokračuj“.
+16. Ke každému dotazu jde AI řádek „Kontext aplikace“ (aktivní podlaží, vybrané prvky), aby „v tomto otvoru“
+    šlo najít bez dotazu.
+17. Po Potvrdit rozhovor pokračuje nad novou kopií (AI ví, co se zapsalo); Nový rozhovor začne načisto.
+18. Cena dotazu je odhad z ceníku (vstup, výstup, mezipaměť); přesná čísla jsou v Claude Console.
+
 ## Otevřené
 
 - Běh zkušebních zadání se skutečnou AI (Claude Code) – výsledek do tabulky výše; opakovaná chyba = změna pokynů
@@ -84,4 +115,5 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 - Kontrola nevidí schodiště za lícem stěny – oprava „prodloužit rameno“ může vést do zdi (fronta K0-1, K3).
 - `stair.context` bez `region` vrátí celé podlaží (fronta K0-2).
 - `stair.context` zatím neříká, kde je nástup / výstup vůči dveřím (průchodná výška nad dveřmi až v K3).
+- Okno AI: obrázek kresby zpět AI jako PNG a samooprava podle něj (K6b).
 - Další nástroje mostu podle etap K1–K3 (štítky, vazby k hraně, kontrola kolizí); obrázek 3D až s 3D v jádře.

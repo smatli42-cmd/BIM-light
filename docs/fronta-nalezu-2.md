@@ -79,7 +79,6 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | 62-2 | nízký | A | 3D náhled okna vytváří při každé změně typu nový vykreslovač WebGL bez vynuceného zániku kontextu (`window-editor/Preview3D.tsx`). *(podezření)* |
 | 62-3 | nízký | B | Editor typů rozlišuje osm druhů ruční řadou podmínek (`type-editor/TypeEditorDialog.tsx`). |
 | 63-2 | nízký | B | „Zpět změnu vrstev“ pozná změnu vrstev podle českého popisku kroku historie (`bottom/layer-actions.ts`). |
-| 66-2 | nízký | D | Proměnné `--border`, `--ok`, `--warn` motiv nedefinuje – v tmavém motivu zůstane světlá barva (`styles/*.css`). |
 | 66-3 | nízký | D | Pořadí vrstev (`z-index`) je rozeseté po šesti CSS souborech bez přehledu (`styles/*.css`). |
 | K3-4 ([stav](STAV-vykon.md)) | nízký | C | `Gallery.tsx` a `JoinPreviewView.tsx` volají `drawView` / `drawSection` přímo mimo mezipaměť kresby. |
 

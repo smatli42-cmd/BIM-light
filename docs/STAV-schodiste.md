@@ -5,6 +5,11 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### K6a okno AI v aplikaci (2026-12-08) – scéna `?ukazka=schodiste-ai-okno&ai`
+
+- Schodiště jde zadat slovy v okně AI (pravá lišta › AI, vlastní klíč): náhled půdorysu, n × h × b a nálezy
+  `stair.check` před zápisem, Potvrdit = jeden krok Zpět. Podrobně a rozhodnutí v `docs/STAV-ai.md` (K6a, 10–18).
+
 ### K5b úprava značky, podlaží nad, detaily, výpis (2026-12-07) – scény `?ukazka=schodiste-znacka-uprava`, `schodiste-detaily`
 
 - **E11:** `stair.setPlanMark` (zlom na stupni č., natočení zlomu, posun a natočení popisu ramene, zámek) a
