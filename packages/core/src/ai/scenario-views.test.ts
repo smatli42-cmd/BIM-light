@@ -1,0 +1,104 @@
+// AI scénář uložených pohledů (návrh šablon a pohledů 3 a 6, etapa SP2; základy 6, 15, 26): „Ulož pohledy
+// stropů 1.NP a 2.NP v 1:50 do složky Pro statika, v pohledu 2.NP navíc zvýrazni trámy červeně jen tam;
+// 1.NP zamkni na styl“ → ověřit view.list, view.diff u 2.NP = jedno pravidlo, 1.NP beze změn, zámek odmítne
+// úpravu, změna stylu se propíše a úpravu jde uložit do stylu.
+import { describe, expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+interface Row {
+  id: string;
+  name: string;
+  scale: number;
+  folder: string | null;
+  locked: boolean;
+  overrides: number;
+  rules: number;
+}
+interface Diff {
+  otherViews: number;
+  entries: { id: string; part: string; group: string; label: string }[];
+}
+interface Graphics {
+  effect: { lineColor: string };
+  why: { lineColor: { level: number; source: string } };
+}
+const RED = '#c62828';
+
+describe('AI scénář: uložené pohledy (SP2)', () => {
+  it('navrh-sablony-pohledy / část 6: pohledy ve složce, pravidlo jen v pohledu, zámek, uložit do stylu', () => {
+    const c = start();
+    const projekt = must(
+      c.ai
+        .call<{ styles: { id: string; name: string }[] }>('style.summary')
+        .styles.find((s) => s.name === 'Projekt'),
+    ).id;
+    const [np2] = c.ai.call<string[]>('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const beam = (storeyId: string, y: number) =>
+      must(
+        c.ai.call<string[]>('beam.create', {
+          storeyId,
+          role: 'beam',
+          start: { x: 0, y, z: 2500 },
+          end: { x: 5000, y, z: 2500 },
+        })[0],
+      );
+    const b1 = beam(c.storeyId, 1000);
+    const b2 = beam(must(np2), 1000);
+
+    // 1. Dva pohledy stropů v 1:50 ve složce Pro statika (hromadně jedním krokem).
+    const view = (storeyId: string, name: string) =>
+      must(c.ai.call<string[]>('view.create', { storeyId, styleId: projekt, name })[0]);
+    const v1 = view(c.storeyId, 'Stropy 1.NP');
+    const v2 = view(must(np2), 'Stropy 2.NP');
+    c.ai.call('view.setMany', { viewIds: [v1, v2], scale: 50, folder: 'Pro statika' });
+
+    // 2. Trámy červeně jen v pohledu 2.NP: nové pravidlo + pravidla pohledu.
+    const [rule] = c.ai.call<string[]>('rule.create', {
+      name: 'Trámy červeně',
+      conditions: [{ property: 'category', op: 'eq', value: 'beam' }],
+      effect: { lineColor: RED },
+    });
+    c.ai.call('view.setRules', { viewId: v2, ruleIds: [rule] });
+    const g = (elementId: string, viewId: string) =>
+      c.ai.call<Graphics>('element.graphics', { elementId, viewId });
+    expect(g(b2, v2).effect.lineColor).toBe(RED);
+    expect(g(b2, v2).why.lineColor.source).toContain('pravidlo pohledu Stropy 2.NP');
+    expect(g(b1, v1).effect.lineColor).not.toBe(RED);
+
+    // 3. Seznam a výčet úprav: 2.NP = jedno pravidlo, 1.NP beze změn.
+    const list = () => c.ai.call<Row[]>('view.list');
+    expect(list().map((r) => [r.name, r.scale, r.folder, r.overrides])).toEqual([
+      ['Stropy 1.NP', 50, 'Pro statika', 0],
+      ['Stropy 2.NP', 50, 'Pro statika', 1],
+    ]);
+    const diff = c.ai.call<Diff>('view.diff', { viewId: v2 });
+    expect(diff.entries).toMatchObject([
+      { id: `rule:${rule}`, group: 'Pravidla pohledu', label: 'Trámy červeně' },
+    ]);
+    expect(c.ai.call<Diff>('view.diff', { viewId: v1 }).entries).toEqual([]);
+
+    // 4. Zámek 1.NP: místní úpravu odmítne, změna stylu se do pohledu propíše.
+    c.ai.call('view.setLock', { viewId: v1, locked: true });
+    expect(c.ai.raw('view.setRules', { viewId: v1, ruleIds: [rule] }).error?.message).toMatch(/zamčený/);
+    c.ai.call('display.setItems', { styleId: projekt, items: { 'beam.axis': { visible: true } } });
+    const axis = c.ai
+      .call<{ items: { key: string; visible: boolean }[] }>('element.graphics', { elementId: b1, viewId: v1 })
+      .items.find((it) => it.key === 'beam.axis');
+    expect(axis?.visible).toBe(true);
+
+    // 5. Přenést úpravu na 1.NP nejde (zamčený); po odemčení ano, pak vrátit jednu úpravu.
+    expect(c.ai.raw('view.copyOverrides', { fromViewId: v2, toViewIds: [v1] }).error).toBeDefined();
+    c.ai.call('view.setLock', { viewId: v1, locked: false });
+    c.ai.call('view.copyOverrides', { fromViewId: v2, toViewIds: [v1], ids: [`rule:${rule}`] });
+    expect(g(b1, v1).effect.lineColor).toBe(RED);
+    c.ai.call('view.resetOverrides', { viewId: v1, ids: [`rule:${rule}`] });
+    expect(g(b1, v1).effect.lineColor).not.toBe(RED);
+
+    // 6. Uložit do stylu: pravidlo platí ve všech pohledech stylu, 2.NP je beze změn.
+    expect(diff.otherViews).toBeGreaterThanOrEqual(1);
+    c.ai.call('style.applyViewOverrides', { viewId: v2 });
+    expect(c.ai.call<Diff>('view.diff', { viewId: v2 }).entries).toEqual([]);
+    expect(g(b1, v1).effect.lineColor).toBe(RED);
+    expect(list().find((r) => r.id === v2)?.rules).toBe(0);
+  });
+});

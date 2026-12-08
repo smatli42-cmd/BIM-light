@@ -7,3 +7,5 @@ export * from './migrate-v9.ts';
 export * from './temporary.ts';
 export * from './hidden.ts';
 export * from './item-layer.ts';
+export * from './diff.ts';
+export * from './overrides.ts';

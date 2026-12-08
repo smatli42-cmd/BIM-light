@@ -18,6 +18,7 @@ import { projectInfo } from './project.ts';
 import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
 import { planSnapPoint, traceReference } from './trace.ts';
 import { viewInfo } from './views.ts';
+import { viewDiffQuery, viewList } from './view-list.ts';
 import { styleParts } from './style-parts.ts';
 import { styleSummaryQuery } from './style-summary.ts';
 import { displayCompare, displayItems } from './display-items.ts';
@@ -175,6 +176,8 @@ export const CORE_QUERIES = [
   materialLibrary,
   materialPriorities,
   viewInfo,
+  viewList,
+  viewDiffQuery,
   styleParts,
   styleSummaryQuery,
   displayItems,

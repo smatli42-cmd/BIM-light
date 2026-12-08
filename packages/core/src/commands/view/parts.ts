@@ -10,7 +10,7 @@ import type { DimensionSettings } from '../../style/dimension-settings.ts';
 import { withItems, type ItemPatches } from '../../style/items/store.ts';
 import { DRAWING_PART_KEYS } from '../../style/parts.ts';
 import type { Style } from '../../style/types.ts';
-import { styleOf, viewOf } from '../lookup.ts';
+import { editableViewOf, styleOf } from '../lookup.ts';
 import type { Model } from '../../model/types.ts';
 import { NEW_STYLE_PRESETS, styleFromPreset, type NewStylePreset } from '../../style/presets/from-preset.ts';
 import { nextOrder } from './style-manage.ts';
@@ -133,7 +133,7 @@ export const viewSetParts = defineCommand<{ viewId: Id; parts: Record<string, bo
   run(model, p) {
     checkKeys(p.parts);
     const sec = model.sections[p.viewId];
-    const view = sec ?? viewOf(model, p.viewId);
+    const view = sec ?? editableViewOf(model, p.viewId);
     const nextLocal = withItems(view.local, asPatches(p.parts));
     return {
       model: sec

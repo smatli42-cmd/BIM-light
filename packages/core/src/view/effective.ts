@@ -50,7 +50,8 @@ export function isViewModified(view: GraphicView): boolean {
     l.detail !== undefined ||
     l.overrideCombinationId !== undefined ||
     Object.keys(l.categoryGraphics ?? {}).length > 0 ||
-    Object.keys(l.items ?? {}).length > 0
+    Object.keys(l.items ?? {}).length > 0 ||
+    (l.ruleIds?.length ?? 0) > 0
   );
 }
 

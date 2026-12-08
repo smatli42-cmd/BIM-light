@@ -40,19 +40,25 @@ interface Layer {
   readonly items?: ItemValues | undefined;
 }
 
-/** Pravidla z kombinace přepisů, která na prvek platí; první v seznamu má přednost. */
-function ruleLayers(display: DisplaySettings, comboId: string, facts: ElementFacts): Layer[] {
-  const combo = display.overrideCombinations[comboId];
-  if (!combo) return [];
+/** Pravidla ze seznamu, která na prvek platí; první v seznamu má přednost. */
+function ruleLayers(
+  display: DisplaySettings,
+  ruleIds: readonly string[] | undefined,
+  facts: ElementFacts,
+  prefix = '',
+): Layer[] {
   const out: Layer[] = [];
-  for (const id of [...combo.ruleIds].reverse()) {
+  for (const id of [...(ruleIds ?? [])].reverse()) {
     const rule = display.rules[id];
     if (!rule || rule.disabled) continue;
     if (rule.conditions.every((c) => matches(c, facts)))
-      out.push({ level: 3, source: rule.name, effect: rule.effect });
+      out.push({ level: 3, source: prefix + rule.name, effect: rule.effect });
   }
   return out;
 }
+
+const comboRules = (display: DisplaySettings, comboId: string): readonly string[] | undefined =>
+  display.overrideCombinations[comboId]?.ruleIds;
 
 /** Všechna patra od nejnižšího po nejvyšší. */
 function layersFor(display: DisplaySettings, view: GraphicView, facts: ElementFacts): Layer[] {
@@ -65,9 +71,11 @@ function layersFor(display: DisplaySettings, view: GraphicView, facts: ElementFa
     { level: 1, source: facts.ownDefaultSource ?? 'kategorie místnosti', effect: facts.ownDefault },
     items.styleLayer,
     { level: 2, source: `styl ${style?.name ?? '?'}`, effect: style?.categoryGraphics[cat] },
-    ...ruleLayers(display, comboId, facts),
+    ...ruleLayers(display, comboRules(display, comboId), facts),
+    // Pravidla jen pro tento pohled mají přednost před kombinací stylu (návrh šablon a pohledů 3.1).
+    ...ruleLayers(display, view.local.ruleIds, facts, `pravidlo pohledu ${view.name}: `),
     // Filtr rekonstrukce (fáze) má přednost před grafickými přepisy, oba jsou patro pravidel.
-    ...ruleLayers(display, phaseFilterOf(display, view) ?? '', facts),
+    ...ruleLayers(display, comboRules(display, phaseFilterOf(display, view) ?? ''), facts),
     { level: 4, source: 'vzdálená oblast řezu', effect: facts.zoneEffect },
     items.viewLayer,
     { level: 4, source: `pohled ${view.name}`, effect: view.local.categoryGraphics?.[cat] },

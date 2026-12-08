@@ -1,0 +1,121 @@
+// Seznam uložených pohledů (návrh šablon a pohledů 3.2): složky a hromadné změny více pohledů jedním krokem
+// Zpět. Nové pravidlo grafiky pro pravidla pohledu (rule.create; editor pravidel je NZ8).
+import type { Id } from '../../ids/index.ts';
+import { putView, setDisplay } from '../../model/update.ts';
+import { RULE_PROPERTIES } from '../../style/conditions.ts';
+import type { GraphicEffect, Predicate, Rule } from '../../style/types.ts';
+import { styleOf, viewOf } from '../lookup.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+
+const VIEW_IDS: JsonSchema = { type: 'array', items: S.id, minItems: 1, description: 'id uložených pohledů' };
+const FOLDER: JsonSchema = { type: 'string', description: 'složka v Obsah › Pohledy; prázdná = bez složky' };
+
+const folderOf = (f: string): string | undefined => f.trim() || undefined;
+
+export const viewSetFolder = defineCommand<{ viewIds: Id[]; folder: string }>({
+  name: 'view.setFolder',
+  label: 'Složka pohledu',
+  description: 'Přesune pohledy do složky seznamu pohledů (např. „Půdorysy DSP“); prázdná = bez složky.',
+  group: 'Zobrazení',
+  params: S.object({ viewIds: VIEW_IDS, folder: FOLDER }, ['viewIds', 'folder']),
+  run(model, p) {
+    let m = model;
+    for (const id of p.viewIds) {
+      const { folder: _old, ...v } = viewOf(m, id);
+      const folder = folderOf(p.folder);
+      m = putView(m, folder ? { ...v, folder } : v);
+    }
+    return { model: m };
+  },
+});
+
+export const viewSetMany = defineCommand<{
+  viewIds: Id[];
+  styleId?: Id;
+  scale?: number;
+  folder?: string;
+  locked?: boolean;
+}>({
+  name: 'view.setMany',
+  label: 'Upravit vybrané pohledy',
+  description:
+    'Hromadně změní vybraným pohledům styl (místní úpravy se zruší jako u view.setStyle), měřítko, složku nebo ' +
+    'zámek. Zamknout jde jen pohled bez úprav (jinak view.setLock s onConflict). Jeden krok Zpět.',
+  group: 'Zobrazení',
+  params: S.object(
+    {
+      viewIds: VIEW_IDS,
+      styleId: S.id,
+      scale: S.number('jmenovatel měřítka', { exclusiveMinimum: 0 }),
+      folder: FOLDER,
+      locked: { type: 'boolean' },
+    },
+    ['viewIds'],
+  ),
+  run(model, p) {
+    if (p.styleId) styleOf(model, p.styleId);
+    let m = model;
+    for (const id of p.viewIds) {
+      let v = viewOf(m, id);
+      if (p.styleId && p.styleId !== v.styleId)
+        v = { ...v, styleId: p.styleId, local: {}, phaseFilterId: null, activeAnnotationLayerId: null };
+      if (p.scale !== undefined) v = { ...v, scale: p.scale };
+      if (p.folder !== undefined) {
+        const { folder: _old, ...rest } = v;
+        const folder = folderOf(p.folder);
+        v = folder ? { ...rest, folder } : rest;
+      }
+      if (p.locked !== undefined) {
+        if (p.locked && !v.saved) fail('invalid', 'Zamknout jde jen uložený pohled');
+        if (p.locked && (Object.keys(v.local).length || v.phaseFilterId !== null))
+          fail('invalid', `Pohled ${v.name} má úpravy oproti stylu – použij view.setLock s onConflict`);
+        v = { ...v, locked: p.locked };
+      }
+      m = putView(m, v);
+    }
+    return { model: m };
+  },
+});
+
+const PREDICATE: JsonSchema = {
+  type: 'object',
+  properties: {
+    property: S.enumOf([...RULE_PROPERTIES], 'vlastnost prvku'),
+    op: S.enumOf(['eq', 'neq', 'in'], 'porovnání'),
+    value: { description: 'hodnota nebo seznam hodnot' },
+  },
+  required: ['property', 'op', 'value'],
+};
+
+export const ruleCreate = defineCommand<{ name: string; conditions: Predicate[]; effect: GraphicEffect }>({
+  name: 'rule.create',
+  label: 'Nové pravidlo grafiky',
+  description:
+    'Založí pravidlo grafiky (základ 30): všechny podmínky platí → efekt (lineColor, fillColor, visible, ' +
+    'items…). Pravidlo samo nic nedělá, dokud ho nepoužije kombinace přepisů nebo pohled (view.setRules).',
+  group: 'Zobrazení',
+  params: S.object(
+    {
+      name: { type: 'string' },
+      conditions: { type: 'array', items: PREDICATE, minItems: 1 },
+      effect: { type: 'object', description: 'efekt grafiky, např. { "lineColor": "#c62828" }' },
+    },
+    ['name', 'conditions', 'effect'],
+  ),
+  examples: [
+    {
+      name: 'Trámy červeně',
+      conditions: [{ property: 'category', op: 'eq', value: 'beam' }],
+      effect: { lineColor: '#c62828' },
+    },
+  ],
+  run(model, p, ctx) {
+    if (!p.name.trim()) fail('invalid', 'Pravidlo musí mít název');
+    const rule: Rule = { id: ctx.newId(), name: p.name.trim(), conditions: p.conditions, effect: p.effect };
+    const d = model.display;
+    return { model: setDisplay(model, { ...d, rules: { ...d.rules, [rule.id]: rule } }), created: [rule.id] };
+  },
+});
+
+export const VIEW_FOLDER_COMMANDS = [viewSetFolder, viewSetMany, ruleCreate] as const;

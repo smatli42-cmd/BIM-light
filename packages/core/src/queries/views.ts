@@ -9,6 +9,7 @@ import {
   phaseFilterOf,
   styleOfView,
 } from '../view/effective.ts';
+import { viewDiff } from '../view/diff.ts';
 import { defineQuery } from './types.ts';
 
 export const viewInfo = defineQuery<{ viewId: string }, unknown>({
@@ -29,7 +30,11 @@ export const viewInfo = defineQuery<{ viewId: string }, unknown>({
       name: v.name,
       storeyId: v.storeyId,
       style: { id: v.styleId, name: styleOfView(d, v).name },
-      modified: isViewModified(v),
+      modified: isViewModified(v) || viewDiff(d, v).length > 0,
+      overrides: viewDiff(d, v).length,
+      locked: v.locked === true,
+      folder: v.folder ?? null,
+      ruleIds: v.local.ruleIds ?? [],
       detail: detailOf(d, v),
       scale: v.scale,
       activeAnnotationLayerId: activeAnnotationLayer(m, v),

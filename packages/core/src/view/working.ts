@@ -13,6 +13,12 @@ export const workingViewOf = (m: Model, storeyId: Id): View | null =>
 export const savedViews = (m: Model, styleId?: Id): View[] =>
   Object.values(m.views).filter((v) => v.saved && (styleId === undefined || v.styleId === styleId));
 
+/** Uložené pohledy seřazené podle složky a názvu (seznam Obsah › Pohledy, dotaz view.list). */
+export const sortedSavedViews = (m: Model, styleId?: Id): View[] =>
+  savedViews(m, styleId).sort(
+    (a, b) => (a.folder ?? '').localeCompare(b.folder ?? '', 'cs') || a.name.localeCompare(b.name, 'cs'),
+  );
+
 /** Název, který v projektu ještě není („Půdorys 1.NP“, „Půdorys 1.NP (2)“…). */
 export function freeViewName(m: Model, base: string): string {
   return uniqueName(

@@ -11,7 +11,7 @@ import { withItems, type ItemPatches } from '../../style/items/store.ts';
 import type { LineMeaning, LineMeaningKey, LineMeanings } from '../../style/items/types.ts';
 import type { Style } from '../../style/types.ts';
 import type { View } from '../../view/types.ts';
-import { styleOf, viewOf } from '../lookup.ts';
+import { editableViewOf, styleOf } from '../lookup.ts';
 import { putSection } from '../section/section.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -30,7 +30,7 @@ function applyItems(model: Model, t: Target, patches: ItemPatches): Model {
   if (t.styleId) return putStyle(model, withItems(styleOf(model, t.styleId), patches));
   const sec = model.sections[t.viewId as Id];
   if (sec) return putSection(model, { ...sec, local: withItems(sec.local, patches) });
-  const view = viewOf(model, t.viewId as Id);
+  const view = editableViewOf(model, t.viewId as Id);
   return putView(model, { ...view, local: withItems(view.local, patches) } as View);
 }
 

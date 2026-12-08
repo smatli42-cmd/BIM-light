@@ -7,13 +7,17 @@ import { putView } from '../../model/update.ts';
 import type { Detail } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
 import type { View } from '../../view/types.ts';
-import { storeyOf, styleOf, viewOf } from '../lookup.ts';
+import { editableViewOf, storeyOf, styleOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
 const SCALE = S.number('jmenovatel měřítka (50 = 1:50)', { exclusiveMinimum: 0 });
 const change = (model: Model, id: Id, fn: (v: View) => View) => ({
   model: putView(model, fn(viewOf(model, id))),
+});
+/** Změna místních úprav vzhledu – zamčený pohled ji odmítne. */
+const changeLocal = (model: Model, id: Id, fn: (v: View) => View) => ({
+  model: putView(model, fn(editableViewOf(model, id))),
 });
 
 export const viewCreate = defineCommand<{
@@ -99,7 +103,7 @@ export const viewSetLayerState = defineCommand<{
   ),
   run(model, p) {
     if (!model.display.layers[p.layerId]) fail('not-found', 'Vrstva neexistuje');
-    return change(model, p.viewId, (v) => {
+    return changeLocal(model, p.viewId, (v) => {
       const combo =
         model.display.layerCombinations[model.display.styles[v.styleId]?.layerCombinationId ?? ''];
       const cur = v.local.layerStates?.[p.layerId] ??
@@ -119,16 +123,18 @@ export const viewSetDetail = defineCommand<{ viewId: Id; detail: Detail }>({
     'viewId',
     'detail',
   ]),
-  run: (model, p) => change(model, p.viewId, (v) => ({ ...v, local: { ...v.local, detail: p.detail } })),
+  run: (model, p) => changeLocal(model, p.viewId, (v) => ({ ...v, local: { ...v.local, detail: p.detail } })),
 });
 
 export const viewResetToStyle = defineCommand<{ viewId: Id }>({
   name: 'view.resetToStyle',
   label: 'Vrátit styl',
-  description: 'Zruší místní úpravy pohledu; pohled bude přesně podle stylu.',
+  description:
+    'Zruší všechny místní úpravy pohledu (vrstvy, položky, pravidla pohledu, podrobnost, filtr rekonstrukce); ' +
+    'pohled bude přesně podle stylu. Jednu úpravu vrátí view.resetOverrides.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id }, ['viewId']),
-  run: (model, p) => change(model, p.viewId, (v) => ({ ...v, local: {} })),
+  run: (model, p) => change(model, p.viewId, (v) => ({ ...v, local: {}, phaseFilterId: null })),
 });
 
 export const viewSetActiveAnnotationLayer = defineCommand<{ viewId: Id; layerId: Id | null }>({
@@ -158,7 +164,7 @@ export const viewSetOverrideCombination = defineCommand<{ viewId: Id; combinatio
   run(model, p) {
     const id = p.combinationId;
     if (id !== null && !model.display.overrideCombinations[id]) fail('not-found', 'Kombinace neexistuje');
-    return change(model, p.viewId, (v) => {
+    return changeLocal(model, p.viewId, (v) => {
       const { overrideCombinationId: _old, ...local } = v.local;
       return { ...v, local: id === null ? local : { ...local, overrideCombinationId: id } };
     });
@@ -179,7 +185,7 @@ export const viewSetLayerCombination = defineCommand<{ viewId: Id; combinationId
   run(model, p) {
     const combo = p.combinationId ? model.display.layerCombinations[p.combinationId] : null;
     if (p.combinationId && !combo) fail('not-found', 'Kombinace vrstev neexistuje');
-    return change(model, p.viewId, (v) => {
+    return changeLocal(model, p.viewId, (v) => {
       const { layerStates: _drop, ...rest } = v.local;
       return { ...v, local: combo ? { ...rest, layerStates: { ...combo.states } } : rest };
     });
@@ -204,7 +210,7 @@ export const viewSetLayerStates = defineCommand<{
     ['viewId', 'states'],
   ),
   run(model, p) {
-    return change(model, p.viewId, (v) => {
+    return changeLocal(model, p.viewId, (v) => {
       const next = { ...v.local.layerStates };
       for (const [id, st] of Object.entries(p.states)) {
         if (!model.display.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);

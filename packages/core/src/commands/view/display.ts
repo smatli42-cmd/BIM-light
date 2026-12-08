@@ -7,7 +7,7 @@ import { parseDisplayPackage } from '../../style/package.ts';
 import { withItems } from '../../style/items/store.ts';
 import { withPenWidth } from '../../style/pens.ts';
 import type { Style } from '../../style/types.ts';
-import { detailOf, layerState } from '../../view/effective.ts';
+import { detailOf, layerState, PHASE_ALL } from '../../view/effective.ts';
 import { styleOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -17,7 +17,8 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
   name: 'style.saveFromView',
   label: 'Uložit jako styl',
   description:
-    'Uloží aktuální stav pohledu (styl + místní úpravy) jako nový styl a pohled ho začne používat.',
+    'Uloží aktuální stav pohledu (styl + místní úpravy včetně pravidel pohledu a filtru rekonstrukce) jako ' +
+    'nový styl a pohled ho začne používat (bude „beze změn“).',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, name: { type: 'string' } }, ['viewId', 'name']),
   run(model, p, ctx) {
@@ -27,22 +28,35 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
     if (!p.name.trim()) fail('invalid', 'Styl musí mít název');
     const states = Object.fromEntries(Object.keys(d.layers).map((id) => [id, layerState(d, view, id)]));
     const combo = { id: ctx.newId(), name: p.name, states };
+    // Pravidla pohledu jdou do vlastní kombinace přepisů nového stylu (před pravidla stylu).
+    const baseCombo = view.local.overrideCombinationId ?? style.overrideCombinationId;
+    const viewRules = view.local.ruleIds ?? [];
+    const rules = viewRules.length
+      ? {
+          id: ctx.newId(),
+          name: p.name,
+          ruleIds: [...viewRules, ...(d.overrideCombinations[baseCombo]?.ruleIds ?? []).filter((r) => !viewRules.includes(r))],
+        }
+      : null;
+    const phase = view.phaseFilterId === PHASE_ALL ? null : (view.phaseFilterId ?? style.phaseFilterId ?? null);
     const next: Style = {
       ...withItems(style, view.local.items ?? {}),
       id: ctx.newId(),
       name: p.name,
       layerCombinationId: combo.id,
       detail: detailOf(d, view),
-      overrideCombinationId: view.local.overrideCombinationId ?? style.overrideCombinationId,
+      overrideCombinationId: rules?.id ?? baseCombo,
+      phaseFilterId: phase,
       categoryGraphics: { ...style.categoryGraphics, ...view.local.categoryGraphics },
     };
     const display = {
       ...d,
       layerCombinations: { ...d.layerCombinations, [combo.id]: combo },
+      overrideCombinations: rules ? { ...d.overrideCombinations, [rules.id]: rules } : d.overrideCombinations,
       styles: { ...d.styles, [next.id]: next },
     };
-    const m = putView(setDisplay(model, display), { ...view, styleId: next.id, local: {} });
-    return { model: m, created: [next.id, combo.id] };
+    const m = putView(setDisplay(model, display), { ...view, styleId: next.id, local: {}, phaseFilterId: null });
+    return { model: m, created: [next.id, combo.id, ...(rules ? [rules.id] : [])] };
   },
 });
 

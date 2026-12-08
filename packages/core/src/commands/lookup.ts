@@ -23,5 +23,15 @@ export const dimensionOf = (m: Model, id: Id): Dimension =>
 
 export const viewOf = (m: Model, id: Id): View => m.views[id] ?? fail('not-found', `Pohled ${id} neexistuje`);
 
+/** Pohled pro místní úpravu vzhledu; zamčený „přesně podle stylu“ ji odmítne (návrh šablon a pohledů 3.4). */
+export function editableViewOf(m: Model, id: Id): View {
+  const v = viewOf(m, id);
+  if (v.locked) {
+    const style = m.display.styles[v.styleId]?.name ?? '';
+    fail('invalid', `Pohled ${v.name} je zamčený na styl ${style} – odemkněte ho, nebo upravte styl`);
+  }
+  return v;
+}
+
 export const styleOf = (m: Model, id: Id): Style =>
   m.display.styles[id] ?? fail('not-found', `Styl ${id} neexistuje`);

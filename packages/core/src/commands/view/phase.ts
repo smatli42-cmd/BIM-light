@@ -4,7 +4,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { PHASE_ALL } from '../../view/effective.ts';
 import { putView } from '../../model/update.ts';
-import { viewOf } from '../lookup.ts';
+import { editableViewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -18,7 +18,7 @@ export const viewSetPhaseFilter = defineCommand<{ viewId: Id; filterId: Id | nul
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, filterId: { oneOf: [S.id, { type: 'null' }] } }, ['viewId', 'filterId']),
   run(model, p) {
-    const view = viewOf(model, p.viewId);
+    const view = editableViewOf(model, p.viewId);
     checkPhaseFilter(model, p.filterId);
     return { model: putView(model, { ...view, phaseFilterId: p.filterId }) };
   },

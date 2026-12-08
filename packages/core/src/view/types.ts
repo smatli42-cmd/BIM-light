@@ -14,6 +14,11 @@ export interface ViewLocalOverrides {
   readonly categoryGraphics?: CategoryGraphics;
   /** Místní úprava položek kresby (style/items/: vidět / skrýt, pero, typ čáry…); do verze 78 `parts`. */
   readonly items?: ItemValues;
+  /**
+   * Pravidla grafiky jen pro tento pohled (patro 3, mají přednost před kombinací přepisů stylu; návrh šablon
+   * a pohledů 3.1). Seřazený seznam id z `display.rules`, první má přednost.
+   */
+  readonly ruleIds?: readonly Id[];
 }
 
 /** Co z pohledu potřebuje funkce grafiky (půdorys i 3D pohled): styl, místní úpravy, fáze, přepisy. */
@@ -59,4 +64,11 @@ export interface View {
    * Pohled si je pamatuje; nepovinné (starší projekty bez migrace). Jen zobrazení.
    */
   readonly hiddenElements?: readonly Id[];
+  /** Složka v seznamu Obsah › Pohledy (např. „Půdorysy DSP“); chybí / prázdná = bez složky (SP2). */
+  readonly folder?: string;
+  /**
+   * Zámek „přesně podle stylu“ (návrh šablon a pohledů 3.4): místní úpravy vzhledu jsou zakázané. Skrytí
+   * prvků ho neblokuje. Chybí = odemčeno (výchozí).
+   */
+  readonly locked?: boolean;
 }

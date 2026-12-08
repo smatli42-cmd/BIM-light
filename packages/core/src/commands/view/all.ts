@@ -12,6 +12,8 @@ import { viewSetPhaseFilter } from './phase.ts';
 import { elementSetGraphicOverride } from './overrides.ts';
 import { viewDelete, viewLoadSettings, viewRename, viewSave } from './saved.ts';
 import { viewSetCutPlane } from './cut-plane.ts';
+import { VIEW_FOLDER_COMMANDS } from './view-folders.ts';
+import { VIEW_OVERRIDE_COMMANDS } from './view-overrides.ts';
 import {
   viewCreate,
   viewResetToStyle,
@@ -55,4 +57,6 @@ export const VIEW_COMMANDS = [
   displaySetPenWidth,
   displaySetPaperSizes,
   ...DISPLAY_ITEM_COMMANDS,
+  ...VIEW_OVERRIDE_COMMANDS,
+  ...VIEW_FOLDER_COMMANDS,
 ];

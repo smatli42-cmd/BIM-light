@@ -18,6 +18,7 @@ function checkGraphicView(r: Report, o: Owner, v: GraphicView, anyId: ReadonlySe
   );
   r.display(o, 'local.overrideCombinationId', 'overrideCombinations', v.local?.overrideCombinationId);
   for (const id of Object.keys(v.local?.layerStates ?? {})) r.display(o, 'local.layerStates', 'layers', id);
+  v.local?.ruleIds?.forEach((id, i) => r.display(o, `local.ruleIds[${i}]`, 'rules', id));
   for (const id of Object.keys(v.elementOverrides ?? {})) r.stale(o, 'elementOverrides', id, anyId);
   for (const id of v.hiddenElements ?? []) r.stale(o, 'hiddenElements', id, anyId);
   for (const id of v.temporary?.elementIds ?? []) r.stale(o, 'temporary.elementIds', id, anyId);
