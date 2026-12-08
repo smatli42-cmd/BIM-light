@@ -1,6 +1,80 @@
-# BIM-light – stav práce, archiv 4 (podrobnosti hotových kroků 2026-11-30 až 2026-12-06)
+# BIM-light – stav práce, archiv 4 (podrobnosti hotových kroků 2026-11-30 až 2026-12-07)
 
 Přesunuto z `docs/STAV.md` 2026-12-07 se souhlasem uživatele (základ 33, STAV.md měl 42 KB). V `STAV.md` zůstaly nadpisy.
+
+Přesunuto z `docs/STAV.md` 2026-12-08 (druhé rozdělení téhož dne, se souhlasem uživatele; STAV.md měl 41,5 KB):
+kroky 2026-12-06 a 2026-12-07 (schodiště K1a–K5b, výkres obkladu, povrchy v pohledu, řezy, most k AI).
+
+### Schodiště K5b – úprava zlomu a popisu, podlaží nad od zlomu, detaily nástupu a výstupu, výpis (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 149–154), scény `?ukazka=schodiste-znacka-uprava`, `schodiste-detaily`
+
+- `stair.setPlanMark` / `resetPlanMark` (zlom na stupni, popis posunutý, zámek; tažení myší), styl „Podlaží nad“,
+  `stair.details` (1 : 20), výkazy `stairs` a `stair-parts` (fronta 40-3 pro schodiště).
+
+### Schodiště K5a – kóty v půdorysu, řez schodištěm, E6, E7 (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 140–148), scény `?ukazka=schodiste-vykres`, `schodiste-rez-tocite`
+
+- `stair.dimension` (kóty ramen, podest, zrcadla a výška podesty; jdou se schodištěm), `stair.section` (řez nástupním
+  ramenem 1 : 50 s popisem ramen, zakrytými hranami, výškami podest a světlými výškami), dotaz `stair.drawing`.
+
+### Výkres obkladu – připomínky uživatele: A rozpiska se vzorky, B posun počátku spárořezu, C volné dělení stěny, doplnění 1–3, D strop a niky (2026-12-07) – v `docs/STAV-povrchy.md` (Rozhodl Code 3, 4, 5, 27–36), scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, `?ukazka=deleni-steny`, `?ukazka=krizek-sparorezu`, `?ukazka=nika-strop`
+
+- Pod výkresem obkladu rozpiska: číslo, čtvereček vzorku jako na stěně (barva + zmenšený spárořez), formát,
+  spára, m², kusy; mezery mezi řádky z `paperSizes` (příkaz `display.setPaperSizes`), dotaz `roomElevation.list › legend`.
+- Počátek spárořezu: úchyt vždy viditelný, nápověda ve stavovém řádku, tlačítko Posunout počátek (výkres i info box,
+  v půdorysu nástroj), přichytávání k rohu, ose a hranám otvoru, hraně zóny a středu; `covering.setOrigin` s bodem
+  `at`, dotaz `covering.originPoints`.
+- Volné dělení stěny: každá stěna vlastní pruhy, Svislé dělení (klik) a Plocha (obdélník) ve výkresu obkladu – plocha
+  s vlastním typem a spárořezem, hrany vázané na roh líce; příkazy `covering.addRegion / updateRegion / removeRegion`.
+- Doplnění uživatele: křížek počátku přesně na křížení spár (výkres i půdorys, `covering.setOrigin at` = bod křížení),
+  vlastní počátek a křížek každé oddělené části líce (zóna, kus za dveřmi, plocha; `part` v `covering.originPoints`
+  a `covering.setOrigin`), úzké řezy ve výkresu bez výplně, přepínač Úzké řezy v liště (`roomElevation.update narrowCuts`).
+- Opravy z kontroly C: rozdělení stěny nechá plochy na místě, sokl a otvory pod překrytými plochami jednou, nulová
+  šířka plochy se odmítne, poškozená plocha výpočet neshodí (hlásí celistvost).
+- D: výkres celé místnosti kreslí strop vždy (i malbu), rozpiska sčítá m² stropu i boků, nadpraží a parapetu nik;
+  dno niky je ve výkresu i se spárořezem; nika v koupelně scény i ukázkového domu.
+
+### Schodiště K3b – návrh tvaru z prostoru, skladby podlah u nástupu a výstupu (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 117–123), scény `?ukazka=schodiste-navrh`, `schodiste-ai-navrh`
+
+- Dotaz `stair.propose` (3–5 variant tvaru pro prostor, nic nezapisuje) a nosná úroveň dílů podle desek modelu
+  s informací o hrubém prvním / posledním stupni a nálezem nesouladu.
+
+### Povrchy v pohledu na stěnu – výška obkladu tažením, štětec, rozsah místnost / stěna (2026-12-07) – v `docs/STAV-povrchy.md` (návrh `navrh-pohled-steny-edit.md`, Rozhodl Code 20–26), scéna `?ukazka=pohled-steny-edit`
+
+- Ve výkresu obkladu klik do pásu zóny vybere zónu, tažení hranice nastaví výšku (přichycení na celé řady, otvory,
+  jiné stěny), štětec a přetažení typu; výchozí celá místnost, Ctrl / přepínač jen stěna. Příkazy `covering.setZone /
+  splitZone / removeZone / clearOverrides`, dotaz `covering.faceZones`.
+
+### Schodiště K3a – atyp stupně, kolize se stěnami a dveřmi (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 107–116 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-kolize`, `schodiste-atyp`, `schodiste-ai-atyp`
+
+- Vlastní obrys stupně (rozšíření, zaoblení, tvar z 2D kresby, zámek) v půdorysu, 3D i info boxu; kontrola kolizí
+  se stěnami a s prostorem dveří s opravami vyzkoušenými nanečisto; dotaz `input.shapes` pro AI; fronta K0-1, K0-2.
+
+### Schodiště K2 – skladba a díly, zakončení, zkouška Z3 (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 94–105 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-skladby`, `schodiste-z3`
+
+- Typ schodiště nese skladbu dílů (těleso pod stupni, schodnice, stupnice, podstupnice) se zakončením dole a nahoře;
+  čtyři skladby v knihovně, díly ve 3D, řezu, půdorysu a IFC, info box › Typ › Skladba, příkazy a dotazy pro AI.
+
+### Řezy dál – kóty terénu v řezu, plné praporky, Řez A / B ve 3D (2026-12-07) – v `docs/STAV-rezy.md` (Rozhodl Code „Řezy dál“ 1–6), scény `?ukazka=rezy-praporky`, `?ukazka=rez-3d&3d`
+
+- Kóty terénu v řezu navázané na kóty terénu u nároží v půdorysu (`levelDim.terrain`, Okótovat… v záhlaví okna
+  řezu), tlačítko Plné praporky (styl řezu), Řez A / B v rozbalovači řezu 3D okna (`view3d.cutBySection`).
+
+### Most k AI K0 – MCP server, nástroje schodiště pro Claude Code, obrázek půdorysu a řezu (2026-12-07) – v `docs/STAV-ai.md` (Rozhodl Code 1–9 tamtéž), scény `?ukazka=schodiste-ai-hala`, `schodiste-ai-hala-l`
+
+- Balíček `packages/mcp`: AI v Claude Code otevře soubor `.bim`, čte okolí (`stair.context`), zadá schodiště v dávce
+  (jeden krok Zpět), každý zápis vrátí rozdíl a nálezy, `drawing.render` pošle PNG půdorysu a řezu; 12 zkušebních
+  zadání (`npm run eval:ai`). Nápověda *Most k AI*.
+
+### Schodiště K1b, K1c – nástroj, úchopy, značka podle ČSN, zabíhavé stupně v novém modelu (2026-12-07) – v `docs/STAV-schodiste.md` (Rozhodl Code 82–93 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-zabihave-zony`, `schodiste-pulkrouzek-cisla`, `schodiste-kresleni`, `schodiste-uchopy`, `schodiste-u-znacka`
+
+- K1c: zabíhavá zóna ze dvou obecných okrajů (b po tětivě), lom podesta / zabíhavé (`stair.setFootprint › turn`),
+  půlkroužek výstupní čáry, čísla stupňů průběžně přes podlaží, fronta R1207-1 až 3. Otevřené v `STAV-schodiste.md`.
+
+### Schodiště K1a – stopa ze zón, dělení se špendlíky, kostra (2026-12-06) – v `docs/STAV-schodiste.md` (Rozhodl Code 68–81 v `STAV-schodiste-rozhodnuti.md`), scény `?ukazka=schodiste-z1`, `schodiste-spendlik`, `schodiste-stavajici`
+
+- Schodiště se ukládá jako stopa ze zón a pravidla dělení (migrace 74 → 75, kresba dnešních schodišť beze změny); jádro
+  z nich počítá kostru. Stopa je pevná: co nevyjde, hlásí kontrola s opravami jako hotovými příkazy. Příkazy
+  `stair.setFootprint / setDivision / setStep`, dotazy `stair.get / check`; v info boxu Dělení stupňů a tlačítka oprav.
+  Sada pravidel „Stávající schodiště (bez kontrol)“. Otevřené pro K1b v `docs/STAV-schodiste.md`.
 
 Přesunuto z `docs/STAV.md` 2026-12-08 se souhlasem uživatele (STAV.md měl 42 KB): kroky 2026-12-03 až 2026-12-06.
 
