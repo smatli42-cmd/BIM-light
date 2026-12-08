@@ -18,6 +18,10 @@ budoucí výpočet skladby (U, kondenzace podle ČSN 73 0540):
 - **c** – měrná tepelná kapacita [J/(kg·K)], kolik tepla materiál pojme,
 - **μ** – faktor difuzního odporu [–], kolikrát hůř než vzduch propouští vodní páru.
 
+**Kategorie Povrchové úpravy** má materiály úprav povrchů (malby, štuková omítka, obklady, dlažby, vinyl,
+kazety podhledu) – úprava nemá tloušťku a v řezu se nešrafuje (výchozí „bez šrafy“), v prioritách spojování
+je nejníž s omítkami. Jádrová omítka do skladby zůstává v kategorii **Omítky**.
+
 Prázdné pole = neurčeno. Materiály z knihovny mají **orientační tabulkové hodnoty** obecných druhů
 (ČSN 73 0540-3); pro výpočet konkrétní skladby je přepiš hodnotami výrobce.
 

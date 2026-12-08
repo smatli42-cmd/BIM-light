@@ -1,12 +1,17 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-08 – okno AI K6a a K6b v aplikaci (`docs/STAV-ai.md`); nástroj Materiály: záložka v Editoru typů, „…“ u výběru materiálu, λ ρ c μ, knihovna po skupinách, `material.createMany` (`docs/STAV-materialy.md`); 2026-12-07 – schodiště K5 výkres: kóty, řez, úprava značky, detaily, výpis (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-08 – skladba × úprava povrchu: kategorie Povrchové úpravy, omítka a dlažba dvakrát, kód odstínu, výpis povrchových úprav (`docs/STAV-povrchy.md`); okno AI K6a a K6b v aplikaci (`docs/STAV-ai.md`); nástroj Materiály: záložka v Editoru typů, „…“ u výběru materiálu, λ ρ c μ, knihovna po skupinách, `material.createMany` (`docs/STAV-materialy.md`); 2026-12-07 – schodiště K5 výkres: kóty, řez, úprava značky, detaily, výpis (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); 2026-12-06 – schodiště K1a stopa → kostra (`docs/STAV-schodiste.md`), návrh schodiště a AI 2 (`navrh-schodiste-ai-2.md`); 2026-12-04 – schodiště S4a zabíhavé stupně a S5a ocelové (`docs/STAV-schodiste.md`); přejmenování `apps/sandbox` → `apps/web`; průběžná kontrola (`docs/kontrola-kroku.md`, `docs/fronta-nalezu.md`); kola 6–8 oprav z revize; 2026-12-02 – revize kódu (`docs/revize/`), zábradlí S3; starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
 Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` (hotovo i rozhodnutí k potvrzení).
 
 ## Hotovo
+
+### Skladba × úprava povrchu (2026-12-08) – v `docs/STAV-povrchy.md` (Rozhodl Code 37–47), scéna `?ukazka=skladba-uprava`
+
+- Kategorie materiálu Povrchové úpravy (migrace 77 → 78), upozornění na omítku a dlažbu zadané dvakrát
+  (`covering.finishCheck`), kód odstínu NCS / RAL u typu úpravy, Výpis povrchových úprav místností.
 
 ### Okno AI K6b – kresba zpět AI jako obrázek, kolo a čas běhu, cena rozhovoru, opravy z kontroly (2026-12-08) – v `docs/STAV-ai.md` (Rozhodl Code 19–21), scéna `?ukazka=schodiste-ai-okno&ai`
 
@@ -321,7 +326,11 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po K2, 2026-12-07)
+## Největší soubory (po skladbě × úpravě, 2026-12-08)
+
+**Návrh rozdělení (základ 33, k souhlasu uživatele):** `docs/STAV.md` má po kroku skladba × úprava přes 40 KB –
+podrobné Hotovo kroků 2026-12-07 (výkres obkladu, schodiště K1–K5, řezy, most k AI) přesunout do
+`docs/STAV-archiv-4.md` a zde nechat jen nadpisy, jako 2026-12-08.
 
 **Rozděleno 2026-12-08 se souhlasem uživatele:** `docs/STAV-schodiste-rozhodnuti.md` (40 KB) – Rozhodl Code 1–67
 (stará řada S1–S5) je v `docs/STAV-schodiste-rozhodnuti-s.md` (14 KB), zde K1a dál (27 KB).
@@ -340,11 +349,11 @@ Dřív: Rozděleno 2026-11-28 se souhlasem uživatele: „Rozhodl Code (k potvrz
 
 | Řádky | Soubor |
 |---|---|
-| 250 | apps/web/src/interaction/tools/select/select-tool.ts (u limitu – další úchyty přes vlastní soubory, `taper-mode.ts`) |
+| 250 | apps/web/src/session/session.ts (další stav okna do vlastního souboru `session/*.ts`) |
 | 250 | packages/core/src/dimension/layout.ts (kolo 8 – další změna rozvržení kót do vlastního souboru) |
 | 249 | apps/web/src/ui/section/section-input.ts (po kole 4: zrušení rozdělané operace po Zpět) |
 | 249 | packages/core/src/commands/wall/merge-dims.test.ts (kolo 7 – další test do nového souboru) |
-| 250 | packages/core/src/commands/all.ts (další skupina příkazů do vlastního `all.ts` složky) |
+| 249 | packages/core/src/samples/scenes-strechy.ts (další scéna střech do nového souboru) |
 
 Povrchy v pohledu (2026-12-07): `apps/web/src/session/session.ts` 250 (pole `elevationEdit`; další stav okna do vlastního souboru `session/*.ts`), `samples/house.ts` 245.
 Okna v řezu (2026-12-07): tabulka beze změny; `WindowTypeFields.tsx` (247, se skupinou Překlad by přerostl 250 → 187) – popisky do `window-type-labels.ts`, díly okna z `window/solids.ts` do `window/prisms.ts` (společné pro 3D a řez).

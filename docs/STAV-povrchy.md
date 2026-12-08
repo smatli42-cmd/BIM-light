@@ -3,6 +3,28 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
+## Skladba × úprava povrchu (rozhodnutí uživatele 2026-12-08; scéna `?ukazka=skladba-uprava`, podlahy i v `?ukazka=dum`)
+
+- **Platí a zůstává:** skladba (typ stěny / desky) = vrstvy s tloušťkou (zdivo, izolace, jádrová omítka, SDK,
+  potěr, nášlapná vrstva); podlaha je samostatná deska se skladbou podlahy. Úprava povrchu tloušťku nemá
+  a určuje vzhled a kladení. Praxe: česká DPS má skladby zvlášť a výpis povrchových úprav po místnostech zvlášť.
+- **1 Kategorie materiálu Povrchové úpravy** (10. kategorie, hned za Omítkami; `FINISH_CATEGORY`): materiály
+  knihovny úprav v ní, malby a štuková omítka bez šrafy; materiál „Omítka štuková“ pro typ štukové omítky.
+  **Migrace 77 → 78** (`material/migrate-v77.ts`): materiály s původem v knihovně úprav → nová kategorie,
+  vlastní beze změny, kategorie dostane úroveň priority Omítek projektu; doplní Výpis povrchových úprav.
+  Staré kroky 13, 26, 43 zmrazené (otisky revize 03-3 beze změny).
+- **2, 3 Omítka a dlažba zadané dvakrát** (`covering/finish-check.ts`, podlaha místnosti `covering/room-finish.ts`):
+  upozornění (ne chyba) v info boxu › Povrchy (`CoveringWarnings.tsx`), dotaz **`covering.finishCheck`**,
+  pole `warnings` v `covering.room`. Druh `plaster` = „štuková / dekorativní omítka“.
+- **4 Kód odstínu** NCS / RAL, výrobce a výrobek u typu úpravy (`COVERING_TYPE_FIELDS`, okno typů › Povrchy;
+  `coveringType.list` je vrací); jen informace, barvu dává materiál. Bez migrace (nepovinná pole).
+- **5 Výpis povrchových úprav** (`ROOM_FINISHES_SCHEDULE`, zdroj Místnosti, pole `schedule/room-finish-fields.ts`):
+  číslo, název, skladba podlahy, nášlapná vrstva, podlaha, sokl, stěny po zónách, výška obkladu, strop,
+  odstín, výrobek, upozornění.
+- Testy: `covering/finish-check.test.ts`, `schedule/room-finishes.test.ts`, `material/migrate-v77.test.ts`,
+  `samples/skladba-uprava-sample.test.ts`, AI `ai/scenario-finishes.test.ts`, e2e `skladba-uprava.spec.ts`;
+  nápověda `typy-uprav.md` › Skladba, nebo úprava povrchu? a Výpis povrchových úprav, `materialy.md`.
+
 ## Připomínky k výkresu obkladu (2026-12-07; scény `?ukazka=rozpiska-obkladu`, `?ukazka=pocatek-sparorezu`, `?ukazka=deleni-steny`, `?ukazka=nika-strop`)
 
 - **D – strop a niky ve výměrách:** výkres celé místnosti kreslí strop vždy (i malbu), rozpiska sčítá m² všech
@@ -142,6 +164,40 @@ v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
 ## Rozhodl Code (k potvrzení)
 
+Skladba × úprava povrchu (2026-12-08):
+
+37. Kategorie **Povrchové úpravy** hned za Omítkami; priorita spojování = úroveň „Omítky a malby“ (úpravy
+    nejníž, Archicad dává povrchovým materiálům nejnižší prioritu). Migrace dá kategorii úroveň, kterou mají
+    v projektu Omítky – spoje existujících projektů se nezmění.
+38. Výchozí šrafa kategorie = **bez šrafy** (úprava nemá tloušťku, v řezu je nanejvýš čára; Revit finish
+    materiály bez Cut Pattern). V knihovně bez šrafy malby a štuková omítka (dřív šrafa omítek), Sádrokarton
+    podhledu má dál šrafu sádrokartonu. Staré projekty si šrafu nechají (migrace mění jen kategorii).
+39. Do nové kategorie všech 9 materiálů knihovny úprav (i Sádrokarton a Kazeta podhledu); ve starém projektu
+    podle původu (`source.libraryId`), ne podle názvu. Jádrová „Omítka“ základní knihovny zůstává v Omítkách.
+40. Materiál knihovny úprav „Omítka“ se jmenuje **„Omítka štuková“**: nový projekt má vlastní materiál úpravy
+    (typ „Omítka štuková“ dřív sdílel jádrovou Omítku skladby, protože stejné jméno = stejný materiál). Staré
+    projekty se nepřejmenují (název je klíč materiálu).
+41. Druh `plaster` má popisek „štuková / dekorativní omítka“ (id beze změny, žádná migrace).
+42. **Kontrola omítky:** líc stěny v místnosti s úpravou druhu `plaster` (zóny i plochy přes zóny) a krajní
+    vrstva skladby na téže straně (kterýkoli výškový pás) s funkcí povrch z materiálu kategorie Omítky.
+    Čela a ostění se nekontrolují; jedno upozornění na stěnu, stranu a typ.
+43. **Kontrola dlažby:** jen úprava podlahy druhu dlažba a podlahovina (stěrka ne). Podlaha místnosti = deska
+    podlahy navázaná na místnost, jinak deska podlahy téhož podlaží a varianty, ve které leží bod místnosti.
+    Nášlapná vrstva = horní vrstva skladby s funkcí povrch. Tři upozornění: bez desky podlahy, skladba bez
+    nášlapné vrstvy, jiný materiál (jen když má úprava materiál).
+44. Upozornění se neukládají (počítají se z modelu, základ 4); info box ukáže každý text jednou, žlutě nahoře
+    v sekci Povrchy; panel Kontrola (`model.check`) je zatím nemá.
+45. **Kód odstínu** je jedno pole: NCS nebo RAL na začátku (velikost písmen a mezery se srovnají, „ral9010“ →
+    „RAL 9010“), jiný systém = chyba příkazu. Výrobce a výrobek volný text (Revit Identity Data Manufacturer /
+    Model). Nepovinná pole bez migrace: chybí = neurčeno, prázdný text pole odebere; kopie typu je převezme.
+46. **Výpis povrchových úprav** = výchozí výkaz ze zdroje Místnosti, žádný nový zdroj (základ 8). Nová pole
+    zdroje se počítají, jen když je výkaz má. „Podlaha“, „Stěny“, „Strop“ (text razítka) beze změny; nové
+    „Stěny po zónách“ přidá typy, které mají jen některé stěny. Sokl = název + výška zóny; výška obkladu =
+    rozsah horních hran zón a ploch obkladu („1,50–2,10 m“, „do stropu“).
+47. Ukázkový dům: podlahy místností jsou kopie „Podlaha anhydrit s dlažbou 150“ / „s vinylem 150“ – potěr je
+    o nášlapnou vrstvu tenčí, celková tloušťka 150 zůstane (horní líc nosné desky −150 sedí); malba a obklad mají
+    kód odstínu a vymyšleného výrobce. Knihovna typů desek zatím skladbu s nášlapnou vrstvou nemá.
+
 Typy úprav (2026-12-07):
 
 10. Okno typů úprav je záložka Povrchy v Editoru typů (jako stěny, zábradlí), ne samostatné okno; vzor
@@ -248,6 +304,10 @@ Výkres obkladu:
 9. Změna stylu výkresu zruší místní úpravy včetně podrobnosti (stejně jako u řezu).
 
 ## Otevřené
+
+- **Skladba × úprava (2026-12-08):** knihovna typů desek bez skladby podlahy s nášlapnou vrstvou (návrh: P3
+  s dlažbou, P4 s vinylem na pokyn); upozornění v panelu Kontrola; kód odstínu v rozpisce výkresu obkladu;
+  kontrola omítky na ostění a čelech; kontrola omítky jen v pásu, kde zóna leží (teď kterýkoli pás).
 
 - Kazetový podhled: svítidla a výústě v rastru (až budou prvky TZB), závěsná výška podhledu pod stropem
   (dnes rastr leží na stropní ploše místnosti), obvodový L-profil jako čára.
