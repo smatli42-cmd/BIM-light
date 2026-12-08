@@ -24,6 +24,7 @@ import './styles/type-editor.css';
 import './styles/window-editor.css';
 import './styles/roof-frame.css';
 import './styles/beam-schema.css';
+import './styles/type-picture.css';
 import './styles/samples.css';
 import './styles/priorities.css';
 import './styles/dim-settings.css';

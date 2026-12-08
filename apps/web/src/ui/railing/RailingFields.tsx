@@ -14,6 +14,7 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
+import { WithPicture } from '../type-editor/OptionPicture.tsx';
 
 /** Kontrola ČSN 74 3305 se stavem pravidel (✓ / ⚠) a mezí v závorce. */
 export function RailingChecks(props: { checks: readonly RailingCheck[] | null; extra?: ComponentChildren }) {
@@ -90,9 +91,37 @@ const NUMS: Record<string, readonly NumField[]> = {
   ],
 };
 
+/** Klíč obrázku volby (type-picture/railing-options.ts) podle testid pole. */
+const PICS: Record<string, string> = {
+  profile: 'topRail.profile',
+  'post-profile': 'posts.profile',
+  mount: 'posts.mount',
+  'on-tread': 'posts.onTread',
+  infill: 'infill.kind',
+  end: 'end',
+  'rail-w': 'topRail.width',
+  'rail-d': 'topRail.depth',
+  post: 'posts.width',
+  'post-d': 'posts.depth',
+  spacing: 'posts.spacing',
+  anchor: 'posts.anchor',
+  gap: 'infill.spacing',
+  size: 'infill.size',
+  bottom: 'infill.bottomGap',
+  'ext-start': 'extensionStart',
+  'ext-end': 'extensionEnd',
+};
+
 const nums = (title: string, t: RailingType, up: Up) =>
   (NUMS[title] ?? []).map(([label, id, get, patch]) => (
-    <Num key={id} label={label} testid={`railing-type-${id}`} value={get(t)} on={(v) => up(patch(v))} />
+    <Num
+      key={id}
+      label={label}
+      testid={`railing-type-${id}`}
+      pic={PICS[id]}
+      value={get(t)}
+      on={(v) => up(patch(v))}
+    />
   ));
 
 /** Typ zábradlí: Madlo, Sloupky, Výplň, Madlo a úseky. */
@@ -103,33 +132,43 @@ export function RailingTypeSections({ s, t }: { s: Session; t: RailingType | und
   const prof = (part: 'rail' | 'post', profile: string) =>
     s.run('railingType.setProfile', { typeId: t.id, part, profile });
   const pick = (label: string, id: string, value: string, items: Items, on: (v: string) => void) => (
-    <Pick label={label} testid={`railing-type-${id}`} value={value} items={items} on={on} />
+    <Pick label={label} testid={`railing-type-${id}`} pic={PICS[id]} value={value} items={items} on={on} />
   );
   return (
     <>
       <Section title="Madlo">
-        {pick('Profil', 'profile', t.topRail.profile, PROFILES, (v) => prof('rail', v))}
-        {nums('Madlo', t, up)}
+        <WithPicture first="topRail.profile">
+          {pick('Profil', 'profile', t.topRail.profile, PROFILES, (v) => prof('rail', v))}
+          {nums('Madlo', t, up)}
+        </WithPicture>
       </Section>
       <Section
         title="Sloupky"
         info="Na rameni stojí sloupek na každém n-tém stupni, na všech stupních na stejném místě (rozteč po sklonu nejvýš největší rozteč); na podestě a desce v lomech, na koncích a mezi nimi rovnoměrně."
       >
-        {pick('Profil', 'post-profile', t.posts.profile, POST_KINDS, (v) => prof('post', v))}
-        {pick('Kotvení', 'mount', t.posts.mount, MOUNTS, (v) => up({ posts: { mount: v } }))}
-        {pick('Místo na stupni', 'on-tread', t.posts.onTread, ON_TREAD, (v) => up({ posts: { onTread: v } }))}
-        {nums('Sloupky', t, up)}
+        <WithPicture first="posts.mount">
+          {pick('Profil', 'post-profile', t.posts.profile, POST_KINDS, (v) => prof('post', v))}
+          {pick('Kotvení', 'mount', t.posts.mount, MOUNTS, (v) => up({ posts: { mount: v } }))}
+          {pick('Místo na stupni', 'on-tread', t.posts.onTread, ON_TREAD, (v) =>
+            up({ posts: { onTread: v } }),
+          )}
+          {nums('Sloupky', t, up)}
+        </WithPicture>
       </Section>
       <Section title="Výplň">
-        {pick('Výplň', 'infill', t.infill.kind, INFILLS, (v) => up({ infill: { kind: v } }))}
-        {nums('Výplň', t, up)}
+        <WithPicture first="infill.kind">
+          {pick('Výplň', 'infill', t.infill.kind, INFILLS, (v) => up({ infill: { kind: v } }))}
+          {nums('Výplň', t, up)}
+        </WithPicture>
       </Section>
       <Section
         title="Madlo a úseky"
         info="Přesah z typu platí na konci na rameni schodiště (ČSN 73 4130 – přes první a poslední stupeň); u zábradlí jde zadat zvlášť a platí na každém konci."
       >
-        {nums('Madlo a úseky', t, up)}
-        {pick('Zakončení madla', 'end', t.end, ENDS, (v) => up({ end: v }))}
+        <WithPicture first="extensionStart">
+          {nums('Madlo a úseky', t, up)}
+          {pick('Zakončení madla', 'end', t.end, ENDS, (v) => up({ end: v }))}
+        </WithPicture>
       </Section>
     </>
   );

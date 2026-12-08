@@ -49,10 +49,10 @@ export function MaterialPicker(p: MaterialPickerProps) {
 }
 
 /** Výběr materiálu s popiskem (pole formuláře). */
-export function MaterialField(p: MaterialPickerProps & { readonly title: string }) {
-  const { title, ...rest } = p;
+export function MaterialField(p: MaterialPickerProps & { readonly title: string; readonly pic?: string }) {
+  const { title, pic, ...rest } = p;
   return (
-    <label>
+    <label data-pic={pic}>
       {title}
       <MaterialPicker label={title.toLowerCase()} {...rest} />
     </label>

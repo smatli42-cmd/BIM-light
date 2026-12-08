@@ -16,6 +16,7 @@ import { Section } from '../infobox/Section.tsx';
 import { MaterialField } from '../materials/MaterialPicker.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { Num, OptNum, Pick } from './StairFields.tsx';
+import { WithPicture } from '../type-editor/OptionPicture.tsx';
 
 const STRUCTURES = STAIR_STRUCTURES.map((k) => [k, STAIR_STRUCTURE_NAMES[k]] as const);
 const LIBRARY = STAIR_TYPE_LIBRARY.map((x) => [x.key, STAIR_STRUCTURE_NAMES[x.structure]] as const);
@@ -98,22 +99,26 @@ export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefin
   return (
     <>
       <Section title="Konstrukce" testid="stair-structure">
-        {!t.assembly && (
+        <WithPicture first={t.assembly ? 'rulesId' : 'structure'}>
+          {!t.assembly && (
+            <Pick
+              label="Nosná konstrukce"
+              testid="stair-structure-kind"
+              pic="structure"
+              value={t.structure}
+              items={STRUCTURES}
+              on={(v) => up({ structure: v })}
+            />
+          )}
           <Pick
-            label="Nosná konstrukce"
-            testid="stair-structure-kind"
-            value={t.structure}
-            items={STRUCTURES}
-            on={(v) => up({ structure: v })}
+            label="Sada pravidel"
+            testid="stair-rules"
+            pic="rulesId"
+            value={t.rulesId}
+            items={rules}
+            on={(v) => up({ rulesId: v })}
           />
-        )}
-        <Pick
-          label="Sada pravidel"
-          testid="stair-rules"
-          value={t.rulesId}
-          items={rules}
-          on={(v) => up({ rulesId: v })}
-        />
+        </WithPicture>
       </Section>
       <StairAssemblySections s={s} t={t} />
       {!t.assembly && <StairPartsSections s={s} t={t} />}
@@ -122,71 +127,83 @@ export function StairTypeSections({ s, t }: { s: Session; t: StairType | undefin
         testid="stair-plan"
         info="ČSN 01 3420: část pod rovinou řezu plně, nad ní čárkovaně, šikmá čára řezu, výstupní čára s kroužkem a šipkou."
       >
-        <Pick
-          label="Zobrazit"
-          testid="stair-plan-show"
-          value={t.plan.show}
-          items={SHOW}
-          on={(v) => plan('show', v)}
-        />
-        <OptNum
-          label="Rovina řezu nad nástupem"
-          testid="stair-plan-cut"
-          value={t.plan.cutAbove}
-          placeholder="jako pohled"
-          on={(v) => plan('cutAbove', v)}
-        />
-        <Pick
-          label="Čára řezu"
-          testid="stair-plan-line"
-          value={t.plan.cutLine}
-          items={CUT_LINE}
-          on={(v) => plan('cutLine', v)}
-        />
-        <Num
-          label="Úhel čáry řezu (°)"
-          testid="stair-plan-angle"
-          value={t.plan.cutAngle}
-          on={(v) => plan('cutAngle', v)}
-        />
-        <label>
-          Výstupní čára
-          <input
-            type="checkbox"
-            data-testid="stair-plan-walkline"
-            checked={t.plan.walkline}
-            onChange={(e) => plan('walkline', e.currentTarget.checked)}
+        <WithPicture first="plan.show">
+          <Pick
+            label="Zobrazit"
+            testid="stair-plan-show"
+            pic="plan.show"
+            value={t.plan.show}
+            items={SHOW}
+            on={(v) => plan('show', v)}
           />
-        </label>
+          <OptNum
+            label="Rovina řezu nad nástupem"
+            testid="stair-plan-cut"
+            pic="plan.cutAbove"
+            value={t.plan.cutAbove}
+            placeholder="jako pohled"
+            on={(v) => plan('cutAbove', v)}
+          />
+          <Pick
+            label="Čára řezu"
+            testid="stair-plan-line"
+            pic="plan.cutLine"
+            value={t.plan.cutLine}
+            items={CUT_LINE}
+            on={(v) => plan('cutLine', v)}
+          />
+          <Num
+            label="Úhel čáry řezu (°)"
+            testid="stair-plan-angle"
+            pic="plan.cutAngle"
+            value={t.plan.cutAngle}
+            on={(v) => plan('cutAngle', v)}
+          />
+          <label data-pic="plan.walkline">
+            Výstupní čára
+            <input
+              type="checkbox"
+              data-testid="stair-plan-walkline"
+              checked={t.plan.walkline}
+              onChange={(e) => plan('walkline', e.currentTarget.checked)}
+            />
+          </label>
+        </WithPicture>
       </Section>
       <Section title="Ramena a stupně (typ)" testid="stair-steps">
-        <Num
-          label="Max. výška stupně"
-          testid="stair-riser-max"
-          value={t.riserMax}
-          on={(v) => up({ riserMax: v })}
-        />
-        <Num
-          label="Min. hloubka stupně"
-          testid="stair-tread-min"
-          value={t.treadMin}
-          on={(v) => up({ treadMin: v })}
-        />
-        {!t.assembly && (
+        <WithPicture first="riserMax">
           <Num
-            label="Tloušťka desky ramene"
-            testid="stair-slab"
-            value={t.slabThickness}
-            on={(v) => up({ slabThickness: v })}
+            label="Max. výška stupně"
+            testid="stair-riser-max"
+            pic="riserMax"
+            value={t.riserMax}
+            on={(v) => up({ riserMax: v })}
           />
-        )}
-        <MaterialField
-          s={s}
-          title="Materiál"
-          testid="stair-material"
-          value={t.materialId ?? ''}
-          onPick={(v) => up({ materialId: v })}
-        />
+          <Num
+            label="Min. hloubka stupně"
+            testid="stair-tread-min"
+            pic="treadMin"
+            value={t.treadMin}
+            on={(v) => up({ treadMin: v })}
+          />
+          {!t.assembly && (
+            <Num
+              label="Tloušťka desky ramene"
+              testid="stair-slab"
+              pic="slabThickness"
+              value={t.slabThickness}
+              on={(v) => up({ slabThickness: v })}
+            />
+          )}
+          <MaterialField
+            s={s}
+            title="Materiál"
+            testid="stair-material"
+            pic="materialId"
+            value={t.materialId ?? ''}
+            onPick={(v) => up({ materialId: v })}
+          />
+        </WithPicture>
       </Section>
     </>
   );

@@ -46,7 +46,7 @@ export const STAIR_PICTURE_SCENE: Sample = {
     c.run('stair.setAssembly', {
       stairId,
       from: 'zb-deska-obklad',
-      parts: [{ part: 'body', foot: { auto: true }, head: { auto: true } }],
+      parts: [{ part: 'body', foot: { auto: true, length: 200 }, head: { auto: true, length: 150 } }],
     });
     c.run('view.setDetail', { viewId: c.viewId, detail: 'fine' });
   },

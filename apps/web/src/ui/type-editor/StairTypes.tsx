@@ -1,9 +1,18 @@
 // Editor typů – záložka Schodiště (katalog-schodiste 47, Ardit Správce typů): vlevo seznam typů (značka, název,
 // počet schodišť), vpravo název, značka a sekce typu (konstrukce, zobrazení v půdorysu, ramena a stupně, sada
-// pravidel). Nový, Duplikovat, Smazat (jen nepoužitý). Vše přes příkazy stairType.*.
-import { STAIR_STRUCTURE_NAMES, STAIR_TYPE_LIBRARY, stairTypeUsage, type StairType } from '@bim-light/core';
+// pravidel). Nový, Duplikovat, Smazat (jen nepoužitý). Vše přes příkazy stairType.*. U každé sekce obrázek
+// volby pod myší (OptionPicture.tsx, kreslí jádro type-picture/).
+import {
+  STAIR_STRUCTURE_NAMES,
+  STAIR_TYPE_LIBRARY,
+  stairPartPicture,
+  stairTypePicture,
+  stairTypeUsage,
+  type StairType,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { StairTypeSections } from '../stair/StairTypeFields.tsx';
+import { PictureContext, type PictureSource } from './OptionPicture.tsx';
 
 /** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě nemá typ schodiště). */
 export const STAIRS_TAB = '#schodiste';
@@ -55,6 +64,14 @@ function List({ s, current }: { s: Session; current: string | null }) {
   );
 }
 
+/** Obrázky voleb (požadavek uživatele 2026-12-09): volba typu, nebo pole dílu `part:<díl>:<pole>`. */
+const pictures =
+  (s: Session, t: StairType): PictureSource =>
+  (key) => {
+    const [kind, part = '', field = ''] = key.split(':');
+    return kind === 'part' ? stairPartPicture(s.model, t, part, field) : stairTypePicture(s.model, t, key);
+  };
+
 function Editor({ s, t }: { s: Session; t: StairType }) {
   const used = stairTypeUsage(s.model, t.id);
   const text = (k: 'name' | 'mark', label: string) => (
@@ -71,7 +88,9 @@ function Editor({ s, t }: { s: Session; t: StairType }) {
     <div class="te-props" data-testid="stair-type-editor">
       {text('name', 'Název typu')}
       {text('mark', 'Značka')}
-      <StairTypeSections s={s} t={t} />
+      <PictureContext.Provider value={pictures(s, t)}>
+        <StairTypeSections s={s} t={t} />
+      </PictureContext.Provider>
       <p class="muted">
         Používá {used} schodišť – změna je přepočítá a překreslí (konstrukce ve 3D, řezu i půdorysu).
       </p>
@@ -88,14 +107,14 @@ function Editor({ s, t }: { s: Session; t: StairType }) {
 export function StairTypesBody({ s }: { s: Session }) {
   const t = s.typeEditor ? s.model.stairTypes[s.typeEditor] : undefined;
   return (
-    <div class="te-body">
+    // Bez prostředního náhledu: vlastnosti přes celou šířku, u každé sekce obrázek volby vlevo (Archicad).
+    <div class="te-body te-wide">
       <List s={s} current={t?.id ?? null} />
       {t ? (
-        <div />
+        <Editor key={t.id} s={s} t={t} />
       ) : (
         <p class="hint">Projekt zatím nemá typ schodiště – vznikne s prvním schodištěm, nebo vytvoř nový.</p>
       )}
-      {t && <Editor key={t.id} s={s} t={t} />}
     </div>
   );
 }

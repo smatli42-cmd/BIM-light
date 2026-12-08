@@ -2,9 +2,16 @@
 // zábradlí): vlevo seznam typů (značka, název, počet zábradlí), uprostřed náhled pohledu na dvě pole
 // zábradlí z jádra (railingParts – stejné díly jako ve 3D), vpravo název, značka a sekce typu (madlo, sloupky,
 // výplň, madlo a úseky). Nový z knihovny, Duplikovat, Smazat (jen nepoužitý). Vše přes příkazy railingType.*.
-import { RAILING_TYPE_LIBRARY, railingParts, railingTypeUsage, type RailingType } from '@bim-light/core';
+import {
+  RAILING_TYPE_LIBRARY,
+  railingParts,
+  railingTypePicture,
+  railingTypeUsage,
+  type RailingType,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { RailingTypeSections } from '../railing/RailingFields.tsx';
+import { PictureContext } from './OptionPicture.tsx';
 
 /** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě nemá typ zábradlí). */
 export const RAILINGS_TAB = '#zabradli';
@@ -108,7 +115,9 @@ function Editor({ s, t }: { s: Session; t: RailingType }) {
     <div class="te-props" data-testid="railing-type-editor">
       {text('name', 'Název typu')}
       {text('mark', 'Značka')}
-      <RailingTypeSections s={s} t={t} />
+      <PictureContext.Provider value={(key) => railingTypePicture(s.model, t, key)}>
+        <RailingTypeSections s={s} t={t} />
+      </PictureContext.Provider>
       <p class="muted">Používá {used} zábradlí – změna je překreslí.</p>
       <div class="row-buttons">
         <button onClick={() => s.run('railingType.duplicate', { typeId: t.id })}>Duplikovat</button>

@@ -17,6 +17,7 @@ import { SchemaForm, type FieldOption } from '../SchemaForm.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { Pick } from './StairFields.tsx';
+import { partPic, WithPicture } from '../type-editor/OptionPicture.tsx';
 
 const ENUM_LABELS: Record<string, string> = {
   parallel: 'rovný (se sklonem)',
@@ -66,30 +67,35 @@ function PartSection({ s, t, p }: { s: Session; t: StairType; p: StairPart }) {
   );
   const ends = (['foot', 'head'] as const).filter((k) => k in p);
   const endFields = (STAIR_PART_FIELDS['foot']?.properties ?? {}) as Record<string, JsonSchema>;
+  const first = ['thickness', 'position', 'diameter'].find((k) => k in fields) ?? 'materialId';
   return (
     <Section title={`${STAIR_PART_KIND_NAMES[p.kind]}: ${p.name}`} testid={`stair-part-${p.id}`}>
-      <SchemaForm
-        fields={fields}
-        labels={STAIR_PART_LABELS}
-        value={{ ...p, materialId: p.materialId ?? '' }}
-        options={options}
-        custom={{ materialId: partMaterial(s, p) }}
-        onChange={(k, v) => set({ [k]: k === 'materialId' ? v || null : v })}
-      />
-      {ends.map((k) => (
-        <div key={k} data-testid={`stair-part-${p.id}-${k}`}>
-          <p>{STAIR_PART_LABELS[k]}</p>
-          <SchemaForm
-            fields={endFields}
-            labels={Object.fromEntries(
-              Object.keys(endFields).map((f) => [f, STAIR_PART_LABELS[`end.${f}`] ?? f]),
-            )}
-            value={(p as unknown as Record<string, Record<string, unknown>>)[k] ?? {}}
-            options={{ shape: enumOptions(endFields['shape'] ?? {}) ?? [] }}
-            onChange={(f, v) => set({ [k]: { [f]: v } })}
-          />
-        </div>
-      ))}
+      <WithPicture first={partPic(p.id, first)}>
+        <SchemaForm
+          pic={(k) => (k === 'name' ? undefined : partPic(p.id, k))}
+          fields={fields}
+          labels={STAIR_PART_LABELS}
+          value={{ ...p, materialId: p.materialId ?? '' }}
+          options={options}
+          custom={{ materialId: partMaterial(s, p) }}
+          onChange={(k, v) => set({ [k]: k === 'materialId' ? v || null : v })}
+        />
+        {ends.map((k) => (
+          <div key={k} data-testid={`stair-part-${p.id}-${k}`}>
+            <p>{STAIR_PART_LABELS[k]}</p>
+            <SchemaForm
+              pic={(f) => partPic(p.id, `${k}.${f}`)}
+              fields={endFields}
+              labels={Object.fromEntries(
+                Object.keys(endFields).map((f) => [f, STAIR_PART_LABELS[`end.${f}`] ?? f]),
+              )}
+              value={(p as unknown as Record<string, Record<string, unknown>>)[k] ?? {}}
+              options={{ shape: enumOptions(endFields['shape'] ?? {}) ?? [] }}
+              onChange={(f, v) => set({ [k]: { [f]: v } })}
+            />
+          </div>
+        ))}
+      </WithPicture>
       <button data-testid={`stair-part-${p.id}-delete`} onClick={() => set({ delete: true })}>
         Odebrat díl
       </button>
@@ -124,14 +130,17 @@ export function StairAssemblySections({ s, t }: { s: Session; t: StairType }) {
         testid="stair-assembly"
         info="Skladba = díly schodiště (těleso pod stupni, schodnice, stupnice, podstupnice). Každý díl má svůj materiál a rozměry a upravuje se sám; nosné díly mají zakončení dole a nahoře. Mění celý typ."
       >
-        <Pick
-          label="Skladba z knihovny"
-          testid="stair-assembly-from"
-          value={value}
-          items={items}
-          on={(v) => v !== 'custom' && s.run('stairType.setAssembly', { typeId: t.id, from: v || 'none' })}
-        />
-        {asm && <Pick label="Díl" testid="stair-assembly-add" value="" items={KINDS} on={add} />}
+        <WithPicture first="assembly">
+          <Pick
+            label="Skladba z knihovny"
+            testid="stair-assembly-from"
+            pic="assembly"
+            value={value}
+            items={items}
+            on={(v) => v !== 'custom' && s.run('stairType.setAssembly', { typeId: t.id, from: v || 'none' })}
+          />
+          {asm && <Pick label="Díl" testid="stair-assembly-add" value="" items={KINDS} on={add} />}
+        </WithPicture>
       </Section>
       {asm?.parts.map((p) => (
         <PartSection key={p.id} s={s} t={t} p={p} />

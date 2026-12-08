@@ -19,6 +19,8 @@ interface Props {
   readonly onChange: (key: string, value: unknown) => void;
   /** Pole s vlastním ovládáním (např. výběr materiálu s „…“): dostane hodnotu a zápis. */
   readonly custom?: Readonly<Record<string, (value: unknown, set: (v: unknown) => void) => ComponentChild>>;
+  /** Klíč obrázku volby pole (Editor typů, type-editor/OptionPicture.tsx). */
+  readonly pic?: (key: string) => string | undefined;
 }
 
 const isColor = (s: JsonSchema) => /barva/.test(s.description ?? '') && !s.enum;
@@ -103,7 +105,7 @@ export function SchemaForm(p: Props) {
   return (
     <div class="schema-form">
       {Object.entries(p.fields).map(([k, s]) => (
-        <label key={k}>
+        <label key={k} data-pic={p.pic?.(k)}>
           {p.labels[k] ?? k}
           {p.custom?.[k]?.(p.value[k], (x) => p.onChange(k, x)) ?? <Field k={k} s={s} p={p} />}
         </label>

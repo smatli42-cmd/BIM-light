@@ -1,0 +1,54 @@
+/* Obrázky voleb v Editoru typů (požadavek uživatele 2026-12-09): kresba jádra na papíře (bílé pozadí jako
+   výkres i v tmavém motivu), zvýraznění volby barvou motivu přes currentColor, věta pod obrázkem. */
+.tp-host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.tp-figure {
+  margin: 0 0 0.2rem;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  color: var(--accent);
+}
+.tp-svg {
+  width: 100%;
+  max-width: 28rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  line-height: 0;
+}
+.tp-svg svg {
+  width: 100%;
+  height: auto;
+}
+.tp-figure figcaption {
+  font-size: 1.15rem;
+  color: var(--muted);
+  text-align: center;
+  max-width: 28rem;
+}
+/* Schodiště: vlastnosti přes prostřední i pravý sloupec, obrázek vlevo vedle polí sekce (Archicad). */
+.te-body.te-wide {
+  grid-template-columns: 28rem 1fr;
+}
+.te-wide .te-props {
+  max-width: 82rem;
+}
+.te-wide .tp-host {
+  display: grid;
+  grid-template-columns: minmax(18rem, 30rem) minmax(24rem, 1fr);
+  align-items: start;
+  column-gap: 1.4rem;
+}
+.te-wide .tp-host > :not(.tp-figure) {
+  grid-column: 2;
+}
+.te-wide .tp-figure {
+  grid-column: 1;
+  grid-row: 1 / span 40;
+  position: sticky;
+  top: 0;
+}
