@@ -29,16 +29,15 @@ const base = (f: Face) => ({ roomId: f.roomId, surface: faceKey(f.wallId, f.side
 export function dividePart(s: Session, dir: 'v' | 'h') {
   const x = selectedParts(s);
   if (!x) return;
-  s.run('covering.divide', { ...base(x.face), part: x.main, dir });
-  selectParts(s, x.face, [x.main]);
+  if (s.run('covering.divide', { ...base(x.face), part: x.main, dir }).ok) selectParts(s, x.face, [x.main]);
 }
 
 /** Rozdělí hlavní vybraný díl na mřížku cols × rows. */
 export function gridPart(s: Session, cols: number, rows: number) {
   const x = selectedParts(s);
   if (!x || cols * rows < 2) return;
-  s.run('covering.divideGrid', { ...base(x.face), part: x.main, cols, rows });
-  selectParts(s, x.face, [x.main]);
+  if (s.run('covering.divideGrid', { ...base(x.face), part: x.main, cols, rows }).ok)
+    selectParts(s, x.face, [x.main]);
 }
 
 /** Sloučí vybrané díly (jen sousední přes hranu – jinak příkaz odmítne a řekne proč). */
@@ -49,10 +48,9 @@ export function mergeSelected(s: Session) {
   if (r.ok) selectParts(s, x.face, [r.created[0] ?? x.main]);
 }
 
-/** Zruší dělení vybraných dílů (vrátí plochu zónám / sousedům). */
+/** Zruší dělení vybraných dílů jedním příkazem = jeden krok Zpět (plocha se vrátí zónám / sousedům). */
 export function unmergeSelected(s: Session) {
   const x = selectedParts(s);
   if (!x) return;
-  for (const id of x.ids) s.run('covering.unmergePart', { ...base(x.face), partId: id });
-  selectParts(s, x.face, []);
+  if (s.run('covering.unmergePart', { ...base(x.face), partIds: x.ids }).ok) selectParts(s, x.face, []);
 }

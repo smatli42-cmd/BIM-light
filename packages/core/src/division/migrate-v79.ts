@@ -13,10 +13,19 @@ interface Edge79 {
 const isEdge = (e: unknown): e is Edge79 =>
   isObj(e) && (e['from'] === 'start' || e['from'] === 'end') && typeof e['d'] === 'number' && e['d'] >= 0;
 
+/**
+ * Levá a pravá hrana: verze 79 je při kreslení srovnala podle délky líce; data bez délky se srovnají podle
+ * vazby (obě od začátku / od konce podle vzdálenosti, „od konce“ před „od začátku“ = prohozené).
+ */
+function leftRight(a: Edge79, b: Edge79): [Edge79, Edge79] {
+  if (a.from === b.from) return (a.from === 'start' ? a.d > b.d : a.d < b.d) ? [b, a] : [a, b];
+  return a.from === 'end' ? [b, a] : [a, b];
+}
+
 /** Čáry a díl jedné plochy; `n` = počítadlo id čar líce. */
 function regionToDivision(r: Obj, n: { k: number }) {
   const run = typeof r['run'] === 'number' && r['run'] > 0 ? { run: r['run'] } : {};
-  const [u0, u1] = [r['u0'] as Edge79, r['u1'] as Edge79];
+  const [u0, u1] = leftRight(r['u0'] as Edge79, r['u1'] as Edge79);
   const v0 = r['v0'] as number;
   const v1 = typeof r['v1'] === 'number' ? r['v1'] : null;
   const id = () => `d${++n.k}`;

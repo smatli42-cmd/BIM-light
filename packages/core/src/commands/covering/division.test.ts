@@ -91,6 +91,15 @@ describe('navrh-deleni-ploch / příkazy dělení', () => {
     expect(parts().map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
   });
 
+  it('Zrušit dělení více dílů najednou (Delete na výběru) = jeden krok Zpět', () => {
+    const { f, face, parts } = setup();
+    f.run('covering.divideGrid', { ...face, zone: 1, cols: 2, rows: 2 });
+    f.run('covering.unmergePart', { ...face, partIds: ['p1', 'p4'] });
+    expect(parts().map((p) => p.id)).toEqual(['p2', 'p3']);
+    f.editor.undo();
+    expect(parts().map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
+  });
+
   it('nová hranice zóny přečísluje vazby čar a díly drží místo', () => {
     const { f, face, parts, b } = setup();
     f.run('covering.divideGrid', { ...face, zone: 1, cols: 2, rows: 2 });

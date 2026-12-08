@@ -39,7 +39,7 @@ export const DRAW_HINT = {
 const PART_HINT =
   'Díl plochy: klik vybere (Shift přidá další – Sloučit), pravé tlačítko = menu, typ z lišty = štětec, Delete zruší dělení.';
 const LINE_HINT =
-  'Dělicí čára: táhni ji (posune hranici dílů); smazat ji jde v info boxu Zrušit dělení dílu.';
+  'Dělicí čára: táhni ji (posune hranici dílů); zruší ji Zrušit dělení dílu (info box, menu, Delete).';
 
 /** Kreslení nebo tažení: panel, začátek (rovina panelu) a aktuální přichycený bod. */
 interface Draft {

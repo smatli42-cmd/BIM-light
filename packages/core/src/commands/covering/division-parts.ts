@@ -67,18 +67,33 @@ export const coveringSetPart = defineCommand<Face & { partId: string; typeId: Id
   },
 });
 
-export const coveringUnmergePart = defineCommand<Face & { partId: string }>({
+export const coveringUnmergePart = defineCommand<Face & { partId?: string; partIds?: string[] }>({
   name: 'covering.unmergePart',
   label: 'Zrušit dělení dílu',
   description:
     'Zruší díl plochy: jeho buňky dostanou zase typ své zóny, počátek spárořezu dílu se smaže a čáry, které ' +
-    'pak nic nedělí, zmizí.',
+    'pak nic nedělí, zmizí. partIds = víc dílů najednou (jeden krok Zpět).',
   group: GROUP,
-  params: S.object({ ...FACE, partId: PART_ID }, ['roomId', 'surface', 'partId']),
+  params: S.object(
+    {
+      ...FACE,
+      partId: PART_ID,
+      partIds: { type: 'array', items: PART_ID, minItems: 1, description: 'víc dílů najednou' },
+    },
+    ['roomId', 'surface'],
+  ),
   run(model, p) {
+    const ids = p.partIds ?? (p.partId !== undefined ? [p.partId] : []);
+    if (!ids.length) fail('invalid-params', 'Zadej partId nebo partIds');
     const c = faceCtx(model, p.roomId, p.surface);
-    const r = must(unmergePart(c.division, c.exts, p.partId));
-    return { model: putDivision(model, c, r.division, r.removed) };
+    let division = c.division;
+    const removed: string[] = [];
+    for (const id of ids) {
+      const r = must(unmergePart(division, c.exts, id));
+      division = r.division;
+      removed.push(...r.removed);
+    }
+    return { model: putDivision(model, c, division, removed) };
   },
 });
 

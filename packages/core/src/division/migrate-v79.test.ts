@@ -47,15 +47,28 @@ describe('navrh-deleni-ploch / migrace 3.5', () => {
       );
       const regions = OLD[key]!(m);
       const room = Object.values(m.rooms).find((r) => Object.keys(r.coverings?.divisions ?? {}).length)!;
-      const { divisions: _, ...coverings } = room.coverings!;
-      const old = { rooms: { [room.id]: { ...room, coverings: { ...coverings, wallRegions: regions } } } };
+      // Dělení, které v ukázce nejsou z ploch verze 79 (stěna C domu), zůstanou; plochy nahradí wallRegions.
+      const { divisions = {}, ...coverings } = room.coverings!;
+      const kept = Object.fromEntries(Object.entries(divisions).filter(([k]) => !(k in regions)));
+      const old = {
+        rooms: { [room.id]: { ...room, coverings: { ...coverings, divisions: kept, wallRegions: regions } } },
+      };
       const migrated = (projectV79toV80(old)['rooms'] as Obj)[room.id] as Model['rooms'][string];
-      expect(Object.keys(migrated.coverings?.divisions ?? {}).sort()).toEqual(Object.keys(regions).sort());
+      expect(Object.keys(migrated.coverings?.divisions ?? {}).sort()).toEqual(Object.keys(divisions).sort());
       const m2: Model = { ...m, rooms: { ...m.rooms, [room.id]: migrated } };
       const views = Object.values(m.roomElevations).filter((e) => e.roomId === room.id);
       expect(views.length).toBeGreaterThan(0);
       for (const e of views) expect(json(m2, e.id)).toBe(json(m, e.id));
     });
+
+  it('prohozené hrany (u0 vpravo od u1) se srovnají – díl nezmizí', () => {
+    const r = region('t', edge('end', 0), edge('end', 900), 0, null);
+    const out = projectV79toV80({ rooms: { a: { coverings: { wallRegions: { 'w:ref': [r] } } } } });
+    const d = ((out['rooms'] as Obj)['a'] as { coverings: { divisions: Record<string, Obj> } }).coverings
+      .divisions['w:ref'] as { dividers: { at: Obj }[]; parts: { cells: string[] }[] };
+    expect(d.dividers.map((x) => x.at)).toEqual([{ from: 'end', d: 900 }]);
+    expect(d.parts[0]!.cells).toEqual(['d1+']);
+  });
 
   it('neplatná plocha se zahodí, líc bez ploch nedostane dělení, jiné místnosti beze změny', () => {
     const bad = { id: 'p1', u0: edge('start', 0), u1: edge('end', 0), v0: 500, v1: 400 };
