@@ -7,7 +7,9 @@ import { setEditLock } from '../../session/edit-lock.ts';
 import { historyChanged, undoFloor } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { aiState } from '../ai-state.ts';
+import { liveCapture } from './live-capture.ts';
 import { liveAppState } from './live-state.ts';
+import { liveSelection, liveView } from './live-view.ts';
 
 /** Hláška zámku ručních úprav během dávky AI. */
 export const LIVE_LOCK =
@@ -31,10 +33,41 @@ function aiOf(s: Session): AiSession {
 /** Název otevřené dávky mostu v sezení, nebo null. */
 export const liveBatch = (s: Session): string | null => sessions.get(s)?.batchLabel ?? null;
 
-/** Zavolá nástroj od mostu; výjimka programu jde AI zpět jako chyba, ne jako pád stránky. */
+/** Nástroje rozhraní (M2): snímek, pohled, výběr – mění jen to, co program ukazuje (i během dávky). */
+const UI_TOOLS: Record<string, (s: Session, a: Record<string, unknown>) => ToolReply | Promise<ToolReply>> = {
+  'app.state': (s) => ({ ok: true, data: liveAppState(s, liveBatch(s)) }),
+  'app.capture': liveCapture,
+  'app.view': liveView,
+  'app.selection': liveSelection,
+};
+
+/** Názvy nástrojů rozhraní, které stránka obsluhuje (hlídá tools/ui-commands.test.mjs). */
+export const LIVE_UI_TOOLS: readonly string[] = Object.keys(UI_TOOLS);
+
+/** Nástroj rozhraní; výjimka (i asynchronní) jde AI zpět jako chyba. */
+async function runUiTool(s: Session, tool: string, args: Record<string, unknown>): Promise<ToolReply> {
+  try {
+    return await (UI_TOOLS[tool] as (typeof UI_TOOLS)[string])(s, args);
+  } catch (e) {
+    return fail('exception', e instanceof Error ? e.message : String(e));
+  }
+}
+
+/** Volání od mostu (live-link): nástroje rozhraní čekají na vykreslení, nástroje sady běží hned. */
+export function runLiveCall(
+  s: Session,
+  tool: string,
+  args: Record<string, unknown>,
+): ToolReply | Promise<ToolReply> {
+  if (LIVE_PAGE_TOOLS.has(tool) && tool !== 'app.state' && UI_TOOLS[tool]) return runUiTool(s, tool, args);
+  return runLiveTool(s, tool, args);
+}
+
+/** Zavolá nástroj sady od mostu; výjimka programu jde AI zpět jako chyba, ne jako pád stránky. */
 export function runLiveTool(s: Session, tool: string, args: Record<string, unknown>): ToolReply {
   if (!LIVE_PAGE_TOOLS.has(tool)) return fail('unknown-tool', `Nástroj ${tool} stránka nepřijímá`);
   if (tool === 'app.state') return { ok: true, data: liveAppState(s, liveBatch(s)) };
+  if (UI_TOOLS[tool]) return fail('async-tool', `Nástroj ${tool} jde jen přes runLiveCall`);
   const ai = aiOf(s);
   const reads = !!s.registry.getQuery(tool);
   const stopped = reads ? undefined : aborted.get(s);

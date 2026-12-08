@@ -1,25 +1,32 @@
 // Stav programu pro AI (nástroj app_state, navrh-most-nazivo část 3, M1): projekt, aktivní pohled, okna,
 // výběr, nástroj, kroky Zpět a dávka. Jen čte; počty prvků bere z dotazu project.summary (žádný ruční výčet
-// druhů). Chyby konzole a snímek plátna jsou až M2.
+// druhů). Chyby programu od připojení (M2) drží live-errors.ts.
 import type { LiveAppState } from '@bim-light/core';
 import { isDirty, projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
-import { view3d } from '../../view3d/state.ts';
+import { active3d, is3DFocused, view3d } from '../../view3d/state.ts';
 import { aiState } from '../ai-state.ts';
+import { liveErrors } from './live-errors.ts';
 
 const UNDO_SHOWN = 10;
 
-function viewOf(s: Session): LiveAppState['view'] {
+/** Pracuje se ve 3D okně (klik do něj, nebo 3D nahradilo jediné okno)? */
+export const in3D = (s: Session): boolean => is3DFocused(s) || (view3d(s).open && view3d(s).solo);
+
+/** Aktivní pohled: půdorys aktivního okna a otevřený 3D pohled; mode = kde se pracuje (app_view). */
+export function viewOf(s: Session): LiveAppState['view'] {
   const v = s.model.views[s.viewId];
   if (!v) return null;
   const storey = s.model.storeys[v.storeyId];
+  const v3 = view3d(s).open ? active3d(s) : null;
   return {
     id: v.id,
     name: v.name,
     storey: storey ? { id: storey.id, name: storey.name } : null,
     style: s.model.display.styles[v.styleId]?.name ?? null,
     scale: v.scale,
-    mode: view3d(s).open ? '3d' : '2d',
+    mode: in3D(s) ? '3d' : '2d',
+    view3d: v3 ? { id: v3.id, name: v3.name } : null,
   };
 }
 
@@ -46,5 +53,6 @@ export function liveAppState(s: Session, batch: string | null): LiveAppState {
     batch,
     aiWindow: aiState(s).status,
     counts,
+    ...liveErrors(),
   };
 }

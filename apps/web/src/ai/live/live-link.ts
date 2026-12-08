@@ -10,9 +10,11 @@ import {
   parseBridgeMessage,
   SCHEMA_VERSION,
   type LiveHello,
+  type ToolReply,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { abortLive, liveBatch, runLiveTool } from './live-runner.ts';
+import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
+import { abortLive, liveBatch, runLiveCall } from './live-runner.ts';
 
 export type LiveStatus = 'off' | 'searching' | 'choose' | 'on';
 
@@ -137,7 +139,8 @@ function adopt(f: Found) {
   socket = f.socket;
   Object.assign(liveLink, { status: 'on', client: f.client, port: f.port, found: [] });
   lastBusy = false;
-  f.socket.onmessage = (e: MessageEvent) => onCall(String(e.data));
+  f.socket.onmessage = (e: MessageEvent) => void onCall(String(e.data));
+  startLiveErrors();
   f.socket.onclose = () => dropped(f.socket);
   f.socket.onerror = () => f.socket.close();
   current?.toast(`AI připojena (${clientName(f.client)}).`);
@@ -148,14 +151,22 @@ function adopt(f: Found) {
 function onCall(raw: string) {
   const m = parseBridgeMessage(raw);
   if (m?.type !== 'call' || !current || !socket) return;
-  const r = runLiveTool(current, m.tool, m.args);
-  socket.send(JSON.stringify({ type: 'reply', id: m.id, ...r }));
-  sendStatus();
+  const ws = socket;
+  // Odpověď jde jen do spojení, ze kterého přišel dotaz (snímek a pohled čekají na vykreslení – M2).
+  const send = (r: ToolReply) => {
+    if (ws !== socket) return;
+    ws.send(JSON.stringify({ type: 'reply', id: m.id, ...r }));
+    sendStatus();
+  };
+  const r = runLiveCall(current, m.tool, m.args);
+  if (r instanceof Promise) void r.then(send);
+  else send(r);
 }
 
 function dropped(ws: WebSocket) {
   if (ws !== socket) return;
   socket = null;
+  stopLiveErrors();
   Object.assign(liveLink, { status: 'off', client: '', port: 0 });
   if (!current) return;
   const label = abortLive(current);

@@ -4,6 +4,7 @@ import { planNeedsPaint, planPainter } from '../render/window-paint.ts';
 import { activate } from '../session/windows.ts';
 import type { Session } from '../session/session.ts';
 import { onDrawingFontLoaded } from '../render/drawing-font.ts';
+import { planKey, registerSurface } from '../ai/live/live-surfaces.ts';
 
 const raw = (e: MouseEvent, el: HTMLElement): RawPointer => {
   const r = el.getBoundingClientRect();
@@ -76,12 +77,10 @@ function attachCanvas(
   const off = session.subscribe((kind) => planNeedsPaint(session, index, kind) && schedule());
   const offFont = onDrawingFontLoaded(() => schedule(true));
   const offKeys = attachKeys(canvas, controller, isActive);
-  return () => {
-    observer.disconnect();
-    off();
-    offFont();
-    offKeys();
-  };
+  // Snímek pro AI (most naživo M2): překreslit hned a přečíst ve stejném snímku.
+  const now = () => (cancelAnimationFrame(frame), (forced = true), paint(), canvas);
+  const offSurface = registerSurface(session, planKey(index), { kind: '2d', draw: now });
+  return () => (offSurface(), observer.disconnect(), off(), offFont(), offKeys());
 }
 
 /**

@@ -65,7 +65,7 @@ export class Viewer {
     readonly canvas: HTMLCanvasElement,
     colors: { background: string; selection: string },
   ) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    this.renderer = new WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio || 1);
     this.renderer.localClippingEnabled = true;
     this.scene.background = new Color(colors.background);
@@ -220,12 +220,15 @@ export class Viewer {
     return [...new Set(pickHits(this, x, y).map((h) => h.id))];
   }
 
+  /** Vykreslí hned; snímek pro AI (most M2) čte plátno ve stejném snímku – bez preserveDrawingBuffer. */
+  renderNow() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.renderer.render(this.scene, this.camera);
+  }
+
   render() {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      this.renderer.render(this.scene, this.camera);
-    });
+    if (!this.frame) this.frame = requestAnimationFrame(() => this.renderNow());
   }
 
   dispose() {

@@ -1,6 +1,7 @@
 // Hranice chyb (základ 35d): pád jedné části rozhraní (panel, info box, okno pohledu, 3D, dialog)
 // neshodí aplikaci. Na jejím místě se ukáže krátká hláška a „Zkusit znovu“ (vykreslí část znovu).
 import { Component, type ComponentChildren } from 'preact';
+import { reportBoundaryError } from '../../ai/live/live-errors.ts';
 import { CrashProbe } from './crash-probe.ts';
 
 interface Props {
@@ -23,7 +24,8 @@ export class Guard extends Component<Props, State> {
   }
 
   override componentDidCatch(error: unknown) {
-    console.error(`[část „${this.props.name}“]`, error);
+    // Výpis do konzole a zápis pro AI připojenou mostem (app_state › errors, navrh-most-nazivo M2).
+    reportBoundaryError(this.props.name, error);
   }
 
   override render() {

@@ -12,6 +12,8 @@ import { Viewer } from './viewer.ts';
 import { click3DTabbed, tool3DTabbed, track3D } from './tab-3d.ts';
 import { beam3DClick } from './beam-3d.ts';
 import { pickHits } from './pick-hits.ts';
+import { registerSurface } from '../ai/live/live-surfaces.ts';
+import { Box3 } from 'three';
 
 export const cssVar = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -66,6 +68,17 @@ function clickPick(s: Session, v: Viewer) {
   };
 }
 
+/** Přiblíží kameru na prvky `ids` (app_view › zoomTo); false = žádný z nich ve scéně není. */
+function fitIds(v: Viewer, ids: readonly string[]): boolean {
+  const want = new Set(ids);
+  const box = new Box3();
+  for (const g of v.root.children) if (want.has(g.userData.elementId as string)) box.expandByObject(g);
+  if (box.isEmpty()) return false;
+  v.rig.fit(box);
+  v.render();
+  return true;
+}
+
 export function useViewer(s: Session, canvas: { current: HTMLCanvasElement | null }) {
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [error, setError] = useState('');
@@ -87,8 +100,15 @@ export function useViewer(s: Session, canvas: { current: HTMLCanvasElement | nul
     v.onCutChange = (plane) => s.run('view3d.setCutPlane', { viewId: active3d(s).id, plane });
     const offPick = clickPick(s, v);
     const offHook = installTestHook3D(s, v);
+    // Snímek 3D pro AI (most naživo M2): vykreslit na požádání a přečíst ve stejném snímku.
+    const offSurface = registerSurface(s, '3d', {
+      kind: '3d',
+      draw: () => (v.renderNow(), v.canvas),
+      fit: (ids) => fitIds(v, ids),
+    });
     setViewer(v);
     return () => {
+      offSurface();
       observer.disconnect();
       offPick();
       offHook();
