@@ -3,7 +3,7 @@
 // původ v knihovně nebo stejný název), se použije; jinak se přidá kopie, při shodném názvu s příponou „(2)“.
 // Skupina anotací se páruje podle názvu (jako vrstva v Archicadu). Postup od listů: šrafy a materiály dřív
 // než skladby a typy, aby se obsah porovnával s už přeloženými odkazy.
-import type { Id, IdGenerator } from '../ids/index.ts';
+import { isGlobalId, type Id, type IdGenerator } from '../ids/index.ts';
 import { allIds } from '../integrity/check-structure.ts';
 import { RECORD_PARTS, type RecordPart } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
@@ -112,7 +112,9 @@ export function importDefinitions(target: Model, pkg: Model, newId: IdGenerator)
       uses.push({ part: slot, name, action: 'reuse', as: typeof hit.name === 'string' ? hit.name : name });
       continue;
     }
-    const id = taken.has(raw.id) || recordsOf(m, slot)[raw.id] ? newId() : raw.id;
+    // Čitelné id knihovny („mat-roof-tiles“) zůstane, GlobalId vždy nové (řada id cíle by ho mohla zopakovat).
+    const keep = !isGlobalId(raw.id) && !taken.has(raw.id) && !recordsOf(m, slot)[raw.id];
+    const id = keep ? raw.id : newId();
     const as = name ? uniqueName(Object.values(recordsOf(m, slot)), name) : name;
     m = putDef(m, slot, { ...rec, id, ...(name && { name: as }) });
     taken.add(id);

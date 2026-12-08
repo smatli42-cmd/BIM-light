@@ -49,7 +49,8 @@ export const clipboardInspect = defineQuery<{ package: unknown }, unknown>({
       const name = kindName(it.kind)[0];
       counts[name] = (counts[name] ?? 0) + 1;
     }
-    const uses = importDefinitions(m, pkg.model, () => 'NOVE_ID').uses;
+    let n = 0;
+    const uses = importDefinitions(m, pkg.model, () => `NOVE_ID_${++n}`).uses;
     return { source: pkg.source, items: counts, definitions: uses };
   },
 });
