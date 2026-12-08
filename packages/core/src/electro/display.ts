@@ -1,7 +1,7 @@
 // Sada zobrazení Elektro (koncepce 4, katalog pohledů: tabulka Studie / Projekt / Elektro): vrstva Elektro,
 // skupina anotací elektro, pravidlo „Elektro – stavba šedě“, kombinace přepisů „Elektro – podklad šedě“
 // a styl Elektro 1:50. Ve Studii a Projektu je vrstva Elektro skrytá. Stálá id → i pro migraci.
-import type { DisplaySettings, Layer, LayerCombination, Rule, Style } from '../style/types.ts';
+import type { DisplaySettings, Layer, LayerCombination, LayerState, Rule, Style } from '../style/types.ts';
 import { DEFAULT_ELECTRO_TEXT, DEFAULT_SYMBOL_SIZE } from './types.ts';
 
 export const ELECTRO_DISPLAY = {
@@ -29,16 +29,21 @@ const RULE: Rule = {
 };
 
 /** Viditelné skupiny anotací v Elektru: kresba 2D, elektro a společné (řezy, výškové kóty). */
-function electroCombination(d: DisplaySettings, layers: Record<string, Layer>): LayerCombination {
+export function electroLayerStates(layers: Readonly<Record<string, Layer>>): Record<string, LayerState> {
   const shared = new Set<string>([E.annotations, 'ann-sections', 'ann-levels']);
   const states = Object.values(layers).map((l) => {
     const visible = l.kind === 'category' || shared.has(l.id) || l.name === 'Kresba 2D';
     return [l.id, { visible, locked: false }] as const;
   });
-  return { id: E.layerCombination, name: 'Elektro', states: Object.fromEntries(states) };
+  return Object.fromEntries(states);
 }
 
-const STYLE: Style = {
+function electroCombination(layers: Record<string, Layer>): LayerCombination {
+  return { id: E.layerCombination, name: 'Elektro', states: electroLayerStates(layers) };
+}
+
+/** Tovární styl Elektro (i předloha nového stylu, návrh šablon a pohledů 2.2). */
+export const ELECTRO_STYLE: Style = {
   id: E.style,
   name: 'Elektro',
   layerCombinationId: E.layerCombination,
@@ -83,13 +88,13 @@ export function withElectroDisplay(d: DisplaySettings): DisplaySettings {
   return {
     ...d,
     layers,
-    layerCombinations: { ...combos, [E.layerCombination]: electroCombination(d, layers) },
+    layerCombinations: { ...combos, [E.layerCombination]: electroCombination(layers) },
     rules: { ...d.rules, [E.rule]: RULE },
     overrideCombinations: {
       ...d.overrideCombinations,
       [E.combo]: { id: E.combo, name: 'Elektro – podklad šedě', ruleIds: [E.rule] },
     },
-    styles: { ...d.styles, [E.style]: STYLE },
+    styles: { ...d.styles, [E.style]: ELECTRO_STYLE },
     categoryGraphics: { ...cg, electrical: cg.electrical ?? { projectionPen: 2, cutPen: 2 } },
     paperSizes: {
       ...d.paperSizes,

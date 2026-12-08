@@ -11,6 +11,9 @@ import { withItems, type ItemPatches } from '../../style/items/store.ts';
 import { DRAWING_PART_KEYS } from '../../style/parts.ts';
 import type { Style } from '../../style/types.ts';
 import { styleOf, viewOf } from '../lookup.ts';
+import type { Model } from '../../model/types.ts';
+import { NEW_STYLE_PRESETS, styleFromPreset, type NewStylePreset } from '../../style/presets/from-preset.ts';
+import { nextOrder } from './style-manage.ts';
 import { putSection } from '../section/section.ts';
 import type { View } from '../../view/types.ts';
 import { S } from '../schema.ts';
@@ -30,46 +33,76 @@ function checkKeys(parts: Readonly<Record<string, unknown>>): void {
 const asPatches = (parts: Readonly<Record<string, boolean | null>>): ItemPatches =>
   Object.fromEntries(Object.entries(parts).map(([key, visible]) => [key, { visible }]));
 
-export const styleCreate = defineCommand<{
+interface CreateParams {
   name: string;
-  fromStyleId: Id;
+  fromStyleId?: Id;
+  preset?: NewStylePreset;
   parts?: Record<string, boolean>;
   dimension?: Partial<DimensionSettings>;
-}>({
+}
+
+/** Nový styl jako kopie existujícího s vlastní kopií kombinace vrstev. */
+function copyOf(model: Model, p: CreateParams, fromId: Id, ids: { style: Id; combo: Id }) {
+  const from = styleOf(model, fromId);
+  const combo = model.display.layerCombinations[from.layerCombinationId];
+  const { source: _s, ...rest } = withItems(from, asPatches(p.parts ?? {}));
+  const style: Style = {
+    ...rest,
+    id: ids.style,
+    name: p.name.trim(),
+    layerCombinationId: combo ? ids.combo : from.layerCombinationId,
+    ...(p.dimension ? { dimension: { ...from.dimension, ...p.dimension } } : {}),
+  };
+  return { style, combo: combo ? { ...combo, id: ids.combo, name: style.name } : null };
+}
+
+/** Nový styl z tovární předlohy (Studie / Projekt / Elektro / prázdný) nad vrstvami projektu. */
+function fromPreset(model: Model, p: CreateParams, preset: NewStylePreset, ids: { style: Id; combo: Id }) {
+  const made = styleFromPreset(model.display, preset, ids, p.name.trim());
+  const style = withItems(made.style, asPatches(p.parts ?? {}));
+  const dimension = p.dimension ? { ...made.style.dimension, ...p.dimension } : made.style.dimension;
+  return { style: { ...style, ...(dimension ? { dimension } : {}) }, combo: made.combo };
+}
+
+export const styleCreate = defineCommand<CreateParams>({
   name: 'style.create',
   label: 'Nový styl',
   description:
-    'Založí nový styl jako kopii stylu fromStyleId (např. předvolby Studie nebo Projekt – id v project.info) ' +
-    's vlastní kombinací vrstev; parts rovnou nastaví podprvky kresby (dotaz style.parts), dimension nastavení ' +
-    'kót (dotaz style.dimensionSettings). Pohledy se nemění.',
+    'Založí nový styl s vlastní kombinací vrstev: kopii stylu fromStyleId (id v project.info), nebo z tovární ' +
+    'předlohy preset (study = Studie, project = Projekt, electro = Elektro, empty = vše vidět bez přepisů); ' +
+    'jedno z nich je povinné. parts rovnou nastaví podprvky kresby (dotaz style.parts), dimension nastavení ' +
+    'kót (dotaz style.dimensionSettings). Nový styl je v přepínači sad poslední. Pohledy se nemění.',
   group: 'Zobrazení',
   params: S.object(
-    { name: { type: 'string' }, fromStyleId: S.id, parts: PARTS, dimension: DIMENSION_SETTINGS_SCHEMA },
-    ['name', 'fromStyleId'],
+    {
+      name: { type: 'string' },
+      fromStyleId: S.id,
+      preset: S.enumOf(NEW_STYLE_PRESETS, 'tovární předloha'),
+      parts: PARTS,
+      dimension: DIMENSION_SETTINGS_SCHEMA,
+    },
+    ['name'],
   ),
   run(model, p, ctx) {
     if (!p.name.trim()) fail('invalid', 'Styl musí mít název');
-    const from = styleOf(model, p.fromStyleId);
+    if ((p.fromStyleId === undefined) === (p.preset === undefined))
+      fail('invalid', 'Zadejte buď fromStyleId (kopie stylu), nebo preset (tovární předloha)');
     checkKeys(p.parts ?? {});
     const d = model.display;
-    const combo = d.layerCombinations[from.layerCombinationId];
-    const comboId = ctx.newId();
-    const { source: _s, ...rest } = withItems(from, asPatches(p.parts ?? {}));
-    const next: Style = {
-      ...rest,
-      id: ctx.newId(),
-      name: p.name.trim(),
-      layerCombinationId: combo ? comboId : from.layerCombinationId,
-      ...(p.dimension ? { dimension: { ...from.dimension, ...p.dimension } } : {}),
-    };
+    const ids = { style: ctx.newId(), combo: ctx.newId() };
+    const made = p.preset ? fromPreset(model, p, p.preset, ids) : copyOf(model, p, p.fromStyleId ?? '', ids);
+    const style = { ...made.style, order: nextOrder(d), hidden: false };
     const display = {
       ...d,
-      layerCombinations: combo
-        ? { ...d.layerCombinations, [comboId]: { ...combo, id: comboId, name: next.name } }
+      layerCombinations: made.combo
+        ? { ...d.layerCombinations, [made.combo.id]: made.combo }
         : d.layerCombinations,
-      styles: { ...d.styles, [next.id]: next },
+      styles: { ...d.styles, [style.id]: style },
     };
-    return { model: setDisplay(model, display), created: combo ? [next.id, comboId] : [next.id] };
+    return {
+      model: setDisplay(model, display),
+      created: made.combo ? [style.id, made.combo.id] : [style.id],
+    };
   },
 });
 

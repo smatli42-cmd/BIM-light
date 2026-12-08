@@ -6,6 +6,7 @@ import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import { SECTION_KINDS, type Section, type SectionKind } from '../../section/types.ts';
 import { S } from '../schema.ts';
+import { checkPhaseFilter } from '../view/phase.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkSection, newSection, pointsFrom, SECTION_PROPS, type SectionShape } from './shape.ts';
 
@@ -50,7 +51,7 @@ export const sectionUpdate = defineCommand<UpdateParams>({
   description:
     'Změní řez nebo pohled: čáru (points, nebo jen krajní body start / end), směr pohledu, hloubku, ' +
     'vzdálenou oblast, styl řezu (presetId), vrstvu značky, rozsah výšky, měřítko, styl zobrazení (místní ' +
-    'úpravy se zruší), označení, filtr rekonstrukce (phaseFilterId, null = vše). Chybějící parametr zůstane.',
+    'úpravy se zruší), označení, filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše). Chybějící parametr zůstane.',
   group: 'Řezy a pohledy',
   params: S.object(
     { sectionId: S.id, ...SECTION_PROPS, phaseFilterId: { oneOf: [S.id, { type: 'null' }] } },
@@ -58,8 +59,7 @@ export const sectionUpdate = defineCommand<UpdateParams>({
   ),
   run(model, p) {
     const s = sectionOf(model, p.sectionId);
-    if (p.phaseFilterId && model.display.overrideCombinations[p.phaseFilterId]?.phase !== true)
-      fail('not-found', `Předvolba fáze ${p.phaseFilterId} neexistuje`);
+    checkPhaseFilter(model, p.phaseFilterId);
     const { sectionId: _id, start: _s, end: _e, points: _p, ...patch } = p;
     const restyled = p.styleId !== undefined && p.styleId !== s.styleId;
     const next: Section = {

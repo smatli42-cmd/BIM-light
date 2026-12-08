@@ -6,6 +6,7 @@ import {
   detailOf,
   isViewModified,
   layerState,
+  phaseFilterOf,
   styleOfView,
 } from '../view/effective.ts';
 import { defineQuery } from './types.ts';
@@ -17,7 +18,7 @@ export const viewInfo = defineQuery<{ viewId: string }, unknown>({
     'Vrátí pohled: podlaží, styl, zda má místní úpravy („upraveno“), podrobnost, měřítko, aktivní skupinu ' +
     'anotací (kam jdou nové kóty), stav každé vrstvy (viditelná / zamčená, druh kategorie / anotace), ' +
     'použitou kombinaci grafických přepisů a dostupné (overrideCombinations), filtr rekonstrukce ' +
-    '(phaseFilterId, null = vše) a dostupné předvolby fází (phaseFilters).',
+    '(phaseFilterId: null = podle stylu, "all" = vše; účinný v phaseFilter) a dostupné předvolby fází (phaseFilters).',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id }, ['viewId']),
   run(m, p) {
@@ -37,6 +38,7 @@ export const viewInfo = defineQuery<{ viewId: string }, unknown>({
         .filter((c) => !c.phase)
         .map((c) => ({ id: c.id, name: c.name })),
       phaseFilterId: v.phaseFilterId,
+      phaseFilter: phaseFilterOf(d, v),
       phaseFilters: Object.values(d.overrideCombinations)
         .filter((c) => c.phase)
         .map((c) => ({ id: c.id, name: c.name })),

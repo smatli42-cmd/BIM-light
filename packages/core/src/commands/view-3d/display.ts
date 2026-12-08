@@ -2,6 +2,7 @@
 import type { Id } from '../../ids/index.ts';
 import { layerState } from '../../view/effective.ts';
 import { styleOf } from '../lookup.ts';
+import { checkPhaseFilter } from '../view/phase.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { putView3d, view3dOf } from './view-3d.ts';
@@ -22,12 +23,11 @@ export const view3dSetPhaseFilter = defineCommand<{ viewId: Id; filterId: Id | n
   name: 'view3d.setPhaseFilter',
   label: 'Filtr rekonstrukce ve 3D',
   description:
-    'Nastaví 3D pohledu filtr rekonstrukce (id předvolby fáze z view.info, null = vše bez filtru).',
+    'Nastaví 3D pohledu filtr rekonstrukce (id předvolby fáze z view.info, null = podle stylu, "all" = vše).',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, filterId: { oneOf: [S.id, { type: 'null' }] } }, ['viewId', 'filterId']),
   run(model, p) {
-    if (p.filterId !== null && model.display.overrideCombinations[p.filterId]?.phase !== true)
-      fail('not-found', `Předvolba fáze ${p.filterId} neexistuje`);
+    checkPhaseFilter(model, p.filterId);
     return { model: putView3d(model, { ...view3dOf(model, p.viewId), phaseFilterId: p.filterId }) };
   },
 });

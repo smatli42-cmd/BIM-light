@@ -19,6 +19,15 @@ export function layerState(display: DisplaySettings, view: GraphicView, layerId:
   return combo?.states[layerId] ?? { visible: true, locked: false };
 }
 
+/** Filtr rekonstrukce pohledu „Vše“ výslovně – i když má styl výchozí fázi (návrh šablon a pohledů 2.1). */
+export const PHASE_ALL = 'all';
+
+/** Účinný filtr rekonstrukce: pohled, jinak výchozí fáze stylu; null = vše. */
+export function phaseFilterOf(display: DisplaySettings, view: GraphicView): Id | null {
+  if (view.phaseFilterId === PHASE_ALL) return null;
+  return view.phaseFilterId ?? display.styles[view.styleId]?.phaseFilterId ?? null;
+}
+
 export const detailOf = (display: DisplaySettings, view: GraphicView): Detail =>
   view.local.detail ?? styleOfView(display, view).detail;
 

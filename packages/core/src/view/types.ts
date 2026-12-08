@@ -44,7 +44,8 @@ export interface View {
    */
   readonly saved: boolean;
   /**
-   * Filtr rekonstrukce (fáze): předvolba fáze = kombinace pravidel s příznakem `phase`; null = Vše.
+   * Filtr rekonstrukce (fáze): předvolba fáze = kombinace pravidel s příznakem `phase`; null = podle stylu
+   * (výchozí fáze stylu, bez ní Vše), `PHASE_ALL` = Vše i proti stylu (návrh šablon a pohledů 2.1, verze 81).
    * Platí vedle grafických přepisů a má před nimi přednost (vzor Arditu / Archicadu, 2026-11-26).
    */
   readonly phaseFilterId: Id | null;

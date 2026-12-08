@@ -212,8 +212,23 @@ export interface Style {
   readonly hatchScale: number;
   /** Skupina anotací, do které jde nová kóta. */
   readonly defaultAnnotationLayerId: Id;
+  /**
+   * Výchozí filtr rekonstrukce (fáze) pohledů stylu – předvolba fáze z `overrideCombinations`; chybí / null =
+   * vše. Pohled ho smí přepsat (návrh šablon a pohledů 2.1, od verze 81).
+   */
+  readonly phaseFilterId?: Id | null;
+  /** Pořadí v přepínači sad a v okně Nastavení zobrazení (0 = první); chybí = za ostatními. */
+  readonly order?: number;
+  /** Styl jen pro výkresy: v přepínači sad nahoře není (pohledy ho používat smí). */
+  readonly hidden?: boolean;
+  /** Z které tovární předvolby styl vznikl (Studie / Projekt / Elektro); null = vlastní nebo prázdný. */
+  readonly presetOf?: StylePresetKey | null;
   readonly source?: LibraryRef;
 }
+
+/** Tovární předvolby stylů (základ 27): předlohy pro nový styl. */
+export type StylePresetKey = 'study' | 'project' | 'electro';
+export const STYLE_PRESET_KEYS = ['study', 'project', 'electro'] as const satisfies readonly StylePresetKey[];
 
 /** Tabulka tlouštěk čar (základ 32): pero × měřítko → mm na papíře. */
 export interface PenTable {

@@ -56,6 +56,7 @@ import { beforePhysics, projectV76toV77 } from '../material/migrate-v76.ts';
 import { projectV77toV78 } from '../material/migrate-v77.ts';
 import { projectV78toV79 } from '../style/items/migrate-v12.ts';
 import { projectV79toV80 } from '../division/migrate-v79.ts';
+import { projectV80toV81 } from '../style/migrate-v80.ts';
 import { projectV42toV43 } from '../section/migrate-v42.ts';
 import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
 import { projectV44toV45 } from '../electro/migrate-v44.ts';
@@ -195,6 +196,7 @@ const STEPS: Migrations = {
   77: projectV77toV78,
   78: projectV78toV79,
   79: projectV79toV80,
+  80: projectV80toV81,
 };
 
 /**

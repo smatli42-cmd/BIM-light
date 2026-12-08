@@ -9,3 +9,4 @@ export * from './parts.ts';
 export * from './items/index.ts';
 export * from './dimension-settings.ts';
 export * from './drawing-font.ts';
+export * from './sets.ts';

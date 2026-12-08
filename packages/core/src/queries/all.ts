@@ -19,6 +19,7 @@ import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
 import { planSnapPoint, traceReference } from './trace.ts';
 import { viewInfo } from './views.ts';
 import { styleParts } from './style-parts.ts';
+import { styleSummaryQuery } from './style-summary.ts';
 import { displayCompare, displayItems } from './display-items.ts';
 import { displayPreviewQuery } from './display-preview.ts';
 import { styleDimensionSettings } from './style-dimension.ts';
@@ -175,6 +176,7 @@ export const CORE_QUERIES = [
   materialPriorities,
   viewInfo,
   styleParts,
+  styleSummaryQuery,
   displayItems,
   displayCompare,
   displayPreviewQuery,

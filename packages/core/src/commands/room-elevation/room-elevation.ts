@@ -9,6 +9,7 @@ import { elevationPanels } from '../../room-elevation/panels.ts';
 import { DEFAULT_ROOM_ELEVATION_SCALE, type RoomElevation } from '../../room-elevation/types.ts';
 import type { Detail } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
+import { checkPhaseFilter } from '../view/phase.ts';
 import { roomOf } from '../room/room.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -121,7 +122,7 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
   label: 'Upravit rozvinutý pohled',
   description:
     'Změní rozvinutý pohled: název, měřítko (mění jen tloušťky čar), styl zobrazení (místní úpravy se ' +
-    'zruší), filtr rekonstrukce (phaseFilterId, null = vše), podrobnost (detail: coarse = zóny a kóty, ' +
+    'zruší), filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše), podrobnost (detail: coarse = zóny a kóty, ' +
     'medium = + spárořez a počátek, fine = + rozměry řezaných kusů), stěnu (wallId + side = jiná ' +
     'stěna místnosti, wallId null = celá místnost; přesměrování výkresu, jehož stěna zmizela – faceMissing ' +
     'v roomElevation.list), narrowCuts = zvýraznit úzké řezy výplní (výchozí false). Chybějící ' +
@@ -145,8 +146,7 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
     const e = roomElevationOf(model, p.roomElevationId);
     checkScale(p.scale);
     if (p.styleId !== undefined) styleOf(model, p.styleId);
-    if (p.phaseFilterId && model.display.overrideCombinations[p.phaseFilterId]?.phase !== true)
-      fail('not-found', `Předvolba fáze ${p.phaseFilterId} neexistuje`);
+    checkPhaseFilter(model, p.phaseFilterId);
     const name = p.name?.trim();
     if (p.name !== undefined && !name) fail('invalid', 'Název nesmí být prázdný');
     const restyled = p.styleId !== undefined && p.styleId !== e.styleId;

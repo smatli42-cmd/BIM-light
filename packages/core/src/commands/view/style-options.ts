@@ -1,0 +1,115 @@
+// Vlastnosti stylu jako sady (návrh šablon a pohledů 2.1 a 2.3, SP1): předloha podrobnosti, kombinace vrstev
+// a přepisů, výchozí filtr rekonstrukce, měřítko, šrafy, skupina anotací pro nové kóty, pořadí a skrytí
+// v přepínači sad. A úprava kombinace vrstev samotné (✎ u kombinace v hlavičce stylu) – změní všechny
+// styly, které ji používají. Nemění prvky modelu (základ 31).
+import { HATCH_SCALE_MAX, HATCH_SCALE_MIN } from '../../hatch/scale.ts';
+import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { setDisplay } from '../../model/update.ts';
+import { renumberStyles, switcherStyles } from '../../style/sets.ts';
+import type { Detail, Style } from '../../style/types.ts';
+import { styleOf } from '../lookup.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { checkPhaseFilter } from './phase.ts';
+
+interface StyleOptions {
+  styleId: Id;
+  detail?: Detail;
+  layerCombinationId?: Id;
+  overrideCombinationId?: Id;
+  phaseFilterId?: Id | null;
+  defaultScale?: number;
+  hatchScale?: number;
+  defaultAnnotationLayerId?: Id;
+  order?: number;
+  hidden?: boolean;
+}
+
+function checkOptions(model: Model, style: Style, p: StyleOptions): void {
+  const d = model.display;
+  if (p.layerCombinationId !== undefined && !d.layerCombinations[p.layerCombinationId])
+    fail('not-found', `Kombinace vrstev ${p.layerCombinationId} neexistuje`);
+  const oc = p.overrideCombinationId;
+  if (oc !== undefined && !d.overrideCombinations[oc])
+    fail('not-found', `Kombinace přepisů ${oc} neexistuje`);
+  if (p.phaseFilterId === 'all') fail('invalid', 'Výchozí „vše“ stylu je null');
+  checkPhaseFilter(model, p.phaseFilterId);
+  const ann = p.defaultAnnotationLayerId;
+  if (ann !== undefined && d.layers[ann]?.kind !== 'annotation')
+    fail('invalid', `Skupina anotací ${ann} neexistuje`);
+  if (p.hidden === true && !style.hidden) {
+    const shown = switcherStyles(d).filter((s) => !s.hidden && s.id !== style.id);
+    if (!shown.length) fail('invalid', 'Aspoň jeden styl musí zůstat v přepínači sad');
+  }
+}
+
+export const styleSetOptions = defineCommand<StyleOptions>({
+  name: 'style.setOptions',
+  label: 'Vlastnosti stylu',
+  description:
+    'Nastaví vlastnosti stylu jako sady (chybějící zůstane): předloha podrobnosti (detail), kombinace vrstev ' +
+    'a přepisů (id z style.summary / project.info), výchozí filtr rekonstrukce (phaseFilterId: předvolba fáze ' +
+    'z view.info › phaseFilters, null = vše; pohled ho smí přepsat), výchozí měřítko, měřítko šraf, skupina ' +
+    'anotací pro nové kóty, pořadí v přepínači sad (order od 0) a skrytí z přepínače (hidden: styl jen pro ' +
+    'výkresy). Platí pro všechny pohledy se stylem.',
+  group: 'Zobrazení',
+  params: S.object(
+    {
+      styleId: S.id,
+      detail: S.enumOf(['coarse', 'medium', 'fine'], 'předloha podrobnosti'),
+      layerCombinationId: S.id,
+      overrideCombinationId: S.id,
+      phaseFilterId: { oneOf: [S.id, { type: 'null' }] },
+      defaultScale: S.number('výchozí měřítko (jmenovatel)', { exclusiveMinimum: 0 }),
+      hatchScale: S.number('měřítko šraf', { minimum: HATCH_SCALE_MIN, maximum: HATCH_SCALE_MAX }),
+      defaultAnnotationLayerId: S.id,
+      order: { type: 'integer', minimum: 0, description: 'pořadí v přepínači sad (0 = první)' },
+      hidden: { type: 'boolean', description: 'skrýt z přepínače sad' },
+    },
+    ['styleId'],
+  ),
+  run(model, p) {
+    const style = styleOf(model, p.styleId);
+    checkOptions(model, style, p);
+    const { styleId: _id, order, ...patch } = p;
+    const d = model.display;
+    const next = { ...d, styles: { ...d.styles, [style.id]: { ...style, ...patch } } };
+    return { model: setDisplay(model, { ...next, styles: renumberStyles(next, style.id, order) }) };
+  },
+});
+
+export const layerCombinationSetStates = defineCommand<{
+  combinationId: Id;
+  states: Record<Id, { visible?: boolean; locked?: boolean }>;
+}>({
+  name: 'layerCombination.setStates',
+  label: 'Upravit kombinaci vrstev',
+  description:
+    'Změní v pojmenované kombinaci vrstev viditelnost nebo zámek vrstev (i skupin anotací). Platí pro všechny ' +
+    'styly s touto kombinací (style.summary › layerCombination) a jejich pohledy; místní úpravy pohledů ' +
+    'zůstanou. Pro jeden pohled: view.setLayerStates.',
+  group: 'Zobrazení',
+  params: S.object(
+    { combinationId: S.id, states: { type: 'object', description: 'id vrstvy → { visible?, locked? }' } },
+    ['combinationId', 'states'],
+  ),
+  run(model, p) {
+    const d = model.display;
+    const combo = d.layerCombinations[p.combinationId] ?? fail('not-found', 'Kombinace vrstev neexistuje');
+    const states = { ...combo.states };
+    for (const [id, st] of Object.entries(p.states)) {
+      if (!d.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
+      const cur = states[id] ?? { visible: true, locked: false };
+      states[id] = { visible: st.visible ?? cur.visible, locked: st.locked ?? cur.locked };
+    }
+    return {
+      model: setDisplay(model, {
+        ...d,
+        layerCombinations: { ...d.layerCombinations, [combo.id]: { ...combo, states } },
+      }),
+    };
+  },
+});
+
+export const STYLE_OPTION_COMMANDS = [styleSetOptions, layerCombinationSetStates] as const;

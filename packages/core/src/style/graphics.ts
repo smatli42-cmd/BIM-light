@@ -2,6 +2,7 @@
 // Vrací výslednou grafiku i „proč“ (které patro a které pravidlo rozhodlo o každé vlastnosti).
 // Generátory nikdy nevolí barvu, čáru ani šrafu samy. Od NZ1 zná funkce i položky kresby: `g.item('klíč')`
 // vrátí hotovou čáru položky (nebo nic, když je skrytá) ze stejných šesti pater (`items/resolve.ts`).
+import { phaseFilterOf } from '../view/effective.ts';
 import type { GraphicView } from '../view/types.ts';
 import { matches, type ElementFacts } from './conditions.ts';
 import { drawItem, type ItemKey } from './items/catalog.ts';
@@ -66,7 +67,7 @@ function layersFor(display: DisplaySettings, view: GraphicView, facts: ElementFa
     { level: 2, source: `styl ${style?.name ?? '?'}`, effect: style?.categoryGraphics[cat] },
     ...ruleLayers(display, comboId, facts),
     // Filtr rekonstrukce (fáze) má přednost před grafickými přepisy, oba jsou patro pravidel.
-    ...ruleLayers(display, view.phaseFilterId ?? '', facts),
+    ...ruleLayers(display, phaseFilterOf(display, view) ?? '', facts),
     { level: 4, source: 'vzdálená oblast řezu', effect: facts.zoneEffect },
     items.viewLayer,
     { level: 4, source: `pohled ${view.name}`, effect: view.local.categoryGraphics?.[cat] },

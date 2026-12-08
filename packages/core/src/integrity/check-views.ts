@@ -1,6 +1,7 @@
 // Celistvost – pohledy, řezy, výkazy a nastavení zobrazení: styl, filtr, vrstvy, podlaží; zbytkové odkazy
 // na smazané prvky v seznamech skrytých prvků a přepisů (jen varování).
 import type { Id } from '../ids/index.ts';
+import { PHASE_ALL } from '../view/effective.ts';
 import type { GraphicView } from '../view/types.ts';
 import { req } from './check-elements.ts';
 import { DISPLAY_PARTS, type DisplayPart } from './names.ts';
@@ -9,7 +10,12 @@ import { each, who, type Owner, type Report } from './report.ts';
 /** Společná grafická část půdorysu, 3D pohledu a řezu. */
 function checkGraphicView(r: Report, o: Owner, v: GraphicView, anyId: ReadonlySet<Id>): void {
   r.display(o, 'styleId', 'styles', req(v.styleId));
-  r.display(o, 'phaseFilterId', 'overrideCombinations', v.phaseFilterId);
+  r.display(
+    o,
+    'phaseFilterId',
+    'overrideCombinations',
+    v.phaseFilterId === PHASE_ALL ? null : v.phaseFilterId,
+  );
   r.display(o, 'local.overrideCombinationId', 'overrideCombinations', v.local?.overrideCombinationId);
   for (const id of Object.keys(v.local?.layerStates ?? {})) r.display(o, 'local.layerStates', 'layers', id);
   for (const id of Object.keys(v.elementOverrides ?? {})) r.stale(o, 'elementOverrides', id, anyId);
@@ -36,15 +42,17 @@ function checkDisplay(r: Report): void {
   eachDisplay<{ ruleIds: readonly Id[] }>(r, 'overrideCombinations', (c, o) =>
     c.ruleIds.forEach((id, i) => r.display(o, `ruleIds[${i}]`, 'rules', id)),
   );
-  eachDisplay<{ layerCombinationId: Id; overrideCombinationId: Id; defaultAnnotationLayerId: Id }>(
-    r,
-    'styles',
-    (s, o) => {
-      r.display(o, 'layerCombinationId', 'layerCombinations', req(s.layerCombinationId));
-      r.display(o, 'overrideCombinationId', 'overrideCombinations', req(s.overrideCombinationId));
-      r.display(o, 'defaultAnnotationLayerId', 'layers', req(s.defaultAnnotationLayerId));
-    },
-  );
+  eachDisplay<{
+    layerCombinationId: Id;
+    overrideCombinationId: Id;
+    defaultAnnotationLayerId: Id;
+    phaseFilterId?: Id | null;
+  }>(r, 'styles', (s, o) => {
+    r.display(o, 'phaseFilterId', 'overrideCombinations', s.phaseFilterId);
+    r.display(o, 'layerCombinationId', 'layerCombinations', req(s.layerCombinationId));
+    r.display(o, 'overrideCombinationId', 'overrideCombinations', req(s.overrideCombinationId));
+    r.display(o, 'defaultAnnotationLayerId', 'layers', req(s.defaultAnnotationLayerId));
+  });
 }
 
 export function checkViews(r: Report, anyId: ReadonlySet<Id>): void {

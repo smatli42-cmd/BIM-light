@@ -1,4 +1,5 @@
 // Dotaz: přehled projektu pro AI – podlaží, typy stěn, pohledy, styly a počty prvků.
+import { orderedStyles } from '../style/sets.ts';
 import { S } from '../commands/schema.ts';
 import { bandAt, bandThickness, DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import { allWalls } from '../wall/queries.ts';
@@ -39,7 +40,7 @@ export const projectInfo = defineQuery<Record<string, never>, unknown>({
         scale: v.scale,
         saved: v.saved,
       })),
-      styles: Object.values(m.display.styles).map((s) => ({ id: s.id, name: s.name, detail: s.detail })),
+      styles: orderedStyles(m.display).map((s) => ({ id: s.id, name: s.name, detail: s.detail })),
       counts: { walls: allWalls(m).length, dimensions: Object.keys(m.dimensions).length },
     };
   },

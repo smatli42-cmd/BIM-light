@@ -1,6 +1,7 @@
 // Sloučení importovaného balíčku zobrazení s projektem (katalog pohledů: Import a export).
 // Při shodě názvů: nahradit (zachová id, pohledy dál fungují), nebo ponechat obě (nové id, název „(2)“,
 // při dalším importu „(3)“…, revize 35-2).
+import { renumberStyles } from './sets.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { DisplayPackage } from './package.ts';
 import type { DisplaySettings, LayerCombination, OverrideCombination, Style } from './types.ts';
@@ -100,12 +101,19 @@ export function mergeDisplay(
       ...base(c),
       ruleIds: c.ruleIds.map(id),
     }),
-    styles: (s: Style): Style => ({
-      ...base(s),
-      layerCombinationId: id(s.layerCombinationId),
-      overrideCombinationId: id(s.overrideCombinationId),
-      defaultAnnotationLayerId: id(s.defaultAnnotationLayerId),
-    }),
+    styles: (s: Style): Style => {
+      // Pořadí v přepínači sad patří projektu: nahrazený styl zůstane na svém místě, nový jde na konec.
+      const { order: _o, ...rest } = base(s);
+      const order = current.styles[id(s.id)]?.order;
+      return {
+        ...rest,
+        ...(order !== undefined && { order }),
+        layerCombinationId: id(s.layerCombinationId),
+        overrideCombinationId: id(s.overrideCombinationId),
+        defaultAnnotationLayerId: id(s.defaultAnnotationLayerId),
+        ...(s.phaseFilterId && { phaseFilterId: id(s.phaseFilterId) }),
+      };
+    },
   };
   const merge = <T extends Named>(key: CollectionKey, fn: (x: T) => T) =>
     mergeInto(current, incoming, key, fn);
@@ -115,7 +123,7 @@ export function mergeDisplay(
     rules: merge('rules', base),
     layerCombinations: merge('layerCombinations', remap.layerCombinations),
     overrideCombinations: merge('overrideCombinations', remap.overrideCombinations),
-    styles: merge('styles', remap.styles),
+    styles: renumberStyles({ ...current, styles: merge('styles', remap.styles) }),
     ...(mode === 'replace' ? replacedGlobals(current, incoming) : {}),
     // Šrafy mají stabilní id (slug): „nahradit“ vezme importované, „ponechat obě“ nechá projektové.
     hatches:

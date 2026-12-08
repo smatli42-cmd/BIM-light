@@ -5,6 +5,8 @@ import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScal
 import { displaySetPaperSizes } from './paper-sizes.ts';
 import { DISPLAY_ITEM_COMMANDS } from './items.ts';
 import { STYLE_PART_COMMANDS } from './parts.ts';
+import { STYLE_MANAGE_COMMANDS } from './style-manage.ts';
+import { STYLE_OPTION_COMMANDS } from './style-options.ts';
 import { styleSetWallDrawing } from './wall-drawing.ts';
 import { viewSetPhaseFilter } from './phase.ts';
 import { elementSetGraphicOverride } from './overrides.ts';
@@ -42,6 +44,8 @@ export const VIEW_COMMANDS = [
   elementSetGraphicOverride,
   styleSaveFromView,
   ...STYLE_PART_COMMANDS,
+  ...STYLE_MANAGE_COMMANDS,
+  ...STYLE_OPTION_COMMANDS,
   styleSetDimensionSettings,
   styleSetDrawingFont,
   styleSetHatchScale,

@@ -12,6 +12,7 @@ import { defaultJoinPriorities } from '../join-priority/types.ts';
 import { withHatchesFor } from '../hatch/project.ts';
 import { createDefaultDisplay } from '../style/presets/create.ts';
 import { withElectroDisplay } from '../electro/display.ts';
+import { withStyleSets } from '../style/sets.ts';
 import type { View } from '../view/types.ts';
 import type { WallType } from '../wall/types.ts';
 import { WALL_TYPE_LIBRARY, wallTypeFromLibrary } from '../wall-type/library.ts';
@@ -84,7 +85,9 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
             withSteelLibrary(
               withBeamLibrary(
                 withCeilingType(
-                  withRoofOverhang(withRoofLibrary({ ...m, display: withElectroDisplay(m.display) })),
+                  withRoofOverhang(
+                    withRoofLibrary({ ...m, display: withStyleSets(withElectroDisplay(m.display)) }),
+                  ),
                 ),
               ),
             ),
