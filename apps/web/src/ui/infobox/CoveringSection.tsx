@@ -12,6 +12,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { CoveringTiles } from './CoveringTiles.tsx';
 import { CoveringDrawing } from './CoveringDrawing.tsx';
+import { CoveringWarnings } from './CoveringWarnings.tsx';
 import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, ZoneEditor } from './CoveringZones.tsx';
 import { Section } from './Section.tsx';
 import { OverridesNote, ZonePick } from './CoveringZonePick.tsx';
@@ -112,8 +113,9 @@ export function CoveringSection({ s, r }: { s: Session; r: Room }) {
     <Section
       title="Povrchy"
       testid="covering"
-      info="Úpravy povrchů (malba, obklad, dlažba…). Stěny mají výškové zóny od podlahy; plochy se počítají z modelu – otvory se odečtou, ostění přičte."
+      info="Úpravy povrchů (malba, obklad, dlažba…) nemají tloušťku – jádrová omítka a nášlapná vrstva s tloušťkou patří do skladby stěny / podlahy, úprava určí vzhled a kladení. Stěny mají výškové zóny od podlahy; plochy se počítají z modelu – otvory se odečtou, ostění přičte."
     >
+      <CoveringWarnings s={s} r={r} />
       <label>
         Podlaha
         <TypeSelect

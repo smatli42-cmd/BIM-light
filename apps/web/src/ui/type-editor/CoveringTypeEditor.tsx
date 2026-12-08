@@ -1,6 +1,7 @@
 // Vlastnosti typu úpravy povrchu v okně typů (prvky stavby 9; Ardit Správce typů, Revit Type Properties):
 // pole generovaná z popisu parametrů příkazu coveringType.update (základ 15) – název, druh, materiál
-// a u obkladu, dlažby, soklu a kazetového podhledu formát, spára, barva spáry, zarovnání, vazba, natočení.
+// a u obkladu, dlažby, soklu a kazetového podhledu formát, spára, barva spáry, zarovnání, vazba, natočení;
+// kód odstínu NCS / RAL, výrobce a výrobek jsou jen informace pro výpis (barvu dává materiál).
 // Každá změna = jeden příkaz s Undo (základ 6). Kopie, smazání (používaný typ jen s náhradou).
 import {
   COVERING_KIND_LABELS,
@@ -27,6 +28,9 @@ const LABELS: Record<string, string> = {
   name: 'Název typu',
   kind: 'Druh',
   materialId: 'Materiál',
+  shade: 'Kód odstínu (NCS / RAL)',
+  manufacturer: 'Výrobce',
+  product: 'Výrobek',
   width: 'Šířka dlaždice (mm)',
   height: 'Výška dlaždice (mm)',
   joint: 'Spára (mm)',

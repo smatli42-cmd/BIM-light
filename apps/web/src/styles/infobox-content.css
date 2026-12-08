@@ -291,3 +291,8 @@ fieldset.plain {
   margin: 0;
   min-width: 0;
 }
+/* Upozornění skladba × úprava povrchu (omítka nebo dlažba zadaná dvakrát) – není chyba, jen upozornění. */
+.covering-warnings p {
+  color: var(--warn, #c25e00);
+  margin: 2px 0;
+}
