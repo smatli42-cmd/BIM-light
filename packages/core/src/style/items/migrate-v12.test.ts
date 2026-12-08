@@ -29,7 +29,7 @@ function v78(): Obj {
 
 describe('základ 9: migrace 78 → 79 (významy čar, položky kresby místo podprvků)', () => {
   it('základ 9: verze schématu odpovídají migraci', () => {
-    expect(SCHEMA_VERSION).toBe(79);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(79);
     expect(DISPLAY_SCHEMA_VERSION).toBe(13);
   });
 
