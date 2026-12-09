@@ -9,6 +9,9 @@ Přesunuto z `docs/STAV.md` 2026-12-08 (třetí rozdělení, se souhlasem uživa
 2026-12-08 (dělení ploch D1, most k AI naživo M1–M2, nastavení zobrazení NZ1, kopie mezi projekty, skladba × úprava,
 okno AI K6, nástroj Materiály).
 
+Čtvrté rozdělení 2026-12-09 (se souhlasem uživatele; STAV.md měl 40,7 KB): v `STAV.md` už nejsou ani nadpisy kroků
+2026-11-30 až 2026-12-02, zůstal jeden souhrnný řádek; nadpisy i podrobnosti jsou zde.
+
 ### Dělení ploch D1 – stěny svisle a vodorovně, n × m, slučování do L (2026-12-08) – v `docs/STAV-povrchy.md` (Rozhodl Code D1 1–7), scéna `?ukazka=deleni-ploch`, stěna C v `?ukazka=dum`
 
 - Jádro `division/` (čáry, buňky, podpisy, díly), migrace 79 → 80, příkazy `covering.divide` … `removeDivider`,
