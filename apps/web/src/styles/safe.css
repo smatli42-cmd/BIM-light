@@ -11,7 +11,20 @@
   font-size: 1.3rem;
 }
 
-.safe-banner span {
+/* Přepínače funkcí zapnuté adresou ?flags= (docs/postup-ci-prepinace.md). */
+.flags-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 1rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 1.2rem;
+}
+
+.safe-banner span,
+.flags-banner span {
   flex: 1 1 30rem;
 }
 
