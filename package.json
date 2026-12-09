@@ -24,7 +24,8 @@
     "mcp": "node packages/mcp/bin/bim-light-mcp.mjs",
     "eval:ai": "node packages/mcp/bin/eval.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:size && npm run test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "scenes": "node tools/scenes-index.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
