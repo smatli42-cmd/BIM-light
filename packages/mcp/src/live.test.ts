@@ -73,7 +73,12 @@ function fakePage(pages: LivePages, o: { protocol?: number; project?: string } =
 }
 
 const setup = () => {
-  const pages = new LivePages({ client: () => 'claude-code', port: () => 17321 });
+  const pages = new LivePages({
+    client: () => 'claude-code',
+    port: () => 17321,
+    folder: 'BIM-light',
+    startedAt: '2026-12-09T09:42:00.000Z',
+  });
   return { pages, router: new Router(new Bridge(), pages) };
 };
 
@@ -85,13 +90,15 @@ const preset = (storeyId: string) => ({
 });
 
 describe(`${P} / M1 – most s falešnou stránkou`, () => {
-  it(`${P} / část 4: hello → welcome se jménem klienta; jiná verze protokolu = refuse`, () => {
+  it(`${P} / část 4: hello → welcome se jménem klienta, složkou a časem spuštění mostu; jiná verze protokolu = refuse`, () => {
     const { pages } = setup();
     const page = fakePage(pages);
     expect(JSON.parse(page.inbox[0] ?? '')).toMatchObject({
       type: 'welcome',
       client: 'claude-code',
       port: 17321,
+      folder: 'BIM-light',
+      startedAt: '2026-12-09T09:42:00.000Z',
     });
     const old = fakePage(pages, { protocol: 99 });
     expect(JSON.parse(old.inbox[0] ?? '')).toMatchObject({ type: 'refuse' });
@@ -101,6 +108,12 @@ describe(`${P} / M1 – most s falešnou stránkou`, () => {
   it(`${P} / část 3, RC 5: app_list, jediná stránka se vybere sama, zápis jde do programu`, async () => {
     const { pages, router } = setup();
     expect(json(await router.callTool('app_list'))).toMatchObject({ apps: [], mode: 'file' });
+    // Okno Claude Code umí říct, který most v nabídce Připojit AI je jeho.
+    expect(json(await router.callTool('app_list'))['bridge']).toEqual({
+      port: 17321,
+      folder: 'BIM-light',
+      startedAt: '2026-12-09T09:42:00.000Z',
+    });
     expect((await router.callTool('app_use')).isError).toBe(true);
     const page = fakePage(pages);
     expect(json(await router.callTool('app_list'))['apps']).toMatchObject([

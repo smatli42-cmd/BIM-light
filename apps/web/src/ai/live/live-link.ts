@@ -14,14 +14,13 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
+import type { BridgeChoice } from './live-label.ts';
 import { abortLive, liveBatch, runLiveCall } from './live-runner.ts';
 
 export type LiveStatus = 'off' | 'searching' | 'choose' | 'on';
 
-/** Nalezený most: port, jméno klienta MCP (Claude Code) a otevřené spojení. */
-interface Found {
-  readonly port: number;
-  readonly client: string;
+/** Nalezený most: port, jméno klienta MCP (Claude Code), složka okna, čas spuštění a otevřené spojení. */
+interface Found extends BridgeChoice {
   readonly socket: WebSocket;
 }
 
@@ -29,14 +28,16 @@ export interface LiveLink {
   status: LiveStatus;
   client: string;
   port: number;
+  /** Složka okna Claude Code připojeného mostu (pruh „AI připojena (Claude Code · složka)“). */
+  folder: string;
   /** Při více mostech: nabídka k výběru (status 'choose'). */
-  found: { readonly port: number; readonly client: string }[];
+  found: BridgeChoice[];
 }
 
 /** Jak dlouho čekat na odpověď mostu při hledání (ms). */
 const PROBE_MS = 2000;
 
-export const liveLink: LiveLink = { status: 'off', client: '', port: 0, found: [] };
+export const liveLink: LiveLink = { status: 'off', client: '', port: 0, folder: '', found: [] };
 let current: Session | null = null;
 let socket: WebSocket | null = null;
 let pending: Found[] = [];
@@ -97,7 +98,16 @@ function probe(s: Session, port: number): Promise<Found | null> {
     ws.onclose = () => done(null);
     ws.onmessage = (e: MessageEvent) => {
       const m = parseBridgeMessage(String(e.data));
-      if (m?.type === 'welcome') return done({ port, client: m.client, socket: ws });
+      if (m?.type === 'welcome') {
+        const { client, folder, startedAt } = m;
+        return done({
+          port,
+          client,
+          socket: ws,
+          ...(folder ? { folder } : {}),
+          ...(startedAt ? { startedAt } : {}),
+        });
+      }
       if (m?.type !== 'refuse') return;
       s.toast(m.message, 'bad');
       done(null);
@@ -115,7 +125,8 @@ export async function connectAi(s: Session) {
   if (found.length === 1 && found[0]) return adopt(found[0]);
   if (found.length > 1) {
     pending = found;
-    Object.assign(liveLink, { status: 'choose', found: found.map(({ port, client }) => ({ port, client })) });
+    const choices = found.map(({ socket: _socket, ...choice }) => choice);
+    Object.assign(liveLink, { status: 'choose', found: choices });
     return changed();
   }
   liveLink.status = 'off';
@@ -137,13 +148,19 @@ export function chooseBridge(port: number) {
 
 function adopt(f: Found) {
   socket = f.socket;
-  Object.assign(liveLink, { status: 'on', client: f.client, port: f.port, found: [] });
+  Object.assign(liveLink, {
+    status: 'on',
+    client: f.client,
+    port: f.port,
+    folder: f.folder ?? '',
+    found: [],
+  });
   lastBusy = false;
   f.socket.onmessage = (e: MessageEvent) => void onCall(String(e.data));
   startLiveErrors();
   f.socket.onclose = () => dropped(f.socket);
   f.socket.onerror = () => f.socket.close();
-  current?.toast(`AI připojena (${clientName(f.client)}).`);
+  current?.toast(`AI připojena (${connectedName()}).`);
   sendStatus(true);
   changed();
 }
@@ -184,7 +201,7 @@ function dropped(ws: WebSocket) {
   if (ws !== socket) return;
   socket = null;
   stopLiveErrors();
-  Object.assign(liveLink, { status: 'off', client: '', port: 0 });
+  Object.assign(liveLink, { status: 'off', client: '', port: 0, folder: '' });
   if (!current) return;
   const label = abortLive(current);
   current.toast(
@@ -216,3 +233,6 @@ export function interruptAi() {
 
 /** Jméno klienta MCP česky do pruhu: claude-code → Claude Code. */
 export const clientName = (c: string) => (c === 'claude-code' ? 'Claude Code' : c || 'AI');
+
+/** Připojený most do pruhu a hlášky: „Claude Code · BIM-light“ (bez složky jen klient). */
+export const connectedName = () => [clientName(liveLink.client), liveLink.folder].filter(Boolean).join(' · ');

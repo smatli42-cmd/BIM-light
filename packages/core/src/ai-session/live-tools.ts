@@ -12,8 +12,9 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
     name: 'app.list',
     description:
       'Připojené stránky BIM-light (uživatel klikl Soubor › Připojit AI): appId, název projektu, adresa, verze ' +
-      'programu, busy = projekt právě upravuje AI (dávka). Bez cesty k souboru pracuj v otevřeném programu: ' +
-      'app_list, pak app_use.',
+      'programu, busy = projekt právě upravuje AI (dávka). bridge = tento most (port, složka, čas spuštění) – ' +
+      'podle něj uživatel v nabídce Připojit AI pozná, ke kterému oknu se připojit; když se ptá, řekni mu je. ' +
+      'Bez cesty k souboru pracuj v otevřeném programu: app_list, pak app_use.',
     inputSchema: EMPTY,
     readOnly: true,
     examples: [{}],

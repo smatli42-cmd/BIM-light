@@ -32,7 +32,10 @@ AI pracuje přímo v projektu, který máš otevřený, jako MCP pro 3ds Max neb
 
 1. Most zapojený v Claude Code jako výše (nic dalšího se neinstaluje); Claude Code běží.
 2. Tady *Soubor › Připojit AI*. Program najde most na tomto počítači a nahoře se ukáže pruh
-   **„AI připojena (Claude Code) · Odpojit“**. Běží-li víc oken Claude Code, pruh nabídne, ke kterému se připojit.
+   **„AI připojena (Claude Code · složka) · Odpojit“**. Běží-li víc oken Claude Code, pruh nabídne, ke kterému se
+   připojit: tlačítko ukáže složku okna, čas spuštění a port, např. „Claude Code · BIM-light · od 10:42 ·
+   nejnovější · port 17323“. Okno, ve kterém právě zkoušíš, je obvykle to **nejnovější**. Jistotu dá otázka
+   v okně Claude Code „který jsi most?“ – odpoví podle `app_list` (port, složka, čas).
    Chrome se u webové verze při prvním připojení zeptá na přístup k místní síti – povol.
 3. V Claude Code napiš úkol **bez cesty k souboru**: „v otevřeném projektu udělej přímé schodiště podél levé
    stěny se zábradlím“. AI si najde připojený program (`app_list`, `app_use`) a pracuje v něm.
@@ -116,6 +119,8 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
   Claude Code znovu po `git pull`). Porty 17321–17325 nesmí blokovat jiný program.
 - **Claude Code nástroje nevidí** – `claude mcp list` musí ukázat `bim-light` jako připojený; po přidání
   spusť Claude Code znovu. Most potřebuje Node 22+ a `npm install` v repozitáři.
+- **V nabídce mostů je jen „Claude Code · port …“ bez složky** – to je starší most; po `git pull` spusť to
+  okno Claude Code znovu.
 - **Nové nástroje (`app_capture`…) AI nevidí** – po `git pull` spusť Claude Code znovu, most se načte jen
   při startu.
 - **Snímek 3D hlásí „Okno 3D není otevřené“** – AI má nejdřív zavolat `app_view` s `mode: 3d`; řekni jí to.

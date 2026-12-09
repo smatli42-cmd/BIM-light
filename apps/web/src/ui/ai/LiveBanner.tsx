@@ -1,16 +1,20 @@
 // Pruh mostu k AI naživo (navrh-most-nazivo část 2, bezpečnost): když je AI připojená, je to vidět vždy –
 // „AI připojena (Claude Code) · Odpojit“, během dávky „AI upravuje projekt · Přerušit“ (vrátí celou úpravu),
 // při hledání a při více mostech nabídka. Spojení otevírá jen uživatel (Soubor › Připojit AI).
-import { chooseBridge, clientName, disconnectAi, interruptAi, liveLink } from '../../ai/live/live-link.ts';
+import { bridgeLabel, newestPort } from '../../ai/live/live-label.ts';
+import { chooseBridge, connectedName, disconnectAi, interruptAi, liveLink } from '../../ai/live/live-link.ts';
 import { liveBatch } from '../../ai/live/live-runner.ts';
 import type { Session } from '../../session/session.ts';
 import { useSession } from '../use-session.ts';
 
 /** Víc mostů najednou (víc oken Claude Code): uživatel vybere, ke kterému se stránka připojí. */
 function Choose() {
+  const newest = newestPort(liveLink.found);
   return (
     <>
-      <span>Běží víc mostů k AI (víc oken Claude Code) – vyber, ke kterému se připojit:</span>
+      <span title="Své okno poznáš podle složky a času spuštění; okno Claude Code ti je řekne (app_list › bridge).">
+        Běží víc mostů k AI (víc oken Claude Code) – vyber, ke kterému se připojit:
+      </span>
       {liveLink.found.map((f) => (
         <button
           key={f.port}
@@ -18,7 +22,7 @@ function Choose() {
           data-port={f.port}
           onClick={() => chooseBridge(f.port)}
         >
-          {clientName(f.client)} · port {f.port}
+          {bridgeLabel(f, f.port === newest)}
         </button>
       ))}
     </>
@@ -42,8 +46,7 @@ export function LiveBanner({ s }: { s: Session }) {
             </>
           ) : (
             <>
-              <strong>AI připojena ({clientName(l.client)})</strong> – pracuje v tomto projektu, změny uvidíš
-              hned.
+              <strong>AI připojena ({connectedName()})</strong> – pracuje v tomto projektu, změny uvidíš hned.
             </>
           )}
         </span>

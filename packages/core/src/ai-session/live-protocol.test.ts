@@ -53,11 +53,17 @@ describe(`${P} / část 4 – protokol a bezpečnost`, () => {
     expect(parsePageMessage('{nesmysl')).toBeNull();
   });
 
-  it(`${P} / protokol: zprávy mostu – welcome, refuse, call s objektem args`, () => {
+  it(`${P} / protokol: zprávy mostu – welcome (i se složkou a časem spuštění), refuse, call s objektem args`, () => {
     expect(
       parseBridgeMessage('{"type":"welcome","protocol":1,"client":"claude-code","port":17321}'),
     ).toBeTruthy();
     expect(parseBridgeMessage('{"type":"refuse","message":"jiná verze"}')).toBeTruthy();
+    // Složka a čas spuštění mostu (výběr mostu): nepovinné, ale když jsou, musí to být text.
+    const welcome = { type: 'welcome', protocol: 1, client: 'claude-code', port: 17322 };
+    const named = { ...welcome, folder: 'BIM-light', startedAt: '2026-12-09T09:42:00.000Z' };
+    expect(parseBridgeMessage(JSON.stringify(named))).toMatchObject({ folder: 'BIM-light' });
+    expect(parseBridgeMessage(JSON.stringify({ ...welcome, folder: 7 }))).toBeNull();
+    expect(parseBridgeMessage(JSON.stringify({ ...welcome, startedAt: null }))).toBeNull();
     expect(parseBridgeMessage('{"type":"call","id":3,"tool":"stair.get","args":{}}')).toBeTruthy();
     expect(parseBridgeMessage('{"type":"call","id":3,"tool":"stair.get","args":[]}')).toBeNull();
     expect(parseBridgeMessage('{"type":"call","id":"3","tool":"stair.get","args":{}}')).toBeNull();

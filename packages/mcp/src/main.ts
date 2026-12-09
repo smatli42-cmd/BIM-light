@@ -3,6 +3,7 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { basename } from 'node:path';
 import { Bridge } from './bridge.ts';
 import { INSTRUCTIONS } from './instructions.ts';
 import { LivePages } from './live-pages.ts';
@@ -14,7 +15,13 @@ const server = new Server(
   { capabilities: { tools: {} }, instructions: INSTRUCTIONS },
 );
 let port = 0;
-const pages = new LivePages({ client: () => server.getClientVersion()?.name ?? 'AI', port: () => port });
+// Složka a čas spuštění: stránka podle nich v nabídce Připojit AI ukáže, které okno Claude Code je které.
+const pages = new LivePages({
+  client: () => server.getClientVersion()?.name ?? 'AI',
+  port: () => port,
+  folder: basename(process.cwd()),
+  startedAt: new Date().toISOString(),
+});
 const router = new Router(new Bridge(), pages);
 server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: router.listTools() }));
 server.setRequestHandler(CallToolRequestSchema, (req) =>

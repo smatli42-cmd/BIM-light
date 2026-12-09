@@ -33,6 +33,9 @@ export interface LivePagesOptions {
   readonly client: () => string;
   /** Port, na kterém most poslouchá (jde stránce ve `welcome`). */
   readonly port: () => number;
+  /** Složka okna Claude Code a čas spuštění mostu – stránka podle nich ukáže, ke kterému oknu se připojuje. */
+  readonly folder?: string;
+  readonly startedAt?: string;
   /** Jak dlouho čekat na odpověď stránky (ms). */
   readonly timeoutMs?: number;
 }
@@ -52,6 +55,13 @@ const DISCONNECTED: ToolReply = {
       '(Soubor › Připojit AI), pak app_list a app_use.',
   },
 };
+
+/** Tento most, jak ho vidí stránka v nabídce Připojit AI (app_list › bridge). */
+export interface BridgeInfo {
+  readonly port: number;
+  readonly folder?: string;
+  readonly startedAt?: string;
+}
 
 export class LivePages {
   private readonly pages = new Map<string, Page>();
@@ -95,7 +105,7 @@ export class LivePages {
     };
     this.pages.set(appId, page);
     const welcome = { type: 'welcome', protocol: LIVE_PROTOCOL_VERSION, client: this.options.client() };
-    socket.send(JSON.stringify({ ...welcome, port: this.options.port() }));
+    socket.send(JSON.stringify({ ...welcome, ...this.bridgeInfo() }));
     return page;
   }
 
@@ -105,6 +115,16 @@ export class LivePages {
     page.pending.delete(msg.id);
     const fallback = { code: 'error', message: 'Chyba stránky' };
     done(msg.ok ? { ok: true, data: msg.data } : { ok: false, error: msg.error ?? fallback });
+  }
+
+  /** Port mostu naživo; 0 = porty obsazené, most pracuje jen se soubory. */
+  port(): number {
+    return this.options.port();
+  }
+
+  bridgeInfo(): BridgeInfo {
+    const { folder, startedAt } = this.options;
+    return { port: this.options.port(), ...(folder ? { folder } : {}), ...(startedAt ? { startedAt } : {}) };
   }
 
   list(): PageInfo[] {

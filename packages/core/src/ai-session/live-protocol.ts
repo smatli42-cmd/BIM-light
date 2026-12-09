@@ -65,6 +65,10 @@ export interface LiveWelcome {
   readonly protocol: number;
   readonly client: string;
   readonly port: number;
+  /** Složka, ve které běží okno Claude Code s tímto mostem (poslední část cesty), pro výběr mostu. */
+  readonly folder?: string;
+  /** Kdy se most spustil (ISO), pro výběr mostu – nejnovější okno je obvykle to, ve kterém uživatel zkouší. */
+  readonly startedAt?: string;
 }
 
 /** Most → stránka: odmítnutí (jiná verze protokolu); most pak spojení zavře. */
@@ -90,6 +94,8 @@ const str = (o: Obj, k: string) => typeof o[k] === 'string';
 const num = (o: Obj, k: string) => typeof o[k] === 'number' && Number.isFinite(o[k]);
 const bool = (o: Obj, k: string) => typeof o[k] === 'boolean';
 const isError = (v: unknown) => isObj(v) && str(v, 'code') && str(v, 'message');
+/** Nepovinný text: chybí, nebo je to text (starší most složku a čas neposílá). */
+const optStr = (o: Obj, k: string) => o[k] === undefined || str(o, k);
 
 function parse(raw: string): Obj | null {
   try {
@@ -117,8 +123,8 @@ export function parsePageMessage(raw: string): PageMessage | null {
 export function parseBridgeMessage(raw: string): BridgeMessage | null {
   const o = parse(raw);
   if (!o) return null;
-  if (o['type'] === 'welcome' && num(o, 'protocol') && str(o, 'client') && num(o, 'port'))
-    return o as unknown as LiveWelcome;
+  const who = str(o, 'client') && num(o, 'port') && optStr(o, 'folder') && optStr(o, 'startedAt');
+  if (o['type'] === 'welcome' && num(o, 'protocol') && who) return o as unknown as LiveWelcome;
   if (o['type'] === 'refuse' && str(o, 'message')) return o as unknown as LiveRefuse;
   if (o['type'] === 'call' && num(o, 'id') && str(o, 'tool') && isObj(o['args']))
     return o as unknown as LiveCall;

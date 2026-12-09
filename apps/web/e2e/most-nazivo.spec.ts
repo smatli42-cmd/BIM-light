@@ -40,7 +40,8 @@ async function connect(page: Page) {
   await expect(banner).toContainText(/AI připojena|vyber/);
   const choose = page.locator(`[data-testid="live-choose"][data-port="${PORT}"]`);
   if (await choose.count()) await choose.click();
-  await expect(page.getByTestId('live-banner-text')).toContainText('AI připojena (Claude Code)');
+  // Pruh ukáže i složku okna Claude Code (výběr mostu při víc oknech).
+  await expect(page.getByTestId('live-banner-text')).toContainText(/AI připojena \(Claude Code · [^)]+\)/);
 }
 
 test.describe.configure({ mode: 'default' });

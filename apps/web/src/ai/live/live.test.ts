@@ -10,7 +10,9 @@ import { endLesson, startLesson } from '../../lessons/runner.ts';
 import type { Lesson } from '../../lessons/types.ts';
 import { askAi } from '../ai-actions.ts';
 import {
+  chooseBridge,
   connectAi,
+  connectedName,
   disconnectAi,
   interruptAi,
   liveLink,
@@ -31,6 +33,8 @@ const preset = (s: Session) => ({
 /** Falešný WebSocket: na portu `port` odpoví most welcome, jinde se spojení nepovede. */
 class FakeSocket {
   static bridges = new Set<number>();
+  /** Složka okna a čas spuštění mostu na portu (welcome); bez záznamu = starší most bez nich. */
+  static who = new Map<number, { folder: string; startedAt: string }>();
   static last: FakeSocket | null = null;
   onopen: (() => void) | null = null;
   onmessage: ((e: { data: string }) => void) | null = null;
@@ -48,7 +52,10 @@ class FakeSocket {
     const m = parsePageMessage(t);
     if (m?.type === 'hello') {
       const port = Number(this.url.split(':').at(-1));
-      queueMicrotask(() => this.receive({ type: 'welcome', protocol: 1, client: 'claude-code', port }));
+      const who = FakeSocket.who.get(port) ?? {};
+      queueMicrotask(() =>
+        this.receive({ type: 'welcome', protocol: 1, client: 'claude-code', port, ...who }),
+      );
     }
   }
   receive(msg: unknown) {
@@ -66,6 +73,7 @@ afterEach(async () => {
   disconnectAi();
   await new Promise((r) => setTimeout(r, 0));
   FakeSocket.bridges.clear();
+  FakeSocket.who.clear();
 });
 
 describe(`${P} / M1 – nástroje mostu nad živým editorem`, () => {
@@ -203,6 +211,21 @@ describe(`${P} / M1 – spojení stránky s mostem`, () => {
     await connectAi(s);
     expect(liveLink.status).toBe('choose');
     expect(liveLink.found.map((f) => f.port)).toEqual([17321, 17322]);
+  });
+
+  it(`${P} / část 2: výběr mostu nese složku okna a čas spuštění; pruh ukáže složku připojeného`, async () => {
+    const s = hall();
+    FakeSocket.bridges.add(17321).add(17322);
+    FakeSocket.who.set(17322, { folder: 'prevzit-sp4', startedAt: '2026-12-09T09:42:00.000Z' });
+    await connectAi(s);
+    expect(liveLink.found).toEqual([
+      { port: 17321, client: 'claude-code' },
+      { port: 17322, client: 'claude-code', folder: 'prevzit-sp4', startedAt: '2026-12-09T09:42:00.000Z' },
+    ]);
+    chooseBridge(17322);
+    expect(liveLink).toMatchObject({ status: 'on', port: 17322, folder: 'prevzit-sp4' });
+    expect(connectedName()).toBe('Claude Code · prevzit-sp4');
+    expect(s.toasts.at(-1)?.text).toBe('AI připojena (Claude Code · prevzit-sp4).');
   });
 
   it(`${P} / M2: volání jdou v pořadí od mostu – zápis počká, až dokončí app_view (kontrola M2)`, async () => {

@@ -70,6 +70,8 @@ export class Router {
       mode: this.mode,
       using: this.appId,
       file: this.bridge.openPath || null,
+      // Tento most (port, složka, čas spuštění) – podle toho uživatel pozná tlačítko v nabídce Připojit AI.
+      bridge: this.pages.port() ? this.pages.bridgeInfo() : null,
       apps: this.pages.list(),
     };
   }

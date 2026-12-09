@@ -5,6 +5,15 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### Výběr mostu při víc oknech Claude Code (2026-12-09, připomínka uživatele „jak poznám, který mám připojit“)
+
+- Most posílá ve `welcome` složku okna (poslední část cesty, kde Claude Code běží) a čas spuštění; nepovinné,
+  starší most bez nich funguje dál (jen port). Verze protokolu zůstala 1.
+- Tlačítko v pruhu: „Claude Code · složka · od 10:42 · nejnovější · port 17323“; pruh po připojení
+  „AI připojena (Claude Code · složka)“.
+- `app_list` vrací `bridge` {port, folder, startedAt} – okno Claude Code uživateli řekne, které tlačítko je jeho.
+- Testy: protokol (jádro), most (`live.test.ts`), stránka (`live.test.ts`, `live-label.test.ts`), e2e pruh.
+
 ### M2 most naživo – ověření snímkem (2026-12-08) – scéna `?ukazka=most-nazivo-snimek`
 
 Návrh `docs/navrh-most-nazivo.md` etapa M2 (část 3, 4, Rozhodl Code 7).
@@ -190,6 +199,13 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 29. `clipboard_saveFile` / `pasteFile` v programu zatím jen poradí (režim souboru) – přenos `.bimmod` naživo
     až podle potřeby.
 30. Rozpracovaná operace nástroje skončí po každém zápisu AI (jako po Zpět – `historyChanged`).
+
+## Rozhodl Code – výběr mostu (k potvrzení)
+
+39. Okno se pozná podle složky a času spuštění mostu, ne podle názvu session – ten most od Claude Code nedostane.
+    „Nejnovější“ se ukáže, jen když čas znají aspoň dva mosty; čas místně, jiný den i s datem.
+40. Scéna ani krok AI scénáře se nepřidaly: výběr mostu potřebuje běžící Claude Code, ukázka by ho nenahradila;
+    `app_list › bridge` hlídá test mostu.
 
 ## Rozhodl Code – most naživo M2 (k potvrzení)
 
