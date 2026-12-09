@@ -65,7 +65,7 @@ export const SLAB_SCENES: readonly Sample[] = [
       c.run('slab.create', {
         storeyId: sid,
         typeId: c.slabType('ŽB strop 250'),
-        walls: { wallIds: walls, boundary: 'face' },
+        walls: { wallIds: walls, reference: 'face' },
       });
       const floor = c.slabType('Podlaha anhydrit 150');
       for (const [x, name] of [

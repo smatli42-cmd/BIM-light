@@ -160,10 +160,17 @@ export const sameLine = (a: Hit, b: Hit): boolean =>
   a.exact === b.exact &&
   Math.abs(a.link.offset - b.link.offset) < CONTACT_TOL;
 
-/** Vazba úsečky: nejlepší dotyk + další stěny stejného podlaží na téže čáře; Id stěn podle překryvu. */
-export function segmentLink(hits: readonly Hit[], length: number): SlabEdgeLink | null {
+/**
+ * Vazba úsečky: nejlepší dotyk + další stěny stejného podlaží na téže čáře; Id stěn podle překryvu. `only` =
+ * nejlepší musí být z těchto stěn (dotyk od změněné stěny), stěny za ní na téže čáře hrana nese také.
+ */
+export function segmentLink(
+  hits: readonly Hit[],
+  length: number,
+  only?: ReadonlySet<Id>,
+): SlabEdgeLink | null {
   const ok = hits.filter((h) => !h.arc && enoughOverlap(h.overlap, length)).sort(betterHit);
-  const best = ok[0];
+  const best = only ? ok.find((h) => only.has(h.wall.id)) : ok[0];
   if (!best) return null;
   const more = ok.filter((h) => h !== best && h.wall.storeyId === best.wall.storeyId && sameLine(h, best));
   const wallIds: Id[] = [best.wall.id, ...more.map((h) => h.wall.id)];

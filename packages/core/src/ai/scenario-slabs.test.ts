@@ -49,7 +49,7 @@ describe('AI scénář: deska (D1)', () => {
     const [rc] = c.ai.call<string[]>('slab.create', {
       storeyId: c.storeyId,
       typeId: rcType.id,
-      walls: { wallIds: walls, boundary: 'face' },
+      walls: { wallIds: walls, reference: 'face' },
     });
     const row = must(c.ai.call<SlabRow[]>('slab.list').find((r) => r.id === rc));
     // Řetěz po směru hodin s tloušťkou ven: vnitřní líc = zadaný obdélník 6 × 4 m.

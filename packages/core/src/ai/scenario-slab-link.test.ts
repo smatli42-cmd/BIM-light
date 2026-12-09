@@ -31,7 +31,7 @@ describe('AI scénář: vazba desky na místnost a stěny', () => {
     const [rc] = c.ai.call<string[]>('slab.create', {
       storeyId: c.storeyId,
       typeId: typeOf('ŽB strop 250'),
-      walls: { wallIds: walls, boundary: 'face' },
+      walls: { wallIds: walls, reference: 'face' },
     });
     const list = () => c.ai.call<SlabRow[]>('slab.list', { storeyId: c.storeyId });
     const get = (id?: string) => must(list().find((s) => s.id === id));

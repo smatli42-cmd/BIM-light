@@ -7,11 +7,11 @@ import { getSlab } from './queries.ts';
 const rcType = (f: Fixture) => Object.values(f.model.slabTypes).find((t) => t.name === 'ŽB strop 250')!.id;
 const room = (f: Fixture, type: string) =>
   f.run('wall.rectangle', { storeyId: f.storeyId, typeId: f.type(type), a: vec(0, 0), b: vec(4000, 3000) });
-const fromWalls = (f: Fixture, wallIds: readonly string[], boundary?: string) =>
+const fromWalls = (f: Fixture, wallIds: readonly string[], reference?: string) =>
   f.editor.execute('slab.create', {
     storeyId: f.storeyId,
     typeId: rcType(f),
-    walls: boundary ? { wallIds, boundary } : { wallIds },
+    walls: reference ? { wallIds, reference } : { wallIds },
   });
 const box = (f: Fixture, id: string) => {
   const o = getSlab(f.model, id).outline;

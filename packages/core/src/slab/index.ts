@@ -6,3 +6,6 @@ export * from './draw.ts';
 export * from './from-walls.ts';
 export * from './pick.ts';
 export * from './link.ts';
+export { edgePolylines } from './edge-path.ts';
+export { slabLinkState } from './edge-link.ts';
+export * from './wall-loop.ts';

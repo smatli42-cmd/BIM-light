@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { isSelectable } from '../view/draw-view.ts';
 import type { View } from '../view/types.ts';
+import { edgePolylines } from './edge-path.ts';
 import { slabLevels } from './geometry.ts';
 import { allSlabs } from './queries.ts';
 import type { Slab } from './types.ts';
@@ -31,4 +32,17 @@ export function slabsAt(model: Model, view: View, p: Vec2, tol: number): Id[] {
     .filter((s) => pointInSlab(s, p) || nearEdge(s, p, tol))
     .sort((a, b) => slabLevels(model, b).top - slabLevels(model, a).top)
     .map((s) => s.id);
+}
+
+/** Index hrany desky (podle `edges`, oblouk = jedna hrana) nejbližší bodu v toleranci, nebo null. */
+export function slabEdgeIndexAt(s: Slab, p: Vec2, tol: number): number | null {
+  let best: { edge: number; d: number } | null = null;
+  edgePolylines(s).forEach((pts, edge) => {
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const path = { kind: 'line' as const, start: pts[i] as Vec2, end: pts[i + 1] as Vec2 };
+      const d = nearestOnPath(path, p).distance;
+      if (d <= tol && (!best || d < best.d)) best = { edge, d };
+    }
+  });
+  return (best as { edge: number } | null)?.edge ?? null;
 }

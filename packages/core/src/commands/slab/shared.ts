@@ -5,7 +5,7 @@ import type { Model } from '../../model/types.ts';
 import { relinkByContact } from '../../slab/contact-edges.ts';
 import { detachedSegments } from '../../slab/edge-path.ts';
 import { normalizeOutline, outlineError } from '../../slab/geometry.ts';
-import type { Slab, SlabType } from '../../slab/types.ts';
+import { SLAB_EDGE_REFERENCES, type Slab, type SlabType } from '../../slab/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
@@ -17,6 +17,11 @@ export const OUTLINE_SCHEMA: JsonSchema = {
   description: 'obrys desky: body mnohoúhelníku v mm (pořadí libovolné, uzavře se samo)',
 };
 export const RECT_SCHEMA: JsonSchema = S.object({ a: S.point, b: S.point }, ['a', 'b']);
+/** Čára stěny pro navázané hrany a odsazení od ní (slab.create walls, slab.linkWalls, slab.setEdgeLink). */
+export const EDGE_LINE_SCHEMA = {
+  reference: S.enumOf(SLAB_EDGE_REFERENCES, 'čára stěny vůči desce'),
+  offset: S.number('odsazení od čáry stěny do desky (mm)'),
+};
 
 export function slabOf(m: Model, id: Id): Slab {
   const el = m.elements[id];

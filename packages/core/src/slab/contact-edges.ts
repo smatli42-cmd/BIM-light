@@ -32,8 +32,8 @@ function onDetached(p: Vec2, q: Vec2, detached: readonly [Vec2, Vec2][]): boolea
 
 type Seg = { readonly p: Vec2; readonly q: Vec2; readonly hits: readonly Hit[] | null };
 
-const bestArc = (hits: readonly Hit[] | null): Hit | undefined =>
-  hits?.filter((h) => h.arc).sort(betterHit)[0];
+const bestArc = (hits: readonly Hit[] | null, only?: ReadonlySet<Id>): Hit | undefined =>
+  hits?.filter((h) => h.arc && (!only || only.has(h.wall.id))).sort(betterHit)[0];
 
 const arcHit = (seg: Seg, arc: Hit): Hit | undefined =>
   seg.hits?.find((h) => h.wall.id === arc.wall.id && sameLine(h, arc));
@@ -55,8 +55,8 @@ function arcRun(segs: readonly Seg[], i: number, arc: Hit): number {
 
 /**
  * Hrany obrysu `outline` desky `s` s vazbami podle dotyku. `detached` = úsečky, které uživatel odpojil
- * (z dřívějšího obrysu, případně posunuté s deskou); hrana na nich zůstane odpojená. `only` = jen tyto stěny
- * (dotyk od nové / změněné stěny).
+ * (z dřívějšího obrysu, případně posunuté s deskou); hrana na nich zůstane odpojená. `only` = vazbu zakládá
+ * jen dotyk těchto stěn (dotyk od nové / změněné stěny); hrana nese i stěny za nimi na téže čáře.
  */
 export function contactEdges(
   model: Model,
@@ -65,7 +65,7 @@ export function contactEdges(
   detached: readonly [Vec2, Vec2][] = [],
   only?: ReadonlySet<Id>,
 ): SlabEdge[] {
-  const walls = verticalWalls(model, s).filter((w) => !only || only.has(w.wall.id));
+  const walls = verticalWalls(model, s);
   const n = outline.length;
   const segs: Seg[] = outline.map((p, i) => {
     const q = outline[(i + 1) % n] as Vec2;
@@ -79,14 +79,14 @@ export function contactEdges(
       i++;
       continue;
     }
-    const arc = bestArc(seg.hits);
+    const arc = bestArc(seg.hits, only);
     const run = arc ? arcRun(segs, i, arc) : 0;
     if (arc && run) {
       edges.push({ ...(run > 1 && { segments: run }), link: arc.link });
       i += run;
       continue;
     }
-    const link = segmentLink(seg.hits, dist(seg.p, seg.q));
+    const link = segmentLink(seg.hits, dist(seg.p, seg.q), only);
     edges.push(link ? { link } : {});
     i++;
   }

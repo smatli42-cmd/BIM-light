@@ -18,7 +18,7 @@ export function changedWalls(before: Model, after: Model): Set<Id> {
 const isFree = (e: SlabEdge) => !e.link && !e.detached;
 
 /** Hrany `edges` s volnými hranami nahrazenými hranami z dotyku `fresh` (navázané a odpojené zůstanou). */
-function mergeFree(edges: readonly SlabEdge[], fresh: readonly SlabEdge[]): SlabEdge[] {
+export function mergeFree(edges: readonly SlabEdge[], fresh: readonly SlabEdge[]): SlabEdge[] {
   const starts = edgeStarts(fresh);
   const byStart = new Map(starts.map((k, i) => [k, fresh[i] as SlabEdge]));
   const out: SlabEdge[] = [];

@@ -95,3 +95,15 @@ export function followsWalls(s: Slab, selectedWalls: ReadonlySet<Id>): boolean {
   if (s.link) return true;
   return (s.edges ?? []).some((e) => e.link?.wallIds.some((id) => !selectedWalls.has(id)));
 }
+
+/** Body každé hrany po obrysu včetně koncového (oblouková hrana má víc úseček). */
+export function edgePolylines(s: Slab): Vec2[][] {
+  const edges = s.edges ?? [];
+  if (edgeSegmentCount(edges) !== s.outline.length) return [];
+  const starts = edgeStarts(edges);
+  const n = s.outline.length;
+  return edges.map((e, i) => {
+    const k = starts[i] as number;
+    return Array.from({ length: (e.segments ?? 1) + 1 }, (_, j) => s.outline[(k + j) % n] as Vec2);
+  });
+}

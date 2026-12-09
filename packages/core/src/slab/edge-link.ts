@@ -17,7 +17,7 @@ import {
 import type { Model } from '../model/types.ts';
 import { edgePath, edgeSegmentCount, edgeStarts } from './edge-path.ts';
 import { outlineError, signedArea } from './geometry.ts';
-import type { SlabEdge } from './types.ts';
+import type { Slab, SlabEdge } from './types.ts';
 
 export interface EdgeShape {
   readonly outline: Vec2[];
@@ -80,4 +80,10 @@ export function shapeFromEdges(
   }
   if (outlineError(out) || signedArea(out) <= 0) return null;
   return { outline: out, edges: next };
+}
+
+/** Stav vazby desky: ok, nebo cannotCompute (obrys z vazeb nejde spočítat – deska drží poslední tvar). */
+export function slabLinkState(model: Model, s: Slab): 'ok' | 'cannotCompute' {
+  if (s.link || !s.edges?.some((e) => e.link)) return 'ok';
+  return shapeFromEdges(model, s.outline, s.edges) ? 'ok' : 'cannotCompute';
 }

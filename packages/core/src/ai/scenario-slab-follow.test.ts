@@ -119,4 +119,27 @@ describe('AI scénář: deska sleduje stěny (navrh-deska-sleduje-steny)', () =>
       floor,
     ]);
   });
+
+  it('navrh-deska-sleduje-steny / 3.3: obvod jednou stěnou, reference hrany a obnovení jedné hrany (DS2)', () => {
+    const c = start();
+    const [left, , right] = room(c).map(must);
+    const types = c.ai.call<{ id: string; name: string }[]>('slabType.list');
+    // Strop po celém obvodu: stačí jedna stěna (jako Shift+klik v nástroji Deska).
+    const [id] = c.ai.call<string[]>('slab.create', {
+      storeyId: c.storeyId,
+      typeId: must(types.find((t) => t.name === 'ŽB strop 250')).id,
+      walls: { loopOf: right, point: { x: 3000, y: 2000 }, reference: 'axis' },
+    });
+    const area = () => must(c.ai.call<SlabRow[]>('slab.list').find((s) => s.id === id)).area;
+    const edges = () => c.ai.call<EdgesRes>('slab.edges', { slabId: id });
+    expect(edges().linked).toBe(4);
+    expect(area()).toBe(27.09);
+    const e = must(edges().edges.find((x) => x.wallIds?.includes(must(left))));
+    c.ai.call('slab.setEdgeLink', { slabId: id, edge: e.edge, wallId: left, reference: 'face' });
+    expect(must(edges().edges[e.edge]).reference).toBe('face');
+    c.ai.call('slab.setEdgeLink', { slabId: id, edge: e.edge, wallId: null });
+    c.ai.call('slab.restoreLink', { slabId: id, edge: e.edge });
+    expect(edges().linked).toBe(4);
+    expect(edges().edges.filter((x) => x.reference === 'axis')).toHaveLength(3);
+  });
 });

@@ -3,7 +3,7 @@
 import { S } from '../commands/schema.ts';
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { shapeFromEdges } from '../slab/edge-link.ts';
+import { slabLinkState } from '../slab/edge-link.ts';
 import { edgeStarts } from '../slab/edge-path.ts';
 import { allSlabs, getSlab } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
@@ -31,12 +31,6 @@ export function slabEdgeRows(m: Model, s: Slab) {
     }
     return { ...base, kind: e.detached ? ('detached' as const) : ('free' as const) };
   });
-}
-
-/** Stav vazby desky: ok, nebo cannotCompute (obrys z vazeb nejde spočítat – deska drží poslední tvar). */
-export function slabLinkState(m: Model, s: Slab): 'ok' | 'cannotCompute' {
-  if (s.link || !s.edges?.some((e) => e.link)) return 'ok';
-  return shapeFromEdges(m, s.outline, s.edges) ? 'ok' : 'cannotCompute';
 }
 
 export const slabEdges = defineQuery<{ slabId: string }, unknown>({

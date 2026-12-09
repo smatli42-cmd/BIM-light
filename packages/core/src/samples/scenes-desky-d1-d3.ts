@@ -79,7 +79,7 @@ export const SLAB_SCENES_D1_D3: readonly Sample[] = [
       c.run('slab.create', {
         storeyId: sid,
         typeId: c.slabType('ŽB strop 250'),
-        walls: { wallIds: arc, boundary: 'core' },
+        walls: { wallIds: arc, reference: 'core' },
       });
     },
   },

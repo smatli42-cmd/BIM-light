@@ -11,18 +11,12 @@ import { relinkByContact } from '../../slab/contact-edges.ts';
 import { shapeFromEdges } from '../../slab/edge-link.ts';
 import { edgeStarts } from '../../slab/edge-path.ts';
 import { allSlabs } from '../../slab/queries.ts';
-import {
-  SLAB_EDGE_REFERENCES,
-  type Slab,
-  type SlabEdge,
-  type SlabEdgeLink,
-  type SlabEdgeReference,
-} from '../../slab/types.ts';
+import { type Slab, type SlabEdge, type SlabEdgeLink, type SlabEdgeReference } from '../../slab/types.ts';
 import type { Wall } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { slabOf } from './shared.ts';
+import { EDGE_LINE_SCHEMA, slabOf } from './shared.ts';
 
 export const slabLinkByContact = defineCommand<{ slabIds?: Id[]; storeyId?: Id }>({
   name: 'slab.linkByContact',
@@ -73,8 +67,16 @@ interface SetEdgeLinkParams {
   offset?: number;
 }
 
-/** Vazba hrany na stěnu: reference a odsazení z dotyku, jinak zadané (výchozí vnitřní líc bez odsazení). */
+/**
+ * Vazba hrany na stěnu: reference a odsazení zadané, jinak z dotyku (výchozí vnitřní líc bez odsazení). Hrana,
+ * která stěnu už nese (změna reference / odsazení), si nechá všechny své stěny a stranu.
+ */
 function edgeLinkTo(model: Model, s: Slab, wall: Wall, p: SetEdgeLinkParams): SlabEdgeLink {
+  const old = s.edges?.[p.edge]?.link;
+  if (old?.wallIds.includes(wall.id)) {
+    const reference = p.reference ?? old.reference;
+    return { ...old, reference, offset: p.offset ?? (reference === old.reference ? old.offset : 0) };
+  }
   const k = edgeStarts(s.edges ?? [])[p.edge] as number;
   const [a, b] = [s.outline[k] as Vec2, s.outline[(k + 1) % s.outline.length] as Vec2];
   const hit = segmentHits(model, s, [{ wall, below: false }], a, b)[0];
@@ -90,7 +92,8 @@ export const slabSetEdgeLink = defineCommand<SetEdgeLinkParams>({
     'Naváže hranu desky (edge = index hrany podle dotazu slab.edges) na stěnu wallId, nebo ji odpojí ' +
     '(wallId null – odpojená hrana je zamčená, dotyk ji znovu nenaváže). reference = čára stěny vůči desce ' +
     '(face vnitřní líc, core hranice jádra, axis osa, outerCore, outerFace vnější líc), offset = odsazení ' +
-    'v mm směrem do desky; bez nich se vezmou z dotyku, jinak vnitřní líc bez odsazení. Hrana se přesune na ' +
+    'v mm směrem do desky; bez nich se vezmou z dotyku, jinak vnitřní líc bez odsazení (u hrany, která tu ' +
+    'stěnu už sleduje, zůstanou dosavadní – takto se mění reference nebo odsazení). Hrana se přesune na ' +
     'čáru stěny a sousední hrany se protnou. Deska vázaná na místnost dostane vazby hran podle dotyku.',
   group: 'Deska',
   params: S.object(
@@ -98,8 +101,7 @@ export const slabSetEdgeLink = defineCommand<SetEdgeLinkParams>({
       slabId: S.id,
       edge: { type: 'integer', minimum: 0, description: 'index hrany (slab.edges)' },
       wallId: { oneOf: [S.id, { type: 'null' }], description: 'stěna; null = odpojit hranu' },
-      reference: S.enumOf(SLAB_EDGE_REFERENCES, 'čára stěny vůči desce'),
-      offset: S.number('odsazení od čáry stěny do desky (mm)'),
+      ...EDGE_LINE_SCHEMA,
     },
     ['slabId', 'edge', 'wallId'],
   ),

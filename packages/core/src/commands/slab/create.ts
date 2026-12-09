@@ -7,7 +7,6 @@ import { linkedShape, type SlabShape } from '../../slab/link.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
-import { WALL_BOUNDARIES, type WallBoundary } from '../../slab/from-walls.ts';
 import {
   defaultTopOffset,
   SLAB_FUNCTIONS,
@@ -16,19 +15,26 @@ import {
   type SlabLink,
 } from '../../slab/types.ts';
 import { relinkByContact } from '../../slab/contact-edges.ts';
-import { slabOnWalls } from './on-walls.ts';
+import { slabAroundWall, slabOnWalls, type EdgeLine } from './on-walls.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { OUTLINE_SCHEMA, RECT_SCHEMA, rectOutline, slabTypeOf, validOutline } from './shared.ts';
+import {
+  EDGE_LINE_SCHEMA,
+  OUTLINE_SCHEMA,
+  RECT_SCHEMA,
+  rectOutline,
+  slabTypeOf,
+  validOutline,
+} from './shared.ts';
 
 export interface SlabCreateParams {
   storeyId: string;
   typeId: string;
   outline?: Vec2[];
   rect?: { a: Vec2; b: Vec2 };
-  /** Obrys ze stěn (D2): stěny tvoří uzavřenou smyčku; boundary = líc nebo líc jádra. */
-  walls?: { wallIds: string[]; boundary?: WallBoundary };
+  /** Obrys ze stěn (D2): stěny smyčky (wallIds), nebo celý obvod prostoru u stěny loopOf (strana `point`). */
+  walls?: EdgeLine & { wallIds?: string[]; loopOf?: string; point?: Vec2 };
   /** Podlaha podle místnosti: obrys = obrys místnosti, přepočítává se s ní (vazba). */
   roomId?: string;
   topOffset?: number;
@@ -69,6 +75,14 @@ export function linkShapeOrFail(model: Model, link: SlabLink): SlabShape {
   );
 }
 
+/** Deska ze stěn: celý obvod u jedné stěny, nebo vybrané stěny smyčky. */
+function fromWalls(model: Model, w: NonNullable<SlabCreateParams['walls']>, base: Slab): Slab {
+  if (w.loopOf) return slabAroundWall(model, base, w.loopOf, w.point, w);
+  const ids = w.wallIds ?? fail('invalid-params', 'walls potřebuje wallIds nebo loopOf');
+  checkWalls(model, ids, base.storeyId);
+  return slabOnWalls(model, base, ids, w);
+}
+
 /** Obrys a hrany nové desky: místnost, smyčka stěn, nebo obrys / obdélník s vazbami podle dotyku. */
 function createShape(model: Model, p: SlabCreateParams, base: Slab): Slab {
   const link = roomLink(model, p);
@@ -76,10 +90,7 @@ function createShape(model: Model, p: SlabCreateParams, base: Slab): Slab {
     const sh = linkShapeOrFail(model, link);
     return { ...base, link, outline: sh.outline, ...(sh.holes.length && { holes: sh.holes }) };
   }
-  if (p.walls && !p.outline && !p.rect) {
-    checkWalls(model, p.walls.wallIds, p.storeyId);
-    return slabOnWalls(model, base, p.walls.wallIds, p.walls.boundary ?? 'face');
-  }
+  if (p.walls && !p.outline && !p.rect) return fromWalls(model, p.walls, base);
   const pts = p.outline ?? (p.rect ? rectOutline(p.rect.a, p.rect.b) : null);
   if (!pts) return fail('invalid-params', 'Chybí outline, rect, walls nebo roomId');
   return relinkByContact(model, { ...base, outline: validOutline(pts) }, []);
@@ -90,8 +101,9 @@ export const slabCreate = defineCommand<SlabCreateParams>({
   label: 'Deska',
   description:
     'Vytvoří desku (strop nebo skladbu podlahy) s obrysem outline (body mnohoúhelníku), rect ' +
-    '(dva protilehlé rohy) nebo walls (stěny uzavřené smyčky; boundary face = vnitřní líc, core = ' +
-    'vnitřní líc nosného jádra) nebo roomId (deska podle místnosti, každá funkce: obrys od líce k líci i s ' +
+    '(dva protilehlé rohy) nebo walls (wallIds = stěny uzavřené smyčky, nebo loopOf = jedna stěna a deska ' +
+    'vznikne po celém obvodu prostoru u ní – point na straně prostoru; reference = čára stěn vůči desce ' +
+    'face / core / axis / outerCore / outerFace, offset = mm do desky) nebo roomId (deska podle místnosti, každá funkce: obrys od líce k líci i s ' +
     'ostrovy). Každá hrana, která se dotýká stěny (rovnoběžně na líci, jádru, ose nebo uvnitř tloušťky, ' +
     'překryv po délce aspoň 100 mm, stěna i deska se svisle dotýkají), se na ni naváže a po změně stěny ' +
     'jde s ní (dotaz slab.edges); deska podle místnosti jde s místností. topOffset = horní líc nad úrovní podlaží v mm (výchozí: podlaha 0, nosná ' +
@@ -110,9 +122,11 @@ export const slabCreate = defineCommand<SlabCreateParams>({
       walls: S.object(
         {
           wallIds: { type: 'array', items: S.id, minItems: 2 },
-          boundary: S.enumOf(WALL_BOUNDARIES, 'face = vnitřní líc, core = líc jádra'),
+          loopOf: { ...S.id, description: 'celý obvod prostoru u této stěny' },
+          point: S.point,
+          ...EDGE_LINE_SCHEMA,
         },
-        ['wallIds'],
+        [],
       ),
       roomId: S.id,
       topOffset: S.number('horní líc nad úrovní podlaží (mm)'),
