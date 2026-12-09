@@ -12,14 +12,16 @@ function Choose() {
   const newest = newestPort(liveLink.found);
   return (
     <>
-      <span title="Své okno poznáš podle složky a času spuštění; okno Claude Code ti je řekne (app_list › bridge).">
-        Běží víc mostů k AI (víc oken Claude Code) – vyber, ke kterému se připojit:
+      <span title="Napiš ve svém okně Claude Code „připoj se k BIM-light“ – jeho tlačítko pak bude první se „volá vás“ a stránka se k němu připojí sama.">
+        Běží víc mostů k AI (víc oken Claude Code) – vyber, ke kterému se připojit, nebo řekni AI ve svém okně
+        „připoj se k BIM-light“:
       </span>
       {liveLink.found.map((f) => (
         <button
           key={f.port}
           data-testid="live-choose"
           data-port={f.port}
+          class={f.calling ? 'calling' : undefined}
           onClick={() => chooseBridge(f.port)}
         >
           {bridgeLabel(f, f.port === newest)}

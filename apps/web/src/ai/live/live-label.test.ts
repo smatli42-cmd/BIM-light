@@ -1,7 +1,7 @@
 // Výběr mostu při víc oknech Claude Code (navrh-most-nazivo část 2; připomínka uživatele 2026-12-09: „jak poznám,
 // který mám připojit“): tlačítko ukáže složku okna, čas spuštění a nejnovější most.
 import { describe, expect, it } from 'vitest';
-import { bridgeLabel, newestPort, startedLabel } from './live-label.ts';
+import { bridgeLabel, callingFirst, newestPort, onlyCaller, startedLabel } from './live-label.ts';
 
 const P = 'navrh-most-nazivo';
 const now = new Date(2026, 11, 9, 11, 0);
@@ -27,5 +27,16 @@ describe(`${P} / část 2: výběr mostu`, () => {
     // Starší most bez času mohl běžet později – „nejnovější“ se pak neukáže vůbec.
     expect(newestPort([a, b, old])).toBeNull();
     expect(newestPort([a])).toBeNull();
+  });
+
+  it(`${P} / výběr mostu: volající most („volá vás“) je první; jediný volající = připojit rovnou`, () => {
+    const a = { port: 17321, client: 'claude-code' };
+    const b = { port: 17322, client: 'claude-code', folder: 'BIM-light', calling: true };
+    const c = { port: 17323, client: 'claude-code', folder: 'BIM-light' };
+    expect(bridgeLabel(b, false, now)).toBe('Claude Code · BIM-light · port 17322 · volá vás');
+    expect(callingFirst([a, b, c]).map((f) => f.port)).toEqual([17322, 17321, 17323]);
+    expect(onlyCaller([a, b, c])).toBe(17322);
+    expect(onlyCaller([a, c])).toBeNull();
+    expect(onlyCaller([a, b, { ...c, calling: true }])).toBeNull();
   });
 });

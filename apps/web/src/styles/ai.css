@@ -182,6 +182,13 @@
   flex: 1 1 30rem;
 }
 
+/* Most, jehož okno Claude Code právě hledá stránku (app_list) – „volá vás“. */
+.live-banner button.calling {
+  font-weight: 700;
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+}
+
 .live-banner.busy {
   background: var(--danger-soft);
   border-bottom-color: var(--danger);

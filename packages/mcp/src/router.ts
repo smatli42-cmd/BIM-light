@@ -66,7 +66,10 @@ export class Router {
   }
 
   private listing() {
+    // Okno ještě nepracuje ve stránce: most „volá“ – uživatel pozná své okno v nabídce Připojit AI.
+    const calling = this.mode === 'file' && this.pages.port() ? this.call() : null;
     return {
+      ...(calling ? { calling } : {}),
       mode: this.mode,
       using: this.appId,
       file: this.bridge.openPath || null,
@@ -76,10 +79,25 @@ export class Router {
     };
   }
 
+  private call() {
+    const port = this.pages.port();
+    const until = this.pages.startCalling();
+    // Stránka už je u mostu (třeba s otevřenou nabídkou Připojit AI): „volá vás“ dostala, stačí app_use.
+    if (this.pages.list().length) return { until, tellUser: 'Stránka je u mostu – pokračuj app_use.' };
+    return {
+      until,
+      tellUser:
+        `Řekni uživateli: v BIM-light klikni Soubor › Připojit AI. Tlačítko tohoto okna bude první se „volá vás“ ` +
+        `(port ${port}); když volá jen toto okno, stránka se připojí sama. Pak znovu app_list a app_use.`,
+    };
+  }
+
   /** Jediná připojená stránka a žádný otevřený soubor (nebo dotaz na stav) = pracuje se v ní (RC 5). */
   private autoUse() {
     const apps = this.pages.list();
-    if (apps.length === 1) this.appId = apps[0]?.appId ?? null;
+    if (apps.length !== 1) return;
+    this.appId = apps[0]?.appId ?? null;
+    this.pages.stopCalling();
   }
 
   private use(args: Record<string, unknown>): McpResult {
@@ -95,6 +113,7 @@ export class Router {
     const app = wanted ? apps.find((a) => a.appId === wanted) : apps[0];
     if (!app) return error('no-app', `Stránka ${wanted} není připojená (app_list)`);
     this.appId = app.appId;
+    this.pages.stopCalling();
     return text({ using: app.appId, project: app.projectName, url: app.url, busy: app.busy });
   }
 

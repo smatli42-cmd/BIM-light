@@ -10,6 +10,7 @@ import {
   LIVE_HOST,
   LIVE_ORIGINS,
   LIVE_PORTS,
+  LIVE_PROTOCOL_VERSION,
   parseBridgeMessage,
   parsePageMessage,
 } from './live-protocol.ts';
@@ -65,6 +66,20 @@ describe(`${P} / část 4 – protokol a bezpečnost`, () => {
     expect(parseBridgeMessage(JSON.stringify({ ...welcome, folder: 7 }))).toBeNull();
     expect(parseBridgeMessage(JSON.stringify({ ...welcome, startedAt: null }))).toBeNull();
     expect(parseBridgeMessage('{"type":"call","id":3,"tool":"stair.get","args":{}}')).toBeTruthy();
+  });
+
+  it(`${P} / výběr mostu: welcome s „volá vás“ (calling) – nepovinné ano / ne, protokol beze změny`, () => {
+    const welcome = { type: 'welcome', protocol: 1, client: 'claude-code', port: 17322 };
+    expect(parseBridgeMessage(JSON.stringify({ ...welcome, calling: true }))).toMatchObject({
+      calling: true,
+    });
+    expect(parseBridgeMessage(JSON.stringify({ ...welcome, calling: false }))).toMatchObject({
+      calling: false,
+    });
+    // Starší most pole neposílá = nevolá.
+    expect(parseBridgeMessage(JSON.stringify(welcome))).not.toHaveProperty('calling');
+    expect(parseBridgeMessage(JSON.stringify({ ...welcome, calling: 'ano' }))).toBeNull();
+    expect(LIVE_PROTOCOL_VERSION).toBe(1);
     expect(parseBridgeMessage('{"type":"call","id":3,"tool":"stair.get","args":[]}')).toBeNull();
     expect(parseBridgeMessage('{"type":"call","id":"3","tool":"stair.get","args":{}}')).toBeNull();
   });

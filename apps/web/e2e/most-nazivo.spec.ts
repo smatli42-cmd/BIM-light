@@ -3,7 +3,8 @@
 // „AI“ zapíše schodiště v dávce, app_state ho ukáže, dávka je jeden krok Zpět, odpojení během dávky ji vrátí.
 // M2: „AI“ vybere schodiště, udělá snímek půdorysu, přepne podlaží a 3D, udělá 3D snímek a v app_state uvidí
 // chybu z konzole; snímek je PNG správné velikosti a není jedné barvy. Most poslouchá na testovacím portu 17325
-// (běží-li u vývojáře jiný most, stránka nabídne výběr); testy souboru běží po sobě (stránka zkouší všechny porty).
+// (běží-li u vývojáře jiný most, stránka nabídne výběr – v M1 se k volajícímu mostu připojí sama); testy souboru
+// běží po sobě (stránka zkouší všechny porty).
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -19,6 +20,12 @@ type Content = { type: string; text?: string; data?: string; mimeType?: string }
 const content = (r: Result) => r.content as Content[];
 const json = (r: Result) => JSON.parse(content(r).find((c) => c.type === 'text')?.text ?? 'null');
 const stairs = (page: Page) => page.evaluate(() => Object.keys(window.__bim!.model().stairs).length);
+
+/** Testovací port drží most jiného okna Claude Code (u vývojáře běží víc oken) – test by se připojil k cizímu. */
+async function portTaken(client: Client) {
+  const { bridge } = json(await client.callTool({ name: 'app_list', arguments: {} }));
+  return !bridge;
+}
 
 async function bridge(): Promise<Client> {
   const client = new Client({ name: 'claude-code', version: '0.0.0' });
@@ -52,11 +59,20 @@ test(`${N}: Připojit AI → dávka se schodištěm → app_state → jeden krok
   test.setTimeout(90_000);
   const client = await bridge();
   try {
+    test.skip(await portTaken(client), `port ${PORT} drží jiný most (víc oken Claude Code); v CI je volný`);
     await page.setViewportSize({ width: 1700, height: 1000 });
     await page.goto('./?ukazka=most-nazivo');
     await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().storeys).length > 1);
-    expect(json(await client.callTool({ name: 'app_list', arguments: {} }))).toMatchObject({ apps: [] });
-    await connect(page);
+    // Výběr mostu „okno, které volá“: app_list bez stránky = most volá a AI ví, co říct uživateli.
+    expect(json(await client.callTool({ name: 'app_list', arguments: {} }))).toMatchObject({
+      apps: [],
+      calling: { tellUser: expect.stringContaining('Soubor › Připojit AI') },
+    });
+    // Jediný volající most: stránka se připojí rovnou, i když běží další mosty (bez výběru).
+    await page.getByTestId('project-menu').click();
+    await page.getByTestId('live-connect').click();
+    await expect(page.getByTestId('live-banner-text')).toContainText(/AI připojena \(Claude Code · [^)]+\)/);
+    await expect(page.getByTestId('live-choose')).toHaveCount(0);
 
     const list = json(await client.callTool({ name: 'app_list', arguments: {} }));
     expect(list.apps).toHaveLength(1);
@@ -144,6 +160,7 @@ test(`${N2}: výběr → snímek půdorysu → podlaží a 3D → snímek 3D →
   test.setTimeout(90_000);
   const client = await bridge();
   try {
+    test.skip(await portTaken(client), `port ${PORT} drží jiný most (víc oken Claude Code); v CI je volný`);
     await page.setViewportSize({ width: 1700, height: 1000 });
     await page.goto('./?ukazka=most-nazivo-snimek');
     await page.waitForFunction(() => Object.keys(window.__bim?.model().stairs ?? {}).length === 1);

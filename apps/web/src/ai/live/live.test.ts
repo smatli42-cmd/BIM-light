@@ -1,7 +1,7 @@
 // Most naživo ve stránce (navrh-most-nazivo část 4, RC 1–3, 6; M1): nástroje nad živým editorem, dávka = jeden
 // krok Zpět, zámek ručních úprav, Přerušit, vyloučení s oknem AI, odpojení během dávky. Most zastupuje falešný
 // WebSocket – žádná síť.
-import { buildSample, findSample, parsePageMessage, sequentialIds, type Sample } from '@bim-light/core';
+import { buildSample, findSample, sequentialIds, type Sample } from '@bim-light/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { aiState } from '../ai-state.ts';
@@ -19,6 +19,7 @@ import {
   setLiveSession,
   setLiveSocketFactory,
 } from './live-link.ts';
+import { FakeSocket } from './live-fake-socket.ts';
 import { liveBatch, runLiveTool } from './live-runner.ts';
 
 const P = 'navrh-most-nazivo';
@@ -30,43 +31,6 @@ const preset = (s: Session) => ({
   width: 1000,
 });
 
-/** Falešný WebSocket: na portu `port` odpoví most welcome, jinde se spojení nepovede. */
-class FakeSocket {
-  static bridges = new Set<number>();
-  /** Složka okna a čas spuštění mostu na portu (welcome); bez záznamu = starší most bez nich. */
-  static who = new Map<number, { folder: string; startedAt: string }>();
-  static last: FakeSocket | null = null;
-  onopen: (() => void) | null = null;
-  onmessage: ((e: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  readonly sent: string[] = [];
-  closed = false;
-  constructor(readonly url: string) {
-    const port = Number(url.split(':').at(-1));
-    queueMicrotask(() => (FakeSocket.bridges.has(port) ? this.onopen?.() : this.onerror?.()));
-    if (FakeSocket.bridges.has(port)) FakeSocket.last = this;
-  }
-  send(t: string) {
-    this.sent.push(t);
-    const m = parsePageMessage(t);
-    if (m?.type === 'hello') {
-      const port = Number(this.url.split(':').at(-1));
-      const who = FakeSocket.who.get(port) ?? {};
-      queueMicrotask(() =>
-        this.receive({ type: 'welcome', protocol: 1, client: 'claude-code', port, ...who }),
-      );
-    }
-  }
-  receive(msg: unknown) {
-    this.onmessage?.({ data: JSON.stringify(msg) });
-  }
-  close() {
-    if (this.closed) return;
-    this.closed = true;
-    queueMicrotask(() => this.onclose?.());
-  }
-}
 setLiveSocketFactory((url) => new FakeSocket(url) as unknown as WebSocket);
 
 afterEach(async () => {

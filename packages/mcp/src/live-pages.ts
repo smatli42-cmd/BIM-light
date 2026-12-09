@@ -38,7 +38,12 @@ export interface LivePagesOptions {
   readonly startedAt?: string;
   /** Jak dlouho čekat na odpověď stránky (ms). */
   readonly timeoutMs?: number;
+  /** Hodiny (ms) – v testu pevné, pro platnost „volá vás“. */
+  readonly now?: () => number;
 }
+
+/** Jak dlouho platí „volá vás“ po app_list bez stránky (ms). */
+export const CALLING_MS = 120_000;
 
 interface Page {
   info: PageInfo;
@@ -67,6 +72,8 @@ export class LivePages {
   private readonly pages = new Map<string, Page>();
   private seq = 0;
   private callSeq = 0;
+  /** Do kdy (ms) most „volá“ – stránka ho v nabídce Připojit AI zvýrazní; 0 = nevolá. */
+  private callingUntil = 0;
 
   constructor(private readonly options: LivePagesOptions) {}
 
@@ -104,9 +111,33 @@ export class LivePages {
       pending: new Map(),
     };
     this.pages.set(appId, page);
-    const welcome = { type: 'welcome', protocol: LIVE_PROTOCOL_VERSION, client: this.options.client() };
-    socket.send(JSON.stringify({ ...welcome, ...this.bridgeInfo() }));
+    socket.send(this.welcome());
     return page;
+  }
+
+  private welcome(): string {
+    const welcome = { type: 'welcome', protocol: LIVE_PROTOCOL_VERSION, client: this.options.client() };
+    return JSON.stringify({ ...welcome, ...this.bridgeInfo(), ...(this.calling() ? { calling: true } : {}) });
+  }
+
+  private nowMs(): number {
+    return this.options.now?.() ?? Date.now();
+  }
+
+  /** AI v tomto okně hledá stránku: 2 min „volá vás“; připojené stránky (otevřená nabídka) to dostanou hned. */
+  startCalling(): string {
+    this.callingUntil = this.nowMs() + CALLING_MS;
+    for (const p of this.pages.values()) p.socket.send(this.welcome());
+    return new Date(this.callingUntil).toISOString();
+  }
+
+  /** Okno už pracuje ve stránce (app_use) – volat není třeba. */
+  stopCalling() {
+    this.callingUntil = 0;
+  }
+
+  calling(): boolean {
+    return this.nowMs() < this.callingUntil;
   }
 
   private reply(page: Page, msg: LiveReply) {

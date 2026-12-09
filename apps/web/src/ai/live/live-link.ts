@@ -1,12 +1,12 @@
 // Spojení stránky s mostem k AI (navrh-most-nazivo část 2, 4; M1). Spojení otevírá jen uživatel (Soubor ›
 // Připojit AI), nikdy samo: stránka zkusí všech pět portů na 127.0.0.1, s každým mostem si vymění hello /
-// welcome a při jednom se připojí rovnou, při více ukáže výběr. Volání nástrojů od mostu spustí live-runner;
-// odpojení nebo Přerušit vrátí rozpracovanou dávku (RC 6). Jedno spojení na stránku, platí pro právě
+// welcome a při jednom se připojí rovnou, při více ukáže výběr (volající most první, jediný volající = rovnou).
+// Volání nástrojů od mostu spustí live-runner; odpojení nebo Přerušit vrátí rozpracovanou dávku (RC 6). Jedno spojení na stránku, platí pro právě
 // otevřený projekt (Nový / Otevřít vymění sezení, spojení zůstane).
 import { LIVE_PORTS, parseBridgeMessage, type ToolReply } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
-import type { BridgeChoice } from './live-label.ts';
+import { callingFirst, clientName, onlyCaller, type BridgeChoice } from './live-label.ts';
 import { busyOf, probe, type Found } from './live-probe.ts';
 import { abortLive, runLiveCall } from './live-runner.ts';
 
@@ -55,16 +55,39 @@ export async function connectAi(s: Session) {
   const found = (await Promise.all(LIVE_PORTS.map((p) => probe(s, p)))).filter((f) => f !== null);
   if (found.length === 1 && found[0]) return adopt(found[0]);
   if (found.length > 1) {
-    pending = found;
-    const choices = found.map(({ socket: _socket, ...choice }) => choice);
-    Object.assign(liveLink, { status: 'choose', found: choices });
-    return changed();
+    pending = callingFirst(found);
+    for (const f of pending) watch(f.port, f.socket);
+    return showChoices();
   }
   liveLink.status = 'off';
   s.toast(
     'Most k AI nenalezen. Spusť Claude Code s mostem bim-light (nápověda Most k AI) a zkus to znovu.',
     'bad',
   );
+}
+
+/** Nabídka mostů; jediný volající most („volá vás“ – AI v jeho okně hledá stránku) se připojí rovnou. */
+function showChoices() {
+  const caller = onlyCaller(pending);
+  if (caller !== null) return chooseBridge(caller);
+  const choices = pending.map(({ socket: _socket, ...choice }) => choice);
+  Object.assign(liveLink, { status: choices.length ? 'choose' : 'off', found: choices });
+  changed();
+}
+
+/** Během výběru: most, který začne volat (app_list v jeho okně), pošle welcome znovu; zavřený most zmizí. */
+function watch(port: number, ws: WebSocket) {
+  ws.onmessage = (e: MessageEvent) => {
+    const m = parseBridgeMessage(String(e.data));
+    if (m?.type !== 'welcome' || liveLink.status !== 'choose') return;
+    pending = callingFirst(pending.map((p) => (p.port === port ? { ...p, calling: m.calling === true } : p)));
+    showChoices();
+  };
+  ws.onclose = () => {
+    if (liveLink.status !== 'choose' || !pending.some((p) => p.port === port)) return;
+    pending = pending.filter((p) => p.port !== port);
+    showChoices();
+  };
 }
 
 /** Výběr mostu, když jich běží víc (víc oken Claude Code). */
@@ -161,9 +184,6 @@ export function interruptAi() {
   if (label) current.toast(`Úprava AI „${label}“ přerušena a vrácena.`);
   sendStatus();
 }
-
-/** Jméno klienta MCP česky do pruhu: claude-code → Claude Code. */
-export const clientName = (c: string) => (c === 'claude-code' ? 'Claude Code' : c || 'AI');
 
 /** Připojený most do pruhu a hlášky: „Claude Code · BIM-light“ (bez složky jen klient). */
 export const connectedName = () => [clientName(liveLink.client), liveLink.folder].filter(Boolean).join(' · ');

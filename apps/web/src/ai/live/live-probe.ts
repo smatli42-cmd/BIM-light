@@ -61,13 +61,14 @@ export function probe(s: Session, port: number): Promise<Found | null> {
     ws.onmessage = (e: MessageEvent) => {
       const m = parseBridgeMessage(String(e.data));
       if (m?.type === 'welcome') {
-        const { client, folder, startedAt } = m;
+        const { client, folder, startedAt, calling } = m;
         return done({
           port,
           client,
           socket: ws,
           ...(folder ? { folder } : {}),
           ...(startedAt ? { startedAt } : {}),
+          ...(calling ? { calling: true } : {}),
         });
       }
       if (m?.type !== 'refuse') return;

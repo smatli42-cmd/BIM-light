@@ -27,12 +27,12 @@ server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: router.listTool
 server.setRequestHandler(CallToolRequestSchema, (req) =>
   router.callTool(req.params.name, (req.params.arguments ?? {}) as Record<string, unknown>),
 );
-await server.connect(new StdioServerTransport());
-
+// Most naživo se spustí před stdio: první app_list už zná port (a může „volat“ – výběr mostu).
 // Porty z proměnné prostředí jen pro testy (e2e nesmí potkat most jiného okna Claude Code).
 const envPorts = process.env['BIM_LIGHT_LIVE_PORTS']?.split(',').map(Number).filter(Number.isInteger);
 const live = await startLiveServer(pages, envPorts?.length ? { ports: envPorts } : {});
 port = live?.port ?? 0;
+await server.connect(new StdioServerTransport());
 console.error(
   live
     ? `BIM-light MCP server běží (stdio); most naživo na ws://127.0.0.1:${live.port}`
