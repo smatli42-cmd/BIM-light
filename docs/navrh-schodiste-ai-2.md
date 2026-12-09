@@ -238,6 +238,9 @@ detail (spoje, šrouby, CNC) se nemodeluje – dělá ho výrobce po zaměření
 
 Stejné pro MCP zvenku i pro pozdější okno v aplikaci; každý je příkaz nebo dotaz registru (základ 6, 15).
 AI dostane jen tuto sadu (~15 nástrojů), ne celý registr (448).
+*Rozšířeno 2026-12-09 na pokyn uživatele: k sadě přibyl obecný přístup k celému registru `command.find` /
+`command.run` (stěny, desky, podlaží… – AI je předtím obcházela přepsáním souboru .bim). Sada schodiště zůstává,
+opravy ze `stair.check` dál jen z ní. Stav v `STAV-ai.md`.*
 
 | Nástroj | Parametry (hlavní) | Vrací / dělá |
 |---|---|---|

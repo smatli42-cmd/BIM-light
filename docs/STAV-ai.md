@@ -5,6 +5,22 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### Celý registr pro AI: command_find / command_run (2026-12-09, hlášení uživatele: AI nezvětšila budovu a přepsala soubor .bim jako text)
+
+- Změna rozhodnutí K0 schválená uživatelem: k sadě schodiště přibyly dva obecné nástroje sezení AI (soubor
+  i program) – `command.find` {query?, area?, limit?} hledá v celém registru (bez dotazu oblasti s počty,
+  s dotazem jméno, readOnly, popis a zkrácené parametry, přesné jméno úplné schéma a příklady) a `command.run`
+  {name, args, dryRun?} spustí libovolný příkaz nebo dotaz registru stejnou cestou jako nástroje sady
+  (kontrola schématu, diff + findings, dryRun, dávka = jeden krok Zpět, mimo dávku krok „AI: …“).
+- Stránka (most naživo) přijme `command.find` / `command.run`; `command.run` spustí jen jméno z registru,
+  jiné (soubory, `app.*`, kód) odmítne. Sada schodiště a opravy `stair.check` beze změny.
+- Instrukce mostu zkrácené, nový odstavec: na cokoli mimo schodiště `command_find` + `command_run`, soubor .bim
+  nikdy nepřepisovat jako text. Nápověda *Most k AI*: co AI umí mimo schodiště.
+- Testy: jádro `ai-session/command-tools.test.ts`, scénář „zvětši budovu“ `ai/scenario-command-run.test.ts`
+  (posun stěny, podlaha i strop jdou se stěnou, jeden krok Zpět), stránka `live-command.test.ts`, most
+  `command-tools.test.ts` a `live.test.ts`, e2e `most-nazivo.spec.ts` (posun stěny v připojené stránce).
+  Okna Claude Code je třeba spustit znovu (nový most).
+
 ### Soubor vs. připojený program (2026-12-09, hlášení uživatele: AI přidala schodiště do souboru, plátno beze změny)
 
 - `project_open` / `project_newFromTemplate` při připojené stránce: soubor se otevře (neodmítá), výsledek nese
@@ -241,6 +257,25 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     platnost 2 minuty. Opakované `welcome` místo nové zprávy – starší stránka ho ignoruje.
 42. Nabídka se znovu neskenuje: stránky s otevřenou nabídkou drží spojení se všemi mosty, takže volání dostanou
     hned novým `welcome`. Dva volající najednou = výběr (volající první).
+
+## Rozhodl Code – celý registr pro AI (k potvrzení)
+
+49. Obecný přístup jsou dva nástroje, ne ~460 nástrojů v seznamu MCP: seznam by klient nesl v každém promptu
+    a AI by v něm hůř vybírala. Sada schodiště zůstává (pečlivé popisy a příklady), opravy `stair.check` jen z ní.
+50. `command.find` hledá i česky: kmeny slov → oblast (stěn → wall, desk / podlah / strop → slab, podlaž →
+    storey, místnost → room, okn / dveř → opening…); bez diakritiky; výchozí 12 výsledků, nejvýš 40. Zkrácené
+    schéma = řádek na parametr (typ, výčet, vnořené klíče s * u povinných, začátek popisu).
+51. `command.run` odmítne nástroje sezení (`ai.batch`, `history.undo`) s radou volat je přímo; jméno mimo
+    registr (`project.open`, `app.*`, cokoli) = `unknown-tool` s pěti nejpodobnějšími jmény. `dryRun` je vedle
+    `name`, ne v `args` (args jdou beze změny do schématu příkazu).
+52. Okno AI v aplikaci (K6) obecné nástroje nedostane (`sessionTools: []`) – pracuje s náhledem a sadou
+    schodiště; rozšíření jen na pokyn uživatele.
+53. `command_run` má v seznamu MCP `destructiveHint` (může mazat). Výsledek `command_run` s `drawing.render`
+    je obrázek PNG jako u `drawing_render`.
+54. Ve stránce se `command.find` a `command.run` s dotazem počítají za čtení: jdou i při náhledu okna AI a po
+    Přerušit (jako dotazy sady).
+55. Nová scéna se nepřidala (jako 40 a 47): chování potřebuje běžící most; zkouší se na `?ukazka=most-nazivo`.
+    MV1209-2 až -4 jsem nevzal – týkají se výběru a načítání stránek, ne registru; zůstávají ve frontě.
 
 ## Rozhodl Code – soubor vs. program (k potvrzení)
 

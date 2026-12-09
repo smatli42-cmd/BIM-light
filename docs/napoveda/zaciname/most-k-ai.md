@@ -11,8 +11,12 @@ schodiště…“), AI přečte okolí, zadá schodiště, nechá ho zkontrolova
 a řezu** a soubor uloží. Ten pak otevřeš tady přes *Soubor › Otevřít*. MCP (Model Context Protocol) je
 dohodnutý způsob, jak AI volá nástroje cizího programu.
 
-Zatím umí **schodiště** (etapa K0): AI nepočítá souřadnice stupňů, jen zadá stopu (kde jsou ramena a podesty)
-a pravidla dělení – stupně spočítá program. Podrobnosti o schodišti: [Schodiště](napoveda:schodiste).
+Nejlépe umí **schodiště** (vlastní sada nástrojů, etapa K0): AI nepočítá souřadnice stupňů, jen zadá stopu
+(kde jsou ramena a podesty) a pravidla dělení – stupně spočítá program. Podrobnosti o schodišti:
+[Schodiště](napoveda:schodiste). **Všechno ostatní, co jde udělat myší** (stěny, desky, podlaží, místnosti,
+okna a dveře, střechy, kóty, pohledy, styly…), AI udělá přes dva obecné nástroje: `command_find` najde příkaz
+programu a jeho parametry, `command_run` ho spustí – se stejnou kontrolou, rozdílem a krokem Zpět. Např.
+„zvětši budovu o metr doprava“: AI najde posun stěny, posune ji a desky, které stěnu sledují, jdou s ní.
 
 ## Jak na to
 
@@ -70,7 +74,8 @@ schodiště o stupeň a zkontroluj to snímkem“. Zkus to na ukázce [Most – 
 
 ## Co AI dostane
 
-Jen kurátorovanou sadu nástrojů (asi 20, ne celý registr): soubor (`project_open`, `project_save`), přehled
+Sadu nástrojů pro schodiště a soubor (asi 40) a k tomu obecný přístup k celému registru programu
+(`command_find`, `command_run` – asi 460 příkazů a dotazů, tytéž, které volá myš). Sada: soubor (`project_open`, `project_save`), přehled
 (`project_summary`), okolí schodiště (`stair_context` – výška k překonání, spodní líc stropu, líce stěn,
 dveře a okna, místnosti; u velkého projektu nejvýš 40 položek na skupinu), co jsi nakreslil 2D kresbou
 (`input_shapes` – „ukázat místo popsat“: tvar stupně nakreslíš, AI ho předá jako `shapeId`), návrh tvaru
@@ -92,6 +97,9 @@ nová verze – [Převzít nastavení](napoveda:prevzit-nastaveni)).
 - **Dávka = jeden krok Zpět:** celou úpravu podle jedné věty dělá AI v dávce (`ai_batch` begin / commit);
   `rollback` ji zahodí celou.
 - AI se drží pravidla: nejvýš tři kola oprav, změnu půdorysu, kterou jsi nezadal, s tebou nejdřív potvrdí.
+- **Mimo schodiště:** `command_find` bez dotazu ukáže oblasti (wall, slab, storey, room…) s počty, s dotazem
+  („posun stěny“) příkazy a jejich zkrácené parametry; `command_run {name, args}` příkaz spustí. Soubor `.bim`
+  AI nikdy nepřepisuje jako text – každá změna jde přes příkazy programu.
 
 ## Přenos schodiště do jiného projektu
 
@@ -113,7 +121,7 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
 - **Naživo – jen localhost:** most poslouchá jen na tomto počítači (adresa 127.0.0.1, porty 17321–17325) a přijme
   spojení jen od stránky BIM-light (místní vývojová verze nebo web na GitHub Pages); cizí web ani jiný počítač se
   nepřipojí. Spojení otevíráš jen ty (*Soubor › Připojit AI*), nikdy samo, a pruh nahoře ukazuje, že je AI
-  připojená. Stránka přijme jen nástroje sady (žádný kód, žádné soubory).
+  připojená. Stránka přijme jen nástroje sady a příkazy registru programu (žádný kód, žádné soubory).
 - Žádné klíče ani hesla: AI je tvoje Claude Code, most běží u tebe na počítači.
 
 ## Časté potíže
