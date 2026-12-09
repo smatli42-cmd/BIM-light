@@ -19,6 +19,8 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
   stejným výsledkem; logika (napojení, ořezy, výpočty) patří do jádra, ne do UI. Ke každé nové funkci: příkaz
   (zápis), dotaz `queries/` (když AI potřebuje něco nového vidět) a krok ve scénáři `core/src/ai/scenario*.test.ts`.
   Hlídají to `ai/tools.test.ts` a `tools/ui-commands.test.mjs`.
+- **Vývojová fáze (pokyn uživatele 2026-12-09):** kompatibilita se staršími projekty se nehlídá – změny formátu
+  bez migrací a vzorů, jen zvýšit `SCHEMA_VERSION`; platí, dokud uživatel neohlásí ostrou práci (`pracovni-postup.md`).
 - Žádné pevné milimetry čar, barvy ani šrafy v generátorech: vždy přes funkci grafiky (základy 11, 32).
 - Žádný přímý přístup k souborům ani k prohlížeči z jádra (základy 9, 13); hlídá to ESLint.
 - Na konci každého kroku aktualizuj `docs/STAV.md` (hotovo, rozhodl Code, otevřené, 5 největších souborů).

@@ -81,6 +81,26 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
   ní doporučuje model a effort dalšího kroku (nižší model, dokud nedělá zbytečné chyby).
 - Kontrola kroku stojí pár minut a zlomek tokenů celé session; nespouští se opakovaně v jednom kroku.
 
+## Vývojová fáze: bez kompatibility se staršími projekty (2026-12-09)
+
+- Pokyn uživatele: „celý projekt je ve fázi programování a určitě nepotřebuji hlídat kompatibilitu se starými
+  projekty … až začnu dělat v programu nějakou seriózní práci, tak to nahlásím.“
+- Do té doby: změna formátu projektu, stylů nebo šablon **bez migrace** (jen zvýšit `SCHEMA_VERSION`, aby se
+  starší soubor neotevřel potichu špatně), bez nových vzorů `persistence/vzory`. Starší migrace a vzory, které
+  překážejí, se smějí smazat nebo přegenerovat. Uložené projekty a šablony uživatele se smějí rozbít.
+- Platí, dokud uživatel neohlásí ostrou práci; pak se migrace vrací (základ 9) a koordinátor to připomene.
+
+## Sessions se nesmí rušit, žádná nesystémová práce (2026-12-09)
+
+- Pokyn uživatele: když se něco kříží nebo by jedna session přerušila práci jiné, **napsat mu to dřív**, ať se
+  to navzájem neruší; „nenech projekt sklouznout opět do nějaké nesystémové práce, vždy mě upozorni a najdeme
+  řešení“.
+- Kříží se: stejné soubory, `SCHEMA_VERSION`, push do `main`, který zruší rozběhnutou CI jiné session
+  (`cancel-in-progress`), porty mostu, zlaté snímky. Koordinátor (i on sám) nepushuje, dokud běží CI jiné
+  session; místo toho počká a pushne po ní.
+- Nesystémová práce = opakované čekání, rušené CI, kroky bez jasného konce, oprava oprav, rostoucí režie.
+  Koordinátor ji hlásí uživateli s návrhem řešení (`docs/navrh-rychlejsi-prace.md`), nečeká, až si toho všimne sám.
+
 ## Připomínky přeskáčně, fronta (2026-11-29)
 
 - Uživatel při testování píše připomínky jednu přes druhou z různých částí programu. Koordinátor je sám

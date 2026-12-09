@@ -38,9 +38,9 @@ sekund. Brzdí pevná režie, kterou dnes platí každý krok bez ohledu na veli
   podsložka). Uživatel zkouší a připomínkuje tam; ukázky `…/BIM-light/nahled/?ukazka=<klíč>`.
 - **Zapracování:** až uživatel řekne „hotovo“ (nebo „zapracuj“), session větev sloučí do `main` (rebase,
   žádné souběžné změny = žádné spory), CI jednou, web se aktualizuje. Větev `nahled` se pak srovná s `main`.
-- Uložené projekty: náhled a hlavní web sdílí úložiště prohlížeče. Migrace ve větvi proto musí být hotová
-  a otestovaná dřív, než uživatel otevře v náhledu svůj projekt (jinak by starší hlavní web soubor novější
-  verze odmítl). Session na to v náhledu upozorní; doporučení: v náhledu zkoušet na kopii nebo na ukázkách.
+- Uložené projekty: náhled a hlavní web sdílí úložiště prohlížeče. Ve vývojové fázi to nevadí – uživatel
+  pracuje jen s testovacími projekty a kompatibilita se nehlídá (pokyn 2026-12-09, `pracovni-postup.md`).
+  Migrace se nepíšou, což zkracuje každý krok, který mění formát.
 
 ### 2.3 Testy: rychle při práci, plně jednou
 
