@@ -250,8 +250,9 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     zvolila), varování ji posílá do `app_use`.
 45. Dotaz na neuložené změny je `window.confirm` jako u ostatních odchodů z projektu; most čeká na odpověď až
     5 minut. Rozpracovaná práce zůstane ve verzích v prohlížeči (průběžné uložení před načtením).
-46. Odkaz na soubor (Ctrl+S přepíše) zůstane jen při stejném názvu souboru; jinak první uložení = Uložit jako.
-    Bez kontroly „kopie projektu“ (Otevřít ji dělá) – jde o týž projekt, který AI uložila.
+46. Po načtení se odkaz na soubor nepřenáší (most posílá jen jméno, ne cestu): první Ctrl+S = Uložit jako,
+    nic cizího se nepřepíše. Bez kontroly „kopie projektu“ (Otevřít ji dělá) – jde o týž projekt, který AI
+    uložila. Změní-li se program mezi dotazem a načtením (úprava, dávka), nenačte se (`changed`).
 47. Nová scéna se nepřidala (jako 40): chování potřebuje běžící most; hlídá ho test mostu a e2e.
 48. MV1209-2 (stránka ve výběru se počítá za připojenou) jsem nevzal – mění, kdy most stránku vidí, a tím
     všechny testy mostu; zůstává ve frontě.
