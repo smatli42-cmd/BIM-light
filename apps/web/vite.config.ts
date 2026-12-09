@@ -2,7 +2,8 @@ import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 
 // Na GitHub Pages běží stránka v podsložce /BIM-light/; lokálně stejně (dev i preview). Náhled větve `nahled`
-// se v CI sestavuje s BIM_BASE=/BIM-light/nahled/ (docs/navrh-rychlejsi-prace.md 2.2).
+// se v CI sestavuje s BIM_BASE=/BIM-light/nahled/, náhled větve nahled/<jméno> s /BIM-light/nahled/<jméno>/
+// (tools/ci-vetev.mjs, docs/postup-ci-prepinace.md).
 export default defineConfig({
   base: process.env['BIM_BASE'] ?? '/BIM-light/',
   plugins: [preact()],
