@@ -21,7 +21,7 @@ export interface Found extends BridgeChoice {
  * ~20 ms, zavřený port ale hlásí chybu až za 1–5 s – proto limit a dřívější konec po prvním nálezu (AFTER_FOUND_MS).
  */
 const PROBE_MS = 2000;
-/** Po prvním nalezeném mostu ještě chvíli počkat na ostatní (víc oken Claude Code), pak konec hledání. */
+/** Po prvním volajícím mostu („volá vás“) ještě chvíli počkat na ostatní volající, pak konec hledání. */
 export const AFTER_FOUND_MS = 400;
 
 /** Náhrada WebSocketu v testech (jsdom ho nemá). */
@@ -90,7 +90,8 @@ export function probe(s: Session, port: number): Promise<Found | null> {
 
 /**
  * Všechny porty najednou (navrh-most-nazivo, 20 portů): konec, až odpoví všechny, nebo AFTER_FOUND_MS po prvním
- * nalezeném mostu, nejpozději PROBE_MS. Most nalezený po konci hledání se zavře.
+ * volajícím mostu, nejpozději PROBE_MS. Nevolající most (starší, nebo okno bez app_list) hledání nezkrátí – pod
+ * zátěží by volající most odpověděl až po něm a chyběl. Most nalezený po konci hledání se zavře.
  */
 export function probeAll(s: Session, ports: readonly number[]): Promise<Found[]> {
   return new Promise((resolve) => {
@@ -112,7 +113,7 @@ export function probeAll(s: Session, ports: readonly number[]): Promise<Found[]>
         if (f && over) f.socket.close();
         else if (f) {
           found.push(f);
-          soon ??= setTimeout(finish, AFTER_FOUND_MS);
+          if (f.calling) soon ??= setTimeout(finish, AFTER_FOUND_MS);
         }
         if (--left === 0) finish();
       });

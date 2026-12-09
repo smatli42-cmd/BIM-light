@@ -100,16 +100,37 @@ describe(P, () => {
     expect(liveLink).toMatchObject({ status: 'on', port: 17335 });
   });
 
-  it(`${P} / 20 portů: mlčící zavřené porty hledání nezdrží – konec krátce po nalezení mostu`, async () => {
+  it(`${P} / 20 portů: mlčící zavřené porty hledání nezdrží – konec krátce po volajícím mostu`, async () => {
     vi.useFakeTimers();
     try {
       const ports = Array.from({ length: 20 }, (_, i) => 17321 + i);
-      FakeSocket.bridges.add(17340);
-      for (const p of ports.slice(0, 19)) FakeSocket.silent.add(p);
+      FakeSocket.bridges.add(17321).add(17340);
+      FakeSocket.who.set(17340, { calling: true });
+      for (const p of ports.slice(1, 19)) FakeSocket.silent.add(p);
       let found: number[] | null = null;
       void probeAll(hall(), ports).then((f) => (found = f.map((x) => x.port)));
       await vi.advanceTimersByTimeAsync(AFTER_FOUND_MS);
-      expect(found).toEqual([17340]);
+      expect(found).toEqual([17321, 17340]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it(`${P} / 20 portů: nevolající most hledání nezkrátí – volající most odpoví později a nechybí`, async () => {
+    vi.useFakeTimers();
+    try {
+      const ports = [17321, 17335];
+      FakeSocket.bridges.add(17321);
+      FakeSocket.silent.add(17335); // odpoví „pod zátěží“ až za 1 s
+      let found: number[] | null = null;
+      void probeAll(hall(), ports).then((f) => (found = f.map((x) => x.port)));
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(found).toBeNull();
+      const late = FakeSocket.byPort.get(17335) as FakeSocket;
+      late.onopen?.();
+      late.receive({ type: 'welcome', protocol: 1, client: 'claude-code', port: 17335, calling: true });
+      await vi.advanceTimersByTimeAsync(AFTER_FOUND_MS);
+      expect(found).toEqual([17321, 17335]);
     } finally {
       vi.useRealTimers();
     }
