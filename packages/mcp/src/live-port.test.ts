@@ -105,4 +105,20 @@ describe(P, () => {
     await Promise.all([live.open(), live.open()]);
     expect(log).toEqual(['open 17321']);
   });
+
+  it(`${P}: chyba při spuštění serveru = most bez portu, app_list odpoví (ne pád nástroje)`, async () => {
+    const pages = new LivePages({ client: () => 'c', port: () => 0 });
+    const live = new LivePort(pages, { start: () => Promise.reject(new Error('port 99999')) });
+    const r = json(await new Router(new Bridge(), pages, live).callTool('app_list'));
+    expect(r['bridge']).toBeNull();
+  });
+
+  it(`${P}: zavření během otevírání port nenechá otevřený`, async () => {
+    const { live, log } = setup();
+    const opening = live.open();
+    await live.close();
+    await opening;
+    expect(live.port()).toBe(0);
+    expect(log).toEqual(['open 17321', 'close 17321']);
+  });
 });

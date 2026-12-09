@@ -58,7 +58,11 @@ export class LivePort {
 
   private async start() {
     const start = this.o.start ?? ((p, ports) => startLiveServer(p, { ports }));
-    this.server = await start(this.pages, this.ports);
+    // Chyba spuštění (třeba neplatný port v BIM_LIGHT_LIVE_PORTS) = most bez portu, ne pád nástroje app_*.
+    this.server = await start(this.pages, this.ports).catch((e: unknown) => {
+      console.error(`BIM-light most naživo: port nejde otevřít (${String(e)})`);
+      return null;
+    });
     this.full = !this.server;
     if (this.server) console.error(`BIM-light most naživo: ws://127.0.0.1:${this.server.port}`);
   }
@@ -77,6 +81,7 @@ export class LivePort {
 
   /** Zavře port (nečinnost nebo konec mostu); další nástroj app_* ho otevře znovu. */
   async close(): Promise<void> {
+    await this.opening; // zavření během otevírání počká, ať port neunikne
     this.cancelIdle();
     const s = this.server;
     this.server = null;
