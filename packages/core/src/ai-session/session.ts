@@ -10,6 +10,8 @@ import type { IdGenerator } from '../ids/index.ts';
 import type { Model, VariantRef } from '../model/types.ts';
 import { stepsLabel } from '../stair/calc.ts';
 import { stairGeometry } from '../stair/geometry.ts';
+import { toToolName } from './api-tools.ts';
+import { COMMAND_TOOLS, findCommands, similarNames } from './command-tools.ts';
 import { findingsDelta, modelDiff } from './diff.ts';
 import { SESSION_TOOLS, STAIR_TOOLSET, withDryRun } from './toolset.ts';
 import { WriteLog, type AiWrite } from './write-log.ts';
@@ -24,7 +26,10 @@ export interface AiSessionOptions {
   readonly registry?: CommandRegistry;
   readonly newId?: IdGenerator;
   readonly toolset?: readonly string[];
-  /** Nástroje sezení (ai.batch, history.undo); výchozí oba. Okno AI v aplikaci má dávku samo (K6). */
+  /**
+   * Nástroje sezení (ai.batch, history.undo, command.find, command.run); výchozí všechny. Okno AI v aplikaci
+   * má dávku samo a pracuje jen se sadou (K6): předá [].
+   */
   readonly sessionTools?: readonly string[];
   /** Varianta modelu, ve které se pracuje (jako editor aplikace). */
   readonly variant?: VariantRef;
@@ -40,17 +45,20 @@ type StairLine = { id: string; error: string } | { id: string; label: string; pe
 
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
 
+/** Nástroje sezení: dávka, krok zpět a obecný přístup k registru (command.find / command.run). */
+const OWN_TOOLS: readonly ToolDescription[] = [...SESSION_TOOLS, ...COMMAND_TOOLS];
+
 /** Nástroje sady pro AI bez otevřeného projektu (seznam pro klienta MCP i okno AI v aplikaci). */
 export function aiTools(
   registry: CommandRegistry = createCoreRegistry(),
   names: ReadonlySet<string> = new Set(STAIR_TOOLSET),
-  sessionTools: ReadonlySet<string> = new Set(SESSION_TOOLS.map((t) => t.name)),
+  sessionTools: ReadonlySet<string> = new Set(OWN_TOOLS.map((t) => t.name)),
 ): ToolDescription[] {
   const fromRegistry = registry
     .toolDescriptions()
     .filter((t) => names.has(t.name))
     .map((t) => (t.readOnly ? t : { ...t, inputSchema: withDryRun(t.inputSchema) }));
-  return [...fromRegistry, ...SESSION_TOOLS.filter((t) => sessionTools.has(t.name))];
+  return [...fromRegistry, ...OWN_TOOLS.filter((t) => sessionTools.has(t.name))];
 }
 
 export class AiSession {
@@ -75,7 +83,7 @@ export class AiSession {
       return id;
     };
     this.names = new Set(options.toolset ?? STAIR_TOOLSET);
-    this.own = new Set(options.sessionTools ?? SESSION_TOOLS.map((t) => t.name));
+    this.own = new Set(options.sessionTools ?? OWN_TOOLS.map((t) => t.name));
     this.variant = options.variant;
     this.prefix = options.stepPrefix ?? '';
     this.editor = options.editor ?? this.createEditor(model);
@@ -127,18 +135,44 @@ export class AiSession {
     const params = (args ?? {}) as Record<string, unknown>;
     if (this.own.has(name) && name === 'ai.batch') return this.batchCall(params);
     if (this.own.has(name) && name === 'history.undo') return this.undo();
-    if (!this.names.has(name)) return fail('unknown-tool', `Nástroj ${name} není v sadě (seznam nástrojů)`);
-    if (this.registry.getQuery(name)) {
-      const r = this.editor.query(name, params);
-      return r.ok ? { ok: true, data: r.data } : { ok: false, error: r.error };
-    }
-    return this.write(name, params);
+    if (this.own.has(name) && name === 'command.find')
+      return { ok: true, data: findCommands(this.registry, params) };
+    if (this.own.has(name) && name === 'command.run') return this.run(params);
+    if (!this.names.has(name))
+      return fail('unknown-tool', `Nástroj ${name} není v sadě (seznam nástrojů; jinak command_find)`);
+    const { dryRun, ...rest } = params;
+    return this.registry.getQuery(name) ? this.query(name, params) : this.write(name, rest, dryRun === true);
   }
 
-  private write(name: string, params: Record<string, unknown>): ToolReply {
-    const { dryRun, ...rest } = params;
+  private query(name: string, params: Record<string, unknown>): ToolReply {
+    const r = this.editor.query(name, params);
+    return r.ok ? { ok: true, data: r.data } : { ok: false, error: r.error };
+  }
+
+  /** command.run: libovolný příkaz nebo dotaz registru stejnou cestou jako nástroje sady. */
+  private run(p: Record<string, unknown>): ToolReply {
+    const { name, args = {}, dryRun, ...extra } = p;
+    const bad = Object.keys(extra);
+    if (bad.length) return fail('invalid-params', `${bad.join(', ')}: neznámý parametr (name, args, dryRun)`);
+    if (typeof name !== 'string' || !name) return fail('invalid-params', 'name: chybí jméno příkazu');
+    if (!args || typeof args !== 'object' || Array.isArray(args))
+      return fail('invalid-params', 'args: má být objekt s parametry příkazu');
+    if (dryRun !== undefined && typeof dryRun !== 'boolean')
+      return fail('invalid-params', 'dryRun: má být true / false');
+    if (OWN_TOOLS.some((t) => t.name === name))
+      return fail('invalid', `${name} je samostatný nástroj – volej ${toToolName(name)} přímo`);
+    if (this.registry.getQuery(name)) return this.query(name, args as Record<string, unknown>);
+    if (!this.registry.get(name))
+      return fail(
+        'unknown-tool',
+        `Příkaz ${name} v registru není. Podobné: ${similarNames(this.registry, name).join(', ')} (command_find)`,
+      );
+    return this.write(name, args as Record<string, unknown>, dryRun === true);
+  }
+
+  private write(name: string, rest: Record<string, unknown>, dryRun: boolean): ToolReply {
     const before = this.editor.model;
-    const mark = dryRun === true ? this.editor.mark() : null;
+    const mark = dryRun ? this.editor.mark() : null;
     const step = !mark && !this.batch && this.prefix ? this.editor.mark() : null;
     this.recording = mark ? null : [];
     const r = this.editor.execute(name, rest);

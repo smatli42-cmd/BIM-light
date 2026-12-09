@@ -9,3 +9,4 @@ export * from './instructions.ts';
 export * from './live-protocol.ts';
 export * from './live-tools.ts';
 export * from './live-view-tools.ts';
+export * from './command-tools.ts';
