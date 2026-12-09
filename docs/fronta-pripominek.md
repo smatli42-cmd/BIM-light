@@ -1,0 +1,20 @@
+# Fronta připomínek uživatele (čekají na další balík)
+
+Připomínky k jiným částem programu, než na které se právě pracuje (WIP 1, `docs/pracovni-postup.md`).
+Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „fronta připomínek: …“).
+
+## PR1209-1 – Přesah střechy v řezu vypadá jako chyba (2026-12-09)
+
+- Uživatel doslova: „na obrázku je vidět, že to není pokračování střechy, ale nějaká chyba“ (řez střechou
+  u okapu, typ s krokvemi a tepelnou izolací, strop podkroví napojený na střechu).
+- Co je vidět: za lícem zdi (hranice přesahu) pokračují horní vrstvy (krytina, latě, kontralatě, pojistná
+  hydroizolace); vrstva *krokve s TI* končí svisle u zdi (auto: nosná vrstva a vše pod ní končí). Podbití
+  „rovnoběžně s krokvemi“ leží tam, kde by byl spodek krokví – pod ním a nad ním je prázdno, takže přesah
+  vypadá rozpadlý: dvě rovnoběžné desky a mezi nimi díra.
+- Pravděpodobná příčina: vrstva skladby *krokve s TI* spojuje krokve a izolaci. V praxi krokve do přesahu
+  pokračují (krokve přesahují přes pozednici), končí jen izolace, parozábrana a SDK. Pravidlo auto
+  („nosná vrstva končí“) to neumí vyjádřit.
+- Směr řešení (k průzkumu praxe a odsouhlasení): vrstva může v přesahu pokračovat **jiným materiálem**
+  (krokve bez izolace → v řezu krokev v pohledu nebo vzduchová mezera), auto u nosné vrstvy = pokračuje;
+  podbití přiléhá ke spodku krokví. Ověřit i štít a vikýř.
+- Souvisí: `docs/navrh-presah-strechy.md`, `docs/STAV-strechy.md` (P1 + P2), `roof-overhang/`.
