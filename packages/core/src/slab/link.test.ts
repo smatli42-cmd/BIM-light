@@ -74,7 +74,12 @@ describe('desky – vazba: podlaha patří místnosti (základ 14, Revit podlaha
     const f = fixture();
     const walls = rect(f);
     const s = fromWalls(f, walls);
-    expect(getSlab(f.model, s).link).toMatchObject({ kind: 'walls', boundary: 'face' });
+    expect(getSlab(f.model, s).edges?.map((e) => e.link?.reference)).toEqual([
+      'face',
+      'face',
+      'face',
+      'face',
+    ]);
     f.run('wall.move', { wallIds: [right(f, walls)], vector: vec(-500, 0) });
     expect(maxX(f, s)).toBe(3500);
   });
@@ -90,39 +95,60 @@ describe('desky – vazba: podlaha patří místnosti (základ 14, Revit podlaha
   });
 });
 
-describe('desky – vazba 3: ruční úprava obrysu vazbu zamkne (základ 16)', () => {
-  it('desky – vazba 3: posun bodu → vazba zamčená, posun stěny obrys nemění', () => {
+describe('navrh-deska-sleduje-steny / 6: úprava tvaru ani posun vazbu nezamyká (mění rozhodnutí 2026-11-27)', () => {
+  const linked = (f: Fixture, id: string) => (getSlab(f.model, id).edges ?? []).filter((e) => e.link).length;
+
+  it('navrh-deska-sleduje-steny / 3.2 bod 4: posun bodu podlahy → vazby podle dotyku, stěna dál táhne své hrany', () => {
     const f = fixture();
     const walls = rect(f);
     const s = floorIn(f, roomAt(f, 2000, 1500));
     const i = getSlab(f.model, s).outline.findIndex((p) => p.x > 3999 && p.y > 2999);
     f.run('slab.moveVertex', { slabId: s, index: i, point: vec(3500, 3000) });
-    expect(getSlab(f.model, s).link?.locked).toBe(true);
-    f.run('wall.move', { wallIds: [right(f, walls)], vector: vec(1000, 0) });
-    expect(maxX(f, s)).toBe(4000);
+    expect(getSlab(f.model, s).link).toBeUndefined();
+    // Šikmá hrana se stěny nedotýká, levá, horní a spodní ano.
+    expect(linked(f, s)).toBe(3);
+    f.run('wall.move', {
+      wallIds: [walls.find((w) => f.wall(w).path.start.x === 0 && f.wall(w).path.end.x === 0)!],
+      vector: vec(-1000, 0),
+    });
+    expect(Math.round(Math.min(...getSlab(f.model, s).outline.map((p) => p.x)))).toBe(-1000);
   });
 
-  it('desky – vazba 3: posun desky i nový obrys zamknou; obnovení vazby obrys znovu spočítá', () => {
+  it('navrh-deska-sleduje-steny / 3.2 bod 4: posun samotné desky vazbu přepočítá podle dotyku (hrany mimo stěnu se uvolní)', () => {
     const f = fixture();
     const walls = rect(f);
     const s = fromWalls(f, walls);
-    f.run('slab.move', { slabIds: [s], vector: vec(100, 0) });
-    expect(getSlab(f.model, s).link?.locked).toBe(true);
-    f.run('slab.restoreLink', { slabId: s });
-    expect(getSlab(f.model, s).link?.locked).toBeUndefined();
-    expect(maxX(f, s)).toBe(4000);
-    f.run('slab.setOutline', { slabId: s, outline: [vec(0, 0), vec(1000, 0), vec(1000, 1000)] });
-    expect(getSlab(f.model, s).link?.locked).toBe(true);
+    expect(linked(f, s)).toBe(4);
+    const r = f.editor.execute('slab.move', { slabIds: [s], vector: vec(1000, 0) });
+    expect(r.ok && r.notes?.join()).toMatch(/přestaly dotýkat/);
+    // Horní a spodní hrana leží dál na lících, levá a pravá ne.
+    expect(linked(f, s)).toBe(2);
+    f.run('slab.move', { slabIds: [s], vector: vec(-1000, 0) });
+    expect(linked(f, s)).toBe(4);
+    f.run('wall.move', { wallIds: [right(f, walls)], vector: vec(500, 0) });
+    expect(maxX(f, s)).toBe(4500);
   });
 
-  it('desky – vazba 3: kopie desky je ruční; zrušení vazby nechá obrys', () => {
+  it('navrh-deska-sleduje-steny / 3.2 bod 6: zrušení vazby odpojí hrany (zámek), obnovení je naváže dotykem', () => {
+    const f = fixture();
+    const walls = rect(f);
+    const s = fromWalls(f, walls);
+    f.run('slab.unlink', { slabIds: [s] });
+    expect(linked(f, s)).toBe(0);
+    f.run('wall.move', { wallIds: [right(f, walls)], vector: vec(500, 0) });
+    expect(maxX(f, s)).toBe(4000);
+    f.run('slab.linkByContact', { slabIds: [s] });
+    expect(linked(f, s)).toBe(0);
+    f.run('slab.restoreLink', { slabId: s });
+    expect(linked(f, s)).toBe(3);
+  });
+
+  it('navrh-deska-sleduje-steny / 3.2 bod 11: kopie samotné desky má vazby podle dotyku v novém místě (žádné)', () => {
     const f = fixture();
     const s = fromWalls(f, rect(f));
     const [c] = f.run('slab.move', { slabIds: [s], vector: vec(0, 5000), copy: true });
-    expect(getSlab(f.model, c!).link).toBeUndefined();
-    f.run('slab.unlink', { slabIds: [s] });
-    expect(getSlab(f.model, s).link).toBeUndefined();
-    expect(maxX(f, s)).toBe(4000);
+    expect(linked(f, c!)).toBe(0);
+    expect(linked(f, s)).toBe(4);
   });
 
   it('desky – vazba 6: ruční deska jde navázat na místnost i na stěny', () => {
@@ -137,6 +163,7 @@ describe('desky – vazba 3: ruční úprava obrysu vazbu zamkne (základ 16)', 
     f.run('slab.linkRoom', { slabId: s!, roomId: r });
     expect(m2(f, s!)).toBe(12);
     f.run('slab.linkWalls', { slabId: s!, wallIds: walls });
-    expect(getSlab(f.model, s!).link?.kind).toBe('walls');
+    expect(getSlab(f.model, s!).link).toBeUndefined();
+    expect(getSlab(f.model, s!).edges?.every((e) => e.link)).toBe(true);
   });
 });

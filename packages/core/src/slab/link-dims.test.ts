@@ -30,7 +30,7 @@ const linear = (f: Fixture, refs: unknown[]) =>
 const edge = (ownerId: string, e: number) => ({ outline: 'slab', ownerId, edge: e });
 
 describe('desky – vazba 5: kóty k hraně vázané desky', () => {
-  it('desky – vazba 3: změna čísla kóty k hraně podlahy posune desku a vazbu zamkne', () => {
+  it('desky – vazba 3, navrh-deska-sleduje-steny / 3.2 bod 4: změna čísla kóty posune podlahu, vazby určí dotyk', () => {
     const f = fixture();
     const walls = rect(f);
     const s = floorIn(f, 2000);
@@ -40,7 +40,10 @@ describe('desky – vazba 5: kóty k hraně vázané desky', () => {
     );
     const d = linear(f, [{ wallId: left, face: 'ref' }, edge(s, e)]);
     f.run('dimension.setValue', { dimensionId: d, value: 3500, moveRef: 1 });
-    expect(getSlab(f.model, s).link?.locked).toBe(true);
+    expect(getSlab(f.model, s).link).toBeUndefined();
+    // Posun o 500 doleva: levá hrana vyjela za stěnu (300), pravá je uvnitř místnosti – obě volné;
+    // horní a spodní zůstaly na lících.
+    expect(getSlab(f.model, s).edges?.filter((e) => e.link)).toHaveLength(2);
   });
 
   it('desky – vazba 5: příčka změní počet bodů obrysu podlahy → kóta k zaniklé hraně se smaže', () => {

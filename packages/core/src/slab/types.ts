@@ -22,18 +22,48 @@ export interface SlabRoofJoin {
 }
 
 /**
- * Vazba obrysu desky na model (základy 14, 16, 24): podlaha patří místnosti (obrys = obrys místnosti
- * od líce k líci i s ostrovy), deska „podle stěn“ nese stěny smyčky a hranici (líc / líc jádra).
- * Obrys se po každém příkazu přepočítá z modelu; ruční úprava obrysu vazbu zamkne (`locked`).
+ * Vazba celé desky na místnost (základy 14, 16, 24): obrys = obrys místnosti od líce k líci i s ostrovy
+ * a proužky pod dveřmi; platí pro každou funkci desky (návrh deska-sleduje-stěny 3.1).
  */
-export type SlabLink =
-  | { readonly kind: 'room'; readonly roomId: Id; readonly locked?: boolean }
-  | {
-      readonly kind: 'walls';
-      readonly wallIds: readonly Id[];
-      readonly boundary: 'face' | 'core';
-      readonly locked?: boolean;
-    };
+export interface SlabLink {
+  readonly kind: 'room';
+  readonly roomId: Id;
+}
+
+/**
+ * Čára stěny, ke které je hrana desky navázaná (návrh deska-sleduje-stěny 3.1), vždy vůči straně desky:
+ * vnitřní líc / hranice jádra jsou blíž k desce, vnější dál; osa = střed tloušťky.
+ */
+export type SlabEdgeReference = 'face' | 'core' | 'axis' | 'outerCore' | 'outerFace';
+export const SLAB_EDGE_REFERENCES: readonly SlabEdgeReference[] = [
+  'face',
+  'core',
+  'axis',
+  'outerCore',
+  'outerFace',
+];
+
+/** Uložený vztah hrany ke stěně (základ 24: dotyk ho jen založí, pak rozhoduje vztah). */
+export interface SlabEdgeLink {
+  /** Stěny, po kterých hrana vede (víc = stěny za sebou na jedné přímce); tvar dává první živá. */
+  readonly wallIds: readonly Id[];
+  readonly reference: SlabEdgeReference;
+  /** Odsazení od čáry `reference` v mm, kladně směrem do desky. */
+  readonly offset: number;
+  /** Na které straně stěny (vůči směru její referenční čáry) leží deska: 1 = vlevo, −1 = vpravo. */
+  readonly side: 1 | -1;
+}
+
+/**
+ * Hrana obrysu desky. Hrany jdou po obrysu za sebou; hrana navázaná na obloukovou stěnu je oblouk
+ * rozložený na `segments` úseček obrysu, ostatní hrany mají jednu úsečku. Bez `link` je hrana volná
+ * (pevné body); `detached` = uživatel ji odpojil (zámek, základ 16) – dotyk ji znovu nenaváže.
+ */
+export interface SlabEdge {
+  readonly segments?: number;
+  readonly link?: SlabEdgeLink;
+  readonly detached?: boolean;
+}
 
 /** Instance desky. */
 export interface Slab extends ElementBase {
@@ -43,8 +73,13 @@ export interface Slab extends ElementBase {
   readonly outline: readonly Vec2[];
   /** Ostrovy uvnitř obrysu (sloup, komín v místnosti) – deska v nich není; jen u vazby na místnost. */
   readonly holes?: readonly (readonly Vec2[])[];
-  /** Vazba obrysu (bez ní = ruční obrys). */
+  /** Vazba celé desky na místnost (obrys se počítá z místnosti, `edges` se nepoužijí). */
   readonly link?: SlabLink;
+  /**
+   * Hrany obrysu a jejich vazby na stěny (návrh deska-sleduje-stěny); chybí jen u desky ze starší verze
+   * (naváže se dotykem při načtení) a u desky vázané na místnost.
+   */
+  readonly edges?: readonly SlabEdge[];
   /** Horní líc desky nad úrovní podlaží (mm, záporně = pod). Úroveň podlaží = čistá podlaha. */
   readonly topOffset: number;
   /** Napojení na šikmou střechu (strop podkroví); slab-roof/. */

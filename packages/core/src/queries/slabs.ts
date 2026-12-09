@@ -11,11 +11,17 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 function linkSummary(m: Model, s: Slab) {
   const l = s.link;
-  if (!l) return null;
-  const locked = !!l.locked;
-  if (l.kind === 'room')
-    return { kind: 'room', roomId: l.roomId, roomNumber: m.rooms[l.roomId]?.number ?? '', locked };
-  return { kind: 'walls', wallIds: l.wallIds, boundary: l.boundary, locked };
+  return l ? { kind: 'room', roomId: l.roomId, roomNumber: m.rooms[l.roomId]?.number ?? '' } : null;
+}
+
+/** Počet hran navázaných na stěny a všech hran (podrobně dotaz slab.edges). */
+function edgesSummary(s: Slab) {
+  const edges = s.edges ?? [];
+  return {
+    linked: edges.filter((e) => e.link).length,
+    detached: edges.filter((e) => e.detached).length,
+    total: edges.length,
+  };
 }
 
 function summary(m: Model, s: Slab) {
@@ -35,9 +41,10 @@ function summary(m: Model, s: Slab) {
     thickness: r1(lv.thickness),
     /** Plocha v m² (na 2 desetinná místa) a obvod v mm. */
     area: Math.round(slabArea(s) / 1e4) / 100,
-    /** Ostrovy (sloup v místnosti) a vazba obrysu: room / walls / null (ruční); locked = ručně upraveno. */
+    /** Ostrovy (sloup v místnosti), vazba na místnost (room / null) a vazby hran na stěny (počty). */
     holes: (s.holes ?? []).map((h) => h.map((p) => ({ x: r1(p.x), y: r1(p.y) }))),
     link: linkSummary(m, s),
+    edges: edgesSummary(s),
     /** Plocha bez otvorů (m²) a počet otvorů v desce (D3). */
     netArea: Math.round(slabNetArea(m, s) / 1e4) / 100,
     openings: slabOpeningsOf(m, s.id).length,
@@ -72,9 +79,9 @@ export const slabList = defineQuery<{ storeyId?: string }, unknown>({
   label: 'Seznam desek',
   description:
     'Desky (stropy a skladby podlah): obrys (mm), horní a spodní líc nad ±0,000 (mm), tloušťka podle ' +
-    'skladby, plocha (m²), plocha bez otvorů netArea (m²), počet otvorů a obvod (mm), ostrovy holes a vazbu ' +
-    'obrysu link (room = podlaha podle místnosti, walls = podle stěn, null = ruční; locked = ručně upraveno, ' +
-    'nepřepočítává se). Volitelně jen jedno podlaží.',
+    'skladby, plocha (m²), plocha bez otvorů netArea (m²), počet otvorů a obvod (mm), ostrovy holes, vazbu ' +
+    'link (room = deska podle místnosti, null = jinak) a edges = počet hran navázaných na stěny (linked), ' +
+    'odpojených (detached) a všech (total); podrobně slab.edges. Volitelně jen jedno podlaží.',
   group: 'Deska',
   params: S.object({ storeyId: S.id }, []),
   run: (m, p) =>

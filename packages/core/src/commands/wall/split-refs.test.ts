@@ -124,16 +124,13 @@ describe('revize 09-3: rozdělení stěny a navázané prvky', () => {
     expect(checkIntegrity(f.model)).toEqual([]);
   });
 
-  it('revize 09-3: deska vázaná na stěny má po rozdělení ve vazbě obě části a stejný tvar', () => {
+  it('revize 09-3, navrh-deska-sleduje-steny / 3.2 bod 8: deska na stěnách má po rozdělení v hraně obě části a stejný tvar', () => {
     const f = fixture();
     const walls = room(f, 4000, 3000);
     const typeId = Object.values(f.model.slabTypes).find((t) => t.slabFunction === 'structure')!.id;
     const [slabId = ''] = f.run('slab.create', { storeyId: f.storeyId, typeId, walls: { wallIds: walls } });
     const slab = () => f.model.elements[slabId] as Slab;
-    const linked = () => {
-      const l = slab().link;
-      return l?.kind === 'walls' ? l.wallIds : [];
-    };
+    const linked = () => (slab().edges ?? []).flatMap((e) => e.link?.wallIds ?? []);
     const area = Math.abs(signedArea(slab().outline));
     const [b = ''] = f.run('wall.split', { wallId: walls[1], point: vec(1500, 3000) });
     expect(linked()).toContain(b);

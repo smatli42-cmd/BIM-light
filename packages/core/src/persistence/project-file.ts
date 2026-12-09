@@ -6,6 +6,7 @@ import { RECORD_PARTS } from '../integrity/names.ts';
 import type { IntegrityIssue } from '../integrity/types.ts';
 import { nonFiniteMessage, nonFinitePath } from '../model/non-finite.ts';
 import { SCHEMA_VERSION, type Model } from '../model/types.ts';
+import { linkLegacySlabs } from '../slab/migrate-v82.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import { PROJECT_MIGRATIONS } from './migrations.ts';
 import type { Platform } from './platform.ts';
@@ -72,9 +73,18 @@ function shapeProblem(m: Record<string, unknown>): string | null {
  */
 function audited(raw: Model): { model: Model; issues: readonly IntegrityIssue[] } | string {
   try {
-    return { model: withAllParts(raw).model, issues: checkIntegrity(raw) };
+    return { model: linkedSlabs(withAllParts(raw).model), issues: checkIntegrity(raw) };
   } catch (e) {
     return `kontrola modelu selhala: ${e instanceof Error ? e.message : String(e)}`;
+  }
+}
+
+/** Desky ze starší verze dostanou vazby hran podle dotyku (slab/migrate-v82.ts); chyba načtení nebrání. */
+function linkedSlabs(m: Model): Model {
+  try {
+    return linkLegacySlabs(m);
+  } catch {
+    return m;
   }
 }
 

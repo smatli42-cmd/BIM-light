@@ -1,5 +1,5 @@
-// AI scénář: vazba obrysu desky – podlaha podle místnosti, nosná deska podle stěn, zámek po ruční úpravě
-// a obnovení vazby, jen JSON voláními nástrojů (základy 6, 14, 16, 24).
+// AI scénář: vazba obrysu desky – podlaha podle místnosti, nosná deska podle stěn, posun desky a zrušení
+// vazby, jen JSON voláními nástrojů (základy 6, 14, 16, 24).
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -7,13 +7,14 @@ interface SlabRow {
   id: string;
   area: number;
   outline: { x: number; y: number }[];
-  link: { kind: string; roomId?: string; roomNumber?: string; wallIds?: string[]; locked: boolean } | null;
+  link: { kind: string; roomId?: string; roomNumber?: string } | null;
+  edges: { linked: number; detached: number; total: number };
 }
 
 const maxX = (s: SlabRow) => Math.max(...s.outline.map((p) => p.x));
 
 describe('AI scénář: vazba desky na místnost a stěny', () => {
-  it('podlaha podle místnosti a deska podle stěn se po posunu stěny přepočítají; ruční úprava vazbu zamkne', () => {
+  it('podlaha podle místnosti a deska podle stěn se po posunu stěny přepočítají; posun desky vazbu nezamkne (navrh-deska-sleduje-steny / 6)', () => {
     const c = start();
     const walls = room(c);
     const types = c.ai.call<{ id: string; name: string }[]>('slabType.list');
@@ -34,25 +35,23 @@ describe('AI scénář: vazba desky na místnost a stěny', () => {
     });
     const list = () => c.ai.call<SlabRow[]>('slab.list', { storeyId: c.storeyId });
     const get = (id?: string) => must(list().find((s) => s.id === id));
-    expect(get(floor).link).toMatchObject({ kind: 'room', roomId, roomNumber: '1.01', locked: false });
-    expect(get(rc).link).toMatchObject({ kind: 'walls', locked: false });
+    expect(get(floor).link).toMatchObject({ kind: 'room', roomId, roomNumber: '1.01' });
+    expect(get(rc).edges).toEqual({ linked: 4, detached: 0, total: 4 });
     const before = maxX(get(floor));
 
     c.ai.call('wall.move', { wallIds: [walls[2]], vector: { x: 500, y: 0 } });
     expect(maxX(get(floor))).toBe(before + 500);
     expect(maxX(get(rc))).toBe(before + 500);
 
-    c.ai.call('slab.move', { slabIds: [floor], vector: { x: 0, y: 100 } });
-    expect(get(floor).link?.locked).toBe(true);
+    // Posun samotné desky o 100 nahoru: vazby určí dotyk (nic se nezamyká) – horní hrana je teď uvnitř
+    // tloušťky horní stěny (naváže se), spodní se stěny přestala dotýkat, levá a pravá drží.
+    c.ai.call('slab.move', { slabIds: [rc], vector: { x: 0, y: 100 } });
+    expect(get(rc).edges.linked).toBe(3);
     c.ai.call('wall.move', { wallIds: [walls[2]], vector: { x: -500, y: 0 } });
-    expect(maxX(get(floor))).toBe(before + 500);
-    expect(maxX(get(rc))).toBe(before);
-
-    c.ai.call('slab.restoreLink', { slabId: floor });
-    expect(get(floor)).toMatchObject({ link: { locked: false } });
     expect(maxX(get(floor))).toBe(before);
+    expect(maxX(get(rc))).toBe(before);
     c.ai.call('slab.unlink', { slabIds: [rc] });
-    expect(get(rc).link).toBeNull();
+    expect(get(rc).edges).toMatchObject({ linked: 0, detached: 4 });
   });
 
   it('podlaha pod dveřmi: otvor k podlaze v příčce, opening.list ukáže floorSplit, celá z jedné místnosti', () => {

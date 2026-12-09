@@ -120,16 +120,21 @@ function annotations(m: Model, s: SplitParts): Model {
 }
 
 /**
- * Prvky, které se o stěnu opírají. Vazba obrysu desky dostane obě části. Pozednice ležela na koruně celé
+ * Prvky, které se o stěnu opírají. Hrana desky navázaná na stěnu dostane obě části. Pozednice ležela na koruně celé
  * stěny – zůstane na místě jako volný trám (vazba by ji zkrátila na první část). Zakončení trámu ke stěně
  * přejde na část, u které konec trámu leží.
  */
 function leaning(el: Element, s: SplitParts): Element {
   const id = s.w.id;
   if (el.category === 'slab') {
-    const link = el.link;
-    if (link?.kind !== 'walls' || !link.wallIds.includes(id)) return el;
-    return { ...el, link: { ...link, wallIds: after(link.wallIds, id, s.b.id) } };
+    // Hrana na původní stěně nese obě části (deska-sleduje-stěny 3.2 bod 8); tvar dává první část.
+    if (!el.edges?.some((e) => e.link?.wallIds.includes(id))) return el;
+    const edges = el.edges.map((e) =>
+      e.link?.wallIds.includes(id)
+        ? { ...e, link: { ...e.link, wallIds: after(e.link.wallIds, id, s.b.id) } }
+        : e,
+    );
+    return { ...el, edges };
   }
   if (el.category !== 'beam') return el;
   const cut = <T extends Ref>(c: T | undefined, end: Vec2): T | undefined =>

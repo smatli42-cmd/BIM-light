@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
 import { lengthAt, stationAt } from '../opening/along.ts';
 import { wallSection } from './queries.ts';
+import type { Slab } from '../slab/types.ts';
 import type { Wall } from './types.ts';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -84,14 +85,25 @@ function annotations(before: Model, m: Model, b: Wall, merged: Wall, sameDirecti
   };
 }
 
+/**
+ * Hrany desky navázané na druhou stěnu nesou sloučenou stěnu (návrh deska-sleduje-stěny 3.2 bod 8); strana
+ * desky se počítá vůči směru stěny, takže u opačně kreslené druhé stěny se obrátí.
+ */
+function slabOnMerged(el: Slab, from: Id, id: Id, sameDirection: boolean): Slab {
+  if (!el.edges?.some((e) => e.link?.wallIds.includes(from))) return el;
+  const edges = el.edges.map((e) => {
+    if (!e.link?.wallIds.includes(from)) return e;
+    const wallIds = [...new Set(e.link.wallIds.map((w) => (w === from ? id : w)))];
+    const own = e.link.wallIds[0] === from && !sameDirection;
+    const side = own ? (-e.link.side as 1 | -1) : e.link.side;
+    return { ...e, link: { ...e.link, wallIds, side } };
+  });
+  return { ...el, edges };
+}
+
 /** Prvky, které se o druhou stěnu opírají: vazba obrysu desky, pozednice na koruně, zakončení trámu. */
-function leaning(el: Element, from: Id, id: Id): Element {
-  if (el.category === 'slab') {
-    const link = el.link;
-    if (link?.kind !== 'walls' || !link.wallIds.includes(from)) return el;
-    const wallIds = [...new Set(link.wallIds.map((w) => (w === from ? id : w)))];
-    return { ...el, link: { ...link, wallIds } };
-  }
+function leaning(el: Element, from: Id, id: Id, sameDirection: boolean): Element {
+  if (el.category === 'slab') return slabOnMerged(el, from, id, sameDirection);
   if (el.category !== 'beam') return el;
   const place =
     el.place?.kind === 'wall' && el.place.wallId === from ? { ...el.place, wallId: id } : el.place;
@@ -121,7 +133,7 @@ export function rehostToMerged(
   return {
     ...out,
     electroElements: { ...out.electroElements, ...Object.fromEntries(electro.map((el) => [el.id, el])) },
-    elements: mapRec(out.elements, (el) => leaning(el, b.id, merged.id)),
+    elements: mapRec(out.elements, (el) => leaning(el, b.id, merged.id, sameDirection)),
     stairs: mapRec(out.stairs, (s) => (s.wallId === b.id ? { ...s, wallId: merged.id } : s)),
     relations: mapRec(out.relations, (r) =>
       r.throughWallId === b.id ? { ...r, throughWallId: merged.id } : r,

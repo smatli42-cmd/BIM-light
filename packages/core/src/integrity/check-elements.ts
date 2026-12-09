@@ -65,8 +65,9 @@ function checkElement(r: Report, o: Owner, el: Element): void {
   } else if (el.category === 'slab') {
     r.ref(o, 'typeId', 'slabTypes', req(el.typeId));
     if (el.link?.kind === 'room') r.ref(o, 'link.roomId', 'rooms', req(el.link.roomId));
-    if (el.link?.kind === 'walls')
-      el.link.wallIds.forEach((id, i) => r.element(o, `link.wallIds[${i}]`, req(id), 'wall'));
+    (el.edges ?? []).forEach((e, i) =>
+      e.link?.wallIds.forEach((id, k) => r.element(o, `edges[${i}].link.wallIds[${k}]`, req(id), 'wall')),
+    );
     r.element(o, 'roofJoin.roofId', el.roofJoin?.roofId, 'roof');
   } else if (el.category === 'roof') {
     r.ref(o, 'typeId', 'roofTypes', req(el.typeId));

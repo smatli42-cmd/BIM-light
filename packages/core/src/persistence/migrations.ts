@@ -58,6 +58,7 @@ import { projectV78toV79 } from '../style/items/migrate-v12.ts';
 import { projectV79toV80 } from '../division/migrate-v79.ts';
 import { projectV80toV81 } from '../style/migrate-v80.ts';
 import { projectV81toV82 } from '../style/migrate-v81.ts';
+import { projectV82toV83 } from '../slab/migrate-v82.ts';
 import { projectV42toV43 } from '../section/migrate-v42.ts';
 import { projectV43toV44 } from '../join-priority/migrate-v43.ts';
 import { projectV44toV45 } from '../electro/migrate-v44.ts';
@@ -115,7 +116,8 @@ import type { MigrationStep, Migrations } from './migrate.ts';
  * 72 → 73: čtyři konstrukce schodiště (schodnicové, konzolové se stěnou);
  * 73 → 74: zabíhavé stupně (metoda vyrovnání schodiště, nejmenší šířka zabíhavého stupně v sadě pravidel);
  * 76 → 77: fyzikální vlastnosti materiálu λ, ρ, c, μ (starší kroky je nedávají – LIBRARY_STEPS);
- * 79 → 80: plochy přes zóny → dělení ploch (čáry a díly); 81 → 82: šrafa materiálu schodiště v řezu.
+ * 79 → 80: plochy přes zóny → dělení ploch (čáry a díly); 81 → 82: šrafa materiálu schodiště v řezu;
+ * 82 → 83: vazba desky po hranách (stará vazba na stěny a zámky pryč, hrany naváže dotyk po načtení).
  */
 const STEPS: Migrations = {
   1: projectV1toV2,
@@ -199,6 +201,7 @@ const STEPS: Migrations = {
   79: projectV79toV80,
   80: projectV80toV81,
   81: projectV81toV82,
+  82: projectV82toV83,
 };
 
 /**

@@ -2,6 +2,8 @@
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { relinkByContact } from '../../slab/contact-edges.ts';
+import { detachedSegments } from '../../slab/edge-path.ts';
 import { normalizeOutline, outlineError } from '../../slab/geometry.ts';
 import type { Slab, SlabType } from '../../slab/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -34,4 +36,19 @@ export function validOutline(pts: readonly Vec2[]): Vec2[] {
 /** Obdélník ze dvou protilehlých rohů. */
 export function rectOutline(a: Vec2, b: Vec2): Vec2[] {
   return [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }];
+}
+
+/**
+ * Deska po ruční úpravě tvaru nebo posunu samotné desky (návrh deska-sleduje-stěny 3.2 bod 4): vazba na
+ * místnost se nahradí, vazby hran se určí znovu dotykem; odpojené úsečky `detached` (v novém místě)
+ * zůstanou odpojené. Zámek vazby kvůli úpravě nevzniká (rozhodnutí uživatele 2026-12-09).
+ */
+export function reshaped(
+  model: Model,
+  s: Slab,
+  outline: readonly Vec2[],
+  detached: readonly [Vec2, Vec2][] = detachedSegments(s),
+): Slab {
+  const { link: _l, ...rest } = s;
+  return relinkByContact(model, { ...rest, outline: [...outline] }, detached);
 }

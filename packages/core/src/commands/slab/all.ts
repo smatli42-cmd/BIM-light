@@ -4,6 +4,7 @@ import { slabCreate } from './create.ts';
 import { slabMove, slabMoveVertex, slabSetOutline, slabUpdate } from './edit.ts';
 import { slabJoinRoof, slabUnjoinRoof } from './roof-join.ts';
 import { slabLinkRoom, slabLinkWalls, slabRestoreLink, slabUnlink } from './link.ts';
+import { slabLinkByContact, slabSetEdgeLink } from './edge-link.ts';
 import { slabTypeDelete, slabTypeDuplicate, slabTypeUpdate } from './type.ts';
 import {
   slabTypeAddLayer,
@@ -24,6 +25,8 @@ export const SLAB_COMMANDS = [
   slabLinkWalls,
   slabUnlink,
   slabRestoreLink,
+  slabLinkByContact,
+  slabSetEdgeLink,
   slabJoinRoof,
   slabUnjoinRoof,
   slabOpeningCreate,

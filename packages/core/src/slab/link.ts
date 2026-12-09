@@ -1,8 +1,7 @@
-// Vazba obrysu desky (základy 14, 16, 24; Revit podlaha z hranice místnosti / „Vybrat stěny“, Archicad
-// deska podle stěn): obrys se po každém příkazu přepočítá z místnosti nebo stěn. Deska si drží poslední
-// spočítaný obrys, aby ho kresba, 3D, IFC i výkazy četly stejně jako u ruční desky. Ruční úprava obrysu
-// (obrys změněný příkazem při nezměněné vazbě) vazbu zamkne a přepočet ji pak nechá být, dokud uživatel
-// vazbu příkazem neobnoví.
+// Deska sleduje stěny (návrh deska-sleduje-stěny 3.1–3.2; základy 14, 16, 23, 24): po každém příkazu se obrys
+// přepočítá z vazeb – celá deska podle místnosti, nebo hrany navázané na stěny (sousední hrany se znovu
+// protnou). Deska si drží poslední spočítaný obrys, aby ho kresba, 3D, IFC i výkazy četly stejně jako
+// u ruční desky. Smazaná stěna uvolní hranu v poslední poloze; obrys, který nejde spočítat, zůstane.
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { putElements, removeDimensions } from '../model/update.ts';
@@ -10,41 +9,31 @@ import { dimensionOutlineIds, pruneOutlineDimensions } from '../dimension/outlin
 import { roomFloorShape } from '../room/floor.ts';
 import { roomGeometry } from '../room/geometry.ts';
 import { findWall } from '../wall/queries.ts';
-import { outlineFromWalls } from './from-walls.ts';
+import { relinkByContact } from './contact-edges.ts';
+import { shapeFromEdges } from './edge-link.ts';
+import { edgeSegmentCount } from './edge-path.ts';
 import { normalizeOutline, outlineError } from './geometry.ts';
 import { allSlabs } from './queries.ts';
-import type { Slab, SlabLink } from './types.ts';
+import type { Slab, SlabEdge, SlabLink } from './types.ts';
 
 export interface SlabShape {
   readonly outline: readonly Vec2[];
   readonly holes: readonly (readonly Vec2[])[];
 }
 
-/** Obrys z vazby, nebo null, když ho nejde spočítat (neuzavřená místnost, chybná smyčka stěn). */
+/** Obrys z vazby na místnost, nebo null, když ho nejde spočítat (neuzavřená místnost). */
 export function linkedShape(model: Model, link: SlabLink): SlabShape | null {
   try {
-    if (link.kind === 'room') {
-      const room = model.rooms[link.roomId];
-      const g = room ? roomGeometry(model, room) : undefined;
-      if (!room || !g || g.state !== 'ok' || !g.outline.length) return null;
-      // Podlaha vede i pod otvory dveří (proužky v otvorech, room/floor.ts).
-      const f = roomFloorShape(model, room, g);
-      const outline = normalizeOutline(f.outline);
-      return outlineError(outline) ? null : { outline, holes: f.holes };
-    }
-    const outline = normalizeOutline(outlineFromWalls(model, link.wallIds, link.boundary));
-    return outlineError(outline) ? null : { outline, holes: [] };
+    const room = model.rooms[link.roomId];
+    const g = room ? roomGeometry(model, room) : undefined;
+    if (!room || !g || g.state !== 'ok' || !g.outline.length) return null;
+    // Podlaha vede i pod otvory dveří (proužky v otvorech, room/floor.ts).
+    const f = roomFloorShape(model, room, g);
+    const outline = normalizeOutline(f.outline);
+    return outlineError(outline) ? null : { outline, holes: f.holes };
   } catch {
     return null;
   }
-}
-
-/** Vazba bez smazaných prvků (smazaná místnost / méně než 2 stěny = vazba zanikne, deska zůstane). */
-function liveLink(model: Model, link: SlabLink): SlabLink | undefined {
-  if (link.kind === 'room') return model.rooms[link.roomId] ? link : undefined;
-  const wallIds = link.wallIds.filter((id) => findWall(model, id));
-  if (wallIds.length === link.wallIds.length) return link;
-  return wallIds.length >= 2 ? { ...link, wallIds } : undefined;
 }
 
 const sameLoop = (a: readonly Vec2[], b: readonly Vec2[]) =>
@@ -55,33 +44,89 @@ const sameShape = (s: Slab, sh: SlabShape) =>
   (s.holes ?? []).length === sh.holes.length &&
   sh.holes.every((h, i) => sameLoop(h, (s.holes ?? [])[i] as Vec2[]));
 
-/** Deska s vazbou podle nového modelu (beze změny = stejný objekt). */
-function follow(model: Model, s: Slab, prev: Slab | undefined): Slab {
-  const link = s.link as SlabLink;
-  // Příkaz změnil obrys a vazbu nechal = ruční úprava → zámek (základ 16).
-  if (!link.locked && prev && prev.link === link && prev.outline !== s.outline)
-    return { ...s, link: { ...link, locked: true } };
-  const live = liveLink(model, link);
-  if (!live) {
+/** Deska vázaná na místnost podle nového modelu (smazaná místnost = vazba zanikne, hrany podle dotyku). */
+function followRoom(model: Model, s: Slab, link: SlabLink): Slab {
+  if (!model.rooms[link.roomId]) {
     const { link: _gone, ...rest } = s;
-    return rest;
+    return relinkByContact(model, rest, []);
   }
-  if (live.locked) return live === link ? s : { ...s, link: live };
-  const shape = linkedShape(model, live);
-  if (!shape || sameShape(s, shape)) return live === link ? s : { ...s, link: live };
+  const shape = linkedShape(model, link);
+  if (!shape || sameShape(s, shape)) return s;
   const { holes: _old, ...rest } = s;
-  return { ...rest, link: live, outline: shape.outline, ...(shape.holes.length && { holes: shape.holes }) };
+  return { ...rest, outline: shape.outline, ...(shape.holes.length && { holes: shape.holes }) };
+}
+
+/** Hrany bez smazaných stěn; hrana, které nezbyla žádná stěna, se uvolní (oblouk po úsečkách). */
+function liveEdges(model: Model, edges: readonly SlabEdge[]): { edges: SlabEdge[]; freed: number } {
+  let freed = 0;
+  const out = edges.flatMap((e): SlabEdge[] => {
+    if (!e.link) return [e];
+    const wallIds = e.link.wallIds.filter((id) => findWall(model, id));
+    if (wallIds.length === e.link.wallIds.length) return [e];
+    if (wallIds.length) return [{ ...e, link: { ...e.link, wallIds } }];
+    freed++;
+    return Array.from({ length: e.segments ?? 1 }, () => ({}));
+  });
+  return { edges: out, freed };
+}
+
+const label = (m: Model, s: Slab) => `Deska ${m.slabTypes[s.typeId]?.mark ?? ''}`.trim();
+
+/** Změnilo se od `before` něco, z čeho se hrany desky počítají? */
+function touched(before: Model, after: Model, s: Slab): boolean {
+  if (before.elements[s.id] !== s) return true;
+  if (before.wallTypes !== after.wallTypes || before.compositions !== after.compositions) return true;
+  if (before.storeys !== after.storeys) return true;
+  return (s.edges ?? []).some((e) =>
+    e.link?.wallIds.some((id) => before.elements[id] !== after.elements[id]),
+  );
+}
+
+/** Deska s hranami navázanými na stěny podle nového modelu (beze změny = stejný objekt). */
+function followEdges(before: Model, after: Model, s: Slab, notes?: string[]): Slab {
+  const edges = s.edges ?? [];
+  // Příkaz změnil počet bodů obrysu a hrany nechal (neznámá úprava tvaru) → hrany znovu podle dotyku.
+  if (edgeSegmentCount(edges) !== s.outline.length) return relinkByContact(after, { ...s, edges: [] }, []);
+  if (!edges.some((e) => e.link) || !touched(before, after, s)) return s;
+  const live = liveEdges(after, edges);
+  if (live.freed)
+    notes?.push(`${label(after, s)}: stěna zmizela, hrana zůstala v poslední poloze bez vazby.`);
+  const sh = shapeFromEdges(after, s.outline, live.edges);
+  if (!sh) {
+    notes?.push(`${label(after, s)}: vazbu na stěny nejde spočítat – deska drží poslední tvar.`);
+    return live.freed ? { ...s, edges: live.edges } : s;
+  }
+  if (sameLoop(s.outline, sh.outline) && !live.freed && sh.edges.every((e, i) => e === edges[i])) return s;
+  return { ...s, outline: sameLoop(s.outline, sh.outline) ? s.outline : sh.outline, edges: sh.edges };
+}
+
+/** Počet navázaných a odpojených hran. */
+const counts = (s: Slab | undefined) => ({
+  linked: (s?.edges ?? []).filter((e) => e.link).length,
+  detached: (s?.edges ?? []).filter((e) => e.detached).length,
+});
+
+/** Upozornění: příkaz desku upravil a některá hrana se přestala dotýkat stěny (vazba uvolněna). */
+function lostContactNote(before: Model, after: Model, s: Slab, notes?: string[]) {
+  const prev = before.elements[s.id] as Slab | undefined;
+  if (!prev || prev.edges === s.edges) return;
+  const [a, b] = [counts(prev), counts(s)];
+  const lost = a.linked - b.linked - (b.detached - a.detached);
+  if (lost > 0)
+    notes?.push(
+      `${label(after, s)}: ${lost} ${lost === 1 ? 'hrana se přestala' : 'hrany se přestaly'} dotýkat stěny – vazba uvolněna.`,
+    );
 }
 
 /** Přepočítá obrysy vázaných desek po příkazu (jako otvor jde se stěnou, `followOpenings`). */
-export function followSlabs(before: Model, after: Model): Model {
+export function followSlabs(before: Model, after: Model, notes?: string[]): Model {
   const keys = ['elements', 'rooms', 'openings', 'wallTypes', 'compositions', 'storeys'] as const;
   if (keys.every((k) => before[k] === after[k])) return after;
-  const changed = allSlabs(after)
-    .filter((s) => s.link)
-    .map((s) => [s, follow(after, s, before.elements[s.id] as Slab | undefined)] as const)
-    .filter(([a, b]) => a !== b)
-    .map(([, b]) => b);
+  const changed = allSlabs(after).flatMap((s) => {
+    lostContactNote(before, after, s, notes);
+    const next = s.link ? followRoom(after, s, s.link) : s.edges ? followEdges(before, after, s, notes) : s;
+    return next === s ? [] : [next];
+  });
   if (!changed.length) return after;
   // Jiný počet bodů = hrany se přečíslují: kóty k té desce by ukazovaly jinam, proto zaniknou.
   const countOf = (id: string) => (after.elements[id] as Slab).outline.length;

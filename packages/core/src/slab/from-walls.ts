@@ -1,23 +1,13 @@
-// Obrys desky ze stěn (D2; Revit „Vybrat stěny“, Archicad obrys podle stěn): stěny se seřadí do smyčky
-// podle koncových bodů, každá dá čáru na vnitřní straně (líc, nebo líc nosného jádra) a sousední čáry
-// se protnou. Oblouková stěna dá oblouk rozložený na body (základ 23).
-import {
-  carrierOf,
-  dist,
-  intersectNearest,
-  reversePath,
-  tessellate,
-  withEnd,
-  type Path,
-  type Vec2,
-} from '../geometry/index.ts';
+// Deska ze stěn (D2; Revit „Vybrat stěny“, Archicad obrys podle stěn): stěny se seřadí do smyčky podle
+// koncových bodů a každá dá navázanou hranu na vnitřní straně (líc, nebo líc nosného jádra); obrys spočítá
+// edge-link.ts (sousední čáry se protnou, oblouková stěna dá oblouk rozložený na body, základ 23).
+import { dist, reversePath, tessellate, type Path } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { getWall } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { signedArea } from './geometry.ts';
-import { wallLine } from '../wall/taper.ts';
-import type { CrossSection } from '../wall/layers.ts';
+import type { SlabEdgeLink } from './types.ts';
 
 /** Kudy vede obrys: vnitřní líc stěny, nebo vnitřní líc nosného jádra (Revit „k jádru“). */
 export type WallBoundary = 'face' | 'core';
@@ -51,46 +41,19 @@ function orderLoop(walls: readonly Wall[]): Leg[] {
   return legs;
 }
 
-/** Odsazení vnitřní hrany od osy stěny (kladně = doleva od směru stěny). */
-function innerOffset(sec: CrossSection, sign: number, boundary: WallBoundary): number {
-  const core = sec.layers.filter((l) => l.layer.function === 'core').flatMap((l) => [l.from, l.to]);
-  const cands = boundary === 'core' && core.length ? core : [sec.faces.ref, sec.faces.opp];
-  return cands.reduce((a, b) => (sign * b > sign * a ? b : a));
-}
-
-/** Vnitřní čára každé stěny ve směru oběhu. */
-function innerLines(model: Model, legs: readonly Leg[], boundary: WallBoundary): Path[] {
-  // Smysl oběhu z celých os (u dvou stěn – úsečka a oblouk – nestačí koncové body).
-  const ccw = signedArea(legs.flatMap((l) => tessellate(l.path).slice(0, -1))) > 0;
-  return legs.map((l) => {
-    // Uvnitř je vlevo od směru oběhu (proti směru hodin); u obrácené stěny je to její pravá strana.
-    const sign = (ccw ? 1 : -1) * (l.reversed ? -1 : 1);
-    const line = wallLine(model, l.wall, (sec) => innerOffset(sec, sign, boundary));
-    return l.reversed ? reversePath(line) : line;
-  });
-}
-
-/** Rohy smyčky: průsečík sousedních čar (rovnoběžné navazující čáry = společný konec). */
-function corners(lines: readonly Path[]): Vec2[] {
-  return lines.map((a, i) => {
-    const b = lines[(i + 1) % lines.length] as Path;
-    return intersectNearest(carrierOf(a), carrierOf(b), a.end) ?? a.end;
-  });
-}
-
-/** Obrys desky ze stěn (body proti směru hodin nebo po směru; normalizuje příkaz). */
-export function outlineFromWalls(model: Model, wallIds: readonly Id[], boundary: WallBoundary): Vec2[] {
+/**
+ * Vazby hran desky na stěny uzavřené smyčky (Revit „Vybrat stěny“): hrana po vnitřní straně každé stěny
+ * (líc, nebo hranice nosného jádra), v pořadí proti směru hodin – tak jdou hrany po obrysu desky.
+ */
+export function loopLinks(model: Model, wallIds: readonly Id[], boundary: WallBoundary): SlabEdgeLink[] {
   if (wallIds.length < 2) throw new Error('Obrys ze stěn potřebuje aspoň 2 stěny');
   const legs = orderLoop(wallIds.map((id) => getWall(model, id)));
-  const lines = innerLines(model, legs, boundary);
-  const cs = corners(lines);
-  const out: Vec2[] = [];
-  lines.forEach((line, i) => {
-    const start = cs[(i - 1 + cs.length) % cs.length] as Vec2;
-    const end = cs[i] as Vec2;
-    if (line.kind === 'arc')
-      out.push(...tessellate(withEnd(withEnd(line, 'start', start), 'end', end)).slice(0, -1));
-    else out.push(start);
+  // Smysl oběhu z celých os (u dvou stěn – úsečka a oblouk – nestačí koncové body).
+  const ccw = signedArea(legs.flatMap((l) => tessellate(l.path).slice(0, -1))) > 0;
+  const links = legs.map((l): SlabEdgeLink => {
+    // Uvnitř je vlevo od směru oběhu (proti směru hodin); u obrácené stěny je to její pravá strana.
+    const side = (ccw ? 1 : -1) * (l.reversed ? -1 : 1);
+    return { wallIds: [l.wall.id], reference: boundary, offset: 0, side: side > 0 ? 1 : -1 };
   });
-  return out;
+  return ccw ? links : links.reverse();
 }

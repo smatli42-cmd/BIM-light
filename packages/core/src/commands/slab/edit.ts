@@ -1,5 +1,5 @@
 // Příkazy: úpravy desky (D1) – vlastnosti, obrys, posun bodu obrysu, posun a kopie.
-// Pohne se jen vybraná deska (základ 25); stěny stojí.
+// Pohne se jen vybraná deska (základ 25); stěny stojí a vazby hran se určí znovu dotykem.
 import { add, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
@@ -10,7 +10,8 @@ import { SLAB_FUNCTIONS, type SlabFunction } from '../../slab/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { slabIfcClass } from './create.ts';
-import { OUTLINE_SCHEMA, SLAB_IDS, slabOf, slabTypeOf, validOutline } from './shared.ts';
+import { detachedSegments } from '../../slab/edge-path.ts';
+import { OUTLINE_SCHEMA, reshaped, SLAB_IDS, slabOf, slabTypeOf, validOutline } from './shared.ts';
 
 export interface SlabUpdateParams {
   slabIds: Id[];
@@ -51,15 +52,14 @@ export const slabSetOutline = defineCommand<{ slabId: Id; outline: Vec2[] }>({
   name: 'slab.setOutline',
   label: 'Obrys desky',
   description:
-    'Nahradí obrys desky novým mnohoúhelníkem (body v mm). Hrany se nesmí křížit. U vázané desky ' +
-    '(místnost / stěny) vazbu zamkne – obrys se pak nepřepočítává, dokud ji neobnoví slab.restoreLink.',
+    'Nahradí obrys desky novým mnohoúhelníkem (body v mm). Hrany se nesmí křížit. Vazby hran na stěny se ' +
+    'určí znovu podle dotyku (vazba na místnost se nahradí); odpojené hrany zůstanou odpojené.',
   group: 'Deska',
   params: S.object({ slabId: S.id, outline: OUTLINE_SCHEMA }, ['slabId', 'outline']),
   run(model, p) {
     const s = slabOf(model, p.slabId);
-    return {
-      model: pruneOutlineDimensions(putElements(model, [{ ...s, outline: validOutline(p.outline) }])),
-    };
+    const next = reshaped(model, s, validOutline(p.outline));
+    return { model: pruneOutlineDimensions(putElements(model, [next])) };
   },
 });
 
@@ -67,8 +67,8 @@ export const slabMoveVertex = defineCommand<{ slabId: Id; index: number; point: 
   name: 'slab.moveVertex',
   label: 'Posunout bod obrysu',
   description:
-    'Přesune jeden bod obrysu desky (index od 0) do nového bodu; ostatní body stojí. U vázané desky ' +
-    'vazbu zamkne (ruční úprava).',
+    'Přesune jeden bod obrysu desky (index od 0) do nového bodu; ostatní body stojí. Vazby hran na stěny ' +
+    'se pak určí znovu podle dotyku.',
   group: 'Deska',
   params: S.object({ slabId: S.id, index: { type: 'integer', minimum: 0 }, point: S.point }, [
     'slabId',
@@ -79,7 +79,8 @@ export const slabMoveVertex = defineCommand<{ slabId: Id; index: number; point: 
     const s = slabOf(model, p.slabId);
     if (p.index >= s.outline.length) fail('invalid', `Obrys má jen ${s.outline.length} bodů`);
     const outline = s.outline.map((q, i) => (i === p.index ? p.point : q));
-    return { model: pruneOutlineDimensions(putElements(model, [{ ...s, outline: validOutline(outline) }])) };
+    const next = reshaped(model, s, validOutline(outline));
+    return { model: pruneOutlineDimensions(putElements(model, [next])) };
   },
 });
 
@@ -88,7 +89,8 @@ export const slabMove = defineCommand<{ slabIds: Id[]; vector: Vec2; copy?: bool
   label: 'Posunout desku',
   description:
     'Posune desky o vektor v půdorysu (mm), i s otvory, které jsou jen v nich. copy = ponechat původní ' +
-    'a vytvořit posunuté kopie (bez otvorů, bez vazby). Posun vázané desky vazbu zamkne (ruční úprava).',
+    'a vytvořit posunuté kopie (bez otvorů). Vazby hran na stěny se v novém místě určí znovu podle dotyku: ' +
+    'hrana, která se stěny přestala dotýkat, se uvolní (upozornění), deska podle místnosti dostane vazby hran.',
   group: 'Deska',
   params: S.object({ slabIds: SLAB_IDS, vector: S.point, copy: { type: 'boolean' } }, ['slabIds', 'vector']),
   run(model, p, ctx) {
@@ -96,11 +98,12 @@ export const slabMove = defineCommand<{ slabIds: Id[]; vector: Vec2; copy?: bool
       const s = slabOf(model, id);
       const shift = (pts: readonly Vec2[]) => pts.map((q) => add(q, p.vector));
       const holes = s.holes?.map(shift);
-      const moved = { ...s, outline: shift(s.outline), ...(holes && { holes }) };
-      if (!p.copy) return moved;
-      // Kopie je ruční deska (vazba by ji vrátila na původní místo).
-      const { link: _l, ...copy } = moved;
-      return { ...copy, id: ctx.newId() };
+      const detached = detachedSegments(s).map(([a, b]): [Vec2, Vec2] => [
+        add(a, p.vector),
+        add(b, p.vector),
+      ]);
+      const moved = reshaped(model, { ...s, ...(holes && { holes }) }, shift(s.outline), detached);
+      return p.copy ? { ...moved, id: ctx.newId() } : moved;
     });
     // Otvor, jehož všechny desky se posouvají, jde s nimi (patří jim); šachta přes jiné desky stojí.
     const ids = new Set(p.slabIds);

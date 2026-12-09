@@ -12,6 +12,7 @@ import { transformWalls } from '../commands/wall/move.ts';
 import { wallCopy } from '../commands/wall/copy.ts';
 import { slabMove } from '../commands/slab/edit.ts';
 import { slabOf } from '../commands/slab/shared.ts';
+import { followsWalls } from '../slab/edge-path.ts';
 import { roofMove } from '../commands/roof/edit.ts';
 import { roofOf } from '../commands/roof/shared.ts';
 import { flat, type CopyMaps, type Mover, type Vec3 } from './types.ts';
@@ -123,8 +124,13 @@ export const liftRoofs = (m: Model, ids: readonly Id[], z: number) =>
 export const slabMover: Mover = {
   key: 'slabIds',
   label: 'desky',
-  move: (model, ids, v, ctx) =>
-    liftSlabs(slabMove.run(model, { slabIds: [...ids], vector: flat(v) }, ctx).model, ids, v.z),
+  // Deska navázaná na stěny mimo výběr (nebo na místnost) se sama neposune – jde za stěnami (3.2 bod 7).
+  move: (model, ids, v, ctx, sel) => {
+    const walls = new Set(sel.wallIds ?? []);
+    const own = ids.filter((id) => !followsWalls(slabOf(model, id), walls));
+    const m = own.length ? slabMove.run(model, { slabIds: own, vector: flat(v) }, ctx).model : model;
+    return liftSlabs(m, ids, v.z);
+  },
   copy: (model, ids, vs, ctx, maps, sel) =>
     planCopy((m, slabIds, vector) => slabMove.run(m, { slabIds, vector, copy: true }, ctx), liftSlabs)(
       model,

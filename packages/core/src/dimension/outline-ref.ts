@@ -13,6 +13,8 @@ import { draftDimEdges, draftDimPoints } from '../drafting/dim-points.ts';
 import { translateShape } from '../drafting/transform.ts';
 import { stairDimEdge, stairDimEdges } from '../stair/dim-edges.ts';
 import { shiftStair } from '../stair/transform-map.ts';
+import { relinkByContact } from '../slab/contact-edges.ts';
+import { detachedSegments } from '../slab/edge-path.ts';
 
 /** Body obrysu vlastníka odkazu, nebo null (vlastník neexistuje). */
 export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null {
@@ -158,5 +160,9 @@ export function translateOutlineOwner(model: Model, ref: OutlineRef, v: Vec2): M
     own.map((o) => ({ ...o, outline: shift(o.outline) })),
   );
   const holes = el.holes?.map(shift);
-  return putElements(m, [{ ...el, outline: shift(el.outline), ...(holes && { holes }) }]);
+  // Jako slab.move: vazba na místnost se nahradí, vazby hran se určí znovu dotykem (deska-sleduje-stěny 3.2).
+  const detached = detachedSegments(el).map(([a, b]): [Vec2, Vec2] => [add(a, v), add(b, v)]);
+  const { link: _l, ...rest } = el;
+  const moved = { ...rest, outline: shift(el.outline), ...(holes && { holes }) };
+  return putElements(m, [relinkByContact(m, moved, detached)]);
 }

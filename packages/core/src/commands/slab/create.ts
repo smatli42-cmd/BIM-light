@@ -15,6 +15,8 @@ import {
   type SlabFunction,
   type SlabLink,
 } from '../../slab/types.ts';
+import { relinkByContact } from '../../slab/contact-edges.ts';
+import { slabOnWalls } from './on-walls.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -41,19 +43,13 @@ export interface SlabCreateParams {
 export const slabIfcClass = (f: SlabFunction): string =>
   f === 'floor' ? IFC_CLASS.covering : IFC_CLASS.slab;
 
-/** Vazba nové desky: stěny smyčky, nebo místnost (jen podlaha). */
-function createLink(model: Model, p: SlabCreateParams, fn: SlabFunction): SlabLink | undefined {
-  if (p.outline || p.rect) return undefined;
-  if (p.roomId) {
-    const room = model.rooms[p.roomId];
-    if (!room) return fail('not-found', `Místnost ${p.roomId} neexistuje`);
-    if (room.storeyId !== p.storeyId) fail('invalid', 'Místnost musí být ve stejném podlaží jako deska');
-    if (fn !== 'floor') fail('invalid', 'Na místnost jde navázat jen podlaha (slabFunction floor)');
-    return { kind: 'room', roomId: p.roomId };
-  }
-  if (!p.walls) return fail('invalid-params', 'Chybí outline, rect, walls nebo roomId');
-  checkWalls(model, p.walls.wallIds, p.storeyId);
-  return { kind: 'walls', wallIds: [...p.walls.wallIds], boundary: p.walls.boundary ?? 'face' };
+/** Vazba nové desky na místnost (každá funkce desky, návrh deska-sleduje-stěny 3.1). */
+function roomLink(model: Model, p: SlabCreateParams): SlabLink | undefined {
+  if (p.outline || p.rect || p.walls || !p.roomId) return undefined;
+  const room = model.rooms[p.roomId];
+  if (!room) return fail('not-found', `Místnost ${p.roomId} neexistuje`);
+  if (room.storeyId !== p.storeyId) fail('invalid', 'Místnost musí být ve stejném podlaží jako deska');
+  return { kind: 'room', roomId: p.roomId };
 }
 
 /** Stěny vazby musí existovat a být v podlaží desky. */
@@ -65,16 +61,28 @@ export function checkWalls(model: Model, wallIds: readonly string[], storeyId: s
   }
 }
 
-/** Obrys z vazby, nebo odmítnutí s důvodem. */
+/** Obrys z vazby na místnost, nebo odmítnutí s důvodem. */
 export function linkShapeOrFail(model: Model, link: SlabLink): SlabShape {
-  const sh = linkedShape(model, link);
-  if (sh) return sh;
-  return fail(
-    'invalid',
-    link.kind === 'room'
-      ? 'Místnost nemá uzavřený obrys (deska podle ní nejde vytvořit)'
-      : 'Ze stěn nejde sestavit uzavřený obrys',
+  return (
+    linkedShape(model, link) ??
+    fail('invalid', 'Místnost nemá uzavřený obrys (deska podle ní nejde vytvořit)')
   );
+}
+
+/** Obrys a hrany nové desky: místnost, smyčka stěn, nebo obrys / obdélník s vazbami podle dotyku. */
+function createShape(model: Model, p: SlabCreateParams, base: Slab): Slab {
+  const link = roomLink(model, p);
+  if (link) {
+    const sh = linkShapeOrFail(model, link);
+    return { ...base, link, outline: sh.outline, ...(sh.holes.length && { holes: sh.holes }) };
+  }
+  if (p.walls && !p.outline && !p.rect) {
+    checkWalls(model, p.walls.wallIds, p.storeyId);
+    return slabOnWalls(model, base, p.walls.wallIds, p.walls.boundary ?? 'face');
+  }
+  const pts = p.outline ?? (p.rect ? rectOutline(p.rect.a, p.rect.b) : null);
+  if (!pts) return fail('invalid-params', 'Chybí outline, rect, walls nebo roomId');
+  return relinkByContact(model, { ...base, outline: validOutline(pts) }, []);
 }
 
 export const slabCreate = defineCommand<SlabCreateParams>({
@@ -83,8 +91,10 @@ export const slabCreate = defineCommand<SlabCreateParams>({
   description:
     'Vytvoří desku (strop nebo skladbu podlahy) s obrysem outline (body mnohoúhelníku), rect ' +
     '(dva protilehlé rohy) nebo walls (stěny uzavřené smyčky; boundary face = vnitřní líc, core = ' +
-    'vnitřní líc nosného jádra) nebo roomId (podlaha podle místnosti: obrys od líce k líci i s ostrovy). ' +
-    'Deska podle stěn i podle místnosti si vazbu pamatuje a obrys se po změně stěn přepočítá. topOffset = horní líc nad úrovní podlaží v mm (výchozí: podlaha 0, nosná ' +
+    'vnitřní líc nosného jádra) nebo roomId (deska podle místnosti, každá funkce: obrys od líce k líci i s ' +
+    'ostrovy). Každá hrana, která se dotýká stěny (rovnoběžně na líci, jádru, ose nebo uvnitř tloušťky, ' +
+    'překryv po délce aspoň 100 mm, stěna i deska se svisle dotýkají), se na ni naváže a po změně stěny ' +
+    'jde s ní (dotaz slab.edges); deska podle místnosti jde s místností. topOffset = horní líc nad úrovní podlaží v mm (výchozí: podlaha 0, nosná ' +
     'deska −150, tj. pod skladbou podlahy, strop podkroví = výška podlaží); tloušťka jde dolů podle skladby ' +
     'typu. slabFunction výchozí podle typu (structure = nosná deska, floor = skladba podlahy, ceiling = ' +
     'strop podkroví – napojí se na šikmou střechu příkazem slab.joinRoof).',
@@ -118,11 +128,8 @@ export const slabCreate = defineCommand<SlabCreateParams>({
   run(model, p, ctx) {
     const storey = storeyOf(model, p.storeyId);
     const type = slabTypeOf(model, p.typeId);
-    const fn = p.slabFunction ?? (p.roomId ? 'floor' : type.slabFunction);
-    const link = createLink(model, p, fn);
-    const shape = link ? linkShapeOrFail(model, link) : undefined;
-    const pts = p.outline ?? (p.rect ? rectOutline(p.rect.a, p.rect.b) : (shape?.outline ?? []));
-    const slab: Slab = {
+    const fn = p.slabFunction ?? type.slabFunction;
+    const base: Slab = {
       id: ctx.newId(),
       ifcClass: slabIfcClass(fn),
       category: 'slab',
@@ -132,11 +139,10 @@ export const slabCreate = defineCommand<SlabCreateParams>({
       storeyId: storey.id,
       typeId: type.id,
       slabFunction: fn,
-      outline: validOutline(pts),
-      ...(shape?.holes.length && { holes: shape.holes }),
-      ...(link && { link }),
+      outline: [],
       topOffset: p.topOffset ?? defaultTopOffset(fn, storey.height),
     };
+    const slab = createShape(model, p, base);
     return { model: putElements(model, [slab]), created: [slab.id] };
   },
 });

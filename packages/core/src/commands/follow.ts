@@ -27,9 +27,11 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
       b,
       followElectro(
         b,
-        followSlabs(
+        // Zábradlí po hranách desky až po přepočtu desek: přečíslování hran podle nového obrysu (R1204-1).
+        followRailings(
           b,
-          followOpenings(b, followRailings(b, followStairs(b, followDormers(b, after, id), id), notes)),
+          followSlabs(b, followOpenings(b, followStairs(b, followDormers(b, after, id), id)), notes),
+          notes,
         ),
         notes,
       ),

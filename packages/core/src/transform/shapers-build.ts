@@ -11,6 +11,10 @@ import { roofOf } from '../commands/roof/shared.ts';
 import { beamOf, lockIfGenerated } from '../commands/beam/shared.ts';
 import { dropPlace } from '../beam/follow.ts';
 import { mirrorSlabEdges } from '../railing/edge-remap.ts';
+import { relinkByContact } from '../slab/contact-edges.ts';
+import { detachedSegments, followsWalls } from '../slab/edge-path.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
 import type { Beam } from '../beam/types.ts';
 import type { Slab } from '../slab/types.ts';
 import type { Roof } from '../roof/types.ts';
@@ -54,14 +58,24 @@ export const wallShaper: Shaper = {
   },
 };
 
-const shapedSlab = (s: Slab, t: Similarity): Slab => {
+/** Deska zobrazená shodností; vazby hran se v novém místě určí znovu dotykem (odpojené zůstanou). */
+const shapedSlab = (m: Model, s: Slab, t: Similarity): Slab => {
   const holes = s.holes?.map((h) => mapOutline(t, h));
-  return { ...s, outline: mapOutline(t, s.outline), ...(holes && { holes }) };
+  const detached = detachedSegments(s).map(([a, b]) => mapOutline(t, [a, b]) as [Vec2, Vec2]);
+  const { link: _l, ...rest } = s;
+  return relinkByContact(
+    m,
+    { ...rest, outline: mapOutline(t, s.outline), ...(holes && { holes }) },
+    detached,
+  );
 };
 
 export const slabShaper: Shaper = {
   key: 'slabIds',
-  transform(model, ids, t) {
+  transform(model, all, t, _ctx, sel) {
+    // Deska navázaná na stěny mimo výběr (nebo na místnost) jde za stěnami (deska-sleduje-stěny 3.2 bod 7).
+    const walls = new Set(sel.wallIds ?? []);
+    const ids = all.filter((id) => !followsWalls(slabOf(model, id), walls));
     const set = new Set(ids);
     // Otvor, jehož všechny desky se zobrazují, jde s nimi (jako posun desky).
     const along = Object.values(model.slabOpenings)
@@ -70,16 +84,16 @@ export const slabShaper: Shaper = {
     const m = putSlabOpenings(model, along);
     const shaped = putElements(
       m,
-      ids.map((id) => shapedSlab(slabOf(m, id), t)),
+      ids.map((id) => shapedSlab(m, slabOf(m, id), t)),
     );
     // Zrcadlení obrátí pořadí bodů obrysu – zábradlí po hranách desky zůstane na svých hranách (revize 25-1).
-    return liftSlabs(t.mirrored ? mirrorSlabEdges(shaped, set) : shaped, ids, t.z);
+    return liftSlabs(t.mirrored ? mirrorSlabEdges(shaped, set) : shaped, all, t.z);
   },
   copy(model, ids, ts, ctx, maps) {
     const copies = ts.flatMap((t, i) =>
       ids.map((id) => {
-        // Kopie je ruční deska (vazba by ji vrátila na původní místo).
-        const { link: _l, ...s } = shapedSlab(slabOf(model, id), t);
+        // Kopie: vazby hran podle dotyku v novém místě (obvykle žádné; se stěnami na kopiích stěn).
+        const s = shapedSlab(model, slabOf(model, id), t);
         const c = { ...s, id: ctx.newId(), topOffset: s.topOffset + t.z };
         maps[i]?.set(id, c.id);
         return c;
