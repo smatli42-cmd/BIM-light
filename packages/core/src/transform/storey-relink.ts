@@ -64,13 +64,23 @@ export function withoutLink(rec: Rec, key: string, field: string): Rec {
  * `edges[i].link…` se uvolní (oblouk po úsečkách), ostatní zůstanou. Vazbu pak v novém místě určí dotyk.
  */
 export function withoutEdgeLinks(rec: Rec, fields: readonly string[]): Rec {
-  const gone = new Set(fields.map((f) => keysOf(f)[1]));
-  const edges = (rec['edges'] ?? []) as { segments?: number }[];
+  const away = new Map<string, Set<string>>();
+  for (const f of fields) {
+    const [, i, , , k] = keysOf(f);
+    away.set(i ?? '', (away.get(i ?? '') ?? new Set<string>()).add(k ?? ''));
+  }
+  type E = { segments?: number; link?: { wallIds: string[] } };
+  const edges = (rec['edges'] ?? []) as E[];
   return {
     ...rec,
-    edges: edges.flatMap((e, i) =>
-      gone.has(String(i)) ? Array.from({ length: e.segments ?? 1 }, () => ({})) : [e],
-    ),
+    edges: edges.flatMap((e, i): E[] => {
+      const gone = away.get(String(i));
+      if (!gone || !e.link) return [e];
+      // Hrana s víc stěnami si nechá ty, které se zkopírovaly (odkaz už je přepojený na kopii).
+      const keep = e.link.wallIds.filter((_, k) => !gone.has(String(k)));
+      if (keep.length) return [{ ...e, link: { ...e.link, wallIds: keep } }];
+      return Array.from({ length: e.segments ?? 1 }, () => ({}));
+    }),
   };
 }
 

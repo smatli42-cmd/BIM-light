@@ -5,6 +5,7 @@ import { vec, type Vec2 } from '../geometry/index.ts';
 import { fixture, room, type Fixture } from '../testing/fixture.ts';
 import { putElements } from '../model/update.ts';
 import { checkIntegrity } from '../integrity/check.ts';
+import { withoutEdgeLinks } from '../transform/storey-relink.ts';
 import { slabArea } from './geometry.ts';
 import { followSlabs } from './link.ts';
 import { getSlab } from './queries.ts';
@@ -170,5 +171,14 @@ describe('kontrola DS1a-1: celistvost hran desky', () => {
     const both = putElements(f.model, [{ ...s, link: { kind: 'room' as const, roomId: 'x' } }]);
     expect(checkIntegrity(both, { errorsOnly: true }).map((i) => i.kind)).toContain('malformed');
     expect(checkIntegrity(f.model, { errorsOnly: true })).toEqual([]);
+  });
+});
+
+describe('kontrola DS1b: kopie hrany s víc stěnami', () => {
+  it('kontrola DS1b: hrana se dvěma stěnami, z nichž se jedna nekopíruje, si nechá zkopírovanou', () => {
+    const link = { wallIds: ['a', 'b'], reference: 'face', offset: 0, side: 1 };
+    const rec = { edges: [{ link }, { segments: 2, link: { ...link, wallIds: ['c'] } }, {}] };
+    const out = withoutEdgeLinks(rec, ['edges[0].link.wallIds[0]', 'edges[1].link.wallIds[0]']);
+    expect(out['edges']).toEqual([{ link: { ...link, wallIds: ['b'] } }, {}, {}, {}]);
   });
 });

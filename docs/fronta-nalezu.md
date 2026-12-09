@@ -174,6 +174,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
+| DS1b-1 | nízký | A | Dotyk od stěny filtruje stěny dřív, než se spojí hrana: volná hrana, podél které leží změněná a nezměněná stěna za sebou, se naváže jen na změněnou (`slab/wall-contact.ts`). *(kontrola DS1b)* |
+| DS1b-2 | nízký | A | `splitDiverged` dělí jen hrany s jednou úsečkou; oblouková hrana s víc stěnami se při rozjetí částí nerozdělí (deska drží tvar) (`slab/edge-split.ts`). *(kontrola DS1b)* |
 | DS1a-1 | vyřešeno | A | ~~Kontrola celistvosti ověřuje u desky jen existenci stěn ve vazbách hran, ne `edgeSegmentCount(edges) === outline.length` ani že deska nemá zároveň `link` (místnost) a `edges`; poškozený soubor tiše přepočítá až `followEdges` (`integrity/check-elements.ts`).~~ DS1b (2026-12-09): `integrity/check-elements.ts` hlásí obojí (`malformed`). |
 | R1204-1 | vyřešeno | A | ~~`followRailings` běží před `followSlabs`.~~ DS1a (2026-12-09): `followSlabs` běží před `followRailings` (`commands/follow.ts`). |
 | S5a-1 | nízký | B | Stupně konzolového schodiště ve 3D nezasahují do stěny (vetknutí); řez by potřeboval odečíst schodiště od stěny a IFC otvor pro vetknutí – s detaily otvorů (`stair/solids-assembled.ts`, STAV-schodiste 61). |
