@@ -1,18 +1,21 @@
 // Definice z balíčku v cílovém projektu (základ 21; Revit Copy / Paste a Transfer Project Standards, Archicad
-// atributy – docs/STAV-kopie-mezi-projekty.md). Definice se stejným obsahem, která v projektu už je (stejný
-// původ v knihovně nebo stejný název), se použije; jinak se přidá kopie, při shodném názvu s příponou „(2)“.
-// Skupina anotací se páruje podle názvu (jako vrstva v Archicadu). Postup od listů: šrafy a materiály dřív
-// než skladby a typy, aby se obsah porovnával s už přeloženými odkazy.
+// atributy – docs/STAV-kopie-mezi-projekty.md). Jeden mechanismus pro schránku mezi projekty i Převzít
+// nastavení (návrh šablon a pohledů 5): definice se stejným obsahem, která v projektu už je, se použije; při
+// stejném názvu s jiným obsahem rozhoduje režim – přepsat (zachová id cíle), jen nové (použije se cílová),
+// ponechat obě (kopie „Název (2)“, výchozí u schránky). Postup od listů: šrafy a materiály dřív než skladby
+// a typy, aby se obsah porovnával s už přeloženými odkazy.
 import { isGlobalId, type Id, type IdGenerator } from '../ids/index.ts';
 import { allIds } from '../integrity/check-structure.ts';
-import { RECORD_PARTS, type RecordPart } from '../integrity/names.ts';
+import { RECORD_PARTS } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
 import { ITEM_PARTS } from '../rules/items.ts';
-import { remapIds, sameContent, stringsIn } from './remap.ts';
+import { decide, nameOf, type CollisionMode } from './def-decide.ts';
+import { comparable, putDef, recordsOf, type Def } from './def-rules.ts';
+import { remapIds, stringsIn } from './remap.ts';
 import type { DefinitionUse } from './types.ts';
 
-type Def = { readonly id: Id; readonly name?: unknown; readonly source?: unknown } & Record<string, unknown>;
-type Recs = Readonly<Record<Id, Def>>;
+export { putDef, recordsOf };
+export type { CollisionMode };
 
 /** Části s definicemi: vše, co není prvek ani stavba projektu, a šrafy a skupiny anotací zobrazení. */
 const NOT_DEFS = new Set<string>([...ITEM_PARTS, 'storeys', 'buildings', 'relations']);
@@ -21,31 +24,6 @@ export const DEFINITION_SLOTS: readonly string[] = [
   'display.layers',
   'display.hatches',
 ];
-
-export const recordsOf = (m: Model, slot: string): Recs =>
-  (slot.startsWith('display.')
-    ? (m.display as unknown as Record<string, Recs>)[slot.slice(8)]
-    : (m[slot as RecordPart] as unknown as Recs)) ?? {};
-
-function putDef(m: Model, slot: string, rec: Def): Model {
-  if (!slot.startsWith('display.'))
-    return { ...m, [slot]: { ...recordsOf(m, slot), [rec.id]: rec } } as Model;
-  return { ...m, display: { ...m.display, [slot.slice(8)]: { ...recordsOf(m, slot), [rec.id]: rec } } };
-}
-
-const strip = ({ id: _i, name: _n, source: _s, ...rest }: Def) => rest;
-
-function sameSource(a: unknown, b: unknown): boolean {
-  const x = a as { libraryId?: string; itemId?: string } | undefined;
-  const y = b as { libraryId?: string; itemId?: string } | undefined;
-  return !!x?.itemId && x.libraryId === y?.libraryId && x.itemId === y?.itemId;
-}
-
-function uniqueName(existing: readonly Def[], name: string): string {
-  const used = new Set(existing.map((d) => d.name));
-  if (!used.has(name)) return name;
-  for (let n = 2; ; n++) if (!used.has(`${name} (${n})`)) return `${name} (${n})`;
-}
 
 /** Úroveň priority spojování materiálu: stejné id, nebo úroveň se stejným názvem; jinak podle kategorie. */
 function withJoinLevel(rec: Def, pkg: Model, target: Model): Def {
@@ -56,71 +34,129 @@ function withJoinLevel(rec: Def, pkg: Model, target: Model): Def {
   return { ...rec, joinLevelId: levels.find((l) => l.name === name)?.id ?? null };
 }
 
-/** Definice cílového projektu, kterou jde použít místo `rec`. */
-function match(slot: string, rec: Def, target: Model): Def | undefined {
-  const all = Object.values(recordsOf(target, slot));
-  if (slot === 'display.layers') return all.find((t) => t.name === rec.name && t['kind'] === rec['kind']);
-  const same = (t: Def) => sameContent(strip(t), strip(rec));
-  const own = recordsOf(target, slot)[rec.id];
-  if (own && same(own)) return own;
-  return all.find((t) => same(t) && (t.name === rec.name || sameSource(t.source, rec.source)));
+export interface ImportOptions {
+  /** Části k přenosu (výchozí `DEFINITION_SLOTS`). */
+  readonly slots?: readonly string[];
+  /** Režim při stejném názvu s jiným obsahem; výchozí „ponechat obě“ (schránka). */
+  readonly mode?: (slot: string) => CollisionMode;
+  /** Předem známé páry id zdroj → cíl (podlaží podle názvu). */
+  readonly seed?: ReadonlyMap<Id, Id>;
+  /** Nová definice si nechá id zdroje, je-li v cíli volné (Převzít nastavení); schránka dává GlobalId nové. */
+  readonly keepIds?: boolean;
+  /** Zdroj a cíl mají společný původ (projekt a jeho šablona): přejmenovaná položka se spáruje podle id. */
+  readonly linked?: boolean;
+  /** Název je součást identity (převzetí nastavení): shoda obsahu pod jiným názvem se nepoužije. */
+  readonly strictNames?: boolean;
+  /** Otisk obsahu (porovnání se stavem při posledním převzetí); výsledek je v `uses` jako theirs / ours. */
+  readonly fingerprint?: (content: unknown) => string;
 }
 
 export interface DefinitionImport {
-  /** Cílový model s přidanými definicemi. */
+  /** Cílový model s přidanými a přepsanými definicemi. */
   readonly model: Model;
   /** Id definice v balíčku → id v cílovém projektu. */
   readonly map: ReadonlyMap<Id, Id>;
   /** Id přidaných definic. */
   readonly added: readonly Id[];
+  /** Id definic cíle, které se přepsaly (režim „přepsat“). */
+  readonly overwritten: readonly Id[];
   readonly uses: readonly DefinitionUse[];
 }
 
 interface Pending {
   readonly slot: string;
   readonly rec: Def;
+  /** Id jiných definic balíčku, na které záznam odkazuje. */
+  readonly deps: readonly Id[];
 }
 
-/** Další definice k vyřízení: ta, jejíž odkazy na jiné definice balíčku jsou už přeložené. */
-function nextReady(pending: Pending[], ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id>): Pending {
-  const ready = (p: Pending) =>
-    [...stringsIn(p.rec)].every((s) => s === p.rec.id || !ids.has(s) || map.has(s));
-  const i = Math.max(0, pending.findIndex(ready));
+function nextReady(pending: Pending[], map: ReadonlyMap<Id, Id>): Pending {
+  const i = Math.max(
+    0,
+    pending.findIndex((p) => p.deps.every((d) => map.has(d))),
+  );
   return pending.splice(i, 1)[0] as Pending;
 }
 
-/** Přidá do cílového projektu definice z balíčku, které v něm nejsou; vrací i mapu id. */
-export function importDefinitions(target: Model, pkg: Model, newId: IdGenerator): DefinitionImport {
-  const pending: Pending[] = DEFINITION_SLOTS.flatMap((slot) =>
-    Object.values(recordsOf(pkg, slot)).map((rec) => ({ slot, rec })),
-  );
-  const ids = new Set(pending.map((p) => p.rec.id));
-  const taken = allIds(target);
-  const map = new Map<Id, Id>();
+function pendingOf(pkg: Model, slots: readonly string[]): Pending[] {
+  const all = slots.flatMap((slot) => Object.values(recordsOf(pkg, slot)).map((rec) => ({ slot, rec })));
+  const ids = new Set(all.map((p) => p.rec.id));
+  return all.map((p) => ({
+    ...p,
+    deps: [...stringsIn(p.rec)].filter((s) => s !== p.rec.id && ids.has(s)),
+  }));
+}
+
+/** Všechna id cíle, která nesmí dostat nová definice (záznamy modelu i nastavení zobrazení). */
+function takenIds(target: Model): Set<Id> {
+  const out = allIds(target);
+  for (const part of Object.values(target.display))
+    if (part && typeof part === 'object' && !Array.isArray(part))
+      for (const [id, rec] of Object.entries(part as Record<string, unknown>))
+        if (rec && typeof rec === 'object' && (rec as { id?: unknown }).id === id) out.add(id);
+  for (const l of target.joinPriorities.levels) out.add(l.id);
+  return out;
+}
+
+/**
+ * Id nové definice: čitelné id knihovny („mat-roof-tiles“) zůstane, GlobalId jen na přání (řada id cíle by ho
+ * v testech mohla zopakovat, v aplikaci jsou id náhodná); nikdy id, které cíl už má.
+ */
+function idPicker(taken: Set<Id>, keepIds: boolean, newId: IdGenerator): (sourceId: Id) => Id {
+  return (sourceId) => {
+    let id = !taken.has(sourceId) && (keepIds || !isGlobalId(sourceId)) ? sourceId : newId();
+    while (taken.has(id)) id = newId();
+    taken.add(id);
+    return id;
+  };
+}
+
+/** Přidá do cílového projektu definice z balíčku podle režimu; vrací i mapu id a co se s čím stalo. */
+export function importDefinitions(
+  target: Model,
+  pkg: Model,
+  newId: IdGenerator,
+  o: ImportOptions = {},
+): DefinitionImport {
+  const pending = pendingOf(pkg, o.slots ?? DEFINITION_SLOTS);
+  const map = new Map<Id, Id>(o.seed ?? []);
   const added: Id[] = [];
+  const overwritten: Id[] = [];
+  const claimed = new Set<Id>();
   const uses: DefinitionUse[] = [];
+  const fp = (slot: string, rec: Def) => (o.fingerprint ? o.fingerprint(comparable(slot, rec)) : undefined);
+  const freshId = idPicker(takenIds(target), o.keepIds === true, newId);
   let m = target;
   while (pending.length) {
-    const { slot, rec: raw } = nextReady(pending, ids, map);
+    const { slot, rec: raw } = nextReady(pending, map);
     const changed = new Map([...map].filter(([a, b]) => a !== b && a !== raw.id));
     let rec = remapIds(raw, { exact: changed, inner: new Map() });
-    if (slot === 'materials') rec = withJoinLevel(rec, pkg, target);
-    const name = typeof rec.name === 'string' ? rec.name : '';
-    const hit = match(slot, rec, m);
-    if (hit) {
+    if (slot === 'materials') rec = withJoinLevel(rec, pkg, m);
+    const name = nameOf(rec);
+    const use = (action: DefinitionUse['action'], hit: Def, theirs: Def, ours?: Def) => {
       map.set(raw.id, hit.id);
-      uses.push({ part: slot, name, action: 'reuse', as: typeof hit.name === 'string' ? hit.name : name });
-      continue;
+      claimed.add(hit.id);
+      const prints = o.fingerprint ? { theirs: fp(slot, theirs), ...(ours && { ours: fp(slot, ours) }) } : {};
+      const as = nameOf(hit) || name;
+      uses.push({ part: slot, name, action, as, sourceId: raw.id, targetId: hit.id, ...prints });
+    };
+    const d = decide(slot, rec, m, {
+      mode: o.mode?.(slot) ?? 'keep-both',
+      linked: o.linked === true,
+      strictNames: o.strictNames === true,
+      claimed,
+    });
+    if ('hit' in d) use(d.kind, d.hit, d.theirs, d.hit);
+    else if ('write' in d) {
+      m = putDef(m, slot, d.write);
+      overwritten.push(d.write.id);
+      use('overwrite', d.write, d.write, d.ours);
+    } else {
+      const fresh: Def = { ...rec, id: freshId(raw.id), ...(name && { name: d.as }) };
+      m = putDef(m, slot, fresh);
+      added.push(fresh.id);
+      use(d.as === name ? 'add' : 'rename', fresh, fresh, d.ours);
     }
-    // Čitelné id knihovny („mat-roof-tiles“) zůstane, GlobalId vždy nové (řada id cíle by ho mohla zopakovat).
-    const keep = !isGlobalId(raw.id) && !taken.has(raw.id) && !recordsOf(m, slot)[raw.id];
-    const id = keep ? raw.id : newId();
-    const as = name ? uniqueName(Object.values(recordsOf(m, slot)), name) : name;
-    m = putDef(m, slot, { ...rec, id, ...(name && { name: as }) });
-    taken.add(id);
-    map.set(raw.id, id);
-    added.push(id);
-    uses.push({ part: slot, name, action: as === name ? 'add' : 'rename', as });
   }
-  return { model: m, map, added, uses };
+  return { model: m, map, added, overwritten, uses };
 }

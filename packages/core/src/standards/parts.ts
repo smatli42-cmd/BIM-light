@@ -1,0 +1,99 @@
+// Části nastavení, které jde převzít z jiného projektu nebo šablony (návrh šablon a pohledů 5.1): jedna část =
+// jedna část modelu se záznamy (styly, typy stěn, uložené pohledy…) nebo „obecná nastavení“ (pera, významy čar,
+// velikosti na papíře…). Seznam hlídá test proti registru definic: nová část modelu se musí zařadit sem, nebo
+// mezi vyjmenované výjimky s důvodem.
+import type { CollisionMode } from '../clipboard/definitions.ts';
+import type { RecordPart } from '../integrity/names.ts';
+
+export type StandardsGroup = 'display' | 'library' | 'types' | 'views';
+
+export interface StandardsPart {
+  /** Klíč části v parametrech příkazu („styles“, „wallTypes“, „globals“). */
+  readonly key: string;
+  /** Část modelu („display.styles“, „wallTypes“); null = obecná nastavení. */
+  readonly slot: string | null;
+  readonly label: string;
+  readonly group: StandardsGroup;
+  /** Výchozí režim při stejném názvu: knihovny a typy „jen nové“ (přepsání mění prvky), jinak „přepsat“. */
+  readonly defaultMode: CollisionMode;
+}
+
+export const GLOBALS_PART = 'globals';
+
+const display = (key: string, label: string): StandardsPart => ({
+  key,
+  slot: `display.${key}`,
+  label,
+  group: 'display',
+  defaultMode: 'overwrite',
+});
+const lib = (key: RecordPart, label: string, group: StandardsGroup = 'library'): StandardsPart => ({
+  key,
+  slot: key,
+  label,
+  group,
+  defaultMode: 'new-only',
+});
+const type = (key: RecordPart, label: string) => lib(key, label, 'types');
+const plain = (key: RecordPart, label: string, group: StandardsGroup): StandardsPart => ({
+  key,
+  slot: key,
+  label,
+  group,
+  defaultMode: 'overwrite',
+});
+
+export const STANDARDS_PARTS: readonly StandardsPart[] = [
+  display('styles', 'Styly'),
+  display('layerCombinations', 'Kombinace vrstev'),
+  display('layers', 'Vrstvy a skupiny anotací'),
+  display('overrideCombinations', 'Kombinace přepisů a fáze'),
+  display('rules', 'Pravidla grafiky'),
+  display('hatches', 'Šrafy'),
+  {
+    key: GLOBALS_PART,
+    slot: null,
+    label: 'Pera, čáry a obecná nastavení',
+    group: 'display',
+    defaultMode: 'overwrite',
+  },
+  lib('materials', 'Materiály'),
+  lib('compositions', 'Skladby'),
+  type('wallTypes', 'Typy stěn'),
+  type('slabTypes', 'Typy desek'),
+  type('roofTypes', 'Typy střech'),
+  type('beamTypes', 'Typy trámů'),
+  type('dormerTypes', 'Typy vikýřů'),
+  type('windowTypes', 'Typy oken a dveří'),
+  type('stairTypes', 'Typy schodišť'),
+  type('railingTypes', 'Typy zábradlí'),
+  type('coveringTypes', 'Typy povrchů'),
+  type('electroTypes', 'Typy elektro prvků'),
+  lib('electroGroups', 'Skupiny elektro'),
+  lib('roomCategories', 'Kategorie místností'),
+  lib('stairRules', 'Pravidla schodišť'),
+  lib('railingRules', 'Pravidla zábradlí'),
+  plain('sectionPresets', 'Styly řezu', 'library'),
+  plain('schedules', 'Výkazy a legendy', 'library'),
+  plain('views', 'Uložené pohledy', 'views'),
+  plain('views3d', '3D pohledy', 'views'),
+];
+
+/**
+ * Definice, které se nepřebírají, s důvodem: stavba projektu (podlaží se párují podle názvu, nepřenášejí se),
+ * varianty a typy skupin patří prvkům, napojení a rozvinuté pohledy místností jsou vazby na prvky.
+ */
+export const NOT_STANDARDS: readonly RecordPart[] = [
+  'buildings',
+  'storeys',
+  'variantSets',
+  'groupTypes',
+  'relations',
+  'roomElevations',
+];
+
+export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));
+
+export const partOf = (key: string): StandardsPart | undefined => STANDARDS_PARTS.find((p) => p.key === key);
+export const partOfSlot = (slot: string): StandardsPart =>
+  STANDARDS_PARTS.find((p) => p.slot === slot) as StandardsPart;

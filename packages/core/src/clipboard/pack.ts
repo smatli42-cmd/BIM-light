@@ -23,7 +23,7 @@ const DISPLAY_RECORDS = ['layers', 'layerCombinations', 'rules', 'overrideCombin
 const COPYABLE = new Set<SelectionKey>(MOVERS.filter((m) => m.copy).map((m) => m.key));
 
 /** Prázdný model se stejnými částmi a nastavením jako zdroj (bez záznamů). */
-function skeleton(source: Model): Model {
+export function skeleton(source: Model): Model {
   const empty = Object.fromEntries(RECORD_PARTS.map((p) => [p, {}]));
   const display = { ...source.display, ...Object.fromEntries(DISPLAY_RECORDS.map((p) => [p, {}])) };
   return { ...source, ...empty, display } as Model;
@@ -114,7 +114,7 @@ function resolve(source: Model, m: Model, issues: readonly IntegrityIssue[]): Mo
 }
 
 /** Doplňuje balíček, dokud kontrola celistvosti hlásí odkazy, které jde vyřešit. */
-function closure(source: Model, start: Model): Model {
+export function closure(source: Model, start: Model): Model {
   let m = start;
   for (let round = 0; round < 50; round++) {
     const issues = checkIntegrity(m, { errorsOnly: true }).filter(

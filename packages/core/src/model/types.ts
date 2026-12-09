@@ -85,6 +85,11 @@ export interface TemplateRef {
   readonly id: string;
   readonly name: string;
   readonly version: number;
+  /**
+   * Otisky položek při posledním převzetí ze šablony (klíč „část/id položky šablony“, standards/fingerprint.ts):
+   * podle nich projekt pozná, co se od té doby změnilo v šabloně a co v něm (návrh 5.3). Nepovinné.
+   */
+  readonly items?: Readonly<Record<string, string>>;
 }
 
 /** Pravidla výpočtu plochy místností nastavitelná v projektu (prvky stavby 9). */

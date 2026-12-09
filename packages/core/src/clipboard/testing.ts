@@ -2,7 +2,7 @@
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { vec } from '../geometry/index.ts';
-import { sequentialIds, type Id } from '../ids/index.ts';
+import { sequentialIds, type Id, type IdGenerator } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { createEmptyProject } from '../model/create.ts';
 import type { Model } from '../model/types.ts';
@@ -21,7 +21,12 @@ export interface Project {
 /** Projekt s vlastní řadou id (`prefix` 0–3 = jiný soubor; stejný prefix = stejná id jako jiný projekt). */
 export function project(prefix: number, name = `Projekt ${prefix}`): Project {
   const newId = sequentialIds(prefix);
-  const editor = new Editor(createEmptyProject(newId, name), { registry: createCoreRegistry(), newId });
+  return projectOf(createEmptyProject(newId, name), newId);
+}
+
+/** Projekt nad hotovým modelem (např. vzniklým ze šablony). */
+export function projectOf(model: Model, newId: IdGenerator): Project {
+  const editor = new Editor(model, { registry: createCoreRegistry(), newId });
   return {
     editor,
     storeyId: Object.keys(editor.model.storeys)[0] as Id,

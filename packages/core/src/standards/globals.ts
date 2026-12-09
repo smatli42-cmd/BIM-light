@@ -1,0 +1,80 @@
+// Obecná nastavení projektu, která nejsou seznam záznamů (část „globals“ převzetí): tabulka per, významy čar,
+// výchozí grafika, velikosti na papíře, vzdálená oblast řezu, pravidla ploch místností, priority spojování.
+// Položka se převezme celá (režimy pro stejná jména se jí netýkají); úrovně priorit se párují podle názvu
+// a úrovně, které zdroj nezná, v projektu zůstanou – materiály projektu na ně dál odkazují.
+import type { Id, IdGenerator } from '../ids/index.ts';
+import type { JoinPriorities } from '../join-priority/types.ts';
+import type { Model } from '../model/types.ts';
+import type { DisplaySettings } from '../style/types.ts';
+
+export interface GlobalItem {
+  readonly key: string;
+  readonly label: string;
+  readonly get: (m: Model) => unknown;
+  /** Model s hodnotou; undefined = položku zdroj nemá (v projektu zanikne). */
+  readonly set: (m: Model, value: unknown) => Model;
+}
+
+function withKey<T extends object>(obj: T, key: string, value: unknown): T {
+  const rest = Object.fromEntries(Object.entries(obj).filter(([k]) => k !== key));
+  return (value === undefined ? rest : { ...rest, [key]: value }) as T;
+}
+
+const display = (key: keyof DisplaySettings, label: string): GlobalItem => ({
+  key,
+  label,
+  get: (m) => m.display[key],
+  set: (m, v) => ({ ...m, display: withKey(m.display, key, v) }),
+});
+
+export const JOIN_PRIORITIES = 'joinPriorities';
+
+export const GLOBAL_ITEMS: readonly GlobalItem[] = [
+  display('penTable', 'Tabulka per'),
+  display('lineMeanings', 'Významy čar'),
+  display('baseGraphics', 'Výchozí grafika'),
+  display('categoryGraphics', 'Grafika kategorií'),
+  display('paperSizes', 'Velikosti na papíře'),
+  display('farArea', 'Vzdálená oblast řezu'),
+  {
+    key: 'roomArea',
+    label: 'Pravidla ploch místností',
+    get: (m) => m.project.roomArea,
+    set: (m, v) => ({ ...m, project: withKey(m.project, 'roomArea', v) }),
+  },
+  {
+    key: JOIN_PRIORITIES,
+    label: 'Priority spojování',
+    get: (m) => m.joinPriorities,
+    set: (m, v) => ({ ...m, joinPriorities: v as JoinPriorities }),
+  },
+];
+
+export const globalItem = (key: string): GlobalItem | undefined =>
+  GLOBAL_ITEMS.find((g) => g.key === key || g.label === key);
+
+/**
+ * Priority spojování zdroje v projektu: pořadí a kategorie ze zdroje, úrovně stejného názvu si nechají id
+ * projektu, úrovně, které zdroj nemá, zůstanou na konci (nejníž). Vrací i mapu id úrovní zdroj → projekt.
+ */
+export function mergedJoinPriorities(
+  target: JoinPriorities,
+  incoming: JoinPriorities,
+  newId: IdGenerator,
+): { value: JoinPriorities; map: Map<Id, Id> } {
+  const map = new Map<Id, Id>();
+  const used = new Set<Id>();
+  const levels = incoming.levels.map((l) => {
+    const hit = target.levels.find((t) => t.name === l.name && !used.has(t.id));
+    const free = !target.levels.some((t) => t.id === l.id) && !used.has(l.id);
+    const id = hit?.id ?? (free ? l.id : newId());
+    used.add(id);
+    map.set(l.id, id);
+    return { id, name: l.name };
+  });
+  const rest = target.levels.filter((t) => !used.has(t.id));
+  const categoryLevels = Object.fromEntries(
+    Object.entries(incoming.categoryLevels).map(([cat, id]) => [cat, map.get(id) ?? id]),
+  ) as JoinPriorities['categoryLevels'];
+  return { value: { levels: [...levels, ...rest], categoryLevels, policy: incoming.policy }, map };
+}

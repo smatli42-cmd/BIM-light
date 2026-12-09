@@ -88,6 +88,7 @@ import { railingList, railingProfileList, railingRulesList, railingTypeList } fr
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { clipboardInspect, clipboardPack } from './clipboard.ts';
 import { templateInspect, templatePack } from './template.ts';
+import { projectStandardsPreview, projectTemplateStatus, templateMerge } from './standards.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
 
 export const CORE_QUERIES = [
@@ -96,6 +97,9 @@ export const CORE_QUERIES = [
   clipboardInspect,
   templatePack,
   templateInspect,
+  projectStandardsPreview,
+  projectTemplateStatus,
+  templateMerge,
   selectionBox,
   sectionMoveVectorQuery,
   viewTemporary,

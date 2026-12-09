@@ -95,7 +95,10 @@ describe('navrh-sablony-pohledy / část 4.2: nový projekt ze šablony', () => 
   it('projekt má nové id, název a pamatuje si šablonu (templateRef pro SP4)', () => {
     expect(m.project.id).not.toBe(house.project.id);
     expect(m.project.name).toBe('Bytový dům Lipová');
-    expect(m.project.templateRef).toEqual({ id: 'T1', name: 'Kancelář', version: 3 });
+    expect(m.project.templateRef).toMatchObject({ id: 'T1', name: 'Kancelář', version: 3 });
+    // Otisky položek šablony = výchozí stav pro „šablona má změny“ (návrh šablon a pohledů 5.3).
+    const prints = m.project.templateRef?.items ?? {};
+    for (const id of Object.keys(m.wallTypes)) expect(prints[`wallTypes/${id}`]).toBeTruthy();
   });
 
   it('šablona „včetně prvků“: prvky dostanou nová id, odkazy sedí', () => {

@@ -1,5 +1,6 @@
 // Příkazy projektu: podlaží (nové, vložit nad / pod, duplikovat, upravit, smazat) a poloha ve světě.
 // Vyčleněno z commands/all.ts (základ 33) při správě podlaží 2026-12-01.
+import { projectApplyStandards, projectLinkTemplate } from './standards.ts';
 import { storeyDuplicate } from './storey-duplicate.ts';
 import { storeyDelete, storeyUpdate } from './storey-edit.ts';
 import { storeyInsert } from './storey-insert.ts';
@@ -12,4 +13,6 @@ export const PROJECT_COMMANDS = [
   storeyInsert,
   storeyDuplicate,
   projectSetGeoreference,
+  projectApplyStandards,
+  projectLinkTemplate,
 ] as const;

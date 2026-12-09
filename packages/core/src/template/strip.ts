@@ -21,7 +21,7 @@ export const TEMPLATE_ELEMENT_PARTS: readonly RecordPart[] = RECORD_PARTS.filter
 const EMPTY_GEOREF = { sjtskY: 0, sjtskX: 0, rotationDeg: 0, elevationBpv: 0 } as const;
 
 /** Pohled bez odkazů na prvky (skryté prvky, přepisy prvků, dočasné skrytí). */
-function cleanView<T extends View | View3d>(v: T): T {
+export function cleanView<T extends View | View3d>(v: T): T {
   const { hiddenElements: _h, temporary: _t, ...rest } = v;
   return { ...rest, elementOverrides: {} } as T;
 }

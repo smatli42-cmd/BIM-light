@@ -36,8 +36,18 @@ export interface DefinitionUse {
   /** Část modelu („wallTypes“, „materials“, „display.hatches“…). */
   readonly part: string;
   readonly name: string;
-  /** reuse = v projektu už je (stejný obsah), add = přidá se, rename = přidá se pod novým názvem. */
-  readonly action: 'reuse' | 'add' | 'rename';
+  /**
+   * reuse = v projektu už je (stejný obsah), add = přidá se, rename = přidá se pod novým názvem; jen u
+   * Převzít nastavení: overwrite = přepíše definici projektu (id zůstane), skip = projekt má pod stejným
+   * názvem jiný obsah a ponechá si ho.
+   */
+  readonly action: 'reuse' | 'add' | 'rename' | 'overwrite' | 'skip';
   /** Název v cílovém projektu (u rename nový). */
   readonly as: string;
+  /** Id definice ve zdroji a v cílovém projektu. */
+  readonly sourceId: Id;
+  readonly targetId: Id;
+  /** Otisk obsahu po převzetí (theirs) a obsahu, který má projekt teď (ours) – jen s `fingerprint`. */
+  readonly theirs?: string;
+  readonly ours?: string;
 }

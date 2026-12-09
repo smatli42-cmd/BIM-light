@@ -1,10 +1,11 @@
 // Nový projekt ze šablony (Soubor › Nový, návrh šablon a pohledů 4.2). Projekt dostane nové id a název; budova,
 // podlaží a prvky šablony „včetně prvků“ (IFC instance) nová id, aby dva projekty z jedné šablony neměly stejné
-// GlobalId. Typy, styly,
-// materiály a pohledy si id ponechají (jako Revit u šablony) – SP4 podle nich páruje převzetí nastavení.
+// GlobalId. Typy, styly, materiály a pohledy si id ponechají (jako Revit u šablony) – převzetí nastavení podle
+// nich páruje projekt se svou šablonou; otisky položek (`templateRef.items`) jsou výchozí stav pro „šablona má změny“.
 import { idMap, remapIds } from '../clipboard/remap.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { originPrints } from '../standards/prints.ts';
 import { TEMPLATE_ELEMENT_PARTS } from './strip.ts';
 import { summarizeTemplate } from './summary.ts';
 import type { Template, TemplateSummary } from './types.ts';
@@ -16,15 +17,8 @@ export function projectFromTemplate(t: Template, newId: IdGenerator, name: strin
     for (const id of Object.keys(p[part] ?? {})) map.set(id, newId());
   const m = remapIds(t.project, idMap(map));
   const { templateRef: _old, ...project } = m.project;
-  return {
-    ...m,
-    project: {
-      ...project,
-      id: newId(),
-      name: name.trim() || 'Nový projekt',
-      templateRef: { id: t.id, name: t.name, version: t.version },
-    },
-  };
+  const templateRef = { id: t.id, name: t.name, version: t.version, items: originPrints(m) };
+  return { ...m, project: { ...project, id: newId(), name: name.trim() || 'Nový projekt', templateRef } };
 }
 
 /** Náhled šablony pro výběr (styly, podlaží, pohledy, typy). */
