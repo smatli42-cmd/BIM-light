@@ -37,7 +37,7 @@ AI pracuje přímo v projektu, který máš otevřený, jako MCP pro 3ds Max neb
 1. Most zapojený v Claude Code jako výše (nic dalšího se neinstaluje); Claude Code běží.
 2. Nejdřív napiš ve svém okně Claude Code **„připoj se k BIM-light“** (AI zavolá `app_list`; teprve tím okno
    otevře spojení – okna, která program nepotřebují, žádný port nedrží). Pak tady *Soubor › Připojit AI*.
-   Program najde most na tomto počítači a nahoře se ukáže pruh
+   Program najde most na tomto počítači (hledání samo zkouší asi 10 sekund, **Zrušit** ho ukončí) a nahoře se ukáže pruh
    **„AI připojena (Claude Code · složka) · Odpojit“**. Běží-li víc oken Claude Code, pruh nabídne, ke kterému se
    připojit: tlačítko ukáže složku okna, čas spuštění a port, např. „Claude Code · BIM-light · od 10:42 ·
    nejnovější · port 17323“. Po `app_list` most toho okna 2 minuty **volá**: v nabídce je první, tučně

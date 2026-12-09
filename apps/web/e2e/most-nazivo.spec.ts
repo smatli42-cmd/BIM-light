@@ -2,9 +2,8 @@
 // stdio, jako ho spouští Claude Code) a skriptovaný klient MCP místo AI. Uživatel klikne Soubor › Připojit AI,
 // „AI“ zapíše schodiště v dávce, app_state ho ukáže, dávka je jeden krok Zpět, odpojení během dávky ji vrátí.
 // M2: „AI“ vybere schodiště, udělá snímek půdorysu, přepne podlaží a 3D, udělá 3D snímek a v app_state uvidí
-// chybu z konzole; snímek je PNG správné velikosti a není jedné barvy. Most poslouchá na testovacím portu 17335
-// (běží-li u vývojáře jiný most, stránka nabídne výběr – v M1 se k volajícímu mostu připojí sama); testy souboru
-// běží po sobě (stránka zkouší všechny porty).
+// chybu z konzole; snímek je PNG správné velikosti a není jedné barvy. Most poslouchá na testovacím portu (PORT),
+// cizí mosty stránka v testu nevidí (výběr mezi víc mosty ověřují jednotkové testy ai/live).
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,11 +40,7 @@ test(`${N}: Připojit AI → dávka se schodištěm → app_state → jeden krok
       apps: [],
       calling: { tellUser: expect.stringContaining('Soubor › Připojit AI') },
     });
-    // Jediný volající most: stránka se připojí rovnou, i když běží další mosty (bez výběru).
-    await page.getByTestId('project-menu').click();
-    await page.getByTestId('live-connect').click();
-    await expect(page.getByTestId('live-banner-text')).toContainText(/AI připojena \(Claude Code · [^)]+\)/);
-    await expect(page.getByTestId('live-choose')).toHaveCount(0);
+    await connect(page, client);
 
     const list = json(await client.callTool({ name: 'app_list', arguments: {} }));
     expect(list.apps).toHaveLength(1);
@@ -108,7 +103,7 @@ test(`${N2}: výběr → snímek půdorysu → podlaží a 3D → snímek 3D →
     await page.setViewportSize({ width: 1700, height: 1000 });
     await page.goto('./?ukazka=most-nazivo-snimek');
     await page.waitForFunction(() => Object.keys(window.__bim?.model().stairs ?? {}).length === 1);
-    await connect(page);
+    await connect(page, client);
     expect(json(await client.callTool({ name: 'app_use', arguments: {} }))).toMatchObject({ using: 'app-1' });
     const stairId = await page.evaluate(() => Object.keys(window.__bim!.model().stairs)[0] as string);
 
@@ -180,7 +175,7 @@ test(`${N3}: program připojený → project_open varuje → po project_save se 
     // Soubor s týmž projektem (týž GlobalId), jak by ho uživatel dřív uložil.
     const path = join(dir, 'hala.bim').split('\\').join('/');
     writeFileSync(path, serializeProject((await page.evaluate(() => window.__bim!.model())) as Model));
-    await connect(page);
+    await connect(page, client);
     // V programu je neuložená změna (schodiště od AI).
     expect(await call('app_use')).toMatchObject({ using: 'app-1' });
     const storeyId = (await call('project_summary')).storeys[0].id as string;
@@ -232,7 +227,7 @@ test(`STAV-ai / Rozhodl Code (command.run): command_run posune stěnu v připoje
     test.skip(await portTaken(client), `port ${PORT} drží jiný most (víc oken Claude Code); v CI je volný`);
     await page.goto('./?ukazka=most-nazivo');
     await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().storeys).length > 1);
-    await connect(page);
+    await connect(page, client);
     expect(await call('app_use')).toMatchObject({ using: 'app-1' });
     expect((await call('command_find', { query: 'posun stěny' })).results).toContainEqual(
       expect.objectContaining({ name: 'wall.move' }),

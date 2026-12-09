@@ -1,11 +1,14 @@
 // Pomocníci e2e testů mostu naživo (most-nazivo.spec.ts): spuštění mostu přes stdio na testovacím portu,
 // připojení stránky (Soubor › Připojit AI) a čtení výsledků a snímků. Rozděleno ze spec souboru (základ 33).
+// Žádný závod: kliká se až po potvrzení mostu, že poslouchá; delší hledání (prohlížeč spojení zdržuje) řeší
+// program sám (ai/live/live-probe.ts), test nic neopakuje.
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { expect, type Page } from './base.ts';
 
-export const PORT = 17335;
+/** Testovací port 17335–17340; souběžné běhy (--repeat-each) mají každý svůj, ať si most neobsadí. */
+export const PORT = 17335 + (Number(process.env['TEST_PARALLEL_INDEX'] ?? 0) % 6);
 export const BIN = fileURLToPath(new URL('../../../packages/mcp/bin/bim-light-mcp.mjs', import.meta.url));
 
 export type Result = Awaited<ReturnType<Client['callTool']>>;
@@ -33,21 +36,35 @@ export async function bridge(): Promise<Client> {
   return client;
 }
 
-export async function connect(page: Page) {
-  const banner = page.getByTestId('live-banner');
-  // Hledání mostu končí nejpozději po 2 s; na vytíženém stroji (CI #455, #467) se most napoprvé nemusí ozvat –
-  // pruh pak zmizí a připojení se zkusí znovu, jako by to udělal uživatel.
-  await expect(async () => {
-    if (!(await banner.count())) {
-      await page.getByTestId('project-menu').click();
-      await page.getByTestId('live-connect').click();
-    }
-    await expect(banner).toContainText(/AI připojena|vyber/, { timeout: 3000 });
-  }).toPass({ timeout: 20_000 });
-  const choose = page.locator(`[data-testid="live-choose"][data-port="${PORT}"]`);
-  if (await choose.count()) await choose.click();
-  // Pruh ukáže i složku okna Claude Code (výběr mostu při víc oknech).
-  await expect(page.getByTestId('live-banner-text')).toContainText(/AI připojena \(Claude Code · [^)]+\)/);
+/**
+ * Stránka smí najít jen most tohoto testu: ostatní porty mostu vedou na zavřené porty o 100 výš – pořád skutečná
+ * spojení (i se zdržením prohlížeče), ale žádný cizí most (jiné okno Claude Code, souběžný test).
+ */
+function onlyOwnBridge(page: Page) {
+  return page.evaluate((own) => {
+    const Real = window.WebSocket;
+    window.WebSocket = class extends Real {
+      constructor(url: string | URL) {
+        super(
+          String(url).replace(/:(173[234]\d)$/, (m, p) => (Number(p) === own ? m : `:${Number(p) + 100}`)),
+        );
+      }
+    };
+  }, PORT);
+}
+
+export async function connect(page: Page, client: Client) {
+  // Most otevírá port až na nástroj app_* a odpoví teprve, když na něm poslouchá – tohle je signál, ne čekání.
+  expect(json(await client.callTool({ name: 'app_list', arguments: {} }))).toMatchObject({
+    bridge: { port: PORT },
+  });
+  await onlyOwnBridge(page);
+  await page.getByTestId('project-menu').click();
+  await page.getByTestId('live-connect').click();
+  // Pruh ukáže i složku okna Claude Code (výběr mostu při víc oknech). Limit pokryje i opakované hledání.
+  await expect(page.getByTestId('live-banner-text')).toContainText(/AI připojena \(Claude Code · [^)]+\)/, {
+    timeout: 20_000,
+  });
 }
 
 /** Obrázek ze snímku přečtený ve stránce: rozměr a počet různých barev (vzorek mřížkou). */

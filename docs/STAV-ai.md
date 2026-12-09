@@ -296,10 +296,16 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 56. Port otevírá každý nástroj `app_*` (i app_state, app_capture); práce se souborem ho neotevře. Uživatel tedy
     nejdřív napíše v okně „připoj se k BIM-light“, pak klikne Připojit AI – samotné kliknutí bez AI okno nenajde.
 57. Nečinnost = 2 min (jako „volá vás“), po app_list i po odpojení; zavření portu ukončí i „volání“.
-58. Hledání ve stránce: konec 400 ms po prvním volajícím mostu („volá vás“; stihnou odpovědět i ostatní), jinak
-    2 s. Nevolající most hledání nezkrátí (e2e pod zátěží: volající most odpověděl po starých a chyběl).
+58. Hledání ve stránce: konec 400 ms po prvním volajícím mostu („volá vás“; stihnou odpovědět i ostatní); když
+    odpověděl jen nevolající, do 2 s. Nevolající most hledání dřív nezkrátí (e2e pod zátěží chyběl volající).
 59. MV1209-2 (stránka ve výběru se počítá za připojenou) jsem nevzal – mění zápis stránky ve všech testech mostu;
     zůstává ve frontě. MV1209-3 až -5 se portu netýkají. Scéna nová není (jako 55): zkouší se na `?ukazka=most-nazivo`.
+
+60. Trpělivé hledání (fronta DS2-6, pád CI #455 a #467): příčina je zdržování nových spojení WebSocket
+    v Chromiu (náhodně až 5 s; napoprvé jen poslední porty, po neúspěšném hledání všechny), s limitem 2 s se
+    poslouchající most nenašel a nepomáhalo ani nové kliknutí. Bez nálezu teď pokus čeká 6 s a opakuje se
+    s rostoucí pauzou (nové pokusy do 10 s), „nenalezen“ se hlásí až potom; **Zrušit** hledání opravdu ukončí.
+    E2E vidí jen svůj most (port 17335–17340 podle souběžného běhu).
 
 ## Rozhodl Code – soubor vs. program (k potvrzení)
 

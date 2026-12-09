@@ -19,6 +19,7 @@ import {
   setLiveSession,
   setLiveSocketFactory,
 } from './live-link.ts';
+import { SEARCH_MS } from './live-probe.ts';
 import { FakeSocket } from './live-fake-socket.ts';
 import { liveBatch, runLiveTool } from './live-runner.ts';
 
@@ -168,9 +169,14 @@ describe(`${P} / M1 – spojení stránky s mostem`, () => {
 
   it(`${P} / část 4: víc mostů = výběr; žádný most = hláška`, async () => {
     const s = hall();
-    await connectAi(s);
+    // Hledání bez mostu pokusy opakuje (fronta DS2-6) – falešné hodiny ať test nečeká.
+    vi.useFakeTimers();
+    const empty = connectAi(s);
+    await vi.advanceTimersByTimeAsync(SEARCH_MS);
+    await empty;
     expect(liveLink.status).toBe('off');
     expect(s.toasts.at(-1)?.text).toMatch(/Most k AI nenalezen/);
+    vi.useRealTimers();
     FakeSocket.bridges.add(17321).add(17322);
     await connectAi(s);
     expect(liveLink.status).toBe('choose');

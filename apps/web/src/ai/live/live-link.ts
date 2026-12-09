@@ -7,7 +7,7 @@ import { LIVE_PORTS, LIVE_RELOAD_TOOL, parseBridgeMessage, type ToolReply } from
 import type { Session } from '../../session/session.ts';
 import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
 import { callingFirst, clientName, onlyCaller, type BridgeChoice } from './live-label.ts';
-import { busyOf, probeAll, type Found } from './live-probe.ts';
+import { busyOf, searchBridges, type Found } from './live-probe.ts';
 import { liveReload } from './live-reload.ts';
 import { abortLive, runLiveCall } from './live-runner.ts';
 
@@ -30,6 +30,8 @@ let current: Session | null = null;
 let socket: WebSocket | null = null;
 let pending: Found[] = [];
 let lastBusy = false;
+/** Číslo probíhajícího hledání; Zrušit ho zvýší a doběhnuté staré hledání už nic nepřipojí ani nehlásí. */
+let search = 0;
 
 const changed = () => current?.changed();
 
@@ -54,7 +56,10 @@ export async function connectAi(s: Session) {
   if (liveLink.status !== 'off') return;
   liveLink.status = 'searching';
   changed();
-  const found = await probeAll(s, LIVE_PORTS);
+  const mine = ++search;
+  const cancelled = () => mine !== search;
+  const found = await searchBridges(s, LIVE_PORTS, cancelled);
+  if (cancelled()) return found.forEach((f) => f.socket.close());
   if (found.length === 1 && found[0]) return adopt(found[0]);
   if (found.length > 1) {
     pending = callingFirst(found);
@@ -66,6 +71,7 @@ export async function connectAi(s: Session) {
     'Most k AI nenalezen. Spusť Claude Code s mostem bim-light (nápověda Most k AI) a zkus to znovu.',
     'bad',
   );
+  changed();
 }
 
 /** Nabídka mostů; jediný volající most („volá vás“ – AI v jeho okně hledá stránku) se připojí rovnou. */
@@ -169,11 +175,13 @@ function dropped(ws: WebSocket) {
   changed();
 }
 
-/** Odpojit (pruh nebo Soubor › Odpojit AI); rozpracovaná dávka se vrátí. */
+/** Odpojit, nebo Zrušit hledání a výběr (pruh, Soubor › Odpojit AI); rozpracovaná dávka se vrátí. */
 export function disconnectAi() {
+  search++;
   for (const p of pending) p.socket.close();
   pending = [];
-  if (liveLink.status === 'choose') Object.assign(liveLink, { status: 'off', found: [] });
+  if (liveLink.status === 'choose' || liveLink.status === 'searching')
+    Object.assign(liveLink, { status: 'off', found: [] });
   // Hned odpojit: zprávy, které ještě dorazí do zavírajícího se spojení, se už neprovedou.
   const ws = socket;
   if (ws) dropped(ws);
