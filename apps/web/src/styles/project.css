@@ -111,3 +111,108 @@
   border-color: var(--accent);
   color: var(--accent-ink);
 }
+
+/* Převzít nastavení / Uložit do šablony (návrh šablon a pohledů 5, SP4): strom částí a položek. */
+.template-dialog:has(.standards-tree) {
+  width: min(64rem, 96vw);
+}
+.standards-tree {
+  min-height: 12rem;
+  max-height: 46vh;
+  overflow: auto;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0.2rem 0.8rem 0.6rem;
+}
+.standards-parts,
+.standards-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.standards-part-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.2rem 0;
+}
+.standards-tree label,
+.standards-quick label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.standards-part-head .standards-note {
+  flex: 1;
+}
+.standards-part-head select {
+  flex: none;
+  width: auto;
+  min-height: 2.4rem;
+  padding-top: 0.1rem;
+  padding-bottom: 0.1rem;
+}
+.panel .standards-expand {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  min-width: 2rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.standards-items {
+  padding: 0 0 0.4rem 2.8rem;
+}
+.standards-item {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1.2fr) 15rem minmax(14rem, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.15rem 0;
+}
+.standards-item label {
+  white-space: normal;
+}
+.standards-item.same,
+.standards-state.same {
+  color: var(--muted);
+}
+.standards-action.warn {
+  font-weight: 600;
+}
+.standards-unavailable {
+  margin: 0 0 0.2rem 2.8rem;
+}
+.standards-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.template-field.standards-row {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.template-field.standards-row select {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+}
+.standards-news {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.8rem;
+  margin: 0;
+}
+.standards-summary {
+  margin: 0;
+  font-weight: 600;
+}
+.dialog-buttons button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

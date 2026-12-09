@@ -43,3 +43,25 @@ export async function openTemplateFile(): Promise<string | null> {
   const file = await pickWithInput(`${TEMPLATE_EXTENSION},application/json`, 'template-file-input');
   return file ? await file.text() : null;
 }
+
+const SOURCE_TYPES = [
+  {
+    description: 'Projekt nebo šablona BIM-light',
+    accept: { 'application/json': ['.bim', TEMPLATE_EXTENSION] },
+  },
+];
+
+/** Vybere zdroj pro Převzít nastavení (projekt .bim nebo šablona .bimtpl); null = zrušeno. */
+export async function openStandardsFile(): Promise<{ name: string; text: string } | null> {
+  if (hasFileAccess()) {
+    try {
+      const [h] = (await pickers().showOpenFilePicker?.({ types: SOURCE_TYPES })) ?? [];
+      return h ? { name: h.name, text: await (await h.getFile()).text() } : null;
+    } catch (e) {
+      if (cancelled(e)) return null;
+      throw e;
+    }
+  }
+  const file = await pickWithInput(`.bim,${TEMPLATE_EXTENSION},application/json`, 'standards-file-input');
+  return file ? { name: file.name, text: await file.text() } : null;
+}

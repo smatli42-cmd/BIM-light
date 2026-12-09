@@ -68,6 +68,7 @@ import { RAILING_EDGE_SCENE, SPLIT_REFS_SCENE } from './scenes-chyby-prikazu.ts'
 import { ABOVE_CUT_SCENE } from './scenes-cara-nad-rezem.ts';
 import { SAVED_VIEWS_SCENE } from './scenes-pohledy-upravy.ts';
 import { TEMPLATE_SCENE } from './scenes-sablona.ts';
+import { STANDARDS_SCENE } from './scenes-prevzit.ts';
 import { STAIR_FOOTPRINT_SCENES } from './scenes-schodiste-stopa.ts';
 import { STAIR_K1B_SCENES } from './scenes-schodiste-k1b.ts';
 import { SECTION_3D_SCENE, SECTION_TERRAIN_SCENE } from './scenes-rezy-dal.ts';
@@ -107,6 +108,7 @@ import {
 } from './scenes-nastaveni-zobrazeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  STANDARDS_SCENE,
   STAIR_LANDING_BODY_SCENE,
   STAIR_PICTURE_SCENE,
   TEMPLATE_SCENE,

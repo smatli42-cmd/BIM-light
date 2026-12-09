@@ -8,6 +8,7 @@ import {
   BUILTIN_BASIC,
   createGlobalId,
   isBuiltinTemplate,
+  originPrints,
   projectFromTemplate,
   serializeTemplate,
   templateFileName,
@@ -111,6 +112,14 @@ export async function saveAsTemplate(s: Session, o: SaveAsTemplate): Promise<str
       ...(o.replaceId ? { replaceId: o.replaceId } : {}),
     });
     if (o.makeDefault) setDefaultTemplate(t.id);
+    // Projekt, který svou šablonu právě přepsal, zná její nový stav (jinak by hlásil „šablona má změny“).
+    if (s.model.project.templateRef?.id === t.id)
+      s.run('project.linkTemplate', {
+        id: t.id,
+        name: t.name,
+        version: t.version,
+        items: originPrints(t.project),
+      });
     s.toast(`Šablona „${t.name}“ uložena (verze ${t.version}).`, 'ok');
     return t.id;
   } catch (e) {

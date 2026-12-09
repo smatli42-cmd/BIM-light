@@ -24,6 +24,18 @@ export function readTemplateParam(input: unknown): Template {
   return r.template;
 }
 
+/** Rozebraný zdroj k objektu souboru: náhled v dialogu se ptá opakovaně na tentýž soubor (migrace jen jednou). */
+const parsed = new WeakMap<object, StandardsSource>();
+
+function parseSource(raw: Record<string, unknown>): StandardsSource {
+  if (raw['format'] === TEMPLATE_FORMAT) return sourceOfTemplate(readTemplateParam(raw));
+  if (raw['format'] !== PROJECT_FORMAT)
+    return fail('invalid-params', 'Zdroj nastavení musí být šablona (.bimtpl) nebo projekt (.bim) BIM-light');
+  const r = parseProject(JSON.stringify(raw));
+  if (!r.ok) return fail('invalid', `Zdroj nastavení: ${r.error}`);
+  return { kind: 'project', id: r.model.project.id, name: r.model.project.name, model: r.model };
+}
+
 /** Zdroj převzetí: šablona nebo projekt jako objekt (nebo text) JSON. */
 export function readStandardsSource(input: unknown): StandardsSource {
   let raw = input;
@@ -34,10 +46,11 @@ export function readStandardsSource(input: unknown): StandardsSource {
       return fail('invalid-params', 'Zdroj nastavení není platný JSON');
     }
   }
-  if (isRecord(raw) && raw['format'] === TEMPLATE_FORMAT) return sourceOfTemplate(readTemplateParam(raw));
-  if (!isRecord(raw) || raw['format'] !== PROJECT_FORMAT)
+  if (!isRecord(raw))
     return fail('invalid-params', 'Zdroj nastavení musí být šablona (.bimtpl) nebo projekt (.bim) BIM-light');
-  const r = parseProject(JSON.stringify(raw));
-  if (!r.ok) return fail('invalid', `Zdroj nastavení: ${r.error}`);
-  return { kind: 'project', id: r.model.project.id, name: r.model.project.name, model: r.model };
+  const hit = parsed.get(raw);
+  if (hit) return hit;
+  const source = parseSource(raw);
+  parsed.set(raw, source);
+  return source;
 }

@@ -13,7 +13,7 @@ import {
 import { S } from '../commands/schema.ts';
 import { createGlobalId } from '../ids/index.ts';
 import { isLinked, mergeIntoTemplate } from '../standards/apply.ts';
-import { previewStandards } from '../standards/preview.ts';
+import { previewMerge, previewStandards } from '../standards/preview.ts';
 import { readStandardsSource, readTemplateParam, sourceOfTemplate } from '../standards/source.ts';
 import { summarizeTemplate } from '../template/summary.ts';
 import { defineQuery } from './types.ts';
@@ -98,23 +98,37 @@ export const projectTemplateStatus = defineQuery<{ template?: unknown }, unknown
   },
 });
 
-export const templateMerge = defineQuery<Omit<StandardsParams, 'source'> & { template: unknown }, unknown>({
+type MergeParams = Omit<StandardsParams, 'source'> & { template: unknown; previewOnly?: boolean };
+
+export const templateMerge = defineQuery<MergeParams, unknown>({
   name: 'template.merge',
   label: 'Uložit nastavení do šablony',
   description:
     'Uložit do šablony – obrácený směr project.applyStandards: vezme nastavení otevřeného projektu (parts, mode, ' +
     'modes jako tam; cíl je šablona) a vrátí { project: nový model šablony, summary, report: co se v šabloně ' +
     'změní, link }. Soubor šablony zapíše aplikace nebo most (template_update) jako novou verzi; pak se v projektu ' +
-    'zavolá project.linkTemplate s link (projekt ví, že má stav nové verze). Model nemění.',
+    'zavolá project.linkTemplate s link (projekt ví, že má stav nové verze). previewOnly: true vrátí jen náhled ' +
+    'po částech (jako project.standardsPreview: položky projektu se stavem proti šabloně). Model nemění.',
   group: 'Projekt',
   params: S.object(
-    { template: TEMPLATE, parts: STANDARDS_PARTS_SCHEMA, mode: MODE, modes: STANDARDS_MODES_SCHEMA },
+    {
+      template: TEMPLATE,
+      parts: STANDARDS_PARTS_SCHEMA,
+      mode: MODE,
+      modes: STANDARDS_MODES_SCHEMA,
+      previewOnly: { type: 'boolean', description: 'jen náhled po částech, bez modelu šablony' },
+    },
     ['template'],
   ),
-  examples: [{ template: { format: 'bim-light-template' }, parts: { styles: ['Pro statika'] } }],
-  run(m, { template, ...p }) {
+  examples: [
+    { template: { format: 'bim-light-template' }, parts: { styles: ['Pro statika'] } },
+    { template: { format: 'bim-light-template' }, previewOnly: true },
+  ],
+  run(m, { template, previewOnly, ...p }) {
+    const t = readTemplateParam(template);
+    if (previewOnly) return previewMerge(t, m, standardsOptions(p), previewIds);
     // Nové položky šablony potřebují skutečná id (šablona se z výsledku ukládá), ne zástupná jako náhled.
-    const r = mergeIntoTemplate(readTemplateParam(template), m, standardsOptions(p), () => createGlobalId());
+    const r = mergeIntoTemplate(t, m, standardsOptions(p), () => createGlobalId());
     return { ...r, summary: summarizeTemplate(r.project) };
   },
 });

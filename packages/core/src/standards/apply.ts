@@ -92,9 +92,10 @@ export function mergeIntoTemplate(
   project: Model,
   o: StandardsOptions,
   newId: IdGenerator,
+  check = true,
 ): TemplateMerge {
   const linked = isLinked(project, template.id);
-  const t = transferStandards(template.project, project, { ...o, linked }, newId);
+  const t = transferStandards(template.project, project, { ...o, linked, check }, newId);
   const source: StandardsSource = {
     kind: 'project',
     id: project.project.id,

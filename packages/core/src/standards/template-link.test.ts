@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Model, TemplateRef } from '../model/types.ts';
 import { displayId, errors, fromTemplate, project, templateFile, type Project } from './testing.ts';
+import type { StandardsPreview } from './preview.ts';
 import type { StandardsReport } from './types.ts';
 
 interface Status {
@@ -182,5 +183,20 @@ describe('navrh-sablony-pohledy / část 5.2: uložit do šablony', () => {
     expect(r.report.counts).toMatchObject({ overwrite: 0, skip: 1 });
     const bad = p.editor.query('template.merge', { template: { format: 'jiny' } });
     expect(bad.ok).toBe(false);
+  });
+
+  it('navrh-sablony-pohledy / část 5.2: náhled uložení do šablony (previewOnly) odpovídá tomu, co uložení udělá', () => {
+    const v1 = templateFile(project(1));
+    const p = fromTemplate(v1, 2);
+    p.run('style.create', { name: 'Pro statika', preset: 'project' });
+    p.run('style.setHatchScale', { styleId: styleId(p, 'Projekt'), hatchScale: 2 });
+    const params = { template: v1, parts: { styles: true } };
+    const pre = p.query<StandardsPreview>('template.merge', { ...params, previewOnly: true });
+    const items = pre.parts.find((x) => x.key === 'styles')?.items ?? [];
+    const of = (name: string) => items.find((i) => i.name === name);
+    expect(of('Pro statika')).toMatchObject({ state: 'new', action: 'add', selected: true });
+    expect(of('Projekt')).toMatchObject({ action: 'overwrite', selected: true });
+    expect(of('Studie')).toMatchObject({ state: 'same', action: 'same' });
+    expect(pre.counts).toEqual(merge(p, params).report.counts);
   });
 });
