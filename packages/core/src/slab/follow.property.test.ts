@@ -20,6 +20,20 @@ import { wallHeight } from '../wall-height/resolve.ts';
 import { getSlab } from './queries.ts';
 
 const RUNS = { numRuns: 40 };
+
+/**
+ * Deska nepřepisuje obrys při změně pod 0,01 mm (slab/link.ts), proto tolerance plochy podle obvodu, ne pevná
+ * (fronta CI 2026-12-10: posun stěny o 0,0006 mm v místnosti 2 × 2 m dal rozdíl 1,0 mm²).
+ */
+const areaClose = (outline: readonly Vec2[], want: number) =>
+  expect(Math.abs(polygonArea(outline) - want)).toBeLessThan(
+    0.02 * outline.reduce((s, q, i) => s + dist(q, outline[(i + 1) % outline.length] ?? q), 0),
+  );
+/** Protipříklad z CI (běh 48426007224): drobný posun stěny pod přesností desky. */
+const TINY: [RoomInput, { wall: number; frac: number }[]] = [
+  { angle: 0, w: 2000, h: 2000, ox: 0, oy: 0 },
+  [{ wall: 0, frac: -0.00000441176470502569 }],
+];
 const HALF = 150; // polovina tloušťky Zdiva 300: vnitřní líc je 150 mm od osy
 
 const typeId = (p: PropRoom, name: string) =>
@@ -77,10 +91,9 @@ describe('průzkum postupu 4.6 / navrh-deska-sleduje-steny: deska navázaná na 
             wallId: p.walls[m.wall],
             distance: (m.frac * (Math.min(r.w, r.h) / 2 - 600)) / 3,
           });
-        const want = polygonArea(wallStarts(p));
-        expect(Math.abs(polygonArea(getSlab(p.f.model, id).outline) - want)).toBeLessThan(1);
+        areaClose(getSlab(p.f.model, id).outline, polygonArea(wallStarts(p)));
       }),
-      RUNS,
+      { ...RUNS, examples: [TINY] },
     );
   });
 
@@ -98,9 +111,9 @@ describe('průzkum postupu 4.6 / navrh-deska-sleduje-steny: deska navázaná na 
         // Vnitřní obdélník: strany os zkrácené o tloušťku stěny na každé straně.
         const c = wallStarts(p);
         const [a, b] = [dist(c[0]!, c[1]!) - 2 * HALF, dist(c[1]!, c[2]!) - 2 * HALF];
-        expect(Math.abs(polygonArea(getSlab(p.f.model, id).outline) - a * b)).toBeLessThan(1);
+        areaClose(getSlab(p.f.model, id).outline, a * b);
       }),
-      RUNS,
+      { ...RUNS, examples: [TINY] },
     );
   });
 });

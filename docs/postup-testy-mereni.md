@@ -90,4 +90,5 @@ není vidět). Sledovat hlavně trend a zrušené běhy CI (29 za týden = soub�
    commit obsahuje; „úkol“ = nejstarší commit dávky jednoho nasazení. Před 2026-12-09 19:00 nasazovala web
    úloha v CI, tam se počítá úspěšná CI. Data z veřejného API bez tokenu (gh v tomto prostředí není).
 6. **Testy vlastností:** místnost po ose ze `wall.chain` (libovolné natočení, 2–12 m), posuny jen tak velké,
-   aby se místnost nezavřela; tolerance 0,001 mm u napojení, 1 mm² / 1 mm u desek a kresby.
+   aby se místnost nezavřela; tolerance 0,001 mm u napojení, 1 mm u kresby; plocha desky podle obvodu (deska ignoruje změnu pod
+   0,01 mm, `slab/link.ts`) – pevná 1 mm² v CI 2026-12-10 náhodně spadla (protipříklad je teď pevný příklad).
