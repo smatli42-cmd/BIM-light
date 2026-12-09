@@ -29,6 +29,7 @@ export const STAIR_THIN_SCENE: Sample = {
       railings: 'both',
     });
     c.run('view.setDetail', { viewId: c.viewId, detail: 'medium' });
+    c.run('view.setScale', { viewId: c.viewId, scale: 50 });
     c.run('section.create', { start: vec(-800, 850), end: vec(5800, 850), direction: 'left' });
   },
 };
