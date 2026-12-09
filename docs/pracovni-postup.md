@@ -117,8 +117,9 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
   to navzájem neruší; „nenech projekt sklouznout opět do nějaké nesystémové práce, vždy mě upozorni a najdeme
   řešení“.
 - Kříží se: stejné soubory, `SCHEMA_VERSION`, push do `main`, který zruší rozběhnutou CI jiné session
-  (`cancel-in-progress`), porty mostu, zlaté snímky. Koordinátor (i on sám) nepushuje, dokud běží CI jiné
-  session; místo toho počká a pushne po ní.
+  (`cancel-in-progress`), porty mostu, zlaté snímky. Od R1 (2026-12-09) se běhy na `main` neruší (každý má
+  vlastní skupinu) a `main` s `nahled` se neruší navzájem; rušit se smí jen dva pushe do `nahled` – na CI
+  jiné větve se proto nečeká.
 - Nesystémová práce = opakované čekání, rušené CI, kroky bez jasného konce, oprava oprav, rostoucí režie.
   Koordinátor ji hlásí uživateli s návrhem řešení (`docs/navrh-rychlejsi-prace.md`), nečeká, až si toho všimne sám.
 
