@@ -36,9 +36,10 @@ const span = (pts: readonly { x: number; y: number }[]) => ({
 });
 
 describe(P, () => {
-  it(`${P}: krokve s TI, parozábrana a SDK končí v líci zdi (okap i štít), krytina jde do přesahu 500`, () => {
+  it(`${P}: izolace krokví, parozábrana a SDK končí v líci zdi (okap i štít), krytina jde do přesahu 500`, () => {
     const { f, roof } = scene();
-    const solids = roofSolidsCut(f.model, roof());
+    // Krokve v přesahu (P4, rafters.test.ts) jsou zvláštní díly – tady jen původní materiál vrstvy.
+    const solids = roofSolidsCut(f.model, roof()).filter((s) => !s.rafter);
     const of = (layer: number) =>
       span(solids.filter((s) => s.layer === layer).flatMap((s) => [...s.bottom, ...s.top]));
     for (const layer of [0, 1, 2]) {
@@ -91,15 +92,23 @@ describe(P, () => {
   it(`${P} / presah-strechy: popis skladby v přesahu okapu ukáže jen vrstvy, které do přesahu jdou`, () => {
     const m = buildSample(findSample('presah-strechy')!, sequentialIds());
     const s = Object.values(m.sections).find((x) => x.name === 'Řez okapy')!;
-    const names = Object.values(m.compositionTags).map(
-      (t) => tagLayout(m, s, t)?.layers.map((l) => l.material) ?? [],
-    );
-    expect(names.map((n) => n.length).sort()).toEqual([4, 7]);
-    expect(names.find((n) => n.length === 4)).toEqual([
+    const names = Object.values(m.compositionTags)
+      .filter((t) => t.sectionId === s.id)
+      .map((t) => tagLayout(m, s, t)?.layers.map((l) => l.material) ?? []);
+    expect(names.map((n) => n.length).sort()).toEqual([5, 7]);
+    // navrh-presah-krokve 5: v přesahu okapu krokve – Dřevo místo izolace.
+    expect(names.find((n) => n.length === 5)).toEqual([
       'Krytina pálená',
       'Dřevo',
       'Dřevo',
       'Pojistná hydroizolace',
+      'Krokve – Dřevo',
     ]);
+    // navrh-presah-krokve 5: v přesahu štítu krajní krokev a dutina.
+    const g = Object.values(m.sections).find((x) => x.name === 'Řez štíty')!;
+    const gable = Object.values(m.compositionTags)
+      .filter((t) => t.sectionId === g.id)
+      .map((t) => tagLayout(m, g, t)?.lines.at(-1));
+    expect(gable).toEqual(['Krajní krokev 80 – Dřevo / dutina tl. 200 mm']);
   });
 });

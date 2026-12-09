@@ -28,7 +28,8 @@ describe('pokyn uživatele 2026-12-01 / strop-strecha: napojený strop v IFC', (
     const planes = lines(WebIFC.IFCSLAB).filter((s) => s.PredefinedType.value === 'ROOF');
     for (const p of planes) {
       const r = api.GetLine(id, api.GetLine(id, p.Representation.value).Representations[0].value);
-      expect(r.Items).toHaveLength(7);
+      // 7 vrstev + krokve v přesahu (navrh-presah-krokve: okap a 2 krajní krokve štítu).
+      expect(r.Items).toHaveLength(10);
       expect(api.GetFlatMesh(id, p.expressID).geometries.size()).toBeGreaterThan(0);
     }
     // Otvor pro půdní schody: IfcOpeningElement vyřízne strop (IfcRelVoidsElement), tělo stropu má v otvoru díru.

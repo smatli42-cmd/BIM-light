@@ -110,6 +110,7 @@ import {
 } from './scenes-nastaveni-zobrazeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  ROOF_OVERHANG_SCENE,
   SLAB_UI_SCENE,
   STAIR_THIN_SCENE,
   SLAB_CONTACT_SCENE,
@@ -174,7 +175,6 @@ export const SCENES: readonly Sample[] = [
   WALL_OUTLINE_SCENE,
   WALL_TAPER_SCENE,
   LINE_TYPES_SCENE,
-  ROOF_OVERHANG_SCENE,
   DRAFTING_SCENE,
   PLAN_CUT_SCENE,
   CEILING_ROOF_SCENE,

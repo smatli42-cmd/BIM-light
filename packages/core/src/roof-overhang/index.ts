@@ -3,3 +3,5 @@ export * from './clips.ts';
 export * from './soffit.ts';
 export * from './library.ts';
 export * from './zone.ts';
+export * from './edges.ts';
+export * from './rafters.ts';

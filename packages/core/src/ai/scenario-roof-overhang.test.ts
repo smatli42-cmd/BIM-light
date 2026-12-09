@@ -6,7 +6,8 @@ interface Row {
   offset: number;
   eave: { thickness: number; placement: string } | null;
   gable: { thickness: number } | null;
-  layers: { index: number; material: string; overhang: string; auto: boolean }[];
+  rafterWidth: number;
+  layers: { index: number; material: string; overhang: string; auto: boolean; rafterMaterial?: string }[];
   soffits: { plane: number; kind: string; area: number }[];
 }
 
@@ -29,7 +30,7 @@ describe('AI scénář: přesah střechy jen z části skladby (pokyn uživatele
     expect(r.layers.map((l) => l.overhang)).toEqual([
       'stop',
       'stop',
-      'stop',
+      'rafters',
       'continue',
       'continue',
       'continue',
@@ -50,6 +51,37 @@ describe('AI scénář: přesah střechy jen z části skladby (pokyn uživatele
     c.ai.call('roofType.setOverhang', { typeId, eave: null, gable: null });
     expect(q().soffits).toHaveLength(0);
     c.ai.call('roofType.setLayerOverhang', { typeId, layerIndex: 2, overhang: 'auto' });
-    expect(q().layers[2]).toMatchObject({ overhang: 'stop', auto: true });
+    expect(q().layers[2]).toMatchObject({ overhang: 'rafters', auto: true, rafterMaterial: 'Dřevo' });
+  });
+
+  it('navrh-presah-krokve 8: AI nastaví „jen krokve“ s materiálem a šířku krajní krokve, dotaz vrátí skutečné', () => {
+    const c = start();
+    const typeId = must(
+      c.ai.call<{ id: string; mark: string }[]>('roofType.list').find((t) => t.mark === 'R1'),
+    ).id;
+    const [roofId] = c.ai.call<string[]>('roof.create', {
+      storeyId: c.storeyId,
+      typeId,
+      rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 6000 } },
+      shape: 'gable',
+      slope: 40,
+      overhang: 500,
+    });
+    const q = () => c.ai.call<Row>('roof.overhang', { roofId });
+    expect(q().rafterWidth).toBe(80);
+    const mats = c.ai.call<{ id: string; name: string }[]>('material.list');
+    const osb = must(mats.find((m) => m.name !== 'Dřevo' && m.name.length > 0));
+    c.ai.call('roofType.setLayerOverhang', {
+      typeId,
+      layerIndex: 3,
+      overhang: 'rafters',
+      materialId: osb.id,
+    });
+    expect(q().layers[3]).toMatchObject({ overhang: 'rafters', auto: false, rafterMaterial: osb.name });
+    c.ai.call('roofType.setLayerOverhang', { typeId, layerIndex: 3, overhang: 'auto', materialId: null });
+    expect(q().layers[3]).toMatchObject({ overhang: 'continue', auto: true });
+    expect(q().layers[3]?.rafterMaterial).toBeUndefined();
+    c.ai.call('roofType.setOverhang', { typeId, rafterWidth: 100 });
+    expect(q().rafterWidth).toBe(100);
   });
 });

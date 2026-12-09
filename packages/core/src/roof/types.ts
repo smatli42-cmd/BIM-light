@@ -82,6 +82,8 @@ export const SOFFIT_PLACEMENTS: readonly SoffitPlacement[] = ['parallel', 'horiz
  */
 export interface RoofOverhang {
   readonly offset: number;
+  /** Šířka krajní krokve v přesahu štítu (mm, P4); bez hodnoty 80, má-li střecha krov, šířka jeho krokví. */
+  readonly rafterWidth?: number;
   readonly eave: Soffit | null;
   readonly gable: Soffit | null;
 }

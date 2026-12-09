@@ -1,11 +1,62 @@
-// Zóna přesahu pro popis skladby (pokyn uživatele 2026-12-01): bod roviny za hranicí přesahu má jen vrstvy,
-// které do přesahu pokračují (výchozí nad krokvemi). Vrací index první takové vrstvy odspodu.
+// Zóna přesahu pro popis skladby (pokyn uživatele 2026-12-01, P4 2026-12-09): bod roviny za hranicí přesahu
+// má jen vrstvy, které do přesahu jdou (výchozí od krokví nahoru); vrstva „jen krokve“ je tu dřevem krokví –
+// na okapu pás dřeva, u štítu krajní krokev a dutina.
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { RoofGeometry } from '../roof/planes.ts';
 import { roofLayers } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
-import { insideEdge, layerOverhang, overhangEdges, overhangOffset } from './clips.ts';
+import { layerOverhang } from './clips.ts';
+import { insideEdge, overhangEdges, overhangOffset } from './edges.ts';
+import { rafterMaterial, rafterWidth } from './rafters.ts';
+
+/** Vrstva „jen krokve“ v místě přesahu: index, materiál a druh (okap / štít). */
+export interface OverhangRafter {
+  readonly layer: number;
+  readonly materialId: Id;
+  readonly kind: 'eave' | 'gable';
+  /** Šířka krajní krokve (štít, mm). */
+  readonly width: number;
+}
+
+export interface OverhangZone {
+  /** První vrstva v přesahu odspodu. */
+  readonly start: number;
+  readonly kind: 'eave' | 'gable';
+  readonly rafters: readonly OverhangRafter[];
+}
+
+/** Zóna přesahu v bodě q roviny `plane`; null = bod je nad stavbou (celá skladba). */
+export function overhangZone(
+  model: Model,
+  roof: Roof,
+  geo: RoofGeometry,
+  plane: number,
+  q: Vec2,
+): OverhangZone | null {
+  if (roof.joinRoof) return null;
+  const offset = overhangOffset(model, roof);
+  const { eave, gable } = overhangEdges(geo, plane);
+  const out = (is: readonly number[]) =>
+    is.some((i) => {
+      const e = geo.edges[i];
+      if (!e) return false;
+      const h = insideEdge(e, offset);
+      return h.n.x * q.x + h.n.y * q.y < h.k - 0.5;
+    });
+  const kind: OverhangZone['kind'] | null = out(eave) ? 'eave' : out(gable) ? 'gable' : null;
+  if (!kind) return null;
+  const layers = roofLayers(model, roof);
+  const first = layers.findIndex((_, i) => layerOverhang(layers, i) !== 'stop');
+  const width = rafterWidth(model, roof);
+  const rafters = layers.flatMap((l, i) =>
+    layerOverhang(layers, i) === 'rafters'
+      ? [{ layer: i, materialId: rafterMaterial(model, l), kind, width }]
+      : [],
+  );
+  return { start: first < 0 ? 0 : first, kind, rafters };
+}
 
 /** První vrstva v přesahu v bodě q roviny `plane`; 0 = bod je nad stavbou (celá skladba). */
 export function overhangLayerStart(
@@ -15,17 +66,5 @@ export function overhangLayerStart(
   plane: number,
   q: Vec2,
 ): number {
-  if (roof.joinRoof) return 0;
-  const layers = roofLayers(model, roof);
-  const offset = overhangOffset(model, roof);
-  const { eave, gable } = overhangEdges(geo, plane);
-  const out = [...eave, ...gable].some((i) => {
-    const e = geo.edges[i];
-    if (!e) return false;
-    const h = insideEdge(e, offset);
-    return h.n.x * q.x + h.n.y * q.y < h.k - 0.5;
-  });
-  if (!out) return 0;
-  const first = layers.findIndex((_, i) => layerOverhang(layers, i) === 'continue');
-  return first < 0 ? 0 : first;
+  return overhangZone(model, roof, geo, plane, q)?.start ?? 0;
 }

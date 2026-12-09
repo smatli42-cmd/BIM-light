@@ -11,6 +11,7 @@ import { atFrame, effectiveFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { roofLayerStart } from '../slab-roof/zone.ts';
+import { overhangZone, type OverhangRafter } from '../roof-overhang/zone.ts';
 
 /** Skladba střechy v místě u výkresu: spodní líc, jednotková kolmice ven (nahoru) a tloušťka na výkrese. */
 export interface RoofCross {
@@ -19,6 +20,8 @@ export interface RoofCross {
   readonly thickness: number;
   /** První vrstva skladby (odspodu), která v místě je: nad napojeným stropem jen zbylé vrstvy (slab-roof/). */
   readonly start: number;
+  /** V přesahu: vrstvy „jen krokve“ (roof-overhang/zone.ts) – popis je ukáže jako krokve, ne izolaci. */
+  readonly rafters?: readonly OverhangRafter[];
 }
 
 /** Řezaná rovina střechy v místě u (nejvyšší, když se jich v u potká víc); null = střecha tu řezaná není. */
@@ -39,7 +42,8 @@ export function roofCross(model: Model, s: Section, roofId: Id, u: number): Roof
       const start = roofLayerStart(model, roof.id, p.edge, q);
       const z = planeZ(geo, p.edge, q) + (D[start] ?? 0) * sec;
       const k = planeZ(geo, p.edge, q1) - planeZ(geo, p.edge, q);
-      return { z, k, sec, start };
+      const rafters = overhangZone(model, roof, geo, p.edge, q)?.rafters ?? [];
+      return { z, k, sec, start, rafters };
     })
     .sort((a, b) => b.z - a.z);
   const h = hits[0];
@@ -51,6 +55,7 @@ export function roofCross(model: Model, s: Section, roofId: Id, u: number): Roof
     normal: { x: -h.k / len, y: 1 / len },
     thickness: (total * h.sec) / len,
     start: h.start,
+    ...(h.rafters.length ? { rafters: h.rafters } : {}),
   };
 }
 

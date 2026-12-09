@@ -9,6 +9,7 @@ import type { WallLayer } from '../wall-type/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import type { Wall } from '../wall/types.ts';
 import { tagCross } from './cross.ts';
+import type { OverhangRafter } from '../roof-overhang/zone.ts';
 import { normalizeLeader, onPerpendicular } from './leader.ts';
 import type { CompositionTag, CompositionTagOptions } from './types.ts';
 
@@ -34,12 +35,14 @@ export function tagLayers(
   z: number,
   reverse: boolean,
   start = 0,
+  rafters: readonly OverhangRafter[] = [],
 ): { title: string; mark: string; layers: TagLayer[] } | null {
   const el = model.elements[elementId];
   if (!el) return null;
   let raw: readonly WallLayer[];
   let title: string;
   let mark: string;
+  const names = new Map<WallLayer, string>();
   if (el.category === 'wall') {
     const t = model.wallTypes[el.typeId];
     raw = wallLayers(model, el as Wall, z);
@@ -50,7 +53,8 @@ export function tagLayers(
     const comp = t ? model.compositions[t.compositionId] : undefined;
     // Skladba desky i střechy je uložená odspodu; popis jde shora dolů (ČSN, Revit).
     // Střecha nad napojeným stropem: jen zbylé vrstvy (start = první vrstva v místě, slab-roof/zone.ts).
-    raw = comp ? comp.layers.slice(start).reverse() : [];
+    // V přesahu střechy je vrstva „jen krokve“ dřevem krokví (roof-overhang/zone.ts).
+    raw = comp ? swapRafters(model, comp.layers, rafters, names).slice(start).reverse() : [];
     title = t?.name ?? '';
     mark = t?.mark ?? '';
   } else return null;
@@ -58,10 +62,30 @@ export function tagLayers(
   const ordered = reverse ? [...raw].reverse() : raw;
   const layers = ordered.map((l) => ({
     materialId: l.materialId,
-    material: model.materials[l.materialId]?.name ?? l.materialId,
+    material: names.get(l) ?? model.materials[l.materialId]?.name ?? l.materialId,
     thickness: l.thickness,
   }));
   return { title, mark, layers };
+}
+
+/** Vrstvy „jen krokve“ v přesahu: materiál krokví a název (okap „Krokve – Dřevo“, štít krajní krokev). */
+function swapRafters(
+  model: Model,
+  layers: readonly WallLayer[],
+  rafters: readonly OverhangRafter[],
+  names: Map<WallLayer, string>,
+): readonly WallLayer[] {
+  return layers.map((l, i) => {
+    const r = rafters.find((x) => x.layer === i);
+    if (!r) return l;
+    const swapped = { ...l, materialId: r.materialId };
+    const wood = model.materials[r.materialId]?.name ?? r.materialId;
+    names.set(
+      swapped,
+      r.kind === 'eave' ? `Krokve – ${wood}` : `Krajní krokev ${r.width} – ${wood} / dutina`,
+    );
+    return swapped;
+  });
 }
 
 const mm = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -99,7 +123,7 @@ export function tagLayout(model: Model, s: Section, tag: CompositionTag): TagLay
   const cross = tagCross(model, s, tag.elementId, tag.anchor);
   if (!cross) return null;
   const { anchor, axis } = cross;
-  const c = tagLayers(model, tag.elementId, anchor.y, tag.reverse, cross.start ?? 0);
+  const c = tagLayers(model, tag.elementId, anchor.y, tag.reverse, cross.start ?? 0, cross.rafters);
   const leader = normalizeLeader(axis, tag.leader) ?? [onPerpendicular(axis, { x: 1000, y: 1000 })];
   if (!c) return null;
   const pts = leader.map((p) => ({ x: anchor.x + p.x, y: anchor.y + p.y }));

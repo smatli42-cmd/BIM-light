@@ -28,6 +28,8 @@ export interface RoofSolid {
   /** Spodní a horní plocha vrstvy (stejný počet vrcholů, proti směru hodin v půdorysu). */
   readonly bottom: readonly Vec3[];
   readonly top: readonly Vec3[];
+  /** Díl vrstvy „jen krokve“ v přesahu (roof-overhang/rafters.ts): okap = pás dřeva, štít = krajní krokev. */
+  readonly rafter?: 'eave' | 'gable';
 }
 
 /** Hrana obrysu napojená zlomem na jinou střechu (Join Roof, join.ts). */
