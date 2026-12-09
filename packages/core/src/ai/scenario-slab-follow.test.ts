@@ -90,4 +90,33 @@ describe('AI scénář: deska sleduje stěny (navrh-deska-sleduje-steny)', () =>
     expect(slab(floor).area).toBe(roomArea());
     expect(slab(ceiling).area).toBe(roomArea());
   });
+
+  it('navrh-deska-sleduje-steny / 3.2 bod 4: nová stěna na uvolněné hraně ji znovu naváže (DS1b)', () => {
+    const c = start();
+    const [, , right] = room(c).map(must);
+    const types = c.ai.call<{ id: string; name: string }[]>('slabType.list');
+    const [floor] = c.ai.call<string[]>('slab.create', {
+      storeyId: c.storeyId,
+      typeId: must(types.find((t) => t.name === 'Podlaha anhydrit 150')).id,
+      outline: [
+        { x: 0, y: 0 },
+        { x: 6000, y: 0 },
+        { x: 6000, y: 4000 },
+        { x: 0, y: 4000 },
+      ],
+    });
+    const linked = () => must(c.ai.call<SlabRow[]>('slab.list').find((s) => s.id === floor)).edges.linked;
+    c.ai.call('selection.delete', { wallIds: [right] });
+    expect(linked()).toBe(3);
+    // Stěna nakreslená podél volné hrany ji sama naváže; dotaz ukáže, co táhne.
+    const [wall] = c.ai.call<string[]>('wall.create', {
+      storeyId: c.storeyId,
+      typeId: c.typeId,
+      path: { kind: 'line', start: { x: 6000, y: 0 }, end: { x: 6000, y: 4000 } },
+    });
+    expect(linked()).toBe(4);
+    expect(c.ai.call<{ slabId: string }[]>('wall.slabs', { wallId: wall }).map((r) => r.slabId)).toEqual([
+      floor,
+    ]);
+  });
 });

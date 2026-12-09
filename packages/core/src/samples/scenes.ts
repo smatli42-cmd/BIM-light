@@ -94,7 +94,7 @@ import { STAIR_K4B_SCENES } from './scenes-schodiste-k4b.ts';
 import { STAIR_K5A_SCENES, STAIR_K5B_SCENES } from './scenes-schodiste-k5.ts';
 import { TILE_FEEDBACK_SCENES } from './scenes-obklad-pripominky.ts';
 import { DIVISION_SCENE, ELEVATION_CONTROLS_SCENE } from './scenes-deleni-ploch.ts';
-import { SLAB_FOLLOW_SCENE } from './scenes-deska-sleduje-steny.ts';
+import { SLAB_CONTACT_SCENE, SLAB_FOLLOW_SCENE } from './scenes-deska-sleduje-steny.ts';
 import { MATERIALS_SCENE } from './scenes-materialy.ts';
 import { STAIR_MATERIALS_SECTION_SCENE } from './scenes-schodiste-materialy.ts';
 import { STAIR_PICTURE_SCENE } from './scenes-schodiste-obrazky.ts';
@@ -109,6 +109,7 @@ import {
 } from './scenes-nastaveni-zobrazeni.ts';
 
 export const SCENES: readonly Sample[] = [
+  SLAB_CONTACT_SCENE,
   SLAB_FOLLOW_SCENE,
   STANDARDS_SCENE,
   STAIR_LANDING_BODY_SCENE,

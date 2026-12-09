@@ -44,3 +44,35 @@ export const SLAB_FOLLOW_SCENE: Sample = {
     });
   },
 };
+
+/** DS1b: stěna, která se dotkne volné hrany desky, ji naváže (nová, posunutá, prodloužená stěna). */
+export const SLAB_CONTACT_SCENE: Sample = {
+  key: 'deska-dotyk-od-steny',
+  title: 'Deska sleduje stěny – stěna, která se desky dotkne, ji naváže',
+  kind: 'scena',
+  date: '2026-12-09',
+  description:
+    'Tři stěny místnosti 6 × 4 m (pravá chybí) a podlaha s navázanými hranami jen na stěnách – pravá hrana ' +
+    'je volná. Vpravo stojí osamělá stěna. Zkus: vyber ji a posuň (M) o 1 m doleva na pravou hranu desky – ' +
+    'program ohlásí „stěna se dotkla desky – navázáno 1 hrana“; potom ji posuň zpět a podlaha se zmenší, jde ' +
+    's ní. Nebo nakresli novou stěnu podél pravé hrany. Dotyk jen v rohu nic nenaváže; hrana odpojená ' +
+    '(Zrušit vazbu) zůstane odpojená. Rozdělená stěna drží hranu oběma částmi; když se části rozjedou, ' +
+    'hrana se v místě styku rozdělí.',
+  build(c) {
+    c.run('wall.chain', {
+      storeyId: c.storeyId,
+      typeId: c.type('Zdivo 300'),
+      points: [vec(6000, 0), vec(0, 0), vec(0, 4000), vec(6000, 4000)],
+    });
+    c.run('slab.create', {
+      storeyId: c.storeyId,
+      typeId: c.slabType('Podlaha anhydrit 150'),
+      outline: [vec(0, 0), vec(6000, 0), vec(6000, 4000), vec(0, 4000)],
+    });
+    c.run('wall.create', {
+      storeyId: c.storeyId,
+      typeId: c.type('Zdivo 300'),
+      path: { kind: 'line', start: vec(7000, 0), end: vec(7000, 4000) },
+    });
+  },
+};

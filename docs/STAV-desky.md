@@ -31,6 +31,23 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 - Scéna `?ukazka=deska-sleduje-steny`, nápověda `docs/napoveda/prvky/deska-sleduje-steny.md`.
 - Nález R1204-1 vzat s sebou: zábradlí po hranách desky se přepočítá až po deskách (`commands/follow.ts`).
 
+### DS1b – dotyk od stěny – 2026-12-09
+
+- **Nová, posunutá, prodloužená stěna naváže volnou hranu** (`slab/wall-contact.ts`, `followSlabs`): po příkazu
+  se vezmou stěny, které přibyly nebo se změnily, a jen u nich se hledá dotyk s **volnými** hranami desek
+  (stejná pravidla dotyku jako DS1a; `contactEdges` dostal parametr `only`). Navázaná a odpojená hrana se
+  nemění; tvar desky také ne. Upozornění v `notes`: „stěna se dotkla desky – navázáno N hran“.
+- **Rozdělení hrany** (`slab/edge-split.ts`): hrana nesla víc stěn za sebou; po změně už neleží na jedné
+  přímce → každá stěna dostane svou hranu. Nerovnoběžné části mají nový roh v místě styku, rovnoběžné
+  s odsazením spojí nová **volná hrana (schod)**. Upozornění „části rozdělené stěny se rozjely“.
+- **Kopie se stěnami:** kopie desky i se stěnami (výběr, schránka) jde za kopiemi stěn – mapování id ve
+  schránce ověřeno testem. Samotná deska: odkazy hran na stěny mimo balíček se při kopii na jiné podlaží
+  nebo do jiného projektu zruší (hrana volná, `withoutEdgeLinks`), dřív to příkaz odmítl; v cíli ji naváže
+  dotyk.
+- Nález DS1a-1 vzat s sebou: kontrola celistvosti hlásí hrany, které nesedí s obrysem, a desku s `link`
+  i `edges`.
+- Scéna `?ukazka=deska-dotyk-od-steny`; nápověda doplněna.
+
 ## Rozhodl Code (DS1a, k potvrzení)
 
 1. Vazba hrany ukládá i stranu stěny, na které leží deska (`side`); reference se berou vůči desce (vnitřní =
@@ -62,7 +79,13 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 
 ## Otevřené (další etapy)
 
-- DS1b: dotyk od stěny (nová / posunutá stěna naváže volnou hranu), rozdělení hrany při rozjetí částí
-  rozdělené stěny, kopie se stěnami ve schránce, další upozornění.
 - DS2: rozhraní (Podle místnosti pro každou funkci, Shift+klik celý obvod, volba reference, znak vazby
   u hran, místní nabídka hrany).
+
+## Rozhodl Code (DS1b, k potvrzení)
+
+14. Dotyk od stěny hledá jen u stěn, které příkaz přidal nebo změnil (ne u všech stěn při každé změně), a jen
+    u volných hran; uvolněná hrana se tak nenaváže na nesouvisející stěnu, která tam stojí od začátku.
+15. Rozdělená hrana: každá část dostane hranu se stejnou referencí a odsazením; styk = střed mezi koncem
+    předchozí a začátkem další části. Rovnoběžné čáry s odsazením > 1 mm spojí volná hrana (schod).
+16. Hrana, která se do jiného projektu / podlaží kopíruje bez své stěny, se uvolní (ne odmítnutí příkazu).
