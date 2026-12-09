@@ -94,3 +94,5 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | 70-2 | nízký | D | Žádný e2e test neotevírá soubor uložený starší verzí schématu (`e2e/ukladani.spec.ts`). |
 | 71-4 | nízký | D | Zákaz API prohlížeče v jádře nezahrnuje `Date`, `Math.random`, `performance` (`eslint.config.js`). |
 | R1204-10 | nízký | D | Po přejmenování `apps/sandbox` → `apps/web` mají živé návrhy a rozhodnutí starou cestu: `navrh-napovedy.md` (ř. 23, 51, 52, 55), `navrh-ikon.md` (22, 30), `rozhodnuti-platforma-ui-vystupy.md` (66) – opravit na pokyn uživatele. *(kontrola přejmenování)* |
+| MV1209-1 | nízký | R | Výběr mostu: „volá vás“ po vypršení (2 min) ani po `app_use` most stránce s otevřenou nabídkou neoznámí – tlačítko zůstane zvýrazněné; každé `app_list` posílá `welcome` i připojeným stránkám (`mcp/live-pages.ts`). *(kontrola výběru mostu)* |
+| MV1209-2 | nízký | R | Volají-li dvě okna a stránka čeká ve výběru, `app_use` vybere stránku, která most ještě nepřijala – volání skončí po 60 s timeoutem. Most by měl za připojenou brát jen stránku po prvním `status` (`mcp/router.ts`, `live-pages.ts`). *(kontrola výběru mostu)* |
