@@ -14,7 +14,7 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
 - Repo je veřejné: žádná hesla, klíče ani reálná data klientů; ukázková data jen vymyšlená.
 - Malé commity, česky, jedna věc. **Jedna rozpracovaná věc najednou** (WIP 1): balík ve větvi `nahled` (náhled
   `…/BIM-light/nahled/`), do `main` až na pokyn uživatele; drobnost rovnou do `main` (`pracovni-postup.md`,
-  „Balík a drobnost“). CI běží při každém pushi do obou větví.
+  „Balík a drobnost“). CI běží při každém pushi do obou větví. Chyba nalezená při zapracování: přerušit, opravit, zapracovat vše najednou; mezitím smí běžet další balík z fronty v jiné oblasti (`pracovni-postup.md`, Koordinátor).
 - Každé pravidlo z dokumentů = test; název testu začíná odkazem na zdroj
   (např. „pravidla-interakce / kóty 5: …“). Oprava chyby = nejdřív test, který ji chytí.
 - **Vše ovladatelné přes AI (základy 6, 15):** co jde udělat myší, jde udělat jedním příkazem z registru se

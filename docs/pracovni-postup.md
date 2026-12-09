@@ -53,6 +53,11 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
   zadání po zapracování, i opravy po zkoušce uživatele). Souběžně smí běžet jen čtení – průzkum, návrh
   dokumentu. Připomínky k jiným částem mezitím do `docs/fronta-pripominek.md`. Výjimka: naléhavá oprava
   rozbitého webu (program nejde otevřít, ztráta dat) – koordinátor ji předtím nahlásí a sladí s balíkem.
+- **Nová chyba během zapracování (pokyn uživatele 2026-12-09):** najde-li uživatel chybu v balíku, který se
+  právě slučuje do `main`, session sloučení přeruší (do `main` nic), opraví chybu ve své větvi, dá ji do
+  náhledu a po dalším „zapracuj“ sloučí vše najednou (jeden běh celých testů, kontrola jen nad přírůstkem).
+  Mezitím smí koordinátor spustit další balík z fronty, který se nedotýká stejných souborů (jiná oblast,
+  vlastní worktree). Do `nahled` jde vždy jen jeden balík: druhý pushne do `nahled` až po zapracování prvního.
 - Do zadání každé session: pravidla `CLAUDE.md`, režim (balík / drobnost), větev, jedna kontrola CI.
 - Nové velké kroky jen se souhlasem uživatele vysloveným v chatu.
 - Uživatel má tarif Max; úzkým hrdlem je jeho testování a režie kroku, ne počet sessions.
