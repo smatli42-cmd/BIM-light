@@ -9,14 +9,18 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 - Po každé hotové a otestované úpravě (zelené `npm run check` a `npm run test:e2e`) commit a push na `main`
   bez dalšího ptaní. Lokální náhled uživateli nespouštět.
 
-## Ověřit CI, než řeknu „je na webu“ (2026-11-27)
+## Ověřit CI, než řeknu „je na webu“ (2026-11-27; doba a náhled 2026-12-09)
 
-- Po každém pushi do `main` zkontrolovat, že GitHub Actions prošly (kontrola i nasazení na Pages).
-  2026-11-27 padalo CI pět pushů po sobě a web se nenasazoval; uživatel na to přišel sám.
-- `gh` nemusí být nainstalované. Stav běhů: veřejné API
-  `https://api.github.com/repos/smatli42-cmd/BIM-light/actions/runs?per_page=5` (limit 60 dotazů za hodinu
-  na IP pro všechny sessions dohromady – nehlídat smyčkou), nebo stránka
-  https://github.com/smatli42-cmd/BIM-light/actions ve vestavěném prohlížeči. CI běží asi 2–3 minuty.
+- Po každém pushi do `main` nebo `nahled` zkontrolovat, že prošlo CI i navazující běh **Nasazení webu**
+  (samostatný, spustí se po zeleném CI). 2026-11-27 padalo CI pět pushů po sobě a web se nenasazoval.
+- Nejrychleji bez API: https://smatli42-cmd.github.io/BIM-light/verze.txt (náhled
+  https://smatli42-cmd.github.io/BIM-light/nahled/verze.txt) obsahuje nasazený commit a větev. Souhlasí-li
+  s posledním pushem, prošlo CI i nasazení. Stránka se drží v mezipaměti do 10 min – přidat `?v=<číslo>`.
+- Když nesouhlasí: stránka https://github.com/smatli42-cmd/BIM-light/actions ve vestavěném prohlížeči, nebo
+  veřejné API `https://api.github.com/repos/smatli42-cmd/BIM-light/actions/runs?per_page=5` (limit 60 dotazů
+  za hodinu na IP pro všechny sessions dohromady – nehlídat smyčkou). `gh` nemusí být nainstalované.
+- Doba (změřeno 2026-12-09): `main` asi 5–6 minut (vše včetně testů v prohlížeči), `nahled` asi 5 minut
+  (bez testů v prohlížeči; celé jdou ručně: Actions › CI › Run workflow › `nahled`).
 - Testy v CI běží na Linuxu (jiné písmo než Windows) – rozvržení rozhraní musí snést širší text.
 
 ## Kontrola zadání (2026-11-24)

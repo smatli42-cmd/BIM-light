@@ -1,4 +1,4 @@
-# Návrh: rychlejší práce – jedna věc najednou ve vlastní větvi (k odsouhlasení)
+# Návrh: rychlejší práce – jedna věc najednou ve vlastní větvi (schválil uživatel 2026-12-09)
 
 Podnět uživatele 2026-12-09: „každá i malá úprava trvá neúměrně dlouho, co jsem na začátku dělal hodinu, trvá
 den … vybrat jednu část, oddělit ji, odladit a pak zapracovat do programu; mezitím se nebude pracovat na ničem
@@ -105,4 +105,13 @@ Rozběhnuté věci (tenké čáry, port mostu) se dokončí ještě postaru. Dal
 2. Náhled na podsložce téhož webu (GitHub Pages umí jeden web na repozitář).
 3. Hranice „drobnosti“ pro kontrolu rozdílu ~100 změněných řádků kódu (bez testů a dokumentů).
 4. Souběžně s balíkem smí běžet jen průzkum a návrh (dokumenty), nikdy kód.
-5. Odhad CI 6–8 min je cíl; skutečnou dobu R1 změří a zapíše.
+5. Skutečná doba po R1 (2026-12-09): `main` **21 min → 5,5 min** od pushe po web (CI 5 min, nasazení 0,5 min),
+   `nahled` **asi 5 min** (CI 4,5 min). Nejdelší jsou třetí část testů jádra (3,8 min, části nejsou stejně
+   velké) a první část testů v prohlížeči (4,3 min).
+6. Nasazuje zvláštní workflow `pages.yml` po zeleném CI, vždy z `main`: prostředí `github-pages` jinou větev
+   nepustí a nastavení repozitáře se tak neměnilo. Skládá poslední otestované sestavení obou větví (uložené
+   90 dní; kdyby u `main` vypršelo, spustí se CI na `main` ručně). Po chybě má jeden druhý pokus.
+7. Na 4 části jsou rozdělené i testy jádra (8,4 min byly druhá nejdelší položka).
+8. Sestavení si dělá každá část testů v prohlížeči sama (2 s), místo předávání mezi úlohami.
+9. Na `nahled` testy v prohlížeči neběží vůbec, jen ručním spuštěním CI (pak všechny, ne jen dotčené).
+10. Na webu i v náhledu je `verze.txt` (commit a větev) pro ověření nasazení bez API GitHubu.

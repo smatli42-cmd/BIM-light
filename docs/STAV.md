@@ -8,6 +8,15 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 
 ## Hotovo
 
+### Rychlejší práce R1 – souběžná CI a náhled větve `nahled` (2026-12-09)
+
+- Náhled: https://smatli42-cmd.github.io/BIM-light/nahled/ (větev `nahled`); hlavní web z `main` beze změny adresy.
+- CI před (5 úspěšných běhů, průměr): **20,7 min** v jedné úloze – testy jádra 8,4 min, testy v prohlížeči 10 min,
+  typy 47 s, formát 22 s, lint 20 s, prohlížeč 30 s, `npm ci` 6 s, sestavení 2 s; nasazení 10 s.
+- CI po: `main` **5 min** (#449; testy jádra po částech 1,8–3,9 min, prohlížeč 3,2–4,3 min, statické 1,5 min),
+  na webu za 5,5 min; `nahled` **4,5 min** (#450, bez testů v prohlížeči), v náhledu za asi 5 min.
+- Rozhodl Code: `docs/navrh-rychlejsi-prace.md`, část 5, body 5–10. Pravidla práce (R2) se zatím neměnila.
+
 ### Čáry schodiště a zábradlí v půdorysu tenké, migrace v84 (2026-12-09) – v `docs/STAV-zobrazeni.md` (Rozhodl Code T1–T4), scéna `?ukazka=schodiste-tenke-cary`
 ### Most naživo: port na požádání, 20 portů – okna bez programu port nedrží, `app_list › bridgeError` při obsazení (2026-12-09) – v `docs/STAV-ai.md` (Rozhodl Code 56–59), zkouška `?ukazka=most-nazivo`; okna Claude Code jednou spustit znovu
 ### Most k AI: celý registr – `command_find` / `command_run`, AI zvětší budovu příkazy místo přepisu souboru (2026-12-09) – v `docs/STAV-ai.md` (Rozhodl Code 49–55), zkouška `?ukazka=most-nazivo`
