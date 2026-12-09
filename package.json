@@ -25,7 +25,8 @@
     "eval:ai": "node packages/mcp/bin/eval.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:size && npm run test",
     "prepare": "husky",
-    "scenes": "node tools/scenes-index.mjs"
+    "scenes": "node tools/scenes-index.mjs",
+    "lead-time": "node tools/lead-time.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
