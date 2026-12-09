@@ -4,6 +4,7 @@
 // (RC 2); okno AI a most nepracují současně (RC 3); Přerušit a odpojení vrátí dávku (RC 6).
 import {
   AiSession,
+  callReadsOnly,
   LIVE_PAGE_TOOLS,
   STAIR_TOOLSET,
   STANDARDS_CORE_TOOLS,
@@ -81,7 +82,8 @@ export function runLiveTool(s: Session, tool: string, args: Record<string, unkno
   if (tool === 'app.state') return { ok: true, data: liveAppState(s, liveBatch(s)) };
   if (UI_TOOLS[tool]) return fail('async-tool', `Nástroj ${tool} jde jen přes runLiveCall`);
   const ai = aiOf(s);
-  const reads = !!s.registry.getQuery(tool);
+  // command.run s dotazem a command.find jen čtou (jméno z registru kontroluje sezení AI, jiné odmítne).
+  const reads = callReadsOnly(s.registry, tool, args);
   const stopped = reads ? undefined : aborted.get(s);
   if (stopped !== undefined) {
     aborted.delete(s);

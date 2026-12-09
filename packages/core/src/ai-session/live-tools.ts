@@ -1,7 +1,9 @@
 // Nástroje mostu naživo (navrh-most-nazivo část 3, etapy M1 a M2 – snímek, pohled, výběr v live-view-tools.ts): popisy ve stejném tvaru jako nástroje registru
 // (ToolDescription), aby šly do seznamu pro AI stejnou cestou (základ 15). Model nemění – vybírají stránku
-// a čtou stav programu. Stránka přijme jen nástroje z LIVE_PAGE_TOOLS (žádný kód, žádné soubory).
+// a čtou stav programu. Stránka přijme jen nástroje z LIVE_PAGE_TOOLS (žádný kód, žádné soubory); command.run
+// v nich spustí jen jméno z registru (sezení AI jiné odmítne).
 import type { ToolDescription } from '../commands/registry.ts';
+import { COMMAND_TOOLS } from './command-tools.ts';
 import { LIVE_VIEW_TOOLS, type LiveAppError } from './live-view-tools.ts';
 import { SESSION_TOOLS, STAIR_TOOLSET, STANDARDS_CORE_TOOLS } from './toolset.ts';
 
@@ -52,12 +54,13 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
 
 /**
  * Nástroje, které stránka přijme od mostu: sada schodiště, převzetí nastavení (zdroj posílá most), dávka
- * a krok zpět, stav programu.
+ * a krok zpět, obecný přístup k registru (command.find / command.run – jen jména registru), stav programu.
  */
 export const LIVE_PAGE_TOOLS: ReadonlySet<string> = new Set([
   ...STAIR_TOOLSET,
   ...STANDARDS_CORE_TOOLS,
   ...SESSION_TOOLS.map((t) => t.name),
+  ...COMMAND_TOOLS.map((t) => t.name),
   'app.state',
   ...LIVE_VIEW_TOOLS.map((t) => t.name),
 ]);
