@@ -74,9 +74,25 @@ describe('AI scénář: nastavení zobrazení – položky kresby a významy ča
     expect(row.why.pen.level).toBe(2);
     expect(row.why.pen.source).toContain('význam čáry Nad rovinou řezu');
     // Změna významu platí pro všechny položky s tímto významem (stěny, desky, střechy, trámy…).
-    const above = c.table({ styleId: c.styleId }).items.filter((i) => i.key.endsWith('.above'));
+    // Schodiště a zábradlí mají vlastní význam (pokyn uživatele 2026-12-09).
+    const above = c
+      .table({ styleId: c.styleId })
+      .items.filter((i) => i.key.endsWith('.above') && !/^(stair|railing)\./.test(i.key));
     expect(above.length).toBeGreaterThan(5);
     expect(above.every((i) => i.pen === 2 && !i.modified)).toBe(true);
+  });
+
+  it('pokyn uživatele 2026-12-09: „schodiště a zábradlí ve stylu tlustší“ = jeden příkaz, zpět null', () => {
+    const c = scene();
+    const stairRows = () =>
+      c.table({ styleId: c.styleId }).items.filter((i) => /^(stair|railing)\./.test(i.key));
+    expect(stairRows().map((i) => i.pen)).toEqual(stairRows().map(() => 1));
+    const thick = { stairs: { pen: 3 }, stairsAbove: { pen: 3 }, stairsHidden: { pen: 3 } };
+    c.ai.call('display.setLineMeanings', { styleId: c.styleId, meanings: thick });
+    expect(stairRows().every((i) => i.pen === 3)).toBe(true);
+    const back = { stairs: null, stairsAbove: null, stairsHidden: null };
+    c.ai.call('display.setLineMeanings', { styleId: c.styleId, meanings: back });
+    expect(stairRows().every((i) => i.pen === 1)).toBe(true);
   });
 
   it('návrh nastavení zobrazení 2.3: položka ve stylu, místně v pohledu a u jednoho prvku; null vrací zpět', () => {

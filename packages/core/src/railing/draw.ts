@@ -1,9 +1,10 @@
 // Kresba zábradlí v půdorysu (katalog-schodiste 34, ČSN 01 3420): madlo jednou čarou v ose (hrubá, střední),
 // dvěma tenkými čarami po líci madla v jemné podrobnosti a sloupky obrysem. Část, jejíž spodek je nad rovinou
 // řezu (zábradlí na rameni nad zlomem), čarou nad řezem jako schodiště (položka railing.above); v podlaží nad celé plně.
+// Všechny čáry tenké (významy čar „Schodiště a zábradlí…“, pokyn uživatele 2026-12-09).
 // Pero, barva a typ čáry z funkce grafiky (základ 11).
 import type { Vec3 } from '../covering/frame.ts';
-import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import type { Primitive } from '../drawing/primitives.ts';
 import { add, dist, leftNormal, mul, type Vec2 } from '../geometry/index.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { Detail } from '../style/types.ts';
@@ -79,14 +80,14 @@ export function drawRailingPlan(
 ): Primitive[] {
   const eff = gx.effect;
   if (!eff.visible) return [];
-  const solid: Stroke = { pen: eff.projectionPen, color: eff.lineColor, lineType: eff.lineType };
-  const above = gx.item('railing.above');
+  const solid = gx.item('railing.lines')?.stroke;
+  const above = gx.item('railing.above')?.stroke;
   const src = (role: string) => ({ elementId: r.id, role });
   const out: Primitive[] = [];
   const fine = ctx.detail === 'fine';
   const w = g.type.topRail.width;
   for (const run of railRuns(g, ctx.cutZ)) {
-    const stroke = run.part === 'below' ? solid : above?.stroke;
+    const stroke = run.part === 'below' ? solid : above;
     if (!stroke) continue;
     const lines = fine
       ? [offsetPolyline(run.points, w / 2), offsetPolyline(run.points, -w / 2)]
@@ -94,7 +95,7 @@ export function drawRailingPlan(
     for (const points of lines)
       out.push({ kind: 'line', points, closed: false, stroke, source: src('madlo') });
   }
-  if (fine && g.type.posts.width > 0)
+  if (fine && solid && g.type.posts.width > 0)
     for (const b of g.parts.bars) {
       if (b.kind !== 'post' || (ctx.cutZ !== null && b.a.z > ctx.cutZ)) continue;
       const points = postOutline(b.a, b.t, b.w, b.d, b.round);

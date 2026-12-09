@@ -77,6 +77,10 @@ describe('návrh nastavení zobrazení 2.1: významy čar', () => {
       axis: { pen: 'layer', lineType: 'dash-dot' },
       sectionPlane: { pen: 'projection', lineType: 'dash-dot' },
       boundary: { pen: 'layer', lineType: 'dashed' },
+      // Tenké čáry schodiště a zábradlí v půdorysu (pokyn uživatele 2026-12-09).
+      stairs: { pen: 1, lineType: 'element' },
+      stairsAbove: { pen: 1, lineType: 'dash-double-dot' },
+      stairsHidden: { pen: 1, lineType: 'dashed' },
     });
   });
 

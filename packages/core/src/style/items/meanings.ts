@@ -37,8 +37,8 @@ export const LINE_MEANING_DEFS: readonly LineMeaningDef[] = [
     key: 'above',
     label: 'Nad rovinou řezu',
     description:
-      'Stěna, deska, střecha, trám, otvor, schodiště a zábradlí nad rovinou řezu: čerchovaná se dvěma ' +
-      'tečkami (ISO 128-2 typ 05, rozhodnutí U1).',
+      'Stěna, deska, střecha, trám a otvor nad rovinou řezu: čerchovaná se dvěma tečkami ' +
+      '(ISO 128-2 typ 05, rozhodnutí U1).',
     factory: { pen: 5, lineType: 'dash-double-dot' },
   },
   {
@@ -65,6 +65,24 @@ export const LINE_MEANING_DEFS: readonly LineMeaningDef[] = [
     label: 'Hranice',
     description: 'Čára světlé výšky 1,30 m v podkroví, hranice pozemku.',
     factory: { pen: 'layer', lineType: 'dashed' },
+  },
+  {
+    key: 'stairs',
+    label: 'Schodiště a zábradlí',
+    description: 'Půdorys: čáry schodiště a zábradlí pod rovinou řezu a v podlaží nad – tenké.',
+    factory: { pen: 1, lineType: 'element' },
+  },
+  {
+    key: 'stairsAbove',
+    label: 'Schodiště a zábradlí nad rovinou řezu',
+    description: 'Půdorys: část schodiště a zábradlí nad rovinou řezu – tenká čerchovaná se dvěma tečkami.',
+    factory: { pen: 1, lineType: 'dash-double-dot' },
+  },
+  {
+    key: 'stairsHidden',
+    label: 'Schodiště a zábradlí zakryté',
+    description: 'Půdorys: zakrytá konstrukce schodiště, sloupky a patky pod ním – tenká čárkovaná.',
+    factory: { pen: 1, lineType: 'dashed' },
   },
 ];
 

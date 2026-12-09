@@ -22,6 +22,9 @@ export const LINE_MEANING_KEYS = [
   'axis',
   'sectionPlane',
   'boundary',
+  'stairs',
+  'stairsAbove',
+  'stairsHidden',
 ] as const;
 export type LineMeaningKey = (typeof LINE_MEANING_KEYS)[number];
 

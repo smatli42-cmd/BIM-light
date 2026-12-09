@@ -6,6 +6,7 @@
 // schodiště (stair/plan-mark.ts). Podrobnost: hrubá = čáry a značky
 // výstupní čáry; střední a jemná + popis a čísla. Pero, barva a typ čáry z funkce grafiky (základ 11).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { Detail, PaperSizes } from '../style/types.ts';
 import type { StairGeometry } from './geometry.ts';
@@ -61,14 +62,18 @@ export function drawStairPlan(
   const ctx: StairPlanContext = { ...context, symbol: context.symbol ?? DEFAULT_STAIR_SYMBOL };
   const plan = g.type.plan;
   const k = ctx.scale;
-  const solid: Stroke = { pen: eff.projectionPen, color: eff.lineColor, lineType: eff.lineType };
-  const [above, hidden] = [gx.item('stair.above'), gx.item('stair.hidden')];
+  // Čáry z položek kresby (významy „Schodiště a zábradlí…“); skrytá položka = čáry se nekreslí.
+  const [solid, above, hidden] = [
+    gx.item('stair.lines')?.stroke,
+    gx.item('stair.above')?.stroke,
+    gx.item('stair.hidden')?.stroke,
+  ];
   const { br, upper, cutZ } = planBreak(s, g, ctx);
   // Podlaží nad „jen od zlomu výš“: část nad zlomem plně (je pod podlahou), část pod zlomem se nekreslí.
-  const stroke = (p: Part) => (p === 'below' || upper || !above ? solid : above.stroke);
-  // Část nad rovinou řezu se kreslí, jen když je položka „nad rovinou řezu“ zapnutá.
+  const stroke = (p: Part): Stroke | undefined => (p === 'below' || upper ? solid : above);
+  // Část se kreslí, jen když je zapnutá její položka (pod rovinou řezu / nad ní).
   const shown = (part: Part) =>
-    (part === 'below' || upper || !!above) &&
+    !!stroke(part) &&
     (!br ||
       (upper
         ? part === 'above'
@@ -78,27 +83,27 @@ export function drawStairPlan(
   const lines = planLines(g, br, ctx.symbol.walkOverLanding).filter(
     (l) => shown(l.part) && (plan.walkline || l.role !== 'výstupní čára'),
   );
-  for (const l of lines)
-    out.push({ kind: 'line', points: l.points, closed: false, stroke: stroke(l.part), source: src(l.role) });
+  const push = (points: readonly Vec2[], st: Stroke | undefined, role: string) => {
+    if (st) out.push({ kind: 'line', points: [...points], closed: false, stroke: st, source: src(role) });
+  };
+  for (const l of lines) push(l.points, stroke(l.part), l.role);
   for (const l of structureLines(g, br ? cutZ : null)) {
     if (!shown(l.part)) continue;
     if (l.levels ? !l.levels.includes(ctx.detail) : l.hidden && ctx.detail === 'coarse') continue;
-    const st = l.part === 'above' && !upper ? stroke(l.part) : l.hidden ? hidden?.stroke : solid;
-    if (!st) continue;
-    out.push({ kind: 'line', points: l.points, closed: false, stroke: st, source: src(l.role) });
+    push(l.points, l.part === 'above' && !upper ? above : l.hidden ? hidden : solid, l.role);
   }
-  if (br) {
+  if (br && solid) {
     // Typ schodiště může zlom určit sám (Ardit „Čára řezu“); „podle stylu“ = značka ve stylu pohledu.
     const kind = plan.cutLine === 'default' ? ctx.symbol.breakLine : plan.cutLine;
-    for (const pts of breakMarks(br, kind, k))
-      out.push({ kind: 'line', points: pts, closed: false, stroke: solid, source: src('čára řezu') });
+    for (const pts of breakMarks(br, kind, k)) push(pts, solid, 'čára řezu');
   }
   if (plan.walkline) {
     const walk = lines.filter((l) => l.role === 'výstupní čára');
     const starts = g.layout.runs.map((r) => runWalk(r)[0] ?? r.start);
     // Půlkroužek jen v podlaží výstupu (schodiště vede do zobrazovaného podlaží, ČSN 01 3420).
     const covered = ctx.cutZ === null ? coveredStarts(g.layout, starts) : [];
-    out.push(...walkMarks(walk, starts, ctx.symbol, stroke, k, src, covered));
+    // `walk` jsou jen zobrazené části, jejich čára tedy existuje.
+    out.push(...walkMarks(walk, starts, ctx.symbol, (p) => stroke(p) as Stroke, k, src, covered));
   }
   if (ctx.detail !== 'coarse') out.push(...planLabels(g, ctx, eff, src));
   return out;

@@ -6,6 +6,7 @@ import { displayV9toV10 } from './migrate-v9.ts';
 import { displayV10toV11 } from './migrate-v10.ts';
 import { displayV11toV12 } from './migrate-v11.ts';
 import { displayV12toV13 } from './items/migrate-v12.ts';
+import { displayV13toV14 } from './migrate-v83.ts';
 import { validate, type JsonSchema } from '../commands/schema.ts';
 import { CATEGORIES } from '../model/categories.ts';
 import { migrate, type Migrations } from '../persistence/migrate.ts';
@@ -36,7 +37,8 @@ export const DISPLAY_PACKAGE_FORMAT = 'bim-light-display';
  * 2 → 3: měřítko šraf ve stylu a příznak základní / odvozená u šraf; 5 → 6: barva povrchu ve 3D;
  * 6 → 7: sytá žlutá povrchu bouraných; 7 → 8: průhlednost povrchu ve 3D; 8 → 9: velikosti razítka místnosti;
  * 9 → 10: číslo kóty 1 mm nad kótovací čarou; 10 → 11: nastavení kót ve stylech;
- * 11 → 12: písmo výkresu stylu; 12 → 13: významy čar a položky kresby místo podprvků (`parts`).
+ * 11 → 12: písmo výkresu stylu; 12 → 13: významy čar a položky kresby místo podprvků (`parts`);
+ * 13 → 14: významy čar schodiště a zábradlí (tenké).
  */
 export const DISPLAY_MIGRATIONS: Migrations = {
   1: displayV1toV2,
@@ -51,6 +53,7 @@ export const DISPLAY_MIGRATIONS: Migrations = {
   10: displayV10toV11,
   11: displayV11toV12,
   12: displayV12toV13,
+  13: displayV13toV14,
 };
 
 export function exportDisplayPackage(display: DisplaySettings): string {

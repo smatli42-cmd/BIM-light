@@ -78,6 +78,7 @@ import { projectV57toV58 } from '../schedule/cut-list.ts';
 import { projectV59toV60 } from '../room/migrate-v59.ts';
 import { projectV58toV59, projectV60toV61, projectV61toV62 } from '../dormer/project.ts';
 import type { MigrationStep, Migrations } from './migrate.ts';
+import { projectV83toV84 } from '../style/migrate-v83.ts';
 
 /**
  * Migrace projektu: klíč = verze, ze které se převádí. 1 → 2: šrafy jako knihovna (základ 34);
@@ -202,6 +203,7 @@ const STEPS: Migrations = {
   80: projectV80toV81,
   81: projectV81toV82,
   82: projectV82toV83,
+  83: projectV83toV84,
 };
 
 /**

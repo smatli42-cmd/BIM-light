@@ -30,13 +30,15 @@ function v78(): Obj {
 describe('základ 9: migrace 78 → 79 (významy čar, položky kresby místo podprvků)', () => {
   it('základ 9: verze schématu odpovídají migraci', () => {
     expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(79);
-    expect(DISPLAY_SCHEMA_VERSION).toBe(13);
+    expect(DISPLAY_SCHEMA_VERSION).toBeGreaterThanOrEqual(13);
   });
 
   it('základ 9: starý projekt dostane tovární významy čar a parts se stanou items.visible', () => {
     const next = projectV78toV79(v78());
     const display = next['display'] as Obj;
-    expect(display['lineMeanings']).toEqual(defaultLineMeanings());
+    // Významy schodiště přibyly až ve verzi 14 (migrate-v83.ts).
+    const { stairs: _s, stairsAbove: _a, stairsHidden: _h, ...v13 } = defaultLineMeanings();
+    expect(display['lineMeanings']).toEqual(v13);
     expect(display['schemaVersion']).toBe(13);
     const style = Object.values(display['styles'] as Record<string, Obj>)[0] as Obj;
     expect(style['parts']).toBeUndefined();
