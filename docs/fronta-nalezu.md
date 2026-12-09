@@ -258,6 +258,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 34-3 | nízký | C | Mezipaměť viditelných stěn pohledu je podle `Model` a klíč nemá podlaží ani přepisy prvků (`view/visible-walls.ts`). |
 | 34-4 | nízký | C | Při skrytých prvcích se pro každé primitivum znovu staví množina skrytých (`view/draw-view.ts`). |
 | SP2-1 | nízký | D | Zámek pohledu hlídá `editableViewOf` jen v dnešních příkazech místních úprav; nový příkaz s `viewId`, který zapíše `local` nebo fázi, ho může obejít – chybí hlídač (`commands/lookup.ts`, `commands/view/*.ts`). |
+| SP4-1 | nízký | V | Dialog Převzít nastavení počítá přesný náhled synchronně při každém zaškrtnutí (dva běhy `applyStandards`, kontrola celistvosti a počty použití přes všechny prvky); u velkého projektu se může zadrhávat – zpozdit, nebo kontrolu celistvosti nechat až na potvrzení (`ui/standards/StandardsDialog.tsx`, `standards/preview.ts`). |
+| SP4-2 | nízký | T | Schránka mezi projekty po sjednocení slučování hlídá jedinečnost názvu pohledu jen v rámci podlaží (dřív v celé části); chybí na to test ve `clipboard/definitions.test.ts` (`clipboard/def-rules.ts`). |
 | 35-3 | nízký | C | `resolveGraphics` při každém volání vytváří objekty efektu a „proč“ – volá se pro každý prvek (`style/graphics.ts`). |
 | 36-1 | nízký | D | Role primitiva je volný český text a kód se podle něj rozhoduje (`drawing/primitives.ts`, viz 54-3). |
 | 37-1 | nízký | A | Odsazení oblouku o víc než poloměr dá záporný poloměr a oblouk se překlopí bez hlášky (`geometry/path.ts`). |

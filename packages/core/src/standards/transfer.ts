@@ -142,16 +142,19 @@ export function transferStandards(
   const globals = GLOBAL_ITEMS.filter((g) => pkg.globals.includes(g.key));
   const steps: GlobalStep[] = [];
   let m = target;
-  // Priority spojování dřív než materiály: materiál hledá svou úroveň v cíli podle názvu.
+  // Priority spojování dřív než materiály; úrovně se slučují podle názvu, takže materiály dostanou mapu
+  // id úrovní zdroj → cíl (stejné id může v projektu patřit přejmenované, tedy jiné úrovni).
+  const seed = new Map<Id, Id>(pkg.storeys);
   for (const g of globals.filter((x) => x.key === JOIN_PRIORITIES)) {
-    const merged = mergedJoinPriorities(m.joinPriorities, source.joinPriorities, newId).value;
-    steps.push(applyGlobal(m, g, merged, baseOf(g.key)));
+    const merged = mergedJoinPriorities(m.joinPriorities, source.joinPriorities, newId);
+    steps.push(applyGlobal(m, g, merged.value, baseOf(g.key)));
     m = (steps.at(-1) as GlobalStep).model;
+    for (const [from, to] of merged.map) seed.set(from, to);
   }
   const r = importDefinitions(m, pkg.model, newId, {
     slots: STANDARDS_SLOTS,
     mode: modeOf,
-    seed: pkg.storeys,
+    seed,
     keepIds: true,
     strictNames: true,
     linked: o.linked,
