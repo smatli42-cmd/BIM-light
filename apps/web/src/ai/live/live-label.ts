@@ -20,10 +20,13 @@ export function startedLabel(iso: string, now = new Date()): string {
   return d.toDateString() === now.toDateString() ? time : `${d.getDate()}. ${d.getMonth() + 1}. ${time}`;
 }
 
-/** Port nejnověji spuštěného mostu (jen když čas znají aspoň dva), jinak null. */
+/**
+ * Port nejnověji spuštěného mostu, jinak null. Jen když čas znají všechny (aspoň dva) mosty – starší most bez
+ * času mohl běžet později a „nejnovější“ by ukázal špatné okno (kontrola rozdílu).
+ */
 export function newestPort(found: readonly BridgeChoice[]): number | null {
   const dated = found.filter((f) => f.startedAt && !Number.isNaN(Date.parse(f.startedAt)));
-  if (dated.length < 2) return null;
+  if (dated.length < 2 || dated.length < found.length) return null;
   const t = (f: BridgeChoice) => Date.parse(f.startedAt ?? '');
   return dated.reduce((a, b) => (t(b) > t(a) ? b : a)).port;
 }

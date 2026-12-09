@@ -35,7 +35,8 @@ AI pracuje přímo v projektu, který máš otevřený, jako MCP pro 3ds Max neb
    **„AI připojena (Claude Code · složka) · Odpojit“**. Běží-li víc oken Claude Code, pruh nabídne, ke kterému se
    připojit: tlačítko ukáže složku okna, čas spuštění a port, např. „Claude Code · BIM-light · od 10:42 ·
    nejnovější · port 17323“. Okno, ve kterém právě zkoušíš, je obvykle to **nejnovější**. Jistotu dá otázka
-   v okně Claude Code „který jsi most?“ – odpoví podle `app_list` (port, složka, čas).
+   v okně Claude Code „který jsi most?“ – odpoví podle `app_list` (port, složka, čas). Stránka od mostu dostane jen
+   název složky (poslední část cesty), ne celou cestu; „nejnovější“ se ukáže, jen když čas znají všechny mosty.
    Chrome se u webové verze při prvním připojení zeptá na přístup k místní síti – povol.
 3. V Claude Code napiš úkol **bez cesty k souboru**: „v otevřeném projektu udělej přímé schodiště podél levé
    stěny se zábradlím“. AI si najde připojený program (`app_list`, `app_use`) a pracuje v něm.

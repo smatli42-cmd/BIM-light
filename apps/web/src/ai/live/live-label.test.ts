@@ -16,14 +16,16 @@ describe(`${P} / část 2: výběr mostu`, () => {
     expect(bridgeLabel({ port: 17321, client: 'claude-code' }, false, now)).toBe('Claude Code · port 17321');
   });
 
-  it(`${P} / část 2: čas jiného dne s datem; nejnovější jen když čas znají aspoň dva mosty`, () => {
+  it(`${P} / část 2: čas jiného dne s datem; nejnovější jen když čas znají všechny (aspoň dva) mosty`, () => {
     expect(startedLabel(at(9, 5), now)).toBe('9:05');
     expect(startedLabel(at(18, 30, 8), now)).toBe('8. 12. 18:30');
     expect(startedLabel('nesmysl', now)).toBe('');
     const a = { port: 17321, client: 'claude-code', startedAt: at(8, 0) };
     const b = { port: 17322, client: 'claude-code', startedAt: at(10, 30) };
     const old = { port: 17323, client: 'claude-code' };
-    expect(newestPort([a, b, old])).toBe(17322);
-    expect(newestPort([a, old])).toBeNull();
+    expect(newestPort([a, b])).toBe(17322);
+    // Starší most bez času mohl běžet později – „nejnovější“ se pak neukáže vůbec.
+    expect(newestPort([a, b, old])).toBeNull();
+    expect(newestPort([a])).toBeNull();
   });
 });

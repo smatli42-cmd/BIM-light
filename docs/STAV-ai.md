@@ -203,7 +203,7 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 ## Rozhodl Code – výběr mostu (k potvrzení)
 
 39. Okno se pozná podle složky a času spuštění mostu, ne podle názvu session – ten most od Claude Code nedostane.
-    „Nejnovější“ se ukáže, jen když čas znají aspoň dva mosty; čas místně, jiný den i s datem.
+    „Nejnovější“ se ukáže, jen když čas znají všechny (aspoň dva) mosty – starší most bez času mohl běžet později; čas místně, jiný den i s datem.
 40. Scéna ani krok AI scénáře se nepřidaly: výběr mostu potřebuje běžící Claude Code, ukázka by ho nenahradila;
     `app_list › bridge` hlídá test mostu.
 
