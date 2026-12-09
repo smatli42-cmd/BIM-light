@@ -18,3 +18,9 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
   (krokve bez izolace → v řezu krokev v pohledu nebo vzduchová mezera), auto u nosné vrstvy = pokračuje;
   podbití přiléhá ke spodku krokví. Ověřit i štít a vikýř.
 - Souvisí: `docs/navrh-presah-strechy.md`, `docs/STAV-strechy.md` (P1 + P2), `roof-overhang/`.
+
+## PR1209-2 – P4 krokve v přesahu: střecha je pořád špatně (2026-12-09)
+
+- Uživatel po vyzkoušení P4 v náhledu doslova: „střecha je pořád špatně, ale teď to nebudeme řešit“.
+- P4 **nezapracován**; kód je ve větvi `p4-krokve-presah` (commit `f8171702`, návrh `docs/navrh-presah-krokve.md`).
+  Před pokračováním si od uživatele vyžádat, co přesně je špatně (snímek řezu), a porovnat s praxí.
