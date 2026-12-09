@@ -56,7 +56,8 @@ function arcRun(segs: readonly Seg[], i: number, arc: Hit): number {
 /**
  * Hrany obrysu `outline` desky `s` s vazbami podle dotyku. `detached` = úsečky, které uživatel odpojil
  * (z dřívějšího obrysu, případně posunuté s deskou); hrana na nich zůstane odpojená. `only` = vazbu zakládá
- * jen dotyk těchto stěn (dotyk od nové / změněné stěny); hrana nese i stěny za nimi na téže čáře.
+ * jen dotyk těchto stěn (dotyk od nové / změněné stěny); hrana nese i stěny za nimi na téže čáře. `walls` =
+ * stěny, které se berou v úvahu (výchozí ty, které se desky svisle dotýkají).
  */
 export function contactEdges(
   model: Model,
@@ -64,8 +65,8 @@ export function contactEdges(
   outline: readonly Vec2[],
   detached: readonly [Vec2, Vec2][] = [],
   only?: ReadonlySet<Id>,
+  walls = verticalWalls(model, s),
 ): SlabEdge[] {
-  const walls = verticalWalls(model, s);
   const n = outline.length;
   const segs: Seg[] = outline.map((p, i) => {
     const q = outline[(i + 1) % n] as Vec2;

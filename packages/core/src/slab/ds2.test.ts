@@ -67,6 +67,14 @@ describe('navrh-deska-sleduje-steny / 3.3 bod 2: celý obvod jednou stěnou', ()
     expect(box(f, inset)).toEqual([20, 20, 3980, 2980]);
   });
 
+  it('kontrola DS2: deska hluboko pod stěnami (−500) – Shift+klik drží zvolenou čáru a hrany naváže', () => {
+    const f = fixture();
+    const [bottom] = room(f);
+    const id = create(f, { walls: { loopOf: bottom, reference: 'axis' }, topOffset: -500 });
+    expect(box(f, id)).toEqual([-150, -150, 4150, 3150]);
+    expect(linked(f, id)).toBe(4);
+  });
+
   it('navrh-deska-sleduje-steny / 3.1: vybrané stěny s referencí vnější líc a odsazením', () => {
     const f = fixture();
     const walls = room(f);
@@ -85,6 +93,8 @@ describe('navrh-deska-sleduje-steny / 3.3 bod 3: hrana z místní nabídky', () 
     f.run('slab.setEdgeLink', { slabId: id, edge: 1, wallId: right, offset: 40 });
     expect(edges(f, id)[1]?.link).toMatchObject({ reference: 'axis', offset: 40 });
     expect(box(f, id)[2]).toBe(4110);
+    f.run('slab.setEdgeLink', { slabId: id, edge: 1, wallId: right, reference: 'face' });
+    expect(edges(f, id)[1]?.link).toMatchObject({ reference: 'face', offset: 0 });
   });
 
   it('navrh-deska-sleduje-steny / 3.3 bod 3: změna reference hrany přes dvě stěny si obě nechá', () => {

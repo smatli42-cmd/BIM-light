@@ -92,9 +92,10 @@ export const slabSetEdgeLink = defineCommand<SetEdgeLinkParams>({
     'Naváže hranu desky (edge = index hrany podle dotazu slab.edges) na stěnu wallId, nebo ji odpojí ' +
     '(wallId null – odpojená hrana je zamčená, dotyk ji znovu nenaváže). reference = čára stěny vůči desce ' +
     '(face vnitřní líc, core hranice jádra, axis osa, outerCore, outerFace vnější líc), offset = odsazení ' +
-    'v mm směrem do desky; bez nich se vezmou z dotyku, jinak vnitřní líc bez odsazení (u hrany, která tu ' +
-    'stěnu už sleduje, zůstanou dosavadní – takto se mění reference nebo odsazení). Hrana se přesune na ' +
-    'čáru stěny a sousední hrany se protnou. Deska vázaná na místnost dostane vazby hran podle dotyku.',
+    'v mm směrem do desky; bez nich se vezmou z dotyku, jinak vnitřní líc bez odsazení. U hrany, která tu ' +
+    'stěnu už sleduje, takto měníte referenci nebo odsazení: co nezadáte, zůstane – jen změna reference bez ' +
+    'offset odsazení vynuluje (hrana sedne přesně na zvolenou čáru). Hrana se přesune na čáru stěny a ' +
+    'sousední hrany se protnou. Deska vázaná na místnost dostane vazby hran podle dotyku.',
   group: 'Deska',
   params: S.object(
     {

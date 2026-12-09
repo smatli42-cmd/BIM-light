@@ -1,6 +1,6 @@
 # BIM-light – stav práce
 
-Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-09 – most k AI: port naživo na požádání (jen okno, které program potřebuje; 20 portů, srozumitelná hláška při obsazení, `docs/STAV-ai.md`); čáry schodiště a zábradlí v půdorysu tenké (`docs/STAV-zobrazeni.md`); most k AI: celý registr přes `command_find` / `command_run` (stěny, desky, podlaží…; `docs/STAV-ai.md`); most k AI: soubor vs. připojený program (varování, načtení programu po uložení souboru, `docs/STAV-ai.md`); deska sleduje stěny DS1b: nová / posunutá stěna naváže volnou hranu desky, rozdělení hrany, kopie se stěnami, `slab.setEdgeLink`, `slab.edges`, `wall.slabs` (`docs/STAV-desky.md`); výběr mostu „okno, které volá“: app_list zvýrazní tlačítko svého okna, jediný volající se připojí sám (`docs/STAV-ai.md`); výběr mostu při víc oknech Claude Code (`docs/STAV-ai.md`); návrh Deska sleduje stěny schválen s pravidlem dotyku (`docs/navrh-deska-sleduje-steny.md`); šablony SP4: Soubor › Převzít nastavení…, Uložit do šablony…, „šablona má změny“, most k AI (`docs/STAV-zobrazeni.md`); obrázky voleb schodiště v Editoru typů (`docs/STAV-schodiste.md`); 2026-12-08 – šablony SP3: Soubor › Nový ze šablony, Uložit jako šablonu, Šablony…, `.bimtpl`, most k AI (`docs/STAV-zobrazeni.md`); pohledy SP2: Obsah › Pohledy, upraveno oproti stylu, zámek, pravidla pohledu (`docs/STAV-zobrazeni.md`); styly SP1: styl jako sada, správa stylů, výchozí fáze (`docs/STAV-zobrazeni.md`); nastavení zobrazení NZ2: okno s náhledem, Podrobnosti, Jednoduché / Podrobné, barva, „proč“ v info boxu (`docs/STAV-zobrazeni.md`); dělení ploch D1: nástroj Dělit, díly i do L, n × m, Sloučit, migrace ploch přes zóny (`docs/STAV-povrchy.md`); most k AI naživo M2: snímek plátna 2D / 3D (`app_capture`), `app_view`, `app_selection`, chyby programu v `app_state` (`docs/STAV-ai.md`); M1: Soubor › Připojit AI, dávka = jeden krok Zpět, zámek, Přerušit; nastavení zobrazení NZ1: položky kresby, významy čar, okno Nastavení zobrazení (`docs/STAV-zobrazeni.md`); kopie prvků mezi projekty: schránka s plnými daty, Ctrl+C / Ctrl+V mezi kartami, soubor `.bimmod`, most k AI (`docs/STAV-kopie-mezi-projekty.md`); návrh mostu k AI naživo (`docs/navrh-most-nazivo.md`, k potvrzení); 2026-12-07 – schodiště K5 výkres: kóty, řez, úprava značky, detaily, výpis (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); starší změny viz Hotovo níže.
+Aktualizuje Claude Code na konci každého kroku. Poslední změna: 2026-12-09 – deska sleduje stěny DS2: rozhraní vazby hran (`docs/STAV-desky.md`); most k AI: port naživo na požádání (jen okno, které program potřebuje; 20 portů, srozumitelná hláška při obsazení, `docs/STAV-ai.md`); čáry schodiště a zábradlí v půdorysu tenké (`docs/STAV-zobrazeni.md`); most k AI: celý registr přes `command_find` / `command_run` (stěny, desky, podlaží…; `docs/STAV-ai.md`); most k AI: soubor vs. připojený program (varování, načtení programu po uložení souboru, `docs/STAV-ai.md`); deska sleduje stěny DS1b: nová / posunutá stěna naváže volnou hranu desky, rozdělení hrany, kopie se stěnami, `slab.setEdgeLink`, `slab.edges`, `wall.slabs` (`docs/STAV-desky.md`); výběr mostu „okno, které volá“: app_list zvýrazní tlačítko svého okna, jediný volající se připojí sám (`docs/STAV-ai.md`); výběr mostu při víc oknech Claude Code (`docs/STAV-ai.md`); návrh Deska sleduje stěny schválen s pravidlem dotyku (`docs/navrh-deska-sleduje-steny.md`); šablony SP4: Soubor › Převzít nastavení…, Uložit do šablony…, „šablona má změny“, most k AI (`docs/STAV-zobrazeni.md`); obrázky voleb schodiště v Editoru typů (`docs/STAV-schodiste.md`); 2026-12-08 – šablony SP3: Soubor › Nový ze šablony, Uložit jako šablonu, Šablony…, `.bimtpl`, most k AI (`docs/STAV-zobrazeni.md`); pohledy SP2: Obsah › Pohledy, upraveno oproti stylu, zámek, pravidla pohledu (`docs/STAV-zobrazeni.md`); styly SP1: styl jako sada, správa stylů, výchozí fáze (`docs/STAV-zobrazeni.md`); nastavení zobrazení NZ2: okno s náhledem, Podrobnosti, Jednoduché / Podrobné, barva, „proč“ v info boxu (`docs/STAV-zobrazeni.md`); dělení ploch D1: nástroj Dělit, díly i do L, n × m, Sloučit, migrace ploch přes zóny (`docs/STAV-povrchy.md`); most k AI naživo M2: snímek plátna 2D / 3D (`app_capture`), `app_view`, `app_selection`, chyby programu v `app_state` (`docs/STAV-ai.md`); M1: Soubor › Připojit AI, dávka = jeden krok Zpět, zámek, Přerušit; nastavení zobrazení NZ1: položky kresby, významy čar, okno Nastavení zobrazení (`docs/STAV-zobrazeni.md`); kopie prvků mezi projekty: schránka s plnými daty, Ctrl+C / Ctrl+V mezi kartami, soubor `.bimmod`, most k AI (`docs/STAV-kopie-mezi-projekty.md`); návrh mostu k AI naživo (`docs/navrh-most-nazivo.md`, k potvrzení); 2026-12-07 – schodiště K5 výkres: kóty, řez, úprava značky, detaily, výpis (`docs/STAV-schodiste.md`); výkres obkladu: rozpiska se vzorky, posun počátku spárořezu, volné dělení stěny, křížek na křížení spár a křížek každé části, úzké řezy volitelně, strop vždy a niky v rozpisce (`docs/STAV-povrchy.md`); povrchy v pohledu na stěnu (`docs/STAV-povrchy.md`); schodiště K2 skladba a díly (`docs/STAV-schodiste.md`); řezy dál: kóty terénu v řezu, plné praporky, Řez A / B ve 3D (`docs/STAV-rezy.md`); most k AI K0 (`docs/STAV-ai.md`); starší změny viz Hotovo níže.
 
 Etapa 0 (kroky 1–4, skupina A, doplněk šraf) a její rozhodnutí jsou v `docs/STAV-etapa-0.md`.
 Stěny Z1–Z5 (hotovo a rozhodnutí, Z4 a Z5 k potvrzení) jsou v `docs/STAV-steny.md`.
@@ -18,6 +18,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - Otevřené: první pokus nasazení občas selže na straně GitHubu a projde až druhý (fronta R1209-3).
 - Rozhodl Code: `docs/navrh-rychlejsi-prace.md`, část 5, body 5–10. Pravidla práce (R2) se zatím neměnila.
 
+### Deska sleduje stěny DS2 – Podle místnosti pro každou funkci, Shift+klik = celý obvod, čára stěny a odsazení, řetízek a nabídka hrany; deska končící na ose už nemění výšku stěny (2026-12-09) – v `docs/STAV-desky.md` (Rozhodl Code 17–23, otázka k automatice „stěna na nosné desce“), scéna `?ukazka=deska-ovladani-hran`
 ### Čáry schodiště a zábradlí v půdorysu tenké, migrace v84 (2026-12-09) – v `docs/STAV-zobrazeni.md` (Rozhodl Code T1–T4), scéna `?ukazka=schodiste-tenke-cary`
 ### Most naživo: port na požádání, 20 portů – okna bez programu port nedrží, `app_list › bridgeError` při obsazení (2026-12-09) – v `docs/STAV-ai.md` (Rozhodl Code 56–59), zkouška `?ukazka=most-nazivo`; okna Claude Code jednou spustit znovu
 ### Most k AI: celý registr – `command_find` / `command_run`, AI zvětší budovu příkazy místo přepisu souboru (2026-12-09) – v `docs/STAV-ai.md` (Rozhodl Code 49–55), zkouška `?ukazka=most-nazivo`
@@ -74,8 +75,9 @@ V `docs/STAV-rozhodnuti.md` (vyčleněno 2026-11-28 kvůli velikosti); přesun a
 
 **Deska sleduje stěny – schváleno 2026-12-09** (`docs/navrh-deska-sleduje-steny.md`): rozhodnutí uživatele
 „každá deska, která se dotýká stěny, se s ní pohybuje při změně rozměru“ – vazba po hranách zakládaná dotykem,
-migrace naváže stávající desky. **DS1a a DS1b hotové 2026-12-09** (`docs/STAV-desky.md`, `?ukazka=deska-sleduje-steny`,
-`?ukazka=deska-dotyk-od-steny`); další DS2 (rozhraní); spouští uživatel.
+migrace naváže stávající desky. **DS1a, DS1b a DS2 hotové 2026-12-09** (`docs/STAV-desky.md`, `?ukazka=deska-sleduje-steny`,
+`deska-dotyk-od-steny`, `deska-ovladani-hran`). K rozhodnutí: automatické prodloužení stěny k nosné desce; vazba
+střechy na obrys budovy.
 
 **Dělení ploch D2 a D3** (`docs/navrh-deleni-ploch.md`, schváleno 2026-12-08; D1 hotová): D2 šikmé čáry,
 výběr a mazání čáry, přichycení na spáry; D3 podlaha a strop.
@@ -246,7 +248,10 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
   **Výšková kóta** (parapet) v půdorysu zatím neexistuje. **Řez** – otvor se v řezu kreslí jako prázdný
   (parapet, nadpraží); výplň okna / dveří až s etapou 4.
 
-## Největší soubory (po mostu naživo M2, 2026-12-08)
+## Největší soubory (po desce DS2, 2026-12-09)
+
+Pět největších: `apps/web/e2e/most-nazivo.spec.ts` 250, `ai-session/session.ts` 250, `dimension/layout.ts` 250,
+`mcp/src/standards-tools.ts` 250, `ui/section/section-input.ts` 249.
 
 **Návrh rozdělení (k souhlasu uživatele):** `docs/STAV.md` má po M1 40,7 KB (nad ~40 KB) – podrobné Hotovo kroků
 2026-12-08 (kopie mezi projekty, skladba × úprava, okno AI K6a / K6b, materiály) přesunout do `docs/STAV-archiv-4.md`
@@ -254,9 +259,7 @@ tvar stěny 1–14, přesah střechy 1–7, schodiště a zábradlí 1–37 (STA
 
 Most naživo M2: nové soubory v `apps/web/src/ai/live/` do 120 řádků (`live-runner.ts` 119), `view3d/viewer.ts` 248.
 Most naživo M1: `session/session.ts` 250 → 241 (přepnutí vzhledu `setLook` přesunuto do `session/look.ts`, místo
-pro zámek úprav); `ai-session/session.ts` 216. Pět největších: `dimension/layout.ts` 250,
-`ui/section/section-input.ts` 249, `commands/wall/merge-dims.test.ts` 249, `samples/scenes-strechy.ts` 249,
-`stair/library.ts` 249.
+pro zámek úprav).
 
 **Rozděleno 2026-12-08 (podruhé) se souhlasem uživatele:** `docs/STAV.md` (41,5 KB) – podrobné Hotovo kroků
 2026-12-06 a 2026-12-07 (schodiště K1a–K5b, výkres obkladu, povrchy v pohledu, řezy, most k AI) je

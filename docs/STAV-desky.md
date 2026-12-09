@@ -94,8 +94,7 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 8. `slab.unlink` = všechny hrany odpojené (zámek). `slab.restoreLink` vrátí odpojené hrany dotyku; hrana,
    která se stěny už nedotýká, zůstane volná – na stěnu ji naváže `slab.setEdgeLink` (hrana se přesune na
    čáru stěny, výchozí vnitřní líc bez odsazení).
-9. `slab.create` s `roomId`: funkce desky podle typu (dřív vždy podlaha); nástroj v aplikaci zatím posílá
-   podlahu (změna v DS2).
+9. `slab.create` s `roomId`: funkce desky podle typu (dřív vždy podlaha); od DS2 i nástroj v aplikaci.
 10. Příkaz, který změní počet bodů obrysu a hrany nechá (neznámá cesta), vede k novému určení vazeb dotykem.
 11. Upozornění „vazbu nejde spočítat“ jen po změně stěny, na které deska visí (ne po každém příkazu); stav
     ukáže i dotaz `slab.edges` (`state: cannotCompute`). Kontrola celistvosti hlásí jen odkaz hrany na
