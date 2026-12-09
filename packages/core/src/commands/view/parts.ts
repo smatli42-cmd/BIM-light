@@ -18,6 +18,7 @@ import { putSection } from '../section/section.ts';
 import type { View } from '../../view/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { styleName } from './style-name.ts';
 
 const PARTS = {
   type: 'object',
@@ -84,7 +85,7 @@ export const styleCreate = defineCommand<CreateParams>({
     ['name'],
   ),
   run(model, p, ctx) {
-    if (!p.name.trim()) fail('invalid', 'Styl musí mít název');
+    styleName(model.display, p.name);
     if ((p.fromStyleId === undefined) === (p.preset === undefined))
       fail('invalid', 'Zadejte buď fromStyleId (kopie stylu), nebo preset (tovární předloha)');
     checkKeys(p.parts ?? {});

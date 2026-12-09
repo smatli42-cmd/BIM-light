@@ -12,6 +12,7 @@ import { styleOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { HATCH_SCALE_MAX, HATCH_SCALE_MIN } from '../../hatch/scale.ts';
+import { styleName } from './style-name.ts';
 
 export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
   name: 'style.saveFromView',
@@ -25,7 +26,7 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
     const d = model.display;
     const view = viewOf(model, p.viewId);
     const style = styleOf(model, view.styleId);
-    if (!p.name.trim()) fail('invalid', 'Styl musí mít název');
+    styleName(d, p.name);
     const states = Object.fromEntries(Object.keys(d.layers).map((id) => [id, layerState(d, view, id)]));
     const combo = { id: ctx.newId(), name: p.name, states };
     // Pravidla pohledu jdou do vlastní kombinace přepisů nového stylu (před pravidla stylu).

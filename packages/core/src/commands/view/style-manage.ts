@@ -9,16 +9,11 @@ import type { DisplaySettings, Style } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { copyName, styleName } from './style-name.ts';
 
 /** Pořadí za posledním stylem. */
 export const nextOrder = (d: DisplaySettings): number =>
   Object.values(d.styles).reduce((max, s) => Math.max(max, s.order ?? -1), -1) + 1;
-
-function nameOf(name: string): string {
-  const n = name.trim();
-  if (!n) fail('invalid', 'Styl musí mít název');
-  return n;
-}
 
 /** Kombinace vrstev / přepisů, které patří jen tomuto stylu (stejný název, jiný styl je nepoužívá). */
 function ownCombos(d: DisplaySettings, style: Style): { layer: boolean; override: boolean } {
@@ -39,14 +34,14 @@ export const styleRename = defineCommand<{ styleId: Id; name: string }>({
   name: 'style.rename',
   label: 'Přejmenovat styl',
   description:
-    'Přejmenuje styl (i Studii, Projekt nebo Elektro). Kombinace vrstev a přepisů pojmenované jako styl, ' +
+    'Přejmenuje styl (i Studii, Projekt nebo Elektro); název musí být v projektu jedinečný. Kombinace vrstev a přepisů pojmenované jako styl, ' +
     'které jiný styl nepoužívá, se přejmenují s ním.',
   group: 'Zobrazení',
   params: S.object({ styleId: S.id, name: { type: 'string' } }, ['styleId', 'name']),
   run(model, p) {
     const d = model.display;
     const style = styleOf(model, p.styleId);
-    const name = nameOf(p.name);
+    const name = styleName(d, p.name, style.id);
     const own = ownCombos(d, style);
     const lc = d.layerCombinations[style.layerCombinationId];
     const oc = d.overrideCombinations[style.overrideCombinationId];
@@ -79,7 +74,7 @@ export const styleDuplicate = defineCommand<{ styleId: Id; name?: string; shareC
   run(model, p, ctx) {
     const d = model.display;
     const from = styleOf(model, p.styleId);
-    const name = nameOf(p.name ?? `${from.name} (kopie)`);
+    const name = p.name === undefined ? copyName(d, from.name) : styleName(d, p.name);
     const lc = d.layerCombinations[from.layerCombinationId];
     const oc = d.overrideCombinations[from.overrideCombinationId];
     const share = p.shareCombinations === true;

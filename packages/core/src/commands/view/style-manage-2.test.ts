@@ -66,3 +66,27 @@ describe(`${K} / část 2.1: kontroly vlastností a balíčku`, () => {
     expect(r.ok).toBe(false);
   });
 });
+
+describe(`${K} / část 2.2: název stylu je v projektu jedinečný (nález SP1-1)`, () => {
+  it(`${K} / část 2.2: založit, přejmenovat, duplikovat ani uložit z pohledu nejde na název jiného stylu`, () => {
+    const f = fixture();
+    const fails = (name: string, params: Record<string, unknown>) => {
+      const before = f.model;
+      const r = f.editor.execute(name, params);
+      expect(r.ok ? '' : r.error.message, name).toMatch(/Styl „Studie“ už v projektu je/);
+      expect(f.model).toBe(before);
+    };
+    fails('style.create', { name: ' Studie ', preset: 'project' });
+    fails('style.rename', { styleId: f.style('Projekt'), name: 'Studie' });
+    fails('style.duplicate', { styleId: f.style('Projekt'), name: 'Studie' });
+    fails('style.saveFromView', { viewId: f.viewId, name: 'Studie' });
+    // Přejmenování na vlastní název projde (beze změny názvu) a kopie bez názvu si najde volný.
+    f.run('style.rename', { styleId: f.style('Studie'), name: 'Studie' });
+    f.run('style.duplicate', { styleId: f.style('Projekt') });
+    f.run('style.duplicate', { styleId: f.style('Projekt') });
+    const names = Object.values(f.model.display.styles).map((s) => s.name);
+    expect(names).toContain('Projekt (kopie)');
+    expect(names).toContain('Projekt (kopie 2)');
+    expect(new Set(names).size).toBe(names.length);
+  });
+});
