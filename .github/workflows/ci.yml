@@ -1,25 +1,28 @@
 name: CI
 
-# Souběžné úlohy (docs/navrh-rychlejsi-prace.md 2.3, 2.4). Push do `main`: vše. Push do `nahled`: rychlá část
-# bez testů v prohlížeči (celé jdou i na `nahled` ručně: Run workflow). Po zelených úlohách se sestavení uloží
-# a na GitHub Pages ho složí „Nasazení webu“ (pages.yml).
+# Souběžné úlohy (docs/navrh-rychlejsi-prace.md 2.3, 2.4; docs/postup-ci-prepinace.md). Větve:
+#  - `main`: vše; po zelených úlohách se sestavení uloží a na GitHub Pages ho složí „Nasazení webu“ (pages.yml);
+#  - `auto/<jméno>`: vše včetně e2e; po zelené CI úloha „Sloučení do main“ posune main na otestovaný commit
+#    (fast-forward), sestaví web a spustí nasazení – bez člověka;
+#  - `nahled/<jméno>`: vše včetně e2e; sestavení jde do náhledu …/BIM-light/nahled/<jméno>/;
+#  - `nahled` (stará sběrná větev, do úklidu): rychlá část bez testů v prohlížeči (celé: Run workflow).
 on:
   push:
-    branches: [main, nahled]
+    branches: [main, nahled, 'auto/**', 'nahled/**']
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Rozběhnutou kontrolu ruší novější push jen na `nahled` (skupina bez čísla běhu); na `main` doběhne vždy.
+# Rozběhnutou kontrolu ruší novější push stejné větve; na `main` doběhne vždy (skupina s číslem běhu).
 jobs:
   static:
     name: Statické kontroly
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
-      group: static-${{ github.ref == 'refs/heads/nahled' && 'nahled' || github.run_id }}
+      group: static-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
@@ -37,6 +40,38 @@ jobs:
       - name: Velikost souborů (základ 33)
         run: npm run check:size
 
+  # Smazané / přeskočené testy, změněné zlaté snímky a SCHEMA_VERSION (tools/hlidac-zmen.mjs). Na větvích je to
+  # brána sloučení; na `main` je commit už venku, tam jen upozorní (krok nezastaví nasazení).
+  guard:
+    name: Hlídač změn
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: guard-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Rozsah změny
+        id: range
+        env:
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          if [ -n "${PR_BASE:-}" ]; then base=$(git merge-base "$PR_BASE" "$head")
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            if [ -n "${BEFORE:-}" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git merge-base --is-ancestor "$BEFORE" "$head"; then base=$BEFORE
+            else base=$(git rev-parse "$head~1"); fi
+          else base=$(git merge-base origin/main "$head"); fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+      - name: Hlídač změn
+        continue-on-error: ${{ github.ref == 'refs/heads/main' }}
+        run: node tools/hlidac-zmen.mjs ${{ steps.range.outputs.base }} ${{ steps.range.outputs.head }}
+
   unit:
     name: Testy jádra ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
@@ -46,7 +81,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     concurrency:
-      group: unit-${{ matrix.shard }}-${{ github.ref == 'refs/heads/nahled' && 'nahled' || github.run_id }}
+      group: unit-${{ matrix.shard }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
@@ -68,6 +103,9 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
+    concurrency:
+      group: e2e-${{ matrix.shard }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -87,10 +125,14 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Prohlížeč pro e2e
         run: npx playwright install --with-deps chromium
+      # Testy se značkou @karantena tu neběží (playwright.config.ts) – mají vlastní úlohu níže.
       - name: Testy v prohlížeči (Playwright)
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
         env:
           E2E_PREBUILT: '1'
+      - name: Testy, které prošly až napodruhé
+        if: always()
+        run: node tools/e2e-flaky.mjs apps/web/test-results/vysledky.json
       - name: Záznam selhání testů v prohlížeči
         if: failure()
         uses: actions/upload-artifact@v7
@@ -102,15 +144,44 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Karanténa náhodně padajících testů (tools/karantena.json): běží zvlášť a nic neblokuje – výsledek je jen
+  # podklad pro vlastníka testu. Bez záznamů v karanténě úloha skončí hned po kontrole seznamu.
+  quarantine:
+    name: Karanténa testů v prohlížeči
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Jsou testy v karanténě?
+        id: list
+        run: echo "count=$(node -p "require('./tools/karantena.json').testy.length")" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        if: steps.list.outputs.count != '0'
+        with:
+          node-version: lts/*
+          cache: npm
+      - if: steps.list.outputs.count != '0'
+        run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - name: Testy v karanténě
+        if: steps.list.outputs.count != '0'
+        run: npm run test:e2e -- --pass-with-no-tests
+        env:
+          E2E_PREBUILT: '1'
+          E2E_KARANTENA: '1'
+
   web:
     name: Sestavení pro web
-    needs: [static, unit, e2e]
-    # Na `nahled` jsou testy v prohlížeči přeskočené (skipped), na `main` musí projít.
+    needs: [static, guard, unit, e2e]
+    # Na staré `nahled` jsou testy v prohlížeči přeskočené (skipped), jinde musí projít. Větve `auto/…` sestavuje
+    # až úloha Sloučení do main (po posunutí main), tady se nic neukládá.
     if: >-
       !cancelled() && github.event_name != 'pull_request' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/nahled') &&
-      needs.static.result == 'success' && needs.unit.result == 'success' &&
-      (needs.e2e.result == 'success' || needs.e2e.result == 'skipped')
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/nahled' ||
+      startsWith(github.ref, 'refs/heads/nahled/')) &&
+      needs.static.result == 'success' && needs.unit.result == 'success' && needs.guard.result == 'success' &&
+      (needs.e2e.result == 'success' || (needs.e2e.result == 'skipped' && github.ref == 'refs/heads/nahled'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -119,18 +190,111 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
+      - name: Cíl větve
+        id: target
+        run: node tools/ci-vetev.mjs "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - name: Sestavení webu
         run: npm run build
         env:
-          BIM_BASE: ${{ github.ref == 'refs/heads/nahled' && '/BIM-light/nahled/' || '/BIM-light/' }}
+          BIM_BASE: ${{ steps.target.outputs.base }}
       # …/verze.txt na webu říká, který commit je nasazený (ověření bez API GitHubu).
       - name: Značka verze
         run: echo "$GITHUB_SHA $GITHUB_REF_NAME" > apps/web/dist/verze.txt
       - uses: actions/upload-artifact@v7
         with:
-          name: web-${{ github.ref_name }}
+          name: ${{ steps.target.outputs.artifact }}
           path: apps/web/dist
           if-no-files-found: error
           retention-days: 90
           overwrite: true
+
+  # Slučování bez lidské brány (docs/postup-ci-prepinace.md): zelená větev `auto/…` posune main na svůj commit
+  # (fast-forward přes GITHUB_TOKEN – takový push další CI nespustí, proto se tu web sestaví a nasazení se
+  # spustí ručně). Když se main mezitím posunul, větev se přestaví nad nový main a CI se na ní pustí znovu.
+  merge:
+    name: Sloučení do main
+    needs: [static, guard, unit, e2e]
+    if: >-
+      !cancelled() && startsWith(github.ref, 'refs/heads/auto/') &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.static.result == 'success' && needs.unit.result == 'success' &&
+      needs.guard.result == 'success' && needs.e2e.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    # Sloučení jdou za sebou; žádné se nepřeruší.
+    concurrency:
+      group: slouceni-do-main
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Je commit pořád vrchol větve?
+        id: state
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          tip=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "::notice::Větev $BRANCH má novější commit (${tip:-smazaná}) – sloučí ji její vlastní běh."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+          elif git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::notice::Commit už v main je."
+            echo "mode=done" >> "$GITHUB_OUTPUT"
+          elif git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
+            echo "mode=ff" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=rebase" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v7
+        if: steps.state.outputs.mode == 'ff'
+        with:
+          node-version: lts/*
+          cache: npm
+      - name: Sestavení webu pro main
+        if: steps.state.outputs.mode == 'ff'
+        run: |
+          npm ci
+          npm run build
+          echo "$GITHUB_SHA main" > apps/web/dist/verze.txt
+      - name: Posunout main (fast-forward)
+        if: steps.state.outputs.mode == 'ff'
+        run: |
+          git push origin "$GITHUB_SHA:refs/heads/main"
+          echo "::notice::main posunut na $GITHUB_SHA z větve $BRANCH."
+      - uses: actions/upload-artifact@v7
+        if: steps.state.outputs.mode == 'ff'
+        with:
+          name: web-main
+          path: apps/web/dist
+          if-no-files-found: error
+          retention-days: 90
+      - name: Nasadit web a smazat větev
+        if: steps.state.outputs.mode == 'ff'
+        run: |
+          gh workflow run pages.yml --ref main
+          git push origin --delete "$BRANCH" || echo "::warning::Větev $BRANCH se nepodařilo smazat."
+      - name: Přestavět větev nad nový main
+        if: steps.state.outputs.mode == 'rebase'
+        run: |
+          set -euo pipefail
+          base=$(git merge-base origin/main "$GITHUB_SHA")
+          node tools/hlidac-zmen.mjs --soubeh-schema "$base" origin/main "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --detach "$GITHUB_SHA"
+          if ! git rebase origin/main; then
+            git rebase --abort
+            echo "::error::Větev $BRANCH nejde přestavět nad main (konflikt) – přestav ji ručně: git pull --rebase origin main, oprav konflikt a pushni."
+            exit 1
+          fi
+          git push --force-with-lease="refs/heads/$BRANCH:$GITHUB_SHA" origin "HEAD:refs/heads/$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"
+          echo "::notice::main se mezitím posunul – větev $BRANCH přestavěna na $(git rev-parse --short HEAD), CI běží znovu."

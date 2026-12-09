@@ -3,15 +3,26 @@ import { defineConfig, devices } from '@playwright/test';
 const ci = !!process.env['CI'];
 // CI sestaví aplikaci jednou a testy běží proti hotovému sestavení (revize 71-3); jinde si ho test sestaví sám.
 const prebuilt = !!process.env['E2E_PREBUILT'];
+// Karanténa náhodně padajících testů (značka @karantena, tools/karantena.json): hlavní běh je vynechá, CI je pouští
+// zvlášť s E2E_KARANTENA=1 a výsledek neblokuje (docs/postup-ci-prepinace.md).
+const quarantine = !!process.env['E2E_KARANTENA'];
 
 // Testy běží proti sestavené stránce (vite preview), stejně jako na GitHub Pages.
 export default defineConfig({
   testDir: './e2e',
+  ...(quarantine ? { grep: /@karantena/ } : { grepInvert: /@karantena/ }),
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   // V CI navíc zpráva HTML se záznamem (trace) selhaného testu – při selhání se nahraje jako artefakt běhu.
-  reporter: ci ? [['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]] : 'list',
+  reporter: ci
+    ? [
+        ['github'],
+        ['html', { open: 'never', outputFolder: 'playwright-report' }],
+        // Výsledky pro tools/e2e-flaky.mjs: test, který prošel až napodruhé, CI ohlásí (fronta 70-1).
+        ['json', { outputFile: 'test-results/vysledky.json' }],
+      ]
+    : 'list',
   use: {
     baseURL: 'http://localhost:4317/BIM-light/',
     trace: ci ? 'on-first-retry' : 'off',

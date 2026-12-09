@@ -1,14 +1,17 @@
 name: Nasazení webu
-run-name: Nasazení webu po ${{ github.event.workflow_run.head_branch || 'ručním spuštění' }}
+run-name: Nasazení webu po ${{ github.event.workflow_run.head_branch || github.event.ref || 'ručním spuštění' }}
 
-# GitHub Pages má jeden web: `main` jde do kořene, `nahled` do podsložky nahled/ (docs/navrh-rychlejsi-prace.md
-# 2.2). Pokaždé se nasazuje obojí z posledních otestovaných sestavení, takže jedno nepřepíše druhé. Běží vždy
-# z `main` (prostředí github-pages jinou větev nepustí). Soubor platí jen ve verzi na `main`.
+# GitHub Pages má jeden web (docs/navrh-rychlejsi-prace.md 2.2, docs/postup-ci-prepinace.md): `main` jde do kořene,
+# stará větev `nahled` do podsložky nahled/ a každá větev `nahled/<jméno>` do nahled/<jméno>/. Pokaždé se nasazuje
+# všechno z posledních otestovaných sestavení, takže jedno nepřepíše druhé; náhled smazané větve při dalším
+# nasazení zmizí (smazání větve `nahled/…` nasazení samo spustí). Sloučení větve `auto/…` spouští nasazení ručně
+# (workflow_dispatch). Běží vždy z `main` (prostředí github-pages jinou větev nepustí).
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [main, nahled]
+    branches: [main, nahled, 'nahled/**']
+  delete:
   workflow_dispatch:
 
 permissions:
@@ -22,13 +25,14 @@ jobs:
     name: Nasazení na GitHub Pages
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'delete' && github.event.ref_type == 'branch' && startsWith(github.event.ref, 'nahled/')) ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
-    # Nikdy se neruší v půlce; čekající nasazení smí nahradit novější (bere nejnovější sestavení obou větví).
+    # Nikdy se neruší v půlce; čekající nasazení smí nahradit novější (bere nejnovější sestavení všech větví).
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -55,6 +59,28 @@ jobs:
             echo "::warning::Náhled bez sestavení – nasazuje se jen hlavní web."
           fi
           cat site/verze.txt site/nahled/verze.txt 2>/dev/null || true
+      - name: Náhledy větví nahled/<jméno>
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name' | grep '^nahled/' > "$RUNNER_TEMP/vetve.txt" || true
+          while read -r branch; do
+            [ -n "$branch" ] || continue
+            slug=$(node -e "import('./tools/ci-vetev.mjs').then(m => console.log(m.previewSlug(process.argv[1]) ?? ''))" "$branch")
+            if [ -z "$slug" ] || [ -e "site/nahled/$slug" ]; then
+              echo "::warning::Větev $branch nemá platné jméno náhledu (nebo koliduje) – přeskočeno."
+              continue
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=web-nahled-$slug&per_page=100" > "$RUNNER_TEMP/n.json"
+            run=$(node tools/pages-pick.mjs "$branch" "$RUNNER_TEMP/n.json")
+            if [ -z "$run" ]; then
+              echo "::notice::Větev $branch zatím nemá zelené sestavení."
+              continue
+            fi
+            gh run download "$run" -n "web-nahled-$slug" -D "site/nahled/$slug"
+            echo "nahled/$slug: $(cat "site/nahled/$slug/verze.txt")"
+          done < "$RUNNER_TEMP/vetve.txt"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

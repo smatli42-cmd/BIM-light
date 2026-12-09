@@ -1,0 +1,4 @@
+{
+  "popis": "Karanténa náhodně padajících testů v prohlížeči (docs/postup-ci-prepinace.md). Test má v názvu značku @karantena, běží v CI zvlášť a neblokuje; do data 'revize' ho vlastník opraví a značku smaže, jinak test tools/karantena.test.mjs spadne.",
+  "testy": []
+}
