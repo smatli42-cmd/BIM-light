@@ -101,6 +101,7 @@ function rooms(c: SampleContext, storeyId: Id, list: readonly (readonly [number,
 /**
  * Nosná deska podlaží (D1) pod obvodovými stěnami (`under` = přesah); podlahy jsou po místnostech (`rooms`).
  * Základová deska i strop nad 1.NP patří stávajícímu domu (stav „stávající“; nástavba stojí na stropu).
+ * Hrany desky se samy navážou na obvodové stěny dotykem (DS1a) – posun obvodové stěny desku roztáhne.
  */
 function slabs(c: SampleContext, storeyId: Id, structure: string, under: number) {
   const r = (d: number) => ({ a: vec(-d, -d), b: vec(W + d, H + d) });

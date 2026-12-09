@@ -1,0 +1,35 @@
+// Ukázka „deska sleduje stěny“ (DS1a) a ukázkový dům: vazby hran založené dotykem drží (návrh 3.2).
+import { describe, expect, it } from 'vitest';
+import { Editor } from '../commands/editor.ts';
+import { createCoreRegistry } from '../commands/all.ts';
+import { vec } from '../geometry/index.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { slabArea } from '../slab/geometry.ts';
+import { allSlabs } from '../slab/queries.ts';
+import { allWalls } from '../wall/queries.ts';
+import { buildSample, findSample } from './index.ts';
+
+const linkedEdges = (m: ReturnType<typeof buildSample>) =>
+  allSlabs(m).map((s) => (s.edges ?? []).filter((e) => e.link).length);
+
+describe('navrh-deska-sleduje-steny / ukázka deska-sleduje-steny', () => {
+  it('navrh-deska-sleduje-steny / ukázka: podlaha, strop i terasa jdou s posunutou pravou stěnou', () => {
+    const newId = sequentialIds();
+    const m = buildSample(findSample('deska-sleduje-steny')!, newId);
+    expect(linkedEdges(m)).toEqual([4, 4, 1]);
+    const e = new Editor(m, { registry: createCoreRegistry(), newId });
+    const right = allWalls(m).find((w) => w.path.start.x === 6000 && w.path.end.x === 6000)!;
+    const before = allSlabs(m).map(slabArea);
+    const r = e.execute('wall.move', { wallIds: [right.id], vector: vec(1000, 0) });
+    expect(r.ok).toBe(true);
+    const after = allSlabs(e.model).map(slabArea);
+    expect(after.map((a, i) => Math.round((a - before[i]!) / 1e4) / 100)).toEqual([4, 4.6, -3]);
+  });
+
+  it('navrh-deska-sleduje-steny / ukázkový dům: nosné desky pod obvodovými stěnami mají hrany navázané', () => {
+    const m = buildSample(findSample('dum')!, sequentialIds());
+    const structure = allSlabs(m).filter((s) => !s.link && s.slabFunction === 'structure');
+    expect(structure.length).toBeGreaterThan(0);
+    for (const s of structure) expect((s.edges ?? []).some((e) => e.link)).toBe(true);
+  });
+});
