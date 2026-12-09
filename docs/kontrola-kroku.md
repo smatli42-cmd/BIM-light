@@ -4,10 +4,11 @@ Zavedeno 2026-12-04 na pokyn uživatele místo velkých jednorázových revizí 
 kol trvaly tři dny). Kontrolu dělá pomocník Claude Code `kontrola-rozdilu` (`.claude/agents/kontrola-rozdilu.md`,
 model Sonnet, effort medium, jen čte). Tento soubor je jeho kontrolní seznam – jedno místo, pomocník ho čte odtud.
 
-## Kontrola rozdílu na konci každého kroku
+## Kontrola rozdílu na konci balíku (a velké drobnosti)
 
-1. Před pushem session spustí pomocníka (nástroj Agent, typ `kontrola-rozdilu`) a předá mu **výchozí commit
-   kroku** (commit, na kterém krok začal). Pomocník projde jen `git diff <výchozí>..HEAD`.
+1. Před sloučením balíku do `main` (u drobnosti jen nad ~100 změněných řádků kódu) session spustí pomocníka
+   (nástroj Agent, typ `kontrola-rozdilu`) a předá mu **výchozí commit balíku** (commit, na kterém balík začal;
+   `docs/navrh-rychlejsi-prace.md`). Pomocník projde jen `git diff <výchozí>..HEAD`.
 2. **Chyby** opraví session hned, ještě v kroku (oprava chyby = nejdřív test, který ji chytí).
 3. **Rizika a drobnosti** zapíše do `docs/fronta-nalezu.md` nebo `fronta-nalezu-2.md` (podle oblasti) do své oblasti (ID `R<MMDD>-<n>`).
 4. Nález, který se může opakovat, dostane **automatický hlídač** (test nebo pravidlo ESLint), ne jen opravu.

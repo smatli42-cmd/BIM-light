@@ -12,7 +12,9 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
 - Nedívej se do repa zaměřování (`smatli42-cmd/zamerovani`), jeho chování je jiné.
 - Rozhodnutí v `docs/` měň jen na pokyn uživatele.
 - Repo je veřejné: žádná hesla, klíče ani reálná data klientů; ukázková data jen vymyšlená.
-- Malé commity, česky, jedna věc. Větev `main`, CI běží při každém pushi.
+- Malé commity, česky, jedna věc. **Jedna rozpracovaná věc najednou** (WIP 1): balík ve větvi `nahled` (náhled
+  `…/BIM-light/nahled/`), do `main` až na pokyn uživatele; drobnost rovnou do `main` (`pracovni-postup.md`,
+  „Balík a drobnost“). CI běží při každém pushi do obou větví.
 - Každé pravidlo z dokumentů = test; název testu začíná odkazem na zdroj
   (např. „pravidla-interakce / kóty 5: …“). Oprava chyby = nejdřív test, který ji chytí.
 - **Vše ovladatelné přes AI (základy 6, 15):** co jde udělat myší, jde udělat jedním příkazem z registru se
@@ -23,12 +25,12 @@ piš česky, stručně, odborný pojem vysvětli jednou větou. Na začátku ka�
   bez migrací a vzorů, jen zvýšit `SCHEMA_VERSION`; platí, dokud uživatel neohlásí ostrou práci (`pracovni-postup.md`).
 - Žádné pevné milimetry čar, barvy ani šrafy v generátorech: vždy přes funkci grafiky (základy 11, 32).
 - Žádný přímý přístup k souborům ani k prohlížeči z jádra (základy 9, 13); hlídá to ESLint.
-- Na konci každého kroku aktualizuj `docs/STAV.md` (hotovo, rozhodl Code, otevřené, 5 největších souborů).
-- **Průběžná kontrola (pokyn uživatele 2026-12-04):** na konci každého kroku před pushem spusť pomocníka
-  `kontrola-rozdilu` s výchozím commitem kroku (`docs/kontrola-kroku.md`). Chyby oprav hned; rizika a drobnosti
+- Na konci balíku aktualizuj `docs/STAV.md` (hotovo, rozhodl Code, otevřené, 5 největších souborů); drobnost = řádek.
+- **Průběžná kontrola (pokyn uživatele 2026-12-04):** před sloučením balíku (drobnost jen nad ~100 řádků kódu) spusť
+  pomocníka `kontrola-rozdilu` s výchozím commitem balíku (`docs/kontrola-kroku.md`). Chyby oprav hned; rizika a drobnosti
   do `docs/fronta-nalezu.md` a `-2.md` (na začátku kroku přečti nálezy své oblasti, malé vezmi s sebou); nález, který se
   může opakovat, dostane hlídač (test nebo ESLint). Řádek do `docs/modely-chybovost.md`. Podrobně `pracovni-postup.md`.
-- **Ukázky (pokyn uživatele 2026-11-26):** ke každému hotovému kroku nebo opravě přidej testovací scénu
+- **Ukázky (pokyn uživatele 2026-11-26):** ke každému hotovému balíku přidej testovací scénu
   (recept z příkazů) nahoru do `packages/core/src/samples/scenes.ts`; nové funkce doplň i do ukázkového
   projektu (`samples/house.ts`). Ve zprávě uživateli dej odkaz `…/BIM-light/?ukazka=<klíč>` a co zkusit.
 - **Nápověda (rozhodnutí uživatele 2026-11-30, `docs/navrh-napovedy.md`):** ke každé nové funkci odstavec

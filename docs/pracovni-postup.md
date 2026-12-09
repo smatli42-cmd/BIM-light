@@ -6,8 +6,10 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 ## Web místo lokálního náhledu (2026-11-24)
 
 - Uživatel zkouší jen webovou verzi https://smatli42-cmd.github.io/BIM-light/ (GitHub Pages z `main`).
-- Po každé hotové a otestované úpravě (zelené `npm run check` a `npm run test:e2e`) commit a push na `main`
-  bez dalšího ptaní. Lokální náhled uživateli nespouštět.
+  Lokální náhled uživateli nespouštět.
+- **Balík** se zkouší na náhledu https://smatli42-cmd.github.io/BIM-light/nahled/ (větev `nahled`, 2026-12-09):
+  session pushuje do `nahled` bez ptaní; do `main` slučuje až na pokyn uživatele („hotovo“, „zapracuj“) po
+  celých testech. **Drobnost** jde rovnou do `main` (oddíl „Balík a drobnost“).
 
 ## Ověřit CI, než řeknu „je na webu“ (2026-11-27; doba a náhled 2026-12-09)
 
@@ -47,11 +49,26 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 - Hlavní chat sám neprogramuje velké kroky: předá je vedlejší session (desktop aplikace Claude, „start
   session“) s úplným zadáním a hned je volný pro uživatele. Výsledky a dotazy sessions předává uživateli,
   jeho pokyny sessions. Malé věci (pár příkazů) dělá rovnou.
-- Sessions, které běží současně, pracují každá ve vlastním git worktree. Před pushem rebase na
-  `origin/main`; číslo migrace (`SCHEMA_VERSION`) sjednotit až po rebase.
-- Do zadání každé session: pravidla `CLAUDE.md`, push do `main` po zelených testech, jedna kontrola CI.
-- Push změn, které by mohly kolidovat, a nové velké kroky jen se souhlasem uživatele vysloveným v chatu.
-- Uživatel má tarif Max; úzkým hrdlem je jeho testování, ne počet sessions.
+- **Jedna rozpracovaná věc (WIP 1, od 2026-12-09):** s kódem pracuje vždy jen jedna session (jeden balík od
+  zadání po zapracování, i opravy po zkoušce uživatele). Souběžně smí běžet jen čtení – průzkum, návrh
+  dokumentu. Připomínky k jiným částem mezitím do `docs/fronta-pripominek.md`. Výjimka: naléhavá oprava
+  rozbitého webu (program nejde otevřít, ztráta dat) – koordinátor ji předtím nahlásí a sladí s balíkem.
+- Do zadání každé session: pravidla `CLAUDE.md`, režim (balík / drobnost), větev, jedna kontrola CI.
+- Nové velké kroky jen se souhlasem uživatele vysloveným v chatu.
+- Uživatel má tarif Max; úzkým hrdlem je jeho testování a režie kroku, ne počet sessions.
+
+## Balík a drobnost (2026-12-09, `docs/navrh-rychlejsi-prace.md`)
+
+| | **Balík** (funkce, etapa) | **Drobnost** (jedna čára, slovo, výchozí hodnota, malá oprava) |
+|---|---|---|
+| Kde | větev `nahled`, náhled `…/BIM-light/nahled/` | rovnou `main` (nebo do běžícího balíku) |
+| Testy | při práci dotčené (`vitest related`, spec oblasti); celé `check` + e2e jednou před sloučením | test na opravu + dotčené; celé jen CI |
+| Kontrola rozdílu | jednou před sloučením (výchozí commit = začátek balíku) | jen nad ~100 změněných řádků kódu |
+| Dokumenty | jednou na konci: STAV, STAV oblasti, nápověda, scéna, chybovost (i doba balíku), Rozhodl Code | řádek do `STAV.md`; nápověda jen při změně ovládání |
+| Model | podle `modely-chybovost.md` | nejlevnější (Sonnet medium) nebo koordinátor sám |
+
+- Sloučení balíku: `git rebase main` ve větvi `nahled`, celé testy, kontrola rozdílu, push do `main`; pak
+  `nahled` = `main`. Náhodně padající test se nepouští dokola – do fronty s hlídačem.
 
 ## Model a effort před každým kolem (2026-12-03)
 
@@ -74,14 +91,14 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 
 - Pokyn uživatele: „musí se udělat nějaký systém, který to bude dělat průběžně“ – revize 2026-12-02 a osm
   opravných kol trvaly tři dny na nejdražším modelu. Opravná kola končí kolem 9.
-- **Na konci každého kroku před pushem** spustí session pomocníka `kontrola-rozdilu` (Agent, model Sonnet,
-  effort medium) s výchozím commitem kroku. Kontrolní seznam a postup: `docs/kontrola-kroku.md`.
+- **Před sloučením balíku** (u drobnosti jen nad ~100 řádků kódu) spustí session pomocníka `kontrola-rozdilu`
+  (Agent, model Sonnet, effort medium) s výchozím commitem balíku. Kontrolní seznam: `docs/kontrola-kroku.md`.
 - Chyby z kontroly opraví hned (nejdřív test); rizika a drobnosti zapíše do `docs/fronta-nalezu.md` (oblasti aplikace, 3D, rozhraní a testů do `fronta-nalezu-2.md`).
   Nález, který se může opakovat, dostane hlídač (test nebo pravidlo ESLint), ne jen opravu.
 - **Fronta nálezů:** session si na začátku přečte otevřené nálezy své oblasti a malé vezme s sebou; hotový
   nález smaže z fronty, commit „fronta NN-N“. Do zadání session to koordinátor připomene jednou větou.
 - **Pravidelná kontrola** jednou za zhruba 10 kroků nebo před novou etapou (oddíl v `docs/kontrola-kroku.md`).
-- **Chybovost modelů:** session na konci kroku přidá řádek do `docs/modely-chybovost.md`; koordinátor podle
+- **Chybovost modelů:** session na konci balíku (drobnost jen při chybě) přidá řádek s dobou balíku do `docs/modely-chybovost.md`; koordinátor podle
   ní doporučuje model a effort dalšího kroku (nižší model, dokud nedělá zbytečné chyby).
 - Kontrola kroku stojí pár minut a zlomek tokenů celé session; nespouští se opakovaně v jednom kroku.
 
