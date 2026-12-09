@@ -1,5 +1,6 @@
 name: Nasazení webu
-run-name: Nasazení webu po ${{ github.event.workflow_run.head_branch || github.event.ref || 'ručním spuštění' }}
+run-name: >-
+  Nasazení webu po ${{ github.event.workflow_run.head_branch || (github.event_name == 'delete' && format('smazání {0}', github.event.ref)) || 'sloučení nebo ručním spuštění' }}
 
 # GitHub Pages má jeden web (docs/navrh-rychlejsi-prace.md 2.2, docs/postup-ci-prepinace.md): `main` jde do kořene,
 # stará větev `nahled` do podsložky nahled/ a každá větev `nahled/<jméno>` do nahled/<jméno>/. Pokaždé se nasazuje
