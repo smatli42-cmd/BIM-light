@@ -60,5 +60,8 @@ Zkus si to ve scéně [ovládání hran desky](ukazka:deska-ovladani-hran) a
 - Stěna nakreslená k desce hranu nenavázala – překryv po délce je menší než 100 mm (dotyk jen v rohu),
   stěna není rovnoběžná nebo je hrana odpojená. *Obnovit vazbu* nebo `slab.linkByContact` dotyk
   vyhledá znovu.
+- *Spodek stěny sjel pod ±0 podlaží* – stěna stojí na nosné desce: leží-li deska do 300 mm pod spodkem stěny a
+  pod její osou z obou stran, stěna k ní sahá (mezera patří skladbě podlahy). Deska končící přesně na ose
+  stěny (obrys po ose) spodek ani vršek nemění.
 
 <!-- generuje: prikazy Deska -->

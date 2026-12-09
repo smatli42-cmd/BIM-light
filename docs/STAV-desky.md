@@ -61,6 +61,9 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
   `slab.restoreLink` mění jen odpojené hrany (dřív přepočítal všechny).
 - Nálezy DS1b-1 (hrana nese i nezměněnou stěnu za změněnou) a DS1b-2 (dělení obloukové hrany) vyřešeny.
 - Scéna `?ukazka=deska-ovladani-hran`, nápověda doplněna.
+- Připomínka uživatele 2026-12-09 (po ose s deskou −200 sjely dvě stěny ze čtyř): příčina starší pravidlo
+  „stěna na nosné desce“ (`wall-height/base-slab.ts`) – bod osy přesně na hraně desky počítalo podle strany
+  náhodně. Opraveno (23).
 
 ## Rozhodl Code (DS2, k potvrzení)
 
@@ -70,6 +73,8 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 20. Čára a odsazení v info boxu platí jen pro metodu Podle stěn; u ostatních metod je určí dotyk.
 21. Deska podle místnosti řetízky ani nabídku hrany nemá (jde za místností celá).
 22. V místnosti klik dál vybírá nejdřív místnost, deska je přes Tab (chování se neměnilo).
+23. Stěna na nosné desce stojí, jen když deska leží pod její osou z obou stran (i dvě desky stýkající se na
+    ose). Deska končící na ose spodek ani vršek stěny nemění.
 
 ## Rozhodl Code (DS1a, k potvrzení)
 
@@ -103,6 +108,8 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 ## Otevřené
 
 - Vazba střechy na obrys budovy (mimo rozsah návrhu, samostatný krok).
+- **K rozhodnutí uživatele:** vypnout automatické prodloužení stěny k nosné desce úplně (stěnu připojí jen
+  příkaz „Připojit spodek / vršek“, jako Revit)? Ruší pravidlo potvrzené 2026-11-28 (`STAV-rezy.md`).
 
 ## Rozhodl Code (DS1b, k potvrzení)
 

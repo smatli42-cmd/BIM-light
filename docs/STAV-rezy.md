@@ -167,7 +167,7 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
   nespojují bourání s novým); stávající se napojuje s oběma. Spodní lišta (Fáze) řídí aktivní okno, 3D má
   i dál vlastní fázi v záhlaví (je to totéž nastavení). Strop nad 1.NP v ukázce je „stávající“.
 - **Stěna na nosné desce:** **Potvrzeno uživatelem 2026-11-28.**  spodek stěny se počítá, neukládá – stěna na skladbě podlahy
-  (nosná deska do 300 mm pod vázaným spodkem, osa stěny nad deskou) sahá k hornímu líci nosné desky
+  (nosná deska do 300 mm pod vázaným spodkem, deska pod osou stěny z obou stran – 2026-12-09) sahá k hornímu líci nosné desky
   (česká praxe; Revit „Připojit spodek“ / základní odsazení −skladba, Archicad spodek k desce). Zvolil jsem
   pravidlo v jádře místo uložené vazby (obdoba D4), aby to platilo hned pro všechny stěny bez úprav dat;
   vypínač u stěny (stěna na podlaze, např. lehká SDK příčka na anhydritu) přijde, až bude potřeba. Hranice

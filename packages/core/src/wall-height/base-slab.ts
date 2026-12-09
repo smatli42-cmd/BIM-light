@@ -7,6 +7,8 @@
 // - Vršek: stěna „do podlaží + 1“, jejíž vršek leží ve skladbě podlahy nad nosnou deskou, končí na horním
 //   líci desky (deska ji ve své výšce prořízne) – kromě míst, kde na ní stojí stěna z patra.
 // - Jen prvky, které spolu stojí (fáze): zbouraný a nový prvek se neovlivňují.
+// - „Deska pod stěnou“ = leží pod osou z obou stran (hlášení uživatele 2026-12-09): deska končící přesně na
+//   ose stěnu nepodpírá; dvě desky stejné výšky, které se na ose stýkají, ano.
 import { offsetPath, pointAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight, type ResolvedHeight } from '../model/height.ts';
@@ -24,6 +26,8 @@ import type { Wall } from '../wall/types.ts';
 export const MAX_BUILDUP = 300;
 const SAMPLES = [0.5, 0.25, 0.75, 0.05, 0.95];
 const EPS = 1e-6;
+/** Odstup zkušebních bodů od osy (mm): na hraně obrysu by o „uvnitř“ rozhodovala náhoda. */
+const SIDE = 1;
 
 interface Ctx {
   readonly m: Model;
@@ -31,6 +35,7 @@ interface Ctx {
   readonly walls: readonly Wall[];
   readonly h: Map<Id, ResolvedHeight>;
   readonly pts: Map<Id, Vec2[]>;
+  readonly sides: Map<Id, [Vec2, Vec2][]>;
   readonly outlines: Map<Id, Vec2[][]>;
   readonly base: Map<Id, number>;
   readonly top: Map<Id, number>;
@@ -50,6 +55,7 @@ function ctxOf(m: Model): Ctx {
     walls: allWalls(m),
     h: new Map(),
     pts: new Map(),
+    sides: new Map(),
     outlines: new Map(),
     base: new Map(),
     top: new Map(),
@@ -83,15 +89,30 @@ const onWall = (c: Ctx, w: Wall, o: Wall) => {
 
 const building = (m: Model, storeyId: Id) => m.storeys[storeyId]?.buildingId;
 
-/** Nosné desky pod osou stěny (stejná budova a varianta). */
-const slabsUnder = (c: Ctx, w: Wall) =>
-  c.slabs.filter(
+/** Dvojice bodů těsně po obou stranách osy. */
+const sidePoints = (c: Ctx, w: Wall) =>
+  memo(c.sides, w.id, () => {
+    const { axis } = wallSection(c.m, w).faces;
+    const left = offsetPath(w.path, axis - SIDE);
+    const right = offsetPath(w.path, axis + SIDE);
+    return SAMPLES.map((t): [Vec2, Vec2] => [pointAt(left, t), pointAt(right, t)]);
+  });
+
+/** Nosné desky pod stěnou (stejná budova a varianta). */
+const slabsUnder = (c: Ctx, w: Wall) => {
+  const near = c.slabs.filter(
     ({ slab }) =>
       slab.variant.kind === w.variant.kind &&
       canJoinStatus(slab.status, w.status) &&
-      building(c.m, slab.storeyId) === building(c.m, w.storeyId) &&
-      axisPoints(c, w).some((p) => pointInPolygon(p, slab.outline)),
+      building(c.m, slab.storeyId) === building(c.m, w.storeyId),
   );
+  const inside = (p: Vec2, s: (typeof near)[number]) => pointInPolygon(p, s.slab.outline);
+  return near.filter((s) => {
+    const level = near.filter((o) => Math.abs(o.top - s.top) < EPS);
+    const covered = (p: Vec2) => level.some((o) => inside(p, o));
+    return sidePoints(c, w).some(([a, b]) => (inside(a, s) || inside(b, s)) && covered(a) && covered(b));
+  });
+};
 
 const others = (c: Ctx, w: Wall) =>
   c.walls.filter(

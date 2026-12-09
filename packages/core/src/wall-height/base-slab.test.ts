@@ -44,6 +44,33 @@ describe('hlášení uživatele / stěna stojí na nosné desce (Revit „Připo
     expect(wallHeight(f.model, f.wall(wall)).bottom).toBe(0);
   });
 
+  it('hlášení uživatele 2026-12-09: deska podle stěn po ose (−200) nemění spodek ani jedné ze čtyř stěn', () => {
+    const f = fixture();
+    const corners = [v(0, 0), v(6000, 0), v(6000, 4000), v(0, 4000)];
+    const walls = corners.map((a, i) => f.line(a, corners[(i + 1) % 4]!, { referenceLine: 'axis' }));
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.name === 'ŽB strop 250')?.id;
+    const [slab] = f.run('slab.create', {
+      storeyId: f.storeyId,
+      typeId,
+      walls: { loopOf: walls[0], reference: 'axis' },
+      topOffset: -200,
+    });
+    expect((f.model.elements[slab as string] as unknown as { outline: unknown[] }).outline).toHaveLength(4);
+    expect(walls.map((id) => wallHeight(f.model, f.wall(id)).bottom)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('hlášení uživatele 2026-12-09: příčka, na jejíž ose se stýkají dvě desky, na nich stojí', () => {
+    const f = fixture();
+    const wall = f.line(v(0, 0), v(0, 4000), { typeId: f.type('Příčka 100'), referenceLine: 'axis' });
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.name === 'ŽB strop 250')?.id;
+    for (const [a, b] of [
+      [v(-3000, 0), v(0, 4000)],
+      [v(0, 0), v(3000, 4000)],
+    ])
+      f.run('slab.create', { storeyId: f.storeyId, typeId, rect: { a, b }, topOffset: -200 });
+    expect(wallHeight(f.model, f.wall(wall)).bottom).toBe(-200);
+  });
+
   it('ukázkový dům: příčky i obvodové stěny 1.NP stojí na nosné desce; stěny 2.NP se nepřekrývají se stěnami 1.NP', () => {
     const m = buildSample(findSample('dum')!, sequentialIds());
     // Nadzemní podlaží (1.PP pod přízemím je prázdné, správa podlaží 2026-12-01).
