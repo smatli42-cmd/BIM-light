@@ -258,6 +258,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
+| R1209-1 | nízký | B | Čáry schodiště a zábradlí v půdorysu mají vlastní významy s číselným perem, takže pero pohledu z pravidla grafiky nebo z místní úpravy kategorie (`effect.projectionPen`) na ně nepůsobí (u stěn ano) a migrace 83 → 84 ho z těchto míst nepřenáší (`style/migrate-v83.ts`). *(kontrola tenkých čar schodiště)* |
+| R1209-2 | nízký | D | Migrace 83 → 84: vlastní pero kategorie jen u zábradlí (nebo jen u schodiště) nechá na peru pohledu obojí; ručně nastavené pero řezu schodiště se na sloupek v řezu nepřenese (`style/migrate-v83.ts`). V programu tyto hodnoty nejdou nastavit z rozhraní. *(kontrola tenkých čar schodiště)* |
 | 34-3 | nízký | C | Mezipaměť viditelných stěn pohledu je podle `Model` a klíč nemá podlaží ani přepisy prvků (`view/visible-walls.ts`). |
 | 34-4 | nízký | C | Při skrytých prvcích se pro každé primitivum znovu staví množina skrytých (`view/draw-view.ts`). |
 | SP2-1 | nízký | D | Zámek pohledu hlídá `editableViewOf` jen v dnešních příkazech místních úprav; nový příkaz s `viewId`, který zapíše `local` nebo fázi, ho může obejít – chybí hlídač (`commands/lookup.ts`, `commands/view/*.ts`). |

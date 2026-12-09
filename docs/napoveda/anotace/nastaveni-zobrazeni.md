@@ -81,7 +81,8 @@ Tloušťku pera v milimetrech určuje tabulka **Pera a barvy** (Zobrazení ⋯).
 **Schodiště a zábradlí** mají vlastní tři významy a v půdorysu se kreslí celé tenkou čarou. Platí jen pro
 půdorys; v řezu a pohledu berou pero z grafiky prvku jako ostatní konstrukce. Chceš-li je tlustší, změň pero
 u těchto tří řádků – v *Tabulce projektu* pro všechny styly, nebo jen ve sloupci jednoho stylu (dřívější
-vzhled: viditelné 3, nad řezem 5, zakryté 3). Zkus [ukázku tenkých čar](ukazka:schodiste-tenke-cary).
+vzhled: viditelné 3, nad řezem 5, zakryté 3; obrys sloupku v rovině řezu býval 5 – u položky *Sloupek
+proříznutý rovinou řezu* ve skupině *Schodiště a zábradlí*). Zkus [ukázku tenkých čar](ukazka:schodiste-tenke-cary).
 
 ## Pořadí, ve kterém se hodnota hledá
 
