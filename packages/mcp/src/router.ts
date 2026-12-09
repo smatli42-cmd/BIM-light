@@ -2,7 +2,14 @@
 // liší se jen, kde běží: v souboru (Bridge nad AiSession v Node), nebo v připojené stránce BIM-light (LivePages –
 // stránka je spustí svým AiSession nad živým editorem). app_list / app_use / app_state vybírají stránku a čtou
 // stav programu; project_open s cestou přepne zpět na soubor; project_save v programu jen poradí (RC 4).
-import { error, replyName, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool } from './bridge.ts';
+import {
+  error,
+  replyName,
+  TEMPLATE_TOOL_NAMES,
+  type Bridge,
+  type McpResult,
+  type McpTool,
+} from './bridge.ts';
 import type { LivePages } from './live-pages.ts';
 import { LIVE_WARNING, reloadPages, withField } from './live-reload.ts';
 import { STANDARDS_TOOL_NAMES, type CoreCall } from './standards-tools.ts';

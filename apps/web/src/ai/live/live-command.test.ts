@@ -3,6 +3,7 @@
 import { buildSample, findSample, sequentialIds, type Sample } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
+import { aiState } from '../ai-state.ts';
 import { runLiveCall, runLiveTool } from './live-runner.ts';
 
 const P = 'STAV-ai / Rozhodl Code (command.run) – stránka';
@@ -44,5 +45,20 @@ describe(`${P}`, () => {
     const r = runLiveTool(hall(), 'command.find', {});
     expect(r.ok).toBe(true);
     expect((r.data as { areas: { area: string }[] }).areas.map((a) => a.area)).toContain('wall');
+  });
+
+  it(`${P}: při náhledu okna AI jde přes command.run jen čtení, zápis dostane busy`, () => {
+    const s = hall();
+    const id = (runLiveTool(s, 'command.run', { name: 'wall.list' }).data as { id: string }[])[0]?.id;
+    const before = s.model;
+    aiState(s).status = 'preview';
+    expect(runLiveTool(s, 'command.run', { name: 'wall.list' }).ok).toBe(true);
+    expect(runLiveTool(s, 'command.find', { query: 'stěna' }).ok).toBe(true);
+    const move = { name: 'wall.move', args: { wallIds: [id], vector: { x: 0, y: 100 } } };
+    expect(runLiveTool(s, 'command.run', move).error?.code).toBe('busy');
+    expect(runLiveTool(s, 'command.run', { ...move, dryRun: true }).error?.code).toBe('busy');
+    expect(runLiveTool(s, 'command.run', { args: {} }).error?.code).toBe('busy');
+    expect(s.model).toBe(before);
+    aiState(s).status = 'idle';
   });
 });
