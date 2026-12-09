@@ -1,9 +1,11 @@
-# Chybovost modelů po krocích
+# Chybovost modelů po krocích (ukončeno 2026-12-09)
 
-Podle této tabulky koordinátor doporučuje model a effort pro další krok: nižší model, dokud nedělá zbytečné
-chyby; když opakuje chybu téhož druhu, další krok téhož druhu jde na vyšší model.
+**Ruční tabulka se od 2026-12-09 nevyplňuje** (`docs/pracovni-postup.md`, část Měření; `docs/vyzkum-postup-ai.md`
+4.9): sloupec „CI napoprvé“ zůstal prázdný v 53 z 68 řádků. Nahrazuje ji automatické měření z GitHubu (skript
+v `tools/`, krok 5 zprávy): lead time, čekání na člověka, CI napoprvé, chyby od uživatele. Model a effort se už
+nevolí podle tabulky: pracovní session má pevně Opus 5.5, effort medium. Tabulka níže zůstává jako záznam.
 
-Vyplňuje session na konci kroku (řádek přidá do commitu se STAV), chyby nahlášené uživatelem doplní koordinátor.
+Dříve: podle tabulky koordinátor doporučoval model a effort pro další krok; vyplňovala session na konci kroku.
 Sloupce: **CI napoprvé** = první push kroku prošel GitHub Actions; **kontrola** = nálezy kontroly rozdílu
 (`docs/kontrola-kroku.md`) chyby / rizika; **k opravě** = kolikrát se session vracela k opravě vlastní práce
 (padlý test po „hotovo“, oprava po kontrole, druhý push); **od uživatele** = chyby, které našel uživatel.

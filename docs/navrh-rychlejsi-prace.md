@@ -1,5 +1,9 @@
 # Návrh: rychlejší práce – jedna věc najednou ve vlastní větvi (schválil uživatel 2026-12-09)
 
+> **NAHRAZENO 2026-12-09** postupem v `docs/pracovni-postup.md` (tři stupně úkolů, 2–3 sessions souběžně,
+> limit „nejvýš 2 věci čekají na schválení“) podle `docs/vyzkum-postup-ai.md`. **WIP 1 a jedna stálá větev
+> `nahled` se „zapracuj“ neplatí.** Zrychlení CI (část 5, R1) zůstává. Text níže je jen záznam.
+
 Podnět uživatele 2026-12-09: „každá i malá úprava trvá neúměrně dlouho, co jsem na začátku dělal hodinu, trvá
 den … vybrat jednu část, oddělit ji, odladit a pak zapracovat do programu; mezitím se nebude pracovat na ničem
 jiném.“ Návrh skládá běžné postupy z vývoje softwaru: **vlastní větev pro jednu funkci** (feature branch),
