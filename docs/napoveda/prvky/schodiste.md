@@ -295,6 +295,10 @@ nejnižšího podlaží / každé schodiště od 1) a *Výstupní čára i přes
 Typ schodiště určuje *Zobrazit* (obě části / jen pod / jen nad rovinou řezu / celé plně), *Rovinu řezu nad
 nástupem*, *Úhel* čáry řezu a může zlom určit sám (*Čára řezu* jiná než „podle stylu“).
 
+**Tloušťka čar:** celé schodiště se v půdorysu kreslí tenkou čarou (pero 1) pod i nad rovinou řezu; nad ní
+dvojčerchovaně, zakryté díly čárkovaně. Pero změníš v [Nastavení zobrazení](napoveda:nastaveni-zobrazeni) ›
+*Významy čar* › řádky *Schodiště a zábradlí…* Ukázka: `?ukazka=schodiste-tenke-cary`.
+
 Schodiště samo **vyřízne otvor ve stropě** nad sebou tam, kde by nevyšla podchodná výška. Když obrys otvoru
 upravíš ručně, otvor se **zamkne** a program ho dál nemění – jen kontrola upozorní, když podchodná výška nevyjde.
 

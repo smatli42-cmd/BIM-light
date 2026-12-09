@@ -7,6 +7,22 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### Tenké čáry schodiště a zábradlí (2026-12-09, pokyn uživatele) – scéna `?ukazka=schodiste-tenke-cary`
+
+- Pokyn: „všechny čáry schodiště a zábradlí na tenké, i nad i pod hladinou řezu“, jako výchozí nastavení programu.
+- Tři nové významy čar `stairs`, `stairsAbove`, `stairsHidden` (pero 1; typ prvku / dvojčerchovaná / čárkovaná);
+  nové položky `stair.lines`, `stair.supportCut`, `railing.lines`. Generátory už pero kategorie nepoužívají.
+- Migrace projektu 83 → 84, balíčku zobrazení 13 → 14 (`style/migrate-v83.ts`): ručně změněné hodnoty zůstanou.
+
+**Rozhodl Code (k potvrzení):**
+
+- T1. Jen půdorys; řez a pohled beze změny (obrys řezu i pohledové hrany z grafiky prvku jako dosud).
+- T2. Vlastní významy čar místo pera u kategorie (Revit: Object Styles má schodiště zvlášť; Archicad: pera
+  u prvku) – kategorie by ztenčila i řez a pohledy; v okně jde vše vrátit na třech řádcích.
+- T3. Tenký je i obrys sloupku proříznutého rovinou řezu (dřív pero řezu; v hrubé a střední je vyčerněný).
+- T4. Kdo si dřív změnil význam „nad rovinou řezu“ / „zakrytá hrana“, tomu schodiště zůstane podle toho
+  (i ukázkový dům: v něm se přepis Studie schodiště netýká, vzniká už s novými významy).
+
 ### SP4 – převzít nastavení (2026-12-09, návrh `navrh-sablony-pohledy.md` části 5, 6, 9)
 
 - **Jedno slučování definic** (`clipboard/definitions.ts` + `def-decide.ts`, `def-rules.ts`): totéž mapování id

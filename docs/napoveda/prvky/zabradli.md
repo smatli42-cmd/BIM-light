@@ -75,8 +75,10 @@ normy (příkaz `railingRules.update`). Schodiště bez zábradlí hlásí výst
 ## Kresba
 
 V půdorysu se madlo kreslí **jednou čarou** v ose, v jemné podrobnosti **dvěma čarami** a se sloupky. Část nad
-rovinou řezu (na rameni nad zlomem) je čárkovaně jako schodiště, v podlaží nad je zábradlí schodiště celé
-plně. V řezu a ve 3D se kreslí madlo, sloupky a výplň; do IFC jde jako **IfcRailing**.
+rovinou řezu (na rameni nad zlomem) je dvojčerchovaně jako schodiště, v podlaží nad je zábradlí schodiště celé
+plně. Všechny čáry jsou tenké (pero 1); změníš je v [Nastavení zobrazení](napoveda:nastaveni-zobrazeni) ›
+*Významy čar* › *Schodiště a zábradlí…* V řezu a ve 3D se kreslí madlo, sloupky a výplň; do IFC jde jako
+**IfcRailing**.
 
 ## Typický postup
 

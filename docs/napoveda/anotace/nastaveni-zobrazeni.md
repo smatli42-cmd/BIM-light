@@ -74,6 +74,14 @@ Tloušťku pera v milimetrech určuje tabulka **Pera a barvy** (Zobrazení ⋯).
 | Osa | pero vrstev prvku, čerchovaná |
 | Stopa řezu | pero pohledu prvku, čerchovaná |
 | Hranice | pero vrstev prvku, čárkovaná |
+| Schodiště a zábradlí | pero 1 (tenké), typ čáry prvku |
+| Schodiště a zábradlí nad rovinou řezu | pero 1, dvojčerchovaná |
+| Schodiště a zábradlí zakryté | pero 1, čárkovaná |
+
+**Schodiště a zábradlí** mají vlastní tři významy a v půdorysu se kreslí celé tenkou čarou. Platí jen pro
+půdorys; v řezu a pohledu berou pero z grafiky prvku jako ostatní konstrukce. Chceš-li je tlustší, změň pero
+u těchto tří řádků – v *Tabulce projektu* pro všechny styly, nebo jen ve sloupci jednoho stylu (dřívější
+vzhled: viditelné 3, nad řezem 5, zakryté 3). Zkus [ukázku tenkých čar](ukazka:schodiste-tenke-cary).
 
 ## Pořadí, ve kterém se hodnota hledá
 

@@ -5,6 +5,11 @@ v části 9a). Nápověda `docs/napoveda/prvky/schodiste.md`.
 
 ## Hotovo
 
+### Čáry v půdorysu tenké (2026-12-09, pokyn uživatele) – scéna `?ukazka=schodiste-tenke-cary`
+
+Schodiště i zábradlí pod i nad rovinou řezu perem 1; pero je ve významech čar „Schodiště a zábradlí…“
+(podrobnosti a Rozhodl Code T1–T4 v `STAV-zobrazeni.md`).
+
 ### Obrázky voleb v Editoru typů (2026-12-09) – scéna `?ukazka=schodiste-obrazky-typu`
 
 - Požadavek uživatele 2026-12-09: u nastavení schodiště obrázky „co které nastavení znamená a jak vypadá“, jako
