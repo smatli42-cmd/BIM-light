@@ -1,11 +1,13 @@
 // Kresba desky v půdorysu (D1). Deska pod rovinou řezu = obrys v pohledu (plná čára, pero pohledu),
 // nad rovinou řezu = dvojčerchovaně (jako otvor nad řezem, české zvyklosti), protnutá rovinou řezu = obrys
 // perem řezu. Volitelná plná výplň z grafiky (`fillColor`). Pero, barva a typ čáry vždy z funkce
-// grafiky (základ 11): položky slab.below, slab.cut a slab.above; vrstvy přijdou s řezem.
+// grafiky (základ 11): položky slab.below, slab.cut a slab.above; vrstvy přijdou s řezem. Části obrysu desky
+// pod řezem, které zakrývá stěna, se nekreslí (plan-hidden.ts).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { slabLevels } from './geometry.ts';
+import { visibleLoop, type WallCover } from './plan-hidden.ts';
 import type { Slab } from './types.ts';
 
 export type SlabCut = 'below' | 'cut' | 'above';
@@ -25,7 +27,13 @@ const ROLE: Record<SlabCut, string> = {
   above: 'deska nad řezem',
 };
 
-export function drawSlab(model: Model, s: Slab, cutPlane: number, gx: ElementGraphics): Primitive[] {
+export function drawSlab(
+  model: Model,
+  s: Slab,
+  cutPlane: number,
+  gx: ElementGraphics,
+  covers: readonly WallCover[] = [],
+): Primitive[] {
   const g = gx.effect;
   if (!g.visible) return [];
   const rel = slabCutRelation(model, s, cutPlane);
@@ -42,13 +50,11 @@ export function drawSlab(model: Model, s: Slab, cutPlane: number, gx: ElementGra
   // Ostrovy (sloup v místnosti) jsou konstrukce – kreslí se přes výplň; tady jen jejich obrys.
   const item = gx.item(`slab.${rel}`);
   if (!item) return out;
-  for (const loop of [s.outline, ...(s.holes ?? [])])
-    out.push({
-      kind: 'line',
-      points: loop,
-      closed: true,
-      stroke: item.stroke,
-      source: { elementId: s.id, role: ROLE[rel] },
-    });
+  const source = { elementId: s.id, role: ROLE[rel] };
+  for (const loop of [s.outline, ...(s.holes ?? [])]) {
+    const parts = rel === 'below' ? visibleLoop(model, s, loop, covers) : null;
+    for (const points of parts ?? [loop])
+      out.push({ kind: 'line', points, closed: !parts, stroke: item.stroke, source });
+  }
   return out;
 }

@@ -152,8 +152,8 @@ oblastí jsou v jejich `docs/STAV-*.md`.
   Úroveň podlaží = čistá podlaha: nová podlaha má horní líc 0, nová nosná deska −150 (výchozí skladba
   podlahy). Podlaha se exportuje jako IfcCovering FLOORING (IFC správně), v programu je to deska. Obrys zatím
   jen z úseček (oblouky v obrysu později), hrany se nesmí křížit. Deska v půdorysu bez šraf a vrstev
-  (patří do řezu); výplň jen pravidlem grafiky. Hrany desky pod stěnou zatím nejsou skryté (zakryje je
-  výplň stěny, kde je). Profese nové desky „architecture“ jako u stěn.
+  (patří do řezu); výplň jen pravidlem grafiky. Hrany desky pod stěnou se v půdorysu nekreslí
+  (2026-12-09, hlášení uživatele; `slab/plan-hidden.ts`). Profese nové desky „architecture“ jako u stěn.
 
 - **Z10:** probourání a zazdívka jsou otvor se stavem (žádný nový druh prvku); jejich místo se kreslí
   grafikou opačného stavu (probourání = bourání, zazdívka = nový), jen obrys a výplň, bez vlastní šrafy

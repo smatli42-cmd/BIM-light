@@ -63,5 +63,9 @@ Zkus si to ve scéně [ovládání hran desky](ukazka:deska-ovladani-hran) a
 - *Spodek stěny sjel pod ±0 podlaží* – stěna stojí na nosné desce: leží-li deska do 300 mm pod spodkem stěny a
   pod její osou z obou stran, stěna k ní sahá (mezera patří skladbě podlahy). Deska končící přesně na ose
   stěny (obrys po ose) spodek ani vršek nemění.
+- *Hranu desky v půdorysu nevidím* – vede pod stěnou, ta ji zakrývá (v dveřním otvoru vidět je). Vyberte desku,
+  obrys se ukáže celý.
+- *Příčka se neposunula se stěnou* – její konec na stěnu není napojený (např. byla nakreslená dřív než
+  stěna). Přetáhněte konec příčky znovu na líc stěny.
 
 <!-- generuje: prikazy Deska -->

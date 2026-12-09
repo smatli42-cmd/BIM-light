@@ -64,6 +64,9 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 - Připomínka uživatele 2026-12-09 (po ose s deskou −200 sjely dvě stěny ze čtyř): příčina starší pravidlo
   „stěna na nosné desce“ (`wall-height/base-slab.ts`) – bod osy přesně na hraně desky počítalo podle strany
   náhodně. Opraveno (23).
+- Připomínky 2026-12-09 po vyzkoušení: (a) obrys desky byl v půdorysu vidět uvnitř řezané stěny (starší, od
+  D1) – kusy hrany pod stěnou se nekreslí (24); (b) příčka se neprodloužila s obvodovou stěnou – ve scéně
+  `deska-ovladani-hran` byla bez uloženého napojení (chyba scény DS2); opraveno, hlídač ukázek (25).
 
 ## Rozhodl Code (DS2, k potvrzení)
 
@@ -75,6 +78,10 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 22. V místnosti klik dál vybírá nejdřív místnost, deska je přes Tab (chování se neměnilo).
 23. Stěna na nosné desce stojí, jen když deska leží pod její osou z obou stran (i dvě desky stýkající se na
     ose). Deska končící na ose spodek ani vršek stěny nemění.
+24. V půdorysu se u desky pod řezem nekreslí hrana, která má z obou stran půdorys vyšší stěny (i pod oknem
+    s parapetem); v dveřním otvoru a na líci stěny vidět je. Vybraná deska ukazuje celý obrys.
+25. Příčku s obvodovou stěnou drží jen uložené napojení (základ 24); nenapojený konec za stěnou nejde
+    (fronta DS2-3, DS2-4).
 
 ## Rozhodl Code (DS1a, k potvrzení)
 

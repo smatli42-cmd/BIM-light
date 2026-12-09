@@ -41,6 +41,17 @@ describe('navrh-deska-sleduje-steny / ukázka deska-sleduje-steny', () => {
     expect(linkedEdges(e.model)).toEqual([4, 4]);
   });
 
+  it('hlášení uživatele 2026-12-09: příčka ve scéně deska-ovladani-hran se s posunutou horní stěnou prodlouží', () => {
+    const newId = sequentialIds();
+    const m = buildSample(findSample('deska-ovladani-hran')!, newId);
+    const e = new Editor(m, { registry: createCoreRegistry(), newId });
+    const top = allWalls(m).find((w) => w.path.start.y === 4000 && w.path.end.y === 4000)!;
+    const partition = allWalls(m).find((w) => w.path.start.x === 4500 && w.path.end.x === 4500)!;
+    expect(e.execute('wall.move', { wallIds: [top.id], vector: vec(0, 1000) }).ok).toBe(true);
+    const moved = allWalls(e.model).find((w) => w.id === partition.id)!;
+    expect(Math.max(moved.path.start.y, moved.path.end.y)).toBe(5000);
+  });
+
   it('navrh-deska-sleduje-steny / ukázkový dům: nosné desky pod obvodovými stěnami mají hrany navázané', () => {
     const m = buildSample(findSample('dum')!, sequentialIds());
     const structure = allSlabs(m).filter((s) => !s.link && s.slabFunction === 'structure');

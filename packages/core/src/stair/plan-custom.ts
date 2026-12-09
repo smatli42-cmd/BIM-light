@@ -1,7 +1,7 @@
 // Vlastní obrysy stupňů v půdorysu (atyp, etapa K3): obrys stupně nahradí čáry kostry – boky ramene a hrany
 // stupňů uvnitř obrysu zmizí (nášlap je jedna plocha), obrys se kreslí jako hrana stupně. Výstupní čára zůstává
 // (značka, ne hrana). Pod / nad rovinou řezu podle polohy stupně vůči čáře řezu.
-import { add, cross, dist, dot, mid, mul, sub, type Vec2 } from '../geometry/index.ts';
+import { add, dist, dot, mid, mul, segmentCuts, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { BreakLine, Part, PlanLine } from './plan-lines.ts';
 
@@ -22,25 +22,9 @@ export function strictlyInside(p: Vec2, poly: readonly Vec2[]): boolean {
   return inside;
 }
 
-/** Parametry t (0…1) průsečíků úsečky p → q s hranami mnohoúhelníku. */
-function cuts(p: Vec2, q: Vec2, poly: readonly Vec2[]): number[] {
-  const d = sub(q, p);
-  const out: number[] = [];
-  for (let i = 0; i < poly.length; i++) {
-    const [a, b] = [poly[i] as Vec2, poly[(i + 1) % poly.length] as Vec2];
-    const e = sub(b, a);
-    const den = cross(d, e);
-    if (Math.abs(den) < 1e-9) continue;
-    const t = cross(sub(a, p), e) / den;
-    const u = cross(sub(a, p), d) / den;
-    if (t > 0 && t < 1 && u >= -1e-9 && u <= 1 + 1e-9) out.push(t);
-  }
-  return out;
-}
-
 /** Části úsečky mimo všechny obrysy. */
 export function outsideParts(p: Vec2, q: Vec2, polys: readonly (readonly Vec2[])[]): [Vec2, Vec2][] {
-  const ts = [0, ...polys.flatMap((poly) => cuts(p, q, poly)), 1].sort((a, b) => a - b);
+  const ts = [0, ...polys.flatMap((poly) => segmentCuts(p, q, poly)), 1].sort((a, b) => a - b);
   const at = (t: number) => add(p, mul(sub(q, p), t));
   const out: [Vec2, Vec2][] = [];
   for (let i = 0; i < ts.length - 1; i++) {

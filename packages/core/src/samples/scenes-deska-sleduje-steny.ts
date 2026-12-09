@@ -90,7 +90,7 @@ export const SLAB_UI_SCENE: Sample = {
     'Odsazení…, Navázat na stěnu…). (2) Nástroj Deska (S) › Podle stěn, typ ŽB strop: Shift+klik na stěnu ' +
     'pravého prostoru = strop po celém obvodu; v info boxu zvol, po které čáře stěn má obrys vést. ' +
     '(3) Metoda Podle místnosti: klik do místnosti vytvoří desku s funkcí podle typu (podlaha, strop i nosná ' +
-    'deska). Potom posuň příčku – všechny desky jdou s ní.',
+    'deska). Potom posuň příčku – všechny desky jdou s ní; posuň horní obvodovou stěnu – příčka se prodlouží.',
   build(c) {
     c.run('wall.rectangle', {
       storeyId: c.storeyId,
@@ -103,6 +103,7 @@ export const SLAB_UI_SCENE: Sample = {
       typeId: c.type('Příčka 150'),
       path: { kind: 'line', start: vec(4500, 0), end: vec(4500, 4000) },
       referenceLine: 'axis',
+      autoConnect: true,
     });
     c.run('room.create', { storeyId: c.storeyId, point: vec(6000, 2000) });
     c.run('slab.create', {
