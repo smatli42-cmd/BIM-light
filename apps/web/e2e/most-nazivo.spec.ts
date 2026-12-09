@@ -215,3 +215,36 @@ test(`${N3}: program připojený → project_open varuje → po project_save se 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test(`STAV-ai / Rozhodl Code (command.run): command_run posune stěnu v připojené stránce`, async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const client = await bridge();
+  const call = async (name: string, args: Record<string, unknown> = {}) =>
+    json(await client.callTool({ name, arguments: args }));
+  const wallY = (id: string) =>
+    page.evaluate(
+      (w) => (window.__bim!.model().elements[w] as { path?: { start: { y: number } } }).path?.start.y,
+      id,
+    );
+  try {
+    test.skip(await portTaken(client), `port ${PORT} drží jiný most (víc oken Claude Code); v CI je volný`);
+    await page.goto('./?ukazka=most-nazivo');
+    await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().storeys).length > 1);
+    await connect(page);
+    expect(await call('app_use')).toMatchObject({ using: 'app-1' });
+    expect((await call('command_find', { query: 'posun stěny' })).results).toContainEqual(
+      expect.objectContaining({ name: 'wall.move' }),
+    );
+    const id = ((await call('command_run', { name: 'wall.list' })) as { id: string }[])[0]?.id ?? '';
+    const y = await wallY(id);
+    expect(
+      await call('command_run', { name: 'wall.move', args: { wallIds: [id], vector: { x: 0, y: 250 } } }),
+    ).not.toHaveProperty('error');
+    await expect.poll(() => wallY(id)).not.toBe(y);
+    expect((await call('app_state')).undo).toContain('AI: Přesunout');
+  } finally {
+    await client.close();
+  }
+});

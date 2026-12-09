@@ -46,7 +46,11 @@ function captureReply(d: LiveCapture): McpResult {
 }
 
 /** Nástroje, které mohou zahodit nebo přepsat práci (klient MCP je může nechat potvrdit). */
-const DESTRUCTIVE = new Set(['stair.delete', 'project.open', 'project.save']);
+const DESTRUCTIVE = new Set(['stair.delete', 'project.open', 'project.save', 'command.run']);
+
+/** Jméno pro podobu výsledku: command.run s drawing.render vrátí obrázek jako drawing_render. */
+export const replyName = (name: string, args: Record<string, unknown>): string =>
+  name === 'command.run' && typeof args['name'] === 'string' ? args['name'] : name;
 
 /** Nástroje šablon běží asynchronně (složka šablon přes Platform) – volá je Router přes templateTool. */
 export const TEMPLATE_TOOL_NAMES = new Set(TEMPLATE_TOOLS.map((t) => t.name));
@@ -134,7 +138,7 @@ export class Bridge {
     }
     const r = this.session.call(t.name, args);
     if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
-    return this.reply(t.name, r.data);
+    return this.reply(replyName(t.name, args), r.data);
   }
 
   private image(data: unknown): McpResult {

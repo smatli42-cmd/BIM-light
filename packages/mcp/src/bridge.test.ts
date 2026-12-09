@@ -51,7 +51,8 @@ describe(`${P}: seznam nástrojů`, () => {
     // a ze souboru (kopie mezi projekty); 31: app_list, app_use, app_state (most naživo, M1); 34: app_capture, app_view, app_selection (M2);
     // 37: template_list, template_saveAs, project_newFromTemplate (šablony projektu, SP3);
     // 40: project_applyStandards, project_templateStatus, template_update (převzít nastavení, SP4).
-    expect(tools.length).toBeLessThanOrEqual(40);
+    // 42: command_find, command_run (celý registr, 2026-12-09).
+    expect(tools.length).toBeLessThanOrEqual(42);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
       expect(t.inputSchema['type']).toBe('object');

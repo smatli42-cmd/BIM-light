@@ -146,6 +146,25 @@ describe(`${P} / M1 – most s falešnou stránkou`, () => {
     });
   });
 
+  it(`STAV-ai / Rozhodl Code (command.run): command_run posune stěnu v programu, neznámé jméno odmítne`, async () => {
+    const { pages, router } = setup();
+    const page = fakePage(pages);
+    await router.callTool('app_use');
+    const walls = json(await router.callTool('command_run', { name: 'wall.list' })) as unknown as {
+      id: string;
+    }[];
+    const before = page.editor.model;
+    const r = await router.callTool('command_run', {
+      name: 'wall.move',
+      args: { wallIds: [walls[0]?.id], vector: { x: 0, y: 300 } },
+    });
+    expect(r.isError).toBeFalsy();
+    expect(page.editor.model).not.toBe(before);
+    expect(page.editor.history.at(-1)).toBe('AI: Přesunout');
+    const bad = await router.callTool('command_run', { name: 'app.reload' });
+    expect(json(bad)['error']).toMatchObject({ code: 'unknown-tool' });
+  });
+
   it(`${P} / RC 6: odpojení během dávky = rollback v programu a chyba disconnected`, async () => {
     const { pages, router } = setup();
     const page = fakePage(pages);
