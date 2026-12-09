@@ -5,6 +5,23 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### Soubor vs. připojený program (2026-12-09, hlášení uživatele: AI přidala schodiště do souboru, plátno beze změny)
+
+- `project_open` / `project_newFromTemplate` při připojené stránce: soubor se otevře (neodmítá), výsledek nese
+  `liveWarning` „Přepnuto na soubor; změny se v programu neukážou…“.
+- `project_save` v režimu soubor: stránka se stejným projektem (GlobalId) dostane obsah souboru (`call` nástroje
+  `app.reload`, není v sadě pro AI) a načte ho jako Soubor › Otevřít (verze „otevřeno“ v prohlížeči, nové
+  sezení). Neuložené změny v programu = dotaz; Zrušit = nic se nemění, AI dostane `program › refused`.
+  Výsledek `project_save › program` {reloaded, reason, tellUser}. Jiný projekt / starší stránka = rada
+  Soubor › Otevřít. Během dávky AI nebo náhledu okna AI se nenačítá (`busy`).
+- Stránka posílá v `hello` a `status` nepovinné `projectId`; protokol zůstal ve verzi 1.
+- Instrukce mostu a popisy `project_open`, `project_save`, `project_newFromTemplate`: když je program připojený,
+  pracuj v programu (`app_use`), soubor jen na výslovný pokyn.
+- Fronta MV1209-1: po `app_use` a po vypršení 2 min most stránkám pošle `welcome` bez „volá vás“.
+- Testy: protokol (jádro), most (`live-reload.test.ts`), stránka (`live-reload.test.ts`), e2e
+  `most-nazivo.spec.ts` (varování, odmítnutí, načtení); e2e pomocníci rozděleni do `most-nazivo-helpers.ts`.
+  Okna Claude Code je třeba spustit znovu (nový most).
+
 ### Výběr mostu „okno, které volá“ (2026-12-09, připomínka uživatele: čtyři tlačítka se stejnou složkou)
 
 - `app_list` v okně, které ještě nepracuje ve stránce, zapne „volá vás“ na 2 minuty a vrátí `calling`
@@ -224,6 +241,20 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     platnost 2 minuty. Opakované `welcome` místo nové zprávy – starší stránka ho ignoruje.
 42. Nabídka se znovu neskenuje: stránky s otevřenou nabídkou drží spojení se všemi mosty, takže volání dostanou
     hned novým `welcome`. Dva volající najednou = výběr (volající první).
+
+## Rozhodl Code – soubor vs. program (k potvrzení)
+
+43. Týž projekt = shoda GlobalId projektu (`project.id`), ne názvu – název „Nový projekt“ mají skoro všechny
+    projekty. Stránka bez `projectId` (starší) se nenačítá, AI dostane radu Soubor › Otevřít.
+44. Načtení po uložení jde jen do první stránky s týmž projektem; režim mostu zůstane „soubor“ (AI si soubor
+    zvolila), varování ji posílá do `app_use`.
+45. Dotaz na neuložené změny je `window.confirm` jako u ostatních odchodů z projektu; most čeká na odpověď až
+    5 minut. Rozpracovaná práce zůstane ve verzích v prohlížeči (průběžné uložení před načtením).
+46. Odkaz na soubor (Ctrl+S přepíše) zůstane jen při stejném názvu souboru; jinak první uložení = Uložit jako.
+    Bez kontroly „kopie projektu“ (Otevřít ji dělá) – jde o týž projekt, který AI uložila.
+47. Nová scéna se nepřidala (jako 40): chování potřebuje běžící most; hlídá ho test mostu a e2e.
+48. MV1209-2 (stránka ve výběru se počítá za připojenou) jsem nevzal – mění, kdy most stránku vidí, a tím
+    všechny testy mostu; zůstává ve frontě.
 
 ## Rozhodl Code – most naživo M2 (k potvrzení)
 

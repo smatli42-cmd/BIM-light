@@ -127,6 +127,11 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
 - **Tlačítko „volá vás“ se neukáže** – okno Claude Code běží se starším mostem; po `git pull` ho spusť znovu.
 - **Nové nástroje (`app_capture`…) AI nevidí** – po `git pull` spusť Claude Code znovu, most se načte jen
   při startu.
+- **AI změnila soubor, program ukazuje starý stav** – okno Claude Code otevřelo soubor (`project_open`)
+  místo práce v programu. Most to AI teď hlásí (změny se v programu neukážou) a po uložení souboru se program
+  s týmž projektem načte sám – při neuložených změnách se zeptá (Zrušit = program zůstane, jak je). Jiný
+  projekt nebo starší stránka: Soubor › Otevřít a vyber uložený soubor. Chceš-li práci rovnou na plátně,
+  řekni AI „pracuj v otevřeném programu“.
 - **Snímek 3D hlásí „Okno 3D není otevřené“** – AI má nejdřív zavolat `app_view` s `mode: 3d`; řekni jí to.
 - **Obrázek bez textů** – na počítači chybí systémové písmo (Arial / DejaVu Sans); kresba je jinak úplná.
 - **Kontrola kvality nástrojů:** `npm run eval:ai` projde sadu 12 zkušebních zadání bez AI (postup s AI je
