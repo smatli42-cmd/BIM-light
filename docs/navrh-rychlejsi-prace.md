@@ -78,6 +78,24 @@ AI, grafika přes jednu funkci, velikost souborů, veřejné repo bez reálných
 
 - Řádek v `docs/modely-chybovost.md` dostane sloupec **doba** (zadání → zapracováno do `main`) a počet kol
   připomínek. Po 5 balících koordinátor porovná se dneškem; když se nezrychlí, návrh se upraví.
+- Měří se tři čísla (koordinátor je bere z času založení a poslední aktivity session a ze stránky Actions):
+  **A** zadání → první verze k vyzkoušení (web / náhled), **B** počet kol připomínek do „hotovo“,
+  **C** zadání → zapracováno do `main`. K tomu doba CI a počet zrušených běhů.
+
+**Výchozí stav – kroky 2026-12-09 postaru (A = C, zadání → na webu):**
+
+| Krok | Model | A | Pozn. |
+|---|---|---|---|
+| DS1a – deska sleduje stěny | Opus high | 72 min | větší krok, migrace |
+| Most – okno, které volá | Opus medium | 50 min | |
+| DS1b – nová stěna naváže desku | Sonnet high | ~60 min | CI zrušena souběžným pushem, čekal na cizí běh |
+| Most – soubor vs. program | Opus medium | 51 min | |
+| Most – všechny příkazy | Opus high | 44 min | |
+| Tenké čáry schodiště | Sonnet high | 79 min | malá změna výchozí hodnoty; CI zrušena, flaky test 3× |
+| Most – port na požádání | Opus medium | 60 min | CI zrušena souběžným pushem |
+
+Medián **~60 min** na krok bez ohledu na velikost; CI 21–23 min, 4 zrušené běhy za den. Cíl po zavedení:
+drobnost do 20 min, balík A do 45 min, CI ~5 min, 0 zrušených běhů.
 
 ## 3. Co se změní v pravidlech (po schválení)
 
