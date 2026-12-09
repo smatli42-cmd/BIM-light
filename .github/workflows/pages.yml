@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     # Nikdy se neruší v půlce; čekající nasazení smí nahradit novější (bere nejnovější sestavení obou větví).
     concurrency:
       group: pages
@@ -58,5 +58,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # GitHub občas právě nahraný balík „github-pages“ nenajde (2026-12-09) – jeden pokus navíc.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Počkat před druhým pokusem
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5

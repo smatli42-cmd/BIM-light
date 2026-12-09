@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { pickRun } from './pages-pick.mjs';
 
@@ -26,5 +27,16 @@ describe('navrh-rychlejsi-prace 2.2: web se skládá z posledního otestovaného
   });
   it('navrh-rychlejsi-prace 2.2: bez sestavení větve nevrátí nic', () => {
     expect(pickRun([artifact(10, 'main')], 'nahled')).toBeNull();
+  });
+});
+
+describe('navrh-rychlejsi-prace 2.2: nasazení náhledu nezůstane viset na chvilkové chybě GitHubu', () => {
+  it('navrh-rychlejsi-prace 2.2: po neúspěšném nasazení následuje jeden druhý pokus', () => {
+    const steps = readFileSync('.github/workflows/pages.yml', 'utf8').split(/\n {6}- /);
+    const deploys = steps.filter((s) => s.includes('actions/deploy-pages@'));
+    expect(deploys).toHaveLength(2);
+    expect(deploys[0]).toContain('continue-on-error: true');
+    expect(deploys[1]).toContain("if: steps.deployment.outcome == 'failure'");
+    expect(deploys[1]).not.toContain('continue-on-error');
   });
 });
