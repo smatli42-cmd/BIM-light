@@ -3,11 +3,12 @@
 // welcome a při jednom se připojí rovnou, při více ukáže výběr (volající most první, jediný volající = rovnou).
 // Volání nástrojů od mostu spustí live-runner; odpojení nebo Přerušit vrátí rozpracovanou dávku (RC 6). Jedno spojení na stránku, platí pro právě
 // otevřený projekt (Nový / Otevřít vymění sezení, spojení zůstane).
-import { LIVE_PORTS, parseBridgeMessage, type ToolReply } from '@bim-light/core';
+import { LIVE_PORTS, LIVE_RELOAD_TOOL, parseBridgeMessage, type ToolReply } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
 import { callingFirst, clientName, onlyCaller, type BridgeChoice } from './live-label.ts';
 import { busyOf, probe, type Found } from './live-probe.ts';
+import { liveReload } from './live-reload.ts';
 import { abortLive, runLiveCall } from './live-runner.ts';
 
 export { setLiveSocketFactory } from './live-probe.ts';
@@ -43,7 +44,8 @@ function sendStatus(force = false) {
   const busy = busyOf(current);
   if (!force && busy === lastBusy) return;
   lastBusy = busy;
-  socket.send(JSON.stringify({ type: 'status', projectName: current.model.project.name, busy }));
+  const { name: projectName, id: projectId } = current.model.project;
+  socket.send(JSON.stringify({ type: 'status', projectName, projectId, busy }));
 }
 
 /** Soubor › Připojit AI: najde mosty a při jednom se připojí rovnou. */
@@ -135,7 +137,9 @@ function onCall(raw: string) {
   };
   const run = (): Promise<void> | undefined => {
     if (ws !== socket || !current) return undefined;
-    const r = runLiveCall(current, m.tool, m.args);
+    // Načtení souboru po project_save mostu (není nástroj sady pro AI, starší stránka ho nezná).
+    const r =
+      m.tool === LIVE_RELOAD_TOOL ? liveReload(current, m.args) : runLiveCall(current, m.tool, m.args);
     if (r instanceof Promise) return r.then(send);
     send(r);
     return undefined;

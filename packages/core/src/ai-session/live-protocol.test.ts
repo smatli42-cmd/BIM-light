@@ -11,6 +11,7 @@ import {
   LIVE_ORIGINS,
   LIVE_PORTS,
   LIVE_PROTOCOL_VERSION,
+  LIVE_RELOAD_TOOL,
   parseBridgeMessage,
   parsePageMessage,
 } from './live-protocol.ts';
@@ -82,6 +83,28 @@ describe(`${P} / část 4 – protokol a bezpečnost`, () => {
     expect(LIVE_PROTOCOL_VERSION).toBe(1);
     expect(parseBridgeMessage('{"type":"call","id":3,"tool":"stair.get","args":[]}')).toBeNull();
     expect(parseBridgeMessage('{"type":"call","id":"3","tool":"stair.get","args":{}}')).toBeNull();
+  });
+
+  it(`${P} / soubor vs. program: projectId v hello / status je nepovinný text; app.reload není v sadě pro AI`, () => {
+    const hello = {
+      type: 'hello',
+      protocol: 1,
+      appVersion: 'w',
+      schemaVersion: 1,
+      projectName: 'D',
+      url: 'u',
+      busy: false,
+    };
+    expect(parsePageMessage(JSON.stringify({ ...hello, projectId: 'g1' }))).toMatchObject({
+      projectId: 'g1',
+    });
+    expect(parsePageMessage(JSON.stringify({ ...hello, projectId: 5 }))).toBeNull();
+    const status = { type: 'status', projectName: 'X', projectId: 'g1', busy: false };
+    expect(parsePageMessage(JSON.stringify(status))).toMatchObject({ projectId: 'g1' });
+    // Protokol zůstává 1: starší stránka app.reload nezná a odpoví unknown-tool (most pak poradí Soubor › Otevřít).
+    expect(LIVE_PROTOCOL_VERSION).toBe(1);
+    expect(LIVE_PAGE_TOOLS.has(LIVE_RELOAD_TOOL)).toBe(false);
+    expect(LIVE_TOOLS.some((t) => t.name === LIVE_RELOAD_TOOL)).toBe(false);
   });
 
   it(`${P} / část 3: nástroje app.* mají popis a příklady; stránka přijme jen sadu`, () => {

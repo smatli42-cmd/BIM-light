@@ -98,3 +98,30 @@ export async function saveProjectFile(
     .catch((e: unknown) => ({ ok: false as const, error: why(e), quota: false }));
   return v.ok ? { ok: true, ref, label } : { ok: true, ref, label, warning: v.error };
 }
+
+export type LoadTextResult =
+  | {
+      readonly ok: true;
+      readonly model: Model;
+      readonly migratedFrom?: number | undefined;
+      readonly issues: readonly IntegrityIssue[];
+    }
+  | { readonly ok: false; readonly error: string };
+
+/**
+ * Načtení textu souboru, který uložil most k AI (navrh-most-nazivo, načtení po project_save): stejné čtení
+ * a verze v úložišti jako Otevřít, jen bez dialogu a bez kontroly kopie – jde o týž projekt (týž GlobalId).
+ */
+export async function loadProjectText(
+  archive: ProjectArchive,
+  text: string,
+  fileName: string,
+): Promise<LoadTextResult> {
+  const r = parseProject(text);
+  if (!r.ok) return { ok: false, error: `${fileName}: ${r.error}` };
+  const kind = r.migratedFrom === undefined ? 'opened' : 'original';
+  await archive
+    .save({ model: r.model, kind, dirty: false, text, fileName, schemaVersion: r.migratedFrom })
+    .catch(() => undefined);
+  return { ok: true, model: r.model, migratedFrom: r.migratedFrom, issues: r.issues };
+}

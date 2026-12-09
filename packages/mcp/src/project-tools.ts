@@ -9,7 +9,9 @@ export const PROJECT_TOOLS: readonly ToolDescription[] = [
       'Otevře projektový soubor BIM-light (.bim, jak ho ukládá web; starší verze projde migracemi) a vrátí ' +
       'souhrn (project.summary). create: true založí nový soubor – prázdný, nebo ze sample = klíč ukázky ' +
       'z aplikace (?ukazka=…, např. schodiste-ai-hala = prázdná hala pro schodiště, dum = ukázkový dům). ' +
-      'Pracuje se jen s tímto souborem; změny se zapíšou až project.save. Neuložené změny předchozího ' +
+      'Pracuje se jen s tímto souborem; změny se zapíšou až project.save. Když je program připojený ' +
+      '(app.list › apps), pracuj v programu (app.use); soubor otevírej jen na výslovný pokyn uživatele – ' +
+      'výsledek pak nese liveWarning. Neuložené změny předchozího ' +
       'souboru otevření odmítne (uložit, nebo discard: true); otevřená dávka ho odmítne vždy.',
     inputSchema: {
       type: 'object',
@@ -32,7 +34,9 @@ export const PROJECT_TOOLS: readonly ToolDescription[] = [
     name: 'project.save',
     description:
       'Uloží projekt do otevřeného souboru (nebo do path = Uložit jako; existující cizí soubor jen ' +
-      's overwrite, a jen soubor, který je projekt BIM-light). Otevřená dávka (ai.batch) uložení brání. Soubor jde pak otevřít na webu přes Soubor › Otevřít.',
+      's overwrite, a jen soubor, který je projekt BIM-light). Otevřená dávka (ai.batch) uložení brání. ' +
+      'Připojený program s týmž projektem soubor sám načte (výsledek program › reloaded; neuložené změny v něm ' +
+      '= dotaz uživatele, odmítnutí = program › refused); jinak ho uživatel otevře Soubor › Otevřít.',
     inputSchema: {
       type: 'object',
       properties: {

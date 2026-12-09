@@ -35,6 +35,7 @@ function hello(s: Session): LiveHello {
     appVersion: `web ${import.meta.env.MODE}`,
     schemaVersion: SCHEMA_VERSION,
     projectName: s.model.project.name,
+    projectId: s.model.project.id,
     url: typeof location === 'undefined' ? '' : location.href,
     busy: busyOf(s),
   };

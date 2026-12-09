@@ -5,6 +5,10 @@
 // chybu z konzole; snímek je PNG správné velikosti a není jedné barvy. Most poslouchá na testovacím portu 17325
 // (běží-li u vývojáře jiný most, stránka nabídne výběr – v M1 se k volajícímu mostu připojí sama); testy souboru
 // běží po sobě (stránka zkouší všechny porty).
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { serializeProject, type Model } from '@bim-light/core';
 import { expect, test } from './base.ts';
 import {
   bridge,
@@ -19,6 +23,7 @@ import {
 
 const N = 'navrh-most-nazivo / M1';
 const N2 = 'navrh-most-nazivo / M2';
+const N3 = 'navrh-most-nazivo / soubor vs. program';
 test.describe.configure({ mode: 'default' });
 
 test(`${N}: Připojit AI → dávka se schodištěm → app_state → jeden krok Zpět; odpojení vrátí dávku`, async ({
@@ -157,5 +162,56 @@ test(`${N2}: výběr → snímek půdorysu → podlaží a 3D → snímek 3D →
     expect(state.undo).toEqual([]);
   } finally {
     await client.close();
+  }
+});
+
+test(`${N3}: program připojený → project_open varuje → po project_save se program načte (odmítnutí nic nemění)`, async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const client = await bridge();
+  const dir = mkdtempSync(join(tmpdir(), 'bim-e2e-'));
+  const call = async (name: string, args: Record<string, unknown> = {}) =>
+    json(await client.callTool({ name, arguments: args }));
+  try {
+    test.skip(await portTaken(client), `port ${PORT} drží jiný most (víc oken Claude Code); v CI je volný`);
+    await page.goto('./?ukazka=most-nazivo');
+    await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().storeys).length > 1);
+    // Soubor s týmž projektem (týž GlobalId), jak by ho uživatel dřív uložil.
+    const path = join(dir, 'hala.bim').split('\\').join('/');
+    writeFileSync(path, serializeProject((await page.evaluate(() => window.__bim!.model())) as Model));
+    await connect(page);
+    // V programu je neuložená změna (schodiště od AI).
+    expect(await call('app_use')).toMatchObject({ using: 'app-1' });
+    const storeyId = (await call('project_summary')).storeys[0].id as string;
+    const preset = { storeyId, shape: 'straight', origin: { x: 600, y: 300 }, width: 1000 };
+    expect((await call('stair_createPreset', preset)).error).toBeUndefined();
+    await expect.poll(() => stairs(page)).toBe(1);
+
+    // AI otevře soubor: neodmítne, ale varuje, že se změny v programu neukážou.
+    const opened = await call('project_open', { path });
+    expect(opened.liveWarning).toMatch(/v programu neukážou/);
+    expect(await call('stair_createPreset', { ...preset, origin: { x: 1800, y: 300 } })).not.toHaveProperty(
+      'error',
+    );
+    expect(await call('stair_createPreset', { ...preset, origin: { x: 3000, y: 300 } })).not.toHaveProperty(
+      'error',
+    );
+
+    // Uložení: program má neuložené změny → dotaz; Zrušit = program beze změny, AI dostane refused.
+    page.once('dialog', (d) => void d.dismiss());
+    expect((await call('project_save')).program).toMatchObject({ reloaded: false, refused: true });
+    expect(await stairs(page)).toBe(1);
+
+    // Znovu a OK: program načte soubor (dvě schodiště ze souboru), v záhlaví je jeho název.
+    page.once('dialog', (d) => void d.accept());
+    expect((await call('project_save')).program).toMatchObject({ reloaded: true, discardedUnsaved: true });
+    await expect.poll(() => stairs(page)).toBe(2);
+    await expect(page.getByTestId('project-title')).toHaveText('hala');
+    // Spojení zůstalo; stránka hlásí týž projekt.
+    expect((await call('app_list')).apps).toMatchObject([{ projectId: expect.any(String) }]);
+  } finally {
+    await client.close();
+    rmSync(dir, { recursive: true, force: true });
   }
 });

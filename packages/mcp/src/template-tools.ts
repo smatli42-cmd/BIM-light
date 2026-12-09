@@ -65,7 +65,8 @@ export const TEMPLATE_TOOLS: readonly ToolDescription[] = [
     name: 'project.newFromTemplate',
     description:
       'Založí nový projektový soubor (.bim) ze šablony a otevře ho (jako project_open). templateId z template_list; ' +
-      'bez něj BIM-light – základní. Projekt převezme styly, typy, podlaží a pohledy šablony a pamatuje si ji.',
+      'bez něj BIM-light – základní. Projekt převezme styly, typy, podlaží a pohledy šablony a pamatuje si ji. ' +
+      'Jen na výslovný pokyn uživatele, když je program připojený (jinak app.use; výsledek pak nese liveWarning).',
     inputSchema: {
       type: 'object',
       properties: {

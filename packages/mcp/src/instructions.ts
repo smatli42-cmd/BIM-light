@@ -4,7 +4,10 @@ import { STAIR_GUIDE } from '@bim-light/core';
 
 export const INSTRUCTIONS = [
   STAIR_GUIDE,
-  'Kde pracuješ: když uživatel nedá cestu k souboru („v otevřeném projektu…“), pracuj v otevřeném programu:',
+  'Kde pracuješ: když je program připojený (app_list › apps), pracuj v programu (app_use); soubor otevírej jen',
+  'na výslovný pokyn uživatele (project_open pak vrátí liveWarning – změny se v programu neukážou; po project_save',
+  'se program s týmž projektem sám načte, výsledek program › reloaded, jinak řekni uživateli Soubor › Otevřít).',
+  'Když uživatel nedá cestu k souboru („v otevřeném projektu…“), pracuj v otevřeném programu:',
   'app_list (stránky, kde uživatel klikl Soubor › Připojit AI), app_use (při jedné stránce bez appId). Zápisy pak',
   'uživatel vidí hned na plátně; celou úpravu podle jedné věty dělej v ai_batch begin … commit (jeden krok Zpět',
   '„AI: název“). Ověřovací smyčka v programu: po každém zápisu app_capture (snímek plátna, jak ho vidí uživatel;',

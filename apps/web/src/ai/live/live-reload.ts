@@ -1,0 +1,77 @@
+// Načtení souboru po project_save mostu (navrh-most-nazivo, oprava 2026-12-09): AI pracovala v souboru, který
+// má stránka otevřený (týž GlobalId projektu), a uložila ho – stránka ho načte stejnou cestou jako Soubor ›
+// Otevřít (verze v prohlížeči, nové sezení = nový stav, Zpět začíná znovu). Neuložené změny v programu = dotaz
+// uživatele; odmítnutí nic nemění a AI dostane `refused`. Během dávky AI nebo náhledu okna AI se nenačítá.
+import {
+  LIVE_RELOAD_REFUSED,
+  loadProjectText,
+  type Model,
+  type ProjectArchive,
+  type ToolReply,
+} from '@bim-light/core';
+import { openSession } from '../../app/boot.ts';
+import { browserArchive } from '../../platform/project-platform.ts';
+import { editLock } from '../../session/edit-lock.ts';
+import {
+  flushAutosave,
+  isDirty,
+  projectState,
+  projectTitle,
+  type ProjectInit,
+} from '../../session/project.ts';
+import type { Session } from '../../session/session.ts';
+import { aiState } from '../ai-state.ts';
+
+const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
+
+/** Co stránka k načtení potřebuje (v testu náhrady: dotaz, otevření sezení, úložiště). */
+export interface ReloadDeps {
+  confirm(text: string): boolean;
+  open(model: Model, init: ProjectInit): Session;
+  load: typeof loadProjectText;
+  archive: ProjectArchive;
+}
+
+const browserDeps: ReloadDeps = {
+  confirm: (t) => window.confirm(t),
+  open: openSession,
+  load: loadProjectText,
+  archive: browserArchive,
+};
+
+/** Důvod, proč teď nenačítat (dávka AI, okno AI), nebo null. */
+function blocked(s: Session): ToolReply | null {
+  if (editLock(s))
+    return fail('busy', 'V programu běží úprava AI (dávka) – soubor se nenačetl. Nejdřív ai_batch commit.');
+  if (aiState(s).status !== 'idle')
+    return fail('busy', 'V programu čeká náhled okna AI (Potvrdit / Zahodit) – soubor se nenačetl.');
+  return null;
+}
+
+export async function liveReload(
+  s: Session,
+  args: Record<string, unknown>,
+  deps: ReloadDeps = browserDeps,
+): Promise<ToolReply> {
+  const { fileName, text, projectId } = args;
+  if (typeof fileName !== 'string' || typeof text !== 'string' || typeof projectId !== 'string')
+    return fail('invalid', 'app.reload čeká fileName, text a projectId');
+  if (s.model.project.id !== projectId)
+    return fail('other-project', 'V programu je teď otevřený jiný projekt – soubor se nenačetl.');
+  const busy = blocked(s);
+  if (busy) return busy;
+  const dirty = isDirty(s);
+  const ask =
+    `AI uložila soubor ${fileName}. Načíst ho do programu? Neuložené změny projektu „${projectTitle(s)}“ ` +
+    'se zahodí (zůstanou jen ve verzích v prohlížeči).';
+  if (dirty && !deps.confirm(ask))
+    return fail(LIVE_RELOAD_REFUSED, 'Uživatel odmítl načíst soubor – program ukazuje svůj stav.');
+  await flushAutosave(s, deps.archive);
+  const r = await deps.load(deps.archive, text, fileName);
+  if (!r.ok) return fail('file', r.error);
+  // Odkaz na soubor (Ctrl+S přepíše) jen u souboru stejného jména; jinak první uložení = Uložit jako.
+  const ref = projectState(s).ref;
+  const n = deps.open(r.model, { ref: ref?.name === fileName ? ref : undefined, fileName, issues: r.issues });
+  n.toast(`AI uložila ${fileName} – program ho načetl.`);
+  return { ok: true, data: { reloaded: true, fileName, discardedUnsaved: dirty } };
+}

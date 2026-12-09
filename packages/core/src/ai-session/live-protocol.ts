@@ -38,6 +38,8 @@ export interface LiveHello {
   readonly appVersion: string;
   readonly schemaVersion: number;
   readonly projectName: string;
+  /** GlobalId otevřeného projektu – most podle něj pozná stránku s týmž projektem (načtení po project_save). */
+  readonly projectId?: string;
   readonly url: string;
   /** Projekt upravuje AI (otevřená dávka mostu nebo okna AI). */
   readonly busy: boolean;
@@ -47,6 +49,8 @@ export interface LiveHello {
 export interface LiveStatus {
   readonly type: 'status';
   readonly projectName: string;
+  /** GlobalId projektu (starší stránka ho neposílá). */
+  readonly projectId?: string;
   readonly busy: boolean;
 }
 
@@ -91,6 +95,23 @@ export interface LiveCall {
   readonly args: Record<string, unknown>;
 }
 
+/**
+ * Volání `call` s tímto nástrojem: most uložil soubor projektu, který má stránka otevřený, a stránka ho načte
+ * jako Soubor › Otevřít (neuložené změny = dotaz uživatele). Není v sadě pro AI ani v LIVE_PAGE_TOOLS – starší
+ * stránka odpoví `unknown-tool` a most poradí uživateli Soubor › Otevřít (protokol zůstává ve verzi 1).
+ */
+export const LIVE_RELOAD_TOOL = 'app.reload';
+
+export interface LiveReloadArgs {
+  /** Název souboru (s příponou), jak ho stránka ukáže v záhlaví. */
+  readonly fileName: string;
+  /** Obsah souboru .bim. */
+  readonly text: string;
+}
+
+/** Odpověď stránky na načtení: uživatel odmítl zahodit neuložené změny. */
+export const LIVE_RELOAD_REFUSED = 'refused';
+
 export type PageMessage = LiveHello | LiveStatus | LiveReply;
 export type BridgeMessage = LiveWelcome | LiveRefuse | LiveCall;
 
@@ -118,6 +139,7 @@ export function parsePageMessage(raw: string): PageMessage | null {
   const o = parse(raw);
   if (!o) return null;
   const hello = ['appVersion', 'projectName', 'url'].every((k) => str(o, k));
+  if (!optStr(o, 'projectId')) return null;
   if (o['type'] === 'hello' && hello && num(o, 'protocol') && num(o, 'schemaVersion') && bool(o, 'busy'))
     return o as unknown as LiveHello;
   if (o['type'] === 'status' && str(o, 'projectName') && bool(o, 'busy')) return o as unknown as LiveStatus;

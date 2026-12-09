@@ -89,6 +89,11 @@ export class Bridge {
     return this.path;
   }
 
+  /** GlobalId projektu v otevřeném souboru (stránka s týmž projektem se po uložení načte). */
+  get projectId(): string | null {
+    return this.session?.model.project.id ?? null;
+  }
+
   /** Popis nástroje k jménu z MCP (stair_create → stair.create). */
   tool(mcpName: string): ToolDescription | undefined {
     return this.byMcp.get(mcpName);

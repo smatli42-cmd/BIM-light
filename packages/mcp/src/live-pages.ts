@@ -21,6 +21,8 @@ export interface PageSocket {
 export interface PageInfo {
   readonly appId: string;
   readonly projectName: string;
+  /** GlobalId otevřeného projektu (starší stránka ho neposílá). */
+  readonly projectId?: string;
   readonly url: string;
   readonly appVersion: string;
   readonly schemaVersion: number;
@@ -61,6 +63,12 @@ const DISCONNECTED: ToolReply = {
   },
 };
 
+/** Název a GlobalId projektu ze zprávy stránky (GlobalId jen od novější stránky). */
+const projectOf = (m: { projectName: string; projectId?: string | undefined }) => ({
+  projectName: m.projectName,
+  ...(m.projectId ? { projectId: m.projectId } : {}),
+});
+
 /** Tento most, jak ho vidí stránka v nabídce Připojit AI (app_list › bridge). */
 export interface BridgeInfo {
   readonly port: number;
@@ -74,6 +82,7 @@ export class LivePages {
   private callSeq = 0;
   /** Do kdy (ms) most „volá“ – stránka ho v nabídce Připojit AI zvýrazní; 0 = nevolá. */
   private callingUntil = 0;
+  private callingTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private readonly options: LivePagesOptions) {}
 
@@ -84,8 +93,7 @@ export class LivePages {
       const msg = parsePageMessage(raw);
       if (!msg) return;
       if (msg.type === 'hello') page = page ?? this.hello(socket, msg);
-      else if (page && msg.type === 'status')
-        page.info = { ...page.info, projectName: msg.projectName, busy: msg.busy };
+      else if (page && msg.type === 'status') page.info = { ...page.info, ...projectOf(msg), busy: msg.busy };
       else if (page && msg.type === 'reply') this.reply(page, msg);
     });
     socket.onClose(() => {
@@ -104,9 +112,9 @@ export class LivePages {
       return null;
     }
     const appId = `app-${++this.seq}`;
-    const { projectName, url, appVersion, schemaVersion, busy } = msg;
+    const { url, appVersion, schemaVersion, busy } = msg;
     const page: Page = {
-      info: { appId, projectName, url, appVersion, schemaVersion, busy },
+      info: { appId, ...projectOf(msg), url, appVersion, schemaVersion, busy },
       socket,
       pending: new Map(),
     };
@@ -127,13 +135,26 @@ export class LivePages {
   /** AI v tomto okně hledá stránku: 2 min „volá vás“; připojené stránky (otevřená nabídka) to dostanou hned. */
   startCalling(): string {
     this.callingUntil = this.nowMs() + CALLING_MS;
-    for (const p of this.pages.values()) p.socket.send(this.welcome());
+    this.announce();
+    // Po vypršení se stránky (otevřená nabídka Připojit AI) dozví, že most už nevolá (MV1209-1).
+    if (this.callingTimer) clearTimeout(this.callingTimer);
+    this.callingTimer = setTimeout(() => this.stopCalling(), CALLING_MS);
+    (this.callingTimer as { unref?: () => void }).unref?.();
     return new Date(this.callingUntil).toISOString();
   }
 
-  /** Okno už pracuje ve stránce (app_use) – volat není třeba. */
+  /** Okno už pracuje ve stránce (app_use), nebo volání vypršelo – stránky to dostanou hned (MV1209-1). */
   stopCalling() {
+    if (this.callingTimer) clearTimeout(this.callingTimer);
+    this.callingTimer = null;
+    if (!this.callingUntil) return;
     this.callingUntil = 0;
+    this.announce();
+  }
+
+  /** Nové `welcome` všem stránkám (změna „volá vás“). */
+  private announce() {
+    for (const p of this.pages.values()) p.socket.send(this.welcome());
   }
 
   calling(): boolean {
@@ -167,15 +188,18 @@ export class LivePages {
   }
 
   /** Zavolá nástroj ve stránce; odpojení nebo nečinnost stránky = chyba, nikdy výjimka. */
-  call(appId: string, tool: string, args: Record<string, unknown>): Promise<ToolReply> {
+  call(appId: string, tool: string, args: Record<string, unknown>, timeoutMs?: number): Promise<ToolReply> {
     const page = this.pages.get(appId);
     if (!page) return Promise.resolve(DISCONNECTED);
     const id = ++this.callSeq;
     return new Promise((resolve) => {
-      const timer = setTimeout(() => {
-        page.pending.delete(id);
-        resolve({ ok: false, error: { code: 'timeout', message: 'Stránka BIM-light neodpověděla včas.' } });
-      }, this.options.timeoutMs ?? 60_000);
+      const timer = setTimeout(
+        () => {
+          page.pending.delete(id);
+          resolve({ ok: false, error: { code: 'timeout', message: 'Stránka BIM-light neodpověděla včas.' } });
+        },
+        timeoutMs ?? this.options.timeoutMs ?? 60_000,
+      );
       page.pending.set(id, (r) => {
         clearTimeout(timer);
         resolve(r);
@@ -186,6 +210,7 @@ export class LivePages {
 
   /** Zavře všechna spojení (konec mostu). */
   closeAll() {
+    if (this.callingTimer) clearTimeout(this.callingTimer);
     for (const p of this.pages.values()) p.socket.close(1001, 'bridge-exit');
   }
 }

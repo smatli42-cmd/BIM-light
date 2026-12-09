@@ -4,6 +4,7 @@
 // stav programu; project_open s cestou přepne zpět na soubor; project_save v programu jen poradí (RC 4).
 import { error, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool } from './bridge.ts';
 import type { LivePages } from './live-pages.ts';
+import { LIVE_WARNING, reloadPages, withField } from './live-reload.ts';
 import { STANDARDS_TOOL_NAMES, type CoreCall } from './standards-tools.ts';
 
 const text = (data: unknown): McpResult => ({ content: [{ type: 'text', text: JSON.stringify(data) }] });
@@ -47,12 +48,15 @@ export class Router {
         t.name === 'project.open'
           ? this.bridge.callTool(mcpName, args)
           : await this.bridge.templateTool(t.name, args);
+      // Okno je připojené k programu: AI se to dozví, ať nepracuje potichu v souboru (hlášení 2026-12-09).
+      const live = this.appId !== null || this.pages.list().length > 0;
       if (!r.isError) this.appId = null;
-      return r;
+      return live ? withField(r, 'liveWarning', LIVE_WARNING) : r;
     }
     if (t.name === 'template.list') return this.bridge.templateTool(t.name, args);
     if (this.mode === 'file' && (t.name === 'app.state' || !this.bridge.openPath)) this.autoUse();
     if (this.mode === 'file') {
+      if (t.name === 'project.save') return this.save(mcpName, args);
       if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args);
       return TEMPLATE_TOOL_NAMES.has(t.name)
         ? this.bridge.templateTool(t.name, args)
@@ -63,6 +67,15 @@ export class Router {
     // Převzetí nastavení v programu: zdroj přečte most z disku, sloučení udělá jádro ve stránce.
     if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args, this.liveCall());
     return this.forward(t.name, args);
+  }
+
+  /** Uložení souboru; stránka s týmž projektem ho pak načte (výsledek `program`). */
+  private async save(mcpName: string, args: Record<string, unknown>): Promise<McpResult> {
+    const r = this.bridge.callTool(mcpName, args);
+    const id = this.bridge.projectId;
+    if (r.isError || !id) return r;
+    const program = await reloadPages(this.pages, id, this.bridge.openPath);
+    return program ? withField(r, 'program', program) : r;
   }
 
   private listing() {
