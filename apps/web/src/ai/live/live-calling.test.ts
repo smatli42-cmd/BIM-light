@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { FakeSocket } from './live-fake-socket.ts';
 import { connectAi, disconnectAi, liveLink, setLiveSocketFactory } from './live-link.ts';
+import { probe } from './live-probe.ts';
 
 const P = 'navrh-most-nazivo / výběr mostu';
 const hall = () => new Session(buildSample(findSample('schodiste-ai-hala') as Sample, sequentialIds()));
@@ -79,5 +80,15 @@ describe(P, () => {
     FakeSocket.byPort.get(17322)?.close();
     await tick();
     expect(liveLink.status).toBe('off');
+  });
+
+  it(`${P}: most začne volat ještě během hledání ostatních portů – „volá vás“ se neztratí (kontrola rozdílu)`, async () => {
+    const s = hall();
+    FakeSocket.bridges.add(17323);
+    const found = await probe(s, 17323);
+    expect(found?.calling).toBeUndefined();
+    FakeSocket.byPort.get(17323)?.receive(welcome(17323, true));
+    expect(found?.calling).toBe(true);
+    found?.socket.close();
   });
 });

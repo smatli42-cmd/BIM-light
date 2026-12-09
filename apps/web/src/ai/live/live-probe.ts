@@ -58,18 +58,22 @@ export function probe(s: Session, port: number): Promise<Found | null> {
     ws.onopen = () => ws.send(JSON.stringify(hello(s)));
     ws.onerror = () => done(null);
     ws.onclose = () => done(null);
+    /** Nalezený most; welcome, které přijde ještě během hledání ostatních portů, jen obnoví „volá vás“. */
+    let found: { -readonly [K in keyof Found]: Found[K] } | null = null;
     ws.onmessage = (e: MessageEvent) => {
       const m = parseBridgeMessage(String(e.data));
+      if (m?.type === 'welcome' && found) return void (found.calling = m.calling === true);
       if (m?.type === 'welcome') {
         const { client, folder, startedAt, calling } = m;
-        return done({
+        found = {
           port,
           client,
           socket: ws,
           ...(folder ? { folder } : {}),
           ...(startedAt ? { startedAt } : {}),
           ...(calling ? { calling: true } : {}),
-        });
+        };
+        return done(found);
       }
       if (m?.type !== 'refuse') return;
       s.toast(m.message, 'bad');

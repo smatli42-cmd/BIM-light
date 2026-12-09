@@ -82,8 +82,15 @@ export class Router {
   private call() {
     const port = this.pages.port();
     const until = this.pages.startCalling();
-    // Stránka už je u mostu (třeba s otevřenou nabídkou Připojit AI): „volá vás“ dostala, stačí app_use.
-    if (this.pages.list().length) return { until, tellUser: 'Stránka je u mostu – pokračuj app_use.' };
+    // Stránka už je u mostu (třeba s otevřenou nabídkou Připojit AI): „volá vás“ dostala hned. Při jediném
+    // volajícím se připojí sama; volá-li víc oken, musí uživatel tlačítko vybrat (jinak app_use nedostane odpověď).
+    if (this.pages.list().length)
+      return {
+        until,
+        tellUser:
+          `Stránka je u mostu. Má-li uživatel otevřenou nabídku Připojit AI, ať vybere tlačítko „volá vás“ ` +
+          `(port ${port}); pak app_use.`,
+      };
     return {
       until,
       tellUser:
