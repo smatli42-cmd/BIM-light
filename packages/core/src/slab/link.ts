@@ -11,9 +11,9 @@ import { roomGeometry } from '../room/geometry.ts';
 import { findWall } from '../wall/queries.ts';
 import { relinkByContact } from './contact-edges.ts';
 import { shapeFromEdges } from './edge-link.ts';
-import { edgeSegmentCount } from './edge-path.ts';
+import { detachedSegments, edgeSegmentCount } from './edge-path.ts';
 import { normalizeOutline, outlineError } from './geometry.ts';
-import { allSlabs } from './queries.ts';
+import { allSlabs, findSlab } from './queries.ts';
 import type { Slab, SlabEdge, SlabLink } from './types.ts';
 
 export interface SlabShape {
@@ -85,8 +85,12 @@ function touched(before: Model, after: Model, s: Slab): boolean {
 /** Deska s hranami navázanými na stěny podle nového modelu (beze změny = stejný objekt). */
 function followEdges(before: Model, after: Model, s: Slab, notes?: string[]): Slab {
   const edges = s.edges ?? [];
-  // Příkaz změnil počet bodů obrysu a hrany nechal (neznámá úprava tvaru) → hrany znovu podle dotyku.
-  if (edgeSegmentCount(edges) !== s.outline.length) return relinkByContact(after, { ...s, edges: [] }, []);
+  // Příkaz změnil počet bodů obrysu a hrany nechal (neznámá úprava tvaru) → hrany znovu podle dotyku;
+  // odpojené úsečky (zámek) se vezmou z desky před příkazem, ať se potichu nenavážou.
+  if (edgeSegmentCount(edges) !== s.outline.length) {
+    const old = findSlab(before, s.id);
+    return relinkByContact(after, { ...s, edges: [] }, old ? detachedSegments(old) : []);
+  }
   if (!edges.some((e) => e.link) || !touched(before, after, s)) return s;
   const live = liveEdges(after, edges);
   if (live.freed)

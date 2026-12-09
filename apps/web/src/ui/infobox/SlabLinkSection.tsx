@@ -15,7 +15,9 @@ export function linkText(m: Model, s: Slab): string {
   const detached = edges.filter((e) => e.detached).length;
   if (!linked && !detached) return 'bez vazby (žádná hrana se nedotýká stěny)';
   const off = detached ? `, odpojeno ${detached}` : '';
-  return `navázáno ${linked} z ${edges.length} hran na stěny${off}`;
+  // „ze“ před číslem, které se čte od dv- / tř- / čt- / s- (ze 2, 3, 4, 7, 20 …), jinak „z“.
+  const z = /^[2347]/.test(String(edges.length)) ? 'ze' : 'z';
+  return `navázáno ${linked} ${z} ${edges.length} hran na stěny${off}`;
 }
 
 export function SlabLinkSection({ s, slab }: { s: Session; slab: Slab }) {

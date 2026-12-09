@@ -119,4 +119,27 @@ describe('navrh-deska-sleduje-steny / 3.1: oblouková stěna (základ 23)', () =
     expect(Math.round(Math.min(...getSlab(f.model, s!).outline.map((p) => p.y)))).toBe(-350);
     expect(polygonArea(getSlab(f.model, s!).outline)).toBeGreaterThan(area);
   });
+
+  it('kontrola DS1a: odpojený oblouk se rozpadne na úsečky – posun sousední stěny ho nezploští', () => {
+    const f = fixture();
+    const ax = { referenceLine: 'axis' };
+    const line = f.line(vec(0, 0), vec(4000, 0), ax);
+    const arc = f.run('wall.create', {
+      storeyId: f.storeyId,
+      typeId: f.type('Zdivo 300'),
+      path: { kind: 'arc', start: vec(4000, 0), end: vec(0, 0), bulge: 1 },
+      referenceLine: 'axis',
+    })[0]!;
+    const [s] = f.run('slab.create', {
+      storeyId: f.storeyId,
+      typeId: typeNamed(f, 'ŽB strop 250'),
+      walls: { wallIds: [line, arc] },
+    });
+    const n = getSlab(f.model, s!).outline.length;
+    f.run('slab.setEdgeLink', { slabId: s!, edge: 1, wallId: null });
+    expect(getSlab(f.model, s!).edges).toHaveLength(n);
+    f.run('wall.move', { wallIds: [line], vector: vec(0, -500) });
+    expect(getSlab(f.model, s!).outline).toHaveLength(n);
+    expect(getSlab(f.model, s!).edges!.filter((e) => e.detached)).toHaveLength(n - 1);
+  });
 });

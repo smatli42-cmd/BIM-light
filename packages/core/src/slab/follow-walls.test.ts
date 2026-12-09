@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { parseProject, serializeProject } from '../persistence/project-file.ts';
 import { fixture, room, type Fixture } from '../testing/fixture.ts';
+import { putElements } from '../model/update.ts';
 import { slabArea } from './geometry.ts';
+import { followSlabs } from './link.ts';
 import { getSlab } from './queries.ts';
 
 const typeNamed = (f: Fixture, name: string) =>
@@ -152,5 +154,21 @@ describe('navrh-deska-sleduje-steny / 3.4: migrace 82 → 83 (základ 9)', () =>
     }
     expect(getSlab(r.model, byRoom).link).toEqual({ kind: 'room', roomId });
     expect(getSlab(r.model, byRoom).edges).toBeUndefined();
+  });
+});
+
+describe('kontrola DS1a: neznámá úprava obrysu', () => {
+  it('kontrola DS1a: příkaz změní počet bodů a hrany nechá – odpojená hrana (zámek) zůstane odpojená', () => {
+    const f = fixture();
+    room(f, 4000, 3000);
+    const id = create(f, 'ŽB strop 250', RECT);
+    f.run('slab.setEdgeLink', { slabId: id, edge: 0, wallId: null });
+    const before = f.model;
+    const s = getSlab(before, id);
+    const outline = [s.outline[0]!, vec(2000, 0), ...s.outline.slice(1)];
+    const after = followSlabs(before, putElements(before, [{ ...s, outline }]));
+    const edges = getSlab(after, id).edges!;
+    expect(edges.filter((e) => e.detached)).toHaveLength(2);
+    expect(edges.filter((e) => e.link)).toHaveLength(3);
   });
 });

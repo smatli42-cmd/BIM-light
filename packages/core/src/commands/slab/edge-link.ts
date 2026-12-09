@@ -109,7 +109,8 @@ export const slabSetEdgeLink = defineCommand<SetEdgeLinkParams>({
     const e = edges[p.edge] ?? fail('invalid', `Deska má jen ${edges.length} hran`);
     const seg = e.segments ? { segments: e.segments } : {};
     if (p.wallId === null) {
-      edges[p.edge] = { ...seg, detached: true };
+      // Odpojený oblouk se rozpadne na úsečky obrysu: volná hrana drží jen svou přímku.
+      edges.splice(p.edge, 1, ...Array.from({ length: e.segments ?? 1 }, () => ({ detached: true })));
       return { model: putElements(model, [{ ...s, edges }]) };
     }
     const wall = wallOf(model, p.wallId);

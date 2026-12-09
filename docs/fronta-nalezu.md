@@ -174,6 +174,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
+| DS1a-1 | nízký | A | Kontrola celistvosti ověřuje u desky jen existenci stěn ve vazbách hran, ne `edgeSegmentCount(edges) === outline.length` ani že deska nemá zároveň `link` (místnost) a `edges`; poškozený soubor tiše přepočítá až `followEdges` (`integrity/check-elements.ts`). *(kontrola DS1a)* |
 | R1204-1 | vyřešeno | A | ~~`followRailings` běží před `followSlabs`.~~ DS1a (2026-12-09): `followSlabs` běží před `followRailings` (`commands/follow.ts`). |
 | S5a-1 | nízký | B | Stupně konzolového schodiště ve 3D nezasahují do stěny (vetknutí); řez by potřeboval odečíst schodiště od stěny a IFC otvor pro vetknutí – s detaily otvorů (`stair/solids-assembled.ts`, STAV-schodiste 61). |
 | R1204-11 | nízký | C | Zabíhavé rameno se počítá při každém `stairGeometry` (pásmo vyrovnání zkouší rozšíření s průsečíky) bez mezipaměti – výběr a pohyb myši volají opakovaně; neměřeno (`stair/winders.ts`, `stair/geometry.ts`). *(kontrola S4a)* |

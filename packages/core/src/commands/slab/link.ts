@@ -83,7 +83,8 @@ export const slabRestoreLink = defineCommand<{ slabId: Id; edge?: number }>({
   label: 'Obnovit vazbu desky',
   description:
     'Obnoví vazbu odpojených hran desky (edge = index hrany podle dotazu slab.edges, bez něj celá deska): ' +
-    'hrany se znovu navážou na stěny, kterých se dotýkají, a dál s nimi jdou.',
+    'hrany se znovu navážou na stěny, kterých se dotýkají, a dál s nimi jdou. Vazby ostatních hran se ' +
+    'přitom určí znovu dotykem – ručně navázaná hrana mimo dotyk (slab.setEdgeLink s offset) se uvolní.',
   group: 'Deska',
   params: S.object({ slabId: S.id, edge: { type: 'integer', minimum: 0 } }, ['slabId']),
   run(model, p) {
