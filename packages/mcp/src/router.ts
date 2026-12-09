@@ -28,12 +28,19 @@ const FILE_ONLY: Record<string, string> = {
     'V otevřeném programu ukládá nastavení do šablony uživatel: Soubor › Uložit do šablony…. Řekni mu to; most zapisuje šablony jen ze souboru (project_open).',
 };
 
+/** Port mostu naživo na požádání (live-port.ts); bez něj (testy) port spravuje volající. */
+export interface LiveOpener {
+  open(): Promise<void>;
+  fullError(): string | null;
+}
+
 export class Router {
   private appId: string | null = null;
 
   constructor(
     private readonly bridge: Bridge,
     private readonly pages: LivePages,
+    private readonly live?: LiveOpener,
   ) {}
 
   listTools(): McpTool[] {
@@ -48,6 +55,8 @@ export class Router {
   async callTool(mcpName: string, args: Record<string, unknown> = {}): Promise<McpResult> {
     const t = this.bridge.tool(mcpName);
     if (!t) return this.bridge.callTool(mcpName, args);
+    // Nástroj programu otevře port mostu naživo (jen okno, které program potřebuje, drží port).
+    if (t.name.startsWith('app.')) await this.live?.open();
     if (t.name === 'app.list') return text(this.listing());
     if (t.name === 'app.use') return this.use(args);
     if (t.name === 'project.open' || t.name === 'project.newFromTemplate') {
@@ -95,6 +104,8 @@ export class Router {
       file: this.bridge.openPath || null,
       // Tento most (port, složka, čas spuštění) – podle toho uživatel pozná tlačítko v nabídce Připojit AI.
       bridge: this.pages.port() ? this.pages.bridgeInfo() : null,
+      // Všechny porty drží jiná okna: srozumitelně, ne jen bridge: null.
+      ...(this.live?.fullError() ? { bridgeError: this.live.fullError() } : {}),
       apps: this.pages.list(),
     };
   }

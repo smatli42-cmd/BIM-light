@@ -83,8 +83,18 @@ export class LivePages {
   /** Do kdy (ms) most „volá“ – stránka ho v nabídce Připojit AI zvýrazní; 0 = nevolá. */
   private callingUntil = 0;
   private callingTimer: ReturnType<typeof setTimeout> | null = null;
+  private countListeners: ((count: number) => void)[] = [];
 
   constructor(private readonly options: LivePagesOptions) {}
+
+  /** Změna počtu připojených stránek (port na požádání – live-port.ts). */
+  onCount(fn: (count: number) => void) {
+    this.countListeners.push(fn);
+  }
+
+  private counted() {
+    for (const fn of this.countListeners) fn(this.pages.size);
+  }
 
   /** Nové spojení: stránka se zapíše až po platném `hello`. */
   attach(socket: PageSocket) {
@@ -101,6 +111,7 @@ export class LivePages {
       this.pages.delete(page.info.appId);
       for (const done of page.pending.values()) done(DISCONNECTED);
       page.pending.clear();
+      this.counted();
     });
   }
 
@@ -120,6 +131,7 @@ export class LivePages {
     };
     this.pages.set(appId, page);
     socket.send(this.welcome());
+    this.counted();
     return page;
   }
 
@@ -169,7 +181,7 @@ export class LivePages {
     done(msg.ok ? { ok: true, data: msg.data } : { ok: false, error: msg.error ?? fallback });
   }
 
-  /** Port mostu naživo; 0 = porty obsazené, most pracuje jen se soubory. */
+  /** Port mostu naživo; 0 = port zavřený (otevře ho nástroj app_*) nebo obsazený. */
   port(): number {
     return this.options.port();
   }

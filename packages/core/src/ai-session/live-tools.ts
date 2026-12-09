@@ -18,7 +18,8 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
       'podle něj uživatel v nabídce Připojit AI pozná, ke kterému oknu se připojit; když se ptá, řekni mu je. ' +
       'Dokud toto okno nepracuje ve stránce, app_list zároveň „volá“ (calling, 2 min): řekni uživateli, ať ' +
       'klikne Soubor › Připojit AI – tlačítko tohoto okna bude první se „volá vás“ a stránka se k jedinému ' +
-      'volajícímu připojí sama; pak znovu app_list a app_use. ' +
+      'volajícímu připojí sama; pak znovu app_list a app_use. bridgeError = všechny porty mostu drží jiná ' +
+      'okna – řekni to uživateli. ' +
       'Bez cesty k souboru pracuj v otevřeném programu: app_list, pak app_use.',
     inputSchema: EMPTY,
     readOnly: true,
