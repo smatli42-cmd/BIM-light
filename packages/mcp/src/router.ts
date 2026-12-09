@@ -4,6 +4,7 @@
 // stav programu; project_open s cestou přepne zpět na soubor; project_save v programu jen poradí (RC 4).
 import { error, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool } from './bridge.ts';
 import type { LivePages } from './live-pages.ts';
+import { STANDARDS_TOOL_NAMES, type CoreCall } from './standards-tools.ts';
 
 const text = (data: unknown): McpResult => ({ content: [{ type: 'text', text: JSON.stringify(data) }] });
 
@@ -15,6 +16,8 @@ const FILE_ONLY: Record<string, string> = {
   'clipboard.pasteFile': 'Přenos přes soubor .bimmod jde zatím jen v režimu souboru (project_open s cestou).',
   'template.saveAs':
     'V otevřeném programu ukládá šablonu uživatel: Soubor › Uložit jako šablonu…. Řekni mu to; most ukládá šablony jen ze souboru (project_open).',
+  'template.update':
+    'V otevřeném programu ukládá nastavení do šablony uživatel: Soubor › Uložit do šablony…. Řekni mu to; most zapisuje šablony jen ze souboru (project_open).',
 };
 
 export class Router {
@@ -49,12 +52,16 @@ export class Router {
     }
     if (t.name === 'template.list') return this.bridge.templateTool(t.name, args);
     if (this.mode === 'file' && (t.name === 'app.state' || !this.bridge.openPath)) this.autoUse();
-    if (this.mode === 'file')
+    if (this.mode === 'file') {
+      if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args);
       return TEMPLATE_TOOL_NAMES.has(t.name)
         ? this.bridge.templateTool(t.name, args)
         : this.bridge.callTool(mcpName, args);
+    }
     const hint = FILE_ONLY[t.name];
     if (hint) return error('live', hint);
+    // Převzetí nastavení v programu: zdroj přečte most z disku, sloučení udělá jádro ve stránce.
+    if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args, this.liveCall());
     return this.forward(t.name, args);
   }
 
@@ -87,6 +94,14 @@ export class Router {
     if (!app) return error('no-app', `Stránka ${wanted} není připojená (app_list)`);
     this.appId = app.appId;
     return text({ using: app.appId, project: app.projectName, url: app.url, busy: app.busy });
+  }
+
+  private liveCall(): CoreCall {
+    return async (name, args) => {
+      const r = await this.pages.call(this.appId as string, name, args);
+      if (!r.ok && r.error?.code === 'disconnected') this.appId = null;
+      return r;
+    };
   }
 
   private async forward(name: string, args: Record<string, unknown>): Promise<McpResult> {

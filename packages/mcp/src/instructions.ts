@@ -23,4 +23,9 @@ export const INSTRUCTIONS = [
   'project_save. Typy a materiály jdou s prvky; stejné jméno s jiným obsahem = „Název (2)“ – řekni to uživateli.',
   'Šablony projektu (styly, typy, podlaží, pohledy bez prvků): template_list, nový projekt',
   'project_newFromTemplate {path, templateId}, uložení otevřeného souboru jako šablony template_saveAs {name}.',
+  'Převzít nastavení (styly, typy, materiály, uložené pohledy) z jiného projektu nebo šablony: project_applyStandards',
+  '{templateId | path, parts} – nejdřív dryRun: true a uživateli řekni, co přibude a co se přepíše (přepsaný typ',
+  'mění prvky; výchozí u typů je „jen nové“). Jde i v otevřeném programu. project_templateStatus ukáže, co se',
+  'změnilo v šabloně projektu (update = výběr pro převzetí jen změn šablony); template_update uloží nastavení',
+  'projektu do šablony jako novou verzi (jen se souborem).',
 ].join(' ');

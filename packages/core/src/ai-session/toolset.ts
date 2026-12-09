@@ -30,6 +30,19 @@ export const STAIR_TOOLSET = [
   'railing.createOnStair',
 ] as const;
 
+/**
+ * Nástroje jádra pro Převzít nastavení (návrh šablon a pohledů 6): volá je most k AI za své nástroje
+ * project_applyStandards, project_templateStatus a template_update – zdroj (šablonu, projekt) čte z disku a jádru
+ * ho předá jako JSON. AI je v seznamu přímo nevidí (parametr se souborem je velký).
+ */
+export const STANDARDS_CORE_TOOLS = [
+  'project.applyStandards',
+  'project.standardsPreview',
+  'project.templateStatus',
+  'template.merge',
+  'project.linkTemplate',
+] as const;
+
 const DRY_RUN: JsonSchema = {
   type: 'boolean',
   description: 'nanečisto: vrátí rozdíl a nálezy, ale model nezmění (výchozí false)',

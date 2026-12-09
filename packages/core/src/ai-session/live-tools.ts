@@ -3,7 +3,7 @@
 // a čtou stav programu. Stránka přijme jen nástroje z LIVE_PAGE_TOOLS (žádný kód, žádné soubory).
 import type { ToolDescription } from '../commands/registry.ts';
 import { LIVE_VIEW_TOOLS, type LiveAppError } from './live-view-tools.ts';
-import { SESSION_TOOLS, STAIR_TOOLSET } from './toolset.ts';
+import { SESSION_TOOLS, STAIR_TOOLSET, STANDARDS_CORE_TOOLS } from './toolset.ts';
 
 const EMPTY = { type: 'object', properties: {}, additionalProperties: false } as const;
 
@@ -46,9 +46,13 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
   ...LIVE_VIEW_TOOLS,
 ];
 
-/** Nástroje, které stránka přijme od mostu: sada schodiště, dávka a krok zpět, stav programu. */
+/**
+ * Nástroje, které stránka přijme od mostu: sada schodiště, převzetí nastavení (zdroj posílá most), dávka
+ * a krok zpět, stav programu.
+ */
 export const LIVE_PAGE_TOOLS: ReadonlySet<string> = new Set([
   ...STAIR_TOOLSET,
+  ...STANDARDS_CORE_TOOLS,
   ...SESSION_TOOLS.map((t) => t.name),
   'app.state',
   ...LIVE_VIEW_TOOLS.map((t) => t.name),

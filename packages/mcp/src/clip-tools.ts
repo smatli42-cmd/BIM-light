@@ -6,10 +6,14 @@ import { extname, isAbsolute } from 'node:path';
 import {
   CLIP_EXTENSION,
   serializeClipPackage,
+  withToolNames,
+  type AiSession,
   type ClipPackage,
   type ToolDescription,
+  type ToolReply,
 } from '@bim-light/core';
 import { FileError } from './files.ts';
+import { error, text, type McpResult } from './result.ts';
 
 const PATH = { type: 'string', description: `úplná cesta k souboru s výběrem (${CLIP_EXTENSION})` } as const;
 
@@ -107,4 +111,35 @@ export function readClipFile(path: string): unknown {
   } catch {
     throw new FileError(`Soubor ${path} není výběr BIM-light (není to JSON)`);
   }
+}
+
+const failed = (r: ToolReply): McpResult => error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
+
+/** Výběr do souboru .bimmod (kopie mezi projekty). */
+export function clipSave(session: AiSession, args: Record<string, unknown>): McpResult {
+  const path = checkClipPath(String(args['path'] ?? ''));
+  const r = session.call('clipboard.pack', { ids: args['ids'] ?? [] });
+  if (!r.ok) return failed(r);
+  const pkg = r.data as ClipPackage;
+  writeClipFile(path, pkg, args['overwrite'] === true);
+  const kinds = Object.fromEntries(Object.entries(pkg.selection).map(([k, v]) => [k, v?.length ?? 0]));
+  const hint = 'Otevři cílový projekt (project_open) a vlož clipboard_pasteFile {path, storeyId, point}.';
+  return { content: [text({ saved: path, from: pkg.source.projectName, selection: kinds, hint })] };
+}
+
+/** Soubor .bimmod do otevřeného projektu (jeden zápis = jeden krok Zpět, v dávce její součást). */
+export function clipPaste(
+  session: AiSession,
+  args: Record<string, unknown>,
+  known: ReadonlySet<string>,
+): McpResult {
+  const { path, ...rest } = args;
+  const pkg = readClipFile(String(path ?? ''));
+  const info = session.call('clipboard.inspect', { package: pkg });
+  if (!info.ok) return failed(info);
+  const r = session.call('clipboard.paste', { ...rest, package: pkg });
+  if (!r.ok) return failed(r);
+  const { definitions, source } = info.data as { definitions: unknown; source: unknown };
+  const data = { ...(r.data as object), source, definitions };
+  return { content: [text(withToolNames(data, known))] };
 }

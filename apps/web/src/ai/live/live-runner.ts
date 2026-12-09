@@ -2,7 +2,13 @@
 // (K6), ale nad živým editorem aplikace – změny jsou hned na plátně (RC 1). Zápis mimo dávku = krok Zpět
 // „AI: …“, dávka (ai.batch begin … commit) = jeden krok „AI: název“. Během dávky jsou ruční úpravy zamčené
 // (RC 2); okno AI a most nepracují současně (RC 3); Přerušit a odpojení vrátí dávku (RC 6).
-import { AiSession, LIVE_PAGE_TOOLS, type ToolReply } from '@bim-light/core';
+import {
+  AiSession,
+  LIVE_PAGE_TOOLS,
+  STAIR_TOOLSET,
+  STANDARDS_CORE_TOOLS,
+  type ToolReply,
+} from '@bim-light/core';
 import { setEditLock } from '../../session/edit-lock.ts';
 import { historyChanged, undoFloor } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
@@ -24,7 +30,13 @@ const fail = (code: string, message: string): ToolReply => ({ ok: false, error: 
 function aiOf(s: Session): AiSession {
   let ai = sessions.get(s);
   if (!ai) {
-    ai = new AiSession(s.editor.model, { registry: s.registry, editor: s.editor, stepPrefix: 'AI: ' });
+    ai = new AiSession(s.editor.model, {
+      registry: s.registry,
+      editor: s.editor,
+      stepPrefix: 'AI: ',
+      // Převzetí nastavení volá most svými nástroji (zdroj čte z disku); v seznamu pro AI v programu nejsou.
+      toolset: [...STAIR_TOOLSET, ...STANDARDS_CORE_TOOLS],
+    });
     sessions.set(s, ai);
   }
   return ai;

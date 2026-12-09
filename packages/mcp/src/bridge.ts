@@ -11,7 +11,6 @@ import {
   STAIR_TOOLSET,
   toToolName,
   withToolNames,
-  type ClipPackage,
   type LiveCapture,
   type Model,
   type ToolDescription,
@@ -19,8 +18,18 @@ import {
 import { baseName, checkNewPath, FileError, openProject, saveTarget, writeProject } from './files.ts';
 import { svgToPng } from './png.ts';
 import { PROJECT_TOOLS } from './project-tools.ts';
-import { checkClipPath, CLIP_CORE_TOOLS, CLIP_TOOLS, readClipFile, writeClipFile } from './clip-tools.ts';
+import { CLIP_CORE_TOOLS, CLIP_TOOLS, clipPaste, clipSave } from './clip-tools.ts';
+import { error, text, type McpResult } from './result.ts';
+import {
+  STANDARDS_CORE_TOOLS,
+  STANDARDS_TOOL_NAMES,
+  STANDARDS_TOOLS,
+  standardsTool,
+  type CoreCall,
+} from './standards-tools.ts';
 import { listTemplates, modelFromTemplate, saveTemplate, TEMPLATE_TOOLS } from './template-tools.ts';
+
+export { error, type McpContent, type McpResult } from './result.ts';
 
 export interface McpTool {
   name: string;
@@ -28,20 +37,6 @@ export interface McpTool {
   inputSchema: Record<string, unknown>;
   annotations: { readOnlyHint: boolean; destructiveHint?: boolean };
 }
-
-export type McpContent = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string };
-
-export interface McpResult {
-  [key: string]: unknown;
-  content: McpContent[];
-  isError?: boolean;
-}
-
-const text = (data: unknown): McpContent => ({ type: 'text', text: JSON.stringify(data) });
-export const error = (code: string, message: string): McpResult => ({
-  content: [text({ ok: false, error: { code, message } })],
-  isError: true,
-});
 
 /** Snímek plátna ze stránky (most naživo M2): PNG jako obrázek MCP a popis (pohled, podlaží, měřítko, velikost). */
 function captureReply(d: LiveCapture): McpResult {
@@ -66,7 +61,14 @@ export class Bridge {
   private readonly known: Set<string>;
 
   constructor() {
-    const tools = [...PROJECT_TOOLS, ...TEMPLATE_TOOLS, ...CLIP_TOOLS, ...LIVE_TOOLS, ...aiTools()];
+    const tools = [
+      ...PROJECT_TOOLS,
+      ...TEMPLATE_TOOLS,
+      ...STANDARDS_TOOLS,
+      ...CLIP_TOOLS,
+      ...LIVE_TOOLS,
+      ...aiTools(),
+    ];
     for (const t of tools) this.byMcp.set(toToolName(t.name), t);
     this.known = new Set(tools.map((t) => t.name));
   }
@@ -109,7 +111,8 @@ export class Bridge {
       if (e instanceof FileError) return error('file', e.message);
       throw e;
     }
-    if (TEMPLATE_TOOL_NAMES.has(t.name)) return error('async', `${mcpName} běží přes Router (templateTool)`);
+    if (TEMPLATE_TOOL_NAMES.has(t.name) || STANDARDS_TOOL_NAMES.has(t.name))
+      return error('async', `${mcpName} běží přes Router (templateTool, standardsTool)`);
     if (t.name.startsWith('app.'))
       return error('no-app', 'Žádná stránka BIM-light není připojená (app_list)');
     if (!this.session)
@@ -118,8 +121,8 @@ export class Bridge {
         'Nejdřív otevři projekt: project_open {path}, nebo pracuj v otevřeném programu: app_list, app_use',
       );
     try {
-      if (t.name === 'clipboard.saveFile') return this.clipSave(this.session, args);
-      if (t.name === 'clipboard.pasteFile') return this.clipPaste(this.session, args);
+      if (t.name === 'clipboard.saveFile') return clipSave(this.session, args);
+      if (t.name === 'clipboard.pasteFile') return clipPaste(this.session, args, this.known);
     } catch (e) {
       if (e instanceof FileError) return error('file', e.message);
       throw e;
@@ -127,31 +130,6 @@ export class Bridge {
     const r = this.session.call(t.name, args);
     if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
     return this.reply(t.name, r.data);
-  }
-
-  /** Výběr do souboru .bimmod (kopie mezi projekty). */
-  private clipSave(session: AiSession, args: Record<string, unknown>): McpResult {
-    const path = checkClipPath(String(args['path'] ?? ''));
-    const r = session.call('clipboard.pack', { ids: args['ids'] ?? [] });
-    if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
-    const pkg = r.data as ClipPackage;
-    writeClipFile(path, pkg, args['overwrite'] === true);
-    const kinds = Object.fromEntries(Object.entries(pkg.selection).map(([k, v]) => [k, v?.length ?? 0]));
-    const hint = 'Otevři cílový projekt (project_open) a vlož clipboard_pasteFile {path, storeyId, point}.';
-    return { content: [text({ saved: path, from: pkg.source.projectName, selection: kinds, hint })] };
-  }
-
-  /** Soubor .bimmod do otevřeného projektu (jeden zápis = jeden krok Zpět, v dávce její součást). */
-  private clipPaste(session: AiSession, args: Record<string, unknown>): McpResult {
-    const { path, ...rest } = args;
-    const pkg = readClipFile(String(path ?? ''));
-    const info = session.call('clipboard.inspect', { package: pkg });
-    if (!info.ok) return error(info.error?.code ?? 'error', info.error?.message ?? 'Chyba');
-    const r = session.call('clipboard.paste', { ...rest, package: pkg });
-    if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
-    const { definitions, source } = info.data as { definitions: unknown; source: unknown };
-    const data = { ...(r.data as object), source, definitions };
-    return { content: [text(withToolNames(data, this.known))] };
   }
 
   private image(data: unknown): McpResult {
@@ -178,12 +156,24 @@ export class Bridge {
   /** Otevřený soubor = nové sezení nad modelem; vrací souhrn projektu. */
   private adopt(model: Model, path: string, info: Record<string, unknown>): McpResult {
     this.session = new AiSession(model, {
-      toolset: [...STAIR_TOOLSET, ...CLIP_CORE_TOOLS, 'template.pack'],
+      toolset: [...STAIR_TOOLSET, ...CLIP_CORE_TOOLS, 'template.pack', ...STANDARDS_CORE_TOOLS],
     });
     this.saved = model;
     this.path = path;
     const summary = this.session.call('project.summary').data;
     return { content: [text({ ...info, summary })] };
+  }
+
+  /**
+   * Nástroje převzetí nastavení (project_applyStandards, project_templateStatus, template_update): zdroj čte
+   * most z disku; `call` = volání jádra v připojené stránce, jinak sezení nad souborem.
+   */
+  async standardsTool(name: string, args: Record<string, unknown>, call?: CoreCall): Promise<McpResult> {
+    const session = this.session;
+    if (!call && !session) return error('no-project', 'Nejdřív otevři projekt (project_open)');
+    const run: CoreCall = call ?? ((n, a) => Promise.resolve((session as AiSession).call(n, a)));
+    const r = await standardsTool(name, args, run);
+    return r.ok ? { content: [text(r.data)] } : error(r.code, r.message);
   }
 
   /** Nástroje šablon (template_list, template_saveAs, project_newFromTemplate). */
