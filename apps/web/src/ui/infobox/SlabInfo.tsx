@@ -12,23 +12,14 @@ import {
   type SlabFunction,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { IconButton } from '../icons/Icon.tsx';
-import type { IconName } from '../icons/paths.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { NewStatusField, STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
 import { SlabLinkSection } from './SlabLinkSection.tsx';
+import { SlabMethodSection } from './SlabMethodSection.tsx';
 import { SlabRoofSection } from './SlabRoofSection.tsx';
-import type { SlabMethod } from '../../session/slab-defaults.ts';
 
-const METHODS: readonly [SlabMethod, IconName, string][] = [
-  ['polygon', 'slab-polygon', 'Mnohoúhelník'],
-  ['rect', 'slab-rect', 'Obdélník'],
-  ['rotated', 'slab-rotated', 'Natočený obdélník'],
-  ['walls', 'slab-walls', 'Podle stěn (klik na stěny)'],
-  ['room', 'slab-room', 'Podle místnosti (podlaha klikem do místnosti)'],
-];
 const FN_LABEL: Record<SlabFunction, string> = {
   structure: 'Nosná deska (strop)',
   floor: 'Skladba podlahy',
@@ -89,41 +80,6 @@ function Construction({ s, typeId }: { s: Session; typeId: string }) {
   );
 }
 
-/** Geometrická metoda; u metody „podle stěn“ i to, po kterém líci obrys vede. */
-function MethodSection({ s }: { s: Session }) {
-  const d = s.slab;
-  const set = (fn: () => void) => (fn(), s.changed());
-  return (
-    <Section title="Geometrická metoda">
-      <div class="ib-buttons" data-testid="slab-method">
-        {METHODS.map(([v, icon, label]) => (
-          <IconButton
-            key={v}
-            icon={icon}
-            label={label}
-            testid={`slab-method-${v}`}
-            pressed={d.method === v}
-            onClick={() => ((d.method = v), s.setTool('slab'))}
-          />
-        ))}
-      </div>
-      {d.method === 'walls' && (
-        <label>
-          Obrys vede po
-          <select
-            data-testid="slab-boundary"
-            value={d.boundary}
-            onChange={(e) => set(() => (d.boundary = e.currentTarget.value as 'face' | 'core'))}
-          >
-            <option value="face">vnitřním líci stěn</option>
-            <option value="core">líci nosného jádra</option>
-          </select>
-        </label>
-      )}
-    </Section>
-  );
-}
-
 /** Nástroj Deska bez výběru: výchozí nastavení nových desek. */
 export function NewSlabInfo({ s }: { s: Session }) {
   const d = s.slab;
@@ -139,7 +95,7 @@ export function NewSlabInfo({ s }: { s: Session }) {
         testid="new-slab-type"
         onPick={(id) => set(() => (d.typeId = id))}
       />
-      <MethodSection s={s} />
+      <SlabMethodSection s={s} />
       <Construction s={s} typeId={d.typeId} />
       <Section title="Umístění" info="Horní líc desky nad úrovní podlaží (čistá podlaha). Záporně = pod.">
         <label>

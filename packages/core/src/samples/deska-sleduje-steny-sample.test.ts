@@ -26,6 +26,21 @@ describe('navrh-deska-sleduje-steny / ukázka deska-sleduje-steny', () => {
     expect(after.map((a, i) => Math.round((a - before[i]!) / 1e4) / 100)).toEqual([4, 4.6, -3]);
   });
 
+  it('navrh-deska-sleduje-steny / ukázka deska-ovladani-hran: podlaha má čtyři navázané hrany, obvod jde z pravého prostoru', () => {
+    const newId = sequentialIds();
+    const m = buildSample(findSample('deska-ovladani-hran')!, newId);
+    expect(linkedEdges(m)).toEqual([4]);
+    const e = new Editor(m, { registry: createCoreRegistry(), newId });
+    const [first] = allWalls(m);
+    const r = e.execute('slab.create', {
+      storeyId: allWalls(m)[0]!.storeyId,
+      typeId: Object.values(m.slabTypes).find((t) => t.name === 'ŽB strop 250')!.id,
+      walls: { loopOf: first!.id, point: vec(6000, 100), reference: 'core' },
+    });
+    expect(r.ok).toBe(true);
+    expect(linkedEdges(e.model)).toEqual([4, 4]);
+  });
+
   it('navrh-deska-sleduje-steny / ukázkový dům: nosné desky pod obvodovými stěnami mají hrany navázané', () => {
     const m = buildSample(findSample('dum')!, sequentialIds());
     const structure = allSlabs(m).filter((s) => !s.link && s.slabFunction === 'structure');

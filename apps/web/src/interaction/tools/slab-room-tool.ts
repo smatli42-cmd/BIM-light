@@ -1,10 +1,17 @@
 // Nástroj Deska, metoda „podle místnosti“ (Revit podlaha z hranice místnosti, Archicad deska kouzelnou
-// hůlkou): klik do místnosti vytvoří podlahu vázanou na místnost – obrys od líce k líci i s ostrovy se
-// po posunu stěn přepočítá v jádře (slab.create s roomId). Náhled ukazuje obrys místnosti pod kurzorem.
-import { allRoomGeometry, roomsAt, type Id, type Vec2 } from '@bim-light/core';
+// hůlkou): klik do místnosti vytvoří desku vázanou na místnost (funkce podle typu: podlaha, strop, nosná
+// deska) – obrys od líce k líci i s ostrovy se po posunu stěn přepočítá v jádře (slab.create s roomId).
+// Náhled ukazuje obrys místnosti pod kurzorem.
+import { allRoomGeometry, roomsAt, type Id, type SlabFunction, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { slabCreateParams } from '../../session/slab-defaults.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
+
+const MADE: Record<SlabFunction, string> = {
+  floor: 'podlaha',
+  structure: 'nosná deska',
+  ceiling: 'strop podkroví',
+};
 
 export class SlabRoomTool implements Tool {
   readonly id = 'slab';
@@ -13,7 +20,8 @@ export class SlabRoomTool implements Tool {
   constructor(private readonly s: Session) {}
 
   hint(): string {
-    return 'Klikni do místnosti: vznikne podlaha s obrysem místnosti (přepočítá se s ní).';
+    const fn = this.s.model.slabTypes[this.s.slab.typeId]?.slabFunction ?? 'floor';
+    return `Klikni do místnosti: vznikne ${MADE[fn]} (podle typu) s obrysem místnosti, přepočítá se s ní.`;
   }
 
   private roomAt(p: PointerInfo): Id | null {
@@ -33,7 +41,7 @@ export class SlabRoomTool implements Tool {
     if (p.button !== 0) return;
     const roomId = this.roomAt(p);
     if (!roomId) return this.s.toast('Tady není místnost – nejdřív ji vytvoř nástrojem Místnost (N).', 'bad');
-    this.s.run('slab.create', { ...slabCreateParams(this.s), roomId, slabFunction: 'floor' });
+    this.s.run('slab.create', { ...slabCreateParams(this.s), roomId });
   }
 
   up() {}

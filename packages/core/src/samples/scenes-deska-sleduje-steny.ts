@@ -76,3 +76,39 @@ export const SLAB_CONTACT_SCENE: Sample = {
     });
   },
 };
+
+/** DS2: rozhraní – podle místnosti pro každou funkci, Shift+klik obvod, řetízek u hran, nabídka hrany. */
+export const SLAB_UI_SCENE: Sample = {
+  key: 'deska-ovladani-hran',
+  title: 'Deska – celý obvod Shift+klikem, řetízek u hran a nabídka hrany',
+  kind: 'scena',
+  date: '2026-12-09',
+  description:
+    'Dva prostory se zateplenou obvodovou stěnou a příčkou; vlevo je podlaha, vpravo místnost 101 bez desek. ' +
+    'Zkus: (1) klikni do levé podlahy – u hran jsou řetízky; klik na řetízek hranu odpojí (přeškrtnutý), další ' +
+    'klik ji obnoví; pravé tlačítko na hraně = nabídka (po vnitřním líci / jádru / ose / vnějším líci, ' +
+    'Odsazení…, Navázat na stěnu…). (2) Nástroj Deska (S) › Podle stěn, typ ŽB strop: Shift+klik na stěnu ' +
+    'pravého prostoru = strop po celém obvodu; v info boxu zvol, po které čáře stěn má obrys vést. ' +
+    '(3) Metoda Podle místnosti: klik do místnosti vytvoří desku s funkcí podle typu (podlaha, strop i nosná ' +
+    'deska). Potom posuň příčku – všechny desky jdou s ní.',
+  build(c) {
+    c.run('wall.rectangle', {
+      storeyId: c.storeyId,
+      typeId: c.type('Obvodová zateplená 465'),
+      a: vec(0, 0),
+      b: vec(8000, 4000),
+    });
+    c.run('wall.create', {
+      storeyId: c.storeyId,
+      typeId: c.type('Příčka 150'),
+      path: { kind: 'line', start: vec(4500, 0), end: vec(4500, 4000) },
+      referenceLine: 'axis',
+    });
+    c.run('room.create', { storeyId: c.storeyId, point: vec(6000, 2000) });
+    c.run('slab.create', {
+      storeyId: c.storeyId,
+      typeId: c.slabType('Podlaha anhydrit 150'),
+      outline: [vec(0, 0), vec(4425, 0), vec(4425, 4000), vec(0, 4000)],
+    });
+  },
+};

@@ -14,6 +14,8 @@ import type { Session } from '../session/session.ts';
 import { gripViews, permDimViews, slabGripViews } from '../interaction/hits.ts';
 import { tempDimViews } from '../interaction/temp-layout.ts';
 import { joinMarkers } from '../interaction/join-markers.ts';
+import { slabEdgeMarks } from '../interaction/slab-edge-marks.ts';
+import { drawSlabMarks } from './slab-marks.ts';
 import { drawGrid } from './grid.ts';
 import { PAPER_BG } from './paper.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from './primitives.ts';
@@ -82,6 +84,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
     for (const t of tempDimViews(s, model)) drawTempDim(ctx, t);
     drawGrips(ctx, [...gripViews(s), ...slabGripViews(s), ...draftGripViews(s)]);
     drawJoinMarkers(ctx, joinMarkers(s));
+    drawSlabMarks(ctx, slabEdgeMarks(s));
   }
   drawOverlay(ctx, s, o);
 }

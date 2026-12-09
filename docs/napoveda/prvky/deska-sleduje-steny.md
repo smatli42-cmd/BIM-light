@@ -33,15 +33,25 @@ pak oblouk).
 
 ## Jak na to
 
-1. Nakreslete stěny a desku (nástroj Deska, **S**) tak, aby hrany ležely na lících stěn – přichytávání
-   to udělá samo. Nic dalšího se nenastavuje.
-2. Klik na desku: v info boxu *Vazba obrysu* ukáže „navázáno 4 ze 4 hran na stěny“.
-3. **Zrušit vazbu** odpojí všechny hrany (zámek – dotyk je znovu nenaváže); **Obnovit vazbu** je naváže
-   podle dotyku. Jednu hranu odpojí nebo naváže na zvolenou stěnu příkaz `slab.setEdgeLink`.
-4. Projekty uložené dřív se při otevření navážou podle dotyku samy; tvar desek se nezmění.
+1. Nakreslete stěny a desku (nástroj Deska, **S**). Metoda určuje jen tvar – hrany, které leží na stěnách,
+   se naváží samy:
+   - **Mnohoúhelník / obdélník** – body po lících stěn (přichytávání pomůže).
+   - **Podle stěn** – klikejte na stěny kolem desky a potvrďte Enterem, nebo **Shift+klik na stěnu**: deska
+     vznikne rovnou po celém obvodu prostoru (strana stěny, na kterou kliknete). V info boxu předem zvolte,
+     po které čáře stěn obrys povede (*vnitřní líc, hrana jádra, osa stěny, vnější líc*) a případné odsazení
+     do desky.
+   - **Podle místnosti** – klik do místnosti. Funkci desky (podlaha, nosná deska, strop podkroví) určuje
+     zvolený typ.
+2. Klik na desku: u navázaných hran je **řetízek**, u odpojených přeškrtnutý; info box *Vazba obrysu* ukáže
+   „navázáno 4 ze 4 hran na stěny“. V místnosti vybere klik nejdřív místnost – desku pod ní přepne **Tab**.
+3. **Jedna hrana:** klik na řetízek ji odpojí, klik na přeškrtnutý vazbu obnoví. **Pravé tlačítko na hraně**
+   (deska musí být vybraná) nabídne *Odpojit od stěny*, *Navázat na stěnu…* (pak klik na stěnu), čáru stěny
+   (*Po: vnitřní líc … vnější líc*) a *Odsazení…*.
+4. **Celá deska:** *Zrušit vazbu* odpojí všechny hrany (zámek – dotyk je znovu nenaváže), *Obnovit vazbu*
+   naváže odpojené hrany podle dotyku; ručně navázané hrany nechá být.
 
-Zkus si to ve scéně [deska sleduje stěny](ukazka:deska-sleduje-steny): posuňte pravou stěnu – podlaha,
-strop i terasa jdou s ní.
+Zkus si to ve scéně [ovládání hran desky](ukazka:deska-ovladani-hran) a
+[deska sleduje stěny](ukazka:deska-sleduje-steny): posuňte stěnu – desky jdou s ní.
 
 ## Časté potíže
 

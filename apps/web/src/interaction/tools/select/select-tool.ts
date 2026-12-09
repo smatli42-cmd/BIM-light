@@ -31,6 +31,7 @@ import { allUnder } from './plan-under.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
 import { draftUnder, pressDraft } from './draft-modes.ts';
 import { pressAnnotation } from './annotation-press.ts';
+import { slabEdgePress } from './slab-edge-ops.ts';
 
 export class SelectTool implements Tool {
   readonly id = 'select';
@@ -65,6 +66,7 @@ export class SelectTool implements Tool {
     this.mode = null;
     this.petOnClick = null;
     this.s.pet = null;
+    if (slabEdgePress(this.s, p, this.setMode)) return;
     if (p.button === 2) return this.context(p);
     if (p.button !== 0) return;
     const hit = hitAt(this.s, p.screen);

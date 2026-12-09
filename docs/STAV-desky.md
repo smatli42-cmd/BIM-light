@@ -48,6 +48,29 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
   i `edges`.
 - Scéna `?ukazka=deska-dotyk-od-steny`; nápověda doplněna.
 
+### DS2 – rozhraní – 2026-12-09 (v náhledu, čeká na „zapracuj“)
+
+- Nástroj Deska **Podle místnosti** pro každou funkci (funkce podle typu).
+- **Podle stěn:** čára stěny (vnitřní / vnější líc, hrany jádra, osa) + odsazení v info boxu; **Shift+klik**
+  na stěnu = deska po celém obvodu prostoru (`slab.create walls {loopOf, point}`, `slab/wall-loop.ts`).
+  Parametr `boundary` nahradily `reference` a `offset` (i `slab.linkWalls`).
+- Vybraná deska: **řetízek** u navázaných hran, přeškrtnutý u odpojených (klik přepne); **pravé tlačítko na
+  hraně**: odpojit / obnovit, navázat na stěnu (klik na stěnu), čára stěny, odsazení. Info box: stav, varování
+  „vazbu nejde spočítat“.
+- `slab.setEdgeLink` na stěnu, kterou hrana už nese, jen mění čáru / odsazení (nechá všechny stěny hrany);
+  `slab.restoreLink` mění jen odpojené hrany (dřív přepočítal všechny).
+- Nálezy DS1b-1 (hrana nese i nezměněnou stěnu za změněnou) a DS1b-2 (dělení obloukové hrany) vyřešeny.
+- Scéna `?ukazka=deska-ovladani-hran`, nápověda doplněna.
+
+## Rozhodl Code (DS2, k potvrzení)
+
+17. Klik na řetízek přepíná hned (jako zámek u kóty); nabídka je na pravém tlačítku.
+18. Shift+klik desku rovnou vytvoří (kouzelná hůlka), bez potvrzení Enterem; obvod je po lících prostoru.
+19. Řetízek leží 14 px dovnitř desky od středu hrany; u hrany kratší než 28 px na obrazovce se nekreslí.
+20. Čára a odsazení v info boxu platí jen pro metodu Podle stěn; u ostatních metod je určí dotyk.
+21. Deska podle místnosti řetízky ani nabídku hrany nemá (jde za místností celá).
+22. V místnosti klik dál vybírá nejdřív místnost, deska je přes Tab (chování se neměnilo).
+
 ## Rozhodl Code (DS1a, k potvrzení)
 
 1. Vazba hrany ukládá i stranu stěny, na které leží deska (`side`); reference se berou vůči desce (vnitřní =
@@ -77,10 +100,9 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 13. Sloučení stěn: hrana na druhé stěně převezme sloučenou; byla-li druhá stěna kreslená opačně, strana se
     otočí.
 
-## Otevřené (další etapy)
+## Otevřené
 
-- DS2: rozhraní (Podle místnosti pro každou funkci, Shift+klik celý obvod, volba reference, znak vazby
-  u hran, místní nabídka hrany).
+- Vazba střechy na obrys budovy (mimo rozsah návrhu, samostatný krok).
 
 ## Rozhodl Code (DS1b, k potvrzení)
 

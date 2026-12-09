@@ -1,17 +1,17 @@
 // Výchozí nastavení nové desky (nástroj Deska, D2; info box jako Ardit „Deska – výchozí nastavení“):
-// typ, geometrická metoda, horní líc k podlaží a u metody „podle stěn“ líc nebo líc jádra.
+// typ, geometrická metoda, horní líc k podlaží a u metody „podle stěn“ čára stěny (líc, jádro, osa…) s odsazením.
 import {
   typeHasCore,
   type Id,
   type Model,
   type ReferenceLine,
+  type SlabEdgeReference,
   type Status,
-  type WallBoundary,
 } from '@bim-light/core';
 
 /**
  * Geometrická metoda: mnohoúhelník, obdélník, natočený obdélník, podle stěn (Revit „Vybrat stěny“),
- * podle místnosti (podlaha klikem do místnosti; obrys se s místností přepočítává).
+ * podle místnosti (deska klikem do místnosti; obrys se s místností přepočítává).
  */
 export type SlabMethod = 'polygon' | 'rect' | 'rotated' | 'walls' | 'room';
 
@@ -20,14 +20,17 @@ export interface SlabDefaults {
   method: SlabMethod;
   /** Horní líc k podlaží (mm); null = podle funkce typu (podlaha 0, nosná deska −150). */
   topOffset: number | null;
-  boundary: WallBoundary;
+  /** Podle stěn: na které čáře stěn obrys vede (vůči desce) a odsazení do desky (mm). */
+  reference: SlabEdgeReference;
+  offset: number;
 }
 
 export const newSlabDefaults = (model: Model): SlabDefaults => ({
   typeId: Object.keys(model.slabTypes)[0] ?? '',
   method: 'polygon',
   topOffset: null,
-  boundary: 'face',
+  reference: 'face',
+  offset: 0,
 });
 
 /** Typy nových prvků mohly zmizet (smazání, vyčištění); bez jádra nejde „líc jádra“ (plán stěn Z1). */
