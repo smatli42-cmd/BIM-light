@@ -21,7 +21,7 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
   u prvku) – kategorie by ztenčila i řez a pohledy; v okně jde vše vrátit na třech řádcích.
 - T3. Tenký je i obrys sloupku proříznutého rovinou řezu (dřív pero řezu; v hrubé a střední je vyčerněný).
 - T4. Kdo si dřív změnil význam „nad rovinou řezu“ / „zakrytá hrana“, tomu schodiště zůstane podle toho
-  (i ukázkový dům: v něm se přepis Studie schodiště netýká, vzniká už s novými významy).
+  (nově založený ukázkový dům má schodiště tenké i ve Studii, kde jsou ostatní čáry nad řezem perem 3).
 
 ### SP4 – převzít nastavení (2026-12-09, návrh `navrh-sablony-pohledy.md` části 5, 6, 9)
 
