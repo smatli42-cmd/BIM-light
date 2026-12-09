@@ -97,6 +97,10 @@ Hlavní běh e2e testy s touto značkou vynechá. Úloha „Karanténa testů v 
 - testů v karanténě je nejvýš 5;
 - po datu `revize` test spadne a vlastník musí test opravit a značku smazat.
 
+Test, který v CI prošel až napodruhé (`retries: 1`), CI ohlásí žlutým upozorněním „Náhodně padající test“
+(`tools/e2e-flaky.mjs`, fronta 70-1). To je signál pro karanténu. Místní e2e běží na portu podle worktree
+(`e2e/worktree-port.ts`), takže dvě sessions netestují jedno sestavení.
+
 ## 6. Nastavení repozitáře pro uživatele (nepovinné, mechanika funguje i bez něj)
 
 Nic z toho jsem neměnil. Zlepšilo by to jistotu:

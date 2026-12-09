@@ -90,7 +90,6 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | 71-2 | střední | D | Hlídač „rozhraní jen přes příkazy AI“ nevidí příkazy předané proměnnou (`tools/ui-commands.test.mjs`). |
 | 00-1 | nízký | D | Funkce delší než 50 řádků (lint varuje): nejdřív `StairPartsFields.tsx` a `StairTypeFields.tsx`, rozdělit při doteku. |
 | 67-2 | nízký | D | Stejné malé pomůcky (`at`, `click`, `beams`…) se v e2e píšou znovu v mnoha souborech (`e2e/*.spec.ts`). |
-| 70-1 | nízký | D | Neúspěšný e2e test se v CI jednou zopakuje bez hlášení – občas padající test zůstane nevidět (`playwright.config.ts`). |
 | 70-2 | nízký | D | Žádný e2e test neotevírá soubor uložený starší verzí schématu (`e2e/ukladani.spec.ts`). |
 | 71-4 | nízký | D | Zákaz API prohlížeče v jádře nezahrnuje `Date`, `Math.random`, `performance` (`eslint.config.js`). |
 | R1204-10 | nízký | D | Po přejmenování `apps/sandbox` → `apps/web` mají živé návrhy a rozhodnutí starou cestu: `navrh-napovedy.md` (ř. 23, 51, 52, 55), `navrh-ikon.md` (22, 30), `rozhodnuti-platforma-ui-vystupy.md` (66) – opravit na pokyn uživatele. *(kontrola přejmenování)* |
