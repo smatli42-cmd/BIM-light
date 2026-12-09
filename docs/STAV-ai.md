@@ -5,6 +5,18 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### Výběr mostu „okno, které volá“ (2026-12-09, připomínka uživatele: čtyři tlačítka se stejnou složkou)
+
+- `app_list` v okně, které ještě nepracuje ve stránce, zapne „volá vás“ na 2 minuty a vrátí `calling`
+  {until, tellUser} – AI řekne uživateli „klikni Soubor › Připojit AI“.
+- `welcome` má nepovinné `calling: true`; most ho pošle znovu i stránkám, které už u něj jsou (otevřená
+  nabídka). Verze protokolu zůstala 1; starší most pole nemá = nevolá.
+- Stránka: volající most je v nabídce první, tučně a „· volá vás“; jediný volající = připojení rovnou bez
+  výběru (toast „AI připojena (…)“), i když se volání ozve až při otevřené nabídce. Most, který skončí, z nabídky zmizí.
+- Most naživo startuje před stdio (první `app_list` zná port). `live-link.ts` rozdělen (`live-probe.ts`).
+- Testy: protokol (jádro), most (`live-calling.test.ts`), stránka (`live-calling.test.ts`, `live-label.test.ts`),
+  e2e M1 (připojení bez výběru); e2e se přeskočí, když testovací port drží most jiného okna.
+
 ### Výběr mostu při víc oknech Claude Code (2026-12-09, připomínka uživatele „jak poznám, který mám připojit“)
 
 - Most posílá ve `welcome` složku okna (poslední část cesty, kde Claude Code běží) a čas spuštění; nepovinné,
@@ -206,6 +218,12 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     „Nejnovější“ se ukáže, jen když čas znají všechny (aspoň dva) mosty – starší most bez času mohl běžet později; čas místně, jiný den i s datem.
 40. Scéna ani krok AI scénáře se nepřidaly: výběr mostu potřebuje běžící Claude Code, ukázka by ho nenahradila;
     `app_list › bridge` hlídá test mostu.
+
+41. „Volá“ zapne `app_list` (žádný nový nástroj): AI ho volá jako první krok vždy, takže uživatel jen napíše
+    „připoj se k BIM-light“. Volá se, dokud okno nepracuje ve stránce (`app_use` nebo samovýběr volání vypne),
+    platnost 2 minuty. Opakované `welcome` místo nové zprávy – starší stránka ho ignoruje.
+42. Nabídka se znovu neskenuje: stránky s otevřenou nabídkou drží spojení se všemi mosty, takže volání dostanou
+    hned novým `welcome`. Dva volající najednou = výběr (volající první).
 
 ## Rozhodl Code – most naživo M2 (k potvrzení)
 
