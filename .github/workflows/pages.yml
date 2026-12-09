@@ -1,0 +1,62 @@
+name: Nasazení webu
+run-name: Nasazení webu po ${{ github.event.workflow_run.head_branch || 'ručním spuštění' }}
+
+# GitHub Pages má jeden web: `main` jde do kořene, `nahled` do podsložky nahled/ (docs/navrh-rychlejsi-prace.md
+# 2.2). Pokaždé se nasazuje obojí z posledních otestovaných sestavení, takže jedno nepřepíše druhé. Běží vždy
+# z `main` (prostředí github-pages jinou větev nepustí). Soubor platí jen ve verzi na `main`.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main, nahled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    name: Nasazení na GitHub Pages
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Nikdy se neruší v půlce; čekající nasazení smí nahradit novější (bere nejnovější sestavení obou větví).
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - name: Poslední otestovaná sestavení main a nahled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for branch in main nahled; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=web-$branch&per_page=100" > "$RUNNER_TEMP/$branch.json"
+          done
+          main_run=$(node tools/pages-pick.mjs main "$RUNNER_TEMP/main.json")
+          preview_run=$(node tools/pages-pick.mjs nahled "$RUNNER_TEMP/nahled.json")
+          if [ -z "$main_run" ]; then
+            echo "::error::Chybí sestavení větve main (artefakt vypršel?) – spusťte CI na main ručně."
+            exit 1
+          fi
+          gh run download "$main_run" -n web-main -D site
+          if [ -n "$preview_run" ]; then
+            gh run download "$preview_run" -n web-nahled -D site/nahled
+          else
+            echo "::warning::Náhled bez sestavení – nasazuje se jen hlavní web."
+          fi
+          cat site/verze.txt site/nahled/verze.txt 2>/dev/null || true
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

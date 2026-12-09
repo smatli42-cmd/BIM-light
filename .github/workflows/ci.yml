@@ -1,24 +1,25 @@
 name: CI
 
+# Souběžné úlohy (docs/navrh-rychlejsi-prace.md 2.3, 2.4). Push do `main`: vše. Push do `nahled`: rychlá část
+# bez testů v prohlížeči (celé jdou i na `nahled` ručně: Run workflow). Po zelených úlohách se sestavení uloží
+# a na GitHub Pages ho složí „Nasazení webu“ (pages.yml).
 on:
   push:
-    branches: [main]
+    branches: [main, nahled]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Rozběhnutou kontrolu ruší novější push jen na `nahled` (skupina bez čísla běhu); na `main` doběhne vždy.
 jobs:
-  check:
-    name: Kontrola a testy
+  static:
+    name: Statické kontroly
     runs-on: ubuntu-latest
-    # Běžný běh trvá 10–13 minut; krok, který uvázne (stažení prohlížeče 2026-12-04), se po limitu ukončí.
-    timeout-minutes: 30
-    # Novější push téže větve zruší rozběhnuté kontroly staršího (revize 71-3: série malých commitů už neběží
-    # souběžně). Jen u kontrol – nasazení má vlastní skupinu a nikdy se neruší v půlce.
+    timeout-minutes: 10
     concurrency:
-      group: kontrola-${{ github.ref }}
+      group: static-${{ github.ref == 'refs/heads/nahled' && 'nahled' || github.run_id }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
@@ -35,47 +36,101 @@ jobs:
         run: npm run format:check
       - name: Velikost souborů (základ 33)
         run: npm run check:size
+
+  unit:
+    name: Testy jádra ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    concurrency:
+      group: unit-${{ matrix.shard }}-${{ github.ref == 'refs/heads/nahled' && 'nahled' || github.run_id }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
       - name: Testy jádra (Vitest)
-        run: npm test
+        run: npm test -- --shard=${{ matrix.shard }}/4
+
+  e2e:
+    name: Testy v prohlížeči ${{ matrix.shard }}/4
+    if: github.ref != 'refs/heads/nahled' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    # Krok, který uvázne (stažení prohlížeče 2026-12-04), se po limitu ukončí.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      # Sestavení trvá pár sekund – každá část si ho udělá sama, nečeká se na předání.
       - name: Sestavení webu
         run: npm run build
+      - name: Verze Playwright
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Prohlížeč pro e2e
         run: npx playwright install --with-deps chromium
-      # Testy běží proti sestavení z předchozího kroku (E2E_PREBUILT) – stejné soubory jdou pak na Pages.
       - name: Testy v prohlížeči (Playwright)
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
         env:
           E2E_PREBUILT: '1'
       - name: Záznam selhání testů v prohlížeči
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             apps/web/playwright-report
             apps/web/test-results
           if-no-files-found: ignore
           retention-days: 7
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: apps/web/dist
 
-  deploy:
-    name: Nasazení na GitHub Pages
-    needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  web:
+    name: Sestavení pro web
+    needs: [static, unit, e2e]
+    # Na `nahled` jsou testy v prohlížeči přeskočené (skipped), na `main` musí projít.
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/nahled') &&
+      needs.static.result == 'success' && needs.unit.result == 'success' &&
+      (needs.e2e.result == 'success' || needs.e2e.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Sestavení webu
+        run: npm run build
+        env:
+          BIM_BASE: ${{ github.ref == 'refs/heads/nahled' && '/BIM-light/nahled/' || '/BIM-light/' }}
+      # …/verze.txt na webu říká, který commit je nasazený (ověření bez API GitHubu).
+      - name: Značka verze
+        run: echo "$GITHUB_SHA $GITHUB_REF_NAME" > apps/web/dist/verze.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-${{ github.ref_name }}
+          path: apps/web/dist
+          if-no-files-found: error
+          retention-days: 90
+          overwrite: true
