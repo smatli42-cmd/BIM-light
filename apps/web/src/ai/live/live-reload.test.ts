@@ -59,6 +59,25 @@ describe(P, () => {
     expect(t.opened[0]?.model.project.name).toBe('Hala od AI');
     expect(t.opened[0]?.init.fileName).toBe('hala.bim');
     expect(t.saved).toContain('opened');
+    // Most posílá jen jméno souboru: odkaz (Ctrl+S přepíše) se nepřenáší – nic cizího se nepřepíše.
+    expect(t.opened[0]?.init.ref).toBeUndefined();
+  });
+
+  it(`${P}: výjimka při načtení = chyba pro AI (ne zamítnutý slib); změna během čekání = nenačte se`, async () => {
+    const s = app();
+    const t = deps(true);
+    t.d.open = () => {
+      throw new Error('pád');
+    };
+    expect((await liveReload(s, fileOf(s), t.d)).error).toMatchObject({ code: 'exception', message: 'pád' });
+    const u = deps(true);
+    const load = u.d.load;
+    u.d.load = async (a, text, name) => {
+      setEditLock(s, 'AI upravuje');
+      return load(a, text, name);
+    };
+    expect((await liveReload(s, fileOf(s), u.d)).error?.code).toBe('changed');
+    expect(u.opened).toEqual([]);
   });
 
   it(`${P}: neuložené změny = dotaz; odmítnutí nic nemění a vrátí refused`, async () => {

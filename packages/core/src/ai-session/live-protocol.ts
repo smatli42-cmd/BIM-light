@@ -107,6 +107,8 @@ export interface LiveReloadArgs {
   readonly fileName: string;
   /** Obsah souboru .bim. */
   readonly text: string;
+  /** GlobalId projektu v souboru – stránka s jiným projektem nic nenačte. */
+  readonly projectId: string;
 }
 
 /** Odpověď stránky na načtení: uživatel odmítl zahodit neuložené změny. */
@@ -139,10 +141,18 @@ export function parsePageMessage(raw: string): PageMessage | null {
   const o = parse(raw);
   if (!o) return null;
   const hello = ['appVersion', 'projectName', 'url'].every((k) => str(o, k));
-  if (!optStr(o, 'projectId')) return null;
-  if (o['type'] === 'hello' && hello && num(o, 'protocol') && num(o, 'schemaVersion') && bool(o, 'busy'))
+  const project = optStr(o, 'projectId');
+  if (
+    o['type'] === 'hello' &&
+    project &&
+    hello &&
+    num(o, 'protocol') &&
+    num(o, 'schemaVersion') &&
+    bool(o, 'busy')
+  )
     return o as unknown as LiveHello;
-  if (o['type'] === 'status' && str(o, 'projectName') && bool(o, 'busy')) return o as unknown as LiveStatus;
+  if (o['type'] === 'status' && project && str(o, 'projectName') && bool(o, 'busy'))
+    return o as unknown as LiveStatus;
   if (o['type'] === 'reply' && num(o, 'id') && bool(o, 'ok') && (o['ok'] || isError(o['error'])))
     return o as unknown as LiveReply;
   return null;

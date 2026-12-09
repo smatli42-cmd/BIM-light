@@ -22,7 +22,13 @@ export function withField(r: McpResult, key: string, value: unknown): McpResult 
   const i = r.content.findIndex((c) => c.type === 'text');
   const c = r.content[i];
   if (r.isError || !c || c.type !== 'text') return r;
-  const data = { ...(JSON.parse(c.text) as Record<string, unknown>), [key]: value };
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(c.text) as Record<string, unknown>;
+  } catch {
+    return r;
+  }
+  const data = { ...parsed, [key]: value };
   const content = [...r.content];
   content[i] = { type: 'text', text: JSON.stringify(data) };
   return { ...r, content };
@@ -46,11 +52,14 @@ export async function reloadPages(pages: LivePages, projectId: string, path: str
       tellUser: OPEN_IN_APP,
     };
   }
-  const args: LiveReloadArgs & { projectId: string } = {
-    fileName: basename(path),
-    text: readFileSync(path, 'utf8'),
-    projectId,
-  };
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    return { reloaded: false, reason: `Soubor se nepodařilo přečíst: ${why}`, tellUser: OPEN_IN_APP };
+  }
+  const args: LiveReloadArgs = { fileName: basename(path), text, projectId };
   const r = await pages.call(same.appId, LIVE_RELOAD_TOOL, { ...args }, RELOAD_TIMEOUT_MS);
   if (r.ok) return { reloaded: true, appId: same.appId, ...(r.data as object) };
   const code = r.error?.code ?? 'error';

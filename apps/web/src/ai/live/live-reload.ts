@@ -12,13 +12,7 @@ import {
 import { openSession } from '../../app/boot.ts';
 import { browserArchive } from '../../platform/project-platform.ts';
 import { editLock } from '../../session/edit-lock.ts';
-import {
-  flushAutosave,
-  isDirty,
-  projectState,
-  projectTitle,
-  type ProjectInit,
-} from '../../session/project.ts';
+import { flushAutosave, isDirty, projectTitle, type ProjectInit } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { aiState } from '../ai-state.ts';
 
@@ -48,11 +42,20 @@ function blocked(s: Session): ToolReply | null {
   return null;
 }
 
+/** Načtení; výjimka (úložiště, otevření) jde AI zpět jako chyba – řetěz volání mostu se nezastaví. */
 export async function liveReload(
   s: Session,
   args: Record<string, unknown>,
   deps: ReloadDeps = browserDeps,
 ): Promise<ToolReply> {
+  try {
+    return await reload(s, args, deps);
+  } catch (e) {
+    return fail('exception', e instanceof Error ? e.message : String(e));
+  }
+}
+
+async function reload(s: Session, args: Record<string, unknown>, deps: ReloadDeps): Promise<ToolReply> {
   const { fileName, text, projectId } = args;
   if (typeof fileName !== 'string' || typeof text !== 'string' || typeof projectId !== 'string')
     return fail('invalid', 'app.reload čeká fileName, text a projectId');
@@ -66,12 +69,15 @@ export async function liveReload(
     'se zahodí (zůstanou jen ve verzích v prohlížeči).';
   if (dirty && !deps.confirm(ask))
     return fail(LIVE_RELOAD_REFUSED, 'Uživatel odmítl načíst soubor – program ukazuje svůj stav.');
+  const model = s.model;
   await flushAutosave(s, deps.archive);
   const r = await deps.load(deps.archive, text, fileName);
   if (!r.ok) return fail('file', r.error);
-  // Odkaz na soubor (Ctrl+S přepíše) jen u souboru stejného jména; jinak první uložení = Uložit jako.
-  const ref = projectState(s).ref;
-  const n = deps.open(r.model, { ref: ref?.name === fileName ? ref : undefined, fileName, issues: r.issues });
+  // Mezi dotazem a načtením se v programu něco změnilo (úprava, dávka) – nic nezahodit bez dotazu.
+  if (s.model !== model || blocked(s))
+    return fail('changed', 'Program se mezitím změnil – soubor se nenačetl. Zkus project_save znovu.');
+  // Bez odkazu na soubor (most posílá jen jméno, ne cestu): první Ctrl+S = Uložit jako, nic cizího se nepřepíše.
+  const n = deps.open(r.model, { fileName, issues: r.issues });
   n.toast(`AI uložila ${fileName} – program ho načetl.`);
   return { ok: true, data: { reloaded: true, fileName, discardedUnsaved: dirty } };
 }
