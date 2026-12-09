@@ -19,7 +19,7 @@ nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUD
 - Když nesouhlasí: stránka https://github.com/smatli42-cmd/BIM-light/actions ve vestavěném prohlížeči, nebo
   veřejné API `https://api.github.com/repos/smatli42-cmd/BIM-light/actions/runs?per_page=5` (limit 60 dotazů
   za hodinu na IP pro všechny sessions dohromady – nehlídat smyčkou). `gh` nemusí být nainstalované.
-- Doba (změřeno 2026-12-09): `main` asi 5–6 minut (vše včetně testů v prohlížeči), `nahled` asi 5 minut
+- Doba (změřeno 2026-12-09): `main` asi 5–6 minut (vše včetně testů v prohlížeči), `nahled` 4–5 minut
   (bez testů v prohlížeči; celé jdou ručně: Actions › CI › Run workflow › `nahled`).
 - Testy v CI běží na Linuxu (jiné písmo než Windows) – rozvržení rozhraní musí snést širší text.
 
