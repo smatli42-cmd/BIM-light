@@ -3,7 +3,7 @@
 Připomínky k jiným částem programu, než na které se právě pracuje (WIP 1, `docs/pracovni-postup.md`).
 Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „fronta připomínek: …“).
 
-## PR1209-1 – Přesah střechy v řezu vypadá jako chyba (2026-12-09)
+## PR1209-1 – Přesah střechy v řezu vypadá jako chyba (2026-12-09) – návrh schválen, balík P4 po DS2
 
 - Uživatel doslova: „na obrázku je vidět, že to není pokračování střechy, ale nějaká chyba“ (řez střechou
   u okapu, typ s krokvemi a tepelnou izolací, strop podkroví napojený na střechu).

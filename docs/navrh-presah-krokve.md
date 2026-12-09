@@ -189,7 +189,9 @@ Testy (název začíná „navrh-presah-krokve N: …“):
 - Graphisoft Community – Roof and rafter: https://community.graphisoft.com/t5/Modeling/Roof-and-rafter/td-p/225203
 - Graphisoft Community – Modeling Eaves: https://community.graphisoft.com/t5/Modeling/Modeling-Eaves/td-p/293861
 
-## 7. Otázka pro uživatele
+## 7. Otázka pro uživatele – rozhodnuto
 
 Na **okapu** kreslit krokev v přesahu jako **pás dřeva** (krokev podélně, jako v detailu – doporučuji), nebo
 jako **dutinu s krokví v pohledu** (řez mezi krokvemi, slabé pohledové čáry bez šrafy)?
+
+**Rozhodnutí uživatele 2026-12-09: pás dřeva.** Návrh schválen, implementace = balík P4 po DS2.
