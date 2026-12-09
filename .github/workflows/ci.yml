@@ -4,11 +4,11 @@ name: CI
 #  - `main`: vše; po zelených úlohách se sestavení uloží a na GitHub Pages ho složí „Nasazení webu“ (pages.yml);
 #  - `auto/<jméno>`: vše včetně e2e; po zelené CI úloha „Sloučení do main“ posune main na otestovaný commit
 #    (fast-forward), sestaví web a spustí nasazení – bez člověka;
-#  - `nahled/<jméno>`: vše včetně e2e; sestavení jde do náhledu …/BIM-light/nahled/<jméno>/;
+#  - `nahledy/<jméno>`: vše včetně e2e; sestavení jde do náhledu …/BIM-light/nahled/<jméno>/;
 #  - `nahled` (stará sběrná větev, do úklidu): rychlá část bez testů v prohlížeči (celé: Run workflow).
 on:
   push:
-    branches: [main, nahled, 'auto/**', 'nahled/**']
+    branches: [main, nahled, 'auto/**', 'nahledy/**']
   pull_request:
   workflow_dispatch:
 
@@ -180,7 +180,7 @@ jobs:
     if: >-
       !cancelled() && github.event_name != 'pull_request' &&
       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/nahled' ||
-      startsWith(github.ref, 'refs/heads/nahled/')) &&
+      startsWith(github.ref, 'refs/heads/nahledy/')) &&
       needs.static.result == 'success' && needs.unit.result == 'success' && needs.guard.result == 'success' &&
       (needs.e2e.result == 'success' || (needs.e2e.result == 'skipped' && github.ref == 'refs/heads/nahled'))
     runs-on: ubuntu-latest

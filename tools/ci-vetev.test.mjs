@@ -10,11 +10,11 @@ const pages = readFileSync('.github/workflows/pages.yml', 'utf8');
 const job = (name) => ci.split(/\n {2}(?=[a-z0-9]+:\n)/).find((j) => j.startsWith(`${name}:`)) ?? '';
 
 describe(`${T}: co CI udělá s větví`, () => {
-  it(`${T} 1: main a stará nahled beze změny, auto/ bez vlastního sestavení, nahled/<jméno> do podsložky`, () => {
+  it(`${T} 1: main a stará nahled beze změny, auto/ bez vlastního sestavení, nahledy/<jméno> do podsložky`, () => {
     expect(branchTarget('main')).toEqual({ kind: 'main', base: '/BIM-light/', artifact: 'web-main' });
     expect(branchTarget('nahled')?.base).toBe('/BIM-light/nahled/');
     expect(branchTarget('auto/oprava-koty')?.kind).toBe('auto');
-    expect(branchTarget('nahled/Řez-oken 2')).toEqual({
+    expect(branchTarget('nahledy/Řez-oken 2')).toEqual({
       kind: 'nahled-vetev',
       base: '/BIM-light/nahled/rez-oken-2/',
       artifact: 'web-nahled-rez-oken-2',
@@ -23,9 +23,9 @@ describe(`${T}: co CI udělá s větví`, () => {
   });
 
   it(`${T} 2: jméno náhledu nesmí zabrat složku staré větve nahled`, () => {
-    expect(previewSlug('nahled/assets')).toBeNull();
-    expect(previewSlug('nahled/---')).toBeNull();
-    expect(previewSlug(`nahled/${'a'.repeat(60)}`)).toHaveLength(40);
+    expect(previewSlug('nahledy/assets')).toBeNull();
+    expect(previewSlug('nahledy/---')).toBeNull();
+    expect(previewSlug(`nahledy/${'a'.repeat(60)}`)).toHaveLength(40);
   });
 
   it(`${T} 3: web-main z běhu větve auto/ patří k main (nahraje se jen po sloučení), z jiné větve ne`, () => {
@@ -33,14 +33,14 @@ describe(`${T}: co CI udělá s větví`, () => {
       expired: false,
       workflow_run: { id, head_branch: branch, repository_id: 1, head_repository_id: 1 },
     });
-    expect(pickRun([a(10, 'main'), a(12, 'auto/x'), a(14, 'nahled/y')], 'main')).toBe(12);
-    expect(pickRun([a(10, 'main'), a(14, 'nahled/y')], 'nahled/y')).toBe(14);
+    expect(pickRun([a(10, 'main'), a(12, 'auto/x'), a(14, 'nahledy/y')], 'main')).toBe(12);
+    expect(pickRun([a(10, 'main'), a(14, 'nahledy/y')], 'nahledy/y')).toBe(14);
   });
 });
 
 describe(`${T}: workflowy`, () => {
-  it(`${T} 4: CI běží na auto/ a nahled/ i s testy v prohlížeči; přeskočit je smí jen stará nahled`, () => {
-    expect(ci).toContain("branches: [main, nahled, 'auto/**', 'nahled/**']");
+  it(`${T} 4: CI běží na auto/ a nahledy/ i s testy v prohlížeči; přeskočit je smí jen stará nahled`, () => {
+    expect(ci).toContain("branches: [main, nahled, 'auto/**', 'nahledy/**']");
     expect(job('e2e')).toContain(
       "if: github.ref != 'refs/heads/nahled' || github.event_name == 'workflow_dispatch'",
     );
@@ -63,8 +63,8 @@ describe(`${T}: workflowy`, () => {
     expect(job('guard')).toContain("continue-on-error: ${{ github.ref == 'refs/heads/main' }}");
   });
 
-  it(`${T} 7: nasazení skládá náhledy větví nahled/ a reaguje na smazání větve`, () => {
-    expect(pages).toContain("branches: [main, nahled, 'nahled/**']");
+  it(`${T} 7: nasazení skládá náhledy větví nahledy/ a reaguje na smazání větve`, () => {
+    expect(pages).toContain("branches: [main, nahled, 'nahledy/**']");
     expect(pages).toContain('  delete:');
     expect(pages).toContain('web-nahled-$slug');
   });

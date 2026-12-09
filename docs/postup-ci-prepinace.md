@@ -10,7 +10,7 @@ Uživatel schválil zavedení bez dalšího potvrzování. Dokument popisuje mec
 | --- | --- | --- |
 | `main` | vše | nasazení na web (kořen) |
 | `auto/<jméno>` | vše včetně e2e | **samo do `main`** (fast-forward), nasazení, větev se smaže |
-| `nahled/<jméno>` | vše včetně e2e | náhled `…/BIM-light/nahled/<jméno>/`, do `main` jen po schválení |
+| `nahledy/<jméno>` | vše včetně e2e | náhled `…/BIM-light/nahled/<jméno>/`, do `main` jen po schválení |
 | `nahled` (stará) | bez e2e | náhled `…/BIM-light/nahled/` – funguje do úklidu |
 
 Jiné větve (`claude/…` z pracovních kopií) CI nespouští.
@@ -28,9 +28,9 @@ Pak přestav ručně (`git pull --rebase origin main`) a pushni znovu. Přímý 
 Je to rychlejší jen o jednu kontrolu, ale e2e pak běží až po pushi.
 
 **Změna, kterou musí uživatel vidět** (výchozí vzhled kresby, formát dat, mnoho zlatých snímků najednou):
-`git push origin HEAD:nahled/<jméno>`, odkaz `…/BIM-light/nahled/<jméno>/?ukazka=<klíč>` do zprávy.
-Po schválení: `git push origin nahled/<jméno>:auto/<jméno>` (nebo rovnou do `main`) a smazat
-`git push origin --delete nahled/<jméno>`. Náhled smazané větve zmizí při dalším nasazení (smazání ho spustí).
+`git push origin HEAD:nahledy/<jméno>`, odkaz `…/BIM-light/nahled/<jméno>/?ukazka=<klíč>` do zprávy.
+Po schválení: `git push origin nahledy/<jméno>:auto/<jméno>` (nebo rovnou do `main`) a smazat
+`git push origin --delete nahledy/<jméno>`. Náhled smazané větve zmizí při dalším nasazení (smazání ho spustí).
 Jméno náhledu: malá písmena bez diakritiky, číslice a pomlčky, nejvýš 40 znaků, ne `assets`.
 
 ## 2. Rychlá smyčka (Stop hook)
@@ -137,9 +137,11 @@ Nic z toho jsem neměnil. Zlepšilo by to jistotu:
   červeně a commit je potřeba pushnout do `main` přímo.
 - **Naměřeno 2026-12-09:** drobnost přes `auto/…` od commitu po web 4 min 13 s (commit `b6d575b7`).
   Úloha sloučení trvá ~20 s, nasazení ~30 s. Předtím trval medián ~23 min (`npm run lead-time`).
-- **Náhledy jen pro větve s předponou `nahled/`**, ne pro každou větev. Starých větví je 69 a každé
+- **Předpona `nahledy/`, ne `nahled/`.** Dokud existuje stará větev `nahled`, git větev `nahled/…` nepovolí
+  (jméno větve nesmí být zároveň složkou). Adresa náhledu zůstává `…/BIM-light/nahled/<jméno>/`.
+- **Náhledy jen pro větve s předponou `nahledy/`**, ne pro každou větev. Starých větví je 69 a každé
   nasazení stahuje všechny náhledy. Stará `nahled` zůstává v `/nahled/`, nové jsou v jejích podsložkách.
-- **CI se spouští jen na `main`, `nahled`, `auto/**` a `nahled/**`.** Větve pracovních kopií (`claude/…`)
+- **CI se spouští jen na `main`, `nahled`, `auto/**` a `nahledy/**`.** Větve pracovních kopií (`claude/…`)
   by jinak zahltily frontu běhů (20 souběžných úloh, jeden běh CI má až 13).
 - **Hlídač změn přijímá i volnější větu** („rozdělení testů“, „otisky kresby“), aby nezastavil zavedené
   zprávy commitů. Na `main` jen upozorní.

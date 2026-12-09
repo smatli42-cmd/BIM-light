@@ -3,15 +3,15 @@ run-name: >-
   Nasazení webu po ${{ github.event.workflow_run.head_branch || (github.event_name == 'delete' && format('smazání {0}', github.event.ref)) || 'sloučení nebo ručním spuštění' }}
 
 # GitHub Pages má jeden web (docs/navrh-rychlejsi-prace.md 2.2, docs/postup-ci-prepinace.md): `main` jde do kořene,
-# stará větev `nahled` do podsložky nahled/ a každá větev `nahled/<jméno>` do nahled/<jméno>/. Pokaždé se nasazuje
+# stará větev `nahled` do podsložky nahled/ a každá větev `nahledy/<jméno>` do nahled/<jméno>/. Pokaždé se nasazuje
 # všechno z posledních otestovaných sestavení, takže jedno nepřepíše druhé; náhled smazané větve při dalším
-# nasazení zmizí (smazání větve `nahled/…` nasazení samo spustí). Sloučení větve `auto/…` spouští nasazení ručně
+# nasazení zmizí (smazání větve `nahledy/…` nasazení samo spustí). Sloučení větve `auto/…` spouští nasazení ručně
 # (workflow_dispatch). Běží vždy z `main` (prostředí github-pages jinou větev nepustí).
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [main, nahled, 'nahled/**']
+    branches: [main, nahled, 'nahledy/**']
   delete:
   workflow_dispatch:
 
@@ -26,7 +26,7 @@ jobs:
     name: Nasazení na GitHub Pages
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'delete' && github.event.ref_type == 'branch' && startsWith(github.event.ref, 'nahled/')) ||
+      (github.event_name == 'delete' && github.event.ref_type == 'branch' && startsWith(github.event.ref, 'nahledy/')) ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -60,12 +60,12 @@ jobs:
             echo "::warning::Náhled bez sestavení – nasazuje se jen hlavní web."
           fi
           cat site/verze.txt site/nahled/verze.txt 2>/dev/null || true
-      - name: Náhledy větví nahled/<jméno>
+      - name: Náhledy větví nahledy/<jméno>
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name' | grep '^nahled/' > "$RUNNER_TEMP/vetve.txt" || true
+          gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name' | grep '^nahledy/' > "$RUNNER_TEMP/vetve.txt" || true
           while read -r branch; do
             [ -n "$branch" ] || continue
             slug=$(node -e "import('./tools/ci-vetev.mjs').then(m => console.log(m.previewSlug(process.argv[1]) ?? ''))" "$branch")

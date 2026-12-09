@@ -1,5 +1,5 @@
 // Co CI udělá s větví (docs/postup-ci-prepinace.md): `main` a stará `nahled` jako dosud; `auto/<jméno>` se po
-// zelené CI sama sloučí do main (fast-forward) a nasadí; `nahled/<jméno>` dostane vlastní náhled
+// zelené CI sama sloučí do main (fast-forward) a nasadí; `nahledy/<jméno>` dostane vlastní náhled
 // …/BIM-light/nahled/<jméno>/. Ostatní větve CI nespouští.
 // Použití v CI: node tools/ci-vetev.mjs <jméno větve> >> "$GITHUB_OUTPUT"  → kind=…, base=…, artifact=…
 import { pathToFileURL } from 'node:url';
@@ -7,11 +7,11 @@ import { pathToFileURL } from 'node:url';
 /** Jména podsložek, která v náhledu zabírá stará větev `nahled` (sestavení Vite) – náhled větve je mít nesmí. */
 const RESERVED = new Set(['assets', 'nahled']);
 
-/** Jméno náhledu z větve `nahled/<jméno>`: malá písmena, číslice a pomlčky, nejvýš 40 znaků; jinak null. */
+/** Jméno náhledu z větve `nahledy/<jméno>`: malá písmena, číslice a pomlčky, nejvýš 40 znaků; jinak null. */
 export function previewSlug(branch) {
-  if (!branch.startsWith('nahled/')) return null;
+  if (!branch.startsWith('nahledy/')) return null;
   const slug = branch
-    .slice('nahled/'.length)
+    .slice('nahledy/'.length)
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
