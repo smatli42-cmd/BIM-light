@@ -14,8 +14,8 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - CI před (5 úspěšných běhů, průměr): **20,7 min** v jedné úloze – testy jádra 8,4 min, testy v prohlížeči 10 min,
   typy 47 s, formát 22 s, lint 20 s, prohlížeč 30 s, `npm ci` 6 s, sestavení 2 s; nasazení 10 s.
 - CI po: `main` **5 min** (#449; testy jádra po částech 1,8–3,9 min, prohlížeč 3,2–4,3 min, statické 1,5 min),
-  na webu za 5,5 min; `nahled` **3–4,5 min** (#450, #452, bez testů v prohlížeči), v náhledu za 4–5 min.
-- Otevřené: po `nahled` první pokus nasazení zatím vždy selhal a prošel až druhý (fronta R1209-3).
+  na webu za 5,5 min; `nahled` **3–5 min** (#450, #452, #454, bez testů v prohlížeči), v náhledu za 4–6 min.
+- Otevřené: první pokus nasazení občas selže na straně GitHubu a projde až druhý (fronta R1209-3).
 - Rozhodl Code: `docs/navrh-rychlejsi-prace.md`, část 5, body 5–10. Pravidla práce (R2) se zatím neměnila.
 
 ### Čáry schodiště a zábradlí v půdorysu tenké, migrace v84 (2026-12-09) – v `docs/STAV-zobrazeni.md` (Rozhodl Code T1–T4), scéna `?ukazka=schodiste-tenke-cary`

@@ -106,7 +106,7 @@ Rozběhnuté věci (tenké čáry, port mostu) se dokončí ještě postaru. Dal
 3. Hranice „drobnosti“ pro kontrolu rozdílu ~100 změněných řádků kódu (bez testů a dokumentů).
 4. Souběžně s balíkem smí běžet jen průzkum a návrh (dokumenty), nikdy kód.
 5. Skutečná doba po R1 (2026-12-09): `main` **21 min → 5,5 min** od pushe po web (CI 5 min, nasazení 0,5 min),
-   `nahled` **4–5 min** (CI 3–4,5 min). Nejdelší jsou třetí část testů jádra (3,8 min, části nejsou stejně
+   `nahled` **4–6 min** (CI 3–5 min). Nejdelší jsou třetí část testů jádra (3,8 min, části nejsou stejně
    velké) a první část testů v prohlížeči (4,3 min).
 6. Nasazuje zvláštní workflow `pages.yml` po zeleném CI, vždy z `main`: prostředí `github-pages` jinou větev
    nepustí a nastavení repozitáře se tak neměnilo. Skládá poslední otestované sestavení obou větví (uložené
