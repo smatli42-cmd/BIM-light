@@ -135,7 +135,7 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 - **Převod generátorů:** čáry nad a pod rovinou řezu, osy, zakryté hrany a čáry řezu (stěna, deska, prostup,
   střecha, trám, otvor, schodiště, zábradlí, místnost, řez) berou vzhled z položek. Kresba se nezměnila
   (zlaté snímky před převodem a po něm shodné).
-- **Zlaté snímky kresby** (`tools/golden-drawings.test.mjs`, `tools/vzory/zlate-snimky.json`): otisk každého
+- **Zlaté snímky kresby** (`tools/golden-drawings.test.mjs`, `tools/vzory/zlate-snimky/<ukázka>.json`): otisk každého
   půdorysu, řezu a pohledu všech ukázek v každém stylu. **Změněný i chybějící otisk je chyba.**
 - **Ráčna ESLint** (`tools/display-ratchet.*`): v generátorech nesmí přibýt pevné pero, pevný typ čáry ani
   podmínka na podrobnost. Dnešní stav: 26 souborů, 40 míst; počet smí jen klesat.

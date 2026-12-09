@@ -7,12 +7,21 @@
 //  - kresba se změnit NEMĚLA → chyba v kroku, oprav ji;
 //  - kresba se změnit MĚLA (nová funkce, nová scéna, úprava ukázky) → zapiš nové otisky příkazem
 //      ZLATE_SNIMKY=zapis npx vitest run tools/golden-drawings
-//    a v rozdílu souboru tools/vzory/zlate-snimky.json zkontroluj, že se změnily jen čekané řádky.
-import { readFileSync, writeFileSync } from 'node:fs';
+//    (jen jedna ukázka: přidej -t "<klíč>") a v rozdílu tools/vzory/zlate-snimky/<klíč>.json zkontroluj,
+//    že se změnily jen čekané řádky.
+// Otisky jsou po ukázkách (jeden soubor na ukázku), aby dvě souběžné sessions nepsaly do jednoho souboru
+// (průzkum postupu 4.3).
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildSample, drawSection, drawView, SAMPLES, sequentialIds } from '../packages/core/src/index.ts';
 
-const FILE = 'tools/vzory/zlate-snimky.json';
+const DIR = 'tools/vzory/zlate-snimky/';
+const fileOf = (key) => `${DIR}${key}.json`;
+const readPrints = (key) => (existsSync(fileOf(key)) ? JSON.parse(readFileSync(fileOf(key), 'utf8')) : {});
+const writePrints = (key, prints) => {
+  const sorted = Object.fromEntries(Object.entries(prints).sort(([a], [b]) => (a < b ? -1 : 1)));
+  writeFileSync(fileOf(key), JSON.stringify(sorted, null, 2) + '\n');
+};
 const WRITE = process.env.ZLATE_SNIMKY === 'zapis';
 /** Ukázky, u kterých se i řezy a pohledy kreslí ve všech stylech (dům a řezy s okny, schodištěm, krovem). */
 const ALL_STYLES_IN_SECTIONS = ['dum', 'rez-okno-dvere', 'schodiste-vykres', 'krov-rez'];
@@ -64,7 +73,7 @@ const SLOW = 180_000;
 
 const HOW =
   'Když se kresba změnit měla, zapiš otisky: ZLATE_SNIMKY=zapis npx vitest run tools/golden-drawings ' +
-  '(a zkontroluj rozdíl tools/vzory/zlate-snimky.json).';
+  '(a zkontroluj rozdíl tools/vzory/zlate-snimky/<klíč>.json).';
 
 describe('návrh nastavení zobrazení 5 / hlídač 5: zlaté snímky kresby ukázek', () => {
   it('zlaté snímky: ukázky s řezy ve všech stylech existují', () => {
@@ -72,29 +81,27 @@ describe('návrh nastavení zobrazení 5 / hlídač 5: zlaté snímky kresby uk�
     expect(ALL_STYLES_IN_SECTIONS.filter((k) => !keys.includes(k))).toEqual([]);
   });
 
-  const stored = JSON.parse(readFileSync(FILE, 'utf8'));
-  const fresh = {};
-
   for (const s of SAMPLES)
     it(
       `zlaté snímky: ukázka „${s.key}“ se kreslí stejně jako uložený otisk`,
       () => {
         const now = printsOf(s);
-        Object.assign(fresh, now);
-        if (WRITE) return;
+        if (WRITE) return writePrints(s.key, now);
+        const stored = readPrints(s.key);
         const want = Object.fromEntries(Object.keys(now).map((k) => [k, stored[k] ?? 'chybí otisk']));
         expect(now, HOW).toEqual(want);
+        const gone = Object.keys(stored).filter((k) => !(k in now));
+        expect(gone, `${HOW} V souboru jsou otisky kreseb, které už neexistují.`).toEqual([]);
       },
       SLOW,
     );
 
-  it('zlaté snímky: v souboru nejsou otisky kreseb, které už neexistují', () => {
-    if (WRITE) {
-      const sorted = Object.fromEntries(Object.entries(fresh).sort(([a], [b]) => (a < b ? -1 : 1)));
-      writeFileSync(FILE, JSON.stringify(sorted, null, 2) + '\n');
-      return;
-    }
-    const gone = Object.keys(stored).filter((k) => !(k in fresh));
-    expect(gone, HOW).toEqual([]);
+  it('zlaté snímky: nejsou soubory otisků ukázek, které už neexistují', () => {
+    const keys = new Set(SAMPLES.map((s) => s.key));
+    const orphans = readdirSync(DIR)
+      .map((f) => f.replace(/\.json$/, ''))
+      .filter((k) => !keys.has(k));
+    if (WRITE) return orphans.forEach((k) => rmSync(fileOf(k)));
+    expect(orphans, HOW).toEqual([]);
   });
 });
