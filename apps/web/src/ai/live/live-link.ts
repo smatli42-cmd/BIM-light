@@ -3,26 +3,16 @@
 // welcome a při jednom se připojí rovnou, při více ukáže výběr. Volání nástrojů od mostu spustí live-runner;
 // odpojení nebo Přerušit vrátí rozpracovanou dávku (RC 6). Jedno spojení na stránku, platí pro právě
 // otevřený projekt (Nový / Otevřít vymění sezení, spojení zůstane).
-import {
-  LIVE_HOST,
-  LIVE_PORTS,
-  LIVE_PROTOCOL_VERSION,
-  parseBridgeMessage,
-  SCHEMA_VERSION,
-  type LiveHello,
-  type ToolReply,
-} from '@bim-light/core';
+import { LIVE_PORTS, parseBridgeMessage, type ToolReply } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
 import type { BridgeChoice } from './live-label.ts';
-import { abortLive, liveBatch, runLiveCall } from './live-runner.ts';
+import { busyOf, probe, type Found } from './live-probe.ts';
+import { abortLive, runLiveCall } from './live-runner.ts';
+
+export { setLiveSocketFactory } from './live-probe.ts';
 
 export type LiveStatus = 'off' | 'searching' | 'choose' | 'on';
-
-/** Nalezený most: port, jméno klienta MCP (Claude Code), složka okna, čas spuštění a otevřené spojení. */
-interface Found extends BridgeChoice {
-  readonly socket: WebSocket;
-}
 
 export interface LiveLink {
   status: LiveStatus;
@@ -34,35 +24,13 @@ export interface LiveLink {
   found: BridgeChoice[];
 }
 
-/** Jak dlouho čekat na odpověď mostu při hledání (ms). */
-const PROBE_MS = 2000;
-
 export const liveLink: LiveLink = { status: 'off', client: '', port: 0, folder: '', found: [] };
 let current: Session | null = null;
 let socket: WebSocket | null = null;
 let pending: Found[] = [];
 let lastBusy = false;
-/** Náhrada WebSocketu v testech (jsdom ho nemá). */
-let createSocket = (url: string): WebSocket => new WebSocket(url);
-
-export function setLiveSocketFactory(fn: (url: string) => WebSocket) {
-  createSocket = fn;
-}
 
 const changed = () => current?.changed();
-const busyOf = (s: Session) => liveBatch(s) !== null;
-
-function hello(s: Session): LiveHello {
-  return {
-    type: 'hello',
-    protocol: LIVE_PROTOCOL_VERSION,
-    appVersion: `web ${import.meta.env.MODE}`,
-    schemaVersion: SCHEMA_VERSION,
-    projectName: s.model.project.name,
-    url: typeof location === 'undefined' ? '' : location.href,
-    busy: busyOf(s),
-  };
-}
 
 /** Sezení, se kterým most pracuje (start stránky, Nový / Otevřít); mostu se ohlásí nový projekt. */
 export function setLiveSession(s: Session) {
@@ -76,43 +44,6 @@ function sendStatus(force = false) {
   if (!force && busy === lastBusy) return;
   lastBusy = busy;
   socket.send(JSON.stringify({ type: 'status', projectName: current.model.project.name, busy }));
-}
-
-/** Jeden port: otevřít, poslat hello, počkat na welcome; jinak null (a hláška z refuse). */
-function probe(s: Session, port: number): Promise<Found | null> {
-  return new Promise((resolve) => {
-    let ws: WebSocket;
-    try {
-      ws = createSocket(`ws://${LIVE_HOST}:${port}`);
-    } catch {
-      return resolve(null);
-    }
-    const done = (f: Found | null) => {
-      clearTimeout(timer);
-      if (!f) ws.close();
-      resolve(f);
-    };
-    const timer = setTimeout(() => done(null), PROBE_MS);
-    ws.onopen = () => ws.send(JSON.stringify(hello(s)));
-    ws.onerror = () => done(null);
-    ws.onclose = () => done(null);
-    ws.onmessage = (e: MessageEvent) => {
-      const m = parseBridgeMessage(String(e.data));
-      if (m?.type === 'welcome') {
-        const { client, folder, startedAt } = m;
-        return done({
-          port,
-          client,
-          socket: ws,
-          ...(folder ? { folder } : {}),
-          ...(startedAt ? { startedAt } : {}),
-        });
-      }
-      if (m?.type !== 'refuse') return;
-      s.toast(m.message, 'bad');
-      done(null);
-    };
-  });
 }
 
 /** Soubor › Připojit AI: najde mosty a při jednom se připojí rovnou. */
