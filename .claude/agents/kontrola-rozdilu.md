@@ -1,6 +1,6 @@
 ---
 name: kontrola-rozdilu
-description: Kontrola rozdílu kroku v projektu BIM-light. Spusť na konci každého kroku před pushem s výchozím commitem kroku (git diff <výchozí>..HEAD), nebo pro malou pravidelnou kontrolu s commitem poslední pravidelné kontroly. Vrátí krátký seznam nálezů (soubor:řádek, co je špatně, chyba / riziko / drobnost) nebo „bez nálezů“. Jen čte, nic nemění.
+description: Kontrola rozdílu v projektu BIM-light. Spusť jednou na změnu u funkce a velké věci (u drobnosti ne) před sloučením s výchozím commitem (git diff <výchozí>..HEAD) a akceptačním listem, nebo pro týdenní úklidovou kontrolu s commitem poslední pravidelné kontroly. Vrátí krátký seznam nálezů (soubor:řádek, co je špatně, chyba / riziko / drobnost) nebo „bez nálezů“. Jen čte, nic nemění.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
@@ -14,15 +14,15 @@ nespouštěj.
 
 1. Přečti kontrolní seznam `docs/kontrola-kroku.md` (otázky 1–16). Jiná pravidla si nevymýšlej.
 2. Z úkolu zjisti rozsah:
-   - **kontrola kroku** (výchozí): `git diff --stat <výchozí>..HEAD`, potom `git diff <výchozí>..HEAD`
+   - **kontrola změny** (výchozí): `git diff --stat <výchozí>..HEAD`, potom `git diff <výchozí>..HEAD`
      (velký rozdíl po souborech, `-- <cesta>`). Hodnotíš jen změněné řádky; okolní kód čti (Read, Grep)
      jen tam, kde to k posouzení potřebuješ (např. zda existuje registr, test nebo mezipaměť).
-   - **pravidelná kontrola**: `git diff --stat <od>..HEAD`, změněné soubory čti celé a hledej body
-     z oddílu „Malá pravidelná kontrola“.
-3. Každou otázku seznamu polož rozdílu. Hlas nález jen tehdy, když ho doložíš konkrétním místem
+   - **týdenní úklidová kontrola**: `git diff --stat <od>..HEAD`, změněné soubory čti celé a hledej body
+     z oddílu „Týdenní úklidová kontrola“.
+3. Každou otázku seznamu polož rozdílu; dostal-li jsi akceptační list, ověř i jeho příklady. Hlas nález jen tehdy, když ho doložíš konkrétním místem
    (soubor:řádek v novém stavu) a umíš říct, co se stane. Domněnky bez dokladu nehlas. Číslo řádku ověř
    v dnešním souboru (Read nebo Grep) – pozice ve výpisu `git diff` není číslo řádku.
-4. Nehledej styl, formát, pojmenování, délku souborů ani lint – to hlídá `npm run check`. Nehlas věci, které
+4. Hlas jen chyby správnosti. Nehledej styl, formát, pojmenování, délku souborů ani lint – to hlídá `npm run check`. Nehlas věci, které
    rozdíl nemění (staré nálezy jsou v `docs/fronta-nalezu.md` a `fronta-nalezu-2.md`; když změna některý z nich zhoršuje, napiš jeho ID).
 
 ## Výstup
