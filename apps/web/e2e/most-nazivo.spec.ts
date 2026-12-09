@@ -5,52 +5,20 @@
 // chybu z konzole; snímek je PNG správné velikosti a není jedné barvy. Most poslouchá na testovacím portu 17325
 // (běží-li u vývojáře jiný most, stránka nabídne výběr – v M1 se k volajícímu mostu připojí sama); testy souboru
 // běží po sobě (stránka zkouší všechny porty).
-import { fileURLToPath } from 'node:url';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { expect, test, type Page } from './base.ts';
+import { expect, test } from './base.ts';
+import {
+  bridge,
+  connect,
+  expectedSize,
+  json,
+  picture,
+  PORT,
+  portTaken,
+  stairs,
+} from './most-nazivo-helpers.ts';
 
 const N = 'navrh-most-nazivo / M1';
 const N2 = 'navrh-most-nazivo / M2';
-const PORT = 17325;
-const BIN = fileURLToPath(new URL('../../../packages/mcp/bin/bim-light-mcp.mjs', import.meta.url));
-
-type Result = Awaited<ReturnType<Client['callTool']>>;
-type Content = { type: string; text?: string; data?: string; mimeType?: string };
-const content = (r: Result) => r.content as Content[];
-const json = (r: Result) => JSON.parse(content(r).find((c) => c.type === 'text')?.text ?? 'null');
-const stairs = (page: Page) => page.evaluate(() => Object.keys(window.__bim!.model().stairs).length);
-
-/** Testovací port drží most jiného okna Claude Code (u vývojáře běží víc oken) – test by se připojil k cizímu. */
-async function portTaken(client: Client) {
-  const { bridge } = json(await client.callTool({ name: 'app_list', arguments: {} }));
-  return !bridge;
-}
-
-async function bridge(): Promise<Client> {
-  const client = new Client({ name: 'claude-code', version: '0.0.0' });
-  await client.connect(
-    new StdioClientTransport({
-      command: process.execPath,
-      args: [BIN],
-      stderr: 'ignore',
-      env: { ...(process.env as Record<string, string>), BIM_LIGHT_LIVE_PORTS: String(PORT) },
-    }),
-  );
-  return client;
-}
-
-async function connect(page: Page) {
-  await page.getByTestId('project-menu').click();
-  await page.getByTestId('live-connect').click();
-  const banner = page.getByTestId('live-banner');
-  await expect(banner).toContainText(/AI připojena|vyber/);
-  const choose = page.locator(`[data-testid="live-choose"][data-port="${PORT}"]`);
-  if (await choose.count()) await choose.click();
-  // Pruh ukáže i složku okna Claude Code (výběr mostu při víc oknech).
-  await expect(page.getByTestId('live-banner-text')).toContainText(/AI připojena \(Claude Code · [^)]+\)/);
-}
-
 test.describe.configure({ mode: 'default' });
 
 test(`${N}: Připojit AI → dávka se schodištěm → app_state → jeden krok Zpět; odpojení vrátí dávku`, async ({
@@ -126,35 +94,6 @@ test(`${N}: Připojit AI → dávka se schodištěm → app_state → jeden krok
     await client.close();
   }
 });
-
-/** Obrázek ze snímku přečtený ve stránce: rozměr a počet různých barev (vzorek mřížkou). */
-async function picture(page: Page, r: Result) {
-  const img = content(r).find((c) => c.type === 'image');
-  expect(img?.mimeType).toBe('image/png');
-  return page.evaluate(async (data) => {
-    const el = new Image();
-    el.src = `data:image/png;base64,${data}`;
-    await el.decode();
-    const c = document.createElement('canvas');
-    c.width = el.width;
-    c.height = el.height;
-    const ctx = c.getContext('2d') as CanvasRenderingContext2D;
-    ctx.drawImage(el, 0, 0);
-    const px = ctx.getImageData(0, 0, c.width, c.height).data;
-    const colors = new Set<number>();
-    for (let i = 0; i < px.length; i += 4 * 7) colors.add((px[i]! << 16) | (px[i + 1]! << 8) | px[i + 2]!);
-    return { w: el.width, h: el.height, colors: colors.size };
-  }, img?.data ?? '');
-}
-
-/** Očekávaná velikost snímku plátna: delší strana nejvýš `max` px, poměr stran zachovaný. */
-async function expectedSize(page: Page, testId: string, max: number) {
-  const { w, h } = await page
-    .getByTestId(testId)
-    .evaluate((c: HTMLCanvasElement) => ({ w: c.width, h: c.height }));
-  const k = Math.min(1, max / Math.max(w, h));
-  return { w: Math.round(w * k), h: Math.round(h * k) };
-}
 
 test(`${N2}: výběr → snímek půdorysu → podlaží a 3D → snímek 3D → chyba v app_state`, async ({ page }) => {
   test.setTimeout(90_000);
