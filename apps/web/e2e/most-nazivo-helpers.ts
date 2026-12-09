@@ -6,9 +6,13 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { expect, type Page } from './base.ts';
+import { portFor, ROOT } from './worktree-port.ts';
 
-/** Testovací port 17335–17340; souběžné běhy (--repeat-each) mají každý svůj, ať si most neobsadí. */
-export const PORT = 17335 + (Number(process.env['TEST_PARALLEL_INDEX'] ?? 0) % 6);
+/**
+ * Testovací port 17330–17340 (horní část portů, které stránka zkouší): podle worktree (dvě sessions nepustí
+ * most na stejném portu) a podle souběžného běhu (--repeat-each), ať si most neobsadí.
+ */
+export const PORT = portFor(ROOT, Number(process.env['TEST_PARALLEL_INDEX'] ?? 0), 17330, 11);
 export const BIN = fileURLToPath(new URL('../../../packages/mcp/bin/bim-light-mcp.mjs', import.meta.url));
 
 export type Result = Awaited<ReturnType<Client['callTool']>>;
