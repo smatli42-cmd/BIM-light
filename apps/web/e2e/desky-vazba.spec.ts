@@ -1,5 +1,5 @@
-// Prohlížečové testy vazby desky (základy 14, 16, 24): podlaha klikem do místnosti, stav vazby v info boxu,
-// ruční úprava vazbu zamkne a „Obnovit vazbu“ obrys znovu spočítá ze stěn.
+// Prohlížečové testy vazby desky (základy 14, 16, 24; návrh deska-sleduje-stěny): podlaha klikem do místnosti,
+// stav vazby v info boxu, úprava tvaru vazbu nezamkne, Zrušit vazbu odpojí hrany a Obnovit vazbu je naváže.
 import { expect, test, type Page } from './base.ts';
 import { allSlabs, type Model } from '@bim-light/core';
 import { clickAt, dragPx, model, open, px, room, selection } from './helpers.ts';
@@ -28,7 +28,7 @@ test.describe('vazba desky v aplikaci', () => {
     expect([s!.slabFunction, s!.link?.kind, maxX(s!.outline)]).toEqual(['floor', 'room', 4000]);
   });
 
-  test('desky – vazba 7: info box – vázáno na stěny, ruční úprava zamkne, Obnovit vazbu', async ({
+  test('navrh-deska-sleduje-steny / 6: info box – navázané hrany, úprava bodu nezamyká, Zrušit a Obnovit vazbu', async ({
     page,
   }) => {
     const walls = await room(page);
@@ -39,12 +39,14 @@ test.describe('vazba desky v aplikaci', () => {
     }, walls);
     await clickAt(page, 2000, 1500);
     expect((await selection(page)).slabs).toHaveLength(1);
-    await expect(page.getByTestId('slab-link')).toHaveText('vázáno na stěny (4, líc)');
+    await expect(page.getByTestId('slab-link')).toHaveText('navázáno 4 ze 4 hran na stěny');
+    // Tažení rohu ven: šikmá hrana se stěny nedotýká, ostatní zůstanou navázané (bez zámku).
     await dragPx(page, await px(page, 4000, 3000), await px(page, 5000, 3000));
-    await expect(page.getByTestId('slab-link')).toContainText('zamčeno');
+    await expect(page.getByTestId('slab-link')).toHaveText('navázáno 3 ze 4 hran na stěny');
     expect(maxX((await slabs(page))[0]!.outline)).toBe(5000);
+    await page.getByTestId('slab-unlink').click();
+    await expect(page.getByTestId('slab-link')).toContainText('odpojeno 4');
     await page.getByTestId('slab-restore-link').click();
-    await expect(page.getByTestId('slab-link')).toHaveText('vázáno na stěny (4, líc)');
-    expect(maxX((await slabs(page))[0]!.outline)).toBe(4000);
+    await expect(page.getByTestId('slab-link')).toHaveText('navázáno 3 ze 4 hran na stěny');
   });
 });

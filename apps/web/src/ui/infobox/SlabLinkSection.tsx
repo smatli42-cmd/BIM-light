@@ -1,5 +1,6 @@
-// Info box desky – vazba obrysu (základy 14, 16, 24): vázáno na místnost / stěny / ruční obrys; po ruční
-// úpravě je vazba zamčená a tlačítko „Obnovit vazbu“ obrys znovu spočítá z modelu (slab.restoreLink).
+// Info box desky – vazba obrysu (návrh deska-sleduje-stěny): deska podle místnosti, nebo hrany navázané na
+// stěny dotykem („navázáno 4 ze 4 hran“). Odpojené hrany vrátí „Obnovit vazbu“ (slab.restoreLink), „Zrušit
+// vazbu“ odpojí všechny hrany (zámek). Úplné rozhraní hran (znak u hrany, místní nabídka) je etapa DS2.
 import type { Model, Slab } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
@@ -7,26 +8,30 @@ import { Section } from './Section.tsx';
 /** Text stavu vazby pro info box. */
 export function linkText(m: Model, s: Slab): string {
   const l = s.link;
-  if (!l) return 'ručně (bez vazby)';
-  const what =
-    l.kind === 'room'
-      ? `na místnost ${m.rooms[l.roomId]?.number ?? ''} ${m.rooms[l.roomId]?.name ?? ''}`.trim()
-      : `na stěny (${l.wallIds.length}, ${l.boundary === 'core' ? 'líc jádra' : 'líc'})`;
-  return l.locked ? `${what} – ručně upraveno, zamčeno` : `vázáno ${what}`;
+  if (l)
+    return `vázáno na místnost ${m.rooms[l.roomId]?.number ?? ''} ${m.rooms[l.roomId]?.name ?? ''}`.trim();
+  const edges = s.edges ?? [];
+  const linked = edges.filter((e) => e.link).length;
+  const detached = edges.filter((e) => e.detached).length;
+  if (!linked && !detached) return 'bez vazby (žádná hrana se nedotýká stěny)';
+  const off = detached ? `, odpojeno ${detached}` : '';
+  return `navázáno ${linked} z ${edges.length} hran na stěny${off}`;
 }
 
 export function SlabLinkSection({ s, slab }: { s: Session; slab: Slab }) {
-  const l = slab.link;
+  const edges = slab.edges ?? [];
+  const detached = edges.some((e) => e.detached);
+  const linked = !!slab.link || edges.some((e) => e.link);
   return (
     <Section
       title="Vazba obrysu"
-      info="Podlaha podle místnosti a deska podle stěn se po posunu stěn přepočítají. Ruční úprava obrysu (bod, posun, kóta) vazbu zamkne."
+      info="Hrana desky, která se dotýká stěny, jde se stěnou při každé změně (posun, délka, tloušťka). Deska podle místnosti jde s místností. Odpojená hrana stojí, dokud vazbu neobnovíte."
     >
       <div class="ib-row">
         <span class="muted">Obrys</span>
         <strong data-testid="slab-link">{linkText(s.model, slab)}</strong>
       </div>
-      {l?.locked && (
+      {detached && !slab.link && (
         <button
           data-testid="slab-restore-link"
           onClick={() => s.run('slab.restoreLink', { slabId: slab.id })}
@@ -34,7 +39,7 @@ export function SlabLinkSection({ s, slab }: { s: Session; slab: Slab }) {
           Obnovit vazbu
         </button>
       )}
-      {l && (
+      {linked && (
         <button data-testid="slab-unlink" onClick={() => s.run('slab.unlink', { slabIds: [slab.id] })}>
           Zrušit vazbu
         </button>
