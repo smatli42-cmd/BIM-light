@@ -1,7 +1,7 @@
-# Návrh: podlaha a strop sledují stěny (k odsouhlasení)
+# Návrh: podlaha a strop sledují stěny (schváleno 2026-12-09)
 
 Připomínka uživatele 2026-12-09: „Když mám místnost ze stěn a vytvořenou podlahu a strop a posunu stěny, tak se
-tyto dvě desky nezmění. Potřebuji, aby měnily tvar podle stěn.“ Stav: **návrh, kód se zatím nepíše.**
+tyto dvě desky nezmění. Potřebuji, aby měnily tvar podle stěn.“ Stav: **schváleno uživatelem 2026-12-09 s pravidlem dotyku (kap. 6)**; etapy spouští uživatel.
 
 ## 1. Co je dnes a proč se deska nezmění
 
@@ -37,95 +37,136 @@ nápověda Vectorworks „Automatically bounded and manual slab edges“, „Con
 
 Závěr: standard pro náš program = **Revit + Vectorworks** (vazba po hranách, posun společně s deskou vazbu
 nezruší, ruční úprava odpojí jen dotčené hrany). Archicad je tu vzor, jak to nedělat.
+Uživatel to 2026-12-09 rozšířil: vazbu zakládá **dotyk** desky se stěnou (kap. 6, 3.2).
 
-## 3. Návrh
+## 3. Návrh (schváleno 2026-12-09, viz kap. 6)
 
 ### 3.1 Vazba po hranách (základy 16, 23, 24)
 
-- Deska ve vazbě na stěny ukládá ke **každé hraně** obrysu vztah (uložený objekt, ne shoda souřadnic –
-  jako napojení stěn ATSTART / ATEND): `{ wallId, side, boundary, offset }` nebo „ruční“ (pevné body).
-  - `boundary`: vnitřní líc · líc jádra · osa · vnější líc jádra · vnější líc (Revit „k jádru“ + osa a vnější
-    strany pro nosnou desku přes celé podlaží); `offset` v mm (kladně ven ze stěny).
-  - Oblouková stěna dá obloukovou hranu (dnešní `outlineFromWalls` to umí, základ 23).
-- Rohy = průsečík sousedních vázaných hran (jako dnes); vedle ruční hrany se ruční bod drží a vázaná hrana
-  se k němu prodlouží / zkrátí po své nositelce.
-- Podlaha / strop **podle místnosti** zůstává vazba na místnost (obrys od líce k líci i s ostrovy a proužky
-  pod dveřmi) – je to vazba celé desky, hrany se počítají z místnosti.
-- Migrace: dnešní `{ kind: 'walls' }` → všechny hrany vázané se stejnou `boundary`; `locked` → všechny
-  hrany ruční (bez změny tvaru).
+- Deska ukládá ke **každé hraně** obrysu vztah (uložený objekt, ne shoda souřadnic – jako napojení stěn
+  ATSTART / ATEND): `{ wallIds, reference, offset }` nebo „volná“ (pevné body), případně „odpojená“
+  (volná se zámkem, viz 3.2 bod 6).
+  - `reference`: vnitřní líc · hranice jádra (vnitřní / vnější) · osa · vnější líc; `offset` v mm
+    (kladně ven ze stěny) pro hranu uvnitř tloušťky stěny mimo tyto čáry.
+  - `wallIds`: obvykle jedna stěna; víc stěn za sebou na jedné přímce (rozdělená stěna, dvě stěny v řadě),
+    když hrana leží na všech.
+  - Oblouková stěna dá obloukovou hranu soustřednou se stěnou (dnešní `outlineFromWalls` to umí, základ 23).
+- Rohy = průsečík sousedních hran (dnešní `corners`): vedle volné hrany se volný bod drží a navázaná hrana
+  se k němu prodlouží / zkrátí po své stěně.
+- Podlaha / strop **podle místnosti** zůstává vazba celé desky na místnost (obrys od líce k líci i s ostrovy
+  a proužky pod dveřmi); funguje pro **každou funkci** desky. Hrany se počítají z místnosti, dotyk se u ní
+  nepoužije.
 
-### 3.2 Kdy se vazba drží a kdy se rozpadne (Rozhodl Code podle Revitu a Vectorworks)
+### 3.2 Vazba vzniká dotykem (pravidlo uživatele 2026-12-09)
 
-1. **Posun stěny** (táhnutí, M, šipky, kóta, změna tloušťky / skladby / referenční čáry) → vázané hrany jdou
-   za ní. Beze změny proti dnešku.
-2. **Posun výběru se stěnami i deskou**: deska se sama nepřesouvá, jen se přepočítá podle stěn (vázaná deska
-   je „dítě“ stěn). Výsledek je stejný jako dnes u celé místnosti, ale vazba zůstane. Ruční hrany se posunou
-   o vektor, jen když jsou ve výběru všechny stěny desky (posun celé místnosti).
-3. **Posun samotné desky** (bez jejích stěn) = záměr uživatele → vazba se zruší, s upozorněním
-   („Deska D1: vazba na stěny zrušena posunem“), nikdy potichu.
-4. **Úprava bodu / hrany / kóta k hraně** → ruční jsou jen dotčené hrany (dnes celá deska); ostatní dál
-   sledují stěny. Info box: „Vázáno 5 ze 6 hran“, tlačítko Obnovit vazbu.
-5. **Smazání stěny** → její hrana se stane ruční v poslední poloze (Vectorworks, Revit), deska zůstane,
-   upozornění v `notes`. Smazání místnosti → vazba zanikne jako dnes.
-6. **Rozdělení stěny** → hrana se rozdělí na dvě vázané hrany (dnes obě části ve vazbě, tvar stejný);
-   **sloučení** → hrany se sloučí.
-7. **Stěny se rozejdou** (smyčka nejde uzavřít, hrana zmizí) → deska drží poslední platný obrys a hlásí
-   „vazbu nejde spočítat“ (kontrola celistvosti), vazbu nemaže – po vrácení stěny se zase chytí.
-8. **Otvory v desce** (`slab-opening`, schodiště, šachta) jsou samostatné prvky (základ 19) a vazba je nemění;
-   ostrovy místnosti (sloup, komín) se u vazby na místnost počítají jako dnes.
-9. **Kopie** samotné vázané desky je ruční (jako dnes). Kopie místnosti i se stěnami a deskami → vazba se
-   přenese na nové stěny (v DS2 ověřit mapování id ve schránce).
+**Každá deska, která se dotýká stěny, se s ní pohybuje při změně rozměru** – podlaha, strop, podhled i nosná
+deska, bez ohledu na metodu, kterou vznikla.
 
-### 3.3 Zakládání desek (rozhraní)
+1. **Dotyk v půdorysu:** hrana desky je s osou stěny rovnoběžná (oblouk: soustředný), leží v pásu stěny
+   – na líci, hranici jádra, ose nebo uvnitř tloušťky – s tolerancí a **překrývá se se stěnou po délce**.
+   Dotyk jen v bodě (roh, konec stěny) vazbu nedělá.
+2. **Dotyk svisle:** deska a stěna sousedí nebo se překrývají ve výšce: výškový rozsah desky (horní líc −
+   tloušťka … horní líc) a stěny (spodek … vršek, i s vazbou na podlaží, základ 12) se překrývají nebo se
+   dotýkají (spodek desky = vršek stěny, horní líc desky = spodek stěny). Platí i přes podlaží (stropní deska
+   nad 1.NP leží na stěnách 1.NP a nese stěny 2.NP).
+3. **Dotyk vazbu jen ZALOŽÍ** (základ 24 zůstává): uloží se hrana → stěna + reference + odsazení. Potom
+   rozhoduje uložená vazba – posunutá stěna táhne hranu, i když se souřadnice už neshodují.
+4. **Kdy se dotyk hledá:**
+   - vytvoření desky (každou metodou, i ručně kreslený mnohoúhelník a obdélník);
+   - úprava tvaru desky (bod, hrana, kóta, nový obrys) a posun samotné desky – vazby se určí znovu: hrana,
+     která se stěny přestala dotýkat, se uvolní (s upozorněním v `notes`), nově dotčená se naváže;
+   - nakreslení stěny nebo posun / změna stěny, po které se stěna nově dotkne **volné** hrany desky;
+   - jednorázově **migrace** starších projektů (3.4) – tím se opraví i hlášený případ uživatele.
+5. **Změna stěny** (posun, táhnutí konce, délka, tloušťka, skladba, referenční čára, oblouk) → navázané
+   hrany se posunou, sousední hrany se znovu protnou a rohy se dopočítají. Platí i pro oblouk.
+6. **Odpojení:** uživatel může hranu výslovně odpojit (`slab.setEdgeLink` s `wallId: null`, místní nabídka).
+   Odpojená hrana je zamčená (základ 16) – dotyk ji znovu nenaváže, dokud ji uživatel nenaváže sám
+   (Obnovit vazbu). Jiný zámek vazby není: úprava tvaru vazby jen přepočítá podle dotyku.
+7. **Posun výběru se stěnami i deskou:** navázané hrany se samy neposouvají, jdou za stěnami (deska je
+   „dítě“ stěn); volné hrany se posunou o vektor, jen když jsou ve výběru všechny stěny, na kterých deska
+   visí (posun celé místnosti). Vazba zůstane.
+8. **Smazání stěny** → její hrana se uvolní v poslední poloze, deska zůstane, upozornění v `notes`.
+   **Rozdělení stěny** → hrana nese obě části (tvar stejný); když se pak části rozjedou, hrana se v místě
+   styku rozdělí na dvě (nový roh). **Sloučení** → hrana nese sloučenou stěnu.
+9. **Obrys nejde spočítat** (sousední hrany se po změně neprotnou, obrys se přetne nebo zmizí) → deska drží
+   poslední platný obrys, hlásí „vazbu nejde spočítat“ (kontrola celistvosti) a vazbu nemaže.
+10. **Otvory v desce** (`slab-opening`, schodiště, šachta) jsou samostatné prvky (základ 19) a dotyk se
+    jich netýká; ostrovy místnosti se u vazby na místnost počítají jako dnes.
+11. **Kopie** samotné desky: vazby se určí dotykem v novém místě (obvykle žádné). Kopie desky i se stěnami →
+    vazba se přenese na nové stěny (v DS1b ověřit mapování id ve schránce).
 
-1. **Výchozí metoda nástroje Deska = Podle stěn** (Revit má Pick Walls jako výchozí kreslení náčrtu);
-   metoda se pamatuje. Mnohoúhelník a obdélník zůstávají pro ruční desky (terasa, balkon).
-2. **Mnohoúhelník, jehož hrana se přichytí na líc / osu stěny, tu hranu sám naváže** (Vectorworks
-   Inner Boundary; vypnout jde volbou „Navazovat hrany na stěny“ ve výchozím nastavení desky).
-3. **Podle místnosti** jde pro **každou funkci**: podlaha (skladba), strop / podhled místnosti i nosná deska;
-   funkce se bere z vybraného typu (dnes se vnutí `floor`). Revit Automatic Ceiling, Archicad hůlka v zóně.
-4. **Nosná stropní deska přes celé podlaží**: metoda Podle stěn s hranicí „vnější líc jádra“ (deska leží na
-   zdivu, věnec a izolace vně) – klik na obvodové stěny, nebo Shift+klik = celá smyčka (vyhledá uzavřený
-   obvod jako hůlka).
-5. Vybraná vázaná deska ukazuje u hran malý znak vazby (řetízek) a v info boxu stav „vázáno / ruční /
-   nejde spočítat“; na hraně jde vazbu zrušit nebo obnovit (místní nabídka).
+### 3.3 Rozhraní
 
-### 3.4 Kde se počítá a co dostane AI (základy 6, 15)
+1. Nástroj Deska: metoda zůstává volbou tvaru (mnohoúhelník, obdélník, podle stěn, podle místnosti);
+   vazbu dá dotyk vždy. **Podle místnosti** jde pro každou funkci, funkce se bere z typu (dnes se vnutí
+   `floor`).
+2. Podle stěn: Shift+klik na stěnu = celý uzavřený obvod (jako kouzelná hůlka); volba reference
+   (vnitřní líc, jádro, osa, vnější líc) ve výchozím nastavení desky.
+3. Vybraná deska ukazuje u navázaných hran malý znak vazby (řetízek), u odpojených přeškrtnutý; info box:
+   „Navázáno 5 ze 6 hran“, Obnovit vazbu; místní nabídka hrany: Odpojit od stěny / Navázat na stěnu.
 
-- Přepočet zůstává v jádře v `followSlabs` (po každém příkazu, jeden krok Zpět s posunem stěny); UI nic
-  nepočítá. Nový soubor `slab/edge-link.ts` (výpočet hran), `slab/link.ts` jen řídí přepočet.
-- Příkazy: `slab.create` (`walls` s `boundary` / `offset`, `roomId` pro všechny funkce, `edges` = smíšený
-  obrys), `slab.setEdgeLink { slabId, edge, wallId | null, boundary, offset }`, `slab.restoreLink`
-  (celá deska nebo jedna hrana), `slab.unlink`; `slab.linkRoom` / `slab.linkWalls` zůstávají.
-- Dotaz `slab.list` / `slab.get`: u každé hrany `{ wallId, boundary, offset } | 'manual'`, stav vazby
-  (`ok` / `cannotCompute`) a počet ručních hran. AI tak pozná, proč deska nesleduje stěnu.
-- Scénář AI: místnost ze stěn → podlaha a strop podle místnosti → posun stěny → plochy desek = plocha
-  místnosti; posun celé místnosti výběrem → vazba drží.
-- Nápověda: odstavec „Deska sleduje stěny“ v `docs/napoveda/prvky/` (desky), ukázka `?ukazka=deska-sleduje-steny`.
+### 3.4 Kde se počítá, migrace, AI (základy 6, 9, 15)
+
+- Jádro: `slab/contact.ts` (hledání dotyku hrany se stěnou, čisté funkce), `slab/edge-link.ts` (obrys
+  z hran a vazeb), `slab/link.ts` řídí přepočet v `followSlabs` po každém příkazu (jeden krok Zpět spolu se
+  změnou stěny). UI nic nepočítá.
+- **Migrace** (`SCHEMA_VERSION`): u každé desky bez vazby na místnost se hrany navážou podle dotyku
+  (3.2 body 1–2); dnešní `{ kind: 'walls' }` i zamčené vazby (`locked` z pravidla 2026-11-27, které
+  uživatel zrušil) se převedou stejně. Zamčená vazba na místnost → vazba na místnost zmizí a hrany se
+  navážou dotykem (zamčená podlaha mohla mít ruční tvar). **Migrace nemění tvar žádné desky**, jen ukládá
+  vztahy.
+- Příkazy: `slab.create` (beze změny parametrů, vazby dotykem; `roomId` pro všechny funkce),
+  `slab.linkByContact { slabIds? }` (znovu najde dotyky, odpojené hrany nechá; bez `slabIds` = všechny
+  desky podlaží), `slab.setEdgeLink { slabId, edge, wallId | null, reference?, offset? }`,
+  `slab.restoreLink` (celá deska nebo jedna hrana), `slab.unlink`; `slab.linkRoom` / `slab.linkWalls`
+  zůstávají (linkWalls = navázat zvolené stěny bez ohledu na toleranci).
+- Dotaz `slab.edges { slabId }` (a pole `edges` v `slab.list` / `slab.get`): u každé hrany co sleduje
+  (`wallIds`, `reference`, `offset`) nebo `free` / `detached`, stav `ok` / `cannotCompute`; dotaz
+  `wall.slabs { wallId }` = které desky a hrany stěna táhne. AI tak pozná, proč deska nesleduje stěnu.
+- Scénář AI (`core/src/ai/scenario*.test.ts`): místnost ze stěn → podlaha mnohoúhelníkem po lících a strop
+  podle místnosti → změna délky a posun stěny → plochy desek = plocha místnosti; posun celé místnosti
+  výběrem → vazby drží; odpojení hrany → posun stěny ji nechá.
+- Nápověda „Deska sleduje stěny“ v `docs/napoveda/prvky/`, ukázka `?ukazka=deska-sleduje-steny`.
 
 ## 4. Etapy
 
+Hlášená chyba se opraví až vazbou po hranách s dotykem a migrací – proto je to první etapa.
+
 | Etapa | Obsah | Model / effort |
 |---|---|---|
-| **DS1 – oprava hlášené chyby** | 3.2 bod 2 a 3 (posun s deskou vazbu nezamkne, posun samotné desky ji zruší s upozorněním); 3.3 body 1 a 3 (výchozí metoda Podle stěn, Podle místnosti pro všechny funkce); upozornění při zamčení vazby; testy, scéna, nápověda | Sonnet 5.5, high – malé, jasně ohraničené |
-| **DS2 – vazba po hranách** | 3.1 a 3.2 body 4–7 (model hran, migrace, ruční jen dotčené hrany, smazání stěny → ruční hrana, stav „nejde spočítat“), hranice osa / vnější líc + odsazení, příkaz `slab.setEdgeLink`, dotazy, scénář AI | Opus 5.5, high – změna dat a migrace |
-| **DS3 – kreslení** | 3.3 body 2, 4, 5 (mnohoúhelník navazuje hrany přichycené na stěnu, Shift+klik = celý obvod, znak vazby u hran, místní nabídka hrany); e2e | Sonnet 5.5, high |
+| **DS1a – hrany, dotyk, migrace (jádro)** | 3.1; 3.2 body 1–7 a 9 (dotyk při vytvoření a úpravě desky, přepočet po změně stěny i oblouku, odpojení se zámkem, posun výběru se stěnami); smazání / rozdělení / sloučení stěny (bod 8 bez rozdělení hrany); migrace; příkazy `slab.linkByContact`, `slab.setEdgeLink`, dotazy `slab.edges`, `wall.slabs`; scénář AI, scéna, nápověda. Tím je hlášený případ opravený. | **Opus 5.5, high** – změna dat a migrace |
+| **DS1b – dotyk od stěny** | 3.2 bod 4 třetí odrážka (nová / posunutá stěna naváže volnou hranu), bod 8 rozdělení hrany při rozjetí částí, bod 11 kopie se stěnami, upozornění v `notes` | Sonnet 5.5, high – navazuje na hotový model |
+| **DS2 – rozhraní** | 3.3 (Podle místnosti pro každou funkci, Shift+klik celý obvod, volba reference, znak vazby u hran, info box, místní nabídka hrany); e2e | Sonnet 5.5, high |
 
-Mimo rozsah: vazba střechy na obrys budovy (`STAV` – stejný mechanismus, samostatný krok), vazba výšky
-desky na podlaží (už je, základ 12).
+Mimo rozsah: vazba střechy na obrys budovy (stejný mechanismus, samostatný krok), vazba výšky desky
+na podlaží (už je, základ 12).
 
 ## 5. Rozhodl Code (k potvrzení)
 
 1. Vzor Revit + Vectorworks (vazba po hranách), ne Archicad (bez vazby).
-2. Mění se dřívější rozhodnutí 2026-11-27 „posun vázané desky = ruční úprava → zámek“: posun se stěnami
-   vazbu drží, posun samotné desky vazbu zruší (s upozorněním); zámek je po hranách, ne na celé desce.
-3. Výchozí metoda nástroje Deska = Podle stěn; Podle místnosti pro podlahu, strop i nosnou desku.
-4. Smazaná stěna → ruční hrana v poslední poloze; neuzavřená smyčka → poslední platný obrys + hlášení.
-5. Hranice hrany: vnitřní líc (výchozí), líc jádra, osa, vnější líc jádra, vnější líc; odsazení v mm.
+2. **Tolerance dotyku v půdorysu 1 mm** (stejně jako přichytávání a sdílené rohy v modelu); rovnoběžnost do
+   0,1°, oblouk soustředný do 1 mm. Hrana uvnitř tloušťky stěny mimo líc / jádro / osu se naváže na osu
+   s odsazením.
+3. **Překryv po délce aspoň 100 mm** (nebo celá hrana, je-li kratší); menší překryv = dotyk v bodě.
+4. **Svislý dotyk** s tolerancí 1 mm; stačí sousedit (spodek desky = vršek stěny, horní líc = spodek
+   stěny), stěny ze sousedního podlaží se počítají.
+5. **Hrana se dotýká dvou stěn** (stejná přímka, různé stěny): když leží za sebou na jedné přímce, nese
+   obě. Když se dotýká dvou stěn přes sebe (stěna 1.NP pod deskou a stěna 2.NP nad ní, nebo předstěna na
+   stěně): přednost má čára přesně na líci / jádře / ose před polohou uvnitř tloušťky, pak větší překryv
+   po délce, pak **stěna pod deskou** (deska na ní leží, Revit váže podlahu na nosné stěny), pak stěna
+   stejného podlaží.
+6. Hrana na stěně, která je kratší než hrana, se posouvá celá (i část za koncem stěny).
+7. Úprava tvaru desky vazby jen znovu určí dotykem; jediný zámek je výslovné odpojení hrany.
+8. Smazaná stěna → volná hrana v poslední poloze; nespočítatelný obrys → poslední platný obrys + hlášení.
+9. Migrace nemění tvar desek, jen ukládá vztahy; zamčená vazba na místnost se mění na vazby dotykem.
 
-## 6. Otázka pro uživatele
+## 6. Rozhodl uživatel (2026-12-09)
 
-Když říkáte „strop“ místnosti: myslíte **nosnou stropní desku přes celé podlaží** (leží na zdech, hrana
-na vnějším líci zdiva – pak ji v DS1 zakládáme Podle stěn s obvodovými stěnami), nebo **strop / podhled
-jen v obrysu místnosti** (pak Podle místnosti jako podlaha)? Obojí bude umět, jde o to, co dát do DS1 jako
-výchozí.
+Doslova: „chci aby se kazda deska ktera se dotyka steny pohybovala spolu s ni pri zmene rozmeru“.
+
+- Platí pro **každou funkci** desky: podlaha, strop, podhled i nosná deska (odpověď na původní otázku,
+  co je „strop“ – obojí, podle dotyku).
+- Vazba vzniká **dotykem** (3.2), ne jen volbou metody v nástroji; základ 24 zůstává – dotyk vztah jen
+  založí.
+- **Mění se rozhodnutí 2026-11-27** „posun vázané desky = ruční úprava → zámek“: posun ani úprava tvaru
+  vazbu nezamykají, vazba se drží a určuje podle 3.2.
