@@ -184,7 +184,7 @@ export function drawView(input: Model, viewId: Id, options: DrawOptions = {}): D
   const merge = options.mergeMaterials ?? true;
   const part = (kind: ElementKind, draw: () => Primitive[]) => group(log, kind, draw);
   const out = [
-    ...part('slab', () => drawSlabs(model, view, log)),
+    ...part('slab', () => drawSlabs(model, view, log, structure)),
     ...part('slabOpening', () => drawSlabOpenings(model, view, log)),
     ...part('room', () => drawRooms(model, view, log)),
     ...part('stair', () => drawStairs(model, view, log, drawLookup(model, view))),

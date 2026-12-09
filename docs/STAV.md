@@ -18,7 +18,7 @@ Rozhraní UI1–UI5 je v `docs/STAV-rozhrani.md`, šrafy v `docs/STAV-srafy.md` 
 - Otevřené: první pokus nasazení občas selže na straně GitHubu a projde až druhý (fronta R1209-3).
 - Rozhodl Code: `docs/navrh-rychlejsi-prace.md`, část 5, body 5–10. Pravidla práce (R2) se zatím neměnila.
 
-### Deska sleduje stěny DS2 – Podle místnosti pro každou funkci, Shift+klik = celý obvod, čára stěny a odsazení, řetízek a nabídka hrany; deska končící na ose už nemění výšku stěny (2026-12-09) – v `docs/STAV-desky.md` (Rozhodl Code 17–23, otázka k automatice „stěna na nosné desce“), scéna `?ukazka=deska-ovladani-hran`
+### Deska sleduje stěny DS2 – Podle místnosti pro každou funkci, Shift+klik = celý obvod, čára stěny a odsazení, řetízek a nabídka hrany; deska končící na ose už nemění výšku stěny, hrana desky pod stěnou se v půdorysu nekreslí (2026-12-09) – v `docs/STAV-desky.md` (Rozhodl Code 17–25, otázka k automatice „stěna na nosné desce“), scéna `?ukazka=deska-ovladani-hran`
 ### Čáry schodiště a zábradlí v půdorysu tenké, migrace v84 (2026-12-09) – v `docs/STAV-zobrazeni.md` (Rozhodl Code T1–T4), scéna `?ukazka=schodiste-tenke-cary`
 ### Most naživo: port na požádání, 20 portů – okna bez programu port nedrží, `app_list › bridgeError` při obsazení (2026-12-09) – v `docs/STAV-ai.md` (Rozhodl Code 56–59), zkouška `?ukazka=most-nazivo`; okna Claude Code jednou spustit znovu
 ### Most k AI: celý registr – `command_find` / `command_run`, AI zvětší budovu příkazy místo přepisu souboru (2026-12-09) – v `docs/STAV-ai.md` (Rozhodl Code 49–55), zkouška `?ukazka=most-nazivo`

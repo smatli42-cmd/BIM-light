@@ -48,7 +48,7 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
   i `edges`.
 - Scéna `?ukazka=deska-dotyk-od-steny`; nápověda doplněna.
 
-### DS2 – rozhraní – 2026-12-09 (v náhledu, čeká na „zapracuj“)
+### DS2 – rozhraní – 2026-12-09 (zapracováno do `main` na pokyn uživatele)
 
 - Nástroj Deska **Podle místnosti** pro každou funkci (funkce podle typu).
 - **Podle stěn:** čára stěny (vnitřní / vnější líc, hrany jádra, osa) + odsazení v info boxu; **Shift+klik**
