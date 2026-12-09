@@ -5,6 +5,20 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### Port mostu naživo na požádání, 20 portů (2026-12-09, hlášení: šesté okno Claude Code se nepřipojilo)
+
+- Most při startu port neotevírá (`packages/mcp/src/live-port.ts`): otevře ho první nástroj `app_*` (app_list
+  „volá“, app_use…); bez stránky ho po 2 min zavře, po odpojení poslední stránky taky po 2 min (čas na nové
+  připojení); připojená stránka ho drží. Okna, která jen programují a testují, žádný port nedrží.
+- Porty 17321–17340 (20), pořadí nejdřív 17321–17325 (starší stránka je najde); protokol beze změny (verze 1).
+  Stránka zkouší všechny najednou (`probeAll`): změřeno v Chromiu na Windows – most odpoví do ~20 ms, zavřený
+  port hlásí chybu až za 1–5 s, proto hledání končí 0,4 s po prvním nalezeném mostu, nejpozději za 2 s.
+- Všechny porty obsazené: `app_list › bridgeError` („všech 20 portů drží jiná okna Claude Code; zavři nebo
+  archivuj okno…“), ne tiché `bridge: null`. `BIM_LIGHT_LIVE_PORTS` dál pro testy.
+- Testy: `live-port.test.ts` (falešné hodiny), `stdio.test.ts` (skutečný port: zavřený do app_list),
+  stránka `live-calling.test.ts` (most na 17335, mlčící porty nezdrží), e2e na portu 17335.
+  **Všechna okna Claude Code je třeba jednou spustit znovu** (starý most drží port od startu).
+
 ### Celý registr pro AI: command_find / command_run (2026-12-09, hlášení uživatele: AI nezvětšila budovu a přepsala soubor .bim jako text)
 
 - Změna rozhodnutí K0 schválená uživatelem: k sadě schodiště přibyly dva obecné nástroje sezení AI (soubor
@@ -276,6 +290,15 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     Přerušit (jako dotazy sady).
 55. Nová scéna se nepřidala (jako 40 a 47): chování potřebuje běžící most; zkouší se na `?ukazka=most-nazivo`.
     MV1209-2 až -4 jsem nevzal – týkají se výběru a načítání stránek, ne registru; zůstávají ve frontě.
+
+## Rozhodl Code – port na požádání (k potvrzení)
+
+56. Port otevírá každý nástroj `app_*` (i app_state, app_capture); práce se souborem ho neotevře. Uživatel tedy
+    nejdřív napíše v okně „připoj se k BIM-light“, pak klikne Připojit AI – samotné kliknutí bez AI okno nenajde.
+57. Nečinnost = 2 min (jako „volá vás“), po app_list i po odpojení; zavření portu ukončí i „volání“.
+58. Hledání ve stránce: konec 400 ms po prvním nalezeném mostu (stihnou odpovědět i ostatní mosty), jinak 2 s.
+59. MV1209-2 (stránka ve výběru se počítá za připojenou) jsem nevzal – mění zápis stránky ve všech testech mostu;
+    zůstává ve frontě. MV1209-3 až -5 se portu netýkají. Scéna nová není (jako 55): zkouší se na `?ukazka=most-nazivo`.
 
 ## Rozhodl Code – soubor vs. program (k potvrzení)
 

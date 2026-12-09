@@ -35,13 +35,14 @@ programu a jeho parametry, `command_run` ho spustí – se stejnou kontrolou, ro
 AI pracuje přímo v projektu, který máš otevřený, jako MCP pro 3ds Max nebo Blender: změny vidíš hned.
 
 1. Most zapojený v Claude Code jako výše (nic dalšího se neinstaluje); Claude Code běží.
-2. Tady *Soubor › Připojit AI*. Program najde most na tomto počítači a nahoře se ukáže pruh
+2. Nejdřív napiš ve svém okně Claude Code **„připoj se k BIM-light“** (AI zavolá `app_list`; teprve tím okno
+   otevře spojení – okna, která program nepotřebují, žádný port nedrží). Pak tady *Soubor › Připojit AI*.
+   Program najde most na tomto počítači a nahoře se ukáže pruh
    **„AI připojena (Claude Code · složka) · Odpojit“**. Běží-li víc oken Claude Code, pruh nabídne, ke kterému se
    připojit: tlačítko ukáže složku okna, čas spuštění a port, např. „Claude Code · BIM-light · od 10:42 ·
-   nejnovější · port 17323“. **Nejjistější cesta:** nejdřív napiš ve svém okně Claude Code „připoj se
-   k BIM-light“. AI zavolá `app_list` a most toho okna 2 minuty **volá**: v nabídce je první, tučně
+   nejnovější · port 17323“. Po `app_list` most toho okna 2 minuty **volá**: v nabídce je první, tučně
    s „· volá vás“, a když volá jen on, program se k němu připojí sám bez výběru (i když nabídku už máš
-   otevřenou). Stránka od mostu dostane jen název složky (poslední část cesty), ne celou cestu; „nejnovější“ se
+   otevřenou). Když se do 2 minut nepřipojíš, most spojení zase zavře – stačí znovu „připoj se“. Stránka od mostu dostane jen název složky (poslední část cesty), ne celou cestu; „nejnovější“ se
    ukáže, jen když čas znají všechny mosty.
    Chrome se u webové verze při prvním připojení zeptá na přístup k místní síti – povol.
 3. V Claude Code napiš úkol **bez cesty k souboru**: „v otevřeném projektu udělej přímé schodiště podél levé
@@ -118,7 +119,7 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
 
 - Most pracuje **jen se souborem, který mu zadáš** (úplná cesta, přípona `.bim`); jiný existující soubor
   nepřepíše bez výslovného `overwrite`. Neumí spouštět kód.
-- **Naživo – jen localhost:** most poslouchá jen na tomto počítači (adresa 127.0.0.1, porty 17321–17325) a přijme
+- **Naživo – jen localhost:** most poslouchá jen na tomto počítači (adresa 127.0.0.1, porty 17321–17340) a přijme
   spojení jen od stránky BIM-light (místní vývojová verze nebo web na GitHub Pages); cizí web ani jiný počítač se
   nepřipojí. Spojení otevíráš jen ty (*Soubor › Připojit AI*), nikdy samo, a pruh nahoře ukazuje, že je AI
   připojená. Stránka přijme jen nástroje sady a příkazy registru programu (žádný kód, žádné soubory).
@@ -126,8 +127,12 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
 
 ## Časté potíže
 
-- **Připojit AI hlásí „Most k AI nenalezen“** – Claude Code s mostem neběží, nebo běží starší most (spusť
-  Claude Code znovu po `git pull`). Porty 17321–17325 nesmí blokovat jiný program.
+- **Připojit AI hlásí „Most k AI nenalezen“** – v okně Claude Code jsi ještě nenapsal „připoj se k BIM-light“
+  (most otevře spojení až na požádání AI, nejvýš 2 minuty bez připojení), Claude Code s mostem neběží, nebo
+  běží starší most (spusť Claude Code znovu po `git pull`). Porty 17321–17340 nesmí blokovat jiný program.
+- **AI hlásí, že všech 20 portů drží jiná okna** – zavři nebo archivuj okno Claude Code, které program
+  nepotřebuje. Od 2026-12-09 port drží jen okna, která se k programu připojují, takže se to běžně nestává;
+  okna spuštěná dřív drží port od startu – spusť je jednou znovu.
 - **Claude Code nástroje nevidí** – `claude mcp list` musí ukázat `bim-light` jako připojený; po přidání
   spusť Claude Code znovu. Most potřebuje Node 22+ a `npm install` v repozitáři.
 - **V nabídce mostů je jen „Claude Code · port …“ bez složky** – to je starší most; po `git pull` spusť to
