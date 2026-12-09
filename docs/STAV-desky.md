@@ -1,0 +1,68 @@
+# Stav – desky (deska sleduje stěny)
+
+Návrh: `docs/navrh-deska-sleduje-steny.md` (schváleno uživatelem 2026-12-09). Starší kroky desek (D1–D4,
+vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
+
+## Hotovo
+
+### DS1a – hrany, dotyk, migrace (jádro) – 2026-12-09
+
+- **Vazba po hranách:** deska nese `edges` – u každé hrany obrysu vazbu na stěnu (`wallIds`, `reference` líc /
+  jádro / osa / vnější jádro / vnější líc vůči desce, `offset` mm do desky, `side`), volnou hranu nebo
+  odpojenou (`detached`, zámek). Oblouková stěna = jedna oblouková hrana z více úseček obrysu (`segments`).
+  Vazba celé desky na místnost (`link: room`) zůstává a platí pro každou funkci desky.
+- **Dotyk** (`slab/contact.ts`, `contact-edges.ts`, `contact-overlap.ts`): rovnoběžně / soustředně, na čáře
+  stěny nebo uvnitř tloušťky (1 mm), překryv po délce aspoň 100 mm (nebo celá kratší hrana), svislý dotyk
+  i přes podlaží. Zakládá vazby při vytvoření desky (každou metodou), úpravě tvaru (bod, obrys, kóta), posunu,
+  otočení / zrcadlení a kopii samotné desky.
+- **Přepočet** (`slab/link.ts` › `followSlabs`, `edge-link.ts`): po změně stěny (posun, délka, tloušťka,
+  skladba, oblouk) navázané hrany jdou se stěnou, sousední se protnou; volná hrana drží svou přímku.
+  Nespočítatelný obrys = poslední platný tvar + upozornění, vazba zůstane. Smazaná stěna uvolní hranu
+  v poslední poloze (upozornění). Rozdělená stěna: hrana nese obě části; sloučená: sloučenou stěnu.
+- **Posun výběru** (`transform/movers-build.ts`, `shapers-build.ts`): deska se stěnami, na kterých visí,
+  se posune a vazby drží; deska navázaná na stěnu mimo výběr (nebo na místnost) se sama neposune.
+- **Migrace 82 → 83** (`slab/migrate-v82.ts`): stará vazba „podle stěn“ a zámky pryč; desky bez hran se při
+  načtení navážou dotykem (`linkLegacySlabs` v `parseProject`); tvar se nemění. Tím je opravený hlášený
+  případ uživatele (podlaha a strop se po posunu stěn neměnily).
+- **Příkazy a dotazy:** `slab.linkByContact`, `slab.setEdgeLink`, `slab.restoreLink {edge?}`, `slab.unlink`
+  (odpojí hrany), `slab.linkRoom` (každá funkce), `slab.linkWalls` (vazby bez tolerance); dotazy
+  `slab.edges`, `wall.slabs`, `slab.list › edges`. Scénář AI `ai/scenario-slab-follow.test.ts`.
+- **Rozhraní (minimum, celé v DS2):** info box „navázáno N z M hran na stěny“, Zrušit / Obnovit vazbu.
+- Scéna `?ukazka=deska-sleduje-steny`, nápověda `docs/napoveda/prvky/deska-sleduje-steny.md`.
+- Nález R1204-1 vzat s sebou: zábradlí po hranách desky se přepočítá až po deskách (`commands/follow.ts`).
+
+## Rozhodl Code (DS1a, k potvrzení)
+
+1. Vazba hrany ukládá i stranu stěny, na které leží deska (`side`); reference se berou vůči desce (vnitřní =
+   blíž k desce). `offset` je kladný směrem do desky.
+2. Když čáry splývají (stěna bez omítek: líc = jádro), přednost má líc, pak vnější líc, osa, jádro, vnější jádro.
+3. Svislý dotyk: spodek stěny se bere i o skladbu podlahy níž (do 300 mm, jako `wall-height/base-slab.ts`) –
+   nosná deska pod podlahou (horní líc −150) nese stěny 1.NP a naváže se na ně.
+4. Překryv po délce se měří po obrysu stěny i s napojením v rozích (vnější líc rohu sahá až k rohu), ne po
+   referenční čáře.
+5. Oblouk: řada tětiv do 3,5° podél soustředné čáry obloukové stěny je jedna oblouková hrana. Začíná-li obrys
+   uprostřed oblouku, jsou to dvě hrany na téže stěně (roh mezi nimi se jen přisune na oblouk).
+6. Migrace dat jen odstraní starou vazbu a zámky; vazby dotykem počítá načtení nad hotovým modelem (datová
+   migrace nesmí volat dnešní geometrii stěn – zmrazený tvar).
+7. Deska podle místnosti: ruční úprava tvaru nebo posun samotné desky vazbu na místnost nahradí vazbami
+   hran dotykem (jinak by se tvar vrátil podle místnosti); ve výběru jde deska za místností.
+8. `slab.unlink` = všechny hrany odpojené (zámek). `slab.restoreLink` vrátí odpojené hrany dotyku; hrana,
+   která se stěny už nedotýká, zůstane volná – na stěnu ji naváže `slab.setEdgeLink` (hrana se přesune na
+   čáru stěny, výchozí vnitřní líc bez odsazení).
+9. `slab.create` s `roomId`: funkce desky podle typu (dřív vždy podlaha); nástroj v aplikaci zatím posílá
+   podlahu (změna v DS2).
+10. Příkaz, který změní počet bodů obrysu a hrany nechá (neznámá cesta), vede k novému určení vazeb dotykem.
+11. Upozornění „vazbu nejde spočítat“ jen po změně stěny, na které deska visí (ne po každém příkazu); stav
+    ukáže i dotaz `slab.edges` (`state: cannotCompute`). Kontrola celistvosti hlásí jen odkaz hrany na
+    neexistující stěnu.
+12. Kopie desky: vazby dotykem v novém místě; kopie desky i se stěnami se naváže na kopie stěn (stěny se
+    kopírují dřív). Mapování id ve schránce ověří DS1b.
+13. Sloučení stěn: hrana na druhé stěně převezme sloučenou; byla-li druhá stěna kreslená opačně, strana se
+    otočí.
+
+## Otevřené (další etapy)
+
+- DS1b: dotyk od stěny (nová / posunutá stěna naváže volnou hranu), rozdělení hrany při rozjetí částí
+  rozdělené stěny, kopie se stěnami ve schránce, další upozornění.
+- DS2: rozhraní (Podle místnosti pro každou funkci, Shift+klik celý obvod, volba reference, znak vazby
+  u hran, místní nabídka hrany).
