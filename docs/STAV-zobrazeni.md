@@ -7,6 +7,27 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### SP4 – převzít nastavení (2026-12-09, návrh `navrh-sablony-pohledy.md` části 5, 6, 9)
+
+- **Jedno slučování definic** (`clipboard/definitions.ts` + `def-decide.ts`, `def-rules.ts`): totéž mapování id
+  jako kopie prvků mezi projekty, nově se třemi režimy (přepsat / jen nové / ponechat obě) a s názvem jako
+  identitou. Nad ním `core/src/standards/`: části a jejich skupiny (`parts.ts`), balíček se závislostmi,
+  přenos s kontrolou celistvosti (`transfer.ts`), `applyStandards`, `mergeIntoTemplate`, přesný náhled
+  (`preview.ts` – stejná funkce jako příkaz) a otisky položek (`fingerprint.ts`, `prints.ts`).
+- **Příkazy a dotazy:** `project.applyStandards` (jeden krok Zpět), `project.linkTemplate`; dotazy
+  `project.standardsPreview`, `project.templateStatus`, `template.merge` (i `previewOnly`). AI scénář
+  `ai/scenario-standards.test.ts`.
+- **Testy vlastností** (`standards/fuzz.test.ts`): 220 náhodných převzetí a 80 uložení do šablony – projde
+  kontrola celistvosti, nevybrané části jsou tytéž objekty, prvky se nemění, náhled = skutečný rozdíl, druhé
+  převzetí je „Není co převzít“, Zpět vrátí tentýž model, Znovu tentýž výsledek.
+- **Aplikace** (`ui/standards/`): Soubor › Převzít nastavení… a Uložit do šablony… (jeden dialog dvěma směry:
+  zdroj šablona / projekt v prohlížeči / soubor, strom částí a položek se stavem, ⚠ u přepsaného typu a stylu,
+  režim po částech, rychlé volby), „šablona má změny od verze N“ v nabídce Soubor i v dialogu. E2E
+  `prevzit-nastaveni.spec.ts`, scéna `prevzit`, nápověda `zaciname/prevzit-nastaveni.md`.
+- **Most k AI** (`mcp/src/standards-tools.ts`): `project_applyStandards` (šablona nebo soubor, `dryRun`; i
+  v otevřeném programu), `project_templateStatus`, `template_update`.
+- S sebou: nález SP1-1 – název stylu je v projektu jedinečný (`commands/view/style-name.ts`).
+
 ### SP3 – šablony projektu (2026-12-08, návrh `navrh-sablony-pohledy.md` části 4, 6, 9)
 
 - **Jádro** (`core/src/template/`): šablona = projekt bez prvků ve stejném tvaru (`templateModel`, části
@@ -209,14 +230,42 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
     Dokumenty/BIM-light/sablony (`BIM_LIGHT_SABLONY`, parametr `dir`). V režimu programu `template_saveAs` jen
     poradí Soubor › Uložit jako šablonu (most na stránku neukládá).
 51. **Údaje projektu (adresa, investor) model zatím nemá;** šablona nuluje jen georeferenci.
+52. **Podlaží se nepřebírají, jen párují podle názvu**; mimo převzetí jsou i budovy, typy skupin, sady variant,
+    vztahy a pohledy na stěny místností (patří stavbě, ne standardu). 3D pohledy se přebírají.
+53. **Název je identita.** Položky se párují podle názvu (pohledy v rámci podlaží, vrstvy v rámci druhu); stejný
+    obsah pod jiným názvem se nepoužije. Mezi projektem a jeho vlastní šablonou se páruje i podle id, takže
+    přejmenování v šabloně je přepsání, ne nová položka.
+54. **Vrstvy a skupiny anotací se nikdy nezdvojují** – „ponechat obě“ u nich použije vrstvu projektu.
+55. **„Ponechat obě“ podruhé nepřidá „(3)“**: číslovaná kopie se stejným obsahem se použije znovu.
+56. **Položka projektu použitá v jednom převzetí se v něm už nepřepíše** (dva stejně pojmenované záznamy zdroje
+    by se jinak přepisovaly navzájem a druhé převzetí by nebylo prázdné).
+57. **Výchozí režimy:** zobrazení a pohledy *přepsat*, materiály, skladby, typy a knihovna *jen nové* (přepsaný
+    typ mění prvky). Společné tabulky (pera, významy čar…) se přepisují celé; úrovně priorit napojení se slučují
+    podle názvu.
+58. **Nová položka si nechá id zdroje, když je v projektu volné** (příští převzetí ji pozná); jinak nové id.
+59. **Prázdné převzetí příkaz odmítne** („Není co převzít“) – žádný prázdný krok Zpět; dialog má tlačítko šedé.
+60. **Otisky položek jsou v `project.templateRef.items`** („část/id“ → otisk obsahu; nepovinné, bez migrace);
+    zapíše je Nový ze šablony, převzetí a uložení do šablony. Třícestný stav (změna v šabloně / v projektu /
+    na obou stranách) se počítá jen směrem šablona → projekt.
+61. **Odkaz na šablonu se převzetím přepne jen u projektu bez šablony nebo se stejnou šablonou**; převzetí
+    z cizí šablony nebo z projektu odkaz nemění.
+62. **Zdroj „jiný otevřený projekt“ = Projekty v prohlížeči** (poslední uložený stav každého projektu, i toho
+    v jiné kartě) + soubor `.bim` / `.bimtpl`; živé spojení mezi kartami se nezavádí.
+63. **„Šablona má změny“ je v nabídce Soubor u Převzít nastavení…** (okno informací o projektu program nemá).
+64. **Uložit jako šablonu › přepsat u projektu z téže šablony zapíše projektu její novou verzi**
+    (`project.linkTemplate`), jinak by projekt hlásil změny, které sám udělal.
+65. **Most:** `project_applyStandards` a `project_templateStatus` fungují se souborem i v otevřeném programu
+    (zdroj čte most z disku), `template_update` jen se souborem – v programu poradí Soubor › Uložit do šablony.
 
 ## Otevřené
 
-- SP3: „Uložit do šablony…“ u stylu, typu nebo skupiny v okně Nastavení zobrazení patří k SP4 (stejný
-  mechanismus jako Převzít nastavení); šablony v Tauri ve složce dokumentů; Ctrl+N (Tauri). Náhled ukázkové
-  šablony se poprvé staví z receptu (asi sekundu).
+- SP4: zkratka „Uložit do šablony…“ přímo u stylu nebo typu (okno Nastavení zobrazení, Editor typů) – dnes
+  jen Soubor › Uložit do šablony… s výběrem položky; smazání položky šablony z projektu (stav „v projektu
+  smazáno“ se jen ukáže); zdroj z právě otevřené jiné karty bere poslední uložený stav, ne neuložené změny.
+- SP3: šablony v Tauri ve složce dokumentů; Ctrl+N (Tauri). Náhled ukázkové šablony se poprvé staví z receptu
+  (asi sekundu).
 - SP1: „Obnovit podle předlohy“ (`presetOf`) a výběr předlohy u existujícího stylu zatím nejsou; editor
-  kombinace přepisů (pravidla) je NZ8; jedinečnost názvu stylu – fronta SP1-1.
+  kombinace přepisů (pravidla) je NZ8.
 
 - `element.setGraphicOverride` umí jen stěny a místnosti (stávající omezení); přepis položky u jiného prvku
   jde zatím jen v pohledu (`view.elementOverrides`). Rozšířit v NZ7.

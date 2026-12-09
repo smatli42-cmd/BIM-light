@@ -29,7 +29,9 @@ sady](napoveda:styly-sady)) a **šablona** (všechny budoucí projekty).
 
 Šablonu upravíš tak, že z ní založíš nový projekt, změníš nastavení a dáš **Uložit jako šablonu…** – dialog
 sám nabídne *přepsat* šablonu, ze které projekt vznikl; uloží se jako **další verze** (verze 1 → 2). Projekt si
-pamatuje, ze které šablony a verze vznikl.
+pamatuje, ze které šablony a verze vznikl. Jen vybrané položky (jeden styl, pár typů) do šablony zapíše
+*Soubor › Uložit do šablony…*; nastavení ze šablony do rozpracovaného projektu přenese *Soubor › Převzít
+nastavení…* – obojí viz [Převzít nastavení](napoveda:prevzit-nastaveni).
 
 ## Co je dobré vědět
 

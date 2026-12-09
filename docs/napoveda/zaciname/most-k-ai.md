@@ -73,8 +73,11 @@ z prostoru (`stair_propose` – 3–5 variant s hotovým voláním, nic nezapí�
 `stair_setAssembly`, `stair_setPart`, `stair_parts`), zábradlí (`railing_createOnStair`),
 obrázek (`drawing_render` – půdorys se všemi čísly stupňů a kótami, řez v ose prvního ramene), dávku
 (`ai_batch`, `history_undo`), přenos výběru mezi soubory (`clipboard_saveFile`, `clipboard_pasteFile`)
-a šablony projektu (`template_list`, `template_saveAs`, `project_newFromTemplate` – [Šablony
-projektu](napoveda:sablony-projektu); šablony má most ve složce Dokumenty/BIM-light/sablony).
+šablony projektu (`template_list`, `template_saveAs`, `project_newFromTemplate` – [Šablony
+projektu](napoveda:sablony-projektu); šablony má most ve složce Dokumenty/BIM-light/sablony) a převzetí
+nastavení (`project_applyStandards` ze šablony nebo ze souboru `.bim` / `.bimtpl`, s `dryRun` jen přesný
+náhled; `project_templateStatus` – má šablona změny?; `template_update` – nastavení projektu do šablony jako
+nová verze – [Převzít nastavení](napoveda:prevzit-nastaveni)).
 
 - **Kolize:** `stair_check` hlásí i zásah do stěny a do prostoru před dveřmi, s opravami vyzkoušenými nanečisto.
 - **Každý zápis vrátí rozdíl a nálezy kontroly** – co přibylo a co zmizelo; oprava z `stair_check` je hotové
