@@ -50,13 +50,13 @@ místnost 2 × 2 m). Novou chybu testy nenašly.
 | Lišta na řádek (1366×768, medium) | `e2e/lista-radek.spec.ts` | jednou spadl v plné sadě lokálně, samostatně 6/6; měří hned po změně okna | **otevřené** – kandidát do karantény | fronta DS2-5 |
 | 3D lišta – procházka, W jde vpřed | `e2e/nahled-3d-lista.spec.ts` | posun 0,1999 m < práh 0,2 m (CI #366) | opraveno (`b131665a`, čeká dotazem) | fronta R1206-1 |
 | Nasazení webu – první pokus `deploy-pages` | `.github/workflows/pages.yml` | „No artifacts named github-pages“, druhý pokus projde | obejito druhým pokusem | fronta R1209-3 |
-| Opakování v CI bez hlášení | `playwright.config.ts` (`retries: 1`) | flaky test projde napodruhé a nikdo se nedozví | **otevřené** – patří ke karanténě | fronta 70-1 |
+| Opakování v CI bez hlášení | `playwright.config.ts` (`retries: 1`) | flaky test projde napodruhé a nikdo se nedozví | hlášení zavedeno (`e4d49a87`) | fronta 70-1 |
 
-## Zjištění pro session B (porty)
+## Porty náhledu e2e (vyřešila session B)
 
-- `playwright.config.ts`: náhled běží vždy na portu 4317 s `reuseExistingServer: true` mimo CI – druhá
-  worktree, která pustí e2e zároveň, **použije cizí sestavení** (testuje kód jiné session). Port odvodit z
-  worktree: `portFor(ROOT, 0, …)` z `apps/web/e2e/worktree-port.ts` je připravený (i pro dev server 5173).
+- `playwright.config.ts` od `e4d49a87`: místně port náhledu `portFor(ROOT, 0, 4320, 60)` podle worktree, v CI
+  4317 – souběžné e2e ve dvou worktree už netestují cizí sestavení. Dev server (5173) zatím pevný.
+- Opakování v CI už hlásí flaky testy (fronta 70-1 hotová, `e4d49a87`).
 
 ## Lead time (snímek 2026-12-09 23:50)
 
