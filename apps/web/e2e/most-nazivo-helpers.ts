@@ -34,10 +34,16 @@ export async function bridge(): Promise<Client> {
 }
 
 export async function connect(page: Page) {
-  await page.getByTestId('project-menu').click();
-  await page.getByTestId('live-connect').click();
   const banner = page.getByTestId('live-banner');
-  await expect(banner).toContainText(/AI připojena|vyber/);
+  // Hledání mostu končí nejpozději po 2 s; na vytíženém stroji (CI #455, #467) se most napoprvé nemusí ozvat –
+  // pruh pak zmizí a připojení se zkusí znovu, jako by to udělal uživatel.
+  await expect(async () => {
+    if (!(await banner.count())) {
+      await page.getByTestId('project-menu').click();
+      await page.getByTestId('live-connect').click();
+    }
+    await expect(banner).toContainText(/AI připojena|vyber/, { timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
   const choose = page.locator(`[data-testid="live-choose"][data-port="${PORT}"]`);
   if (await choose.count()) await choose.click();
   // Pruh ukáže i složku okna Claude Code (výběr mostu při víc oknech).
