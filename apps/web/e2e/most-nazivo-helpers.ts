@@ -5,7 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { expect, type Page } from './base.ts';
 
-export const PORT = 17325;
+export const PORT = 17335;
 export const BIN = fileURLToPath(new URL('../../../packages/mcp/bin/bim-light-mcp.mjs', import.meta.url));
 
 export type Result = Awaited<ReturnType<Client['callTool']>>;

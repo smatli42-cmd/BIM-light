@@ -2,7 +2,7 @@
 // stdio, jako ho spouští Claude Code) a skriptovaný klient MCP místo AI. Uživatel klikne Soubor › Připojit AI,
 // „AI“ zapíše schodiště v dávce, app_state ho ukáže, dávka je jeden krok Zpět, odpojení během dávky ji vrátí.
 // M2: „AI“ vybere schodiště, udělá snímek půdorysu, přepne podlaží a 3D, udělá 3D snímek a v app_state uvidí
-// chybu z konzole; snímek je PNG správné velikosti a není jedné barvy. Most poslouchá na testovacím portu 17325
+// chybu z konzole; snímek je PNG správné velikosti a není jedné barvy. Most poslouchá na testovacím portu 17335
 // (běží-li u vývojáře jiný most, stránka nabídne výběr – v M1 se k volajícímu mostu připojí sama); testy souboru
 // běží po sobě (stránka zkouší všechny porty).
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

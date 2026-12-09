@@ -9,8 +9,11 @@ export const LIVE_PROTOCOL_VERSION = 1;
 /** Most poslouchá jen na místní adrese (cizí počítač se nepřipojí). */
 export const LIVE_HOST = '127.0.0.1';
 
-/** Porty mostu: první volný (víc oken Claude Code najednou); stránka zkusí všechny. */
-export const LIVE_PORTS: readonly number[] = [17321, 17322, 17323, 17324, 17325];
+/**
+ * Porty mostu: první volný (víc oken Claude Code najednou); stránka zkusí všechny najednou. Pořadí: nejdřív
+ * 17321–17325 (ty prohledá i starší stránka), pak 17326–17340. Port drží jen okno, které program potřebuje.
+ */
+export const LIVE_PORTS: readonly number[] = Array.from({ length: 20 }, (_, i) => 17321 + i);
 
 /**
  * Adresy stránky, ze kterých most spojení přijme (hlavička Origin): vývoj (`npm run dev`), náhled sestavení

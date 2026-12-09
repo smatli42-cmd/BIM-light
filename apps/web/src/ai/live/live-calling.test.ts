@@ -2,11 +2,11 @@
 // tlačítka se stejnou složkou nejdou rozlišit): most, v jehož okně AI zavolala app_list, pošle welcome › calling.
 // Stránka ho dá první, při jediném volajícím se připojí rovnou; během otevřené nabídky stačí nové welcome.
 import { buildSample, findSample, sequentialIds, type Sample } from '@bim-light/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { FakeSocket } from './live-fake-socket.ts';
 import { connectAi, disconnectAi, liveLink, setLiveSocketFactory } from './live-link.ts';
-import { probe } from './live-probe.ts';
+import { AFTER_FOUND_MS, probe, probeAll } from './live-probe.ts';
 
 const P = 'navrh-most-nazivo / výběr mostu';
 const hall = () => new Session(buildSample(findSample('schodiste-ai-hala') as Sample, sequentialIds()));
@@ -19,6 +19,7 @@ afterEach(async () => {
   FakeSocket.bridges.clear();
   FakeSocket.who.clear();
   FakeSocket.byPort.clear();
+  FakeSocket.silent.clear();
 });
 
 const welcome = (port: number, calling: boolean) => ({
@@ -90,5 +91,27 @@ describe(P, () => {
     FakeSocket.byPort.get(17323)?.receive(welcome(17323, true));
     expect(found?.calling).toBe(true);
     found?.socket.close();
+  });
+
+  it(`${P} / 20 portů: stránka najde most na portu 17335 (most dalšího okna nad pěti starými porty)`, async () => {
+    const s = hall();
+    FakeSocket.bridges.add(17335);
+    await connectAi(s);
+    expect(liveLink).toMatchObject({ status: 'on', port: 17335 });
+  });
+
+  it(`${P} / 20 portů: mlčící zavřené porty hledání nezdrží – konec krátce po nalezení mostu`, async () => {
+    vi.useFakeTimers();
+    try {
+      const ports = Array.from({ length: 20 }, (_, i) => 17321 + i);
+      FakeSocket.bridges.add(17340);
+      for (const p of ports.slice(0, 19)) FakeSocket.silent.add(p);
+      let found: number[] | null = null;
+      void probeAll(hall(), ports).then((f) => (found = f.map((x) => x.port)));
+      await vi.advanceTimersByTimeAsync(AFTER_FOUND_MS);
+      expect(found).toEqual([17340]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

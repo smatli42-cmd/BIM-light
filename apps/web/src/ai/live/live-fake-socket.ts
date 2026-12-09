@@ -5,6 +5,8 @@ import { parsePageMessage } from '@bim-light/core';
 /** Falešný WebSocket: na portu `port` odpoví most welcome, jinde se spojení nepovede. */
 export class FakeSocket {
   static bridges = new Set<number>();
+  /** Porty, které neodpoví vůbec (zavřený port na Windows hlásí chybu až za sekundy). */
+  static silent = new Set<number>();
   /** Složka okna a čas spuštění mostu na portu (welcome); bez záznamu = starší most bez nich. */
   static who = new Map<number, Record<string, unknown>>();
   static last: FakeSocket | null = null;
@@ -18,9 +20,10 @@ export class FakeSocket {
   closed = false;
   constructor(readonly url: string) {
     const port = Number(url.split(':').at(-1));
+    FakeSocket.byPort.set(port, this);
+    if (FakeSocket.silent.has(port)) return;
     queueMicrotask(() => (FakeSocket.bridges.has(port) ? this.onopen?.() : this.onerror?.()));
     if (FakeSocket.bridges.has(port)) FakeSocket.last = this;
-    FakeSocket.byPort.set(port, this);
   }
   send(t: string) {
     this.sent.push(t);

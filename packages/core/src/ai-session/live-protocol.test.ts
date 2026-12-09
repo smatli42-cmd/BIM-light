@@ -21,9 +21,11 @@ import { AiSession } from './session.ts';
 const P = 'navrh-most-nazivo';
 
 describe(`${P} / část 4 – protokol a bezpečnost`, () => {
-  it(`${P} / bezpečnost: jen localhost, pět portů, známé adresy stránky`, () => {
+  it(`${P} / bezpečnost: jen localhost, 20 portů (nejdřív pět známých starší stránce), známé adresy stránky`, () => {
     expect(LIVE_HOST).toBe('127.0.0.1');
-    expect(LIVE_PORTS).toEqual([17321, 17322, 17323, 17324, 17325]);
+    expect(LIVE_PORTS).toHaveLength(20);
+    expect(LIVE_PORTS.slice(0, 5)).toEqual([17321, 17322, 17323, 17324, 17325]);
+    expect(LIVE_PORTS.at(-1)).toBe(17340);
     expect(LIVE_ORIGINS).toContain('https://smatli42-cmd.github.io');
     expect(LIVE_ORIGINS).toContain('http://localhost:5173');
     expect(isLiveOrigin('https://smatli42-cmd.github.io')).toBe(true);

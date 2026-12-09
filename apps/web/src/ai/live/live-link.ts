@@ -1,5 +1,5 @@
 // Spojení stránky s mostem k AI (navrh-most-nazivo část 2, 4; M1). Spojení otevírá jen uživatel (Soubor ›
-// Připojit AI), nikdy samo: stránka zkusí všech pět portů na 127.0.0.1, s každým mostem si vymění hello /
+// Připojit AI), nikdy samo: stránka zkusí všech 20 portů na 127.0.0.1 najednou, s každým mostem si vymění hello /
 // welcome a při jednom se připojí rovnou, při více ukáže výběr (volající most první, jediný volající = rovnou).
 // Volání nástrojů od mostu spustí live-runner; odpojení nebo Přerušit vrátí rozpracovanou dávku (RC 6). Jedno spojení na stránku, platí pro právě
 // otevřený projekt (Nový / Otevřít vymění sezení, spojení zůstane).
@@ -7,7 +7,7 @@ import { LIVE_PORTS, LIVE_RELOAD_TOOL, parseBridgeMessage, type ToolReply } from
 import type { Session } from '../../session/session.ts';
 import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
 import { callingFirst, clientName, onlyCaller, type BridgeChoice } from './live-label.ts';
-import { busyOf, probe, type Found } from './live-probe.ts';
+import { busyOf, probeAll, type Found } from './live-probe.ts';
 import { liveReload } from './live-reload.ts';
 import { abortLive, runLiveCall } from './live-runner.ts';
 
@@ -54,7 +54,7 @@ export async function connectAi(s: Session) {
   if (liveLink.status !== 'off') return;
   liveLink.status = 'searching';
   changed();
-  const found = (await Promise.all(LIVE_PORTS.map((p) => probe(s, p)))).filter((f) => f !== null);
+  const found = await probeAll(s, LIVE_PORTS);
   if (found.length === 1 && found[0]) return adopt(found[0]);
   if (found.length > 1) {
     pending = callingFirst(found);

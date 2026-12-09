@@ -16,8 +16,13 @@ export interface Found extends BridgeChoice {
   readonly socket: WebSocket;
 }
 
-/** Jak dlouho čekat na odpověď mostu při hledání (ms). */
+/**
+ * Jak dlouho čekat na odpověď mostu při hledání (ms). Změřeno 2026-12-09 (Chromium, Windows): most odpoví do
+ * ~20 ms, zavřený port ale hlásí chybu až za 1–5 s – proto limit a dřívější konec po prvním nálezu (AFTER_FOUND_MS).
+ */
 const PROBE_MS = 2000;
+/** Po prvním nalezeném mostu ještě chvíli počkat na ostatní (víc oken Claude Code), pak konec hledání. */
+export const AFTER_FOUND_MS = 400;
 
 /** Náhrada WebSocketu v testech (jsdom ho nemá). */
 let createSocket = (url: string): WebSocket => new WebSocket(url);
@@ -80,5 +85,36 @@ export function probe(s: Session, port: number): Promise<Found | null> {
       s.toast(m.message, 'bad');
       done(null);
     };
+  });
+}
+
+/**
+ * Všechny porty najednou (navrh-most-nazivo, 20 portů): konec, až odpoví všechny, nebo AFTER_FOUND_MS po prvním
+ * nalezeném mostu, nejpozději PROBE_MS. Most nalezený po konci hledání se zavře.
+ */
+export function probeAll(s: Session, ports: readonly number[]): Promise<Found[]> {
+  return new Promise((resolve) => {
+    const found: Found[] = [];
+    let left = ports.length;
+    let over = false;
+    let soon: ReturnType<typeof setTimeout> | null = null;
+    const finish = () => {
+      if (over) return;
+      over = true;
+      clearTimeout(limit);
+      if (soon) clearTimeout(soon);
+      resolve(found.sort((a, b) => ports.indexOf(a.port) - ports.indexOf(b.port)));
+    };
+    const limit = setTimeout(finish, PROBE_MS);
+    if (!left) finish();
+    for (const port of ports)
+      void probe(s, port).then((f) => {
+        if (f && over) f.socket.close();
+        else if (f) {
+          found.push(f);
+          soon ??= setTimeout(finish, AFTER_FOUND_MS);
+        }
+        if (--left === 0) finish();
+      });
   });
 }
