@@ -124,4 +124,21 @@ describe('revize 25-1: zábradlí na hraně desky po úpravě obrysu', () => {
     for (const p of got) expect(Math.abs(p[0]! - 10000)).toBeLessThan(400);
     expect(checkIntegrity(f.model)).toEqual([]);
   });
+
+  it('R1204-1: podlaha podle místnosti – přibudou body obrysu, zábradlí zůstane na své hraně', () => {
+    const f = fixture();
+    const walls = room(f, 4000, 3000);
+    const roomId = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500) })[0]!;
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.slabFunction === 'floor')!.id;
+    const [slabId = ''] = f.run('slab.create', { storeyId: f.storeyId, typeId, roomId });
+    const o = slab(f, slabId).outline;
+    const from = o.findIndex((p, i) => p.x > 3500 && o[(i + 1) % o.length]!.x > 3500);
+    const seg = { kind: 'slab-edge', slabId, from, to: (from + 1) % o.length };
+    const [railingId = ''] = f.run('railing.create', { segments: [seg] });
+    // Spodní stěna se rozdělí a levá část ustoupí – obrys místnosti dostane schod (víc bodů).
+    const [left = ''] = f.run('wall.split', { wallId: walls[3], point: vec(2000, 0) });
+    f.run('wall.move', { wallIds: [left], vector: vec(0, -500) });
+    expect(slab(f, slabId).outline.length).toBeGreaterThan(o.length);
+    for (const p of route(f, railingId)) expect(p[0]).toBeGreaterThan(3500);
+  });
 });

@@ -174,7 +174,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| R1204-1 | střední | A | `followRailings` běží před `followSlabs` – když přepočet vázané desky (např. po `wall.split`) změní počet bodů obrysu, úseky zábradlí se nepřečíslují a skočí na jiné hrany; test to míjí (`commands/follow.ts:31`, `railing/edge-remap.ts`). *(kontrola kola 8)* |
+| R1204-1 | vyřešeno | A | ~~`followRailings` běží před `followSlabs`.~~ DS1a (2026-12-09): `followSlabs` běží před `followRailings` (`commands/follow.ts`). |
 | S5a-1 | nízký | B | Stupně konzolového schodiště ve 3D nezasahují do stěny (vetknutí); řez by potřeboval odečíst schodiště od stěny a IFC otvor pro vetknutí – s detaily otvorů (`stair/solids-assembled.ts`, STAV-schodiste 61). |
 | R1204-11 | nízký | C | Zabíhavé rameno se počítá při každém `stairGeometry` (pásmo vyrovnání zkouší rozšíření s průsečíky) bez mezipaměti – výběr a pohyb myši volají opakovaně; neměřeno (`stair/winders.ts`, `stair/geometry.ts`). *(kontrola S4a)* |
 | 24-2 | nízký | A | Klíč otvoru ve stropě obsahuje pořadí mnohoúhelníku – po spojení otvorů se klíče posunou (`stair/opening.ts`). *(podezření)* |
