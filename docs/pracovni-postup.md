@@ -25,13 +25,17 @@ pravidlem ESLint nebo hookem; do tohoto souboru jen to, co jinak nejde – a za 
 | Lidská brána | **žádná** | 1: akceptační list (co znamená hotovo) | 1: schválení plánu, dál jako funkce |
 | Práce | test, který chybu chytí (nebo snímek před / po), oprava | za přepínačem (vypnuto) + ukázková scéna + odstavec nápovědy **ve stejné změně** | série funkcí, víc sessions souběžně |
 | Kontrola | dotčené testy místně, celé CI | totéž + `kontrola-rozdilu` jednou | totéž + na konci revize celé řady |
-| Do `main` | hned po zelené CI | po zelené CI s vypnutým přepínačem; **schválení = zapnutí přepínače** | po funkcích |
+| Do `main` | push do `auto/<jméno>`, po zelené CI sama | `auto/<jméno>` s vypnutým přepínačem; **schválení = zapnutí přepínače** | po funkcích |
 | Dokumenty | jen zpráva commitu | popis změny + nápověda; STAV oblasti jen při rozhodnutí | specifikace jako záznam rozhodnutí |
 
 - Přepínač funkce (feature flag) = zapínač: kód je na webu, ale funkce se ukáže jen s `?flags=<název>`.
-  Odkaz ke schválení: `…/BIM-light/?flags=<název>&ukazka=<klíč>`. Mechanika CI, PR, přepínačů a náhledů:
-  `.github/workflows`, `apps/web/src/flags.ts`. Co nejde schovat za přepínač (formát dat, výchozí vzhled kresby,
-  mnoho zlatých snímků najednou), jde přes náhled větve a čeká na schválení před sloučením.
+  Odkaz ke schválení: `…/BIM-light/?flags=<název>&ukazka=<klíč>`. Přepínače: `apps/web/src/flags.ts`.
+- Cesta do `main`: `git fetch origin && git rebase origin/main`, `git push origin HEAD:auto/<jméno>`. CI na
+  větvi pustí všechny kontroly včetně e2e, po zelené sama posune `main` (fast-forward), nasadí web a větev smaže.
+  Přímý push do `main` funguje dál, `auto/` je přednostní cesta. Mechanika: `docs/postup-ci-prepinace.md`.
+- Co nejde schovat za přepínač (formát dat, výchozí vzhled kresby, mnoho zlatých snímků najednou), jde do
+  `git push origin HEAD:nahledy/<jméno>` → náhled `…/BIM-light/nahled/<jméno>/` a čeká na schválení; pak
+  `git push origin nahledy/<jméno>:auto/<jméno>`. Stará stálá větev `nahled` se už nepoužívá.
 - **Průzkum praxe** (jak věc vypadá a funguje v praxi, ne jen norma) a **screenshot z Arditu** jen u velké
   věci, nového prvku a nového rozvržení rozhraní – výsledek k odsouhlasení před kódem.
 - Nejasné chování: standard z Revitu / Archicadu, zapsat do „Rozhodl Code“ v `docs/STAV-<oblast>.md`,
@@ -56,7 +60,9 @@ pravidlem ESLint nebo hookem; do tohoto souboru jen to, co jinak nejde – a za 
 - Místně jen dotčené: `npx vitest related <změněné soubory> --run` a e2e specifikace oblasti. Celé
   `npm run check` a celé e2e **pouští CI** na každé změně – místní plný běh před sloučením se nedělá.
 - Každé pravidlo z dokumentů = test (název začíná odkazem na zdroj); oprava chyby = nejdřív test, který ji chytí.
-- Náhodně padající test se nepouští dokola: do karantény / fronty s vlastníkem (podrobně u CI).
+- Náhodně padající test se nepouští dokola: do karantény (`@karantena` + `tools/karantena.json`).
+- Hlídač změn v CI propustí ubytý nebo přeskočený test jen s řádkem `Testy: <důvod>` ve zprávě commitu
+  a změněný zlatý snímek jen se `Snímky: <důvod>`. `SCHEMA_VERSION` se mění jen o +1 a v jednom commitu.
 - Závěrečná zpráva = důkaz: spuštěný příkaz s výstupem, snímek dotčené scény (`app_capture`) a odkaz
   `?ukazka=` / `?flags=`. Věta „testy prošly“ nestačí.
 - „Je na webu“ až když `…/BIM-light/verze.txt?v=<číslo>` ukazuje poslední commit (CI ~5 min + nasazení).
@@ -83,7 +89,7 @@ pravidlem ESLint nebo hookem; do tohoto souboru jen to, co jinak nejde – a za 
 
 ## Měření
 
-Měří se automaticky z GitHubu, ne ručním zápisem (skript v `tools/`, krok 5): **lead time** (od zadání / PR po
+Měří se automaticky z GitHubu, ne ručním zápisem (`npm run lead-time`, `tools/lead-time.mjs`): **lead time** (od zadání / PR po
 web, medián týdně zvlášť pro drobnost a funkci), čekání na člověka (počet a stáří), CI napoprvé, chyby nalezené
 uživatelem za týden. Cíl (odhad): drobnost 15–20 min na webu, funkce sloučená týž den. Když medián drobnosti
 po krocích 1–2 neklesne pod ~25 min, hledat příčinu v datech, ne přidávat pravidla.

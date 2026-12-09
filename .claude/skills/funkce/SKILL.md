@@ -11,12 +11,19 @@ description: Postup pro funkci v BIM-light – nová schopnost v jedné oblasti,
 2. Výchozí commit si poznamenej (`git rev-parse HEAD`) – dostane ho recenzent.
 3. Pro každý příklad test (název začíná odkazem na zdroj). Jádro: příkaz v registru, dotaz v `queries/`
    (když ho AI potřebuje), krok ve scénáři `packages/core/src/ai/scenario*.test.ts`. UI jen volá příkazy.
-4. Funkci schovej za přepínač (`apps/web/src/flags.ts`, výchozí vypnuto); změnu formátu dat přepínač neschová –
-   pak je to velká věc nebo náhled větve.
+4. Funkci schovej za přepínač (`apps/web/src/flags.ts`, návod v komentáři souboru; výchozí vypnuto). Změnu
+   formátu dat ani výchozího vzhledu kresby přepínač neschová – pak náhled `nahledy/<jméno>` (krok 8) nebo
+   velká věc. `SCHEMA_VERSION` jen o +1 v jednom commitu.
 5. Ve stejné změně ukázková scéna a odstavec nápovědy (skill `/ukazka-a-napoveda`).
 6. Místně jen dotčené testy (`npx vitest related <soubory> --run`, e2e spec oblasti). Celé sady pouští CI.
 7. Spusť pomocníka `kontrola-rozdilu` jednou: výchozí commit + akceptační list. Chyby oprav hned (nejdřív test),
    rizika do `docs/fronta-nalezu*.md`, opakovatelný nález dostane hlídač.
-8. `git pull --rebase`, push / PR podle `.github/workflows`; ověř `verze.txt?v=<číslo>`.
-9. Zpráva ke schválení: odkaz `…/BIM-light/?flags=<název>&ukazka=<klíč>`, snímek před / po, co zkusit,
-   Rozhodl Code. Schválení = zapnutí přepínače (skill `/zapnout-flag`).
+8. Zprávy commitů: ubývá-li test, řádek `Testy: <důvod>`; mění-li se zlatý snímek, `Snímky: <důvod>`.
+   `git fetch origin && git rebase origin/main`, pak:
+   - za přepínačem: `git push origin HEAD:auto/<jméno>` – CI po zelené sama posune `main` a nasadí web;
+   - bez přepínače: `git push origin HEAD:nahledy/<jméno>` → náhled `…/BIM-light/nahled/<jméno>/`; po schválení
+     `git push origin nahledy/<jméno>:auto/<jméno>` a `git push origin --delete nahledy/<jméno>`.
+
+   Ověř `verze.txt?v=<číslo>` (u náhledu otevři jeho adresu). Mechanika: `docs/postup-ci-prepinace.md`.
+9. Zpráva ke schválení: odkaz `…/BIM-light/?flags=<název>&ukazka=<klíč>` (nebo náhled), snímek před / po, co
+   zkusit, Rozhodl Code. Schválení = zapnutí přepínače (skill `/zapnout-flag`).

@@ -6,28 +6,31 @@ odborný pojem vysvětli jednou větou. Jak spolu pracujeme (role, tři stupně 
 
 ## Stupně úkolů (podrobně `docs/pracovni-postup.md`)
 
-- **Drobnost** (do ~100 řádků, bez změny formátu dat): test, který chybu chytí → oprava → do `main` po zelené
-  CI, bez lidské brány a bez dokumentů. Postup: skill `/drobnost`.
+- **Drobnost** (do ~100 řádků, bez změny formátu dat): test, který chybu chytí → oprava → push do
+  `auto/<jméno>`, CI po zelené sama posune `main` a nasadí web; bez lidské brány a dokumentů. Skill `/drobnost`.
 - **Funkce:** akceptační list → kód za přepínačem `?flags=` + ukázková scéna + nápověda ve stejné změně →
-  `kontrola-rozdilu` jednou → do `main`; schválení = zapnutí přepínače. Postup: skill `/funkce`.
+  `kontrola-rozdilu` jednou → `auto/<jméno>`; schválení = zapnutí přepínače. Co přepínač neschová (formát dat,
+  výchozí vzhled kresby), jde do `nahledy/<jméno>` (…/nahled/<jméno>/). Skill `/funkce`.
 - **Velká věc** (víc oblastí, formát dat, nové jádro): specifikace a plán ke schválení, pak série funkcí.
 - Nejasné chování: standard z Revitu / Archicadu, zapiš do „Rozhodl Code“ v `docs/STAV-<oblast>.md` a pokračuj.
   Rozhodnutí v `docs/` měň jen na pokyn uživatele. Nedívej se do repa zaměřování (`smatli42-cmd/zamerovani`).
 - Repo je veřejné: žádná hesla, klíče ani reálná data klientů; ukázková data jen vymyšlená.
-- Malé commity česky, jedna věc. Před pushem `git pull --rebase`. „Je na webu“ až podle
+- Malé commity česky, jedna věc. Před pushem `git fetch origin && git rebase origin/main`; mechanika větví
+  `docs/postup-ci-prepinace.md`. „Je na webu“ až podle
   `https://smatli42-cmd.github.io/BIM-light/verze.txt?v=<číslo>`.
 
 ## Pravidla, která hlídají testy (dodržuj, ať CI projde)
 
 - Každé pravidlo z dokumentů = test; název začíná odkazem na zdroj („pravidla-interakce / kóty 5: …“).
-  Oprava chyby = nejdřív test, který ji chytí.
+  Oprava chyby = nejdřív test, který ji chytí. Hlídač změn v CI: ubývá-li test, patří do zprávy commitu
+  řádek `Testy: <důvod>`; mění-li se zlatý snímek, `Snímky: <důvod>`.
 - **Vše ovladatelné přes AI (základy 6, 15):** co jde myší, jde jedním příkazem z registru se stejným výsledkem;
   logika patří do jádra. K nové funkci: příkaz, dotaz v `queries/` (když ho AI potřebuje) a krok ve scénáři
   `packages/core/src/ai/scenario*.test.ts`. Hlídají `ai/tools.test.ts` a `tools/ui-commands.test.mjs`.
 - Žádné pevné milimetry čar, barvy ani šrafy v generátorech – vždy přes funkci grafiky (základy 11, 32).
 - Jádro bez DOM, souborů a prohlížeče (základy 9, 13) – hlídá ESLint.
 - **Vývojová fáze (pokyn uživatele 2026-12-09):** změna formátu dat bez migrací a vzorů, jen zvýšit
-  `SCHEMA_VERSION`; platí, dokud uživatel neohlásí ostrou práci.
+  `SCHEMA_VERSION` o +1 v jednom commitu; platí, dokud uživatel neohlásí ostrou práci.
 - Velikost (základ 33): zdrojový soubor cíl 250 řádků (varování), tvrdý limit 400 (CI); funkce do 50 řádků.
   Dělení = samostatný commit bez změny chování. Výjimky jen v `tools/size-exceptions.json` se souhlasem
   uživatele. Dokumenty v `docs/` do ~40 KB (dělí jen uživatel), `CLAUDE.md` do 150 řádků.

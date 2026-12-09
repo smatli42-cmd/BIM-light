@@ -8,7 +8,9 @@ description: Zapne schválenou funkci BIM-light natrvalo – přepínač ?flags=
 Drobnost bez lidské brány (schválení už proběhlo).
 
 1. V `apps/web/src/flags.ts` najdi přepínač; postup a pravidla jsou v komentáři souboru a mají přednost.
-2. Výchozí hodnotu nastav na zapnuto (nebo přepínač odstraň i s větvením kódu, když to komentář říká).
-3. Testy, které běžely se zapnutým přepínačem, přesuň do výchozího běhu; dotčené testy místně, celé CI.
-4. Commit „zapnuto: <název>“, push, ověř `verze.txt?v=<číslo>`.
-5. Přepínač je dluh: nejpozději do data platnosti ho odstraň i s větvením (další drobnost).
+2. Zapnout natrvalo = smazat větev kódu „vypnuto“, volání `flag('<název>')` a záznam z `FLAGS`.
+3. Testy, které běžely se zapnutým přepínačem, přesuň do výchozího běhu (bez `?flags=`); test „vypnuto“ smaž
+   a do zprávy commitu dej `Testy: přepínač <název> zapnut natrvalo`. Mění-li se zlatý snímek, `Snímky: <důvod>`.
+   Dotčené testy místně, celé CI.
+4. Commit „zapnuto: <název>“, `git fetch origin && git rebase origin/main`, `git push origin HEAD:auto/<název>`;
+   ověř `verze.txt?v=<číslo>`.
