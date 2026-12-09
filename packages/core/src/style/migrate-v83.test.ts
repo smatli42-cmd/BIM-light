@@ -69,6 +69,17 @@ describe(K, () => {
     expect(meaningsOf(after)['stairsHidden']).toEqual({ pen: 'projection', lineType: 'dashed' });
   });
 
+  it(`${K}: styl s vlastním perem kategorie nepřebije ručně změněné pero zakrytých čar projektu`, () => {
+    const after = displayV13toV14(
+      old((d) => {
+        meaningsOf(d)['hidden'] = { pen: 2, lineType: 'dashed' };
+        firstStyle(d)['categoryGraphics'] = { stair: { projectionPen: 4 } };
+      }),
+    );
+    expect(firstStyle(after)['lineMeanings']).toEqual({ stairs: { pen: 'projection' } });
+    expect(meaningsOf(after)['stairsHidden']).toEqual({ pen: 2, lineType: 'dashed' });
+  });
+
   it(`${K}: celý soubor projektu i balíček zobrazení verze 13 se otevřou`, () => {
     const model = createEmptyProject(sequentialIds(), 'Stará');
     const raw = JSON.parse(serializeProject(model)) as Obj;
