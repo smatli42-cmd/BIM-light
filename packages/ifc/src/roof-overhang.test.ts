@@ -42,7 +42,8 @@ describe('pokyn uživatele 2026-12-01 / přesah střechy v IFC', () => {
     expect(agg.RelatedObjects).toHaveLength(2 + 6);
     const plane = lines(WebIFC.IFCSLAB).find((s) => s.PredefinedType.value === 'ROOF');
     const rep = api.GetLine(id, api.GetLine(id, plane.Representation.value).Representations[0].value);
-    expect(rep.Items).toHaveLength(7);
+    // 7 vrstev + krokve v přesahu (navrh-presah-krokve: okap a 2 krajní krokve štítu).
+    expect(rep.Items).toHaveLength(10);
     api.CloseModel(id);
   });
 });

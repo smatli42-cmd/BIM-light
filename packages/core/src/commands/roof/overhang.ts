@@ -51,6 +51,7 @@ function soffitOf(
 export const roofTypeSetOverhang = defineCommand<{
   typeId: Id;
   offset?: number;
+  rafterWidth?: number;
   eave?: SoffitInput;
   gable?: SoffitInput;
 }>({
@@ -58,19 +59,29 @@ export const roofTypeSetOverhang = defineCommand<{
   label: 'Přesah a podbití typu střechy',
   description:
     'Nastaví přesah typu střechy: offset = posun hranice přesahu od referenční čáry (vnější líc zdi) ven (+) ' +
-    'nebo dovnitř (−) v mm; eave / gable = podbití okapu / štítu (materialId, thickness mm, placement ' +
+    'nebo dovnitř (−) v mm; rafterWidth = šířka krajní krokve v přesahu štítu (mm, výchozí 80; krov ' +
+    'střechy má přednost); eave / gable = podbití okapu / štítu (materialId, thickness mm, placement ' +
     'parallel = rovnoběžně s krokvemi, horizontal = vodorovně, jen okap), null = bez podbití. Vrstvy, které ' +
     'v přesahu končí, nastaví roofType.setLayerOverhang. Výsledek ukáže dotaz roof.overhang.',
   group: GROUP,
   params: S.object(
-    { typeId: S.id, offset: S.number('posun hranice přesahu (mm, + ven)'), eave: SOFFIT, gable: SOFFIT },
+    {
+      typeId: S.id,
+      offset: S.number('posun hranice přesahu (mm, + ven)'),
+      rafterWidth: S.number('šířka krajní krokve v přesahu štítu (mm)', { minimum: 1 }),
+      eave: SOFFIT,
+      gable: SOFFIT,
+    },
     ['typeId'],
   ),
   run(model, p) {
     const t = roofTypeOf(model, p.typeId);
     const old: RoofOverhang = t.overhang ?? { offset: 0, eave: null, gable: null };
+    const width = p.rafterWidth ?? old.rafterWidth;
+    if (width !== undefined && !(width > 0)) fail('invalid', 'Šířka krajní krokve musí být kladná');
     const overhang: RoofOverhang = {
       offset: p.offset ?? old.offset,
+      ...(width !== undefined && { rafterWidth: width }),
       eave: soffitOf(model, p.eave, old.eave, false),
       gable: soffitOf(model, p.gable, old.gable, true),
     };
@@ -82,19 +93,22 @@ export const roofTypeSetLayerOverhang = defineCommand<{
   typeId: Id;
   layerIndex: number;
   overhang: LayerOverhang | 'auto';
+  materialId?: Id | null;
 }>({
   name: 'roofType.setLayerOverhang',
   label: 'Vrstva v přesahu',
   description:
-    'U vrstvy skladby typu střechy (index odspodu) nastaví, zda v přesahu za lícem zdi pokračuje (continue) ' +
-    'nebo končí u stěny (stop); auto = podle polohy (nad nosnou vrstvou pokračuje, nosná a pod ní končí). ' +
-    'Skladba je sdílená – platí pro všechny typy se stejnou skladbou.',
+    'U vrstvy skladby typu střechy (index odspodu) nastaví, zda v přesahu za lícem zdi pokračuje (continue), ' +
+    'pokračuje jen krokvemi (rafters – okap pás dřeva, štít krajní krokev, izolace končí) nebo končí u stěny ' +
+    '(stop); auto = podle polohy (nad nosnou vrstvou pokračuje, nosná jen krokve, pod ní končí). materialId = ' +
+    'materiál krokví v přesahu (null = Dřevo). Skladba je sdílená – platí pro všechny typy se stejnou skladbou.',
   group: GROUP,
   params: S.object(
     {
       typeId: S.id,
       layerIndex: { type: 'integer', minimum: 0 },
-      overhang: S.enumOf([...LAYER_OVERHANGS, 'auto'], 'continue / stop / auto'),
+      overhang: S.enumOf([...LAYER_OVERHANGS, 'auto'], 'continue / rafters / stop / auto'),
+      materialId: { oneOf: [S.id, { type: 'null' }], description: 'materiál krokví v přesahu; null = Dřevo' },
     },
     ['typeId', 'layerIndex', 'overhang'],
   ),
@@ -102,10 +116,16 @@ export const roofTypeSetLayerOverhang = defineCommand<{
     const t = roofTypeOf(model, p.typeId);
     const c = model.compositions[t.compositionId] ?? fail('not-found', 'Skladba typu neexistuje');
     if (!c.layers[p.layerIndex]) fail('invalid', `Vrstva ${p.layerIndex} neexistuje`);
+    if (p.materialId && !model.materials[p.materialId]) fail('invalid', 'Materiál krokví neexistuje');
     const layers = c.layers.map((l, i) => {
       if (i !== p.layerIndex) return l;
-      const { overhang: _o, ...rest } = l;
-      return p.overhang === 'auto' ? rest : { ...rest, overhang: p.overhang };
+      const { overhang: _o, overhangMaterialId: old, ...rest } = l;
+      const mat = p.materialId === undefined ? old : (p.materialId ?? undefined);
+      return {
+        ...rest,
+        ...(p.overhang !== 'auto' && { overhang: p.overhang }),
+        ...(mat && { overhangMaterialId: mat }),
+      };
     });
     return { model: putCompositionLayers(model, c, layers) };
   },

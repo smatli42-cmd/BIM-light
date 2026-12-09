@@ -9,6 +9,7 @@ import type { Section } from '../section/types.ts';
 import { cachedSectionContent } from '../section-dim/value.ts';
 import { AXIS_X, AXIS_Y, type LeaderAxis } from './leader.ts';
 import { roofCross } from './roof.ts';
+import type { OverhangRafter } from '../roof-overhang/zone.ts';
 import type { TagAnchor } from './types.ts';
 
 export interface TagCross {
@@ -21,6 +22,8 @@ export interface TagCross {
   readonly front: Vec2;
   /** Střecha: první vrstva v místě (nad napojeným stropem jen zbylé vrstvy). */
   readonly start?: number;
+  /** Střecha v přesahu: vrstvy „jen krokve“ (popis je ukáže jako krokve). */
+  readonly rafters?: readonly OverhangRafter[];
 }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0.5));
@@ -53,7 +56,8 @@ export function tagCross(model: Model, s: Section, elementId: Id, a: TagAnchor):
     if (r) {
       const front = along(r.bottom, r.normal, r.thickness);
       const anchor = along(r.bottom, r.normal, r.thickness * a.t);
-      return { anchor, axis: r.normal, back: r.bottom, front, start: r.start };
+      const rafters = r.rafters ? { rafters: r.rafters } : {};
+      return { anchor, axis: r.normal, back: r.bottom, front, start: r.start, ...rafters };
     }
   }
   const anchor = anchorPoint(row, a);

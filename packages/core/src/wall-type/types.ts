@@ -16,10 +16,13 @@ export interface WallLayer {
   readonly extendTop: number;
   readonly extendBottom: number;
   /**
-   * Jen skladba střechy (přesah, pokyn uživatele 2026-12-01): vrstva v přesahu za lícem zdi pokračuje, nebo
-   * končí u stěny. Bez hodnoty podle polohy: nad nosnou vrstvou pokračuje, nosná a pod ní končí.
+   * Jen skladba střechy (přesah, pokyn uživatele 2026-12-01, P4 2026-12-09): vrstva v přesahu za lícem zdi
+   * pokračuje, pokračuje jen krokvemi (okap pás dřeva, štít krajní krokev), nebo končí u stěny. Bez hodnoty
+   * podle polohy: nad nosnou vrstvou pokračuje, nosná jen krokve, pod nosnou končí.
    */
   readonly overhang?: LayerOverhang;
+  /** Jen skladba střechy: materiál krokví v přesahu (volba „jen krokve“); bez hodnoty Dřevo (P4). */
+  readonly overhangMaterialId?: Id;
   /**
    * Proměnná vrstva lichoběžníkové stěny (jako vrstva „Variable“ v Revitu); bez příznaku v pásu se mění
    * nejtlustší jádro (`variableLayerIndex`).
@@ -27,8 +30,8 @@ export interface WallLayer {
   readonly variable?: boolean;
 }
 
-export type LayerOverhang = 'continue' | 'stop';
-export const LAYER_OVERHANGS: readonly LayerOverhang[] = ['continue', 'stop'];
+export type LayerOverhang = 'continue' | 'rafters' | 'stop';
+export const LAYER_OVERHANGS: readonly LayerOverhang[] = ['continue', 'rafters', 'stop'];
 
 /**
  * Výškový pás typu stěny (základ 10): od spodku stěny nahoru, `height` mm vysoký,

@@ -80,8 +80,9 @@ describe('rozhodnutí 11 / střechy: kresba, řez, 3D tělesa', () => {
     const sid = r.created?.[0] as string;
     const content = sectionContent(ed.model, ed.model.sections[sid] as never);
     const row = content.cut.find((c) => c.elementId === id);
-    // 2 roviny × 7 vrstev; podbití typ bez zapnutí nemá (fronta-pripominek PR1209-2).
-    expect(row?.pieces).toHaveLength(14);
+    // 2 roviny × 7 vrstev + krokve v přesahu okapu obou rovin (navrh-presah-krokve); podbití typ bez
+    // zapnutí nemá (fronta-pripominek PR1209-2).
+    expect(row?.pieces).toHaveLength(16);
     // Hřeben: horní líc nad ref. čárou = 3000 + 3000 × tg 40° + tloušťka nad ref. rovinou / cos 40°.
     const top = 3000 + 3000 * Math.tan((40 * Math.PI) / 180) + 311 / Math.cos((40 * Math.PI) / 180);
     expect(row?.top).toBeCloseTo(top, -1);

@@ -70,10 +70,11 @@ function chain(segs: readonly [Vec2, Vec2][]): Vec2[][] {
 export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const geo = roofGeometry(model, roof);
   const D = roofLayerOffsets(roofLayers(model, roof));
-  // Kusy jedné vrstvy jedné roviny (otvor ve střeše rozdělí těleso) se v řezu sjednotí.
+  // Kusy jedné vrstvy jedné roviny (otvor ve střeše rozdělí těleso) se v řezu sjednotí; krokve v přesahu
+  // (roof-overhang/rafters.ts) zvlášť – mezi izolací a dřevem je čára konce izolace.
   const groups = new Map<string, RoofSolid[]>();
   for (const s of [...roofSolidsCut(model, roof, geo), ...roofSoffits(model, roof, geo)]) {
-    const k = `${s.plane}/${s.layer}`;
+    const k = `${s.plane}/${s.layer}/${s.rafter ? 'r' : ''}`;
     groups.set(k, [...(groups.get(k) ?? []), s]);
   }
   return [...groups.values()].flatMap((pieces) => {
