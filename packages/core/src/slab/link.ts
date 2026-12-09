@@ -3,6 +3,7 @@
 // protnou). Deska si drží poslední spočítaný obrys, aby ho kresba, 3D, IFC i výkazy četly stejně jako
 // u ruční desky. Smazaná stěna uvolní hranu v poslední poloze; obrys, který nejde spočítat, zůstane.
 import { dist, type Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putElements, removeDimensions } from '../model/update.ts';
 import { dimensionOutlineIds, pruneOutlineDimensions } from '../dimension/outline-ref.ts';
@@ -11,9 +12,11 @@ import { roomGeometry } from '../room/geometry.ts';
 import { findWall } from '../wall/queries.ts';
 import { relinkByContact } from './contact-edges.ts';
 import { shapeFromEdges } from './edge-link.ts';
+import { splitDiverged } from './edge-split.ts';
 import { detachedSegments, edgeSegmentCount } from './edge-path.ts';
 import { normalizeOutline, outlineError } from './geometry.ts';
 import { allSlabs, findSlab } from './queries.ts';
+import { changedWalls, linkFromWalls } from './wall-contact.ts';
 import type { Slab, SlabEdge, SlabLink } from './types.ts';
 
 export interface SlabShape {
@@ -95,12 +98,19 @@ function followEdges(before: Model, after: Model, s: Slab, notes?: string[]): Sl
   const live = liveEdges(after, edges);
   if (live.freed)
     notes?.push(`${label(after, s)}: stěna zmizela, hrana zůstala v poslední poloze bez vazby.`);
-  const sh = shapeFromEdges(after, s.outline, live.edges);
+  // Části rozdělené stěny se rozjely → hrana se rozdělí na hrany po stěnách (nový roh, případně schod).
+  const split = splitDiverged(after, s.outline, live.edges);
+  const sh = shapeFromEdges(after, split?.outline ?? s.outline, split?.edges ?? live.edges);
   if (!sh) {
     notes?.push(`${label(after, s)}: vazbu na stěny nejde spočítat – deska drží poslední tvar.`);
     return live.freed ? { ...s, edges: live.edges } : s;
   }
-  if (sameLoop(s.outline, sh.outline) && !live.freed && sh.edges.every((e, i) => e === edges[i])) return s;
+  if (split)
+    notes?.push(
+      `${label(after, s)}: části rozdělené stěny se rozjely – hrana se rozdělila na ${split.added + 1}.`,
+    );
+  if (!split && sameLoop(s.outline, sh.outline) && !live.freed && sh.edges.every((e, i) => e === edges[i]))
+    return s;
   return { ...s, outline: sameLoop(s.outline, sh.outline) ? s.outline : sh.outline, edges: sh.edges };
 }
 
@@ -126,9 +136,19 @@ function lostContactNote(before: Model, after: Model, s: Slab, notes?: string[])
 export function followSlabs(before: Model, after: Model, notes?: string[]): Model {
   const keys = ['elements', 'rooms', 'openings', 'wallTypes', 'compositions', 'storeys'] as const;
   if (keys.every((k) => before[k] === after[k])) return after;
-  const changed = allSlabs(after).flatMap((s) => {
+  const slabs = allSlabs(after);
+  const walls = slabs.some((s) => s.edges?.some((e) => !e.link && !e.detached))
+    ? changedWalls(before, after)
+    : new Set<Id>();
+  const changed = slabs.flatMap((s) => {
     lostContactNote(before, after, s, notes);
-    const next = s.link ? followRoom(after, s, s.link) : s.edges ? followEdges(before, after, s, notes) : s;
+    let next = s.link ? followRoom(after, s, s.link) : s.edges ? followEdges(before, after, s, notes) : s;
+    const touch = linkFromWalls(after, next, walls);
+    if (touch.linked)
+      notes?.push(
+        `${label(after, s)}: stěna se dotkla desky – navázáno ${touch.linked} ${touch.linked === 1 ? 'hrana' : 'hran'}.`,
+      );
+    next = touch.slab;
     return next === s ? [] : [next];
   });
   if (!changed.length) return after;

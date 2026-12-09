@@ -3,6 +3,7 @@ import type { BeamEndCut, BeamPlace } from '../beam/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { HeightBinding, HeightTop } from '../model/height.ts';
 import type { Element, VariantRef } from '../model/types.ts';
+import { edgeSegmentCount } from '../slab/edge-path.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
 /** Povinný odkaz: chybějící pole = poškozený záznam. */
@@ -65,6 +66,9 @@ function checkElement(r: Report, o: Owner, el: Element): void {
   } else if (el.category === 'slab') {
     r.ref(o, 'typeId', 'slabTypes', req(el.typeId));
     if (el.link?.kind === 'room') r.ref(o, 'link.roomId', 'rooms', req(el.link.roomId));
+    // Hrany musí pokrýt obrys a deska vázaná na místnost je nemá (poškozený soubor, nález DS1a-1).
+    if (el.edges && (el.link || edgeSegmentCount(el.edges) !== el.outline.length))
+      r.add('malformed', o, 'edges', `${who(o)}: hrany desky nesedí s obrysem`);
     (el.edges ?? []).forEach((e, i) =>
       e.link?.wallIds.forEach((id, k) => r.element(o, `edges[${i}].link.wallIds[${k}]`, req(id), 'wall')),
     );

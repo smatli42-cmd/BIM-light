@@ -60,6 +60,23 @@ export function withoutLink(rec: Rec, key: string, field: string): Rec {
 }
 
 /**
+ * Hrany desky bez vazeb na stěny, které se nekopírují (návrh deska-sleduje-stěny 3.2 bod 11): hrana s odkazem
+ * `edges[i].link…` se uvolní (oblouk po úsečkách), ostatní zůstanou. Vazbu pak v novém místě určí dotyk.
+ */
+export function withoutEdgeLinks(rec: Rec, fields: readonly string[]): Rec {
+  const gone = new Set(fields.map((f) => keysOf(f)[1]));
+  const edges = (rec['edges'] ?? []) as { segments?: number }[];
+  return {
+    ...rec,
+    edges: edges.flatMap((e, i) =>
+      gone.has(String(i)) ? Array.from({ length: e.segments ?? 1 }, () => ({})) : [e],
+    ),
+  };
+}
+
+const isEdgeField = (field: string) => keysOf(field)[0] === 'edges';
+
+/**
  * Kopie (`created`) na podlaží `storeyId` bez odkazů na prvky jiných podlaží: přepojené na kopie (`maps`),
  * volitelné vazby zrušené. Odkaz, který přepojit ani zrušit nejde, příkaz odmítne.
  */
@@ -74,10 +91,12 @@ export function relinkToStorey(model: Model, created: readonly Id[], maps: CopyM
   return updateItems(model, new Set(foreign.map((i) => i.id)), (it: ModelItem) => {
     let rec = it.record as unknown as Rec;
     const drop = new Set<string>();
+    const edgeFields: string[] = [];
     for (const i of foreign.filter((x) => x.id === it.id)) {
       const keys = keysOf(i.field);
       const to = mapOf.get(it.id)?.get(i.target?.id ?? '');
       if (to) rec = setPath(rec, keys, to) as Rec;
+      else if (isEdgeField(i.field)) edgeFields.push(i.field);
       else if (OPTIONAL.has(keys[0] ?? '')) drop.add(i.field);
       else
         fail(
@@ -87,6 +106,7 @@ export function relinkToStorey(model: Model, created: readonly Id[], maps: CopyM
         );
     }
     for (const field of drop) rec = withoutLink(rec, keysOf(field)[0] as string, field);
+    if (edgeFields.length) rec = withoutEdgeLinks(rec, edgeFields);
     return rec as unknown as ModelItem['record'];
   });
 }

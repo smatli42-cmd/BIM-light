@@ -10,7 +10,7 @@ import type { Model } from '../model/types.ts';
 import { rulesFor } from '../rules/cross-rules.ts';
 import { carrierIdsOf, itemOf, kindName, type ModelItem } from '../rules/items.ts';
 import { bindingOf, CARRIER } from '../transform/storey-copy.ts';
-import { keysOf, OPTIONAL, setPath, withoutLink } from '../transform/storey-relink.ts';
+import { keysOf, OPTIONAL, setPath, withoutEdgeLinks, withoutLink } from '../transform/storey-relink.ts';
 
 type Rec = Record<string, unknown>;
 
@@ -44,12 +44,15 @@ export function detached(
   if (rulesFor(it.kind).annotation) return null;
   const original = itemOf(source, it.id) ?? it;
   let rec = it.record as unknown as Rec;
+  const edgeFields: string[] = [];
   for (const i of issues) {
     const target = i.target?.id ?? '';
     if (carrierIdsOf(original).includes(target)) carrierFail(source, original, target);
     const keys = keysOf(i.field);
     if (keys.at(-2) === 'top' && keys.at(-1) === 'slabId') {
       rec = setPath(rec, keys.slice(0, -1), { kind: 'height', value: span(source, it.id) }) as Rec;
+    } else if (keys[0] === 'edges') {
+      edgeFields.push(i.field);
     } else if (OPTIONAL.has(keys[0] ?? '')) {
       rec = withoutLink(rec, keys[0] as string, i.field);
     } else {
@@ -59,5 +62,6 @@ export function detached(
       );
     }
   }
+  if (edgeFields.length) rec = withoutEdgeLinks(rec, edgeFields);
   return rec as unknown as ModelItem['record'];
 }

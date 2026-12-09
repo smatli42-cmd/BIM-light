@@ -2,6 +2,7 @@
 // úsečka podél přímé stěny je jedna hrana, řada tětiv podél obloukové stěny je jedna oblouková hrana – a každá
 // hrana dostane vazbu na stěnu, které se dotýká. Odpojené hrany (zámek, základ 16) zůstanou odpojené.
 import { cross, dist, dot, norm, sub, type Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import {
   betterHit,
@@ -54,15 +55,17 @@ function arcRun(segs: readonly Seg[], i: number, arc: Hit): number {
 
 /**
  * Hrany obrysu `outline` desky `s` s vazbami podle dotyku. `detached` = úsečky, které uživatel odpojil
- * (z dřívějšího obrysu, případně posunuté s deskou); hrana na nich zůstane odpojená.
+ * (z dřívějšího obrysu, případně posunuté s deskou); hrana na nich zůstane odpojená. `only` = jen tyto stěny
+ * (dotyk od nové / změněné stěny).
  */
 export function contactEdges(
   model: Model,
   s: Slab,
   outline: readonly Vec2[],
   detached: readonly [Vec2, Vec2][] = [],
+  only?: ReadonlySet<Id>,
 ): SlabEdge[] {
-  const walls = verticalWalls(model, s);
+  const walls = verticalWalls(model, s).filter((w) => !only || only.has(w.wall.id));
   const n = outline.length;
   const segs: Seg[] = outline.map((p, i) => {
     const q = outline[(i + 1) % n] as Vec2;
