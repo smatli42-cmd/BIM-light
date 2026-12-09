@@ -36,7 +36,8 @@ const testsInDir = (root) => (dir) =>
     .filter((n) => /\.test\.tsx?$/.test(n))
     .map((n) => `${dir}/${n}`);
 
-const git = (root, ...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+const git = (root, ...args) =>
+  execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }).trim();
 
 function baseCommit(root) {
   try {
@@ -51,7 +52,8 @@ function changes(root) {
   const base = baseCommit(root);
   const tracked = git(root, 'diff', '--name-only', base).split('\n');
   const untracked = git(root, 'ls-files', '--others', '--exclude-standard').split('\n');
-  const files = [...new Set([...tracked, ...untracked])].filter((f) => f && existsSync(join(root, f)));
+  // I smazané soubory: smazání může rozbít importy jinde (typy je chytí); testy se hledají jen k existujícím.
+  const files = [...new Set([...tracked, ...untracked])].filter(Boolean);
   const hash = createHash('sha1').update(git(root, 'diff', base));
   for (const f of untracked.filter((u) => u && existsSync(join(root, u))))
     hash.update(readFileSync(join(root, f)));
@@ -79,7 +81,8 @@ async function check(root, files) {
       ...r,
     }));
   });
-  const testable = testTargets(files, testsInDir(root));
+  const existing = files.filter((f) => existsSync(join(root, f)));
+  const testable = testTargets(existing, testsInDir(root));
   if (testable.length) {
     const vitest = join(root, 'node_modules/vitest/vitest.mjs');
     const args = [vitest, 'related', '--run', '--passWithNoTests', '--reporter=dot', ...testable];

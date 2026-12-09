@@ -61,7 +61,8 @@ jobs:
         run: |
           set -euo pipefail
           head=$(git rev-parse HEAD)
-          if [ -n "${PR_BASE:-}" ]; then base=$(git merge-base "$PR_BASE" "$head")
+          # U PR je HEAD slučovací commit; rozsah je od společného základu po vrchol větve PR (bez cizích změn main).
+          if [ -n "${PR_BASE:-}" ]; then head=$(git rev-parse HEAD^2); base=$(git merge-base "$PR_BASE" "$head")
           elif [ "$GITHUB_REF" = refs/heads/main ]; then
             if [ -n "${BEFORE:-}" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git merge-base --is-ancestor "$BEFORE" "$head"; then base=$BEFORE
             else base=$(git rev-parse "$head~1"); fi
@@ -225,10 +226,8 @@ jobs:
     permissions:
       contents: write
       actions: write
-    # Sloučení jdou za sebou; žádné se nepřeruší.
-    concurrency:
-      group: slouceni-do-main
-      cancel-in-progress: false
+    # Bez skupiny concurrency: fronta GitHubu drží jen jeden čekající běh a ostatní ruší. Souběh řeší git sám –
+    # push, který není fast-forward, odmítne a úloha větev přestaví (krok níže).
     env:
       GH_TOKEN: ${{ github.token }}
       BRANCH: ${{ github.ref_name }}
@@ -264,25 +263,32 @@ jobs:
           npm ci
           npm run build
           echo "$GITHUB_SHA main" > apps/web/dist/verze.txt
+      # Když mezitím (sestavení trvá ~1 min) někdo pushnul do main, git push odmítne → přestavění níže.
       - name: Posunout main (fast-forward)
+        id: push
         if: steps.state.outputs.mode == 'ff'
         run: |
-          git push origin "$GITHUB_SHA:refs/heads/main"
-          echo "::notice::main posunut na $GITHUB_SHA z větve $BRANCH."
+          if git push origin "$GITHUB_SHA:refs/heads/main"; then
+            echo "pushed=1" >> "$GITHUB_OUTPUT"
+            echo "::notice::main posunut na $GITHUB_SHA z větve $BRANCH."
+          else
+            git fetch origin main
+            echo "::notice::main se během sestavení posunul – větev se přestaví."
+          fi
       - uses: actions/upload-artifact@v7
-        if: steps.state.outputs.mode == 'ff'
+        if: steps.push.outputs.pushed == '1'
         with:
           name: web-main
           path: apps/web/dist
           if-no-files-found: error
           retention-days: 90
       - name: Nasadit web a smazat větev
-        if: steps.state.outputs.mode == 'ff'
+        if: steps.push.outputs.pushed == '1'
         run: |
           gh workflow run pages.yml --ref main
           git push origin --delete "$BRANCH" || echo "::warning::Větev $BRANCH se nepodařilo smazat."
       - name: Přestavět větev nad nový main
-        if: steps.state.outputs.mode == 'rebase'
+        if: steps.state.outputs.mode == 'rebase' || (steps.state.outputs.mode == 'ff' && steps.push.outputs.pushed != '1')
         run: |
           set -euo pipefail
           base=$(git merge-base origin/main "$GITHUB_SHA")

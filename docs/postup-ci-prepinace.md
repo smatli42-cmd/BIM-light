@@ -52,7 +52,8 @@ ke kterým vede cesta jen přes registr příkazů.
 ## 3. Hlídač změn v CI
 
 Úloha „Hlídač změn“ (`tools/hlidac-zmen.mjs`) prochází rozsah commitů. Na větvi je to rozsah od `main`,
-na `main` rozsah pushe. Hlídač hledá tyto změny:
+na `main` rozsah pushe. Každý commit se posuzuje zvlášť: zdůvodnění platí jen pro commit, v jehož zprávě je.
+Hlídač hledá tyto změny:
 
 - **smazané testové soubory, přeskočené testy** (`.skip`, `.only`, `.fixme`, `skipIf`), **ubyté `it`/`test`**:
   projdou jen s řádkem `Testy: <důvod>` ve zprávě commitu. Stačí i věta jako „rozdělení testů…“;
@@ -129,6 +130,13 @@ Nic z toho jsem neměnil. Zlepšilo by to jistotu:
   a nasazení spustí ručně (`workflow_dispatch` jako jediná událost z `GITHUB_TOKEN` nový běh spustí).
 - **Jen fast-forward, nikdy slučovací commit.** Do `main` jde přesně ten commit, který prošel CI. Když
   se `main` posune, CI větev přestaví a otestuje znovu (průzkum 4.5: „agent ji sám přestaví“).
+- **Souběžná sloučení bez fronty GitHubu.** Skupina `concurrency` drží jen jeden čekající běh a ostatní by
+  zrušila. Souběh proto řeší git: push, který není fast-forward, odmítne a úloha větev přestaví.
+- **Push přes `GITHUB_TOKEN` posune `main` i přes commity, které mění `.github/workflows`.** Ověřeno
+  2026-12-09 při zavedení (commity už byly ve větvi na GitHubu). Kdyby GitHub někdy odmítl, úloha skončí
+  červeně a commit je potřeba pushnout do `main` přímo.
+- **Naměřeno 2026-12-09:** drobnost přes `auto/…` od commitu po web 4 min 13 s (commit `b6d575b7`).
+  Úloha sloučení trvá ~20 s, nasazení ~30 s. Předtím trval medián ~23 min (`npm run lead-time`).
 - **Náhledy jen pro větve s předponou `nahled/`**, ne pro každou větev. Starých větví je 69 a každé
   nasazení stahuje všechny náhledy. Stará `nahled` zůstává v `/nahled/`, nové jsou v jejích podsložkách.
 - **CI se spouští jen na `main`, `nahled`, `auto/**` a `nahled/**`.** Větve pracovních kopií (`claude/…`)

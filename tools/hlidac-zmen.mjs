@@ -1,5 +1,5 @@
 // Hlídač změn v CI (docs/postup-ci-prepinace.md, průzkum docs/vyzkum-postup-ai.md 4.6 „ochrana proti podvádění“):
-// v rozsahu commitů najde smazané a přeskočené testy, ubyté testy, změněné zlaté snímky a změnu SCHEMA_VERSION.
+// v každém commitu rozsahu najde smazané a přeskočené testy, ubyté testy, změněné zlaté snímky a změnu SCHEMA_VERSION.
 // Smazání / přeskočení testů a změna snímků projdou jen se zdůvodněním ve zprávě commitu („Testy: …“,
 // „Snímky: …“); SCHEMA_VERSION smí v rozsahu změnit jen jeden commit, o +1.
 // Použití: node tools/hlidac-zmen.mjs <základ> <vrchol>
@@ -102,22 +102,29 @@ export function schemaChange(base, head) {
   };
 }
 
-function checkRange(base, head) {
-  const nameStatus = git('diff', '--name-status', '-M', base, head);
+/** Rozbor jednoho commitu (proti prvnímu rodiči) a jeho zprávy. */
+function checkCommit(sha) {
+  const nameStatus = git('diff', '--name-status', '-M', `${sha}^`, sha);
   const tests = nameStatus
     .split('\n')
     .flatMap((l) => l.split('\t').slice(1))
     .filter((p) => TEST_FILE.test(p));
-  const patch = tests.length ? git('diff', '-U0', '-M', base, head, '--', ...new Set(tests)) : '';
-  const messages = git('log', '--format=%B%x00', `${base}..${head}`).split('\0');
+  const patch = tests.length ? git('diff', '-U0', '-M', `${sha}^`, sha, '--', ...new Set(tests)) : '';
   const found = analyze(nameStatus, patch);
+  const why = justification([git('log', '-1', '--format=%B', sha)]);
+  return problems(found, why, { commits: 0, from: null, to: null }).map((p) => `${sha.slice(0, 8)}: ${p}`);
+}
+
+/** Zdůvodnění se hledá u každého commitu zvlášť – jeden „Testy: …“ nepokryje cizí commity rozsahu. */
+function checkRange(base, head) {
+  const commits = git('rev-list', '--reverse', '--no-merges', `${base}..${head}`).split('\n').filter(Boolean);
   const schema = schemaChange(base, head);
   console.log(
-    `Hlídač změn ${base.slice(0, 8)}..${head.slice(0, 8)}: smazané testy ${found.deleted.length}, ` +
-      `přeskočené ${found.skipped.length}, rozdíl počtu testů ${found.testDelta}, zlaté snímky ${found.golden.length}, ` +
+    `Hlídač změn ${base.slice(0, 8)}..${head.slice(0, 8)}: ${commits.length} commitů, ` +
       `SCHEMA_VERSION ${schema.from} → ${schema.to} (${schema.commits} commit).`,
   );
-  return problems(found, justification(messages), schema);
+  const none = { deleted: [], skipped: [], golden: [], testDelta: 0 };
+  return [...commits.flatMap(checkCommit), ...problems(none, justification([]), schema)];
 }
 
 /** Větev i `main` od společného základu změnily SCHEMA_VERSION → přestavění by tiše spojilo dva formáty. */
