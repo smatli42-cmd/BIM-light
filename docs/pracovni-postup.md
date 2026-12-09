@@ -1,135 +1,124 @@
-# Jak spolu pracujeme (pokyny uživatele pro Claude Code)
+# Jak spolu pracujeme
 
-Přeneseno z lokální paměti Claude Code 2026-11-27 kvůli přechodu na jiný počítač. Paměť se mezi počítači
-nepřenáší, tento soubor ano. Na začátku session ho přečti spolu s `CLAUDE.md` a `docs/STAV.md`.
+Platí od 2026-12-09 (schválil uživatel: „spustíme úpravu pro rychlejší chod“). Zdůvodnění a zdroje:
+`docs/vyzkum-postup-ai.md`. Starší znění: `git log -- docs/pracovni-postup.md`. Nová poučení se stávají testem,
+pravidlem ESLint nebo hookem; do tohoto souboru jen to, co jinak nejde – a za novou větu jinou smazat.
 
-## Web místo lokálního náhledu (2026-11-24)
+## Role
 
-- Uživatel zkouší jen webovou verzi https://smatli42-cmd.github.io/BIM-light/ (GitHub Pages z `main`).
-  Lokální náhled uživateli nespouštět.
-- **Balík** se zkouší na náhledu https://smatli42-cmd.github.io/BIM-light/nahled/ (větev `nahled`, 2026-12-09):
-  session pushuje do `nahled` bez ptaní; do `main` slučuje až na pokyn uživatele („hotovo“, „zapracuj“) po
-  celých testech. **Drobnost** jde rovnou do `main` (oddíl „Balík a drobnost“).
+- **Uživatel = vlastník produktu a tester.** Říká, co se má stát a jak to má vypadat (u funkce 3–8 příkladů
+  v řeči architekta, ideálně se screenshotem), jednou až dvakrát denně projde dávku „ke schválení“ (odkazy
+  a obrázky před / po) a hlásí chyby screenshotem. Zkouší jen web https://smatli42-cmd.github.io/BIM-light/.
+  Nevolí model ani effort, nepřipomíná `/clear`, nepřenáší zprávy mezi chaty.
+- **Koordinátor (hlavní chat)** drží frontu úkolů, každému určí stupeň a oblast, spouští pracovní sessions,
+  řadí připomínky (kolidující do `docs/fronta-pripominek.md`), sestavuje dávku ke schválení a jednou denně
+  aktualizuje `docs/STAV.md`. Sám neprogramuje; drobnost může uživatel zadat rovnou pracovní session.
+- **Pracovní session** = jedna oblast, vlastní worktree a větev, jeden výsledek. Model a effort pevně:
+  **Opus 5.5, effort medium**; vyšší jen pro záludnou chybu nebo změnu formátu dat – zdůvodní session sama.
 
-## Ověřit CI, než řeknu „je na webu“ (2026-11-27; doba a náhled 2026-12-09)
+## Tři stupně úkolu
 
-- Po každém pushi do `main` nebo `nahled` zkontrolovat, že prošlo CI i navazující běh **Nasazení webu**
-  (samostatný, spustí se po zeleném CI). 2026-11-27 padalo CI pět pushů po sobě a web se nenasazoval.
-- Nejrychleji bez API: https://smatli42-cmd.github.io/BIM-light/verze.txt (náhled
-  https://smatli42-cmd.github.io/BIM-light/nahled/verze.txt) obsahuje nasazený commit a větev. Souhlasí-li
-  s posledním pushem, prošlo CI i nasazení. Stránka se drží v mezipaměti do 10 min – přidat `?v=<číslo>`.
-- Když nesouhlasí: stránka https://github.com/smatli42-cmd/BIM-light/actions ve vestavěném prohlížeči, nebo
-  veřejné API `https://api.github.com/repos/smatli42-cmd/BIM-light/actions/runs?per_page=5` (limit 60 dotazů
-  za hodinu na IP pro všechny sessions dohromady – nehlídat smyčkou). `gh` nemusí být nainstalované.
-- Doba (změřeno 2026-12-09): `main` asi 5–6 minut (vše včetně testů v prohlížeči), `nahled` 4–6 minut
-  (bez testů v prohlížeči; celé jdou ručně: Actions › CI › Run workflow › `nahled`).
-- Testy v CI běží na Linuxu (jiné písmo než Windows) – rozvržení rozhraní musí snést širší text.
+| | **Drobnost** | **Funkce** | **Velká věc** |
+|---|---|---|---|
+| Co | jedna věc do ~100 řádků, bez změny formátu dat, chování jasné ze zadání | nová schopnost v jedné oblasti, do ~1 dne, dá se schovat za přepínač | víc oblastí, změna formátu dat, nové jádro |
+| Zadání | 1–2 věty + screenshot | akceptační list: 3–8 příkladů + odkaz na rozhodnutí v `docs/` | rozhovor → specifikace → plán rozdělený na funkce |
+| Lidská brána | **žádná** | 1: akceptační list (co znamená hotovo) | 1: schválení plánu, dál jako funkce |
+| Práce | test, který chybu chytí (nebo snímek před / po), oprava | za přepínačem (vypnuto) + ukázková scéna + odstavec nápovědy **ve stejné změně** | série funkcí, víc sessions souběžně |
+| Kontrola | dotčené testy místně, celé CI | totéž + `kontrola-rozdilu` jednou | totéž + na konci revize celé řady |
+| Do `main` | hned po zelené CI | po zelené CI s vypnutým přepínačem; **schválení = zapnutí přepínače** | po funkcích |
+| Dokumenty | jen zpráva commitu | popis změny + nápověda; STAV oblasti jen při rozhodnutí | specifikace jako záznam rozhodnutí |
 
-## Kontrola zadání (2026-11-24)
+- Přepínač funkce (feature flag) = zapínač: kód je na webu, ale funkce se ukáže jen s `?flags=<název>`.
+  Odkaz ke schválení: `…/BIM-light/?flags=<název>&ukazka=<klíč>`. Mechanika CI, PR, přepínačů a náhledů:
+  `.github/workflows`, `apps/web/src/flags.ts`. Co nejde schovat za přepínač (formát dat, výchozí vzhled kresby,
+  mnoho zlatých snímků najednou), jde přes náhled větve a čeká na schválení před sloučením.
+- **Průzkum praxe** (jak věc vypadá a funguje v praxi, ne jen norma) a **screenshot z Arditu** jen u velké
+  věci, nového prvku a nového rozvržení rozhraní – výsledek k odsouhlasení před kódem.
+- Nejasné chování: standard z Revitu / Archicadu, zapsat do „Rozhodl Code“ v `docs/STAV-<oblast>.md`,
+  pokračovat. Na konci nejvýš jedna rozhodující otázka.
 
-- Před každým krokem ověřit zadání (`docs/`, `STAV.md`) proti kódu. Chybějící věci nahlásit, drobné
-  rozpory rozumně opravit a zapsat do `STAV-rozhodnuti.md` (Rozhodl Code k potvrzení). V závěru říct, co se odchýlilo.
+## Souběh a limity
 
-## Nejdřív průzkum praxe, pak kód (2026-11-30, zdůrazněno 2026-12-04)
+- **2–3 programující sessions najednou**, každá v jiné oblasti (stěny a kreslení; střechy a schodiště;
+  rozhraní a most AI; výkresy a styly; …) a ve vlastní worktree. Sessions, které jen čtou, bez limitu.
+- **Nejvýš 2 věci čekají na schválení uživatelem** a nejvýš 3 otevřené větve s kódem. Plná fronta ke schválení
+  = nezačínat nové funkce, dělat práci bez kontroly uživatele (testy, rozdělení souborů, nálezy z fronty).
+- Kolize hlásit dopředu s řešením (pokyn uživatele 2026-12-09): stejné soubory, `SCHEMA_VERSION` (najednou
+  jen jedna změna formátu), porty mostu, zlaté snímky. Nesystémovou práci (opakované čekání, oprava oprav,
+  kroky bez konce) koordinátor hlásí sám s návrhem řešení.
+- Chyba nalezená uživatelem v práci, která se právě slučuje: sloučení přerušit, opravit ve své větvi, sloučit
+  vše najednou; jiná oblast mezitím běží dál.
+- Větev žije nejvýš ~2 dny. Přerušenou session nechat pokračovat, nezakládat novou; po dvou neúspěšných
+  opravách raději začít znovu s lepším zadáním.
 
-- Před každou funkcí nejdřív zjistit, jak věc vypadá a funguje **v praxi**, ne jen co říká norma: co architekt
-  opravdu nastavuje a v jakém pořadí, katalogy a konfigurátory výrobců, ovládání v Revitu, Archicadu
-  a oborových programech (i jejich slabiny), návody praktiků, skutečné výkresy a realizace. Norma je mez.
-- Výstup průzkumu (proměnné, typické postupy, vzhled se zdrojem) dostane uživatel k odsouhlasení dřív, než se
-  programuje. Když má uživatel vzor, porovnat s ním. Do zadání vedlejších sessions to psát výslovně.
-- Důvod: kóty oken „podle ČSN“ (2026-11-30) a schodiště S1–S5a (2026-12-04) odpovídala normě, ale ne praxi.
+## Testy
 
-## Rozhraní podle Ardit Designeru (2026-11-25)
+- Místně jen dotčené: `npx vitest related <změněné soubory> --run` a e2e specifikace oblasti. Celé
+  `npm run check` a celé e2e **pouští CI** na každé změně – místní plný běh před sloučením se nedělá.
+- Každé pravidlo z dokumentů = test (název začíná odkazem na zdroj); oprava chyby = nejdřív test, který ji chytí.
+- Náhodně padající test se nepouští dokola: do karantény / fronty s vlastníkem (podrobně u CI).
+- Závěrečná zpráva = důkaz: spuštěný příkaz s výstupem, snímek dotčené scény (`app_capture`) a odkaz
+  `?ukazka=` / `?flags=`. Věta „testy prošly“ nestačí.
+- „Je na webu“ až když `…/BIM-light/verze.txt?v=<číslo>` ukazuje poslední commit (CI ~5 min + nasazení).
+  Jinak stránka Actions ve vestavěném prohlížeči; veřejné API má limit 60 dotazů / h pro všechny sessions –
+  nehlídat smyčkou.
 
-- Ovládání vychází z principu Ardit Designeru (`docs/koncepce-rozhrani.md`), ne z kopie: vlastní ikony,
-  názvy a grafika. Před novou funkcí s rozhraním požádat uživatele o screenshot z Arditu a probrat ho.
+## Revize
 
-## Koordinátor a vedlejší sessions (2026-11-27)
+- Nezávislý recenzent `kontrola-rozdilu` **jednou na změnu u funkce a velké věci** (u drobnosti ne). Dostane
+  výchozí commit a akceptační list; hlásí jen chyby správnosti doložené místem. Kontrolní seznam
+  `docs/kontrola-kroku.md`.
+- Chyby z kontroly opravit hned (nejdřív test). Rizika a drobnosti do `docs/fronta-nalezu.md` / `-2.md`.
+  Nález, který se může opakovat, dostane hlídač (test, ESLint).
+- Místo pravidelné velké revize týdenní úklidová session (duplicity, mrtvý kód, dělení souborů).
 
-- Hlavní chat sám neprogramuje velké kroky: předá je vedlejší session (desktop aplikace Claude, „start
-  session“) s úplným zadáním a hned je volný pro uživatele. Výsledky a dotazy sessions předává uživateli,
-  jeho pokyny sessions. Malé věci (pár příkazů) dělá rovnou.
-- **Jedna rozpracovaná věc (WIP 1, od 2026-12-09):** s kódem pracuje vždy jen jedna session (jeden balík od
-  zadání po zapracování, i opravy po zkoušce uživatele). Souběžně smí běžet jen čtení – průzkum, návrh
-  dokumentu. Připomínky k jiným částem mezitím do `docs/fronta-pripominek.md`. Výjimka: naléhavá oprava
-  rozbitého webu (program nejde otevřít, ztráta dat) – koordinátor ji předtím nahlásí a sladí s balíkem.
-- **Nová chyba během zapracování (pokyn uživatele 2026-12-09):** najde-li uživatel chybu v balíku, který se
-  právě slučuje do `main`, session sloučení přeruší (do `main` nic), opraví chybu ve své větvi, dá ji do
-  náhledu a po dalším „zapracuj“ sloučí vše najednou (jeden běh celých testů, kontrola jen nad přírůstkem).
-  Mezitím smí koordinátor spustit další balík z fronty, který se nedotýká stejných souborů (jiná oblast,
-  vlastní worktree). Do `nahled` jde vždy jen jeden balík: druhý pushne do `nahled` až po zapracování prvního.
-- Do zadání každé session: pravidla `CLAUDE.md`, režim (balík / drobnost), větev, jedna kontrola CI.
-- Nové velké kroky jen se souhlasem uživatele vysloveným v chatu.
-- Uživatel má tarif Max; úzkým hrdlem je jeho testování a režie kroku, ne počet sessions.
+## Dokumenty
 
-## Balík a drobnost (2026-12-09, `docs/navrh-rychlejsi-prace.md`)
+- `CLAUDE.md` krátký; pravidla oblastí v `.claude/rules/` (načtou se při práci v oblasti), postupy
+  v `.claude/skills/` (`/drobnost`, `/funkce`, `/ukazka-a-napoveda`, `/zapnout-flag`, `/davka-ke-schvaleni`).
+- **Už se nedělá u každého kroku:** zápis do `docs/STAV.md` (jen koordinátor denně), řádek do
+  `docs/modely-chybovost.md` (nahrazeno měřením), soupis 5 největších souborů (hlídá `check:size`), STAV oblasti
+  bez nového rozhodnutí, čtení tří dokumentů na začátku session.
+- Rozhodnutí v `docs/` se mění jen na pokyn uživatele; dokumenty Code sám nedělí (návrh do `docs/STAV.md`).
 
-| | **Balík** (funkce, etapa) | **Drobnost** (jedna čára, slovo, výchozí hodnota, malá oprava) |
-|---|---|---|
-| Kde | větev `nahled`, náhled `…/BIM-light/nahled/` | rovnou `main` (nebo do běžícího balíku) |
-| Testy | při práci dotčené (`vitest related`, spec oblasti); celé `check` + e2e jednou před sloučením | test na opravu + dotčené; celé jen CI |
-| Kontrola rozdílu | jednou před sloučením (výchozí commit = začátek balíku) | jen nad ~100 změněných řádků kódu |
-| Dokumenty | jednou na konci: STAV, STAV oblasti, nápověda, scéna, chybovost (i doba balíku), Rozhodl Code | řádek do `STAV.md`; nápověda jen při změně ovládání |
-| Model | podle `modely-chybovost.md` | nejlevnější (Sonnet medium) nebo koordinátor sám |
+## Měření
 
-- Sloučení balíku: `git rebase main` ve větvi `nahled`, celé testy, kontrola rozdílu, push do `main`; pak
-  `nahled` = `main`. Náhodně padající test se nepouští dokola – do fronty s hlídačem.
+Měří se automaticky z GitHubu, ne ručním zápisem (skript v `tools/`, krok 5): **lead time** (od zadání / PR po
+web, medián týdně zvlášť pro drobnost a funkci), čekání na člověka (počet a stáří), CI napoprvé, chyby nalezené
+uživatelem za týden. Cíl (odhad): drobnost 15–20 min na webu, funkce sloučená týž den. Když medián drobnosti
+po krocích 1–2 neklesne pod ~25 min, hledat příčinu v datech, ne přidávat pravidla.
 
-## Model a effort před každým kolem (2026-12-03)
+## Trvalé pokyny uživatele
 
-- Před každým kolem práce (opravy podle `docs/revize/99-souhrn.md`, větší krok) napsat uživateli, jaký model
-  a jaké nastavení effort (jak důkladně model přemýšlí) použít, a krátce proč. Teprve potom kolo spustit.
-- Uživatel dává přednost jistotě před cenou a rychlostí: v pochybnosti silnější model.
+- **Vývojová fáze (2026-12-09):** kompatibilita se staršími projekty se nehlídá – změna formátu projektu,
+  stylů nebo šablon bez migrace a bez nových vzorů, jen zvýšit `SCHEMA_VERSION`; starší migrace a vzory, které
+  překážejí, se smějí smazat. Platí, dokud uživatel neohlásí ostrou práci; pak se migrace vrací (základ 9).
+- Repo je veřejné: žádná hesla, klíče ani reálná data klientů; ukázková data i v náhledech vymyšlená.
+- Rozhraní podle principu Ardit Designeru (`docs/koncepce-rozhrani.md`), ne kopie: vlastní ikony a názvy.
+- Testy v CI běží na Linuxu (jiné písmo): rozvržení musí snést širší text.
 
-## Úspora tokenů (2026-12-03)
+## Zrušeno 2026-12-09
 
-- Před spuštěním každého kola uživateli připomenout `/clear` v hlavním chatu (hned vedle doporučení modelu
-  a effortu). Stav je v `docs/` a ve vedlejších sessions, vyčištěním se nic neztratí.
-- Po `/clear` na stejném počítači stačí pokyn „spusť kolo …“; celý postup „pokračujeme“ z `CLAUDE.md`
-  (instalace, celé testy) je pro jiný počítač.
-- Kola držet úzká (pár nálezů, vyjmenované soubory). Do zadání session: číst jen vyjmenované nálezy, během
-  práce pouštět jen dotčené testy, celé `npm run check` a `npm run test:e2e` jednou na konci s krátkým výpisem.
-- Běžící session nepřerušovat bez důvodu; přerušenou nechat pokračovat, ne zakládat novou.
-- Effort high jako výchozí, vyšší jen na výslovný pokyn uživatele.
+WIP 1 (jedna session s kódem) a jedna stálá větev `nahled` s „zapracuj“; volba modelu a effortu před každým
+krokem; připomínka `/clear`; čtení tří dokumentů na začátku; kontrola zadání proti kódu před každým krokem
+(nahrazuje akceptační list); průzkum praxe a screenshot z Arditu u každé funkce; STAV na konci každého kroku;
+ruční chybovost modelů; místní plné `check` + e2e před sloučením; povinné dokumenty u drobnosti.
+Zrušený návrh: `docs/navrh-rychlejsi-prace.md`.
 
-## Průběžná kontrola kódu místo velkých revizí (2026-12-04)
+## Rozhodl Code (úklid pravidel, 2026-12-09)
 
-- Pokyn uživatele: „musí se udělat nějaký systém, který to bude dělat průběžně“ – revize 2026-12-02 a osm
-  opravných kol trvaly tři dny na nejdražším modelu. Opravná kola končí kolem 9.
-- **Před sloučením balíku** (u drobnosti jen nad ~100 řádků kódu) spustí session pomocníka `kontrola-rozdilu`
-  (Agent, model Sonnet, effort medium) s výchozím commitem balíku. Kontrolní seznam: `docs/kontrola-kroku.md`.
-- Chyby z kontroly opraví hned (nejdřív test); rizika a drobnosti zapíše do `docs/fronta-nalezu.md` (oblasti aplikace, 3D, rozhraní a testů do `fronta-nalezu-2.md`).
-  Nález, který se může opakovat, dostane hlídač (test nebo pravidlo ESLint), ne jen opravu.
-- **Fronta nálezů:** session si na začátku přečte otevřené nálezy své oblasti a malé vezme s sebou; hotový
-  nález smaže z fronty, commit „fronta NN-N“. Do zadání session to koordinátor připomene jednou větou.
-- **Pravidelná kontrola** jednou za zhruba 10 kroků nebo před novou etapou (oddíl v `docs/kontrola-kroku.md`).
-- **Chybovost modelů:** session na konci balíku (drobnost jen při chybě) přidá řádek s dobou balíku do `docs/modely-chybovost.md`; koordinátor podle
-  ní doporučuje model a effort dalšího kroku (nižší model, dokud nedělá zbytečné chyby).
-- Kontrola kroku stojí pár minut a zlomek tokenů celé session; nespouští se opakovaně v jednom kroku.
-
-## Vývojová fáze: bez kompatibility se staršími projekty (2026-12-09)
-
-- Pokyn uživatele: „celý projekt je ve fázi programování a určitě nepotřebuji hlídat kompatibilitu se starými
-  projekty … až začnu dělat v programu nějakou seriózní práci, tak to nahlásím.“
-- Do té doby: změna formátu projektu, stylů nebo šablon **bez migrace** (jen zvýšit `SCHEMA_VERSION`, aby se
-  starší soubor neotevřel potichu špatně), bez nových vzorů `persistence/vzory`. Starší migrace a vzory, které
-  překážejí, se smějí smazat nebo přegenerovat. Uložené projekty a šablony uživatele se smějí rozbít.
-- Platí, dokud uživatel neohlásí ostrou práci; pak se migrace vrací (základ 9) a koordinátor to připomene.
-
-## Sessions se nesmí rušit, žádná nesystémová práce (2026-12-09)
-
-- Pokyn uživatele: když se něco kříží nebo by jedna session přerušila práci jiné, **napsat mu to dřív**, ať se
-  to navzájem neruší; „nenech projekt sklouznout opět do nějaké nesystémové práce, vždy mě upozorni a najdeme
-  řešení“.
-- Kříží se: stejné soubory, `SCHEMA_VERSION`, push do `main`, který zruší rozběhnutou CI jiné session
-  (`cancel-in-progress`), porty mostu, zlaté snímky. Od R1 (2026-12-09) se běhy na `main` neruší (každý má
-  vlastní skupinu) a `main` s `nahled` se neruší navzájem; rušit se smí jen dva pushe do `nahled` – na CI
-  jiné větve se proto nečeká.
-- Nesystémová práce = opakované čekání, rušené CI, kroky bez jasného konce, oprava oprav, rostoucí režie.
-  Koordinátor ji hlásí uživateli s návrhem řešení (`docs/navrh-rychlejsi-prace.md`), nečeká, až si toho všimne sám.
-
-## Připomínky přeskáčně, fronta (2026-11-29)
-
-- Uživatel při testování píše připomínky jednu přes druhou z různých částí programu. Koordinátor je sám
-  seřadí a předá session, která má kontext. Když by připomínka kolidovala s právě běžící prací (stejné
-  soubory nebo jinak), jen se zapíše do plánu `docs/fronta-pripominek.md` a udělá se později.
+1. Výchozí model a effort pracovní session: Opus 5.5 medium (zpráva 4.1); `kontrola-rozdilu` zůstává Sonnet medium.
+2. Nálezy dál do `docs/fronta-nalezu*.md`, ne do GitHub issues (zpráva 4.7): `gh` není na počítači nainstalované.
+   Přejde se, až bude `gh` přihlášené.
+3. Ukázková scéna a nápověda patří k funkci ve stejné změně; u drobnosti jen když mění ovládání.
+4. Soubor nad 250 řádků: jen varování (`check:size`), dělí se samostatným commitem při dalším doteku; tvrdý
+   limit 400 v CI.
+5. `docs/STAV.md` zkrácen; dosavadní obsah beze změny v `docs/archiv/STAV-do-2026-12-09.md`.
+6. Sekce „Etapa 0 – mimo rozsah“ a popis struktury složek z `CLAUDE.md` vypuštěny (zastaralé / agent je vyčte
+   z repa); pravidla jádra a webu jsou v `.claude/rules/`.
+7. Opravené rozpory (zpráva 3 a 4.10): WIP 1 × „mezitím další balík“; jedna větev `nahled` × souběh; bod 15
+   kontrolního seznamu a základ 9 (migrace) × vývojová fáze; recenzent „po každém kroku“ × „jednou před
+   sloučením“; model „silnější v pochybnosti“ × „nejlevnější u drobnosti“; effort high × medium; průzkum
+   praxe před každou funkcí × „málo otázek“; screenshot Arditu u každé funkce × „neptej se po kouskách“;
+   STAV po každém kroku × souběžné sessions; plné testy místně × „celé jen CI“; povinné čtení 3 dokumentů ×
+   krátký kontext; doba CI 2–3 / 20 min × změřených ~5 min.
