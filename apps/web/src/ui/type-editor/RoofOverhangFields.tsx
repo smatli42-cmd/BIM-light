@@ -1,7 +1,8 @@
 // Editor typů › Střechy – přesah jen z části skladby (pokyn uživatele 2026-12-01, návrh P1 + P2): u vrstvy
 // „V přesahu“ (auto / pokračuje / jen krokve / končí u stěny, P4 2026-12-09: materiál krokví v přesahu) a u typu
-// hranice přesahu, šířka krajní krokve a podbití okapu a štítu. Model
-// mění jen příkazy roofType.setLayerOverhang / roofType.setOverhang (stejně jako AI).
+// hranice přesahu, šířka krajní krokve a podbití okapu a štítu. Sekce je hned pod skladbou (fronta PR1209-3:
+// uživatel podbití a krokve v přesahu pod vrstvami nenašel) a má i volbu krokví v přesahu u nosné vrstvy.
+// Model mění jen příkazy roofType.setLayerOverhang / roofType.setOverhang (stejně jako AI).
 import { layerOverhang, rafterMaterial, type RoofType, type Soffit, type WallLayer } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
@@ -122,15 +123,58 @@ function SoffitFields(p: { s: Session; type: RoofType; which: 'eave' | 'gable'; 
   );
 }
 
+/** Krokve v přesahu = volba „V přesahu“ nosné vrstvy (krokve s TI), aby šla najít bez listování vrstvami. */
+function CoreOverhang({ s, type }: { s: Session; type: RoofType }) {
+  const layers = s.model.compositions[type.compositionId]?.layers ?? [];
+  const i = layers.map((l) => l.function).lastIndexOf('core');
+  if (i < 0 || i === layers.length - 1) return null;
+  return (
+    <label>
+      Krokve v přesahu (nosná vrstva)
+      <select
+        data-testid="overhang-core"
+        value={layers[i]?.overhang ?? 'auto'}
+        onChange={(e) =>
+          s.run('roofType.setLayerOverhang', {
+            typeId: type.id,
+            layerIndex: i,
+            overhang: e.currentTarget.value,
+          })
+        }
+      >
+        <option value="auto">
+          auto (
+          {
+            LABEL[
+              layerOverhang(
+                layers.map(({ overhang: _o, ...l }) => l),
+                i,
+                s.model.materials,
+              )
+            ]
+          }
+          )
+        </option>
+        <option value="rafters">jen krokve – okap pás dřeva, štít krajní krokev</option>
+        <option value="stop">končí u stěny – přesahují jen horní vrstvy</option>
+        <option value="continue">pokračuje celá vrstva</option>
+      </select>
+    </label>
+  );
+}
+
 /** Přesah a podbití typu střechy. */
 export function RoofOverhangSection({ s, type }: { s: Session; type: RoofType }) {
   return (
     <div class="te-composition" data-testid="roof-overhang">
+      <strong>Přesah a podbití</strong>
       <p class="muted">
-        Přesah: vrstvy „končí u stěny“ se zastaví na hranici přesahu (líc zdi = referenční čára), ostatní jdou
-        až k čelu okapu a štítu. Vrstva „jen krokve“ (výchozí nosná) pokračuje na okapu pásem dřeva, u štítu
-        jen krajní krokví.
+        Vrstvy „končí u stěny“ (SDK, parozábrana) končí na vnitřním líci připojené stěny, ostatní jdou až k
+        čelu okapu a štítu. Pod nimi je jen to, co tu zapneš: krokve v přesahu a podbití okapu / štítu.
       </p>
+      <CoreOverhang s={s} type={type} />
+      <SoffitFields s={s} type={type} which="eave" label="Podbití okapu" />
+      <SoffitFields s={s} type={type} which="gable" label="Podbití štítu" />
       <label>
         Hranice přesahu od líce zdi (mm, + ven)
         <NumberInput
@@ -147,8 +191,6 @@ export function RoofOverhangSection({ s, type }: { s: Session; type: RoofType })
           onSet={(rafterWidth) => s.run('roofType.setOverhang', { typeId: type.id, rafterWidth })}
         />
       </label>
-      <SoffitFields s={s} type={type} which="eave" label="Podbití okapu" />
-      <SoffitFields s={s} type={type} which="gable" label="Podbití štítu" />
     </div>
   );
 }

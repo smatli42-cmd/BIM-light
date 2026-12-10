@@ -101,6 +101,7 @@ export function RoofTypeEditor(props: {
         <span data-testid="type-total">{roofTypeThickness(s.model, type.id)} mm</span>
       </label>
       <Composition s={s} type={type} />
+      <RoofOverhangSection s={s} type={type} />
       <LayerHead />
       {order.map(({ l, i }) => (
         <LayerRow
@@ -119,7 +120,6 @@ export function RoofTypeEditor(props: {
       <button data-testid="layer-add" onClick={add}>
         + vrstva navrch
       </button>
-      <RoofOverhangSection s={s} type={type} />
       <RoofTypeActions s={s} type={type} />
     </div>
   );

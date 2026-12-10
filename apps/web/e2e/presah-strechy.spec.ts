@@ -67,3 +67,25 @@ test('navrh-presah-krokve 6 / presah-strechy: řez okapem bez krovu – v přesa
   });
   await expect.poll(count).toBe(before);
 });
+
+test('fronta-pripominek PR1209-3 / presah-strechy: přesah a podbití hned pod skladbou, krokve v přesahu jdou vypnout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto('./?ukazka=presah-strechy');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('tab-types').click();
+  await page.getByTestId('type-kind-roofs').click();
+  await page.getByTestId('type-search').fill('pálená');
+  await page.getByTestId('type-row').first().click();
+  // Bez posouvání: sekce je nad vrstvami skladby, ne až pod sedmi vrstvami.
+  await expect(page.getByTestId('soffit-eave-on')).toBeInViewport();
+  await expect(page.getByTestId('overhang-core')).toBeInViewport();
+  // Přesahují jen horní vrstvy: krokve končí u stěny, podbití vypnuté.
+  await page.getByTestId('overhang-core').selectOption('stop');
+  await expect.poll(async () => (await roofType(page)).layers[2]).toBe('stop');
+  await page.getByTestId('soffit-eave-on').uncheck();
+  await page.getByTestId('soffit-gable-on').uncheck();
+  await expect.poll(async () => (await roofType(page)).overhang?.eave ?? null).toBeNull();
+  await expect.poll(async () => (await roofType(page)).overhang?.gable ?? null).toBeNull();
+});
