@@ -6,11 +6,12 @@ import type { Model } from '../model/types.ts';
 import { materialHolders } from './holders.ts';
 
 export interface MaterialUsage {
-  /** Počet prvků (stěn, desek, střech, trámů, schodišť, zábradlí), jejichž typ materiál používá. */
+  /** Počet prvků (stěn, desek, střech, trámů, schodišť, zábradlí, skříní), které materiál používají. */
   readonly elements: number;
   /**
    * Počet skladeb a typů, které materiál drží (skladby, typy stěn, trámů, povrchů, schodišť, zábradlí,
-   * podbití přesahu u typu střechy – revize 13-1). Nad nulou jde materiál smazat jen s náhradou.
+   * podbití přesahu u typu střechy – revize 13-1). Nad nulou jde materiál smazat jen s náhradou. Skříň nemá
+   * typ a drží materiál sama (role, dílce – nábytek N1), proto se počítá v obou číslech.
    */
   readonly types: number;
 }
