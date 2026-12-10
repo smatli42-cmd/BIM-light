@@ -23,15 +23,15 @@ const region = (typeId: string, u0: Obj, u1: Obj, v0: number, v1: number | null)
 /** Plochy verze 79 podle ukázky: líc → seznam ploch (typ mozaiky si test najde v modelu). */
 const OLD: Record<string, (m: Model) => Record<string, Obj[]>> = {
   dum: () => ({
-    '0000000000000000000012:ref': [
+    '0000000000000000000013:ref': [
       region('cov-tiling-300x600', edge('start', 0), edge('start', 900), 0, null),
     ],
   }),
   'deleni-steny': (m) => {
     const mosaic = Object.values(m.coveringTypes).find((t) => t.name.toLowerCase().includes('mozaika'))!.id;
     return {
-      '000000000000000000001D:opp': [region(mosaic, edge('end', 900), edge('end', 0), 0, null)],
-      '0000000000000000000013:ref': [region(mosaic, edge('start', 869), edge('end', 868.5), 900, 1500)],
+      '000000000000000000001E:opp': [region(mosaic, edge('end', 900), edge('end', 0), 0, null)],
+      '0000000000000000000014:ref': [region(mosaic, edge('start', 869), edge('end', 868.5), 900, 1500)],
     };
   },
 };

@@ -322,6 +322,10 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 40. Značky otevírání v pohledu zevnitř i zvenku drobně čárkovaně (připomínka uživatele 2026-12-10; ČSN
     01 3420 kreslí k pozorovateli plně – uživatel chce jednotně). Položka `window.viewOpening` má teď
     vlastní čáru, `window.viewOpeningBack` zůstává zvlášť; obě výchozí drobně čárkované.
+41. Hladina „Okna a dveře“ rozdělena na „Okna“ (okna a prázdné otvory – nika jako v Archicadu u oken) a
+    „Dveře“ (připomínka uživatele 2026-12-10). Mění se jen výchozí vrstvy nových projektů, formát dat ne
+    (bez `SCHEMA_VERSION`); dřívější projekty mají společnou vrstvu dál. Skupina „Okna a dveře“
+    v Nastavení zobrazení a záložka editoru typů zůstávají.
 
 ## Další krok (čeká na uživatele)
 

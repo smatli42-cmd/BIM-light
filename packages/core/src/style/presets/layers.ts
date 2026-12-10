@@ -19,7 +19,9 @@ const ann = (key: string, name: string): LayerPreset => ({ key, name, kind: 'ann
 
 export const LAYER_PRESETS: readonly LayerPreset[] = [
   cat('walls', 'Stěny a sloupy', ['wall', 'column', 'curtain-wall']),
-  cat('openings', 'Okna a dveře', ['window', 'door', 'opening']),
+  // Okna a dveře zvlášť (připomínka uživatele 2026-12-10); prázdný otvor (nika) patří k oknům.
+  cat('windows', 'Okna', ['window', 'opening']),
+  cat('doors', 'Dveře', ['door']),
   cat('slabs', 'Desky', ['slab', 'covering']),
   cat('roofs', 'Střechy', ['roof']),
   cat('stairs', 'Schodiště a zábradlí', ['stair', 'railing']),
