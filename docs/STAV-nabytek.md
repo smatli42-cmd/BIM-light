@@ -64,3 +64,9 @@ Akceptační list:
 12. Tloušťka a výška dílce se úchopy nemění (jen pole v info boxu) – v půdorysu nejsou vidět.
 13. Kóty dílců ve skříni (řetěz po dílcích) až výkres skříně N2; při výběru jen odstupy skříně od stěn.
 14. Vybraný dílec je stav rozhraní (neukládá se, není v Zpět), platí pro jedinou vybranou skříň.
+
+## Známá omezení (kontrola rozdílu N1b, k týdenní kontrole)
+
+- Dočasné kóty vybrané skříně se počítají při každém vykreslení (jako u stěn); při mnoha skříních hlídat výkon.
+- Dílec, kterého se rovina střechy dotkne jen hranou, nedostane víko řezu (těleso je stejně celé pod střechou).
+- `cabinet.setRole` s tloušťkou nemění polohy sousedních dílců (zámek a napojení dílců až N3).
