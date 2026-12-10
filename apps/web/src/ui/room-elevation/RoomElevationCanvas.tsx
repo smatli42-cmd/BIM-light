@@ -49,6 +49,7 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: Elev
     drawZoneOverlay(ctx, v, s, model, id, input.zones);
     drawRegionOverlay(ctx, v, s, model, id, input.regions);
     drawOriginOverlay(ctx, v, s.model, id, input.origins);
+    input.viewports.draw(ctx, mouse);
   };
 }
 

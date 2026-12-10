@@ -58,6 +58,21 @@ function NarrowToggle(p: { on: boolean; suffix: string; onSet: (v: boolean) => v
   );
 }
 
+/** Návrat výřezů na automatické rozmístění (fronta PR1210-2); bez ručních posunů nedostupné. */
+function ResetLayout(p: { s: Session; e: RoomElevation; suffix: string }) {
+  return (
+    <button
+      type="button"
+      data-testid={`elevation-reset-layout${p.suffix}`}
+      disabled={!p.e.offsets}
+      title="Vrátí pohledy, legendu a orientační půdorys na automatické rozmístění (výřezy jdou táhnout myší)"
+      onClick={() => p.s.run('roomElevation.resetLayout', { roomElevationId: p.e.id })}
+    >
+      Rozmístit znovu automaticky
+    </button>
+  );
+}
+
 /** Výběr stylu zobrazení výkresu. */
 function StyleSelect(p: { s: Session; value: string; suffix: string; onPick: (id: string) => void }) {
   return (
@@ -116,6 +131,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
         <StyleSelect s={s} value={e.styleId} suffix={suffix} onPick={(styleId) => upd({ styleId })} />
         <DetailSelect value={detail} suffix={suffix} onPick={(d) => upd({ detail: d })} />
         <NarrowToggle on={e.narrowCuts === true} suffix={suffix} onSet={(v) => upd({ narrowCuts: v })} />
+        <ResetLayout s={s} e={e} suffix={suffix} />
         <span class="spacer" />
         <ScaleSelect value={e.scale} onPick={(scale) => upd({ scale })} testid={`elevation-scale${suffix}`} />
       </div>
