@@ -9,7 +9,7 @@ import { hasSash } from '../panel-grid/types.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
 import { frameInner, frameOuter, openingShape, sashInner, shapedGrid, viewedType } from './outline.ts';
 import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
-import { sillOutlines } from './sill.ts';
+import { sillOutlines, sillRing } from './sill.ts';
 import type { Detail } from '../style/types.ts';
 import { viewMarks, type ViewMark } from './view-marks.ts';
 
@@ -55,7 +55,7 @@ function sillRings(p: FillPlace, f: SectionFrame, outside: boolean): Vec2[][] {
   return sillOutlines(p)
     .filter((s) => (s.side === 'outer') === outside)
     .map((s) => {
-      const us = [...s.back, ...s.front].map((q) => toFrame(f, q).u);
+      const us = sillRing(s).map((q) => toFrame(f, q).u);
       const [u0, u1] = [Math.min(...us), Math.max(...us)];
       const [z0, z1] = [p.bottom + s.z0, p.bottom + s.z1];
       return [

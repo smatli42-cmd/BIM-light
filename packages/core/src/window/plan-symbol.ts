@@ -187,7 +187,7 @@ function sills(c: Ctx): Primitive[] {
     const arc = c.p.wall.path.kind === 'arc' && Math.abs(c.p.wall.path.bulge) > 1e-9;
     const face = s.side === 'inner' ? c.p.thickness : 0;
     const ext = sillSideOf(c.p.type, s.side);
-    const atFace = [bodyPoint(c.p, -ext, face), bodyPoint(c.p, c.p.width + ext, face)];
+    const atFace = s.atFace ?? [bodyPoint(c.p, -ext, face), bodyPoint(c.p, c.p.width + ext, face)];
     return {
       kind: 'line' as const,
       points: arc ? sillRing(s) : [...atFace, ...[...s.front].reverse()],

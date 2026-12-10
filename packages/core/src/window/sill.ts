@@ -2,11 +2,12 @@
 // na spodním ostění (z od 0), zapuštěné do ostění. V obloukové stěně volba tvaru každého zvlášť:
 // „rovný“ (přímý na tětivě, přesah od líce v nejvzdálenějším bodě – nikde nezajede do stěny) nebo „podle
 // stěny“ (přední i zadní hrana soustředné s obloukem, stejný přesah po celé délce, boky radiálně).
-// Jeden obrys v půdorysu pro půdorys, 3D, pohled i IFC. Počítá se z modelu, nic se neukládá.
+// Jeden obrys v půdorysu pro půdorys, 3D, pohled i IFC. Ve stěně kopíruje ostění své strany (Rozhodl Code 38):
+// šikmé = lichoběžník, zalomené = vede do ozubu; přesah do stran se přičte k ostění. Počítá se z modelu.
 import { add, arcData, dot, len, mul, norm, sub, type Path, type Vec2 } from '../geometry/index.ts';
 import { pointAtStation } from '../opening/along.ts';
 import { arcStep } from '../opening/jamb-map.ts';
-import { profileOf } from './cut.ts';
+import { profileOf, type Profile } from './cut.ts';
 import { bodyPoint, sOfX, type FillPlace } from './place.ts';
 import type { OpeningFill, WindowType } from './types.ts';
 
@@ -31,6 +32,13 @@ export interface SillOutline {
   /** Zadní hrana (u rámu) a přední hrana – stejný počet bodů, zleva doprava v pohledu okna. */
   readonly back: readonly Vec2[];
   readonly front: readonly Vec2[];
+  /**
+   * Boky od rámu k přední hraně (stejný počet bodů), když parapet kopíruje šikmé / zalomené ostění v přímé
+   * stěně; chybí = obdélník / oblouk mezi `back` a `front`.
+   */
+  readonly sides?: { readonly left: readonly Vec2[]; readonly right: readonly Vec2[] };
+  /** Hrana na líci stěny (dva body) v přímé stěně – odtud kreslí značka parapet před stěnou. */
+  readonly atFace?: readonly Vec2[];
   /** Výška spodku a vršku nad spodkem otvoru (mm). */
   readonly z0: number;
   readonly z1: number;
@@ -103,25 +111,70 @@ export function sillOutlines(p: FillPlace): SillOutline[] {
     ]);
   if (t.sills.outer.on)
     sides.push(['outer', { vb: d0, face: 0, front: -t.sills.outer.overhang, dir: -1 }, OUTER_SILL]);
-  // Zalomené ostění až k rámu rozšíří otvor i u parapetu: přesah do stran se měří od ozubu (Rozhodl Code 37).
   const pr = profileOf(p);
   return sides.map(([side, d, z1]) => {
-    const r = pr.delta(d.vb + 0.01 * d.dir);
-    const [x0, x1] = [
-      -sillSideOf(t, side) - Math.max(0, r.left),
-      p.width + sillSideOf(t, side) + Math.max(0, r.right),
-    ];
-    const [back, front] = !isArc(p)
-      ? [
-          [bodyPoint(p, x0, d.vb), bodyPoint(p, x1, d.vb)],
-          [bodyPoint(p, x0, d.front), bodyPoint(p, x1, d.front)],
-        ]
-      : sillShapeOf(p.fill, side) === 'straight'
-        ? straight(p, d, x0, x1)
-        : curved(p, d, x0, x1);
-    return { side, back, front, z0: 0, z1 };
+    const ext = sillSideOf(t, side);
+    const at = (v: number) => {
+      const r = pr.delta(v);
+      return [-ext - Math.max(0, r.left), p.width + ext + Math.max(0, r.right)] as const;
+    };
+    const [x0, x1] = at(d.vb + 0.01 * d.dir);
+    if (isArc(p)) {
+      const [back, front] =
+        sillShapeOf(p.fill, side) === 'straight' ? straight(p, d, x0, x1) : curved(p, d, x0, x1);
+      return { side, back, front, z0: 0, z1 };
+    }
+    const edges = revealEdges(pr, d, at);
+    const face = at(d.face - 0.01 * d.dir);
+    const out: SillOutline = {
+      side,
+      back: [bodyPoint(p, x0, d.vb), bodyPoint(p, x1, d.vb)],
+      front: [bodyPoint(p, face[0], d.front), bodyPoint(p, face[1], d.front)],
+      atFace: [bodyPoint(p, face[0], d.face), bodyPoint(p, face[1], d.face)],
+      z0: 0,
+      z1,
+    };
+    // Rovné ostění (boky všude stejně daleko) = obdélník mezi zadní a přední hranou.
+    if (edges.every(([l, r]) => Math.abs(l - x0) < 1e-6 && Math.abs(r - x1) < 1e-6)) return out;
+    const pts = [...edges, [face[0], face[1], d.front] as const];
+    return {
+      ...out,
+      sides: {
+        left: pts.map(([l, , v]) => bodyPoint(p, l, v)),
+        right: pts.map(([, r, v]) => bodyPoint(p, r, v)),
+      },
+    };
+  });
+}
+
+/**
+ * Boky parapetu ve stěně od rámu k líci [x vlevo, x vpravo, hloubka]: v každém zlomu ostění dvojice bodů
+ * (před / za zlomem), mezi zlomy přímka – šikmé ostění dá lichoběžník, zalomené schod do ozubu.
+ */
+function revealEdges(pr: Profile, d: Depths, at: (v: number) => readonly [number, number]) {
+  const e = 0.01;
+  const [lo, hi] = [Math.min(d.vb, d.face), Math.max(d.vb, d.face)];
+  const inner = pr.samples.filter((v) => v > lo + 2 * e && v < hi - 2 * e);
+  const vs = [d.vb, ...(d.dir > 0 ? inner : [...inner].reverse()), d.face];
+  const out: (readonly [number, number, number])[] = [];
+  vs.forEach((v, i) => {
+    const before = i > 0 ? at(v - e * d.dir) : null;
+    const after = i < vs.length - 1 ? at(v + e * d.dir) : null;
+    for (const x of [before, after]) {
+      const last = out[out.length - 1];
+      if (x && !(last && Math.abs(last[0] - x[0]) < 1e-6 && Math.abs(last[1] - x[1]) < 1e-6 && last[2] === v))
+        out.push([x[0], x[1], v]);
+    }
+  });
+  // Body na přímce mezi sousedy vynechat (šikmé ostění má jen dva).
+  return out.filter((q, i) => {
+    const [a, b] = [out[i - 1], out[i + 1]];
+    if (!a || !b) return true;
+    const col = (k: 0 | 1) => Math.abs((q[k] - a[k]) * (b[2] - a[2]) - (b[k] - a[k]) * (q[2] - a[2])) < 1e-6;
+    return !(col(0) && col(1));
   });
 }
 
 /** Uzavřený obrys parapetu v půdorysu (zadní hrana, pak přední pozpátku). */
-export const sillRing = (s: SillOutline): Vec2[] => [...s.back, ...[...s.front].reverse()];
+export const sillRing = (s: SillOutline): Vec2[] =>
+  s.sides ? [...s.sides.left, ...[...s.sides.right].reverse()] : [...s.back, ...[...s.front].reverse()];

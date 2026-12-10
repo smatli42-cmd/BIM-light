@@ -308,6 +308,12 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     nejužšího místa platí jen pro ně. Ukázka koty-oken předvádí nejužší místo na bezrámovém okně. Ozub
     nahoře zvedne jen horní hranu otvoru (spodek stojí), vně i uvnitř nad nadpražím dva oddělené výřezy;
     parapet sahá do rozšířeného otvoru (přesah do stran od ozubu u rámu).
+38. Parapet má tvar podle ostění (připomínka uživatele 2026-12-10 „parapet musí mít tvar podle ostění“;
+    praxe: parapet se zaměřuje a přiřezává podle ostění, zapouští se do ostění 10–20 mm na stranu). Vnitřní
+    i vnější vždy podle ostění své strany: šikmé = lichoběžník od rámu k líci, zalomené = schod do ozubu,
+    rovné = obdélník; přesah do stran se přičte k ostění, část před lícem má šířku jako u líce. Jedno místo
+    v jádře (`window/sill.ts`) pro půdorys, pohled, řez i 3D. V obloukové stěně zatím jen rozšíření u rámu
+    (tvar rovný / podle stěny jako dřív). Překlad v řezu ozub nahoře respektuje (ořez tělesem stěny).
 
 ## Další krok (čeká na uživatele)
 

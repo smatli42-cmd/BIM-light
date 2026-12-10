@@ -45,7 +45,8 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
   pohled, řez i 3D se překreslí samy. Pro AI `windowType.setSplit` › `sizes: [500, null]`.
 - **Parapety:** vnější i vnitřní mají zvlášť *přesah* přes líc stěny a *přesah do stran* za ostění
   (výchozí 20 mm, 0 = končí v ostění) – v editoru (*Ve stěně*) i v info boxu typu (*Parapet vnější /
-  vnitřní*). Pro AI `windowType.update` › `sills.outer.side` / `sills.inner.side`.
+  vnitřní*). Pro AI `windowType.update` › `sills.outer.side` / `sills.inner.side`. Tvar parapetu kopíruje
+  ostění své strany: u šikmého ostění je lichoběžník, u zalomeného vede do ozubu.
 - **Ostění** vně a uvnitř: *rovné*, *zalomené* (ozub do stěny – otvor je u líce širší, rám dosedá na zbylou
   zeď a křídlo s klikou projde kolem ostění) nebo *šikmé*. *Hloubka ozubu od líce* = jak hluboko od líce
   ozub sahá, 0 = až k rámu. Po přepnutí druhu se doplní ozub 50 mm až k rámu (šikmé 100 mm na stranu). Stěnu

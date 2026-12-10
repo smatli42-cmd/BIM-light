@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { sectionContent } from '../section/content.ts';
+import { wallCut } from '../section/cut.ts';
+import { sectionFrame } from '../section/frame.ts';
 
 function setup(f: Fixture) {
   const wall = f.line({ x: 0, y: 0 }, { x: 6000, y: 0 });
@@ -71,5 +73,33 @@ describe('formulář okna-dveře q.preklad: překlad jako data typu', () => {
     if (!s) throw new Error('řez chybí');
     const row = sectionContent(old, s).cut.find((c) => c.elementId === wall);
     expect(row?.materialIds).not.toContain(rc(f));
+  });
+
+  it('q.preklad + Rozhodl Code 37: zalomené ostění nahoře vyřízne ozub i z překladu (řez), překlad nad ním zůstane', () => {
+    const f = fixture();
+    const { wall, typeId } = setup(f);
+    const frame = sectionFrame({
+      points: [
+        { x: 3000, y: -3000 },
+        { x: 3000, y: 3000 },
+      ],
+      direction: 'left',
+      depth: null,
+    });
+    const a2 = (r: readonly { x: number; y: number }[]) =>
+      Math.abs(
+        r.reduce((acc, q, i) => acc + q.x * r[(i + 1) % r.length]!.y - r[(i + 1) % r.length]!.x * q.y, 0),
+      ) / 2;
+    const area = () =>
+      wallCut(f.model, f.wall(wall), frame, null)
+        .filter((x) => x.materialId === rc(f))
+        .flatMap((x) => x.shapes)
+        .reduce((acc, sh) => acc + a2(sh.outer) - sh.holes.reduce((h, x) => h + a2(x), 0), 0);
+    const a0 = area();
+    f.run('windowType.update', { typeId, reveals: { interior: { kind: 'rebate', width: 50 } } });
+    const a1 = area();
+    expect(a0).toBeGreaterThan(0);
+    expect(a1).toBeGreaterThan(0);
+    expect(a1).toBeLessThan(a0 - 1000);
   });
 });

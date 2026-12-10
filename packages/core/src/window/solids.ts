@@ -54,7 +54,9 @@ export function fillSolidsAt(p: FillPlace): FillPart[] {
     part(
       'sill',
       sl.side === 'inner' ? FILL_COLORS.innerSill : FILL_COLORS.outerSill,
-      band(sl.back, sl.front, p.bottom + sl.z0, p.bottom + sl.z1),
+      sl.sides
+        ? band(sl.sides.left, sl.sides.right, p.bottom + sl.z0, p.bottom + sl.z1)
+        : band(sl.back, sl.front, p.bottom + sl.z0, p.bottom + sl.z1),
     ),
   );
   // Pořadí jako dřív: rám, sloupky, pole, parapety, práh, zábradlí.
