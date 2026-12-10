@@ -11,6 +11,7 @@ import { bodyPoint, fillPlace, planPoint } from './place.ts';
 import { sillOutlines } from './sill.ts';
 import { windowPlanPreview } from './plan-preview.ts';
 import { HANDLE_SIZE } from './plan-symbol.ts';
+import { REVEAL_DEFAULTS } from './reveal.ts';
 import { LINE_TYPE_LIBRARY } from '../line-type/library.ts';
 
 const K = 'akceptační list Značky oken';
@@ -154,6 +155,26 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
     expect(has(outer, planPoint(p, p.width + 60, 0))).toBe(true);
     const ring = sillOutlines(p).find((s) => s.side === 'outer')!;
     expect(near(ring.back[0]!, bodyPoint(p, -60, p.frameDepth))).toBe(true);
+  });
+
+  it(`${K} 9 (připomínka uživatele 2026-12-10): přepnutí ostění na zalomené / šikmé bez rozměrů dá výchozí ozub a změní kresbu`, () => {
+    const { f, typeId } = setup('okno-1k');
+    const all = () => JSON.stringify(drawView(f.model, f.viewId).primitives);
+    const preview = () => JSON.stringify(windowPlanPreview(f.model.windowTypes[typeId]!));
+    const [plan0, prev0] = [all(), preview()];
+    f.run('windowType.update', { typeId, reveals: { exterior: { kind: 'rebate' } } });
+    expect(f.model.windowTypes[typeId]!.reveals.exterior).toMatchObject({
+      kind: 'rebate',
+      width: REVEAL_DEFAULTS.rebate.width,
+      depth: REVEAL_DEFAULTS.rebate.depth,
+    });
+    expect(all()).not.toBe(plan0);
+    expect(preview()).not.toBe(prev0);
+    f.run('windowType.update', { typeId, reveals: { interior: { kind: 'splay' } } });
+    expect(f.model.windowTypes[typeId]!.reveals.interior.width).toBe(REVEAL_DEFAULTS.splay.width);
+    // Zadané rozměry mají přednost a nula zůstane, když ji uživatel zadá výslovně.
+    f.run('windowType.update', { typeId, reveals: { exterior: { kind: 'splay', width: 0 } } });
+    expect(f.model.windowTypes[typeId]!.reveals.exterior.width).toBe(0);
   });
 
   it(`${K} 6: bezrámové okno – stěna vně i uvnitř přesahuje celý rám, zateplení se nepřetahuje`, () => {

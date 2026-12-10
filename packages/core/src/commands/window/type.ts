@@ -12,6 +12,7 @@ import {
   type WindowType,
 } from '../../window/types.ts';
 import { DEFAULT_LINTEL } from '../../window/lintel.ts';
+import { revealPatched } from '../../window/reveal.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { HANDLES, LOCKS, ROSETTES } from '../../window/hardware.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -164,8 +165,8 @@ export function patched(t: WindowType, p: Patch): WindowType {
     frame: { ...t.frame, ...p.frame },
     placement: { ...t.placement, ...p.placement },
     reveals: {
-      exterior: { ...r.exterior, ...p.reveals?.exterior },
-      interior: { ...r.interior, ...p.reveals?.interior },
+      exterior: revealPatched(r.exterior, p.reveals?.exterior),
+      interior: revealPatched(r.interior, p.reveals?.interior),
     },
     sills: { inner: { ...t.sills.inner, ...p.sills?.inner }, outer: { ...t.sills.outer, ...p.sills?.outer } },
     door: { ...t.door, ...p.door },

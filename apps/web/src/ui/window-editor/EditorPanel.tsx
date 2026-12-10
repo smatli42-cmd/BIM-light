@@ -12,6 +12,7 @@ import type { ComponentChildren } from 'preact';
 import type { Session } from '../../session/session.ts';
 import type { WindowEditorState } from '../../session/window-state.ts';
 import { PanelProps } from './PanelProps.tsx';
+import { RevealFields } from './RevealFields.tsx';
 
 function num(
   s: Session,
@@ -136,6 +137,7 @@ function WallSection({ s, t }: { s: Session; t: WindowType }) {
         )}
       <SillFields s={s} t={t} side="outer" check={check} />
       <SillFields s={s} t={t} side="inner" check={check} />
+      {!t.frameless && <RevealFields s={s} t={t} />}
     </>
   );
 }

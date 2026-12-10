@@ -274,6 +274,11 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 32. Přesah parapetu do stran za ostění (připomínka uživatele 2026-12-10): vnější a vnitřní zvlášť
     (`sills.outer.side` / `sills.inner.side`, chybí = 20 mm jako dřív, bez změny `SCHEMA_VERSION`); platí
     v půdorysu, pohledu, řezu i 3D (jeden obrys `sillOutlines`). Hodnota je u typu jako ostatní parametry parapetu.
+33. Ostění (připomínka uživatele 2026-12-10 „nefunguje ostění“): přepnutí druhu s nulovými rozměry dá
+    výchozí ozub (`window/reveal.ts`): zalomené 50 × 65 (šířka rámu × půl cihly), šikmé rozšíření 100 na
+    stranu; dřív se druh uložil s nulami a nic se nezměnilo. Ostění je i v editoru okna (Ve stěně) s náhledem
+    značky; u bezrámového okna se skryje (ostění určuje rám). Pole „šířka“ se v info boxu jmenuje „Ozub /
+    rozšíření na stranu“ (dřív omylem „Šířka otvoru“).
 
 ## Další krok (čeká na uživatele)
 

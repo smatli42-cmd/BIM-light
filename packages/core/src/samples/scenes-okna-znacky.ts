@@ -10,7 +10,8 @@ export const WINDOW_SYMBOLS_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-10',
   description:
-    'Zateplený dům 12 × 7 m (zdivo 300 + EPS 150), styl Projekt. Dole zleva: okno pevné (jen rám a sklo), ' +
+    'Zateplený dům 12 × 7 m (zdivo 300 + EPS 150), styl Projekt. Dole zleva: okno pevné (jen rám a sklo, ' +
+    'zalomené ostění vně), ' +
     'jednokřídlé (křídlo posunuté dovnitř, klička, otevírání drobně čárkovaně s obloučkem), dvoukřídlé se štulpem (bez ' +
     'sloupku, klička jen na aktivním křídle) a se sloupkem (vnější parapet přesahuje do stran 80 mm, vnitřní ' +
     'končí v ostění). Nahoře jednokřídlé zrcadlené a bezrámové okno ' +
@@ -34,7 +35,9 @@ export const WINDOW_SYMBOLS_SCENE: Sample = {
     };
     const put = (p: { template?: string; typeId?: string; mirror?: boolean }, x: number, y: number) =>
       c.run('window.place', { wallId: near(x, y), ...p, center: vec(x, y) });
-    put({ template: 'okno-pevne' }, 1800, 0);
+    const [, fixedId] = put({ template: 'okno-pevne' }, 1800, 0);
+    // Zalomené ostění vně (polodrážka, výchozí ozub 50 × 65 doplní jádro).
+    if (fixedId) c.run('windowType.update', { typeId: fixedId, reveals: { exterior: { kind: 'rebate' } } });
     const [, oneId] = put({ template: 'okno-1k' }, 4300, 0);
     put({ template: 'okno-stulp' }, 6900, 0);
     const [, twoId] = put({ template: 'okno-2k' }, 9900, 0);

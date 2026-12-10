@@ -149,5 +149,9 @@ describe('AI scénář: okna a dveře', () => {
     expect(sills().outer.side).toBe(20);
     c.ai.call('windowType.update', { typeId, sills: { outer: { side: 80 }, inner: { side: 0 } } });
     expect(sills()).toMatchObject({ outer: { side: 80 }, inner: { side: 0 } });
+    // Ostění: přepnutí na zalomené bez rozměrů dá výchozí ozub 50 × 65 (připomínka uživatele 2026-12-10).
+    c.ai.call('windowType.update', { typeId, frameless: false, reveals: { exterior: { kind: 'rebate' } } });
+    type R = { reveals: { exterior: { kind: string; width: number; depth: number } } };
+    expect((type() as unknown as R).reveals.exterior).toMatchObject({ kind: 'rebate', width: 50, depth: 65 });
   });
 });

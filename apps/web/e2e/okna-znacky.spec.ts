@@ -75,3 +75,22 @@ test('značky oken 8 (pokyn uživatele 2026-12-10): editor – náhled půdorysn
   await expect.poll(async () => (await model(page)).windowTypes[typeId]!.sills.outer.side).toBe(80);
   await expect.poll(() => preview.innerHTML()).not.toBe(svg2);
 });
+
+test('značky oken 9 (připomínka uživatele 2026-12-10): ostění v editoru okna – výchozí ozub a náhled značky', async ({
+  page,
+}) => {
+  await openAt(page, 4300, 0);
+  await clickAt(page, 4300, 0);
+  const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
+  await page.getByTestId('window-tab-type').click();
+  await page.getByTestId('window-edit').click();
+  const preview = page.getByTestId('window-plan-preview');
+  await expect(preview.locator('svg')).toBeVisible();
+  const svg0 = await preview.innerHTML();
+  await page.getByTestId('we-reveal-exterior').selectOption('rebate');
+  await expect
+    .poll(async () => (await model(page)).windowTypes[typeId]!.reveals.exterior)
+    .toMatchObject({ kind: 'rebate', width: 50, depth: 65 });
+  await expect.poll(() => preview.innerHTML()).not.toBe(svg0);
+  await expect(page.getByTestId('we-reveal-exterior-depth')).toHaveValue('65');
+});

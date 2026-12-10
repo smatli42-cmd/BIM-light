@@ -1,0 +1,24 @@
+// Ostění typu okna při úpravě (připomínka uživatele 2026-12-10): po přepnutí druhu s nulovými rozměry
+// výchozí ozub, ať je změna vidět v půdorysu, 3D i náhledu značky.
+import type { Reveal } from './types.ts';
+
+/**
+ * Výchozí rozměry po přepnutí druhu ostění, když jsou nulové (připomínka uživatele 2026-12-10, Rozhodl Code
+ * 33): polodrážka = ozub o šířce rámu 50 do hloubky půl cihly 65, šikmé = rozšíření 100 na stranu.
+ */
+export const REVEAL_DEFAULTS = {
+  rebate: { width: 50, depth: 65 },
+  splay: { width: 100, depth: 0 },
+} as const;
+
+/** Ostění po úpravě: nový druh s nulovými (nezadanými) rozměry dostane výchozí ozub (REVEAL_DEFAULTS). */
+export function revealPatched(old: Reveal, p: Partial<Reveal> | undefined): Reveal {
+  const r = { ...old, ...p };
+  if (!p?.kind || p.kind === old.kind || r.kind === 'straight') return r;
+  const d = REVEAL_DEFAULTS[r.kind];
+  return {
+    ...r,
+    width: p.width ?? (r.width || d.width),
+    depth: p.depth ?? (r.depth || d.depth),
+  };
+}

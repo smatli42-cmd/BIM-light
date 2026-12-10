@@ -19,6 +19,7 @@ import {
   OPTIONS,
   PROP_LABELS,
   REVEAL_KINDS,
+  REVEAL_LABELS,
   SHAPE_KINDS,
   WINDOW_LABELS,
 } from './window-type-labels.ts';
@@ -76,7 +77,11 @@ function Group({
       <summary>{title}</summary>
       <SchemaForm
         fields={part(s, path, keys)}
-        labels={lintel ? { ...WINDOW_LABELS, ...LINTEL_LABELS } : WINDOW_LABELS}
+        labels={{
+          ...WINDOW_LABELS,
+          ...(lintel ? LINTEL_LABELS : {}),
+          ...(path[0] === 'reveals' ? REVEAL_LABELS : {}),
+        }}
         options={{
           ...OPTIONS,
           kind: path[0] === 'shape' ? SHAPE_KINDS : REVEAL_KINDS,

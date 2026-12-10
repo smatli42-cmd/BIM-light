@@ -40,6 +40,13 @@ export const WINDOW_LABELS: Record<string, string> = {
   product: 'Výrobek kování',
 };
 
+/** Popisky skupin Ostění (šířka a hloubka ozubu, ne otvoru – připomínka uživatele 2026-12-10). */
+export const REVEAL_LABELS: Record<string, string> = {
+  kind: 'Druh',
+  width: 'Ozub / rozšíření na stranu',
+  depth: 'Hloubka ozubu od líce',
+};
+
 /** Popisky skupiny Překlad (stejná jména polí jako jinde v typu, jiný význam). */
 export const LINTEL_LABELS: Record<string, string> = {
   on: 'Překlad nad otvorem',
