@@ -126,6 +126,31 @@
 .we-elevation .we-panel.selected {
   fill: color-mix(in srgb, var(--accent) 25%, transparent);
 }
+/* Hranice dílů (sloupek, štulp, příčka) jde táhnout – nesymetrické okno (připomínka 2026-12-10). */
+.we-elevation .we-divider {
+  stroke: transparent;
+  stroke-width: 70;
+}
+.we-elevation .we-divider.cols {
+  cursor: ew-resize;
+}
+.we-elevation .we-divider.rows {
+  cursor: ns-resize;
+}
+.we-elevation .we-divider:hover,
+.we-elevation .we-divider-ghost {
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.we-elevation .we-divider-ghost {
+  stroke-width: 12;
+  pointer-events: none;
+}
+.we-elevation .we-divider-size {
+  fill: var(--accent);
+  font-size: 110px;
+  text-anchor: middle;
+  pointer-events: none;
+}
 .we-elevation .we-dim line {
   stroke: var(--muted);
   stroke-width: 5;

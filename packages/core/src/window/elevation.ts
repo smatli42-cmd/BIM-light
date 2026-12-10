@@ -4,6 +4,7 @@
 // je zrcadlený a značky čárkovaně (otvírání dovnitř) – to udělá volající podle `outside`.
 import type { Vec2 } from '../geometry/index.ts';
 import { hasSash, slides, type GridPanel, type GridPath, type GridRect } from '../panel-grid/types.ts';
+import type { GridLayout } from '../panel-grid/layout.ts';
 import { frameInner, frameOuter, openingShape, sashInner, shapedGrid, viewedType } from './outline.ts';
 import type { WindowType } from './types.ts';
 
@@ -30,6 +31,8 @@ export interface Elevation {
   readonly panels: readonly ElevationPanel[];
   /** Sloupky a příčky (výběr). */
   readonly bars: readonly { readonly path: GridPath; readonly index: number; readonly rect: GridRect }[];
+  /** Dělení s hranicemi dílů (tažení sloupku / štulpu / příčky, i bez sloupku). */
+  readonly splits: GridLayout['splits'];
 }
 
 const bounds = (pts: readonly Vec2[]) => ({
@@ -110,5 +113,6 @@ export function windowElevation(type: WindowType, mirror = false): Elevation {
     lines,
     panels: grid.panels.map((p) => ({ path: p.path, rect: p.rect, polygon: p.polygon, panel: p.panel })),
     bars: grid.layout.bars.map((b) => ({ path: b.path, index: b.index, rect: b.rect })),
+    splits: grid.layout.splits,
   };
 }

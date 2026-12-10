@@ -4,6 +4,7 @@
 import { windowElevation, type GridPath, type GridRect, type Vec2, type WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { WindowEditorState } from '../../session/window-state.ts';
+import { Dividers } from './Dividers.tsx';
 
 const PAD = 520;
 const same = (a: GridPath | null, b: GridPath) =>
@@ -75,9 +76,10 @@ export function ElevationView({ s, t, st }: { s: Session; t: WindowType; st: Win
   const fx = (x: number) => (outside ? W - x : x);
   const click = (e: MouseEvent, path: GridPath, rect: GridRect) =>
     onPanelClick(s, t, st, { e, path, rect, fx });
-  const cols = el.bars
-    .filter((b) => b.rect.x1 - b.rect.x0 < b.rect.z1 - b.rect.z0)
-    .map((b) => (b.rect.x0 + b.rect.x1) / 2);
+  // Kóty dílů: osy sloupků i štulpů (hranice sloupcových dělení).
+  const cols = el.splits
+    .filter((sp) => sp.dir === 'cols')
+    .flatMap((sp) => sp.bounds.slice(1, -1).map((b) => sp.rect.x0 + b));
   const xs = [0, ...cols.map(fx), W].sort((a, b) => a - b);
   return (
     <svg
@@ -103,6 +105,7 @@ export function ElevationView({ s, t, st }: { s: Session; t: WindowType; st: Win
           <polyline key={i} class={cls} points={pts(l.points, fx)} />
         );
       })}
+      <Dividers s={s} t={t} splits={el.splits} fx={fx} />
       <Dim a={0} b={W} off={180} />
       {xs.length > 2 && xs.slice(1).map((x, i) => <Dim key={i} a={xs[i] as number} b={x} off={360} />)}
       <Dim a={0} b={H} off={-200} vertical />

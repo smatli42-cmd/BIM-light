@@ -26,6 +26,7 @@ import {
   WINDOW_LABELS,
 } from './window-type-labels.ts';
 import { MaterialPicker } from '../materials/MaterialPicker.tsx';
+import { Sizes } from '../window-editor/PanelProps.tsx';
 
 export { WINDOW_LABELS } from './window-type-labels.ts';
 
@@ -186,6 +187,7 @@ export function WindowTypeFields({ s, t }: { s: Session; t: WindowType }) {
       <details open>
         <summary>Členění a otevírání</summary>
         <p data-testid="window-grid-text">{describeGrid(t.grid)}</p>
+        {t.grid.kind === 'split' && <Sizes s={s} t={t} path={[]} split={t.grid} />}
         {/* V editoru typů se Hotovo grafického editoru vrátí zpět do něj. */}
         <button data-testid="window-edit" onClick={() => openWindowEditor(s, t.id, s.typeEditor !== null)}>
           Upravit graficky…

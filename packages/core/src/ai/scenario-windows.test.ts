@@ -153,5 +153,10 @@ describe('AI scénář: okna a dveře', () => {
     c.ai.call('windowType.update', { typeId, frameless: false, reveals: { exterior: { kind: 'rebate' } } });
     type R = { reveals: { exterior: { kind: string; width: number; depth: number } } };
     expect((type() as unknown as R).reveals.exterior).toMatchObject({ kind: 'rebate', width: 50, depth: 0 });
+    // Nesymetrické dvoukřídlé okno (připomínka uživatele 2026-12-10): šířka levého křídla 500, pravé zbytek.
+    c.ai.call('windowType.setSplit', { typeId, path: [], sizes: [500, null] });
+    type P = { panels: { path: number[]; width: number }[] };
+    const widths = () => (type() as unknown as P).panels.map((p) => p.width);
+    expect(widths()).toEqual([500, 1500 - 2 * 50 - 500]);
   });
 });

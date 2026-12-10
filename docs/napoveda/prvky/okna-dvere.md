@@ -38,6 +38,11 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 - **Grafický editor** (dvojklik na okno): pod pohledem je **náhled půdorysné značky**, mění se s nastavením.
   Dvoukřídlé okno bez sloupku: nástroj *Štulp* nebo *Rozdělit štulpem*, u rozděleného pole *Spoj křídel*
   (se sloupkem / bez sloupku). Sekce *Ve stěně*: bezrámové okno, zateplení přes rám, parapety.
+- **Nesymetrické okno:** šířky křídel dvoukřídlého okna (se sloupkem i se štulpem) nastavíš tažením
+  sloupku / štulpu myší v pohledu grafického editoru (ukazuje šířku dílu), nebo číslem v editoru typů
+  (*Členění a otevírání* › *Šířky křídel / sloupců*): zadáš šířku jednoho křídla od rámu k ose sloupku,
+  prázdné pole = zbytek, druhé křídlo se dopočte. Půdorysná značka (oblouček a čárky každého křídla),
+  pohled, řez i 3D se překreslí samy. Pro AI `windowType.setSplit` › `sizes: [500, null]`.
 - **Parapety:** vnější i vnitřní mají zvlášť *přesah* přes líc stěny a *přesah do stran* za ostění
   (výchozí 20 mm, 0 = končí v ostění) – v editoru (*Ve stěně*) i v info boxu typu (*Parapet vnější /
   vnitřní*). Pro AI `windowType.update` › `sills.outer.side` / `sills.inner.side`.

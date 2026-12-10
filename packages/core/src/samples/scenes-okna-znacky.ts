@@ -6,7 +6,7 @@ import { rect } from './scene-helpers.ts';
 
 export const WINDOW_SYMBOLS_SCENE: Sample = {
   key: 'okna-znacky',
-  title: 'Okna – půdorysné značky (pevné, jednokřídlé, štulp, sloupek, bezrámové)',
+  title: 'Okna – půdorysné značky (pevné, jednokřídlé, štulp, sloupek, nesymetrické, bezrámové)',
   kind: 'scena',
   date: '2026-12-10',
   description:
@@ -14,13 +14,14 @@ export const WINDOW_SYMBOLS_SCENE: Sample = {
     'zalomené ostění vně), ' +
     'jednokřídlé (křídlo posunuté dovnitř, klička, otevírání drobně čárkovaně s obloučkem), dvoukřídlé se štulpem (bez ' +
     'sloupku, klička jen na aktivním křídle) a se sloupkem (vnější parapet přesahuje do stran 80 mm, vnitřní ' +
-    'končí v ostění). Nahoře jednokřídlé zrcadlené a bezrámové okno ' +
+    'končí v ostění). Nahoře jednokřídlé zrcadlené, nesymetrické dvoukřídlé se štulpem (levé křídlo 400 mm, ' +
+    'pravé zbytek – oblouček podle šířky křídla) a bezrámové okno ' +
     '(stěna přes celý rám, zateplení se nepřetahuje). U všech parapety od líce a zateplení přes rám. Zkus: ' +
     'vyber okno – šipka před vnějším lícem přehodí otevírání dovnitř / ven, šipka za vnitřním lícem levé / ' +
     'pravé. Dvojklik na okno otevře editor typu s náhledem značky; v náhledu přepni Spoj křídel (sloupek / ' +
     'štulp), Ve stěně → Bezrámové, parapety a ostění. Upravit typ v editoru… ve vlastnostech otevře editor typů ' +
     '(také s náhledem značky), tlačítko Editor typů… v grafickém editoru vede zpět. Podrobnost hrubá kreslí jen ' +
-    'rám a sklo.',
+    'rám a sklo. V editoru okna jde sloupek / štulp táhnout myší, v editoru typů zadat šířky křídel.',
   build(c) {
     const ids = rect(c, 'Obvodová zateplená 465', 12000, 7000);
     // Stěna, na jejíž ose bod leží (vzdálenost k úsečce, ne ke středu – rohová okna by padla vedle).
@@ -41,12 +42,20 @@ export const WINDOW_SYMBOLS_SCENE: Sample = {
     // Zalomené ostění vně (polodrážka, výchozí ozub 50 od líce až k rámu doplní jádro).
     if (fixedId) c.run('windowType.update', { typeId: fixedId, reveals: { exterior: { kind: 'rebate' } } });
     const [, oneId] = put({ template: 'okno-1k' }, 4300, 0);
-    put({ template: 'okno-stulp' }, 6900, 0);
+    const [, stulpId] = put({ template: 'okno-stulp' }, 6900, 0);
     const [, twoId] = put({ template: 'okno-2k' }, 9900, 0);
     // Přesah parapetu do stran zvlášť: vnější plech 80 mm za ostění, vnitřní deska jen v ostění.
     if (twoId)
       c.run('windowType.update', { typeId: twoId, sills: { outer: { side: 80 }, inner: { side: 0 } } });
     put({ template: 'okno-1k', mirror: true }, 3000, 7000);
+    // Nesymetrické dvoukřídlé okno se štulpem (vlastní typ): levé křídlo 400 mm, pravé dopočte zbytek.
+    const [asymId] = stulpId
+      ? c.run('windowType.duplicate', { typeId: stulpId, name: 'Okno dvoukřídlé nesymetrické' })
+      : [];
+    if (asymId) {
+      c.run('windowType.setSplit', { typeId: asymId, path: [], sizes: [400, null] });
+      put({ typeId: asymId }, 5500, 7000);
+    }
     if (!oneId) return;
     const [frameless] = c.run('windowType.duplicate', { typeId: oneId, name: 'Okno jednokřídlé bezrámové' });
     if (frameless) {

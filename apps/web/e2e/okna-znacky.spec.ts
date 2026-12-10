@@ -128,3 +128,39 @@ test('značky oken 10 (připomínka uživatele 2026-12-10): vlastnosti okna → 
   await page.getByTestId('window-editor-done').click();
   await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
 });
+
+test('značky oken 11 (připomínka uživatele 2026-12-10): nesymetrické dvoukřídlé okno – tažení štulpu a šířky křídel', async ({
+  page,
+}) => {
+  await openAt(page, 6900, 0);
+  await clickAt(page, 6900, 0);
+  const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
+  const sizes = async () => {
+    const g = (await model(page)).windowTypes[typeId]!.grid;
+    return g.kind === 'split' ? g.sizes : null;
+  };
+  expect(await sizes()).toEqual([null, null]);
+  // Grafický editor: štulp (bez sloupku) jde chytit a táhnout doleva; levé křídlo se zúží, pravé dopočte zbytek.
+  await page.getByTestId('window-tab-type').click();
+  await page.getByTestId('window-edit').click();
+  const preview = page.getByTestId('window-plan-preview');
+  const svg0 = await preview.innerHTML();
+  const handle = page.getByTestId('window-divider-root-0');
+  const box = (await handle.boundingBox())!;
+  const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx - 60, cy, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await sizes())?.[1]).toBeNull();
+  const left = (await sizes())![0] as number;
+  expect(left).toBeGreaterThan(150);
+  expect(left).toBeLessThan(700);
+  await expect.poll(() => preview.innerHTML()).not.toBe(svg0);
+  // Základní editor: šířka levého křídla číslem, pravé zbytek.
+  await page.getByTestId('window-editor-types').click();
+  const types = page.getByTestId('type-editor-dialog');
+  await types.getByTestId('split-size-0').fill('400');
+  await types.getByTestId('split-size-0').press('Enter');
+  await expect.poll(sizes).toEqual([400, null]);
+});

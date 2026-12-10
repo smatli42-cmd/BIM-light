@@ -8,6 +8,7 @@ import {
   type GridSplit,
   type SplitDir,
 } from './types.ts';
+import { cellBounds } from './layout.ts';
 
 export class GridPathError extends Error {}
 
@@ -109,4 +110,24 @@ export function describeGrid(n: GridNode): string {
   const same = ops.every((o) => o === ops[0]);
   const word = ps.length === 1 ? 'pole' : ps.length < 5 ? 'pole' : 'polí';
   return `${ps.length} ${word}: ${same ? ops[0] : ops.join(', ')}`;
+}
+
+/**
+ * Velikosti dílů dělení po posunu hranice `index` (mezi dílem index a index + 1) na `at` mm od začátku
+ * dělení – tažení sloupku / štulpu v grafickém editoru (nesymetrické okno, připomínka uživatele 2026-12-10).
+ * Díly drží nejméně `min` mm; poslední díl zůstane „zbytek“, ostatní dostanou pevné velikosti.
+ */
+export function dividerSizes(
+  sizes: readonly (number | null)[],
+  len: number,
+  index: number,
+  at: number,
+  min: number,
+): (number | null)[] {
+  const b = cellBounds(sizes, len);
+  const lo = (b[index] ?? 0) + min;
+  const hi = (b[index + 2] ?? len) - min;
+  const x = Math.round(Math.max(lo, Math.min(hi, at)));
+  const nb = b.map((v, i) => (i === index + 1 ? x : v));
+  return sizes.map((_, i) => (i === sizes.length - 1 ? null : Math.round((nb[i + 1] ?? 0) - (nb[i] ?? 0))));
 }

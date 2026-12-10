@@ -89,8 +89,11 @@ export function PanelProps({ s, t, path }: { s: Session; t: WindowType; path: Gr
   );
 }
 
-/** Velikosti dílů dělení (prázdné = zbytek rovným dílem) a šířka sloupku / příčky. */
-function Sizes({
+/**
+ * Velikosti dílů dělení (prázdné = zbytek rovným dílem) a šířka sloupku / příčky – v grafickém editoru
+ * u vybraného pole, v základním editoru pro hlavní dělení (nesymetrické okno, připomínka 2026-12-10).
+ */
+export function Sizes({
   s,
   t,
   path,
@@ -110,7 +113,11 @@ function Sizes({
   const setBar = (bar: number | null) => s.run('windowType.setSplit', { typeId: t.id, path, bar });
   return (
     <fieldset>
-      <legend>{split.dir === 'cols' ? 'Šířky sloupců' : 'Výšky řad (shora)'}</legend>
+      <legend title="mm od rámu k ose sloupku / štulpu; prázdné = zbytek, druhý díl se dopočte">
+        {split.dir === 'cols'
+          ? 'Šířky křídel / sloupců (prázdné = zbytek)'
+          : 'Výšky řad shora (prázdné = zbytek)'}
+      </legend>
       {split.sizes.map((v, i) => (
         <input
           key={i}

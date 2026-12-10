@@ -291,6 +291,13 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     0 = od líce až k rámu. Dřív se hloubka měřila od líce, takže u zateplené stěny s rámem ve zdivu ležel
     ozub 65 mm jen v izolaci daleko před rámem a polodrážka nebyla vidět. Kóta nejužšího místa platí pro
     každou hloubku ozubu.
+36. Nesymetrické dvoukřídlé okno (připomínka uživatele 2026-12-10): žádný nový údaj – šířky křídel jsou
+    velikosti dílů mřížky polí (základ 18, `sizes`, mm od rámu k ose sloupku / štulpu, `null` = zbytek),
+    příkaz `windowType.setSplit`. Grafický editor: sloupek i štulp jde táhnout myší (`window-editor/Dividers.tsx`,
+    jádro `dividerSizes`: poslední díl zůstane zbytek, díl nejméně 150 mm), kóty dílů počítají i štulp.
+    Editor typů: pole šířek dílů hlavního dělení. Dotaz `windowType.list` vrací šířky polí ve světlosti
+    rámu (dřív z celé šířky okna). Šikmé ostění v jednovrstvé stěně: obrys kousků stěny se čistí od
+    mikrohran (dřív stěna z půdorysu zmizela).
 
 ## Další krok (čeká na uživatele)
 
@@ -305,7 +312,7 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
   zatím na obou křídlech.
 - IFC: IfcOpeningElement u okna s tvarem (oblouk, kruh) je dál kvádr; tvar má jen tělo okna.
 - Kóta otvoru k ose okna (Revit) jako volba.
-- Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), tažení sloupku myší, výběr sloupku a více polí
+- Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), výběr sloupku a více polí
   Shiftem; přepínač Instance / Typ v editoru typů. Dočasné kóty při vkládání jen v trackeru (ne ve výkresu).
 - Okno nad rovinou řezu kreslit i s rámem čárkovaně. Přetažení zateplení u oken s tvarem / ostěním
   (3D a řez) a pás izolace v ostění v řezu. Tažení popisky okna nemá e2e test (jen příkaz a jádro).

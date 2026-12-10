@@ -17,9 +17,18 @@ export interface LaidBar {
   readonly rect: GridRect;
 }
 
+/** Dělení v obdélníku `rect`: hranice dílů po délce od začátku (sloupce zleva, řady shora), i u štulpu. */
+export interface LaidSplit {
+  readonly path: GridPath;
+  readonly dir: SplitDir;
+  readonly rect: GridRect;
+  readonly bounds: readonly number[];
+}
+
 export interface GridLayout {
   readonly panels: readonly LaidPanel[];
   readonly bars: readonly LaidBar[];
+  readonly splits: readonly LaidSplit[];
 }
 
 /** Hranice dílů po délce `len` (od 0): n + 1 čísel. */
@@ -38,7 +47,7 @@ function walk(
   rect: GridRect,
   path: GridPath,
   defaultBar: number,
-  out: { panels: LaidPanel[]; bars: LaidBar[] },
+  out: { panels: LaidPanel[]; bars: LaidBar[]; splits: LaidSplit[] },
 ): void {
   if (node.kind === 'panel') {
     out.panels.push({ path, rect, panel: node });
@@ -48,6 +57,7 @@ function walk(
   const cols = node.dir === 'cols';
   const len = cols ? rect.x1 - rect.x0 : rect.z1 - rect.z0;
   const b = cellBounds(node.sizes, len);
+  out.splits.push({ path, dir: node.dir, rect, bounds: b });
   // Sloupce zleva, řady shora: souřadnice dílu i.
   const at = (i: number): [number, number] =>
     cols
@@ -79,7 +89,7 @@ function walk(
 
 /** Pole a sloupky / příčky mřížky v obdélníku `rect` (světlost rámu). */
 export function layoutGrid(root: GridNode, rect: GridRect, defaultBar: number): GridLayout {
-  const out = { panels: [] as LaidPanel[], bars: [] as LaidBar[] };
+  const out = { panels: [] as LaidPanel[], bars: [] as LaidBar[], splits: [] as LaidSplit[] };
   walk(root, rect, [], defaultBar, out);
   return out;
 }

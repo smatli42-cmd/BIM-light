@@ -40,9 +40,10 @@ export const windowTemplateList = defineQuery<Record<string, never>, unknown>({
     })),
 });
 
-/** Pole typu s cestami (pro windowType.setPanel / splitPanel). */
+/** Pole typu s cestami (pro windowType.setPanel / splitPanel); šířky ve světlosti rámu jako v kresbě. */
 function panelsOfType(t: WindowType) {
-  const l = layoutGrid(t.grid, { x0: 0, z0: 0, x1: t.width, z1: t.height }, t.frame.width);
+  const fw = t.frame.width;
+  const l = layoutGrid(t.grid, { x0: fw, z0: fw, x1: t.width - fw, z1: t.height - fw }, fw);
   return l.panels.map((p) => ({
     path: p.path,
     op: p.panel.op,
