@@ -19,11 +19,17 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
   podbití přiléhá ke spodku krokví. Ověřit i štít a vikýř.
 - Souvisí: `docs/navrh-presah-strechy.md`, `docs/STAV-strechy.md` (P1 + P2), `roof-overhang/`.
 
-## PR1209-2 – P4 krokve v přesahu: střecha je pořád špatně (2026-12-09)
+## PR1209-2 – Střecha: vrstva dřeva navíc, která ve skladbě není (2026-12-09, doplněno 2026-12-10) – P4 v náhledu
 
-- Uživatel po vyzkoušení P4 v náhledu doslova: „střecha je pořád špatně, ale teď to nebudeme řešit“.
-- P4 **nezapracován**; kód je ve větvi `p4-krokve-presah` (commit `f8171702`, návrh `docs/navrh-presah-krokve.md`).
-  Před pokračováním si od uživatele vyžádat, co přesně je špatně (snímek řezu), a porovnat s praxí.
+- Uživatel 2026-12-09 po P4: „střecha je pořád špatně“. 2026-12-10 upřesnil (snímek řezu a 3D): „střecha
+  z jedné vrstvy, ale je tam jedna vrstva navíc, nějaké dřevo; je tam vždy a ve skladbě není“.
+- Příčina v `main`: výchozí **podbití** přesahu 20 mm (P2, Rozhodl Code) – typ z knihovny ho dostal a kopie
+  typu ho zdědila. Opraveno drobností `auto/strecha-bez-podbiti` (nový typ bez podbití, zapíná se u typu).
+  Projekt, který podbití už má, si ho nechá: Editor typů › Střechy › typ › Podbití okapu / štítu vypnout.
+- P4 (`f8171702`) přidával pás dřeva i u nosné vrstvy z jiného materiálu a u jednovrstvé skladby. Přeneseno nad
+  `main` a opraveno: pás jen z nosné vrstvy krokví (dřevo / krokve s izolací) s další vrstvou nad ní,
+  jednovrstvá střecha jde do přesahu celá. Náhled `nahledy/p4-krokve` (…/BIM-light/nahled/p4-krokve/
+  ?ukazka=presah-strechy) – čeká na schválení.
 
 ## PR1210-1 – Výkres obkladu: orientační půdorys se značkami stěn (2026-12-10) – funkce, čeká na volné místo ke schválení
 

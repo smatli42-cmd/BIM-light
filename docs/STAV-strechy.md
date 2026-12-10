@@ -257,6 +257,9 @@ Krov (S4) je v `docs/STAV-krov.md`.
   6. Střecha napojená na jinou střechu (vikýř) zatím přesah po zónách nemá (souběh se session vikýř).
   7. Úžlabí (vnitřní roh obrysu) se jako hranice přesahu nebere; v konvexních rozích valby hranici dělají
      obě sousední zdi.
+- **Krokve v přesahu P4 (2026-12-10, fronta PR1209-2):** auto „jen krokve“ má jen nosná vrstva kategorie
+  Dřevo nebo Izolace (krokve s TI), nad kterou je další vrstva; jinak nosná končí jako dřív a jednovrstvá
+  skladba se neořezává. Materiál pásu = materiál vrstvy, Dřevo projektu jen u vrstvy kategorie Izolace.
 
 - **Strop podkroví a napojení na střechu (2026-12-01) – potvrzeno uživatelem 2026-12-01** („napojení stropu
   na střechu funguje, jak má“):
