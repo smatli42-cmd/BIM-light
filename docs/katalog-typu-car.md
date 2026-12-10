@@ -61,7 +61,7 @@ fórum Graphisoft „Line type scales“.
 | solid | plná | 01 | – | obrysy, viditelné hrany, kóty |
 | dashed | čárkovaná | 02 | 6 / 1,5 | skryté hrany pod rovinou řezu, bourání |
 | dashed-short | čárkovaná krátká | z 02 | 3 / 1,5 | drobné skryté hrany, otevírání |
-| dashed-fine | čárkovaná drobná | z 02 | 1 / 0,5 | otevírání okna v půdorysu (vzor uživatele 2026-12-10) |
+| dashed-fine | čárkovaná drobná | z 02 | 0,6 / 0,3 | otevírání okna v půdorysu (vzor uživatele 2026-12-10) |
 | dashed-long | čárkovaná dlouhá | z 02 | 12 / 3 | dlouhé skryté hrany ve velkém měřítku |
 | dashed-spaced | čárkovaná řídká | 03 | 6 / 9 | orientační hranice |
 | dash-dot | čerchovaná | 04 | 12 / 1,5 / 0,5 / 1,5 | osy, stopa roviny řezu |

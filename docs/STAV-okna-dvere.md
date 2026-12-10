@@ -268,8 +268,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     jen u jednoho vybraného okna nebo dveří na podlaží pohledu.
 31. Otevírání okna v půdorysu (připomínka uživatele 2026-12-10): čára od závěsu k otevřenému rohu a zpět
     obloučkem se středem v závěsu (ne úsečkou, podle vzoru). Výchozí typ čáry nový `dashed-fine` „čárkovaná
-    drobná“ 1 / 0,5 mm na papíře (krátká čárka a mezera ISO 6d / 3d pro tenkou čáru d ≈ 0,18; i krátká
-    čárkovaná 3 / 1,5 byla na vzor dlouhá); typ čáry jde v nastavení zobrazení dál změnit (význam čáry
+    drobná“ 0,6 / 0,3 mm na papíře (pětina krátké čárkované; v 1 : 50 ~24 čárek přes okno 1,2 m jako vzor,
+    i krátká čárkovaná 3 / 1,5 byla na vzor dlouhá); typ čáry jde v nastavení zobrazení dál změnit (význam čáry
     „Zakrytá hrana“ už typ otevírání nemění, položka má vlastní).
 32. Přesah parapetu do stran za ostění (připomínka uživatele 2026-12-10): vnější a vnitřní zvlášť
     (`sills.outer.side` / `sills.inner.side`, chybí = 20 mm jako dřív, bez změny `SCHEMA_VERSION`); platí
