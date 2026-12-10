@@ -1,4 +1,5 @@
 // Seznam migrací projektu (vyčleněno z project-file.ts kvůli velikosti, základ 33). Nová migrace = řádek zde.
+import { withCabinets } from '../cabinet/project.ts';
 import { projectV24toV25 } from '../style/migrate-v8.ts';
 import { projectV15toV16 } from '../composition/migrate-v15.ts';
 import { projectV1toV2 } from '../hatch/migrate-v1.ts';
@@ -212,6 +213,8 @@ const STEPS: Migrations = {
   86: (data) => data,
   // 87 → 88: projekt má volitelné `info` (informace o projektu, výkresy V1) – nic se nepřevádí.
   87: (data) => data,
+  // 88 → 89 (vývojová fáze): skříně (nábytek N1) – bez převodu dat, jen prázdný seznam skříní.
+  88: (p) => withCabinets(p),
 };
 
 /**

@@ -29,6 +29,7 @@ const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, strin
   Krov: { plan: 'krov-pudorys', section: 'krov-rez' },
   Místnosti: { plan: 'mistnosti' },
   'Řezy a pohledy': { plan: 'rez-okno-dvere', section: 'rez-okno-dvere' },
+  Nábytek: { plan: 'nabytek' },
 };
 
 /** Zobrazení, ve kterých má skupina náhled (půdorys první). */

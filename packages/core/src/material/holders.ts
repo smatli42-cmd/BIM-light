@@ -29,7 +29,8 @@ type Part =
   | 'coveringTypes'
   | 'stairTypes'
   | 'railingTypes'
-  | 'windowTypes';
+  | 'windowTypes'
+  | 'cabinets';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
 
@@ -59,6 +60,15 @@ const HOLDERS: Holders = {
     keep(t, { topRail: one(t.topRail, f), posts: one(t.posts, f), infill: one(t.infill, f) }),
   // Překlad okna / dveří (window/lintel.ts).
   windowTypes: (t, f) => (t.lintel ? keep(t, { lintel: one(t.lintel, f) }) : t),
+  // Skříň drží materiál sama (role a dílce, nábytek N1) – nemá typ.
+  cabinets: (c, f) => {
+    const entries = Object.entries(c.roles).map(([k, r]) => [k, one(r, f)] as const);
+    const roles = entries.some(([k, r]) => r !== c.roles[k as keyof typeof c.roles])
+      ? (Object.fromEntries(entries) as typeof c.roles)
+      : c.roles;
+    const boards = c.boards.map((b) => one(b, f));
+    return keep(c, { roles, boards: boards.some((b, i) => b !== c.boards[i]) ? boards : c.boards });
+  },
 };
 
 const PARTS = Object.keys(HOLDERS) as Part[];

@@ -1,0 +1,76 @@
+// Testovací scéna nábytku na míru N1 (docs/navrh-nabytek-na-miru.md): podkrovní pokoj se sedlovou střechou.
+// U štítové zdi skříň A14 podle vzoru výkresu uživatele (820 × 1500 × 280, sokl 80, dvoukřídlá dvířka), pod
+// šikminou u okapové zdi šatní skříň A12 (výška 2200 – nad šikminu, ořez rovinou střechy přijde s N1b).
+// Jen příkazy z registru, data vymyšlená.
+import { vec, type Vec2 } from '../geometry/index.ts';
+import { wallNear } from '../cabinet/place.ts';
+import type { Sample, SampleContext } from './types.ts';
+
+const KNEE = 1200;
+const OUTLINE: Vec2[] = [vec(0, 0), vec(6000, 0), vec(6000, 5000), vec(0, 5000)];
+
+/** Podkrovní místnost: obvodové zdi s nadezdívkou a sedlová střecha (štíty vlevo a vpravo). */
+function attic(c: SampleContext) {
+  const typeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
+  const wallIds = c.run('wall.chain', {
+    storeyId: c.storeyId,
+    typeId: c.type('Obvodová zateplená 465'),
+    points: OUTLINE,
+    closed: true,
+    height: { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: KNEE } },
+  });
+  const [roofId] = c.run('roof.create', {
+    storeyId: c.storeyId,
+    typeId,
+    outline: OUTLINE,
+    shape: 'gable',
+    slope: 40,
+    overhang: 500,
+    refOffset: KNEE,
+  });
+  if (roofId) c.run('wall.attachRoof', { wallIds, roofId });
+}
+
+/** Skříň zády ke stěně nejbližší bodu (natočení podle stěny). */
+function cabinetAt(c: SampleContext, p: Vec2, params: Record<string, unknown>) {
+  const wall = wallNear(c.model, c.storeyId, p, 2000);
+  if (!wall) throw new Error('Scéna nábytku: chybí stěna u skříně');
+  return c.run('cabinet.create', { wallId: wall.id, point: p, ...params });
+}
+
+export const CABINET_SCENE: Sample = {
+  key: 'nabytek',
+  title: 'Nábytek na míru N1 – skříň z dílců, značka otevírání jako u oken, skříň pod šikminou',
+  kind: 'scena',
+  date: '2026-12-10',
+  description:
+    'Podkrovní pokoj se sedlovou střechou. U levé štítové zdi skříň A14 podle vzoru výkresu (820 × 1500 × 280, ' +
+    'sokl 80, dvě police, dvoukřídlá dvířka otevíraná od krajů ke středu); pod šikminou u dolní zdi šatní ' +
+    'skříň A12 (1600 × 2200 × 600, čtyři police). Zkus: Zobrazení › podrobnost hrubá / střední / jemná ' +
+    '(obrys → korpus a dvířka se značkou otevírání → všechny dílce, zakryté čárkovaně); klikni na skříň – ' +
+    'info box ukáže rozměry, role a dílce (klik na dílec ho vybere); změň počet dvířek nebo polic; &3d ' +
+    'ukáže dílce. Nástroj Skříň (?flags=nabytek): klik k zdi postaví skříň zády ke stěně.',
+  build(c) {
+    attic(c);
+    cabinetAt(c, vec(600, 2500), {
+      width: 820,
+      height: 1500,
+      depth: 280,
+      plinth: 80,
+      shelves: 2,
+      doors: 2,
+      mark: 'A14',
+      name: 'Úložná skříň',
+    });
+    cabinetAt(c, vec(3000, 700), {
+      width: 1600,
+      height: 2200,
+      depth: 600,
+      plinth: 80,
+      shelves: 4,
+      doors: 2,
+      mark: 'A12',
+      name: 'Šatní skříň pod šikminou',
+    });
+  },
+};

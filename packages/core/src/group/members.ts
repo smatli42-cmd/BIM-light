@@ -15,6 +15,7 @@ export const MEMBER_KINDS: readonly MemberKind[] = [
   'roof',
   'beam',
   'stair',
+  'cabinet',
   'opening',
   'slabOpening',
   'room',

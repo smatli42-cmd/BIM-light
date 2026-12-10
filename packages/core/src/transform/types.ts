@@ -20,6 +20,7 @@ export const SELECTION_KEYS = [
   'beamIds',
   'stairIds',
   'railingIds',
+  'cabinetIds',
   'slabOpeningIds',
   'roomIds',
   'electroIds',

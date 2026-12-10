@@ -1,0 +1,103 @@
+// Skříň na míru (docs/navrh-nabytek-na-miru.md, etapa N1): sestava dílců v lokální soustavě skříně. Dílec =
+// obdélníková deska s rolí (korpus, záda, dvířka…), tloušťkou, polohou a natočením. Pomůcka „korpus“ dílce
+// vygeneruje, pak se volně upravují. IFC: IfcFurniture (dílce později IfcSystemFurnitureElement, N4).
+// Lokální soustava (Rozhodl Code 1): počátek = levý přední dolní roh při pohledu zepředu, x doprava po čele,
+// y dozadu (hloubka, ke stěně), z nahoru od spodku skříně. Vše v mm, čistá JSON data.
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Status, VariantRef } from '../model/types.ts';
+import type { GraphicEffect } from '../style/types.ts';
+
+/** Role dílce: podle ní materiál, dekor a hrana (legenda výkresu po skupinách, návrh kap. 3a). */
+export type BoardRole = 'carcass' | 'back' | 'door' | 'plinth' | 'filler' | 'shelfFixed' | 'shelfAdjustable';
+export const BOARD_ROLES: readonly BoardRole[] = [
+  'carcass',
+  'back',
+  'door',
+  'plinth',
+  'filler',
+  'shelfFixed',
+  'shelfAdjustable',
+];
+
+/**
+ * Natočení dílce: `front` = svislý podélný (rovnoběžně s čelem: záda, dvířka, sokl; délka po x, šířka po z,
+ * tloušťka po y), `side` = svislý příčný (bok, příčka; délka po y, šířka po z, tloušťka po x),
+ * `flat` = vodorovný (dno, strop, police; délka po x, šířka po y, tloušťka po z).
+ */
+export type BoardOrientation = 'front' | 'side' | 'flat';
+export const BOARD_ORIENTATIONS: readonly BoardOrientation[] = ['front', 'side', 'flat'];
+
+/** Otevírání dvířek: závěs vlevo / vpravo při pohledu zepředu. */
+export type DoorHinge = 'left' | 'right';
+export const DOOR_HINGES: readonly DoorHinge[] = ['left', 'right'];
+
+/** Dílec: deska v lokální soustavě skříně; (x, y, z) = roh s nejmenšími souřadnicemi. */
+export interface Board {
+  /** Id dílce v rámci skříně (d1, d2…). */
+  readonly id: string;
+  readonly role: BoardRole;
+  /** Název dílce („bok levý“, „police 2“). */
+  readonly name: string;
+  readonly orientation: BoardOrientation;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  /** První rozměr v rovině desky (viz BoardOrientation). */
+  readonly length: number;
+  /** Druhý rozměr v rovině desky. */
+  readonly width: number;
+  readonly thickness: number;
+  /** Jiný materiál než materiál role; chybí = podle role. */
+  readonly materialId?: Id | null;
+  /** Dvířka: strana závěsu (značka otevírání). */
+  readonly hinge?: DoorHinge;
+}
+
+/** Nastavení role ve skříni: materiál, dekor, hrana a výchozí tloušťka (legenda výkresu). */
+export interface RoleSpec {
+  readonly materialId: Id | null;
+  readonly thickness: number;
+  /** Barva nebo dekor („bílá“, „dub“). */
+  readonly decor: string;
+  /** Hrana („ABS 2 mm bílá“). */
+  readonly edge: string;
+}
+
+/** Parametry pomůcky „korpus“ (poslední použité; podle nich se korpus přegeneruje). */
+export interface CorpusParams {
+  readonly width: number;
+  readonly height: number;
+  /** Celková hloubka včetně dvířek. */
+  readonly depth: number;
+  /** Výška soklu; 0 = bez soklu. */
+  readonly plinth: number;
+  readonly shelves: number;
+  /** Počet dvířek: 0, 1 nebo 2 (dvoukřídlá od krajů ke středu). */
+  readonly doors: 0 | 1 | 2;
+  /** Jednokřídlá dvířka: strana závěsu. */
+  readonly hinge?: DoorHinge;
+}
+
+export interface Cabinet {
+  readonly id: Id;
+  readonly ifcClass: 'IfcFurniture';
+  readonly category: 'furniture';
+  readonly discipline: string;
+  readonly status: Status;
+  readonly variant: VariantRef;
+  readonly storeyId: Id;
+  /** Počátek lokální soustavy v půdorysu (levý přední dolní roh). */
+  readonly position: Vec2;
+  /** Natočení osy x (šířky) od osy x projektu, ve stupních proti směru hodin. */
+  readonly angle: number;
+  /** Spodek skříně nad podlahou podlaží (mm). */
+  readonly elevation: number;
+  /** Označení atypu (A12). */
+  readonly mark: string;
+  readonly name: string;
+  readonly roles: Readonly<Record<BoardRole, RoleSpec>>;
+  readonly boards: readonly Board[];
+  readonly corpus?: CorpusParams;
+  readonly graphicOverride?: GraphicEffect;
+}

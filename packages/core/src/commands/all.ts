@@ -2,6 +2,7 @@
 import { dimensionCreate } from './dimension/create.ts';
 import { STAIR_COMMANDS } from './stair/all.ts';
 import { RAILING_COMMANDS } from './railing/all.ts';
+import { CABINET_COMMANDS } from './cabinet/all.ts';
 import { VIEW_COMMANDS } from './view/all.ts';
 import {
   dimensionDelete,
@@ -144,6 +145,7 @@ export const CORE_COMMANDS = [
   ...ROOF_FRAME_COMMANDS,
   ...STAIR_COMMANDS,
   ...RAILING_COMMANDS,
+  ...CABINET_COMMANDS,
   ...GROUP_COMMANDS,
   ...ROOM_COMMANDS,
   ...COVERING_COMMANDS,

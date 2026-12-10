@@ -1,6 +1,7 @@
 // Dotaz pro AI (základ 11, plán stěn Z6): výsledná grafika prvku v pohledu a „proč“ – které patro
 // a které pravidlo rozhodlo o každé vlastnosti. Stejná data ukazuje panel stěny. Zná všechny druhy z registru
 // (revize 41-2): fakta pro funkci grafiky dodává každý druh do tabulky `FACTS`.
+import { cabinetFacts } from '../cabinet/draw-view.ts';
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { draftFacts } from '../drafting/draw.ts';
@@ -38,6 +39,7 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
   beam: elementFacts,
   stair: stairFacts,
   railing: railingFacts,
+  cabinet: (_m, c) => cabinetFacts(c),
   roofFrame: null,
   dormer: null,
   opening: (_m, o) => openingFacts(o),

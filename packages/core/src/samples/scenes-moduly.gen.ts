@@ -25,6 +25,7 @@ export * as scenes_krov from './scenes-krov.ts';
 export * as scenes_materialy from './scenes-materialy.ts';
 export * as scenes_mistnost_odkaz from './scenes-mistnost-odkaz.ts';
 export * as scenes_mistnosti from './scenes-mistnosti.ts';
+export * as scenes_nabytek from './scenes-nabytek.ts';
 export * as scenes_napojeni from './scenes-napojeni.ts';
 export * as scenes_nastaveni_kot from './scenes-nastaveni-kot.ts';
 export * as scenes_nastaveni_zobrazeni from './scenes-nastaveni-zobrazeni.ts';

@@ -1,4 +1,5 @@
 // „Použití“ materiálu se počítá z modelu, neukládá se (katalog šraf a materiálů).
+import { cabinetMaterialIds } from '../cabinet/materials.ts';
 import type { Id } from '../ids/index.ts';
 import { elementLayers } from '../model/layers.ts';
 import type { Model } from '../model/types.ts';
@@ -27,6 +28,7 @@ export function materialUsage(model: Model, materialId: Id): MaterialUsage {
   const elements =
     Object.values(model.elements).filter((e) => has(elementLayers(model, e)) || held.has(e.typeId)).length +
     Object.values(model.stairs).filter((s) => held.has(s.typeId)).length +
-    Object.values(model.railings).filter((r) => held.has(r.typeId)).length;
+    Object.values(model.railings).filter((r) => held.has(r.typeId)).length +
+    Object.values(model.cabinets ?? {}).filter((c) => cabinetMaterialIds(c).includes(materialId)).length;
   return { elements, types: holders.length - new Set(twice).size };
 }

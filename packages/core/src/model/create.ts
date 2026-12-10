@@ -1,5 +1,6 @@
 // Nový prázdný projekt: budova, podlaží 1.NP, knihovní materiály, výchozí typy stěn,
 // nastavení zobrazení (Studie, Projekt) s kopiemi použitých šraf a pohled. Ukázková data jsou vymyšlená.
+import { withCabinets } from '../cabinet/project.ts';
 import { defaultRoomCategories } from '../room/category.ts';
 import { coveringLibraryFor } from '../covering/library.ts';
 import { newView3d } from '../view-3d/types.ts';
@@ -67,6 +68,7 @@ type BaseModel = Omit<
   | 'railings'
   | 'railingTypes'
   | 'railingRules'
+  | 'cabinets'
   | 'groups'
   | 'groupTypes'
   | 'drafts'
@@ -76,16 +78,18 @@ type BaseModel = Omit<
 
 export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): Model {
   const m = emptyProject(newId, name);
-  const full = withRailings(
-    withStairs(
-      withDormers(
-        withGroups(
-          withRoofFrames(
-            withSteelLibrary(
-              withBeamLibrary(
-                withCeilingType(
-                  // Bez výchozího podbití: kreslí se jen vrstvy skladby (fronta-pripominek PR1209-2).
-                  withRoofLibrary({ ...m, display: withStyleSets(withElectroDisplay(m.display)) }),
+  const full = withCabinets(
+    withRailings(
+      withStairs(
+        withDormers(
+          withGroups(
+            withRoofFrames(
+              withSteelLibrary(
+                withBeamLibrary(
+                  withCeilingType(
+                    // Bez výchozího podbití: kreslí se jen vrstvy skladby (fronta-pripominek PR1209-2).
+                    withRoofLibrary({ ...m, display: withStyleSets(withElectroDisplay(m.display)) }),
+                  ),
                 ),
               ),
             ),
@@ -113,6 +117,7 @@ type CoreProject = Omit<
   | 'railings'
   | 'railingTypes'
   | 'railingRules'
+  | 'cabinets'
 >;
 
 function emptyProject(newId: IdGenerator, name: string): CoreProject {
