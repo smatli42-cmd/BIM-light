@@ -34,10 +34,12 @@ import { CoveringTypesBody } from './CoveringTypes.tsx';
 import { firstOf, KINDS, kindOf, OWN, type Kind, type OwnKind } from './type-kinds.ts';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
 import { cancelMaterialPick, dropMaterialPick, materialPickOf } from '../../session/material-pick.ts';
+import { recallTypeEditor, useTypeEditorMemory } from './type-editor-memory.ts';
 
+/** Bez určeného typu se okno otevře tam, kde se naposledy zavřelo (type-editor-memory.ts). */
 export function openTypeEditor(s: Session, typeId?: string) {
   dropMaterialPick(s);
-  s.typeEditor = typeId ?? s.wallTypeId;
+  s.typeEditor = typeId ?? recallTypeEditor(s) ?? s.wallTypeId;
   s.changed();
 }
 
@@ -169,6 +171,7 @@ function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
 export function TypeEditorDialog({ s }: { s: Session }) {
   useSession(s);
   const [sel, setSel] = useState<{ typeId: string; layer: number | null } | null>(null);
+  const memory = useTypeEditorMemory(s);
   if (s.typeEditor === null) return null;
   const slab = s.model.slabTypes[s.typeEditor];
   const beam = s.model.beamTypes[s.typeEditor];
@@ -188,6 +191,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         role="dialog"
         aria-label="Editor typů"
         data-testid="type-editor-dialog"
+        {...memory}
         onKeyDown={(e) => onKey(s, e)}
       >
         <Head s={s} kind={kind} />
