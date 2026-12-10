@@ -284,7 +284,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     editor typů na tomto typu; dvojklik na okno dál otevírá grafický editor. Grafický editor má tlačítko
     „⇄ Základní editor“ a editor typů „⇄ Grafický editor“ (týž typ, oba směry); grafický otevřený z editoru
     typů se po Hotovo / Esc vrátí do něj. Totéž umí AI nástrojem `app_editor` (open: types / graphic / none).
-    Náhled půdorysné značky je v obou editorech (v základním pod pohledem typu).
+    Náhled půdorysné značky je v obou editorech (v základním pod pohledem typu). Obě tlačítka ⇄ jsou na stejném
+    místě dole uprostřed; základní editor má na záložce oken stejnou velikost jako grafický (připomínka 2026-12-10).
 35. Zalomené ostění (připomínka uživatele 2026-12-10 „ostění stále nefunguje“): ozub sahá vždy až k rámu
     (Archicad rebate, vzor uživatele – líc stěny přesahuje přes rám); `depth` = tloušťka ozubu před rámem,
     0 = od líce až k rámu. Dřív se hloubka měřila od líce, takže u zateplené stěny s rámem ve zdivu ležel

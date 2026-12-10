@@ -33,7 +33,7 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 - **Dva editory typu:** *Upravit typ v editoru…* ve vlastnostech okna otevře **základní editor** (editor
   typů: všechny parametry typu, pohled a náhled půdorysné značky); *Upravit graficky…* nebo dvojklik na okno
   otevře **grafický editor** (členění, křídla). Mezi nimi přepínáš tlačítky *⇄ Grafický editor* a *⇄ Základní
-  editor* – vždy na tentýž typ; grafický otevřený ze základního se do něj vrátí i po *Hotovo*. Pro AI
+  editor* dole uprostřed (v obou editorech na stejném místě) – vždy na tentýž typ; grafický otevřený ze základního se do něj vrátí i po *Hotovo*. Pro AI
   `app_editor` (`open`: `types` / `graphic` / `none`).
 - **Grafický editor** (dvojklik na okno): pod pohledem je **náhled půdorysné značky**, mění se s nastavením.
   Dvoukřídlé okno bez sloupku: nástroj *Štulp* nebo *Rozdělit štulpem*, u rozděleného pole *Spoj křídel*

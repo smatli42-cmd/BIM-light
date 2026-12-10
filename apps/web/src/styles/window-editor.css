@@ -135,3 +135,19 @@
   font-size: 110px;
   text-anchor: middle;
 }
+/* Přepínač editorů okna (Rozhodl Code 34): základní editor na záložce oken má stejnou velikost jako grafický
+   a obě tlačítka ⇄ jsou v patičce dole uprostřed – při přepínání zůstane tlačítko pod kurzorem. */
+.type-editor-dialog:has(.editor-switch-row) {
+  width: min(140rem, 96vw);
+  height: min(84rem, 92vh);
+  gap: 0.8rem;
+}
+.editor-switch-row {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  flex: none;
+}
+.editor-switch {
+  width: 20rem;
+}

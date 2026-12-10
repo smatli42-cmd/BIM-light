@@ -3,8 +3,8 @@
 // a Upravit graficky (editor okna se vrátí sem).
 import { WINDOW_TEMPLATES, windowElevation, type WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { switchWindowEditor } from '../../session/window-state.ts';
 import { WindowTypeFields } from '../infobox/WindowTypeFields.tsx';
+import { EditorSwitch } from '../window-editor/EditorSwitch.tsx';
 import { PlanPreview } from '../window-editor/PlanPreview.tsx';
 
 /** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě žádný typ okna nemá). */
@@ -81,26 +81,20 @@ export function WindowTypePreview({ t }: { t: WindowType }) {
 export function WindowTypesBody({ s }: { s: Session }) {
   const t = s.typeEditor ? s.model.windowTypes[s.typeEditor] : undefined;
   return (
-    <div class="te-body">
-      <List s={s} current={t?.id ?? null} />
-      <div class="te-preview">
-        {t ? (
-          <WindowTypePreview t={t} />
-        ) : (
-          <p class="hint">Projekt zatím nemá okna ani dveře – vytvoř typ ze šablony.</p>
-        )}
-        {t?.kind === 'window' && <PlanPreview s={s} t={t} />}
-        {t && (
-          <button
-            data-testid="window-type-open-editor"
-            title="Přepnout do grafického editoru téhož typu (členění, křídla); Hotovo vrátí sem"
-            onClick={() => switchWindowEditor(s, 'graphic', t.id)}
-          >
-            ⇄ Grafický editor
-          </button>
-        )}
+    <>
+      <div class="te-body">
+        <List s={s} current={t?.id ?? null} />
+        <div class="te-preview">
+          {t ? (
+            <WindowTypePreview t={t} />
+          ) : (
+            <p class="hint">Projekt zatím nemá okna ani dveře – vytvoř typ ze šablony.</p>
+          )}
+          {t?.kind === 'window' && <PlanPreview s={s} t={t} />}
+        </div>
+        <div class="te-props">{t && <WindowTypeFields key={t.id} s={s} t={t} />}</div>
       </div>
-      <div class="te-props">{t && <WindowTypeFields key={t.id} s={s} t={t} />}</div>
-    </div>
+      {t && <EditorSwitch s={s} to="graphic" typeId={t.id} />}
+    </>
   );
 }

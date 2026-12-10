@@ -109,10 +109,18 @@ test('značky oken 10 (připomínka uživatele 2026-12-10): vlastnosti okna → 
   await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
   await expect(types.getByTestId('window-plan-preview').locator('svg')).toBeVisible();
   await expect(page.getByTestId('window-editor')).toHaveCount(0);
-  // Do grafického editoru a zpět na týž typ – tlačítkem Editor typů i Hotovo.
+  // Do grafického editoru a zpět na týž typ – tlačítkem Editor typů i Hotovo. Obě tlačítka ⇄ jsou na stejném
+  // místě dole uprostřed (připomínka uživatele 2026-12-10), aby při přepínání zůstala pod kurzorem.
+  const toGraphic = (await types.getByTestId('window-type-open-editor').boundingBox())!;
   await types.getByTestId('window-type-open-editor').click();
   await expect(page.getByTestId('window-editor').getByTestId('window-plan-preview')).toBeVisible();
   await expect(types).toHaveCount(0);
+  const toTypes = (await page.getByTestId('window-editor-types').boundingBox())!;
+  for (const k of ['x', 'y', 'width', 'height'] as const)
+    expect(Math.abs(toTypes[k] - toGraphic[k]), k).toBeLessThan(2);
+  const vp = page.viewportSize()!;
+  expect(Math.abs(toTypes.x + toTypes.width / 2 - vp.width / 2)).toBeLessThan(2);
+  expect(toTypes.y).toBeGreaterThan(vp.height * 0.8);
   await page.getByTestId('window-editor-types').click();
   await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
   await expect(page.getByTestId('window-editor')).toHaveCount(0);

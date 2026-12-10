@@ -2,14 +2,10 @@
 // Výběr / Sloupek / Příčka, Zvenku / Zevnitř, Pohled / 3D, Hotovo; uprostřed pohled s kótami nebo 3D
 // náhled, vpravo panel členění. Každá změna = příkaz typu (Ctrl+Z vrátí).
 import type { Session } from '../../session/session.ts';
-import {
-  closeWindowEditor,
-  switchWindowEditor,
-  windowUi,
-  type WindowEditorState,
-} from '../../session/window-state.ts';
+import { closeWindowEditor, windowUi, type WindowEditorState } from '../../session/window-state.ts';
 import { useSession } from '../use-session.ts';
 import { EditorPanel } from './EditorPanel.tsx';
+import { EditorSwitch } from './EditorSwitch.tsx';
 import { ElevationView } from './ElevationView.tsx';
 import { PlanPreview } from './PlanPreview.tsx';
 import { Preview3D } from './Preview3D.tsx';
@@ -95,14 +91,6 @@ export function WindowEditor({ s }: { s: Session }) {
           <Seg s={s} st={st} k="tool" items={TOOLS} />
           <Seg s={s} st={st} k="side" items={SIDES} />
           <Seg s={s} st={st} k="view" items={VIEWS} />
-          <button
-            class="we-switch"
-            data-testid="window-editor-types"
-            title="Přepnout do základního editoru téhož typu – všechny parametry, pohled a půdorysná značka"
-            onClick={() => switchWindowEditor(s, 'types', t.id)}
-          >
-            ⇄ Základní editor
-          </button>
           <button class="we-done" data-testid="window-editor-done" onClick={() => closeWindowEditor(s)}>
             Hotovo
           </button>
@@ -121,6 +109,7 @@ export function WindowEditor({ s }: { s: Session }) {
           </div>
           <EditorPanel s={s} t={t} st={st} />
         </div>
+        <EditorSwitch s={s} to="types" typeId={t.id} />
       </div>
     </div>
   );
