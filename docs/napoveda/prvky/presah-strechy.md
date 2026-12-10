@@ -24,6 +24,12 @@ na sobě jako v Archicadu): přesah je zóna téže střechy se zúženou skladb
 - **Podbití okapu a štítu** je nastavení typu střechy: materiál, tloušťka a u okapu poloha *rovnoběžně
   s krokvemi* (pod krokvemi) nebo *vodorovně* (od líce zdi k čelu okapu). Podbití štítu je vždy rovnoběžně.
 
+- **Napojení na stěnu:** nad stěnou připojenou ke střeše (info box stěny › *Připojit vršek ke střeše*) skončí
+  vrstvy *končí u stěny* (sádrokarton, parozábrana) na vnitřním líci stěny a dál přes zeď nepokračují.
+  Vršek stěny sahá ke spodnímu líci střechy. Aby zdivo, omítka i zateplení došly až ke krokvím (zateplení
+  stěny se potká s izolací krokví), nastav u stěny *Odsazení od spodního líce střechy* o tloušťku vrstev pod
+  krokvemi děleno cos sklonu – u skladby R1 (SDK 13 + parozábrana 1) a sklonu 40° asi **+18 mm**.
+
 Platí v řezu, pohledu, 3D, v popisu skladby (v přesahu jen vrstvy, které tam jsou – „Krokve – Dřevo“, na
 štítu „Krajní krokev 80 – Dřevo / dutina“) a v IFC (podbití jako `IfcCovering`, krokve v přesahu jako tělesa
 roviny střechy). Typ střechy podbití sám nemá – kreslí se jen vrstvy skladby; podbití zapneš u typu (výchozí

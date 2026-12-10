@@ -260,6 +260,12 @@ Krov (S4) je v `docs/STAV-krov.md`.
 - **Krokve v přesahu P4 (2026-12-10, fronta PR1209-2):** auto „jen krokve“ má jen nosná vrstva kategorie
   Dřevo nebo Izolace (krokve s TI), nad kterou je další vrstva; jinak nosná končí jako dřív a jednovrstvá
   skladba se neořezává. Materiál pásu = materiál vrstvy, Dřevo projektu jen u vrstvy kategorie Izolace.
+- **Vrstvy „končí u stěny“ nad stěnou (2026-12-10, fronta PR1209-3; uživatel: „minimálně by měl sádrokarton
+  skončit u stěny a dále nepokračovat“, napojení jinak podle nastavení):** stěna připojená vrškem ke střeše,
+  přímá a rovnoběžná s hranou obrysu, s referenční čárou hrany v tloušťce nebo u vnějšího líce (do 50 mm).
+  Vrstvy pod první vrstvou, která jde do přesahu (SDK, parozábrana), nad ní končí na jejím vnitřním líci.
+  Vršek stěny se nemění (spodní líc střechy + odsazení stěny). Víc stěn pod jednou hranou: u nejtenčí.
+  Oblouková stěna a vikýř zatím ne.
 
 - **Strop podkroví a napojení na střechu (2026-12-01) – potvrzeno uživatelem 2026-12-01** („napojení stropu
   na střechu funguje, jak má“):

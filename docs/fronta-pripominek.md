@@ -29,7 +29,24 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
 - P4 (`f8171702`) přidával pás dřeva i u nosné vrstvy z jiného materiálu a u jednovrstvé skladby. Přeneseno nad
   `main` a opraveno: pás jen z nosné vrstvy krokví (dřevo / krokve s izolací) s další vrstvou nad ní,
   jednovrstvá střecha jde do přesahu celá. Náhled `nahledy/p4-krokve` (…/BIM-light/nahled/p4-krokve/
-  ?ukazka=presah-strechy) – čeká na schválení.
+  ?ukazka=presah-strechy) – čeká na schválení. Uživatel 2026-12-10 upřesnil „dřevo pod celou střechou“ =
+  podbití štítu (pás po celé délce štítu, v řezu pohledová čára) uložené v jeho projektu; migrace 84 → 85
+  (`ea181eb5`, na webu) odebere výchozí podbití z uložených projektů, změněné zůstane. P4 uživatel schválil
+  2026-12-10; sloučí se do `main` spolu s PR1209-3.
+
+## PR1209-3 – Střecha a stěna: SDK se nespojí s omítkou, izolace se nepotkají (2026-12-10) – oprava v náhledu P4
+
+- Uživatel doslova: „přesah funguje, ale zjistil jsem další věc. V řezu se mi nespojí sádrokarton s omítkou na
+  stěně a pokračuje dál. Měl by se napojit na omítku a měly by se potom spojit i izolace.“ (R1 na S3.)
+- Upřesnění uživatele: „pokud jde o napojení, tak je to určené v nastavení, ale minimálně by měl sádrokarton
+  skončit u stěny a dále nepokračovat.“
+- Příčina: vrstvy *končí u stěny* (nastavení vrstvy skladby *V přesahu*) končily až v hranici přesahu na
+  vnějším líci zdi, takže SDK a parozábrana běžely přes celou zeď.
+- Oprava (`roof-overhang/walls.ts`, Rozhodl Code ve `STAV-strechy.md`): nad stěnou připojenou ke střeše končí
+  na jejím vnitřním líci; řez, pohled, 3D, IFC. Vršek stěny podle nastavení stěny beze změny.
+- Spojení izolací = nastavení stěny: info box › Vršek ke střeše › *Odsazení od spodního líce střechy* o vrstvy
+  pod krokvemi (R1 při 40°: +18 mm) – zdivo, omítka i EPS pak dojdou ke krokvím. Náhled `nahledy/p4-krokve`,
+  sloučí se s P4.
 
 ## PR1210-1 – Výkres obkladu: orientační půdorys se značkami stěn (2026-12-10) – funkce, čeká na volné místo ke schválení
 
