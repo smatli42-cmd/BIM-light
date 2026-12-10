@@ -31,7 +31,24 @@ u štítové stěny a velká skříň pod šikminou podkroví.
   dvířka LTD dub).
 - **Dílce:** klikni na dílec v seznamu a uprav jeho rozměry, polohu, natočení, roli, materiál (vlastní nebo
   „podle role“) a u dvířek stranu závěsů.
-- Přesun, kopie, otočení a zrcadlení jako u ostatních prvků; zrcadlení prohodí závěsy dvířek.
+- **Úchopy dílce:** dílec zvolený v seznamu se v půdorysu zvýrazní a dostane úchopy – tažením středu hrany
+  změníš jeho délku nebo šířku (protější hrana stojí), tažením středu ho posuneš. Tloušťku a výšku měň v poli.
+- **Přidat dílec** vloží polici přes vnitřní šířku v půlce výšky (pak ji uprav); **Smazat dílec** ji odebere.
+  Tak vznikne i nepravidelná konstrukce – příčka, police navíc, dolištování.
+- Přesun, kopie, otočení a zrcadlení jako u ostatních prvků; zrcadlení prohodí závěsy dvířek. U vybrané
+  skříně se ukážou dočasné kóty k nejbližším stěnám.
+
+## Skříň pod šikminou
+
+Skříň v podkroví se sama ořízne spodním lícem střechy: dílce, které by trčely nad šikminu, mají ve 3D
+seříznutý vršek. V datech zůstávají obdélníkové (přířez), v seznamu dílců je seříznutý dílec označený `*`
+– skutečný tvar odměř ve 3D nebo počkej na výkres skříně (N2). Vyzkoušej skříň A12 ve scéně
+[Nábytek na míru](ukazka:nabytek).
+
+## Seznam dílců
+
+V info boxu skříně je **Seznam dílců**: pozice, název, materiál, rozměry přířezu (délka × šířka × tloušťka)
+a počet kusů; stejné dílce jsou sečtené (např. dva boky). Totéž vrací dotaz `cabinet.parts` pro AI.
 
 ## Zobrazení
 

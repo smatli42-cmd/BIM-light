@@ -42,7 +42,25 @@ Akceptační list:
 9. Zrcadlení skříně zrcadlí dílce v obálce a prohodí strany závěsů dvířek.
 10. `cabinet.setCorpus` dílce přestaví znovu – ruční úpravy dílců se ztratí (zámek ručních úprav až N3).
 
-## Další krok
+## N1b – úpravy dílců, šikmina, seznam dílců (hotovo, ke schválení)
 
-N1b: volné přidání, přesun, změna rozměru a smazání dílce (úchopy, kóty při výběru), ořez skříně rovinou
-střechy (šikmina), seznam dílců skříně (pozice, název, materiál, rozměry, počet).
+Akceptační list:
+
+1. Dílec zvolený v info boxu se v půdorysu zvýrazní a má úchopy: střed hrany v rovině desky (vodorovný dílec
+   4 hrany, svislý podélný hrany x, svislý příčný hrany y) mění rozměr, protější hrana stojí; střed dílce
+   ho posune. Zápis `cabinet.setBoard` = jeden krok Zpět.
+2. `cabinet.addBoard` přidá dílec (tloušťka podle role), `cabinet.deleteBoards` dílce smaže (poslední ne);
+   v info boxu tlačítka Přidat dílec (police v půlce výšky) a Smazat dílec.
+3. Vybraná skříň má dočasné kóty k nejbližším stěnám (jen ke čtení).
+4. Skříň pod šikminou: tělesa dílců oříznutá spodním lícem střechy (sedlová střecha = nižší z rovin); dílec
+   celý nad střechou ve 3D zmizí. Scéna `nabytek`: skříň A12 u okapové stěny seříznutá, A14 u štítu celá.
+5. Seznam dílců (info box, dotaz `cabinet.parts`): pozice, název, materiál, dekor, hrana, přířez
+   d × š × t, počet; stejné dílce sečtené, seříznuté označené.
+
+## Rozhodl Code N1b (k potvrzení)
+
+11. Ořez šikminou je jen odvozená geometrie (3D, seznam); data dílce zůstávají obdélníková = přířez.
+    Půdorys kreslí dílce dál celé (pohled shora); výkres skříně s tvarem šikminy až N2.
+12. Tloušťka a výška dílce se úchopy nemění (jen pole v info boxu) – v půdorysu nejsou vidět.
+13. Kóty dílců ve skříni (řetěz po dílcích) až výkres skříně N2; při výběru jen odstupy skříně od stěn.
+14. Vybraný dílec je stav rozhraní (neukládá se, není v Zpět), platí pro jedinou vybranou skříň.
