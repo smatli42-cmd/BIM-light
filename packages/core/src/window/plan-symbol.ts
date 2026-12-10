@@ -15,6 +15,8 @@ import { SILL_EXT, sillOutlines, sillRing } from './sill.ts';
 
 /** Úhel otevřeného křídla ve značce (vzor ~20°). */
 export const SWING_ANGLE = (20 * Math.PI) / 180;
+/** Počet úseček obloučku otevírání. */
+const SWING_STEPS = 8;
 /** Klička ve značce: šířka a délka obdélníku (mm, vzor). */
 export const HANDLE_SIZE = { width: 16, length: 32 } as const;
 
@@ -116,15 +118,18 @@ function sash(c: Ctx, g: Geo, sp: ShapedPanel): Primitive[] {
   return out;
 }
 
-/** Otevírání čárkovaně: závěs → otevřený volný roh → zavřený volný roh (vzor „V“). */
+/** Otevírání čárkovaně: závěs → otevřený volný roh → obloučkem se středem v závěsu k zavřenému rohu (vzor „V“). */
 function swing(c: Ctx, g: Geo, sp: ShapedPanel, v: number, st: Stroke): Primitive {
   const [sx0, sx1] = sashSpan(g, sp);
   const left = sp.panel.hinge === 'left';
-  const [hx, fx] = left ? [sx0, sx1] : [sx1, sx0];
+  const hx = left ? sx0 : sx1;
   const w = sx1 - sx0;
   const dir = left ? 1 : -1;
-  const open: XV = [hx + dir * w * Math.cos(SWING_ANGLE), v + w * Math.sin(SWING_ANGLE)];
-  return line(c, [[hx, v], open, [fx, v]], 'otevírání', st);
+  const arc: XV[] = Array.from({ length: SWING_STEPS + 1 }, (_, i) => {
+    const a = (SWING_ANGLE * (SWING_STEPS - i)) / SWING_STEPS;
+    return [hx + dir * w * Math.cos(a), v + w * Math.sin(a)];
+  });
+  return line(c, [[hx, v], ...arc], 'otevírání', st);
 }
 
 /** Pasivní křídlo štulpu: volná strana na štulpu proti otvíravému sousedovi; klika jen na aktivním (pravém). */

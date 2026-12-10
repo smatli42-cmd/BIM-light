@@ -10,6 +10,7 @@ import { fillPlanSlice } from './cut.ts';
 import { fillPlace, planPoint } from './place.ts';
 import { windowPlanPreview } from './plan-preview.ts';
 import { HANDLE_SIZE } from './plan-symbol.ts';
+import { LINE_TYPE_LIBRARY } from '../line-type/library.ts';
 
 const K = 'akceptační list Značky oken';
 
@@ -65,7 +66,7 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
     const sv1 = p.frameDepth + 25 + 50;
     // Závěs vlevo (šablona): pod rámem o půl šířky rámu, na vnitřním líci křídla.
     expect(near(s.points[0]!, planPoint(p, 25, sv1))).toBe(true);
-    expect(near(s.points[2]!, planPoint(p, p.width - 25, sv1))).toBe(true);
+    expect(near(s.points.at(-1)!, planPoint(p, p.width - 25, sv1))).toBe(true);
     const handle = lines(prims(), 'kování')[0]!;
     const hx = Math.min(...handle.points.map((q) => Math.abs(q.x - planPoint(p, p.width - 50, sv1).x)));
     expect(hx).toBeCloseTo(HANDLE_SIZE.width / 2);
@@ -73,6 +74,28 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
     expect(near(swing(prims()).points[0]!, planPoint(place(), p.width - 25, sv1))).toBe(true);
     // Po zrcadlení je závěs na druhé straně ve světě.
     expect(near(swing(prims()).points[0]!, s.points[0]!)).toBe(false);
+  });
+
+  it(`${K} 2 (připomínka uživatele 2026-12-10): kratší čára otevírání je oblouk se středem v závěsu`, () => {
+    const { prims, place } = setup('okno-1k');
+    const s = lines(prims(), 'otevírání')[0]!;
+    const p = place();
+    const sv1 = p.frameDepth + 75;
+    const hinge = planPoint(p, 25, sv1);
+    const r = Math.hypot(s.points[1]!.x - hinge.x, s.points[1]!.y - hinge.y);
+    expect(r).toBeCloseTo(p.width - 50, 6);
+    // Od otevřeného rohu zpět k zavřenému: víc bodů po kružnici se středem v závěsu, ne jedna úsečka.
+    const arc = s.points.slice(1);
+    expect(arc.length).toBeGreaterThan(4);
+    for (const q of arc) expect(Math.hypot(q.x - hinge.x, q.y - hinge.y)).toBeCloseTo(r, 6);
+  });
+
+  it(`${K} 2 (připomínka uživatele 2026-12-10): otevírání má výchozí čáru drobnou čárkovanou, kratší než krátká`, () => {
+    const { prims } = setup('okno-1k');
+    const s = lines(prims(), 'otevírání')[0]!;
+    expect(s.stroke.lineType).toBe('dashed-fine');
+    const fine = LINE_TYPE_LIBRARY['dashed-fine'].pattern;
+    expect(fine[0]!).toBeLessThan(LINE_TYPE_LIBRARY['dashed-short'].pattern[0]!);
   });
 
   it(`${K} 3: dvě křídla bez sloupku (štulp) se potkají v dělicí čáře, klička jen na aktivním křídle`, () => {
@@ -92,7 +115,7 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
     f.run('windowType.setSplit', { typeId, path: [], sizes: [500, null] });
     const p = place();
     const sv1 = p.frameDepth + 75;
-    const ends = lines(prims(), 'otevírání').map((l) => l.points[2]!);
+    const ends = lines(prims(), 'otevírání').map((l) => l.points.at(-1)!);
     // Volné rohy obou křídel leží v dělicí čáře 500 mm od světlosti rámu (50 + 500), ne uprostřed.
     for (const e of ends) expect(near(e, planPoint(p, 550, sv1))).toBe(true);
   });

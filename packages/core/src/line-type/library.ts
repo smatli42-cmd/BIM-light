@@ -35,6 +35,7 @@ export const LINE_TYPES = [
   'dotted',
   'dash-dot',
   'dashed-short',
+  'dashed-fine',
   'dashed-long',
   'dashed-spaced',
   'dash-dot-short',
@@ -59,6 +60,14 @@ export const LINE_TYPE_LIBRARY: Readonly<Record<LineType, LineTypeDef>> = {
     iso: 'odvozená z 02',
     pattern: [E.shortDash, E.gap],
     use: 'skryté hrany drobných prvků (kování, otevírání v pohledu)',
+  },
+  'dashed-fine': {
+    id: 'dashed-fine',
+    name: 'čárkovaná drobná',
+    iso: 'odvozená z 02',
+    // Krátká čárka a mezera ISO pro tenkou čáru (6d / 3d, d ≈ 0,18 mm) – vzor uživatele 2026-12-10.
+    pattern: [E.shortDash / 3, E.gap / 3],
+    use: 'otevírání okna v půdorysu, drobné značky v malém měřítku',
   },
   'dashed-long': {
     id: 'dashed-long',

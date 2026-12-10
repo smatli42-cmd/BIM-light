@@ -25,8 +25,9 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 
 ## Půdorysná značka okna
 
-- **Značka** podle vzoru: rám (čtverce 50 × 50), křídlo posunuté dovnitř, sklo, klička a čárkované „V“
-  od závěsu; pevné okno jen rám a sklo. Ve Studii jen rám a sklo.
+- **Značka** podle vzoru: rám (čtverce 50 × 50), křídlo posunuté dovnitř, sklo, klička a otevírání drobně
+  čárkovaně – od závěsu k otevřenému rohu a obloučkem zpět; pevné okno jen rám a sklo. Ve Studii jen rám
+  a sklo. Typ čáry otevírání změníš v *Nastavení zobrazení › Okna a dveře*.
 - **Šipky u vybraného okna:** šipka před vnějším lícem přehodí otevírání *dovnitř ↔ ven*, šipka za vnitřním
   lícem *levé ↔ pravé*. Pro AI `opening.flipFill` (`side` / `hand`).
 - **Editor typu** (dvojklik na okno): pod pohledem je **náhled půdorysné značky**, mění se s nastavením.

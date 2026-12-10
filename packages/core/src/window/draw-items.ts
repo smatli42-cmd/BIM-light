@@ -38,11 +38,16 @@ export const WINDOW_ITEMS = [
     group: 'Okna a dveře',
     label: 'Naznačení otevírání okna v půdorysu',
     description:
-      'Půdorys: otvíravé křídlo okna čárkovaně pootevřené (od závěsu k volnému rohu a zpět, vzor uživatele ' +
-      '2026-12-10).',
+      'Půdorys: otvíravé křídlo okna drobně čárkovaně pootevřené – od závěsu k volnému rohu a obloučkem zpět ' +
+      '(vzor uživatele 2026-12-10).',
     views: ['plan'],
     line: 'hidden',
-    defaults: part(true, true),
+    // Drobné čárky podle vzoru uživatele (připomínka 2026-12-10: i krátká čárkovaná byla dlouhá).
+    defaults: {
+      coarse: { visible: true, lineType: 'dashed-fine' },
+      medium: { visible: true, lineType: 'dashed-fine' },
+      fine: { visible: true, lineType: 'dashed-fine' },
+    },
     quick: true,
   },
   {

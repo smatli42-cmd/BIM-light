@@ -266,6 +266,10 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     do celé hloubky, zateplení se přes rám nepřetahuje.
 30. Šipky přehození (Revit flip controls): vně / uvnitř před vnějším lícem, levé / pravé za vnitřním lícem,
     jen u jednoho vybraného okna nebo dveří na podlaží pohledu.
+31. Otevírání okna v půdorysu (připomínka uživatele 2026-12-10): čára od závěsu k otevřenému rohu a zpět
+    obloučkem se středem v závěsu (ne úsečkou, podle vzoru). Výchozí typ čáry nový `dashed-fine` „čárkovaná
+    drobná“ 1 / 0,5 mm na papíře (krátká čárka a mezera ISO 6d / 3d pro tenkou čáru d ≈ 0,18; i krátká
+    čárkovaná 3 / 1,5 byla na vzor dlouhá); typ čáry jde v nastavení zobrazení dál změnit.
 
 ## Další krok (čeká na uživatele)
 
