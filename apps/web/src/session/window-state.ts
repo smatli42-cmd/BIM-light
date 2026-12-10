@@ -12,7 +12,7 @@ export interface WindowEditorState {
   typeId: Id;
   /** Vybrané pole (cesta v mřížce), nebo null. */
   path: GridPath | null;
-  tool: 'select' | 'cols' | 'rows';
+  tool: 'select' | 'cols' | 'stulp' | 'rows';
   side: 'inside' | 'outside';
   view: '2d' | '3d';
 }

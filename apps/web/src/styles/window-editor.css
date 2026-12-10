@@ -36,11 +36,46 @@
   flex: 1;
 }
 .we-center {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.we-main {
   position: relative;
+  flex: 1;
   min-height: 0;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--paper);
+}
+/* Náhled půdorysné značky okna (pokyn uživatele 2026-12-10): kresba jádra, vně nahoře. */
+.we-plan {
+  flex: 0 0 auto;
+  max-height: 34%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #ffffff;
+  overflow: hidden;
+}
+.we-plan-svg {
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.we-plan-svg svg {
+  max-width: 100%;
+  max-height: 22vh;
+  height: auto;
+}
+.we-plan-side {
+  color: #666666;
+  font-size: 1.1rem;
 }
 .we-elevation,
 .we-3d {

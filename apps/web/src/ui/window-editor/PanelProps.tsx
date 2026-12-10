@@ -1,5 +1,6 @@
 // Vybrané pole v editoru okna: otevírání, závěsy, výplň, rozdělit sloupkem / příčkou, zrušit dělení
-// a velikosti dílů dělení (příkazy windowType.setPanel / splitPanel / mergePanel / setSplit).
+// a velikosti dílů dělení, spoj křídel se sloupkem / štulp (příkazy windowType.setPanel / splitPanel /
+// mergePanel / setSplit).
 import {
   nodeAt,
   OPERATION_NAMES,
@@ -67,6 +68,13 @@ export function PanelProps({ s, t, path }: { s: Session; t: WindowType; path: Gr
         <button data-testid="panel-split-cols" onClick={() => run('windowType.splitPanel', { dir: 'cols' })}>
           Rozdělit sloupkem
         </button>
+        <button
+          data-testid="panel-split-stulp"
+          title="Dvě křídla bez sloupku – dovírají se na sebe (štulp)"
+          onClick={() => run('windowType.splitPanel', { dir: 'cols', bar: 0 })}
+        >
+          Rozdělit štulpem
+        </button>
         <button data-testid="panel-split-rows" onClick={() => run('windowType.splitPanel', { dir: 'rows' })}>
           Rozdělit příčkou
         </button>
@@ -99,6 +107,7 @@ function Sizes({
       path,
       sizes: split.sizes.map((x, k) => (k === i ? (v === '' ? null : Number(v)) : x)),
     });
+  const setBar = (bar: number | null) => s.run('windowType.setSplit', { typeId: t.id, path, bar });
   return (
     <fieldset>
       <legend>{split.dir === 'cols' ? 'Šířky sloupců' : 'Výšky řad (shora)'}</legend>
@@ -112,21 +121,45 @@ function Sizes({
           onChange={(e) => setSize(i, e.currentTarget.value)}
         />
       ))}
-      <label>
-        {split.dir === 'cols' ? 'Sloupek' : 'Příčka'} – šířka
-        <input
-          type="number"
-          placeholder="jako rám"
-          value={split.bar ?? ''}
-          onChange={(e) =>
-            s.run('windowType.setSplit', {
-              typeId: t.id,
-              path,
-              bar: e.currentTarget.value === '' ? null : Number(e.currentTarget.value),
-            })
-          }
-        />
-      </label>
+      <BarFields split={split} setBar={setBar} />
     </fieldset>
+  );
+}
+
+/** Spoj křídel (se sloupkem / štulp bez sloupku) a šířka sloupku / příčky. */
+function BarFields({
+  split,
+  setBar,
+}: {
+  split: Extract<GridNode, { kind: 'split' }>;
+  setBar: (bar: number | null) => void;
+}) {
+  return (
+    <>
+      {split.dir === 'cols' && (
+        <label>
+          Spoj křídel
+          <select
+            data-testid="split-joint"
+            value={split.bar === 0 ? 'stulp' : 'post'}
+            onChange={(e) => setBar(e.currentTarget.value === 'stulp' ? 0 : null)}
+          >
+            <option value="post">se sloupkem</option>
+            <option value="stulp">bez sloupku (štulp)</option>
+          </select>
+        </label>
+      )}
+      {split.bar !== 0 && (
+        <label>
+          {split.dir === 'cols' ? 'Sloupek' : 'Příčka'} – šířka
+          <input
+            type="number"
+            placeholder="jako rám"
+            value={split.bar ?? ''}
+            onChange={(e) => setBar(e.currentTarget.value === '' ? null : Number(e.currentTarget.value))}
+          />
+        </label>
+      )}
+    </>
   );
 }

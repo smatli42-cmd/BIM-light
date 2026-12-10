@@ -28,6 +28,7 @@ import { selectHint } from './select-hint.ts';
 import { openSectionAt, withSectionMarks } from './section-modes.ts';
 import { openSelectedSettings } from '../../../session/frame-dialog.ts';
 import { allUnder } from './plan-under.ts';
+import { runWindowFlip } from './window-flip.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
 import { draftUnder, pressDraft } from './draft-modes.ts';
 import { pressAnnotation } from './annotation-press.ts';
@@ -120,6 +121,7 @@ export class SelectTool implements Tool {
       s.run('dimension.setLocked', { dimensionId: hit.dim.id, locked: !hit.dim.locked });
     else if (hit.kind === 'len-end') s.lenEnd = s.lenEnd === 'end' ? 'start' : 'end';
     else if (hit.kind === 'slab-vertex') this.mode = outlineGripMode(s, hit.grip, p);
+    else if (hit.kind === 'window-flip') runWindowFlip(s, hit.grip);
     else if (hit.kind === 'grip') {
       const { end: e, wallId: id } = hit.grip;
       if (e === 'flip') s.run('wall.flipSide', { wallIds: [id] });

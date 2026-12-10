@@ -21,6 +21,7 @@ import { PAPER_BG } from './paper.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from './primitives.ts';
 import { drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
 import { viewDrawing } from './drawings.ts';
+import { windowFlipGrips } from '../interaction/tools/select/window-flip.ts';
 import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, FLASH, SELECT } from './overlay.ts';
 import { drawLock, drawTempDim } from './overlay-dims.ts';
 import { outlined } from './outlines.ts';
@@ -82,7 +83,8 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
     const locks = new Set([...s.selection.dims, ...flash]);
     if (locks.size) for (const d of permDimViews(s, hidden, locks)) drawLock(ctx, d, flash.has(d.id));
     for (const t of tempDimViews(s, model)) drawTempDim(ctx, t);
-    drawGrips(ctx, [...gripViews(s), ...slabGripViews(s), ...draftGripViews(s)]);
+    const flips = windowFlipGrips(s).map((g) => ({ end: 'flip', at: g.at, dir: g.dir }));
+    drawGrips(ctx, [...gripViews(s), ...slabGripViews(s), ...draftGripViews(s), ...flips]);
     drawJoinMarkers(ctx, joinMarkers(s));
     drawSlabMarks(ctx, slabEdgeMarks(s));
   }

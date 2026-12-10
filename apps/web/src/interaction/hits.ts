@@ -30,6 +30,7 @@ import { taperGrips, type TaperGrip } from './tools/select/taper-mode.ts';
 import { wallOutlineGrips } from './tools/select/outline-vertex-mode.ts';
 import { railingGripViews } from './tools/select/railing-ops.ts';
 import { stairGripPoints } from './tools/select/stair-grips.ts';
+import { windowFlipGrips, type WindowFlipGrip } from './tools/select/window-flip.ts';
 
 export interface PermDimView {
   readonly id: Id;
@@ -67,6 +68,7 @@ export type Hit =
   | { readonly kind: 'pin' | 'temp-text' | 'temp-line' | 'len-end'; readonly temp: TempDimView }
   | { readonly kind: 'lock' | 'dim-text' | 'dim-line'; readonly dim: PermDimView }
   | { readonly kind: 'grip'; readonly grip: GripView }
+  | { readonly kind: 'window-flip'; readonly grip: WindowFlipGrip }
   | { readonly kind: 'slab-vertex'; readonly grip: SlabGripView };
 
 /** Rozložení trvalé kóty v px (číslo, čáry, zámek u čísla, katalog kreslení 4.5). */
@@ -230,6 +232,7 @@ export function hitAt(s: Session, p: Vec2, hidden: readonly Id[] = []): Hit | nu
     if (s.selection.dims.includes(d.id) && near(p, d.lock, 9)) return { kind: 'lock', dim: d };
   for (const t of temps) if (t.lenEnd && near(p, t.lenEnd, 8)) return { kind: 'len-end', temp: t };
   for (const g of gripViews(s)) if (near(p, g.at, 9)) return { kind: 'grip', grip: g };
+  for (const g of windowFlipGrips(s)) if (near(p, g.at, 9)) return { kind: 'window-flip', grip: g };
   for (const g of slabGripViews(s)) if (near(p, g.at, 9)) return { kind: 'slab-vertex', grip: g };
   for (const t of temps) if (inRect(p, t.textRect)) return { kind: 'temp-text', temp: t };
   for (const d of perms) if (inRect(p, d.textRect)) return { kind: 'dim-text', dim: d };

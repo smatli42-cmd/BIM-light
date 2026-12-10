@@ -6,6 +6,7 @@ import { closeWindowEditor, windowUi, type WindowEditorState } from '../../sessi
 import { useSession } from '../use-session.ts';
 import { EditorPanel } from './EditorPanel.tsx';
 import { ElevationView } from './ElevationView.tsx';
+import { PlanPreview } from './PlanPreview.tsx';
 import { Preview3D } from './Preview3D.tsx';
 
 type Choice<K extends keyof WindowEditorState> = readonly [WindowEditorState[K], string, string][];
@@ -13,6 +14,7 @@ type Choice<K extends keyof WindowEditorState> = readonly [WindowEditorState[K],
 const TOOLS: Choice<'tool'> = [
   ['select', 'Výběr', 'Klik na pole ho vybere'],
   ['cols', 'Sloupek', 'Klik do pole ho rozdělí svislým sloupkem'],
+  ['stulp', 'Štulp', 'Klik do pole ho rozdělí na dvě křídla bez sloupku (dovírají se na sebe)'],
   ['rows', 'Příčka', 'Klik do pole ho rozdělí vodorovnou příčkou'],
 ];
 const SIDES: Choice<'side'> = [
@@ -94,12 +96,15 @@ export function WindowEditor({ s }: { s: Session }) {
         </div>
         <div class="we-body">
           <div class="we-center">
-            {st.view === '3d' ? (
-              <Preview3D t={t} outside={st.side === 'outside'} />
-            ) : (
-              <ElevationView s={s} t={t} st={st} />
-            )}
-            <span class="we-caption">{st.side === 'outside' ? 'Pohled zvenku' : 'Pohled zevnitř'}</span>
+            <div class="we-main">
+              {st.view === '3d' ? (
+                <Preview3D t={t} outside={st.side === 'outside'} />
+              ) : (
+                <ElevationView s={s} t={t} st={st} />
+              )}
+              <span class="we-caption">{st.side === 'outside' ? 'Pohled zvenku' : 'Pohled zevnitř'}</span>
+            </div>
+            {t.kind === 'window' && <PlanPreview s={s} t={t} />}
           </div>
           <EditorPanel s={s} t={t} st={st} />
         </div>

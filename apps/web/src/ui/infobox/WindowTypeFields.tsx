@@ -117,6 +117,7 @@ const GROUPS: readonly [string, string[], string[] | null, 'window' | 'door' | n
   ['Ostění uvnitř', ['reveals', 'interior'], null, null],
   ['Parapet vnitřní', ['sills', 'inner'], null, 'window'],
   ['Parapet vnější', ['sills', 'outer'], null, 'window'],
+  ['Zateplení a rám', [], ['insulationOverlap', 'frameless'], 'window'],
   ['Zábradlí', [], ['railing'], 'window'],
   ['Křídlo a práh', ['door'], null, 'door'],
   ['Překlad (řez)', ['lintel'], null, null],

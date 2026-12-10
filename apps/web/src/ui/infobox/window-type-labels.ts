@@ -26,6 +26,8 @@ export const WINDOW_LABELS: Record<string, string> = {
   leaf: 'Tloušťka křídla',
   threshold: 'Výška prahu',
   railing: 'Zábradlí – výška',
+  insulationOverlap: 'Přesah zateplení přes rám',
+  frameless: 'Bezrámové (stěna přes celý rám)',
   handle: 'Klika / madlo',
   rosette: 'Rozeta / štít',
   lock: 'Zámek',

@@ -4,6 +4,7 @@ import type { Model, Vec2 } from '@bim-light/core';
 import { gripViews, permDimViews } from '../interaction/hits.ts';
 import { joinMarkers } from '../interaction/join-markers.ts';
 import { tempDimViews } from '../interaction/temp-layout.ts';
+import { windowFlipGrips } from '../interaction/tools/select/window-flip.ts';
 import type { Overlay } from '../interaction/types.ts';
 import type { Session } from '../session/session.ts';
 import { requestCrash } from '../ui/guard/crash-probe.ts';
@@ -25,6 +26,8 @@ export interface TestHook {
   /** Trvalé kóty: číslo, zámek a bod na čáře v px stránky. */
   perms(): { id: string; text: Px; lock: Px; line: Px }[];
   grips(): { end: string; at: Px }[];
+  /** Šipky přehození vybraného okna (vně / uvnitř = side, levé / pravé = hand) v px stránky. */
+  flips(): { what: string; at: Px }[];
   joinMarkers(): { wallId: string; end: string; style: string; at: Px }[];
   lenEnd(): string;
   scale(): number;
@@ -126,6 +129,7 @@ export function installTestHook(s: Session) {
     temps: () => tempsOf(s, page),
     perms: () => permsOf(s, page),
     grips: () => gripViews(s).map((g) => ({ end: g.end, at: page(g.at) })),
+    flips: () => windowFlipGrips(s).map((g) => ({ what: g.what, at: page(g.at) })),
     joinMarkers: () =>
       joinMarkers(s).map((m) => ({ wallId: m.wallId, end: m.end, style: m.style, at: page(m.at) })),
     lenEnd: () => s.lenEnd,

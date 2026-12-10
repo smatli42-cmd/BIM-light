@@ -37,7 +37,7 @@ describe('katalog okna-dveře 26: export oken a dveří do IFC (ověřeno knihov
     expect(m.lines(WebIFC.IFCRELFILLSELEMENT)).toHaveLength(2);
     expect(m.lines(WebIFC.IFCWINDOWTYPE)[0].Tag.value).toBe('O1');
     expect(m.lines(WebIFC.IFCDOORTYPE)).toHaveLength(1);
-    expect(m.lines(WebIFC.IFCWINDOWLININGPROPERTIES)[0].LiningDepth.value).toBe(90);
+    expect(m.lines(WebIFC.IFCWINDOWLININGPROPERTIES)[0].LiningDepth.value).toBe(50); // rám šablon oken 50 × 50 (vzor uživatele 2026-12-10)
     const ops = m.lines(WebIFC.IFCWINDOWPANELPROPERTIES).map((p) => p.OperationType.value);
     expect(ops).toEqual(['SIDEHUNGLEFTHAND', 'TILTANDTURNRIGHTHAND']);
     const psets = m.lines(WebIFC.IFCPROPERTYSET).filter((p) => p.Name.value === 'Pset_WindowCommon');

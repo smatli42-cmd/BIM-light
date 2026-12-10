@@ -1,6 +1,12 @@
 // Pravý panel editoru okna (Ardit „Okno – členění“): rám a křídlo, vybrané pole (otevírání, závěsy,
 // výplň, dělení, velikosti dílů), otvor a tvar, Zrušit členění, Převzít členění. Vše příkazy windowType.*.
-import { HANDLE_NAMES, HANDLES, hardwareText, type WindowType } from '@bim-light/core';
+import {
+  DEFAULT_INSULATION_OVERLAP,
+  HANDLE_NAMES,
+  HANDLES,
+  hardwareText,
+  type WindowType,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { WindowEditorState } from '../../session/window-state.ts';
 import { PanelProps } from './PanelProps.tsx';
@@ -81,6 +87,57 @@ function OpeningSection({ s, t, st }: { s: Session; t: WindowType; st: WindowEdi
   );
 }
 
+/** Okno ve stěně (vzor uživatele 2026-12-10): bezrámové, přesah zateplení, parapety – mění náhled značky. */
+function WallSection({ s, t }: { s: Session; t: WindowType }) {
+  const set = (patch: object) => s.run('windowType.update', { typeId: t.id, ...patch });
+  const check = (label: string, on: boolean, patch: (v: boolean) => object, testid: string) => (
+    <label class="check">
+      <input
+        type="checkbox"
+        data-testid={testid}
+        checked={on}
+        onChange={(e) => set(patch(e.currentTarget.checked))}
+      />
+      {label}
+    </label>
+  );
+  return (
+    <>
+      <h3>Ve stěně</h3>
+      {check('Bezrámové (stěna přes celý rám)', !!t.frameless, (v) => ({ frameless: v }), 'we-frameless')}
+      {!t.frameless &&
+        num(
+          s,
+          t,
+          'Přesah zateplení přes rám',
+          t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP,
+          (v) => ({ insulationOverlap: v }),
+          'we-overlap',
+        )}
+      {check('Vnější parapet', t.sills.outer.on, (v) => ({ sills: { outer: { on: v } } }), 'we-sill-outer')}
+      {t.sills.outer.on &&
+        num(
+          s,
+          t,
+          'Vnější parapet – přesah',
+          t.sills.outer.overhang,
+          (v) => ({ sills: { outer: { overhang: v } } }),
+          'we-sill-outer-overhang',
+        )}
+      {check('Vnitřní parapet', t.sills.inner.on, (v) => ({ sills: { inner: { on: v } } }), 'we-sill-inner')}
+      {t.sills.inner.on &&
+        num(
+          s,
+          t,
+          'Vnitřní parapet – přesah',
+          t.sills.inner.overhang,
+          (v) => ({ sills: { inner: { overhang: v } } }),
+          'we-sill-inner-overhang',
+        )}
+    </>
+  );
+}
+
 function HardwareSection({ s, t }: { s: Session; t: WindowType }) {
   const set = (k: string, v: unknown) => s.run('windowType.update', { typeId: t.id, hardware: { [k]: v } });
   return (
@@ -155,6 +212,7 @@ export function EditorPanel({ s, t, st }: { s: Session; t: WindowType; st: Windo
       ) : (
         <p class="hint">Výběr: klik na pole. Sloupek / Příčka: klik do pole ho v tom místě rozdělí.</p>
       )}
+      {t.kind === 'window' && <WallSection s={s} t={t} />}
       <HardwareSection s={s} t={t} />
       <OpeningSection s={s} t={t} st={st} />
       <CopyGrid s={s} t={t} />

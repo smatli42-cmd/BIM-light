@@ -44,7 +44,7 @@ interface PanelClick {
   readonly fx: (x: number) => number;
 }
 
-/** Klik do pole: Sloupek / Příčka ho v místě kliknutí rozdělí, Výběr ho vybere. */
+/** Klik do pole: Sloupek / Štulp / Příčka ho v místě kliknutí rozdělí, Výběr ho vybere. */
 function onPanelClick(s: Session, t: WindowType, st: WindowEditorState, c: PanelClick) {
   const svg = (c.e.currentTarget as SVGGraphicsElement).ownerSVGElement;
   const m = svg?.getScreenCTM();
@@ -52,9 +52,16 @@ function onPanelClick(s: Session, t: WindowType, st: WindowEditorState, c: Panel
   const p = new DOMPoint(c.e.clientX, c.e.clientY).matrixTransform(m.inverse());
   const x = c.fx(p.x);
   const z = -p.y;
-  const split = (dir: 'cols' | 'rows', at: number) =>
-    s.run('windowType.splitPanel', { typeId: t.id, path: c.path, dir, at: Math.round(at) });
+  const split = (dir: 'cols' | 'rows', at: number, bar?: number) =>
+    s.run('windowType.splitPanel', {
+      typeId: t.id,
+      path: c.path,
+      dir,
+      at: Math.round(at),
+      ...(bar !== undefined ? { bar } : {}),
+    });
   if (st.tool === 'cols') split('cols', x - c.rect.x0);
+  else if (st.tool === 'stulp') split('cols', x - c.rect.x0, 0);
   else if (st.tool === 'rows') split('rows', c.rect.z1 - z);
   else st.path = c.path;
   s.changed();
