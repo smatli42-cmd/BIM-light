@@ -58,6 +58,13 @@ describe(P, () => {
     expect(solids().every((x) => !x.rafter && own().has(x.materialId))).toBe(true);
   });
 
+  it(`${P}: ruční „jen krokve“ u jednovrstvé skladby nic neořízne (žádný pás ani dutina u štítu)`, () => {
+    const { solids, f, typeId } = scene([['Dřevo', 160, 'core']]);
+    f.run('roofType.setLayerOverhang', { typeId, layerIndex: 0, overhang: 'rafters' });
+    expect(solids().every((x) => !x.rafter)).toBe(true);
+    expect(Math.min(...solids().flatMap((x) => x.top.map((p) => p.x)))).toBeLessThan(-400);
+  });
+
   it(`${P}: ani volba „jen krokve“ nezmění materiál nosné vrstvy, která není dřevo ani krokve s izolací`, () => {
     const { solids, own, f, typeId } = scene([
       ['Železobeton', 200, 'core'],

@@ -27,10 +27,12 @@ export function layerOverhang(
   materials?: Model['materials'],
 ): LayerOverhang {
   const own = layers[i]?.overhang;
-  if (own) return own;
+  // „Jen krokve“ bez vrstvy nad sebou nemá co nést: vrstva jde do přesahu celá.
+  const above = i < layers.length - 1;
+  if (own) return own === 'rafters' && !above ? 'continue' : own;
   const core = layers.map((l) => l.function).lastIndexOf('core');
   if (core < 0 || i > core) return 'continue';
-  const rafters = i === core && i < layers.length - 1 && isRafterLayer(materials, layers[i]);
+  const rafters = i === core && above && isRafterLayer(materials, layers[i]);
   return rafters ? 'rafters' : 'stop';
 }
 
