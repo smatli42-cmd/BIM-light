@@ -54,7 +54,7 @@ describe(`AI scénář: navrh-most-nazivo / M2 – ověření snímkem`, () => {
   it('navrh-most-nazivo / M2, RC 7: po zápisu snímek (app.capture) a stav; pohled a výběr model nemění', () => {
     // Smyčka AI: zápis → app.view (3D, přiblížit) → app.selection → app.capture → app.state (chyby).
     const names = LIVE_VIEW_TOOLS.map((t) => t.name);
-    expect(names).toEqual(['app.capture', 'app.view', 'app.selection']);
+    expect(names).toEqual(['app.capture', 'app.view', 'app.selection', 'app.editor']);
     for (const t of LIVE_VIEW_TOOLS) {
       expect(LIVE_PAGE_TOOLS.has(t.name), t.name).toBe(true);
       expect(t.readOnly, t.name).toBe(true);
