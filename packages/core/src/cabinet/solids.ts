@@ -1,57 +1,48 @@
 // 3D tělesa skříně: každý dílec = kvádr (konvexní hranol) v souřadnicích modelu, s materiálem dílce,
-// oříznutý spodním lícem střechy nad ním (šikmina, N1b). Klíč tělesa = id dílce (3D okno, později export
-// glTF s označením dílců, návrh kap. 3c).
+// oříznutý spodním lícem střechy nad ním (šikmina, N1b; kvádr se může rozpadnout na víc konvexních kusů).
+// Klíč tělesa = id dílce, další kusy `:2`, `:3` (3D okno, později export glTF s označením dílců, kap. 3c).
 import type { Model } from '../model/types.ts';
 import type { StairSolid } from '../stair/solids.ts';
-import { p3, prism } from '../stair/prism.ts';
-import { clipByRoof, roofFacesOver } from './clip.ts';
-import { boardBox, boxOutline, cabinetBox, cabinetFrame } from './frame.ts';
+import { buildingUnderside, type RoofFace } from '../wall-roof/underside.ts';
+import { clipBoxByRoof } from './clip.ts';
+import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
 import { boardMaterialId } from './materials.ts';
 import type { Board, Cabinet } from './types.ts';
-import type { ZPlane } from '../wall-roof/underside.ts';
 
 export interface CabinetSolid extends StairSolid {
   readonly materialId: string | null;
   /** Dílec, ze kterého těleso je. */
   readonly boardId: string;
-  /** Těleso je seříznuté rovinou střechy (šikmina). */
+  /** Dílec je seříznutý rovinou střechy (šikmina). */
   readonly clipped: boolean;
 }
 
-/** Těleso jednoho dílce; `roof` = roviny spodního líce střechy nad skříní. Celý nad střechou = null. */
-export function boardSolid(
+/** Tělesa jednoho dílce; `roof` = spodní líc střech budovy. Celý nad střechou = []. */
+export function boardSolids(
   model: Model,
   c: Cabinet,
   b: Board,
-  roof: readonly ZPlane[] = [],
-): CabinetSolid | null {
+  roof: readonly RoofFace[] = [],
+): CabinetSolid[] {
   const f = cabinetFrame(model, c);
   const k = boardBox(b);
-  const ring = boxOutline(f, k);
   const z0 = f.z0 + k.z;
-  const box = prism(
-    ring.map((p) => p3(p, z0)),
-    ring.map((p) => p3(p, z0 + k.dz)),
-  );
-  const cut = clipByRoof(box, roof);
-  if (!cut) return null;
-  return {
-    faces: cut.faces,
-    key: `board:${b.id}`,
+  const r = clipBoxByRoof(boxOutline(f, k), z0, z0 + k.dz, roof);
+  const materialId = boardMaterialId(c, b);
+  return r.pieces.map((faces, i) => ({
+    faces,
+    key: i ? `board:${b.id}:${i + 1}` : `board:${b.id}`,
     boardId: b.id,
-    materialId: boardMaterialId(c, b),
-    clipped: cut.cut,
-  };
+    materialId,
+    clipped: r.cut,
+  }));
 }
 
-/** Roviny střechy nad půdorysem skříně (stejné pro všechny dílce). */
-export const cabinetRoof = (model: Model, c: Cabinet): ZPlane[] =>
-  roofFacesOver(model, c.storeyId, boxOutline(cabinetFrame(model, c), cabinetBox(c)));
+/** Dílec s kladnými rozměry (jen ten má těleso). */
+export const hasVolume = (b: Board) => b.length > 0 && b.width > 0 && b.thickness > 0;
 
 /** Tělesa všech dílců skříně (dílec s nulovým rozměrem nebo celý nad střechou vynechá). */
 export function cabinetSolids(model: Model, c: Cabinet): CabinetSolid[] {
-  const roof = cabinetRoof(model, c);
-  return c.boards
-    .filter((b) => b.length > 0 && b.width > 0 && b.thickness > 0)
-    .flatMap((b) => boardSolid(model, c, b, roof) ?? []);
+  const roof = buildingUnderside(model, c.storeyId);
+  return c.boards.filter(hasVolume).flatMap((b) => boardSolids(model, c, b, roof));
 }

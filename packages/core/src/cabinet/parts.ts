@@ -3,7 +3,7 @@
 import type { Model } from '../model/types.ts';
 import { boardMaterialId } from './materials.ts';
 import { ROLE_NAMES } from './roles.ts';
-import { cabinetSolids } from './solids.ts';
+import { cabinetSolids, hasVolume } from './solids.ts';
 import type { Board, BoardRole, Cabinet } from './types.ts';
 
 export interface PartRow {
@@ -30,7 +30,10 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 /** Dílce seříznuté střechou (těleso není celý kvádr nebo je celé nad střechou). */
 export function clippedBoards(model: Model, c: Cabinet): Set<string> {
   const solids = new Map(cabinetSolids(model, c).map((s) => [s.boardId, s]));
-  return new Set(c.boards.filter((b) => solids.get(b.id)?.clipped ?? true).map((b) => b.id));
+  // Dílec bez tělesa je celý nad střechou (dílec s nulovým rozměrem těleso nemá a seříznutý není).
+  return new Set(
+    c.boards.filter((b) => hasVolume(b) && (solids.get(b.id)?.clipped ?? true)).map((b) => b.id),
+  );
 }
 
 function keyOf(c: Cabinet, b: Board, clipped: boolean): string {
