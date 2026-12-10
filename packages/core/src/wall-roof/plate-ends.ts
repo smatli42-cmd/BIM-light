@@ -10,16 +10,17 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
-import { roofUndersideOf, zAt } from './underside.ts';
+import { zAt } from './underside.ts';
+import { wallRoofFaces } from './faces.ts';
 import { wallLine } from '../wall/taper.ts';
 
 const PARALLEL = Math.sin((15 * Math.PI) / 180);
 
-/** Vršek stěny v bodě bez zarážek o trámy: spodní líc připojené střechy + odsazení, jinak výška stěny. */
+/** Vršek stěny v bodě bez zarážek o trámy: líc připojené střechy (faces.ts) + odsazení, jinak výška stěny. */
 export function wallTopAt(model: Model, w: Wall, q: Vec2): number {
   const flat = wallTop(model, w);
   if (!w.roofAttach) return flat;
-  const f = roofUndersideOf(model, w.roofAttach.roofId).find((x) => pointInPolygon(q, x.polygon));
+  const f = (wallRoofFaces(model, w) ?? []).find((x) => pointInPolygon(q, x.polygon));
   return f ? zAt(f, q) + w.roofAttach.offset : flat;
 }
 

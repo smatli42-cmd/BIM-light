@@ -4,7 +4,8 @@ import { sectionContent } from '../section/content.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallQuantities } from '../schedule/quantities.ts';
-import { roofUndersideOf, zAt } from './underside.ts';
+import { findRoof } from '../roof/queries.ts';
+import { roofLayerUnderside, roofUndersideOf, zAt } from './underside.ts';
 
 const TAN40 = Math.tan((40 * Math.PI) / 180);
 
@@ -36,6 +37,16 @@ const underside = (f: ReturnType<typeof house>['f'], roofId: string, x: number, 
   return Math.min(...z);
 };
 
+/**
+ * Spodní líc krokví (R1 vrstva 2) – k němu dojde obvodová stěna pod hranou střechy; SDK a parozábrana končí
+ * na jejím vnitřním líci (fronta-pripominek PR1209-3, roof-overhang/walls.ts).
+ */
+const rafterUnderside = (f: ReturnType<typeof house>['f'], roofId: string, x: number, y: number) => {
+  const roof = findRoof(f.model, roofId);
+  const faces = roof ? roofLayerUnderside(f.model, roof, 2) : [];
+  return Math.min(...faces.map((p) => zAt(p, { x, y })));
+};
+
 describe('prvky stavby 11 / střechy S3: stěny se dořezávají ke střeše (Revit Připojit vršek, Archicad oříznout)', () => {
   it('prvky stavby 11: štítová zeď připojená ke střeše má vršek ve tvaru štítu (spodní líc střechy)', () => {
     const { f, left, roofId } = house();
@@ -43,8 +54,8 @@ describe('prvky stavby 11 / střechy S3: stěny se dořezávají ke střeše (Re
     const h = wallHeight(f.model, f.wall(left));
     expect(h.flatTop).toBe(3000);
     // Vrchol štítu = spodní líc v hřebeni nad osou stěny, kraje nad rohy u okapu.
-    expect(h.top).toBeCloseTo(underside(f, roofId, -150, 3000), 3);
-    expect(h.roofTop?.min).toBeCloseTo(underside(f, roofId, -150, 0), 3);
+    expect(h.top).toBeCloseTo(rafterUnderside(f, roofId, -150, 3000), 3);
+    expect(h.roofTop?.min).toBeCloseTo(rafterUnderside(f, roofId, -150, 0), 3);
     // Spodní líc stoupá se sklonem 40°: 3000 mm vodorovně = 3000 × tg 40° výš.
     expect(h.top - (h.roofTop?.min ?? 0)).toBeCloseTo(3000 * TAN40, 3);
   });
@@ -54,8 +65,8 @@ describe('prvky stavby 11 / střechy S3: stěny se dořezávají ke střeše (Re
     f.run('wall.attachRoof', { wallIds: [top] });
     const h = wallHeight(f.model, f.wall(top));
     // Vnější líc (y = 6300) u referenční čáry, vnitřní líc (y = 6000) o 300 × tg 40° výš.
-    expect(h.roofTop?.min).toBeCloseTo(underside(f, roofId, 5000, 6300), 3);
-    expect(h.roofTop?.max).toBeCloseTo(underside(f, roofId, 5000, 6000), 3);
+    expect(h.roofTop?.min).toBeCloseTo(rafterUnderside(f, roofId, 5000, 6300), 3);
+    expect(h.roofTop?.max).toBeCloseTo(rafterUnderside(f, roofId, 5000, 6000), 3);
     expect((h.roofTop?.max ?? 0) - (h.roofTop?.min ?? 0)).toBeCloseTo(300 * TAN40, 3);
   });
 
@@ -114,7 +125,7 @@ describe('prvky stavby 11 / střechy S3: stěny se dořezávají ke střeše (Re
     const [sid] = f.run('section.create', { start: { x: -150, y: -2000 }, end: { x: -150, y: 8000 } });
     const content = sectionContent(f.model, f.model.sections[sid as string] as never);
     const row = content.cut.find((c) => c.elementId === left);
-    expect(row?.top).toBeCloseTo(underside(f, roofId, -150, 3000), -1);
+    expect(row?.top).toBeCloseTo(rafterUnderside(f, roofId, -150, 3000), -1);
   });
 
   it('plán stěn Z8 / střechy S3: objem volné stěny napříč hřebenem = tloušťka × plocha pod spodním lícem', () => {

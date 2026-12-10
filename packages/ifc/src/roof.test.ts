@@ -96,8 +96,9 @@ describe('prvky stavby 11: střecha v IFC jako IfcRoof z IfcSlab ROOF (ověřeno
         maxZ = Math.max(maxZ, y);
       }
     }
-    // web-ifc převádí mm na metry a výšku na osu Y: vrchol štítu = spodní líc střechy v hřebeni (5,751 m).
-    expect(maxZ).toBeCloseTo(5.751, 2);
+    // web-ifc převádí mm na metry a výšku na osu Y: vrchol štítu = spodní líc krokví v hřebeni (5,769 m) –
+    // SDK a parozábrana končí na vnitřním líci štítové zdi (fronta-pripominek PR1209-3).
+    expect(maxZ).toBeCloseTo(5.769, 2);
     m.close();
   });
 });

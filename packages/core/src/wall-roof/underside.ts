@@ -51,15 +51,15 @@ export function planeOf(pts: readonly Vec3[]): ZPlane | null {
 
 const cache = new WeakMap<Model, Map<string, RoofFace[]>>();
 
-/** Líc střechy po rovinách: spodní líc nejspodnější vrstvy, nebo horní líc nejvyšší vrstvy. */
-function roofFaces(model: Model, roof: Roof, side: 'bottom' | 'top'): RoofFace[] {
+/** Líc střechy po rovinách: spodní líc vrstvy `at` (výchozí nejspodnější), nebo horní líc nejvyšší vrstvy. */
+function roofFaces(model: Model, roof: Roof, side: 'bottom' | 'top', at = 0): RoofFace[] {
   let byRoof = cache.get(model);
   if (!byRoof) cache.set(model, (byRoof = new Map()));
-  const key = `${roof.id}/${side}`;
+  const key = `${roof.id}/${side}/${at}`;
   const hit = byRoof.get(key);
   if (hit) return hit;
   const solids = roofSolids(model, roof);
-  const layer = side === 'bottom' ? 0 : Math.max(0, ...solids.map((x) => x.layer));
+  const layer = side === 'bottom' ? at : Math.max(0, ...solids.map((x) => x.layer));
   const out: RoofFace[] = [];
   for (const s of solids.filter((x) => x.layer === layer)) {
     const plane = planeOf(s[side]);
@@ -73,6 +73,13 @@ function roofFaces(model: Model, roof: Roof, side: 'bottom' | 'top'): RoofFace[]
 
 /** Spodní líc střechy po rovinách (mnohoúhelníky se v půdorysu nepřekrývají). */
 export const roofUnderside = (model: Model, roof: Roof): RoofFace[] => roofFaces(model, roof, 'bottom');
+
+/**
+ * Spodní líc vrstvy `layer` (napojení obvodové stěny – roof-overhang/walls.ts: vrstvy pod ní končí na
+ * vnitřním líci stěny, stěna dojde až k ní).
+ */
+export const roofLayerUnderside = (model: Model, roof: Roof, layer: number): RoofFace[] =>
+  roofFaces(model, roof, 'bottom', layer);
 
 /** Horní líc střechy po rovinách (spodek stěny vikýře, Revit „Attach Base“). */
 export const roofTopside = (model: Model, roof: Roof): RoofFace[] => roofFaces(model, roof, 'top');

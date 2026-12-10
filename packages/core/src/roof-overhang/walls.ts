@@ -1,7 +1,8 @@
-// Vrstvy „končí u stěny“ nad stěnou připojenou ke střeše (fronta-pripominek PR1209-3, 2026-12-10): vrstvy
-// skladby pod první vrstvou, která jde do přesahu (SDK, parozábrana), končí na vnitřním líci stěny pod hranou
-// obrysu a nepokračují přes zeď ven. Vršek stěny se dál řídí jejím nastavením (Vršek ke střeše, odsazení od
-// spodního líce) – nová pravidla napojení vrstev se nevymýšlejí. Platí pro řez, pohled, 3D i IFC.
+// Napojení střechy na stěnu připojenou ke střeše (fronta-pripominek PR1209-3, 2026-12-10; Archicad oříznutí
+// stěny střechou, Revit Attach Top): vrstvy „končí u stěny“ pod první vrstvou, která jde do přesahu (SDK,
+// parozábrana), končí na vnitřním líci stěny pod hranou obrysu a nepokračují přes zeď ven; vršek stěny
+// dojde ke spodní ploše té první vrstvy (wall-roof/faces.ts), takže po nich nad zdí nezůstane mezera.
+// Odsazení vršku stěny je přídavek. Platí pro řez, pohled, 3D, výkaz i IFC.
 import { dist, dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -19,6 +20,8 @@ export interface RoofWallJunction {
   readonly first: number;
   /** Hrana obrysu → vnitřní líc stěny pod ní, vzdálenost od referenční čáry hrany dovnitř (mm). */
   readonly inner: ReadonlyMap<number, number>;
+  /** Stěny pod hranami – vršek dojde ke spodní ploše vrstvy `first`. */
+  readonly walls: ReadonlySet<Id>;
 }
 
 /** Vnější líc stěny smí ležet uvnitř za referenční čárou hrany nejvýš o tolik (mm). */
@@ -60,14 +63,17 @@ function junction(model: Model, roof: Roof): RoofWallJunction | null {
   if (first <= 0) return null;
   const edges = roofGeometry(model, roof).edges;
   const inner = new Map<number, number>();
+  const walls = new Set<Id>();
   for (const w of allWalls(model)) {
     if (w.roofAttach?.roofId !== roof.id) continue;
     const pts = wallFootprint(model, w);
     edges.forEach((e, i) => {
       const d = edgeInner(e, w, pts);
       // Víc stěn pod jednou hranou: rovina ořezu je jedna na hranu – vnitřní líc nejtenčí stěny.
-      if (d !== null) inner.set(i, Math.min(d, inner.get(i) ?? Infinity));
+      if (d === null) return;
+      walls.add(w.id);
+      inner.set(i, Math.min(d, inner.get(i) ?? Infinity));
     });
   }
-  return inner.size ? { first, inner } : null;
+  return walls.size ? { first, inner, walls } : null;
 }

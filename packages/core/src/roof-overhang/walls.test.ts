@@ -1,7 +1,8 @@
 // Fronta připomínek PR1209-3 (hlášení uživatele 2026-12-10): v řezu SDK střechy nekončí u stěny a běží přes
 // celou zeď ven. Uživatel upřesnil: „napojení je určené v nastavení, ale minimálně by měl sádrokarton skončit
-// u stěny a dále nepokračovat.“ Vrstvy „končí u stěny“ proto končí na vnitřním líci stěny připojené ke
-// střeše; vršek stěny se dál řídí jejím nastavením (Vršek ke střeše › odsazení od spodního líce).
+// u stěny a dále nepokračovat.“ a pak: „místo něj je tam mezera… nosná část stěny ani izolace nenavazují
+// přímo na nosnou část střechy.“ Vrstvy „končí u stěny“ končí na vnitřním líci stěny připojené ke střeše a
+// vršek stěny dojde ke spodnímu líci první vrstvy nad zdí (Archicad oříznutí střechou, Revit Attach Top).
 import { describe, expect, it } from 'vitest';
 import { sectionContent } from '../section/content.ts';
 import { roofLayers } from '../roof/queries.ts';
@@ -78,7 +79,7 @@ describe(P, () => {
     }
   });
 
-  it(`${P}: vršek stěny podle nastavení – bez odsazení pod spodní líc střechy, s odsazením až ke krokvím`, () => {
+  it(`${P}: vršek stěny dojde sám ke spodnímu líci krokví (bez mezery po SDK), odsazení je přídavek`, () => {
     const { f, walls, roof, roofId } = house();
     const top = (q: Vec2) => Math.min(...roofUnderside(f.model, roof()).map((x) => zAt(x, q)));
     const check = (lift: number) => {
@@ -90,10 +91,23 @@ describe(P, () => {
           for (const q of p.polygon) expect(zAt(p.top, q)).toBeCloseTo(top(q) + lift, 0);
       }
     };
-    check(0);
-    // Uživatel spojí izolace odsazením vršku o vrstvy pod krokvemi (EPS stěny se potká s izolací krokví).
-    f.run('wall.attachRoof', { wallIds: walls, roofId, offset: TO_RAFTERS });
     check(TO_RAFTERS);
+    f.run('wall.attachRoof', { wallIds: walls, roofId, offset: -100 });
+    check(TO_RAFTERS - 100);
+  });
+
+  it(`${P}: řez napříč okapem – omítka i EPS sahají ke krokvím, EPS se potká s izolací krokví`, () => {
+    const { f, roof } = house();
+    const [sid] = f.run('section.create', { start: { x: 5000, y: -2000 }, end: { x: 5000, y: 8000 } });
+    const content = sectionContent(f.model, f.model.sections[sid as string] as never);
+    const under = (y: number) =>
+      Math.min(...roofUnderside(f.model, roof()).map((x) => zAt(x, { x: 5000, y }))) + TO_RAFTERS;
+    // u = y + 2000: okapová stěna y −465 … 0 (EPS −465 … −315, omítka −15 … 0).
+    const wall = content.cut.find((c) => c.category === 'wall' && c.u0 < 2000);
+    const eps = wall?.pieces.find((p) => p.u0 < 1600);
+    const plaster = wall?.pieces.find((p) => p.u1 > 1990);
+    expect(eps?.top).toBeCloseTo(under(-315), -1);
+    expect(plaster?.top).toBeCloseTo(under(0), -1);
   });
 
   it(`${P}: střecha podle obrysu budovy (hranice na líci zdiva) – SDK končí na vnitřním líci, krokve beze změny`, () => {

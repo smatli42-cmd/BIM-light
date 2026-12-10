@@ -7,7 +7,8 @@ import type { Beam } from '../beam/types.ts';
 import { wallRoofTop } from '../queries/wall-roof.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
-import { roofUndersideOf, zAt } from './underside.ts';
+import { findRoof } from '../roof/queries.ts';
+import { roofLayerUnderside, zAt } from './underside.ts';
 
 /** Dům 10 × 6 m (Zdivo 300 ven), nadezdívka 1000, sedlová 40°, okapové zdi nahoře a dole připojené. */
 function house() {
@@ -72,7 +73,10 @@ describe('hlášení uživatele 2026-11-28 / pozednice: stěna připojená ke st
     const h = wallHeight(f.model, f.wall(top));
     expect(h.roofTop?.min).toBeCloseTo(Math.min(...zs), 3);
     expect(h.roofTop?.max).toBeCloseTo(before.roofTop?.max ?? 0, 3);
-    const under = Math.min(...roofUndersideOf(f.model, roofId).map((p) => zAt(p, { x: 5000, y: 6000 })));
+    // Obvodová zeď dojde ke spodnímu líci krokví (vrstva 2), ne pod SDK (fronta-pripominek PR1209-3).
+    const roof = findRoof(f.model, roofId);
+    const faces = roof ? roofLayerUnderside(f.model, roof, 2) : [];
+    const under = Math.min(...faces.map((p) => zAt(p, { x: 5000, y: 6000 })));
     expect(h.roofTop?.max).toBeCloseTo(under, 3);
   });
 

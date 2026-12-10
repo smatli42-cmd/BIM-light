@@ -14,15 +14,12 @@ import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
 import { beamStops, type TopStop } from './beam-stops.ts';
 import { onBase, prismTopRange, roofPrisms, type Prism } from './prisms.ts';
-import { roofTopsideOf, roofUnderside, roofUndersideOf, zAt, type RoofFace } from './underside.ts';
+import { roofTopsideOf, roofUnderside, zAt, type RoofFace } from './underside.ts';
+import { wallRoofFaces } from './faces.ts';
 import { wallFootprint } from './footprint.ts';
 
 export { wallFootprint } from './footprint.ts';
-
-/** Plochy spodního líce střechy, ke které je stěna připojená (bez vazby null). */
-export function wallRoofFaces(model: Model, wall: Wall): RoofFace[] | null {
-  return wall.roofAttach ? roofUndersideOf(model, wall.roofAttach.roofId) : null;
-}
+export { wallRoofFaces } from './faces.ts';
 
 const topCache = new WeakMap<Model, Map<Id, { min: number; max: number } | null>>();
 
