@@ -24,10 +24,16 @@ interface Delta {
   readonly top: number;
 }
 
-/** Změna šířky / výšky otvoru od ostění jednoho líce ve vzdálenosti `u` od líce (zóna délky `zone`). */
+/**
+ * Začátek ozubu od líce: ozub sahá vždy až k rámu (Archicad, vzor uživatele 2026-12-10); hloubka = tloušťka
+ * ozubu před rámem, 0 = celá zóna od líce k rámu (Rozhodl Code 35).
+ */
+const rebateFrom = (r: Reveal, zone: number): number => (r.depth > 0 ? Math.max(0, zone - r.depth) : 0);
+
+/** Změna šířky / výšky otvoru od ostění jednoho líce ve vzdálenosti `u` od líce (zóna k rámu délky `zone`). */
 function revealDelta(r: Reveal, u: number, zone: number): Delta {
   let d = 0;
-  if (r.kind === 'rebate' && u < Math.min(r.depth, zone)) d = -r.width;
+  if (r.kind === 'rebate' && u >= rebateFrom(r, zone) && u < zone) d = -r.width;
   if (r.kind === 'splay' && zone > 0) d = r.width * Math.max(0, 1 - u / zone);
   return { left: r.left ? d : 0, right: r.right ? d : 0, top: r.top ? d : 0 };
 }
@@ -80,9 +86,21 @@ export function profileOf(p: FillPlace): Profile {
           : { left: 0, right: 0, top: 0 },
     );
   const e = 0.001;
-  const rebExt = Math.min(ex.depth, dExt);
-  const rebInt = T - Math.min(inn.depth, dInt);
-  const raw = [0, dExt, T - dInt, T, rebExt - e, rebExt + e, rebInt - e, rebInt + e];
+  // Zlomy ostění: začátek ozubu od líce a rám (ozub končí těsně u rámu).
+  const extFrom = rebateFrom(ex, dExt);
+  const intFrom = T - rebateFrom(inn, dInt);
+  const raw = [
+    0,
+    dExt,
+    T - dInt,
+    T,
+    extFrom - e,
+    extFrom + e,
+    dExt - e,
+    T - dInt + e,
+    intFrom - e,
+    intFrom + e,
+  ];
   const samples = [...new Set(raw.filter((x) => x >= 0 && x <= T))].sort((a, b) => a - b);
   return { outline: openingShape(v), delta, samples, thickness: T };
 }

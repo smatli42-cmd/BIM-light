@@ -90,9 +90,9 @@ test('značky oken 9 (připomínka uživatele 2026-12-10): ostění v editoru ok
   await page.getByTestId('we-reveal-exterior').selectOption('rebate');
   await expect
     .poll(async () => (await model(page)).windowTypes[typeId]!.reveals.exterior)
-    .toMatchObject({ kind: 'rebate', width: 50, depth: 65 });
+    .toMatchObject({ kind: 'rebate', width: 50, depth: 0 });
   await expect.poll(() => preview.innerHTML()).not.toBe(svg0);
-  await expect(page.getByTestId('we-reveal-exterior-depth')).toHaveValue('65');
+  await expect(page.getByTestId('we-reveal-exterior-depth')).toHaveValue('0');
 });
 
 test('značky oken 10 (připomínka uživatele 2026-12-10): vlastnosti okna → editor typů ↔ grafický editor, náhled značky v obou', async ({

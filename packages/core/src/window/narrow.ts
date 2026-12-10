@@ -24,7 +24,7 @@ export function rebateNarrowing(model: Model, o: Opening): Narrowing {
   const p = fillPlace(model, o);
   if (!p) return NONE;
   const { exterior, interior } = revealsOf(p.type);
-  const rs = [exterior, interior].filter((r) => r.kind === 'rebate' && r.width > 0 && r.depth > 0);
+  const rs = [exterior, interior].filter((r) => r.kind === 'rebate' && r.width > 0);
   if (!rs.length) return NONE;
   // Vlevo / vpravo v pohledu ze strany otvírání; zrcadlení je prohodí (jako výřez, window/cut.ts).
   const l = rebates(rs, p.fill.mirror ? 'right' : 'left');

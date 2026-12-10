@@ -24,7 +24,7 @@ export interface Reveal {
   readonly kind: 'straight' | 'rebate' | 'splay';
   /** Zalomené: šířka ozubu (o kolik je otvor u líce užší); šikmé: rozšíření u líce (mm, na stranu). */
   readonly width: number;
-  /** Zalomené: hloubka ozubu od líce (mm). */
+  /** Zalomené: tloušťka ozubu před rámem (mm); 0 = od líce až k rámu (Rozhodl Code 35). */
   readonly depth: number;
   readonly left: boolean;
   readonly right: boolean;

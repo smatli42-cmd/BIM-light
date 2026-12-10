@@ -275,16 +275,21 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     (`sills.outer.side` / `sills.inner.side`, chybí = 20 mm jako dřív, bez změny `SCHEMA_VERSION`); platí
     v půdorysu, pohledu, řezu i 3D (jeden obrys `sillOutlines`). Hodnota je u typu jako ostatní parametry parapetu.
 33. Ostění (připomínka uživatele 2026-12-10 „nefunguje ostění“): přepnutí druhu s nulovými rozměry dá
-    výchozí ozub (`window/reveal.ts`): zalomené 50 × 65 (šířka rámu × půl cihly), šikmé rozšíření 100 na
-    stranu; dřív se druh uložil s nulami a nic se nezměnilo. Ostění je i v editoru okna (Ve stěně) s náhledem
-    značky; u bezrámového okna se skryje (ostění určuje rám). Pole „šířka“ se v info boxu jmenuje „Ozub /
-    rozšíření na stranu“ (dřív omylem „Šířka otvoru“). Mezi zalomeným a šikmým se rozměry nepřenášejí.
+    výchozí ozub (`window/reveal.ts`): zalomené 50 mm od líce až k rámu, šikmé rozšíření 100 na stranu; dřív
+    se druh uložil s nulami a nic se nezměnilo. Ostění je i v editoru okna (Ve stěně) s náhledem značky; u
+    bezrámového okna se skryje (ostění určuje rám). Pole „šířka“ se v info boxu jmenuje „Ozub / rozšíření na
+    stranu“ (dřív omylem „Šířka otvoru“). Mezi zalomeným a šikmým se rozměry nepřenášejí.
 34. Dva editory okna (připomínka uživatele 2026-12-10, podle Revitu „Upravit typ“ → vlastnosti typu,
     „Upravit rodinu“ → grafický editor): „Upravit typ v editoru…“ ve vlastnostech okna otevře základní
     editor typů na tomto typu; dvojklik na okno dál otevírá grafický editor. Grafický editor má tlačítko
     „⇄ Základní editor“ a editor typů „⇄ Grafický editor“ (týž typ, oba směry); grafický otevřený z editoru
     typů se po Hotovo / Esc vrátí do něj. Totéž umí AI nástrojem `app_editor` (open: types / graphic / none).
     Náhled půdorysné značky je v obou editorech (v základním pod pohledem typu).
+35. Zalomené ostění (připomínka uživatele 2026-12-10 „ostění stále nefunguje“): ozub sahá vždy až k rámu
+    (Archicad rebate, vzor uživatele – líc stěny přesahuje přes rám); `depth` = tloušťka ozubu před rámem,
+    0 = od líce až k rámu. Dřív se hloubka měřila od líce, takže u zateplené stěny s rámem ve zdivu ležel
+    ozub 65 mm jen v izolaci daleko před rámem a polodrážka nebyla vidět. Kóta nejužšího místa platí pro
+    každou hloubku ozubu.
 
 ## Další krok (čeká na uživatele)
 

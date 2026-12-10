@@ -1,6 +1,7 @@
 // Info box – záložka Typ okna / dveří (Ardit „Typ okna (IfcWindowType)“, katalog okna-dveře 22): pole se
 // generují z popisu parametrů příkazu windowType.update (základ 15b), každá změna = jeden příkaz (Undo).
 import {
+  DEFAULT_INSULATION_OVERLAP,
   DEFAULT_LINTEL,
   describeGrid,
   EMPTY_PROPS,
@@ -135,8 +136,9 @@ const GROUPS: readonly [string, string[], string[] | null, 'window' | 'door' | n
 const at = (t: WindowType, path: string[]): Obj => {
   if (path[0] === 'lintel') return (t.lintel ?? { ...DEFAULT_LINTEL, on: false }) as unknown as Obj;
   const v = path.reduce<Obj>((o, k) => (o[k] ?? {}) as Obj, t as unknown as Obj);
-  // Přesah parapetu do stran: chybí v datech = výchozí (sillSideOf).
-  return path[0] === 'sills' ? { ...v, side: sillSideOf(t, path[1] as 'inner' | 'outer') } : v;
+  // Hodnoty, které v datech chybí, ukázat výchozí (přesah parapetu do stran, přesah zateplení přes rám).
+  if (path[0] === 'sills') return { ...v, side: sillSideOf(t, path[1] as 'inner' | 'outer') };
+  return path.length ? v : { ...v, insulationOverlap: t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP };
 };
 
 function TypeButtons({ s, t }: { s: Session; t: WindowType }) {

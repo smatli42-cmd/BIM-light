@@ -4,10 +4,10 @@ import type { Reveal } from './types.ts';
 
 /**
  * Výchozí rozměry po přepnutí druhu ostění, když jsou nulové (připomínka uživatele 2026-12-10, Rozhodl Code
- * 33): polodrážka = ozub o šířce rámu 50 do hloubky půl cihly 65, šikmé = rozšíření 100 na stranu.
+ * 33, 35): polodrážka = ozub o šířce rámu 50 od líce až k rámu (hloubka 0 = celá), šikmé = rozšíření 100.
  */
 export const REVEAL_DEFAULTS = {
-  rebate: { width: 50, depth: 65 },
+  rebate: { width: 50, depth: 0 },
   splay: { width: 100, depth: 0 },
 } as const;
 

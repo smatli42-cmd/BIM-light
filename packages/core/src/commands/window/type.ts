@@ -43,7 +43,7 @@ const REVEAL: JsonSchema = S.object(
   {
     kind: S.enumOf(REVEAL_KINDS, 'rovné, zalomené (polodrážka), šikmé'),
     width: num('zalomené: šířka ozubu; šikmé: rozšíření u líce (mm)'),
-    depth: num('zalomené: hloubka ozubu od líce (mm)'),
+    depth: num('zalomené: tloušťka ozubu před rámem (mm), 0 = od líce až k rámu'),
     left: { type: 'boolean' },
     right: { type: 'boolean' },
     top: { type: 'boolean' },
