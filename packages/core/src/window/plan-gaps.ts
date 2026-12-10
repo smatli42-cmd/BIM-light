@@ -12,6 +12,26 @@ import type { Wall } from '../wall/types.ts';
 import { fillPlanSlice } from './cut.ts';
 import { planRing, sOfX } from './place.ts';
 
+/**
+ * Obrys bez zdvojených a přímých vrcholů: zlomy ostění se vzorkují ±0,001 mm (window/cut.ts) a takové
+ * mikrohrany rozbijí slučování kousků vrstvy (junction mergePieces) – stěna by z půdorysu zmizela.
+ */
+function cleanRing(pts: readonly Vec2[]): Vec2[] {
+  const out: Vec2[] = [];
+  for (const q of pts) {
+    const last = out[out.length - 1];
+    if (!last || Math.hypot(q.x - last.x, q.y - last.y) > 0.05) out.push(q);
+  }
+  while (out.length > 1 && Math.hypot(out[0]!.x - out.at(-1)!.x, out[0]!.y - out.at(-1)!.y) <= 0.05)
+    out.pop();
+  const straight = (a: Vec2, b: Vec2, c: Vec2) =>
+    Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) <=
+    1e-3 * Math.hypot(c.x - a.x, c.y - a.y);
+  return out.filter(
+    (q, i) => !straight(out[(i - 1 + out.length) % out.length]!, q, out[(i + 1) % out.length]!),
+  );
+}
+
 /** Mezery od výplně s tvarem / ostěním v rovině řezu `level` (nad ±0,000), nebo null = běžný otvor. */
 export function shapedFillGaps(model: Model, wall: Wall, o: Opening, level: number): Gap[] | null {
   const hit = fillPlanSlice(model, o, level);
@@ -38,10 +58,7 @@ export function shapedFillGaps(model: Model, wall: Wall, o: Opening, level: numb
     const pieces = pc.difference([ring(band)], [ring(poly)]);
     // Jen vnější obrysy (bez uzavíracího bodu); díra by znamenala otvor, který stěnu nepřeruší celou.
     const extras = pieces.map(([outer]) =>
-      planRing(
-        p,
-        (outer ?? []).slice(0, -1).map(([x, y]) => ({ x, y })),
-      ),
+      planRing(p, cleanRing((outer ?? []).slice(0, -1).map(([x, y]) => ({ x, y })))),
     );
     return extras.length ? { layer: l.index, keep, extras } : { layer: l.index, keep };
   });
