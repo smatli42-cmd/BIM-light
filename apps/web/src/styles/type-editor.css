@@ -83,6 +83,20 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
+/* Okna: pohled typu a pod ním náhled půdorysné značky – oba se vejdou (připomínka uživatele 2026-12-10). */
+.te-preview {
+  min-height: 0;
+  overflow: auto;
+}
+.te-preview .we-elevation {
+  flex: 1 1 0;
+  min-height: 12rem;
+  height: auto;
+}
+.te-preview .we-plan {
+  max-height: none;
+  width: 100%;
+}
 .te-preview .type-preview {
   max-width: 100%;
   cursor: pointer;

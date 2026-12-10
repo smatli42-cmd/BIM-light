@@ -17,6 +17,7 @@ import { SchemaForm } from '../SchemaForm.tsx';
 import {
   LINTEL_LABELS,
   OPTIONS,
+  FRAME_LABELS,
   PROP_LABELS,
   REVEAL_KINDS,
   REVEAL_LABELS,
@@ -81,6 +82,7 @@ function Group({
           ...WINDOW_LABELS,
           ...(lintel ? LINTEL_LABELS : {}),
           ...(path[0] === 'reveals' ? REVEAL_LABELS : {}),
+          ...(path[0] === 'frame' ? FRAME_LABELS : {}),
         }}
         options={{
           ...OPTIONS,

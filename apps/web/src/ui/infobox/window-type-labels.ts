@@ -40,6 +40,12 @@ export const WINDOW_LABELS: Record<string, string> = {
   product: 'Výrobek kování',
 };
 
+/** Popisky skupiny Rám a křídlo (šířka profilu, ne otvoru). */
+export const FRAME_LABELS: Record<string, string> = {
+  width: 'Šířka rámu',
+  depth: 'Hloubka rámu',
+};
+
 /** Popisky skupin Ostění (šířka a hloubka ozubu, ne otvoru – připomínka uživatele 2026-12-10). */
 export const REVEAL_LABELS: Record<string, string> = {
   kind: 'Druh',
