@@ -184,7 +184,12 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
   it(`${K} 9 (připomínka uživatele 2026-12-10 „ostění stále nefunguje“): zalomené ostění sahá až k rámu i v zateplené stěně`, () => {
     const f = fixture();
     const w = f.line(vec(0, 0), vec(6000, 0), { typeId: f.type('Obvodová zateplená 465') });
-    const [o, typeId] = f.run('window.place', { wallId: w, template: 'okno-1k', offset: 2000, openSide: 'ref' });
+    const [o, typeId] = f.run('window.place', {
+      wallId: w,
+      template: 'okno-1k',
+      offset: 2000,
+      openSide: 'ref',
+    });
     const place = () => fillPlace(f.model, f.model.openings[o as string]!)!;
     const p0 = place();
     // Rám uprostřed zdiva – daleko od vnějšího líce zateplení.
