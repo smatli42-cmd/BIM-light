@@ -1,5 +1,6 @@
 // Oříznutí obecných těles (trojúhelníky a hrany, např. střecha) rovinou a ořezovým kvádrem.
 import type { CutPlane3d } from '@bim-light/core';
+import { capOf, crossPoint } from './clip-cap.ts';
 import type { Solid } from './solids.ts';
 
 type P = [number, number, number];
@@ -16,10 +17,7 @@ export function cutTriangles(pos: readonly number[], p: CutPlane3d): number[] {
       const b = tri[(k + 1) % 3] as P;
       const [da, db] = [d(a), d(b)];
       if (da >= 0) poly.push(a);
-      if (da >= 0 !== db >= 0) {
-        const t = da / (da - db);
-        poly.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
-      }
+      if (da >= 0 !== db >= 0) poly.push(crossPoint(a, b, da, db));
     });
     for (let j = 1; j + 1 < poly.length; j++)
       out.push(...(poly[0] as P), ...(poly[j] as P), ...(poly[j + 1] as P));
@@ -45,13 +43,14 @@ export function cutSegments(pos: readonly number[], p: CutPlane3d): number[] {
   return out;
 }
 
-/** Těleso s trojúhelníky oříznuté rovinami; null = nic nezbylo. */
+/** Těleso s trojúhelníky oříznuté rovinami; řez dostane víko (plné těleso). null = nic nezbylo. */
 export function cutMeshSolid(s: Solid, planes: readonly CutPlane3d[]): Solid | null {
   let mesh = s.mesh ?? [];
   let edges = s.edges ?? [];
   for (const p of planes) {
-    mesh = cutTriangles(mesh, p);
-    edges = cutSegments(edges, p);
+    const cap = capOf(mesh, p);
+    mesh = [...cutTriangles(mesh, p), ...cap.mesh];
+    edges = [...cutSegments(edges, p), ...cap.edges];
   }
   return mesh.length ? { ...s, mesh, ...(s.edges && { edges }) } : null;
 }
