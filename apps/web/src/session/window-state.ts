@@ -91,10 +91,17 @@ export function openWindowEditorKind(s: Session): { open: 'graphic' | 'types' | 
  * do grafického (z editoru typů se Hotovo vrátí zpět), do základního editoru typů, nebo zavřít.
  */
 export function switchWindowEditor(s: Session, to: 'graphic' | 'types' | 'none', typeId: Id) {
-  if (to === 'graphic') return openWindowEditor(s, typeId, s.typeEditor !== null);
+  const e = windowUi(s).editor;
+  if (to === 'graphic') {
+    // Už otevřený grafický editor téhož typu zůstane, jak je (nástroj, výběr pole, návrat do editoru typů).
+    if (e?.typeId === typeId) return;
+    return openWindowEditor(s, typeId, e ? !!e.back : s.typeEditor !== null);
+  }
   windowUi(s).editor = null;
   dropMaterialPick(s);
-  s.typeEditor = to === 'types' ? typeId : null;
+  if (to === 'types') s.typeEditor = typeId;
+  // Zavřít jen editor okna – editor typů stěny, střechy… zůstane otevřený.
+  else if (s.typeEditor && s.model.windowTypes[s.typeEditor]) s.typeEditor = null;
   s.changed();
 }
 

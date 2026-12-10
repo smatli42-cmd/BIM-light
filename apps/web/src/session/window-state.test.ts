@@ -49,6 +49,20 @@ describe('STAV-okna-dvere Rozhodl Code 34: dva editory okna', () => {
     expect(openWindowEditorKind(s)).toEqual({ open: 'types', typeId });
   });
 
+  it('kontrola rozdílu: zavřít editor okna nezavře editor typu stěny; opakované graphic zachová návrat', () => {
+    const { s, typeId } = setup();
+    s.typeEditor = s.wallTypeId;
+    switchWindowEditor(s, 'none', '');
+    expect(s.typeEditor).toBe(s.wallTypeId);
+    s.typeEditor = typeId;
+    switchWindowEditor(s, 'graphic', typeId);
+    windowUi(s).editor!.tool = 'cols';
+    switchWindowEditor(s, 'graphic', typeId);
+    expect(windowUi(s).editor!.tool).toBe('cols');
+    closeWindowEditor(s);
+    expect(openWindowEditorKind(s)).toEqual({ open: 'types', typeId });
+  });
+
   it('základy 6, 15: přepnutí editorů jde i příkazem app.editor (stejná funkce jako tlačítka)', () => {
     const { s, typeId } = setup();
     expect(liveEditor(s, { open: 'graphic', typeId })).toMatchObject({ ok: true, data: { open: 'graphic' } });
