@@ -41,6 +41,19 @@ jako kresba: posuneš okno a výkres se přepočítá.
 
 Vyzkoušej na ukázce [výkres obkladu](ukazka:vykres-obkladu).
 
+### Orientační půdorys a rozmístění výřezů
+
+Vlevo od pohledů je **orientační půdorys** místnosti: jen stěny šedou výplní, u každého líce písmeno stejné
+jako nadpis pohledu (u příčky obě strany i čelo) a uprostřed razítko místnosti. Podle něj snadno najdeš, kterou
+stěnu pohled ukazuje. Barvu výplně mění styl nebo pravidlo grafiky (kategorie 2D kresba).
+
+Každý pohled, podlaha, strop, legenda i půdorys je **výřez**, který jde přesunout myší (jako pohled na listu
+v Revitu nebo Archicadu): najeď na nadpis nebo kóty pohledu – ukáže se čárkovaný rámeček – a táhni; legendu
+a půdorys chytíš kdekoli. Klik do stěny dál vybírá zóny a díly. Posun je jeden krok Zpět a uloží se s projektem.
+**Rozmístit znovu automaticky** v záhlaví okna vrátí výchozí rozmístění.
+
+Vyzkoušej na ukázce [orientační půdorys a výřezy](ukazka:obklad-vyrezy).
+
 ## Posun počátku spárořezu
 
 **Počátek spárořezu** je bod, od kterého se kladou dlaždice (roh první celé dlaždice). Obkladač ho volí tak,

@@ -3,6 +3,30 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
+## Orientační půdorys a volné výřezy (fronta PR1210-1, PR1210-2; 2026-12-10; náhled `obklad-vyrezy`, scéna `?ukazka=obklad-vyrezy`)
+
+Akceptační list:
+
+1. Výkres obkladu místnosti s krátkou příčkou (náčrt uživatele, 1.02): vlevo od pohledů orientační půdorys –
+   jen stěny jednotnou šedou výplní bez šrafy, písmena A–H u líců (obě strany i čelo příčky), uprostřed razítko
+   (číslo, název, plocha).
+2. Písmeno u líce v půdorysu = písmeno v nadpisu „Pohled X“ téže stěny (jeden zdroj `panel.mark`).
+3. Výkres jedné stěny má půdorys celé místnosti se všemi písmeny.
+4. Výplň stěn je vlastní výchozí grafika (patro 1, funkce grafiky); styl nebo pravidlo 2D kresby ji přepíše.
+5. Pohled na stěnu (tah za nadpis nebo kóty), podlaha, strop, legenda i půdorys jsou samostatné výřezy: tah
+   přesune jen jeden, ostatní stojí (základ 25); poloha se uloží, Ctrl+Z ji vrátí.
+6. Po posunu pohledu sedí úchyty počátku spárořezu, výběr zón a dělení dál na své stěně.
+7. „Rozmístit znovu automaticky“ vrátí výchozí rozmístění jedním krokem; bez ručních posunů je nedostupné.
+8. AI: `roomElevation.viewports`, `roomElevation.moveViewport {key, by}`, `roomElevation.resetLayout` – stejný
+   výsledek jako myš.
+
+Rozhodl Code (k potvrzení): (1) půdorys je v poloviční velikosti pohledů (1:25 → 1:50), vlevo od pohledu A,
+horní hranou s pohledy; stěny oříznuté o tloušťku nejtlustší stěny za obrysem místnosti. (2) Půdorys je 2D kresba
+pohledu (kategorie 2D kresba), styl stěn (šrafa materiálu) na něj nepůsobí. (3) Ukládá se posun výřezu od
+automatické polohy (ne absolutní poloha): když se stěna prodlouží, výřezy se neposunou přes sebe.
+(4) Pohled na stěnu se táhne za nadpis a kóty (okraj kolem pohledu); klik do pohledu dál vybírá zóny a díly.
+(5) Funkce není za přepínačem: mění formát dat (`SCHEMA_VERSION` 86) i výchozí vzhled výkresu, proto náhled.
+
 ## Ovládání výkresu obkladu VO1 / VO2 (2026-12-08; scéna `?ukazka=ovladani-vykresu-obkladu`)
 
 Návrh `docs/navrh-ovladani-vykresu-obkladu.md` (schválen 2026-12-08 s úpravou: levý info box místnosti zůstává

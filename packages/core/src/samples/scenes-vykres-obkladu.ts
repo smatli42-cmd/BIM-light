@@ -105,3 +105,38 @@ export const WALL_VIEW_EDIT_SCENE: Sample = {
     });
   },
 };
+
+/** Fronta PR1210-1 a PR1210-2: orientační půdorys se značkami stěn a výřezy, které jdou táhnout. */
+export const TILE_DRAWING_KEY_PLAN_SCENE: Sample = {
+  key: 'obklad-vyrezy',
+  title: 'Výkres obkladu – orientační půdorys se značkami stěn a volné rozmístění výřezů',
+  kind: 'scena',
+  date: '2026-12-10',
+  description:
+    'Místnost 1.02 (6 × 5 m) s krátkou příčkou u severní stěny, obklad do 1 500 mm a malba. Zkus: Obsah → ' +
+    'Projekt → Výkresy obkladu → „1.02 Místnost – rozvinutý pohled“. Vlevo od pohledů je orientační půdorys: ' +
+    'šedé stěny, u každého líce písmeno A–H stejné jako nadpis „Pohled …“ (na příčce B, C, D – obě strany ' +
+    'a čelo), uprostřed razítko místnosti. Pohledy, podlaha, strop, legenda i půdorys jsou výřezy: najeď na ' +
+    'nadpis nebo kóty pohledu (čárkovaný rámeček) a táhni, legendu a půdorys táhni kdekoli. Ctrl+Z vrátí ' +
+    'posun; „Rozmístit znovu automaticky“ v záhlaví okna vrátí výchozí rozmístění.',
+  build(c) {
+    rect(c, 'Zdivo 300', 6000, 5000);
+    c.line(vec(4000, 5000), vec(4000, 3200), { typeId: c.type('Příčka 125') });
+    const [roomId] = c.run('room.create', {
+      storeyId: c.storeyId,
+      point: vec(2000, 2000),
+      name: 'Místnost',
+      number: '1.02',
+    });
+    c.run('covering.setZones', {
+      roomId,
+      zones: [
+        { typeId: 'cov-skirting-tiles', top: 100 },
+        { typeId: 'cov-tiling-300x600', top: 1500 },
+        { typeId: 'cov-paint-white', top: null },
+      ],
+    });
+    c.run('covering.assign', { roomId, place: 'floor', typeId: 'cov-floor-tiles-600' });
+    c.run('roomElevation.create', { roomId });
+  },
+};

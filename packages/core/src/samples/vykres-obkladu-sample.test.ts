@@ -3,6 +3,7 @@ import { sequentialIds } from '../ids/index.ts';
 import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { buildSample } from './build.ts';
 import {
+  TILE_DRAWING_KEY_PLAN_SCENE,
   TILE_DRAWING_ORPHAN_SCENE,
   TILE_DRAWING_SCENE,
   WALL_VIEW_EDIT_SCENE,
@@ -44,5 +45,20 @@ describe('navrh-pohled-steny-edit 5: scéna pohled-steny-edit', () => {
     const views = Object.values(m.roomElevations);
     expect(views.map((e) => e.name)).toContain('Sprcha');
     for (const e of views) expect(drawRoomElevation(m, e.id).skipped).toEqual([]);
+  });
+});
+
+describe('fronta PR1210-1, PR1210-2: scéna obklad-vyrezy', () => {
+  it('fronta PR1210-1: místnost 1.02 s příčkou – půdorys s písmeny A–H a razítkem, výřezy bez posunu', () => {
+    const m = buildSample(TILE_DRAWING_KEY_PLAN_SCENE, sequentialIds());
+    const e = Object.values(m.roomElevations)[0]!;
+    const d = drawRoomElevation(m, e.id);
+    const marks = d.primitives.flatMap((p) =>
+      p.kind === 'text' && p.source.role === 'písmeno stěny' ? [p.text] : [],
+    );
+    expect(marks.sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+    expect(d.primitives.some((p) => p.kind === 'text' && p.text === '1.02')).toBe(true);
+    expect(d.skipped).toEqual([]);
+    expect(e.offsets).toBeUndefined();
   });
 });
