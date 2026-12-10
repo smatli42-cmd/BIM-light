@@ -85,6 +85,7 @@ import { drawingRender } from './drawing-render.ts';
 import { projectSummary } from './project-summary.ts';
 import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
+import { cabinetPartsQuery } from './cabinet-parts.ts';
 import { cabinetList } from './cabinets.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
@@ -156,6 +157,7 @@ export const CORE_QUERIES = [
   railingRulesList,
   railingProfileList,
   cabinetList,
+  cabinetPartsQuery,
   roofFramePreview,
   roofFrameTrusses,
   beamTypeList,

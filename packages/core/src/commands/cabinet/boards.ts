@@ -1,0 +1,131 @@
+// Dílce skříně (návrh nábytku N1, N1b): úprava, přidání a smazání dílce. Dílce se upravují volně v lokální
+// soustavě skříně; pomůcka korpus je jen začátek. Každý příkaz = jeden krok Zpět.
+import { ROLE_NAMES } from '../../cabinet/roles.ts';
+import { BOARD_ORIENTATIONS, DOOR_HINGES, type Board, type BoardRole } from '../../cabinet/types.ts';
+import type { Id } from '../../ids/index.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { cabinetOf, checkMaterial, GROUP, putCabinet, ROLE_ENUM } from './shared.ts';
+
+export type BoardFields = Partial<Omit<Board, 'id'>>;
+
+export const BOARD_FIELDS: Record<string, JsonSchema> = {
+  role: ROLE_ENUM,
+  name: { type: 'string', description: 'název dílce' },
+  orientation: S.enumOf(BOARD_ORIENTATIONS, 'front = svislý podélný, side = svislý příčný, flat = vodorovný'),
+  x: S.number('roh dílce: x po šířce skříně od levého kraje (mm)'),
+  y: S.number('roh dílce: y do hloubky od čela (mm)'),
+  z: S.number('roh dílce: z od spodku skříně (mm)'),
+  length: S.number('první rozměr v rovině desky (front, flat: po šířce; side: do hloubky)', { minimum: 1 }),
+  width: S.number('druhý rozměr v rovině desky (front, side: výška; flat: do hloubky)', { minimum: 1 }),
+  thickness: S.number('tloušťka (mm)', { minimum: 1 }),
+  materialId: { oneOf: [S.id, { type: 'null' }], description: 'vlastní materiál; null = bez materiálu' },
+  hinge: S.enumOf(DOOR_HINGES, 'dvířka: závěs left / right při pohledu zepředu'),
+};
+
+export const cabinetSetBoard = defineCommand<
+  BoardFields & { cabinetId: Id; boardId: string; useRole?: boolean }
+>({
+  name: 'cabinet.setBoard',
+  label: 'Upravit dílec',
+  description:
+    'Změní dílec boardId skříně cabinetId (id dílců ukáže cabinet.list): roli, název, natočení, polohu ' +
+    'rohu x / y / z v lokální soustavě skříně (x po šířce zleva, y do hloubky od čela, z od spodku), ' +
+    'rozměry length / width / thickness, vlastní materiál a u dvířek stranu závěsu. useRole = true zruší ' +
+    'vlastní materiál (platí materiál role).',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      boardId: { type: 'string', description: 'id dílce (d1, d2…)' },
+      useRole: { type: 'boolean', description: 'true = materiál podle role' },
+      ...BOARD_FIELDS,
+    },
+    ['cabinetId', 'boardId'],
+  ),
+  run(model, { cabinetId, boardId, useRole, ...p }) {
+    const c = cabinetOf(model, cabinetId);
+    const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
+    checkMaterial(model, p.materialId);
+    const next: Board = { ...b, ...p };
+    if (useRole) delete (next as { materialId?: unknown }).materialId;
+    const boards = c.boards.map((x) => (x.id === boardId ? next : x));
+    return { model: putCabinet(model, { ...c, boards }) };
+  },
+});
+
+type NewBoard = BoardFields & { cabinetId: Id; role: BoardRole };
+
+/** Další volné id dílce (d1, d2…). */
+const nextBoardId = (boards: readonly Board[]) =>
+  `d${Math.max(0, ...boards.map((b) => Number(b.id.replace(/^d/, '')) || 0)) + 1}`;
+
+export const cabinetAddBoard = defineCommand<NewBoard>({
+  name: 'cabinet.addBoard',
+  label: 'Přidat dílec',
+  description:
+    'Přidá do skříně cabinetId nový dílec (deska s rolí): natočení, roh x / y / z v lokální soustavě skříně ' +
+    '(x po šířce zleva, y do hloubky od čela, z od spodku), rozměry length / width a tloušťka (výchozí ' +
+    'tloušťka role). Tak vznikne i nepravidelná konstrukce (příčka, police navíc, dolištování). Nový dílec je v cabinet.list poslední.',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id, ...BOARD_FIELDS }, [
+    'cabinetId',
+    'role',
+    'orientation',
+    'length',
+    'width',
+  ]),
+  examples: [
+    {
+      cabinetId: '<id skříně>',
+      role: 'carcass',
+      name: 'příčka',
+      orientation: 'side',
+      x: 400,
+      y: 0,
+      z: 98,
+      length: 262,
+      width: 1384,
+    },
+  ],
+  run(model, { cabinetId, ...p }) {
+    const c = cabinetOf(model, cabinetId);
+    checkMaterial(model, p.materialId);
+    const id = nextBoardId(c.boards);
+    const board: Board = {
+      id,
+      role: p.role,
+      name: p.name ?? ROLE_NAMES[p.role],
+      orientation: p.orientation ?? 'flat',
+      x: p.x ?? 0,
+      y: p.y ?? 0,
+      z: p.z ?? 0,
+      length: p.length ?? 100,
+      width: p.width ?? 100,
+      thickness: p.thickness ?? c.roles[p.role]?.thickness ?? 18,
+      ...(p.materialId !== undefined ? { materialId: p.materialId } : {}),
+      ...(p.hinge ? { hinge: p.hinge } : {}),
+    };
+    return { model: putCabinet(model, { ...c, boards: [...c.boards, board] }) };
+  },
+});
+
+export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: string[] }>({
+  name: 'cabinet.deleteBoards',
+  label: 'Smazat dílce',
+  description: 'Smaže dílce boardIds ze skříně cabinetId (poslední dílec smazat nejde – smaž celou skříň).',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id, boardIds: { type: 'array', items: { type: 'string' }, minItems: 1 } }, [
+    'cabinetId',
+    'boardIds',
+  ]),
+  run(model, { cabinetId, boardIds }) {
+    const c = cabinetOf(model, cabinetId);
+    const gone = new Set(boardIds);
+    for (const id of gone)
+      if (!c.boards.some((b) => b.id === id)) fail('not-found', `Dílec ${id} ve skříni není`);
+    const boards = c.boards.filter((b) => !gone.has(b.id));
+    if (!boards.length) fail('invalid', 'Skříň musí mít aspoň jeden dílec – smaž celou skříň.');
+    return { model: putCabinet(model, { ...c, boards }) };
+  },
+});

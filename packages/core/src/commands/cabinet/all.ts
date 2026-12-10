@@ -1,6 +1,7 @@
 // Příkazy skříně na míru (návrh nábytku N1).
 import { cabinetCreate } from './create.ts';
-import { cabinetSetBoard, cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
+import { cabinetAddBoard, cabinetDeleteBoards, cabinetSetBoard } from './boards.ts';
+import { cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
 
 export const CABINET_COMMANDS = [
   cabinetCreate,
@@ -8,4 +9,6 @@ export const CABINET_COMMANDS = [
   cabinetSetCorpus,
   cabinetSetRole,
   cabinetSetBoard,
+  cabinetAddBoard,
+  cabinetDeleteBoards,
 ] as const;

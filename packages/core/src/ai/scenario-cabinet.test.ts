@@ -1,6 +1,6 @@
 // AI scénář – nábytek na míru N1 (docs/navrh-nabytek-na-miru.md): jen JSON voláními skříň zády ke stěně
 // místnosti z pomůcky korpus, kontrola dílců dotazem cabinet.list, změna materiálu dvířek (role), úprava
-// jednoho dílce, nové rozměry pomůckou a smazání.
+// jednoho dílce, nové rozměry pomůckou a smazání; N1b: dílec navíc, seznam dílců (cabinet.parts), smazání dílce.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -63,5 +63,46 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
 
     c.ai.call('selection.delete', { cabinetIds: [id] });
     expect(c.ai.call<CabRow[]>('cabinet.list')).toEqual([]);
+  });
+
+  it(`${P}b / příčka navíc, seznam dílců, smazání dílce`, () => {
+    const c = start();
+    const [id] = c.ai.call<string[]>('cabinet.create', {
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      width: 1000,
+      height: 2000,
+      depth: 600,
+      plinth: 80,
+      shelves: 2,
+      doors: 2,
+    });
+    type Parts = { parts: { name: string; count: number; length: number; width: number }[] }[];
+    const before = must(c.ai.call<Parts>('cabinet.parts', { cabinetId: id })[0]);
+    expect(before.parts.find((p) => p.name === 'korpus' && p.count === 2)).toBeTruthy();
+    // Svislá příčka uprostřed mezi dnem a stropem (bok 18, dno nad soklem 80).
+    c.ai.call('cabinet.addBoard', {
+      cabinetId: id,
+      role: 'carcass',
+      name: 'příčka',
+      orientation: 'side',
+      x: 491,
+      y: 18,
+      z: 98,
+      length: 564,
+      width: 1884,
+    });
+    let [cab] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
+    const wall = must(cab?.boards.find((b) => b.name === 'příčka'));
+    expect(wall.thickness).toBe(18);
+    const after = must(c.ai.call<Parts>('cabinet.parts', { cabinetId: id })[0]);
+    expect(after.parts.find((p) => p.name === 'příčka')).toMatchObject({
+      count: 1,
+      length: 564,
+      width: 1884,
+    });
+    c.ai.call('cabinet.deleteBoards', { cabinetId: id, boardIds: [wall.id] });
+    [cab] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
+    expect(cab?.boards.some((b) => b.name === 'příčka')).toBe(false);
   });
 });
