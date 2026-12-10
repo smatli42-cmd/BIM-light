@@ -36,3 +36,13 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
   písmena líců shodná s označením pohledů na výkrese, razítko místnosti. Písmena a pohledy z jednoho zdroje,
   ať se nemohou rozejít. Grafika přes funkci grafiky (styl pohledu), ne pevné čáry.
 - Souvisí: `docs/navrh-ovladani-vykresu-obkladu.md`, `docs/STAV-povrchy.md`; session `vykres-obkladu`.
+
+## PR1210-2 – Výkres obkladu: volné rozmístění pohledů a legendy (2026-12-10) – funkce, spolu s PR1210-1
+
+- Uživatel doslova: „chci mit moznost si jednotlivymi pohledy pohybovat, protoze kdyz to budu chtit dat na
+  vykres, tak se to nemusi jednoduse vejit. to same plati pro legendu“
+- Co z toho plyne: pohledy na stěny (A, B, …), legenda a nový orientační půdorys (PR1210-1) jsou na výkrese
+  obkladu samostatné výřezy, které jde tahem přesunout; poloha se uloží (příkaz s Undo, i pro AI).
+  Výchozí rozmístění zůstane automatické; volba „Rozmístit znovu automaticky“ vrátí výchozí.
+  Standard: výřezy na výkresovém listu v Revitu / Archicadu.
+- Souvisí: `docs/navrh-ovladani-vykresu-obkladu.md` (rozmístění výřezů tam zatím není).
