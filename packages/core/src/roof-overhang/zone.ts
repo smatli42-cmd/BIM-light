@@ -48,10 +48,10 @@ export function overhangZone(
   const kind: OverhangZone['kind'] | null = out(eave) ? 'eave' : out(gable) ? 'gable' : null;
   if (!kind) return null;
   const layers = roofLayers(model, roof);
-  const first = layers.findIndex((_, i) => layerOverhang(layers, i) !== 'stop');
+  const first = layers.findIndex((_, i) => layerOverhang(layers, i, model.materials) !== 'stop');
   const width = rafterWidth(model, roof);
   const rafters = layers.flatMap((l, i) =>
-    layerOverhang(layers, i) === 'rafters'
+    layerOverhang(layers, i, model.materials) === 'rafters'
       ? [{ layer: i, materialId: rafterMaterial(model, l), kind, width }]
       : [],
   );

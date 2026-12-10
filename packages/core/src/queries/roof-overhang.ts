@@ -48,9 +48,9 @@ export const roofOverhangQuery = defineQuery<{ roofId: string }, unknown>({
       layers: layers.map((l, i) => ({
         index: i,
         material: m.materials[l.materialId]?.name ?? l.materialId,
-        overhang: layerOverhang(layers, i),
+        overhang: layerOverhang(layers, i, m.materials),
         auto: !l.overhang,
-        ...(layerOverhang(layers, i) === 'rafters' && {
+        ...(layerOverhang(layers, i, m.materials) === 'rafters' && {
           rafterMaterial: m.materials[rafterMaterial(m, l)]?.name ?? rafterMaterial(m, l),
         }),
       })),

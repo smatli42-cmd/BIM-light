@@ -14,18 +14,24 @@ import { insideEdge, overhangEdges, overhangOffset } from './edges.ts';
 import type { LayerOverhang, WallLayer } from '../wall-type/types.ts';
 import type { Id } from '../ids/index.ts';
 export { insideEdge, outsideEdge, overhangEdges, overhangOffset } from './edges.ts';
-import { rafterMaterial, rafterPieces, rafterWidth, type RafterPiece } from './rafters.ts';
+import { isRafterLayer, rafterMaterial, rafterPieces, rafterWidth, type RafterPiece } from './rafters.ts';
 
 /**
- * Chování vrstvy v přesahu: uložené, jinak podle polohy (nad poslední nosnou vrstvou pokračuje, nosná jen
- * krokve, pod ní končí).
+ * Chování vrstvy v přesahu: uložené, jinak podle polohy (nad poslední nosnou vrstvou pokračuje, pod ní
+ * končí). Nosná vrstva má „jen krokve“, jen když jsou to krokve (`isRafterLayer`) a nad ní je další vrstva;
+ * jinak končí (jednovrstvá skladba se neořezává – fronta-pripominek PR1209-2).
  */
-export function layerOverhang(layers: readonly WallLayer[], i: number): LayerOverhang {
+export function layerOverhang(
+  layers: readonly WallLayer[],
+  i: number,
+  materials?: Model['materials'],
+): LayerOverhang {
   const own = layers[i]?.overhang;
   if (own) return own;
   const core = layers.map((l) => l.function).lastIndexOf('core');
   if (core < 0 || i > core) return 'continue';
-  return i === core ? 'rafters' : 'stop';
+  const rafters = i === core && i < layers.length - 1 && isRafterLayer(materials, layers[i]);
+  return rafters ? 'rafters' : 'stop';
 }
 
 export interface OverhangClip {
@@ -37,8 +43,8 @@ export interface OverhangClip {
   readonly pieces: readonly RafterPiece[];
 }
 
-const layersWith = (layers: readonly WallLayer[], b: LayerOverhang) =>
-  new Set(layers.flatMap((_, i) => (layerOverhang(layers, i) === b ? [i] : [])));
+const layersWith = (model: Model, layers: readonly WallLayer[], b: LayerOverhang) =>
+  new Set(layers.flatMap((_, i) => (layerOverhang(layers, i, model.materials) === b ? [i] : [])));
 
 /**
  * Ořez vrstev „končí u stěny“ a „jen krokve“ po rovinách. Střecha napojená na jinou střechu (vikýř) zatím přesah po zónách
@@ -51,8 +57,8 @@ export function overhangClips(
   layers: readonly WallLayer[],
 ): OverhangClip[] {
   if (roof.joinRoof) return [];
-  const stop = layersWith(layers, 'stop');
-  const rafters = layersWith(layers, 'rafters');
+  const stop = layersWith(model, layers, 'stop');
+  const rafters = layersWith(model, layers, 'rafters');
   if ((!stop.size && !rafters.size) || stop.size === layers.length) return [];
   const offset = overhangOffset(model, roof);
   const width = rafterWidth(model, roof);

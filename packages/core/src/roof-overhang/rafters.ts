@@ -55,12 +55,29 @@ export function rafterWidth(model: Model, roof: Roof): number {
   return fromFrame ?? model.roofTypes[roof.typeId]?.overhang?.rafterWidth ?? DEFAULT_RAFTER_WIDTH;
 }
 
-/** Materiál krokví v přesahu: vlastní, jinak materiál vrstvy kategorie Dřevo, jinak Dřevo projektu. */
+/**
+ * Vrstva krokví: materiál kategorie Dřevo, nebo izolace (vrstva „krokve s tepelnou izolací“). Bez materiálů
+ * projektu se bere jako krokve (jen poloha ve skladbě).
+ */
+export function isRafterLayer(
+  materials: Model['materials'] | undefined,
+  layer: WallLayer | undefined,
+): boolean {
+  if (!layer) return false;
+  if (!materials) return true;
+  const c = materials[layer.materialId]?.category;
+  return c === 'Dřevo' || c === 'Izolace';
+}
+
+/**
+ * Materiál krokví v přesahu: vlastní, jinak materiál vrstvy; Dřevo projektu jen u krokví s izolací (krokve
+ * té vrstvy). Nosná vrstva z jiného materiálu ho nemění (fronta-pripominek PR1209-2).
+ */
 export function rafterMaterial(model: Model, layer: WallLayer | undefined): Id {
   if (!layer) return '';
   const own = layer.overhangMaterialId;
   if (own && model.materials[own]) return own;
-  if (model.materials[layer.materialId]?.category === 'Dřevo') return layer.materialId;
+  if (model.materials[layer.materialId]?.category !== 'Izolace') return layer.materialId;
   const wood = Object.values(model.materials).find((m) => m.name === 'Dřevo')?.id;
   return wood ?? layer.materialId;
 }

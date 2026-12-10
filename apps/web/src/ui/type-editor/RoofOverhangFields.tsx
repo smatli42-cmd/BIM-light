@@ -38,12 +38,13 @@ function RafterMaterial(p: LayerProps) {
 /** Volba „V přesahu“ u vrstvy skladby střechy. */
 export function LayerOverhangChoice(p: LayerProps) {
   const own = p.layers[p.i]?.overhang;
-  const rafters = layerOverhang(p.layers, p.i) === 'rafters';
+  const rafters = layerOverhang(p.layers, p.i, p.s.model.materials) === 'rafters';
   const auto =
     LABEL[
       layerOverhang(
         p.layers.map(({ overhang: _o, ...l }) => l),
         p.i,
+        p.s.model.materials,
       )
     ];
   return (
