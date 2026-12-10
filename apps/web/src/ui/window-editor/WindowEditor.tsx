@@ -4,7 +4,7 @@
 import type { Session } from '../../session/session.ts';
 import {
   closeWindowEditor,
-  windowEditorToTypes,
+  switchWindowEditor,
   windowUi,
   type WindowEditorState,
 } from '../../session/window-state.ts';
@@ -96,11 +96,12 @@ export function WindowEditor({ s }: { s: Session }) {
           <Seg s={s} st={st} k="side" items={SIDES} />
           <Seg s={s} st={st} k="view" items={VIEWS} />
           <button
+            class="we-switch"
             data-testid="window-editor-types"
-            title="Základní editor typů – všechny parametry typu a půdorysná značka"
-            onClick={() => windowEditorToTypes(s)}
+            title="Přepnout do základního editoru téhož typu – všechny parametry, pohled a půdorysná značka"
+            onClick={() => switchWindowEditor(s, 'types', t.id)}
           >
-            Editor typů…
+            ⇄ Základní editor
           </button>
           <button class="we-done" data-testid="window-editor-done" onClick={() => closeWindowEditor(s)}>
             Hotovo

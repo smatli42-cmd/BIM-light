@@ -20,7 +20,7 @@ export const INSTRUCTIONS = [
   'begin … commit (jeden krok Zpět „AI: název“). Ověřovací smyčka po zápisu: app_capture (snímek plátna;',
   'app_view mode 3d + zoomTo, storey = jiné podlaží) a app_state (errors = nové chyby programu – oprav nebo řekni',
   'uživateli); čísla ber z stair_get / stair_check, u ostatních prvků z dotazů (command_run). Nejvýš tři kola',
-  'oprav, pak stav předej uživateli. app_view a app_selection mění jen pohled a výběr. V programu neukládáš:',
+  'oprav, pak stav předej uživateli. app_view, app_selection a app_editor (editor typu okna) mění jen pohled a výběr. V programu neukládáš:',
   'project_save poradí Soubor › Uložit. Chyba disconnected = stránka se odpojila a dávka se vrátila.',
   'Se souborem: project_open (cesta od uživatele; create + sample pro zkoušku), project_summary, ai_batch begin,',
   'zápisy a opravy podle findings, drawing_render, ai_batch commit, project_save; řekni, kde soubor je.',

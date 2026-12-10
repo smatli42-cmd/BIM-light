@@ -3,7 +3,7 @@
 // a Upravit graficky (editor okna se vrátí sem).
 import { WINDOW_TEMPLATES, windowElevation, type WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { openWindowEditor } from '../../session/window-state.ts';
+import { switchWindowEditor } from '../../session/window-state.ts';
 import { WindowTypeFields } from '../infobox/WindowTypeFields.tsx';
 import { PlanPreview } from '../window-editor/PlanPreview.tsx';
 
@@ -91,8 +91,12 @@ export function WindowTypesBody({ s }: { s: Session }) {
         )}
         {t?.kind === 'window' && <PlanPreview s={s} t={t} />}
         {t && (
-          <button data-testid="window-type-open-editor" onClick={() => openWindowEditor(s, t.id, true)}>
-            Upravit graficky (editor okna)…
+          <button
+            data-testid="window-type-open-editor"
+            title="Přepnout do grafického editoru téhož typu (členění, křídla); Hotovo vrátí sem"
+            onClick={() => switchWindowEditor(s, 'graphic', t.id)}
+          >
+            ⇄ Grafický editor
           </button>
         )}
       </div>

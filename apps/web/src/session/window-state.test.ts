@@ -2,7 +2,14 @@
 import type { Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Session } from './session.ts';
-import { closeWindowEditor, openWindowEditor, windowEditorToTypes, windowUi } from './window-state.ts';
+import { liveEditor } from '../ai/live/live-editor.ts';
+import {
+  closeWindowEditor,
+  openWindowEditor,
+  openWindowEditorKind,
+  switchWindowEditor,
+  windowUi,
+} from './window-state.ts';
 
 function setup() {
   const s = new Session();
@@ -29,11 +36,26 @@ describe('STAV-okna-dvere Rozhodl Code 34: dva editory okna', () => {
     expect(s.typeEditor).toBe(typeId);
   });
 
-  it('tlačítko Editor typů zavře grafický editor a otevře editor typů na týž typ', () => {
+  it('tlačítka ⇄ přepínají oba směry na týž typ (připomínka uživatele 2026-12-10)', () => {
     const { s, typeId } = setup();
     openWindowEditor(s, typeId);
-    windowEditorToTypes(s);
+    switchWindowEditor(s, 'types', typeId);
     expect(windowUi(s).editor).toBeNull();
-    expect(s.typeEditor).toBe(typeId);
+    expect(openWindowEditorKind(s)).toEqual({ open: 'types', typeId });
+    switchWindowEditor(s, 'graphic', typeId);
+    expect(openWindowEditorKind(s)).toEqual({ open: 'graphic', typeId });
+    // Otevřený z editoru typů: Hotovo se vrátí zpět.
+    closeWindowEditor(s);
+    expect(openWindowEditorKind(s)).toEqual({ open: 'types', typeId });
+  });
+
+  it('základy 6, 15: přepnutí editorů jde i příkazem app.editor (stejná funkce jako tlačítka)', () => {
+    const { s, typeId } = setup();
+    expect(liveEditor(s, { open: 'graphic', typeId })).toMatchObject({ ok: true, data: { open: 'graphic' } });
+    // Bez typeId platí typ otevřeného editoru.
+    expect(liveEditor(s, { open: 'types' })).toMatchObject({ ok: true, data: { open: 'types', typeId } });
+    expect(liveEditor(s, { open: 'none' })).toMatchObject({ ok: true, data: { open: 'none' } });
+    expect(liveEditor(s, { open: 'types' })).toMatchObject({ ok: false });
+    expect(liveEditor(s, { open: 'jinam', typeId })).toMatchObject({ ok: false });
   });
 });

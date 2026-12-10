@@ -77,11 +77,24 @@ export function closeWindowEditor(s: Session) {
   s.changed();
 }
 
-/** Z grafického editoru do základního editoru typů na týž typ (Revit „Upravit typ“, Rozhodl Code 34). */
-export function windowEditorToTypes(s: Session) {
+/** Editor typu okna, který je otevřený: grafický, základní (editor typů na typu okna), nebo žádný. */
+export function openWindowEditorKind(s: Session): { open: 'graphic' | 'types' | 'none'; typeId: Id | null } {
   const e = windowUi(s).editor;
+  if (e) return { open: 'graphic', typeId: e.typeId };
+  const t = s.typeEditor;
+  return t && s.model.windowTypes[t] ? { open: 'types', typeId: t } : { open: 'none', typeId: null };
+}
+
+/**
+ * Přepnutí editorů typu okna (tlačítka ⇄ a nástroj AI app_editor, připomínka uživatele 2026-12-10, Rozhodl
+ * Code 34):
+ * do grafického (z editoru typů se Hotovo vrátí zpět), do základního editoru typů, nebo zavřít.
+ */
+export function switchWindowEditor(s: Session, to: 'graphic' | 'types' | 'none', typeId: Id) {
+  if (to === 'graphic') return openWindowEditor(s, typeId, s.typeEditor !== null);
   windowUi(s).editor = null;
-  if (e) s.typeEditor = e.typeId;
+  dropMaterialPick(s);
+  s.typeEditor = to === 'types' ? typeId : null;
   s.changed();
 }
 

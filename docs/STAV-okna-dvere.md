@@ -282,8 +282,9 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 34. Dva editory okna (připomínka uživatele 2026-12-10, podle Revitu „Upravit typ“ → vlastnosti typu,
     „Upravit rodinu“ → grafický editor): „Upravit typ v editoru…“ ve vlastnostech okna otevře základní
     editor typů na tomto typu; dvojklik na okno dál otevírá grafický editor. Grafický editor má tlačítko
-    „Editor typů…“ (týž typ) a otevřený z editoru typů se po Hotovo / Esc vrátí do něj. Náhled půdorysné
-    značky je v obou editorech (v základním pod pohledem typu).
+    „⇄ Základní editor“ a editor typů „⇄ Grafický editor“ (týž typ, oba směry); grafický otevřený z editoru
+    typů se po Hotovo / Esc vrátí do něj. Totéž umí AI nástrojem `app_editor` (open: types / graphic / none).
+    Náhled půdorysné značky je v obou editorech (v základním pod pohledem typu).
 
 ## Další krok (čeká na uživatele)
 

@@ -17,6 +17,7 @@ import { aiState } from '../ai-state.ts';
 import { liveCapture } from './live-capture.ts';
 import { liveAppState } from './live-state.ts';
 import { liveSelection, liveView } from './live-view.ts';
+import { liveEditor } from './live-editor.ts';
 
 /** Hláška zámku ručních úprav během dávky AI. */
 export const LIVE_LOCK =
@@ -52,6 +53,7 @@ const UI_TOOLS: Record<string, (s: Session, a: Record<string, unknown>) => ToolR
   'app.capture': liveCapture,
   'app.view': liveView,
   'app.selection': liveSelection,
+  'app.editor': liveEditor,
 };
 
 /** Názvy nástrojů rozhraní, které stránka obsluhuje (hlídá tools/ui-commands.test.mjs). */

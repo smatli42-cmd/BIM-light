@@ -73,6 +73,24 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
     readOnly: true,
     examples: [{ ids: ['stair-1'] }, { ids: [] }],
   },
+  {
+    name: 'app.editor',
+    description:
+      'Přepne editor typu okna / dveří (jako tlačítka ⇄ v editorech): types = základní editor typů (všechny ' +
+      'parametry, pohled a náhled půdorysné značky), graphic = grafický editor okna (členění, křídla), none = ' +
+      'zavřít. typeId chybí = typ otevřeného editoru, jinak typ vybraného okna. Model ani Zpět nemění.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        open: { type: 'string', enum: ['types', 'graphic', 'none'] },
+        typeId: { type: 'string', description: 'id typu okna / dveří (windowType_list)' },
+      },
+      required: ['open'],
+      additionalProperties: false,
+    },
+    readOnly: true,
+    examples: [{ open: 'types' }, { open: 'graphic', typeId: 'wt-1' }, { open: 'none' }],
+  },
 ];
 
 /** Odpověď stránky na `app.capture` (most z ní udělá obrázek MCP a popis). */
