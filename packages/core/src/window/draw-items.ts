@@ -1,6 +1,6 @@
 // Položky kresby oken a dveří. NZ1: dřívější „podprvky kresby“ (zatím jen vidět / skrýt, rychlá volba
 // v panelu Vrstvy) a čára značky otevírání od pozorovatele; rám, sklo, křídlo, oblouk… doplní etapa NZ3.
-import { ALWAYS, type DrawItem, type ItemDetail, type ItemValue } from '../style/items/types.ts';
+import { sameIn, type DrawItem, type ItemDetail, type ItemValue } from '../style/items/types.ts';
 
 /** Výchozí stav dřívějšího podprvku: Studie (hrubá) a Projekt (střední, jemná). */
 const part = (study: boolean, project: boolean): Readonly<Record<ItemDetail, ItemValue>> => ({
@@ -51,6 +51,28 @@ export const WINDOW_ITEMS = [
     quick: true,
   },
   {
+    key: 'window.planTilt',
+    kind: 'opening',
+    group: 'Okna a dveře',
+    label: 'Naznačení vyklápění okna v půdorysu',
+    description:
+      'Půdorys: sklopné a otvíravě-sklopné křídlo – drobně čárkovaný obdélník vyklopení od vnitřního líce ' +
+      'křídla, šířka křídla (obrázek uživatele 2026-12-10). Hloubka 0 = jako pootevřené křídlo z boku.',
+    views: ['plan'],
+    line: 'hidden',
+    defaults: sameIn({ visible: true, lineType: 'dashed-fine', options: { depth: 0 } }),
+    options: {
+      depth: {
+        label: 'Hloubka vyklopení (mm)',
+        description: 'Jak daleko od křídla sahá obdélník vyklopení; 0 = jako pootevřené křídlo z boku.',
+        type: 'number',
+        min: 0,
+        max: 2000,
+      },
+    },
+    quick: true,
+  },
+  {
     key: 'window.planHardware',
     kind: 'opening',
     group: 'Okna a dveře',
@@ -67,10 +89,16 @@ export const WINDOW_ITEMS = [
     label: 'Směr otevírání v pohledu',
     description:
       'Pohled, fasáda, řez: značka otevírání podle ČSN 01 3420 – trojúhelník vrcholem k závěsům, sklopné ' +
-      'vrcholem dolů, posuvné šipka; plně při otvírání k pozorovateli, čárkovaně od něj. Ve Studii jen hlavní ' +
-      'směr (otevíravě-sklopné jen otevíravé).',
+      'vrcholem dolů, posuvné šipka; k pozorovateli i od něj zvlášť položkou. Ve Studii jen hlavní ' +
+      'směr (otevíravě-sklopné jen otevíravé). Čára drobně čárkovaná zevnitř i zvenku (připomínka uživatele ' +
+      '2026-12-10).',
     views: ['section', 'elevation'],
-    defaults: part(true, true),
+    line: 'hidden',
+    defaults: {
+      coarse: { visible: true, lineType: 'dashed-fine' },
+      medium: { visible: true, lineType: 'dashed-fine' },
+      fine: { visible: true, lineType: 'dashed-fine' },
+    },
     quick: true,
   },
   {
@@ -79,10 +107,11 @@ export const WINDOW_ITEMS = [
     group: 'Okna a dveře',
     label: 'Značka otevírání od pozorovatele',
     description:
-      'Pohled, fasáda, řez: čára značky otevírání křídla, které se otvírá od pozorovatele (zakrytá hrana).',
+      'Pohled, fasáda, řez: čára značky otevírání křídla, které se otvírá od pozorovatele (zakrytá hrana), ' +
+      'drobně čárkovaná jako k pozorovateli (připomínka uživatele 2026-12-10).',
     views: ['section', 'elevation'],
     line: 'hidden',
-    defaults: ALWAYS,
+    defaults: sameIn({ visible: true, lineType: 'dashed-fine' }),
   },
   {
     key: 'window.viewHardware',

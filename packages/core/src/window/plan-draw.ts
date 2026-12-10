@@ -20,6 +20,7 @@ import { detailOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { findWall } from '../wall/queries.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
+import type { ItemLine } from '../style/items/types.ts';
 
 /** Parapety: obrys z jádra (rovný / podle oblouku stěny), stejný jako 3D a pohled. */
 function sills(c: Ctx): Primitive[] {
@@ -77,6 +78,8 @@ export interface FillDrawOptions {
   readonly parts?: (key: string) => boolean;
   /** Čára naznačení otevírání okna (položka window.planOpening z funkce grafiky); chybí = nekreslí se. */
   readonly opening?: Stroke | null;
+  /** Vyklápění okna (položka window.planTilt): čára a hloubka; chybí = nekreslí se. */
+  readonly tilt?: { readonly stroke: Stroke; readonly depth: number } | null;
 }
 
 /** Okno / dveře v rovině řezu (otvor přerušuje stěnu). */
@@ -107,6 +110,7 @@ export function drawFillPlan(model: Model, o: Opening, g: ResolvedEffect, opt: F
       hardware: on('window.planHardware'),
       sills: on('window.sills'),
       opening: opt.opening ?? null,
+      tilt: opt.tilt ?? null,
     };
     out.push(...windowSymbol(c, grid, sym));
   } else out.push(...doorPlan(c, grid, cutZ, on, opt.detail));
@@ -167,6 +171,14 @@ export function drawFillInView(model: Model, o: Opening, view: View, gr: Element
     cutPlane: cut.height,
     parts: (key: string) => partVisible(model.display, view, key),
     opening: gr.item('window.planOpening')?.stroke ?? null,
+    tilt: tiltOf(gr.item('window.planTilt')),
   };
   return drawFillPlan(model, o, g, opt);
+}
+
+/** Vyklápění z položky kresby: čára a hloubka (volba depth, mm). */
+function tiltOf(it: ItemLine | null | undefined): { stroke: Stroke; depth: number } | null {
+  if (!it) return null;
+  const d = it.options.depth;
+  return { stroke: it.stroke, depth: typeof d === 'number' && d > 0 ? d : 0 };
 }

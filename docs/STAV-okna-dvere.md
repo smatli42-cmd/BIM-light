@@ -314,6 +314,14 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     rovné = obdélník; přesah do stran se přičte k ostění, část před lícem má šířku jako u líce. Jedno místo
     v jádře (`window/sill.ts`) pro půdorys, pohled, řez i 3D. V obloukové stěně zatím jen rozšíření u rámu
     (tvar rovný / podle stěny jako dřív). Překlad v řezu ozub nahoře respektuje (ořez tělesem stěny).
+39. Vyklápění v půdorysné značce (obrázek uživatele 2026-12-10): sklopné a otvíravě-sklopné křídlo =
+    drobně čárkovaný obdélník přes šířku křídla od vnitřního líce křídla; u otvíravě-sklopného zároveň
+    s otevíráním z boku. Hloubka = volba položky kresby `window.planTilt` (0 = jako pootevřené křídlo
+    z boku, šířka × sin 20°, jak je na obrázku), bez změny formátu dat. Vyklápěcí (závěsy nahoře, ven)
+    a kyvné zatím bez obdélníku.
+40. Značky otevírání v pohledu zevnitř i zvenku drobně čárkovaně (připomínka uživatele 2026-12-10; ČSN
+    01 3420 kreslí k pozorovateli plně – uživatel chce jednotně). Položka `window.viewOpening` má teď
+    vlastní čáru, `window.viewOpeningBack` zůstává zvlášť; obě výchozí drobně čárkované.
 
 ## Další krok (čeká na uživatele)
 

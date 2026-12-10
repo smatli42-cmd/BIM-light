@@ -53,8 +53,9 @@ export function fillItems(
 export function drawMarks(p: ProjItem, occ: readonly Occluder[], stroke: Stroke): Primitive[] {
   const out: Primitive[] = [];
   for (const k of p.marks ?? []) {
-    // Otevírání na odvrácené straně (čárkovaně) je položka kresby; vypnutá se nekreslí.
-    const st = k.dashed ? p.g.item('window.viewOpeningBack')?.stroke : stroke;
+    // Otevírání je položka kresby (k pozorovateli / od něj, obě drobně čárkovaně); vypnutá se nekreslí.
+    const key = k.dashed ? 'window.viewOpeningBack' : 'window.viewOpening';
+    const st = k.role === 'otvírání' ? p.g.item(key)?.stroke : stroke;
     if (!st) continue;
     const pts = k.closed ? [...k.points, k.points[0] as (typeof k.points)[number]] : k.points;
     for (let i = 0; i + 1 < pts.length; i++)

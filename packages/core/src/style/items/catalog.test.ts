@@ -47,7 +47,9 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
   });
 
   it(`${K} 2.5: rychlé volby panelu Vrstvy = dřívějších 14 podprvků kresby beze změny`, () => {
-    const before = DRAWING_PARTS.filter((p) => !['window.planOpening', 'window.planSash'].includes(p.key));
+    const before = DRAWING_PARTS.filter(
+      (p) => !['window.planOpening', 'window.planSash', 'window.planTilt'].includes(p.key),
+    );
     expect(before.map((p) => [p.key, p.study, p.project])).toEqual([
       ['window.planSwing', true, true],
       ['window.planHardware', false, true],

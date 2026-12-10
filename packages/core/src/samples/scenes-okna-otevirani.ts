@@ -15,7 +15,7 @@ export const WINDOWS_OPENING_SCENE: Sample = {
     'Pohledy): Jižní je v Projektu (trojúhelníky otevírání podle ČSN + kování), Severní ve Studii (jen hlavní ' +
     'směr, bez kování), Východní ve stylu „Stavební povolení“ (založil ho příkaz style.create: otevírání ano, ' +
     'kování ne). Zkus: v panelu Vrstvy dole „Okna a dveře“ – zaškrtávátka položek, změna = upraveno, Uložit ' +
-    'jako styl. Zvenku je otevírání dovnitř čárkovaně, zevnitř plně.',
+    'jako styl. Otevírání zevnitř i zvenku drobně čárkovaně (připomínka uživatele 2026-12-10).',
   build(c) {
     const ids = rect(c, 'Zdivo 300', 10000, 7000);
     const near = (x: number, y: number) =>

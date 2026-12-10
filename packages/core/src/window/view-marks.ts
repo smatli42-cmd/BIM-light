@@ -1,6 +1,6 @@
 // Značky okna / dveří v pohledu, fasádě a pohledové části řezu (pokyn uživatele 2026-11-30, ČSN 01 3420):
-// směr otevírání (trojúhelník vrcholem k závěsům, sklopné vrcholem dolů, posuvné šipka; plně při otvírání
-// k pozorovateli, čárkovaně od něj) a kování (klika, madlo, koule) ve třech podrobnostech. Souřadnice
+// směr otevírání (trojúhelník vrcholem k závěsům, sklopné vrcholem dolů, posuvné šipka; příznak `dashed`
+// = od pozorovatele, čáru obou určí položka kresby – výchozí drobně čárkovaná) a kování (klika, madlo, koule) ve třech podrobnostech. Souřadnice
 // v rovině okna (x, z nad spodkem otvoru); převod do výkresu a pera dělá volající. Kování jen na straně,
 // kde je (okenní klika jen ze strany otvírání).
 import type { Vec2 } from '../geometry/index.ts';

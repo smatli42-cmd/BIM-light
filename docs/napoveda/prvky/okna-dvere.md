@@ -28,6 +28,9 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 - **Značka** podle vzoru: rám (čtverce 50 × 50), křídlo posunuté dovnitř, sklo, klička a otevírání drobně
   čárkovaně – od závěsu k otevřenému rohu a obloučkem zpět; pevné okno jen rám a sklo. Ve Studii jen rám
   a sklo. Typ čáry otevírání změníš v *Nastavení zobrazení › Okna a dveře*.
+- **Vyklápění:** sklopné a otvíravě-sklopné křídlo má navíc drobně čárkovaný obdélník přes šířku křídla
+  (u otvíravě-sklopného obojí zároveň). Hloubku obdélníku nastavíš v *Nastavení zobrazení › Naznačení
+  vyklápění okna v půdorysu* (0 = jako pootevřené křídlo z boku), tam ho i skryješ.
 - **Šipky u vybraného okna:** šipka před vnějším lícem přehodí otevírání *dovnitř ↔ ven*, šipka za vnitřním
   lícem *levé ↔ pravé*. Pro AI `opening.flipFill` (`side` / `hand`).
 - **Dva editory typu:** *Upravit typ v editoru…* ve vlastnostech okna otevře **základní editor** (editor
@@ -81,8 +84,8 @@ Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne p
 | Popiska dveří (šířka / výška) | půdorys | ne | ano |
 | Označení dveří (kroužek D01) | půdorys | ne | ne |
 
-Značka otevírání v pohledu: trojúhelník vrcholem k závěsům, sklopné vrcholem dolů, posuvné šipka; **plně**,
-když se křídlo otvírá k tobě, **čárkovaně**, když od tebe (okno dovnitř viděné zvenku).
+Značka otevírání v pohledu: trojúhelník vrcholem k závěsům, sklopné vrcholem dolů, posuvné šipka; zevnitř
+i zvenku **drobně čárkovaně** (obě položky – k pozorovateli i od něj – mají typ čáry nastavitelný zvlášť).
 
 - **Ručně:** panel **Vrstvy** → dole „Okna a dveře“ – zaškrtni, co chceš vidět. Změna platí jen v pohledu
   (styl je „upraveno“); **Uložit jako styl** z ní udělá nový styl.

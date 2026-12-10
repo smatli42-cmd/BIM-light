@@ -3,6 +3,7 @@
 // sloupek stejně; křídlo posunuté o půl hloubky rámu dovnitř a o půl šířky rámu / sloupku pod rám, profil
 // křídla svislou čárou, sklo = osa křídla. U štulpu (sloupek 0) se křídla potkají v dělicí čáře. Otevírání
 // čárkovaně („V“: od závěsu k otevřenému rohu křídla a zpět k zavřenému), klička u volné strany křídla.
+// Sklopné a otvíravě-sklopné křídlo navíc čárkovaný obdélník vyklopení (obrázek uživatele, Rozhodl Code 39).
 // Pera a typ čáry jen z funkce grafiky (Ctx, čára položky window.planOpening).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { hasSash, slides, turnsSideways } from '../panel-grid/types.ts';
@@ -30,7 +31,12 @@ export interface SymbolOptions {
   readonly sills: boolean;
   /** Čára naznačení otevírání (položka window.planOpening); null = skrytá. */
   readonly opening: Stroke | null;
+  /** Vyklápění (položka window.planTilt): čára a hloubka (mm, 0 = jako pootevřené křídlo); null = skryté. */
+  readonly tilt?: { readonly stroke: Stroke; readonly depth: number } | null;
 }
+
+/** Sklápí se pole dovnitř (závěsy dole)? */
+const tilts = (op: ShapedPanel['panel']['op']): boolean => op === 'tilt' || op === 'tilt-turn';
 
 const EPS = 0.5;
 
@@ -132,6 +138,13 @@ function swing(c: Ctx, g: Geo, sp: ShapedPanel, v: number, st: Stroke): Primitiv
   return line(c, [[hx, v], ...arc], 'otevírání', st);
 }
 
+/** Vyklopení: obdélník přes šířku křídla od líce `v` do hloubky z volby, jinak jako pootevřené křídlo. */
+function tiltBox(c: Ctx, g: Geo, sp: ShapedPanel, v: number, t: NonNullable<SymbolOptions['tilt']>) {
+  const [sx0, sx1] = sashSpan(g, sp);
+  const depth = t.depth > 0 ? t.depth : (sx1 - sx0) * Math.sin(SWING_ANGLE);
+  return box(c, sx0, sx1, v, v + depth, 'vyklápění', t.stroke);
+}
+
 /** Pasivní křídlo štulpu: volná strana na štulpu proti otvíravému sousedovi; klika jen na aktivním (pravém). */
 function passive(g: Geo, sp: ShapedPanel, all: readonly ShapedPanel[]): boolean {
   if (sp.panel.hinge !== 'left' || memberAt(g, sp.rect.x1) > 0) return false;
@@ -161,10 +174,12 @@ function panelSymbol(c: Ctx, g: Geo, sp: ShapedPanel, all: readonly ShapedPanel[
     const out = [hline(c, x0, x1, (g.d0 + g.d1) / 2, 'sklo')];
     if (o.sash) out.push(hline(c, x0, x1, g.d0, 'rám'), hline(c, x0, x1, g.d1, 'rám'));
     if (!o.sash && turnsSideways(op) && o.opening) out.push(swing(c, g, sp, g.d1, o.opening));
+    if (!o.sash && tilts(op) && o.tilt) out.push(tiltBox(c, g, sp, g.d1, o.tilt));
     return out;
   }
   const out = sash(c, g, sp);
   if (turnsSideways(op) && o.opening) out.push(swing(c, g, sp, g.sv1, o.opening));
+  if (tilts(op) && o.tilt) out.push(tiltBox(c, g, sp, g.sv1, o.tilt));
   if (turnsSideways(op) && o.hardware && c.p.type.hardware.handle !== 'none' && !passive(g, sp, all))
     out.push(handle(c, g, sp));
   if (slides(op))
