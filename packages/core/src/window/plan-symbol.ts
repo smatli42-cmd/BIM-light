@@ -181,7 +181,7 @@ function faces(c: Ctx): Primitive[] {
   });
 }
 
-/** Parapety: obdélník od líce stěny o přesah, do stran za ostění zvlášť vně / uvnitř; oblouk = obrys z jádra. */
+/** Parapety: část před lícem stěny (šířka podle ostění u líce, přesah do stran zvlášť vně / uvnitř); oblouk = obrys z jádra. */
 function sills(c: Ctx): Primitive[] {
   return sillOutlines(c.p).map((s) => {
     const arc = c.p.wall.path.kind === 'arc' && Math.abs(c.p.wall.path.bulge) > 1e-9;
