@@ -3,6 +3,7 @@ import { roomElevationViewports } from '../../room-elevation/draw.ts';
 import { elevationOrigins } from '../../room-elevation/origins.ts';
 import { testBath } from '../../room-elevation/test-room.ts';
 import { fixture } from '../../testing/fixture.ts';
+import { roomElevationMoveViewport } from './viewports.ts';
 
 function setup() {
   const f = fixture();
@@ -67,5 +68,18 @@ describe('fronta PR1210-2: výřezy výkresu obkladu jdou posunout', () => {
     expect(() =>
       f.run('roomElevation.moveViewport', { roomElevationId: id, key: 'nic', by: { x: 1, y: 0 } }),
     ).toThrow(/výřez/);
+  });
+
+  it('kontrola rozdílu PR1210-2: uložený posun výřezu, který ve kresbě chybí, jde vrátit (ne jen resetLayout)', () => {
+    const { f, id } = setup();
+    const e = f.model.roomElevations[id]!;
+    const m = { ...f.model, roomElevations: { [id]: { ...e, offsets: { ghost: { x: 5, y: 0 } } } } };
+    const ctx = { newId: () => 'x' } as unknown as Parameters<typeof roomElevationMoveViewport.run>[2];
+    const r = roomElevationMoveViewport.run(
+      m,
+      { roomElevationId: id, key: 'ghost', by: { x: -5, y: 0 } },
+      ctx,
+    );
+    expect(r.model.roomElevations[id]?.offsets).toBeUndefined();
   });
 });

@@ -38,8 +38,10 @@ export const roomElevationMoveViewport = defineCommand<MoveParams>({
   ),
   run(model, p) {
     const e = roomElevationOf(model, p.roomElevationId);
-    if (!roomElevationViewports(model, e.id).some((v) => v.key === p.key))
-      fail('invalid', `Výkres ${e.id} nemá výřez „${p.key}“ (seznam: roomElevation.viewports)`);
+    // Klíč s uloženým posunem platí vždy (výřez, jehož kresba zrovna selhala, jde vrátit zpět).
+    const known =
+      e.offsets?.[p.key] !== undefined || roomElevationViewports(model, e.id).some((v) => v.key === p.key);
+    if (!known) fail('invalid', `Výkres ${e.id} nemá výřez „${p.key}“ (seznam: roomElevation.viewports)`);
     if (!Number.isFinite(p.by.x) || !Number.isFinite(p.by.y)) fail('invalid', 'Posun musí být číslo');
     const old = e.offsets?.[p.key] ?? { x: 0, y: 0 };
     const next = { x: old.x + p.by.x, y: old.y + p.by.y };
