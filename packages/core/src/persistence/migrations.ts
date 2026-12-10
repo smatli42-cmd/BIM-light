@@ -206,6 +206,8 @@ const STEPS: Migrations = {
   82: projectV82toV83,
   83: projectV83toV84,
   84: projectV84toV85,
+  // Vývojová fáze: P4 krokve v přesahu (layerOverhang 'rafters') bez převodu dat, jen nová verze.
+  85: (p) => p,
 };
 
 /**
