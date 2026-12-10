@@ -1,5 +1,5 @@
 // Mezery ve vrstvách stěny od okna / dveří s tvarem nebo ostěním (katalog okna-dveře 11): vrstvy se
-// přeruší v nejširším místě výřezu a v úseku se vrátí kusy stěny, které výřez nezasáhne (ozub polodrážky,
+// přeruší v nejširším místě výřezu a v úseku se vrátí kusy stěny, které výřez nezasáhne (ozub zalomeného ostění,
 // klín šikmého ostění). Počítá se v rovině (x, v) a převede do půdorysu (základ 4).
 import pc from 'polygon-clipping';
 import type { Vec2 } from '../geometry/index.ts';

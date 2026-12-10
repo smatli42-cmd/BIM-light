@@ -88,7 +88,20 @@ describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
     expect(new Set(ids.map((id) => dim(f, id).alignGroupId)).size).toBe(1);
   });
 
-  it('ČSN 01 3420 / otvory: u polodrážky se kótuje nejužší místo (světlost v ozubu)', () => {
+  it('ČSN 01 3420 / otvory: kótuje se nejužší místo – bezrámové okno světlost mezi stěnou přes rám', () => {
+    const { f, walls } = setup();
+    const [o, t] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
+    f.run('windowType.update', { typeId: t, frameless: true });
+    const [d] = f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
+    const w = f.model.openings[o as string]!.width;
+    const fw = f.model.windowTypes[t as string]!.frame.width;
+    expect(Math.round(measureDimension(f.model, dim(f, d)))).toBe(w - 2 * fw);
+    expect(texts(f, 'výška otvoru').map((x) => x.text)[0]).toBe(
+      `${f.model.openings[o as string]!.height - fw} (900)`.replace(/^(\d)(\d{3})/, '$1 $2'),
+    );
+  });
+
+  it('ČSN 01 3420 / otvory: zalomené ostění otvor rozšiřuje (obrázek uživatele 2026-12-10) – nejužší je stavební otvor', () => {
     const { f, walls } = setup();
     const [o, t] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 1000 });
     f.run('windowType.update', {
@@ -96,11 +109,7 @@ describe('ČSN 01 3420 / otvory: kóta šířky otvoru', () => {
       reveals: { exterior: { kind: 'rebate', width: 60, depth: 80 } },
     });
     const [d] = f.run('dimension.openings', { openingIds: [o], viewId: f.viewId });
-    const w = f.model.openings[o as string]!.width;
-    expect(Math.round(measureDimension(f.model, dim(f, d)))).toBe(w - 120);
-    expect(texts(f, 'výška otvoru').map((x) => x.text)[0]).toBe(
-      `${f.model.openings[o as string]!.height - 60} (900)`.replace(/^(\d)(\d{3})/, '$1 $2'),
-    );
+    expect(Math.round(measureDimension(f.model, dim(f, d)))).toBe(f.model.openings[o as string]!.width);
   });
 
   it('ČSN 01 3420 / otvory: dveře – v kótě jen šířka stavebního otvoru (výška a průchod jsou v popisce dveří)', () => {

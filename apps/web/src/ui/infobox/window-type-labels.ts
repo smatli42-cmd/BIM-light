@@ -50,7 +50,7 @@ export const FRAME_LABELS: Record<string, string> = {
 export const REVEAL_LABELS: Record<string, string> = {
   kind: 'Druh',
   width: 'Ozub / rozšíření na stranu',
-  depth: 'Tloušťka ozubu u rámu (0 = až k líci)',
+  depth: 'Hloubka ozubu od líce (0 = až k rámu)',
 };
 
 /** Popisky skupiny Překlad (stejná jména polí jako jinde v typu, jiný význam). */
@@ -71,7 +71,7 @@ export const SHAPE_KINDS = opts([
 ]);
 export const REVEAL_KINDS = opts([
   ['straight', 'rovné'],
-  ['rebate', 'zalomené (polodrážka)'],
+  ['rebate', 'zalomené (ozub do stěny)'],
   ['splay', 'šikmé'],
 ]);
 

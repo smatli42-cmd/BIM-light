@@ -9,7 +9,7 @@ export const WINDOWS_ARC_SCENE: Sample = {
   kind: 'scena',
   date: '2026-11-30',
   description:
-    'Půlkruhová stěna (poloměr 5 m) s okny a dveřmi: dvoukřídlé okno, okno v polodrážce, dveře, půlkruhové ' +
+    'Půlkruhová stěna (poloměr 5 m) s okny a dveřmi: dvoukřídlé okno, okno se zalomeným ostěním, dveře, půlkruhové ' +
     'okno a vpravo okno s rovnoběžným ostěním (ostatní radiální – kolmo k oblouku). Rovná stěna dole má ' +
     'půlkruhové a kulaté okno. Zkus: přidej &3d – líce otvorů sledují oblouk bez zubů, oblouk okna je ' +
     'hladký (ne schody), okno je rovné na tětivě; klik na okno ve 3D ho zbarví barvou výběru celé (rám, ' +

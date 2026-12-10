@@ -25,29 +25,29 @@ interface Delta {
 }
 
 /**
- * Začátek ozubu od líce: ozub sahá vždy až k rámu (Archicad, vzor uživatele 2026-12-10); hloubka = tloušťka
- * ozubu před rámem, 0 = celá zóna od líce k rámu (Rozhodl Code 35).
+ * Konec ozubu od líce (Rozhodl Code 37, obrázek uživatele 2026-12-10): zalomené ostění rozšíří otvor do stěny
+ * o `width` od líce do hloubky `depth`; 0 = až k rámu. Bezrámové okno má šířku zápornou – stěna přes rám.
  */
-const rebateFrom = (r: Reveal, zone: number): number => (r.depth > 0 ? Math.max(0, zone - r.depth) : 0);
+const rebateTo = (r: Reveal, zone: number): number => (r.depth > 0 ? Math.min(r.depth, zone) : zone);
 
 /** Změna šířky / výšky otvoru od ostění jednoho líce ve vzdálenosti `u` od líce (zóna k rámu délky `zone`). */
 function revealDelta(r: Reveal, u: number, zone: number): Delta {
   let d = 0;
-  if (r.kind === 'rebate' && u >= rebateFrom(r, zone) && u < zone) d = -r.width;
+  if (r.kind === 'rebate' && u < rebateTo(r, zone)) d = r.width;
   if (r.kind === 'splay' && zone > 0) d = r.width * Math.max(0, 1 - u / zone);
   return { left: r.left ? d : 0, right: r.right ? d : 0, top: r.top ? d : 0 };
 }
 
 /**
  * Ostění, se kterým počítá výřez, kóty i kresba: bezrámové okno (vzor uživatele 2026-12-10) = vně i uvnitř
- * zalomené o šířku rámu vlevo, vpravo i nahoře až k rámu – stěna překryje celý rám.
+ * zalomené o šířku rámu dovnitř otvoru (záporná šířka) až k rámu – stěna překryje celý rám.
  */
 export function revealsOf(t: WindowType): { readonly exterior: Reveal; readonly interior: Reveal } {
   if (!t.frameless || t.kind !== 'window') return t.reveals;
   const r: Reveal = {
     kind: 'rebate',
-    width: t.frame.width,
-    depth: Infinity,
+    width: -t.frame.width,
+    depth: 0,
     left: true,
     right: true,
     top: true,
@@ -86,9 +86,9 @@ export function profileOf(p: FillPlace): Profile {
           : { left: 0, right: 0, top: 0 },
     );
   const e = 0.001;
-  // Zlomy ostění: začátek ozubu od líce a rám (ozub končí těsně u rámu).
-  const extFrom = rebateFrom(ex, dExt);
-  const intFrom = T - rebateFrom(inn, dInt);
+  // Zlomy ostění: konec ozubu od líce a rám.
+  const extFrom = rebateTo(ex, dExt);
+  const intFrom = T - rebateTo(inn, dInt);
   const raw = [
     0,
     dExt,

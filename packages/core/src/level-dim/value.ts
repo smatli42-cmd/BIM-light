@@ -29,7 +29,7 @@ import { openingClearHeight } from '../dimension/opening-text.ts';
 import { layerZ, type LevelAt } from './layers.ts';
 import { stairLandingLevel } from '../stair/levels.ts';
 
-/** Parapet / nadpraží otvoru nad ±0,000; nadpraží v nejužším místě (polodrážka), jako výška u kóty šířky. */
+/** Parapet / nadpraží otvoru nad ±0,000; nadpraží v nejužším místě (bezrámové okno), jako výška u kóty šířky. */
 function openingLevel(model: Model, id: string, edge: 'sill' | 'head'): number | null {
   const o = model.openings[id];
   const host = o && model.elements[o.hostId];

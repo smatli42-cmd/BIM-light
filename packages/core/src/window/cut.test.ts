@@ -32,7 +32,7 @@ describe('katalog okna-dveře 6, 10, 11: osazení, tvar a ostění', () => {
     expect(fillPlace(f.model, op())!.frameDepth).toBe(250);
   });
 
-  it('katalog okna-dveře 11: zalomené ostění vně zúží otvor u líce, v půdorysu zůstane ozub zdiva', () => {
+  it('katalog okna-dveře 11 (obrázek uživatele 2026-12-10): zalomené ostění vně rozšíří otvor u líce o ozub do stěny', () => {
     const { f, t, op, w } = setup();
     const lv = 1000;
     expect(fillPlanSlice(f.model, op(), lv)).toBeNull(); // rovné ostění = běžný otvor
@@ -43,13 +43,13 @@ describe('katalog okna-dveře 6, 10, 11: osazení, tvar a ostění', () => {
     });
     const s = fillPlanSlice(f.model, op(), lv)!;
     const xs = s.poly.map((p) => p.x);
-    expect(Math.min(...xs)).toBe(0);
-    expect(Math.max(...xs)).toBe(900);
-    // Otvor 900 × 300 bez dvou ozubů 50 × 60.
-    expect(area(s.poly)).toBeCloseTo(900 * 302 - 2 * 50 * 61, -1);
+    expect(Math.min(...xs)).toBe(-50);
+    expect(Math.max(...xs)).toBe(950);
+    // Otvor 900 × 300 a dva ozuby 50 × 60 do stěny u vnějšího líce.
+    expect(area(s.poly)).toBeCloseTo(900 * 302 + 2 * 50 * 61, -1);
     const j = wallJunction(f.model, f.wall(w));
     const total = j.layers.flat().reduce((sum, piece) => sum + area([...piece]), 0);
-    expect(total).toBeCloseTo(5000 * 300 - 900 * 300 + 2 * 50 * 60, -2);
+    expect(total).toBeCloseTo(5000 * 300 - 900 * 300 - 2 * 50 * 60, -2);
   });
 
   it('katalog okna-dveře 11: šikmé ostění uvnitř rozšíří otvor u vnitřního líce', () => {

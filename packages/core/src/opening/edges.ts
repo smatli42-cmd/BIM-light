@@ -24,7 +24,7 @@ export function openingAcross(model: Model, o: Opening, s?: number): [number, nu
   return [face, face + Math.sign(other - face) * o.depth];
 }
 
-/** Hrana otvoru; `inset` = posun dovnitř otvoru (nejužší místo u polodrážky, window/narrow.ts). */
+/** Hrana otvoru; `inset` = posun dovnitř otvoru (nejužší místo u bezrámového okna, window/narrow.ts). */
 export function openingEdgePath(model: Model, o: Opening, edge: OpeningEdge, inset = 0): Path {
   const host = getWall(model, o.hostId);
   const { s0, s1 } = openingSpan(o);

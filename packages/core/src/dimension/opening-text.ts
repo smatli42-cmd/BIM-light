@@ -49,7 +49,7 @@ export function dimensionOpening(model: Model, d: Dimension): Opening | null {
   return model.openings[a.openingId] ?? null;
 }
 
-/** Výška otvoru v nejužším místě (u polodrážky nahoře světlost v ozubu). */
+/** Výška otvoru v nejužším místě (u bezrámového okna nahoře světlost pod stěnou přes rám). */
 export const openingClearHeight = (model: Model, o: Opening): number =>
   o.height - rebateNarrowing(model, o).top;
 

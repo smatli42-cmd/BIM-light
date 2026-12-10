@@ -181,7 +181,7 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
     expect(f.model.windowTypes[typeId]!.reveals.exterior.width).toBe(0);
   });
 
-  it(`${K} 9 (připomínka uživatele 2026-12-10 „ostění stále nefunguje“): zalomené ostění sahá až k rámu i v zateplené stěně`, () => {
+  it(`${K} 9 (obrázek uživatele 2026-12-10): zalomené ostění rozšíří otvor od líce až k rámu i v zateplené stěně`, () => {
     const f = fixture();
     const w = f.line(vec(0, 0), vec(6000, 0), { typeId: f.type('Obvodová zateplená 465') });
     const [o, typeId] = f.run('window.place', {
@@ -191,25 +191,25 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
       openSide: 'ref',
     });
     const place = () => fillPlace(f.model, f.model.openings[o as string]!)!;
-    const p0 = place();
     // Rám uprostřed zdiva – daleko od vnějšího líce zateplení.
-    expect(p0.frameDepth).toBeGreaterThan(150);
+    expect(place().frameDepth).toBeGreaterThan(150);
+    const W = REVEAL_DEFAULTS.rebate.width;
     for (const side of ['exterior', 'interior'] as const) {
       f.run('windowType.update', { typeId, reveals: { [side]: { kind: 'rebate' } } });
       const p = place();
       const pr = profileOf(p);
       const d1 = p.frameDepth + p.type.frame.depth;
-      // Těsně před rámem (vně) / za rámem (uvnitř) je otvor užší o ozub, u líce taky (hloubka 0 = celá).
+      // Hloubka 0: otvor je širší o ozub od líce až těsně k rámu.
       const atFrame = side === 'exterior' ? p.frameDepth - 1 : d1 + 1;
       const atFace = side === 'exterior' ? 1 : p.thickness - 1;
-      expect(pr.delta(atFrame).left, side).toBe(-REVEAL_DEFAULTS.rebate.width);
-      expect(pr.delta(atFace).left, side).toBe(-REVEAL_DEFAULTS.rebate.width);
+      expect(pr.delta(atFrame).left, side).toBe(W);
+      expect(pr.delta(atFace).left, side).toBe(W);
     }
-    // Hloubka ozubu = tloušťka ozubu před rámem: dál od rámu je ostění rovné.
+    // Hloubka ozubu od líce: dál od líce (u rámu) je ostění rovné.
     f.run('windowType.update', { typeId, reveals: { exterior: { depth: 65 } } });
     const p = place();
-    expect(profileOf(p).delta(p.frameDepth - 30).left).toBe(-REVEAL_DEFAULTS.rebate.width);
-    expect(profileOf(p).delta(p.frameDepth - 100).left).toBe(0);
+    expect(profileOf(p).delta(30).left).toBe(W);
+    expect(profileOf(p).delta(100).left).toBe(0);
   });
 
   it(`${K} 6: bezrámové okno – stěna vně i uvnitř přesahuje celý rám, zateplení se nepřetahuje`, () => {

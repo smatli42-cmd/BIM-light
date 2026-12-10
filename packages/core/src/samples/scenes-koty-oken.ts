@@ -1,5 +1,5 @@
 // Testovací scéna – kótování oken a dveří podle ČSN 01 3420 (pokyn uživatele 2026-11-30): šířka nad
-// čarou, výška (parapet) pod ní, nejužší místo u polodrážky, řetěz stěny, kóta po oblouku a
+// čarou, výška (parapet) pod ní, nejužší místo u bezrámového okna, řetěz stěny, kóta po oblouku a
 // výškové kóty parapetu a nadpraží v pohledu i řezu. Jen příkazy.
 import { vec } from '../geometry/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -25,8 +25,8 @@ export const OPENING_DIMS_SCENE: Sample = {
   date: '2026-11-30',
   description:
     'Dům 10 × 7 m ve stylu Projekt. Dole řetěz kót líc – okno – pilíř – … – líc (příkaz Okótovat otvory): nad ' +
-    'kótovací čarou šířka, pod ní výška otvoru a v závorce parapet – „1 500 (900)“; levé okno je v polodrážce, kóta měří ' +
-    'nejužší místo (světlost v ozubu). Vpravo dveře (v kótě jen šířka), nahoře kóta celé stěny ' +
+    'kótovací čarou šířka, pod ní výška otvoru a v závorce parapet – „1 500 (900)“; levé okno je bezrámové (stěna ' +
+    'přes rám), kóta měří nejužší místo (světlost mezi stěnou přes rám). Vpravo dveře (v kótě jen šířka), nahoře kóta celé stěny ' +
     '(výšku pod čarou má i ona), vlevo oblouková stěna s oknem okótovaným po oblouku. Pohled Jih a Řez O mají ' +
     'výškové kóty parapetu a nadpraží. Zkus: posuň okno nebo změň parapet – kóty i praporky v pohledu se ' +
     'přepočítají a jdou s oknem; přepni styl na Studii (výška bez závorky, bez výškových kót otvorů), ' +
@@ -47,7 +47,7 @@ export const OPENING_DIMS_SCENE: Sample = {
       c.run('windowType.update', {
         typeId: t1,
         placement: { ref: 'core', offset: 0 },
-        reveals: { exterior: { kind: 'rebate', width: 60, depth: 80 } },
+        frameless: true,
       });
     put(bottom, 'okno-2k', 5000, 0);
     put(bottom, 'okno-3d', 8000, 0);

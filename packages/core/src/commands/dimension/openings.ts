@@ -61,7 +61,7 @@ export const dimensionOpenings = defineCommand<OpeningsDimParams>({
   description:
     'Okótuje okna a dveře podle ČSN 01 3420: openingIds = kóta šířky každého otvoru (otvory jedné stěny ' +
     'v jedné řadě), wallId = řetěz líc – otvory a pilíře – líc stěny. Nad kótovací čarou šířka, pod ní ' +
-    'výška otvoru a podle stylu v závorce parapet „1 980 (850)“, dveře jen šířka; u polodrážky nejužší místo, u oblouku ' +
+    'výška otvoru a podle stylu v závorce parapet „1 980 (850)“, dveře jen šířka; u bezrámového okna nejužší místo, u oblouku ' +
     'po oblouku. side = líc (výchozí vnější líc okna), distance = vzdálenost řady od líce (mm, výchozí 600).',
   group: 'Kóta',
   params: S.object(

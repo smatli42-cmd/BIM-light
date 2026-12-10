@@ -12,8 +12,9 @@ asociativní: po posunu nebo změně okna se přepočítají samy.
 
 ## Co kóta otvoru ukazuje
 
-- **Šířka nad čarou, výška pod čarou** – rozměr stavebního otvoru. U ostění **s polodrážkou** (ozubem) se
-  kótuje **nejužší místo** – světlost v ozubu, ne šířka za ozubem, kde sedí rám. Šířka i výška.
+- **Šířka nad čarou, výška pod čarou** – rozměr stavebního otvoru. U **bezrámového okna** (stěna přes rám) se
+  kótuje **nejužší místo** – světlost mezi stěnou, ne šířka za ní, kde sedí rám. Šířka i výška. Zalomené
+  a šikmé ostění otvor rozšiřuje, kótuje se stavební otvor.
 - **Parapet v závorce** – výška spodní hrany otvoru nad podlahou podlaží (čistá podlaha); jen když je > 0.
 - **Dveře** mají v kótě jen šířku stavebního otvoru; výška a průchod jsou v popisce dveří.
 - U okna v **obloukové stěně** se kóta měří **po oblouku** líce.

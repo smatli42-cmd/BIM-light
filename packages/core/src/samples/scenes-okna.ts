@@ -1,5 +1,5 @@
 // Testovací scéna oken a dveří (etapa 4, katalog okna-dveře): všechny šablony ve stěnách jedné budovy,
-// okno v polodrážce a se šikmým ostěním, francouzské okno se zábradlím, dveře v příčce. Jen příkazy.
+// okno se zalomeným a se šikmým ostěním, francouzské okno se zábradlím, dveře v příčce. Jen příkazy.
 import { vec } from '../geometry/index.ts';
 import type { Sample, SampleContext } from './types.ts';
 import { rect } from './scene-helpers.ts';
@@ -28,7 +28,7 @@ export const WINDOWS_SCENE: Sample = {
     'Budova 12 × 8 m: dole okna (jednokřídlé, dvoukřídlé se sloupkem, se štulpem, trojdílné s nadsvětlíkem, ' +
     'pevné), vpravo francouzské okno se zábradlím a balkonové dveře, nahoře půlkruhové, kulaté a šikmé okno ' +
     'a HS portál, vlevo vchodové dveře; uvnitř příčka s dveřmi jednokřídlými, prosklenými, s nadsvětlíkem, ' +
-    's bočním světlíkem, dvoukřídlými a posuvnými. Okno O1 je v polodrážce u vnějšího líce, O2 má šikmé ' +
+    's bočním světlíkem, dvoukřídlými a posuvnými. Okno O1 má zalomené ostění u vnějšího líce (ozub do stěny), O2 má šikmé ' +
     'ostění uvnitř. Zkus: přepni podrobnost (hrubá / střední / jemná), přidej &3d, otevři pohledy kolem ' +
     'budovy (Obsah → Pohledy) – okna se kreslí s rámem a křídly. Výpis oken a dveří je ve výkazech.',
   build(c) {

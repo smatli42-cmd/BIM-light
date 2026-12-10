@@ -46,9 +46,10 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 - **Parapety:** vnější i vnitřní mají zvlášť *přesah* přes líc stěny a *přesah do stran* za ostění
   (výchozí 20 mm, 0 = končí v ostění) – v editoru (*Ve stěně*) i v info boxu typu (*Parapet vnější /
   vnitřní*). Pro AI `windowType.update` › `sills.outer.side` / `sills.inner.side`.
-- **Ostění** vně a uvnitř: *rovné*, *zalomené* (polodrážka – stěna přesahuje přes rám o *ozub*, ozub sahá
-  vždy až k rámu) nebo *šikmé*. *Tloušťka ozubu u rámu* = jak silný je ozub před rámem, 0 = od líce stěny
-  až k rámu. Po přepnutí druhu se doplní ozub 50 mm až k líci (šikmé 100 mm na stranu). Nastavíš
+- **Ostění** vně a uvnitř: *rovné*, *zalomené* (ozub do stěny – otvor je u líce širší, rám dosedá na zbylou
+  zeď a křídlo s klikou projde kolem ostění) nebo *šikmé*. *Hloubka ozubu od líce* = jak hluboko od líce
+  ozub sahá, 0 = až k rámu. Po přepnutí druhu se doplní ozub 50 mm až k rámu (šikmé 100 mm na stranu). Stěnu
+  přes celý rám má *bezrámové* okno. Nastavíš
   ho v editoru okna (*Ve stěně*) i v info boxu typu; náhled značky v editoru se hned překreslí.
 - Pro AI: `windowType.splitPanel` › `bar: 0` (štulp), `windowType.update` › `frameless`. Vyzkoušej na
   [ukázce značek oken](ukazka:okna-znacky).

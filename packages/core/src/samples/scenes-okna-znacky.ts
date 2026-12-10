@@ -39,7 +39,7 @@ export const WINDOW_SYMBOLS_SCENE: Sample = {
     const put = (p: { template?: string; typeId?: string; mirror?: boolean }, x: number, y: number) =>
       c.run('window.place', { wallId: near(x, y), ...p, center: vec(x, y) });
     const [, fixedId] = put({ template: 'okno-pevne' }, 1800, 0);
-    // Zalomené ostění vně (polodrážka, výchozí ozub 50 od líce až k rámu doplní jádro).
+    // Zalomené ostění vně: otvor u líce širší o ozub 50 do stěny až k rámu (výchozí rozměry doplní jádro).
     if (fixedId) c.run('windowType.update', { typeId: fixedId, reveals: { exterior: { kind: 'rebate' } } });
     const [, oneId] = put({ template: 'okno-1k' }, 4300, 0);
     const [, stulpId] = put({ template: 'okno-stulp' }, 6900, 0);

@@ -78,7 +78,7 @@ export function facePath(model: Model, ref: DimRef): Path {
   if (ref.openingId) {
     const o = model.openings[ref.openingId];
     if (!o) throw new Error(`Otvor ${ref.openingId} neexistuje`);
-    // Kóta otvoru měří nejužší místo (u polodrážky světlost v ozubu; ČSN 01 3420, Rozhodl Code okna 18).
+    // Kóta otvoru měří nejužší místo (u bezrámového okna světlost mezi stěnou přes rám; ČSN 01 3420, Rozhodl Code okna 18).
     const edge = ref.face === 'end' ? 'end' : 'start';
     return openingEdgePath(model, o, edge, rebateNarrowing(model, o)[edge]);
   }

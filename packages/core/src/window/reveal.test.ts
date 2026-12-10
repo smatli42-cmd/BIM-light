@@ -5,6 +5,8 @@ import { vec } from '../geometry/index.ts';
 import { openingCuts3d } from '../opening/cutters.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
+import { fillPlanSlice, profileOf } from './cut.ts';
+import { fillPlace } from './place.ts';
 
 const WALL_TYPES = Object.values(fixture().model.wallTypes).map((t) => t.name);
 
@@ -42,4 +44,36 @@ describe('připomínka uživatele 2026-12-10: ostění vně i uvnitř mění pů
           expect(plan(), 'půdorys – šířka').not.toBe(p1);
           expect(cut3d(), '3D – šířka').not.toBe(c1);
         });
+});
+
+describe('připomínka uživatele 2026-12-10 (obrázek 1): zalomené ostění rozšíří otvor do stěny, ne stěnu do otvoru', () => {
+  for (const side of ['exterior', 'interior'] as const)
+    it(`okna-dveře 11: ostění ${side} zalomené – otvor je u líce širší o ozub, stěna nikde nezasahuje do otvoru`, () => {
+      const { f, typeId } = setup('Obvodová zateplená 465');
+      const op = () => Object.values(f.model.openings)[0]!;
+      f.run('windowType.update', { typeId, reveals: { [side]: { kind: 'rebate', width: 40 } } });
+      const p = fillPlace(f.model, op())!;
+      const pr = profileOf(p);
+      // Na každé hloubce je otvor aspoň tak široký jako stavební otvor (žádný kus stěny dovnitř).
+      for (const v of pr.samples) {
+        const d = pr.delta(v);
+        expect(d.left, `v=${v}`).toBeGreaterThanOrEqual(0);
+        expect(d.right, `v=${v}`).toBeGreaterThanOrEqual(0);
+      }
+      // U líce zalomené strany je otvor širší o ozub na obě strany; u rámu je stavební otvor.
+      const face = side === 'exterior' ? 1 : p.thickness - 1;
+      const frame = side === 'exterior' ? p.frameDepth + 1 : p.frameDepth + p.type.frame.depth - 1;
+      expect(pr.delta(face)).toMatchObject({ left: 40, right: 40 });
+      expect(pr.delta(frame)).toMatchObject({ left: 0, right: 0 });
+      // Obrys otvoru v půdorysu: širší než světlost o 2 × 40.
+      const xs = fillPlanSlice(f.model, op(), 1500)!.poly.map((q) => q.x);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(p.width + 80, 0);
+    });
+
+  it('okna-dveře 11: bezrámové okno dál zužuje otvor o rám (stěna přes celý rám)', () => {
+    const { f, typeId } = setup('Obvodová zateplená 465');
+    f.run('windowType.update', { typeId, frameless: true });
+    const p = fillPlace(f.model, Object.values(f.model.openings)[0]!)!;
+    expect(profileOf(p).delta(1).left).toBe(-p.type.frame.width);
+  });
 });

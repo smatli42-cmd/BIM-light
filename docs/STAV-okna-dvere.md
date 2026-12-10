@@ -229,8 +229,9 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 19. Značka otevírání (ČSN 01 3420): čárkovaně při otvírání od pozorovatele (zvenku u oken dovnitř), plně
     k němu; posuvné vždy plnou šipkou. Hrubá podrobnost kování = jen páka, střední + rozeta / štít, jemná
     + zámek (u kování se zámkem).
-20. Kóta otvoru měří **nejužší místo** (ČSN 01 3420, česká praxe): u polodrážky světlost v ozubu (šířka i
-    výška nahoře), u šikmého ostění stavební otvor. Platí pro všechny kóty k hranám otvoru.
+20. Kóta otvoru měří **nejužší místo** (ČSN 01 3420, česká praxe): u bezrámového okna světlost mezi stěnou
+    přes rám (šířka i výška nahoře), u zalomeného a šikmého ostění stavební otvor (od 2026-12-10, bod 37).
+    Platí pro všechny kóty k hranám otvoru.
 21. **Pokyn uživatele 2026-11-30 (vzor):** nad čarou šířka, pod čarou na jednom řádku výška a v závorce
     parapet – „1 980 (850)“; parapet od úrovně podlaží (čistá podlaha), jen > 0 a se zapnutou položkou stylu.
     Dveře: v kótě jen šířka stavebního otvoru; výška a průchod jsou v popisce dveří (session oken). Čísla kót
@@ -286,7 +287,7 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     typů se po Hotovo / Esc vrátí do něj. Totéž umí AI nástrojem `app_editor` (open: types / graphic / none).
     Náhled půdorysné značky je v obou editorech (v základním pod pohledem typu). Obě tlačítka ⇄ jsou na stejném
     místě dole uprostřed; základní editor má na záložce oken stejnou velikost jako grafický (připomínka 2026-12-10).
-35. Zalomené ostění (připomínka uživatele 2026-12-10 „ostění stále nefunguje“): ozub sahá vždy až k rámu
+35. *(Nahrazeno bodem 37.)* Zalomené ostění (připomínka uživatele 2026-12-10 „ostění stále nefunguje“): ozub sahá vždy až k rámu
     (Archicad rebate, vzor uživatele – líc stěny přesahuje přes rám); `depth` = tloušťka ozubu před rámem,
     0 = od líce až k rámu. Dřív se hloubka měřila od líce, takže u zateplené stěny s rámem ve zdivu ležel
     ozub 65 mm jen v izolaci daleko před rámem a polodrážka nebyla vidět. Kóta nejužšího místa platí pro
@@ -299,6 +300,12 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     Editor typů: pole šířek dílů hlavního dělení. Dotaz `windowType.list` vrací šířky polí ve světlosti
     rámu (dřív z celé šířky okna). Šikmé ostění v jednovrstvé stěně: obrys kousků stěny se čistí od
     mikrohran (dřív stěna z půdorysu zmizela).
+
+37. Zalomené ostění podle obrázku uživatele 2026-12-10 („rozšíří se stěna do okna místo toho, aby se
+    rozšířil otvor do stěny“): ozub je **ve zdi** – otvor je u líce širší o `width` na stranu, od líce do
+    hloubky `depth` (0 = až k rámu), rám dosedá na zbylou zeď a křídlo s klikou projde kolem ostění.
+    Stěnu přes rám (dřívější „polodrážka“) má jen bezrámové okno (v jádře záporný ozub, `revealsOf`); kóta
+    nejužšího místa platí jen pro ně. Ukázka koty-oken předvádí nejužší místo na bezrámovém okně.
 
 ## Další krok (čeká na uživatele)
 

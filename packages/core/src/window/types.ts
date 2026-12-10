@@ -19,12 +19,12 @@ export type WindowShape =
 export type WindowShapeKind = WindowShape['kind'];
 export const SHAPE_KINDS: readonly WindowShapeKind[] = ['rect', 'arch', 'segment', 'slope', 'round'];
 
-/** Ostění u jednoho líce: rovné, zalomené (polodrážka – otvor u líce užší), šikmé (otvor se rozšíří). */
+/** Ostění u jednoho líce: rovné, zalomené (ozub do stěny – otvor u líce širší), šikmé (otvor se rozšíří). */
 export interface Reveal {
   readonly kind: 'straight' | 'rebate' | 'splay';
   /** Zalomené: šířka ozubu (o kolik je otvor u líce užší); šikmé: rozšíření u líce (mm, na stranu). */
   readonly width: number;
-  /** Zalomené: tloušťka ozubu před rámem (mm); 0 = od líce až k rámu (Rozhodl Code 35). */
+  /** Zalomené: hloubka ozubu od líce (mm); 0 = až k rámu (Rozhodl Code 37). */
   readonly depth: number;
   readonly left: boolean;
   readonly right: boolean;
