@@ -7,9 +7,9 @@ import type { Session } from '../../session/session.ts';
 
 const WIDTH_PX = 900;
 
-/** Styl náhledu: Projekt (křídla, parapety, klička), jinak styl aktivního pohledu. */
+/** Styl náhledu: z předvolby Projekt (křídla, parapety, klička – i přejmenovaný), jinak styl aktivního pohledu. */
 function styleOf(s: Session): string {
-  const projekt = Object.values(s.model.display.styles).find((x) => x.name === 'Projekt');
+  const projekt = Object.values(s.model.display.styles).find((x) => x.presetOf === 'project');
   return projekt?.id ?? s.view.styleId;
 }
 

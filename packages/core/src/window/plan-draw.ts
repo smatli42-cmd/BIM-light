@@ -1,7 +1,7 @@
 // Půdorysná značka okna a dveří (rozhodnutí 2, katalog okna-dveře 16, ČSN 01 3420): funkce ze stěny,
 // typu a pohledu – nic se neukládá. Tři podrobnosti; pera a barvy jen z funkce grafiky (základ 11).
-// Okno: značka podle vzoru uživatele 2026-12-10 (plan-symbol.ts). Dveře – hrubá: obrys rámu, křídlo a oblouk. Střední: ostění rámu v řezu, sklo, sloupky, parapety,
-// křídlo a oblouk. Jemná: navíc profily křídel a zábradlí. Oblouk dveří, kování, parapety a popisky
+// Okno: značka podle vzoru uživatele 2026-12-10 (plan-symbol.ts). Dveře – hrubá: obrys rámu, křídlo
+// a oblouk. Střední: ostění rámu v řezu, sklo, sloupky, parapety, křídlo a oblouk. Jemná: navíc profily křídel a zábradlí. Oblouk dveří, kování, parapety a popisky
 // (kroužek O01 u oken, čára šířka / výška u dveří – plan-tags.ts) zapíná styl (podprvky kresby, style/parts.ts).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
