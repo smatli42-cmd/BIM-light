@@ -187,7 +187,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && close(s)}>
       <div
-        class="dialog type-editor-dialog panel"
+        class={`dialog type-editor-dialog panel${kind === 'openings' ? ' te-openings' : ''}`}
         role="dialog"
         aria-label="Editor typů"
         data-testid="type-editor-dialog"

@@ -137,7 +137,7 @@
 }
 /* Přepínač editorů okna (Rozhodl Code 34): základní editor na záložce oken má stejnou velikost jako grafický
    a obě tlačítka ⇄ jsou v patičce dole uprostřed – při přepínání zůstane tlačítko pod kurzorem. */
-.type-editor-dialog:has(.editor-switch-row) {
+.type-editor-dialog.te-openings {
   width: min(140rem, 96vw);
   height: min(84rem, 92vh);
   gap: 0.8rem;
