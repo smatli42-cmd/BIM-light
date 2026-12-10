@@ -164,3 +164,33 @@ test('značky oken 11 (připomínka uživatele 2026-12-10): nesymetrické dvouk�
   await types.getByTestId('split-size-0').press('Enter');
   await expect.poll(sizes).toEqual([400, null]);
 });
+
+test('značky oken 11 (kontrola rozdílu): klik na štulp bez tažení nic nemění; nástroj Sloupek u štulpu dělí pole', async ({
+  page,
+}) => {
+  await openAt(page, 6900, 0);
+  await clickAt(page, 6900, 0);
+  const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
+  const grid = async () => JSON.stringify((await model(page)).windowTypes[typeId]!.grid);
+  await page.getByTestId('window-tab-type').click();
+  await page.getByTestId('window-edit').click();
+  const g0 = await grid();
+  const box = (await page.getByTestId('window-divider-root-0').boundingBox())!;
+  // Pomalý klik kousek vedle osy štulpu (v úchopu, bez pohybu): model se nezmění.
+  const [px, py] = [box.x + box.width / 2 + 3, box.y + box.height / 2];
+  await page.mouse.move(px, py);
+  await page.mouse.down();
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await page.waitForTimeout(150);
+  expect(await grid()).toBe(g0);
+  // Nástroj Sloupek: klik vedle štulpu rozdělí pravé pole dalším sloupkem (úchop klik nespolkne).
+  await page.getByRole('button', { name: 'Sloupek', exact: true }).click();
+  await page.mouse.click(px, py);
+  await expect
+    .poll(async () => {
+      const g = (await model(page)).windowTypes[typeId]!.grid;
+      return g.kind === 'split' ? g.children.map((c) => c.kind) : [];
+    })
+    .toContain('split');
+});

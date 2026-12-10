@@ -294,7 +294,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 36. Nesymetrické dvoukřídlé okno (připomínka uživatele 2026-12-10): žádný nový údaj – šířky křídel jsou
     velikosti dílů mřížky polí (základ 18, `sizes`, mm od rámu k ose sloupku / štulpu, `null` = zbytek),
     příkaz `windowType.setSplit`. Grafický editor: sloupek i štulp jde táhnout myší (`window-editor/Dividers.tsx`,
-    jádro `dividerSizes`: poslední díl zůstane zbytek, díl nejméně 150 mm), kóty dílů počítají i štulp.
+    jádro `dividerSizes`: poslední díl zůstane zbytek, díl nejméně 150 mm; jen u nástroje Výběr, tah od 4 px,
+    klik bez tažení nic nemění), kóty dílů počítají i štulp.
     Editor typů: pole šířek dílů hlavního dělení. Dotaz `windowType.list` vrací šířky polí ve světlosti
     rámu (dřív z celé šířky okna). Šikmé ostění v jednovrstvé stěně: obrys kousků stěny se čistí od
     mikrohran (dřív stěna z půdorysu zmizela).

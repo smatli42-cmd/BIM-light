@@ -125,8 +125,10 @@ export function dividerSizes(
   min: number,
 ): (number | null)[] {
   const b = cellBounds(sizes, len);
-  const lo = (b[index] ?? 0) + min;
-  const hi = (b[index + 2] ?? len) - min;
+  const [a, c] = [b[index] ?? 0, b[index + 2] ?? len];
+  // Úzké sousední díly: mez nejvýš na půl cesty, ať hranice nevyjede za souseda.
+  const m = Math.min(min, (c - a) / 2);
+  const [lo, hi] = [a + m, c - m];
   const x = Math.round(Math.max(lo, Math.min(hi, at)));
   const nb = b.map((v, i) => (i === index + 1 ? x : v));
   return sizes.map((_, i) => (i === sizes.length - 1 ? null : Math.round((nb[i + 1] ?? 0) - (nb[i] ?? 0))));

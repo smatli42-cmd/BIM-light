@@ -70,5 +70,7 @@ describe('připomínka uživatele 2026-12-10: nesymetrické dvoukřídlé okno',
     expect(dividerSizes([null, null], 1000, 0, -50, 100)).toEqual([100, null]);
     // Tři díly: posun druhé hranice drží první díl a poslední zůstane zbytek.
     expect(dividerSizes([300, null, null], 900, 1, 700, 50)).toEqual([300, 400, null]);
+    // Kontrola rozdílu: mez větší než polovina sousedních dílů – hranice zůstane mezi sousedy.
+    expect(dividerSizes([null, null], 200, 0, 0, 150)).toEqual([100, null]);
   });
 });

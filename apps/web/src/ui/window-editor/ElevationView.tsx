@@ -105,7 +105,7 @@ export function ElevationView({ s, t, st }: { s: Session; t: WindowType; st: Win
           <polyline key={i} class={cls} points={pts(l.points, fx)} />
         );
       })}
-      <Dividers s={s} t={t} splits={el.splits} fx={fx} />
+      {st.tool === 'select' && <Dividers s={s} t={t} splits={el.splits} fx={fx} />}
       <Dim a={0} b={W} off={180} />
       {xs.length > 2 && xs.slice(1).map((x, i) => <Dim key={i} a={xs[i] as number} b={x} off={360} />)}
       <Dim a={0} b={H} off={-200} vertical />
