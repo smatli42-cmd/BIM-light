@@ -1,0 +1,48 @@
+# BIM-light – stav: nábytek na míru
+
+Zadání: `docs/navrh-nabytek-na-miru.md` (varianta A, etapy N1–N4). Pokyn uživatele 2026-12-10: „zacni
+s nabytkem protoze dokud to neuvidim tak nebudu vedet jestli je to dobre“ – otevírání jako u oken (kap. 5).
+Funkce za přepínačem `?flags=nabytek`, náhled `nahledy/nabytek` (…/nahled/nabytek/), scéna `?ukazka=nabytek`.
+
+## N1a – skříň z dílců (hotovo, ke schválení)
+
+Akceptační list:
+
+1. Skříň 820 × 1500 × 280, sokl 80, 2 police, 2 dvířka → 10 dílců (2 boky, dno, strop, záda, sokl, 2 police,
+   2 dvířka), obálka dílců = 820 × 280 × 1500.
+2. Dvířka dvoukřídlá: každé křídlo (820 − 3) / 2 široké, závěsy vlevo a vpravo; nemožný rozměr (police se
+   nevejdou, sokl vyšší než skříň) příkaz odmítne česky.
+3. Klik nástrojem **Skříň** u stěny (do 800 mm) → záda na líci stěny, bod = střed šířky; jinde natočení 0.
+4. Půdorys: hrubá = obrys; střední = korpus + dvířka se značkou otevírání; jemná = všechny dílce, zakryté
+   čárkovaně.
+5. Značka otevírání jako u oken (čárkovaná přímka v plné šířce + oblouk k zavřenému křídlu), u dvou křídel
+   od krajů ke středu; vypínatelná položkou stylu *Nábytek › Otevírání dvířek*.
+6. 3D: jedno těleso na dílec, barva podle materiálu role; klik ve 3D vybere skříň.
+7. Info box: skříň (označení, název, natočení, rozměry korpusu, role) a vybraný dílec (rozměry, poloha,
+   natočení, role, materiál, závěsy).
+8. AI: `cabinet.create / update / setCorpus / setRole / setBoard`, dotaz `cabinet.list`, scénář
+   `ai/scenario-cabinet.test.ts`.
+
+## Rozhodl Code (k potvrzení)
+
+1. **Místní souřadnice skříně:** počátek = levý přední dolní roh při pohledu na čelo; x doprava po čele,
+   y dozadu ke stěně, z nahoru. Natočení skříně = směr osy x v půdorysu.
+2. **Korpus:** boky na podlahu v plné výšce, dno nad soklem mezi boky, strop mezi boky, záda vložená mezi boky,
+   sokl mezi boky v líci čela, police s odsazením 20 mm od čela rovnoměrně, dvířka na čele od soklu po vršek
+   (obložená, spára 3 mm mezi křídly). Obvyklá stavba korpusu z LTD (Blum / imos výchozí šablony).
+3. Skříň se v půdorysu **kreslí vždy pohledem shora**, rovinou řezu se neřeže (Revit / Archicad: nábytek jako
+   pohled shora; řez skříní až N2).
+4. Čárkovaná čára značky a zakrytých dílců = existující význam čáry `hidden` (tenká čárkovaná čára přes funkci
+   grafiky); vlastní typ `dashed-fine` z větve oken zatím v `main` není.
+5. Geometrie značky ve sdíleném modulu `geometry/swing.ts` (úhel otevřeného křídla 20°), modul oken nedotčen;
+   po sloučení větve oken se sjednotí.
+6. Krok převodu 86 → 87 jen doplní prázdný seznam skříní (vývojová fáze, bez převodu dat).
+7. Materiály knihovny **LTD bílá** a **LTD dub dekor** (šrafa dřeva); role nese i dekor a hranu (text).
+8. Dílec je „zakrytý“, když ho v půdorysu celý zakryje jediný jiný dílec nad ním (police pod stropem, dno).
+9. Zrcadlení skříně zrcadlí dílce v obálce a prohodí strany závěsů dvířek.
+10. `cabinet.setCorpus` dílce přestaví znovu – ruční úpravy dílců se ztratí (zámek ručních úprav až N3).
+
+## Další krok
+
+N1b: volné přidání, přesun, změna rozměru a smazání dílce (úchopy, kóty při výběru), ořez skříně rovinou
+střechy (šikmina), seznam dílců skříně (pozice, název, materiál, rozměry, počet).
