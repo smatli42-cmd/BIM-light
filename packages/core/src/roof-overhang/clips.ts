@@ -1,7 +1,8 @@
 // Přesah střechy jen z části skladby (pokyn uživatele 2026-12-01, návrh docs/navrh-presah-strechy.md P1):
 // jedna střecha, vrstvy po zónách. Hranice přesahu = svislá rovina nad referenční čárou hrany (vnější líc
 // zdi) posunutá o odsazení typu; vrstvy „končí u stěny“ (výchozí vše pod nosnou – parozábrana, SDK) se oříznou
-// na vnitřní straně, ostatní (pojistná HI, kontralatě, latě, krytina) jdou do přesahu okapu i štítu. Nosná
+// na vnitřní straně – nad stěnou připojenou ke střeše na jejím vnitřním líci (walls.ts) –, ostatní (pojistná
+// HI, kontralatě, latě, krytina) jdou do přesahu okapu i štítu. Nosná
 // vrstva (krokve s TI) má výchozí „jen krokve“ (P4, pokyn uživatele 2026-12-09, rafters.ts): uvnitř původní
 // materiál, v přesahu okapu pás dřeva, u štítu krajní krokev. Nic se neukládá, počítá se z modelu (základ 4).
 import type { Model } from '../model/types.ts';
@@ -12,33 +13,20 @@ import { clipPrismAll, type LayerPrism } from '../slab-roof/clip.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
 import { insideEdge, overhangEdges, overhangOffset } from './edges.ts';
 import type { LayerOverhang, WallLayer } from '../wall-type/types.ts';
+import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { Id } from '../ids/index.ts';
 export { insideEdge, outsideEdge, overhangEdges, overhangOffset } from './edges.ts';
-import { isRafterLayer, rafterMaterial, rafterPieces, rafterWidth, type RafterPiece } from './rafters.ts';
-
-/**
- * Chování vrstvy v přesahu: uložené, jinak podle polohy (nad poslední nosnou vrstvou pokračuje, pod ní
- * končí). Nosná vrstva má „jen krokve“, jen když jsou to krokve (`isRafterLayer`) a nad ní je další vrstva;
- * jinak končí (jednovrstvá skladba se neořezává – fronta-pripominek PR1209-2).
- */
-export function layerOverhang(
-  layers: readonly WallLayer[],
-  i: number,
-  materials?: Model['materials'],
-): LayerOverhang {
-  const own = layers[i]?.overhang;
-  // „Jen krokve“ bez vrstvy nad sebou nemá co nést: vrstva jde do přesahu celá.
-  const above = i < layers.length - 1;
-  if (own) return own === 'rafters' && !above ? 'continue' : own;
-  const core = layers.map((l) => l.function).lastIndexOf('core');
-  if (core < 0 || i > core) return 'continue';
-  const rafters = i === core && above && isRafterLayer(materials, layers[i]);
-  return rafters ? 'rafters' : 'stop';
-}
+import { rafterMaterial, rafterPieces, rafterWidth, type RafterPiece } from './rafters.ts';
+import { layerOverhang } from './layer-overhang.ts';
+import { roofWallJunction } from './walls.ts';
+export { layerOverhang } from './layer-overhang.ts';
 
 export interface OverhangClip {
   readonly plane: number;
   readonly keep: readonly HalfSpace[];
+  /** Vrstvy „končí u stěny“ pod první vrstvou v přesahu končí na vnitřním líci stěny (walls.ts). */
+  readonly inner: ReadonlySet<number>;
+  readonly wallKeep: readonly HalfSpace[];
   /** Vrstvy, které v přesahu končí, a vrstvy „jen krokve“ (vnitřek jako končí + díly krokví). */
   readonly stop: ReadonlySet<number>;
   readonly rafters: ReadonlySet<number>;
@@ -64,15 +52,22 @@ export function overhangClips(
   if ((!stop.size && !rafters.size) || stop.size === layers.length) return [];
   const offset = overhangOffset(model, roof);
   const width = rafterWidth(model, roof);
+  const j = roofWallJunction(model, roof);
+  const inner = new Set(j ? layers.flatMap((_, i) => (i < j.first ? [i] : [])) : []);
   return geo.planes.map((p) => {
     const { eave, gable } = overhangEdges(geo, p.edge);
-    const keep = [...eave, ...gable].flatMap((i) => {
-      const e = geo.edges[i];
-      return e ? [insideEdge(e, offset)] : [];
-    });
+    const edges = [...eave, ...gable].flatMap((i) => (geo.edges[i] ? [[i, geo.edges[i]] as const] : []));
+    const keep = edges.map(([, e]) => insideEdge(e, offset));
+    const wallKeep = edges.map(([i, e]) => wallFace(e, offset, j?.inner.get(i)));
     const pieces = rafters.size ? rafterPieces(geo, p.edge, offset, width) : [];
-    return { plane: p.edge, keep, stop, rafters, pieces };
+    return { plane: p.edge, keep, inner, wallKeep, stop, rafters, pieces };
   });
+}
+
+/** Hranice vrstvy „končí u stěny“: vnitřní líc stěny pod hranou (`depth` od ref. čáry), bez stěny hranice přesahu. */
+function wallFace(e: EdgeLine, offset: number, depth: number | undefined): HalfSpace {
+  const h = insideEdge(e, offset);
+  return depth === undefined ? h : { ...h, k: Math.max(h.k, e.c + depth) };
 }
 
 /** Ořízne těleso vrstvy roviny podle chování v přesahu; prázdné = celé v přesahu a končí. */
@@ -83,7 +78,7 @@ export function clipOverhang<T extends LayerPrism & { plane: number; layer: numb
 ): T[] {
   const c = clips.find((x) => x.plane === s.plane);
   if (!c || (!c.stop.has(s.layer) && !c.rafters.has(s.layer))) return [s];
-  const inner = clipPrismAll(s, c.keep);
+  const inner = clipPrismAll(s, c.inner.has(s.layer) ? c.wallKeep : c.keep);
   const out = inner ? [{ ...s, ...inner }] : [];
   if (!c.rafters.has(s.layer)) return out;
   const materialId = material(s.layer);

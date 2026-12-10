@@ -1,7 +1,7 @@
 // Vazba vršku stěny na střechu (střechy S3; Revit „Připojit vršek“ ke střeše, Archicad „oříznout ke
 // střeše“): uložený vztah `wall.roofAttach`, tvar vršku se vždy počítá ze spodního líce střechy. Posun nebo
 // změna sklonu střechy stěnu přepočítá; smazání střechy vazbu zruší (vršek se vrátí na výšku stěny).
-import { dist, pointAt, tessellate, type Vec2 } from '../geometry/index.ts';
+import { dist, pointAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
@@ -15,21 +15,13 @@ import { wallTop } from '../wall-height/base-slab.ts';
 import { beamStops, type TopStop } from './beam-stops.ts';
 import { onBase, prismTopRange, roofPrisms, type Prism } from './prisms.ts';
 import { roofTopsideOf, roofUnderside, roofUndersideOf, zAt, type RoofFace } from './underside.ts';
-import { wallLine } from '../wall/taper.ts';
-import { outlinePolygon } from '../wall/outline.ts';
+import { wallFootprint } from './footprint.ts';
+
+export { wallFootprint } from './footprint.ts';
 
 /** Plochy spodního líce střechy, ke které je stěna připojená (bez vazby null). */
 export function wallRoofFaces(model: Model, wall: Wall): RoofFace[] | null {
   return wall.roofAttach ? roofUndersideOf(model, wall.roofAttach.roofId) : null;
-}
-
-/** Půdorys stěny bez napojení v rozích (líce referenční a protilehlé strany). */
-export function wallFootprint(model: Model, wall: Wall): Vec2[] {
-  if (wall.outline) return outlinePolygon(wall);
-  // Lichoběžníková stěna: šikmý líc (STAV-steny-tvar).
-  const a = tessellate(wallLine(model, wall, (s) => s.faces.ref));
-  const b = tessellate(wallLine(model, wall, (s) => s.faces.opp)).reverse();
-  return [...a, ...b];
 }
 
 const topCache = new WeakMap<Model, Map<Id, { min: number; max: number } | null>>();

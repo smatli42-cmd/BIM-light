@@ -1,0 +1,73 @@
+// Vrstvy „končí u stěny“ nad stěnou připojenou ke střeše (fronta-pripominek PR1209-3, 2026-12-10): vrstvy
+// skladby pod první vrstvou, která jde do přesahu (SDK, parozábrana), končí na vnitřním líci stěny pod hranou
+// obrysu a nepokračují přes zeď ven. Vršek stěny se dál řídí jejím nastavením (Vršek ke střeše, odsazení od
+// spodního líce) – nová pravidla napojení vrstev se nevymýšlejí. Platí pro řez, pohled, 3D i IFC.
+import { dist, dot, sub, type Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import type { EdgeLine } from '../roof/edge-lines.ts';
+import { roofGeometry } from '../roof/planes.ts';
+import { roofLayers } from '../roof/queries.ts';
+import type { Roof } from '../roof/types.ts';
+import { allWalls } from '../wall/queries.ts';
+import type { Wall } from '../wall/types.ts';
+import { wallFootprint } from '../wall-roof/footprint.ts';
+import { layerOverhang } from './layer-overhang.ts';
+
+export interface RoofWallJunction {
+  /** První vrstva odspodu, která jde do přesahu; vrstvy pod ní končí na vnitřním líci stěny. */
+  readonly first: number;
+  /** Hrana obrysu → vnitřní líc stěny pod ní, vzdálenost od referenční čáry hrany dovnitř (mm). */
+  readonly inner: ReadonlyMap<number, number>;
+}
+
+/** Vnější líc stěny smí ležet uvnitř za referenční čárou hrany nejvýš o tolik (mm). */
+const FACE_TOL = 50;
+const PARALLEL = Math.sin((5 * Math.PI) / 180);
+
+/**
+ * Vnitřní líc přímé stěny podél hrany (mm od referenční čáry dovnitř); stěna jinde null. Stěna je pod hranou,
+ * když referenční čára leží v její tloušťce nebo u vnějšího líce (střecha na líci zateplení i na líci zdiva).
+ */
+function edgeInner(e: EdgeLine, wall: Wall, pts: readonly Vec2[]): number | null {
+  const p = wall.path;
+  const len = dist(p.start, p.end);
+  if (p.kind !== 'line' || len < 1) return null;
+  const along = { x: (p.end.x - p.start.x) / len, y: (p.end.y - p.start.y) / len };
+  if (Math.abs(dot(along, e.n)) > PARALLEL) return null;
+  const s = pts.map((q) => dot(e.n, q) - e.c);
+  const [outer, inner] = [Math.min(...s), Math.max(...s)];
+  if (outer > FACE_TOL || inner <= FACE_TOL) return null;
+  const t = pts.map((q) => dot(sub(q, e.a), e.d));
+  if (Math.max(...t) < 1 || Math.min(...t) > dist(e.a, e.b) - 1) return null;
+  return inner;
+}
+
+const cache = new WeakMap<Model, Map<Id, RoofWallJunction | null>>();
+
+/** Stěny připojené ke střeše vrškem pod hranami obrysu; null = žádné (jednovrstvá skladba, nic pod hranou). */
+export function roofWallJunction(model: Model, roof: Roof): RoofWallJunction | null {
+  let byRoof = cache.get(model);
+  if (!byRoof) cache.set(model, (byRoof = new Map()));
+  if (!byRoof.has(roof.id)) byRoof.set(roof.id, junction(model, roof));
+  return byRoof.get(roof.id) ?? null;
+}
+
+function junction(model: Model, roof: Roof): RoofWallJunction | null {
+  if (roof.joinRoof) return null;
+  const layers = roofLayers(model, roof);
+  const first = layers.findIndex((_, i) => layerOverhang(layers, i, model.materials) !== 'stop');
+  if (first <= 0) return null;
+  const edges = roofGeometry(model, roof).edges;
+  const inner = new Map<number, number>();
+  for (const w of allWalls(model)) {
+    if (w.roofAttach?.roofId !== roof.id) continue;
+    const pts = wallFootprint(model, w);
+    edges.forEach((e, i) => {
+      const d = edgeInner(e, w, pts);
+      // Víc stěn pod jednou hranou: rovina ořezu je jedna na hranu – vnitřní líc nejtenčí stěny.
+      if (d !== null) inner.set(i, Math.min(d, inner.get(i) ?? Infinity));
+    });
+  }
+  return inner.size ? { first, inner } : null;
+}
