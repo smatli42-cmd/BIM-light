@@ -345,3 +345,15 @@ fieldset.plain {
 .panel .pi-add {
   align-self: flex-start;
 }
+/* Seznam dílců skříně (nábytek N1b): malá tabulka v info boxu. */
+.ib-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+.ib-table th,
+.ib-table td {
+  padding: 0.1rem 0.25rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}

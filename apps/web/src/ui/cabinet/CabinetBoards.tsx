@@ -3,12 +3,13 @@
 import {
   BOARD_ROLES,
   boardMaterialId,
+  cabinetBox,
   ROLE_NAMES,
   type Board,
   type BoardRole,
   type Cabinet,
 } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { pickBoard, pickedBoardOf } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick, Seg } from '../stair/StairFields.tsx';
@@ -147,10 +148,29 @@ function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
 
 const size = (b: Board) => `${Math.round(b.length)} × ${Math.round(b.width)} × ${Math.round(b.thickness)}`;
 
-/** Seznam dílců; klik vybere dílec a ukáže jeho vlastnosti. */
+/** Nový dílec: police přes vnitřní šířku v půlce výšky (pak se upraví úchopy nebo poli). */
+function addShelf(s: Session, c: Cabinet) {
+  const k = cabinetBox(c);
+  const t = c.roles.shelfAdjustable.thickness;
+  const r = s.run('cabinet.addBoard', {
+    cabinetId: c.id,
+    role: 'shelfAdjustable',
+    orientation: 'flat',
+    x: k.x + t,
+    y: k.y,
+    z: Math.round(k.z + k.dz / 2),
+    length: Math.max(1, k.dx - 2 * t),
+    width: Math.max(1, k.dy - t),
+  });
+  const last = r.ok ? s.model.cabinets[c.id]?.boards.at(-1) : undefined;
+  if (last) pickBoard(s, c.id, last.id);
+}
+
+/** Seznam dílců; klik vybere dílec (zvýrazní ho v půdorysu s úchopy) a ukáže jeho vlastnosti. */
 export function CabinetBoards({ s, c }: { s: Session; c: Cabinet }) {
-  const [pick, setPick] = useState<string | null>(null);
+  const pick = pickedBoardOf(c.id);
   const b = c.boards.find((x) => x.id === pick);
+  const setPick = (id: string | null) => pickBoard(s, c.id, id);
   return (
     <Section
       title={`Dílce (${c.boards.length})`}
@@ -170,6 +190,18 @@ export function CabinetBoards({ s, c }: { s: Session; c: Cabinet }) {
           </li>
         ))}
       </ul>
+      <div class="ib-row">
+        <button data-testid="cabinet-board-add" onClick={() => addShelf(s, c)}>
+          Přidat dílec
+        </button>
+        <button
+          data-testid="cabinet-board-delete"
+          disabled={!b || c.boards.length < 2}
+          onClick={() => b && s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: [b.id] })}
+        >
+          Smazat dílec
+        </button>
+      </div>
       {b && <BoardFields s={s} c={c} b={b} />}
     </Section>
   );

@@ -1,7 +1,46 @@
-// Skříň nástrojem Výběr (nábytek N1a): klik do půdorysu skříně vybere, tažení posune výběr společnou službou
-// (selection.move). Úchopy dílců a rozměrů přijdou v N1b.
-import { cabinetFootprint, type Id, type Model, type Vec2 } from '@bim-light/core';
+// Skříň nástrojem Výběr (nábytek N1a, N1b): klik do půdorysu skříně vybere, tažení posune výběr společnou
+// službou (selection.move). Dílec zvolený v info boxu má úchopy (N1b; základ 25 – pohne se uchopená hrana):
+// středy hran v rovině desky mění rozměr, střed dílce ho posune; zápis příkazem cabinet.setBoard.
+import {
+  boardBox,
+  boardEdges,
+  boardGripPoint,
+  cabinetFrame,
+  dragBoardEdge,
+  moveBoardBy,
+  sub,
+  toPlan,
+  type Board,
+  type BoardEdge,
+  type Cabinet,
+  type Id,
+  type Model,
+  type Vec2,
+} from '@bim-light/core';
+import { pickedBoard } from '../../../session/cabinet-board.ts';
 import type { Session } from '../../../session/session.ts';
+
+/** Úchopy jednoho dílce: čtyři hrany a střed (index v obrysu = pořadí dílce × 5 + úchop). */
+const GRIPS: readonly (BoardEdge | 'centre')[] = ['x0', 'x1', 'y0', 'y1', 'centre'];
+const PER_BOARD = GRIPS.length;
+
+function centre(m: Model, c: Cabinet, b: Board): Vec2 {
+  const k = boardBox(b);
+  return toPlan(cabinetFrame(m, c), k.x + k.dx / 2, k.y + k.dy / 2);
+}
+
+const gripPoint = (m: Model, c: Cabinet, b: Board, g: BoardEdge | 'centre') =>
+  g === 'centre' ? centre(m, c, b) : boardGripPoint(m, c, b, g);
+
+/** Dílec po tažení úchopu `index` do bodu. */
+function dragged(m: Model, c: Cabinet, index: number, point: Vec2): Board | null {
+  const b = c.boards[Math.floor(index / PER_BOARD)];
+  const g = GRIPS[index % PER_BOARD];
+  if (!b || !g) return null;
+  return g === 'centre'
+    ? moveBoardBy(m, c, b, sub(point, centre(m, c, b)))
+    : dragBoardEdge(m, c, b, g, point);
+}
 
 export const CABINET_OPS = {
   ids: (s: Session) => s.selection.of('cabinetIds'),
@@ -11,10 +50,38 @@ export const CABINET_OPS = {
     const p = { cabinetIds: ids, vector: { x: v.x, y: v.y, z: 0 } };
     return preview ? s.editor.preview('selection.move', p) : (s.run('selection.move', p), null);
   },
-  // Bez úchopů obrysu (N1b) – bod obrysu se netáhne.
-  vertex: () => null,
+  vertex: (s: Session, id: Id, index: number, point: Vec2, preview: boolean) => {
+    const c = s.model.cabinets[id];
+    const b = c && dragged(s.model, c, index, point);
+    if (!c || !b) return null;
+    const { id: boardId, role, name, orientation, x, y, z, length, width, thickness } = b;
+    const p = { cabinetId: id, boardId, role, name, orientation, x, y, z, length, width, thickness };
+    return preview ? s.editor.preview('cabinet.setBoard', p) : (s.run('cabinet.setBoard', p), null);
+  },
+  /** Body úchopů všech dílců (pořadí jako index úchopu). */
   outline: (m: Model, id: Id): Vec2[] => {
     const c = m.cabinets[id];
-    return c ? cabinetFootprint(m, c) : [];
+    return c ? c.boards.flatMap((b) => GRIPS.map((g) => gripPoint(m, c, b, g))) : [];
   },
 };
+
+/** Úchopy dílce zvoleného v info boxu (v px obrazovky). */
+export function cabinetGripViews(s: Session) {
+  const p = pickedBoard(s);
+  if (!p) return null;
+  const bi = p.c.boards.indexOf(p.b);
+  const live: readonly (BoardEdge | 'centre')[] = [...boardEdges(p.b), 'centre'];
+  return GRIPS.flatMap((g, k) =>
+    live.includes(g)
+      ? [
+          {
+            kind: 'cabinet' as const,
+            id: p.c.id,
+            index: bi * PER_BOARD + k,
+            end: 'vertex' as const,
+            at: s.viewport.toScreen(gripPoint(s.model, p.c, p.b, g)),
+          },
+        ]
+      : [],
+  );
+}

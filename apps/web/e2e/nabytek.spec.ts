@@ -1,13 +1,14 @@
 // Prohlížečové testy nábytku N1a (navrh-nabytek-na-miru 4, N1; pokyn uživatele 2026-12-10): nástroj Skříň
 // za přepínačem ?flags=nabytek, výběr klikem, info box skříně a dílce, Zpět; scéna nabytek.
 import { expect, test, type Page } from './base.ts';
-import { clickAt } from './helpers.ts';
+import { clickAt, dragPx, px, run } from './helpers.ts';
 
 interface CabinetRow {
   id: string;
   mark: string;
+  position: { x: number; y: number };
   size: { width: number; height: number; depth: number };
-  boards: { id: string; role: string }[];
+  boards: { id: string; role: string; name: string; x: number; y: number; length: number; width: number }[];
 }
 
 const cabinets = (page: Page) =>
@@ -56,4 +57,42 @@ test('navrh-nabytek-na-miru 4 / N1: scéna nabytek – skříň 820 × 1500 × 2
   await expect.poll(async () => (await cabinets(page)).length).toBe(2);
   const a14 = (await cabinets(page)).find((c) => c.mark === 'A14');
   expect(a14?.size).toEqual({ width: 820, height: 1500, depth: 280 });
+});
+
+test('navrh-nabytek-na-miru 4 / N1b: dílec – zvýraznění, tažení hrany úchopem, přidání, smazání, seznam dílců', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 800,
+    height: 2000,
+    depth: 600,
+    shelves: 1,
+  });
+  let [c] = await cabinets(page);
+  // Bez stěny je bod příkazu levý přední roh skříně.
+  await clickAt(page, 400, 300);
+  await expect(page.getByTestId('cabinet-sel')).toBeVisible();
+  await expect(page.getByTestId('cabinet-parts')).toContainText('korpus');
+  // Police (vodorovná): úchop pravé hrany (lokální x = x + délka, natočení 0) táhnout o 100 mm doleva.
+  const shelf = c!.boards.find((b) => b.name === 'police 1')!;
+  await page.getByTestId(`cabinet-board-${shelf.id}`).click();
+  const g = { x: c!.position.x + shelf.x + shelf.length, y: c!.position.y + shelf.y + shelf.width / 2 };
+  await dragPx(page, await px(page, g.x, g.y), await px(page, g.x - 100, g.y));
+  // Bod se přichytává (krok 10 mm), délka se změní o ~100 mm; levá hrana stojí.
+  await expect
+    .poll(async () => {
+      const b = (await cabinets(page))[0]!.boards.find((x) => x.id === shelf.id)!;
+      return b.x === shelf.x && Math.abs(b.length - (shelf.length - 100)) <= 10;
+    })
+    .toBe(true);
+  await page.getByTestId('cabinet-board-add').click();
+  await expect.poll(async () => (await cabinets(page))[0]!.boards.length).toBe(c!.boards.length + 1);
+  [c] = await cabinets(page);
+  await page.getByTestId('cabinet-board-delete').click();
+  await expect.poll(async () => (await cabinets(page))[0]!.boards.length).toBe(c!.boards.length - 1);
 });

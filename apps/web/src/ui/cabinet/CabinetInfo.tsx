@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
+import { CabinetParts } from './CabinetParts.tsx';
 import { Txt } from './fields.tsx';
 
 const DOORS = [
@@ -112,6 +113,7 @@ function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
       <CabinetCorpus s={s} c={c} />
       <CabinetRoles s={s} c={c} />
       <CabinetBoards key={c.id} s={s} c={c} />
+      <CabinetParts s={s} c={c} />
     </div>
   );
 }
