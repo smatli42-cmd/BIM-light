@@ -44,6 +44,8 @@ export interface RoomElevationPanel {
   readonly surfaces: readonly CoveringSurface[];
   readonly tilings: readonly SurfaceTiling[];
   readonly openings: readonly FaceOpening[];
+  /** Stěna: střed úseku líce v půdorysu a směr do místnosti (písmeno v orientačním půdorysu, PR1210-1). */
+  readonly planMark?: { readonly at: Vec2; readonly inward: Vec2 };
   /** Ostění a boky nik: v pohledu kolmé, nekreslí se, ale počítají se do rozpisky (krok D 2026-12-07). */
   readonly counted?: {
     readonly surfaces: readonly CoveringSurface[];
@@ -94,6 +96,8 @@ function lookOf(r: FaceRun): Vec2 {
   const d = r.at(r.length / 2).dir;
   return { x: -d.y, y: d.x };
 }
+
+const neg = (v: Vec2): Vec2 => ({ x: -v.x, y: -v.y });
 
 /** Úhel pohledu po směru hodin od +Y (0 … 2π). */
 const azimuth = (look: Vec2) => {
@@ -152,6 +156,7 @@ function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[],
       surfaces: [...mine, ...j.shown],
       tilings: [...tilings.filter((t) => ids.has(t.surface.id)), ...j.shownTilings],
       openings: faceOpenings(model, room, wall, run, floorZ),
+      planMark: { at: run.at(run.length / 2).point, inward: neg(lookOf(run)) },
       counted: { surfaces: j.hidden, tilings: j.hiddenTilings },
     };
     x += run.length + gap;

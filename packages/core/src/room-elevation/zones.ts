@@ -6,7 +6,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { FaceSide } from '../covering/types.ts';
 import { hasOverride, zoneBands, zonesFor } from '../covering/zones.ts';
-import { elevationPanels, toDrawing, type RoomElevationPanel } from './panels.ts';
+import { toDrawing, type RoomElevationPanel } from './panels.ts';
+import { viewPanels } from './viewports.ts';
 
 export interface ElevationZone {
   readonly roomId: Id;
@@ -83,7 +84,7 @@ export function elevationZones(model: Model, elevationId: Id): ElevationZone[] {
   const e = model.roomElevations[elevationId];
   const room = e && model.rooms[e.roomId];
   if (!e || !room) return [];
-  return elevationPanels(model, room, e.face, e.scale).flatMap((p) => panelZones(model, room.id, p));
+  return viewPanels(model, room, e).flatMap((p) => panelZones(model, room.id, p));
 }
 
 export interface ElevationZoneHit {

@@ -70,7 +70,7 @@ import { coveringFaceZones } from './covering-face-zones.ts';
 import { coveringDivision } from './covering-division.ts';
 import { coveringOriginPoints } from './covering-origin-points.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
-import { roomElevationList } from './room-elevations.ts';
+import { roomElevationList, roomElevationViewports } from './room-elevations.ts';
 import { electroList, electroTypeList } from './electro.ts';
 import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
@@ -177,6 +177,7 @@ export const CORE_QUERIES = [
   coveringJoints,
   coveringTiles,
   roomElevationList,
+  roomElevationViewports,
   outlineTempDimensionList,
   view3dList,
   slabTypeList,

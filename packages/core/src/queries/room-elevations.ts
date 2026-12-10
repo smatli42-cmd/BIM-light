@@ -3,11 +3,13 @@
 import { S } from '../commands/schema.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { elevationPanels, toDrawing, type RoomElevationPanel } from '../room-elevation/panels.ts';
+import { toDrawing, type RoomElevationPanel } from '../room-elevation/panels.ts';
 import type { RoomElevation } from '../room-elevation/types.ts';
 import { faceMissing } from '../room-elevation/face-missing.ts';
 import { legendRows } from '../room-elevation/legend-rows.ts';
 import { defineQuery } from './types.ts';
+import { viewOffset, viewPanels } from '../room-elevation/viewports.ts';
+import { roomElevationViewports as roomElevationViewportList } from '../room-elevation/draw.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const pt = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
@@ -16,7 +18,7 @@ function safePanels(m: Model, e: RoomElevation): RoomElevationPanel[] | string {
   const room = m.rooms[e.roomId];
   if (!room) return [];
   try {
-    return elevationPanels(m, room, e.face, e.scale);
+    return viewPanels(m, room, e);
   } catch (err) {
     return err instanceof Error ? err.message : String(err);
   }
@@ -110,4 +112,26 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
           legend: typeof panels === 'string' ? [] : legendOf(m, panels),
         };
       }),
+});
+
+export const roomElevationViewports = defineQuery<{ roomElevationId: string }, unknown>({
+  name: 'roomElevation.viewports',
+  label: 'Výřezy výkresu obkladu',
+  description:
+    'Výřezy výkresu obkladu (fronta PR1210-2): key (pro roomElevation.moveViewport), kind (panel / legend / ' +
+    'plan = orientační půdorys), label („Pohled A“, „Legenda“…), box = rozsah ve výkrese v mm (x0, y0, x1, y1; ' +
+    'y nahoru, i s kótami a nadpisem) a offset = ruční posun od automatické polohy ({x: 0, y: 0} = automaticky).',
+  group: 'Povrchy',
+  params: S.object({ roomElevationId: S.id }, ['roomElevationId']),
+  run: (m, p) => {
+    const e = m.roomElevations[p.roomElevationId];
+    if (!e) return [];
+    return roomElevationViewportList(m, e.id).map((v) => ({
+      key: v.key,
+      kind: v.kind,
+      label: v.label,
+      box: { x0: r1(v.box.x0), y0: r1(v.box.y0), x1: r1(v.box.x1), y1: r1(v.box.y1) },
+      offset: pt(viewOffset(e, v.key)),
+    }));
+  },
 });

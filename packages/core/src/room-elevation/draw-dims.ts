@@ -9,6 +9,7 @@ import { drawSectionDim } from '../section-dim/draw.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
 import type { PanelCtx } from './draw-panel.ts';
 import { toDrawing, type RoomElevationPanel } from './panels.ts';
+import { movePrimitives } from './viewports.ts';
 
 /** Odstup řetězců kót od panelu (mm na papíře). */
 const ROW_MM = 9;
@@ -110,7 +111,9 @@ function flatDims(c: PanelCtx, p: RoomElevationPanel, set: DimensionSettings): P
 }
 
 export function drawPanelDims(c: PanelCtx, p: RoomElevationPanel, set: DimensionSettings): Primitive[] {
-  return p.place === 'wall' ? wallDims(c, p, set) : flatDims(c, p, set);
+  if (p.place !== 'wall') return flatDims(c, p, set);
+  // Kóty stěny počítají výšky v rovině líce; svislý posun výřezu (PR1210-2) se přičte celé kresbě kót.
+  return p.dy ? movePrimitives(wallDims(c, { ...p, dy: 0 }, set), { x: 0, y: p.dy }) : wallDims(c, p, set);
 }
 
 /** Spodní okraj panelu i s kótami a nadpisem (výkres; legenda se kreslí pod nejnižší). */

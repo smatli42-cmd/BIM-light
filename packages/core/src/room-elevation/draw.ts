@@ -1,6 +1,7 @@
 // Kresba rozvinutého pohledu místnosti = výkres obkladu (prvky stavby 9, základy 4, 5, 11, 26, 29):
 // panely stěn vedle sebe (panels.ts), každý s výplněmi zón, spárořezem, otvory, kótami a nadpisem; pod nimi
-// rozpiska úprav se vzorky (legend.ts). Nic se neukládá – kresba se počítá z modelu a pamatuje pro daný
+// rozpiska úprav se vzorky (legend.ts) a vlevo orientační půdorys (key-plan.ts); každá část je výřez, který jde
+// posunout (viewports.ts). Nic se neukládá – kresba se počítá z modelu a pamatuje pro daný
 // model (každá změna je nový model). Chyba jednoho panelu ho vynechá a zapíše do `skipped`, ostatní se nakreslí.
 import type { Drawing, Primitive, SkippedItem } from '../drawing/primitives.ts';
 import { showsTileJoints } from '../covering/draw-joints.ts';
@@ -15,10 +16,21 @@ import { drawPanel, type PanelCtx } from './draw-panel.ts';
 import { drawLegend, legendNotes } from './legend.ts';
 import { legendRows } from './legend-rows.ts';
 import { elevationLook } from './look.ts';
-import { elevationPanels, type RoomElevationPanel } from './panels.ts';
+import { drawKeyPlan, keyPlanGeometry, keyPlanSize } from './key-plan.ts';
+import { elevationPanels, PANEL_GAP_MM, type RoomElevationPanel } from './panels.ts';
+import {
+  viewportBoundsOf,
+  LEGEND_KEY,
+  panelLabel,
+  PLAN_KEY,
+  movePrimitives,
+  shiftPanels,
+  viewOffset,
+  type ElevationViewport,
+} from './viewports.ts';
 import type { RoomElevation } from './types.ts';
 
-const cache = new WeakMap<Model, Map<Id, Drawing>>();
+const cache = new WeakMap<Model, Map<Id, Placed>>();
 
 /** Panely pohledu; chyba výpočtu (spárořez, výšky líců) se zapíše do `skipped` a kreslí se prázdný pohled. */
 function safePanels(model: Model, room: Room, view: RoomElevation, skipped: SkippedItem[]) {
@@ -50,30 +62,65 @@ function safeLegend(
   }
 }
 
-function compute(model: Model, id: Id): Drawing {
+interface Placed {
+  readonly drawing: Drawing;
+  readonly viewports: readonly ElevationViewport[];
+}
+
+/** Orientační půdorys vlevo od panelů stěn, horní hranou s nimi (PR1210-1); chyba ho vynechá. */
+function planPrims(c: PanelCtx, base: readonly RoomElevationPanel[], skipped: SkippedItem[]): Primitive[] {
+  try {
+    const all = c.view.face === null ? base : elevationPanels(c.model, c.room, null, c.scale);
+    const k = keyPlanGeometry(c, all);
+    if (!k) return [];
+    const walls = base.filter((p) => p.place === 'wall');
+    const top = Math.max(0, ...walls.map((p) => p.box.v1 + p.dy));
+    const left = -PANEL_GAP_MM * c.scale - keyPlanSize(k).w;
+    return drawKeyPlan(c, all, k, left, top);
+  } catch (e) {
+    skipped.push({
+      kind: 'room',
+      id: c.room.id,
+      reason: `orientační půdorys: ${e instanceof Error ? e.message : String(e)}`,
+    });
+    return [];
+  }
+}
+
+const panelCtx = (model: Model, view: RoomElevation, room: Room): PanelCtx => ({
+  model,
+  view,
+  room,
+  look: elevationLook(model, view, room),
+  detail: detailOf(model.display, view),
+  scale: view.scale,
+  paper: model.display.paperSizes,
+  coverings: categoryState(model.display, view, 'covering').visible,
+  joints: showsTileJoints(model, view),
+});
+
+function compute(model: Model, id: Id): Placed {
   const view = model.roomElevations[id];
   const room = view && model.rooms[view.roomId];
-  if (!view || !room) return { scale: view?.scale ?? 25, primitives: [], skipped: [] };
-  const c: PanelCtx = {
-    model,
-    view,
-    room,
-    look: elevationLook(model, view, room),
-    detail: detailOf(model.display, view),
-    scale: view.scale,
-    paper: model.display.paperSizes,
-    coverings: categoryState(model.display, view, 'covering').visible,
-    joints: showsTileJoints(model, view),
-  };
+  if (!view || !room)
+    return { drawing: { scale: view?.scale ?? 25, primitives: [], skipped: [] }, viewports: [] };
+  const c = panelCtx(model, view, room);
   const set = viewDimensionSettings(model.display, view);
   const out: Primitive[] = [];
+  const viewports: ElevationViewport[] = [];
+  const add1 = (key: string, kind: ElevationViewport['kind'], label: string, prims: Primitive[]) => {
+    out.push(...prims);
+    const box = viewportBoundsOf(prims);
+    if (box) viewports.push({ key, kind, label, box });
+  };
   const skipped: SkippedItem[] = [];
-  const panels = safePanels(model, room, view, skipped);
+  const base = safePanels(model, room, view, skipped);
+  const panels = shiftPanels(view, base);
   let bottom = 0;
-  for (const p of panels) {
+  panels.forEach((p, i) => {
     try {
-      out.push(...drawPanel(c, p), ...drawPanelDims(c, p, set));
-      bottom = Math.min(bottom, panelBottom(c, p));
+      add1(p.key, 'panel', panelLabel(p), [...drawPanel(c, p), ...drawPanelDims(c, p, set)]);
+      bottom = Math.min(bottom, panelBottom(c, base[i] as RoomElevationPanel));
     } catch (e) {
       skipped.push({
         kind: 'room',
@@ -81,18 +128,30 @@ function compute(model: Model, id: Id): Drawing {
         reason: `${p.key}: ${e instanceof Error ? e.message : String(e)}`,
       });
     }
-  }
+  });
   if (!panels.length) {
     const lines = ['Místnost nemá uzavřený obrys, nebo stěna už k ní nepatří.'];
     out.push(...drawLegend(c, [], lines, 0, 0));
-  } else out.push(...safeLegend(c, panels, bottom, skipped));
+  } else {
+    add1(
+      LEGEND_KEY,
+      'legend',
+      'Legenda',
+      movePrimitives(safeLegend(c, panels, bottom, skipped), viewOffset(view, LEGEND_KEY)),
+    );
+    add1(
+      PLAN_KEY,
+      'plan',
+      'Orientační půdorys',
+      movePrimitives(planPrims(c, base, skipped), viewOffset(view, PLAN_KEY)),
+    );
+  }
   const font = styleDrawingFont(model.display.styles[view.styleId]);
-  return { scale: view.scale, primitives: withDrawingFont(out, font), skipped };
+  return { drawing: { scale: view.scale, primitives: withDrawingFont(out, font), skipped }, viewports };
 }
 
-/** Kresba rozvinutého pohledu `id` (prázdná, když pohled nebo místnost neexistuje). */
-export function drawRoomElevation(model: Model, id: Id): Drawing {
-  const m = cache.get(model) ?? new Map<Id, Drawing>();
+function placed(model: Model, id: Id): Placed {
+  const m = cache.get(model) ?? new Map<Id, Placed>();
   cache.set(model, m);
   const hit = m.get(id);
   if (hit) return hit;
@@ -100,3 +159,10 @@ export function drawRoomElevation(model: Model, id: Id): Drawing {
   m.set(id, d);
   return d;
 }
+
+/** Výřezy výkresu (panely, legenda, orientační půdorys) s rozsahem ve výkrese – pro tažení a AI. */
+export const roomElevationViewports = (model: Model, id: Id): readonly ElevationViewport[] =>
+  placed(model, id).viewports;
+
+/** Kresba rozvinutého pohledu `id` (prázdná, když pohled nebo místnost neexistuje). */
+export const drawRoomElevation = (model: Model, id: Id): Drawing => placed(model, id).drawing;

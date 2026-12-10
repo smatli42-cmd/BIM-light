@@ -8,7 +8,8 @@ import { splitPartKey } from '../covering/tile-parts.ts';
 import { bounds } from '../covering/tiling.ts';
 import type { Room } from '../room/types.ts';
 import { originSnaps, snapOrigin, type SnappedOrigin } from './origin-snaps.ts';
-import { elevationPanels, toDrawing, toPlaneDelta, type RoomElevationPanel } from './panels.ts';
+import { toDrawing, toPlaneDelta, type RoomElevationPanel } from './panels.ts';
+import { viewPanels } from './viewports.ts';
 
 export interface ElevationOrigin {
   readonly roomId: Id;
@@ -37,7 +38,7 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
   const room = e && model.rooms[e.roomId];
   if (!e || !room) return [];
   const seen = new Set<string>();
-  return elevationPanels(model, room, e.face, e.scale).flatMap((panel) =>
+  return viewPanels(model, room, e).flatMap((panel) =>
     panel.tilings.flatMap((t) => {
       const key = t.originKey;
       if (!key || seen.has(`${panel.key}|${key}`)) return [];

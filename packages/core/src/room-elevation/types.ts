@@ -2,6 +2,7 @@
 // Interior Elevation): pohled zevnitř na každou stěnu místnosti se zónami, spárořezem, otvory a kótami,
 // u celé místnosti navíc dlažba podlahy a podhled stropu (pohled nahoru zrcadlově), mají-li formát.
 // Pohled si drží jen odkaz na místnost (a stěnu); kresba se vždy počítá z modelu (základ 4).
+import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { GraphicView } from '../view/types.ts';
 
@@ -18,6 +19,12 @@ export interface RoomElevation extends GraphicView {
    * vypadaly jako jiná dlažba). Počet úzkých řezů je ve výkazu dlaždic vždy.
    */
   readonly narrowCuts?: boolean;
+  /**
+   * Ruční posun výřezů na výkrese (fronta PR1210-2, Revit / Archicad: výřez na listu jde přetáhnout):
+   * klíč výřezu (klíč panelu `wallId:strana/úsek`, `floor`, `ceiling`, `legend`, `plan`) → posun (mm výkresu)
+   * od automatické polohy. Chybí = automatické rozmístění.
+   */
+  readonly offsets?: Readonly<Record<string, Vec2>>;
 }
 
 /** Výchozí měřítko výkresu obkladu (praxe koupelen 1:20 – 1:25). */

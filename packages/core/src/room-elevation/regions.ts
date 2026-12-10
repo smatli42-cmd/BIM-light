@@ -15,7 +15,8 @@ import { faceKey, type FaceSide } from '../covering/types.ts';
 import { originSnaps, snapOrigin, type SnappedOrigin } from './origin-snaps.ts';
 import { toPlane } from './origins.ts';
 import { panelBoundaries, panelLayout, panelParts, panelRun, type PanelBoundary } from './panel-parts.ts';
-import { elevationPanels, toDrawing, type RoomElevationPanel } from './panels.ts';
+import { toDrawing, type RoomElevationPanel } from './panels.ts';
+import { viewPanels } from './viewports.ts';
 
 /** Obdélník ve výkresu (mm): x0 < x1, y0 < y1. */
 export interface DrawingRect {
@@ -56,7 +57,7 @@ function roomOfElevation(model: Model, elevationId: Id) {
 export function elevationParts(model: Model, elevationId: Id): ElevationPart[] {
   const x = roomOfElevation(model, elevationId);
   if (!x) return [];
-  return elevationPanels(model, x.room, x.e.face, x.e.scale).flatMap((panel) =>
+  return viewPanels(model, x.room, x.e).flatMap((panel) =>
     panelParts(x.room, panel).map((pp) => ({
       roomId: x.room.id,
       panel,
@@ -91,7 +92,7 @@ export function elevationDividerAt(
   const x = roomOfElevation(model, elevationId);
   if (!x) return null;
   let best: { hit: ElevationDividerHit; d: number } | null = null;
-  for (const panel of elevationPanels(model, x.room, x.e.face, x.e.scale)) {
+  for (const panel of viewPanels(model, x.room, x.e)) {
     if (panel.place !== 'wall') continue;
     const q = toPlane(panel, at);
     for (const b of panelBoundaries(x.room, panel)) {
@@ -111,7 +112,7 @@ export function wallPanelAt(model: Model, elevationId: Id, at: Vec2): RoomElevat
   const x = roomOfElevation(model, elevationId);
   if (!x) return null;
   return (
-    elevationPanels(model, x.room, x.e.face, x.e.scale).find((p) => {
+    viewPanels(model, x.room, x.e).find((p) => {
       const q = toPlane(p, at);
       const b = p.box;
       return p.place === 'wall' && q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;

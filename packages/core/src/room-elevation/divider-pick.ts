@@ -5,8 +5,8 @@ import { faceKey } from '../covering/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { panelBoundaries } from './panel-parts.ts';
-import { elevationPanels } from './panels.ts';
 import type { ElevationDividerHit } from './regions.ts';
+import { viewPanels } from './viewports.ts';
 
 /** Dělicí čára `dividerId` líce `wallId:side` ve výkresu (spojené kusy hranice), nebo null. */
 export function elevationDividerById(
@@ -19,7 +19,7 @@ export function elevationDividerById(
   const e = model.roomElevations[elevationId];
   const room = e && model.rooms[e.roomId];
   if (!e || !room) return null;
-  for (const panel of elevationPanels(model, room, e.face, e.scale)) {
+  for (const panel of viewPanels(model, room, e)) {
     if (panel.wallId !== wallId || panel.side !== side) continue;
     const pieces = panelBoundaries(room, panel).filter((b) => b.id === dividerId);
     const first = pieces[0];

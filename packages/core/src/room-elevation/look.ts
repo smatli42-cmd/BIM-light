@@ -15,6 +15,12 @@ import { resolveGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { RoomElevation } from './types.ts';
 
+/**
+ * Výchozí výplň stěn orientačního půdorysu (vlastní výchozí grafika, patro 1): jednotná šedá bez šrafy. Půdorys
+ * je 2D kresba pohledu (kategorie 2D kresba), ne řez stěnami – styl stěn (šrafa materiálu) na něj nepůsobí.
+ */
+export const KEY_PLAN_FILL = '#d4d4d4';
+
 /** Výchozí výplň úzkého řezu (vlastní výchozí grafika, patro 1): světle červená jako upozornění. */
 export const NARROW_CUT_FILL = '#f4b4a8';
 
@@ -40,6 +46,11 @@ export function elevationLook(model: Model, view: RoomElevation, room: Room) {
     room: g({ ...roomFacts(model, room), ownDefault: {} }),
     annotation: g(annotationFacts(view.id, 'dimension')),
     opening: (o: Opening) => g(openingFacts(o)),
+    keyPlan: g({
+      ...annotationFacts(view.id, 'drawing-2d'),
+      ownDefault: { fillColor: KEY_PLAN_FILL },
+      ownDefaultSource: 'orientační půdorys',
+    }),
     type(t: CoveringType) {
       const hit = types.get(t.id);
       if (hit) return hit;

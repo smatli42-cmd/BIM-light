@@ -1,6 +1,6 @@
 // AI scénář výkres obkladu (prvky stavby 9, základy 6, 15, 26): rozvinutý pohled koupelny – založení pro
 // celou místnost a pro jednu stěnu, stěny A–D a otvory z dotazu, posun počátku spárořezu stejným příkazem
-// jako v půdorysu, podrobnost a měřítko, smazání – jen JSON voláními.
+// jako v půdorysu, podrobnost a měřítko, smazání, posun výřezů výkresu – jen JSON voláními.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -116,5 +116,19 @@ describe('AI scénář: výkres obkladu', () => {
     c.ai.call('covering.setOrigin', { ...where, at: { x: axis, y: edge } });
     // Na bod přijde křížení spár (křížek), ne střed dlaždice (rozhodnutí uživatele 2026-12-07 / 1).
     expect(must(pts()[0]).cross).toEqual({ x: axis, y: edge });
+
+    // Výřezy výkresu (fronta PR1210-2): AI přečte výřezy, posune orientační půdorys a vrátí rozmístění.
+    type Vp = {
+      key: string;
+      kind: string;
+      box: { x0: number; y1: number };
+      offset: { x: number; y: number };
+    };
+    const vps = () => c.ai.call<Vp[]>('roomElevation.viewports', { roomElevationId: id });
+    const plan = must(vps().find((v) => v.kind === 'plan'));
+    c.ai.call('roomElevation.moveViewport', { roomElevationId: id, key: plan.key, by: { x: 0, y: -1000 } });
+    expect(must(vps().find((v) => v.kind === 'plan')).offset).toEqual({ x: 0, y: -1000 });
+    c.ai.call('roomElevation.resetLayout', { roomElevationId: id });
+    expect(must(vps().find((v) => v.kind === 'plan')).box).toEqual(plan.box);
   });
 });

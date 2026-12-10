@@ -208,6 +208,8 @@ const STEPS: Migrations = {
   84: projectV84toV85,
   // Vývojová fáze: P4 krokve v přesahu (layerOverhang 'rafters') bez převodu dat, jen nová verze.
   85: (p) => p,
+  // 86 → 87: výkres obkladu má volitelné `offsets` (posuny výřezů, PR1210-2) – nic se nepřevádí.
+  86: (data) => data,
 };
 
 /**
