@@ -1,0 +1,50 @@
+// Testovací scéna – půdorysné značky oken podle vzoru uživatele 2026-12-10 (rám 50 × 50, křídla, štulp,
+// otevírání čárkovaně, klička, parapety od líce, bezrámové okno). Jen příkazy.
+import { vec } from '../geometry/index.ts';
+import type { Sample } from './types.ts';
+import { rect } from './scene-helpers.ts';
+
+export const WINDOW_SYMBOLS_SCENE: Sample = {
+  key: 'okna-znacky',
+  title: 'Okna – půdorysné značky (pevné, jednokřídlé, štulp, sloupek, bezrámové)',
+  kind: 'scena',
+  date: '2026-12-10',
+  description:
+    'Zateplený dům 12 × 7 m (zdivo 300 + EPS 150), styl Projekt. Dole zleva: okno pevné (jen rám a sklo), ' +
+    'jednokřídlé (křídlo posunuté dovnitř, klička, čárkované „V“ otevírání), dvoukřídlé se štulpem (bez ' +
+    'sloupku, klička jen na aktivním křídle) a se sloupkem. Nahoře jednokřídlé zrcadlené a bezrámové okno ' +
+    '(stěna přes celý rám, zateplení se nepřetahuje). U všech parapety od líce a zateplení přes rám. Zkus: ' +
+    'vyber okno – šipka před vnějším lícem přehodí otevírání dovnitř / ven, šipka za vnitřním lícem levé / ' +
+    'pravé. Dvojklik na okno otevře editor typu s náhledem značky; v náhledu přepni Spoj křídel (sloupek / ' +
+    'štulp), Ve stěně → Bezrámové a parapety. Podrobnost hrubá kreslí jen rám a sklo.',
+  build(c) {
+    const ids = rect(c, 'Obvodová zateplená 465', 12000, 7000);
+    // Stěna, na jejíž ose bod leží (vzdálenost k úsečce, ne ke středu – rohová okna by padla vedle).
+    const near = (x: number, y: number) => {
+      const d = (id: string) => {
+        const w = c.model.elements[id];
+        if (!w || w.category !== 'wall') return Infinity;
+        const { start: a, end: b } = w.path;
+        const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / len2));
+        return Math.hypot(a.x + t * (b.x - a.x) - x, a.y + t * (b.y - a.y) - y);
+      };
+      return [...ids].sort((a, b) => d(a) - d(b))[0] as string;
+    };
+    const put = (p: { template?: string; typeId?: string; mirror?: boolean }, x: number, y: number) =>
+      c.run('window.place', { wallId: near(x, y), ...p, center: vec(x, y) });
+    put({ template: 'okno-pevne' }, 1800, 0);
+    const [, oneId] = put({ template: 'okno-1k' }, 4300, 0);
+    put({ template: 'okno-stulp' }, 6900, 0);
+    put({ template: 'okno-2k' }, 9900, 0);
+    put({ template: 'okno-1k', mirror: true }, 3000, 7000);
+    if (!oneId) return;
+    const [frameless] = c.run('windowType.duplicate', { typeId: oneId, name: 'Okno jednokřídlé bezrámové' });
+    if (frameless) {
+      c.run('windowType.update', { typeId: frameless, frameless: true });
+      put({ typeId: frameless }, 8000, 7000);
+    }
+    const project = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
+    if (project) c.run('view.setStyle', { viewId: c.viewId, styleId: project.id });
+  },
+};

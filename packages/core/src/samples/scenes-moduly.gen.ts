@@ -33,6 +33,7 @@ export * as scenes_obklad_pripominky from './scenes-obklad-pripominky.ts';
 export * as scenes_okna_oblouk from './scenes-okna-oblouk.ts';
 export * as scenes_okna_otevirani from './scenes-okna-otevirani.ts';
 export * as scenes_okna_popisky from './scenes-okna-popisky.ts';
+export * as scenes_okna_znacky from './scenes-okna-znacky.ts';
 export * as scenes_okna from './scenes-okna.ts';
 export * as scenes_pismo_kot from './scenes-pismo-kot.ts';
 export * as scenes_podlazi from './scenes-podlazi.ts';

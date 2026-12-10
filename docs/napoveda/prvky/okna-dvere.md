@@ -23,6 +23,18 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 **Typický postup:** vyber okno v obloukové stěně → v info boxu přepni *Vnější parapet* na *rovný* → půdorys,
 3D i pohled se překreslí. Vyzkoušej na [ukázce okna v oblouku](ukazka:okna-oblouk).
 
+## Půdorysná značka okna
+
+- **Značka** podle vzoru: rám (čtverce 50 × 50), křídlo posunuté dovnitř, sklo, klička a čárkované „V“
+  od závěsu; pevné okno jen rám a sklo. Ve Studii jen rám a sklo.
+- **Šipky u vybraného okna:** šipka před vnějším lícem přehodí otevírání *dovnitř ↔ ven*, šipka za vnitřním
+  lícem *levé ↔ pravé*. Pro AI `opening.flipFill` (`side` / `hand`).
+- **Editor typu** (dvojklik na okno): pod pohledem je **náhled půdorysné značky**, mění se s nastavením.
+  Dvoukřídlé okno bez sloupku: nástroj *Štulp* nebo *Rozdělit štulpem*, u rozděleného pole *Spoj křídel*
+  (se sloupkem / bez sloupku). Sekce *Ve stěně*: bezrámové okno, zateplení přes rám, parapety.
+- Pro AI: `windowType.splitPanel` › `bar: 0` (štulp), `windowType.update` › `frameless`. Vyzkoušej na
+  [ukázce značek oken](ukazka:okna-znacky).
+
 ## Popisky a zateplení přes rám
 
 - **Popiska okna:** kroužek s označením (O01, O02… podle pořadí, jak okna přidáváš) a čára do okna. Kroužek

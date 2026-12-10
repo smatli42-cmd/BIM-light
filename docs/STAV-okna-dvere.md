@@ -160,6 +160,34 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   `overlap-cuts.ts`). `window.list` vrací `tag` a `insulationOverlap`. Šablony vnitřních dveří mají výšku
   otvoru 1970. Scéna `okna-popisky`, AI scénář `scenario-window-tags.test.ts`.
 
+### Půdorysné značky oken podle vzoru uživatele (2026-12-10), scéna `?ukazka=okna-znacky`, náhled `nahledy/okna-znacky`
+
+Vzor uživatele (PDF, do repa se nekopíruje): půdorys oken ve stěně se zateplením, měřítko 1 : 20 – okno
+neotvíravé (rám a sklo), jednokřídlé a dvoukřídlé bez sloupku (štulp). Rám čtverec 50 × 50 mm u líce
+ostění, křídlo posunuté o půl hloubky rámu dovnitř a pod rám, sklo v ose křídla, otevírání čárkovaně
+(„V“ od závěsu), klička u volného okraje aktivního křídla, parapety od líce rámu, zateplení přes rám
+a varianta bez rámu (stěna přes celý rám).
+
+Akceptační list (testy `window/plan-symbol.test.ts`, `ai/scenario-windows.test.ts`):
+
+1. Okno neotvíravé: rám (dva čtverce 50 × 50) a sklo v ose rámu, bez křídla, kliky a čárkování.
+2. Jednokřídlé: křídlo posunuté dovnitř a pod rám, sklo v křídle, klička u volného okraje, čárkované „V“
+   od závěsu; zrcadlení přehodí závěs i kličku.
+3. Dvoukřídlé se štulpem: křídla se potkají ve středu bez sloupku, klička jen na aktivním (pravém zevnitř)
+   křídle; se sloupkem je mezi křídly sloupek. Střed štulpu podle rozměrů polí (i nesouměrně).
+4. Parapety (vnější i vnitřní) začínají u líce rámu a přesahují líc stěny; obrys od líce.
+5. Zateplení přes rám (výchozí 30 mm) dál platí; bezrámové okno ho nemá.
+6. Bezrámové okno (typ `frameless`): ostění zalomené o šířku rámu, rám schovaný ve stěně.
+7. Výběr okna v půdorysu: dvě oboustranné šipky – před vnějším lícem vně / uvnitř, za vnitřním lícem levé /
+   pravé; obě = `opening.flipFill` (`side` / `hand`), Ctrl+Z vrátí.
+8. Editor typu: dvoukřídlé bez sloupku (nástroj Štulp, Rozdělit štulpem, Spoj křídel sloupek / štulp),
+   sekce Ve stěně (bezrámové, zateplení, parapety) a náhled půdorysné značky, který se mění s nastavením.
+
+Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro editor), položky kresby
+`window.planSash` (křídla – Studie ne, Projekt ano) a `window.planOpening` (čárkované otevírání), rám
+šablon oken 50 × 50 (dveře beze změny), `windowType.splitPanel` › `bar: 0`, `windowType.update` › `frameless`
+(dotaz `windowType.list`), šipky v nástroji Výběr (`interaction/tools/select/window-flip.ts`).
+
 ## Rozhodl Code (k potvrzení)
 
 1. Okno není samostatný prvek, ale výplň otvoru (důvod: otvor už umí posun, kopie, skupiny, výběr, kóty,
@@ -228,15 +256,28 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
     rámu (ve 3D výplň z izolace, v řezu zatím jen v hloubce izolace). Povrchy na izolaci ji obalí. Okna
     s tvarem nebo zalomeným / šikmým ostěním zatím bez přetažení ve 3D a řezu.
 
+27. Značky oken (vzor 2026-12-10): rám, křídlo i sklo tenkou čarou (pero přes grafiku), křídlo pod rámem
+    o půl šířky profilu a o půl hloubky rámu dovnitř; „V“ otevírání 20°; šablony oken mají rám a křídlo
+    50 mm (dveře zůstávají 80 / 90 / 70). Hrubá podrobnost (Studie) kreslí jen rám a sklo v ose, „V“
+    otevírání čárkovaně i ve Studii (položky `window.planSash`, `window.planOpening`).
+28. Štulp: aktivní křídlo (s kličkou) je pravé při pohledu zevnitř (česká praxe, Archicad „active leaf“);
+    pasivní křídlo kličku v půdorysu nemá. Štulp = spoj polí `bar: 0`, sloupek = šířka rámu.
+29. Bezrámové okno je volba typu (chybí = ne, bez změny `SCHEMA_VERSION`): ostění se zalomí o šířku rámu
+    do celé hloubky, zateplení se přes rám nepřetahuje.
+30. Šipky přehození (Revit flip controls): vně / uvnitř před vnějším lícem, levé / pravé za vnitřním lícem,
+    jen u jednoho vybraného okna nebo dveří na podlaží pohledu.
+
 ## Další krok (čeká na uživatele)
 
-- Uživatel zadá přesný vzhled půdorysných značek oken a dveří a rozhodne, zda se liší ve Studii a v Projektu.
+- Schválení náhledu `nahledy/okna-znacky` (značky oken podle vzoru 2026-12-10); vzor značek dveří zatím chybí.
 
 ## Otevřené
 
 - Okna a dveře v řezu hotová 2026-12-07 (v `docs/STAV-rezy.md`); formulář pravidel kresby
   (`docs/formular-okna-dvere*.json`) čeká na uživatele. Překlad zatím jen v řezu – v půdorysu (čárkovaně)
   a ve 3D chybí; schod ostění (ozub) v řezu, řez podél okna, kování v řezu.
+- Značky oken: oblouková stěna – parapet kreslí celý obrys (ne jen od líce); klička štulpu ve 3D a pohledu
+  zatím na obou křídlech.
 - IFC: IfcOpeningElement u okna s tvarem (oblouk, kruh) je dál kvádr; tvar má jen tělo okna.
 - Kóta otvoru k ose okna (Revit) jako volba.
 - Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), tažení sloupku myší, výběr sloupku a více polí
