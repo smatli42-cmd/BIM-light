@@ -32,6 +32,12 @@ export const windowTypeCreate = defineCommand<{ template: string; name?: string 
 });
 
 const num = (d: string) => S.number(d, { minimum: 0 });
+/** Parapet: zapnuto, přesah přes líc, přesah do stran za ostění (připomínka uživatele 2026-12-10). */
+const SILL = {
+  on: { type: 'boolean' },
+  overhang: num('přesah (mm)'),
+  side: num('přesah do stran za ostění (mm, výchozí 20)'),
+} as const;
 const REVEAL: JsonSchema = S.object(
   {
     kind: S.enumOf(REVEAL_KINDS, 'rovné, zalomené (polodrážka), šikmé'),
@@ -73,23 +79,8 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   reveals: S.object({ exterior: REVEAL, interior: REVEAL }, []),
   sills: S.object(
     {
-      inner: S.object(
-        {
-          on: { type: 'boolean' },
-          overhang: num('přesah (mm)'),
-          thickness: num('tloušťka (mm)'),
-          side: num('přesah do stran za ostění (mm, výchozí 20)'),
-        },
-        [],
-      ),
-      outer: S.object(
-        {
-          on: { type: 'boolean' },
-          overhang: num('přesah (mm)'),
-          side: num('přesah do stran za ostění (mm, výchozí 20)'),
-        },
-        [],
-      ),
+      inner: S.object({ ...SILL, thickness: num('tloušťka (mm)') }, []),
+      outer: S.object(SILL, []),
     },
     [],
   ),
