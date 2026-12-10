@@ -2,7 +2,8 @@
 // levé / pravé (mezerník), stav nových prvků. Šablona se do projektu zkopíruje až prvním vložením.
 import { WINDOW_TEMPLATES, type WindowKind } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { openWindowEditor, windowUi } from '../../session/window-state.ts';
+import { windowUi } from '../../session/window-state.ts';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { NewStatusField } from './NewStatus.tsx';
 
 const TITLES = { window: 'Nové okno', door: 'Nové dveře' } as const;
@@ -69,7 +70,7 @@ export function NewWindowInfo({ s, kind }: { s: Session; kind: WindowKind }) {
         typ.
       </p>
       {typeId && (
-        <button data-testid="new-window-edit" onClick={() => openWindowEditor(s, typeId)}>
+        <button data-testid="new-window-edit" onClick={() => openTypeEditor(s, typeId)}>
           Upravit typ v editoru…
         </button>
       )}
