@@ -22,7 +22,7 @@ export const SHAPE_KINDS: readonly WindowShapeKind[] = ['rect', 'arch', 'segment
 /** Ostění u jednoho líce: rovné, zalomené (ozub do stěny – otvor u líce širší), šikmé (otvor se rozšíří). */
 export interface Reveal {
   readonly kind: 'straight' | 'rebate' | 'splay';
-  /** Zalomené: šířka ozubu (o kolik je otvor u líce užší); šikmé: rozšíření u líce (mm, na stranu). */
+  /** Zalomené: šířka ozubu (o kolik je otvor u líce širší, do stěny); šikmé: rozšíření u líce (mm, na stranu). */
   readonly width: number;
   /** Zalomené: hloubka ozubu od líce (mm); 0 = až k rámu (Rozhodl Code 37). */
   readonly depth: number;

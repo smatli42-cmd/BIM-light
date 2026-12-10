@@ -14,7 +14,7 @@ describe('ČSN 01 3420 / otvory: ukázky', () => {
     // 3 okna dole, dveře vpravo, 2 okna nahoře (kóta celé stěny), okno v oblouku.
     expect(dims).toHaveLength(7);
     expect(dims.some((d) => d.kind === 'linear' && d.arc)).toBe(true);
-    // Pohled Jih: 3 okna × 2; Řez O: okno v polodrážce × 2.
+    // Pohled Jih: 3 okna × 2; Řez O: bezrámové okno × 2.
     expect(openingLevels(m)).toHaveLength(8);
   });
 

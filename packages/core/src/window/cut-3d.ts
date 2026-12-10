@@ -42,9 +42,13 @@ function hull(pts: readonly Vec2[], sign: 1 | -1): Vec2[] {
   return out;
 }
 
-/** Obálka v hloubce v: levá část posunutá o ostění vlevo, pravá vpravo, celá o ostění nahoře. */
+/**
+ * Obálka v hloubce v: levá část posunutá o ostění vlevo, pravá vpravo, horní o ostění nahoře; dolní jen při
+ * záporném (stěna přes rám) – rozšíření nahoře spodek otvoru nezvedá.
+ */
 function shifted(chain: readonly Vec2[], pr: Profile, v: number, sign: 1 | -1): Vec2[] {
-  const d = pr.delta(v);
+  const d0 = pr.delta(v);
+  const d = sign > 0 ? d0 : { ...d0, top: Math.min(0, d0.top) };
   const ys = chain.map((q) => q.y);
   const k = ys.indexOf(sign > 0 ? Math.max(...ys) : Math.min(...ys));
   const left = chain.slice(0, k + 1).map((q) => ({ x: q.x - d.left, y: q.y + d.top }));

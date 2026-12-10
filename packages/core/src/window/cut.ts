@@ -105,34 +105,67 @@ export function profileOf(p: FillPlace): Profile {
   return { outline: openingShape(v), delta, samples, thickness: T };
 }
 
-/** Vodorovný řez otvorem ve výšce z (nad spodkem otvoru): mnohoúhelník v (x, v), nebo null. */
-export function sliceAt(pr: Profile, z: number): Vec2[] | null {
-  const rows = pr.samples.map((v) => {
+/**
+ * Rozsah otvoru ve výšce z v hloubce s ostěním nahoře `top`: kladné (zalomené, šikmé) zvedne jen horní
+ * hranu – tvar protažený svisle o `top` (spodek stojí); záporné (stěna přes rám) celý tvar sníží.
+ */
+function rangeUp(outline: readonly Vec2[], z: number, top: number): [number, number] | null {
+  const zMax = maxZ(outline);
+  if (top <= 0 || z - top > zMax + 1e-6) {
+    const zq = z - top;
+    return zq <= zMax + 1e-6 ? rangeAt(outline, Math.min(zq, zMax - 0.01)) : null;
+  }
+  const hi = Math.min(z, zMax - 0.01);
+  const lo = Math.min(Math.max(z - top, Math.min(...outline.map((q) => q.y))), hi);
+  const zs = [lo, hi, ...outline.map((q) => q.y).filter((y) => y > lo && y < hi)];
+  const rs = zs.map((zz) => rangeAt(outline, zz)).filter((r): r is [number, number] => r !== null);
+  return rs.length ? [Math.min(...rs.map((r) => r[0])), Math.max(...rs.map((r) => r[1]))] : null;
+}
+
+type Row = { v: number; l: number; r: number };
+
+/** Souvislé úseky otevřených hloubek ve výšce z (nad nadpražím jich zalomené ostění vně i uvnitř dá dva). */
+function runsAt(pr: Profile, z: number): Row[][] {
+  const rows = pr.samples.map((v): Row | null => {
     const d = pr.delta(v);
-    const r = rangeAt(pr.outline, Math.min(z - d.top, maxZ(pr.outline) - 0.01));
-    const open = r && z - d.top <= maxZ(pr.outline) + 1e-6;
-    return open ? { v, l: r[0] - d.left, r: r[1] + d.right } : null;
+    const r = rangeUp(pr.outline, z, d.top);
+    return r ? { v, l: r[0] - d.left, r: r[1] + d.right } : null;
   });
-  // Nejdelší souvislý úsek otevřených hloubek.
-  let best: { v: number; l: number; r: number }[] = [];
-  let run: { v: number; l: number; r: number }[] = [];
+  const out: Row[][] = [];
+  let run: Row[] = [];
   for (const row of [...rows, null]) {
     if (row && row.r - row.l > 0.5) run.push(row);
     else {
-      if (run.length > best.length) best = run;
+      if (run.length >= 2) out.push(run);
       run = [];
     }
   }
-  if (best.length < 2) return null;
-  const ext = (row: { v: number }, i: number, n: number) =>
+  return out;
+}
+
+function runPoly(pr: Profile, run: readonly Row[]): Vec2[] {
+  const n = run.length;
+  const ext = (row: Row, i: number) =>
     row.v <= 1e-6 && i === 0
       ? -OVER
       : row.v >= pr.thickness - 1e-6 && i === n - 1
         ? pr.thickness + OVER
         : row.v;
-  const left = best.map((row, i) => ({ x: row.l, y: ext(row, i, best.length) }));
-  const right = best.map((row, i) => ({ x: row.r, y: ext(row, i, best.length) })).reverse();
+  const left = run.map((row, i) => ({ x: row.l, y: ext(row, i) }));
+  const right = run.map((row, i) => ({ x: row.r, y: ext(row, i) })).reverse();
   return [...left, ...right];
+}
+
+/** Vodorovné řezy otvorem ve výšce z (nad spodkem otvoru): mnohoúhelníky v (x, v). */
+export function slicesAt(pr: Profile, z: number): Vec2[][] {
+  return runsAt(pr, z).map((run) => runPoly(pr, run));
+}
+
+/** Vodorovný řez otvorem ve výšce z: nejdelší souvislý úsek hloubek (půdorys), nebo null. */
+export function sliceAt(pr: Profile, z: number): Vec2[] | null {
+  const runs = runsAt(pr, z);
+  const best = runs.reduce<Row[] | null>((b, r) => (!b || r.length > b.length ? r : b), null);
+  return best ? runPoly(pr, best) : null;
 }
 
 const maxZ = (pts: readonly Vec2[]) => Math.max(...pts.map((p) => p.y));
@@ -165,8 +198,8 @@ export function bandCutters(p: FillPlace, pr: Profile, zs: readonly number[]): F
   for (let i = 0; i + 1 < zs.length; i++) {
     const a = zs[i] as number;
     const b = zs[i + 1] as number;
-    const poly = sliceAt(pr, (a + b) / 2);
-    if (poly) out.push({ footprint: planRing(p, poly), bottom: p.bottom + a, top: p.bottom + b });
+    for (const poly of slicesAt(pr, (a + b) / 2))
+      out.push({ footprint: planRing(p, poly), bottom: p.bottom + a, top: p.bottom + b });
   }
   return out;
 }

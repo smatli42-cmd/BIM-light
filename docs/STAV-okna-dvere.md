@@ -305,7 +305,9 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     rozšířil otvor do stěny“): ozub je **ve zdi** – otvor je u líce širší o `width` na stranu, od líce do
     hloubky `depth` (0 = až k rámu), rám dosedá na zbylou zeď a křídlo s klikou projde kolem ostění.
     Stěnu přes rám (dřívější „polodrážka“) má jen bezrámové okno (v jádře záporný ozub, `revealsOf`); kóta
-    nejužšího místa platí jen pro ně. Ukázka koty-oken předvádí nejužší místo na bezrámovém okně.
+    nejužšího místa platí jen pro ně. Ukázka koty-oken předvádí nejužší místo na bezrámovém okně. Ozub
+    nahoře zvedne jen horní hranu otvoru (spodek stojí), vně i uvnitř nad nadpražím dva oddělené výřezy;
+    parapet sahá do rozšířeného otvoru (přesah do stran od ozubu u rámu).
 
 ## Další krok (čeká na uživatele)
 

@@ -6,6 +6,7 @@
 import { add, arcData, dot, len, mul, norm, sub, type Path, type Vec2 } from '../geometry/index.ts';
 import { pointAtStation } from '../opening/along.ts';
 import { arcStep } from '../opening/jamb-map.ts';
+import { profileOf } from './cut.ts';
 import { bodyPoint, sOfX, type FillPlace } from './place.ts';
 import type { OpeningFill, WindowType } from './types.ts';
 
@@ -102,8 +103,14 @@ export function sillOutlines(p: FillPlace): SillOutline[] {
     ]);
   if (t.sills.outer.on)
     sides.push(['outer', { vb: d0, face: 0, front: -t.sills.outer.overhang, dir: -1 }, OUTER_SILL]);
+  // Zalomené ostění až k rámu rozšíří otvor i u parapetu: přesah do stran se měří od ozubu (Rozhodl Code 37).
+  const pr = profileOf(p);
   return sides.map(([side, d, z1]) => {
-    const [x0, x1] = [-sillSideOf(t, side), p.width + sillSideOf(t, side)];
+    const r = pr.delta(d.vb + 0.01 * d.dir);
+    const [x0, x1] = [
+      -sillSideOf(t, side) - Math.max(0, r.left),
+      p.width + sillSideOf(t, side) + Math.max(0, r.right),
+    ];
     const [back, front] = !isArc(p)
       ? [
           [bodyPoint(p, x0, d.vb), bodyPoint(p, x1, d.vb)],

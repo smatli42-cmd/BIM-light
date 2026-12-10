@@ -49,7 +49,7 @@ describe('AI scénář: okna a dveře', () => {
     const list = () => c.ai.call<WinRow[]>('window.list', { storeyId: c.storeyId });
     expect(must(list()[0])).toMatchObject({ id: win, mark: 'O1', width: 1500, sill: 900, frameDepth: 125 });
 
-    // Osazení k vnějšímu líci s polodrážkou.
+    // Osazení k vnějšímu líci se zalomeným ostěním (ozub do stěny).
     c.ai.call('windowType.update', {
       typeId: o1.id,
       placement: { ref: 'exterior', offset: 60 },
