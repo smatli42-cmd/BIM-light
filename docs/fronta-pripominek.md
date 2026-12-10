@@ -51,25 +51,3 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
   a štítu zvlášť (zapnout, materiál, tloušťka, okap rovnoběžně / vodorovně). Uživatel schválil 2026-12-10
   („strechy jsou ok“); sloučeno do `main` s P4, SCHEMA_VERSION 85 → 86.
 - 3D oříznutí bez výplně řezu u vrstev střechy a vršku stěny pod střechou: drobnost v `main` (`c29e7347`).
-
-## PR1210-1 – Výkres obkladu: orientační půdorys se značkami stěn (2026-12-10) – funkce, čeká na volné místo ke schválení
-
-- Uživatel doslova: „chci aby u vykresu obkladu byl i zjednoduseny pudorys (pouze steny) na kterem by byly
-  vyznacene steny pismeny tak jak jsou oznacene ted jednotlive pohledy na vykresu obkladu. nekdy je totiz
-  tezke se v tom orientovat.“
-- Přiložený náčrt: místnost 1.02 se šedými stěnami bez šrafy, uvnitř u každého líce stěny písmeno (A–H,
-  i obě strany a čelo krátké příčky: B, C, D), uprostřed razítko místnosti (číslo, název, plocha).
-- Co z toho plyne: na výkrese obkladu přibude malý orientační půdorys místnosti – jen stěny (jednotná výplň),
-  písmena líců shodná s označením pohledů na výkrese, razítko místnosti. Písmena a pohledy z jednoho zdroje,
-  ať se nemohou rozejít. Grafika přes funkci grafiky (styl pohledu), ne pevné čáry.
-- Souvisí: `docs/navrh-ovladani-vykresu-obkladu.md`, `docs/STAV-povrchy.md`; session `vykres-obkladu`.
-
-## PR1210-2 – Výkres obkladu: volné rozmístění pohledů a legendy (2026-12-10) – funkce, spolu s PR1210-1
-
-- Uživatel doslova: „chci mit moznost si jednotlivymi pohledy pohybovat, protoze kdyz to budu chtit dat na
-  vykres, tak se to nemusi jednoduse vejit. to same plati pro legendu“
-- Co z toho plyne: pohledy na stěny (A, B, …), legenda a nový orientační půdorys (PR1210-1) jsou na výkrese
-  obkladu samostatné výřezy, které jde tahem přesunout; poloha se uloží (příkaz s Undo, i pro AI).
-  Výchozí rozmístění zůstane automatické; volba „Rozmístit znovu automaticky“ vrátí výchozí.
-  Standard: výřezy na výkresovém listu v Revitu / Archicadu.
-- Souvisí: `docs/navrh-ovladani-vykresu-obkladu.md` (rozmístění výřezů tam zatím není).

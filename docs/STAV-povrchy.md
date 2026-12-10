@@ -25,7 +25,7 @@ horní hranou s pohledy; stěny oříznuté o tloušťku nejtlustší stěny za 
 pohledu (kategorie 2D kresba), styl stěn (šrafa materiálu) na něj nepůsobí. (3) Ukládá se posun výřezu od
 automatické polohy (ne absolutní poloha): když se stěna prodlouží, výřezy se neposunou přes sebe.
 (4) Pohled na stěnu se táhne za nadpis a kóty (okraj kolem pohledu); klik do pohledu dál vybírá zóny a díly.
-(5) Funkce není za přepínačem: mění formát dat (`SCHEMA_VERSION` 86) i výchozí vzhled výkresu, proto náhled.
+(5) Funkce není za přepínačem: mění formát dat (`SCHEMA_VERSION` 87) i výchozí vzhled výkresu, proto náhled.
 
 ## Ovládání výkresu obkladu VO1 / VO2 (2026-12-08; scéna `?ukazka=ovladani-vykresu-obkladu`)
 
