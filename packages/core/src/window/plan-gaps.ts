@@ -17,19 +17,20 @@ import { planRing, sOfX } from './place.ts';
  * mikrohrany rozbijí slučování kousků vrstvy (junction mergePieces) – stěna by z půdorysu zmizela.
  */
 function cleanRing(pts: readonly Vec2[]): Vec2[] {
+  const near = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) <= 0.05;
   const out: Vec2[] = [];
   for (const q of pts) {
     const last = out[out.length - 1];
-    if (!last || Math.hypot(q.x - last.x, q.y - last.y) > 0.05) out.push(q);
+    if (!last || !near(q, last)) out.push(q);
   }
-  while (out.length > 1 && Math.hypot(out[0]!.x - out.at(-1)!.x, out[0]!.y - out.at(-1)!.y) <= 0.05)
-    out.pop();
+  const [first, last] = [out[0], out[out.length - 1]];
+  if (out.length > 1 && first && last && near(first, last)) out.pop();
+  // Vrchol skoro na přímce sousedů (odchylka do 0,001 mm) je zbytečný.
+  const at = (i: number): Vec2 => out[(i + out.length) % out.length] ?? { x: 0, y: 0 };
   const straight = (a: Vec2, b: Vec2, c: Vec2) =>
     Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) <=
     1e-3 * Math.hypot(c.x - a.x, c.y - a.y);
-  return out.filter(
-    (q, i) => !straight(out[(i - 1 + out.length) % out.length]!, q, out[(i + 1) % out.length]!),
-  );
+  return out.filter((q, i) => !straight(at(i - 1), q, at(i + 1)));
 }
 
 /** Mezery od výplně s tvarem / ostěním v rovině řezu `level` (nad ±0,000), nebo null = běžný otvor. */
