@@ -24,3 +24,15 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
 - Uživatel po vyzkoušení P4 v náhledu doslova: „střecha je pořád špatně, ale teď to nebudeme řešit“.
 - P4 **nezapracován**; kód je ve větvi `p4-krokve-presah` (commit `f8171702`, návrh `docs/navrh-presah-krokve.md`).
   Před pokračováním si od uživatele vyžádat, co přesně je špatně (snímek řezu), a porovnat s praxí.
+
+## PR1210-1 – Výkres obkladu: orientační půdorys se značkami stěn (2026-12-10) – funkce, čeká na volné místo ke schválení
+
+- Uživatel doslova: „chci aby u vykresu obkladu byl i zjednoduseny pudorys (pouze steny) na kterem by byly
+  vyznacene steny pismeny tak jak jsou oznacene ted jednotlive pohledy na vykresu obkladu. nekdy je totiz
+  tezke se v tom orientovat.“
+- Přiložený náčrt: místnost 1.02 se šedými stěnami bez šrafy, uvnitř u každého líce stěny písmeno (A–H,
+  i obě strany a čelo krátké příčky: B, C, D), uprostřed razítko místnosti (číslo, název, plocha).
+- Co z toho plyne: na výkrese obkladu přibude malý orientační půdorys místnosti – jen stěny (jednotná výplň),
+  písmena líců shodná s označením pohledů na výkrese, razítko místnosti. Písmena a pohledy z jednoho zdroje,
+  ať se nemohou rozejít. Grafika přes funkci grafiky (styl pohledu), ne pevné čáry.
+- Souvisí: `docs/navrh-ovladani-vykresu-obkladu.md`, `docs/STAV-povrchy.md`; session `vykres-obkladu`.
