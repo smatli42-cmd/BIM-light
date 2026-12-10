@@ -3,6 +3,7 @@
 // a není anotace, obrys má. Anotace (kóty, 2D kresba) se zvýrazňují barvou své kresby v renderer.ts.
 import {
   beamOutline,
+  cabinetFootprint,
   ELEMENT_KINDS,
   itemOf,
   openingOutline,
@@ -46,6 +47,8 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
     const g = railingGeometry(m, r);
     return typeof g === 'string' ? [] : [[g.parts.rail, false]];
   },
+  // Skříň = obrys (obálka dílců).
+  cabinet: (m, c) => [[cabinetFootprint(m, c), true]],
   opening: (m, o) => [[openingOutline(m, o), true]],
   slabOpening: (_m, o) => [[o.outline, true]],
   room: (m, room) => {

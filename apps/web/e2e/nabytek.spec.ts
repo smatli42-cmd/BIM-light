@@ -1,0 +1,59 @@
+// Prohlížečové testy nábytku N1a (navrh-nabytek-na-miru 4, N1; pokyn uživatele 2026-12-10): nástroj Skříň
+// za přepínačem ?flags=nabytek, výběr klikem, info box skříně a dílce, Zpět; scéna nabytek.
+import { expect, test, type Page } from './base.ts';
+import { clickAt } from './helpers.ts';
+
+interface CabinetRow {
+  id: string;
+  mark: string;
+  size: { width: number; height: number; depth: number };
+  boards: { id: string; role: string }[];
+}
+
+const cabinets = (page: Page) =>
+  page.evaluate(() => window.__bim!.query('cabinet.list', {})) as Promise<CabinetRow[]>;
+
+async function openFlag(page: Page, query = '') {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto(`./?flags=nabytek${query}`);
+  await page.waitForFunction(() => !!window.__bim);
+}
+
+test('navrh-nabytek-na-miru 4 / N1: nástroj Skříň – klik vloží korpus, výběr klikem, označení, Ctrl+Z', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  await page.getByTestId('tool-cabinet').click();
+  await expect(page.getByTestId('cabinet-new')).toBeVisible();
+  await clickAt(page, 0, 0);
+  await expect.poll(async () => (await cabinets(page)).length).toBe(1);
+  const [c] = await cabinets(page);
+  expect(c?.size).toEqual({ width: 800, height: 2000, depth: 600 });
+  expect(c?.boards.filter((b) => b.role === 'door')).toHaveLength(2);
+  await page.keyboard.press('Escape');
+  // Bod kliku je střed šířky na čele; skříň sahá 600 mm dozadu (+y při natočení 0).
+  await clickAt(page, 0, 300);
+  await expect
+    .poll(() => page.evaluate(() => window.__bim!.selection().kinds['cabinetIds']))
+    .toEqual([c?.id]);
+  await expect(page.getByTestId('cabinet-sel')).toBeVisible();
+  await page.getByTestId('cabinet-mark').fill('A7');
+  await page.getByTestId('cabinet-mark').press('Enter');
+  await expect.poll(async () => (await cabinets(page))[0]?.mark).toBe('A7');
+  await page.getByTestId(`cabinet-board-${c!.boards[0]!.id}`).click();
+  await expect(page.getByTestId('cabinet-board')).toBeVisible();
+  // Klávesy výkresu platí, když fokus není v poli info boxu.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await cabinets(page))[0]?.mark).toBe('');
+});
+
+test('navrh-nabytek-na-miru 4 / N1: scéna nabytek – skříň 820 × 1500 × 280 u štítu a skříň pod šikminou', async ({
+  page,
+}) => {
+  await openFlag(page, '&ukazka=nabytek');
+  await expect.poll(async () => (await cabinets(page)).length).toBe(2);
+  const a14 = (await cabinets(page)).find((c) => c.mark === 'A14');
+  expect(a14?.size).toEqual({ width: 820, height: 1500, depth: 280 });
+});

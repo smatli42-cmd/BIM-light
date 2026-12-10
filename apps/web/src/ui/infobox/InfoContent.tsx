@@ -4,6 +4,7 @@
 import { NewDormerInfo } from '../dormer/DormerInfo.tsx';
 import { NewStairInfo } from '../stair/StairInfo.tsx';
 import { NewRailingInfo } from '../railing/RailingInfo.tsx';
+import { NewCabinetInfo } from '../cabinet/CabinetInfo.tsx';
 import { WALL_TOOLS } from '../../interaction/tools/wall-method.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
@@ -53,6 +54,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'dormer',
   'stair',
   'railing',
+  'cabinet',
   'beam',
   'room',
   'section',
@@ -79,6 +81,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'dormer') return <NewDormerInfo s={s} />;
   if (id === 'stair') return <NewStairInfo s={s} />;
   if (id === 'railing') return <NewRailingInfo s={s} />;
+  if (id === 'cabinet') return <NewCabinetInfo s={s} />;
   if (id === 'beam') return <NewBeamInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;

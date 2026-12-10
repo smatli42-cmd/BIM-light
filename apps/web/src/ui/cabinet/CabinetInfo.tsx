@@ -1,0 +1,128 @@
+// Skříň v info boxu (návrh nábytku N1): u nástroje Skříň výchozí rozměry pomůcky korpus, u vybrané skříně
+// označení a název, rozměry (korpus – dílce se přegenerují), poloha, role dílců a seznam dílců s vybraným
+// dílcem. Hodnoty jdou do příkazů cabinet.* (jeden krok Zpět).
+import { cabinetBox, type Cabinet } from '@bim-light/core';
+import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
+import type { Session } from '../../session/session.ts';
+import { Section } from '../infobox/Section.tsx';
+import { Num, Seg } from '../stair/StairFields.tsx';
+import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
+import { Txt } from './fields.tsx';
+
+const DOORS = [
+  ['0', 'Bez dvířek'],
+  ['1', 'Jedna'],
+  ['2', 'Dvě'],
+] as const;
+
+/** Nástroj Skříň: rozměry nové skříně (klik do půdorysu, u stěny zády ke stěně). */
+export function NewCabinetInfo({ s }: { s: Session }) {
+  const d = cabinetDefaults(s);
+  const set = (k: string, v: unknown) => {
+    Object.assign(d, { [k]: v });
+    s.changed();
+  };
+  return (
+    <div data-testid="cabinet-new">
+      <Section
+        title="Korpus"
+        info="Klik k zdi postaví skříň zády ke stěně, natočenou podle ní; klik volně = šířka po ose x."
+      >
+        <Num label="Šířka" testid="cabinet-new-width" value={d.width} on={(v) => set('width', v)} />
+        <Num label="Výška" testid="cabinet-new-height" value={d.height} on={(v) => set('height', v)} />
+        <Num
+          label="Hloubka (i s dvířky)"
+          testid="cabinet-new-depth"
+          value={d.depth}
+          on={(v) => set('depth', v)}
+        />
+        <Num
+          label="Sokl (0 = bez)"
+          testid="cabinet-new-plinth"
+          value={d.plinth}
+          on={(v) => set('plinth', v)}
+        />
+        <Num
+          label="Počet polic"
+          testid="cabinet-new-shelves"
+          value={d.shelves}
+          on={(v) => set('shelves', v)}
+        />
+        <Seg
+          testid="cabinet-new-doors"
+          value={String(d.doors)}
+          items={DOORS}
+          on={(v) => set('doors', Number(v))}
+        />
+        <Txt label="Označení atypu" testid="cabinet-new-mark" value={d.mark} on={(v) => set('mark', v)} />
+      </Section>
+    </div>
+  );
+}
+
+function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
+  const box = cabinetBox(c);
+  const k = c.corpus;
+  const set = (key: string, v: unknown) => s.run('cabinet.setCorpus', { cabinetId: c.id, [key]: v });
+  return (
+    <Section
+      title="Rozměry (korpus)"
+      info="Změna rozměru přegeneruje dílce pomůckou korpus (ruční úpravy dílců se zatím přepíšou)."
+    >
+      <Num label="Šířka" testid="cabinet-width" value={Math.round(box.dx)} on={(v) => set('width', v)} />
+      <Num label="Výška" testid="cabinet-height" value={Math.round(box.dz)} on={(v) => set('height', v)} />
+      <Num label="Hloubka" testid="cabinet-depth" value={Math.round(box.dy)} on={(v) => set('depth', v)} />
+      <Num label="Sokl" testid="cabinet-plinth" value={k?.plinth ?? 0} on={(v) => set('plinth', v)} />
+      <Num
+        label="Počet polic"
+        testid="cabinet-shelves"
+        value={k?.shelves ?? 0}
+        on={(v) => set('shelves', v)}
+      />
+      <Seg
+        testid="cabinet-doors"
+        value={String(k?.doors ?? 0)}
+        items={DOORS}
+        on={(v) => set('doors', Number(v))}
+      />
+    </Section>
+  );
+}
+
+function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
+  const upd = (key: string, v: unknown) => s.run('cabinet.update', { cabinetId: c.id, [key]: v });
+  return (
+    <div data-testid="cabinet-sel">
+      <Section title="Skříň">
+        <Txt label="Označení atypu" testid="cabinet-mark" value={c.mark} on={(v) => upd('mark', v)} />
+        <Txt label="Název" testid="cabinet-name" value={c.name} on={(v) => upd('name', v)} />
+        <Num
+          label="Natočení (°)"
+          testid="cabinet-angle"
+          value={Math.round(c.angle * 10) / 10}
+          on={(v) => upd('angle', v)}
+        />
+        <Num
+          label="Spodek nad podlahou"
+          testid="cabinet-elevation"
+          value={c.elevation}
+          on={(v) => upd('elevation', v)}
+        />
+      </Section>
+      <CabinetCorpus s={s} c={c} />
+      <CabinetRoles s={s} c={c} />
+      <CabinetBoards key={c.id} s={s} c={c} />
+    </div>
+  );
+}
+
+/** Vybrané skříně: jedna = celé vlastnosti, víc = jen počet (úpravy po jedné). */
+export function SelectedCabinetInfo({ s, cabinets }: { s: Session; cabinets: Cabinet[] }) {
+  const one = cabinets[0];
+  if (cabinets.length === 1 && one) return <OneCabinet s={s} c={one} />;
+  return (
+    <section data-testid="cabinet-many">
+      <p>Vybráno skříní: {cabinets.length}. Vlastnosti se upravují po jedné skříni.</p>
+    </section>
+  );
+}

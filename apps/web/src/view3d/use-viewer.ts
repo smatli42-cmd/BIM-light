@@ -45,7 +45,9 @@ function clickPick(s: Session, v: Viewer) {
             ? s.model.stairs[id] // schodiště (S2)
             : id && s.model.railings[id] && !categoryState(s.model.display, active3d(s), 'railing').locked
               ? s.model.railings[id] // zábradlí (S3)
-              : undefined;
+              : id && s.model.cabinets[id] && !categoryState(s.model.display, active3d(s), 'furniture').locked
+                ? s.model.cabinets[id] // skříň (nábytek N1)
+                : undefined;
     if (s.tool.id === 'join') return void (joinClick(s, el?.id ?? null), s.changed());
     const before = selectedIds(s);
     if (!el) s.selection.clear();

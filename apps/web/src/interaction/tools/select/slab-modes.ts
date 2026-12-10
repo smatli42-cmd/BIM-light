@@ -2,6 +2,7 @@
 // prvek, stěny stojí): klik vybere, tažení posune výběr, uzel obrysu se táhne nebo klikne na nové místo.
 import {
   add,
+  cabinetsAt,
   findRoof,
   findSlab,
   roofsAt,
@@ -21,11 +22,12 @@ import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { pickRoofEdge } from './roof-edge.ts';
+import { CABINET_OPS } from './cabinet-ops.ts';
 import { RAILING_OPS } from './railing-ops.ts';
 import { stairGripCommand, stairGripFrom, stairGripPoints } from './stair-grips.ts';
 
 /** Deska, otvor v desce, nebo střecha (obrys v půdorysu). */
-export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair' | 'railing';
+export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair' | 'railing' | 'cabinet';
 
 /** Co se s deskou a otvorem dělá jinak: výběr, příkazy posunu a bodu obrysu, obrys. */
 const OPS = {
@@ -90,6 +92,7 @@ const OPS = {
     outline: stairGripPoints,
   },
   railing: RAILING_OPS,
+  cabinet: CABINET_OPS,
 } as const;
 
 /** Střecha pod kurzorem: `lines` = jen klik na hranu střechy (okap, hřeben…), jinak i do plochy. */
@@ -106,6 +109,9 @@ export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; i
   if (railing) return { kind: 'railing', id: railing };
   const stair = stairsAt(s.model, s.view, p.world)[0];
   if (stair) return { kind: 'stair', id: stair };
+  // Skříň stojí na desce – zkouší se před deskou (nábytek N1a).
+  const cabinet = cabinetsAt(s.model, s.view, p.world)[0];
+  if (cabinet) return { kind: 'cabinet', id: cabinet };
   const hole = slabOpeningsAt(s.model, s.view, p.world, tol)[0];
   if (hole) return { kind: 'hole', id: hole };
   const slab = slabsAt(s.model, s.view, p.world, tol)[0];

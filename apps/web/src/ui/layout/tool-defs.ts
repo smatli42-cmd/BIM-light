@@ -5,6 +5,7 @@ import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
+import { flag } from '../../flags.ts';
 
 export interface ToolDef {
   readonly tool: ToolId;
@@ -33,6 +34,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'dormer', icon: 'dormer', command: 'dormer.create' },
     { tool: 'stair', icon: 'stair', command: 'stair.create' },
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
+    // Nábytek na míru N1: jen s přepínačem ?flags=nabytek.
+    ...(flag('nabytek') ? [{ tool: 'cabinet', icon: 'cabinet', command: 'cabinet.create' } as const] : []),
     { tool: 'beam', icon: 'beam', command: 'beam.create' },
     { tool: 'room', icon: 'room', command: 'room.create' },
   ],

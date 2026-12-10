@@ -38,6 +38,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'vykresy',
     until: '2026-12-31',
   },
+  {
+    name: 'nabytek',
+    description: 'nástroj Skříň v paletě (nábytek na míru N1)',
+    owner: 'nabytek',
+    until: '2026-12-24',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

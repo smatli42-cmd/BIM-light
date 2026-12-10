@@ -35,6 +35,7 @@ import { roofSolids3d } from './roof-solids.ts';
 import { beamSolids3d } from './beam-solids.ts';
 import { shownStairs, stairSolids3d } from './stair-solids.ts';
 import { railingSolids3d, shownRailings } from './railing-solids.ts';
+import { cabinetSolids3d, shownCabinets } from './cabinet-solids.ts';
 import { wallSolids, type Solid } from './solids.ts';
 import { fillSolids3d } from './fill-solids-3d.ts';
 import { lookOf, withLook } from './surface.ts';
@@ -128,6 +129,10 @@ export function modelSolids(
   const rails = shownRailings(model, view)
     .filter((r) => (!only || only.has(r.id)) && (!storeys || storeys.has(r.storeyId)))
     .flatMap((r) => railingSolids3d(model, r));
+  // Skříně (nábytek N1) stojí volně v prostoru – překryvy se neřeší.
+  const cabinets = shownCabinets(model, view)
+    .filter((c) => (!only || only.has(c.id)) && (!storeys || storeys.has(c.storeyId)))
+    .flatMap((c) => cabinetSolids3d(model, c));
   // Uložení stropu řeší jádro (junction/slab-wall.ts, priorita materiálů); zbylé překryvy (pojistka proti
   // prolínání ploch): stěna má přednost, deska se v ní vyřízne.
   // Okna a dveře leží v otvoru (ne ve stěně) – překryvy se u nich neřeší.
@@ -136,6 +141,7 @@ export function modelSolids(
     ...resolveOverlaps(all, (id) => (model.elements[id]?.category === 'wall' ? 2 : 1)),
     ...fills,
     ...rails,
+    ...cabinets,
   ];
 }
 
