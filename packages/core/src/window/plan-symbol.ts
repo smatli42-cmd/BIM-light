@@ -11,7 +11,7 @@ import { profileOf } from './cut.ts';
 import type { ShapedGrid, ShapedPanel } from './outline.ts';
 import { box, line, panelMarks, type Ctx, type XV } from './plan-marks.ts';
 import { bodyPoint } from './place.ts';
-import { SILL_EXT, sillOutlines, sillRing } from './sill.ts';
+import { sillOutlines, sillRing, sillSideOf } from './sill.ts';
 
 /** Úhel otevřeného křídla ve značce (vzor ~20°). */
 export const SWING_ANGLE = (20 * Math.PI) / 180;
@@ -181,12 +181,13 @@ function faces(c: Ctx): Primitive[] {
   });
 }
 
-/** Parapety: obdélník od líce stěny o přesah (vzor); v obloukové stěně celý obrys z jádra. */
+/** Parapety: obdélník od líce stěny o přesah, do stran za ostění zvlášť vně / uvnitř; oblouk = obrys z jádra. */
 function sills(c: Ctx): Primitive[] {
   return sillOutlines(c.p).map((s) => {
     const arc = c.p.wall.path.kind === 'arc' && Math.abs(c.p.wall.path.bulge) > 1e-9;
     const face = s.side === 'inner' ? c.p.thickness : 0;
-    const atFace = [bodyPoint(c.p, -SILL_EXT, face), bodyPoint(c.p, c.p.width + SILL_EXT, face)];
+    const ext = sillSideOf(c.p.type, s.side);
+    const atFace = [bodyPoint(c.p, -ext, face), bodyPoint(c.p, c.p.width + ext, face)];
     return {
       kind: 'line' as const,
       points: arc ? sillRing(s) : [...atFace, ...[...s.front].reverse()],

@@ -7,9 +7,9 @@ import { add, arcData, dot, len, mul, norm, sub, type Path, type Vec2 } from '..
 import { pointAtStation } from '../opening/along.ts';
 import { arcStep } from '../opening/jamb-map.ts';
 import { bodyPoint, sOfX, type FillPlace } from './place.ts';
-import type { OpeningFill } from './types.ts';
+import type { OpeningFill, WindowType } from './types.ts';
 
-/** Zapuštění parapetu do ostění na každé straně (mm) – stejně v půdorysu, pohledu i 3D. */
+/** Výchozí přesah parapetu do stran za ostění na každé straně (mm) – stejně v půdorysu, pohledu i 3D. */
 export const SILL_EXT = 20;
 /** Výška vnějšího parapetu (plech s okapničkou) nad spodním ostěním (mm). */
 export const OUTER_SILL = 20;
@@ -34,6 +34,10 @@ export interface SillOutline {
   readonly z0: number;
   readonly z1: number;
 }
+
+/** Přesah parapetu do stran za ostění (mm): vnější a vnitřní zvlášť, chybí = SILL_EXT. */
+export const sillSideOf = (t: Pick<WindowType, 'sills'>, side: SillSide): number =>
+  t.sills[side].side ?? SILL_EXT;
 
 const isArc = (p: FillPlace) => p.wall.path.kind === 'arc' && Math.abs(p.wall.path.bulge) > 1e-9;
 
@@ -98,8 +102,8 @@ export function sillOutlines(p: FillPlace): SillOutline[] {
     ]);
   if (t.sills.outer.on)
     sides.push(['outer', { vb: d0, face: 0, front: -t.sills.outer.overhang, dir: -1 }, OUTER_SILL]);
-  const [x0, x1] = [-SILL_EXT, p.width + SILL_EXT];
   return sides.map(([side, d, z1]) => {
+    const [x0, x1] = [-sillSideOf(t, side), p.width + sillSideOf(t, side)];
     const [back, front] = !isArc(p)
       ? [
           [bodyPoint(p, x0, d.vb), bodyPoint(p, x1, d.vb)],

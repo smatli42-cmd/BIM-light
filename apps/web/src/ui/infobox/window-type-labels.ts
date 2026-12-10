@@ -22,6 +22,7 @@ export const WINDOW_LABELS: Record<string, string> = {
   top: 'nahoře',
   on: 'Zapnuto',
   overhang: 'Přesah přes líc',
+  side: 'Přesah do stran (za ostění)',
   thickness: 'Tloušťka',
   leaf: 'Tloušťka křídla',
   threshold: 'Výška prahu',

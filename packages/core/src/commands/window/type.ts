@@ -74,10 +74,22 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   sills: S.object(
     {
       inner: S.object(
-        { on: { type: 'boolean' }, overhang: num('přesah (mm)'), thickness: num('tloušťka (mm)') },
+        {
+          on: { type: 'boolean' },
+          overhang: num('přesah (mm)'),
+          thickness: num('tloušťka (mm)'),
+          side: num('přesah do stran za ostění (mm, výchozí 20)'),
+        },
         [],
       ),
-      outer: S.object({ on: { type: 'boolean' }, overhang: num('přesah (mm)') }, []),
+      outer: S.object(
+        {
+          on: { type: 'boolean' },
+          overhang: num('přesah (mm)'),
+          side: num('přesah do stran za ostění (mm, výchozí 20)'),
+        },
+        [],
+      ),
     },
     [],
   ),

@@ -1,5 +1,5 @@
 // Prohlížečové testy půdorysných značek oken podle vzoru uživatele 2026-12-10 (STAV-okna-dvere, akceptační
-// list „Značky oken“ 7 a 8): šipky přehození u vybraného okna, editor – štulp, bezrámové a náhled značky.
+// list „Značky oken“ 7 a 8): šipky přehození u vybraného okna, editor – štulp, bezrámové, parapety a náhled.
 import { expect, test } from './base.ts';
 import { clickAt, clickPx, model, selection } from './helpers.ts';
 
@@ -42,7 +42,7 @@ test('značky oken 7 (pokyn uživatele 2026-12-10): vybrané okno má dvě šipk
   await expect.poll(async () => (await fillOf(page, id!)).mirror ?? false).toBe(before.mirror ?? false);
 });
 
-test('značky oken 8 (pokyn uživatele 2026-12-10): editor – náhled půdorysné značky, bezrámové, štulp', async ({
+test('značky oken 8 (pokyn uživatele 2026-12-10): editor – náhled půdorysné značky, bezrámové, štulp, přesah parapetu do stran', async ({
   page,
 }) => {
   await openAt(page, 4300, 0);
@@ -66,4 +66,12 @@ test('značky oken 8 (pokyn uživatele 2026-12-10): editor – náhled půdorysn
     })
     .toBe(0);
   await expect.poll(() => preview.innerHTML()).not.toBe(svg1);
+  // Přesah vnějšího parapetu do stran (připomínka uživatele 2026-12-10), výchozí 20 mm.
+  const svg2 = await preview.innerHTML();
+  const side = page.getByTestId('we-sill-outer-side');
+  await expect(side).toHaveValue('20');
+  await side.fill('80');
+  await side.press('Enter');
+  await expect.poll(async () => (await model(page)).windowTypes[typeId]!.sills.outer.side).toBe(80);
+  await expect.poll(() => preview.innerHTML()).not.toBe(svg2);
 });

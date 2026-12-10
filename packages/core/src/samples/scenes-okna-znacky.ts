@@ -11,12 +11,13 @@ export const WINDOW_SYMBOLS_SCENE: Sample = {
   date: '2026-12-10',
   description:
     'Zateplený dům 12 × 7 m (zdivo 300 + EPS 150), styl Projekt. Dole zleva: okno pevné (jen rám a sklo), ' +
-    'jednokřídlé (křídlo posunuté dovnitř, klička, čárkované „V“ otevírání), dvoukřídlé se štulpem (bez ' +
-    'sloupku, klička jen na aktivním křídle) a se sloupkem. Nahoře jednokřídlé zrcadlené a bezrámové okno ' +
+    'jednokřídlé (křídlo posunuté dovnitř, klička, otevírání drobně čárkovaně s obloučkem), dvoukřídlé se štulpem (bez ' +
+    'sloupku, klička jen na aktivním křídle) a se sloupkem (vnější parapet přesahuje do stran 80 mm, vnitřní ' +
+    'končí v ostění). Nahoře jednokřídlé zrcadlené a bezrámové okno ' +
     '(stěna přes celý rám, zateplení se nepřetahuje). U všech parapety od líce a zateplení přes rám. Zkus: ' +
     'vyber okno – šipka před vnějším lícem přehodí otevírání dovnitř / ven, šipka za vnitřním lícem levé / ' +
     'pravé. Dvojklik na okno otevře editor typu s náhledem značky; v náhledu přepni Spoj křídel (sloupek / ' +
-    'štulp), Ve stěně → Bezrámové a parapety. Podrobnost hrubá kreslí jen rám a sklo.',
+    'štulp), Ve stěně → Bezrámové a parapety (přesah přes líc a do stran). Podrobnost hrubá kreslí jen rám a sklo.',
   build(c) {
     const ids = rect(c, 'Obvodová zateplená 465', 12000, 7000);
     // Stěna, na jejíž ose bod leží (vzdálenost k úsečce, ne ke středu – rohová okna by padla vedle).
@@ -36,7 +37,10 @@ export const WINDOW_SYMBOLS_SCENE: Sample = {
     put({ template: 'okno-pevne' }, 1800, 0);
     const [, oneId] = put({ template: 'okno-1k' }, 4300, 0);
     put({ template: 'okno-stulp' }, 6900, 0);
-    put({ template: 'okno-2k' }, 9900, 0);
+    const [, twoId] = put({ template: 'okno-2k' }, 9900, 0);
+    // Přesah parapetu do stran zvlášť: vnější plech 80 mm za ostění, vnitřní deska jen v ostění.
+    if (twoId)
+      c.run('windowType.update', { typeId: twoId, sills: { outer: { side: 80 }, inner: { side: 0 } } });
     put({ template: 'okno-1k', mirror: true }, 3000, 7000);
     if (!oneId) return;
     const [frameless] = c.run('windowType.duplicate', { typeId: oneId, name: 'Okno jednokřídlé bezrámové' });

@@ -7,7 +7,8 @@ import { insulationOverlapSetting } from '../opening/insulation-overlap.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { fillPlanSlice } from './cut.ts';
-import { fillPlace, planPoint } from './place.ts';
+import { bodyPoint, fillPlace, planPoint } from './place.ts';
+import { sillOutlines } from './sill.ts';
 import { windowPlanPreview } from './plan-preview.ts';
 import { HANDLE_SIZE } from './plan-symbol.ts';
 import { LINE_TYPE_LIBRARY } from '../line-type/library.ts';
@@ -77,7 +78,7 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
   });
 
   it(`${K} 2 (připomínka uživatele 2026-12-10): kratší čára otevírání je oblouk se středem v závěsu`, () => {
-    const { prims, place } = setup('okno-1k');
+    const { f, id, prims, place } = setup('okno-1k');
     const s = lines(prims(), 'otevírání')[0]!;
     const p = place();
     const sv1 = p.frameDepth + 75;
@@ -88,6 +89,14 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
     const arc = s.points.slice(1);
     expect(arc.length).toBeGreaterThan(4);
     for (const q of arc) expect(Math.hypot(q.x - hinge.x, q.y - hinge.y)).toBeCloseTo(r, 6);
+    // Pravé otevírání (kontrola rozdílu): střed obloučku v závěsu vpravo, konec v zavřeném rohu vlevo.
+    f.run('opening.flipFill', { openingIds: [id], hand: true });
+    const q = place();
+    const s2 = lines(prims(), 'otevírání')[0]!;
+    const h2 = planPoint(q, q.width - 25, sv1);
+    expect(near(s2.points[0]!, h2)).toBe(true);
+    expect(near(s2.points.at(-1)!, planPoint(q, 25, sv1))).toBe(true);
+    for (const pt of s2.points.slice(1)) expect(Math.hypot(pt.x - h2.x, pt.y - h2.y)).toBeCloseTo(r, 6);
   });
 
   it(`${K} 2 (připomínka uživatele 2026-12-10): otevírání má výchozí čáru drobnou čárkovanou, kratší než krátká`, () => {
@@ -130,6 +139,21 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
     expect(has(inner, planPoint(p, -20, p.thickness + 40))).toBe(true);
     expect(has(outer, planPoint(p, p.width + 20, 0))).toBe(true);
     expect(has(outer, planPoint(p, p.width + 20, -70))).toBe(true);
+  });
+
+  it(`${K} 4 (připomínka uživatele 2026-12-10): přesah parapetu do stran vnější a vnitřní zvlášť`, () => {
+    const { f, typeId, prims, place } = setup('okno-1k');
+    f.run('windowType.update', { typeId, sills: { inner: { side: 0 }, outer: { side: 60 } } });
+    const p = place();
+    const inner = lines(prims(), 'vnitřní parapet')[0]!.points;
+    const outer = lines(prims(), 'vnější parapet')[0]!.points;
+    // Vnitřní končí v ostění, vnější přesahuje 60 mm na každou stranu – v půdorysu i v obrysu pro 3D.
+    expect(has(inner, planPoint(p, 0, p.thickness))).toBe(true);
+    expect(has(inner, planPoint(p, p.width, p.thickness))).toBe(true);
+    expect(has(outer, planPoint(p, -60, 0))).toBe(true);
+    expect(has(outer, planPoint(p, p.width + 60, 0))).toBe(true);
+    const ring = sillOutlines(p).find((s) => s.side === 'outer')!;
+    expect(near(ring.back[0]!, bodyPoint(p, -60, p.frameDepth))).toBe(true);
   });
 
   it(`${K} 6: bezrámové okno – stěna vně i uvnitř přesahuje celý rám, zateplení se nepřetahuje`, () => {

@@ -5,8 +5,10 @@ import {
   HANDLE_NAMES,
   HANDLES,
   hardwareText,
+  sillSideOf,
   type WindowType,
 } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
 import type { Session } from '../../session/session.ts';
 import type { WindowEditorState } from '../../session/window-state.ts';
 import { PanelProps } from './PanelProps.tsx';
@@ -87,6 +89,24 @@ function OpeningSection({ s, t, st }: { s: Session; t: WindowType; st: WindowEdi
   );
 }
 
+type Check = (label: string, on: boolean, patch: (v: boolean) => object, testid: string) => ComponentChildren;
+
+/** Parapet: zapnuto, přesah přes líc a přesah do stran za ostění (připomínka uživatele 2026-12-10). */
+function SillFields(props: { s: Session; t: WindowType; side: 'inner' | 'outer'; check: Check }) {
+  const { s, t, side, check } = props;
+  const name = side === 'outer' ? 'Vnější parapet' : 'Vnitřní parapet';
+  const sill = t.sills[side];
+  const field = (label: string, value: number, key: 'overhang' | 'side', id: string) =>
+    num(s, t, `${name} – ${label}`, value, (v) => ({ sills: { [side]: { [key]: v } } }), id);
+  return (
+    <>
+      {check(name, sill.on, (v) => ({ sills: { [side]: { on: v } } }), `we-sill-${side}`)}
+      {sill.on && field('přesah', sill.overhang, 'overhang', `we-sill-${side}-overhang`)}
+      {sill.on && field('přesah do stran', sillSideOf(t, side), 'side', `we-sill-${side}-side`)}
+    </>
+  );
+}
+
 /** Okno ve stěně (vzor uživatele 2026-12-10): bezrámové, přesah zateplení, parapety – mění náhled značky. */
 function WallSection({ s, t }: { s: Session; t: WindowType }) {
   const set = (patch: object) => s.run('windowType.update', { typeId: t.id, ...patch });
@@ -114,26 +134,8 @@ function WallSection({ s, t }: { s: Session; t: WindowType }) {
           (v) => ({ insulationOverlap: v }),
           'we-overlap',
         )}
-      {check('Vnější parapet', t.sills.outer.on, (v) => ({ sills: { outer: { on: v } } }), 'we-sill-outer')}
-      {t.sills.outer.on &&
-        num(
-          s,
-          t,
-          'Vnější parapet – přesah',
-          t.sills.outer.overhang,
-          (v) => ({ sills: { outer: { overhang: v } } }),
-          'we-sill-outer-overhang',
-        )}
-      {check('Vnitřní parapet', t.sills.inner.on, (v) => ({ sills: { inner: { on: v } } }), 'we-sill-inner')}
-      {t.sills.inner.on &&
-        num(
-          s,
-          t,
-          'Vnitřní parapet – přesah',
-          t.sills.inner.overhang,
-          (v) => ({ sills: { inner: { overhang: v } } }),
-          'we-sill-inner-overhang',
-        )}
+      <SillFields s={s} t={t} side="outer" check={check} />
+      <SillFields s={s} t={t} side="inner" check={check} />
     </>
   );
 }

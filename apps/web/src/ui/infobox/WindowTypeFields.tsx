@@ -4,6 +4,7 @@ import {
   DEFAULT_LINTEL,
   describeGrid,
   EMPTY_PROPS,
+  sillSideOf,
   windowInstancesOf,
   type JsonSchema,
   type WindowType,
@@ -124,10 +125,12 @@ const GROUPS: readonly [string, string[], string[] | null, 'window' | 'door' | n
   ['Kování', ['hardware'], null, null],
 ];
 
-const at = (t: WindowType, path: string[]): Obj =>
-  path[0] === 'lintel'
-    ? ((t.lintel ?? { ...DEFAULT_LINTEL, on: false }) as unknown as Obj)
-    : path.reduce<Obj>((o, k) => (o[k] ?? {}) as Obj, t as unknown as Obj);
+const at = (t: WindowType, path: string[]): Obj => {
+  if (path[0] === 'lintel') return (t.lintel ?? { ...DEFAULT_LINTEL, on: false }) as unknown as Obj;
+  const v = path.reduce<Obj>((o, k) => (o[k] ?? {}) as Obj, t as unknown as Obj);
+  // Přesah parapetu do stran: chybí v datech = výchozí (sillSideOf).
+  return path[0] === 'sills' ? { ...v, side: sillSideOf(t, path[1] as 'inner' | 'outer') } : v;
+};
 
 function TypeButtons({ s, t }: { s: Session; t: WindowType }) {
   const n = windowInstancesOf(s.model, t.id);

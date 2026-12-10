@@ -143,5 +143,11 @@ describe('AI scénář: okna a dveře', () => {
     expect(type().frameless).toBe(false);
     c.ai.call('windowType.update', { typeId, frameless: true });
     expect(type().frameless).toBe(true);
+    // Přesah parapetu do stran vnější a vnitřní zvlášť (připomínka uživatele 2026-12-10).
+    type Sills = { sills: { inner: { side: number }; outer: { side: number } } };
+    const sills = () => (type() as unknown as Sills).sills;
+    expect(sills().outer.side).toBe(20);
+    c.ai.call('windowType.update', { typeId, sills: { outer: { side: 80 }, inner: { side: 0 } } });
+    expect(sills()).toMatchObject({ outer: { side: 80 }, inner: { side: 0 } });
   });
 });

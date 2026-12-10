@@ -56,10 +56,18 @@ export interface WindowFrame {
 }
 
 export interface WindowSills {
-  /** Vnitřní parapetní deska: zapnuto, přesah přes vnitřní líc (mm), tloušťka (mm). */
-  readonly inner: { readonly on: boolean; readonly overhang: number; readonly thickness: number };
-  /** Vnější parapet (plech): zapnuto, přesah přes vnější líc (mm). */
-  readonly outer: { readonly on: boolean; readonly overhang: number };
+  /**
+   * Vnitřní parapetní deska: zapnuto, přesah přes vnitřní líc (mm), tloušťka (mm); `side` = přesah do stran
+   * za ostění na každou stranu (mm, chybí = SILL_EXT, připomínka uživatele 2026-12-10).
+   */
+  readonly inner: {
+    readonly on: boolean;
+    readonly overhang: number;
+    readonly thickness: number;
+    readonly side?: number;
+  };
+  /** Vnější parapet (plech): zapnuto, přesah přes vnější líc (mm), přesah do stran za ostění (mm). */
+  readonly outer: { readonly on: boolean; readonly overhang: number; readonly side?: number };
 }
 
 export interface DoorParts {

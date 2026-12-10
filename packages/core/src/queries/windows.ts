@@ -14,7 +14,7 @@ import {
 import { WINDOW_TEMPLATES } from '../window/library.ts';
 import { hardwareText } from '../window/hardware.ts';
 import { fillPlace } from '../window/place.ts';
-import { sillShapeOf } from '../window/sill.ts';
+import { sillShapeOf, sillSideOf } from '../window/sill.ts';
 import { allTags } from '../window/tags.ts';
 import { insulationOverlapSetting } from '../opening/insulation-overlap.ts';
 import type { WindowType } from '../window/types.ts';
@@ -73,7 +73,10 @@ export function typeSummary(m: Model, t: WindowType) {
     placement: t.placement,
     reveals: t.reveals,
     frameless: t.frameless ?? false,
-    sills: t.sills,
+    sills: {
+      inner: { ...t.sills.inner, side: sillSideOf(t, 'inner') },
+      outer: { ...t.sills.outer, side: sillSideOf(t, 'outer') },
+    },
     door: t.door,
     railing: t.railing,
     lintel: t.lintel ?? null,
