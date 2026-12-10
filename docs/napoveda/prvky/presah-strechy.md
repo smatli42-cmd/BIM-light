@@ -19,7 +19,8 @@ na sobě jako v Archicadu): přesah je zóna téže střechy se zúženou skladb
   s krokvemi* (pod krokvemi) nebo *vodorovně* (od líce zdi k čelu okapu). Podbití štítu je vždy rovnoběžně.
 
 Platí v řezu, pohledu, 3D, v popisu skladby (v přesahu jen vrstvy, které tam jsou) a v IFC (podbití jako
-`IfcCovering`). Nový projekt má u typů střech z knihovny podbití z prken 20 mm rovnoběžně s krokvemi.
+`IfcCovering`). Typ střechy podbití sám nemá – kreslí se jen vrstvy skladby; podbití zapneš u typu (výchozí
+prkna 20 mm rovnoběžně s krokvemi).
 
 ## Jak na to
 

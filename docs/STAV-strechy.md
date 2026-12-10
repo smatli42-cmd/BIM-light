@@ -246,7 +246,9 @@ Krov (S4) je v `docs/STAV-krov.md`.
   1. Hranice přesahu = svislá rovina nad referenční čárou hrany (vnější líc zdi; u střechy *podle obrysu
      budovy* je to líc nosného zdiva pod zateplením) s volitelným odsazením typu (+ ven).
   2. Podbití výchozí rovnoběžně s krokvemi, okap volitelně vodorovně (horní líc ve výšce okapu referenční
-     roviny); podbití štítu vždy rovnoběžně. Výchozí podbití typů z knihovny: Dřevo 20 mm okap i štít.
+     roviny); podbití štítu vždy rovnoběžně. Výchozí podbití typů z knihovny zrušeno na pokyn uživatele
+     (fronta-pripominek PR1209-2, 2026-12-10: „vrstva navíc, ve skladbě není“) – nový typ podbití nemá,
+     zapnuté má výchozí Dřevo 20 mm.
   3. Vrstva „krokve s TI“ (nosná) končí u stěny, krokve v přesahu ukáže krov. Výchozí *auto*: nad poslední
      nosnou vrstvou pokračuje, nosná a pod ní končí; skladba bez nosné vrstvy se neořezává.
   4. Štít má stejné vrstvy v přesahu jako okap (jedna volba u vrstvy). Roh přesahu patří podbití okapu.

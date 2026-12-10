@@ -47,6 +47,8 @@ export const ROOF_OVERHANG_SCENE: Sample = {
       closed: true,
     });
     const roofType = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
+    // Podbití se zapíná u typu (nový typ ho nemá, fronta-pripominek PR1209-2).
+    c.run('roofType.setOverhang', { typeId: roofType, eave: {}, gable: {} });
     const [roofId] = c.run('roof.create', {
       storeyId: c.storeyId,
       typeId: roofType,

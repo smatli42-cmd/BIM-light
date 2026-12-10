@@ -25,6 +25,9 @@ describe('AI scénář: přesah střechy jen z části skladby (pokyn uživatele
       overhang: 500,
     });
     const q = () => c.ai.call<Row>('roof.overhang', { roofId });
+    // Nový typ podbití nemá (fronta-pripominek PR1209-2), zapne se u typu.
+    expect(q().soffits).toHaveLength(0);
+    c.ai.call('roofType.setOverhang', { typeId, eave: {}, gable: {} });
     const r = q();
     expect(r.layers.map((l) => l.overhang)).toEqual([
       'stop',

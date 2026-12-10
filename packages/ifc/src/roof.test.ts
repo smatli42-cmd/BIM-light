@@ -40,8 +40,8 @@ describe('prvky stavby 11: střecha v IFC jako IfcRoof z IfcSlab ROOF (ověřeno
     const slabs = m.lines(WebIFC.IFCSLAB).filter((s) => s.PredefinedType.value === 'ROOF');
     expect(slabs).toHaveLength(2);
     const agg = m.lines(WebIFC.IFCRELAGGREGATES).find((r) => r.RelatingObject.value === roofs[0].expressID);
-    // 2 roviny + podbití okapu (2) a štítů (4) – přesah, pokyn uživatele 2026-12-01.
-    expect(agg.RelatedObjects).toHaveLength(8);
+    // 2 roviny; podbití typ bez zapnutí nemá (fronta-pripominek PR1209-2).
+    expect(agg.RelatedObjects).toHaveLength(2);
     const types = m.lines(WebIFC.IFCROOFTYPE);
     expect(types.map((t) => t.Tag.value)).toEqual(['R1']);
     const contained = m

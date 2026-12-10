@@ -1,6 +1,6 @@
-// Výchozí přesah typů střech z knihovny (pokyn uživatele 2026-12-01, návrh P2): hranice v líci zdi, podbití
-// okapu i štítu z prken 20 mm rovnoběžně s krokvemi (materiál Dřevo z projektu). Nový projekt i migrace
-// 64 → 65; typ, který přesah už má, zůstane.
+// Přesah typů střech z knihovny při migraci 64 → 65 (návrh P2): hranice v líci zdi, podbití okapu i štítu
+// z prken 20 mm. Nový projekt podbití nemá – kreslí se jen vrstvy skladby, podbití se zapíná v typu
+// (fronta-pripominek PR1209-2, 2026-12-10). Typ, který přesah už má, zůstane.
 import type { Id } from '../ids/index.ts';
 import type { Material } from '../material/types.ts';
 import { ROOF_LIBRARY_ID } from '../roof/library.ts';

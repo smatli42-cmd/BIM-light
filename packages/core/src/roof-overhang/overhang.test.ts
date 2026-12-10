@@ -55,6 +55,7 @@ describe(P, () => {
 
   it(`${P}: podbití okapu a štítu (prkna 20 mm) jen v přesahu, roh patří okapu`, () => {
     const { f, roof } = scene();
+    f.run('roofType.setOverhang', { typeId: 'roof-type-tiles-240', eave: {}, gable: {} });
     const soffits = roofSoffits(f.model, roof());
     const eave = soffits.filter((s) => s.soffit === 'eave');
     const gable = soffits.filter((s) => s.soffit === 'gable');
@@ -81,6 +82,7 @@ describe(P, () => {
     const rafters = roofSolidsCut(f.model, roof()).filter((s) => s.layer === 2);
     expect(Math.min(...rafters.flatMap((s) => s.top.map((p) => p.y)))).toBeLessThan(-400);
     f.run('roofType.setOverhang', { typeId: 'roof-type-tiles-240', eave: { placement: 'horizontal' } });
+    expect(roofSoffits(f.model, roof()).every((s) => s.soffit === 'eave')).toBe(true);
     const eave = roofSoffits(f.model, roof()).filter((s) => s.soffit === 'eave');
     const zs = eave.flatMap((s) => s.top.map((p) => Math.round(p.z)));
     expect(new Set(zs).size).toBe(1);
@@ -101,5 +103,32 @@ describe(P, () => {
       'Dřevo',
       'Pojistná hydroizolace',
     ]);
+  });
+});
+
+describe('fronta-pripominek PR1209-2: kreslí se jen vrstvy ze skladby typu', () => {
+  it('fronta-pripominek PR1209-2: jednovrstvá kopie typu z knihovny nemá podbití ani jinou vrstvu navíc', () => {
+    const f = fixture();
+    const [typeId] = f.run('roofType.duplicate', { typeId: 'roof-type-tiles-240', ownComposition: true });
+    for (let i = 0; i < 6; i++) f.run('roofType.removeLayer', { typeId, layerIndex: 0 });
+    const [id] = f.run('roof.create', {
+      storeyId: f.storeyId,
+      typeId,
+      rect: { a: vec(0, 0), b: vec(10000, 6000) },
+      shape: 'gable',
+      slope: 40,
+      overhang: 500,
+    });
+    const roof = f.model.elements[id!] as Roof;
+    expect(roofSoffits(f.model, roof)).toHaveLength(0);
+    expect(new Set(roofSolidsCut(f.model, roof).map((s) => s.layer))).toEqual(new Set([0]));
+  });
+
+  it('fronta-pripominek PR1209-2: typy střech nového projektu jsou bez podbití (zapíná se v typu)', () => {
+    const f = fixture();
+    const types = Object.values(f.model.roofTypes);
+    expect(types.length).toBeGreaterThan(0);
+    for (const t of types) expect(t.overhang?.eave ?? null).toBeNull();
+    for (const t of types) expect(t.overhang?.gable ?? null).toBeNull();
   });
 });

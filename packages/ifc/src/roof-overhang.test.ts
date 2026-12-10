@@ -13,6 +13,7 @@ beforeAll(async () => {
 describe('pokyn uživatele 2026-12-01 / přesah střechy v IFC', () => {
   it('přesah střechy: podbití 2 × okap + 4 × štít jako IfcCovering CEILING v IfcRoof, roviny po vrstvách', () => {
     const f = fixture();
+    f.run('roofType.setOverhang', { typeId: 'roof-type-tiles-240', eave: {}, gable: {} });
     f.run('roof.create', {
       storeyId: f.storeyId,
       typeId: 'roof-type-tiles-240',
