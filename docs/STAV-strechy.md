@@ -263,9 +263,11 @@ Krov (S4) je v `docs/STAV-krov.md`.
 - **Vrstvy „končí u stěny“ nad stěnou (2026-12-10, fronta PR1209-3; uživatel: „minimálně by měl sádrokarton
   skončit u stěny a dále nepokračovat“, napojení jinak podle nastavení):** stěna připojená vrškem ke střeše,
   přímá a rovnoběžná s hranou obrysu, s referenční čárou hrany v tloušťce nebo u vnějšího líce (do 50 mm).
-  Vrstvy pod první vrstvou, která jde do přesahu (SDK, parozábrana), nad ní končí na jejím vnitřním líci.
-  Vršek stěny se nemění (spodní líc střechy + odsazení stěny). Víc stěn pod jednou hranou: u nejtenčí.
-  Oblouková stěna a vikýř zatím ne.
+  Vrstvy pod první vrstvou, která jde do přesahu (SDK, parozábrana), nad ní končí na jejím vnitřním líci a
+  vršek stěny dojde ke spodní ploše té první vrstvy (uživatel 2026-12-10: „nosná část stěny ani izolace
+  nenavazují přímo na nosnou část střechy“; Archicad oříznutí střechou, Revit Attach Top) – mezera po SDK
+  nevznikne. Odsazení vršku stěny je přídavek, výchozí 0. Víc stěn pod jednou hranou: u nejtenčí. Oblouková
+  stěna a vikýř zatím ne. Editor typu: sekce „Přesah a podbití“ hned pod skladbou, s volbou krokví v přesahu.
 
 - **Strop podkroví a napojení na střechu (2026-12-01) – potvrzeno uživatelem 2026-12-01** („napojení stropu
   na střechu funguje, jak má“):

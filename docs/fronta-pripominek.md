@@ -19,7 +19,7 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
   podbití přiléhá ke spodku krokví. Ověřit i štít a vikýř.
 - Souvisí: `docs/navrh-presah-strechy.md`, `docs/STAV-strechy.md` (P1 + P2), `roof-overhang/`.
 
-## PR1209-2 – Střecha: vrstva dřeva navíc, která ve skladbě není (2026-12-09, doplněno 2026-12-10) – P4 v náhledu
+## PR1209-2 – Střecha: vrstva dřeva navíc, která ve skladbě není (2026-12-09, doplněno 2026-12-10) – hotovo, v `main`
 
 - Uživatel 2026-12-09 po P4: „střecha je pořád špatně“. 2026-12-10 upřesnil (snímek řezu a 3D): „střecha
   z jedné vrstvy, ale je tam jedna vrstva navíc, nějaké dřevo; je tam vždy a ve skladbě není“.
@@ -34,7 +34,7 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
   (`ea181eb5`, na webu) odebere výchozí podbití z uložených projektů, změněné zůstane. P4 uživatel schválil
   2026-12-10; sloučí se do `main` spolu s PR1209-3.
 
-## PR1209-3 – Střecha a stěna: SDK se nespojí s omítkou, izolace se nepotkají (2026-12-10) – oprava v náhledu P4
+## PR1209-3 – Střecha a stěna: SDK se nespojí s omítkou, izolace se nepotkají (2026-12-10) – hotovo, v `main`
 
 - Uživatel doslova: „přesah funguje, ale zjistil jsem další věc. V řezu se mi nespojí sádrokarton s omítkou na
   stěně a pokračuje dál. Měl by se napojit na omítku a měly by se potom spojit i izolace.“ (R1 na S3.)
@@ -44,9 +44,13 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
   vnějším líci zdi, takže SDK a parozábrana běžely přes celou zeď.
 - Oprava (`roof-overhang/walls.ts`, Rozhodl Code ve `STAV-strechy.md`): nad stěnou připojenou ke střeše končí
   na jejím vnitřním líci; řez, pohled, 3D, IFC. Vršek stěny podle nastavení stěny beze změny.
-- Spojení izolací = nastavení stěny: info box › Vršek ke střeše › *Odsazení od spodního líce střechy* o vrstvy
-  pod krokvemi (R1 při 40°: +18 mm) – zdivo, omítka i EPS pak dojdou ke krokvím. Náhled `nahledy/p4-krokve`,
-  sloučí se s P4.
+- Uživatel 2026-12-10 po náhledu: „místo sádrokartonu je tam mezera… nosná část stěny ani izolace nenavazují“
+  a „podbití nevím, jak zrušit… bych udělal volitelné a nastavitelné“. Opraveno v náhledu: vršek stěny dojde
+  sám ke spodní ploše první vrstvy nad zdí (krokve), odsazení je přídavek. Editor typu má sekci „Přesah
+  a podbití“ hned pod skladbou: krokve v přesahu (jen krokve / končí u stěny / pokračuje), podbití okapu
+  a štítu zvlášť (zapnout, materiál, tloušťka, okap rovnoběžně / vodorovně). Uživatel schválil 2026-12-10
+  („strechy jsou ok“); sloučeno do `main` s P4, SCHEMA_VERSION 85 → 86.
+- 3D oříznutí bez výplně řezu u vrstev střechy a vršku stěny pod střechou: drobnost v `main` (`c29e7347`).
 
 ## PR1210-1 – Výkres obkladu: orientační půdorys se značkami stěn (2026-12-10) – funkce, čeká na volné místo ke schválení
 

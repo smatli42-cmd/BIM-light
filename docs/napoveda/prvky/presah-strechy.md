@@ -26,9 +26,10 @@ na sobě jako v Archicadu): přesah je zóna téže střechy se zúženou skladb
 
 - **Napojení na stěnu:** nad stěnou připojenou ke střeše (info box stěny › *Připojit vršek ke střeše*) skončí
   vrstvy *končí u stěny* (sádrokarton, parozábrana) na vnitřním líci stěny a dál přes zeď nepokračují.
-  Vršek stěny sahá ke spodnímu líci střechy. Aby zdivo, omítka i zateplení došly až ke krokvím (zateplení
-  stěny se potká s izolací krokví), nastav u stěny *Odsazení od spodního líce střechy* o tloušťku vrstev pod
-  krokvemi děleno cos sklonu – u skladby R1 (SDK 13 + parozábrana 1) a sklonu 40° asi **+18 mm**.
+  Vršek stěny (omítka, zdivo, zateplení) dojde sám až ke spodní ploše krokví – zateplení stěny se potká
+  s izolací krokví. *Odsazení od spodního líce střechy* u stěny je jen přídavek (výchozí 0).
+- **Jen horní vrstvy v přesahu:** Editor typů › Střechy › typ › *Přesah a podbití* (hned pod skladbou):
+  *Krokve v přesahu* = *končí u stěny* a vypni *Podbití okapu* i *Podbití štítu*.
 
 Platí v řezu, pohledu, 3D, v popisu skladby (v přesahu jen vrstvy, které tam jsou – „Krokve – Dřevo“, na
 štítu „Krajní krokev 80 – Dřevo / dutina“) a v IFC (podbití jako `IfcCovering`, krokve v přesahu jako tělesa
