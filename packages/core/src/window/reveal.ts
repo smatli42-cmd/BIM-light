@@ -11,14 +11,18 @@ export const REVEAL_DEFAULTS = {
   splay: { width: 100, depth: 0 },
 } as const;
 
-/** Ostění po úpravě: nový druh s nulovými (nezadanými) rozměry dostane výchozí ozub (REVEAL_DEFAULTS). */
+/**
+ * Ostění po úpravě: nový druh s nezadanými rozměry dostane výchozí ozub (REVEAL_DEFAULTS). Z rovného se
+ * vrátí dřívější nenulové rozměry; mezi zalomeným a šikmým se rozměry nepřenášejí (znamenají něco jiného).
+ */
 export function revealPatched(old: Reveal, p: Partial<Reveal> | undefined): Reveal {
   const r = { ...old, ...p };
   if (!p?.kind || p.kind === old.kind || r.kind === 'straight') return r;
   const d = REVEAL_DEFAULTS[r.kind];
+  const keep = old.kind === 'straight';
   return {
     ...r,
-    width: p.width ?? (r.width || d.width),
-    depth: p.depth ?? (r.depth || d.depth),
+    width: p.width ?? ((keep && r.width) || d.width),
+    depth: p.depth ?? ((keep && r.depth) || d.depth),
   };
 }

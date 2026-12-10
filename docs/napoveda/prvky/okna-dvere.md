@@ -30,7 +30,11 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
   a sklo. Typ čáry otevírání změníš v *Nastavení zobrazení › Okna a dveře*.
 - **Šipky u vybraného okna:** šipka před vnějším lícem přehodí otevírání *dovnitř ↔ ven*, šipka za vnitřním
   lícem *levé ↔ pravé*. Pro AI `opening.flipFill` (`side` / `hand`).
-- **Editor typu** (dvojklik na okno): pod pohledem je **náhled půdorysné značky**, mění se s nastavením.
+- **Dva editory typu:** *Upravit typ v editoru…* ve vlastnostech okna otevře **editor typů** (všechny
+  parametry typu, pohled a náhled půdorysné značky); *Upravit graficky…* nebo dvojklik na okno otevře
+  **grafický editor** (členění, křídla). Z grafického se vrátíš tlačítkem *Editor typů…*, otevřený z editoru
+  typů se do něj vrátí i po *Hotovo*.
+- **Grafický editor** (dvojklik na okno): pod pohledem je **náhled půdorysné značky**, mění se s nastavením.
   Dvoukřídlé okno bez sloupku: nástroj *Štulp* nebo *Rozdělit štulpem*, u rozděleného pole *Spoj křídel*
   (se sloupkem / bez sloupku). Sekce *Ve stěně*: bezrámové okno, zateplení přes rám, parapety.
 - **Parapety:** vnější i vnitřní mají zvlášť *přesah* přes líc stěny a *přesah do stran* za ostění

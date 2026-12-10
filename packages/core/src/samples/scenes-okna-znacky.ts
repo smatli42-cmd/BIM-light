@@ -18,7 +18,9 @@ export const WINDOW_SYMBOLS_SCENE: Sample = {
     '(stěna přes celý rám, zateplení se nepřetahuje). U všech parapety od líce a zateplení přes rám. Zkus: ' +
     'vyber okno – šipka před vnějším lícem přehodí otevírání dovnitř / ven, šipka za vnitřním lícem levé / ' +
     'pravé. Dvojklik na okno otevře editor typu s náhledem značky; v náhledu přepni Spoj křídel (sloupek / ' +
-    'štulp), Ve stěně → Bezrámové a parapety (přesah přes líc a do stran). Podrobnost hrubá kreslí jen rám a sklo.',
+    'štulp), Ve stěně → Bezrámové, parapety a ostění. Upravit typ v editoru… ve vlastnostech otevře editor typů ' +
+    '(také s náhledem značky), tlačítko Editor typů… v grafickém editoru vede zpět. Podrobnost hrubá kreslí jen ' +
+    'rám a sklo.',
   build(c) {
     const ids = rect(c, 'Obvodová zateplená 465', 12000, 7000);
     // Stěna, na jejíž ose bod leží (vzdálenost k úsečce, ne ke středu – rohová okna by padla vedle).

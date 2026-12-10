@@ -172,6 +172,10 @@ describe(`${K} (vzor uživatele 2026-12-10)`, () => {
     expect(preview()).not.toBe(prev0);
     f.run('windowType.update', { typeId, reveals: { interior: { kind: 'splay' } } });
     expect(f.model.windowTypes[typeId]!.reveals.interior.width).toBe(REVEAL_DEFAULTS.splay.width);
+    // Zalomené → šikmé (kontrola rozdílu): rozměry polodrážky se nepřenesou, platí výchozí šikmého.
+    f.run('windowType.update', { typeId, reveals: { interior: { kind: 'rebate' } } });
+    f.run('windowType.update', { typeId, reveals: { interior: { kind: 'splay' } } });
+    expect(f.model.windowTypes[typeId]!.reveals.interior).toMatchObject(REVEAL_DEFAULTS.splay);
     // Zadané rozměry mají přednost a nula zůstane, když ji uživatel zadá výslovně.
     f.run('windowType.update', { typeId, reveals: { exterior: { kind: 'splay', width: 0 } } });
     expect(f.model.windowTypes[typeId]!.reveals.exterior.width).toBe(0);

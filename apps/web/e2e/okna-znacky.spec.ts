@@ -94,3 +94,29 @@ test('značky oken 9 (připomínka uživatele 2026-12-10): ostění v editoru ok
   await expect.poll(() => preview.innerHTML()).not.toBe(svg0);
   await expect(page.getByTestId('we-reveal-exterior-depth')).toHaveValue('65');
 });
+
+test('značky oken 10 (připomínka uživatele 2026-12-10): vlastnosti okna → editor typů ↔ grafický editor, náhled značky v obou', async ({
+  page,
+}) => {
+  await openAt(page, 4300, 0);
+  await clickAt(page, 4300, 0);
+  const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
+  const mark = (await model(page)).windowTypes[typeId]!.mark;
+  // Upravit typ ve vlastnostech otevře základní editor typů na tomto typu, s náhledem půdorysné značky.
+  await page.getByTestId('window-open-types').click();
+  const types = page.getByTestId('type-editor-dialog');
+  await expect(types).toBeVisible();
+  await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
+  await expect(types.getByTestId('window-plan-preview').locator('svg')).toBeVisible();
+  await expect(page.getByTestId('window-editor')).toHaveCount(0);
+  // Do grafického editoru a zpět na týž typ – tlačítkem Editor typů i Hotovo.
+  await types.getByTestId('window-type-open-editor').click();
+  await expect(page.getByTestId('window-editor').getByTestId('window-plan-preview')).toBeVisible();
+  await expect(types).toHaveCount(0);
+  await page.getByTestId('window-editor-types').click();
+  await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
+  await expect(page.getByTestId('window-editor')).toHaveCount(0);
+  await types.getByTestId('window-type-open-editor').click();
+  await page.getByTestId('window-editor-done').click();
+  await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
+});

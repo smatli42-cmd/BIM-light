@@ -182,7 +182,8 @@ export function WindowTypeFields({ s, t }: { s: Session; t: WindowType }) {
       <details open>
         <summary>Členění a otevírání</summary>
         <p data-testid="window-grid-text">{describeGrid(t.grid)}</p>
-        <button data-testid="window-edit" onClick={() => openWindowEditor(s, t.id)}>
+        {/* V editoru typů se Hotovo grafického editoru vrátí zpět do něj. */}
+        <button data-testid="window-edit" onClick={() => openWindowEditor(s, t.id, s.typeEditor !== null)}>
           Upravit graficky…
         </button>
       </details>

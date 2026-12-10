@@ -278,7 +278,12 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     výchozí ozub (`window/reveal.ts`): zalomené 50 × 65 (šířka rámu × půl cihly), šikmé rozšíření 100 na
     stranu; dřív se druh uložil s nulami a nic se nezměnilo. Ostění je i v editoru okna (Ve stěně) s náhledem
     značky; u bezrámového okna se skryje (ostění určuje rám). Pole „šířka“ se v info boxu jmenuje „Ozub /
-    rozšíření na stranu“ (dřív omylem „Šířka otvoru“).
+    rozšíření na stranu“ (dřív omylem „Šířka otvoru“). Mezi zalomeným a šikmým se rozměry nepřenášejí.
+34. Dva editory okna (připomínka uživatele 2026-12-10, podle Revitu „Upravit typ“ → vlastnosti typu,
+    „Upravit rodinu“ → grafický editor): „Upravit typ v editoru…“ ve vlastnostech okna otevře základní
+    editor typů na tomto typu; dvojklik na okno dál otevírá grafický editor. Grafický editor má tlačítko
+    „Editor typů…“ (týž typ) a otevřený z editoru typů se po Hotovo / Esc vrátí do něj. Náhled půdorysné
+    značky je v obou editorech (v základním pod pohledem typu).
 
 ## Další krok (čeká na uživatele)
 

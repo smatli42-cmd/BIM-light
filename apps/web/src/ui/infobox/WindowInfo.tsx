@@ -2,7 +2,8 @@
 // typ, parapet, označení v popisce, zateplení přes rám, strana otvírání, levé / pravé, stav; typ = parametry typu (WindowTypeFields).
 import { handOf, KIND_NAMES, type Opening, type WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { openWindowEditor, windowUi } from '../../session/window-state.ts';
+import { windowUi } from '../../session/window-state.ts';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { WindowTypeFields } from './WindowTypeFields.tsx';
 import { WindowTagFields } from './WindowTagFields.tsx';
 
@@ -78,7 +79,9 @@ function Instance({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) 
         </select>
       </label>
       <div class="row-buttons">
-        <button onClick={() => openWindowEditor(s, t.id)}>Upravit typ v editoru…</button>
+        <button data-testid="window-open-types" onClick={() => openTypeEditor(s, t.id)}>
+          Upravit typ v editoru…
+        </button>
         <button
           data-testid="window-remove-fill"
           onClick={() => s.run('opening.removeFill', { openingIds: ids })}

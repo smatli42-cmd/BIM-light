@@ -15,6 +15,8 @@ export interface WindowEditorState {
   tool: 'select' | 'cols' | 'stulp' | 'rows';
   side: 'inside' | 'outside';
   view: '2d' | '3d';
+  /** Otevřený z editoru typů: Hotovo / Esc se vrátí do něj (připomínka uživatele 2026-12-10). */
+  back?: boolean;
 }
 
 interface WindowUi {
@@ -57,17 +59,29 @@ export function choiceSize(s: Session, kind: WindowKind): { width: number; heigh
   return tpl ?? { width: 900, height: 1200, sill: kind === 'door' ? 0 : 900 };
 }
 
-export function openWindowEditor(s: Session, typeId: Id) {
+/** Grafický editor okna; `back` = otevřený z editoru typů (Hotovo se do něj vrátí). */
+export function openWindowEditor(s: Session, typeId: Id, back = false) {
   // Zpět v editoru nevrátí nic staršího než jeho otevření (revize 62-1).
   openUndoScope(s, 'window-editor', () => windowUi(s).editor !== null);
-  windowUi(s).editor = { typeId, path: null, tool: 'select', side: 'inside', view: '2d' };
+  windowUi(s).editor = { typeId, path: null, tool: 'select', side: 'inside', view: '2d', back };
   dropMaterialPick(s);
   s.typeEditor = null;
   s.changed();
 }
 
+/** Zavře grafický editor; otevřený z editoru typů se vrátí na týž typ v editoru typů. */
 export function closeWindowEditor(s: Session) {
+  const e = windowUi(s).editor;
   windowUi(s).editor = null;
+  if (e?.back) s.typeEditor = e.typeId;
+  s.changed();
+}
+
+/** Z grafického editoru do základního editoru typů na týž typ (Revit „Upravit typ“, Rozhodl Code 34). */
+export function windowEditorToTypes(s: Session) {
+  const e = windowUi(s).editor;
+  windowUi(s).editor = null;
+  if (e) s.typeEditor = e.typeId;
   s.changed();
 }
 

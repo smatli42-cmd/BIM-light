@@ -2,7 +2,12 @@
 // Výběr / Sloupek / Příčka, Zvenku / Zevnitř, Pohled / 3D, Hotovo; uprostřed pohled s kótami nebo 3D
 // náhled, vpravo panel členění. Každá změna = příkaz typu (Ctrl+Z vrátí).
 import type { Session } from '../../session/session.ts';
-import { closeWindowEditor, windowUi, type WindowEditorState } from '../../session/window-state.ts';
+import {
+  closeWindowEditor,
+  windowEditorToTypes,
+  windowUi,
+  type WindowEditorState,
+} from '../../session/window-state.ts';
 import { useSession } from '../use-session.ts';
 import { EditorPanel } from './EditorPanel.tsx';
 import { ElevationView } from './ElevationView.tsx';
@@ -90,6 +95,13 @@ export function WindowEditor({ s }: { s: Session }) {
           <Seg s={s} st={st} k="tool" items={TOOLS} />
           <Seg s={s} st={st} k="side" items={SIDES} />
           <Seg s={s} st={st} k="view" items={VIEWS} />
+          <button
+            data-testid="window-editor-types"
+            title="Základní editor typů – všechny parametry typu a půdorysná značka"
+            onClick={() => windowEditorToTypes(s)}
+          >
+            Editor typů…
+          </button>
           <button class="we-done" data-testid="window-editor-done" onClick={() => closeWindowEditor(s)}>
             Hotovo
           </button>
