@@ -67,6 +67,7 @@ export * from './integrity/index.ts';
 export * from './samples/index.ts';
 export * from './panel-grid/index.ts';
 export * from './window/index.ts';
+export { windowPlanPreview, windowPlanPreviewSvg, PLAN_PREVIEW_WALL } from './window/plan-preview.ts';
 export * from './help/index.ts';
 export * from './ai-session/index.ts';
 export { drawingToSvg, type SvgOptions } from './drawing/svg.ts';

@@ -58,9 +58,11 @@ describe('připomínka uživatele 2026-11-30 (okna 1 A, B): značka okna dosedá
         sizes: f.model.display.paperSizes,
         cutPlane: 1000,
       });
-      const rim = prims.find((x) => x.source?.role === 'rám') as unknown as { points: Vec2[] };
+      const rim = prims
+        .filter((x) => x.source?.role === 'rám')
+        .flatMap((x) => (x as unknown as { points: Vec2[] }).points);
       const p = fillPlace(f.model, op)!;
       for (const e of [planPoint(p, 0, p.frameDepth), planPoint(p, p.width, p.frameDepth)])
-        expect(Math.min(...rim.points.map((q) => Math.hypot(q.x - e.x, q.y - e.y)))).toBeLessThan(0.01);
+        expect(Math.min(...rim.map((q) => Math.hypot(q.x - e.x, q.y - e.y)))).toBeLessThan(0.01);
     });
 });

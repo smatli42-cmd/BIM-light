@@ -35,12 +35,18 @@ export function replaceAt(root: GridNode, path: GridPath, fn: (n: GridNode) => G
  * Rozdělí pole na `path` sloupkem (cols) nebo příčkou (rows). `at` = velikost prvního dílu v mm (u řad
  * horního), chybí = půlka. Nové pole převezme vlastnosti původního.
  */
-export function splitPanel(root: GridNode, path: GridPath, dir: SplitDir, at?: number): GridNode {
+export function splitPanel(
+  root: GridNode,
+  path: GridPath,
+  dir: SplitDir,
+  at?: number,
+  bar: number | null = null,
+): GridNode {
   return replaceAt(root, path, (n) => {
     if (n.kind !== 'panel') throw new GridPathError('Dělit jde jen pole');
     const sizes = at !== undefined && at > 0 ? [at, null] : [null, null];
     const second: GridPanel = { ...n, hinge: n.hinge === 'left' ? 'right' : 'left' };
-    const s: GridSplit = { kind: 'split', dir, sizes, children: [n, dir === 'cols' ? second : n], bar: null };
+    const s: GridSplit = { kind: 'split', dir, sizes, children: [n, dir === 'cols' ? second : n], bar };
     return s;
   });
 }

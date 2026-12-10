@@ -72,6 +72,7 @@ export function typeSummary(m: Model, t: WindowType) {
     frame: t.frame,
     placement: t.placement,
     reveals: t.reveals,
+    frameless: t.frameless ?? false,
     sills: t.sills,
     door: t.door,
     railing: t.railing,

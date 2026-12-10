@@ -10,7 +10,7 @@ import type { Wall } from '../wall/types.ts';
 import { openingShape, viewedType } from './outline.ts';
 import { fillPlace, planRing, type FillPlace } from './place.ts';
 import { rangeAt } from './shape.ts';
-import type { Reveal } from './types.ts';
+import type { Reveal, WindowType } from './types.ts';
 
 /** Přesah výřezu přes líc (jako OPENING_OVER u otvoru). */
 const OVER = 1;
@@ -32,9 +32,26 @@ function revealDelta(r: Reveal, u: number, zone: number): Delta {
   return { left: r.left ? d : 0, right: r.right ? d : 0, top: r.top ? d : 0 };
 }
 
+/**
+ * Ostění, se kterým počítá výřez, kóty i kresba: bezrámové okno (vzor uživatele 2026-12-10) = vně i uvnitř
+ * zalomené o šířku rámu vlevo, vpravo i nahoře až k rámu – stěna překryje celý rám.
+ */
+export function revealsOf(t: WindowType): { readonly exterior: Reveal; readonly interior: Reveal } {
+  if (!t.frameless || t.kind !== 'window') return t.reveals;
+  const r: Reveal = {
+    kind: 'rebate',
+    width: t.frame.width,
+    depth: Infinity,
+    left: true,
+    right: true,
+    top: true,
+  };
+  return { exterior: r, interior: r };
+}
+
 /** Má výplň něco jiného než obdélník s rovným ostěním? */
 export function isShaped(p: FillPlace): boolean {
-  const r = p.type.reveals;
+  const r = revealsOf(p.type);
   return p.type.shape.kind !== 'rect' || r.exterior.kind !== 'straight' || r.interior.kind !== 'straight';
 }
 
@@ -51,7 +68,7 @@ export function profileOf(p: FillPlace): Profile {
   const T = p.thickness;
   const dExt = p.frameDepth;
   const dInt = Math.max(0, T - dExt - p.type.frame.depth);
-  const { exterior: ex, interior: inn } = p.type.reveals;
+  const { exterior: ex, interior: inn } = revealsOf(p.type);
   // Zrcadlení: vlevo / vpravo ostění v pohledu ze strany otvírání.
   const swap = (d: Delta): Delta => (p.fill.mirror ? { ...d, left: d.right, right: d.left } : d);
   const delta = (depth: number): Delta =>

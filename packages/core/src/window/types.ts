@@ -121,6 +121,11 @@ export interface WindowType {
   readonly props: WindowProps;
   /** Přetažení vnějšího zateplení přes rám (mm, pokyn uživatele 2026-11-30); chybí = 30. */
   readonly insulationOverlap?: number;
+  /**
+   * Bezrámové okno (vzor uživatele 2026-12-10): stěna vně i uvnitř přesahuje celý rám – ostění je zalomené
+   * o šířku rámu až k rámu (window/cut.ts revealsOf); chybí = ne.
+   */
+  readonly frameless?: boolean;
   /** Překlad nad otvorem (řez); chybí = bez překladu (typy z doby před 2026-12-07). */
   readonly lintel?: WindowLintel;
 }

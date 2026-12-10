@@ -26,26 +26,33 @@ function withGrid(model: Model, typeId: Id, fn: (g: GridNode, t: WindowType) => 
   }
 }
 
-export const windowTypeSplitPanel = defineCommand<{ typeId: Id; path: GridPath; dir: SplitDir; at?: number }>(
-  {
-    name: 'windowType.splitPanel',
-    label: 'Rozdělit pole',
-    description:
-      'Rozdělí pole mřížky okna sloupkem (dir = cols) nebo příčkou (dir = rows). at = velikost prvního ' +
-      'dílu v mm (u příčky horního), chybí = půlka. Nové pole převezme otevírání (sloupkem se závěsy otočí).',
-    group: 'Okno',
-    params: S.object(
-      {
-        typeId: S.id,
-        path: GRID_PATH,
-        dir: S.enumOf(['cols', 'rows'], 'sloupek / příčka'),
-        at: S.number('mm', { exclusiveMinimum: 0 }),
-      },
-      ['typeId', 'path', 'dir'],
-    ),
-    run: (m, p) => withGrid(m, p.typeId, (g) => splitPanel(g, p.path, p.dir, p.at)),
-  },
-);
+export const windowTypeSplitPanel = defineCommand<{
+  typeId: Id;
+  path: GridPath;
+  dir: SplitDir;
+  at?: number;
+  bar?: number | null;
+}>({
+  name: 'windowType.splitPanel',
+  label: 'Rozdělit pole',
+  description:
+    'Rozdělí pole mřížky okna sloupkem (dir = cols) nebo příčkou (dir = rows). at = velikost prvního ' +
+    'dílu v mm (u příčky horního), chybí = půlka. bar = šířka sloupku (chybí = jako rám, 0 = štulp: ' +
+    'dvoukřídlé okno bez sloupku, křídla se dovírají na sebe). Nové pole převezme otevírání (sloupkem se ' +
+    'závěsy otočí).',
+  group: 'Okno',
+  params: S.object(
+    {
+      typeId: S.id,
+      path: GRID_PATH,
+      dir: S.enumOf(['cols', 'rows'], 'sloupek / příčka'),
+      at: S.number('mm', { exclusiveMinimum: 0 }),
+      bar: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }] } as JsonSchema,
+    },
+    ['typeId', 'path', 'dir'],
+  ),
+  run: (m, p) => withGrid(m, p.typeId, (g) => splitPanel(g, p.path, p.dir, p.at, p.bar ?? null)),
+});
 
 export const windowTypeMergePanel = defineCommand<{ typeId: Id; path: GridPath }>({
   name: 'windowType.mergePanel',

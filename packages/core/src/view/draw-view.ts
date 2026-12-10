@@ -127,7 +127,7 @@ function drawOpenings(model: Model, view: View, structure: Structure, log: SkipL
       if (structure === 'bearing-core' && !hostBearing(model, o.hostId)) return [];
       const g = resolveGraphics(model.display, view, openingFacts(o));
       if (!g.effect.visible) return [];
-      const fill = o.fill ? drawFillInView(model, o, view, g.effect) : [];
+      const fill = o.fill ? drawFillInView(model, o, view, g) : [];
       return [...drawOpening(model, o, view.cutPlane, g), ...fill];
     }),
   );

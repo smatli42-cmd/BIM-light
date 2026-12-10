@@ -10,6 +10,8 @@ export { WINDOW_TEMPLATES, templateByKey, type WindowTemplate } from './template
 export const WINDOW_LIBRARY_ID = 'bim-light-okna';
 
 const DEFAULT_FRAME = { width: 80, depth: 90, color: '#f2f2f2', materialName: 'plast', sash: 70 };
+/** Okno: rám v řezu čtverec 50 × 50 mm, křídlo 50 mm (vzor půdorysných značek uživatele 2026-12-10). */
+const WINDOW_FRAME = { ...DEFAULT_FRAME, width: 50, depth: 50, sash: 50 };
 
 /** Nový typ ze šablony (bez id a značky – doplní příkaz). */
 export function typeFromTemplate(t: WindowTemplate): Omit<WindowType, 'id' | 'mark'> {
@@ -25,7 +27,7 @@ export function typeFromTemplate(t: WindowTemplate): Omit<WindowType, 'id' | 'ma
     joint: isDoor && !glazedDoor && t.frame ? 0 : 10,
     sill: t.sill,
     shape: t.shape ?? { kind: 'rect' },
-    frame: { ...DEFAULT_FRAME, ...(isDoor ? { materialName: 'ocel' } : {}), ...t.frame },
+    frame: { ...(isDoor ? { ...DEFAULT_FRAME, materialName: 'ocel' } : WINDOW_FRAME), ...t.frame },
     grid: t.grid,
     placement: { ref: 'center', offset: 0 },
     reveals: { exterior: STRAIGHT, interior: STRAIGHT },

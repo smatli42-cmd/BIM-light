@@ -25,11 +25,11 @@ const area = (pts: { x: number; y: number }[]) =>
 describe('katalog okna-dveře 6, 10, 11: osazení, tvar a ostění', () => {
   it('katalog okna-dveře 6: osazení – střed, od vnějšího líce, k vnitřnímu líci', () => {
     const { f, t, op } = setup();
-    expect(fillPlace(f.model, op())!.frameDepth).toBe(105); // (300 − 90) / 2
+    expect(fillPlace(f.model, op())!.frameDepth).toBe(125); // (300 − 50) / 2, rám okna 50 × 50
     f.run('windowType.update', { typeId: t, placement: { ref: 'exterior', offset: 40 } });
     expect(fillPlace(f.model, op())!.frameDepth).toBe(40);
     f.run('windowType.update', { typeId: t, placement: { ref: 'interior', offset: 0 } });
-    expect(fillPlace(f.model, op())!.frameDepth).toBe(210);
+    expect(fillPlace(f.model, op())!.frameDepth).toBe(250);
   });
 
   it('katalog okna-dveře 11: zalomené ostění vně zúží otvor u líce, v půdorysu zůstane ozub zdiva', () => {

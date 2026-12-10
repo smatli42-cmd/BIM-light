@@ -22,9 +22,10 @@ export interface ExteriorOverlap {
   readonly strip?: { readonly index: number; readonly lo: number; readonly hi: number };
 }
 
-/** Nastavené přetažení: instance > typ > 30 mm (bez ohledu na stěnu). */
+/** Nastavené přetažení: instance > typ > 30 mm (bez ohledu na stěnu); bezrámové okno 0 (rám kryje ostění). */
 export function insulationOverlapSetting(model: Model, o: Opening): number {
   const t = o.fill ? model.windowTypes[o.fill.typeId] : undefined;
+  if (t?.frameless && t.kind === 'window') return 0;
   return o.fill?.insulationOverlap ?? t?.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP;
 }
 

@@ -3,6 +3,7 @@
 // vpravo / nahoře; šikmé ostění otvor rozšiřuje, nejužší místo je pak stavební otvor.
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
+import { revealsOf } from './cut.ts';
 import { fillPlace } from './place.ts';
 import type { Reveal } from './types.ts';
 
@@ -22,7 +23,7 @@ const rebates = (rs: readonly Reveal[], side: 'left' | 'right' | 'top'): number 
 export function rebateNarrowing(model: Model, o: Opening): Narrowing {
   const p = fillPlace(model, o);
   if (!p) return NONE;
-  const { exterior, interior } = p.type.reveals;
+  const { exterior, interior } = revealsOf(p.type);
   const rs = [exterior, interior].filter((r) => r.kind === 'rebate' && r.width > 0 && r.depth > 0);
   if (!rs.length) return NONE;
   // Vlevo / vpravo v pohledu ze strany otvírání; zrcadlení je prohodí (jako výřez, window/cut.ts).

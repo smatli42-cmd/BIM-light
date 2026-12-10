@@ -48,7 +48,7 @@ describe('katalog okna-dveře: příkazy', () => {
     const [o, t] = f.run('window.place', { wallId: walls[1], template: 'okno-1k', offset: 2000 });
     f.run('windowType.update', { typeId: t, width: 1100, frame: { color: '#ffffff' } });
     expect(f.model.openings[o as string]).toMatchObject({ width: 1100, offset: 1900 });
-    expect(f.model.windowTypes[t as string]?.frame).toMatchObject({ color: '#ffffff', width: 80 });
+    expect(f.model.windowTypes[t as string]?.frame).toMatchObject({ color: '#ffffff', width: 50 });
     expect(fails('opening.update', { openingIds: [o], width: 900 })).toMatch(/určuje typ/);
     expect(fails('windowType.update', { typeId: t, width: 9000 })).toMatch(/vyčníval/);
     expect(fails('windowType.delete', { typeId: t })).toMatch(/instancí/);

@@ -75,6 +75,8 @@ function watertight(mesh: number[]): boolean {
 describe('připomínka uživatele 2026-11-30 (okna 6): oblouk ve 3D bez čar mezi dílky', () => {
   it('obloukový rám: jedno uzavřené těleso, podélné hrany jen v rozích (ne na každém zlomu oblouku)', () => {
     const { f, op } = setup('okno-oblouk');
+    // Šířka rámu jiná než hloubka, ať se hrany přes čelo nepletou s podélnými (rám okna je 50 × 50).
+    f.run('windowType.update', { typeId: op().fill!.typeId, frame: { width: 70 } });
     const frame = fillSolids(f.model, op()).find((x) => x.role === 'frame')!;
     expect(watertight(frame.mesh)).toBe(true);
     const p = fillPlace(f.model, op())!;

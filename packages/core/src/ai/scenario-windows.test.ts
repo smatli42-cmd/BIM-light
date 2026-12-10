@@ -47,7 +47,7 @@ describe('AI scénář: okna a dveře', () => {
     c.ai.call('windowType.setPanel', { typeId: o1.id, path: [0], op: 'fixed' });
     expect(must(types()[0]).operation).toBe('2 pole: pevné, otvíravě-sklopné');
     const list = () => c.ai.call<WinRow[]>('window.list', { storeyId: c.storeyId });
-    expect(must(list()[0])).toMatchObject({ id: win, mark: 'O1', width: 1500, sill: 900, frameDepth: 105 });
+    expect(must(list()[0])).toMatchObject({ id: win, mark: 'O1', width: 1500, sill: 900, frameDepth: 125 });
 
     // Osazení k vnějšímu líci s polodrážkou.
     c.ai.call('windowType.update', {
@@ -114,5 +114,34 @@ describe('AI scénář: okna a dveře', () => {
       inner: 'wall',
       outer: 'straight',
     });
+  });
+
+  it('akceptační list Značky oken 3, 6, 7: šipky přehození, štulp a bezrámové okno jen voláními nástrojů', () => {
+    const c = start();
+    const walls = room(c);
+    const [win, typeId] = c.ai.call<string[]>('window.place', {
+      wallId: must(walls[1]),
+      template: 'okno-1k',
+      center: { x: 3000, y: 4000 },
+    });
+    type Row = { id: string; openSide: string; mirror: boolean; hand: string };
+    const row = () => must(c.ai.call<Row[]>('window.list', {}).find((r) => r.id === win));
+    const start0 = row();
+    // Šipka vně / uvnitř = opening.flipFill side, šipka levé / pravé = opening.flipFill hand.
+    c.ai.call('opening.flipFill', { openingIds: [win], side: true });
+    expect(row()).toMatchObject({ openSide: start0.openSide === 'ref' ? 'opp' : 'ref', mirror: false });
+    c.ai.call('opening.flipFill', { openingIds: [win], hand: true });
+    expect(row().mirror).toBe(true);
+    expect(row().hand).not.toBe(start0.hand);
+    // Dvoukřídlé bez sloupku (štulp): rozdělit pole se sloupkem šířky 0.
+    c.ai.call('windowType.update', { typeId, width: 1500 });
+    c.ai.call('windowType.splitPanel', { typeId, path: [], dir: 'cols', bar: 0 });
+    type T = { id: string; grid: { bar: number | null }; frameless: boolean };
+    const type = () => must(c.ai.call<T[]>('windowType.list').find((t) => t.id === typeId));
+    expect(type().grid.bar).toBe(0);
+    // Bezrámové okno.
+    expect(type().frameless).toBe(false);
+    c.ai.call('windowType.update', { typeId, frameless: true });
+    expect(type().frameless).toBe(true);
   });
 });

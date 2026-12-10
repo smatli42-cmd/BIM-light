@@ -43,7 +43,13 @@ const opt = (detail: 'coarse' | 'medium' | 'fine') => ({ detail, scale: 100, siz
 describe('katalog okna-dveře 16, 17, 19: kresba a 3D', () => {
   it('katalog okna-dveře 16: okno ve třech podrobnostech, pera jen z grafiky', () => {
     const { f, o } = setup('okno-2k');
-    expect(roles(drawFillPlan(f.model, o, G, opt('coarse')))).toEqual(['rám', 'sklo']);
+    // Hrubá (vzor uživatele 2026-12-10): rám a sloupek, sklo v ose rámu, čáry lící – bez křídel.
+    expect(roles(drawFillPlan(f.model, o, G, opt('coarse')))).toEqual([
+      'líc v otvoru',
+      'rám',
+      'sloupek',
+      'sklo',
+    ]);
     const medium = drawFillPlan(f.model, o, G, opt('medium'));
     expect(roles(medium)).toEqual(
       expect.arrayContaining(['rám', 'sloupek', 'vnitřní parapet', 'vnější parapet', 'sklo', 'popiska okna']),

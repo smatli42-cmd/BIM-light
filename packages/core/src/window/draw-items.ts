@@ -22,6 +22,30 @@ export const WINDOW_ITEMS = [
     quick: true,
   },
   {
+    key: 'window.planSash',
+    kind: 'opening',
+    group: 'Okna a dveře',
+    label: 'Křídla okna v půdorysu',
+    description:
+      'Půdorys: křídla okna s profily a sklem v ose křídla (vzor uživatele 2026-12-10); bez nich jen rám ' +
+      'a sklo v ose rámu.',
+    views: ['plan'],
+    defaults: part(false, true),
+  },
+  {
+    key: 'window.planOpening',
+    kind: 'opening',
+    group: 'Okna a dveře',
+    label: 'Naznačení otevírání okna v půdorysu',
+    description:
+      'Půdorys: otvíravé křídlo okna čárkovaně pootevřené (od závěsu k volnému rohu a zpět, vzor uživatele ' +
+      '2026-12-10).',
+    views: ['plan'],
+    line: 'hidden',
+    defaults: part(true, true),
+    quick: true,
+  },
+  {
     key: 'window.planHardware',
     kind: 'opening',
     group: 'Okna a dveře',

@@ -84,6 +84,10 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   door: S.object({ leaf: num('tloušťka křídla (mm)'), threshold: num('výška prahu (mm)') }, []),
   railing: num('zábradlí: výška nad spodkem otvoru (mm), 0 = bez'),
   insulationOverlap: num('přetažení vnějšího zateplení přes rám (mm, výchozí 30, 0 = bez)'),
+  frameless: {
+    type: 'boolean',
+    description: 'bezrámové okno: stěna vně i uvnitř přesahuje celý rám (vidět jen křídla a sklo)',
+  },
   lintel: S.object(
     {
       on: { type: 'boolean', description: 'překlad nad otvorem (kreslí se v řezu)' },
@@ -152,6 +156,7 @@ export function patched(t: WindowType, p: Patch): WindowType {
     ...(p.sill !== undefined ? { sill: p.sill } : {}),
     ...(p.railing !== undefined ? { railing: p.railing } : {}),
     ...(p.insulationOverlap !== undefined ? { insulationOverlap: p.insulationOverlap } : {}),
+    ...(p.frameless !== undefined ? { frameless: p.frameless } : {}),
     ...(p.shape ? { shape: shapeOf(p.shape, t.shape) } : {}),
     frame: { ...t.frame, ...p.frame },
     placement: { ...t.placement, ...p.placement },
@@ -186,7 +191,7 @@ export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
   label: 'Upravit typ okna / dveří',
   description:
     'Změní parametry typu (název, značka, rozměr stavebního otvoru, spára, výchozí parapet, tvar, rám, ' +
-    'osazení v tloušťce stěny, ostění vně / uvnitř, přetažení zateplení přes rám, parapety, překlad (výška, ' +
+    'osazení v tloušťce stěny, ostění vně / uvnitř, přetažení zateplení přes rám, bezrámové okno, parapety, překlad (výška, ' +
     'uložení, materiál – kreslí se v řezu), dveře – křídlo a práh, zábradlí, kování, ' +
     'vlastnosti). Vnořené části stačí zadat jen změněné. Změna rozměru přepočítá všechny instance ' +
     '(střed zůstane); když by okno nevešlo do stěny, změna se odmítne.',
