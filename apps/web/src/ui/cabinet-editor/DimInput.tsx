@@ -1,4 +1,5 @@
 // Políčko nad číslem kóty v editoru skříně (navrh-editor-skrine 2.4): přihrádka, šířka nebo výška skříně.
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import type { DimLabel } from './front-overlay.ts';
 
@@ -17,11 +18,19 @@ function commitDim(s: Session, id: string, l: DimLabel, text: string) {
 /** Políčko nad číslem kóty (Mozaik: klik na kótu = přepsat číslo); Enter potvrdí, Esc zruší. */
 export function DimInput(p: { s: Session; id: string; l: DimLabel; done: () => void }) {
   const { l } = p;
+  const ref = useRef<HTMLInputElement>(null);
+  // Hned v zápisu, číslo označené: první klávesa ho přepíše (připomínka uživatele 2026-12-11 / 5).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.focus();
+    el.select();
+  }, [l]);
   return (
     <input
+      ref={ref}
       class="cab-dim-input"
       data-testid="cab-dim-input"
-      autoFocus
       style={{ left: `${l.x - 32}px`, top: `${l.y - 12}px` }}
       defaultValue={String(l.dim.value)}
       title="Světlost v mm; prázdné = rovnoměrná"
@@ -31,6 +40,7 @@ export function DimInput(p: { s: Session; id: string; l: DimLabel; done: () => v
           p.done();
         }
         if (e.key === 'Escape') p.done();
+        e.stopPropagation();
       }}
       onBlur={p.done}
     />

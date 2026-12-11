@@ -194,8 +194,10 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
   await expect.poll(async () => (await dims()).length).toBeGreaterThan(3);
   const first = (await dims()).find(([, , v]) => v < 1000 && v > 400)!;
   await page.mouse.click(box.x + first[0], box.y + first[1]);
-  await page.getByTestId('cab-dim-input').fill('400');
-  await page.getByTestId('cab-dim-input').press('Enter');
+  // Připomínka uživatele 2026-12-11 / 5: políčko je hned v zápisu a číslo označené – první klávesa ho přepíše.
+  await expect(page.getByTestId('cab-dim-input')).toBeFocused();
+  await page.keyboard.type('400');
+  await page.keyboard.press('Enter');
   await expect.poll(async () => (await spaces()).spaces.map((x) => x.width)).toContain(400);
   // Pravá přihrádka: dvířka; Tab vybere celé dělení (nadřazené).
   await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
