@@ -58,7 +58,13 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
     mark: 'E',
     name: `${c.mark} – ${view === 'front' ? 'čelo' : 'řez'}`,
   });
-  return { ...s, local: { ...s.local, detail: 'fine' } };
+  // Izolace skříně (připomínka uživatele: „rozpadlá kresba“): okolí (střecha podkroví, stěny) by jinak mezi
+  // rovinou pohledu a skříní zakrylo hrany dílců, i když se samo nekreslí. Ořez šikminou počítá celý model.
+  return {
+    ...s,
+    local: { ...s.local, detail: 'fine' },
+    temporary: { mode: 'isolate', elementIds: [c.id] },
+  };
 }
 
 /** Pohled editoru i s půdorysem (malý pohled vedle čela a řezu). */
