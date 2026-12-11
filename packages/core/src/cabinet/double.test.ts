@@ -59,4 +59,17 @@ describe('zdvojená deska', () => {
     f.run('cabinet.doubleBar', { cabinetId: id, path: at.path, double: false });
     expect(bars()).toHaveLength(1);
   });
+
+  it(`${P} / kontrola: zdvojení je uložená vlastnost – po změně tloušťky korpusu 18 → 25 dvě desky po 25`, () => {
+    const { f, id, c } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols', double: true });
+    f.run('cabinet.setRole', { cabinetId: id, role: 'carcass', thickness: 25 });
+    f.run('cabinet.setCorpus', { cabinetId: id, width: 1000 });
+    const bars = c()
+      .boards.filter((b) => b.gen?.startsWith('bar:'))
+      .sort((a, b) => a.x - b.x);
+    expect(bars.map((b) => b.thickness)).toEqual([25, 25]);
+    expect(bars[1]!.x - (bars[0]!.x + 25)).toBe(0);
+    expect(barOfBoard(c(), bars[0]!.id)?.gap).toBe(0);
+  });
 });

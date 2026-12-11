@@ -38,7 +38,7 @@ function toAxis(
 ): SpaceNode {
   if (n.kind === 'panel') return n;
   const sp = n as GridSplit<CabinetSpace>;
-  const b = sp.bar ?? bar;
+  const b = sp.double !== undefined ? 2 * bar + sp.double : (sp.bar ?? bar);
   const cols = sp.dir === 'cols';
   const count = sp.children.length;
   const free = Math.max(0, len(r, cols) - (count - 1) * b);
@@ -55,7 +55,7 @@ function toAxis(
     return toAxis(c, len, cr, bar);
   });
   const sizes = clear.map((w, i) => w + ((i > 0 ? 1 : 0) + (i < count - 1 ? 1 : 0)) * (b / 2));
-  return { ...sp, sizes, children };
+  return { ...sp, bar: b, sizes, children };
 }
 
 /** Rozložení přihrádek ve světlosti korpusu (sloupek / příčka = tloušťka korpusu). */
@@ -92,6 +92,13 @@ function shelves(ctx: Ctx, path: readonly number[], r: GridRect, sp: CabinetSpac
 }
 
 /** Vygenerované dílce (bez id): korpus, sokl, příčky a pevné police, nastavitelné police, čela. */
+/** Je dělení na cestě zdvojené (uložená vlastnost, ne odvozená z tloušťky)? */
+function doubled(n: SpaceNode, path: readonly number[]): boolean {
+  let x: SpaceNode | undefined = n;
+  for (const i of path) x = x?.kind === 'split' ? x.children[i] : undefined;
+  return x?.kind === 'split' && x.double !== undefined;
+}
+
 export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles): Gen[] {
   const t: Thick = (r) => roleThickness(roles, r);
   const ctx: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
@@ -103,7 +110,13 @@ export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles)
       : shelves(ctx, x.path, x.rect, x.panel),
   );
   const front = lay.panels.flatMap((x) => fronts(ctx, x.path, x.panel, fr(x)));
-  return [...carcass(ctx), ...plinth(ctx), ...bars(ctx, lay.bars), ...inside, ...front];
+  return [
+    ...carcass(ctx),
+    ...plinth(ctx),
+    ...bars(ctx, lay.bars, (path) => doubled(spaces, path)),
+    ...inside,
+    ...front,
+  ];
 }
 
 /** Název a vlastní materiál dílce se přestavbou nemění (nezamykají ho), dokud má dílec tutéž roli. */

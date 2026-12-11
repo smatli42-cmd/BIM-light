@@ -279,10 +279,10 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     a v pohledu kroužky pod konci (položka Kolíky nastavitelných polic, jen jemná podrobnost).
 61. Sokl předsazený (`corpus.plinthStyle: 'flush'`): líc v líci čel, bez čel o tloušťku soklu před
     korpusem; přes celou šířku. Přepínač ve vlastnostech korpusu (u soklu), ne v liště.
-62. Zdvojená deska: mezera dělení (`bar`) ≥ 2 tloušťky korpusu = dvě desky u krajů mezery (bez nového pole
-    v datech); mezera mezi nimi = bar − 2 t. Gen druhé desky `bar:<cesta>:<i>:2`. Přepsání jména zůstane.
+62. Zdvojená deska: uložená vlastnost dělení `double` (mezera mezi deskami, mm; mřížka polí GridSplit),
+    mezera dělení = 2 × tloušťka korpusu + double – přežije změnu tloušťky. Gen druhé desky
+    `bar:<cesta>:<i>:2`. Přepsání jména zůstane.
 63. Klíč smazané automatické kóty = dílce na koncích úseku (`gen`), ne pořadí – po přidání police či příčky
     jinde zůstane smazaná; kóty kratší než 50 mm (spáry) se nepřepisují.
-64. Známá omezení (z kontroly, k pozdější opravě): zdvojení se pozná podle tloušťky mezery dělení – po
-    zvětšení tloušťky korpusu (18 → 25) se zdvojená deska změní na jednu tlustou; klíč smazané kóty bere
-    první dílec s hranou na konci úseku, přidaná deska se stejnou hranou může klíč změnit (kóta se vrátí).
+64. Známé omezení (z kontroly, k pozdější opravě): klíč smazané kóty bere první dílec s hranou na konci
+    úseku, přidaná deska se stejnou hranou může klíč změnit (kóta se vrátí).

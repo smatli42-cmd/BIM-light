@@ -84,6 +84,11 @@ export interface GridSplit<P extends AnyPanel = GridPanel> {
   readonly children: readonly GridNode<P>[];
   /** Šířka sloupku / příčky (mm); null = jako rám, 0 = štulp (křídla se potkají bez sloupku). */
   readonly bar: number | null;
+  /**
+   * Zdvojená deska (nábytek, připomínka uživatele – 7): mezera mezi dvěma deskami dělení v mm; mezera
+   * dělení je pak 2 × tloušťka rámu + double (bar se nebere). Chybí = jedna deska.
+   */
+  readonly double?: number;
 }
 
 export type GridNode<P extends AnyPanel = GridPanel> = P | GridSplit<P>;

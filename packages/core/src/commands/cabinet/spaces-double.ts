@@ -1,6 +1,5 @@
 // Příkaz Zdvojit desku dělení (připomínka uživatele – 7): příčka / pevná police jako dvě desky vedle sebe
 // (nulová nebo zadaná mezera), nebo zpět jedna deska. Platí pro všechny desky téhož dělení.
-import { doubleBar } from '../../cabinet/double.ts';
 import type { CabinetSpace } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { nodeAt, replaceAt } from '../../panel-grid/edit.ts';
@@ -33,15 +32,15 @@ export const cabinetDoubleBar = defineCommand<{
     ['cabinetId', 'path', 'double'],
   ),
   run(model, { cabinetId, path, double, gap = 0 }) {
-    return change(model, cabinetId, (root, c) => {
+    return change(model, cabinetId, (root) => {
       const n = nodeAt(root, path);
       if (n.kind !== 'split')
         fail('invalid', 'Zdvojit jde deska dělení – path musí být dělení, ne přihrádka');
       if ((n as GridSplit<CabinetSpace>).bar === 0) fail('invalid', 'Dělení jen čela nemá desku');
-      return replaceAt(root, path, (x) => ({
-        ...(x as GridSplit<CabinetSpace>),
-        bar: double ? doubleBar(c, gap) : null,
-      }));
+      return replaceAt(root, path, (x) => {
+        const { double: _, ...one } = x as GridSplit<CabinetSpace>;
+        return double ? { ...one, bar: null, double: Math.max(0, gap) } : { ...one, bar: null };
+      });
     });
   },
 });

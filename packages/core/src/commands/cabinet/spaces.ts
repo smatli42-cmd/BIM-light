@@ -22,7 +22,6 @@ import type { GridPath, GridSplit, SplitDir } from '../../panel-grid/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
-import { doubleBar } from '../../cabinet/double.ts';
 
 const PATH: JsonSchema = {
   type: 'array',
@@ -99,7 +98,7 @@ export const cabinetSplitSpace = defineCommand<{
   ),
   examples: [{ cabinetId: '<id skříně>', path: [], dir: 'cols', count: 2 }],
   run(model, { cabinetId, path, dir, count = 2, frontOnly, double, gap = 0 }) {
-    return change(model, cabinetId, (root, c) =>
+    return change(model, cabinetId, (root) =>
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Rozdělit jde jen přihrádka, ne dělení');
         const children = copies(n as CabinetSpace, dir, Math.round(count), !!frontOnly);
@@ -108,7 +107,8 @@ export const cabinetSplitSpace = defineCommand<{
           dir,
           sizes: children.map(() => null),
           children,
-          bar: frontOnly ? 0 : double ? doubleBar(c, gap) : null,
+          bar: frontOnly ? 0 : null,
+          ...(double && !frontOnly && { double: Math.max(0, gap) }),
         };
         return s;
       }),

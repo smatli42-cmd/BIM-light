@@ -8,14 +8,14 @@ type Gen = Omit<Board, 'id'>;
 const key = (path: readonly number[]) => path.join('.') || 'r';
 
 /**
- * Zdvojená deska (připomínka uživatele – 7): mezera dělení aspoň dvě tloušťky korpusu = dvě desky u krajů
- * mezery (dvě skříně v jednom korpusu, každá s vlastním bokem / policí), mezi nimi zbytek (výchozí 0).
+ * Zdvojená deska (připomínka uživatele – 7): dělení s uloženou vlastností `double` = dvě desky u krajů
+ * mezery (dvě skříně v jednom korpusu, každá s vlastním bokem / policí), mezi nimi mezera (výchozí 0).
  */
-function twin(ctx: Ctx, b: LaidBar): LaidBar[] {
+function twin(ctx: Ctx, b: LaidBar, double: boolean): LaidBar[] {
   const s = ctx.t('carcass');
   const r = b.rect;
   const cols = b.dir === 'cols';
-  if ((cols ? r.x1 - r.x0 : r.z1 - r.z0) < 2 * s - 0.5) return [b];
+  if (!double) return [b];
   return cols
     ? [
         { ...b, rect: { ...r, x1: r.x0 + s } },
@@ -27,9 +27,13 @@ function twin(ctx: Ctx, b: LaidBar): LaidBar[] {
       ];
 }
 
-export function bars(ctx: Ctx, list: readonly LaidBar[]): Gen[] {
+export function bars(
+  ctx: Ctx,
+  list: readonly LaidBar[],
+  doubled: (path: readonly number[]) => boolean,
+): Gen[] {
   return list.flatMap((x) => {
-    const pair = twin(ctx, x);
+    const pair = twin(ctx, x, doubled(x.path));
     return pair.map((b, k) => barBoard(ctx, b, k, pair.length));
   });
 }
