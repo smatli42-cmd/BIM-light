@@ -44,8 +44,15 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 7. Ukázka `?flags=vykresy&ukazka=vykresy` (vymyšlená data, zlatý snímek), nápověda `zaciname/vykresy`.
 8. Připomínky uživatele k 38bc8750: texty razítka a titulku kresby leží nad čarou o odsazení, dlouhá hodnota se
    zmenší (`sheet/text-place.test.ts`); řez a spárořez jdou do Pohledů a na výkres (`organizer.addView`,
-   scénář AI, e2e); přejmenování F2 / dvojklikem u pohledů, výkresů a složek (e2e). 3D na výkres – rozsah
-   poslán koordinátorovi, čeká.
+   scénář AI, e2e); přejmenování F2 / dvojklikem u pohledů, výkresů a složek (e2e).
+
+## Odloženo
+
+- **3D pohled na výkrese** (připomínka V2-2, pokyn uživatele 2026-12-11: „není nutné momentálně řešit obrázek,
+  když se potom bude dělat vektor“): až vektorově spolu s exportem do PDF. Patří k tomu uložení kamery do
+  uloženého 3D pohledu (poloha, cíl, projekce; nepovinné pole), druh kresby `view3d` (axonometrie v měřítku,
+  perspektiva se zadanou šířkou), výpočet 3D hran v jádře (dnes jen ve webu) a zařazení do Pohledů
+  (`inViews` jako u řezu).
 
 ## Rozhodl Code (k potvrzení)
 
