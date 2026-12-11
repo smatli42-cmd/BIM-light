@@ -50,7 +50,8 @@ export function doubleBars(s: Session, c: Cabinet) {
     .filter((x): x is NonNullable<typeof x> => !!x);
   if (!at.length) return s.toast('Zdvojit: vyber příčku nebo pevnou polici');
   const double = !at.every((x) => x.gap !== null);
-  const paths = outermost(at.map((x) => x.path));
+  // Už zdvojené desky (i s mezerou uživatele) zůstanou, jak jsou.
+  const paths = outermost(at.filter((x) => !double || x.gap === null).map((x) => x.path));
   each(s, double ? 'Zdvojit desku' : 'Jedna deska', paths, (path) =>
     s.run('cabinet.doubleBar', { cabinetId: c.id, path, double }),
   );

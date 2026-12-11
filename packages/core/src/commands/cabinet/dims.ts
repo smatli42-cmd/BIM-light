@@ -72,7 +72,7 @@ export const cabinetHideAutoDims = defineCommand<{ cabinetId: Id; keys: string[]
   name: 'cabinet.hideAutoDims',
   label: 'Smazat automatické kóty',
   description:
-    'Smaže automatické kóty skříně keys (klíče z dotazu cabinet.autoDims, např. „čelo:čela-š/2“). Smazaná ' +
+    'Smaže automatické kóty skříně keys (klíče z dotazu cabinet.autoDims, např. „čelo:dílce-š/side-l~bar:r:0“). Smazaná ' +
     'kóta zůstane smazaná i po přestavbě skříně (ruční úprava se zámkem), vrátí ji cabinet.resetAutoDims.',
   group: GROUP,
   params: S.object({ cabinetId: S.id, keys: { type: 'array', items: { type: 'string' }, minItems: 1 } }, [

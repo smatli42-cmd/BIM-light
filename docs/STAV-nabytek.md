@@ -283,3 +283,6 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     v datech); mezera mezi nimi = bar − 2 t. Gen druhé desky `bar:<cesta>:<i>:2`. Přepsání jména zůstane.
 63. Klíč smazané automatické kóty = dílce na koncích úseku (`gen`), ne pořadí – po přidání police či příčky
     jinde zůstane smazaná; kóty kratší než 50 mm (spáry) se nepřepisují.
+64. Známá omezení (z kontroly, k pozdější opravě): zdvojení se pozná podle tloušťky mezery dělení – po
+    zvětšení tloušťky korpusu (18 → 25) se zdvojená deska změní na jednu tlustou; klíč smazané kóty bere
+    první dílec s hranou na konci úseku, přidaná deska se stejnou hranou může klíč změnit (kóta se vrátí).
