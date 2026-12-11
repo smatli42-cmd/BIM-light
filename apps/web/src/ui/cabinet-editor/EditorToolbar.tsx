@@ -122,6 +122,12 @@ function boards(s: Session, c: Cabinet): Tool[] {
       s.run('cabinet.resetAutoDims', { cabinetId: c.id }),
     ),
     t(
+      'cab-boards-restore',
+      'Obnovit smazané dílce (smazaná dvířka, police, záda, sokl… zůstanou smazaná při každé přestavbě, dokud je neobnovíš)',
+      'tb-boards-restore',
+      () => s.run('cabinet.restoreBoards', { cabinetId: c.id }),
+    ),
+    t(
       'cab-double',
       'Zdvojit vybranou příčku nebo pevnou polici (další klik vrátí jednu desku; mezera ve vlastnostech dílce)',
       'tb-double',

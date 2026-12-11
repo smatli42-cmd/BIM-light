@@ -3,7 +3,7 @@
 import { corpusBoards } from '../../cabinet/corpus.ts';
 import { spacesFromCorpus } from '../../cabinet/spaces.ts';
 import { againstWall } from '../../cabinet/place.ts';
-import type { Cabinet } from '../../cabinet/types.ts';
+import type { BoardRole, Cabinet, RoleSpec } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
@@ -28,6 +28,8 @@ interface CreateParams extends CorpusInput {
   elevation?: number;
   mark?: string;
   name?: string;
+  thickness?: number;
+  back?: boolean;
   status?: Status;
 }
 
@@ -72,12 +74,17 @@ export const cabinetCreate = defineCommand<CreateParams>({
       name: { type: 'string', description: 'název skříně' },
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
       ...CORPUS_FIELDS,
+      thickness: S.number('tloušťka desek korpusu a polic (mm), výchozí podle knihovny (18)', {
+        minimum: 6,
+        maximum: 60,
+      }),
+      back: { type: 'boolean', description: 'záda skříně; false = bez zad (smazaná trvale), výchozí true' },
     },
     ['point', 'width', 'height', 'depth'],
   ),
   run(model, p, ctx) {
     const corpus = corpusFrom(p);
-    const r = defaultRoles(model, ctx.newId);
+    const r = withThickness(defaultRoles(model, ctx.newId), p.thickness);
     checkCorpus(corpus, r.roles);
     const wall = p.wallId ? wallOf(model, p.wallId) : undefined;
     const storeyId = wall ? wall.storeyId : p.storeyId;
@@ -99,10 +106,20 @@ export const cabinetCreate = defineCommand<CreateParams>({
       mark: p.mark ?? '',
       name: p.name ?? 'Skříň',
       roles: r.roles,
-      boards: corpusBoards(corpus, r.roles),
+      boards: corpusBoards(corpus, r.roles).filter((b) => p.back !== false || b.gen !== 'back'),
+      ...(p.back === false && { removed: ['back'] }),
       corpus,
       spaces: spacesFromCorpus(corpus),
     };
     return { model: putCabinet(r.model, c), created: [c.id] };
   },
 });
+
+/** Nová skříň od nuly (připomínka uživatele 2026-12-11 – 1): tloušťka desek korpusu a polic. */
+function withThickness<T extends { roles: Record<BoardRole, RoleSpec> }>(r: T, t: number | undefined): T {
+  if (t === undefined) return r;
+  const roles = { ...r.roles };
+  for (const k of ['carcass', 'shelfFixed', 'shelfAdjustable'] as const)
+    roles[k] = { ...roles[k], thickness: t };
+  return { ...r, roles };
+}

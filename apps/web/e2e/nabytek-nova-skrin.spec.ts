@@ -1,0 +1,60 @@
+// Nová skříň od nuly a trvalé mazání dílců (připomínky uživatele 2026-12-11 – 1, 3): tlačítko „Nová skříň“
+// v prázdném projektu bez stěn, dialog se základními parametry, rovnou otevřený editor; smazaná dvířka
+// se po rozdělení nevrátí, Obnovit smazané dílce je vrátí.
+import { expect, test, type Page } from './base.ts';
+import { openFlag } from './nabytek-helpers.ts';
+
+const P = 'připomínka uživatele (skříně 2026-12-11)';
+
+const cabinets = (page: Page) =>
+  page.evaluate(
+    () =>
+      Object.values(window.__bim!.model().cabinets ?? {}) as unknown as {
+        boards: { role: string; thickness: number }[];
+      }[],
+  );
+
+async function emptyProject(page: Page) {
+  await openFlag(page);
+  await page.getByTestId('project-menu').click();
+  await page.getByTestId('project-new').click();
+  await page.getByTestId('new-project-create').click();
+  await expect.poll(() => page.evaluate(() => Object.keys(window.__bim!.model().elements).length)).toBe(0);
+}
+
+test(`${P} 1: Nová skříň v prázdném projektu – dialog, prázdný korpus, otevřený editor`, async ({ page }) => {
+  await emptyProject(page);
+  await page.getByTestId('new-cabinet').click();
+  const dlg = page.getByTestId('new-cabinet-dialog');
+  await dlg.getByTestId('new-cab-width').fill('1200');
+  await dlg.getByTestId('new-cab-thickness').fill('25');
+  await dlg.getByTestId('new-cab-back').uncheck();
+  await dlg.getByTestId('new-cab-create').click();
+  await expect(dlg).toHaveCount(0);
+  await expect(page.getByTestId('cab-editor-props')).toBeVisible();
+  const [c] = await cabinets(page);
+  expect(c!.boards.some((b) => b.role === 'back')).toBe(false);
+  expect(c!.boards.filter((b) => b.role === 'carcass').every((b) => b.thickness === 25)).toBe(true);
+  expect(c!.boards.some((b) => b.role === 'door')).toBe(false);
+});
+
+test(`${P} 3: smazaná dvířka se po rozdělení nevrátí; Obnovit smazané dílce je vrátí`, async ({ page }) => {
+  await emptyProject(page);
+  await page.getByTestId('new-cabinet').click();
+  await page.getByTestId('new-cab-create').click();
+  const id = await page.evaluate(() => Object.keys(window.__bim!.model().cabinets ?? {})[0]!);
+  const doors = async () => (await cabinets(page))[0]!.boards.filter((b) => b.role === 'door').length;
+  await page.evaluate((cabinetId) => {
+    const h = window.__bim!;
+    h.run('cabinet.setSpace', { cabinetId, path: [], front: 'door' });
+    const c = h.model().cabinets![cabinetId]!;
+    h.run('cabinet.deleteBoards', {
+      cabinetId,
+      boardIds: c.boards.filter((b) => b.role === 'door').map((b) => b.id),
+    });
+    h.run('cabinet.splitSpace', { cabinetId, path: [], dir: 'cols' });
+  }, id);
+  expect(await doors()).toBe(0);
+  await page.getByTestId('tb-boards-restore').click();
+  expect(await doors()).toBe(2);
+});

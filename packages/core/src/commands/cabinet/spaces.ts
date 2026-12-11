@@ -15,6 +15,7 @@ import {
   type SpaceFront,
   type SpaceNode,
 } from '../../cabinet/types.ts';
+import { removedAfterMerge, removedAfterSplit } from '../../cabinet/removed.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { GridPathError, mergeAt, nodeAt, replaceAt, setSplit } from '../../panel-grid/edit.ts';
@@ -37,10 +38,16 @@ export function withSpaces(c: Cabinet, spaces: SpaceNode): Cabinet {
   return rebuildCabinet(c, c.corpus, spaces);
 }
 
-export function change(model: Model, id: Id, fn: (n: SpaceNode, c: Cabinet) => SpaceNode): CommandResult {
+export function change(
+  model: Model,
+  id: Id,
+  fn: (n: SpaceNode, c: Cabinet) => SpaceNode,
+  removed?: (r: readonly string[] | undefined) => readonly string[] | undefined,
+): CommandResult {
   const c = cabinetOf(model, id);
   try {
-    return { model: putCabinet(model, withSpaces(c, fn(spacesOf(c), c))) };
+    const base = removed ? { ...c, removed: removed(c.removed) ?? [] } : c;
+    return { model: putCabinet(model, withSpaces(base, fn(spacesOf(c), c))) };
   } catch (e) {
     if (e instanceof GridPathError) fail('invalid', e.message);
     throw e;
@@ -98,20 +105,24 @@ export const cabinetSplitSpace = defineCommand<{
   ),
   examples: [{ cabinetId: '<id skříně>', path: [], dir: 'cols', count: 2 }],
   run(model, { cabinetId, path, dir, count = 2, frontOnly, double, gap = 0 }) {
-    return change(model, cabinetId, (root) =>
-      replaceAt(root, path, (n) => {
-        if (n.kind !== 'panel') throw new GridPathError('Rozdělit jde jen přihrádka, ne dělení');
-        const children = copies(n as CabinetSpace, dir, Math.round(count), !!frontOnly);
-        const s: GridSplit<CabinetSpace> = {
-          kind: 'split',
-          dir,
-          sizes: children.map(() => null),
-          children,
-          bar: frontOnly ? 0 : null,
-          ...(double && !frontOnly && { double: Math.max(0, gap) }),
-        };
-        return s;
-      }),
+    return change(
+      model,
+      cabinetId,
+      (root) =>
+        replaceAt(root, path, (n) => {
+          if (n.kind !== 'panel') throw new GridPathError('Rozdělit jde jen přihrádka, ne dělení');
+          const children = copies(n as CabinetSpace, dir, Math.round(count), !!frontOnly);
+          const s: GridSplit<CabinetSpace> = {
+            kind: 'split',
+            dir,
+            sizes: children.map(() => null),
+            children,
+            bar: frontOnly ? 0 : null,
+            ...(double && !frontOnly && { double: Math.max(0, gap) }),
+          };
+          return s;
+        }),
+      (r) => removedAfterSplit(r, path, Math.round(count)),
     );
   },
 });
@@ -126,7 +137,16 @@ export const cabinetMergeSpace = defineCommand<{ cabinetId: Id; path: GridPath }
   run(model, { cabinetId, path }) {
     if (!path.length && nodeAt(spacesOf(cabinetOf(model, cabinetId)), []).kind === 'panel')
       fail('invalid', 'Skříň je jedna přihrádka – není co sloučit');
-    return change(model, cabinetId, (root) => mergeAt(root, path));
+    const root = spacesOf(cabinetOf(model, cabinetId));
+    const at = nodeAt(root, path).kind === 'split' ? path : path.slice(0, -1);
+    const first = [...at];
+    for (let n = nodeAt(root, at); n.kind === 'split'; n = n.children[0] as SpaceNode) first.push(0);
+    return change(
+      model,
+      cabinetId,
+      (r) => mergeAt(r, path),
+      (r) => removedAfterMerge(r, at, first),
+    );
   },
 });
 
@@ -178,11 +198,17 @@ export const cabinetSetSpace = defineCommand<{
     ['cabinetId', 'path'],
   ),
   run(model, { cabinetId, path, ...patch }) {
-    // Nový obsah přihrádky vrátí i dílce, které v ní uživatel dřív smazal.
+    // Nový obsah přihrádky vrátí dílce téhož druhu, které v ní uživatel dřív smazal (nové čelo vrátí čelo,
+    // nový počet polic police); ostatní smazané dílce zůstanou smazané (připomínka uživatele 2026-12-11 – 3).
     const c0 = cabinetOf(model, cabinetId);
     const k = `:${spaceKey(path)}:`;
-    if (c0.removed?.some((g) => g.includes(k)))
-      model = putCabinet(model, { ...c0, removed: c0.removed.filter((g) => !g.includes(k)) });
+    const kinds = [
+      ...(patch.shelves !== undefined ? ['shelf:'] : []),
+      ...(patch.front !== undefined || patch.drawers !== undefined ? ['front:', 'drawer:'] : []),
+    ];
+    const back = (g: string) => g.includes(k) && kinds.some((x) => g.startsWith(x));
+    if (c0.removed?.some(back))
+      model = putCabinet(model, { ...c0, removed: c0.removed.filter((g) => !back(g)) });
     return change(model, cabinetId, (root) =>
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen přihrádka, ne dělení');

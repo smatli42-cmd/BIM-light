@@ -236,6 +236,16 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     expect(dbl?.corpus.plinthStyle).toBe('flush');
     expect(dbl?.boards.filter((b) => b.name.startsWith('příčka')).length).toBe(2);
     c.ai.call('cabinet.doubleBar', { cabinetId: id, path: [], double: false });
+    // Připomínka uživatele 2026-12-11 – 3: smazaná záda přežijí přestavbu, Obnovit smazané dílce je vrátí.
+    const backs = () =>
+      c.ai
+        .call<{ boards: { id: string; role: string }[] }[]>('cabinet.list', { cabinetId: id })[0]!
+        .boards.filter((b) => b.role === 'back');
+    c.ai.call('cabinet.deleteBoards', { cabinetId: id, boardIds: backs().map((b) => b.id) });
+    c.ai.call('cabinet.setCorpus', { cabinetId: id, width: 1210 });
+    expect(backs()).toHaveLength(0);
+    c.ai.call('cabinet.restoreBoards', { cabinetId: id });
+    expect(backs().length).toBeGreaterThan(0);
     // E3: madlo na dvířka pravé přihrádky – AI ho najde v seznamu kování.
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'bar', length: 128 } });
     const [parts] = c.ai.call<{ fittings: { name: string; count: number }[] }[]>('cabinet.parts', {

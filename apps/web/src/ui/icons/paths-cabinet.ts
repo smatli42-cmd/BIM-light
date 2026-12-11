@@ -10,6 +10,8 @@ export const CABINET_ICONS = {
   // Obsah: nastavitelné police (s kolíčky), dvířka se značkou otevírání (čáry z rohů u pantů), zásuvky.
   // Obnovit kóty: kótovací čára se šipkou zpět.
   'cab-dims-reset': ['M4 8v8', 'M20 8v8', 'M4 12h16', 'M9 19a5 5 0 1 0-1-6', 'M8 10v3h3'],
+  // Obnovit smazané dílce: korpus s čárkovanými dvířky a šipkou zpět.
+  'cab-boards-restore': [BOX, 'M8 7v10', 'M16 7v2', 'M16 15v2', 'M19 13a5 5 0 1 1-1.5-3.5', 'M18 6v4h-4'],
   // Zdvojená deska: dvě desky těsně vedle sebe.
   'cab-double': [BOX, 'M10.5 3v18', 'M13.5 3v18', 'M10.5 12h3'],
   // Pevná police: plná deska od boku k boku (konstrukční, drží korpus).

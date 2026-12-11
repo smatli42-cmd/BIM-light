@@ -216,3 +216,16 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* Nová skříň (připomínka uživatele 2026-12-11 – 1): pole formuláře pod sebou ve dvou sloupcích. */
+.new-cabinet .fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 8px 0;
+}
+.new-cabinet .fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

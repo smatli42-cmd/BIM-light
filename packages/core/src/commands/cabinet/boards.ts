@@ -6,7 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, checkMaterial, GROUP, putCabinet, ROLE_ENUM } from './shared.ts';
-import { LOCKING_FIELDS, nextBoardId, spacesOf } from '../../cabinet/spaces.ts';
+import { LOCKING_FIELDS, nextBoardId, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
 import { withSpaces } from './spaces.ts';
 
 export type BoardFields = Partial<Omit<Board, 'id'>>;
@@ -138,5 +138,21 @@ export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: stri
     const keys = c.boards.filter((b) => gone.has(b.id) && b.gen).map((b) => b.gen as string);
     const removed = keys.length ? { removed: [...(c.removed ?? []), ...keys] } : {};
     return { model: putCabinet(model, { ...c, boards, ...removed }) };
+  },
+});
+
+export const cabinetRestoreBoards = defineCommand<{ cabinetId: Id }>({
+  name: 'cabinet.restoreBoards',
+  label: 'Obnovit smazané dílce',
+  description:
+    'Vrátí všechny trvale smazané dílce skříně (dvířka, police, zásuvky, záda, sokl…) – smazání přežije ' +
+    'každou přestavbu, obnoví ho jen tento příkaz nebo nový obsah přihrádky (cabinet.setSpace).',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id }, ['cabinetId']),
+  run(model, { cabinetId }) {
+    const c = cabinetOf(model, cabinetId);
+    if (!c.removed?.length) fail('invalid', 'Skříň nemá žádné smazané dílce');
+    if (!c.corpus) return { model: putCabinet(model, { ...c, removed: [] }) };
+    return { model: putCabinet(model, rebuildCabinet({ ...c, removed: [] }, c.corpus, spacesOf(c))) };
   },
 });
