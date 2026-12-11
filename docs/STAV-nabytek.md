@@ -224,6 +224,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 
 - ✅ Úchytky: madlo (řada roztečí), knoflík, úchytková lišta, tlačný otvírač; pohled, 3D, seznam kování.
 - ✅ Šatní tyč: kování přihrádky (ovál 30 × 15, osa 60 mm pod horní deskou, uprostřed hloubky).
+- ✅ Materiály ve 3D: paleta 7 dekorů (LTD z knihovny), na výběr / čela / roli / celou skříň.
 
 ## Rozhodl Code E3 (k potvrzení)
 
@@ -231,4 +232,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     materiálu (šedá) do kroku Materiály. Poloha: dvířka svisle 40 mm od hrany úchytky (osa); spodní
     skříňka (čelo do 1100 mm nad podlahou) 60 mm pod horní hranou, horní (od 1300 mm) 60 mm nad spodní,
     jinak střed ve 1050 mm; zásuvka vodorovně uprostřed. Madla po roztečích 96 / 128 / 160 / 192 / 256 / 320.
+48. Paleta dekorů = materiály LTD v knihovně (bílá, šedá, antracit, černá, buk, dub, ořech), jedna barva
+    bez textury. Dekor role nebo celé skříně zruší vlastní materiál dílců té role (jinak by změna „nebyla
+    vidět“); dekor vybraných dílců jim dá vlastní materiál. Kování zatím bez materiálu (šedé).
 

@@ -89,6 +89,24 @@ export function rail(s: Session, c: Cabinet) {
   each(s, 'Šatní tyč', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, rail: on }));
 }
 
+/** Na co dekor z palety: auto = vybrané dílce, jinak celá skříň. */
+export type PaintMode = 'auto' | 'fronts' | 'role' | 'cabinet';
+
+/** Dekor z palety podle režimu; role = role prvního vybraného dílce (bez dílce celá skříň). */
+export function paint(s: Session, c: Cabinet, decor: string, mode: PaintMode) {
+  const boards = pickedBoardsOf(c.id);
+  const first = c.boards.find((b) => b.id === boards[0]);
+  const p =
+    mode === 'fronts'
+      ? { target: 'fronts' }
+      : mode === 'role' && first
+        ? { target: 'role', role: first.role }
+        : mode === 'auto' && boards.length
+          ? { target: 'boards', boardIds: [...boards] }
+          : { target: 'cabinet' };
+  s.run('cabinet.paint', { cabinetId: c.id, decor, ...p });
+}
+
 /** Úchytka čel výběru; madlo opakovaným klikem vezme další rozteč z řady (BAR_LENGTHS). */
 export function handle(s: Session, c: Cabinet, kind: CabinetHandleKind | null) {
   const paths = leaves(c);

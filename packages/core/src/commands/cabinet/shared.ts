@@ -64,7 +64,11 @@ export const cabinetOf = (m: Model, id: Id): Cabinet =>
 export const putCabinet = (m: Model, c: Cabinet): Model => ({ ...m, cabinets: { ...m.cabinets, [c.id]: c } });
 
 /** Materiál z knihovny v projektu (načte ho, když chybí); vrací model a id. */
-function ensureMaterial(model: Model, key: string, newId: IdGenerator): { model: Model; id: Id | null } {
+export function ensureMaterial(
+  model: Model,
+  key: string,
+  newId: IdGenerator,
+): { model: Model; id: Id | null } {
   const e = catalogMaterial(key);
   if (!e) return { model, id: null };
   const have = catalogInProject(model, e);

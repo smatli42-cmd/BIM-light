@@ -1,0 +1,69 @@
+// Dekor skříně z palety (připomínka uživatele 2026-12-11 / 7, E3): celá skříň / čela / role / dílce,
+// materiál z knihovny, barva ve 3D (materiál tělesa), jeden krok Zpět.
+import { describe, expect, it } from 'vitest';
+import { vec } from '../geometry/index.ts';
+import { fixture } from '../testing/fixture.ts';
+import { boardMaterialId } from './materials.ts';
+import { cabinetSolids } from './solids.ts';
+import type { Cabinet } from './types.ts';
+
+const P = 'připomínka 7 / E3 materiály';
+
+function cab() {
+  const f = fixture();
+  const [id] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: vec(0, 0),
+    width: 800,
+    height: 1500,
+    depth: 400,
+    doors: 2,
+    shelves: 1,
+  });
+  const c = () => f.model.cabinets[id as string] as Cabinet;
+  const mat = (name: string) => Object.values(f.model.materials).find((m) => m.name === name)?.id;
+  return { f, id: id as string, c, mat };
+}
+
+describe('E3 – dekor z palety', () => {
+  it(`${P}: čela ořech, korpus zůstane bílý; materiál se načte z knihovny; 3D těleso dvířek má ořech`, () => {
+    const { f, id, c, mat } = cab();
+    expect(mat('LTD ořech dekor')).toBeUndefined();
+    f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-walnut', target: 'fronts' });
+    const walnut = mat('LTD ořech dekor');
+    expect(walnut).toBeDefined();
+    const door = c().boards.find((b) => b.role === 'door')!;
+    const side = c().boards.find((b) => b.role === 'carcass')!;
+    expect([boardMaterialId(c(), door), boardMaterialId(c(), side)]).toEqual([walnut, mat('LTD bílá')]);
+    expect(cabinetSolids(f.model, c()).find((s) => s.boardId === door.id)?.materialId).toBe(walnut);
+    expect(c().roles.door.decor).toBe('ořech');
+  });
+
+  it(`${P}: dílec vlastní dekor; pak celá skříň antracit zruší vlastní materiál dílců; Zpět`, () => {
+    const { f, id, c, mat } = cab();
+    const door = c().boards.find((b) => b.role === 'door')!;
+    f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-black', target: 'boards', boardIds: [door.id] });
+    expect(
+      boardMaterialId(
+        c(),
+        c().boards.find((b) => b.id === door.id)!,
+      ),
+    ).toBe(mat('LTD černá'));
+    f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-anthracite', target: 'cabinet' });
+    const all = new Set(c().boards.map((b) => boardMaterialId(c(), b)));
+    expect([...all]).toEqual([mat('LTD antracit')]);
+    f.editor.undo();
+    expect(
+      boardMaterialId(
+        c(),
+        c().boards.find((b) => b.id === door.id)!,
+      ),
+    ).toBe(mat('LTD černá'));
+  });
+
+  it(`${P}: role bez role a dílce bez výběru příkaz odmítne`, () => {
+    const { f, id } = cab();
+    expect(() => f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-oak', target: 'role' })).toThrow();
+    expect(() => f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-oak', target: 'boards' })).toThrow();
+  });
+});

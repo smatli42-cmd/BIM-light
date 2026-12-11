@@ -2,6 +2,7 @@
 // za přepínačem ?flags=nabytek, výběr klikem, info box skříně a dílce, Zpět; scéna nabytek.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, px, run } from './helpers.ts';
+import { openFlag } from './nabytek-helpers.ts';
 
 interface CabinetRow {
   id: string;
@@ -13,12 +14,6 @@ interface CabinetRow {
 
 const cabinets = (page: Page) =>
   page.evaluate(() => window.__bim!.query('cabinet.list', {})) as Promise<CabinetRow[]>;
-
-async function openFlag(page: Page, query = '') {
-  await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto(`./?flags=nabytek${query}`);
-  await page.waitForFunction(() => !!window.__bim);
-}
 
 test('navrh-nabytek-na-miru 4 / N1: nástroj Skříň – klik vloží korpus, výběr klikem, označení, Ctrl+Z', async ({
   page,

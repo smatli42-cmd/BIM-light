@@ -28,3 +28,4 @@ export * from './user-dims.ts';
 export * from './handles.ts';
 export * from './rails.ts';
 export * from './rails.ts';
+export * from './palette.ts';

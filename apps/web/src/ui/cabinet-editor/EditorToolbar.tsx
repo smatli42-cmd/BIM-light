@@ -16,6 +16,7 @@ import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import * as act from './editor-actions.ts';
+import { PaletteBar } from './PaletteBar.tsx';
 
 interface Tool {
   icon: IconName;
@@ -154,6 +155,7 @@ export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
           ))}
         </span>
       ))}
+      <PaletteBar s={s} c={c} />
     </div>
   );
 }

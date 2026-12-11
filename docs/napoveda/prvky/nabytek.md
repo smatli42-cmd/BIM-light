@@ -122,6 +122,11 @@ zásuvce vodorovně uprostřed. Úchytky jsou v pohledu i ve 3D a v seznamu díl
 **Šatní tyč** (ikona s ramínkem) je kování přihrádky: oválná tyč 30 × 15 mm přes celou světlou šířku,
 osa 60 mm pod horní deskou, uprostřed hloubky. Další klik ji odebere; v seznamu dílců je délka tyče.
 
+**Dekor** vybereš v paletě na konci lišty (bílá, šedá, antracit, černá, buk, dub, ořech – zjednodušeně
+jedna barva, hned i ve 3D). Rozbalovací pole určí, na co: *Výběr* (vybrané dílce, bez výběru celá skříň),
+*Čela* (dvířka a čela zásuvek), *Role* (všechny dílce role vybraného dílce) nebo *Skříň*. Dekor role nebo
+skříně zruší vlastní dekor jejích dílců. Materiál se do projektu načte z knihovny sám.
+
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 
