@@ -12,12 +12,15 @@ import { prunePicks } from '../../session/cabinet-board.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
+import { Editor3D } from './Editor3D.tsx';
 import { EditorProps } from './EditorProps.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
 import { PartsBar } from './PartsBar.tsx';
 
-const LABEL: Record<EditorViewKind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys' };
-const ALL: readonly EditorViewKind[] = ['front', 'section', 'plan'];
+/** Pohledy editoru: tři výkresy a 3D (připomínka uživatele 6 – velké okno jde přepnout i na 3D). */
+type Kind = EditorViewKind | '3d';
+const LABEL: Record<Kind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys', '3d': '3D' };
+const ALL: readonly Kind[] = ['front', 'section', 'plan', '3d'];
 
 /** 3D pohled projektu; open = skříně s otevřenými dvířky (návrat tlačítkem 3D). */
 function show3d(s: Session, open: boolean) {
@@ -74,7 +77,7 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
 
 export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
-  const [main, setMain] = useState<EditorViewKind>('front');
+  const [main, setMain] = useState<Kind>('front');
   const c = s.model.cabinets?.[id];
   const suffix = index === s.active ? '' : '-passive';
   if (!c) return null;
@@ -88,16 +91,25 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
             {!suffix && <EditorToolbar s={s} c={c} />}
             <div class="cab-editor-canvas">
               <span class="view-label">
-                {LABEL[main]} · {c.mark} · 1:20
+                {LABEL[main]} · {c.mark}
+                {main !== '3d' && ' · 1:20'}
               </span>
-              <EditorCanvas s={s} id={id} kind={main} main />
+              {main === '3d' ? (
+                <Editor3D s={s} c={c} main />
+              ) : (
+                <EditorCanvas s={s} id={id} kind={main} main />
+              )}
             </div>
           </div>
           <div class="cab-editor-side">
             {ALL.filter((k) => k !== main).map((k) => (
               <div key={k} class="cab-editor-thumb">
                 <span class="view-label">{LABEL[k]}</span>
-                <EditorCanvas s={s} id={id} kind={k} main={false} onSwap={() => setMain(k)} />
+                {k === '3d' ? (
+                  <Editor3D s={s} c={c} main={false} onSwap={() => setMain(k)} />
+                ) : (
+                  <EditorCanvas s={s} id={id} kind={k} main={false} onSwap={() => setMain(k)} />
+                )}
               </div>
             ))}
           </div>

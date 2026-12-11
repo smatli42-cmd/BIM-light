@@ -35,3 +35,30 @@ test('připomínka editor 1: Zpět tlačítkem i Ctrl+Z po dělení, dvířkách
     await expect(page.getByTestId('cab-editor-props')).toBeVisible();
   }
 });
+
+test('připomínky editor 6 a 7: malé 3D jde zvětšit do velkého okna (malé zůstane), prostřední tlačítko posune pohled', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await openFlag(page, '&ukazka=editor-skrine');
+  await page.mouse.click(1110, 500);
+  await page.getByTestId('cabinet-open-editor').click();
+  // 7: posun prostředním tlačítkem – kresba se posune (kóty čela jsou v data-dims v souřadnicích plátna).
+  const main = page.getByTestId('cab-editor-main');
+  const box = (await main.boundingBox())!;
+  const first = async () => (JSON.parse((await main.getAttribute('data-dims')) ?? '[]') as number[][])[0]!;
+  const before = await first();
+  await page.mouse.move(box.x + 200, box.y + 200);
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(box.x + 260, box.y + 240, { steps: 4 });
+  await page.mouse.up({ button: 'middle' });
+  await expect.poll(async () => Math.round((await first())[0]! - before[0]!)).toBe(60);
+  // 6: 3D v malém okně, Zvětšit → velké okno 3D, čelo je teď malé.
+  await expect(page.getByTestId('cab-editor-small-3d')).toBeVisible();
+  await page.getByTestId('cab-editor-swap-3d').click();
+  await expect(page.getByTestId('cab-editor-main-3d')).toBeVisible();
+  await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
+  await page.getByTestId('cab-3d-open').check();
+  await page.getByTestId('cab-editor-small-front').click();
+  await expect(page.getByTestId('cab-editor-small-3d')).toBeVisible();
+});

@@ -232,3 +232,20 @@
 .cab-summary {
   margin: 0.2rem 0 0.4rem;
 }
+/* 3D v editoru skříně (připomínka uživatele 6): přepínač otevřených dvířek a tlačítko Zvětšit v rohu. */
+.cab-editor-open {
+  position: absolute;
+  right: 0.3rem;
+  top: 0.2rem;
+  font-size: 0.75rem;
+  background: var(--surface);
+}
+.cab-editor-swap {
+  position: absolute;
+  right: 0.3rem;
+  bottom: 0.2rem;
+  font-size: 0.75rem;
+}
+.cab-editor-3d-small {
+  cursor: grab;
+}

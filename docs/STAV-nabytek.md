@@ -265,4 +265,8 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     rozdělené (nejméně 1); svislé dělení obsah zkopíruje celý (police patří ke sloupci).
 56. Pohledy editoru izolují skříň (dočasná izolace řezu): okolí se nekreslí ani nezakrývá; ořez šikminou
     počítá dál celý model.
+57. 3D v editoru: čtvrtý pohled (malý pod půdorysem), jen tato skříň, kamera zepředu zleva mírně shora;
+    zvětšení tlačítkem Zvětšit (klik do malého 3D otáčí, neprohazuje). Otevřená dvířka jen v 3D editoru
+    (zaškrtávátko), nezávisle na tlačítku 3D otevřená (3D okno projektu).
+58. Prostřední tlačítko posouvá ve všech oknech editoru (malá i velké), kolečko jen ve velkém.
 
