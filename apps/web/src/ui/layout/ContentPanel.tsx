@@ -18,14 +18,13 @@ import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { MaterialsPanel } from '../MaterialsPanel.tsx';
 import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
-import { flag } from '../../flags.ts';
 import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
 
 type Section = 'contents' | 'info' | 'layers' | 'types' | 'materials' | 'hatches' | 'ai' | 'help';
 /** Typy se upravují ve vlastním okně Editor typů, ne v panelu. */
 const ALL_SECTIONS: [Section, IconName, string][] = [
   ['contents', 'contents', 'Obsah'],
-  // Informace o projektu (návrh výkresových listů 3.2, V1) – za přepínačem ?flags=vykresy.
+  // Informace o projektu (návrh výkresových listů 3.2, V1; schváleno 2026-12-11).
   ['info', 'project-info', 'Informace o projektu'],
   ['layers', 'layers', 'Vrstvy'],
   ['types', 'wall-types', 'Editor typů'],
@@ -35,7 +34,7 @@ const ALL_SECTIONS: [Section, IconName, string][] = [
   // Nápověda (rozhodnutí 2026-11-30, návrh nápovědy 9 bod 1); otevře ji i ?napoveda=<id>.
   ['help', 'book', 'Nápověda'],
 ];
-const SECTIONS = ALL_SECTIONS.filter(([id]) => id !== 'info' || flag('vykresy'));
+const SECTIONS = ALL_SECTIONS;
 
 export function ContentPanel({ s }: { s: Session }) {
   useSession(s);

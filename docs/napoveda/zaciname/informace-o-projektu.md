@@ -7,8 +7,7 @@ poradi: 23
 **Informace o projektu** jsou údaje celé zakázky na jednom místě: název, číslo zakázky, stupeň dokumentace,
 stavba, investor, kancelář, projektanti, vlastník dokumentu. Odtud je bude brát razítko výkresu, takže je
 vyplníš jednou a na všech listech budou stejné. Vzor je panel *Informace o projektu* v Arditu a *Project
-Info* v Archicadu. Zatím je funkce zkušební: zapne ji adresa s `?flags=vykresy`
-([ukázka](ukazka:informace-o-projektu)).
+Info* v Archicadu ([ukázka](ukazka:informace-o-projektu)).
 
 ## Jak na to
 

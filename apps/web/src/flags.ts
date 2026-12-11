@@ -34,7 +34,7 @@ export const FLAGS: readonly FeatureFlag[] = [
   },
   {
     name: 'vykresy',
-    description: 'informace o projektu (panel ⌂ vpravo), výkresy V1',
+    description: 'výkresy V2: Organizátor, výkresové listy s razítkem',
     owner: 'vykresy',
     until: '2026-12-31',
   },

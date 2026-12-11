@@ -1,4 +1,4 @@
-// Prohlížečový test: sekce ⌂ Informace o projektu (návrh výkresových listů 3.2, etapa V1) za ?flags=vykresy.
+// Prohlížečový test: sekce ⌂ Informace o projektu (návrh výkresových listů 3.2, etapa V1), zapnutá natrvalo.
 // Ukázková data jsou vymyšlená.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './base.ts';
@@ -21,15 +21,8 @@ async function openPanel(page: Page, query: string) {
   await expect(page.getByTestId('project-info')).toBeVisible();
 }
 
-test(`${T}: bez přepínače sekce není`, async ({ page }) => {
-  await page.goto('./');
-  await page.waitForFunction(() => !!window.__bim);
-  await expect(page.getByTestId('tab-contents')).toBeVisible();
-  await expect(page.getByTestId('tab-info')).toHaveCount(0);
-});
-
 test(`${T}: vyplnění polí, stupeň, datum, víc řádků a Zpět`, async ({ page }) => {
-  await openPanel(page, '?flags=vykresy');
+  await openPanel(page, '');
   await page.getByTestId('pi-projectName').fill('Dům Vzor');
   await page.getByTestId('pi-projectName').press('Tab');
   await page.getByTestId('pi-stage').selectOption('DPS');
@@ -51,7 +44,7 @@ test(`${T}: vyplnění polí, stupeň, datum, víc řádků a Zpět`, async ({ p
 });
 
 test(`${T}: + Přidat pole, přejmenovat, smazat`, async ({ page }) => {
-  await openPanel(page, '?flags=vykresy');
+  await openPanel(page, '');
   await page.getByTestId('pi-add-project').click();
   const label = page.getByTestId('pi-label-custom1');
   await expect(label).toHaveValue('Nové pole');
@@ -68,7 +61,7 @@ test(`${T}: + Přidat pole, přejmenovat, smazat`, async ({ page }) => {
 });
 
 test(`${T}: kancelářský standard – uložit a načíst v jiném projektu`, async ({ page }) => {
-  await openPanel(page, '?flags=vykresy&ukazka=informace-o-projektu');
+  await openPanel(page, '?ukazka=informace-o-projektu');
   await expect(page.getByTestId('pi-officeName')).toHaveValue('Ateliér Vzor');
   const download = page.waitForEvent('download');
   await page.getByTestId('pi-standard-save').click();
@@ -79,7 +72,7 @@ test(`${T}: kancelářský standard – uložit a načíst v jiném projektu`, a
     values: { officeName: 'Ateliér Vzor' },
   });
 
-  await openPanel(page, '?flags=vykresy');
+  await openPanel(page, '');
   await expect(page.getByTestId('pi-officeName')).toHaveValue('');
   const chooser = page.waitForEvent('filechooser');
   await page.getByTestId('pi-standard-load').click();
