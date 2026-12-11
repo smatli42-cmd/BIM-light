@@ -7,8 +7,11 @@ import {
   fillSolidsDetailed,
   openingFacts,
   resolveGraphics,
+  roofWindowSolids,
+  slabOpeningFacts,
   type GraphicView,
   type Model,
+  type Roof,
   type Wall,
 } from '@bim-light/core';
 import type { Solid } from './solids.ts';
@@ -21,6 +24,25 @@ export function fillSolids3d(model: Model, view: GraphicView, wall: Wall): Solid
     const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
     if (!g.visible) return [];
     const solids: Solid[] = fillSolidsDetailed(model, o, detailOf(model.display, view)).map((p) => ({
+      elementId: o.id,
+      materialId: null,
+      color: p.color,
+      opacity: p.opacity,
+      slabs: [],
+      mesh: p.mesh,
+      edges: p.edges,
+    }));
+    return withLook(solids, lookOf(g));
+  });
+}
+
+/** Střešní okna ve střeše (návrh střešních oken 3.3): stejné díly jako okno ve stěně, v rovině střechy. */
+export function roofFillSolids3d(model: Model, view: GraphicView, roof: Roof): Solid[] {
+  return Object.values(model.slabOpenings).flatMap((o) => {
+    if (!o.roofPlace || !o.fill || !o.hostIds.includes(roof.id) || o.variant.kind !== 'main') return [];
+    const g = resolveGraphics(model.display, view, slabOpeningFacts(o)).effect;
+    if (!g.visible) return [];
+    const solids: Solid[] = roofWindowSolids(model, o).map((p) => ({
       elementId: o.id,
       materialId: null,
       color: p.color,

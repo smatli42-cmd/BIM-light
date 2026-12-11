@@ -33,6 +33,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   slab: ['prvky', 'Paleta C – Deska; karta desky'],
   roof: ['prvky', 'Paleta C – Střecha'],
   dormer: ['prvky', 'Paleta C – Vikýř'],
+  'roof-window': ['prvky', 'Paleta C – Střešní okno'],
   stair: ['prvky', 'Paleta C – Schodiště'],
   railing: ['prvky', 'Paleta C – Zábradlí'],
   beam: ['prvky', 'Paleta C – Trám; karta trámu'],

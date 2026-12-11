@@ -33,6 +33,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'stresni-okna',
+    description: 'střešní okna (nástroj Střešní okno, otvor s ostěním, výměny, půdorysná značka)',
+    owner: 'stresni-okna',
+    until: '2026-12-31',
+  },
+  {
     name: 'vykresy',
     description: 'výkresy V2: Organizátor, výkresové listy s razítkem',
     owner: 'vykresy',

@@ -27,6 +27,8 @@ const OWN_ICONS = {
   roof: ['M2 12L12 4l10 8', 'M4 13.6L12 7.2l8 6.4', 'M5 12.8V20h14v-7.2', 'M10 20v-4h4v4'],
   // Vikýř v řezu: hlavní střecha, čelo vikýře a pultová stříška s přesahem, spád dolů od hlavní střechy k čelu.
   dormer: ['M2 22L20 4', 'M6 18V8', 'M4 8.4L18.5 5.5'],
+  // Střešní okno: rovina střechy v řezu, rám okna v ní a vodorovné / svislé ostění pod ním.
+  'roof-window': ['M2 21L21 4', 'M8.5 15.2L14.5 9.8', 'M8.5 15.2V20', 'M14.5 9.8H21'],
   // Schodiště: stupně v řezu (vlastní kresba ve stylu palety).
   stair: ['M3 21h4v-4h4v-4h4V9h4V5h2', 'M3 21L21 5'],
   // Zábradlí: madlo nahoře, sloupky a svislé pruty výplně (vlastní kresba ve stylu palety).

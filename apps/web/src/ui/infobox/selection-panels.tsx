@@ -114,6 +114,14 @@ const openingTitle = (s: Session) =>
     s.selection.openings.map((id) => s.model.openings[id]).filter((o) => !!o),
   );
 
+/** Nadpis vybraných otvorů v desce / střešních oken. */
+function slabOpeningTitle(s: Session): string {
+  const ops = s.selection.slabOpenings.map((id) => s.model.slabOpenings[id]);
+  const roof = ops.length > 0 && ops.every((o) => !!o?.roofPlace);
+  const many = ops.length > 1;
+  return roof ? (many ? 'Střešní okna' : 'Střešní okno') : many ? 'Otvory v desce' : 'Otvor v desce';
+}
+
 function levelTitle(s: Session): string {
   const ids = s.selection.levelDims;
   const many = ids.length > 1;
@@ -127,7 +135,7 @@ const LEVELS: InfoRow = { Panel: LevelsPanel, title: levelTitle };
 export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   wallIds: { Panel: WallsPanel, title: ['Stěna', 'Stěny'], sub: (n) => `Označené: ${n}` },
   openingIds: { Panel: OpeningPanel, title: openingTitle },
-  slabOpeningIds: { Panel: SelectedSlabOpenings, title: ['Otvor v desce', 'Otvory v desce'] },
+  slabOpeningIds: { Panel: SelectedSlabOpenings, title: slabOpeningTitle },
   roomIds: { Panel: SelectedRoomsInfo, title: ['Místnost', 'Místnosti'] },
   sectionIds: { Panel: SelectedSectionsInfo, title: ['Řez', 'Řezy'] },
   levelDimIds: LEVELS,

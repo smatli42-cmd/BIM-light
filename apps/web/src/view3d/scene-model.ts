@@ -36,7 +36,7 @@ import { beamSolids3d } from './beam-solids.ts';
 import { shownStairs, stairSolids3d } from './stair-solids.ts';
 import { railingSolids3d, shownRailings } from './railing-solids.ts';
 import { wallSolids, type Solid } from './solids.ts';
-import { fillSolids3d } from './fill-solids-3d.ts';
+import { fillSolids3d, roofFillSolids3d } from './fill-solids-3d.ts';
 import { lookOf, withLook } from './surface.ts';
 
 function isShown(model: Model, view: GraphicView, el: Element): boolean {
@@ -131,7 +131,10 @@ export function modelSolids(
   // Uložení stropu řeší jádro (junction/slab-wall.ts, priorita materiálů); zbylé překryvy (pojistka proti
   // prolínání ploch): stěna má přednost, deska se v ní vyřízne.
   // Okna a dveře leží v otvoru (ne ve stěně) – překryvy se u nich neřeší.
-  const fills = shown.walls.filter(want).flatMap((w) => fillSolids3d(shown.model, view, w));
+  const fills = [
+    ...shown.walls.filter(want).flatMap((w) => fillSolids3d(shown.model, view, w)),
+    ...roofs.flatMap((r) => roofFillSolids3d(model, view, r)),
+  ];
   return [
     ...resolveOverlaps(all, (id) => (model.elements[id]?.category === 'wall' ? 2 : 1)),
     ...fills,
