@@ -30,6 +30,7 @@ describe(N, () => {
     const rows = cabinetParts(m, byMark(m, 'A12'));
     expect(rows.some((r) => r.clipped)).toBe(true);
     expect(rows.some((r) => !r.clipped)).toBe(true);
-    expect(rows.reduce((n, r) => n + r.count, 0)).toBe(byMark(m, 'A12').boards.length);
+    const boards = rows.filter((r) => r.role !== 'cover');
+    expect(boards.reduce((n, r) => n + r.count, 0)).toBe(byMark(m, 'A12').boards.length);
   });
 });

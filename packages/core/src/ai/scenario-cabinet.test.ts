@@ -1,6 +1,7 @@
 // AI scénář – nábytek na míru N1 (docs/navrh-nabytek-na-miru.md): jen JSON voláními skříň zády ke stěně
 // místnosti z pomůcky korpus, kontrola dílců dotazem cabinet.list, změna materiálu dvířek (role), úprava
-// jednoho dílce, nové rozměry pomůckou a smazání; N1b: dílec navíc, seznam dílců (cabinet.parts), smazání dílce.
+// jednoho dílce, nové rozměry pomůckou a smazání; N1b: dílec navíc, seznam dílců (cabinet.parts), smazání dílce;
+// šikmina (připomínka 2026-12-11): ruční šikmina se zámkem, zaklopení v seznamu dílců, odemknutí.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -104,5 +105,30 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     c.ai.call('cabinet.deleteBoards', { cabinetId: id, boardIds: [wall.id] });
     [cab] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
     expect(cab?.boards.some((b) => b.name === 'příčka')).toBe(false);
+  });
+
+  it(`${P} / šikmina: ruční se zámkem, zaklopení v seznamu dílců, zpět ke střeše`, () => {
+    const c = start();
+    const [id] = c.ai.call<string[]>('cabinet.create', {
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      width: 1000,
+      height: 2000,
+      depth: 600,
+      doors: 2,
+    });
+    c.ai.call('cabinet.setSlope', { cabinetId: id, low: 'back', angle: 45, height: 1200 });
+    type Slope = { slope: { manual: { low: string; angle: number } | null; cover: boolean; roof: unknown } };
+    let [cab] = c.ai.call<Slope[]>('cabinet.list', { cabinetId: id });
+    expect(cab?.slope.manual).toMatchObject({ low: 'back', angle: 45 });
+    expect(cab?.slope.roof).toBeNull();
+    type Parts = { parts: { name: string; length: number }[] }[];
+    const parts = must(c.ai.call<Parts>('cabinet.parts', { cabinetId: id })[0]).parts;
+    expect(parts.find((p) => p.name === 'zaklopení')?.length).toBe(1000);
+    c.ai.call('cabinet.setSlope', { cabinetId: id, lock: false });
+    [cab] = c.ai.call<Slope[]>('cabinet.list', { cabinetId: id });
+    expect(cab?.slope.manual).toBeNull();
+    const plain = must(c.ai.call<Parts>('cabinet.parts', { cabinetId: id })[0]).parts;
+    expect(plain.some((p) => p.name === 'zaklopení')).toBe(false);
   });
 });

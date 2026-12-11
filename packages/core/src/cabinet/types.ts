@@ -9,7 +9,8 @@ import type { Status, VariantRef } from '../model/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 
 /** Role dílce: podle ní materiál, dekor a hrana (legenda výkresu po skupinách, návrh kap. 3a). */
-export type BoardRole = 'carcass' | 'back' | 'door' | 'plinth' | 'filler' | 'shelfFixed' | 'shelfAdjustable';
+export type BoardRole =
+  'carcass' | 'back' | 'door' | 'plinth' | 'filler' | 'shelfFixed' | 'shelfAdjustable' | 'cover';
 export const BOARD_ROLES: readonly BoardRole[] = [
   'carcass',
   'back',
@@ -18,6 +19,7 @@ export const BOARD_ROLES: readonly BoardRole[] = [
   'filler',
   'shelfFixed',
   'shelfAdjustable',
+  'cover',
 ];
 
 /**
@@ -64,6 +66,32 @@ export interface RoleSpec {
   readonly edge: string;
 }
 
+/** Strana skříně (při pohledu zepředu), na které je ruční šikmina nejníž. */
+export type SlopeLow = 'back' | 'front' | 'left' | 'right';
+export const SLOPE_LOWS: readonly SlopeLow[] = ['back', 'front', 'left', 'right'];
+
+/** Ruční šikmina (zámek, základ 16): rovina kolmá na stranu skříně, střecha ji nepřepisuje. */
+export interface ManualSlope {
+  readonly low: SlopeLow;
+  /** Sklon od vodorovné, °. */
+  readonly angle: number;
+  /** Výška šikminy (horní líc zaklopení) na nízké straně nad spodkem skříně, mm. */
+  readonly height: number;
+}
+
+/**
+ * Šikmina skříně pod střechou (připomínka uživatele 2026-12-11): bez ruční šikminy se bere ze spodního líce
+ * střechy (posunutého o odsazení); zaklopení = šikmý dílec pod šikminou, který skříň nahoře uzavře.
+ */
+export interface CabinetSlope {
+  /** Odsazení šikminy od spodního líce střechy, kolmo na střechu, mm (jen šikmina podle střechy). */
+  readonly offset: number;
+  /** Zaklopit šikminu dílcem role „zaklopení“. */
+  readonly cover: boolean;
+  /** Ruční šikmina se zámkem; null = podle střechy. */
+  readonly manual: ManualSlope | null;
+}
+
 /** Parametry pomůcky „korpus“ (poslední použité; podle nich se korpus přegeneruje). */
 export interface CorpusParams {
   readonly width: number;
@@ -99,5 +127,7 @@ export interface Cabinet {
   readonly roles: Readonly<Record<BoardRole, RoleSpec>>;
   readonly boards: readonly Board[];
   readonly corpus?: CorpusParams;
+  /** Šikmina; chybí = podle střechy, bez odsazení, zaklopená. */
+  readonly slope?: CabinetSlope;
   readonly graphicOverride?: GraphicEffect;
 }

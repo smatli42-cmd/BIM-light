@@ -11,6 +11,7 @@ import type { View } from '../view/types.ts';
 import { drawCabinetPlan } from './draw.ts';
 import { cabinetFrame } from './frame.ts';
 import { cabinetMaterialIds } from './materials.ts';
+import { cabinetCut } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
 /** Fakta o skříni pro funkci grafiky. */
@@ -35,7 +36,9 @@ export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive
     .flatMap(
       each(log, 'cabinet', (c) => {
         const gx = resolveGraphics(model.display, view, cabinetFacts(c));
-        return drawCabinetPlan(c, cabinetFrame(model, c), gx);
+        // Zaklopení šikminy jen u kresby dílců (výpočet pod střechou není zadarmo).
+        const cover = gx.item('cabinet.boards') ? cabinetCut(model, c).cover : [];
+        return drawCabinetPlan(c, cabinetFrame(model, c), gx, cover);
       }),
     );
 }

@@ -13,3 +13,5 @@ export * from './project.ts';
 export * from './clip.ts';
 export * from './board-edit.ts';
 export * from './parts.ts';
+export * from './slope.ts';
+export * from './cover.ts';

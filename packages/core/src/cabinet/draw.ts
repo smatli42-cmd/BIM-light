@@ -6,6 +6,7 @@ import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { mul, type Vec2 } from '../geometry/index.ts';
 import { swingMark } from '../geometry/swing.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
+import type { CoverPiece } from './cover.ts';
 import { boardBox, boxOutline, cabinetBox, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -37,8 +38,13 @@ function rect(f: CabinetFrame, k: LocalBox, stroke: Stroke, id: string, role: st
   return { kind: 'line', points: boxOutline(f, k), closed: true, stroke, source: { elementId: id, role } };
 }
 
-/** Primitiva skříně v půdorysu (položky, které styl skryl, se nekreslí). */
-export function drawCabinetPlan(c: Cabinet, f: CabinetFrame, gx: ElementGraphics): Primitive[] {
+/** Primitiva skříně v půdorysu (položky, které styl skryl, se nekreslí); `cover` = kusy zaklopení šikminy. */
+export function drawCabinetPlan(
+  c: Cabinet,
+  f: CabinetFrame,
+  gx: ElementGraphics,
+  cover: readonly CoverPiece[] = [],
+): Primitive[] {
   if (!gx.effect.visible || !c.boards.length) return [];
   const out: Primitive[] = [];
   const outline = gx.item('cabinet.outline')?.stroke;
@@ -56,6 +62,16 @@ export function drawCabinetPlan(c: Cabinet, f: CabinetFrame, gx: ElementGraphics
     const st = hiddenFromAbove(c.boards, b) ? hidden : seen;
     if (st) out.push(rect(f, boardBox(b), st, c.id, `dílec ${b.id}`));
   }
+  if (seen)
+    cover.forEach((p, i) =>
+      out.push({
+        kind: 'line',
+        points: p.polygon,
+        closed: true,
+        stroke: seen,
+        source: { elementId: c.id, role: `zaklopení ${i + 1}` },
+      }),
+    );
   const swing = gx.item('cabinet.opening')?.stroke;
   if (swing)
     for (const d of doors)

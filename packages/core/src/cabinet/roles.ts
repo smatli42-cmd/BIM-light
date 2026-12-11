@@ -10,6 +10,7 @@ export const ROLE_NAMES: Readonly<Record<BoardRole, string>> = {
   filler: 'dolištování',
   shelfFixed: 'police fixní',
   shelfAdjustable: 'police nastavitelná',
+  cover: 'zaklopení',
 };
 
 /** Klíč materiálu v knihovně (material.library) pro výchozí roli. */
@@ -21,6 +22,7 @@ export const ROLE_MATERIAL_KEYS: Readonly<Record<BoardRole, string>> = {
   filler: 'ltd-white',
   shelfFixed: 'ltd-white',
   shelfAdjustable: 'ltd-white',
+  cover: 'ltd-white',
 };
 
 const WHITE = { thickness: 18, decor: 'bílá', edge: 'ABS 1 mm bílá' } as const;
@@ -34,4 +36,5 @@ export const ROLE_DEFAULTS: Readonly<Record<BoardRole, Omit<RoleSpec, 'materialI
   filler: WHITE,
   shelfFixed: WHITE,
   shelfAdjustable: WHITE,
+  cover: WHITE,
 };
