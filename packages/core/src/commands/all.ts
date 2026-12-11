@@ -62,6 +62,7 @@ import { WINDOW_COMMANDS } from './window/all.ts';
 import { materialCreate, materialDelete, materialDuplicate, materialUpdate } from './material/edit.ts';
 import { wallTypeSetLayerMaterial } from './material/layer.ts';
 import { materialCreateMany, materialLoad } from './material/many.ts';
+import { APPEARANCE_COMMANDS } from './appearance/appearance.ts';
 import { HATCH_COMMANDS } from './hatch/hatch.ts';
 import { PRIORITY_COMMANDS } from './material/priorities.ts';
 import { wallSetReferenceLine, wallSetThickness } from './wall/thickness.ts';
@@ -184,6 +185,7 @@ export const CORE_COMMANDS = [
   materialLoad,
   materialDelete,
   ...HATCH_COMMANDS,
+  ...APPEARANCE_COMMANDS,
   ...PRIORITY_COMMANDS,
   wallTypeSetLayerMaterial,
   wallTypeCreate,

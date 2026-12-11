@@ -33,15 +33,25 @@ describe('navrh-povrchove-srafy – pojistky z kontroly rozdílu P1–P4', () =>
     ).toBe(false);
   });
 
-  it('4.2: odkaz materiálu na neexistující povrchovou šrafu hlásí kontrola celistvosti', () => {
+  it('4.2: odkaz materiálu i přetření na neexistující povrch hlásí kontrola celistvosti', () => {
     const f = fixture();
     const id = matId(f, 'Zdivo keramické');
     const m = f.model;
     const broken = {
       ...m,
-      materials: { ...m.materials, [id]: { ...m.materials[id]!, surfaceHatchId: 'hatch.neni' } },
+      materials: { ...m.materials, [id]: { ...m.materials[id]!, appearanceId: 'povrch.neni' } },
     };
-    expect(checkIntegrity(broken).some((i) => i.field === 'surfaceHatchId')).toBe(true);
+    expect(checkIntegrity(broken).some((i) => i.field === 'appearanceId')).toBe(true);
+    const wallId = f.line({ x: 0, y: 0 }, { x: 3000, y: 0 });
+    const wall = f.model.elements[wallId]!;
+    const painted = {
+      ...f.model,
+      elements: {
+        ...f.model.elements,
+        [wallId]: { ...wall, surfaces: { ref: { appearanceId: 'povrch.neni' } } },
+      },
+    };
+    expect(checkIntegrity(painted).some((i) => i.field === 'surfaces.ref.appearanceId')).toBe(true);
   });
 
   it('4.1: 2D kresba odmítne povrchovou (modelovou) šrafu, kreslicí přijme', () => {

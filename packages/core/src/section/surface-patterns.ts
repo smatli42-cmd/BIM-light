@@ -43,7 +43,7 @@ function itemPatterns(c: Ctx, p: ProjItem, visible: () => PlanePolygon[]): Primi
   const own = el.category === 'roof' ? `plane:${p.plane}` : null;
   return c.faces(el).flatMap((face) => {
     const view = (!own || face.key === own) && sectionViewFace(face, f);
-    const pattern = view && surfacePatternOf(model, face.materialId, p.g.item(item), scale);
+    const pattern = view && surfacePatternOf(model, face.appearanceId, p.g.item(item), scale);
     if (!view || !pattern) return [];
     const inFace = visible().map((g) => ({
       outer: g.outer.map((q) => toFace(view, q)),

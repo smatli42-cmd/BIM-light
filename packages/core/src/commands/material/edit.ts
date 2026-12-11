@@ -3,7 +3,6 @@
 import { NO_PHYSICS, type Material, type MaterialCategory } from '../../material/types.ts';
 import { mapMaterials } from '../../material/holders.ts';
 import { materialUsage } from '../../material/usage.ts';
-import { withoutEmptyPaint } from '../../surface-pattern/override.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { freeName, MATERIAL_FIELDS, materialOf, putMaterial } from './shared.ts';
@@ -71,21 +70,22 @@ export const materialDelete = defineCommand<{ materialId: string; replacementId?
   description:
     'Smaže materiál. Používá-li ho nějaká skladba nebo typ (stěny, trámu, povrchu, schodiště, zábradlí, ' +
     'podbití přesahu střechy), je nutná náhrada (replacementId): všechna tato místa dostanou náhradní ' +
-    'materiál; bez náhrady se smazání odmítne a řekne, kolik prvků a skladeb materiál používá. Přetřené ' +
-    'plochy prvků bez náhrady se vrátí na materiál vrstvy.',
+    'materiál; bez náhrady se smazání odmítne a řekne, kolik prvků a skladeb materiál používá.',
   group: 'Materiál',
   params: S.object({ materialId: S.id, replacementId: S.id }, ['materialId']),
   run(model, p) {
     materialOf(model, p.materialId);
     const use = materialUsage(model, p.materialId);
-    if (use.types > 0 && !p.replacementId)
-      fail('invalid', `Materiál používá ${use.elements} prvků a ${use.types} skladeb; zvol náhradu`);
-    if (p.replacementId === p.materialId) fail('invalid', 'Náhrada musí být jiný materiál');
-    if (p.replacementId) materialOf(model, p.replacementId);
-    // Bez náhrady se přetřené plochy vrátí na materiál vrstvy (navrh-povrchove-srafy 6.3: Automaticky).
-    const to = p.replacementId ?? '';
-    const m = mapMaterials(model, (id) => (id === p.materialId ? to : id));
+    let m = model;
+    if (use.types > 0) {
+      if (!p.replacementId)
+        fail('invalid', `Materiál používá ${use.elements} prvků a ${use.types} skladeb; zvol náhradu`);
+      if (p.replacementId === p.materialId) fail('invalid', 'Náhrada musí být jiný materiál');
+      materialOf(model, p.replacementId);
+      const to = p.replacementId;
+      m = mapMaterials(model, (id) => (id === p.materialId ? to : id));
+    }
     const { [p.materialId]: _gone, ...materials } = m.materials;
-    return { model: withoutEmptyPaint({ ...m, materials }) };
+    return { model: { ...m, materials } };
   },
 });

@@ -27,13 +27,9 @@ export function materialUsage(model: Model, materialId: Id): MaterialUsage {
     );
   const has = (ls: readonly { materialId: Id }[]) => ls.some((l) => l.materialId === materialId);
   const elements =
-    // Přetřená plocha prvku (navrh-povrchove-srafy 4.4) se počítá jako prvek, ne jako typ.
-    Object.values(model.elements).filter(
-      (e) => has(elementLayers(model, e)) || held.has(e.typeId) || held.has(e.id),
-    ).length +
+    Object.values(model.elements).filter((e) => has(elementLayers(model, e)) || held.has(e.typeId)).length +
     Object.values(model.stairs).filter((s) => held.has(s.typeId)).length +
     Object.values(model.railings).filter((r) => held.has(r.typeId)).length +
     Object.values(model.cabinets ?? {}).filter((c) => cabinetMaterialIds(c).includes(materialId)).length;
-  const types = holders.filter((h) => h.part !== 'elements').length;
-  return { elements, types: types - new Set(twice).size };
+  return { elements, types: holders.length - new Set(twice).size };
 }

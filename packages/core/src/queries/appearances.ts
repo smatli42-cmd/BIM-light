@@ -1,0 +1,37 @@
+// Dotaz na knihovnu povrchů (navrh-povrchove-srafy 4.6, 8): AI z něj vybere povrch pro materiál nebo přetření.
+import { searchAppearances } from '../appearance/search.ts';
+import { categoryLabel } from '../appearance/types.ts';
+import { appearanceUsage } from '../commands/appearance/appearance.ts';
+import { S } from '../commands/schema.ts';
+import { findHatch } from '../hatch/project.ts';
+import { defineQuery } from './types.ts';
+
+export const appearanceList = defineQuery<{ q?: string; category?: string }, unknown>({
+  name: 'appearance.list',
+  label: 'Knihovna povrchů',
+  description:
+    'Vrátí povrchy (projektu a knihovny): id, název, kategorie (klíč a popis stromu: Dřevo – fasády, ' +
+    'Dlažby, Střešní krytiny…), barva a odkaz RAL / NCS, povrchová šrafa (hatchId, formát module: šířka, ' +
+    'výška, spára, vazba), natočení, odkaz na texturu CC0, inProject a použití (materiály, přetřené plochy). ' +
+    'q = hledání slov v názvu a kategorii (bez diakritiky, všechna slova), category = jen jedna kategorie.',
+  group: 'Povrchy',
+  params: S.object({ q: { type: 'string' }, category: { type: 'string' } }, []),
+  run(m, p) {
+    return searchAppearances(m.display, p.q, p.category).map((a) => ({
+      id: a.id,
+      name: a.name,
+      category: a.category,
+      categoryLabel: categoryLabel(a.category),
+      color: a.color,
+      colorRef: a.colorRef ?? null,
+      hatchId: a.hatchId,
+      module: (a.hatchId && findHatch(m.display, a.hatchId)?.module) || null,
+      angle: a.angle,
+      texture: a.texture?.url ?? null,
+      inProject: !!m.display.appearances?.[a.id],
+      usage: appearanceUsage(m, a.id),
+    }));
+  },
+});
+
+export const APPEARANCE_QUERIES = [appearanceList] as const;

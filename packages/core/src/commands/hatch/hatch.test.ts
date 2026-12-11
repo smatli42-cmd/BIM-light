@@ -16,19 +16,18 @@ describe('navrh-povrchove-srafy 4.1, 4.2: modelové šrafy a povrchová šrafa m
     });
   });
 
-  it('materiál dostane povrchovou šrafu: kopie šrafy přibude do projektu, řez zůstane', () => {
+  it('4.2: materiál dostane výchozí povrch – kopie povrchu a jeho šrafy přibude do projektu, řez zůstane', () => {
     const f = fixture();
     const id = matId(f, 'Dřevo');
-    f.run('material.update', { materialId: id, surfaceHatchId: 'hatch.prkna-140', surfaceHatchAngle: 90 });
-    const m = f.model.materials[id];
-    expect(m).toMatchObject({
+    f.run('material.update', { materialId: id, appearanceId: 'povrch.modrin-prkna-svisle' });
+    expect(f.model.materials[id]).toMatchObject({
       hatchId: 'hatch.drevo',
-      surfaceHatchId: 'hatch.prkna-140',
-      surfaceHatchAngle: 90,
+      appearanceId: 'povrch.modrin-prkna-svisle',
     });
+    expect(f.model.display.appearances?.['povrch.modrin-prkna-svisle']?.hatchId).toBe('hatch.prkna-140');
     expect(f.model.display.hatches['hatch.prkna-140']?.source?.itemId).toBe('hatch.prkna-140');
-    f.run('material.update', { materialId: id, surfaceHatchId: null });
-    expect(f.model.materials[id]?.surfaceHatchId).toBeNull();
+    f.run('material.update', { materialId: id, appearanceId: null });
+    expect(f.model.materials[id]?.appearanceId).toBeNull();
   });
 
   it('Rozhodl Code 2: šrafa řezu musí být kreslicí – modelovou šrafu jako řez příkaz odmítne', () => {
@@ -37,7 +36,7 @@ describe('navrh-povrchove-srafy 4.1, 4.2: modelové šrafy a povrchová šrafa m
     expect(() => f.run('material.update', { materialId: id, hatchId: 'hatch.prkna-140' })).toThrow(
       /kreslicí/,
     );
-    expect(() => f.run('material.update', { materialId: id, surfaceHatchId: 'hatch.neni' })).toThrow(
+    expect(() => f.run('material.update', { materialId: id, appearanceId: 'povrch.neni' })).toThrow(
       /neexistuje/,
     );
   });

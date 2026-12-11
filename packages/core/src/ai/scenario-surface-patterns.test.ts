@@ -1,5 +1,5 @@
-// AI scénář: povrchové šrafy materiálů (docs/navrh-povrchove-srafy.md 8) – AI najde modelové šrafy, založí
-// vlastní vzor prken dílcem v mm skutečnosti a dá ho materiálu fasády jako povrchovou šrafu.
+// AI scénář: povrchové šrafy (docs/navrh-povrchove-srafy.md 8) – AI najde povrch v knihovně povrchů nebo
+// založí vlastní (vzor prken dílcem v mm skutečnosti) a dá ho materiálu fasády jako výchozí povrch.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -13,6 +13,7 @@ interface Face {
   key: string;
   source: 'layer' | 'paint';
   materialName: string | null;
+  appearanceName: string | null;
   hatchId: string | null;
   angle: number;
   normal: { x: number; y: number; z: number };
@@ -26,8 +27,15 @@ interface MatRow {
   id: string;
   name: string;
   hatchId: string;
-  surfaceHatchId: string | null;
-  surfaceHatchAngle: number;
+  appearanceId: string | null;
+}
+interface LookRow {
+  id: string;
+  name: string;
+  category: string;
+  categoryLabel: string;
+  hatchId: string | null;
+  module: { width: number } | null;
 }
 
 describe('AI scénář: povrchové šrafy – modelový vzor prken a materiál fasády', () => {
@@ -43,13 +51,19 @@ describe('AI scénář: povrchové šrafy – modelový vzor prken a materiál f
       units: 'model',
       module: { width: 120, height: 3000, joint: 0, bond: 'third' },
     });
-    c.ai.call('material.update', { materialId: must(cladId), surfaceHatchId: hatchId, surfaceHatchAngle: 0 });
+    const [lookId] = c.ai.call<string[]>('appearance.create', {
+      name: 'Smrk – prkna svisle 120',
+      category: 'drevo-fasady',
+      color: '#c9a46b',
+      hatchId,
+    });
+    c.ai.call('material.update', { materialId: must(cladId), appearanceId: lookId });
 
     const mats = c.ai.call<MatRow[]>('material.list');
     expect(must(mats.find((m) => m.id === cladId))).toMatchObject({
       name: 'Obklad dřevěný fasádní',
       hatchId: 'hatch.drevo',
-      surfaceHatchId: 'hatch.prkna-120-svisle',
+      appearanceId: 'povrch.smrk-prkna-svisle-120',
     });
     const after = c.ai.call<HatchRow[]>('hatch.list');
     expect(after.find((h) => h.id === 'hatch.prkna-120-svisle')).toMatchObject({
@@ -97,28 +111,34 @@ describe('AI scénář: povrchové šrafy – modelový vzor prken a materiál f
     ).toBeNull();
   });
 
+  it('navrh-povrchove-srafy 4.6: knihovna povrchů – strom kategorií, hledání bez diakritiky, formát šrafy', () => {
+    const c = start();
+    const all = c.ai.call<LookRow[]>('appearance.list');
+    expect(all.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(all.map((a) => a.category)).size).toBeGreaterThanOrEqual(12);
+    const bricks = c.ai.call<LookRow[]>('appearance.list', { q: 'licova cihla' });
+    expect(bricks.length).toBeGreaterThan(0);
+    expect(bricks.every((a) => a.categoryLabel === 'Zdivo a obklady z cihel')).toBe(true);
+    const roofs = c.ai.call<LookRow[]>('appearance.list', { category: 'krytiny' });
+    expect(must(roofs.find((a) => a.id === 'povrch.taska-palena')).module?.width).toBe(300);
+  });
+
   it('navrh-povrchove-srafy 8 (P5): severní fasáda modřínem 140 svisle, terasa prkny kolmo k domu', () => {
     const c = start();
-    // 1–2: modelové šrafy a nový materiál s povrchovou šrafou prken (dílec 140 – svislé spáry).
-    expect(c.ai.call<HatchRow[]>('hatch.list').some((h) => h.id === 'hatch.prkna-140')).toBe(true);
-    const [larch] = c.ai.call<string[]>('material.create', {
-      name: 'Modřín fasádní',
-      category: 'Dřevo',
-      color: '#b07a45',
-      hatchId: 'hatch.drevo',
-      surfaceHatchId: 'hatch.prkna-140',
-    });
+    // 1–2: povrch z knihovny povrchů (modřín, prkna 140 – svislé spáry).
+    const [larch] = c.ai.call<LookRow[]>('appearance.list', { q: 'modrin prkna svisle' });
+    expect(must(larch).hatchId).toBe('hatch.prkna-140');
     // 3: severní stěna (horní v místnosti) – plocha s normálou na sever, přetřít.
     const north = must(room(c)[1]);
     const faces = c.ai.call<Face[]>('surface.faces', { elementId: north });
     const outside = must(faces.find((f) => f.normal.y > 0.5));
-    c.ai.call('surface.paint', { elementId: north, face: outside.key, materialId: larch });
+    c.ai.call('surface.paint', { elementId: north, face: outside.key, appearanceId: must(larch).id });
     const painted = must(
       c.ai.call<Face[]>('surface.faces', { elementId: north }).find((f) => f.key === outside.key),
     );
     expect(painted).toMatchObject({
       source: 'paint',
-      materialName: 'Modřín fasádní',
+      appearanceName: 'Modřín – prkna svisle 140',
       hatchId: 'hatch.prkna-140',
     });
     // 5: svislé spáry po 140 mm přes délku líce.
@@ -131,14 +151,14 @@ describe('AI scénář: povrchové šrafy – modelový vzor prken a materiál f
     expect(Math.abs(columns - width / 140)).toBeLessThanOrEqual(1.5);
 
     // 4: terasa za severní stěnou, prkna z knihovny; natočit kolmo k domu.
-    const [deck] = c.ai.call<string[]>('material.load', { keys: ['decking'] });
+    const [deck] = c.ai.call<LookRow[]>('appearance.list', { category: 'drevo-podlahy', q: 'terasova' });
     const slabType = must(c.ai.call<{ id: string; name: string }[]>('slabType.list')[0]);
     const [slab] = c.ai.call<string[]>('slab.create', {
       storeyId: c.storeyId,
       typeId: slabType.id,
       rect: { a: { x: 0, y: 4500 }, b: { x: 6000, y: 6500 } },
     });
-    c.ai.call('surface.paint', { elementId: must(slab), face: 'top', materialId: deck });
+    c.ai.call('surface.paint', { elementId: must(slab), face: 'top', appearanceId: must(deck).id });
     // Podíl délky čar podél hrany domu (osa u plochy) – podélné spáry prken převažují nad příčnými.
     const len = (l: PatternLines['lines'][number]) => Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y);
     const along = (r: PatternLines) =>

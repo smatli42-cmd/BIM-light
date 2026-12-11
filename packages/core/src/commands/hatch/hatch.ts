@@ -28,7 +28,8 @@ const FIELDS = {
   families: { type: 'array', items: FAMILY_SCHEMA, description: 'rodiny čar (u modelové jen kind lines)' },
 } as const;
 
-const slug = (s: string) =>
+/** Slug pro id z názvu („Prkna 120“ → „prkna-120“); sdílí ho šrafy i povrchy. */
+export const slug = (s: string) =>
   s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')

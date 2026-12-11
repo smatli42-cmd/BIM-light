@@ -3,6 +3,7 @@
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { findAppearance } from '../appearance/project.ts';
 import { findHatch } from '../hatch/project.ts';
 import type { Model } from '../model/types.ts';
 import { elementFaces, faceArea, facePlace, type ElementFace } from '../surface-pattern/faces.ts';
@@ -23,12 +24,12 @@ function oneFace(m: Model, elementId: string, key: string): ElementFace {
   return faces.find((f) => f.key === key) ?? fail('not-found', `Plocha ${key} neexistuje`);
 }
 
-/** Povrchová šrafa platného materiálu plochy (bez ohledu na styl a měřítko), nebo null. */
+/** Povrchová šrafa platného povrchu plochy (bez ohledu na styl a měřítko), nebo null. */
 function facePattern(m: Model, f: ElementFace) {
-  const mat = f.materialId ? m.materials[f.materialId] : undefined;
-  const hatch = mat?.surfaceHatchId ? findHatch(m.display, mat.surfaceHatchId) : undefined;
-  if (!mat || hatch?.units !== 'model') return null;
-  return { hatch, angle: mat.surfaceHatchAngle ?? 0 };
+  const look = f.appearanceId ? findAppearance(m.display, f.appearanceId) : undefined;
+  const hatch = look?.hatchId ? findHatch(m.display, look.hatchId) : undefined;
+  if (!look || hatch?.units !== 'model') return null;
+  return { hatch, angle: look.angle };
 }
 
 export const surfaceFaces = defineQuery<{ elementId: string }, unknown>({
@@ -36,8 +37,9 @@ export const surfaceFaces = defineQuery<{ elementId: string }, unknown>({
   label: 'Plochy prvku',
   description:
     'Vnější plochy prvku s povrchem: key (stěna ref / opp, deska top, střecha plane:<i> = index okapové ' +
-    'hrany), area m² (bez otvorů), materialId / materialName a source (layer = krajní vrstva skladby, paint = ' +
-    'přetřeno surface.paint), hatchId povrchové šrafy (null = materiál ji nemá), angle (natočení materiálu + ' +
+    'hrany), area m² (bez otvorů), materialId / materialName = materiál krajní vrstvy, appearanceId / ' +
+    'appearanceName = platný povrch a source (layer = výchozí povrch materiálu, paint = přetřeno ' +
+    'surface.paint), hatchId povrchové šrafy (null = povrch ji nemá), angle (natočení povrchu + ' +
     'ruční), origin = ruční posun počátku vůči automatickému bodu (null = automaticky; bod je levý dolní ' +
     'roh líce, začátek nejdelší hrany desky, začátek okapu), normal = normála ven, edges = hrany obrysu ' +
     'plochy v (u, v) mm (index pro surface.setPattern › alignEdge).',
@@ -45,15 +47,18 @@ export const surfaceFaces = defineQuery<{ elementId: string }, unknown>({
   params: S.object({ elementId: S.id }, ['elementId']),
   run: (m, p) =>
     facesOf(m, p.elementId).map((f) => {
-      const mat = f.materialId ? m.materials[f.materialId] : undefined;
+      const mat = f.layerMaterialId ? m.materials[f.layerMaterialId] : undefined;
+      const look = f.appearanceId ? findAppearance(m.display, f.appearanceId) : undefined;
       const pattern = facePattern(m, f);
       return {
         key: f.key,
         area: Math.round(faceArea(f) * 100) / 100,
-        materialId: f.materialId,
+        materialId: f.layerMaterialId,
         materialName: mat?.name ?? null,
+        appearanceId: f.appearanceId,
+        appearanceName: look?.name ?? null,
         source: f.painted ? 'paint' : 'layer',
-        hatchId: pattern ? mat?.surfaceHatchId : null,
+        hatchId: pattern ? pattern.hatch.id : null,
         angle: r1((pattern?.angle ?? 0) + (f.override?.angle ?? 0)),
         origin: f.override?.origin ? pt(f.override.origin) : null,
         normal: { x: r1(f.n.x * 1000) / 1000, y: r1(f.n.y * 1000) / 1000, z: r1(f.n.z * 1000) / 1000 },

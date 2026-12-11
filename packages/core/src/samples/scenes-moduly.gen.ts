@@ -9,6 +9,7 @@ export * as scenes_deska_sleduje_steny from './scenes-deska-sleduje-steny.ts';
 export * as scenes_desky_d1_d3 from './scenes-desky-d1-d3.ts';
 export * as scenes_desky from './scenes-desky.ts';
 export * as scenes_elektro from './scenes-elektro.ts';
+export * as scenes_knihovna_materialu from './scenes-knihovna-materialu.ts';
 export * as scenes_kontrola_modelu from './scenes-kontrola-modelu.ts';
 export * as scenes_kopie from './scenes-kopie.ts';
 export * as scenes_koty_oken from './scenes-koty-oken.ts';

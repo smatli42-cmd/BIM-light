@@ -14,9 +14,9 @@ describe('navrh-povrchove-srafy 5 (P4): povrchové šrafy ve 3D', () => {
     const kinds = new Set(out.map((l) => category(model, l.roomId)));
     expect([...kinds].sort()).toEqual(['roof', 'slab', 'wall']);
     expect(out.every((l) => l.positions.length === l.count * 6 && l.count > 0)).toBe(true);
-    // Každá síť patří materiálu s povrchovou šrafou.
+    // Každá síť patří materiálu s výchozím povrchem.
     const mats = new Set(out.map((l) => l.id.split('|')[1]?.split(':')[0]));
-    for (const id of mats) expect(model.materials[id ?? '']?.surfaceHatchId).toBeTruthy();
+    for (const id of mats) expect(model.materials[id ?? '']?.appearanceId).toBeTruthy();
   });
 
   it('volba pohledu view3d.setSurfacePatterns false čáry vypne; styl Elektro je nekreslí', () => {

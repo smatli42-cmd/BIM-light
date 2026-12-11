@@ -1,4 +1,4 @@
-// Přepisy ploch prvku (navrh-povrchove-srafy 4.4, 6.2, 6.3, 8; P5): přetření vnější plochy jiným materiálem
+// Přepisy ploch prvku (navrh-povrchove-srafy 4.4, 6.2, 6.3, 8; P5): přetření vnější plochy povrchem z knihovny
 // a ruční ukotvení povrchové šrafy. Přepis se zámkem (základ 16) vztažený k automatickému bodu plochy;
 // „Automaticky“ (surface.reset) ho smaže. Plochy v místnosti mají dál úpravy povrchu (covering.*).
 import type { Id } from '../../ids/index.ts';
@@ -6,7 +6,7 @@ import type { Element, Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { elementFaces, type ElementFace } from '../../surface-pattern/faces.ts';
 import { withSurfaces, type SurfaceOverride } from '../../surface-pattern/override.ts';
-import { materialOf } from '../material/shared.ts';
+import { findAppearance, withAppearance } from '../../appearance/project.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -36,29 +36,35 @@ function patch(el: Element, key: string, next: SurfaceOverride): Element {
   return withSurfaces(el, { ...el.surfaces, [key]: next });
 }
 
-export const surfacePaint = defineCommand<{ elementId: Id; face: string; materialId: Id | null }>({
+export const surfacePaint = defineCommand<{ elementId: Id; face: string; appearanceId: string | null }>({
   name: 'surface.paint',
   label: 'Přetřít plochu',
   description:
-    'Přetře vnější plochu prvku (líc stěny ref / opp, horní líc desky top, rovinu střechy plane:<i>) jiným ' +
-    'materiálem: kreslí se jeho povrchová šrafa a barva. Nemění tloušťku ani skladbu. materialId null = ' +
-    'zrušit přetření (materiál krajní vrstvy). Plochy v místnosti mají úpravy povrchu (covering.setZone).',
+    'Přetře vnější plochu prvku (líc stěny ref / opp, horní líc desky top, rovinu střechy plane:<i>) ' +
+    'povrchem z knihovny povrchů (appearance.list): kreslí se jeho povrchová šrafa a barva. Jen grafika – ' +
+    'nemění tloušťku, skladbu ani materiál. appearanceId null = zrušit přetření (výchozí povrch materiálu ' +
+    'krajní vrstvy). Plochy v místnosti mají úpravy povrchu (covering.setZone).',
   group: 'Povrchy',
   params: S.object(
     {
       elementId: S.id,
       face: FACE,
-      materialId: { oneOf: [S.id, { type: 'null' }], description: 'materiál, null = zrušit přetření' },
+      appearanceId: {
+        oneOf: [{ type: 'string' }, { type: 'null' }],
+        description: 'povrch z appearance.list, null = zrušit přetření',
+      },
     },
-    ['elementId', 'face', 'materialId'],
+    ['elementId', 'face', 'appearanceId'],
   ),
   run(model, p) {
     const el = surfaceElementOf(model, p.elementId);
     faceOf(model, el, p.face);
-    if (p.materialId) materialOf(model, p.materialId);
-    const { materialId: _old, ...rest } = el.surfaces?.[p.face] ?? {};
-    const next = p.materialId ? { ...rest, materialId: p.materialId } : rest;
-    return { model: putElements(model, [patch(el, p.face, next)]) };
+    const look = p.appearanceId;
+    const display = look ? withAppearance(model.display, look) : model.display;
+    if (!display) fail('not-found', `Povrch ${look} neexistuje`);
+    const { appearanceId: _old, ...rest } = el.surfaces?.[p.face] ?? {};
+    const next = look ? { ...rest, appearanceId: look } : rest;
+    return { model: putElements({ ...model, display }, [patch(el, p.face, next)]) };
   },
 });
 
@@ -102,13 +108,13 @@ export const surfaceSetPattern = defineCommand<{
     if (p.origin === undefined && p.angle === undefined && p.alignEdge === undefined)
       fail('invalid', 'Zadej origin, angle nebo alignEdge');
     const edge = p.alignEdge === undefined ? null : edgeAngle(face, p.alignEdge);
-    // Uložené natočení je navíc k natočení materiálu: Podle hrany ho odečte (kontrola P5).
-    const own = face.materialId ? (model.materials[face.materialId]?.surfaceHatchAngle ?? 0) : 0;
+    // Uložené natočení je navíc k natočení povrchu: Podle hrany ho odečte (kontrola P5).
+    const own = face.appearanceId ? (findAppearance(model.display, face.appearanceId)?.angle ?? 0) : 0;
     const cur = el.surfaces?.[p.face] ?? {};
     const origin = p.origin ?? edge?.at ?? cur.origin;
     const angle = p.angle ?? (edge ? edge.angle - own : cur.angle);
     const next: SurfaceOverride = {
-      ...(cur.materialId && { materialId: cur.materialId }),
+      ...(cur.appearanceId && { appearanceId: cur.appearanceId }),
       ...(origin && { origin: { x: origin.x, y: origin.y } }),
       ...(angle !== undefined && angle !== 0 && { angle }),
     };
@@ -135,9 +141,9 @@ export const surfaceReset = defineCommand<{ elementId: Id; face?: string; what: 
     const keys = p.face ? [p.face] : Object.keys(el.surfaces ?? {});
     const surfaces = { ...el.surfaces };
     for (const k of keys) {
-      const { materialId, origin, angle } = surfaces[k] ?? {};
+      const { appearanceId, origin, angle } = surfaces[k] ?? {};
       surfaces[k] = {
-        ...(p.what === 'pattern' && materialId && { materialId }),
+        ...(p.what === 'pattern' && appearanceId && { appearanceId }),
         ...(p.what === 'paint' && origin && { origin }),
         ...(p.what === 'paint' && angle !== undefined && { angle }),
       };

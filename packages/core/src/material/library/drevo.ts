@@ -15,9 +15,9 @@ export const DREVO: readonly LibraryMaterial[] = [
   lib('ltd-walnut', 'LTD ořech dekor', 'Dřevo', 'hatch.drevo', '#7b5538', [0.14, 650, 1700, 50]),
   // Povrchová šrafa (navrh-povrchove-srafy 4.2): obklad a terasa – vzor prken v mm skutečnosti.
   lib('cladding-wood', 'Obklad dřevěný fasádní', 'Dřevo', 'hatch.drevo', '#b48a55', [0.18, 450, 2510, 157], {
-    surfaceHatchId: 'hatch.prkna-140',
+    appearanceId: 'povrch.modrin-prkna-svisle',
   }),
   lib('decking', 'Terasová prkna', 'Dřevo', 'hatch.drevo', '#9c6b3c', [0.18, 650, 2510, 157], {
-    surfaceHatchId: 'hatch.terasova-prkna-145',
+    appearanceId: 'povrch.terasa-modrin',
   }),
 ];

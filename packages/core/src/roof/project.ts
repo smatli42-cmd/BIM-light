@@ -17,7 +17,7 @@ function withRoofDisplay(d: DisplaySettings): DisplaySettings {
 
 /** Materiál bez povrchové šrafy (stav knihovny před povrchovými šrafami – zmrazený krok migrace 41 → 42). */
 function beforeSurface(m: Material): Material {
-  const { surfaceHatchId: _h, surfaceHatchAngle: _a, surfaceHatchPen: _p, surfaceLineColor: _c, ...rest } = m;
+  const { appearanceId: _a, ...rest } = m;
   return rest;
 }
 

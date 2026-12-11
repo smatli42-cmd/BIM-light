@@ -89,10 +89,18 @@ function withRuleTargets(source: Model, m: Model): Model {
   return out;
 }
 
-/** Doplní šrafy, na které odkazují záznamy zobrazení v balíčku (efekt pravidla, grafika kategorie stylu). */
+/**
+ * Doplní povrchy a šrafy, na které odkazují záznamy balíčku (efekt pravidla, grafika kategorie stylu, výchozí
+ * povrch materiálu, šrafa povrchu).
+ */
 function withHatches(source: Model, m: Model, extra: readonly unknown[]): Model {
-  const used = stringsIn([m.display.rules, m.display.styles, m.display.hatches, m.views, m.views3d, extra]);
   let out = m;
+  const looks = stringsIn([m.materials, extra]);
+  for (const [id, look] of Object.entries(source.display.appearances ?? {}))
+    if (looks.has(id) && !out.display.appearances?.[id])
+      out = putDef(out, 'display.appearances', look as unknown as Def);
+  const d = out.display;
+  const used = stringsIn([d.rules, d.styles, d.hatches, d.appearances, out.views, out.views3d, extra]);
   for (const [id, hatch] of Object.entries(source.display.hatches))
     if (used.has(id) && !out.display.hatches[id])
       out = putDef(out, 'display.hatches', hatch as unknown as Def);

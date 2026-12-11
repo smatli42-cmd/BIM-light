@@ -57,7 +57,7 @@ interface PlanFace {
 
 /** Vzor plochy v půdorysu jako čáry. */
 function faceLines(model: Model, scale: number, p: PlanFace, item: ItemLine | null, id: Id): Primitive[] {
-  const pattern = surfacePatternOf(model, p.face.materialId, item, scale);
+  const pattern = surfacePatternOf(model, p.face.appearanceId, item, scale);
   if (!pattern) return [];
   const segs = patternSegments(p.polys, pattern.hatch, facePlace(p.face, pattern));
   return lines(segs, (q) => toView(p.view, q), pattern.stroke, id);

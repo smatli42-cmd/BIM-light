@@ -40,16 +40,10 @@ export interface Material {
   /** Přepsaná barva výplně řezu v 2D; null = odvodit z barvy. */
   readonly fillColor: string | null;
   /**
-   * Povrchová šrafa (pohledová plocha – fasáda, terasa, střecha; navrh-povrchove-srafy 4.2): id šrafy
-   * z knihovny, obvykle modelové (mm skutečnosti). Chybí / null = bez povrchové šrafy.
+   * Výchozí povrch (navrh-povrchove-srafy 4.2): id povrchu z knihovny povrchů – barva a povrchová šrafa
+   * pohledové plochy (fasáda, terasa, střecha). Chybí / null = bez povrchové šrafy.
    */
-  readonly surfaceHatchId?: string | null;
-  /** Natočení povrchové šrafy v rovině plochy (°, proti směru hodin); chybí = 0. */
-  readonly surfaceHatchAngle?: number;
-  /** Pero čar povrchové šrafy (základ 32); chybí = 1. */
-  readonly surfaceHatchPen?: number;
-  /** Přepsaná barva čar povrchové šrafy; chybí / null = odvodit z barvy (jako čáry šrafy řezu). */
-  readonly surfaceLineColor?: string | null;
+  readonly appearanceId?: string | null;
   /** Průhledný ve 3D (jako sklo). */
   readonly transparent3D: boolean;
   /**

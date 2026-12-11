@@ -1,4 +1,5 @@
 // Celistvost – typy a knihovny projektu: materiály vrstev, skladby, úrovně priorit, šrafy, typy dílů vikýře.
+import { findAppearance } from '../appearance/project.ts';
 import { hatchExists } from '../hatch/project.ts';
 import type { Id } from '../ids/index.ts';
 import type { WallLayer } from '../wall-type/types.ts';
@@ -27,10 +28,26 @@ function checkHatch(r: Report, o: Owner, field: string, id: string | null | unde
   });
 }
 
+/** Odkaz na povrch (navrh-povrchove-srafy 4.2): povrch projektu nebo knihovny. */
+export function checkAppearance(r: Report, o: Owner, field: string, id: string | null | undefined): void {
+  if (!id || findAppearance(r.model.display, id)) return;
+  r.add('dangling-ref', o, field, `${who(o)}: povrch ${id} neexistuje (pole ${field})`, {
+    part: 'display.appearances',
+    id,
+  });
+}
+
+/** Povrchy projektu: šrafa povrchu musí existovat. */
+function checkAppearances(r: Report): void {
+  for (const a of Object.values(r.model.display.appearances ?? {}))
+    checkHatch(r, { part: 'display.appearances', id: a.id, label: `Povrch ${a.name}` }, 'hatchId', a.hatchId);
+}
+
 function checkMaterials(r: Report): void {
+  checkAppearances(r);
   each(r, 'materials', (m, o) => {
     checkHatch(r, o, 'hatchId', m.hatchId);
-    if (m.surfaceHatchId) checkHatch(r, o, 'surfaceHatchId', m.surfaceHatchId);
+    checkAppearance(r, o, 'appearanceId', m.appearanceId);
     checkLevel(r, o, 'joinLevelId', m.joinLevelId);
   });
   const o: Owner = { part: 'joinPriorities', id: '', label: 'Priority spojování' };

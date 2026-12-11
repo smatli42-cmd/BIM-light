@@ -10,7 +10,7 @@ import { itemLine } from '../style/items/resolve.ts';
 import { styleOfView } from '../view/effective.ts';
 import type { View3d } from '../view-3d/types.ts';
 import type { SurfacePattern } from './material.ts';
-import { surfacePatternOf } from './material.ts';
+import { materialAppearance, surfacePatternOf } from './material.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { elementFaces, facePlace, facePoint, type ElementFace } from './faces.ts';
 import type { PatternPlace } from './lines.ts';
@@ -65,14 +65,14 @@ export function elementPatterns3d(
   const state = g.itemState(key);
   const item = itemLine(view.surfacePatterns ? { ...state, visible: true } : state);
   // Ve 3D není měřítko papíru – mez hustoty hlídá MAX_PATTERN_SEGMENTS na plochu.
-  const own = surfacePatternOf(model, materialId, item, 1);
-  const painted = Object.values(el.surfaces ?? {}).some((s) => s.materialId);
+  const own = surfacePatternOf(model, materialAppearance(model, materialId), item, 1);
+  const painted = Object.values(el.surfaces ?? {}).some((s) => s.appearanceId);
   if (!own && !painted) return null;
   const faces = elementFaces(model, el).filter((f) => f.layerMaterialId === materialId);
   return (plane) => {
     const f = faces.find((x) => sameNormal(x.n, plane.n) && Math.abs(dot3(x.n, x.origin) - plane.d) < 1);
     if (!f) return own && { pattern: own };
-    const pattern = surfacePatternOf(model, f.materialId, item, 1);
+    const pattern = surfacePatternOf(model, f.appearanceId, item, 1);
     return pattern && { pattern, place: placeIn(f, pattern, plane) };
   };
 }

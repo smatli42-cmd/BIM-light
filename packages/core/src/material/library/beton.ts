@@ -10,7 +10,7 @@ export const BETON: readonly LibraryMaterial[] = [
     '#b9b6ae',
     [1.3, 2200, 1020, 70],
     {
-      surfaceHatchId: 'hatch.dlazba-600',
+      appearanceId: 'povrch.dlazba-betonova',
     },
   ),
   lib(

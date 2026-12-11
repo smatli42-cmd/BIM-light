@@ -3,9 +3,6 @@ import { checkIntegrity } from '../../integrity/check.ts';
 import { elementFaces, facePlace } from '../../surface-pattern/faces.ts';
 import { fixture, type Fixture } from '../../testing/fixture.ts';
 
-const matId = (f: Fixture, name: string) =>
-  Object.values(f.model.materials).find((m) => m.name === name)?.id as string;
-
 function tryRun(f: Fixture, name: string, params: unknown): string | null {
   try {
     f.run(name, params);
@@ -18,12 +15,10 @@ function tryRun(f: Fixture, name: string, params: unknown): string | null {
 function setup() {
   const f = fixture();
   const wallId = f.line({ x: 0, y: 0 }, { x: 6000, y: 0 });
-  const [larch] = f.run('material.create', {
+  const [larch] = f.run('appearance.create', {
     name: 'Modřín',
-    category: 'Dřevo',
     color: '#b07a45',
-    hatchId: 'hatch.drevo',
-    surfaceHatchId: 'hatch.prkna-140',
+    hatchId: 'hatch.prkna-140',
   });
   return { f, wallId, larch: larch as string };
 }
@@ -31,39 +26,57 @@ function setup() {
 describe('navrh-povrchove-srafy 4.4, 6.2, 6.3 a 8 (P5): příkazy surface.*', () => {
   it('surface.paint: neznámá plocha nebo prvek bez ploch se odmítne a řekne, jaké plochy prvek má', () => {
     const { f, wallId, larch } = setup();
-    expect(tryRun(f, 'surface.paint', { elementId: wallId, face: 'top', materialId: larch })).toMatch(
+    expect(tryRun(f, 'surface.paint', { elementId: wallId, face: 'top', appearanceId: larch })).toMatch(
       /ref, opp/,
     );
-    expect(tryRun(f, 'surface.paint', { elementId: wallId, face: 'ref', materialId: 'nic' })).toMatch(
-      /neexistuje/,
-    );
+    expect(
+      tryRun(f, 'surface.paint', { elementId: wallId, face: 'ref', appearanceId: 'povrch.nic' }),
+    ).toMatch(/neexistuje/);
   });
 
   it('přetření a natočení jsou jeden přepis plochy; paint null zruší jen přetření, reset all vše', () => {
     const { f, wallId, larch } = setup();
-    f.run('surface.paint', { elementId: wallId, face: 'ref', materialId: larch });
+    f.run('surface.paint', { elementId: wallId, face: 'ref', appearanceId: larch });
     f.run('surface.setPattern', { elementId: wallId, face: 'ref', angle: 90 });
-    expect(f.model.elements[wallId]?.surfaces).toEqual({ ref: { materialId: larch, angle: 90 } });
-    f.run('surface.paint', { elementId: wallId, face: 'ref', materialId: null });
+    expect(f.model.elements[wallId]?.surfaces).toEqual({ ref: { appearanceId: larch, angle: 90 } });
+    f.run('surface.paint', { elementId: wallId, face: 'ref', appearanceId: null });
     expect(f.model.elements[wallId]?.surfaces).toEqual({ ref: { angle: 90 } });
     f.run('surface.reset', { elementId: wallId, what: 'all' });
     expect(f.model.elements[wallId]?.surfaces).toBeUndefined();
   });
 
-  it('6.3: smazání přetřeného materiálu bez náhrady vrátí plochu na materiál vrstvy, celistvost bez chyb', () => {
-    const { f, wallId, larch } = setup();
-    f.run('surface.paint', { elementId: wallId, face: 'opp', materialId: larch });
-    f.run('material.delete', { materialId: larch });
-    expect(f.model.elements[wallId]?.surfaces).toBeUndefined();
+  it('4.2: přetření povrchem z knihovny ho zkopíruje do projektu (i jeho šrafu); materiál se nemění', () => {
+    const { f, wallId } = setup();
+    const before = f.model.materials;
+    f.run('surface.paint', { elementId: wallId, face: 'opp', appearanceId: 'povrch.cihla-cervena' });
+    expect(f.model.display.appearances?.['povrch.cihla-cervena']?.source?.itemId).toBe(
+      'povrch.cihla-cervena',
+    );
+    expect(f.model.display.hatches['hatch.cihelny-obklad']).toBeDefined();
+    expect(f.model.materials).toBe(before);
     expect(checkIntegrity(f.model).filter((i) => i.severity === 'error')).toEqual([]);
   });
 
-  it('6.3: s náhradou dostane přetřená plocha náhradní materiál', () => {
+  it('Rozhodl Code 19: smazání použitého vlastního povrchu bez náhrady se odmítne; s náhradou se přepíše', () => {
     const { f, wallId, larch } = setup();
-    f.run('surface.paint', { elementId: wallId, face: 'opp', materialId: larch });
-    const to = matId(f, 'Zdivo keramické');
-    f.run('material.delete', { materialId: larch, replacementId: to });
-    expect(f.model.elements[wallId]?.surfaces).toEqual({ opp: { materialId: to } });
+    f.run('surface.paint', { elementId: wallId, face: 'opp', appearanceId: larch });
+    const mat = Object.values(f.model.materials)[0]!.id;
+    f.run('material.update', { materialId: mat, appearanceId: larch });
+    expect(tryRun(f, 'appearance.delete', { appearanceId: larch })).toMatch(/1 materiálů a 1 ploch/);
+    f.run('appearance.delete', { appearanceId: larch, replacementId: 'povrch.omitka-bila' });
+    expect(f.model.elements[wallId]?.surfaces).toEqual({ opp: { appearanceId: 'povrch.omitka-bila' } });
+    expect(f.model.materials[mat]?.appearanceId).toBe('povrch.omitka-bila');
+    expect(f.model.display.appearances?.[larch]).toBeUndefined();
+    expect(checkIntegrity(f.model).filter((i) => i.severity === 'error')).toEqual([]);
+  });
+
+  it('Rozhodl Code 19: kopie povrchu z knihovny jde smazat bez náhrady – vrátí se podoba z knihovny', () => {
+    const { f, wallId } = setup();
+    f.run('appearance.update', { appearanceId: 'povrch.cihla-cervena', color: '#802020' });
+    f.run('surface.paint', { elementId: wallId, face: 'opp', appearanceId: 'povrch.cihla-cervena' });
+    f.run('appearance.delete', { appearanceId: 'povrch.cihla-cervena' });
+    expect(f.model.elements[wallId]?.surfaces?.['opp']?.appearanceId).toBe('povrch.cihla-cervena');
+    expect(checkIntegrity(f.model).filter((i) => i.severity === 'error')).toEqual([]);
   });
 
   it('6.2 Podle hrany: alignEdge natočí vzor podle hrany obrysu plochy a počátek dá na její začátek', () => {
@@ -79,10 +92,10 @@ describe('navrh-povrchove-srafy 4.4, 6.2, 6.3 a 8 (P5): příkazy surface.*', ()
     expect(s?.angle ?? 0).toBeCloseTo(want);
   });
 
-  it('6.2 Podle hrany s natočeným materiálem: výsledné natočení vzoru = směr hrany (natočení materiálu se odečte)', () => {
+  it('6.2 Podle hrany s natočeným povrchem: výsledné natočení vzoru = směr hrany (natočení povrchu se odečte)', () => {
     const { f, wallId, larch } = setup();
-    f.run('material.update', { materialId: larch, surfaceHatchAngle: 90 });
-    f.run('surface.paint', { elementId: wallId, face: 'ref', materialId: larch });
+    f.run('appearance.update', { appearanceId: larch, angle: 90 });
+    f.run('surface.paint', { elementId: wallId, face: 'ref', appearanceId: larch });
     const face = elementFaces(f.model, f.model.elements[wallId]!).find((x) => x.key === 'ref')!;
     const ring = face.region[0]!.outer;
     f.run('surface.setPattern', { elementId: wallId, face: 'ref', alignEdge: 0 });

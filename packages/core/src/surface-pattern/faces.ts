@@ -31,8 +31,8 @@ export interface ElementFace {
   readonly key: string;
   /** Materiál krajní vrstvy skladby (bez přetření). */
   readonly layerMaterialId: Id | null;
-  /** Platný materiál: přetření, jinak vrstva. */
-  readonly materialId: Id | null;
+  /** Platný povrch: přetření, jinak výchozí povrch materiálu vrstvy (navrh-povrchove-srafy 4.5). */
+  readonly appearanceId: string | null;
   readonly painted: boolean;
   /** Automatický počátek v prostoru a osy roviny (normála ven z prvku). */
   readonly origin: Vec3;
@@ -58,7 +58,7 @@ const rect = (u0: number, v0: number, u1: number, v1: number): Vec2[] => [
   { x: u0, y: v1 },
 ];
 
-type Draft = Omit<ElementFace, 'materialId' | 'painted' | 'override'>;
+type Draft = Omit<ElementFace, 'appearanceId' | 'painted' | 'override'>;
 
 function wallSide(
   model: Model,
@@ -163,21 +163,19 @@ function drafts(model: Model, el: Element): Draft[] {
 export function elementFaces(model: Model, el: Element): ElementFace[] {
   return drafts(model, el).map((f) => {
     const override = el.surfaces?.[f.key] ?? null;
-    const paint = override?.materialId;
-    return { ...f, materialId: paint ?? f.layerMaterialId, painted: !!paint, override };
+    const paint = override?.appearanceId;
+    const own = f.layerMaterialId ? model.materials[f.layerMaterialId]?.appearanceId : null;
+    return { ...f, appearanceId: paint ?? own ?? null, painted: !!paint, override };
   });
 }
 
 /**
  * Může mít prvek povrchovou šrafu? Levná otázka před geometrií ploch: některá vrstva skladby nebo přetření
- * má materiál s povrchovou šrafou (kontrola P1–P4: výkon kresby).
+ * povrch (materiál s výchozím povrchem nebo přetření) (kontrola P1–P4: výkon kresby).
  */
 export function mayHavePattern(model: Model, el: Element): boolean {
-  const ids = [
-    ...elementLayers(model, el).map((l) => l.materialId),
-    ...Object.values(el.surfaces ?? {}).map((s) => s.materialId),
-  ];
-  return ids.some((id) => !!id && !!model.materials[id]?.surfaceHatchId);
+  if (Object.values(el.surfaces ?? {}).some((s) => s.appearanceId)) return true;
+  return elementLayers(model, el).some((l) => !!model.materials[l.materialId]?.appearanceId);
 }
 
 /** Klíče ploch prvku (pro kontrolu parametrů příkazů). */

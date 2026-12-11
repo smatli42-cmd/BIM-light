@@ -34,13 +34,12 @@ function terrace(c: SampleContext) {
 /** P5: vnější líc štítové stěny přetřený cihelným obkladem (skladba typu zůstane s dřevěným obkladem). */
 function paintGable(c: SampleContext, wallId: string | undefined) {
   const el = wallId ? c.model.elements[wallId] : undefined;
-  const brick = Object.values(c.model.materials).find((m) => m.name === 'Cihelný obklad');
-  if (!el || !brick) return;
+  if (!el) return;
   // Venku je líc, jehož normála míří od středu domu.
   const out = elementFaces(c.model, el).find(
     (f) => f.n.x * (f.origin.x - 4500) + f.n.y * (f.origin.y - 3000) > 0,
   );
-  if (out) c.run('surface.paint', { elementId: el.id, face: out.key, materialId: brick.id });
+  if (out) c.run('surface.paint', { elementId: el.id, face: out.key, appearanceId: 'povrch.cihla-cervena' });
 }
 
 /** Půdorys s rovinou řezu nad hřebenem: střecha shora (řady tašek rovnoběžně s okapem). */
@@ -68,9 +67,9 @@ export const POVRCHOVE_SRAFY_SCENE: Sample = {
     '140 svisle), jižní stěna Cihelný obklad 240 × 71, sedlová střecha s pálenou krytinou (tašky 300 × 330). ' +
     'Zkus: pohledy 1–4 (prkna, cihly a tašky ve skutečných mm, okna vzor přeruší, ve štítovém pohledu je ' +
     'rovina střechy z boku bez vzoru); půdorys 1.NP – terasa s prkny podél delší hrany; pohled „Střecha ' +
-    'shora“ – tašky v půdorysu zhuštěné podle sklonu; v Editoru typů › Materiály u obkladu sekci ' +
-    'Povrchová šrafa – změň natočení na 90° nebo šrafu na Fasádní desky a sleduj pohled; měřítko pohledu ' +
-    '1 : 500 cihly skryje (hustší než 0,5 mm). P5: štítová stěna je zvenku přetřená cihelným obkladem a ' +
+    'shora“ – tašky v půdorysu zhuštěné podle sklonu; v Editoru typů › Materiály u obkladu pole Povrch – ' +
+    'vyber jiný povrch z knihovny (Obklady › Fasádní desky) a sleduj pohled; měřítko pohledu ' +
+    '1 : 500 cihly skryje (hustší než 0,5 mm). P5: štítová stěna je zvenku přetřená povrchem Lícová cihla a ' +
     'prkna terasy jsou natočená kolmo k domu – vyber stěnu nebo terasu › info box › Povrchy › Automaticky.',
   build(c) {
     claddedType(c, 'Obvodová s dřevěným obkladem', 'cladding-wood');

@@ -2,6 +2,7 @@
 // aby byl soběstačný. Materiály odkazují id šrafy; kresba bere šrafu z projektu.
 import type { Material } from '../material/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
+import { withAppearance } from '../appearance/project.ts';
 import { hatchCopy, libraryHatch } from './registry.ts';
 import type { Hatch } from './types.ts';
 
@@ -11,12 +12,14 @@ export const projectHatch = (display: DisplaySettings, id: string): Hatch | unde
 /** Doplní do projektu kopie šraf z knihovny, které materiály používají a projekt ještě nemá. */
 export function withHatchesFor(display: DisplaySettings, materials: readonly Material[]): DisplaySettings {
   const add: Record<string, Hatch> = {};
-  for (const id of materials.flatMap((m) => [m.hatchId, m.surfaceHatchId ?? null])) {
+  for (const id of materials.map((m) => m.hatchId)) {
     if (!id || display.hatches[id] || add[id]) continue;
     const lib = libraryHatch(id);
     if (lib) add[id] = hatchCopy(lib);
   }
-  return Object.keys(add).length ? { ...display, hatches: { ...display.hatches, ...add } } : display;
+  const out = Object.keys(add).length ? { ...display, hatches: { ...display.hatches, ...add } } : display;
+  // Výchozí povrchy materiálů (a jejich šrafy) – navrh-povrchove-srafy 4.2.
+  return materials.reduce((d, m) => (m.appearanceId && withAppearance(d, m.appearanceId)) || d, out);
 }
 
 /** Doplní kopii šrafy z pevně nastaveného efektu (pravidlo, přepis prvku); neznámá šrafa = chyba. */

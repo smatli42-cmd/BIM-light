@@ -37,8 +37,8 @@ export const materialList = defineQuery<Record<string, never>, unknown>({
   name: 'material.list',
   label: 'Materiály',
   description:
-    'Vrátí materiály projektu: id, název, kategorie, barva, šrafa řezu (id), pero šrafy, povrchová šrafa ' +
-    '(surfaceHatchId, natočení surfaceHatchAngle °, pero surfaceHatchPen), výsledné 2D barvy ' +
+    'Vrátí materiály projektu: id, název, kategorie, barva, šrafa řezu (id), pero šrafy, výchozí povrch ' +
+    '(appearanceId z appearance.list – barva a povrchová šrafa pohledu), výsledné 2D barvy ' +
     'čar a výplně (odvozené nebo přepsané), průhlednost ve 3D, úroveň priority spojování (joinLevelId, výslovně / podle kategorie, joinRank = pořadí zdola), poznámka a použití ' +
     '(počet prvků a skladeb), fyzikální vlastnosti lambda λ W/(m·K), density ρ kg/m³, heatCapacity c ' +
     'J/(kg·K), mu μ (null = neurčeno) a původ v knihovně (source).',
@@ -52,9 +52,7 @@ export const materialList = defineQuery<Record<string, never>, unknown>({
       color: x.color,
       hatchId: x.hatchId,
       hatchPen: x.hatchPen,
-      surfaceHatchId: x.surfaceHatchId ?? null,
-      surfaceHatchAngle: x.surfaceHatchAngle ?? 0,
-      surfaceHatchPen: x.surfaceHatchPen ?? 1,
+      appearanceId: x.appearanceId ?? null,
       lines2D: materialLines(x),
       fill2D: materialFill(x),
       transparent3D: x.transparent3D,
@@ -89,7 +87,7 @@ export const materialLibrary = defineQuery<Record<string, never>, unknown>({
       category: e.material.category,
       color: e.material.color,
       hatchId: e.material.hatchId,
-      surfaceHatchId: e.material.surfaceHatchId ?? null,
+      appearanceId: e.material.appearanceId ?? null,
       lambda: e.material.lambda,
       density: e.material.density,
       heatCapacity: e.material.heatCapacity,

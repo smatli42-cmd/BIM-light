@@ -19,7 +19,15 @@ import { stringsIn } from './remap.ts';
 import { CLIP_FORMAT, type ClipPackage } from './types.ts';
 
 type Rec = Record<Id, unknown>;
-const DISPLAY_RECORDS = ['layers', 'layerCombinations', 'rules', 'overrideCombinations', 'styles', 'hatches'];
+const DISPLAY_RECORDS = [
+  'layers',
+  'layerCombinations',
+  'rules',
+  'overrideCombinations',
+  'styles',
+  'hatches',
+  'appearances',
+];
 const COPYABLE = new Set<SelectionKey>(MOVERS.filter((m) => m.copy).map((m) => m.key));
 
 /** Prázdný model se stejnými částmi a nastavením jako zdroj (bez záznamů). */
@@ -124,7 +132,11 @@ export function closure(source: Model, start: Model): Model {
     if (next === m) break;
     m = next;
   }
-  const used = stringsIn(RECORD_PARTS.map((p) => m[p]));
+  const usedLooks = stringsIn(RECORD_PARTS.map((p) => m[p]));
+  // Povrchy (navrh-povrchove-srafy 4.2): i upravené kopie z knihovny, ne jen chybějící vlastní.
+  for (const [id, look] of Object.entries(source.display.appearances ?? {}))
+    if (usedLooks.has(id)) m = putDisplay(m, 'appearances', id, look);
+  const used = stringsIn([...RECORD_PARTS.map((p) => m[p]), m.display.appearances]);
   for (const [id, hatch] of Object.entries(source.display.hatches))
     if (used.has(id)) m = putDisplay(m, 'hatches', id, hatch);
   return m;

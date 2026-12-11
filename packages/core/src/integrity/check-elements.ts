@@ -4,6 +4,7 @@ import type { Id } from '../ids/index.ts';
 import type { HeightBinding, HeightTop } from '../model/height.ts';
 import type { Element, VariantRef } from '../model/types.ts';
 import { edgeSegmentCount } from '../slab/edge-path.ts';
+import { checkAppearance } from './check-types.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
 /** Povinný odkaz: chybějící pole = poškozený záznam. */
@@ -59,7 +60,7 @@ function checkCut(r: Report, o: Owner, field: string, c: BeamEndCut | undefined)
 function checkElement(r: Report, o: Owner, el: Element): void {
   checkPlaced(r, o, el);
   for (const [key, s] of Object.entries(el.surfaces ?? {}))
-    r.ref(o, `surfaces.${key}.materialId`, 'materials', s.materialId);
+    checkAppearance(r, o, `surfaces.${key}.appearanceId`, s.appearanceId);
   if (el.category === 'wall') {
     r.ref(o, 'typeId', 'wallTypes', req(el.typeId));
     checkHeight(r, o, el.height);

@@ -18,13 +18,14 @@ const patterns = (f: Fixture, s: Section, elementId?: string) =>
 const matId = (f: Fixture, name: string) =>
   Object.values(f.model.materials).find((m) => m.name === name)?.id as string;
 
-/** Dvě stěny ze Zdiva keramického s povrchovou šrafou plechu po 500 mm (svislé čáry). */
+/** Dvě stěny ze Zdiva keramického s výchozím povrchem se šrafou plechu po 500 mm (svislé čáry). */
 function facade(hatch = 'hatch.plech-falc-500') {
   const f = fixture();
   const south = f.line({ x: 0, y: 0 }, { x: 6000, y: 0 });
   const east = f.line({ x: 6000, y: 0 }, { x: 6000, y: 4000 });
-  f.run('material.update', { materialId: matId(f, 'Zdivo keramické'), surfaceHatchId: hatch });
-  return { f, south, east };
+  const [look] = f.run('appearance.create', { name: 'Plech', color: '#5a6066', hatchId: hatch });
+  f.run('material.update', { materialId: matId(f, 'Zdivo keramické'), appearanceId: look });
+  return { f, south, east, look: look as string };
 }
 
 describe('navrh-povrchove-srafy 5 (P2): povrchová šrafa v pohledu a řezu', () => {
@@ -41,7 +42,7 @@ describe('navrh-povrchove-srafy 5 (P2): povrchová šrafa v pohledu a řezu', ()
     ).toBe(true);
   });
 
-  it('stěna z boku (kolmá k pohledu) vzor nemá; pero a barva čar jsou z materiálu', () => {
+  it('stěna z boku (kolmá k pohledu) vzor nemá; pero a barva čar jsou z povrchu', () => {
     const { f, east } = facade();
     expect(patterns(f, byMark(f, '1'), east)).toEqual([]);
     const [one] = patterns(f, byMark(f, '1'));
@@ -49,9 +50,9 @@ describe('navrh-povrchove-srafy 5 (P2): povrchová šrafa v pohledu a řezu', ()
     expect(one?.stroke.color).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  it('natočení materiálu 90° otočí čáry: plech po 500 mm vodorovně', () => {
-    const { f, south } = facade();
-    f.run('material.update', { materialId: matId(f, 'Zdivo keramické'), surfaceHatchAngle: 90 });
+  it('natočení povrchu 90° otočí čáry: plech po 500 mm vodorovně', () => {
+    const { f, south, look } = facade();
+    f.run('appearance.update', { appearanceId: look, angle: 90 });
     const lines = patterns(f, byMark(f, '1'), south);
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.every((l) => Math.abs((l.points[0]?.y ?? 0) - (l.points[1]?.y ?? 1)) < 1e-6)).toBe(true);
@@ -65,9 +66,9 @@ describe('navrh-povrchove-srafy 5 (P2): povrchová šrafa v pohledu a řezu', ()
     expect(patterns(f, byMark(f, '1'))).toEqual([]);
   });
 
-  it('materiál bez povrchové šrafy nekreslí nic; Elektro má položku vypnutou (Rozhodl Code 10)', () => {
+  it('materiál bez povrchu nekreslí nic; Elektro má položku vypnutou (Rozhodl Code 10)', () => {
     const { f } = facade();
-    f.run('material.update', { materialId: matId(f, 'Zdivo keramické'), surfaceHatchId: null });
+    f.run('material.update', { materialId: matId(f, 'Zdivo keramické'), appearanceId: null });
     expect(patterns(f, byMark(f, '1'))).toEqual([]);
     expect(ELECTRO_STYLE.items?.['wall.surfacePattern']?.visible).toBe(false);
   });

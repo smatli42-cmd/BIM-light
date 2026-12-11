@@ -1,11 +1,12 @@
-// Povrchová šrafa materiálu pro kresbu (navrh-povrchove-srafy 4.2, 4.3): modelová šrafa, natočení a čára.
-// Viditelnost a typ čáry dává položka kresby z funkce grafiky (základ 11), pero a barvu materiál (jako šrafa
-// řezu: přepsaná barva, jinak odvozená z barvy materiálu).
+// Povrchová šrafa povrchu pro kresbu (navrh-povrchove-srafy 4.2, 4.3): modelová šrafa, natočení a čára.
+// Viditelnost a typ čáry dává položka kresby z funkce grafiky (základ 11), pero a barvu povrch (přepsaná
+// barva čar, jinak odvozená z barvy povrchu jako u šrafy řezu).
 import type { Stroke } from '../drawing/primitives.ts';
 import { findHatch } from '../hatch/project.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { Id } from '../ids/index.ts';
-import { materialLines } from '../material/colors.ts';
+import { findAppearance } from '../appearance/project.ts';
+import { LINES_TO_BLACK, mixColor } from '../material/colors.ts';
 import type { Model } from '../model/types.ts';
 import type { ItemLine } from '../style/items/types.ts';
 import { patternPitch } from './lines.ts';
@@ -24,26 +25,30 @@ export const patternReadable = (h: Hatch, scale: number): boolean =>
   patternPitch(h) / Math.max(1, scale) >= MIN_PATTERN_PAPER_MM;
 
 /**
- * Povrchová šrafa materiálu, nebo null (materiál bez povrchové šrafy, kreslicí šrafa, skrytá položka, vzor
- * v měřítku příliš hustý).
+ * Povrchová šrafa povrchu (navrh-povrchove-srafy 4.2), nebo null (povrch bez šrafy, kreslicí šrafa, skrytá
+ * položka, vzor v měřítku příliš hustý). Pero a barvu čar dává povrch, jinak položka kresby a tmavší barva.
  */
 export function surfacePatternOf(
   model: Model,
-  materialId: Id | null,
+  appearanceId: string | null,
   item: ItemLine | null,
   scale: number,
 ): SurfacePattern | null {
-  const m = materialId ? model.materials[materialId] : undefined;
-  if (!m?.surfaceHatchId || !item) return null;
-  const hatch = findHatch(model.display, m.surfaceHatchId);
+  const a = appearanceId ? findAppearance(model.display, appearanceId) : undefined;
+  if (!a?.hatchId || !item) return null;
+  const hatch = findHatch(model.display, a.hatchId);
   if (hatch?.units !== 'model' || !patternReadable(hatch, scale)) return null;
   return {
     hatch,
-    angle: m.surfaceHatchAngle ?? 0,
+    angle: a.angle,
     stroke: {
-      pen: m.surfaceHatchPen ?? item.stroke.pen,
-      color: m.surfaceLineColor ?? materialLines(m),
+      pen: a.pen ?? item.stroke.pen,
+      color: a.lineColor ?? mixColor(a.color, 0, LINES_TO_BLACK),
       lineType: item.stroke.lineType,
     },
   };
 }
+
+/** Výchozí povrch materiálu (null = materiál nemá). */
+export const materialAppearance = (model: Model, materialId: Id | null): string | null =>
+  (materialId && model.materials[materialId]?.appearanceId) || null;
