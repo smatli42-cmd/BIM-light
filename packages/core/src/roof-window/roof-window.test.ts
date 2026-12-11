@@ -11,6 +11,8 @@ import { roofHoleRims } from '../roof/hole-rims.ts';
 import { bodyRim, roofOpeningBody } from './body.ts';
 import { roofPoint, roofWindowFrame } from './frame.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
+import { drawSlabOpenings } from '../slab-opening/draw-view.ts';
+import type { View } from '../view/types.ts';
 
 const N = 'navrh-stresni-okna 3.2';
 
@@ -101,6 +103,26 @@ describe(`střešní okno – ${N}`, () => {
     const before = roofSolidsCut(ed.model, roof).length;
     run('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
     expect(roofSolidsCut(ed.model, must(findRoof(ed.model, roofId))).length).toBeGreaterThan(before);
+  });
+});
+
+describe(`střešní okno v půdorysu – navrh-stresni-okna 3.3, Rozhodl Code 6`, () => {
+  it('navrh-stresni-okna 3.3 / půdorys podkroví: průmět rámu dvojčerchovaně, úhlopříčky tence, popis O01 / 78/118 / SH 1000', () => {
+    const { ed, run, storeyId } = scene(45);
+    run('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
+    const view = Object.values(ed.model.views).find((v) => (v as View).storeyId === storeyId) as View;
+    const prims = drawSlabOpenings(ed.model, view).filter((p) => p.source?.role === 'střešní okno');
+    const lines = prims.filter((p) => p.kind === 'line');
+    const texts = prims.flatMap((p) => (p.kind === 'text' ? [p.text] : []));
+    expect(lines).toHaveLength(3);
+    const [frame, diag] = lines as [
+      Extract<(typeof lines)[number], { kind: 'line' }>,
+      Extract<(typeof lines)[number], { kind: 'line' }>,
+    ];
+    expect(frame.stroke.lineType).toBe('dash-double-dot');
+    expect(diag.stroke.lineType).toBe('dash-double-dot');
+    expect(diag.stroke.pen).toBeLessThan(frame.stroke.pen);
+    expect(texts).toEqual(['O01', '78/118', 'SH 1000']);
   });
 });
 

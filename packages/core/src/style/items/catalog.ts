@@ -13,6 +13,7 @@ import { SLAB_ITEMS } from '../../slab/draw-items.ts';
 import { STAIR_ITEMS } from '../../stair/draw-items.ts';
 import { WALL_ITEMS } from '../../wall/draw-items.ts';
 import { WINDOW_ITEMS } from '../../window/draw-items.ts';
+import { ROOF_WINDOW_ITEMS } from '../../roof-window/draw-items.ts';
 import type { DrawItem } from './types.ts';
 
 /** Všechny položky v pořadí skupin okna Nastavení zobrazení. */
@@ -23,6 +24,7 @@ const ALL = [
   ...ROOF_ITEMS,
   ...OPENING_ITEMS,
   ...WINDOW_ITEMS,
+  ...ROOF_WINDOW_ITEMS,
   ...STAIR_ITEMS,
   ...RAILING_ITEMS,
   ...DIMENSION_ITEMS,
