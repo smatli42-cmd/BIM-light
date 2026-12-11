@@ -45,6 +45,8 @@ export class Viewer {
   private joints: readonly JointLines[] = [];
   private readonly selectedMat: MeshLambertMaterial;
   private frame = 0;
+  /** Po dispose se nic nevykresluje (kontext je pryč). */
+  private disposed = false;
   readonly gizmo: BoxGizmo;
   readonly cut: CutGizmo;
   private readonly offHandles: () => void;
@@ -224,14 +226,15 @@ export class Viewer {
   renderNow() {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this.renderer.render(this.scene, this.camera);
+    if (!this.disposed) this.renderer.render(this.scene, this.camera);
   }
 
   render() {
-    if (!this.frame) this.frame = requestAnimationFrame(() => this.renderNow());
+    if (!this.frame && !this.disposed) this.frame = requestAnimationFrame(() => this.renderNow());
   }
 
   dispose() {
+    this.disposed = true;
     cancelAnimationFrame(this.frame);
     this.walk.stop();
     this.offHandles();
@@ -244,5 +247,8 @@ export class Viewer {
     this.selectedMat.dispose();
     this.rig.controls.dispose();
     this.renderer.dispose();
+    // Kontext WebGL uvolnit hned – prohlížeč jich drží jen ~16 a nejstarší zahodí (3D zčerná); editor
+    // skříně vytváří nový prohlížeč při každém prohození malého a velkého 3D okna.
+    this.renderer.forceContextLoss();
   }
 }
