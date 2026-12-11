@@ -1,6 +1,8 @@
 # Návrh – povrchové šrafy materiálů (modelové vzory)
 
-Stav: **návrh ke schválení (2026-12-11)**. Kód až po schválení.
+Stav: **schváleno uživatelem 2026-12-11** – k otázce ve stylech uživatel napsal: „povrchové šrafy i ve studii
+i v projektu. Případně půjdou vypnout v nastavení zobrazení.“ Etapy P1–P5 běží jako funkce za přepínačem
+`?flags=povrchove-srafy` v náhledu `nahledy/povrchove-srafy`.
 
 Zadání uživatele: povrchová šrafa materiálu jako v Revitu, např. dřevěná fasáda nebo podlaha terasy.
 Rozměr vzoru se zadává ve skutečných mm, stejně jako u spárořezu, aby byl na povrchu vždy stejný. Návrh
@@ -220,12 +222,12 @@ Pak rozhodne funkce grafiky (pravidlo, přepis prvku, položka stylu).
 
 | Kde | Které plochy | Položka / volba | Výchozí Projekt | Výchozí Studie |
 |---|---|---|---|---|
-| Pohled, fasáda | líce a čela natočená k divákovi, po zakrytí bližšími | `*.surfacePattern` › pohled | ano | ne |
-| Řez | pohledové plochy za rovinou řezu (řezaná plocha má dál šrafu řezu) | › řez | ano | ne |
-| Výkres obkladu | úpravy bez formátu (dřevěný obklad stěny) | `covering.surfacePattern` | ano | ne |
-| Půdorys | plochy viditelné shora pod rovinou řezu: deska bez místnosti (terasa), střecha, koruna zídky | › půdorys | ano | ne |
+| Pohled, fasáda | líce a čela natočená k divákovi, po zakrytí bližšími | `*.surfacePattern` › pohled | ano | ano |
+| Řez | pohledové plochy za rovinou řezu (řezaná plocha má dál šrafu řezu) | › řez | ano | ano |
+| Výkres obkladu | úpravy bez formátu (dřevěný obklad stěny) | `covering.surfacePattern` | ano | ano |
+| Půdorys | plochy viditelné shora pod rovinou řezu: deska bez místnosti (terasa), střecha, koruna zídky | › půdorys | ano | ano |
 | Půdorys – podlahy místností bez formátu | podlaha s úpravou bez dlaždice | `covering.surfacePattern` › půdorys | ne | ne |
-| 3D | všechny viditelné plochy | volba 3D pohledu, jinak styl | ano | ne |
+| 3D | všechny viditelné plochy | volba 3D pohledu, jinak styl | ano | ano |
 | Elektro | – | – | ne | – |
 
 - **Pohled a řez:** pro každou viditelnou plochu se spočítají čáry v (u, v). Pak se přes rámec a promítnutí
@@ -366,8 +368,9 @@ výkresové listy (`sheet/`) se nemění. Trám a skříně se připojí pozděj
    vlastníka plochy (základ 14).
 9. **Klíč roviny střechy = index okapové hrany.** Příkazy, které mění obrys střechy, klíče přečíslují (jako
    dnes přesahy hran).
-10. **Výchozí zapnutí:** Projekt ano (pohled, řez, půdorys teras a střech, 3D), podlahy místností bez formátu
-    ne (zahltily by půdorys), Studie a Elektro ne. Je to stejné jako u spárořezu.
+10. **Výchozí zapnutí (rozhodnutí uživatele 2026-12-11):** Studie i Projekt ano (pohled, řez, půdorys teras
+    a střech, 3D), Elektro ne; podlahy místností bez formátu ne (zahltily by půdorys). Vše jde vypnout
+    v položkách kresby (Nastavení zobrazení).
 11. **Pero 1** (0,13 mm), barva odvozená z barvy materiálu jako u šrafy řezu.
 12. **Mez hustoty 0,5 mm na papíře** pod tím se nešrafuje. Mez šraf řezu je 0,7 mm, tady je nižší, protože
     čáry vzoru jsou méně podstatné.
@@ -377,7 +380,7 @@ výkresové listy (`sheet/`) se nemění. Trám a skříně se připojí pozděj
 15. **Výchozí povrchové šrafy jen u jednoznačných materiálů** (krytiny a nové obkladové materiály). Zdivo,
     beton a dřevo konstrukční zůstanou bez, aby se fasády bez obkladu nezačaly šrafovat.
 
-## 11. Otázka pro uživatele
+## 11. Otázka pro uživatele – zodpovězeno
 
 **Mají se povrchové šrafy kreslit i ve stylu Studie (fasády a 3D), nebo jen v Projektu?**
-Návrh: jen v Projektu, stejně jako spárořez. Ve Studii je půjde zapnout v Nastavení zobrazení.
+Uživatel 2026-12-11: i ve Studii, i v Projektu; vypnout půjdou v Nastavení zobrazení (bod 10).
