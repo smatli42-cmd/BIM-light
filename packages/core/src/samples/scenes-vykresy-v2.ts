@@ -1,0 +1,59 @@
+// Recept scény výkresů V2 (návrh výkresových listů 3.3–3.7, výkres interiéru 4.7): dům, místnost, řez na sever,
+// výkres místnosti; složky D.1.1 a Atypy; výkres s půdorysem a řezem pod ním v projekční vazbě a výkres atypů
+// s výkresem místnosti. Jen příkazy z registru; polohu řezu spočítá jádro (snapDrawing = projekční vazba).
+import { vec } from '../geometry/index.ts';
+import { projectionTarget } from '../sheet/snap.ts';
+import { fillProjectInfo } from './scenes-vykresy.ts';
+import type { SampleContext } from './types.ts';
+
+function house(c: SampleContext): string {
+  c.run('wall.chain', {
+    storeyId: c.storeyId,
+    typeId: c.type('Zdivo 300'),
+    points: [vec(0, 0), vec(0, 8000), vec(10000, 8000), vec(10000, 0)],
+    closed: true,
+  });
+  c.line(vec(6000, 0), vec(6000, 8000), { typeId: c.type('Zdivo 300') });
+  const [roomId] = c.run('room.create', { storeyId: c.storeyId, point: vec(8000, 4000), name: 'Šatna' });
+  return roomId as string;
+}
+
+/** Řez pod půdorysem tak, aby stejné x modelu bylo nad sebou (projekční vazba spočítaná jádrem). */
+function alignSection(c: SampleContext, sheetId: string, drawingId: string) {
+  const sheet = c.model.sheets[sheetId];
+  const plan = sheet?.drawings[0];
+  const d = sheet?.drawings.find((x) => x.id === drawingId);
+  const x = plan && d ? projectionTarget(c.model, d, plan, 'x') : null;
+  if (d && x !== null) c.run('sheet.moveDrawing', { sheetId, drawingId, at: { x, y: d.at.y } });
+}
+
+export function sheetsScene(c: SampleContext) {
+  const roomId = house(c);
+  fillProjectInfo(c);
+  const [sectionId] = c.run('section.create', {
+    start: vec(-1500, 4000),
+    end: vec(11500, 4000),
+    direction: 'left',
+  });
+  c.run('section.update', { sectionId, scale: 100 });
+  const [elevationId] = c.run('roomElevation.create', { roomId });
+  c.run('view.setScale', { viewId: c.viewId, scale: 100 });
+  const [arch] = c.run('sheetFolder.create', { preset: 'architektura' });
+  const [atyp] = c.run('sheetFolder.create', { preset: 'atypy' });
+  const [sheetId] = c.run('sheet.place', {
+    folderId: arch,
+    source: { kind: 'storey', id: c.storeyId },
+    at: { x: 120, y: 205 },
+  });
+  const [drawingId] = c.run('sheet.place', {
+    sheetId,
+    source: { kind: 'section', id: sectionId },
+    at: { x: 125, y: 95 },
+  });
+  alignSection(c, sheetId as string, drawingId as string);
+  c.run('sheet.update', { sheetId, data: { issueDate: '2026-12-11' } });
+  // Výkres místnosti (výkres interiéru 4.7) v 1:50 na A1 – rozvinuté pohledy všech stěn se vejdou.
+  c.run('roomElevation.update', { roomElevationId: elevationId, scale: 50 });
+  const [atypSheet] = c.run('sheet.create', { folderId: atyp, format: { key: 'A1', landscape: true } });
+  c.run('sheet.place', { sheetId: atypSheet, source: { kind: 'roomElevation', id: elevationId } });
+}

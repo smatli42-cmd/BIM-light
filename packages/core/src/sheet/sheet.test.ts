@@ -158,7 +158,10 @@ describe('výkresy V2 – živá kresba a razítko', () => {
     const [sheetId] = s.ids('sheet.create', {});
     const frame = () =>
       composeSheet(s.m(), sheetId as string)?.paper.primitives.find((p) => p.source.role === 'frame');
-    const pen = () => (frame()?.kind === 'line' ? frame()?.stroke.pen : undefined);
+    const pen = () => {
+      const f = frame();
+      return f?.kind === 'line' ? f.stroke.pen : undefined;
+    };
     expect(pen()).toBe(5);
     const m = s.m();
     const changed = { ...m, display: { ...m.display, sheetGraphics: { framePen: 6 } } };

@@ -1,0 +1,137 @@
+// Ovládání okna výkresu (návrh výkresových listů 3.5): klik vybere kresbu, tah ji posune s přichycením
+// (okraje rámečku, okraje a osy kreseb, projekční vazba; Shift = jen svisle / vodorovně, Alt = bez přichycení),
+// kolečko a prostřední tlačítko posouvají a zoomují papír, dvojklik otevře pohled kresby, šipky posunou
+// o 1 mm (Shift 10 mm), Delete kresbu odebere, Ctrl+Z / Ctrl+Y Zpět a Znovu (jako okno výkresu obkladu). Logika přichycení je v jádře (snapDrawing).
+import { composeSheet, snapDrawing, type ComposedSheet, type SnapGuide, type Vec2 } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { openRoomElevation, openSection } from '../../session/section-windows.ts';
+import { showPlanTab } from '../../session/tabs.ts';
+import type { Viewport } from '../../canvas/viewport.ts';
+
+/** Tolerance přichycení na obrazovce (px). */
+const SNAP_PX = 8;
+
+interface Drag {
+  readonly id: string;
+  readonly from: Vec2;
+  readonly at: Vec2;
+  delta: Vec2;
+  moved: boolean;
+}
+
+export class SheetInput {
+  selected: string | null = null;
+  drag: Drag | null = null;
+  guides: readonly SnapGuide[] = [];
+  private pan: Vec2 | null = null;
+
+  constructor(
+    private readonly s: Session,
+    private readonly sheetId: string,
+    private readonly v: Viewport,
+    private readonly onSelect: (id: string | null) => void,
+  ) {}
+
+  composed(): ComposedSheet | null {
+    return composeSheet(this.s.model, this.sheetId);
+  }
+
+  /** Kresba pod bodem papíru (poslední nahoře). */
+  hit(p: Vec2): string | null {
+    const c = this.composed();
+    const inside = (r: { x: number; y: number; w: number; h: number }) =>
+      p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+    const d = [...(c?.drawings ?? [])].reverse().find((x) => inside(x.rect));
+    return d?.drawing.id ?? null;
+  }
+
+  private select(id: string | null) {
+    this.selected = id;
+    this.onSelect(id);
+  }
+
+  down(screen: Vec2, button: number) {
+    if (button === 1) {
+      this.pan = screen;
+      return;
+    }
+    if (button !== 0) return;
+    const p = this.v.toWorld(screen);
+    const id = this.hit(p);
+    this.select(id);
+    const d = id && this.s.model.sheets[this.sheetId]?.drawings.find((x) => x.id === id);
+    this.drag = d ? { id: d.id, from: p, at: d.at, delta: { x: 0, y: 0 }, moved: false } : null;
+  }
+
+  move(screen: Vec2, alt: boolean, shift: boolean) {
+    if (this.pan) {
+      this.v.pan(screen.x - this.pan.x, screen.y - this.pan.y);
+      this.pan = screen;
+      return;
+    }
+    const g = this.drag;
+    const sheet = this.s.model.sheets[this.sheetId];
+    if (!g || !sheet) return;
+    const p = this.v.toWorld(screen);
+    let dx = p.x - g.from.x;
+    let dy = p.y - g.from.y;
+    if (shift) [dx, dy] = Math.abs(dx) > Math.abs(dy) ? [dx, 0] : [0, dy];
+    const want = { x: g.at.x + dx, y: g.at.y + dy };
+    const r = snapDrawing(this.s.model, sheet, g.id, want, SNAP_PX / this.v.s, alt);
+    const at = shift ? { x: dx ? r.at.x : g.at.x, y: dy ? r.at.y : g.at.y } : r.at;
+    g.delta = { x: at.x - g.at.x, y: at.y - g.at.y };
+    g.moved ||= Math.hypot(dx, dy) * this.v.s > 2;
+    this.guides = r.guides;
+  }
+
+  up() {
+    this.pan = null;
+    const g = this.drag;
+    this.drag = null;
+    this.guides = [];
+    if (!g?.moved) return;
+    const at = { x: g.at.x + g.delta.x, y: g.at.y + g.delta.y };
+    this.s.run('sheet.moveDrawing', { sheetId: this.sheetId, drawingId: g.id, at });
+  }
+
+  /** Dvojklik otevře pohled kresby (3.5). */
+  open(screen: Vec2) {
+    const id = this.hit(this.v.toWorld(screen));
+    const d = id && this.s.model.sheets[this.sheetId]?.drawings.find((x) => x.id === id);
+    if (!d) return;
+    const { kind, id: sourceId } = d.source;
+    if (kind === 'section') openSection(this.s, sourceId);
+    else if (kind === 'roomElevation') openRoomElevation(this.s, sourceId);
+    else if (this.s.model.views[sourceId]) showPlanTab(this.s, this.s.active, { kind: 'plan', id: sourceId });
+  }
+
+  /** Klávesy okna výkresu; vrátí true, když je zpracovalo. */
+  key(e: KeyboardEvent): boolean {
+    if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) {
+      if (e.key.toLowerCase() === 'z' && !e.shiftKey) this.s.undo();
+      else this.s.redo();
+      this.s.changed();
+      return true;
+    }
+    const id = this.selected;
+    const d = id && this.s.model.sheets[this.sheetId]?.drawings.find((x) => x.id === id);
+    if (!d) return false;
+    if (e.key === 'Delete') {
+      this.s.run('sheet.removeDrawing', { sheetId: this.sheetId, drawingId: d.id });
+      this.select(null);
+      return true;
+    }
+    const step = e.shiftKey ? 10 : 1;
+    const dir: Record<string, Vec2> = {
+      ArrowLeft: { x: -step, y: 0 },
+      ArrowRight: { x: step, y: 0 },
+      ArrowUp: { x: 0, y: step },
+      ArrowDown: { x: 0, y: -step },
+    };
+    const m = dir[e.key];
+    if (!m) return false;
+    const at = { x: d.at.x + m.x, y: d.at.y + m.y };
+    this.s.run('sheet.moveDrawing', { sheetId: this.sheetId, drawingId: d.id, at });
+    return true;
+  }
+}

@@ -75,9 +75,12 @@ export function drawingTitle(m: Model, p: PlacedDrawing, look: SheetLook): Primi
     ],
     closed: false,
     stroke: look.grid,
-    source: src('drawingTitle'),
+    source: src('drawingTitle', p.drawing.id),
   };
-  return [text(base, label, h, look, 'drawingTitle', true), under];
+  return [
+    { ...text(base, label, h, look, 'drawingTitle', true), source: src('drawingTitle', p.drawing.id) },
+    under,
+  ];
 }
 
 /** Značka chybějícího pohledu (kresba zůstane, pohled zmizel; 3.5). */

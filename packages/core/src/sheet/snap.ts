@@ -70,7 +70,6 @@ function candidates(m: Model, sheet: Sheet, moving: SheetDrawing, r: Rect, axis:
   out.push({ delta: f0 - mine[0], guide: { axis, at: f0, kind: 'frame' } });
   out.push({ delta: f1 - mine[2], guide: { axis, at: f1, kind: 'frame' } });
   const scale = sourceInfo(m, moving.source)?.scale;
-  const myAxis = worldAxes(m, moving)[axis];
   for (const o of sheet.drawings) {
     if (o.id === moving.id) continue;
     const theirs = edges(drawingRect(m, o), axis);
@@ -78,17 +77,33 @@ function candidates(m: Model, sheet: Sheet, moving: SheetDrawing, r: Rect, axis:
       const kind: SheetSnapKind = i === 1 ? 'axis' : 'edge';
       out.push({ delta: t - mine[i as 0 | 1 | 2], guide: { axis, at: t, kind } });
     });
+    const target = projectionTarget(m, moving, o, axis);
+    if (target === null || !scale) continue;
     const other = worldAxes(m, o)[axis];
-    const same = scale && sourceInfo(m, o.source)?.scale === scale;
-    if (!myAxis || !other || other.key !== myAxis.key || !same) continue;
-    // Stejný bod modelu (světová souřadnice 0) na stejném místě papíru.
-    const target = o.at[axis] - other.start / scale + myAxis.start / scale;
     out.push({
       delta: target - moving.at[axis],
-      guide: { axis, at: o.at[axis] - other.start / scale, kind: 'projection' },
+      guide: { axis, at: o.at[axis] - (other?.start ?? 0) / scale, kind: 'projection' },
     });
   }
   return out;
+}
+
+/**
+ * Poloha `at[axis]` kresby `moving`, ve které je v projekční vazbě s kresbou `other` (stejný bod modelu na
+ * stejném místě papíru); null = vazba mezi nimi není (jiné měřítko nebo osa).
+ */
+export function projectionTarget(
+  m: Model,
+  moving: SheetDrawing,
+  other: SheetDrawing,
+  axis: 'x' | 'y',
+): number | null {
+  const scale = sourceInfo(m, moving.source)?.scale;
+  const mine = worldAxes(m, moving)[axis];
+  const theirs = worldAxes(m, other)[axis];
+  if (!scale || !mine || !theirs || mine.key !== theirs.key) return null;
+  if (sourceInfo(m, other.source)?.scale !== scale) return null;
+  return other.at[axis] - theirs.start / scale + mine.start / scale;
 }
 
 /**

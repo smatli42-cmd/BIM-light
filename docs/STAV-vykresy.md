@@ -7,8 +7,8 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 
 | Etapa | Stav |
 |---|---|
-| V1 – informace o projektu | hotovo v náhledu `nahledy/vykresy`, čeká na schválení uživatelem |
-| V2 – Organizátor a výkresy | nezačato (jen na pokyn) |
+| V1 – informace o projektu | schváleno, v main a zapnuto natrvalo (panel ⌂ bez přepínače) |
+| V2 – Organizátor a výkresy (+ výkres interiéru 4.7) | hotovo v náhledu `nahledy/vykresy` za `?flags=vykresy`, čeká na schválení |
 | V3 – vlastní razítko, výkres atypu skříně | nezačato |
 
 ## V1 – akceptační list (návrh 3.2, 3.9, 5)
@@ -27,7 +27,39 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 7. AI: `project.info` dál vrací přehled a navíc skupiny polí; krok scénáře. → `ai/scenario-project-info.test.ts`.
 8. Ukázka `?flags=vykresy&ukazka=informace-o-projektu` (vymyšlená data), nápověda `zaciname/informace-o-projektu`.
 
+## V2 – akceptační list (návrh 3.3–3.7, 3.9; výkres interiéru 4.7)
+
+1. Složky z předvoleb (C, D.1.1, D.1.2, D.1.3, Atypy AT, Interiér I) číslují výkresy samy (`D.1.1.01`);
+   přesun přečísluje, ruční číslo zůstane, Nečíslovat. → `sheet/sheet.test.ts`, e2e `vykresy.spec.ts`.
+2. Kresba = živý odkaz na uložený pohled, řez / pohled nebo výkres místnosti; změna modelu nebo měřítka se
+   na výkrese projeví; smazaný pohled = „chybí pohled“. → `sheet.test.ts`.
+3. Razítko CZ se vyplní z informací o projektu a výkresu (část = složka, měřítko / „dle výkresu“, výkres
+   X z Y, datum česky); prázdné údaje výkresu berou hodnotu z projektu. → `sheet.test.ts`, e2e.
+4. Tah kresby se přichytí k rámečku, k okrajům a osám kreseb a k projekční vazbě; Alt bez, Shift jedna osa,
+   šipky 1 / 10 mm, Delete, Ctrl+Z vrátí tah. → `sheet.test.ts`, e2e.
+5. Organizátor: Projekt → Pohledy uloží pohled, → Výkresy umístí kresbu (do prázdna / na složku nový výkres);
+   Obsah › Výkresy, dvojklik otevře výkres jako záložku okna. → e2e.
+6. AI: příkazy `sheetFolder.*`, `sheet.*`, dotazy `sheet.list`, `sheet.drawings`; krok scénáře
+   `ai/scenario-sheets.test.ts`.
+7. Ukázka `?flags=vykresy&ukazka=vykresy` (vymyšlená data, zlatý snímek), nápověda `zaciname/vykresy`.
+
 ## Rozhodl Code (k potvrzení)
+
+V2:
+
+1. **Data:** `model.sheets` a `model.sheetFolders` (`SCHEMA_VERSION` 88 → 89). Kresba nese `anchor` (bod
+   kresby) a `at` (mm papíru od levého dolního rohu); měřítko a výřez patří pohledu. Šablona složky drží,
+   výkresy ne; sady výkresy zatím nefiltrují.
+2. **Výkres interiéru 4.7 je ve V2:** zdroj kresby `roomElevation` + předvolby složek Atypy a Interiér – stálo
+   to jen druh zdroje a dvě předvolby. Výkres atypu skříně zůstává na V3 / I1.
+3. **Projekční vazba** jen mezi kresbami stejného měřítka; řez se váže ve vodorovné ose jen při pohledu ve
+   směru osy x modelu, ve svislé vždy (výšky). Stejný pohled dvakrát na jednom výkrese se odmítne.
+4. **Grafika výkresu** (pera rámečku, razítka, výšky písma) v `display.sheetGraphics`, výchozí pera 5 / 5 / 2.
+5. Organizátor zatím bez klávesové zkratky; klávesy okna výkresu (šipky, Delete, Zpět) jen v aktivním okně.
+6. Na V3: vlastní razítko, text a výkaz na výkrese, Nejmenší formát, export / tisk.
+
+V1:
+
 
 1. **Data:** `project.info` = `{ values: { klíč: text }, custom: [{ key, label, group, multiline? }] }`;
    název projektu zůstává v `project.name` (pole `projectName`). Prázdná hodnota se neukládá.
@@ -45,5 +77,5 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 
 ## Souběh
 
-Náhled nábytku (`nahledy/nabytek`) také zvyšuje `SCHEMA_VERSION`; co se sloučí do main druhé, zvýší o +1 znovu
+V2 zvedá `SCHEMA_VERSION` na 89. Náhled nábytku (`nahledy/nabytek`) také zvyšuje `SCHEMA_VERSION`; co se sloučí do main druhé, zvýší o +1 znovu
 (prázdný krok migrace + otisky v `persistence/vzory/otisky-migraci.json`).

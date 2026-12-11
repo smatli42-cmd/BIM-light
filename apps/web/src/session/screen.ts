@@ -22,6 +22,8 @@ export interface WindowState {
   roomElevationId?: Id | null;
   /** Okno ukazuje výkaz / výpis (tabulku) místo půdorysu; přednost před řezem. */
   scheduleId?: Id | null;
+  /** Okno ukazuje výkres (list s razítkem, výkresy V2); přednost před vším ostatním. */
+  sheetId?: Id | null;
   /** Záložky pohledů okna (session/tabs.ts); chybí = jen to, co okno ukazuje. */
   tabs?: ViewTab[];
 }

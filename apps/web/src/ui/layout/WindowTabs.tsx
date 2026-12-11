@@ -11,7 +11,7 @@ import {
   type ViewTab,
 } from '../../session/tabs.ts';
 import { activate } from '../../session/windows.ts';
-import { viewDiff } from '@bim-light/core';
+import { sheetName, sheetNumber, viewDiff, type Model } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -21,7 +21,16 @@ function tabIcon(s: Session, t: ViewTab): IconName {
   if (t.kind === 'schedule') return 'table';
   if (t.kind === '3d') return 'cube';
   if (t.kind === 'roomElevation') return 'elevation';
+  if (t.kind === 'sheet') return 'sheet';
   return s.model.sections[t.id]?.kind === 'elevation' ? 'elevation' : 'section';
+}
+
+/** Název záložky výkresu: „D.1.1.01 · Půdorys 1.NP“ (bez čísla jen název). */
+function sheetTabLabel(m: Model, id: string): string {
+  const sh = m.sheets[id];
+  if (!sh) return '?';
+  const n = sheetNumber(m, sh);
+  return n ? `${n} · ${sheetName(m, sh)}` : sheetName(m, sh);
 }
 
 /** Název záložky: podlaží u pracovního okna („1.NP“), jinak název pohledu, řezu, výkazu. */
@@ -34,6 +43,7 @@ export function tabLabel(s: Session, t: ViewTab): string {
   if (t.kind === 'section') return s.model.sections[t.id]?.name ?? '?';
   if (t.kind === 'schedule') return s.model.schedules[t.id]?.name ?? '?';
   if (t.kind === 'roomElevation') return s.model.roomElevations[t.id]?.name ?? '?';
+  if (t.kind === 'sheet') return sheetTabLabel(s.model, t.id);
   return s.model.views3d[t.id]?.name ?? '?';
 }
 

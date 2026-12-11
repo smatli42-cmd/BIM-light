@@ -1,10 +1,11 @@
-// Testovací scény výkresů (návrh výkresových listů, etapa V1): informace o projektu vyplněné vymyšlenými údaji
-// (repo je veřejné – žádná skutečná jména, adresy ani čísla autorizace).
+// Testovací scény výkresů (návrh výkresových listů, etapy V1 a V2): informace o projektu vyplněné vymyšlenými
+// údaji (repo je veřejné – žádná skutečná jména, adresy ani čísla autorizace) a výkresy s razítkem.
 import { vec } from '../geometry/index.ts';
+import { sheetsScene } from './scenes-vykresy-v2.ts';
 import type { Sample, SampleContext } from './types.ts';
 
 /** Vymyšlené údaje projektu (jedno volání project.setInfo, jako by je zadala AI). */
-function fillProjectInfo(c: SampleContext) {
+export function fillProjectInfo(c: SampleContext) {
   c.run('project.setInfo', {
     values: {
       projectName: 'Rodinný dům U Lip',
@@ -58,4 +59,18 @@ export const PROJECT_INFO_SCENE: Sample = {
     fillProjectInfo(c);
     c.run('project.addInfoField', { label: 'Číslo smlouvy', group: 'project', value: 'SoD 7/2026' });
   },
+};
+
+export const SHEETS_SCENE: Sample = {
+  key: 'vykresy',
+  title: 'Výkresy – Organizátor, složky s číslováním, výkres s Razítkem CZ, kresby pohledů',
+  kind: 'scena',
+  date: '2026-12-11',
+  description:
+    'Jen s ?flags=vykresy. Dům s vyplněnými (vymyšlenými) údaji projektu, složky D.1.1 a Atypy, výkres ' +
+    'D.1.1.01 s půdorysem a řezem pod ním v projekční vazbě a výkres AT.01 s výkresem místnosti. Zkus: Obsah › ' +
+    'Výkresy › dvojklik na výkres; táhni kresbu – přichytí se k rámečku, k osám a k projekční vazbě (Alt bez, ' +
+    'Shift jen svisle / vodorovně); vpravo vypracoval, datum vydání, titulek. Organizátor: táhni podlaží do ' +
+    'Pohledů, pohled do Výkresů (do prázdna = nový výkres). Ctrl+Z vrátí každý krok.',
+  build: sheetsScene,
 };
