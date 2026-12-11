@@ -3,10 +3,14 @@
 import type { Session } from '../../session/session.ts';
 import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
+import { pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { remove } from './editor-actions.ts';
 
 const hasPick = (id: string) =>
-  !!pickedDimOf(id) || pickedBoardsOf(id).length > 0 || pickedSpacesOf(id).length > 0;
+  !!pickedDimOf(id) ||
+  pickedAutoDimsOf(id).length > 0 ||
+  pickedBoardsOf(id).length > 0 ||
+  pickedSpacesOf(id).length > 0;
 
 const isField = (t: EventTarget | null) =>
   t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;

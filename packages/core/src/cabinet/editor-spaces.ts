@@ -45,7 +45,9 @@ export type EditorDimTarget =
   | { readonly kind: 'space'; readonly path: GridPath }
   | { readonly kind: 'width' }
   | { readonly kind: 'height' }
-  | { readonly kind: 'user'; readonly id: string };
+  | { readonly kind: 'user'; readonly id: string }
+  /** Automatická kóta pohledu (klíč z cabinetAutoDims): vybrat, smazat, přepsat = změna rozměru dílu. */
+  | { readonly kind: 'auto'; readonly key: string };
 
 export interface EditorDim {
   /** Konce kótované délky v pohledu a odsazení kótovací čáry (bod a + offset kolmo). */

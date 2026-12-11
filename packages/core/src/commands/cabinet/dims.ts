@@ -66,3 +66,33 @@ export const cabinetDeleteDims = defineCommand<{ cabinetId: Id; dimIds: string[]
     return { model: putCabinet(model, { ...c, dims: dims.filter((d) => !dimIds.includes(d.id)) }) };
   },
 });
+
+export const cabinetHideAutoDims = defineCommand<{ cabinetId: Id; keys: string[] }>({
+  name: 'cabinet.hideAutoDims',
+  label: 'Smazat automatické kóty',
+  description:
+    'Smaže automatické kóty skříně keys (klíče z dotazu cabinet.autoDims, např. „čelo:čela-š/2“). Smazaná ' +
+    'kóta zůstane smazaná i po přestavbě skříně (ruční úprava se zámkem), vrátí ji cabinet.resetAutoDims.',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id, keys: { type: 'array', items: { type: 'string' }, minItems: 1 } }, [
+    'cabinetId',
+    'keys',
+  ]),
+  run(model, { cabinetId, keys }) {
+    const c = cabinetOf(model, cabinetId);
+    const hiddenDims = [...new Set([...(c.hiddenDims ?? []), ...keys])];
+    return { model: putCabinet(model, { ...c, hiddenDims }) };
+  },
+});
+
+export const cabinetResetAutoDims = defineCommand<{ cabinetId: Id }>({
+  name: 'cabinet.resetAutoDims',
+  label: 'Obnovit automatické kóty',
+  description: 'Vrátí všechny smazané automatické kóty skříně (výchozí stav kót pohledu a řezu).',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id }, ['cabinetId']),
+  run(model, { cabinetId }) {
+    const { hiddenDims: _, ...c } = cabinetOf(model, cabinetId);
+    return { model: putCabinet(model, c) };
+  },
+});

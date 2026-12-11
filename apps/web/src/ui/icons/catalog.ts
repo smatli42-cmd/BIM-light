@@ -39,7 +39,9 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   // Editor skříně – lišta ikon nad pohledem (připomínka uživatele 2026-12-11 / 6)
   'cab-split-cols': ['upravy', 'Editor skříně – rozdělit svisle (příčky)'],
   'cab-split-rows': ['upravy', 'Editor skříně – rozdělit vodorovně (pevné police)'],
-  'cab-shelves': ['upravy', 'Editor skříně – police'],
+  'cab-shelves': ['upravy', 'Editor skříně – nastavitelné police'],
+  'cab-dims-reset': ['upravy', 'Editor skříně – obnovit automatické kóty'],
+  'cab-shelf-fixed': ['upravy', 'Editor skříně – pevná police'],
   'cab-door-left': ['upravy', 'Editor skříně – dvířka, závěs vlevo'],
   'cab-door-right': ['upravy', 'Editor skříně – dvířka, závěs vpravo'],
   'cab-doors': ['upravy', 'Editor skříně – pár dvířek'],

@@ -5,6 +5,8 @@ import { cabinetBox } from '../cabinet/frame.ts';
 import { boardMaterialId } from '../cabinet/materials.ts';
 import { ROLE_NAMES } from '../cabinet/roles.ts';
 import { editorCutOf } from '../cabinet/editor-cut.ts';
+import { autoDimLength, editorAutoDims } from '../cabinet/editor-auto-dims.ts';
+import { CABINET_EDITOR_VIEWS } from '../cabinet/editor-view.ts';
 import { slopeFromRoof, slopeOf } from '../cabinet/slope.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
@@ -23,7 +25,7 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
     'v lokální soustavě, length / width / thickness, materiál, závěs dvířek), slope (šikmina: offset od ' +
     'střechy, cover = zaklopení, manual = ruční šikmina se zámkem low / angle / height nebo null, roof = ' +
     'šikmina ze střechy v téže podobě nebo null, když skříň pod střechou není) a editorCut (poloha řezu ' +
-    'v editoru skříně od levého boku, mm) a dims (vlastní kóty pohledů: id, view, a, b, offset).',
+    'v editoru skříně od levého boku, mm) a dims (vlastní kóty pohledů: id, view, a, b, offset), hiddenDims (smazané automatické kóty).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id, storeyId: S.id }, []),
   run: (m: Model, p) =>
@@ -45,6 +47,7 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
           slope: { ...slopeOf(c), roof: slopeFromRoof(m, c) },
           editorCut: editorCutOf(c),
           dims: c.dims ?? [],
+          hiddenDims: c.hiddenDims ?? [],
           roles: Object.fromEntries(
             Object.entries(c.roles).map(([role, r]) => [
               role,
@@ -62,4 +65,27 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
           })),
         };
       }),
+});
+
+export const cabinetAutoDimsQuery = defineQuery<{ cabinetId: string; view: 'front' | 'section' }, unknown>({
+  name: 'cabinet.autoDims',
+  label: 'Automatické kóty skříně',
+  description:
+    'Automatické kóty skříně v pohledu editoru view (front = čelo, section = řez): key (klíč pro ' +
+    'cabinet.hideAutoDims), value (délka v mm), text („1/2“ u stejných čel), vertical. Smazané kóty chybí.',
+  group: 'Nábytek',
+  params: S.object({ cabinetId: S.id, view: S.enumOf(CABINET_EDITOR_VIEWS, 'pohled: front / section') }, [
+    'cabinetId',
+    'view',
+  ]),
+  run: (m: Model, p) => {
+    const c = m.cabinets?.[p.cabinetId];
+    if (!c) return [];
+    return editorAutoDims(m, c, p.view).map((d) => ({
+      key: d.key,
+      value: autoDimLength(d),
+      text: d.text,
+      vertical: d.vertical,
+    }));
+  },
 });

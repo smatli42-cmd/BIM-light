@@ -1,7 +1,8 @@
-// Automatické kóty skříně v pohledu a řezu (návrh nábytku N2, vzor kap. 3a; pokyn koordinátora E3): řetěz po
-// dílcích (tloušťky a světlosti), řetěz čel se spárami, celkové rozměry a poloha úchytek od hrany čela;
-// stejná čela vedle sebe mají místo čísla „1/2“ („1/3“ …). Položka kresby „Kóty skříně“ (cabinet.viewDims),
-// generované, neukládají se (základ 4); kresba kóty = délková kóta v řezu (section-dim/draw.ts).
+// Automatické kóty skříně v pohledu a řezu (návrh nábytku N2, vzor kap. 3a; pokyn koordinátora E3): řetěz
+// světlostí (bez tlouštěk desek – připomínka uživatele, tloušťky si okótuje sám), řetěz čel se spárami,
+// celkové rozměry a poloha úchytek od hrany čela; stejná čela vedle sebe mají místo čísla „1/2“ („1/3“ …).
+// Celé mm. Položka kresby „Kóty skříně“ (cabinet.viewDims), generované (základ 4); smazaná kóta se pamatuje
+// klíčem ve skříni (hiddenDims, ruční úprava se zámkem – základ 16). Kresba = kóta v řezu (section-dim/draw.ts).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -22,31 +23,38 @@ export const CABINET_DIM_ROW_MM = 9;
 const THIN = 40;
 
 type Sheet = ReturnType<typeof onSheet>;
-interface Ctx {
-  readonly id: string;
-  readonly set: DimensionSettings;
-  readonly scale: number;
-  readonly g: ResolvedEffect;
+
+/** Jedna automatická kóta: klíč `čelo|bok:řetěz/i` (stálý při přestavbě), konce na kótovací čáře (u, z). */
+export interface CabinetAutoDim {
+  readonly key: string;
+  readonly a: Vec2;
+  readonly b: Vec2;
+  readonly vertical: boolean;
+  /** Text místo čísla („1/2“); null = délka v celých mm. */
+  readonly text: string | null;
 }
 
-/** Seřazené různé hodnoty v mezích (krajní vždy, bližší než 0,5 mm splynou). */
+/** Seřazené různé hodnoty v mezích v celých mm (krajní vždy; připomínka uživatele: kóty bez desetin). */
 function stops(a: number, b: number, inner: readonly number[]): number[] {
-  const all = [a, ...inner.filter((x) => x > a + 0.5 && x < b - 0.5), b].sort((x, y) => x - y);
-  return all.filter((x, i) => i === 0 || x - (all[i - 1] as number) > 0.5);
+  const all = [a, ...inner.filter((x) => x > a + 0.5 && x < b - 0.5), b]
+    .map((x) => Math.round(x))
+    .sort((x, y) => x - y);
+  return all.filter((x, i) => i === 0 || x > (all[i - 1] as number));
 }
 
-/** Řetěz kót: úseky mezi hodnotami (svisle v ose x = at, vodorovně v y = at); texty místo čísel podle úseku. */
+/** Řetěz kót: úseky mezi hodnotami (svisle v ose x = at, vodorovně v y = at); `skip` vynechá úsek. */
 function chain(
-  c: Ctx,
   key: string,
   vertical: boolean,
   at: number,
   vs: number[],
   texts: (string | null)[] = [],
-) {
+  skip: (a: number, b: number) => boolean = () => false,
+): CabinetAutoDim[] {
   return vs.slice(1).flatMap((b, i) => {
     const a = vs[i] as number;
-    const pts: [Vec2, Vec2] = vertical
+    if (skip(a, b)) return [];
+    const [pa, pb] = vertical
       ? [
           { x: at, y: a },
           { x: at, y: b },
@@ -55,17 +63,13 @@ function chain(
           { x: a, y: at },
           { x: b, y: at },
         ];
-    const d = {
-      id: `cabinet:${c.id}/${key}/${i}`,
-      orientation: vertical ? 'vertical' : 'horizontal',
-    } as const;
-    const out = drawSectionDim(d, pts, c.set, c.scale, c.g);
-    const t = texts[i];
-    return t
-      ? out.map((p) => (p.kind === 'text' && p.source.role === 'číslo kóty' ? { ...p, text: t } : p))
-      : out;
+    return [{ key: `${key}/${i}`, a: pa, b: pb, vertical, text: texts[i] ?? null }];
   });
 }
+
+/** Úsek je tloušťka desky (obě hrany sedí na jedné tenké desce) – řetěz světlostí ho vynechá. */
+const plate = (thin: readonly [number, number][]) => (a: number, b: number) =>
+  thin.some(([t0, t1]) => Math.abs(t0 - a) <= 1 && Math.abs(t1 - b) <= 1);
 
 /** „1/n“ u úseků stejně širokých čel vedle sebe (spáry mezi nimi jsou úseky navíc). */
 function fractions(vs: number[], fronts: readonly [number, number][]): (string | null)[] {
@@ -96,12 +100,23 @@ function fractions(vs: number[], fronts: readonly [number, number][]): (string |
   return out;
 }
 
-/** Kóty jedné skříně v řezu / pohledu (souřadnice výkresu u, z). */
-function cabinetDims(model: Model, c: Cabinet, f: SectionFrame, ctx: Ctx): Primitive[] {
+/**
+ * Automatické kóty skříně v řezu / pohledu (souřadnice výkresu u, z; `scale` = měřítko pro odstup řad), bez
+ * kót smazaných uživatelem (hiddenDims).
+ */
+export function cabinetAutoDims(model: Model, c: Cabinet, f: SectionFrame, scale: number): CabinetAutoDim[] {
   // Jen skříň rovnoběžná nebo kolmá k rovině (šikmo natočená by měla kóty z obálek dílců – Rozhodl Code).
   const cf = cabinetFrame(model, c);
   const du = Math.abs(at(f, toPlan(cf, 1000, 0)).u - at(f, toPlan(cf, 0, 0)).u);
   if (du > 1 && Math.abs(du - 1000) > 1) return [];
+  const side = du > 1 ? 'čelo' : 'bok';
+  const hidden = new Set(c.hiddenDims ?? []);
+  return dimsOf(model, c, f, scale)
+    .map((d) => ({ ...d, key: `${side}:${d.key}` }))
+    .filter((d) => !hidden.has(d.key));
+}
+
+function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number): CabinetAutoDim[] {
   const all = cabinetSolids(model, c).map((x) => ({ id: x.boardId, r: onSheet(f, x) }));
   const seen = all.filter(({ r }) => r.far >= -0.5 && r.near <= f.depth);
   // Kování a zaklopení nejsou dílce; korpusy zásuvek kótuje čelo (zvyklost výkresů, Rozhodl Code).
@@ -111,14 +126,16 @@ function cabinetDims(model: Model, c: Cabinet, f: SectionFrame, ctx: Ctx): Primi
   const rs = boards.map((x) => x.r);
   const [u0, u1] = [Math.min(...rs.map((r) => r.u0)), Math.max(...rs.map((r) => r.u1))];
   const [z0, z1] = [Math.min(...rs.map((r) => r.z0)), Math.max(...rs.map((r) => r.z1))];
-  const row = (n: number) => n * CABINET_DIM_ROW_MM * ctx.scale;
-  const thinU = rs.filter((r) => r.u1 - r.u0 <= THIN).flatMap((r) => [r.u0, r.u1]);
-  const thinZ = rs.filter((r) => r.z1 - r.z0 <= THIN).flatMap((r) => [r.z0, r.z1]);
+  const row = (n: number) => n * CABINET_DIM_ROW_MM * scale;
+  const R = Math.round;
+  const thinU = rs.filter((r) => r.u1 - r.u0 <= THIN).map((r) => [R(r.u0), R(r.u1)] as [number, number]);
+  const thinZ = rs.filter((r) => r.z1 - r.z0 <= THIN).map((r) => [R(r.z0), R(r.z1)] as [number, number]);
+  const [U, Z] = [stops(u0, u1, []), stops(z0, z1, [])];
   const out = [
-    ...chain(ctx, 'dílce-š', false, z0 - row(1), stops(u0, u1, thinU)),
-    ...chain(ctx, 'dílce-v', true, u0 - row(1), stops(z0, z1, thinZ)),
-    ...chain(ctx, 'celková-š', false, z0 - row(3), [u0, u1]),
-    ...chain(ctx, 'celková-v', true, u0 - row(3), [z0, z1]),
+    ...chain('dílce-š', false, z0 - row(1), stops(u0, u1, thinU.flat()), [], plate(thinU)),
+    ...chain('dílce-v', true, u0 - row(1), stops(z0, z1, thinZ.flat()), [], plate(thinZ)),
+    ...chain('celková-š', false, z0 - row(3), U),
+    ...chain('celková-v', true, u0 - row(3), Z),
   ];
   // Čela k pozorovateli (široká v pohledu): řetěz se spárami a poloha úchytek.
   const fronts = boards.filter((x) => {
@@ -130,9 +147,9 @@ function cabinetDims(model: Model, c: Cabinet, f: SectionFrame, ctx: Ctx): Primi
   const fz = fronts.map((x) => [x.r.z0, x.r.z1] as [number, number]);
   const su = stops(u0, u1, fu.flat());
   const sz = stops(z0, z1, fz.flat());
-  out.push(...chain(ctx, 'čela-š', false, z0 - row(2), su, fractions(su, fu)));
-  out.push(...chain(ctx, 'čela-v', true, u0 - row(2), sz, fractions(sz, fz)));
-  out.push(...handleDims(seen, fronts, ctx));
+  out.push(...chain('čela-š', false, z0 - row(2), su, fractions(su, fu)));
+  out.push(...chain('čela-v', true, u0 - row(2), sz, fractions(sz, fz)));
+  out.push(...handleDims(seen, fronts, scale));
   return out;
 }
 
@@ -140,17 +157,17 @@ function cabinetDims(model: Model, c: Cabinet, f: SectionFrame, ctx: Ctx): Primi
 function handleDims(
   seen: readonly { id: string; r: Sheet }[],
   fronts: readonly { id: string; r: Sheet }[],
-  ctx: Ctx,
+  scale: number,
 ) {
-  return seen.flatMap(({ id, r }, n) => {
+  return seen.flatMap(({ id, r }) => {
     if (!id.startsWith('handle:')) return [];
     const fr = fronts.find((x) => x.id === id.slice(7))?.r;
     if (!fr) return [];
     const zc = (r.z0 + r.z1) / 2;
     const edge = fr.z1 - zc <= zc - fr.z0 ? fr.z1 : fr.z0;
     if (Math.abs(edge - zc) < 1) return [];
-    const x = r.u1 + 3 * ctx.scale;
-    return chain(ctx, `úchytka-${id}-${n}`, true, x, [Math.min(edge, zc), Math.max(edge, zc)]);
+    const x = r.u1 + 3 * scale;
+    return chain(`úchytka-${id.slice(7)}`, true, x, stops(Math.min(edge, zc), Math.max(edge, zc), []));
   });
 }
 
@@ -161,6 +178,22 @@ export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame
     const st = g.item('cabinet.viewDims')?.stroke;
     if (!st) return [];
     const eff: ResolvedEffect = { ...g.effect, projectionPen: st.pen, lineColor: st.color };
-    return cabinetDims(model, c, f, { id: c.id, set, scale: s.scale, g: eff });
+    return cabinetAutoDims(model, c, f, s.scale).flatMap((d) => drawAutoDim(c.id, d, set, s.scale, eff));
   });
+}
+
+/** Kresba jedné automatické kóty (id kóty `cabinet:<skříň>/<klíč>` – editor podle něj kótu vybírá). */
+function drawAutoDim(
+  id: string,
+  d: CabinetAutoDim,
+  set: DimensionSettings,
+  scale: number,
+  g: ResolvedEffect,
+) {
+  const dim = { id: `cabinet:${id}/${d.key}`, orientation: d.vertical ? 'vertical' : 'horizontal' } as const;
+  const out = drawSectionDim(dim, [d.a, d.b], set, scale, g);
+  const t = d.text;
+  return t
+    ? out.map((p) => (p.kind === 'text' && p.source.role === 'číslo kóty' ? { ...p, text: t } : p))
+    : out;
 }

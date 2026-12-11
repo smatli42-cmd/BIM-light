@@ -108,7 +108,7 @@ export function cabinetHandles(c: Cabinet): CabinetHandle[] {
 
 export interface FittingRow {
   readonly name: string;
-  readonly kind: CabinetHandleKind | 'rail';
+  readonly kind: CabinetHandleKind | 'rail' | 'pin';
   readonly length: number;
   readonly count: number;
 }
@@ -134,5 +134,9 @@ export function cabinetFittings(c: Cabinet): FittingRow[] {
     const name = `Šatní tyč ovál 30 × 15, délka ${r.length} mm (2 držáky)`;
     rows.set(key, { name, kind: 'rail', length: r.length, count: (rows.get(key)?.count ?? 0) + 1 });
   }
+  // Nastavitelná police leží na 4 kolících v řadě děr po 32 mm (připomínka uživatele – police 2).
+  const pins = 4 * c.boards.filter((b) => b.role === 'shelfAdjustable').length;
+  if (pins)
+    rows.set('pin', { name: 'Kolík police Ø 5 mm (řada děr po 32 mm)', kind: 'pin', length: 5, count: pins });
   return [...rows.values()];
 }

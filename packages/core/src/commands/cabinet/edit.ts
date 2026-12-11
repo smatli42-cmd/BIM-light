@@ -101,7 +101,7 @@ export const cabinetSetRole = defineCommand<RoleParams>({
   name: 'cabinet.setRole',
   label: 'Role dílců skříně',
   description:
-    'Nastaví roli dílců skříně (korpus, záda, dvířka, sokl, dolištování, police fixní / nastavitelná, ' +
+    'Nastaví roli dílců skříně (korpus, záda, dvířka, sokl, dolištování, police pevná / nastavitelná, ' +
     'zaklopení šikminy): ' +
     'materiál materialId (material.list; null = bez materiálu), dekor, hranu a tloušťku. Nová tloušťka ' +
     'změní tloušťku všech dílců role (polohy ostatních dílců se neposunou; celé přepočítání = cabinet.setCorpus).',

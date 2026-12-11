@@ -216,12 +216,27 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     const [withDim] = c.ai.call<(CabRow & { dims: { id: string }[] })[]>('cabinet.list', { cabinetId: id });
     expect(withDim?.dims.map((d) => d.id)).toEqual([dimId]);
     c.ai.call('cabinet.deleteDims', { cabinetId: id, dimIds: [dimId] });
+    // Připomínka uživatele (kóty 5): automatické kóty – AI je najde, smaže a obnoví.
+    const auto = () =>
+      c.ai.call<{ key: string; value: number }[]>('cabinet.autoDims', { cabinetId: id, view: 'front' });
+    const first = auto()[0]!;
+    c.ai.call('cabinet.hideAutoDims', { cabinetId: id, keys: [first.key] });
+    expect(auto().some((d) => d.key === first.key)).toBe(false);
+    c.ai.call('cabinet.resetAutoDims', { cabinetId: id });
+    expect(auto().some((d) => d.key === first.key)).toBe(true);
     // E3: madlo na dvířka pravé přihrádky – AI ho najde v seznamu kování.
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'bar', length: 128 } });
     const [parts] = c.ai.call<{ fittings: { name: string; count: number }[] }[]>('cabinet.parts', {
       cabinetId: id,
     });
-    expect(parts?.fittings).toEqual([{ name: 'Madlo rozteč 128 mm', kind: 'bar', length: 128, count: 1 }]);
+    expect(parts?.fittings).toContainEqual({
+      name: 'Madlo rozteč 128 mm',
+      kind: 'bar',
+      length: 128,
+      count: 1,
+    });
+    // Připomínka uživatele (police 2): nastavitelné police leží na kolících – kování je vypíše.
+    expect(parts?.fittings.some((x) => x.name.startsWith('Kolík police'))).toBe(true);
     // E3: šatní tyč v levé přihrádce – v přihrádkách i v kování.
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [0], rail: true });
     const withRail = c.ai.call<{ spaces: { rail: boolean }[] }>('cabinet.spaces', { cabinetId: id });

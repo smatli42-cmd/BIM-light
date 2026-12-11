@@ -39,7 +39,7 @@ describe('E3 – šablony', () => {
       cabinetFittings(c())
         .map((r) => r.kind)
         .sort(),
-    ).toEqual(['bar', 'rail']);
+    ).toEqual(['bar', 'pin', 'rail']);
     f.run('cabinet.fromTemplate', { cabinetId: id, template: 'kitchen-upper' });
     expect(c().elevation).toBe(1450);
     // Kontrola E3: šablona bez výšky nad podlahou postaví horní skříňku zpět na podlahu.

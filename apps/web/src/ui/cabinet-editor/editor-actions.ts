@@ -12,6 +12,7 @@ import {
   type GridPath,
 } from '@bim-light/core';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
+import { deletePickedAutoDims } from '../../session/cabinet-auto-dims.ts';
 import { deletePickedDim } from '../../session/cabinet-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -23,7 +24,7 @@ export function targets(c: Cabinet): GridPath[] {
 }
 
 /** Spustí příkaz pro každou přihrádku jako jeden krok Zpět. */
-function each(s: Session, label: string, paths: readonly GridPath[], run: (path: GridPath) => void) {
+export function each(s: Session, label: string, paths: readonly GridPath[], run: (path: GridPath) => void) {
   const mark = s.editor.mark();
   for (const p of paths) run(p);
   if (paths.length > 1) s.editor.squash(mark, label);
@@ -33,7 +34,7 @@ function each(s: Session, label: string, paths: readonly GridPath[], run: (path:
 const leafOf = (c: Cabinet, path: GridPath) => nodeAt(spacesOf(c), path).kind === 'panel';
 
 /** Přihrádky (listy) ve výběru: vybrané dělení = všechny jeho přihrádky; bez opakování. */
-function leaves(c: Cabinet): GridPath[] {
+export function leaves(c: Cabinet): GridPath[] {
   const under = (p: GridPath) => (q: GridPath) => p.every((v, i) => q[i] === v);
   const all = laidSpaces(c).spaces.map((x) => x.path);
   const out = targets(c).flatMap((p) => all.filter(under(p)));
@@ -47,7 +48,7 @@ const outermost = (ps: readonly GridPath[]) =>
       ps.findIndex((q) => q.join() === p.join()) === i &&
       !ps.some((q) => q.length < p.length && q.every((v, j) => p[j] === v)),
   );
-const spaceAt = (c: Cabinet, path: GridPath) =>
+export const spaceAt = (c: Cabinet, path: GridPath) =>
   laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
 
 /** Opakovaný klik přidá: když už je obsah aspoň n, přidá jeden. */
@@ -66,10 +67,12 @@ export function setContent(s: Session, c: Cabinet, patch: Record<string, unknown
   each(s, 'Obsah přihrádek', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, ...patch }));
 }
 
-export function shelves(s: Session, c: Cabinet, n: number) {
+/** Nastavitelné police: klik přidá (opakovaně o jednu), Shift + klik jednu ubere. */
+export function shelves(s: Session, c: Cabinet, n: number, less = false) {
   const paths = leaves(c);
+  const next = (cur: number) => (less ? Math.max(0, cur - 1) : bump(cur, n));
   each(s, 'Police', paths, (path) =>
-    s.run('cabinet.setSpace', { cabinetId: c.id, path, shelves: bump(spaceAt(c, path)?.shelves ?? 0, n) }),
+    s.run('cabinet.setSpace', { cabinetId: c.id, path, shelves: next(spaceAt(c, path)?.shelves ?? 0) }),
   );
 }
 
@@ -141,7 +144,7 @@ export function equal(s: Session, c: Cabinet) {
 
 /** Smazat: vybrané dílce; u přihrádek vyprázdnit (otevřená, bez polic). */
 export function remove(s: Session, c: Cabinet) {
-  if (deletePickedDim(s, c.id)) return;
+  if (deletePickedDim(s, c.id) || deletePickedAutoDims(s, c.id)) return;
   const boards = pickedBoardsOf(c.id);
   if (boards.length) {
     const r = s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: [...boards] });

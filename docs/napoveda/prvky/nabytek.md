@@ -7,7 +7,7 @@ nastroje: [cabinet]
 skupiny: [Nábytek]
 ---
 **Skříň** je prvek nábytku na míru (atyp). Skládá se z **dílců** – obdélníkových desek s **rolí** (bok, dno,
-strop, záda, sokl, police fixní / nastavitelná, dvířka, dolištování, zaklopení šikminy), materiálem,
+strop, záda, sokl, police pevná / nastavitelná, dvířka, dolištování, zaklopení šikminy), materiálem,
 tloušťkou, polohou a natočením. Dílec stojí **svisle podélně** (rovnoběžně s čelem, např. záda, dvířka), **svisle příčně** (bok) nebo leží
 **vodorovně** (dno, strop, police). Zatím zkušebně za přepínačem `?flags=nabytek`.
 
@@ -140,10 +140,20 @@ rozměry a rozdělení přihrádek; poloha skříně zůstane a vše jde pak zm�
 **3D otevřená** (vpravo nahoře v editoru) ukáže 3D pohled se skříněmi s otevřenými dvířky (o 90° na
 straně pantu) a povysunutými zásuvkami; je to jen zobrazení, model se nemění. Tlačítko **3D** vrátí zavřené.
 
-**Kóty skříně** se kreslí samy v pohledu na čelo a v řezu: pod skříní a vlevo řetěz po dílcích (tloušťky,
-světlosti, sokl), pak řetěz čel se spárami (stejná dvířka vedle sebe mají místo čísla „1/2“) a celkové
-rozměry; u úchytky kóta od hrany čela. Jsou to položky kresby „Kóty skříně“ – ve stylu je jde vypnout
-nebo zapnout i v řezech projektu (výchozí jen v jemné podrobnosti).
+**Kóty skříně** se kreslí samy v pohledu na čelo a v řezu, v celých mm: pod skříní a vlevo řetěz
+světlostí a soklu (tloušťky desek ne – ty si okótuj nástrojem Kóta), pak řetěz čel se spárami (stejná
+dvířka vedle sebe mají místo čísla „1/2“) a celkové rozměry; u úchytky kóta od hrany čela. V editoru klik
+na číslo kótu vybere (modře), **Ctrl** přidá další, **Delete** vybrané smaže – smazaná kóta zůstane smazaná
+i po změně skříně. Klik na vybranou kótu otevře políčko: nové číslo změní rozměr dílu (světlost nebo čelo
+= velikost přihrádky, celková = rozměr skříně). Ikona *Obnovit automatické kóty* vrátí smazané. Jsou to
+položky kresby „Kóty skříně“ – ve stylu je jde vypnout nebo zapnout i v řezech projektu (výchozí jen
+v jemné podrobnosti).
+
+**Police pevná a nastavitelná.** *Nastavitelná police* (ikona Police) leží na kolících v řadě děr po 32 mm:
+klik přidá, **Shift + klik** ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
+nahoru a dolů – skáče po 32 mm (Shift = volně), kóty se během tahu schovají. *Pevná police* (ikona s plnou
+deskou) je konstrukční, drží korpus a dělí přihrádku na dvě (jedna nastavitelná se stane pevnou); Shift +
+klik ji ubere. V legendě dílců jsou pevné a nastavitelné police zvlášť, kolíky (4 na polici) mezi kováním.
 
 **Legenda dílců** (tlačítko v záhlaví editoru) otevře výkaz „Legenda dílců nábytku“ – po skupinách dílců
 (korpus a záda, dvířka a čela, sokl a dolištování, police, korpusy zásuvek, kování), s materiálem, tloušťkou,

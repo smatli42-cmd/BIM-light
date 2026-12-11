@@ -11,6 +11,7 @@ import {
   pickDim,
   pickedDimOf,
 } from '../../session/cabinet-dim-tool.ts';
+import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { editorPick } from '../../session/cabinet-editor-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { startBoardDrag } from './board-drag.ts';
@@ -34,11 +35,20 @@ export function click(
   const t = label?.dim.target;
   if (t?.kind === 'user') return pickDim(s, id, t.id);
   if (pickedDimOf(id)) pickDim(s, id, null);
+  const add = e.ctrlKey || e.metaKey || e.shiftKey;
+  if (t?.kind === 'auto') {
+    // Klik kótu vybere (Ctrl / Shift přidá); klik na jedinou vybranou otevře políčko čísla.
+    const only = pickedAutoDimsOf(id);
+    if (add || only.length !== 1 || only[0] !== t.key) return pickAutoDim(s, id, t.key, add);
+    e.preventDefault();
+    return ui.onDim(label as DimLabel);
+  }
+  if (pickedAutoDimsOf(id).length) pickAutoDim(s, id, null);
   if (label) {
     e.preventDefault(); // fokus zůstane políčku kóty, ne plátnu
     return ui.onDim(label);
   }
-  editorPick(s, id, kind, w, e.ctrlKey || e.metaKey || e.shiftKey, 5 / v.s);
+  editorPick(s, id, kind, w, add, 5 / v.s);
 }
 
 /** Tah čáry řezu v půdorysu: náhled během tahu, při puštění příkaz cabinet.setEditorCut. */

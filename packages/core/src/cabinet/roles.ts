@@ -8,7 +8,7 @@ export const ROLE_NAMES: Readonly<Record<BoardRole, string>> = {
   door: 'dvířka',
   plinth: 'sokl',
   filler: 'dolištování',
-  shelfFixed: 'police fixní',
+  shelfFixed: 'police pevná',
   shelfAdjustable: 'police nastavitelná',
   cover: 'zaklopení',
   drawerFront: 'čelo zásuvky',

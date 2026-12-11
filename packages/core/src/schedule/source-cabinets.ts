@@ -18,8 +18,9 @@ export const CABINET_PART_GROUPS: Readonly<Record<BoardRole, string>> = {
   plinth: '3 sokl a dolištování',
   filler: '3 sokl a dolištování',
   cover: '3 sokl a dolištování',
-  shelfFixed: '4 police',
-  shelfAdjustable: '4 police',
+  // Připomínka uživatele (police 2): pevná (konstrukční) a nastavitelná (na kolících) zvlášť.
+  shelfFixed: '4a police pevné',
+  shelfAdjustable: '4b police nastavitelné (na kolících)',
   drawerBox: '5 korpusy zásuvek',
 };
 const FITTINGS = '6 kování';

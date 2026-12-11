@@ -157,12 +157,43 @@ function hiddenBoards(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke)
   });
 }
 
-/** Značky skříní v řezu a pohledu: otevírání dvířek a dílce za dvířky. */
+/** Poloměr značky kolíku a její odsazení od konce police (mm modelu). */
+const PIN_R = 2.5;
+const PIN_IN = 8;
+
+/**
+ * Kolíky nastavitelných polic (připomínka uživatele – police 2): kroužek pod oběma konci police, kterou je
+ * vidět (za zavřenými dvířky ne) – rozliší nastavitelnou polici od pevné (konstrukční) v pohledu i řezu.
+ */
+function shelfPins(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
+  const solids = cabinetSolids(model, c).map((x) => ({ x, r: onSheet(f, x) }));
+  const role = (id: string) => c.boards.find((b) => b.id === id);
+  const doors = solids.filter((d) => {
+    const b = role(d.x.boardId);
+    return !!b && isFront(b) && inFront(f, d.r);
+  });
+  return solids.flatMap(({ x, r }) => {
+    if (role(x.boardId)?.role !== 'shelfAdjustable' || !inFront(f, r)) return [];
+    const before = doors.filter((d) => d.r.far <= r.near + 0.5).map((d) => d.r);
+    if (before.length && covered(r, before)) return [];
+    return [r.u0 + PIN_IN, r.u1 - PIN_IN].map((u) => {
+      const ring = Array.from({ length: 12 }, (_, i) => ({
+        x: u + PIN_R * Math.cos((i * Math.PI) / 6),
+        y: r.z0 - PIN_R + PIN_R * Math.sin((i * Math.PI) / 6),
+      }));
+      return line(ring, stroke, c.id, `kolík police ${x.boardId}`, true);
+    });
+  });
+}
+
+/** Značky skříní v řezu a pohledu: otevírání dvířek, dílce za dvířky a kolíky nastavitelných polic. */
 export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFrame): Primitive[] {
   return sectionCabinets(model, s).flatMap(({ c, g }) => {
     const open = g.item('cabinet.viewOpening')?.stroke;
     const hidden = g.item('cabinet.viewHidden')?.stroke;
+    const pins = g.item('cabinet.viewPins')?.stroke;
     return [
+      ...(pins ? shelfPins(model, c, f, pins) : []),
       ...(open ? doorMarks(model, c, f, open) : []),
       ...(hidden ? hiddenBoards(model, c, f, hidden) : []),
     ];

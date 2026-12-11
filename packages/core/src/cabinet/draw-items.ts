@@ -97,12 +97,30 @@ export const CABINET_ITEMS = [
     defaults: IN('coarse', 'medium', 'fine'),
   },
   {
+    key: 'cabinet.viewPins',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Kolíky nastavitelných polic',
+    description:
+      'Pohled a řez: kroužek pod konci nastavitelné police (leží na kolících v řadě děr po 32 mm) – ' +
+      'odliší ji od pevné, konstrukční police. Za zavřenými dvířky se nekreslí. Výchozí jen v jemné ' +
+      'podrobnosti (editor skříně, výkres atypu).',
+    views: ['section', 'elevation'],
+    line: 'projection',
+    defaults: {
+      coarse: { visible: false },
+      medium: { visible: false },
+      fine: { visible: true, pen: 1 },
+    },
+  },
+  {
     key: 'cabinet.viewDims',
     kind: 'cabinet',
     group: GROUP,
     label: 'Kóty skříně',
     description:
-      'Pohled a řez (N2, vzor kap. 3a): automatické kóty – řetěz po dílcích (tloušťky, světlosti, sokl), ' +
+      'Pohled a řez (N2, vzor kap. 3a): automatické kóty v celých mm – řetěz světlostí a soklu (bez ' +
+      'tlouštěk desek), ' +
       'řetěz čel se spárami („1/2“ u stejných čel), celkové rozměry a poloha úchytek od hrany čela. ' +
       'Výchozí jen v jemné podrobnosti (editor skříně, výkres atypu).',
     views: ['section', 'elevation'],

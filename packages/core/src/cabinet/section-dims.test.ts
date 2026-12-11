@@ -11,7 +11,7 @@ const P = 'navrh-nabytek-na-miru 3a / E3 kóty skříně';
 
 const texts = (ps: readonly Primitive[], key: string) =>
   ps
-    .filter((p) => p.kind === 'text' && String(p.source.dimensionId ?? '').includes(`/${key}/`))
+    .filter((p) => p.kind === 'text' && String(p.source.dimensionId ?? '').includes(`:${key}/`))
     .map((p) => (p.kind === 'text' ? p.text : ''));
 
 function cab() {
@@ -30,12 +30,11 @@ function cab() {
 }
 
 describe('E3 – automatické kóty skříně', () => {
-  it(`${P}: čelo – řetěz po dílcích začíná tloušťkou boku, svisle sokl 80; dvě stejná dvířka „1/2“`, () => {
+  it(`${P} + připomínka uživatele (kóty 4): čelo – řetěz světlostí bez tlouštěk desek (964, ne 18), svisle sokl 80; dvě stejná dvířka „1/2“`, () => {
     const { f, id } = cab();
     const d = drawCabinetEditorView(f.model, id, 'front').primitives;
-    const w = texts(d, 'dílce-š');
-    expect(w[0]).toBe('18');
-    expect(w[w.length - 1]).toBe('18');
+    expect(texts(d, 'dílce-š')).toEqual(['964']);
+    expect(texts(d, 'dílce-v')).not.toContain('18');
     expect(texts(d, 'dílce-v')[0]).toBe('80');
     expect(texts(d, 'čela-š').filter((t) => t === '1/2')).toHaveLength(2);
     // Celkové rozměry čela kreslí editor sám (kóty-políčka), v kresbě editoru nejsou.
@@ -47,7 +46,9 @@ describe('E3 – automatické kóty skříně', () => {
     const d = drawCabinetEditorView(f.model, id, 'section').primitives;
     expect(texts(d, 'celková-š')).toEqual(['600']);
     expect(texts(d, 'celková-v')).toEqual(['2 000']);
-    expect(texts(d, 'dílce-š').length).toBeGreaterThanOrEqual(3);
+    // Hloubka: světlost mezi zády a dvířky; tloušťky zad a dvířek se nekótují.
+    expect(texts(d, 'dílce-š').length).toBeGreaterThanOrEqual(1);
+    expect(texts(d, 'dílce-š')).not.toContain('18');
     expect(texts(d, 'čela-š')).toEqual([]);
   });
 
@@ -55,7 +56,7 @@ describe('E3 – automatické kóty skříně', () => {
     const { f, id } = cab();
     f.run('cabinet.setSpace', { cabinetId: id, path: [], handle: { kind: 'knob' } });
     const d = drawCabinetEditorView(f.model, id, 'front').primitives;
-    const h = d.filter((p) => p.kind === 'text' && String(p.source.dimensionId ?? '').includes('/úchytka-'));
+    const h = d.filter((p) => p.kind === 'text' && String(p.source.dimensionId ?? '').includes(':úchytka-'));
     expect(h.length).toBe(2);
   });
 
@@ -88,5 +89,16 @@ describe('E3 – automatické kóty skříně', () => {
     for (const styleId of Object.keys(f.model.display.styles))
       f.run('display.setItems', { styleId, items: { 'cabinet.viewDims': { visible: false } } });
     expect(texts(drawCabinetEditorView(f.model, id, 'front').primitives, 'dílce-š')).toEqual([]);
+  });
+
+  it(`připomínka uživatele (kóty 4): automatické kóty v celých mm i u desetinné šířky (1000,4)`, () => {
+    const { f, id } = cab();
+    f.run('cabinet.setCorpus', { cabinetId: id, width: 1000.4 });
+    const d = drawCabinetEditorView(f.model, id, 'front').primitives;
+    const all = d.filter(
+      (p) => p.kind === 'text' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${id}/`),
+    );
+    expect(all.length).toBeGreaterThan(0);
+    for (const p of all) expect(p.kind === 'text' && /^(\d|\s|\/)+$/.test(p.text)).toBe(true);
   });
 });

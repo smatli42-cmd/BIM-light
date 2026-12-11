@@ -35,14 +35,31 @@ describe('E3 – legenda dílců nábytku', () => {
       '1 korpus a záda',
       '2 dvířka a čela',
       '3 sokl a dolištování',
-      '4 police',
+      '4b police nastavitelné (na kolících)',
       '6 kování',
     ]);
     const doors = items.find((r) => r['group'] === '2 dvířka a čela')!;
     expect(doors['count']).toBe(2);
     expect(doors['legend']).toContain('LTD');
-    const fit = items.find((r) => r['group'] === '6 kování')!;
-    expect([fit['legend'], fit['count']]).toEqual(['Madlo rozteč 160 mm', 2]);
+    const fit = items.filter((r) => r['group'] === '6 kování').map((r) => [r['legend'], r['count']]);
+    expect(fit).toContainEqual(['Madlo rozteč 160 mm', 2]);
+    // 3 nastavitelné police × 4 kolíky (připomínka uživatele – police 2).
+    expect(fit).toContainEqual(['Kolík police Ø 5 mm (řada děr po 32 mm)', 12]);
+  });
+
+  it(`připomínka uživatele (police 2): pevná police je v legendě zvlášť od nastavitelných a nemá kolíky`, () => {
+    const { f, id } = scene();
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 0 });
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'rows', count: 2 });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], shelves: 1 });
+    const [sid] = f.run('schedule.create', cabinetLegendDef());
+    const t = computeSchedule(f.model, f.model.schedules[sid as string]!);
+    const items = t.rows.filter((r) => r.kind === 'item').map((r) => r.cells);
+    const count = (g: string) =>
+      items.filter((r) => r['group'] === g).reduce((a, r) => a + Number(r['count']), 0);
+    expect(count('4a police pevné')).toBe(1);
+    expect(count('4b police nastavitelné (na kolících)')).toBe(1);
+    expect(items.find((r) => String(r['legend']).startsWith('Kolík'))?.['count']).toBe(4);
   });
 
   it(`${P}: dekor z palety na dvířkách – v legendě zvlášť řádek s dekorem ořech`, () => {

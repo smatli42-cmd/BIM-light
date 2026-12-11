@@ -17,17 +17,24 @@ import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import * as act from './editor-actions.ts';
 import { PaletteBar } from './PaletteBar.tsx';
+import { fixedShelf } from './shelf-actions.ts';
 import { TemplatePick } from './TemplatePick.tsx';
 
 interface Tool {
   icon: IconName;
   label: string;
   testid: string;
-  run: () => void;
+  run: (e: MouseEvent) => void;
   pressed?: boolean;
 }
 
-const t = (icon: IconName, label: string, testid: string, run: () => void, pressed?: boolean): Tool => ({
+const t = (
+  icon: IconName,
+  label: string,
+  testid: string,
+  run: (e: MouseEvent) => void,
+  pressed?: boolean,
+): Tool => ({
   icon,
   label,
   testid,
@@ -51,7 +58,18 @@ function structure(s: Session, c: Cabinet, n: number, frontOnly: boolean): Tool[
 function content(s: Session, c: Cabinet, n: number): Tool[] {
   const set = (patch: Record<string, unknown>) => () => act.setContent(s, c, patch);
   return [
-    t('cab-shelves', `Police (${n}; další klik přidá)`, 'tb-shelves', () => act.shelves(s, c, n)),
+    t(
+      'cab-shelves',
+      `Nastavitelná police (na kolících v řadě děr po 32 mm): klik přidá, Shift + klik ubere (první klik ${n})`,
+      'tb-shelves',
+      (e) => act.shelves(s, c, n, e.shiftKey),
+    ),
+    t(
+      'cab-shelf-fixed',
+      'Pevná police (konstrukční, drží korpus): klik přidá – přihrádku rozdělí, Shift + klik ji ubere',
+      'tb-shelf-fixed',
+      (e) => fixedShelf(s, c, e.shiftKey),
+    ),
     t('cab-door-left', 'Dvířka – závěs vlevo', 'tb-door-left', set({ front: 'door', hinge: 'left' })),
     t('cab-door-right', 'Dvířka – závěs vpravo', 'tb-door-right', set({ front: 'door', hinge: 'right' })),
     t('cab-doors', 'Pár dvířek', 'tb-doors', set({ front: 'doors' })),
@@ -100,7 +118,10 @@ function boards(s: Session, c: Cabinet): Tool[] {
       () => toggleDimTool(s, c.id),
       dimToolOn(c.id),
     ),
-    t('trash', 'Smazat dílce / kótu / vyprázdnit přihrádku', 'tb-delete', () => act.remove(s, c)),
+    t('cab-dims-reset', 'Obnovit automatické kóty (vrátí smazané kóty pohledu a řezu)', 'tb-dims-reset', () =>
+      s.run('cabinet.resetAutoDims', { cabinetId: c.id }),
+    ),
+    t('trash', 'Smazat dílce / kóty / vyprázdnit přihrádku (Delete)', 'tb-delete', () => act.remove(s, c)),
     t(
       'lock',
       'Zámek ruční úpravy (zamknout / odemknout dílce)',

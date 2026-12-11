@@ -7,6 +7,10 @@ import type { Session } from '../../session/session.ts';
 
 const START_PX = 3;
 
+/** Běží tah (připomínka uživatele – police 3: během tahu se kóty neukazují, nepřekáží). */
+let active = false;
+export const boardDragOn = () => active;
+
 function apply(s: Session, id: string, t: EditorDragTarget, w: Vec2, free: boolean, tol: number) {
   const c = s.model.cabinets?.[id];
   if (!c) return;
@@ -37,12 +41,16 @@ export function startBoardDrag(
     const p = at(e);
     if (!mark && Math.hypot(p.x - q.x, p.y - q.y) < START_PX) return;
     if (mark) s.editor.rollback(mark);
-    else mark = s.editor.mark();
+    else {
+      mark = s.editor.mark();
+      active = true;
+    }
     apply(s, id, t, v.toWorld(p), e.shiftKey, 8 / v.s);
   };
   const up = () => {
     window.removeEventListener('mousemove', move);
     window.removeEventListener('mouseup', up);
+    active = false;
     if (!mark) return click();
     s.editor.squash(mark, t.kind === 'shelf' ? 'Posunout polici' : 'Posunout příčku');
     s.changed();

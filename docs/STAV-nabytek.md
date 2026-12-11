@@ -269,4 +269,11 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     zvětšení tlačítkem Zvětšit (klik do malého 3D otáčí, neprohazuje). Otevřená dvířka jen v 3D editoru
     (zaškrtávátko), nezávisle na tlačítku 3D otevřená (3D okno projektu).
 58. Prostřední tlačítko posouvá ve všech oknech editoru (malá i velké), kolečko jen ve velkém.
-
+59. Automatické kóty (připomínka uživatele): celé mm; řetěz 1 jen světlosti a sokl (tloušťky desek ne).
+    Smazaná kóta = klíč `čelo|bok:řetěz/i` v `hiddenDims` skříně (zámek, základ 16) – po přestavbě se
+    stejným pořadím úseků zůstane smazaná i kóta s jinou délkou. Přepsání čísla: světlost / čelo →
+    velikost přihrádky o rozdíl (přihrádka do 80 mm od úseku), celková → korpus; sokl, spára, úchytka jen
+    hláška. Výběr klikem, Ctrl přidá; políčko čísla až druhým klikem na vybranou kótu.
+60. Pevná police = dělení řad s příčkou (jedna nastavitelná se stane pevnou, zbytek se rozdělí); Shift
+    ubere = sloučí dělení řad vybrané přihrádky. Nastavitelná má 4 kolíky Ø 5 mm (kování v legendě)
+    a v pohledu kroužky pod konci (položka Kolíky nastavitelných polic, jen jemná podrobnost).

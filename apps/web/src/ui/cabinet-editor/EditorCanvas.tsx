@@ -9,7 +9,11 @@ import { SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
-import { paintFrontOverlay, type DimLabel } from './front-overlay.ts';
+import { dimStyle, paintFrontOverlay, type DimLabel } from './front-overlay.ts';
+import { paintAutoDims } from './auto-dim-overlay.ts';
+import { boardDragOn } from './board-drag.ts';
+import { resetAutoDimPick } from '../../session/cabinet-auto-dims.ts';
+import type { Cabinet } from '@bim-light/core';
 import { DimInput } from './DimInput.tsx';
 import { paintCut } from './cut-drag.ts';
 import { down, hover, keyDown, screenAt, type Ui } from './editor-input.ts';
@@ -39,15 +43,19 @@ function paint(
   ctx.fillStyle = PAPER_BG[s.paper];
   ctx.fillRect(0, 0, v.width, v.height);
   const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
-  drawDrawing(r, d);
-  const labels = kind === 'front' ? paintFrontOverlay(ctx, v, s.model, c) : [];
-  labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));
+  // Během tahu police / příčky bez kót (připomínka uživatele – police 3).
+  const drag = boardDragOn();
+  drawDrawing(r, drag ? { ...d, primitives: d.primitives.filter((p) => !p.source.dimensionId) } : d);
+  const labels = drag ? [] : overlays(ctx, v, s, c, kind, ui);
   if (kind === 'plan') {
     const mid = paintCut(ctx, v, s.model, c, ui.cut);
     canvas.dataset['cut'] = JSON.stringify([Math.round(mid.x), Math.round(mid.y)]);
   }
   // Čísla kót pro testy a čtečky (poloha na plátně, hodnota).
-  canvas.dataset['dims'] = JSON.stringify(labels.map((l) => [Math.round(l.x), Math.round(l.y), l.dim.value]));
+  const xy = (l: DimLabel) => [Math.round(l.x), Math.round(l.y), l.dim.value];
+  const key = (l: DimLabel) => (l.dim.target.kind === 'auto' ? l.dim.target.key : null);
+  canvas.dataset['dims'] = JSON.stringify(labels.filter((l) => !key(l)).map(xy));
+  canvas.dataset['auto'] = JSON.stringify(labels.filter(key).map((l) => [...xy(l), key(l)]));
   ctx.strokeStyle = SELECT;
   ctx.lineWidth = 2;
   for (const b of pickedBoardsOf(id)) {
@@ -62,6 +70,22 @@ function paint(
     ctx.closePath();
     ctx.stroke();
   }
+  return labels;
+}
+
+/** Kóty nad kresbou: kóty-políčka čela, automatické kóty (klik, výběr) a vlastní kóty. */
+function overlays(
+  ctx: CanvasRenderingContext2D,
+  v: Viewport,
+  s: Session,
+  c: Cabinet,
+  kind: EditorViewKind,
+  ui: Ui,
+): DimLabel[] {
+  const labels = kind === 'front' ? paintFrontOverlay(ctx, v, s.model, c) : [];
+  if (kind !== 'plan') labels.push(...paintAutoDims(ctx, v, s.model, c, kind));
+  dimStyle(ctx);
+  labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));
   return labels;
 }
 
@@ -158,7 +182,10 @@ function attach(
     off();
     offFont();
     offKeys();
-    if (main) resetDimTool();
+    if (main) {
+      resetDimTool();
+      resetAutoDimPick();
+    }
   };
 }
 
@@ -192,7 +219,7 @@ export function EditorCanvas(p: {
   return (
     <>
       {canvas}
-      {dim && <DimInput s={p.s} id={p.id} l={dim} done={() => setDim(null)} />}
+      {dim && <DimInput s={p.s} id={p.id} view={p.kind} l={dim} done={() => setDim(null)} />}
     </>
   );
 }

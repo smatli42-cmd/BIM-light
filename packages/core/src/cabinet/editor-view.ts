@@ -77,7 +77,7 @@ const onlyCabinet = (d: Drawing, id: Id, front = false): Drawing => ({
   primitives: d.primitives.filter((p) => {
     const dim = p.source.dimensionId;
     if (!dim) return p.source.elementId === id;
-    return dim.startsWith(`cabinet:${id}/`) && !(front && dim.includes('/celková-'));
+    return dim.startsWith(`cabinet:${id}/`) && !(front && dim.includes(':celková-'));
   }),
 });
 

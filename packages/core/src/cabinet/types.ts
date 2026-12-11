@@ -210,6 +210,8 @@ export interface Cabinet {
   readonly spaces?: SpaceNode;
   /** Vlastní kóty pohledů skříně (editor; později výkres atypu). */
   readonly dims?: readonly CabinetDim[];
+  /** Smazané automatické kóty (klíče z cabinetAutoDims, např. „čelo:čela-š/2“); obnoví cabinet.resetAutoDims. */
+  readonly hiddenDims?: readonly string[];
   /** Řez v editoru skříně: vzdálenost od levého boku (mm); chybí = střed šířky. */
   readonly editorCut?: number;
   /** Klíče vygenerovaných dílců, které uživatel smazal – přestavba je znovu nevytvoří. */
