@@ -301,4 +301,22 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     usadí (jako řada kót v půdorysu); tah čáry u kterékoli kóty, body jen u vybrané (kroužky).
 70. Velké okno (připomínka 6): záložky Čelo | Řez | Půdorys | 3D nad velkým oknem; tlačítka v záhlaví
     přejmenována na „3D projektu“ (otevírají 3D celého projektu, ne skříně).
+71. Zamčený dílec (připomínka 7): zámek z ruční úpravy se při změně rozměrů korpusu (šířka, výška, hloubka,
+    sokl) posune a natáhne o změnu své vygenerované předlohy (ruční odchylka zůstane); zámek ikonou (`hold`)
+    stojí. Při změně přihrádek drží zámek dál.
+72. Čelo u zdvojené desky (připomínka 8): naložené končí na vnější hraně své desky (polovina zdvojení)
+    s půl spárou, polonaložené v půlce desky, vložené u líce se spárou.
+73. Šatní tyč ve výběru editoru má id `rail:<přihrádka>` (kování, ne dílec); Delete = `cabinet.setSpace rail:false`.
+74. Zásuvky (připomínka 9): klik +1, Shift −1, poslední ubraná = přihrádka bez čela; políčko × už zásuvky neurčuje.
+75. Nabídka Nábytek (připomínky 1–3): druhy skříně / židle / stoly (zatím jen skříně), kategorie skříní
+    pevné (šatní, kuchyňské spodní a horní, komody, police, vlastní); šablony mají kategorii v datech,
+    typ skříně `category` (chybí = vlastní). Položka se vloží do počátku podlaží (ne klikem do půdorysu).
+76. Nová skříň v editoru: skříň vznikne hned s výchozími rozměry, formulář ji živě mění příkazem
+    cabinet.setCorpus (rozšířen o thickness a back); Vytvořit = jeden krok Zpět, Zrušit = vrácení.
+    Obecný formulář `ui/type-editor/TypeIntro.tsx` pro ostatní editory typů.
+77. Dolištování (připomínka 6): vlastnost korpusu `fillers` (left / right / top), lišty v líci čel bez
+    vratné lišty do hloubky; boční od podlahy po vršek, horní přes celou šířku i s bočními. Dotáhnout:
+    mezera v polovině hloubky ke stěně / skříni do 300 mm, nahoru k výšce místnosti (bez místnosti
+    podlaží), ne u ruční šikminy. Automatické kóty dál bez lišt (rozměr korpusu jde přepsat).
+78. Okno editoru skříně ukazuje hlášky (dosud se v něm nezobrazovaly).
 

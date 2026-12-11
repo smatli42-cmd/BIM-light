@@ -84,17 +84,24 @@ vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14*
 
 ## Editor skříně
 
-**Nová skříň od nuly:** tlačítko **Nová skříň** v horní liště otevře dialog se základními parametry –
-šířka, výška, hloubka, tloušťka desek, sokl (ano / ne a výška) a záda. *Vytvořit a otevřít editor* položí
-prázdný korpus do počátku aktivního podlaží (jde i v prázdném projektu bez stěn) a rovnou otevře editor.
-Ve stejném dialogu je **knihovna skříní**: skříň uložíš v editoru tlačítkem **Uložit do knihovny**
-(pojmenuj ji) a pak ji z dialogu *Vložit* do projektu jako novou skříň. Uložené skříně jsou typy skříní
+**Nabídka Nábytek** (tlačítko v horní liště, jako načtené rodiny v Revitu): nahoře hledání a **Vytvořit
+novou skříň**, pod tím druhy nábytku po kategoriích – Skříně šatní, Kuchyňské spodní, Kuchyňské horní,
+Komody, Police a Vlastní (židle a stoly přijdou později). V kategoriích jsou vestavěné šablony (s obrázkem)
+i skříně z knihovny projektu; klik položku vloží do počátku aktivního podlaží (jde i v prázdném projektu)
+a otevře editor. Hledání nedbá na diakritiku („botnik“ najde Botník).
+
+**Nová skříň od nuly:** *Vytvořit novou skříň* otevře editor s **úvodním formulářem** vpravo – šířka,
+výška, hloubka, tloušťka desek, sokl (ano / ne a výška) a záda. Změna pole se hned ukáže v pohledech;
+*Vytvořit* formulář zavře (celé založení je jeden krok Zpět), *Zrušit* skříň zahodí.
+
+**Knihovna skříní:** skříň uložíš v editoru tlačítkem **Uložit do knihovny** – pojmenuj ji a vyber
+kategorii; pak je v nabídce Nábytek v té kategorii (× ji z knihovny smaže). Uložené skříně jsou typy skříní
 projektu – přenáší je šablona i *Převzít nastavení* (část Typy skříní).
 
 Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvakrát klikni, případně Ctrl+T). Editor
 se otevře jako **záložka pracovního okna**: uprostřed velké **čelo** (pohled zepředu, 1 : 20), vedle malý
 **řez**, **půdorys** a **3D**. Záložky **Čelo | Řez | Půdorys | 3D** nad velkým oknem dají do něj kterýkoli
-pohled; klik na malý pohled ho prohodí také. Klik do velkého pohledu vybere dílec, který je
+pohled; klik na malý pohled ho prohodí také (u malého 3D krátký klik, tažení otáčí). Klik do velkého pohledu vybere dílec, který je
 nejblíž k tobě (v čele dvířka, v řezu police); jeho rozměry, roli a materiál upravíš vpravo, dole je seznam
 dílců. Editor je jen jiný pohled na tentýž model: změna je hned i v půdorysu a ve 3D, Ctrl+Z ji vrátí. Okno
 zavřeš křížkem na záložce. Tlačítko *Výkres atypu* přijde s výkresovými listy. Když je editor otevřený,
@@ -131,6 +138,8 @@ zásuvce vodorovně uprostřed. Úchytky jsou v pohledu i ve 3D a v seznamu díl
 
 **Šatní tyč** (ikona s ramínkem) je kování přihrádky: oválná tyč 30 × 15 mm přes celou světlou šířku,
 osa 60 mm pod horní deskou, uprostřed hloubky. Další klik ji odebere; v seznamu dílců je délka tyče.
+Tyč jde vybrat klikem v čele, řezu i půdorysu (opakovaný klik projde části pod kurzorem), Delete ji
+odebere, Ctrl+Z vrátí.
 
 **Dekor** vybereš v paletě na konci lišty (bílá, šedá, antracit, černá, buk, dub, ořech – zjednodušeně
 jedna barva, hned i ve 3D). Rozbalovací pole určí, na co: *Výběr* (vybrané dílce, bez výběru celá skříň),
@@ -161,13 +170,21 @@ obsah přihrádky téhož druhu (třeba nová dvířka v přihrádce).
 
 **Sokl** je ve vlastnostech korpusu (Rozměry) ve dvou verzích: *zapuštěný* (výchozí) stojí mezi boky
 v rovině za čely, *předsazený* má líc v líci dvířek a vede přes celou šířku skříně – zakryje spodek boků.
-Projeví se v pohledu, řezu, půdorysu, 3D i v legendě (délka soklu).
+Projeví se v pohledu, řezu, půdorysu, 3D i v legendě (délka soklu). Se změnou šířky skříně se sokl
+prodlouží (i ručně upravený); natočení se u soklu nenastavuje.
+
+**Dolištování** = lišty v líci čel, které vyplní mezeru mezi skříní a stěnou (vlevo, vpravo – od podlahy
+po vršek) a stropem (nahoře – přes celou šířku). Šířky lišt zadáš ve vlastnostech skříně (*Dolištování*,
+0 = bez lišty), nebo je ikona **Dolištování** v liště (či tlačítko *Dotáhnout ke stěně a stropu*) změří
+sama – bok ke stěně nebo sousední skříni do 300 mm, vršek ke stropu místnosti. Lišty jsou v kresbě, 3D
+i v legendě dílců (role dolištování); hlavní kóty dál ukazují rozměr korpusu.
 
 **Zdvojená deska** = dvě desky těsně vedle sebe, typicky dvě skříně v jednom korpusu, každá s vlastním
 bokem. Zapni přepínač *Dělit dvojitou deskou* (vedle *Rozdělit jen dvířka*) a rozděl svisle nebo
 vodorovně; existující příčku nebo pevnou polici vyber a ikonou *Zdvojit* ji zdvoj (další klik vrátí jednu
 desku). Mezi deskami je nulová spára, *Mezera mezi deskami* ve vlastnostech vybrané desky ji změní.
-Kresba i legenda (obě desky) počítají s oběma deskami.
+Kresba i legenda (obě desky) počítají s oběma deskami. Dvířka každé skříně končí na své desce:
+naložená na polovině zdvojení, polonaložená v půlce své desky, vložená u jejího líce.
 
 **Police pevná a nastavitelná.** *Nastavitelná police* (ikona Police) leží na kolících v řadě děr po 32 mm:
 klik přidá, **Shift + klik** ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
@@ -194,7 +211,9 @@ Kóta patří pohledu skříně a pohne se s ní; kótovací čáru jde později
 
 Kolem čela jsou hlavní **kóty** – celá šířka a výška; **klik na číslo** otevře políčko a nový rozměr
 skříně potvrdíš Enterem. Světlost přihrádky změníš ve vlastnostech přihrádky (Velikost). Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
-dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; *Zrušit ruční úpravu* ho vrátí přihrádce. Ukázka:
+dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; při změně rozměrů skříně se posune a natáhne s ní
+(ruční odchylka zůstane). Ikona zámku dílec zamkne úplně – stojí i při změně rozměrů. *Zrušit ruční
+úpravu* ho vrátí přihrádce. Ukázka:
 [Editor skříně](ukazka:editor-skrine).
 
 ## Příkazy
