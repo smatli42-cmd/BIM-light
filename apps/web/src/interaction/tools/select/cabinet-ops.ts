@@ -1,6 +1,7 @@
 // Skříň nástrojem Výběr (nábytek N1a, N1b): klik do půdorysu skříně vybere, tažení posune výběr společnou
 // službou (selection.move). Dílec zvolený v info boxu má úchopy (N1b; základ 25 – pohne se uchopená hrana):
-// středy hran v rovině desky mění rozměr, střed dílce ho posune; zápis příkazem cabinet.setBoard.
+// středy hran v rovině desky mění rozměr, střed dílce ho posune; zápis příkazem cabinet.setBoard. Přesun se
+// přichytí ke stěnám a k ostatním skříním (připomínka uživatele 2026-12-11; Alt vypne).
 import {
   boardBox,
   boardEdges,
@@ -8,6 +9,8 @@ import {
   cabinetFrame,
   dragBoardEdge,
   moveBoardBy,
+  snapCabinetMove,
+  snapEdges,
   sub,
   toPlan,
   type Board,
@@ -15,6 +18,7 @@ import {
   type Cabinet,
   type Id,
   type Model,
+  type SnapEdge,
   type Vec2,
 } from '@bim-light/core';
 import { pickedBoard } from '../../../session/cabinet-board.ts';
@@ -42,7 +46,23 @@ function dragged(m: Model, c: Cabinet, index: number, point: Vec2): Board | null
     : dragBoardEdge(m, c, b, g, point);
 }
 
+/** Hrany pro přichycení: počítají se jednou na model a výběr, ne při každém pohybu myši. */
+let edgeCache: { model: Model; key: string; edges: SnapEdge[] } | null = null;
+
+export function edgesFor(s: Session, ids: Id[]): SnapEdge[] {
+  const key = `${s.storeyId}|${ids.join(',')}`;
+  if (edgeCache?.model !== s.model || edgeCache.key !== key)
+    edgeCache = { model: s.model, key, edges: snapEdges(s.model, s.storeyId, new Set(ids)) };
+  return edgeCache.edges;
+}
+
+/** Dosah přichycení nábytku na obrazovce (px). */
+export const SNAP_PX = 12;
+
 export const CABINET_OPS = {
+  /** Posun tažením dorovnaný přichycením ke stěnám a skříním. */
+  snap: (s: Session, ids: Id[], v: Vec2): Vec2 =>
+    snapCabinetMove(s.model, ids, v, s.viewport.px(SNAP_PX), edgesFor(s, ids)),
   ids: (s: Session) => s.selection.of('cabinetIds'),
   select: (s: Session, id: Id) => s.selection.only('cabinetIds', [id]),
   toggle: (s: Session, id: Id) => s.selection.toggle('cabinetIds', id),

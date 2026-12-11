@@ -161,7 +161,9 @@ export class PressOutlineMode implements Mode {
     if (!this.dragging && far) this.dragging = true;
     if (!this.dragging) return;
     const v = sub(p.world, this.start.world);
-    this.vector = p.alt ? v : { x: roundTo(v.x), y: roundTo(v.y) };
+    const ops = OPS[this.kind];
+    const r = { x: roundTo(v.x), y: roundTo(v.y) };
+    this.vector = p.alt ? v : 'snap' in ops ? ops.snap(this.s, ops.ids(this.s), r) : r;
   }
 
   up(p: PointerInfo) {

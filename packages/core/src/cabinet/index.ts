@@ -15,3 +15,4 @@ export * from './board-edit.ts';
 export * from './parts.ts';
 export * from './slope.ts';
 export * from './cover.ts';
+export * from './snap.ts';
