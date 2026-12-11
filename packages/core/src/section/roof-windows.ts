@@ -34,11 +34,21 @@ export function sectionRoofWindows(model: Model, s: Section, f: SectionFrame): {
     if (!o.roofPlace || !o.fill || o.variant.kind !== 'main' || !viewShows(model, s, o.id)) continue;
     const g = resolveGraphics(model.display, s, slabOpeningFacts(o));
     if (!g.effect.visible) continue;
-    const solids = roofWindowConvex(model, o);
+    // Lemování (role „sill“) jen podle položky stylu.
+    const flash = !!g.item('roofWindow.flashing');
+    const solids = roofWindowConvex(model, o).filter((x) => flash || x.role !== 'sill');
     if (s.kind === 'section') {
-      const body = solids.filter((x) => x.role !== 'glass');
-      const glass = solids.filter((x) => x.role === 'glass');
-      const pieces = [...convexCut(o.id, '', body, f, s.range), ...convexCut(o.id, '', glass, f, s.range)];
+      // Rám s křídly, sklo a lemování zvlášť (každý jeden kus).
+      const roles = [['frame', 'bar', 'sash', 'leaf'], ['glass'], ['sill']];
+      const pieces = roles.flatMap((r) =>
+        convexCut(
+          o.id,
+          '',
+          solids.filter((x) => r.includes(x.role)),
+          f,
+          s.range,
+        ),
+      );
       cut.push({ elementId: o.id, g: g.effect, pieces });
     }
     const glass = solids.filter((x) => x.role === 'glass');

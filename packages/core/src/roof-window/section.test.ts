@@ -8,6 +8,9 @@ import { drawSection } from '../section/draw.ts';
 import { effectiveFrame } from '../section/frame.ts';
 import { ringsOf } from '../section/pieces.ts';
 import { sectionRoofWindows } from '../section/roof-windows.ts';
+import { convexCut } from '../section/convex-solids.ts';
+import { roofWindowConvex } from './section.ts';
+import { roofWindowSolids } from './solids.ts';
 import type { Section } from '../section/types.ts';
 
 const N = 'navrh-stresni-okna 3.3 / řez';
@@ -23,9 +26,9 @@ function scene() {
 describe(N, () => {
   it(`${N}: řez oknem 114/118 v rovině 45° – rám ve sklonu (rozsah u i z = 1180·sin 45° + 90·cos 45°)`, () => {
     const { m, s, win } = scene();
-    const { cut } = sectionRoofWindows(m, s, effectiveFrame(m.sectionPresets, s));
-    const mine = cut.find((c) => c.elementId === win.id);
-    const pts = (mine?.pieces ?? []).flatMap((p) => ringsOf(p.shapes)).flat();
+    const frame = roofWindowConvex(m, win).filter((x) => x.role === 'frame');
+    const pieces = convexCut(win.id, '', frame, effectiveFrame(m.sectionPresets, s), s.range);
+    const pts = pieces.flatMap((p) => ringsOf(p.shapes)).flat();
     expect(pts.length).toBeGreaterThan(0);
     const span = (k: 'x' | 'y') => Math.max(...pts.map((p) => p[k])) - Math.min(...pts.map((p) => p[k]));
     const expected = 1180 * Math.SQRT1_2 + 90 * Math.SQRT1_2;
@@ -57,5 +60,19 @@ describe(N, () => {
     const { m, s, win } = scene();
     const prims = drawSection(m, s.id).primitives.filter((p) => p.source.elementId === win.id);
     expect(prims.length).toBeGreaterThan(0);
+  });
+
+  it(`${N}: lemování – ve 3D vždy, v řezu podle položky roofWindow.flashing (Studie ne, Projekt ano)`, () => {
+    const { m, s, win } = scene();
+    expect(roofWindowSolids(m, win).filter((x) => x.role === 'sill')).toHaveLength(1);
+    const study = Object.values(m.display.styles).find((x) => x.name === 'Studie')?.id ?? '';
+    const sill = (sec: Section) =>
+      roofWindowConvex(m, win).some((x) => x.role === 'sill') &&
+      sectionRoofWindows(m, sec, effectiveFrame(m.sectionPresets, sec))
+        .cut.filter((c) => c.elementId === win.id)
+        .flatMap((c) => c.pieces).length;
+    const withFlash = sill(s);
+    const noFlash = sill({ ...s, styleId: study });
+    expect(withFlash).toBeGreaterThan(Number(noFlash));
   });
 });

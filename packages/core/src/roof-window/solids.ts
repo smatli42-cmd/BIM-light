@@ -5,12 +5,38 @@
 import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
-import { fillPrisms, type FillBody, type FillPrism } from '../window/prisms.ts';
+import { FILL_COLORS, fillPrisms, type FillBody, type FillPrism } from '../window/prisms.ts';
 import { part, type FillPart } from '../window/solids.ts';
 import { prism, ring, type FillMap } from '../window/solid-geom.ts';
 import { roofPoint, roofWindowFrame, roofWindowType } from './frame.ts';
 
 export type RoofMap3 = (x: number, v: number, z: number) => Vec3;
+
+/** Lemování: přesah za stavební otvor po obvodu a výška nad horním lícem rámu (mm). */
+export const FLASHING_REACH = 60;
+const FLASHING_OVER = 10;
+
+const box = (x0: number, z0: number, x1: number, z1: number) => [
+  { x: x0, y: z0 },
+  { x: x1, y: z0 },
+  { x: x1, y: z1 },
+  { x: x0, y: z1 },
+];
+
+/** Lemování (oplechování) jako prstenec kolem rámu od horního líce krytiny po horní líc rámu. */
+function flashing(body: FillBody, joint: number, depth: number): FillPrism | null {
+  if (body.type.roof?.flashing === 'none') return null;
+  const e = joint + FLASHING_REACH;
+  return {
+    role: 'sill',
+    color: FILL_COLORS.outerSill,
+    opacity: 1,
+    outer: box(-e, -e, body.width + e, body.height + e),
+    inner: box(0, 0, body.width, body.height),
+    v0: -FLASHING_OVER,
+    v1: Math.max(depth, 0),
+  };
+}
 
 /** Díly okna (rám, křídla, sklo) a převod (x, v, z) okna do prostoru; null bez výplně nebo hostitele. */
 export function roofWindowPrisms(
@@ -31,7 +57,8 @@ export function roofWindowPrisms(
     height: p.height - 2 * j,
     frameDepth: 0,
   };
-  return { prisms: fillPrisms(body), map, body };
+  const collar = flashing(body, j, f.wTop - (f.offsets.at(-1) ?? 0));
+  return { prisms: [...fillPrisms(body), ...(collar ? [collar] : [])], map, body };
 }
 
 /** Tělesa střešního okna (prázdné, když otvor nemá výplň nebo hostitele). */
