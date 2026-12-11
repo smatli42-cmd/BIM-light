@@ -85,21 +85,23 @@ describe(`${N}: pomůcka korpus`, () => {
 });
 
 describe(`${N}: půdorys ve třech podrobnostech`, () => {
-  it(`${N} 4: hrubá = jen obrys skříně`, () => {
-    const { f, id } = scene();
-    const ps = prims(withDetail(f.model, f.viewId, 'coarse'), f.viewId, id);
-    expect(ps.map((p) => p.source.role)).toEqual(['obrys skříně']);
-  });
-
-  it(`${N} 5: střední = korpus, dvoje dvířka a dvě značky otevírání čárkovaně`, () => {
+  it(`${N} 4 (pokyn uživatele 2026-12-11): Projekt (střední) = zjednodušeně obrys a otevírání drobně čárkovaně`, () => {
     const { f, id } = scene();
     const ps = prims(withDetail(f.model, f.viewId, 'medium'), f.viewId, id);
     const roles = ps.map((p) => p.source.role);
-    expect(roles.filter((r) => r === 'korpus')).toHaveLength(1);
-    expect(roles.filter((r) => r.startsWith('dílec'))).toHaveLength(2);
+    expect(roles.filter((r) => !r.startsWith('otevírání'))).toEqual(['obrys skříně']);
     const swings = ps.filter((p) => p.source.role.startsWith('otevírání'));
     expect(swings).toHaveLength(2);
-    for (const s of swings) if (s.kind === 'line') expect(s.stroke.lineType).not.toBe('solid');
+    for (const s of swings) if (s.kind === 'line') expect(s.stroke.lineType).toBe('dashed-fine');
+  });
+
+  it(`${N} 5 (pokyn uživatele 2026-12-11): Studie (hrubá) = podrobně všechny dílce a otevírání`, () => {
+    const { f, id, cab } = scene();
+    const ps = prims(withDetail(f.model, f.viewId, 'coarse'), f.viewId, id);
+    const roles = ps.map((p) => p.source.role);
+    expect(roles.filter((r) => r.startsWith('dílec'))).toHaveLength(cab().boards.length);
+    expect(roles.filter((r) => r.startsWith('otevírání'))).toHaveLength(2);
+    expect(roles).not.toContain('obrys skříně');
   });
 
   it(`${N} 6: jemná = každý dílec, zakryté shora (dno, sokl, police) čárkovaně`, () => {
