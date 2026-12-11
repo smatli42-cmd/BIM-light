@@ -11,6 +11,7 @@ interface Board {
   role: string;
   name: string;
   hinge?: string;
+  locked?: boolean;
   material: string | null;
   thickness: number;
 }
@@ -56,6 +57,11 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     [cab] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
     expect(cab?.boards.find((b) => b.role === 'door')?.material).toBe(white);
     expect(cab?.boards.find((b) => b.id === shelf.id)?.role).toBe('shelfFixed');
+    // Ruční úprava dílce z korpusu ho zamkne (navrh-editor-skrine 2.5); zrušení zámku ho vrátí korpusu.
+    expect(cab?.boards.find((b) => b.id === shelf.id)?.locked).toBe(true);
+    c.ai.call('cabinet.setBoard', { cabinetId: id, boardId: shelf.id, locked: false });
+    [cab] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
+    expect(cab?.boards.find((b) => b.id === shelf.id)?.role).toBe('shelfAdjustable');
 
     // Širší skříň s jednokřídlými dvířky pomůckou korpus.
     c.ai.call('cabinet.setCorpus', { cabinetId: id, width: 600, doors: 1, hinge: 'right' });
@@ -160,5 +166,31 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     });
     const front = c.ai.call<Content>('section.elements', { sectionId: view });
     expect(front.seen.some((r) => r.elementId === id)).toBe(true);
+  });
+
+  it('navrh-editor-skrine E2 / AI: přihrádky – rozdělit svisle, dvířka a police v pravé, šířka levé, srovnat', () => {
+    const c = start();
+    const [id] = c.ai.call<string[]>('cabinet.create', {
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      width: 1000,
+      height: 2000,
+      depth: 600,
+    });
+    c.ai.call('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], front: 'door', hinge: 'right', shelves: 3 });
+    c.ai.call('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: 400 });
+    type Sp = { spaces: { path: number[]; width: number; front: string; fixed: boolean }[] };
+    let sp = c.ai.call<Sp>('cabinet.spaces', { cabinetId: id });
+    expect(sp.spaces.map((x) => [x.path, x.width, x.front, x.fixed])).toEqual([
+      [[0], 400, 'none', true],
+      [[1], 1000 - 36 - 18 - 400, 'door', false],
+    ]);
+    const [cab] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
+    expect(cab?.boards.filter((b) => b.name === 'příčka')).toHaveLength(1);
+    expect(cab?.boards.filter((b) => b.role === 'shelfAdjustable')).toHaveLength(3);
+    c.ai.call('cabinet.setSpaceSize', { cabinetId: id, path: [0], equal: true });
+    sp = c.ai.call<Sp>('cabinet.spaces', { cabinetId: id });
+    expect(sp.spaces[0]?.width).toBe(sp.spaces[1]?.width);
   });
 });

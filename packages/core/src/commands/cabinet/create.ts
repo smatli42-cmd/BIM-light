@@ -1,6 +1,7 @@
 // Příkaz cabinet.create (návrh nábytku N1): skříň z pomůcky „korpus“ – volně v bodě s natočením, nebo zády
 // ke stěně (wallId: natočení podle stěny, bod = střed šířky). Materiály rolí se načtou z knihovny (LTD).
 import { corpusBoards } from '../../cabinet/corpus.ts';
+import { spacesFromCorpus } from '../../cabinet/spaces.ts';
 import { againstWall } from '../../cabinet/place.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -100,6 +101,7 @@ export const cabinetCreate = defineCommand<CreateParams>({
       roles: r.roles,
       boards: corpusBoards(corpus, r.roles),
       corpus,
+      spaces: spacesFromCorpus(corpus),
     };
     return { model: putCabinet(r.model, c), created: [c.id] };
   },

@@ -1,0 +1,85 @@
+// Přihrádky skříně (navrh-editor-skrine 2.3–2.5, E2): dílce z dělení, čela k ose dělení, jen dělení čela,
+// zámek ruční úpravy a ruční dílce při přestavbě.
+import { describe, expect, it } from 'vitest';
+import { vec } from '../geometry/index.ts';
+import { fixture } from '../testing/fixture.ts';
+import { DOOR_GAP } from './corpus.ts';
+import { laidSpaces } from './spaces.ts';
+
+const N = 'navrh-editor-skrine E2';
+
+function cab() {
+  const f = fixture();
+  const [id] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: vec(0, 0),
+    width: 1000,
+    height: 2000,
+    depth: 600,
+    plinth: 100,
+  });
+  const get = () => f.model.cabinets[id as string]!;
+  return { f, id: id as string, get };
+}
+
+describe(N, () => {
+  it(`${N} 2.3: svislé dělení = příčka na celou světlost, dvířka v obou dílech potkají osu příčky se spárou`, () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'door' });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [1], front: 'door', hinge: 'right' });
+    const c = get();
+    const bar = c.boards.find((b) => b.name === 'příčka')!;
+    expect([bar.x, bar.thickness, bar.z, bar.width]).toEqual([491, 18, 118, 2000 - 118 - 18]);
+    const [l, r] = c.boards.filter((b) => b.role === 'door').sort((a, b) => a.x - b.x);
+    expect([l!.x, l!.x + l!.length]).toEqual([0, 500 - DOOR_GAP / 2]);
+    expect([r!.x, r!.x + r!.length, r!.hinge]).toEqual([500 + DOOR_GAP / 2, 1000, 'right']);
+    expect([l!.z, l!.z + l!.width]).toEqual([100, 2000]);
+  });
+
+  it(`${N} 2.3: dělení jen čela (frontOnly) – dvoje dvířka nad sebou bez police mezi nimi`, () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'rows', frontOnly: true });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'door' });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [1], front: 'door' });
+    const c = get();
+    expect(c.boards.some((b) => b.role === 'shelfFixed')).toBe(false);
+    const [low, high] = c.boards.filter((b) => b.role === 'door').sort((a, b) => a.z - b.z);
+    expect(high!.z - (low!.z + low!.width)).toBeCloseTo(DOOR_GAP);
+  });
+
+  it(`${N} 2.5: zamčený dílec přestavba nepřepíše, ruční dílec zůstane; odemčení vrátí dílec přihrádce`, () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 2 });
+    const shelf = get().boards.find((b) => b.role === 'shelfAdjustable')!;
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: shelf.id, z: 700 });
+    f.run('cabinet.addBoard', {
+      cabinetId: id,
+      role: 'filler',
+      orientation: 'front',
+      length: 50,
+      width: 2000,
+    });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 3 });
+    let c = get();
+    expect(c.boards.find((b) => b.id === shelf.id)).toMatchObject({ z: 700, locked: true });
+    expect(c.boards.filter((b) => b.role === 'shelfAdjustable')).toHaveLength(3);
+    expect(c.boards.filter((b) => b.role === 'filler' && !b.gen)).toHaveLength(1);
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: shelf.id, locked: false });
+    c = get();
+    expect(c.boards.find((b) => b.id === shelf.id)?.locked).toBeUndefined();
+    expect(c.boards.find((b) => b.id === shelf.id)?.z).not.toBe(700);
+  });
+
+  it(`${N} 2.3: pevná světlost sloupce, zbytek rovnoměrně; sloučení vrátí jednu přihrádku`, () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols', count: 3 });
+    f.run('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: 300 });
+    const sp = laidSpaces(get()).spaces.map((x) => ({ width: x.rect.x1 - x.rect.x0 }));
+    expect(sp[0]?.width).toBeCloseTo(300);
+    expect(sp[1]?.width).toBeCloseTo((1000 - 36 - 2 * 18 - 300) / 2);
+    expect(sp[2]?.width).toBeCloseTo(sp[1]?.width ?? 0);
+    f.run('cabinet.mergeSpace', { cabinetId: id, path: [1] });
+    expect(get().boards.some((b) => b.name === 'příčka')).toBe(false);
+  });
+});

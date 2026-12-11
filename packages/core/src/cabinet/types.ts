@@ -6,6 +6,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Status, VariantRef } from '../model/types.ts';
+import type { GridNode } from '../panel-grid/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 
 /** Role dílce: podle ní materiál, dekor a hrana (legenda výkresu po skupinách, návrh kap. 3a). */
@@ -54,7 +55,30 @@ export interface Board {
   readonly materialId?: Id | null;
   /** Dvířka: strana závěsu (značka otevírání). */
   readonly hinge?: DoorHinge;
+  /** Klíč dílce vygenerovaného z korpusu a přihrádek (bok-l, bar:0:1, shelf:1:0…); chybí = ruční dílec. */
+  readonly gen?: string;
+  /** Ručně upravený vygenerovaný dílec (zámek, základ 16): přestavba přihrádek ho nepřepíše. */
+  readonly locked?: boolean;
 }
+
+/** Čelo přihrádky: žádné (otevřená), dvířka, pár dvířek, výplň (čelo bez otevírání). */
+export type SpaceFront = 'none' | 'door' | 'doors' | 'filler';
+export const SPACE_FRONTS: readonly SpaceFront[] = ['none', 'door', 'doors', 'filler'];
+
+/**
+ * Přihrádka (navrh-editor-skrine 2.3): pole mřížky polí (základ 18) ve světlosti korpusu. Dělení přihrádek
+ * je strom GridNode – sloupce oddělí příčka, řady pevná police; dělení s `bar` 0 je jen dělení čela.
+ */
+export interface CabinetSpace {
+  readonly kind: 'panel';
+  /** Počet nastavitelných polic rozložených v přihrádce. */
+  readonly shelves: number;
+  readonly front: SpaceFront;
+  /** Jedna dvířka: strana závěsu. */
+  readonly hinge?: DoorHinge;
+}
+
+export type SpaceNode = GridNode<CabinetSpace>;
 
 /** Nastavení role ve skříni: materiál, dekor, hrana a výchozí tloušťka (legenda výkresu). */
 export interface RoleSpec {
@@ -127,6 +151,8 @@ export interface Cabinet {
   readonly roles: Readonly<Record<BoardRole, RoleSpec>>;
   readonly boards: readonly Board[];
   readonly corpus?: CorpusParams;
+  /** Přihrádky (strom dělení); chybí = jedna přihrádka podle korpusu (police a dvířka z `corpus`). */
+  readonly spaces?: SpaceNode;
   /** Šikmina; chybí = podle střechy, bez odsazení, zaklopená. */
   readonly slope?: CabinetSlope;
   readonly graphicOverride?: GraphicEffect;

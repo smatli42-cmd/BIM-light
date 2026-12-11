@@ -1,0 +1,186 @@
+// Příkazy přihrádek skříně (navrh-editor-skrine 2.3, E2): rozdělit přihrádku (příčka, pevná police, jen
+// čelo), sloučit, obsah (police, čelo), velikost (světlost; null = rovnoměrná, equal = srovnat na stejné).
+// Dílce se přestaví z přihrádek; zamčené a ruční dílce zůstanou. Každý příkaz = jeden krok Zpět.
+import { buildBoards, spacesOf } from '../../cabinet/spaces.ts';
+import {
+  DOOR_HINGES,
+  SPACE_FRONTS,
+  type Cabinet,
+  type CabinetSpace,
+  type DoorHinge,
+  type SpaceFront,
+  type SpaceNode,
+} from '../../cabinet/types.ts';
+import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { GridPathError, mergeAt, nodeAt, replaceAt, setSplit } from '../../panel-grid/edit.ts';
+import type { GridPath, GridSplit, SplitDir } from '../../panel-grid/types.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { defineCommand, fail, type CommandResult } from '../types.ts';
+import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+
+const PATH: JsonSchema = {
+  type: 'array',
+  items: { type: 'integer', minimum: 0 },
+  description: 'cesta k přihrádce: indexy dílů od kořene ([] = celá skříň; cabinet.spaces ukáže cesty)',
+};
+
+/** Skříň s novými přihrádkami a přestavěnými dílci. */
+export function withSpaces(c: Cabinet, spaces: SpaceNode): Cabinet {
+  if (!c.corpus) fail('invalid', 'Skříň nemá korpus – přihrádky jdou jen ve skříni z pomůcky korpus');
+  return { ...c, spaces, boards: buildBoards(c.corpus, spaces, c.roles, c.boards) };
+}
+
+function change(model: Model, id: Id, fn: (n: SpaceNode, c: Cabinet) => SpaceNode): CommandResult {
+  const c = cabinetOf(model, id);
+  try {
+    return { model: putCabinet(model, withSpaces(c, fn(spacesOf(c), c))) };
+  } catch (e) {
+    if (e instanceof GridPathError) fail('invalid', e.message);
+    throw e;
+  }
+}
+
+/** Kopie přihrádky do n dílů; pár dvířek dělený na sloupce dá každému dílu jedna dvířka. */
+function copies(sp: CabinetSpace, dir: SplitDir, n: number): CabinetSpace[] {
+  return Array.from({ length: n }, (_, i): CabinetSpace => {
+    if (sp.front !== 'doors' || dir !== 'cols') return sp;
+    const hinge: DoorHinge = i < n / 2 ? 'left' : 'right';
+    return { ...sp, front: 'door', hinge };
+  });
+}
+
+export const cabinetSplitSpace = defineCommand<{
+  cabinetId: Id;
+  path: GridPath;
+  dir: SplitDir;
+  count?: number;
+  frontOnly?: boolean;
+}>({
+  name: 'cabinet.splitSpace',
+  label: 'Rozdělit přihrádku',
+  description:
+    'Rozdělí přihrádku path skříně cabinetId na count stejných dílů (výchozí 2): dir cols = svisle ' +
+    '(příčky), rows = vodorovně (pevné police). frontOnly = true dělí jen čelo bez desky (dvoje dvířka ' +
+    'nad sebou). Díly převezmou obsah přihrádky; pár dvířek rozdělený svisle dá jedna dvířka do každého dílu.',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      path: PATH,
+      dir: S.enumOf(['cols', 'rows'], 'cols = svisle (příčka), rows = vodorovně (police)'),
+      count: S.number('počet dílů, výchozí 2', { minimum: 2, maximum: 12 }),
+      frontOnly: { type: 'boolean', description: 'true = dělí jen čelo, bez desky' },
+    },
+    ['cabinetId', 'path', 'dir'],
+  ),
+  examples: [{ cabinetId: '<id skříně>', path: [], dir: 'cols', count: 2 }],
+  run(model, { cabinetId, path, dir, count = 2, frontOnly }) {
+    return change(model, cabinetId, (root) =>
+      replaceAt(root, path, (n) => {
+        if (n.kind !== 'panel') throw new GridPathError('Rozdělit jde jen přihrádka, ne dělení');
+        const children = copies(n as CabinetSpace, dir, Math.round(count));
+        const s: GridSplit<CabinetSpace> = {
+          kind: 'split',
+          dir,
+          sizes: children.map(() => null),
+          children,
+          bar: frontOnly ? 0 : null,
+        };
+        return s;
+      }),
+    );
+  },
+});
+
+export const cabinetMergeSpace = defineCommand<{ cabinetId: Id; path: GridPath }>({
+  name: 'cabinet.mergeSpace',
+  label: 'Sloučit přihrádky',
+  description:
+    'Zruší dělení, ve kterém leží přihrádka path (nebo dělení na path): zůstane jedna přihrádka s obsahem první.',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id, path: PATH }, ['cabinetId', 'path']),
+  run(model, { cabinetId, path }) {
+    if (!path.length && nodeAt(spacesOf(cabinetOf(model, cabinetId)), []).kind === 'panel')
+      fail('invalid', 'Skříň je jedna přihrádka – není co sloučit');
+    return change(model, cabinetId, (root) => mergeAt(root, path));
+  },
+});
+
+export const cabinetSetSpace = defineCommand<{
+  cabinetId: Id;
+  path: GridPath;
+  shelves?: number;
+  front?: SpaceFront;
+  hinge?: DoorHinge;
+}>({
+  name: 'cabinet.setSpace',
+  label: 'Obsah přihrádky',
+  description:
+    'Obsah přihrádky path: počet nastavitelných polic shelves, čelo front (none = otevřená, door = dvířka, ' +
+    'doors = pár dvířek, filler = výplň bez otevírání) a u jedněch dvířek závěs hinge. Dílce se vytvoří samy.',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      path: PATH,
+      shelves: S.number('počet nastavitelných polic', { minimum: 0, maximum: 30 }),
+      front: S.enumOf(SPACE_FRONTS, 'čelo: none / door / doors / filler'),
+      hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
+    },
+    ['cabinetId', 'path'],
+  ),
+  run(model, { cabinetId, path, ...patch }) {
+    return change(model, cabinetId, (root) =>
+      replaceAt(root, path, (n) => {
+        if (n.kind !== 'panel') throw new GridPathError('Obsah má jen přihrádka, ne dělení');
+        const sp = n as CabinetSpace;
+        const next = {
+          ...sp,
+          ...patch,
+          ...(patch.shelves !== undefined && { shelves: Math.round(patch.shelves) }),
+        };
+        return next.front === 'door' && !next.hinge ? { ...next, hinge: 'left' } : next;
+      }),
+    );
+  },
+});
+
+export const cabinetSetSpaceSize = defineCommand<{
+  cabinetId: Id;
+  path: GridPath;
+  size?: number | null;
+  equal?: boolean;
+}>({
+  name: 'cabinet.setSpaceSize',
+  label: 'Velikost přihrádky',
+  description:
+    'Velikost přihrádky path v jejím dělení: size = světlost v mm (šířka sloupce / výška řady), pevná; ' +
+    'null = rovnoměrná (dělí si zbytek s ostatními rovnoměrnými). equal = true srovná všechny díly dělení ' +
+    'na stejné. Kóty v editoru skříně dělají totéž.',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      path: PATH,
+      size: { oneOf: [S.number('světlost (mm)', { minimum: 1 }), { type: 'null' }] },
+      equal: { type: 'boolean', description: 'true = všechny díly dělení stejné' },
+    },
+    ['cabinetId', 'path'],
+  ),
+  run(model, { cabinetId, path, size, equal }) {
+    if (!path.length) fail('invalid', 'Celá skříň nemá velikost v dělení – rozměry mění cabinet.setCorpus');
+    const at = path.slice(0, -1);
+    const i = path[path.length - 1] as number;
+    return change(model, cabinetId, (root) => {
+      const sp = nodeAt(root, at);
+      if (sp.kind !== 'split') throw new GridPathError('Přihrádka neleží v dělení');
+      const split = sp as GridSplit<CabinetSpace>;
+      if (!split.children[i]) throw new GridPathError(`V dělení není díl ${i}`);
+      const sizes = equal
+        ? split.sizes.map(() => null)
+        : split.sizes.map((v, k) => (k !== i ? v : size == null ? null : Math.round(size)));
+      return setSplit(root, at, { sizes });
+    });
+  },
+});

@@ -6,6 +6,8 @@ import type { Id } from '../../ids/index.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, checkMaterial, GROUP, putCabinet, ROLE_ENUM } from './shared.ts';
+import { nextBoardId, spacesOf } from '../../cabinet/spaces.ts';
+import { withSpaces } from './spaces.ts';
 
 export type BoardFields = Partial<Omit<Board, 'id'>>;
 
@@ -24,7 +26,7 @@ export const BOARD_FIELDS: Record<string, JsonSchema> = {
 };
 
 export const cabinetSetBoard = defineCommand<
-  BoardFields & { cabinetId: Id; boardId: string; useRole?: boolean }
+  BoardFields & { cabinetId: Id; boardId: string; useRole?: boolean; locked?: boolean }
 >({
   name: 'cabinet.setBoard',
   label: 'Upravit dílec',
@@ -32,33 +34,36 @@ export const cabinetSetBoard = defineCommand<
     'Změní dílec boardId skříně cabinetId (id dílců ukáže cabinet.list): roli, název, natočení, polohu ' +
     'rohu x / y / z v lokální soustavě skříně (x po šířce zleva, y do hloubky od čela, z od spodku), ' +
     'rozměry length / width / thickness, vlastní materiál a u dvířek stranu závěsu. useRole = true zruší ' +
-    'vlastní materiál (platí materiál role).',
+    'vlastní materiál (platí materiál role). Úprava dílce z přihrádek ho zamkne (přestavba ho nepřepíše); ' +
+    'locked = false zámek zruší a dílec se vrátí podle přihrádek.',
   group: GROUP,
   params: S.object(
     {
       cabinetId: S.id,
       boardId: { type: 'string', description: 'id dílce (d1, d2…)' },
       useRole: { type: 'boolean', description: 'true = materiál podle role' },
+      locked: { type: 'boolean', description: 'false = zrušit zámek ruční úpravy' },
       ...BOARD_FIELDS,
     },
     ['cabinetId', 'boardId'],
   ),
-  run(model, { cabinetId, boardId, useRole, ...p }) {
+  run(model, { cabinetId, boardId, useRole, locked, ...p }) {
     const c = cabinetOf(model, cabinetId);
     const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
     checkMaterial(model, p.materialId);
-    const next: Board = { ...b, ...p };
+    const edited = Object.keys(p).length > 0 || useRole === true;
+    const next: Board = { ...b, ...p, ...(b.gen && edited && locked !== false && { locked: true }) };
     if (useRole) delete (next as { materialId?: unknown }).materialId;
+    if (locked === false) delete (next as { locked?: unknown }).locked;
     const boards = c.boards.map((x) => (x.id === boardId ? next : x));
-    return { model: putCabinet(model, { ...c, boards }) };
+    const unlocked = locked === false && b.locked && c.corpus;
+    return {
+      model: putCabinet(model, unlocked ? withSpaces({ ...c, boards }, spacesOf(c)) : { ...c, boards }),
+    };
   },
 });
 
 type NewBoard = BoardFields & { cabinetId: Id; role: BoardRole };
-
-/** Další volné id dílce (d1, d2…). */
-const nextBoardId = (boards: readonly Board[]) =>
-  `d${Math.max(0, ...boards.map((b) => Number(b.id.replace(/^d/, '')) || 0)) + 1}`;
 
 export const cabinetAddBoard = defineCommand<NewBoard>({
   name: 'cabinet.addBoard',

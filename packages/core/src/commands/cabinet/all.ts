@@ -3,6 +3,7 @@ import { cabinetCreate } from './create.ts';
 import { cabinetAddBoard, cabinetDeleteBoards, cabinetSetBoard } from './boards.ts';
 import { cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
 import { cabinetSetSlope } from './slope.ts';
+import { cabinetMergeSpace, cabinetSetSpace, cabinetSetSpaceSize, cabinetSplitSpace } from './spaces.ts';
 
 export const CABINET_COMMANDS = [
   cabinetCreate,
@@ -13,4 +14,8 @@ export const CABINET_COMMANDS = [
   cabinetAddBoard,
   cabinetDeleteBoards,
   cabinetSetSlope,
+  cabinetSplitSpace,
+  cabinetMergeSpace,
+  cabinetSetSpace,
+  cabinetSetSpaceSize,
 ] as const;

@@ -1,7 +1,7 @@
 // Úpravy skříně (návrh nábytku N1): vlastnosti a poloha skříně, nové rozměry pomůckou korpus (dílce se
 // přegenerují) a nastavení role (materiál, tloušťka, dekor, hrana); dílce v boards.ts. Každý příkaz = jeden
 // krok Zpět.
-import { corpusBoards } from '../../cabinet/corpus.ts';
+import { buildBoards, spacesFromCorpus } from '../../cabinet/spaces.ts';
 import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
@@ -61,8 +61,8 @@ export const cabinetSetCorpus = defineCommand<Partial<CorpusInput> & { cabinetId
   label: 'Rozměry skříně',
   description:
     'Pomůcka korpus na existující skříni: nové rozměry (width, height, depth), sokl, počet polic a dvířek; ' +
-    'co chybí, zůstane z posledního použití. Dílce skříně se přegenerují (ruční úpravy dílců se ztratí – ' +
-    'zámek ručních úprav přijde s etapou N3); poloha, natočení a nastavení rolí zůstanou.',
+    'co chybí, zůstane z posledního použití. Dílce se přestaví; přihrádky zůstanou (počet polic, dvířka ' +
+    'nebo závěs je nahradí jednou přihrádkou), ručně upravené (zamčené) a ruční dílce zůstanou, jak jsou.',
   group: GROUP,
   params: S.object({ cabinetId: S.id, ...CORPUS_FIELDS }, ['cabinetId']),
   run(model, { cabinetId, ...p }) {
@@ -77,7 +77,10 @@ export const cabinetSetCorpus = defineCommand<Partial<CorpusInput> & { cabinetId
     };
     const corpus = corpusFrom({ ...box, ...p });
     checkCorpus(corpus, c.roles);
-    return { model: putCabinet(model, { ...c, corpus, boards: corpusBoards(corpus, c.roles) }) };
+    const reset = p.shelves !== undefined || p.doors !== undefined || p.hinge !== undefined;
+    const spaces = reset || !c.spaces ? spacesFromCorpus(corpus) : c.spaces;
+    const boards = buildBoards(corpus, spaces, c.roles, c.boards);
+    return { model: putCabinet(model, { ...c, corpus, spaces, boards }) };
   },
 });
 
