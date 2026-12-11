@@ -28,7 +28,14 @@ export function closeOrganizer(s: Session) {
   s.changed();
 }
 
-export const organizerState = (s: Session): OrganizerState | null => opened.get(s) ?? null;
+/** Stav Organizátoru; výkres nebo složka, které mezitím zmizely (Zpět, AI), se zapomenou. */
+export function organizerState(s: Session): OrganizerState | null {
+  const st = opened.get(s);
+  if (!st) return null;
+  if (st.sheetId && !s.model.sheets[st.sheetId]) st.sheetId = null;
+  if (st.folderId && !s.model.sheetFolders[st.folderId]) st.folderId = null;
+  return st;
+}
 
 export function pick(s: Session, patch: Partial<OrganizerState>) {
   const st = opened.get(s);

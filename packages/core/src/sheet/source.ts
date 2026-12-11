@@ -54,12 +54,21 @@ export interface Box {
 const points = (p: Primitive): readonly Vec2[] =>
   p.kind === 'text' ? [p.at] : p.kind === 'line' ? p.points : p.polygon;
 
-/** Rozsah kresby: výřez uloženého pohledu, jinak obálka primitiv; prázdná kresba = null. */
+/** Obálka primitiv kresby (jednou na model – volá se při tahu kresby pro všechny ostatní). */
+const boxMemo = modelMemo(
+  (kind: SheetSourceKind, id: string) => `${kind}:${id}`,
+  (m: Model, kind: SheetSourceKind, id: string) => envelope(memo(m, kind, id)),
+  24,
+);
+
+/** Rozsah kresby: výřez uloženého pohledu, jinak obálka primitiv; prázdná nebo chybějící kresba = null. */
 export function sourceBox(m: Model, s: SheetSource): Box | null {
+  if (!sourceExists(m, s)) return null;
   const crop = s.kind === 'view' ? m.views[s.id]?.crop : null;
-  if (crop) return crop;
-  const d = sourceDrawing(m, s);
-  if (!d) return null;
+  return crop ?? boxMemo(m, s.kind, s.id);
+}
+
+function envelope(d: Drawing): Box | null {
   let min = { x: Infinity, y: Infinity };
   let max = { x: -Infinity, y: -Infinity };
   for (const p of d.primitives)
