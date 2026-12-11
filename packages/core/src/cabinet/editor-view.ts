@@ -1,12 +1,13 @@
 // Pohledy editoru skříně (docs/navrh-editor-skrine.md, E1): čelo (pohled zepředu) a svislý řez skříní jako
 // dočasný řez – neukládá se, kreslí ho stejné jádro jako řezy projektu (section/draw.ts, cabinet/section.ts),
-// takže editor ukazuje skříň i s okolím (stěna, podlaha, šikmina). Měřítko 1 : 20, podrobnost jemná
+// z kresby zůstane jen skříň (připomínka uživatele 2026-12-11 / 2). Měřítko 1 : 20, podrobnost jemná
 // (Rozhodl Code editoru 5).
 import { newSection } from '../commands/section/shape.ts';
 import type { Drawing } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { drawSection } from '../section/draw.ts';
+import { drawView } from '../view/draw-view.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { cabinetSolids } from './solids.ts';
@@ -58,17 +59,34 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
   return { ...s, local: { ...s.local, detail: 'fine' } };
 }
 
-/** Kresba pohledu editoru (u = vodorovně po výkrese, y = výška nad ±0). */
+/** Pohled editoru i s půdorysem (malý pohled vedle čela a řezu). */
+export type CabinetEditorDrawing = CabinetEditorView | 'plan';
+
+/** Jen primitiva skříně (připomínka uživatele 2026-12-11 / 2: v editoru bez stěn, desek a střechy). */
+const onlyCabinet = (d: Drawing, id: Id): Drawing => ({
+  ...d,
+  primitives: d.primitives.filter((p) => p.source.elementId === id),
+});
+
+/**
+ * Kresba pohledu editoru (u = vodorovně po výkrese, y = výška nad ±0): jen skříň – okolí (stěny, desky,
+ * střecha) editor neukazuje, šikminu ukáže zaklopení nebo ořez dílců. Půdorys = první pohled podlaží skříně.
+ */
 export function drawCabinetEditorView(
   m: Model,
   cabinetId: Id,
-  view: CabinetEditorView,
+  view: CabinetEditorDrawing,
   at?: number,
 ): Drawing {
   const c = m.cabinets?.[cabinetId];
-  if (!c) return { scale: EDITOR_SCALE, primitives: [], skipped: [] };
+  const none = { scale: EDITOR_SCALE, primitives: [], skipped: [] };
+  if (!c) return none;
+  if (view === 'plan') {
+    const v = Object.values(m.views).find((x) => x.storeyId === c.storeyId);
+    return v ? onlyCabinet(drawView(m, v.id), cabinetId) : none;
+  }
   const s = cabinetEditorSection(m, c, view, at);
-  return drawSection({ ...m, sections: { ...m.sections, [s.id]: s } }, s.id);
+  return onlyCabinet(drawSection({ ...m, sections: { ...m.sections, [s.id]: s } }, s.id), cabinetId);
 }
 
 /** Obdélník dílce v pohledu editoru (u, výška) a nejbližší hloubka za rovinou (výběr dílce klikem). */

@@ -47,3 +47,16 @@ describe(N, () => {
     expect(editorBoardAt(m, a14, 'section', ms)).toBe(shelf.id);
   });
 });
+
+describe('připomínka uživatele 2026-12-11 / 2', () => {
+  it('připomínka 2: editor kreslí jen skříň – čelo, řez i půdorys bez stěn, desek a střechy', () => {
+    const m = scene();
+    const a12 = Object.values(m.cabinets).find((c) => c.mark === 'A12')!;
+    for (const kind of ['front', 'section', 'plan'] as const) {
+      const d = drawCabinetEditorView(m, a12.id, kind);
+      expect(d.primitives.length).toBeGreaterThan(3);
+      expect(d.primitives.every((p) => p.source.elementId === a12.id)).toBe(true);
+    }
+  });
+});
+

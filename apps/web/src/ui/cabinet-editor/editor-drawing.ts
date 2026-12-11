@@ -6,7 +6,6 @@ import {
   cabinetBox,
   cabinetFrame,
   drawCabinetEditorView,
-  drawView,
   editorBoardRects,
   DIM_STEP,
   editorDims,
@@ -18,10 +17,6 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 
 export type EditorViewKind = 'front' | 'section' | 'plan';
-
-/** Půdorys podlaží skříně (první pohled toho podlaží). */
-const planViewOf = (m: Model, storeyId: string) =>
-  Object.values(m.views).find((v) => v.storeyId === storeyId)?.id;
 
 /** Kresba a obdélníky dílců podle verze modelu – výběr dílce ani pohyb myši je nepřepočítává. */
 const drawings = new WeakMap<Model, Map<string, Drawing | null>>();
@@ -46,9 +41,7 @@ export function drawingOf(m: Model, id: string, kind: EditorViewKind): Drawing |
 function computeDrawing(m: Model, id: string, kind: EditorViewKind): Drawing | null {
   const c = m.cabinets?.[id];
   if (!c) return null;
-  if (kind !== 'plan') return drawCabinetEditorView(m, id, kind);
-  const v = planViewOf(m, c.storeyId);
-  return v ? drawView(m, v) : null;
+  return drawCabinetEditorView(m, id, kind);
 }
 
 /** Obrys dílce v souřadnicích kresby pohledu. */
