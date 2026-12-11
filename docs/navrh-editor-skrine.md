@@ -1,4 +1,4 @@
-# Návrh: editor skříně (okno pro návrh nábytku na míru) – k odsouhlasení
+# Návrh: editor skříně (okno pro návrh nábytku na míru) – schváleno 2026-12-11
 
 Pokyn uživatele 2026-12-11: „ano editor do n2 a protoze to bude slozitejsi nez okna zkus se podivat na
 internetu jestli nenajdes nejaky software na vytvareni nabytku kde se budes moci inspirovat ovladanim a jeho
@@ -150,7 +150,7 @@ a vše jde změnit (poučení z KD Max). Šablony jsou data v knihovně (jako ty
 
 Každá etapa: příkazy + dotaz + krok AI, scéna `?ukazka=editor-skrine`, nápověda, přepínač `?flags=nabytek`.
 
-## 6. Otázka pro uživatele
+## 6. Otázka pro uživatele – zodpovězeno 2026-12-11
 
-Hlavní pracovní plocha: **velký pohled na čelo a vedle malé řez / půdorys / 3D (prohoditelné klikem)** –
-doporučeno, jako Polyboard a Mozaik – nebo **čtyři stejně velké pohledy** vedle sebe?
+Hlavní pracovní plocha: uživatel zvolil **velký pohled na čelo a vedle malé řez / půdorys / 3D (prohoditelné
+klikem)** („Velké čelo + malé“). Tím je návrh schválený; etapy E1–E3 patří do N2 nábytku.
