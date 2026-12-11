@@ -1,42 +1,10 @@
 // Výběr povrchu z knihovny povrchů (navrh-povrchove-srafy 4.6; pokyn uživatele 2026-12-11): strom kategorií
 // (Dřevo › fasády, Dlažby, Střešní krytiny…) s hledáním. Hledání i strom počítá jádro (searchAppearances).
 // Použití: výchozí povrch materiálu (editor materiálů) a přetření plochy (info box › Povrchy).
-import { appearanceTree, findAppearance, searchAppearances, type Appearance } from '@bim-light/core';
+import { findAppearance, searchAppearances } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-
-function Chip({ a }: { a: Appearance | undefined }) {
-  return <span class="appearance-chip" style={{ background: a?.color ?? 'transparent' }} />;
-}
-
-function Tree(p: { list: Appearance[]; open: boolean; value: string | null; pick: (id: string) => void }) {
-  return (
-    <div class="appearance-tree">
-      {appearanceTree(p.list).map((b) => (
-        <details key={b.label} open={p.open}>
-          <summary>{b.label}</summary>
-          {b.leaves.map((l) => (
-            <div key={l.key} class="appearance-leaf">
-              {b.leaves.length > 1 && <div class="muted">{l.label}</div>}
-              {l.items.map((a) => (
-                <button
-                  type="button"
-                  key={a.id}
-                  class={a.id === p.value ? 'appearance-item active' : 'appearance-item'}
-                  data-testid={`appearance-${a.id}`}
-                  title={a.colorRef ?? a.name}
-                  onClick={() => p.pick(a.id)}
-                >
-                  <Chip a={a} /> {a.name}
-                </button>
-              ))}
-            </div>
-          ))}
-        </details>
-      ))}
-    </div>
-  );
-}
+import { AppearanceChip as Chip, AppearanceTree as Tree } from './AppearanceTree.tsx';
 
 /** Tlačítko s vybraným povrchem; po rozbalení hledání a strom. `none` = popis volby bez povrchu. */
 export function AppearancePicker(p: {

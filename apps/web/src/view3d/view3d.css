@@ -32,7 +32,7 @@
 .window-3d-bar .bar-pop button {
   justify-content: flex-start;
   text-align: left;
-  white-space: nowrap;
+  max-width: 240px;
 }
 /* Nástroje podle lišty Arditu: textová tlačítka Ořez / Řez, přepínač Persp. / Axon., výběr režimu. */
 /* Nástroje tečou v jedné zalamované řadě s nabídkou rozsahu (méně řádků v úzkém okně). */
@@ -185,4 +185,21 @@
 .view-label-3d b {
   color: var(--ink);
   font-weight: 600;
+}
+
+/* Štítek u kurzoru při tažení povrchu na plochu (navrh-povrchove-srafy 4.7). */
+.drop-label-3d {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  padding: 2px 6px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  max-width: 240px;
+}
+.drop-label-3d.no {
+  border-color: var(--line-strong);
+  color: var(--muted, inherit);
 }

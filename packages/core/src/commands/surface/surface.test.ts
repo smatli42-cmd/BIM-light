@@ -105,4 +105,16 @@ describe('navrh-povrchove-srafy 4.4, 6.2, 6.3 a 8 (P5): příkazy surface.*', ()
     const after = elementFaces(f.model, f.model.elements[wallId]!).find((x) => x.key === 'ref')!;
     expect(facePlace(after, { angle: 90 }).angle).toBeCloseTo(edge);
   });
+
+  it('Rozhodl Code 21 (Shift při přetažení): similar přetře i ostatní plochy prvku se stejným povrchem, jiné ne', () => {
+    const { f, wallId, larch } = setup();
+    const look = (k: string) => elementFaces(f.model, f.model.elements[wallId]!).find((x) => x.key === k)!;
+    f.run('surface.paint', { elementId: wallId, face: 'opp', appearanceId: 'povrch.cihla-cervena' });
+    f.run('surface.paint', { elementId: wallId, face: 'ref', appearanceId: larch, similar: true });
+    expect(look('ref').appearanceId).toBe(larch);
+    expect(look('opp').appearanceId).toBe('povrch.cihla-cervena');
+    f.run('surface.paint', { elementId: wallId, face: 'opp', appearanceId: larch });
+    f.run('surface.paint', { elementId: wallId, face: 'ref', appearanceId: null, similar: true });
+    expect([look('ref').painted, look('opp').painted]).toEqual([false, false]);
+  });
 });

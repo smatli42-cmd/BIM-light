@@ -45,3 +45,10 @@
 .appearance-leaf {
   padding-left: 10px;
 }
+.appearances-panel input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+}
+.appearances-panel .appearance-item[draggable='true'] {
+  cursor: grab;
+}

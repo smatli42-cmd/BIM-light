@@ -36,14 +36,20 @@ function patch(el: Element, key: string, next: SurfaceOverride): Element {
   return withSurfaces(el, { ...el.surfaces, [key]: next });
 }
 
-export const surfacePaint = defineCommand<{ elementId: Id; face: string; appearanceId: string | null }>({
+export const surfacePaint = defineCommand<{
+  elementId: Id;
+  face: string;
+  appearanceId: string | null;
+  similar?: boolean;
+}>({
   name: 'surface.paint',
   label: 'Přetřít plochu',
   description:
     'Přetře vnější plochu prvku (líc stěny ref / opp, horní líc desky top, rovinu střechy plane:<i>) ' +
     'povrchem z knihovny povrchů (appearance.list): kreslí se jeho povrchová šrafa a barva. Jen grafika – ' +
     'nemění tloušťku, skladbu ani materiál. appearanceId null = zrušit přetření (výchozí povrch materiálu ' +
-    'krajní vrstvy). Plochy v místnosti mají úpravy povrchu (covering.setZone).',
+    'krajní vrstvy). similar = i ostatní plochy prvku se stejným povrchem jako tato (Archicad All Similar ' +
+    'Faces; přetažení se Shiftem). Plochy v místnosti mají úpravy povrchu (covering.setZone).',
   group: 'Povrchy',
   params: S.object(
     {
@@ -53,18 +59,24 @@ export const surfacePaint = defineCommand<{ elementId: Id; face: string; appeara
         oneOf: [{ type: 'string' }, { type: 'null' }],
         description: 'povrch z appearance.list, null = zrušit přetření',
       },
+      similar: { type: 'boolean', description: 'i ostatní plochy prvku se stejným povrchem' },
     },
     ['elementId', 'face', 'appearanceId'],
   ),
   run(model, p) {
     const el = surfaceElementOf(model, p.elementId);
-    faceOf(model, el, p.face);
+    const face = faceOf(model, el, p.face);
     const look = p.appearanceId;
     const display = look ? withAppearance(model.display, look) : model.display;
     if (!display) fail('not-found', `Povrch ${look} neexistuje`);
-    const { appearanceId: _old, ...rest } = el.surfaces?.[p.face] ?? {};
-    const next = look ? { ...rest, appearanceId: look } : rest;
-    return { model: putElements({ ...model, display }, [patch(el, p.face, next)]) };
+    const keys = p.similar
+      ? elementFaces(model, el).flatMap((f) => (f.appearanceId === face.appearanceId ? [f.key] : []))
+      : [p.face];
+    const painted = keys.reduce((e, key) => {
+      const { appearanceId: _old, ...rest } = e.surfaces?.[key] ?? {};
+      return patch(e, key, look ? { ...rest, appearanceId: look } : rest);
+    }, el);
+    return { model: putElements({ ...model, display }, [painted]) };
   },
 });
 

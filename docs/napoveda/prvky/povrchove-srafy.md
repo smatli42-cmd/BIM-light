@@ -45,6 +45,11 @@ odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a 
   materiál ani tloušťka se nemění) – a **Natočení vzoru** navíc k natočení povrchu (`surface.setPattern`). **Automaticky** přepis smaže (`surface.reset`).
   Přepis drží i po změně prvku (je vztažený k automatickému počátku plochy). Posun počátku a natočení
   podle hrany zatím jen příkazem (`surface.setPattern` › `origin`, `alignEdge`; body dá `surface.originPoints`).
+- **Přetáhnout povrch myší:** panel **Povrchy** (vpravo, ikona vzoru) › najdi povrch › chyť ho a táhni do 3D
+  okna. Plocha pod kurzorem se podbarví a štítek řekne, co se přetře (např. „Bobrovka → Rovina střechy 1“);
+  puštěním se přetře (`surface.paint`, Ctrl+Z vrátí). Se **Shiftem** se přetřou i ostatní plochy prvku se
+  stejným povrchem (obě roviny střechy). Táhnout jde i řádek v panelu **Materiály** – přetře výchozím povrchem
+  materiálu. Esc nebo puštění mimo nic nezmění. Půdorys a pohled zatím jen přes info box.
 - **Vlastní vzor:** `hatch.create` založí modelovou šrafu (např. prkna 120 mm), `hatch.update` ji upraví;
   vlastní povrch ji pak použije. Modelová šrafa nemůže být šrafou řezu.
 - Materiály z knihovny materiálů s výchozím povrchem: Obklad dřevěný fasádní, Terasová prkna, Dlažba
@@ -63,8 +68,8 @@ hustší než 0,5 mm (cihelný obklad v 1 : 500), vzor se nekreslí – výkres 
 - **Štít jiným obkladem:** vyber štítovou stěnu › Povrchy › Protější líc (nebo líc u reference – ten, který je
   venku) › Povrch › hledej „cihla“ › Lícová cihla červená. AI: `surface.faces` (plocha s normálou ven),
   `appearance.list` a `surface.paint`.
-- **Plechová střecha:** vyber střechu › Povrchy › každá rovina › Povrch › Střešní krytiny › Plech na stojatou
-  drážku antracit.
+- **Plechová střecha:** panel Povrchy › hledej „plech“ › Plech na stojatou drážku antracit › táhni se Shiftem
+  na střechu ve 3D (obě roviny najednou). Nebo vyber střechu › Povrchy › každá rovina › Povrch.
 - **Terasa kolmo k domu:** vyber desku terasy › Povrchy › Horní líc › Natočení vzoru 90.
 - Vyzkoušej [ukázku](ukazka:povrchove-srafy) a [knihovnu povrchů](ukazka:knihovna-materialu).
 

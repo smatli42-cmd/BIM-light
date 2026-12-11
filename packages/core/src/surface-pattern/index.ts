@@ -6,3 +6,4 @@ export * from './element-3d.ts';
 export * from './anchor.ts';
 export * from './faces.ts';
 export * from './override.ts';
+export * from './pick.ts';

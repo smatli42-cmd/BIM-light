@@ -3,6 +3,7 @@ import { Box3, Vector3 } from 'three';
 import type { Session } from '../session/session.ts';
 import type { Box3D } from './clip.ts';
 import { active3d } from './state.ts';
+import { dropTarget } from './use-appearance-drop.tsx';
 import type { Viewer } from './viewer.ts';
 
 export interface TestHook3D {
@@ -36,6 +37,11 @@ export interface TestHook3D {
   };
   /** Bod stránky (px), kde klik trefí prvek `id` (hledá v mřížce po 8 px), nebo null. */
   hitOf(id: string): { x: number; y: number } | null;
+  /** Bod stránky (px) uprostřed zásahů plochy `face` prvku `id` puštěným povrchem (mřížka 12 px) a počet
+   *  zásahů (jak velká je plocha vidět), nebo null. */
+  faceHitOf(id: string, face: string): { x: number; y: number; count: number } | null;
+  /** Počet zvýrazněných ploch při tažení povrchu (face-highlight.ts). */
+  highlighted(): number;
   /** Úchyt roviny řezu v px stránky, nebo null. */
   cutHandle(): { x: number; y: number } | null;
 }
@@ -85,6 +91,23 @@ function jointsOf(v: Viewer): { jointMeshes: number; joints: number } {
   return { jointMeshes: lines.length, joints: lines.reduce((n, l) => n + (l.userData.count as number), 0) };
 }
 
+/** Body mřížky plátna po `step` px, kde platí `ok` (všechny, nebo jen první), v px stránky. */
+function gridHits(v: Viewer, ok: (x: number, y: number) => boolean, step: number, all: boolean) {
+  const r = v.canvas.getBoundingClientRect();
+  const out: { x: number; y: number }[] = [];
+  for (let y = step / 2; y < r.height; y += step)
+    for (let x = step / 2; x < r.width; x += step)
+      if (ok(x, y) && out.push({ x: x + r.left, y: y + r.top }) && !all) return out;
+  return out;
+}
+const firstHit = (v: Viewer, ok: (x: number, y: number) => boolean) => gridHits(v, ok, 8, false)[0] ?? null;
+/** Prostřední zásah – ne kraj plochy u hrany. */
+const middleHit = (v: Viewer, ok: (x: number, y: number) => boolean) => {
+  const all = gridHits(v, ok, 12, true);
+  const p = all[Math.floor(all.length / 2)];
+  return p ? { ...p, count: all.length } : null;
+};
+
 export function installTestHook3D(s: Session, v: Viewer): () => void {
   window.__bim3d = {
     elements: () => v.elementIds,
@@ -116,13 +139,13 @@ export function installTestHook3D(s: Session, v: Viewer): () => void {
       sheets: v.root.children.reduce((n, g) => n + (g.userData.sheets ? g.children.length : 0), 0),
       ...jointsOf(v),
     }),
-    hitOf(id) {
-      const r = v.canvas.getBoundingClientRect();
-      for (let y = 4; y < r.height; y += 8)
-        for (let x = 4; x < r.width; x += 8)
-          if (v.pickAll(x, y)[0] === id) return { x: x + r.left, y: y + r.top };
-      return null;
-    },
+    hitOf: (id) => firstHit(v, (x, y) => v.pickAll(x, y)[0] === id),
+    faceHitOf: (id, face) =>
+      middleHit(v, (x, y) => {
+        const t = dropTarget(s, v, x, y, false);
+        return t?.elementId === id && t.face.key === face;
+      }),
+    highlighted: () => v.overlay.children.length / 2,
     cutHandle() {
       const c = active3d(s).cutPlane;
       if (!c) return null;

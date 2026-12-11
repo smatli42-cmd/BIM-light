@@ -236,6 +236,15 @@ NCS, rozměry formátů z veřejných údajů výrobců jako fakta (lícovka 240
 200 × 100, taška 300 × 330, šindel 1000 × 333). Textury jen odkazem na CC0 (ambientCG, Poly Haven), nic
 z komerčních programů.
 
+### 4.7 Přetažení povrchu na plochu ve 3D (pokyn uživatele 2026-12-11)
+
+„Povrchový materiál se dá myší přetáhnout ze seznamu přímo na plochu ve 3D.“ Praxe: Twinmotion táhne
+materiál z knihovny na objekt, Archicad Surface Painter a Revit Paint zvýrazní plochu pod kurzorem a přetřou
+jednu plochu; Archicad má „All Similar Faces“, SketchUp Ctrl / Shift pro sousední a stejné plochy.
+Odkud: panel **Povrchy** (strom s hledáním) a řádek v panelu **Materiály** (táhne výchozí povrch materiálu).
+Při tažení nad 3D: plocha pod kurzorem se podbarví a orámuje, štítek „povrch → plocha“ (nebo proč sem ne).
+Puštění = `surface.paint` (jeden krok Zpět, stejný výsledek z info boxu i AI). Esc nebo puštění mimo nic nemění.
+
 ## 5. Kde se kreslí
 
 | Kde | Které plochy | Položka / volba | Výchozí Projekt | Výchozí Studie |
@@ -314,6 +323,7 @@ Natočení = natočení materiálu + natočení plochy, kolem počátku (`rotate
 | Knihovna šraf | přepínač **Kreslicí (mm na papíře) / Modelová (mm skutečnosti)**. U modelové pole **Dílec**: šířka, výška, spára, vazba, zarovnání. Jsou to tatáž pole jako formát dlaždice (`TILE_FIELDS`, SchemaForm). Náhled kreslí dílec ve skutečném měřítku s kótou |
 | Info box prvku | řádek „Povrchy: 2 přepsané“ s tlačítkem Automaticky vše |
 | Info box › Plocha povrchu | materiál a zdroj, šrafa, natočení, Posunout počátek, Podle hrany, zámek, Automaticky |
+| Panel Povrchy (vpravo) | strom povrchů s hledáním; povrch se táhne na plochu ve 3D (4.7) |
 | Lišta 3D okna | vedle tlačítka Spáry tlačítko **Šrafy povrchů** (volba pohledu, jinak styl) |
 | Nastavení zobrazení | položky „povrchová šrafa“ u Stěn, Desek, Střech a Úprav povrchů (půdorys / pohled / řez), význam čáry „vzor povrchu“ |
 
@@ -327,7 +337,7 @@ generuje formulář, kontrola i nástroj AI.
 | `hatch.create` | `name`, `units`, `module?`, `families?`, `group?` | nová šrafa v knihovně projektu (dílec = jen rozměry) |
 | `hatch.update` | `id` + totéž | úprava šrafy (projeví se u všech materiálů, základ 34) |
 | `material.update` (rozšíření) | `appearanceId` | výchozí povrch materiálu; totéž `material.create` a `createMany` |
-| `surface.paint` | `elementId`, `face`, `appearanceId \| null` | přetření plochy prvku povrchem (null = zrušit). Plocha v místnosti → odkaz na `covering.setZone` |
+| `surface.paint` | `elementId`, `face`, `appearanceId \| null`, `similar?` | přetření plochy prvku povrchem (null = zrušit; `similar` = i plochy prvku se stejným povrchem, přetažení se Shiftem). Plocha v místnosti → odkaz na `covering.setZone` |
 | `appearance.create / update / delete` | povrch (název, kategorie, barva, šrafa, natočení, textura) | vlastní povrch; mazání s náhradou přepíše materiály a přetřené plochy |
 | `surface.setPattern` | `elementId`, `face`, `origin?`, `at?` (bod na ploše), `angle?`, `alignEdge?` | ruční ukotvení (přepis se zámkem) |
 | `surface.reset` | `elementId`, `face?`, `what: 'paint' \| 'pattern' \| 'all'` | Automaticky (bez `face` = všechny plochy prvku) |
@@ -408,6 +418,13 @@ výkresové listy (`sheet/`) se nemění. Trám a skříně se připojí pozděj
 18. **Úprava povrchu v místnosti** bere povrch přes svůj materiál (výchozí povrch); přímý výběr povrchu
     v typu úpravy přijde s etapou covering.surfacePattern.
 19. **Smazání povrchu** chce náhradu, když ho drží materiál nebo přetření; bez použití se smaže hned.
+20. **Plocha pod kurzorem ve 3D** podle bodu a normály zásahu (`elementFaceAt`): normála odliší líc od ostění,
+    čela a horní hrany, vzdálenost do 15 mm od roviny a obdélník plochy odliší roviny střechy. Ostění,
+    čela a plochy jiných prvků (okna, schody) se přetažením nepřetírají – štítek řekne proč.
+21. **Shift při puštění = i ostatní plochy prvku se stejným povrchem** (Archicad All Similar Faces): obě roviny
+    sedlové střechy, obě strany příčky. Jeden příkaz `surface.paint › similar`, jeden krok Zpět.
+22. **Tažení jen do 3D okna**; půdorys a pohled přijdou s nástrojem Přetřít (klik místo tažení, fronta PS-2),
+    protože tam je třeba vybrat stranu stěny a plochu v 2D jinak než paprskem.
 
 ## 11. Otázka pro uživatele – zodpovězeno
 

@@ -178,4 +178,31 @@ describe('AI scénář: povrchové šrafy – modelový vzor prken a materiál f
       source: 'paint',
     });
   });
+
+  it('navrh-povrchove-srafy 4.7 (Rozhodl Code 21): obě roviny sedlové střechy bobrovkou jedním příkazem (similar)', () => {
+    const c = start();
+    const roofType = must(c.ai.call<{ id: string }[]>('roofType.list')[0]);
+    const [roof] = c.ai.call<string[]>('roof.create', {
+      storeyId: c.storeyId,
+      typeId: roofType.id,
+      rect: { a: { x: 0, y: 0 }, b: { x: 8000, y: 5000 } },
+      shape: 'gable',
+      slope: 35,
+      refOffset: 3000,
+    });
+    const [tile] = c.ai.call<LookRow[]>('appearance.list', { q: 'bobrovka' });
+    const planes = c.ai.call<Face[]>('surface.faces', { elementId: must(roof) });
+    expect(planes.length).toBe(2);
+    c.ai.call('surface.paint', {
+      elementId: must(roof),
+      face: must(planes[0]).key,
+      appearanceId: must(tile).id,
+      similar: true,
+    });
+    const after = c.ai.call<Face[]>('surface.faces', { elementId: must(roof) });
+    expect(after.map((f) => [f.source, f.appearanceName])).toEqual([
+      ['paint', must(tile).name],
+      ['paint', must(tile).name],
+    ]);
+  });
 });

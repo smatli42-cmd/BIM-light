@@ -17,7 +17,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | PS-1 | střední | A | Klíč roviny střechy = index okapové hrany (navrh 9); příkazy měnící obrys střechy zatím `surfaces` nepřečíslují – přepis se může přesunout na jinou rovinu (`surface-pattern/faces.ts`, `commands/roof/`). |
-| PS-2 | nízký | B | P5b ovládání myší: výběr plochy Tabem, křížek počátku s přichycením, Podle hrany klikem, nástroj Přetřít – zatím jen info box a příkazy (navrh 6.2, 6.3). |
+| PS-2 | nízký | B | P5b ovládání myší: výběr plochy Tabem, křížek počátku s přichycením, Podle hrany klikem, nástroj Přetřít (i do půdorysu a pohledu, navrh 10 bod 22) – zatím info box, příkazy a přetažení povrchu do 3D (navrh 4.7, 6.2, 6.3). |
 | PS-3 | nízký | A | Obrys líce stěny je obdélník do nejvyššího bodu (stěna pod střechou) – `surface.faces › area` u štítu nadsadí plochu; kresba je oříznutá pohledem (`surface-pattern/faces.ts`). |
 | PS-4 | nízký | B | Ve 3D jde id sítě přetřené plochy podle materiálu vrstvy (`pattern:<prvek>|<materiál vrstvy>:<n>`), ne přetřeného (`view3d/surface-pattern-lines.ts`). |
 

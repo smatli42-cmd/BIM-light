@@ -21,6 +21,7 @@ import { cursor3D } from './tool-3d.ts';
 import { active3d, close3D, focus3D, is3DFocused, show3D, view3d } from './state.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHover3D } from './use-hover-3d.ts';
+import { AppearanceDrop } from './use-appearance-drop.tsx';
 import { cssVar, useViewer } from './use-viewer.ts';
 import type { Viewer } from './viewer.ts';
 import { Tabs3D } from './Tabs3D.tsx';
@@ -228,6 +229,7 @@ export function View3DWindow({ s }: { s: Session }) {
         </span>
         <canvas ref={canvas} class="drawing" data-testid="canvas-3d" style={{ cursor: cursor3D(s) }} />
         {hover && <ElementCard s={s} id={hover.id} at={hover.at} order={hover.order} />}
+        <AppearanceDrop s={s} viewer={viewer} />
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         {st.reveal && (
           <div class="reveal-frame" data-testid="reveal-frame">

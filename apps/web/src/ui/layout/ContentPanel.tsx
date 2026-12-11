@@ -16,11 +16,14 @@ import { LayersPanel } from '../LayersPanel.tsx';
 import { layerEdit } from '../layers-edit.ts';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { MaterialsPanel } from '../MaterialsPanel.tsx';
+import { AppearancesPanel } from '../materials/AppearancesPanel.tsx';
+import { flag } from '../../flags.ts';
 import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
 import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
 
-type Section = 'contents' | 'info' | 'layers' | 'types' | 'materials' | 'hatches' | 'ai' | 'help';
+type Section =
+  'contents' | 'info' | 'layers' | 'types' | 'materials' | 'appearances' | 'hatches' | 'ai' | 'help';
 /** Typy se upravují ve vlastním okně Editor typů, ne v panelu. */
 const ALL_SECTIONS: [Section, IconName, string][] = [
   ['contents', 'contents', 'Obsah'],
@@ -29,12 +32,14 @@ const ALL_SECTIONS: [Section, IconName, string][] = [
   ['layers', 'layers', 'Vrstvy'],
   ['types', 'wall-types', 'Editor typů'],
   ['materials', 'materials', 'Materiály'],
+  // Knihovna povrchů k přetažení na plochu ve 3D (navrh-povrchove-srafy 4.7); za přepínačem.
+  ['appearances', 'surface-pattern', 'Povrchy'],
   ['hatches', 'hatches', 'Šrafy'],
   ['ai', 'ai', 'AI'],
   // Nápověda (rozhodnutí 2026-11-30, návrh nápovědy 9 bod 1); otevře ji i ?napoveda=<id>.
   ['help', 'book', 'Nápověda'],
 ];
-const SECTIONS = ALL_SECTIONS;
+const sections = () => ALL_SECTIONS.filter(([id]) => id !== 'appearances' || flag('povrchove-srafy'));
 
 export function ContentPanel({ s }: { s: Session }) {
   useSession(s);
@@ -48,7 +53,7 @@ export function ContentPanel({ s }: { s: Session }) {
   useEffect(() => {
     if (layersRequest > 0) setOpen('layers');
   }, [layersRequest]);
-  const title = SECTIONS.find((x) => x[0] === open)?.[2] ?? '';
+  const title = sections().find((x) => x[0] === open)?.[2] ?? '';
   return (
     <>
       {open && <Splitter panel="content" dir={-1} />}
@@ -62,7 +67,7 @@ export function ContentPanel({ s }: { s: Session }) {
         </aside>
       )}
       <nav class="sections" aria-label="Sekce panelu">
-        {SECTIONS.map(([id, icon, label]) => (
+        {sections().map(([id, icon, label]) => (
           <IconButton
             key={id}
             icon={icon}
@@ -89,6 +94,7 @@ function SectionBody({ s, open }: { s: Session; open: Section }) {
       )}
       {open === 'layers' && <LayersPanel s={s} />}
       {open === 'materials' && <MaterialsPanel s={s} />}
+      {open === 'appearances' && <AppearancesPanel s={s} />}
       {open === 'hatches' && <HatchLibrary />}
       {open === 'ai' && (
         <Guard name="Okno AI">
