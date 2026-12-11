@@ -215,3 +215,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     řezu jen svislými souřadnicemi (y, z) – po posunu řezu zůstane. Na výkresový list přijde s výkresem atypu.
 44. V okně editoru platí Ctrl+Z / Ctrl+Y a Delete (smaže vybrané dílce, kótu, nebo vyprázdní přihrádku).
 
+45. Ikona lišty na vybrané dělení (nebo bez výběru na celou skříň) působí na všechny přihrádky uvnitř
+    (Polyboard); dřív je tiše vynechala – příčina připomínky „závěsy vpravo jsou vlevo“ (značka A platí).
+46. Zrcadlení skříně zrcadlí i přihrádky (pořadí sloupců, závěs jedněch dvířek) a přepíše klíče dílců;
+    zamčené a smazané dílce zůstanou u své přihrádky. Řez editoru a kóty čela a půdorysu se překlopí.
