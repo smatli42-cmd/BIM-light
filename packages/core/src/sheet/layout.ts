@@ -1,0 +1,69 @@
+// Rozložení kreseb na papíře (návrh výkresových listů 3.5, Rozhodl Code 4): bod pohledu `anchor` leží na papíře
+// v bodě `at`, obsah se zmenší měřítkem pohledu. Obdélník kresby na papíře (mm) slouží k tažení, přichycení,
+// hledání volného místa a titulku. Chybějící pohled má náhradní obdélník (zvýrazněný „chybí pohled“).
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import type { Rect } from './formats.ts';
+import { frameRect } from './formats.ts';
+import { sourceBox, sourceInfo, type Box } from './source.ts';
+import { titleBlockRect } from './title-block.ts';
+import type { Sheet, SheetDrawing, SheetSource } from './types.ts';
+
+/** Náhradní velikost kresby chybějícího pohledu (mm na papíře). */
+export const MISSING_SIZE = { w: 60, h: 30 } as const;
+/** Mezera mezi kresbou a titulkem a mezi kresbami při hledání místa (mm). */
+export const TITLE_GAP = 4;
+export const PLACE_GAP = 10;
+
+/** Převod bodu kresby pohledu na papír. */
+export const toPaper = (d: Pick<SheetDrawing, 'anchor' | 'at'>, scale: number, p: Vec2): Vec2 => ({
+  x: d.at.x + (p.x - d.anchor.x) / scale,
+  y: d.at.y + (p.y - d.anchor.y) / scale,
+});
+
+/** Obdélník kresby na papíře (mm). */
+export function drawingRect(m: Model, d: SheetDrawing): Rect {
+  const info = sourceInfo(m, d.source);
+  const box = info && sourceBox(m, d.source);
+  if (!info || !box)
+    return { x: d.at.x - MISSING_SIZE.w / 2, y: d.at.y - MISSING_SIZE.h / 2, ...MISSING_SIZE };
+  const a = toPaper(d, info.scale, box.min);
+  const b = toPaper(d, info.scale, box.max);
+  return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+}
+
+/** Střed rozsahu kresby pohledu = výchozí `anchor` nové kresby. */
+export function boxCenter(box: Box | null): Vec2 {
+  return box ? { x: (box.min.x + box.max.x) / 2, y: (box.min.y + box.max.y) / 2 } : { x: 0, y: 0 };
+}
+
+const overlaps = (a: Rect, b: Rect, gap: number) =>
+  a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+
+/** Velikost kresby pohledu na papíře (mm). */
+export function sourceSize(m: Model, s: SheetSource): { w: number; h: number } {
+  const info = sourceInfo(m, s);
+  const box = info && sourceBox(m, s);
+  if (!info || !box) return MISSING_SIZE;
+  return { w: (box.max.x - box.min.x) / info.scale, h: (box.max.y - box.min.y) / info.scale };
+}
+
+/**
+ * Volné místo pro novou kresbu (3.5): nad razítkem, zleva doprava a shora dolů, s mezerou od ostatních
+ * kreseb. Vrátí střed; když se nikam nevejde, střed rámečku.
+ */
+export function freeSpot(m: Model, sheet: Sheet, size: { w: number; h: number }): Vec2 {
+  const frame = frameRect(sheet.format);
+  const block = titleBlockRect(frame);
+  const taken = [block, ...sheet.drawings.map((d) => drawingRect(m, d))];
+  const w = size.w + TITLE_GAP * 2;
+  const h = size.h + TITLE_GAP * 3;
+  const step = 5;
+  for (let y = frame.y + frame.h - PLACE_GAP - h; y >= frame.y + PLACE_GAP; y -= step)
+    for (let x = frame.x + PLACE_GAP; x + w <= frame.x + frame.w - PLACE_GAP; x += step) {
+      const r = { x, y, w, h };
+      if (!taken.some((t) => overlaps(r, t, PLACE_GAP / 2)))
+        return { x: x + w / 2, y: y + h / 2 + TITLE_GAP };
+    }
+  return { x: frame.x + frame.w / 2, y: frame.y + frame.h / 2 };
+}

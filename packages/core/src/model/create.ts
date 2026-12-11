@@ -70,6 +70,8 @@ type BaseModel = Omit<
   | 'groups'
   | 'groupTypes'
   | 'drafts'
+  | 'sheets'
+  | 'sheetFolders'
   | keyof ReturnType<typeof emptySectionData>
   | keyof ReturnType<typeof emptyElectroData>
 >;
@@ -168,4 +170,11 @@ function emptyProject(newId: IdGenerator, name: string): CoreProject {
 }
 
 /** Prázdné části nového projektu (řezy, elektro, typy oken a dveří). */
-const emptyParts = () => ({ windowTypes: {}, drafts: {}, ...emptySectionData(), ...emptyElectroData() });
+const emptyParts = () => ({
+  windowTypes: {},
+  drafts: {},
+  sheets: {},
+  sheetFolders: {},
+  ...emptySectionData(),
+  ...emptyElectroData(),
+});

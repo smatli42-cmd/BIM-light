@@ -1,0 +1,91 @@
+// Pole razítka (návrh výkresových listů 3.6): hodnota se bere z informací o projektu, ze složky a z výkresu.
+// Pole se ukládá klíčem (Rozhodl Code 6) – přejmenování pole razítko nerozbije. V3 z tohoto seznamu vznikne
+// nabídka „Vložit pole“ editoru razítka.
+import { infoFieldDef, PROJECT_NAME_KEY } from '../project-info/fields.ts';
+import { customField, infoValue } from '../project-info/info.ts';
+import type { Model } from '../model/types.ts';
+import { autoNumber, foldersOf, sheetNumber, sheetOfCount } from './folders.ts';
+import { formatLabel } from './formats.ts';
+import { sourceInfo } from './source.ts';
+import type { Sheet, SheetData } from './types.ts';
+
+/** Pole výkresu (skupina Výkres) – nejsou v informacích o projektu. */
+export const SHEET_FIELDS: readonly { key: string; label: string }[] = [
+  { key: 'sheetName', label: 'Název výkresu' },
+  { key: 'sheetNumber', label: 'Číslo výkresu' },
+  { key: 'sheetScale', label: 'Měřítko' },
+  { key: 'sheetFormat', label: 'Formát' },
+  { key: 'sheetOf', label: 'Výkres X z Y' },
+  { key: 'part', label: 'Část dokumentace' },
+  { key: 'drawnBy', label: 'Vypracoval' },
+  { key: 'checkedBy', label: 'Kontroloval' },
+  { key: 'issueDate', label: 'Datum vydání' },
+  { key: 'revision', label: 'Změna' },
+  { key: 'status', label: 'Status' },
+];
+
+/** Údaje výkresu a jejich výchozí hodnota z informací o projektu (Rozhodl Code 7). */
+const DATA_DEFAULT: Readonly<Record<keyof SheetData, string>> = {
+  drawnBy: 'drawnBy',
+  checkedBy: 'checkedBy',
+  issueDate: 'date',
+  revision: 'documentVersion',
+  status: 'status',
+};
+
+/** Měřítko do razítka: jedno = „1:50“, víc = „dle výkresu“, žádná kresba = prázdné (3.4). */
+export function sheetScale(m: Model, sheet: Sheet): string {
+  const scales = new Set(sheet.drawings.map((d) => sourceInfo(m, d.source)?.scale).filter((s) => !!s));
+  if (scales.size === 0) return '';
+  return scales.size === 1 ? `1:${[...scales][0]}` : 'dle výkresu';
+}
+
+/** Název výkresu: zadaný, jinak název první kresby (automatický název 3.4), jinak „Výkres“. */
+export function sheetName(m: Model, sheet: Sheet): string {
+  if (sheet.name) return sheet.name;
+  for (const d of sheet.drawings) {
+    const n = d.title ?? sourceInfo(m, d.source)?.name;
+    if (n) return n;
+  }
+  return 'Výkres';
+}
+
+/** Údaj výkresu s výchozí hodnotou z projektu. */
+export function sheetDataValue(m: Model, sheet: Sheet, key: keyof SheetData): string {
+  return sheet.data[key] ?? infoValue(m, DATA_DEFAULT[key]);
+}
+
+/** Hodnota pole razítka podle klíče; neznámé pole = prázdné. */
+export function sheetFieldValue(m: Model, sheet: Sheet, key: string): string {
+  const folder = sheet.folderId ? foldersOf(m)[sheet.folderId] : undefined;
+  switch (key) {
+    case 'sheetName':
+      return sheetName(m, sheet);
+    case 'sheetNumber':
+      return sheetNumber(m, sheet);
+    case 'sheetScale':
+      return sheetScale(m, sheet);
+    case 'sheetFormat':
+      return formatLabel(sheet.format);
+    case 'sheetOf': {
+      const { index, count } = sheetOfCount(m, sheet);
+      return index > 0 ? `${index} z ${count}` : '';
+    }
+    case 'part':
+      return folder?.name ?? '';
+    case 'stage':
+      return folder?.stage || infoValue(m, 'stage');
+    case 'drawnBy':
+    case 'checkedBy':
+    case 'issueDate':
+    case 'revision':
+    case 'status':
+      return sheetDataValue(m, sheet, key);
+  }
+  if (key === PROJECT_NAME_KEY || infoFieldDef(key) || customField(m, key)) return infoValue(m, key);
+  return '';
+}
+
+/** Je číslo výkresu automatické (pro „(auto)“ v panelu)? */
+export const isAutoNumber = (m: Model, sheet: Sheet): boolean =>
+  sheet.number === undefined && autoNumber(m, sheet) !== '';

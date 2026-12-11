@@ -91,9 +91,11 @@ import { SECTION_COMMANDS } from './section/all.ts';
 import { ELECTRO_COMMANDS } from './electro/all.ts';
 import { PROJECT_COMMANDS } from './project/all.ts';
 import { DRAFT_COMMANDS } from './draft/draft.ts';
+import { SHEET_COMMANDS } from './sheet/all.ts';
 
 export const CORE_COMMANDS = [
   ...PROJECT_COMMANDS,
+  ...SHEET_COMMANDS,
   wallCreate,
   wallChain,
   wallDelete,

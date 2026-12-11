@@ -1,0 +1,63 @@
+// AI scénář Výkresy (návrh výkresových listů 3.9, etapa V2): „Vytvoř výkres D.1.1 s půdorysem 1.NP a řezem A
+// vedle a vyplň vypracoval.“ AI založí složku z předvolby, umístí podlaží (uloží se jako pohled) do nového
+// výkresu, řez vedle, vyplní údaj výkresu a z dotazů ověří číslo, měřítko a polohu kreseb.
+import { describe, expect, it } from 'vitest';
+import { room, start } from './scenario-helpers.ts';
+
+interface Row {
+  id: string;
+  number: string;
+  name: string;
+  scale: string;
+  drawings: number;
+}
+interface List {
+  folders: { id: string; prefix: string; sheets: Row[] }[];
+  unfiled: Row[];
+}
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface Sheet {
+  number: string;
+  data: Record<string, string>;
+  drawings: { id: string; source: { kind: string; name: string }; rect: Rect; missing: boolean }[];
+}
+
+describe('AI scénář: výkresy (V2)', () => {
+  it('navrh-vykresove-listy / 3.9: výkres D.1.1 s půdorysem 1.NP a řezem A vedle, vyplněný vypracoval', () => {
+    const c = start();
+    room(c);
+    const [sectionId] = c.ai.call<string[]>('section.create', {
+      start: { x: -1000, y: 2000 },
+      end: { x: 7000, y: 2000 },
+    });
+    const [folderId] = c.ai.call<string[]>('sheetFolder.create', { preset: 'architektura' });
+    const [sheetId] = c.ai.call<string[]>('sheet.place', {
+      folderId,
+      source: { kind: 'storey', id: c.storeyId },
+      at: { x: 120, y: 180 },
+    });
+    // Řez vedle půdorysu: střed o 220 mm vpravo, stejná výška na papíře.
+    c.ai.call('sheet.place', { sheetId, source: { kind: 'section', id: sectionId }, at: { x: 300, y: 180 } });
+    c.ai.call('sheet.update', { sheetId, data: { drawnBy: 'J. Novák' } });
+
+    const list = c.ai.call<List>('sheet.list');
+    const folder = list.folders.find((f) => f.id === folderId);
+    expect(folder?.prefix).toBe('D.1.1');
+    expect(folder?.sheets).toEqual([
+      expect.objectContaining({ id: sheetId, number: 'D.1.1.01', drawings: 2 }),
+    ]);
+
+    const sheet = c.ai.call<Sheet>('sheet.drawings', { sheetId });
+    expect(sheet.data['drawnBy']).toBe('J. Novák');
+    expect(sheet.drawings.map((d) => d.source.kind)).toEqual(['view', 'section']);
+    expect(sheet.drawings.every((d) => !d.missing)).toBe(true);
+    const [plan, section] = sheet.drawings.map((d) => d.rect);
+    // Řez leží vpravo od půdorysu, kresby se nepřekrývají.
+    expect((section?.x ?? 0) > (plan?.x ?? 0) + (plan?.w ?? 0)).toBe(true);
+  });
+});

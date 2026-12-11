@@ -1,0 +1,81 @@
+// Výkresy (listy) a jejich složky (návrh výkresových listů 3.3–3.7, etapa V2). Výkres = formát + razítko +
+// kresby; kresba je živý odkaz na pohled (uložený pohled podlaží, řez / pohled, výkres místnosti), nic se
+// neukládá jako obrázek (základ 4). Měřítko a výřez patří pohledu (Rozhodl Code návrhu 3).
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+
+/** Druh pohledu, který kresba ukazuje: uložený pohled podlaží, řez / pohled, výkres místnosti (obkladu). */
+export type SheetSourceKind = 'view' | 'section' | 'roomElevation';
+export const SHEET_SOURCE_KINDS: readonly SheetSourceKind[] = ['view', 'section', 'roomElevation'];
+
+export interface SheetSource {
+  readonly kind: SheetSourceKind;
+  readonly id: Id;
+}
+
+/** Kresba na výkrese: bod pohledu `anchor` (mm v souřadnicích jeho kresby) leží na papíře v bodě `at` (mm). */
+export interface SheetDrawing {
+  readonly id: Id;
+  readonly source: SheetSource;
+  /** Bod kresby pohledu, který se drží na místě (střed při umístění; změna výřezu obsah nepohne). */
+  readonly anchor: Vec2;
+  /** Poloha bodu `anchor` na papíře (mm od levého dolního rohu listu). */
+  readonly at: Vec2;
+  /** Přepis titulku jen pro tento výkres; chybí = název pohledu. */
+  readonly title?: string;
+  /** Titulek pod kresbou (① NÁZEV 1:50); chybí = ano. */
+  readonly showTitle?: boolean;
+}
+
+/** Údaje výkresu (3.5): chybí = výchozí hodnota z informací o projektu. */
+export interface SheetData {
+  readonly drawnBy?: string;
+  readonly checkedBy?: string;
+  readonly issueDate?: string;
+  readonly revision?: string;
+  readonly status?: string;
+}
+export const SHEET_DATA_KEYS = ['drawnBy', 'checkedBy', 'issueDate', 'revision', 'status'] as const;
+
+/** Formát z tabulky `formats.ts`, nebo vlastní rozměr (mm). */
+export interface SheetFormat {
+  readonly key: string;
+  readonly landscape: boolean;
+  /** Jen u `key: 'custom'`: šířka a výška listu (mm). */
+  readonly width?: number;
+  readonly height?: number;
+}
+
+export interface Sheet {
+  readonly id: Id;
+  /** Složka (část dokumentace); null = bez složky. */
+  readonly folderId: Id | null;
+  /** Pořadí ve složce (menší dřív); číslo výkresu se z něj počítá. */
+  readonly order: number;
+  /** Název; chybí = název první kresby (automatický název 3.4). */
+  readonly name?: string;
+  /** Ručně přepsané číslo (pak se nepřepočítává); chybí = automatické. */
+  readonly number?: string;
+  /** Vyřazený z číslování (titulní list); chybí = číslovaný. */
+  readonly unnumbered?: boolean;
+  readonly format: SheetFormat;
+  /** Razítko; V2 jen vestavěné „Razítko CZ“ (`TITLE_BLOCK_CZ`). */
+  readonly titleBlockId: string;
+  readonly data: SheetData;
+  readonly drawings: readonly SheetDrawing[];
+}
+
+/** Složka výkresů = část dokumentace s předponou čísla (C, D.1.1, Atypy…; 3.4). */
+export interface SheetFolder {
+  readonly id: Id;
+  readonly name: string;
+  /** Předpona čísla výkresu (D.1.1); prázdná = jen pořadí. */
+  readonly prefix: string;
+  /** Oddělovač předpony a pořadí (výchozí „.“). */
+  readonly separator: string;
+  /** Počet číslic pořadí (výchozí 2 → 01). */
+  readonly digits: number;
+  readonly order: number;
+  /** Stupeň dokumentace složky (může se lišit od projektu, Rozhodl Code 7); chybí = z projektu. */
+  readonly stage?: string;
+}

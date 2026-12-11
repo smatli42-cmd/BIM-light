@@ -90,6 +90,9 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'groupTypes',
   'relations',
   'roomElevations',
+  // Výkresy patří projektu; složky výkresů přinese šablona při vzniku projektu (převzetí až podle potřeby).
+  'sheets',
+  'sheetFolders',
 ];
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));

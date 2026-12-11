@@ -53,6 +53,8 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   groups: ['Skupina', 'skupina'],
   groupTypes: ['Typ skupiny', 'typ skupiny'],
   drafts: ['2D kresba', '2D kresba'],
+  sheets: ['Výkres', 'výkres'],
+  sheetFolders: ['Složka výkresů', 'složka výkresů'],
 };
 
 export const RECORD_PARTS = Object.keys(PART_NAMES) as RecordPart[];

@@ -212,6 +212,8 @@ const STEPS: Migrations = {
   86: (data) => data,
   // 87 → 88: projekt má volitelné `info` (informace o projektu, výkresy V1) – nic se nepřevádí.
   87: (data) => data,
+  // 88 → 89: výkresy V2 – prázdné `sheets` a `sheetFolders` (volitelné `display.sheetGraphics` beze změny).
+  88: (data) => ({ ...data, sheets: {}, sheetFolders: {} }),
 };
 
 /**
