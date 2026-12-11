@@ -33,6 +33,7 @@ import { editKey } from '../interaction/keyboard.ts';
 import './view3d.css';
 import { selected3dIds } from './selection-3d.ts';
 import { surfacePatternLines } from './surface-pattern-lines.ts';
+import { paintedFaceSheets, surfaceColorSolids } from './surface-colors-3d.ts';
 import { flag } from '../flags.ts';
 
 /** Horní řádek 3D okna: záložky pohledů a vpravo Zobrazit vše / výběr ve 3D a Zavřít (dřív samostatná hlavička;
@@ -177,12 +178,16 @@ function useScene(s: Session) {
   const cut = v.cutPlane;
   const solids = useMemo(() => {
     const boxed = box ? clipSolids(raw, box) : raw;
-    return cut && exactCut(cut) ? cutSolids(boxed, cut) : boxed;
+    const cutDone = cut && exactCut(cut) ? cutSolids(boxed, cut) : boxed;
+    // Barva plochy podle povrchu (navrh-povrchove-srafy Rozhodl Code 23).
+    return flag('povrchove-srafy') ? surfaceColorSolids(s.model, cutDone) : cutDone;
   }, [raw, box, cut]);
-  const surfaces = useMemo(
-    () => (reveal ? { sheets: [], joints: [] } : viewSheets(s.model, v, null, box)),
-    [s.model, v, box, reveal],
-  );
+  const surfaces = useMemo(() => {
+    if (reveal) return { sheets: [], joints: [] };
+    const rooms = viewSheets(s.model, v, null, box);
+    if (!flag('povrchove-srafy')) return rooms;
+    return { ...rooms, sheets: [...rooms.sheets, ...paintedFaceSheets(s.model, solids)] };
+  }, [s.model, v, box, reveal, solids]);
   // Povrchové šrafy (navrh-povrchove-srafy P4) z oříznutých těles – kreslí se jako spáry obkladů.
   const patterns = useMemo(
     () => (reveal || !flag('povrchove-srafy') ? [] : surfacePatternLines(s.model, v, solids)),

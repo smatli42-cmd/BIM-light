@@ -1,5 +1,5 @@
 // Okno do 3D náhledu pro prohlížečové testy (Playwright): co je ve scéně a kde je prvek na stránce.
-import { Box3, Vector3 } from 'three';
+import { Box3, Vector3, type Mesh, type MeshLambertMaterial } from 'three';
 import type { Session } from '../session/session.ts';
 import type { Box3D } from './clip.ts';
 import { active3d } from './state.ts';
@@ -40,6 +40,8 @@ export interface TestHook3D {
   /** Bod stránky (px) uprostřed zásahů plochy `face` prvku `id` puštěným povrchem (mřížka 12 px) a počet
    *  zásahů (jak velká je plocha vidět), nebo null. */
   faceHitOf(id: string, face: string): { x: number; y: number; count: number } | null;
+  /** Barvy ploch přetření prvku ve 3D (#rrggbb, Rozhodl Code 23). */
+  paintColors(id: string): string[];
   /** Počet zvýrazněných ploch při tažení povrchu (face-highlight.ts). */
   highlighted(): number;
   /** Úchyt roviny řezu v px stránky, nebo null. */
@@ -108,6 +110,23 @@ const middleHit = (v: Viewer, ok: (x: number, y: number) => boolean) => {
   return p ? { ...p, count: all.length } : null;
 };
 
+/** Barvy sítí přetření prvku (sheets-mesh.ts, id `paint:<prvek>|<barva>`). */
+function paintColors(v: Viewer, id: string): string[] {
+  const sheets = v.root.children.filter((g) => g.userData.sheets).flatMap((g) => g.children);
+  return sheets
+    .filter((m) => String(m.userData.sheet).startsWith(`paint:${id}|`))
+    .map((m) => `#${((m as Mesh).material as MeshLambertMaterial).color.getHexString()}`);
+}
+
+/** Úchyt roviny řezu v px stránky, nebo null. */
+function cutHandle(s: Session, v: Viewer): { x: number; y: number } | null {
+  const c = active3d(s).cutPlane;
+  if (!c) return null;
+  const p = screenOfPoint(v, c.origin.x, c.origin.y, c.origin.z);
+  const r = v.canvas.getBoundingClientRect();
+  return { x: p.x + r.left, y: p.y + r.top };
+}
+
 export function installTestHook3D(s: Session, v: Viewer): () => void {
   window.__bim3d = {
     elements: () => v.elementIds,
@@ -145,14 +164,9 @@ export function installTestHook3D(s: Session, v: Viewer): () => void {
         const t = dropTarget(s, v, x, y, false);
         return t?.elementId === id && t.face.key === face;
       }),
+    paintColors: (id) => paintColors(v, id),
     highlighted: () => v.overlay.children.length / 2,
-    cutHandle() {
-      const c = active3d(s).cutPlane;
-      if (!c) return null;
-      const p = screenOfPoint(v, c.origin.x, c.origin.y, c.origin.z);
-      const r = v.canvas.getBoundingClientRect();
-      return { x: p.x + r.left, y: p.y + r.top };
-    },
+    cutHandle: () => cutHandle(s, v),
   };
   return () => {
     delete window.__bim3d;

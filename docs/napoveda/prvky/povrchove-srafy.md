@@ -39,6 +39,7 @@ odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a 
 - **Ve 3D** jsou šrafy na všech plochách těles s materiálem s povrchem (2 mm před lícem, jako spáry
   obkladů) v režimech Materiály, Bílý model a Skryté hrany; ořezový kvádr a řez je oříznou. Tlačítko
   **Povrchové šrafy** ve 3D liště je vypne nebo zapne (`view3d.setSurfacePatterns`), jinak platí styl.
+- **Barva ve 3D:** plochu barví povrch – přetřený, jinak výchozí povrch materiálu, jinak barva materiálu.
 - **Přetřít jednu plochu:** vyber stěnu, desku nebo střechu › info box › sekce **Povrchy**. Každá vnější
   plocha (líc u reference a protější líc stěny, horní líc desky, roviny střechy) má **Povrch** – „Z materiálu“
   (výchozí povrch materiálu krajní vrstvy), nebo jiný povrch ze stromu (přetření, `surface.paint`; skladba,
@@ -47,7 +48,7 @@ odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a 
   podle hrany zatím jen příkazem (`surface.setPattern` › `origin`, `alignEdge`; body dá `surface.originPoints`).
 - **Přetáhnout povrch myší:** panel **Povrchy** (vpravo, ikona vzoru) › najdi povrch › chyť ho a táhni do 3D
   okna. Plocha pod kurzorem se podbarví a štítek řekne, co se přetře (např. „Bobrovka → Rovina střechy 1“);
-  puštěním se přetře (`surface.paint`, Ctrl+Z vrátí). Se **Shiftem** se přetřou i ostatní plochy prvku se
+  puštěním se přetře (`surface.paint`, Ctrl+Z vrátí) a ve 3D (režim Materiály) dostane barvu povrchu. Se **Shiftem** se přetřou i ostatní plochy prvku se
   stejným povrchem (obě roviny střechy). Táhnout jde i řádek v panelu **Materiály** – přetře výchozím povrchem
   materiálu. Esc nebo puštění mimo nic nezmění. Půdorys a pohled zatím jen přes info box.
 - **Vlastní vzor:** `hatch.create` založí modelovou šrafu (např. prkna 120 mm), `hatch.update` ji upraví;

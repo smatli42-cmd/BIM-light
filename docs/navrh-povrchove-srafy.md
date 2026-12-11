@@ -425,6 +425,10 @@ výkresové listy (`sheet/`) se nemění. Trám a skříně se připojí pozděj
     sedlové střechy, obě strany příčky. Jeden příkaz `surface.paint › similar`, jeden krok Zpět.
 22. **Tažení jen do 3D okna**; půdorys a pohled přijdou s nástrojem Přetřít (klik místo tažení, fronta PS-2),
     protože tam je třeba vybrat stranu stěny a plochu v 2D jinak než paprskem.
+23. **Barvu plochy ve 3D určuje povrch** (pokyn uživatele přes koordinátora 2026-12-12; Revit Paint,
+    Archicad Surface Painter): přetřený povrch, jinak výchozí povrch materiálu, jinak barva materiálu.
+    Těleso vrstvy má barvu výchozího povrchu, přetřená plocha tenkou plochu své barvy 1 mm před lícem
+    (jako povrchy místností, jen v režimu Materiály). Barvu z pravidla grafiky to nepřepíše.
 
 ## 11. Otázka pro uživatele – zodpovězeno
 

@@ -57,11 +57,21 @@ test('navrh-povrchove-srafy 4.7: tažení povrchu na plochu ve 3D – zvýrazně
   expect(await page.evaluate(() => window.__bim3d!.highlighted())).toBe(0);
   const after = (await faces(page, id)).find((f) => f.key === key)!;
   expect(after).toMatchObject({ appearanceId: LOOK, source: 'paint' });
+  // Rozhodl Code 23: přetřená plocha má ve 3D barvu povrchu (cihla), ne barvu materiálu.
+  const brick = await page.evaluate(
+    (look) =>
+      (window.__bim!.query('appearance.list', { q: 'cihla cervena' }) as { id: string; color: string }[])
+        .find((a) => a.id === look)!
+        .color.toLowerCase(),
+    LOOK,
+  );
+  await expect.poll(() => page.evaluate((i) => window.__bim3d!.paintColors(i), id)).toContain(brick);
 
   // Jeden krok Zpět vrátí plochu.
   await page.getByTestId('canvas-3d').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await faces(page, id)).find((f) => f.key === key)).toEqual(before);
+  expect(await page.evaluate((i) => window.__bim3d!.paintColors(i), id)).not.toContain(brick);
 });
 
 test('Rozhodl Code 21: tažení se Shiftem na rovinu střechy přetře i druhou rovinu se stejným povrchem', async ({
