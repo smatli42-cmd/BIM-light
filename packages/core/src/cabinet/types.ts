@@ -86,6 +86,11 @@ export interface Board {
   readonly gen?: string;
   /** Ručně upravený vygenerovaný dílec (zámek, základ 16): přestavba přihrádek ho nepřepíše. */
   readonly locked?: boolean;
+  /**
+   * Zámek ikonou (locked = true bez úpravy): dílec stojí i při změně rozměrů korpusu. Zámek z ruční úpravy
+   * (bez `hold`) se s korpusem posune a natáhne o změnu (připomínka uživatele 2026-12-11 / 7).
+   */
+  readonly hold?: boolean;
 }
 
 /** Čelo přihrádky: žádné (otevřená), dvířka, pár dvířek, výplň (čelo bez otevírání), zásuvky × n. */

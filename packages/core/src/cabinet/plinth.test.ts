@@ -41,3 +41,42 @@ describe('sokl zapuštěný / předsazený', () => {
     expect(sokl().y).toBe(-18);
   });
 });
+
+describe('sokl při změně šířky', () => {
+  const P7 = 'připomínka uživatele (skříně 2026-12-11 / 7)';
+  it(`${P7}: zvětšení šířky 1000 → 1200 prodlouží sokl zapuštěný (1164) i předsazený (1200)`, () => {
+    const { f, id, sokl } = cab(2);
+    f.run('cabinet.setCorpus', { cabinetId: id, width: 1200 });
+    expect(sokl().length).toBe(1164);
+    f.run('cabinet.setCorpus', { cabinetId: id, plinthStyle: 'flush' });
+    f.run('cabinet.setCorpus', { cabinetId: id, width: 1400 });
+    expect(sokl().length).toBe(1400);
+  });
+
+  it(`${P7}: i po úpravě soklu ve vlastnostech dílce (materiál) se sokl se skříní prodlouží`, () => {
+    const { f, id, sokl } = cab(2);
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: sokl().id, name: 'sokl dub' });
+    f.run('cabinet.setCorpus', { cabinetId: id, width: 1200 });
+    expect(sokl().length).toBe(1164);
+  });
+});
+
+describe('zamčený dílec a rozměry korpusu', () => {
+  const P7 = 'připomínka uživatele (skříně 2026-12-11 / 7)';
+  it(`${P7}: ručně upravený (zamčený) sokl se při zvětšení šířky prodlouží a ruční výška zůstane`, () => {
+    const { f, id, sokl } = cab(2);
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: sokl().id, width: 70 });
+    expect(sokl().locked).toBe(true);
+    f.run('cabinet.setCorpus', { cabinetId: id, width: 1200 });
+    expect([sokl().length, sokl().width]).toEqual([1164, 70]);
+  });
+
+  it(`${P7}: zamčená police posunutá ručně zůstane po přidání polic na místě (zámek dál platí pro přihrádky)`, () => {
+    const { f, id, c } = cab(0);
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 1 });
+    const shelf = () => c().boards.find((b) => b.role === 'shelfAdjustable')!;
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: shelf().id, z: 700 });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 3 });
+    expect(c().boards.find((b) => b.id === shelf().id)?.z).toBe(700);
+  });
+});

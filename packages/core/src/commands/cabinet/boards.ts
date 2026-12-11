@@ -53,9 +53,11 @@ export const cabinetSetBoard = defineCommand<
     checkMaterial(model, p.materialId);
     const edited = LOCKING_FIELDS.some((k) => p[k] !== undefined);
     const lock = b.gen && (edited || locked === true) && locked !== false;
-    const next: Board = { ...b, ...p, ...(lock && { locked: true }) };
+    const hold = lock && locked === true;
+    const next: Board = { ...b, ...p, ...(lock && { locked: true }), ...(hold && { hold: true }) };
     if (useRole) delete (next as { materialId?: unknown }).materialId;
-    if (locked === false) delete (next as { locked?: unknown }).locked;
+    if (locked === false) delete (next as { locked?: unknown; hold?: unknown }).locked;
+    if (locked === false) delete (next as { hold?: unknown }).hold;
     const boards = c.boards.map((x) => (x.id === boardId ? next : x));
     const unlocked = locked === false && b.locked && c.corpus;
     return {

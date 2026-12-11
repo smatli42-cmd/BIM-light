@@ -2,6 +2,7 @@
 // Z přihrádek se generují dílce: sloupce oddělí příčka, řady pevná police (tloušťka korpusu), v přihrádce
 // nastavitelné police a čelo (dvířka, pár dvířek, výplň) – „vnitřek podle čela“: posun dělení posune i desky.
 // Vygenerovaný dílec nese klíč `gen`; ručně upravený (zámek) ani ruční dílec přestavba nepřepíše.
+import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars } from './bars.ts';
 import type { GridRect, GridSplit } from '../panel-grid/types.ts';
@@ -170,7 +171,10 @@ export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles):
  * `gen`) se přestaví celá – jinak by se dílce zdvojily; dílce smazané uživatelem (`removed`) nevzniknou.
  */
 export function rebuildCabinet(c: Cabinet, corpus: CorpusParams, spaces: SpaceNode): Cabinet {
-  const old = c.spaces ? c.boards : c.boards.filter((b) => b.gen);
+  const was = c.spaces ? c.boards : c.boards.filter((b) => b.gen);
+  // Zamčené dílce se při změně rozměrů korpusu posunou a natáhnou s ním (follow.ts).
+  const gen = (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles);
+  const old = c.spaces ? followCorpus(was, c.corpus, corpus, spaces, gen) : was;
   const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []));
   return { ...c, corpus, spaces, boards };
 }
