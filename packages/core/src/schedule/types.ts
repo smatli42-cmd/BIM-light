@@ -18,6 +18,7 @@ export type ScheduleSource =
   | 'beams'
   | 'groups'
   | 'windows'
+  | 'roof-windows'
   | 'stairs'
   | 'stair-parts';
 export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
@@ -31,6 +32,7 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'beams',
   'groups',
   'windows',
+  'roof-windows',
   'stairs',
   'stair-parts',
 ];

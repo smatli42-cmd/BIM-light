@@ -129,6 +129,31 @@ export const WINDOWS_SCHEDULE: ScheduleDef = {
   minOpeningArea: 0,
 };
 
+/** Výpis střešních oken (návrh střešních oken 3.4): kód, SH / HH, ovládání, lemování, sklon. */
+export const ROOF_WINDOWS_SCHEDULE: ScheduleDef = {
+  id: 'schedule-roof-windows',
+  name: 'Výpis střešních oken',
+  source: 'roof-windows',
+  fields: [
+    'mark',
+    'type',
+    'count',
+    'code',
+    'size',
+    'sill',
+    'head',
+    'operation',
+    'control',
+    'flashing',
+    'slope',
+  ],
+  groupBy: ['mark', 'type', 'sill'],
+  itemize: false,
+  sortBy: 'mark',
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+};
+
 export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   {
     id: 'schedule-walls',
@@ -172,6 +197,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   CUT_LIST_SCHEDULE,
   TIMBER_SECTIONS_SCHEDULE,
   WINDOWS_SCHEDULE,
+  ROOF_WINDOWS_SCHEDULE,
 ];
 
 export const defaultSchedules = (): Record<string, ScheduleDef> =>

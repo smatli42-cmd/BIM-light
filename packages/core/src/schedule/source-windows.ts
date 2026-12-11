@@ -1,11 +1,13 @@
 // Zdroj výkazu „okna a dveře“ (etapa 4, katalog okna-dveře 25, základ 8): jeden řádek = jedna instance
-// (otvor s výplní). Výpis oken a dveří = tento zdroj seskupený podle značky typu.
+// (otvor s výplní), i střešní okno (source-roof-windows.ts). Výpis oken a dveří = tento zdroj seskupený
+// podle značky typu.
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { hardwareText } from '../window/hardware.ts';
 import { frameSize, handOf, KIND_NAMES, operationText, SHAPE_NAMES } from '../window/describe.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { groupNameOf } from './source-groups.ts';
+import { ROOF_FIELDS, roofWindowRows } from './source-roof-windows.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef } from './types.ts';
 
@@ -51,40 +53,51 @@ export const WINDOWS_SOURCE: ScheduleSourceDef = {
     text('group', 'Skupina'),
     text('status', 'Stav'),
     text('variant', 'Varianta'),
+    ...ROOF_FIELDS,
   ],
-  rows: (m, def) =>
-    filtered(m, def).map((o) => {
-      const fill = o.fill as NonNullable<Opening['fill']>;
-      const t = m.windowTypes[fill.typeId] as NonNullable<Model['windowTypes'][string]>;
-      const fr = frameSize(t);
-      return {
-        mark: t.mark,
-        kind: KIND_NAMES[t.kind],
-        type: t.name,
-        storey: m.storeys[o.storeyId]?.name ?? '',
-        count: 1,
-        size: `${Math.round(o.width)} × ${Math.round(o.height)}`,
-        frame: `${Math.round(fr.width)} × ${Math.round(fr.height)}`,
-        width: o.width,
-        height: o.height,
-        sill: o.sill,
-        shape: SHAPE_NAMES[t.shape.kind],
-        operation: operationText(t),
-        hand: handOf(t, fill),
-        material: t.frame.materialName,
-        color: t.frame.color,
-        product: t.props.product,
-        hardware: hardwareText(t.hardware),
-        lintel: t.props.lintel,
-        glazing: t.props.glazing,
-        thermal: t.props.thermal,
-        fire: t.props.fire,
-        security: t.props.security,
-        acoustic: t.props.acoustic,
-        note: t.props.note,
-        group: groupNameOf(m, o.id),
-        status: STATUS_LABELS[o.status],
-        variant: variantLabel(m, o),
-      };
-    }),
+  rows: (m, def) => [...wallRows(m, def), ...roofWindowRows(m, def)],
 };
+
+/** Jen střešní okna (předvolba Výpis střešních oken, návrh střešních oken 3.4). */
+export const ROOF_WINDOWS_SOURCE: ScheduleSourceDef = {
+  label: 'Střešní okna',
+  fields: WINDOWS_SOURCE.fields,
+  rows: roofWindowRows,
+};
+
+function wallRows(m: Model, def: ScheduleDef) {
+  return filtered(m, def).map((o) => {
+    const fill = o.fill as NonNullable<Opening['fill']>;
+    const t = m.windowTypes[fill.typeId] as NonNullable<Model['windowTypes'][string]>;
+    const fr = frameSize(t);
+    return {
+      mark: t.mark,
+      kind: KIND_NAMES[t.kind],
+      type: t.name,
+      storey: m.storeys[o.storeyId]?.name ?? '',
+      count: 1,
+      size: `${Math.round(o.width)} × ${Math.round(o.height)}`,
+      frame: `${Math.round(fr.width)} × ${Math.round(fr.height)}`,
+      width: o.width,
+      height: o.height,
+      sill: o.sill,
+      shape: SHAPE_NAMES[t.shape.kind],
+      operation: operationText(t),
+      hand: handOf(t, fill),
+      material: t.frame.materialName,
+      color: t.frame.color,
+      product: t.props.product,
+      hardware: hardwareText(t.hardware),
+      lintel: t.props.lintel,
+      glazing: t.props.glazing,
+      thermal: t.props.thermal,
+      fire: t.props.fire,
+      security: t.props.security,
+      acoustic: t.props.acoustic,
+      note: t.props.note,
+      group: groupNameOf(m, o.id),
+      status: STATUS_LABELS[o.status],
+      variant: variantLabel(m, o),
+    };
+  });
+}
