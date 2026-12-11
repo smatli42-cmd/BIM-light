@@ -7,7 +7,7 @@ import type { GridRect, GridSplit } from '../panel-grid/types.ts';
 import { carcass, plinth, SHELF_SETBACK, type Ctx, type Thick } from './corpus.ts';
 import { drawerBoxes, drawerCount } from './drawers.ts';
 import { roleThickness } from './roles.ts';
-import { frontRect, fronts, innerRect } from './fronts.ts';
+import { frontRect, fronts, innerRect, overlayOf } from './fronts.ts';
 
 export { innerRect };
 import type { Board, BoardRole, Cabinet, CabinetSpace, CorpusParams, RoleSpec, SpaceNode } from './types.ts';
@@ -21,9 +21,9 @@ export function spacesFromCorpus(p: CorpusParams): CabinetSpace {
   return { kind: 'panel', shelves: p.shelves, front, ...(p.doors === 1 && { hinge: p.hinge ?? 'left' }) };
 }
 
-/** Má některá přihrádka čelo? (Korpus pak stojí za čely – čelo korpusu y0 = tloušťka dvířek.) */
+/** Má některá přihrádka naložené čelo? (Korpus pak stojí za čely – čelo korpusu y0 = tloušťka dvířek.) */
 const hasFront = (n: SpaceNode): boolean =>
-  n.kind === 'panel' ? n.front !== 'none' : n.children.some(hasFront);
+  n.kind === 'panel' ? n.front !== 'none' && n.overlay !== 'inset' : n.children.some(hasFront);
 
 /**
  * Velikosti dílů ve skříni jsou světlosti (truhlář měří mezi deskami): rovnoměrné díly mají stejnou
@@ -90,8 +90,11 @@ function bars(ctx: Ctx, list: readonly LaidBar[]): Gen[] {
   });
 }
 
-function shelves(ctx: Ctx, path: readonly number[], r: GridRect, n: number): Gen[] {
-  const { t, y0, D } = ctx;
+function shelves(ctx: Ctx, path: readonly number[], r: GridRect, sp: CabinetSpace): Gen[] {
+  const { t, D } = ctx;
+  const n = sp.shelves;
+  // Za vloženým čelem police ustoupí o tloušťku čela (čelo stojí v otvoru korpusu).
+  const y0 = ctx.y0 + (sp.front !== 'none' && overlayOf(sp) === 'inset' ? t('door') : 0);
   const st = t('shelfAdjustable');
   const gap = (r.z1 - r.z0 - n * st) / (n + 1);
   if (n <= 0 || gap <= 0) return [];
@@ -117,9 +120,11 @@ export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles)
   const inside = lay.panels.flatMap((x) =>
     x.panel.front === 'drawers'
       ? drawerBoxes(ctx, key(x.path), x.panel, x.rect)
-      : shelves(ctx, x.path, x.rect, x.panel.shelves),
+      : shelves(ctx, x.path, x.rect, x.panel),
   );
-  const front = lay.panels.flatMap((x) => fronts(ctx, x.path, x.panel, frontRect(ctx, x.rect, lay.bars)));
+  const front = lay.panels.flatMap((x) =>
+    fronts(ctx, x.path, x.panel, frontRect(ctx, x.panel, x.rect, lay.bars, lay.panels)),
+  );
   return [...carcass(ctx), ...plinth(ctx), ...bars(ctx, lay.bars), ...inside, ...front];
 }
 

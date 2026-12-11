@@ -4,11 +4,13 @@
 import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
   DOOR_HINGES,
+  DOOR_OVERLAYS,
   MAX_DRAWERS,
   SPACE_FRONTS,
   type Cabinet,
   type CabinetSpace,
   type DoorHinge,
+  type DoorOverlay,
   type SpaceFront,
   type SpaceNode,
 } from '../../cabinet/types.ts';
@@ -117,13 +119,15 @@ export const cabinetSetSpace = defineCommand<{
   front?: SpaceFront;
   hinge?: DoorHinge;
   drawers?: number;
+  overlay?: DoorOverlay;
 }>({
   name: 'cabinet.setSpace',
   label: 'Obsah přihrádky',
   description:
     'Obsah přihrádky path: počet nastavitelných polic shelves, čelo front (none = otevřená, door = dvířka, ' +
     'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge, ' +
-    'u zásuvek jejich počet drawers (výchozí 3). Dílce (i korpusy zásuvek) se vytvoří samy.',
+    'u zásuvek jejich počet drawers (výchozí 3) a druh pantu čela overlay (full = naložený přes bok, half = ' +
+    'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). Dílce se vytvoří samy.',
   group: GROUP,
   params: S.object(
     {
@@ -132,6 +136,7 @@ export const cabinetSetSpace = defineCommand<{
       shelves: S.number('počet nastavitelných polic', { minimum: 0, maximum: 30 }),
       front: S.enumOf(SPACE_FRONTS, 'čelo: none / door / doors / filler / drawers'),
       drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
+      overlay: S.enumOf(DOOR_OVERLAYS, 'druh pantu čela: full naložený / half polonaložený / inset vložený'),
       hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
     },
     ['cabinetId', 'path'],

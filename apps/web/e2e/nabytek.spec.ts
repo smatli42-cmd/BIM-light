@@ -162,7 +162,7 @@ test('navrh-editor-skrine E1: tlačítko Upravit v editoru – záložka okna, �
   await expect(win.getByTestId('cabinet-board')).toBeVisible();
 });
 
-test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 400, dvířka vpravo, Tab, info box jen odkáže', async ({
+test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 400, dvířka vpravo, pant vložený, zásuvky, Tab, info box jen odkáže', async ({
   page,
 }) => {
   await openFlag(page);
@@ -201,6 +201,21 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
   await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
   await win.getByTestId('space-front').selectOption('door');
   await expect.poll(async () => (await spaces()).spaces[1]?.front).toBe('door');
+  // Připomínka uživatele 2026-12-11 / 2: pant vložený – dvířka mezi bokem a příčkou se spárou.
+  await win.getByTestId('space-overlay').selectOption('inset');
+  const doorEnd = async () => {
+    const c = (await cabinets(page)).find((x) => x.id === id);
+    const d = c?.boards.find((b) => b.role === 'door');
+    return d && d.x + d.length;
+  };
+  await expect.poll(doorEnd).toBe(1000 - 18 - 3);
+  // Připomínka 5: zásuvky – tři čela.
+  await win.getByTestId('space-front').selectOption('drawers');
+  await expect
+    .poll(async () =>
+      (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'drawerFront'),
+    )
+    .toHaveLength(3);
   await main.focus();
   await page.keyboard.press('Tab');
   await expect(win.getByTestId('space-props')).toContainText('Celá skříň');

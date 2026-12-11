@@ -46,6 +46,19 @@ export const BOARD_ORIENTATIONS: readonly BoardOrientation[] = ['front', 'side',
 export type DoorHinge = 'left' | 'right';
 export const DOOR_HINGES: readonly DoorHinge[] = ['left', 'right'];
 
+/**
+ * Druh pantu čela (připomínka uživatele 2026-12-11 / 2): naložený = čelo zvenku přes bok korpusu (výchozí),
+ * polonaložený = sousední čela sdílí příčku / bok a každé překrývá polovinu tloušťky, vložený = čelo uvnitř
+ * korpusu mezi boky. Spára 3 mm zůstává.
+ */
+export type DoorOverlay = 'full' | 'half' | 'inset';
+export const DOOR_OVERLAYS: readonly DoorOverlay[] = ['full', 'half', 'inset'];
+export const OVERLAY_NAMES: Readonly<Record<DoorOverlay, string>> = {
+  full: 'naložený',
+  half: 'polonaložený',
+  inset: 'vložený',
+};
+
 /** Dílec: deska v lokální soustavě skříně; (x, y, z) = roh s nejmenšími souřadnicemi. */
 export interface Board {
   /** Id dílce v rámci skříně (d1, d2…). */
@@ -66,6 +79,8 @@ export interface Board {
   readonly materialId?: Id | null;
   /** Dvířka: strana závěsu (značka otevírání). */
   readonly hinge?: DoorHinge;
+  /** Čelo (dvířka, zásuvka, výplň): druh pantu, podle něj rozměr a poloha. */
+  readonly overlay?: DoorOverlay;
   /** Klíč dílce vygenerovaného z korpusu a přihrádek (bok-l, bar:0:1, shelf:1:0…); chybí = ruční dílec. */
   readonly gen?: string;
   /** Ručně upravený vygenerovaný dílec (zámek, základ 16): přestavba přihrádek ho nepřepíše. */
@@ -90,6 +105,8 @@ export interface CabinetSpace {
   readonly front: SpaceFront;
   /** Jedna dvířka: strana závěsu. */
   readonly hinge?: DoorHinge;
+  /** Druh pantu čela přihrádky (chybí = naložený). */
+  readonly overlay?: DoorOverlay;
   /** Zásuvky: počet nad sebou (chybí = 3). */
   readonly drawers?: number;
 }

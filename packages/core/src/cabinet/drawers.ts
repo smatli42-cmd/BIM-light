@@ -3,6 +3,7 @@
 // Čela si dělí obrys čela přihrádky se spárou jako dvířka; korpusy stojí ve světlosti přihrádky.
 import type { GridRect } from '../panel-grid/types.ts';
 import { DOOR_GAP, type Ctx } from './corpus.ts';
+import { frontY, overlayOf } from './fronts.ts';
 import type { Gen } from './spaces.ts';
 import type { CabinetSpace } from './types.ts';
 
@@ -30,7 +31,8 @@ export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: CabinetSp
     gen: gen(i),
     orientation: 'front' as const,
     x: fr.x0,
-    y: Math.max(0, ctx.y0 - tf),
+    y: frontY(ctx, sp, tf),
+    overlay: overlayOf(sp),
     z: fr.z0 + i * (h + DOOR_GAP),
     length: fr.x1 - fr.x0,
     width: h,
@@ -40,7 +42,8 @@ export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: CabinetSp
 
 /** Korpusy zásuvek ve světlosti přihrádky r (bočnice, dno, záda). */
 export function drawerBoxes(ctx: Ctx, key: string, sp: CabinetSpace, r: GridRect): Gen[] {
-  const { t, y0, D } = ctx;
+  const { t, D } = ctx;
+  const y0 = ctx.y0 + (overlayOf(sp) === 'inset' ? t('drawerFront') : 0);
   const n = drawerCount(sp);
   const tb = t('drawerBox');
   const slot = (r.z1 - r.z0) / n;

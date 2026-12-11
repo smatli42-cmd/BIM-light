@@ -171,7 +171,8 @@ describe(`${N} – kontrola rozdílu`, () => {
     expect(top).toHaveLength(2);
     expect(top[0]!.z).toBeCloseTo(axis + DOOR_GAP / 2);
     expect(low.z + low.width).toBeCloseTo(axis - DOOR_GAP / 2);
-    expect([low.x, low.x + low.length]).toEqual([500 + DOOR_GAP / 2, 1000]);
+    // Naložená dvířka vedle otevřeného sloupce překryjí celou příčku (připomínka uživatele 2026-12-11 / 2).
+    expect([low.x, low.x + low.length]).toEqual([491, 1000]);
   });
 });
 
@@ -204,5 +205,48 @@ describe('připomínka uživatele 2026-12-11 / 5 – zásuvky', () => {
     expect(() =>
       f.run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'drawers', drawers: 8 }),
     ).toThrow(/zásuv/);
+  });
+});
+
+describe('připomínka uživatele 2026-12-11 / 2 – druhy pantů', () => {
+  const P = 'připomínka 2';
+  const two = (overlay: string) => {
+    const r = cab();
+    r.f.run('cabinet.splitSpace', { cabinetId: r.id, path: [], dir: 'cols' });
+    for (const path of [[0], [1]])
+      r.f.run('cabinet.setSpace', { cabinetId: r.id, path, front: 'door', overlay });
+    const [l, rr] = r
+      .get()
+      .boards.filter((b) => b.role === 'door')
+      .sort((a, b) => a.x - b.x);
+    return { ...r, l: l!, r: rr! };
+  };
+
+  it(`${P}: naložený (výchozí) – přes celý bok, na sdílené příčce k ose; čelo před korpusem`, () => {
+    const { l, r } = two('full');
+    expect([l.x, l.x + l.length]).toEqual([0, 500 - DOOR_GAP / 2]);
+    expect([r.x + r.length, l.z, l.z + l.width, l.y]).toEqual([1000, 100, 2000, 0]);
+    expect(l.overlay).toBe('full');
+  });
+
+  it(`${P}: polonaložený – každé čelo přes půl boku i půl příčky`, () => {
+    const { l, r } = two('half');
+    expect([l.x, l.x + l.length]).toEqual([9, 500 - DOOR_GAP / 2]);
+    expect([r.x, r.x + r.length]).toEqual([500 + DOOR_GAP / 2, 991]);
+    expect([l.z, l.z + l.width]).toEqual([109, 1991]);
+  });
+
+  it(`${P}: vložený – mezi boky a příčkou se spárou 3 mm, v otvoru korpusu (korpus od čela, police za dvířky)`, () => {
+    const { f, id, get, l, r } = two('inset');
+    expect([l.x, l.x + l.length]).toEqual([18 + DOOR_GAP, 491 - DOOR_GAP]);
+    expect([r.x, r.x + r.length]).toEqual([509 + DOOR_GAP, 1000 - 18 - DOOR_GAP]);
+    expect([l.z, l.z + l.width]).toEqual([118 + DOOR_GAP, 2000 - 18 - DOOR_GAP]);
+    const side = get().boards.find((b) => b.gen === 'side-l')!;
+    expect([side.y, l.y]).toEqual([0, 0]);
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], shelves: 1 });
+    const shelf = get().boards.find((b) => b.role === 'shelfAdjustable')!;
+    expect(shelf.y).toBeGreaterThanOrEqual(l.y + l.thickness);
+    const q = f.editor.query('cabinet.spaces', { cabinetId: id });
+    expect(q.ok && (q.data as { spaces: { overlay: string }[] }).spaces[0]!.overlay).toBe('inset');
   });
 });

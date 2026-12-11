@@ -1,10 +1,12 @@
 // Role a dílce skříně v info boxu (návrh nábytku N1): role nese materiál, dekor, hranu a tloušťku; dílec
-// se vybere ze seznamu a jeho poloha, rozměry, role, materiál a závěs se upraví (cabinet.setBoard).
+// se vybere ze seznamu a jeho poloha, rozměry, role, materiál a závěs se upraví (cabinet.setBoard); u čela
+// přihrádky druh pantu (cabinet.setSpace).
 import {
   BOARD_ROLES,
   boardMaterialId,
   cabinetBox,
   cabinetCut,
+  frontSpacePath,
   ROLE_DEFAULTS,
   ROLE_NAMES,
   type Board,
@@ -16,6 +18,7 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick, Seg } from '../stair/StairFields.tsx';
 import { Txt } from './fields.tsx';
+import { OverlayPick } from './OverlayPick.tsx';
 
 const ORIENT = [
   ['front', 'Svislý podélný'],
@@ -104,6 +107,31 @@ function BoardSize({ b, set }: { b: Board; set: SetBoard }) {
   );
 }
 
+/** Čelo: druh pantu přihrádky, u dvířek strana závěsu. */
+function BoardFront({ s, c, b, set }: { s: Session; c: Cabinet; b: Board; set: SetBoard }) {
+  return (
+    <>
+      {frontSpacePath(b) && (
+        <OverlayPick
+          s={s}
+          c={c}
+          paths={[frontSpacePath(b) as number[]]}
+          value={b.overlay ?? 'full'}
+          testid="cabinet-board-overlay"
+        />
+      )}
+      {b.role === 'door' && (
+        <Seg
+          testid="cabinet-board-hinge"
+          value={b.hinge ?? 'left'}
+          items={HINGES}
+          on={(v) => set('hinge', v)}
+        />
+      )}
+    </>
+  );
+}
+
 function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
   const set: SetBoard = (key, v) => s.run('cabinet.setBoard', { cabinetId: c.id, boardId: b.id, [key]: v });
   const own = b.materialId !== undefined;
@@ -147,14 +175,7 @@ function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
             : set('materialId', v || null)
         }
       />
-      {b.role === 'door' && (
-        <Seg
-          testid="cabinet-board-hinge"
-          value={b.hinge ?? 'left'}
-          items={HINGES}
-          on={(v) => set('hinge', v)}
-        />
-      )}
+      <BoardFront s={s} c={c} b={b} set={set} />
     </div>
   );
 }

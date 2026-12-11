@@ -196,5 +196,10 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [0], front: 'drawers', drawers: 4 });
     const [withDrawers] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
     expect(withDrawers?.boards.filter((b) => b.role === 'drawerFront')).toHaveLength(4);
+    // Připomínka 2: pravá dvířka vložená – mezi boky a příčkou se spárou.
+    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], overlay: 'inset' });
+    const [inset] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
+    const door = inset?.boards.find((b) => b.role === 'door');
+    expect(door && door.x + door.length).toBe(1000 - 18 - 3);
   });
 });

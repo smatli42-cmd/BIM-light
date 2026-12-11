@@ -13,6 +13,7 @@ import {
 import { useState } from 'preact/hooks';
 import { pickSpaces } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
+import { OverlayPick } from '../cabinet/OverlayPick.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick, Seg } from '../stair/StairFields.tsx';
 
@@ -40,6 +41,9 @@ function Content({ s, c, paths }: { s: Session; c: Cabinet; paths: readonly Grid
   return (
     <Section title="Obsah">
       <Pick label="Čelo" testid="space-front" value={sp.front} items={FRONTS} on={(v) => set({ front: v })} />
+      {sp.front !== 'none' && (
+        <OverlayPick s={s} c={c} paths={paths} value={sp.overlay ?? 'full'} testid="space-overlay" />
+      )}
       {sp.front === 'door' && (
         <Seg testid="space-hinge" value={sp.hinge ?? 'left'} items={HINGES} on={(v) => set({ hinge: v })} />
       )}
