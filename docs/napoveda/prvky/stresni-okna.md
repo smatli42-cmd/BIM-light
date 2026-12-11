@@ -1,0 +1,40 @@
+---
+id: stresni-okna
+nazev: Střešní okna
+oddil: Prvky stavby
+poradi: 37
+nastroje: [roofWindow]
+skupiny: [Střešní okno]
+---
+**Střešní okno** leží v rovině šikmé střechy. Otvor pro něj je **kolmý ke střeše**, ne svislý jako komín:
+v tloušťce krytiny a tepelné izolace má tvar rámu okna, pod ním je **ostění** – nahoře vodorovné, dole svislé
+(víc světla do místnosti, standard výrobců). Okno je běžný **typ okna** s částí *Ve střeše* (označení rozměru
+78/118, sklon, kde je ovládání), takže má značku O01 jako ostatní okna. Funkce je zatím za přepínačem
+`&flags=stresni-okna`; ukázka [střešní okna](ukazka:stresni-okna).
+
+## Jak na to
+
+1. Nástroj **Střešní okno** v paletě vlevo (vedle Vikýře).
+2. V info boxu vyber typ (kyvné, výklopně-kyvné, výlez – rozměr je stavební otvor v cm, např. 78/118) a
+   **výšku spodní hrany** nad podlahou (SH, výchozí 1000 mm u madla nahoře, 1200 mm u kliky dole).
+3. Najeď nad rovinu střechy – ukáže se náhled. Klik = střed okna po okapu. Je-li zapnuté *Do pole mezi
+   krokve* a střecha má krov, okno se posune doprostřed nejbližšího pole, když se vejde.
+
+**Ukotvení:** *Výška spodní hrany* drží SH i při změně sklonu nebo skladby střechy (okno se v rovině posune);
+*Poloha v půdorysu* drží vzdálenost od okapu. V půdorysu je rám okna průmětem nad řezem (čárkovaně
+s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
+
+## Úpravy
+
+- Klikni na okno → info box **Střešní okno**: typ, SH, ukotvení, *Do pole mezi krokve*. Varování, když je SH
+  pod 850 mm nebo sklon střechy mimo rozsah typu.
+- Okno se mezi krokve nevejde → krov dostane **výměny** nad a pod oknem (jako u vikýře, viz
+  [Krov](napoveda:krov)).
+
+## Typický postup – podkroví
+
+1. Střecha a krov z generátoru (krokve po ~1 m), viz Krov.
+2. Nástroj Střešní okno, kyvné 78/118, SH 1000, *Do pole mezi krokve*, klik do roviny nad místností.
+3. Řez oknem (nástroj Řez) – otvor kolmý ke střeše s ostěním.
+
+<!-- generuje: prikazy Střešní okno -->

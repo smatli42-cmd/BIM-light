@@ -58,7 +58,7 @@ export const roofWindowList = defineQuery<Record<string, never>, unknown>({
     'Střešní okna projektu: rovina (roofId, edge), sklon (°), typ a označení, s / t (mm, poloha v rovině), ' +
     'ukotvení, sill / head = výška spodní / horní hrany rámu nad podlažím (mm), stavební otvor a rám, ' +
     'inRafterBay = vejde se do pole mezi krokvemi, warnings (spodní hrana pod 850 mm, sklon mimo typ).',
-  group: 'Okno',
+  group: 'Střešní okno',
   params: S.object({}, []),
   run: (model) => allSlabOpenings(model).flatMap((o) => row(model, o)),
 });

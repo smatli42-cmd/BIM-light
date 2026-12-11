@@ -58,7 +58,7 @@ export const roofWindowPlace = defineCommand<PlaceParams>({
     'roof.planes) + s (střed po okapu od začátku hrany, mm). Výška: sill = spodní hrana rámu nad podlažím ' +
     '(výchozí z typu: madlo nahoře 1000, klika dole 1200). Typ = typeId, nebo template (šablona). ' +
     'fitRafters = posunout doprostřed pole mezi krokvemi, když se okno vejde. Vrací [id otvoru].',
-  group: 'Okno',
+  group: 'Střešní okno',
   params: S.object(
     {
       point: S.point,
@@ -138,7 +138,7 @@ export const roofWindowUpdate = defineCommand<UpdateParams>({
     'otvoru po spádnici od referenční čáry (mm), sill = výška spodní hrany rámu nad podlažím (mm), anchor = ' +
     'ukotvení, typeId / template = jiný typ střešního okna, mirror. Zadané t přepne ukotvení na polohu, sill ' +
     'na výšku.',
-  group: 'Okno',
+  group: 'Střešní okno',
   params: S.object(
     {
       id: S.id,
@@ -183,7 +183,7 @@ export const roofWindowFitRafters = defineCommand<{ id: Id }>({
   description:
     'Posune střešní okno po okapu doprostřed pole mezi krokvemi, ve kterém leží jeho střed (krov střechy). ' +
     'Když se okno do pole nevejde nebo střecha krov nemá, odmítne – krov pak udělá výměnu sám.',
-  group: 'Okno',
+  group: 'Střešní okno',
   params: S.object({ id: S.id }, ['id']),
   run(model, p) {
     const o = windowOf(model, p.id);
