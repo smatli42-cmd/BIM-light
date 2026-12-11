@@ -106,13 +106,14 @@ describe(`${N} – pohled editoru`, () => {
 });
 
 describe(`${N} – ukázka`, () => {
-  it(`${N}: scéna editor-skrine – skříň A20 se třemi sloupci, dvoje dvířka nad sebou, otevřený sloupec 450`, () => {
+  it(`${N}: scéna editor-skrine – skříň A20 se třemi sloupci, dvoje dvířka nad sebou, sloupec 450 se zásuvkami`, () => {
     const m = buildSample(findSample('editor-skrine')!, sequentialIds());
     const a20 = Object.values(m.cabinets).find((c) => c.mark === 'A20')!;
     const sp = laidSpaces(a20).spaces;
-    expect(sp).toHaveLength(4);
+    expect(sp).toHaveLength(5);
     expect(sp.at(-1)!.rect.x1 - sp.at(-1)!.rect.x0).toBeCloseTo(450);
     expect(a20.boards.filter((b) => b.role === 'door')).toHaveLength(3);
+    expect(a20.boards.filter((b) => b.role === 'drawerFront')).toHaveLength(3);
   });
 });
 

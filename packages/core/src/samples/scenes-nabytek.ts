@@ -89,7 +89,7 @@ export const CABINET_SCENE: Sample = {
   },
 };
 
-/** Šatní skříň s přihrádkami (editor skříně E2): tři sloupce, dvoje dvířka nad sebou, otevřený sloupec. */
+/** Šatní skříň s přihrádkami (editor skříně E2): tři sloupce, dvoje dvířka nad sebou, zásuvky pod otevřenými policemi. */
 function wardrobe(c: SampleContext) {
   const [id] = cabinetAt(c, vec(5400, 2500), {
     width: 1800,
@@ -107,8 +107,11 @@ function wardrobe(c: SampleContext) {
   run('cabinet.setSpace', { path: [1, 0], front: 'door', hinge: 'right', shelves: 1 });
   run('cabinet.setSpace', { path: [1, 1], front: 'door', hinge: 'right', shelves: 1 });
   run('cabinet.setSpaceSize', { path: [1, 0], size: 600 });
-  run('cabinet.setSpace', { path: [2], shelves: 3 });
   run('cabinet.setSpaceSize', { path: [2], size: 450 });
+  run('cabinet.splitSpace', { path: [2], dir: 'rows' });
+  run('cabinet.setSpace', { path: [2, 0], front: 'drawers', drawers: 3 });
+  run('cabinet.setSpaceSize', { path: [2, 0], size: 700 });
+  run('cabinet.setSpace', { path: [2, 1], shelves: 3 });
 }
 
 export const CABINET_EDITOR_SCENE: Sample = {
@@ -118,10 +121,11 @@ export const CABINET_EDITOR_SCENE: Sample = {
   date: '2026-12-11',
   description:
     'Podkrovní pokoj se šatní skříní A20 u pravé štítové zdi: tři sloupce – vlevo dvířka a čtyři police, ' +
-    'uprostřed dvoje dvířka nad sebou (dělení jen čela, horní 600 mm), vpravo otevřený sloupec 450 mm se ' +
-    'třemi policemi. Zkus (?flags=nabytek): dvojklik na skříň otevře editor; klik do přihrádky ji vybere, ' +
+    'uprostřed dvoje dvířka nad sebou (dělení jen čela, horní 600 mm), vpravo sloupec 450 mm – dole tři ' +
+    'zásuvky (700 mm), nahoře otevřené police. Zkus (?flags=nabytek): dvojklik na skříň otevře editor; klik do přihrádky ji vybere, ' +
     'Tab vybere nadřazené dělení, Shift přidá další; klik na číslo kóty = políčko pro novou světlost; ' +
-    'v panelu vpravo obsah, rozdělit, sloučit, srovnat na stejné. Ručně upravený dílec dostane zámek 🔒.',
+    'v panelu vpravo obsah (čelo, pant naložený / polonaložený / vložený, police, zásuvky), rozdělit, ' +
+    'sloučit, srovnat na stejné. Ručně upravený dílec dostane zámek 🔒.',
   build(c) {
     attic(c);
     wardrobe(c);

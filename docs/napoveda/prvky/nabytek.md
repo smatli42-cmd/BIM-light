@@ -77,7 +77,7 @@ a počet kusů; stejné dílce jsou sečtené (např. dva boky). Totéž vrací 
 ## Pohled a řez skříní
 
 Skříň se kreslí i v **řezech a pohledech** (výkres skříně, etapa N2). Polož řez před skříň a dívej se na čelo:
-uvidíš dílce, na dvířkách **úhlopříčky otevírání** s vrcholem uprostřed strany závěsů (jako u oken) a police
+uvidíš dílce, na dvířkách **úhlopříčky otevírání** – čáry vycházejí z rohů u pantů a sbíhají se uprostřed strany úchytky; čelo zásuvky má úhlopříčky do kříže a police
 schované za dvířky **čárkovaně**. Svislý řez skříní ukáže každý proříznutý dílec zvlášť se šrafou materiálu,
 i se šikminou a zaklopením. Položky *Nábytek › Otevírání dvířek v pohledu* a *Dílce za dvířky* jdou ve stylu
 vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14** a **Řez A14**.
@@ -95,10 +95,14 @@ hlavní info box u skříně jen odkáže do editoru – vlastnosti jsou v panel
 ### Přihrádky
 
 **Přihrádka** je vnitřní prostor korpusu mezi deskami. Skříň nedělíš po deskách, ale po přihrádkách – desky
-vzniknou samy. Klik do přihrádky na čele ji vybere (zmodrá), **Tab** vybere nadřazené dělení (až celou
+vzniknou samy. Nová skříň z nástroje Skříň je **prázdný korpus**; police, dvířka a zásuvky přidáš v editoru. Klik do přihrádky na čele ji vybere (zmodrá), **Tab** vybere nadřazené dělení (až celou
 skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu vpravo:
 
-- **Obsah** – čelo (otevřená, dvířka, pár dvířek, výplň), závěs dvířek, počet nastavitelných polic.
+- **Obsah** – čelo (otevřená, dvířka, pár dvířek, výplň, **zásuvky**), závěs dvířek, počet nastavitelných
+  polic nebo zásuvek. Zásuvka = čelo + korpus zásuvky (bočnice, dno, záda) na výsuvu 13 mm od boku.
+- **Pant** čela: *naložený* (výchozí, čelo zvenku přes bok; na příčce sdílené s dalším čelem k ose),
+  *polonaložený* (každé čelo přes polovinu boku i příčky), *vložený* (čelo uvnitř korpusu mezi boky,
+  spára 3 mm). Pant jde nastavit i v panelu vybraného dvířka nebo čela zásuvky.
 - **Rozdělit** *Svisle* (příčka) nebo *Vodorovně* (pevná police) na zadaný počet dílů; *Jen čelo* rozdělí
   jen čelo bez desky (dvoje dvířka nad sebou). *Sloučit* dělení zruší.
 - **Velikost** – světlost přihrádky (mezi deskami). *Rovnoměrná* přihrádka si dělí zbytek s ostatními,

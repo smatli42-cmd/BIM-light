@@ -165,3 +165,29 @@ Akceptační list (scéna `?ukazka=editor-skrine&flags=nabytek`, skříň A20):
 33. Smazaný dílec z přihrádek si skříň pamatuje (`removed`), přestavba ho nevrátí; nový obsah té přihrádky ano.
 34. Přihrádka pod 50 mm světlosti = příkaz odmítne („nevejdou se“). Známé omezení: klíč dílce závisí na cestě
     přihrádky – zamčený dílec po rozdělení / sloučení okolí zůstane, jak byl (zamčený = nepřepisuje se).
+
+## Připomínky uživatele k náhledu 99d16220 (2026-12-11, přes koordinátora)
+
+Pořadí: 1 hned, pak E2 s body 3, 4, 5, 2, pak E3 s body 6, 7, pak kóty a legenda (list atypu zatím ne).
+1. ✅ Značka otevírání obráceně – čáry vycházejí z rohů u pantů, vrchol uprostřed strany úchytky.
+2. ✅ Druhy pantů naložený / polonaložený / vložený (rozměr a poloha čela, kresba, 3D, seznam dílců).
+3. ✅ Skříň od nuly: nástroj Skříň vloží prázdný korpus, vše ostatní v editoru.
+4. ✅ Svislé dělení na n s příčkami (E2).
+5. ✅ Zásuvky × n: čelo + korpus zásuvky (bočnice, dno, záda), 3D, seznam dílců, značka v pohledu.
+6. Madla / úchytky (řada druhů, délka, poloha; kování, ne dílec) – E3.
+7. Materiály ve 3D zjednodušeně (dřevo jednou barvou, paleta; celá skříň / role / dílec) – E3.
+
+## Rozhodl Code – připomínky (k potvrzení)
+
+35. Značka otevírání dvířek skříně je podle připomínky obráceně než u oken v programu: okna (window/,
+    ČSN 01 3420) mají vrchol u závěsů. Kód oken jsem neměnil – rozpor hlásím koordinátorovi.
+36. Čelo zásuvky v pohledu: úhlopříčky do kříže (zvyklost truhlářských výkresů); zásuvky se rozdělí
+    rovnoměrně se spárou 3 mm. Korpus zásuvky: vůle výsuvu 13 mm na stranu, délka výsuvu po 50 mm
+    (nejméně 250), 10 mm nade dnem a 30 mm pod další zásuvkou, deska 16 mm (nová role korpus zásuvky);
+    nižší než 50 mm se nevyrobí. Zásuvka nižší než 80 mm = příkaz odmítne. Nejvíc 8 zásuvek v přihrádce.
+37. Pant patří přihrádce (všechna její čela stejně); v panelu dílce se nastaví přihrádce, ze které čelo je.
+    Naložený na příčce sdílené s dalším čelem jde k ose (dvě naložená čela se nemohou překrýt – zvyklost
+    kování Blum: na středové příčce polonaložený). Polonaložený na kraji kryje půl boku. Vložený: spára
+    3 mm k boku, dnu, stropu i příčce; korpus pak stojí od čela skříně a police ustoupí o tloušťku čela.
+38. Skříň uložená před přidáním rolí zásuvek vezme tloušťku z výchozích (bez migrace, vývojová fáze).
+
