@@ -286,3 +286,19 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     jinde zůstane smazaná; kóty kratší než 50 mm (spáry) se nepřepisují.
 64. Známé omezení (z kontroly, k pozdější opravě): klíč smazané kóty bere první dílec s hranou na konci
     úseku, přidaná deska se stejnou hranou může klíč změnit (kóta se vrátí).
+65. Rozhodnutí uživatele 2026-12-11 – 5: automatické kóty jen hlavní – čelo šířka a výška (kóty-políčka
+    editoru), řez a půdorys celková hloubka (v řezech projektu celková šířka / hloubka a výška). Řetězy po
+    dílcích, čela se spárami, „1/2“ a úchytky zrušené; kóty přihrádek na čele také (světlost ve vlastnostech).
+66. Nová skříň (připomínka 1): tlačítko v horní liště za přepínačem, skříň v počátku aktivního podlaží
+    (ne klikem – v prázdném projektu není k čemu se vztáhnout); tloušťka desek = korpus a obě police; bez zad
+    = smazaná záda (removed), Obnovit smazané dílce je vrátí.
+67. Knihovna skříní (připomínka 2): typ skříně `cabinetTypes` = tělo skříně bez umístění; vložená skříň je
+    kopie bez vazby na typ (změna typu nemění vložené skříně – jako šablona skříně). Stejný název přepíše typ.
+68. Trvalé mazání (připomínka 3): smazané klíče se při dělení přenesou na díly (smazané čelo = žádné čelo
+    v dílech), při sloučení z první přihrádky; nový obsah přihrádky vrátí jen dílce téhož druhu (nové čelo
+    čelo, nový počet polic police). Obnovit smazané dílce = `cabinet.restoreBoards`.
+69. Řetězová kóta (připomínka 4): body jen s přichycením k dílcům, klik bez přichycení od druhého bodu kótu
+    usadí (jako řada kót v půdorysu); tah čáry u kterékoli kóty, body jen u vybrané (kroužky).
+70. Velké okno (připomínka 6): záložky Čelo | Řez | Půdorys | 3D nad velkým oknem; tlačítka v záhlaví
+    přejmenována na „3D projektu“ (otevírají 3D celého projektu, ne skříně).
+

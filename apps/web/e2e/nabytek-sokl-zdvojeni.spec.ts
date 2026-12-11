@@ -2,7 +2,7 @@
 // vlastnostech korpusu, dělení dvojitou deskou, Zdvojit vybranou příčku a mezera mezi deskami.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 type B = {
   id: string;
@@ -59,12 +59,9 @@ test('připomínka uživatele (zdvojená deska 7): dělení dvojitou deskou dá 
   await expect.poll(async () => (await bars()).length).toBe(2);
   const [a, b] = (await bars()) as [B, B];
   expect(b.x - (a.x + a.thickness)).toBe(0);
-  // Klik na desky uprostřed čela (mezi čísly kót sloupců) je vybere; Zdvojit = zpět jedna deska.
-  const main = page.getByTestId('cab-editor-main');
-  const box = (await main.boundingBox())!;
-  const dims = JSON.parse((await main.getAttribute('data-dims'))!) as [number, number, number][];
-  const top = dims.filter((d) => d[2] < 600).sort((p, q) => p[0] - q[0]);
-  await page.mouse.click(box.x + (top[0]![0] + top[1]![0]) / 2, box.y + box.height / 2);
+  // Klik na desky uprostřed čela je vybere; Zdvojit = zpět jedna deska.
+  const mid = await frontPoint(page, (a.x + b.x + b.thickness) / 2, 1000);
+  await page.mouse.click(mid.x, mid.y);
   await expect(page.getByTestId('board-double-gap')).toBeVisible();
   await page.getByTestId('tb-double').click();
   await expect.poll(async () => (await bars()).length).toBe(1);

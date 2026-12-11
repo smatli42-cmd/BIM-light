@@ -249,3 +249,22 @@
 .cab-editor-3d-small {
   cursor: grab;
 }
+/* Záložky velkého okna editoru skříně (připomínka uživatele 2026-12-11 – 6): Čelo | Řez | Půdorys | 3D. */
+.cab-view-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px 4px 0;
+  border-bottom: 1px solid var(--line, #c8c8c8);
+}
+.cab-view-tabs button {
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  padding: 2px 12px;
+  background: none;
+}
+.cab-view-tabs button[aria-selected='true'] {
+  border-color: var(--line, #c8c8c8);
+  background: var(--panel-bg, #fff);
+  font-weight: 600;
+}

@@ -1,20 +1,15 @@
-// Políčko nad číslem kóty v editoru skříně (navrh-editor-skrine 2.4): přihrádka, šířka nebo výška skříně.
+// Políčko nad číslem kóty v editoru skříně (navrh-editor-skrine 2.4): šířka, výška nebo hloubka skříně.
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { autoDimEdit } from '@bim-light/core';
 import type { EditorViewKind } from './editor-drawing.ts';
 import type { DimLabel } from './front-overlay.ts';
 
-/** Zápis čísla z kóty: přihrádka (prázdné = rovnoměrná), šířka nebo výška skříně. */
+/** Zápis čísla z kóty: šířka, výška nebo hloubka skříně; automatická kóta přes jádro. */
 function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, text: string) {
   const t = l.dim.target;
   const n = Number(text.replace(',', '.'));
   if (t.kind === 'auto') return commitAuto(s, id, view, t.key, n);
-  if (t.kind === 'space') {
-    if (!text.trim()) return s.run('cabinet.setSpaceSize', { cabinetId: id, path: t.path, size: null });
-    if (n > 0) s.run('cabinet.setSpaceSize', { cabinetId: id, path: t.path, size: n });
-    return;
-  }
   if (n > 0) s.run('cabinet.setCorpus', { cabinetId: id, [t.kind]: n });
 }
 

@@ -99,7 +99,9 @@ test(`${P} 4: řetězová kóta – tah kótovací čáry daleko mimo skříň, 
     page.evaluate((cid) => window.__bim!.model().cabinets[cid as string]?.dims?.[0]?.offset, id);
   type L = [number, number, number];
   const labels = () => main.getAttribute('data-dims').then((t) => JSON.parse(t!) as L[]);
-  await expect.poll(async () => (await labels()).map((l) => l[2])).toEqual(expect.arrayContaining([300, 500]));
+  await expect
+    .poll(async () => (await labels()).map((l) => l[2]))
+    .toEqual(expect.arrayContaining([300, 500]));
   const [x, y] = (await labels()).find((l) => l[2] === 500)!;
   // Na kótovací čáru vedle čísla (číslo leží nad čarou) a táhnout dolů.
   const from = { x: box.x + x + 40, y: box.y + y + 9 };

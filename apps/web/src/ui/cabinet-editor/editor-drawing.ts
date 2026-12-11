@@ -8,7 +8,9 @@ import {
   drawCabinetEditorView,
   editorBoardRects,
   DIM_STEP,
+  editorAutoDims,
   editorDims,
+  editorPlanDims,
   type Drawing,
   type EditorBoardRect,
   type Model,
@@ -57,19 +59,18 @@ export function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: s
 export function fit(v: Viewport, m: Model, id: string, kind: EditorViewKind) {
   const c = m.cabinets?.[id];
   if (!c) return;
-  const dims = kind === 'front' ? editorDims(m, c) : [];
+  const dims = kind === 'front' ? editorDims(m, c) : kind === 'plan' ? editorPlanDims(m, c) : [];
   const pts = [
     ...(kind === 'plan'
       ? boxOutline(cabinetFrame(m, c), cabinetBox(c))
       : rectsOf(m, id, kind).flatMap((r) => r.ring)),
-    // Kóty kolem čela musí být vidět.
+    // Kóty kolem čela musí být vidět; v řezu celková hloubka (automatická kóta).
     ...dims.map((d) => (d.dir === 'h' ? { x: d.a.x, y: d.at } : { x: d.at, y: d.a.y })),
-    // Místo na tři řady kót dělení nad a vpravo (přibudou po rozdělení, přiblížení se nepřepočítává).
-    ...dims
-      .filter((d) => d.target.kind !== 'space')
-      .map((d) =>
-        d.dir === 'h' ? { x: d.b.x + 3 * DIM_STEP, y: d.a.y } : { x: d.a.x, y: d.b.y + 3.5 * DIM_STEP },
-      ),
+    ...(kind === 'section' ? editorAutoDims(m, c, 'section').flatMap((d) => [d.a, d.b]) : []),
+    // Místo na vlastní řetězové kóty nad a vpravo (přiblížení se nepřepočítává).
+    ...dims.map((d) =>
+      d.dir === 'h' ? { x: d.b.x + 2 * DIM_STEP, y: d.a.y } : { x: d.a.x, y: d.b.y + 2 * DIM_STEP },
+    ),
   ];
   if (!pts.length) return;
   const xs = pts.map((p) => p.x);

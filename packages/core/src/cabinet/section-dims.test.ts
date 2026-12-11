@@ -1,5 +1,5 @@
-// Automatické kóty skříně v pohledu a řezu (návrh nábytku N2, vzor kap. 3a; E3 kóty): řetěz po dílcích,
-// čela se spárami a „1/2“, celkové, poloha úchytky; v editoru celkové čela dělají kóty-políčka.
+// Automatické kóty skříně v pohledu a řezu (návrh nábytku N2, vzor kap. 3a; E3 kóty): jen hlavní kóty
+// (rozhodnutí uživatele 2026-12-11 – 5); v editoru celkové čela dělají kóty-políčka.
 import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { vec } from '../geometry/index.ts';
@@ -30,34 +30,16 @@ function cab() {
 }
 
 describe('E3 – automatické kóty skříně', () => {
-  it(`${P} + připomínka uživatele (kóty 4): čelo – řetěz světlostí bez tlouštěk desek (964, ne 18), svisle sokl 80; dvě stejná dvířka „1/2“`, () => {
-    const { f, id } = cab();
-    const d = drawCabinetEditorView(f.model, id, 'front').primitives;
-    expect(texts(d, 'dílce-š')).toEqual(['964']);
-    expect(texts(d, 'dílce-v')).not.toContain('18');
-    expect(texts(d, 'dílce-v')[0]).toBe('80');
-    expect(texts(d, 'čela-š').filter((t) => t === '1/2')).toHaveLength(2);
-    // Celkové rozměry čela kreslí editor sám (kóty-políčka), v kresbě editoru nejsou.
-    expect(texts(d, 'celková-š')).toEqual([]);
-  });
-
-  it(`${P}: řez – celková hloubka a výška, řetěz hloubky po dílcích (záda, dvířka)`, () => {
-    const { f, id } = cab();
-    const d = drawCabinetEditorView(f.model, id, 'section').primitives;
-    expect(texts(d, 'celková-š')).toEqual(['600']);
-    expect(texts(d, 'celková-v')).toEqual(['2 000']);
-    // Hloubka: světlost mezi zády a dvířky; tloušťky zad a dvířek se nekótují.
-    expect(texts(d, 'dílce-š').length).toBeGreaterThanOrEqual(1);
-    expect(texts(d, 'dílce-š')).not.toContain('18');
-    expect(texts(d, 'čela-š')).toEqual([]);
-  });
-
-  it(`${P}: úchytka – kóta od horní hrany dvířek ke středu madla`, () => {
+  it(`rozhodnutí uživatele 2026-12-11 – 5: jen hlavní kóty – čelo v editoru žádné (šířka a výška jsou kóty-políčka), řez jen celková hloubka; bez řetězů, spár a úchytek`, () => {
     const { f, id } = cab();
     f.run('cabinet.setSpace', { cabinetId: id, path: [], handle: { kind: 'knob' } });
-    const d = drawCabinetEditorView(f.model, id, 'front').primitives;
-    const h = d.filter((p) => p.kind === 'text' && String(p.source.dimensionId ?? '').includes(':úchytka-'));
-    expect(h.length).toBe(2);
+    const front = drawCabinetEditorView(f.model, id, 'front').primitives;
+    expect(front.filter((p) => String(p.source.dimensionId ?? '').startsWith(`cabinet:${id}/`))).toEqual([]);
+    const d = drawCabinetEditorView(f.model, id, 'section').primitives;
+    expect(texts(d, 'celková-š')).toEqual(['600']);
+    expect(texts(d, 'celková-v')).toEqual([]);
+    for (const k of ['dílce-š', 'dílce-v', 'čela-š', 'čela-v']) expect(texts(d, k)).toEqual([]);
+    expect(d.some((p) => String(p.source.dimensionId ?? '').includes(':úchytka-'))).toBe(false);
   });
 
   it(`${P}: kontrola – v řezu projektu (jemná) kóty má, natočená o 30° k řezu je nemá`, () => {
@@ -83,22 +65,16 @@ describe('E3 – automatické kóty skříně', () => {
 
   it(`${P}: ve stylu jde položka Kóty skříně vypnout (display.setItems)`, () => {
     const { f, id } = cab();
-    expect(texts(drawCabinetEditorView(f.model, id, 'front').primitives, 'dílce-š').length).toBeGreaterThan(
-      0,
-    );
+    const depth = () => texts(drawCabinetEditorView(f.model, id, 'section').primitives, 'celková-š');
+    expect(depth()).toEqual(['600']);
     for (const styleId of Object.keys(f.model.display.styles))
       f.run('display.setItems', { styleId, items: { 'cabinet.viewDims': { visible: false } } });
-    expect(texts(drawCabinetEditorView(f.model, id, 'front').primitives, 'dílce-š')).toEqual([]);
+    expect(depth()).toEqual([]);
   });
 
-  it(`připomínka uživatele (kóty 4): automatické kóty v celých mm i u desetinné šířky (1000,4)`, () => {
+  it(`připomínka uživatele (kóty 4): automatické kóty v celých mm i u desetinné hloubky (600,4)`, () => {
     const { f, id } = cab();
-    f.run('cabinet.setCorpus', { cabinetId: id, width: 1000.4 });
-    const d = drawCabinetEditorView(f.model, id, 'front').primitives;
-    const all = d.filter(
-      (p) => p.kind === 'text' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${id}/`),
-    );
-    expect(all.length).toBeGreaterThan(0);
-    for (const p of all) expect(p.kind === 'text' && /^(\d|\s|\/)+$/.test(p.text)).toBe(true);
+    f.run('cabinet.setCorpus', { cabinetId: id, depth: 600.4 });
+    expect(texts(drawCabinetEditorView(f.model, id, 'section').primitives, 'celková-š')).toEqual(['600']);
   });
 });

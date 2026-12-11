@@ -1,9 +1,9 @@
 // Připomínky uživatele k editoru skříně – police a automatické kóty: Police klik přidá / Shift + klik ubere,
-// pevná police zvlášť, tah nastavitelné police po 32 mm bez kót, úpravy automatických kót (výběr, Delete,
-// Obnovit, přepsání čísla = změna rozměru dílu).
+// pevná police zvlášť, tah nastavitelné police po 32 mm bez kót, úpravy automatických kót (jen hlavní –
+// hloubka v řezu: výběr, Delete, Obnovit, přepsání čísla = změna rozměru), záložky velkého okna.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 type Auto = [number, number, number, string];
 
@@ -31,7 +31,8 @@ async function editor(page: Page, params: Record<string, unknown>) {
         )[0]!.boards,
       id,
     );
-  await expect.poll(async () => (await auto()).length).toBeGreaterThan(0);
+  // Čelo má jen hlavní kóty – šířku a výšku (rozhodnutí uživatele 2026-12-11 – 5).
+  await expect.poll(async () => JSON.parse((await main.getAttribute('data-dims')) ?? '[]').length).toBe(2);
   return { id: id as string, main, auto, boards };
 }
 
@@ -56,52 +57,51 @@ test('připomínka uživatele (police 1, 2): Police klik přidá, Shift + klik u
 test('připomínka uživatele (police 3): tah nastavitelné police skáče po 32 mm a během tahu nejsou kóty', async ({
   page,
 }) => {
-  const { main, auto, boards } = await editor(page, { shelves: 1 });
-  const box = (await main.boundingBox())!;
-  // Svislý řetěz světlostí: sokl, světlost pod policí, světlost nad ní – z nich poloha police na plátně.
-  const v = (await auto()).filter((d) => d[3].startsWith('čelo:dílce-v/')).sort((a, b) => b[1] - a[1]);
-  const [, below, above] = v as [Auto, Auto, Auto];
-  const k = (below[1] - above[1]) / (below[2] / 2 + 18 + above[2] / 2);
-  const y = below[1] - (below[2] / 2 + 9) * k;
-  const x = (await auto()).find((d) => d[3].startsWith('čelo:dílce-š/'))![0];
+  const { main, boards } = await editor(page, { shelves: 1 });
   const z0 = (await boards()).find((b) => b.role === 'shelfAdjustable')!.z;
-  await page.mouse.move(box.x + x, box.y + y);
+  const p = await frontPoint(page, 500, z0 + 9);
+  await page.mouse.move(p.x, p.y);
   await page.mouse.down();
-  for (let dy = 0; dy <= 60; dy += 6) await page.mouse.move(box.x + x, box.y + y - dy);
-  await expect(main).toHaveAttribute('data-auto', '[]');
+  for (let dy = 0; dy <= 60; dy += 6) await page.mouse.move(p.x, p.y - dy);
   await expect(main).toHaveAttribute('data-dims', '[]');
   await page.mouse.up();
-  await expect.poll(async () => (await auto()).length).toBeGreaterThan(0);
+  await expect.poll(async () => JSON.parse((await main.getAttribute('data-dims')) ?? '[]').length).toBe(2);
   const z = (await boards()).find((b) => b.role === 'shelfAdjustable')!.z;
   expect(z).toBeGreaterThan(z0);
   // Od dna přihrádky (sokl 80 + dno 18) po 32 mm.
   expect((z - 98) % 32).toBe(0);
 });
 
-test('připomínka uživatele (kóty 5): automatická kóta – výběr, Ctrl + klik další, Delete smaže obě, Obnovit je vrátí; přepsání světlosti změní přihrádku', async ({
+test('připomínka uživatele (kóty 5) / rozhodnutí 2026-12-11 – 5: automatická kóta hloubky v řezu – výběr, Delete, Obnovit; přepsání změní hloubku; záložka Řez dá řez do velkého okna', async ({
   page,
 }) => {
   const { id, main, auto } = await editor(page, { shelves: 0 });
-  await run(page, 'cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+  // Připomínka uživatele 2026-12-11 – 6: záložky velkého okna.
+  await page.getByTestId('cab-editor-tab-section').click();
+  await expect(page.getByTestId('cab-editor-tab-section')).toHaveAttribute('aria-selected', 'true');
   const box = (await main.boundingBox())!;
   const at = (d: Auto) => ({ x: box.x + d[0], y: box.y + d[1] });
-  const lights = async () =>
-    (await auto()).filter((d) => d[3].startsWith('čelo:dílce-š/')).sort((a, b) => a[0] - b[0]);
-  await expect.poll(async () => (await lights()).length).toBe(2);
-  const [l, r] = (await lights()) as [Auto, Auto];
-  await page.mouse.click(at(l).x, at(l).y);
-  await page.keyboard.down('Control');
-  await page.mouse.click(at(r).x, at(r).y);
-  await page.keyboard.up('Control');
+  const depth = async () => (await auto()).filter((d) => d[3].startsWith('bok:celková-š/'));
+  await expect.poll(async () => (await depth()).length).toBe(1);
+  expect((await auto()).length).toBe(1);
+  const [d] = (await depth()) as [Auto];
+  await page.mouse.click(at(d).x, at(d).y);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Delete');
-  await expect.poll(async () => (await lights()).length).toBe(0);
+  await expect.poll(async () => (await depth()).length).toBe(0);
   await page.getByTestId('tb-dims-reset').click();
-  await expect.poll(async () => (await lights()).length).toBe(2);
-  // Klik vybere, druhý klik na vybranou otevře políčko čísla; 400 = světlost levého sloupce.
-  const [l2] = (await lights()) as [Auto];
-  await page.mouse.click(at(l2).x, at(l2).y);
-  await page.mouse.click(at(l2).x, at(l2).y);
-  await page.getByTestId('cab-dim-input').fill('400');
+  await expect.poll(async () => (await depth()).length).toBe(1);
+  // Klik vybere, druhý klik na vybranou otevře políčko čísla; 650 = hloubka skříně.
+  const [d2] = (await depth()) as [Auto];
+  await page.mouse.click(at(d2).x, at(d2).y);
+  await page.mouse.click(at(d2).x, at(d2).y);
+  await page.getByTestId('cab-dim-input').fill('650');
   await page.getByTestId('cab-dim-input').press('Enter');
-  await expect.poll(async () => (await lights())[0]![2]).toBe(400);
+  const corpus = () =>
+    page.evaluate((cid) => window.__bim!.model().cabinets[cid as string]?.corpus?.depth, id);
+  await expect.poll(corpus).toBe(650);
+  // 3D do velkého okna záložkou.
+  await page.getByTestId('cab-editor-tab-3d').click();
+  await expect(page.getByTestId('cab-editor-tab-3d')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
 });

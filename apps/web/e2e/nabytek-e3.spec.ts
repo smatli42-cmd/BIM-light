@@ -2,7 +2,7 @@
 // a materiály z lišty editoru.
 import { expect, test } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 test('navrh-editor-skrine E3: šatní tyč a dekor z palety – čela ořech, celá skříň antracit, Zpět', async ({
   page,
@@ -63,8 +63,6 @@ test('navrh-editor-skrine 2.4 / E3: tah příčky na čele – světlost s přic
   await run(page, 'cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
   await clickAt(page, 500, 300);
   await page.getByTestId('cabinet-open-editor').click();
-  const main = page.getByTestId('cab-editor-main');
-  const box = (await main.boundingBox())!;
   const width = () =>
     page.evaluate(
       (cid) =>
@@ -73,13 +71,11 @@ test('navrh-editor-skrine 2.4 / E3: tah příčky na čele – světlost s přic
       id,
     );
   const before = await width();
-  // Kóty čela: první dvě čísla nahoře jsou sloupce – příčka leží mezi nimi (osa x mezi čísly).
-  const dims = JSON.parse((await main.getAttribute('data-dims'))!) as [number, number, number][];
-  const top = dims.filter((d) => d[2] === before).sort((a, b) => a[0] - b[0]);
-  const x = (top[0]![0] + top[1]![0]) / 2;
-  await page.mouse.move(box.x + x, box.y + box.height / 2);
+  // Příčka leží uprostřed šířky (lokální x 500) – kóty po přihrádkách už nejsou (rozhodnutí uživatele – 5).
+  const p = await frontPoint(page, 500, 1000);
+  await page.mouse.move(p.x, p.y);
   await page.mouse.down();
-  for (let dx = 0; dx <= 24; dx += 4) await page.mouse.move(box.x + x + dx, box.y + box.height / 2);
+  for (let dx = 0; dx <= 24; dx += 4) await page.mouse.move(p.x + dx, p.y);
   await page.mouse.up();
   await expect.poll(width).toBeGreaterThan(before);
   expect((await width()) % 10).toBe(0);

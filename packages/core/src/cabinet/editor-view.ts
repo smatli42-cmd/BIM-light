@@ -71,13 +71,14 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
 export type CabinetEditorDrawing = CabinetEditorView | 'plan';
 
 /** Jen primitiva skříně (připomínka uživatele 2026-12-11 / 2: v editoru bez stěn, desek a střechy). */
-// Automatické kóty skříně (section-dims.ts) zůstanou; celkové rozměry čela kreslí editor sám jako kóty-políčka.
+// Automatické kóty v editoru jen hlavní (rozhodnutí uživatele 2026-12-11 – 5): čelo žádné (šířku a výšku
+// kreslí editor sám jako kóty-políčka), řez jen celkovou hloubku (stejně jako editorAutoDims).
 const onlyCabinet = (d: Drawing, id: Id, front = false): Drawing => ({
   ...d,
   primitives: d.primitives.filter((p) => {
     const dim = p.source.dimensionId;
     if (!dim) return p.source.elementId === id;
-    return dim.startsWith(`cabinet:${id}/`) && !(front && dim.includes(':celková-'));
+    return dim.startsWith(`cabinet:${id}/`) && !front && dim.includes(':celková-š');
   }),
 });
 

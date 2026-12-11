@@ -9,7 +9,7 @@ import { SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
-import { dimStyle, paintFrontOverlay, type DimLabel } from './front-overlay.ts';
+import { dimStyle, localMarks, paintFrontOverlay, paintPlanDims, type DimLabel } from './front-overlay.ts';
 import { paintAutoDims } from './auto-dim-overlay.ts';
 import { boardDragOn } from './board-drag.ts';
 import { resetAutoDimPick } from '../../session/cabinet-auto-dims.ts';
@@ -56,6 +56,8 @@ function paint(
   const key = (l: DimLabel) => (l.dim.target.kind === 'auto' ? l.dim.target.key : null);
   canvas.dataset['dims'] = JSON.stringify(labels.filter((l) => !key(l)).map(xy));
   canvas.dataset['auto'] = JSON.stringify(labels.filter(key).map((l) => [...xy(l), key(l)]));
+  // Převod pro testy: lokální (0, 0) a (1000, 1000) skříně na plátně čela (kóty po dílcích už nejsou).
+  if (kind === 'front') canvas.dataset['local'] = JSON.stringify(localMarks(v, s.model, c));
   ctx.strokeStyle = SELECT;
   ctx.lineWidth = 2;
   for (const b of pickedBoardsOf(id)) {
@@ -82,7 +84,8 @@ function overlays(
   kind: EditorViewKind,
   ui: Ui,
 ): DimLabel[] {
-  const labels = kind === 'front' ? paintFrontOverlay(ctx, v, s.model, c) : [];
+  const labels =
+    kind === 'front' ? paintFrontOverlay(ctx, v, s.model, c) : paintPlanDims(ctx, v, s.model, c, kind);
   if (kind !== 'plan') labels.push(...paintAutoDims(ctx, v, s.model, c, kind));
   dimStyle(ctx);
   labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));

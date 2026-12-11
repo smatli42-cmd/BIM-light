@@ -1,6 +1,6 @@
 // Přihrádky a kóty v pohledu editoru na čelo (navrh-editor-skrine 2.3–2.4, E2): obdélníky přihrádek pro
-// výběr (klik = nejmenší přihrádka pod kurzorem) a trvalé řetězové kóty – celková šířka a výška, sloupce
-// a řady každého dělení. Kóta nese, co její číslo mění (přihrádka v dělení, šířka / výška skříně).
+// výběr (klik = nejmenší přihrádka pod kurzorem) a hlavní kóty – celková šířka a výška čela, hloubka
+// v půdorysu (rozhodnutí uživatele 2026-12-11 – 5: ostatní si okótuje sám). Číslo kóty mění rozměr skříně.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { GridPath } from '../panel-grid/types.ts';
@@ -42,9 +42,9 @@ export function editorSpaceAt(m: Model, c: Cabinet, p: Vec2): GridPath | null {
 
 /** Co číslo kóty mění. */
 export type EditorDimTarget =
-  | { readonly kind: 'space'; readonly path: GridPath }
   | { readonly kind: 'width' }
   | { readonly kind: 'height' }
+  | { readonly kind: 'depth' }
   | { readonly kind: 'user'; readonly id: string }
   /** Automatická kóta pohledu (klíč z cabinetAutoDims): vybrat, smazat, přepsat = změna rozměru dílu. */
   | { readonly kind: 'auto'; readonly key: string };
@@ -66,54 +66,7 @@ export const DIM_STEP = 160;
 /** Celková šířka a výška čela leží v řadě celkových automatických kót (section-dims.ts, 3. řada). */
 const OVERALL = 3 * CABINET_DIM_ROW_MM * EDITOR_SCALE;
 
-type Laid = ReturnType<typeof laidSpaces>;
-type Rect = { x0: number; x1: number; z0: number; z1: number };
-
-/** Obálka každého dílu dělení `sp` (díl může být dál dělený). */
-function parts(sp: Laid['splits'][number], spaces: Laid['spaces']): Map<number, Rect> {
-  const out = new Map<number, Rect>();
-  const n = sp.path.length;
-  for (const ch of spaces) {
-    if (ch.path.length <= n || !sp.path.every((v, i) => ch.path[i] === v)) continue;
-    const i = ch.path[n] as number;
-    const r = out.get(i);
-    const q = ch.rect;
-    out.set(
-      i,
-      r
-        ? {
-            x0: Math.min(r.x0, q.x0),
-            x1: Math.max(r.x1, q.x1),
-            z0: Math.min(r.z0, q.z0),
-            z1: Math.max(r.z1, q.z1),
-          }
-        : { ...q },
-    );
-  }
-  return out;
-}
-
-/** Řetěz kót jednoho dělení: sloupce nad skříní, řady vpravo; řada kót podle hloubky dělení. */
-function splitDims(
-  sp: Laid['splits'][number],
-  spaces: Laid['spaces'],
-  map: (x: number, z: number) => Vec2,
-  k: { width: number; height: number },
-  edge: { top: number; right: number },
-): EditorDim[] {
-  const level = sp.path.length + 1;
-  return [...parts(sp, spaces)].map(([i, r]): EditorDim => {
-    const target = { kind: 'space' as const, path: [...sp.path, i] };
-    if (sp.dir === 'cols') {
-      const [a, b] = [map(r.x0, k.height), map(r.x1, k.height)];
-      return { a, b, dir: 'h', at: edge.top + DIM_STEP * level, value: Math.round(r.x1 - r.x0), target };
-    }
-    const [a, b] = [map(k.width, r.z0), map(k.width, r.z1)];
-    return { a, b, dir: 'v', at: edge.right + DIM_STEP * level, value: Math.round(r.z1 - r.z0), target };
-  });
-}
-
-/** Trvalé kóty čela: dělení sloupců nad skříní, řad vpravo (řada podle hloubky dělení), celek dole a vlevo. */
+/** Hlavní kóty čela: celková šířka dole a výška vlevo. */
 export function editorDims(m: Model, c: Cabinet): EditorDim[] {
   const k = c.corpus;
   if (!k) return [];
@@ -138,8 +91,16 @@ export function editorDims(m: Model, c: Cabinet): EditorDim[] {
       target: { kind: 'height' },
     },
   ];
-  const { spaces, splits } = laidSpaces(c);
-  const edge = { top: p1.y, right };
-  for (const sp of splits) out.push(...splitDims(sp, spaces, (x, z) => map(x, z), k, edge));
   return out;
+}
+
+/** Hlavní kóta půdorysu editoru: celková hloubka skříně vlevo (rozhodnutí uživatele 2026-12-11 – 5). */
+export function editorPlanDims(m: Model, c: Cabinet): EditorDim[] {
+  const k = c.corpus;
+  if (!k) return [];
+  const cf = cabinetFrame(m, c);
+  const [a, b] = [toPlan(cf, 0, 0), toPlan(cf, 0, k.depth)];
+  const v = Math.abs(b.y - a.y) >= Math.abs(b.x - a.x);
+  const at = v ? Math.min(a.x, b.x) - OVERALL : Math.min(a.y, b.y) - OVERALL;
+  return [{ a, b, dir: v ? 'v' : 'h', at, value: k.depth, target: { kind: 'depth' } }];
 }

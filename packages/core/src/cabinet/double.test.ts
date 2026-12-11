@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { barOfBoard } from './double.ts';
-import { editorAutoDims } from './editor-auto-dims.ts';
 import { cabinetParts } from './parts.ts';
 import type { Cabinet } from './types.ts';
 
@@ -39,7 +38,7 @@ describe('zdvojená deska', () => {
     expect(hi!.z - (lo!.z + lo!.thickness)).toBe(10);
   });
 
-  it(`${P}: zdvojit existující příčku a zpět; legenda a kóty počítají obě desky`, () => {
+  it(`${P}: zdvojit existující příčku a zpět; legenda počítá obě desky`, () => {
     const { f, id, c, named } = cab();
     f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
     const bar = named('příčka')[0]!;
@@ -53,9 +52,6 @@ describe('zdvojená deska', () => {
     // Legenda: korpus = 2 boky + dno + strop + 2 příčky (dílce stejného rozměru se sčítají).
     const carcass = cabinetParts(f.model, c()).filter((p) => p.role === 'carcass');
     expect(carcass.reduce((a, p) => a + p.count, 0)).toBe(6);
-    // Kóty: světlosti obou skříní, tloušťky desek ne.
-    const lights = editorAutoDims(f.model, c(), 'front').filter((d) => d.key.includes(':dílce-š/'));
-    expect(lights).toHaveLength(2);
     f.run('cabinet.doubleBar', { cabinetId: id, path: at.path, double: false });
     expect(bars()).toHaveLength(1);
   });

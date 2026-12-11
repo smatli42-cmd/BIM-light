@@ -3,6 +3,8 @@
 // zobrazení – data dává jádro (editorSpaceRects, editorDims), změny dělají příkazy cabinet.*.
 import {
   editorDims,
+  editorPlanDims,
+  frontViewMap,
   editorSpaceRects,
   type Cabinet,
   type EditorDim,
@@ -107,6 +109,26 @@ export function paintFrontOverlay(
   paintSpaces(ctx, v, m, c);
   dimStyle(ctx);
   return laid(m, c).dims.map((d) => paintDim(ctx, v, d));
+}
+
+/** Hlavní kóta půdorysu: celková hloubka (rozhodnutí uživatele 2026-12-11 – 5); číslo jde přepsat. */
+export function paintPlanDims(
+  ctx: CanvasRenderingContext2D,
+  v: Viewport,
+  m: Model,
+  c: Cabinet,
+  kind: string,
+) {
+  if (kind !== 'plan') return [];
+  dimStyle(ctx);
+  return editorPlanDims(m, c).map((d) => paintDim(ctx, v, d));
+}
+
+/** Lokální body (0, 0) a (1000, 1000) čela na plátně – pro testy (x0, y0, x1, y1). */
+export function localMarks(v: Viewport, m: Model, c: Cabinet): number[] {
+  const map = frontViewMap(m, c);
+  const r = (n: number) => Math.round(n * 10) / 10;
+  return [map(0, 0), map(1000, 1000)].map((p) => v.toScreen(p)).flatMap((p) => [r(p.x), r(p.y)]);
 }
 
 /** Číslo kóty pod bodem obrazovky. */

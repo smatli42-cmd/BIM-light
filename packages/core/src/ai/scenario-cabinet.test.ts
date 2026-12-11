@@ -221,9 +221,9 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     // Připomínka uživatele 2026-12-11 – 4: řetězová kóta jde odsunout daleko mimo skříň.
     c.ai.call('cabinet.setDim', { cabinetId: id, dimId, offset: -1500 });
     c.ai.call('cabinet.deleteDims', { cabinetId: id, dimIds: [dimId] });
-    // Připomínka uživatele (kóty 5): automatické kóty – AI je najde, smaže a obnoví.
+    // Připomínka uživatele (kóty 5): automatické kóty – AI je najde, smaže a obnoví (jen hlavní: hloubka v řezu).
     const auto = () =>
-      c.ai.call<{ key: string; value: number }[]>('cabinet.autoDims', { cabinetId: id, view: 'front' });
+      c.ai.call<{ key: string; value: number }[]>('cabinet.autoDims', { cabinetId: id, view: 'section' });
     const first = auto()[0]!;
     c.ai.call('cabinet.hideAutoDims', { cabinetId: id, keys: [first.key] });
     expect(auto().some((d) => d.key === first.key)).toBe(false);

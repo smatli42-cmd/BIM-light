@@ -40,6 +40,29 @@ function openLegend(s: Session) {
   if (id) openSchedule(s, id);
 }
 
+/**
+ * Záložky velkého okna (připomínka uživatele 2026-12-11 – 6): kterýkoli pohled (čelo, řez, půdorys, 3D) jde
+ * dát do velkého okna na první pohled; klik na malý pohled ho prohodí také.
+ */
+function ViewTabs({ main, set }: { main: Kind; set: (k: Kind) => void }) {
+  return (
+    <div class="cab-view-tabs" role="tablist" aria-label="Pohled ve velkém okně">
+      {ALL.map((k) => (
+        <button
+          key={k}
+          role="tab"
+          aria-selected={k === main}
+          data-testid={`cab-editor-tab-${k}`}
+          title={`${LABEL[k]} do velkého okna`}
+          onClick={() => set(k)}
+        >
+          {LABEL[k]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }) {
   const { s, index, c, suffix } = p;
   return (
@@ -52,15 +75,19 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
         </span>
       </span>
       <span class="spacer" />
-      <button data-testid="cab-editor-3d" title="Otevře 3D pohled projektu" onClick={() => show3d(s, false)}>
-        3D
+      <button
+        data-testid="cab-editor-3d"
+        title="Otevře 3D pohled celého projektu"
+        onClick={() => show3d(s, false)}
+      >
+        3D projektu
       </button>
       <button
         data-testid="cab-editor-3d-open"
         title="3D pohled se skříněmi s otevřenými dvířky a povysunutými zásuvkami (jen zobrazení)"
         onClick={() => show3d(s, true)}
       >
-        3D otevřená
+        3D projektu otevřená
       </button>
       <button
         data-testid="cab-editor-legend"
@@ -91,6 +118,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
         <main class="cab-editor-views" onMouseDown={() => activate(s, index)}>
           <div class="cab-editor-big">
             {!suffix && <EditorToolbar s={s} c={c} />}
+            <ViewTabs main={main} set={setMain} />
             <div class="cab-editor-canvas">
               <span class="view-label">
                 {LABEL[main]} · {c.mark}

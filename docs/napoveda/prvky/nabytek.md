@@ -84,9 +84,17 @@ vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14*
 
 ## Editor skříně
 
+**Nová skříň od nuly:** tlačítko **Nová skříň** v horní liště otevře dialog se základními parametry –
+šířka, výška, hloubka, tloušťka desek, sokl (ano / ne a výška) a záda. *Vytvořit a otevřít editor* položí
+prázdný korpus do počátku aktivního podlaží (jde i v prázdném projektu bez stěn) a rovnou otevře editor.
+Ve stejném dialogu je **knihovna skříní**: skříň uložíš v editoru tlačítkem **Uložit do knihovny**
+(pojmenuj ji) a pak ji z dialogu *Vložit* do projektu jako novou skříň. Uložené skříně jsou typy skříní
+projektu – přenáší je šablona i *Převzít nastavení* (část Typy skříní).
+
 Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvakrát klikni, případně Ctrl+T). Editor
 se otevře jako **záložka pracovního okna**: uprostřed velké **čelo** (pohled zepředu, 1 : 20), vedle malý
-**řez** a **půdorys** – klik na malý pohled ho prohodí s velkým. Klik do velkého pohledu vybere dílec, který je
+**řez**, **půdorys** a **3D**. Záložky **Čelo | Řez | Půdorys | 3D** nad velkým oknem dají do něj kterýkoli
+pohled; klik na malý pohled ho prohodí také. Klik do velkého pohledu vybere dílec, který je
 nejblíž k tobě (v čele dvířka, v řezu police); jeho rozměry, roli a materiál upravíš vpravo, dole je seznam
 dílců. Editor je jen jiný pohled na tentýž model: změna je hned i v půdorysu a ve 3D, Ctrl+Z ji vrátí. Okno
 zavřeš křížkem na záložce. Tlačítko *Výkres atypu* přijde s výkresovými listy. Když je editor otevřený,
@@ -137,17 +145,19 @@ od dna přihrádky (systém 32) a dostane zámek. Shift = bez přichycení (po 1
 podkrovní, kuchyňská spodní a horní (spodek 1450 mm nad podlahou), komoda se zásuvkami. Šablona nastaví
 rozměry a rozdělení přihrádek; poloha skříně zůstane a vše jde pak změnit (Ctrl+Z vrátí celou šablonu).
 
-**3D otevřená** (vpravo nahoře v editoru) ukáže 3D pohled se skříněmi s otevřenými dvířky (o 90° na
-straně pantu) a povysunutými zásuvkami; je to jen zobrazení, model se nemění. Tlačítko **3D** vrátí zavřené.
+**3D projektu otevřená** (vpravo nahoře v editoru) ukáže 3D pohled celého projektu se skříněmi
+s otevřenými dvířky (o 90° na straně pantu) a povysunutými zásuvkami; je to jen zobrazení, model se nemění.
+Tlačítko **3D projektu** vrátí zavřené. 3D samotné skříně dáš do velkého okna záložkou 3D.
 
-**Kóty skříně** se kreslí samy v pohledu na čelo a v řezu, v celých mm: pod skříní a vlevo řetěz
-světlostí a soklu (tloušťky desek ne – ty si okótuj nástrojem Kóta), pak řetěz čel se spárami (stejná
-dvířka vedle sebe mají místo čísla „1/2“) a celkové rozměry; u úchytky kóta od hrany čela. V editoru klik
-na číslo kótu vybere (modře), **Ctrl** přidá další, **Delete** vybrané smaže – smazaná kóta zůstane smazaná
-i po změně skříně. Klik na vybranou kótu otevře políčko: nové číslo změní rozměr dílu (světlost nebo čelo
-= velikost přihrádky, celková = rozměr skříně). Ikona *Obnovit automatické kóty* vrátí smazané. Jsou to
-položky kresby „Kóty skříně“ – ve stylu je jde vypnout nebo zapnout i v řezech projektu (výchozí jen
-v jemné podrobnosti).
+**Kóty skříně** se kreslí samy jen hlavní, v celých mm: na čele celková šířka a výška, v řezu a půdorysu
+celková hloubka. Ostatní (světlosti, čela, úchytky) si okótuješ sám řetězovou kótou. Klik na číslo kótu
+vybere, Delete smaže – smazaná zůstane smazaná i po změně skříně; klik na vybranou kótu otevře políčko
+a nové číslo změní rozměr skříně. Ikona *Obnovit automatické kóty* vrátí smazané. Jsou to položky kresby
+„Kóty skříně“ – ve stylu je jde vypnout i v řezech projektu (výchozí jen v jemné podrobnosti).
+
+**Smazané dílce** (dvířka, police, zásuvka, záda, sokl…) zůstanou smazané při každé přestavbě – po
+rozdělení, sloučení, přidání polic i změně rozměrů. Vrátí je ikona **Obnovit smazané dílce**, nebo nový
+obsah přihrádky téhož druhu (třeba nová dvířka v přihrádce).
 
 **Sokl** je ve vlastnostech korpusu (Rozměry) ve dvou verzích: *zapuštěný* (výchozí) stojí mezi boky
 v rovině za čely, *předsazený* má líc v líci dvířek a vede přes celou šířku skříně – zakryje spodek boků.
@@ -157,7 +167,7 @@ Projeví se v pohledu, řezu, půdorysu, 3D i v legendě (délka soklu).
 bokem. Zapni přepínač *Dělit dvojitou deskou* (vedle *Rozdělit jen dvířka*) a rozděl svisle nebo
 vodorovně; existující příčku nebo pevnou polici vyber a ikonou *Zdvojit* ji zdvoj (další klik vrátí jednu
 desku). Mezi deskami je nulová spára, *Mezera mezi deskami* ve vlastnostech vybrané desky ji změní.
-Kresba, legenda (obě desky) i kóty (světlosti obou skříní) počítají s oběma deskami.
+Kresba i legenda (obě desky) počítají s oběma deskami.
 
 **Police pevná a nastavitelná.** *Nastavitelná police* (ikona Police) leží na kolících v řadě děr po 32 mm:
 klik přidá, **Shift + klik** ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
@@ -171,18 +181,19 @@ dekorem, hranou, počtem a plochou. Je to obyčejný výkaz (Obsah → Výkazy):
 zdroj „Dílce nábytku“ dá i seznam dílců po kusech; na výkres atypu se položí s výkresovými listy.
 
 **3D v editoru:** vpravo pod půdorysem je malý 3D pohled skříně (otáčení myší, zaškrtávátko *otevřít
-dvířka*); *Zvětšit* ho prohodí s velkým oknem, klik na malé čelo vrátí čelo. Prostřední tlačítko myši
+dvířka*); do velkého okna ho dá záložka **3D** nad velkým oknem (nebo *Zvětšit*). Prostřední tlačítko myši
 posouvá pohled v každém okně editoru, kolečko přibližuje ve velkém.
 
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 
-**Vlastní kóta:** ikona Kóta, pak klik na první a druhý bod (přichytí se k rohu nebo hraně dílce) a třetí
-klik odsadí kótovací čáru. Kóta patří pohledu skříně a pohne se s ní; klik na její číslo ji vybere, Delete
-smaže, Esc nástroj ukončí.
+**Řetězová kóta:** ikona Kóta, pak klikej body za sebou (přichytí se k rohu nebo hraně dílce). Od druhého
+bodu nese kurzor kótovací čáru; klik mimo dílce nebo **Enter** ji usadí – i libovolně daleko mimo skříň.
+Kóta patří pohledu skříně a pohne se s ní; kótovací čáru jde později přetáhnout myší, u vybrané kóty
+(klik na číslo) i jednotlivé body za kroužky. Delete smaže, Esc nástroj ukončí.
 
-Kolem čela jsou **kóty**: celá šířka a výška a každé dělení. **Klik na číslo kóty** otevře políčko – napiš
-novou světlost a Enter (prázdné = rovnoměrná). Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
+Kolem čela jsou hlavní **kóty** – celá šířka a výška; **klik na číslo** otevře políčko a nový rozměr
+skříně potvrdíš Enterem. Světlost přihrádky změníš ve vlastnostech přihrádky (Velikost). Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
 dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; *Zrušit ruční úpravu* ho vrátí přihrádce. Ukázka:
 [Editor skříně](ukazka:editor-skrine).
 

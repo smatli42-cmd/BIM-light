@@ -89,7 +89,7 @@ describe(N, () => {
 });
 
 describe(`${N} – pohled editoru`, () => {
-  it(`${N} 2.4: kóty čela – šířka, výška a sloupce s číslem světlosti; klik do levé přihrádky ji najde`, () => {
+  it(`${N} 2.4 / rozhodnutí uživatele 2026-12-11 – 5: kóty čela jen šířka a výška (sloupce si okótuje sám); klik do levé přihrádky ji najde`, () => {
     const { f, id, get } = cab();
     f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
     f.run('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: 400 });
@@ -97,8 +97,7 @@ describe(`${N} – pohled editoru`, () => {
     const dims = editorDims(f.model, c);
     expect(dims.find((d) => d.target.kind === 'width')?.value).toBe(1000);
     expect(dims.find((d) => d.target.kind === 'height')?.value).toBe(2000);
-    const cols = dims.filter((d) => d.target.kind === 'space').map((d) => d.value);
-    expect(cols).toEqual([400, 1000 - 36 - 18 - 400]);
+    expect(dims).toHaveLength(2);
     const [left] = editorSpaceRects(f.model, c);
     const mid = { x: (left!.a.x + left!.b.x) / 2, y: (left!.a.y + left!.b.y) / 2 };
     expect(editorSpaceAt(f.model, c, mid)).toEqual([0]);

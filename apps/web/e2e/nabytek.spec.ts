@@ -2,7 +2,7 @@
 // za přepínačem ?flags=nabytek, výběr klikem, info box skříně a dílce, Zpět; scéna nabytek.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, px, run } from './helpers.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 interface CabinetRow {
   id: string;
@@ -152,7 +152,8 @@ test('navrh-editor-skrine E1: tlačítko Upravit v editoru – záložka okna, �
   await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(10);
   // Klik do čela vybere přihrádku (navrh-editor-skrine 2.3); dílec se vybírá v řezu.
   const box = (await main.boundingBox())!;
-  await page.mouse.click(box.x + box.width * 0.42, box.y + box.height * 0.5);
+  const left = await frontPoint(page, 200, 1000);
+  await page.mouse.click(left.x, left.y);
   await expect(win.getByTestId('space-props')).toBeVisible();
   await page.getByTestId('cab-editor-small-section').click();
   await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
@@ -163,7 +164,7 @@ test('navrh-editor-skrine E1: tlačítko Upravit v editoru – záložka okna, �
   await expect(win.getByTestId('cabinet-board')).toBeVisible();
 });
 
-test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 400, dvířka vpravo, pant vložený, zásuvky, Tab, info box jen odkáže', async ({
+test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, světlost 400 ve vlastnostech přihrádky, dvířka vpravo, pant vložený, zásuvky, Tab, info box jen odkáže', async ({
   page,
 }) => {
   await openFlag(page);
@@ -190,16 +191,15 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
   const spaces = () =>
     page.evaluate((cabinetId) => window.__bim!.query('cabinet.spaces', { cabinetId }), id) as Promise<Sp>;
   await expect.poll(async () => (await spaces()).spaces.length).toBe(2);
-  // Kóta prvního sloupce: klik na číslo otevře políčko, Enter zapíše světlost.
-  const dims = async () =>
-    JSON.parse((await main.getAttribute('data-dims')) ?? '[]') as [number, number, number][];
-  await expect.poll(async () => (await dims()).length).toBeGreaterThan(3);
-  const first = (await dims()).find(([, , v]) => v < 1000 && v > 400)!;
-  await page.mouse.click(box.x + first[0], box.y + first[1]);
-  // Připomínka uživatele 2026-12-11 / 5: políčko je hned v zápisu a číslo označené – první klávesa ho přepíše.
-  await expect(page.getByTestId('cab-dim-input')).toBeFocused();
-  await page.keyboard.type('400');
-  await page.keyboard.press('Enter');
+  // Světlost prvního sloupce ve vlastnostech přihrádky (kóty po přihrádkách nejsou – rozhodnutí uživatele 2026-12-11 – 5).
+  // (Po rozdělení je vybraná levá přihrádka – opakovaný klik by prošel k dílci; proto nejdřív pravá.)
+  const second = await frontPoint(page, 800, 1000);
+  await page.mouse.click(second.x, second.y);
+  const first = await frontPoint(page, 200, 1000);
+  await page.mouse.click(first.x, first.y);
+  await expect(win.getByTestId('space-props')).toContainText('Přihrádka 1');
+  await win.getByTestId('space-size').fill('400');
+  await win.getByTestId('space-size').press('Enter');
   await expect.poll(async () => (await spaces()).spaces.map((x) => x.width)).toContain(400);
   // Pravá přihrádka: dvířka; Tab vybere celé dělení (nadřazené).
   await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
@@ -227,10 +227,10 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
       (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'drawerFront'),
     )
     .toHaveLength(3);
-  // Levá přihrádka: osa kóty 400 (kresba s automatickými kótami skříně je oddálená – ne pevný zlomek okna).
-  const left = (await dims()).find(([, , v]) => v === 400)!;
+  // Levá přihrádka (světlost 400 od levého boku).
+  const left = await frontPoint(page, 200, 1000);
   await page.keyboard.down('Control');
-  await page.mouse.click(box.x + left[0], box.y + box.height * 0.5);
+  await page.mouse.click(left.x, left.y);
   await page.keyboard.up('Control');
   await expect(win.getByTestId('space-props')).toContainText('Přihrádek: 2');
   await win.getByTestId('tb-shelves').click();
