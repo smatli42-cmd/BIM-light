@@ -112,4 +112,4 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 |---|---|---|---|
 | SO-1 | nízký | A | Vrstva střechy, jejíž spodek leží pod spodním lícem rámu a vršek nad ním, se řeže celá hranolem otvoru – ostění se v ní neuplatní (`roof-window/body.ts` `layerCuts`). Přesně by se vrstva dělila rovinou `w0`. |
 | SO-2 | nízký | A | Vikýř je uložený číslem hrany obrysu střechy (`dormer/types.ts` `edge`); po přečíslování obrysu skočí do jiné roviny. Střešní okna to řeší `roof-window/rehost.ts` – stejný postup použít i u vikýře. |
-| SO-3 | nízký | A | `standards/fuzz.test.ts` (převzetí nad 220 náhodnými projekty) trvá samostatně ~17 s při limitu 20 s; v rychlé kontrole (Stop hook) pod zátěží vyprší. Zkrátit počet semínek nebo dát vlastní timeout – oblast šablon. |
+| SO-3 | nízký | A | `standards/fuzz.test.ts` (převzetí nad 220 náhodnými projekty) trvá samostatně ~17 s při limitu 20 s; v rychlé kontrole (Stop hook) pod zátěží vyprší. Vyřešeno 2026-12-11: vlastní limit 60 s (test beze změny). |
