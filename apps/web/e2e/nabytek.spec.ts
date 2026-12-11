@@ -227,8 +227,10 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
       (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'drawerFront'),
     )
     .toHaveLength(3);
+  // Levá přihrádka: osa kóty 400 (kresba s automatickými kótami skříně je oddálená – ne pevný zlomek okna).
+  const left = (await dims()).find(([, , v]) => v === 400)!;
   await page.keyboard.down('Control');
-  await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.5);
+  await page.mouse.click(box.x + left[0], box.y + box.height * 0.5);
   await page.keyboard.up('Control');
   await expect(win.getByTestId('space-props')).toContainText('Přihrádek: 2');
   await win.getByTestId('tb-shelves').click();

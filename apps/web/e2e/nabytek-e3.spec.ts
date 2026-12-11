@@ -79,7 +79,7 @@ test('navrh-editor-skrine 2.4 / E3: tah příčky na čele – světlost s přic
   const x = (top[0]![0] + top[1]![0]) / 2;
   await page.mouse.move(box.x + x, box.y + box.height / 2);
   await page.mouse.down();
-  for (let dx = 0; dx <= 80; dx += 10) await page.mouse.move(box.x + x + dx, box.y + box.height / 2);
+  for (let dx = 0; dx <= 24; dx += 4) await page.mouse.move(box.x + x + dx, box.y + box.height / 2);
   await page.mouse.up();
   await expect.poll(width).toBeGreaterThan(before);
   expect((await width()) % 10).toBe(0);
@@ -129,4 +129,20 @@ test('navrh-editor-skrine 5 / E3: tlačítko 3D otevřená otevře 3D okno, mode
   await page.getByTestId('cab-editor-3d-open').click();
   await expect(page.locator('[data-testid^="view3d"]').first()).toBeVisible();
   expect(await page.evaluate((cid) => JSON.stringify(window.__bim!.model().cabinets[cid]), id)).toBe(before);
+});
+
+test('navrh-nabytek-na-miru 3a / E3: Legenda dílců z editoru – výkaz po skupinách, druhý klik ho jen otevře', async ({
+  page,
+}) => {
+  await openFlag(page, '&ukazka=editor-skrine');
+  await page.mouse.click(1110, 500);
+  await page.getByTestId('cabinet-open-editor').click();
+  await page.getByTestId('cab-editor-legend').click();
+  const legends = () =>
+    page.evaluate(
+      () => Object.values(window.__bim!.model().schedules).filter((x) => x.source === 'cabinet-parts').length,
+    );
+  await expect.poll(legends).toBe(1);
+  await expect(page.getByText('2 dvířka a čela').first()).toBeVisible();
+  await expect(page.getByText('6 kování').first()).toBeVisible();
 });

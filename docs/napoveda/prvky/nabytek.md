@@ -143,6 +143,11 @@ světlosti, sokl), pak řetěz čel se spárami (stejná dvířka vedle sebe maj
 rozměry; u úchytky kóta od hrany čela. Jsou to položky kresby „Kóty skříně“ – ve stylu je jde vypnout
 nebo zapnout i v řezech projektu (výchozí jen v jemné podrobnosti).
 
+**Legenda dílců** (tlačítko v záhlaví editoru) otevře výkaz „Legenda dílců nábytku“ – po skupinách dílců
+(korpus a záda, dvířka a čela, sokl a dolištování, police, korpusy zásuvek, kování), s materiálem, tloušťkou,
+dekorem, hranou, počtem a plochou. Je to obyčejný výkaz (Obsah → Výkazy): sloupce a seskupení jde změnit,
+zdroj „Dílce nábytku“ dá i seznam dílců po kusech; na výkres atypu se položí s výkresovými listy.
+
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 

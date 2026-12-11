@@ -228,6 +228,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 - ✅ Tah na čele: příčka / pevná police (polovina páru, po 10 mm), nastavitelná police po 32 mm; Shift volně.
 - ✅ Šablony: 6 vestavěných s obrázky v liště editoru, příkaz cabinet.fromTemplate.
 - ✅ 3D otevřená: dvířka o 90° na straně pantu, zásuvky vysunuté o polovinu výsuvu (jen zobrazení).
+- ✅ Kóty skříně (položka kresby, pohled a řez) a legenda dílců (výkaz ze zdroje cabinet-parts).
 
 ## Rozhodl Code E3 (k potvrzení)
 
@@ -252,4 +253,9 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     projektu ve Studii / Projektu ne. Řady pod a vlevo: 1 dílce (desky tenké ve směru kóty, bez korpusů
     zásuvek), 2 čela se spárami („1/n“ u stejných čel vedle sebe), 3 celkové. Řetěz dílců je jeden pro
     celou skříň (ne po sloupcích). V editoru čela celkové rozměry kreslí kóty-políčka ve 3. řadě.
+53. Legenda dílců = výkaz ze zdroje „Dílce nábytku“ (cabinet-parts) s předvolbou: seskupení atyp, skupina,
+    materiál / kování, tloušťka, dekor, hrana; součty počtu a plochy. Skupiny podle vzoru (1 korpus a záda,
+    2 dvířka a čela, 3 sokl a dolištování, 4 police, 5 korpusy zásuvek, 6 kování) – číslo kvůli pořadí.
+    Legenda je jedna na projekt (všechny skříně, po atypech); tlačítko v editoru ji založí nebo otevře.
+    Nový zdroj výkazu bez zvýšení SCHEMA_VERSION (jako zdroje schodiště K5b).
 

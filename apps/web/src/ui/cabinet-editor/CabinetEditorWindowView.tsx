@@ -2,11 +2,12 @@
 // uprostřed velký pohled (výchozí čelo), vpravo od něj malý svislý řez a půdorys – klik je prohodí s velkým;
 // vpravo vlastnosti skříně a zvoleného dílce, dole seznam dílců. Editor je jen jiný pohled na tentýž model:
 // změny jdou příkazy cabinet.* a jsou hned v půdorysu, 3D i seznamu. Výkres atypu až s výkresovými listy.
-import type { Cabinet, Id } from '@bim-light/core';
+import { cabinetLegendDef, type Cabinet, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { open3DView, view3d } from '../../view3d/state.ts';
+import { openSchedule } from '../../session/section-windows.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
@@ -23,6 +24,15 @@ function show3d(s: Session, open: boolean) {
   view3d(s).openCabinets = open;
   if (v) open3DView(s, v);
   s.changed();
+}
+
+/** Legenda dílců je jedna na projekt: existující se otevře, jinak se založí (schedule.create, jako AI). */
+function openLegend(s: Session) {
+  const def = cabinetLegendDef();
+  const old = Object.values(s.model.schedules).find((x) => x.source === def.source && x.name === def.name);
+  const r = old ? null : s.run('schedule.create', def);
+  const id = old?.id ?? (r?.ok ? r.created[0] : undefined);
+  if (id) openSchedule(s, id);
 }
 
 function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }) {
@@ -46,6 +56,13 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
         onClick={() => show3d(s, true)}
       >
         3D otevřená
+      </button>
+      <button
+        data-testid="cab-editor-legend"
+        title="Legenda dílců nábytku – výkaz po skupinách dílců (materiál, dekor, hrana, kování); jde položit na výkres"
+        onClick={() => openLegend(s)}
+      >
+        Legenda dílců
       </button>
       <button disabled title="Výkres atypu přijde s výkresovými listy (N2)">
         Výkres atypu

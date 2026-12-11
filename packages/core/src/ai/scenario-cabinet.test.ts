@@ -236,5 +236,17 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     c.ai.call('cabinet.fromTemplate', { cabinetId: id, template: 'kitchen-base' });
     const kitchen = c.ai.call<{ spaces: { front: string }[] }>('cabinet.spaces', { cabinetId: id });
     expect(kitchen.spaces.map((x) => x.front)).toEqual(['drawers', 'door']);
+    // E3: legenda dílců jako výkaz (zdroj cabinet-parts) – AI ji založí a přečte.
+    const [legend] = c.ai.call<string[]>('schedule.create', {
+      source: 'cabinet-parts',
+      name: 'Legenda dílců nábytku',
+      fields: ['mark', 'group', 'legend', 'count'],
+      groupBy: ['mark', 'group', 'legend'],
+      itemize: false,
+    });
+    const table = c.ai.call<{ rows: { cells: Record<string, unknown> }[] }>('schedule.table', {
+      scheduleId: legend,
+    });
+    expect(table.rows.some((r) => r.cells['group'] === '2 dvířka a čela')).toBe(true);
   });
 });
