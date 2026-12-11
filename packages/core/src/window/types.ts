@@ -136,6 +136,32 @@ export interface WindowType {
   readonly frameless?: boolean;
   /** Překlad nad otvorem (řez); chybí = bez překladu (typy z doby před 2026-12-07). */
   readonly lintel?: WindowLintel;
+  /**
+   * Střešní okno (návrh střešních oken 3.1): okno osazené kolmo do roviny střechy; chybí = okno ve stěně.
+   * Rozměr typu zůstává stavební otvor (jako u ostatních oken), rám = otvor − 2 × spára.
+   */
+  readonly roof?: RoofWindowSpec;
+}
+
+/** Tvar roviny ostění střešního okna: vodorovně, svisle, kolmo k rovině střechy. */
+export type RoofRevealPlane = 'horizontal' | 'vertical' | 'normal';
+export const ROOF_REVEAL_PLANES: readonly RoofRevealPlane[] = ['horizontal', 'vertical', 'normal'];
+
+/** Údaje střešního okna v typu (návrh střešních oken 3.1, Rozhodl Code 3, 8). */
+export interface RoofWindowSpec {
+  /** Horní líc rámu nad horním lícem skladby střechy (mm; standardní osazení 20, zapuštěné −20). */
+  readonly raise: number;
+  /** Ostění pod rámem: nahoře, dole (boky kolmo k rovině střechy). */
+  readonly reveal: { readonly top: RoofRevealPlane; readonly bottom: RoofRevealPlane };
+  /** Lemování podle krytiny (výpis, 3D): profilovaná, plochá, bez. */
+  readonly flashing: 'profiled' | 'flat' | 'none';
+  /** Povolený sklon střechy (°) – kontrola. */
+  readonly slopeMin: number;
+  readonly slopeMax: number;
+  /** Ovládání: madlo nahoře / klika dole (výchozí výška spodní hrany 1000 / 1200). */
+  readonly control: 'top' | 'bottom';
+  /** Rozměrový kód (volný text, např. „78/118“ nebo kód výrobce). */
+  readonly code: string;
 }
 
 /** Výplň otvoru = instance okna / dveří. */

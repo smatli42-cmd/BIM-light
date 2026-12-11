@@ -109,6 +109,7 @@ export function checkElements(r: Report): void {
   each(r, 'slabOpenings', (op, o) => {
     checkPlaced(r, o, op);
     checkSlabHosts(r, o, op.hostIds);
+    if (op.fill) r.ref(o, 'fill.typeId', 'windowTypes', req(op.fill.typeId));
   });
   each(r, 'relations', (rel, o) => {
     r.element(o, 'relating.wallId', req(rel.relating.wallId), 'wall');

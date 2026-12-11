@@ -10,6 +10,7 @@ import { roofGeometry, type RoofBound, type RoofGeometry, type RoofPlane } from 
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { triangulate } from './triangulate.ts';
 import { cutRoofSolids, roofHoles } from './holes.ts';
+import { cutRoofWindows } from '../roof-window/cut.ts';
 import { cutAtJoins, cutAtMainJoints } from './join-cut.ts';
 import { cutAtRidgeJoins } from './join-ridge.ts';
 import { dormerBound, roofJoinPair, type RoofJoinPair } from './join.ts';
@@ -171,7 +172,8 @@ export function roofSolidsCut(
 ): RoofSolid[] {
   const holes = roofHoles(model, roof.id);
   const solids = roofSolids(model, roof, geo);
-  const cut = cutAtMainJoints(model, roof, holes.length ? cutRoofSolids(solids, holes) : solids);
+  const vertical = holes.length ? cutRoofSolids(solids, holes) : solids;
+  const cut = cutAtMainJoints(model, roof, cutRoofWindows(model, roof.id, vertical));
   // Vikýř na hřeben: protější rovina v pásu vikýře až po pokos se střechou vikýře (po otvorech – otvor
   // vikýře končí v hřebeni a pokos za hřeben přesahuje).
   const ridged = cutAtRidgeJoins(model, roof, cut, (o) => roofSolids(model, roof, geo, o));

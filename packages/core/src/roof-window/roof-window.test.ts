@@ -1,0 +1,130 @@
+// Střešní okno – jádro (návrh střešních oken 3.1, 3.2; E1): vložení do roviny, výška spodní hrany, ukotvení,
+// otvor kolmo k rovině s ostěním (nahoře vodorovně, dole svisle), výměny v krovu, pole mezi krokvemi.
+import { describe, expect, it } from 'vitest';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { createEmptyProject } from '../model/create.ts';
+import { roofSolidsCut } from '../roof/solids.ts';
+import { findRoof } from '../roof/queries.ts';
+import { roofHoleRims } from '../roof/hole-rims.ts';
+import { bodyRim, roofOpeningBody } from './body.ts';
+import { roofPoint, roofWindowFrame } from './frame.ts';
+import type { SlabOpening } from '../slab-opening/types.ts';
+
+const N = 'navrh-stresni-okna 3.2';
+
+function scene(slope = 45) {
+  const newId = sequentialIds();
+  const ed = new Editor(createEmptyProject(newId, 'Test'), { registry: createCoreRegistry(), newId });
+  const storeyId = Object.keys(ed.model.storeys)[0] as string;
+  const run = <T>(name: string, p: unknown): T => {
+    const r = ed.execute(name, p);
+    if (!r.ok) throw new Error(`${name}: ${r.error.message}`);
+    return r.created as T;
+  };
+  const typeId = Object.values(ed.model.roofTypes).find((t) => t.name.startsWith('Šikmá'))?.id;
+  const [roofId] = run<string[]>('roof.create', {
+    storeyId,
+    ...(typeId ? { typeId } : {}),
+    rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+    shape: 'gable',
+    slope,
+    refOffset: 800,
+  });
+  return { ed, run, storeyId, roofId: roofId as string };
+}
+
+const win = (ed: Editor, id: string) => ed.model.slabOpenings[id] as SlabOpening;
+
+describe(`střešní okno – ${N}`, () => {
+  it(`${N} / okno 78/118 v bodě: rovina pod bodem, spodní hrana 1000 nad podlažím, obrys v půdorysu`, () => {
+    const { ed, run, roofId } = scene();
+    const [id] = run<string[]>('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
+    const o = win(ed, id as string);
+    expect(o.hostIds).toEqual([roofId]);
+    expect(o.roofPlace?.edge).toBe(0);
+    expect(o.roofPlace?.width).toBe(830);
+    expect(o.roofPlace?.s).toBeCloseTo(5000, 0);
+    const f = roofWindowFrame(ed.model, o);
+    if (!f || !o.roofPlace) throw new Error('rám');
+    // Spodní hrana rámu (spára nad otvorem) ve spodním líci rámu = 1000 nad podlažím (elevace 0).
+    expect(roofPoint(f, 0, o.roofPlace.t + f.joint, f.w0).z).toBeCloseTo(1000, 3);
+    expect(o.outline).toHaveLength(4);
+  });
+
+  it(`${N} / ukotvení výška: změna sklonu drží spodní hranu, poloha po spádnici se posune`, () => {
+    const { ed, run, roofId } = scene(45);
+    const [id] = run<string[]>('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
+    const t45 = win(ed, id as string).roofPlace?.t ?? 0;
+    const roof = findRoof(ed.model, roofId);
+    run('roof.setEdge', { roofId, indices: [0], slope: 35 });
+    expect(roof).toBeDefined();
+    const o = win(ed, id as string);
+    expect(o.roofPlace?.sill).toBe(1000);
+    expect(o.roofPlace?.t).not.toBeCloseTo(t45, 0);
+  });
+
+  it(`${N} / ostění: nahoře vodorovně, dole svisle, boky kolmo – otvor ve spodním líci je delší po spádnici`, () => {
+    const { ed, run } = scene(45);
+    const [id] = run<string[]>('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
+    const b = roofOpeningBody(ed.model, win(ed, id as string));
+    if (!b) throw new Error('těleso');
+    const low = bodyRim(b, b.frame.offsets[0] ?? 0);
+    const top = bodyRim(b, b.frame.offsets.at(-1) ?? 0);
+    if (!low || !top) throw new Error('okraje');
+    // Horní hrana ostění ve spodním líci leží ve výšce horní hrany otvoru ve spodním líci rámu (vodorovně).
+    const hiEdge = roofPoint(b.frame, b.place.s, b.place.t + b.place.height, b.frame.w0);
+    expect(low[2]?.z).toBeCloseTo(hiEdge.z, 3);
+    // Dolní hrana svisle pod dolní hranou otvoru (stejná vodorovná vzdálenost od okapu).
+    const loEdge = roofPoint(b.frame, b.place.s, b.place.t, b.frame.w0);
+    const h = (q: { x: number; y: number }) => q.y; // okap hrany 0 leží v ose x, rovina stoupá k +y
+    expect(h(low[0] as { x: number; y: number })).toBeCloseTo(h(loEdge), 3);
+    // Šířka (boky kolmo) stejná nahoře i dole.
+    const w = (r: typeof low) => Math.hypot((r[1]?.x ?? 0) - (r[0]?.x ?? 0), (r[1]?.y ?? 0) - (r[0]?.y ?? 0));
+    expect(w(low)).toBeCloseTo(w(top), 3);
+    expect(roofHoleRims(ed.model, must(findRoof(ed.model, b.frame.roof.id)))).toHaveLength(1);
+  });
+
+  it(`${N} / vrstvy střechy mají v místě okna díru (objem ubyde)`, () => {
+    const { ed, run, roofId } = scene(45);
+    const roof = must(findRoof(ed.model, roofId));
+    const before = roofSolidsCut(ed.model, roof).length;
+    run('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
+    expect(roofSolidsCut(ed.model, must(findRoof(ed.model, roofId))).length).toBeGreaterThan(before);
+  });
+});
+
+describe(`střešní okno a krov – ${N}, rozhodnutí prvky stavby 15 (výměny)`, () => {
+  const beams = (ed: Editor) =>
+    Object.values(ed.model.elements).filter((e) => e.category === 'beam') as unknown as { role?: string }[];
+
+  it(`${N} / okno přes krokev: krov udělá výměny`, () => {
+    const { ed, run, roofId } = scene(45);
+    run('roofFrame.create', { roofId, spacing: 900 });
+    const before = beams(ed).length;
+    run('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-114x118' });
+    expect(beams(ed).length).toBeGreaterThan(before);
+  });
+
+  it(`${N} / do pole mezi krokve: střed okna v polovině pole, když se vejde`, () => {
+    const { ed, run, roofId } = scene(45);
+    run('roofFrame.create', { roofId, spacing: 1100 });
+    const [id] = run<string[]>('roofWindow.place', {
+      point: { x: 5050, y: 2000 },
+      template: 'stresni-kyvne-78x118',
+      fitRafters: true,
+    });
+    const s = win(ed, id as string).roofPlace?.s ?? 0;
+    // Krokve rovnoměrně mezi rohy: pole kolem 5050 má střed jinde než 5050.
+    expect(Math.abs(s - 5050)).toBeGreaterThan(1);
+    const r = ed.execute('roofWindow.fitRafters', { id });
+    expect(r.ok).toBe(true);
+    expect(win(ed, id as string).roofPlace?.s).toBeCloseTo(s, 6);
+  });
+});
+
+function must<T>(v: T | undefined): T {
+  if (v === undefined) throw new Error('chybí');
+  return v;
+}

@@ -1,0 +1,87 @@
+// AI scénář – střešní okna (návrh střešních oken 3.7, E1): jen JSON voláními sedlová střecha s krovem,
+// dvě kyvná okna 78/118 do jižní roviny se spodní hranou 1 m mezi krokve (roof.planes → roofWindow.place),
+// kontrola výšek a pole (roofWindow.list), větší typ 114/118 → krov přidá výměny, změna výšky, Zpět.
+import { describe, expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+interface PlaneRow {
+  edge: number;
+  normal: { x: number; y: number; z: number };
+}
+interface RoofWindowRow {
+  id: string;
+  edge: number;
+  sill: number;
+  head: number;
+  code: string;
+  tag: string;
+  inRafterBay: boolean;
+  frame: { width: number; height: number };
+  warnings: string[];
+}
+
+const P = 'navrh-stresni-okna 3.7 / AI';
+
+describe(`AI scénář: ${P}`, () => {
+  it(`${P} / dvě okna do jižní roviny mezi krokve, větší typ s výměnou, výška spodní hrany`, () => {
+    const c = start();
+    const typeId = must(
+      c.ai.call<{ id: string; name: string }[]>('roofType.list').find((t) => t.name.startsWith('Šikmá')),
+    ).id;
+    const roofId = must(
+      c.ai.call<string[]>('roof.create', {
+        storeyId: c.storeyId,
+        typeId,
+        rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+        shape: 'gable',
+        slope: 40,
+        refOffset: 800,
+      })[0],
+    );
+    c.ai.call('roofFrame.create', { roofId, spacing: 1000 });
+    // Jižní rovina = normála míří k −y.
+    const planes = c.ai.call<{ planes: PlaneRow[] }>('roof.planes', { roofId }).planes;
+    const south = must(planes.find((p) => p.normal.y < -0.1)).edge;
+    const tpl = c.ai
+      .call<{ key: string; roof?: { code: string } }[]>('windowTemplate.list')
+      .find((t) => t.roof?.code === '78/118' && t.key.startsWith('stresni-kyvne'));
+    const ids = [3000, 7000].map((x) =>
+      must(
+        c.ai.call<string[]>('roofWindow.place', {
+          roofId,
+          point: { x, y: 2000 },
+          template: must(tpl).key,
+          sill: 1000,
+          fitRafters: true,
+        })[0],
+      ),
+    );
+    let rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
+    expect(rows).toHaveLength(2);
+    for (const r of rows) {
+      expect(r.edge).toBe(south);
+      expect(r.sill).toBe(1000);
+      expect(r.head).toBe(1000 + Math.round(1180 * Math.sin((40 * Math.PI) / 180)));
+      expect(r.code).toBe('78/118');
+      expect(r.frame).toEqual({ width: 780, height: 1180 });
+      expect(r.inRafterBay).toBe(true);
+      expect(r.warnings).toEqual([]);
+    }
+    expect(new Set(rows.map((r) => r.tag)).size).toBe(2);
+    // Okno v poli: krokve se nepřerušují, nad a pod oknem jsou jen výměny (2 na okno, kvůli ostění).
+    const beams = () => c.ai.call<{ role: string }[]>('beam.list', {});
+    const count = (role: string) => beams().filter((b) => b.role === role).length;
+    expect(count('trimmer')).toBe(4);
+    const all = beams().length;
+    // Větší okno se do pole nevejde → krov přeruší krokev v otvoru (víc kusů krokví).
+    c.ai.call('roofWindow.update', { id: ids[0], template: 'stresni-kyvne-114x118' });
+    expect(beams().length).toBeGreaterThan(all);
+    // Nízko osazené okno → upozornění.
+    c.ai.call('roofWindow.update', { id: ids[1], sill: 700 });
+    rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
+    expect(rows.find((r) => r.id === ids[1])?.warnings.join()).toMatch(/850/);
+    c.ai.call('roofWindow.update', { id: ids[1], sill: 1000 });
+    rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
+    expect(rows.find((r) => r.id === ids[1])?.sill).toBe(1000);
+  });
+});

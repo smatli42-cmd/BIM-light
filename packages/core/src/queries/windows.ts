@@ -11,7 +11,7 @@ import {
   operationText,
   SHAPE_NAMES,
 } from '../window/describe.ts';
-import { WINDOW_TEMPLATES } from '../window/library.ts';
+import { ROOF_WINDOW_TEMPLATES, WINDOW_TEMPLATES } from '../window/library.ts';
 import { hardwareText } from '../window/hardware.ts';
 import { fillPlace } from '../window/place.ts';
 import { sillShapeOf, sillSideOf } from '../window/sill.ts';
@@ -25,11 +25,12 @@ export const windowTemplateList = defineQuery<Record<string, never>, unknown>({
   label: 'Šablony oken a dveří',
   description:
     'Knihovna šablon (klíč pro window.place / windowType.create template): název, druh (window / door), ' +
-    'popis, rozměr stavebního otvoru a výchozí parapet.',
+    'popis, rozměr stavebního otvoru a výchozí parapet. Šablony střešních oken (roofWindow.place) mají ' +
+    'roof = { code (rozměr rámu v cm), control, slopeMin, slopeMax } a parapet = výška spodní hrany rámu.',
   group: 'Okno',
   params: S.object({}, []),
   run: () =>
-    WINDOW_TEMPLATES.map((t) => ({
+    [...WINDOW_TEMPLATES, ...ROOF_WINDOW_TEMPLATES].map((t) => ({
       key: t.key,
       name: t.name,
       kind: t.kind,
@@ -37,6 +38,16 @@ export const windowTemplateList = defineQuery<Record<string, never>, unknown>({
       width: t.width,
       height: t.height,
       sill: t.sill,
+      ...(t.roof
+        ? {
+            roof: {
+              code: t.roof.code,
+              control: t.roof.control,
+              slopeMin: t.roof.slopeMin,
+              slopeMax: t.roof.slopeMax,
+            },
+          }
+        : {}),
     })),
 });
 
@@ -87,7 +98,10 @@ export function typeSummary(m: Model, t: WindowType) {
     operation: operationText(t),
     grid: t.grid,
     panels: panelsOfType(t),
-    instances: windowInstancesOf(m, t.id).length,
+    instances:
+      windowInstancesOf(m, t.id).length +
+      Object.values(m.slabOpenings).filter((o) => o.fill?.typeId === t.id).length,
+    ...(t.roof ? { roof: t.roof } : {}),
   };
 }
 

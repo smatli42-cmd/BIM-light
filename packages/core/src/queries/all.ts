@@ -14,6 +14,7 @@ import { hatchList, materialLibrary, materialList } from './materials.ts';
 import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
 import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
+import { roofWindowList } from './roof-windows.ts';
 import { projectInfo, projectInfoStandard } from './project.ts';
 import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
 import { planSnapPoint, traceReference } from './trace.ts';
@@ -123,6 +124,7 @@ export const CORE_QUERIES = [
   wallPropertiesQuery,
   openingList,
   windowList,
+  roofWindowList,
   windowTypeList,
   windowTemplateList,
   slabList,

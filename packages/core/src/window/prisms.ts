@@ -6,6 +6,11 @@ import type { Vec2 } from '../geometry/index.ts';
 import { hasSash } from '../panel-grid/types.ts';
 import { frameInner, frameOuter, sashInner, shapedGrid, viewedType } from './outline.ts';
 import type { FillPlace } from './place.ts';
+
+/** Co hranoly výplně potřebují: typ, zrcadlení, stavební otvor a hloubka vnějšího líce rámu. */
+export type FillBody = Pick<FillPlace, 'type' | 'width' | 'height' | 'frameDepth'> & {
+  readonly fill: Pick<FillPlace['fill'], 'mirror'>;
+};
 import { rectPolygon } from './shape.ts';
 
 export type FillPartRole =
@@ -49,7 +54,7 @@ const prism = (
 
 const rectXZ = (x0: number, x1: number, z0: number, z1: number) => rectPolygon({ x0, z0, x1, z1 });
 
-function panelPrisms(p: FillPlace, d0: number, d1: number): FillPrism[] {
+function panelPrisms(p: FillBody, d0: number, d1: number): FillPrism[] {
   const t = p.type;
   const color = t.frame.color;
   const mid = (d0 + d1) / 2;
@@ -70,7 +75,7 @@ function panelPrisms(p: FillPlace, d0: number, d1: number): FillPrism[] {
   });
 }
 
-function extraPrisms(p: FillPlace, d0: number, d1: number): FillPrism[] {
+function extraPrisms(p: FillBody, d0: number, d1: number): FillPrism[] {
   const t = p.type;
   const out: FillPrism[] = [];
   if (t.kind === 'door' && t.door.threshold > 0)
@@ -92,7 +97,7 @@ function extraPrisms(p: FillPlace, d0: number, d1: number): FillPrism[] {
 }
 
 /** Hranoly výplně v dané poloze: rám, sloupky a příčky, pole (křídlo, sklo, výplň), práh, zábradlí. */
-export function fillPrisms(p: FillPlace): FillPrism[] {
+export function fillPrisms(p: FillBody): FillPrism[] {
   const t = p.type;
   const v = viewedType(t, p.fill.mirror, p.width, p.height);
   const d0 = p.frameDepth;

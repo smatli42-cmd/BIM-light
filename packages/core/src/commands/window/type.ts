@@ -239,7 +239,8 @@ export const windowTypeDelete = defineCommand<{ typeId: Id }>({
   params: S.object({ typeId: S.id }, ['typeId']),
   run(model, p) {
     const t = typeOf(model, p.typeId);
-    const n = windowInstancesOf(model, t.id).length;
+    const roof = Object.values(model.slabOpenings).filter((o) => o.fill?.typeId === t.id).length;
+    const n = windowInstancesOf(model, t.id).length + roof;
     if (n) fail('invalid', `Typ ${t.mark} má ${n} instancí – nejdřív jim dej jiný typ`);
     const { [t.id]: _gone, ...rest } = model.windowTypes;
     return { model: { ...model, windowTypes: rest } };
