@@ -3,7 +3,7 @@
 import { cabinetFrame, cabinetRails, editorBoardRects, toPlan, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { remove } from '../ui/cabinet-editor/editor-actions.ts';
-import { pickBoard, pickedBoardsOf } from './cabinet-board.ts';
+import { pickBoard, pickedBoardsOf, prunePicks } from './cabinet-board.ts';
 import { editorPick } from './cabinet-editor-pick.ts';
 import { Session } from './session.ts';
 
@@ -52,6 +52,9 @@ describe('šatní tyč – výběr a smazání', () => {
     const { s, id, c } = setup();
     const ring = editorBoardRects(s.model, c(), 'front').find((r) => r.boardId === 'rail:r')!.ring;
     clickUntilRail(s, id, 'front', { x: (ring[0]!.x + ring[2]!.x) / 2, y: (ring[0]!.y + ring[2]!.y) / 2 });
+    // Okno editoru po každém překreslení prořeže výběr – vybraná tyč v něm musí zůstat (kontrola rozdílu).
+    prunePicks(c());
+    expect(pickedBoardsOf(id)).toEqual(['rail:r']);
     remove(s, c());
     expect(cabinetRails(c())).toHaveLength(0);
     s.undo();

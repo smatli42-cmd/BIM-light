@@ -64,7 +64,9 @@ function items(m: Model): (FurnitureItem & { category: string })[] {
       source: 'type' as const,
       key: t.id,
       name: t.name,
-      category: t.category ?? DEFAULT_CABINET_CATEGORY,
+      // Neznámá kategorie (např. z jiné verze) spadne do Vlastní.
+      category:
+        t.category && CABINET_CATEGORY_KEYS.includes(t.category) ? t.category : DEFAULT_CABINET_CATEGORY,
       size: c ? { width: c.width, height: c.height, depth: c.depth } : null,
     };
   });

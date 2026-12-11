@@ -6,7 +6,7 @@ import { rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+import { cabinetOf, fillersOf, GROUP, putCabinet } from './shared.ts';
 
 export const cabinetFitFillers = defineCommand<{ cabinetId: Id; sides?: FillerSide[] }>({
   name: 'cabinet.fitFillers',
@@ -26,8 +26,9 @@ export const cabinetFitFillers = defineCommand<{ cabinetId: Id; sides?: FillerSi
   run(model, { cabinetId, sides }) {
     const c = cabinetOf(model, cabinetId);
     if (!c.corpus) fail('invalid', 'Dolištování potřebuje skříň z pomůcky korpus');
-    const fillers = fittedFillers(model, c, sides ?? FILLER_SIDES);
-    const corpus = { ...c.corpus, fillers };
+    const fillers = fillersOf(fittedFillers(model, c, sides ?? FILLER_SIDES));
+    const { fillers: _old, ...rest } = c.corpus;
+    const corpus = fillers ? { ...rest, fillers } : rest;
     return { model: putCabinet(model, rebuildCabinet(c, corpus, spacesOf(c))) };
   },
 });

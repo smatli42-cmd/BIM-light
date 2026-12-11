@@ -59,7 +59,7 @@ export interface CorpusInput {
 }
 
 /** Jen kladné šířky dolištování; žádná = bez dolištování. */
-function fillersOf(f: CabinetFillers | undefined): CabinetFillers | undefined {
+export function fillersOf(f: CabinetFillers | undefined): CabinetFillers | undefined {
   if (!f) return undefined;
   const out = Object.fromEntries(Object.entries(f).filter(([, v]) => typeof v === 'number' && v > 0));
   return Object.keys(out).length ? out : undefined;

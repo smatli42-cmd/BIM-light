@@ -107,7 +107,7 @@ export type PaintMode = 'auto' | 'fronts' | 'role' | 'cabinet';
 
 /** Dekor z palety podle režimu; role = role prvního vybraného dílce (bez dílce jen hláška). */
 export function paint(s: Session, c: Cabinet, decor: string, mode: PaintMode) {
-  const boards = pickedBoardsOf(c.id);
+  const boards = pickedBoardsOf(c.id).filter((id) => !isRailId(id));
   const first = c.boards.find((b) => b.id === boards[0]);
   const p =
     mode === 'fronts'
