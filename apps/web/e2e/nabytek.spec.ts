@@ -146,7 +146,13 @@ test('navrh-editor-skrine E1: tlačítko Upravit v editoru – záložka okna, �
   await expect(page.getByTestId('cab-editor-title')).toContainText('Editor skříně');
   await expect(page.getByTestId('cab-editor-props')).toBeVisible();
   const win = page.getByTestId('window');
+  // Připomínka uživatele 2026-12-11 / 7: sbalený seznam dílců je tenká lišta s počtem dílců.
+  const bar = win.getByTestId('cab-editor-parts');
+  await expect(bar).toContainText('dílců');
+  expect((await bar.boundingBox())!.height).toBeLessThan(32);
+  await win.getByTestId('cab-parts-toggle').click();
   await expect(win.getByTestId('cabinet-parts')).toBeVisible();
+  await win.getByTestId('cab-parts-toggle').click();
   const main = page.getByTestId('cab-editor-main');
   await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(10);
   // Klik do čela vybere přihrádku (navrh-editor-skrine 2.3); dílec se vybírá v řezu.

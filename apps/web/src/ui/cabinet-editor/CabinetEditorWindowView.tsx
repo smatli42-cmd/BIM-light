@@ -7,11 +7,11 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { open3DView } from '../../view3d/state.ts';
-import { CabinetParts } from '../cabinet/CabinetParts.tsx';
 import { OneCabinet } from '../cabinet/CabinetInfo.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
+import { PartsBar } from './PartsBar.tsx';
 import { SpaceProps } from './SpaceProps.tsx';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 
@@ -84,11 +84,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
           </aside>
         )}
       </div>
-      {!suffix && (
-        <div class="cab-editor-parts">
-          <CabinetParts s={s} c={c} />
-        </div>
-      )}
+      {!suffix && <PartsBar s={s} c={c} />}
     </section>
   );
 }

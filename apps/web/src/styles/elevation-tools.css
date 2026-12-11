@@ -124,10 +124,26 @@
   padding: 0.4rem;
 }
 .cab-editor-parts {
-  max-height: 12rem;
-  overflow: auto;
+  flex: none;
   border-top: 1px solid var(--line);
-  padding: 0.2rem 0.4rem;
+}
+.cab-parts-bar {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.cab-parts-body {
+  height: 12rem;
+  min-height: 4rem;
+  max-height: 60vh;
+  overflow: auto;
+  resize: vertical;
+  padding: 0 0.4rem;
 }
 .cab-dim-input {
   position: absolute;
