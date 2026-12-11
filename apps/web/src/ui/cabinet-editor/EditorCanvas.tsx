@@ -10,6 +10,7 @@ import {
   drawView,
   editorBoardAt,
   editorBoardRects,
+  type EditorBoardRect,
   type Drawing,
   type Model,
   type Vec2,
@@ -29,7 +30,27 @@ export type EditorViewKind = 'front' | 'section' | 'plan';
 const planViewOf = (m: Model, storeyId: string) =>
   Object.values(m.views).find((v) => v.storeyId === storeyId)?.id;
 
+/** Kresba a obdélníky dílců podle verze modelu – výběr dílce ani pohyb myši je nepřepočítává. */
+const drawings = new WeakMap<Model, Map<string, Drawing | null>>();
+const rects = new WeakMap<Model, Map<string, EditorBoardRect[]>>();
+
+function memo<T>(cache: WeakMap<Model, Map<string, T>>, m: Model, key: string, make: () => T): T {
+  let byKey = cache.get(m);
+  if (!byKey) cache.set(m, (byKey = new Map()));
+  if (!byKey.has(key)) byKey.set(key, make());
+  return byKey.get(key) as T;
+}
+
+function rectsOf(m: Model, id: string, kind: 'front' | 'section'): EditorBoardRect[] {
+  const c = m.cabinets?.[id];
+  return c ? memo(rects, m, `${id}|${kind}`, () => editorBoardRects(m, c, kind)) : [];
+}
+
 function drawingOf(m: Model, id: string, kind: EditorViewKind): Drawing | null {
+  return memo(drawings, m, `${id}|${kind}`, () => computeDrawing(m, id, kind));
+}
+
+function computeDrawing(m: Model, id: string, kind: EditorViewKind): Drawing | null {
   const c = m.cabinets?.[id];
   if (!c) return null;
   if (kind !== 'plan') return drawCabinetEditorView(m, id, kind);
@@ -43,7 +64,7 @@ function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: string):
   const b = c?.boards.find((x) => x.id === boardId);
   if (!c || !b) return null;
   if (kind === 'plan') return boxOutline(cabinetFrame(m, c), boardBox(b));
-  return editorBoardRects(m, c, kind).find((r) => r.boardId === boardId)?.ring ?? null;
+  return rectsOf(m, id, kind).find((r) => r.boardId === boardId)?.ring ?? null;
 }
 
 /** Přiblížení na skříň s okrajem. */
@@ -53,7 +74,7 @@ function fit(v: Viewport, m: Model, id: string, kind: EditorViewKind) {
   const pts =
     kind === 'plan'
       ? boxOutline(cabinetFrame(m, c), cabinetBox(c))
-      : editorBoardRects(m, c, kind).flatMap((r) => r.ring);
+      : rectsOf(m, id, kind).flatMap((r) => r.ring);
   if (!pts.length) return;
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);

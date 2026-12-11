@@ -32,9 +32,9 @@ const MARGIN = 400;
 export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorView, at?: number): Section {
   const f = cabinetFrame(m, c);
   const k = cabinetBox(c);
-  const storey = m.storeys[c.storeyId];
-  const z0 = storey?.elevation ?? 0;
-  const range = { bottom: z0 - 300, top: z0 + Math.max(k.z + k.dz + 600, 3000) };
+  const z0 = m.storeys[c.storeyId]?.elevation ?? 0;
+  // Horní okraj nad skříní i s odsazením od podlaží (f.z0 = podlaží + odsazení).
+  const range = { bottom: z0 - 300, top: Math.max(f.z0 + k.z + k.dz + 600, z0 + 3000) };
   const shape =
     view === 'front'
       ? {

@@ -79,7 +79,8 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
       'Přepne editor typu okna / dveří (jako tlačítka ⇄ v editorech): types = základní editor typů (všechny ' +
       'parametry, pohled a náhled půdorysné značky), graphic = grafický editor okna (členění, křídla), none = ' +
       'zavřít. typeId chybí = typ otevřeného editoru, jinak typ vybraného okna. cabinet = editor skříně ' +
-      '(čelo, řez, půdorys, vlastnosti a dílce) v pracovním okně pro cabinetId (cabinet_list). Model ani Zpět nemění.',
+      '(čelo, řez, půdorys, vlastnosti a dílce) v pracovním okně pro cabinetId (cabinet_list) a skříň vybere. ' +
+      'Model ani Zpět nemění.',
     inputSchema: {
       type: 'object',
       properties: {
