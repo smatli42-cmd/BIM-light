@@ -226,6 +226,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 - ✅ Šatní tyč: kování přihrádky (ovál 30 × 15, osa 60 mm pod horní deskou, uprostřed hloubky).
 - ✅ Materiály ve 3D: paleta 7 dekorů (LTD z knihovny), na výběr / čela / roli / celou skříň.
 - ✅ Tah na čele: příčka / pevná police (polovina páru, po 10 mm), nastavitelná police po 32 mm; Shift volně.
+- ✅ Šablony: 6 vestavěných s obrázky v liště editoru, příkaz cabinet.fromTemplate.
 
 ## Rozhodl Code E3 (k potvrzení)
 
@@ -239,4 +240,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 49. Tah příčky mění světlost dílu před ní (vlevo / nad ní) jako pevnou; přichycení k polovině páru
     sousedních dílů, jinak po 10 mm, nejméně 50 mm. Nastavitelná police po 32 mm od dna přihrádky (bez
     posunu 37 mm od čela – to je vodorovná řada děr). Tah = živá změna příkazy sloučená do jednoho kroku.
+50. Šablony zatím vestavěné (data v jádře); vlastní šablony uživatele v knihovně a nabídka hned po umístění
+    skříně přijdou s knihovnou nábytku. „Vestavba mezi stěny“ (rozměry z místa) taky později – potřebuje
+    místo z půdorysu. Šablona zachová polohu a natočení skříně, smaže seznam smazaných dílců.
 

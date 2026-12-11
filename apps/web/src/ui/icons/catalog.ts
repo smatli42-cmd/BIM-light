@@ -53,6 +53,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'cab-overlay-inset': ['upravy', 'Editor skříně – pant vložený'],
   'cab-front-only': ['upravy', 'Editor skříně – dělit jen čelo'],
   'cab-rail': ['upravy', 'Editor skříně – šatní tyč'],
+  'cab-template': ['upravy', 'Editor skříně – šablona skříně'],
   'cab-handle-bar': ['upravy', 'Editor skříně – úchytka madlo'],
   'cab-handle-knob': ['upravy', 'Editor skříně – úchytka knoflík'],
   'cab-handle-edge': ['upravy', 'Editor skříně – úchytková lišta'],

@@ -87,3 +87,33 @@ test('navrh-editor-skrine 2.4 / E3: tah příčky na čele – světlost s přic
   await page.keyboard.press('Control+z');
   await expect.poll(width).toBe(before);
 });
+
+test('navrh-editor-skrine 2.6 / E3: šablona z nabídky s obrázky – šatní skříň, Zpět', async ({ page }) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id] = (await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 1000,
+    height: 2000,
+    depth: 600,
+  })) as string[];
+  await clickAt(page, 500, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  await page.getByTestId('tb-template').click();
+  await expect(page.getByTestId('cab-template-menu').locator('svg')).toHaveCount(6);
+  await page.getByTestId('cab-template-wardrobe').click();
+  const height = () =>
+    page.evaluate(
+      (cid) =>
+        (window.__bim!.query('cabinet.list', { cabinetId: cid }) as { size: { height: number } }[])[0]!.size
+          .height,
+      id,
+    );
+  await expect.poll(height).toBe(2200);
+  await expect(page.getByTestId('cab-template-menu')).toHaveCount(0);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Control+z');
+  await expect.poll(height).toBe(2000);
+});

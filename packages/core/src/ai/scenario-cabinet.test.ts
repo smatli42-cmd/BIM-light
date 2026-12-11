@@ -232,5 +232,9 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
       cabinetId: id,
     });
     expect([painted?.roles['door']?.decor, painted?.roles['carcass']?.decor]).toEqual(['ořech', 'bílá']);
+    // E3: šablona – kuchyňská spodní (zásuvka nahoře, dvířka dole), AI přečte přihrádky.
+    c.ai.call('cabinet.fromTemplate', { cabinetId: id, template: 'kitchen-base' });
+    const kitchen = c.ai.call<{ spaces: { front: string }[] }>('cabinet.spaces', { cabinetId: id });
+    expect(kitchen.spaces.map((x) => x.front)).toEqual(['drawers', 'door']);
   });
 });

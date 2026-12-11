@@ -1,0 +1,125 @@
+// Šablony skříní na začátek (navrh-editor-skrine 2.6, E3): výchozí rozměry a rozdělení přihrádek – skříň
+// zůstává živá, vše jde změnit (poučení z KD Max). Vestavěné šablony jsou data; vlastní šablony uživatele
+// v knihovně přijdou později (Rozhodl Code). Náhled šablony = obdélníky přihrádek pro obrázek v nabídce.
+import type { GridRect } from '../panel-grid/types.ts';
+import { ROLE_DEFAULTS } from './roles.ts';
+import { layoutSpaces } from './spaces.ts';
+import type { CabinetSpace, CorpusParams, SpaceFront, SpaceNode } from './types.ts';
+
+export interface CabinetTemplate {
+  readonly key: string;
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  readonly depth: number;
+  readonly plinth: number;
+  /** Spodek nad podlahou (horní kuchyňská skříňka); chybí = beze změny. */
+  readonly elevation?: number;
+  readonly spaces: SpaceNode;
+}
+
+const bar160 = { kind: 'bar', length: 160 } as const;
+const sp = (front: SpaceFront, more: Partial<CabinetSpace> = {}): CabinetSpace => ({
+  kind: 'panel',
+  shelves: 0,
+  front,
+  ...(front !== 'none' && front !== 'filler' && { handle: bar160 }),
+  ...more,
+});
+const split = (dir: 'cols' | 'rows', children: SpaceNode[], sizes?: (number | null)[]): SpaceNode => ({
+  kind: 'split',
+  dir,
+  sizes: sizes ?? children.map(() => null),
+  children,
+  bar: null,
+});
+
+export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
+  {
+    key: 'doors',
+    name: 'Skříň s dvířky',
+    width: 800,
+    height: 2000,
+    depth: 600,
+    plinth: 80,
+    spaces: sp('doors', { shelves: 4 }),
+  },
+  {
+    key: 'wardrobe',
+    name: 'Šatní skříň (tyč + police)',
+    ...{ width: 1000, height: 2200, depth: 600, plinth: 80 },
+    spaces: split(
+      'rows',
+      [
+        sp('doors'),
+        split('cols', [
+          sp('door', { hinge: 'left', rail: true }),
+          sp('door', { hinge: 'right', shelves: 5 }),
+        ]),
+      ],
+      [350, null],
+    ),
+  },
+  {
+    key: 'attic',
+    name: 'Podkrovní (pod šikminu)',
+    ...{ width: 1600, height: 1300, depth: 600, plinth: 80 },
+    spaces: split('cols', [
+      sp('door', { hinge: 'left', shelves: 2 }),
+      sp('door', { hinge: 'right', shelves: 2 }),
+      sp('door', { hinge: 'right', shelves: 2 }),
+    ]),
+  },
+  {
+    key: 'kitchen-base',
+    name: 'Kuchyňská spodní',
+    ...{ width: 600, height: 850, depth: 560, plinth: 100 },
+    spaces: split(
+      'rows',
+      [sp('drawers', { drawers: 1 }), sp('door', { hinge: 'left', shelves: 1 })],
+      [140, null],
+    ),
+  },
+  {
+    key: 'kitchen-upper',
+    name: 'Kuchyňská horní',
+    ...{ width: 600, height: 720, depth: 320, plinth: 0, elevation: 1450 },
+    spaces: sp('door', { hinge: 'left', shelves: 2 }),
+  },
+  {
+    key: 'chest',
+    name: 'Komoda se zásuvkami',
+    ...{ width: 800, height: 900, depth: 450, plinth: 80 },
+    spaces: sp('drawers', { drawers: 4, handle: { kind: 'bar', length: 128 } }),
+  },
+];
+
+export const cabinetTemplate = (key: string) => CABINET_TEMPLATES.find((t) => t.key === key) ?? null;
+
+/** Korpus šablony (police a dvířka korpusu nulové – obsah je v přihrádkách). */
+export const templateCorpus = (t: CabinetTemplate): CorpusParams => ({
+  width: t.width,
+  height: t.height,
+  depth: t.depth,
+  plinth: t.plinth,
+  shelves: 0,
+  doors: 0,
+});
+
+export interface CabinetTemplatePreview {
+  readonly width: number;
+  readonly height: number;
+  readonly spaces: readonly { readonly rect: GridRect; readonly panel: CabinetSpace }[];
+  readonly bars: readonly GridRect[];
+}
+
+/** Obdélníky přihrádek a příček šablony (mm, z od spodku) pro obrázek v nabídce. */
+export function cabinetTemplatePreview(t: CabinetTemplate): CabinetTemplatePreview {
+  const lay = layoutSpaces(templateCorpus(t), t.spaces, (r) => ROLE_DEFAULTS[r].thickness);
+  return {
+    width: t.width,
+    height: t.height,
+    spaces: lay.panels.map((p) => ({ rect: p.rect, panel: p.panel })),
+    bars: lay.bars.map((b) => b.rect),
+  };
+}

@@ -30,3 +30,4 @@ export * from './rails.ts';
 export * from './rails.ts';
 export * from './palette.ts';
 export * from './editor-drag.ts';
+export * from './templates.ts';

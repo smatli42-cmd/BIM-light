@@ -3,6 +3,7 @@ import { cabinetCreate } from './create.ts';
 import { cabinetAddBoard, cabinetDeleteBoards, cabinetSetBoard } from './boards.ts';
 import { cabinetAddDim, cabinetDeleteDims } from './dims.ts';
 import { cabinetPaint } from './paint.ts';
+import { cabinetFromTemplate } from './template.ts';
 import { cabinetSetEditorCut } from './editor.ts';
 import { cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
 import { cabinetSetSlope } from './slope.ts';
@@ -25,4 +26,5 @@ export const CABINET_COMMANDS = [
   cabinetAddDim,
   cabinetDeleteDims,
   cabinetPaint,
+  cabinetFromTemplate,
 ] as const;

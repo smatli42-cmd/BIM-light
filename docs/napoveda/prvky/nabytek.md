@@ -131,6 +131,10 @@ skříně zruší vlastní dekor jejích dílců. Materiál se do projektu načt
 přepočítají; přichytí se k polovině páru přihrádek, jinak po 10 mm. Nastavitelná police se táhne po 32 mm
 od dna přihrádky (systém 32) a dostane zámek. Shift = bez přichycení (po 1 mm), Ctrl+Z vrátí celý tah.
 
+**Šablona** (ikona na konci lišty) nabídne obrázky: skříň s dvířky, šatní skříň (tyč + police),
+podkrovní, kuchyňská spodní a horní (spodek 1450 mm nad podlahou), komoda se zásuvkami. Šablona nastaví
+rozměry a rozdělení přihrádek; poloha skříně zůstane a vše jde pak změnit (Ctrl+Z vrátí celou šablonu).
+
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 
