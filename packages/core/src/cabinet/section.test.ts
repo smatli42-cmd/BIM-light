@@ -1,5 +1,5 @@
 // Nábytek N2a – skříň v pohledu a řezu (navrh-nabytek-na-miru 4, N2; vzor výkresu kap. 3a): pohled na čelo
-// s úhlopříčkami otevírání (vrchol na straně závěsů) a policemi za dvířky čárkovaně, svislý řez s dílci
+// s úhlopříčkami otevírání (čáry z rohů u pantů, vrchol uprostřed strany úchytky – připomínka uživatele 2026-12-11) a policemi za dvířky čárkovaně, svislý řez s dílci
 // proříznutými každý zvlášť.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
@@ -32,7 +32,7 @@ function scene(kind: 'elevation' | 'section') {
 }
 
 describe(N, () => {
-  it(`${N} 1: pohled na čelo – dvě značky otevírání s vrcholem u závěsů, police za dvířky čárkovaně`, () => {
+  it(`${N} 1: pohled na čelo – dvě značky otevírání s vrcholem u úchytky, police za dvířky čárkovaně`, () => {
     const { f, id, sid } = scene('elevation');
     const ps = drawSection(f.model, sid).primitives.filter((p) => p.source.elementId === id);
     const marks = ps.filter((p) => p.source.role.startsWith('otevírání'));
@@ -60,7 +60,7 @@ describe(N, () => {
     expect(ps.some((p) => p.source.role.startsWith('otevírání'))).toBe(false);
   });
 
-  it(`${N} 3 (kontrola rozdílu): jednokřídlá se závěsem vpravo – vrchol vpravo; zezadu značka není`, () => {
+  it(`${N} 3 (připomínka uživatele 2026-12-11): závěs vpravo – čáry z rohů u pantů (vpravo), vrchol vlevo u úchytky; zezadu značka není`, () => {
     const f = fixture();
     const [id] = f.run('cabinet.create', {
       storeyId: f.storeyId,
@@ -82,7 +82,7 @@ describe(N, () => {
     );
     if (mark?.kind !== 'line') throw new Error('chybí značka');
     const [a, apex] = mark.points;
-    expect(apex!.x).toBeGreaterThan(a!.x);
+    expect(apex!.x).toBeLessThan(a!.x);
     const [back] = f.run('section.create', {
       start: vec(1000, 1000),
       end: vec(-500, 1000),

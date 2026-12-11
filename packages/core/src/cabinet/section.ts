@@ -83,7 +83,10 @@ const line = (points: Vec2[], stroke: Stroke, id: string, role: string, closed =
   source: { elementId: id, role },
 });
 
-/** Úhlopříčky otevírání na čele dvířek, které je k pozorovateli (vrchol uprostřed strany závěsů). */
+/**
+ * Úhlopříčky otevírání na čele dvířek, které je k pozorovateli: obě čáry vycházejí z rohů na straně pantů
+ * a sbíhají se uprostřed strany úchytky (připomínka uživatele 2026-12-11).
+ */
 function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const cf = cabinetFrame(model, c);
   return c.boards.flatMap((b) => {
@@ -98,9 +101,9 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
     const uf = at(f, toPlan(cf, left ? k.x + k.dx : k.x, k.y)).u;
     const [z0, z1] = [cf.z0 + k.z, cf.z0 + k.z + k.dz];
     const pts = [
-      { x: uf, y: z0 },
-      { x: uh, y: (z0 + z1) / 2 },
-      { x: uf, y: z1 },
+      { x: uh, y: z0 },
+      { x: uf, y: (z0 + z1) / 2 },
+      { x: uh, y: z1 },
     ];
     return [line(pts, stroke, c.id, `otevírání ${b.id}`)];
   });
