@@ -153,6 +153,8 @@ export interface Cabinet {
   readonly corpus?: CorpusParams;
   /** Přihrádky (strom dělení); chybí = jedna přihrádka podle korpusu (police a dvířka z `corpus`). */
   readonly spaces?: SpaceNode;
+  /** Klíče vygenerovaných dílců, které uživatel smazal – přestavba je znovu nevytvoří. */
+  readonly removed?: readonly string[];
   /** Šikmina; chybí = podle střechy, bez odsazení, zaklopená. */
   readonly slope?: CabinetSlope;
   readonly graphicOverride?: GraphicEffect;

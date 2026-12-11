@@ -6,7 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, checkMaterial, GROUP, putCabinet, ROLE_ENUM } from './shared.ts';
-import { nextBoardId, spacesOf } from '../../cabinet/spaces.ts';
+import { LOCKING_FIELDS, nextBoardId, spacesOf } from '../../cabinet/spaces.ts';
 import { withSpaces } from './spaces.ts';
 
 export type BoardFields = Partial<Omit<Board, 'id'>>;
@@ -51,7 +51,7 @@ export const cabinetSetBoard = defineCommand<
     const c = cabinetOf(model, cabinetId);
     const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
     checkMaterial(model, p.materialId);
-    const edited = Object.keys(p).length > 0 || useRole === true;
+    const edited = LOCKING_FIELDS.some((k) => p[k] !== undefined);
     const next: Board = { ...b, ...p, ...(b.gen && edited && locked !== false && { locked: true }) };
     if (useRole) delete (next as { materialId?: unknown }).materialId;
     if (locked === false) delete (next as { locked?: unknown }).locked;
@@ -118,7 +118,9 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
 export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: string[] }>({
   name: 'cabinet.deleteBoards',
   label: 'Smazat dílce',
-  description: 'Smaže dílce boardIds ze skříně cabinetId (poslední dílec smazat nejde – smaž celou skříň).',
+  description:
+    'Smaže dílce boardIds ze skříně cabinetId (poslední dílec smazat nejde – smaž celou skříň). Smazaný ' +
+    'dílec z přihrádek se při přestavbě nevrátí; vrátí ho nový obsah přihrádky (cabinet.setSpace).',
   group: GROUP,
   params: S.object({ cabinetId: S.id, boardIds: { type: 'array', items: { type: 'string' }, minItems: 1 } }, [
     'cabinetId',
@@ -131,6 +133,9 @@ export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: stri
       if (!c.boards.some((b) => b.id === id)) fail('not-found', `Dílec ${id} ve skříni není`);
     const boards = c.boards.filter((b) => !gone.has(b.id));
     if (!boards.length) fail('invalid', 'Skříň musí mít aspoň jeden dílec – smaž celou skříň.');
-    return { model: putCabinet(model, { ...c, boards }) };
+    // Smazaný dílec z přihrádek si skříň pamatuje, ať ho přestavba nevrátí (základ 16).
+    const keys = c.boards.filter((b) => gone.has(b.id) && b.gen).map((b) => b.gen as string);
+    const removed = keys.length ? { removed: [...(c.removed ?? []), ...keys] } : {};
+    return { model: putCabinet(model, { ...c, boards, ...removed }) };
   },
 });

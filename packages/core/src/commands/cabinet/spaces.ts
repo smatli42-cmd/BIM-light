@@ -1,7 +1,7 @@
 // Příkazy přihrádek skříně (navrh-editor-skrine 2.3, E2): rozdělit přihrádku (příčka, pevná police, jen
 // čelo), sloučit, obsah (police, čelo), velikost (světlost; null = rovnoměrná, equal = srovnat na stejné).
 // Dílce se přestaví z přihrádek; zamčené a ruční dílce zůstanou. Každý příkaz = jeden krok Zpět.
-import { buildBoards, spacesOf } from '../../cabinet/spaces.ts';
+import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
   DOOR_HINGES,
   SPACE_FRONTS,
@@ -28,7 +28,9 @@ const PATH: JsonSchema = {
 /** Skříň s novými přihrádkami a přestavěnými dílci. */
 export function withSpaces(c: Cabinet, spaces: SpaceNode): Cabinet {
   if (!c.corpus) fail('invalid', 'Skříň nemá korpus – přihrádky jdou jen ve skříni z pomůcky korpus');
-  return { ...c, spaces, boards: buildBoards(c.corpus, spaces, c.roles, c.boards) };
+  const why = spacesProblem(c.corpus, spaces, c.roles);
+  if (why) fail('invalid', why);
+  return rebuildCabinet(c, c.corpus, spaces);
 }
 
 function change(model: Model, id: Id, fn: (n: SpaceNode, c: Cabinet) => SpaceNode): CommandResult {
@@ -131,6 +133,11 @@ export const cabinetSetSpace = defineCommand<{
     ['cabinetId', 'path'],
   ),
   run(model, { cabinetId, path, ...patch }) {
+    // Nový obsah přihrádky vrátí i dílce, které v ní uživatel dřív smazal.
+    const c0 = cabinetOf(model, cabinetId);
+    const k = `:${spaceKey(path)}:`;
+    if (c0.removed?.some((g) => g.includes(k)))
+      model = putCabinet(model, { ...c0, removed: c0.removed.filter((g) => !g.includes(k)) });
     return change(model, cabinetId, (root) =>
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen přihrádka, ne dělení');

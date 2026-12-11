@@ -1,13 +1,13 @@
 // Úpravy skříně (návrh nábytku N1): vlastnosti a poloha skříně, nové rozměry pomůckou korpus (dílce se
 // přegenerují) a nastavení role (materiál, tloušťka, dekor, hrana); dílce v boards.ts. Každý příkaz = jeden
 // krok Zpět.
-import { buildBoards, spacesFromCorpus } from '../../cabinet/spaces.ts';
+import { rebuildCabinet, spacesFromCorpus, spacesProblem } from '../../cabinet/spaces.ts';
 import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { S } from '../schema.ts';
-import { defineCommand } from '../types.ts';
+import { defineCommand, fail } from '../types.ts';
 import {
   cabinetOf,
   checkCorpus,
@@ -77,10 +77,13 @@ export const cabinetSetCorpus = defineCommand<Partial<CorpusInput> & { cabinetId
     };
     const corpus = corpusFrom({ ...box, ...p });
     checkCorpus(corpus, c.roles);
-    const reset = p.shelves !== undefined || p.doors !== undefined || p.hinge !== undefined;
+    // Jiný počet polic / dvířek / závěs nahradí přihrádky jednou; stejné číslo dělení nezruší.
+    const differs = (k: 'shelves' | 'doors' | 'hinge') => p[k] !== undefined && p[k] !== box[k];
+    const reset = differs('shelves') || differs('doors') || differs('hinge');
     const spaces = reset || !c.spaces ? spacesFromCorpus(corpus) : c.spaces;
-    const boards = buildBoards(corpus, spaces, c.roles, c.boards);
-    return { model: putCabinet(model, { ...c, corpus, spaces, boards }) };
+    const why = spacesProblem(corpus, spaces, c.roles);
+    if (why) fail('invalid', why);
+    return { model: putCabinet(model, rebuildCabinet(c, corpus, spaces)) };
   },
 });
 

@@ -1,7 +1,14 @@
 // Vrstva nad pohledem na čelo v editoru skříně (navrh-editor-skrine 2.3–2.4, E2): vybrané přihrádky
 // zmodrají, kolem čela trvalé řetězové kóty. Číslo kóty je klikací (políčko otevře EditorCanvas). Jen
 // zobrazení – data dává jádro (editorSpaceRects, editorDims), změny dělají příkazy cabinet.*.
-import { editorDims, editorSpaceRects, type Cabinet, type EditorDim, type Model } from '@bim-light/core';
+import {
+  editorDims,
+  editorSpaceRects,
+  type Cabinet,
+  type EditorDim,
+  type EditorSpaceRect,
+  type Model,
+} from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, SELECT } from '../../render/overlay.ts';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
@@ -16,13 +23,24 @@ export interface DimLabel {
   readonly hh: number;
 }
 
+/** Kóty a přihrádky podle verze modelu – výběr přihrádky ani velikost okna je nepřepočítává. */
+const cache = new WeakMap<Model, Map<string, { dims: EditorDim[]; rects: EditorSpaceRect[] }>>();
+
+function laid(m: Model, c: Cabinet) {
+  let byId = cache.get(m);
+  if (!byId) cache.set(m, (byId = new Map()));
+  let hit = byId.get(c.id);
+  if (!hit) byId.set(c.id, (hit = { dims: editorDims(m, c), rects: editorSpaceRects(m, c) }));
+  return hit;
+}
+
 const same = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
 
 function paintSpaces(ctx: CanvasRenderingContext2D, v: Viewport, m: Model, c: Cabinet) {
   const picked = pickedSpacesOf(c.id);
   if (!picked.length) return;
-  const all = editorSpaceRects(m, c);
+  const all = laid(m, c).rects;
   ctx.fillStyle = 'rgba(21, 101, 192, 0.14)';
   ctx.strokeStyle = SELECT;
   ctx.lineWidth = 2;
@@ -83,7 +101,7 @@ export function paintFrontOverlay(
   ctx.font = `${uiPx(12)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  return editorDims(m, c).map((d) => paintDim(ctx, v, d));
+  return laid(m, c).dims.map((d) => paintDim(ctx, v, d));
 }
 
 /** Číslo kóty pod bodem obrazovky. */

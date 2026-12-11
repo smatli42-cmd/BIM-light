@@ -115,3 +115,62 @@ describe(`${N} – ukázka`, () => {
     expect(a20.boards.filter((b) => b.role === 'door')).toHaveLength(3);
   });
 });
+
+describe(`${N} – kontrola rozdílu`, () => {
+  it(`${N}: stará skříň bez přihrádek (dílce bez klíče) se při prvním dělení nezdvojí`, () => {
+    const { f, id, get } = cab();
+    const c = get();
+    const legacy = { ...c, boards: c.boards.map(({ gen: _g, ...b }) => b) };
+    delete (legacy as { spaces?: unknown }).spaces;
+    f.editor.load({ ...f.model, cabinets: { ...f.model.cabinets, [id]: legacy } });
+    const before = get().boards.length;
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    expect(get().boards.length).toBe(before + 1);
+  });
+
+  it(`${N}: smazaná police se přestavbou nevrátí; nový obsah přihrádky ji vrátí`, () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 2 });
+    const shelf = get().boards.find((b) => b.role === 'shelfAdjustable')!;
+    f.run('cabinet.deleteBoards', { cabinetId: id, boardIds: [shelf.id] });
+    f.run('cabinet.setCorpus', { cabinetId: id, width: 1100 });
+    expect(get().boards.filter((b) => b.role === 'shelfAdjustable')).toHaveLength(1);
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 2 });
+    expect(get().boards.filter((b) => b.role === 'shelfAdjustable')).toHaveLength(2);
+  });
+
+  it(`${N}: přihrádky, které se nevejdou (12 sloupců v úzké skříni), příkaz odmítne`, () => {
+    const { f, id } = cab();
+    f.run('cabinet.setCorpus', { cabinetId: id, width: 400 });
+    expect(() => f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols', count: 12 })).toThrow(
+      /nevejdou/,
+    );
+  });
+
+  it(`${N}: přejmenování dílce ho nezamkne a název přestavbu přežije`, () => {
+    const { f, id, get } = cab();
+    const side = get().boards.find((b) => b.gen === 'side-l')!;
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: side.id, name: 'bok u zdi' });
+    f.run('cabinet.setCorpus', { cabinetId: id, height: 2100 });
+    const b = get().boards.find((x) => x.id === side.id)!;
+    expect([b.locked, b.name, b.width]).toEqual([undefined, 'bok u zdi', 2100]);
+  });
+
+  it(`${N}: řady s dvířky uvnitř sloupce – horní dvířka k ose pevné police, spára 3 mm, šířka sloupce`, () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [1], dir: 'rows' });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [1, 0], front: 'doors' });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [1, 1], front: 'door' });
+    const c = get();
+    const shelf = c.boards.find((b) => b.role === 'shelfFixed')!;
+    const axis = shelf.z + shelf.thickness / 2;
+    const doors = c.boards.filter((b) => b.role === 'door');
+    const top = doors.filter((d) => d.z > axis);
+    const low = doors.find((d) => d.z < axis)!;
+    expect(top).toHaveLength(2);
+    expect(top[0]!.z).toBeCloseTo(axis + DOOR_GAP / 2);
+    expect(low.z + low.width).toBeCloseTo(axis - DOOR_GAP / 2);
+    expect([low.x, low.x + low.length]).toEqual([500 + DOOR_GAP / 2, 1000]);
+  });
+});

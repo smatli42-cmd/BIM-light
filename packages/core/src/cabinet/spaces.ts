@@ -174,6 +174,52 @@ export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles)
   return [...carcass(ctx), ...plinth(ctx), ...bars(ctx, lay.bars), ...inside, ...front];
 }
 
+/** Název a vlastní materiál dílce se přestavbou nemění (nezamykají ho), dokud má dílec tutéž roli. */
+function kept(was: Board | undefined, g: Gen): Partial<Board> {
+  if (!was || was.role !== g.role) return {};
+  return { name: was.name, ...(was.materialId !== undefined && { materialId: was.materialId }) };
+}
+
+/** Úpravy dílce, které ho zamknou (tvar a poloha, role); název a materiál ne. */
+export const LOCKING_FIELDS = [
+  'role',
+  'orientation',
+  'x',
+  'y',
+  'z',
+  'length',
+  'width',
+  'thickness',
+  'hinge',
+] as const;
+
+/** Nejmenší světlost přihrádky (mm); menší = přihrádky se do skříně nevejdou. */
+export const MIN_SPACE = 50;
+
+/** Chyba přihrádek (nevejdou se do skříně); null = v pořádku. */
+export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles): string | null {
+  const t: Thick = (r) => roles[r].thickness;
+  const small = layoutSpaces(p, spaces, t).panels.find(
+    (x) => x.rect.x1 - x.rect.x0 < MIN_SPACE || x.rect.z1 - x.rect.z0 < MIN_SPACE,
+  );
+  return small
+    ? `Přihrádka ${small.path.map((i) => i + 1).join('.') || '1'} by měla světlost pod ${MIN_SPACE} mm – přihrádky se do skříně nevejdou`
+    : null;
+}
+
+/**
+ * Skříň s novým korpusem a přihrádkami a přestavěnými dílci. Stará skříň bez přihrádek (dílce bez klíče
+ * `gen`) se přestaví celá – jinak by se dílce zdvojily; dílce smazané uživatelem (`removed`) nevzniknou.
+ */
+export function rebuildCabinet(c: Cabinet, corpus: CorpusParams, spaces: SpaceNode): Cabinet {
+  const old = c.spaces ? c.boards : c.boards.filter((b) => b.gen);
+  const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []));
+  return { ...c, corpus, spaces, boards };
+}
+
+/** Klíč přihrádky v klíčích dílců (police `shelf:<klíč>:i`, čela `front:<klíč>:i`). */
+export const spaceKey = (path: readonly number[]) => key(path);
+
 /** Další volné id dílce (d1, d2…). */
 export const nextBoardId = (boards: readonly Pick<Board, 'id'>[]) =>
   `d${Math.max(0, ...boards.map((b) => Number(b.id.replace(/^d/, '')) || 0)) + 1}`;
@@ -187,10 +233,11 @@ export function buildBoards(
   spaces: SpaceNode,
   roles: Roles,
   old: readonly Board[],
+  removed: ReadonlySet<string> = new Set(),
 ): Board[] {
   const byGen = new Map(old.filter((b) => b.gen).map((b) => [b.gen as string, b]));
   const out: Board[] = [];
-  const fresh = generateBoards(p, spaces, roles);
+  const fresh = generateBoards(p, spaces, roles).filter((g) => !removed.has(g.gen as string));
   const taken = [...old];
   for (const g of fresh) {
     const was = byGen.get(g.gen as string);
@@ -198,7 +245,7 @@ export function buildBoards(
     else {
       const id = was?.id ?? nextBoardId(taken);
       if (!was) taken.push({ id } as Board);
-      out.push({ id, ...g });
+      out.push({ id, ...g, ...kept(was, g) });
     }
   }
   const made = new Set(fresh.map((g) => g.gen));

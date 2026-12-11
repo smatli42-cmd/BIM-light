@@ -161,4 +161,7 @@ Akceptační list (scéna `?ukazka=editor-skrine&flags=nabytek`, skříň A20):
     návrh 2.3 „do 5 px od hrany dílce“ se na čele s dvířky přes celou plochu neosvědčil (dvířka by vždy vyhrála).
 29. Zásuvky a šatní tyč zatím ne (potřebují tělo zásuvky / výsuv a nový druh dílce) – přijdou s E3.
 30. Formát skříně (`spaces`, `gen`, `locked`) patří do dosud nevydané verze 88 (žádné další zvýšení).
-31. Malý pohled 3D v editoru (návrh 2.2) přijde s E3 (3D s otevřenými dvířky); E1 má čelo, řez a půdorys.
+31. Malý pohled 3D v editoru (návrh 2.2) přijde s E3 (3D s otevřenými dvířky); E1 má čelo, řez a půdorys.32. Zámek dávají jen úpravy tvaru, polohy a role dílce; název a vlastní materiál přestavbu přežijí bez zámku.
+33. Smazaný dílec z přihrádek si skříň pamatuje (`removed`), přestavba ho nevrátí; nový obsah té přihrádky ano.
+34. Přihrádka pod 50 mm světlosti = příkaz odmítne („nevejdou se“). Známé omezení: klíč dílce závisí na cestě
+    přihrádky – zamčený dílec po rozdělení / sloučení okolí zůstane, jak byl (zamčený = nepřepisuje se).
