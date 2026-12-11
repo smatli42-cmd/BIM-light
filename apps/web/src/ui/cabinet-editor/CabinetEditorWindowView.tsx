@@ -106,6 +106,24 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
   );
 }
 
+/** Malé pohledy vpravo od velkého – klik je dá do velkého okna. */
+function EditorSide(p: { s: Session; c: Cabinet; main: Kind; set: (k: Kind) => void }) {
+  return (
+    <div class="cab-editor-side">
+      {ALL.filter((k) => k !== p.main).map((k) => (
+        <div key={k} class="cab-editor-thumb">
+          <span class="view-label">{LABEL[k]}</span>
+          {k === '3d' ? (
+            <Editor3D s={p.s} c={p.c} main={false} onSwap={() => p.set(k)} />
+          ) : (
+            <EditorCanvas s={p.s} id={p.c.id} kind={k} main={false} onSwap={() => p.set(k)} />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
   const [main, setMain] = useState<Kind>('front');
@@ -134,18 +152,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
               )}
             </div>
           </div>
-          <div class="cab-editor-side">
-            {ALL.filter((k) => k !== main).map((k) => (
-              <div key={k} class="cab-editor-thumb">
-                <span class="view-label">{LABEL[k]}</span>
-                {k === '3d' ? (
-                  <Editor3D s={s} c={c} main={false} onSwap={() => setMain(k)} />
-                ) : (
-                  <EditorCanvas s={s} id={id} kind={k} main={false} onSwap={() => setMain(k)} />
-                )}
-              </div>
-            ))}
-          </div>
+          <EditorSide s={s} c={c} main={main} set={setMain} />
         </main>
         {!suffix && (
           <aside class="cab-editor-props" data-testid="cab-editor-props">

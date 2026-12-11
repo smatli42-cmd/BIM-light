@@ -4,6 +4,23 @@ import { CABINET_CATEGORIES, DEFAULT_CABINET_CATEGORY, type Cabinet } from '@bim
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 
+function CategorySelect({ value, set }: { value: string; set: (v: string) => void }) {
+  return (
+    <select
+      data-testid="cab-save-type-category"
+      title="Kategorie v nabídce Nábytek"
+      value={value}
+      onChange={(e) => set(e.currentTarget.value)}
+    >
+      {CABINET_CATEGORIES.map((k) => (
+        <option key={k.key} value={k.key}>
+          {k.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 export function SaveTypeButton({ s, c }: { s: Session; c: Cabinet }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -39,18 +56,7 @@ export function SaveTypeButton({ s, c }: { s: Session; c: Cabinet }) {
           if (e.key === 'Escape') setOpen(false);
         }}
       />
-      <select
-        data-testid="cab-save-type-category"
-        title="Kategorie v nabídce Nábytek"
-        value={category}
-        onChange={(e) => setCategory(e.currentTarget.value)}
-      >
-        {CABINET_CATEGORIES.map((k) => (
-          <option key={k.key} value={k.key}>
-            {k.name}
-          </option>
-        ))}
-      </select>
+      <CategorySelect value={category} set={setCategory} />
       <button data-testid="cab-save-type-ok" disabled={!name.trim()} onClick={save}>
         Uložit
       </button>
