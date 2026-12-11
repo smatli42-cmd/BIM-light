@@ -28,10 +28,19 @@ function inRegion(f: ElementFace, u: number, v: number): boolean {
   );
 }
 
-/** Plocha prvku pod bodem `p` se zásahem z normály `normal` (null = jen podle vzdálenosti), nebo null. */
-export function elementFaceAt(model: Model, el: Element, p: Vec3, normal: Vec3 | null): ElementFace | null {
+/**
+ * Plocha prvku pod bodem `p` se zásahem z normály `normal` (null = jen podle vzdálenosti), nebo null.
+ * `faces` = už spočítané plochy prvku (mezipaměť při tažení myší).
+ */
+export function elementFaceAt(
+  model: Model,
+  el: Element,
+  p: Vec3,
+  normal: Vec3 | null,
+  faces: readonly ElementFace[] = elementFaces(model, el),
+): ElementFace | null {
   let best: { face: ElementFace; d: number } | null = null;
-  for (const face of elementFaces(model, el)) {
+  for (const face of faces) {
     if (normal && dot3(normal, face.n) < NORMAL_MATCH) continue;
     const rel = sub3(p, face.origin);
     const d = Math.abs(dot3(rel, face.n));

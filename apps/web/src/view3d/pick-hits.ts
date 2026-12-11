@@ -15,16 +15,14 @@ export interface Hit3D {
 export function pickHits(v: Viewer, x: number, y: number): Hit3D[] {
   const plane = v.cut.value ? clipPlaneOf(v.cut.value) : null;
   const ray = v.ray(x, y);
-  return ray
-    .intersectObjects(v.root.children, true)
-    .flatMap((h) => {
-      const id = (h.object.userData.elementId as string | undefined) ?? '';
-      const cut = !plane || plane.distanceToPoint(h.point) >= -1e-4;
-      const point = { x: h.point.x / MM, y: h.point.y / MM, z: h.point.z / MM };
-      const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null;
-      // Normála k pozorovateli: pořadí vrcholů trojúhelníků sítí není jednotné (oboustranné materiály).
-      if (n && n.dot(ray.ray.direction) > 0) n.negate();
-      const normal = n && { x: n.x, y: n.y, z: n.z };
-      return id && cut && (!v.pickable || v.pickable(id)) ? [{ id, point, normal }] : [];
-    });
+  return ray.intersectObjects(v.root.children, true).flatMap((h) => {
+    const id = (h.object.userData.elementId as string | undefined) ?? '';
+    const cut = !plane || plane.distanceToPoint(h.point) >= -1e-4;
+    const point = { x: h.point.x / MM, y: h.point.y / MM, z: h.point.z / MM };
+    const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null;
+    // Normála k pozorovateli: pořadí vrcholů trojúhelníků sítí není jednotné (oboustranné materiály).
+    if (n && n.dot(ray.ray.direction) > 0) n.negate();
+    const normal = n && { x: n.x, y: n.y, z: n.z };
+    return id && cut && (!v.pickable || v.pickable(id)) ? [{ id, point, normal }] : [];
+  });
 }

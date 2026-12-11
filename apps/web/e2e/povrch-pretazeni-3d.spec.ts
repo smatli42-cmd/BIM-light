@@ -97,3 +97,34 @@ test('Rozhodl Code 21: tažení se Shiftem na rovinu střechy přetře i druhou 
   const after = await faces(page, roof!.id);
   expect(after.filter((f) => f.key.startsWith('plane:')).map((f) => f.appearanceId)).toEqual([look, look]);
 });
+
+test('navrh-povrchove-srafy 4.7: puštění mimo 3D okno nic nezmění a zvýraznění zmizí', async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=knihovna-materialu&3d&flags=povrchove-srafy');
+  await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
+  await page.getByTestId('tab-appearances').click();
+  await page.getByTestId('appearances-search').fill('cihla červená');
+  const t = (await target(page))!;
+  const before = await faces(page, t.id);
+  await page.evaluate(
+    () => ((window as unknown as { modelBefore: unknown }).modelBefore = window.__bim!.model()),
+  );
+
+  await page.getByTestId(`appearance-${LOOK}`).hover();
+  await page.mouse.down();
+  await page.mouse.move(t.at.x, t.at.y, { steps: 8 });
+  await expect.poll(() => page.evaluate(() => window.__bim3d!.highlighted())).toBeGreaterThan(0);
+  // Ven z 3D okna (do půdorysu) a pustit.
+  const plan = (await page.locator('[data-testid^="drawing-canvas"]').first().boundingBox())!;
+  await page.mouse.move(plan.x + plan.width / 2, plan.y + plan.height / 2, { steps: 8 });
+  await page.mouse.up();
+
+  await expect(page.getByTestId('view3d-drop-label')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__bim3d!.highlighted())).toBe(0);
+  expect(await faces(page, t.id)).toEqual(before);
+  // Model je tentýž objekt – žádný příkaz neproběhl (ani prázdný krok Zpět).
+  const same = await page.evaluate(
+    () => (window as unknown as { modelBefore: unknown }).modelBefore === window.__bim!.model(),
+  );
+  expect(same).toBe(true);
+});

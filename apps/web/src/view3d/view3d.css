@@ -32,7 +32,7 @@
 .window-3d-bar .bar-pop button {
   justify-content: flex-start;
   text-align: left;
-  max-width: 240px;
+  white-space: nowrap;
 }
 /* Nástroje podle lišty Arditu: textová tlačítka Ořez / Řez, přepínač Persp. / Axon., výběr režimu. */
 /* Nástroje tečou v jedné zalamované řadě s nabídkou rozsahu (méně řádků v úzkém okně). */

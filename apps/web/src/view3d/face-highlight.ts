@@ -49,11 +49,16 @@ const geometry = (pos: number[]) => {
   return g;
 };
 
-/** Ukáže zvýraznění ploch (prázdné pole = schovat) barvou `color`. */
-export function showFaces(v: Viewer, faces: readonly ElementFace[], color: string) {
+/** Uvolní zvýraznění bez překreslení (i při zavírání okna, kdy už se nekreslí). */
+export function clearFaces(v: Viewer) {
   v.overlay.traverse((o) => ((o as { material?: Material }).material as Material | undefined)?.dispose());
   disposeGroup(v.overlay);
   v.overlay.clear();
+}
+
+/** Ukáže zvýraznění ploch (prázdné pole = schovat) barvou `color`. */
+export function showFaces(v: Viewer, faces: readonly ElementFace[], color: string) {
+  clearFaces(v);
   for (const f of faces) {
     const tint = new MeshBasicMaterial({ color, transparent: true, opacity: 0.3, depthWrite: false });
     const line = new LineBasicMaterial({ color });
