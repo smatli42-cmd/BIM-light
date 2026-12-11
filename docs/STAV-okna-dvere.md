@@ -334,6 +334,14 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     2026-12-11 přes koordinátora; u nábytku si uživatel přál podrobnost ve Studii). Dřívější „jen hlavní
     směr“ (Archicad zjednodušené) je volba stylu: položka `window.viewOpening`, volba `mainOnly`
     („Jen hlavní směr“), výchozí vypnutá ve všech podrobnostech. Formát dat beze změny.
+44. Střešní okna E1 (návrh `docs/navrh-stresni-okna.md`, schválen 2026-12-11) – odchylky od jeho Rozhodl
+    Code: okno zůstává druhem `window` s volitelnou částí typu `roof` a otvor ve střeše s volitelnou polohou
+    `roofPlace` (kolmý řez) místo pole `cut` – formát jen přibývá, `SCHEMA_VERSION` beze změny. Rozměr typu
+    = stavební otvor jako u okna ve stěně; rám = otvor − spára 25 ze všech stran, označení 78/118 = rám v cm
+    (bod 2). Horní líc rámu 20 mm nad horním lícem střechy (`raise`, zapuštěné −20), lemování až v E2
+    (bod 8). SH = spodní hrana rámu na jeho spodní ploše nad podlažím (bod 5). Popis v půdorysu pod oknem
+    směrem k okapu, čitelně podél okapu. Ukázka zatím jen ve scéně `stresni-okna`, do domu až po zapnutí
+    přepínače (zlaté snímky).
 
 ## Další krok (čeká na uživatele)
 
