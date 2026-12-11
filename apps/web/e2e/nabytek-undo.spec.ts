@@ -53,9 +53,16 @@ test('připomínky editor 6 a 7: malé 3D jde zvětšit do velkého okna (malé 
   await page.mouse.move(box.x + 260, box.y + 240, { steps: 4 });
   await page.mouse.up({ button: 'middle' });
   await expect.poll(async () => Math.round((await first())[0]! - before[0]!)).toBe(60);
-  // 6: 3D v malém okně, Zvětšit → velké okno 3D, čelo je teď malé.
-  await expect(page.getByTestId('cab-editor-small-3d')).toBeVisible();
-  await page.getByTestId('cab-editor-swap-3d').click();
+  // 6: 3D v malém okně – tažení otáčí a okna neprohodí (2026-12-11 / 4), krátký klik → velké okno 3D.
+  const small = page.getByTestId('cab-editor-small-3d');
+  await expect(small).toBeVisible();
+  const sb = (await small.boundingBox())!;
+  await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(sb.x + sb.width / 2 + 40, sb.y + sb.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(small).toBeVisible();
+  await small.click();
   await expect(page.getByTestId('cab-editor-main-3d')).toBeVisible();
   await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
   await page.getByTestId('cab-3d-open').check();

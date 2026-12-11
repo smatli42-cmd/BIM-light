@@ -181,7 +181,7 @@ dekorem, hranou, počtem a plochou. Je to obyčejný výkaz (Obsah → Výkazy):
 zdroj „Dílce nábytku“ dá i seznam dílců po kusech; na výkres atypu se položí s výkresovými listy.
 
 **3D v editoru:** vpravo pod půdorysem je malý 3D pohled skříně (otáčení myší, zaškrtávátko *otevřít
-dvířka*); do velkého okna ho dá záložka **3D** nad velkým oknem (nebo *Zvětšit*). Prostřední tlačítko myši
+dvířka*); do velkého okna ho dá klik na malé 3D (tažení otáčí) nebo záložka **3D** nad velkým oknem. Prostřední tlačítko myši
 posouvá pohled v každém okně editoru, kolečko přibližuje ve velkém.
 
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně

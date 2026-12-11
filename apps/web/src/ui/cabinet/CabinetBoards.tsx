@@ -156,13 +156,16 @@ export function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
         items={roleItems}
         on={(v) => set('role', v)}
       />
-      <Pick
-        label="Natočení"
-        testid="cabinet-board-orientation"
-        value={b.orientation}
-        items={ORIENT}
-        on={(v) => set('orientation', v)}
-      />
+      {/* Sokl stojí vždy čelem (připomínka uživatele 2026-12-11 / 5) – natočení nedává smysl. */}
+      {b.role !== 'plinth' && (
+        <Pick
+          label="Natočení"
+          testid="cabinet-board-orientation"
+          value={b.orientation}
+          items={ORIENT}
+          on={(v) => set('orientation', v)}
+        />
+      )}
       <BoardSize b={b} set={set} />
       <Pick
         label="Materiál"

@@ -33,7 +33,7 @@ test('kontrola editor 6: 20× prohodit 3D mezi malým a velkým oknem – živý
   const live = () => page.evaluate(() => (window as unknown as { __gl: number }).__gl);
   const start = await live();
   for (let i = 0; i < 10; i++) {
-    await page.getByTestId('cab-editor-swap-3d').click();
+    await page.getByTestId('cab-editor-small-3d').click();
     await expect(page.getByTestId('cab-editor-main-3d')).toBeVisible();
     await page.getByTestId('cab-editor-small-front').click();
     await expect(page.getByTestId('cab-editor-small-3d')).toBeVisible();

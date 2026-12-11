@@ -45,8 +45,26 @@ function useEditorViewer(canvas: { current: HTMLCanvasElement | null }) {
   return { viewer, error };
 }
 
+/**
+ * Malé 3D jako ostatní malé pohledy (připomínka uživatele 2026-12-11 / 4): krátký klik (bez tažení, do
+ * 4 px) ho prohodí s velkým oknem, tažení otáčí.
+ */
+function useClickSwap(onSwap?: () => void) {
+  const at = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onPointerDown: (e: PointerEvent) =>
+      void (at.current = e.button === 0 ? { x: e.clientX, y: e.clientY } : null),
+    onPointerUp: (e: PointerEvent) => {
+      const a = at.current;
+      at.current = null;
+      if (a && onSwap && Math.hypot(e.clientX - a.x, e.clientY - a.y) <= 4) onSwap();
+    },
+  };
+}
+
 export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const swap = useClickSwap(p.main ? undefined : p.onSwap);
   const { viewer, error } = useEditorViewer(ref);
   const [open, setOpen] = useState(false);
   const model = p.s.model;
@@ -64,6 +82,8 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
         class={p.main ? 'cab-editor-main' : 'cab-editor-small cab-editor-3d-small'}
         data-testid={p.main ? 'cab-editor-main-3d' : 'cab-editor-small-3d'}
         onContextMenu={(e) => e.preventDefault()}
+        title={p.main ? undefined : 'Klik = do velkého okna, tažení otáčí'}
+        {...swap}
       />
       <label class="cab-editor-open check" title="Dvířka otevřená o 90° na straně pantu, zásuvky povysunuté">
         <input
@@ -74,11 +94,6 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
         />
         otevřít dvířka
       </label>
-      {!p.main && (
-        <button type="button" class="cab-editor-swap" data-testid="cab-editor-swap-3d" onClick={p.onSwap}>
-          Zvětšit
-        </button>
-      )}
     </>
   );
 }
