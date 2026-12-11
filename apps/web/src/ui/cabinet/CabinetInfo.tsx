@@ -8,6 +8,7 @@ import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
 import { CabinetParts } from './CabinetParts.tsx';
+import { CabinetSlope } from './CabinetSlope.tsx';
 import { Txt } from './fields.tsx';
 
 const DOORS = [
@@ -111,6 +112,7 @@ function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
         />
       </Section>
       <CabinetCorpus s={s} c={c} />
+      <CabinetSlope s={s} c={c} />
       <CabinetRoles s={s} c={c} />
       <CabinetBoards key={c.id} s={s} c={c} />
       <CabinetParts s={s} c={c} />

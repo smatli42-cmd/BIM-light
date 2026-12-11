@@ -96,3 +96,32 @@ test('navrh-nabytek-na-miru 4 / N1b: dílec – zvýraznění, tažení hrany ú
   await page.getByTestId('cabinet-board-delete').click();
   await expect.poll(async () => (await cabinets(page))[0]!.boards.length).toBe(c!.boards.length - 1);
 });
+
+test('nábytek – šikmina (připomínka 2026-12-11): zámek ruční šikminy, zaklopení v seznamu dílců, odemknutí', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 800,
+    height: 2000,
+    depth: 600,
+  });
+  await clickAt(page, 400, 300);
+  await expect(page.getByTestId('cabinet-sel')).toBeVisible();
+  await expect(page.getByTestId('cabinet-slope-angle')).toHaveCount(0);
+  await page.getByTestId('cabinet-slope-lock').check();
+  await expect(page.getByTestId('cabinet-slope-angle')).toBeVisible();
+  await page.getByTestId('cabinet-slope-height').fill('1200');
+  await page.getByTestId('cabinet-slope-height').press('Enter');
+  await expect(page.getByTestId('cabinet-parts')).toContainText('zaklopení');
+  await page.getByTestId('cabinet-slope-lock').uncheck();
+  await expect(page.getByTestId('cabinet-parts')).not.toContainText('zaklopení');
+  // Zpět jde z výkresu, ne ze zaškrtávátka (fokus v poli klávesy výkresu nebere).
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Control+z');
+  await expect(page.getByTestId('cabinet-parts')).toContainText('zaklopení');
+});
