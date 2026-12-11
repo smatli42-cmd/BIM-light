@@ -1,0 +1,91 @@
+// Osvětlení místnosti (návrh střešních oken E4, česká praxe: plocha zasklení oken obytné místnosti aspoň
+// 1/10 podlahové plochy). Zasklení = plochy skla z dílů okna (window/prisms.ts) u oken ve stěnách na hranici
+// místnosti a u střešních oken, jejichž střed leží nad místností. Výsledek je údaj a varování, nic nemění.
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { stationAt } from '../opening/along.ts';
+import { distToSegment, insidePoly } from '../roof-frame/spec.ts';
+import { allSlabOpenings } from '../slab-opening/geometry.ts';
+import { fillPrisms, type FillBody } from '../window/prisms.ts';
+import { allRoomGeometry } from './queries.ts';
+
+/** Nejmenší podíl zasklení na podlahové ploše. */
+export const DAYLIGHT_MIN = 0.1;
+/** Okno ve stěně patří místnosti, když osa stěny v místě okna leží do této vzdálenosti od obrysu (mm). */
+const NEAR = 400;
+
+const ringArea = (r: readonly Vec2[]) =>
+  Math.abs(
+    r.reduce(
+      (s, p, i) => s + p.x * (r[(i + 1) % r.length] as Vec2).y - (r[(i + 1) % r.length] as Vec2).x * p.y,
+      0,
+    ),
+  ) / 2;
+
+/** Plocha skla okna (mm²) – v pohledu, ze všech polí. */
+export const glassArea = (b: FillBody): number =>
+  fillPrisms(b)
+    .filter((p) => p.role === 'glass')
+    .reduce((s, p) => s + ringArea(p.outer), 0);
+
+const nearOutline = (p: Vec2, ring: readonly Vec2[]) =>
+  ring.some((a, i) => distToSegment(p, a, ring[(i + 1) % ring.length] as Vec2) <= NEAR);
+
+function wallGlass(m: Model, storeyId: string, ring: readonly Vec2[]): number {
+  return Object.values(m.openings)
+    .filter((o) => o.storeyId === storeyId && o.fill && o.variant.kind === 'main')
+    .reduce((s, o) => {
+      const wall = m.elements[o.hostId];
+      const t = m.windowTypes[o.fill?.typeId ?? ''];
+      if (wall?.category !== 'wall' || !t || t.kind !== 'window' || !o.fill) return s;
+      const at = stationAt(wall.path, o.offset + o.width / 2).point;
+      if (!nearOutline(at, ring)) return s;
+      return s + glassArea({ type: t, fill: o.fill, width: o.width, height: o.height, frameDepth: 0 });
+    }, 0);
+}
+
+function roofGlass(m: Model, storeyId: string, ring: readonly Vec2[]): number {
+  return allSlabOpenings(m)
+    .filter((o) => o.storeyId === storeyId && o.roofPlace && o.fill && o.variant.kind === 'main')
+    .reduce((s, o) => {
+      const t = m.windowTypes[o.fill?.typeId ?? ''];
+      const p = o.roofPlace;
+      if (!t?.roof || !p || !o.fill) return s;
+      const c = o.outline.reduce(
+        (a, q) => ({ x: a.x + q.x / o.outline.length, y: a.y + q.y / o.outline.length }),
+        { x: 0, y: 0 },
+      );
+      if (!insidePoly(c, ring)) return s;
+      const j = t.joint;
+      return (
+        s +
+        glassArea({ type: t, fill: o.fill, width: p.width - 2 * j, height: p.height - 2 * j, frameDepth: 0 })
+      );
+    }, 0);
+}
+
+export interface RoomDaylight {
+  readonly roomId: string;
+  /** Podlahová plocha (celý půdorys, mm²). */
+  readonly floorArea: number;
+  /** Plocha zasklení oken ve stěnách a ve střeše (mm²). */
+  readonly wallGlass: number;
+  readonly roofGlass: number;
+  readonly ratio: number;
+}
+
+/** Zasklení místností podlaží (nebo všech). */
+export function roomDaylight(m: Model, storeyId?: string): RoomDaylight[] {
+  const geo = allRoomGeometry(m, storeyId);
+  return Object.values(m.rooms)
+    .filter((r) => !storeyId || r.storeyId === storeyId)
+    .flatMap((r) => {
+      const g = geo.get(r.id);
+      if (!g || g.state !== 'ok' || g.floorArea <= 0) return [];
+      const w = wallGlass(m, r.storeyId, g.outline);
+      const k = roofGlass(m, r.storeyId, g.outline);
+      return [
+        { roomId: r.id, floorArea: g.floorArea, wallGlass: w, roofGlass: k, ratio: (w + k) / g.floorArea },
+      ];
+    });
+}

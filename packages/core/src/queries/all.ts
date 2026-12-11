@@ -62,6 +62,7 @@ import { roofOverhangQuery } from './roof-overhang.ts';
 import { outlineTempDimensionList } from './outline-dims.ts';
 import { wallTopChoicesQuery, wallTopSlab } from './wall-top.ts';
 import { roomCategoryList, roomList } from './rooms.ts';
+import { roomDaylightQuery } from './room-daylight.ts';
 import { roomTagLeaders } from './room-leaders.ts';
 import { wallTypeLibrary, wallTypeList } from './wall-types.ts';
 import { coveringSurfaces, coveringTypeLibrary, coveringTypeList } from './coverings.ts';
@@ -168,6 +169,7 @@ export const CORE_QUERIES = [
   slabOpeningList,
   roomList,
   roomCategoryList,
+  roomDaylightQuery,
   roomTagLeaders,
   coveringTypeList,
   coveringTypeLibrary,
