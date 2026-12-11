@@ -4,8 +4,9 @@ const BOX = 'r:4,3,16,18,1';
 
 export const CABINET_ICONS = {
   // Dělení přihrádky: svisle příčkami, vodorovně pevnými policemi.
-  'cab-split-cols': [BOX, 'M9.3 3v18', 'M14.7 3v18'],
-  'cab-split-rows': [BOX, 'M4 9h16', 'M4 15h16'],
+  // Dva díly (výchozí počet 2 – připomínka uživatele: ikony ukazovaly tři).
+  'cab-split-cols': [BOX, 'M12 3v18'],
+  'cab-split-rows': [BOX, 'M4 12h16'],
   // Obsah: nastavitelné police (s kolíčky), dvířka se značkou otevírání (čáry z rohů u pantů), zásuvky.
   'cab-shelves': [BOX, 'M7 9h10', 'M7 15h10', 'M6 9h0.5', 'M6 15h0.5', 'M17.5 9h0.5', 'M17.5 15h0.5'],
   'cab-door-left': [BOX, 'M4 3l16 9-16 9'],
@@ -31,8 +32,8 @@ export const CABINET_ICONS = {
   'cab-handle-edge': [BOX, 'M4 6h16', 'M7 6v-1.5h10V6'],
   'cab-handle-push': [BOX, 'M12 9v6', 'M10 13l2 2 2-2'],
   'cab-handle-none': [BOX, 'M8 9l6 6', 'M14 9l-6 6'],
-  // Jen čelo: dělení čela čárkovaně (bez desky).
-  'cab-front-only': [BOX, 'M4 12h2', 'M9 12h2', 'M13 12h2', 'M18 12h2'],
+  // Jen čelo: spára mezi dvojími dvířky nad sebou čárkovaně (uvnitř žádná deska).
+  'cab-front-only': [BOX, 'M4 12h2', 'M9 12h2', 'M13 12h2', 'M18 12h2', 'M12 6v3', 'M12 15v3'],
   // Smazat: koš (tvar Lucide trash-2, licence jako u převzatých).
   trash: [
     'M3 6h18',

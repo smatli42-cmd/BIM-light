@@ -49,8 +49,16 @@ function change(model: Model, id: Id, fn: (n: SpaceNode, c: Cabinet) => SpaceNod
 
 /** Kopie přihrádky do n dílů; pár dvířek dělený na sloupce dá každému dílu jedna dvířka. */
 function copies(sp: CabinetSpace, dir: SplitDir, n: number): CabinetSpace[] {
+  // Vodorovně (připomínka uživatele – „dělí na víc částí“): díly nad sebou police nepřevezmou (dělí je
+  // příčka) a zásuvky se rozdělí; svisle má každý sloupec police i zásuvky celé.
+  if (dir === 'rows')
+    return Array.from({ length: n }, () => ({
+      ...sp,
+      shelves: 0,
+      ...(sp.drawers !== undefined && { drawers: Math.max(1, Math.floor(sp.drawers / n)) }),
+    }));
   return Array.from({ length: n }, (_, i): CabinetSpace => {
-    if (sp.front !== 'doors' || dir !== 'cols') return sp;
+    if (sp.front !== 'doors') return sp;
     const hinge: DoorHinge = i < n / 2 ? 'left' : 'right';
     return { ...sp, front: 'door', hinge };
   });
@@ -68,7 +76,8 @@ export const cabinetSplitSpace = defineCommand<{
   description:
     'Rozdělí přihrádku path skříně cabinetId na count stejných dílů (výchozí 2): dir cols = svisle ' +
     '(příčky), rows = vodorovně (pevné police). frontOnly = true dělí jen čelo bez desky (dvoje dvířka ' +
-    'nad sebou). Díly převezmou obsah přihrádky; pár dvířek rozdělený svisle dá jedna dvířka do každého dílu.',
+    'nad sebou). Díly převezmou obsah přihrádky (vodorovně bez polic, zásuvky se rozdělí); pár dvířek ' +
+    'rozdělený svisle dá jedna dvířka do každého dílu.',
   group: GROUP,
   params: S.object(
     {

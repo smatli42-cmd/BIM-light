@@ -103,8 +103,10 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu 
 - **Pant** čela: *naložený* (výchozí, čelo zvenku přes bok; na příčce sdílené s dalším čelem k ose),
   *polonaložený* (každé čelo přes polovinu boku i příčky), *vložený* (čelo uvnitř korpusu mezi boky,
   spára 3 mm). Pant jde nastavit i v panelu vybraného dvířka nebo čela zásuvky.
-- **Rozdělit** *Svisle* (příčka) nebo *Vodorovně* (pevná police) na zadaný počet dílů; *Jen čelo* rozdělí
-  jen čelo bez desky (dvoje dvířka nad sebou). *Sloučit* dělení zruší.
+- **Rozdělit** *Svisle* (příčka) nebo *Vodorovně* (pevná police) na zadaný počet dílů (výchozí 2);
+  vodorovné díly začnou bez polic, zásuvky se mezi ně rozdělí. Přepínač *Rozdělit jen dvířka* (vlevo od
+  ikon dělení) udělá jen spáru v čele – třeba dvoje dvířka nad sebou – a uvnitř nepřibude police ani
+  příčka. *Sloučit* dělení zruší.
 - **Velikost** – světlost přihrádky (mezi deskami). *Rovnoměrná* přihrádka si dělí zbytek s ostatními,
   *Srovnat na stejné* udělá všechny díly dělení stejné.
 

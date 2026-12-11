@@ -137,7 +137,7 @@ export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
       </label>
       <IconButton
         icon="cab-front-only"
-        label="Dělit jen čelo (bez desky)"
+        label="Rozdělit jen dvířka: Rozdělit pak udělá jen spáru v čele (třeba dvoje dvířka nad sebou), uvnitř nepřibude police ani příčka"
         testid="tb-front-only"
         pressed={frontOnly}
         onClick={() => setFrontOnly(!frontOnly)}
