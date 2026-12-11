@@ -31,6 +31,18 @@ s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
 - Okno se mezi krokve nevejde → krov dostane **výměny** nad a pod oknem (jako u vikýře, viz
   [Krov](napoveda:krov)).
 
+## Řez, pohled a kontroly
+
+- **Řez** oknem ukáže rám, křídlo a sklo ve sklonu střechy a ostění; **pohled** (fasáda) značku otevírání
+  a kliku. Značka se řídí stejnými položkami stylu jako okna ve stěně (*Směr otevírání v pohledu*); zvenku je
+  otevírání k pozorovateli (křídlo jde ven).
+- **Lemování** (oplechování kolem rámu) je ve 3D vždy, v řezu a pohledu podle položky *Lemování střešního
+  okna* (Studie ne, Projekt ano). Typ s lemováním *bez* ho nemá.
+- **Kontroly** (varování, ne zákaz): spodní hrana pod 850 mm u otevíravého okna, horní hrana pod 1850 mm
+  (výhled vestoje), sklon mimo rozsah typu, otvor přes hranu roviny (hřeben, nároží, úžlabí) a dvě okna
+  blíž než 100 mm. Výlez výšky nehlídá. Hranice jsou v projektu (`project.setRoofWindowRules`), převezmou
+  se i ze šablony.
+
 ## Typický postup – podkroví
 
 1. Střecha a krov z generátoru (krokve po ~1 m), viz Krov.

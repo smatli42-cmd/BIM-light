@@ -342,6 +342,12 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     (bod 8). SH = spodní hrana rámu na jeho spodní ploše nad podlažím (bod 5). Popis v půdorysu pod oknem
     směrem k okapu, čitelně podél okapu. Ukázka zatím jen ve scéně `stresni-okna`, do domu až po zapnutí
     přepínače (zlaté snímky).
+45. Střešní okna E2: značka otevírání střešního okna v pohledu a řezu jde stejnými položkami jako okna
+    ve stěně (`window.viewOpening`, výchozí drobně čárkovaně podle připomínky 2026-12-10) – ne plnou čarou
+    jako v návrhu bod 7; zvenku je otevírání „k pozorovateli“. Lemování = prstenec 60 mm za stavební otvor od
+    horního líce krytiny po 10 mm nad rám (položka `roofWindow.flashing`). Kontroly: hranice v projektu
+    (`roofWindowRules`), výlez (`roof.exit`) bez kontroly výšek. Výkres střechy (pohled shora) a kontrola
+    „výměna potřebná, ale v krovu vypnutá“ odloženy – krov výměny dělá vždy.
 
 ## Další krok (čeká na uživatele)
 
