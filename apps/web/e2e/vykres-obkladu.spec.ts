@@ -49,11 +49,15 @@ test('rozhodnuti-prvky-stavby / 9 spárořez: výkres z Obsahu, tažení počát
 
   const a = full.panels.find((p) => p.mark === 'A')!.origins.find((o) => o.originKey?.includes(':'))!;
   const p0 = await at(page, a.at.x, a.at.y);
+  // Alt = tah bez přichycení: v menším měřítku (výkres s orientačním půdorysem) by 10 px přichycení
+  // přeskočilo na roh či osu o stovky mm a test by měřil přichycení, ne tah.
   await page.mouse.move(p0.x, p0.y);
+  await page.keyboard.down('Alt');
   await page.mouse.down();
   await page.mouse.move(p0.x + 30, p0.y, { steps: 4 });
   await page.mouse.move(p0.x + 60, p0.y, { steps: 4 });
   await page.mouse.up();
+  await page.keyboard.up('Alt');
   const moved = 60 / p0.s;
   const offset = async () => {
     const e = (await list(page)).find((x) => x.id === full.id)!;
