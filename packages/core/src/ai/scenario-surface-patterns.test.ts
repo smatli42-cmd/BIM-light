@@ -44,4 +44,29 @@ describe('AI scénář: povrchové šrafy – modelový vzor prken a materiál f
       module: { width: 120 },
     });
   });
+
+  it('navrh-povrchove-srafy 5 a 10 (P2, P3): najde položky šraf ve stylech – Studie a Projekt kreslí, Elektro ne; vypne je', () => {
+    const c = start();
+    const { styles } = c.ai.call<{ styles: { id: string; name: string }[] }>('project.info');
+    const styleId = (name: string) => must(styles.find((s) => s.name === name)).id;
+    const visible = (name: string, key: string) =>
+      must(
+        c.ai
+          .call<{ items: { key: string; visible: boolean }[] }>('display.items', { styleId: styleId(name) })
+          .items.find((i) => i.key === key),
+      ).visible;
+    for (const key of ['wall.surfacePattern', 'roof.surfacePattern', 'slab.surfacePattern']) {
+      expect([visible('Studie', key), visible('Projekt', key), visible('Elektro', key)]).toEqual([
+        true,
+        true,
+        false,
+      ]);
+    }
+    c.ai.call('display.setItems', {
+      styleId: styleId('Studie'),
+      items: { 'wall.surfacePattern': { visible: false }, 'roof.surfacePattern': { visible: false } },
+    });
+    expect(visible('Studie', 'wall.surfacePattern')).toBe(false);
+    expect(visible('Studie', 'roof.surfacePattern')).toBe(false);
+  });
 });

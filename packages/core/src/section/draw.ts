@@ -22,6 +22,7 @@ import { sectionItems, type CutItem } from './items.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { group, SkipLog } from '../draw-guard/skip-log.ts';
 import { drawLevels } from './levels.ts';
+import { drawSurfacePatterns } from './surface-patterns.ts';
 import { drawSectionAnnotations } from './annotations.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { ringsOf, simplePieces } from './pieces.ts';
@@ -177,6 +178,15 @@ const elementMarks = (m: Model, s: Section, f: SectionFrame, log: SkipLog) => [
   ...group(log, 'cabinet', () => drawCabinetSectionDims(m, s, f)),
 ];
 
+/** Pod pohledovými hranami: barevné pohledové plochy a povrchové šrafy (prkna, cihelný obklad, tašky). */
+const underlay = (
+  m: Model,
+  f: SectionFrame,
+  proj: readonly ProjItem[],
+  cut: readonly CutItem[],
+  scale: number,
+) => [...drawProjectionFills(proj, cut), ...drawSurfacePatterns(m, f, proj, cut, scale)];
+
 /**
  * Kresba řezu / pohledu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které
  * nejde nakreslit, se z výpočtu vyřadí předem (draw-guard/drawable.ts).
@@ -194,12 +204,11 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
   const joined = joinSectionCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
-  const font = styleDrawingFont(model.display.styles[s.styleId]);
   return {
     scale: s.scale,
     primitives: withDrawingFont(
       [
-        ...drawProjectionFills(proj, cutItems),
+        ...underlay(m, f, proj, cutItems, s.scale),
         // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
         ...withoutSeams(
           drawProjection(
@@ -230,7 +239,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
           drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
         ),
       ],
-      font,
+      styleDrawingFont(model.display.styles[s.styleId]),
     ),
     skipped: log.items,
   };
