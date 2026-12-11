@@ -8,6 +8,7 @@ import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { open3DView, view3d } from '../../view3d/state.ts';
 import { openSchedule } from '../../session/section-windows.ts';
+import { prunePicks } from '../../session/cabinet-board.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
@@ -77,6 +78,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   const c = s.model.cabinets?.[id];
   const suffix = index === s.active ? '' : '-passive';
   if (!c) return null;
+  prunePicks(c);
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
       <EditorHead s={s} index={index} c={c} suffix={suffix} />

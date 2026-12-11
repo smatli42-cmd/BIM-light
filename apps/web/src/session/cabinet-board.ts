@@ -65,3 +65,28 @@ export function pickParentSpace(s: Session, cabinetId: Id): boolean {
   pickSpaces(s, cabinetId, [first.slice(0, -1)]);
   return true;
 }
+
+/** Existuje přihrádka (cesta ve stromu přihrádek)? */
+function hasSpace(c: Cabinet, path: GridPath): boolean {
+  let n = c.spaces;
+  for (const i of path) {
+    if (!n || n.kind !== 'split') return false;
+    n = n.children[i];
+  }
+  return !!n;
+}
+
+/**
+ * Výběr po změně modelu (Zpět, šablona, sloučení): zahodí přihrádky a dílce, které ve skříni už nejsou
+ * (připomínka uživatele – editor po Zpět spadl na výběru přihrádky, která zmizela). Volá okno editoru.
+ */
+export function prunePicks(c: Cabinet) {
+  if (spaces?.cabinetId === c.id && spaces.paths.some((p) => !hasSpace(c, p))) {
+    const paths = spaces.paths.filter((p) => hasSpace(c, p));
+    spaces = paths.length ? { cabinetId: c.id, paths } : null;
+  }
+  if (picked?.cabinetId === c.id && picked.boardIds.some((id) => !c.boards.some((b) => b.id === id))) {
+    const boardIds = picked.boardIds.filter((id) => c.boards.some((b) => b.id === id));
+    picked = boardIds.length ? { cabinetId: c.id, boardIds } : null;
+  }
+}
