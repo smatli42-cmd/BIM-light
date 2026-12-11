@@ -319,4 +319,8 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     mezera v polovině hloubky ke stěně / skříni do 300 mm, nahoru k výšce místnosti (bez místnosti
     podlaží), ne u ruční šikminy. Automatické kóty dál bez lišt (rozměr korpusu jde přepsat).
 78. Okno editoru skříně ukazuje hlášky (dosud se v něm nezobrazovaly).
+79. Režim zobrazení 3D v editoru skříně (připomínka 11) = režim aktivního 3D pohledu projektu (týž přepínač
+    `RenderMode` a příkaz view3d.setRenderMode, žádný vlastní stav). Šrafy materiálů na tělesech 3D projektu
+    nekreslí (jen spáry povrchů místností), skříň proto kreslí stejně – bez šraf. Velké 3D editoru přijímá
+    Ctrl+Z / Ctrl+Y / Delete jako 2D pohledy.
 

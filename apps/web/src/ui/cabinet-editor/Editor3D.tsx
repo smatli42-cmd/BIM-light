@@ -1,12 +1,31 @@
 // 3D pohled v editoru skříně (navrh-editor-skrine 2.2, připomínka uživatele 6): jen tato skříň, otáčení
 // myší (prohlížeč 3D okna projektu), přepínač otevřených dvířek. Malý se klikem na štítek prohodí s velkým.
+// Režim zobrazení (Materiály, Bílý model, Čárový, Skryté hrany, Skica) je režim aktivního 3D pohledu projektu
+// – týž přepínač a příkaz view3d.setRenderMode jako v liště 3D (připomínka uživatele 2026-12-11 / 11).
 import { cabinetFrame, type Cabinet, type Model } from '@bim-light/core';
 import { Vector3 } from 'three';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { attachEditorKeys } from './editor-keys.ts';
 import { cabinetSolids3d } from '../../view3d/cabinet-solids.ts';
+import { active3d } from '../../view3d/state.ts';
+import { RenderMode } from '../../view3d/Toolbar3D.tsx';
 import { cssVar } from '../../view3d/use-viewer.ts';
 import { Viewer } from '../../view3d/viewer.ts';
+
+const SUN = { x: -0.3, y: -0.6, z: 0.75 };
+const has3d = (s: Session) => Object.keys(s.model.views3d).length > 0;
+
+/** Vzhled jako 3D okno projektu: režim aktivního 3D pohledu, barvy papíru a čar. */
+function useLook(s: Session, viewer: Viewer | null) {
+  const mode = has3d(s) ? active3d(s).renderMode : 'materials';
+  const background = cssVar('--paper') || '#ffffff';
+  const ink = cssVar('--ink') || '#1e1e1e';
+  useEffect(
+    () => viewer?.setLook({ mode, background, ink, shadows: false, sunDir: SUN }),
+    [viewer, mode, background, ink],
+  );
+}
 
 function frontView(v: Viewer, m: Model, c: Cabinet) {
   v.fit();
@@ -68,6 +87,13 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
   const { viewer, error } = useEditorViewer(ref);
   const [open, setOpen] = useState(false);
   const model = p.s.model;
+  useLook(p.s, viewer);
+  // Velké 3D: Ctrl+Z / Ctrl+Y / Delete jako ve 2D pohledech editoru (připomínka uživatele 11 – test chytil,
+  // že s 3D ve velkém okně klávesy nefungovaly).
+  useEffect(() => {
+    const el = ref.current;
+    return p.main && el ? attachEditorKeys(el, p.s, p.c.id) : undefined;
+  }, [p.main, p.s, p.c.id]);
   useEffect(() => {
     if (!viewer) return;
     viewer.setSolids(cabinetSolids3d(model, p.c, open));
@@ -85,15 +111,18 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
         title={p.main ? undefined : 'Klik = do velkého okna, tažení otáčí'}
         {...swap}
       />
-      <label class="cab-editor-open check" title="Dvířka otevřená o 90° na straně pantu, zásuvky povysunuté">
-        <input
-          type="checkbox"
-          data-testid={p.main ? 'cab-3d-open' : 'cab-3d-open-small'}
-          checked={open}
-          onChange={(e) => setOpen(e.currentTarget.checked)}
-        />
-        otevřít dvířka
-      </label>
+      <div class="cab-editor-open">
+        {p.main && has3d(p.s) && <RenderMode s={p.s} />}
+        <label class="check" title="Dvířka otevřená o 90° na straně pantu, zásuvky povysunuté">
+          <input
+            type="checkbox"
+            data-testid={p.main ? 'cab-3d-open' : 'cab-3d-open-small'}
+            checked={open}
+            onChange={(e) => setOpen(e.currentTarget.checked)}
+          />
+          otevřít dvířka
+        </label>
+      </div>
     </>
   );
 }

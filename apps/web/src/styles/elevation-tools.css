@@ -237,6 +237,9 @@
   position: absolute;
   right: 0.3rem;
   top: 0.2rem;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
   font-size: 0.75rem;
   background: var(--surface);
 }

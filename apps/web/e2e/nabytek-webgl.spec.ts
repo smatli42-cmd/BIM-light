@@ -40,3 +40,27 @@ test('kontrola editor 6: 20× prohodit 3D mezi malým a velkým oknem – živý
   }
   await expect.poll(live).toBeLessThanOrEqual(start);
 });
+
+test('připomínka uživatele (skříně 2026-12-11) 11: 3D editoru skříně má režimy zobrazení jako 3D projektu – týž příkaz, Zpět', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await openFlag(page, '&ukazka=editor-skrine');
+  await page.mouse.click(1110, 500);
+  await page.getByTestId('cabinet-open-editor').click();
+  await page.getByTestId('cab-editor-small-3d').click();
+  await expect(page.getByTestId('cab-editor-main-3d')).toBeVisible();
+  const mode = page.locator('.cab-editor-open').getByTestId('view3d-mode');
+  const labels = await mode.locator('option').allTextContents();
+  expect(labels).toEqual(['Materiály', 'Bílý model', 'Čárový', 'Skryté hrany', 'Skica']);
+  const stored = () =>
+    page.evaluate(() => Object.values(window.__bim!.model().views3d).map((v) => v.renderMode));
+  const before = await stored();
+  await mode.selectOption('hidden-lines');
+  await expect.poll(stored).toContain('hidden-lines');
+  await expect(mode).toHaveValue('hidden-lines');
+  // Zpět (fokus z rozbalovacího pole pryč – v poli Ctrl+Z patří textu).
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Control+z');
+  await expect.poll(stored).toEqual(before);
+});

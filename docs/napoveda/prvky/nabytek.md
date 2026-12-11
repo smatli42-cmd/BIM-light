@@ -101,7 +101,9 @@ projektu – přenáší je šablona i *Převzít nastavení* (část Typy skř�
 Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvakrát klikni, případně Ctrl+T). Editor
 se otevře jako **záložka pracovního okna**: uprostřed velké **čelo** (pohled zepředu, 1 : 20), vedle malý
 **řez**, **půdorys** a **3D**. Záložky **Čelo | Řez | Půdorys | 3D** nad velkým oknem dají do něj kterýkoli
-pohled; klik na malý pohled ho prohodí také (u malého 3D krátký klik, tažení otáčí). Klik do velkého pohledu vybere dílec, který je
+pohled; klik na malý pohled ho prohodí také (u malého 3D krátký klik, tažení otáčí). Velké 3D má vpravo
+nahoře **režim zobrazení** jako 3D okno projektu – Materiály, Bílý model, Čárový, Skryté hrany, Skica; je to
+týž režim jako v aktivním 3D pohledu projektu (změna platí v obou, jde vrátit Zpět). Klik do velkého pohledu vybere dílec, který je
 nejblíž k tobě (v čele dvířka, v řezu police); jeho rozměry, roli a materiál upravíš vpravo, dole je seznam
 dílců. Editor je jen jiný pohled na tentýž model: změna je hned i v půdorysu a ve 3D, Ctrl+Z ji vrátí. Okno
 zavřeš křížkem na záložce. Tlačítko *Výkres atypu* přijde s výkresovými listy. Když je editor otevřený,
