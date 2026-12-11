@@ -1,8 +1,10 @@
-// Panel Knihovna šraf: mřížka náhledů všech 40 šraf v pořadí z arditu, přepínač barvy náhledu.
+// Panel Knihovna šraf: mřížka náhledů 40 kreslicích šraf v pořadí z arditu a modelových povrchů (mm
+// skutečnosti, navrh-povrchove-srafy 4.1), přepínač barvy náhledu.
 // Slouží k porovnání vzhledu s arditem (vzhled je návrh podle názvu).
 import { HATCH_LIBRARY, mixColor } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { HatchSwatch } from './HatchSwatch.tsx';
+import { hatchSize } from './materials/SurfaceHatchField.tsx';
 
 export function HatchLibrary() {
   const [color, setColor] = useState('#000000');
@@ -20,6 +22,7 @@ export function HatchLibrary() {
             <HatchSwatch hatch={h} lines={color} fill={fill} />
             <figcaption>
               {h.order}. {h.name}
+              {h.units === 'model' && <span class="muted"> · {hatchSize(h)}</span>}
             </figcaption>
           </figure>
         ))}

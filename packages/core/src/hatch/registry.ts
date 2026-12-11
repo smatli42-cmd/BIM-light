@@ -5,6 +5,7 @@ import { BETON } from './library/beton.ts';
 import { DREVO_KOV_SKLO } from './library/drevo-kov-sklo.ts';
 import { IZOLACE } from './library/izolace.ts';
 import { OSTATNI } from './library/ostatni.ts';
+import { POVRCHY } from './library/povrchy.ts';
 import { ZDIVO } from './library/zdivo.ts';
 import { ZEMINY } from './library/zeminy.ts';
 
@@ -42,6 +43,22 @@ function familyErrors(f: HatchFamily, at: string): string[] {
   return out;
 }
 
+/** Kontrola jednotek a dílce (navrh-povrchove-srafy 4.1): dílec a jen rodiny čar u modelové šrafy. */
+function unitErrors(h: Hatch): string[] {
+  const out: string[] = [];
+  if (h.units !== undefined && h.units !== 'paper' && h.units !== 'model')
+    out.push(`${h.id}: jednotky musí být paper nebo model`);
+  const m = h.module;
+  if (m) {
+    if (h.units !== 'model') out.push(`${h.id}: dílec má jen modelová šrafa`);
+    if (!(pos(m.width) && pos(m.height))) out.push(`${h.id}: dílec musí mít kladnou šířku a výšku`);
+    if (!(Number.isFinite(m.joint) && m.joint >= 0)) out.push(`${h.id}: spára dílce musí být 0 nebo víc`);
+  }
+  if (h.units === 'model' && h.families.some((f) => f.kind !== 'lines'))
+    out.push(`${h.id}: modelová šrafa má zatím jen rodiny čar`);
+  return out;
+}
+
 /** Chyby v seznamu šraf (prázdné = v pořádku). */
 export function validateHatches(list: readonly Hatch[]): string[] {
   const errors: string[] = [];
@@ -52,6 +69,7 @@ export function validateHatches(list: readonly Hatch[]): string[] {
     ids.add(h.id);
     if (!h.name.trim()) errors.push(`${h.id}: chybí název`);
     h.families.forEach((f, i) => errors.push(...familyErrors(f, `${h.id} rodina ${i + 1}`)));
+    errors.push(...unitErrors(h));
   }
   for (const h of list)
     if (h.variantOf && !ids.has(h.variantOf)) errors.push(`${h.id}: varianta neexistující ${h.variantOf}`);
@@ -73,9 +91,10 @@ export const HATCH_GROUPS: readonly (readonly Hatch[])[] = [
   ZDIVO,
   DREVO_KOV_SKLO,
   IZOLACE,
+  POVRCHY,
 ];
 
-/** Výchozí knihovna šraf (40 položek v pořadí jako v arditu). */
+/** Výchozí knihovna šraf (40 kreslicích v pořadí jako v arditu, pak modelové povrchy). */
 export const HATCH_LIBRARY: readonly Hatch[] = buildHatchLibrary(HATCH_GROUPS);
 
 export const libraryHatch = (id: string): Hatch | undefined => HATCH_LIBRARY.find((h) => h.id === id);

@@ -14,7 +14,7 @@ const CURVE: JsonSchema = S.object(
   ['points', 'closed', 'smooth'],
 );
 
-const FAMILY: JsonSchema = {
+export const FAMILY_SCHEMA: JsonSchema = {
   oneOf: [
     S.object(
       {
@@ -73,16 +73,33 @@ const FAMILY: JsonSchema = {
   ],
 };
 
+/** Dílec modelové šrafy (mm skutečnosti) – stejná pole jako formát dlaždice spárořezu. */
+export const HATCH_MODULE_SCHEMA: JsonSchema = S.object(
+  {
+    width: { ...pos, description: 'šířka dílce ve směru u (mm)' },
+    height: { ...pos, description: 'výška dílce ve směru v (mm)' },
+    joint: { type: 'number', minimum: 0, description: 'šířka spáry (mm), 0 = jen čára' },
+    bond: S.enumOf(['stack', 'half', 'third'], 'vazba řad: na střih, na půl, na třetinu'),
+    align: S.enumOf(['corner', 'center', 'axis'], 'zarovnání: od rohu, na střed, na osu spáry'),
+  },
+  ['width', 'height', 'joint'],
+);
+
 export const HATCH_SCHEMA: JsonSchema = S.object(
   {
     id: { type: 'string' },
     name: { type: 'string' },
-    group: S.enumOf(['zeminy', 'beton', 'zdivo', 'izolace', 'drevo-kov-sklo', 'ostatni'], 'skupina'),
+    group: S.enumOf(
+      ['zeminy', 'beton', 'zdivo', 'izolace', 'drevo-kov-sklo', 'ostatni', 'povrchy'],
+      'skupina',
+    ),
     order: { type: 'integer', minimum: 1 },
     variantOf: { type: 'string' },
     derived: { type: 'boolean' },
     solid: { type: 'boolean' },
-    families: { type: 'array', items: FAMILY },
+    families: { type: 'array', items: FAMILY_SCHEMA },
+    units: S.enumOf(['paper', 'model'], 'jednotky: paper = mm na papíře (kreslicí), model = mm skutečnosti'),
+    module: HATCH_MODULE_SCHEMA,
     version: { type: 'integer', minimum: 1 },
     source: { type: 'object' },
   },

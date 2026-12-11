@@ -46,15 +46,20 @@ const ARDIT = [
   'Krytina',
 ];
 
+/** Kreslicí šrafy (mm na papíře) – seznam z arditu; modelové povrchy jsou navrh-povrchove-srafy 4.1. */
+const PAPER = HATCH_LIBRARY.filter((h) => h.units !== 'model');
+
 describe('katalog-sraf-materialu / knihovna šraf', () => {
-  it('všech 40 šraf je v knihovně v pořadí ze seznamu', () => {
-    expect(HATCH_LIBRARY.map((h) => h.name)).toEqual(ARDIT);
-    expect(HATCH_LIBRARY.map((h) => h.order)).toEqual(ARDIT.map((_, i) => i + 1));
+  it('všech 40 kreslicích šraf je v knihovně v pořadí ze seznamu (modelové povrchy až za nimi)', () => {
+    expect(PAPER.map((h) => h.name)).toEqual(ARDIT);
+    expect(PAPER.map((h) => h.order)).toEqual(ARDIT.map((_, i) => i + 1));
+    expect(HATCH_LIBRARY.slice(0, 40)).toEqual(PAPER);
   });
 
   it('každá šrafa projde validací, id jsou jedinečná a varianty odkazují existující šrafu', () => {
     expect(validateHatches(HATCH_LIBRARY)).toEqual([]);
-    expect(new Set(HATCH_LIBRARY.map((h) => h.id)).size).toBe(40);
+    expect(new Set(HATCH_LIBRARY.map((h) => h.id)).size).toBe(HATCH_LIBRARY.length);
+    expect(PAPER).toHaveLength(40);
     const ids = new Set(HATCH_LIBRARY.map((h) => h.id));
     expect(HATCH_LIBRARY.filter((h) => h.variantOf).every((h) => ids.has(h.variantOf!))).toBe(true);
   });
@@ -69,10 +74,10 @@ describe('katalog-sraf-materialu / knihovna šraf', () => {
   });
 
   it('základ 34: přidání šrafy záznamem do dat se objeví v knihovně bez změny kódu', () => {
-    const extra = entry('ostatni')(41, 'hatch.vlastni', 'Vlastní šrafa', { families: [lines(30, 2)] });
+    const extra = entry('ostatni')(100, 'hatch.vlastni', 'Vlastní šrafa', { families: [lines(30, 2)] });
     const lib = buildHatchLibrary([...HATCH_GROUPS, [extra]]);
-    expect(lib).toHaveLength(41);
-    expect(lib[40]?.name).toBe('Vlastní šrafa');
+    expect(lib).toHaveLength(HATCH_LIBRARY.length + 1);
+    expect(lib[HATCH_LIBRARY.length]?.name).toBe('Vlastní šrafa');
   });
 
   it('neplatná data knihovna odmítne (opakované id, záporná rozteč, varianta neexistující šrafy)', () => {

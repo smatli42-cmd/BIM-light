@@ -35,8 +35,14 @@ const SDK = { lambda: 0.22, density: 750, heatCapacity: 1060, mu: 9 };
 
 /** Materiály střech (Dřevo a Sádrokarton se vezmou z projektu podle jména). */
 export const ROOF_MATERIALS: readonly Material[] = [
-  mat('mat-roof-tiles', 'Krytina pálená', 'Ostatní', '#a9533b', 'hatch.krytina'),
-  mat('mat-roof-sheet', 'Krytina plechová', 'Kov', '#4f5a63', 'hatch.kovy'),
+  {
+    ...mat('mat-roof-tiles', 'Krytina pálená', 'Ostatní', '#a9533b', 'hatch.krytina'),
+    surfaceHatchId: 'hatch.taska',
+  },
+  {
+    ...mat('mat-roof-sheet', 'Krytina plechová', 'Kov', '#4f5a63', 'hatch.kovy'),
+    surfaceHatchId: 'hatch.plech-falc-500',
+  },
   membrane(mat('mat-roof-membrane', 'Pojistná hydroizolace', 'Izolace', '#3f6f8f', 'hatch.izolace-voda')),
   membrane(mat('mat-roof-vapour', 'Parozábrana', 'Izolace', '#8a6fa8', 'hatch.izolace-voda')),
   mat('mat-roof-rafters', 'Krokve s tepelnou izolací', 'Izolace', '#d4b85a', 'hatch.tepelna-izolace'),

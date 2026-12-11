@@ -11,10 +11,10 @@ export const projectHatch = (display: DisplaySettings, id: string): Hatch | unde
 /** Doplní do projektu kopie šraf z knihovny, které materiály používají a projekt ještě nemá. */
 export function withHatchesFor(display: DisplaySettings, materials: readonly Material[]): DisplaySettings {
   const add: Record<string, Hatch> = {};
-  for (const m of materials) {
-    if (display.hatches[m.hatchId] || add[m.hatchId]) continue;
-    const lib = libraryHatch(m.hatchId);
-    if (lib) add[m.hatchId] = hatchCopy(lib);
+  for (const id of materials.flatMap((m) => [m.hatchId, m.surfaceHatchId ?? null])) {
+    if (!id || display.hatches[id] || add[id]) continue;
+    const lib = libraryHatch(id);
+    if (lib) add[id] = hatchCopy(lib);
   }
   return Object.keys(add).length ? { ...display, hatches: { ...display.hatches, ...add } } : display;
 }
@@ -28,6 +28,10 @@ export function withHatchOfEffect(display: DisplaySettings, effect: unknown): Di
   const lib = libraryHatch(id);
   return lib ? { ...display, hatches: { ...display.hatches, [id]: hatchCopy(lib) } } : null;
 }
+
+/** Šrafa projektu, jinak z knihovny (pro kontrolu před doplněním kopie). */
+export const findHatch = (display: DisplaySettings, id: string): Hatch | undefined =>
+  display.hatches[id] ?? libraryHatch(id);
 
 /** Je šrafa k dispozici (v projektu nebo v knihovně)? */
 export const hatchExists = (display: DisplaySettings, id: string): boolean =>

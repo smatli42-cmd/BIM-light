@@ -2,6 +2,9 @@
 import { lib, type LibraryMaterial } from './make.ts';
 
 export const ZDIVO: readonly LibraryMaterial[] = [
+  lib('brick-cladding', 'Cihelný obklad', 'Zdivo', 'hatch.zdivo', '#a65a3f', [0.86, 1800, 900, 8.5], {
+    surfaceHatchId: 'hatch.cihelny-obklad',
+  }),
   lib('masonry-ceramic', 'Zdivo keramické', 'Zdivo', 'hatch.zdivo', '#b5694a', [0.45, 1400, 960, 8]),
   lib('brick-solid', 'Cihly plné', 'Zdivo', 'hatch.zdivo-mrizka', '#a4553a', [0.86, 1800, 900, 8.5]),
   lib(

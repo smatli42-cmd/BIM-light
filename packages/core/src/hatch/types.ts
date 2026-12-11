@@ -1,6 +1,8 @@
 // Šrafa jako samostatná položka knihovny (základ 34): jen tvar, žádná barva. Materiál ji odkazuje.
-// Všechny rozměry jsou v mm NA PAPÍŘE (stejné ve všech měřítcích, základ 29), úhly ve stupních
-// vůči výkresu. Počátek rastru je společný v souřadnicích modelu (sousední stěny na sebe navazují).
+// Kreslicí šrafa (výchozí): rozměry v mm NA PAPÍŘE (stejné ve všech měřítcích, základ 29), úhly vůči výkresu,
+// počátek rastru společný v souřadnicích modelu. Modelová šrafa (`units: 'model'`, povrchová šrafa materiálu,
+// docs/navrh-povrchove-srafy.md 4.1): rozměry v mm skutečnosti na ploše prvku, počátek z prvku.
+import type { TileAlign, TileBond } from '../covering/types.ts';
 import type { LibraryRef } from '../model/types.ts';
 
 /** Rodina rovnoběžných čar (jako řádek .pat v AutoCADu). */
@@ -82,7 +84,23 @@ export interface BandFamily {
 
 export type HatchFamily = LineFamily | MarkFamily | WaveFamily | MotifFamily | BandFamily;
 
-export type HatchGroup = 'zeminy' | 'beton' | 'zdivo' | 'izolace' | 'drevo-kov-sklo' | 'ostatni';
+export type HatchGroup = 'zeminy' | 'beton' | 'zdivo' | 'izolace' | 'drevo-kov-sklo' | 'ostatni' | 'povrchy';
+
+/** Jednotky šrafy: mm na papíře (kreslicí, Revit Drafting) nebo mm skutečnosti (modelová, Revit Model). */
+export type HatchUnits = 'paper' | 'model';
+export const HATCH_UNITS: readonly HatchUnits[] = ['paper', 'model'];
+
+/**
+ * Dílec modelové šrafy (prkno, dlaždice, cihla, taška): stejné rozměry jako formát dlaždice spárořezu, čáry
+ * počítá `tileLayout` (navrh-povrchove-srafy 4.1). Kreslí se osa spáry; spára 0 = jen čára.
+ */
+export interface HatchModule {
+  readonly width: number;
+  readonly height: number;
+  readonly joint: number;
+  readonly bond?: TileBond;
+  readonly align?: TileAlign;
+}
 
 export interface Hatch {
   /** Stabilní ascii slug, např. „hatch.zdivo-mrizka“. */
@@ -99,6 +117,10 @@ export interface Hatch {
   /** Plná výplň barvou čar (vyčerněná izolace proti vodě). */
   readonly solid?: boolean;
   readonly families: readonly HatchFamily[];
+  /** Jednotky rozměrů; chybí = 'paper' (kreslicí šrafa). */
+  readonly units?: HatchUnits;
+  /** Dílec modelové šrafy; rodiny čar pak nejsou potřeba (prázdné). */
+  readonly module?: HatchModule;
   readonly version: number;
   /** Kopie v projektu: odkud pochází (základ 21). */
   readonly source?: LibraryRef;
@@ -172,3 +194,15 @@ export const entry =
     families: [],
     ...rest,
   });
+
+/** Modelová šrafa (rozměry v mm skutečnosti)? */
+export const isModelHatch = (h: Hatch | undefined): boolean => h?.units === 'model';
+
+/** Pomocník knihovny: dílec modelové šrafy (mm skutečnosti). */
+export const tileModule = (
+  width: number,
+  height: number,
+  joint = 0,
+  bond: TileBond = 'stack',
+  align: TileAlign = 'corner',
+): HatchModule => ({ width, height, joint, bond, align });

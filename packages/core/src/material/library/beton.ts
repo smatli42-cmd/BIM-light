@@ -3,6 +3,17 @@ import { lib, type LibraryMaterial } from './make.ts';
 
 export const BETON: readonly LibraryMaterial[] = [
   lib(
+    'paving-concrete',
+    'Dlažba betonová 600 × 600',
+    'Beton a potěry',
+    'hatch.beton-prosty',
+    '#b9b6ae',
+    [1.3, 2200, 1020, 70],
+    {
+      surfaceHatchId: 'hatch.dlazba-600',
+    },
+  ),
+  lib(
     'reinforced-concrete',
     'Železobeton',
     'Beton a potěry',
