@@ -6,7 +6,12 @@
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { JoinPriorities } from '../join-priority/types.ts';
 import type { Model } from '../model/types.ts';
-import { infoStandardOf, withInfoStandard, type InfoStandardData } from '../project-info/standard.ts';
+import {
+  INFO_STANDARD_FORMAT,
+  infoStandardOf,
+  readInfoStandard,
+  withInfoStandard,
+} from '../project-info/standard.ts';
 import type { DisplaySettings } from '../style/types.ts';
 
 export interface GlobalItem {
@@ -49,7 +54,11 @@ export const GLOBAL_ITEMS: readonly GlobalItem[] = [
     key: 'projectInfo',
     label: 'Informace o projektu – kancelář a projektanti',
     get: (m) => infoStandardOf(m),
-    set: (m, v) => (v === undefined ? m : withInfoStandard(m, v as InfoStandardData)),
+    // Data ze šablony projdou kontrolou standardu (ručně upravený soubor se odmítne s důvodem, základ 35).
+    set: (m, v) =>
+      v === undefined
+        ? m
+        : withInfoStandard(m, readInfoStandard({ ...(v as object), format: INFO_STANDARD_FORMAT })),
   },
   {
     key: JOIN_PRIORITIES,

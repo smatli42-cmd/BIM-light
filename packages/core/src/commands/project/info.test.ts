@@ -35,6 +35,8 @@ describe('navrh-vykresove-listy / 3.2: informace o projektu – pole a hodnoty',
     const f = fixture();
     expect(fail(f, 'project.setInfo', { values: { nesmysl: 'x' } })).toMatch(/není/);
     expect(fail(f, 'project.setInfo', { values: { date: '11. 12. 2026' } })).toMatch(/RRRR-MM-DD/);
+    expect(fail(f, 'project.setInfo', { values: { date: '2026-02-30' } })).toMatch(/RRRR-MM-DD/);
+    expect(fail(f, 'project.setInfo', { values: { date: '2026-99-99' } })).toMatch(/RRRR-MM-DD/);
     expect(fail(f, 'project.setInfo', { values: { projectName: '  ' } })).toMatch(/prázdný/);
     expect(fail(f, 'project.setInfo', { values: {} })).toMatch(/aspoň jedno/);
   });

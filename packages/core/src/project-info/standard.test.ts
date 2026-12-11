@@ -72,4 +72,18 @@ describe('navrh-vykresove-listy / 3.2: kancelářský standard informací o proj
     expect(infoValue(f.model, 'buildingName')).toBe('');
     expect(infoValue(f.model, 'contract')).toBe('');
   });
+
+  it('kontrola rozdílu V1: poškozený standard v šabloně se odmítne s důvodem, projekt se nezmění', () => {
+    const src = office();
+    const packed = src.editor.query('template.pack', {});
+    if (!packed.ok) throw new Error(packed.error.message);
+    const project = (packed.data as { project: { project: { info: unknown } } }).project;
+    project.project.info = { values: {}, custom: [{ key: 'jobNumber', label: 'X', group: 'office' }] };
+    const source = { format: 'bim-light-template', id: 'T', name: 'K', version: 1, project };
+    const f = fixture();
+    const r = f.editor.execute('project.applyStandards', { source, parts: { globals: ['projectInfo'] } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.message).toMatch(/klíč/);
+    expect(f.model.project.info).toBeUndefined();
+  });
 });

@@ -16,6 +16,11 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Skutečné datum RRRR-MM-DD (2026-02-30 neprojde). */
+function isDate(v: string): boolean {
+  const d = new Date(`${v}T00:00:00Z`);
+  return DATE.test(v) && !Number.isNaN(d.getTime()) && d.toISOString().startsWith(v);
+}
 const GROUP = S.enumOf(
   INFO_GROUP_KEYS,
   'skupina: project, building, client, office, designers, owner, presentation',
@@ -24,7 +29,7 @@ const KEY = { type: 'string', description: 'klíč pole (dotaz project.info › 
 
 function checkValue(key: string, value: unknown): string {
   if (typeof value !== 'string') return fail('invalid-params', `Hodnota pole „${key}“ musí být text`);
-  if (infoFieldDef(key)?.kind === 'date' && value.trim() && !DATE.test(value.trim()))
+  if (infoFieldDef(key)?.kind === 'date' && value.trim() && !isDate(value.trim()))
     fail('invalid', `Datum „${key}“ zadej jako RRRR-MM-DD`);
   if (key === PROJECT_NAME_KEY && !value.trim()) fail('invalid', 'Název projektu nesmí být prázdný');
   return value;
