@@ -100,3 +100,27 @@ Akceptační list:
 19. Přichytávání posouvá, nenatáčí: hrana rovnoběžná do 1° a do 12 px; ve směru šířky boky, ve směru hloubky
     čelo a záda; u výběru víc skříní se přichytí první a ostatní jdou stejně. Nová role `cover` je ve formátu
     87 (změna formátu ještě není v `main`, verze se nezvyšuje).
+
+## N2a – skříň v pohledu a řezu (hotovo, ke schválení)
+
+Akceptační list:
+
+1. Pohled (i řez) na čelo skříně: dílce jako pohledové plochy, na dvířkách k pozorovateli úhlopříčky otevírání
+   s vrcholem uprostřed strany závěsů, drobně čárkovaně perem 1 (položka `cabinet.viewOpening`).
+2. Police a příčky celé za zavřenými dvířky čárkovaně (položka `cabinet.viewHidden`).
+3. Svislý řez: každý proříznutý dílec samostatný řezaný kus se šrafou materiálu (spáry mezi deskami vidět),
+   i se šikminou a zaklopením; dvířka z boku značku nemají.
+4. Dotaz `section.elements` vrací skříň (category `furniture`) v `cut` i `seen`; scénář AI.
+5. Scéna `nabytek`: řezy Pohled A14 a Řez A14; náhled skupiny Nábytek v Nastavení zobrazení i pro řez.
+
+## Rozhodl Code N2a (k potvrzení)
+
+20. N2 rozděleno: N2a = skříň v řezu a pohledu (hotovo); N2b = automatické kóty skříně v řezu a pohledu
+    (řetěz po dílcích, celkové, sokl, kóta s textem „1/2“) a popisky fixní / nastavitelná police; N2c = list
+    atypu (výřezy půdorysu, pohledu a řezu, legenda po rolích, poznámky, silueta). Výkresové listy BIM-light
+    zatím nemá – N2c potřebuje nejdřív obecné listy (velká věc mimo nábytek, ke schválení uživatelem).
+21. Úhlopříčky jen na čele dvířek mířícím k pozorovateli (Archicad / Revit: značka otevírání v pohledu zepředu);
+    zezadu a z boku se nekreslí.
+22. „Za dvířky“ = dílec celý uvnitř obálky všech dvířek a celý dál od pozorovatele než dvířka (dvoukřídlá
+    dvířka zakrývají společně přes spáru).
+

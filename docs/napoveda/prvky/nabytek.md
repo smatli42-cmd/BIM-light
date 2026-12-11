@@ -74,6 +74,14 @@ a počet kusů; stejné dílce jsou sečtené (např. dva boky). Totéž vrací 
   stylech; vypne se položkou *Nábytek › Otevírání dvířek*.
 - Ve 3D je každý dílec samostatné těleso ve své barvě materiálu.
 
+## Pohled a řez skříní
+
+Skříň se kreslí i v **řezech a pohledech** (výkres skříně, etapa N2). Polož řez před skříň a dívej se na čelo:
+uvidíš dílce, na dvířkách **úhlopříčky otevírání** s vrcholem uprostřed strany závěsů (jako u oken) a police
+schované za dvířky **čárkovaně**. Svislý řez skříní ukáže každý proříznutý dílec zvlášť se šrafou materiálu,
+i se šikminou a zaklopením. Položky *Nábytek › Otevírání dvířek v pohledu* a *Dílce za dvířky* jdou ve stylu
+vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14** a **Řez A14**.
+
 ## Příkazy
 
 <!-- generuje: prikazy Nábytek -->
