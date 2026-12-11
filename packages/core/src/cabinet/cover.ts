@@ -2,6 +2,7 @@
 // střechou nahoře uzavře. Je odvozený (základ 4 – geometrie k hostiteli): leží nad korpusem (bez dvířek)
 // všude, kde by šikmina zaklopením ubrala z korpusu (spodní líc zaklopení pod vrškem skříně); horní líc
 // na šikmině, nad vršek skříně netrčí; tloušťka z role „zaklopení“.
+import { isFront } from './roles.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { leftNormal, norm, type Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
@@ -75,7 +76,7 @@ export function coverPieces(
   faces: readonly RoofFace[],
   t: number,
 ): CoverPiece[] {
-  const body = c.boards.filter((b) => b.role !== 'door' && b.role !== 'cover');
+  const body = c.boards.filter((b) => !isFront(b) && b.role !== 'cover');
   if (!faces.length || !body.length || t <= 0) return [];
   const k = cabinetBox(c, body);
   const [z0, z1] = [f.z0 + k.z, f.z0 + k.z + k.dz];

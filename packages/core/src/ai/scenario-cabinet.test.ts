@@ -192,5 +192,9 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     c.ai.call('cabinet.setSpaceSize', { cabinetId: id, path: [0], equal: true });
     sp = c.ai.call<Sp>('cabinet.spaces', { cabinetId: id });
     expect(sp.spaces[0]?.width).toBe(sp.spaces[1]?.width);
+    // Připomínka uživatele 2026-12-11 / 5: levý sloupec čtyři zásuvky.
+    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [0], front: 'drawers', drawers: 4 });
+    const [withDrawers] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
+    expect(withDrawers?.boards.filter((b) => b.role === 'drawerFront')).toHaveLength(4);
   });
 });

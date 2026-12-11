@@ -2,6 +2,7 @@
 // a dvířka, jemná = dílce, zakryté (pod jiným dílcem) čárkovaně; značka otevírání dvířek jako u oken.
 // Skříň se kreslí vždy jako pohled shora, rovina řezu ji neprořízne (Rozhodl Code 3, Revit: nábytek se
 // v půdorysu neřeže). Pera a typy čar jen z položek kresby (funkce grafiky, základ 11).
+import { isFront } from './roles.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { mul, type Vec2 } from '../geometry/index.ts';
 import { swingMark } from '../geometry/swing.ts';
@@ -50,9 +51,9 @@ export function drawCabinetPlan(
   const outline = gx.item('cabinet.outline')?.stroke;
   if (outline) out.push(rect(f, cabinetBox(c), outline, c.id, 'obrys skříně'));
   const body = gx.item('cabinet.body')?.stroke;
-  const doors = c.boards.filter((b) => b.role === 'door');
+  const doors = c.boards.filter(isFront);
   if (body) {
-    const rest = c.boards.filter((b) => b.role !== 'door');
+    const rest = c.boards.filter((b) => !isFront(b));
     if (rest.length) out.push(rect(f, cabinetBox(c, rest), body, c.id, 'korpus'));
     for (const d of doors) out.push(rect(f, boardBox(d), body, c.id, `dílec ${d.id}`));
   }

@@ -11,6 +11,8 @@ export const ROLE_NAMES: Readonly<Record<BoardRole, string>> = {
   shelfFixed: 'police fixní',
   shelfAdjustable: 'police nastavitelná',
   cover: 'zaklopení',
+  drawerFront: 'čelo zásuvky',
+  drawerBox: 'korpus zásuvky',
 };
 
 /** Klíč materiálu v knihovně (material.library) pro výchozí roli. */
@@ -23,6 +25,8 @@ export const ROLE_MATERIAL_KEYS: Readonly<Record<BoardRole, string>> = {
   shelfFixed: 'ltd-white',
   shelfAdjustable: 'ltd-white',
   cover: 'ltd-white',
+  drawerFront: 'ltd-oak',
+  drawerBox: 'ltd-white',
 };
 
 const WHITE = { thickness: 18, decor: 'bílá', edge: 'ABS 1 mm bílá' } as const;
@@ -37,4 +41,13 @@ export const ROLE_DEFAULTS: Readonly<Record<BoardRole, Omit<RoleSpec, 'materialI
   shelfFixed: WHITE,
   shelfAdjustable: WHITE,
   cover: WHITE,
+  drawerFront: { thickness: 18, decor: 'dub', edge: 'ABS 2 mm dub' },
+  drawerBox: { thickness: 16, decor: 'bílá', edge: 'ABS 0,5 mm bílá' },
 };
+
+/** Tloušťka role; skříň uložená před přidáním role vezme výchozí (vývojová fáze bez migrace). */
+export const roleThickness = (roles: Partial<Record<BoardRole, RoleSpec>>, r: BoardRole): number =>
+  roles[r]?.thickness ?? ROLE_DEFAULTS[r].thickness;
+
+/** Pohyblivé čelo (dvířka, čelo zásuvky): v půdorysu zvlášť od korpusu, střecha ho ořízne celým tvarem. */
+export const isFront = (b: { readonly role: BoardRole }) => b.role === 'door' || b.role === 'drawerFront';

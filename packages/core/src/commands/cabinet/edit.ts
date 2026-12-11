@@ -1,6 +1,7 @@
 // Úpravy skříně (návrh nábytku N1): vlastnosti a poloha skříně, nové rozměry pomůckou korpus (dílce se
 // přegenerují) a nastavení role (materiál, tloušťka, dekor, hrana); dílce v boards.ts. Každý příkaz = jeden
 // krok Zpět.
+import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
 import { rebuildCabinet, spacesFromCorpus, spacesProblem } from '../../cabinet/spaces.ts';
 import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -119,7 +120,8 @@ export const cabinetSetRole = defineCommand<RoleParams>({
   run(model, { cabinetId, role, ...p }) {
     const c = cabinetOf(model, cabinetId);
     checkMaterial(model, p.materialId);
-    const spec = { ...c.roles[role], ...p };
+    const was = c.roles[role] ?? { ...ROLE_DEFAULTS[role], materialId: null };
+    const spec = { ...was, ...p };
     const boards = p.thickness
       ? c.boards.map((b) => (b.role === role ? { ...b, thickness: p.thickness as number } : b))
       : c.boards;

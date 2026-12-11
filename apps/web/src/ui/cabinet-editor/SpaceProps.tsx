@@ -1,7 +1,15 @@
-// Panel Vlastnosti přihrádky v editoru skříně (navrh-editor-skrine 2.2–2.3, E2): obsah (čelo, závěs, police),
+// Panel Vlastnosti přihrádky v editoru skříně (navrh-editor-skrine 2.2–2.3, E2): obsah (čelo, závěs, police, zásuvky),
 // velikost v dělení (pevná / rovnoměrná, srovnat na stejné), rozdělit svisle / vodorovně na n, sloučit.
 // Víc vybraných přihrádek: obsah se nastaví všem. Vše přes příkazy cabinet.* (jeden krok Zpět na akci).
-import { laidSpaces, nodeAt, spacesOf, type Cabinet, type GridPath, type GridSplit } from '@bim-light/core';
+import {
+  drawerCount,
+  laidSpaces,
+  nodeAt,
+  spacesOf,
+  type Cabinet,
+  type GridPath,
+  type GridSplit,
+} from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { pickSpaces } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
@@ -13,6 +21,7 @@ const FRONTS = [
   ['door', 'dvířka'],
   ['doors', 'pár dvířek'],
   ['filler', 'výplň'],
+  ['drawers', 'zásuvky'],
 ] as const;
 const HINGES = [
   ['left', 'závěs vlevo'],
@@ -34,12 +43,21 @@ function Content({ s, c, paths }: { s: Session; c: Cabinet; paths: readonly Grid
       {sp.front === 'door' && (
         <Seg testid="space-hinge" value={sp.hinge ?? 'left'} items={HINGES} on={(v) => set({ hinge: v })} />
       )}
-      <Num
-        label="Police (nastavitelné)"
-        testid="space-shelves"
-        value={sp.shelves}
-        on={(v) => set({ shelves: v })}
-      />
+      {sp.front === 'drawers' ? (
+        <Num
+          label="Počet zásuvek"
+          testid="space-drawers"
+          value={drawerCount(sp)}
+          on={(v) => set({ drawers: v })}
+        />
+      ) : (
+        <Num
+          label="Police (nastavitelné)"
+          testid="space-shelves"
+          value={sp.shelves}
+          on={(v) => set({ shelves: v })}
+        />
+      )}
     </Section>
   );
 }

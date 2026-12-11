@@ -1,5 +1,6 @@
 // Dotaz na přihrádky skříně (navrh-editor-skrine 2.3, E2): cesty, obdélníky ve světlosti korpusu (na čele),
 // obsah a velikost – stejná data, ze kterých editor kreslí přihrádky a kóty (základ 15).
+import { drawerCount } from '../cabinet/drawers.ts';
 import { laidSpaces } from '../cabinet/spaces.ts';
 import type { CabinetSpace, SpaceNode } from '../cabinet/types.ts';
 import { S } from '../commands/schema.ts';
@@ -17,7 +18,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
   description:
     'Přihrádky skříně cabinetId: spaces (path = cesta pro cabinet.setSpace / splitSpace / setSpaceSize, ' +
     'x0 / x1 / z0 / z1 = světlost v pohledu na čelo v lokální soustavě skříně, width / height světlost, ' +
-    'shelves, front, hinge, fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
+    'shelves, front, hinge, drawers = počet zásuvek, fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
     'dir cols / rows, frontOnly = jen čelo).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, ['cabinetId']),
@@ -42,6 +43,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
         shelves: panel.shelves,
         front: panel.front,
         hinge: panel.hinge ?? null,
+        drawers: panel.front === 'drawers' ? drawerCount(panel) : 0,
         fixed: fixed(path),
       })),
       splits: splits.map((x) => ({

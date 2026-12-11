@@ -174,3 +174,35 @@ describe(`${N} – kontrola rozdílu`, () => {
     expect([low.x, low.x + low.length]).toEqual([500 + DOOR_GAP / 2, 1000]);
   });
 });
+
+describe('připomínka uživatele 2026-12-11 / 5 – zásuvky', () => {
+  const Z = 'připomínka 5';
+  it(`${Z}: zásuvky × 3 – tři čela se spárou přes celé čelo, každá zásuvka bočnice, dno a záda na výsuvu`, () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], front: 'drawers', drawers: 3, shelves: 2 });
+    const c = get();
+    const fr = c.boards.filter((b) => b.role === 'drawerFront').sort((a, b) => a.z - b.z);
+    expect(fr).toHaveLength(3);
+    expect(fr[0]!.z).toBe(100);
+    expect(fr[2]!.z + fr[2]!.width).toBeCloseTo(2000);
+    expect(fr[1]!.z - (fr[0]!.z + fr[0]!.width)).toBeCloseTo(DOOR_GAP);
+    expect([fr[0]!.x, fr[0]!.length]).toEqual([0, 1000]);
+    const box = c.boards.filter((b) => b.role === 'drawerBox');
+    expect(box).toHaveLength(12);
+    // Vnitřek zásuvky: police přihrádky se nevyrobí; bočnice 13 mm od boku korpusu (výsuv).
+    expect(c.boards.filter((b) => b.role === 'shelfAdjustable')).toHaveLength(0);
+    const left = box.filter((b) => b.name.includes('bočnice levá')).sort((a, b) => a.z - b.z);
+    expect(left[0]!.x).toBe(18 + 13);
+    expect(left[0]!.length % 50).toBe(0);
+    const q = f.editor.query('cabinet.spaces', { cabinetId: id });
+    expect(q.ok && (q.data as { spaces: { drawers: number }[] }).spaces[0]!.drawers).toBe(3);
+  });
+
+  it(`${Z}: zásuvek víc, než se vejde do výšky, příkaz odmítne`, () => {
+    const { f, id } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'rows', count: 8 });
+    expect(() =>
+      f.run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'drawers', drawers: 8 }),
+    ).toThrow(/zásuv/);
+  });
+});

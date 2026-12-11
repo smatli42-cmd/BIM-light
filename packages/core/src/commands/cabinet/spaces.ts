@@ -4,6 +4,7 @@
 import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
   DOOR_HINGES,
+  MAX_DRAWERS,
   SPACE_FRONTS,
   type Cabinet,
   type CabinetSpace,
@@ -115,19 +116,22 @@ export const cabinetSetSpace = defineCommand<{
   shelves?: number;
   front?: SpaceFront;
   hinge?: DoorHinge;
+  drawers?: number;
 }>({
   name: 'cabinet.setSpace',
   label: 'Obsah přihrádky',
   description:
     'Obsah přihrádky path: počet nastavitelných polic shelves, čelo front (none = otevřená, door = dvířka, ' +
-    'doors = pár dvířek, filler = výplň bez otevírání) a u jedněch dvířek závěs hinge. Dílce se vytvoří samy.',
+    'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge, ' +
+    'u zásuvek jejich počet drawers (výchozí 3). Dílce (i korpusy zásuvek) se vytvoří samy.',
   group: GROUP,
   params: S.object(
     {
       cabinetId: S.id,
       path: PATH,
       shelves: S.number('počet nastavitelných polic', { minimum: 0, maximum: 30 }),
-      front: S.enumOf(SPACE_FRONTS, 'čelo: none / door / doors / filler'),
+      front: S.enumOf(SPACE_FRONTS, 'čelo: none / door / doors / filler / drawers'),
+      drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
       hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
     },
     ['cabinetId', 'path'],
@@ -146,6 +150,7 @@ export const cabinetSetSpace = defineCommand<{
           ...sp,
           ...patch,
           ...(patch.shelves !== undefined && { shelves: Math.round(patch.shelves) }),
+          ...(patch.drawers !== undefined && { drawers: Math.round(patch.drawers) }),
         };
         return next.front === 'door' && !next.hinge ? { ...next, hinge: 'left' } : next;
       }),

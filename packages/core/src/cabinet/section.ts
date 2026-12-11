@@ -90,16 +90,39 @@ const line = (points: Vec2[], stroke: Stroke, id: string, role: string, closed =
 function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const cf = cabinetFrame(model, c);
   return c.boards.flatMap((b) => {
-    if (b.role !== 'door') return [];
+    if (b.role !== 'door' && b.role !== 'drawerFront') return [];
     const k = boardBox(b);
     const front = at(f, toPlan(cf, k.x + k.dx / 2, k.y)).d;
     const back = at(f, toPlan(cf, k.x + k.dx / 2, k.y + k.dy)).d;
     // Čelo musí mířit k pozorovateli (dvířka z boku nebo zezadu značku nemají).
     if (back - front < k.dy / 2 || front < -0.5 || front > f.depth) return [];
-    const left = (b.hinge ?? 'left') === 'left';
-    const uh = at(f, toPlan(cf, left ? k.x : k.x + k.dx, k.y)).u;
-    const uf = at(f, toPlan(cf, left ? k.x + k.dx : k.x, k.y)).u;
     const [z0, z1] = [cf.z0 + k.z, cf.z0 + k.z + k.dz];
+    const ul = at(f, toPlan(cf, k.x, k.y)).u;
+    const ur = at(f, toPlan(cf, k.x + k.dx, k.y)).u;
+    // Zásuvka: úhlopříčky do kříže (zvyklost truhlářských výkresů, Rozhodl Code).
+    if (b.role === 'drawerFront')
+      return [
+        line(
+          [
+            { x: ul, y: z0 },
+            { x: ur, y: z1 },
+          ],
+          stroke,
+          c.id,
+          `otevírání ${b.id}`,
+        ),
+        line(
+          [
+            { x: ul, y: z1 },
+            { x: ur, y: z0 },
+          ],
+          stroke,
+          c.id,
+          `otevírání ${b.id}`,
+        ),
+      ];
+    const left = (b.hinge ?? 'left') === 'left';
+    const [uh, uf] = left ? [ul, ur] : [ur, ul];
     const pts = [
       { x: uh, y: z0 },
       { x: uf, y: (z0 + z1) / 2 },

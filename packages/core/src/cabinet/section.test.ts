@@ -110,3 +110,14 @@ describe(N, () => {
     expect(hidden).not.toContain(low.id);
   });
 });
+
+describe('připomínka uživatele 2026-12-11 / 5 – zásuvky v pohledu', () => {
+  it('připomínka 5: čelo zásuvky v pohledu – úhlopříčky do kříže (dvě čáry roh–roh)', () => {
+    const { f, id, sid } = scene('elevation');
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], front: 'drawers', drawers: 2 });
+    const ps = drawSection(f.model, sid).primitives.filter((p) => p.source.elementId === id);
+    const marks = ps.filter((p) => p.kind === 'line' && p.source.role.startsWith('otevírání'));
+    expect(marks).toHaveLength(4);
+    for (const m of marks) if (m.kind === 'line') expect(m.points).toHaveLength(2);
+  });
+});

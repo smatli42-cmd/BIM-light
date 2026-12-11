@@ -5,6 +5,8 @@
 import { layoutGrid, type GridLayout, type LaidBar } from '../panel-grid/layout.ts';
 import type { GridRect, GridSplit } from '../panel-grid/types.ts';
 import { carcass, plinth, SHELF_SETBACK, type Ctx, type Thick } from './corpus.ts';
+import { drawerBoxes, drawerCount } from './drawers.ts';
+import { roleThickness } from './roles.ts';
 import { frontRect, fronts, innerRect } from './fronts.ts';
 
 export { innerRect };
@@ -109,10 +111,14 @@ function shelves(ctx: Ctx, path: readonly number[], r: GridRect, n: number): Gen
 
 /** Vygenerované dílce (bez id): korpus, sokl, příčky a pevné police, nastavitelné police, čela. */
 export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles): Gen[] {
-  const t: Thick = (r) => roles[r].thickness;
+  const t: Thick = (r) => roleThickness(roles, r);
   const ctx: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
   const lay = layoutSpaces(p, spaces, t);
-  const inside = lay.panels.flatMap((x) => shelves(ctx, x.path, x.rect, x.panel.shelves));
+  const inside = lay.panels.flatMap((x) =>
+    x.panel.front === 'drawers'
+      ? drawerBoxes(ctx, key(x.path), x.panel, x.rect)
+      : shelves(ctx, x.path, x.rect, x.panel.shelves),
+  );
   const front = lay.panels.flatMap((x) => fronts(ctx, x.path, x.panel, frontRect(ctx, x.rect, lay.bars)));
   return [...carcass(ctx), ...plinth(ctx), ...bars(ctx, lay.bars), ...inside, ...front];
 }
@@ -138,13 +144,20 @@ export const LOCKING_FIELDS = [
 
 /** Nejmenší světlost přihrádky (mm); menší = přihrádky se do skříně nevejdou. */
 export const MIN_SPACE = 50;
+/** Nejnižší zásuvka (výška části přihrádky na jednu zásuvku, mm). */
+export const MIN_DRAWER = 80;
 
 /** Chyba přihrádek (nevejdou se do skříně); null = v pořádku. */
 export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles): string | null {
-  const t: Thick = (r) => roles[r].thickness;
+  const t: Thick = (r) => roleThickness(roles, r);
   const small = layoutSpaces(p, spaces, t).panels.find(
     (x) => x.rect.x1 - x.rect.x0 < MIN_SPACE || x.rect.z1 - x.rect.z0 < MIN_SPACE,
   );
+  const drawers = layoutSpaces(p, spaces, t).panels.find(
+    (x) => x.panel.front === 'drawers' && (x.rect.z1 - x.rect.z0) / drawerCount(x.panel) < MIN_DRAWER,
+  );
+  if (drawers && !small)
+    return `Přihrádka ${drawers.path.map((i) => i + 1).join('.') || '1'}: ${drawerCount(drawers.panel)} zásuvek se do výšky nevejde (zásuvka aspoň ${MIN_DRAWER} mm)`;
   return small
     ? `Přihrádka ${small.path.map((i) => i + 1).join('.') || '1'} by měla světlost pod ${MIN_SPACE} mm – přihrádky se do skříně nevejdou`
     : null;
@@ -203,7 +216,7 @@ export const spacesOf = (c: Cabinet): SpaceNode =>
 /** Přihrádky skříně s polohou (pro dotaz cabinet.spaces a editor). */
 export function laidSpaces(c: Cabinet) {
   if (!c.corpus) return { spaces: [], splits: [] };
-  const t = (r: keyof Cabinet['roles']) => c.roles[r].thickness;
+  const t: Thick = (r) => roleThickness(c.roles, r);
   const lay = layoutSpaces(c.corpus, spacesOf(c), t);
   return { spaces: lay.panels, splits: lay.splits };
 }

@@ -3,6 +3,7 @@
 // konvexních kusů). Zaklopená šikmina přidá šikmý dílec zaklopení (cover.ts), ostatní dílce končí pod ním,
 // dvířka před korpusem až na šikmině. Klíč tělesa = id dílce, další kusy `:2`, `:3`; zaklopení `cover:1`…
 // (3D okno, později export glTF s označením dílců, kap. 3c).
+import { isFront } from './roles.ts';
 import type { Model } from '../model/types.ts';
 import type { StairSolid } from '../stair/solids.ts';
 import type { RoofFace } from '../wall-roof/underside.ts';
@@ -91,7 +92,7 @@ export function cabinetSolids(model: Model, c: Cabinet, cut?: CabinetCut): Cabin
 function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
   const boards = c.boards
     .filter(hasVolume)
-    .flatMap((b) => boardSolids(model, c, b, b.role === 'door' ? cut.faces : cut.bodyFaces));
+    .flatMap((b) => boardSolids(model, c, b, isFront(b) ? cut.faces : cut.bodyFaces));
   const materialId = c.roles.cover?.materialId ?? null;
   const cover = cut.cover.map((p, i) => ({
     faces: p.faces,

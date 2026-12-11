@@ -20,3 +20,4 @@ export * from './section.ts';
 export * from './editor-view.ts';
 export * from './editor-spaces.ts';
 export * from './spaces.ts';
+export * from './drawers.ts';

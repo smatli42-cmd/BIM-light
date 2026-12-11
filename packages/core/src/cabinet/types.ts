@@ -11,7 +11,16 @@ import type { GraphicEffect } from '../style/types.ts';
 
 /** Role dílce: podle ní materiál, dekor a hrana (legenda výkresu po skupinách, návrh kap. 3a). */
 export type BoardRole =
-  'carcass' | 'back' | 'door' | 'plinth' | 'filler' | 'shelfFixed' | 'shelfAdjustable' | 'cover';
+  | 'carcass'
+  | 'back'
+  | 'door'
+  | 'plinth'
+  | 'filler'
+  | 'shelfFixed'
+  | 'shelfAdjustable'
+  | 'cover'
+  | 'drawerFront'
+  | 'drawerBox';
 export const BOARD_ROLES: readonly BoardRole[] = [
   'carcass',
   'back',
@@ -21,6 +30,8 @@ export const BOARD_ROLES: readonly BoardRole[] = [
   'shelfFixed',
   'shelfAdjustable',
   'cover',
+  'drawerFront',
+  'drawerBox',
 ];
 
 /**
@@ -61,9 +72,12 @@ export interface Board {
   readonly locked?: boolean;
 }
 
-/** Čelo přihrádky: žádné (otevřená), dvířka, pár dvířek, výplň (čelo bez otevírání). */
-export type SpaceFront = 'none' | 'door' | 'doors' | 'filler';
-export const SPACE_FRONTS: readonly SpaceFront[] = ['none', 'door', 'doors', 'filler'];
+/** Čelo přihrádky: žádné (otevřená), dvířka, pár dvířek, výplň (čelo bez otevírání), zásuvky × n. */
+export type SpaceFront = 'none' | 'door' | 'doors' | 'filler' | 'drawers';
+export const SPACE_FRONTS: readonly SpaceFront[] = ['none', 'door', 'doors', 'filler', 'drawers'];
+
+/** Nejvíc zásuvek v jedné přihrádce. */
+export const MAX_DRAWERS = 8;
 
 /**
  * Přihrádka (navrh-editor-skrine 2.3): pole mřížky polí (základ 18) ve světlosti korpusu. Dělení přihrádek
@@ -76,6 +90,8 @@ export interface CabinetSpace {
   readonly front: SpaceFront;
   /** Jedna dvířka: strana závěsu. */
   readonly hinge?: DoorHinge;
+  /** Zásuvky: počet nad sebou (chybí = 3). */
+  readonly drawers?: number;
 }
 
 export type SpaceNode = GridNode<CabinetSpace>;

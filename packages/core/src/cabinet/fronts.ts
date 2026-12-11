@@ -3,6 +3,7 @@
 import type { LaidBar } from '../panel-grid/layout.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import { DOOR_GAP, type Ctx, type Thick } from './corpus.ts';
+import { drawerFronts } from './drawers.ts';
 import type { Gen } from './spaces.ts';
 import type { CabinetSpace, CorpusParams } from './types.ts';
 
@@ -14,7 +15,7 @@ export function innerRect(p: CorpusParams, t: Thick): GridRect {
   return { x0: s, x1: p.width - s, z0: p.plinth + s, z1: p.height - s };
 }
 
-const key = (path: readonly number[]) => path.join('.') || 'r';
+export const key = (path: readonly number[]) => path.join('.') || 'r';
 
 /** Obrys čela přihrádky: na kraji korpusu přes boky / dno / strop, uvnitř k ose dělení minus půl spáry. */
 export function frontRect(ctx: Ctx, r: GridRect, all: readonly LaidBar[]): GridRect {
@@ -45,6 +46,7 @@ export function fronts(ctx: Ctx, path: readonly number[], sp: CabinetSpace, fr: 
   const base = { orientation: 'front' as const, y: 0, z: fr.z0, width: fr.z1 - fr.z0 };
   const gen = (i: number) => `front:${key(path)}:${i}`;
   const w = fr.x1 - fr.x0;
+  if (sp.front === 'drawers') return drawerFronts(ctx, gen, sp, fr);
   if (sp.front === 'filler')
     return [
       { ...base, role: 'filler', name: 'výplň', gen: gen(0), x: fr.x0, length: w, thickness: t('filler') },
