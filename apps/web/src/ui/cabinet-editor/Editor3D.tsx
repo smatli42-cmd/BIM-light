@@ -40,6 +40,8 @@ function useEditorViewer(canvas: { current: HTMLCanvasElement | null }) {
     return () => {
       observer.disconnect();
       v.dispose();
+      // Kontext WebGL uvolnit hned (prohlížeč jich drží jen ~16; prohazování oken vytváří nové).
+      v.renderer.forceContextLoss();
     };
   }, []);
   return { viewer, error };

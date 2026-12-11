@@ -48,13 +48,15 @@ function change(model: Model, id: Id, fn: (n: SpaceNode, c: Cabinet) => SpaceNod
 }
 
 /** Kopie přihrádky do n dílů; pár dvířek dělený na sloupce dá každému dílu jedna dvířka. */
-function copies(sp: CabinetSpace, dir: SplitDir, n: number): CabinetSpace[] {
+function copies(sp: CabinetSpace, dir: SplitDir, n: number, frontOnly = false): CabinetSpace[] {
   // Vodorovně (připomínka uživatele – „dělí na víc částí“): díly nad sebou police nepřevezmou (dělí je
-  // příčka) a zásuvky se rozdělí; svisle má každý sloupec police i zásuvky celé.
+  // příčka) a zásuvky se rozdělí; dělení jen čela police mezi díly rozdělí (žádná nezmizí). Svisle má
+  // každý sloupec police i zásuvky celé.
+  const share = (k: number, i: number) => Math.floor(k / n) + (i < k % n ? 1 : 0);
   if (dir === 'rows')
-    return Array.from({ length: n }, () => ({
+    return Array.from({ length: n }, (_, i) => ({
       ...sp,
-      shelves: 0,
+      shelves: frontOnly ? share(sp.shelves, i) : 0,
       ...(sp.drawers !== undefined && { drawers: Math.max(1, Math.floor(sp.drawers / n)) }),
     }));
   return Array.from({ length: n }, (_, i): CabinetSpace => {
@@ -94,7 +96,7 @@ export const cabinetSplitSpace = defineCommand<{
     return change(model, cabinetId, (root) =>
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Rozdělit jde jen přihrádka, ne dělení');
-        const children = copies(n as CabinetSpace, dir, Math.round(count));
+        const children = copies(n as CabinetSpace, dir, Math.round(count), !!frontOnly);
         const s: GridSplit<CabinetSpace> = {
           kind: 'split',
           dir,

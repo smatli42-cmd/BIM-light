@@ -261,7 +261,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 54. Kóty skříně jen pro skříň rovnoběžnou nebo kolmou k rovině řezu (šikmo natočená by měla kóty z obálek
     dílců). Zatím bez skupiny anotací a bez odsunu kót více skříní v jednom řezu projektu (výchozí vypnuto
     mimo jemnou podrobnost) – vyřeší výkres atypu (jeden výřez = jedna skříň).
-55. Vodorovné dělení (připomínka uživatele): díly nad sebou dostanou 0 polic (dělí je příčka) a zásuvky
+55. Vodorovné dělení (připomínka uživatele): díly nad sebou dostanou 0 polic (dělí je příčka; jen čelo police rozdělí) a zásuvky
     rozdělené (nejméně 1); svislé dělení obsah zkopíruje celý (police patří ke sloupci).
 56. Pohledy editoru izolují skříň (dočasná izolace řezu): okolí se nekreslí ani nezakrývá; ořez šikminou
     počítá dál celý model.

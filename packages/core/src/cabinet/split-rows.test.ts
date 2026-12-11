@@ -30,6 +30,21 @@ describe('připomínka editor 3 – dělení vodorovně', () => {
     expect(laidSpaces(c()).spaces.map((s) => s.panel.shelves)).toEqual([4, 4]);
   });
 
+  it(`${P} / kontrola: jen čelo (dvoje dvířka nad sebou) – 5 polic se rozdělí 3 + 2, žádná nezmizí`, () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      width: 800,
+      height: 2000,
+      depth: 600,
+      shelves: 5,
+    });
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'rows', frontOnly: true });
+    const lay = laidSpaces(f.model.cabinets[id as string] as Cabinet);
+    expect(lay.spaces.map((s) => s.panel.shelves)).toEqual([3, 2]);
+  });
+
   it(`${P}: 3 zásuvky vodorovně na 2 → zásuvky se rozdělí (1 + 1), ne 3 + 3`, () => {
     const f = fixture();
     const [id] = f.run('cabinet.create', {
