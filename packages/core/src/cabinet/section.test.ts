@@ -59,4 +59,52 @@ describe(N, () => {
     const ps = drawSection(f.model, sid).primitives.filter((p) => p.source.elementId === id);
     expect(ps.some((p) => p.source.role.startsWith('otevírání'))).toBe(false);
   });
+
+  it(`${N} 3 (kontrola rozdílu): jednokřídlá se závěsem vpravo – vrchol vpravo; zezadu značka není`, () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      width: 500,
+      height: 1000,
+      depth: 300,
+      doors: 1,
+      hinge: 'right',
+    });
+    const [front] = f.run('section.create', {
+      start: vec(-500, -1000),
+      end: vec(1000, -1000),
+      direction: 'left',
+      kind: 'elevation',
+    });
+    const mark = drawSection(f.model, front as string).primitives.find(
+      (p) => p.source.elementId === id && p.source.role.startsWith('otevírání'),
+    );
+    if (mark?.kind !== 'line') throw new Error('chybí značka');
+    const [a, apex] = mark.points;
+    expect(apex!.x).toBeGreaterThan(a!.x);
+    const [back] = f.run('section.create', {
+      start: vec(1000, 1000),
+      end: vec(-500, 1000),
+      direction: 'left',
+      kind: 'elevation',
+    });
+    const behind = drawSection(f.model, back as string).primitives;
+    expect(behind.some((p) => p.source.elementId === id && p.source.role.startsWith('otevírání'))).toBe(false);
+  });
+
+  it(`${N} 4 (kontrola rozdílu): police v otevřené nice pod dvířky je vidět plně, ne čárkovaně`, () => {
+    const { f, id, sid } = scene('elevation');
+    const c = f.model.cabinets[id]!;
+    // Pravá dvířka jen nahoře (od výšky 1000): dolní police je vpravo v otevřené nice, i když obálka
+    // obojích dvířek celou skříň kryje.
+    const right = c.boards.filter((b) => b.role === 'door').reduce((a, b) => (b.x > a.x ? b : a));
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: right.id, z: 1000, width: 500 });
+    const hidden = drawSection(f.model, sid)
+      .primitives.filter((p) => p.source.elementId === id && p.source.role.startsWith('skrytý dílec'))
+      .map((p) => p.source.role.replace('skrytý dílec ', ''));
+    const shelves = f.model.cabinets[id]!.boards.filter((b) => b.role === 'shelfAdjustable');
+    const low = shelves.reduce((a, b) => (b.z < a.z ? b : a));
+    expect(hidden).not.toContain(low.id);
+  });
 });

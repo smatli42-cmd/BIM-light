@@ -74,7 +74,21 @@ function computeCut(model: Model, c: Cabinet, roof?: readonly RoofFace[]): Cabin
 }
 
 /** Tělesa všech dílců skříně (dílec s nulovým rozměrem nebo celý nad šikminou vynechá) a zaklopení. */
-export function cabinetSolids(model: Model, c: Cabinet, cut = cabinetCut(model, c)): CabinetSolid[] {
+/** Tělesa skříní podle verze modelu (řez, pohled, seznam dílců a 3D je čtou opakovaně). */
+const solidCache = new WeakMap<Model, Map<string, CabinetSolid[]>>();
+
+export function cabinetSolids(model: Model, c: Cabinet, cut?: CabinetCut): CabinetSolid[] {
+  if (cut || model.cabinets?.[c.id] !== c) return computeSolids(model, c, cut ?? cabinetCut(model, c));
+  let byId = solidCache.get(model);
+  if (!byId) solidCache.set(model, (byId = new Map()));
+  const hit = byId.get(c.id);
+  if (hit) return hit;
+  const out = computeSolids(model, c, cabinetCut(model, c));
+  byId.set(c.id, out);
+  return out;
+}
+
+function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
   const boards = c.boards
     .filter(hasVolume)
     .flatMap((b) => boardSolids(model, c, b, b.role === 'door' ? cut.faces : cut.bodyFaces));

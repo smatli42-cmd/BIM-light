@@ -38,11 +38,18 @@ export function cabinetSectionProjection(model: Model, c: Cabinet, f: SectionFra
   return convexProjection(c.id, cabinetSolids(model, c), f, s.range);
 }
 
+/** Bod v souřadnicích výkresu: u a hloubka za rovinou svého úseku (zalomený řez má úseky v různé hloubce). */
+function at(f: SectionFrame, p: Vec2): { u: number; d: number } {
+  const { u, d } = toFrame(f, p);
+  const part = f.parts.find((x) => u >= x.u0 - 0.5 && u <= x.u1 + 0.5) ?? f.parts[0];
+  return { u, d: d - (part?.d0 ?? 0) };
+}
+
 /** Obdélník tělesa na výkrese (u, z) a jeho hloubka za rovinou (nejbližší a nejvzdálenější bod). */
 function onSheet(f: SectionFrame, x: CabinetSolid) {
   const pts = x.faces.flat();
-  const us = pts.map((p) => toFrame(f, p).u);
-  const ds = pts.map((p) => toFrame(f, p).d);
+  const us = pts.map((p) => at(f, p).u);
+  const ds = pts.map((p) => at(f, p).d);
   const zs = pts.map((p) => p.z);
   return {
     u0: Math.min(...us),
@@ -56,8 +63,17 @@ function onSheet(f: SectionFrame, x: CabinetSolid) {
 type Sheet = ReturnType<typeof onSheet>;
 
 const inFront = (f: SectionFrame, b: Sheet) => b.near >= -0.5 && b.near <= f.depth;
-const inside = (a: Sheet, b: Sheet, eps = 1) =>
-  a.u0 >= b.u0 - eps && a.u1 <= b.u1 + eps && a.z0 >= b.z0 - eps && a.z1 <= b.z1 + eps;
+/** Leží obdélník `a` celý pod obdélníky dvířek? (Vzorky 6 × 6; dvoukřídlá dvířka zakrývají přes spáru.) */
+function covered(a: Sheet, doors: readonly Sheet[], gap = 5): boolean {
+  const grid = [0.02, 0.2, 0.4, 0.6, 0.8, 0.98];
+  return grid.every((i) =>
+    grid.every((j) => {
+      const u = a.u0 + (a.u1 - a.u0) * i;
+      const z = a.z0 + (a.z1 - a.z0) * j;
+      return doors.some((d) => u >= d.u0 - gap && u <= d.u1 + gap && z >= d.z0 - gap && z <= d.z1 + gap);
+    }),
+  );
+}
 
 const line = (points: Vec2[], stroke: Stroke, id: string, role: string, closed = false): Primitive => ({
   kind: 'line',
@@ -73,13 +89,13 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
   return c.boards.flatMap((b) => {
     if (b.role !== 'door') return [];
     const k = boardBox(b);
-    const front = toFrame(f, toPlan(cf, k.x + k.dx / 2, k.y)).d;
-    const back = toFrame(f, toPlan(cf, k.x + k.dx / 2, k.y + k.dy)).d;
+    const front = at(f, toPlan(cf, k.x + k.dx / 2, k.y)).d;
+    const back = at(f, toPlan(cf, k.x + k.dx / 2, k.y + k.dy)).d;
     // Čelo musí mířit k pozorovateli (dvířka z boku nebo zezadu značku nemají).
     if (back - front < k.dy / 2 || front < -0.5 || front > f.depth) return [];
     const left = (b.hinge ?? 'left') === 'left';
-    const uh = toFrame(f, toPlan(cf, left ? k.x : k.x + k.dx, k.y)).u;
-    const uf = toFrame(f, toPlan(cf, left ? k.x + k.dx : k.x, k.y)).u;
+    const uh = at(f, toPlan(cf, left ? k.x : k.x + k.dx, k.y)).u;
+    const uf = at(f, toPlan(cf, left ? k.x + k.dx : k.x, k.y)).u;
     const [z0, z1] = [cf.z0 + k.z, cf.z0 + k.z + k.dz];
     const pts = [
       { x: uf, y: z0 },
@@ -96,23 +112,11 @@ function hiddenBoards(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke)
   const doors = solids.filter(
     (d) => c.boards.find((b) => b.id === d.x.boardId)?.role === 'door' && inFront(f, d.r),
   );
-  const [first, ...rest] = doors;
-  if (!first) return [];
-  // Dvířka vedle sebe (spára pár mm) zakrývají společně – obálka všech dvířek před skříní.
-  const wall = rest.reduce(
-    (a, d) => ({
-      u0: Math.min(a.u0, d.r.u0),
-      u1: Math.max(a.u1, d.r.u1),
-      z0: Math.min(a.z0, d.r.z0),
-      z1: Math.max(a.z1, d.r.z1),
-      near: Math.min(a.near, d.r.near),
-      far: Math.max(a.far, d.r.far),
-    }),
-    first.r,
-  );
+  if (!doors.length) return [];
   return solids.flatMap(({ x, r }) => {
     if (!inFront(f, r) || doors.some((d) => d.x === x)) return [];
-    if (wall.far > r.near + 0.5 || !inside(r, wall, 5)) return [];
+    const before = doors.filter((d) => d.r.far <= r.near + 0.5).map((d) => d.r);
+    if (!before.length || !covered(r, before)) return [];
     const ring = [
       { x: r.u0, y: r.z0 },
       { x: r.u1, y: r.z0 },
