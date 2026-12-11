@@ -1,6 +1,6 @@
-// Povrchové šrafy v půdorysu (navrh-povrchove-srafy 5, etapa P3): plochy viditelné shora pod rovinou řezu –
-// horní líc desky bez místnosti (terasa, chodník) a rovina střechy. Deska: vzor podél nejdelší hrany obrysu
-// od jejího začátku (tabulka 6.1), bez místností a půdorysu stěn. Střecha: rovina promítnutá shora (řady
+// Povrchové šrafy v půdorysu (navrh-povrchove-srafy 5, P3; přepisy P5): plochy viditelné shora pod rovinou
+// řezu – horní líc desky bez místnosti (terasa, chodník) a rovina střechy (surface-pattern/faces.ts). Deska:
+// vzor podél nejdelší hrany obrysu od jejího začátku (tabulka 6.1), bez místností a půdorysu stěn. Střecha: rovina promítnutá shora (řady
 // tašek rovnoběžně s okapem, zhuštěné podle sklonu), jen část pod rovinou řezu a mimo otvory ve střeše.
 import { clipRect, difference, type PlanePolygon } from '../covering/polygon.ts';
 import type { Segment } from '../covering/clip-line.ts';
@@ -9,19 +9,18 @@ import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { roofHoles } from '../roof/holes.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
-import { roofPlaneBases, toFace, toView, type ViewFace } from '../section/surface-faces.ts';
-import { slabLayers } from '../slab-roof/layers.ts';
+import { planViewFace, toFace, toView, type ViewFace } from '../section/surface-faces.ts';
 import { slabCutRelation } from '../slab/draw.ts';
 import { wallCovers } from '../slab/plan-hidden.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { longestEdge } from '../surface-pattern/element-3d.ts';
+import type { ItemLine } from '../style/items/types.ts';
+import { elementFaces, facePlace, mayHavePattern, type ElementFace } from '../surface-pattern/faces.ts';
 import { patternSegments } from '../surface-pattern/lines.ts';
 import { surfacePatternOf } from '../surface-pattern/material.ts';
 import { categoryState } from './effective.ts';
@@ -44,73 +43,66 @@ const lines = (
 interface PlanContext {
   readonly model: Model;
   readonly view: View;
-  /** Místnosti a půdorys stěn podlaží – zakrývají horní líc desky. */
+  /** Místnosti, půdorys stěn a střecha pod řezem – zakrývají horní líc desky. */
   readonly covers: () => (readonly Vec2[])[];
-  readonly roofFaces: (roof: Roof) => RoofPlanFace[];
+  readonly roofFaces: (roof: Roof) => PlanFace[];
+}
+
+/** Plocha prvku v půdorysu s viditelnou částí v (u, v). */
+interface PlanFace {
+  readonly face: ElementFace;
+  readonly view: ViewFace;
+  readonly polys: PlanePolygon[];
+}
+
+/** Vzor plochy v půdorysu jako čáry. */
+function faceLines(model: Model, scale: number, p: PlanFace, item: ItemLine | null, id: Id): Primitive[] {
+  const pattern = surfacePatternOf(model, p.face.materialId, item, scale);
+  if (!pattern) return [];
+  const segs = patternSegments(p.polys, pattern.hatch, facePlace(p.face, pattern));
+  return lines(segs, (q) => toView(p.view, q), pattern.stroke, id);
 }
 
 function slabPatterns(c: PlanContext, s: Slab): Primitive[] {
   const { model, view } = c;
-  if (slabCutRelation(model, s, view.cutPlane) !== 'below') return [];
+  if (!mayHavePattern(model, s) || slabCutRelation(model, s, view.cutPlane) !== 'below') return [];
   const g = resolveGraphics(model.display, view, elementFacts(model, s));
   if (!g.effect.visible) return [];
-  const layers = slabLayers(model, s);
-  const pattern = surfacePatternOf(
-    model,
-    layers[layers.length - 1]?.materialId ?? null,
-    g.item('slab.surfacePattern'),
-    view.scale,
-  );
-  if (!pattern) return [];
-  const polys = difference([{ outer: s.outline, holes: s.holes ?? [] }], c.covers());
-  const edge = longestEdge(s.outline);
-  const place = { origin: edge.origin, angle: edge.angle + pattern.angle };
-  return lines(patternSegments(polys, pattern.hatch, place), (p) => p, pattern.stroke, s.id);
+  return elementFaces(model, s).flatMap((face) => {
+    const v = planViewFace(face);
+    const polys = difference(
+      [...face.region],
+      c.covers().map((r) => r.map((q) => toFace(v, q))),
+    );
+    return faceLines(model, view.scale, { face, view: v, polys }, g.item('slab.surfacePattern'), s.id);
+  });
 }
 
 /** Pod okapem a nad hřebenem daleko – obdélník „vše pod v“. */
 const FAR = 1e7;
 
-interface RoofPlanFace {
-  readonly face: ViewFace;
-  /** Viditelná část roviny v (u, v): pod rovinou řezu, mimo otvory ve střeše. */
-  readonly polys: PlanePolygon[];
-}
-
-/** Roviny střechy v půdorysu: bod = počátek + u · okap + v · (vodorovný průmět osy v). */
-function roofPlanFaces(model: Model, view: View, roof: Roof): RoofPlanFace[] {
+/** Roviny střechy v půdorysu – jen část pod rovinou řezu (otvory odečte už plocha prvku). */
+function roofPlanFaces(model: Model, view: View, roof: Roof): PlanFace[] {
   const cut = (model.storeys[roof.storeyId]?.elevation ?? 0) + view.cutPlane;
-  const holes = roofHoles(model, roof.id);
-  return roofPlaneBases(model, roof).map((r) => {
-    const face: ViewFace = { materialId: r.materialId, o: r.origin, a: r.eu, b: { x: r.ev.x, y: r.ev.y } };
-    const below = (cut - r.origin.z) / r.ev.z;
+  return elementFaces(model, roof).map((face) => {
+    const below = (cut - face.origin.z) / face.ev.z;
     const rect = [
       { x: -FAR, y: -FAR },
       { x: FAR, y: -FAR },
       { x: FAR, y: below },
       { x: -FAR, y: below },
     ];
-    const region = clipRect([{ outer: r.region, holes: [] }], rect);
-    return {
-      face,
-      polys: difference(
-        region,
-        holes.map((h) => h.map((q) => toFace(face, q))),
-      ),
-    };
+    return { face, view: planViewFace(face), polys: clipRect([...face.region], rect) };
   });
 }
 
 function roofPatterns(c: PlanContext, roof: Roof): Primitive[] {
   const { model, view } = c;
+  if (!mayHavePattern(model, roof)) return [];
   const g = resolveGraphics(model.display, view, elementFacts(model, roof));
   if (!g.effect.visible) return [];
-  return c.roofFaces(roof).flatMap(({ face, polys }) => {
-    const pattern = surfacePatternOf(model, face.materialId, g.item('roof.surfacePattern'), view.scale);
-    if (!pattern) return [];
-    const segs = patternSegments(polys, pattern.hatch, { origin: { x: 0, y: 0 }, angle: pattern.angle });
-    return lines(segs, (p) => toView(face, p), pattern.stroke, roof.id);
-  });
+  const item = g.item('roof.surfacePattern');
+  return c.roofFaces(roof).flatMap((p) => faceLines(model, view.scale, p, item, roof.id));
 }
 
 /** Povrchové šrafy půdorysu (desky bez místnosti, střechy podlaží pohledu). */
@@ -119,7 +111,7 @@ export function drawPlanSurfacePatterns(model: Model, view: View, log?: SkipLog)
     e.storeyId === view.storeyId && e.variant.kind === 'main';
   const slabs = categoryState(model.display, view, 'slab').visible ? allSlabs(model).filter(main) : [];
   const roofs = categoryState(model.display, view, 'roof').visible ? allRoofs(model).filter(main) : [];
-  const faces = new Map<Id, RoofPlanFace[]>();
+  const faces = new Map<Id, PlanFace[]>();
   const roofFaces = (r: Roof) =>
     faces.get(r.id) ?? faces.set(r.id, roofPlanFaces(model, view, r)).get(r.id) ?? [];
   let covered: (readonly Vec2[])[] | null = null;
@@ -131,7 +123,7 @@ export function drawPlanSurfacePatterns(model: Model, view: View, log?: SkipLog)
         .map((r) => r.outline),
       ...wallCovers(model, view).flatMap((w) => w.outlines),
       ...roofs.flatMap((r) =>
-        roofFaces(r).flatMap(({ face, polys }) => polys.map((g) => g.outer.map((q) => toView(face, q)))),
+        roofFaces(r).flatMap((p) => p.polys.map((g) => g.outer.map((q) => toView(p.view, q)))),
       ),
     ]);
   const c: PlanContext = { model, view, covers, roofFaces };

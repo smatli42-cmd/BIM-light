@@ -12,6 +12,7 @@ import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { CompositionSummary, MethodButtons, RefLineButtons } from './wall-controls.tsx';
 import { InstanceTypeTabs, Section } from './Section.tsx';
 import { NewStatusField } from './NewStatus.tsx';
+import { SurfacesSection } from './SurfacesSection.tsx';
 import { WallDisplay } from './WallDisplay.tsx';
 import { TypePropsSection, WallPropsSection } from './WallProps.tsx';
 import { WallTagSection } from './WallTags.tsx';
@@ -132,6 +133,7 @@ function SelectedInstance({ s, walls }: { s: Session; walls: Wall[] }) {
       <WallTagSection s={s} walls={walls} />
       <WallEditsSection s={s} walls={walls} />
       <WallDisplay s={s} walls={walls} />
+      {walls.length === 1 && <SurfacesSection s={s} el={first} />}
     </>
   );
 }

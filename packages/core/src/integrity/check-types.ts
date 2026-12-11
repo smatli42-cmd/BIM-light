@@ -30,6 +30,7 @@ function checkHatch(r: Report, o: Owner, field: string, id: string | null | unde
 function checkMaterials(r: Report): void {
   each(r, 'materials', (m, o) => {
     checkHatch(r, o, 'hatchId', m.hatchId);
+    if (m.surfaceHatchId) checkHatch(r, o, 'surfaceHatchId', m.surfaceHatchId);
     checkLevel(r, o, 'joinLevelId', m.joinLevelId);
   });
   const o: Owner = { part: 'joinPriorities', id: '', label: 'Priority spojování' };

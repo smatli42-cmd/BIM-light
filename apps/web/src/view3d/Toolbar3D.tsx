@@ -153,7 +153,7 @@ function SurfaceButtons({ s }: { s: Session }) {
 /** Povrchové šrafy materiálů ve 3D (navrh-povrchove-srafy P4): volba 3D pohledu, výchozí podle stylu. */
 function SurfacePatternsButton({ s }: { s: Session }) {
   const v = active3d(s);
-  const on = showsSurfacePatterns3d(v);
+  const on = showsSurfacePatterns3d(s.model, v);
   return (
     <IconButton
       icon="surface-pattern"

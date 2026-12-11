@@ -1,6 +1,7 @@
 // Testovací scéna povrchových šraf (docs/navrh-povrchove-srafy.md, etapy P1–P5): dům 9 × 6 m s dřevěným
 // fasádním obkladem (prkna 140 svisle) a jednou stěnou s cihelným obkladem; okna přeruší vzor.
 import { vec } from '../geometry/index.ts';
+import { elementFaces } from '../surface-pattern/faces.ts';
 import { rect } from './scene-helpers.ts';
 import type { Sample, SampleContext } from './types.ts';
 
@@ -20,12 +21,26 @@ function terrace(c: SampleContext) {
   const [typeId] = c.run('slabType.duplicate', { typeId: base.id, name: 'Terasa – prkna' });
   if (!typeId || !decking) return;
   c.run('slabType.updateLayer', { typeId, layerIndex: 1, materialId: decking });
-  c.run('slab.create', {
+  const [slabId] = c.run('slab.create', {
     storeyId: c.storeyId,
     typeId,
     rect: { a: vec(1000, 6465), b: vec(8000, 9000) },
     topOffset: 0,
   });
+  // P5: prkna terasy kolmo k domu (natočení plochy navíc k natočení materiálu).
+  if (slabId) c.run('surface.setPattern', { elementId: slabId, face: 'top', angle: 90 });
+}
+
+/** P5: vnější líc štítové stěny přetřený cihelným obkladem (skladba typu zůstane s dřevěným obkladem). */
+function paintGable(c: SampleContext, wallId: string | undefined) {
+  const el = wallId ? c.model.elements[wallId] : undefined;
+  const brick = Object.values(c.model.materials).find((m) => m.name === 'Cihelný obklad');
+  if (!el || !brick) return;
+  // Venku je líc, jehož normála míří od středu domu.
+  const out = elementFaces(c.model, el).find(
+    (f) => f.n.x * (f.origin.x - 4500) + f.n.y * (f.origin.y - 3000) > 0,
+  );
+  if (out) c.run('surface.paint', { elementId: el.id, face: out.key, materialId: brick.id });
 }
 
 /** Půdorys s rovinou řezu nad hřebenem: střecha shora (řady tašek rovnoběžně s okapem). */
@@ -55,7 +70,8 @@ export const POVRCHOVE_SRAFY_SCENE: Sample = {
     'rovina střechy z boku bez vzoru); půdorys 1.NP – terasa s prkny podél delší hrany; pohled „Střecha ' +
     'shora“ – tašky v půdorysu zhuštěné podle sklonu; v Editoru typů › Materiály u obkladu sekci ' +
     'Povrchová šrafa – změň natočení na 90° nebo šrafu na Fasádní desky a sleduj pohled; měřítko pohledu ' +
-    '1 : 500 cihly skryje (hustší než 0,5 mm).',
+    '1 : 500 cihly skryje (hustší než 0,5 mm). P5: štítová stěna je zvenku přetřená cihelným obkladem a ' +
+    'prkna terasy jsou natočená kolmo k domu – vyber stěnu nebo terasu › info box › Povrchy › Automaticky.',
   build(c) {
     claddedType(c, 'Obvodová s dřevěným obkladem', 'cladding-wood');
     const brick = claddedType(c, 'Obvodová s cihelným obkladem', 'brick-cladding');
@@ -82,6 +98,7 @@ export const POVRCHOVE_SRAFY_SCENE: Sample = {
         refOffset: 3000,
       });
     terrace(c);
+    paintGable(c, w2);
     roofPlanView(c);
   },
 };

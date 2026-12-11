@@ -23,6 +23,7 @@ const keep = <T extends object>(t: T, next: Partial<T>): T =>
   (Object.keys(next) as (keyof T)[]).every((k) => next[k] === t[k]) ? t : { ...t, ...next };
 
 type Part =
+  | 'elements'
   | 'compositions'
   | 'wallTypes'
   | 'roofTypes'
@@ -38,6 +39,13 @@ type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> 
 
 /** Druh záznamu → záznam s materiály přepsanými funkcí. Typ desky a střechy drží materiál přes skladbu. */
 const HOLDERS: Holders = {
+  // Přetření ploch prvku (navrh-povrchove-srafy 4.4).
+  elements: (e, f) => {
+    const s = e.surfaces;
+    if (!s) return e;
+    const next = Object.fromEntries(Object.entries(s).map(([k, v]) => [k, one(v, f)]));
+    return Object.keys(s).some((k) => next[k] !== s[k]) ? { ...e, surfaces: next } : e;
+  },
   compositions: (c, f) => keep(c, { layers: list(c.layers, f) }),
   wallTypes: (t, f) => {
     const bands = t.bands.map((b) => keep(b, { layers: list(b.layers, f) }));

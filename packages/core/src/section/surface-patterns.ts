@@ -1,19 +1,21 @@
-// Povrchové šrafy v pohledu a řezu za rovinou (navrh-povrchove-srafy 5, etapa P2): na líci stěny a rovině
-// střechy natočených k divákovi se vzor materiálu krajní vrstvy spočítá v rovině plochy (surface-faces.ts)
-// a přenese do výkresu. Kreslí se jen viditelná část plochy (bez řezaných a bližších prvků – stejně jako
-// barva pohledové plochy); u střechy navíc jen horní líc roviny (silueta obsahuje i čelo a podhled).
-import { clipRect, difference, type PlanePolygon } from '../covering/polygon.ts';
+// Povrchové šrafy v pohledu a řezu za rovinou (navrh-povrchove-srafy 5, P2; přepisy P5): na ploše prvku
+// (líc stěny, rovina střechy – surface-pattern/faces.ts) natočené k divákovi se vzor platného materiálu
+// (přetření, jinak krajní vrstva) spočítá v rovině plochy a přenese do výkresu. Kreslí se jen viditelná část
+// (bez řezaných a bližších prvků – jako barva pohledové plochy) oříznutá obrysem plochy (bez otvorů,
+// u střechy jen horní líc roviny – silueta obsahuje i čelo a podhled).
+import { difference, intersectPolys, type PlanePolygon } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import type { Model } from '../model/types.ts';
-import type { ItemKey } from '../style/items/catalog.ts';
+import type { Element, Model } from '../model/types.ts';
+import { patternItem } from '../surface-pattern/element-3d.ts';
+import { elementFaces, facePlace, mayHavePattern, type ElementFace } from '../surface-pattern/faces.ts';
 import { patternSegments } from '../surface-pattern/lines.ts';
 import { surfacePatternOf } from '../surface-pattern/material.ts';
 import type { ProjItem } from './draw-fills.ts';
 import type { SectionFrame } from './frame.ts';
 import type { CutItem } from './items.ts';
 import { ringsOf } from './pieces.ts';
-import { roofViewFace, toFace, toView, wallViewFace, type ViewFace } from './surface-faces.ts';
+import { sectionViewFace, toFace, toView } from './surface-faces.ts';
 
 /** Viditelná část pohledové plochy: bez řezaných a bližších prvků. */
 function visibleShapes(
@@ -25,44 +27,37 @@ function visibleShapes(
   return difference(p.shapes, [...cutRings, ...nearer]);
 }
 
-/** Plocha prvku pohledu s položkou kresby, nebo null. */
-function faceOf(model: Model, f: SectionFrame, p: ProjItem): { face: ViewFace; item: ItemKey } | null {
-  const el = model.elements[p.elementId];
-  if (el?.category === 'wall') {
-    const found = wallViewFace(model, el, f);
-    // Levý roh líce = levý okraj obrysu stěny v pohledu (u napojených rohů je líc delší než referenční čára).
-    const x = Math.min(...p.shapes.flatMap((g) => g.outer.map((q) => q.x)));
-    return found && { face: { ...found, o: { x, y: found.o.y } }, item: 'wall.surfacePattern' };
-  }
-  const face = el?.category === 'roof' && p.plane !== undefined ? roofViewFace(model, el, p.plane, f) : null;
-  return face && { face, item: 'roof.surfacePattern' };
+interface Ctx {
+  readonly model: Model;
+  readonly f: SectionFrame;
+  readonly scale: number;
+  /** Plochy prvku (jednou na výkres – prvek má v pohledu víc kusů, střecha víc rovin). */
+  readonly faces: (el: Element) => ElementFace[];
 }
 
-function itemPatterns(
-  model: Model,
-  f: SectionFrame,
-  p: ProjItem,
-  visible: () => PlanePolygon[],
-  scale: number,
-): Primitive[] {
-  const found = faceOf(model, f, p);
-  const pattern = found && surfacePatternOf(model, found.face.materialId, p.g.item(found.item), scale);
-  if (!found || !pattern) return [];
-  const { face } = found;
-  const inFace = visible().map((g) => ({
-    outer: g.outer.map((q) => toFace(face, q)),
-    holes: g.holes.map((h) => h.map((q) => toFace(face, q))),
-  }));
-  const polys = face.region ? clipRect(inFace, face.region) : inFace;
-  return patternSegments(polys, pattern.hatch, { origin: { x: 0, y: 0 }, angle: pattern.angle }).map(
-    (s): Primitive => ({
+function itemPatterns(c: Ctx, p: ProjItem, visible: () => PlanePolygon[]): Primitive[] {
+  const { model, f, scale } = c;
+  const el = model.elements[p.elementId];
+  const item = el && patternItem(el.category);
+  if (!el || !item || !mayHavePattern(model, el)) return [];
+  const own = el.category === 'roof' ? `plane:${p.plane}` : null;
+  return c.faces(el).flatMap((face) => {
+    const view = (!own || face.key === own) && sectionViewFace(face, f);
+    const pattern = view && surfacePatternOf(model, face.materialId, p.g.item(item), scale);
+    if (!view || !pattern) return [];
+    const inFace = visible().map((g) => ({
+      outer: g.outer.map((q) => toFace(view, q)),
+      holes: g.holes.map((h) => h.map((q) => toFace(view, q))),
+    }));
+    const polys = face.clipInView ? intersectPolys(inFace, face.region) : inFace;
+    return patternSegments(polys, pattern.hatch, facePlace(face, pattern)).map((s): Primitive => ({
       kind: 'line',
-      points: [toView(face, s.a), toView(face, s.b)],
+      points: [toView(view, s.a), toView(view, s.b)],
       closed: false,
       stroke: pattern.stroke,
       source: { elementId: p.elementId, role: 'povrchová šrafa' },
-    }),
-  );
+    }));
+  });
 }
 
 /** Povrchové šrafy pohledových ploch řezu / pohledu (měřítko kvůli mezi hustoty). */
@@ -74,5 +69,9 @@ export function drawSurfacePatterns(
   scale: number,
 ): Primitive[] {
   const cutRings = cut.flatMap((c) => c.pieces.flatMap((p) => ringsOf(p.shapes)));
-  return items.flatMap((p) => itemPatterns(model, f, p, () => visibleShapes(p, items, cutRings), scale));
+  const cache = new Map<string, ElementFace[]>();
+  const faces = (el: Element) =>
+    cache.get(el.id) ?? cache.set(el.id, elementFaces(model, el)).get(el.id) ?? [];
+  const c: Ctx = { model, f, scale, faces };
+  return items.flatMap((p) => itemPatterns(c, p, () => visibleShapes(p, items, cutRings)));
 }

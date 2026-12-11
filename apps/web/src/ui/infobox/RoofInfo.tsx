@@ -16,6 +16,7 @@ import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
+import { SurfacesSection } from './SurfacesSection.tsx';
 import { RoofEdges } from './RoofEdges.tsx';
 import { RoofStorey } from './RoofStorey.tsx';
 import { RoofFrameSection } from '../roof-frame/RoofFrameSection.tsx';
@@ -182,6 +183,7 @@ export function SelectedRoofInfo({ s, roof }: { s: Session; roof: Roof }) {
       <RoofEdges s={s} roof={roof} />
       <WallsSection s={s} roof={roof} />
       <RoofFrameSection s={s} roof={roof} />
+      <SurfacesSection s={s} el={roof} />
       <Select
         label="Stav (fáze)"
         testid="roof-status"

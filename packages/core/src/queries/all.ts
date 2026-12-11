@@ -100,6 +100,7 @@ import { clipboardInspect, clipboardPack } from './clipboard.ts';
 import { templateInspect, templatePack } from './template.ts';
 import { projectStandardsPreview, projectTemplateStatus, templateMerge } from './standards.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
+import { SURFACE_QUERIES } from './surfaces.ts';
 
 export const CORE_QUERIES = [
   selectionGripsQuery,
@@ -197,6 +198,7 @@ export const CORE_QUERIES = [
   roomElevationViewports,
   outlineTempDimensionList,
   view3dList,
+  ...SURFACE_QUERIES,
   slabTypeList,
   dimensionList,
   hatchList,

@@ -1,52 +1,78 @@
 // Povrchová šrafa prvku ve 3D (navrh-povrchove-srafy 5, P4): položka „Povrchová šrafa“ druhu prvku ze stylu
 // 3D pohledu (Studie a Projekt ano, Elektro ne); volba pohledu `surfacePatterns` false ji vypne, true zapne
 // i přes skrytou položku (jako spárořez ve 3D). Vodorovná plocha desky je ukotvená nejdelší hranou obrysu.
-import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { DRAW_ITEMS, type ItemKey } from '../style/items/catalog.ts';
 import { itemLine } from '../style/items/resolve.ts';
+import { styleOfView } from '../view/effective.ts';
 import type { View3d } from '../view-3d/types.ts';
 import type { SurfacePattern } from './material.ts';
 import { surfacePatternOf } from './material.ts';
-import type { PlanAnchor } from './mesh.ts';
-
-/** Začátek a směr (°) nejdelší hrany obrysu – ukotvení vzoru desky (navrh 6.1). */
-export function longestEdge(outline: readonly Vec2[]): PlanAnchor {
-  let best = { origin: outline[0] ?? { x: 0, y: 0 }, angle: 0, len: -1 };
-  outline.forEach((a, i) => {
-    const b = outline[(i + 1) % outline.length] as Vec2;
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    if (len > best.len) best = { origin: a, angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI, len };
-  });
-  return { origin: best.origin, angle: best.angle };
-}
+import type { Vec3 } from '../covering/frame.ts';
+import { elementFaces, facePlace, facePoint, type ElementFace } from './faces.ts';
+import type { PatternPlace } from './lines.ts';
+import { planeAxes, type Plane3, type PlaneStyle } from './mesh.ts';
 
 /** Položka povrchové šrafy druhu prvku (wall / slab / roof.surfacePattern), nebo null. */
-const patternItem = (category: string): ItemKey | null =>
+export const patternItem = (category: string): ItemKey | null =>
   (DRAW_ITEMS.find((d) => d.kind === category && d.key.endsWith('.surfacePattern'))?.key as ItemKey) ?? null;
 
-/** Kreslí 3D pohled povrchové šrafy? (Vypnuté jen volbou pohledu; jinak rozhodne položka u prvku.) */
-export const showsSurfacePatterns3d = (view: View3d): boolean => view.surfacePatterns !== false;
+const PATTERN_ITEMS = DRAW_ITEMS.filter((d) => d.key.endsWith('.surfacePattern')).map((d) => d.key);
 
-/** Povrchová šrafa materiálu `materialId` prvku ve 3D a ukotvení vodorovné plochy, nebo null. */
-export function elementPattern3d(
+/**
+ * Kreslí 3D pohled povrchové šrafy? Volba pohledu, jinak styl (některá položka „Povrchová šrafa“ je ve stylu
+ * vidět – Elektro je má vypnuté). U jednotlivého prvku rozhodne ještě jeho položka (`elementPattern3d`).
+ */
+export const showsSurfacePatterns3d = (model: Model, view: View3d): boolean =>
+  view.surfacePatterns ??
+  PATTERN_ITEMS.some((k) => styleOfView(model.display, view).items?.[k]?.visible !== false);
+
+const sameNormal = (a: Vec3, b: Vec3) =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) < 3e-3;
+const dot3 = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
+
+/** Ukotvení plochy prvku v souřadnicích roviny 3D (osy planeAxes; vodorovná rovina = x, y půdorysu). */
+function placeIn(face: ElementFace, pattern: SurfacePattern, plane: Plane3): PatternPlace {
+  const own = facePlace(face, pattern);
+  const p = facePoint(face, own.origin);
+  if (plane.n.z > 0.999) {
+    const angle = (Math.atan2(face.eu.y, face.eu.x) * 180) / Math.PI;
+    return { origin: { x: p.x, y: p.y }, angle: own.angle + angle };
+  }
+  const { eu, ev } = planeAxes(plane.n);
+  return { origin: { x: dot3(p, eu), y: dot3(p, ev) }, angle: own.angle };
+}
+
+/**
+ * Vzor rovin těles jednoho materiálu prvku ve 3D, nebo null (prvek ani jeho plochy vzor nemají). Rovina, která
+ * je plochou prvku (líc stěny, horní líc desky, rovina střechy), bere přetření a ruční ukotvení; ostatní
+ * (ostění, čela vrstev) vzor materiálu od levého dolního rohu.
+ */
+export function elementPatterns3d(
   model: Model,
   view: View3d,
   elementId: Id,
   materialId: Id | null,
-): { pattern: SurfacePattern; anchor: PlanAnchor | null } | null {
+): ((plane: Plane3) => PlaneStyle | null) | null {
   const el = model.elements[elementId];
-  const key = el && showsSurfacePatterns3d(view) ? patternItem(el.category) : null;
+  const key = el && view.surfacePatterns !== false ? patternItem(el.category) : null;
   if (!el || !key) return null;
   const g = resolveGraphics(model.display, view, elementFacts(model, el));
   if (!g.effect.visible) return null;
   const state = g.itemState(key);
   const item = itemLine(view.surfacePatterns ? { ...state, visible: true } : state);
   // Ve 3D není měřítko papíru – mez hustoty hlídá MAX_PATTERN_SEGMENTS na plochu.
-  const pattern = surfacePatternOf(model, materialId, item, 1);
-  if (!pattern) return null;
-  return { pattern, anchor: el.category === 'slab' ? longestEdge(el.outline) : null };
+  const own = surfacePatternOf(model, materialId, item, 1);
+  const painted = Object.values(el.surfaces ?? {}).some((s) => s.materialId);
+  if (!own && !painted) return null;
+  const faces = elementFaces(model, el).filter((f) => f.layerMaterialId === materialId);
+  return (plane) => {
+    const f = faces.find((x) => sameNormal(x.n, plane.n) && Math.abs(dot3(x.n, x.origin) - plane.d) < 1);
+    if (!f) return own && { pattern: own };
+    const pattern = surfacePatternOf(model, f.materialId, item, 1);
+    return pattern && { pattern, place: placeIn(f, pattern, plane) };
+  };
 }

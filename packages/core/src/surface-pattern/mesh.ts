@@ -45,20 +45,21 @@ interface PlaneGroup {
   readonly faces: Face3[];
 }
 
-/** Plochy podle roviny (normála na tisíciny, vzdálenost na 0,5 mm). */
+/** Plochy podle roviny (normála na tisícinu, vzdálenost na 0,5 mm – s tolerancí, ne zaokrouhlením). */
 function groupByPlane(faces: readonly Face3[]): PlaneGroup[] {
-  const groups = new Map<string, PlaneGroup>();
+  const groups: PlaneGroup[] = [];
   for (const f of faces) {
     const n = normalOf(f.outer);
     const p = f.outer[0];
     if (!n || !p || n.z < DOWN) continue;
     const d = dot3(n, p);
-    const key = [n.x, n.y, n.z].map((c) => Math.round(c * 1000)).join(',') + `|${Math.round(d * 2)}`;
-    const g = groups.get(key) ?? { n, d, faces: [] };
-    g.faces.push(f);
-    groups.set(key, g);
+    const same = (g: PlaneGroup) =>
+      Math.abs(g.d - d) < 0.5 && Math.abs(g.n.x - n.x) + Math.abs(g.n.y - n.y) + Math.abs(g.n.z - n.z) < 3e-3;
+    const g = groups.find(same);
+    if (g) g.faces.push(f);
+    else groups.push({ n, d, faces: [f] });
   }
-  return [...groups.values()];
+  return groups;
 }
 
 /** Osy roviny: u vodorovně (vpravo při pohledu na plochu), v po spádu nahoru; vodorovná plocha = x, y. */
@@ -77,7 +78,27 @@ export interface PlanAnchor {
   readonly angle: number;
 }
 
-function groupLines(g: PlaneGroup, pattern: SurfacePattern, anchor: PlanAnchor | null, out: number[]) {
+/** Rovina plochy: jednotková normála a vzdálenost od počátku (n · p = d). */
+export interface Plane3 {
+  readonly n: Vec3;
+  readonly d: number;
+}
+
+/**
+ * Vzor roviny: povrchová šrafa a ukotvení v souřadnicích roviny (svislá a šikmá: u = p · eu, v = p · ev;
+ * vodorovná: x, y půdorysu). Bez `place` = levý dolní roh plochy a natočení materiálu.
+ */
+export interface PlaneStyle {
+  readonly pattern: SurfacePattern;
+  readonly place?: PatternPlace;
+}
+
+/** Osy roviny (u vodorovně vpravo při pohledu na plochu, v po spádu; vodorovná plocha x, y). */
+export function planeAxes(n: Vec3): { eu: Vec3; ev: Vec3 } {
+  return axes(n);
+}
+
+function groupLines(g: PlaneGroup, style: PlaneStyle, out: number[]) {
   const { eu, ev } = axes(g.n);
   const flat = g.n.z > FLAT;
   const to2 = (p: Vec3): Vec2 => ({ x: dot3(p, eu), y: dot3(p, ev) });
@@ -87,10 +108,7 @@ function groupLines(g: PlaneGroup, pattern: SurfacePattern, anchor: PlanAnchor |
   if (!polys.length) return;
   const pts = polys.flatMap((p) => p.outer);
   const corner = { x: Math.min(...pts.map((p) => p.x)), y: Math.min(...pts.map((p) => p.y)) };
-  const place: PatternPlace =
-    flat && anchor
-      ? { origin: anchor.origin, angle: anchor.angle + pattern.angle }
-      : { origin: corner, angle: pattern.angle };
+  const place: PatternPlace = style.place ?? { origin: corner, angle: style.pattern.angle };
   // Bod roviny posunutý o odsazení po normále: p = u · eu + v · ev + w · n (osy jsou ortonormální).
   const w = flat ? g.d / g.n.z + PATTERN_OFFSET_3D : g.d + PATTERN_OFFSET_3D;
   const at = (p: Vec2) =>
@@ -101,19 +119,32 @@ function groupLines(g: PlaneGroup, pattern: SurfacePattern, anchor: PlanAnchor |
           p.x * eu.y + p.y * ev.y + w * g.n.y,
           p.x * eu.z + p.y * ev.z + w * g.n.z,
         ];
-  for (const s of patternSegments(polys, pattern.hatch, place)) out.push(...at(s.a), ...at(s.b));
+  for (const s of patternSegments(polys, style.pattern.hatch, place)) out.push(...at(s.a), ...at(s.b));
+}
+
+/** Úsečky jednoho tahu (pero, barva): [x, y, z, x, y, z, …] v mm. */
+export interface StrokeLines {
+  readonly stroke: SurfacePattern['stroke'];
+  readonly positions: number[];
 }
 
 /**
- * Úsečky povrchové šrafy na plochách jednoho materiálu prvku: [x, y, z, x, y, z, …] v mm. `anchor` ukotví
- * vzor na vodorovné ploše shora (jinak levý dolní roh).
+ * Úsečky povrchové šrafy na plochách jednoho materiálu prvku, po tazích (přetřená plocha má tah svého
+ * materiálu). `style` dá vzor a ukotvení každé roviny (null = rovina bez vzoru).
  */
 export function patternLines3d(
   faces: readonly Face3[],
-  pattern: SurfacePattern,
-  anchor: PlanAnchor | null = null,
-): number[] {
-  const out: number[] = [];
-  for (const g of groupByPlane(faces)) groupLines(g, pattern, anchor, out);
-  return out;
+  style: (plane: Plane3) => PlaneStyle | null,
+): StrokeLines[] {
+  const out = new Map<string, StrokeLines>();
+  for (const g of groupByPlane(faces)) {
+    const st = style(g);
+    if (!st) continue;
+    const { stroke } = st.pattern;
+    const key = `${stroke.pen}|${stroke.color}|${stroke.lineType}`;
+    const bucket = out.get(key) ?? { stroke, positions: [] };
+    groupLines(g, st, bucket.positions);
+    if (bucket.positions.length) out.set(key, bucket);
+  }
+  return [...out.values()];
 }

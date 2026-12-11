@@ -8,7 +8,18 @@ import { POVRCHOVE_SRAFY_SCENE } from '../samples/scenes-povrchove-srafy.ts';
 import { drawView } from './draw-view.ts';
 
 type Line = Extract<Primitive, { kind: 'line' }>;
-const model = buildSample(POVRCHOVE_SRAFY_SCENE, sequentialIds());
+const sample = buildSample(POVRCHOVE_SRAFY_SCENE, sequentialIds());
+/** Ukázka bez ručního natočení terasy (P5) – automatické ukotvení podle nejdelší hrany. */
+const model: Model = {
+  ...sample,
+  elements: Object.fromEntries(
+    Object.entries(sample.elements).map(([id, e]) => {
+      if (e.category !== 'slab') return [id, e];
+      const { surfaces: _manual, ...auto } = e;
+      return [id, auto];
+    }),
+  ),
+};
 const idOf = (m: Model, category: string) =>
   Object.values(m.elements).find((e) => e.category === category)?.id;
 const viewNamed = (m: Model, name: string) => Object.values(m.views).find((v) => v.name === name);
@@ -48,6 +59,16 @@ describe('navrh-povrchove-srafy 5 a 6.1 (P3): povrchové šrafy v půdorysu', ()
   it('terasu pod přesahem střechy v pohledu shora zakryje střecha (méně čar než v 1.NP)', () => {
     const slab = idOf(model, 'slab');
     expect(patterns(model, roofPlan(), slab).length).toBeLessThan(patterns(model, plan(), slab).length);
+  });
+
+  it('6.2 (P5): ukázka má prkna terasy ručně natočená o 90° – svislé řady po 152 mm, kolmo k domu', () => {
+    const lines = patterns(sample, plan(), idOf(sample, 'slab'));
+    const vertical = lines.filter((l) => Math.abs((l.points[0]?.x ?? 0) - (l.points[1]?.x ?? 1)) < 1e-6);
+    const xs = [...new Set(vertical.map((l) => Math.round((l.points[0]?.x ?? 0) * 10) / 10))].sort(
+      (a, b) => a - b,
+    );
+    expect(xs.length).toBeGreaterThan(30);
+    expect(xs.slice(2).some((x, i) => Math.abs(x - (xs[i + 1] as number) - 152) < 0.2)).toBe(true);
   });
 
   it('Rozhodl Code 10: Elektro má položku desky vypnutou; skrytá položka ve stylu pohledu nekreslí nic', () => {

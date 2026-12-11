@@ -58,6 +58,8 @@ function checkCut(r: Report, o: Owner, field: string, c: BeamEndCut | undefined)
 
 function checkElement(r: Report, o: Owner, el: Element): void {
   checkPlaced(r, o, el);
+  for (const [key, s] of Object.entries(el.surfaces ?? {}))
+    r.ref(o, `surfaces.${key}.materialId`, 'materials', s.materialId);
   if (el.category === 'wall') {
     r.ref(o, 'typeId', 'wallTypes', req(el.typeId));
     checkHeight(r, o, el.height);

@@ -29,6 +29,12 @@ Zatím jen s přepínačem `?flags=povrchove-srafy`.
 - **Ve 3D** jsou šrafy na všech plochách těles s materiálem s povrchovou šrafou (2 mm před lícem, jako spáry
   obkladů) v režimech Materiály, Bílý model a Skryté hrany; ořezový kvádr a řez je oříznou. Tlačítko
   **Povrchové šrafy** ve 3D liště je vypne nebo zapne (`view3d.setSurfacePatterns`), jinak platí styl.
+- **Přetřít jednu plochu:** vyber stěnu, desku nebo střechu › info box › sekce **Povrchy**. Každá vnější
+  plocha (líc u reference a protější líc stěny, horní líc desky, roviny střechy) má **Materiál** – „Z vrstvy“,
+  nebo jiný materiál (přetření, `surface.paint`; skladba ani tloušťka se nemění) – a **Natočení vzoru**
+  navíc k natočení materiálu (`surface.setPattern`). **Automaticky** přepis smaže (`surface.reset`).
+  Přepis drží i po změně prvku (je vztažený k automatickému počátku plochy). Posun počátku a natočení
+  podle hrany zatím jen příkazem (`surface.setPattern` › `origin`, `alignEdge`; body dá `surface.originPoints`).
 - **Vlastní vzor:** `hatch.create` založí modelovou šrafu (např. prkna 120 mm), `hatch.update` ji upraví.
   Modelová šrafa nemůže být šrafou řezu.
 - Materiály z knihovny s povrchovou šrafou: Obklad dřevěný fasádní, Terasová prkna, Dlažba betonová
@@ -44,6 +50,9 @@ hustší než 0,5 mm (cihelný obklad v 1 : 500), vzor se nekreslí – výkres 
 
 - **Dřevěná fasáda:** materiál vnější vrstvy stěny = Obklad dřevěný fasádní (načti z knihovny) – v pohledech
   se objeví svislá prkna po 140 mm; natočení 90° je položí vodorovně.
+- **Štít jiným obkladem:** vyber štítovou stěnu › Povrchy › Protější líc (nebo líc u reference – ten, který je
+  venku) › Materiál = Obklad dřevěný fasádní. AI: `surface.faces` (plocha s normálou ven) a `surface.paint`.
+- **Terasa kolmo k domu:** vyber desku terasy › Povrchy › Horní líc › Natočení vzoru 90.
 - Vyzkoušej [ukázku](ukazka:povrchove-srafy).
 
 ## Související

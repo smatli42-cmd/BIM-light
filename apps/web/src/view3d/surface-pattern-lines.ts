@@ -3,7 +3,7 @@
 // cihly, tašky ve skutečných mm, 2 mm před lícem. Kreslí se jako spáry obkladů (jedna síť úseček na prvek
 // a materiál, režimy Materiály, Bílý model, Skryté hrany). Viditelnost a čára z funkce grafiky (položka
 // „Povrchová šrafa“ druhu prvku), volba 3D pohledu ji vypne / zapne.
-import { elementPattern3d, patternLines3d, type Face3, type Model, type View3d } from '@bim-light/core';
+import { elementPatterns3d, patternLines3d, type Face3, type Model, type View3d } from '@bim-light/core';
 import type { JointLines } from './joint-lines.ts';
 import type { Solid } from './solids.ts';
 
@@ -54,21 +54,25 @@ const p = (x: number, y: number, z: number): P3 => ({ x, y, z });
 
 /** Čáry povrchových šraf těles 3D okna: jedna síť na prvek a materiál. */
 export function surfacePatternLines(model: Model, view: View3d, solids: readonly Solid[]): JointLines[] {
-  const byKey = new Map<string, { elementId: string; materialId: string | null; faces: Face3[] }>();
+  const byKey = new Map<string, { elementId: string; materialId: string | null; solids: Solid[] }>();
   for (const s of solids) {
     const key = `${s.elementId}|${s.materialId ?? ''}`;
-    const g = byKey.get(key) ?? { elementId: s.elementId, materialId: s.materialId, faces: [] };
-    g.faces.push(...(s.mesh ? meshFaces(s.mesh) : slabFaces(s)));
+    const g = byKey.get(key) ?? { elementId: s.elementId, materialId: s.materialId, solids: [] };
+    g.solids.push(s);
     byKey.set(key, g);
   }
   return [...byKey.entries()].flatMap(([key, g]): JointLines[] => {
-    const found = elementPattern3d(model, view, g.elementId, g.materialId);
-    if (!found) return [];
-    const positions = patternLines3d(g.faces, found.pattern, found.anchor);
-    if (!positions.length) return [];
-    const { color, pen } = found.pattern.stroke;
-    return [
-      { id: `pattern:${key}`, roomId: g.elementId, color, pen, count: positions.length / 6, positions },
-    ];
+    // Nejdřív levná otázka „má prvek a materiál vzor?“, plochy těles až potom (kontrola P1–P4: výkon).
+    const style = elementPatterns3d(model, view, g.elementId, g.materialId);
+    if (!style) return [];
+    const faces = g.solids.flatMap((s) => (s.mesh ? meshFaces(s.mesh) : slabFaces(s)));
+    return patternLines3d(faces, style).map(({ stroke, positions }, i) => ({
+      id: `pattern:${key}${i ? `:${i}` : ''}`,
+      roomId: g.elementId,
+      color: stroke.color,
+      pen: stroke.pen,
+      count: positions.length / 6,
+      positions,
+    }));
   });
 }

@@ -15,7 +15,7 @@ describe('navrh-povrchove-srafy 5 (P4): povrchové šrafy ve 3D', () => {
     expect([...kinds].sort()).toEqual(['roof', 'slab', 'wall']);
     expect(out.every((l) => l.positions.length === l.count * 6 && l.count > 0)).toBe(true);
     // Každá síť patří materiálu s povrchovou šrafou.
-    const mats = new Set(out.map((l) => l.id.split('|')[1]));
+    const mats = new Set(out.map((l) => l.id.split('|')[1]?.split(':')[0]));
     for (const id of mats) expect(model.materials[id ?? '']?.surfaceHatchId).toBeTruthy();
   });
 
@@ -24,5 +24,24 @@ describe('navrh-povrchove-srafy 5 (P4): povrchové šrafy ve 3D', () => {
     const electro = Object.values(model.display.styles).find((s) => s.name === 'Elektro')!;
     expect(lines(model, { ...view, styleId: electro.id })).toEqual([]);
     expect(lines(model, { ...view, styleId: electro.id, surfacePatterns: true }).length).toBeGreaterThan(0);
+  });
+
+  it('navrh-povrchove-srafy 6.3 (P5): přetřený štít má ve 3D čáry v barvě cihelného obkladu, zbytek prkna', () => {
+    const wall = Object.values(model.elements).find((e) => e.category === 'wall' && e.surfaces)!;
+    const brick = Object.values(model.materials).find((m) => m.name === 'Cihelný obklad')!;
+    const wood = Object.values(model.materials).find((m) => m.name === 'Obklad dřevěný fasádní')!;
+    const mine = lines(model, view).filter((l) => l.roomId === wall.id);
+    const colors = new Set(mine.map((l) => l.color));
+    expect(colors.size).toBeGreaterThanOrEqual(2);
+    // Barvu čar odvodí jádro z materiálu; přetřená plocha nese jinou než dřevo vrstvy.
+    const { surfaces: _paint, ...plain } = wall;
+    const reset: Model = { ...model, elements: { ...model.elements, [wall.id]: plain } };
+    const before = new Set(
+      lines(reset, view)
+        .filter((l) => l.roomId === wall.id)
+        .map((l) => l.color),
+    );
+    expect(before.size).toBe(1);
+    expect(brick.id).not.toBe(wood.id);
   });
 });

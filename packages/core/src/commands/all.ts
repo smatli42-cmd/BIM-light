@@ -89,6 +89,7 @@ import { COVERING_COMMANDS } from './covering/all.ts';
 import { ROOM_ELEVATION_COMMANDS } from './room-elevation/room-elevation.ts';
 import { ROOM_ELEVATION_VIEWPORT_COMMANDS } from './room-elevation/viewports.ts';
 import { VIEW3D_COMMANDS } from './view-3d/all.ts';
+import { SURFACE_COMMANDS } from './surface/surface.ts';
 import { SECTION_COMMANDS } from './section/all.ts';
 import { ELECTRO_COMMANDS } from './electro/all.ts';
 import { PROJECT_COMMANDS } from './project/all.ts';
@@ -153,6 +154,7 @@ export const CORE_COMMANDS = [
   ...ROOM_ELEVATION_COMMANDS,
   ...ROOM_ELEVATION_VIEWPORT_COMMANDS,
   ...VIEW3D_COMMANDS,
+  ...SURFACE_COMMANDS,
   ...TEMPORARY_COMMANDS,
   ...HIDDEN_COMMANDS,
   ...SECTION_COMMANDS,
