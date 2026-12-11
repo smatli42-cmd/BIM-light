@@ -35,7 +35,8 @@ function railings(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: P
 
 function cabinets(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: Proj[]) {
   for (const { c, g } of sectionCabinets(model, s)) {
-    if (s.kind === 'section') cut.push({ elementId: c.id, g: g.effect, pieces: cabinetSectionCut(model, c, f, s) });
+    if (s.kind === 'section')
+      cut.push({ elementId: c.id, g: g.effect, pieces: cabinetSectionCut(model, c, f, s) });
     for (const p of cabinetSectionProjection(model, c, f, s)) proj.push({ ...p, g });
   }
 }

@@ -90,7 +90,9 @@ describe(N, () => {
       kind: 'elevation',
     });
     const behind = drawSection(f.model, back as string).primitives;
-    expect(behind.some((p) => p.source.elementId === id && p.source.role.startsWith('otevírání'))).toBe(false);
+    expect(behind.some((p) => p.source.elementId === id && p.source.role.startsWith('otevírání'))).toBe(
+      false,
+    );
   });
 
   it(`${N} 4 (kontrola rozdílu): police v otevřené nice pod dvířky je vidět plně, ne čárkovaně`, () => {
