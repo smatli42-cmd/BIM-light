@@ -18,7 +18,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
   description:
     'Přihrádky skříně cabinetId: spaces (path = cesta pro cabinet.setSpace / splitSpace / setSpaceSize, ' +
     'x0 / x1 / z0 / z1 = světlost v pohledu na čelo v lokální soustavě skříně, width / height světlost, ' +
-    'shelves, front, hinge, drawers = počet zásuvek, overlay = druh pantu, handle = úchytka {kind, length} nebo null, fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
+    'shelves, front, hinge, drawers = počet zásuvek, overlay = druh pantu, handle = úchytka {kind, length} nebo null, rail = šatní tyč, fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
     'dir cols / rows, frontOnly = jen čelo).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, ['cabinetId']),
@@ -46,6 +46,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
         drawers: panel.front === 'drawers' ? drawerCount(panel) : 0,
         overlay: panel.overlay ?? 'full',
         handle: panel.handle ?? null,
+        rail: !!panel.rail,
         fixed: fixed(path),
       })),
       splits: splits.map((x) => ({

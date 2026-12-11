@@ -54,6 +54,7 @@ function content(s: Session, c: Cabinet, n: number): Tool[] {
     t('cab-door-right', 'Dvířka – závěs vpravo', 'tb-door-right', set({ front: 'door', hinge: 'right' })),
     t('cab-doors', 'Pár dvířek', 'tb-doors', set({ front: 'doors' })),
     t('cab-drawers', `Zásuvky (${n}; další klik přidá)`, 'tb-drawers', () => act.drawers(s, c, n)),
+    t('cab-rail', 'Šatní tyč (další klik odebere)', 'tb-rail', () => act.rail(s, c)),
     t('cab-filler', 'Výplň (čelo bez otevírání)', 'tb-filler', set({ front: 'filler' })),
     t('cab-open', 'Otevřená (bez čela)', 'tb-open', set({ front: 'none' })),
   ];

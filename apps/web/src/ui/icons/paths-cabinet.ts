@@ -21,6 +21,8 @@ export const CABINET_ICONS = {
   'cab-overlay-full': ['M6 21V9', 'M18 21V9', 'M3 6h18'],
   'cab-overlay-half': ['M6 21V9', 'M18 21V9', 'M6 6h12', 'M3 9h6', 'M15 9h6'],
   'cab-overlay-inset': ['M5 21V5', 'M19 21V5', 'M8 7h8'],
+  // Šatní tyč pod horní deskou s ramínkem.
+  'cab-rail': [BOX, 'M6 7h12', 'M12 7v2', 'M8 13l4-4 4 4z'],
   // Úchytky na čele: madlo (svislá tyčka s patkami), knoflík, lišta po horní hraně, tlačný otvírač, žádná.
   'cab-handle-bar': [BOX, 'M15 8v8', 'M13.5 8h1.5', 'M13.5 16h1.5'],
   'cab-handle-knob': [BOX, 'c:15,12,1.6'],

@@ -222,5 +222,9 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
       cabinetId: id,
     });
     expect(parts?.fittings).toEqual([{ name: 'Madlo rozteč 128 mm', kind: 'bar', length: 128, count: 1 }]);
+    // E3: šatní tyč v levé přihrádce – v přihrádkách i v kování.
+    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [0], rail: true });
+    const sp = c.ai.call<{ spaces: { rail: boolean }[] }>('cabinet.spaces', { cabinetId: id });
+    expect(sp.spaces[0]?.rail).toBe(true);
   });
 });

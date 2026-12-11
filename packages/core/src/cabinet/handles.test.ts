@@ -6,6 +6,8 @@ import { fixture } from '../testing/fixture.ts';
 import { drawCabinetEditorView } from './editor-view.ts';
 import { boardBox } from './frame.ts';
 import { cabinetFittings, cabinetHandles } from './handles.ts';
+import { cabinetRails } from './rails.ts';
+import { laidSpaces } from './spaces.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -69,6 +71,27 @@ describe('E3 – úchytky', () => {
     expect(cabinetHandles(c())).toEqual([]);
     f.editor.undo();
     expect(cabinetHandles(c())).toHaveLength(3);
+  });
+
+  it(`E3 šatní tyč: přes světlost přihrádky 60 mm pod horní deskou, uprostřed hloubky, kování, za dvířky čárkovaně`, () => {
+    const { f, id, c } = cab();
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], rail: true, shelves: 0 });
+    const [r] = cabinetRails(c());
+    const sp = laidSpaces(c()).spaces[0]!.rect;
+    expect(r!.box.x).toBe(sp.x0 + 2);
+    expect(r!.box.z + r!.box.dz / 2).toBe(sp.z1 - 60);
+    expect(cabinetFittings(c())).toEqual([
+      {
+        name: `Šatní tyč ovál 30 × 15, délka ${r!.length} mm (2 držáky)`,
+        kind: 'rail',
+        length: r!.length,
+        count: 1,
+      },
+    ]);
+    const hidden = drawCabinetEditorView(f.model, id, 'front').primitives.filter(
+      (p) => p.source.role === `skrytý dílec rail:0`,
+    );
+    expect(hidden).toHaveLength(1);
   });
 
   it(`${P}: tlačný otvírač – v seznamu kování, bez tělesa`, () => {

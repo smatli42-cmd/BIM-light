@@ -119,6 +119,9 @@ dvířka vlevo / vpravo, pár dvířek, zásuvky (další klik přidá), výplň
 40 mm od hrany na straně úchytky – u spodní skříňky nahoře, u horní dole, u vysoké ve výšce 1050 mm; na
 zásuvce vodorovně uprostřed. Úchytky jsou v pohledu i ve 3D a v seznamu dílců jako řádky kování (K1, K2…).
 
+**Šatní tyč** (ikona s ramínkem) je kování přihrádky: oválná tyč 30 × 15 mm přes celou světlou šířku,
+osa 60 mm pod horní deskou, uprostřed hloubky. Další klik ji odebere; v seznamu dílců je délka tyče.
+
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 

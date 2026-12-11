@@ -110,6 +110,8 @@ export interface CabinetSpace {
   readonly overlay?: DoorOverlay;
   /** Zásuvky: počet nad sebou (chybí = 3). */
   readonly drawers?: number;
+  /** Šatní tyč pod horní deskou přihrádky (kování, rails.ts). */
+  readonly rail?: boolean;
   /** Úchytka čel přihrádky (kování, handles.ts); chybí = bez úchytky. */
   readonly handle?: CabinetHandleSpec;
 }

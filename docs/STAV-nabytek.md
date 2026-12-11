@@ -223,6 +223,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 ## E3 – pohodlí (rozpracováno, pořadí od koordinátora: úchytky, tyč, materiály 3D, tah 32 mm, šablony, 3D otevřená)
 
 - ✅ Úchytky: madlo (řada roztečí), knoflík, úchytková lišta, tlačný otvírač; pohled, 3D, seznam kování.
+- ✅ Šatní tyč: kování přihrádky (ovál 30 × 15, osa 60 mm pod horní deskou, uprostřed hloubky).
 
 ## Rozhodl Code E3 (k potvrzení)
 

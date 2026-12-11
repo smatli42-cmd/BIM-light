@@ -122,6 +122,7 @@ export const cabinetSetSpace = defineCommand<{
   drawers?: number;
   overlay?: DoorOverlay;
   handle?: CabinetHandleSpec | null;
+  rail?: boolean;
 }>({
   name: 'cabinet.setSpace',
   label: 'Obsah přihrádky',
@@ -131,7 +132,8 @@ export const cabinetSetSpace = defineCommand<{
     'u zásuvek jejich počet drawers (výchozí 3) a druh pantu čela overlay (full = naložený přes bok, half = ' +
     'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). handle = úchytka čel ' +
     '(kind bar = madlo s roztečí length, knob = knoflík, edge = úchytková lišta po horní hraně, length chybí = ' +
-    'celá; push = tlačný otvírač), null = bez úchytky. Dílce se vytvoří samy.',
+    'celá; push = tlačný otvírač), null = bez úchytky. rail = šatní tyč pod horní deskou. Dílce se vytvoří ' +
+    'samy.',
   group: GROUP,
   params: S.object(
     {
@@ -142,6 +144,7 @@ export const cabinetSetSpace = defineCommand<{
       drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
       overlay: S.enumOf(DOOR_OVERLAYS, 'druh pantu čela: full naložený / half polonaložený / inset vložený'),
       hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
+      rail: { type: 'boolean', description: 'šatní tyč pod horní deskou přihrádky' },
       handle: {
         oneOf: [
           S.object(

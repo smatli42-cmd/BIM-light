@@ -82,6 +82,13 @@ export function drawers(s: Session, c: Cabinet, n: number) {
   });
 }
 
+/** Šatní tyč: zapne ve výběru; když ji první přihrádka už má, vypne. */
+export function rail(s: Session, c: Cabinet) {
+  const paths = leaves(c);
+  const on = !(paths.length && spaceAt(c, paths[0] as GridPath)?.rail);
+  each(s, 'Šatní tyč', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, rail: on }));
+}
+
 /** Úchytka čel výběru; madlo opakovaným klikem vezme další rozteč z řady (BAR_LENGTHS). */
 export function handle(s: Session, c: Cabinet, kind: CabinetHandleKind | null) {
   const paths = leaves(c);

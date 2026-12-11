@@ -10,6 +10,7 @@ import type { RoofFace } from '../wall-roof/underside.ts';
 import { clipBoxByRoof } from './clip.ts';
 import { coverPieces, type CoverPiece } from './cover.ts';
 import { cabinetHandles } from './handles.ts';
+import { cabinetRails } from './rails.ts';
 import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
 import { boardMaterialId } from './materials.ts';
 import { lowered, slopeFaces, slopeOf } from './slope.ts';
@@ -105,14 +106,18 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
   return [...boards, ...cover, ...handleSolids(model, c, cut)];
 }
 
-/** Tělesa úchytek (klíč a boardId `handle:<čelo>`; materiál kování zatím bez – šedá). */
+/** Tělesa kování: úchytky `handle:<čelo>`, šatní tyče `rail:<přihrádka>` (materiál zatím bez – šedá). */
 function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
   const f = cabinetFrame(model, c);
-  return cabinetHandles(c).flatMap((h) => {
+  const items = [
+    ...cabinetHandles(c).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
+    ...cabinetRails(c).map((r) => ({ id: `rail:${r.key}`, box: r.box })),
+  ];
+  return items.flatMap((h) => {
     if (!h.box) return [];
     const z0 = f.z0 + h.box.z;
     const r = clipBoxByRoof(boxOutline(f, h.box), z0, z0 + h.box.dz, cut.faces);
-    const id = `handle:${h.frontId}`;
+    const id = h.id;
     return r.pieces.map((faces, i) => ({
       faces,
       key: i ? `${id}:${i + 1}` : id,

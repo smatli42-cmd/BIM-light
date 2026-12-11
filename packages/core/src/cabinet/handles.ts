@@ -5,6 +5,7 @@
 // nad podlahou; zásuvka – vodorovně uprostřed čela. Úchytková lišta po celé horní hraně čela.
 import { nodeAt } from '../panel-grid/edit.ts';
 import { frontSpacePath } from './fronts.ts';
+import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { hingeEdges, isFront } from './roles.ts';
 import { spacesOf } from './spaces.ts';
@@ -107,7 +108,7 @@ export function cabinetHandles(c: Cabinet): CabinetHandle[] {
 
 export interface FittingRow {
   readonly name: string;
-  readonly kind: CabinetHandleKind;
+  readonly kind: CabinetHandleKind | 'rail';
   readonly length: number;
   readonly count: number;
 }
@@ -127,6 +128,11 @@ export function cabinetFittings(c: Cabinet): FittingRow[] {
             ? `Úchytková lišta ${h.length} mm`
             : 'Tlačný otvírač';
     rows.set(key, { name, kind: h.kind, length: h.length, count: (r?.count ?? 0) + 1 });
+  }
+  for (const r of cabinetRails(c)) {
+    const key = `rail|${r.length}`;
+    const name = `Šatní tyč ovál 30 × 15, délka ${r.length} mm (2 držáky)`;
+    rows.set(key, { name, kind: 'rail', length: r.length, count: (rows.get(key)?.count ?? 0) + 1 });
   }
   return [...rows.values()];
 }
