@@ -59,4 +59,3 @@ describe('připomínka uživatele 2026-12-11 / 2', () => {
     }
   });
 });
-

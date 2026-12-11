@@ -1,0 +1,34 @@
+// Ikony editoru skříně (připomínka uživatele 2026-12-11 / 6): lišta nad pohledem – dělení, obsah přihrádky,
+// pant čela. Styl sady (paths.ts): mřížka 24 × 24, okraj 2, čára bez výplní; skříň = obdélník čela.
+const BOX = 'r:4,3,16,18,1';
+
+export const CABINET_ICONS = {
+  // Dělení přihrádky: svisle příčkami, vodorovně pevnými policemi.
+  'cab-split-cols': [BOX, 'M9.3 3v18', 'M14.7 3v18'],
+  'cab-split-rows': [BOX, 'M4 9h16', 'M4 15h16'],
+  // Obsah: nastavitelné police (s kolíčky), dvířka se značkou otevírání (čáry z rohů u pantů), zásuvky.
+  'cab-shelves': [BOX, 'M7 9h10', 'M7 15h10', 'M6 9h0.5', 'M6 15h0.5', 'M17.5 9h0.5', 'M17.5 15h0.5'],
+  'cab-door-left': [BOX, 'M4 3l16 9-16 9'],
+  'cab-door-right': [BOX, 'M20 3L4 12l16 9'],
+  'cab-doors': [BOX, 'M12 3v18', 'M4 3l8 9-8 9', 'M20 3l-8 9 8 9'],
+  'cab-drawers': [BOX, 'M4 9h16', 'M4 15h16', 'M10 6h4', 'M10 12h4', 'M10 18h4'],
+  'cab-filler': [BOX, 'M4 8l5-5', 'M4 14l11-11', 'M4 20l16-16', 'M10 21l10-10', 'M16 21l4-4'],
+  'cab-open': ['M4 21V3h16v18', 'M4 12h16', 'M2 21h20'],
+  // Sloučit (šipky k sobě) a srovnat na stejné (stejné úseky).
+  'cab-merge': [BOX, 'M6 12h4', 'M8 10l2 2-2 2', 'M18 12h-4', 'M16 10l-2 2 2 2'],
+  'cab-equal': [BOX, 'M9.3 3v18', 'M14.7 3v18', 'M5.5 12h2.3', 'M10.8 12h2.4', 'M16.2 12h2.3'],
+  // Pant čela v půdorysu: boky korpusu a čelo – přes bok, přes půl boku, mezi boky.
+  'cab-overlay-full': ['M6 21V9', 'M18 21V9', 'M3 6h18'],
+  'cab-overlay-half': ['M6 21V9', 'M18 21V9', 'M6 6h12', 'M3 9h6', 'M15 9h6'],
+  'cab-overlay-inset': ['M5 21V5', 'M19 21V5', 'M8 7h8'],
+  // Jen čelo: dělení čela čárkovaně (bez desky).
+  'cab-front-only': [BOX, 'M4 12h2', 'M9 12h2', 'M13 12h2', 'M18 12h2'],
+  // Smazat: koš (tvar Lucide trash-2, licence jako u převzatých).
+  trash: [
+    'M3 6h18',
+    'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6',
+    'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+    'M10 11v6',
+    'M14 11v6',
+  ],
+} as const;

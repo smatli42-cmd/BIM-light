@@ -2,6 +2,7 @@
 // kulaté konce a spoje, bez výplní, barva z motivu (currentColor). Ikona = seznam tvarů SVG: path „d“,
 // kruh „c:cx,cy,r“, obdélník „r:x,y,šířka,výška,zaoblení“. Obecné akce jsou z Lucide (paths-lucide.ts),
 // BIM ikony níže jsou nakreslené pro tento projekt; zařazení a použití je v katalogu (catalog.ts).
+import { CABINET_ICONS } from './paths-cabinet.ts';
 import { LUCIDE_ICONS } from './paths-lucide.ts';
 
 const SCAN = [
@@ -198,7 +199,7 @@ const OWN_ICONS = {
   ],
 } as const;
 
-export const ICONS = { ...LUCIDE_ICONS, ...OWN_ICONS } as const;
+export const ICONS = { ...LUCIDE_ICONS, ...OWN_ICONS, ...CABINET_ICONS } as const;
 export type IconName = keyof typeof ICONS;
 /** Ikony převzaté z Lucide (pro katalog a galerii). */
 export const LUCIDE_NAMES: ReadonlySet<string> = new Set(Object.keys(LUCIDE_ICONS));

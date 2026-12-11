@@ -189,7 +189,8 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
   await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(5);
   const box = (await main.boundingBox())!;
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
-  await win.getByTestId('space-split-cols').click();
+  // Připomínka uživatele 2026-12-11 / 6: úpravy ikonami v liště nad pohledem (působí na výběr).
+  await win.getByTestId('tb-split-cols').click();
   type Sp = { spaces: { path: number[]; width: number; front: string }[] };
   const spaces = () =>
     page.evaluate((cabinetId) => window.__bim!.query('cabinet.spaces', { cabinetId }), id) as Promise<Sp>;
@@ -207,10 +208,10 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
   await expect.poll(async () => (await spaces()).spaces.map((x) => x.width)).toContain(400);
   // Pravá přihrádka: dvířka; Tab vybere celé dělení (nadřazené).
   await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
-  await win.getByTestId('space-front').selectOption('door');
+  await win.getByTestId('tb-door-right').click();
   await expect.poll(async () => (await spaces()).spaces[1]?.front).toBe('door');
   // Připomínka uživatele 2026-12-11 / 2: pant vložený – dvířka mezi bokem a příčkou se spárou.
-  await win.getByTestId('space-overlay').selectOption('inset');
+  await win.getByTestId('tb-overlay-inset').click();
   const doorEnd = async () => {
     const c = (await cabinets(page)).find((x) => x.id === id);
     const d = c?.boards.find((b) => b.role === 'door');
@@ -218,12 +219,32 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
   };
   await expect.poll(doorEnd).toBe(1000 - 18 - 3);
   // Připomínka 5: zásuvky – tři čela.
-  await win.getByTestId('space-front').selectOption('drawers');
+  await win.getByTestId('tb-drawers').click();
+  await expect
+    .poll(async () =>
+      (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'drawerFront'),
+    )
+    .toHaveLength(2);
+  // Opakovaný klik na Zásuvky přidá další; Ctrl+klik do levé přihrádky ji přidá k výběru.
+  await win.getByTestId('tb-drawers').click();
   await expect
     .poll(async () =>
       (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'drawerFront'),
     )
     .toHaveLength(3);
+  await page.keyboard.down('Control');
+  await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.5);
+  await page.keyboard.up('Control');
+  await expect(win.getByTestId('space-props')).toContainText('Přihrádek: 2');
+  await win.getByTestId('tb-shelves').click();
+  await expect.poll(async () => (await spaces()).spaces[0]?.front).toBe('none');
+  await expect
+    .poll(
+      async () =>
+        (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'shelfAdjustable')
+          .length,
+    )
+    .toBe(2);
   await main.focus();
   await page.keyboard.press('Tab');
   await expect(win.getByTestId('space-props')).toContainText('Celá skříň');

@@ -14,7 +14,7 @@ export const GROUP_LABEL: Record<IconGroup, string> = {
 };
 
 /** Ikony nakreslené z dílů Lucide (rohy „scan“) – licence jako u převzatých. */
-const LUCIDE_PARTS: ReadonlySet<string> = new Set(['zoom-all', 'zoom-selection']);
+const LUCIDE_PARTS: ReadonlySet<string> = new Set(['zoom-all', 'zoom-selection', 'trash']);
 
 export type IconSource = 'Lucide' | 'Lucide (upraveno)' | 'vlastní';
 export function iconSource(name: IconName): IconSource {
@@ -36,6 +36,23 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   stair: ['prvky', 'Paleta C – Schodiště'],
   railing: ['prvky', 'Paleta C – Zábradlí'],
   cabinet: ['prvky', 'Paleta C – Skříň (nábytek)'],
+  // Editor skříně – lišta ikon nad pohledem (připomínka uživatele 2026-12-11 / 6)
+  'cab-split-cols': ['upravy', 'Editor skříně – rozdělit svisle (příčky)'],
+  'cab-split-rows': ['upravy', 'Editor skříně – rozdělit vodorovně (pevné police)'],
+  'cab-shelves': ['upravy', 'Editor skříně – police'],
+  'cab-door-left': ['upravy', 'Editor skříně – dvířka, závěs vlevo'],
+  'cab-door-right': ['upravy', 'Editor skříně – dvířka, závěs vpravo'],
+  'cab-doors': ['upravy', 'Editor skříně – pár dvířek'],
+  'cab-drawers': ['upravy', 'Editor skříně – zásuvky'],
+  'cab-filler': ['upravy', 'Editor skříně – výplň'],
+  'cab-open': ['upravy', 'Editor skříně – otevřená přihrádka'],
+  'cab-merge': ['upravy', 'Editor skříně – sloučit'],
+  'cab-equal': ['upravy', 'Editor skříně – srovnat na stejné'],
+  'cab-overlay-full': ['upravy', 'Editor skříně – pant naložený'],
+  'cab-overlay-half': ['upravy', 'Editor skříně – pant polonaložený'],
+  'cab-overlay-inset': ['upravy', 'Editor skříně – pant vložený'],
+  'cab-front-only': ['upravy', 'Editor skříně – dělit jen čelo'],
+  trash: ['upravy', 'Editor skříně – smazat dílce / vyprázdnit přihrádku'],
   beam: ['prvky', 'Paleta C – Trám; karta trámu'],
   room: ['prvky', 'Paleta C – Místnost; karta místnosti'],
   section: ['prvky', 'Paleta C – Řez; záložka a seznam řezů'],
@@ -159,7 +176,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   ai: ['panely', "Lišta F' – Okno AI"],
   search: ['soubor', 'Lišta B – hledat příkaz'],
   settings: ['soubor', 'Okno AI – nastavení (klíč, model)'],
-  lock: ['soubor', UNUSED + ' – zámek ručních úprav'],
+  lock: ['upravy', 'Editor skříně – zámek ruční úpravy dílce'],
   'lock-open': ['soubor', UNUSED + ' – odemčeno'],
   // Panely a ovládání (F, F', dialogy)
   contents: ['panely', "Lišta F' – Obsah; nápověda obsah"],

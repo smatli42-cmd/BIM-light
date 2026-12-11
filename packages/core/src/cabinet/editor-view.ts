@@ -10,6 +10,7 @@ import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { editorBoardsAt } from './editor-pick.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Section } from '../section/types.ts';
 import { cabinetBox, cabinetFrame, toPlan } from './frame.ts';
@@ -140,12 +141,5 @@ export function editorBoardAt(
   tol = 0,
   at?: number,
 ): string | null {
-  const hit = editorBoardRects(m, c, view, at).filter(({ ring }) => {
-    const [a, b] = [ring[0] as Vec2, ring[2] as Vec2];
-    return p.x >= a.x - tol && p.x <= b.x + tol && p.y >= a.y - tol && p.y <= b.y + tol;
-  });
-  return (
-    hit.reduce<EditorBoardRect | null>((best, r) => (!best || r.near < best.near ? r : best), null)
-      ?.boardId ?? null
-  );
+  return editorBoardsAt(m, c, view, p, tol, at)[0] ?? null;
 }

@@ -1,13 +1,18 @@
 // Vybraný dílec skříně (nábytek N1b): dílec zvolený v info boxu se zvýrazní v půdorysu a dostane úchopy.
 // Jen stav rozhraní (neukládá se, nepatří do Zpět); platí, dokud je vybraná jediná skříň, ke které patří.
+// V editoru skříně jde vybrat víc dílců nebo víc přihrádek (Ctrl / Shift + klik).
 import type { Board, Cabinet, GridPath, Id, Model } from '@bim-light/core';
 import type { Session } from './session.ts';
 
-let picked: { readonly cabinetId: Id; readonly boardId: string } | null = null;
+let picked: { readonly cabinetId: Id; readonly boardIds: readonly string[] } | null = null;
 
-/** Id vybraného dílce skříně (bez ohledu na výběr; pro obrys v půdorysu). */
+/** Id vybraného dílce skříně (první z vybraných; pro panel dílce a obrys v půdorysu). */
 export const pickedBoardOf = (cabinetId: Id): string | null =>
-  picked?.cabinetId === cabinetId ? picked.boardId : null;
+  picked?.cabinetId === cabinetId ? (picked.boardIds[0] ?? null) : null;
+
+/** Všechny vybrané dílce skříně (Ctrl+klik jich vybere víc – připomínka uživatele 2026-12-11 / 6). */
+export const pickedBoardsOf = (cabinetId: Id): readonly string[] =>
+  picked?.cabinetId === cabinetId ? picked.boardIds : [];
 
 /** Vybraný dílec jediné vybrané skříně. */
 export function pickedBoard(s: Session): { c: Cabinet; b: Board } | null {
@@ -22,9 +27,11 @@ function boardIn(m: Model, cabinetId: Id): { c: Cabinet; b: Board } | null {
   return c && b ? { c, b } : null;
 }
 
-/** Zvolí dílec (null = žádný) a překreslí rozhraní; výběr přihrádek se zruší. */
-export function pickBoard(s: Session, cabinetId: Id, boardId: string | null) {
-  picked = boardId ? { cabinetId, boardId } : null;
+/** Zvolí dílec (null = žádný; `add` = Ctrl / Shift přidá nebo ubere) a překreslí rozhraní; přihrádky se zruší. */
+export function pickBoard(s: Session, cabinetId: Id, boardId: string | null, add = false) {
+  const was = add ? pickedBoardsOf(cabinetId) : [];
+  const ids = !boardId ? was : was.includes(boardId) ? was.filter((x) => x !== boardId) : [...was, boardId];
+  picked = ids.length ? { cabinetId, boardIds: ids } : null;
   spaces = null;
   s.changed();
 }
@@ -37,7 +44,7 @@ export const pickedSpacesOf = (cabinetId: Id): readonly GridPath[] =>
 
 const same = (a: GridPath, b: GridPath) => a.length === b.length && a.every((v, i) => v === b[i]);
 
-/** Zvolí přihrádky (prázdné = žádná); `add` = Shift (přidá / ubere); výběr dílce se zruší. */
+/** Zvolí přihrádky (prázdné = žádná); `add` = Ctrl / Shift (přidá / ubere); výběr dílce se zruší. */
 export function pickSpaces(s: Session, cabinetId: Id, paths: readonly GridPath[], add = false) {
   const was = add ? pickedSpacesOf(cabinetId) : [];
   const out = [...was];

@@ -1,14 +1,16 @@
 // Plátno editoru skříně (navrh-editor-skrine 2.2, E1): čelo, svislý řez nebo půdorys skříně. Kresba z jádra
 // (drawCabinetEditorView, drawView) přes stejné vykreslení primitiv jako řez; zvolený dílec je zvýrazněný.
-// Velké plátno: klik vybere dílec (nejbližší k pozorovateli), kolečko přiblíží. Malé: klik ho prohodí s velkým.
-import { editorBoardAt, editorSpaceAt, type Vec2 } from '@bim-light/core';
+// Velké plátno: klik vybere část (session/cabinet-editor-pick.ts), kolečko přiblíží. Malé: klik ho prohodí
+// s velkým.
+import type { Vec2 } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
-import { pickBoard, pickedBoardOf, pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
+import { pickedBoardsOf, pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
+import { editorPick } from '../../session/cabinet-editor-pick.ts';
 import { dimLabelAt, paintFrontOverlay, type DimLabel } from './front-overlay.ts';
 import { DimInput } from './DimInput.tsx';
 import type { Session } from '../../session/session.ts';
@@ -37,19 +39,20 @@ function paint(
   const labels = kind === 'front' ? paintFrontOverlay(ctx, v, s.model, c) : [];
   // Čísla kót pro testy a čtečky (poloha na plátně, hodnota).
   canvas.dataset['dims'] = JSON.stringify(labels.map((l) => [Math.round(l.x), Math.round(l.y), l.dim.value]));
-  const picked = pickedBoardOf(id);
-  const ring = picked && boardRing(s.model, id, kind, picked);
-  if (!ring) return labels;
   ctx.strokeStyle = SELECT;
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ring.forEach((p, i) => {
-    const q = v.toScreen(p);
-    if (i) ctx.lineTo(q.x, q.y);
-    else ctx.moveTo(q.x, q.y);
-  });
-  ctx.closePath();
-  ctx.stroke();
+  for (const b of pickedBoardsOf(id)) {
+    const ring = boardRing(s.model, id, kind, b);
+    if (!ring) continue;
+    ctx.beginPath();
+    ring.forEach((p, i) => {
+      const q = v.toScreen(p);
+      if (i) ctx.lineTo(q.x, q.y);
+      else ctx.moveTo(q.x, q.y);
+    });
+    ctx.closePath();
+    ctx.stroke();
+  }
   return labels;
 }
 
@@ -61,23 +64,17 @@ function fitCanvas(canvas: HTMLCanvasElement, v: Viewport) {
   v.resize(width, height);
 }
 
-/** Klik do pohledu: číslo kóty → políčko; na čele přihrádka (Shift přidá), jinak dílec. */
+/** Klik do pohledu: číslo kóty → políčko; jinak výběr části (editorPick – Ctrl / Shift přidá). */
 function click(s: Session, id: string, kind: EditorViewKind, v: Viewport, q: Vec2, e: MouseEvent, ui: Ui) {
-  const c = s.model.cabinets?.[id];
-  if (!c || kind === 'plan') return;
   const label = dimLabelAt(ui.labels, q.x, q.y);
   if (label) {
     e.preventDefault(); // fokus zůstane políčku kóty, ne plátnu
     return ui.onDim(label);
   }
-  const w = v.toWorld(q);
-  const space = kind === 'front' ? editorSpaceAt(s.model, c, w) : null;
-  // Přednost má dílec do 5 px od kurzoru mimo přihrádky (příčka, bok), jinak přihrádka.
-  if (space) return pickSpaces(s, id, [space], e.shiftKey);
-  pickBoard(s, id, editorBoardAt(s.model, c, kind, w, 5 / v.s));
+  editorPick(s, id, kind, v.toWorld(q), e.ctrlKey || e.metaKey || e.shiftKey, 5 / v.s);
 }
 
-/** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek. */
+/** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců. */
 function keyDown(s: Session, id: string, e: KeyboardEvent) {
   if (e.key === 'Tab' && pickParentSpace(s, id)) e.preventDefault();
   if (e.key === 'Escape') pickSpaces(s, id, []);

@@ -22,3 +22,4 @@ export * from './editor-spaces.ts';
 export * from './spaces.ts';
 export * from './drawers.ts';
 export { frontSpacePath, overlayOf } from './fronts.ts';
+export * from './editor-pick.ts';

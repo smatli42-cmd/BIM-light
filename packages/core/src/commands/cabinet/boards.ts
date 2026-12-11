@@ -35,14 +35,14 @@ export const cabinetSetBoard = defineCommand<
     'rohu x / y / z v lokální soustavě skříně (x po šířce zleva, y do hloubky od čela, z od spodku), ' +
     'rozměry length / width / thickness, vlastní materiál a u dvířek stranu závěsu. useRole = true zruší ' +
     'vlastní materiál (platí materiál role). Úprava dílce z přihrádek ho zamkne (přestavba ho nepřepíše); ' +
-    'locked = false zámek zruší a dílec se vrátí podle přihrádek.',
+    'locked = true dílec zamkne i bez úpravy, locked = false zámek zruší a dílec se vrátí podle přihrádek.',
   group: GROUP,
   params: S.object(
     {
       cabinetId: S.id,
       boardId: { type: 'string', description: 'id dílce (d1, d2…)' },
       useRole: { type: 'boolean', description: 'true = materiál podle role' },
-      locked: { type: 'boolean', description: 'false = zrušit zámek ruční úpravy' },
+      locked: { type: 'boolean', description: 'true = zamknout dílec z přihrádek, false = zrušit zámek' },
       ...BOARD_FIELDS,
     },
     ['cabinetId', 'boardId'],
@@ -52,7 +52,8 @@ export const cabinetSetBoard = defineCommand<
     const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
     checkMaterial(model, p.materialId);
     const edited = LOCKING_FIELDS.some((k) => p[k] !== undefined);
-    const next: Board = { ...b, ...p, ...(b.gen && edited && locked !== false && { locked: true }) };
+    const lock = b.gen && (edited || locked === true) && locked !== false;
+    const next: Board = { ...b, ...p, ...(lock && { locked: true }) };
     if (useRole) delete (next as { materialId?: unknown }).materialId;
     if (locked === false) delete (next as { locked?: unknown }).locked;
     const boards = c.boards.map((x) => (x.id === boardId ? next : x));

@@ -151,3 +151,36 @@
   width: 4rem;
   font-size: 0.85rem;
 }
+/* Lišta ikon editoru skříně (připomínka uživatele 2026-12-11 / 6): nad velkým pohledem, zalamuje se. */
+.cab-editor-big {
+  flex-direction: column;
+}
+.cab-editor-canvas {
+  flex: 1;
+  position: relative;
+  display: flex;
+  min-height: 0;
+}
+.cab-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  padding: 0.15rem 0.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.cab-toolgroup {
+  display: inline-flex;
+  gap: 0.1rem;
+}
+.cab-toolgroup + .cab-toolgroup {
+  border-left: 1px solid var(--line);
+  padding-left: 0.4rem;
+}
+.cab-count input {
+  width: 3rem;
+  margin-left: 0.15rem;
+}
+.cab-summary {
+  margin: 0.2rem 0 0.4rem;
+}

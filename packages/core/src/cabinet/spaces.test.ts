@@ -275,3 +275,15 @@ describe('připomínka 5 – zásuvky (kontrola rozdílu)', () => {
     );
   });
 });
+
+describe('připomínka uživatele 2026-12-11 / 6 – zámek ikonou', () => {
+  it('připomínka 6: locked = true zamkne dílec z přihrádek bez úpravy; přestavba ho nepřepíše', () => {
+    const { f, id, get } = cab();
+    const side = get().boards.find((b) => b.gen === 'side-l')!;
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: side.id, locked: true });
+    f.run('cabinet.setCorpus', { cabinetId: id, height: 2100 });
+    const b = get().boards.find((x) => x.id === side.id)!;
+    expect([b.locked, b.width]).toEqual([true, side.width]);
+  });
+});
+

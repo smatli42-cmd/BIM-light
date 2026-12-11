@@ -132,7 +132,7 @@ function BoardFront({ s, c, b, set }: { s: Session; c: Cabinet; b: Board; set: S
   );
 }
 
-function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
+export function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
   const set: SetBoard = (key, v) => s.run('cabinet.setBoard', { cabinetId: c.id, boardId: b.id, [key]: v });
   const own = b.materialId !== undefined;
   const mats = [['@role', '(podle role)'] as const, ['', '(bez materiálu)'] as const, ...materials(s)];

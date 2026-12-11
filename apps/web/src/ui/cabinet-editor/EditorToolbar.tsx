@@ -1,0 +1,128 @@
+// Lišta ikon editoru skříně nad pohledem (připomínka uživatele 2026-12-11 / 6): dělení, obsah přihrádky,
+// sloučit / srovnat, pant čela, smazat a zámek. Ikona působí na výběr (nic nevybráno = celá skříň); počet
+// dílů, polic a zásuvek určí malé políčko, opakovaný klik na Police / Zásuvky přidá další.
+import { DOOR_OVERLAYS, laidSpaces, OVERLAY_NAMES, type Cabinet, type DoorOverlay } from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import { pickedBoardsOf } from '../../session/cabinet-board.ts';
+import type { Session } from '../../session/session.ts';
+import { IconButton } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/paths.ts';
+import * as act from './editor-actions.ts';
+
+interface Tool {
+  icon: IconName;
+  label: string;
+  testid: string;
+  run: () => void;
+  pressed?: boolean;
+}
+
+const t = (icon: IconName, label: string, testid: string, run: () => void, pressed?: boolean): Tool => ({
+  icon,
+  label,
+  testid,
+  run,
+  ...(pressed !== undefined && { pressed }),
+});
+
+function structure(s: Session, c: Cabinet, n: number, frontOnly: boolean): Tool[] {
+  return [
+    t('cab-split-cols', `Rozdělit svisle na ${n}`, 'tb-split-cols', () =>
+      act.split(s, c, 'cols', n, frontOnly),
+    ),
+    t('cab-split-rows', `Rozdělit vodorovně na ${n}`, 'tb-split-rows', () =>
+      act.split(s, c, 'rows', n, frontOnly),
+    ),
+    t('cab-merge', 'Sloučit dělení', 'tb-merge', () => act.merge(s, c)),
+    t('cab-equal', 'Srovnat na stejné', 'tb-equal', () => act.equal(s, c)),
+  ];
+}
+
+function content(s: Session, c: Cabinet, n: number): Tool[] {
+  const set = (patch: Record<string, unknown>) => () => act.setContent(s, c, patch);
+  return [
+    t('cab-shelves', `Police (${n}; další klik přidá)`, 'tb-shelves', () => act.shelves(s, c, n)),
+    t('cab-door-left', 'Dvířka – závěs vlevo', 'tb-door-left', set({ front: 'door', hinge: 'left' })),
+    t('cab-door-right', 'Dvířka – závěs vpravo', 'tb-door-right', set({ front: 'door', hinge: 'right' })),
+    t('cab-doors', 'Pár dvířek', 'tb-doors', set({ front: 'doors' })),
+    t('cab-drawers', `Zásuvky (${n}; další klik přidá)`, 'tb-drawers', () => act.drawers(s, c, n)),
+    t('cab-filler', 'Výplň (čelo bez otevírání)', 'tb-filler', set({ front: 'filler' })),
+    t('cab-open', 'Otevřená (bez čela)', 'tb-open', set({ front: 'none' })),
+  ];
+}
+
+function hinges(s: Session, c: Cabinet): Tool[] {
+  const [first] = act.targets(c);
+  const sp = first && laidSpaces(c).spaces.find((x) => x.path.join() === first.join())?.panel;
+  const ov = (o: DoorOverlay) =>
+    t(
+      `cab-overlay-${o}`,
+      `Pant ${OVERLAY_NAMES[o]}`,
+      `tb-overlay-${o}`,
+      () => act.setContent(s, c, { overlay: o }),
+      !!sp && sp.front !== 'none' && (sp.overlay ?? 'full') === o,
+    );
+  return DOOR_OVERLAYS.map(ov);
+}
+
+function boards(s: Session, c: Cabinet): Tool[] {
+  const locked = pickedBoardsOf(c.id).some((id) => c.boards.find((b) => b.id === id)?.locked);
+  return [
+    t('trash', 'Smazat dílce / vyprázdnit přihrádku', 'tb-delete', () => act.remove(s, c)),
+    t(
+      'lock',
+      'Zámek ruční úpravy (zamknout / odemknout dílce)',
+      'tb-lock',
+      () => act.toggleLock(s, c),
+      locked,
+    ),
+  ];
+}
+
+const tools = (s: Session, c: Cabinet, n: number, frontOnly: boolean): Tool[][] => [
+  structure(s, c, n, frontOnly),
+  content(s, c, n),
+  hinges(s, c),
+  boards(s, c),
+];
+
+export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
+  const [n, setN] = useState(2);
+  const [frontOnly, setFrontOnly] = useState(false);
+  return (
+    <div class="cab-toolbar" role="toolbar" aria-label="Úpravy skříně" data-testid="cab-toolbar">
+      <label class="cab-count" title="Počet dílů, polic nebo zásuvek">
+        ×
+        <input
+          type="number"
+          min={1}
+          max={12}
+          data-testid="tb-count"
+          value={n}
+          onChange={(e) => setN(Math.min(12, Math.max(1, Math.round(Number(e.currentTarget.value) || 2))))}
+        />
+      </label>
+      <IconButton
+        icon="cab-front-only"
+        label="Dělit jen čelo (bez desky)"
+        testid="tb-front-only"
+        pressed={frontOnly}
+        onClick={() => setFrontOnly(!frontOnly)}
+      />
+      {tools(s, c, n, frontOnly).map((group, i) => (
+        <span key={i} class="cab-toolgroup">
+          {group.map((t) => (
+            <IconButton
+              key={t.testid}
+              icon={t.icon}
+              label={t.label}
+              testid={t.testid}
+              pressed={t.pressed}
+              onClick={t.run}
+            />
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,94 @@
+// Akce lišty ikon editoru skříně (připomínka uživatele 2026-12-11 / 6): působí na výběr – vybrané přihrádky
+// (nic nevybráno = celá skříň) nebo vybrané dílce. Víc přihrádek = jeden krok Zpět (squash), vše příkazy
+// z registru (cabinet.splitSpace / setSpace / mergeSpace / setSpaceSize / deleteBoards / setBoard).
+import { drawerCount, laidSpaces, nodeAt, spacesOf, type Cabinet, type GridPath } from '@bim-light/core';
+import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
+import type { Session } from '../../session/session.ts';
+
+/** Vybrané přihrádky; nic nevybráno (ani dílec) = celá skříň. */
+export function targets(c: Cabinet): GridPath[] {
+  const sp = pickedSpacesOf(c.id);
+  if (sp.length) return [...sp];
+  return pickedBoardsOf(c.id).length ? [] : [[]];
+}
+
+/** Spustí příkaz pro každou přihrádku jako jeden krok Zpět. */
+function each(s: Session, label: string, paths: readonly GridPath[], run: (path: GridPath) => void) {
+  const mark = s.editor.mark();
+  for (const p of paths) run(p);
+  if (paths.length > 1) s.editor.squash(mark, label);
+  s.changed();
+}
+
+const leafOf = (c: Cabinet, path: GridPath) => nodeAt(spacesOf(c), path).kind === 'panel';
+const spaceAt = (c: Cabinet, path: GridPath) =>
+  laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
+
+/** Opakovaný klik přidá: když už je obsah aspoň n, přidá jeden. */
+const bump = (cur: number, n: number) => (cur >= n ? cur + 1 : n);
+
+export function split(s: Session, c: Cabinet, dir: 'cols' | 'rows', count: number, frontOnly: boolean) {
+  const paths = targets(c).filter((p) => leafOf(c, p));
+  each(s, 'Rozdělit přihrádky', paths, (path) =>
+    s.run('cabinet.splitSpace', { cabinetId: c.id, path, dir, count, frontOnly }),
+  );
+  if (paths.length === 1) pickSpaces(s, c.id, [[...(paths[0] as GridPath), 0]]);
+}
+
+export function setContent(s: Session, c: Cabinet, patch: Record<string, unknown>) {
+  const paths = targets(c).filter((p) => leafOf(c, p));
+  each(s, 'Obsah přihrádek', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, ...patch }));
+}
+
+export function shelves(s: Session, c: Cabinet, n: number) {
+  const paths = targets(c).filter((p) => leafOf(c, p));
+  each(s, 'Police', paths, (path) =>
+    s.run('cabinet.setSpace', { cabinetId: c.id, path, shelves: bump(spaceAt(c, path)?.shelves ?? 0, n) }),
+  );
+}
+
+export function drawers(s: Session, c: Cabinet, n: number) {
+  const paths = targets(c).filter((p) => leafOf(c, p));
+  each(s, 'Zásuvky', paths, (path) => {
+    const sp = spaceAt(c, path);
+    const cur = sp?.front === 'drawers' ? drawerCount(sp) : 0;
+    s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'drawers', drawers: bump(cur, n) });
+  });
+}
+
+/** Sloučit: přihrádka = dělení, ve kterém leží; dělení (po Tab) = samo. */
+export function merge(s: Session, c: Cabinet) {
+  const paths = targets(c).filter((p) => p.length || !leafOf(c, p));
+  const at = paths.map((p) => (leafOf(c, p) ? p.slice(0, -1) : p));
+  each(s, 'Sloučit', at, (path) => s.run('cabinet.mergeSpace', { cabinetId: c.id, path }));
+  if (at.length === 1) pickSpaces(s, c.id, at);
+}
+
+export function equal(s: Session, c: Cabinet) {
+  const paths = targets(c).filter((p) => p.length);
+  each(s, 'Srovnat na stejné', paths, (path) =>
+    s.run('cabinet.setSpaceSize', { cabinetId: c.id, path, equal: true }),
+  );
+}
+
+/** Smazat: vybrané dílce; u přihrádek vyprázdnit (otevřená, bez polic). */
+export function remove(s: Session, c: Cabinet) {
+  const boards = pickedBoardsOf(c.id);
+  if (boards.length) {
+    const r = s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: [...boards] });
+    if (r.ok) pickBoard(s, c.id, null);
+    return;
+  }
+  setContent(s, c, { front: 'none', shelves: 0 });
+}
+
+/** Zámek: zamkne vybrané dílce; jsou-li všechny zamčené, odemkne je. */
+export function toggleLock(s: Session, c: Cabinet) {
+  const ids = pickedBoardsOf(c.id).filter((id) => c.boards.find((b) => b.id === id)?.gen);
+  if (!ids.length) return;
+  const all = ids.every((id) => c.boards.find((b) => b.id === id)?.locked);
+  const mark = s.editor.mark();
+  for (const boardId of ids) s.run('cabinet.setBoard', { cabinetId: c.id, boardId, locked: !all });
+  if (ids.length > 1) s.editor.squash(mark, all ? 'Odemknout dílce' : 'Zamknout dílce');
+  s.changed();
+}

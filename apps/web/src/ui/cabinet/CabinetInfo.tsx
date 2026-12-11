@@ -93,7 +93,8 @@ function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
 }
 
 /** Vlastnosti jedné skříně (info box; editor skříně je má vpravo a seznam dílců dole – `parts` false). */
-export function OneCabinet({ s, c, parts = true }: { s: Session; c: Cabinet; parts?: boolean }) {
+export function OneCabinet(p: { s: Session; c: Cabinet; parts?: boolean; boards?: boolean }) {
+  const { s, c, parts = true, boards = true } = p;
   const upd = (key: string, v: unknown) => s.run('cabinet.update', { cabinetId: c.id, [key]: v });
   return (
     <div data-testid="cabinet-sel">
@@ -121,7 +122,7 @@ export function OneCabinet({ s, c, parts = true }: { s: Session; c: Cabinet; par
       <CabinetCorpus s={s} c={c} />
       <CabinetSlope s={s} c={c} />
       <CabinetRoles s={s} c={c} />
-      <CabinetBoards key={c.id} s={s} c={c} />
+      {boards && <CabinetBoards key={c.id} s={s} c={c} />}
       {parts && <CabinetParts s={s} c={c} />}
     </div>
   );
