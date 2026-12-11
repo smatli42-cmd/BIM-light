@@ -117,6 +117,10 @@ export const exportIfc = (model: Model, opts: IfcExportOptions = {}): string =>
  * Export se zprávou (revize 48-1): text souboru, počet zapsaných prvků a prvky, které se zapsat nepodařilo
  * (chybí podlaží nebo typ, chyba geometrie). Vadný prvek export nezastaví.
  */
+/** Jen prvky hlavního modelu (varianty se neexportují). */
+const mainOnly = <T extends { variant: { kind: string } }>(xs: readonly T[]): T[] =>
+  xs.filter((x) => x.variant.kind === 'main');
+
 export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcExportResult {
   // Prvky vyloučené z instancí skupin se neexportují (skupiny-rozbor 8). Stěny, které nejde spočítat (chybí
   // typ, nečíslo v souřadnicích), se vyřadí předem – jinak by s sebou vzaly i sousedy (společné napojení).
@@ -127,35 +131,14 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   for (const s of unusable.items) if (s.id) c.report.skipped.push({ ...s, id: s.id });
   const spatial = writeSpatial(c, m);
   const walls = writeWalls(c, m, spatial);
-  const main = allSlabs(m).filter((s) => s.variant.kind === 'main');
-  const slabs = writeSlabs(c, m, main, spatial.storeys);
+  const slabs = writeSlabs(c, m, mainOnly(allSlabs(m)), spatial.storeys);
   writeSlabOpenings(c, m, slabs.byId);
-  const roofs = writeRoofs(
-    c,
-    m,
-    allRoofs(m).filter((r) => r.variant.kind === 'main'),
-    spatial.storeys,
-  );
-  const beams = writeBeams(
-    c,
-    m,
-    allBeams(m).filter((b) => b.variant.kind === 'main'),
-    spatial.storeys,
-  );
+  const roofs = writeRoofs(c, m, mainOnly(allRoofs(m)), spatial.storeys);
+  const beams = writeBeams(c, m, mainOnly(allBeams(m)), spatial.storeys);
   const windows = writeWindows(c, m);
   const roofWindows = writeRoofWindows(c, m, roofs.byId, spatial.storeys);
-  const railings = writeRailings(
-    c,
-    m,
-    allRailings(m).filter((r) => r.variant.kind === 'main'),
-    spatial.storeys,
-  );
-  const stairs = writeStairs(
-    c,
-    m,
-    allStairs(m).filter((s) => s.variant.kind === 'main'),
-    spatial.storeys,
-  );
+  const railings = writeRailings(c, m, mainOnly(allRailings(m)), spatial.storeys);
+  const stairs = writeStairs(c, m, mainOnly(allStairs(m)), spatial.storeys);
   writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, roofWindows, railings, stairs]);
   connectRailings(c, m, stairs.byId, railings.byId);
   writeSpaces(c, m, spatial.storeys);
