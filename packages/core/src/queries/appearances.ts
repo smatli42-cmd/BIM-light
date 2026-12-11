@@ -1,7 +1,7 @@
 // Dotaz na knihovnu povrchů (navrh-povrchove-srafy 4.6, 8): AI z něj vybere povrch pro materiál nebo přetření.
 import { searchAppearances } from '../appearance/search.ts';
 import { categoryLabel } from '../appearance/types.ts';
-import { appearanceUsage } from '../commands/appearance/appearance.ts';
+import { appearanceUsages } from '../commands/appearance/appearance.ts';
 import { S } from '../commands/schema.ts';
 import { findHatch } from '../hatch/project.ts';
 import { defineQuery } from './types.ts';
@@ -17,6 +17,7 @@ export const appearanceList = defineQuery<{ q?: string; category?: string }, unk
   group: 'Povrchy',
   params: S.object({ q: { type: 'string' }, category: { type: 'string' } }, []),
   run(m, p) {
+    const usage = appearanceUsages(m);
     return searchAppearances(m.display, p.q, p.category).map((a) => ({
       id: a.id,
       name: a.name,
@@ -29,7 +30,7 @@ export const appearanceList = defineQuery<{ q?: string; category?: string }, unk
       angle: a.angle,
       texture: a.texture?.url ?? null,
       inProject: !!m.display.appearances?.[a.id],
-      usage: appearanceUsage(m, a.id),
+      usage: usage.get(a.id) ?? { materials: 0, faces: 0 },
     }));
   },
 });

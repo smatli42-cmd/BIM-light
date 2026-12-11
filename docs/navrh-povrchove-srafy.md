@@ -347,7 +347,7 @@ generuje formulář, kontrola i nástroj AI.
 **Krok AI scénáře** (`ai/scenario-surface-patterns.test.ts`): „Severní fasádu obloží modřínovými prkny 140
 svisle, terasu prkny 145 kolmo k domu a střechu pálenou taškou.“
 1. `hatch.list` → modelové šrafy;
-2. `material.create` „Modřín fasádní“ + `surfaceHatchId: hatch.prkna-140`, `surfaceHatchAngle: 90`;
+2. `appearance.list` (q „modřín prkna“) najde povrch Modřín – prkna svisle 140 (hatch.prkna-140);
 3. `surface.paint` na `wall:opp` severní stěny;
 4. `surface.setPattern` desky terasy `top`, `angle: 90`;
 5. `surface.faces` a `surface.patternLines` → počet prken odpovídá délce / 140.
