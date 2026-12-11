@@ -26,6 +26,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   railingTypes: ['Typ zábradlí', 'typ zábradlí'],
   railingRules: ['Pravidla zábradlí', 'sada pravidel zábradlí'],
   cabinets: ['Skříň', 'skříň'],
+  cabinetTypes: ['Typ skříně', 'typ skříně'],
   compositions: ['Skladba', 'skladba'],
   elements: ['Prvek', 'prvek'],
   openings: ['Otvor', 'otvor'],

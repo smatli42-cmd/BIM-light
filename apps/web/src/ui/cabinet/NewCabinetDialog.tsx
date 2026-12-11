@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import { openCabinetEditor } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import { CabinetLibrary } from './CabinetLibrary.tsx';
 
 interface Form {
   width: number;
@@ -85,6 +86,7 @@ export function NewCabinetDialog({ s, onClose }: { s: Session; onClose: () => vo
           </button>
           <button onClick={onClose}>Zrušit</button>
         </div>
+        <CabinetLibrary s={s} onDone={onClose} />
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ import { Editor3D } from './Editor3D.tsx';
 import { EditorProps } from './EditorProps.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
 import { PartsBar } from './PartsBar.tsx';
+import { SaveTypeButton } from './SaveTypeButton.tsx';
 
 /** Pohledy editoru: tři výkresy a 3D (připomínka uživatele 6 – velké okno jde přepnout i na 3D). */
 type Kind = EditorViewKind | '3d';
@@ -68,6 +69,7 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
       >
         Legenda dílců
       </button>
+      <SaveTypeButton s={s} c={c} />
       <button disabled title="Výkres atypu přijde s výkresovými listy (N2)">
         Výkres atypu
       </button>

@@ -246,6 +246,16 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     expect(backs()).toHaveLength(0);
     c.ai.call('cabinet.restoreBoards', { cabinetId: id });
     expect(backs().length).toBeGreaterThan(0);
+    // Připomínka uživatele 2026-12-11 – 2: uložit do knihovny skříní a vložit z ní.
+    const [typeId] = c.ai.call<string[]>('cabinetType.save', { cabinetId: id, name: 'Kuchyň spodní' });
+    const lib = c.ai.call<{ id: string; name: string }[]>('cabinetType.list', {});
+    expect(lib.map((t) => t.name)).toContain('Kuchyň spodní');
+    const placed = c.ai.call<string[]>('cabinetType.place', {
+      typeId,
+      storeyId: c.storeyId,
+      point: { x: 9000, y: 0 },
+    });
+    expect(placed).toHaveLength(1);
     // E3: madlo na dvířka pravé přihrádky – AI ho najde v seznamu kování.
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'bar', length: 128 } });
     const [parts] = c.ai.call<{ fittings: { name: string; count: number }[] }[]>('cabinet.parts', {

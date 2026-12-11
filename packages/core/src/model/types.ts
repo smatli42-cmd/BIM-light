@@ -36,7 +36,7 @@ import type { DraftItem } from '../drafting/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
-import type { Cabinet } from '../cabinet/types.ts';
+import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
 export const SCHEMA_VERSION = 89;
@@ -184,6 +184,8 @@ export interface Model {
   readonly railingRules: Readonly<Record<Id, RailingRules>>;
   /** Skříně na míru (návrh nábytku N1, IfcFurniture): sestava dílců v lokální soustavě skříně. */
   readonly cabinets: Readonly<Record<Id, Cabinet>>;
+  /** Knihovna skříní (typy skříní, připomínka uživatele 2026-12-11 – 2): uložená těla skříní k vložení. */
+  readonly cabinetTypes: Readonly<Record<Id, CabinetType>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

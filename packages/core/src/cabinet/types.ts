@@ -6,7 +6,7 @@
 import type { CabinetHandleSpec } from './handles.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import type { Status, VariantRef } from '../model/types.ts';
+import type { LibraryRef, Status, VariantRef } from '../model/types.ts';
 import type { GridNode } from '../panel-grid/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 
@@ -191,6 +191,24 @@ export interface CorpusParams {
   /** Jednokřídlá dvířka: strana závěsu. */
   readonly hinge?: DoorHinge;
 }
+
+/**
+ * Typ skříně – položka knihovny skříní (připomínka uživatele 2026-12-11 – 2; základ 21 typ = kopie s odkazem
+ * na knihovnu): uložené tělo skříně bez umístění. Vložení do projektu = nová skříň s kopií těla; přenáší se
+ * šablonou a „Převzít nastavení“ jako ostatní typy (část cabinetTypes).
+ */
+export interface CabinetType {
+  readonly id: Id;
+  readonly name: string;
+  readonly source?: LibraryRef;
+  readonly body: CabinetBody;
+}
+
+/** Skříň bez umístění a stavu (tělo typu skříně). */
+export type CabinetBody = Omit<
+  Cabinet,
+  'id' | 'ifcClass' | 'category' | 'discipline' | 'status' | 'variant' | 'storeyId' | 'position' | 'angle'
+>;
 
 export interface Cabinet {
   readonly id: Id;

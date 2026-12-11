@@ -89,3 +89,23 @@ export const cabinetAutoDimsQuery = defineQuery<{ cabinetId: string; view: 'fron
     }));
   },
 });
+
+export const cabinetTypeList = defineQuery<Record<string, never>, unknown>({
+  name: 'cabinetType.list',
+  label: 'Knihovna skříní',
+  description:
+    'Typy skříní v knihovně skříní projektu (připomínka uživatele – uložit a vložit skříň): id, name, ' +
+    'size (šířka, výška, hloubka, mm) a source (odkaz na knihovnu, když typ přišel z šablony). Vložení: cabinetType.place.',
+  group: 'Nábytek',
+  params: S.object({}, []),
+  run: (m: Model) =>
+    Object.values(m.cabinetTypes ?? {}).map((t) => {
+      const c = t.body.corpus;
+      return {
+        id: t.id,
+        name: t.name,
+        size: c ? { width: c.width, height: c.height, depth: c.depth } : null,
+        source: t.source ?? null,
+      };
+    }),
+});

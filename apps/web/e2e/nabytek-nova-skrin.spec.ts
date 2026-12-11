@@ -58,3 +58,22 @@ test(`${P} 3: smazaná dvířka se po rozdělení nevrátí; Obnovit smazané d�
   await page.getByTestId('tb-boards-restore').click();
   expect(await doors()).toBe(2);
 });
+
+test(`${P} 2: Uložit do knihovny skříní a vložit z knihovny v dialogu Nová skříň`, async ({ page }) => {
+  await emptyProject(page);
+  await page.getByTestId('new-cabinet').click();
+  await page.getByTestId('new-cab-width').fill('1100');
+  await page.getByTestId('new-cab-create').click();
+  await page.getByTestId('cab-editor-save-type').click();
+  await page.getByTestId('cab-save-type-name').fill('Botník 110');
+  await page.getByTestId('cab-save-type-ok').click();
+  await page.getByTestId('new-cabinet').click();
+  const item = page.getByTestId('cabinet-type');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('Botník 110');
+  await expect(item).toContainText('1100');
+  await item.getByTestId('cabinet-type-place').click();
+  await expect(page.getByTestId('new-cabinet-dialog')).toHaveCount(0);
+  await expect.poll(async () => (await cabinets(page)).length).toBe(2);
+  await expect(page.getByTestId('cab-editor-props')).toBeVisible();
+});

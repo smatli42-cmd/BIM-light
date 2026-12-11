@@ -69,6 +69,7 @@ type BaseModel = Omit<
   | 'railingTypes'
   | 'railingRules'
   | 'cabinets'
+  | 'cabinetTypes'
   | 'groups'
   | 'groupTypes'
   | 'drafts'
@@ -118,6 +119,7 @@ type CoreProject = Omit<
   | 'railingTypes'
   | 'railingRules'
   | 'cabinets'
+  | 'cabinetTypes'
 >;
 
 function emptyProject(newId: IdGenerator, name: string): CoreProject {

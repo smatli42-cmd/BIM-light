@@ -229,3 +229,18 @@
   flex-direction: column;
   gap: 2px;
 }
+.cabinet-library ul {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  max-height: 200px;
+  overflow: auto;
+}
+.cabinet-library li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cabinet-library li > span {
+  flex: 1;
+}
