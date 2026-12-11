@@ -17,3 +17,4 @@ export * from './slope.ts';
 export * from './cover.ts';
 export * from './snap.ts';
 export * from './section.ts';
+export * from './editor-view.ts';

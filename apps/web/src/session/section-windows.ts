@@ -49,6 +49,23 @@ export function openRoomElevation(s: Session, id: Id) {
   showPlanTab(s, s.active, { kind: 'roomElevation', id });
 }
 
+/** Otevře editor skříně v okně, ve kterém se pracuje (navrh-editor-skrine 2.1). */
+export function openCabinetEditor(s: Session, id: Id) {
+  if (!s.model.cabinets?.[id]) return;
+  leave3D(s, s.viewId);
+  s.menu = null;
+  // Vlastnosti v editoru patří vybrané skříni (výběr dílce, info box).
+  s.selection.only('cabinetIds', [id]);
+  showPlanTab(s, s.active, { kind: 'cabinet', id });
+}
+
+/** Skříň, jejíž editor okno ukazuje (smazaná skříň = zase půdorys / řez). */
+export function windowCabinet(s: Session, index: number): Id | null {
+  const w = s.windows[index];
+  const t = w && currentTab(s, w);
+  return t?.kind === 'cabinet' && s.model.cabinets?.[t.id] ? t.id : null;
+}
+
 /** Rozvinutý pohled, který okno ukazuje (smazaný = zase půdorys / řez). */
 export function windowRoomElevation(s: Session, index: number): RoomElevation | null {
   const w = s.windows[index];

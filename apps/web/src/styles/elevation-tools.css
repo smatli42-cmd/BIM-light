@@ -73,3 +73,59 @@
   flex-wrap: wrap;
   gap: 0.3rem;
 }
+
+/* Editor skříně (navrh-editor-skrine 2.2): velké čelo + malé řez a půdorys, vlastnosti vpravo, dílce dole. */
+.cab-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.cab-editor-views {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.4rem;
+}
+.cab-editor-big {
+  flex: 3;
+  position: relative;
+  min-width: 0;
+  display: flex;
+}
+.cab-editor-side {
+  flex: 1;
+  min-width: 10rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.cab-editor-thumb {
+  flex: 1;
+  position: relative;
+  display: flex;
+  min-height: 0;
+  border: 1px solid var(--line);
+}
+.cab-editor-main,
+.cab-editor-small {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.cab-editor-small {
+  cursor: pointer;
+}
+.cab-editor-props {
+  width: 20rem;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  padding: 0.4rem;
+}
+.cab-editor-parts {
+  max-height: 12rem;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 0.2rem 0.4rem;
+}

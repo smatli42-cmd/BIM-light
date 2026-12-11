@@ -78,18 +78,25 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
     description:
       'Přepne editor typu okna / dveří (jako tlačítka ⇄ v editorech): types = základní editor typů (všechny ' +
       'parametry, pohled a náhled půdorysné značky), graphic = grafický editor okna (členění, křídla), none = ' +
-      'zavřít. typeId chybí = typ otevřeného editoru, jinak typ vybraného okna. Model ani Zpět nemění.',
+      'zavřít. typeId chybí = typ otevřeného editoru, jinak typ vybraného okna. cabinet = editor skříně ' +
+      '(čelo, řez, půdorys, vlastnosti a dílce) v pracovním okně pro cabinetId (cabinet_list). Model ani Zpět nemění.',
     inputSchema: {
       type: 'object',
       properties: {
-        open: { type: 'string', enum: ['types', 'graphic', 'none'] },
+        open: { type: 'string', enum: ['types', 'graphic', 'none', 'cabinet'] },
         typeId: { type: 'string', description: 'id typu okna / dveří (windowType_list)' },
+        cabinetId: { type: 'string', description: 'id skříně pro open: cabinet (cabinet_list)' },
       },
       required: ['open'],
       additionalProperties: false,
     },
     readOnly: true,
-    examples: [{ open: 'types' }, { open: 'graphic', typeId: 'wt-1' }, { open: 'none' }],
+    examples: [
+      { open: 'types' },
+      { open: 'graphic', typeId: 'wt-1' },
+      { open: 'none' },
+      { open: 'cabinet', cabinetId: 'cab-1' },
+    ],
   },
 ];
 

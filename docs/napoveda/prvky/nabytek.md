@@ -82,6 +82,15 @@ schované za dvířky **čárkovaně**. Svislý řez skříní ukáže každý p
 i se šikminou a zaklopením. Položky *Nábytek › Otevírání dvířek v pohledu* a *Dílce za dvířky* jdou ve stylu
 vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14** a **Řez A14**.
 
+## Editor skříně
+
+Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvakrát klikni, případně Ctrl+T). Editor
+se otevře jako **záložka pracovního okna**: uprostřed velké **čelo** (pohled zepředu, 1 : 20), vedle malý
+**řez** a **půdorys** – klik na malý pohled ho prohodí s velkým. Klik do velkého pohledu vybere dílec, který je
+nejblíž k tobě (v čele dvířka, v řezu police); jeho rozměry, roli a materiál upravíš vpravo, dole je seznam
+dílců. Editor je jen jiný pohled na tentýž model: změna je hned i v půdorysu a ve 3D, Ctrl+Z ji vrátí. Okno
+zavřeš křížkem na záložce. Tlačítko *Výkres atypu* přijde s výkresovými listy.
+
 ## Příkazy
 
 <!-- generuje: prikazy Nábytek -->

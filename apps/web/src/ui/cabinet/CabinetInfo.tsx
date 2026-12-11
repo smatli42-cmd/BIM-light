@@ -10,6 +10,7 @@ import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
 import { CabinetParts } from './CabinetParts.tsx';
 import { CabinetSlope } from './CabinetSlope.tsx';
 import { Txt } from './fields.tsx';
+import { openCabinetEditor } from '../../session/section-windows.ts';
 
 const DOORS = [
   ['0', 'Bez dvířek'],
@@ -91,11 +92,17 @@ function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
   );
 }
 
-function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
+/** Vlastnosti jedné skříně (info box; editor skříně je má vpravo a seznam dílců dole – `parts` false). */
+export function OneCabinet({ s, c, parts = true }: { s: Session; c: Cabinet; parts?: boolean }) {
   const upd = (key: string, v: unknown) => s.run('cabinet.update', { cabinetId: c.id, [key]: v });
   return (
     <div data-testid="cabinet-sel">
       <Section title="Skříň">
+        {parts && (
+          <button data-testid="cabinet-open-editor" onClick={() => openCabinetEditor(s, c.id)}>
+            Upravit v editoru
+          </button>
+        )}
         <Txt label="Označení atypu" testid="cabinet-mark" value={c.mark} on={(v) => upd('mark', v)} />
         <Txt label="Název" testid="cabinet-name" value={c.name} on={(v) => upd('name', v)} />
         <Num
@@ -115,7 +122,7 @@ function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
       <CabinetSlope s={s} c={c} />
       <CabinetRoles s={s} c={c} />
       <CabinetBoards key={c.id} s={s} c={c} />
-      <CabinetParts s={s} c={c} />
+      {parts && <CabinetParts s={s} c={c} />}
     </div>
   );
 }

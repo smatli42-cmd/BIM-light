@@ -125,3 +125,34 @@ test('nábytek – šikmina (připomínka 2026-12-11): zámek ruční šikminy, 
   await page.keyboard.press('Control+z');
   await expect(page.getByTestId('cabinet-parts')).toContainText('zaklopení');
 });
+
+test('navrh-editor-skrine E1: tlačítko Upravit v editoru – záložka okna, čelo + malé pohledy, klik vybere dílec, prohození', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 800,
+    height: 2000,
+    depth: 600,
+    doors: 2,
+  });
+  await clickAt(page, 400, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  await expect(page.getByTestId('cab-editor-title')).toContainText('Editor skříně');
+  await expect(page.getByTestId('cab-editor-props')).toBeVisible();
+  const win = page.getByTestId('window');
+  await expect(win.getByTestId('cabinet-parts')).toBeVisible();
+  const main = page.getByTestId('cab-editor-main');
+  await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(10);
+  // Klik do čtvrtiny šířky v půli výšky: dvířka (jsou před policemi) – zvýraznění v seznamu dílců.
+  const box = (await main.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.42, box.y + box.height * 0.5);
+  await expect(win.getByTestId('cabinet-board')).toBeVisible();
+  await expect(win.getByTestId('cabinet-board-role')).toHaveValue('door');
+  await page.getByTestId('cab-editor-small-section').click();
+  await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
+});

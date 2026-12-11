@@ -121,6 +121,23 @@ Akceptační list:
     zatím nemá – velká věc mimo nábytek, ke schválení uživatelem.
 21. Úhlopříčky jen na čele dvířek mířícím k pozorovateli (Archicad / Revit: značka otevírání v pohledu zepředu);
     zezadu a z boku se nekreslí.
-22. „Za dvířky“ = dílec celý uvnitř obálky všech dvířek a celý dál od pozorovatele než dvířka (dvoukřídlá
-    dvířka zakrývají společně přes spáru).
+22. „Za dvířky“ = dílec celý zakrytý dvířky před ním (po jednotlivých dvířkách, přes spáru do 5 mm; otevřená
+    nika mezi dvířky zakrytá není – kontrola rozdílu N2a).
 
+## E1 – okno editoru skříně (hotovo, ke schválení; `docs/navrh-editor-skrine.md`)
+
+Akceptační list:
+1. Vybraná skříň › *Upravit v editoru*, dvojklik nebo Ctrl+T → záložka „Editor skříně · A14“ v pracovním okně.
+2. Velké čelo 1 : 20 se šikminou, stěnou a podlahou kolem; malý řez a půdorys, klik je prohodí s velkým.
+3. Klik do čela vybere dvířka (jsou před policí), v řezu polici; dílec je zvýrazněný, vpravo jeho vlastnosti.
+4. Změna v editoru (rozměr dílce, šikmina) je hned v půdorysu, 3D i seznamu dílců dole; Ctrl+Z ji vrátí.
+5. AI: `app.editor { open: 'cabinet', cabinetId }` otevře editor; smazaná skříň → okno ukáže zase půdorys.
+
+## Rozhodl Code E1 (k potvrzení)
+
+23. Pohledy editoru jsou dočasné řezy (neukládají se): čelo 600 mm před skříní, řez středem šířky, pohled
+    doprava; kreslí je jádro řezů, takže ukazují i okolí. Podrobnost jemná, měřítko 1 : 20 (výkres atypu).
+24. Editor nemá vlastní ukázkovou scénu – stačí `?ukazka=nabytek&flags=nabytek` (skříň A14) a tlačítko
+    v info boxu; stav okna (záložka) je rozhraní, ne model. Scénář AI = nástroj `app.editor`, ne nový příkaz.
+25. Vlastnosti vpravo jsou tytéž sekce jako v info boxu (bez seznamu dílců, ten je dole); kóty v pohledech
+    a tažení hran až v E2 (přihrádky).

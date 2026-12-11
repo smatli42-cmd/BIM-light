@@ -21,6 +21,7 @@ function tabIcon(s: Session, t: ViewTab): IconName {
   if (t.kind === 'schedule') return 'table';
   if (t.kind === '3d') return 'cube';
   if (t.kind === 'roomElevation') return 'elevation';
+  if (t.kind === 'cabinet') return 'cabinet';
   return s.model.sections[t.id]?.kind === 'elevation' ? 'elevation' : 'section';
 }
 
@@ -34,6 +35,10 @@ export function tabLabel(s: Session, t: ViewTab): string {
   if (t.kind === 'section') return s.model.sections[t.id]?.name ?? '?';
   if (t.kind === 'schedule') return s.model.schedules[t.id]?.name ?? '?';
   if (t.kind === 'roomElevation') return s.model.roomElevations[t.id]?.name ?? '?';
+  if (t.kind === 'cabinet') {
+    const c = s.model.cabinets?.[t.id];
+    return c ? `Editor skříně · ${c.mark}` : '?';
+  }
   return s.model.views3d[t.id]?.name ?? '?';
 }
 
