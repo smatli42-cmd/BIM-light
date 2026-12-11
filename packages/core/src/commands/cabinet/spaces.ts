@@ -122,7 +122,10 @@ export const cabinetSplitSpace = defineCommand<{
           };
           return s;
         }),
-      (r) => removedAfterSplit(r, path, Math.round(count)),
+      (r) => {
+        const old = nodeAt(spacesOf(cabinetOf(model, cabinetId)), path) as CabinetSpace;
+        return removedAfterSplit(r, path, Math.round(count), old.front === 'doors' && dir === 'cols');
+      },
     );
   },
 });

@@ -123,11 +123,6 @@ export type CabinetDimView = 'front' | 'section' | 'plan';
 export const CABINET_DIM_VIEWS: readonly CabinetDimView[] = ['front', 'section', 'plan'];
 
 /**
- * Vlastní kóta pohledu skříně (připomínka uživatele 2026-12-11 / 4): dva body v lokální soustavě skříně
- * (podle pohledu) a odsazení kótovací čáry od bodu a v pohledu (mm). Kóta je vodorovná nebo svislá podle
- * delšího průmětu; pohne se se skříní.
- */
-/**
  * Vlastní kóta pohledu skříně – řetězová (připomínka uživatele 2026-12-11 – 4): body v lokální soustavě
  * pohledu (aspoň dva), kóta vodorovná / svislá podle prvního a posledního bodu, offset = odsazení kótovací
  * čáry od prvního bodu (mm, libovolně daleko mimo skříň).

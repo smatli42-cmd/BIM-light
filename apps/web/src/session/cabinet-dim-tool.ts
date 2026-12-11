@@ -45,8 +45,9 @@ export function dimToolFinish(s: Session, id: Id, o: Vec2 | null): boolean {
   const c = s.model.cabinets?.[id];
   if (!c || !tool || tool.cabinetId !== id || !tool.view || tool.pts.length < 2 || !o) return false;
   const { view, pts } = tool;
-  tool = { ...tool, pts: [] };
-  s.run('cabinet.addDim', { cabinetId: id, ...dimFromView(s.model, c, view, pts, o) });
+  // Rozdělaný řetěz zmizí jen po uložení; chybu (body bez rozdílu podél kóty) ukáže hláška.
+  if (s.run('cabinet.addDim', { cabinetId: id, ...dimFromView(s.model, c, view, pts, o) }).ok)
+    tool = { ...tool, pts: [] };
   return true;
 }
 

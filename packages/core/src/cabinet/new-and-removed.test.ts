@@ -64,4 +64,25 @@ describe('nová skříň od nuly a trvalé mazání dílců', () => {
     expect(role('back').length).toBeGreaterThan(0);
     expect(c().removed ?? []).toEqual([]);
   });
+
+  it(`${P} 3 / kontrola: smazané třetí čelo zásuvky se po rozdělení nevrátí`, () => {
+    const { f, id, role } = cab();
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], front: 'drawers', drawers: 4 });
+    const fronts = () => role('drawerFront').sort((a, b) => a.z - b.z);
+    const third = fronts()[2]!;
+    f.run('cabinet.deleteBoards', { cabinetId: id, boardIds: [third.id] });
+    expect(fronts()).toHaveLength(3);
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    expect(fronts().length).toBe(6);
+  });
+
+  it(`${P} 3 / kontrola: sloučení vezme smazané dílce jen z první přihrádky (nová dvířka v ní zůstanou)`, () => {
+    const { f, id, role } = cab({ doors: 1 });
+    f.run('cabinet.deleteBoards', { cabinetId: id, boardIds: role('door').map((b) => b.id) });
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'door' });
+    expect(role('door')).toHaveLength(1);
+    f.run('cabinet.mergeSpace', { cabinetId: id, path: [0] });
+    expect(role('door')).toHaveLength(1);
+  });
 });

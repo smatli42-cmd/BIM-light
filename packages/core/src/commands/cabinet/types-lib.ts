@@ -88,6 +88,8 @@ export const cabinetTypePlace = defineCommand<PlaceParams>({
     const free: Cabinet = {
       ...head,
       ...t.body,
+      // Označení atypu je jedinečné pro skříň – vložená kopie začne bez něj (kontrola rozdílu).
+      mark: '',
       status: p.status ?? 'new',
       variant: ctx.variant,
       storeyId,
