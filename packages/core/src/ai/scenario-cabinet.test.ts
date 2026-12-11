@@ -1,7 +1,8 @@
 // AI scénář – nábytek na míru N1 (docs/navrh-nabytek-na-miru.md): jen JSON voláními skříň zády ke stěně
 // místnosti z pomůcky korpus, kontrola dílců dotazem cabinet.list, změna materiálu dvířek (role), úprava
 // jednoho dílce, nové rozměry pomůckou a smazání; N1b: dílec navíc, seznam dílců (cabinet.parts), smazání dílce;
-// šikmina (připomínka 2026-12-11): ruční šikmina se zámkem, zaklopení v seznamu dílců, odemknutí.
+// šikmina (připomínka 2026-12-11): ruční šikmina se zámkem, zaklopení v seznamu dílců, odemknutí;
+// N2a: svislý řez skříní – section.elements vrátí skříň mezi proříznutými prvky.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -130,5 +131,34 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     expect(cab?.slope.manual).toBeNull();
     const plain = must(c.ai.call<Parts>('cabinet.parts', { cabinetId: id })[0]).parts;
     expect(plain.some((p) => p.name === 'zaklopení')).toBe(false);
+  });
+
+  it(`${P} N2a / svislý řez skříní: skříň mezi proříznutými prvky, v pohledu za rovinou`, () => {
+    const c = start();
+    const [id] = c.ai.call<string[]>('cabinet.create', {
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      width: 820,
+      height: 1500,
+      depth: 280,
+      shelves: 2,
+      doors: 2,
+    });
+    const [cut] = c.ai.call<string[]>('section.create', {
+      start: { x: 410, y: -1000 },
+      end: { x: 410, y: 1000 },
+      direction: 'left',
+    });
+    type Content = { cut: { elementId: string; category: string }[]; seen: { elementId: string }[] };
+    const inCut = c.ai.call<Content>('section.elements', { sectionId: cut });
+    expect(inCut.cut.find((r) => r.elementId === id)?.category).toBe('furniture');
+    const [view] = c.ai.call<string[]>('section.create', {
+      start: { x: -500, y: -1000 },
+      end: { x: 1500, y: -1000 },
+      direction: 'left',
+      kind: 'elevation',
+    });
+    const front = c.ai.call<Content>('section.elements', { sectionId: view });
+    expect(front.seen.some((r) => r.elementId === id)).toBe(true);
   });
 });

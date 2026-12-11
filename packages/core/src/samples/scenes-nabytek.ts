@@ -49,7 +49,8 @@ export const CABINET_SCENE: Sample = {
     'skříň A12 (1600 × 2200 × 600, čtyři police). Zkus: Zobrazení › podrobnost hrubá / střední / jemná ' +
     '(obrys → korpus a dvířka se značkou otevírání → všechny dílce, zakryté čárkovaně); klikni na skříň – ' +
     'info box ukáže rozměry, role a dílce (klik na dílec ho vybere); změň počet dvířek nebo polic; &3d ' +
-    'ukáže dílce. Nástroj Skříň (?flags=nabytek): klik k zdi postaví skříň zády ke stěně.',
+    'ukáže dílce. Nástroj Skříň (?flags=nabytek): klik k zdi postaví skříň zády ke stěně. Řezy Pohled A14 ' +
+    'a Řez A14: čelo s úhlopříčkami otevírání, police za dvířky čárkovaně, proříznuté dílce.',
   build(c) {
     attic(c);
     cabinetAt(c, vec(600, 2500), {
@@ -71,6 +72,19 @@ export const CABINET_SCENE: Sample = {
       doors: 2,
       mark: 'A12',
       name: 'Šatní skříň pod šikminou',
+    });
+    // N2a: pohled na čelo A14 (rovina před skříní, díváme se ke štítu) a svislý řez jejím středem.
+    c.run('section.create', {
+      start: vec(1500, 1600),
+      end: vec(1500, 3400),
+      direction: 'left',
+      name: 'Pohled A14',
+    });
+    c.run('section.create', {
+      start: vec(1500, 2500),
+      end: vec(-600, 2500),
+      direction: 'left',
+      name: 'Řez A14',
     });
   },
 };

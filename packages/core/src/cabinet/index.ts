@@ -16,3 +16,4 @@ export * from './parts.ts';
 export * from './slope.ts';
 export * from './cover.ts';
 export * from './snap.ts';
+export * from './section.ts';

@@ -1,0 +1,62 @@
+// Nábytek N2a – skříň v pohledu a řezu (navrh-nabytek-na-miru 4, N2; vzor výkresu kap. 3a): pohled na čelo
+// s úhlopříčkami otevírání (vrchol na straně závěsů) a policemi za dvířky čárkovaně, svislý řez s dílci
+// proříznutými každý zvlášť.
+import { describe, expect, it } from 'vitest';
+import { vec } from '../geometry/index.ts';
+import { drawSection } from '../section/draw.ts';
+import { effectiveFrame } from '../section/frame.ts';
+import { sectionStairs } from '../section/stairs.ts';
+import { fixture } from '../testing/fixture.ts';
+
+const N = 'navrh-nabytek N2a';
+
+function scene(kind: 'elevation' | 'section') {
+  const f = fixture();
+  const [id] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: vec(0, 0),
+    width: 820,
+    height: 1500,
+    depth: 280,
+    plinth: 80,
+    shelves: 2,
+    doors: 2,
+  });
+  // Pohled zepředu (čelo je na y = 0, skříň sahá do +y); řez napříč středem skříně.
+  const line =
+    kind === 'elevation'
+      ? { start: vec(-500, -1000), end: vec(1500, -1000) }
+      : { start: vec(410, -1000), end: vec(410, 1000) };
+  const [sid] = f.run('section.create', { ...line, direction: 'left', kind });
+  return { f, id: id as string, sid: sid as string };
+}
+
+describe(N, () => {
+  it(`${N} 1: pohled na čelo – dvě značky otevírání s vrcholem u závěsů, police za dvířky čárkovaně`, () => {
+    const { f, id, sid } = scene('elevation');
+    const ps = drawSection(f.model, sid).primitives.filter((p) => p.source.elementId === id);
+    const marks = ps.filter((p) => p.source.role.startsWith('otevírání'));
+    expect(marks).toHaveLength(2);
+    for (const m of marks) {
+      if (m.kind !== 'line') continue;
+      const [a, apex, b] = m.points;
+      expect(a!.x).toBeCloseTo(b!.x, 6);
+      expect(apex!.x).not.toBeCloseTo(a!.x, 0);
+      expect(m.stroke.lineType).toBe('dashed-fine');
+    }
+    const hidden = ps.filter((p) => p.source.role.startsWith('skrytý dílec'));
+    expect(hidden.length).toBeGreaterThanOrEqual(2);
+    for (const h of hidden) if (h.kind === 'line') expect(h.stroke.lineType).not.toBe('solid');
+  });
+
+  it(`${N} 2: svislý řez – každý proříznutý dílec je samostatný řezaný kus, značky otevírání v řezu nejsou`, () => {
+    const { f, id, sid } = scene('section');
+    const s = f.model.sections[sid]!;
+    const { cut } = sectionStairs(f.model, s, effectiveFrame(f.model.sectionPresets, s));
+    const mine = cut.filter((c) => c.elementId === id).flatMap((c) => c.pieces);
+    // Řez středem: dno, strop, sokl, 2 police, záda, obě dvířka (spára mezi nimi je 3 mm vedle) – aspoň 6 kusů.
+    expect(mine.length).toBeGreaterThanOrEqual(6);
+    const ps = drawSection(f.model, sid).primitives.filter((p) => p.source.elementId === id);
+    expect(ps.some((p) => p.source.role.startsWith('otevírání'))).toBe(false);
+  });
+});

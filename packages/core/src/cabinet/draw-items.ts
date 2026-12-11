@@ -74,4 +74,26 @@ export const CABINET_ITEMS = [
       fine: OPENING,
     },
   },
+  {
+    key: 'cabinet.viewOpening',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Otevírání dvířek v pohledu',
+    description:
+      'Pohled a řez (N2): úhlopříčky otevírání na čele dvířek – vrchol uprostřed strany závěsů (ČSN 01 3420, ' +
+      'jako u oken), drobně čárkovaně tenkým perem.',
+    views: ['section', 'elevation'],
+    line: 'hidden',
+    defaults: { coarse: OPENING, medium: OPENING, fine: OPENING },
+  },
+  {
+    key: 'cabinet.viewHidden',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Dílce za dvířky',
+    description: 'Pohled a řez (N2): police a příčky schované za zavřenými dvířky čárkovaně (vzor kap. 3a).',
+    views: ['section', 'elevation'],
+    line: 'hidden',
+    defaults: IN('coarse', 'medium', 'fine'),
+  },
 ] as const satisfies readonly DrawItem[];
