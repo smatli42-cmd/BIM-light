@@ -1,4 +1,7 @@
-# Návrh: výkres interiéru místnosti – atypy nábytku, malby, spárořez (k odsouhlasení)
+# Návrh: výkres interiéru místnosti – atypy nábytku, malby, spárořez – schváleno 2026-12-11 („schvaluji“)
+
+Pořadí (koordinátor): I1 začne, až bude nábytek (`nahledy/nabytek`) schválený a v `main`; poběží souběžně
+s V2 a tlačítko na list doplní po V2.
 
 Pokyn uživatele 2026-12-11 (přes koordinátora): „Nábytek se bude vytvářet v editoru, ale aby se docílilo
 tohoto výsledku, bude potřeba dát dohromady jednotlivé pohledy z půdorysu a řezů. Musí být jeden výkres,

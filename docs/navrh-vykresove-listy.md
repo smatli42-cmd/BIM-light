@@ -184,6 +184,7 @@ se kresby vejdou.
 Tlačítko *Výkres atypu* v editoru skříně vytvoří (nebo otevře) výkres ve složce **Atypy**: uložené pohledy
 půdorys oříznutý kolem skříně, čelo a svislý řez (vzniknou samy, názvy podle atypu), legenda dílců, text
 poznámek, razítko; měřítko 1:25; kresby v projekční vazbě. Kóty patří pohledům (automatické kóty skříně).
+Rozšířeno na výkres interiéru místnosti: `docs/navrh-vykres-interieru.md` 4.7 (schváleno 2026-12-11).
 
 ### 3.9 AI a příkazy
 
