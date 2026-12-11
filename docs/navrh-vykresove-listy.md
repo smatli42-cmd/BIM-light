@@ -1,185 +1,229 @@
-# Návrh: výkresové listy (list, razítko, výřezy pohledů, PDF) – k odsouhlasení
+# Návrh: informace o projektu, Organizátor a výkresy s razítkem – k odsouhlasení
 
-Pokyn uživatele 2026-12-11: „Ano, připrav návrh“ – na otázku, zda připravit obecné výkresové listy, které
-potřebuje výkres atypu skříně (`docs/navrh-nabytek-na-miru.md` N2, `docs/navrh-editor-skrine.md`).
-Velká věc (nové jádro, formát dat): specifikace a plán ke schválení, pak série funkcí.
-Navazuje na `docs/koncepce-rozhrani.md` část 4 (Obsah: Projekt → Pohledy → **Výkresy** → Export),
-`docs/rozhodnuti-platforma-ui-vystupy.md` § 19 a 20 („jedno PDF, jedno razítko“, 2D výkres na listu)
-a `docs/postup-etapy-bim-light.md` (listy s razítkem a PDF = milník dokumentace pro povolení).
+Pokyn uživatele 2026-12-11: „Ano, připrav návrh“ (obecné výkresové listy pro výkres atypu skříně) a upřesnění
+téhož dne: „zatim obvykle razitko ale chci mit moznost si vytvorit vlastni s tim ze bude mit cely projekt
+nejake zakladni informace a ty se budou prenaset na razitko. … projdi jake informace se bezne do projektu
+zadavaji a priprav na to nastaveni. ikonu chci v pravo jako informace o projektu. muze to byt domeček.
+Ardit ma organizator kde se pretahuji podlazi, rezy atd. do pohledu, kde se nastavi meritko, hladiny a vse
+ostatni … a to se pak presune na vykres s razitkem kde se automaticky … doplni razitko upravi se pozice atd
+a pak se vytvori sada na export. … myslim ze je to koncept z archicadu a to se mi libi. … zatim bude stacit
+jenom do casti vykresu export se jeste resit nemusi. razitko chci mit moznost dat vlastni. asi nejlepe
+nakreslit primo v programu a plus editace jednotlivych poli a automaticke pojmenovani“.
+Přiložené obrázky z Arditu: panel *Informace o projektu* (pole níže v 3.2) a okno *Organizátor* se sloupci
+Projekt / Pohledy / Výkresy / Export, tlačítky Nový výkres, Umístit na výkres, Hotovo.
+
+Velká věc (nové jádro, formát dat): návrh ke schválení, pak série funkcí. Navazuje na
+`docs/koncepce-rozhrani.md` část 4 (Projekt → Pohledy → Výkresy → Export, Organizátor), § 19 a 20
+`docs/rozhodnuti-platforma-ui-vystupy.md` a `docs/navrh-sablony-pohledy.md` (uložené pohledy, sady).
+Spouštěcí případ: výkres atypu skříně (`docs/navrh-nabytek-na-miru.md` N2, `docs/navrh-editor-skrine.md`).
 
 ## 1. Co program už má a co chybí (soupis 2026-12-11)
 
-| Má | Kde | Pro listy |
-|---|---|---|
-| Uložené pohledy: půdorys (`View`: výřez `crop`, měřítko, styl), řez a pohled (`Section`), výkres obkladu (`RoomElevation`), výkazy (`schedules`), 2D kresba (`drafts`) | `packages/core/src/view`, `section`, `room-elevation`, `schedule`, `drafting` | Výřez na listu = odkaz na uložený pohled; kreslí ho dnešní `drawView` / `drawSection` / `drawRoomElevation`. |
-| Jedna kresba z jádra (primitiva v mm modelu, text v mm papíru), pera ISO 128 × měřítko | `drawing/`, `style/pens.ts`, `resolveGraphics` | Každý výřez se vykreslí ve svém měřítku a posune na papír. |
-| Posuvné výřezy ve výkresu obkladu (klíč, automatická poloha + uložený posun, `moveViewport`, `resetLayout`) | `room-elevation/viewports.ts`, web `viewport-input.ts` | Princip převezmeme (automatika + ruční posun, tah = jeden příkaz), ale tam mají všechny výřezy jedno měřítko. |
-| Rozpiska obkladu jako tabulka v primitivech | `room-elevation/legend.ts` | Vzor pro výkaz / legendu na listu. |
-| SVG z kresby | `drawing/svg.ts` | Jen pro obrázky pro AI (zesílené čáry) – pro tisk nová varianta. |
-
-**Chybí:** list, formát papíru, rámeček, razítko, výřez s vlastním měřítkem, výkaz jako kresba, text na listu,
-export PDF, tisk, záložka Výkresy v Obsahu. (`PaperSizes` v `style/paper-sizes.ts` nejsou formáty papíru,
-ale výšky textů na papíře.)
+- **Má:** místa v modelu (podlaží, řezy, pohledy, výkres obkladu, výkazy, 2D kresba), **uložené pohledy**
+  (Obsah › Pohledy: složky, sada, styl, měřítko, výřez, „+ Uložit pohled“), jednu kresbu z jádra (primitiva,
+  pera ISO 128 × měřítko, funkce grafiky), posuvné výřezy výkresu obkladu (automatická poloha + uložený
+  posun), rozpisku obkladu jako tabulku v primitivech, pravý panel se sekcemi (Obsah, Vrstvy, Editor typů,
+  Materiály, Šrafy, AI, Nápověda), v Obsahu vypnuté záložky Výkresy a Export.
+- **Chybí:** informace o projektu (dnes jen název), výkres (list), formát, rámeček, razítko, kresba
+  s vlastním měřítkem na listu, výkaz jako kresba, text na listu, Organizátor.
 
 ## 2. Jak to dělají jinde (průzkum 2026-12-11)
 
-| Program | Jak to funguje | Na co si uživatelé stěžují |
-|---|---|---|
-| **Revit** (Sheets) | List = rodina razítka; pohled se přetáhne z Project Browseru; pohled smí být jen na jednom listu (výkazy a legendy na víc); měřítko výřezu = měřítko pohledu, razítko pak napíše „dle výkresu“; ořez = oblast ořezu pohledu; titulek výřezu se generuje; PDF přímo, list = soubor podle pravidla názvu. | Razítko přes sdílené parametry a editor rodin; duplikování pohledů kvůli „jeden list“; titulky a legendy nejdou přichytit; zarovnání napříč listy nespolehlivé. |
-| **Archicad** (Kniha výkresů) | Předloha (formát + razítko s Autotextem) → list; výkres = odkaz na uložený pohled; titulek výkresu s Autotextem; číslování listů samo; sady publikování do PDF / DWG. | Automatická aktualizace výkresů nespolehlivá („před publikováním vždy Update All“); Autotext se ztrácí v DWG. |
-| **Vectorworks / AutoCAD** | Výřez s vlastním ořezem a měřítkem; VW: zastaralý výřez se musí aktualizovat; AutoCAD: zoom v nezamčeném výřezu změní měřítko. | Výřezy přestanou odpovídat modelu; ztráta měřítka; moc kroků na jeden výkres. |
+| | Archicad | Revit | Poučení |
+|---|---|---|---|
+| Postup | Organizátor: mapa projektu (místa) → mapa pohledů (jak výkres vypadá: hladiny, měřítko, pera, přepisy, rovina řezu, výřez) → kniha výkresů (listy s předlohou). Tažení místa do pohledů = uložit pohled; pohledu na list = kresba; do prázdna / na složku = nový list; místo rovnou na list = uloží pohled a umístí. | Pohled se táhne z Project Browseru na list; pohled jen na jednom listu. | **Převzít Archicad** (uživatel ho chce, Ardit ho napodobuje). |
+| Kresba | Odkaz na pohled; aktualizace automatická nebo ruční, stavy OK / změněno / chybí – uživatelé hlásí nespolehlivost, „před publikováním Update All“. Jméno kresby z pohledu (jméno, ID + jméno, vlastní). | Titulek = jméno pohledu, přepis „Title on Sheet“. | Kresba **vždy živá**, bez ruční aktualizace; jméno z pohledu s přepisem. |
+| Číslování | Podskupiny knihy s předponou a stylem (1-2-3, A-B-C), ID listu = ID podskupiny + pořadí; ruční ID, vyřazení ze sekvence. | Nové číslo = poslední + 1. | Složka = část (D.1.1), číslo D.1.1.01 samo. |
+| Razítko | Předloha (master) kreslená 2D nástroji + Autotext (`<PROJECTNAME>`, `<LAYOUTID>`, `<DRAWINGSCALE>`, `<NUMOFLAYOUTS>` …); jedno razítko na všechny formáty chce GDL – uživatelé to popisují jako pracné. | Rodina razítka, popisky ukazují na parametry projektu / listu; editor rodin – stížnosti. | Razítko **kreslit v programu + pole ze seznamu**; jedno razítko pro všechny formáty bez programování. |
+| Info o projektu | Pevné skupiny (projekt a místo, architekt, klient) + vlastní pole; uložit / načíst XML jako kancelářský standard. | Project Information (organizace, budova, autor, datum, status, klient, adresa, číslo). | Pevná pole s klíčem + vlastní pole, přenos do jiného projektu. |
 
-**České zvyklosti:** formáty řady A a prodloužené A4×n (297 × 630, × 841, × 1051), skládání na A4, okraje
-20 mm vlevo / 10 mm ostatní, rámeček plnou čarou, popisové pole vpravo dole. Razítko architekta (žádný
-předpis ho přesně neurčuje): kancelář a logo, stavba, místo, investor, stupeň (studie, DUR / DSP – do
-30. 6. 2027 –, DPZ, DPS, DSPS), část / profese, název výkresu, číslo výkresu, číslo zakázky, měřítko, formát
-(počet A4), datum, změna, vypracoval, kontroloval, zodpovědný projektant (podpis, razítko ČKA), číslo paré.
-Elektronicky má každý samostatný výkres vlastní autorizační razítko (MMR) → **jedno PDF na list**.
-Měřítka: situace 1:200–1:500, DPZ 1:100, DPS 1:50, detaily 1:20–1:1, truhlářské výrobky 1:10–1:25.
-Zdroje: help.autodesk.com (Revit 2022–2026, Sheets), help.graphisoft.com (AC 27 Layout Book), fóra Autodesk
-a Graphisoft, app-help.vectorworks.net, fce.vutbr.cz (formáty, popisové pole, skládání), ISO 7200 (ukázka),
-cka.cz (standardy DPZ), mmr.gov.cz (EAR na každém výkresu). Neověřeno: šířka popisového pole, rozměry A3×n,
-zda vyhláška 131/2024 Sb. předepisuje obsah razítka.
-
-**Poučení:** (1) výřez je **živý odkaz** – žádný „zastaralý výřez“ a žádné „Aktualizovat vše“; (2) měřítko
-a ořez jsou na **jednom místě** (v pohledu); (3) razítko se **vyplňuje formulářem**, ne kreslí v editoru;
-(4) kolečko myši na listu nikdy nemění obsah výřezu; (5) výřezy se přichytávají a zarovnávají.
+**Česká praxe** (vyhl. 131/2024 Sb. A.1.1, A.1.2, rozpisky kanceláří, ISO 7200): stavba (název, místo – kraj,
+k. ú., parcelní čísla, adresa a č. p., předmět), stavebník / investor a objednatel s adresou, zpracovatel
+(firma, IČ, sídlo), hlavní projektant s číslem ČKA / ČKAIT a oborem, projektanti částí, vypracoval,
+kontroloval, číslo zakázky, stupeň (studie, DUR / DSP do 30. 6. 2027, DPZ, DPS, DSPS), část (D.1.1
+Architektonicko-stavební řešení …), název a číslo výkresu (D.1.1.03), měřítko („dle výkresu“), formát
+(počet A4), datum, revize, autorizační razítko, logo. ISO 7200: vlastník dokumentu, identifikační číslo,
+datum vydání, číslo listu (povinné). Formáty A0–A4 a A4×n (297 × 630 / 841 / 1051), okraje 20 / 10 mm,
+razítko vpravo dole, kopie skládané na A4.
+Zdroje: help.graphisoft.com (AC 17–30: Organizer, Layout Book, Autotext, Project Info, clone folders),
+help.autodesk.com (Revit sheets, Project Information), app-help.vectorworks.net (title block), tzb-info.cz
+(vyhl. 131/2024 Sb.), ISO 7200 (ukázka), fce.vutbr.cz (formáty, skládání), mmr.gov.cz (EAR na výkresu).
+Neověřeno: úplný seznam polí Project Info v AC 30, české názvy map v Archicadu, nic o Arditu na webu.
 
 ## 3. Návrh
 
-### 3.1 Pojmy
+### 3.1 Tři úrovně (jako Archicad a Ardit)
 
-- **List** (výkres): papír daného formátu s rámečkem a razítkem, číslem a názvem; nese výřezy a texty.
-  Patří sadě zobrazení (Studie / Projekt / Elektro…), jako uložené pohledy.
-- **Výřez:** odkaz na uložený pohled (půdorys, řez, pohled, výkres obkladu, 2D výkres), výkaz nebo legendu
-  + poloha na papíře + titulek. Měřítko, ořez a styl **patří pohledu** – výřez je nemá podruhé.
-- **Razítko:** šablona (pole a jejich rozložení) je položka knihovny jako typ; hodnoty se berou z údajů
-  projektu, z listu a z výpočtu.
-- **Údaje projektu:** stavba, místo, investor, kancelář, číslo zakázky, stupeň, část, zodpovědný projektant,
-  vypracoval, kontroloval. Vyplní se jednou (Projekt › Údaje projektu) a platí pro všechny listy.
+| Úroveň | Co to je | Co nese |
+|---|---|---|
+| **Projekt** | Místa v modelu: podlaží, situace, řezy a pohledy, výkresy obkladu, 3D, výkazy, 2D výkresy. | Nic o vzhledu. |
+| **Pohledy** | Uložené pohledy = **jak výkres vypadá**. | Místo + sada / styl, měřítko, vrstvy, podrobnost, rovina řezu, fáze, výřez (dnešní uložený pohled). |
+| **Výkresy** | Listy s razítkem; na nich **kresby** = odkazy na uložené pohledy (a výkazy, texty). | Formát, razítko, číslo, název, údaje výkresu, poloha kreseb. |
+| Export | Sady pro odevzdání (PDF, IFC, výpisy) – **teď ne** (pokyn uživatele), sloupec jen připravený. | – |
 
-### 3.2 Okno listu
+### 3.2 Informace o projektu (pravý panel, ikona domeček)
+
+- Nová sekce pravého panelu **⌂ Informace o projektu** (ikona domeček, vedle Obsahu). Formulář po
+  sbalitelných skupinách, popisek vlevo, pole vpravo (jako Ardit), (i) = nápověda.
+- **Pole s pevným klíčem** (program je zná, jdou do razítka a do IFC) a **vlastní pole** (+ Přidat pole,
+  přejmenovat, přesunout, smazat). Víceřádková pole jsou opravdu víceřádková (Ardit „řádky oddělit ;“ se
+  při načtení převede).
+
+| Skupina | Pole |
+|---|---|
+| **Projekt** | název projektu, číslo zakázky, stupeň dokumentace (výběr: studie, DUR, DSP, DPZ, DPS, DSPS, vlastní), druh dokumentu, status, datum, verze dokumentu |
+| **Stavba** | název stavby, místo stavby, kraj, katastrální území, parcelní čísla, adresa a č. p., předmět (nová stavba / změna, účel) |
+| **Investor / stavebník** | jméno, adresa; **Objednatel**: jméno, adresa |
+| **Zpracovatel** | kancelář, logo (obrázek), adresa, IČ, e-mail, telefon, web |
+| **Projektanti** | hlavní projektant, číslo ČKA / ČKAIT, obor autorizace, projektant – údaje (víc řádků), e-mail projektanta, vypracoval, kontroloval |
+| **Vlastník dokumentu** (ISO 7200) | vlastník, adresa |
+| **Prezentace** (studie) | partner, partner – web, QR odkaz na PDF studie, QR odkaz na model |
+
+- **Kancelářský standard:** *Uložit jako standard…* / *Načíst ze standardu…* (JSON) a součást šablony
+  projektu (`project_applyStandards`, část „informace o projektu“) – kancelář, projektanti a logo se
+  nevyplňují v každém projektu znovu.
+- Pro AI: příkaz `project.setInfo` (jedno i víc polí najednou), dotaz `project.info` rozšířený o pole.
+
+### 3.3 Organizátor
 
 ```
-┌─ okno: [záložky] Výkres D.1.1.02 · Půdorys 1NP ▾            sada: Projekt    [PDF]  [Tisk] ────────────┐
-│ ┌──┐ ┌──────────────────────────── papír A4×3 naležato ────────────────────┐ ┌─ Vlastnosti ─────────┐ │
-│ │⬉ │ │ ┌───────────────────────────────────────────────────────────────┐   │ │ List                 │ │
-│ │T │ │ │  ┌──────────────────────┐   ┌─────────────┐                    │   │ │ Číslo [D.1.1.02]     │ │
-│ │──│ │ │  │                      │   │   Řez A     │                    │   │ │ Název [Půdorys 1NP]  │ │
-│ │  │ │ │  │   Půdorys 1NP 1:50   │   │   1:50      │                    │   │ │ Formát [A4×3 ▾] ⟲    │ │
-│ │  │ │ │  │                      │   └─────────────┘                    │   │ │ Datum  [12/2026]     │ │
-│ │  │ │ │  └──────────────────────┘           ┌─────────────────────────┐│   │ │ Změna  [–]           │ │
-│ │  │ │ │   ① PŮDORYS 1NP  1:50               │ razítko (z údajů)       ││   │ │ ─ Výřez ──────────── │ │
-│ │  │ │ │                                     │ měřítko 1:50 · 3×A4     ││   │ │ Pohled: Půdorys 1NP  │ │
-│ │  │ │ └─────────────────────────────────────┴─────────────────────────┘│   │ │ Měřítko [1:50 ▾] *   │ │
-│ └──┘ └──────────────────────────────────────────────────────────────────────┘ │ Titulek ☑            │ │
-│ Stav: tah výřezu = posun · přichycení k okrajům a osám · Alt = bez přichycení   └──────────────────────┘ │
-└──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-* měřítko mění pohled – je-li pohled i na jiném listu, program to řekne
+┌─ Organizátor ─────────────────────────────────────────────────────────────────────────────────────────┐
+│ Dvojklik otevře. Tažení: Projekt → Pohledy uloží pohled; Projekt nebo Pohled → Výkresy umístí na výkres │
+│ (do prázdna nový výkres).                                                                              │
+│ ┌─ Projekt ─────────┐ ┌─ Pohledy ───────── měř. ┐ ┌─ Výkresy ──────────── kreseb ┐ ┌─ Export ───────┐ │
+│ │ Podlaží           │ │ Situace          1:250 │ │ ▾ C  Situační výkresy        │ │ (připravujeme) │ │
+│ │   1.NP, 2.NP      │ │ Půdorys 1.NP     1:50  │ │    C.01 · Situace         2  │ │                │ │
+│ │ Řezy a pohledy    │ │ Řez A            1:50  │ │ ▾ D.1.1  Archit.-stav.       │ │                │ │
+│ │   Řez A, Pohled 1 │ │ Pohled 1         1:50  │ │    D.1.1.01 · Půdorys 1.NP 1 │ │                │ │
+│ │ Výkresy obkladu   │ │ Nábytek A14 čelo 1:25  │ │    D.1.1.02 · Řezy        2  │ │                │ │
+│ │ Výkazy            │ │ …                      │ │ ▾ Atypy                      │ │                │ │
+│ └───────────────────┘ └────────────────────────┘ └──────────────────────────────┘ └────────────────┘ │
+│ [Nový výkres] [Umístit na výkres]                                                          [Hotovo] │
+└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- List je **záložka okna** jako výkres obkladu. Otevře se z **Obsahu › Výkresy** (nová záložka), dvojklikem
-  na značku řezu / pohledu, který je na listu, nebo tlačítkem *Výkres atypu* v editoru skříně.
-- **Nový list:** Obsah › Výkresy › *+ Nový výkres* → formát, orientace, razítko (předvyplněné z projektu),
-  číslo se nabídne další v pořadí.
-- **Vložit výřez:** přetažení uloženého pohledu / výkazu z Obsahu na papír; nebo nástroj ⊞ *Výřez* v okně
-  (seznam uložených pohledů). Nový výřez se položí do volného místa nad razítko.
-- **Výběr a posun:** klik = výřez; tah = posun s **přichycením** k okrajům rámečku, k okrajům a osám jiných
-  výřezů a k **projekční vazbě** (pohled nad půdorysem v ose, řez vedle ve výšce); Shift = jen svisle /
-  vodorovně; Alt = bez přichycení; šipky = posun o 1 mm (Shift = 10 mm). Jeden tah = jeden příkaz (Zpět).
-- **Ořez:** úchopy rámečku vybraného výřezu mění **výřez pohledu** (`crop`) – tentýž, který se nastavuje
-  v pohledu; obsah na papíře se nehýbe.
-- **Zoom a posun papíru** kolečkem a prostředním tlačítkem; obsah výřezu se tím nikdy nemění (poučení
-  z AutoCADu). **Dvojklik na výřez** otevře jeho pohled v pracovním okně.
-- **Titulek výřezu** (číslo ve výkresu, název pohledu, měřítko) se generuje a jde vypnout; přichytí se pod
-  levý okraj výřezu a jede s ním.
-- **Text na listu** (nástroj T): poznámky, např. ustálené poznámky z výkresu skříně (kap. 3a návrhu nábytku);
-  2D jádro dostane text a vlastníka „list“ (základ 22).
-- **Panel Vlastnosti** vpravo: nic vybráno = list (číslo, název, formát, orientace, datum, změna, sada,
-  razítko); výřez = pohled (název, měřítko, styl jen ke čtení s odkazem „Upravit pohled“), titulek.
+- Otevře se z lišty (Obsah › ⋯ › Organizátor, klávesa) jako okno přes program (Ardit). V Obsahu se zapne
+  záložka **Výkresy** (seznam výkresů po složkách – totéž jako třetí sloupec).
+- **Tažení** (Archicad): místo → Pohledy = uložit pohled s nastavením aktivního okna, nebo s výchozím stylem
+  sady, když okno otevřené není; místo nebo pohled → výkres = **kresba** na tom výkresu; → na složku nebo
+  do prázdna = **nový výkres** s touto kresbou; místo rovnou na výkres = uloží pohled a umístí ho (jeden
+  krok Zpět). Totéž tlačítky *Nový výkres* a *Umístit na výkres* a jedním příkazem (AI).
+- Ve sloupci Pohledy je měřítko, ve Výkresech počet kreseb; dvojklik otevře pohled / výkres; přejmenování
+  dvojklikem na název; Delete smaže (výkres nesmaže pohledy, smazání pohledu na výkrese se zeptá).
+- Seznamy patří přepínači sad (koncepce rozhraní, lišta A): ukazují pohledy a výkresy aktivní sady.
 
-### 3.3 Formát, rámeček, razítko
+### 3.4 Výkresy: složky, číslování, automatické názvy
 
-- **Formáty z tabulky** (data, ne kód): A4 na výšku i naležato, A3, A2, A1, A0, A4×3 / ×4 / ×5 / ×6 …,
-  vlastní (š × v). Tlačítko ⟲ *Nejmenší formát* zvolí nejmenší formát, do kterého se výřezy vejdou
-  (praxe: kreslí se na nejmenší přehledný formát).
-- **Rámeček:** okraje 20 mm vlevo a 10 mm ostatní, rámeček plnou čarou silným perem; volitelně značky
-  přehybů na A4 (pro tisk kopií).
-- **Razítko:** výchozí šablona „Razítko CZ“ (pole podle kap. 2) v pravém dolním rohu rámečku. Pole a jejich
-  rozložení jsou data v knihovně; uživatel si může šablonu upravit nebo uložit vlastní (s logem kanceláře)
-  a uložit do šablony projektu. **Měřítko** vypočte list (jedno měřítko = „1:50“, víc = „dle výkresu“),
-  **formát** jako „3×A4“, **číslo listu / počet** ze seznamu výkresů. Prázdné povinné pole je v okně listu
-  zvýrazněné (na papír ani do PDF se zvýraznění nedostane).
+- **Složka výkresů = část dokumentace** s předponou (C, D.1.1, D.1.2, Atypy …). Číslo výkresu se tvoří samo:
+  předpona + pořadí se dvěma číslicemi (**D.1.1.01**), oddělovač a počet číslic jsou nastavení složky.
+  Přesun výkresu ve složce čísla přepočítá; číslo jde přepsat ručně (pak se nepřepočítává) a výkres vyřadit
+  z číslování (titulní list).
+- **Název výkresu** se při první kresbě převezme z názvu pohledu (Půdorys 1.NP); jde přepsat.
+- **Název kresby** (titulek pod kresbou) = název pohledu; na výkrese jde přepsat jen pro tento výkres.
+- **Měřítko** v razítku: jedno měřítko = „1:50“, víc měřítek = „dle výkresu“. **Formát**: „3×A4“.
+  **Výkres X z Y** v rámci složky.
 
-### 3.4 Výkaz a legenda na listu
+### 3.5 Okno výkresu
 
-- Výkaz (základ 8) se na listu kreslí jako tabulka v primitivech (vzor `room-elevation/legend.ts`);
-  sloupce, řazení a filtr patří výkazu, list ho jen položí. Legenda = výkaz s obrázky / vzorky.
-- **Legenda dílců skříně** = výkaz dílců vybrané skříně (role, materiál, tloušťka, počet).
-- **Seznam výkresů** = výkaz listů (číslo, název, formát, měřítko, změna) – položí se na titulní list.
+```
+┌─ okno: [záložky] D.1.1.01 · Půdorys 1.NP ▾        sada: Projekt   formát A4×3 ▾  razítko: Razítko CZ ▾ ─┐
+│ ┌──┐ ┌────────────────────────── papír A4×3 naležato ───────────────────────┐ ┌─ Vlastnosti ─────────┐ │
+│ │⬉ │ │ ┌──────────────────────────────────────────────────────────────────┐ │ │ Výkres               │ │
+│ │⊞ │ │ │  ┌──────────────────────┐   ┌─────────────┐                      │ │ │ Číslo  D.1.1.01 (auto)│ │
+│ │T │ │ │  │   Půdorys 1.NP 1:50  │   │  Řez A 1:50 │                      │ │ │ Název  [Půdorys 1.NP]│ │
+│ │  │ │ │  └──────────────────────┘   └─────────────┘                      │ │ │ Vypracoval [M. Rosa] │ │
+│ │  │ │ │   ① PŮDORYS 1.NP  1:50              ┌──────────────────────────┐ │ │ │ Kontroloval [      ] │ │
+│ │  │ │ │                                     │ razítko (vyplněné)       │ │ │ │ Datum vydání, Změna  │ │
+│ └──┘ │ └─────────────────────────────────────┴──────────────────────────┘ │ │ ─ Kresba ─────────── │ │
+│      └────────────────────────────────────────────────────────────────────┘ │ Pohled: Půdorys 1.NP │ │
+│ Stav: tah kresby = posun · přichycení k okrajům, osám, projekční vazbě · Alt = bez │ Titulek ☑ [přepis] │ │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
 
-### 3.5 Export a tisk
+- Výkres je **záložka okna** (jako výkres obkladu); otevře se dvojklikem v Organizátoru / Obsahu.
+- **Kresba = živý odkaz** na uložený pohled – žádné „Aktualizovat“; když pohled zmizí, kresba je
+  zvýrazněná „chybí pohled“. Měřítko, ořez a vzhled patří **pohledu** (jedno místo); změna měřítka v panelu
+  kresby změní pohled a program upozorní, je-li pohled i na jiném výkresu.
+- Nová kresba se položí do volného místa nad razítko. **Tah** = posun s přichycením k okrajům rámečku,
+  okrajům a osám jiných kreseb a k **projekční vazbě** (pohled nad půdorysem, řez vedle); Shift = jen
+  svisle / vodorovně; Alt = bez přichycení; šipky 1 mm (Shift 10 mm). Úchopy rámečku kresby = výřez pohledu.
+- Kolečko a prostřední tlačítko posouvají a zoomují **papír**, nikdy obsah kresby. Dvojklik na kresbu
+  otevře její pohled. **Titulek kresby** (① NÁZEV 1:50) se generuje, jde vypnout a jede s kresbou.
+- **Údaje výkresu** (vypracoval, kontroloval, datum vydání, změna, status) se vyplňují u výkresu; výchozí
+  hodnoty z informací o projektu.
+- **Text** (nástroj T) a **výkaz / legenda** (tabulka v primitivech, vzor rozpiska obkladu) jdou na výkres
+  také; legenda dílců skříně = výkaz dílců skříně; seznam výkresů = výkaz výkresů.
 
-- **PDF vektorově ve skutečné velikosti**, pera z tabulky ISO 128 podle měřítka každého výřezu, skutečné
-  šrafy, texty jako text (hledání v PDF). **Jeden soubor na list** s názvem `<číslo>_<název>.pdf` (kvůli
-  autorizačnímu razítku na každém výkresu); volitelně jedno spojené PDF celé sady. Ukládání přes `Platform`
-  (základ 13).
-- **Tisk** přes PDF (prohlížeč tiskne PDF ve skutečné velikosti) – žádná vlastní tisková cesta.
-- Barvy na papíře vždy původní (dnešní pravidlo podkladu `render/paper.ts`).
+### 3.6 Razítko: výchozí české a vlastní kreslené v programu
 
-### 3.6 Výkres obkladu a výkres atypu skříně
+- **Výchozí razítko „Razítko CZ“** (obvyklá česká rozpiska: logo a kancelář, stavba, místo, investor,
+  stupeň, část, název výkresu, číslo výkresu, číslo zakázky, měřítko, formát, datum, změna, vypracoval,
+  kontroloval, hlavní projektant + ČKA, místo pro podpis a autorizační razítko) a **„Razítko CZ – studie“**
+  (úzký pruh dole). Hodnoty se doplní samy z informací o projektu a z výkresu.
+- **Editor razítka** = okno jako výkres, jen bez papíru: 2D nástroje z jádra 2D kresby (čára, obdélník,
+  výplň, text, obrázek loga) a nástroj **Pole**: klik → seznam *Vložit pole* s českými názvy po skupinách
+  (Projekt, Stavba, Investor, Zpracovatel, Projektanti, Výkres, Kresba, Systém) → do textu se vloží
+  `{Název stavby}`, `{Číslo výkresu}`, `{Měřítko}`, `{Výkres X z Y}`, `{Datum}`, `{Hlavní projektant}`…;
+  jeden text může mít víc polí a pevný text („Měřítko: {Měřítko}“). Na plátně je vidět **vyplněná hodnota**
+  z projektu (přepínač *ukázat názvy polí*); prázdné pole je zvýrazněné (jen na obrazovce).
+- **Jedno razítko pro všechny formáty:** razítko je samostatná položka knihovny ukotvená do pravého dolního
+  rohu rámečku (Archicad to řeší programováním GDL – my ne). Výkres si volí formát a razítko zvlášť.
+- Razítko se ukládá do knihovny projektu a do šablony / kancelářského standardu; *Duplikovat* z výchozího
+  je nejrychlejší cesta k vlastnímu.
+- Vlastní pole z informací o projektu jsou v seznamu *Vložit pole* také.
 
-- **Výkres obkladu** zůstane svým oknem (pracovní výkres). Na list se položí jako jeden výřez celého výkresu
-  obkladu místnosti (s jeho vnitřními výřezy a rozpiskou).
-- **Výkres atypu skříně:** tlačítko *Výkres atypu* v editoru skříně vytvoří (nebo otevře) list: uložený
-  pohled půdorysu oříznutý kolem skříně, uložený pohled na čelo a svislý řez (vzniknou samy, jména podle
-  atypu), legenda dílců, text poznámek, razítko; měřítko 1:25 (nastavitelné); výřezy v projekční vazbě.
-  Kóty skříně patří pohledům (automatické kóty z N2), ne listu.
+### 3.7 Formát a rámeček
 
-### 3.7 AI a příkazy
+Formáty z tabulky (data): A4 na výšku i naležato, A3, A2, A1, A0, A4×3 / ×4 / ×5 / ×6, vlastní; okraje
+20 mm vlevo a 10 mm ostatní; rámeček a razítko jsou nová skupina grafiky **Výkresový list** (pera
+z nastavení zobrazení, žádné pevné tloušťky – základy 11, 32). *Nejmenší formát* zvolí nejmenší, do kterého
+se kresby vejdou.
 
-Každá akce je příkaz s Undo: `sheet.create / update / delete`, `sheet.placeView`, `sheet.moveViewport`,
-`sheet.removeViewport`, `sheet.setViewportTitle`, `sheet.addText`, `project.setInfo`, `sheet.exportPdf`
-(soubor přes `Platform`), `cabinet.createSheet`; dotazy `sheet.list`, `sheet.viewports`, `project.info`;
-krok ve scénáři AI (`ai/scenario-sheets.test.ts`): „vytvoř výkres A3 s půdorysem 1NP a řezem A vedle“.
+### 3.8 Výkres atypu skříně
 
-### 3.8 Zatím ne (vědomě)
+Tlačítko *Výkres atypu* v editoru skříně vytvoří (nebo otevře) výkres ve složce **Atypy**: uložené pohledy
+půdorys oříznutý kolem skříně, čelo a svislý řez (vzniknou samy, názvy podle atypu), legenda dílců, text
+poznámek, razítko; měřítko 1:25; kresby v projekční vazbě. Kóty patří pohledům (automatické kóty skříně).
 
-Revize s mráčky a tabulka změn (jen pole *Změna* v razítku), export DXF / DWG, sady publikování a Organizátor
-(čtyři sloupce), společná poloha výřezů napříč listy, editor razítka myší (šablona razítka se v první verzi
-upravuje formulářem polí), import PDF jako podkladu.
+### 3.9 AI a příkazy
+
+Každá akce je příkaz s Undo: `project.setInfo`, `view.save`, `sheet.create / update / delete / move`,
+`sheet.place` (pohled nebo místo, i „do nového výkresu“), `sheet.moveDrawing`, `sheet.removeDrawing`,
+`sheet.setDrawingTitle`, `sheet.addText`, `sheetFolder.create / update`, `titleBlock.create / update /
+duplicate`, `titleBlock.addField`, `cabinet.createSheet`; dotazy `project.info`, `sheet.list`,
+`sheet.drawings`, `titleBlock.fields`; krok ve scénáři AI: „vytvoř výkres D.1.1 s půdorysem 1.NP a řezem A
+vedle a vyplň vypracoval“.
+
+### 3.10 Teď ne (vědomě)
+
+Export (PDF, sady publikování, tisk) – pokyn uživatele; revize a mráčky (jen pole *Změna*); klonované složky
+(nové podlaží samo dostane pohled); DXF; import PDF podkladu.
 
 ## 4. Rozhodl Code (k potvrzení)
 
-1. **Pohled smí být na více listech** (Archicad); program to v panelu výřezu ukáže („také na D.1.1.05“).
-   Značka řezu odkazuje na první list. Revitovo „jen jeden list“ nutí duplikovat pohledy.
-2. **Měřítko a ořez jsou vlastnosti pohledu**, výřez je nemá podruhé (základ 26); změna měřítka ve výřezu
-   změní pohled a program upozorní, je-li pohled i jinde.
-3. Poloha výřezu se ukládá jako **bod pohledu (střed ořezu) → bod na papíře v mm**; při změně ořezu zůstává
-   obsah na místě (Revit „počátek pohledu“).
-4. List patří **sadě zobrazení**; výřez kreslí pohled jeho vlastním stylem (sada listu ho nemění – přepisy
-   „jen na listu“ se podle `navrh-sablony-pohledy.md` nezavádějí).
-5. Rámeček a razítko se kreslí přes funkci grafiky jako nová skupina **Výkresový list** (rámeček, razítko,
-   titulek výřezu, text) – pera z nastavení zobrazení, žádné pevné tloušťky (základy 11, 32).
-6. Titulek výřezu: „① NÁZEV POHLEDU  1:50“ (číslo kroužku = pořadí na listu), výška textu z `PaperSizes`.
-7. Číslo výkresu je volný text (praxe: „D.1.1.02“, „A14“); pořadí v Obsahu podle čísla.
-8. Export PDF počítá jádro jako primitiva v mm papíru; převod do PDF udělá web malou knihovnou s licencí MIT
-   (např. pdf-lib) – volba knihovny v etapě L3 s testem velikosti a čitelnosti textu.
-9. Formát dat: nové `sheets`, `titleBlocks`, `projectInfo` → `SCHEMA_VERSION` +1 (vývojová fáze bez migrace).
+1. **Kresba je vždy živá** – bez stavu „změněno“ a bez *Aktualizovat vše* (hlavní stížnost na Archicad).
+2. **Pohled smí být na víc výkresech**; panel kresby ukáže „také na D.1.1.05“; značka řezu odkazuje na první.
+3. **Měřítko a výřez jsou vlastnosti pohledu**, kresba je nemá podruhé (základ 26).
+4. Poloha kresby = bod pohledu (střed výřezu) → bod na papíře v mm; změna výřezu obsah nepohne.
+5. **Žádná „předloha předlohy“:** výkres = formát + razítko; razítko ukotvené vpravo dole platí pro všechny
+   formáty. Předlohy výkresů (víc razítek, titulní list) až podle potřeby.
+6. Pole razítka se zapisují `{Název pole}` česky; uloží se jako klíč pole, takže přejmenování pole v
+   informacích o projektu razítko nerozbije.
+7. Údaje výkresu (vypracoval, kontroloval, datum vydání, změna, status) patří výkresu s výchozí hodnotou
+   z projektu; stupeň a část patří složce výkresů (může se lišit od projektu, např. DPS vedle DPZ).
+8. Výkres patří sadě zobrazení; kresba kreslí pohled jeho vlastním stylem (přepisy „jen na výkrese“ se podle
+   `navrh-sablony-pohledy.md` nezavádějí).
+9. Formát dat: `projectInfo`, `sheets`, `sheetFolders`, `titleBlocks` → `SCHEMA_VERSION` +1 (vývojová fáze).
 
-## 5. Etapy (L = listy; přepínač `?flags=listy`, náhled `nahledy/listy` – mění formát dat)
+## 5. Etapy (přepínač `?flags=vykresy`, náhled `nahledy/vykresy` – mění formát dat)
 
 | Etapa | Obsah | Výsledek |
 |---|---|---|
-| **L1 – list a výřezy** | Údaje projektu, list (formát z tabulky, orientace, rámeček, razítko CZ z údajů), Obsah › Výkresy, okno listu, výřez uloženého půdorysu / řezu / pohledu, posun s přichycením a projekční vazbou, titulek, zoom papíru, dvojklik otevře pohled; příkazy, dotazy, krok AI, scéna `?ukazka=listy`, nápověda. | Výkres s pohledy v různých měřítkách a razítkem na obrazovce. |
-| **L2 – obsah listu** | Ořez úchopy rámečku, výkaz a legenda na listu, text na listu, seznam výkresů, výkres obkladu jako výřez, *Nejmenší formát*, šablony razítka (formulář polí, logo). | Plnohodnotný list pro DPZ / DPS. |
-| **L3 – PDF a výkres atypu** | Export PDF (list = soubor, spojené PDF), tisk přes PDF, značky přehybů; *Výkres atypu* z editoru skříně (3 výřezy, legenda dílců, poznámky). | Náhrada výkresu z AutoCADu; truhlářský výkres skříně. |
-| Později | Revize a mráčky, DXF, Organizátor a sady publikování, společné polohy výřezů. | – |
+| **V1 – informace o projektu** | Sekce ⌂ v pravém panelu, skupiny a pevná pole, vlastní pole, víceřádková pole, logo, uložit / načíst standard, součást šablony; `project.setInfo`, dotaz, krok AI. | Údaje projektu na jednom místě. |
+| **V2 – Organizátor a výkresy** | Organizátor (3 sloupce + připravený Export), záložka Výkresy v Obsahu, složky s číslováním, výkres (formát, rámeček, výchozí Razítko CZ vyplněné z projektu), okno výkresu, kresby uložených pohledů (půdorys, řez, pohled, výkres obkladu) s přichycením a projekční vazbou, titulky, údaje výkresu, automatické názvy. | Výkresy s razítkem na obrazovce. |
+| **V3 – vlastní razítko a obsah výkresu** | Editor razítka (2D nástroje, logo, Pole), Razítko CZ – studie, text, výkaz a legenda na výkrese, seznam výkresů, *Nejmenší formát*, výkres atypu skříně. | Vlastní razítko; truhlářský výkres skříně. |
+| Později | Export (PDF, sady, tisk), revize, klonované složky, DXF. | – |
 
-Souběh: listy jsou nová oblast (`sheet/`, okno listu); s nábytkem se potkají až v L3 (*Výkres atypu*) –
-session nábytku do té doby dělá editor (E2, E3) a automatické kóty a legendu jako výkaz.
-
-## 6. Otázka pro uživatele
-
-Razítko: mám začít **obvyklým českým razítkem** z kap. 2 (doporučeno, rozložení pak upravíš), nebo pošleš
-**své razítko z AutoCADu** (obrázek nebo PDF) a první verze ho napodobí?
+Souběh: výkresy jsou nová oblast (`project-info/`, `sheet/`, Organizátor). S nábytkem se potkají až ve V3
+(*Výkres atypu*); session nábytku do té doby dělá editor a automatické kóty a legendu jako výkaz.
+Každá etapa: příkazy + dotazy + krok AI, scéna `?ukazka=vykresy`, nápověda, `kontrola-rozdilu`.
