@@ -87,7 +87,8 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     ['cabinetId'],
   ),
   run(model, { cabinetId, thickness, back, ...p }) {
-    const c = withBack(withThickness(cabinetOf(model, cabinetId), thickness), back);
+    const was = cabinetOf(model, cabinetId);
+    const c = withBack(withThickness(was, thickness), back);
     const box = c.corpus ?? {
       width: 600,
       height: 2000,
@@ -106,7 +107,8 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     const spaces = reset || !c.spaces ? spacesFromCorpus(corpus) : c.spaces;
     const why = spacesProblem(corpus, spaces, c.roles);
     if (why) fail('invalid', why);
-    return { model: putCabinet(model, rebuildCabinet(c, corpus, spaces)) };
+    // Stará tloušťka desek pro zamčené dílce (follow.ts – police drží vazbu k boku).
+    return { model: putCabinet(model, rebuildCabinet(c, corpus, spaces, was.roles)) };
   },
 });
 

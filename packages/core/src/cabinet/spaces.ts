@@ -174,10 +174,19 @@ export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles):
  * Skříň s novým korpusem a přihrádkami a přestavěnými dílci. Stará skříň bez přihrádek (dílce bez klíče
  * `gen`) se přestaví celá – jinak by se dílce zdvojily; dílce smazané uživatelem (`removed`) nevzniknou.
  */
-export function rebuildCabinet(c: Cabinet, corpus: CorpusParams, spaces: SpaceNode): Cabinet {
+export function rebuildCabinet(
+  c: Cabinet,
+  corpus: CorpusParams,
+  spaces: SpaceNode,
+  fromRoles: Cabinet['roles'] = c.roles,
+): Cabinet {
   const was = c.spaces ? c.boards : c.boards.filter((b) => b.gen);
-  // Zamčené dílce se při změně rozměrů korpusu posunou a natáhnou s ním (follow.ts).
-  const gen = (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles);
+  // Zamčené dílce se při změně rozměrů nebo tloušťky korpusu posunou a natáhnou s ním (follow.ts).
+  const gen = {
+    from: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, fromRoles),
+    to: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles),
+    rolesChanged: fromRoles !== c.roles,
+  };
   const old = c.spaces ? followCorpus(was, c.corpus, corpus, spaces, gen) : was;
   const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []));
   return { ...c, corpus, spaces, boards };

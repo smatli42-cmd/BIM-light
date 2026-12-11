@@ -79,4 +79,24 @@ describe('zamčený dílec a rozměry korpusu', () => {
     f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 3 });
     expect(c().boards.find((b) => b.id === shelf().id)?.z).toBe(700);
   });
+
+  it(`${P7}: tloušťka korpusu 18 → 25 – zamčená police i sokl drží vazbu k boku (x 25, délka 950), ruční odchylka a výška soklu zůstanou`, () => {
+    const { f, id, c, sokl } = cab(0);
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], shelves: 1 });
+    const shelf = () => c().boards.find((b) => b.role === 'shelfAdjustable')!;
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: shelf().id, z: 700 });
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: sokl().id, width: 70 });
+    expect([shelf().locked, sokl().locked]).toEqual([true, true]);
+    expect([shelf().x, sokl().x, sokl().length]).toEqual([18, 18, 964]);
+    f.run('cabinet.setCorpus', { cabinetId: id, thickness: 25 });
+    // Výška: ruční odchylka od předlohy zůstane – předloha (střed světlosti) se posunula o −3,5 mm
+    // (dno +7, horní deska +7, police +7 tlustší → spodní líc police o 3,5 níž).
+    const free = cab(0);
+    free.f.run('cabinet.setSpace', { cabinetId: free.id, path: [], shelves: 1 });
+    const gen = () => free.c().boards.find((b) => b.role === 'shelfAdjustable')!.z;
+    const z0 = gen();
+    free.f.run('cabinet.setCorpus', { cabinetId: free.id, thickness: 25 });
+    expect([shelf().x, shelf().length, shelf().z]).toEqual([25, 950, 700 + gen() - z0]);
+    expect([sokl().x, sokl().length, sokl().width]).toEqual([25, 950, 70]);
+  });
 });

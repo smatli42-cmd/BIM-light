@@ -303,7 +303,8 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     přejmenována na „3D projektu“ (otevírají 3D celého projektu, ne skříně).
 71. Zamčený dílec (připomínka 7): zámek z ruční úpravy se při změně rozměrů korpusu (šířka, výška, hloubka,
     sokl) posune a natáhne o změnu své vygenerované předlohy (ruční odchylka zůstane); zámek ikonou (`hold`)
-    stojí. Při změně přihrádek drží zámek dál.
+    stojí. Při změně přihrádek drží zámek dál. Totéž při změně tloušťky desek korpusu (stará předloha ze
+    starých rolí): police a sokl drží vazbu k boku.
 72. Čelo u zdvojené desky (připomínka 8): naložené končí na vnější hraně své desky (polovina zdvojení)
     s půl spárou, polonaložené v půlce desky, vložené u líce se spárou.
 73. Šatní tyč ve výběru editoru má id `rail:<přihrádka>` (kování, ne dílec); Delete = `cabinet.setSpace rail:false`.
