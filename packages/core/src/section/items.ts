@@ -144,12 +144,7 @@ export function sectionItems(
   } catch (e) {
     log.add('stair', null, e);
   }
-  let roofWins: ReturnType<typeof sectionRoofWindows> = { cut: [], proj: [] };
-  try {
-    roofWins = sectionRoofWindows(m, s, f);
-  } catch (e) {
-    log.add('slabOpening', null, e);
-  }
+  const roofWins = sectionRoofWindows(m, s, f, log);
   const cut = s.kind === 'section' ? [...cutItemsOf(m, s, els, f, log), ...stairs.cut, ...roofWins.cut] : [];
   const fills = fillCutItems(m, s, els.walls, f, log);
   return {
