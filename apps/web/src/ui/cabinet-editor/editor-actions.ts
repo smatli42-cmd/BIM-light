@@ -82,12 +82,16 @@ export function shelves(s: Session, c: Cabinet, n: number, less = false) {
   );
 }
 
-export function drawers(s: Session, c: Cabinet, n: number) {
+/** Zásuvky jako police (připomínka uživatele 2026-12-11 / 9): klik přidá jednu, Shift + klik jednu ubere. */
+export function drawers(s: Session, c: Cabinet, less = false) {
   const paths = leaves(c);
   each(s, 'Zásuvky', paths, (path) => {
     const sp = spaceAt(c, path);
     const cur = sp?.front === 'drawers' ? drawerCount(sp) : 0;
-    s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'drawers', drawers: bump(cur, n) });
+    const next = less ? cur - 1 : cur + 1;
+    if (next < 1) {
+      if (cur) s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'none' });
+    } else s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'drawers', drawers: next });
   });
 }
 

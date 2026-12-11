@@ -213,7 +213,8 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, světlost 400 ve
     return d && d.x + d.length;
   };
   await expect.poll(doorEnd).toBe(1000 - 18 - 3);
-  // Připomínka 5: zásuvky – tři čela.
+  // Připomínka 5 a 2026-12-11 / 9: zásuvky po jedné – klik přidá jednu.
+  await win.getByTestId('tb-drawers').click();
   await win.getByTestId('tb-drawers').click();
   await expect
     .poll(async () =>

@@ -121,7 +121,7 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu 
 **Výběr a lišta ikon.** Klik vybere přihrádku nebo dílec v kterémkoli pohledu; další klik na stejné místo
 projde dílce pod kurzorem, **Ctrl** (nebo Shift) přidá další část. Ikony nad pohledem působí na výběr (nic
 nevybráno = celá skříň): rozdělit svisle / vodorovně na počet z políčka **×**, sloučit, srovnat, police,
-dvířka vlevo / vpravo, pár dvířek, zásuvky (další klik přidá), výplň, otevřená, pant, **kóta**, smazat
+dvířka vlevo / vpravo, pár dvířek, zásuvky (klik přidá jednu, Shift + klik jednu ubere), výplň, otevřená, pant, **kóta**, smazat
 (i klávesou Delete) a zámek. Panel vpravo ukazuje jen krátké vlastnosti výběru.
 
 **Úchytky** jsou kování přihrádky, ne dílec: ikony *madlo* (další klik = další rozteč 96 – 320 mm),
