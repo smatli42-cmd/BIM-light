@@ -1,0 +1,134 @@
+// Jedno pole informací o projektu (návrh výkresových listů 3.2): popisek vlevo, hodnota vpravo, (i) = nápověda.
+// Hodnota se zapíše příkazem project.setInfo při opuštění pole (change), takže jedno pole = jeden krok Zpět.
+// Vlastní pole má popisek jako vstup (přejmenování) a tlačítka nahoru / dolů / smazat.
+import { INFO_STAGES, infoValue, type InfoFieldValue } from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import type { Session } from '../../session/session.ts';
+import { Icon } from '../icons/Icon.tsx';
+
+const CUSTOM_STAGE = '__vlastni';
+
+const setValue = (s: Session, key: string, value: string) => {
+  if (value !== infoValue(s.model, key)) s.run('project.setInfo', { values: { [key]: value } });
+};
+
+function StageInput({ s, f }: { s: Session; f: InfoFieldValue }) {
+  const known = !f.value || INFO_STAGES.some((x) => x.value === f.value);
+  const [own, setOwn] = useState(!known);
+  return (
+    <span class="pi-stage">
+      <select
+        data-testid={`pi-${f.key}`}
+        value={own ? CUSTOM_STAGE : f.value}
+        onChange={(e) => {
+          const v = e.currentTarget.value;
+          setOwn(v === CUSTOM_STAGE);
+          if (v !== CUSTOM_STAGE) setValue(s, f.key, v);
+        }}
+      >
+        <option value="">—</option>
+        {INFO_STAGES.map((x) => (
+          <option key={x.value} value={x.value}>
+            {x.label}
+          </option>
+        ))}
+        <option value={CUSTOM_STAGE}>vlastní…</option>
+      </select>
+      {own && (
+        <input
+          data-testid={`pi-${f.key}-own`}
+          value={known ? '' : f.value}
+          placeholder="vlastní stupeň"
+          onChange={(e) => setValue(s, f.key, e.currentTarget.value)}
+        />
+      )}
+    </span>
+  );
+}
+
+function ValueInput({ s, f }: { s: Session; f: InfoFieldValue }) {
+  const testid = `pi-${f.key}`;
+  const change = (e: { currentTarget: { value: string } }) => setValue(s, f.key, e.currentTarget.value);
+  if (f.kind === 'stage') return <StageInput s={s} f={f} />;
+  if (f.kind === 'multiline')
+    return (
+      <textarea
+        data-testid={testid}
+        rows={Math.max(2, f.value.split('\n').length)}
+        value={f.value}
+        onChange={change}
+      />
+    );
+  if (f.kind === 'date') return <input data-testid={testid} type="date" value={f.value} onChange={change} />;
+  return <input data-testid={testid} value={f.value} onChange={change} />;
+}
+
+function CustomLabel({
+  s,
+  f,
+  first,
+  last,
+}: {
+  s: Session;
+  f: InfoFieldValue;
+  first: boolean;
+  last: boolean;
+}) {
+  const move = (index: number) => s.run('project.moveInfoField', { key: f.key, index });
+  return (
+    <span class="pi-label pi-custom">
+      <input
+        data-testid={`pi-label-${f.key}`}
+        aria-label="Název pole"
+        value={f.label}
+        onChange={(e) => {
+          const label = e.currentTarget.value;
+          if (label !== f.label) s.run('project.updateInfoField', { key: f.key, label });
+        }}
+      />
+      <span class="pi-tools">
+        <button title="Nahoru" disabled={first} onClick={() => move(Math.max(0, indexOf(s, f.key) - 1))}>
+          ↑
+        </button>
+        <button title="Dolů" disabled={last} onClick={() => move(indexOf(s, f.key) + 1)}>
+          ↓
+        </button>
+        <button
+          title="Smazat pole"
+          data-testid={`pi-delete-${f.key}`}
+          onClick={() => s.run('project.deleteInfoField', { key: f.key })}
+        >
+          ✕
+        </button>
+      </span>
+    </span>
+  );
+}
+
+/** Pořadí vlastního pole mezi vlastními poli jeho skupiny. */
+function indexOf(s: Session, key: string): number {
+  const custom = s.model.project.info?.custom ?? [];
+  const group = custom.find((c) => c.key === key)?.group;
+  return custom.filter((c) => c.group === group).findIndex((c) => c.key === key);
+}
+
+export function InfoField(props: { s: Session; f: InfoFieldValue; first?: boolean; last?: boolean }) {
+  const { s, f } = props;
+  return (
+    <div class="pi-row" data-testid={`pi-row-${f.key}`}>
+      {f.custom ? (
+        <CustomLabel s={s} f={f} first={props.first === true} last={props.last === true} />
+      ) : (
+        <span class="pi-label">
+          {f.label}
+          {f.help && (
+            <span class="ib-info" title={f.help} aria-label={f.help}>
+              <Icon name="info" size={12} />
+            </span>
+          )}
+        </span>
+      )}
+      <ValueInput s={s} f={f} />
+    </div>
+  );
+}

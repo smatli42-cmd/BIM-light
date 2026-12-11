@@ -18,11 +18,15 @@ import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { MaterialsPanel } from '../MaterialsPanel.tsx';
 import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
+import { flag } from '../../flags.ts';
+import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
 
-type Section = 'contents' | 'layers' | 'types' | 'materials' | 'hatches' | 'ai' | 'help';
+type Section = 'contents' | 'info' | 'layers' | 'types' | 'materials' | 'hatches' | 'ai' | 'help';
 /** Typy se upravují ve vlastním okně Editor typů, ne v panelu. */
-const SECTIONS: [Section, IconName, string][] = [
+const ALL_SECTIONS: [Section, IconName, string][] = [
   ['contents', 'contents', 'Obsah'],
+  // Informace o projektu (návrh výkresových listů 3.2, V1) – za přepínačem ?flags=vykresy.
+  ['info', 'project-info', 'Informace o projektu'],
   ['layers', 'layers', 'Vrstvy'],
   ['types', 'wall-types', 'Editor typů'],
   ['materials', 'materials', 'Materiály'],
@@ -31,6 +35,7 @@ const SECTIONS: [Section, IconName, string][] = [
   // Nápověda (rozhodnutí 2026-11-30, návrh nápovědy 9 bod 1); otevře ji i ?napoveda=<id>.
   ['help', 'book', 'Nápověda'],
 ];
+const SECTIONS = ALL_SECTIONS.filter(([id]) => id !== 'info' || flag('vykresy'));
 
 export function ContentPanel({ s }: { s: Session }) {
   useSession(s);
@@ -54,16 +59,7 @@ export function ContentPanel({ s }: { s: Session }) {
             <h2 class="content-title">{title}</h2>
             <IconButton icon="close" label="Skrýt panel" testid="panel-close" onClick={() => setOpen(null)} />
           </div>
-          {open === 'contents' && <Contents s={s} />}
-          {open === 'layers' && <LayersPanel s={s} />}
-          {open === 'materials' && <MaterialsPanel s={s} />}
-          {open === 'hatches' && <HatchLibrary />}
-          {open === 'ai' && (
-            <Guard name="Okno AI">
-              <AiPanel s={s} />
-            </Guard>
-          )}
-          {open === 'help' && <HelpPanel s={s} />}
+          <SectionBody s={s} open={open} />
         </aside>
       )}
       <nav class="sections" aria-label="Sekce panelu">
@@ -78,6 +74,29 @@ export function ContentPanel({ s }: { s: Session }) {
           />
         ))}
       </nav>
+    </>
+  );
+}
+
+/** Obsah otevřené sekce panelu. */
+function SectionBody({ s, open }: { s: Session; open: Section }) {
+  return (
+    <>
+      {open === 'contents' && <Contents s={s} />}
+      {open === 'info' && (
+        <Guard name="Informace o projektu">
+          <ProjectInfoPanel s={s} />
+        </Guard>
+      )}
+      {open === 'layers' && <LayersPanel s={s} />}
+      {open === 'materials' && <MaterialsPanel s={s} />}
+      {open === 'hatches' && <HatchLibrary />}
+      {open === 'ai' && (
+        <Guard name="Okno AI">
+          <AiPanel s={s} />
+        </Guard>
+      )}
+      {open === 'help' && <HelpPanel s={s} />}
     </>
   );
 }

@@ -101,6 +101,11 @@ export const LUCIDE_ICONS = {
   ],
   'layout-one': ['r:3,3,18,18,2'],
   'layout-two': ['r:3,3,18,18,2', 'M12 3v18'],
+  // Informace o projektu (house) – lišta F', výkresy V1.
+  'project-info': [
+    'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8',
+    'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  ],
   // Panely a ovládací prvky (list, table, pencil, x, chevron-down, chevron-right, info, lock, lock-open, settings)
   contents: ['M3 12h.01', 'M3 18h.01', 'M3 6h.01', 'M8 12h13', 'M8 18h13', 'M8 6h13'],
   table: ['M12 3v18', 'r:3,3,18,18,2', 'M3 9h18', 'M3 15h18'],

@@ -32,6 +32,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'postup-ci',
     until: '2026-12-31',
   },
+  {
+    name: 'vykresy',
+    description: 'informace o projektu (panel ⌂ vpravo), výkresy V1',
+    owner: 'vykresy',
+    until: '2026-12-31',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';
