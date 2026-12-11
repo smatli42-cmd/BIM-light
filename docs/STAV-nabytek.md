@@ -70,3 +70,33 @@ Akceptační list:
 - Dočasné kóty vybrané skříně se počítají při každém vykreslení (jako u stěn); při mnoha skříních hlídat výkon.
 - Dílec, kterého se rovina střechy dotkne jen hranou, nedostane víko řezu (těleso je stejně celé pod střechou).
 - `cabinet.setRole` s tloušťkou nemění polohy sousedních dílců (zámek a napojení dílců až N3).
+
+## N1c – připomínky uživatele 2026-12-11 (hotovo, ke schválení)
+
+Akceptační list:
+
+1. Výchozí kresba nábytku: Studie podrobně (dílce, zakryté čárkovaně), Projekt zjednodušeně (obrys); mění se
+   jen tovární hodnoty položek skupiny Nábytek, předloha podrobnosti stylů ne.
+2. Značka otevírání dvířek čárkovaná drobná (`dashed-fine`) perem 1 ve všech podrobnostech.
+3. Šikmina zaklopená: šikmý dílec role „zaklopení“ rovnoběžný se šikminou nad korpusem; ve 3D, v seznamu dílců
+   (rozměry přířezu po vrstevnici × po spádu) a v půdorysu (Studie, jemná). Scéna `nabytek`: A12 zaklopená.
+4. Šikmina podle střechy s odsazením; zámek (základ 16) ji nastaví ručně – nízká strana, sklon, výška; střecha
+   ji pak nemění, odemknutí ji vrátí ke střeše. Příkaz `cabinet.setSlope`, dotaz `cabinet.list › slope`,
+   info box Šikmina, scénář AI.
+5. Přichytávání nábytku při vkládání i přesunu: k líci stěny a k jiné skříni (bok k boku, zarovnání čel
+   a zad), Alt vypne.
+
+## Rozhodl Code N1c (k potvrzení)
+
+15. Studie / Projekt se odlišují továrními hodnotami položek nábytku podle předlohy podrobnosti (hrubá =
+    Studie = dílce, střední = Projekt = obrys); styl si nic neukládá, „Obnovit“ vrací tyto hodnoty.
+    Otevírání dvířek se kreslí i v Projektu (jako u oken), obrys korpusu s dvířky je jen na zapnutí.
+16. Zaklopení je odvozený dílec (geometrie k hostiteli, základ 4), ne dílec v datech: horní líc na šikmině,
+    přes korpus bez dvířek; dvířka před korpusem končí až na šikmině, ostatní dílce pod zaklopením.
+17. Odsazení od střechy se měří kolmo na střechu; ruční šikmina je vždy kolmá na jednu stranu skříně
+    (zamknutí šikmé střechy pod úhlem k skříni zaokrouhlí směr na nejbližší stranu).
+18. Zamknutí bez zadaných hodnot vezme současnou šikminu ze střechy (ta, která skříň řeže nejvíc); bez
+    střechy výchozí 45° vzadu ve výšce skříně. Změna nízké strany, sklonu nebo výšky šikminu zamkne sama.
+19. Přichytávání posouvá, nenatáčí: hrana rovnoběžná do 1° a do 12 px; ve směru šířky boky, ve směru hloubky
+    čelo a záda; u výběru víc skříní se přichytí první a ostatní jdou stejně. Nová role `cover` je ve formátu
+    87 (změna formátu ještě není v `main`, verze se nezvyšuje).
