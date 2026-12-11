@@ -88,3 +88,42 @@ export const CABINET_SCENE: Sample = {
     });
   },
 };
+
+/** Šatní skříň s přihrádkami (editor skříně E2): tři sloupce, dvoje dvířka nad sebou, otevřený sloupec. */
+function wardrobe(c: SampleContext) {
+  const [id] = cabinetAt(c, vec(5400, 2500), {
+    width: 1800,
+    height: 2200,
+    depth: 600,
+    plinth: 80,
+    mark: 'A20',
+    name: 'Šatní skříň s přihrádkami',
+  });
+  if (!id) return;
+  const run = (name: string, p: Record<string, unknown>) => c.run(name, { cabinetId: id, ...p });
+  run('cabinet.splitSpace', { path: [], dir: 'cols', count: 3 });
+  run('cabinet.setSpace', { path: [0], front: 'door', hinge: 'left', shelves: 4 });
+  run('cabinet.splitSpace', { path: [1], dir: 'rows', frontOnly: true });
+  run('cabinet.setSpace', { path: [1, 0], front: 'door', hinge: 'right', shelves: 1 });
+  run('cabinet.setSpace', { path: [1, 1], front: 'door', hinge: 'right', shelves: 1 });
+  run('cabinet.setSpaceSize', { path: [1, 0], size: 600 });
+  run('cabinet.setSpace', { path: [2], shelves: 3 });
+  run('cabinet.setSpaceSize', { path: [2], size: 450 });
+}
+
+export const CABINET_EDITOR_SCENE: Sample = {
+  key: 'editor-skrine',
+  title: 'Editor skříně E2 – přihrádky, kóty-políčka, dvířka podle přihrádek',
+  kind: 'scena',
+  date: '2026-12-11',
+  description:
+    'Podkrovní pokoj se šatní skříní A20 u pravé štítové zdi: tři sloupce – vlevo dvířka a čtyři police, ' +
+    'uprostřed dvoje dvířka nad sebou (dělení jen čela, horní 600 mm), vpravo otevřený sloupec 450 mm se ' +
+    'třemi policemi. Zkus (?flags=nabytek): dvojklik na skříň otevře editor; klik do přihrádky ji vybere, ' +
+    'Tab vybere nadřazené dělení, Shift přidá další; klik na číslo kóty = políčko pro novou světlost; ' +
+    'v panelu vpravo obsah, rozdělit, sloučit, srovnat na stejné. Ručně upravený dílec dostane zámek 🔒.',
+  build(c) {
+    attic(c);
+    wardrobe(c);
+  },
+};

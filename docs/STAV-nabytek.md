@@ -141,3 +141,24 @@ Akceptační list:
     v info boxu; stav okna (záložka) je rozhraní, ne model. Scénář AI = nástroj `app.editor`, ne nový příkaz.
 25. Vlastnosti vpravo jsou tytéž sekce jako v info boxu (bez seznamu dílců, ten je dole); kóty v pohledech
     a tažení hran až v E2 (přihrádky).
+
+## E2 – přihrádky (hotovo, ke schválení; `docs/navrh-editor-skrine.md` 2.3–2.5)
+
+Akceptační list (scéna `?ukazka=editor-skrine&flags=nabytek`, skříň A20):
+1. Klik do přihrádky na čele ji vybere, Tab → nadřazené dělení až celá skříň, Shift přidá, Esc zruší.
+2. Rozdělit svisle / vodorovně na n → příčky / pevné police; *Jen čelo* → dvoje dvířka nad sebou bez desky.
+3. Obsah přihrádky (čelo, závěs, police) vytvoří dílce samy; dvířka sahají přes boky a k ose příčky se spárou 3 mm.
+4. Klik na číslo kóty = políčko; zadaná světlost je pevná, ostatní rovnoměrné si rozdělí zbytek; *Srovnat na stejné*.
+5. Ručně upravený dílec dostane zámek 🔒 a přestavba ho nepřepíše; *Zrušit ruční úpravu* ho vrátí přihrádce.
+6. Při otevřeném editoru info box skříně jen odkáže do editoru (vlastnosti jen v panelu editoru).
+
+## Rozhodl Code E2 (k potvrzení)
+
+26. Velikost přihrádky = **světlost** mezi deskami (truhlářsky); rovnoměrné přihrádky mají stejnou světlost.
+    Mřížka polí okna měří osa k ose – skříň si strom před rozložením přepočte (jeden mechanismus, základ 18).
+27. Příčka i pevná police z dělení mají tloušťku korpusu (role korpus / police fixní jen určuje materiál).
+28. Klik do čela vybírá přihrádku (Polyboard); dílec se vybírá v řezu, půdorysu nebo v seznamu dílců –
+    návrh 2.3 „do 5 px od hrany dílce“ se na čele s dvířky přes celou plochu neosvědčil (dvířka by vždy vyhrála).
+29. Zásuvky a šatní tyč zatím ne (potřebují tělo zásuvky / výsuv a nový druh dílce) – přijdou s E3.
+30. Formát skříně (`spaces`, `gen`, `locked`) patří do dosud nevydané verze 88 (žádné další zvýšení).
+31. Malý pohled 3D v editoru (návrh 2.2) přijde s E3 (3D s otevřenými dvířky); E1 má čelo, řez a půdorys.

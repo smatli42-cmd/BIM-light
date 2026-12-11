@@ -148,11 +148,59 @@ test('navrh-editor-skrine E1: tlačítko Upravit v editoru – záložka okna, �
   await expect(win.getByTestId('cabinet-parts')).toBeVisible();
   const main = page.getByTestId('cab-editor-main');
   await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(10);
-  // Klik do čtvrtiny šířky v půli výšky: dvířka (jsou před policemi) – zvýraznění v seznamu dílců.
+  // Klik do čela vybere přihrádku (navrh-editor-skrine 2.3); dílec se vybírá v řezu.
   const box = (await main.boundingBox())!;
   await page.mouse.click(box.x + box.width * 0.42, box.y + box.height * 0.5);
-  await expect(win.getByTestId('cabinet-board')).toBeVisible();
-  await expect(win.getByTestId('cabinet-board-role')).toHaveValue('door');
+  await expect(win.getByTestId('space-props')).toBeVisible();
   await page.getByTestId('cab-editor-small-section').click();
   await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
+  // V řezu klik do středu vybere dílec (polici nebo bok) – vlastnosti dílce v panelu.
+  // Velký pohled je teď řez (bez kót čela).
+  await expect.poll(() => main.getAttribute('data-dims')).toBe('[]');
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await expect(win.getByTestId('cabinet-board')).toBeVisible();
+});
+
+test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 400, dvířka vpravo, Tab, info box jen odkáže', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id] = (await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 1000,
+    height: 2000,
+    depth: 600,
+  })) as string[];
+  await clickAt(page, 500, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  const win = page.getByTestId('window');
+  await expect(page.getByTestId('cabinet-sel-linked')).toBeVisible();
+  const main = page.getByTestId('cab-editor-main');
+  await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(5);
+  const box = (await main.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await win.getByTestId('space-split-cols').click();
+  type Sp = { spaces: { path: number[]; width: number; front: string }[] };
+  const spaces = () =>
+    page.evaluate((cabinetId) => window.__bim!.query('cabinet.spaces', { cabinetId }), id) as Promise<Sp>;
+  await expect.poll(async () => (await spaces()).spaces.length).toBe(2);
+  // Kóta prvního sloupce: klik na číslo otevře políčko, Enter zapíše světlost.
+  const dims = async () =>
+    JSON.parse((await main.getAttribute('data-dims')) ?? '[]') as [number, number, number][];
+  await expect.poll(async () => (await dims()).length).toBeGreaterThan(3);
+  const first = (await dims()).find(([, , v]) => v < 1000 && v > 400)!;
+  await page.mouse.click(box.x + first[0], box.y + first[1]);
+  await page.getByTestId('cab-dim-input').fill('400');
+  await page.getByTestId('cab-dim-input').press('Enter');
+  await expect.poll(async () => (await spaces()).spaces.map((x) => x.width)).toContain(400);
+  // Pravá přihrádka: dvířka; Tab vybere celé dělení (nadřazené).
+  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
+  await win.getByTestId('space-front').selectOption('door');
+  await expect.poll(async () => (await spaces()).spaces[1]?.front).toBe('door');
+  await main.focus();
+  await page.keyboard.press('Tab');
+  await expect(win.getByTestId('space-props')).toContainText('Celá skříň');
 });

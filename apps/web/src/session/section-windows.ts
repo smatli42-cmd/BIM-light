@@ -66,6 +66,10 @@ export function windowCabinet(s: Session, index: number): Id | null {
   return t?.kind === 'cabinet' && s.model.cabinets?.[t.id] ? t.id : null;
 }
 
+/** Ukazuje některé okno editor skříně `id`? */
+export const editorOpenFor = (s: Session, id: Id): boolean =>
+  s.windows.some((_, i) => windowCabinet(s, i) === id);
+
 /** Rozvinutý pohled, který okno ukazuje (smazaný = zase půdorys / řez). */
 export function windowRoomElevation(s: Session, index: number): RoomElevation | null {
   const w = s.windows[index];

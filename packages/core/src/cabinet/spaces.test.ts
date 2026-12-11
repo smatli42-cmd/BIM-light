@@ -2,9 +2,13 @@
 // zámek ruční úpravy a ruční dílce při přestavbě.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { buildSample } from '../samples/build.ts';
+import { findSample } from '../samples/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { DOOR_GAP } from './corpus.ts';
 import { laidSpaces } from './spaces.ts';
+import { editorDims, editorSpaceAt, editorSpaceRects } from './editor-spaces.ts';
 
 const N = 'navrh-editor-skrine E2';
 
@@ -81,5 +85,33 @@ describe(N, () => {
     expect(sp[2]?.width).toBeCloseTo(sp[1]?.width ?? 0);
     f.run('cabinet.mergeSpace', { cabinetId: id, path: [1] });
     expect(get().boards.some((b) => b.name === 'příčka')).toBe(false);
+  });
+});
+
+describe(`${N} – pohled editoru`, () => {
+  it(`${N} 2.4: kóty čela – šířka, výška a sloupce s číslem světlosti; klik do levé přihrádky ji najde`, () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    f.run('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: 400 });
+    const c = get();
+    const dims = editorDims(f.model, c);
+    expect(dims.find((d) => d.target.kind === 'width')?.value).toBe(1000);
+    expect(dims.find((d) => d.target.kind === 'height')?.value).toBe(2000);
+    const cols = dims.filter((d) => d.target.kind === 'space').map((d) => d.value);
+    expect(cols).toEqual([400, 1000 - 36 - 18 - 400]);
+    const [left] = editorSpaceRects(f.model, c);
+    const mid = { x: (left!.a.x + left!.b.x) / 2, y: (left!.a.y + left!.b.y) / 2 };
+    expect(editorSpaceAt(f.model, c, mid)).toEqual([0]);
+  });
+});
+
+describe(`${N} – ukázka`, () => {
+  it(`${N}: scéna editor-skrine – skříň A20 se třemi sloupci, dvoje dvířka nad sebou, otevřený sloupec 450`, () => {
+    const m = buildSample(findSample('editor-skrine')!, sequentialIds());
+    const a20 = Object.values(m.cabinets).find((c) => c.mark === 'A20')!;
+    const sp = laidSpaces(a20).spaces;
+    expect(sp).toHaveLength(4);
+    expect(sp.at(-1)!.rect.x1 - sp.at(-1)!.rect.x0).toBeCloseTo(450);
+    expect(a20.boards.filter((b) => b.role === 'door')).toHaveLength(3);
   });
 });

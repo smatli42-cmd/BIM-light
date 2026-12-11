@@ -89,7 +89,25 @@ se otevře jako **záložka pracovního okna**: uprostřed velké **čelo** (poh
 **řez** a **půdorys** – klik na malý pohled ho prohodí s velkým. Klik do velkého pohledu vybere dílec, který je
 nejblíž k tobě (v čele dvířka, v řezu police); jeho rozměry, roli a materiál upravíš vpravo, dole je seznam
 dílců. Editor je jen jiný pohled na tentýž model: změna je hned i v půdorysu a ve 3D, Ctrl+Z ji vrátí. Okno
-zavřeš křížkem na záložce. Tlačítko *Výkres atypu* přijde s výkresovými listy.
+zavřeš křížkem na záložce. Tlačítko *Výkres atypu* přijde s výkresovými listy. Když je editor otevřený,
+hlavní info box u skříně jen odkáže do editoru – vlastnosti jsou v panelu editoru.
+
+### Přihrádky
+
+**Přihrádka** je vnitřní prostor korpusu mezi deskami. Skříň nedělíš po deskách, ale po přihrádkách – desky
+vzniknou samy. Klik do přihrádky na čele ji vybere (zmodrá), **Tab** vybere nadřazené dělení (až celou
+skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu vpravo:
+
+- **Obsah** – čelo (otevřená, dvířka, pár dvířek, výplň), závěs dvířek, počet nastavitelných polic.
+- **Rozdělit** *Svisle* (příčka) nebo *Vodorovně* (pevná police) na zadaný počet dílů; *Jen čelo* rozdělí
+  jen čelo bez desky (dvoje dvířka nad sebou). *Sloučit* dělení zruší.
+- **Velikost** – světlost přihrádky (mezi deskami). *Rovnoměrná* přihrádka si dělí zbytek s ostatními,
+  *Srovnat na stejné* udělá všechny díly dělení stejné.
+
+Kolem čela jsou **kóty**: celá šířka a výška a každé dělení. **Klik na číslo kóty** otevře políčko – napiš
+novou světlost a Enter (prázdné = rovnoměrná). Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
+dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; *Zrušit ruční úpravu* ho vrátí přihrádce. Ukázka:
+[Editor skříně](ukazka:editor-skrine).
 
 ## Příkazy
 

@@ -18,3 +18,5 @@ export * from './cover.ts';
 export * from './snap.ts';
 export * from './section.ts';
 export * from './editor-view.ts';
+export * from './editor-spaces.ts';
+export * from './spaces.ts';

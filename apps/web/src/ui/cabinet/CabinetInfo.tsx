@@ -10,7 +10,7 @@ import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
 import { CabinetParts } from './CabinetParts.tsx';
 import { CabinetSlope } from './CabinetSlope.tsx';
 import { Txt } from './fields.tsx';
-import { openCabinetEditor } from '../../session/section-windows.ts';
+import { editorOpenFor, openCabinetEditor } from '../../session/section-windows.ts';
 
 const DOORS = [
   ['0', 'Bez dvířek'],
@@ -127,9 +127,24 @@ export function OneCabinet({ s, c, parts = true }: { s: Session; c: Cabinet; par
   );
 }
 
+function EditorLink({ s, c }: { s: Session; c: Cabinet }) {
+  return (
+    <section data-testid="cabinet-sel-linked">
+      <p>
+        {c.mark} {c.name}: vlastnosti jsou v editoru skříně.
+      </p>
+      <button data-testid="cabinet-open-editor" onClick={() => openCabinetEditor(s, c.id)}>
+        Upravit v editoru
+      </button>
+    </section>
+  );
+}
+
 /** Vybrané skříně: jedna = celé vlastnosti, víc = jen počet (úpravy po jedné). */
 export function SelectedCabinetInfo({ s, cabinets }: { s: Session; cabinets: Cabinet[] }) {
   const one = cabinets[0];
+  // Otevřený editor má vlastnosti ve svém panelu; info box jen odkáže (jako box místnosti u výkresu obkladu).
+  if (cabinets.length === 1 && one && editorOpenFor(s, one.id)) return <EditorLink s={s} c={one} />;
   if (cabinets.length === 1 && one) return <OneCabinet s={s} c={one} />;
   return (
     <section data-testid="cabinet-many">

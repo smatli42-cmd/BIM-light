@@ -12,6 +12,8 @@ import { OneCabinet } from '../cabinet/CabinetInfo.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
+import { SpaceProps } from './SpaceProps.tsx';
+import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 
 const LABEL: Record<EditorViewKind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys' };
 const ALL: readonly EditorViewKind[] = ['front', 'section', 'plan'];
@@ -49,6 +51,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   const { s, index, id } = p;
   const [main, setMain] = useState<EditorViewKind>('front');
   const c = s.model.cabinets?.[id];
+  const picked = pickedSpacesOf(id);
   const suffix = index === s.active ? '' : '-passive';
   if (!c) return null;
   return (
@@ -73,7 +76,11 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
         </main>
         {!suffix && (
           <aside class="cab-editor-props" data-testid="cab-editor-props">
-            <OneCabinet s={s} c={c} parts={false} />
+            {picked.length ? (
+              <SpaceProps s={s} c={c} paths={picked} />
+            ) : (
+              <OneCabinet s={s} c={c} parts={false} />
+            )}
           </aside>
         )}
       </div>

@@ -1,6 +1,6 @@
 // Vybraný dílec skříně (nábytek N1b): dílec zvolený v info boxu se zvýrazní v půdorysu a dostane úchopy.
 // Jen stav rozhraní (neukládá se, nepatří do Zpět); platí, dokud je vybraná jediná skříň, ke které patří.
-import type { Board, Cabinet, Id, Model } from '@bim-light/core';
+import type { Board, Cabinet, GridPath, Id, Model } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 let picked: { readonly cabinetId: Id; readonly boardId: string } | null = null;
@@ -22,8 +22,39 @@ function boardIn(m: Model, cabinetId: Id): { c: Cabinet; b: Board } | null {
   return c && b ? { c, b } : null;
 }
 
-/** Zvolí dílec (null = žádný) a překreslí rozhraní. */
+/** Zvolí dílec (null = žádný) a překreslí rozhraní; výběr přihrádek se zruší. */
 export function pickBoard(s: Session, cabinetId: Id, boardId: string | null) {
   picked = boardId ? { cabinetId, boardId } : null;
+  spaces = null;
   s.changed();
+}
+
+/** Vybrané přihrádky v editoru skříně (navrh-editor-skrine 2.3): cesty ve stromu přihrádek. */
+let spaces: { readonly cabinetId: Id; readonly paths: readonly GridPath[] } | null = null;
+
+export const pickedSpacesOf = (cabinetId: Id): readonly GridPath[] =>
+  spaces?.cabinetId === cabinetId ? spaces.paths : [];
+
+const same = (a: GridPath, b: GridPath) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+/** Zvolí přihrádky (prázdné = žádná); `add` = Shift (přidá / ubere); výběr dílce se zruší. */
+export function pickSpaces(s: Session, cabinetId: Id, paths: readonly GridPath[], add = false) {
+  const was = add ? pickedSpacesOf(cabinetId) : [];
+  const out = [...was];
+  for (const p of paths) {
+    const at = out.findIndex((q) => same(q, p));
+    if (at >= 0 && add) out.splice(at, 1);
+    else if (at < 0) out.push(p);
+  }
+  spaces = out.length ? { cabinetId, paths: out } : null;
+  picked = null;
+  s.changed();
+}
+
+/** Tab: vybraná přihrádka → nadřazené dělení (sloupec → celá skříň), jako přepínání výběru v Revitu. */
+export function pickParentSpace(s: Session, cabinetId: Id): boolean {
+  const [first] = pickedSpacesOf(cabinetId);
+  if (!first?.length) return false;
+  pickSpaces(s, cabinetId, [first.slice(0, -1)]);
+  return true;
 }

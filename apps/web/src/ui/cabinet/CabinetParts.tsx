@@ -19,6 +19,7 @@ export function CabinetParts({ s, c }: { s: Session; c: Cabinet }) {
             <th>Materiál</th>
             <th>Rozměry</th>
             <th>Ks</th>
+            <th title="Ručně upravený dílec (zámek) – přestavba přihrádek ho nemění">🔒</th>
           </tr>
         </thead>
         <tbody>
@@ -34,6 +35,9 @@ export function CabinetParts({ s, c }: { s: Session; c: Cabinet }) {
                 {r.length} × {r.width} × {r.thickness}
               </td>
               <td>{r.count}</td>
+              <td data-testid={`cabinet-part-lock-${r.position}`}>
+                {r.boardIds.some((id) => c.boards.find((b) => b.id === id)?.locked) ? '🔒' : ''}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -1,0 +1,85 @@
+// Kresby a obdélníky dílců pohledů editoru skříně v mezipaměti podle verze modelu, obrys dílce a přiblížení
+// na skříň (vyčleněno z EditorCanvas.tsx, velikost souboru).
+import {
+  boardBox,
+  boxOutline,
+  cabinetBox,
+  cabinetFrame,
+  drawCabinetEditorView,
+  drawView,
+  editorBoardRects,
+  DIM_STEP,
+  editorDims,
+  type Drawing,
+  type EditorBoardRect,
+  type Model,
+  type Vec2,
+} from '@bim-light/core';
+import type { Viewport } from '../../canvas/viewport.ts';
+
+export type EditorViewKind = 'front' | 'section' | 'plan';
+
+/** Půdorys podlaží skříně (první pohled toho podlaží). */
+const planViewOf = (m: Model, storeyId: string) =>
+  Object.values(m.views).find((v) => v.storeyId === storeyId)?.id;
+
+/** Kresba a obdélníky dílců podle verze modelu – výběr dílce ani pohyb myši je nepřepočítává. */
+const drawings = new WeakMap<Model, Map<string, Drawing | null>>();
+const rects = new WeakMap<Model, Map<string, EditorBoardRect[]>>();
+
+function memo<T>(cache: WeakMap<Model, Map<string, T>>, m: Model, key: string, make: () => T): T {
+  let byKey = cache.get(m);
+  if (!byKey) cache.set(m, (byKey = new Map()));
+  if (!byKey.has(key)) byKey.set(key, make());
+  return byKey.get(key) as T;
+}
+
+function rectsOf(m: Model, id: string, kind: 'front' | 'section'): EditorBoardRect[] {
+  const c = m.cabinets?.[id];
+  return c ? memo(rects, m, `${id}|${kind}`, () => editorBoardRects(m, c, kind)) : [];
+}
+
+export function drawingOf(m: Model, id: string, kind: EditorViewKind): Drawing | null {
+  return memo(drawings, m, `${id}|${kind}`, () => computeDrawing(m, id, kind));
+}
+
+function computeDrawing(m: Model, id: string, kind: EditorViewKind): Drawing | null {
+  const c = m.cabinets?.[id];
+  if (!c) return null;
+  if (kind !== 'plan') return drawCabinetEditorView(m, id, kind);
+  const v = planViewOf(m, c.storeyId);
+  return v ? drawView(m, v) : null;
+}
+
+/** Obrys dílce v souřadnicích kresby pohledu. */
+export function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: string): Vec2[] | null {
+  const c = m.cabinets?.[id];
+  const b = c?.boards.find((x) => x.id === boardId);
+  if (!c || !b) return null;
+  if (kind === 'plan') return boxOutline(cabinetFrame(m, c), boardBox(b));
+  return rectsOf(m, id, kind).find((r) => r.boardId === boardId)?.ring ?? null;
+}
+
+/** Přiblížení na skříň s okrajem. */
+export function fit(v: Viewport, m: Model, id: string, kind: EditorViewKind) {
+  const c = m.cabinets?.[id];
+  if (!c) return;
+  const dims = kind === 'front' ? editorDims(m, c) : [];
+  const pts = [
+    ...(kind === 'plan'
+      ? boxOutline(cabinetFrame(m, c), cabinetBox(c))
+      : rectsOf(m, id, kind).flatMap((r) => r.ring)),
+    // Kóty kolem čela musí být vidět.
+    ...dims.map((d) => (d.dir === 'h' ? { x: d.a.x, y: d.at } : { x: d.at, y: d.a.y })),
+    // Místo na tři řady kót dělení nad a vpravo (přibudou po rozdělení, přiblížení se nepřepočítává).
+    ...dims
+      .filter((d) => d.target.kind !== 'space')
+      .map((d) =>
+        d.dir === 'h' ? { x: d.b.x + 3 * DIM_STEP, y: d.a.y } : { x: d.a.x, y: d.b.y + 3.5 * DIM_STEP },
+      ),
+  ];
+  if (!pts.length) return;
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  v.zoomToBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 40);
+}
