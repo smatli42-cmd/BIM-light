@@ -51,6 +51,8 @@ s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
 - **Výkazy:** *Výpis oken a dveří* má i střešní okna (druh „střešní“), předvolba *Výpis střešních oken*
   ukáže kód, SH a horní hranu, ovládání, lemování a sklon.
 - **IFC:** okno je `IfcWindow` typu SKYLIGHT, otvor `IfcOpeningElement` kolmo ke střeše vyřízne `IfcRoof`.
+- **Osvětlení:** dotaz `room.daylight` sečte sklo oken ve stěnách a střešních oken nad místností a porovná
+  ho s podlahou; pod 1/10 (obytná místnost) dá varování.
 
 ## Typický postup – podkroví
 
