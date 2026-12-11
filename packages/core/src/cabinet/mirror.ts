@@ -56,7 +56,7 @@ export function mirroredCabinet(c: Cabinet, boards: readonly Board[]): Cabinet {
   const box = cabinetBox(c);
   const flipX = (x: number) => 2 * box.x + box.dx - x;
   const dims = c.dims?.map((d) =>
-    d.view === 'section' ? d : { ...d, a: { ...d.a, x: flipX(d.a.x) }, b: { ...d.b, x: flipX(d.b.x) } },
+    d.view === 'section' ? d : { ...d, points: d.points.map((p) => ({ ...p, x: flipX(p.x) })) },
   );
   const out: Cabinet = {
     ...c,

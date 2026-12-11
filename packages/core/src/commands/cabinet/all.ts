@@ -3,7 +3,13 @@ import { cabinetCreate } from './create.ts';
 import { cabinetTypeDelete, cabinetTypePlace, cabinetTypeSave } from './types-lib.ts';
 import { cabinetAddBoard, cabinetDeleteBoards, cabinetRestoreBoards, cabinetSetBoard } from './boards.ts';
 import { cabinetDoubleBar } from './spaces-double.ts';
-import { cabinetAddDim, cabinetDeleteDims, cabinetHideAutoDims, cabinetResetAutoDims } from './dims.ts';
+import {
+  cabinetAddDim,
+  cabinetSetDim,
+  cabinetDeleteDims,
+  cabinetHideAutoDims,
+  cabinetResetAutoDims,
+} from './dims.ts';
 import { cabinetPaint } from './paint.ts';
 import { cabinetFromTemplate } from './template.ts';
 import { cabinetSetEditorCut } from './editor.ts';
@@ -20,6 +26,7 @@ export const CABINET_COMMANDS = [
   cabinetAddBoard,
   cabinetDeleteBoards,
   cabinetRestoreBoards,
+  cabinetSetDim,
   cabinetTypeSave,
   cabinetTypePlace,
   cabinetTypeDelete,

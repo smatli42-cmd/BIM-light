@@ -77,3 +77,37 @@ test(`${P} 2: Uložit do knihovny skříní a vložit z knihovny v dialogu Nová
   await expect.poll(async () => (await cabinets(page)).length).toBe(2);
   await expect(page.getByTestId('cab-editor-props')).toBeVisible();
 });
+
+test(`${P} 4: řetězová kóta – tah kótovací čáry daleko mimo skříň, jeden krok Zpět`, async ({ page }) => {
+  await emptyProject(page);
+  await page.getByTestId('new-cabinet').click();
+  await page.getByTestId('new-cab-create').click();
+  const id = await page.evaluate(() => Object.keys(window.__bim!.model().cabinets ?? {})[0]!);
+  const points = [
+    { x: 0, y: 0 },
+    { x: 300, y: 0 },
+    { x: 800, y: 0 },
+  ];
+  await page.evaluate(
+    ([cabinetId, pts]) =>
+      window.__bim!.run('cabinet.addDim', { cabinetId, view: 'front', points: pts, offset: -200 }),
+    [id, points] as const,
+  );
+  const main = page.getByTestId('cab-editor-main');
+  const box = (await main.boundingBox())!;
+  const offset = () =>
+    page.evaluate((cid) => window.__bim!.model().cabinets[cid as string]?.dims?.[0]?.offset, id);
+  type L = [number, number, number];
+  const labels = () => main.getAttribute('data-dims').then((t) => JSON.parse(t!) as L[]);
+  await expect.poll(async () => (await labels()).map((l) => l[2])).toEqual(expect.arrayContaining([300, 500]));
+  const [x, y] = (await labels()).find((l) => l[2] === 500)!;
+  // Na kótovací čáru vedle čísla (číslo leží nad čarou) a táhnout dolů.
+  const from = { x: box.x + x + 40, y: box.y + y + 9 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x, from.y + 60, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(offset).toBeLessThan(-400);
+  await page.keyboard.press('Control+z');
+  await expect.poll(offset).toBe(-200);
+});

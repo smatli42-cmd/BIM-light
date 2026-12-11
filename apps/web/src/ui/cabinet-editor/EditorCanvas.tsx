@@ -163,7 +163,7 @@ function attach(
   const at = (e: MouseEvent) => screenAt(canvas, e);
   const onDown = (e: MouseEvent) => main && down(canvas, s, id, kind, v, e, ui, schedule);
   const onMove = (e: MouseEvent) => main && hover(s, id, kind, v, at(e), ui) && schedule();
-  const onKey = (e: KeyboardEvent) => keyDown(s, id, e);
+  const onKey = (e: KeyboardEvent) => keyDown(s, id, e, ui);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();

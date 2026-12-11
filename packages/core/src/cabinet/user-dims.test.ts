@@ -35,7 +35,7 @@ describe('připomínka uživatele 2026-12-11 / 4 – vlastní kóty', () => {
     // Body kousek vedle rohů: dole roh skříně (0, 0), nahoře roh dna mezi boky (18, 100).
     const a = editorSnap(f.model, c(), 'front', map.to(vec(3, 4)), 10);
     const b = editorSnap(f.model, c(), 'front', map.to(vec(21, 97)), 10);
-    const d = dimFromView(f.model, c(), 'front', a, b, { x: a.x - 200, y: a.y });
+    const d = dimFromView(f.model, c(), 'front', [a, b], { x: a.x - 200, y: a.y });
     const [dimId] = f.run('cabinet.addDim', { cabinetId: id, ...d });
     const [k] = userDims(f.model, c(), 'front');
     expect([k!.dir, k!.value, k!.target]).toEqual(['v', 100, { kind: 'user', id: dimId }]);
@@ -50,7 +50,20 @@ describe('připomínka uživatele 2026-12-11 / 4 – vlastní kóty', () => {
 
   it(`${P} / kontrola rozdílu: kóta s nekonečným nebo chybějícím číslem se odmítne`, () => {
     const { f, id } = cab();
-    const bad = { cabinetId: id, view: 'front', a: vec(0, 0), b: vec(0, 100), offset: Number.NaN };
+    const bad = { cabinetId: id, view: 'front', points: [vec(0, 0), vec(0, 100)], offset: Number.NaN };
     expect(() => f.run('cabinet.addDim', bad)).toThrow();
+  });
+
+  it(`${P} / připomínka uživatele 2026-12-11 – 4: řetězová kóta – úseky mezi body, odsazení daleko mimo skříň, přetažení bodu`, () => {
+    const { f, id, c } = cab();
+    const pts = [vec(0, 0), vec(0, 100), vec(0, 1100), vec(0, 2000)];
+    const [dimId] = f.run('cabinet.addDim', { cabinetId: id, view: 'front', points: pts, offset: -300 });
+    expect(userDims(f.model, c(), 'front').map((d) => d.value)).toEqual([100, 1000, 900]);
+    f.run('cabinet.setDim', { cabinetId: id, dimId, offset: -2500 });
+    const map = viewMap(f.model, c(), 'front');
+    expect(userDims(f.model, c(), 'front')[0]!.at).toBeCloseTo(map.to(vec(0, 0)).x - 2500, 3);
+    f.run('cabinet.setDim', { cabinetId: id, dimId, points: [pts[0], pts[1], vec(0, 1200), pts[3]] });
+    expect(userDims(f.model, c(), 'front').map((d) => d.value)).toEqual([100, 1100, 800]);
+    expect(() => f.run('cabinet.setDim', { cabinetId: id, dimId, points: [vec(0, 5), vec(0, 5)] })).toThrow();
   });
 });

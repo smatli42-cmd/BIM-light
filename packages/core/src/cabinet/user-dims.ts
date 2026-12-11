@@ -7,7 +7,7 @@ import { editorCutOf } from './editor-cut.ts';
 import type { EditorDim } from './editor-spaces.ts';
 import { cabinetEditorSection, editorBoardRects } from './editor-view.ts';
 import { boardBox, boxOutline, cabinetBox, cabinetFrame, toLocal, toPlan } from './frame.ts';
-import type { Cabinet, CabinetDimView } from './types.ts';
+import type { Cabinet, CabinetDim, CabinetDimView } from './types.ts';
 
 export interface ViewMap {
   /** Lokální bod pohledu (čelo x, z; řez y, z; půdorys x, y) → souřadnice kresby pohledu. */
@@ -34,30 +34,42 @@ export function viewMap(m: Model, c: Cabinet, view: CabinetDimView): ViewMap {
   return { to: (p) => toPlan(cf, p.x, p.y), from: (q) => toLocal(cf, q) };
 }
 
-/** Kóta ze dvou bodů a bodu odsazení v pohledu: vodorovná / svislá podle delšího průmětu. */
-export function dimFromView(m: Model, c: Cabinet, view: CabinetDimView, a: Vec2, b: Vec2, o: Vec2) {
+/** Je řetěz bodů vodorovný (podle prvního a posledního bodu – delší průmět)? */
+export const chainHorizontal = (pts: readonly Vec2[]) => {
+  const [a, b] = [pts[0] as Vec2, pts[pts.length - 1] as Vec2];
+  return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
+};
+
+/** Řetězová kóta z bodů a bodu odsazení v pohledu (připomínka uživatele – 4: kóty jako řetěz). */
+export function dimFromView(m: Model, c: Cabinet, view: CabinetDimView, pts: readonly Vec2[], o: Vec2) {
   const map = viewMap(m, c, view);
-  const h = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
-  return { view, a: map.from(a), b: map.from(b), offset: h ? o.y - a.y : o.x - a.x };
+  const a = pts[0] as Vec2;
+  const h = chainHorizontal(pts);
+  return { view, points: pts.map((p) => map.from(p)), offset: h ? o.y - a.y : o.x - a.x };
 }
 
-/** Vlastní kóty pohledu jako kóty editoru (číslo = délka průmětu; klik na číslo kótu vybere). */
+/** Body kóty v souřadnicích kresby pohledu a poloha kótovací čáry (y vodorovné / x svislé kóty). */
+export function userDimGeometry(m: Model, c: Cabinet, d: CabinetDim) {
+  const pts = d.points.map((p) => viewMap(m, c, d.view).to(p));
+  const h = chainHorizontal(pts);
+  const a = pts[0] as Vec2;
+  return { pts, h, at: h ? a.y + d.offset : a.x + d.offset };
+}
+
+/** Vlastní kóty pohledu jako kóty editoru: úsek po úseku řetězu (klik na číslo vybere celou kótu). */
 export function userDims(m: Model, c: Cabinet, view: CabinetDimView): EditorDim[] {
-  const own = (c.dims ?? []).filter((d) => d.view === view);
-  if (!own.length) return [];
-  const map = viewMap(m, c, view);
-  return own.map((d) => {
-    const [a, b] = [map.to(d.a), map.to(d.b)];
-    const h = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
-    return {
-      a,
-      b,
-      dir: h ? 'h' : 'v',
-      at: h ? a.y + d.offset : a.x + d.offset,
-      value: Math.round(h ? Math.abs(b.x - a.x) : Math.abs(b.y - a.y)),
-      target: { kind: 'user', id: d.id },
-    };
-  });
+  return (c.dims ?? [])
+    .filter((d) => d.view === view)
+    .flatMap((d) => {
+      const { pts, h, at } = userDimGeometry(m, c, d);
+      const along = (p: Vec2) => (h ? p.x : p.y);
+      const order = [...pts].sort((p, q) => along(p) - along(q));
+      return order.slice(1).flatMap((b, i): EditorDim[] => {
+        const a = order[i] as Vec2;
+        const value = Math.round(along(b) - along(a));
+        return value < 1 ? [] : [{ a, b, dir: h ? 'h' : 'v', at, value, target: { kind: 'user', id: d.id } }];
+      });
+    });
 }
 
 /** Obrysy dílců podle verze modelu – přichycení běží při každém pohybu myši (výkon, pravidla jádra). */

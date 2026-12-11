@@ -1,5 +1,6 @@
-// Nástroj Kóta v editoru skříně (připomínka uživatele 2026-12-11 / 4): jako kóty v modelu – dva body
-// s přichycením k rohům a hranám dílců, třetí klik odsadí kótovací čáru; kóta se uloží příkazem
+// Nástroj Kóta v editoru skříně (připomínka uživatele 2026-12-11 / 4): řetězová kóta jako kóty v modelu –
+// body se klikají za sebou s přichycením k rohům a hranám dílců; od druhého bodu nese kurzor kótovací čáru
+// a klik mimo dílce (bez přichycení) nebo Enter ji usadí – i daleko mimo skříň; uloží se příkazem
 // cabinet.addDim. Vybraná vlastní kóta (klik na číslo) jde smazat (Delete / koš). Jen stav rozhraní.
 import { dimFromView, editorSnap, type CabinetDimView, type Id, type Vec2 } from '@bim-light/core';
 import type { Session } from './session.ts';
@@ -27,25 +28,36 @@ export function escapeDimTool(s: Session, id: Id): boolean {
 export const dimToolPoints = (id: Id, view: CabinetDimView): readonly Vec2[] =>
   tool?.cabinetId === id && tool.view === view ? tool.pts : [];
 
-/** Přichycený bod pod kurzorem (souřadnice kresby pohledu). */
-export function dimToolSnap(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number): Vec2 {
+/** Přichycený bod pod kurzorem (souřadnice kresby pohledu); null = bez přichycení. */
+function snapped(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number): Vec2 | null {
   const c = s.model.cabinets?.[id];
-  return c && tool?.pts.length !== 2 ? editorSnap(s.model, c, view, w, tol) : w;
+  const p = c ? editorSnap(s.model, c, view, w, tol) : w;
+  return p.x === w.x && p.y === w.y ? null : p;
 }
 
-/** Klik nástrojem: přidá bod; po třetím (odsazení) uloží kótu a začne další. */
-export function dimToolClick(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
+/** Bod pod kurzorem pro náhled: přichycený, jinak volný (od druhého bodu = poloha kótovací čáry). */
+export function dimToolSnap(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number): Vec2 {
+  return snapped(s, id, view, w, tol) ?? w;
+}
+
+/** Uloží rozdělaný řetěz s kótovací čárou v bodě `o`; vrací, jestli bylo co uložit. */
+export function dimToolFinish(s: Session, id: Id, o: Vec2 | null): boolean {
   const c = s.model.cabinets?.[id];
-  if (!c || !tool || tool.cabinetId !== id) return;
-  const p = dimToolSnap(s, id, view, w, tol);
-  const pts = tool.view === view ? [...tool.pts, p] : [p];
-  if (pts.length < 3) {
-    tool = { ...tool, view, pts };
-    return s.changed();
-  }
-  const [a, b, o] = pts as [Vec2, Vec2, Vec2];
+  if (!c || !tool || tool.cabinetId !== id || !tool.view || tool.pts.length < 2 || !o) return false;
+  const { view, pts } = tool;
   tool = { ...tool, pts: [] };
-  s.run('cabinet.addDim', { cabinetId: id, ...dimFromView(s.model, c, view, a, b, o) });
+  s.run('cabinet.addDim', { cabinetId: id, ...dimFromView(s.model, c, view, pts, o) });
+  return true;
+}
+
+/** Klik nástrojem: přichycený bod přidá do řetězu; od dvou bodů klik bez přichycení kótu usadí. */
+export function dimToolClick(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
+  if (!tool || tool.cabinetId !== id) return;
+  const p = snapped(s, id, view, w, tol);
+  const pts = tool.view === view ? tool.pts : [];
+  if (!p && pts.length >= 2) return void dimToolFinish(s, id, w);
+  tool = { ...tool, view, pts: [...pts, p ?? w] };
+  s.changed();
 }
 
 /** Vybraná vlastní kóta skříně (po Zpět, které ji odebralo, už žádná). */

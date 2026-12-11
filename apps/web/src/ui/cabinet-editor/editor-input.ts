@@ -5,6 +5,7 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
 import {
   dimToolClick,
+  dimToolFinish,
   dimToolOn,
   dimToolSnap,
   escapeDimTool,
@@ -15,6 +16,7 @@ import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.t
 import { editorPick } from '../../session/cabinet-editor-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { startBoardDrag } from './board-drag.ts';
+import { startUserDimDrag } from './user-dim-drag.ts';
 import { cutAt, cutHit } from './cut-drag.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 import { dimLabelAt, type DimLabel } from './front-overlay.ts';
@@ -100,13 +102,17 @@ export function down(
   if (kind === 'plan' && !dimToolOn(id) && startCutDrag(canvas, s, id, v, q, ui, redraw))
     return e.preventDefault();
   const tap = () => click(s, id, kind, v, q, e, ui);
+  const at = (ev: MouseEvent) => screenAt(canvas, ev);
+  if (!dimToolOn(id) && !dimLabelAt(ui.labels, q.x, q.y) && startUserDimDrag(s, id, kind, v, q, at, tap))
+    return e.preventDefault();
   const free = kind === 'front' && !dimToolOn(id) && !dimLabelAt(ui.labels, q.x, q.y);
-  if (free && startBoardDrag(s, id, v, q, (ev) => screenAt(canvas, ev), tap)) return e.preventDefault();
+  if (free && startBoardDrag(s, id, v, q, at, tap)) return e.preventDefault();
   tap();
 }
 
-/** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců. */
-export function keyDown(s: Session, id: string, e: KeyboardEvent) {
+/** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců, Enter = usadit řetěz kóty. */
+export function keyDown(s: Session, id: string, e: KeyboardEvent, ui?: Ui) {
+  if (e.key === 'Enter' && dimToolFinish(s, id, ui?.hover ?? null)) return e.preventDefault();
   if (e.key === 'Tab' && pickParentSpace(s, id)) e.preventDefault();
   if (e.key === 'Escape' && !escapeDimTool(s, id)) pickSpaces(s, id, []);
 }

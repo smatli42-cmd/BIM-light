@@ -113,7 +113,7 @@ function boards(s: Session, c: Cabinet): Tool[] {
   return [
     t(
       'dimension',
-      'Kóta (dva body u hran dílců, třetí klik odsadí; Esc)',
+      'Řetězová kóta (klikej body u hran dílců za sebou, od druhého bodu klik mimo dílce nebo Enter usadí kótovací čáru – i daleko mimo skříň; čáru a body vybrané kóty jde přetáhnout; Esc)',
       'tb-dim',
       () => toggleDimTool(s, c.id),
       dimToolOn(c.id),

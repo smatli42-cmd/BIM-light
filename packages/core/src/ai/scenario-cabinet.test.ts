@@ -209,12 +209,17 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     const [dimId] = c.ai.call<string[]>('cabinet.addDim', {
       cabinetId: id,
       view: 'front',
-      a: { x: 0, y: 0 },
-      b: { x: 0, y: 100 },
+      points: [
+        { x: 0, y: 0 },
+        { x: 0, y: 100 },
+        { x: 0, y: 2000 },
+      ],
       offset: -200,
     });
     const [withDim] = c.ai.call<(CabRow & { dims: { id: string }[] })[]>('cabinet.list', { cabinetId: id });
     expect(withDim?.dims.map((d) => d.id)).toEqual([dimId]);
+    // Připomínka uživatele 2026-12-11 – 4: řetězová kóta jde odsunout daleko mimo skříň.
+    c.ai.call('cabinet.setDim', { cabinetId: id, dimId, offset: -1500 });
     c.ai.call('cabinet.deleteDims', { cabinetId: id, dimIds: [dimId] });
     // Připomínka uživatele (kóty 5): automatické kóty – AI je najde, smaže a obnoví.
     const auto = () =>

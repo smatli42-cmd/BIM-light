@@ -1,10 +1,11 @@
-// Vlastní kóty pohledů skříně (připomínka uživatele 2026-12-11 / 4): přidat a smazat. Body jsou v lokální
+// Vlastní kóty pohledů skříně (připomínka uživatele 2026-12-11 / 4): přidat, přesunout a smazat; řetězové. Body jsou v lokální
 // soustavě skříně podle pohledu (čelo x / z, řez y / z, půdorys x / y), takže se kóta pohne se skříní.
 import { CABINET_DIM_VIEWS, type CabinetDimView } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { autoDimKeys } from '../../cabinet/editor-auto-dims.ts';
-import { S } from '../schema.ts';
+import { chainHorizontal } from '../../cabinet/user-dims.ts';
+import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
 
@@ -14,39 +15,86 @@ const nextDimId = (ids: readonly string[]) => {
   return `k${n}`;
 };
 
+const POINTS: JsonSchema = {
+  type: 'array',
+  items: S.point,
+  minItems: 2,
+  description: 'body řetězové kóty v lokální soustavě pohledu (aspoň dva; úseky mezi sousedními body)',
+};
+
+/** Kontrola řetězu: konečná čísla a aspoň dva různé body podél kóty. */
+function checkChain(points: readonly Vec2[], offset: number) {
+  if (![...points.flatMap((p) => [p.x, p.y]), offset].every(Number.isFinite))
+    fail('invalid-params', 'points, offset: konečná čísla');
+  if (points.length < 2) fail('invalid-params', 'points: kóta potřebuje aspoň dva body');
+  const h = chainHorizontal(points);
+  const along = points.map((p) => (h ? p.x : p.y));
+  if (Math.max(...along) - Math.min(...along) < 1)
+    fail('invalid-params', 'points: kóta potřebuje dva různé body');
+}
+
+const copy = (pts: readonly Vec2[]) => pts.map((p) => ({ x: p.x, y: p.y }));
+
 export const cabinetAddDim = defineCommand<{
   cabinetId: Id;
   view: CabinetDimView;
-  a: Vec2;
-  b: Vec2;
+  points: Vec2[];
   offset: number;
 }>({
   name: 'cabinet.addDim',
   label: 'Kóta skříně',
   description:
-    'Vlastní kóta pohledu skříně view (front = čelo, body x / z; section = řez, body y / z; plan = půdorys, ' +
-    'body x / y) v lokální soustavě skříně (x zleva po čele, y od čela dozadu, z od spodku, mm). Kóta je ' +
-    'vodorovná nebo svislá podle delšího průmětu a–b; offset = odsazení kótovací čáry od bodu a (mm). Vrací id.',
+    'Vlastní řetězová kóta pohledu skříně view (front = čelo, body x / z; section = řez, body y / z; plan = ' +
+    'půdorys, body x / y) v lokální soustavě skříně (x zleva po čele, y od čela dozadu, z od spodku, mm). ' +
+    'points = body řetězu (aspoň dva); kóta je vodorovná nebo svislá podle prvního a posledního bodu, ' +
+    'úseky mezi sousedními body. offset = odsazení kótovací čáry od prvního bodu (mm, i daleko mimo skříň). Vrací id.',
   group: GROUP,
   params: S.object(
     {
       cabinetId: S.id,
       view: S.enumOf(CABINET_DIM_VIEWS, 'pohled: front / section / plan'),
-      a: S.point,
-      b: S.point,
-      offset: S.number('odsazení kótovací čáry od bodu a (mm)'),
+      points: POINTS,
+      offset: S.number('odsazení kótovací čáry od prvního bodu (mm)'),
     },
-    ['cabinetId', 'view', 'a', 'b', 'offset'],
+    ['cabinetId', 'view', 'points', 'offset'],
   ),
-  run(model, { cabinetId, view, a, b, offset }) {
+  run(model, { cabinetId, view, points, offset }) {
     const c = cabinetOf(model, cabinetId);
-    if (![a.x, a.y, b.x, b.y, offset].every(Number.isFinite))
-      fail('invalid-params', 'a, b, offset: konečná čísla');
-    if (Math.hypot(b.x - a.x, b.y - a.y) < 1) fail('invalid-params', 'a, b: kóta potřebuje dva různé body');
+    checkChain(points, offset);
     const dims = c.dims ?? [];
     const id = nextDimId(dims.map((d) => d.id));
-    const dim = { id, view, a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y }, offset };
+    const dim = { id, view, points: copy(points), offset };
     return { model: putCabinet(model, { ...c, dims: [...dims, dim] }), created: [id] };
+  },
+});
+
+export const cabinetSetDim = defineCommand<{
+  cabinetId: Id;
+  dimId: string;
+  points?: Vec2[];
+  offset?: number;
+}>({
+  name: 'cabinet.setDim',
+  label: 'Upravit kótu skříně',
+  description:
+    'Přesune vlastní kótu dimId skříně: points = nové body řetězu (přetažený bod), offset = nové odsazení ' +
+    'kótovací čáry od prvního bodu (přetažená čára; i daleko mimo skříň).',
+  group: GROUP,
+  params: S.object(
+    { cabinetId: S.id, dimId: { type: 'string' }, points: POINTS, offset: S.number('odsazení (mm)') },
+    ['cabinetId', 'dimId'],
+  ),
+  run(model, { cabinetId, dimId, ...p }) {
+    const c = cabinetOf(model, cabinetId);
+    const dims = c.dims ?? [];
+    const d = dims.find((x) => x.id === dimId) ?? fail('not-found', `Kóta ${dimId} ve skříni není`);
+    const next = {
+      ...d,
+      ...(p.points && { points: copy(p.points) }),
+      ...(p.offset !== undefined && { offset: p.offset }),
+    };
+    checkChain(next.points, next.offset);
+    return { model: putCabinet(model, { ...c, dims: dims.map((x) => (x.id === dimId ? next : x)) }) };
   },
 });
 
