@@ -348,6 +348,11 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     horního líce krytiny po 10 mm nad rám (položka `roofWindow.flashing`). Kontroly: hranice v projektu
     (`roofWindowRules`), výlez (`roof.exit`) bez kontroly výšek. Výkres střechy (pohled shora) a kontrola
     „výměna potřebná, ale v krovu vypnutá“ odloženy – krov výměny dělá vždy.
+46. Střešní okna E3: předvolba „Výpis střešních oken“ je výchozí výkaz nového projektu; starší projekty ji
+    nedostanou (vývojová fáze bez migrací), přidá se ručně. Otvor v IFC je hranol stavebního otvoru kolmo
+    ke střeše přes celou skladbu (ostění se nezapisuje), IfcRelVoidsElement ke IfcRoof; svislé otvory
+    vikýře v IFC zatím ne. Přesun okna = posun obrysu převedený na posun v rovině a nové SH (každý příkaz,
+    který posune obrys). Sekce „Ve střeše“ v editoru typu čeká na vzor z Arditu (pracovní postup).
 
 ## Další krok (čeká na uživatele)
 
