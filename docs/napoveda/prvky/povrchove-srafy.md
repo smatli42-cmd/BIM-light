@@ -26,6 +26,9 @@ Zatím jen s přepínačem `?flags=povrchove-srafy`.
   chodník – materiál horní vrstvy skladby desky, vzor podél nejdelší hrany obrysu od jejího začátku) a
   **rovina střechy** (řady tašek rovnoběžně s okapem, zhuštěné podle sklonu). Stěny, místnosti a střecha
   nad deskou vzor zakryjí. Střechu shora uvidíš v pohledu s rovinou řezu nad hřebenem.
+- **Ve 3D** jsou šrafy na všech plochách těles s materiálem s povrchovou šrafou (2 mm před lícem, jako spáry
+  obkladů) v režimech Materiály, Bílý model a Skryté hrany; ořezový kvádr a řez je oříznou. Tlačítko
+  **Povrchové šrafy** ve 3D liště je vypne nebo zapne (`view3d.setSurfacePatterns`), jinak platí styl.
 - **Vlastní vzor:** `hatch.create` založí modelovou šrafu (např. prkna 120 mm), `hatch.update` ji upraví.
   Modelová šrafa nemůže být šrafou řezu.
 - Materiály z knihovny s povrchovou šrafou: Obklad dřevěný fasádní, Terasová prkna, Dlažba betonová

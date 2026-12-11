@@ -103,7 +103,7 @@ export function HatchFields(p: { v: HatchProps; prefix: string; on: (patch: Part
           onChange={(e) => p.on({ hatchId: e.currentTarget.value || null })}
         >
           <option value="">jen výplň</option>
-          {HATCH_LIBRARY.map((h) => (
+          {HATCH_LIBRARY.filter((h) => h.units !== 'model').map((h) => (
             <option key={h.id} value={h.id}>
               {h.name}
             </option>

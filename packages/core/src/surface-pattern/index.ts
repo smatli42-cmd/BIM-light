@@ -1,2 +1,5 @@
 // Povrchové šrafy materiálů (docs/navrh-povrchove-srafy.md).
 export * from './lines.ts';
+export * from './material.ts';
+export * from './mesh.ts';
+export * from './element-3d.ts';

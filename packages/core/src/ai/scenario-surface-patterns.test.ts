@@ -69,4 +69,18 @@ describe('AI scénář: povrchové šrafy – modelový vzor prken a materiál f
     expect(visible('Studie', 'wall.surfacePattern')).toBe(false);
     expect(visible('Studie', 'roof.surfacePattern')).toBe(false);
   });
+
+  it('navrh-povrchove-srafy 5 (P4): vypne povrchové šrafy ve 3D pohledu a vrátí je na styl', () => {
+    const c = start();
+    const [view] = c.ai.call<{ id: string; surfacePatternsSet: boolean | null }[]>('view3d.list');
+    expect(must(view).surfacePatternsSet).toBeNull();
+    c.ai.call('view3d.setSurfacePatterns', { viewId: must(view).id, visible: false });
+    expect(c.ai.call<{ surfacePatternsSet: boolean | null }[]>('view3d.list')[0]?.surfacePatternsSet).toBe(
+      false,
+    );
+    c.ai.call('view3d.setSurfacePatterns', { viewId: must(view).id, visible: null });
+    expect(
+      c.ai.call<{ surfacePatternsSet: boolean | null }[]>('view3d.list')[0]?.surfacePatternsSet,
+    ).toBeNull();
+  });
 });

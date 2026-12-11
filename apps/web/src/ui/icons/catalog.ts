@@ -150,6 +150,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   walk: ['zobrazeni', '3D – procházka'],
   grid: ['zobrazeni', '3D – mřížka'],
   'tile-joints': ['zobrazeni', '3D – spáry obkladů a dlažeb'],
+  'surface-pattern': ['zobrazeni', '3D – povrchové šrafy materiálů'],
   sun: ['zobrazeni', 'Lišta A – světlý motiv; 3D slunce'],
   moon: ['zobrazeni', 'Lišta A – tmavý motiv'],
   paper: ['zobrazeni', 'Lišta A – podklad výkresu'],

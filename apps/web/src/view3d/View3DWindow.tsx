@@ -31,6 +31,8 @@ import { tab3D } from './tab-3d.ts';
 import { editKey } from '../interaction/keyboard.ts';
 import './view3d.css';
 import { selected3dIds } from './selection-3d.ts';
+import { surfacePatternLines } from './surface-pattern-lines.ts';
+import { flag } from '../flags.ts';
 
 /** Horní řádek 3D okna: záložky pohledů a vpravo Zobrazit vše / výběr ve 3D a Zavřít (dřív samostatná hlavička;
  *  připomínka uživatele 2026-11-30 – méně řádků nad 3D modelem). Název („3D · Celý model“) je štítek v rohu. */
@@ -180,7 +182,13 @@ function useScene(s: Session) {
     () => (reveal ? { sheets: [], joints: [] } : viewSheets(s.model, v, null, box)),
     [s.model, v, box, reveal],
   );
-  return { raw, solids, ...surfaces };
+  // Povrchové šrafy (navrh-povrchove-srafy P4) z oříznutých těles – kreslí se jako spáry obkladů.
+  const patterns = useMemo(
+    () => (reveal || !flag('povrchove-srafy') ? [] : surfacePatternLines(s.model, v, solids)),
+    [s.model, v, solids, reveal],
+  );
+  const joints = useMemo(() => [...surfaces.joints, ...patterns], [surfaces.joints, patterns]);
+  return { raw, solids, sheets: surfaces.sheets, joints };
 }
 
 export function View3DWindow({ s }: { s: Session }) {

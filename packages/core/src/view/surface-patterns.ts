@@ -21,6 +21,7 @@ import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import { longestEdge } from '../surface-pattern/element-3d.ts';
 import { patternSegments } from '../surface-pattern/lines.ts';
 import { surfacePatternOf } from '../surface-pattern/material.ts';
 import { categoryState } from './effective.ts';
@@ -39,17 +40,6 @@ const lines = (
     stroke,
     source: { elementId, role: 'povrchová šrafa' },
   }));
-
-/** Začátek a směr (°) nejdelší hrany obrysu. */
-function longestEdge(outline: readonly Vec2[]): { origin: Vec2; angle: number } {
-  let best = { origin: outline[0] ?? { x: 0, y: 0 }, angle: 0, len: -1 };
-  outline.forEach((a, i) => {
-    const b = outline[(i + 1) % outline.length] as Vec2;
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    if (len > best.len) best = { origin: a, angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI, len };
-  });
-  return best;
-}
 
 interface PlanContext {
   readonly model: Model;
