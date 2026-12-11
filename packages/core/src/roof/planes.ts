@@ -97,8 +97,19 @@ function shiftLoop(
   });
 }
 
+/** Mezipaměť: střecha je neměnný objekt, geometrie závisí jen na ní a výšce podlaží (skeleton je drahý). */
+const cache = new WeakMap<Roof, { refZ: number; geo: RoofGeometry }>();
+
 export function roofGeometry(model: Model, roof: Roof): RoofGeometry {
   const refZ = (model.storeys[roof.storeyId]?.elevation ?? 0) + roof.refOffset;
+  const hit = cache.get(roof);
+  if (hit && hit.refZ === refZ) return hit.geo;
+  const geo = computeGeometry(roof, refZ);
+  cache.set(roof, { refZ, geo });
+  return geo;
+}
+
+function computeGeometry(roof: Roof, refZ: number): RoofGeometry {
   const edges = effectiveEdges(roofEdgeLines(roof));
   const pts = roof.outline;
   const sk = straightSkeleton(
