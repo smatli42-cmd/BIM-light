@@ -26,8 +26,12 @@ export class CabinetTool implements Tool {
     if (this.alt) return { ...pl, point: at };
     const box = { x: 0, y: 0, z: 0, dx: d.width, dy: d.depth, dz: d.height };
     const v = snapShift(frameOf(pl), box, edgesFor(this.s, []), this.s.viewport.px(SNAP_PX));
-    const point = { x: at.x + v.x, y: at.y + v.y };
-    return { ...pl, position: { x: pl.position.x + v.x, y: pl.position.y + v.y }, point };
+    // U stěny jen posun podél stěny (osa x skříně) – kolmo ji ke stěně postaví příkaz sám.
+    const f = frameOf(pl);
+    const along = pl.wallId ? f.ex.x * v.x + f.ex.y * v.y : null;
+    const shift = along === null ? v : { x: f.ex.x * along, y: f.ex.y * along };
+    const point = { x: at.x + shift.x, y: at.y + shift.y };
+    return { ...pl, position: { x: pl.position.x + shift.x, y: pl.position.y + shift.y }, point };
   }
 
   down(p: PointerInfo) {

@@ -48,8 +48,9 @@ export const cabinetSetSlope = defineCommand<SlopeParams>({
     let next: ManualSlope | null = s.manual;
     if (lock === false) next = null;
     else if (lock || edit) {
+      const k = cabinetBox(c);
       const base = s.manual ??
-        slopeFromRoof(model, c) ?? { low: 'back' as const, angle: 45, height: cabinetBox(c).dz };
+        slopeFromRoof(model, c) ?? { low: 'back' as const, angle: 45, height: k.z + k.dz };
       next = { ...base, ...Object.fromEntries(Object.entries(manual).filter(([, v]) => v !== undefined)) };
     }
     const slope = {

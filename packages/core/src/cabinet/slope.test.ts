@@ -93,4 +93,21 @@ describe(N, () => {
     // Korpus hluboký 600 − 18 (dvířka) = 582; šikmina 45° od 1200 dosáhne 2000 po 800 → celá hloubka.
     expect(row.width).toBeCloseTo(582 * Math.SQRT2, -1);
   });
+
+  it(`${N} 5 (kontrola rozdílu): šikmina těsně nad vrškem – korpus snížený o zaklopení má zaklopení, nic netrčí`, () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      width: 1000,
+      height: 2000,
+      depth: 600,
+    });
+    const cid = id as string;
+    // Šikmina 45° vzadu ve výšce 2010: nad vrškem, ale spodní líc zaklopení (−18·√2) je pod ním.
+    f.run('cabinet.setSlope', { cabinetId: cid, low: 'back', angle: 45, height: 2010 });
+    const c = f.model.cabinets[cid]!;
+    expect(cabinetCut(f.model, c).cover.length).toBeGreaterThan(0);
+    expect(topZ(f.model, c) - cabinetFrame(f.model, c).z0).toBeLessThanOrEqual(2000.5);
+  });
 });

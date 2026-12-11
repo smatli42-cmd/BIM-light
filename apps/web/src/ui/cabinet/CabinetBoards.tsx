@@ -4,6 +4,8 @@ import {
   BOARD_ROLES,
   boardMaterialId,
   cabinetBox,
+  cabinetCut,
+  ROLE_DEFAULTS,
   ROLE_NAMES,
   type Board,
   type BoardRole,
@@ -33,7 +35,9 @@ const materials = (s: Session) =>
 
 /** Role, které skříň používá: materiál, dekor, hrana a tloušťka (legenda výkresu po skupinách). */
 export function CabinetRoles({ s, c }: { s: Session; c: Cabinet }) {
-  const used = BOARD_ROLES.filter((r) => c.boards.some((b) => b.role === r));
+  // Zaklopení není dílec v datech – role se ukáže, když skříň zaklopení má.
+  const covered = cabinetCut(s.model, c).cover.length > 0;
+  const used = BOARD_ROLES.filter((r) => c.boards.some((b) => b.role === r) || (r === 'cover' && covered));
   const set = (role: BoardRole, key: string, v: unknown) =>
     s.run('cabinet.setRole', { cabinetId: c.id, role, [key]: v });
   const mats = [['', '(bez materiálu)'] as const, ...materials(s)];
@@ -43,7 +47,7 @@ export function CabinetRoles({ s, c }: { s: Session; c: Cabinet }) {
       info="Materiál, dekor a hrana platí pro všechny dílce role (legenda výkresu)."
     >
       {used.map((r) => {
-        const spec = c.roles[r];
+        const spec = c.roles[r] ?? { ...ROLE_DEFAULTS[r], materialId: null };
         return (
           <fieldset key={r} data-testid={`cabinet-role-${r}`}>
             <legend>{ROLE_NAMES[r]}</legend>

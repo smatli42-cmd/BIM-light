@@ -60,11 +60,22 @@ export function slopeFaces(model: Model, c: Cabinet, roof?: readonly RoofFace[])
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
+/** Šikmina ze střechy podle verze modelu (dotaz a info box ji čtou opakovaně). */
+const roofSlopeCache = new WeakMap<Model, Map<string, ManualSlope | null>>();
+
 /**
  * Ruční šikmina odvozená z plochy šikminy, která skříň řeže nejvíc (zamknutí současného stavu jako
  * „Zamknout“ v Revitu); sklon se zaokrouhlí na kolmici ke straně skříně. null = nad skříní střecha není.
  */
 export function slopeFromRoof(model: Model, c: Cabinet): ManualSlope | null {
+  if (model.cabinets?.[c.id] !== c) return computeFromRoof(model, c);
+  let byId = roofSlopeCache.get(model);
+  if (!byId) roofSlopeCache.set(model, (byId = new Map()));
+  if (!byId.has(c.id)) byId.set(c.id, computeFromRoof(model, c));
+  return byId.get(c.id) ?? null;
+}
+
+function computeFromRoof(model: Model, c: Cabinet): ManualSlope | null {
   const f = cabinetFrame(model, c);
   const k = cabinetBox(c);
   const faces = slopeFaces(model, { ...c, slope: { ...slopeOf(c), manual: null } });

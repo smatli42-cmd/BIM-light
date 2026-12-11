@@ -1,13 +1,15 @@
 // Zaklopení šikminy (připomínka uživatele 2026-12-11): šikmý dílec rovnoběžný se šikminou, který skříň pod
 // střechou nahoře uzavře. Je odvozený (základ 4 – geometrie k hostiteli): leží nad korpusem (bez dvířek)
-// tam, kde je šikmina pod vrškem skříně; horní líc na šikmině, tloušťka z role „zaklopení“.
+// všude, kde by šikmina zaklopením ubrala z korpusu (spodní líc zaklopení pod vrškem skříně); horní líc
+// na šikmině, nad vršek skříně netrčí; tloušťka z role „zaklopení“.
 import type { Vec3 } from '../covering/frame.ts';
 import { leftNormal, norm, type Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { convexParts } from '../stair/polyline.ts';
 import { p3, prism } from '../stair/prism.ts';
 import { roofPrisms } from '../wall-roof/prisms.ts';
-import { zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
+import { flatPlane, zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
+import { clipBelow } from './clip.ts';
 import { boxOutline, cabinetBox, type CabinetFrame } from './frame.ts';
 import { along, lowered } from './slope.ts';
 import type { Cabinet } from './types.ts';
@@ -43,17 +45,22 @@ const extent = (pts: readonly Vec2[], o: Vec2, axis: Vec2) => {
   return Math.max(...v) - Math.min(...v);
 };
 
-function piece(f: CabinetFrame, region: Vec2[], pl: ZPlane, t: number): CoverPiece {
+function piece(f: CabinetFrame, region: Vec2[], pl: ZPlane, t: number, top: number): CoverPiece | null {
   const tv = t * Math.hypot(1, pl.a, pl.b);
   const grad = Math.hypot(pl.a, pl.b);
   const up = grad > 1e-6 ? norm({ x: pl.a, y: pl.b }) : f.ey;
   const contour = leftNormal(up);
   const o = region[0] as Vec2;
-  return {
-    faces: prism(
+  const faces = clipBelow(
+    prism(
       region.map((p) => p3(p, zAt(pl, p) - tv)),
       region.map((p) => p3(p, zAt(pl, p))),
     ),
+    flatPlane(top),
+  );
+  if (!faces) return null;
+  return {
+    faces,
     polygon: region,
     length: Math.round(extent(region, o, contour)),
     width: Math.round(extent(region, o, up) * Math.hypot(1, grad)),
@@ -75,9 +82,11 @@ export function coverPieces(
   const out: CoverPiece[] = [];
   for (const p of roofPrisms(faces, [boxOutline(f, k)], z0, z1, 0))
     for (const q of convexParts(p.polygon)) {
-      const under = clipHalf(q, (x) => z1 - EPS - zAt(p.top, x));
-      const region = clipHalf(under, (x) => zAt(lowered(p.top, t), x) - z0);
-      if (region.length >= 3 && Math.abs(signedArea(region)) > 100) out.push(piece(f, region, p.top, t));
+      const bottom = lowered(p.top, t);
+      const under = clipHalf(q, (x) => z1 - EPS - zAt(bottom, x));
+      const region = clipHalf(under, (x) => zAt(bottom, x) - z0);
+      const one = region.length >= 3 && Math.abs(signedArea(region)) > 100 && piece(f, region, p.top, t, z1);
+      if (one) out.push(one);
     }
   return out;
 }

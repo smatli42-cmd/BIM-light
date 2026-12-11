@@ -52,7 +52,21 @@ export interface CabinetCut {
   readonly bodyFaces: RoofFace[];
 }
 
+/** Šikmina skříní podle modelu (model se nemění – výpočet pod střechou jen jednou na verzi modelu). */
+const cutCache = new WeakMap<Model, Map<string, CabinetCut>>();
+
 export function cabinetCut(model: Model, c: Cabinet, roof?: readonly RoofFace[]): CabinetCut {
+  if (roof || model.cabinets?.[c.id] !== c) return computeCut(model, c, roof);
+  let byId = cutCache.get(model);
+  if (!byId) cutCache.set(model, (byId = new Map()));
+  const hit = byId.get(c.id);
+  if (hit) return hit;
+  const cut = computeCut(model, c);
+  byId.set(c.id, cut);
+  return cut;
+}
+
+function computeCut(model: Model, c: Cabinet, roof?: readonly RoofFace[]): CabinetCut {
   const faces = slopeFaces(model, c, roof);
   const t = c.roles.cover?.thickness ?? 18;
   const cover = slopeOf(c).cover ? coverPieces(cabinetFrame(model, c), c, faces, t) : [];
