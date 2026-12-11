@@ -114,10 +114,17 @@ describe(N, () => {
 describe('připomínka uživatele 2026-12-11 / 5 – zásuvky v pohledu', () => {
   it('připomínka 5: čelo zásuvky v pohledu – úhlopříčky do kříže (dvě čáry roh–roh)', () => {
     const { f, id, sid } = scene('elevation');
+    f.run('cabinet.setCorpus', { cabinetId: id, depth: 500 });
     f.run('cabinet.setSpace', { cabinetId: id, path: [], front: 'drawers', drawers: 2 });
     const ps = drawSection(f.model, sid).primitives.filter((p) => p.source.elementId === id);
     const marks = ps.filter((p) => p.kind === 'line' && p.source.role.startsWith('otevírání'));
     expect(marks).toHaveLength(4);
     for (const m of marks) if (m.kind === 'line') expect(m.points).toHaveLength(2);
+    // Korpusy zásuvek jsou za čely – čárkovaně (kontrola rozdílu).
+    const boxes = new Set(
+      f.model.cabinets[id]!.boards.filter((b) => b.role === 'drawerBox').map((b) => b.id),
+    );
+    const hidden = ps.filter((p) => p.source.role.startsWith('skrytý dílec'));
+    expect(hidden.some((h) => [...boxes].some((b) => h.source.role.endsWith(b)))).toBe(true);
   });
 });

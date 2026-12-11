@@ -199,7 +199,7 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     // Připomínka 2: pravá dvířka vložená – mezi boky a příčkou se spárou.
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], overlay: 'inset' });
     const [inset] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
-    const door = inset?.boards.find((b) => b.role === 'door');
+    const door = inset?.boards.find((b) => b.role === 'door') as { x: number; length: number } | undefined;
     expect(door && door.x + door.length).toBe(1000 - 18 - 3);
   });
 });

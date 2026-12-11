@@ -40,20 +40,38 @@ export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: CabinetSp
   }));
 }
 
-/** Korpusy zásuvek ve světlosti přihrádky r (bočnice, dno, záda). */
-export function drawerBoxes(ctx: Ctx, key: string, sp: CabinetSpace, r: GridRect): Gen[] {
-  const { t, D } = ctx;
+/** Proč se korpus zásuvky do přihrádky nevejde (šířka r, hloubka); null = vejde. */
+export function drawerBoxProblem(ctx: Ctx, r: GridRect): string | null {
+  const tb = ctx.t('drawerBox');
+  if (r.x1 - r.x0 - 2 * RUNNER < 2 * tb + 50) return 'korpus zásuvky se do šířky nevejde';
+  if (runnerLength(ctx) < MIN_RUNNER)
+    return `korpus zásuvky se do hloubky nevejde (výsuv aspoň ${MIN_RUNNER} mm)`;
+  return null;
+}
+
+const runnerLength = ({ t, y0, D }: Ctx) =>
+  Math.floor((D - t('back') - y0 - t('drawerFront') - 10) / RUNNER_STEP) * RUNNER_STEP;
+
+/**
+ * Korpusy zásuvek ve světlosti přihrádky r (bočnice, dno, záda): každý ve výšce svého čela (fr = obrys
+ * čela přihrádky), oříznutý světlostí přihrádky.
+ */
+export function drawerBoxes(ctx: Ctx, key: string, sp: CabinetSpace, r: GridRect, fr: GridRect): Gen[] {
+  const { t } = ctx;
   const y0 = ctx.y0 + (overlayOf(sp) === 'inset' ? t('drawerFront') : 0);
   const n = drawerCount(sp);
   const tb = t('drawerBox');
-  const slot = (r.z1 - r.z0) / n;
-  const hb = slot - BOX_BELOW - BOX_ABOVE;
+  const h = (fr.z1 - fr.z0 - (n - 1) * DOOR_GAP) / n;
   const wb = r.x1 - r.x0 - 2 * RUNNER;
-  const L = Math.floor((D - t('back') - y0 - 10) / RUNNER_STEP) * RUNNER_STEP;
-  if (hb < MIN_BOX || wb < 2 * tb + 50 || L < MIN_RUNNER) return [];
+  const L = runnerLength(ctx);
+  if (drawerBoxProblem(ctx, r)) return [];
   const x = r.x0 + RUNNER;
   return Array.from({ length: n }, (_, i) => {
-    const z = r.z0 + i * slot + BOX_BELOW;
+    const lo = Math.max(r.z0, fr.z0 + i * (h + DOOR_GAP));
+    const hi = Math.min(r.z1, fr.z0 + i * (h + DOOR_GAP) + h);
+    const z = lo + BOX_BELOW;
+    const hb = hi - lo - BOX_BELOW - BOX_ABOVE;
+    if (hb < MIN_BOX) return [];
     const g = (part: string) => `drawer:${key}:${i}:${part}`;
     const name = (part: string) => `zásuvka ${i + 1} – ${part}`;
     const base = { role: 'drawerBox' as const, z, thickness: tb };

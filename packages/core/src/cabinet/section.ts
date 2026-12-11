@@ -3,6 +3,7 @@
 // šrafou materiálu (každý dílec zvlášť, spáry mezi deskami zůstanou vidět), za rovinou pohledové plochy.
 // Značky: úhlopříčky otevírání na čele dvířek (vrchol na straně závěsů, ČSN 01 3420 jako u oken) a dílce
 // schované za dvířky čárkovaně. Pera a typy čar z položek kresby (funkce grafiky).
+import { isFront } from './roles.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -132,12 +133,13 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
   });
 }
 
-/** Dílce celé za dvířky (police, příčky) čárkovaně – v pohledu na zavřenou skříň nejsou vidět. */
+/** Dílce celé za čely (police, příčky, korpusy zásuvek) čárkovaně – v pohledu na zavřenou skříň nejsou vidět. */
 function hiddenBoards(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const solids = cabinetSolids(model, c).map((x) => ({ x, r: onSheet(f, x) }));
-  const doors = solids.filter(
-    (d) => c.boards.find((b) => b.id === d.x.boardId)?.role === 'door' && inFront(f, d.r),
-  );
+  const doors = solids.filter((d) => {
+    const b = c.boards.find((x) => x.id === d.x.boardId);
+    return !!b && isFront(b) && inFront(f, d.r);
+  });
   if (!doors.length) return [];
   return solids.flatMap(({ x, r }) => {
     if (!inFront(f, r) || doors.some((d) => d.x === x)) return [];

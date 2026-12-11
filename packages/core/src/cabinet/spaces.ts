@@ -5,7 +5,7 @@
 import { layoutGrid, type GridLayout, type LaidBar } from '../panel-grid/layout.ts';
 import type { GridRect, GridSplit } from '../panel-grid/types.ts';
 import { carcass, plinth, SHELF_SETBACK, type Ctx, type Thick } from './corpus.ts';
-import { drawerBoxes, drawerCount } from './drawers.ts';
+import { drawerBoxes, drawerBoxProblem, drawerCount } from './drawers.ts';
 import { roleThickness } from './roles.ts';
 import { frontRect, fronts, innerRect, overlayOf } from './fronts.ts';
 
@@ -94,7 +94,9 @@ function shelves(ctx: Ctx, path: readonly number[], r: GridRect, sp: CabinetSpac
   const { t, D } = ctx;
   const n = sp.shelves;
   // Za vloženým čelem police ustoupí o tloušťku čela (čelo stojí v otvoru korpusu).
-  const y0 = ctx.y0 + (sp.front !== 'none' && overlayOf(sp) === 'inset' ? t('door') : 0);
+  const y0 =
+    ctx.y0 +
+    (sp.front !== 'none' && overlayOf(sp) === 'inset' ? t(sp.front === 'filler' ? 'filler' : 'door') : 0);
   const st = t('shelfAdjustable');
   const gap = (r.z1 - r.z0 - n * st) / (n + 1);
   if (n <= 0 || gap <= 0) return [];
@@ -117,14 +119,13 @@ export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles)
   const t: Thick = (r) => roleThickness(roles, r);
   const ctx: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
   const lay = layoutSpaces(p, spaces, t);
+  const fr = (x: (typeof lay.panels)[number]) => frontRect(ctx, x.panel, x.rect, lay.bars, lay.panels);
   const inside = lay.panels.flatMap((x) =>
     x.panel.front === 'drawers'
-      ? drawerBoxes(ctx, key(x.path), x.panel, x.rect)
+      ? drawerBoxes(ctx, key(x.path), x.panel, x.rect, fr(x))
       : shelves(ctx, x.path, x.rect, x.panel),
   );
-  const front = lay.panels.flatMap((x) =>
-    fronts(ctx, x.path, x.panel, frontRect(ctx, x.panel, x.rect, lay.bars, lay.panels)),
-  );
+  const front = lay.panels.flatMap((x) => fronts(ctx, x.path, x.panel, fr(x)));
   return [...carcass(ctx), ...plinth(ctx), ...bars(ctx, lay.bars), ...inside, ...front];
 }
 
@@ -161,6 +162,12 @@ export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles):
   const drawers = layoutSpaces(p, spaces, t).panels.find(
     (x) => x.panel.front === 'drawers' && (x.rect.z1 - x.rect.z0) / drawerCount(x.panel) < MIN_DRAWER,
   );
+  const ctx: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
+  const noBox = layoutSpaces(p, spaces, t).panels.find(
+    (x) => x.panel.front === 'drawers' && drawerBoxProblem(ctx, x.rect),
+  );
+  if (noBox && !small)
+    return `Přihrádka ${noBox.path.map((i) => i + 1).join('.') || '1'}: ${drawerBoxProblem(ctx, noBox.rect)}`;
   if (drawers && !small)
     return `Přihrádka ${drawers.path.map((i) => i + 1).join('.') || '1'}: ${drawerCount(drawers.panel)} zásuvek se do výšky nevejde (zásuvka aspoň ${MIN_DRAWER} mm)`;
   return small

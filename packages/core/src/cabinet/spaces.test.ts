@@ -251,3 +251,27 @@ describe('připomínka uživatele 2026-12-11 / 2 – druhy pantů', () => {
     expect(q.ok && (q.data as { spaces: { overlay: string }[] }).spaces[0]!.overlay).toBe('inset');
   });
 });
+
+describe('připomínka 5 – zásuvky (kontrola rozdílu)', () => {
+  it('připomínka 5: korpus každé zásuvky leží ve výšce svého čela (naložené čelo přes dno a strop)', () => {
+    const { f, id, get } = cab();
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], front: 'drawers', drawers: 4 });
+    const c = get();
+    const fronts = c.boards.filter((b) => b.role === 'drawerFront').sort((a, b) => a.z - b.z);
+    for (let i = 0; i < fronts.length; i++) {
+      const fr = fronts[i]!;
+      const side = c.boards.find((b) => b.gen?.endsWith(`:${i}:bočnice levá`))!;
+      expect(side.z).toBeGreaterThanOrEqual(fr.z);
+      expect(side.z + side.width).toBeLessThanOrEqual(fr.z + fr.width);
+    }
+  });
+
+  it('připomínka 5: zásuvky v přihrádce, kam se korpus zásuvky nevejde (úzká), příkaz odmítne', () => {
+    const { f, id } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    f.run('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: 80 });
+    expect(() => f.run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'drawers' })).toThrow(
+      /korpus zásuvky/,
+    );
+  });
+});
