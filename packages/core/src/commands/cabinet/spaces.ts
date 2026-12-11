@@ -1,6 +1,7 @@
 // Příkazy přihrádek skříně (navrh-editor-skrine 2.3, E2): rozdělit přihrádku (příčka, pevná police, jen
 // čelo), sloučit, obsah (police, čelo), velikost (světlost; null = rovnoměrná, equal = srovnat na stejné).
 // Dílce se přestaví z přihrádek; zamčené a ruční dílce zůstanou. Každý příkaz = jeden krok Zpět.
+import { CABINET_HANDLE_KINDS, type CabinetHandleSpec } from '../../cabinet/handles.ts';
 import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
   DOOR_HINGES,
@@ -120,6 +121,7 @@ export const cabinetSetSpace = defineCommand<{
   hinge?: DoorHinge;
   drawers?: number;
   overlay?: DoorOverlay;
+  handle?: CabinetHandleSpec | null;
 }>({
   name: 'cabinet.setSpace',
   label: 'Obsah přihrádky',
@@ -127,7 +129,9 @@ export const cabinetSetSpace = defineCommand<{
     'Obsah přihrádky path: počet nastavitelných polic shelves, čelo front (none = otevřená, door = dvířka, ' +
     'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge, ' +
     'u zásuvek jejich počet drawers (výchozí 3) a druh pantu čela overlay (full = naložený přes bok, half = ' +
-    'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). Dílce se vytvoří samy.',
+    'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). handle = úchytka čel ' +
+    '(kind bar = madlo s roztečí length, knob = knoflík, edge = úchytková lišta po horní hraně, length chybí = ' +
+    'celá; push = tlačný otvírač), null = bez úchytky. Dílce se vytvoří samy.',
   group: GROUP,
   params: S.object(
     {
@@ -138,6 +142,18 @@ export const cabinetSetSpace = defineCommand<{
       drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
       overlay: S.enumOf(DOOR_OVERLAYS, 'druh pantu čela: full naložený / half polonaložený / inset vložený'),
       hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
+      handle: {
+        oneOf: [
+          S.object(
+            {
+              kind: S.enumOf(CABINET_HANDLE_KINDS, 'úchytka: bar / knob / edge / push'),
+              length: S.number('rozteč madla / délka lišty (mm)', { minimum: 16, maximum: 3000 }),
+            },
+            ['kind'],
+          ),
+          { type: 'null' },
+        ],
+      },
     },
     ['cabinetId', 'path'],
   ),
@@ -151,9 +167,14 @@ export const cabinetSetSpace = defineCommand<{
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen přihrádka, ne dělení');
         const sp = n as CabinetSpace;
+        const { handle, ...rest } = patch;
+        const base = handle === null ? (({ handle: _h, ...x }) => x)(sp) : sp;
         const next = {
-          ...sp,
-          ...patch,
+          ...base,
+          ...rest,
+          ...(handle && {
+            handle: { kind: handle.kind, ...(handle.length && { length: Math.round(handle.length) }) },
+          }),
           ...(patch.shelves !== undefined && { shelves: Math.round(patch.shelves) }),
           ...(patch.drawers !== undefined && { drawers: Math.round(patch.drawers) }),
         };

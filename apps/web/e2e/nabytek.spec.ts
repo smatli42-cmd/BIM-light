@@ -335,3 +335,36 @@ test('připomínky uživatele 2026-12-11 / 4: vlastní kóta v editoru – tři 
   await page.keyboard.press('Control+z');
   await expect.poll(dims).toBe(1);
 });
+
+test('navrh-editor-skrine E3: úchytky z lišty – madlo, další klik další rozteč, kování v seznamu dílců', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id] = (await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 1000,
+    height: 2000,
+    depth: 600,
+  })) as string[];
+  await run(page, 'cabinet.setSpace', { cabinetId: id, path: [], front: 'door', hinge: 'left' });
+  await clickAt(page, 500, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  const handle = () =>
+    page.evaluate(
+      (cid) =>
+        (window.__bim!.query('cabinet.spaces', { cabinetId: cid }) as { spaces: { handle: unknown }[] })
+          .spaces[0]?.handle,
+      id,
+    );
+  await page.getByTestId('tb-handle-bar').click();
+  await expect.poll(handle).toEqual({ kind: 'bar', length: 160 });
+  await page.getByTestId('tb-handle-bar').click();
+  await expect.poll(handle).toEqual({ kind: 'bar', length: 192 });
+  await page.getByTestId('cab-parts-toggle').click();
+  await expect(page.getByTestId('cabinet-fitting-1')).toContainText('Madlo rozteč 192 mm');
+  await page.getByTestId('tb-handle-none').click();
+  await expect.poll(handle).toBeNull();
+});

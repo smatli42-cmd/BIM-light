@@ -1,7 +1,14 @@
 // Lišta ikon editoru skříně nad pohledem (připomínka uživatele 2026-12-11 / 6): dělení, obsah přihrádky,
-// sloučit / srovnat, pant čela, kóta, smazat a zámek. Ikona působí na výběr (nic nevybráno = celá skříň); počet
+// sloučit / srovnat, pant čela, úchytka, kóta, smazat a zámek. Ikona působí na výběr (nic nevybráno = celá skříň); počet
 // dílů, polic a zásuvek určí malé políčko, opakovaný klik na Police / Zásuvky přidá další.
-import { DOOR_OVERLAYS, laidSpaces, OVERLAY_NAMES, type Cabinet, type DoorOverlay } from '@bim-light/core';
+import {
+  DOOR_OVERLAYS,
+  laidSpaces,
+  OVERLAY_NAMES,
+  type Cabinet,
+  type CabinetHandleKind,
+  type DoorOverlay,
+} from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { dimToolOn, toggleDimTool } from '../../session/cabinet-dim-tool.ts';
@@ -66,6 +73,20 @@ function hinges(s: Session, c: Cabinet): Tool[] {
   return DOOR_OVERLAYS.map(ov);
 }
 
+function handles(s: Session, c: Cabinet): Tool[] {
+  const [first] = act.targets(c);
+  const cur = first && laidSpaces(c).spaces.find((x) => x.path.join() === first.join())?.panel.handle;
+  const h = (kind: CabinetHandleKind, label: string) =>
+    t(`cab-handle-${kind}`, label, `tb-handle-${kind}`, () => act.handle(s, c, kind), cur?.kind === kind);
+  return [
+    h('bar', `Madlo${cur?.kind === 'bar' ? ` ${cur.length ?? 160} mm` : ''} (další klik = další rozteč)`),
+    h('knob', 'Knoflík'),
+    h('edge', 'Úchytková lišta po horní hraně čela'),
+    h('push', 'Tlačný otvírač (bez úchytky)'),
+    t('cab-handle-none', 'Bez úchytky', 'tb-handle-none', () => act.handle(s, c, null)),
+  ];
+}
+
 function boards(s: Session, c: Cabinet): Tool[] {
   const locked = pickedBoardsOf(c.id).some((id) => c.boards.find((b) => b.id === id)?.locked);
   return [
@@ -91,6 +112,7 @@ const tools = (s: Session, c: Cabinet, n: number, frontOnly: boolean): Tool[][] 
   structure(s, c, n, frontOnly),
   content(s, c, n),
   hinges(s, c),
+  handles(s, c),
   boards(s, c),
 ];
 

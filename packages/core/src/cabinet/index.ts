@@ -25,3 +25,4 @@ export { frontSpacePath, overlayOf } from './fronts.ts';
 export * from './editor-pick.ts';
 export * from './editor-cut.ts';
 export * from './user-dims.ts';
+export * from './handles.ts';

@@ -109,7 +109,7 @@ export function editorBoardRects(
   const f = effectiveFrame(m.sectionPresets, cabinetEditorSection(m, c, view, at));
   const by = new Map<string, { u: number[]; z: number[]; d: number[] }>();
   for (const x of cabinetSolids(m, c)) {
-    if (x.boardId === 'cover') continue;
+    if (x.boardId === 'cover' || x.boardId.startsWith('handle:')) continue;
     const acc = by.get(x.boardId) ?? { u: [], z: [], d: [] };
     for (const p of x.faces.flat()) {
       const q = toFrame(f, p);

@@ -1,0 +1,132 @@
+// Úchytky čel skříně (připomínka uživatele 2026-12-11 / 6, E3): kování, ne dílec – druh a délka patří
+// přihrádce (všechna její čela stejně), poloha se odvodí z čela. Kreslí se jako malá tělesa před čelem
+// (pohled, řez, 3D z cabinetSolids) a v seznamu dílců jako řádek kování. Poloha (Rozhodl Code): dvířka –
+// svisle 40 mm od hrany úchytky; spodní skříňka u horního okraje, horní u spodního, vysoká ve výšce 1050 mm
+// nad podlahou; zásuvka – vodorovně uprostřed čela. Úchytková lišta po celé horní hraně čela.
+import { nodeAt } from '../panel-grid/edit.ts';
+import { frontSpacePath } from './fronts.ts';
+import { boardBox, type LocalBox } from './frame.ts';
+import { hingeEdges, isFront } from './roles.ts';
+import { spacesOf } from './spaces.ts';
+import type { Board, Cabinet, CabinetSpace } from './types.ts';
+
+/** Druh úchytky: madlo (rozteč), knoflík, úchytková lišta po hraně, bez úchytky (tlačný otvírač). */
+export type CabinetHandleKind = 'bar' | 'knob' | 'edge' | 'push';
+export const CABINET_HANDLE_KINDS: readonly CabinetHandleKind[] = ['bar', 'knob', 'edge', 'push'];
+export const CABINET_HANDLE_NAMES: Record<CabinetHandleKind, string> = {
+  bar: 'madlo',
+  knob: 'knoflík',
+  edge: 'úchytková lišta',
+  push: 'tlačný otvírač',
+};
+/** Řada roztečí madel (mm) – opakovaný klik vybere další. */
+export const BAR_LENGTHS = [96, 128, 160, 192, 256, 320] as const;
+
+export interface CabinetHandleSpec {
+  readonly kind: CabinetHandleKind;
+  /** Madlo: rozteč šroubů (mm, výchozí 160); lišta: délka (chybí = celá hrana čela). */
+  readonly length?: number;
+}
+
+export interface CabinetHandle {
+  readonly frontId: string;
+  readonly kind: CabinetHandleKind;
+  /** Délka do seznamu kování (rozteč madla, délka lišty; knoflík Ø). */
+  readonly length: number;
+  /** Kvádr před čelem v lokální soustavě skříně; tlačný otvírač žádný. */
+  readonly box: LocalBox | null;
+}
+
+const EDGE_OFFSET = 40;
+const DEPTH = 28;
+const BAR = 12;
+const KNOB = 30;
+const LIP = 20;
+const TALL_AT = 1050;
+
+function spaceOf(c: Cabinet, b: Board): CabinetSpace | null {
+  const path = frontSpacePath(b);
+  if (!path) return null;
+  try {
+    const n = nodeAt(spacesOf(c), path);
+    return n.kind === 'panel' ? (n as CabinetSpace) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Střed úchytky dvířek na výšku (lokální z) podle polohy čela nad podlahou. */
+function doorZ(c: Cabinet, k: LocalBox, len: number): number {
+  const [bottom, top] = [c.elevation + k.z, c.elevation + k.z + k.dz];
+  const margin = 60 + len / 2;
+  const abs = top <= 1100 ? top - margin : bottom >= 1300 ? bottom + margin : TALL_AT;
+  const lo = bottom + Math.min(margin, k.dz / 2);
+  const hi = top - Math.min(margin, k.dz / 2);
+  return Math.min(Math.max(abs, lo), hi) - c.elevation;
+}
+
+function handleBox(c: Cabinet, b: Board, spec: CabinetHandleSpec): LocalBox | null {
+  const k = boardBox(b);
+  const y = k.y - DEPTH;
+  if (spec.kind === 'push') return null;
+  if (spec.kind === 'edge') {
+    const len = Math.min(spec.length ?? k.dx, k.dx);
+    return {
+      x: k.x + (k.dx - len) / 2,
+      y: k.y - LIP / 2,
+      z: k.z + k.dz - LIP,
+      dx: len,
+      dy: LIP / 2,
+      dz: LIP,
+    };
+  }
+  const size = spec.kind === 'knob' ? KNOB : BAR;
+  const len = spec.kind === 'knob' ? KNOB : (spec.length ?? 160) + 2 * BAR;
+  if (b.role === 'drawerFront') {
+    const [w, h] = spec.kind === 'knob' ? [KNOB, KNOB] : [Math.min(len, k.dx - 20), size];
+    return { x: k.x + (k.dx - w) / 2, y, z: k.z + (k.dz - h) / 2, dx: w, dy: DEPTH, dz: h };
+  }
+  const h = Math.min(len, k.dz - 20);
+  const xh = hingeEdges(b).handle;
+  const xc = xh > k.x + k.dx / 2 ? xh - EDGE_OFFSET : xh + EDGE_OFFSET;
+  return { x: xc - size / 2, y, z: doorZ(c, k, h) - h / 2, dx: size, dy: DEPTH, dz: h };
+}
+
+/** Úchytky všech čel skříně (čela bez úchytky v přihrádce nemají). */
+export function cabinetHandles(c: Cabinet): CabinetHandle[] {
+  return c.boards.flatMap((b) => {
+    if (!isFront(b)) return [];
+    const spec = spaceOf(c, b)?.handle;
+    if (!spec) return [];
+    const box = handleBox(c, b, spec);
+    const length =
+      spec.kind === 'knob' ? KNOB : spec.kind === 'edge' ? Math.round(box?.dx ?? 0) : (spec.length ?? 160);
+    return [{ frontId: b.id, kind: spec.kind, length: spec.kind === 'push' ? 0 : length, box }];
+  });
+}
+
+export interface FittingRow {
+  readonly name: string;
+  readonly kind: CabinetHandleKind;
+  readonly length: number;
+  readonly count: number;
+}
+
+/** Kování skříně do seznamu: stejné úchytky sečtené. */
+export function cabinetFittings(c: Cabinet): FittingRow[] {
+  const rows = new Map<string, FittingRow>();
+  for (const h of cabinetHandles(c)) {
+    const key = `${h.kind}|${h.length}`;
+    const r = rows.get(key);
+    const name =
+      h.kind === 'bar'
+        ? `Madlo rozteč ${h.length} mm`
+        : h.kind === 'knob'
+          ? `Knoflík Ø ${h.length} mm`
+          : h.kind === 'edge'
+            ? `Úchytková lišta ${h.length} mm`
+            : 'Tlačný otvírač';
+    rows.set(key, { name, kind: h.kind, length: h.length, count: (r?.count ?? 0) + 1 });
+  }
+  return [...rows.values()];
+}

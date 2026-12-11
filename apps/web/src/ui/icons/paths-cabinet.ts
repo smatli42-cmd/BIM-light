@@ -21,6 +21,12 @@ export const CABINET_ICONS = {
   'cab-overlay-full': ['M6 21V9', 'M18 21V9', 'M3 6h18'],
   'cab-overlay-half': ['M6 21V9', 'M18 21V9', 'M6 6h12', 'M3 9h6', 'M15 9h6'],
   'cab-overlay-inset': ['M5 21V5', 'M19 21V5', 'M8 7h8'],
+  // Úchytky na čele: madlo (svislá tyčka s patkami), knoflík, lišta po horní hraně, tlačný otvírač, žádná.
+  'cab-handle-bar': [BOX, 'M15 8v8', 'M13.5 8h1.5', 'M13.5 16h1.5'],
+  'cab-handle-knob': [BOX, 'c:15,12,1.6'],
+  'cab-handle-edge': [BOX, 'M4 6h16', 'M7 6v-1.5h10V6'],
+  'cab-handle-push': [BOX, 'M12 9v6', 'M10 13l2 2 2-2'],
+  'cab-handle-none': [BOX, 'M8 9l6 6', 'M14 9l-6 6'],
   // Jen čelo: dělení čela čárkovaně (bez desky).
   'cab-front-only': [BOX, 'M4 12h2', 'M9 12h2', 'M13 12h2', 'M18 12h2'],
   // Smazat: koš (tvar Lucide trash-2, licence jako u převzatých).

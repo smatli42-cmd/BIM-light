@@ -216,5 +216,11 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     const [withDim] = c.ai.call<(CabRow & { dims: { id: string }[] })[]>('cabinet.list', { cabinetId: id });
     expect(withDim?.dims.map((d) => d.id)).toEqual([dimId]);
     c.ai.call('cabinet.deleteDims', { cabinetId: id, dimIds: [dimId] });
+    // E3: madlo na dvířka pravé přihrádky – AI ho najde v seznamu kování.
+    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'bar', length: 128 } });
+    const [parts] = c.ai.call<{ fittings: { name: string; count: number }[] }[]>('cabinet.parts', {
+      cabinetId: id,
+    });
+    expect(parts?.fittings).toEqual([{ name: 'Madlo rozteč 128 mm', kind: 'bar', length: 128, count: 1 }]);
   });
 });

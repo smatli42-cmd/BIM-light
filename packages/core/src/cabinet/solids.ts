@@ -9,6 +9,7 @@ import type { StairSolid } from '../stair/solids.ts';
 import type { RoofFace } from '../wall-roof/underside.ts';
 import { clipBoxByRoof } from './clip.ts';
 import { coverPieces, type CoverPiece } from './cover.ts';
+import { cabinetHandles } from './handles.ts';
 import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
 import { boardMaterialId } from './materials.ts';
 import { lowered, slopeFaces, slopeOf } from './slope.ts';
@@ -101,5 +102,23 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
     materialId,
     clipped: true,
   }));
-  return [...boards, ...cover];
+  return [...boards, ...cover, ...handleSolids(model, c, cut)];
+}
+
+/** Tělesa úchytek (klíč a boardId `handle:<čelo>`; materiál kování zatím bez – šedá). */
+function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
+  const f = cabinetFrame(model, c);
+  return cabinetHandles(c).flatMap((h) => {
+    if (!h.box) return [];
+    const z0 = f.z0 + h.box.z;
+    const r = clipBoxByRoof(boxOutline(f, h.box), z0, z0 + h.box.dz, cut.faces);
+    const id = `handle:${h.frontId}`;
+    return r.pieces.map((faces, i) => ({
+      faces,
+      key: i ? `${id}:${i + 1}` : id,
+      boardId: id,
+      materialId: null,
+      clipped: r.cut,
+    }));
+  });
 }

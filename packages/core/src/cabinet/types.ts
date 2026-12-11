@@ -3,6 +3,7 @@
 // vygeneruje, pak se volně upravují. IFC: IfcFurniture (dílce později IfcSystemFurnitureElement, N4).
 // Lokální soustava (Rozhodl Code 1): počátek = levý přední dolní roh při pohledu zepředu, x doprava po čele,
 // y dozadu (hloubka, ke stěně), z nahoru od spodku skříně. Vše v mm, čistá JSON data.
+import type { CabinetHandleSpec } from './handles.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Status, VariantRef } from '../model/types.ts';
@@ -109,6 +110,8 @@ export interface CabinetSpace {
   readonly overlay?: DoorOverlay;
   /** Zásuvky: počet nad sebou (chybí = 3). */
   readonly drawers?: number;
+  /** Úchytka čel přihrádky (kování, handles.ts); chybí = bez úchytky. */
+  readonly handle?: CabinetHandleSpec;
 }
 
 export type SpaceNode = GridNode<CabinetSpace>;

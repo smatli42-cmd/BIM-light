@@ -219,3 +219,15 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     (Polyboard); dřív je tiše vynechala – příčina připomínky „závěsy vpravo jsou vlevo“ (značka A platí).
 46. Zrcadlení skříně zrcadlí i přihrádky (pořadí sloupců, závěs jedněch dvířek) a přepíše klíče dílců;
     zamčené a smazané dílce zůstanou u své přihrádky. Řez editoru a kóty čela a půdorysu se překlopí.
+
+## E3 – pohodlí (rozpracováno, pořadí od koordinátora: úchytky, tyč, materiály 3D, tah 32 mm, šablony, 3D otevřená)
+
+- ✅ Úchytky: madlo (řada roztečí), knoflík, úchytková lišta, tlačný otvírač; pohled, 3D, seznam kování.
+
+## Rozhodl Code E3 (k potvrzení)
+
+47. Úchytka patří přihrádce (všechna její čela stejně), kreslí se jako těleso před čelem (28 mm), bez
+    materiálu (šedá) do kroku Materiály. Poloha: dvířka svisle 40 mm od hrany úchytky (osa); spodní
+    skříňka (čelo do 1100 mm nad podlahou) 60 mm pod horní hranou, horní (od 1300 mm) 60 mm nad spodní,
+    jinak střed ve 1050 mm; zásuvka vodorovně uprostřed. Madla po roztečích 96 / 128 / 160 / 192 / 256 / 320.
+

@@ -114,6 +114,11 @@ nevybráno = celá skříň): rozdělit svisle / vodorovně na počet z políčk
 dvířka vlevo / vpravo, pár dvířek, zásuvky (další klik přidá), výplň, otevřená, pant, **kóta**, smazat
 (i klávesou Delete) a zámek. Panel vpravo ukazuje jen krátké vlastnosti výběru.
 
+**Úchytky** jsou kování přihrádky, ne dílec: ikony *madlo* (další klik = další rozteč 96 – 320 mm),
+*knoflík*, *úchytková lišta* po horní hraně čela, *tlačný otvírač* a *bez úchytky*. Madlo dvířek je svisle
+40 mm od hrany na straně úchytky – u spodní skříňky nahoře, u horní dole, u vysoké ve výšce 1050 mm; na
+zásuvce vodorovně uprostřed. Úchytky jsou v pohledu i ve 3D a v seznamu dílců jako řádky kování (K1, K2…).
+
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 

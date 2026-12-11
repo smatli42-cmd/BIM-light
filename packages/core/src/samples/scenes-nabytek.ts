@@ -112,6 +112,10 @@ function wardrobe(c: SampleContext) {
   run('cabinet.setSpace', { path: [2, 0], front: 'drawers', drawers: 3 });
   run('cabinet.setSpaceSize', { path: [2, 0], size: 700 });
   run('cabinet.setSpace', { path: [2, 1], shelves: 3 });
+  run('cabinet.setSpace', { path: [0], handle: { kind: 'bar', length: 160 } });
+  run('cabinet.setSpace', { path: [1, 0], handle: { kind: 'bar', length: 160 } });
+  run('cabinet.setSpace', { path: [1, 1], handle: { kind: 'bar', length: 160 } });
+  run('cabinet.setSpace', { path: [2, 0], handle: { kind: 'knob' } });
 }
 
 export const CABINET_EDITOR_SCENE: Sample = {

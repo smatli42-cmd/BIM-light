@@ -1,7 +1,16 @@
 // Akce lišty ikon editoru skříně (připomínka uživatele 2026-12-11 / 6): působí na výběr – vybrané přihrádky
 // (nic nevybráno = celá skříň) nebo vybrané dílce. Víc přihrádek = jeden krok Zpět (squash), vše příkazy
 // z registru (cabinet.splitSpace / setSpace / mergeSpace / setSpaceSize / deleteBoards / setBoard).
-import { drawerCount, laidSpaces, nodeAt, spacesOf, type Cabinet, type GridPath } from '@bim-light/core';
+import {
+  BAR_LENGTHS,
+  drawerCount,
+  laidSpaces,
+  nodeAt,
+  spacesOf,
+  type Cabinet,
+  type CabinetHandleKind,
+  type GridPath,
+} from '@bim-light/core';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
 import { deletePickedDim } from '../../session/cabinet-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
@@ -71,6 +80,20 @@ export function drawers(s: Session, c: Cabinet, n: number) {
     const cur = sp?.front === 'drawers' ? drawerCount(sp) : 0;
     s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'drawers', drawers: bump(cur, n) });
   });
+}
+
+/** Úchytka čel výběru; madlo opakovaným klikem vezme další rozteč z řady (BAR_LENGTHS). */
+export function handle(s: Session, c: Cabinet, kind: CabinetHandleKind | null) {
+  const paths = leaves(c);
+  const cur = paths.length ? spaceAt(c, paths[0] as GridPath)?.handle : undefined;
+  let length: number | undefined;
+  if (kind === 'bar') {
+    const i =
+      cur?.kind === 'bar' ? BAR_LENGTHS.indexOf((cur.length ?? 160) as (typeof BAR_LENGTHS)[number]) : -1;
+    length = i < 0 ? 160 : BAR_LENGTHS[(i + 1) % BAR_LENGTHS.length];
+  }
+  const spec = kind ? { kind, ...(length && { length }) } : null;
+  each(s, 'Úchytka', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, handle: spec }));
 }
 
 /** Sloučit: přihrádka = dělení, ve kterém leží; dělení (po Tab) = samo. */
