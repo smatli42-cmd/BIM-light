@@ -1,6 +1,7 @@
 // Pohled na okno / dveře (editor okna, výpis, katalog okna-dveře 18): obrysy v rovině okna (x, z) při
-// pohledu ze strany otvírání – stavební otvor, rám, sloupky, křídla, sklo a značky otvírání podle ČSN
-// (trojúhelník vrcholem k závěsům, sklopné vrcholem dolů, vyklápěcí nahoru, posuvné šipka). Pohled zvenku
+// pohledu ze strany otvírání – stavební otvor, rám, sloupky, křídla, sklo a značky otvírání (rozhodnutí
+// uživatele 2026-12-11, opačně než ČSN 01 3420: čáry z rohů u pantů, vrchol u kliky – sklopné vrcholem
+// nahoru, vyklápěcí dolů, posuvné šipka). Pohled zvenku
 // je zrcadlený a značky čárkovaně (otvírání dovnitř) – to udělá volající podle `outside`.
 import type { Vec2 } from '../geometry/index.ts';
 import { hasSash, slides, type GridPanel, type GridPath, type GridRect } from '../panel-grid/types.ts';
@@ -51,9 +52,10 @@ export function operationSymbol(panel: GridPanel, inner: readonly Vec2[]): Eleva
   const zm = (b.z0 + b.z1) / 2;
   const hinge = panel.hinge === 'left' ? b.x0 : b.x1;
   const handle = panel.hinge === 'left' ? b.x1 : b.x0;
-  const side = open('otvírání', { x: handle, y: b.z0 }, { x: hinge, y: zm }, { x: handle, y: b.z1 });
-  const tilt = open('otvírání', { x: b.x0, y: b.z1 }, { x: xm, y: b.z0 }, { x: b.x1, y: b.z1 });
-  const top = open('otvírání', { x: b.x0, y: b.z0 }, { x: xm, y: b.z1 }, { x: b.x1, y: b.z0 });
+  // Čáry vycházejí z rohů u pantů, vrchol uprostřed protější strany (STAV-okna-dvere 42).
+  const side = open('otvírání', { x: hinge, y: b.z0 }, { x: handle, y: zm }, { x: hinge, y: b.z1 });
+  const tilt = open('otvírání', { x: b.x0, y: b.z0 }, { x: xm, y: b.z1 }, { x: b.x1, y: b.z0 });
+  const top = open('otvírání', { x: b.x0, y: b.z1 }, { x: xm, y: b.z0 }, { x: b.x1, y: b.z1 });
   switch (panel.op) {
     case 'turn':
     case 'door':

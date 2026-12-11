@@ -84,7 +84,8 @@ Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne p
 | Popiska dveří (šířka / výška) | půdorys | ne | ano |
 | Označení dveří (kroužek D01) | půdorys | ne | ne |
 
-Značka otevírání v pohledu: trojúhelník vrcholem k závěsům, sklopné vrcholem dolů, posuvné šipka; zevnitř
+Značka otevírání v pohledu: obě čáry vycházejí z rohů u pantů a sbíhají se uprostřed strany kliky
+(sklopné vrcholem nahoru, vyklápěcí dolů), posuvné šipka; zevnitř
 i zvenku **drobně čárkovaně** (obě položky – k pozorovateli i od něj – mají typ čáry nastavitelný zvlášť).
 
 - **Ručně:** panel **Vrstvy** → dole „Okna a dveře“ – zaškrtni, co chceš vidět. Změna platí jen v pohledu

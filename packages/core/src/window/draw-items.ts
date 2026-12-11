@@ -88,8 +88,8 @@ export const WINDOW_ITEMS = [
     group: 'Okna a dveře',
     label: 'Směr otevírání v pohledu',
     description:
-      'Pohled, fasáda, řez: značka otevírání podle ČSN 01 3420 – trojúhelník vrcholem k závěsům, sklopné ' +
-      'vrcholem dolů, posuvné šipka; k pozorovateli i od něj zvlášť položkou. Ve Studii jen hlavní ' +
+      'Pohled, fasáda, řez: značka otevírání – čáry z rohů u pantů, vrchol u kliky, sklopné ' +
+      'vrcholem nahoru, posuvné šipka; k pozorovateli i od něj zvlášť položkou. Ve Studii jen hlavní ' +
       'směr (otevíravě-sklopné jen otevíravé). Čára drobně čárkovaná zevnitř i zvenku (připomínka uživatele ' +
       '2026-12-10).',
     views: ['section', 'elevation'],

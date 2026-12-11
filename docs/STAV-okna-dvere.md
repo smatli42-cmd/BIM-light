@@ -326,6 +326,10 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     „Dveře“ (připomínka uživatele 2026-12-10). Mění se jen výchozí vrstvy nových projektů, formát dat ne
     (bez `SCHEMA_VERSION`); dřívější projekty mají společnou vrstvu dál. Skupina „Okna a dveře“
     v Nastavení zobrazení a záložka editoru typů zůstávají.
+42. **Rozhodnutí uživatele 2026-12-11** (snímek dvířek skříně, rohy popsané „PANTY“): značka otevírání
+    v pohledu a řezu – obě čáry vycházejí z rohů na straně pantů, vrchol je uprostřed protější strany
+    (klika). Sklopné = z dolních rohů, vrchol nahoře; vyklápěcí = z horních rohů, vrchol dole; platí
+    i pro dveře. Opačně než dřívější kresba podle ČSN 01 3420 (vrchol k závěsům).
 
 ## Další krok (čeká na uživatele)
 
