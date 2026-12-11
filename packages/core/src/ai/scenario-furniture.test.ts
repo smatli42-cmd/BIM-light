@@ -29,4 +29,25 @@ describe(`AI scénář: ${P} / nabídka Nábytek`, () => {
     const items = found.flatMap((g) => g.categories.flatMap((k) => k.items));
     expect(items.map((i) => [i.name, i.source])).toEqual([['Komoda ložnice', 'type']]);
   });
+
+  it('připomínka uživatele (skříně 2026-12-11 / 6): dolištování ručně (setCorpus fillers) a dotažené ke stěně (fitFillers)', () => {
+    const c = start();
+    const [id] = c.ai.call<string[]>('cabinet.create', {
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      ...{ width: 800, height: 2000, depth: 600 },
+    });
+    c.ai.call('cabinet.setCorpus', { cabinetId: id, fillers: { left: 30 } });
+    c.ai.call('wall.create', {
+      storeyId: c.storeyId,
+      typeId: c.typeId,
+      path: { kind: 'line', start: { x: 1200, y: -500 }, end: { x: 1200, y: 1500 } },
+    });
+    c.ai.call('cabinet.fitFillers', { cabinetId: id, sides: ['right'] });
+    const [row] = c.ai.call<{ boards: { role: string; name: string }[] }[]>('cabinet.list', {
+      cabinetId: id,
+    });
+    const names = row!.boards.filter((b) => b.role === 'filler').map((b) => b.name);
+    expect(names).toEqual(['dolištování vlevo', 'dolištování vpravo']);
+  });
 });

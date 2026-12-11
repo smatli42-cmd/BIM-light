@@ -74,7 +74,8 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     'Pomůcka korpus na existující skříni: nové rozměry (width, height, depth), sokl, počet polic a dvířek; ' +
     'co chybí, zůstane z posledního použití. Dílce se přestaví; přihrádky zůstanou (počet polic, dvířka ' +
     'nebo závěs je nahradí jednou přihrádkou), ručně upravené (zamčené) a ruční dílce zůstanou, jak jsou. ' +
-    'thickness = tloušťka desek korpusu a polic, back = záda ano / ne (úvodní formulář nové skříně).',
+    'thickness = tloušťka desek korpusu a polic, back = záda ano / ne (úvodní formulář nové skříně); ' +
+    'fillers = dolištování vlevo / vpravo / nahoře (mm, automaticky cabinet.fitFillers).',
   group: GROUP,
   params: S.object(
     {
@@ -95,7 +96,9 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
       shelves: 0,
       doors: 0 as const,
     };
-    const corpus = corpusFrom({ ...box, ...p });
+    // Dolištování se doplní po stranách (fillers: { left } nechá pravé a horní).
+    const fillers = p.fillers && { ...box.fillers, ...p.fillers };
+    const corpus = corpusFrom({ ...box, ...p, ...(fillers && { fillers }) });
     checkCorpus(corpus, c.roles);
     // Jiný počet polic / dvířek / závěs nahradí přihrádky jednou; stejné číslo dělení nezruší.
     const differs = (k: 'shelves' | 'doors' | 'hinge') => p[k] !== undefined && p[k] !== box[k];

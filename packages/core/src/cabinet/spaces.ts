@@ -2,6 +2,7 @@
 // Z přihrádek se generují dílce: sloupce oddělí příčka, řady pevná police (tloušťka korpusu), v přihrádce
 // nastavitelné police a čelo (dvířka, pár dvířek, výplň) – „vnitřek podle čela“: posun dělení posune i desky.
 // Vygenerovaný dílec nese klíč `gen`; ručně upravený (zámek) ani ruční dílec přestavba nepřepíše.
+import { fillerBoards } from './fillers.ts';
 import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
@@ -116,6 +117,7 @@ export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles)
   return [
     ...carcass(ctx),
     ...plinth(ctx),
+    ...fillerBoards(ctx),
     ...bars(ctx, lay.bars, (path) => doubled(spaces, path)),
     ...inside,
     ...front,

@@ -6,6 +6,7 @@ import {
   type PlinthStyle,
   type BoardRole,
   type Cabinet,
+  type CabinetFillers,
   type CorpusParams,
   type RoleSpec,
 } from '../../cabinet/types.ts';
@@ -31,6 +32,14 @@ export const CORPUS_FIELDS: Record<string, JsonSchema> = {
     maximum: 2,
   }),
   hinge: S.enumOf(DOOR_HINGES, 'jednokřídlá dvířka: závěs left / right při pohledu zepředu'),
+  fillers: S.object(
+    {
+      left: S.number('dolištování vlevo (mm), 0 = bez', { minimum: 0, maximum: 600 }),
+      right: S.number('dolištování vpravo (mm), 0 = bez', { minimum: 0, maximum: 600 }),
+      top: S.number('dolištování nahoře ke stropu (mm), 0 = bez', { minimum: 0, maximum: 600 }),
+    },
+    [],
+  ),
   plinthStyle: S.enumOf(
     PLINTH_STYLES,
     'sokl: recessed = zapuštěný mezi boky za čely (výchozí), flush = předsazený – líc s lícem čel, přes celou šířku',
@@ -46,7 +55,17 @@ export interface CorpusInput {
   doors?: number;
   hinge?: 'left' | 'right';
   plinthStyle?: PlinthStyle;
+  fillers?: CabinetFillers;
 }
+
+/** Jen kladné šířky dolištování; žádná = bez dolištování. */
+function fillersOf(f: CabinetFillers | undefined): CabinetFillers | undefined {
+  if (!f) return undefined;
+  const out = Object.fromEntries(Object.entries(f).filter(([, v]) => typeof v === 'number' && v > 0));
+  return Object.keys(out).length ? out : undefined;
+}
+
+const withFillers = (f: CabinetFillers | undefined) => (f ? { fillers: f } : {});
 
 /** Parametry korpusu z parametrů příkazu (výchozí hodnoty doplněné). */
 export function corpusFrom(p: CorpusInput): CorpusParams {
@@ -61,6 +80,7 @@ export function corpusFrom(p: CorpusInput): CorpusParams {
     doors,
     ...(p.hinge ? { hinge: p.hinge } : {}),
     ...(p.plinthStyle === 'flush' ? { plinthStyle: 'flush' as const } : {}),
+    ...withFillers(fillersOf(p.fillers)),
   };
 }
 

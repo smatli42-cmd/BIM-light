@@ -194,6 +194,15 @@ export interface CorpusParams {
   readonly doors: 0 | 1 | 2;
   /** Jednokřídlá dvířka: strana závěsu. */
   readonly hinge?: DoorHinge;
+  /** Dolištování (připomínka uživatele 2026-12-11 / 6): šířky lišt vlevo, vpravo a nahoře (mm). */
+  readonly fillers?: CabinetFillers;
+}
+
+/** Šířky lišt dolištování (mm); chybí / 0 = bez lišty. */
+export interface CabinetFillers {
+  readonly left?: number;
+  readonly right?: number;
+  readonly top?: number;
 }
 
 /**

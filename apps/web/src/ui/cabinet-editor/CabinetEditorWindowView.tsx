@@ -10,6 +10,7 @@ import { open3DView, view3d } from '../../view3d/state.ts';
 import { openSchedule } from '../../session/section-windows.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { Toasts } from '../Overlays.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
 import { Editor3D } from './Editor3D.tsx';
@@ -161,6 +162,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
         )}
       </div>
       {!suffix && <PartsBar s={s} c={c} />}
+      {!suffix && <Toasts s={s} />}
     </section>
   );
 }

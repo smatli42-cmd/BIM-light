@@ -98,18 +98,25 @@ export function CanvasOverlays({ session }: { session: Session }) {
       <HoverCard s={s} />
       <Menu s={s} />
       <ValueEditor s={s} />
-      <div class="toasts">
-        {s.toasts.map((t) => (
-          <div key={t.id} class={`toast ${t.kind}`} data-testid="toast">
-            {t.text}
-            {t.action && (
-              <button data-testid="toast-action" onClick={() => t.action?.run()}>
-                {t.action.label}
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
+      <Toasts s={s} />
     </>
+  );
+}
+
+/** Hlášky (i v okně editoru skříně, které nemá ostatní překryvy plátna). */
+export function Toasts({ s }: { s: Session }) {
+  return (
+    <div class="toasts">
+      {s.toasts.map((t) => (
+        <div key={t.id} class={`toast ${t.kind}`} data-testid="toast">
+          {t.text}
+          {t.action && (
+            <button data-testid="toast-action" onClick={() => t.action?.run()}>
+              {t.action.label}
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }

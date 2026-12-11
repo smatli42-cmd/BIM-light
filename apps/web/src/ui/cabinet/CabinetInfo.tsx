@@ -1,6 +1,7 @@
 // Skříň v info boxu (návrh nábytku N1): u nástroje Skříň výchozí rozměry pomůcky korpus, u vybrané skříně
 // označení a název, rozměry (korpus – dílce se přegenerují), poloha, role dílců a seznam dílců s vybraným
 // dílcem. Hodnoty jdou do příkazů cabinet.* (jeden krok Zpět).
+import { CabinetFillers } from './CabinetFillers.tsx';
 import { cabinetBox, type Cabinet } from '@bim-light/core';
 import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
 import type { Session } from '../../session/session.ts';
@@ -69,6 +70,13 @@ const PLINTH = [
   ['flush', 'Předsazený'],
 ] as const;
 
+/** Rozměry korpusu (bez dolištování – připomínka uživatele 2026-12-11 / 6). */
+const DIMS = [
+  ['width', 'Šířka', 'dx'],
+  ['height', 'Výška', 'dz'],
+  ['depth', 'Hloubka', 'dy'],
+] as const;
+
 function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
   const box = cabinetBox(c);
   const k = c.corpus;
@@ -78,9 +86,15 @@ function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
       title="Rozměry (korpus)"
       info="Změna rozměru přegeneruje dílce pomůckou korpus (ruční úpravy dílců se zatím přepíšou)."
     >
-      <Num label="Šířka" testid="cabinet-width" value={Math.round(box.dx)} on={(v) => set('width', v)} />
-      <Num label="Výška" testid="cabinet-height" value={Math.round(box.dz)} on={(v) => set('height', v)} />
-      <Num label="Hloubka" testid="cabinet-depth" value={Math.round(box.dy)} on={(v) => set('depth', v)} />
+      {DIMS.map(([key, label, of]) => (
+        <Num
+          key={key}
+          label={label}
+          testid={`cabinet-${key}`}
+          value={Math.round(k?.[key] ?? box[of])}
+          on={(v) => set(key, v)}
+        />
+      ))}
       <Num label="Sokl" testid="cabinet-plinth" value={k?.plinth ?? 0} on={(v) => set('plinth', v)} />
       {(k?.plinth ?? 0) > 0 && (
         <Seg
@@ -134,6 +148,7 @@ export function OneCabinet(p: { s: Session; c: Cabinet; parts?: boolean; boards?
         />
       </Section>
       <CabinetCorpus s={s} c={c} />
+      {c.corpus && <CabinetFillers s={s} c={c} />}
       <CabinetSlope s={s} c={c} />
       <CabinetRoles s={s} c={c} />
       {boards && <CabinetBoards key={c.id} s={s} c={c} />}

@@ -1,6 +1,7 @@
 // Lišta ikon editoru skříně nad pohledem (připomínka uživatele 2026-12-11 / 6): dělení, obsah přihrádky,
 // sloučit / srovnat, pant čela, úchytka, kóta, smazat a zámek. Ikona působí na výběr (nic nevybráno = celá skříň); počet
 // dílů, polic a zásuvek určí malé políčko, opakovaný klik na Police / Zásuvky přidá další.
+import { fitFillers } from '../cabinet/CabinetFillers.tsx';
 import {
   DOOR_OVERLAYS,
   laidSpaces,
@@ -122,6 +123,12 @@ function boards(s: Session, c: Cabinet): Tool[] {
     ),
     t('cab-dims-reset', 'Obnovit automatické kóty (vrátí smazané kóty pohledu a řezu)', 'tb-dims-reset', () =>
       s.run('cabinet.resetAutoDims', { cabinetId: c.id }),
+    ),
+    t(
+      'cab-fillers',
+      'Dolištování: dotáhne lišty vlevo, vpravo a nahoře ke stěně, sousední skříni a stropu (šířky ve vlastnostech skříně)',
+      'tb-fillers',
+      () => fitFillers(s, c),
     ),
     t(
       'cab-boards-restore',

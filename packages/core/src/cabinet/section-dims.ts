@@ -72,8 +72,10 @@ export function cabinetAutoDims(model: Model, c: Cabinet, f: SectionFrame, scale
 function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number): CabinetAutoDim[] {
   const all = cabinetSolids(model, c).map((x) => ({ id: x.boardId, r: onSheet(f, x) }));
   const seen = all.filter(({ r }) => r.far >= -0.5 && r.near <= f.depth);
-  // Kování a zaklopení nejsou dílce (obálka skříně z dílců).
-  const boards = seen.filter((x) => !x.id.includes(':') && x.id !== 'cover');
+  // Kování a zaklopení nejsou dílce (obálka skříně z dílců); dolištování ne – kóta = rozměr korpusu,
+  // který jde přepsat (připomínka uživatele 2026-12-11 / 6).
+  const fillers = new Set(c.boards.filter((b) => b.role === 'filler').map((b) => b.id));
+  const boards = seen.filter((x) => !x.id.includes(':') && x.id !== 'cover' && !fillers.has(x.id));
   if (!boards.length) return [];
   const rs = boards.map((x) => x.r);
   const [u0, u1] = [Math.min(...rs.map((r) => r.u0)), Math.max(...rs.map((r) => r.u1))];

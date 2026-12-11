@@ -1,0 +1,89 @@
+// Dolištování (připomínka uživatele 2026-12-11 / 6; Revit / Archicad, kuchyňská praxe): lišty v líci čel,
+// které vyplní mezeru mezi skříní a stěnou (vlevo, vpravo – od podlahy po vršek skříně) a stropem (nahoře –
+// přes celou šířku i s bočními lištami). Vlastnost korpusu `fillers` (šířky v mm); dílce role „dolištování“
+// (gen filler-l, filler-r, filler-t) jsou v kresbě, 3D i legendě. „Dotáhnout“ změří mezeru k líci stěny
+// nebo sousední skříni (do 300 mm) a ke stropu místnosti.
+import { dot, sub, type Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { roomGeometry, roomHeight } from '../room/geometry.ts';
+import { pointInPolygon } from '../selection/pick.ts';
+import type { Ctx } from './corpus.ts';
+import { cabinetFrame, toPlan } from './frame.ts';
+import { snapEdges } from './snap.ts';
+import type { Board, Cabinet, CabinetFillers } from './types.ts';
+
+type Gen = Omit<Board, 'id'>;
+
+/** Nejdelší mezera, kterou „Dotáhnout“ vyplní (větší = skříň ke stěně nepatří). */
+export const MAX_FILLER = 300;
+
+export const FILLER_SIDES = ['left', 'right', 'top'] as const;
+export type FillerSide = (typeof FILLER_SIDES)[number];
+
+/** Lišty dolištování podle šířek v korpusu (v rovině čel; bez čel před korpusem). */
+export function fillerBoards({ p, t, y0 }: Ctx): Gen[] {
+  const f = p.fillers;
+  if (!f) return [];
+  const tf = t('filler');
+  const y = y0 >= tf ? 0 : y0 - tf;
+  const [l, r, top] = [f.left ?? 0, f.right ?? 0, f.top ?? 0];
+  const strip = (name: string, gen: string, x: number, z: number, length: number, width: number): Gen => ({
+    role: 'filler',
+    name,
+    gen,
+    orientation: 'front',
+    ...{ x, y, z, length, width, thickness: tf },
+  });
+  return [
+    ...(l > 0 ? [strip('dolištování vlevo', 'filler-l', -l, 0, l, p.height)] : []),
+    ...(r > 0 ? [strip('dolištování vpravo', 'filler-r', p.width, 0, r, p.height)] : []),
+    ...(top > 0 ? [strip('dolištování nahoře', 'filler-t', -l, p.height, l + p.width + r, top)] : []),
+  ];
+}
+
+/** Mezera od boku skříně (x = 0 vlevo, x = šířka vpravo) k nejbližší hraně ve směru ven, v polovině hloubky. */
+function sideGap(model: Model, c: Cabinet, side: 'left' | 'right'): number | null {
+  const k = c.corpus;
+  if (!k) return null;
+  const f = cabinetFrame(model, c);
+  const loc = (q: Vec2) => ({ x: dot(sub(q, f.origin), f.ex), y: dot(sub(q, f.origin), f.ey) });
+  const yc = k.depth / 2;
+  let best: number | null = null;
+  for (const e of snapEdges(model, c.storeyId, new Set([c.id]))) {
+    const [a, b] = [loc(e.a), loc(e.b)];
+    if ((a.y - yc) * (b.y - yc) > 0 || a.y === b.y) continue;
+    const x = a.x + ((yc - a.y) / (b.y - a.y)) * (b.x - a.x);
+    const d = side === 'left' ? -x : x - k.width;
+    if (d >= -0.5 && d <= MAX_FILLER && (best === null || d < best)) best = Math.max(0, d);
+  }
+  return best === null ? null : Math.round(best);
+}
+
+/** Mezera od vršku skříně ke stropu místnosti, ve které skříň stojí (bez místnosti výška podlaží). */
+function topGap(model: Model, c: Cabinet): number | null {
+  const k = c.corpus;
+  if (!k || c.slope?.manual) return null;
+  const centre = toPlan(cabinetFrame(model, c), k.width / 2, k.depth / 2);
+  const room = Object.values(model.rooms).find((r) => {
+    if (r.storeyId !== c.storeyId) return false;
+    const g = roomGeometry(model, r);
+    return g.state === 'ok' && pointInPolygon(centre, g.outline);
+  });
+  const ceiling = room ? roomHeight(model, room) : (model.storeys[c.storeyId]?.height ?? 0);
+  const d = Math.round(ceiling - c.elevation - k.height);
+  return d > 0 && d <= MAX_FILLER ? d : null;
+}
+
+/** Dolištování dotažené ke stěně / skříni a stropu; strany bez nalezené mezery zůstanou, jak jsou. */
+export function fittedFillers(
+  model: Model,
+  c: Cabinet,
+  sides: readonly FillerSide[] = FILLER_SIDES,
+): CabinetFillers {
+  const out: { -readonly [K in FillerSide]?: number } = { ...c.corpus?.fillers };
+  for (const s of sides) {
+    const d = s === 'top' ? topGap(model, c) : sideGap(model, c, s);
+    if (d !== null) out[s] = d;
+  }
+  return out;
+}

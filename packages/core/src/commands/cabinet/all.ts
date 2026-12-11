@@ -2,6 +2,7 @@
 import { cabinetCreate } from './create.ts';
 import { cabinetTypeDelete, cabinetTypePlace, cabinetTypeSave } from './types-lib.ts';
 import { cabinetAddBoard, cabinetDeleteBoards, cabinetRestoreBoards, cabinetSetBoard } from './boards.ts';
+import { cabinetFitFillers } from './fillers.ts';
 import { cabinetDoubleBar } from './spaces-double.ts';
 import {
   cabinetAddDim,
@@ -26,6 +27,7 @@ export const CABINET_COMMANDS = [
   cabinetAddBoard,
   cabinetDeleteBoards,
   cabinetRestoreBoards,
+  cabinetFitFillers,
   cabinetSetDim,
   cabinetTypeSave,
   cabinetTypePlace,
