@@ -11,7 +11,8 @@ import type { Section } from '../section/types.ts';
 import { viewDimensionSettings, type DimensionSettings } from '../style/dimension-settings.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { isFront } from './roles.ts';
-import { onSheet, sectionCabinets } from './section.ts';
+import { at, onSheet, sectionCabinets } from './section.ts';
+import { cabinetFrame, toPlan } from './frame.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -97,6 +98,10 @@ function fractions(vs: number[], fronts: readonly [number, number][]): (string |
 
 /** Kóty jedné skříně v řezu / pohledu (souřadnice výkresu u, z). */
 function cabinetDims(model: Model, c: Cabinet, f: SectionFrame, ctx: Ctx): Primitive[] {
+  // Jen skříň rovnoběžná nebo kolmá k rovině (šikmo natočená by měla kóty z obálek dílců – Rozhodl Code).
+  const cf = cabinetFrame(model, c);
+  const du = Math.abs(at(f, toPlan(cf, 1000, 0)).u - at(f, toPlan(cf, 0, 0)).u);
+  if (du > 1 && Math.abs(du - 1000) > 1) return [];
   const all = cabinetSolids(model, c).map((x) => ({ id: x.boardId, r: onSheet(f, x) }));
   const seen = all.filter(({ r }) => r.far >= -0.5 && r.near <= f.depth);
   // Kování a zaklopení nejsou dílce; korpusy zásuvek kótuje čelo (zvyklost výkresů, Rozhodl Code).
@@ -137,15 +142,15 @@ function handleDims(
   fronts: readonly { id: string; r: Sheet }[],
   ctx: Ctx,
 ) {
-  return seen.flatMap(({ id, r }) => {
+  return seen.flatMap(({ id, r }, n) => {
     if (!id.startsWith('handle:')) return [];
     const fr = fronts.find((x) => x.id === id.slice(7))?.r;
     if (!fr) return [];
     const zc = (r.z0 + r.z1) / 2;
     const edge = fr.z1 - zc <= zc - fr.z0 ? fr.z1 : fr.z0;
     if (Math.abs(edge - zc) < 1) return [];
-    const at = r.u1 + 3 * ctx.scale;
-    return chain(ctx, `úchytka-${id}`, true, at, [Math.min(edge, zc), Math.max(edge, zc)]);
+    const x = r.u1 + 3 * ctx.scale;
+    return chain(ctx, `úchytka-${id}-${n}`, true, x, [Math.min(edge, zc), Math.max(edge, zc)]);
   });
 }
 

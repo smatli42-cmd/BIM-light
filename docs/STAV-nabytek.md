@@ -258,4 +258,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     2 dvířka a čela, 3 sokl a dolištování, 4 police, 5 korpusy zásuvek, 6 kování) – číslo kvůli pořadí.
     Legenda je jedna na projekt (všechny skříně, po atypech); tlačítko v editoru ji založí nebo otevře.
     Nový zdroj výkazu bez zvýšení SCHEMA_VERSION (jako zdroje schodiště K5b).
+54. Kóty skříně jen pro skříň rovnoběžnou nebo kolmou k rovině řezu (šikmo natočená by měla kóty z obálek
+    dílců). Zatím bez skupiny anotací a bez odsunu kót více skříní v jednom řezu projektu (výchozí vypnuto
+    mimo jemnou podrobnost) – vyřeší výkres atypu (jeden výřez = jedna skříň).
 

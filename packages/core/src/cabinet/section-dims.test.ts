@@ -5,6 +5,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawCabinetEditorView } from './editor-view.ts';
+import { drawSection } from '../section/draw.ts';
 
 const P = 'navrh-nabytek-na-miru 3a / E3 kóty skříně';
 
@@ -56,6 +57,27 @@ describe('E3 – automatické kóty skříně', () => {
     const d = drawCabinetEditorView(f.model, id, 'front').primitives;
     const h = d.filter((p) => p.kind === 'text' && String(p.source.dimensionId ?? '').includes('/úchytka-'));
     expect(h.length).toBe(2);
+  });
+
+  it(`${P}: kontrola – v řezu projektu (jemná) kóty má, natočená o 30° k řezu je nemá`, () => {
+    const { f, id } = cab();
+    const [sid] = f.run('section.create', { start: vec(-500, -300), end: vec(1500, -300), depth: 2000 });
+    const fine = () => {
+      const sec = f.model.sections[sid as string]!;
+      const m = {
+        ...f.model,
+        sections: {
+          ...f.model.sections,
+          [sec.id]: { ...sec, local: { ...sec.local, detail: 'fine' as const } },
+        },
+      };
+      return drawSection(m, sec.id);
+    };
+    const dims = () =>
+      fine().primitives.filter((p) => String(p.source.dimensionId).startsWith(`cabinet:${id}/`));
+    expect(dims().length).toBeGreaterThan(0);
+    f.run('cabinet.update', { cabinetId: id, angle: 30 });
+    expect(dims()).toEqual([]);
   });
 
   it(`${P}: ve stylu jde položka Kóty skříně vypnout (display.setItems)`, () => {
