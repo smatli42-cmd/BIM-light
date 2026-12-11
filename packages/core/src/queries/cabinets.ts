@@ -4,6 +4,7 @@ import { allCabinets } from '../cabinet/draw-view.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
 import { boardMaterialId } from '../cabinet/materials.ts';
 import { ROLE_NAMES } from '../cabinet/roles.ts';
+import { editorCutOf } from '../cabinet/editor-cut.ts';
 import { slopeFromRoof, slopeOf } from '../cabinet/slope.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
@@ -21,7 +22,8 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
     '(role → materiál, dekor, hrana, tloušťka) a boards (dílce: id, role, název, natočení, roh x / y / z ' +
     'v lokální soustavě, length / width / thickness, materiál, závěs dvířek), slope (šikmina: offset od ' +
     'střechy, cover = zaklopení, manual = ruční šikmina se zámkem low / angle / height nebo null, roof = ' +
-    'šikmina ze střechy v téže podobě nebo null, když skříň pod střechou není).',
+    'šikmina ze střechy v téže podobě nebo null, když skříň pod střechou není) a editorCut (poloha řezu ' +
+    'v editoru skříně od levého boku, mm).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id, storeyId: S.id }, []),
   run: (m: Model, p) =>
@@ -41,6 +43,7 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
           size: { width: r1(box.dx), height: r1(box.dz), depth: r1(box.dy) },
           corpus: c.corpus ?? null,
           slope: { ...slopeOf(c), roof: slopeFromRoof(m, c) },
+          editorCut: editorCutOf(c),
           roles: Object.fromEntries(
             Object.entries(c.roles).map(([role, r]) => [
               role,

@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample } from '../samples/build.ts';
 import { findSample } from '../samples/index.ts';
+import { vec } from '../geometry/index.ts';
+import { fixture } from '../testing/fixture.ts';
+import { editorCutSnaps, snapEditorCut } from './editor-cut.ts';
 import { drawCabinetEditorView, EDITOR_SECTION_ID, editorBoardAt, editorBoardRects } from './editor-view.ts';
 
 const N = 'navrh-editor-skrine E1';
@@ -57,5 +60,32 @@ describe('připomínka uživatele 2026-12-11 / 2', () => {
       expect(d.primitives.length).toBeGreaterThan(3);
       expect(d.primitives.every((p) => p.source.elementId === a12.id)).toBe(true);
     }
+  });
+});
+
+describe('připomínka uživatele 2026-12-11 / 3', () => {
+  it('připomínka 3: řez editoru posunutý příkazem – kreslí se v nové poloze, přichytí se ke středu přihrádky, Zpět', () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      width: 1000,
+      height: 2000,
+      depth: 600,
+    });
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    const c = () => f.model.cabinets[id as string]!;
+    const snaps = editorCutSnaps(c());
+    expect(snaps).toEqual([254.5, 500, 745.5]);
+    expect(snapEditorCut(c(), 260, 20)).toBe(254.5);
+    expect(snapEditorCut(c(), 300, 20)).toBe(300);
+    const draw = () => JSON.stringify(drawCabinetEditorView(f.model, id as string, 'section').primitives);
+    const before = draw();
+    f.run('cabinet.setEditorCut', { cabinetId: id, at: 254.5 });
+    expect(c().editorCut).toBe(254.5);
+    expect(draw()).not.toBe(before);
+    expect(() => f.run('cabinet.setEditorCut', { cabinetId: id, at: 5000 })).toThrow();
+    f.editor.undo();
+    expect(c().editorCut).toBeUndefined();
   });
 });

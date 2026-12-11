@@ -201,5 +201,9 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     const [inset] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
     const door = inset?.boards.find((b) => b.role === 'door') as { x: number; length: number } | undefined;
     expect(door && door.x + door.length).toBe(1000 - 18 - 3);
+    // Připomínka 3: řez editoru do levé přihrádky.
+    c.ai.call('cabinet.setEditorCut', { cabinetId: id, at: 200 });
+    const [cut] = c.ai.call<(CabRow & { editorCut?: number })[]>('cabinet.list', { cabinetId: id });
+    expect(cut?.editorCut).toBe(200);
   });
 });

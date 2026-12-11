@@ -186,6 +186,8 @@ export interface Cabinet {
   readonly corpus?: CorpusParams;
   /** Přihrádky (strom dělení); chybí = jedna přihrádka podle korpusu (police a dvířka z `corpus`). */
   readonly spaces?: SpaceNode;
+  /** Řez v editoru skříně: vzdálenost od levého boku (mm); chybí = střed šířky. */
+  readonly editorCut?: number;
   /** Klíče vygenerovaných dílců, které uživatel smazal – přestavba je znovu nevytvoří. */
   readonly removed?: readonly string[];
   /** Šikmina; chybí = podle střechy, bez odsazení, zaklopená. */

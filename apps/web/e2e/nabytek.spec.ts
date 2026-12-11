@@ -249,3 +249,39 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, kóta-políčko 
   await page.keyboard.press('Tab');
   await expect(win.getByTestId('space-props')).toContainText('Celá skříň');
 });
+
+test('připomínky uživatele 2026-12-11 / 3: řez v půdorysu editoru jde tahem posunout, Zpět', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id] = (await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 1000,
+    height: 2000,
+    depth: 600,
+  })) as string[];
+  await run(page, 'cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+  await clickAt(page, 500, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  await page.getByTestId('cab-editor-small-plan').click();
+  const main = page.getByTestId('cab-editor-main');
+  await expect.poll(() => main.getAttribute('data-cut')).not.toBeNull();
+  const [cx, cy] = JSON.parse((await main.getAttribute('data-cut'))!) as [number, number];
+  const box = (await main.boundingBox())!;
+  const cut = () => page.evaluate((cid) => window.__bim!.model().cabinets[cid as string]?.editorCut, id);
+  // Tah doleva (přichycení ke středům přihrádek hlídá test jádra editor-view).
+  await page.mouse.move(box.x + cx, box.y + cy);
+  await page.mouse.down();
+  for (let dx = 0; dx <= 60; dx += 10) await page.mouse.move(box.x + cx - dx, box.y + cy);
+  await page.mouse.up();
+  await expect.poll(cut).toBeDefined();
+  const moved = (await cut())!;
+  expect(moved).toBeLessThan(500);
+  // Zpět vrátí řez na střed (klávesy výkresu platí mimo pole).
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Control+z');
+  await expect.poll(cut).toBeUndefined();
+});

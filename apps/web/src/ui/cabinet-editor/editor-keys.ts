@@ -1,0 +1,25 @@
+// Klávesy okna editoru skříně (i když fokus není na plátně): Ctrl+Z / Ctrl+Y vrátí a zopakuje krok jako
+// v půdorysu a řezu, Delete smaže vybrané dílce / vyprázdní vybrané přihrádky. Jen v aktivním okně a mimo pole.
+import type { Session } from '../../session/session.ts';
+import { remove } from './editor-actions.ts';
+
+const isField = (t: EventTarget | null) =>
+  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
+
+export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: string): () => void {
+  const onKey = (e: KeyboardEvent) => {
+    if (isField(e.target) || !canvas.closest('[data-testid="window"]')) return;
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && /^[zy]$/i.test(e.key)) {
+      if (e.key.toLowerCase() === 'z') s.undo();
+      else s.redo();
+    } else if (e.key === 'Delete' && !ctrl) {
+      const c = s.model.cabinets?.[id];
+      if (c) remove(s, c);
+    } else return;
+    e.preventDefault();
+    s.changed();
+  };
+  window.addEventListener('keydown', onKey);
+  return () => window.removeEventListener('keydown', onKey);
+}

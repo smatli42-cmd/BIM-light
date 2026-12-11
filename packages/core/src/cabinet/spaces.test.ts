@@ -286,4 +286,3 @@ describe('připomínka uživatele 2026-12-11 / 6 – zámek ikonou', () => {
     expect([b.locked, b.width]).toEqual([true, side.width]);
   });
 });
-

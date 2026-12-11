@@ -10,6 +10,7 @@ import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { editorCutOf } from './editor-cut.ts';
 import { editorBoardsAt } from './editor-pick.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Section } from '../section/types.ts';
@@ -29,7 +30,7 @@ const MARGIN = 400;
 
 /**
  * Dočasný řez editoru: `front` = rovina před čelem, díváme se dozadu; `section` = svislý řez napříč skříní
- * ve vzdálenosti `at` od levého boku (výchozí střed), díváme se doprava.
+ * ve vzdálenosti `at` od levého boku (výchozí uložený řez editoru, jinak střed), díváme se doprava.
  */
 export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorView, at?: number): Section {
   const f = cabinetFrame(m, c);
@@ -45,9 +46,9 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
           depth: AHEAD + k.dy + 300,
         }
       : {
-          start: toPlan(f, k.x + (at ?? k.dx / 2), k.y + k.dy + MARGIN),
-          end: toPlan(f, k.x + (at ?? k.dx / 2), k.y - MARGIN),
-          depth: k.dx - (at ?? k.dx / 2) + 300,
+          start: toPlan(f, k.x + (at ?? editorCutOf(c)), k.y + k.dy + MARGIN),
+          end: toPlan(f, k.x + (at ?? editorCutOf(c)), k.y - MARGIN),
+          depth: k.dx - (at ?? editorCutOf(c)) + 300,
         };
   const s = newSection(m, EDITOR_SECTION_ID, 'section', {
     ...shape,
