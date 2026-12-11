@@ -110,8 +110,8 @@ function panels(c: IfcContext, t: WindowType): Raw[] {
   );
 }
 
-/** Typ okna / dveří s vlastnostmi. */
-function writeType(c: IfcContext, t: WindowType): Raw {
+/** Typ okna / dveří s vlastnostmi (střešní okno = IfcWindowType SKYLIGHT). */
+export function writeType(c: IfcContext, t: WindowType): Raw {
   const sets = [pset(c, t.id, t), lining(c, t), ...panels(c, t)];
   const head = [
     str(derivedGlobalId(`${t.id}/type`)),
@@ -126,7 +126,8 @@ function writeType(c: IfcContext, t: WindowType): Raw {
   ];
   if (t.kind === 'door')
     return c.w.add('IfcDoorType', [...head, en('DOOR'), en(doorOperation(t)), bool(false), null]);
-  return c.w.add('IfcWindowType', [...head, en('WINDOW'), en(partitioning(t)), bool(false), null]);
+  const kind = t.roof ? 'SKYLIGHT' : 'WINDOW';
+  return c.w.add('IfcWindowType', [...head, en(kind), en(partitioning(t)), bool(false), null]);
 }
 
 /** Tělo: trojúhelníky částí v místních souřadnicích stěny (z od spodku stěny, jako otvor). */
@@ -158,7 +159,13 @@ function body(
 }
 
 /** Vztahy výplně: vyplňuje otvor (IfcRelFillsElement) a nese sadu vlastností. */
-function relate(c: IfcContext, o: Opening, opening: Raw, entity: Raw, t: WindowType): void {
+export function relate(
+  c: IfcContext,
+  o: Pick<Opening, 'id' | 'status'>,
+  opening: Raw,
+  entity: Raw,
+  t: WindowType,
+): void {
   c.w.add('IfcRelFillsElement', [str(derivedGlobalId(`${o.id}/fills`)), null, null, null, opening, entity]);
   c.w.add('IfcRelDefinesByProperties', [
     str(derivedGlobalId(`${o.id}/fill-pset-rel`)),

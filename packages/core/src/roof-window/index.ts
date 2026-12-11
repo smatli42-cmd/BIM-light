@@ -6,3 +6,5 @@ export * from './solids.ts';
 export * from './plan.ts';
 export * from './draw-items.ts';
 export * from './follow.ts';
+export * from './checks.ts';
+export * from './rehost.ts';

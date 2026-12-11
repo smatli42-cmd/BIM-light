@@ -24,6 +24,7 @@ import { writeWall } from './wall.ts';
 import { writeSlabs } from './slab.ts';
 import { writeSlabOpenings } from './slab-opening.ts';
 import { writeWindows } from './window.ts';
+import { writeRoofWindows } from './roof-window.ts';
 import { writeSpaces } from './space.ts';
 import { writeRoofs } from './roof.ts';
 import { writeBeams } from './beam.ts';
@@ -142,6 +143,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
     spatial.storeys,
   );
   const windows = writeWindows(c, m);
+  const roofWindows = writeRoofWindows(c, m, roofs.byId, spatial.storeys);
   const railings = writeRailings(
     c,
     m,
@@ -154,7 +156,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
     allStairs(m).filter((s) => s.variant.kind === 'main'),
     spatial.storeys,
   );
-  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, railings, stairs]);
+  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, roofWindows, railings, stairs]);
   connectRailings(c, m, stairs.byId, railings.byId);
   writeSpaces(c, m, spatial.storeys);
   const products = [walls, roofs, beams, railings, stairs].flatMap((g) => [...g.byId]);
