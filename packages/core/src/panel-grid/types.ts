@@ -71,17 +71,22 @@ export interface GridPanel {
 /** Směr dělení: sloupce zleva doprava, řady shora dolů. */
 export type SplitDir = 'cols' | 'rows';
 
-export interface GridSplit {
+/** Pole libovolného druhu (okno: GridPanel; skříň: přihrádka) – mřížka zná jen `kind`. */
+export interface AnyPanel {
+  readonly kind: 'panel';
+}
+
+export interface GridSplit<P extends AnyPanel = GridPanel> {
   readonly kind: 'split';
   readonly dir: SplitDir;
   /** Velikost každého dílu v mm (osa k ose sloupku / příčky); null = zbytek rovným dílem. */
   readonly sizes: readonly (number | null)[];
-  readonly children: readonly GridNode[];
+  readonly children: readonly GridNode<P>[];
   /** Šířka sloupku / příčky (mm); null = jako rám, 0 = štulp (křídla se potkají bez sloupku). */
   readonly bar: number | null;
 }
 
-export type GridNode = GridPanel | GridSplit;
+export type GridNode<P extends AnyPanel = GridPanel> = P | GridSplit<P>;
 
 /** Cesta k uzlu: indexy dětí od kořene ([] = kořen). */
 export type GridPath = readonly number[];
