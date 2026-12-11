@@ -227,8 +227,8 @@ export const spacesOf = (c: Cabinet): SpaceNode =>
 
 /** Přihrádky skříně s polohou (pro dotaz cabinet.spaces a editor). */
 export function laidSpaces(c: Cabinet) {
-  if (!c.corpus) return { spaces: [], splits: [] };
+  if (!c.corpus) return { spaces: [], splits: [], bars: [] };
   const t: Thick = (r) => roleThickness(c.roles, r);
   const lay = layoutSpaces(c.corpus, spacesOf(c), t);
-  return { spaces: lay.panels, splits: lay.splits };
+  return { spaces: lay.panels, splits: lay.splits, bars: lay.bars };
 }

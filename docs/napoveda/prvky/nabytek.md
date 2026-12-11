@@ -127,6 +127,10 @@ jedna barva, hned i ve 3D). Rozbalovací pole určí, na co: *Výběr* (vybrané
 *Čela* (dvířka a čela zásuvek), *Role* (všechny dílce role vybraného dílce) nebo *Skříň*. Dekor role nebo
 skříně zruší vlastní dekor jejích dílců. Materiál se do projektu načte z knihovny sám.
 
+**Tah na čele:** chyť příčku nebo pevnou polici a táhni – světlost přihrádky se mění a kóty se hned
+přepočítají; přichytí se k polovině páru přihrádek, jinak po 10 mm. Nastavitelná police se táhne po 32 mm
+od dna přihrádky (systém 32) a dostane zámek. Shift = bez přichycení (po 1 mm), Ctrl+Z vrátí celý tah.
+
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 

@@ -13,6 +13,7 @@ import {
 } from '../../session/cabinet-dim-tool.ts';
 import { editorPick } from '../../session/cabinet-editor-pick.ts';
 import type { Session } from '../../session/session.ts';
+import { startBoardDrag } from './board-drag.ts';
 import { cutAt, cutHit } from './cut-drag.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 import { dimLabelAt, type DimLabel } from './front-overlay.ts';
@@ -84,7 +85,10 @@ export function down(
   const q = screenAt(canvas, e);
   if (kind === 'plan' && !dimToolOn(id) && startCutDrag(canvas, s, id, v, q, ui, redraw))
     return e.preventDefault();
-  click(s, id, kind, v, q, e, ui);
+  const tap = () => click(s, id, kind, v, q, e, ui);
+  const free = kind === 'front' && !dimToolOn(id) && !dimLabelAt(ui.labels, q.x, q.y);
+  if (free && startBoardDrag(s, id, v, q, (ev) => screenAt(canvas, ev), tap)) return e.preventDefault();
+  tap();
 }
 
 /** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců. */

@@ -46,3 +46,44 @@ test('navrh-editor-skrine E3: šatní tyč a dekor z palety – čela ořech, ce
   await page.keyboard.press('Control+z');
   await expect.poll(() => decor('door')).toBe('ořech');
 });
+
+test('navrh-editor-skrine 2.4 / E3: tah příčky na čele – světlost s přichycením, kóta se přepočítá, jeden krok Zpět', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id] = (await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 1000,
+    height: 2000,
+    depth: 600,
+  })) as string[];
+  await run(page, 'cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+  await clickAt(page, 500, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  const main = page.getByTestId('cab-editor-main');
+  const box = (await main.boundingBox())!;
+  const width = () =>
+    page.evaluate(
+      (cid) =>
+        (window.__bim!.query('cabinet.spaces', { cabinetId: cid }) as { spaces: { width: number }[] })
+          .spaces[0]!.width,
+      id,
+    );
+  const before = await width();
+  // Kóty čela: první dvě čísla nahoře jsou sloupce – příčka leží mezi nimi (osa x mezi čísly).
+  const dims = JSON.parse((await main.getAttribute('data-dims'))!) as [number, number, number][];
+  const top = dims.filter((d) => d[2] === before).sort((a, b) => a[0] - b[0]);
+  const x = (top[0]![0] + top[1]![0]) / 2;
+  await page.mouse.move(box.x + x, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let dx = 0; dx <= 80; dx += 10) await page.mouse.move(box.x + x + dx, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect.poll(width).toBeGreaterThan(before);
+  expect((await width()) % 10).toBe(0);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Control+z');
+  await expect.poll(width).toBe(before);
+});

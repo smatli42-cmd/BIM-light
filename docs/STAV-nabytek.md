@@ -225,6 +225,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 - ✅ Úchytky: madlo (řada roztečí), knoflík, úchytková lišta, tlačný otvírač; pohled, 3D, seznam kování.
 - ✅ Šatní tyč: kování přihrádky (ovál 30 × 15, osa 60 mm pod horní deskou, uprostřed hloubky).
 - ✅ Materiály ve 3D: paleta 7 dekorů (LTD z knihovny), na výběr / čela / roli / celou skříň.
+- ✅ Tah na čele: příčka / pevná police (polovina páru, po 10 mm), nastavitelná police po 32 mm; Shift volně.
 
 ## Rozhodl Code E3 (k potvrzení)
 
@@ -235,4 +236,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 48. Paleta dekorů = materiály LTD v knihovně (bílá, šedá, antracit, černá, buk, dub, ořech), jedna barva
     bez textury. Dekor role nebo celé skříně zruší vlastní materiál dílců té role (jinak by změna „nebyla
     vidět“); dekor vybraných dílců jim dá vlastní materiál. Kování zatím bez materiálu (šedé).
+49. Tah příčky mění světlost dílu před ní (vlevo / nad ní) jako pevnou; přichycení k polovině páru
+    sousedních dílů, jinak po 10 mm, nejméně 50 mm. Nastavitelná police po 32 mm od dna přihrádky (bez
+    posunu 37 mm od čela – to je vodorovná řada děr). Tah = živá změna příkazy sloučená do jednoho kroku.
 
