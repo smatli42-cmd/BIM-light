@@ -14,7 +14,7 @@ import { openDisplaySettings } from '../display-settings/state.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { SamplesDialog } from '../samples/SamplesDialog.tsx';
 import { flag } from '../../flags.ts';
-import { NewCabinetButton } from '../cabinet/NewCabinetDialog.tsx';
+import { FurnitureMenu } from '../furniture/FurnitureMenu.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { useSession } from '../use-session.ts';
 import { StyleSwitch } from '../ViewControls.tsx';
@@ -213,7 +213,7 @@ export function AppBar({ s }: { s: Session }) {
         />
       </div>
       <SettingsMenu s={s} />
-      {flag('nabytek') && <NewCabinetButton s={s} />}
+      {flag('nabytek') && <FurnitureMenu s={s} />}
       <SamplesButton s={s} />
       <IconButton icon="help" label="Průvodní lekce" testid="lessons-open" onClick={() => setLessons(true)} />
       {lessons && <LessonsDialog s={s} onClose={() => setLessons(false)} />}

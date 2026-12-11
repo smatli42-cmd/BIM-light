@@ -1,6 +1,6 @@
-// Nová skříň od nuly a trvalé mazání dílců (připomínky uživatele 2026-12-11 – 1, 3): tlačítko „Nová skříň“
-// v prázdném projektu bez stěn, dialog se základními parametry, rovnou otevřený editor; smazaná dvířka
-// se po rozdělení nevrátí, Obnovit smazané dílce je vrátí.
+// Nabídka Nábytek a nová skříň v editoru (připomínky uživatele 2026-12-11 – 1–3): v prázdném projektu bez
+// stěn Nábytek › Vytvořit novou skříň otevře editor s úvodním formulářem; knihovna po kategoriích
+// s hledáním; smazaná dvířka se po rozdělení nevrátí, Obnovit smazané dílce je vrátí.
 import { expect, test, type Page } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
@@ -22,26 +22,49 @@ async function emptyProject(page: Page) {
   await expect.poll(() => page.evaluate(() => Object.keys(window.__bim!.model().elements).length)).toBe(0);
 }
 
-test(`${P} 1: Nová skříň v prázdném projektu – dialog, prázdný korpus, otevřený editor`, async ({ page }) => {
+/** Nábytek › Vytvořit novou skříň › (pole formuláře) › Vytvořit. */
+async function newCabinet(page: Page, fill: Record<string, string> = {}) {
+  await page.getByTestId('furniture-menu').click();
+  await page.getByTestId('furniture-new-cabinet').click();
+  const intro = page.getByTestId('cab-intro');
+  await expect(intro).toBeVisible();
+  for (const [k, v] of Object.entries(fill)) {
+    await intro.getByTestId(k).fill(v);
+    await intro.getByTestId(k).press('Enter');
+  }
+  return intro;
+}
+
+test(`${P} 1–3: Nábytek › Vytvořit novou skříň – editor s úvodním formulářem, živá změna, jeden krok Zpět`, async ({
+  page,
+}) => {
   await emptyProject(page);
-  await page.getByTestId('new-cabinet').click();
-  const dlg = page.getByTestId('new-cabinet-dialog');
-  await dlg.getByTestId('new-cab-width').fill('1200');
-  await dlg.getByTestId('new-cab-thickness').fill('25');
-  await dlg.getByTestId('new-cab-back').uncheck();
-  await dlg.getByTestId('new-cab-create').click();
-  await expect(dlg).toHaveCount(0);
+  await expect(page.getByTestId('furniture-menu')).toHaveText('Nábytek');
+  const intro = await newCabinet(page, { 'new-cab-width': '1200', 'new-cab-thickness': '25' });
+  await intro.getByTestId('new-cab-back').uncheck();
+  await expect.poll(async () => (await cabinets(page))[0]!.boards.some((b) => b.role === 'back')).toBe(false);
+  await intro.getByTestId('cab-intro-create').click();
+  await expect(intro).toHaveCount(0);
   await expect(page.getByTestId('cab-editor-props')).toBeVisible();
   const [c] = await cabinets(page);
-  expect(c!.boards.some((b) => b.role === 'back')).toBe(false);
   expect(c!.boards.filter((b) => b.role === 'carcass').every((b) => b.thickness === 25)).toBe(true);
   expect(c!.boards.some((b) => b.role === 'door')).toBe(false);
+  // Založení i úpravy formuláře = jeden krok Zpět.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await cabinets(page)).length).toBe(0);
+});
+
+test(`${P} 3: Zrušit v úvodním formuláři skříň zahodí`, async ({ page }) => {
+  await emptyProject(page);
+  const intro = await newCabinet(page);
+  await intro.getByTestId('cab-intro-cancel').click();
+  await expect.poll(async () => (await cabinets(page)).length).toBe(0);
 });
 
 test(`${P} 3: smazaná dvířka se po rozdělení nevrátí; Obnovit smazané dílce je vrátí`, async ({ page }) => {
   await emptyProject(page);
-  await page.getByTestId('new-cabinet').click();
-  await page.getByTestId('new-cab-create').click();
+  await (await newCabinet(page)).getByTestId('cab-intro-create').click();
   const id = await page.evaluate(() => Object.keys(window.__bim!.model().cabinets ?? {})[0]!);
   const doors = async () => (await cabinets(page))[0]!.boards.filter((b) => b.role === 'door').length;
   await page.evaluate((cabinetId) => {
@@ -59,29 +82,34 @@ test(`${P} 3: smazaná dvířka se po rozdělení nevrátí; Obnovit smazané d�
   expect(await doors()).toBe(2);
 });
 
-test(`${P} 2: Uložit do knihovny skříní a vložit z knihovny v dialogu Nová skříň`, async ({ page }) => {
+test(`${P} 2: Uložit do knihovny s kategorií – v nabídce Nábytek v kategorii, hledání, vložení; šablona`, async ({
+  page,
+}) => {
   await emptyProject(page);
-  await page.getByTestId('new-cabinet').click();
-  await page.getByTestId('new-cab-width').fill('1100');
-  await page.getByTestId('new-cab-create').click();
+  await (await newCabinet(page, { 'new-cab-width': '1100' })).getByTestId('cab-intro-create').click();
   await page.getByTestId('cab-editor-save-type').click();
   await page.getByTestId('cab-save-type-name').fill('Botník 110');
+  await page.getByTestId('cab-save-type-category').selectOption('chest');
   await page.getByTestId('cab-save-type-ok').click();
-  await page.getByTestId('new-cabinet').click();
-  const item = page.getByTestId('cabinet-type');
-  await expect(item).toHaveCount(1);
-  await expect(item).toContainText('Botník 110');
-  await expect(item).toContainText('1100');
-  await item.getByTestId('cabinet-type-place').click();
-  await expect(page.getByTestId('new-cabinet-dialog')).toHaveCount(0);
+  await page.getByTestId('furniture-menu').click();
+  await expect(page.getByTestId('furniture-cat-chest')).toContainText('Botník 110');
+  await page.getByTestId('furniture-search').fill('botnik');
+  const items = page.getByTestId('furniture-item');
+  await expect(items).toHaveCount(1);
+  await items.click();
+  await expect(page.getByTestId('furniture-menu-list')).toHaveCount(0);
   await expect.poll(async () => (await cabinets(page)).length).toBe(2);
-  await expect(page.getByTestId('cab-editor-props')).toBeVisible();
+  // Šablona z nabídky = nová skříň ze šablony (komoda se zásuvkami).
+  await page.getByTestId('furniture-menu').click();
+  await page.locator('[data-testid="furniture-item"][data-key="chest"]').click();
+  await expect.poll(async () => (await cabinets(page)).length).toBe(3);
+  const last = (await cabinets(page))[2]!;
+  expect(last.boards.some((b) => b.role === 'drawerFront')).toBe(true);
 });
 
 test(`${P} 4: řetězová kóta – tah kótovací čáry daleko mimo skříň, jeden krok Zpět`, async ({ page }) => {
   await emptyProject(page);
-  await page.getByTestId('new-cabinet').click();
-  await page.getByTestId('new-cab-create').click();
+  await (await newCabinet(page)).getByTestId('cab-intro-create').click();
   const id = await page.evaluate(() => Object.keys(window.__bim!.model().cabinets ?? {})[0]!);
   const points = [
     { x: 0, y: 0 },

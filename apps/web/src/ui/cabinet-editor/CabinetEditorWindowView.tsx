@@ -17,6 +17,8 @@ import { EditorProps } from './EditorProps.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
 import { PartsBar } from './PartsBar.tsx';
 import { SaveTypeButton } from './SaveTypeButton.tsx';
+import { CabinetIntro } from './CabinetIntro.tsx';
+import { cabinetIntro } from '../../session/cabinet-intro.ts';
 
 /** Pohledy editoru: tři výkresy a 3D (připomínka uživatele 6 – velké okno jde přepnout i na 3D). */
 type Kind = EditorViewKind | '3d';
@@ -111,6 +113,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   const suffix = index === s.active ? '' : '-passive';
   if (!c) return null;
   prunePicks(c);
+  const intro = cabinetIntro(s, id);
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
       <EditorHead s={s} index={index} c={c} suffix={suffix} />
@@ -146,7 +149,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
         </main>
         {!suffix && (
           <aside class="cab-editor-props" data-testid="cab-editor-props">
-            <EditorProps s={s} c={c} />
+            {intro ? <CabinetIntro s={s} f={intro} /> : <EditorProps s={s} c={c} />}
           </aside>
         )}
       </div>

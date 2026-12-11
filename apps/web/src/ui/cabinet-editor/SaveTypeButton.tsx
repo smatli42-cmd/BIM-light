@@ -1,14 +1,15 @@
 // Uložit do knihovny skříní (připomínka uživatele 2026-12-11 – 2): tlačítko v hlavičce editoru skříně otevře
-// pole pro název; Enter / Uložit spustí cabinetType.save. Vložení z knihovny: dialog Nová skříň.
-import type { Cabinet } from '@bim-light/core';
+// pole pro název a kategorii (nabídka Nábytek, připomínka 2); Enter / Uložit spustí cabinetType.save.
+import { CABINET_CATEGORIES, DEFAULT_CABINET_CATEGORY, type Cabinet } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 
 export function SaveTypeButton({ s, c }: { s: Session; c: Cabinet }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
+  const [category, setCategory] = useState(DEFAULT_CABINET_CATEGORY);
   const save = () => {
-    const r = s.run('cabinetType.save', { cabinetId: c.id, name: name.trim() });
+    const r = s.run('cabinetType.save', { cabinetId: c.id, name: name.trim(), category });
     if (!r.ok) return;
     s.toast(`Skříň uložena do knihovny skříní jako „${name.trim()}“`);
     setOpen(false);
@@ -17,7 +18,7 @@ export function SaveTypeButton({ s, c }: { s: Session; c: Cabinet }) {
     return (
       <button
         data-testid="cab-editor-save-type"
-        title="Uloží skříň do knihovny skříní projektu (vložíš ji tlačítkem Nová skříň › Z knihovny skříní; přenáší se šablonou)"
+        title="Uloží skříň do knihovny skříní projektu (vložíš ji z nabídky Nábytek v její kategorii; přenáší se šablonou)"
         onClick={() => {
           setName([c.mark, c.name].filter(Boolean).join(' '));
           setOpen(true);
@@ -38,6 +39,18 @@ export function SaveTypeButton({ s, c }: { s: Session; c: Cabinet }) {
           if (e.key === 'Escape') setOpen(false);
         }}
       />
+      <select
+        data-testid="cab-save-type-category"
+        title="Kategorie v nabídce Nábytek"
+        value={category}
+        onChange={(e) => setCategory(e.currentTarget.value)}
+      >
+        {CABINET_CATEGORIES.map((k) => (
+          <option key={k.key} value={k.key}>
+            {k.name}
+          </option>
+        ))}
+      </select>
       <button data-testid="cab-save-type-ok" disabled={!name.trim()} onClick={save}>
         Uložit
       </button>

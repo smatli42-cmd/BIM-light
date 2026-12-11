@@ -217,30 +217,82 @@
   cursor: default;
 }
 
-/* Nová skříň (připomínka uživatele 2026-12-11 – 1): pole formuláře pod sebou ve dvou sloupcích. */
-.new-cabinet .fields {
+/* Nabídka Nábytek (připomínky uživatele 2026-12-11 / 1–3): rozbalí se pod tlačítkem, kategorie pod sebou. */
+.furniture-menu-wrap {
+  position: relative;
+}
+.furniture-menu {
+  position: absolute;
+  z-index: 40;
+  top: 100%;
+  left: 0;
+  width: 22rem;
+  max-height: 70vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+}
+.furniture-kind {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.furniture-cat-name {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.furniture-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.furniture-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.furniture-item > button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+}
+.furniture-item > button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.furniture-item svg {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.furniture-item .muted {
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+/* Úvodní formulář nového typu v editoru (připomínka 3): pole pod sebou. */
+.type-intro .fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 12px;
+  grid-template-columns: 1fr;
+  gap: 6px;
   margin: 8px 0;
 }
-.new-cabinet .fields label {
+.type-intro .fields label {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.cabinet-library ul {
-  list-style: none;
-  margin: 4px 0;
-  padding: 0;
-  max-height: 200px;
-  overflow: auto;
-}
-.cabinet-library li {
-  display: flex;
+.type-intro .fields label.check {
+  flex-direction: row;
   align-items: center;
   gap: 6px;
-}
-.cabinet-library li > span {
-  flex: 1;
 }

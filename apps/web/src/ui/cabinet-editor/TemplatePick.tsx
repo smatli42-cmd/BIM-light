@@ -39,7 +39,7 @@ function marks(r: GridRect, p: CabinetSpace, y: (z: number) => number, k: number
   return out;
 }
 
-function Thumb({ t }: { t: CabinetTemplate }) {
+export function Thumb({ t }: { t: CabinetTemplate }) {
   const p = cabinetTemplatePreview(t);
   const k = H / Math.max(p.height, p.width * 0.8);
   const y = (z: number) => (p.height - z) * k;
