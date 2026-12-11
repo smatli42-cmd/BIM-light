@@ -1,4 +1,4 @@
-# Návrh: informace o projektu, Organizátor a výkresy s razítkem – k odsouhlasení
+# Návrh: informace o projektu, Organizátor a výkresy s razítkem – schváleno 2026-12-11 („Schvaluji, spusť V1“)
 
 Pokyn uživatele 2026-12-11: „Ano, připrav návrh“ (obecné výkresové listy pro výkres atypu skříně) a upřesnění
 téhož dne: „zatim obvykle razitko ale chci mit moznost si vytvorit vlastni s tim ze bude mit cely projekt
