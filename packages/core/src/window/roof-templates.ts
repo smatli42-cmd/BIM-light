@@ -95,6 +95,7 @@ export const ROOF_WINDOW_TEMPLATES: readonly WindowTemplate[] = [
       {
         slopeMin: 20,
         slopeMax: 65,
+        exit: true,
       },
     ),
   ),

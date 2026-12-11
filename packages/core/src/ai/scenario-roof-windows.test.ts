@@ -65,7 +65,8 @@ describe(`AI scénář: ${P}`, () => {
       expect(r.code).toBe('78/118');
       expect(r.frame).toEqual({ width: 780, height: 1180 });
       expect(r.inRafterBay).toBe(true);
-      expect(r.warnings).toEqual([]);
+      // Při 40° je horní hrana 1758 mm – AI dostane varování (hranice 1850, návrh 3.5).
+      expect(r.warnings).toEqual(['horní hrana 1758 mm je pod 1850 mm']);
     }
     expect(new Set(rows.map((r) => r.tag)).size).toBe(2);
     // Okno v poli: krokve se nepřerušují, nad a pod oknem jsou jen výměny (2 na okno, kvůli ostění).
@@ -80,8 +81,13 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('roofWindow.update', { id: ids[1], sill: 700 });
     rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
     expect(rows.find((r) => r.id === ids[1])?.warnings.join()).toMatch(/850/);
-    c.ai.call('roofWindow.update', { id: ids[1], sill: 1000 });
+    // Spodní hranu výš, ať je horní nad 1850 mm (1100 + 758 = 1858) → bez varování.
+    c.ai.call('roofWindow.update', { id: ids[1], sill: 1100 });
     rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
-    expect(rows.find((r) => r.id === ids[1])?.sill).toBe(1000);
+    expect(rows.find((r) => r.id === ids[1])).toMatchObject({ sill: 1100, warnings: [] });
+    // Hranice kontrol jsou v projektu: nižší horní hrana (1700) → varování u prvního okna zmizí.
+    c.ai.call('project.setRoofWindowRules', { headMin: 1700 });
+    rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
+    expect(rows.every((r) => r.warnings.length === 0)).toBe(true);
   });
 });

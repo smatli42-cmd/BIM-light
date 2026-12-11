@@ -74,6 +74,8 @@ export interface Project {
   readonly georef: Georeference;
   /** Pravidla plochy místností (ČSN 73 4301); chybí = výchozí (hranice podkroví 1300 mm). */
   readonly roomArea?: RoomAreaRules;
+  /** Hranice kontrol střešních oken (návrh střešních oken 3.5); chybí = výchozí (SH 850, HH 1850, odstup 100). */
+  readonly roofWindowRules?: RoofWindowRules;
   /**
    * Šablona, ze které projekt vznikl (návrh šablon a pohledů 5.3; SP3 zapisuje, SP4 porovná verzi).
    * Nepovinné (starší projekty bez migrace).
@@ -93,6 +95,13 @@ export interface TemplateRef {
    * podle nich projekt pozná, co se od té doby změnilo v šabloně a co v něm (návrh 5.3). Nepovinné.
    */
   readonly items?: Readonly<Record<string, string>>;
+}
+
+/** Hranice kontrol střešních oken (mm): spodní a horní hrana nad podlahou, odstup dvou oken. */
+export interface RoofWindowRules {
+  readonly sillMin: number;
+  readonly headMin: number;
+  readonly gap: number;
 }
 
 /** Pravidla výpočtu plochy místností nastavitelná v projektu (prvky stavby 9). */

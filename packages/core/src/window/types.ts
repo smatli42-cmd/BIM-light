@@ -162,6 +162,8 @@ export interface RoofWindowSpec {
   readonly control: 'top' | 'bottom';
   /** Rozměrový kód (volný text, např. „78/118“ nebo kód výrobce). */
   readonly code: string;
+  /** Výlez na střechu: bez kontroly výšky spodní a horní hrany (není okno na výhled). */
+  readonly exit?: boolean;
 }
 
 /** Výplň otvoru = instance okna / dveří. */

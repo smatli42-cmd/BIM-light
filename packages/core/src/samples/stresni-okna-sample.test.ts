@@ -22,6 +22,6 @@ describe(N, () => {
     expect(rows.filter((w) => w.code === '78/118').every((w) => w.inRafterBay)).toBe(true);
     const exit = rows.find((w) => w.code === '55/78');
     expect(exit?.edge).not.toBe(rows[0]?.edge);
-    expect(rows.every((w) => w.sill === 1000 && w.warnings.length === 0)).toBe(true);
+    expect(rows.every((w) => w.sill === 1100 && w.warnings.length === 0)).toBe(true);
   });
 });

@@ -49,6 +49,7 @@ import { wallSetHeight, wallSetTopProfile } from './wall/height.ts';
 import { wallAttachTop, wallDetachTop } from './wall/attach.ts';
 import { WALL_ROOF_COMMANDS } from './wall/attach-roof.ts';
 import { projectSetRoomAreaRules } from './project/room-area.ts';
+import { projectSetRoofWindowRules } from './project/roof-window-rules.ts';
 import { wallSplit } from './wall/split.ts';
 import { wallMatchProperties } from './wall/match.ts';
 import { wallDemolishPart } from './wall/demolish.ts';
@@ -119,6 +120,7 @@ export const CORE_COMMANDS = [
   wallDetachTop,
   ...WALL_ROOF_COMMANDS,
   projectSetRoomAreaRules,
+  projectSetRoofWindowRules,
   wallSetProperties,
   wallSplit,
   wallMatchProperties,
