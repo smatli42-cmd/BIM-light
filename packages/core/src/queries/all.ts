@@ -14,7 +14,7 @@ import { hatchList, materialLibrary, materialList } from './materials.ts';
 import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
 import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
-import { projectInfo } from './project.ts';
+import { projectInfo, projectInfoStandard } from './project.ts';
 import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
 import { planSnapPoint, traceReference } from './trace.ts';
 import { viewInfo } from './views.ts';
@@ -106,6 +106,7 @@ export const CORE_QUERIES = [
   viewTemporary,
   viewHidden,
   projectInfo,
+  projectInfoStandard,
   storeyList,
   traceReference,
   planSnapPoint,

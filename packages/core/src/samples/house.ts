@@ -202,6 +202,10 @@ export const HOUSE: Sample = {
     c.run('storey.insert', { storeyId: c.storeyId, where: 'below', height: 2600 });
     // Uložené pohledy ve složkách (SP2) až na konci, aby se id ostatních prvků neposunula.
     savedViewsWithOverrides(c);
+    // Informace o projektu (výkresy V1): vymyšlená kancelář a projektant; název domu zůstává.
+    c.run('project.setInfo', {
+      values: { officeName: 'Ateliér Vzor', chiefDesigner: 'Ing. arch. Jan Vzorný', stage: 'studie' },
+    });
   },
 };
 

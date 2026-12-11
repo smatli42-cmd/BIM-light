@@ -210,6 +210,8 @@ const STEPS: Migrations = {
   85: (p) => p,
   // 86 → 87: výkres obkladu má volitelné `offsets` (posuny výřezů, PR1210-2) – nic se nepřevádí.
   86: (data) => data,
+  // 87 → 88: projekt má volitelné `info` (informace o projektu, výkresy V1) – nic se nepřevádí.
+  87: (data) => data,
 };
 
 /**

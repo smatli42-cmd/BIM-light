@@ -91,6 +91,7 @@ export * as scenes_vikyr_strecha from './scenes-vikyr-strecha.ts';
 export * as scenes_vikyr_typ from './scenes-vikyr-typ.ts';
 export * as scenes_vikyr from './scenes-vikyr.ts';
 export * as scenes_vykres_obkladu from './scenes-vykres-obkladu.ts';
+export * as scenes_vykresy from './scenes-vykresy.ts';
 export * as scenes_vyskova_sipka from './scenes-vyskova-sipka.ts';
 export * as scenes_zabradli_upravy from './scenes-zabradli-upravy.ts';
 export * as scenes_zabradli from './scenes-zabradli.ts';

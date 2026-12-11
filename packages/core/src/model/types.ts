@@ -35,9 +35,10 @@ import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types
 import type { DraftItem } from '../drafting/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
+import type { ProjectInfo } from '../project-info/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 87;
+export const SCHEMA_VERSION = 88;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -78,6 +79,8 @@ export interface Project {
    * Nepovinné (starší projekty bez migrace).
    */
   readonly templateRef?: TemplateRef;
+  /** Informace o projektu (návrh výkresových listů 3.2): hodnoty polí a vlastní pole; chybí = prázdné. */
+  readonly info?: ProjectInfo;
 }
 
 /** Odkaz projektu na šablonu: trvalé id, název a verze v době vzniku (nebo posledního převzetí). */

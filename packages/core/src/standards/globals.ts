@@ -1,10 +1,12 @@
 // Obecná nastavení projektu, která nejsou seznam záznamů (část „globals“ převzetí): tabulka per, významy čar,
-// výchozí grafika, velikosti na papíře, vzdálená oblast řezu, pravidla ploch místností, priority spojování.
+// výchozí grafika, velikosti na papíře, vzdálená oblast řezu, pravidla ploch místností, informace o projektu
+// (kancelář a projektanti), priority spojování.
 // Položka se převezme celá (režimy pro stejná jména se jí netýkají); úrovně priorit se párují podle názvu
 // a úrovně, které zdroj nezná, v projektu zůstanou – materiály projektu na ně dál odkazují.
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { JoinPriorities } from '../join-priority/types.ts';
 import type { Model } from '../model/types.ts';
+import { infoStandardOf, withInfoStandard, type InfoStandardData } from '../project-info/standard.ts';
 import type { DisplaySettings } from '../style/types.ts';
 
 export interface GlobalItem {
@@ -41,6 +43,13 @@ export const GLOBAL_ITEMS: readonly GlobalItem[] = [
     label: 'Pravidla ploch místností',
     get: (m) => m.project.roomArea,
     set: (m, v) => ({ ...m, project: withKey(m.project, 'roomArea', v) }),
+  },
+  {
+    // Kancelářský standard informací o projektu (výkresy V1): zdroj bez údajů kanceláře projekt nevymaže.
+    key: 'projectInfo',
+    label: 'Informace o projektu – kancelář a projektanti',
+    get: (m) => infoStandardOf(m),
+    set: (m, v) => (v === undefined ? m : withInfoStandard(m, v as InfoStandardData)),
   },
   {
     key: JOIN_PRIORITIES,
