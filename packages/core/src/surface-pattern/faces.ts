@@ -130,6 +130,8 @@ function roofPlanes(model: Model, roof: Roof): Draft[] {
     // Půdorys → rovina: u podél okapu, v po spádu (vodorovný průmět osy v je zkrácený o n.z).
     const ev2 = { x: r.ev.x, y: r.ev.y };
     const k = ev2.x * ev2.x + ev2.y * ev2.y;
+    // Svislá rovina (n.z = 0) nemá průmět – otvory se do ní nepřevádějí (kontrola P5: dělení nulou).
+    const vertical = k < 1e-9;
     const to = (q: Vec2): Vec2 => {
       const p = { x: q.x - r.origin.x, y: q.y - r.origin.y };
       return { x: dot(p, r.eu), y: dot(p, ev2) / k };
@@ -142,10 +144,7 @@ function roofPlanes(model: Model, roof: Roof): Draft[] {
       eu: flat(r.eu),
       ev: r.ev,
       n: r.normal,
-      region: difference(
-        [{ outer: r.region, holes: [] }],
-        holes.map((h) => h.map(to)),
-      ),
+      region: difference([{ outer: r.region, holes: [] }], vertical ? [] : holes.map((h) => h.map(to))),
     };
   });
 }

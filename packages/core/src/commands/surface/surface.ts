@@ -10,12 +10,16 @@ import { materialOf } from '../material/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
-const FACE = { type: 'string', description: 'klíč plochy: stěna ref / opp, deska top, střecha plane:<i>' } as const;
+const FACE = {
+  type: 'string',
+  description: 'klíč plochy: stěna ref / opp, deska top, střecha plane:<i>',
+} as const;
 
 /** Prvek s plochami (stěna, deska, střecha). */
 function surfaceElementOf(model: Model, id: Id): Element {
   const el = model.elements[id] ?? fail('not-found', `Prvek ${id} neexistuje`);
-  if (!elementFaces(model, el).length) fail('invalid', 'Prvek nemá plochy s povrchem (jen stěna, deska, střecha)');
+  if (!elementFaces(model, el).length)
+    fail('invalid', 'Prvek nemá plochy s povrchem (jen stěna, deska, střecha)');
   return el;
 }
 
@@ -98,9 +102,11 @@ export const surfaceSetPattern = defineCommand<{
     if (p.origin === undefined && p.angle === undefined && p.alignEdge === undefined)
       fail('invalid', 'Zadej origin, angle nebo alignEdge');
     const edge = p.alignEdge === undefined ? null : edgeAngle(face, p.alignEdge);
+    // Uložené natočení je navíc k natočení materiálu: Podle hrany ho odečte (kontrola P5).
+    const own = face.materialId ? (model.materials[face.materialId]?.surfaceHatchAngle ?? 0) : 0;
     const cur = el.surfaces?.[p.face] ?? {};
     const origin = p.origin ?? edge?.at ?? cur.origin;
-    const angle = p.angle ?? edge?.angle ?? cur.angle;
+    const angle = p.angle ?? (edge ? edge.angle - own : cur.angle);
     const next: SurfaceOverride = {
       ...(cur.materialId && { materialId: cur.materialId }),
       ...(origin && { origin: { x: origin.x, y: origin.y } }),
