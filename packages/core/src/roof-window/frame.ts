@@ -37,7 +37,11 @@ export interface RoofWindowFrame {
   readonly joint: number;
 }
 
-const add3 = (a: Vec3, b: Vec3, k: number): Vec3 => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
+const add3 = (a: Vec3, b: Vec3, k: number): Vec3 => ({
+  x: a.x + b.x * k,
+  y: a.y + b.y * k,
+  z: a.z + b.z * k,
+});
 
 /** Bod v souřadnicích roviny okna. */
 export const roofPoint = (f: RoofWindowFrame, s: number, t: number, w: number): Vec3 =>
@@ -111,7 +115,12 @@ export function tFromSill(model: Model, f: RoofWindowFrame, storeyId: Id, sill: 
 }
 
 /** Poloha po přepočtu: ukotvení „výška“ dopočítá t, ukotvení „půdorys“ dopočítá SH. */
-export function settlePlace(model: Model, f: RoofWindowFrame, storeyId: Id, p: RoofOpeningPlace): RoofOpeningPlace {
+export function settlePlace(
+  model: Model,
+  f: RoofWindowFrame,
+  storeyId: Id,
+  p: RoofOpeningPlace,
+): RoofOpeningPlace {
   return p.anchor === 'height'
     ? { ...p, t: tFromSill(model, f, storeyId, p.sill) }
     : { ...p, sill: sillFromT(model, f, storeyId, p.t) };

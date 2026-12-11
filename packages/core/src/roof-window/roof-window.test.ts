@@ -40,7 +40,10 @@ const win = (ed: Editor, id: string) => ed.model.slabOpenings[id] as SlabOpening
 describe(`střešní okno – ${N}`, () => {
   it(`${N} / okno 78/118 v bodě: rovina pod bodem, spodní hrana 1000 nad podlažím, obrys v půdorysu`, () => {
     const { ed, run, roofId } = scene();
-    const [id] = run<string[]>('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
+    const [id] = run<string[]>('roofWindow.place', {
+      point: { x: 5000, y: 2000 },
+      template: 'stresni-kyvne-78x118',
+    });
     const o = win(ed, id as string);
     expect(o.hostIds).toEqual([roofId]);
     expect(o.roofPlace?.edge).toBe(0);
@@ -55,7 +58,10 @@ describe(`střešní okno – ${N}`, () => {
 
   it(`${N} / ukotvení výška: změna sklonu drží spodní hranu, poloha po spádnici se posune`, () => {
     const { ed, run, roofId } = scene(45);
-    const [id] = run<string[]>('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
+    const [id] = run<string[]>('roofWindow.place', {
+      point: { x: 5000, y: 2000 },
+      template: 'stresni-kyvne-78x118',
+    });
     const t45 = win(ed, id as string).roofPlace?.t ?? 0;
     const roof = findRoof(ed.model, roofId);
     run('roof.setEdge', { roofId, indices: [0], slope: 35 });
@@ -67,7 +73,10 @@ describe(`střešní okno – ${N}`, () => {
 
   it(`${N} / ostění: nahoře vodorovně, dole svisle, boky kolmo – otvor ve spodním líci je delší po spádnici`, () => {
     const { ed, run } = scene(45);
-    const [id] = run<string[]>('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
+    const [id] = run<string[]>('roofWindow.place', {
+      point: { x: 5000, y: 2000 },
+      template: 'stresni-kyvne-78x118',
+    });
     const b = roofOpeningBody(ed.model, win(ed, id as string));
     if (!b) throw new Error('těleso');
     const low = bodyRim(b, b.frame.offsets[0] ?? 0);
