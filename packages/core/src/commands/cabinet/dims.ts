@@ -39,6 +39,8 @@ export const cabinetAddDim = defineCommand<{
   ),
   run(model, { cabinetId, view, a, b, offset }) {
     const c = cabinetOf(model, cabinetId);
+    if (![a.x, a.y, b.x, b.y, offset].every(Number.isFinite))
+      fail('invalid-params', 'a, b, offset: konečná čísla');
     if (Math.hypot(b.x - a.x, b.y - a.y) < 1) fail('invalid-params', 'a, b: kóta potřebuje dva různé body');
     const dims = c.dims ?? [];
     const id = nextDimId(dims.map((d) => d.id));

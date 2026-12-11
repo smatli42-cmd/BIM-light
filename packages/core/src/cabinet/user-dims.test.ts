@@ -47,4 +47,10 @@ describe('připomínka uživatele 2026-12-11 / 4 – vlastní kóty', () => {
     f.editor.undo();
     expect(c().dims).toHaveLength(1);
   });
+
+  it(`${P} / kontrola rozdílu: kóta s nekonečným nebo chybějícím číslem se odmítne`, () => {
+    const { f, id } = cab();
+    const bad = { cabinetId: id, view: 'front', a: vec(0, 0), b: vec(0, 100), offset: Number.NaN };
+    expect(() => f.run('cabinet.addDim', bad)).toThrow();
+  });
 });

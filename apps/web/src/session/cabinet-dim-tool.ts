@@ -48,7 +48,19 @@ export function dimToolClick(s: Session, id: Id, view: CabinetDimView, w: Vec2, 
   s.run('cabinet.addDim', { cabinetId: id, ...dimFromView(s.model, c, view, a, b, o) });
 }
 
-export const pickedDimOf = (id: Id): string | null => (picked?.cabinetId === id ? picked.dimId : null);
+/** Vybraná vlastní kóta skříně (po Zpět, které ji odebralo, už žádná). */
+export function pickedDimOf(id: Id, s?: Session): string | null {
+  if (picked?.cabinetId !== id) return null;
+  const dimId = picked.dimId;
+  if (s && !s.model.cabinets?.[id]?.dims?.some((d) => d.id === dimId)) return null;
+  return dimId;
+}
+
+/** Vypne nástroj a zruší výběr kóty (zavření editoru). */
+export function resetDimTool() {
+  tool = null;
+  picked = null;
+}
 
 export function pickDim(s: Session, id: Id, dimId: string | null) {
   picked = dimId ? { cabinetId: id, dimId } : null;
@@ -57,9 +69,8 @@ export function pickDim(s: Session, id: Id, dimId: string | null) {
 
 /** Smaže vybranou kótu; vrací, jestli nějaká byla. */
 export function deletePickedDim(s: Session, id: Id): boolean {
-  const dimId = pickedDimOf(id);
-  if (!dimId) return false;
+  const dimId = pickedDimOf(id, s);
   picked = null;
-  s.run('cabinet.deleteDims', { cabinetId: id, dimIds: [dimId] });
-  return true;
+  if (!dimId) return false;
+  return s.run('cabinet.deleteDims', { cabinetId: id, dimIds: [dimId] }).ok;
 }

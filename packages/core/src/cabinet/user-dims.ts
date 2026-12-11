@@ -60,11 +60,24 @@ export function userDims(m: Model, c: Cabinet, view: CabinetDimView): EditorDim[
   });
 }
 
+/** Obrysy dílců podle verze modelu – přichycení běží při každém pohybu myši (výkon, pravidla jádra). */
+const ringCache = new WeakMap<Model, Map<string, Vec2[][]>>();
+
 /** Obrysy dílců v pohledu (pro přichycení). */
 function rings(m: Model, c: Cabinet, view: CabinetDimView): Vec2[][] {
-  if (view !== 'plan') return editorBoardRects(m, c, view).map((r) => r.ring);
-  const cf = cabinetFrame(m, c);
-  return c.boards.map((b) => boxOutline(cf, boardBox(b)));
+  let byKey = ringCache.get(m);
+  if (!byKey) ringCache.set(m, (byKey = new Map()));
+  const k = `${c.id}:${view}`;
+  let hit = byKey.get(k);
+  if (!hit) {
+    const cf = cabinetFrame(m, c);
+    hit =
+      view !== 'plan'
+        ? editorBoardRects(m, c, view).map((r) => r.ring)
+        : c.boards.map((b) => boxOutline(cf, boardBox(b)));
+    byKey.set(k, hit);
+  }
+  return hit;
 }
 
 /** Přichycení bodu pohledu: roh dílce, jinak hrana dílce (kolmý průmět), do vzdálenosti tol; jinak bod. */

@@ -284,6 +284,17 @@ test('připomínky uživatele 2026-12-11 / 3: řez v půdorysu editoru jde tahem
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Control+z');
   await expect.poll(cut).toBeUndefined();
+  // Ctrl+Shift+Z = Znovu (kontrola rozdílu).
+  await page.keyboard.press('Control+Shift+z');
+  await expect.poll(cut).toBeDefined();
+  // Delete bez výběru nemaže nic (kontrola rozdílu).
+  const boards = () =>
+    page.evaluate((cid) => window.__bim!.model().cabinets[cid as string]!.boards.length, id);
+  const count = await boards();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Delete');
+  expect(await boards()).toBe(count);
 });
 
 test('připomínky uživatele 2026-12-11 / 4: vlastní kóta v editoru – tři kliky, výběr číslem, Delete, Zpět', async ({

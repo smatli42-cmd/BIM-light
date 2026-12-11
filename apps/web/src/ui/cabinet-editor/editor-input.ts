@@ -82,7 +82,8 @@ export function down(
 ) {
   if (e.button !== 0) return;
   const q = screenAt(canvas, e);
-  if (kind === 'plan' && startCutDrag(canvas, s, id, v, q, ui, redraw)) return e.preventDefault();
+  if (kind === 'plan' && !dimToolOn(id) && startCutDrag(canvas, s, id, v, q, ui, redraw))
+    return e.preventDefault();
   click(s, id, kind, v, q, e, ui);
 }
 

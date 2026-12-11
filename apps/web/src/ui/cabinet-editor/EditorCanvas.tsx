@@ -14,6 +14,7 @@ import { DimInput } from './DimInput.tsx';
 import { paintCut } from './cut-drag.ts';
 import { down, hover, keyDown, screenAt, type Ui } from './editor-input.ts';
 import { paintUserDims } from './user-dim-overlay.ts';
+import { resetDimTool } from '../../session/cabinet-dim-tool.ts';
 import { attachEditorKeys } from './editor-keys.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -124,6 +125,7 @@ function attach(
     off();
     offFont();
     offKeys();
+    if (main) resetDimTool();
     canvas.removeEventListener('wheel', onWheel);
   };
 }
