@@ -105,3 +105,10 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | DS2-4 | střední | A | Příčka nakreslená **dřív** než stěna, na kterou dosedá, se s ní nenapojí (samočinné napojení řeší jen konce nové stěny; Revit napojí i stávající) – za posunutou stěnou pak nejde (`wall/auto-connect.ts`, `commands/wall/create.ts`). *(DS2, hlášení o příčce)* |
 | DS2-5 | nízký | D | e2e `lista-radek` (1366×768, medium) jednou spadl v plné sadě lokálně (Windows), samostatně prošel 6/6 – měří lištu hned po změně velikosti okna; čekat přes `expect.poll` (`e2e/lista-radek.spec.ts`). *(DS2)* |
 | DS2-7 | nízký | R | Most naživo: odpoví-li do 2 s jen nevolající most a volající prohlížeč ještě zdržuje, stránka se připojí k nevolajícímu. Zvážit čekání na všechny porty, když nikdo nevolá (`ai/live/live-probe.ts`). *(oprava DS2-6)* |
+
+## Střešní okna a vikýř
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| SO-1 | nízký | A | Vrstva střechy, jejíž spodek leží pod spodním lícem rámu a vršek nad ním, se řeže celá hranolem otvoru – ostění se v ní neuplatní (`roof-window/body.ts` `layerCuts`). Přesně by se vrstva dělila rovinou `w0`. |
+| SO-2 | nízký | A | Vikýř je uložený číslem hrany obrysu střechy (`dormer/types.ts` `edge`); po přečíslování obrysu skočí do jiné roviny. Střešní okna to řeší `roof-window/rehost.ts` – stejný postup použít i u vikýře. |
