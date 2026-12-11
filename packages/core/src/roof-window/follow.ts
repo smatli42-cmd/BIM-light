@@ -4,7 +4,9 @@
 import type { Model } from '../model/types.ts';
 import { putSlabOpenings } from '../model/update.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
+import { findRoof } from '../roof/queries.ts';
 import { settleRoofOpening } from './place.ts';
+import { rehostRoofPlace } from './rehost.ts';
 
 const SHARED = ['windowTypes', 'roofTypes', 'compositions', 'storeys'] as const;
 
@@ -17,10 +19,20 @@ function changed(before: Model, after: Model, o: SlabOpening): boolean {
 const same = (a: SlabOpening, b: SlabOpening) =>
   JSON.stringify([a.roofPlace, a.outline]) === JSON.stringify([b.roofPlace, b.outline]);
 
+/** Okno s rovinou dorovnanou na přečíslovaný obrys střechy (jen když se střecha změnila). */
+function rehosted(before: Model, after: Model, o: SlabOpening): SlabOpening {
+  const id = o.hostIds[0] ?? '';
+  const old = findRoof(before, id);
+  const next = findRoof(after, id);
+  if (!o.roofPlace || !old || !next || old === next) return o;
+  const roofPlace = rehostRoofPlace(old, next, o.roofPlace);
+  return roofPlace === o.roofPlace ? o : { ...o, roofPlace };
+}
+
 export function followRoofWindows(before: Model, after: Model): Model {
   const next = Object.values(after.slabOpenings)
     .filter((o) => o.roofPlace && changed(before, after, o))
-    .map((o) => [o, settleRoofOpening(after, o)] as const)
+    .map((o) => [o, settleRoofOpening(after, rehosted(before, after, o))] as const)
     .filter(([a, b]) => !same(a, b))
     .map(([, b]) => b);
   return next.length ? putSlabOpenings(after, next) : after;
