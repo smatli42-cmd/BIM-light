@@ -4,10 +4,14 @@ import { buildSample } from './build.ts';
 import { WINDOWS_OPENING_SCENE } from './scenes-okna-otevirani.ts';
 
 describe('scéna okna-otevirani (pokyn uživatele 2026-11-30)', () => {
-  it('pohledy mají styly Projekt / Studie / Stavební povolení', () => {
+  it('připomínka uživatele 2026-12-11: všechny pohledy v Projektu, vlastní styl ukázky pojmenovaný jako ukázkový', () => {
     const m = buildSample(WINDOWS_OPENING_SCENE, sequentialIds());
     const names = Object.values(m.sections).map((s) => m.display.styles[s.styleId]?.name);
-    expect(new Set(names)).toEqual(new Set(['Projekt', 'Studie', 'Stavební povolení']));
+    expect(names).toHaveLength(4);
+    expect(new Set(names)).toEqual(new Set(['Projekt']));
+    const styles = Object.values(m.display.styles).map((s) => s.name);
+    expect(styles).toContain('Ukázka – vlastní styl');
+    expect(styles).not.toContain('Stavební povolení');
   });
   it('STAV-okna-dvere 42: scéna má okno sklopné i vyklápěcí (obě osazená)', () => {
     const m = buildSample(WINDOWS_OPENING_SCENE, sequentialIds());

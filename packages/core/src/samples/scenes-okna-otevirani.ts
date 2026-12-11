@@ -29,9 +29,9 @@ export const WINDOWS_OPENING_SCENE: Sample = {
   description:
     'Dům 10 × 7 m s okny (otevíravě-sklopné, dvoukřídlé, pevné, posuvné dveře) a vchodovými dveřmi. Pracovní ' +
     'okno je v Projektu: v půdorysu klika u křídel a oblouk dveří. Otevři pohledy kolem budovy (Obsah → ' +
-    'Pohledy): Jižní je v Projektu (trojúhelníky otevírání + kování), Severní ve Studii (všechny ' +
-    'značky otevírání, bez kování), Východní ve stylu „Stavební povolení“ (založil ho příkaz style.create: otevírání ano, ' +
-    'kování ne). Zkus: v panelu Vrstvy dole „Okna a dveře“ – zaškrtávátka položek, změna = upraveno, Uložit ' +
+    'Pohledy): všechny jsou v Projektu (trojúhelníky otevírání + kování). Styl „Ukázka – vlastní styl“ ' +
+    '(otevírání ano, kování ne) založila tahle ukázka příkazem style.create, není součástí programu a přepíná ' +
+    'se v liště nahoře jako Studie a Projekt. Zkus: v panelu Vrstvy dole „Okna a dveře“ – zaškrtávátka položek, změna = upraveno, Uložit ' +
     'jako styl. Otevírání zevnitř i zvenku drobně čárkovaně (připomínka uživatele 2026-12-10). Značka: obě ' +
     'čáry z rohů u pantů, vrchol u kliky – v Západním pohledu i sklopné (vrchol nahoře) a vyklápěcí (dole).',
   build(c) {
@@ -57,8 +57,8 @@ export const WINDOWS_OPENING_SCENE: Sample = {
     const style = (name: string) =>
       Object.values(c.model.display.styles).find((s) => s.name === name)?.id as string;
     c.run('view.setStyle', { viewId: c.viewId, styleId: style('Projekt') });
-    const [permit] = c.run('style.create', {
-      name: 'Stavební povolení',
+    c.run('style.create', {
+      name: 'Ukázka – vlastní styl',
       fromStyleId: style('Projekt'),
       parts: { 'window.viewOpening': true, 'window.viewHardware': false, 'window.planHardware': false },
     });
@@ -67,10 +67,7 @@ export const WINDOWS_OPENING_SCENE: Sample = {
       const id = byName(n);
       if (id && styleId) c.run('section.update', { sectionId: id, styleId });
     };
-    set('Jižní', style('Projekt'));
-    set('Severní', style('Studie'));
-    set('Východní', permit);
-    set('Západní', style('Projekt'));
+    for (const n of ['Jižní', 'Severní', 'Východní', 'Západní']) set(n, style('Projekt'));
     addTiltWindows(c, near);
   },
 };
