@@ -28,6 +28,15 @@ export function editorAutoDims(m: Model, c: Cabinet, view: CabinetEditorView): C
   return view === 'front' ? all.filter((d) => !d.key.includes(':celková-')) : all;
 }
 
+/** Klíče kót, které jde smazat: kóty čela a řezu editoru a už smazané. */
+export function autoDimKeys(m: Model, c: Cabinet): Set<string> {
+  const keys = [...allOf(m, c, 'front'), ...allOf(m, c, 'section')].map((d) => d.key);
+  return new Set([...keys, ...(c.hiddenDims ?? [])]);
+}
+
+/** Nejkratší kóta, kterou jde přepsat (spára mezi čely, úzký úsek se nepřepisuje – Rozhodl Code). */
+const MIN_EDIT = 50;
+
 /** Délka kóty v celých mm. */
 export const autoDimLength = (d: CabinetAutoDim) => Math.round(Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y));
 
@@ -47,6 +56,7 @@ function spaceFor(c: Cabinet, dir: 'cols' | 'rows', lo: number, hi: number) {
 }
 
 /** Příkaz, který udělá z kóty `key` délku `value` (mm); null = kótu nejde přepsat (sokl, spára, úchytka). */
+// Čelo: rozdíl délky čela = rozdíl světlosti přihrádky (přesah čela přes desky se nemění).
 export function autoDimEdit(
   m: Model,
   c: Cabinet,
@@ -55,7 +65,7 @@ export function autoDimEdit(
   value: number,
 ): { name: string; params: Record<string, unknown> } | null {
   const d = allOf(m, c, view).find((x) => x.key === key);
-  if (!d || !c.corpus || !(value > 0)) return null;
+  if (!d || !c.corpus || !(value > 0) || autoDimLength(d) < MIN_EDIT) return null;
   const delta = value - autoDimLength(d);
   if (d.key.includes(':celková-')) {
     const field = d.vertical ? 'height' : view === 'front' ? 'width' : 'depth';

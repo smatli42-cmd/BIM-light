@@ -3,6 +3,7 @@
 import { CABINET_DIM_VIEWS, type CabinetDimView } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import { autoDimKeys } from '../../cabinet/editor-auto-dims.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
@@ -80,6 +81,8 @@ export const cabinetHideAutoDims = defineCommand<{ cabinetId: Id; keys: string[]
   ]),
   run(model, { cabinetId, keys }) {
     const c = cabinetOf(model, cabinetId);
+    const known = autoDimKeys(model, c);
+    for (const k of keys) if (!known.has(k)) fail('not-found', `Automatická kóta ${k} ve skříni není`);
     const hiddenDims = [...new Set([...(c.hiddenDims ?? []), ...keys])];
     return { model: putCabinet(model, { ...c, hiddenDims }) };
   },

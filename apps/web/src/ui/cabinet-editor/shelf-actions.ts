@@ -3,13 +3,13 @@
 // z nich se stane pevnou. Shift + klik pevnou polici ubere (cabinet.mergeSpace dělení přihrádky).
 import { laidSpaces, type Cabinet, type GridPath } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { each, leaves, spaceAt, targets } from './editor-actions.ts';
+import { each, leaves, outermost, spaceAt, targets } from './editor-actions.ts';
 
 const share = (k: number, n: number, i: number) => Math.floor(k / n) + (i < k % n ? 1 : 0);
 
 function add(s: Session, c: Cabinet, path: GridPath) {
   const k = Math.max(0, (spaceAt(c, path)?.shelves ?? 0) - 1);
-  s.run('cabinet.splitSpace', { cabinetId: c.id, path, dir: 'rows', count: 2 });
+  if (!s.run('cabinet.splitSpace', { cabinetId: c.id, path, dir: 'rows', count: 2 }).ok) return;
   for (const i of [0, 1])
     s.run('cabinet.setSpace', { cabinetId: c.id, path: [...path, i], shelves: share(k, 2, i) });
 }
@@ -33,7 +33,8 @@ export function fixedShelf(s: Session, c: Cabinet, less: boolean) {
   const ups = targets(c)
     .map((p) => rowsParent(c, p))
     .filter((p): p is GridPath => !!p);
-  const uniq = ups.filter((p, i) => ups.findIndex((q) => q.join() === p.join()) === i);
+  // Vnořené dělení uvnitř slučovaného zmizí s ním – sloučit jen nejvyšší.
+  const uniq = outermost(ups);
   if (!uniq.length) return s.toast('Pevná police: vyber přihrádku pod nebo nad pevnou policí');
   each(s, 'Ubrat pevnou polici', uniq, (path) => s.run('cabinet.mergeSpace', { cabinetId: c.id, path }));
 }

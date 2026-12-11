@@ -33,7 +33,11 @@ export function click(
   if (dimToolOn(id)) return dimToolClick(s, id, kind, w, 8 / v.s);
   const label = dimLabelAt(ui.labels, q.x, q.y);
   const t = label?.dim.target;
-  if (t?.kind === 'user') return pickDim(s, id, t.id);
+  // Vlastní a automatické kóty se nevybírají najednou (Delete by smazal i zapomenutý výběr).
+  if (t?.kind === 'user') {
+    pickAutoDim(s, id, null);
+    return pickDim(s, id, t.id);
+  }
   if (pickedDimOf(id)) pickDim(s, id, null);
   const add = e.ctrlKey || e.metaKey || e.shiftKey;
   if (t?.kind === 'auto') {

@@ -24,7 +24,7 @@ const THIN = 40;
 
 type Sheet = ReturnType<typeof onSheet>;
 
-/** Jedna automatická kóta: klíč `čelo|bok:řetěz/i` (stálý při přestavbě), konce na kótovací čáře (u, z). */
+/** Jedna automatická kóta: klíč `čelo|bok:řetěz/levý~pravý` (dílce na koncích – stálý při přestavbě), konce na kótovací čáře (u, z). */
 export interface CabinetAutoDim {
   readonly key: string;
   readonly a: Vec2;
@@ -50,6 +50,7 @@ function chain(
   vs: number[],
   texts: (string | null)[] = [],
   skip: (a: number, b: number) => boolean = () => false,
+  name: (a: number, b: number) => string = () => '',
 ): CabinetAutoDim[] {
   return vs.slice(1).flatMap((b, i) => {
     const a = vs[i] as number;
@@ -63,7 +64,36 @@ function chain(
           { x: a, y: at },
           { x: b, y: at },
         ];
-    return [{ key: `${key}/${i}`, a: pa, b: pb, vertical, text: texts[i] ?? null }];
+    return [{ key: `${key}/${name(a, b) || i}`, a: pa, b: pb, vertical, text: texts[i] ?? null }];
+  });
+}
+
+type Seen = { readonly id: string; readonly r: Sheet };
+
+/**
+ * Jméno úseku podle dílců na jeho koncích (kontrola: klíč smazané kóty musí přežít přidání police nebo
+ * příčky – pořadí úseku by se posunulo): `levý~pravý` podle `gen` dílce (generovaný) nebo id, okraj = „kraj“.
+ */
+function namer(c: Cabinet, list: readonly Seen[], vertical: boolean) {
+  const ends = (r: Sheet) => (vertical ? [r.z0, r.z1] : [r.u0, r.u1]).map(Math.round) as [number, number];
+  const tag = (id: string) => {
+    const b = c.boards.find((x) => x.id === id);
+    return b?.gen ?? id;
+  };
+  return (a: number, b: number) => {
+    const A = list.find((x) => Math.abs(ends(x.r)[1] - a) <= 1);
+    const B = list.find((x) => Math.abs(ends(x.r)[0] - b) <= 1);
+    return `${A ? tag(A.id) : 'kraj'}~${B ? tag(B.id) : 'kraj'}`;
+  };
+}
+
+/** Stejné klíče (dva dílce se stejnou hranou) rozliší pořadím výskytu. */
+function unique(ds: CabinetAutoDim[]): CabinetAutoDim[] {
+  const n = new Map<string, number>();
+  return ds.map((d) => {
+    const k = n.get(d.key) ?? 0;
+    n.set(d.key, k + 1);
+    return k ? { ...d, key: `${d.key}#${k}` } : d;
   });
 }
 
@@ -111,7 +141,7 @@ export function cabinetAutoDims(model: Model, c: Cabinet, f: SectionFrame, scale
   if (du > 1 && Math.abs(du - 1000) > 1) return [];
   const side = du > 1 ? 'čelo' : 'bok';
   const hidden = new Set(c.hiddenDims ?? []);
-  return dimsOf(model, c, f, scale)
+  return unique(dimsOf(model, c, f, scale))
     .map((d) => ({ ...d, key: `${side}:${d.key}` }))
     .filter((d) => !hidden.has(d.key));
 }
@@ -132,8 +162,24 @@ function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number): Cabin
   const thinZ = rs.filter((r) => r.z1 - r.z0 <= THIN).map((r) => [R(r.z0), R(r.z1)] as [number, number]);
   const [U, Z] = [stops(u0, u1, []), stops(z0, z1, [])];
   const out = [
-    ...chain('dílce-š', false, z0 - row(1), stops(u0, u1, thinU.flat()), [], plate(thinU)),
-    ...chain('dílce-v', true, u0 - row(1), stops(z0, z1, thinZ.flat()), [], plate(thinZ)),
+    ...chain(
+      'dílce-š',
+      false,
+      z0 - row(1),
+      stops(u0, u1, thinU.flat()),
+      [],
+      plate(thinU),
+      namer(c, boards, false),
+    ),
+    ...chain(
+      'dílce-v',
+      true,
+      u0 - row(1),
+      stops(z0, z1, thinZ.flat()),
+      [],
+      plate(thinZ),
+      namer(c, boards, true),
+    ),
     ...chain('celková-š', false, z0 - row(3), U),
     ...chain('celková-v', true, u0 - row(3), Z),
   ];
@@ -147,8 +193,8 @@ function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number): Cabin
   const fz = fronts.map((x) => [x.r.z0, x.r.z1] as [number, number]);
   const su = stops(u0, u1, fu.flat());
   const sz = stops(z0, z1, fz.flat());
-  out.push(...chain('čela-š', false, z0 - row(2), su, fractions(su, fu)));
-  out.push(...chain('čela-v', true, u0 - row(2), sz, fractions(sz, fz)));
+  out.push(...chain('čela-š', false, z0 - row(2), su, fractions(su, fu), undefined, namer(c, fronts, false)));
+  out.push(...chain('čela-v', true, u0 - row(2), sz, fractions(sz, fz), undefined, namer(c, fronts, true)));
   out.push(...handleDims(seen, fronts, scale));
   return out;
 }

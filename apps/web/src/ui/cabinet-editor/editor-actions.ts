@@ -42,7 +42,7 @@ export function leaves(c: Cabinet): GridPath[] {
 }
 
 /** Bez cest, které leží uvnitř jiné cesty seznamu, a bez opakování. */
-const outermost = (ps: readonly GridPath[]) =>
+export const outermost = (ps: readonly GridPath[]) =>
   ps.filter(
     (p, i) =>
       ps.findIndex((q) => q.join() === p.join()) === i &&

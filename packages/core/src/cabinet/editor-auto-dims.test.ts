@@ -35,6 +35,21 @@ describe('úpravy automatických kót skříně', () => {
     expect(keys()).toEqual(all);
   });
 
+  it(`${P} / kontrola: klíč kóty je podle dílců na koncích – po dalším dělení vlevo zůstane pravá světlost smazaná`, () => {
+    const { f, id, c } = cab();
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    const lights = () =>
+      editorAutoDims(f.model, c(), 'front')
+        .filter((d) => d.key.includes(':dílce-š/'))
+        .sort((a, b) => a.a.x - b.a.x);
+    const right = lights()[1]!.key;
+    f.run('cabinet.hideAutoDims', { cabinetId: id, keys: [right] });
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [0], dir: 'cols' });
+    expect(lights()).toHaveLength(2);
+    expect(lights().map((d) => d.key)).not.toContain(right);
+    expect(() => f.run('cabinet.hideAutoDims', { cabinetId: id, keys: ['čelo:nesmysl/1'] })).toThrow();
+  });
+
   it(`${P}: přepsání světlosti levého sloupce změní velikost přihrádky (jako kóta-políčko čela)`, () => {
     const { f, id, c } = cab();
     f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
@@ -58,7 +73,7 @@ describe('úpravy automatických kót skříně', () => {
     expect(autoDimLength(editorAutoDims(f.model, c(), 'section').find((d) => d.key === depth.key)!)).toBe(
       650,
     );
-    const plinth = editorAutoDims(f.model, c(), 'front').find((d) => d.key.includes(':dílce-v/0'))!;
+    const plinth = editorAutoDims(f.model, c(), 'front').find((d) => d.key.includes(':dílce-v/kraj~'))!;
     expect(autoDimLength(plinth)).toBe(80);
     expect(autoDimEdit(f.model, c(), 'front', plinth.key, 100)).toBeNull();
   });
