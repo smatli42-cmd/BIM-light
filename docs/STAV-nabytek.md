@@ -115,10 +115,10 @@ Akceptační list:
 
 ## Rozhodl Code N2a (k potvrzení)
 
-20. N2 rozděleno: N2a = skříň v řezu a pohledu (hotovo); N2b = automatické kóty skříně v řezu a pohledu
-    (řetěz po dílcích, celkové, sokl, kóta s textem „1/2“) a popisky fixní / nastavitelná police; N2c = list
-    atypu (výřezy půdorysu, pohledu a řezu, legenda po rolích, poznámky, silueta). Výkresové listy BIM-light
-    zatím nemá – N2c potřebuje nejdřív obecné listy (velká věc mimo nábytek, ke schválení uživatelem).
+20. N2a (skříň v řezu a pohledu) je stavební kámen editoru skříně (`docs/navrh-editor-skrine.md`, schváleno
+    2026-12-11): pohled na čelo a svislý řez editoru kreslí stejné jádro. Další na řadě E1 (okno editoru),
+    pak E2 přihrádky, E3 pohodlí; list atypu (výkres) potřebuje obecné výkresové listy, které BIM-light
+    zatím nemá – velká věc mimo nábytek, ke schválení uživatelem.
 21. Úhlopříčky jen na čele dvířek mířícím k pozorovateli (Archicad / Revit: značka otevírání v pohledu zepředu);
     zezadu a z boku se nekreslí.
 22. „Za dvířky“ = dílec celý uvnitř obálky všech dvířek a celý dál od pozorovatele než dvířka (dvoukřídlá
