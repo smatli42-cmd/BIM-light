@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { boardMaterialId } from './materials.ts';
+import { cabinetParts } from './parts.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -59,6 +60,15 @@ describe('E3 – dekor z palety', () => {
         c().boards.find((b) => b.id === door.id)!,
       ),
     ).toBe(mat('LTD černá'));
+  });
+
+  it(`${P}: kontrola E3 – přebarvený dílec má v seznamu dílců svůj dekor, ne dekor role`, () => {
+    const { f, id, c } = cab();
+    const door = c().boards.find((b) => b.role === 'door')!;
+    f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-walnut', target: 'boards', boardIds: [door.id] });
+    const rows = cabinetParts(f.model, c());
+    expect(rows.find((r) => r.boardIds.includes(door.id))?.decor).toBe('ořech');
+    expect(rows.find((r) => r.role === 'door' && !r.boardIds.includes(door.id))?.decor).not.toBe('ořech');
   });
 
   it(`${P}: role bez role a dílce bez výběru příkaz odmítne`, () => {

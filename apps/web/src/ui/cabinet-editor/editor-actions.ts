@@ -92,18 +92,21 @@ export function rail(s: Session, c: Cabinet) {
 /** Na co dekor z palety: auto = vybrané dílce, jinak celá skříň. */
 export type PaintMode = 'auto' | 'fronts' | 'role' | 'cabinet';
 
-/** Dekor z palety podle režimu; role = role prvního vybraného dílce (bez dílce celá skříň). */
+/** Dekor z palety podle režimu; role = role prvního vybraného dílce (bez dílce jen hláška). */
 export function paint(s: Session, c: Cabinet, decor: string, mode: PaintMode) {
   const boards = pickedBoardsOf(c.id);
   const first = c.boards.find((b) => b.id === boards[0]);
   const p =
     mode === 'fronts'
       ? { target: 'fronts' }
-      : mode === 'role' && first
-        ? { target: 'role', role: first.role }
+      : mode === 'role'
+        ? first
+          ? { target: 'role', role: first.role }
+          : null
         : mode === 'auto' && boards.length
           ? { target: 'boards', boardIds: [...boards] }
           : { target: 'cabinet' };
+  if (!p) return s.toast('Režim Role: nejdřív vyber dílec, jehož roli chceš přebarvit');
   s.run('cabinet.paint', { cabinetId: c.id, decor, ...p });
 }
 

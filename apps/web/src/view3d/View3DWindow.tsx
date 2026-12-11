@@ -166,7 +166,7 @@ function useScene(s: Session) {
     const storeys = v.storeyIds ? new Set(v.storeyIds) : null;
     if (!reveal) return editedSolids(modelSolids(s.model, v, null, storeys, openCab), editedIds(s));
     // Zobrazit skryté prvky: tělesa i se skrytými, skryté červeně, ostatní bledě (reveal.ts).
-    const all = modelSolids(s.model, unhiddenView(v), null, storeys);
+    const all = modelSolids(s.model, unhiddenView(v), null, storeys, openCab);
     const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };
     return revealSolids(s.model, v, all, colors);
   }, [s.model, v, reveal, openCab, groupUi(s).edit]);

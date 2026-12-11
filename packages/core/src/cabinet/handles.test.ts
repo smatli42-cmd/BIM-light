@@ -94,6 +94,14 @@ describe('E3 – úchytky', () => {
     expect(hidden).toHaveLength(1);
   });
 
+  it(`E3 šatní tyč / kontrola E3: v přihrádce užší než 100 mm tyč není (ani těleso, ani řádek kování)`, () => {
+    const { f, id, c } = cab();
+    f.run('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: 80 });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], rail: true, front: 'none' });
+    expect(cabinetRails(c())).toEqual([]);
+    expect(cabinetFittings(c()).filter((x) => x.kind === 'rail')).toEqual([]);
+  });
+
   it(`${P}: tlačný otvírač – v seznamu kování, bez tělesa`, () => {
     const { f, id, c } = cab();
     f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { kind: 'push' } });

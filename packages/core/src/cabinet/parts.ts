@@ -2,6 +2,7 @@
 // (role, materiál, rozměry, dekor, hrana, ořez) se sečtou do jednoho řádku. Podklad pro výrobu a pro AI.
 import type { Model } from '../model/types.ts';
 import { boardMaterialId } from './materials.ts';
+import { boardDecor } from './palette.ts';
 import { ROLE_NAMES } from './roles.ts';
 import { cabinetCut, cabinetSolids, hasVolume, type CabinetCut } from './solids.ts';
 import type { Board, BoardRole, Cabinet } from './types.ts';
@@ -36,7 +37,7 @@ export function clippedBoards(model: Model, c: Cabinet, cut?: CabinetCut): Set<s
   );
 }
 
-function keyOf(c: Cabinet, b: Board, clipped: boolean): string {
+function keyOf(model: Model, c: Cabinet, b: Board, clipped: boolean): string {
   const spec = c.roles[b.role];
   return [
     b.role,
@@ -44,7 +45,7 @@ function keyOf(c: Cabinet, b: Board, clipped: boolean): string {
     r1(b.length),
     r1(b.width),
     r1(b.thickness),
-    spec?.decor,
+    boardDecor(model, c, b),
     spec?.edge,
     clipped,
   ].join('|');
@@ -56,7 +57,7 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
   const cut = clippedBoards(model, c, cc);
   const rows = new Map<string, { b: Board; ids: string[] }>();
   for (const b of c.boards) {
-    const k = keyOf(c, b, cut.has(b.id));
+    const k = keyOf(model, c, b, cut.has(b.id));
     const row = rows.get(k);
     if (row) row.ids.push(b.id);
     else rows.set(k, { b, ids: [b.id] });
@@ -70,7 +71,7 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
       role: b.role,
       materialId,
       material: (materialId && model.materials[materialId]?.name) || '',
-      decor: spec?.decor ?? '',
+      decor: boardDecor(model, c, b),
       edge: spec?.edge ?? '',
       length: r1(b.length),
       width: r1(b.width),

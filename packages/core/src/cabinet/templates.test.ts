@@ -42,6 +42,10 @@ describe('E3 – šablony', () => {
     ).toEqual(['bar', 'rail']);
     f.run('cabinet.fromTemplate', { cabinetId: id, template: 'kitchen-upper' });
     expect(c().elevation).toBe(1450);
+    // Kontrola E3: šablona bez výšky nad podlahou postaví horní skříňku zpět na podlahu.
+    f.run('cabinet.fromTemplate', { cabinetId: id, template: 'chest' });
+    expect(c().elevation).toBe(0);
+    f.editor.undo();
     f.editor.undo();
     f.editor.undo();
     expect(cabinetBox(c()).dx).toBe(600);

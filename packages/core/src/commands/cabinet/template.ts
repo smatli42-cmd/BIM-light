@@ -13,7 +13,8 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
   description:
     'Nastaví skříni rozměry, sokl a rozdělení přihrádek ze šablony (template: ' +
     CABINET_TEMPLATES.map((t) => `${t.key} = ${t.name}`).join(', ') +
-    '). Poloha a natočení zůstanou, horní kuchyňská dostane spodek 1450 mm nad podlahou. Vše jde pak změnit.',
+    '). Poloha a natočení zůstanou, horní kuchyňská dostane spodek 1450 mm nad podlahou, ostatní stojí na podlaze. ' +
+    'Vše jde pak změnit.',
   group: GROUP,
   params: S.object(
     {
@@ -32,7 +33,7 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
     checkCorpus(corpus, c.roles);
     const why = spacesProblem(corpus, t.spaces, c.roles);
     if (why) fail('invalid', why);
-    const base = { ...c, removed: [], ...(t.elevation !== undefined && { elevation: t.elevation }) };
+    const base = { ...c, removed: [], elevation: t.elevation ?? 0 };
     return { model: putCabinet(model, rebuildCabinet(base, corpus, t.spaces)) };
   },
 });

@@ -1,7 +1,9 @@
 // Paleta dekorů skříně (připomínka uživatele 2026-12-11 / 7, E3): materiály ve 3D zjednodušeně – dekor = jedna
 // barva materiálu z knihovny (LTD …). Klíč palety = klíč materiálu v knihovně; název dekoru jde do role.
+import { catalogInProject, catalogMaterial } from '../material/catalog.ts';
 import { MATERIAL_LIBRARY } from '../material/library.ts';
-import type { BoardRole } from './types.ts';
+import type { Model } from '../model/types.ts';
+import type { Board, BoardRole, Cabinet } from './types.ts';
 
 export interface PaletteDecor {
   readonly key: string;
@@ -27,3 +29,15 @@ export type PaintTarget = 'cabinet' | 'fronts' | 'role' | 'boards';
 export const PAINT_TARGETS: readonly PaintTarget[] = ['cabinet', 'fronts', 'role', 'boards'];
 
 export const FRONT_ROLES: readonly BoardRole[] = ['door', 'drawerFront'];
+
+/** Dekor dílce: vlastní materiál dílce z palety (cabinet.paint › boards) má svůj dekor, jinak dekor role. */
+export function boardDecor(model: Model, c: Cabinet, b: Board): string {
+  const own = b.materialId && model.materials[b.materialId];
+  const hit =
+    own &&
+    CABINET_PALETTE.find((p) => {
+      const e = catalogMaterial(p.key);
+      return e && catalogInProject(model, e)?.id === own.id;
+    });
+  return hit ? hit.decor : (c.roles[b.role]?.decor ?? '');
+}
