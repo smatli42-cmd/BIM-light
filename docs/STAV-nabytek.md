@@ -247,4 +247,9 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 51. 3D s otevřenými dvířky je stav 3D okna, ne data modelu (nic se neukládá, příkaz není potřeba – AI
     otevřené tělesa nepotřebuje; jádro má openCabinetSolids). Dvířka o 90° kolem zadní hrany na straně
     pantu, zásuvka i s korpusem a úchytkou vyjede o polovinu délky korpusu. Zavření 3D okna stav vrátí.
+52. Automatické kóty skříně = položka kresby cabinet.viewDims (pohled a řez), generované při kreslení
+    (neukládají se), výchozí jen v jemné podrobnosti – editor a budoucí výkres atypu je mají, řezy
+    projektu ve Studii / Projektu ne. Řady pod a vlevo: 1 dílce (desky tenké ve směru kóty, bez korpusů
+    zásuvek), 2 čela se spárami („1/n“ u stejných čel vedle sebe), 3 celkové. Řetěz dílců je jeden pro
+    celou skříň (ne po sloupcích). V editoru čela celkové rozměry kreslí kóty-políčka ve 3. řadě.
 

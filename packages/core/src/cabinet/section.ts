@@ -40,14 +40,14 @@ export function cabinetSectionProjection(model: Model, c: Cabinet, f: SectionFra
 }
 
 /** Bod v souřadnicích výkresu: u a hloubka za rovinou svého úseku (zalomený řez má úseky v různé hloubce). */
-function at(f: SectionFrame, p: Vec2): { u: number; d: number } {
+export function at(f: SectionFrame, p: Vec2): { u: number; d: number } {
   const { u, d } = toFrame(f, p);
   const part = f.parts.find((x) => u >= x.u0 - 0.5 && u <= x.u1 + 0.5) ?? f.parts[0];
   return { u, d: d - (part?.d0 ?? 0) };
 }
 
 /** Obdélník tělesa na výkrese (u, z) a jeho hloubka za rovinou (nejbližší a nejvzdálenější bod). */
-function onSheet(f: SectionFrame, x: CabinetSolid) {
+export function onSheet(f: SectionFrame, x: CabinetSolid) {
   const pts = x.faces.flat();
   const us = pts.map((p) => at(f, p).u);
   const ds = pts.map((p) => at(f, p).d);
@@ -63,7 +63,7 @@ function onSheet(f: SectionFrame, x: CabinetSolid) {
 }
 type Sheet = ReturnType<typeof onSheet>;
 
-const inFront = (f: SectionFrame, b: Sheet) => b.near >= -0.5 && b.near <= f.depth;
+export const inFront = (f: SectionFrame, b: Sheet) => b.near >= -0.5 && b.near <= f.depth;
 /** Leží obdélník `a` celý pod obdélníky dvířek? (Vzorky 6 × 6; dvoukřídlá dvířka zakrývají přes spáru.) */
 function covered(a: Sheet, doors: readonly Sheet[], gap = 5): boolean {
   const grid = [0.02, 0.2, 0.4, 0.6, 0.8, 0.98];

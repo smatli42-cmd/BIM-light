@@ -58,7 +58,10 @@ describe('připomínka uživatele 2026-12-11 / 2', () => {
     for (const kind of ['front', 'section', 'plan'] as const) {
       const d = drawCabinetEditorView(m, a12.id, kind);
       expect(d.primitives.length).toBeGreaterThan(3);
-      expect(d.primitives.every((p) => p.source.elementId === a12.id)).toBe(true);
+      // Skříň: dílce a značky (elementId) a její automatické kóty (E3, dimensionId cabinet:<id>/…).
+      const own = (p: (typeof d.primitives)[number]) =>
+        p.source.elementId === a12.id || String(p.source.dimensionId).startsWith(`cabinet:${a12.id}/`);
+      expect(d.primitives.every(own)).toBe(true);
     }
   });
 });

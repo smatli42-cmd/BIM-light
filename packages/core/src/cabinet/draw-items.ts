@@ -96,4 +96,17 @@ export const CABINET_ITEMS = [
     line: 'hidden',
     defaults: IN('coarse', 'medium', 'fine'),
   },
+  {
+    key: 'cabinet.viewDims',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Kóty skříně',
+    description:
+      'Pohled a řez (N2, vzor kap. 3a): automatické kóty – řetěz po dílcích (tloušťky, světlosti, sokl), ' +
+      'řetěz čel se spárami („1/2“ u stejných čel), celkové rozměry a poloha úchytek od hrany čela. ' +
+      'Výchozí jen v jemné podrobnosti (editor skříně, výkres atypu).',
+    views: ['section', 'elevation'],
+    line: 'projection',
+    defaults: { coarse: { visible: false }, medium: { visible: false }, fine: { visible: true, pen: 1 } },
+  },
 ] as const satisfies readonly DrawItem[];

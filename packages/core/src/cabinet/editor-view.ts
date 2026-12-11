@@ -65,9 +65,14 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
 export type CabinetEditorDrawing = CabinetEditorView | 'plan';
 
 /** Jen primitiva skříně (připomínka uživatele 2026-12-11 / 2: v editoru bez stěn, desek a střechy). */
-const onlyCabinet = (d: Drawing, id: Id): Drawing => ({
+// Automatické kóty skříně (section-dims.ts) zůstanou; celkové rozměry čela kreslí editor sám jako kóty-políčka.
+const onlyCabinet = (d: Drawing, id: Id, front = false): Drawing => ({
   ...d,
-  primitives: d.primitives.filter((p) => p.source.elementId === id),
+  primitives: d.primitives.filter((p) => {
+    const dim = p.source.dimensionId;
+    if (!dim) return p.source.elementId === id;
+    return dim.startsWith(`cabinet:${id}/`) && !(front && dim.includes('/celková-'));
+  }),
 });
 
 /**
@@ -88,7 +93,8 @@ export function drawCabinetEditorView(
     return v ? onlyCabinet(drawView(m, v.id), cabinetId) : none;
   }
   const s = cabinetEditorSection(m, c, view, at);
-  return onlyCabinet(drawSection({ ...m, sections: { ...m.sections, [s.id]: s } }, s.id), cabinetId);
+  const d = drawSection({ ...m, sections: { ...m.sections, [s.id]: s } }, s.id);
+  return onlyCabinet(d, cabinetId, view === 'front');
 }
 
 /** Obdélník dílce v pohledu editoru (u, výška) a nejbližší hloubka za rovinou (výběr dílce klikem). */

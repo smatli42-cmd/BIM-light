@@ -138,6 +138,11 @@ rozměry a rozdělení přihrádek; poloha skříně zůstane a vše jde pak zm�
 **3D otevřená** (vpravo nahoře v editoru) ukáže 3D pohled se skříněmi s otevřenými dvířky (o 90° na
 straně pantu) a povysunutými zásuvkami; je to jen zobrazení, model se nemění. Tlačítko **3D** vrátí zavřené.
 
+**Kóty skříně** se kreslí samy v pohledu na čelo a v řezu: pod skříní a vlevo řetěz po dílcích (tloušťky,
+světlosti, sokl), pak řetěz čel se spárami (stejná dvířka vedle sebe mají místo čísla „1/2“) a celkové
+rozměry; u úchytky kóta od hrany čela. Jsou to položky kresby „Kóty skříně“ – ve stylu je jde vypnout
+nebo zapnout i v řezech projektu (výchozí jen v jemné podrobnosti).
+
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 

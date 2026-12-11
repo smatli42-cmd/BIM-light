@@ -32,3 +32,4 @@ export * from './palette.ts';
 export * from './editor-drag.ts';
 export * from './templates.ts';
 export * from './open.ts';
+export * from './section-dims.ts';

@@ -5,7 +5,8 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { GridPath } from '../panel-grid/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
-import { cabinetEditorSection } from './editor-view.ts';
+import { cabinetEditorSection, EDITOR_SCALE } from './editor-view.ts';
+import { CABINET_DIM_ROW_MM } from './section-dims.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { laidSpaces } from './spaces.ts';
 import type { Cabinet } from './types.ts';
@@ -60,6 +61,8 @@ export interface EditorDim {
 
 /** Odstup první řady kót od skříně a mezi řadami (mm v pohledu). */
 export const DIM_STEP = 160;
+/** Celková šířka a výška čela leží v řadě celkových automatických kót (section-dims.ts, 3. řada). */
+const OVERALL = 3 * CABINET_DIM_ROW_MM * EDITOR_SCALE;
 
 type Laid = ReturnType<typeof laidSpaces>;
 type Rect = { x0: number; x1: number; z0: number; z1: number };
@@ -120,7 +123,7 @@ export function editorDims(m: Model, c: Cabinet): EditorDim[] {
       a: { x: left, y: p0.y },
       b: { x: right, y: p0.y },
       dir: 'h',
-      at: p0.y - DIM_STEP,
+      at: p0.y - OVERALL,
       value: k.width,
       target: { kind: 'width' },
     },
@@ -128,7 +131,7 @@ export function editorDims(m: Model, c: Cabinet): EditorDim[] {
       a: { x: left, y: p0.y },
       b: { x: left, y: p1.y },
       dir: 'v',
-      at: left - DIM_STEP,
+      at: left - OVERALL,
       value: k.height,
       target: { kind: 'height' },
     },

@@ -33,6 +33,7 @@ import { beamCutCrosses } from '../beam/section.ts';
 import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
 import { drawCabinetSectionMarks } from '../cabinet/section.ts';
+import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
@@ -173,6 +174,7 @@ function extent(cut: readonly CutItem[], proj: readonly ProjItem[], length: numb
 const elementMarks = (m: Model, s: Section, f: SectionFrame, log: SkipLog) => [
   ...group(log, 'stair', () => drawStairSectionLabels(m, s, f)),
   ...group(log, 'cabinet', () => drawCabinetSectionMarks(m, s, f)),
+  ...group(log, 'cabinet', () => drawCabinetSectionDims(m, s, f)),
 ];
 
 /**
