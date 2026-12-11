@@ -22,6 +22,7 @@ import type { GridPath, GridSplit, SplitDir } from '../../panel-grid/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+import { doubleBar } from '../../cabinet/double.ts';
 
 const PATH: JsonSchema = {
   type: 'array',
@@ -37,7 +38,7 @@ export function withSpaces(c: Cabinet, spaces: SpaceNode): Cabinet {
   return rebuildCabinet(c, c.corpus, spaces);
 }
 
-function change(model: Model, id: Id, fn: (n: SpaceNode, c: Cabinet) => SpaceNode): CommandResult {
+export function change(model: Model, id: Id, fn: (n: SpaceNode, c: Cabinet) => SpaceNode): CommandResult {
   const c = cabinetOf(model, id);
   try {
     return { model: putCabinet(model, withSpaces(c, fn(spacesOf(c), c))) };
@@ -72,6 +73,8 @@ export const cabinetSplitSpace = defineCommand<{
   dir: SplitDir;
   count?: number;
   frontOnly?: boolean;
+  double?: boolean;
+  gap?: number;
 }>({
   name: 'cabinet.splitSpace',
   label: 'Rozdělit přihrádku',
@@ -79,7 +82,8 @@ export const cabinetSplitSpace = defineCommand<{
     'Rozdělí přihrádku path skříně cabinetId na count stejných dílů (výchozí 2): dir cols = svisle ' +
     '(příčky), rows = vodorovně (pevné police). frontOnly = true dělí jen čelo bez desky (dvoje dvířka ' +
     'nad sebou). Díly převezmou obsah přihrádky (vodorovně bez polic, zásuvky se rozdělí); pár dvířek ' +
-    'rozdělený svisle dá jedna dvířka do každého dílu.',
+    'rozdělený svisle dá jedna dvířka do každého dílu. double = true dělí dvojitou deskou (dvě desky vedle ' +
+    'sebe – dvě skříně v jednom korpusu), gap = mezera mezi nimi (mm, výchozí 0).',
   group: GROUP,
   params: S.object(
     {
@@ -88,12 +92,14 @@ export const cabinetSplitSpace = defineCommand<{
       dir: S.enumOf(['cols', 'rows'], 'cols = svisle (příčka), rows = vodorovně (police)'),
       count: S.number('počet dílů, výchozí 2', { minimum: 2, maximum: 12 }),
       frontOnly: { type: 'boolean', description: 'true = dělí jen čelo, bez desky' },
+      double: { type: 'boolean', description: 'true = dvojitá deska (dvě desky vedle sebe)' },
+      gap: S.number('mezera mezi deskami dvojité desky (mm), výchozí 0', { minimum: 0, maximum: 200 }),
     },
     ['cabinetId', 'path', 'dir'],
   ),
   examples: [{ cabinetId: '<id skříně>', path: [], dir: 'cols', count: 2 }],
-  run(model, { cabinetId, path, dir, count = 2, frontOnly }) {
-    return change(model, cabinetId, (root) =>
+  run(model, { cabinetId, path, dir, count = 2, frontOnly, double, gap = 0 }) {
+    return change(model, cabinetId, (root, c) =>
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Rozdělit jde jen přihrádka, ne dělení');
         const children = copies(n as CabinetSpace, dir, Math.round(count), !!frontOnly);
@@ -102,7 +108,7 @@ export const cabinetSplitSpace = defineCommand<{
           dir,
           sizes: children.map(() => null),
           children,
-          bar: frontOnly ? 0 : null,
+          bar: frontOnly ? 0 : double ? doubleBar(c, gap) : null,
         };
         return s;
       }),

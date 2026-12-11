@@ -41,6 +41,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'cab-split-rows': ['upravy', 'Editor skříně – rozdělit vodorovně (pevné police)'],
   'cab-shelves': ['upravy', 'Editor skříně – nastavitelné police'],
   'cab-dims-reset': ['upravy', 'Editor skříně – obnovit automatické kóty'],
+  'cab-double': ['upravy', 'Editor skříně – zdvojená deska'],
   'cab-shelf-fixed': ['upravy', 'Editor skříně – pevná police'],
   'cab-door-left': ['upravy', 'Editor skříně – dvířka, závěs vlevo'],
   'cab-door-right': ['upravy', 'Editor skříně – dvířka, závěs vpravo'],

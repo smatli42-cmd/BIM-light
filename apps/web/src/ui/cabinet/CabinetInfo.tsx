@@ -63,6 +63,12 @@ export function NewCabinetInfo({ s }: { s: Session }) {
   );
 }
 
+/** Sokl (připomínka uživatele – sokl 6): zapuštěný za čely, nebo předsazený v líci čel přes celou šířku. */
+const PLINTH = [
+  ['recessed', 'Sokl zapuštěný'],
+  ['flush', 'Předsazený'],
+] as const;
+
 function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
   const box = cabinetBox(c);
   const k = c.corpus;
@@ -76,6 +82,14 @@ function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
       <Num label="Výška" testid="cabinet-height" value={Math.round(box.dz)} on={(v) => set('height', v)} />
       <Num label="Hloubka" testid="cabinet-depth" value={Math.round(box.dy)} on={(v) => set('depth', v)} />
       <Num label="Sokl" testid="cabinet-plinth" value={k?.plinth ?? 0} on={(v) => set('plinth', v)} />
+      {(k?.plinth ?? 0) > 0 && (
+        <Seg
+          testid="cabinet-plinth-style"
+          value={k?.plinthStyle ?? 'recessed'}
+          items={PLINTH}
+          on={(v) => set('plinthStyle', v)}
+        />
+      )}
       <Num
         label="Počet polic"
         testid="cabinet-shelves"

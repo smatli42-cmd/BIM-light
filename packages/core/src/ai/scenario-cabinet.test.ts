@@ -224,6 +224,18 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     expect(auto().some((d) => d.key === first.key)).toBe(false);
     c.ai.call('cabinet.resetAutoDims', { cabinetId: id });
     expect(auto().some((d) => d.key === first.key)).toBe(true);
+    // Připomínky uživatele 6, 7: sokl předsazený a zdvojená příčka (dvě skříně v jednom korpusu).
+    c.ai.call('cabinet.setCorpus', { cabinetId: id, plinthStyle: 'flush' });
+    c.ai.call('cabinet.doubleBar', { cabinetId: id, path: [], double: true });
+    const [dbl] = c.ai.call<{ corpus: { plinthStyle?: string }; boards: { name: string }[] }[]>(
+      'cabinet.list',
+      {
+        cabinetId: id,
+      },
+    );
+    expect(dbl?.corpus.plinthStyle).toBe('flush');
+    expect(dbl?.boards.filter((b) => b.name.startsWith('příčka')).length).toBe(2);
+    c.ai.call('cabinet.doubleBar', { cabinetId: id, path: [], double: false });
     // E3: madlo na dvířka pravé přihrádky – AI ho najde v seznamu kování.
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'bar', length: 128 } });
     const [parts] = c.ai.call<{ fittings: { name: string; count: number }[] }[]>('cabinet.parts', {

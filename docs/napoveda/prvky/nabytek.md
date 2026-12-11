@@ -149,6 +149,16 @@ i po změně skříně. Klik na vybranou kótu otevře políčko: nové číslo 
 položky kresby „Kóty skříně“ – ve stylu je jde vypnout nebo zapnout i v řezech projektu (výchozí jen
 v jemné podrobnosti).
 
+**Sokl** je ve vlastnostech korpusu (Rozměry) ve dvou verzích: *zapuštěný* (výchozí) stojí mezi boky
+v rovině za čely, *předsazený* má líc v líci dvířek a vede přes celou šířku skříně – zakryje spodek boků.
+Projeví se v pohledu, řezu, půdorysu, 3D i v legendě (délka soklu).
+
+**Zdvojená deska** = dvě desky těsně vedle sebe, typicky dvě skříně v jednom korpusu, každá s vlastním
+bokem. Zapni přepínač *Dělit dvojitou deskou* (vedle *Rozdělit jen dvířka*) a rozděl svisle nebo
+vodorovně; existující příčku nebo pevnou polici vyber a ikonou *Zdvojit* ji zdvoj (další klik vrátí jednu
+desku). Mezi deskami je nulová spára, *Mezera mezi deskami* ve vlastnostech vybrané desky ji změní.
+Kresba, legenda (obě desky) i kóty (světlosti obou skříní) počítají s oběma deskami.
+
 **Police pevná a nastavitelná.** *Nastavitelná police* (ikona Police) leží na kolících v řadě děr po 32 mm:
 klik přidá, **Shift + klik** ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
 nahoru a dolů – skáče po 32 mm (Shift = volně), kóty se během tahu schovají. *Pevná police* (ikona s plnou

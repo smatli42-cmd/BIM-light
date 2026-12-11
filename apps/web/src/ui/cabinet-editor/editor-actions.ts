@@ -54,10 +54,14 @@ export const spaceAt = (c: Cabinet, path: GridPath) =>
 /** Opakovaný klik přidá: když už je obsah aspoň n, přidá jeden. */
 const bump = (cur: number, n: number) => (cur >= n ? cur + 1 : n);
 
-export function split(s: Session, c: Cabinet, dir: 'cols' | 'rows', count: number, frontOnly: boolean) {
+/** Čím dělit: deskou, jen čelem (spára v čele), dvojitou deskou (dvě skříně v jednom korpusu). */
+export type SplitMode = 'board' | 'front' | 'double';
+
+export function split(s: Session, c: Cabinet, dir: 'cols' | 'rows', count: number, mode: SplitMode) {
   const paths = targets(c).filter((p) => leafOf(c, p));
+  const how = { frontOnly: mode === 'front', double: mode === 'double' };
   each(s, 'Rozdělit přihrádky', paths, (path) =>
-    s.run('cabinet.splitSpace', { cabinetId: c.id, path, dir, count, frontOnly }),
+    s.run('cabinet.splitSpace', { cabinetId: c.id, path, dir, count, ...how }),
   );
   if (paths.length === 1) pickSpaces(s, c.id, [[...(paths[0] as GridPath), 0]]);
 }

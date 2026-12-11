@@ -171,6 +171,10 @@ export interface CabinetSlope {
   readonly manual: ManualSlope | null;
 }
 
+/** Sokl: zapuštěný (mezi boky, za čely) nebo předsazený (líc s čely, přes celou šířku skříně). */
+export const PLINTH_STYLES = ['recessed', 'flush'] as const;
+export type PlinthStyle = (typeof PLINTH_STYLES)[number];
+
 /** Parametry pomůcky „korpus“ (poslední použité; podle nich se korpus přegeneruje). */
 export interface CorpusParams {
   readonly width: number;
@@ -179,6 +183,8 @@ export interface CorpusParams {
   readonly depth: number;
   /** Výška soklu; 0 = bez soklu. */
   readonly plinth: number;
+  /** Sokl předsazený (líc s lícem čel, přes celou šířku); chybí = zapuštěný mezi boky za čely. */
+  readonly plinthStyle?: PlinthStyle;
   readonly shelves: number;
   /** Počet dvířek: 0, 1 nebo 2 (dvoukřídlá od krajů ke středu). */
   readonly doors: 0 | 1 | 2;

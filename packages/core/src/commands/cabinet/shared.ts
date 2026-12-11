@@ -2,6 +2,8 @@
 import {
   BOARD_ROLES,
   DOOR_HINGES,
+  PLINTH_STYLES,
+  type PlinthStyle,
   type BoardRole,
   type Cabinet,
   type CorpusParams,
@@ -29,6 +31,10 @@ export const CORPUS_FIELDS: Record<string, JsonSchema> = {
     maximum: 2,
   }),
   hinge: S.enumOf(DOOR_HINGES, 'jednokřídlá dvířka: závěs left / right při pohledu zepředu'),
+  plinthStyle: S.enumOf(
+    PLINTH_STYLES,
+    'sokl: recessed = zapuštěný mezi boky za čely (výchozí), flush = předsazený – líc s lícem čel, přes celou šířku',
+  ),
 };
 
 export interface CorpusInput {
@@ -39,6 +45,7 @@ export interface CorpusInput {
   shelves?: number;
   doors?: number;
   hinge?: 'left' | 'right';
+  plinthStyle?: PlinthStyle;
 }
 
 /** Parametry korpusu z parametrů příkazu (výchozí hodnoty doplněné). */
@@ -53,6 +60,7 @@ export function corpusFrom(p: CorpusInput): CorpusParams {
     shelves: Math.round(p.shelves ?? 0),
     doors,
     ...(p.hinge ? { hinge: p.hinge } : {}),
+    ...(p.plinthStyle === 'flush' ? { plinthStyle: 'flush' as const } : {}),
   };
 }
 

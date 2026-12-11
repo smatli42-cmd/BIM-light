@@ -17,7 +17,7 @@ import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import * as act from './editor-actions.ts';
 import { PaletteBar } from './PaletteBar.tsx';
-import { fixedShelf } from './shelf-actions.ts';
+import { doubleBars, fixedShelf } from './shelf-actions.ts';
 import { TemplatePick } from './TemplatePick.tsx';
 
 interface Tool {
@@ -42,7 +42,7 @@ const t = (
   ...(pressed !== undefined && { pressed }),
 });
 
-function structure(s: Session, c: Cabinet, n: number, frontOnly: boolean): Tool[] {
+function structure(s: Session, c: Cabinet, n: number, frontOnly: act.SplitMode): Tool[] {
   return [
     t('cab-split-cols', `Rozdělit svisle na ${n}`, 'tb-split-cols', () =>
       act.split(s, c, 'cols', n, frontOnly),
@@ -121,6 +121,12 @@ function boards(s: Session, c: Cabinet): Tool[] {
     t('cab-dims-reset', 'Obnovit automatické kóty (vrátí smazané kóty pohledu a řezu)', 'tb-dims-reset', () =>
       s.run('cabinet.resetAutoDims', { cabinetId: c.id }),
     ),
+    t(
+      'cab-double',
+      'Zdvojit vybranou příčku nebo pevnou polici (další klik vrátí jednu desku; mezera ve vlastnostech dílce)',
+      'tb-double',
+      () => doubleBars(s, c),
+    ),
     t('trash', 'Smazat dílce / kóty / vyprázdnit přihrádku (Delete)', 'tb-delete', () => act.remove(s, c)),
     t(
       'lock',
@@ -132,7 +138,7 @@ function boards(s: Session, c: Cabinet): Tool[] {
   ];
 }
 
-const tools = (s: Session, c: Cabinet, n: number, frontOnly: boolean): Tool[][] => [
+const tools = (s: Session, c: Cabinet, n: number, frontOnly: act.SplitMode): Tool[][] => [
   structure(s, c, n, frontOnly),
   content(s, c, n),
   hinges(s, c),
@@ -142,7 +148,8 @@ const tools = (s: Session, c: Cabinet, n: number, frontOnly: boolean): Tool[][] 
 
 export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
   const [n, setN] = useState(2);
-  const [frontOnly, setFrontOnly] = useState(false);
+  const [mode, setMode] = useState<act.SplitMode>('board');
+  const toggle = (m: act.SplitMode) => setMode(mode === m ? 'board' : m);
   return (
     <div class="cab-toolbar" role="toolbar" aria-label="Úpravy skříně" data-testid="cab-toolbar">
       <label class="cab-count" title="Počet dílů, polic nebo zásuvek">
@@ -160,10 +167,17 @@ export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
         icon="cab-front-only"
         label="Rozdělit jen dvířka: Rozdělit pak udělá jen spáru v čele (třeba dvoje dvířka nad sebou), uvnitř nepřibude police ani příčka"
         testid="tb-front-only"
-        pressed={frontOnly}
-        onClick={() => setFrontOnly(!frontOnly)}
+        pressed={mode === 'front'}
+        onClick={() => toggle('front')}
       />
-      {tools(s, c, n, frontOnly).map((group, i) => (
+      <IconButton
+        icon="cab-double"
+        label="Dělit dvojitou deskou: Rozdělit pak dá dvě desky vedle sebe (dvě skříně v jednom korpusu, každá s vlastním bokem nebo policí)"
+        testid="tb-double-split"
+        pressed={mode === 'double'}
+        onClick={() => toggle('double')}
+      />
+      {tools(s, c, n, mode).map((group, i) => (
         <span key={i} class="cab-toolgroup">
           {group.map((t) => (
             <IconButton

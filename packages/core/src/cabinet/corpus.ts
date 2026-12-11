@@ -70,9 +70,24 @@ export function carcass({ p, t, y0, D }: Ctx): Omit<Board, 'id'>[] {
   ];
 }
 
+/**
+ * Sokl (připomínka uživatele – sokl 6): zapuštěný = mezi boky v rovině za čely; předsazený = líc v rovině
+ * líce čel (bez čel o tloušťku soklu před korpusem), přes celou šířku skříně – zakryje spodek boků.
+ */
 export function plinth({ p, t, y0 }: Ctx): Omit<Board, 'id'>[] {
   if (p.plinth <= 0) return [];
   const s = t('carcass');
+  const tp = t('plinth');
+  if (p.plinthStyle === 'flush')
+    return [
+      {
+        role: 'plinth',
+        name: 'sokl předsazený',
+        gen: 'plinth',
+        orientation: 'front',
+        ...{ x: 0, y: y0 >= tp ? 0 : y0 - tp, z: 0, length: p.width, width: p.plinth, thickness: tp },
+      },
+    ];
   return [
     {
       role: 'plinth',

@@ -277,3 +277,9 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 60. Pevná police = dělení řad s příčkou (jedna nastavitelná se stane pevnou, zbytek se rozdělí); Shift
     ubere = sloučí dělení řad vybrané přihrádky. Nastavitelná má 4 kolíky Ø 5 mm (kování v legendě)
     a v pohledu kroužky pod konci (položka Kolíky nastavitelných polic, jen jemná podrobnost).
+61. Sokl předsazený (`corpus.plinthStyle: 'flush'`): líc v líci čel, bez čel o tloušťku soklu před
+    korpusem; přes celou šířku. Přepínač ve vlastnostech korpusu (u soklu), ne v liště.
+62. Zdvojená deska: mezera dělení (`bar`) ≥ 2 tloušťky korpusu = dvě desky u krajů mezery (bez nového pole
+    v datech); mezera mezi nimi = bar − 2 t. Gen druhé desky `bar:<cesta>:<i>:2`. Přepsání jména zůstane.
+63. Klíč smazané automatické kóty = dílce na koncích úseku (`gen`), ne pořadí – po přidání police či příčky
+    jinde zůstane smazaná; kóty kratší než 50 mm (spáry) se nepřepisují.

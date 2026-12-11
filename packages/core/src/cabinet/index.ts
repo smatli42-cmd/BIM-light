@@ -1,5 +1,6 @@
 // Skříně na míru (docs/navrh-nabytek-na-miru.md, etapa N1).
 export * from './types.ts';
+export * from './double.ts';
 export * from './editor-auto-dims.ts';
 export * from './roles.ts';
 export * from './frame.ts';

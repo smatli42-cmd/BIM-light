@@ -1,12 +1,27 @@
 // Pravý panel editoru skříně (připomínka uživatele 2026-12-11 / 6): krátké vlastnosti výběru – vybraný
 // dílec (rozměry, materiál, role, pant), vybrané přihrádky (obsah, velikost), bez výběru skříň (rozměry,
 // role a materiály). Úpravy struktury jsou v liště ikon nad pohledem.
-import type { Cabinet } from '@bim-light/core';
+import { barOfBoard, type Cabinet } from '@bim-light/core';
+import { Num } from '../stair/StairFields.tsx';
 import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
 import { BoardFields } from '../cabinet/CabinetBoards.tsx';
 import { OneCabinet } from '../cabinet/CabinetInfo.tsx';
 import { SpaceProps } from './SpaceProps.tsx';
+
+/** Zdvojená deska (připomínka uživatele – 7): mezera mezi oběma deskami dělení (výchozí 0). */
+function DoubleGap({ s, c, boardId }: { s: Session; c: Cabinet; boardId: string }) {
+  const at = barOfBoard(c, boardId);
+  if (!at || at.gap === null) return null;
+  return (
+    <Num
+      label="Mezera mezi deskami"
+      testid="board-double-gap"
+      value={at.gap}
+      on={(gap) => s.run('cabinet.doubleBar', { cabinetId: c.id, path: at.path, double: true, gap })}
+    />
+  );
+}
 
 export function EditorProps({ s, c }: { s: Session; c: Cabinet }) {
   const boards = pickedBoardsOf(c.id);
@@ -17,6 +32,7 @@ export function EditorProps({ s, c }: { s: Session; c: Cabinet }) {
       <div data-testid="board-props">
         <h3>{boards.length > 1 ? `Dílců: ${boards.length} (první: ${b.name})` : `Dílec ${b.name}`}</h3>
         <BoardFields s={s} c={c} b={b} />
+        <DoubleGap s={s} c={c} boardId={b.id} />
       </div>
     );
   if (spaces.length) return <SpaceProps s={s} c={c} paths={spaces} />;
