@@ -1,26 +1,48 @@
 // 3D tělesa střešního okna (návrh střešních oken 3.2, 3.3): stejné díly jako okno ve stěně (rám, křídla,
-// sklo – window/prisms.ts), jen v rovině střechy. „Vnější líc“ = horní líc rámu, hloubka roste kolmo dovnitř
-// střechy; x v pohledu zevnitř (zdola) roste proti ose u po okapu. Počítá se z modelu, nic se neukládá.
+// sklo – window/prisms.ts), jen v rovině střechy. Rám = stavební otvor zmenšený o spáru ze všech stran
+// (označení 78/118 je rozměr rámu, STAV-okna-dvere 44). „Vnější líc“ = horní líc rámu, hloubka roste kolmo
+// dovnitř střechy; x v pohledu zevnitř (zdola) roste proti ose u po okapu. Počítá se z modelu.
+import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
-import { fillPrisms } from '../window/prisms.ts';
+import { fillPrisms, type FillBody, type FillPrism } from '../window/prisms.ts';
 import { part, type FillPart } from '../window/solids.ts';
 import { prism, ring, type FillMap } from '../window/solid-geom.ts';
 import { roofPoint, roofWindowFrame, roofWindowType } from './frame.ts';
 
-/** Tělesa střešního okna (prázdné, když otvor nemá výplň nebo hostitele). */
-export function roofWindowSolids(model: Model, o: SlabOpening): FillPart[] {
+export type RoofMap3 = (x: number, v: number, z: number) => Vec3;
+
+/** Díly okna (rám, křídla, sklo) a převod (x, v, z) okna do prostoru; null bez výplně nebo hostitele. */
+export function roofWindowPrisms(
+  model: Model,
+  o: SlabOpening,
+): { prisms: FillPrism[]; map: RoofMap3 } | null {
   const f = roofWindowFrame(model, o);
   const type = roofWindowType(model, o);
   const p = o.roofPlace;
-  if (!f || !type || !p || !o.fill) return [];
-  const s1 = p.s + p.width / 2;
+  if (!f || !type || !p || !o.fill) return null;
+  const j = f.joint;
+  const s1 = p.s + p.width / 2 - j;
+  const map: RoofMap3 = (x, v, z) => roofPoint(f, s1 - x, p.t + j + z, f.wTop - v);
+  const body: FillBody = {
+    type,
+    fill: o.fill,
+    width: p.width - 2 * j,
+    height: p.height - 2 * j,
+    frameDepth: 0,
+  };
+  return { prisms: fillPrisms(body), map };
+}
+
+/** Tělesa střešního okna (prázdné, když otvor nemá výplň nebo hostitele). */
+export function roofWindowSolids(model: Model, o: SlabOpening): FillPart[] {
+  const r = roofWindowPrisms(model, o);
+  if (!r) return [];
   const map: FillMap = (x, v, z) => {
-    const q = roofPoint(f, s1 - x, p.t + z, f.wTop - v);
+    const q = r.map(x, v, z);
     return [q.x, q.y, q.z];
   };
-  const body = { type, fill: o.fill, width: p.width, height: p.height, frameDepth: 0 };
-  return fillPrisms(body).map((x) =>
+  return r.prisms.map((x) =>
     part(
       x.role,
       x.color,

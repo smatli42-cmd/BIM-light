@@ -13,6 +13,7 @@ import { fillItems, type ProjItem } from './draw-fills.ts';
 import { fillCutItems, fillFarItems, type FillCutItem } from './fill-cut.ts';
 import type { SectionFrame } from './frame.ts';
 import { slabProjection, wallProjection } from './projection.ts';
+import { sectionRoofWindows } from './roof-windows.ts';
 import { sectionStairs } from './stairs.ts';
 import { sectionLimits, type Section } from './types.ts';
 import type { SectionElements } from './visible.ts';
@@ -143,11 +144,17 @@ export function sectionItems(
   } catch (e) {
     log.add('stair', null, e);
   }
-  const cut = s.kind === 'section' ? [...cutItemsOf(m, s, els, f, log), ...stairs.cut] : [];
+  let roofWins: ReturnType<typeof sectionRoofWindows> = { cut: [], proj: [] };
+  try {
+    roofWins = sectionRoofWindows(m, s, f);
+  } catch (e) {
+    log.add('slabOpening', null, e);
+  }
+  const cut = s.kind === 'section' ? [...cutItemsOf(m, s, els, f, log), ...stairs.cut, ...roofWins.cut] : [];
   const fills = fillCutItems(m, s, els.walls, f, log);
   return {
     cut: cut.filter((c) => c.pieces.length),
-    proj: [...projItemsOf(m, s, els, f, log), ...fillFarItems(fills), ...stairs.proj],
+    proj: [...projItemsOf(m, s, els, f, log), ...fillFarItems(fills), ...stairs.proj, ...roofWins.proj],
     fills,
   };
 }
