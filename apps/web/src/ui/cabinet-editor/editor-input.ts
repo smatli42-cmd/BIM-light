@@ -3,6 +3,14 @@
 import { editorCutOf, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
+import {
+  dimToolClick,
+  dimToolOn,
+  dimToolSnap,
+  escapeDimTool,
+  pickDim,
+  pickedDimOf,
+} from '../../session/cabinet-dim-tool.ts';
 import { editorPick } from '../../session/cabinet-editor-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { cutAt, cutHit } from './cut-drag.ts';
@@ -19,12 +27,17 @@ export function click(
   e: MouseEvent,
   ui: Ui,
 ) {
+  const w = v.toWorld(q);
+  if (dimToolOn(id)) return dimToolClick(s, id, kind, w, 8 / v.s);
   const label = dimLabelAt(ui.labels, q.x, q.y);
+  const t = label?.dim.target;
+  if (t?.kind === 'user') return pickDim(s, id, t.id);
+  if (pickedDimOf(id)) pickDim(s, id, null);
   if (label) {
     e.preventDefault(); // fokus zůstane políčku kóty, ne plátnu
     return ui.onDim(label);
   }
-  editorPick(s, id, kind, v.toWorld(q), e.ctrlKey || e.metaKey || e.shiftKey, 5 / v.s);
+  editorPick(s, id, kind, w, e.ctrlKey || e.metaKey || e.shiftKey, 5 / v.s);
 }
 
 /** Tah čáry řezu v půdorysu: náhled během tahu, při puštění příkaz cabinet.setEditorCut. */
@@ -76,12 +89,22 @@ export function down(
 /** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců. */
 export function keyDown(s: Session, id: string, e: KeyboardEvent) {
   if (e.key === 'Tab' && pickParentSpace(s, id)) e.preventDefault();
-  if (e.key === 'Escape') pickSpaces(s, id, []);
+  if (e.key === 'Escape' && !escapeDimTool(s, id)) pickSpaces(s, id, []);
+}
+
+/** Pohyb myši: s nástrojem Kóta náhled přichyceného bodu. */
+export function hover(s: Session, id: string, kind: EditorViewKind, v: Viewport, q: Vec2, ui: Ui): boolean {
+  const next = dimToolOn(id) ? dimToolSnap(s, id, kind, v.toWorld(q), 8 / v.s) : null;
+  if (!next && !ui.hover) return false;
+  ui.hover = next;
+  return true;
 }
 
 export interface Ui {
   labels: DimLabel[];
   onDim: (l: DimLabel) => void;
+  /** Přichycený bod nástroje Kóta pod kurzorem (null = nástroj vypnutý). */
+  hover: Vec2 | null;
   /** Poloha řezu během tahu v půdorysu (null = netáhne se). */
   cut: number | null;
 }

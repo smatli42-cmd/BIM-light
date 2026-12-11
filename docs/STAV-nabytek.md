@@ -161,7 +161,8 @@ Akceptační list (scéna `?ukazka=editor-skrine&flags=nabytek`, skříň A20):
     návrh 2.3 „do 5 px od hrany dílce“ se na čele s dvířky přes celou plochu neosvědčil (dvířka by vždy vyhrála).
 29. Zásuvky a šatní tyč zatím ne (potřebují tělo zásuvky / výsuv a nový druh dílce) – přijdou s E3.
 30. Formát skříně (`spaces`, `gen`, `locked`) patří do dosud nevydané verze 88 (žádné další zvýšení).
-31. Malý pohled 3D v editoru (návrh 2.2) přijde s E3 (3D s otevřenými dvířky); E1 má čelo, řez a půdorys.32. Zámek dávají jen úpravy tvaru, polohy a role dílce; název a vlastní materiál přestavbu přežijí bez zámku.
+31. Malý pohled 3D v editoru (návrh 2.2) přijde s E3 (3D s otevřenými dvířky); E1 má čelo, řez a půdorys.
+32. Zámek dávají jen úpravy tvaru, polohy a role dílce; název a vlastní materiál přestavbu přežijí bez zámku.
 33. Smazaný dílec z přihrádek si skříň pamatuje (`removed`), přestavba ho nevrátí; nový obsah té přihrádky ano.
 34. Přihrádka pod 50 mm světlosti = příkaz odmítne („nevejdou se“). Známé omezení: klíč dílce závisí na cestě
     přihrádky – zamčený dílec po rozdělení / sloučení okolí zůstane, jak byl (zamčený = nepřepisuje se).
@@ -190,4 +191,27 @@ Pořadí: 1 hned, pak E2 s body 3, 4, 5, 2, pak E3 s body 6, 7, pak kóty a lege
     kování Blum: na středové příčce polonaložený). Polonaložený na kraji kryje půl boku. Vložený: spára
     3 mm k boku, dnu, stropu i příčce; korpus pak stojí od čela skříně a police ustoupí o tloušťku čela.
 38. Skříň uložená před přidáním rolí zásuvek vezme tloušťku z výchozích (bez migrace, vývojová fáze).
+
+## Připomínky uživatele k náhledu (2026-12-11, druhé kolo, přes koordinátora)
+
+Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, tah po 32 mm, šablony).
+1. Značka otevírání – nechávám, jak je; čeká se na odpověď uživatele A / B (okna se nemění).
+5. ✅ Klik na číslo kóty: políčko hned v úpravě s označeným číslem, Enter potvrdí, Esc zruší.
+7. ✅ Sbalený seznam dílců = tenká lišta s počtem dílců; rozbalený jde tahem zvětšit.
+2. ✅ Editor kreslí jen skříň (bez stěn, desek a střechy).
+6. ✅ Výběr kterékoli části v každém pohledu, Ctrl / Shift přidá; lišta ikon nad pohledem; panel vpravo
+   jen krátké vlastnosti výběru.
+3. ✅ Čára řezu v půdorysu editoru jde tahem posunout (přichycení ke středu skříně a přihrádek), Zpět.
+4. ✅ Vlastní kóty v editoru (nástroj Kóta v liště, přichycení k rohům a hranám dílců), patří pohledu skříně.
+
+## Rozhodl Code – druhé kolo připomínek (k potvrzení)
+
+39. Opakovaný klik na stejné místo prochází přihrádka → dílce pod kurzorem (od nejbližšího) → zase přihrádka.
+40. Ikona v liště bez výběru působí na celou skříň; Police / Zásuvky opakovaným klikem přidají další.
+41. Šatní tyč přijde s kováním v E3 (spolu s úchytkami), ne v liště teď.
+42. Řez editoru se pamatuje u skříně (`editorCut`, mm od levého boku); chybí = střed. Přichytí se do 8 px.
+43. Vlastní kóta: dva body v lokální soustavě skříně (podle pohledu) + odsazení; vodorovná / svislá podle
+    delšího průmětu (jako kóta v Archicadu v pohledu). Pohne se se skříní. Kóta v řezu se váže k poloze
+    řezu jen svislými souřadnicemi (y, z) – po posunu řezu zůstane. Na výkresový list přijde s výkresem atypu.
+44. V okně editoru platí Ctrl+Z / Ctrl+Y a Delete (smaže vybrané dílce, kótu, nebo vyprázdní přihrádku).
 

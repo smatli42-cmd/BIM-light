@@ -23,7 +23,7 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
     'v lokální soustavě, length / width / thickness, materiál, závěs dvířek), slope (šikmina: offset od ' +
     'střechy, cover = zaklopení, manual = ruční šikmina se zámkem low / angle / height nebo null, roof = ' +
     'šikmina ze střechy v téže podobě nebo null, když skříň pod střechou není) a editorCut (poloha řezu ' +
-    'v editoru skříně od levého boku, mm).',
+    'v editoru skříně od levého boku, mm) a dims (vlastní kóty pohledů: id, view, a, b, offset).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id, storeyId: S.id }, []),
   run: (m: Model, p) =>
@@ -44,6 +44,7 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
           corpus: c.corpus ?? null,
           slope: { ...slopeOf(c), roof: slopeFromRoof(m, c) },
           editorCut: editorCutOf(c),
+          dims: c.dims ?? [],
           roles: Object.fromEntries(
             Object.entries(c.roles).map(([role, r]) => [
               role,

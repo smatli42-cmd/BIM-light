@@ -205,5 +205,16 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     c.ai.call('cabinet.setEditorCut', { cabinetId: id, at: 200 });
     const [cut] = c.ai.call<(CabRow & { editorCut?: number })[]>('cabinet.list', { cabinetId: id });
     expect(cut?.editorCut).toBe(200);
+    // Připomínka 4: vlastní kóta na čele – výška soklu, AI ji přečte a smaže.
+    const [dimId] = c.ai.call<string[]>('cabinet.addDim', {
+      cabinetId: id,
+      view: 'front',
+      a: { x: 0, y: 0 },
+      b: { x: 0, y: 100 },
+      offset: -200,
+    });
+    const [withDim] = c.ai.call<(CabRow & { dims: { id: string }[] })[]>('cabinet.list', { cabinetId: id });
+    expect(withDim?.dims.map((d) => d.id)).toEqual([dimId]);
+    c.ai.call('cabinet.deleteDims', { cabinetId: id, dimIds: [dimId] });
   });
 });

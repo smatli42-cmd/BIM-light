@@ -285,3 +285,42 @@ test('připomínky uživatele 2026-12-11 / 3: řez v půdorysu editoru jde tahem
   await page.keyboard.press('Control+z');
   await expect.poll(cut).toBeUndefined();
 });
+
+test('připomínky uživatele 2026-12-11 / 4: vlastní kóta v editoru – tři kliky, výběr číslem, Delete, Zpět', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const [id] = (await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 1000,
+    height: 2000,
+    depth: 600,
+  })) as string[];
+  await clickAt(page, 500, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  const main = page.getByTestId('cab-editor-main');
+  const box = (await main.boundingBox())!;
+  const dims = () =>
+    page.evaluate((cid) => window.__bim!.model().cabinets[cid as string]?.dims?.length ?? 0, id);
+  await page.getByTestId('tb-dim').click();
+  for (const [fx, fy] of [
+    [0.35, 0.5],
+    [0.65, 0.5],
+    [0.65, 0.2],
+  ] as const)
+    await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
+  await expect.poll(dims).toBe(1);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  const labels = JSON.parse((await main.getAttribute('data-dims'))!) as [number, number, number][];
+  const [x, y] = labels[labels.length - 1]!;
+  await page.mouse.click(box.x + x, box.y + y - 2);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Delete');
+  await expect.poll(dims).toBe(0);
+  await page.keyboard.press('Control+z');
+  await expect.poll(dims).toBe(1);
+});

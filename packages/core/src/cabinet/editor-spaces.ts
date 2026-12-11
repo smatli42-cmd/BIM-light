@@ -43,7 +43,8 @@ export function editorSpaceAt(m: Model, c: Cabinet, p: Vec2): GridPath | null {
 export type EditorDimTarget =
   | { readonly kind: 'space'; readonly path: GridPath }
   | { readonly kind: 'width' }
-  | { readonly kind: 'height' };
+  | { readonly kind: 'height' }
+  | { readonly kind: 'user'; readonly id: string };
 
 export interface EditorDim {
   /** Konce kótované délky v pohledu a odsazení kótovací čáry (bod a + offset kolmo). */

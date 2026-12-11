@@ -1,0 +1,66 @@
+// Vlastní kóty pohledů skříně (připomínka uživatele 2026-12-11 / 4): přidat a smazat. Body jsou v lokální
+// soustavě skříně podle pohledu (čelo x / z, řez y / z, půdorys x / y), takže se kóta pohne se skříní.
+import { CABINET_DIM_VIEWS, type CabinetDimView } from '../../cabinet/types.ts';
+import type { Vec2 } from '../../geometry/index.ts';
+import type { Id } from '../../ids/index.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+
+const nextDimId = (ids: readonly string[]) => {
+  let n = 1;
+  while (ids.includes(`k${n}`)) n++;
+  return `k${n}`;
+};
+
+export const cabinetAddDim = defineCommand<{
+  cabinetId: Id;
+  view: CabinetDimView;
+  a: Vec2;
+  b: Vec2;
+  offset: number;
+}>({
+  name: 'cabinet.addDim',
+  label: 'Kóta skříně',
+  description:
+    'Vlastní kóta pohledu skříně view (front = čelo, body x / z; section = řez, body y / z; plan = půdorys, ' +
+    'body x / y) v lokální soustavě skříně (x zleva po čele, y od čela dozadu, z od spodku, mm). Kóta je ' +
+    'vodorovná nebo svislá podle delšího průmětu a–b; offset = odsazení kótovací čáry od bodu a (mm). Vrací id.',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      view: S.enumOf(CABINET_DIM_VIEWS, 'pohled: front / section / plan'),
+      a: S.point,
+      b: S.point,
+      offset: S.number('odsazení kótovací čáry od bodu a (mm)'),
+    },
+    ['cabinetId', 'view', 'a', 'b', 'offset'],
+  ),
+  run(model, { cabinetId, view, a, b, offset }) {
+    const c = cabinetOf(model, cabinetId);
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 1) fail('invalid-params', 'a, b: kóta potřebuje dva různé body');
+    const dims = c.dims ?? [];
+    const id = nextDimId(dims.map((d) => d.id));
+    const dim = { id, view, a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y }, offset };
+    return { model: putCabinet(model, { ...c, dims: [...dims, dim] }), created: [id] };
+  },
+});
+
+export const cabinetDeleteDims = defineCommand<{ cabinetId: Id; dimIds: string[] }>({
+  name: 'cabinet.deleteDims',
+  label: 'Smazat kóty skříně',
+  description: 'Smaže vlastní kóty dimIds pohledů skříně cabinetId (id ukáže cabinet.list › dims).',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id, dimIds: { type: 'array', items: { type: 'string' }, minItems: 1 } }, [
+    'cabinetId',
+    'dimIds',
+  ]),
+  run(model, { cabinetId, dimIds }) {
+    const c = cabinetOf(model, cabinetId);
+    const dims = c.dims ?? [];
+    for (const id of dimIds)
+      if (!dims.some((d) => d.id === id)) fail('not-found', `Kóta ${id} ve skříni není`);
+    return { model: putCabinet(model, { ...c, dims: dims.filter((d) => !dimIds.includes(d.id)) }) };
+  },
+});

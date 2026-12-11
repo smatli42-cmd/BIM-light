@@ -113,6 +113,23 @@ export interface CabinetSpace {
 
 export type SpaceNode = GridNode<CabinetSpace>;
 
+/** Pohled skříně, kterému patří vlastní kóta: čelo (x, z), řez (y, z), půdorys (x, y) – lokální soustava. */
+export type CabinetDimView = 'front' | 'section' | 'plan';
+export const CABINET_DIM_VIEWS: readonly CabinetDimView[] = ['front', 'section', 'plan'];
+
+/**
+ * Vlastní kóta pohledu skříně (připomínka uživatele 2026-12-11 / 4): dva body v lokální soustavě skříně
+ * (podle pohledu) a odsazení kótovací čáry od bodu a v pohledu (mm). Kóta je vodorovná nebo svislá podle
+ * delšího průmětu; pohne se se skříní.
+ */
+export interface CabinetDim {
+  readonly id: string;
+  readonly view: CabinetDimView;
+  readonly a: Vec2;
+  readonly b: Vec2;
+  readonly offset: number;
+}
+
 /** Nastavení role ve skříni: materiál, dekor, hrana a výchozí tloušťka (legenda výkresu). */
 export interface RoleSpec {
   readonly materialId: Id | null;
@@ -186,6 +203,8 @@ export interface Cabinet {
   readonly corpus?: CorpusParams;
   /** Přihrádky (strom dělení); chybí = jedna přihrádka podle korpusu (police a dvířka z `corpus`). */
   readonly spaces?: SpaceNode;
+  /** Vlastní kóty pohledů skříně (editor; později výkres atypu). */
+  readonly dims?: readonly CabinetDim[];
   /** Řez v editoru skříně: vzdálenost od levého boku (mm); chybí = střed šířky. */
   readonly editorCut?: number;
   /** Klíče vygenerovaných dílců, které uživatel smazal – přestavba je znovu nevytvoří. */

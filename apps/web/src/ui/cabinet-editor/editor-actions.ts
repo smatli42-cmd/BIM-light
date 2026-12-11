@@ -3,6 +3,7 @@
 // z registru (cabinet.splitSpace / setSpace / mergeSpace / setSpaceSize / deleteBoards / setBoard).
 import { drawerCount, laidSpaces, nodeAt, spacesOf, type Cabinet, type GridPath } from '@bim-light/core';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
+import { deletePickedDim } from '../../session/cabinet-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Vybrané přihrádky; nic nevybráno (ani dílec) = celá skříň. */
@@ -73,6 +74,7 @@ export function equal(s: Session, c: Cabinet) {
 
 /** Smazat: vybrané dílce; u přihrádek vyprázdnit (otevřená, bez polic). */
 export function remove(s: Session, c: Cabinet) {
+  if (deletePickedDim(s, c.id)) return;
   const boards = pickedBoardsOf(c.id);
   if (boards.length) {
     const r = s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: [...boards] });

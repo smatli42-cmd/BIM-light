@@ -1,9 +1,10 @@
 // Lišta ikon editoru skříně nad pohledem (připomínka uživatele 2026-12-11 / 6): dělení, obsah přihrádky,
-// sloučit / srovnat, pant čela, smazat a zámek. Ikona působí na výběr (nic nevybráno = celá skříň); počet
+// sloučit / srovnat, pant čela, kóta, smazat a zámek. Ikona působí na výběr (nic nevybráno = celá skříň); počet
 // dílů, polic a zásuvek určí malé políčko, opakovaný klik na Police / Zásuvky přidá další.
 import { DOOR_OVERLAYS, laidSpaces, OVERLAY_NAMES, type Cabinet, type DoorOverlay } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
+import { dimToolOn, toggleDimTool } from '../../session/cabinet-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -68,7 +69,14 @@ function hinges(s: Session, c: Cabinet): Tool[] {
 function boards(s: Session, c: Cabinet): Tool[] {
   const locked = pickedBoardsOf(c.id).some((id) => c.boards.find((b) => b.id === id)?.locked);
   return [
-    t('trash', 'Smazat dílce / vyprázdnit přihrádku', 'tb-delete', () => act.remove(s, c)),
+    t(
+      'dimension',
+      'Kóta (dva body u hran dílců, třetí klik odsadí; Esc)',
+      'tb-dim',
+      () => toggleDimTool(s, c.id),
+      dimToolOn(c.id),
+    ),
+    t('trash', 'Smazat dílce / kótu / vyprázdnit přihrádku', 'tb-delete', () => act.remove(s, c)),
     t(
       'lock',
       'Zámek ruční úpravy (zamknout / odemknout dílce)',

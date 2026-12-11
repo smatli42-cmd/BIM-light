@@ -12,7 +12,8 @@ import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { paintFrontOverlay, type DimLabel } from './front-overlay.ts';
 import { DimInput } from './DimInput.tsx';
 import { paintCut } from './cut-drag.ts';
-import { down, keyDown, screenAt, type Ui } from './editor-input.ts';
+import { down, hover, keyDown, screenAt, type Ui } from './editor-input.ts';
+import { paintUserDims } from './user-dim-overlay.ts';
 import { attachEditorKeys } from './editor-keys.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -39,6 +40,7 @@ function paint(
   const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
   drawDrawing(r, d);
   const labels = kind === 'front' ? paintFrontOverlay(ctx, v, s.model, c) : [];
+  labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));
   if (kind === 'plan') {
     const mid = paintCut(ctx, v, s.model, c, ui.cut);
     canvas.dataset['cut'] = JSON.stringify([Math.round(mid.x), Math.round(mid.y)]);
@@ -70,6 +72,13 @@ function fitCanvas(canvas: HTMLCanvasElement, v: Viewport) {
   v.resize(width, height);
 }
 
+/** Přidá posluchače událostí plátna; vrací úklid. */
+function listen(canvas: HTMLCanvasElement, on: Record<string, (e: never) => unknown>) {
+  const all = Object.entries(on) as [string, EventListener][];
+  for (const [k, f] of all) canvas.addEventListener(k, f);
+  return () => all.forEach(([k, f]) => canvas.removeEventListener(k, f));
+}
+
 function attach(
   canvas: HTMLCanvasElement,
   s: Session,
@@ -98,6 +107,7 @@ function attach(
     schedule();
   };
   const onDown = (e: MouseEvent) => main && down(canvas, s, id, kind, v, e, ui, schedule);
+  const onMove = (e: MouseEvent) => main && hover(s, id, kind, v, at(e), ui) && schedule();
   const onKey = (e: KeyboardEvent) => keyDown(s, id, e);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -106,17 +116,15 @@ function attach(
   const offFont = onDrawingFontLoaded(schedule);
   const offKeys = main ? attachEditorKeys(canvas, s, id) : () => undefined;
   if (main) canvas.addEventListener('wheel', onWheel, { passive: false });
-  canvas.addEventListener('mousedown', onDown);
-  canvas.addEventListener('keydown', onKey);
+  const offMouse = listen(canvas, { mousedown: onDown, mousemove: onMove, keydown: onKey });
   return () => {
     cancelAnimationFrame(frame);
-    canvas.removeEventListener('keydown', onKey);
+    offMouse();
     observer.disconnect();
     off();
     offFont();
     offKeys();
     canvas.removeEventListener('wheel', onWheel);
-    canvas.removeEventListener('mousedown', onDown);
   };
 }
 
@@ -130,7 +138,7 @@ export function EditorCanvas(p: {
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [dim, setDim] = useState<DimLabel | null>(null);
-  const ui = useRef<Ui>({ labels: [], onDim: setDim, cut: null });
+  const ui = useRef<Ui>({ labels: [], onDim: setDim, cut: null, hover: null });
   useEffect(
     () => (ref.current ? attach(ref.current, p.s, p.id, p.kind, p.main, ui.current) : undefined),
     [p.s, p.id, p.kind, p.main],

@@ -54,7 +54,7 @@ function paintSpaces(ctx: CanvasRenderingContext2D, v: Viewport, m: Model, c: Ca
 }
 
 /** Kótovací čára s pomocnými čarami a značkami, číslo uprostřed; vrátí obdélník čísla. */
-function paintDim(ctx: CanvasRenderingContext2D, v: Viewport, d: EditorDim): DimLabel {
+export function paintDim(ctx: CanvasRenderingContext2D, v: Viewport, d: EditorDim): DimLabel {
   const on = (p: { x: number; y: number }) =>
     v.toScreen(d.dir === 'h' ? { x: p.x, y: d.at } : { x: d.at, y: p.y });
   const [a, b] = [on(d.a), on(d.b)];
@@ -87,6 +87,16 @@ function paintDim(ctx: CanvasRenderingContext2D, v: Viewport, d: EditorDim): Dim
     : { dim: d, x: x - h / 2, y, hw: h / 2, hh: w / 2 };
 }
 
+/** Styl kót editoru (pomocná barva, písmo rozhraní). */
+export function dimStyle(ctx: CanvasRenderingContext2D, color = AUX) {
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1;
+  ctx.font = `${uiPx(12)}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+}
+
 /** Přihrádky a kóty na čele; vrátí čísla kót pro klik. */
 export function paintFrontOverlay(
   ctx: CanvasRenderingContext2D,
@@ -95,12 +105,7 @@ export function paintFrontOverlay(
   c: Cabinet,
 ): DimLabel[] {
   paintSpaces(ctx, v, m, c);
-  ctx.strokeStyle = AUX;
-  ctx.fillStyle = AUX;
-  ctx.lineWidth = 1;
-  ctx.font = `${uiPx(12)}px system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
+  dimStyle(ctx);
   return laid(m, c).dims.map((d) => paintDim(ctx, v, d));
 }
 

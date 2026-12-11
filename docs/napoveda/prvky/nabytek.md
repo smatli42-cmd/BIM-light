@@ -108,6 +108,19 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu 
 - **Velikost** – světlost přihrádky (mezi deskami). *Rovnoměrná* přihrádka si dělí zbytek s ostatními,
   *Srovnat na stejné* udělá všechny díly dělení stejné.
 
+**Výběr a lišta ikon.** Klik vybere přihrádku nebo dílec v kterémkoli pohledu; další klik na stejné místo
+projde dílce pod kurzorem, **Ctrl** (nebo Shift) přidá další část. Ikony nad pohledem působí na výběr (nic
+nevybráno = celá skříň): rozdělit svisle / vodorovně na počet z políčka **×**, sloučit, srovnat, police,
+dvířka vlevo / vpravo, pár dvířek, zásuvky (další klik přidá), výplň, otevřená, pant, **kóta**, smazat
+(i klávesou Delete) a zámek. Panel vpravo ukazuje jen krátké vlastnosti výběru.
+
+**Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
+a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
+
+**Vlastní kóta:** ikona Kóta, pak klik na první a druhý bod (přichytí se k rohu nebo hraně dílce) a třetí
+klik odsadí kótovací čáru. Kóta patří pohledu skříně a pohne se s ní; klik na její číslo ji vybere, Delete
+smaže, Esc nástroj ukončí.
+
 Kolem čela jsou **kóty**: celá šířka a výška a každé dělení. **Klik na číslo kóty** otevře políčko – napiš
 novou světlost a Enter (prázdné = rovnoměrná). Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
 dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; *Zrušit ruční úpravu* ho vrátí přihrádce. Ukázka:
