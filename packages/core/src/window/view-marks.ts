@@ -24,6 +24,8 @@ export interface ViewMarkOptions {
   readonly opening: boolean;
   readonly hardware: boolean;
   readonly detail: Detail;
+  /** Jen hlavní směr otevírání (volba položky window.viewOpening). */
+  readonly mainOnly?: boolean;
 }
 
 const rect = (x0: number, z0: number, x1: number, z1: number): Vec2[] => [
@@ -122,8 +124,8 @@ export function viewMarks(p: FillPlace, o: ViewMarkOptions): ViewMark[] {
       const sash = p.type.frame.sash > 0 && sp.panel.fill !== 'solid';
       const inner = sash ? sashInner(sp.polygon, p.type.frame.sash) : sp.polygon;
       const sym = operationSymbol(sp.panel, inner);
-      // Studie: jen hlavní směr (otevíravě-sklopné jen otevíravé).
-      const shown = o.detail === 'coarse' ? sym.slice(0, slides(sp.panel.op) ? sym.length : 1) : sym;
+      // Volba stylu „jen hlavní směr“ (otevíravě-sklopné jen otevíravé), STAV-okna-dvere 43.
+      const shown = o.mainOnly ? sym.slice(0, slides(sp.panel.op) ? sym.length : 1) : sym;
       const dashed = o.outside && !slides(sp.panel.op);
       for (const l of shown) out.push({ role: 'otvírání', points: l.points, closed: false, dashed });
     }

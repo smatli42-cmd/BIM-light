@@ -121,7 +121,7 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
   podprvky kresby jsou data – katalog `style/parts.ts` (oblouk dveří a kování v půdorysu, směr otevírání
   a kování v pohledu, parapety, popis okna), styl je má v `parts`, pohled i řez je může místně upravit
   (`local.parts` = „upraveno“, Uložit jako styl je převezme). Pohled / fasáda / řez: značka otevírání ČSN
-  (plně k pozorovateli, čárkovaně od něj, ve Studii jen hlavní směr) a kování ve 3 podrobnostech
+  (plně k pozorovateli, čárkovaně od něj; od bodu 43 ve Studii všechny značky) a kování ve 3 podrobnostech
   (`window/view-marks.ts`, se zakrytím jako pohledové hrany); půdorys: kování u křídla
   (`window/plan-hardware.ts`). Příkazy `style.create`, `style.setParts`, `view.setParts`, dotaz `style.parts`
   (katalog s popisem a stavem pro AI), panel Vrstvy → „Okna a dveře“ (generovaný z katalogu). AI scénář
@@ -223,8 +223,7 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     (ne typu) – stejný typ okna může být v rovné i obloukové stěně.
 18. Co je vidět (podprvky kresby): chybí-li položka ve stylu, platí výchozí podle podrobnosti (hrubá =
     Studie, střední / jemná = Projekt) – starší projekty a balíčky kreslí beze změny, migrace není potřeba.
-    Studie: oblouk dveří ano, směr otevírání jen hlavní (otevíravě-sklopné jen otevíravé – Archicad
-    „zjednodušené“), kování, parapety a popis ne. Projekt: vše. Kování v pohledu jen ze strany, kde je
+    Studie: oblouk dveří ano, směr otevírání všechny značky (bod 43; dříve jen hlavní), kování, parapety a popis ne. Projekt: vše. Kování v pohledu jen ze strany, kde je
     (okenní klika jen ze strany otvírání; dveře klika–klika z obou stran, koule / madlo vně).
 19. Značka otevírání (ČSN 01 3420): čárkovaně při otvírání od pozorovatele (zvenku u oken dovnitř), plně
     k němu; posuvné vždy plnou šipkou. Hrubá podrobnost kování = jen páka, střední + rozeta / štít, jemná
@@ -331,6 +330,10 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     (klika). Sklopné = z dolních rohů, vrchol nahoře; vyklápěcí = z horních rohů, vrchol dole; platí
     i pro dveře. Opačně než dřívější kresba podle ČSN 01 3420 (vrchol k závěsům). Pokyn uživatele
     2026-12-11 „uprav i okna“ změnil i katalog-okna-dvere bod 18.
+43. Studie kreslí v pohledu, fasádě a řezu všechny značky otevírání jako Projekt (pokyn uživatele
+    2026-12-11 přes koordinátora; u nábytku si uživatel přál podrobnost ve Studii). Dřívější „jen hlavní
+    směr“ (Archicad zjednodušené) je volba stylu: položka `window.viewOpening`, volba `mainOnly`
+    („Jen hlavní směr“), výchozí vypnutá ve všech podrobnostech. Formát dat beze změny.
 
 ## Další krok (čeká na uživatele)
 

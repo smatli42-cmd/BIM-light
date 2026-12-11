@@ -77,7 +77,7 @@ Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne p
 |---|---|---|---|
 | Křídlo a oblouk otvírání dveří | půdorys | ano | ano |
 | Kování (klika, madlo) | půdorys | ne | ano |
-| Směr otevírání (ČSN 01 3420) | pohled, fasáda, řez | jen hlavní směr | ano |
+| Směr otevírání | pohled, fasáda, řez | ano | ano |
 | Kování | pohled, fasáda, řez | ne | ano |
 | Parapety | půdorys, pohled | ne | ano |
 | Popiska okna (kroužek O01) | půdorys | ne | ano |
@@ -87,6 +87,8 @@ Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne p
 Značka otevírání v pohledu: obě čáry vycházejí z rohů u pantů a sbíhají se uprostřed strany kliky
 (sklopné vrcholem nahoru, vyklápěcí dolů), posuvné šipka; zevnitř
 i zvenku **drobně čárkovaně** (obě položky – k pozorovateli i od něj – mají typ čáry nastavitelný zvlášť).
+Ve Studii i v Projektu se kreslí všechny značky; volba stylu **Jen hlavní směr** (u položky Směr otevírání
+v pohledu) nechá u otvíravě-sklopného okna jen značku z boku.
 
 - **Ručně:** panel **Vrstvy** → dole „Okna a dveře“ – zaškrtni, co chceš vidět. Změna platí jen v pohledu
   (styl je „upraveno“); **Uložit jako styl** z ní udělá nový styl.

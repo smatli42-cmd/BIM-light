@@ -89,15 +89,18 @@ export const WINDOW_ITEMS = [
     label: 'Směr otevírání v pohledu',
     description:
       'Pohled, fasáda, řez: značka otevírání – čáry z rohů u pantů, vrchol u kliky, sklopné ' +
-      'vrcholem nahoru, posuvné šipka; k pozorovateli i od něj zvlášť položkou. Ve Studii jen hlavní ' +
-      'směr (otevíravě-sklopné jen otevíravé). Čára drobně čárkovaná zevnitř i zvenku (připomínka uživatele ' +
-      '2026-12-10).',
+      'vrcholem nahoru, posuvné šipka; k pozorovateli i od něj zvlášť položkou. Všechny značky ve všech ' +
+      'podrobnostech; volba „jen hlavní směr“ nechá u otvíravě-sklopného jen otvíravou. Čára drobně čárkovaná ' +
+      'zevnitř i zvenku (připomínka uživatele 2026-12-10).',
     views: ['section', 'elevation'],
     line: 'hidden',
-    defaults: {
-      coarse: { visible: true, lineType: 'dashed-fine' },
-      medium: { visible: true, lineType: 'dashed-fine' },
-      fine: { visible: true, lineType: 'dashed-fine' },
+    defaults: sameIn({ visible: true, lineType: 'dashed-fine', options: { mainOnly: false } }),
+    options: {
+      mainOnly: {
+        label: 'Jen hlavní směr',
+        description: 'Otvíravě-sklopné křídlo jen se značkou otvírání z boku (bez sklopné).',
+        type: 'boolean',
+      },
     },
     quick: true,
   },

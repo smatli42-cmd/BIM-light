@@ -43,7 +43,8 @@ export function fillItems(
     each(log, 'opening', (o): ProjItem[] => {
       if (!o.fill || !ids.has(o.hostId)) return [];
       const g = resolveGraphics(m.display, s, openingFacts(o));
-      const e = g.effect.visible ? fillElevation(m, o, f, opt) : null;
+      const mainOnly = g.item('window.viewOpening')?.options['mainOnly'] === true;
+      const e = g.effect.visible ? fillElevation(m, o, f, { ...opt, mainOnly }) : null;
       return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g }] : [];
     }),
   );

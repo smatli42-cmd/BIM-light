@@ -40,13 +40,16 @@ describe('pokyn uživatele 2026-11-30 / ČSN 01 3420: směr otevírání a ková
     }
   });
 
-  it('Studie (hrubá): otevíravě-sklopné jen hlavní směr; vypnuté položky = žádné značky', () => {
+  it('STAV-okna-dvere 43: Studie (hrubá) jako Projekt, jen hlavní směr až volbou mainOnly; vypnuté položky = žádné značky', () => {
     const { f, op } = setup();
-    const count = (detail: FillViewOptions['detail']) =>
+    const count = (detail: FillViewOptions['detail'], mainOnly = false) =>
       Math.max(
-        ...views(f, op, { ...ALL, detail }).map((v) => v.marks.filter((m) => m.role === 'otvírání').length),
+        ...views(f, op, { ...ALL, detail, mainOnly }).map(
+          (v) => v.marks.filter((m) => m.role === 'otvírání').length,
+        ),
       );
-    expect(count('medium')).toBe(2 * count('coarse'));
+    expect(count('coarse')).toBe(count('medium'));
+    expect(count('medium')).toBe(2 * count('coarse', true));
     const none = views(f, op, { ...ALL, opening: false, hardware: false });
     expect(none.every((v) => v.marks.length === 0)).toBe(true);
   });

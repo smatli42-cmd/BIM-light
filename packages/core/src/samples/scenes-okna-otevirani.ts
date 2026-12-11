@@ -29,8 +29,8 @@ export const WINDOWS_OPENING_SCENE: Sample = {
   description:
     'Dům 10 × 7 m s okny (otevíravě-sklopné, dvoukřídlé, pevné, posuvné dveře) a vchodovými dveřmi. Pracovní ' +
     'okno je v Projektu: v půdorysu klika u křídel a oblouk dveří. Otevři pohledy kolem budovy (Obsah → ' +
-    'Pohledy): Jižní je v Projektu (trojúhelníky otevírání + kování), Severní ve Studii (jen hlavní ' +
-    'směr, bez kování), Východní ve stylu „Stavební povolení“ (založil ho příkaz style.create: otevírání ano, ' +
+    'Pohledy): Jižní je v Projektu (trojúhelníky otevírání + kování), Severní ve Studii (všechny ' +
+    'značky otevírání, bez kování), Východní ve stylu „Stavební povolení“ (založil ho příkaz style.create: otevírání ano, ' +
     'kování ne). Zkus: v panelu Vrstvy dole „Okna a dveře“ – zaškrtávátka položek, změna = upraveno, Uložit ' +
     'jako styl. Otevírání zevnitř i zvenku drobně čárkovaně (připomínka uživatele 2026-12-10). Značka: obě ' +
     'čáry z rohů u pantů, vrchol u kliky – v Západním pohledu i sklopné (vrchol nahoře) a vyklápěcí (dole).',

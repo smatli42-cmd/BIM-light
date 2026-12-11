@@ -43,6 +43,8 @@ export interface FillViewOptions {
   readonly hardware: boolean;
   readonly sills: boolean;
   readonly detail: Detail;
+  /** Jen hlavní směr otevírání (volba položky window.viewOpening). */
+  readonly mainOnly?: boolean;
 }
 
 const ALL: FillViewOptions = { opening: true, hardware: true, sills: true, detail: 'medium' };
