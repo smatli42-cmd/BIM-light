@@ -353,6 +353,9 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     ke střeše přes celou skladbu (ostění se nezapisuje), IfcRelVoidsElement ke IfcRoof; svislé otvory
     vikýře v IFC zatím ne. Přesun okna = posun obrysu převedený na posun v rovině a nové SH (každý příkaz,
     který posune obrys; otočení a zrcadlení přesune jen střed, okno zůstane rovnoběžné s okapem). Sekce „Ve střeše“ v editoru typu čeká na vzor z Arditu (pracovní postup).
+47. Střešní okna – chyba od uživatele 2026-12-11 („nejde vložit“): nástroj (půdorys i 3D) staví okno středem
+    do bodu kliku a SH dopočte (`roofWindow.place › atPoint`); SH z info boxu se použije, jen když je vyplněná.
+    Příkaz bez `atPoint` dál bere SH z typu (návrh 3.2), aby AI a ukázky zůstaly beze změny.
 
 ## Další krok (čeká na uživatele)
 

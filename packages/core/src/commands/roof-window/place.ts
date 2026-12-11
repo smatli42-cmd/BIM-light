@@ -5,7 +5,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putSlabOpenings } from '../../model/update.ts';
-import { roofFrameAt } from '../../roof-window/frame.ts';
+import { roofFrameAt, sillFromT } from '../../roof-window/frame.ts';
 import { planToRoof, rafterBayCenter, roofPlaneAt, settleRoofOpening } from '../../roof-window/place.ts';
 import type { SlabOpening } from '../../slab-opening/types.ts';
 import { ROOF_WINDOW_TEMPLATES } from '../../window/library.ts';
@@ -36,6 +36,7 @@ interface PlaceParams {
   storeyId?: Id;
   mirror?: boolean;
   fitRafters?: boolean;
+  atPoint?: boolean;
   status?: Status;
 }
 
@@ -56,7 +57,8 @@ export const roofWindowPlace = defineCommand<PlaceParams>({
     'Vloží střešní okno do šikmé roviny střechy (otvor kolmo k rovině s ostěním + okno). Poloha: point = bod ' +
     'v půdorysu (rovina pod ním, střed okna po okapu v bodě), nebo roofId + edge (rovina = hrana obrysu, ' +
     'roof.planes) + s (střed po okapu od začátku hrany, mm). Výška: sill = spodní hrana rámu nad podlažím ' +
-    '(výchozí z typu: madlo nahoře 1000, klika dole 1200). Typ = typeId, nebo template (šablona). ' +
+    '(výchozí z typu: madlo nahoře 1000, klika dole 1200); atPoint = bez sill střed okna v bodě point, SH se ' +
+    'dopočte (jako klik nástrojem). Typ = typeId, nebo template (šablona). ' +
     'fitRafters = posunout doprostřed pole mezi krokvemi, když se okno vejde. Vrací [id otvoru].',
   group: 'Střešní okno',
   params: S.object(
@@ -72,6 +74,7 @@ export const roofWindowPlace = defineCommand<PlaceParams>({
       storeyId: { ...S.id, description: 'podlaží (výška spodní hrany); výchozí domovské podlaží střechy' },
       mirror: { type: 'boolean', description: 'zrcadlit (levé ↔ pravé)' },
       fitRafters: { type: 'boolean', description: 'posunout doprostřed pole mezi krokvemi' },
+      atPoint: { type: 'boolean', description: 'bez sill: střed okna v bodě point (SH se dopočte)' },
       status: S.enumOf(STATUSES, 'stav'),
     },
     [],
@@ -86,6 +89,9 @@ export const roofWindowPlace = defineCommand<PlaceParams>({
     const storeyId = p.storeyId ?? f.roof.storeyId;
     const at = p.point ? planToRoof(f, p.point) : { s: p.s ?? 0, t: 0 };
     const s = (p.fitRafters ? rafterBayCenter(r.model, f, at.s, t.width) : null) ?? at.s;
+    // atPoint (nástroj myší, chyba od uživatele 2026-12-11): střed okna v bodě kliku, SH se dopočte.
+    const t0 = at.t - t.height / 2;
+    const sill = p.sill ?? (p.point && p.atPoint ? sillFromT(r.model, f, storeyId, t0) : t.sill);
     const o: SlabOpening = {
       id: ctx.newId(),
       ifcClass: 'IfcOpeningElement',
@@ -99,8 +105,8 @@ export const roofWindowPlace = defineCommand<PlaceParams>({
       roofPlace: {
         edge: plane.edge,
         s,
-        t: at.t - t.height / 2,
-        sill: p.sill ?? t.sill,
+        t: t0,
+        sill,
         anchor: p.anchor ?? 'height',
         width: t.width,
         height: t.height,

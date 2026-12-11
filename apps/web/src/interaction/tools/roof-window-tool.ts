@@ -15,7 +15,7 @@ export class RoofWindowTool implements Tool {
   constructor(private readonly s: Session) {}
 
   hint(): string {
-    return 'Klikni do šikmé roviny střechy, kam má přijít střešní okno (střed po okapu). Typ a výška spodní hrany jsou v info boxu. Esc ukončí.';
+    return 'Klikni do šikmé roviny střechy, kam má přijít střešní okno (střed okna v bodě kliku). Typ a výška spodní hrany jsou v info boxu. Esc ukončí.';
   }
 
   private params(at: Vec2) {

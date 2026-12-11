@@ -16,8 +16,9 @@ v tloušťce krytiny a tepelné izolace má tvar rámu okna, pod ním je **ostě
 
 1. Nástroj **Střešní okno** v paletě vlevo (vedle Vikýře).
 2. V info boxu vyber typ (kyvné, výklopně-kyvné, výlez – rozměr je stavební otvor v cm, např. 78/118) a
-   **výšku spodní hrany** nad podlahou (SH, výchozí 1000 mm u madla nahoře, 1200 mm u kliky dole).
-3. Najeď nad rovinu střechy – ukáže se náhled. Klik = střed okna po okapu. Je-li zapnuté *Do pole mezi
+   případně **výšku spodní hrany** nad podlahou (SH). Prázdné pole = okno přijde středem do bodu kliku
+   a SH se dopočte; vyplněná SH okno posune po spádnici do této výšky.
+3. Najeď nad rovinu střechy – ukáže se náhled. Klik = střed okna. Je-li zapnuté *Do pole mezi
    krokve* a střecha má krov, okno se posune doprostřed nejbližšího pole, když se vejde.
 
 **Ukotvení:** *Výška spodní hrany* drží SH i při změně sklonu nebo skladby střechy (okno se v rovině posune);
@@ -57,7 +58,8 @@ s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
 ## Typický postup – podkroví
 
 1. Střecha a krov z generátoru (krokve po ~1 m), viz Krov.
-2. Nástroj Střešní okno, kyvné 78/118, SH 1000, *Do pole mezi krokve*, klik do roviny nad místností.
+2. Nástroj Střešní okno, kyvné 78/118, *Do pole mezi krokve*, klik do roviny nad místností tam, kde má
+   okno být (nebo SH 1000 v info boxu – pak rozhoduje výška).
 3. Řez oknem (nástroj Řez) – otvor kolmý ke střeše s ostěním.
 
 <!-- generuje: prikazy Střešní okno -->

@@ -1,5 +1,5 @@
 // Nástroj Střešní okno ve 3D okně (návrh střešních oken 3.6, E3): klik do šikmé plochy střechy vloží okno
-// se středem po okapu v místě zásahu – stejný příkaz a nastavení info boxu jako klik v půdorysu.
+// se středem v místě zásahu – stejný příkaz a nastavení info boxu jako klik v půdorysu.
 import { roofWindowPlaceParams } from '../session/roof-window-defaults.ts';
 import type { Session } from '../session/session.ts';
 import type { Hit3D } from './pick-hits.ts';

@@ -1,8 +1,8 @@
 // Střešní okno v info boxu (návrh střešních oken 3.6): u nástroje výchozí nastavení nového okna (typ /
 // šablona, výška spodní hrany, ukotvení, pole mezi krokvemi); u vybraného okna typ, výška spodní a horní
 // hrany, sklon, ukotvení, Do pole mezi krokve a Smazat. Každá změna = příkaz roofWindow.* (Zpět).
-import { ROOF_WINDOW_TEMPLATES, type SlabOpening } from '@bim-light/core';
-import { roofWindowDefaults } from '../../session/roof-window-defaults.ts';
+import { parseNumber, ROOF_WINDOW_TEMPLATES, type SlabOpening } from '@bim-light/core';
+import { roofWindowDefaults, roofWindowTypeValue } from '../../session/roof-window-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Check } from '../infobox/LevelDimSection.tsx';
@@ -79,13 +79,24 @@ export function NewRoofWindowInfo({ s }: { s: Session }) {
       testid="roof-window-new"
       info="Okno kolmo do roviny střechy: otvor s ostěním (nahoře vodorovně, dole svisle), krov dostane výměny."
     >
-      <TypeSelect s={s} value={d.type} testid="roof-window-new-type" onPick={(type) => set({ type })} />
+      <TypeSelect
+        s={s}
+        value={roofWindowTypeValue(s, d.type)}
+        testid="roof-window-new-type"
+        onPick={(type) => set({ type })}
+      />
       <label>
-        Spodní hrana nad podlažím (mm, prázdné = z typu)
-        <NumberInput
-          testid="roof-window-new-sill"
-          value={d.sill ?? 0}
-          onSet={(v) => set({ sill: v > 0 ? v : null })}
+        Spodní hrana nad podlažím (mm, prázdné = okno v bodě kliku)
+        <input
+          data-testid="roof-window-new-sill"
+          key={d.sill ?? ''}
+          defaultValue={d.sill === null ? '' : String(d.sill)}
+          placeholder="z bodu kliku"
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return;
+            const v = parseNumber(e.currentTarget.value);
+            set({ sill: Number.isFinite(v) && v > 0 ? v : null });
+          }}
         />
       </label>
       <AnchorSelect value={d.anchor} testid="roof-window-new-anchor" onPick={(anchor) => set({ anchor })} />
@@ -95,7 +106,7 @@ export function NewRoofWindowInfo({ s }: { s: Session }) {
         checked={d.fitRafters}
         onSet={(fitRafters) => set({ fitRafters })}
       />
-      <p class="muted">Klikni do šikmé roviny střechy – střed okna po okapu.</p>
+      <p class="muted">Klikni do šikmé roviny střechy – střed okna v bodě kliku.</p>
     </Section>
   );
 }

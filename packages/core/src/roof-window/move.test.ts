@@ -82,4 +82,26 @@ describe(N, () => {
     expect(win(id).roofPlace?.s).toBeCloseTo(s0, 3);
     expect(ed.model.slabOpenings[id]).toBeDefined();
   });
+
+  it(`navrh-stresni-okna 3.6 (chyba od uživatele 2026-12-11): nástroj (atPoint) = střed okna v bodě kliku, SH se dopočte`, () => {
+    const { run, win } = scene();
+    const [id] = run<string[]>('roofWindow.place', {
+      point: { x: 7000, y: 2600 },
+      template: 'stresni-kyvne-78x118',
+      atPoint: true,
+    });
+    const o = win(id as string);
+    expect(cx(o)).toBeCloseTo(7000, 0);
+    // Obrys = průmět stavebního otvoru v rovině rámu, bod kliku leží na rovině střechy – rozdíl do 100.
+    expect(Math.abs(cy(o) - 2600)).toBeLessThan(100);
+    expect(o.roofPlace?.sill).not.toBe(1000);
+    // Zadaná výška má přednost: okno se posune po spádnici, střed po okapu zůstane.
+    const [h] = run<string[]>('roofWindow.place', {
+      point: { x: 7000, y: 2600 },
+      template: 'stresni-kyvne-78x118',
+      sill: 1000,
+      atPoint: true,
+    });
+    expect(win(h as string).roofPlace?.sill).toBe(1000);
+  });
 });

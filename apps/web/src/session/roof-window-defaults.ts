@@ -1,5 +1,5 @@
 // Výchozí nastavení nového střešního okna (nástroj Střešní okno, návrh střešních oken 3.6): šablona nebo typ
-// projektu, výška spodní hrany (null = z typu: madlo nahoře 1000, klika dole 1200), ukotvení, pole mezi
+// projektu, výška spodní hrany (null = z bodu kliku: střed okna v bodě), ukotvení, pole mezi
 // krokvemi. Stav rozhraní mimo model, jeden na session.
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from './session.ts';
@@ -23,16 +23,24 @@ export function roofWindowDefaults(s: Session): RoofWindowDefaults {
   return d;
 }
 
-/** Parametry roofWindow.place pro bod v půdorysu. */
+/** Typ okna: klíč šablony, ze které už typ projektu vznikl, se nahradí tím typem (pole Typ ho ukáže). */
+export function roofWindowTypeValue(s: Session, v: string): string {
+  if (s.model.windowTypes[v]) return v;
+  return Object.values(s.model.windowTypes).find((t) => t.roof && t.library?.itemId === v)?.id ?? v;
+}
+
+/** Parametry roofWindow.place pro bod kliku: střed okna v bodě (atPoint), SH z info boxu, když je zadaná. */
 export function roofWindowPlaceParams(s: Session, point: Vec2) {
   const d = roofWindowDefaults(s);
-  const typed = s.model.windowTypes[d.type]?.roof ? { typeId: d.type } : { template: d.type };
+  const type = roofWindowTypeValue(s, d.type);
+  const typed = s.model.windowTypes[type]?.roof ? { typeId: type } : { template: type };
   return {
     point,
     ...typed,
     storeyId: s.storeyId,
     anchor: d.anchor,
     fitRafters: d.fitRafters,
+    atPoint: true,
     ...(d.sill !== null ? { sill: d.sill } : {}),
   };
 }
