@@ -169,9 +169,13 @@ describe(`${N}: osazení, úpravy, 3D`, () => {
 
   it(`${N} 9: zrcadlení skříně prohodí závěsy dvířek a zachová obálku`, () => {
     const { f, id, cab } = scene();
+    const before = cab().boards.filter((b) => b.role === 'door');
     f.run('selection.transform', { cabinetIds: [id], mirror: { a: vec(1000, -1000), b: vec(1000, 1000) } });
     const c = cab();
-    expect(c.boards.filter((b) => b.role === 'door').map((d) => d.hinge)).toEqual(['right', 'left']);
+    // Pár dvířek zůstane párem (levé dvířko po zrcadlení = dřívější pravé, závěs u kraje); id přežijí.
+    const doors = c.boards.filter((b) => b.role === 'door').sort((p, q) => p.x - q.x);
+    expect(doors.map((d) => d.hinge)).toEqual(['left', 'right']);
+    expect(doors.map((d) => d.id).sort()).toEqual(before.map((d) => d.id).sort());
     const box = cabinetBox(c);
     expect([box.dx, box.dy]).toEqual([820, 280]);
   });

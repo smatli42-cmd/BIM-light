@@ -22,6 +22,22 @@ function each(s: Session, label: string, paths: readonly GridPath[], run: (path:
 }
 
 const leafOf = (c: Cabinet, path: GridPath) => nodeAt(spacesOf(c), path).kind === 'panel';
+
+/** Přihrádky (listy) ve výběru: vybrané dělení = všechny jeho přihrádky; bez opakování. */
+function leaves(c: Cabinet): GridPath[] {
+  const under = (p: GridPath) => (q: GridPath) => p.every((v, i) => q[i] === v);
+  const all = laidSpaces(c).spaces.map((x) => x.path);
+  const out = targets(c).flatMap((p) => all.filter(under(p)));
+  return out.filter((p, i) => out.findIndex((q) => q.join() === p.join()) === i);
+}
+
+/** Bez cest, které leží uvnitř jiné cesty seznamu, a bez opakování. */
+const outermost = (ps: readonly GridPath[]) =>
+  ps.filter(
+    (p, i) =>
+      ps.findIndex((q) => q.join() === p.join()) === i &&
+      !ps.some((q) => q.length < p.length && q.every((v, j) => p[j] === v)),
+  );
 const spaceAt = (c: Cabinet, path: GridPath) =>
   laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
 
@@ -37,19 +53,19 @@ export function split(s: Session, c: Cabinet, dir: 'cols' | 'rows', count: numbe
 }
 
 export function setContent(s: Session, c: Cabinet, patch: Record<string, unknown>) {
-  const paths = targets(c).filter((p) => leafOf(c, p));
+  const paths = leaves(c);
   each(s, 'Obsah přihrádek', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, ...patch }));
 }
 
 export function shelves(s: Session, c: Cabinet, n: number) {
-  const paths = targets(c).filter((p) => leafOf(c, p));
+  const paths = leaves(c);
   each(s, 'Police', paths, (path) =>
     s.run('cabinet.setSpace', { cabinetId: c.id, path, shelves: bump(spaceAt(c, path)?.shelves ?? 0, n) }),
   );
 }
 
 export function drawers(s: Session, c: Cabinet, n: number) {
-  const paths = targets(c).filter((p) => leafOf(c, p));
+  const paths = leaves(c);
   each(s, 'Zásuvky', paths, (path) => {
     const sp = spaceAt(c, path);
     const cur = sp?.front === 'drawers' ? drawerCount(sp) : 0;
@@ -60,7 +76,7 @@ export function drawers(s: Session, c: Cabinet, n: number) {
 /** Sloučit: přihrádka = dělení, ve kterém leží; dělení (po Tab) = samo. */
 export function merge(s: Session, c: Cabinet) {
   const paths = targets(c).filter((p) => p.length || !leafOf(c, p));
-  const at = paths.map((p) => (leafOf(c, p) ? p.slice(0, -1) : p));
+  const at = outermost(paths.map((p) => (leafOf(c, p) ? p.slice(0, -1) : p)));
   each(s, 'Sloučit', at, (path) => s.run('cabinet.mergeSpace', { cabinetId: c.id, path }));
   if (at.length === 1) pickSpaces(s, c.id, at);
 }

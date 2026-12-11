@@ -1,8 +1,9 @@
 // Skříň ve společné službě přesunu, kopie, otočení a zrcadlení (pravidla-interakce: Přesun a kopie): posun
 // a otočení mění jen počátek a natočení (dílce jsou v lokální soustavě). Zrcadlení zachová pravotočivou
-// soustavu: osa x se obrátí, dílce se překlopí v rámci šířky skříně a závěsy dvířek prohodí (Revit: zrcadlení
-// rodiny nábytku).
+// soustavu: osa x se obrátí, dílce se překlopí v rámci šířky skříně a závěsy dvířek prohodí; přihrádky se
+// zrcadlí s nimi (cabinet/mirror.ts), aby přestavba stranu pantů nevrátila (Revit: zrcadlení rodiny nábytku).
 import { cabinetBox, boardBox } from '../cabinet/frame.ts';
+import { mirroredCabinet } from '../cabinet/mirror.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -41,12 +42,14 @@ export function shapedCabinet(c: Cabinet, t: Similarity): Cabinet {
   const x1 = box.x + box.dx;
   const a = ((angle + 180) * Math.PI) / 180;
   const ex = { x: Math.cos(a), y: Math.sin(a) };
-  return {
-    ...c,
-    angle: angle + 180,
-    position: { x: position.x - ex.x * (x0 + x1), y: position.y - ex.y * (x0 + x1) },
-    boards: c.boards.map((b) => flipped(b, x0, x1, t)),
-  };
+  return mirroredCabinet(
+    {
+      ...c,
+      angle: angle + 180,
+      position: { x: position.x - ex.x * (x0 + x1), y: position.y - ex.y * (x0 + x1) },
+    },
+    c.boards.map((b) => flipped(b, x0, x1, t)),
+  );
 }
 
 function copies<T>(
