@@ -1,9 +1,11 @@
-// 3D tělesa skříní (návrh nábytku N1): jeden kvádr na dílec z jádra (cabinet/solids.ts), tělesa seskupená
+// 3D tělesa skříní (návrh nábytku N1): jeden kvádr na dílec z jádra (cabinet/solids.ts; otevřená dvířka
+// open.ts), tělesa seskupená
 // po materiálech; hrany = obrysy dílců. Jen skříně hlavní varianty ve viditelné vrstvě Nábytek, po pravidlech
 // grafiky a skrytí v pohledu.
 import {
   cabinetFacts,
   cabinetSolids,
+  openCabinetSolids,
   categoryState,
   resolveGraphics,
   solidEdges,
@@ -20,8 +22,8 @@ import { materialOpacity, type Solid } from './solids.ts';
 const FALLBACK_COLOR = '#d9cbb2';
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
-export function cabinetSolids3d(model: Model, c: Cabinet): Solid[] {
-  const all = cabinetSolids(model, c);
+export function cabinetSolids3d(model: Model, c: Cabinet, open = false): Solid[] {
+  const all = open ? openCabinetSolids(model, c) : cabinetSolids(model, c);
   const byMat = new Map<string, CabinetSolid[]>();
   for (const x of all) byMat.set(x.materialId ?? '', [...(byMat.get(x.materialId ?? '') ?? []), x]);
   return [...byMat].map(([materialId, list]) => {

@@ -1,0 +1,57 @@
+// Skříň s otevřenými dvířky a povysunutými zásuvkami (navrh-editor-skrine 5, E3 – 3D s otevřenými dvířky):
+// jen zobrazení ve 3D, model se nemění. Dvířka se otočí o 90° ven kolem svislé osy v zadním rohu na straně
+// pantu (hingeEdges), zásuvka i s korpusem a úchytkou vyjede o polovinu délky výsuvu.
+import type { Vec3 } from '../covering/frame.ts';
+import { mul, type Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { boardBox, cabinetFrame, toPlan } from './frame.ts';
+import { hingeEdges } from './roles.ts';
+import { cabinetSolids, type CabinetSolid } from './solids.ts';
+import type { Board, Cabinet } from './types.ts';
+
+type Move = (p: Vec3) => Vec3;
+
+const turn = (axis: Vec2, deg: number): Move => {
+  const a = (deg * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(a), Math.sin(a)];
+  return (p) => {
+    const [x, y] = [p.x - axis.x, p.y - axis.y];
+    return { x: axis.x + x * cos - y * sin, y: axis.y + x * sin + y * cos, z: p.z };
+  };
+};
+
+const shift =
+  (v: Vec2): Move =>
+  (p) => ({ x: p.x + v.x, y: p.y + v.y, z: p.z });
+
+/** Pohyb dílců podle id (dvířka, čela zásuvek a jejich korpusy, úchytky čel). */
+function moves(model: Model, c: Cabinet): Map<string, Move> {
+  const f = cabinetFrame(model, c);
+  const out = new Map<string, Move>();
+  const drawerKey = (b: Board) => /^front:([^:]+:\d+)$/.exec(b.gen ?? '')?.[1];
+  for (const b of c.boards) {
+    const k = boardBox(b);
+    if (b.role === 'door') {
+      const h = hingeEdges(b);
+      const m = turn(toPlan(f, h.hinge, k.y + k.dy), h.left ? -90 : 90);
+      out.set(b.id, m).set(`handle:${b.id}`, m);
+    }
+    if (b.role !== 'drawerFront') continue;
+    const key = drawerKey(b);
+    const box = c.boards.filter((x) => key && x.gen?.startsWith(`drawer:${key}:`));
+    const runner = Math.max(0, ...box.map((x) => boardBox(x).dy));
+    const m = shift(mul(f.ey, -(runner || 300) / 2));
+    out.set(b.id, m).set(`handle:${b.id}`, m);
+    for (const x of box) out.set(x.id, m);
+  }
+  return out;
+}
+
+/** Tělesa skříně s otevřenými dvířky a povysunutými zásuvkami (jen pro 3D). */
+export function openCabinetSolids(model: Model, c: Cabinet): CabinetSolid[] {
+  const m = moves(model, c);
+  return cabinetSolids(model, c).map((s) => {
+    const mv = m.get(s.boardId);
+    return mv ? { ...s, faces: s.faces.map((face) => face.map(mv)) } : s;
+  });
+}

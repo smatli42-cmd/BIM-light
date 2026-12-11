@@ -24,6 +24,8 @@ export interface View3DState {
   tabs: ViewTab[];
   /** Zobrazit skryté prvky (žárovka): skryté červeně, klik odkryje (reveal.ts). */
   reveal: boolean;
+  /** Skříně s otevřenými dvířky a povysunutými zásuvkami (editor skříně, E3); jen zobrazení. */
+  openCabinets: boolean;
 }
 
 const states = new WeakMap<Session, View3DState>();
@@ -36,7 +38,16 @@ const openFromUrl = () =>
 export function view3d(s: Session): View3DState {
   let st = states.get(s);
   if (!st) {
-    st = { open: openFromUrl(), fit: 0, viewId: null, focused: false, solo: false, tabs: [], reveal: false };
+    st = {
+      open: openFromUrl(),
+      fit: 0,
+      viewId: null,
+      focused: false,
+      solo: false,
+      tabs: [],
+      reveal: false,
+      openCabinets: false,
+    };
     states.set(s, st);
   }
   return st;
@@ -81,6 +92,7 @@ export function close3D(s: Session) {
   const focused = view3d(s).focused;
   view3d(s).open = false;
   view3d(s).focused = false;
+  view3d(s).openCabinets = false;
   if (focused) leaveTool3D(s);
   view3d(s).solo = false;
   view3d(s).reveal = false;

@@ -117,3 +117,16 @@ test('navrh-editor-skrine 2.6 / E3: šablona z nabídky s obrázky – šatní s
   await page.keyboard.press('Control+z');
   await expect.poll(height).toBe(2000);
 });
+
+test('navrh-editor-skrine 5 / E3: tlačítko 3D otevřená otevře 3D okno, model se nezmění', async ({
+  page,
+}) => {
+  await openFlag(page, '&ukazka=editor-skrine');
+  const id = await page.evaluate(() => Object.keys(window.__bim!.model().cabinets)[0]!);
+  const before = await page.evaluate((cid) => JSON.stringify(window.__bim!.model().cabinets[cid]), id);
+  await page.mouse.click(1110, 500);
+  await page.getByTestId('cabinet-open-editor').click();
+  await page.getByTestId('cab-editor-3d-open').click();
+  await expect(page.locator('[data-testid^="view3d"]').first()).toBeVisible();
+  expect(await page.evaluate((cid) => JSON.stringify(window.__bim!.model().cabinets[cid]), id)).toBe(before);
+});

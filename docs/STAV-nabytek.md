@@ -227,6 +227,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 - ✅ Materiály ve 3D: paleta 7 dekorů (LTD z knihovny), na výběr / čela / roli / celou skříň.
 - ✅ Tah na čele: příčka / pevná police (polovina páru, po 10 mm), nastavitelná police po 32 mm; Shift volně.
 - ✅ Šablony: 6 vestavěných s obrázky v liště editoru, příkaz cabinet.fromTemplate.
+- ✅ 3D otevřená: dvířka o 90° na straně pantu, zásuvky vysunuté o polovinu výsuvu (jen zobrazení).
 
 ## Rozhodl Code E3 (k potvrzení)
 
@@ -243,4 +244,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
 50. Šablony zatím vestavěné (data v jádře); vlastní šablony uživatele v knihovně a nabídka hned po umístění
     skříně přijdou s knihovnou nábytku. „Vestavba mezi stěny“ (rozměry z místa) taky později – potřebuje
     místo z půdorysu. Šablona zachová polohu a natočení skříně, smaže seznam smazaných dílců.
+51. 3D s otevřenými dvířky je stav 3D okna, ne data modelu (nic se neukládá, příkaz není potřeba – AI
+    otevřené tělesa nepotřebuje; jádro má openCabinetSolids). Dvířka o 90° kolem zadní hrany na straně
+    pantu, zásuvka i s korpusem a úchytkou vyjede o polovinu délky korpusu. Zavření 3D okna stav vrátí.
 

@@ -104,6 +104,7 @@ export function modelSolids(
   view: GraphicView,
   only: ReadonlySet<Id> | null = null,
   storeys: ReadonlySet<Id> | null = null,
+  openCabinets = false,
 ): Solid[] {
   const shown = shownModel(model, view);
   const want = (e: Element) =>
@@ -132,7 +133,7 @@ export function modelSolids(
   // Skříně (nábytek N1) stojí volně v prostoru – překryvy se neřeší.
   const cabinets = shownCabinets(model, view)
     .filter((c) => (!only || only.has(c.id)) && (!storeys || storeys.has(c.storeyId)))
-    .flatMap((c) => cabinetSolids3d(model, c));
+    .flatMap((c) => cabinetSolids3d(model, c, openCabinets));
   // Uložení stropu řeší jádro (junction/slab-wall.ts, priorita materiálů); zbylé překryvy (pojistka proti
   // prolínání ploch): stěna má přednost, deska se v ní vyřízne.
   // Okna a dveře leží v otvoru (ne ve stěně) – překryvy se u nich neřeší.

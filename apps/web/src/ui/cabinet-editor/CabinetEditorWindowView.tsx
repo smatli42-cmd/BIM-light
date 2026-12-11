@@ -6,7 +6,7 @@ import type { Cabinet, Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
-import { open3DView } from '../../view3d/state.ts';
+import { open3DView, view3d } from '../../view3d/state.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
@@ -16,6 +16,14 @@ import { PartsBar } from './PartsBar.tsx';
 
 const LABEL: Record<EditorViewKind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys' };
 const ALL: readonly EditorViewKind[] = ['front', 'section', 'plan'];
+
+/** 3D pohled projektu; open = skříně s otevřenými dvířky (návrat tlačítkem 3D). */
+function show3d(s: Session, open: boolean) {
+  const v = Object.keys(s.model.views3d)[0];
+  view3d(s).openCabinets = open;
+  if (v) open3DView(s, v);
+  s.changed();
+}
 
 function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }) {
   const { s, index, c, suffix } = p;
@@ -29,15 +37,15 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
         </span>
       </span>
       <span class="spacer" />
-      <button
-        data-testid="cab-editor-3d"
-        title="Otevře 3D pohled projektu"
-        onClick={() => {
-          const v = Object.keys(s.model.views3d)[0];
-          if (v) open3DView(s, v);
-        }}
-      >
+      <button data-testid="cab-editor-3d" title="Otevře 3D pohled projektu" onClick={() => show3d(s, false)}>
         3D
+      </button>
+      <button
+        data-testid="cab-editor-3d-open"
+        title="3D pohled se skříněmi s otevřenými dvířky a povysunutými zásuvkami (jen zobrazení)"
+        onClick={() => show3d(s, true)}
+      >
+        3D otevřená
       </button>
       <button disabled title="Výkres atypu přijde s výkresovými listy (N2)">
         Výkres atypu

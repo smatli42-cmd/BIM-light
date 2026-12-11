@@ -135,6 +135,9 @@ od dna přihrádky (systém 32) a dostane zámek. Shift = bez přichycení (po 1
 podkrovní, kuchyňská spodní a horní (spodek 1450 mm nad podlahou), komoda se zásuvkami. Šablona nastaví
 rozměry a rozdělení přihrádek; poloha skříně zůstane a vše jde pak změnit (Ctrl+Z vrátí celou šablonu).
 
+**3D otevřená** (vpravo nahoře v editoru) ukáže 3D pohled se skříněmi s otevřenými dvířky (o 90° na
+straně pantu) a povysunutými zásuvkami; je to jen zobrazení, model se nemění. Tlačítko **3D** vrátí zavřené.
+
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 
