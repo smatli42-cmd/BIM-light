@@ -4,7 +4,7 @@
 // Vygenerovaný dílec nese klíč `gen`; ručně upravený (zámek) ani ruční dílec přestavba nepřepíše.
 import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
-import { bars } from './bars.ts';
+import { bars, twin } from './bars.ts';
 import type { GridRect, GridSplit } from '../panel-grid/types.ts';
 import { carcass, plinth, SHELF_SETBACK, type Ctx, type Thick } from './corpus.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount } from './drawers.ts';
@@ -104,7 +104,9 @@ export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles)
   const t: Thick = (r) => roleThickness(roles, r);
   const ctx: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
   const lay = layoutSpaces(p, spaces, t);
-  const fr = (x: (typeof lay.panels)[number]) => frontRect(ctx, x.panel, x.rect, lay.bars, lay.panels);
+  // Čela končí na své desce (u zdvojené na té své – připomínka uživatele 2026-12-11 / 8).
+  const own = lay.bars.flatMap((b) => twin(ctx, b, doubled(spaces, b.path)));
+  const fr = (x: (typeof lay.panels)[number]) => frontRect(ctx, x.panel, x.rect, own, lay.panels);
   const inside = lay.panels.flatMap((x) =>
     x.panel.front === 'drawers'
       ? drawerBoxes(ctx, key(x.path), x.panel, x.rect, fr(x))

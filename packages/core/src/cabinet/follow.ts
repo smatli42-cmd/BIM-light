@@ -2,8 +2,7 @@
 // (změny přihrádek ho nepřepíšou), ale změna rozměrů korpusu (šířka, výška, hloubka, sokl) ho posune
 // a natáhne o tolik, o kolik se změnil vygenerovaný dílec – ruční odchylka zůstane (sokl s ruční výškou
 // se se širší skříní prodlouží). Jen při změně korpusu, ne při změně přihrádek.
-import type { SpaceNode } from './spaces.ts';
-import type { Board, CorpusParams } from './types.ts';
+import type { Board, CorpusParams, SpaceNode } from './types.ts';
 
 const KEYS = ['x', 'y', 'z', 'length', 'width'] as const;
 const DIMS = ['width', 'height', 'depth', 'plinth', 'plinthStyle'] as const;

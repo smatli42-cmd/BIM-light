@@ -11,19 +11,22 @@ const key = (path: readonly number[]) => path.join('.') || 'r';
  * Zdvojená deska (připomínka uživatele – 7): dělení s uloženou vlastností `double` = dvě desky u krajů
  * mezery (dvě skříně v jednom korpusu, každá s vlastním bokem / policí), mezi nimi mezera (výchozí 0).
  */
-function twin(ctx: Ctx, b: LaidBar, double: boolean): LaidBar[] {
+/** Deska dělení; `twin` = jedna ze zdvojených (čelo končí na ní, připomínka uživatele 2026-12-11 / 8). */
+export type OwnBar = LaidBar & { readonly twin?: boolean };
+
+export function twin(ctx: Ctx, b: LaidBar, double: boolean): OwnBar[] {
   const s = ctx.t('carcass');
   const r = b.rect;
   const cols = b.dir === 'cols';
   if (!double) return [b];
   return cols
     ? [
-        { ...b, rect: { ...r, x1: r.x0 + s } },
-        { ...b, rect: { ...r, x0: r.x1 - s } },
+        { ...b, twin: true, rect: { ...r, x1: r.x0 + s } },
+        { ...b, twin: true, rect: { ...r, x0: r.x1 - s } },
       ]
     : [
-        { ...b, rect: { ...r, z0: r.z1 - s } },
-        { ...b, rect: { ...r, z1: r.z0 + s } },
+        { ...b, twin: true, rect: { ...r, z0: r.z1 - s } },
+        { ...b, twin: true, rect: { ...r, z1: r.z0 + s } },
       ];
 }
 

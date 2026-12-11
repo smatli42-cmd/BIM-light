@@ -1,6 +1,7 @@
 // Čela přihrádek skříně (navrh-editor-skrine 2.3): obrys čela podle polohy přihrádky (na kraji přes korpus,
 // uvnitř k ose dělení) a druhu pantu (naložený, polonaložený, vložený) a dílce čela – dvířka, výplň, zásuvky.
-import type { LaidBar, LaidPanel } from '../panel-grid/layout.ts';
+import type { LaidPanel } from '../panel-grid/layout.ts';
+import type { OwnBar } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import { DOOR_GAP, type Ctx, type Thick } from './corpus.ts';
 import { drawerFronts } from './drawers.ts';
@@ -40,7 +41,7 @@ function inner(
   at: number,
   side: 1 | -1,
   mode: DoorOverlay,
-  bars: readonly LaidBar[],
+  bars: readonly OwnBar[],
   panels: Panels,
 ): number {
   const g = DOOR_GAP / 2;
@@ -54,6 +55,8 @@ function inner(
   const mid = (lo(bar.rect) + hi(bar.rect)) / 2;
   if (mode === 'inset') return at - side * DOOR_GAP;
   if (mode === 'half') return mid - side * g;
+  // Zdvojená deska: naložené čelo končí na polovině zdvojení (na vnější hraně své desky) s půl spárou.
+  if (bar.twin) return far - side * g;
   const shared = panels.some(
     (x) =>
       x.panel.front !== 'none' && Math.abs((side < 0 ? hi(x.rect) : lo(x.rect)) - far) < EPS && touch(x.rect),
@@ -66,7 +69,7 @@ export function frontRect(
   ctx: Ctx,
   sp: CabinetSpace,
   r: GridRect,
-  bars: readonly LaidBar[],
+  bars: readonly OwnBar[],
   panels: Panels,
 ): GridRect {
   const { p, t } = ctx;
