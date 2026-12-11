@@ -29,7 +29,11 @@ const SOURCE: JsonSchema = S.object(
 );
 
 /** Podlaží → nový uložený pohled z nastavení pracovního okna (Organizátor: místo rovnou na výkres). */
-function saveStorey(m: Model, storeyId: Id, ctx: CommandContext): { model: Model; source: SheetSource } {
+export function saveStorey(
+  m: Model,
+  storeyId: Id,
+  ctx: CommandContext,
+): { model: Model; source: SheetSource } {
   const storey = storeyOf(m, storeyId);
   const work = workingViewOf(m, storeyId) ?? fail('not-found', `Podlaží ${storey.name} nemá pracovní okno`);
   const { temporary: _t, ...rest } = work;

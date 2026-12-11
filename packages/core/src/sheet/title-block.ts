@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { sheetFieldValue } from './fields.ts';
 import type { Rect } from './formats.ts';
 import type { SheetLook } from './look.ts';
+import { anchorAboveLine, anchorBelowLine, fitHeight, TEXT_PAD } from './text-place.ts';
 import type { Sheet } from './types.ts';
 
 export const TITLE_BLOCK_CZ = 'cz';
@@ -23,7 +24,7 @@ interface Cell {
 }
 
 /** Výšky řádků shora (mm); šířka razítka 180 mm (A4 na výšku bez okrajů). */
-const ROWS = [14, 8, 8, 8, 12, 6];
+const ROWS = [14, 9, 9, 9, 13, 7];
 export const TITLE_BLOCK_SIZE = { w: 180, h: ROWS.reduce((a, b) => a + b, 0) } as const;
 
 const CELLS: readonly Cell[] = [
@@ -96,12 +97,14 @@ export function drawTitleBlock(m: Model, sheet: Sheet, frame: Rect, look: SheetL
     const y0 = rowTop(c.row);
     const h = ROWS[c.row] ?? 0;
     if (c.x > 0) out.push(line([at(c.x, y0), at(c.x, y0 + h)]));
-    out.push(text(at(c.x + 1, y0 + look.g.labelHeight + 0.6), c.label, look.g.labelHeight));
+    // Popis pod horní čarou, hodnota nad spodní čarou pole – obojí s odsazením (text-place.ts).
+    const lh = look.g.labelHeight;
+    out.push(text(at(c.x + 1, y0 - anchorBelowLine(0, lh)), c.label, lh));
     const raw = c.field ? sheetFieldValue(m, sheet, c.field) : '';
     const value = czDate(raw.split('\n')[0] ?? '');
     if (!value) continue;
-    const size = c.big ? look.g.bigHeight : look.g.valueHeight;
-    out.push(text(at(c.x + 1.5, y0 + h - 1.2), value, size, c.big));
+    const size = fitHeight(value, c.big ? look.g.bigHeight : look.g.valueHeight, c.w - 1.5 - TEXT_PAD);
+    out.push(text(at(c.x + 1.5, y0 + h - anchorAboveLine(0, size)), value, size, c.big));
   }
   return out;
 }

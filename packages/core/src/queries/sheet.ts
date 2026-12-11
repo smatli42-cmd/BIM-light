@@ -8,6 +8,7 @@ import { formatLabel, paperSize } from '../sheet/formats.ts';
 import { drawingRect } from '../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceInfo } from '../sheet/source.ts';
 import type { Sheet } from '../sheet/types.ts';
+import { organizerViews } from '../sheet/views.ts';
 import { defineQuery } from './types.ts';
 
 const sheetRow = (m: Model, s: Sheet) => ({
@@ -25,7 +26,8 @@ export const sheetList = defineQuery<Record<string, never>, unknown>({
   label: 'Výkresy',
   description:
     'Vrátí složky výkresů v pořadí (id, název, předpona, stupeň) s jejich výkresy (id, číslo, název, formát, ' +
-    'měřítko do razítka, počet kreseb) a výkresy bez složky. Zápis: sheetFolder.create, sheet.create, sheet.place.',
+    'měřítko do razítka, počet kreseb), výkresy bez složky a views = sloupec Pohledy Organizátoru (druh, id, ' +
+    'název, měřítko). Zápis: sheetFolder.create, sheet.create, sheet.place, organizer.addView.',
   group: 'Výkresy',
   params: S.object({}, []),
   run: (m) => ({
@@ -37,6 +39,7 @@ export const sheetList = defineQuery<Record<string, never>, unknown>({
       sheets: sheetsInFolder(m, f.id).map((s) => sheetRow(m, s)),
     })),
     unfiled: sheetsInFolder(m, null).map((s) => sheetRow(m, s)),
+    views: organizerViews(m),
   }),
 });
 

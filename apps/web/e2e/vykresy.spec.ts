@@ -99,3 +99,46 @@ test(`${T}: Organizátor – podlaží do Pohledů uloží pohled, pohled do pr�
   await expect(page.getByTestId('organizer')).toHaveCount(0);
   await expect(page.getByTestId('sheet-canvas')).toBeVisible();
 });
+
+test(`${T}: spárořez z Projektu do Pohledů a na výkres; přejmenování F2 a dvojklikem (připomínky 3, 4)`, async ({
+  page,
+}) => {
+  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  await page.getByTestId('open-organizer').click();
+  const org = page.getByTestId('organizer');
+  const room = org.getByTestId('org-room-1.01 Šatna – rozvinutý pohled');
+  await room.dragTo(org.getByTestId('org-views'));
+  const view = org.getByTestId('org-view-1.01 Šatna – rozvinutý pohled');
+  await expect(view).toBeVisible();
+  await view.dragTo(org.getByTestId('sheet-folder-D.1.1  Architektonicko-stavební řešení'));
+  await expect(org.getByTestId('sheet-row-D.1.1.02')).toBeVisible();
+
+  // Pohled: F2 přejmenuje (roomElevation.update), Zpět vrátí.
+  await view.click();
+  await view.press('F2');
+  await org.getByTestId('org-rename').fill('Šatna – obklad');
+  await org.getByTestId('org-rename').press('Enter');
+  await expect(org.getByTestId('org-view-Šatna – obklad')).toBeVisible();
+  await page.keyboard.press('Control+z');
+  await expect(org.getByTestId('org-view-1.01 Šatna – rozvinutý pohled')).toBeVisible();
+
+  // Výkres F2, složka dvojklikem.
+  await org.getByTestId('sheet-row-D.1.1.01').press('F2');
+  await org.getByTestId('sheet-rename').fill('Půdorys přízemí');
+  await org.getByTestId('sheet-rename').press('Enter');
+  await expect(org.getByTestId('sheet-row-D.1.1.01')).toContainText('Půdorys přízemí');
+  await org.getByTestId('sheet-folder-AT  Atypy').dblclick();
+  await org.getByTestId('folder-rename').fill('Atypy truhlářské');
+  await org.getByTestId('folder-rename').press('Enter');
+  await expect(org.getByTestId('sheet-folder-AT  Atypy truhlářské')).toBeVisible();
+});
+
+test(`${T}: Obsah › Pohledy – F2 přejmenuje uložený pohled (připomínka 4)`, async ({ page }) => {
+  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  await page.getByRole('tab', { name: 'Pohledy' }).click();
+  const row = page.locator('[data-testid="saved-view"][data-name="Půdorys 1.NP"]');
+  await row.press('F2');
+  await page.getByTestId('rename-view').fill('Přízemí');
+  await page.getByTestId('rename-view').press('Enter');
+  await expect(page.locator('[data-testid="saved-view"][data-name="Přízemí"]')).toBeVisible();
+});

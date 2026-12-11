@@ -17,8 +17,11 @@ a *Layout Book* v Archicadu. Zatím je funkce zkušební: zapne ji adresa s `?fl
 - Číslo výkresu se tvoří samo: předpona složky + pořadí (**D.1.1.01**). Přetažením výkresu do jiné složky
   nebo na jiné místo se čísla přepočítají. Ručně zapsané číslo zůstane; **Nečíslovat** vyřadí titulní list.
 - **Organizátor** (tlačítko v Obsahu › Výkresy) má sloupce **Projekt → Pohledy → Výkresy → Export**.
-  Táhni podlaží do Pohledů = uložený pohled. Táhni podlaží, řez, výkres místnosti nebo pohled na výkres =
+  Do **Pohledů** táhni podlaží (uloží se jako pohled), řez, pohled nebo výkres místnosti (spárořez); **✕**
+  ho z Pohledů odebere (v projektu zůstane). Táhni podlaží, řez, výkres místnosti nebo pohled na výkres =
   kresba; na složku nebo do prázdna = **nový výkres**. Totéž tlačítky *Nový výkres* a *Umístit na výkres*.
+- **Přejmenovat:** **F2** nebo dvojklik na pohled, podlaží nebo řez v Organizátoru; **F2** na výkres, dvojklik
+  nebo **F2** na složku; v Obsahu › Pohledy **F2**. Každé přejmenování je jeden krok Zpět.
 - **Dvojklik** na výkres ho otevře v okně (záložka okna). Kresbu táhni myší: přichytí se k okrajům rámečku,
   k okrajům a osám jiných kreseb a k **projekční vazbě** (stejné místo modelu nad sebou – půdorys a řez, nebo
   stejné výšky vedle sebe u řezů). **Alt** = bez přichycení, **Shift** = jen svisle nebo vodorovně, **šipky**
@@ -33,11 +36,12 @@ a *Layout Book* v Archicadu. Zatím je funkce zkušební: zapne ji adresa s `?fl
 
 ## Pro AI
 
-Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move / delete`, `sheet.place`
+Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move / delete`, `sheet.place`,
+`organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
 dotazy `sheet.list` a `sheet.drawings`.
 
 ## Zatím ne
 
 Vlastní razítko kreslené v programu, text a výkaz na výkrese, *Nejmenší formát* a výkres atypu skříně
-(etapa V3); export do PDF a tisk až později.
+(etapa V3); 3D pohled na výkrese; export do PDF a tisk až později.

@@ -14,6 +14,7 @@ interface Row {
 interface List {
   folders: { id: string; prefix: string; sheets: Row[] }[];
   unfiled: Row[];
+  views: { kind: string; id: string; name: string }[];
 }
 interface Rect {
   x: number;
@@ -59,5 +60,29 @@ describe('AI scénář: výkresy (V2)', () => {
     const [plan, section] = sheet.drawings.map((d) => d.rect);
     // Řez leží vpravo od půdorysu, kresby se nepřekrývají.
     expect((section?.x ?? 0) > (plan?.x ?? 0) + (plan?.w ?? 0)).toBe(true);
+  });
+
+  it('navrh-vykresove-listy / připomínka V2-3: spárořez místnosti mezi Pohledy a odtud na nový výkres', () => {
+    const c = start();
+    room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    const [elevationId] = c.ai.call<string[]>('roomElevation.create', { roomId });
+    c.ai.call('organizer.addView', { source: { kind: 'roomElevation', id: elevationId } });
+    const [planId] = c.ai.call<string[]>('organizer.addView', { source: { kind: 'storey', id: c.storeyId } });
+    const views = c.ai.call<List>('sheet.list').views;
+    expect(views.map((v) => [v.kind, v.id])).toEqual([
+      ['view', planId],
+      ['roomElevation', elevationId],
+    ]);
+    const [sheetId] = c.ai.call<string[]>('sheet.place', {
+      source: { kind: 'roomElevation', id: elevationId },
+    });
+    const sheet = c.ai.call<Sheet>('sheet.drawings', { sheetId });
+    expect(sheet.drawings.map((d) => d.source.kind)).toEqual(['roomElevation']);
+    c.ai.call('organizer.removeView', { source: { kind: 'roomElevation', id: elevationId } });
+    expect(c.ai.call<List>('sheet.list').views.map((v) => v.kind)).toEqual(['view']);
   });
 });

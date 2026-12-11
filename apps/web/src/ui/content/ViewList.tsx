@@ -1,5 +1,6 @@
 // Seznam uložených pohledů ve složkách (návrh šablon a pohledů 3.2, obdoba pohledové mapy Archicadu): název,
 // měřítko, styl, značka úprav „● N“ nebo zámku 🔒; klik vybere, dvojklik otevře, zaškrtávátko pro hromadné změny.
+import { isRenameKey, RenameInput } from './RenameInput.tsx';
 import { viewDiff, type Id, type View } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -33,6 +34,18 @@ export function ViewMark({ s, v }: { s: Session; v: View }) {
 
 function Row({ p, v }: { p: ListProps; v: View }) {
   const { s } = p;
+  const [editing, setEditing] = useState(false);
+  if (editing)
+    return (
+      <li class="view-row">
+        <RenameInput
+          value={v.name}
+          testid="rename-view"
+          onCommit={(name) => s.run('view.rename', { viewId: v.id, name })}
+          done={() => setEditing(false)}
+        />
+      </li>
+    );
   return (
     <li class="view-row">
       <input
@@ -46,8 +59,9 @@ function Row({ p, v }: { p: ListProps; v: View }) {
         data-testid="saved-view"
         data-name={v.name}
         class={v.id === p.selected ? 'active' : ''}
-        title="Klik vybere, dvojklik otevře pohled se všemi jeho nastaveními"
+        title="Klik vybere, dvojklik otevře pohled se všemi jeho nastaveními, F2 přejmenuje"
         onClick={() => p.onSelect(v.id)}
+        onKeyDown={(e) => isRenameKey(e) && (e.preventDefault(), setEditing(true))}
         onDblClick={() => openInActive(s, v.id)}
       >
         <Icon name="plan" size={16} />

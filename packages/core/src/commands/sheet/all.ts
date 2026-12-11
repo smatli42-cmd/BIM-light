@@ -2,9 +2,11 @@
 import { SHEET_FOLDER_COMMANDS } from './folder.ts';
 import { SHEET_DRAWING_COMMANDS } from './place.ts';
 import { SHEET_EDIT_COMMANDS } from './sheet.ts';
+import { ORGANIZER_VIEW_COMMANDS } from './views.ts';
 
 export const SHEET_COMMANDS = [
   ...SHEET_FOLDER_COMMANDS,
   ...SHEET_EDIT_COMMANDS,
   ...SHEET_DRAWING_COMMANDS,
+  ...ORGANIZER_VIEW_COMMANDS,
 ] as const;

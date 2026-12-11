@@ -1,6 +1,8 @@
 // Složení výkresu (návrh výkresových listů 3.5–3.7): papír, ořez, rámeček a razítko jako kresba v mm papíru
 // (měřítko 1) + kresby pohledů, každá ve svém měřítku s převodem na papír a ořezem na rozsah pohledu.
 // Vykreslení (canvas, později PDF) jen kreslí: list zná jádro celý (základy 4, 22).
+import { textWidth } from '../drawing/text-width.ts';
+import { anchorAboveLine, TEXT_DESCENT, TEXT_PAD } from './text-place.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -65,13 +67,15 @@ export function drawingTitle(m: Model, p: PlacedDrawing, look: SheetLook): Primi
   const name = p.drawing.title ?? sourceInfo(m, p.drawing.source)?.name ?? '';
   const scale = p.content ? `  ${'1:' + p.scale}` : '';
   const h = look.g.titleHeight;
-  const base = { x: p.rect.x, y: p.rect.y - TITLE_GAP - h };
   const label = `${p.index}  ${name.toUpperCase()}${scale}`;
+  // Čára titulku pod textem, text nad ní s odsazením (text-place.ts); čára sahá přes celý text.
+  const lineY = p.rect.y - TITLE_GAP - h - TEXT_PAD - TEXT_DESCENT * h;
+  const base = { x: p.rect.x, y: anchorAboveLine(lineY, h) };
   const under: Primitive = {
     kind: 'line',
     points: [
-      { x: base.x, y: base.y - 1 },
-      { x: base.x + Math.max(20, label.length * h * 0.6), y: base.y - 1 },
+      { x: base.x, y: lineY },
+      { x: base.x + Math.max(20, textWidth(label, h) * 1.25), y: lineY },
     ],
     closed: false,
     stroke: look.grid,

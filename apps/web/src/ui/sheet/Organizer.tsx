@@ -1,7 +1,8 @@
 // Organizátor (návrh výkresových listů 3.3, vzor Arditu a Archicadu): sloupce Projekt → Pohledy → Výkresy
 // → Export (připravujeme). Tažení: místo → Pohledy uloží pohled; místo nebo pohled → výkres / složku / prázdno
 // umístí kresbu (do prázdna nový výkres). Totéž tlačítky Nový výkres a Umístit na výkres. Za ?flags=vykresy.
-import { SHEET_FOLDER_PRESETS, sortedSavedViews, type Id } from '@bim-light/core';
+import { organizerViews, SHEET_FOLDER_PRESETS, type Id } from '@bim-light/core';
+import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
@@ -17,23 +18,59 @@ import {
   type PlaceSource,
 } from './organizer-actions.ts';
 import { SheetTree } from './SheetTree.tsx';
+import { renameSource } from './rename.ts';
+import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
 
 const same = (a: PlaceSource | null, b: PlaceSource) => !!a && a.kind === b.kind && a.id === b.id;
 
-function Item(p: { s: Session; src: PlaceSource; label: string; note?: string; testid: string }) {
+interface ItemProps {
+  s: Session;
+  src: PlaceSource;
+  label: string;
+  note?: string;
+  testid: string;
+  /** Odebrat ze sloupce Pohledy (řez, výkres místnosti). */
+  onRemove?: (() => void) | undefined;
+}
+
+/** Položka: klik vybere, tažení umístí, dvojklik nebo F2 přejmenuje (připomínka k V2-4). */
+function Item(p: ItemProps) {
+  const [editing, setEditing] = useState(false);
   const sel = organizerState(p.s)?.source ?? null;
+  if (editing)
+    return (
+      <li>
+        <RenameInput
+          value={p.label}
+          testid="org-rename"
+          onCommit={(name) => renameSource(p.s, p.src, name)}
+          done={() => setEditing(false)}
+        />
+      </li>
+    );
   return (
-    <li>
+    <li class="org-item">
       <button
         class={same(sel, p.src) ? 'active' : ''}
         data-testid={p.testid}
+        title="Klik vybere, táhni na výkres, dvojklik nebo F2 přejmenuje"
         draggable
         onDragStart={(e) => e.dataTransfer?.setData(SOURCE_MIME, JSON.stringify(p.src))}
         onClick={() => pick(p.s, { source: p.src })}
+        onDblClick={() => setEditing(true)}
+        onKeyDown={(e) => isRenameKey(e) && (e.preventDefault(), setEditing(true))}
       >
         <span class="content-name">{p.label}</span>
         {p.note && <span class="muted">{p.note}</span>}
       </button>
+      {p.onRemove && (
+        <IconButton
+          icon="close"
+          label="Odebrat z Pohledů"
+          testid={`${p.testid}-remove`}
+          onClick={p.onRemove}
+        />
+      )}
     </li>
   );
 }
@@ -80,6 +117,7 @@ function ProjectColumn({ s }: { s: Session }) {
 }
 
 function ViewsColumn({ s }: { s: Session }) {
+  const views = organizerViews(s.model);
   const drop = (e: DragEvent) => {
     const d = dragData(e);
     if (!d.source) return;
@@ -88,17 +126,26 @@ function ViewsColumn({ s }: { s: Session }) {
   };
   return (
     <ul class="content-list" data-testid="org-views" onDragOver={(e) => e.preventDefault()} onDrop={drop}>
-      {sortedSavedViews(s.model).map((v) => (
+      {views.map((v) => (
         <Item
           key={v.id}
           s={s}
-          src={{ kind: 'view', id: v.id }}
+          src={{ kind: v.kind, id: v.id }}
           label={v.name}
           note={`1:${v.scale}`}
           testid={`org-view-${v.name}`}
+          onRemove={
+            v.kind === 'view'
+              ? undefined
+              : () => s.run('organizer.removeView', { source: { kind: v.kind, id: v.id } })
+          }
         />
       ))}
-      {!sortedSavedViews(s.model).length && <li class="muted">Přetáhni sem podlaží = uložený pohled.</li>}
+      {!views.length && (
+        <li class="muted">
+          Přetáhni sem podlaží (uloží se jako pohled), řez nebo výkres místnosti (spárořez).
+        </li>
+      )}
     </ul>
   );
 }
@@ -172,8 +219,8 @@ export function Organizer({ s }: { s: Session }) {
           <IconButton icon="close" label="Zavřít" testid="org-close" onClick={() => closeOrganizer(s)} />
         </div>
         <p class="muted">
-          Tažení: Projekt → Pohledy uloží pohled; Projekt nebo Pohled → Výkresy umístí na výkres (do prázdna
-          nový výkres). Dvojklik na výkres ho otevře.
+          Tažení: Projekt → Pohledy (podlaží se uloží jako pohled); Projekt nebo Pohled → Výkresy umístí na
+          výkres (do prázdna nový výkres). Dvojklik na výkres ho otevře, F2 přejmenuje.
         </p>
         <div class="org-cols">
           {col('Projekt', <ProjectColumn s={s} />)}

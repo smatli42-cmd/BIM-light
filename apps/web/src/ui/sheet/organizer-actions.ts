@@ -1,6 +1,6 @@
 // Akce Organizátoru (návrh výkresových listů 3.3): otevření okna, výběr ve sloupcích a přetažení. Model mění
 // jen příkazy jádra (view.save, sheet.place, sheet.move…) – stejně jako AI; každé přetažení = jeden krok Zpět.
-import { workingViewOf, type Id } from '@bim-light/core';
+import type { Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 
@@ -44,14 +44,10 @@ export function pick(s: Session, patch: Partial<OrganizerState>) {
   s.changed();
 }
 
-/** Místo → Pohledy: uloží pohled podlaží z pracovního okna (řez a výkres místnosti už pohled jsou). */
+/** Místo → Pohledy: podlaží se uloží jako pohled, řez a výkres místnosti (spárořez) se zařadí (organizer.addView). */
 export function saveAsView(s: Session, src: PlaceSource) {
-  if (src.kind !== 'storey') {
-    s.toast('Řez a výkres místnosti jsou pohledy samy – táhni je rovnou na výkres.', 'ok');
-    return;
-  }
-  const work = workingViewOf(s.model, src.id);
-  if (work) s.run('view.save', { viewId: work.id });
+  if (src.kind === 'view') return;
+  s.run('organizer.addView', { source: src });
 }
 
 /** Pohled nebo místo → výkres (sheetId), složka (nový výkres v ní) nebo prázdno (nový výkres bez složky). */

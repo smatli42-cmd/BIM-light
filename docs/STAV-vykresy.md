@@ -42,6 +42,10 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 6. AI: příkazy `sheetFolder.*`, `sheet.*`, dotazy `sheet.list`, `sheet.drawings`; krok scénáře
    `ai/scenario-sheets.test.ts`.
 7. Ukázka `?flags=vykresy&ukazka=vykresy` (vymyšlená data, zlatý snímek), nápověda `zaciname/vykresy`.
+8. Připomínky uživatele k 38bc8750: texty razítka a titulku kresby leží nad čarou o odsazení, dlouhá hodnota se
+   zmenší (`sheet/text-place.test.ts`); řez a spárořez jdou do Pohledů a na výkres (`organizer.addView`,
+   scénář AI, e2e); přejmenování F2 / dvojklikem u pohledů, výkresů a složek (e2e). 3D na výkres – rozsah
+   poslán koordinátorovi, čeká.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -56,7 +60,12 @@ V2:
    směru osy x modelu, ve svislé vždy (výšky). Stejný pohled dvakrát na jednom výkrese se odmítne.
 4. **Grafika výkresu** (pera rámečku, razítka, výšky písma) v `display.sheetGraphics`, výchozí pera 5 / 5 / 2.
 5. Organizátor zatím bez klávesové zkratky; klávesy okna výkresu (šipky, Delete, Zpět) jen v aktivním okně.
-6. Na V3: vlastní razítko, text a výkaz na výkrese, Nejmenší formát, export / tisk.
+6. **Texty výkresu:** kotva textu je střed velkých písmen; nad čarou se staví s odsazením 0,6 mm a rezervou
+   0,3 výšky na dolní tahy (`sheet/text-place.ts`); hodnota delší než pole se zmenší (rezerva 25 % na širší
+   písmo). Řádky razítka 14 / 9 / 9 / 9 / 13 / 7 mm (výška 61 mm).
+7. **Sloupec Pohledy** = uložené pohledy podlaží + řezy a výkresy místností s příznakem `inViews` (nepovinný,
+   bez migrace); odebrání z Pohledů nic nemaže.
+8. Na V3: vlastní razítko, text a výkaz na výkrese, Nejmenší formát, export / tisk.
 
 V1:
 
