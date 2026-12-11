@@ -16,7 +16,7 @@ export type RoofMap3 = (x: number, v: number, z: number) => Vec3;
 export function roofWindowPrisms(
   model: Model,
   o: SlabOpening,
-): { prisms: FillPrism[]; map: RoofMap3 } | null {
+): { prisms: FillPrism[]; map: RoofMap3; body: FillBody } | null {
   const f = roofWindowFrame(model, o);
   const type = roofWindowType(model, o);
   const p = o.roofPlace;
@@ -31,7 +31,7 @@ export function roofWindowPrisms(
     height: p.height - 2 * j,
     frameDepth: 0,
   };
-  return { prisms: fillPrisms(body), map };
+  return { prisms: fillPrisms(body), map, body };
 }
 
 /** Tělesa střešního okna (prázdné, když otvor nemá výplň nebo hostitele). */

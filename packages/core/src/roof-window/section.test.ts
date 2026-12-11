@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample } from '../samples/build.ts';
 import { ROOF_WINDOWS_SCENE } from '../samples/scenes-stresni-okna.ts';
@@ -29,6 +31,26 @@ describe(N, () => {
     const expected = 1180 * Math.SQRT1_2 + 90 * Math.SQRT1_2;
     expect(span('x')).toBeCloseTo(expected, 0);
     expect(span('y')).toBeCloseTo(expected, 0);
+  });
+
+  it(`${N}: pohled na jižní rovinu zvenku – značky otevírání u oken v rovině, výlez vzadu ne`, () => {
+    const { m } = scene();
+    const styleId = Object.values(m.display.styles).find((x) => x.name === 'Projekt')?.id;
+    const ids0 = new Set(Object.keys(m.sections));
+    const ed = new Editor(m, { registry: createCoreRegistry(), newId: sequentialIds(9) });
+    const r = ed.execute('section.create', {
+      start: { x: -1000, y: -3000 },
+      end: { x: 11000, y: -3000 },
+      styleId,
+    });
+    expect(r.ok).toBe(true);
+    const id = Object.keys(ed.model.sections).find((k) => !ids0.has(k)) as string;
+    const prims = drawSection(ed.model, id).primitives.filter((p) => p.source.role === 'otvírání');
+    const ids = new Set(prims.map((p) => p.source.elementId));
+    const south = Object.values(m.slabOpenings).filter((o) => o.roofPlace?.edge === 0);
+    expect(south.length).toBe(3);
+    for (const o of south) expect(ids.has(o.id)).toBe(true);
+    expect(ids.size).toBe(3);
   });
 
   it(`${N}: výkres řezu kreslí okno (primitiva s id okna)`, () => {

@@ -2,12 +2,14 @@
 // grafiky, skrytí v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts – rám s křídly jeden
 // kus, sklo zvlášť (bez šrafy, materiál okna není v knihovně).
 import type { Model } from '../model/types.ts';
-import { roofWindowConvex } from '../roof-window/section.ts';
+import { roofWindowConvex, roofWindowMarks } from '../roof-window/section.ts';
+import { partVisible } from '../style/parts.ts';
 import { allSlabOpenings } from '../slab-opening/geometry.ts';
 import { slabOpeningFacts } from '../slab-opening/draw.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
-import { categoryState } from '../view/effective.ts';
+import type { ViewMark } from '../window/view-marks.ts';
+import { categoryState, detailOf } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { convexCut, convexProjection } from './convex-solids.ts';
 import type { CutPiece } from './cut.ts';
@@ -16,7 +18,13 @@ import type { Projected } from './projection.ts';
 import type { Section } from './types.ts';
 
 type Cut = { elementId: string; g: ResolvedEffect; pieces: CutPiece[] };
-type Proj = Projected & { g: ElementGraphics };
+type Proj = Projected & { g: ElementGraphics; marks?: readonly ViewMark[] };
+
+const markOptions = (model: Model, s: Section) => ({
+  opening: partVisible(model.display, s, 'window.viewOpening'),
+  hardware: partVisible(model.display, s, 'window.viewHardware'),
+  detail: detailOf(model.display, s),
+});
 
 export function sectionRoofWindows(model: Model, s: Section, f: SectionFrame): { cut: Cut[]; proj: Proj[] } {
   const cut: Cut[] = [];
@@ -33,7 +41,15 @@ export function sectionRoofWindows(model: Model, s: Section, f: SectionFrame): {
       const pieces = [...convexCut(o.id, '', body, f, s.range), ...convexCut(o.id, '', glass, f, s.range)];
       cut.push({ elementId: o.id, g: g.effect, pieces });
     }
-    for (const p of convexProjection(o.id, solids, f, s.range)) proj.push({ ...p, g });
+    const glass = solids.filter((x) => x.role === 'glass');
+    const rest = solids.filter((x) => x.role !== 'glass');
+    const mainOnly = g.item('window.viewOpening')?.options['mainOnly'] === true;
+    const marks = roofWindowMarks(model, o, f, { ...markOptions(model, s), mainOnly });
+    // Značky leží na skle (nejširší plocha), zakrývají je jen bližší díly.
+    convexProjection(o.id, glass, f, s.range).forEach((p, i) =>
+      proj.push({ ...p, g, ...(i ? {} : { marks }) }),
+    );
+    for (const p of convexProjection(o.id, rest, f, s.range)) proj.push({ ...p, g });
   }
   return { cut, proj };
 }
