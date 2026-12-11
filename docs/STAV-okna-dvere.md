@@ -352,7 +352,7 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     nedostanou (vývojová fáze bez migrací), přidá se ručně. Otvor v IFC je hranol stavebního otvoru kolmo
     ke střeše přes celou skladbu (ostění se nezapisuje), IfcRelVoidsElement ke IfcRoof; svislé otvory
     vikýře v IFC zatím ne. Přesun okna = posun obrysu převedený na posun v rovině a nové SH (každý příkaz,
-    který posune obrys). Sekce „Ve střeše“ v editoru typu čeká na vzor z Arditu (pracovní postup).
+    který posune obrys; otočení a zrcadlení přesune jen střed, okno zůstane rovnoběžné s okapem). Sekce „Ve střeše“ v editoru typu čeká na vzor z Arditu (pracovní postup).
 
 ## Další krok (čeká na uživatele)
 

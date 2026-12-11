@@ -67,4 +67,19 @@ describe(N, () => {
     expect(cx(win(copy as string)) - cx(win(id))).toBeCloseTo(2000, 3);
     expect(win(copy as string).roofPlace?.sill).toBeCloseTo(1100, 3);
   });
+
+  it(`${N}: změna typu, úprava okna a sklonu střechy nejsou přesun – SH a střed po okapu drží`, () => {
+    const { ed, run, id, win } = scene();
+    const s0 = win(id).roofPlace?.s ?? 0;
+    run('roofWindow.update', { id, template: 'stresni-kyvne-114x118' });
+    expect(win(id).roofPlace).toMatchObject({ sill: 1100 });
+    expect(win(id).roofPlace?.s).toBeCloseTo(s0, 3);
+    run('roofWindow.update', { id, sill: 1200 });
+    expect(win(id).roofPlace?.sill).toBeCloseTo(1200, 3);
+    const roofId = win(id).hostIds[0];
+    run('roof.setEdge', { roofId, indices: [win(id).roofPlace?.edge ?? 0], slope: 40 });
+    expect(win(id).roofPlace?.sill).toBeCloseTo(1200, 3);
+    expect(win(id).roofPlace?.s).toBeCloseTo(s0, 3);
+    expect(ed.model.slabOpenings[id]).toBeDefined();
+  });
 });
