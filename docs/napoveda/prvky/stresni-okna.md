@@ -43,6 +43,15 @@ s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
   blíž než 100 mm. Výlez výšky nehlídá. Hranice jsou v projektu (`project.setRoofWindowRules`), převezmou
   se i ze šablony.
 
+## Přesun, 3D, výpis a IFC
+
+- Okno se posouvá a kopíruje běžným přesunem (výběr › Posun, `slabOpening.move`): posun v půdorysu se
+  převede na posun v rovině střechy a nové SH.
+- **Ve 3D** nástroj Střešní okno vkládá klikem do plochy střechy; klik na okno ho vybere.
+- **Výkazy:** *Výpis oken a dveří* má i střešní okna (druh „střešní“), předvolba *Výpis střešních oken*
+  ukáže kód, SH a horní hranu, ovládání, lemování a sklon.
+- **IFC:** okno je `IfcWindow` typu SKYLIGHT, otvor `IfcOpeningElement` kolmo ke střeše vyřízne `IfcRoof`.
+
 ## Typický postup – podkroví
 
 1. Střecha a krov z generátoru (krokve po ~1 m), viz Krov.
