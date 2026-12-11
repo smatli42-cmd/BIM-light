@@ -1,11 +1,11 @@
-# Návrh: střešní okna (2026-12-11)
+# Návrh: střešní okna (2026-12-11) – schváleno uživatelem 2026-12-11
 
 Podnět uživatele: „Teď mi došlo, že nemáme ještě střešní okna. Udělej si průzkum a připrav návrh.“
 Navazuje na základ 19 (otvor v hostiteli, mezi jinými řezy jmenuje i „kolmo k rovině hostitele (střešní
 okno)“), na `rozhodnuti-prvky-stavby.md` › 15 (střešní okno: hostitel střecha, osazení kolmo k rovině, výška
 spodní hrany nad podlahou podkroví; krov u všech otvorů vygeneruje výměny), na `katalog-okna-dvere.md`
-(typ + instance, mřížka polí, značky) a na schválené pravidlo značky otevírání (2026-12-11). Dokument čeká
-na schválení uživatelem. Kód se píše až potom.
+(typ + instance, mřížka polí, značky) a na schválené pravidlo značky otevírání (2026-12-11). **Schváleno
+uživatelem 2026-12-11** („schvaluji střešní okna“); vzor značky neposlal, platí výchozí z Rozhodl Code 6.
 
 ## 1. Jak to vypadá a funguje v praxi
 
