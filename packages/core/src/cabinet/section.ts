@@ -3,7 +3,7 @@
 // šrafou materiálu (každý dílec zvlášť, spáry mezi deskami zůstanou vidět), za rovinou pohledové plochy.
 // Značky: úhlopříčky otevírání na čele dvířek (vrchol na straně závěsů, ČSN 01 3420 jako u oken) a dílce
 // schované za dvířky čárkovaně. Pera a typy čar z položek kresby (funkce grafiky).
-import { isFront } from './roles.ts';
+import { hingeEdges, isFront } from './roles.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -122,8 +122,10 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
           `otevírání ${b.id}`,
         ),
       ];
-    const left = (b.hinge ?? 'left') === 'left';
-    const [uh, uf] = left ? [ul, ur] : [ur, ul];
+    // Varianta A (pokyn uživatele 2026-12-11): čáry z rohů u pantů, vrchol uprostřed strany úchytky.
+    const h = hingeEdges(b);
+    const uh = at(f, toPlan(cf, h.hinge, k.y)).u;
+    const uf = at(f, toPlan(cf, h.handle, k.y)).u;
     const pts = [
       { x: uh, y: z0 },
       { x: uf, y: (z0 + z1) / 2 },

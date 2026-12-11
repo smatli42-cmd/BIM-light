@@ -57,7 +57,10 @@ function viewSide(m: Parameters<typeof cabinetFrame>[0], c: Cabinet, boardId: st
   const d = drawCabinetEditorView(m, c.id, 'front');
   const p = d.primitives.find((x) => x.source.role === `otevírání ${boardId}`);
   if (!p || p.kind !== 'line') throw new Error(`značka ${boardId} chybí`);
-  const [a, apex] = p.points as [Vec2, Vec2];
+  const [a, apex, b] = p.points as [Vec2, Vec2, Vec2];
+  // Varianta A: obě čáry z rohů na straně pantů (stejné u, dole a nahoře), vrchol uprostřed výšky.
+  expect(b.x).toBeCloseTo(a.x, 6);
+  expect(apex.y).toBeCloseTo((a.y + b.y) / 2, 6);
   return a.x > apex.x ? 'right' : 'left';
 }
 

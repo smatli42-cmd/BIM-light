@@ -51,3 +51,18 @@ export const roleThickness = (roles: Partial<Record<BoardRole, RoleSpec>>, r: Bo
 
 /** Pohyblivé čelo (dvířka, čelo zásuvky): v půdorysu zvlášť od korpusu, střecha ho ořízne celým tvarem. */
 export const isFront = (b: { readonly role: BoardRole }) => b.role === 'door' || b.role === 'drawerFront';
+
+/**
+ * Strana pantu dvířek – jediné místo pro půdorys, pohled, řez i editor (připomínka uživatele 2026-12-11):
+ * lokální x skříně roste doprava, jak to vidí člověk stojící před čelem, takže „vpravo“ = hrana x + délka.
+ * Vrací lokální x hrany s panty a x protější hrany (úchytka).
+ */
+export function hingeEdges(b: {
+  readonly hinge?: 'left' | 'right';
+  readonly x: number;
+  readonly length: number;
+}) {
+  const left = (b.hinge ?? 'left') === 'left';
+  const [x0, x1] = [b.x, b.x + b.length];
+  return { hinge: left ? x0 : x1, handle: left ? x1 : x0, left };
+}

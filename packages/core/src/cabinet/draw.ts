@@ -2,7 +2,7 @@
 // a dvířka, jemná = dílce, zakryté (pod jiným dílcem) čárkovaně; značka otevírání dvířek jako u oken.
 // Skříň se kreslí vždy jako pohled shora, rovina řezu ji neprořízne (Rozhodl Code 3, Revit: nábytek se
 // v půdorysu neřeže). Pera a typy čar jen z položek kresby (funkce grafiky, základ 11).
-import { isFront } from './roles.ts';
+import { hingeEdges, isFront } from './roles.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { mul, type Vec2 } from '../geometry/index.ts';
 import { swingMark } from '../geometry/swing.ts';
@@ -30,9 +30,8 @@ export function hiddenFromAbove(boards: readonly Board[], b: Board): boolean {
 /** Body značky otevírání dvířek v půdorysu (otevírá se dopředu, před čelo). */
 export function doorSwing(f: CabinetFrame, b: Board): Vec2[] {
   const k = boardBox(b);
-  const left = (b.hinge ?? 'left') === 'left';
-  const hinge = toPlan(f, left ? k.x : k.x + k.dx, k.y);
-  return swingMark(hinge, mul(f.ex, left ? 1 : -1), mul(f.ey, -1), k.dx);
+  const h = hingeEdges(b);
+  return swingMark(toPlan(f, h.hinge, k.y), mul(f.ex, h.left ? 1 : -1), mul(f.ey, -1), k.dx);
 }
 
 function rect(f: CabinetFrame, k: LocalBox, stroke: Stroke, id: string, role: string): Primitive {
