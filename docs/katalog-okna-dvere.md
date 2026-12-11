@@ -84,8 +84,9 @@ Archicadu – k potvrzení uživatelem.
     všechny otvory, rozhodnutí 2; nad řezem změněno 2026-12-06 rozhodnutím uživatele U1, opraveno téhož dne na dvě tečky, zdroj skripta ČVUT FA). Posuvné dveře: křídlo u líce + šipka.
 17. **Popis** u otvoru (Ardit značka, Archicad Marker): značka typu a pod ní „š × v“ (stavební otvor),
     u okna „P = parapet“; písmo v mm na papíře (základ 29), zapíná se v sadě zobrazení. **[Code]**
-18. **Pohled na okno** (editor, výpis, fasáda): rám, křídla, sklo, značky otvírání ČSN (trojúhelník
-    vrcholem k závěsům, sklopné vrcholem dolů, posuvné šipka). Pohled zvenku: čárkovaně (otvírání dovnitř).
+18. **Pohled na okno** (editor, výpis, fasáda): rám, křídla, sklo, značky otvírání (rozhodnutí
+    uživatele 2026-12-11, STAV-okna-dvere 42): vychází z rohů u závěsů, vrchol uprostřed strany kliky; sklopné
+    ze spodních rohů, vrchol nahoře; posuvné šipka. Pohled zvenku: čárkovaně (otvírání dovnitř).
 19. **3D těleso** z jádra: rám, sloupky, příčky, křídla, sklo (průhledné), parapety, práh, zábradlí; barva
     rámu z typu, sklo z materiálu Sklo. Kruh a oblouk po úsecích.
 20. **Řez** oknem: obrys rámu a skla v rovině řezu (zjednodušeně), parapety; ⏳ profily, překlad.

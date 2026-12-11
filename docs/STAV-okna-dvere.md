@@ -329,7 +329,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 42. **Rozhodnutí uživatele 2026-12-11** (snímek dvířek skříně, rohy popsané „PANTY“): značka otevírání
     v pohledu a řezu – obě čáry vycházejí z rohů na straně pantů, vrchol je uprostřed protější strany
     (klika). Sklopné = z dolních rohů, vrchol nahoře; vyklápěcí = z horních rohů, vrchol dole; platí
-    i pro dveře. Opačně než dřívější kresba podle ČSN 01 3420 (vrchol k závěsům).
+    i pro dveře. Opačně než dřívější kresba podle ČSN 01 3420 (vrchol k závěsům). Pokyn uživatele
+    2026-12-11 „uprav i okna“ změnil i katalog-okna-dvere bod 18.
 
 ## Další krok (čeká na uživatele)
 
