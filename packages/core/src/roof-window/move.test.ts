@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { createEmptyProject } from '../model/create.ts';
+import type { SlabOpening } from '../slab-opening/types.ts';
+
+const N = 'navrh-stresni-okna 3.7 (přesun a kopie běžnými příkazy otvoru)';
+
+function scene() {
+  const newId = sequentialIds();
+  const ed = new Editor(createEmptyProject(newId, 'Test'), { registry: createCoreRegistry(), newId });
+  const storeyId = Object.keys(ed.model.storeys)[0] as string;
+  const run = <T>(name: string, p: unknown): T => {
+    const r = ed.execute(name, p);
+    if (!r.ok) throw new Error(`${name}: ${r.error.message}`);
+    return r.created as T;
+  };
+  const typeId = Object.values(ed.model.roofTypes).find((t) => t.name.startsWith('Šikmá'))?.id;
+  run('roof.create', {
+    storeyId,
+    typeId,
+    rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+    shape: 'gable',
+    slope: 45,
+    refOffset: 800,
+  });
+  const [id] = run<string[]>('roofWindow.place', {
+    point: { x: 3000, y: 2000 },
+    template: 'stresni-kyvne-78x118',
+    sill: 1100,
+  });
+  const win = (k: string) => ed.model.slabOpenings[k] as SlabOpening;
+  return { ed, run, id: id as string, win };
+}
+
+const cx = (o: SlabOpening) => o.outline.reduce((s, p) => s + p.x, 0) / o.outline.length;
+const cy = (o: SlabOpening) => o.outline.reduce((s, p) => s + p.y, 0) / o.outline.length;
+
+describe(N, () => {
+  it(`${N}: posun po okapu o 500 – okno se posune v rovině, obrys s ním`, () => {
+    const { run, id, win } = scene();
+    const before = win(id);
+    run('slabOpening.move', { openingIds: [id], vector: { x: 500, y: 0 } });
+    const after = win(id);
+    expect(Math.abs((after.roofPlace?.s ?? 0) - (before.roofPlace?.s ?? 0))).toBeCloseTo(500, 3);
+    expect(cx(after) - cx(before)).toBeCloseTo(500, 3);
+    expect(after.roofPlace?.sill).toBeCloseTo(1100, 3);
+  });
+
+  it(`${N}: posun do svahu o 300 v půdorysu – spodní hrana výš o 300 (sklon 45°)`, () => {
+    const { run, id, win } = scene();
+    const before = win(id);
+    run('slabOpening.move', { openingIds: [id], vector: { x: 0, y: 300 } });
+    const after = win(id);
+    expect(after.roofPlace?.sill).toBeCloseTo(1400, 3);
+    expect(cy(after) - cy(before)).toBeCloseTo(300, 3);
+  });
+
+  it(`${N}: kopie – původní zůstane, kopie leží o vektor dál`, () => {
+    const { run, id, win } = scene();
+    const [copy] = run<string[]>('slabOpening.move', {
+      openingIds: [id],
+      vector: { x: 2000, y: 0 },
+      copy: true,
+    });
+    expect(cx(win(copy as string)) - cx(win(id))).toBeCloseTo(2000, 3);
+    expect(win(copy as string).roofPlace?.sill).toBeCloseTo(1100, 3);
+  });
+});
