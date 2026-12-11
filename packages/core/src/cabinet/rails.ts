@@ -26,6 +26,20 @@ function bodyY(c: Cabinet): [number, number] | null {
   return [Math.min(...ks.map((k) => k.y)), Math.max(...ks.map((k) => k.y + k.dy))];
 }
 
+/** Id šatní tyče ve výběru editoru (`rail:<přihrádka>`, připomínka uživatele 2026-12-11 / 10). */
+export const RAIL_PREFIX = 'rail:';
+export const isRailId = (id: string) => id.startsWith(RAIL_PREFIX);
+
+/** Cesta přihrádky šatní tyče z id `rail:0.1` (kořen `rail:r`). */
+export function railPath(id: string): number[] {
+  const k = id.slice(RAIL_PREFIX.length);
+  return k === 'r' ? [] : k.split('.').map(Number);
+}
+
+/** Kvádr tyče podle id (null = tyč už není). */
+export const railBox = (c: Cabinet, id: string): LocalBox | null =>
+  cabinetRails(c).find((r) => RAIL_PREFIX + r.key === id)?.box ?? null;
+
 export function cabinetRails(c: Cabinet): CabinetRail[] {
   const y = bodyY(c);
   if (!y) return [];

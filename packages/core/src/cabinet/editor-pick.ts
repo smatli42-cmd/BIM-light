@@ -4,6 +4,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { editorBoardRects, type CabinetEditorDrawing } from './editor-view.ts';
 import { boardBox, cabinetFrame, toLocal } from './frame.ts';
+import { cabinetRails, RAIL_PREFIX } from './rails.ts';
 import type { Cabinet } from './types.ts';
 
 /** Id dílců pod bodem p (souřadnice kresby pohledu), nejbližší k pozorovateli první; tol = přesah. */
@@ -18,8 +19,8 @@ export function editorBoardsAt(
   if (view === 'plan') {
     // Půdorys: shora – nejvyšší dílec první.
     const q = toLocal(cabinetFrame(m, c), p);
-    return c.boards
-      .map((b) => ({ b, k: boardBox(b) }))
+    const rails = cabinetRails(c).map((r) => ({ b: { id: RAIL_PREFIX + r.key }, k: r.box }));
+    return [...c.boards.map((b) => ({ b, k: boardBox(b) })), ...rails]
       .filter(
         ({ k }) => q.x >= k.x - tol && q.x <= k.x + k.dx + tol && q.y >= k.y - tol && q.y <= k.y + k.dy + tol,
       )

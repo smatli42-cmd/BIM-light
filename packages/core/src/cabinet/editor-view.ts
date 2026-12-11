@@ -2,6 +2,7 @@
 // dočasný řez – neukládá se, kreslí ho stejné jádro jako řezy projektu (section/draw.ts, cabinet/section.ts),
 // z kresby zůstane jen skříň (připomínka uživatele 2026-12-11 / 2). Měřítko 1 : 20, podrobnost jemná
 // (Rozhodl Code editoru 5).
+import { isRailId } from './rails.ts';
 import { newSection } from '../commands/section/shape.ts';
 import type { Drawing } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
@@ -122,7 +123,8 @@ export function editorBoardRects(
   const f = effectiveFrame(m.sectionPresets, cabinetEditorSection(m, c, view, at));
   const by = new Map<string, { u: number[]; z: number[]; d: number[] }>();
   for (const x of cabinetSolids(m, c)) {
-    if (x.boardId === 'cover' || x.boardId.includes(':')) continue;
+    // Kování ne; šatní tyč ano – jde vybrat jako dílec (připomínka uživatele 2026-12-11 / 10).
+    if (x.boardId === 'cover' || (x.boardId.includes(':') && !isRailId(x.boardId))) continue;
     const acc = by.get(x.boardId) ?? { u: [], z: [], d: [] };
     for (const p of x.faces.flat()) {
       const q = toFrame(f, p);

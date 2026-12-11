@@ -1,7 +1,7 @@
 // Pravý panel editoru skříně (připomínka uživatele 2026-12-11 / 6): krátké vlastnosti výběru – vybraný
 // dílec (rozměry, materiál, role, pant), vybrané přihrádky (obsah, velikost), bez výběru skříň (rozměry,
 // role a materiály). Úpravy struktury jsou v liště ikon nad pohledem.
-import { barOfBoard, type Cabinet } from '@bim-light/core';
+import { barOfBoard, cabinetRails, isRailId, RAIL_PREFIX, type Cabinet } from '@bim-light/core';
 import { Num } from '../stair/StairFields.tsx';
 import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
@@ -23,8 +23,20 @@ function DoubleGap({ s, c, boardId }: { s: Session; c: Cabinet; boardId: string 
   );
 }
 
+/** Vybraná šatní tyč (připomínka uživatele 2026-12-11 / 10): délka; Delete ji odebere. */
+function RailProps({ c, id }: { c: Cabinet; id: string }) {
+  const r = cabinetRails(c).find((x) => RAIL_PREFIX + x.key === id);
+  return (
+    <div data-testid="rail-props">
+      <h3>Šatní tyč</h3>
+      <p class="hint">Délka {r?.length ?? 0} mm, oválná 30 × 15. Delete ji odebere (Ctrl+Z vrátí).</p>
+    </div>
+  );
+}
+
 export function EditorProps({ s, c }: { s: Session; c: Cabinet }) {
   const boards = pickedBoardsOf(c.id);
+  if (boards[0] && isRailId(boards[0])) return <RailProps c={c} id={boards[0]} />;
   const spaces = pickedSpacesOf(c.id);
   const b = c.boards.find((x) => x.id === boards[0]);
   if (b)

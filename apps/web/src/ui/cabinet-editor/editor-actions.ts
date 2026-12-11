@@ -4,8 +4,10 @@
 import {
   BAR_LENGTHS,
   drawerCount,
+  isRailId,
   laidSpaces,
   nodeAt,
+  railPath,
   spacesOf,
   type Cabinet,
   type CabinetHandleKind,
@@ -149,9 +151,17 @@ export function equal(s: Session, c: Cabinet) {
 /** Smazat: vybrané dílce; u přihrádek vyprázdnit (otevřená, bez polic). */
 export function remove(s: Session, c: Cabinet) {
   if (deletePickedDim(s, c.id) || deletePickedAutoDims(s, c.id)) return;
-  const boards = pickedBoardsOf(c.id);
-  if (boards.length) {
-    const r = s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: [...boards] });
+  const picked = pickedBoardsOf(c.id);
+  if (picked.length) {
+    // Šatní tyč (rail:…) je kování přihrádky: Delete ji odebere (připomínka uživatele 2026-12-11 / 10).
+    const rails = picked.filter(isRailId);
+    const boards = picked.filter((id) => !isRailId(id));
+    const mark = s.editor.mark();
+    for (const id of rails) s.run('cabinet.setSpace', { cabinetId: c.id, path: railPath(id), rail: false });
+    const r = boards.length
+      ? s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: boards })
+      : { ok: true };
+    if (rails.length + (boards.length ? 1 : 0) > 1) s.editor.squash(mark, 'Smazat');
     if (r.ok) pickBoard(s, c.id, null);
     return;
   }
