@@ -66,6 +66,22 @@ describe('výkresy V2 – složky, číslování, umístění', () => {
     expect(num(b)).toBe('A.002');
   });
 
+  it(`${T} / 3.4: ruční číslo, které už má jiný výkres, se odmítne s hláškou a číslo se nezmění`, () => {
+    const s = setup();
+    const [a] = s.ids('sheet.create', { folderId: s.folderId, name: 'A' });
+    const [b] = s.ids('sheet.create', { folderId: s.folderId, name: 'B' });
+    s.ids('sheet.update', { sheetId: a, number: 'D.1.1.10' });
+    const before = s.m();
+    const dup = s.editor.execute('sheet.update', { sheetId: b, number: ' d.1.1.10 ' });
+    expect(dup.ok).toBe(false);
+    if (!dup.ok) expect(dup.error.message).toContain('D.1.1.10');
+    expect(s.m()).toBe(before);
+    // I automatické číslo jiného výkresu je obsazené (B má teď D.1.1.02, A ruční D.1.1.10).
+    expect(s.editor.execute('sheet.update', { sheetId: a, number: 'D.1.1.02' }).ok).toBe(false);
+    // Vlastní číslo znovu zapsat jde.
+    expect(s.editor.execute('sheet.update', { sheetId: a, number: 'D.1.1.10' }).ok).toBe(true);
+  });
+
   it(`${T} / 3.4: smazání složky nechá výkresy bez složky; předvolby mají i Atypy a Interiér (interiér 4.7)`, () => {
     const s = setup();
     const [a] = s.ids('sheet.create', { folderId: s.folderId });

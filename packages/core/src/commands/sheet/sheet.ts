@@ -1,12 +1,12 @@
 // Příkazy výkresů (návrh výkresových listů 3.4, 3.5, 3.9): nový výkres, úprava (název, číslo, vyřazení
 // z číslování, formát, údaje výkresu), přesun mezi složkami / v pořadí a smazání (pohledy zůstanou).
 import { DEFAULT_FORMAT } from '../../sheet/formats.ts';
-import { nextOrder, sheetsInFolder } from '../../sheet/folders.ts';
+import { nextOrder, sheetNumber, sheetsInFolder } from '../../sheet/folders.ts';
 import { TITLE_BLOCK_CZ } from '../../sheet/title-block.ts';
 import { SHEET_DATA_KEYS, type Sheet, type SheetData, type SheetFormat } from '../../sheet/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
-import { defineCommand } from '../types.ts';
+import { defineCommand, fail } from '../types.ts';
 import { checkFormat, folderParam, FORMAT_SCHEMA, putSheet, reorder, sheetOf } from './common.ts';
 
 const FOLDER: JsonSchema = { oneOf: [S.id, { type: 'null' }], description: 'id složky; null = bez složky' };
@@ -57,6 +57,16 @@ type UpdateParams = {
   data?: Partial<Record<keyof SheetData, string | null>>;
 };
 
+/** Ruční číslo nesmí mít jiný výkres (ani jako automatické); velikost písmen se nerozlišuje. */
+function checkNumberFree(model: Model, sheetId: string, number: string | undefined) {
+  if (!number) return;
+  const key = number.toLocaleUpperCase('cs');
+  const other = Object.values(model.sheets).find(
+    (o) => o.id !== sheetId && sheetNumber(model, o).toLocaleUpperCase('cs') === key,
+  );
+  if (other) fail('invalid', `Číslo ${sheetNumber(model, other)} už má jiný výkres – zvol jiné`);
+}
+
 /** Údaje výkresu: text přepíše, null nebo prázdný text vrátí výchozí hodnotu z projektu. */
 function mergeData(data: SheetData, patch: UpdateParams['data']): SheetData {
   const merged = { ...data, ...patch } as Record<string, string | null | undefined>;
@@ -96,6 +106,7 @@ export const sheetUpdate = defineCommand<UpdateParams>({
     const { name: _n, number: _no, unnumbered: _u, ...rest } = s;
     const name = p.name === undefined ? s.name : p.name.trim();
     const number = p.number === undefined ? s.number : p.number?.trim() || undefined;
+    if (p.number !== undefined) checkNumberFree(model, s.id, number);
     const unnumbered = p.unnumbered ?? s.unnumbered;
     const next: Sheet = {
       ...rest,

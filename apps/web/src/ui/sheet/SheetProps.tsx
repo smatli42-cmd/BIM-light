@@ -32,7 +32,12 @@ function Field(p: {
   type?: 'text' | 'date';
   onSet: (v: string) => void;
 }) {
-  const change = (e: { currentTarget: { value: string } }) => p.onSet(e.currentTarget.value);
+  // Odmítnutý zápis (např. obsazené číslo) model nezmění – pole se vrátí na hodnotu z modelu; úspěch ji přepíše.
+  const change = (e: { currentTarget: { value: string } }) => {
+    const el = e.currentTarget;
+    p.onSet(el.value);
+    el.value = p.value;
+  };
   const common = { 'data-testid': p.testid, value: p.value, onChange: change };
   return (
     <label class="pi-row">

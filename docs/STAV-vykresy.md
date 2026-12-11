@@ -30,7 +30,7 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 ## V2 – akceptační list (návrh 3.3–3.7, 3.9; výkres interiéru 4.7)
 
 1. Složky z předvoleb (C, D.1.1, D.1.2, D.1.3, Atypy AT, Interiér I) číslují výkresy samy (`D.1.1.01`);
-   přesun přečísluje, ruční číslo zůstane, Nečíslovat. → `sheet/sheet.test.ts`, e2e `vykresy.spec.ts`.
+   přesun přečísluje, ruční číslo zůstane, Nečíslovat; číslo jiného výkresu se odmítne s hláškou. → `sheet/sheet.test.ts`, e2e `vykresy.spec.ts`.
 2. Kresba = živý odkaz na uložený pohled, řez / pohled nebo výkres místnosti; změna modelu nebo měřítka se
    na výkrese projeví; smazaný pohled = „chybí pohled“. → `sheet.test.ts`.
 3. Razítko CZ se vyplní z informací o projektu a výkresu (část = složka, měřítko / „dle výkresu“, výkres

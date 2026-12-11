@@ -8,7 +8,12 @@ const T = 'navrh-vykresove-listy / V2';
 interface Model {
   sheets: Record<
     string,
-    { id: string; data: Record<string, string>; drawings: { id: string; at: { x: number; y: number } }[] }
+    {
+      id: string;
+      number?: string;
+      data: Record<string, string>;
+      drawings: { id: string; at: { x: number; y: number } }[];
+    }
   >;
   views: Record<string, { saved: boolean; name: string }>;
 }
@@ -57,6 +62,13 @@ test(`${T}: výkres z ukázky – otevřít, posunout kresbu tahem, Zpět, vypra
   await expect
     .poll(async () => (await model(page)).sheets[before.id]!.drawings[0]!.at.x)
     .toBeCloseTo(first.at.x, 6);
+
+  // Číslo, které už má jiný výkres (AT.01): hláška, číslo zůstane automatické.
+  await page.getByTestId('sheet-number').fill('AT.01');
+  await page.getByTestId('sheet-number').press('Tab');
+  await expect(page.getByTestId('toast').last()).toContainText('AT.01');
+  await expect(page.getByTestId('sheet-number')).toHaveValue('');
+  expect((await model(page)).sheets[before.id]!.number).toBeUndefined();
 
   await page.getByTestId('sheet-data-drawnBy').fill('K. Jiný');
   await page.getByTestId('sheet-data-drawnBy').press('Tab');

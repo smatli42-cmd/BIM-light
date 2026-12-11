@@ -1,5 +1,6 @@
 // Výkres v pracovním okně (návrh výkresových listů 3.5): záhlaví se záložkami, výběrem výkresu, formátem
 // a razítkem, pod ním papír s kresbami a vpravo panel vlastností (výkres, vybraná kresba). Za ?flags=vykresy.
+import { CanvasOverlays } from '../Overlays.tsx';
 import { CUSTOM_FORMAT, formatDef, SHEET_FORMATS, sheetName, sheetNumber, type Sheet } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -81,6 +82,7 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
             Výkres · {label(s, sh)}
           </span>
           <SheetCanvas s={s} sheetId={sh.id} index={index} onSelect={setSelected} />
+          {index === s.active && <CanvasOverlays session={s} />}
         </main>
         {!suffix && <SheetProps s={s} sh={sh} selected={selected} />}
       </div>
