@@ -31,7 +31,8 @@ test('navrh-nabytek-na-miru 4 / N1: nástroj Skříň – klik vloží korpus, v
   await expect.poll(async () => (await cabinets(page)).length).toBe(1);
   const [c] = await cabinets(page);
   expect(c?.size).toEqual({ width: 800, height: 2000, depth: 600 });
-  expect(c?.boards.filter((b) => b.role === 'door')).toHaveLength(2);
+  // Připomínka uživatele 2026-12-11 / 3: výchozí prázdný korpus – dvířka, police a zásuvky přidá editor.
+  expect(c?.boards.filter((b) => b.role === 'door')).toHaveLength(0);
   await page.keyboard.press('Escape');
   // Bod kliku je střed šířky na čele; skříň sahá 600 mm dozadu (+y při natočení 0).
   await clickAt(page, 0, 300);

@@ -1,4 +1,5 @@
-// Výchozí nastavení nové skříně (nástroj Skříň, návrh nábytku N1): rozměry a parametry pomůcky korpus.
+// Výchozí nastavení nové skříně (nástroj Skříň, návrh nábytku N1): rozměry a parametry pomůcky korpus;
+// výchozí prázdný korpus – police, dvířka a zásuvky se přidají v editoru (připomínka uživatele 2026-12-11).
 // Stav rozhraní mimo model, jeden na session.
 import type { Session } from './session.ts';
 
@@ -17,7 +18,7 @@ const states = new WeakMap<Session, CabinetDefaults>();
 export function cabinetDefaults(s: Session): CabinetDefaults {
   let d = states.get(s);
   if (!d) {
-    d = { width: 800, height: 2000, depth: 600, plinth: 80, shelves: 3, doors: 2, mark: '' };
+    d = { width: 800, height: 2000, depth: 600, plinth: 80, shelves: 0, doors: 0, mark: '' };
     states.set(s, d);
   }
   return d;
