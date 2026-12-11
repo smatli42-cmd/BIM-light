@@ -8,6 +8,7 @@ import { useKeepInside } from './keep-inside.ts';
 import { PetPalette } from './PetPalette.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
 import { useCursor } from './use-session.ts';
+import { is3DFocused } from '../view3d/state.ts';
 
 function ValueEditor({ s }: { s: Session }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -98,18 +99,25 @@ export function CanvasOverlays({ session }: { session: Session }) {
       <HoverCard s={s} />
       <Menu s={s} />
       <ValueEditor s={s} />
-      <div class="toasts">
-        {s.toasts.map((t) => (
-          <div key={t.id} class={`toast ${t.kind}`} data-testid="toast">
-            {t.text}
-            {t.action && (
-              <button data-testid="toast-action" onClick={() => t.action?.run()}>
-                {t.action.label}
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
+      {!is3DFocused(s) && <Toasts s={s} />}
     </>
+  );
+}
+
+/** Hlášky (toasty) – v aktivním 2D okně, nebo ve 3D okně, když se pracuje v něm (dřív ve 3D chyběly, chyba od uživatele 2026-12-11). */
+export function Toasts({ s }: { s: Session }) {
+  return (
+    <div class="toasts">
+      {s.toasts.map((t) => (
+        <div key={t.id} class={`toast ${t.kind}`} data-testid="toast">
+          {t.text}
+          {t.action && (
+            <button data-testid="toast-action" onClick={() => t.action?.run()}>
+              {t.action.label}
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }

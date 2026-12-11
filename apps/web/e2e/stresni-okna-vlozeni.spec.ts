@@ -33,7 +33,10 @@ test(`${P}: klik do roviny střechy v půdorysu vloží okno se středem v bodě
 
 test(`${P}: ve 3D klik do střechy vloží okno`, async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=stresni-okna&ukazka=stresni-okna&3d');
+  await page.goto('./?flags=stresni-okna&ukazka=stresni-okna');
+  await page.waitForFunction(() => !!window.__bim);
+  // 3D jako uživatel: Obsah › 3D otevře 3D záložku místo půdorysu.
+  await page.getByText('3D', { exact: true }).last().click();
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   const roofId = await page.evaluate(
     () => Object.values(window.__bim!.model().elements).find((e) => e.category === 'roof')!.id,
@@ -48,4 +51,9 @@ test(`${P}: ve 3D klik do střechy vloží okno`, async ({ page }) => {
   await expect.poll(() => page.evaluate((x) => window.__bim3d!.pageOf(x), id)).not.toBeNull();
   const w = (await page.evaluate((x) => window.__bim3d!.pageOf(x), id))!;
   expect(Math.hypot(w.x - at.x, w.y - at.y)).toBeLessThan(40);
+  // Klik mimo střechu (roh plátna, obloha): hláška je vidět i ve 3D okně (dřív se ukázala jen v půdorysu).
+  const box = (await page.getByTestId('canvas-3d').boundingBox())!;
+  await page.mouse.click(box.x + 10, box.y + 10);
+  await expect(page.getByTestId('toast')).toBeVisible();
+  await expect(page.getByTestId('toast')).toContainText('Klikni do šikmé plochy střechy');
 });

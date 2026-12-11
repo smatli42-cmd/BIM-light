@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { setScreen } from '../ui/bottom/groups.tsx';
 import { ElementCard } from '../ui/HoverCard.tsx';
+import { Toasts } from '../ui/Overlays.tsx';
 import { IconButton } from '../ui/icons/Icon.tsx';
 import { useSession } from '../ui/use-session.ts';
 import type { DragTool } from './camera-rig.ts';
@@ -227,6 +228,7 @@ export function View3DWindow({ s }: { s: Session }) {
         )}
         <InfoToggle s={s} />
         {error && <p class="view3d-error">{error}</p>}
+        {st.focused && <Toasts s={s} />}
       </main>
     </section>
   );
