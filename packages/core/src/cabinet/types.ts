@@ -204,6 +204,8 @@ export interface CorpusParams {
 export interface CabinetType {
   readonly id: Id;
   readonly name: string;
+  /** Kategorie v nabídce Nábytek (catalog.ts, CABINET_CATEGORIES); chybí = Vlastní. */
+  readonly category?: string;
   readonly source?: LibraryRef;
   readonly body: CabinetBody;
 }

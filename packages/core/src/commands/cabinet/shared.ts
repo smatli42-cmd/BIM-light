@@ -108,3 +108,15 @@ export function checkCorpus(p: CorpusParams, roles: Readonly<Record<BoardRole, R
 export function checkMaterial(m: Model, id: Id | null | undefined): void {
   if (id && !m.materials[id]) fail('not-found', `Materiál ${id} neexistuje`);
 }
+
+/** Nová skříň od nuly (připomínka uživatele 2026-12-11 – 1): tloušťka desek korpusu a polic. */
+export function withThickness<T extends { roles: Record<BoardRole, RoleSpec> }>(
+  r: T,
+  t: number | undefined,
+): T {
+  if (t === undefined) return r;
+  const roles = { ...r.roles };
+  for (const k of ['carcass', 'shelfFixed', 'shelfAdjustable'] as const)
+    roles[k] = { ...roles[k], thickness: t };
+  return { ...r, roles };
+}

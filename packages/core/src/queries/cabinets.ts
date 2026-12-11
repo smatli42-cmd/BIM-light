@@ -1,6 +1,7 @@
 // Dotaz na skříně (návrh nábytku N1): poloha, rozměry, nastavení rolí a dílce – stejná data jako info box.
 // AI vidí totéž co UI (základ 15).
 import { allCabinets } from '../cabinet/draw-view.ts';
+import { furnitureCatalog } from '../cabinet/catalog.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
 import { boardMaterialId } from '../cabinet/materials.ts';
 import { ROLE_NAMES } from '../cabinet/roles.ts';
@@ -95,7 +96,7 @@ export const cabinetTypeList = defineQuery<Record<string, never>, unknown>({
   label: 'Knihovna skříní',
   description:
     'Typy skříní v knihovně skříní projektu (připomínka uživatele – uložit a vložit skříň): id, name, ' +
-    'size (šířka, výška, hloubka, mm) a source (odkaz na knihovnu, když typ přišel z šablony). Vložení: cabinetType.place.',
+    'category (nabídka Nábytek), size (šířka, výška, hloubka, mm) a source (odkaz na knihovnu, když typ přišel z šablony). Vložení: cabinetType.place.',
   group: 'Nábytek',
   params: S.object({}, []),
   run: (m: Model) =>
@@ -104,8 +105,21 @@ export const cabinetTypeList = defineQuery<Record<string, never>, unknown>({
       return {
         id: t.id,
         name: t.name,
+        category: t.category ?? 'custom',
         size: c ? { width: c.width, height: c.height, depth: c.depth } : null,
         source: t.source ?? null,
       };
     }),
+});
+
+export const furnitureCatalogQuery = defineQuery<{ search?: string }, unknown>({
+  name: 'furniture.catalog',
+  label: 'Nabídka Nábytek',
+  description:
+    'Nabídka Nábytek (po vzoru Revitu): druhy nábytku (cabinet, chair, table) → kategorie → položky ' +
+    '(source template = vestavěná šablona, vložení cabinet.create + cabinet.fromTemplate; source type = typ ' +
+    'z knihovny skříní, vložení cabinetType.place). search filtruje podle názvu (bez diakritiky).',
+  group: 'Nábytek',
+  params: S.object({ search: { type: 'string', description: 'hledaný text' } }, []),
+  run: (m: Model, p) => furnitureCatalog(m, p.search ?? ''),
 });

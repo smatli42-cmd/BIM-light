@@ -3,7 +3,7 @@
 import { corpusBoards } from '../../cabinet/corpus.ts';
 import { spacesFromCorpus } from '../../cabinet/spaces.ts';
 import { againstWall } from '../../cabinet/place.ts';
-import type { BoardRole, Cabinet, RoleSpec } from '../../cabinet/types.ts';
+import type { Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
@@ -17,6 +17,7 @@ import {
   defaultRoles,
   GROUP,
   putCabinet,
+  withThickness,
   type CorpusInput,
 } from './shared.ts';
 
@@ -114,12 +115,3 @@ export const cabinetCreate = defineCommand<CreateParams>({
     return { model: putCabinet(r.model, c), created: [c.id] };
   },
 });
-
-/** Nová skříň od nuly (připomínka uživatele 2026-12-11 – 1): tloušťka desek korpusu a polic. */
-function withThickness<T extends { roles: Record<BoardRole, RoleSpec> }>(r: T, t: number | undefined): T {
-  if (t === undefined) return r;
-  const roles = { ...r.roles };
-  for (const k of ['carcass', 'shelfFixed', 'shelfAdjustable'] as const)
-    roles[k] = { ...roles[k], thickness: t };
-  return { ...r, roles };
-}

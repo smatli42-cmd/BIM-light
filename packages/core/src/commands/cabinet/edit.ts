@@ -18,6 +18,7 @@ import {
   GROUP,
   putCabinet,
   ROLE_ENUM,
+  withThickness,
   type CorpusInput,
 } from './shared.ts';
 
@@ -57,17 +58,35 @@ export const cabinetUpdate = defineCommand<UpdateParams>({
   },
 });
 
-export const cabinetSetCorpus = defineCommand<Partial<CorpusInput> & { cabinetId: Id }>({
+type SetCorpus = Partial<CorpusInput> & { cabinetId: Id; thickness?: number; back?: boolean };
+
+/** Záda zapnout / vypnout = odebrat / přidat klíč `back` mezi trvale smazané dílce. */
+function withBack(c: Cabinet, back: boolean | undefined): Cabinet {
+  if (back === undefined) return c;
+  const rest = (c.removed ?? []).filter((k) => k !== 'back');
+  return { ...c, removed: back ? rest : [...rest, 'back'] };
+}
+
+export const cabinetSetCorpus = defineCommand<SetCorpus>({
   name: 'cabinet.setCorpus',
   label: 'Rozměry skříně',
   description:
     'Pomůcka korpus na existující skříni: nové rozměry (width, height, depth), sokl, počet polic a dvířek; ' +
     'co chybí, zůstane z posledního použití. Dílce se přestaví; přihrádky zůstanou (počet polic, dvířka ' +
-    'nebo závěs je nahradí jednou přihrádkou), ručně upravené (zamčené) a ruční dílce zůstanou, jak jsou.',
+    'nebo závěs je nahradí jednou přihrádkou), ručně upravené (zamčené) a ruční dílce zůstanou, jak jsou. ' +
+    'thickness = tloušťka desek korpusu a polic, back = záda ano / ne (úvodní formulář nové skříně).',
   group: GROUP,
-  params: S.object({ cabinetId: S.id, ...CORPUS_FIELDS }, ['cabinetId']),
-  run(model, { cabinetId, ...p }) {
-    const c = cabinetOf(model, cabinetId);
+  params: S.object(
+    {
+      cabinetId: S.id,
+      ...CORPUS_FIELDS,
+      thickness: S.number('tloušťka desek korpusu a polic (mm)', { minimum: 6, maximum: 60 }),
+      back: { type: 'boolean', description: 'záda skříně; false = bez zad' },
+    },
+    ['cabinetId'],
+  ),
+  run(model, { cabinetId, thickness, back, ...p }) {
+    const c = withBack(withThickness(cabinetOf(model, cabinetId), thickness), back);
     const box = c.corpus ?? {
       width: 600,
       height: 2000,

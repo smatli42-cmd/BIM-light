@@ -9,6 +9,8 @@ import type { CabinetSpace, CorpusParams, SpaceFront, SpaceNode } from './types.
 export interface CabinetTemplate {
   readonly key: string;
   readonly name: string;
+  /** Kategorie v nabídce Nábytek (catalog.ts). */
+  readonly category: string;
   readonly width: number;
   readonly height: number;
   readonly depth: number;
@@ -37,6 +39,7 @@ const split = (dir: 'cols' | 'rows', children: SpaceNode[], sizes?: (number | nu
 export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
   {
     key: 'doors',
+    category: 'wardrobe',
     name: 'Skříň s dvířky',
     width: 800,
     height: 2000,
@@ -46,6 +49,7 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
   },
   {
     key: 'wardrobe',
+    category: 'wardrobe',
     name: 'Šatní skříň (tyč + police)',
     ...{ width: 1000, height: 2200, depth: 600, plinth: 80 },
     spaces: split(
@@ -62,6 +66,7 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
   },
   {
     key: 'attic',
+    category: 'wardrobe',
     name: 'Podkrovní (pod šikminu)',
     ...{ width: 1600, height: 1300, depth: 600, plinth: 80 },
     spaces: split('cols', [
@@ -72,6 +77,7 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
   },
   {
     key: 'kitchen-base',
+    category: 'kitchen-base',
     name: 'Kuchyňská spodní',
     ...{ width: 600, height: 850, depth: 560, plinth: 100 },
     spaces: split(
@@ -82,12 +88,14 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
   },
   {
     key: 'kitchen-upper',
+    category: 'kitchen-upper',
     name: 'Kuchyňská horní',
     ...{ width: 600, height: 720, depth: 320, plinth: 0, elevation: 1450 },
     spaces: sp('door', { hinge: 'left', shelves: 2 }),
   },
   {
     key: 'chest',
+    category: 'chest',
     name: 'Komoda se zásuvkami',
     ...{ width: 800, height: 900, depth: 450, plinth: 80 },
     spaces: sp('drawers', { drawers: 4, handle: { kind: 'bar', length: 128 } }),
