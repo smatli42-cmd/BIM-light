@@ -59,13 +59,13 @@ function planDims(c: SampleContext, cabinetId: string) {
     viewId: c.viewId,
     kind: 'linear',
     refs: [ref(l.id, 5), ref(r.id, 5)],
-    offset: 0,
+    offset: 400,
   });
   c.run('dimension.create', {
     viewId: c.viewId,
     kind: 'linear',
     refs: [ref(l.id, 3), ref(r.id, 1)],
-    offset: 0,
+    offset: -650,
   });
 }
 
