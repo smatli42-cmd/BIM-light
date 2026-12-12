@@ -60,6 +60,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | 54-3 | nízký | B | Plátno poznává 2D kresbu a šrafy podle českého textu role primitiva (`render/renderer.ts`, viz 36-1). |
 | K3-2 ([stav](STAV-vykon.md)) | nízký | C | Hledání pod kurzorem prochází všechny stěny podlaží bez prostorového indexu. |
 | K4-2 ([stav](STAV-zpet-znovu.md)) | nízký | A | Příkaz od AI během rozdělaného nástroje nástroj neohlásí – nástroj může držet prvek, který AI smazala. |
+| I1-1 ([stav](STAV-interier.md)) | nízký | A | Odkazová čára popisky 2D kresby padá do hranic kouzelné hůlky jako obyčejná čára (`region/wand.ts`, `drafting/path.ts`). |
 
 ## 3D
 

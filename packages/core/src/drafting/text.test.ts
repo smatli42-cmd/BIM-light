@@ -67,4 +67,13 @@ describe('STAV-interier 3 – popiska', () => {
     const t = ps.find((p) => p.kind === 'text');
     expect(t?.kind === 'text' && t.at.y).toBeGreaterThan(500);
   });
+  it('STAV-interier 3 (kontrola rozdílu): popiska se neprodlužuje – element.extend ji odmítne (žádný prázdný krok Zpět)', () => {
+    const { f, sid } = scene();
+    f.run('draft.create', { sectionId: sid, shape: { kind: 'line', a: vec(2000, 0), b: vec(2000, 3000) } });
+    const [id] = f.run('draft.create', {
+      sectionId: sid,
+      shape: { kind: 'label', tip: vec(0, 1000), elbow: vec(500, 1000), text: 'police', height: 2.5 },
+    });
+    expect(() => f.run('element.extend', { elementId: id, end: 'end' })).toThrow(/Prodloužit jde/);
+  });
 });

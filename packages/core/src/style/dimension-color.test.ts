@@ -80,4 +80,21 @@ describe('STAV-interier 4 – kótovací styl', () => {
       f.run('style.setDimensionSettings', { styleId, settings: { lineType: 'vlnovka' } }),
     ).toThrow();
   });
+  it('STAV-interier 4 (kontrola rozdílu): barva kót stylu platí i pro výškovou kótu k hraně dílce v řezu', () => {
+    const { f, cid, sid } = scene();
+    const board = f.model.cabinets![cid]!.boards[0]!;
+    f.run('levelDim.create', {
+      sectionId: sid,
+      ref: { kind: 'board', cabinetId: cid, boardId: board.id, edge: 'top' },
+      at: 1200,
+    });
+    f.run('style.setDimensionSettings', {
+      styleId: f.model.sections[sid]!.styleId,
+      settings: { color: RED },
+    });
+    const lid = Object.keys(f.model.levelDims)[0];
+    const ps = drawSection(f.model, sid).primitives.filter((p) => lid && p.source.dimensionId === lid);
+    expect(ps.length).toBeGreaterThan(0);
+    for (const p of ps) expect(p.kind === 'fill' ? p.color : colorOf(p)).toBe(RED);
+  });
 });

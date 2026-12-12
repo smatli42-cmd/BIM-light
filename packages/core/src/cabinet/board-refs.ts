@@ -21,6 +21,12 @@ export function boardZ(model: Model, cabinetId: Id, boardId: Id, edge: 'top' | '
   return edge === 'top' ? Math.max(...zs) : Math.min(...zs);
 }
 
+type Frame = ReturnType<typeof effectiveFrame>;
+type OnSheet = ReturnType<typeof onSheet>;
+
+/** Dílec je v řezu vidět: před rovinou řezu, nebo jí proříznutý (stejně pro cíle i hodnotu kóty). */
+const boardVisible = (f: Frame, r: OnSheet) => inFront(f, r) || (r.near < 0 && r.far > 0);
+
 /** Rozsah dílce po výkrese řezu (u0–u1) a výškově (z0–z1); null = dílec v řezu není vidět. */
 export function boardSpan(model: Model, s: Section, cabinetId: Id, boardId: Id) {
   const c = model.cabinets?.[cabinetId];
@@ -29,7 +35,7 @@ export function boardSpan(model: Model, s: Section, cabinetId: Id, boardId: Id) 
   const rs = cabinetSolids(model, c)
     .filter((x) => x.boardId === boardId)
     .map((x) => onSheet(f, x))
-    .filter((r) => r.far >= -0.5 && r.near <= f.depth);
+    .filter((r) => boardVisible(f, r));
   if (!rs.length) return null;
   return {
     u0: Math.min(...rs.map((r) => r.u0)),
@@ -54,10 +60,10 @@ export function boardTargets(model: Model, s: Section): BoardTarget[] {
   const f = effectiveFrame(model.sectionPresets, s);
   return sectionCabinets(model, s).flatMap(({ c }) => {
     const ids = new Set(c.boards.map((b) => b.id));
-    const byBoard = new Map<Id, ReturnType<typeof onSheet>[]>();
+    const byBoard = new Map<Id, OnSheet[]>();
     for (const x of cabinetSolids(model, c)) {
       const r = onSheet(f, x);
-      if (!ids.has(x.boardId) || (!inFront(f, r) && !(r.near < 0 && r.far > 0))) continue;
+      if (!ids.has(x.boardId) || !boardVisible(f, r)) continue;
       byBoard.set(x.boardId, [...(byBoard.get(x.boardId) ?? []), r]);
     }
     return [...byBoard].flatMap(([boardId, rs]) => {

@@ -111,4 +111,17 @@ describe(`${P} – kóta k hranám dílců skříně`, () => {
     });
     expect(f.model.levelDims[id as string]!.annotationLayerId).toBe(FURNITURE_DISPLAY.annotations);
   });
+  it(`${P} / kontrola rozdílu: celistvost najde výškovou kótu k neexistujícímu dílci skříně`, () => {
+    const { f, cid, sid } = scene();
+    const { top } = carcass(f, cid);
+    f.run('levelDim.create', {
+      sectionId: sid,
+      ref: { kind: 'board', cabinetId: cid, boardId: top.id, edge: 'top' },
+      at: 500,
+    });
+    const [id, d] = Object.entries(f.model.levelDims)[0]!;
+    const broken = { ...d, ref: { ...d.ref, boardId: 'nic' } };
+    const m = { ...f.model, levelDims: { ...f.model.levelDims, [id]: broken } };
+    expect(checkIntegrity(m).map((x) => x.field)).toContain('ref.boardId');
+  });
 });

@@ -4,7 +4,7 @@ import { isOutlineRef, type DimRef } from '../dimension/types.ts';
 import type { LevelRef } from '../level-dim/types.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
 import { req } from './check-elements.ts';
-import { each, type Owner, type Report } from './report.ts';
+import { each, who, type Owner, type Report } from './report.ts';
 
 const OUTLINE_CATEGORY = { slab: 'slab', beam: 'beam' } as const;
 
@@ -27,13 +27,28 @@ function checkLevelRef(r: Report, o: Owner, field: string, ref: LevelRef): void 
   else if (ref.kind === 'terrainMark')
     r.ref(o, `${field}.planLevelDimId`, 'planLevelDims', req(ref.planLevelDimId));
   else if (ref.kind === 'stair') r.ref(o, `${field}.stairId`, 'stairs', req(ref.stairId));
-  else if (ref.kind === 'board') r.ref(o, `${field}.cabinetId`, 'cabinets', req(ref.cabinetId));
+  else if (ref.kind === 'board') checkBoard(r, o, field, ref.cabinetId, ref.boardId, 'cabinetId');
+}
+
+/** Odkaz na dílec skříně (STAV-interier 1): skříň existuje a dílec v ní. */
+function checkBoard(
+  r: Report,
+  o: Owner,
+  field: string,
+  cabinetId: string,
+  boardId: string,
+  key: string,
+): void {
+  r.ref(o, `${field}.${key}`, 'cabinets', req(cabinetId));
+  const c = r.model.cabinets?.[cabinetId];
+  if (c && !c.boards.some((b) => b.id === boardId))
+    r.add('dangling-ref', o, `${field}.boardId`, `${who(o)}: dílec ${boardId} ve skříni ${cabinetId} není`);
 }
 
 function checkSectionRef(r: Report, o: Owner, field: string, ref: SectionDimRef): void {
   if (ref.kind !== 'side') return checkLevelRef(r, o, field, ref);
   if (ref.side === 'draft') r.ref(o, `${field}.elementId`, 'drafts', req(ref.elementId));
-  else if (ref.boardId) r.ref(o, `${field}.elementId`, 'cabinets', req(ref.elementId));
+  else if (ref.boardId) checkBoard(r, o, field, ref.elementId, ref.boardId, 'elementId');
   else r.element(o, `${field}.elementId`, req(ref.elementId));
 }
 
