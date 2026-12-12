@@ -58,7 +58,8 @@ describe(`${N} 2–3: pojistný přepad a počet vpustí`, () => {
     const slab = f.model.elements[r.slabId] as Parameters<typeof slabTopAt>[1];
     const surface = slabTopAt(f.model, slab, vec(0, 4000));
     expect(wallHeight(f.model, wall).bottom + o.sill).toBeCloseTo(surface + 50, 1);
-    // Střed otvoru proti vpusti (y = 4000 na západní stěně).
+    // Střed otvoru proti vpusti (y = 4000 na západní stěně: rovný nejnižší úsek 1000–7000, přepad doprostřed).
+    expect(o.offset + o.width / 2).toBeCloseTo(4000, 0);
     const q = f.editor.query('slab.drainage', { slabId: r.slabId });
     expect(q.ok && (q.data as { scuppers: unknown[] }).scuppers).toHaveLength(1);
   });

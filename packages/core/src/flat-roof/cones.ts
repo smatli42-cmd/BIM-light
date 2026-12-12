@@ -101,7 +101,7 @@ const comb = (k: number, f: Lin, m: number, g: Lin, c: number): Lin => ({
 
 /**
  * Úžlabí / kontraspád (P3): od nižšího konce (výška c0 = povrch bez čar) stoupá podél čáry spádem sv, boky
- * spádem s; za koncem čáry plným spádem s. Kužel = největší ze čtyř rovin.
+ * spádem s; za horním koncem plným spádem s, za nižším jako jehlan. Kužel = největší ze šesti rovin.
  */
 export function valleyCone(
   line: DrainageLine,
@@ -121,6 +121,9 @@ export function valleyCone(
     comb(sv, t, -s, n, c0),
     comb(s, t, 0, n, c0 + (sv - s) * len),
     comb(-s, t, 0, n, c0),
+    // Za nižším koncem (t < 0) jehlan jako u vpusti – boky podél úžlabí jinak sníží povrch i tam.
+    comb(0, t, s, n, c0),
+    comb(0, t, -s, n, c0),
   ];
   return { planes, splits: pairSplits(planes), drain: low.drain, tag: (k) => `l${index}:${k}` };
 }

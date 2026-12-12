@@ -18,7 +18,10 @@ import { defineCommand, fail } from '../types.ts';
 /** Výchozí přepad (Rozhodl Code P3-2): 200 × 100, 50 mm nad povrchem, vyložení chrliče 150. */
 export const DEFAULT_SCUPPER = { width: 200, height: 100, above: 50, projection: 150 } as const;
 
-/** Nejnižší bod povrchu střechy podél atiky (nebo nejbližší bod k `near`) a výška povrchu v něm. */
+/**
+ * Nejnižší bod povrchu střechy podél atiky (u rovného nejnižšího úseku jeho střed), nebo bod nejblíž `near`;
+ * a výška povrchu v něm.
+ */
 function lowestAt(model: Model, edges: readonly ParapetEdge[], near?: Vec2): { p: Vec2; z: number } {
   const pts = edges.flatMap((e) => {
     const n = Math.max(2, Math.ceil(Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y) / 100));
@@ -27,10 +30,14 @@ function lowestAt(model: Model, edges: readonly ParapetEdge[], near?: Vec2): { p
       return { p, z: slabTopAt(model, e.slab, p) };
     });
   });
-  const key = near
-    ? (q: { p: Vec2 }) => Math.hypot(q.p.x - near.x, q.p.y - near.y)
-    : (q: { z: number }) => q.z;
-  return pts.reduce((b, q) => (key(q) < key(b) - 1e-6 ? q : b));
+  if (near) {
+    const d = (q: { p: Vec2 }) => Math.hypot(q.p.x - near.x, q.p.y - near.y);
+    return pts.reduce((b, q) => (d(q) < d(b) - 1e-6 ? q : b));
+  }
+  // Rovný nejnižší úsek (úžlabí podél atiky): přepad doprostřed úseku.
+  const min = Math.min(...pts.map((q) => q.z));
+  const low = pts.filter((q) => q.z <= min + 0.5);
+  return low[Math.floor(low.length / 2)] as { p: Vec2; z: number };
 }
 
 export interface ScupperPlaceParams {

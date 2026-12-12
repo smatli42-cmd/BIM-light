@@ -34,6 +34,7 @@ export * as scenes_nastaveni_kot from './scenes-nastaveni-kot.ts';
 export * as scenes_nastaveni_zobrazeni from './scenes-nastaveni-zobrazeni.ts';
 export * as scenes_nastroj_3d from './scenes-nastroj-3d.ts';
 export * as scenes_obklad_pripominky from './scenes-obklad-pripominky.ts';
+export * as scenes_odvodneni from './scenes-odvodneni.ts';
 export * as scenes_okna_oblouk from './scenes-okna-oblouk.ts';
 export * as scenes_okna_otevirani from './scenes-okna-otevirani.ts';
 export * as scenes_okna_popisky from './scenes-okna-popisky.ts';

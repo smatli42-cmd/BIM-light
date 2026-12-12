@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Vec2 } from '../geometry/index.ts';
+import { vec, type Vec2 } from '../geometry/index.ts';
 import { centroid, evalLin } from './convex.ts';
 import { creases } from './creases.ts';
 import { drainSurface, type DrainSurface } from './surface.ts';
@@ -45,6 +45,9 @@ describe('STAV-plocha-strecha P3 / 8: dělicí čáry spádu', () => {
     );
     expect(v?.slope).toBeCloseTo(1);
     expect(s.faces.every((f) => f.drain === 0)).toBe(true);
+    // Za nižším koncem (jižně od vpusti) úžlabí povrch nemění – jehlan vpusti zůstane (kontrola výkresu).
+    for (const p of [vec(4000, 3500), vec(2000, 2000), vec(3500, 1000)])
+      expect(s.extraAt(p)).toBeCloseTo(0.02 * Math.max(Math.abs(p.x - 3000), Math.abs(p.y - 4000)));
     consistent(s);
   });
 
