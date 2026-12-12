@@ -6,6 +6,8 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { planeOf, zAt } from '../wall-roof/underside.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { roofHoles } from './holes.ts';
+import { bodyRim } from '../roof-window/body.ts';
+import { roofOpeningBodies } from '../roof-window/cut.ts';
 import { roofGeometry, type RoofGeometry } from './planes.ts';
 import { roofSolids } from './solids.ts';
 import type { Roof } from './types.ts';
@@ -27,6 +29,19 @@ export function roofHoleRims(
   roof: Roof,
   geo: RoofGeometry = roofGeometry(model, roof),
 ): RoofHoleRim[] {
+  return [...verticalRims(model, roof, geo), ...normalRims(model, roof)];
+}
+
+/** Okraje otvorů kolmo ke střeše (střešní okno): horní líc v hranolu, spodní líc v ostění. */
+function normalRims(model: Model, roof: Roof): RoofHoleRim[] {
+  return roofOpeningBodies(model, roof.id).flatMap((b) => {
+    const top = bodyRim(b, b.frame.offsets.at(-1) ?? 0);
+    const bottom = bodyRim(b, b.frame.offsets[0] ?? 0);
+    return top && bottom ? [{ top, bottom }] : [];
+  });
+}
+
+function verticalRims(model: Model, roof: Roof, geo: RoofGeometry): RoofHoleRim[] {
   const holes = roofHoles(model, roof.id);
   if (!holes.length) return [];
   const solids = roofSolids(model, roof, geo);

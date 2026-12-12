@@ -56,7 +56,7 @@ describe('rozhodnutí 11 / střechy: kresba, řez, 3D tělesa', () => {
     for (const role of ['okap', 'štít', 'hřeben']) {
       const ls = roles(prims, role);
       expect(ls.length, role).toBeGreaterThan(0);
-      expect(ls.every((l) => l.stroke?.lineType === 'dash-double-dot')).toBe(true);
+      expect(ls.every((l) => l.stroke?.lineType === 'dash-double-dot-fine')).toBe(true);
     }
   });
 
@@ -64,7 +64,7 @@ describe('rozhodnutí 11 / střechy: kresba, řez, 3D tělesa', () => {
     const { ed, viewId } = project({ refOffset: 300 });
     const prims = drawView(ed.model, viewId).primitives;
     expect(roles(prims, 'okap').every((l) => l.stroke?.lineType !== 'dashed')).toBe(true);
-    expect(roles(prims, 'hřeben').every((l) => l.stroke?.lineType === 'dash-double-dot')).toBe(true);
+    expect(roles(prims, 'hřeben').every((l) => l.stroke?.lineType === 'dash-double-dot-fine')).toBe(true);
     expect(roles(prims, 'střecha v řezu')).toHaveLength(4);
   });
 

@@ -3,6 +3,7 @@
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
 import { NewItemInfo } from '../item/NewItemInfo.tsx';
 import { NewDormerInfo } from '../dormer/DormerInfo.tsx';
+import { NewRoofWindowInfo } from '../roof-window/RoofWindowInfo.tsx';
 import { NewStairInfo } from '../stair/StairInfo.tsx';
 import { NewRailingInfo } from '../railing/RailingInfo.tsx';
 import { NewCabinetInfo } from '../cabinet/CabinetInfo.tsx';
@@ -53,6 +54,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'slab',
   'roof',
   'dormer',
+  'roofWindow',
   'stair',
   'railing',
   'cabinet',
@@ -81,6 +83,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'slab') return <NewSlabInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;
   if (id === 'dormer') return <NewDormerInfo s={s} />;
+  if (id === 'roofWindow') return <NewRoofWindowInfo s={s} />;
   if (id === 'stair') return <NewStairInfo s={s} />;
   if (id === 'railing') return <NewRailingInfo s={s} />;
   if (id === 'cabinet') return <NewCabinetInfo s={s} />;

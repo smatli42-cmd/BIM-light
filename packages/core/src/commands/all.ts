@@ -51,6 +51,7 @@ import { wallSetHeight, wallSetTopProfile } from './wall/height.ts';
 import { wallAttachTop, wallDetachTop } from './wall/attach.ts';
 import { WALL_ROOF_COMMANDS } from './wall/attach-roof.ts';
 import { projectSetRoomAreaRules } from './project/room-area.ts';
+import { projectSetRoofWindowRules } from './project/roof-window-rules.ts';
 import { wallSplit } from './wall/split.ts';
 import { wallMatchProperties } from './wall/match.ts';
 import { wallDemolishPart } from './wall/demolish.ts';
@@ -60,6 +61,7 @@ import { elementExtend, elementTrim } from './edit/extend-trim.ts';
 import { elementSetEdgeLevel } from './edit/edge-level.ts';
 import { OPENING_COMMANDS } from './opening/all.ts';
 import { WINDOW_COMMANDS } from './window/all.ts';
+import { ROOF_WINDOW_COMMANDS } from './roof-window/place.ts';
 import { materialCreate, materialDelete, materialDuplicate, materialUpdate } from './material/edit.ts';
 import { wallTypeSetLayerMaterial } from './material/layer.ts';
 import { materialCreateMany, materialLoad } from './material/many.ts';
@@ -125,6 +127,7 @@ export const CORE_COMMANDS = [
   wallDetachTop,
   ...WALL_ROOF_COMMANDS,
   projectSetRoomAreaRules,
+  projectSetRoofWindowRules,
   wallSetProperties,
   wallSplit,
   wallMatchProperties,
@@ -165,6 +168,7 @@ export const CORE_COMMANDS = [
   ...SECTION_COMMANDS,
   ...ELECTRO_COMMANDS,
   ...WINDOW_COMMANDS,
+  ...ROOF_WINDOW_COMMANDS,
   ...DRAFT_COMMANDS,
   ...OPENING_COMMANDS,
   dimensionCreate,

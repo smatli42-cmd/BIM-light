@@ -18,6 +18,20 @@ import { resolveType, TEMPLATE_KEY } from './shared.ts';
 import { fillKind, nextTag } from '../../window/tags.ts';
 
 /** Strana otvírání: líc blíž ke středu stěn podlaží (u obvodové stěny vnitřní líc). */
+/**
+ * Typ do stěny (Rozhodl Code 48, jako Revit / Archicad: o hostiteli rozhoduje typ): střešní okno jde jen do
+ * střechy (roofWindow.place), z každé cesty – nástroj Okno, záměna typu, AI.
+ */
+function wallResolved(m: Model, p: { typeId?: Id; template?: string }, newId: () => Id) {
+  const r = resolveType(m, p, newId);
+  if (r.type.roof)
+    fail(
+      'invalid-params',
+      `${r.type.mark} ${r.type.name} je střešní okno – jde jen do střechy (roofWindow.place)`,
+    );
+  return r;
+}
+
 export function defaultOpenSide(m: Model, wall: Wall, s: number): OpeningSide {
   const walls = allWalls(m).filter((w) => w.storeyId === wall.storeyId);
   const pts = walls.flatMap((w) => [w.path.start, w.path.end]);
@@ -75,7 +89,7 @@ export const windowPlace = defineCommand<PlaceParams>({
   ),
   run(model, p, ctx) {
     const wall = wallOf(model, p.wallId);
-    const r = resolveType(model, p, ctx.newId);
+    const r = wallResolved(model, p, ctx.newId);
     const t = r.type;
     const offset =
       p.offset ??
@@ -146,7 +160,7 @@ export const openingSetFill = defineCommand<{
   group: 'Okno',
   params: S.object({ openingIds: OPENING_IDS, ...FILL_PROPS }, ['openingIds']),
   run(model, p, ctx) {
-    const r = resolveType(model, p, ctx.newId);
+    const r = wallResolved(model, p, ctx.newId);
     const fill = {
       ...(p.openSide ? { openSide: p.openSide } : {}),
       ...(p.mirror !== undefined ? { mirror: p.mirror } : {}),

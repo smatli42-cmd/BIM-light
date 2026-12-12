@@ -87,6 +87,6 @@ Uživatel 2026-12-12: půdorysné značky mají být editovatelné, v pohledu �
 
 ## P2 – stav
 
-Hotovo na větvi `nahledy/predmety` (SCHEMA 92 = main 91 + předměty): body 1–6 akceptačního listu, ukázka
+Hotovo na větvi `nahledy/predmety` (SCHEMA 93 = main 92 + předměty): body 1–6 akceptačního listu, ukázka
 `?ukazka=predmety` (11 předmětů, konferenční stolek s vlastní oválnou značkou), nápověda „Vlastní značka
 typu“, e2e `predmety.spec.ts`, krok AI scénáře (ložnice, vlastní značka).

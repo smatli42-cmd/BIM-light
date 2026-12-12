@@ -1,4 +1,4 @@
-// Pruh pod hlavičkou okna s uloženým pohledem (návrh ovládání pohledů, body 4–5; přepínač pohledy-ovladani):
+// Pruh pod hlavičkou okna s uloženým pohledem (návrh ovládání pohledů, body 4–5):
 // řekne, který uložený pohled okno ukazuje a že úpravy zobrazení jdou do něj, a vrátí do pracovního okna podlaží.
 import type { View } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';

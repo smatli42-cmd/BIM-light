@@ -1,6 +1,6 @@
 // SP2 – uložené pohledy (návrh šablon a pohledů 3): pohled s úpravami nad stylem (skrytá vrstva, pravidlo jen
 // pro pohled, položka kresby) vedle pohledu zamčeného „přesně podle stylu“, ve složkách. Jen příkazy.
-// Ovládání pohledů jako v Revitu (návrh ovládání pohledů, ?flags=pohledy-ovladani): scéna pohledy-ovladani.
+// Ovládání pohledů jako v Revitu (návrh ovládání pohledů): scéna pohledy-ovladani.
 import { ABOVE_CUT_SCENE } from './scenes-cara-nad-rezem.ts';
 import type { Sample, SampleContext } from './types.ts';
 
@@ -57,8 +57,8 @@ export const VIEW_CONTROLS_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-12',
   description:
-    'Dům se dvěma uloženými pohledy (Obsah › Pohledy); „Výkres 1.NP“ je umístěný na výkresu. S přepínačem ' +
-    '?flags=pohledy-ovladani zkus: + Nový pohled z okna (kopie toho, co vidíš, hned otevřená, přepiš název), ' +
+    'Dům se dvěma uloženými pohledy (Obsah › Pohledy); „Výkres 1.NP“ je umístěný na výkresu. Zkus: ' +
+    '+ Nový pohled z okna (kopie toho, co vidíš, hned otevřená, přepiš název), ' +
     'v panelu Vrstvy skryj Nábytek – úprava jde do pohledu (● 1); ← Pracovní okno 1.NP v pruhu nad výkresem; ' +
     'klik na pohled ho otevře; ⋯ nebo pravé tlačítko: Duplikovat, Přejmenovat, Smazat (u Výkresu 1.NP se zeptá).',
   build(c) {

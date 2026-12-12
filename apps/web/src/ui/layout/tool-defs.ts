@@ -33,6 +33,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'slab', icon: 'slab', command: 'slab.create' },
     { tool: 'roof', icon: 'roof', command: 'roof.create' },
     { tool: 'dormer', icon: 'dormer', command: 'dormer.create' },
+    // Střešní okna (schváleno uživatelem 2026-12-12).
+    { tool: 'roofWindow', icon: 'roof-window', command: 'roofWindow.place' },
     { tool: 'stair', icon: 'stair', command: 'stair.create' },
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
     // Nábytek na míru N1 (schváleno uživatelem 2026-12-12).

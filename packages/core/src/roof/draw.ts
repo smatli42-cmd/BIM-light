@@ -13,6 +13,7 @@ import type { EdgeLine } from './edge-lines.ts';
 import { classifyLines, type RoofLineKind } from './lines.ts';
 import { roofSolids } from './solids.ts';
 import { roofHoles } from './holes.ts';
+import { roofWindowHoles } from '../roof-window/cut.ts';
 import { outsideHole, roofHoleRims } from './hole-rims.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { roofGeometry, type RoofGeometry, type RoofPlane } from './planes.ts';
@@ -95,7 +96,7 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
   };
   const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
   const top = geo.planes.map((p) => ({ ...p, polygon: surface(p, last, 'top') }));
-  const holes = roofHoles(model, roof.id);
+  const holes = [...roofHoles(model, roof.id), ...roofWindowHoles(model, roof.id)];
   const out: Primitive[] = [];
   for (const l of classifyLines(top, geo.edges, geo))
     for (const [a, b, above] of split(l.a, l.b, cut)) out.push(...seen(a, b, above, ROLE[l.kind]));

@@ -244,8 +244,26 @@ Zpět). Krok ve scénáři `ai/scenario-items.test.ts`.
 ### 4.9 Teď ne (vědomě)
 
 Import 3D modelů (glTF, OBJ, IFC) a **„Uložit 2D kresbu jako značku“** (P5); zaoblené a organické tvary ve 3D
-(jen kvádry a válce); skládání vlastní šablony uživatelem; automatické rozmístění nábytku; kolize s okny
-a dveřmi (později hlášení jako u schodiště).
+(jen kvádry a válce); automatické rozmístění nábytku; kolize s okny a dveřmi (později hlášení jako
+u schodiště). Skládání vlastní šablony uživatelem je etapa P2b (kap. 4.10).
+
+### 4.10 Vlastní šablony předmětů (rozhodnutí uživatele 2026-12-12)
+
+Pořadí: **parametrický nábytek má přednost**; vlastní šablony (P2b) po P2, import modelů (P5) až potom –
+modely si uživatel připraví jinde (3ds Max) a import se doladí s nimi.
+
+Obdoba rodiny v Revitu (referenční roviny + kóty s parametry + geometrie přichycená k rovinám), ale bez
+kreslení rovin myší:
+
+- **Míry** = pojmenované parametry s rozsahem (`šířka`, `výška sedu`…), obdoba referenčních rovin
+  a parametrů rodiny.
+- **Vztahy** = vzorce mezi mírami (`výška opěradla = výška − výška sedu`), čitelné a opravitelné.
+- **Díly** = kvádr, válec, vytažený profil, zaoblený kvádr; poloha a rozměr dílu jsou vzorce z měr; každý díl
+  má roli materiálu.
+- **Editor šablony:** náhled 3D a půdorysu s kótami měr; změna míry hned ukáže chování („flexování“).
+- **AI:** šablonu sestaví z popisu slovy (míry, vzorce, díly), uživatel doladí čísla v editoru.
+- Šablona je **data** (ne kód), uložená v projektu a přenositelná jako ostatní typy; vestavěné šablony
+  P1 / P2 zůstávají.
 
 ## 5. Rozhodl Code (k potvrzení)
 
@@ -266,6 +284,7 @@ a dveřmi (později hlášení jako u schodiště).
 |---|---|---|
 | **P1 – Předmět a 4 šablony** | Prvek Předmět + typ předmětu, druh v registru, nástroj v půdorysu (výběr šablony, parametry v info boxu, vložení, natočení, zrcadlení), šablony **židle, stůl, pohovka rovná, postel** – půdorys ve 3 podrobnostech, 3D tělesa, příkazy a dotazy 4.7, scénář AI, scéna `?ukazka=predmety`, nápověda. | Obývák a ložnice v půdorysu i 3D. |
 | P2 – další šablony a pohledy | Křeslo, pohovka rohová, konferenční a psací stůl, noční stolek, komoda; kresba **zepředu / z boku** v pohledech, řezech a pohledech stěn místnosti. | Celý seznam 4.3, nábytek ve výkresu interiéru. |
+| P2b – vlastní šablony | Šablona jako data: míry, vzorce, díly s rolí materiálu; editor šablony s náhledem a kótami měr; sestavení šablony AI z popisu (kap. 4.10). | Uživatel si udělá vlastní parametrický kus. |
 | P3 – výstupy | Výkaz nábytku, IFC `IfcFurniture` s typem, export do 3ds Max se jmény (spolu s exportem modelu). | Výkaz a vizualizace. |
 | P4 – sloučení s I2 / I3 | Doplňky a zařizovací předměty jako předměty se symbolem (podle pořadí 4.6). | Jeden prvek pro vše. |
 | P5 – import a vlastní značka | Import glTF / OBJ / IFC jako typ předmětu (3D + vygenerovaný obrys), „Uložit 2D kresbu jako značku“. | Katalogový nábytek výrobců. |

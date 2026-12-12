@@ -1,11 +1,17 @@
 // Knihovna šablon oken a dveří (rozbor část 4): typ v projektu je kopie šablony s odkazem na původ
 // (základ 21). Rozměry jsou běžné české (stavební otvor), vše vymyšlené, bez výrobců.
 import { EMPTY_PROPS, STRAIGHT, type WindowType } from './types.ts';
-import type { WindowTemplate } from './templates.ts';
+import { plainTemplateByKey as plainTemplate, type WindowTemplate } from './templates.ts';
+import { ROOF_JOINT, roofTemplateByKey } from './roof-templates.ts';
 import { defaultHardware } from './hardware.ts';
 import { DEFAULT_LINTEL } from './lintel.ts';
 
-export { WINDOW_TEMPLATES, templateByKey, type WindowTemplate } from './templates.ts';
+export { WINDOW_TEMPLATES, type WindowTemplate } from './templates.ts';
+export { ROOF_WINDOW_TEMPLATES } from './roof-templates.ts';
+
+/** Šablona okna, dveří nebo střešního okna podle klíče. */
+export const templateByKey = (key: string): WindowTemplate | undefined =>
+  plainTemplate(key) ?? roofTemplateByKey(key);
 
 export const WINDOW_LIBRARY_ID = 'bim-light-okna';
 
@@ -24,7 +30,7 @@ export function typeFromTemplate(t: WindowTemplate): Omit<WindowType, 'id' | 'ma
     library: { libraryId: WINDOW_LIBRARY_ID, itemId: t.key, version: 1 },
     width: t.width,
     height: t.height,
-    joint: isDoor && !glazedDoor && t.frame ? 0 : 10,
+    joint: t.roof ? ROOF_JOINT : isDoor && !glazedDoor && t.frame ? 0 : 10,
     sill: t.sill,
     shape: t.shape ?? { kind: 'rect' },
     frame: { ...(isDoor ? { ...DEFAULT_FRAME, materialName: 'ocel' } : WINDOW_FRAME), ...t.frame },
@@ -40,5 +46,11 @@ export function typeFromTemplate(t: WindowTemplate): Omit<WindowType, 'id' | 'ma
     hardware: defaultHardware(t.kind, t.key),
     props: EMPTY_PROPS,
     lintel: DEFAULT_LINTEL,
+    ...(t.roof
+      ? {
+          roof: t.roof,
+          sills: { inner: { on: false, overhang: 0, thickness: 25 }, outer: { on: false, overhang: 0 } },
+        }
+      : {}),
   };
 }

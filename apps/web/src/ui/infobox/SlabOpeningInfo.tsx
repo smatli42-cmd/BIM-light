@@ -1,6 +1,7 @@
 // Otvor v desce v info boxu (D3; základ 19): u nástroje Otvor volba hostitele (stěna / deska) a metoda
 // obrysu otvoru v desce; u výběru plocha, desky, které otvor prořízne, a smazání.
 import { polygonArea } from '@bim-light/core';
+import { SelectedRoofWindow } from '../roof-window/RoofWindowInfo.tsx';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -68,6 +69,15 @@ export function SlabHoleMethod({ s }: { s: Session }) {
 export function SelectedSlabOpenings({ s }: { s: Session }) {
   const ops = s.selection.slabOpenings.map((id) => s.model.slabOpenings[id]).filter((o) => !!o);
   if (!ops.length) return null;
+  const roof = ops.filter((o) => o.roofPlace);
+  if (roof.length)
+    return (
+      <>
+        {roof.map((o) => (
+          <SelectedRoofWindow key={o.id} s={s} o={o} />
+        ))}
+      </>
+    );
   const area = ops.reduce((a, o) => a + polygonArea(o.outline), 0);
   const hosts = [...new Set(ops.flatMap((o) => o.hostIds))]
     .map((id) => s.model.elements[id])

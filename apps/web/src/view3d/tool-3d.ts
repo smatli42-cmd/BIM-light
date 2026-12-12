@@ -5,8 +5,9 @@
 import type { ToolId } from '../interaction/types.ts';
 import type { Session } from '../session/session.ts';
 
-/** Nástroje, které ve 3D okně fungují (use-viewer.ts: výběr, trám beam-3d.ts, spojit prvky join.ts). */
-export const TOOLS_3D: ReadonlySet<ToolId> = new Set<ToolId>(['select', 'beam', 'join']);
+/** Nástroje, které ve 3D okně fungují (use-viewer.ts: výběr, trám beam-3d.ts, spojit prvky join.ts,
+ * střešní okno roof-window-3d.ts). */
+export const TOOLS_3D: ReadonlySet<ToolId> = new Set<ToolId>(['select', 'beam', 'join', 'roofWindow']);
 
 export const NOT_IN_3D = 've 3D zatím nejde';
 

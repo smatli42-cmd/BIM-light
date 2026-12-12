@@ -11,17 +11,17 @@ import { convexHull } from '../wall-roof/section.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { RoofSolid } from './solids.ts';
 
-/** Obrysy otvorů ve střeše v půdorysu (konvexní, proti směru hodin). */
+/** Obrysy svislých otvorů ve střeše v půdorysu (konvexní, proti směru hodin); kolmé – roof-window/cut.ts. */
 export function roofHoles(model: Model, roofId: Id): Vec2[][] {
   return Object.values(model.slabOpenings ?? {})
-    .filter((o) => o.hostIds.includes(roofId) && o.outline.length >= 3)
+    .filter((o) => !o.roofPlace && o.hostIds.includes(roofId) && o.outline.length >= 3)
     .map((o) => convexHull(o.outline))
     .filter((h) => h.length >= 3 && Math.abs(signedArea(h)) > 1);
 }
 
-interface Cut {
-  /** Normála přímky v půdorysu; ponechá se strana n·p ≥ c. */
-  readonly n: Vec2;
+/** Rovina řezu: ponechá se strana n·p ≥ c (svislá rovina z půdorysu má n.z = 0, kolmý otvor obecnou). */
+export interface Cut {
+  readonly n: { readonly x: number; readonly y: number; readonly z?: number };
   readonly c: number;
 }
 
@@ -31,9 +31,9 @@ const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 => ({
   z: a.z + (b.z - a.z) * t,
 });
 
-const side = (k: Cut, p: { x: number; y: number }) => k.n.x * p.x + k.n.y * p.y - k.c;
+const side = (k: Cut, p: Vec3) => k.n.x * p.x + k.n.y * p.y + (k.n.z ?? 0) * p.z - k.c;
 
-/** Průsečík úsečky a→b se svislou rovinou přímky (parametr omezený na 0–1). */
+/** Průsečík úsečky a→b s rovinou řezu (parametr omezený na 0–1). */
 function hit(k: Cut, a: Vec3, b: Vec3): Vec3 {
   const sa = side(k, a);
   const sb = side(k, b);
@@ -42,8 +42,8 @@ function hit(k: Cut, a: Vec3, b: Vec3): Vec3 {
 }
 
 /**
- * Ořízne těleso (spodní a horní plocha se stejným počtem vrcholů) svislou rovinou; spodek a vršek se
- * ořezávají společně (o straně rozhoduje střed spojnice spodního a horního vrcholu), nový bok je svislý.
+ * Ořízne těleso (spodní a horní plocha se stejným počtem vrcholů) rovinou; spodek a vršek se ořezávají
+ * společně (o straně rozhoduje střed spojnice spodního a horního vrcholu), nový bok leží v rovině řezu.
  */
 export function clipSolid(
   bottom: readonly Vec3[],
@@ -77,12 +77,12 @@ function holeCuts(hole: readonly Vec2[]): Cut[] {
     const b = hole[(i + 1) % hole.length] as Vec2;
     const d = sub(b, a);
     const len = Math.hypot(d.x, d.y) || 1;
-    const n = { x: d.y / len, y: -d.x / len };
+    const n = { x: d.y / len, y: -d.x / len, z: 0 };
     return { n, c: n.x * a.x + n.y * a.y };
   });
 }
 
-const flip = (k: Cut): Cut => ({ n: { x: -k.n.x, y: -k.n.y }, c: -k.c });
+const flip = (k: Cut): Cut => ({ n: { x: -k.n.x, y: -k.n.y, z: -(k.n.z ?? 0) }, c: -k.c });
 
 /** Překrývá se půdorys tělesa s otvorem? (rychlý test obdélníků + hrany odděleni) */
 function touches(s: Pick<RoofSolid, 'bottom' | 'top'>, cuts: readonly Cut[]): boolean {
@@ -92,8 +92,12 @@ function touches(s: Pick<RoofSolid, 'bottom' | 'top'>, cuts: readonly Cut[]): bo
 
 /** Těleso bez části uvnitř konvexního otvoru = kusy (kus i: vně hrany i, uvnitř hran 0…i−1). */
 function cutOne<T extends Pick<RoofSolid, 'bottom' | 'top'>>(s: T, hole: readonly Vec2[]): T[] {
-  const cuts = holeCuts(hole);
-  if (signedArea(hole) < 0 || !touches(s, cuts)) return [s];
+  return signedArea(hole) < 0 ? [s] : cutByPlanes(s, holeCuts(hole));
+}
+
+/** Těleso bez části uvnitř konvexního tělesa otvoru zadaného rovinami (normály ven z otvoru). */
+export function cutByPlanes<T extends Pick<RoofSolid, 'bottom' | 'top'>>(s: T, cuts: readonly Cut[]): T[] {
+  if (!touches(s, cuts)) return [s];
   const out: T[] = [];
   let rest: { bottom: Vec3[]; top: Vec3[] } = { bottom: [...s.bottom], top: [...s.top] };
   for (const k of cuts) {

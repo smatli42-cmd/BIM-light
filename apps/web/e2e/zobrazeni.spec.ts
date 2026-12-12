@@ -85,7 +85,9 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
   });
 
   test('nový pohled: podlaží + styl + měřítko (výchozí ze stylu), přepne se na něj', async ({ page }) => {
-    await page.getByTestId('new-view-open').click();
+    // Obsah › Pohledy › Nový prázdný pohled… (ikona v hlavičce okna dělá kopii okna, návrh ovládání pohledů 1).
+    await page.getByTestId('ct-views').click();
+    await page.getByTestId('view-new-blank').click();
     await page.getByTestId('new-view-style').selectOption({ label: 'Projekt' });
     await expect(page.getByTestId('new-view-scale')).toHaveValue('50');
     await page.getByTestId('new-view-create').click();

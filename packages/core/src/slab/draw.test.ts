@@ -29,7 +29,7 @@ describe('D1: deska v půdorysu', () => {
     const lines = slabLines(f).map((p) =>
       p.kind === 'line' ? [p.source.role, p.stroke.lineType, p.stroke.pen] : [],
     );
-    expect(lines).toContainEqual(['deska nad řezem', 'dash-double-dot', 5]);
+    expect(lines).toContainEqual(['deska nad řezem', 'dash-double-dot-fine', 5]);
     expect(lines).toContainEqual(['deska v řezu', 'solid', 5]);
   });
 

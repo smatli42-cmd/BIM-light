@@ -8,6 +8,7 @@ import { useKeepInside } from './keep-inside.ts';
 import { PetPalette } from './PetPalette.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
 import { useCursor } from './use-session.ts';
+import { is3DFocused } from '../view3d/state.ts';
 
 function ValueEditor({ s }: { s: Session }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -98,12 +99,15 @@ export function CanvasOverlays({ session }: { session: Session }) {
       <HoverCard s={s} />
       <Menu s={s} />
       <ValueEditor s={s} />
-      <Toasts s={s} />
+      {!is3DFocused(s) && <Toasts s={s} />}
     </>
   );
 }
 
-/** Hlášky (i v okně editoru skříně, které nemá ostatní překryvy plátna). */
+/**
+ * Hlášky – v aktivním 2D okně, ve 3D okně, když se pracuje v něm (chyba od uživatele 2026-12-11), i v okně
+ * editoru skříně, které nemá ostatní překryvy plátna.
+ */
 export function Toasts({ s }: { s: Session }) {
   return (
     <div class="toasts">

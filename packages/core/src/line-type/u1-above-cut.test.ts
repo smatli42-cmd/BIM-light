@@ -29,7 +29,7 @@ describe('rozhodnutí / U1: čára nad rovinou řezu', () => {
       const found = withRole(ps, re);
       expect(found.length, name).toBeGreaterThan(0);
       expect(
-        found.every((p) => lt(p) === 'dash-double-dot'),
+        found.every((p) => lt(p) === 'dash-double-dot-fine'),
         name,
       ).toBe(true);
     }
@@ -38,7 +38,7 @@ describe('rozhodnutí / U1: čára nad rovinou řezu', () => {
   it(`${K}: nad řezem nezůstala žádná čárkovaná čára konstrukce`, () => {
     const above = ps.filter((p) => p.kind === 'line' && /nad řezem/.test(p.source.role));
     expect(above.length).toBeGreaterThan(0);
-    expect(above.every((p) => lt(p) === 'dash-double-dot')).toBe(true);
+    expect(above.every((p) => lt(p) === 'dash-double-dot-fine')).toBe(true);
   });
 
   it(`${K}: schodiště a zábradlí nad řezem`, () => {
@@ -46,7 +46,7 @@ describe('rozhodnutí / U1: čára nad rovinou řezu', () => {
     const st = Object.values(s.storeys).find((x) => x.name === '1.NP')!;
     const v = Object.values(s.views).find((x) => x.storeyId === st.id)!;
     const types = new Set(drawView(s, v.id).primitives.flatMap((p) => (p.kind === 'line' ? [lt(p)] : [])));
-    expect(types.has('dash-double-dot')).toBe(true);
+    expect(types.has('dash-double-dot-fine')).toBe(true);
     expect(types.has('dashed')).toBe(false);
   });
 
@@ -55,12 +55,14 @@ describe('rozhodnutí / U1: čára nad rovinou řezu', () => {
       (p) => p.kind === 'line' && /nad řezem|^otvor v desce|^otvor mimo/.test(p.source.role),
     );
     const pens = new Set(
-      above.filter((p) => lt(p) === 'dash-double-dot').map((p) => (p.kind === 'line' ? p.stroke.pen : 0)),
+      above
+        .filter((p) => lt(p) === 'dash-double-dot-fine')
+        .map((p) => (p.kind === 'line' ? p.stroke.pen : 0)),
     );
     expect([...pens]).toEqual([defaultLineMeanings().above.pen]);
     const roles = new Set(above.map((p) => (p.kind === 'line' ? p.source.role : '')));
     expect(roles.size).toBeGreaterThan(3);
-    expect(defaultLineMeanings().above).toEqual({ pen: 5, lineType: 'dash-double-dot' });
+    expect(defaultLineMeanings().above).toEqual({ pen: 5, lineType: 'dash-double-dot-fine' });
   });
 
   it(`${K}: ve scéně je vidět rozdíl – osy (referenční čára) mají jednu tečku, nad řezem dvě`, () => {

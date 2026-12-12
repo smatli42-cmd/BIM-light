@@ -224,8 +224,11 @@ const STEPS: Migrations = {
   89: (data) => data,
   // 90 → 91: výkresy V2 – prázdné `sheets` a `sheetFolders` (volitelné `display.sheetGraphics` beze změny).
   90: (data) => ({ ...data, sheets: {}, sheetFolders: {} }),
-  // 91 → 92 (vývojová fáze): předměty – volný nábytek P1 – bez převodu dat, jen prázdné seznamy.
-  91: (p) => withItems(p),
+  // 91 → 92 (vývojová fáze): střešní okno – typ má `roof` (montáž, ryska, obložení, viditelná šíře lemování),
+  // otvor v desce `roofPlace` a výplň (STAV-okna-dvere RC 48–50) – nic se nepřevádí (pokyn 2026-12-09).
+  91: (data) => data,
+  // 92 → 93 (vývojová fáze): předměty – volný nábytek P1 + P2 – bez převodu dat, jen prázdné seznamy.
+  92: (p) => withItems(p),
 };
 
 /**

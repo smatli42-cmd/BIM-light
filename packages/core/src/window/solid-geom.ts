@@ -57,10 +57,15 @@ export function outward(mesh: number[]): number[] {
   return out;
 }
 
-const plane = (p: FillPlace, poly: readonly Vec2[], v: number) => poly.map((q) => worldPoint(p, q.x, v, q.y));
+/** Převod bodu okna (x v rovině, hloubka v od vnějšího líce, výška z) do modelu – i mimo stěnu (střecha). */
+export type FillMap = (x: number, v: number, z: number) => [number, number, number];
+type Placed = FillPlace | FillMap;
+
+const plane = (p: Placed, poly: readonly Vec2[], v: number) =>
+  poly.map((q) => (typeof p === 'function' ? p(q.x, v, q.y) : worldPoint(p, q.x, v, q.y)));
 
 /** Hranol z konvexního mnohoúhelníku v rovině okna (x, z) mezi hloubkami va a vb. */
-export function prism(p: FillPlace, poly: readonly Vec2[], va: number, vb: number): SolidGeom {
+export function prism(p: Placed, poly: readonly Vec2[], va: number, vb: number): SolidGeom {
   const a = plane(p, poly, va);
   const b = plane(p, poly, vb);
   const g: SolidGeom = { mesh: [], edges: [] };
@@ -77,7 +82,7 @@ export function prism(p: FillPlace, poly: readonly Vec2[], va: number, vb: numbe
  * vnější a vnitřní plášť. Mezi dílky oblouku nejsou vnitřní stěny ani čáry.
  */
 export function ring(
-  p: FillPlace,
+  p: Placed,
   outer: readonly Vec2[],
   inner: readonly Vec2[],
   va: number,
