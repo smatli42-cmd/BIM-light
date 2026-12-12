@@ -15,6 +15,7 @@ export type KeyContext =
   | 'Trám'
   | 'Okno a dveře'
   | 'Výkres obkladu'
+  | 'Seznam v Obsahu'
   | 'Zadávání čísel';
 
 export interface KeyEntry {
@@ -148,6 +149,8 @@ const OTHER: readonly KeyEntry[] = [
   k('Space', 'Výkres obkladu', 'Dělit: směr čáry svisle / vodorovně'),
   k('Delete', 'Výkres obkladu', 'Smazat vybranou dělicí čáru / zrušit dělení vybraných dílů'),
   k('Escape', 'Výkres obkladu', 'Zpět na Výběr (konec nástroje, štětce a menu)'),
+  k('F2', 'Seznam v Obsahu', 'Přejmenovat pohled nebo výkres na řádku'),
+  k('Delete', 'Seznam v Obsahu', 'Smazat uložený pohled na řádku (s přepínačem pohledy-ovladani)'),
   k('Tab', 'Zadávání čísel', 'Další pole trackeru (ΔX, ΔY, délka, úhel)'),
   k('Enter', 'Zadávání čísel', 'Potvrdit zadané číslo'),
 ];

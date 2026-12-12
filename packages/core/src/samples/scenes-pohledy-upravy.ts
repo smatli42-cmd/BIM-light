@@ -1,5 +1,6 @@
 // SP2 – uložené pohledy (návrh šablon a pohledů 3): pohled s úpravami nad stylem (skrytá vrstva, pravidlo jen
 // pro pohled, položka kresby) vedle pohledu zamčeného „přesně podle stylu“, ve složkách. Jen příkazy.
+// Ovládání pohledů jako v Revitu (návrh ovládání pohledů, ?flags=pohledy-ovladani): scéna pohledy-ovladani.
 import { ABOVE_CUT_SCENE } from './scenes-cara-nad-rezem.ts';
 import type { Sample, SampleContext } from './types.ts';
 
@@ -47,5 +48,28 @@ export const SAVED_VIEWS_SCENE: Sample = {
     savedViewsWithOverrides(c);
     const projekt = byName(c.model.display.styles, 'Projekt');
     if (projekt) c.run('view.setStyle', { viewId: c.viewId, styleId: projekt });
+  },
+};
+
+export const VIEW_CONTROLS_SCENE: Sample = {
+  key: 'pohledy-ovladani',
+  title: 'Uložené pohledy – ovládání jako v Revitu',
+  kind: 'scena',
+  date: '2026-12-12',
+  description:
+    'Dům se dvěma uloženými pohledy (Obsah › Pohledy); „Výkres 1.NP“ je umístěný na výkresu. S přepínačem ' +
+    '?flags=pohledy-ovladani zkus: + Nový pohled z okna (kopie toho, co vidíš, hned otevřená, přepiš název), ' +
+    'v panelu Vrstvy skryj Nábytek – úprava jde do pohledu (● 1); ← Pracovní okno 1.NP v pruhu nad výkresem; ' +
+    'klik na pohled ho otevře; ⋯ nebo pravé tlačítko: Duplikovat, Přejmenovat, Smazat (u Výkresu 1.NP se zeptá).',
+  build(c) {
+    ABOVE_CUT_SCENE.build(c);
+    const d = c.model.display;
+    const projekt = byName(d.styles, 'Projekt');
+    const studie = byName(d.styles, 'Studie');
+    if (!projekt || !studie) return;
+    const drawing = c.run('view.create', { storeyId: c.storeyId, styleId: projekt, name: 'Výkres 1.NP' })[0];
+    c.run('view.create', { storeyId: c.storeyId, styleId: studie, name: 'Studie 1.NP', scale: 100 });
+    c.run('view.setMany', { viewIds: [drawing], folder: 'Půdorysy', scale: 50 });
+    c.run('sheet.place', { source: { kind: 'view', id: drawing } });
   },
 };

@@ -222,8 +222,10 @@ const STEPS: Migrations = {
   // povrchu odkazuje na povrch (`appearanceId`, `align`) místo vlastního `tile` a `shade`, povrch má `format`
   // a `scale` (Rozhodl Code 24) – nic se nepřevádí (pokyn 2026-12-09).
   89: (data) => data,
-  // 90 → 91 (vývojová fáze): předměty – volný nábytek P1 – bez převodu dat, jen prázdné seznamy.
-  90: (p) => withItems(p),
+  // 90 → 91: výkresy V2 – prázdné `sheets` a `sheetFolders` (volitelné `display.sheetGraphics` beze změny).
+  90: (data) => ({ ...data, sheets: {}, sheetFolders: {} }),
+  // 91 → 92 (vývojová fáze): předměty – volný nábytek P1 – bez převodu dat, jen prázdné seznamy.
+  91: (p) => withItems(p),
 };
 
 /**

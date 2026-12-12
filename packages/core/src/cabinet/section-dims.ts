@@ -105,7 +105,11 @@ function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number, chains
 export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame): Primitive[] {
   const set = viewDimensionSettings(model.display, s);
   return sectionCabinets(model, s).flatMap(({ c, g }) => {
-    const st = g.item('cabinet.viewDims')?.stroke;
+    // Zaškrtnuté „Kóty skříní po dílcích“ je výslovná volba pohledu – kóty i tam, kde je podrobnost stylu
+    // skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
+    const st =
+      g.item('cabinet.viewDims')?.stroke ??
+      (s.cabinetChains ? { pen: g.effect.projectionPen, color: g.effect.lineColor } : undefined);
     if (!st) return [];
     const eff: ResolvedEffect = { ...g.effect, projectionPen: st.pen, lineColor: st.color };
     return cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false).flatMap((d) =>
