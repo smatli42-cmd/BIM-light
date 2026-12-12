@@ -2,6 +2,7 @@
 // bod horního líce a objem spádové vrstvy (Rozhodl Code 4 návrhu: výkaz dá objem a tloušťky, ne kladečský plán).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { pointInSlab } from '../slab/pick.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { area, evalLin } from './convex.ts';
@@ -32,7 +33,11 @@ export function drainageProblem(model: Model, slab: Slab): string | null {
   if (slabLayerStack(model, slab).variable < 0) return 'skladba nemá spádovou vrstvu';
   const d = slab.drainage;
   if (!d || d.mode === 'none' || d.slope <= 0) return 'bez spádu';
-  if (d.mode === 'drains' && !slabDrains(model, slab.id).length) return 'deska nemá vpusť';
+  const drains = slabDrains(model, slab.id);
+  if (d.mode === 'drains' && !drains.length) return 'deska nemá vpusť';
+  // Po změně obrysu může vpusť zůstat mimo desku nebo v otvoru – spád se k ní dál počítá, uživatel ji posune.
+  const out = drains.filter((x) => !pointInSlab(slab, x.point)).length;
+  if (d.mode === 'drains' && out) return `${out === 1 ? 'vpusť leží' : `${out} vpusti leží`} mimo desku`;
   return null;
 }
 
