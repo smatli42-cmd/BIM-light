@@ -1,6 +1,6 @@
 // Organizátor (návrh výkresových listů 3.3, vzor Arditu a Archicadu): sloupce Projekt → Pohledy → Výkresy
 // → Export (připravujeme). Tažení: místo → Pohledy uloží pohled; místo nebo pohled → výkres / složku / prázdno
-// umístí kresbu (do prázdna nový výkres). Totéž tlačítky Nový výkres a Umístit na výkres. Za ?flags=vykresy.
+// umístí kresbu (do prázdna nový výkres). Totéž tlačítky Nový výkres a Umístit na výkres.
 import { organizerViews, SHEET_FOLDER_PRESETS, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';

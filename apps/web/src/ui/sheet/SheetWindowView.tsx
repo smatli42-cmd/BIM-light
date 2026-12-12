@@ -1,5 +1,5 @@
 // Výkres v pracovním okně (návrh výkresových listů 3.5): záhlaví se záložkami, výběrem výkresu, formátem
-// a razítkem, pod ním papír s kresbami a vpravo panel vlastností (výkres, vybraná kresba). Za ?flags=vykresy.
+// a razítkem, pod ním papír s kresbami a vpravo panel vlastností (výkres, vybraná kresba).
 import { CanvasOverlays } from '../Overlays.tsx';
 import { CUSTOM_FORMAT, formatDef, SHEET_FORMATS, sheetName, sheetNumber, type Sheet } from '@bim-light/core';
 import { useState } from 'preact/hooks';

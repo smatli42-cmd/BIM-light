@@ -7,8 +7,7 @@ poradi: 24
 **Výkres** je list papíru s rámečkem a razítkem, na kterém leží **kresby** – živé odkazy na pohledy projektu
 (uložený pohled podlaží, řez nebo pohled, výkres místnosti). Kresba se nikdy neaktualizuje ručně: změníš-li
 model nebo pohled, změní se i na výkrese. Měřítko a výřez patří pohledu. Vzor je *Organizátor* v Arditu
-a *Layout Book* v Archicadu. Zatím je funkce zkušební: zapne ji adresa s `?flags=vykresy`
-([ukázka](ukazka:vykresy)).
+a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 
 ## Jak na to
 

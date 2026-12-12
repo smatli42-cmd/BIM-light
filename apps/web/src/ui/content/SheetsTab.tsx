@@ -1,6 +1,6 @@
 // Obsah → Výkresy (návrh výkresových listů 3.3): výkresy po složkách jako třetí sloupec Organizátoru – klik
 // otevře výkres v okně, ve kterém se pracuje, sem jde pustit pohled. Tlačítka Organizátor, + Složka,
-// Nový výkres. Za ?flags=vykresy.
+// Nový výkres.
 import { SHEET_FOLDER_PRESETS, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';

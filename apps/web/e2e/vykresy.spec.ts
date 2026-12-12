@@ -1,4 +1,4 @@
-// Prohlížečový test: výkresy V2 (návrh výkresových listů 3.3–3.6) za ?flags=vykresy – Obsah › Výkresy,
+// Prohlížečový test: výkresy V2 (návrh výkresových listů 3.3–3.6) – Obsah › Výkresy,
 // okno výkresu (tah kresby s přichycením, Zpět, údaje výkresu) a Organizátor (tažení podlaží → Pohledy →
 // Výkresy). Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
@@ -27,16 +27,10 @@ async function openSheets(page: Page, query: string) {
   await expect(page.getByTestId('content-sheets')).toBeVisible();
 }
 
-test(`${T}: bez přepínače je záložka Výkresy zašedlá`, async ({ page }) => {
-  await page.goto('./');
-  await page.waitForFunction(() => !!window.__bim);
-  await expect(page.getByTestId('ct-sheets')).toBeDisabled();
-});
-
 test(`${T}: výkres z ukázky – otevřít, posunout kresbu tahem, Zpět, vypracoval z projektu`, async ({
   page,
 }) => {
-  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  await openSheets(page, '?ukazka=vykresy');
   await page.getByTestId('sheet-row-D.1.1.01').dblclick();
   await expect(page.getByTestId('sheet-label')).toContainText('D.1.1.01');
   await expect(page.getByTestId('sheet-data-drawnBy')).toHaveAttribute('placeholder', 'J. Vzorný');
@@ -78,7 +72,7 @@ test(`${T}: výkres z ukázky – otevřít, posunout kresbu tahem, Zpět, vypra
 test(`${T}: Organizátor – podlaží do Pohledů uloží pohled, pohled do prázdna vytvoří výkres`, async ({
   page,
 }) => {
-  await openSheets(page, '?flags=vykresy');
+  await openSheets(page, '');
   await page.getByTestId('open-organizer').click();
   const org = page.getByTestId('organizer');
   await expect(org).toBeVisible();
@@ -103,7 +97,7 @@ test(`${T}: Organizátor – podlaží do Pohledů uloží pohled, pohled do pr�
 test(`${T}: spárořez z Projektu do Pohledů a na výkres; přejmenování F2 a dvojklikem (připomínky 3, 4)`, async ({
   page,
 }) => {
-  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  await openSheets(page, '?ukazka=vykresy');
   await page.getByTestId('open-organizer').click();
   const org = page.getByTestId('organizer');
   const room = org.getByTestId('org-room-1.01 Šatna – rozvinutý pohled');
@@ -134,7 +128,7 @@ test(`${T}: spárořez z Projektu do Pohledů a na výkres; přejmenování F2 a
 });
 
 test(`${T}: Obsah › Pohledy – F2 přejmenuje uložený pohled (připomínka 4)`, async ({ page }) => {
-  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  await openSheets(page, '?ukazka=vykresy');
   await page.getByRole('tab', { name: 'Pohledy' }).click();
   const row = page.locator('[data-testid="saved-view"][data-name="Půdorys 1.NP"]');
   await row.press('F2');
@@ -180,7 +174,7 @@ async function toScreen(page: Page, x: number, y: number) {
 test(`${T}: výkres pro truhláře – úchop rámečku ořízne každou kresbu (půdorys, řez, obklad, atyp skříně)`, async ({
   page,
 }) => {
-  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  await openSheets(page, '?ukazka=vykresy');
   const kinds = new Set<string>();
   for (const number of ['D.1.1.01', 'AT.01', 'AT.02']) {
     await page.getByTestId(`sheet-row-${number}`).dblclick();
@@ -212,7 +206,7 @@ test(`${T}: výkres pro truhláře – úchop rámečku ořízne každou kresbu 
 test(`${T}: titulek kresby – dvojklik přepíše celý řádek s poli, tah ho přesune nad kresbu, Zpět a Vrátit polohu`, async ({
   page,
 }) => {
-  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  await openSheets(page, '?ukazka=vykresy');
   await page.getByTestId('sheet-row-D.1.1.01').dblclick();
   const sheetId = await sheetIdOf(page, 'D.1.1.01');
   const first = async () => (await drawingsOf(page, sheetId))[0]!;

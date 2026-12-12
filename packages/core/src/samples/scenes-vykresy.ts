@@ -67,7 +67,7 @@ export const SHEETS_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-11',
   description:
-    'Jen s ?flags=vykresy. Dům s vyplněnými (vymyšlenými) údaji projektu, složky D.1.1 a Atypy, výkres ' +
+    'Dům s vyplněnými (vymyšlenými) údaji projektu, složky D.1.1 a Atypy, výkres ' +
     'D.1.1.01 s půdorysem a řezem pod ním v projekční vazbě a výkres AT.01 s výkresem místnosti. Zkus: Obsah › ' +
     'Výkresy › dvojklik na výkres; táhni kresbu – přichytí se k rámečku, k osám a k projekční vazbě (Alt bez, ' +
     'Shift jen svisle / vodorovně); vpravo vypracoval, datum vydání, titulek. Organizátor: táhni podlaží do ' +

@@ -8,7 +8,7 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 | Etapa | Stav |
 |---|---|
 | V1 – informace o projektu | schváleno, v main a zapnuto natrvalo (panel ⌂ bez přepínače) |
-| V2 – Organizátor a výkresy (+ výkres interiéru 4.7) | hotovo v náhledu `nahledy/vykresy` za `?flags=vykresy`, čeká na schválení |
+| V2 – Organizátor a výkresy (+ výkres interiéru 4.7) | schváleno 2026-12-12 („vykresy jsou OK“), v main a zapnuto natrvalo |
 | V3 – vlastní razítko, výkres atypu skříně | nezačato |
 
 ## V1 – akceptační list (návrh 3.2, 3.9, 5)

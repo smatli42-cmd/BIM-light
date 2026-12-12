@@ -1,11 +1,10 @@
-// Obsah projektu (koncepce rozhraní, část 4): záložky Projekt / Pohledy / Výkresy (výkresy V2, za
-// ?flags=vykresy; bez přepínače zašedlá); Export přijde později (je vidět zašedlý, aby bylo jasné, kam patří).
+// Obsah projektu (koncepce rozhraní, část 4): záložky Projekt / Pohledy / Výkresy (výkresy V2);
+// Export přijde později (je vidět zašedlý, aby bylo jasné, kam patří).
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { ProjectTab } from './ProjectTab.tsx';
 import { ViewsTab } from './ViewsTab.tsx';
 import { SheetsTab } from './SheetsTab.tsx';
-import { flag } from '../../flags.ts';
 
 type Tab = 'project' | 'views' | 'sheets';
 
@@ -33,8 +32,7 @@ export function Contents({ s }: { s: Session }) {
         <button
           role="tab"
           data-testid="ct-sheets"
-          disabled={!flag('vykresy')}
-          title={flag('vykresy') ? 'Výkresy (listy s razítkem) po složkách' : 'Výkresy přijdou s etapou 7'}
+          title="Výkresy (listy s razítkem) po složkách"
           aria-selected={tab === 'sheets'}
           onClick={() => setTab('sheets')}
         >
