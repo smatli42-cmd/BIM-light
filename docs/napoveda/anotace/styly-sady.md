@@ -24,6 +24,8 @@ sloupce. Nabídka stylu má:
 - **Filtr rekonstrukce** – výchozí fáze pohledů stylu (např. *bourací práce*). Pohled ji smí přepsat
   v liště **Fáze**; volba *Vše* platí i proti stylu.
 - **Výchozí měřítko**, **Šrafy ×** (měřítko šraf) a **Kóty do** (skupina pro nové kóty).
+  Měřítko jde vybrat z obvyklých (1:1 … 1:500, i 1:25) nebo zadat **Vlastní…** jako 1 : N (celé číslo,
+  třeba 15 nebo 75) – totéž platí pro měřítko v ovládání pohledu, řezu i rozvinu.
 - **Pořadí v přepínači** (◀ ▶) a **skrýt z přepínače** – styl jen pro výkresy, v přepínači sad nahoře
   nebude (pohledy ho používat smí).
 

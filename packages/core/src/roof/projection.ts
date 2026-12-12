@@ -16,16 +16,20 @@ interface FramePoint {
 
 const at = (f: SectionFrame, p: Vec3): FramePoint => ({ ...toFrame(f, p), z: p.z });
 
-/** Ořízne mnohoúhelník (u, d, z) polorovinou d ≥ lim (sign 1) nebo d ≤ lim (sign −1). */
-function clipD(poly: readonly FramePoint[], lim: number, sign: 1 | -1): FramePoint[] {
+/**
+ * Ořízne mnohoúhelník (u, d, z) polorovinou k ≥ lim (sign 1) nebo k ≤ lim (sign −1), k = hloubka d nebo
+ * poloha u po výkrese. Ořez podle u (kraje čáry řezu) – ne přimáčknutí na kraj, to dávalo šikmé čáry střechy
+ * přes celý pohled (připomínka uživatele 2026-12-12).
+ */
+function clip(poly: readonly FramePoint[], k: 'u' | 'd', lim: number, sign: 1 | -1): FramePoint[] {
   const out: FramePoint[] = [];
-  const inside = (p: FramePoint) => sign * (p.d - lim) >= 0;
+  const inside = (p: FramePoint) => sign * (p[k] - lim) >= 0;
   poly.forEach((a, i) => {
     const b = poly[(i + 1) % poly.length] as FramePoint;
     if (inside(a)) out.push(a);
     if (inside(a) !== inside(b)) {
-      const t = (lim - a.d) / (b.d - a.d);
-      out.push({ u: a.u + (b.u - a.u) * t, d: lim, z: a.z + (b.z - a.z) * t });
+      const t = (lim - a[k]) / (b[k] - a[k]);
+      out.push({ u: a.u + (b.u - a.u) * t, d: a.d + (b.d - a.d) * t, z: a.z + (b.z - a.z) * t });
     }
   });
   return out;
@@ -49,11 +53,11 @@ export function solidsSilhouette(
   for (const s of solids)
     for (const tri of solidTriangles(s)) {
       const local = tri.map((p) => at(f, p));
-      const near = clipD(clipD(local, part.d0, 1), far, -1);
-      const inPart = near.filter((p) => p.u >= part.u0 - 1e-6 && p.u <= part.u1 + 1e-6);
-      if (near.length < 3 || !inPart.length) continue;
+      const inD = clip(clip(local, 'd', part.d0, 1), 'd', far, -1);
+      const near = clip(clip(inD, 'u', part.u0, 1), 'u', part.u1, -1);
+      if (near.length < 3) continue;
       depth = Math.min(depth, ...near.map((p) => p.d - part.d0));
-      rings.push(near.map((p) => ({ x: snap(Math.min(part.u1, Math.max(part.u0, p.u))), y: snap(p.z) })));
+      rings.push(near.map((p) => ({ x: snap(p.u), y: snap(p.z) })));
     }
   if (!rings.length) return null;
   const shapes = unionRings(rings);
