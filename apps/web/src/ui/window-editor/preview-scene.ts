@@ -17,6 +17,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { roofPreview3D } from './roof-preview-3d.ts';
 
 export interface Orbit {
   yaw: number;
@@ -69,22 +70,34 @@ function meshOf(tri: readonly number[], color: string, opacity: number): Mesh {
   );
 }
 
+/**
+ * Okno ve kusu stěny, střešní okno ve výseku střechy (Rozhodl Code 48) – tělesa jádra s hranami.
+ */
 function build(t: WindowType): Group {
   const g = new Group();
-  const place = previewPlace(t);
-  for (const p of [...fillSolidsAt(place), ...hardwareSolidsAt(place)]) {
+  const roof = roofPreview3D(t);
+  const place = roof ? null : previewPlace(t);
+  const parts = roof?.parts ?? (place ? [...fillSolidsAt(place), ...hardwareSolidsAt(place)] : []);
+  for (const p of parts) {
     g.add(meshOf(p.mesh, p.color, p.opacity));
+    if (!p.edges?.length) continue;
     const e = new BufferGeometry();
     e.setAttribute('position', new BufferAttribute(new Float32Array(p.edges), 3));
     g.add(new LineSegments(e, new LineBasicMaterial({ color: 0x404040 })));
   }
-  g.add(meshOf(wallFrame(t), '#d9d6d0', 1));
+  if (!roof) g.add(meshOf(wallFrame(t), '#d9d6d0', 1));
   return g;
+}
+
+/** Střed okna (u střešního okna střed na horním líci rámu ve střeše). */
+function centerOf(t: WindowType): Vector3 {
+  const c = roofPreview3D(t)?.center;
+  return c ? new Vector3(c.x, c.y, c.z) : new Vector3(t.width / 2, PREVIEW_WALL / 2, t.height / 2);
 }
 
 /** Střed okna a poloha kamery na kouli kolem něj (mm). */
 export function cameraPosition(t: WindowType, o: Orbit): { center: Vector3; position: Vector3 } {
-  const center = new Vector3(t.width / 2, PREVIEW_WALL / 2, t.height / 2);
+  const center = centerOf(t);
   const d = o.dist * (Math.max(t.width, t.height) + 800);
   const c = Math.cos(o.pitch);
   const position = new Vector3(

@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Check } from '../infobox/LevelDimSection.tsx';
 import { Section } from '../infobox/Section.tsx';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 
 interface RoofWindowRow {
   id: string;
@@ -155,12 +156,26 @@ export function SelectedRoofWindow({ s, o }: { s: Session; o: SlabOpening }) {
       >
         Do pole mezi krokve
       </button>
+      <Actions s={s} o={o} r={r} />
+    </section>
+  );
+}
+
+/** Upravit typ v editoru, Smazat. */
+function Actions({ s, o, r }: { s: Session; o: SlabOpening; r: RoofWindowRow }) {
+  return (
+    <>
+      {r.typeId && (
+        <button data-testid="roof-window-edit-type" onClick={() => openTypeEditor(s, r.typeId as string)}>
+          Upravit typ v editoru…
+        </button>
+      )}
       <button
         data-testid="roof-window-delete"
         onClick={() => s.run('selection.delete', { slabOpeningIds: [o.id] })}
       >
         Smazat <kbd>Del</kbd>
       </button>
-    </section>
+    </>
   );
 }

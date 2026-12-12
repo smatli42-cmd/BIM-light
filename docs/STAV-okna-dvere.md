@@ -356,6 +356,11 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 47. Střešní okna – chyba od uživatele 2026-12-11 („nejde vložit“): nástroj (půdorys i 3D) staví okno středem
     do bodu kliku a SH dopočte (`roofWindow.place › atPoint`); SH z info boxu se použije, jen když je vyplněná.
     Příkaz bez `atPoint` dál bere SH z typu (návrh 3.2), aby AI a ukázky zůstaly beze změny.
+48. Střešní okna – chyba od uživatele 2026-12-12 („jdou vložit jen do stěny, editor ukazuje okno ve stěně“):
+    o hostiteli rozhoduje typ (Revit / Archicad). Typ se sekcí „ve střeše“ nepřijme `window.place` ani
+    `opening.setFill`; nástroj Okno ho nabízí ve skupině „Střešní okna“ a jeho volba přepne na nástroj Střešní
+    okno; info box okna ve stěně ho nenabídne; editor typů má skupinu Střešní okna. Náhled typu (půdorys i 3D)
+    = výsek pultové střechy 35° se skladbou prvního typu střechy z knihovny, okno kolmo k rovině s ostěním.
 
 ## Další krok (čeká na uživatele)
 

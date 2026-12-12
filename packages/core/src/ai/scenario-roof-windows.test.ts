@@ -2,7 +2,7 @@
 // dvě kyvná okna 78/118 do jižní roviny se spodní hranou 1 m mezi krokve (roof.planes → roofWindow.place),
 // kontrola výšek a pole (roofWindow.list), větší typ 114/118 → krov přidá výměny, změna výšky, Zpět.
 import { describe, expect, it } from 'vitest';
-import { must, start } from './scenario-helpers.ts';
+import { must, room, start } from './scenario-helpers.ts';
 
 interface PlaneRow {
   edge: number;
@@ -89,5 +89,28 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('project.setRoofWindowRules', { headMin: 1700 });
     rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
     expect(rows.every((r) => r.warnings.length === 0)).toBe(true);
+  });
+
+  it(`STAV-okna-dvere RC 48 / AI: typ střešního okna do stěny nejde – chyba řekne roofWindow.place`, () => {
+    const c = start();
+    const walls = room(c);
+    const roofTypeId = must(c.ai.call<{ id: string }[]>('roofType.list')[0]).id;
+    const roofId = must(
+      c.ai.call<string[]>('roof.create', {
+        storeyId: c.storeyId,
+        typeId: roofTypeId,
+        rect: { a: { x: 0, y: 0 }, b: { x: 6000, y: 4000 } },
+        shape: 'gable',
+        slope: 40,
+      })[0],
+    );
+    const [, typeId] = c.ai.call<string[]>('roofWindow.place', {
+      roofId,
+      point: { x: 3000, y: 1000 },
+      template: 'stresni-kyvne-78x118',
+    });
+    expect(() =>
+      c.ai.call('window.place', { wallId: walls[1], typeId, center: { x: 3000, y: 4000 } }),
+    ).toThrow(/roofWindow\.place/);
   });
 });

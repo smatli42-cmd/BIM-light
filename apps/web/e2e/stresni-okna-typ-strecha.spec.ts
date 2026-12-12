@@ -1,0 +1,112 @@
+// Prohlížečový test k chybě od uživatele (náhled stresni-okna, verze c90c80cc, 2026-12-12): „střešní okna
+// pořád nejdou vkládat do střechy, ale pouze do stěny; v editoru typu je ve 3D i v půdorysu okno ve stěně“.
+// Rozhodl Code 48 (jako Revit / Archicad): o hostiteli rozhoduje typ – střešní typ jde jen do střechy z každé
+// cesty, kudy se k němu dá dojít. Každý test kliká jako uživatel.
+import { expect, test, type Page } from './base.ts';
+import { clickAt } from './helpers.ts';
+
+const P = 'STAV-okna-dvere RC 48 (chyba od uživatele 2026-12-12)';
+
+const count = (page: Page) =>
+  page.evaluate(() => {
+    const m = window.__bim!.model();
+    return { roof: Object.keys(m.slabOpenings).length, wall: Object.keys(m.openings).length };
+  });
+
+async function open(page: Page) {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('./?flags=stresni-okna&ukazka=stresni-okna');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.evaluate(() => window.__bim!.setView(0.06, 150, 700));
+}
+
+test(`${P}: cesta 1 – nástroj Okno › Typ O1 (střešní) přepne na Střešní okno a klik vloží okno do střechy`, async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('tool-window').click();
+  const sel = page.getByTestId('new-window-type');
+  const roofOption = sel.locator('option', { hasText: 'O1 – Střešní okno' });
+  await expect(roofOption).toHaveCount(1);
+  await sel.selectOption({ value: (await roofOption.getAttribute('value'))! });
+  await expect.poll(() => page.evaluate(() => window.__bim!.tool())).toBe('roofWindow');
+  await expect(page.getByTestId('roof-window-new-type')).toHaveValue(
+    await page.evaluate(
+      () => Object.values(window.__bim!.model().windowTypes).find((t) => t.mark === 'O1')!.id,
+    ),
+  );
+  const before = await count(page);
+  await clickAt(page, 2500, 3200);
+  await expect.poll(() => count(page)).toEqual({ roof: before.roof + 1, wall: before.wall });
+});
+
+test(`${P}: cesta 2 – šablona střešního okna v nástroji Okno přepne na Střešní okno (ne do stěny)`, async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('tool-window').click();
+  // Výlez už v projektu je (O3) – šablona „kyvné“ je typ O1; šablony bez typu jsou ve skupině střešních oken.
+  const values = await page
+    .getByTestId('new-window-type')
+    .locator('optgroup[label^="Střešní"] option')
+    .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  expect(values.length).toBeGreaterThan(0);
+  expect(values.every((v) => v.startsWith('r:'))).toBe(true);
+  // Ve skupinách pro stěnu žádný střešní typ.
+  const wallTexts = await page
+    .getByTestId('new-window-type')
+    .locator('optgroup:not([label^="Střešní"]) option')
+    .allTextContents();
+  expect(wallTexts.some((t) => t.includes('Střešní'))).toBe(false);
+});
+
+test(`${P}: cesta 3 – okno ve stěně: info box › Typ nenabídne střešní typ`, async ({ page }) => {
+  await open(page);
+  // Stěna vedle domu a okno do ní nástrojem Okno (klik jako uživatel).
+  await page.evaluate(() => {
+    const b = window.__bim!;
+    const m = b.model();
+    const storeyId = Object.keys(m.storeys)[0];
+    const typeId = Object.values(m.wallTypes)[0]!.id;
+    b.run('wall.create', {
+      storeyId,
+      typeId,
+      path: { kind: 'line', start: { x: 0, y: -1500 }, end: { x: 4000, y: -1500 } },
+    });
+    b.setView(0.1, 300, 400);
+  });
+  await page.getByTestId('tool-window').click();
+  await page.getByTestId('new-window-type').selectOption({ label: 'Okno jednokřídlé (900 × 1200)' });
+  const before = await count(page);
+  await clickAt(page, 2000, -1500);
+  await expect.poll(() => count(page)).toEqual({ roof: before.roof, wall: before.wall + 1 });
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2000, -1500);
+  const sel = page.getByTestId('window-type-select');
+  await expect(sel).toBeVisible();
+  const texts = await sel.locator('option').allTextContents();
+  expect(texts.some((t) => t.includes('Střešní'))).toBe(false);
+});
+
+test(`${P}: cesta 4 – vybrané střešní okno › Upravit typ: editor typů má skupinu Střešní okna, půdorys ve střeše`, async ({
+  page,
+}) => {
+  await open(page);
+  // Okno do střechy nástrojem Střešní okno, pak ho Výběrem vybrat (klik do jeho značky).
+  await page.getByTestId('tool-roofWindow').click();
+  await clickAt(page, 2500, 3200);
+  await expect.poll(() => count(page)).toEqual({ roof: 5, wall: 0 });
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2500, 3200);
+  await expect(page.getByTestId('sel-roof-window')).toBeVisible();
+  await page.getByTestId('roof-window-edit-type').click();
+  await expect(page.locator('.te-list h3', { hasText: 'Střešní okna' })).toBeVisible();
+  const plan = page.getByTestId('window-plan-preview');
+  await expect(plan).toContainText('střešní okno ve střeše');
+  await expect(plan.locator('svg')).toBeVisible();
+  // Grafický editor: 3D náhled ve střeše (popisek půdorysu i tam).
+  await page.getByTestId('window-type-open-editor').click();
+  await page.getByTestId('we-view-3d').click();
+  await expect(page.getByTestId('window-preview-3d')).toBeVisible();
+  await expect(page.getByTestId('window-plan-preview')).toContainText('střešní okno ve střeše');
+});

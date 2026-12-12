@@ -21,6 +21,9 @@ v tloušťce krytiny a tepelné izolace má tvar rámu okna, pod ním je **ostě
 3. Najeď nad rovinu střechy – ukáže se náhled. Klik = střed okna. Je-li zapnuté *Do pole mezi
    krokve* a střecha má krov, okno se posune doprostřed nejbližšího pole, když se vejde.
 
+Střešní okno jde **jen do střechy**, nikdy do stěny – rozhoduje o tom typ. V nástroji **Okno** jsou
+střešní typy ve skupině *Střešní okna*; jejich volba přepne rovnou na nástroj Střešní okno.
+
 **Ukotvení:** *Výška spodní hrany* drží SH i při změně sklonu nebo skladby střechy (okno se v rovině posune);
 *Poloha v půdorysu* drží vzdálenost od okapu. V půdorysu je rám okna průmětem nad řezem (čárkovaně
 s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
@@ -29,6 +32,8 @@ s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
 
 - Klikni na okno → info box **Střešní okno**: typ, SH, ukotvení, *Do pole mezi krokve*. Varování, když je SH
   pod 850 mm nebo sklon střechy mimo rozsah typu.
+- **Upravit typ v editoru…** otevře typ v editoru typů; náhled (půdorys i 3D) ukazuje okno ve výseku šikmé
+  střechy 35° se skladbou – kolmo k rovině, s ostěním.
 - Okno se mezi krokve nevejde → krov dostane **výměny** nad a pod oknem (jako u vikýře, viz
   [Krov](napoveda:krov)).
 

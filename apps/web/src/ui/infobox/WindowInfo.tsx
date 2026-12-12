@@ -14,7 +14,8 @@ const STATUS = [
 ] as const;
 
 function TypeSelect({ s, ids, t }: { s: Session; ids: string[]; t: WindowType }) {
-  const types = Object.values(s.model.windowTypes).filter((x) => x.kind === t.kind);
+  // Okno ve stěně nabízí jen typy do stěny – střešní okno jde jen do střechy (Rozhodl Code 48).
+  const types = Object.values(s.model.windowTypes).filter((x) => x.kind === t.kind && !x.roof);
   return (
     <label>
       Typ
