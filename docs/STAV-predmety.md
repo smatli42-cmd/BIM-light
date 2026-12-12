@@ -43,3 +43,38 @@ a `source`, aby na něj šly napojit.
    stěnu podlaží, se nekreslí (postel za fasádou ve vnějším pohledu); částečně zakrytý se kreslí celý, mimo
    svislý rozsah pohledu se nekreslí. Přesné zakrývání (deskami, jinými předměty) až s cestou těles jako
    u skříní.
+
+## P2 – akceptační list (zadání koordinátora 2026-12-12 podle připomínky uživatele)
+
+Uživatel 2026-12-12: půdorysné značky mají být editovatelné, v pohledu „normální pohled na geometrii prvku“.
+
+1. Pohled a řez kreslí předmět z jeho 3D těles stejnou cestou jako skříň: plochy za rovinou promítnuté
+   do hloubky pohledu (zakrývání podle hloubky – stěna před předmětem ho zakryje), protnutý rovinou řezu
+   = řezaný kus se šrafou materiálu role. Značka zepředu / z boku zmizí; šikmo natočený předmět je skutečný
+   průmět (ruší Rozhodl Code 1 a 7). Hrany průmětu jsou běžné čáry výkresu – kóta se na ně přichytí.
+2. `itemType.setSymbol { typeId, detail, shapes }` uloží typu vlastní půdorysnou značku pro jednu podrobnost
+   (čáry a lomené čáry, oblouky, výplně; role čáry obrys / vnitřní / skrytá); kusy toho typu ji kreslí místo
+   generované, ostatní podrobnosti zůstanou generované. `itemType.resetSymbol` vrátí generovanou. Jeden krok
+   Zpět na změnu.
+3. Značka typu se kreslí ve velikosti, ve které byla upravena; kus s jinou šířkou / hloubkou ji natáhne
+   (bod [x, y] značky → [x · š kusu / š značky, y · h kusu / h značky]). Zrcadlení a natočení jako dřív.
+4. Editor značky (info box předmětu › Typ › Upravit značku…): náhled ve skutečné velikosti, přepínač
+   podrobnosti, nástroje Vybrat, Čára, Obdélník, Oblouk (3 body), Výplň; role čáry; Smazat; Obnovit
+   generovanou. Výplň má barvu z položky kresby „Předmět – výplň“ (funkce grafiky).
+5. Nové šablony: křeslo, pohovka rohová s lehátkem (vlevo / vpravo), konferenční stolek, psací stůl, noční
+   stolek, komoda, TV stolek – parametrické (rozsahy, česká chyba), tělesa a značka ve 3 podrobnostech podle
+   návrhu 4.3 / 4.4.
+6. AI: dotaz `item.symbol { typeId, detail }` vrátí platnou značku (vlastní nebo generovanou) ve velikosti
+   značky; krok ve scénáři AI „noční stolky k posteli, komoda; značka postele s vlastní čarou“.
+
+## Rozhodl Code P2 (k potvrzení)
+
+8. Editace půdorysné značky podle Revitu (symbolické čáry v rodině, viditelnost podle podrobnosti) a
+   Archicadu (2D symbol objektu): značka je vlastnost **typu**, ne kusu; upravuje se zvlášť pro každou ze tří
+   podrobností; výchozí je generovaná ze šablony a dokud ji uživatel nezmění, mění se s parametry. Po úpravě
+   je značka „zamčená“ v podobě, v jaké byla nakreslená, a natahuje se na rozměr kusu (Archicad: natahovací
+   2D symbol). „Obnovit generovanou“ zámek zruší.
+9. Editor značky je samostatné okno nad výkresem (jako editor typu okna), kreslí v soustavě předmětu
+   (x po šířce, y od zad k čelu, čelo dole), přichytává na mřížku 10 mm a na body značky.
+10. V řezu se předmět řeže jako skříň (šrafa materiálu role; role bez materiálu bez šrafy, jen obrys) –
+    zadání „řez tělesem jako u ostatních prvků“ má přednost před návrhem 4.2 („nábytek se v řezu nešrafuje“).
