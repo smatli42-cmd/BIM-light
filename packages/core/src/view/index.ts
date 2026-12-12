@@ -9,3 +9,4 @@ export * from './hidden.ts';
 export * from './item-layer.ts';
 export * from './diff.ts';
 export * from './overrides.ts';
+export * from './on-sheets.ts';

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../../testing/fixture.ts';
+import { viewList } from '../../queries/view-list.ts';
+import { viewSheets } from '../../view/on-sheets.ts';
 import { savedViews, workingViewOf } from '../../view/working.ts';
 
 describe('koncepce-rozhrani / 4: pracovní okno a uložené pohledy', () => {
@@ -35,5 +37,28 @@ describe('koncepce-rozhrani / 4: pracovní okno a uložené pohledy', () => {
     expect(f.model.views[v as string]).toBeUndefined();
     const r = f.editor.execute('view.delete', { viewId: f.viewId });
     expect(r.ok).toBe(false);
+  });
+
+  it('navrh-pohledy-ovladani / 3: Duplikovat uložený pohled = kopie „<název> (2)“, další „(3)“', () => {
+    const f = fixture();
+    const [a] = f.run('view.save', { viewId: f.viewId, name: 'Stropy' });
+    f.run('view.setScale', { viewId: a, scale: 50 });
+    const [b] = f.run('view.save', { viewId: a });
+    expect(f.model.views[b as string]).toMatchObject({ name: 'Stropy (2)', scale: 50, saved: true });
+    const [c] = f.run('view.save', { viewId: b });
+    expect(f.model.views[c as string]?.name).toBe('Stropy (3)');
+  });
+
+  it('navrh-pohledy-ovladani / 3: pohled na výkresu – view.list › sheets ukáže výkres, smazání ho tam vynechá', () => {
+    const f = fixture();
+    const [sheetId, v] = f.run('sheet.place', { source: { kind: 'storey', id: f.storeyId } });
+    const [free] = f.run('view.save', { viewId: f.viewId, name: 'Volný' });
+    expect(viewSheets(f.model, v as string)).toHaveLength(1);
+    expect(viewSheets(f.model, free as string)).toEqual([]);
+    const list = viewList.run(f.model, {}) as { name: string; sheets: string[] }[];
+    expect(list.find((x) => x.name === 'Volný')?.sheets).toEqual([]);
+    expect(list.find((x) => x.sheets.length)?.sheets[0]).toContain(
+      f.model.sheets[sheetId as string]?.name ?? '',
+    );
   });
 });

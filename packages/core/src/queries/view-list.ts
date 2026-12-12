@@ -3,6 +3,7 @@
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { viewDiff } from '../view/diff.ts';
+import { viewSheets } from '../view/on-sheets.ts';
 import { sortedSavedViews } from '../view/working.ts';
 import { defineQuery } from './types.ts';
 
@@ -11,7 +12,7 @@ export const viewList = defineQuery<{ styleId?: string }, unknown>({
   label: 'Seznam pohledů',
   description:
     'Uložené pohledy (Obsah › Pohledy): podlaží, měřítko, styl, složka, zámek „přesně podle stylu“, počet ' +
-    'úprav oproti stylu (overrides) a pravidel pohledu. styleId = jen pohledy jednoho stylu (sady). ' +
+    'úprav oproti stylu (overrides) a pravidel pohledu, výkresy, na kterých je (sheets). styleId = jen pohledy jednoho stylu (sady). ' +
     'Výčet úprav jednoho pohledu: view.diff.',
   group: 'Zobrazení',
   params: S.object({ styleId: S.id }, []),
@@ -28,6 +29,7 @@ export const viewList = defineQuery<{ styleId?: string }, unknown>({
       locked: v.locked === true,
       overrides: viewDiff(d, v).length,
       rules: v.local.ruleIds?.length ?? 0,
+      sheets: viewSheets(m, v.id),
     }));
   },
 });
