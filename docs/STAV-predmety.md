@@ -115,3 +115,8 @@ typu“, e2e `predmety.spec.ts`, krok AI scénáře (ložnice, vlastní značka)
 
 Hotovo na `nahledy/predmety`: body 1–3, testy `item/rotate90.test.ts`, `symbol*.test.ts`, e2e
 `predmety.spec.ts` (P3 2, 3 a podklad v P2 4), krok scénáře AI, nápověda.
+
+## Zapnuto
+
+Uživatel schválil náhled 956be0e4 („predmety OK“, 2026-12-12): přepínač `predmety` zapnut natrvalo, předměty
+v `main` se SCHEMA 94 (main 93 + předměty), větev `nahledy/predmety` smazána.

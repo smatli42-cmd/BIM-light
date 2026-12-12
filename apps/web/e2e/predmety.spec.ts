@@ -1,4 +1,4 @@
-// Volný nábytek P1 + P2 (STAV-predmety): nástroj Předmět jen s ?flags=predmety; klik vloží židli, klik do ní ji
+// Volný nábytek P1 + P2 (STAV-predmety): nástroj Předmět (přepínač zapnut natrvalo 2026-12-12); klik vloží židli, klik do ní ji
 // vybere, info box změní rozměr kusu (typ zůstane), zrcadlení zaškrtnutím; editor značky typu (P2 4).
 import { expect, test } from './base.ts';
 import { clickAt } from './helpers.ts';
@@ -17,16 +17,10 @@ type Listing = {
 const list = (page: import('./base.ts').Page) =>
   page.evaluate(() => window.__bim!.query('item.list', {}) as Listing);
 
-test('STAV-predmety P1: bez přepínače nástroj Předmět v paletě není', async ({ page }) => {
-  await openFlag(page);
-  await expect(page.getByTestId('tool-cabinet')).toBeVisible();
-  await expect(page.getByTestId('tool-item')).toHaveCount(0);
-});
-
 test('STAV-predmety P1 1, 2, 7: nástroj Předmět vloží židli, info box mění jen kus, zrcadlení', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=predmety');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   await page.getByTestId('tool-item').click();
   await page.getByTestId('item-new-template').selectOption('chair');
@@ -46,14 +40,14 @@ test('STAV-predmety P1 1, 2, 7: nástroj Předmět vloží židli, info box měn
 });
 
 test('STAV-predmety P1 8, P2 5: ukázka predmety se načte s 11 předměty', async ({ page }) => {
-  await openFlag(page, '&flags=predmety&ukazka=predmety');
+  await openFlag(page, '&ukazka=predmety');
   await expect.poll(async () => (await list(page)).items.length).toBe(11);
 });
 
 test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctrl+Z vrátí, Obnovit generovanou', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=predmety');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   await page.getByTestId('tool-item').click();
   await page.getByTestId('item-new-template').selectOption('chair');
@@ -99,7 +93,7 @@ test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctr
 test('STAV-predmety P3 2, 3: mezerník otočí vkládaný i vybraný předmět o 90°, výška nad podlahou v info boxu', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=predmety');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   await page.getByTestId('tool-item').click();
   await page.getByTestId('item-new-template').selectOption('chair');

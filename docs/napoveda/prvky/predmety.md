@@ -8,8 +8,7 @@ skupiny: [Nábytek]
 ---
 **Předmět** je kus volného nábytku – židle, křeslo, pohovka (rovná i rohová s lehátkem), stůl, konferenční
 stolek, psací stůl, postel, noční stolek, komoda nebo TV stolek. Na rozdíl od skříně na míru se
-neskládá z dílců: tvar dává **šablona** podle několika parametrů (šířka, výška sedu, počet židlí…). Funkce je
-zatím zkušební, zapíná ji adresa `?flags=predmety`.
+neskládá z dílců: tvar dává **šablona** podle několika parametrů (šířka, výška sedu, počet židlí…).
 
 Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, křeslem, konferenčním stolkem
 (vlastní oválná značka) a TV stolkem, dva jídelní stoly, postel s nočními stolky a komoda.

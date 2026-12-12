@@ -41,8 +41,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
     // Nábytek na míru N1 (schváleno uživatelem 2026-12-12).
     { tool: 'cabinet', icon: 'cabinet', command: 'cabinet.create' },
-    // Volný nábytek P1 (předměty) za přepínačem ?flags=predmety.
-    { tool: 'item', icon: 'item', command: 'item.place', flag: 'predmety' },
+    // Volný nábytek – předměty (schváleno uživatelem 2026-12-12).
+    { tool: 'item', icon: 'item', command: 'item.place' },
     { tool: 'beam', icon: 'beam', command: 'beam.create' },
     { tool: 'room', icon: 'room', command: 'room.create' },
   ],
