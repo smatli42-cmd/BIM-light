@@ -26,6 +26,8 @@ export const DEFINITION_PARTS = [
   'electroGroups',
   'electroTypes',
   'cabinetTypes',
+  'itemTypes',
+  'drainTypes',
   'groupTypes',
   'sectionPresets',
   // vztahy mezi prvky (základ 1, 24)

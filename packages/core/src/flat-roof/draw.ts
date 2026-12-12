@@ -1,6 +1,6 @@
 // Kresba spádu ploché střechy v půdorysu (plocha-strecha P1, akceptační list 5; návrh 4 – výkres střechy):
 // hřbety a úžlabí tenkou čárkovanou čarou, v každé rovinné ploše šipka spádu dolů s hodnotou „2 %“, vpusti
-// kroužkem s křížkem. Odvozená kresba desky (nic se neukládá, základ 4); pero, barvu a typ čáry dávají položky
+// kroužkem s křížkem a značkou typu, přepady chrličem (P3). Odvozená kresba desky (nic se neukládá, základ 4); pero, barvu a typ čáry dávají položky
 // slab.drainageLines / slab.drainageArrows / slab.drains (funkce grafiky, základ 11). Velikosti na papíře
 // z velikostí textu stylu (popis), v modelu × měřítko.
 import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
@@ -9,6 +9,8 @@ import type { Model } from '../model/types.ts';
 import type { Slab } from '../slab/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { creases, slopeArrows, type SlopeArrow } from './creases.ts';
+import { drainDiameter, drainLabel } from './check.ts';
+import { drawScuppers } from './draw-scupper.ts';
 import { slabDrainSurface, slabDrains } from './slab.ts';
 
 const fmt = (v: number) => `${(Math.round(v * 10) / 10).toString().replace('.', ',')} %`;
@@ -91,14 +93,25 @@ export function drawDrainage(
 ): Primitive[] {
   const out: Primitive[] = [];
   const drains = g.item('slab.drains');
-  if (drains)
-    for (const d of slabDrains(model, s.id))
-      out.push(
-        ...drainMark(d.point, Math.max(d.diameter / 2, textMm * scale * 0.6), drains.stroke, {
-          elementId: d.id,
-          role: 'vpusť',
-        }),
-      );
+  if (drains) {
+    slabDrains(model, s.id).forEach((d, i) => {
+      const r = Math.max(drainDiameter(model, d) / 2, textMm * scale * 0.6);
+      const source = { elementId: d.id, role: 'vpusť' };
+      out.push(...drainMark(d.point, r, drains.stroke, source));
+      // Značka typu vpusti (P3) vpravo nahoře u kroužku; vpusť bez typu značku nemá.
+      if (d.typeId && model.drainTypes[d.typeId])
+        out.push({
+          kind: 'text',
+          at: { x: d.point.x + r * 1.2, y: d.point.y + r * 1.2 },
+          text: drainLabel(model, d, i),
+          heightMm: textMm,
+          angle: 0,
+          color: drains.stroke.color,
+          source,
+        });
+    });
+    out.push(...drawScuppers(model, s, drains.stroke, textMm * scale));
+  }
   const surface = slabDrainSurface(model, s);
   if (!surface) return out;
   const lines = g.item('slab.drainageLines');

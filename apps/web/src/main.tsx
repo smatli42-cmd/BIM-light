@@ -32,6 +32,7 @@ import './styles/dim-settings.css';
 import './styles/display-settings.css';
 import './styles/display-settings-2.css';
 import './styles/storeys.css';
+import './styles/item-symbol.css';
 import './styles/sheets.css';
 import './styles/project.css';
 import './styles/active-hover.css';

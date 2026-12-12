@@ -135,6 +135,10 @@ export function checkHosted(r: Report): void {
     );
     c.boards.forEach((b, i) => r.ref(o, `boards[${i}].materialId`, 'materials', b.materialId ?? undefined));
   });
+  each(r, 'items', (it, o) => {
+    checkPlaced(r, o, it);
+    r.ref(o, 'typeId', 'itemTypes', req(it.typeId));
+  });
   each(r, 'electroElements', (e, o) => {
     checkPlaced(r, o, e);
     r.ref(o, 'typeId', 'electroTypes', req(e.typeId));
@@ -143,6 +147,7 @@ export function checkHosted(r: Report): void {
   each(r, 'drains', (d, o) => {
     checkPlaced(r, o, d);
     r.element(o, 'hostId', req(d.hostId), 'slab');
+    r.ref(o, 'typeId', 'drainTypes', d.typeId);
   });
   checkGenerators(r);
   checkGroups(r);

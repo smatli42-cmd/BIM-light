@@ -1,6 +1,15 @@
 // Prvek s obrysem pod kurzorem v půdorysu (zábradlí, schodiště, skříň, otvor v desce, deska, střecha) – pořadí
 // zkoušení při výběru; vyčleněno ze slab-modes.ts (velikost souboru, základ 33).
-import { cabinetsAt, railingsAt, roofsAt, slabOpeningsAt, slabsAt, stairsAt, type Id } from '@bim-light/core';
+import {
+  cabinetsAt,
+  itemsAt,
+  railingsAt,
+  roofsAt,
+  slabOpeningsAt,
+  slabsAt,
+  stairsAt,
+  type Id,
+} from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { PointerInfo } from '../../types.ts';
 import type { OutlineKind } from './slab-modes.ts';
@@ -22,6 +31,8 @@ export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; i
   // Skříň stojí na desce – zkouší se před deskou (nábytek N1a).
   const cabinet = cabinetsAt(s.model, s.view, p.world)[0];
   if (cabinet) return { kind: 'cabinet', id: cabinet };
+  const item = itemsAt(s.model, s.view, p.world)[0];
+  if (item) return { kind: 'item', id: item };
   const hole = slabOpeningsAt(s.model, s.view, p.world, tol)[0];
   if (hole) return { kind: 'hole', id: hole };
   const slab = slabsAt(s.model, s.view, p.world, tol)[0];

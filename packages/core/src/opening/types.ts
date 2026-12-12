@@ -69,6 +69,13 @@ export interface Opening {
   readonly fill?: OpeningFill;
   /** Otvor vytvořený generátorem (přerušení nadezdívky pod čelem vikýře, základ 16). */
   readonly generator?: GeneratorLink;
+  /** Výplň chrlič – pojistný přepad ploché střechy v atice (STAV-plocha-strecha P3, Rozhodl Code 2). */
+  readonly scupper?: Scupper;
+}
+
+/** Chrlič (pojistný přepad) v otvoru atiky: vyložení před vnější líc (mm). */
+export interface Scupper {
+  readonly projection: number;
 }
 
 /** Výchozí rozměry nového otvoru (okno 1200 × 1500, parapet 900). */

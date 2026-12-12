@@ -14,6 +14,7 @@ import {
   leftNormal,
 } from '../geometry/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { DrainageCheckKind } from '../flat-roof/check.ts';
 import type { Id } from '../ids/index.ts';
 import { endNode } from '../junction/nodes.ts';
 import type { Model } from '../model/types.ts';
@@ -21,7 +22,11 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 
-export type CheckKind = 'overlap' | 'unconnected' | 'short';
+/**
+ * Druh varování; parapet / fallGuard hlásí atiky plochých střech (parapet/check.ts), drainCount … scupper
+ * odvodnění plochých střech (flat-roof/check.ts).
+ */
+export type CheckKind = 'overlap' | 'unconnected' | 'short' | 'parapet' | 'fallGuard' | DrainageCheckKind;
 
 export interface CheckIssue {
   readonly kind: CheckKind;

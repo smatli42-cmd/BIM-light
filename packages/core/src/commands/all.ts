@@ -3,6 +3,7 @@ import { dimensionCreate } from './dimension/create.ts';
 import { STAIR_COMMANDS } from './stair/all.ts';
 import { RAILING_COMMANDS } from './railing/all.ts';
 import { CABINET_COMMANDS } from './cabinet/all.ts';
+import { ITEM_COMMANDS } from './item/all.ts';
 import { VIEW_COMMANDS } from './view/all.ts';
 import {
   dimensionDelete,
@@ -35,6 +36,7 @@ import { wallMove, wallOffset, wallRotate } from './wall/move.ts';
 import { wallScale } from './wall/scale.ts';
 import { wallCurve, wallStraighten } from './wall/curve.ts';
 import { wallRemoveTaper, wallSetTaper } from './wall/taper.ts';
+import { wallSetCoping } from './parapet/coping.ts';
 import { WALL_OUTLINE_COMMANDS } from './wall/outline-all.ts';
 import { wallFlipSide, wallSetProperties, wallSetType } from './wall/properties.ts';
 import { wallTypeSetMark, wallTypeSetProperties } from './wall-type/properties.ts';
@@ -117,6 +119,7 @@ export const CORE_COMMANDS = [
   wallStraighten,
   wallSetTaper,
   wallRemoveTaper,
+  wallSetCoping,
   ...WALL_OUTLINE_COMMANDS,
   wallSetType,
   wallSetThickness,
@@ -156,6 +159,7 @@ export const CORE_COMMANDS = [
   ...STAIR_COMMANDS,
   ...RAILING_COMMANDS,
   ...CABINET_COMMANDS,
+  ...ITEM_COMMANDS,
   ...GROUP_COMMANDS,
   ...ROOM_COMMANDS,
   ...COVERING_COMMANDS,

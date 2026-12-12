@@ -1,7 +1,8 @@
 // Schodiště a zábradlí v řezu a pohledu: viditelná (hlavní model, vrstva Schodiště a zábradlí – kategorie
 // stair / railing, funkce grafiky, skrytí v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts;
-// stejnou cestou skříně (nábytek N2, cabinet/section.ts).
+// stejnou cestou skříně (nábytek N2, cabinet/section.ts) a předměty (item/section.ts).
 import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
+import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
 import type { Model } from '../model/types.ts';
 import { railingFacts } from '../railing/draw-view.ts';
 import { allRailings } from '../railing/geometry.ts';
@@ -38,6 +39,11 @@ function cabinets(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: P
     if (s.kind === 'section')
       cut.push({ elementId: c.id, g: g.effect, pieces: cabinetSectionCut(model, c, f, s) });
     for (const p of cabinetSectionProjection(model, c, f, s)) proj.push({ ...p, g });
+  }
+  for (const { it, g } of sectionItems(model, s)) {
+    if (s.kind === 'section')
+      cut.push({ elementId: it.id, g: g.effect, pieces: itemSectionCut(model, it, f, s) });
+    for (const p of itemSectionProjection(model, it, f, s)) proj.push({ ...p, g });
   }
 }
 

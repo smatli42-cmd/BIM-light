@@ -63,3 +63,20 @@ describe(`${N}: vpusti jdou s deskou (kontrola rozdílu)`, () => {
     expect(r.ok && (r.data as { problem: string }).problem).toBe('vpusť leží mimo desku');
   });
 });
+
+describe('STAV-plocha-strecha P3 8: dělicí čáry jdou s deskou (kontrola rozdílu)', () => {
+  const lineOf = (f: Fixture, id: string) => getSlab(f.model, id).drainage?.lines?.[0];
+  it('STAV-plocha-strecha P3 8: posun i kopie posunem posunou čáry; otočení je otočí', () => {
+    const f = fixture();
+    const id = roof(f);
+    f.run('drain.place', { slabId: id, points: [vec(3000, 4000)] });
+    f.run('slab.addDrainageLine', { slabId: id, kind: 'valley', a: vec(3000, 4000), b: vec(3000, 7000) });
+    f.run('slab.move', { slabIds: [id], vector: vec(1000, 0) });
+    expect(lineOf(f, id)).toMatchObject({ a: vec(4000, 4000), b: vec(4000, 7000) });
+    const [c] = f.run('slab.move', { slabIds: [id], vector: vec(20000, 0), copy: true });
+    expect(lineOf(f, c!)).toMatchObject({ a: vec(24000, 4000), b: vec(24000, 7000) });
+    expect(lineOf(f, id)).toMatchObject({ a: vec(4000, 4000) });
+    f.run('selection.transform', { slabIds: [id], rotate: { center: vec(0, 0), angleDeg: 90 } });
+    near(lineOf(f, id)!.b, -7000, 4000);
+  });
+});

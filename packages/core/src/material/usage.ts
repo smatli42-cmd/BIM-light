@@ -16,6 +16,9 @@ export interface MaterialUsage {
   readonly types: number;
 }
 
+/** Materiál oplechování koruny stěny (STAV-plocha-strecha P2). */
+const copingOf = (e: Model['elements'][string]) => (e.category === 'wall' ? e.coping?.materialId : undefined);
+
 export function materialUsage(model: Model, materialId: Id): MaterialUsage {
   const holders = materialHolders(model, materialId);
   const held = new Set(holders.map((h) => h.id));
@@ -27,9 +30,13 @@ export function materialUsage(model: Model, materialId: Id): MaterialUsage {
     );
   const has = (ls: readonly { materialId: Id }[]) => ls.some((l) => l.materialId === materialId);
   const elements =
-    Object.values(model.elements).filter((e) => has(elementLayers(model, e)) || held.has(e.typeId)).length +
+    Object.values(model.elements).filter(
+      (e) => has(elementLayers(model, e)) || held.has(e.typeId) || copingOf(e) === materialId,
+    ).length +
     Object.values(model.stairs).filter((s) => held.has(s.typeId)).length +
     Object.values(model.railings).filter((r) => held.has(r.typeId)).length +
-    Object.values(model.cabinets ?? {}).filter((c) => cabinetMaterialIds(c).includes(materialId)).length;
-  return { elements, types: holders.length - new Set(twice).size };
+    Object.values(model.cabinets ?? {}).filter((c) => cabinetMaterialIds(c).includes(materialId)).length +
+    Object.values(model.items ?? {}).filter((i) => held.has(i.typeId)).length;
+  const types = holders.filter((h) => h.part !== 'elements').length;
+  return { elements, types: types - new Set(twice).size };
 }

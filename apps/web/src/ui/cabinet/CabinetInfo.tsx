@@ -129,7 +129,7 @@ export function OneCabinet(p: { s: Session; c: Cabinet; parts?: boolean; boards?
           on={(v) => upd('angle', v)}
         />
         <Num
-          label="Spodek nad podlahou"
+          label="Výška nad podlahou (mm)"
           testid="cabinet-elevation"
           value={c.elevation}
           on={(v) => upd('elevation', v)}

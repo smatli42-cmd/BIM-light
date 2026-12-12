@@ -225,6 +225,9 @@ export const HOUSE: Sample = {
     houseCladding(c);
     // Plochá stříška nad vstupem s vpustí (plocha-strecha P1), na konci receptu – id ostatních se neposunou.
     houseCanopy(c);
+    // Volný nábytek (předměty P1): postel čelem ke stěně ložnice, jídelní stůl se 4 židlemi v kuchyni.
+    c.run('item.place', { template: 'bed', storeyId: c.storeyId, point: vec(9000, 3925) });
+    c.run('item.place', { template: 'table', storeyId: c.storeyId, point: vec(5250, 7450) });
   },
 };
 

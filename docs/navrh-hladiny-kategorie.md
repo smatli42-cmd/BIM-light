@@ -1,4 +1,4 @@
-# Návrh: vrstvy jako strom kategorií a podkategorií (2026-12-12, k odsouhlasení)
+# Návrh: vrstvy jako strom kategorií a podkategorií (2026-12-12, otázka rozhodnuta uživatelem)
 
 Zadání uživatele (2026-12-12): „když si nakreslím řez, tak jeho značka není vidět. Chci, aby v projektu
 vidět byla, ale aby se potom v pohledu dala skrýt v hladinách. To předpokládá do hladin přidat kategorie,
@@ -374,8 +374,11 @@ do typů předmětů – až po sloučení předmětů, nebo jako navazující k
 8. **Žádná nová klávesa** pro skrytí kategorie; menu pravého tlačítka a Alt+klik na oko.
 9. **Prázdné podkategorie se ukazují šedě** (ne schované) – uživatel vidí, co jde skrýt dřív, než to nakreslí.
 
-## 7. Otázka pro uživatele
+## 7. Rozhodnutí uživatele (2026-12-12)
 
-**Dělit předměty automaticky podle šablony** (Židle a křesla, Stoly, Sedačky, Lůžka, Úložný nábytek,
-Doplňky, Rostliny, Zařizovací předměty – s možností přidat vlastní), **nebo jen podle vlastních podkategorií**,
-které si založíte sami (Archicad)? Doporučuji automaticky podle šablony.
+Otázka „dělit předměty automaticky podle šablony, nebo jen podle vlastních podkategorií?“ je uzavřená.
+Uživatel odpověděl: **„Dělit předměty automaticky podle šablony“**. Platí tedy kap. 4.2 a Rozhodl Code 4:
+Předměty › Židle a křesla, Stoly, Sedačky, Lůžka, Úložný nábytek, Doplňky, Rostliny, Zařizovací předměty
+a Importované bez kategorie podle šablony, druhu nebo pole `kategorie` importu. Vlastní podkategorie lze
+přidat a přiřadit typu předmětu. Etapy H1–H3 spustí koordinátor jako nové sessions; H1 až po sloučení
+interiéru do `main`.

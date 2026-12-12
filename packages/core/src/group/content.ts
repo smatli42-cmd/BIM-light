@@ -13,6 +13,7 @@ export const recordOf = (m: Model, id: Id): unknown =>
   m.stairs[id] ??
   m.railings[id] ??
   m.cabinets[id] ??
+  m.items[id] ??
   m.openings[id] ??
   m.rooms[id] ??
   m.dimensions[id] ??
@@ -58,6 +59,11 @@ export function anchors(m: Model, id: Id): Vec3[] {
     const a = (cab.angle * Math.PI) / 180;
     const p = cab.position;
     return [flat(p), flat({ x: p.x + 1000 * Math.cos(a), y: p.y + 1000 * Math.sin(a) })];
+  }
+  const it = m.items[id];
+  if (it) {
+    const a = (it.rotation * Math.PI) / 180;
+    return [flat(it.point), flat({ x: it.point.x + 1000 * Math.cos(a), y: it.point.y + 1000 * Math.sin(a) })];
   }
   const lv = m.planLevelDims[id];
   return lv ? [flat(lv.point)] : [];

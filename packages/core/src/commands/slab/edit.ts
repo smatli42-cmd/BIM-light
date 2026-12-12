@@ -10,7 +10,7 @@ import { SLAB_FUNCTIONS, type SlabFunction } from '../../slab/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { slabIfcClass } from './create.ts';
-import { carryDrains, copyDrains } from '../../flat-roof/carry.ts';
+import { carryDrains, copyDrains, mappedDrainage } from '../../flat-roof/carry.ts';
 import { detachedSegments } from '../../slab/edge-path.ts';
 import { OUTLINE_SCHEMA, reshaped, SLAB_IDS, slabOf, slabTypeOf, validOutline } from './shared.ts';
 
@@ -103,7 +103,8 @@ export const slabMove = defineCommand<{ slabIds: Id[]; vector: Vec2; copy?: bool
         add(a, p.vector),
         add(b, p.vector),
       ]);
-      const moved = reshaped(model, { ...s, ...(holes && { holes }) }, shift(s.outline), detached);
+      const base = mappedDrainage({ ...s, ...(holes && { holes }) }, (q) => add(q, p.vector));
+      const moved = reshaped(model, base, shift(s.outline), detached);
       return [id, p.copy ? { ...moved, id: ctx.newId() } : moved] as const;
     });
     const out = pairs.map(([, s]) => s);

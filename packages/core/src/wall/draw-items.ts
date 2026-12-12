@@ -47,4 +47,16 @@ export const WALL_ITEMS = [
     line: 'layer',
     defaults: ALWAYS,
   },
+  {
+    key: 'wall.coping',
+    kind: 'wall',
+    group: 'Stěny',
+    label: 'Oplechování koruny',
+    description:
+      'Půdorys: obrys oplechování koruny stěny (atika ploché střechy) s přesahy za líce – výkres střechy ' +
+      '(navrh-plocha-strecha 4, P2).',
+    views: ['plan'],
+    line: 'projection',
+    defaults: ALWAYS,
+  },
 ] as const satisfies readonly DrawItem[];

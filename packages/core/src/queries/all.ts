@@ -57,7 +57,8 @@ import {
 import { compositionTagList } from './composition-tags.ts';
 import { compositionList } from './compositions.ts';
 import { slabList, slabOpeningList, slabTypeList } from './slabs.ts';
-import { slabDrainage } from './flat-roof.ts';
+import { drainTypeList, roofDrainageCheck, slabDrainage } from './flat-roof.ts';
+import { wallCoping } from './parapet.ts';
 import { slabEdges, wallSlabs } from './slab-edges.ts';
 import { slabRoofJoins } from './slab-roof.ts';
 import { roofOverhangQuery } from './roof-overhang.ts';
@@ -98,6 +99,7 @@ import {
   furnitureCatalogQuery,
 } from './cabinets.ts';
 import { cabinetSpaces } from './cabinet-spaces.ts';
+import { itemList, itemSymbol, itemTemplates } from './items.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { clipboardInspect, clipboardPack } from './clipboard.ts';
@@ -145,6 +147,9 @@ export const CORE_QUERIES = [
   windowTemplateList,
   slabList,
   slabDrainage,
+  roofDrainageCheck,
+  drainTypeList,
+  wallCoping,
   slabEdges,
   wallSlabs,
   slabRoofJoins,
@@ -180,6 +185,9 @@ export const CORE_QUERIES = [
   cabinetAutoDimsQuery,
   cabinetSpaces,
   cabinetPartsQuery,
+  itemTemplates,
+  itemList,
+  itemSymbol,
   roofFramePreview,
   roofFrameTrusses,
   beamTypeList,

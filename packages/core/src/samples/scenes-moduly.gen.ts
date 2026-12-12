@@ -1,6 +1,7 @@
 // GENEROVÁNO `npm run scenes` (tools/scenes-index.mjs) – ručně neupravovat.
 // Moduly testovacích scén; scenes.ts z nich posbírá ukázky a seřadí je podle data.
 export * as scenes_3d from './scenes-3d.ts';
+export * as scenes_atika from './scenes-atika.ts';
 export * as scenes_atyp from './scenes-atyp.ts';
 export * as scenes_cara_nad_rezem from './scenes-cara-nad-rezem.ts';
 export * as scenes_chyby_prikazu from './scenes-chyby-prikazu.ts';
@@ -33,6 +34,7 @@ export * as scenes_nastaveni_kot from './scenes-nastaveni-kot.ts';
 export * as scenes_nastaveni_zobrazeni from './scenes-nastaveni-zobrazeni.ts';
 export * as scenes_nastroj_3d from './scenes-nastroj-3d.ts';
 export * as scenes_obklad_pripominky from './scenes-obklad-pripominky.ts';
+export * as scenes_odvodneni from './scenes-odvodneni.ts';
 export * as scenes_okna_oblouk from './scenes-okna-oblouk.ts';
 export * as scenes_okna_otevirani from './scenes-okna-otevirani.ts';
 export * as scenes_okna_popisky from './scenes-okna-popisky.ts';
@@ -46,6 +48,7 @@ export * as scenes_pohledy from './scenes-pohledy.ts';
 export * as scenes_potvrzeni from './scenes-potvrzeni.ts';
 export * as scenes_povrchove_srafy from './scenes-povrchove-srafy.ts';
 export * as scenes_povrchy_typy from './scenes-povrchy-typy.ts';
+export * as scenes_predmety from './scenes-predmety.ts';
 export * as scenes_presah_strechy from './scenes-presah-strechy.ts';
 export * as scenes_presun from './scenes-presun.ts';
 export * as scenes_prevzit from './scenes-prevzit.ts';

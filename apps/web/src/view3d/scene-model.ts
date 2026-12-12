@@ -31,11 +31,13 @@ import { boxPlanes, cutSegments } from './clip-mesh.ts';
 import { resolveOverlaps } from './overlaps.ts';
 import { patchLook, patchSolid } from './patches.ts';
 import { slabSolids } from './slab-solids.ts';
+import { copingSolids } from './coping-solids.ts';
 import { roofSolids3d } from './roof-solids.ts';
 import { beamSolids3d } from './beam-solids.ts';
 import { shownStairs, stairSolids3d } from './stair-solids.ts';
 import { railingSolids3d, shownRailings } from './railing-solids.ts';
 import { cabinetSolids3d, shownCabinets } from './cabinet-solids.ts';
+import { itemSolids3d, shownItems } from './item-solids.ts';
 import { wallSolids, type Solid } from './solids.ts';
 import { fillSolids3d, roofFillSolids3d } from './fill-solids-3d.ts';
 import { lookOf, withLook } from './surface.ts';
@@ -117,6 +119,7 @@ export function modelSolids(
       .filter(want)
       .flatMap((w) => [
         ...surfaced(model, view, w, wallSolids(shown.model, w)),
+        ...copingSolids(shown.model, w),
         ...patchesOf(shown.model, view, w),
       ]),
     ...slabs.flatMap((d) => surfaced(model, view, d, slabSolids(model, d, slabHoles(model, view, d.id)))),
@@ -134,6 +137,9 @@ export function modelSolids(
   const cabinets = shownCabinets(model, view)
     .filter((c) => (!only || only.has(c.id)) && (!storeys || storeys.has(c.storeyId)))
     .flatMap((c) => cabinetSolids3d(model, c, openCabinets));
+  const items = shownItems(model, view)
+    .filter((it) => (!only || only.has(it.id)) && (!storeys || storeys.has(it.storeyId)))
+    .flatMap((it) => itemSolids3d(model, it));
   // Uložení stropu řeší jádro (junction/slab-wall.ts, priorita materiálů); zbylé překryvy (pojistka proti
   // prolínání ploch): stěna má přednost, deska se v ní vyřízne.
   // Okna a dveře leží v otvoru (ne ve stěně) – překryvy se u nich neřeší.
@@ -146,6 +152,7 @@ export function modelSolids(
     ...fills,
     ...rails,
     ...cabinets,
+    ...items,
   ];
 }
 

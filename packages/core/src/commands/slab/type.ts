@@ -54,6 +54,8 @@ export interface SlabTypeUpdateParams {
   compositionId?: Id;
   loadBearing?: boolean;
   slabFunction?: SlabFunction;
+  upturn?: number;
+  walkable?: boolean;
 }
 
 export const slabTypeUpdate = defineCommand<SlabTypeUpdateParams>({
@@ -61,7 +63,9 @@ export const slabTypeUpdate = defineCommand<SlabTypeUpdateParams>({
   label: 'Upravit typ desky',
   description:
     'Změní typ desky: název, značku (např. D1, P1), skladbu (compositionId, musí být „pro desku“; ' +
-    'změní tloušťku všech desek typu), nosná, výchozí funkci nových desek.',
+    'změní tloušťku všech desek typu), nosná, výchozí funkci nových desek. Plochá střecha: upturn = ' +
+    'vytažení hydroizolace po líci atiky nad povrch střechy (mm, výchozí 150), walkable = pochozí střecha ' +
+    '(kontrola chce atiku nebo zábradlí aspoň 1000 mm nad povrchem).',
   group: 'Typ desky',
   params: S.object(
     {
@@ -71,6 +75,8 @@ export const slabTypeUpdate = defineCommand<SlabTypeUpdateParams>({
       compositionId: S.id,
       loadBearing: { type: 'boolean' },
       slabFunction: S.enumOf(SLAB_FUNCTIONS, 'výchozí funkce'),
+      upturn: S.number('vytažení hydroizolace nad povrch (mm)', { minimum: 0, maximum: 2000 }),
+      walkable: { type: 'boolean' },
     },
     ['typeId'],
   ),

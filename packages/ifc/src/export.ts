@@ -21,6 +21,7 @@ import { writeTypes } from './materials.ts';
 import { writeSpatial } from './spatial.ts';
 import { StepWriter, str, type Raw } from './step.ts';
 import { writeWall } from './wall.ts';
+import { writeCoping } from './coping.ts';
 import { writeSlabs } from './slab.ts';
 import { writeSlabOpenings } from './slab-opening.ts';
 import { writeWindows } from './window.ts';
@@ -58,6 +59,7 @@ function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
   const byStorey = new Map<Id, Raw[]>();
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
   const byId = new Map<Id, Raw>();
+  const mats = new Map<Id, Raw>();
   for (const wall of walls)
     c.report.attempt('wall', wall.id, () => {
       const storey = spatial.storeys.get(wall.storeyId);
@@ -66,7 +68,12 @@ function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
       if (!type) return `typ stěny ${wall.typeId} neexistuje`;
       const entity = writeWall(c, m, wall, storey, type);
       byId.set(wall.id, entity);
-      byStorey.set(wall.storeyId, [...(byStorey.get(wall.storeyId) ?? []), entity]);
+      const coping = writeCoping(c, m, wall, entity, storey, mats);
+      byStorey.set(wall.storeyId, [
+        ...(byStorey.get(wall.storeyId) ?? []),
+        entity,
+        ...(coping ? [coping] : []),
+      ]);
       const els = [...(byType.get(wall.typeId)?.els ?? []), entity];
       byType.set(wall.typeId, { type: type.wallType, els });
     });

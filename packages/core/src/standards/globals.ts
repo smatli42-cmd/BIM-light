@@ -56,6 +56,12 @@ export const GLOBAL_ITEMS: readonly GlobalItem[] = [
     set: (m, v) => ({ ...m, project: withKey(m.project, 'roofWindowRules', v) }),
   },
   {
+    key: 'drainageRules',
+    label: 'Kontroly odvodnění',
+    get: (m) => m.project.drainageRules,
+    set: (m, v) => ({ ...m, project: withKey(m.project, 'drainageRules', v) }),
+  },
+  {
     // Kancelářský standard informací o projektu (výkresy V1): zdroj bez údajů kanceláře projekt nevymaže.
     key: 'projectInfo',
     label: 'Informace o projektu – kancelář a projektanti',

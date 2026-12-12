@@ -6,6 +6,7 @@ export type { HeightBand, LayerFunction, WallLayer, WallType } from '../wall-typ
 import type { HeightBinding } from '../model/height.ts';
 import type { TopProfile } from '../wall-height/top-profile.ts';
 import type { WallPropertyOverrides } from '../wall-props/types.ts';
+import type { WallCoping } from '../parapet/types.ts';
 
 /**
  * Referenční čára: líc na straně první vrstvy (výchozí, „uvnitř“), osa („uprostřed“), protilehlý líc
@@ -47,6 +48,8 @@ export interface Wall extends ElementBase {
    * referenční čáry (wall/outline.ts); jen typ s jednou vrstvou, bez napojení v rozích.
    */
   readonly outline?: WallOutline;
+  /** Oplechování koruny (atika ploché střechy, STAV-plocha-strecha P2); chybí = bez oplechování. */
+  readonly coping?: WallCoping;
 }
 
 /** Obrys stěny: body (x = po referenční čáře od začátku, y = ke straně tloušťky) a bulge úseků (uzavřený). */
