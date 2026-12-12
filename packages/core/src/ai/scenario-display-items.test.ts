@@ -67,7 +67,7 @@ function scene() {
 describe('AI scénář: nastavení zobrazení – položky kresby a významy čar (NZ1)', () => {
   it('návrh nastavení zobrazení 6: „v tomhle stylu čáry nad řezem tenčeji“ = jeden příkaz, ověření dotazem', () => {
     const c = scene();
-    expect(c.slabItem('slab.above')).toMatchObject({ visible: true, pen: 5, lineType: 'dash-double-dot' });
+    expect(c.slabItem('slab.above')).toMatchObject({ visible: true, pen: 5, lineType: 'dash-double-dot-fine' });
     c.ai.call('display.setLineMeanings', { styleId: c.styleId, meanings: { above: { pen: 2 } } });
     const row = c.slabItem('slab.above');
     expect(row.pen).toBe(2);
@@ -99,7 +99,7 @@ describe('AI scénář: nastavení zobrazení – položky kresby a významy ča
     const c = scene();
     c.ai.call('display.setItems', { styleId: c.styleId, items: { 'wall.above': { lineType: 'dashed' } } });
     expect(c.wallItem('wall.above')).toMatchObject({ pen: 5, lineType: 'dashed' });
-    expect(c.slabItem('slab.above').lineType).toBe('dash-double-dot');
+    expect(c.slabItem('slab.above').lineType).toBe('dash-double-dot-fine');
     c.ai.call('display.setItems', { viewId: c.viewId, items: { 'wall.above': { visible: false } } });
     expect(c.wallItem('wall.above').visible).toBe(false);
     expect(c.wallItem('wall.above').why.visible.level).toBe(4);
@@ -112,7 +112,7 @@ describe('AI scénář: nastavení zobrazení – položky kresby a významy ča
     c.ai.call('element.setGraphicOverride', { elementIds: [c.wallId], effect: null });
     c.ai.call('display.setItems', { viewId: c.viewId, items: { 'wall.above': null } });
     c.ai.call('display.resetItems', { styleId: c.styleId, keys: ['wall.above'] });
-    expect(c.wallItem('wall.above')).toMatchObject({ visible: true, pen: 5, lineType: 'dash-double-dot' });
+    expect(c.wallItem('wall.above')).toMatchObject({ visible: true, pen: 5, lineType: 'dash-double-dot-fine' });
     expect(must(c.table({ styleId: c.styleId }).items.find((i) => i.key === 'wall.above')).modified).toBe(
       false,
     );

@@ -72,13 +72,13 @@ describe('návrh nastavení zobrazení 6: dotazy na položky kresby', () => {
       hasLine: true,
       visible: true,
       pen: 5,
-      lineType: 'dash-double-dot',
+      lineType: 'dash-double-dot-fine',
       color: null,
       modified: false,
     });
     c.ai.call('display.setItems', { styleId, items: { 'wall.above': { pen: 2 } } });
     const row = c.item({ styleId }, 'wall.above');
-    expect(row).toMatchObject({ pen: 2, lineType: 'dash-double-dot', modified: true });
+    expect(row).toMatchObject({ pen: 2, lineType: 'dash-double-dot-fine', modified: true });
     expect(row.why.pen).toMatchObject({ level: 2, source: 'styl Studie · položka Stěna nad rovinou řezu' });
     expect(c.item({ styleId: c.id('Projekt') }, 'wall.above')).toMatchObject({ pen: 5, modified: false });
   });
