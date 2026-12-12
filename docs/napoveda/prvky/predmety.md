@@ -6,18 +6,20 @@ poradi: 45
 nastroje: [item]
 skupiny: [Nábytek]
 ---
-**Předmět** je kus volného nábytku – židle, stůl, pohovka nebo postel. Na rozdíl od skříně na míru se
+**Předmět** je kus volného nábytku – židle, křeslo, pohovka (rovná i rohová s lehátkem), stůl, konferenční
+stolek, psací stůl, postel, noční stolek, komoda nebo TV stolek. Na rozdíl od skříně na míru se
 neskládá z dílců: tvar dává **šablona** podle několika parametrů (šířka, výška sedu, počet židlí…). Funkce je
 zatím zkušební, zapíná ji adresa `?flags=predmety`.
 
-Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): pohovka, dva jídelní stoly, postel a židle s područkami.
+Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, křeslem, konferenčním stolkem
+(vlastní oválná značka) a TV stolkem, dva jídelní stoly, postel s nočními stolky a komoda.
 
 ## Jak vložit
 
-1. Nástroj **Předmět** v paletě vlevo; v info boxu vyber šablonu (Židle, Stůl, Pohovka rovná, Postel)
-   a natočení čela (0 = čelo dolů).
+1. Nástroj **Předmět** v paletě vlevo; v info boxu vyber šablonu ze seznamu a natočení čela (0 = čelo dolů).
 2. Klikni do půdorysu: bod kliku je **střed zadní hrany** – předmět stojí zády k bodu, čelem do místnosti.
-3. První kus šablony založí **typ** (Ž1, S1, P1, L1); další kusy ho použijí.
+3. První kus šablony založí **typ** (Ž1, K1, S1, P1, L1, NS1, KO1, TV1…); další kusy ho použijí.
+   Rohová pohovka má lehátko vlevo; **zrcadlením** ho dáš vpravo.
 
 ## Typ a kus
 
@@ -32,13 +34,30 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): pohovka, dva jídelní
 - **Půdorys** ve třech podrobnostech: hrubá = obrys, střední = zjednodušená značka (sedák a opěradlo, deska se
   židlemi, rám s matrací a polštáři), jemná = podrobná (nohy pod deskou čárkovaně, dělení sedáků, přehyb
   přikrývky). Vždy ve skutečné velikosti; rovina řezu nábytek neřeže.
-- **Pohled a řez:** značka zepředu nebo z boku podle natočení k rovině pohledu (zezadu zrcadlově); předmět
-  proťatý řezem se kreslí také pohledem.
+- **Pohled a řez** kreslí skutečnou geometrii předmětu – průmět jeho 3D těles (i šikmo natočeného); co je za
+  stěnou, zakryje stěna. Předmět proťatý řezem se řeže jako skříň (šrafa materiálu role). Na hrany průmětu
+  se přichytí kóta.
 - **3D:** tělesa šablony v barvě materiálu role.
-- Pera a čáry: Nastavení zobrazení › skupina Nábytek (Předmět – obrys, vnitřní čáry, zakryté části).
+- Pera a čáry: Nastavení zobrazení › skupina Nábytek (Předmět – obrys, vnitřní čáry, zakryté části, výplň).
+
+## Vlastní značka typu
+
+Půdorysnou značku jde upravit jako 2D symbol rodiny v Revitu nebo objektu v Archicadu: vyber předmět a v info
+boxu u typu klikni **Upravit značku…**.
+
+- Značka patří **typu** – změna platí pro všechny jeho kusy. Upravuje se zvlášť pro hrubou, střední a jemnou
+  podrobnost; ostatní podrobnosti zůstanou generované.
+- Nástroje: **Vybrat** (klik vybere čáru nebo výplň, Delete ji smaže), **Čára** (body klikáním, dvojklik nebo
+  Enter dokončí, klik do prvního bodu čáru uzavře), **Obdélník** (dva rohy), **Oblouk** (začátek, bod na
+  oblouku, konec), **Výplň** (body obrysu). Role čáry: obrys, vnitřní, zakrytá (čárkovaně). Body se
+  přichytávají na body značky a na mřížku 10 mm.
+- Značka se kreslí ve velikosti, ve které jsi ji nakreslil; kus s jinou šířkou nebo hloubkou ji **natáhne**.
+- **Obnovit generovanou** vrátí značku ze šablony (pak se zase mění s parametry). Každá úprava jde vrátit Ctrl+Z.
+- Barvu výplně nastavíš v Nastavení zobrazení › Předmět – výplň.
 
 ## Pro AI
 
-Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy.
-Příkazy `item.place`, `item.update`, `item.delete`, `itemType.create`, `itemType.update`, `itemType.duplicate`,
-`itemType.delete`.
+Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;
+`item.symbol` platnou značku typu pro podrobnost. Příkazy `item.place`, `item.update`, `item.delete`,
+`itemType.create`, `itemType.update`, `itemType.duplicate`, `itemType.delete`, `itemType.setSymbol`,
+`itemType.resetSymbol`.

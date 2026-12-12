@@ -34,7 +34,8 @@ export const FLAGS: readonly FeatureFlag[] = [
   },
   {
     name: 'predmety',
-    description: 'volný nábytek P1: nástroj Předmět – židle, stůl, pohovka, postel',
+    description:
+      'volný nábytek: nástroj Předmět (11 šablon), pohled a řez z těles, editor půdorysné značky typu',
     owner: 'nabytek',
     until: '2026-12-31',
   },

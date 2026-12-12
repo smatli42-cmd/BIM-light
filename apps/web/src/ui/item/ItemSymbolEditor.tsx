@@ -1,6 +1,7 @@
 // Okno Editor značky typu předmětu (STAV-predmety P2 4, Rozhodl Code 8–9; vzor Revit symbolické čáry rodiny
 // a Archicad 2D symbol objektu): podrobnost, nástroje Vybrat / Čára / Obdélník / Oblouk / Výplň, role čáry,
-// Smazat, Obnovit generovanou. Každá změna je jeden příkaz itemType.setSymbol (Ctrl+Z ji vrátí).
+// Smazat, Obnovit generovanou. Každá změna je jeden příkaz itemType.setSymbol; Ctrl+Z / Ctrl+Y v okně ji vrátí /
+// zopakuje (klávesy z okna nejdou do výkresu, jako v editoru okna).
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Seg } from '../stair/StairFields.tsx';
@@ -45,6 +46,10 @@ const HINTS: Readonly<Record<string, string>> = {
 function onKey(s: Session, e: KeyboardEvent) {
   e.stopPropagation();
   const st = symbolEditor(s);
+  const k = e.key.toLowerCase();
+  if (e.ctrlKey && k === 'z') s.undo();
+  if (e.ctrlKey && k === 'y') s.redo();
+  if (e.ctrlKey && (k === 'z' || k === 'y')) s.changed();
   if (e.key === 'Enter') finishSymbolDraft(s);
   if (e.key === 'Delete') deleteSelectedShape(s);
   if (e.key === 'Escape') {

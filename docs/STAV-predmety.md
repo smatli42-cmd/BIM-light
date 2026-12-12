@@ -78,3 +78,15 @@ Uživatel 2026-12-12: půdorysné značky mají být editovatelné, v pohledu �
    (x po šířce, y od zad k čelu, čelo dole), přichytává na mřížku 10 mm a na body značky.
 10. V řezu se předmět řeže jako skříň (šrafa materiálu role; role bez materiálu bez šrafy, jen obrys) –
     zadání „řez tělesem jako u ostatních prvků“ má přednost před návrhem 4.2 („nábytek se v řezu nešrafuje“).
+11. Rohová pohovka má lehátko vlevo; vpravo = zrcadlení kusu (jako P1 Rozhodl Code 2), žádný zvláštní
+    parametr strany. TV stolek (v návrhu 4.3 chybí) je skříňkový kus jako komoda: 1–2 řady × 1–4 sloupce,
+    sokl. Noční stolek 1–2 zásuvky (návrh), komoda 3–5 × 1–2; čelo zásuvky aspoň 100 mm, sloupec aspoň
+    250 mm. Úchytky v jemné značce leží uvnitř obrysu (8 mm za lícem čela).
+12. Výška sedu pohovek musí být aspoň o 200 mm nižší než výška (područka končí nad sedem) – zpřísňuje P1
+    (dříve 150 mm), stejně jako u křesla.
+
+## P2 – stav
+
+Hotovo na větvi `nahledy/predmety` (SCHEMA 92 = main 91 + předměty): body 1–6 akceptačního listu, ukázka
+`?ukazka=predmety` (11 předmětů, konferenční stolek s vlastní oválnou značkou), nápověda „Vlastní značka
+typu“, e2e `predmety.spec.ts`, krok AI scénáře (ložnice, vlastní značka).
