@@ -5,6 +5,7 @@ import {
   DEFAULT_LINTEL,
   describeGrid,
   EMPTY_PROPS,
+  liningOf,
   sillSideOf,
   windowTypeInstanceIds,
   type JsonSchema,
@@ -20,6 +21,7 @@ import {
   OPTIONS,
   FRAME_LABELS,
   PROP_LABELS,
+  ROOF_LABELS,
   REVEAL_KINDS,
   REVEAL_LABELS,
   SHAPE_KINDS,
@@ -44,6 +46,18 @@ function part(s: Session, path: string[], keys?: string[]): Record<string, JsonS
 const nest = (path: string[], k: string, v: unknown): Obj =>
   path.reduceRight<Obj>((acc, key) => ({ [key]: acc }), { [k]: v });
 
+/** Materiál překladu nebo vnitřního obložení střešního okna z knihovny materiálů. */
+const materialField = (s: Session, lining: boolean, v: unknown, set: (x: unknown) => void) => (
+  <MaterialPicker
+    s={s}
+    testid={lining ? 'field-lining-materialId' : 'field-materialId'}
+    label={lining ? 'materiál obložení' : 'materiál překladu'}
+    value={String(v ?? '')}
+    empty={lining ? 'Sádrokarton (výchozí)' : 'Železobeton (výchozí)'}
+    onPick={set}
+  />
+);
+
 function Group({
   s,
   t,
@@ -60,23 +74,15 @@ function Group({
   keys?: string[];
 }) {
   const lintel = path[0] === 'lintel';
-  const material = (v: unknown, set: (x: unknown) => void) => (
-    <MaterialPicker
-      s={s}
-      testid="field-materialId"
-      label="materiál překladu"
-      value={String(v ?? '')}
-      empty="Železobeton (výchozí)"
-      onPick={set}
-    />
-  );
+  const lining = path[1] === 'lining';
+  const material = (v: unknown, set: (x: unknown) => void) => materialField(s, lining, v, set);
   const run = (k: string, v: unknown) =>
     s.run('windowType.update', {
       typeId: t.id,
       ...(path[0] === 'shape' ? { shape: { ...t.shape, [k]: v } } : nest(path, k, v)),
     });
   return (
-    <details open={path.length === 0 || path[0] === 'frame'}>
+    <details open={path.length === 0 || path[0] === 'frame' || path[0] === 'roof'}>
       <summary>{title}</summary>
       <SchemaForm
         fields={part(s, path, keys)}
@@ -85,12 +91,13 @@ function Group({
           ...(lintel ? LINTEL_LABELS : {}),
           ...(path[0] === 'reveals' ? REVEAL_LABELS : {}),
           ...(path[0] === 'frame' ? FRAME_LABELS : {}),
+          ...(path[0] === 'roof' ? ROOF_LABELS : {}),
         }}
         options={{
           ...OPTIONS,
           kind: path[0] === 'shape' ? SHAPE_KINDS : REVEAL_KINDS,
         }}
-        {...(lintel ? { custom: { materialId: material } } : {})}
+        {...(lintel || lining ? { custom: { materialId: material } } : {})}
         value={value}
         onChange={run}
       />
@@ -118,23 +125,40 @@ function Props({ s, t }: { s: Session; t: WindowType }) {
   );
 }
 
-/** Skupiny polí typu: název, cesta ve windowType.update, vybraná pole, jen pro druh. */
-const GROUPS: readonly [string, string[], string[] | null, 'window' | 'door' | null][] = [
-  ['Tvar horní hrany', ['shape'], null, null],
+const ROOF_KEYS = ['mount', 'seat', 'flashing', 'slopeMin', 'slopeMax', 'control', 'code', 'exit'];
+
+/**
+ * Skupiny polí typu: název, cesta ve windowType.update, vybraná pole, pro koho: okno / dveře, „wall“ = okno
+ * a dveře ve stěně, „roof“ = jen střešní okno (Rozhodl Code 49), null = všechny.
+ */
+const GROUPS: readonly [string, string[], string[] | null, 'window' | 'door' | 'wall' | 'roof' | null][] = [
+  ['Tvar horní hrany', ['shape'], null, 'wall'],
   ['Rám a křídlo', ['frame'], null, null],
-  ['Osazení v tloušťce stěny', ['placement'], null, null],
-  ['Ostění vně', ['reveals', 'exterior'], null, null],
-  ['Ostění uvnitř', ['reveals', 'interior'], null, null],
+  ['Střešní okno – montáž', ['roof'], ROOF_KEYS, 'roof'],
+  ['Vnitřní obložení', ['roof', 'lining'], null, 'roof'],
+  ['Osazení v tloušťce stěny', ['placement'], null, 'wall'],
+  ['Ostění vně', ['reveals', 'exterior'], null, 'wall'],
+  ['Ostění uvnitř', ['reveals', 'interior'], null, 'wall'],
   ['Parapet vnitřní', ['sills', 'inner'], null, 'window'],
   ['Parapet vnější', ['sills', 'outer'], null, 'window'],
   ['Zateplení a rám', [], ['insulationOverlap', 'frameless'], 'window'],
   ['Zábradlí', [], ['railing'], 'window'],
   ['Křídlo a práh', ['door'], null, 'door'],
-  ['Překlad (řez)', ['lintel'], null, null],
+  ['Překlad (řez)', ['lintel'], null, 'wall'],
   ['Kování', ['hardware'], null, null],
 ];
 
+/** Skupina patří typu: střešní okno nemá části okna ve stěně (parapety, osazení, překlad…). */
+function shows(g: (typeof GROUPS)[number], t: WindowType): boolean {
+  const who = g[3];
+  if (who === 'roof') return !!t.roof;
+  if (t.roof && (who === 'wall' || who === 'window')) return false;
+  return who === null || who === 'wall' || who === t.kind;
+}
+
 const at = (t: WindowType, path: string[]): Obj => {
+  if (path[0] === 'roof' && path[1] === 'lining') return liningOf(t) as unknown as Obj;
+  if (path[0] === 'roof') return { mount: 'standard', ...t.roof } as unknown as Obj;
   if (path[0] === 'lintel') return (t.lintel ?? { ...DEFAULT_LINTEL, on: false }) as unknown as Obj;
   const v = path.reduce<Obj>((o, k) => (o[k] ?? {}) as Obj, t as unknown as Obj);
   // Hodnoty, které v datech chybí, ukázat výchozí (přesah parapetu do stran, přesah zateplení přes rám).
@@ -191,7 +215,7 @@ export function WindowTypeFields({ s, t }: { s: Session; t: WindowType }) {
           Upravit graficky…
         </button>
       </details>
-      {GROUPS.filter((g) => !g[3] || g[3] === t.kind).map(([title, path, keys]) => (
+      {GROUPS.filter((g) => shows(g, t)).map(([title, path, keys]) => (
         <Group
           key={title}
           s={s}

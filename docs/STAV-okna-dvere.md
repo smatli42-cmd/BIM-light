@@ -361,6 +361,19 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     `opening.setFill`; nástroj Okno ho nabízí ve skupině „Střešní okna“ a jeho volba přepne na nástroj Střešní
     okno; info box okna ve stěně ho nenabídne; editor typů má skupinu Střešní okna. Náhled typu (půdorys i 3D)
     = výsek pultové střechy 35° se skladbou prvního typu střechy z knihovny, okno kolmo k rovině s ostěním.
+49. Střešní okna – pokyn uživatele 2026-12-12 („okno je zapuštěné, obložení bez tloušťky, prosvítá střecha“).
+    Model podle technického listu kyvného okna (zdroj: řez rámem v listu výrobce, rozměry ověřené u dvou
+    výrobců; obrázky do repa ne): rám dřevo 45 × 130 mm, křídlo 45 mm, izolační sklo 26 mm lícem v úrovni
+    horního líce rámu, hliníkové krycí profily 17 mm nad rámem s lemem 47 mm po boku, lemování = límec kolem
+    rámu + plech na krytině (bok 120, spodní zástěra 200, nahoře 150 mm; plochá krytina 90/90/150).
+    Standardní montáž: spodní líc rámu 49 mm pod horním lícem latí (ryska na rámu; pole typu `seat`);
+    zapuštěná (`mount: recessed`) o 40 mm níž. Dřívější pole `raise` zrušeno (vývojová fáze, bez migrace).
+    Vnitřní obložení = samostatný díl typu (`roof.lining`): materiál z knihovny (výchozí Sádrokarton) a
+    tloušťka (výchozí 12,5 mm – drážka rámu pro sádrokarton); nahoře vodorovně, dole svisle podle ostění.
+    Vnitřní líc obložení = rovina ostění u rámu, skladba střechy se prořízne na jeho vnější líc, takže
+    ostění je uzavřené a skladba neprosvítá (test 3D i řezu). V řezu se obložení šrafuje svým materiálem.
+    Osvětlení místnosti (`room.daylight`) bere střed okna na vnitřním líci střechy (rám nad krytinou leží
+    u okapu dál ven, než je otvor v podhledu).
 
 ## Další krok (čeká na uživatele)
 

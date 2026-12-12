@@ -13,7 +13,10 @@ import type { RoofOpeningPlace, SlabOpening } from '../slab-opening/types.ts';
 import type { WindowType } from '../window/types.ts';
 
 /** Výchozí hloubka rámu, když otvor nemá výplň (prázdný kolmý prostup). */
-export const ROOF_OPENING_DEPTH = 90;
+export const ROOF_OPENING_DEPTH = 130;
+/** Spodní líc rámu pod horním lícem latí při standardní montáži; zapuštěná montáž níž o (mm). */
+export const ROOF_SEAT = 49;
+export const ROOF_RECESS = 40;
 
 export interface RoofWindowFrame {
   readonly roof: Roof;
@@ -75,7 +78,12 @@ export function roofFrameAt(
     layers.findIndex((l) => l.function === 'core'),
   );
   const depth = type?.frame.depth ?? ROOF_OPENING_DEPTH;
-  const wTop = (offsets.at(-1) ?? 0) + (type?.roof?.raise ?? 0);
+  // Osazení (Rozhodl Code 49, technický list): spodní líc rámu o `seat` pod horním lícem latí (= spodní líc
+  // krytiny, nejvyšší vrstvy skladby); zapuštěná montáž o ROOF_RECESS níž.
+  const battenTop = offsets.at(-2) ?? offsets.at(-1) ?? 0;
+  const recess = type?.roof?.mount === 'recessed' ? ROOF_RECESS : 0;
+  const w0 = battenTop - (type?.roof?.seat ?? ROOF_SEAT) - recess;
+  const wTop = w0 + depth;
   return {
     roof,
     geo,
@@ -90,7 +98,7 @@ export function roofFrameAt(
     offsets,
     coreTop: offsets[core + 1] ?? 0,
     wTop,
-    w0: wTop - depth,
+    w0,
     joint: type?.joint ?? 0,
   };
 }

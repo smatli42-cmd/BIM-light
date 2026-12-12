@@ -4,6 +4,7 @@
 import type { SkipLog } from '../draw-guard/skip-log.ts';
 import type { Model } from '../model/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
+import { roofWindowLining } from '../roof-window/lining.ts';
 import { roofWindowConvex, roofWindowMarks } from '../roof-window/section.ts';
 import { partVisible } from '../style/parts.ts';
 import { allSlabOpenings } from '../slab-opening/geometry.ts';
@@ -35,6 +36,7 @@ function windowItems(model: Model, s: Section, f: SectionFrame, o: SlabOpening, 
   // Lemování (role „sill“) jen podle položky stylu.
   const flash = !!g.item('roofWindow.flashing');
   const solids = roofWindowConvex(model, o).filter((x) => flash || x.role !== 'sill');
+  const lining = roofWindowLining(model, o);
   if (s.kind === 'section') {
     // Rám s křídly, sklo a lemování zvlášť (každý jeden kus).
     const roles = [['frame', 'bar', 'sash', 'leaf'], ['glass'], ['sill']];
@@ -48,6 +50,11 @@ function windowItems(model: Model, s: Section, f: SectionFrame, o: SlabOpening, 
       ),
     );
     cut.push({ elementId: o.id, g: g.effect, pieces });
+    // Vnitřní obložení jako konstrukce: šrafa a výplň materiálu (okno samo šrafu nemá, Rozhodl Code 49).
+    if (lining) {
+      const lp = convexCut(o.id, lining.materialId ?? '', lining.boards, f, s.range);
+      cut.push({ elementId: o.id, g: { ...g.effect, hatch: 'material' }, pieces: lp });
+    }
   }
   const glass = solids.filter((x) => x.role === 'glass');
   const rest = solids.filter((x) => x.role !== 'glass');
@@ -57,7 +64,8 @@ function windowItems(model: Model, s: Section, f: SectionFrame, o: SlabOpening, 
   convexProjection(o.id, glass, f, s.range).forEach((p, i) =>
     proj.push({ ...p, g, ...(i ? {} : { marks }) }),
   );
-  for (const p of convexProjection(o.id, rest, f, s.range)) proj.push({ ...p, g });
+  for (const p of convexProjection(o.id, [...rest, ...(lining?.boards ?? [])], f, s.range))
+    proj.push({ ...p, g });
 }
 
 /** Viditelná střešní okna v řezu / pohledu; vadné okno se přeskočí (zápis do log), ostatní zůstanou. */

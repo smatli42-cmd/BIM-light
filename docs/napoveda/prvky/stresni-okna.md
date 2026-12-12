@@ -42,6 +42,12 @@ s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
 - **Řez** oknem ukáže rám, křídlo a sklo ve sklonu střechy a ostění; **pohled** (fasáda) značku otevírání
   a kliku. Značka se řídí stejnými položkami stylu jako okna ve stěně (*Směr otevírání v pohledu*); zvenku je
   otevírání k pozorovateli (křídlo jde ven).
+- **Jak okno vypadá:** dřevěný rám s křídlem a izolačním sklem, nahoře hliníkové krycí profily, kolem
+  lemování na krytině. Při *standardní* montáži stojí rám nad krytinou jako u skutečného okna; *zapuštěná*
+  montáž (volba typu) ho posune o 40 mm níž.
+- **Vnitřní obložení** ostění je díl typu s materiálem a tloušťkou (sekce *Vnitřní obložení* v editoru typu,
+  výchozí sádrokarton 12,5 mm, např. dřevo 18 mm). Ostění je jím uzavřené – skladba střechy pod ním
+  neprosvítá; v řezu se obložení šrafuje svým materiálem.
 - **Lemování** (oplechování kolem rámu) je ve 3D vždy, v řezu a pohledu podle položky *Lemování střešního
   okna* (Studie ne, Projekt ano). Typ s lemováním *bez* ho nemá.
 - **Kontroly** (varování, ne zákaz): spodní hrana pod 850 mm u otevíravého okna, horní hrana pod 1850 mm

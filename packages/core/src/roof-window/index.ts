@@ -9,3 +9,4 @@ export * from './follow.ts';
 export * from './checks.ts';
 export * from './rehost.ts';
 export * from './preview.ts';
+export * from './lining.ts';

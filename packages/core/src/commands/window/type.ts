@@ -16,6 +16,7 @@ import { revealPatched } from '../../window/reveal.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { HANDLES, LOCKS, ROSETTES } from '../../window/hardware.ts';
 import { defineCommand, fail } from '../types.ts';
+import { ROOF_PATCH_SCHEMA, roofPatched, type RoofPatch } from './roof-patch.ts';
 import { createFromTemplate, putType, syncInstances, TEMPLATE_KEY, typeOf } from './shared.ts';
 
 export const windowTypeCreate = defineCommand<{ template: string; name?: string }>({
@@ -92,6 +93,7 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
     type: 'boolean',
     description: 'bezrámové okno: stěna vně i uvnitř přesahuje celý rám (vidět jen křídla a sklo)',
   },
+  roof: ROOF_PATCH_SCHEMA,
   lintel: S.object(
     {
       on: { type: 'boolean', description: 'překlad nad otvorem (kreslí se v řezu)' },
@@ -125,9 +127,10 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
 type Patch = Partial<
   Omit<
     WindowType,
-    'shape' | 'frame' | 'placement' | 'reveals' | 'sills' | 'door' | 'props' | 'hardware' | 'lintel'
+    'shape' | 'frame' | 'placement' | 'reveals' | 'sills' | 'door' | 'props' | 'hardware' | 'lintel' | 'roof'
   >
 > & {
+  roof?: RoofPatch;
   lintel?: Partial<Omit<WindowLintel, 'materialId'>> & { materialId?: string | null };
   shape?: { kind: WindowShape['kind']; rise?: number; high?: 'left' | 'right' };
   frame?: Partial<WindowType['frame']>;
@@ -196,14 +199,14 @@ export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
   description:
     'Změní parametry typu (název, značka, rozměr stavebního otvoru, spára, výchozí parapet, tvar, rám, ' +
     'osazení v tloušťce stěny, ostění vně / uvnitř, přetažení zateplení přes rám, bezrámové okno, parapety, překlad (výška, ' +
-    'uložení, materiál – kreslí se v řezu), dveře – křídlo a práh, zábradlí, kování, ' +
-    'vlastnosti). Vnořené části stačí zadat jen změněné. Změna rozměru přepočítá všechny instance ' +
-    '(střed zůstane); když by okno nevešlo do stěny, změna se odmítne.',
+    'uložení, materiál – kreslí se v řezu), dveře – křídlo a práh, zábradlí, kování, střešní okno (roof: montáž, ' +
+    'osazení rámu, ostění, lemování, vnitřní obložení – materiál a tloušťka), vlastnosti). Vnořené části stačí ' +
+    'zadat jen změněné. Změna rozměru přepočítá všechny instance (střed zůstane); okno, které by nevešlo do stěny, odmítne.',
   group: 'Okno',
   params: S.object({ typeId: S.id, ...UPDATE_PROPS }, ['typeId']),
   run(model, p) {
-    const { typeId, ...patch } = p;
-    const t = patched(typeOf(model, typeId), patch);
+    const { typeId, roof, ...patch } = p;
+    const t = roofPatched(model, patched(typeOf(model, typeId), patch), roof);
     checkType(t);
     const lm = t.lintel?.materialId;
     if (lm && !model.materials[lm]) fail('not-found', `Materiál ${lm} neexistuje`);

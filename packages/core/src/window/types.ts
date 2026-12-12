@@ -149,8 +149,6 @@ export const ROOF_REVEAL_PLANES: readonly RoofRevealPlane[] = ['horizontal', 've
 
 /** Údaje střešního okna v typu (návrh střešních oken 3.1, Rozhodl Code 3, 8). */
 export interface RoofWindowSpec {
-  /** Horní líc rámu nad horním lícem skladby střechy (mm; standardní osazení 20, zapuštěné −20). */
-  readonly raise: number;
   /** Ostění pod rámem: nahoře, dole (boky kolmo k rovině střechy). */
   readonly reveal: { readonly top: RoofRevealPlane; readonly bottom: RoofRevealPlane };
   /** Lemování podle krytiny (výpis, 3D): profilovaná, plochá, bez. */
@@ -164,6 +162,21 @@ export interface RoofWindowSpec {
   readonly code: string;
   /** Výlez na střechu: bez kontroly výšky spodní a horní hrany (není okno na výhled). */
   readonly exit?: boolean;
+  /** Montáž: standardní (rám nad krytinou), zapuštěná (o 40 mm níž); chybí = standardní. */
+  readonly mount?: 'standard' | 'recessed';
+  /**
+   * Spodní líc rámu pod horním lícem latí při standardní montáži (mm, ryska na rámu; Rozhodl Code 49);
+   * chybí = 49 (frame.ts ROOF_SEAT).
+   */
+  readonly seat?: number;
+  /** Vnitřní obložení ostění (Rozhodl Code 49); chybí = sádrokarton 12,5 mm. */
+  readonly lining?: RoofWindowLining;
+}
+
+/** Vnitřní obložení střešního okna: materiál z knihovny (null = Sádrokarton) a tloušťka desky (mm). */
+export interface RoofWindowLining {
+  readonly materialId: Id | null;
+  readonly thickness: number;
 }
 
 /** Výplň otvoru = instance okna / dveří. */

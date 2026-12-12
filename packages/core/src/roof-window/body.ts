@@ -11,6 +11,7 @@ import type { Cut } from '../roof/holes.ts';
 import type { RoofOpeningPlace, SlabOpening } from '../slab-opening/types.ts';
 import type { RoofRevealPlane } from '../window/types.ts';
 import { roofPoint, roofWindowFrame, roofWindowType, type RoofWindowFrame } from './frame.ts';
+import { DEFAULT_LINING } from './lining-default.ts';
 
 export interface RoofOpeningBody {
   readonly frame: RoofWindowFrame;
@@ -18,6 +19,11 @@ export interface RoofOpeningBody {
   /** Roviny hranolu (nad spodním lícem rámu) a ostění (pod ním): dolní, pravá, horní, levá. */
   readonly prism: readonly Cut[];
   readonly reveal: readonly Cut[];
+  /**
+   * Vnitřní líce vnitřního obložení (lining.ts): roviny ostění posunuté o spáru k rámu. Ostění (`reveal`)
+   * je pak o tloušťku obložení dál – skladba střechy končí na vnějším líci obložení (Rozhodl Code 49).
+   */
+  readonly liningFaces: readonly Cut[];
 }
 
 const neg = (a: Vec3): Vec3 => ({ x: -a.x, y: -a.y, z: -a.z });
@@ -44,8 +50,11 @@ export function roofOpeningBody(model: Model, o: SlabOpening): RoofOpeningBody |
   const prism = [cutAt(neg(f.v), lo), sides[0] as Cut, cutAt(f.v, hi), sides[1] as Cut];
   const top = revealNormal(f, spec?.reveal.top ?? 'horizontal', true);
   const bottom = revealNormal(f, spec?.reveal.bottom ?? 'vertical', false);
-  const reveal = [cutAt(bottom, lo), sides[0] as Cut, cutAt(top, hi), sides[1] as Cut];
-  return { frame: f, place: p, prism, reveal };
+  const plain = [cutAt(bottom, lo), sides[0] as Cut, cutAt(top, hi), sides[1] as Cut];
+  const t = o.fill ? (spec?.lining ?? DEFAULT_LINING).thickness : 0;
+  const liningFaces = plain.map((k) => ({ n: k.n, c: k.c - f.joint }));
+  const reveal = t > 0 ? liningFaces.map((k) => ({ n: k.n, c: k.c + t })) : plain;
+  return { frame: f, place: p, prism, reveal, liningFaces };
 }
 
 /** Řezy pro vrstvu mezi odsazeními wa < wb: nad spodním lícem rámu hranol, pod ním ostění. */

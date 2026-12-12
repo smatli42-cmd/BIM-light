@@ -14,7 +14,18 @@ export type FillBody = Pick<FillPlace, 'type' | 'width' | 'height' | 'frameDepth
 import { rectPolygon } from './shape.ts';
 
 export type FillPartRole =
-  'frame' | 'bar' | 'sash' | 'glass' | 'leaf' | 'sill' | 'threshold' | 'railing' | 'hardware';
+  | 'frame'
+  | 'bar'
+  | 'sash'
+  | 'glass'
+  | 'leaf'
+  | 'sill'
+  | 'threshold'
+  | 'railing'
+  | 'hardware'
+  /** Střešní okno: krycí profily, vnitřní obložení (roof-window/). */
+  | 'cover'
+  | 'lining';
 
 /** Výchozí barvy částí, které typ neurčuje (sklo, parapety, zábradlí) – jediné místo. */
 export const FILL_COLORS = {

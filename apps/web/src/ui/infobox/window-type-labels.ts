@@ -61,6 +61,20 @@ export const LINTEL_LABELS: Record<string, string> = {
   materialId: 'Materiál překladu',
 };
 
+/** Popisky střešní části typu a vnitřního obložení (Rozhodl Code 49). */
+export const ROOF_LABELS: Record<string, string> = {
+  mount: 'Montáž',
+  seat: 'Rám pod horním lícem latí (mm, ryska)',
+  flashing: 'Lemování',
+  slopeMin: 'Sklon střechy od (°)',
+  slopeMax: 'Sklon střechy do (°)',
+  control: 'Ovládání',
+  code: 'Rozměrový kód',
+  exit: 'Výlez na střechu',
+  materialId: 'Materiál obložení',
+  thickness: 'Tloušťka obložení (mm)',
+};
+
 const opts = (pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
 export const SHAPE_KINDS = opts([
   ['rect', 'rovná'],
@@ -79,6 +93,19 @@ const named = (m: Readonly<Record<string, string>>) =>
   Object.entries(m).map(([value, label]) => ({ value, label }));
 
 export const OPTIONS = {
+  mount: opts([
+    ['standard', 'standardní (nad krytinou)'],
+    ['recessed', 'zapuštěná'],
+  ]),
+  flashing: opts([
+    ['profiled', 'na profilovanou krytinu'],
+    ['flat', 'na plochou krytinu'],
+    ['none', 'bez lemování'],
+  ]),
+  control: opts([
+    ['top', 'madlo nahoře'],
+    ['bottom', 'klika dole'],
+  ]),
   handle: named(HANDLE_NAMES),
   rosette: named(ROSETTE_NAMES),
   lock: named(LOCK_NAMES),

@@ -5,7 +5,9 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { stationAt } from '../opening/along.ts';
 import { distToSegment, insidePoly } from '../roof-frame/spec.ts';
+import { openingCorners, roofWindowFrame } from '../roof-window/frame.ts';
 import { allSlabOpenings } from '../slab-opening/geometry.ts';
+import type { SlabOpening } from '../slab-opening/types.ts';
 import { fillPrisms, type FillBody } from '../window/prisms.ts';
 import { allRoomGeometry } from './queries.ts';
 
@@ -44,6 +46,17 @@ function wallGlass(m: Model, storeyId: string, ring: readonly Vec2[]): number {
     }, 0);
 }
 
+/**
+ * Střed okna na vnitřním líci střechy (kudy světlo vstupuje do místnosti; RC 49 – rám stojí nad krytinou,
+ * střed obrysu na vnějším líci rámu leží u okapu dál ven než otvor v podhledu).
+ */
+function innerCenter(m: Model, o: SlabOpening): Vec2 | null {
+  const f = roofWindowFrame(m, o);
+  if (!f || !o.roofPlace) return null;
+  const pts = openingCorners(f, o.roofPlace, f.offsets[0] ?? 0);
+  return { x: pts.reduce((a, q) => a + q.x, 0) / 4, y: pts.reduce((a, q) => a + q.y, 0) / 4 };
+}
+
 function roofGlass(m: Model, storeyId: string, ring: readonly Vec2[]): number {
   return allSlabOpenings(m)
     .filter((o) => o.storeyId === storeyId && o.roofPlace && o.fill && o.variant.kind === 'main')
@@ -51,11 +64,7 @@ function roofGlass(m: Model, storeyId: string, ring: readonly Vec2[]): number {
       const t = m.windowTypes[o.fill?.typeId ?? ''];
       const p = o.roofPlace;
       if (!t?.roof || !p || !o.fill) return s;
-      const c = o.outline.reduce(
-        (a, q) => ({ x: a.x + q.x / o.outline.length, y: a.y + q.y / o.outline.length }),
-        { x: 0, y: 0 },
-      );
-      if (!insidePoly(c, ring)) return s;
+      if (!insidePoly(innerCenter(m, o) ?? { x: NaN, y: NaN }, ring)) return s;
       const j = t.joint;
       return (
         s +

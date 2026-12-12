@@ -7,11 +7,13 @@ import type { RoofWindowSpec } from './types.ts';
 
 /** Spára mezi rámem střešního okna a stavebním otvorem (mm, montážní otvor o 40–60 mm větší než rám). */
 export const ROOF_JOINT = 25;
-/** Rám střešního okna: dřevo, hloubka kolmo ke střeše 90 mm. */
-export const ROOF_FRAME = { width: 60, depth: 90, color: '#d9bf94', materialName: 'dřevo', sash: 55 };
+/**
+ * Rám střešního okna (Rozhodl Code 49, měřítko z technického listu kyvného okna): dřevo, profil 45 mm,
+ * hloubka kolmo ke střeše 130 mm; křídlo 45 mm (průhled 78/118 ≈ 600 × 1000 mm).
+ */
+export const ROOF_FRAME = { width: 45, depth: 130, color: '#d9bf94', materialName: 'dřevo', sash: 45 };
 
 const SPEC: RoofWindowSpec = {
-  raise: 20,
   reveal: { top: 'horizontal', bottom: 'vertical' },
   flashing: 'profiled',
   slopeMin: 15,

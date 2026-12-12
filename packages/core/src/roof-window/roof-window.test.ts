@@ -79,6 +79,10 @@ describe(`střešní okno – ${N}`, () => {
       point: { x: 5000, y: 2000 },
       template: 'stresni-kyvne-78x118',
     });
+    // Obložení tlusté jako spára: řez skladbou pod rámem leží přesně v hranách stavebního otvoru (Rozhodl
+    // Code 49 – jinak je řez na vnějším líci obložení, test v lining.test.ts).
+    const typeId = win(ed, id as string).fill?.typeId;
+    run('windowType.update', { typeId, roof: { lining: { thickness: 25 } } });
     const b = roofOpeningBody(ed.model, win(ed, id as string));
     if (!b) throw new Error('těleso');
     const low = bodyRim(b, b.frame.offsets[0] ?? 0);

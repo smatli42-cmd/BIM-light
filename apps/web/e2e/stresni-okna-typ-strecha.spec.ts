@@ -110,3 +110,39 @@ test(`${P}: cesta 4 – vybrané střešní okno › Upravit typ: editor typů m
   await expect(page.getByTestId('window-preview-3d')).toBeVisible();
   await expect(page.getByTestId('window-plan-preview')).toContainText('střešní okno ve střeše');
 });
+
+test(`STAV-okna-dvere RC 49: editor typu – vnitřní obložení (materiál z knihovny, tloušťka) a zapuštěná montáž`, async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2500, 3200);
+  await page.getByTestId('tool-roofWindow').click();
+  await clickAt(page, 2500, 3200);
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2500, 3200);
+  await page.getByTestId('roof-window-edit-type').click();
+  const fields = page.getByTestId('window-type-fields');
+  // Střešní typ nemá části okna ve stěně (parapety, osazení v tloušťce stěny).
+  await expect(fields.locator('summary', { hasText: 'Parapet vnitřní' })).toHaveCount(0);
+  const lining = fields.locator('details', { has: page.locator('summary', { hasText: 'Vnitřní obložení' }) });
+  const mat = lining.getByTestId('field-lining-materialId');
+  await expect(mat.locator('option:checked')).toHaveText('Sádrokarton (výchozí)');
+  await mat.selectOption({ label: 'Dřevo' });
+  const thick = lining.getByTestId('field-thickness');
+  await thick.fill('18');
+  await thick.press('Tab');
+  const mount = fields.getByTestId('field-mount');
+  await mount.selectOption('recessed');
+  const spec = () =>
+    page.evaluate(() => {
+      const m = window.__bim!.model();
+      const t = Object.values(m.windowTypes).find((x) => x.mark === 'O1')!;
+      return {
+        mat: m.materials[t.roof?.lining?.materialId ?? '']?.name,
+        t: t.roof?.lining?.thickness,
+        mount: t.roof?.mount,
+      };
+    });
+  await expect.poll(spec).toEqual({ mat: 'Dřevo', t: 18, mount: 'recessed' });
+});
