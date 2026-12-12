@@ -6,6 +6,36 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { sectionRefCoord } from './value.ts';
 
+/** Čára kóty řezu: směr, poloha a rozsah podél čáry. */
+interface Row {
+  readonly id: Id;
+  readonly vertical: boolean;
+  readonly offset: number;
+  readonly lo: number;
+  readonly hi: number;
+}
+
+/** Čáry kót řezů jednou na model (snap běží při každém pohybu myši). */
+const rowsCache = new WeakMap<Model, Map<Id, Row[]>>();
+
+export function sectionDimRows(model: Model, sectionId: Id): readonly Row[] {
+  const bySection = rowsCache.get(model) ?? new Map<Id, Row[]>();
+  rowsCache.set(model, bySection);
+  const hit = bySection.get(sectionId);
+  if (hit) return hit;
+  const s = model.sections[sectionId];
+  const rows: Row[] = [];
+  for (const e of Object.values(model.sectionDims)) {
+    if (!s || e.sectionId !== sectionId) continue;
+    const [a, b] = [sectionRefCoord(model, s, e.a), sectionRefCoord(model, s, e.b)];
+    if (a === null || b === null) continue;
+    const vertical = e.orientation === 'vertical';
+    rows.push({ id: e.id, vertical, offset: e.offset, lo: Math.min(a, b), hi: Math.max(a, b) });
+  }
+  bySection.set(sectionId, rows);
+  return rows;
+}
+
 /** Nejdál takhle daleko (mm podél čáry) od sebe smí být dvě kóty, aby se zarovnaly (jako v půdorysu). */
 const REACH_MM = 5000;
 
@@ -31,20 +61,14 @@ export function snapSectionDimLine(
   tol: number,
   exclude: ReadonlySet<Id> = new Set(),
 ): SectionLineSnap {
-  const s = model.sections[sectionId];
   const none = { offset: at, alignWith: null, guide: null };
-  if (!s) return none;
   const [lo, hi] = [Math.min(...span), Math.max(...span)];
-  let best: { d: number; offset: number; id: Id; lo: number; hi: number } | null = null;
-  for (const e of Object.values(model.sectionDims)) {
-    if (e.sectionId !== sectionId || exclude.has(e.id)) continue;
-    if ((e.orientation === 'vertical') !== vertical) continue;
-    const [a, b] = [sectionRefCoord(model, s, e.a), sectionRefCoord(model, s, e.b)];
-    if (a === null || b === null) continue;
-    const [elo, ehi] = [Math.min(a, b), Math.max(a, b)];
-    if (Math.max(lo, elo) - Math.min(hi, ehi) > REACH_MM) continue;
+  let best: (Row & { d: number }) | null = null;
+  for (const e of sectionDimRows(model, sectionId)) {
+    if (exclude.has(e.id) || e.vertical !== vertical) continue;
+    if (Math.max(lo, e.lo) - Math.min(hi, e.hi) > REACH_MM) continue;
     const d = Math.abs(e.offset - at);
-    if (d <= tol && (!best || d < best.d)) best = { d, offset: e.offset, id: e.id, lo: elo, hi: ehi };
+    if (d <= tol && (!best || d < best.d)) best = { ...e, d };
   }
   if (!best) return none;
   const [g0, g1] = [Math.min(lo, best.lo), Math.max(hi, best.hi)];

@@ -161,8 +161,8 @@ export class SectionDimInput {
     return this.align(vertical, [Math.min(...ats), Math.max(...ats)], vertical ? p.x : p.y);
   }
 
-  private align(vertical: boolean, span: [number, number], at: number, exclude?: Id) {
-    const ex = new Set(exclude ? [exclude] : []);
+  private align(vertical: boolean, span: [number, number], at: number, exclude: readonly Id[] = []) {
+    const ex = new Set(exclude);
     return snapSectionDimLine(this.s.model, this.sectionId, vertical, span, at, this.v.px(SNAP_PX), ex);
   }
 
@@ -191,14 +191,19 @@ export class SectionDimInput {
     this.editValue(d);
   }
 
-  /** Tažená čára se zarovná na rovnoběžnou kótu poblíž (sama sebe nepočítá). */
+  /** Tažená čára se zarovná na rovnoběžnou kótu poblíž (sama sebe ani svou řadu nepočítá). */
   private dragOffset(d: DimPress, at: number): number {
     const sec = this.s.model.sections[this.sectionId];
     const dim = this.s.model.sectionDims[d.id];
     const pts = sec && dim ? sectionDimPoints(this.s.model, sec, dim) : null;
-    if (!pts) return at;
+    if (!pts || !dim) return at;
+    // Vlastní řada (díly téhož řetězu na stejné čáře) se nepočítá – díl jde od řetězu odtáhnout.
+    const own = Object.values(this.s.model.sectionDims)
+      .filter((x) => x.sectionId === dim.sectionId && x.orientation === dim.orientation)
+      .filter((x) => x.offset === d.offset0)
+      .map((x) => x.id);
     const [a, b] = d.vertical ? [pts[0].y, pts[1].y] : [pts[0].x, pts[1].x];
-    return this.align(d.vertical, [Math.min(a, b), Math.max(a, b)], at, d.id).offset;
+    return this.align(d.vertical, [Math.min(a, b), Math.max(a, b)], at, own).offset;
   }
 
   /** Pole hodnoty kóty, když se kliklo u čísla (střed kótovací čáry). */

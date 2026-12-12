@@ -86,6 +86,13 @@ describe(P, () => {
     expect(() => f.run('sectionDim.create', { sectionId: sid, a: level, b: level, alignWith: dimA })).toThrow(
       /rovnoběžnou/,
     );
+    // Kóta z jiného řezu, neexistující kóta, ani offset ani alignWith → odmítnuto.
+    const [other] = f.run('section.create', { start: vec(0, 3000), end: vec(2000, 3000), direction: 'left' });
+    const [dimO] = f.run('sectionDim.create', { sectionId: other, a: level, b: level, offset: 0 });
+    const lv = { sectionId: sid, a: level, b: { ...level } };
+    expect(() => f.run('sectionDim.create', { ...lv, alignWith: dimO })).toThrow(/rovnoběžnou/);
+    expect(() => f.run('sectionDim.create', { ...lv, alignWith: 'nic' })).toThrow(/neexistuje/);
+    expect(() => f.run('sectionDim.create', lv)).toThrow(/offset/);
   });
 
   it(`${P}: v půdorysu se kóta skříně B (osy boků) zarovná na kótu skříně A`, () => {

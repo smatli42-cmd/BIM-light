@@ -73,6 +73,8 @@ export function DimensionSettingsDialog({ s }: { s: Session }) {
   const sectionId = dimensionSettingsSection(s);
   if (sectionId === undefined) return null;
   const sec = sectionId ? s.model.sections[sectionId] : undefined;
+  // Smazaný řez: okno zmizí, nepřepne se potichu na styl půdorysu (kontrola rozdílu 2026-12-12).
+  if (sectionId && !sec) return null;
   const style = styleOfView(s.model.display, sec ?? s.view);
   const dim = resolveDimensionSettings(s.model.display, style);
   const set = (settings: Partial<DimensionSettings>) =>
