@@ -67,7 +67,8 @@ describe(`${T}: ořez a titulek kresby`, () => {
       x.h.editor.undo();
       expect(drawingRect(x.m(), drawing(x.m(), sheetId)).w).toBeCloseTo(before.w, 6);
     }
-  });
+    // Kreslí ukázkový dům šestkrát (~5 s samotný); pod zátěží souběžných běhů víc než výchozích 20 s.
+  }, 60000);
 
   it(`${T}: ořez bez šířky se odmítne, null ořez zruší`, () => {
     const x = setup();
