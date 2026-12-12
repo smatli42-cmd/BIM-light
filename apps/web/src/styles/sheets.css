@@ -1,0 +1,42 @@
+/* Výkresy V2: Organizátor (4 sloupce, návrh výkresových listů 3.3) a záložka Obsah › Výkresy. */
+.organizer {
+  width: min(72rem, 96vw);
+  height: min(40rem, 90vh);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.org-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr 0.7fr;
+  gap: 0.6rem;
+}
+.org-col {
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid var(--line, #d0d4d9);
+  border-radius: 4px;
+  padding: 0.3rem;
+}
+.org-col h4 {
+  margin: 0 0 0.3rem;
+}
+.org-col .content-list button,
+.sheets-tab .content-list button {
+  display: flex;
+  gap: 0.4rem;
+  width: 100%;
+  text-align: left;
+}
+.org-col .content-list .content-name,
+.sheets-tab .content-list .content-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheets-tab .storey-actions {
+  margin-top: 0.5rem;
+}

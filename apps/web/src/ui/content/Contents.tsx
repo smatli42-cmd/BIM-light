@@ -1,11 +1,12 @@
-// Obsah projektu (koncepce rozhraní, část 4): záložky Projekt / Pohledy; Výkresy a Export přijdou
-// s etapou 7 (jsou vidět zašedlé, aby bylo jasné, kam patří).
+// Obsah projektu (koncepce rozhraní, část 4): záložky Projekt / Pohledy / Výkresy (výkresy V2);
+// Export přijde později (je vidět zašedlý, aby bylo jasné, kam patří).
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { ProjectTab } from './ProjectTab.tsx';
 import { ViewsTab } from './ViewsTab.tsx';
+import { SheetsTab } from './SheetsTab.tsx';
 
-type Tab = 'project' | 'views';
+type Tab = 'project' | 'views' | 'sheets';
 
 export function Contents({ s }: { s: Session }) {
   const [tab, setTab] = useState<Tab>('project');
@@ -28,14 +29,20 @@ export function Contents({ s }: { s: Session }) {
         >
           Pohledy
         </button>
-        <button role="tab" disabled title="Výkresy přijdou s etapou 7">
+        <button
+          role="tab"
+          data-testid="ct-sheets"
+          title="Výkresy (listy s razítkem) po složkách"
+          aria-selected={tab === 'sheets'}
+          onClick={() => setTab('sheets')}
+        >
           Výkresy
         </button>
         <button role="tab" disabled title="Export sad přijde s etapou 7">
           Export
         </button>
       </nav>
-      {tab === 'project' ? <ProjectTab s={s} /> : <ViewsTab s={s} />}
+      {tab === 'project' ? <ProjectTab s={s} /> : tab === 'views' ? <ViewsTab s={s} /> : <SheetsTab s={s} />}
     </div>
   );
 }

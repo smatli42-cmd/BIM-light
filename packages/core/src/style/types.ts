@@ -9,6 +9,7 @@ import type { DimensionSettings } from './dimension-settings.ts';
 import type { LineType } from '../line-type/library.ts';
 import type { ItemValues, LineMeaningOverrides, LineMeanings } from './items/types.ts';
 import type { PaperSizes } from './paper-sizes.ts';
+import type { SheetGraphics } from '../sheet/look.ts';
 
 /** Podrobnost kresby (základ 5): hrubá / střední / jemná. */
 export type Detail = 'coarse' | 'medium' | 'fine';
@@ -213,6 +214,8 @@ export interface DisplaySettings {
   readonly farArea?: GraphicEffect;
   /** Kopie šraf použitých v projektu s odkazem na původ (základy 21, 34); jsou součástí balíčku. */
   readonly hatches: Readonly<Record<string, Hatch>>;
+  /** Grafika výkresového listu (pera rámečku a razítka, písmo; sheet/look.ts); chybí = tovární. */
+  readonly sheetGraphics?: Partial<SheetGraphics>;
   /**
    * Povrchy projektu (navrh-povrchove-srafy 4.2): kopie použitých z knihovny povrchů a vlastní. Chybí = žádné;
    * knihovna je v programu (appearance/registry.ts).

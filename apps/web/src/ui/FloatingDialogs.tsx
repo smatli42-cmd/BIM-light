@@ -13,6 +13,7 @@ import { StoreySettingsDialog } from './storeys/StoreySettingsDialog.tsx';
 import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { useSession } from './use-session.ts';
 import { WindowEditor } from './window-editor/WindowEditor.tsx';
+import { Organizer } from './sheet/Organizer.tsx';
 
 export function FloatingDialogs({ s }: { s: Session }) {
   useSession(s);
@@ -44,6 +45,9 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Krov" floating>
         <RoofFrameDialog s={s} />
+      </Guard>
+      <Guard name="Organizátor" floating>
+        <Organizer s={s} />
       </Guard>
     </>
   );

@@ -37,10 +37,11 @@ import type { DraftItem } from '../drafting/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
+import type { Sheet, SheetFolder } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 91;
+export const SCHEMA_VERSION = 92;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -252,4 +253,8 @@ export interface Model {
   readonly groupTypes: Readonly<Record<Id, GroupType>>;
   /** 2D kresba (základ 22): čáry, oblouky, kružnice, šrafy; patří podlaží nebo řezu, skupina anotací. */
   readonly drafts: Readonly<Record<Id, DraftItem>>;
+  /** Výkresy (listy) s razítkem a kresbami pohledů (návrh výkresových listů, V2). */
+  readonly sheets: Readonly<Record<Id, Sheet>>;
+  /** Složky výkresů = části dokumentace s předponou čísla (V2). */
+  readonly sheetFolders: Readonly<Record<Id, SheetFolder>>;
 }

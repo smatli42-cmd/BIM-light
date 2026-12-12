@@ -3,6 +3,8 @@
 // variant). Vše přes příkazy jádra.
 import { workingViewOf, type Id, type View, orderedStyles } from '@bim-light/core';
 import { phaseChoice, phaseFilters } from '../bottom/phase.tsx';
+import { flag } from '../../flags.ts';
+import { deleteView } from '../../session/view-actions.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { ScaleSelect } from '../ViewControls.tsx';
@@ -130,7 +132,11 @@ export function ViewSettings({ s, viewId }: { s: Session; viewId: Id }) {
           Načíst nastavení aktuálního okna
         </button>
       )}
-      <button class="danger" data-testid="vs-delete" onClick={() => s.run('view.delete', { viewId })}>
+      <button
+        class="danger"
+        data-testid="vs-delete"
+        onClick={() => (flag('pohledy-ovladani') ? deleteView(s, viewId) : s.run('view.delete', { viewId }))}
+      >
         Smazat pohled
       </button>
     </Section>
