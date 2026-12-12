@@ -64,3 +64,5 @@ Akceptační list:
 8. **Značky řezů v sadě Nábytek vidět** (připomínka uživatele 2026-12-12, mění bod 5): skupina anotací
    *Řezy a pohledy* je v kombinaci vrstev Nábytek zapnutá; skrýt jde v pohledu (Vrstvy). Výškové kóty
    Projektu zůstávají skryté – jsou to kóty stavby, interiér má vlastní.
+   Nové kóty a popisy v řezu jdou dál do skupiny nábytku: styl má nepovinnou *skupinu anotací v řezu*
+   (`sectionAnnotationLayerId`), Nábytek ji má nastavenou; bez ní platí Řezy a pohledy.
