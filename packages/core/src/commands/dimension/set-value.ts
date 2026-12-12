@@ -83,7 +83,12 @@ function moveOutline(model: Model, d: LinearDimension, value: number, mover: 0 |
   const other = d.refs[mover === 0 ? 1 : 0];
   if (!isOutlineRef(ref)) return fail('invalid', 'Odkaz není hrana desky');
   if (isOutlineRef(other) && other.ownerId === ref.ownerId)
-    fail('invalid', 'Rozměr desky se mění body obrysu (posunout bod)');
+    fail(
+      'invalid',
+      ref.outline === 'cabinet'
+        ? 'Vzdálenost dílců téže skříně se mění v editoru skříně (přihrádky, dílec)'
+        : 'Rozměr desky se mění body obrysu (posunout bod)',
+    );
   const n = leftNormal(tangentAt(facePath(model, other), 'start'));
   const delta = value - measureDimension(model, d);
   const at = (k: number) => () => translateOutlineOwner(model, ref, mul(n, k));

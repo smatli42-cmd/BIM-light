@@ -17,6 +17,7 @@ import { viewShows } from '../view/hidden.ts';
 import type { OutlineRef } from './types.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
 import { boardDimEdge, boardDimPoints, CABINET_DIM_EDGES } from '../cabinet/dim-edges.ts';
+import { cabinetFootprint } from '../cabinet/pick.ts';
 
 export interface OutlineHit {
   readonly ref: OutlineRef;
@@ -50,29 +51,47 @@ function stairOwners(model: Model, view: View): Owner[] {
     });
 }
 
+/** Bod leží v obdélníku obálky rozšířeném o toleranci. */
+function near(pts: readonly Vec2[], p: Vec2, tol: number): boolean {
+  const xs = pts.map((q) => q.x);
+  const ys = pts.map((q) => q.y);
+  return (
+    p.x >= Math.min(...xs) - tol &&
+    p.x <= Math.max(...xs) + tol &&
+    p.y >= Math.min(...ys) - tol &&
+    p.y <= Math.max(...ys) + tol
+  );
+}
+
 const PLAN_ORDER = { side: 0, front: 1, flat: 2 } as const;
 
 /** Dílce skříní podlaží pohledu (vrstva Nábytek viditelná a nezamčená): obrys, rohy a dvě osy dílce. */
-function cabinetOwners(model: Model, view: View): Owner[] {
+function cabinetOwners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
   const st = categoryState(model.display, view, 'furniture');
   if (!st.visible || st.locked) return [];
-  return allCabinets(model)
-    .filter((c) => c.storeyId === view.storeyId && c.variant.kind === 'main' && viewShows(model, view, c.id))
-    .flatMap((c) =>
-      // Při shodě (osa dna = osa příčky) vyhraje dílec svislý v půdorysu – ten se kótuje.
-      [...c.boards]
-        .sort((x, y) => PLAN_ORDER[x.orientation] - PLAN_ORDER[y.orientation])
-        .map((b) => ({
-          outline: 'cabinet' as const,
-          id: c.id,
-          boardId: b.id,
-          pts: boardDimPoints(model, c.id, b.id) ?? [],
-          edges: Array.from({ length: CABINET_DIM_EDGES }, (_, i) => boardDimEdge(model, c.id, b.id, i)),
-        })),
-    );
+  return (
+    allCabinets(model)
+      .filter(
+        (c) => c.storeyId === view.storeyId && c.variant.kind === 'main' && viewShows(model, view, c.id),
+      )
+      // Výkon při pohybu myši: dílce jen u skříní, jejichž obálka je v toleranci od kurzoru.
+      .filter((c) => near(cabinetFootprint(model, c), p, tol))
+      .flatMap((c) =>
+        // Při shodě (osa dna = osa příčky) vyhraje dílec svislý v půdorysu – ten se kótuje.
+        [...c.boards]
+          .sort((x, y) => PLAN_ORDER[x.orientation] - PLAN_ORDER[y.orientation])
+          .map((b) => ({
+            outline: 'cabinet' as const,
+            id: c.id,
+            boardId: b.id,
+            pts: boardDimPoints(model, c.id, b.id) ?? [],
+            edges: Array.from({ length: CABINET_DIM_EDGES }, (_, i) => boardDimEdge(model, c.id, b.id, i)),
+          })),
+      )
+  );
 }
 
-function owners(model: Model, view: View): Owner[] {
+function owners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
   return [
     ...stairOwners(model, view),
     ...selectableSlabOpenings(model, view).map((o) => ({
@@ -95,7 +114,7 @@ function owners(model: Model, view: View): Owner[] {
       pts: draftDimPoints(d),
       paths: draftDimEdges(d),
     })),
-    ...cabinetOwners(model, view),
+    ...cabinetOwners(model, view, p, tol),
   ];
 }
 
@@ -109,7 +128,7 @@ const refOf = (o: Owner): OutlineRef => ({
 export function pickOutlineRef(model: Model, view: View, p: Vec2, tol: number): OutlineHit | null {
   let corner: OutlineHit | null = null;
   let edge: OutlineHit | null = null;
-  for (const o of owners(model, view)) {
+  for (const o of owners(model, view, p, tol)) {
     o.pts.forEach((a, i) => {
       const d = dist(a, p);
       if (d <= tol && (!corner || d < corner.distance))

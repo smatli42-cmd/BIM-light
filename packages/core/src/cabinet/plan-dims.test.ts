@@ -66,6 +66,11 @@ describe(P, () => {
     f.run('cabinet.update', { cabinetId: id, position: vec(500, 0) });
     expect(dims(f).map((d) => Math.round(measureDimension(f.model, d)))).toEqual(expected);
     expect(checkIntegrity(f.model)).toEqual([]);
+    // Číslo kóty mezi dílci téže skříně: srozumitelná hláška (kontrola rozdílu), ne „rozměr desky“.
+    const first = dims(f)[0]!;
+    expect(() => f.run('dimension.setValue', { dimensionId: first.id, value: 500 })).toThrow(
+      /editoru skříně/,
+    );
   });
 
   it(`${P}: kóta k dílci zmizí se smazanou skříní (celistvost bez chyb)`, () => {
