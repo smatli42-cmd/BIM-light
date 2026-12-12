@@ -6,13 +6,10 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roofCross } from '../composition-tag/roof.ts';
 import { slabLevels } from '../slab/geometry.ts';
-import type { Section } from '../section/types.ts';
+import { slopedBoundsFromTop, type LevelPlace } from '../flat-roof/level.ts';
 
-/** Místo na výkrese řezu (pro šikmou střechu). */
-export interface LevelAt {
-  readonly s: Section;
-  readonly u: number;
-}
+/** Místo na výkrese řezu (šikmá střecha, deska se spádem), nebo bod v půdorysu (deska se spádem). */
+export type LevelAt = LevelPlace;
 
 /** Tloušťky vrstev shora dolů; null = prvek nemá skladbu (není deska ani střecha). */
 export function layerThicknesses(model: Model, elementId: Id): number[] | null {
@@ -37,10 +34,12 @@ export function layerZ(model: Model, elementId: Id, boundary: number, at?: Level
   const el = model.elements[elementId];
   if (k === null || k === undefined || !el) return null;
   if (el.category === 'slab') {
+    const sloped = slopedBoundsFromTop(model, el, at)?.[boundary];
+    if (sloped !== undefined) return Math.round(sloped * 10) / 10;
     const lv = slabLevels(model, el);
     return Math.round((lv.top - k * lv.thickness) * 10) / 10;
   }
-  if (!at) return null;
+  if (!at || !('s' in at)) return null;
   const c = roofCross(model, at.s, elementId, at.u);
   if (!c || c.normal.y <= 0) return null;
   const vertical = c.thickness / c.normal.y;

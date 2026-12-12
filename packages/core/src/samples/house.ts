@@ -16,6 +16,7 @@ import { houseDrafts } from './house-drafts.ts';
 import { houseOutlineWall, houseWallShapes } from './house-wall-shape.ts';
 import { houseCladding, houseMaterials } from './house-materials.ts';
 import { houseFinishes } from './house-finishes.ts';
+import { houseCanopy } from './house-canopy.ts';
 import { savedViewsWithOverrides } from './scenes-pohledy-upravy.ts';
 
 const W = 12000;
@@ -179,7 +180,8 @@ export const HOUSE: Sample = {
     'styl „Projekt – kóty v m“ s vlastním nastavením kót (tečky, metry, písmo Arial Narrow); krov s výkresy ' +
     'Půdorys krovu a Příčná vazba a Kusovníkem krovu; pultový vikýř s oknem v ploše střechy (výměny v krovu); ' +
     'prázdné 1.PP pod přízemím (Nastavení ▸ Nastavení podlaží…); 2D kresba: terasa (šrafa s ostrůvkem), osa vstupu; lichoběžníková zídka u terasy (400 → 250), záhon jako stěna z obrysu; ' +
-    'materiály XPS a OSB načtené z knihovny a Malba šalvějová (Editor typů › Materiály).',
+    'materiály XPS a OSB načtené z knihovny a Malba šalvějová (Editor typů › Materiály); plochá stříška nad vstupem ' +
+    's vpustí a spádem (plocha-strecha).',
   build(c) {
     ground(c);
     upper(c);
@@ -221,6 +223,8 @@ export const HOUSE: Sample = {
       name: 'Šatní skříň',
     });
     houseCladding(c);
+    // Plochá stříška nad vstupem s vpustí (plocha-strecha P1), na konci receptu – id ostatních se neposunou.
+    houseCanopy(c);
   },
 };
 

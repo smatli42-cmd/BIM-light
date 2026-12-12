@@ -6,7 +6,8 @@ import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
-import { drawSlab } from './draw.ts';
+import { drawSlab, slabCutRelation } from './draw.ts';
+import { drawDrainage } from '../flat-roof/draw.ts';
 import { wallCovers } from './plan-hidden.ts';
 import { allSlabs } from './queries.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
@@ -20,7 +21,10 @@ export function drawSlabs(model: Model, view: View, log?: SkipLog, structure?: S
   return slabs.flatMap(
     each(log, 'slab', (s) => {
       const g = resolveGraphics(model.display, view, elementFacts(model, s));
-      return drawSlab(model, s, view.cutPlane, g, covers);
+      const own = drawSlab(model, s, view.cutPlane, g, covers);
+      // Spád ploché střechy (plocha-strecha P1): jen deska pod rovinou řezu nebo v ní (pohled shora na střechu).
+      if (s.slabFunction !== 'roof' || slabCutRelation(model, s, view.cutPlane) === 'above') return own;
+      return [...own, ...drawDrainage(model, s, g, view.scale, model.display.paperSizes.labelText)];
     }),
   );
 }

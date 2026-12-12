@@ -83,6 +83,7 @@ import {
 } from './wall-type/layers.ts';
 import { wallTypeLoad } from './wall-type/load.ts';
 import { SLAB_COMMANDS } from './slab/all.ts';
+import { FLAT_ROOF_COMMANDS } from './flat-roof/drainage.ts';
 import { ROOF_COMMANDS } from './roof/all.ts';
 import { BEAM_COMMANDS } from './beam/all.ts';
 import { ROOF_FRAME_COMMANDS } from './roof-frame/all.ts';
@@ -148,6 +149,7 @@ export const CORE_COMMANDS = [
   wallSetJoinStyle,
   wallCross,
   ...SLAB_COMMANDS,
+  ...FLAT_ROOF_COMMANDS,
   ...ROOF_COMMANDS,
   ...BEAM_COMMANDS,
   ...ROOF_FRAME_COMMANDS,

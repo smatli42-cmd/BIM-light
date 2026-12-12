@@ -4,6 +4,7 @@ import type { Id } from '../ids/index.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Relation } from '../relation/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
+import type { Drain } from '../flat-roof/types.ts';
 import type { Room } from '../room/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import type { View } from '../view/types.ts';
@@ -45,6 +46,15 @@ export const putSlabOpenings = (m: Model, ops: readonly SlabOpening[]): Model =>
 export const removeSlabOpenings = (m: Model, ids: Iterable<Id>): Model => ({
   ...m,
   slabOpenings: drop(m.slabOpenings, ids),
+});
+
+export const putDrains = (m: Model, ds: readonly Drain[]): Model => ({
+  ...m,
+  drains: ds.reduce(put, m.drains),
+});
+export const removeDrains = (m: Model, ids: Iterable<Id>): Model => ({
+  ...m,
+  drains: drop(m.drains, ids),
 });
 
 export const putRooms = (m: Model, rooms: readonly Room[]): Model => ({

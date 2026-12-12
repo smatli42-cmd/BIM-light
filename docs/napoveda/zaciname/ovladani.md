@@ -72,6 +72,15 @@ který si nástroj pamatuje po okně. Když jsi ve 3D zvolil jiný nástroj (Tr�
   a při kreslení, je na stránce [Zpět a Znovu](napoveda:zpet-znovu).
 - **C** přepíná, ke kterému bodu se kurzor přichytí, když je jich víc.
 
+## Otočení výběru
+
+**Otočit (R)** platí pro všechny prvky (stěny, desky, okna, nábytek, 2D kresbu…). Střed otáčení se přichytí
+ke **středu výběru** (střed obdélníku kolem všech vybraných prvků, při výběru ho ukazuje značka), ke středu
+každého prvku, k jeho rohům, koncům a středům hran. Pak klikni výchozí a koncový směr: úhel skáče **po 45°**.
+Krok změníš ve spodní liště v nabídce kroku přichytávání (**Krok úhlu otáčení** 5–90°), **Shift** nebo vypnuté
+přichytávání (S) dovolí volný úhel a přesný úhel jde napsat a potvrdit Enterem. Stejně se chová střed
+a úhel radiálního **Pole (P)**.
+
 <!-- generuje: klavesy Celá aplikace, Výkres -->
 
 ## Související

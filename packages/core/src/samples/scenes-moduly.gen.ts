@@ -40,6 +40,7 @@ export * as scenes_okna_popisky from './scenes-okna-popisky.ts';
 export * as scenes_okna_znacky from './scenes-okna-znacky.ts';
 export * as scenes_okna from './scenes-okna.ts';
 export * as scenes_pismo_kot from './scenes-pismo-kot.ts';
+export * as scenes_plocha_strecha from './scenes-plocha-strecha.ts';
 export * as scenes_podlazi from './scenes-podlazi.ts';
 export * as scenes_pohledy_upravy from './scenes-pohledy-upravy.ts';
 export * as scenes_pohledy from './scenes-pohledy.ts';

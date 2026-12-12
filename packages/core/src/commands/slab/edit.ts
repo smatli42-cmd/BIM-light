@@ -10,6 +10,7 @@ import { SLAB_FUNCTIONS, type SlabFunction } from '../../slab/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { slabIfcClass } from './create.ts';
+import { carryDrains, copyDrains } from '../../flat-roof/carry.ts';
 import { detachedSegments } from '../../slab/edge-path.ts';
 import { OUTLINE_SCHEMA, reshaped, SLAB_IDS, slabOf, slabTypeOf, validOutline } from './shared.ts';
 
@@ -94,7 +95,7 @@ export const slabMove = defineCommand<{ slabIds: Id[]; vector: Vec2; copy?: bool
   group: 'Deska',
   params: S.object({ slabIds: SLAB_IDS, vector: S.point, copy: { type: 'boolean' } }, ['slabIds', 'vector']),
   run(model, p, ctx) {
-    const out = p.slabIds.map((id) => {
+    const pairs = p.slabIds.map((id) => {
       const s = slabOf(model, id);
       const shift = (pts: readonly Vec2[]) => pts.map((q) => add(q, p.vector));
       const holes = s.holes?.map(shift);
@@ -103,12 +104,17 @@ export const slabMove = defineCommand<{ slabIds: Id[]; vector: Vec2; copy?: bool
         add(b, p.vector),
       ]);
       const moved = reshaped(model, { ...s, ...(holes && { holes }) }, shift(s.outline), detached);
-      return p.copy ? { ...moved, id: ctx.newId() } : moved;
+      return [id, p.copy ? { ...moved, id: ctx.newId() } : moved] as const;
     });
+    const out = pairs.map(([, s]) => s);
     // Otvor, jehož všechny desky se posouvají, jde s nimi (patří jim); šachta přes jiné desky stojí.
     const ids = new Set(p.slabIds);
     const along = Object.values(model.slabOpenings).filter((o) => o.hostIds.every((h) => ids.has(h)));
-    const m = p.copy ? model : putSlabOpenings(model, shiftOpenings(along, p.vector));
+    const shift = (q: Vec2) => add(q, p.vector);
+    // Vpusti jdou s deskou; kopie desky dostane kopie vpustí (plocha-strecha P1).
+    const m = p.copy
+      ? pairs.reduce((acc, [id, c]) => copyDrains(acc, id, c.id, shift, ctx.newId), model)
+      : carryDrains(putSlabOpenings(model, shiftOpenings(along, p.vector)), ids, shift);
     return { model: putElements(m, out), created: p.copy ? out.map((s) => s.id) : [] };
   },
 });

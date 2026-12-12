@@ -76,7 +76,7 @@ function writeSlabType(
     null,
     str(t.mark),
     null,
-    en(isFloor(kind) ? 'FLOORING' : 'FLOOR'),
+    en(isFloor(kind) ? 'FLOORING' : kind.slabFunction === 'roof' ? 'ROOF' : 'FLOOR'),
   ]);
   relMaterial(c, key, [type], layerSet);
   return { layerSet, type };
@@ -153,7 +153,7 @@ function writeSlab(
     place,
     joinedSlabBody(c, m, s, lv.bottom) ?? body(c, s, lv.thickness),
     null,
-    en(isFloor(s) ? 'FLOORING' : 'FLOOR'),
+    en(isFloor(s) ? 'FLOORING' : s.slabFunction === 'roof' ? 'ROOF' : 'FLOOR'),
   ]);
   const usage = c.w.add('IfcMaterialLayerSetUsage', [t.layerSet, en('AXIS3'), en('POSITIVE'), 0, null]);
   relMaterial(c, s.id, [entity], usage);

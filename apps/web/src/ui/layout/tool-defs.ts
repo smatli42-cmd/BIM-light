@@ -34,6 +34,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'dormer', icon: 'dormer', command: 'dormer.create' },
     // Střešní okna (schváleno uživatelem 2026-12-12).
     { tool: 'roofWindow', icon: 'roof-window', command: 'roofWindow.place' },
+    // Plochá střecha P1: vpusť do desky s funkcí Střecha.
+    { tool: 'drain', icon: 'drain', command: 'drain.place' },
     { tool: 'stair', icon: 'stair', command: 'stair.create' },
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
     // Nábytek na míru N1 (schváleno uživatelem 2026-12-12).
