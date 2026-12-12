@@ -63,4 +63,19 @@ describe(P, () => {
     const d = fixture().model.display;
     expect(withFurnitureDisplay(d)).toBe(d);
   });
+  it(`${P} / pokyn uživatele 2026-12-12: kóty skříně v Nábytku mají grafiku kót (ne barvu nábytku), pero kót stylu`, () => {
+    const { f, cid, sid } = scene();
+    f.run('section.update', { sectionId: sid, styleId: F.style });
+    const dims = drawSection(f.model, sid).primitives.filter(
+      (p) => p.kind === 'line' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
+    );
+    expect(dims.length).toBeGreaterThan(0);
+    for (const p of dims) if (p.kind === 'line') expect(p.stroke.color).not.toBe(FURNITURE_COLORS.cabinets);
+    f.run('style.setDimensionSettings', { styleId: F.style, settings: { linePen: 4 } });
+    const line = drawSection(f.model, sid).primitives.find(
+      (p) =>
+        p.source.role === 'kótovací čára' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
+    );
+    expect(line?.kind === 'line' && line.stroke.pen).toBe(4);
+  });
 });

@@ -10,6 +10,8 @@ import type { SectionFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
 import { viewDimensionSettings, type DimensionSettings } from '../style/dimension-settings.ts';
 import type { ResolvedEffect } from '../style/types.ts';
+import { resolveGraphics } from '../style/graphics.ts';
+import { annotationFacts } from '../section/facts.ts';
 import { at, onSheet, sectionCabinets } from './section.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { chainDims } from './section-chains.ts';
@@ -107,11 +109,11 @@ export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame
   return sectionCabinets(model, s).flatMap(({ c, g }) => {
     // Zaškrtnuté „Kóty skříní po dílcích“ je výslovná volba pohledu – kóty i tam, kde je podrobnost stylu
     // skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
-    const st =
-      g.item('cabinet.viewDims')?.stroke ??
-      (s.cabinetChains ? { pen: g.effect.projectionPen, color: g.effect.lineColor } : undefined);
-    if (!st) return [];
-    const eff: ResolvedEffect = { ...g.effect, projectionPen: st.pen, lineColor: st.color };
+    if (!g.item('cabinet.viewDims') && !s.cabinetChains) return [];
+    // Pero, barva a čára jako u všech kót (pokyn uživatele 2026-12-12: „nastavit si je jak chci“): grafika
+    // kategorie kót a nastavení kót stylu, žádná zvláštní nábytková.
+    const eff = resolveGraphics(model.display, s, annotationFacts(`cabinet:${c.id}`, 'dimension')).effect;
+    if (!eff.visible) return [];
     return cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false).flatMap((d) =>
       drawAutoDim(c.id, d, set, s.scale, eff),
     );

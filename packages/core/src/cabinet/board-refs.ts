@@ -86,13 +86,15 @@ export function boardTargets(model: Model, s: Section): BoardTarget[] {
         from,
         to,
       });
+      // Osa jen napříč tenkou stranou dílce na výkrese: police výškově, bok či příčka po výkrese.
+      const flat = z1 - z0 <= u1 - u0;
       return [
         t('left', u0, z0, z1),
         t('right', u1, z0, z1),
-        t('axis', (u0 + u1) / 2, z0, z1),
+        ...(flat ? [] : [t('axis', (u0 + u1) / 2, z0, z1)]),
         t('top', z1, u0, u1),
         t('bottom', z0, u0, u1),
-        t('mid', (z0 + z1) / 2, u0, u1),
+        ...(flat ? [t('mid', (z0 + z1) / 2, u0, u1)] : []),
       ];
     });
   });

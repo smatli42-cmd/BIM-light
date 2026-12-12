@@ -40,6 +40,7 @@ export function SectionMarkerSelect(p: {
   );
 }
 
+const BOARD_EDGE = { top: 'horní hrana', bottom: 'spodní hrana', axis: 'osa' } as const;
 function opName(s: Session, id: string): string {
   const o = s.model.openings[id];
   const t = o?.fill ? s.model.windowTypes[o.fill.typeId] : undefined;
@@ -60,7 +61,7 @@ export function refLabel(s: Session, ref: LevelDimension['ref']): string {
     return `${ref.edge === 'sill' ? 'parapet' : 'nadpraží'} – ${opName(s, ref.openingId)}`;
   if (ref.kind === 'stair') return `${ref.rough ? 'hrubá' : 'čistá'} úroveň podesty – schodiště`;
   if (ref.kind === 'board')
-    return `${ref.edge === 'top' ? 'horní' : 'spodní'} hrana dílce – skříň ${s.model.cabinets[ref.cabinetId]?.mark ?? ''}`;
+    return `${BOARD_EDGE[ref.edge]} dílce – skříň ${s.model.cabinets[ref.cabinetId]?.mark ?? ''}`;
   const el = s.model.elements[ref.elementId];
   const what = el?.category === 'slab' ? 'deska' : 'stěna';
   return `${ref.edge === 'top' ? 'horní' : 'spodní'} hrana – ${what}`;

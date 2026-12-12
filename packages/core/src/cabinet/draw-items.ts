@@ -134,10 +134,10 @@ export const CABINET_ITEMS = [
       'Pohled a řez (N2, vzor kap. 3a): automatické kóty v celých mm – řetěz světlostí a soklu (bez ' +
       'tlouštěk desek), ' +
       'řetěz čel se spárami („1/2“ u stejných čel), celkové rozměry a poloha úchytek od hrany čela. ' +
-      'Výchozí jen v jemné podrobnosti (editor skříně, výkres atypu).',
+      'Výchozí jen v jemné podrobnosti (editor skříně, výkres atypu). Pero, barvu a čáru mají jako ' +
+      'ostatní kóty (Nastavení kót stylu).',
     views: ['section', 'elevation'],
-    line: 'projection',
-    defaults: { coarse: { visible: false }, medium: { visible: false }, fine: { visible: true, pen: 1 } },
+    defaults: { coarse: { visible: false }, medium: { visible: false }, fine: { visible: true } },
   },
   {
     key: 'cabinet.cutBold',

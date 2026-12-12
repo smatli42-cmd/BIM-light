@@ -26,11 +26,11 @@ import type { Session } from '../../session/session.ts';
 const SNAP_PX = 8;
 const HIT_PX = 6;
 
-const sameRef = (a: SectionDimRef, b: SectionDimRef) => JSON.stringify(a) === JSON.stringify(b);
-
 /** Cíl kóty: odkaz, směr kóty a souřadnice (z u úrovně, u u boku). */
 interface Pick {
   readonly ref: SectionDimRef;
+  /** Klíč odkazu (porovnání v řetězu bez převodu při každém pohybu myši). */
+  readonly key: string;
   readonly vertical: boolean;
   readonly at: number;
   /** Rozsah, kde cíl leží (u úrovně u, u boku z) – pro zvýraznění. */
@@ -81,6 +81,7 @@ export class SectionDimInput {
     const big = 1e9;
     const levels = levelTargets(m, this.sectionId).map((t) => ({
       ref: t.ref,
+      key: JSON.stringify(t.ref),
       vertical: true,
       at: t.z,
       from: Number.isFinite(t.u0) ? t.u0 : -big,
@@ -88,6 +89,7 @@ export class SectionDimInput {
     }));
     const sides = sideTargets(m, sec).map((t) => ({
       ref: t.ref,
+      key: JSON.stringify(t.ref),
       vertical: false,
       at: t.u,
       from: t.z0,
@@ -104,7 +106,7 @@ export class SectionDimInput {
     let bestD = tol;
     for (const t of this.picks()) {
       if (this.a && t.vertical !== this.a.vertical) continue;
-      if (this.chain.some((c) => sameRef(c.ref, t.ref))) continue;
+      if (this.chain.some((c) => c.key === t.key)) continue;
       const along = t.vertical ? p.x : p.y;
       if (along < t.from - tol || along > t.to + tol) continue;
       const d = Math.abs((t.vertical ? p.y : p.x) - t.at);
@@ -116,7 +118,9 @@ export class SectionDimInput {
   /** Úroveň podlaží kdekoli na výkrese (i mimo prvky). */
   private levelOnly(p: Vec2, tol: number): Pick | null {
     const t = levelTargetAt(levelTargets(this.s.model, this.sectionId), p.x, p.y, tol);
-    return t ? { ref: t.ref, vertical: true, at: t.z, from: -1e9, to: 1e9 } : null;
+    return t
+      ? { ref: t.ref, key: JSON.stringify(t.ref), vertical: true, at: t.z, from: -1e9, to: 1e9 }
+      : null;
   }
 
   private get a(): Pick | null {
