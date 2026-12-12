@@ -14,6 +14,7 @@ import { annotationFacts } from '../section/facts.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { RoomElevation } from './types.ts';
+import { coveringTile } from '../covering/look.ts';
 
 /**
  * Výchozí výplň stěn orientačního půdorysu (vlastní výchozí grafika, patro 1): jednotná šedá bez šrafy. Půdorys
@@ -36,9 +37,10 @@ export function elevationLook(model: Model, view: RoomElevation, room: Room) {
   const types = new Map<string, ReturnType<typeof typeLook>>();
   const typeLook = (t: CoveringType) => {
     const base = coveringFacts(room, t);
+    const tile = coveringTile(model, t);
     return {
       line: g(base),
-      joint: g(t.tile ? { ...base, ownDefault: { lineColor: t.tile.jointColor } } : base),
+      joint: g(tile ? { ...base, ownDefault: { lineColor: tile.jointColor } } : base),
       narrow: g({ ...base, ownDefault: { fillColor: NARROW_CUT_FILL } }),
     };
   };

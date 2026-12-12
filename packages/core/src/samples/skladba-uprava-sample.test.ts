@@ -7,6 +7,7 @@ import { slabThickness } from '../slab/geometry.ts';
 import { buildSample } from './build.ts';
 import { HOUSE } from './house.ts';
 import { FINISH_BUILDUP_SCENE } from './scenes-skladba-uprava.ts';
+import { coveringShade } from '../covering/look.ts';
 
 describe('STAV-povrchy / skladba × úprava: ukázky', () => {
   it('scéna skladba-uprava: koupelna hlásí omítku a dlažbu dvakrát, pokoj je v pořádku', () => {
@@ -16,7 +17,7 @@ describe('STAV-povrchy / skladba × úprava: ukázky', () => {
     const codes = new Set(finishWarnings(m, bath).map((w) => w.code));
     expect([...codes].sort()).toEqual(['floor-no-top', 'plaster-twice']);
     expect(finishWarnings(m, room)).toEqual([]);
-    expect(m.coveringTypes['cov-paint-white']?.shade).toBe('NCS S 0502-Y');
+    expect(coveringShade(m, m.coveringTypes['cov-paint-white']!)).toBe('NCS S 0502-Y');
   });
 
   it('ukázkový dům: podlahy mají nášlapnou vrstvu, tloušťka skladby zůstala 150, žádné upozornění', () => {

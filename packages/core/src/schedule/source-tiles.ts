@@ -8,12 +8,14 @@ import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { filteredRooms } from './source-rooms.ts';
 import { STATUS_LABELS } from './source-walls.ts';
 import type { ScheduleDef, ScheduleRow } from './types.ts';
+import { coveringTile } from '../covering/look.ts';
 
 /** Výchozí prořez (%), když ho výkaz nemá nastavený. */
 export const DEFAULT_WASTE = 10;
 
 const format = (m: Model, typeId: string) => {
-  const t = m.coveringTypes[typeId]?.tile;
+  const type = m.coveringTypes[typeId];
+  const t = type && coveringTile(m, type);
   return t ? `${t.width}×${t.height}` : '';
 };
 

@@ -62,7 +62,9 @@ describe('navrh-povrchove-srafy 4.4, 6.2, 6.3 a 8 (P5): příkazy surface.*', ()
     f.run('surface.paint', { elementId: wallId, face: 'opp', appearanceId: larch });
     const mat = Object.values(f.model.materials)[0]!.id;
     f.run('material.update', { materialId: mat, appearanceId: larch });
-    expect(tryRun(f, 'appearance.delete', { appearanceId: larch })).toMatch(/1 materiálů a 1 ploch/);
+    expect(tryRun(f, 'appearance.delete', { appearanceId: larch })).toMatch(
+      /1 materiálů, 0 typů úprav a 1 ploch/,
+    );
     f.run('appearance.delete', { appearanceId: larch, replacementId: 'povrch.omitka-bila' });
     expect(f.model.elements[wallId]?.surfaces).toEqual({ opp: { appearanceId: 'povrch.omitka-bila' } });
     expect(f.model.materials[mat]?.appearanceId).toBe('povrch.omitka-bila');

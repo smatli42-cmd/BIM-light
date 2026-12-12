@@ -3,9 +3,10 @@
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { surfaceLook } from '../covering/color.ts';
-import { COVERING_TYPE_LIBRARY } from '../covering/library.ts';
+import { COVERING_MATERIALS, COVERING_TYPE_LIBRARY } from '../covering/library.ts';
 import { allSurfaces, roomSurfaces } from '../covering/surfaces.ts';
-import { COVERING_KIND_LABELS } from '../covering/types.ts';
+import { coveringAppearance, coveringShade, coveringTile } from '../covering/look.ts';
+import { COVERING_KIND_LABELS, type CoveringType } from '../covering/types.ts';
 import { coveringTypeUsage } from '../covering/usage.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -71,15 +72,22 @@ export const coveringSurfaces = defineQuery<{ storeyId?: string; roomId?: string
   },
 );
 
+/** Platný povrch typu úpravy (vlastní, jinak výchozí povrch materiálu). */
+function lookOf(m: Model, t: CoveringType) {
+  const a = coveringAppearance(m, t);
+  return a ? { id: a.id, name: a.name, color: a.color } : null;
+}
+
 export const coveringTypeList = defineQuery<Record<string, never>, unknown>({
   name: 'coveringType.list',
   label: 'Typy úprav povrchů',
   description:
     'Typy úprav povrchů (IfcCovering): id, name, kind (paint / plaster / skim / tiling / floor-tiles / ' +
-    'flooring / ceiling / skirting) a kindLabel, materialId a materialName, tile (formát mm, spára, barva ' +
-    'spáry, zarovnání, vazba, natočení) u obkladu, dlažby, soklu a kazetového podhledu, used = počet ' +
-    'místností, které typ používají, source = klíč původu v knihovně (coveringType.load), shade = kód ' +
-    'odstínu NCS / RAL, manufacturer, product (prázdné = neurčeno; jen informace, barvu dává materiál).',
+    'flooring / ceiling / skirting) a kindLabel, materialId a materialName, appearanceId (vlastní povrch, ' +
+    'null = výchozí povrch materiálu), look = platný povrch (id, název, barva), tile = formát spárořezu ' +
+    'spočtený z povrchu (mm, spára, barva spáry, zarovnání typu, vazba, natočení) u obkladu, dlažby, soklu ' +
+    'a kazetového podhledu, used = počet místností, které typ používají, source = klíč původu v knihovně ' +
+    '(coveringType.load), shade = kód odstínu NCS / RAL povrchu, manufacturer, product (prázdné = neurčeno).',
   group: 'Povrchy',
   params: S.object({}, []),
   run: (m) =>
@@ -90,10 +98,12 @@ export const coveringTypeList = defineQuery<Record<string, never>, unknown>({
       kindLabel: COVERING_KIND_LABELS[t.kind],
       materialId: t.materialId,
       materialName: m.materials[t.materialId ?? '']?.name ?? null,
-      tile: t.tile ?? null,
+      appearanceId: t.appearanceId ?? null,
+      look: lookOf(m, t),
+      tile: coveringTile(m, t),
       used: coveringTypeUsage(m, t.id),
       source: t.source?.itemId ?? null,
-      shade: t.shade ?? '',
+      shade: coveringShade(m, t),
       manufacturer: t.manufacturer ?? '',
       product: t.product ?? '',
     })),
@@ -103,17 +113,23 @@ export const coveringTypeLibrary = defineQuery<Record<string, never>, unknown>({
   name: 'coveringType.library',
   label: 'Knihovna typů úprav',
   description:
-    'Typy úprav v knihovně (vzory pro coveringType.load): key, name, kind, kindLabel, tile; inProject = ' +
+    'Typy úprav v knihovně (vzory pro coveringType.load): key, name, kind, kindLabel, appearanceId, tile ' +
+    '(formát z povrchu); inProject = ' +
     'projekt už má typ s tímto původem.',
   group: 'Povrchy',
   params: S.object({}, []),
-  run: (m) =>
-    COVERING_TYPE_LIBRARY.map((t) => ({
+  run: (m) => {
+    // Formát vzoru podle materiálu knihovny (id materiálu v projektu se může lišit – kontrola rozdílu).
+    const lib = Object.fromEntries(COVERING_MATERIALS.map((x) => [x.id, x]));
+    const library = { ...m, materials: { ...m.materials, ...lib } };
+    return COVERING_TYPE_LIBRARY.map((t) => ({
       key: t.id,
       name: t.name,
       kind: t.kind,
       kindLabel: COVERING_KIND_LABELS[t.kind],
-      tile: t.tile ?? null,
+      appearanceId: t.appearanceId ?? null,
+      tile: coveringTile(library, t),
       inProject: Object.values(m.coveringTypes).some((x) => x.source?.itemId === t.id),
-    })),
+    }));
+  },
 });

@@ -53,6 +53,7 @@ import {
 } from '../stair/project.ts';
 import { projectV69toV70, projectV70toV71, projectV71toV72 } from '../railing/project.ts';
 import { projectV75toV76 } from '../room-elevation/migrate-v75.ts';
+import { beforeAppearances } from '../appearance/migrate-before.ts';
 import { beforePhysics, projectV76toV77 } from '../material/migrate-v76.ts';
 import { projectV77toV78 } from '../material/migrate-v77.ts';
 import { projectV78toV79 } from '../style/items/migrate-v12.ts';
@@ -223,7 +224,13 @@ const STEPS: Migrations = {
  */
 const LIBRARY_STEPS: readonly number[] = [26, 41, 46, 50];
 
-export const PROJECT_MIGRATIONS: Migrations = {
+const WITH_PHYSICS: Migrations = {
   ...STEPS,
   ...Object.fromEntries(LIBRARY_STEPS.map((v) => [v, beforePhysics(STEPS[v] as MigrationStep)])),
+};
+
+/** Kroky z knihoven dávají materiály bez výchozího povrchu, jako v době kroku (`beforeAppearances`). */
+export const PROJECT_MIGRATIONS: Migrations = {
+  ...WITH_PHYSICS,
+  ...Object.fromEntries(LIBRARY_STEPS.map((v) => [v, beforeAppearances(WITH_PHYSICS[v] as MigrationStep)])),
 };

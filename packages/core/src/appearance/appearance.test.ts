@@ -11,9 +11,10 @@ import { APPEARANCE_CATEGORIES } from './types.ts';
 const P = 'navrh-povrchove-srafy 4.6';
 
 describe(`${P}: knihovna povrchů`, () => {
-  it(`${P}: 40–60 povrchů s jedinečným českým názvem; každá kategorie kromě Vlastní má aspoň dva`, () => {
-    expect(APPEARANCE_LIBRARY.length).toBeGreaterThanOrEqual(40);
-    expect(APPEARANCE_LIBRARY.length).toBeLessThanOrEqual(60);
+  it(`${P}: 40–60 povrchů výběru (bez Materiály a úpravy – Rozhodl Code 27) s jedinečným českým názvem; každá kategorie kromě Vlastní má aspoň dva`, () => {
+    const picks = APPEARANCE_LIBRARY.filter((a) => a.category !== 'materialy');
+    expect(picks.length).toBeGreaterThanOrEqual(40);
+    expect(picks.length).toBeLessThanOrEqual(60);
     expect(new Set(APPEARANCE_LIBRARY.map((a) => a.name)).size).toBe(APPEARANCE_LIBRARY.length);
     for (const c of APPEARANCE_CATEGORIES.filter((x) => x.key !== 'vlastni'))
       expect(APPEARANCE_LIBRARY.filter((a) => a.category === c.key).length, c.label).toBeGreaterThanOrEqual(

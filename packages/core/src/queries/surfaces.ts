@@ -4,7 +4,7 @@ import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { findAppearance } from '../appearance/project.ts';
-import { findHatch } from '../hatch/project.ts';
+import { appearanceHatch } from '../appearance/pattern.ts';
 import type { Model } from '../model/types.ts';
 import { elementFaces, faceArea, facePlace, type ElementFace } from '../surface-pattern/faces.ts';
 import { patternSegments } from '../surface-pattern/lines.ts';
@@ -27,8 +27,8 @@ function oneFace(m: Model, elementId: string, key: string): ElementFace {
 /** Povrchová šrafa platného povrchu plochy (bez ohledu na styl a měřítko), nebo null. */
 function facePattern(m: Model, f: ElementFace) {
   const look = f.appearanceId ? findAppearance(m.display, f.appearanceId) : undefined;
-  const hatch = look?.hatchId ? findHatch(m.display, look.hatchId) : undefined;
-  if (!look || hatch?.units !== 'model') return null;
+  const hatch = look && appearanceHatch(m.display, look);
+  if (!look || !hatch) return null;
   return { hatch, angle: look.angle };
 }
 

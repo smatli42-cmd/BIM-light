@@ -1,6 +1,6 @@
 // Úprava povrchu (prvky stavby 9, základ 14; IFC IfcCovering): typ úpravy (malba, omítka, stěrka, obklad,
-// dlažba, podlahovina, podhled, sokl) s materiálem projektu a u obkladu, dlažby, soklu a kazetového podhledu
-// s formátem, spárou, zarovnáním, vazbou a natočením.
+// dlažba, podlahovina, podhled, sokl) s materiálem projektu a povrchem (Rozhodl Code 24): barvu, odstín,
+// formát dlaždic, spáru, vazbu a natočení dává povrch, typ úpravy má jen zarovnání spárořezu.
 // Přiřazení je logické: místnost + stěna + strana + výšková zóna, nebo místnost + podlaha / strop.
 // Plochy se nikdy neukládají, vždy se počítají z modelu (`surfaces.ts`, základ 4).
 import type { SurfaceDivision } from '../division/types.ts';
@@ -92,8 +92,9 @@ export const TILE_ALIGN_LABELS: Readonly<Record<TileAlign, string>> = {
 };
 
 /**
- * Formát obkladu / dlažby; spárořez se z něj počítá (`tiling.ts`). U kazetového podhledu je šířka a výška
- * rastr os profilů (modul 600 × 600) a spára šířka profilu – kazeta je o profil menší (`tiles.ts`).
+ * Formát spárořezu plochy, spočítaný z povrchu typu úpravy (`covering/look.ts`): dílec, spára a vazba
+ * z formátu povrchu, barva spáry = barva čar povrchu, natočení = natočení povrchu, zarovnání z typu.
+ * U kazetového podhledu je šířka a výška rastr os profilů a spára šířka profilu (`tiles.ts`).
  */
 export interface TileFormat {
   /** Šířka a výška dlaždice (mm). */
@@ -113,21 +114,23 @@ export interface CoveringType {
   readonly id: Id;
   readonly name: string;
   readonly kind: CoveringKind;
-  /** Materiál projektu (barva ve 3D); null = bez materiálu. */
+  /** Materiál projektu (výkaz, IFC); null = bez materiálu. */
   readonly materialId: Id | null;
-  readonly tile?: TileFormat;
   /**
-   * Kód odstínu NCS nebo RAL (např. „NCS S 0502-Y“, „RAL 9010“), výrobce a výrobek – jen informace pro výpis
-   * povrchových úprav a nápovědu; barvu dál dává materiál (rozhodnutí uživatele 2026-12-08). Chybí = neurčeno.
+   * Povrch (id z knihovny povrchů): barva, odstín NCS / RAL, šrafa a formát dlaždic. Chybí / null = výchozí
+   * povrch materiálu, jinak barva materiálu (Rozhodl Code 24).
    */
-  readonly shade?: string;
+  readonly appearanceId?: string | null;
+  /** Zarovnání spárořezu (pravidlo kladení; výchozí od rohu). */
+  readonly align?: TileAlign;
+  /** Výrobce a výrobek – jen informace pro výpis povrchových úprav. */
   readonly manufacturer?: string;
   readonly product?: string;
   readonly source?: LibraryRef;
 }
 
-/** Informační pole typu úpravy (odstín, výrobce, výrobek). */
-export const COVERING_INFO_KEYS = ['shade', 'manufacturer', 'product'] as const;
+/** Informační pole typu úpravy (výrobce, výrobek); odstín je kód povrchu (Appearance.colorRef). */
+export const COVERING_INFO_KEYS = ['manufacturer', 'product'] as const;
 export type CoveringInfoKey = (typeof COVERING_INFO_KEYS)[number];
 
 /** Kód odstínu: prázdný, nebo začíná NCS / RAL (velikost písmen se srovná). null = neplatný. */

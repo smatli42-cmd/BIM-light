@@ -90,7 +90,10 @@ export function checkTypes(r: Report): void {
     r.ref(o, 'overhang.gable.materialId', 'materials', t.overhang?.gable?.materialId);
   });
   each(r, 'beamTypes', (t, o) => r.ref(o, 'materialId', 'materials', req(t.materialId)));
-  each(r, 'coveringTypes', (t, o) => r.ref(o, 'materialId', 'materials', t.materialId));
+  each(r, 'coveringTypes', (t, o) => {
+    r.ref(o, 'materialId', 'materials', t.materialId);
+    checkAppearance(r, o, 'appearanceId', t.appearanceId);
+  });
   checkStairAndRailingTypes(r);
   each(r, 'dormerTypes', (t, o) => {
     r.ref(o, 'frontWallTypeId', 'wallTypes', req(t.frontWallTypeId));

@@ -48,9 +48,9 @@ export const FINISH_BUILDUP_SCENE: Sample = {
     c.run('covering.assign', { roomId: room, place: 'ceiling', typeId: 'cov-paint-white' });
     const vinyl = floorWithTop(c, 'Podlaha anhydrit s vinylem 150', 'Vinyl dub', 5);
     c.run('slab.create', { storeyId: c.storeyId, typeId: vinyl, roomId: room });
+    c.run('appearance.update', { appearanceId: 'povrch.malba-bila', colorRef: 'NCS S 0502-Y' });
     c.run('coveringType.update', {
       typeId: 'cov-paint-white',
-      shade: 'NCS S 0502-Y',
       manufacturer: 'Barvy Vzor',
       product: 'Interiér Plus',
     });

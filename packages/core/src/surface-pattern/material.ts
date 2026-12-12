@@ -2,9 +2,9 @@
 // Viditelnost a typ čáry dává položka kresby z funkce grafiky (základ 11), pero a barvu povrch (přepsaná
 // barva čar, jinak odvozená z barvy povrchu jako u šrafy řezu).
 import type { Stroke } from '../drawing/primitives.ts';
-import { findHatch } from '../hatch/project.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { Id } from '../ids/index.ts';
+import { appearanceHatch } from '../appearance/pattern.ts';
 import { findAppearance } from '../appearance/project.ts';
 import { LINES_TO_BLACK, mixColor } from '../material/colors.ts';
 import type { Model } from '../model/types.ts';
@@ -35,9 +35,9 @@ export function surfacePatternOf(
   scale: number,
 ): SurfacePattern | null {
   const a = appearanceId ? findAppearance(model.display, appearanceId) : undefined;
-  if (!a?.hatchId || !item) return null;
-  const hatch = findHatch(model.display, a.hatchId);
-  if (hatch?.units !== 'model' || !patternReadable(hatch, scale)) return null;
+  if (!a || !item) return null;
+  const hatch = appearanceHatch(model.display, a);
+  if (!hatch || !patternReadable(hatch, scale)) return null;
   return {
     hatch,
     angle: a.angle,

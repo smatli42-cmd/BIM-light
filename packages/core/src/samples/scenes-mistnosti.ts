@@ -1,6 +1,6 @@
 // Testovací scény k místnostem (prvky stavby 9; 2026-11-27). Nová scéna k místnostem = nová položka nahoře.
 import { vec } from '../geometry/index.ts';
-import { rect } from './scene-helpers.ts';
+import { rect, tileLook } from './scene-helpers.ts';
 import type { Sample } from './types.ts';
 
 export const ROOM_SCENES: readonly Sample[] = [
@@ -40,7 +40,13 @@ export const ROOM_SCENES: readonly Sample[] = [
         name: 'Dlažba 300×300 béžová',
         kind: 'floor-tiles',
         materialId: 'mat-cov-paint-beige',
-        tile: { width: 300, height: 300, joint: 3, jointColor: '#8a7a60', align: 'axis' },
+        appearanceId: tileLook(c, {
+          name: 'Dlažba béžová 300 × 300',
+          color: '#e9dcc3',
+          format: { width: 300, height: 300, joint: 3 },
+          lineColor: '#8a7a60',
+        }),
+        align: 'axis',
       });
       c.run('covering.assign', { roomId: wc, place: 'floor', typeId: small });
       const view = c.model.views[c.viewId];

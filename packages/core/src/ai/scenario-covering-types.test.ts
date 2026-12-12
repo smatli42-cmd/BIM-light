@@ -1,7 +1,22 @@
 // AI scénář typů úprav povrchů (prvky stavby 9, základy 6, 15, 21): knihovna, načtení, nový typ s vazbou
 // a natočením, přejmenování, smazání používaného typu s náhradou – jen JSON voláními, stejně jako okno typů.
+// Formát dlaždic, vazba a natočení jsou u povrchu (Rozhodl Code 24): AI nejdřív vytvoří povrch, pak typ.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
+
+type Ctx = ReturnType<typeof start>;
+
+/** Povrch se šrafou z dílců v daném formátu (appearance.create › format), jak ho AI zakládá. */
+function look(c: Ctx, name: string, format: Record<string, unknown>, angle = 0): string {
+  const [id] = c.ai.call<string[]>('appearance.create', {
+    name,
+    color: '#e6edf0',
+    hatchId: 'hatch.obklad-metro',
+    format,
+    angle,
+  });
+  return must(id);
+}
 
 interface TypeRow {
   id: string;
@@ -35,7 +50,12 @@ describe('AI scénář: typy úprav povrchů', () => {
     const [tile] = c.ai.call<string[]>('coveringType.create', {
       name: 'Obklad metro',
       kind: 'tiling',
-      tile: { width: 200, height: 100, joint: 2, bond: 'half', rotation: 45 },
+      appearanceId: look(
+        c,
+        'Metro 200 × 100 na půl pod 45°',
+        { width: 200, height: 100, joint: 2, bond: 'half' },
+        45,
+      ),
     });
     c.ai.call('coveringType.update', { typeId: tile, name: 'Obklad metro bílý' });
     c.ai.call('covering.setZones', { roomId, zones: [{ typeId: tile, top: null }] });
@@ -67,12 +87,14 @@ describe('AI scénář: typy úprav povrchů', () => {
     const [wall] = c.ai.call<string[]>('coveringType.create', {
       name: 'Obklad na půl',
       kind: 'tiling',
-      tile: { width: 300, height: 150, joint: 0, bond: 'half' },
+      appearanceId: look(c, 'Obklad 300 × 150 na půl', { width: 300, height: 150, joint: 0, bond: 'half' }),
     });
+    const diagonal = look(c, 'Dlažba 400 × 400 pod 45°', { width: 400, height: 400, joint: 0 }, 45);
     const [floor] = c.ai.call<string[]>('coveringType.create', {
       name: 'Dlažba úhlopříčně',
       kind: 'floor-tiles',
-      tile: { width: 400, height: 400, joint: 0, align: 'axis', rotation: 45 },
+      appearanceId: diagonal,
+      align: 'axis',
     });
     c.ai.call('covering.setZones', {
       roomId,
@@ -91,7 +113,7 @@ describe('AI scénář: typy úprav povrchů', () => {
     expect(diag.every((s) => Math.abs(Math.abs(s.b.x - s.a.x) - Math.abs(s.b.y - s.a.y)) < 0.3)).toBe(true);
     const tiles = c.ai.call<{ types: { typeId: string; total: number }[] }[]>('covering.tiles', { roomId });
     const before = must(tiles[0]?.types.find((t) => t.typeId === floor)).total;
-    c.ai.call('coveringType.update', { typeId: floor, tile: { rotation: 0 } });
+    c.ai.call('appearance.update', { appearanceId: diagonal, angle: 0 });
     const after = c.ai.call<{ types: { typeId: string; total: number }[] }[]>('covering.tiles', { roomId });
     expect(must(after[0]?.types.find((t) => t.typeId === floor)).total).toBeLessThan(before);
   });
@@ -107,7 +129,7 @@ describe('AI scénář: typy úprav povrchů', () => {
     const [wall] = c.ai.call<string[]>('coveringType.create', {
       name: 'Obklad 200',
       kind: 'tiling',
-      tile: { width: 200, height: 200, joint: 0 },
+      appearanceId: look(c, 'Obklad 200 × 200', { width: 200, height: 200, joint: 0 }),
     });
     c.ai.call('covering.setZones', { roomId, zones: [{ typeId: wall, top: null }] });
     c.ai.call('covering.setTileWrap', { roomId, wrap: true });
@@ -141,8 +163,41 @@ describe('AI scénář: typy úprav povrchů', () => {
     const grid = must(must(tiles[0]).types.find((t) => t.typeId === 'cov-ceiling-grid-1200'));
     // Místnost 6000 × 4000: 10 × 3,33 rastrů 600 × 1200 → aspoň 20 celých kazet.
     expect(grid.whole).toBeGreaterThanOrEqual(20);
-    c.ai.call('coveringType.update', { typeId: 'cov-ceiling-grid-1200', tile: null });
+    // Hladký podhled = povrch bez šrafy z dílců (Rozhodl Code 24).
+    c.ai.call('coveringType.update', { typeId: 'cov-ceiling-grid-1200', appearanceId: 'povrch.malba-bila' });
     const after = c.ai.call<{ place: string }[]>('covering.joints', { roomId });
     expect(after.some((j) => j.place === 'ceiling')).toBe(false);
+  });
+
+  it('pokyn uživatele 2026-12-12 (Rozhodl Code 24, 26, 27): sdílený povrch – vlastní kopie pro jeden typ, formát jen u něj; materiál bez povrchu dostane povrch', () => {
+    const c = start();
+    type Row = { id: string; look: { id: string } | null; tile: { width: number } | null };
+    const types = () => c.ai.call<Row[]>('coveringType.list');
+    const grid = must(types().find((t) => t.id === 'cov-ceiling-grid-600'));
+    const [own] = c.ai.call<string[]>('appearance.own', {
+      appearanceId: must(grid.look ?? undefined).id,
+      coveringTypeId: grid.id,
+    });
+    c.ai.call('appearance.update', { appearanceId: own, format: { width: 625, height: 625 } });
+    expect(must(types().find((t) => t.id === grid.id)).tile?.width).toBe(625);
+    // Materiál „Kazeta minerální bílá“ má dál svůj povrch 600 × 600 – kopie změnila jen jeden typ.
+    const shared = c.ai.call<{ id: string; module: { width: number } }[]>('appearance.list', {
+      q: 'kazety 600',
+    });
+    expect(must(shared.find((a) => a.id === 'povrch.kazety-600')).module.width).toBe(600);
+    const [mat] = c.ai.call<string[]>('material.create', {
+      name: 'Hliněná omítka',
+      category: 'Omítky',
+      color: '#b8926a',
+      hatchId: 'hatch.omitky',
+    });
+    const [look] = c.ai.call<string[]>('appearance.fromMaterial', { materialId: mat });
+    const list = c.ai.call<{ id: string; color: string; usage: { materials: number } }[]>('appearance.list', {
+      q: 'hliněná omítka',
+    });
+    expect(must(list.find((a) => a.id === look))).toMatchObject({
+      color: '#b8926a',
+      usage: { materials: 1 },
+    });
   });
 });

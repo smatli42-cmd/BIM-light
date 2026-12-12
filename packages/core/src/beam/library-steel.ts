@@ -23,6 +23,7 @@ export const STEEL_S235: Material = {
   density: 7850,
   heatCapacity: 440,
   mu: null,
+  appearanceId: 'povrch.ocel',
   note: 'Konstrukční ocel S235 (ČSN EN 10025-2)',
   source: { libraryId: 'bim-light-beams', itemId: STEEL_MATERIAL_ID, version: 1 },
 };

@@ -34,7 +34,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   slabOpenings: ['Otvor v desce', 'otvor v desce'],
   rooms: ['Místnost', 'místnost'],
   roomCategories: ['Kategorie místností', 'kategorie místností'],
-  coveringTypes: ['Typ povrchu', 'typ povrchu'],
+  coveringTypes: ['Typ úpravy povrchu', 'typ úpravy povrchu'],
   relations: ['Napojení stěn', 'napojení'],
   dimensions: ['Kóta', 'kóta'],
   variantSets: ['Sada variant', 'sada variant'],
