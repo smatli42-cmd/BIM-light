@@ -1,4 +1,4 @@
-// Plochá střecha P2 (STAV-plocha-strecha, za přepínačem ?flags=atika): klikem jako uživatel – výběr atiky na
+// Plochá střecha P2 (STAV-plocha-strecha): klikem jako uživatel – výběr atiky na
 // podlaží Střecha, sekce Oplechování koruny (přesah, zrušení) a varování nízké atiky po změně výšky.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
@@ -16,7 +16,7 @@ const coping = (page: Page) =>
 
 async function openRoof(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=atika&ukazka=atika');
+  await page.goto('./?ukazka=atika');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-project').click();
   await page.getByTestId('open-storey-Střecha').click();

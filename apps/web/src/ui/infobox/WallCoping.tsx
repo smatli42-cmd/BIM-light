@@ -1,8 +1,7 @@
-// Oplechování koruny v info boxu stěny (STAV-plocha-strecha P2, přepínač `atika`): zapnout / zrušit, materiál
+// Oplechování koruny v info boxu stěny (STAV-plocha-strecha P2): zapnout / zrušit, materiál
 // plechu, přesahy vně a dovnitř, spád do střechy; u atiky výška koruny nad povrchem střechy a nálezy kontroly.
 // Model mění jen příkaz wall.setCoping (jako AI), údaje dává dotaz wall.coping.
 import { wallCopingReport, type Wall, type WallCoping } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
@@ -70,7 +69,7 @@ function CopingFields(p: { s: Session; coping: WallCoping; set: (c: Record<strin
 
 export function WallCopingSection({ s, walls }: { s: Session; walls: Wall[] }) {
   const w = walls[0];
-  if (!w || !flag('atika')) return null;
+  if (!w) return null;
   const ids = walls.map((x) => x.id);
   const set = (coping: Record<string, unknown> | null) => s.run('wall.setCoping', { wallIds: ids, coping });
   const c = w.coping;

@@ -34,7 +34,7 @@ sklonem. Spád se zadává v **%** (výchozí 2 %), výšky se dopočítají. Uk
 
 ## Atika a oplechování
 
-Zatím za přepínačem `?flags=atika`. Ukázka [atika](ukazka:atika).
+Ukázka [atika](ukazka:atika).
 
 - **Atika** je obyčejná stěna po obvodu střechy (na podlaží *Střecha*, vršek nad povrchem). Střechu na ni
   založ deskou *na stěnách* – hrany desky se navážou na vnitřní líc atiky a posun atiky je posune s sebou.
