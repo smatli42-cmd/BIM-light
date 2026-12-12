@@ -13,6 +13,7 @@ import { defaultJoinPriorities } from '../join-priority/types.ts';
 import { withHatchesFor } from '../hatch/project.ts';
 import { createDefaultDisplay } from '../style/presets/create.ts';
 import { withElectroDisplay } from '../electro/display.ts';
+import { withFurnitureDisplay } from '../cabinet/furniture-display.ts';
 import { withStyleSets } from '../style/sets.ts';
 import type { View } from '../view/types.ts';
 import type { WallType } from '../wall/types.ts';
@@ -91,7 +92,10 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
                 withBeamLibrary(
                   withCeilingType(
                     // Bez výchozího podbití: kreslí se jen vrstvy skladby (fronta-pripominek PR1209-2).
-                    withRoofLibrary({ ...m, display: withStyleSets(withElectroDisplay(m.display)) }),
+                    withRoofLibrary({
+                      ...m,
+                      display: withFurnitureDisplay(withStyleSets(withElectroDisplay(m.display))),
+                    }),
                   ),
                 ),
               ),

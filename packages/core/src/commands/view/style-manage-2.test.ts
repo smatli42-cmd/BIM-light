@@ -54,7 +54,13 @@ describe(`${K} / část 2.1: kontroly vlastností a balíčku`, () => {
     const parsed = parseDisplayPackage(exportDisplayPackage(src.model.display));
     if (!parsed.ok) throw new Error('balíček');
     const merged = mergeDisplay(f.model.display, parsed.settings, 'replace', sequentialIds(9000));
-    expect(orderedStyles(merged).map((s) => s.name)).toEqual(['Elektro', 'Studie', 'Projekt', 'Pro statika']);
+    expect(orderedStyles(merged).map((s) => s.name)).toEqual([
+      'Elektro',
+      'Studie',
+      'Projekt',
+      'Nábytek',
+      'Pro statika',
+    ]);
   });
 
   it(`${K} / část 2.1: balíček se stylem s neexistující fází se odmítne`, () => {

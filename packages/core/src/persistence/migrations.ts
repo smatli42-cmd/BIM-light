@@ -1,5 +1,7 @@
 // Seznam migrací projektu (vyčleněno z project-file.ts kvůli velikosti, základ 33). Nová migrace = řádek zde.
 import { withCabinets } from '../cabinet/project.ts';
+import type { DisplaySettings } from '../style/types.ts';
+import { withFurnitureDisplay } from '../cabinet/furniture-display.ts';
 import { projectV24toV25 } from '../style/migrate-v8.ts';
 import { projectV15toV16 } from '../composition/migrate-v15.ts';
 import { projectV1toV2 } from '../hatch/migrate-v1.ts';
@@ -223,6 +225,11 @@ const STEPS: Migrations = {
   89: (data) => data,
   // 90 → 91: výkresy V2 – prázdné `sheets` a `sheetFolders` (volitelné `display.sheetGraphics` beze změny).
   90: (data) => ({ ...data, sheets: {}, sheetFolders: {} }),
+  // 91 → 92 (vývojová fáze): sada Nábytek – skupina anotací, pravidla, kombinace a styl (STAV-interier 5).
+  91: (data) => {
+    const display = data['display'] as DisplaySettings | undefined;
+    return display ? { ...data, display: withFurnitureDisplay(display) } : data;
+  },
 };
 
 /**

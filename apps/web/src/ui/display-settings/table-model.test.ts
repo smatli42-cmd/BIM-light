@@ -20,7 +20,13 @@ describe('návrh nastavení zobrazení 4: tabulka okna Nastavení zobrazení', (
   it('návrh 4: významy čar mají sloupec tabulky projektu a všechny styly; klíče sloupců se nepletou se stylem „Projekt“', () => {
     const p = project();
     const t = displayTable(p.ed.model, p.view(), 'styles', MEANINGS_GROUP);
-    expect(t.columns.map((c) => c.name)).toEqual(['Tabulka projektu', 'Studie', 'Projekt', 'Elektro']);
+    expect(t.columns.map((c) => c.name)).toEqual([
+      'Tabulka projektu',
+      'Studie',
+      'Projekt',
+      'Elektro',
+      'Nábytek',
+    ]);
     expect(new Set(t.columns.map((c) => c.id)).size).toBe(t.columns.length);
     expect(new Set(t.columns.map((c) => c.name)).size).toBe(t.columns.length);
     expect(t.rows.map((r) => r.key)).toContain('above');

@@ -11,12 +11,14 @@ const names = (f: ReturnType<typeof fixture>) => orderedStyles(f.model.display).
 describe(`${K} / část 2: Studie, Projekt, Elektro a vlastní styly`, () => {
   it(`${K} / část 2.1: nový projekt má styly v pořadí s předlohou a výchozí fází „vše“`, () => {
     const f = fixture();
-    expect(names(f)).toEqual(['Studie', 'Projekt', 'Elektro']);
+    expect(names(f)).toEqual(['Studie', 'Projekt', 'Elektro', 'Nábytek']);
     const presets = orderedStyles(f.model.display).map((s) => [s.presetOf, s.order, s.phaseFilterId]);
     expect(presets).toEqual([
       ['study', 0, null],
       ['project', 1, null],
       ['electro', 2, null],
+      // Sada Nábytek (STAV-interier 5) – bez tovární předlohy nového stylu.
+      [null, 3, null],
     ]);
   });
 
@@ -24,7 +26,7 @@ describe(`${K} / část 2: Studie, Projekt, Elektro a vlastní styly`, () => {
     const f = fixture();
     const [id] = f.run('style.create', { name: 'Pro statika', preset: 'project' });
     const style = f.model.display.styles[id as string]!;
-    expect(style).toMatchObject({ presetOf: 'project', detail: 'medium', defaultScale: 50, order: 3 });
+    expect(style).toMatchObject({ presetOf: 'project', detail: 'medium', defaultScale: 50, order: 4 });
     const combo = f.model.display.layerCombinations[style.layerCombinationId]!;
     expect(combo.name).toBe('Pro statika');
     expect(combo.states[f.layer('Kóty a popisky – DSP a PPS')]?.visible).toBe(true);
@@ -93,7 +95,7 @@ describe(`${K} / část 2: Studie, Projekt, Elektro a vlastní styly`, () => {
     expect(f.model.views[f.viewId]).toMatchObject({ styleId: f.style('Studie'), local: { detail: 'fine' } });
     expect(f.model.display.layerCombinations[lc as string]).toBeUndefined();
     expect(f.model.display.overrideCombinations[oc as string]).toBeUndefined();
-    expect(orderedStyles(f.model.display).map((s) => s.order)).toEqual([0, 1, 2]);
+    expect(orderedStyles(f.model.display).map((s) => s.order)).toEqual([0, 1, 2, 3]);
     f.editor.undo();
     expect(f.model.views[f.viewId]?.styleId).toBe(id);
   });
@@ -107,6 +109,7 @@ describe(`${K} / část 2: Studie, Projekt, Elektro a vlastní styly`, () => {
       f.run('style.delete', { styleId: f.style('Studie'), replaceWith: f.style('Studie') }),
     ).toThrow(/jiný/);
     f.run('style.delete', { styleId: f.style('Elektro'), replaceWith: f.style('Studie') });
+    f.run('style.delete', { styleId: f.style('Nábytek'), replaceWith: f.style('Studie') });
     expect(() => f.run('style.delete', { styleId: f.style('Studie'), replaceWith: 'x' })).toThrow(/Poslední/);
   });
 });
@@ -137,10 +140,11 @@ describe(`${K} / část 2.1 a 2.3: vlastnosti stylu`, () => {
   it(`${K} / část 2.1: pořadí a skrytí v přepínači sad; poslední viditelný styl skrýt nejde`, () => {
     const f = fixture();
     f.run('style.setOptions', { styleId: f.style('Elektro'), order: 0 });
-    expect(names(f)).toEqual(['Elektro', 'Studie', 'Projekt']);
+    expect(names(f)).toEqual(['Elektro', 'Studie', 'Projekt', 'Nábytek']);
     f.run('style.setOptions', { styleId: f.style('Studie'), hidden: true });
-    expect(switcherStyles(f.model.display).map((s) => s.name)).toEqual(['Elektro', 'Projekt']);
+    expect(switcherStyles(f.model.display).map((s) => s.name)).toEqual(['Elektro', 'Projekt', 'Nábytek']);
     f.run('style.setOptions', { styleId: f.style('Projekt'), hidden: true });
+    f.run('style.setOptions', { styleId: f.style('Nábytek'), hidden: true });
     expect(() => f.run('style.setOptions', { styleId: f.style('Elektro'), hidden: true })).toThrow(
       /přepínači/,
     );

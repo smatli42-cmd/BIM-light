@@ -96,7 +96,7 @@ describe('navrh-sablony-pohledy / část 5.3: aktualizace projektu ze změněné
       Object.values(p.model.display.styles)
         .map((x) => x.name)
         .sort(),
-    ).toEqual(['Elektro', 'Projekt DPS', 'Studie']);
+    ).toEqual(['Elektro', 'Nábytek', 'Projekt DPS', 'Studie']);
     // Cizí projekt (nevznikl z této šablony) má stejná id jen náhodou: páruje se podle názvu, styl přibude.
     const other = project(1);
     other.run('project.applyStandards', { source: v2, parts: { styles: ['Projekt DPS'] } });
@@ -104,7 +104,7 @@ describe('navrh-sablony-pohledy / část 5.3: aktualizace projektu ze změněné
       Object.values(other.model.display.styles)
         .map((x) => x.name)
         .sort(),
-    ).toEqual(['Elektro', 'Projekt', 'Projekt DPS', 'Studie']);
+    ).toEqual(['Elektro', 'Nábytek', 'Projekt', 'Projekt DPS', 'Studie']);
     expect(errors(other.model)).toEqual([]);
     // Převzetí z cizí šablony odkaz projektu na vlastní šablonu nepřepíše.
     const foreign = templateFile(tpl, 'JINA', 7, 'Jiná');

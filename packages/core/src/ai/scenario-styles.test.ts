@@ -46,7 +46,7 @@ describe('AI scénář: styly jako sady (SP1)', () => {
     // 3. V přepínači hned za Projekt, výchozí fáze bourací práce.
     const demolition = must(view().phaseFilters.find((f) => /bourací/.test(f.name)));
     c.ai.call('style.setOptions', { styleId, order: 2, phaseFilterId: demolition.id });
-    expect(all().map((x) => x.name)).toEqual(['Studie', 'Projekt', 'Pro statika', 'Elektro']);
+    expect(all().map((x) => x.name)).toEqual(['Studie', 'Projekt', 'Pro statika', 'Elektro', 'Nábytek']);
     s = c.ai.call<Summary>('style.summary', { styleId });
     expect(s.layerCombination.hidden).toEqual(expect.arrayContaining(['Nábytek', 'Elektro']));
     expect(s.phaseFilter?.id).toBe(demolition.id);
@@ -60,6 +60,6 @@ describe('AI scénář: styly jako sady (SP1)', () => {
     c.ai.call('style.delete', { styleId, replaceWith: id('Projekt') });
     expect(view().style.name).toBe('Projekt');
     expect(view().phaseFilter).toBeNull();
-    expect(all().map((x) => x.name)).toEqual(['Studie', 'Projekt', 'Elektro']);
+    expect(all().map((x) => x.name)).toEqual(['Studie', 'Projekt', 'Elektro', 'Nábytek']);
   });
 });

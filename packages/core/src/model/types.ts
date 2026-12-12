@@ -41,7 +41,7 @@ import type { Sheet, SheetFolder } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 91;
+export const SCHEMA_VERSION = 92;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';

@@ -2,6 +2,7 @@
 // jedním klikem, „styl (upraveno)“ + Vrátit, měřítko, šrafy, rovina řezu a aktivní skupina anotací.
 // Vše přes příkazy. Rozmístění v okně: koncepce rozhraní, část 2 (A, E, G).
 import {
+  FURNITURE_DISPLAY,
   activeAnnotationLayer,
   isViewModified,
   orderedStyles,
@@ -9,6 +10,7 @@ import {
   switcherStyles,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../flags.ts';
 import { ScaleSelect } from './ScaleSelect.tsx';
 import type { Session } from '../session/session.ts';
 import { currentSet, switchSet } from '../session/sets.ts';
@@ -75,6 +77,8 @@ export function StyleSwitch({ s }: { s: Session }) {
     <span class="style-switch">
       <span class="seg">
         {switcherStyles(s.model.display)
+          // Sada Nábytek jen se zapnutým přepínačem interier (STAV-interier 5).
+          .filter((st) => st.id !== FURNITURE_DISPLAY.style || flag('interier') || st.id === set)
           .concat(s.model.display.styles[set]?.hidden ? [s.model.display.styles[set]] : [])
           .map((st) => (
             <button

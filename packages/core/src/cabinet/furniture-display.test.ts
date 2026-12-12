@@ -1,0 +1,66 @@
+// Sada Nábytek (navrh-vykres-interieru 4.3, STAV-interier 5).
+import { describe, expect, it } from 'vitest';
+import { vec } from '../geometry/index.ts';
+import { drawSection } from '../section/draw.ts';
+import { switcherStyles } from '../style/sets.ts';
+import { fixture } from '../testing/fixture.ts';
+import { FURNITURE_COLORS, FURNITURE_DISPLAY as F, withFurnitureDisplay } from './furniture-display.ts';
+
+const P = 'navrh-vykres-interieru 4.3 / STAV-interier 5';
+
+function scene() {
+  const f = fixture();
+  const [cid] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: vec(0, 0),
+    width: 1000,
+    height: 2000,
+    depth: 600,
+    shelves: 2,
+    doors: 2,
+  });
+  const [sid] = f.run('section.create', { start: vec(500, 1000), end: vec(500, -1000), direction: 'left' });
+  return { f, cid: cid as string, sid: sid as string };
+}
+
+describe(P, () => {
+  it(`${P}: nový projekt má sadu Nábytek za Elektrem – jemně, 1:25, vlastní skupina anotací`, () => {
+    const f = fixture();
+    const names = switcherStyles(f.model.display).map((s) => s.name);
+    expect(names.indexOf('Nábytek')).toBeGreaterThan(names.indexOf('Elektro'));
+    const s = f.model.display.styles[F.style]!;
+    expect([s.detail, s.defaultScale, s.defaultAnnotationLayerId]).toEqual(['fine', 25, F.annotations]);
+  });
+
+  it(`${P}: skupina anotací nábytku je skrytá ve Studii, Projektu i Elektru; v Nábytku skryté řezy a výškové kóty`, () => {
+    const d = fixture().model.display;
+    for (const s of Object.values(d.styles)) {
+      const states = d.layerCombinations[s.layerCombinationId]!.states;
+      if (s.id === F.style) {
+        expect(states[F.annotations]?.visible).toBe(true);
+        for (const id of ['ann-sections', 'ann-levels'])
+          if (states[id]) expect(states[id]!.visible).toBe(false);
+      } else expect(states[F.annotations]?.visible).toBe(false);
+    }
+  });
+
+  it(`${P}: řez ve stylu Nábytek – skříň azurově, kóty skříně zapnuté, řez nábytkem tence`, () => {
+    const { f, cid, sid } = scene();
+    const thick = drawSection(f.model, sid).primitives.filter(
+      (p) => p.source.elementId === cid && p.source.role === 'obrys',
+    );
+    f.run('section.update', { sectionId: sid, styleId: F.style });
+    const ps = drawSection(f.model, sid).primitives;
+    const cut = ps.filter((p) => p.source.elementId === cid && p.source.role === 'obrys');
+    expect(cut.length).toBeGreaterThan(0);
+    for (const p of cut) if (p.kind === 'line') expect(p.stroke.color).toBe(FURNITURE_COLORS.cabinets);
+    const pen = (xs: typeof cut) => Math.max(...xs.map((p) => (p.kind === 'line' ? p.stroke.pen : 0)));
+    expect(pen(cut)).toBeLessThan(pen(thick));
+    expect(ps.some((p) => String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`))).toBe(true);
+  });
+
+  it(`${P}: doplnění sady je idempotentní (migrace 91 → 92 a nový projekt)`, () => {
+    const d = fixture().model.display;
+    expect(withFurnitureDisplay(d)).toBe(d);
+  });
+});
