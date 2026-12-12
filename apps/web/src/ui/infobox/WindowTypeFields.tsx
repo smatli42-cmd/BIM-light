@@ -125,7 +125,17 @@ function Props({ s, t }: { s: Session; t: WindowType }) {
   );
 }
 
-const ROOF_KEYS = ['mount', 'seat', 'flashing', 'slopeMin', 'slopeMax', 'control', 'code', 'exit'];
+const ROOF_KEYS = [
+  'mount',
+  'seat',
+  'flashing',
+  'flashingWidth',
+  'slopeMin',
+  'slopeMax',
+  'control',
+  'code',
+  'exit',
+];
 
 /**
  * Skupiny polí typu: název, cesta ve windowType.update, vybraná pole, pro koho: okno / dveře, „wall“ = okno

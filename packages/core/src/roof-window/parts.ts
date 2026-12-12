@@ -17,12 +17,16 @@ const SASH_DEPTH = 92;
 const SASH_GAP = 2;
 const GLASS = 26;
 const GLASS_IN = 10;
-/** Lemování: tloušťka plechu, límec u rámu, dosah na krytinu (bok, spodní zástěra, nahoře; mm). */
+/** Lemování: tloušťka plechu, límec u rámu (mm). */
 const SHEET = 3;
 /** Plech lemování nad krytinou (mm) – ne v rovině krytiny, jinak se ve 3D střídají v pruzích. */
 const LIFT = 1;
 const COLLAR = 12;
-const REACH = { profiled: { side: 120, bottom: 200, top: 150 }, flat: { side: 90, bottom: 90, top: 150 } };
+/**
+ * Viditelná šíře lemování nad krytinou kolem rámu (mm; připomínka uživatele 2026-12-12: skutečné lemování je
+ * širší, ale zbytek je schovaný pod krytinou a nekreslí se). Volba typu `roof.flashingWidth`.
+ */
+export const DEFAULT_FLASHING_WIDTH = 50;
 /** Barva hliníkových krycích profilů a lemování (šedá antracit). */
 export const COVER_COLOR = '#555a5e';
 
@@ -59,21 +63,19 @@ export function windowBodyParts(body: FillBody): FillPrism[] {
 
 /**
  * Lemování na krytině (role „sill“ – položka stylu roofWindow.flashing): límec kolem rámu od krytiny po lem
- * krycího profilu a plech na krytině. `vTiles` = hloubka horního líce krytiny pod horním lícem rámu.
+ * krycího profilu a plech na krytině viditelné šíře kolem rámu. `vTiles` = hloubka horního líce krytiny pod horním lícem rámu.
  */
 export function flashingParts(body: FillBody, vTiles: number): FillPrism[] {
   const kind = body.type.roof?.flashing ?? 'profiled';
   if (kind === 'none') return [];
   const [W, H] = [body.width, body.height];
-  const r = REACH[kind];
   const c = COVER_OUT + COLLAR;
+  const w = Math.max(c + 1, body.type.roof?.flashingWidth ?? DEFAULT_FLASHING_WIDTH);
   const color = COVER_COLOR;
   const out: FillPrism[] = [];
   const vt = vTiles - LIFT;
   const top = Math.min(COVER_SKIRT - 10, vt - SHEET);
   if (vt - top > 1) out.push(part('sill', color, inset(W, H, -c), inset(W, H, -COVER_OUT), top, vt));
-  out.push(
-    part('sill', color, rect(-r.side, -r.bottom, W + r.side, H + r.top), inset(W, H, -c), vt - SHEET, vt),
-  );
+  out.push(part('sill', color, inset(W, H, -w), inset(W, H, -c), vt - SHEET, vt));
   return out;
 }

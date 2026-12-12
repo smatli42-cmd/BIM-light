@@ -26,6 +26,7 @@ export const ROOF_PATCH_SCHEMA: JsonSchema = S.object(
       [],
     ),
     flashing: S.enumOf(['profiled', 'flat', 'none'], 'lemování: na profilovanou / plochou krytinu, bez'),
+    flashingWidth: num('viditelná šíře lemování nad krytinou kolem rámu (mm, výchozí 50)'),
     slopeMin: num('nejmenší povolený sklon střechy (°)'),
     slopeMax: num('největší povolený sklon střechy (°)'),
     control: S.enumOf(['top', 'bottom'], 'ovládání: madlo nahoře / klika dole'),

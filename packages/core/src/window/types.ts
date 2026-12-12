@@ -153,6 +153,8 @@ export interface RoofWindowSpec {
   readonly reveal: { readonly top: RoofRevealPlane; readonly bottom: RoofRevealPlane };
   /** Lemování podle krytiny (výpis, 3D): profilovaná, plochá, bez. */
   readonly flashing: 'profiled' | 'flat' | 'none';
+  /** Viditelná šíře lemování nad krytinou kolem rámu (mm); chybí = 50 (zbytek je pod krytinou). */
+  readonly flashingWidth?: number;
   /** Povolený sklon střechy (°) – kontrola. */
   readonly slopeMin: number;
   readonly slopeMax: number;

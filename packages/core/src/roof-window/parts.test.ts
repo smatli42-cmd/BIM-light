@@ -6,8 +6,8 @@ import { sequentialIds } from '../ids/index.ts';
 import { buildSample } from '../samples/build.ts';
 import { ROOF_WINDOWS_SCENE } from '../samples/scenes-stresni-okna.ts';
 import { ROOF_RECESS, ROOF_SEAT, roofWindowFrame } from './frame.ts';
-import { COVER_HEIGHT } from './parts.ts';
-import { roofWindowSolids } from './solids.ts';
+import { COVER_HEIGHT, DEFAULT_FLASHING_WIDTH } from './parts.ts';
+import { roofWindowPrisms, roofWindowSolids } from './solids.ts';
 
 const N = 'STAV-okna-dvere RC 49 / díly a montáž';
 
@@ -77,5 +77,23 @@ describe(N, () => {
       expect({ role: p.role, open: open.length }).toEqual({ role: p.role, open: 0 });
       expect(vol).toBeGreaterThan(0);
     }
+  });
+
+  it(`${N} (připomínka uživatele 2026-12-12 „moc široký okraj, pod krytinou je schovaný – stačí 50 mm“): viditelné lemování nad krytinou 50 mm kolem rámu, šíře je volba typu`, () => {
+    const { ed, win } = scene();
+    const ext = () => {
+      const r = roofWindowPrisms(ed.model, win())!;
+      const pts = r.prisms.filter((p) => p.role === 'sill').flatMap((p) => p.outer);
+      const xs = pts.map((q) => q.x);
+      const zs = pts.map((q) => q.y);
+      const [W, H] = [r.body.width, r.body.height];
+      return [-Math.min(...xs), Math.max(...xs) - W, -Math.min(...zs), Math.max(...zs) - H];
+    };
+    expect(DEFAULT_FLASHING_WIDTH).toBe(50);
+    for (const d of ext()) expect(d).toBeCloseTo(50, 6);
+    expect(
+      ed.execute('windowType.update', { typeId: win().fill?.typeId, roof: { flashingWidth: 80 } }).ok,
+    ).toBe(true);
+    for (const d of ext()) expect(d).toBeCloseTo(80, 6);
   });
 });
