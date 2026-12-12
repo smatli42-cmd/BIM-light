@@ -109,7 +109,7 @@ export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame
     // skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
     const st =
       g.item('cabinet.viewDims')?.stroke ??
-      (s.cabinetChains ? { pen: 1, color: g.effect.lineColor } : undefined);
+      (s.cabinetChains ? { pen: g.effect.projectionPen, color: g.effect.lineColor } : undefined);
     if (!st) return [];
     const eff: ResolvedEffect = { ...g.effect, projectionPen: st.pen, lineColor: st.color };
     return cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false).flatMap((d) =>
