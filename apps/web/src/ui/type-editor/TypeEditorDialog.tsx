@@ -31,7 +31,7 @@ import { DormerTypesBody } from './DormerTypes.tsx';
 import { StairTypesBody } from './StairTypes.tsx';
 import { RailingTypesBody } from './RailingTypes.tsx';
 import { CoveringTypesBody } from './CoveringTypes.tsx';
-import { firstOf, kindOf, OWN, visibleKinds, type Kind, type OwnKind } from './type-kinds.ts';
+import { firstOf, kindOf, KINDS, OWN, type Kind, type OwnKind } from './type-kinds.ts';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
 import { cancelMaterialPick, dropMaterialPick, materialPickOf } from '../../session/material-pick.ts';
@@ -101,7 +101,7 @@ function Head({ s, kind }: { s: Session; kind: Kind }) {
     <div class="find-head">
       <strong>Editor typů</strong>
       <span class="te-kinds" role="tablist">
-        {visibleKinds().map(([id, label, on]) => (
+        {KINDS.map(([id, label, on]) => (
           <button
             key={id}
             role="tab"

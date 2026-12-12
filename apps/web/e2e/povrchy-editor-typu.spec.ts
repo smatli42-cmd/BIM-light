@@ -1,13 +1,13 @@
 // Prohlížečové testy: povrch v editoru typů (pokyn uživatele 2026-12-12 „sjednotit povrchy“, Rozhodl Code
 // 25–27): sekce Povrch u materiálu ukáže pole povrchu (barva, odstín, šrafa, formát), materiál bez povrchu
 // nabídne „Vytvořit povrch“, záložka Povrchy je přehled knihovny a panel Povrchy do ní vede. Vše příkazy
-// appearance.* s jedním krokem Zpět. Za přepínačem povrchove-srafy.
+// appearance.* s jedním krokem Zpět.
 import type { Appearance } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
 
 async function openApp(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=povrchove-srafy');
+  await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
 }
 

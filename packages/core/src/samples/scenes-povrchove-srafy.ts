@@ -63,7 +63,7 @@ export const POVRCHOVE_SRAFY_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-11',
   description:
-    'Otevři s &flags=povrchove-srafy. Dům 9 × 6 m: vnější vrstva tří stěn je Obklad dřevěný fasádní (prkna ' +
+    'Dům 9 × 6 m: vnější vrstva tří stěn je Obklad dřevěný fasádní (prkna ' +
     '140 svisle), jižní stěna Cihelný obklad 240 × 71, sedlová střecha s pálenou krytinou (tašky 300 × 330). ' +
     'Zkus: pohledy 1–4 (prkna, cihly a tašky ve skutečných mm, okna vzor přeruší, ve štítovém pohledu je ' +
     'rovina střechy z boku bez vzoru); půdorys 1.NP – terasa s prkny podél delší hrany; pohled „Střecha ' +

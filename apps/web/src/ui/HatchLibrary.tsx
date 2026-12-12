@@ -5,11 +5,9 @@ import { HATCH_LIBRARY, mixColor } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { HatchSwatch } from './HatchSwatch.tsx';
 import { hatchSize } from './materials/hatch-size.ts';
-import { flag } from '../flags.ts';
 
 export function HatchLibrary() {
-  // Povrchové (modelové) šrafy jen s přepínačem povrchove-srafy.
-  const hatches = HATCH_LIBRARY.filter((h) => h.units !== 'model' || flag('povrchove-srafy'));
+  const hatches = HATCH_LIBRARY;
   const [color, setColor] = useState('#000000');
   const fill = color === '#000000' ? '#ffffff' : mixColor(color, 255, 0.65);
   return (

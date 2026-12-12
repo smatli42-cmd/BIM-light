@@ -39,12 +39,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'povrchove-srafy',
-    description: 'povrchové šrafy materiálů (modelové vzory v mm skutečnosti: fasády, terasy, střechy)',
-    owner: 'povrchove-srafy',
-    until: '2026-12-31',
-  },
-  {
     name: 'vykresy',
     description: 'výkresy V2: Organizátor, výkresové listy s razítkem',
     owner: 'vykresy',

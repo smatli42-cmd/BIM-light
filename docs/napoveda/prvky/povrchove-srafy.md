@@ -13,8 +13,7 @@ plech – na plochách viditelných v pohledu, ve skutečných rozměrech (mm mo
 materiál; povrchová šrafa je **modelová** – prkno 140 mm je v 1 : 50 i 1 : 100 pořád 140 mm, jen hustší.
 Povrchové šrafy dává **povrch** z **knihovny povrchů**. Povrch je jen grafika: barva (u omítek a plechů
 odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a případně odkaz na volnou texturu
-(CC0). Šrafu řezu ani fyzikální vlastnosti nemá – ty patří materiálu. Zatím jen s přepínačem
-`?flags=povrchove-srafy`.
+(CC0). Šrafu řezu ani fyzikální vlastnosti nemá – ty patří materiálu.
 
 ## Jak na to
 

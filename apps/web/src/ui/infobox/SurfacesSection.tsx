@@ -2,7 +2,6 @@
 // líc desky, roviny střechy) s povrchem z materiálu vrstvy nebo přetřeným, natočením vzoru a Automaticky.
 // Data z jádra (elementFaces, pro AI dotaz surface.faces); vše se mění příkazy surface.*. Za přepínačem.
 import { elementFaces, faceArea, findAppearance, type Element, type ElementFace } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { AppearancePicker } from '../materials/AppearancePicker.tsx';
 import { NumberInput } from '../NumberInput.tsx';
@@ -60,7 +59,7 @@ function FaceRow({ s, el, f }: { s: Session; el: Element; f: ElementFace }) {
 
 /** Povrchy jednoho prvku (stěna, deska, střecha); jinak nic. */
 export function SurfacesSection({ s, el }: { s: Session; el: Element | undefined }) {
-  if (!flag('povrchove-srafy') || !el) return null;
+  if (!el) return null;
   const faces = elementFaces(s.model, el);
   if (!faces.length) return null;
   return (

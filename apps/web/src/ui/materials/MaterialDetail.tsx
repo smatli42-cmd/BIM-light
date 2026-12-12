@@ -16,7 +16,6 @@ import { openPriorities } from '../../session/priorities-dialog.ts';
 import type { Session } from '../../session/session.ts';
 import { LevelSelect } from '../priorities/LevelList.tsx';
 import { SchemaForm } from '../SchemaForm.tsx';
-import { flag } from '../../flags.ts';
 import { SurfaceHatchField } from './SurfaceHatchField.tsx';
 
 const LABELS: Record<string, string> = {
@@ -133,7 +132,7 @@ export function MaterialDetail(p: {
         derived={{ lineColor: materialLines(m), fillColor: materialFill(m) }}
         onChange={update}
       />
-      {flag('povrchove-srafy') && <SurfaceHatchField s={s} m={m} />}
+      <SurfaceHatchField s={s} m={m} />
       <JoinLevelField s={s} m={m} />
       <SchemaForm fields={PHYSICS} labels={LABELS} value={value} onChange={update} />
       <p class="muted" data-testid="material-usage">

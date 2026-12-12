@@ -93,7 +93,7 @@ export const KNIHOVNA_MATERIALU_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-11',
   description:
-    'Otevři s &flags=povrchove-srafy. Dům 8 × 5 m: fasáda z modřínových prken svisle (výchozí povrch ' +
+    'Dům 8 × 5 m: fasáda z modřínových prken svisle (výchozí povrch ' +
     'materiálu obkladu), východní stěna přetřená smrkem vodorovně, západní opáleným dřevem; terasa s prkny ' +
     'WPC kolmo k domu; střecha z plechu na stojatou drážku antracit (RAL 7016); koupelna s obkladem ' +
     '300 × 600 do 2,10 m. Zkus: pohledy 1–4 a 3D; vyber stěnu › info box › Povrchy › Povrch – strom ' +

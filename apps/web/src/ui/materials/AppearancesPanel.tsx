@@ -1,7 +1,7 @@
 // Panel Povrchy (navrh-povrchove-srafy 4.7, Rozhodl Code 22, 25; pokyny uživatele 2026-12-11 a 2026-12-12):
 // knihovna povrchů jako strom s hledáním – rychlý výběr a tažení myší na plochu ve 3D (jako knihovna materiálů
 // v Twinmotionu). Puštění = příkaz surface.paint (view3d/use-appearance-drop.ts). Úpravy povrchu jen na
-// jednom místě: „Upravit v editoru typů“ otevře záložku Povrchy. Za přepínačem povrchove-srafy.
+// jednom místě: „Upravit v editoru typů“ otevře záložku Povrchy.
 import { searchAppearances } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';

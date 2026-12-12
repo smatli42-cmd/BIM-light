@@ -1,7 +1,6 @@
 // Editor typů – záložka Povrchy (pokyn uživatele 2026-12-12, Rozhodl Code 25): přehled celé knihovny povrchů
 // (projekt i knihovna programu) – vlevo strom s hledáním a nový povrch, uprostřed vzorek, vpravo pole
 // povrchu (stejný editor jako u materiálu a typu úpravy), použití a smazání. Vše příkazy appearance.*.
-// Za přepínačem povrchove-srafy.
 import {
   appearanceHatch,
   findAppearance,

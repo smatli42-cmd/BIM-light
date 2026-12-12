@@ -12,7 +12,6 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { faceLabel } from '../ui/infobox/SurfacesSection.tsx';
 import {
@@ -89,7 +88,7 @@ function paint(s: Session, t: Target | null, look: string | null) {
 function useAppearanceDrop(s: Session, viewer: Viewer | null): DropHint | null {
   const [hint, setHint] = useState<DropHint | null>(null);
   useEffect(() => {
-    if (!viewer || !flag('povrchove-srafy')) return;
+    if (!viewer) return;
     const c = viewer.canvas;
     let last = '';
     let at = '';

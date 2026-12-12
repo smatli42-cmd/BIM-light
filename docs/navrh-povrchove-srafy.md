@@ -1,8 +1,10 @@
 # Návrh – povrchové šrafy materiálů (modelové vzory)
 
 Stav: **schváleno uživatelem 2026-12-11** – k otázce ve stylech uživatel napsal: „povrchové šrafy i ve studii
-i v projektu. Případně půjdou vypnout v nastavení zobrazení.“ Etapy P1–P5 běží jako funkce za přepínačem
+i v projektu. Případně půjdou vypnout v nastavení zobrazení.“ Etapy P1–P5 běžely za přepínačem
 `?flags=povrchove-srafy` v náhledu `nahledy/povrchove-srafy`.
+Sjednocení povrchů (Rozhodl Code 24–28) **schválil uživatel 2026-12-12** („Povrchy jsou v poradku“); přepínač
+`povrchove-srafy` je zapnutý natrvalo.
 
 Zadání uživatele: povrchová šrafa materiálu jako v Revitu, např. dřevěná fasáda nebo podlaha terasy.
 Rozměr vzoru se zadává ve skutečných mm, stejně jako u spárořezu, aby byl na povrchu vždy stejný. Návrh
@@ -366,7 +368,7 @@ svisle, terasu prkny 145 kolmo k domu a střechu pálenou taškou.“
 5. `surface.faces` a `surface.patternLines` → počet prken odpovídá délce / 140.
 Stejné kroky musí jít myší se stejným výsledkem (hlídají `ai/tools.test.ts` a `tools/ui-commands.test.mjs`).
 
-## 9. Etapy (každá je funkce za přepínačem `?flags=povrchove-srafy`; formát dat jde přes `nahledy/povrchove-srafy`)
+## 9. Etapy (P1–P5 vznikaly za přepínačem `?flags=povrchove-srafy`, dnes zapnutým natrvalo)
 
 | Etapa | Obsah | Co uživatel uvidí |
 |---|---|---|
@@ -452,7 +454,7 @@ editovat v editoru typů… barvu a velikost šrafy“; Archicad Stavební mater
 27. **Každý materiál má povrch.** Knihovna materiálů, úprav, střech a trámů odkazuje na povrchy kategorie
     „Materiály a úpravy“ (barva shodná s materiálem). Materiál bez povrchu nabídne „Vytvořit povrch“
     (`appearance.fromMaterial`: povrch z barvy materiálu, bez šrafy).
-28. **Šrafa řezu zůstává u materiálu** (základ 34); povrch je jen vzhled plochy. Formát dat jede na neschválené SCHEMA 89 této větve (jedno zvýšení proti main), bez migrace.
+28. **Šrafa řezu zůstává u materiálu** (základ 34); povrch je jen vzhled plochy. Formát dat: `SCHEMA_VERSION` 89 → 90 bez migrace (vývojová fáze).
 
 ## 11. Otázka pro uživatele – zodpovězeno
 

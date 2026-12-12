@@ -3,7 +3,6 @@
 // Projekce, režim, slunce, řez, mřížka a spáry jsou data 3D pohledu (příkazy view3d.* – jdou přes AI i Undo);
 // otáčet / posouvat a procházka jsou jen ovládání kamery.
 import { showsSurfacePatterns3d, showsTileJoints3d, type RenderMode3d } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { IconButton } from '../ui/icons/Icon.tsx';
 import { CutControls } from './Cut3D.tsx';
@@ -140,12 +139,12 @@ function TileJointsButton({ s }: { s: Session }) {
   );
 }
 
-/** Spáry obkladů a povrchové šrafy (navrh-povrchove-srafy P4, za přepínačem). */
+/** Spáry obkladů a povrchové šrafy (navrh-povrchove-srafy P4). */
 function SurfaceButtons({ s }: { s: Session }) {
   return (
     <>
       <TileJointsButton s={s} />
-      {flag('povrchove-srafy') && <SurfacePatternsButton s={s} />}
+      <SurfacePatternsButton s={s} />
     </>
   );
 }

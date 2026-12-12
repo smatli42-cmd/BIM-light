@@ -32,7 +32,7 @@ test('navrh-povrchove-srafy 4.7: tažení povrchu na plochu ve 3D – zvýrazně
   page,
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?ukazka=knihovna-materialu&3d&flags=povrchove-srafy');
+  await page.goto('./?ukazka=knihovna-materialu&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   await page.getByTestId('tab-appearances').click();
   await page.getByTestId('appearances-search').fill('cihla červená');
@@ -78,7 +78,7 @@ test('Rozhodl Code 21: tažení se Shiftem na rovinu střechy přetře i druhou 
   page,
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?ukazka=knihovna-materialu&3d&flags=povrchove-srafy');
+  await page.goto('./?ukazka=knihovna-materialu&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   const roof = await page.evaluate(() => {
     for (const id of window.__bim3d!.elements()) {
@@ -110,7 +110,7 @@ test('Rozhodl Code 21: tažení se Shiftem na rovinu střechy přetře i druhou 
 
 test('navrh-povrchove-srafy 4.7: puštění mimo 3D okno nic nezmění a zvýraznění zmizí', async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?ukazka=knihovna-materialu&3d&flags=povrchove-srafy');
+  await page.goto('./?ukazka=knihovna-materialu&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   await page.getByTestId('tab-appearances').click();
   await page.getByTestId('appearances-search').fill('cihla červená');

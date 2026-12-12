@@ -2,7 +2,6 @@
 // vlastnosti materiálu (MaterialDetail, stejné jako v Editoru typů › Materiály). Vše přes příkazy.
 import type { Material } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../flags.ts';
 import { openMaterials } from '../session/material-pick.ts';
 import type { Session } from '../session/session.ts';
 import { MaterialDetail } from './materials/MaterialDetail.tsx';
@@ -12,7 +11,7 @@ import { endAppearanceDrag, startAppearanceDrag } from './materials/appearance-d
 
 /** Řádek materiálu s výchozím povrchem jde táhnout na plochu ve 3D (navrh-povrchove-srafy 4.7). */
 function dragLook(m: Material) {
-  const look = flag('povrchove-srafy') ? m.appearanceId : null;
+  const look = m.appearanceId;
   if (!look) return {};
   return {
     draggable: true,

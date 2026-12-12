@@ -5,7 +5,6 @@ import { MATERIALS_TAB } from '../../session/material-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
 import { COVERINGS_TAB } from './CoveringTypes.tsx';
-import { flag } from '../../flags.ts';
 import { DORMERS_TAB } from './DormerTypes.tsx';
 import { RAILINGS_TAB } from './RailingTypes.tsx';
 import { STAIRS_TAB } from './StairTypes.tsx';
@@ -39,9 +38,6 @@ export const KINDS: [string, string, boolean][] = [
   ['appearances', 'Povrchy', true],
   ['materials', 'Materiály', true],
 ];
-
-/** Záložky okna; Povrchy jen s přepínačem povrchove-srafy. */
-export const visibleKinds = () => KINDS.filter(([id]) => id !== 'appearances' || flag('povrchove-srafy'));
 
 /** První typ druhu (u desek nosná deska z nástroje Deska, jinak první v seznamu). */
 export function firstOf(s: Session, kind: Kind): string | null {
