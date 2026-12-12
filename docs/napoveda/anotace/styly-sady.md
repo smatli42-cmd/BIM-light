@@ -13,7 +13,8 @@ k nim si založíš vlastní (např. *Pro statika*, *Bourací práce*).
 
 ## Kde se styl upravuje
 
-V okně **Nastavení zobrazení** (Zobrazení ⋯ ▸ Nastavení zobrazení…) klikni na **název stylu ▾** v hlavičce
+Okno **Nastavení zobrazení** otevřeš ozubeným kolečkem **Nastavení stylu** vedle přepínače sad nahoře (nebo
+Zobrazení ⋯ ▸ Nastavení zobrazení…). V něm klikni na **název stylu ▾** v hlavičce
 sloupce. Nabídka stylu má:
 
 - **Předloha podrobnosti** – hrubá / střední / jemná: z ní se berou výchozí hodnoty položek kresby.

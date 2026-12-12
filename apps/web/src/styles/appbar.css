@@ -22,6 +22,18 @@
 .appbar > .style-switch {
   display: contents;
 }
+/* Nastavení stylu: ozubené kolo + popisek; na úzké liště jen ikona. */
+.appbar .style-settings {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+@media (max-width: 1300px) {
+  .appbar .style-settings-label {
+    display: none;
+  }
+}
 .appbar > .project,
 .appbar > .muted,
 .appbar .style-switch > .muted {

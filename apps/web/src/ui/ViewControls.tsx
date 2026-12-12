@@ -10,6 +10,8 @@ import {
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
+import { Icon } from './icons/Icon.tsx';
+import { openDisplaySettings } from './display-settings/state.ts';
 import type { Session } from '../session/session.ts';
 import { currentSet, switchSet } from '../session/sets.ts';
 import { openInActive } from '../session/windows.ts';
@@ -88,6 +90,15 @@ export function StyleSwitch({ s }: { s: Session }) {
             </button>
           ))}
       </span>
+      <button
+        class="style-settings"
+        data-testid="style-settings"
+        title="Nastavení stylu – podrobnost, čáry, kóty, vrstvy, přepisy"
+        onClick={() => openDisplaySettings(s)}
+      >
+        <Icon name="settings" size={16} />
+        <span class="style-settings-label">Nastavení stylu</span>
+      </button>
       <span class="muted" data-testid="style-state">
         {sec ? `řez: ${sec.name} · ` : v.saved ? `pohled: ${v.name} · ` : ''}styl: {style.name}
         {modified ? ' (upraveno)' : ''}
