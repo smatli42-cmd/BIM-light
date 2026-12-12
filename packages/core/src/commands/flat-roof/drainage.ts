@@ -57,7 +57,7 @@ export const slabSetDrainage = defineCommand<SetDrainageParams>({
     'spádu; slope v % (výchozí 2); minThickness = nejmenší tloušťka spádové vrstvy u vpusti (mm, chybí = podle ' +
     'typu); angle = natočení rastru jehlanů (stupně, chybí = podle nejdelší hrany). Spádová vrstva je vrstva ' +
     'skladby s variable (slabType.updateLayer). topOffset desky = horní líc v nejnižším místě.',
-  group: 'Deska',
+  group: 'Plochá střecha',
   params: S.object(
     {
       slabIds: IDS,
@@ -86,7 +86,7 @@ export const drainPlace = defineCommand<{ slabId: Id; points: Vec2[]; diameter?:
   description:
     'Osadí vpusti (body v mm) do desky ploché střechy (funkce Střecha). Bez zadaného spádu dostane deska ' +
     'spád k vpustem 2 %. diameter = DN (výchozí 100). Bod mimo desku = chyba.',
-  group: 'Deska',
+  group: 'Plochá střecha',
   params: S.object(
     {
       slabId: S.id,
@@ -120,7 +120,7 @@ export const drainMove = defineCommand<{ drainIds: Id[]; vector: Vec2 }>({
   name: 'drain.move',
   label: 'Posunout vpusť',
   description: 'Posune vpusti o vektor v půdorysu (mm); musí zůstat ve své desce. Deska stojí.',
-  group: 'Deska',
+  group: 'Plochá střecha',
   params: S.object({ drainIds: IDS, vector: S.point }, ['drainIds', 'vector']),
   run(model, p) {
     const out = p.drainIds.map((id) => {
@@ -136,7 +136,7 @@ export const drainUpdate = defineCommand<{ drainIds: Id[]; diameter: number }>({
   name: 'drain.update',
   label: 'Vlastnosti vpusti',
   description: 'Změní vpustem jmenovitou světlost DN (mm).',
-  group: 'Deska',
+  group: 'Plochá střecha',
   params: S.object({ drainIds: IDS, diameter: S.number('DN (mm)', { exclusiveMinimum: 0 }) }, [
     'drainIds',
     'diameter',
@@ -155,7 +155,7 @@ export const drainDelete = defineCommand<{ drainIds: Id[] }>({
   name: 'drain.delete',
   label: 'Smazat vpusť',
   description: 'Smaže vpusti; spád desky se přepočte ke zbylým (bez vpusti je spádová vrstva rovná).',
-  group: 'Deska',
+  group: 'Plochá střecha',
   params: S.object({ drainIds: IDS }, ['drainIds']),
   run(model, p) {
     p.drainIds.forEach((id) => drainOf(model, id));

@@ -11,7 +11,7 @@ export const slabDrainage = defineQuery<{ slabId: string }, unknown>({
     'Spád desky ploché střechy: nastavení (mode, slope %, minThickness), vpusti, hřbety a úžlabí (úsečky), ' +
     'šipky spádu, horní líc v nejnižším a nejvyšším bodě (mm nad ±0), nejmenší a největší tloušťka spádové ' +
     'vrstvy a její objem (m³); problem = proč spád není (bez funkce Střecha, bez spádové vrstvy, bez vpusti).',
-  group: 'Deska',
+  group: 'Plochá střecha',
   params: S.object({ slabId: S.id }, ['slabId']),
   run: (m, p) => drainageReport(m, slabOf(m, p.slabId)),
 });
