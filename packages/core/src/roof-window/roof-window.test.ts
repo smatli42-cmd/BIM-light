@@ -1,5 +1,6 @@
 // Střešní okno – jádro (návrh střešních oken 3.1, 3.2; E1): vložení do roviny, výška spodní hrany, ukotvení,
 // otvor kolmo k rovině s ostěním (nahoře vodorovně, dole svisle), výměny v krovu, pole mezi krokvemi.
+import { LINING_GAP } from './lining-default.ts';
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
@@ -79,10 +80,10 @@ describe(`střešní okno – ${N}`, () => {
       point: { x: 5000, y: 2000 },
       template: 'stresni-kyvne-78x118',
     });
-    // Obložení tlusté jako spára: řez skladbou pod rámem leží přesně v hranách stavebního otvoru (Rozhodl
-    // Code 49 – jinak je řez na vnějším líci obložení, test v lining.test.ts).
+    // Obložení + odstup 1 mm tlusté jako spára: řez skladbou pod rámem leží přesně v hranách stavebního
+    // otvoru (Rozhodl Code 49 – jinak je řez za vnějším lícem obložení, test v lining.test.ts).
     const typeId = win(ed, id as string).fill?.typeId;
-    run('windowType.update', { typeId, roof: { lining: { thickness: 25 } } });
+    run('windowType.update', { typeId, roof: { lining: { thickness: 25 - LINING_GAP } } });
     const b = roofOpeningBody(ed.model, win(ed, id as string));
     if (!b) throw new Error('těleso');
     const low = bodyRim(b, b.frame.offsets[0] ?? 0);

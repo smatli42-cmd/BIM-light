@@ -44,4 +44,38 @@ describe(N, () => {
     for (const r of ['frame', 'sash', 'glass', 'cover', 'sill', 'lining'])
       expect(roles.has(r as never)).toBe(true);
   });
+
+  it(`${N} (připomínka uživatele 2026-12-12 „prvky nejsou uzavřené“): rám, křídlo, sklo, profily, lemování i obložení jsou uzavřená tělesa s plochami ven`, () => {
+    const { ed, win } = scene();
+    for (const p of roofWindowSolids(ed.model, win())) {
+      const m = p.mesh;
+      const pt = (i: number) => [m[i], m[i + 1], m[i + 2]] as [number, number, number];
+      const key = (a: number[], b: number[]) => [...a, ...b].map((v) => v.toFixed(2)).join(',');
+      const count = new Map<string, number>();
+      const edges: [number[], number[]][] = [];
+      let vol = 0;
+      for (let i = 0; i + 8 < m.length; i += 9) {
+        const [a, b, c] = [pt(i), pt(i + 3), pt(i + 6)];
+        for (const [x, y] of [
+          [a, b],
+          [b, c],
+          [c, a],
+        ]) {
+          edges.push([x as number[], y as number[]]);
+          count.set(
+            key(x as number[], y as number[]),
+            (count.get(key(x as number[], y as number[])) ?? 0) + 1,
+          );
+        }
+        vol +=
+          (a[0] * (b[1] * c[2] - b[2] * c[1]) -
+            a[1] * (b[0] * c[2] - b[2] * c[0]) +
+            a[2] * (b[0] * c[1] - b[1] * c[0])) /
+          6;
+      }
+      const open = edges.filter(([x, y]) => count.get(key(x, y)) !== 1 || count.get(key(y, x)) !== 1);
+      expect({ role: p.role, open: open.length }).toEqual({ role: p.role, open: 0 });
+      expect(vol).toBeGreaterThan(0);
+    }
+  });
 });

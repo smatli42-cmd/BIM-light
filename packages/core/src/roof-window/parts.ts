@@ -19,6 +19,8 @@ const GLASS = 26;
 const GLASS_IN = 10;
 /** Lemování: tloušťka plechu, límec u rámu, dosah na krytinu (bok, spodní zástěra, nahoře; mm). */
 const SHEET = 3;
+/** Plech lemování nad krytinou (mm) – ne v rovině krytiny, jinak se ve 3D střídají v pruzích. */
+const LIFT = 1;
 const COLLAR = 12;
 const REACH = { profiled: { side: 120, bottom: 200, top: 150 }, flat: { side: 90, bottom: 90, top: 150 } };
 /** Barva hliníkových krycích profilů a lemování (šedá antracit). */
@@ -67,17 +69,11 @@ export function flashingParts(body: FillBody, vTiles: number): FillPrism[] {
   const c = COVER_OUT + COLLAR;
   const color = COVER_COLOR;
   const out: FillPrism[] = [];
-  const top = Math.min(COVER_SKIRT - 10, vTiles - SHEET);
-  if (vTiles - top > 1) out.push(part('sill', color, inset(W, H, -c), inset(W, H, -COVER_OUT), top, vTiles));
+  const vt = vTiles - LIFT;
+  const top = Math.min(COVER_SKIRT - 10, vt - SHEET);
+  if (vt - top > 1) out.push(part('sill', color, inset(W, H, -c), inset(W, H, -COVER_OUT), top, vt));
   out.push(
-    part(
-      'sill',
-      color,
-      rect(-r.side, -r.bottom, W + r.side, H + r.top),
-      inset(W, H, -c),
-      vTiles - SHEET,
-      vTiles,
-    ),
+    part('sill', color, rect(-r.side, -r.bottom, W + r.side, H + r.top), inset(W, H, -c), vt - SHEET, vt),
   );
   return out;
 }

@@ -11,7 +11,7 @@ import type { Cut } from '../roof/holes.ts';
 import type { RoofOpeningPlace, SlabOpening } from '../slab-opening/types.ts';
 import type { RoofRevealPlane } from '../window/types.ts';
 import { roofPoint, roofWindowFrame, roofWindowType, type RoofWindowFrame } from './frame.ts';
-import { DEFAULT_LINING } from './lining-default.ts';
+import { DEFAULT_LINING, LINING_GAP } from './lining-default.ts';
 
 export interface RoofOpeningBody {
   readonly frame: RoofWindowFrame;
@@ -53,7 +53,7 @@ export function roofOpeningBody(model: Model, o: SlabOpening): RoofOpeningBody |
   const plain = [cutAt(bottom, lo), sides[0] as Cut, cutAt(top, hi), sides[1] as Cut];
   const t = o.fill ? (spec?.lining ?? DEFAULT_LINING).thickness : 0;
   const liningFaces = plain.map((k) => ({ n: k.n, c: k.c - f.joint }));
-  const reveal = t > 0 ? liningFaces.map((k) => ({ n: k.n, c: k.c + t })) : plain;
+  const reveal = t > 0 ? liningFaces.map((k) => ({ n: k.n, c: k.c + t + LINING_GAP })) : plain;
   return { frame: f, place: p, prism, reveal, liningFaces };
 }
 

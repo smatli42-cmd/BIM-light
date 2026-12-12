@@ -10,6 +10,7 @@ import { dot3, solve, type Plane3 } from '../roof/plane3.ts';
 import type { Cut } from '../roof/holes.ts';
 import type { ConvexSolid } from '../section/convex-solids.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
+import { outward } from '../window/solid-geom.ts';
 import type { FillPart } from '../window/solids.ts';
 import type { RoofWindowLining, WindowType } from '../window/types.ts';
 import { roofOpeningBody, type RoofOpeningBody } from './body.ts';
@@ -99,7 +100,8 @@ export function convexPart(role: FillPart['role'], color: string, x: ConvexSolid
       mesh.push(...xyz(f[0] as Vec3), ...xyz(f[i] as Vec3), ...xyz(f[i + 1] as Vec3));
     f.forEach((p, i) => edges.push(...xyz(p), ...xyz(f[(i + 1) % f.length] as Vec3)));
   }
-  return { role, color, opacity: 1, mesh, edges };
+  // Plochy ven (3D kreslí jen přední stranu – obráceně by vnitřní líc desky chyběl a prosvítala střecha).
+  return { role, color, opacity: 1, mesh: outward(mesh), edges };
 }
 
 /** Obložení jako díly 3D (prázdné bez obložení). */

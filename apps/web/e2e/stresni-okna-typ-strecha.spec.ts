@@ -166,3 +166,23 @@ test(`STAV-okna-dvere RC 49 (připomínka koordinátora 2026-12-12): grafický e
   await expect(panel.getByTestId('we-width')).toBeVisible();
   await expect(panel.getByTestId('we-handle')).toBeVisible();
 });
+
+test(`STAV-okna-dvere RC 49 (připomínka uživatele 2026-12-12 „prvky nejsou uzavřené“): 3D náhled typu zevnitř – snímek ostění s obložením`, async ({
+  page,
+}, info) => {
+  await open(page);
+  await page.getByTestId('tool-roofWindow').click();
+  await clickAt(page, 2500, 3200);
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2500, 3200);
+  await page.getByTestId('roof-window-edit-type').click();
+  await page.getByTestId('window-type-open-editor').click();
+  await page.getByTestId('we-view-3d').click();
+  const view = page.getByTestId('window-preview-3d');
+  await expect(view).toBeVisible();
+  await page.waitForTimeout(500);
+  const shot = await view.screenshot({ path: info.outputPath('3d-zevnitr.png') });
+  await info.attach('3d-zevnitr', { body: shot, contentType: 'image/png' });
+  // Snímek není prázdný (náhled se vykreslil).
+  expect(shot.length).toBeGreaterThan(5000);
+});
