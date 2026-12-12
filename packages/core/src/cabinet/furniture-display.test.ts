@@ -36,14 +36,15 @@ describe(P, () => {
     expect([s.detail, s.defaultScale, s.defaultAnnotationLayerId]).toEqual(['fine', 25, F.annotations]);
   });
 
-  it(`${P}: skupina anotací nábytku je skrytá ve Studii, Projektu i Elektru; v Nábytku skryté řezy a výškové kóty`, () => {
+  it(`${P}: skupina anotací nábytku je skrytá ve Studii, Projektu i Elektru; v Nábytku značky řezů vidět (připomínka uživatele 2026-12-12), výškové kóty Projektu skryté`, () => {
     const d = fixture().model.display;
     for (const s of Object.values(d.styles)) {
       const states = d.layerCombinations[s.layerCombinationId]!.states;
       if (s.id === F.style) {
         expect(states[F.annotations]?.visible).toBe(true);
-        for (const id of ['ann-sections', 'ann-levels'])
-          if (states[id]) expect(states[id]!.visible).toBe(false);
+        // „kdyz si nakreslim rez tak jeho znacka neni videt“ – značky řezů vidět, v pohledu jdou skrýt.
+        expect(states['ann-sections']?.visible).toBe(true);
+        if (states['ann-levels']) expect(states['ann-levels']!.visible).toBe(false);
       } else expect(states[F.annotations]?.visible).toBe(false);
     }
   });

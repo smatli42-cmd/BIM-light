@@ -13,6 +13,8 @@ Zatím za přepínačem `?flags=interier`.
 **Sada Nábytek:** v přepínači stylů je styl *Nábytek* (1 : 25, jemná podrobnost, nábytek černě, stavba
 šedě, kóty modře, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tenkou čarou). Má vlastní skupinu anotací
 *Anotace nábytku*, takže kóty interiéru nepletou výkresy stavby.
+Značky řezů a pohledů jsou v Nábytku vidět (nový řez hned najdeš); v konkrétním pohledu je skryješ
+v panelu **Vrstvy** vypnutím skupiny *Řezy a pohledy*.
 
 **Kóty nábytku běžnou kótou:** stejný nástroj **Kóta** jako u stavby – v půdorysu i v pohledu a řezu.
 Chytí se hran, rohů a **os dílců** (střednice boku, příčky, police), takže řetěz po osách polic nebo boků

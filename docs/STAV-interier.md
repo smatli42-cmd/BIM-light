@@ -29,7 +29,8 @@ Akceptační list:
    v půdorysu, řezu a pohledu, pro automatické kóty skříní i pro kóty v editoru skříně; uloží se do stylu
    (Uložit do stylu / Uložit jako nový styl) a přenese balíčkem zobrazení.
 5. **Sada Nábytek** v přepínači sad (za přepínačem): jemná podrobnost, 1:25, skupina anotací
-   „Kóty a popisky – nábytek“ (nové anotace v ní), řezy A–A a výškové kóty Projektu skryté, kóty skříní
+   „Kóty a popisky – nábytek“ (nové anotace v ní), značky řezů vidět (připomínka uživatele 2026-12-12,
+   v pohledu jdou skrýt v hladinách), výškové kóty Projektu skryté, kóty skříní
    zapnuté, stavba šedě (pravidlo grafiky), nábytek černě, kóty modře (barva kót stylu; pokyn uživatele
    2026-12-12), řez nábytkem tence.
 6. **Skryté hrany nábytku** (položka stylu, dřív *Dílce za dvířky*): dílce zakryté bližším dílcem
@@ -60,3 +61,6 @@ Akceptační list:
    přichytí na rovnoběžnou kótu téhož řezu, jsou-li kóty podél čáry do 5 m od sebe; uloží se jen poloha
    (skupina zarovnání jako v půdorysu ne). **Kótovací styl…** u vybrané kóty otevře Nastavení kót stylu
    pohledu, ve kterém kóta leží.
+8. **Značky řezů v sadě Nábytek vidět** (připomínka uživatele 2026-12-12, mění bod 5): skupina anotací
+   *Řezy a pohledy* je v kombinaci vrstev Nábytek zapnutá; skrýt jde v pohledu (Vrstvy). Výškové kóty
+   Projektu zůstávají skryté – jsou to kóty stavby, interiér má vlastní.

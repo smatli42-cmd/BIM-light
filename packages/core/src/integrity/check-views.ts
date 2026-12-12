@@ -47,8 +47,10 @@ function checkDisplay(r: Report): void {
     layerCombinationId: Id;
     overrideCombinationId: Id;
     defaultAnnotationLayerId: Id;
+    sectionAnnotationLayerId?: Id;
     phaseFilterId?: Id | null;
   }>(r, 'styles', (s, o) => {
+    r.display(o, 'sectionAnnotationLayerId', 'layers', s.sectionAnnotationLayerId);
     r.display(o, 'phaseFilterId', 'overrideCombinations', s.phaseFilterId);
     r.display(o, 'layerCombinationId', 'layerCombinations', req(s.layerCombinationId));
     r.display(o, 'overrideCombinationId', 'overrideCombinations', req(s.overrideCombinationId));

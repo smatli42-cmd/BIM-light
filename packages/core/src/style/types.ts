@@ -168,6 +168,11 @@ export interface Style {
   /** Skupina anotací, do které jde nová kóta. */
   readonly defaultAnnotationLayerId: Id;
   /**
+   * Skupina anotací nové kóty a popisu v řezu / pohledu; chybí = Řezy a pohledy (rozhodnutí uživatele
+   * 2026-11-28). Sada Nábytek: vlastní skupina, aby šly značky řezů skrýt bez kót interiéru (2026-12-12).
+   */
+  readonly sectionAnnotationLayerId?: Id;
+  /**
    * Výchozí filtr rekonstrukce (fáze) pohledů stylu – předvolba fáze z `overrideCombinations`; chybí / null =
    * vše. Pohled ho smí přepsat (návrh šablon a pohledů 2.1, od verze 81).
    */

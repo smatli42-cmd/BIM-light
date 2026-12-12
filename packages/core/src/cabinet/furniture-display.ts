@@ -2,8 +2,9 @@
 // nábytek“, pravidlo „Nábytek – stavba tence“ (stavba šedě; nábytek černě bez pravidla, kóty modře barvou
 // kót stylu – pokyn uživatele 2026-12-12), kombinace přepisů a vrstev
 // a styl Nábytek 1:25 v jemné podrobnosti. Jen data jako Elektro (electro/display.ts) – žádný zvláštní kód
-// kresby. V ostatních stylech je skupina anotací nábytku skrytá; v Nábytku naopak společné řezy
-// a výškové kóty (rozhodnutí návrhu 4). Stálá id → i pro migraci 91 → 92.
+// kresby. V ostatních stylech je skupina anotací nábytku skrytá; v Nábytku naopak výškové kóty Projektu
+// (rozhodnutí návrhu 4); značky řezů vidět (připomínka uživatele 2026-12-12). Stálá id → i pro migraci 92 → 93.
+import { SECTION_LAYER } from '../style/presets/defaults.ts';
 import type { DisplaySettings, Layer, LayerState, Rule, Style } from '../style/types.ts';
 
 export const FURNITURE_DISPLAY = {
@@ -30,10 +31,15 @@ const RULES: readonly Rule[] = [
   },
 ];
 
-/** Viditelné vrstvy v Nábytku: modelové, nábytek a Kresba 2D; ostatní anotace (i řezy A–A) skryté. */
+/**
+ * Viditelné vrstvy v Nábytku: modelové, nábytek, Kresba 2D a značky řezů (připomínka uživatele 2026-12-12:
+ * „kdyz si nakreslim rez tak jeho znacka neni videt“ – v pohledu je lze skrýt v hladinách); ostatní anotace
+ * Projektu (výškové kóty, popisy) skryté.
+ */
 export function furnitureLayerStates(layers: Readonly<Record<string, Layer>>): Record<string, LayerState> {
   const states = Object.values(layers).map((l) => {
-    const visible = l.kind === 'category' || l.id === F.annotations || l.name === 'Kresba 2D';
+    const visible =
+      l.kind === 'category' || l.id === F.annotations || l.id === SECTION_LAYER.id || l.name === 'Kresba 2D';
     return [l.id, { visible, locked: false }] as const;
   });
   return Object.fromEntries(states);
@@ -60,6 +66,8 @@ export const FURNITURE_STYLE: Style = {
   defaultScale: 25,
   hatchScale: 1,
   defaultAnnotationLayerId: F.annotations,
+  // Kóty a popisy v řezu do skupiny nábytku (značky řezů jsou v Nábytku vidět – STAV-interier RC 8).
+  sectionAnnotationLayerId: F.annotations,
 };
 
 /** Doplní sadu Nábytek (nový projekt i migrace 91 → 92); co už v nastavení je, nechá být. */
