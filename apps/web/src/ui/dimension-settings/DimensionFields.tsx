@@ -8,6 +8,7 @@ import {
   parseNumber,
   type DimensionSettings,
 } from '@bim-light/core';
+import { DimensionLook } from './DimensionLook.tsx';
 import { FontPicker } from './FontPicker.tsx';
 
 type Dim = DimensionSettings;
@@ -147,6 +148,7 @@ export function DimensionFields(p: P) {
       </fieldset>
       <fieldset>
         <legend>Čáry</legend>
+        <DimensionLook {...p} />
         <Pen k="linePen" {...p} />
         <Pen k="extensionPen" {...p} />
         <Num k="extensionGap" {...p} />

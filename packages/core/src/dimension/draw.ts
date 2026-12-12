@@ -14,16 +14,17 @@ import type { Dimension } from './types.ts';
 
 /** Pera kóty: z nastavení stylu, null = pero kót z funkce grafiky (patra přepisů platí dál). */
 function strokes(g: ResolvedEffect, s: DimensionSettings) {
-  const st = (pen: number | null): Stroke => ({
+  const st = (pen: number | null, lineType = s.lineType ?? 'solid'): Stroke => ({
     pen: pen ?? g.projectionPen,
-    color: g.lineColor,
-    lineType: 'solid',
+    color: s.color ?? g.lineColor,
+    lineType,
   });
   const line = st(s.linePen);
   return {
     line,
     ext: s.extensionPen === null ? line : st(s.extensionPen),
-    mark: s.markerPen === null ? line : st(s.markerPen),
+    // Zakončení vždy plnou čarou (čárkovaná šikmá čárka by nebyla vidět).
+    mark: st(s.markerPen ?? s.linePen, 'solid'),
   };
 }
 
@@ -64,7 +65,7 @@ export function drawDimension(
     angle: lay.textAngle,
     ...(set.textBold ? { bold: true } : {}),
     ...(set.fontFamily ? { font: set.fontFamily } : {}),
-    color: g.lineColor,
+    color: set.color ?? g.lineColor,
     source: src(role),
   });
   out.push(text(lay.textAt, dimensionText(d, value, set), 'číslo kóty'));

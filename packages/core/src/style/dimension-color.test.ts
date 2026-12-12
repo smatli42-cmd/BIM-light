@@ -1,0 +1,83 @@
+// Kótovací styl (STAV-interier 4, pokyn uživatele 2026-12-12 „vlastni kotovaci styl vcetne barvy kot“):
+// barva a typ čáry kót ve stylu platí pro ruční kóty v půdorysu i řezu a pro automatické kóty skříní.
+import { describe, expect, it } from 'vitest';
+import type { Primitive } from '../drawing/primitives.ts';
+import { vec } from '../geometry/index.ts';
+import { drawSection } from '../section/draw.ts';
+import { fixture } from '../testing/fixture.ts';
+import { drawCabinetEditorView } from '../cabinet/editor-view.ts';
+
+const RED = '#d01010';
+const colorOf = (p: Primitive) => (p.kind === 'line' ? p.stroke.color : p.kind === 'text' ? p.color : null);
+
+function scene() {
+  const f = fixture();
+  const [cid] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: vec(0, 0),
+    width: 1000,
+    height: 2000,
+    depth: 600,
+    shelves: 2,
+    doors: 2,
+  });
+  const [sid] = f.run('section.create', { start: vec(-500, -300), end: vec(1500, -300), depth: 2000 });
+  f.run('cabinet.setViewChains', { sectionId: sid, chains: true });
+  return { f, cid: cid as string, sid: sid as string };
+}
+
+describe('STAV-interier 4 – kótovací styl', () => {
+  it('STAV-interier 4: barva a typ čáry kót stylu řezu platí pro automatické kóty skříní (čára i číslo)', () => {
+    const { f, cid, sid } = scene();
+    const styleId = f.model.sections[sid]!.styleId;
+    f.run('style.setDimensionSettings', { styleId, settings: { color: RED, lineType: 'dashed' } });
+    const ps = drawSection(f.model, sid).primitives.filter((p) =>
+      String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
+    );
+    expect(ps.length).toBeGreaterThan(0);
+    for (const p of ps) expect(colorOf(p)).toBe(RED);
+    const line = ps.find((p) => p.source.role === 'kótovací čára');
+    expect(line?.kind === 'line' && line.stroke.lineType).toBe('dashed');
+    const tick = ps.find((p) => p.source.role === 'značka kóty');
+    expect(tick?.kind === 'line' && tick.stroke.lineType).toBe('solid');
+  });
+
+  it('STAV-interier 4: barva kót stylu platí i pro ruční kótu v půdorysu', async () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(4000, 0));
+    const { drawView } = await import('../view/draw-view.ts');
+    const viewId = f.viewId;
+    const styleId = f.model.views[viewId]!.styleId;
+    f.run('dimension.create', {
+      viewId,
+      kind: 'linear',
+      refs: [
+        { wallId: w, face: 'start' },
+        { wallId: w, face: 'end' },
+      ],
+    });
+    f.run('style.setDimensionSettings', { styleId, settings: { color: RED } });
+    const ps = drawView(f.model, viewId).primitives.filter((p) => p.source.dimensionId);
+    expect(ps.length).toBeGreaterThan(0);
+    for (const p of ps) expect(colorOf(p)).toBe(RED);
+  });
+
+  it('STAV-interier 4: kóty v editoru skříně mají barvu kót stylu', () => {
+    const { f, cid } = scene();
+    for (const styleId of Object.keys(f.model.display.styles))
+      f.run('style.setDimensionSettings', { styleId, settings: { color: RED } });
+    const ps = drawCabinetEditorView(f.model, cid, 'section').primitives.filter((p) =>
+      String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
+    );
+    expect(ps.length).toBeGreaterThan(0);
+    for (const p of ps) expect(colorOf(p)).toBe(RED);
+  });
+
+  it('STAV-interier 4: neznámý typ čáry příkaz odmítne', () => {
+    const f = fixture();
+    const styleId = Object.keys(f.model.display.styles)[0]!;
+    expect(() =>
+      f.run('style.setDimensionSettings', { styleId, settings: { lineType: 'vlnovka' } }),
+    ).toThrow();
+  });
+});

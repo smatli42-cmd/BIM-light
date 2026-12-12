@@ -68,7 +68,7 @@ function sectionDimText(
     angle: vertical ? Math.PI / 2 : 0,
     ...(set.textBold ? { bold: true } : {}),
     ...(set.fontFamily ? { font: set.fontFamily } : {}),
-    color: g.lineColor,
+    color: set.color ?? g.lineColor,
     source: { dimensionId: d.id, role: 'číslo kóty' },
   };
 }
@@ -84,15 +84,15 @@ export function drawSectionDim(
   scale: number,
   g: ResolvedEffect,
 ): Primitive[] {
-  const st = (pen: number | null): Stroke => ({
+  const st = (pen: number | null, lineType = set.lineType ?? 'solid'): Stroke => ({
     pen: pen ?? g.projectionPen,
-    color: g.lineColor,
-    lineType: 'solid',
+    color: set.color ?? g.lineColor,
+    lineType,
   });
   const [lineSt, extSt, markSt] = [
     st(set.linePen),
     st(set.extensionPen ?? set.linePen),
-    st(set.markerPen ?? set.linePen),
+    st(set.markerPen ?? set.linePen, 'solid'),
   ];
   const source = (role: string) => ({ dimensionId: d.id, role });
   const line = (points: Vec2[], role: string, stroke: Stroke): Primitive => ({

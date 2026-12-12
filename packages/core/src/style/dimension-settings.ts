@@ -2,7 +2,7 @@
 // Revit Dimension Type a Archicad Dimension Settings. Velikosti v mm na papíře (základ 29), tloušťky jen
 // jako číslo pera (základ 32); null u pera = pero kót z funkce grafiky (základ 11). Chybějící položka ve
 // stylu = hodnota z velikostí na papíře projektu (dosavadní vzhled, migrace 10 → 11).
-import type { DisplaySettings, PaperSizes, Style } from './types.ts';
+import type { DisplaySettings, LineType, PaperSizes, Style } from './types.ts';
 
 export const DIMENSION_MARKERS = ['tick', 'dot', 'arrow', 'open-arrow'] as const;
 export type DimensionMarker = (typeof DIMENSION_MARKERS)[number];
@@ -16,6 +16,13 @@ export interface DimensionSettings {
   readonly markerSize: number;
   /** Pero zakončení (Revit Tick Mark Line Weight); null = pero kóty. */
   readonly markerPen: number | null;
+  /**
+   * Barva kót – čáry, zakončení i čísla (STAV-interier 4); null / chybí = barva z grafiky (kategorie kót).
+   * Volitelné: výchozí nastavení je beze změny (staré kroky migrace dávají stejný výsledek, revize 03-3).
+   */
+  readonly color?: string | null;
+  /** Typ kótovací a odkazových čar; null / chybí = plná. */
+  readonly lineType?: LineType | null;
   /** Pero kótovací čáry; null = pero kót z grafiky stylu. */
   readonly linePen: number | null;
   /** Pero odkazových čar; null = pero kóty. */
@@ -103,6 +110,8 @@ export const DIMENSION_LABELS: Readonly<Record<keyof DimensionSettings, string>>
   marker: 'Zakončení',
   markerSize: 'Velikost zakončení',
   markerPen: 'Pero zakončení',
+  color: 'Barva kót',
+  lineType: 'Typ čáry kót',
   linePen: 'Pero kótovací čáry',
   extensionPen: 'Pero odkazových čar',
   fontFamily: 'Písmo čísla',

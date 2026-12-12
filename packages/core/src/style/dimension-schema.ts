@@ -7,6 +7,7 @@ import {
   DIMENSION_UNITS,
   type DimensionSettings,
 } from './dimension-settings.ts';
+import { LINE_TYPES } from '../line-type/library.ts';
 
 type Key = keyof DimensionSettings;
 const label = (k: Key) => DIMENSION_LABELS[k];
@@ -28,6 +29,14 @@ export const DIMENSION_SETTINGS_PROPS: Readonly<Record<Key, JsonSchema>> = {
   marker: S.enumOf(DIMENSION_MARKERS, 'zakončení: tick = šikmá čárka 45° (ČSN), dot, arrow, open-arrow'),
   markerSize: size('markerSize'),
   markerPen: pen('markerPen'),
+  color: {
+    description: `${label('color')}: barva #rrggbb (čáry, zakončení i číslo), null = barva z grafiky stylu`,
+    oneOf: [{ type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }, { type: 'null' }],
+  },
+  lineType: {
+    description: `${label('lineType')}: id typu čáry z knihovny (dashed, dotted…), null = plná`,
+    oneOf: [{ ...S.enumOf(LINE_TYPES, 'typ čáry') }, { type: 'null' }],
+  },
   linePen: pen('linePen'),
   extensionPen: pen('extensionPen'),
   fontFamily: {
