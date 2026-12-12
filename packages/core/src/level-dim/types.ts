@@ -33,7 +33,12 @@ export type LevelRef =
    */
   | { readonly kind: 'stair'; readonly stairId: Id; readonly zone: number; readonly rough?: boolean }
   /** Horní / spodní hrana dílce skříně (STAV-interier 1): jde se skříní, smazaný dílec kótu smaže. */
-  | { readonly kind: 'board'; readonly cabinetId: Id; readonly boardId: Id; readonly edge: 'top' | 'bottom' | 'axis' };
+  | {
+      readonly kind: 'board';
+      readonly cabinetId: Id;
+      readonly boardId: Id;
+      readonly edge: 'top' | 'bottom' | 'axis';
+    };
 
 /**
  * Tvar značky výškové kóty v řezu: praporek (ČSN 01 3420, výchozí), nebo otevřená šipka se svislou odkazovou
