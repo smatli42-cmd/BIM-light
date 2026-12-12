@@ -58,28 +58,33 @@ function FrameSection({ s, t }: { s: Session; t: WindowType }) {
   );
 }
 
+/** Tvar horní hrany (střešní okno je vždy obdélník). */
+function ShapeSelect({ s, t }: { s: Session; t: WindowType }) {
+  return (
+    <label>
+      Horní hrana
+      <select
+        data-testid="we-shape"
+        value={t.shape.kind}
+        onChange={(e) => s.run('windowType.update', { typeId: t.id, shape: { kind: e.currentTarget.value } })}
+      >
+        <option value="rect">rovná</option>
+        <option value="arch">půlkruh</option>
+        <option value="segment">segment</option>
+        <option value="slope">šikmá</option>
+        <option value="round">kruh</option>
+      </select>
+    </label>
+  );
+}
+
 function OpeningSection({ s, t, st }: { s: Session; t: WindowType; st: WindowEditorState }) {
   return (
     <>
       <h3>Otvor</h3>
       {num(s, t, 'Šířka otvoru', t.width, (v) => ({ width: v }), 'we-width')}
       {num(s, t, 'Výška otvoru', t.height, (v) => ({ height: v }), 'we-height')}
-      <label>
-        Horní hrana
-        <select
-          data-testid="we-shape"
-          value={t.shape.kind}
-          onChange={(e) =>
-            s.run('windowType.update', { typeId: t.id, shape: { kind: e.currentTarget.value } })
-          }
-        >
-          <option value="rect">rovná</option>
-          <option value="arch">půlkruh</option>
-          <option value="segment">segment</option>
-          <option value="slope">šikmá</option>
-          <option value="round">kruh</option>
-        </select>
-      </label>
+      {!t.roof && <ShapeSelect s={s} t={t} />}
       <button
         data-testid="we-reset"
         onClick={() => ((st.path = null), s.run('windowType.resetGrid', { typeId: t.id }))}
@@ -216,7 +221,8 @@ export function EditorPanel({ s, t, st }: { s: Session; t: WindowType; st: Windo
       ) : (
         <p class="hint">Výběr: klik na pole. Sloupek / Příčka: klik do pole ho v tom místě rozdělí.</p>
       )}
-      {t.kind === 'window' && <WallSection s={s} t={t} />}
+      {/* Střešní okno (Rozhodl Code 49) nemá části okna ve stěně – montáž a obložení jsou v editoru typu. */}
+      {t.kind === 'window' && !t.roof && <WallSection s={s} t={t} />}
       <HardwareSection s={s} t={t} />
       <OpeningSection s={s} t={t} st={st} />
       <CopyGrid s={s} t={t} />

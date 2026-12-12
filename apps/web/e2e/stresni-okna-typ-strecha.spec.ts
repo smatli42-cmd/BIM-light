@@ -146,3 +146,23 @@ test(`STAV-okna-dvere RC 49: editor typu – vnitřní obložení (materiál z k
     });
   await expect.poll(spec).toEqual({ mat: 'Dřevo', t: 18, mount: 'recessed' });
 });
+
+test(`STAV-okna-dvere RC 49 (připomínka koordinátora 2026-12-12): grafický editor střešního typu nemá sekci „Ve stěně“ ani tvar horní hrany`, async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('tool-roofWindow').click();
+  await clickAt(page, 2500, 3200);
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2500, 3200);
+  await page.getByTestId('roof-window-edit-type').click();
+  await page.getByTestId('window-type-open-editor').click();
+  const panel = page.getByTestId('window-editor-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('h3', { hasText: 'Ve stěně' })).toHaveCount(0);
+  for (const id of ['we-frameless', 'we-overlap', 'we-sill-outer', 'we-sill-inner', 'we-shape'])
+    await expect(panel.getByTestId(id)).toHaveCount(0);
+  // Rám, kování a rozměr otvoru zůstávají.
+  await expect(panel.getByTestId('we-width')).toBeVisible();
+  await expect(panel.getByTestId('we-handle')).toBeVisible();
+});
