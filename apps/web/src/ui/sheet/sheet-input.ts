@@ -50,7 +50,7 @@ export class SheetInput {
   ) {}
 
   composed(): ComposedSheet | null {
-    return composeSheet(withTitlePreview(this.s.model, this.sheetId, this.title), this.sheetId);
+    return withTitlePreview(this.s.model, composeSheet(this.s.model, this.sheetId), this.title);
   }
 
   /** Kresba pod bodem papíru (poslední nahoře). */

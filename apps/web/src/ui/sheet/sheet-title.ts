@@ -2,10 +2,13 @@
 // s přichycením pod / nad kresbu, k levému okraji a ke středu (Alt = bez přichycení; logika snapTitle
 // v jádře), náhled tahu a hledání titulku pod kurzorem (dvojklik = přepis celého řádku).
 import {
+  drawingTitle,
   sheetLook,
   snapTitle,
+  titleLayout,
   type ComposedSheet,
   type Model,
+  type Primitive,
   type TitlePos,
   type Vec2,
 } from '@bim-light/core';
@@ -63,11 +66,25 @@ export function moveTitle(m: Model, t: TitleDrag, p: Vec2, tol: number, free: bo
   t.pos = snapTitle(sheetLook(m.display), t.rect, want, tol, free);
 }
 
-/** Model s titulkem v poloze tahu (náhled; jen mělká kopie výkresu). */
-export function withTitlePreview(m: Model, sheetId: string, t: TitleDrag | null): Model {
-  const sheet = m.sheets[sheetId];
+/**
+ * Náhled tahu: v hotové kompozici se vymění jen titulek tažené kresby (kresby pohledů zůstanou z mezipaměti –
+ * žádné nové skládání výkresu z kopie modelu při pohybu myši).
+ */
+export function withTitlePreview(
+  m: Model,
+  c: ComposedSheet | null,
+  t: TitleDrag | null,
+): ComposedSheet | null {
   const pos = t?.pos;
-  if (!sheet || !t || !pos) return m;
-  const drawings = sheet.drawings.map((d) => (d.id === t.id ? { ...d, titlePos: pos } : d));
-  return { ...m, sheets: { ...m.sheets, [sheetId]: { ...sheet, drawings } } };
+  const placed = c?.drawings.find((d) => d.drawing.id === t?.id);
+  if (!c || !t || !pos || !placed?.title) return c;
+  const look = sheetLook(m.display);
+  const moved = { ...placed, title: titleLayout(look, placed.rect, pos, placed.title.text) };
+  const own = (p: Primitive) => p.source.role === 'drawingTitle' && p.source.elementId === t.id;
+  const primitives = [...c.paper.primitives.filter((p) => !own(p)), ...drawingTitle(moved, look)];
+  return {
+    ...c,
+    paper: { ...c.paper, primitives },
+    drawings: c.drawings.map((d) => (d === placed ? moved : d)),
+  };
 }
