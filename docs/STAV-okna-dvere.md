@@ -384,7 +384,9 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     (střešní okno v půdorysu i stěny, desky, střechy, trámy a otvory nad řezem) a „Schodiště a zábradlí nad
     rovinou řezu“. Rozhodnutí U1 (nad řezem dvojčerchovaně) platí, mění se jen délka úseků; původní
     dvojčerchovaná zůstává v knihovně a jde zvolit ve stylu. Uložené projekty si svou tabulku významů čar
-    nechávají (změna jen pro nové projekty a ukázky).
+    nechávají (změna jen pro nové projekty a ukázky). Připomínky 2026-12-12: značka otevírání střešního okna
+    (úhlopříčky) jemnou čárkovanou (význam „Zakryté“, `dashed-fine`), obrys dál nad řezem; lemování nad
+    krytinou viditelné jen 50 mm kolem rámu (`roof.flashingWidth`), zbytek je pod krytinou.
 
 ## Další krok (čeká na uživatele)
 
