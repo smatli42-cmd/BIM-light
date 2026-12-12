@@ -28,8 +28,9 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     page,
   }) => {
     await open(page);
-    // Vlastní styl ze scény je v přepínači sad za Projektem.
-    expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Bourací práce', 'Elektro']);
+    // Vlastní styl ze scény je v přepínači sad za Projektem. Sada Nábytek (STAV-interier 6) je v datech
+    // vždy poslední; v přepínači v liště je jen s ?flags=interier.
+    expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Bourací práce', 'Elektro', 'Nábytek']);
     await expect(page.locator('.style-switch .seg button')).toHaveText([
       'Studie',
       'Projekt',
@@ -74,7 +75,7 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await expect(page.getByTestId('ds-style-delete-used')).toContainText('pohledů: 1');
     await page.getByTestId('ds-style-delete-to').selectOption({ label: 'Projekt' });
     await page.getByTestId('ds-style-delete-ok').click();
-    expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Bourací práce', 'Elektro']);
+    expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Bourací práce', 'Elektro', 'Nábytek']);
     await expect(page.getByTestId('style-state')).toContainText('styl: Projekt');
   });
 
@@ -84,7 +85,7 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await open(page);
     await styleMenu(page, 'Elektro');
     await page.getByTestId('ds-style-left').click();
-    expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Elektro', 'Bourací práce']);
+    expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Elektro', 'Bourací práce', 'Nábytek']);
     await page.getByTestId('ds-style-hidden').check();
     await expect(page.getByTestId('style-Elektro')).toHaveCount(0);
     await page.getByTestId('display-settings-close').click();
