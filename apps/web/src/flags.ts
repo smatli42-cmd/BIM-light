@@ -33,12 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'atika',
-    description: 'plochá střecha P2: atika, oplechování koruny, vytažení hydroizolace, kontrola atik',
-    owner: 'plocha-strecha',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

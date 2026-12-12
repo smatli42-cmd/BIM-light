@@ -1,12 +1,11 @@
-// Typ desky ploché střechy (STAV-plocha-strecha P2, přepínač `atika`): vytažení hydroizolace po líci atiky
+// Typ desky ploché střechy (STAV-plocha-strecha P2): vytažení hydroizolace po líci atiky
 // nad povrch střechy a příznak Pochozí (kontrola atiky / zábradlí 1000). Jen příkaz slabType.update (jako AI).
 import { DEFAULT_UPTURN, type SlabType } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 
 export function SlabRoofTypeFields({ s, type }: { s: Session; type: SlabType }) {
-  if (type.slabFunction !== 'roof' || !flag('atika')) return null;
+  if (type.slabFunction !== 'roof') return null;
   const update = (p: Record<string, unknown>) => s.run('slabType.update', { typeId: type.id, ...p });
   return (
     <>

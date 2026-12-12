@@ -46,7 +46,7 @@ Akceptační list (odpovídá návrhu, bod 7 P1):
 
 ## P2 – atika a oplechování (2026-12-12)
 
-Větev `nahledy/atika` (vychází z `nahledy/plocha-strecha`), přepínač `?flags=atika`, scéna `?ukazka=atika`.
+Schválil uživatel 2026-12-12 („Atika OK“), přepínač `atika` zapnut natrvalo; scéna `?ukazka=atika`.
 Akceptační list (návrh, bod 7 P2):
 
 1. **Atika = stěna po obvodu, napojení je uložený vztah.** Na podlaží Střecha stojí stěny po obvodu (výška
