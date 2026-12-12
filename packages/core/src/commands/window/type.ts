@@ -1,7 +1,7 @@
 // Příkazy typu okna / dveří (etapa 4, katalog okna-dveře 2, 4, 10–15): nový ze šablony, úprava
 // parametrů, duplikát, smazání. Změna rozměru typu přepočítá všechny jeho instance (otvory).
 import type { Id } from '../../ids/index.ts';
-import { windowInstancesOf, nextMark } from '../../window/describe.ts';
+import { nextMark, windowTypeInstanceIds } from '../../window/describe.ts';
 import {
   PLACEMENT_REFS,
   REVEAL_KINDS,
@@ -239,8 +239,7 @@ export const windowTypeDelete = defineCommand<{ typeId: Id }>({
   params: S.object({ typeId: S.id }, ['typeId']),
   run(model, p) {
     const t = typeOf(model, p.typeId);
-    const roof = Object.values(model.slabOpenings).filter((o) => o.fill?.typeId === t.id).length;
-    const n = windowInstancesOf(model, t.id).length + roof;
+    const n = windowTypeInstanceIds(model, t.id).length;
     if (n) fail('invalid', `Typ ${t.mark} má ${n} instancí – nejdřív jim dej jiný typ`);
     const { [t.id]: _gone, ...rest } = model.windowTypes;
     return { model: { ...model, windowTypes: rest } };

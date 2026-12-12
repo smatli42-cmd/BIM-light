@@ -6,7 +6,7 @@ import {
   describeGrid,
   EMPTY_PROPS,
   sillSideOf,
-  windowInstancesOf,
+  windowTypeInstanceIds,
   type JsonSchema,
   type WindowType,
 } from '@bim-light/core';
@@ -143,12 +143,10 @@ const at = (t: WindowType, path: string[]): Obj => {
 };
 
 function TypeButtons({ s, t }: { s: Session; t: WindowType }) {
-  const n = windowInstancesOf(s.model, t.id);
+  // I střešní okna (Rozhodl Code 48): počet, Vybrat instance a zákaz smazání platí pro okna ve střeše.
+  const n = windowTypeInstanceIds(s.model, t.id);
   const pick = () => {
-    selectIds(
-      s,
-      n.map((o) => o.id),
-    );
+    selectIds(s, n);
     s.changed();
   };
   return (

@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../../geometry/index.ts';
 import { fixture, room } from '../../testing/fixture.ts';
+import { windowTypeInstanceIds } from '../../window/describe.ts';
 
 const N = 'STAV-okna-dvere RC 48';
 
@@ -52,5 +53,13 @@ describe(`${N}: střešní typ jen do střechy`, () => {
     const roofWins = Object.values(f.model.slabOpenings).filter((o) => o.fill?.typeId === typeId);
     expect(roofWins).toHaveLength(1);
     expect(roofWins[0]?.roofPlace).toBeTruthy();
+  });
+
+  it(`${N}: instance typu = i střešní okna (editor typů: počet, Vybrat instance, Smazat typ)`, () => {
+    const { f, typeId, fails } = setup();
+    const ids = windowTypeInstanceIds(f.model, typeId);
+    expect(ids).toHaveLength(1);
+    expect(f.model.slabOpenings[ids[0] as string]?.roofPlace).toBeTruthy();
+    expect(fails('windowType.delete', { typeId })).toMatch(/instanc/);
   });
 });

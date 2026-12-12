@@ -37,6 +37,14 @@ export const operationText = (type: WindowType): string => describeGrid(type.gri
 export const windowInstancesOf = (m: Model, typeId: string): Opening[] =>
   Object.values(m.openings).filter((o) => o.fill?.typeId === typeId);
 
+/** Id všech instancí typu: okna ve stěně i střešní okna (otvory v desce / střeše s výplní). */
+export const windowTypeInstanceIds = (m: Model, typeId: string): string[] => [
+  ...windowInstancesOf(m, typeId).map((o) => o.id),
+  ...Object.values(m.slabOpenings)
+    .filter((o) => o.fill?.typeId === typeId)
+    .map((o) => o.id),
+];
+
 /** Další volná značka typu (O1, O2… / D1…). */
 export function nextMark(m: Model, kind: WindowType['kind']): string {
   const prefix = kind === 'door' ? 'D' : 'O';
