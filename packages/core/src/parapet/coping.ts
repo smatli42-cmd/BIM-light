@@ -60,7 +60,7 @@ function quadCcw(q: Vec2[]): Vec2[] {
 /** Oplechování stěny; null = stěna ho nemá nebo ho neumí (oblouk, obrys, vršek pod střechou). */
 export function copingShape(model: Model, wall: Wall): CopingShape | null {
   const c = wall.coping;
-  if (!c || wall.path.kind !== 'line' || wall.outline || wall.roofAttach) return null;
+  if (!c || wall.path.kind !== 'line' || wall.outline || wall.taper || wall.roofAttach) return null;
   const g = wallGeometry(model, wall);
   const which = innerFace(model, wall);
   const inner: Path = g.faces[which];

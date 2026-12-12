@@ -97,3 +97,19 @@ describe(`${N} 3: oplechování koruny`, () => {
     expect(f.wall(west).coping).toBeUndefined();
   });
 });
+
+describe(`${N} 3: oplechování jen přímé stěny s rovnými líci (kontrola rozdílu)`, () => {
+  it(`${N} 3: lichoběžníková stěna oplechování odmítne, hrana na dvou stěnách za sebou má atiku na obou`, () => {
+    const { f, r } = scene();
+    const west = r.wallIds.find((id) => f.wall(id).path.start.x < 0.5 && f.wall(id).path.end.x < 0.5)!;
+    f.run('wall.setTaper', { wallId: west, thicknessStart: 300, thicknessEnd: 400 });
+    expect(f.editor.execute('wall.setCoping', { wallIds: [west], coping: {} }).ok).toBe(false);
+    const g = fixture();
+    const q = parapetRoof(g);
+    const south = q.wallIds.find((id) => g.wall(id).path.start.y < 0.5 && g.wall(id).path.end.y < 0.5)!;
+    g.run('wall.split', { wallId: south, point: vec(6000, -150) });
+    const slab = getSlab(g.model, q.slabId);
+    const southWalls = parapetEdges(g.model, slab).filter((e) => e.a.y < 1 && e.b.y < 1);
+    expect(new Set(southWalls.map((e) => e.wall.id)).size).toBe(2);
+  });
+});
