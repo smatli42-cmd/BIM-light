@@ -101,7 +101,7 @@ Akceptační list (návrh, bod 7 P2):
 
 ## P3 – vpusti, přepady a kontrola odvodnění (2026-12-12)
 
-Větev `nahledy/odvodneni` (vychází z `nahledy/atika`), přepínač `?flags=odvodneni`, scéna `?ukazka=odvodneni`.
+Schváleno uživatelem 2026-12-12, přepínač `odvodneni` zapnut natrvalo; scéna `?ukazka=odvodneni`.
 Akceptační list (návrh, bod 7 P3):
 
 1. **Typy vpustí a výkaz.** `drainType.create {name: 'V1', kind: 'double', diameter: 100}` a

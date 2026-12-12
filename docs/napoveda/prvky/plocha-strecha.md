@@ -49,7 +49,7 @@ Ukázka [atika](ukazka:atika).
 
 ## Vpusti, přepady a kontrola odvodnění
 
-Zatím za přepínačem `?flags=odvodneni`. Ukázka [odvodnění](ukazka:odvodneni). Vše je v info boxu střechy,
+Ukázka [odvodnění](ukazka:odvodneni). Vše je v info boxu střechy,
 sekce **Spád**.
 
 - **Typy vpustí:** *Nový typ* vytvoří V1, V2… (druh jednoúrovňová / dvouúrovňová / vyhřívaná / podtlaková,

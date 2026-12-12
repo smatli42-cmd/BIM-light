@@ -33,12 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'odvodneni',
-    description: 'plochá střecha P3: typy vpustí, pojistný přepad, dělicí čáry spádu, kontrola odvodnění',
-    owner: 'plocha-strecha',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

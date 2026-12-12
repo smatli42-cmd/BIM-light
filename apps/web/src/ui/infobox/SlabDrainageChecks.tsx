@@ -1,4 +1,4 @@
-// Info box ploché střechy – odvodnění (plocha-strecha P3, za přepínačem odvodneni): typy vpustí, ruční
+// Info box ploché střechy – odvodnění (plocha-strecha P3): typy vpustí, ruční
 // dělicí čáry spádu (nástroj Dělicí čára), pojistné přepady (nástroj Přepad) a hlášky kontroly odvodnění.
 // Model mění jen příkazy drainType.*, drain.update, slab.*DrainageLine a scupper.place (jako AI).
 import {

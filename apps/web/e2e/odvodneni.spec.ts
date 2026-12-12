@@ -1,4 +1,4 @@
-// Plochá střecha P3 (STAV-plocha-strecha, za přepínačem ?flags=odvodneni): klikem jako uživatel – sekce Spád
+// Plochá střecha P3 (STAV-plocha-strecha): klikem jako uživatel – sekce Spád
 // s typy vpustí a varováním kontroly, typ vpusti výběrem, přepad klikem k atice, úžlabí dvěma kliky.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
@@ -20,7 +20,7 @@ const drainage = (page: Page) =>
 
 async function openRoof(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=odvodneni&ukazka=odvodneni');
+  await page.goto('./?ukazka=odvodneni');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-project').click();
   await page.getByTestId('open-storey-Střecha').click();
