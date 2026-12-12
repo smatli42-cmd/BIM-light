@@ -100,8 +100,10 @@ export const CABINET_ITEMS = [
     key: 'cabinet.viewHidden',
     kind: 'cabinet',
     group: GROUP,
-    label: 'Dílce za dvířky',
-    description: 'Pohled a řez (N2): police a příčky schované za zavřenými dvířky čárkovaně (vzor kap. 3a).',
+    label: 'Skryté hrany nábytku',
+    description:
+      'Pohled a řez: dílce zakryté bližším dílcem – police za zavřenými dvířky (vzor kap. 3a), v pohledu ' +
+      'z boku police a dno za bokem skříně (STAV-interier 6) – jemně čárkovaně.',
     views: ['section', 'elevation'],
     line: 'hidden',
     defaults: HIDDEN('coarse', 'medium', 'fine'),
@@ -136,5 +138,17 @@ export const CABINET_ITEMS = [
     views: ['section', 'elevation'],
     line: 'projection',
     defaults: { coarse: { visible: false }, medium: { visible: false }, fine: { visible: true, pen: 1 } },
+  },
+  {
+    key: 'cabinet.cutBold',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Řez nábytkem tlustou čarou',
+    description:
+      'Řez (STAV-interier 7): obrys proříznutých dílců perem řezu. Vypnuto = perem pohledu, tence ' +
+      '(výkres atypu – pokyn uživatele 2026-12-12).',
+    views: ['section'],
+    line: 'cut',
+    defaults: IN('coarse', 'medium', 'fine'),
   },
 ] as const satisfies readonly DrawItem[];

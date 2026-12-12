@@ -35,8 +35,10 @@ function railings(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: P
 
 function cabinets(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: Proj[]) {
   for (const { c, g } of sectionCabinets(model, s)) {
+    // Řez nábytkem tlustou čarou (STAV-interier 7): vypnutá položka = obrys řezu perem pohledu.
+    const eff = g.item('cabinet.cutBold') ? g.effect : { ...g.effect, cutPen: g.effect.projectionPen };
     if (s.kind === 'section')
-      cut.push({ elementId: c.id, g: g.effect, pieces: cabinetSectionCut(model, c, f, s) });
+      cut.push({ elementId: c.id, g: eff, pieces: cabinetSectionCut(model, c, f, s) });
     for (const p of cabinetSectionProjection(model, c, f, s)) proj.push({ ...p, g });
   }
 }

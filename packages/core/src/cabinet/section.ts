@@ -129,18 +129,17 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
   });
 }
 
-/** Dílce celé za čely (police, příčky, korpusy zásuvek) čárkovaně – v pohledu na zavřenou skříň nejsou vidět. */
+/**
+ * Skryté hrany nábytku (STAV-interier 6): dílce celé zakryté bližšími dílci – za dvířky v pohledu na čelo,
+ * za bokem v pohledu z boku (pokyn uživatele 2026-12-12) – čárkovaně.
+ */
 function hiddenBoards(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
-  const solids = cabinetSolids(model, c).map((x) => ({ x, r: onSheet(f, x), hull: sheetHull(u, x) }));
-  const doors = solids.filter((d) => {
-    const b = c.boards.find((x) => x.id === d.x.boardId);
-    return !!b && isFront(b) && inFront(f, d.r);
-  });
-  if (!doors.length) return [];
+  const solids = cabinetSolids(model, c)
+    .map((x) => ({ x, r: onSheet(f, x), hull: sheetHull(u, x) }))
+    .filter((s) => inFront(f, s.r) && s.hull.length >= 3);
   return solids.flatMap(({ x, r, hull }) => {
-    if (!inFront(f, r) || doors.some((d) => d.x === x) || hull.length < 3) return [];
-    const before = doors.filter((d) => d.r.far <= r.near + 0.5).map((d) => d.hull);
+    const before = solids.filter((d) => d.x !== x && d.r.far <= r.near + 0.5).map((d) => d.hull);
     if (!before.length || !covered(hull, before)) return [];
     return [line(hull, stroke, c.id, `skrytý dílec ${x.boardId}`, true)];
   });

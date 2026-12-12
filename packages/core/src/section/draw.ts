@@ -25,6 +25,7 @@ import { drawLevels } from './levels.ts';
 import { drawSurfacePatterns } from './surface-patterns.ts';
 import { drawSectionAnnotations } from './annotations.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
+import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
 import { ringsOf, simplePieces } from './pieces.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
@@ -171,10 +172,20 @@ function extent(cut: readonly CutItem[], proj: readonly ProjItem[], length: numb
   return { u0: Math.min(...xs), u1: Math.max(...xs), top: Math.max(...pts.map((p) => p.y)) };
 }
 
-/** Popisky schodiště a značky skříní (otevírání dvířek, dílce za dvířky). */
-const elementMarks = (m: Model, s: Section, f: SectionFrame, log: SkipLog) => [
+/** Popisky schodiště a značky skříní (otevírání dvířek, skryté hrany) – značky za stavbou oříznuté. */
+const elementMarks = (
+  m: Model,
+  s: Section,
+  f: SectionFrame,
+  log: SkipLog,
+  seen: { cut: readonly CutItem[]; proj: readonly ProjItem[] },
+) => [
   ...group(log, 'stair', () => drawStairSectionLabels(m, s, f)),
-  ...group(log, 'cabinet', () => drawCabinetSectionMarks(m, s, f)),
+  ...group(log, 'cabinet', () => {
+    const own = new Set(Object.keys(m.cabinets ?? {}));
+    const occ = markOccluders(seen.cut, seen.proj, own);
+    return hideMarksBehind(drawCabinetSectionMarks(m, s, f), occ, nearestDepths(seen.proj));
+  }),
   ...group(log, 'cabinet', () => drawCabinetSectionDims(m, s, f)),
 ];
 
@@ -234,7 +245,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
           filled: styleOfView(model.display, s).levelMarkFilled === true,
         }),
         ...drawSectionAnnotations(model, s, log),
-        ...elementMarks(m, s, f, log),
+        ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
         ...group(log, 'beam', () =>
           drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
         ),

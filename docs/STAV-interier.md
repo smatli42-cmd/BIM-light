@@ -1,0 +1,49 @@
+# BIM-light – stav: výkres interiéru (atypy nábytku)
+
+Zadání: `docs/navrh-vykres-interieru.md` (schváleno 2026-12-11). Funkce za přepínačem `?flags=interier`,
+náhled `nahledy/interier` (…/nahled/interier/), scéna `?ukazka=interier`.
+
+Pokyn uživatele 2026-12-12 (přes koordinátora): „koty u nabytku se zadne neobjevi ani pri zapnuti zatrzitka
+a ja potrebuji kotovat, pridavat popisky, texty, znacky a vse ostatni rovnou v pohledu … budu chtit mit
+moznost nastavit si vlastni kotovaci styl vcetne barvy kot“; dřív „pri pohledu z boku na skrin daly zapnout
+skryte hrany a u nich volba zobrazeni“, „u rezu u nabytku potrebuji vypnout tlustou caru“. Řezy si uživatel
+dělá sám a skříně do nich vkládá sám – proto I1 nejdřív anotace v pohledu a řezu, výkres místnosti (4.2)
+a popisky dílců generované (4.4) až další krok.
+
+## I1 – anotace v pohledu a řezu, kótovací styl, sada Nábytek
+
+Akceptační list:
+
+0. **Chyba (drobnost `auto/koty-skrini-rez`):** zaškrtnuté *Kóty skříní po dílcích* v řezu ve střední
+   podrobnosti (výchozí řez uživatele) kreslí kóty po dílcích i celkové.
+1. **Kóta k dílcům skříně:** nástroj Kóta v okně řezu / pohledu se přichytí k levé a pravé hraně
+   i horní a spodní hraně každého viditelného dílce skříně (bok, police, dno, čelo…); kóta drží odkaz na
+   dílec – po změně skříně (výška, posun police) se přepočítá. Výšková kóta se přichytí k horní a spodní
+   hraně dílce (pracovní deska, police).
+2. **Text** v okně řezu i v půdorysu: nástroj *Text* (2D kresba), klik → napsat text; výška písma
+   v mm papíru (výchozí 2,5), patří řezu / podlaží a aktivní skupině anotací (základ 28), jde přesunout
+   a přepsat.
+3. **Popiska** (text s odkazovou čarou): klik na hrot, klik na zalomení, text; klik hrotem do dílce
+   skříně předvyplní text z role a dekoru („nast. police – dřevodekor“, „ZÁDA BÍLÁ“), jde přepsat.
+4. **Kótovací styl:** Nastavení kót stylu má navíc *Barva kót* a *Typ čáry kót*; platí pro ruční kóty
+   v půdorysu, řezu a pohledu, pro automatické kóty skříní i pro kóty v editoru skříně; uloží se do stylu
+   (Uložit do stylu / Uložit jako nový styl) a přenese balíčkem zobrazení.
+5. **Sada Nábytek** v přepínači sad (za přepínačem): jemná podrobnost, 1:25, skupina anotací
+   „Kóty a popisky – nábytek“ (nové anotace v ní), řezy A–A a výškové kóty Projektu skryté, kóty skříní
+   zapnuté, skříně azurově (pravidlo grafiky), řez nábytkem tence.
+6. **Skryté hrany nábytku** (položka stylu, dřív *Dílce za dvířky*): dílce zakryté bližším dílcem
+   (dvířky, bokem, zády) čárkovaně – i v pohledu z boku na skříň; zap/vyp, typ čáry (výchozí jemně
+   čárkovaná), pero, barva.
+7. **Řez nábytkem tlustou čarou** (položka stylu): vypnutá = obrys řezaných dílců perem pohledu (tence);
+   výchozí zapnutá ve Studii a Projektu, vypnutá v Nábytku.
+
+## Rozhodl Code (k potvrzení)
+
+1. **Odkaz kóty na dílec** = nový druh odkazu kóty v řezu `{ kind: 'board', elementId, boardId, side }`
+   (jako bok stěny); smazaný dílec kótu zneplatní stejně jako smazaná stěna (kóta se nekreslí).
+2. **Text a popiska jsou 2D kresba** (základ 22: jedno jádro) – nové tvary `text` a `label` položky
+   kresby; platí v půdorysu i řezu, bez nového druhu dat. Popiska v I1 není asociativní (hrot je bod
+   výkresu); text z dílce se předvyplní při vložení.
+3. **Zaškrtnuté *Kóty skříní po dílcích*** je výslovná volba pohledu – kóty vzniknou i tam, kde je
+   podrobnost stylu skrývá.
+4. Barva kót `null` = barva z grafiky (kategorie kót, u kót skříně položka *Kóty skříně*) – dosavadní vzhled.
