@@ -30,9 +30,10 @@
   gap: 0.4rem;
 }
 /* Na úzké liště (do 1300 px; širší písmo na Linuxu) kolečko zmizí, aby se vešlo Nastavení ▾ – zůstává
-   Zobrazení ⋯ ▸ Nastavení zobrazení…. Pod 1700 px jen ikona. */
+   Zobrazení ⋯ ▸ Nastavení zobrazení…. Pod 1700 px jen ikona. Selektor musí přebít
+   `.appbar button:not(.icon-btn)` z controls.css (jinak se kolečko neschová a vytlačí Nastavení ▾ pod Nábytek). */
 @media (max-width: 1300px) {
-  .appbar .style-settings {
+  .appbar button.style-settings:not(.icon-btn) {
     display: none;
   }
 }
