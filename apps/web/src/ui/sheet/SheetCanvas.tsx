@@ -41,6 +41,7 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: PaperViewport, input:
         drag,
         selected: input.selected,
         guides: input.guides,
+        crop: input.crop?.rect ?? null,
       },
       c,
     );
@@ -55,6 +56,14 @@ function pointIn(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {
 
 const typing = (t: EventTarget | null) =>
   t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
+
+/** Kolečko myši: zoom papíru kolem kurzoru. */
+const wheelZoom =
+  (v: PaperViewport, at: (e: MouseEvent) => Vec2, schedule: () => void) => (e: WheelEvent) => {
+    e.preventDefault();
+    v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
+    schedule();
+  };
 
 function attach(
   canvas: HTMLCanvasElement,
@@ -72,13 +81,13 @@ function attach(
   };
   const at = (e: MouseEvent) => pointIn(canvas, e);
   const resize = () => (fitCanvas(canvas, v), schedule());
-  const onWheel = (e: WheelEvent) => (
-    e.preventDefault(),
-    v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15),
-    schedule()
-  );
+  const onWheel = wheelZoom(v, at, schedule);
   const onDown = (e: MouseEvent) => (canvas.focus(), input.down(at(e), e.button), schedule());
-  const onMove = (e: MouseEvent) => (input.move(at(e), e.altKey, e.shiftKey), schedule());
+  const onMove = (e: MouseEvent) => {
+    input.move(at(e), e.altKey, e.shiftKey);
+    if (e.target === canvas || input.crop) canvas.style.cursor = input.cursor(at(e));
+    schedule();
+  };
   const onUp = () => (input.up(), schedule());
   const onDbl = (e: MouseEvent) => input.open(at(e));
   const onKey = (e: KeyboardEvent) => {

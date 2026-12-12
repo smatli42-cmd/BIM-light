@@ -24,13 +24,19 @@ export const toPaper = (d: Pick<SheetDrawing, 'anchor' | 'at'>, scale: number, p
 /** Obdélník kresby na papíře (mm). */
 export function drawingRect(m: Model, d: SheetDrawing): Rect {
   const info = sourceInfo(m, d.source);
-  const box = info && sourceBox(m, d.source);
+  const box = info && (d.crop ?? sourceBox(m, d.source));
   if (!info || !box)
     return { x: d.at.x - MISSING_SIZE.w / 2, y: d.at.y - MISSING_SIZE.h / 2, ...MISSING_SIZE };
   const a = toPaper(d, info.scale, box.min);
   const b = toPaper(d, info.scale, box.max);
   return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
 }
+
+/** Bod papíru (mm) zpět do souřadnic pohledu kresby (ořez úchopy). */
+export const fromPaper = (d: Pick<SheetDrawing, 'anchor' | 'at'>, scale: number, p: Vec2): Vec2 => ({
+  x: d.anchor.x + (p.x - d.at.x) * scale,
+  y: d.anchor.y + (p.y - d.at.y) * scale,
+});
 
 /** Střed rozsahu kresby pohledu = výchozí `anchor` nové kresby. */
 export function boxCenter(box: Box | null): Vec2 {

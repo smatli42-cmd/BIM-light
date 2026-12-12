@@ -52,6 +52,24 @@ export interface SheetPaint {
   readonly drag?: { id: string; delta: Vec2 } | null;
   readonly selected?: string | null;
   readonly guides?: readonly SnapGuide[];
+  /** Tažený ořez vybrané kresby (rámeček na papíře, mm). */
+  readonly crop?: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } | null;
+}
+
+/** Úchopy rámečku vybrané kresby (rohy a středy hran; ořez tahem). */
+function paintGrips(ctx: CanvasRenderingContext2D, r: { x: number; y: number; w: number; h: number }) {
+  const g = 6;
+  ctx.fillStyle = PAPER_BG.light;
+  ctx.strokeStyle = SCREEN.select;
+  ctx.lineWidth = 1.5;
+  for (const fx of [0, 0.5, 1])
+    for (const fy of [0, 0.5, 1]) {
+      if (fx === 0.5 && fy === 0.5) continue;
+      const x = r.x + r.w * fx - g / 2;
+      const y = r.y + r.h * fy - g / 2;
+      ctx.fillRect(x, y, g, g);
+      ctx.strokeRect(x, y, g, g);
+    }
 }
 
 const shift = (p: Primitive, d: Vec2): Primitive => {
@@ -105,12 +123,14 @@ function paintSelection(p: SheetPaint, sheet: ComposedSheet) {
   const sel = sheet.drawings.find((d) => d.drawing.id === p.selected);
   if (sel) {
     const delta = p.drag?.id === sel.drawing.id ? p.drag.delta : { x: 0, y: 0 };
-    const r = screenRect(v, { ...sel.rect, x: sel.rect.x + delta.x, y: sel.rect.y + delta.y });
+    const rect = p.crop ?? { ...sel.rect, x: sel.rect.x + delta.x, y: sel.rect.y + delta.y };
+    const r = screenRect(v, rect);
     ctx.strokeStyle = SCREEN.select;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 4]);
     ctx.strokeRect(r.x, r.y, r.w, r.h);
     ctx.setLineDash([]);
+    if (!p.drag?.delta.x && !p.drag?.delta.y) paintGrips(ctx, r);
   }
   for (const g of p.guides ?? []) {
     ctx.strokeStyle = g.kind === 'projection' ? SCREEN.projection : SCREEN.guide;

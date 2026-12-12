@@ -46,6 +46,11 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
    zmenší (`sheet/text-place.test.ts`); řez a spárořez jdou do Pohledů a na výkres (`organizer.addView`,
    scénář AI, e2e); přejmenování F2 / dvojklikem u pohledů, výkresů a složek (e2e).
 
+9. Výkres pro truhláře (požadavek 2026-12-12): úchopy rámečku ořízne každou kresbu (`sheet.cropDrawing`;
+   `sheet/crop.test.ts` pro půdorys, řez, obklad a pohledy atypu skříně; e2e úchopem; scénář AI); titulek
+   kresby zobrazit / skrýt (`sheet.setDrawingTitle` › showTitle, výchozí zobrazit). Ukázka má výkres atypu
+   skříně AT.02. Text a legenda na výkrese = V3.
+
 ## Odloženo
 
 - **3D pohled na výkrese** (připomínka V2-2, pokyn uživatele 2026-12-11: „není nutné momentálně řešit obrázek,
@@ -70,6 +75,10 @@ V2:
 6. **Texty výkresu:** kotva textu je střed velkých písmen; nad čarou se staví s odsazením 0,6 mm a rezervou
    0,3 výšky na dolní tahy (`sheet/text-place.ts`); hodnota delší než pole se zmenší (rezerva 25 % na širší
    písmo). Řádky razítka 14 / 9 / 9 / 9 / 13 / 7 mm (výška 61 mm).
+9. **Ořez kresby patří kresbě na výkrese** (`SheetDrawing.crop`, mm pohledu), ne pohledu: řez ani výkres
+   obkladu vlastní 2D výřez nemají a stejný pohled může mít na dvou výkresech jiný ořez (Ardit). Výřez
+   uloženého pohledu zůstává jako výchozí rámeček, ořez kresby ho na výkrese nahradí; obsah se nehne.
+10. `SCHEMA_VERSION` po sloučení main (nábytek 89) = 90; při sloučení do main znovu +1 nad aktuální main.
 7. **Sloupec Pohledy** = uložené pohledy podlaží + řezy a výkresy místností s příznakem `inViews` (nepovinný,
    bez migrace); odebrání z Pohledů nic nemaže.
 8. Na V3: vlastní razítko, text a výkaz na výkrese, Nejmenší formát, export / tisk.

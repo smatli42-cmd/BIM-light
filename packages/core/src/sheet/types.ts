@@ -25,6 +25,11 @@ export interface SheetDrawing {
   readonly title?: string;
   /** Titulek pod kresbou (① NÁZEV 1:50); chybí = ano. */
   readonly showTitle?: boolean;
+  /**
+   * Ořez kresby na výkrese (mm pohledu, připomínka k V2): úchopy rámečku kresby; chybí = celý pohled (výřez
+   * uloženého pohledu, jinak obálka kresby). Stejně pro všechny druhy kreseb.
+   */
+  readonly crop?: { readonly min: Vec2; readonly max: Vec2 };
 }
 
 /** Údaje výkresu (3.5): chybí = výchozí hodnota z informací o projektu. */

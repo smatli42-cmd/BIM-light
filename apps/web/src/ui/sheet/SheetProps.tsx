@@ -125,6 +125,24 @@ function ScaleRow({ s, d, scale }: { s: Session; d: SheetDrawing; scale: number 
   );
 }
 
+/** Ořez kresby: úchopy rámečku na plátně, tady jen nápověda a zrušení (sheet.cropDrawing). */
+function CropRow({ s, sheetId, d }: { s: Session; sheetId: string; d: SheetDrawing }) {
+  return (
+    <>
+      <p class="muted">Ořez: táhni hranu nebo roh rámečku vybrané kresby.</p>
+      {d.crop && (
+        <button
+          type="button"
+          data-testid="sheet-drawing-uncrop"
+          onClick={() => s.run('sheet.cropDrawing', { sheetId, drawingId: d.id, crop: null })}
+        >
+          Zrušit ořez
+        </button>
+      )}
+    </>
+  );
+}
+
 function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }) {
   const info = sourceInfo(s.model, d.source);
   const others = alsoOn(s.model, sh, d);
@@ -158,6 +176,7 @@ function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }
         hint={info?.name ?? ''}
         onSet={(v) => title({ title: v.trim() ? v : null })}
       />
+      <CropRow s={s} sheetId={sh.id} d={d} />
       <button
         type="button"
         data-testid="sheet-drawing-remove"

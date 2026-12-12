@@ -142,3 +142,65 @@ test(`${T}: Obsah › Pohledy – F2 přejmenuje uložený pohled (připomínka 
   await page.getByTestId('rename-view').press('Enter');
   await expect(page.locator('[data-testid="saved-view"][data-name="Přízemí"]')).toBeVisible();
 });
+
+interface Placed {
+  id: string;
+  source: { kind: string; name: string };
+  rect: { x: number; y: number; w: number; h: number };
+  crop: unknown;
+  showTitle: boolean;
+}
+const drawingsOf = (page: Page, sheetId: string) =>
+  page.evaluate(
+    (id) => (window.__bim!.query('sheet.drawings', { sheetId: id }) as { drawings: unknown[] }).drawings,
+    sheetId,
+  ) as Promise<Placed[]>;
+
+/** Id výkresu podle čísla (dotaz sheet.list). */
+const sheetIdOf = (page: Page, number: string) =>
+  page.evaluate((n) => {
+    const list = window.__bim!.query('sheet.list', {}) as {
+      folders: { sheets: { id: string; number: string }[] }[];
+    };
+    return list.folders.flatMap((f) => f.sheets).find((x) => x.number === n)?.id ?? '';
+  }, number);
+
+/** Bod papíru (mm) → obrazovka podle výřezu plátna výkresu (data-view). */
+async function toScreen(page: Page, x: number, y: number) {
+  const canvas = page.getByTestId('sheet-canvas');
+  const box = (await canvas.boundingBox())!;
+  const v = JSON.parse((await canvas.getAttribute('data-view'))!) as { s: number; ox: number; oy: number };
+  return { x: box.x + v.ox + x * v.s, y: box.y + v.oy - y * v.s };
+}
+
+test(`${T}: výkres pro truhláře – úchop rámečku ořízne každou kresbu (půdorys, řez, obklad, atyp skříně)`, async ({
+  page,
+}) => {
+  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  const kinds = new Set<string>();
+  for (const number of ['D.1.1.01', 'AT.01', 'AT.02']) {
+    await page.getByTestId(`sheet-row-${number}`).dblclick();
+    await expect(page.getByTestId('sheet-label')).toContainText(number);
+    const sheetId = await sheetIdOf(page, number);
+    for (const d of await drawingsOf(page, sheetId)) {
+      const r = d.rect;
+      const mid = await toScreen(page, r.x + r.w / 2, r.y + r.h / 2);
+      await page.mouse.click(mid.x, mid.y);
+      const edge = await toScreen(page, r.x + r.w, r.y + r.h / 2);
+      await page.mouse.move(edge.x, edge.y);
+      await page.mouse.down();
+      await page.mouse.move(edge.x - 20, edge.y, { steps: 3 });
+      await page.mouse.move(edge.x - 0.3 * 2 * (edge.x - mid.x), edge.y, { steps: 3 });
+      await page.mouse.up();
+      const after = (await drawingsOf(page, sheetId)).find((x) => x.id === d.id)!;
+      expect(after.crop, `${number} ${d.source.name}`).not.toBeNull();
+      expect(after.rect.w).toBeLessThan(r.w * 0.85);
+      expect(after.rect.x).toBeCloseTo(r.x, 3);
+      kinds.add(d.source.kind);
+    }
+  }
+  expect([...kinds].sort()).toEqual(['roomElevation', 'section', 'view']);
+  // Zrušit ořez v panelu kresby, titulek skrýt zaškrtávátkem.
+  await page.getByTestId('sheet-drawing-uncrop').click();
+  await expect(page.getByTestId('sheet-drawing-uncrop')).toHaveCount(0);
+});

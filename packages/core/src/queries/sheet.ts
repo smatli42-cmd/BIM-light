@@ -6,7 +6,7 @@ import { sheetName, sheetFieldValue } from '../sheet/fields.ts';
 import { orderedFolders, sheetNumber, sheetsInFolder } from '../sheet/folders.ts';
 import { formatLabel, paperSize } from '../sheet/formats.ts';
 import { drawingRect } from '../sheet/layout.ts';
-import { SOURCE_KIND_LABEL, sourceInfo } from '../sheet/source.ts';
+import { SOURCE_KIND_LABEL, sourceBox, sourceInfo } from '../sheet/source.ts';
 import type { Sheet } from '../sheet/types.ts';
 import { organizerViews } from '../sheet/views.ts';
 import { defineQuery } from './types.ts';
@@ -48,7 +48,8 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
   label: 'Kresby výkresu',
   description:
     'Vrátí výkres (číslo, název, formát a rozměr papíru v mm, údaje výkresu) a jeho kresby: id, pohled (druh, ' +
-    'id, název, měřítko; missing = pohled zmizel), střed at a obdélník na papíře (mm od levého dolního rohu), titulek.',
+    'id, název, měřítko; missing = pohled zmizel), střed at a obdélník na papíře (mm od levého dolního rohu), titulek ' +
+    '(showTitle), ořez crop a celý rozsah pohledu box (mm pohledu; sheet.cropDrawing).',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id }, ['sheetId']),
   run(m, p) {
@@ -74,6 +75,8 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
           rect: drawingRect(m, d),
           title: d.title ?? null,
           showTitle: d.showTitle !== false,
+          crop: d.crop ?? null,
+          box: sourceBox(m, d.source),
         };
       }),
     };

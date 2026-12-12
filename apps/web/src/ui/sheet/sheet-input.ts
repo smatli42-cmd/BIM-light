@@ -7,6 +7,15 @@ import type { Session } from '../../session/session.ts';
 import { openRoomElevation, openSection } from '../../session/section-windows.ts';
 import { showPlanTab } from '../../session/tabs.ts';
 import type { Viewport } from '../../canvas/viewport.ts';
+import {
+  cropCursor,
+  cropParams,
+  edgesAt,
+  moveCrop,
+  startCrop,
+  type CropDrag,
+  type PaperRect,
+} from './sheet-crop.ts';
 
 /** Tolerance přichycení na obrazovce (px). */
 const SNAP_PX = 8;
@@ -23,6 +32,9 @@ export class SheetInput {
   selected: string | null = null;
   drag: Drag | null = null;
   guides: readonly SnapGuide[] = [];
+  /** Tah úchopu rámečku vybrané kresby (ořez). */
+  crop: CropDrag | null = null;
+  private cropFrom: PaperRect | null = null;
   private pan: Vec2 | null = null;
 
   constructor(
@@ -57,13 +69,35 @@ export class SheetInput {
     }
     if (button !== 0) return;
     const p = this.v.toWorld(screen);
+    if (this.startCropAt(p)) return;
     const id = this.hit(p);
     this.select(id);
     const d = id && this.s.model.sheets[this.sheetId]?.drawings.find((x) => x.id === id);
     this.drag = d ? { id: d.id, from: p, at: d.at, delta: { x: 0, y: 0 }, moved: false } : null;
   }
 
+  /** Úchop rámečku vybrané kresby pod bodem papíru → začátek ořezu. */
+  private startCropAt(p: Vec2): boolean {
+    const id = this.selected;
+    const edges = id && edgesAt(this.s.model, this.sheetId, id, p, this.v);
+    const c = id && edges ? startCrop(this.s.model, this.sheetId, id, edges) : null;
+    this.crop = c;
+    this.cropFrom = c ? { ...c.rect } : null;
+    return !!c;
+  }
+
+  /** Kurzor nad úchopem rámečku vybrané kresby. */
+  cursor(screen: Vec2): string {
+    const id = this.selected;
+    if (this.crop) return cropCursor(this.crop.edges);
+    return id ? cropCursor(edgesAt(this.s.model, this.sheetId, id, this.v.toWorld(screen), this.v)) : '';
+  }
+
   move(screen: Vec2, alt: boolean, shift: boolean) {
+    if (this.crop && this.cropFrom) {
+      moveCrop(this.crop, this.cropFrom, this.v.toWorld(screen));
+      return;
+    }
     if (this.pan) {
       this.v.pan(screen.x - this.pan.x, screen.y - this.pan.y);
       this.pan = screen;
@@ -86,6 +120,16 @@ export class SheetInput {
 
   up() {
     this.pan = null;
+    const c = this.crop;
+    const from = this.cropFrom;
+    this.crop = null;
+    this.cropFrom = null;
+    if (c && from) {
+      const changed = Math.abs(c.rect.w - from.w) + Math.abs(c.rect.h - from.h) > 0.01;
+      const params = changed && cropParams(this.s.model, this.sheetId, c);
+      if (params) this.s.run('sheet.cropDrawing', params);
+      return;
+    }
     const g = this.drag;
     this.drag = null;
     this.guides = [];

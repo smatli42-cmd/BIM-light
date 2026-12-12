@@ -85,4 +85,29 @@ describe('AI scénář: výkresy (V2)', () => {
     c.ai.call('organizer.removeView', { source: { kind: 'roomElevation', id: elevationId } });
     expect(c.ai.call<List>('sheet.list').views.map((v) => v.kind)).toEqual(['view']);
   });
+
+  it('navrh-vykresove-listy / výkres pro truhláře: AI ořízne kresbu na polovinu a skryje její titulek', () => {
+    const c = start();
+    room(c);
+    const [sheetId] = c.ai.call<string[]>('sheet.place', { source: { kind: 'storey', id: c.storeyId } });
+    type D = {
+      id: string;
+      rect: Rect;
+      box: { min: { x: number; y: number }; max: { x: number; y: number } };
+    };
+    const [d] = c.ai.call<{ drawings: D[] }>('sheet.drawings', { sheetId }).drawings;
+    if (!d) throw new Error('kresba chybí');
+    const mid = (d.box.min.x + d.box.max.x) / 2;
+    c.ai.call('sheet.cropDrawing', {
+      sheetId,
+      drawingId: d.id,
+      crop: { min: d.box.min, max: { x: mid, y: d.box.max.y } },
+    });
+    c.ai.call('sheet.setDrawingTitle', { sheetId, drawingId: d.id, showTitle: false });
+    type After = { rect: Rect; showTitle: boolean; crop: unknown };
+    const [after] = c.ai.call<{ drawings: After[] }>('sheet.drawings', { sheetId }).drawings;
+    expect(after?.rect.w).toBeCloseTo(d.rect.w / 2, 6);
+    expect(after?.showTitle).toBe(false);
+    expect(after?.crop).not.toBeNull();
+  });
 });

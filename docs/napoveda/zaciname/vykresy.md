@@ -30,6 +30,11 @@ a *Layout Book* v Archicadu. Zatím je funkce zkušební: zapne ji adresa s `?fl
   kontroloval, datum vydání, změna, status). Prázdné pole bere hodnotu z
   [Informací o projektu](napoveda:informace-o-projektu). Vybraná kresba má měřítko (patří pohledu – změní ho
   všude), titulek (vypnout nebo přepsat jen pro tento výkres) a *Odebrat z výkresu*.
+- **Ořez kresby:** vybraná kresba má na rámečku úchopy – táhni hranu nebo roh a kresba se ořízne (obsah stojí,
+  mění se jen rámeček). Platí pro půdorys, řez, pohled, výkres obkladu i pohledy atypu skříně. *Zrušit ořez*
+  v panelu kresby vrátí celý pohled. Ořez patří kresbě na tomto výkrese.
+- **Výkres atypu skříně:** pohledy z *Výkres atypu* v editoru skříně (půdorys s výřezem, pohled A, řez B)
+  táhni z Organizátoru na výkres ve složce Atypy jako ostatní pohledy.
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
   a číslo výkresu, měřítko (víc měřítek = „dle výkresu“), formát, datum, „výkres X z Y“. Formát vybereš
   v záhlaví okna (A4 až A0, skládané A4×3 až A4×6, naležato).
@@ -37,11 +42,12 @@ a *Layout Book* v Archicadu. Zatím je funkce zkušební: zapne ji adresa s `?fl
 ## Pro AI
 
 Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move / delete`, `sheet.place`,
-`organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*)
+`organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`
+(ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
 dotazy `sheet.list` a `sheet.drawings`.
 
 ## Zatím ne
 
-Vlastní razítko kreslené v programu, text a výkaz na výkrese, *Nejmenší formát* a výkres atypu skříně
+Vlastní razítko kreslené v programu, text, legenda a výkaz na výkrese, *Nejmenší formát* a výkres atypu skříně
 (etapa V3); 3D pohled na výkrese; export do PDF a tisk až později.

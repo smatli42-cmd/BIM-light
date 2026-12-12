@@ -98,10 +98,10 @@ export const sheetPlace = defineCommand<{
   },
 });
 
-const drawingOf = (s: Sheet, id: Id): SheetDrawing =>
+export const drawingOf = (s: Sheet, id: Id): SheetDrawing =>
   s.drawings.find((d) => d.id === id) ?? fail('not-found', `Kresba ${id} na výkrese není`);
 
-const withDrawing = (s: Sheet, d: SheetDrawing): Sheet => ({
+export const withDrawing = (s: Sheet, d: SheetDrawing): Sheet => ({
   ...s,
   drawings: s.drawings.map((x) => (x.id === d.id ? d : x)),
 });

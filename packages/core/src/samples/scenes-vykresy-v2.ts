@@ -1,6 +1,6 @@
 // Recept scény výkresů V2 (návrh výkresových listů 3.3–3.7, výkres interiéru 4.7): dům, místnost, řez na sever,
-// výkres místnosti; složky D.1.1 a Atypy; výkres s půdorysem a řezem pod ním v projekční vazbě a výkres atypů
-// s výkresem místnosti. Jen příkazy z registru; polohu řezu spočítá jádro (snapDrawing = projekční vazba).
+// výkres místnosti; složky D.1.1 a Atypy; výkres s půdorysem a řezem pod ním v projekční vazbě, výkres atypů
+// s výkresem místnosti a výkres atypu skříně (pohledy atypu nábytku). Jen příkazy z registru; polohu řezu spočítá jádro (snapDrawing = projekční vazba).
 import { vec } from '../geometry/index.ts';
 import { projectionTarget } from '../sheet/snap.ts';
 import { fillProjectInfo } from './scenes-vykresy.ts';
@@ -56,4 +56,38 @@ export function sheetsScene(c: SampleContext) {
   c.run('roomElevation.update', { roomElevationId: elevationId, scale: 50 });
   const [atypSheet] = c.run('sheet.create', { folderId: atyp, format: { key: 'A1', landscape: true } });
   c.run('sheet.place', { sheetId: atypSheet, source: { kind: 'roomElevation', id: elevationId } });
+  cabinetSheet(c, atyp as string);
+}
+
+/**
+ * Výkres atypu skříně (výkres pro truhláře): skříň v šatně, její pohledy atypu (cabinet.createDrawingViews –
+ * půdorys s výřezem, pohled A, řez B) vedle sebe na A3; půdorys bez titulku, pohled A oříznutý nad soklem.
+ */
+function cabinetSheet(c: SampleContext, folderId: string) {
+  const [cabinetId] = c.run('cabinet.create', {
+    storeyId: c.storeyId,
+    point: vec(9850, 4000),
+    angle: -90,
+    width: 1200,
+    height: 2100,
+    depth: 600,
+    plinth: 80,
+    shelves: 4,
+    doors: 2,
+    mark: 'A1',
+    name: 'Šatní skříň',
+  });
+  c.run('cabinet.createDrawingViews', { cabinetId });
+  const refs = c.model.cabinets[cabinetId as string]?.drawing;
+  if (!refs?.planViewId || !refs.frontId || !refs.sectionId) return;
+  const [sheetId] = c.run('sheet.place', {
+    folderId,
+    source: { kind: 'view', id: refs.planViewId },
+    at: { x: 80, y: 200 },
+  });
+  const plan = c.model.sheets[sheetId as string]?.drawings[0];
+  if (plan) c.run('sheet.setDrawingTitle', { sheetId, drawingId: plan.id, showTitle: false });
+  c.run('sheet.place', { sheetId, source: { kind: 'section', id: refs.frontId }, at: { x: 200, y: 180 } });
+  c.run('sheet.place', { sheetId, source: { kind: 'section', id: refs.sectionId }, at: { x: 320, y: 180 } });
+  c.run('sheet.update', { sheetId, name: 'A1 Šatní skříň – výkres atypu' });
 }
