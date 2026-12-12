@@ -34,9 +34,9 @@ function drawModel(r: RenderContext, s: Session, model: Model, hidden: readonly 
   const plain: Primitive[] = [];
   const marked: [Primitive, string][] = [];
   for (const p of drawing.primitives) {
-    const dim =
-      p.source.dimensionId ??
-      (p.source.role === 'kresba 2D' || p.source.role === 'šrafa' ? p.source.elementId : undefined);
+    // 2D kresba podle id v modelu (i text a zakončení popisky, které mají vlastní roli).
+    const el = p.source.elementId;
+    const dim = p.source.dimensionId ?? (el && model.drafts[el] ? el : undefined);
     if (dim && hidden.includes(dim)) continue;
     if (dim && flash.has(dim)) marked.push([p, FLASH]);
     else if (dim && sel.has(dim)) marked.push([p, SELECT]);

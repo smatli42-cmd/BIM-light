@@ -52,7 +52,7 @@ function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?:
   ctx.translate(at.x, at.y);
   ctx.rotate(-p.angle);
   const fit = fitCapHeight(px, capRatio(ctx, p.bold, p.font));
-  ctx.font = drawingFont(fit.fontPx, p.bold, p.font);
+  ctx.font = `${p.italic ? 'italic ' : ''}${drawingFont(fit.fontPx, p.bold, p.font)}`;
   ctx.textAlign = p.align ?? 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';

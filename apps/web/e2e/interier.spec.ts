@@ -87,6 +87,40 @@ test('STAV-interier 2, 3: Text a Popiska v pohledu – klik, napsat text, Enter;
   expect((await drafts(page, sid)).at(-1)?.kind).toBe('label');
 });
 
+test('připomínka uživatele 2026-12-12: text v pohledu – výběr, písmo, velikost a barva v info boxu', async ({
+  page,
+}) => {
+  const sid = await sectionId(page);
+  await page.getByTestId('tool-draftText').click();
+  await click(page, 200, 2500);
+  await page.getByTestId('value-edit').fill('Šatní skříň S1');
+  await page.getByTestId('value-edit').press('Enter');
+  await expect.poll(async () => (await drafts(page, sid)).at(-1)?.text).toBe('Šatní skříň S1');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('tool-select').click();
+  await click(page, 260, 2500);
+  await expect(page.getByTestId('draft-font')).toBeVisible();
+  await page.getByTestId('draft-font').fill('Arial');
+  await page.getByTestId('draft-font').press('Enter');
+  await page.getByTestId('draft-height').fill('5');
+  await page.getByTestId('draft-height').press('Enter');
+  await page.getByTestId('draft-own-color').check();
+  await page.getByTestId('draft-own-color').locator('xpath=..').locator('input[type=color]').fill('#c00000');
+  await page.getByTestId('draft-italic').check();
+  type Sh = { font?: string; height: number; italic?: boolean };
+  const last = () =>
+    page.evaluate((id) => {
+      const d = Object.values(window.__bim!.model().drafts)
+        .filter((x) => x.owner.kind === 'section' && x.owner.sectionId === id)
+        .at(-1)!;
+      return { shape: d.shape as unknown as Sh, color: d.color };
+    }, sid);
+  await expect
+    .poll(async () => (await last()).shape)
+    .toMatchObject({ font: 'Arial', height: 5, italic: true });
+  expect((await last()).color).toBe('#c00000');
+});
+
 test('pokyn uživatele 2026-12-12: řetězová kóta v pohledu po osách polic – klik po klikách, klik do volna usadí, druhý řetěz se zarovná, výběr a kótovací styl', async ({
   page,
 }) => {

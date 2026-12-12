@@ -11,6 +11,7 @@ import { HatchFields, LineFields } from './DraftFields.tsx';
 import { Section } from './Section.tsx';
 import type { ToolId } from '../../interaction/types.ts';
 import { DraftToWall } from './DraftToWall.tsx';
+import { TextFields } from './TextFields.tsx';
 
 /** Volba metody: nástroj, který zapne, a hodnota metody ve výchozím nastavení (pole, hodnota). */
 interface Choice {
@@ -99,6 +100,8 @@ export function NewDraftInfo({ s }: { s: Session }) {
   );
 }
 
+const isTextKind = (d: DraftItem) => d.shape.kind === 'text' || d.shape.kind === 'label';
+
 /** Vybraná 2D kresba (jedna nebo víc): společné vlastnosti, míry, zámek. */
 export function DraftSelection({ s }: { s: Session }) {
   const items = s.selection.drafts.map((id) => s.model.drafts[id]).filter((x): x is DraftItem => !!x);
@@ -113,9 +116,10 @@ export function DraftSelection({ s }: { s: Session }) {
       title={title}
       info="Pero určuje tloušťku podle tabulky per a měřítka; styl a pravidla ji mohou přepsat."
     >
+      <TextFields items={items} on={upd} />
       <LineFields s={s} v={first} prefix="draft" on={upd} />
       {h && items.every((x) => x.shape.kind === 'hatch') && <HatchFields v={h} prefix="draft" on={upd} />}
-      {items.length === 1 && (
+      {items.length === 1 && !isTextKind(first) && (
         <p class="muted" data-testid="draft-measure">
           {h
             ? `Plocha ${(hatchArea(h) / 1e6).toFixed(2).replace('.', ',')} m²`

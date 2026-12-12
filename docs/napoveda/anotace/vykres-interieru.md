@@ -30,11 +30,20 @@ přichytí na její přímku a ukáže se čárkované vodítko přes obě. Tak 
 a kótu druhé části bez ručního zarovnávání. Platí v půdorysu (tam Alt zarovnání vypne), pohledu i řezu
 a pro všechny kóty.
 
-**Text:** nástroj Text, klik do výkresu a napiš text (Enter potvrdí). Výška písma je v mm na papíře
-(výchozí 2,5), takže se při změně měřítka nemění.
+**Text:** nástroj Text, klik do výkresu a napiš text (Enter potvrdí). Výška písma je v mm na papíře,
+takže se při změně měřítka nemění. Výchozí výšku a písmo nových textů a popisek má styl pohledu:
+**Nastavení kót › Texty a popisky** (výchozí 2,5 mm a písmo výkresu stylu).
 
-**Popiska:** nástroj Popiska, první klik = hrot s tečkou (na dílec), druhý klik = zalomení; text stojí nad
+**Popiska:** nástroj Popiska, první klik = hrot (na dílec), druhý klik = zalomení; text stojí nad
 vodorovnou poličkou. Klikneš-li hrotem na dílec skříně, políčko předvyplní roli a dekor dílce (např. „nast. police – bílá“).
+
+**Úprava textu a popisky:** vyber je (i víc najednou) a v info boxu změň text, písmo, výšku písma,
+tučně, kurzívu a barvu; u textu zarovnání, u popisky barvu textu zvlášť od čáry, pero čáry a zakončení
+(tečka, šipka, nic). Za čtvereček úchytu je přetáhneš – během tažení vidíš text v nové poloze.
+
+**Automatické kóty skříně** (celková výška, šířka, hloubka) se v řezu a pohledu výchozí nekreslí – kótuješ
+sám nástrojem Kóta. Zapnout je jde zaškrtnutím *Kóty skříní po dílcích* u pohledu nebo položkou stylu
+*Kóty skříně*.
 
 **Vlastní kótovací styl:** Nastavení zobrazení › Kóty › Čáry – kromě per a zakončení i *Barva kót* a *Typ čáry
 kót*; platí pro ruční kóty, kóty skříní po dílcích i kóty v editoru skříně a uloží se se stylem.

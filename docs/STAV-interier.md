@@ -66,3 +66,9 @@ Akceptační list:
    Projektu zůstávají skryté – jsou to kóty stavby, interiér má vlastní.
    Nové kóty a popisy v řezu jdou dál do skupiny nábytku: styl má nepovinnou *skupinu anotací v řezu*
    (`sectionAnnotationLayerId`), Nábytek ji má nastavenou; bez ní platí Řezy a pohledy.
+9. **Písmo textu a popisky** (připomínka uživatele 2026-12-12; Revit Text Type): styl má *Texty a popisky*
+   (výchozí výška 2,5 mm, písmo = písmo výkresu stylu); nový text bez výšky ji dostane, písmo se bere živě
+   (text bez vlastního písma změní písmo se stylem). Text a popiska mají nepovinné písmo, tučně, kurzívu;
+   text zarovnání vlevo / na střed / vpravo; popiska barvu textu (chybí = barva čáry) a zakončení tečka
+   (výchozí, ČSN) / šipka (ISO 129, 2,5 mm) / nic. Automatické kóty skříně (položka *Kóty skříně*) jsou
+   výchozí vypnuté ve všech stylech i v sadě Nábytek; editor skříně si celkovou hloubku zapíná sám.

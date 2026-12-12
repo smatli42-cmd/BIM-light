@@ -138,7 +138,11 @@ export class SectionDraft {
 
   /** Náhled kreslení, značka přichycení, zvýraznění a úchyty vybrané kresby řezu. */
   overlay(r: RenderContext) {
-    const m = this.s.model;
+    // Tažení úchytu: vybraná kresba (i text a popiska) se kreslí v nové poloze (připomínka uživatele 2026-12-12).
+    const g = this.grip;
+    const m =
+      (g && this.s.editor.preview('draft.setVertex', { draftId: g.id, index: g.index, point: g.at })) ||
+      this.s.model;
     const sel = this.s.selection.drafts
       .map((id) => m.drafts[id])
       .filter((d) => d && d.owner.kind === 'section');

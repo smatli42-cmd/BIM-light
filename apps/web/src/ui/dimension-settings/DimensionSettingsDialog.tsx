@@ -15,6 +15,7 @@ import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
 import { DimensionFields } from './DimensionFields.tsx';
 import { FontPicker } from './FontPicker.tsx';
+import { TextStyleFields } from './TextStyleFields.tsx';
 
 export { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
 
@@ -106,6 +107,7 @@ export function DimensionSettingsDialog({ s }: { s: Session }) {
             onSet={(fontFamily) => s.run('style.setDrawingFont', { styleId: style.id, fontFamily })}
           />
         </fieldset>
+        <TextStyleFields s={s} style={style} />
         <DimensionFields dim={dim} labels={DIMENSION_LABELS} onSet={set} />
         <Actions s={s} styleId={style.id} name={style.name} dim={dim} sectionId={sec ? sec.id : null} />
       </div>

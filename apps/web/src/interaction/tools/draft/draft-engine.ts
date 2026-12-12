@@ -146,7 +146,9 @@ export class DraftEngine {
       value: initial,
       text: true,
       commit: (text) => {
-        if (text.trim()) this.create({ ...shape, text: text.trim() });
+        // Výšku doplní jádro ze stylu pohledu (Texty a popisky; připomínka uživatele 2026-12-12).
+        const { height: _preview, ...rest } = shape;
+        if (text.trim()) this.create({ ...rest, text: text.trim() } as DraftShape);
       },
     };
     this.s.changed();
