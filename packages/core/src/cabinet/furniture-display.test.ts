@@ -49,7 +49,7 @@ describe(P, () => {
     }
   });
 
-  it(`${P} / pokyn uživatele 2026-12-12: řez ve stylu Nábytek – skříň černě, stavba šedě, kóty modře, řez nábytkem tence`, () => {
+  it(`${P} / pokyn uživatele 2026-12-12: řez ve stylu Nábytek – skříň černě, stavba šedě, kóty modře, automatické kóty skříně vypnuté, řez nábytkem tence`, () => {
     const { f, cid, sid } = scene();
     const thick = drawSection(f.model, sid).primitives.filter(
       (p) => p.source.elementId === cid && p.source.role === 'obrys',
@@ -63,15 +63,19 @@ describe(P, () => {
     expect(
       Object.values(f.model.display.rules).filter((r) => r.id.startsWith('rule-furniture')),
     ).toHaveLength(1);
-    // „modre koty nabytku“: Barva kót stylu Nábytek, i u automatických kót skříně.
-    const dimLines = ps.filter(
+    // „chci si to okotovat sam“: automatické kóty skříně v Nábytku výchozí nejsou.
+    const auto = (xs: typeof ps) =>
+      xs.filter((p) => String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`));
+    expect(auto(ps)).toEqual([]);
+    // „modre koty nabytku“: Barva kót stylu Nábytek, i u kót skříně po dílcích (volba pohledu).
+    f.run('cabinet.setViewChains', { sectionId: sid, chains: true });
+    const dimLines = drawSection(f.model, sid).primitives.filter(
       (p) => p.kind === 'line' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
     );
     expect(dimLines.length).toBeGreaterThan(0);
     for (const p of dimLines) if (p.kind === 'line') expect(p.stroke.color).toBe(FURNITURE_COLORS.dimensions);
     const pen = (xs: typeof cut) => Math.max(...xs.map((p) => (p.kind === 'line' ? p.stroke.pen : 0)));
     expect(pen(cut)).toBeLessThan(pen(thick));
-    expect(ps.some((p) => String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`))).toBe(true);
   });
 
   it(`${P}: doplnění sady je idempotentní (migrace 91 → 92 a nový projekt)`, () => {
@@ -81,6 +85,7 @@ describe(P, () => {
   it(`${P} / pokyn uživatele 2026-12-12: kóty skříně v Nábytku mají grafiku kót (ne barvu nábytku), pero kót stylu`, () => {
     const { f, cid, sid } = scene();
     f.run('section.update', { sectionId: sid, styleId: F.style });
+    f.run('cabinet.setViewChains', { sectionId: sid, chains: true });
     const dims = drawSection(f.model, sid).primitives.filter(
       (p) => p.kind === 'line' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
     );

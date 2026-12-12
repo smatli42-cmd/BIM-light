@@ -42,7 +42,7 @@ describe('E3 – automatické kóty skříně', () => {
     expect(d.some((p) => String(p.source.dimensionId ?? '').includes(':úchytka-'))).toBe(false);
   });
 
-  it(`${P}: kontrola – v řezu projektu (jemná) kóty má, natočená o 30° k řezu je nemá`, () => {
+  it(`${P} / připomínka uživatele 2026-12-12 („chci si to okotovat sam“): v řezu projektu výchozí žádné automatické kóty; zapnutá položka stylu je kreslí, natočená o 30° k řezu ne`, () => {
     const { f, id } = cab();
     const [sid] = f.run('section.create', { start: vec(-500, -300), end: vec(1500, -300), depth: 2000 });
     const fine = () => {
@@ -58,18 +58,21 @@ describe('E3 – automatické kóty skříně', () => {
     };
     const dims = () =>
       fine().primitives.filter((p) => String(p.source.dimensionId).startsWith(`cabinet:${id}/`));
+    expect(dims()).toEqual([]);
+    for (const styleId of Object.keys(f.model.display.styles))
+      f.run('display.setItems', { styleId, items: { 'cabinet.viewDims': { visible: true } } });
     expect(dims().length).toBeGreaterThan(0);
     f.run('cabinet.update', { cabinetId: id, angle: 30 });
     expect(dims()).toEqual([]);
   });
 
-  it(`${P}: ve stylu jde položka Kóty skříně vypnout (display.setItems)`, () => {
+  it(`${P}: editor skříně má celkovou hloubku vždy (vlastní úprava pohledu), i když styl kóty skříní vypne`, () => {
     const { f, id } = cab();
     const depth = () => texts(drawCabinetEditorView(f.model, id, 'section').primitives, 'celková-š');
     expect(depth()).toEqual(['600']);
     for (const styleId of Object.keys(f.model.display.styles))
       f.run('display.setItems', { styleId, items: { 'cabinet.viewDims': { visible: false } } });
-    expect(depth()).toEqual([]);
+    expect(depth()).toEqual(['600']);
   });
 
   it(`připomínka uživatele (kóty 4): automatické kóty v celých mm i u desetinné hloubky (600,4)`, () => {

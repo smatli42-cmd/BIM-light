@@ -63,7 +63,8 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
   // rovinou pohledu a skříní zakrylo hrany dílců, i když se samo nekreslí. Ořez šikminou počítá celý model.
   return {
     ...s,
-    local: { ...s.local, detail: 'fine' },
+    // Celková hloubka v řezu editoru vždy (položka stylu je výchozí vypnutá – připomínka uživatele 2026-12-12).
+    local: { ...s.local, detail: 'fine', items: { ...s.local.items, 'cabinet.viewDims': { visible: true } } },
     temporary: { mode: 'isolate', elementIds: [c.id] },
   };
 }

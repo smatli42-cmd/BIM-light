@@ -55,9 +55,9 @@ export const FURNITURE_STYLE: Style = {
   categoryGraphics: {},
   labels: { roomNumber: false, roomName: true, roomArea: false, elevations: true },
   tileJoints: false,
-  // Kóty skříní zapnuté, řez nábytkem tence (pokyn uživatele 2026-12-12), skryté hrany jemně čárkovaně.
+  // Řez nábytkem tence (pokyn uživatele 2026-12-12), skryté hrany jemně čárkovaně; automatické kóty skříní
+  // vypnuté jako všude („chci si to okotovat sam“, 2026-12-12).
   items: {
-    'cabinet.viewDims': { visible: true },
     'cabinet.cutBold': { visible: false },
     'cabinet.viewHidden': { visible: true, lineType: 'dashed-fine' },
   },
