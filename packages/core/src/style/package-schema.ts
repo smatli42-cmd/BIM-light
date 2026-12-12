@@ -108,6 +108,12 @@ export const STYLE_SCHEMA: JsonSchema = {
     defaultScale: { type: 'number', exclusiveMinimum: 0 },
     hatchScale: { type: 'number', minimum: 0.5, maximum: 3, description: 'měřítko šraf' },
     defaultAnnotationLayerId: str,
+    sectionAnnotationLayerId: { type: 'string', description: 'skupina anotací nových kót v řezu' },
+    text: {
+      type: 'object',
+      description: 'výchozí výška (mm na papíře) a písmo textů a popisek 2D kresby',
+      properties: { height: { type: 'number' }, fontFamily: { oneOf: [str, { type: 'null' }] } },
+    },
   },
 };
 

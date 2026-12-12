@@ -1,6 +1,10 @@
 // Příkazy pohledů, stylů a nastavení zobrazení (základy 26–32) jako jedna skupina registru (základ 15a);
 // pořadí v registru beze změny. Nový příkaz zobrazení = nový soubor + řádek zde.
-import { styleSetDimensionSettings, styleSetDrawingFont } from './dimension-settings.ts';
+import {
+  styleSetDimensionSettings,
+  styleSetDrawingFont,
+  styleSetTextSettings,
+} from './dimension-settings.ts';
 import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScale } from './display.ts';
 import { displaySetPaperSizes } from './paper-sizes.ts';
 import { DISPLAY_ITEM_COMMANDS } from './items.ts';
@@ -50,6 +54,7 @@ export const VIEW_COMMANDS = [
   ...STYLE_OPTION_COMMANDS,
   styleSetDimensionSettings,
   styleSetDrawingFont,
+  styleSetTextSettings,
   styleSetHatchScale,
   styleSetWallDrawing,
   viewSetPhaseFilter,

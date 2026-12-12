@@ -49,21 +49,47 @@ export type DraftShape =
       readonly outline: boolean;
     }
   /**
-   * Text (STAV-interier 2; Archicad Text, Revit Text Note): vložný bod vlevo uprostřed výšky, výška písma
-   * v mm na papíře (základ 29, stejná ve všech měřítcích), barva a pero z grafiky položky.
+   * Text (STAV-interier 2; Archicad Text, Revit Text Note): vložný bod uprostřed výšky na straně podle
+   * zarovnání (výchozí vlevo), výška písma v mm na papíře (základ 29, stejná ve všech měřítcích), barva
+   * z položky (`color`) nebo z grafiky.
    */
-  | { readonly kind: 'text'; readonly at: Vec2; readonly text: string; readonly height: number }
+  | ({
+      readonly kind: 'text';
+      readonly at: Vec2;
+      readonly text: string;
+      readonly height: number;
+      /** Zarovnání k vložnému bodu; chybí = vlevo. */
+      readonly align?: TextAlign;
+    } & TextLook)
   /**
-   * Popiska (STAV-interier 3; Archicad Label, Revit Text Note s odkazovou čarou): tečka na hrotu, odkazová
-   * čára k zalomení, vodorovná polička k textu na straně od hrotu; text nad poličkou.
+   * Popiska (STAV-interier 3; Archicad Label, Revit Text Note s odkazovou čarou): zakončení na hrotu (tečka,
+   * šipka nebo nic), odkazová čára perem a barvou položky k zalomení, vodorovná polička k textu na straně
+   * od hrotu; text nad poličkou ve vlastní barvě (`textColor`) nebo barvě čáry.
    */
-  | {
+  | ({
       readonly kind: 'label';
       readonly tip: Vec2;
       readonly elbow: Vec2;
       readonly text: string;
       readonly height: number;
-    };
+      /** Barva textu; chybí / null = barva čáry. */
+      readonly textColor?: string | null;
+      /** Zakončení na hrotu; chybí = tečka (ČSN: ukazovací čára končí na ploše tečkou). */
+      readonly marker?: LabelMarker;
+    } & TextLook);
+
+/** Písmo textu a popisky (připomínka uživatele 2026-12-12); chybí = výchozí ze stylu. */
+export interface TextLook {
+  /** Rodina písma; chybí / null = písmo textů stylu. */
+  readonly font?: string | null;
+  readonly bold?: boolean;
+  readonly italic?: boolean;
+}
+
+export type TextAlign = 'left' | 'center' | 'right';
+export const TEXT_ALIGNS: readonly TextAlign[] = ['left', 'center', 'right'];
+export type LabelMarker = 'dot' | 'arrow' | 'none';
+export const LABEL_MARKERS: readonly LabelMarker[] = ['dot', 'arrow', 'none'];
 
 export type DraftKind = DraftShape['kind'];
 export const DRAFT_KINDS: readonly DraftKind[] = [

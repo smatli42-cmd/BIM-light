@@ -83,7 +83,7 @@ function text(p: Extract<Primitive, { kind: 'text' }>, f: Frame, scale: number, 
   const [x, y] = f.at(p.at).split(',');
   const anchor = p.align === 'left' ? 'start' : p.align === 'right' ? 'end' : 'middle';
   const deg = n((-p.angle * 180) / Math.PI);
-  const weight = p.bold ? ' font-weight="bold"' : '';
+  const weight = (p.bold ? ' font-weight="bold"' : '') + (p.italic ? ' font-style="italic"' : '');
   return (
     `<text transform="translate(${x},${y}) rotate(${deg})" y="${n(cap / 2)}" font-size="${n(cap / CAP_RATIO)}" ` +
     `text-anchor="${anchor}"${weight} fill="${esc(p.color)}" stroke="${esc(halo)}" stroke-width="3" ` +

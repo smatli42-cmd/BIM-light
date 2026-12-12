@@ -61,6 +61,8 @@ export type Primitive =
       readonly angle: number;
       /** Tučně (číslo místnosti). */
       readonly bold?: boolean;
+      /** Kurzíva (text 2D kresby). */
+      readonly italic?: boolean;
       /** Jméno rodiny písma (nastavení kót / písmo výkresu stylu); chybí = výchozí písmo výkresu. */
       readonly font?: string;
       /** Kotva textu `at`: levý okraj, střed (výchozí), pravý okraj – písmo zná jen vykreslení. */

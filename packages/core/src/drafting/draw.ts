@@ -1,6 +1,7 @@
 // Kresba 2D kresby jako primitiva s číslem pera (základy 11, 22, 32). Pero, typ čáry a barva položky jsou
 // její vlastní výchozí grafika (patro 1 nad kategorií „Kresba 2D“) – styl, pravidla a přepisy pohledu je
 // mohou změnit (Rozhodl Code 4). Viditelnost podle skupiny anotací (základ 28).
+import { styleTextSettings, TEXT_DEFAULTS, type TextSettings } from '../style/text-settings.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { libraryHatch, NO_HATCH } from '../hatch/registry.ts';
 import type { Id } from '../ids/index.ts';
@@ -59,10 +60,16 @@ const strokeOf = (g: ResolvedEffect): Stroke => ({
 });
 
 /** Primitiva jedné položky. */
-export function drawDraft(model: Model, d: DraftItem, g: ResolvedEffect, scale = 1): Primitive[] {
+export function drawDraft(
+  model: Model,
+  d: DraftItem,
+  g: ResolvedEffect,
+  scale = 1,
+  ts: TextSettings = TEXT_DEFAULTS,
+): Primitive[] {
   const source = { elementId: d.id, role: 'kresba 2D' };
   const s = d.shape;
-  if (s.kind === 'text' || s.kind === 'label') return drawDraftText(d, s, g, scale);
+  if (s.kind === 'text' || s.kind === 'label') return drawDraftText(d, s, g, scale, ts);
   if (s.kind !== 'hatch') {
     const closed = s.kind === 'circle' || (s.kind === 'polyline' && s.path.closed);
     const pts = segmentsPoints(shapeSegments(s));
@@ -94,13 +101,14 @@ export function drawDraft(model: Model, d: DraftItem, g: ResolvedEffect, scale =
 /** Kresba 2D vlastníka v pohledu; šrafy pod čarami (Archicad: pořadí zobrazení šrafy pod čarami). */
 export function drawDrafts(model: Model, view: GraphicView, owner: DraftOwner, log?: SkipLog): Primitive[] {
   const items = visibleDrafts(model, view, owner);
+  const ts = styleTextSettings(model.display.styles[view.styleId]);
   const order = (d: DraftItem) => (d.shape.kind === 'hatch' ? 0 : 1);
   return [...items]
     .sort((a, b) => order(a) - order(b))
     .flatMap(
       each(log, 'draft', (d) => {
         const g = draftGraphics(model, view, d);
-        return g.visible ? drawDraft(model, d, g, viewScale(view)) : [];
+        return g.visible ? drawDraft(model, d, g, viewScale(view), ts) : [];
       }),
     );
 }

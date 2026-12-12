@@ -33,13 +33,17 @@ export function labelLayout(s: Extract<DraftShape, { kind: 'label' }>, scale: nu
   return { shelf: [s.elbow, end] as [Vec2, Vec2], textAt };
 }
 
+/** Posun levého okraje textu od vložného bodu (× šířka) podle zarovnání. */
+const ALIGN_SHIFT = { left: 0, center: 0.5, right: 1 } as const;
+
 /** Obdélník, který text zabírá na výkrese (výběr klikem a rámečkem). */
 export function textBox(s: TextShape, scale: number): Vec2[] {
   const h = s.height * scale;
   const w = textWidth(s.text, s.height, scale);
+  const shift = s.kind === 'text' ? ALIGN_SHIFT[s.align ?? 'left'] : 0;
   const [x0, y0] =
     s.kind === 'text'
-      ? [s.at.x, s.at.y - h / 2]
+      ? [s.at.x - shift * w, s.at.y - h / 2]
       : ((l) => [l.textAt.x - w / 2, l.textAt.y - h / 2])(labelLayout(s, scale));
   return [
     { x: x0, y: y0 },

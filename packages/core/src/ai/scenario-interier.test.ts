@@ -95,6 +95,24 @@ describe(`AI scénář: ${P} / kótování a popis nábytku v pohledu`, () => {
     const drafts = c.ai.call<{ kind: string }[]>('draft.list', sid).map((d) => d.kind);
     expect(drafts.sort()).toEqual(['label', 'text']);
 
+    // Písmo a velikost textů (připomínka uživatele 2026-12-12): výchozí ve stylu, úprava vybraných.
+    const secStyle = must(info.styles.find((s) => s.name === 'Nábytek')).id;
+    c.ai.call('section.update', { ...sid, styleId: secStyle });
+    c.ai.call('style.setTextSettings', { styleId: secStyle, settings: { height: 3, fontFamily: 'Arial' } });
+    type TS = { textSettings: { height: number; fontFamily: string | null } };
+    expect(c.ai.call<TS>('style.dimensionSettings', { styleId: secStyle }).textSettings).toEqual({
+      height: 3,
+      fontFamily: 'Arial',
+    });
+    const [note] = c.ai.call<string[]>('draft.create', {
+      ...sid,
+      shape: { kind: 'text', at: { x: 0, y: 2500 }, text: 'Poznámka' },
+    });
+    c.ai.call('draft.update', { draftIds: [note], italic: true, color: '#0000ff' });
+    type DL = { id: string; shape?: { height?: number; italic?: boolean } }[];
+    const listed = c.ai.call<DL>('draft.list', sid).find((d) => d.id === note);
+    expect(listed?.shape).toMatchObject({ height: 3, italic: true });
+
     // Barva a typ čáry kót ve stylu (STAV-interier 4).
     const furniture = must(info.styles.find((s) => s.name === 'Nábytek'));
     c.ai.call('style.setDimensionSettings', {

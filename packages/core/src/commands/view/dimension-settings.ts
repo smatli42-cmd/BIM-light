@@ -6,6 +6,7 @@ import { setDisplay } from '../../model/update.ts';
 import { DIMENSION_SETTINGS_SCHEMA } from '../../style/dimension-schema.ts';
 import { dimensionDefaults, type DimensionSettings } from '../../style/dimension-settings.ts';
 import { cleanFontName, DEFAULT_DRAWING_FONT } from '../../style/drawing-font.ts';
+import type { TextSettings } from '../../style/text-settings.ts';
 import { styleOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
@@ -70,6 +71,41 @@ export const styleSetDrawingFont = defineCommand<{ styleId: Id; fontFamily: stri
       ...style,
       drawingFont: (p.fontFamily && cleanFontName(p.fontFamily)) || DEFAULT_DRAWING_FONT,
     };
+    return { model: setDisplay(model, { ...d, styles: { ...d.styles, [style.id]: next } }) };
+  },
+});
+
+export const styleSetTextSettings = defineCommand<{ styleId: Id; settings: Partial<TextSettings> }>({
+  name: 'style.setTextSettings',
+  label: 'Texty a popisky',
+  description:
+    'Výchozí výška písma (mm na papíře) a písmo nových textů a popisek 2D kresby ve stylu (obdoba Revit ' +
+    'Text Type). fontFamily null = písmo výkresu stylu; platí i pro texty bez vlastního písma. Chybějící ' +
+    'položka zůstane; stav: dotaz style.dimensionSettings › textSettings.',
+  group: 'Zobrazení',
+  params: S.object(
+    {
+      styleId: S.id,
+      settings: S.object(
+        {
+          height: { type: 'number', minimum: 1, maximum: 20, description: 'výška písma (mm na papíře)' },
+          fontFamily: {
+            description: 'rodina písma, null = písmo výkresu stylu',
+            oneOf: [{ type: 'string' }, { type: 'null' }],
+          },
+        },
+        [],
+      ),
+    },
+    ['styleId', 'settings'],
+  ),
+  run(model, p) {
+    const style = styleOf(model, p.styleId);
+    const d = model.display;
+    const font = p.settings.fontFamily;
+    const settings =
+      font === undefined ? p.settings : { ...p.settings, fontFamily: font ? cleanFontName(font) : null };
+    const next = { ...style, text: { ...style.text, ...settings } };
     return { model: setDisplay(model, { ...d, styles: { ...d.styles, [style.id]: next } }) };
   },
 });

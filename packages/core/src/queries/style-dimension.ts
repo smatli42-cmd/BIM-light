@@ -9,6 +9,7 @@ import {
   resolveDimensionSettings,
 } from '../style/dimension-settings.ts';
 import { COMMON_FONTS, styleDrawingFont } from '../style/drawing-font.ts';
+import { styleTextSettings } from '../style/text-settings.ts';
 import { defineQuery } from './types.ts';
 
 export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: string }, unknown>({
@@ -17,7 +18,8 @@ export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: s
   description:
     'Nastavení kót stylu styleId nebo stylu pohledu / řezu viewId: settings (zakončení, pera, číslo, odkazové ' +
     'čáry, jednotky, písmo), defaults (výchozí podle ČSN), labels (české názvy), markers (druhy zakončení), ' +
-    'drawingFont (písmo výkresu stylu, změna style.setDrawingFont), commonFonts (běžná písma) a levelMarkFilled ' +
+    'drawingFont (písmo výkresu stylu, změna style.setDrawingFont), textSettings (výchozí výška a písmo ' +
+    'textů a popisek 2D kresby, změna style.setTextSettings), commonFonts (běžná písma) a levelMarkFilled ' +
     '(plné praporky výškových kót v řezech, změna style.setLevelMarkFill). ' +
     'Bez parametrů styl prvního pohledu. Změna: style.setDimensionSettings.',
   group: 'Zobrazení',
@@ -36,6 +38,7 @@ export const styleDimensionSettings = defineQuery<{ styleId?: string; viewId?: s
       labels: DIMENSION_LABELS,
       markers: MARKER_LABELS,
       drawingFont: styleDrawingFont(style),
+      textSettings: styleTextSettings(style),
       levelMarkFilled: style.levelMarkFilled === true,
       commonFonts: COMMON_FONTS,
     };

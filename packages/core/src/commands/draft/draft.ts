@@ -3,7 +3,13 @@
 // (selection.move / copy / transform, klíč draftIds). Zamčenou položku jde jen odemknout (základ 28).
 import type { Vec2 } from '../../geometry/index.ts';
 import type { DraftShape } from '../../drafting/types.ts';
-import { DRAFT_DEFAULTS } from '../../drafting/types.ts';
+import {
+  DRAFT_DEFAULTS,
+  LABEL_MARKERS,
+  TEXT_ALIGNS,
+  type LabelMarker,
+  type TextAlign,
+} from '../../drafting/types.ts';
 import { withVertex } from '../../drafting/transform.ts';
 import type { Id } from '../../ids/index.ts';
 import { omitIds } from '../../model/update.ts';
@@ -11,7 +17,17 @@ import type { LineType } from '../../style/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { pruneDraftDims } from './prune.ts';
-import { draftLayer, draftOf, OWNER_FIELDS, ownerOf, PROP_FIELDS, putDraft, SHAPE_SCHEMA } from './shared.ts';
+import {
+  draftLayer,
+  draftOf,
+  OWNER_FIELDS,
+  ownerOf,
+  PROP_FIELDS,
+  putDraft,
+  SHAPE_SCHEMA,
+  TEXT_LOOK,
+  withTextDefaults,
+} from './shared.ts';
 
 interface Props {
   pen?: number;
@@ -37,7 +53,7 @@ export const draftCreate = defineCommand<Props & { storeyId?: Id; sectionId?: Id
     const m = putDraft(model, {
       id,
       owner,
-      shape: p.shape,
+      shape: withTextDefaults(model, owner, p.shape),
       pen: p.pen ?? DRAFT_DEFAULTS.pen,
       lineType: p.lineType ?? DRAFT_DEFAULTS.lineType,
       color: p.color ?? null,
@@ -49,9 +65,15 @@ export const draftCreate = defineCommand<Props & { storeyId?: Id; sectionId?: Id
 });
 
 type HatchPatch = {
-  /** Text a výška písma textu / popisky (STAV-interier 2, 3). */
+  /** Text, výška a písmo textu / popisky (STAV-interier 2, 3; připomínka uživatele 2026-12-12). */
   text?: string;
   height?: number;
+  font?: string | null;
+  bold?: boolean;
+  italic?: boolean;
+  align?: TextAlign;
+  textColor?: string | null;
+  marker?: LabelMarker;
   hatchId?: string | null;
   hatchPen?: number;
   fillColor?: string | null;
@@ -65,8 +87,9 @@ export const draftUpdate = defineCommand<
   label: 'Upravit 2D kresbu',
   description:
     'Změní vlastnosti vybraných položek 2D kresby: pen, lineType, color, annotationLayerId, locked; u šrafy ' +
-    'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline; u textu a popisky text ' +
-    'a height (mm na papíře). shape = nový tvar (jen ' +
+    'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline; u textu a popisky text, ' +
+    'height (mm na papíře), font (null = písmo stylu), bold, italic, align (jen text), textColor ' +
+    'a marker (jen popiska); color a pen = barva a pero čáry popisky i barva textu. shape = nový tvar (jen ' +
     'u jedné položky). Zamčenou jde jen odemknout.',
   group: 'Kresba 2D',
   params: S.object(
@@ -80,13 +103,19 @@ export const draftUpdate = defineCommand<
       outline: { type: 'boolean' },
       text: { type: 'string', description: 'nový text (text, popiska)' },
       height: { type: 'number', minimum: 1, maximum: 20, description: 'výška písma (mm na papíře)' },
+      ...TEXT_LOOK,
+      align: S.enumOf(TEXT_ALIGNS, 'zarovnání textu'),
+      textColor: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva textu popisky' },
+      marker: S.enumOf(LABEL_MARKERS, 'zakončení popisky'),
       locked: { type: 'boolean' },
     },
     ['draftIds'],
   ),
   run(model, p) {
-    const { draftIds, shape, hatchId, hatchPen, fillColor, outline, text, height, ...props } = p;
-    const textPatch = { ...(text !== undefined && { text }), ...(height !== undefined && { height }) };
+    const { draftIds, shape, hatchId, hatchPen, fillColor, outline, ...rest } = p;
+    const { text, height, font, bold, italic, align, textColor, marker, ...props } = rest;
+    const look = { text, height, font, bold, italic, align, textColor, marker };
+    const textPatch = Object.fromEntries(Object.entries(look).filter(([, v]) => v !== undefined));
     if (shape && draftIds.length !== 1) fail('invalid-params', 'Tvar jde měnit jen u jedné položky');
     const hatch = { hatchId, hatchPen, fillColor, outline };
     const hatchPatch = Object.fromEntries(Object.entries(hatch).filter(([, v]) => v !== undefined));
@@ -101,14 +130,22 @@ export const draftUpdate = defineCommand<
             base.kind === 'hatch'
               ? { ...base, ...hatchPatch }
               : base.kind === 'text' || base.kind === 'label'
-                ? { ...base, ...textPatch }
+                ? textOnly(base, textPatch)
                 : base;
-          return putDraft(m, { ...d, ...props, shape: s as DraftShape });
+          return putDraft(m, { ...d, ...props, shape: withTextDefaults(m, d.owner, s as DraftShape) });
         }, model),
       ),
     };
   },
 });
+
+/** Vlastnosti textu na tvar: zarovnání jen u textu, barva textu a zakončení jen u popisky. */
+function textOnly(s: DraftShape, patch: Record<string, unknown>): DraftShape {
+  const { align, textColor, marker, ...common } = patch;
+  const own = s.kind === 'text' ? { align } : { textColor, marker };
+  const kept = Object.fromEntries(Object.entries(own).filter(([, v]) => v !== undefined));
+  return { ...s, ...common, ...kept } as DraftShape;
+}
 
 export const draftSetVertex = defineCommand<{ draftId: Id; index: number; point: Vec2 }>({
   name: 'draft.setVertex',

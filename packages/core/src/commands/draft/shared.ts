@@ -1,6 +1,15 @@
 // Společné části příkazů 2D kresby: hledání položky, kontrola před uložením (vlastník, skupina anotací,
 // pero, šrafa z knihovny se zkopíruje do projektu – základ 21), schémata parametrů pro AI (základ 15).
-import type { DraftItem, DraftOwner, DraftPath, DraftShape } from '../../drafting/types.ts';
+import {
+  LABEL_MARKERS,
+  TEXT_ALIGNS,
+  type DraftItem,
+  type DraftOwner,
+  type DraftPath,
+  type DraftShape,
+} from '../../drafting/types.ts';
+import { cleanFontName } from '../../style/drawing-font.ts';
+import { styleTextSettings } from '../../style/text-settings.ts';
 import { hatchCopy, libraryHatch } from '../../hatch/registry.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -57,6 +66,26 @@ export function putDraft(m: Model, d: DraftItem): Model {
   return { ...m, display, drafts: { ...m.drafts, [d.id]: d } };
 }
 
+/** Styl pohledu, ve kterém kresba vlastníka leží: řez, nebo první pohled podlaží. */
+function ownerStyle(m: Model, owner: DraftOwner) {
+  const view =
+    owner.kind === 'section'
+      ? m.sections[owner.sectionId]
+      : Object.values(m.views).find((v) => v.storeyId === owner.storeyId);
+  return view ? m.display.styles[view.styleId] : undefined;
+}
+
+/**
+ * Text a popiska bez výšky dostanou výšku textů stylu pohledu (připomínka uživatele 2026-12-12: výchozí
+ * velikost patří do stylu); jméno písma se upraví (bez uvozovek, prázdné = písmo stylu).
+ */
+export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): DraftShape {
+  if (s.kind !== 'text' && s.kind !== 'label') return s;
+  const height = (s as { height?: number }).height ?? styleTextSettings(ownerStyle(m, owner)).height;
+  const font = s.font === undefined ? {} : { font: s.font && cleanFontName(s.font) };
+  return { ...s, height, ...font };
+}
+
 /** Skupina anotací nové kresby: zadaná, jinak „Kresba 2D“, jinak aktivní skupina pohledu (Rozhodl Code 3). */
 export function draftLayer(m: Model, owner: DraftOwner, given?: Id): Id {
   if (given) return given;
@@ -89,13 +118,21 @@ const TEXT_HEIGHT: JsonSchema = {
   description: 'výška písma v mm na papíře',
 };
 
+/** Písmo textu a popisky (připomínka uživatele 2026-12-12). */
+export const TEXT_LOOK: Record<string, JsonSchema> = {
+  font: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'rodina písma; null = písmo stylu' },
+  bold: { type: 'boolean' },
+  italic: { type: 'boolean' },
+};
+
 export const SHAPE_SCHEMA: JsonSchema = {
   description:
     'Tvar: line (a, b), polyline (path), arc (center, radius, start, end = úhly v rad, proti směru hodin), ' +
     'circle (center, radius), hatch (boundary = uzavřená path, holes = ostrůvky, hatchId z hatch.list nebo ' +
     'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys), text (at = vložný bod vlevo, ' +
-    'text, height = výška písma v mm na papíře, výchozí 2,5), label = popiska (tip = hrot s tečkou, elbow = ' +
-    'zalomení, text nad vodorovnou poličkou, height)',
+    'text, height = výška písma v mm na papíře, výchozí ze stylu pohledu, align left / center / right), ' +
+    'label = popiska (tip = hrot, elbow = zalomení, text nad vodorovnou poličkou, height, textColor = barva ' +
+    'textu, marker dot / arrow / none). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
   oneOf: [
     S.object({ kind: kind('line', 'čára'), a: S.point, b: S.point }, ['kind', 'a', 'b']),
     S.object({ kind: kind('polyline', 'řetězová čára'), path: PATH }, ['kind', 'path']),
@@ -126,12 +163,17 @@ export const SHAPE_SCHEMA: JsonSchema = {
       },
       ['kind', 'boundary', 'holes', 'hatchId', 'hatchPen', 'fillColor', 'outline'],
     ),
-    S.object({ kind: kind('text', 'text'), at: S.point, text: { type: 'string' }, height: TEXT_HEIGHT }, [
-      'kind',
-      'at',
-      'text',
-      'height',
-    ]),
+    S.object(
+      {
+        kind: kind('text', 'text'),
+        at: S.point,
+        text: { type: 'string' },
+        height: TEXT_HEIGHT,
+        align: S.enumOf(TEXT_ALIGNS, 'zarovnání k vložnému bodu'),
+        ...TEXT_LOOK,
+      },
+      ['kind', 'at', 'text'],
+    ),
     S.object(
       {
         kind: kind('label', 'popiska'),
@@ -139,8 +181,11 @@ export const SHAPE_SCHEMA: JsonSchema = {
         elbow: S.point,
         text: { type: 'string' },
         height: TEXT_HEIGHT,
+        textColor: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva textu; null = čáry' },
+        marker: S.enumOf(LABEL_MARKERS, 'zakončení na hrotu'),
+        ...TEXT_LOOK,
       },
-      ['kind', 'tip', 'elbow', 'text', 'height'],
+      ['kind', 'tip', 'elbow', 'text'],
     ),
   ],
 };
