@@ -153,6 +153,26 @@ describe(`${N} 4–7: kontrola odvodnění`, () => {
   });
 });
 
+describe(`${N} 5: plocha k vpusti bez otvorů (kontrola rozdílu)`, () => {
+  it(`${N} 5: otvor 10 × 10 m v desce 30 × 20 m se do plochy k vpusti nepočítá (500 m²)`, () => {
+    const f = fixture();
+    const { typeId } = parapetRoof(f);
+    const [slabId = ''] = f.run('slab.create', {
+      storeyId: f.storeyId,
+      typeId,
+      rect: { a: vec(0, 20000), b: vec(30000, 40000) },
+      topOffset: 3000,
+    });
+    f.run('slab.update', { slabIds: [slabId], slabFunction: 'roof' });
+    f.run('drain.place', { slabId, points: [vec(5000, 30000)] });
+    f.run('slabOpening.create', {
+      storeyId: f.storeyId,
+      outline: [vec(15000, 25000), vec(25000, 25000), vec(25000, 35000), vec(15000, 35000)],
+    });
+    expect(check(f, slabId).map((i) => i.message)).toContain('K vpusti V1 teče 500 m² – mez 250 m² (DN 100)');
+  });
+});
+
 describe(`${N} 8: dělicí čáry příkazem`, () => {
   it(`${N} 8: slab.addDrainageLine / removeDrainageLine; čára jde s deskou při posunu`, () => {
     const f = fixture();

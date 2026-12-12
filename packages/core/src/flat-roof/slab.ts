@@ -58,9 +58,16 @@ export function layerBoundsAt(model: Model, slab: Slab, p: Vec2, surface = slabD
   return out;
 }
 
-/** Horní líc desky v bodě (nad ±0,000, mm) – u desky se spádem výška skloněného povrchu. */
-export function slabTopAt(model: Model, slab: Slab, p: Vec2): number {
+/**
+ * Horní líc desky v bodě (nad ±0,000, mm) – u desky se spádem výška skloněného povrchu. Při mnoha bodech
+ * předej spočítaný povrch `s` (stavba povrchu je drahá).
+ */
+export function slabTopAt(
+  model: Model,
+  slab: Slab,
+  p: Vec2,
+  s: DrainSurface | null = slabDrainSurface(model, slab),
+): number {
   const top = slabLevels(model, slab).top;
-  const s = slabDrainSurface(model, slab);
   return s ? top + s.extraAt(p) : top;
 }

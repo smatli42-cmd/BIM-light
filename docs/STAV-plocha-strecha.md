@@ -155,3 +155,12 @@ Akceptační list (návrh, bod 7 P3):
 9. Přepad bez zadaného bodu jde do nejnižšího místa u atik; je-li nejnižší místo rovný úsek (úžlabí podél
    atiky), doprostřed úseku. Nástroj Přepad osadí přepad v místě kliku.
 10. Úžlabí mění povrch jen mezi svými konci a do stran; za nižším koncem platí jehlan jako u vpusti.
+
+### Otevřená rizika P3 (kontrola rozdílu)
+
+- Dělicí čára hlídá jen konce v obrysu při zadání; po pozdější změně obrysu může ležet mimo desku nebo přes
+  otvor (spád se k ní dál počítá, uživatel ji smaže).
+- Kontrola odvodnění je v `model.check` bez přepínače (Rozhodl Code P3-8) – ploché střechy z P1 s jednou
+  vpustí bez přepadu po sloučení dostanou varování „Jen 1 vpusť“. Výpis vpustí je mezi výchozími výkazy
+  nových projektů.
+- Plocha k vpusti odečítá otvory orientačně (celý otvor vpusti platné v jeho těžišti).

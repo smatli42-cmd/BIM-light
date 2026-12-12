@@ -9,7 +9,7 @@ import { parapetEdges, slabUpturn, type ParapetEdge } from '../parapet/find.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
-import { area } from './convex.ts';
+import { area, centroid, insidePolygon } from './convex.ts';
 import { creases } from './creases.ts';
 import { slabDrainSurface, slabDrains, slabTopAt } from './slab.ts';
 import { DEFAULT_DRAINAGE_RULES, type Drain, type DrainageRules } from './types.ts';
@@ -48,15 +48,18 @@ export function slabScuppers(model: Model, slab: Slab): Opening[] {
 
 const segDist = (p: Vec2, a: Vec2, b: Vec2) => nearestOnPath({ kind: 'line', start: a, end: b }, p).distance;
 
+/** Otvory a ostrovy desky (obrysy). */
+const holesOf = (model: Model, slab: Slab): (readonly Vec2[])[] => [
+  ...(slab.holes ?? []),
+  ...Object.values(model.slabOpenings)
+    .filter((o) => o.hostIds.includes(slab.id))
+    .map((o) => o.outline),
+];
+
 /** Hrany, od kterých má vpusť odstup: atiky, ostrovy desky, otvory v desce. */
 function obstacles(model: Model, slab: Slab, edges: readonly ParapetEdge[]): [Vec2, Vec2][] {
   const ring = (r: readonly Vec2[]) => r.map((p, i) => [p, r[(i + 1) % r.length] as Vec2] as [Vec2, Vec2]);
-  const openings = Object.values(model.slabOpenings).filter((o) => o.hostIds.includes(slab.id));
-  return [
-    ...edges.map((e) => [e.a, e.b] as [Vec2, Vec2]),
-    ...(slab.holes ?? []).flatMap(ring),
-    ...openings.flatMap((o) => ring(o.outline)),
-  ];
+  return [...edges.map((e) => [e.a, e.b] as [Vec2, Vec2]), ...holesOf(model, slab).flatMap(ring)];
 }
 
 function countIssues(model: Model, slab: Slab, drains: readonly Drain[], at: Vec2): DrainageIssue[] {
@@ -82,6 +85,11 @@ function areaIssues(model: Model, slab: Slab, drains: readonly Drain[]): Drainag
   const sums = drains.map(() => 0);
   for (const f of s.faces)
     if (f.drain >= 0) sums[f.drain] = (sums[f.drain] ?? 0) + Math.abs(area(f.poly)) / 1e6;
+  // Otvory a ostrovy desky do plochy nepatří (orientačně: celá plocha otvoru vpusti platné v jeho těžišti).
+  for (const r of holesOf(model, slab)) {
+    const i = s.faces.find((f) => insidePolygon(centroid(r), f.poly))?.drain ?? -1;
+    if (i >= 0) sums[i] = (sums[i] ?? 0) - Math.abs(area(r)) / 1e6;
+  }
   const r = drainageRules(model);
   return drains.flatMap((d, i): DrainageIssue[] => {
     const dn = drainDiameter(model, d);
@@ -119,12 +127,18 @@ function slopeIssues(model: Model, slab: Slab, at: Vec2): DrainageIssue[] {
 
 /** Nejnižší povrch střechy podél atik (mm nad ±0,000). */
 function lowestEdge(model: Model, slab: Slab, edges: readonly ParapetEdge[]): number {
+  const surface = slabDrainSurface(model, slab);
   const z = edges.flatMap((e) =>
     Array.from({ length: 21 }, (_, i) =>
-      slabTopAt(model, slab, {
-        x: e.a.x + ((e.b.x - e.a.x) * i) / 20,
-        y: e.a.y + ((e.b.y - e.a.y) * i) / 20,
-      }),
+      slabTopAt(
+        model,
+        slab,
+        {
+          x: e.a.x + ((e.b.x - e.a.x) * i) / 20,
+          y: e.a.y + ((e.b.y - e.a.y) * i) / 20,
+        },
+        surface,
+      ),
     ),
   );
   return Math.min(...z);

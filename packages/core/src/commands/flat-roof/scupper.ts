@@ -7,7 +7,7 @@ import type { Model } from '../../model/types.ts';
 import { putOpenings } from '../../model/update.ts';
 import { lengthAt } from '../../opening/along.ts';
 import { DEFAULT_OPENING, type Opening } from '../../opening/types.ts';
-import { slabTopAt } from '../../flat-roof/slab.ts';
+import { slabDrainSurface, slabTopAt } from '../../flat-roof/slab.ts';
 import { wallParapetEdges, type ParapetEdge } from '../../parapet/find.ts';
 import { wallHeight } from '../../wall-height/resolve.ts';
 import { wallOf } from '../lookup.ts';
@@ -23,11 +23,12 @@ export const DEFAULT_SCUPPER = { width: 200, height: 100, above: 50, projection:
  * a výška povrchu v něm.
  */
 function lowestAt(model: Model, edges: readonly ParapetEdge[], near?: Vec2): { p: Vec2; z: number } {
+  const surfaces = new Map(edges.map((e) => [e.slab.id, slabDrainSurface(model, e.slab)]));
   const pts = edges.flatMap((e) => {
     const n = Math.max(2, Math.ceil(Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y) / 100));
     return Array.from({ length: n + 1 }, (_, i) => {
       const p = { x: e.a.x + ((e.b.x - e.a.x) * i) / n, y: e.a.y + ((e.b.y - e.a.y) * i) / n };
-      return { p, z: slabTopAt(model, e.slab, p) };
+      return { p, z: slabTopAt(model, e.slab, p, surfaces.get(e.slab.id) ?? null) };
     });
   });
   if (near) {
