@@ -53,33 +53,9 @@ export const outermost = (ps: readonly GridPath[]) =>
 export const spaceAt = (c: Cabinet, path: GridPath) =>
   laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
 
-/** Opakovaný klik přidá: když už je obsah aspoň n, přidá jeden. */
-const bump = (cur: number, n: number) => (cur >= n ? cur + 1 : n);
-
-/** Čím dělit: deskou, jen čelem (spára v čele), dvojitou deskou (dvě skříně v jednom korpusu). */
-export type SplitMode = 'board' | 'front' | 'double';
-
-export function split(s: Session, c: Cabinet, dir: 'cols' | 'rows', count: number, mode: SplitMode) {
-  const paths = targets(c).filter((p) => leafOf(c, p));
-  const how = { frontOnly: mode === 'front', double: mode === 'double' };
-  each(s, 'Rozdělit přihrádky', paths, (path) =>
-    s.run('cabinet.splitSpace', { cabinetId: c.id, path, dir, count, ...how }),
-  );
-  if (paths.length === 1) pickSpaces(s, c.id, [[...(paths[0] as GridPath), 0]]);
-}
-
 export function setContent(s: Session, c: Cabinet, patch: Record<string, unknown>) {
   const paths = leaves(c);
   each(s, 'Obsah přihrádek', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, ...patch }));
-}
-
-/** Nastavitelné police: klik přidá (opakovaně o jednu), Shift + klik jednu ubere. */
-export function shelves(s: Session, c: Cabinet, n: number, less = false) {
-  const paths = leaves(c);
-  const next = (cur: number) => (less ? Math.max(0, cur - 1) : bump(cur, n));
-  each(s, 'Police', paths, (path) =>
-    s.run('cabinet.setSpace', { cabinetId: c.id, path, shelves: next(spaceAt(c, path)?.shelves ?? 0) }),
-  );
 }
 
 /** Zásuvky jako police (připomínka uživatele 2026-12-11 / 9): klik přidá jednu, Shift + klik jednu ubere. */
@@ -93,13 +69,6 @@ export function drawers(s: Session, c: Cabinet, less = false) {
       if (cur) s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'none' });
     } else s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'drawers', drawers: next });
   });
-}
-
-/** Šatní tyč: zapne ve výběru; když ji první přihrádka už má, vypne. */
-export function rail(s: Session, c: Cabinet) {
-  const paths = leaves(c);
-  const on = !(paths.length && spaceAt(c, paths[0] as GridPath)?.rail);
-  each(s, 'Šatní tyč', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, rail: on }));
 }
 
 /** Na co dekor z palety: auto = vybrané dílce, jinak celá skříň. */

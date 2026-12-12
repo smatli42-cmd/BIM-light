@@ -36,12 +36,27 @@ async function editor(page: Page, params: Record<string, unknown>) {
   return { id: id as string, main, auto, boards };
 }
 
+test('připomínka uživatele (nábytek 2026-12-12, po jedné): prázdná skříň – klik na Nastavitelnou polici vloží právě jednu, další klik druhou, Shift + klik jednu ubere', async ({
+  page,
+}) => {
+  const { boards } = await editor(page, {});
+  const count = async () => (await boards()).filter((b) => b.role === 'shelfAdjustable').length;
+  expect(await count()).toBe(0);
+  await page.getByTestId('tb-shelves').click();
+  await expect.poll(count).toBe(1);
+  await page.getByTestId('tb-shelves').click();
+  await expect.poll(count).toBe(2);
+  await page.getByTestId('tb-shelves').click({ modifiers: ['Shift'] });
+  await expect.poll(count).toBe(1);
+  await expect(page.getByTestId('tb-count')).toHaveCount(0);
+});
+
 test('připomínka uživatele (police 1, 2): Police klik přidá, Shift + klik ubere; Pevná police přidá konstrukční polici a Shift + klik ji ubere', async ({
   page,
 }) => {
   const { boards } = await editor(page, { shelves: 1 });
   const count = async (role: string) => (await boards()).filter((b) => b.role === role).length;
-  await expect(page.getByTestId('tb-shelves')).toHaveAttribute('aria-label', /Shift \+ klik ubere/);
+  await expect(page.getByTestId('tb-shelves')).toHaveAttribute('aria-label', /Shift \+ klik jednu ubere/);
   await page.getByTestId('tb-shelves').click();
   await expect.poll(() => count('shelfAdjustable')).toBe(2);
   await page.getByTestId('tb-shelves').click({ modifiers: ['Shift'] });

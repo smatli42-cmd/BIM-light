@@ -324,4 +324,29 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     `RenderMode` a příkaz view3d.setRenderMode, žádný vlastní stav). Šrafy materiálů na tělesech 3D projektu
     nekreslí (jen spáry povrchů místností), skříň proto kreslí stejně – bez šraf. Velké 3D editoru přijímá
     Ctrl+Z / Ctrl+Y / Delete jako 2D pohledy.
+80. Vkládání po jedné (připomínka uživatele 2026-12-12: „nastavitelné police se vkládají rovnou dvě“):
+    jeden klik = právě jedna entita, Shift + klik jednu ubere. Pole počtu „ד a přepínač Dělit dvojitou
+    deskou z lišty zrušeny. Testy `apps/web/src/ui/cabinet-editor/one-actions.test.ts` (řádky 1–9),
+    `drawer-actions.test.ts` (10), e2e `nabytek-police-koty`, `nabytek-sokl-zdvojeni`, `nabytek.spec`.
+
+    | Co se vkládá (lišta editoru) | Klik | Shift + klik |
+    | --- | --- | --- |
+    | 1 nastavitelná police | +1 police v přihrádce | −1 |
+    | 2 příčka (Rozdělit svisle) | +1 příčka – přihrádka na dvě | sloučí dělení vybrané přihrádky |
+    | 3 dělení vodorovně | +1 pevná police | sloučí |
+    | 4 pevná police (ikona) | +1 pevná police | −1 (sloučí) |
+    | 5 dělení jen čelem | +1 spára v čele, žádná deska | sloučí |
+    | 6 dvířka (křídlo) | bez čela → dvířka → pár (+1 křídlo, nejvýš 2) | −1 křídlo |
+    | 7 šatní tyč | +1 (už je = nic) | −1 |
+    | 8 úchytka | jedna na každé křídlo / čelo výběru (vlastnost čela) | ubere |
+    | 9 dolištování (ikona) | +1 lišta: první strana s mezerou bez lišty (vlevo, vpravo, nahoře) | poslední ubere |
+    | 10 zásuvka | +1 | −1, poslední = bez čela |
+    | Zdvojit (výslovná akce) | vybraná příčka / pevná police = 2 desky | další klik vrátí jednu |
+    | kóta, dílec (Přidat dílec), šablona, skříň z nabídky Nábytek, skříň v půdorysu | 1 | – (Delete / Zpět) |
+
+    Dvířka vlevo / vpravo nastaví jedno křídlo se závěsem, výplň a otevřená mění čelo (nevkládají
+    entitu navíc). Tlačítko *Dotáhnout ke stěně a stropu* ve vlastnostech dál dotáhne všechny strany
+    (výslovně pojmenované „naráz“).
+81. Schváleno uživatelem 2026-12-12 („jinak vse funguje“): N1 (skříň z pomůcky korpus, kresba, legenda)
+    a editor E1–E3 v náhledu nahledy/nabytek; po opravě bodu 80 sloučit do main a přepínač nabytek zapnout.
 

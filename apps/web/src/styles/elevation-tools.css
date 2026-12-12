@@ -177,10 +177,6 @@
   border-left: 1px solid var(--line);
   padding-left: 0.4rem;
 }
-.cab-count input {
-  width: 3rem;
-  margin-left: 0.15rem;
-}
 .cab-palette select {
   margin-right: 0.2rem;
 }

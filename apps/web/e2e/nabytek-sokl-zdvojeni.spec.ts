@@ -1,5 +1,5 @@
 // Připomínky uživatele k editoru skříně – sokl předsazený (6) a zdvojená deska (7): přepínač soklu ve
-// vlastnostech korpusu, dělení dvojitou deskou, Zdvojit vybranou příčku a mezera mezi deskami.
+// vlastnostech korpusu, Zdvojit vybranou příčku (dělení dvojitou deskou z lišty zrušeno – po jedné) a mezera.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
 import { frontPoint, openFlag } from './nabytek-helpers.ts';
@@ -48,20 +48,23 @@ test('připomínka uživatele (sokl 6): přepínač Předsazený – sokl přes 
   await expect.poll(async () => (await sokl()).length).toBe(964);
 });
 
-test('připomínka uživatele (zdvojená deska 7): dělení dvojitou deskou dá dvě příčky; Zdvojit na vybrané vrátí jednu; mezera 10 mm', async ({
+test('připomínka uživatele (zdvojená deska 7, po jedné 2026-12-12): Rozdělit dá jednu příčku; Zdvojit na vybrané dá dvě a další klik vrátí jednu; mezera 10 mm', async ({
   page,
 }) => {
   const { id, boards } = await editor(page, 0);
   const bars = async () =>
     (await boards()).filter((b) => b.gen?.startsWith('bar:')).sort((a, b) => a.x - b.x);
-  await page.getByTestId('tb-double-split').click();
+  await expect(page.getByTestId('tb-double-split')).toHaveCount(0);
   await page.getByTestId('tb-split-cols').click();
+  await expect.poll(async () => (await bars()).length).toBe(1);
+  const [one] = (await bars()) as [B];
+  // Klik na příčku ji vybere; Zdvojit = dvě desky těsně vedle sebe, další klik vrátí jednu.
+  const mid = await frontPoint(page, one.x + one.thickness / 2, 1000);
+  await page.mouse.click(mid.x, mid.y);
+  await page.getByTestId('tb-double').click();
   await expect.poll(async () => (await bars()).length).toBe(2);
   const [a, b] = (await bars()) as [B, B];
   expect(b.x - (a.x + a.thickness)).toBe(0);
-  // Klik na desky uprostřed čela je vybere; Zdvojit = zpět jedna deska.
-  const mid = await frontPoint(page, (a.x + b.x + b.thickness) / 2, 1000);
-  await page.mouse.click(mid.x, mid.y);
   await expect(page.getByTestId('board-double-gap')).toBeVisible();
   await page.getByTestId('tb-double').click();
   await expect.poll(async () => (await bars()).length).toBe(1);
@@ -74,6 +77,4 @@ test('připomínka uživatele (zdvojená deska 7): dělení dvojitou deskou dá 
       return q.x - (p.x + p.thickness);
     })
     .toBe(10);
-  await page.getByTestId('tb-double-split').click();
-  await expect(page.getByTestId('tb-double-split')).toHaveAttribute('aria-pressed', 'false');
 });

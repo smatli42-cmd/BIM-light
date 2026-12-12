@@ -234,6 +234,7 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, světlost 400 ve
   await page.mouse.click(left.x, left.y);
   await page.keyboard.up('Control');
   await expect(win.getByTestId('space-props')).toContainText('Přihrádek: 2');
+  // Po jedné (připomínka uživatele 2026-12-12): klik = jedna police v prázdné přihrádce (v zásuvkové ne).
   await win.getByTestId('tb-shelves').click();
   await expect.poll(async () => (await spaces()).spaces[0]?.front).toBe('none');
   await expect
@@ -242,7 +243,7 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, světlost 400 ve
         (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'shelfAdjustable')
           .length,
     )
-    .toBe(2);
+    .toBe(1);
   await main.focus();
   await page.keyboard.press('Tab');
   await expect(win.getByTestId('space-props')).toContainText('Celá skříň');

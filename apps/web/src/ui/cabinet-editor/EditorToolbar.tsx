@@ -1,7 +1,6 @@
 // Lišta ikon editoru skříně nad pohledem (připomínka uživatele 2026-12-11 / 6): dělení, obsah přihrádky,
-// sloučit / srovnat, pant čela, úchytka, kóta, smazat a zámek. Ikona působí na výběr (nic nevybráno = celá skříň); počet
-// dílů, polic a zásuvek určí malé políčko, opakovaný klik na Police / Zásuvky přidá další.
-import { fitFillers } from '../cabinet/CabinetFillers.tsx';
+// sloučit / srovnat, pant čela, úchytka, kóta, smazat a zámek. Ikona působí na výběr (nic nevybráno = celá skříň);
+// vkládá se po jedné – klik přidá jednu entitu, Shift + klik jednu ubere (one-actions.ts).
 import {
   DOOR_OVERLAYS,
   laidSpaces,
@@ -17,6 +16,7 @@ import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import * as act from './editor-actions.ts';
+import * as one from './one-actions.ts';
 import { PaletteBar } from './PaletteBar.tsx';
 import { doubleBars, fixedShelf } from './shelf-actions.ts';
 import { TemplatePick } from './TemplatePick.tsx';
@@ -43,27 +43,33 @@ const t = (
   ...(pressed !== undefined && { pressed }),
 });
 
-function structure(s: Session, c: Cabinet, n: number, frontOnly: act.SplitMode): Tool[] {
+function structure(s: Session, c: Cabinet, mode: one.SplitMode): Tool[] {
   return [
-    t('cab-split-cols', `Rozdělit svisle na ${n}`, 'tb-split-cols', () =>
-      act.split(s, c, 'cols', n, frontOnly),
+    t(
+      'cab-split-cols',
+      'Příčka: klik přidá jednu (přihrádku rozdělí svisle), Shift + klik ji ubere',
+      'tb-split-cols',
+      (e) => one.split(s, c, 'cols', mode, e.shiftKey),
     ),
-    t('cab-split-rows', `Rozdělit vodorovně na ${n}`, 'tb-split-rows', () =>
-      act.split(s, c, 'rows', n, frontOnly),
+    t(
+      'cab-split-rows',
+      'Rozdělit vodorovně: klik přidá jedno dělení (přihrádku rozdělí na dvě), Shift + klik ho ubere',
+      'tb-split-rows',
+      (e) => one.split(s, c, 'rows', mode, e.shiftKey),
     ),
     t('cab-merge', 'Sloučit dělení', 'tb-merge', () => act.merge(s, c)),
     t('cab-equal', 'Srovnat na stejné', 'tb-equal', () => act.equal(s, c)),
   ];
 }
 
-function content(s: Session, c: Cabinet, n: number): Tool[] {
+function content(s: Session, c: Cabinet): Tool[] {
   const set = (patch: Record<string, unknown>) => () => act.setContent(s, c, patch);
   return [
     t(
       'cab-shelves',
-      `Nastavitelná police (na kolících v řadě děr po 32 mm): klik přidá, Shift + klik ubere (první klik ${n})`,
+      'Nastavitelná police (na kolících v řadě děr po 32 mm): klik přidá jednu, Shift + klik jednu ubere',
       'tb-shelves',
-      (e) => act.shelves(s, c, n, e.shiftKey),
+      (e) => one.shelves(s, c, e.shiftKey),
     ),
     t(
       'cab-shelf-fixed',
@@ -73,11 +79,16 @@ function content(s: Session, c: Cabinet, n: number): Tool[] {
     ),
     t('cab-door-left', 'Dvířka – závěs vlevo', 'tb-door-left', set({ front: 'door', hinge: 'left' })),
     t('cab-door-right', 'Dvířka – závěs vpravo', 'tb-door-right', set({ front: 'door', hinge: 'right' })),
-    t('cab-doors', 'Pár dvířek', 'tb-doors', set({ front: 'doors' })),
+    t(
+      'cab-doors',
+      'Dvířka: klik přidá jedno křídlo (dvířka → pár), Shift + klik jedno ubere',
+      'tb-doors',
+      (e) => one.doorLeaf(s, c, e.shiftKey),
+    ),
     t('cab-drawers', 'Zásuvky: klik přidá jednu, Shift + klik jednu ubere', 'tb-drawers', (e) =>
       act.drawers(s, c, e.shiftKey),
     ),
-    t('cab-rail', 'Šatní tyč (další klik odebere)', 'tb-rail', () => act.rail(s, c)),
+    t('cab-rail', 'Šatní tyč: klik přidá, Shift + klik ubere', 'tb-rail', (e) => one.rail(s, c, e.shiftKey)),
     t('cab-filler', 'Výplň (čelo bez otevírání)', 'tb-filler', set({ front: 'filler' })),
     t('cab-open', 'Otevřená (bez čela)', 'tb-open', set({ front: 'none' })),
   ];
@@ -101,7 +112,13 @@ function handles(s: Session, c: Cabinet): Tool[] {
   const [first] = act.targets(c);
   const cur = first && laidSpaces(c).spaces.find((x) => x.path.join() === first.join())?.panel.handle;
   const h = (kind: CabinetHandleKind, label: string) =>
-    t(`cab-handle-${kind}`, label, `tb-handle-${kind}`, () => act.handle(s, c, kind), cur?.kind === kind);
+    t(
+      `cab-handle-${kind}`,
+      `${label}; Shift + klik úchytku ubere`,
+      `tb-handle-${kind}`,
+      (e) => one.handleOne(s, c, kind, e.shiftKey),
+      cur?.kind === kind,
+    );
   return [
     h('bar', `Madlo${cur?.kind === 'bar' ? ` ${cur.length ?? 160} mm` : ''} (další klik = další rozteč)`),
     h('knob', 'Knoflík'),
@@ -126,9 +143,9 @@ function boards(s: Session, c: Cabinet): Tool[] {
     ),
     t(
       'cab-fillers',
-      'Dolištování: dotáhne lišty vlevo, vpravo a nahoře ke stěně, sousední skříni a stropu (šířky ve vlastnostech skříně)',
+      'Dolištování: klik dotáhne jednu lištu (vlevo, vpravo, nahoře) ke stěně, sousední skříni nebo stropu, Shift + klik poslední ubere (šířky ve vlastnostech skříně)',
       'tb-fillers',
-      () => fitFillers(s, c),
+      (e) => s.toast(one.fillerStep(s, c, e.shiftKey)),
     ),
     t(
       'cab-boards-restore',
@@ -153,31 +170,19 @@ function boards(s: Session, c: Cabinet): Tool[] {
   ];
 }
 
-const tools = (s: Session, c: Cabinet, n: number, frontOnly: act.SplitMode): Tool[][] => [
-  structure(s, c, n, frontOnly),
-  content(s, c, n),
+const tools = (s: Session, c: Cabinet, mode: one.SplitMode): Tool[][] => [
+  structure(s, c, mode),
+  content(s, c),
   hinges(s, c),
   handles(s, c),
   boards(s, c),
 ];
 
 export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
-  const [n, setN] = useState(2);
-  const [mode, setMode] = useState<act.SplitMode>('board');
-  const toggle = (m: act.SplitMode) => setMode(mode === m ? 'board' : m);
+  const [mode, setMode] = useState<one.SplitMode>('board');
+  const toggle = (m: one.SplitMode) => setMode(mode === m ? 'board' : m);
   return (
     <div class="cab-toolbar" role="toolbar" aria-label="Úpravy skříně" data-testid="cab-toolbar">
-      <label class="cab-count" title="Počet dílů, polic nebo zásuvek">
-        ×
-        <input
-          type="number"
-          min={1}
-          max={12}
-          data-testid="tb-count"
-          value={n}
-          onChange={(e) => setN(Math.min(12, Math.max(1, Math.round(Number(e.currentTarget.value) || 2))))}
-        />
-      </label>
       <IconButton
         icon="cab-front-only"
         label="Rozdělit jen dvířka: Rozdělit pak udělá jen spáru v čele (třeba dvoje dvířka nad sebou), uvnitř nepřibude police ani příčka"
@@ -185,14 +190,7 @@ export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
         pressed={mode === 'front'}
         onClick={() => toggle('front')}
       />
-      <IconButton
-        icon="cab-double"
-        label="Dělit dvojitou deskou: Rozdělit pak dá dvě desky vedle sebe (dvě skříně v jednom korpusu, každá s vlastním bokem nebo policí)"
-        testid="tb-double-split"
-        pressed={mode === 'double'}
-        onClick={() => toggle('double')}
-      />
-      {tools(s, c, n, mode).map((group, i) => (
+      {tools(s, c, mode).map((group, i) => (
         <span key={i} class="cab-toolgroup">
           {group.map((t) => (
             <IconButton

@@ -129,9 +129,11 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu 
 
 **Výběr a lišta ikon.** Klik vybere přihrádku nebo dílec v kterémkoli pohledu; další klik na stejné místo
 projde dílce pod kurzorem, **Ctrl** (nebo Shift) přidá další část. Ikony nad pohledem působí na výběr (nic
-nevybráno = celá skříň): rozdělit svisle / vodorovně na počet z políčka **×**, sloučit, srovnat, police,
-dvířka vlevo / vpravo, pár dvířek, zásuvky (klik přidá jednu, Shift + klik jednu ubere), výplň, otevřená, pant, **kóta**, smazat
-(i klávesou Delete) a zámek. Panel vpravo ukazuje jen krátké vlastnosti výběru.
+nevybráno = celá skříň): příčka / vodorovné dělení, sloučit, srovnat, police, dvířka vlevo / vpravo,
+dvířka (křídla), zásuvky, tyč, výplň, otevřená, pant, úchytky, **kóta**, smazat (i klávesou Delete) a zámek.
+Vkládá se **po jedné**: klik přidá jednu věc (polici, příčku, křídlo, zásuvku, tyč, úchytku, lištu), **Shift +
+klik** jednu ubere. Ikona *Dvířka* přidá křídlo – bez čela → dvířka → pár. Panel vpravo ukazuje jen krátké
+vlastnosti výběru.
 
 **Úchytky** jsou kování přihrádky, ne dílec: ikony *madlo* (další klik = další rozteč 96 – 320 mm),
 *knoflík*, *úchytková lišta* po horní hraně čela, *tlačný otvírač* a *bez úchytky*. Madlo dvířek je svisle
@@ -139,7 +141,7 @@ dvířka vlevo / vpravo, pár dvířek, zásuvky (klik přidá jednu, Shift + kl
 zásuvce vodorovně uprostřed. Úchytky jsou v pohledu i ve 3D a v seznamu dílců jako řádky kování (K1, K2…).
 
 **Šatní tyč** (ikona s ramínkem) je kování přihrádky: oválná tyč 30 × 15 mm přes celou světlou šířku,
-osa 60 mm pod horní deskou, uprostřed hloubky. Další klik ji odebere; v seznamu dílců je délka tyče.
+osa 60 mm pod horní deskou, uprostřed hloubky. Shift + klik ji odebere; v seznamu dílců je délka tyče.
 Tyč jde vybrat klikem v čele, řezu i půdorysu (opakovaný klik projde části pod kurzorem), Delete ji
 odebere, Ctrl+Z vrátí.
 
@@ -177,19 +179,19 @@ prodlouží (i ručně upravený); natočení se u soklu nenastavuje.
 
 **Dolištování** = lišty v líci čel, které vyplní mezeru mezi skříní a stěnou (vlevo, vpravo – od podlahy
 po vršek) a stropem (nahoře – přes celou šířku). Šířky lišt zadáš ve vlastnostech skříně (*Dolištování*,
-0 = bez lišty), nebo je ikona **Dolištování** v liště (či tlačítko *Dotáhnout ke stěně a stropu*) změří
-sama – bok ke stěně nebo sousední skříni do 300 mm, vršek ke stropu místnosti. Lišty jsou v kresbě, 3D
+0 = bez lišty), nebo je změří program – bok ke stěně nebo sousední skříni do 300 mm, vršek ke stropu
+místnosti: ikona **Dolištování** v liště dotáhne po jedné liště (vlevo, vpravo, nahoře; Shift + klik poslední
+ubere), tlačítko *Dotáhnout ke stěně a stropu* ve vlastnostech všechny strany naráz. Lišty jsou v kresbě, 3D
 i v legendě dílců (role dolištování); hlavní kóty dál ukazují rozměr korpusu.
 
 **Zdvojená deska** = dvě desky těsně vedle sebe, typicky dvě skříně v jednom korpusu, každá s vlastním
-bokem. Zapni přepínač *Dělit dvojitou deskou* (vedle *Rozdělit jen dvířka*) a rozděl svisle nebo
-vodorovně; existující příčku nebo pevnou polici vyber a ikonou *Zdvojit* ji zdvoj (další klik vrátí jednu
-desku). Mezi deskami je nulová spára, *Mezera mezi deskami* ve vlastnostech vybrané desky ji změní.
+bokem. Příčku nebo pevnou polici vyber a ikonou *Zdvojit* ji zdvoj (další klik vrátí jednu desku) –
+zdvojení je jen tato výslovná akce, dělení vždy vloží jednu desku. Mezi deskami je nulová spára, *Mezera mezi deskami* ve vlastnostech vybrané desky ji změní.
 Kresba i legenda (obě desky) počítají s oběma deskami. Dvířka každé skříně končí na své desce:
 naložená na polovině zdvojení, polonaložená v půlce své desky, vložená u jejího líce.
 
 **Police pevná a nastavitelná.** *Nastavitelná police* (ikona Police) leží na kolících v řadě děr po 32 mm:
-klik přidá, **Shift + klik** ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
+klik přidá jednu, **Shift + klik** jednu ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
 nahoru a dolů – skáče po 32 mm (Shift = volně), kóty se během tahu schovají. *Pevná police* (ikona s plnou
 deskou) je konstrukční, drží korpus a dělí přihrádku na dvě (jedna nastavitelná se stane pevnou); Shift +
 klik ji ubere. V legendě dílců jsou pevné a nastavitelné police zvlášť, kolíky (4 na polici) mezi kováním.
