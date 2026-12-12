@@ -95,6 +95,21 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await expect(page.getByTestId('view-scale')).toHaveValue('50');
   });
 
+  test('připomínka uživatele 2026-12-12: vlastní měřítko 1 : 15 a 1:25 v nabídce; Zpět vrátí původní', async ({
+    page,
+  }) => {
+    const scale = async () => Object.values((await model(page)).views)[0]?.scale;
+    await page.getByTestId('view-scale').selectOption('25');
+    expect(await scale()).toBe(25);
+    await page.getByTestId('view-scale').selectOption('custom');
+    await page.getByTestId('view-scale-custom').fill('15');
+    await page.getByTestId('view-scale-custom').press('Enter');
+    await expect(page.getByTestId('view-scale')).toHaveValue('15');
+    expect(await scale()).toBe(15);
+    await page.getByTestId('undo').click();
+    await expect(page.getByTestId('view-scale')).toHaveValue('25');
+  });
+
   test('změna měřítka a aktivní skupina anotací: nová kóta jde do zvolené skupiny', async ({ page }) => {
     await page.getByTestId('view-scale').selectOption('200');
     const m = await model(page);
