@@ -15,7 +15,7 @@ const count = (page: Page) =>
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=stresni-okna&ukazka=stresni-okna');
+  await page.goto('./?ukazka=stresni-okna');
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => window.__bim!.setView(0.06, 150, 700));
 }

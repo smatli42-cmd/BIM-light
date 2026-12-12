@@ -19,8 +19,8 @@ export const ROOF_WINDOWS_SCENE: Sample = {
   description:
     'Podkroví se sedlovou střechou 45° a krovem. Jižní rovina: dvě kyvná okna 78/118 mezi krokvemi ' +
     '(spodní hrana 1100 nad podlahou, horní nad 1850) a výklopně-kyvné 114/118 s výměnami v krovu; severní rovina: výlez ' +
-    '55/78. Funkce je za přepínačem &flags=stresni-okna. Zkus: 1) Půdorys: rám okna čárkovaně (nad řezem), ' +
-    'úhlopříčky a popis O01 / 78/118 / SH 1100. 2) Vyber okno – info box › Střešní okno: typ, výška spodní ' +
+    '55/78. Zkus: 1) Půdorys: rám okna dvojčerchovaně (nad řezem), ' +
+    'otevírání jemně čárkovaně a popis O01 / 78/118 / SH 1100. 2) Vyber okno – info box › Střešní okno: typ, výška spodní ' +
     'hrany, ukotvení, Do pole mezi krokve. 3) Změň sklon střechy (info box střechy) – okno drží výšku spodní ' +
     'hrany. 4) Přidej &3d: otvor kolmo ke střeše, nahoře vodorovné a dole svislé ostění, rám okna nad krytinou. ' +
     '5) Nástroj Střešní okno (Střecha ▸ Střešní okno) – klik do roviny střechy.',

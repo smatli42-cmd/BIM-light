@@ -18,7 +18,7 @@ const centerOf = (page: Page, id: string) =>
 
 test(`${P}: klik do roviny střechy v půdorysu vloží okno se středem v bodě kliku`, async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=stresni-okna&ukazka=stresni-okna');
+  await page.goto('./?ukazka=stresni-okna');
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => window.__bim!.setView(0.06, 150, 700));
   const before = await ids(page);
@@ -33,7 +33,7 @@ test(`${P}: klik do roviny střechy v půdorysu vloží okno se středem v bodě
 
 test(`${P}: ve 3D klik do střechy vloží okno`, async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=stresni-okna&ukazka=stresni-okna');
+  await page.goto('./?ukazka=stresni-okna');
   await page.waitForFunction(() => !!window.__bim);
   // 3D jako uživatel: Obsah › 3D otevře 3D záložku místo půdorysu.
   await page.getByText('3D', { exact: true }).last().click();

@@ -9,8 +9,7 @@ skupiny: [Střešní okno]
 **Střešní okno** leží v rovině šikmé střechy. Otvor pro něj je **kolmý ke střeše**, ne svislý jako komín:
 v tloušťce krytiny a tepelné izolace má tvar rámu okna, pod ním je **ostění** – nahoře vodorovné, dole svislé
 (víc světla do místnosti, standard výrobců). Okno je běžný **typ okna** s částí *Ve střeše* (označení rozměru
-78/118, sklon, kde je ovládání), takže má značku O01 jako ostatní okna. Funkce je zatím za přepínačem
-`&flags=stresni-okna`; ukázka [střešní okna](ukazka:stresni-okna).
+78/118, sklon, kde je ovládání), takže má značku O01 jako ostatní okna. Ukázka [střešní okna](ukazka:stresni-okna).
 
 ## Jak na to
 

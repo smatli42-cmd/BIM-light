@@ -1,7 +1,6 @@
 // Info box nástroje Okno / Dveře (katalog okna-dveře 21): výběr typu projektu nebo šablony z knihovny,
 // levé / pravé (mezerník), stav nových prvků. Šablona se do projektu zkopíruje až prvním vložením.
 import { ROOF_WINDOW_TEMPLATES, WINDOW_TEMPLATES, type WindowKind } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { roofWindowDefaults } from '../../session/roof-window-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { windowUi } from '../../session/window-state.ts';
@@ -20,9 +19,8 @@ function toRoofWindow(s: Session, type: string) {
   s.toast('Střešní okno jde jen do střechy – klikni do šikmé plochy střechy', 'ok');
 }
 
-/** Střešní typy projektu a šablony (hodnota „r:id / klíč“) – jen s přepínačem střešních oken. */
+/** Střešní typy projektu a šablony (hodnota „r:id / klíč“). */
 function RoofOptions({ s }: { s: Session }) {
-  if (!flag('stresni-okna')) return null;
   const own = Object.values(s.model.windowTypes).filter((t) => t.roof);
   const tpls = ROOF_WINDOW_TEMPLATES.filter((t) => !own.some((o) => o.library?.itemId === t.key));
   return (
