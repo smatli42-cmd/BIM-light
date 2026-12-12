@@ -216,6 +216,11 @@ const STEPS: Migrations = {
   87: (data) => data,
   // 88 → 89 (vývojová fáze): skříně (nábytek N1) – bez převodu dat, jen prázdný seznam skříní.
   88: (p) => withCabinets(p),
+  // 89 → 90 (vývojová fáze): šrafa má volitelné `units` a `module`, materiál výchozí povrch (`appearanceId`),
+  // zobrazení povrchy (`display.appearances`), prvek přepisy ploch (`surfaces`; povrchové šrafy); typ úpravy
+  // povrchu odkazuje na povrch (`appearanceId`, `align`) místo vlastního `tile` a `shade`, povrch má `format`
+  // a `scale` (Rozhodl Code 24) – nic se nepřevádí (pokyn 2026-12-09).
+  89: (data) => data,
 };
 
 /**

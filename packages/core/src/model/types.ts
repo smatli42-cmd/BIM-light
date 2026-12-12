@@ -40,7 +40,7 @@ import type { ProjectInfo } from '../project-info/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 89;
+export const SCHEMA_VERSION = 90;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
