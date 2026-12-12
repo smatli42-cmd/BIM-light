@@ -71,7 +71,9 @@ export const SLAB_ITEMS = [
     kind: 'slab',
     group: 'Desky',
     label: 'Vpusti',
-    description: 'Půdorys: vpusti ploché střechy – kroužek s křížkem (nejméně velikost písma popisu).',
+    description:
+      'Půdorys: vpusti ploché střechy – kroužek s křížkem (nejméně velikost písma popisu) se značkou typu; ' +
+      'pojistné přepady (chrlič přes atiku se šipkou ven).',
     views: ['plan'],
     line: 'projection',
     defaults: ALWAYS,

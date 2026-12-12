@@ -1,6 +1,7 @@
-// Dotaz pro AI: spád ploché střechy (plocha-strecha P1).
+// Dotazy pro AI: spád ploché střechy (plocha-strecha P1), kontrola odvodnění a typy vpustí (P3).
 import { S } from '../commands/schema.ts';
 import { slabOf } from '../commands/slab/shared.ts';
+import { checkDrainage, slabDrainageIssues, type DrainageIssue } from '../flat-roof/check.ts';
 import { drainageReport } from '../flat-roof/report.ts';
 import { defineQuery } from './types.ts';
 
@@ -14,4 +15,30 @@ export const slabDrainage = defineQuery<{ slabId: string }, unknown>({
   group: 'Plochá střecha',
   params: S.object({ slabId: S.id }, ['slabId']),
   run: (m, p) => drainageReport(m, slabOf(m, p.slabId)),
+});
+
+export const roofDrainageCheck = defineQuery<{ slabId?: string; storeyId?: string }, DrainageIssue[]>({
+  name: 'roof.drainageCheck',
+  label: 'Kontrola odvodnění',
+  description:
+    'Varování odvodnění plochých střech (STAV-plocha-strecha P3): drainCount (méně než 2 vpusti a žádný ' +
+    'pojistný přepad), drainEdge (vpusť blíž než clearance k atice nebo prostupu), drainArea (plocha k vpusti ' +
+    'nad mezí podle DN), slope (spád pod minSlope), valley (úžlabí pod minValleySlope), scupper (přepad výš ' +
+    'než vytažení hydroizolace). Hranice: project.setDrainageRules. Jen deska slabId, nebo podlaží storeyId.',
+  group: 'Plochá střecha',
+  params: S.object({ slabId: S.id, storeyId: S.id }, []),
+  run: (m, p) => (p.slabId ? slabDrainageIssues(m, slabOf(m, p.slabId)) : checkDrainage(m, p.storeyId)),
+});
+
+export const drainTypeList = defineQuery<Record<string, never>, unknown>({
+  name: 'drainType.list',
+  label: 'Typy vpustí',
+  description: 'Typy vpustí projektu: id, name (značka), kind (druh), diameter (DN) a počet vpustí s typem.',
+  group: 'Plochá střecha',
+  params: S.object({}, []),
+  run: (m) =>
+    Object.values(m.drainTypes).map((t) => ({
+      ...t,
+      count: Object.values(m.drains).filter((d) => d.typeId === t.id).length,
+    })),
 });

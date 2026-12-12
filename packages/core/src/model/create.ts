@@ -73,6 +73,7 @@ type BaseModel = Omit<
   | 'cabinetTypes'
   | 'items'
   | 'itemTypes'
+  | 'drainTypes'
   | 'groups'
   | 'groupTypes'
   | 'drafts'
@@ -184,9 +185,10 @@ function emptyProject(newId: IdGenerator, name: string): CoreProject {
   return { ...model, ...emptyParts(), views3d: { [view3d.id]: view3d } };
 }
 
-/** Prázdné části nového projektu (řezy, elektro, typy oken a dveří). */
+/** Prázdné části nového projektu (řezy, elektro, typy oken a dveří, typy vpustí). */
 const emptyParts = () => ({
   windowTypes: {},
+  drainTypes: {},
   drafts: {},
   sheets: {},
   sheetFolders: {},

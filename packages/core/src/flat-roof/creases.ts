@@ -1,14 +1,17 @@
 // Hranice ploch spádu (hřbety a úžlabí) a šipky spádu – odvozeno z tvaru spádové vrstvy (návrh plocha-strecha
 // 4: výkres střechy). Úžlabí = hrana mezi dvěma rovinami jednoho jehlanu (voda po ní teče k vpusti), hřbet =
-// hrana mezi jehlany dvou vpustí (rozvodí). Hranice obrysu se nekreslí.
+// hrana mezi jehlany dvou vpustí (rozvodí); obecně podle tvaru povrchu přes hranu (V / Λ, P3 – ruční čáry).
+// Hranice obrysu se nekreslí.
 import type { Vec2 } from '../geometry/index.ts';
-import { area, centroid, insidePolygon, type Lin } from './convex.ts';
+import { area, centroid, evalLin, insidePolygon, type Lin } from './convex.ts';
 import type { DrainSurface, SurfaceFace } from './surface.ts';
 
 export interface Crease {
   readonly kind: 'ridge' | 'valley';
   readonly a: Vec2;
   readonly b: Vec2;
+  /** Spád podél hrany v % (u úžlabí rozhoduje o odtoku, P3). */
+  readonly slope: number;
 }
 
 export interface SlopeArrow {
@@ -20,7 +23,6 @@ export interface SlopeArrow {
   readonly slope: number;
 }
 
-const drainOf = (tag: string) => tag.split(':')[0];
 const sameLin = (f: Lin, g: Lin) =>
   Math.abs(f.a - g.a) < 1e-9 && Math.abs(f.b - g.b) < 1e-9 && Math.abs(f.c - g.c) < 1e-3;
 
@@ -51,7 +53,7 @@ function merge(cs: Crease[]): Crease[] {
     for (let i = 0; i < out.length && !changed; i++)
       for (let j = i + 1; j < out.length && !changed; j++) {
         const [c, d] = [out[i] as Crease, out[j] as Crease];
-        if (c.kind !== d.kind || !collinear(c, d)) continue;
+        if (c.kind !== d.kind || !collinear(c, d) || Math.abs(c.slope - d.slope) > 1e-6) continue;
         const ends: [Vec2, Vec2][] = [
           [c.a, d.a],
           [c.a, d.b],
@@ -63,12 +65,28 @@ function merge(cs: Crease[]): Crease[] {
         const a = k < 2 ? c.b : c.a;
         const b = k % 2 === 0 ? d.b : d.a;
         out.splice(j, 1);
-        out[i] = { kind: c.kind, a, b };
+        out[i] = { kind: c.kind, a, b, slope: c.slope };
         changed = true;
       }
   }
   return out;
 }
+
+/**
+ * Úžlabí, nebo hřbet: za hranou (bod m) je povrch druhou rovinou g. Leží-li g nad prodloužením f, povrch je
+ * tam větší z obou rovin (tvar V = úžlabí), jinak menší (Λ = hřbet). Porovnává se 100 mm za hranou.
+ */
+function kindAt(f: Lin, g: Lin, m: Vec2, a: Vec2, b: Vec2): Crease['kind'] {
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const [dx, dy] = [m.x - mid.x, m.y - mid.y];
+  const l = Math.hypot(dx, dy) || 1;
+  const far = { x: mid.x + (dx / l) * 100, y: mid.y + (dy / l) * 100 };
+  return evalLin(g, far) > evalLin(f, far) ? 'valley' : 'ridge';
+}
+
+/** Spád roviny f podél úsečky a → b (%). */
+const alongSlope = (f: Lin, a: Vec2, b: Vec2) =>
+  (Math.abs(evalLin(f, b) - evalLin(f, a)) / Math.hypot(b.x - a.x, b.y - a.y)) * 100;
 
 /** Hřbety a úžlabí spádové plochy uvnitř obrysu. */
 export function creases(surface: DrainSurface, outline: readonly Vec2[]): Crease[] {
@@ -92,7 +110,7 @@ export function creases(surface: DrainSurface, outline: readonly Vec2[]): Crease
         const other = surface.planeAt(m);
         // Stejná rovina (i dvě vpusti v řadě mají společnou rovinu za koncem hřbetu) = žádná hrana.
         if (other.tag <= f.tag || sameLin(other.lin, f.lin)) continue;
-        out.push({ kind: drainOf(other.tag) === drainOf(f.tag) ? 'valley' : 'ridge', a, b });
+        out.push({ kind: kindAt(f.lin, other.lin, m, a, b), a, b, slope: alongSlope(f.lin, a, b) });
       }
     });
   }

@@ -24,6 +24,27 @@ export interface SlabDrainage {
   readonly direction?: number;
   /** K vpustem: natočení rastru jehlanů (stupně); chybí = podle nejdelší hrany obrysu. */
   readonly angle?: number;
+  /** Ruční dělicí čáry spádu (P3: hřbet, úžlabí, kontraspád – Revit Split Line, ale zadané spádem). */
+  readonly lines?: readonly DrainageLine[];
+}
+
+/**
+ * Druh dělicí čáry spádu (STAV-plocha-strecha P3, bod 8): valley = úžlabí (voda z boků k čáře a po ní
+ * k nižšímu konci), counter = kontraspád u překážky (počítá se jako úžlabí), ridge = hřbet (rozháněcí klín,
+ * vodorovný, boky se spádem).
+ */
+export type DrainageLineKind = 'valley' | 'counter' | 'ridge';
+export const DRAINAGE_LINE_KINDS: readonly DrainageLineKind[] = ['valley', 'counter', 'ridge'];
+
+export interface DrainageLine {
+  readonly kind: DrainageLineKind;
+  readonly a: Vec2;
+  readonly b: Vec2;
+  /**
+   * Spád v %: u úžlabí a kontraspádu podél čáry (chybí = hlavní spád / √2, jako úžlabí jehlanu), u hřbetu
+   * spád boků (chybí = 10 %, rozháněcí klín).
+   */
+  readonly slope?: number;
 }
 
 /** Výchozí spád hlavních ploch (%) – praxe a nejčastější spád klínů (návrh plocha-strecha 2.1). */
@@ -48,9 +69,48 @@ export interface Drain {
   readonly hostId: Id;
   /** Poloha v půdorysu (mm). */
   readonly point: Vec2;
-  /** Jmenovitá světlost (DN, mm). */
+  /** Jmenovitá světlost (DN, mm); s typem platí DN typu. */
+  readonly diameter: number;
+  /** Typ vpusti (P3, `model.drainTypes`); chybí = bez typu. */
+  readonly typeId?: Id;
+}
+
+/** Druh vpusti (návrh plocha-strecha 3): jednoúrovňová, dvouúrovňová, vyhřívaná, podtlaková. */
+export type DrainKind = 'single' | 'double' | 'heated' | 'siphonic';
+export const DRAIN_KINDS: readonly DrainKind[] = ['single', 'double', 'heated', 'siphonic'];
+export const DRAIN_KIND_NAMES: Readonly<Record<DrainKind, string>> = {
+  single: 'jednoúrovňová',
+  double: 'dvouúrovňová',
+  heated: 'vyhřívaná',
+  siphonic: 'podtlaková',
+};
+
+/** Typ vpusti (P3, Rozhodl Code 1): název = značka ve výkresu a výkazu (V1, V2…), druh a DN. */
+export interface DrainType {
+  readonly id: Id;
+  readonly name: string;
+  readonly kind: DrainKind;
   readonly diameter: number;
 }
+
+/** Hranice kontroly odvodnění v projektu (P3, akceptační list 7); chybí = výchozí. */
+export interface DrainageRules {
+  /** Nejmenší spád hlavních ploch (%), ČSN 73 1901: 1° ≈ 1,75 %. */
+  readonly minSlope: number;
+  /** Nejmenší spád úžlabí (%). */
+  readonly minValleySlope: number;
+  /** Nejmenší odstup vpusti od atiky a prostupu (mm). */
+  readonly clearance: number;
+  /** Největší plocha k vpusti DN 100 (m²); u jiného DN úměrně ploše průřezu (Rozhodl Code P3-4). */
+  readonly areaPerDrain: number;
+}
+
+export const DEFAULT_DRAINAGE_RULES: DrainageRules = {
+  minSlope: 1.75,
+  minValleySlope: 0.5,
+  clearance: 1000,
+  areaPerDrain: 250,
+};
 
 /** Výchozí světlost vpusti DN 100 (návrh plocha-strecha 3). */
 export const DEFAULT_DRAIN_DIAMETER = 100;

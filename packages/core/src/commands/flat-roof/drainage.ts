@@ -18,20 +18,17 @@ import {
 import type { Slab } from '../../slab/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { slabOf } from '../slab/shared.ts';
+import { roofSlabOf } from './shared.ts';
 import { defineCommand, fail } from '../types.ts';
+import { DRAIN_TYPE_COMMANDS, drainTypeOf } from './drain-types.ts';
+import { slabAddDrainageLine, slabRemoveDrainageLine } from './lines.ts';
+import { projectSetDrainageRules } from './rules.ts';
+import { scupperPlace } from './scupper.ts';
 
 const IDS = { type: 'array', items: S.id, minItems: 1 } as JsonSchema;
 
 export const drainOf = (m: Model, id: Id): Drain =>
   m.drains[id] ?? fail('not-found', `Vpusť ${id} neexistuje`);
-
-/** Deska s funkcí Střecha (vpusť a spád jinam nepatří). */
-function roofSlabOf(m: Model, id: Id): Slab {
-  const s = slabOf(m, id);
-  if (s.slabFunction !== 'roof')
-    fail('invalid', 'Spád a vpusti má jen deska s funkcí Střecha (slab.update slabFunction: roof)');
-  return s;
-}
 
 function inside(s: Slab, p: Vec2): Vec2 {
   const inHole = (s.holes ?? []).some((h) => pointInPolygon(p, h));
@@ -80,23 +77,25 @@ export const slabSetDrainage = defineCommand<SetDrainageParams>({
   },
 });
 
-export const drainPlace = defineCommand<{ slabId: Id; points: Vec2[]; diameter?: number }>({
+export const drainPlace = defineCommand<{ slabId: Id; points: Vec2[]; diameter?: number; typeId?: Id }>({
   name: 'drain.place',
   label: 'Vpusť',
   description:
     'Osadí vpusti (body v mm) do desky ploché střechy (funkce Střecha). Bez zadaného spádu dostane deska ' +
-    'spád k vpustem 2 %. diameter = DN (výchozí 100). Bod mimo desku = chyba.',
+    'spád k vpustem 2 %. diameter = DN (výchozí 100), typeId = typ vpusti (DN pak z typu). Bod mimo desku = chyba.',
   group: 'Plochá střecha',
   params: S.object(
     {
       slabId: S.id,
       points: { type: 'array', items: S.point, minItems: 1 },
       diameter: S.number('jmenovitá světlost DN (mm)', { exclusiveMinimum: 0 }),
+      typeId: S.id,
     },
     ['slabId', 'points'],
   ),
   run(model, p, ctx) {
     const s = roofSlabOf(model, p.slabId);
+    const type = p.typeId ? drainTypeOf(model, p.typeId) : null;
     const drains: Drain[] = p.points.map((pt) => ({
       id: ctx.newId(),
       ifcClass: 'IfcWasteTerminal',
@@ -107,7 +106,8 @@ export const drainPlace = defineCommand<{ slabId: Id; points: Vec2[]; diameter?:
       storeyId: s.storeyId,
       hostId: s.id,
       point: inside(s, pt),
-      diameter: p.diameter ?? DEFAULT_DRAIN_DIAMETER,
+      diameter: type?.diameter ?? p.diameter ?? DEFAULT_DRAIN_DIAMETER,
+      ...(type && { typeId: type.id }),
     }));
     const slab = s.drainage
       ? s
@@ -132,22 +132,31 @@ export const drainMove = defineCommand<{ drainIds: Id[]; vector: Vec2 }>({
   },
 });
 
-export const drainUpdate = defineCommand<{ drainIds: Id[]; diameter: number }>({
+export const drainUpdate = defineCommand<{ drainIds: Id[]; diameter?: number; typeId?: Id | null }>({
   name: 'drain.update',
   label: 'Vlastnosti vpusti',
-  description: 'Změní vpustem jmenovitou světlost DN (mm).',
+  description:
+    'Změní vpustem jmenovitou světlost DN (mm) nebo typ (typeId z drainType.create; null = bez typu). ' +
+    'S typem platí DN typu.',
   group: 'Plochá střecha',
-  params: S.object({ drainIds: IDS, diameter: S.number('DN (mm)', { exclusiveMinimum: 0 }) }, [
-    'drainIds',
-    'diameter',
-  ]),
+  params: S.object(
+    {
+      drainIds: IDS,
+      diameter: S.number('DN (mm)', { exclusiveMinimum: 0 }),
+      typeId: { anyOf: [S.id, { type: 'null' }] } as JsonSchema,
+    },
+    ['drainIds'],
+  ),
   run(model, p) {
-    return {
-      model: putDrains(
-        model,
-        p.drainIds.map((id) => ({ ...drainOf(model, id), diameter: p.diameter })),
-      ),
-    };
+    const type = p.typeId ? drainTypeOf(model, p.typeId) : null;
+    const out = p.drainIds.map((id) => {
+      const { typeId: _t, ...d } = drainOf(model, id);
+      const diameter = type?.diameter ?? p.diameter ?? d.diameter;
+      const keep = p.typeId === undefined ? drainOf(model, id).typeId : undefined;
+      const typeId = type?.id ?? keep;
+      return { ...d, diameter, ...(typeId && { typeId }) };
+    });
+    return { model: putDrains(model, out) };
   },
 });
 
@@ -163,4 +172,15 @@ export const drainDelete = defineCommand<{ drainIds: Id[] }>({
   },
 });
 
-export const FLAT_ROOF_COMMANDS = [slabSetDrainage, drainPlace, drainMove, drainUpdate, drainDelete] as const;
+export const FLAT_ROOF_COMMANDS = [
+  slabSetDrainage,
+  drainPlace,
+  drainMove,
+  drainUpdate,
+  drainDelete,
+  ...DRAIN_TYPE_COMMANDS,
+  slabAddDrainageLine,
+  slabRemoveDrainageLine,
+  scupperPlace,
+  projectSetDrainageRules,
+] as const;

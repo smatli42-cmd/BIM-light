@@ -235,6 +235,9 @@ const STEPS: Migrations = {
   // 94 → 95 (vývojová fáze): plochá střecha P2 – stěna má volitelné `coping` (oplechování), typ desky
   // `upturn` a `walkable` – nic se nepřevádí (pokyn 2026-12-09).
   94: (data) => data,
+  // 95 → 96 (vývojová fáze): plochá střecha P3 – prázdné `drainTypes`; vpusť má volitelné `typeId`, spád
+  // `lines`, otvor `scupper`, projekt `drainageRules` – nic jiného se nepřevádí.
+  95: (data) => ({ ...data, drainTypes: {} }),
 };
 
 /**

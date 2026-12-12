@@ -147,6 +147,7 @@ export function checkHosted(r: Report): void {
   each(r, 'drains', (d, o) => {
     checkPlaced(r, o, d);
     r.element(o, 'hostId', req(d.hostId), 'slab');
+    r.ref(o, 'typeId', 'drainTypes', d.typeId);
   });
   checkGenerators(r);
   checkGroups(r);

@@ -120,12 +120,12 @@ Akceptační list (návrh, bod 7 P3):
 6. **Kontrola – spády.** Spád 1,5 % → `slope` „Spád 1,5 % je pod 1,75 %“; ruční úžlabí se spádem 0,3 %
    → `valley` „Úžlabí má spád 0,3 % – nejméně 0,5 %“. Spád 2 % a úžlabí jehlanů (1,41 %) hlášky nemají.
 7. **Kontrola – přepad.** Přepad se spodní hranou 200 mm nad povrchem a vytažení hydroizolace 150 → `scupper`
-   „Přepad je 200 mm nad povrchem, hydroizolace je vytažená jen 150 mm“. Hranice kontrol 3–7 nastaví
+   „Přepad je 200 mm nad nejnižším místem u atik, hydroizolace je vytažená jen 150 mm“. Hranice kontrol 3–7 nastaví
    `project.setDrainageRules` (spád 1,75 %, úžlabí 0,5 %, odstup 1000 mm, plocha 250 m² na DN 100).
 8. **Dělicí čáry spádu.** `slab.addDrainageLine {slabId, kind, a, b, slope?}` (jako Revit Split Line, ale
    spádem): `valley` úžlabí – voda z boků stéká k čáře a po ní k nižšímu konci se spádem `slope`;
-   `counter` kontraspád u překážky – počítá se jako úžlabí podél ní; `ridge` hřbet – vodorovný ve výšce
-   nejvyššího bodu pod ním, boky se spádem `slope`. Půdorys a dotaz `slab.drainage` ukáží nové hřbety, úžlabí
+   `counter` kontraspád u překážky – počítá se jako úžlabí podél ní; `ridge` hřbet (rozháněcí klín za
+   prostupem) – vodorovný ve výšce nejvyššího bodu pod ním, boky se spádem `slope` (výchozí 10 %). Půdorys a dotaz `slab.drainage` ukáží nové hřbety, úžlabí
    a šipky; výška povrchu je spojitá (žádný schod). `slab.removeDrainageLine {slabId, index}` čáru smaže.
    AI: krok scénáře „přidej úžlabí, přepad a zkontroluj odvodnění“ – stejný výsledek jako myš.
 
@@ -144,7 +144,10 @@ Akceptační list (návrh, bod 7 P3):
    plochy spádu, které k ní tečou (úžlabí k vpusti u svého nižšího konce).
 5. Odstup vpusti 1 m se měří k hranám střechy u atik a k otvorům a ostrovům desky (prostupy).
 6. Kontraspád se počítá stejně jako úžlabí (voda podél překážky k nižšímu konci), liší se názvem a značkou
-   ve výkresu. Výchozí spád úžlabí = hlavní spád / √2 (jako úžlabí jehlanu), boky hřbetu = hlavní spád.
+   ve výkresu. Výchozí spád úžlabí = hlavní spád / √2 (jako úžlabí jehlanu), nejvýš hlavní spád.
+   Hřbet je **rozháněcí klín** (sedlo za prostupem, Sika: klíny do 20 %): boky výchozí 10 %, aby rychle
+   dosedly na okolní spád a nezvedly sousední vpusť. Rozvodí mezi vpustmi vzniká samo (P1), ručně se jeho
+   poloha neposouvá – posunutý hřbet by při stejném spádu na obou stranách nebyl spojitý.
 7. Hlášky odvodnění jsou varování (nebrání), jdou do `model.check` i do sekce Spád v info boxu.
 8. Přepínač `odvodneni` schová ovládání (nástroj Přepad, čáry v sekci Spád, typ vpusti, hlášky v info boxu);
    data (`drainTypes`, `drainage.lines`, `scupper`) a kresba z nich jsou bez přepínače – proto náhled
