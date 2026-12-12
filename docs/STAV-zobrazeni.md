@@ -26,6 +26,9 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
   v seznamu jinak zmizel).
 - PO3. Smazaný otevřený pohled vrátí okno do pracovního okna svého podlaží (dřív do prvního pohledu projektu).
 - PO4. Kopie kopie se jmenuje „Název (3)“, ne „Název (2) (2)“.
+- PO5. Název kopie „<název> (2)“ dává příkaz jádra `view.save`, platí tedy i bez přepínače (AI, dřívější
+  + Uložit pohled z otevřeného uloženého pohledu); dřív vznikal „Půdorys <podlaží> (n)“.
+- PO6. S přepínačem patří výčet úprav, Nastavení pohledu i zdroj „Přenést úpravy z …“ vždy otevřenému pohledu.
 
 ### Tenké čáry schodiště a zábradlí (2026-12-09, pokyn uživatele) – scéna `?ukazka=schodiste-tenke-cary`
 

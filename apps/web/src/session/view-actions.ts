@@ -8,9 +8,13 @@ import { openInActive } from './windows.ts';
 /** Pohled, jehož název se po založení hned přepisuje v Obsah › Pohledy (dokud je otevřený). */
 let renaming: Id | null = null;
 
-/** Má řádek pohledu `id` začít přepisem názvu? (Jen jednou a jen u otevřeného pohledu.) */
+/**
+ * Má řádek pohledu `id` začít přepisem názvu? Jen jednou a jen dokud je právě založený pohled otevřený: otevře-li
+ * se jiný pohled dřív, než se řádek ukázal (jiná záložka Obsahu, hledání), přepis se zapomene.
+ */
 export function takeRename(s: Session, id: Id): boolean {
-  if (renaming !== id || s.view.id !== id) return false;
+  if (renaming && s.view.id !== renaming) renaming = null;
+  if (renaming !== id) return false;
   renaming = null;
   return true;
 }
@@ -20,8 +24,9 @@ export function duplicateView(s: Session, viewId: Id): Id | null {
   const r = s.run('view.save', { viewId });
   const id = r.ok ? r.created[0] : undefined;
   if (!id) return null;
-  renaming = id;
   openInActive(s, id);
+  // Až po otevření: ovládání se překreslí později (Preact dávkuje), řádek pak přepis najde.
+  renaming = id;
   return id;
 }
 
