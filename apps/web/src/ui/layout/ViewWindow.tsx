@@ -1,12 +1,16 @@
 // E – okno pohledu (koncepce rozhraní, část 2): hlavička se záložkou pohledu, novým pohledem
 // a měřítkem, pod ní výkres; nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
 import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
+import { newViewFromWindow } from '../../session/view-actions.ts';
+import { SavedViewBar } from './SavedViewBar.tsx';
+import { ViewSelect } from './ViewSelect.tsx';
 import { DrawingCanvas } from '../../canvas/DrawingCanvas.tsx';
 import type { Controller } from '../../interaction/controller.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon, IconButton } from '../icons/Icon.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
-import { activate, setWindowView } from '../../session/windows.ts';
+import { activate } from '../../session/windows.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { useSession } from '../use-session.ts';
 import { NewView, ScaleSelect } from '../ViewControls.tsx';
@@ -51,40 +55,49 @@ export function ViewWindow(p: { s: Session; controller: Controller; index: numbe
   return <PlanWindow {...p} cls={cls} />;
 }
 
+/** Ikona nového pohledu; s přepínačem pohledy-ovladani rovnou kopie okna, která se otevře (návrh, bod 1). */
+function NewViewButton({ s, index }: { s: Session; index: number }) {
+  const [adding, setAdding] = useState(false);
+  const testid = index === s.active ? 'new-view-open' : 'new-view-open-passive';
+  if (flag('pohledy-ovladani'))
+    return (
+      <IconButton
+        icon="view-new"
+        label="Nový pohled z okna"
+        description="Uloží, co okno ukazuje, jako nový pohled (podlaží, styl, měřítko, úpravy) a hned ho otevře."
+        testid={testid}
+        onClick={() => {
+          activate(s, index);
+          newViewFromWindow(s);
+        }}
+      />
+    );
+  if (adding) return <NewView s={s} onDone={() => setAdding(false)} />;
+  return (
+    <IconButton
+      icon="view-new"
+      label="Nový pohled"
+      description="Vytvoří pohled podlaží s vlastním stylem a měřítkem (jako kopie půdorysu)."
+      testid={testid}
+      onClick={() => setAdding(true)}
+    />
+  );
+}
+
 function PlanWindow(p: { s: Session; controller: Controller; index: number; cls: string }) {
   const { s, controller, index, cls } = p;
-  const [adding, setAdding] = useState(false);
   const active = index === s.active;
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
+  const ovl = flag('pohledy-ovladani');
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
       <div class="window-head" onMouseDown={() => activate(s, index)}>
         <PlanWindowTabs s={s} index={index} />
         <span class="window-tab">
           <Icon name="plan" size={16} />
-          <select
-            data-testid={active ? 'view-select' : 'view-select-passive'}
-            value={v.id}
-            onChange={(e) => setWindowView(s, index, e.currentTarget.value)}
-          >
-            {Object.values(s.model.views).map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
+          <ViewSelect s={s} index={index} v={v} testid={active ? 'view-select' : 'view-select-passive'} />
         </span>
-        {adding ? (
-          <NewView s={s} onDone={() => setAdding(false)} />
-        ) : (
-          <IconButton
-            icon="view-new"
-            label="Nový pohled"
-            description="Vytvoří pohled podlaží s vlastním stylem a měřítkem (jako kopie půdorysu)."
-            testid={active ? 'new-view-open' : 'new-view-open-passive'}
-            onClick={() => setAdding(true)}
-          />
-        )}
+        <NewViewButton s={s} index={index} />
         <span class="spacer" />
         <ScaleSelect
           value={v.scale}
@@ -92,6 +105,7 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
           testid={active ? 'view-scale' : 'view-scale-passive'}
         />
       </div>
+      {ovl && v.saved && <SavedViewBar s={s} v={v} index={index} />}
       <main class="workspace">
         <span class="view-label">{storeyLabel(s, v.storeyId)}</span>
         <DrawingCanvas session={s} controller={controller} index={index} />

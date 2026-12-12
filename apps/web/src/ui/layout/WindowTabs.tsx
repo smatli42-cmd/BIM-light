@@ -14,6 +14,7 @@ import { activate } from '../../session/windows.ts';
 import { sheetName, sheetNumber, viewDiff, type Model } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { flag } from '../../flags.ts';
 import type { IconName } from '../icons/paths.ts';
 
 function tabIcon(s: Session, t: ViewTab): IconName {
@@ -69,6 +70,16 @@ function TabMark({ s, t }: { s: Session; t: ViewTab }) {
   ) : null;
 }
 
+/** „· pracovní“ u záložky pracovního okna podlaží (návrh ovládání pohledů, bod 4; přepínač pohledy-ovladani). */
+function WorkingMark({ s, t }: { s: Session; t: ViewTab }) {
+  if (t.kind !== 'plan' || s.model.views[t.id]?.saved !== false || !flag('pohledy-ovladani')) return null;
+  return (
+    <span class="tab-working" data-testid="tab-working">
+      · pracovní
+    </span>
+  );
+}
+
 export function WindowTabs(p: {
   s: Session;
   tabs: readonly ViewTab[];
@@ -95,6 +106,7 @@ export function WindowTabs(p: {
             >
               <Icon name={tabIcon(s, t)} size={14} />
               <span>{label}</span>
+              <WorkingMark s={s} t={t} />
               <TabMark s={s} t={t} />
             </button>
             {p.tabs.length > 1 && (

@@ -104,3 +104,77 @@
   width: auto;
   margin: 0;
 }
+/* Ovládání pohledů jako v Revitu (návrh ovládání pohledů, přepínač pohledy-ovladani): otevřený pohled, ⋯, nabídka,
+   tlačítka nového pohledu, pruh uloženého pohledu v okně a „· pracovní“ v záložce. */
+.view-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.view-row {
+  position: relative;
+}
+.view-row.view-open {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.view-row.view-open .content-name {
+  font-weight: 700;
+}
+.view-open-tag {
+  flex: none;
+  font-size: 0.75em;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 0.25rem;
+}
+.panel .content-list .view-row button.view-more {
+  flex: none;
+  width: auto;
+  padding: 0.1rem 0.4rem;
+}
+.view-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+  padding: 0.2rem;
+}
+.panel .content-list .view-menu button {
+  justify-content: flex-start;
+  text-align: left;
+}
+.view-menu button.danger {
+  color: var(--danger);
+}
+.saved-view-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.85em;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--accent-ring);
+}
+.saved-view-bar-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.tab-working {
+  /* Zúží se dřív než název podlaží (lišta záložek se při víc záložkách zužuje). */
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
