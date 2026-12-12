@@ -42,7 +42,9 @@ Nic se neruší: hromadné změny (zaškrtávátka), složky, výčet úprav, z�
   okno → pravé tlačítko Smazat).
 - Ukázka `?ukazka=pohledy-ovladani`, nápověda `ulozene-pohledy.md` přepsaná jednoduše krok za krokem.
 
-**Rozhodl Code** (zapíšu do `STAV-zobrazeni.md`): klik otevírá (Revit otevírá dvojklikem, ale podlaží zde už
-otevírá klik – jednotnost); smazání bez otázky kromě pohledu na výkresu (Revit se ptá jen tehdy).
+**Rozhodnutí uživatele 2026-12-12:** návrh schválen; **jeden klik v seznamu pohled rovnou otevře** („Ano,
+jedním klikem“).
 
-**Otázka:** Má klik v seznamu pohled rovnou otevřít (návrh), nebo jen vybrat a otevírat dvojklikem jako v Revitu?
+**Rozhodl Code** (zapíšu do `STAV-zobrazeni.md`): smazání bez otázky kromě pohledu na výkresu (Revit se ptá
+jen tehdy); filtr seznamu je při zapnutém přepínači výchozí „Všechny sady“ (Revit ukazuje všechny pohledy –
+nový pohled jiného stylu by jinak v seznamu zmizel).

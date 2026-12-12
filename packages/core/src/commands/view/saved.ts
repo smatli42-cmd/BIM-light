@@ -25,13 +25,14 @@ export const viewSave = defineCommand<{ viewId: Id; name?: string }>({
   label: 'Uložit pohled',
   description:
     'Uloží pohled z okna (pracovního i uloženého): stejné podlaží a nastavení zobrazení, pevně. Výchozí ' +
-    'název „Půdorys <podlaží>“.',
+    'název „Půdorys <podlaží>“, u uloženého pohledu kopie „<název> (2)“ (Duplikovat).',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, name: { type: 'string' } }, ['viewId']),
   run(model, p, ctx) {
     const src = viewOf(model, p.viewId);
     const storey = storeyOf(model, src.storeyId);
-    const name = p.name?.trim() || freeViewName(model, `Půdorys ${storey.name}`);
+    const base = src.saved ? src.name.replace(/ \(\d+\)$/, '') : `Půdorys ${storey.name}`;
+    const name = p.name?.trim() || freeViewName(model, base);
     const view: View = { ...src, ...settingsOf(src), id: ctx.newId(), name, saved: true };
     return { model: putView(model, view), created: [view.id] };
   },
@@ -64,7 +65,9 @@ export const viewRename = defineCommand<{ viewId: Id; name: string }>({
 export const viewDelete = defineCommand<{ viewId: Id }>({
   name: 'view.delete',
   label: 'Smazat pohled',
-  description: 'Smaže uložený pohled. Pracovní okno podlaží smazat nejde (zanikne se smazáním podlaží).',
+  description:
+    'Smaže uložený pohled. Pracovní okno podlaží smazat nejde (zanikne se smazáním podlaží). Je-li pohled na ' +
+    'výkresu (view.list › sheets), zůstane tam prázdné místo „chybí pohled“ – nejdřív se zeptej uživatele.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id }, ['viewId']),
   run(model, p) {
