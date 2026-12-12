@@ -167,6 +167,7 @@ function emptyProject(newId: IdGenerator, name: string): CoreProject {
     elements: {},
     openings: {},
     slabOpenings: {},
+    drains: {},
     rooms: {},
     roomCategories: defaultRoomCategories(),
     coveringTypes: covering.types,

@@ -11,6 +11,7 @@ import { roofOf } from '../commands/roof/shared.ts';
 import { beamOf, lockIfGenerated } from '../commands/beam/shared.ts';
 import { dropPlace } from '../beam/follow.ts';
 import { mirrorSlabEdges } from '../railing/edge-remap.ts';
+import { carryDrains, copyDrains, mappedDrainage } from '../flat-roof/carry.ts';
 import { relinkByContact } from '../slab/contact-edges.ts';
 import { detachedSegments, followsWalls } from '../slab/edge-path.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -81,7 +82,8 @@ export const slabShaper: Shaper = {
     const along = Object.values(model.slabOpenings)
       .filter((o) => o.hostIds.every((h) => set.has(h)))
       .map((o) => ({ ...o, outline: mapOutline(t, o.outline) }));
-    const m = putSlabOpenings(model, along);
+    // Vpusti a směr spádu jdou s deskou (plocha-strecha P1).
+    const m = carryDrains(putSlabOpenings(model, along), set, (p) => mapPt(t, p));
     const shaped = putElements(
       m,
       ids.map((id) => shapedSlab(m, slabOf(m, id), t)),
@@ -90,16 +92,19 @@ export const slabShaper: Shaper = {
     return liftSlabs(t.mirrored ? mirrorSlabEdges(shaped, set) : shaped, all, t.z);
   },
   copy(model, ids, ts, ctx, maps) {
+    let m = model;
     const copies = ts.flatMap((t, i) =>
       ids.map((id) => {
         // Kopie: vazby hran podle dotyku v novém místě (obvykle žádné; se stěnami na kopiích stěn).
-        const s = shapedSlab(model, slabOf(model, id), t);
+        const f = (p: Vec2) => mapPt(t, p);
+        const s = mappedDrainage(shapedSlab(model, slabOf(model, id), t), f);
         const c = { ...s, id: ctx.newId(), topOffset: s.topOffset + t.z };
         maps[i]?.set(id, c.id);
+        m = copyDrains(m, id, c.id, f, ctx.newId);
         return c;
       }),
     );
-    return { model: putElements(model, copies), created: copies.map((s) => s.id) };
+    return { model: putElements(m, copies), created: copies.map((s) => s.id) };
   },
 };
 

@@ -67,7 +67,7 @@ export const planLevelDimList = defineQuery<{ storeyId?: string }, unknown>({
       .map((d) => {
         const style = Object.values(m.views).find((v) => v.storeyId === d.storeyId)?.styleId;
         const lines = planLevelTexts(m, d, style ? m.display.styles[style] : undefined);
-        const z = d.marker === 'box' ? levelZ(m, d.ref) : null;
+        const z = d.marker === 'box' ? levelZ(m, d.ref, { point: planLevelPoint(m, d) }) : null;
         return { ...d, point: planLevelPoint(m, d), z, lines, text: lines?.[0] ?? null };
       }),
 });

@@ -44,4 +44,36 @@ export const SLAB_ITEMS = [
     line: 'layer',
     defaults: ALWAYS,
   },
+  {
+    key: 'slab.drainageLines',
+    kind: 'slab',
+    group: 'Desky',
+    label: 'Hřbety a úžlabí spádu',
+    description:
+      'Půdorys: hranice rovinných ploch spádové vrstvy ploché střechy – hřbety (rozvodí) a úžlabí ' +
+      '(navrh-plocha-strecha 4), čárkovaně jako tvar pod hydroizolací.',
+    views: ['plan'],
+    line: 'hidden',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'slab.drainageArrows',
+    kind: 'slab',
+    group: 'Desky',
+    label: 'Šipky spádu',
+    description: 'Půdorys: v každé ploše ploché střechy šipka ve směru stékání s hodnotou spádu („2 %“).',
+    views: ['plan'],
+    line: 'projection',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'slab.drains',
+    kind: 'slab',
+    group: 'Desky',
+    label: 'Vpusti',
+    description: 'Půdorys: vpusti ploché střechy – kroužek s křížkem (nejméně velikost písma popisu).',
+    views: ['plan'],
+    line: 'projection',
+    defaults: ALWAYS,
+  },
 ] as const satisfies readonly DrawItem[];

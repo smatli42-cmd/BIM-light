@@ -20,6 +20,7 @@ import { TileOriginTool } from './tile-origin-tool.ts';
 import { RoomTool } from './room-tool.ts';
 import { DormerTool } from './dormer-tool.ts';
 import { RoofWindowTool } from './roof-window-tool.ts';
+import { DrainTool } from './drain-tool.ts';
 import { StairTool } from './stair-tool.ts';
 import { RailingTool } from './railing-tool.ts';
 import { CabinetTool } from './cabinet-tool.ts';
@@ -81,6 +82,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   roof: (s) => (roofDefaults(s).method === 'building' ? new RoofBuildingTool(s) : new SlabTool(s, 'roof')),
   dormer: (s) => new DormerTool(s),
   roofWindow: (s) => new RoofWindowTool(s),
+  drain: (s) => new DrainTool(s),
   stair: (s) => new StairTool(s),
   railing: (s) => new RailingTool(s),
   cabinet: (s) => new CabinetTool(s),

@@ -5,10 +5,14 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { ElementBase, LibraryRef } from '../model/types.ts';
+import type { SlabDrainage } from '../flat-roof/types.ts';
 
-/** Funkce desky: nosná deska (strop, základová deska), skladba podlahy, strop podkroví (napojí se na střechu). */
-export type SlabFunction = 'structure' | 'floor' | 'ceiling';
-export const SLAB_FUNCTIONS: readonly SlabFunction[] = ['structure', 'floor', 'ceiling'];
+/**
+ * Funkce desky: nosná deska (strop, základová deska), skladba podlahy, strop podkroví (napojí se na střechu),
+ * plochá střecha (IfcSlab ROOF, plocha-strecha P1 – spád, vpusti).
+ */
+export type SlabFunction = 'structure' | 'floor' | 'ceiling' | 'roof';
+export const SLAB_FUNCTIONS: readonly SlabFunction[] = ['structure', 'floor', 'ceiling', 'roof'];
 
 /**
  * Napojení stropu na šikmou střechu (pokyn uživatele 2026-12-01, vzor Archicad, základ 24): uložený vztah,
@@ -84,6 +88,8 @@ export interface Slab extends ElementBase {
   readonly topOffset: number;
   /** Napojení na šikmou střechu (strop podkroví); slab-roof/. */
   readonly roofJoin?: SlabRoofJoin;
+  /** Spád ploché střechy (funkce `roof`, plocha-strecha P1); tvar spádové vrstvy v `flat-roof/`. */
+  readonly drainage?: SlabDrainage;
 }
 
 /** Typ desky: skladba (sdílená se stěnami a střechami, koncepce rozhraní 11a) + značka. */

@@ -51,6 +51,7 @@ export type ToolId =
   | 'roof'
   | 'dormer'
   | 'roofWindow'
+  | 'drain'
   | 'stair'
   | 'railing'
   | 'cabinet'

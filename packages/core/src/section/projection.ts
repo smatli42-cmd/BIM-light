@@ -23,6 +23,7 @@ import { partZone, toFrame, type SectionFrame } from './frame.ts';
 import { frontDepth, zoneRings, type FrontDepth } from './front.ts';
 import type { PointDepth } from './surface-depth.ts';
 import type { SectionRange } from './types.ts';
+import { slopedSlabSilhouette } from '../flat-roof/section.ts';
 
 export interface Projected {
   readonly elementId: Id;
@@ -123,6 +124,8 @@ export function slabProjection(
   if (!e) return null;
   const front = frontDepth(zoneRings(f, plan));
   const lv = slabLevels(model, slab);
-  const shapes = cropToRange(planePolygon(rect(e.u0, lv.bottom, e.u1, lv.top)), range);
+  const body =
+    slopedSlabSilhouette(model, slab, f, e.u0, e.u1) ?? planePolygon(rect(e.u0, lv.bottom, e.u1, lv.top));
+  const shapes = cropToRange(body, range);
   return shapes.length ? { elementId: slab.id, depth: e.depth, shapes, front } : null;
 }

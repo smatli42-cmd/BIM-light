@@ -144,6 +144,10 @@ export function checkHosted(r: Report): void {
     r.ref(o, 'typeId', 'electroTypes', req(e.typeId));
     if (e.host.kind === 'wall') r.element(o, 'host.wallId', req(e.host.wallId), 'wall');
   });
+  each(r, 'drains', (d, o) => {
+    checkPlaced(r, o, d);
+    r.element(o, 'hostId', req(d.hostId), 'slab');
+  });
   checkGenerators(r);
   checkGroups(r);
 }

@@ -12,6 +12,7 @@ import type { DisplaySettings, GraphicEffect } from '../style/types.ts';
 import type { View } from '../view/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
+import type { Drain } from '../flat-roof/types.ts';
 import type { View3d } from '../view-3d/types.ts';
 import type { Category } from './categories.ts';
 import type { SurfaceOverrides } from '../surface-pattern/override.ts';
@@ -42,7 +43,7 @@ import type { Sheet, SheetFolder } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 93;
+export const SCHEMA_VERSION = 94;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -213,6 +214,8 @@ export interface Model {
   readonly windowTypes: Readonly<Record<Id, WindowType>>;
   /** Otvory v deskách (D3, základ 19): svislý řez, obrys v půdorysu, hostitelé = desky. */
   readonly slabOpenings: Readonly<Record<Id, SlabOpening>>;
+  /** Vpusti plochých střech (plocha-strecha P1): bod v desce s funkcí Střecha, hostitel `hostId`. */
+  readonly drains: Readonly<Record<Id, Drain>>;
   /** Místnosti (IfcSpace, prvky stavby 9): bod uvnitř, číslo, název; obrys se počítá ze stěn. */
   readonly rooms: Readonly<Record<Id, Room>>;
   /** Kategorie (funkce) místností: barva a druh plochy (Archicad Zone Category). */

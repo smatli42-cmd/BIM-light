@@ -6,6 +6,7 @@ import {
   ceilingSolids,
   slabCutsByWalls,
   slabLevels,
+  slopedSlabMeshes,
   type Model,
   type Slab as SlabElement,
   type Vec2,
@@ -25,6 +26,8 @@ export function slabSolids(
 ): Solid[] {
   const joined = slab.roofJoin ? joinedSolids(model, slab, [...holes, ...(slab.holes ?? [])]) : [];
   if (joined.length) return joined;
+  const sloped = slopedSolids(model, slab);
+  if (sloped) return sloped;
   const type = model.slabTypes[slab.typeId];
   const comp = type ? model.compositions[type.compositionId] : undefined;
   if (!comp) return [];
@@ -61,6 +64,25 @@ export function slabSolids(
       },
     ];
   });
+}
+
+/** Deska ploché střechy se spádem (plocha-strecha P1): vrstvy jako obecná tělesa z jádra. */
+function slopedSolids(model: Model, slab: SlabElement): Solid[] | null {
+  const meshes = slopedSlabMeshes(model, slab);
+  return (
+    meshes?.map((l) => {
+      const mat = l.materialId ? model.materials[l.materialId] : undefined;
+      return {
+        elementId: slab.id,
+        materialId: l.materialId,
+        color: mat?.color ?? FALLBACK_COLOR,
+        opacity: materialOpacity(mat),
+        slabs: [],
+        mesh: l.mesh,
+        edges: l.edges,
+      };
+    }) ?? null
+  );
 }
 
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);

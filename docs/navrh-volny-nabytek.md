@@ -265,6 +265,73 @@ kreslení rovin myší:
 - Šablona je **data** (ne kód), uložená v projektu a přenositelná jako ostatní typy; vestavěné šablony
   P1 / P2 zůstávají.
 
+### 4.11 Požadavky na importované 3D modely (P5, rozhodnutí uživatele 2026-12-12)
+
+Zadání pro modely z 3ds Max. Upraví se, kdyby při zkoušce něco nefungovalo. Cíl: čistý obrys v půdorysu,
+správný řez, hladké 3D bez viditelné trojúhelníkové sítě, materiály vyměnitelné za knihovní, údaje pro výkaz
+a IFC.
+
+**Soubor a export**
+- **GLB (glTF 2.0 binary)**, jeden soubor = jeden typ výrobku, textury uvnitř.
+- Export glTF exportérem Maxu (nativní nebo Babylon), Y-up, s normálami a UV.
+- Bez komprese Draco, meshopt a KTX2.
+- Kontrola Khronos glTF-Validator (0 chyb) a prohlížečem glTF.
+- Název souboru bez diakritiky a mezer `kategorie_vyrobce_nazev_SxHxV.glb`.
+
+**Jednotky, osy, vkládací bod**
+- **GLB je vždy v metrech** (specifikace glTF). V Maxu se modeluje v mm ve skutečné velikosti, exportér
+  převede na metry, import převede zpět na mm.
+- Kontrola po exportu: obálka v prohlížeči v metrech (židle 0,45 × 0,52 × 0,82). Vyjde-li 450 × 520 × 820,
+  exportér jednotky nepřevedl (měřítko exportu 0,001).
+- Reset XForm a Collapse; žádné nerovnoměrné ani záporné měřítko.
+- Předek míří k pohledu Front (v Maxu −Y, v glTF +Z).
+- **Vkládací bod** = střed zadní hrany půdorysné obálky na podlaze; spodek modelu na Z = 0. Výšku nad
+  podlahou nastavuje BIM-light (`elevation`), ne model.
+- Jeden soubor = jedna pevná velikost; model se v programu nenatahuje.
+
+**Geometrie**
+- **Uzavřená tělesa** (manifold) u všeho, co se může řezat (korpus, deska, sedák, opěradlo, nohy). Jinak
+  program nesestaví obrys a výplň řezu; otevřené plochy jen u tenkých věcí (přehoz, záclona).
+- Bez dvojitých a vnitřních ploch, otočených normál a degenerovaných trojúhelníků; modifikátory zhroutit.
+- Rozpočet trojúhelníků: drobnost do 10 000, židle a stůl do 20 000, pohovka a postel do 50 000, strop
+  100 000. Soubor do 5 MB (výjimečně 10 MB).
+- Detaily neviditelné z 1–2 m vynechat nebo dát do normálové textury.
+
+**Hladkost a hrany**
+- Správné smoothing groups (oblé plochy jedna skupina, ostrá hrana skupinu přeruší; nebo Auto Smooth
+  30–45°). Normály se exportují, nepočítají znovu.
+- Program kreslí čáry jen na ostrých hranách (lom normály); na oblých plochách nic.
+
+**Materiály**
+- Jen Physical Material (PBR metallic-roughness), bez V-Ray, Corony a procedurálních map (zapéct).
+- Mapy Base Color, Normal, Roughness / Metallic, volitelně AO; JPG nebo PNG, mocnina dvou, běžně 1024 px,
+  nejvýš 2048 px.
+- **UV v reálném měřítku: 1 jednotka UV = 1 m**, dřevo s vláknem podél delší strany dílu. Jinak knihovní
+  materiál po výměně nesedí velikostí ani směrem.
+- **Název materiálu = role:** `role_calouneni`, `role_drevo`, `role_kov`, `role_sklo`, `role_deska`,
+  `role_nohy`, `role_plast`, `role_kamen`, `role_zrcadlo`, `role_textil`, `role_svetlo` (emissive).
+  Stejná role = jeden měnitelný materiál; výchozí vzhled je z modelu.
+- Průhlednost jen u skla (alpha nebo transmission).
+
+**Části a scéna**
+- Objekty pojmenované po částech bez diakritiky (`korpus`, `sedak`, `operadlo`, `nohy`, `polstar_01`…).
+- Bez kamer, světel, helperů, spline, skrytých objektů, animací, skin a morph.
+
+**Údaje pro BIM**
+- Do extras kořenového uzlu, jinak do souboru `stejny_nazev.bimlight.json` vedle GLB.
+- Pole: `nazev`, `kategorie`, `ifc { trida: IfcFurniture, predefinedType }`, `vyrobce`, `kod_vyrobku`,
+  `popis`, `rozmery_mm { sirka, hloubka, vyska }`, volitelně `vyska_sedu_mm`, `role { role_x: popis }`,
+  `verze`.
+- `predefinedType` podle IFC 4: CHAIR, TABLE, DESK, SOFA, BED, SHELF, FILECABINET, TECHNICALCABINET,
+  USERDEFINED.
+- Import porovná obálku s `rozmery_mm`; rozdíl nad 2 mm, hlavně násobek 1000, ohlásí jako chybu.
+- 2D značka se nedodává – program ji vygeneruje ze 3D a jde upravit v editoru značky.
+
+**Zkušební sada** (každý model: GLB, případně JSON, výstup validátoru, snímek s rozměry obálky v metrech)
+1. Jídelní židle (dřevo + čalouněný sedák, zaoblené hrany).
+2. Pohovka (měkké tvary, polštáře, látka s normálovou mapou).
+3. Konferenční stolek se skleněnou deskou a kovovou podnoží.
+
 ## 5. Rozhodl Code (k potvrzení)
 
 1. **Parametry na typu, vybrané rozměry na kusu** (Revit typ + instance, základ 1): typ = šablona + parametry
@@ -287,7 +354,7 @@ kreslení rovin myší:
 | P2b – vlastní šablony | Šablona jako data: míry, vzorce, díly s rolí materiálu; editor šablony s náhledem a kótami měr; sestavení šablony AI z popisu (kap. 4.10). | Uživatel si udělá vlastní parametrický kus. |
 | P3 – výstupy | Výkaz nábytku, IFC `IfcFurniture` s typem, export do 3ds Max se jmény (spolu s exportem modelu). | Výkaz a vizualizace. |
 | P4 – sloučení s I2 / I3 | Doplňky a zařizovací předměty jako předměty se symbolem (podle pořadí 4.6). | Jeden prvek pro vše. |
-| P5 – import a vlastní značka | Import glTF / OBJ / IFC jako typ předmětu (3D + vygenerovaný obrys), „Uložit 2D kresbu jako značku“. | Katalogový nábytek výrobců. |
+| P5 – import a vlastní značka | Import GLB (požadavky na modely kap. 4.11), případně OBJ / IFC, jako typ předmětu (3D + vygenerovaný obrys), „Uložit 2D kresbu jako značku“. | Katalogový nábytek výrobců. |
 
 ## 7. Otázka pro uživatele
 
