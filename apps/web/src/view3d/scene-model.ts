@@ -31,6 +31,7 @@ import { boxPlanes, cutSegments } from './clip-mesh.ts';
 import { resolveOverlaps } from './overlaps.ts';
 import { patchLook, patchSolid } from './patches.ts';
 import { slabSolids } from './slab-solids.ts';
+import { copingSolids } from './coping-solids.ts';
 import { roofSolids3d } from './roof-solids.ts';
 import { beamSolids3d } from './beam-solids.ts';
 import { shownStairs, stairSolids3d } from './stair-solids.ts';
@@ -118,6 +119,7 @@ export function modelSolids(
       .filter(want)
       .flatMap((w) => [
         ...surfaced(model, view, w, wallSolids(shown.model, w)),
+        ...copingSolids(shown.model, w),
         ...patchesOf(shown.model, view, w),
       ]),
     ...slabs.flatMap((d) => surfaced(model, view, d, slabSolids(model, d, slabHoles(model, view, d.id)))),

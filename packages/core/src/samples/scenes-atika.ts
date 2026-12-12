@@ -11,7 +11,7 @@ export const PARAPET_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-12',
   description:
-    'S přepínači ?flags=atika,plocha-strecha. Zkus: 1) Obsah → Řezy → Řez A: u obou atik hydroizolace ' +
+    'S přepínačem ?flags=atika. Zkus: 1) Obsah → Řezy → Řez A: u obou atik hydroizolace ' +
     'vytažená 150 mm nad štěrk, na koruně plech se spádem do střechy a okapními nosy. 2) Podlaží Střecha: ' +
     'obrys oplechování 50 mm za líci atiky. 3) Klikni na atiku: sekce Oplechování koruny – přesahy, spád, ' +
     'materiál; „Atika nad střechou“. 4) Výška atiky 550 (Výška a úroveň): v sekci se objeví varování ' +
