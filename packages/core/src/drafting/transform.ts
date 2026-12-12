@@ -40,6 +40,11 @@ export function mapShape(s: DraftShape, f: PointMap, mirrored: boolean): DraftSh
         boundary: mapDraftPath(s.boundary, f, mirrored),
         holes: s.holes.map((h) => mapDraftPath(h, f, mirrored)),
       };
+    // Text zůstává vodorovný a čitelný i po otočení a zrcadlení (Archicad: text bez natočení).
+    case 'text':
+      return { ...s, at: f(s.at) };
+    case 'label':
+      return { ...s, tip: f(s.tip), elbow: f(s.elbow) };
   }
 }
 
@@ -59,6 +64,10 @@ export function shapeVertices(s: DraftShape): Vec2[] {
       return [s.center, polar(s.center, s.radius, 0)];
     case 'hatch':
       return [...s.boundary.points, ...s.holes.flatMap((h) => h.points)];
+    case 'text':
+      return [s.at];
+    case 'label':
+      return [s.tip, s.elbow];
   }
 }
 
@@ -93,5 +102,9 @@ export function withVertex(s: DraftShape, index: number, to: Vec2): DraftShape {
       });
       return { ...s, holes };
     }
+    case 'text':
+      return { ...s, at: to };
+    case 'label':
+      return index === 0 ? { ...s, tip: to } : { ...s, elbow: to };
   }
 }

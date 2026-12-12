@@ -33,6 +33,10 @@ export interface DraftHost {
     guides: readonly Vec2[],
   ): DraftSnap;
   px(n: number): number;
+  /** Bod výkresu na obrazovce (pole pro text textu a popisky). */
+  toScreen?(p: Vec2): Vec2;
+  /** Předvyplněný text popisky podle hrotu (dílec skříně v řezu, STAV-interier 3). */
+  labelText?(tip: Vec2): string | null;
   /** Místo draft.create (stěna z obrysu, STAV-steny-tvar): hotový tvar převezme hostitel. */
   commit?(shape: DraftShape): void;
 }
@@ -129,7 +133,23 @@ export class DraftEngine {
     if (this.points.length < pointsNeeded(this.kind, this.d)) return;
     const shape = shapeFromPoints(this.kind, this.d, this.points);
     this.points = [];
+    if (shape?.kind === 'text' || shape?.kind === 'label') return this.askText(shape);
     if (shape) this.create(shape);
+  }
+
+  /** Text a popiska: pole pro text u vloženého bodu, Enter vytvoří (prázdný text nic). */
+  private askText(shape: Extract<DraftShape, { kind: 'text' | 'label' }>) {
+    const at = shape.kind === 'text' ? shape.at : shape.elbow;
+    const initial = shape.kind === 'label' ? (this.host.labelText?.(shape.tip) ?? '') : '';
+    this.s.valueEdit = {
+      at: this.host.toScreen?.(at) ?? { x: 200, y: 200 },
+      value: initial,
+      text: true,
+      commit: (text) => {
+        if (text.trim()) this.create({ ...shape, text: text.trim() });
+      },
+    };
+    this.s.changed();
   }
 
   private addSegment(q: Vec2, closing: boolean) {

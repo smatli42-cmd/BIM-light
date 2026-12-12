@@ -65,6 +65,8 @@ export type ToolId =
   | 'draftCircle'
   | 'draftRect'
   | 'draftHatch'
+  | 'draftText'
+  | 'draftLabel'
   | 'tileOrigin';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */

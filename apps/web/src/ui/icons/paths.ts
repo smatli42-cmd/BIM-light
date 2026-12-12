@@ -188,6 +188,9 @@ const OWN_ICONS = {
   'draft-line': ['M4 18L20 6'],
   'draft-polyline': ['M3 18l5-9 6 6 7-10'],
   'draft-arc': ['M4 19A15 15 0 0 1 19 4', 'M4 19h.01'],
+  // Text (písmeno T) a popiska (tečka, odkazová čára se zalomením, polička) – STAV-interier 2, 3.
+  'draft-text': ['M5 6h14', 'M12 6v13', 'M9 19h6'],
+  'draft-label': ['c:5,18,1.4', 'M5 18l7-9h8', 'M13 6h6'],
   // Metody 2D kresby (info box D): oblouk třemi body / středem, kružnice středem / třemi body.
   'arc-3pt': ['M4 18A10 10 0 0 1 20 10', 'c:4,18,1.2', 'c:10.4,10.6,1.2', 'c:20,10,1.2'],
   'arc-center': ['M18 18A12 12 0 0 0 6 6', 'M6 18h12', 'c:6,18,1.2'],

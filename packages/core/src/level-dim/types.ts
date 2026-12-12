@@ -31,7 +31,9 @@ export type LevelRef =
    * Podesta schodiště (K5): `zone` = zóna podesty ve stopě; čistá = horní líc (nášlap), `rough` = hrubá
    * (horní líc nosné konstrukce pod pochozí vrstvou, stair/levels.ts). Jde se schodištěm.
    */
-  | { readonly kind: 'stair'; readonly stairId: Id; readonly zone: number; readonly rough?: boolean };
+  | { readonly kind: 'stair'; readonly stairId: Id; readonly zone: number; readonly rough?: boolean }
+  /** Horní / spodní hrana dílce skříně (STAV-interier 1): jde se skříní, smazaný dílec kótu smaže. */
+  | { readonly kind: 'board'; readonly cabinetId: Id; readonly boardId: Id; readonly edge: 'top' | 'bottom' };
 
 /**
  * Tvar značky výškové kóty v řezu: praporek (ČSN 01 3420, výchozí), nebo otevřená šipka se svislou odkazovou

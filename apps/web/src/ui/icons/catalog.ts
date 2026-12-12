@@ -76,6 +76,8 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'draft-line': ['prvky', 'Paleta C – Čára (2D kresba)'],
   'draft-polyline': ['prvky', 'Paleta C – Řetězová čára (2D kresba)'],
   'draft-arc': ['prvky', 'Paleta C – Oblouk / kružnice (2D kresba)'],
+  'draft-text': ['prvky', 'Paleta C – Text (2D kresba, STAV-interier 2)'],
+  'draft-label': ['prvky', 'Paleta C – Popiska (2D kresba, STAV-interier 3)'],
   bulb: ['prvky', 'Karta elektro prvku; 3D Zobrazit skryté'],
   // Metody a tvary (info box D, plovoucí nabídka I)
   'select-box': ['metody', UNUSED],

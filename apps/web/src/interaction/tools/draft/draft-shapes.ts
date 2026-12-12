@@ -1,6 +1,6 @@
 // Tvar 2D kresby z kliknutých bodů podle metody (Archicad: Oblouk třemi body / středem, Kružnice středem
 // a poloměrem / třemi body, Obdélník dvěma rohy / natočený, Šrafa mnohoúhelníkem / obdélníkem). Jen výpočet.
-import { circleCenter, type DraftPath, type DraftShape, type Vec2 } from '@bim-light/core';
+import { circleCenter, DRAFT_TEXT_HEIGHT, type DraftPath, type DraftShape, type Vec2 } from '@bim-light/core';
 import type { DraftDefaults } from '../../../session/draft-defaults.ts';
 import type { DraftToolKind } from './draft-kinds.ts';
 
@@ -9,7 +9,8 @@ const d2 = (a: Vec2, b: Vec2) => Math.hypot(b.x - a.x, b.y - a.y);
 
 /** Kolik bodů metoda potřebuje (řetězová čára a šrafa mnohoúhelníkem = neomezeně, 0). */
 export function pointsNeeded(kind: DraftToolKind, d: DraftDefaults): number {
-  if (kind === 'line') return 2;
+  if (kind === 'text') return 1;
+  if (kind === 'line' || kind === 'label') return 2;
   if (kind === 'arc') return 3;
   if (kind === 'circle') return d.circle === 'center' ? 2 : 3;
   if (kind === 'rect') return d.rect === '2pt' ? 2 : 3;
@@ -61,7 +62,10 @@ export function shapeFromPoints(
   p: readonly Vec2[],
 ): DraftShape | null {
   const [a, b, c] = p;
+  // Text a popiska: text doplní pole po posledním kliku (náhled s „…“).
+  if (kind === 'text' && a) return { kind: 'text', at: a, text: '…', height: DRAFT_TEXT_HEIGHT };
   if (!a || !b || d2(a, b) < 1) return null;
+  if (kind === 'label') return { kind: 'label', tip: a, elbow: b, text: '…', height: DRAFT_TEXT_HEIGHT };
   if (kind === 'line') return { kind: 'line', a, b };
   if (kind === 'circle' && d.circle === 'center') return { kind: 'circle', center: a, radius: d2(a, b) };
   if (kind === 'rect' || kind === 'hatch') {

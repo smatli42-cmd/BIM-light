@@ -12,10 +12,10 @@ import { levelDimX } from '../../level-dim/opening.ts';
 import { levelZ } from '../../level-dim/value.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
-import { SECTION_LAYER } from '../../style/presets/defaults.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { sectionOf } from '../section/section.ts';
+import { sectionAnnotationLayer } from '../section/annotation-layer.ts';
 import { storedAt } from '../../level-dim/opening.ts';
 import { ARROW_RISE } from '../../level-dim/types.ts';
 
@@ -52,6 +52,15 @@ export const REF: JsonSchema = {
       },
       ['kind', 'stairId', 'zone'],
     ),
+    S.object(
+      {
+        kind: { type: 'string', enum: ['board'] },
+        cabinetId: S.id,
+        boardId: S.id,
+        edge: S.enumOf(['top', 'bottom'], 'horní / spodní hrana dílce'),
+      },
+      ['kind', 'cabinetId', 'boardId', 'edge'],
+    ),
   ],
   description:
     'na co kóta ukazuje: { kind: "storey", storeyId } = úroveň podlaží, { kind: "edge", elementId, edge: ' +
@@ -59,7 +68,8 @@ export const REF: JsonSchema = {
     '"terrain", z } = terén zadaný číslem (mm k ±0,000; plný trojúhelník), { kind: "opening", openingId, ' +
     'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem), { kind: ' +
     '"draft", draftId, vertex } = bod 2D kresby řezu (úchyt podle draft.list; jen v řezu), { kind: "stair", ' +
-    'stairId, zone, rough } = podesta schodiště (čistá, rough = hrubá; jde se schodištěm)',
+    'stairId, zone, rough } = podesta schodiště (čistá, rough = hrubá; jde se schodištěm), { kind: "board", ' +
+    'cabinetId, boardId, edge: "top" | "bottom" } = hrana dílce skříně (jde se skříní; cíle levelDim.targets)',
 };
 
 /** Odkaz výškové kóty v řezu: navíc hranice vrstev skladby desky a střechy (detail). */
@@ -164,7 +174,7 @@ export const levelDimCreate = defineCommand<Fields & { sectionId: Id; ref: Level
       below: p.below ?? false,
       absolute: p.absolute ?? false,
       // Jako délková kóta v řezu: skupina Řezy a pohledy (rozhodnutí uživatele 2026-11-28).
-      annotationLayerId: p.annotationLayerId ?? SECTION_LAYER.id,
+      annotationLayerId: sectionAnnotationLayer(model, model.sections[p.sectionId], p.annotationLayerId),
       locked: false,
       ...(p.marker === 'arrow' ? { marker: p.marker, ...arrowFields(p) } : {}),
     });

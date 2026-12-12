@@ -9,6 +9,7 @@ import type { GraphicView } from '../view/types.ts';
 import { visibleDrafts } from './draw.ts';
 import { keyholePolygon, segmentsPoints, shapeSegments } from './path.ts';
 import { shapeVertices } from './transform.ts';
+import { isTextShape, textBox, viewScale } from './text.ts';
 import type { DraftItem, DraftOwner } from './types.ts';
 
 /** Vzdálenost bodu k čarám položky (mm). */
@@ -20,6 +21,13 @@ export function draftDistance(d: DraftItem, p: Vec2): number {
 export function insideHatch(d: DraftItem, p: Vec2): boolean {
   const s = d.shape;
   return s.kind === 'hatch' && pointInPolygon(p, keyholePolygon(s.boundary, s.holes));
+}
+
+/** Vzdálenost ke kresbě; text a popiska se trefí i do rámečku textu (STAV-interier 2, 3). */
+function hitDistance(d: DraftItem, p: Vec2, scale: number): number {
+  const s = d.shape;
+  if (isTextShape(s) && pointInPolygon(p, textBox(s, scale))) return 0;
+  return draftDistance(d, p);
 }
 
 export interface DraftHit {
@@ -39,7 +47,7 @@ export function draftsAt(
 ): DraftHit[] {
   const items = visibleDrafts(model, view, owner);
   const lines = items
-    .map((d) => ({ id: d.id, distance: draftDistance(d, p), inside: false }))
+    .map((d) => ({ id: d.id, distance: hitDistance(d, p, viewScale(view)), inside: false }))
     .filter((h) => h.distance <= tol)
     .sort((a, b) => a.distance - b.distance);
   const fills = items
@@ -60,7 +68,11 @@ export function draftsInRect(
 ): Id[] {
   return visibleDrafts(model, view, owner)
     .filter((d) => {
-      const pts = segmentsPoints(shapeSegments(d.shape));
+      const s = d.shape;
+      const pts = [
+        ...segmentsPoints(shapeSegments(s)),
+        ...(isTextShape(s) ? textBox(s, viewScale(view)) : []),
+      ];
       if (!crossing) return pts.every((q) => inRect(q, r));
       return polygonTouchesRect(pts, r) || (d.shape.kind === 'hatch' && insideHatch(d, { x: r.x0, y: r.y0 }));
     })

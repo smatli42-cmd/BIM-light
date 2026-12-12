@@ -27,11 +27,13 @@ function checkLevelRef(r: Report, o: Owner, field: string, ref: LevelRef): void 
   else if (ref.kind === 'terrainMark')
     r.ref(o, `${field}.planLevelDimId`, 'planLevelDims', req(ref.planLevelDimId));
   else if (ref.kind === 'stair') r.ref(o, `${field}.stairId`, 'stairs', req(ref.stairId));
+  else if (ref.kind === 'board') r.ref(o, `${field}.cabinetId`, 'cabinets', req(ref.cabinetId));
 }
 
 function checkSectionRef(r: Report, o: Owner, field: string, ref: SectionDimRef): void {
   if (ref.kind !== 'side') return checkLevelRef(r, o, field, ref);
   if (ref.side === 'draft') r.ref(o, `${field}.elementId`, 'drafts', req(ref.elementId));
+  else if (ref.boardId) r.ref(o, `${field}.elementId`, 'cabinets', req(ref.elementId));
   else r.element(o, `${field}.elementId`, req(ref.elementId));
 }
 

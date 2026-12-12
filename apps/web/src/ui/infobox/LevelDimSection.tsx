@@ -59,6 +59,8 @@ export function refLabel(s: Session, ref: LevelDimension['ref']): string {
   if (ref.kind === 'opening')
     return `${ref.edge === 'sill' ? 'parapet' : 'nadpraží'} – ${opName(s, ref.openingId)}`;
   if (ref.kind === 'stair') return `${ref.rough ? 'hrubá' : 'čistá'} úroveň podesty – schodiště`;
+  if (ref.kind === 'board')
+    return `${ref.edge === 'top' ? 'horní' : 'spodní'} hrana dílce – skříň ${s.model.cabinets[ref.cabinetId]?.mark ?? ''}`;
   const el = s.model.elements[ref.elementId];
   const what = el?.category === 'slab' ? 'deska' : 'stěna';
   return `${ref.edge === 'top' ? 'horní' : 'spodní'} hrana – ${what}`;

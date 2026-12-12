@@ -163,7 +163,7 @@ export type DraftTrim =
 
 /** Oříznutí tvaru v místě kliknutí `at` (bod na části, která se odstraní). */
 export function draftTrim(s: DraftShape, at: Vec2, bounds: readonly Boundary[]): DraftTrim {
-  if (s.kind === 'hatch') return { mode: 'none' };
+  if (s.kind === 'hatch' || s.kind === 'text' || s.kind === 'label') return { mode: 'none' };
   const closed = s.kind === 'circle' || (s.kind === 'polyline' && s.path.closed);
   const segs = shapeSegments(s);
   const total = segs.reduce((sum, p) => sum + pathLength(p), 0);

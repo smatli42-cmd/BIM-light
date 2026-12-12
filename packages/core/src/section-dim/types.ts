@@ -14,6 +14,8 @@ export interface SideRef {
   readonly elementId: Id;
   readonly side: 'left' | 'right' | 'axis' | 'draft';
   readonly vertex?: number;
+  /** Hrana dílce skříně (STAV-interier 1): `elementId` = skříň, `side` left / right = hrana dílce. */
+  readonly boardId?: Id;
 }
 
 export type SectionDimRef = LevelRef | SideRef;

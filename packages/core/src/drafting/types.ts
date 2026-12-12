@@ -47,10 +47,34 @@ export type DraftShape =
       readonly fillColor: string | null;
       /** Kreslit obrys (perem a typem čáry položky); false = jen šrafa. */
       readonly outline: boolean;
+    }
+  /**
+   * Text (STAV-interier 2; Archicad Text, Revit Text Note): vložný bod vlevo uprostřed výšky, výška písma
+   * v mm na papíře (základ 29, stejná ve všech měřítcích), barva a pero z grafiky položky.
+   */
+  | { readonly kind: 'text'; readonly at: Vec2; readonly text: string; readonly height: number }
+  /**
+   * Popiska (STAV-interier 3; Archicad Label, Revit Text Note s odkazovou čarou): tečka na hrotu, odkazová
+   * čára k zalomení, vodorovná polička k textu na straně od hrotu; text nad poličkou.
+   */
+  | {
+      readonly kind: 'label';
+      readonly tip: Vec2;
+      readonly elbow: Vec2;
+      readonly text: string;
+      readonly height: number;
     };
 
 export type DraftKind = DraftShape['kind'];
-export const DRAFT_KINDS: readonly DraftKind[] = ['line', 'polyline', 'arc', 'circle', 'hatch'];
+export const DRAFT_KINDS: readonly DraftKind[] = [
+  'line',
+  'polyline',
+  'arc',
+  'circle',
+  'hatch',
+  'text',
+  'label',
+];
 
 export const DRAFT_KIND_NAMES: Readonly<Record<DraftKind, string>> = {
   line: 'Čára',
@@ -58,6 +82,8 @@ export const DRAFT_KIND_NAMES: Readonly<Record<DraftKind, string>> = {
   arc: 'Oblouk',
   circle: 'Kružnice',
   hatch: 'Šrafa',
+  text: 'Text',
+  label: 'Popiska',
 };
 
 /** Položka 2D kresby (IFC IfcAnnotation). */

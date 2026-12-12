@@ -23,7 +23,7 @@ import {
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { SECTION_LAYER } from '../../style/presets/defaults.ts';
+import { sectionAnnotationLayer } from '../section/annotation-layer.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -111,7 +111,7 @@ export const compositionTagCreate = defineCommand<CreateParams>({
       elementId,
       anchor,
       leader,
-      annotationLayerId: annotationLayerId ?? SECTION_LAYER.id,
+      annotationLayerId: sectionAnnotationLayer(model, s, annotationLayerId),
       locked: false,
     };
     return { model: put(model, t), created: [t.id] };

@@ -93,6 +93,8 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   draftCircle: (s) => new DraftTool(s, 'draftCircle'),
   draftRect: (s) => new DraftTool(s, 'draftRect'),
   draftHatch: (s) => new DraftTool(s, 'draftHatch'),
+  draftText: (s) => new DraftTool(s, 'draftText'),
+  draftLabel: (s) => new DraftTool(s, 'draftLabel'),
 };
 
 /** Nástroje, které pracují s výběrem (otočení, zrcadlení, měřítko se stěnami; zrcadlení i s otvory). */

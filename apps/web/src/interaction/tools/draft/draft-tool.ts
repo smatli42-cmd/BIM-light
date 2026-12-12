@@ -22,6 +22,7 @@ export class DraftTool implements Tool {
       s,
       owner: () => ({ storeyId: s.storeyId }),
       px: (n) => s.viewport.px(n),
+      toScreen: (p) => s.viewport.toScreen(p),
       snap: (raw, from, prevDir, shift, alt, guidePoints) => {
         const edgeDirs = draftEdgeDirs(s);
         const r = s.snap(raw, { from, prevDir, orthoOnly: shift, alt, guidePoints, angleStep: 15, edgeDirs });

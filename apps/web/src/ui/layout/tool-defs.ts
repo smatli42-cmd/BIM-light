@@ -5,6 +5,7 @@ import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
+import { flag } from '../../flags.ts';
 
 export interface ToolDef {
   readonly tool: ToolId;
@@ -51,6 +52,13 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'draftPolyline', icon: 'draft-polyline', label: 'Řetězová čára', also: ['draftRect'] },
     { tool: 'draftArc', icon: 'draft-arc', label: 'Oblouk / kružnice', also: ['draftCircle'] },
     { tool: 'draftHatch', icon: 'hatch', label: 'Šrafa' },
+    // Text a popiska v půdorysu i v okně řezu (STAV-interier 2, 3) – za přepínačem interier.
+    ...(flag('interier')
+      ? ([
+          { tool: 'draftText', icon: 'draft-text', label: 'Text' },
+          { tool: 'draftLabel', icon: 'draft-label', label: 'Popiska' },
+        ] as const)
+      : []),
   ],
 ];
 

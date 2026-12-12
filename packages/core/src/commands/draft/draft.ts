@@ -49,6 +49,9 @@ export const draftCreate = defineCommand<Props & { storeyId?: Id; sectionId?: Id
 });
 
 type HatchPatch = {
+  /** Text a výška písma textu / popisky (STAV-interier 2, 3). */
+  text?: string;
+  height?: number;
   hatchId?: string | null;
   hatchPen?: number;
   fillColor?: string | null;
@@ -62,7 +65,8 @@ export const draftUpdate = defineCommand<
   label: 'Upravit 2D kresbu',
   description:
     'Změní vlastnosti vybraných položek 2D kresby: pen, lineType, color, annotationLayerId, locked; u šrafy ' +
-    'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline. shape = nový tvar (jen ' +
+    'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline; u textu a popisky text ' +
+    'a height (mm na papíře). shape = nový tvar (jen ' +
     'u jedné položky). Zamčenou jde jen odemknout.',
   group: 'Kresba 2D',
   params: S.object(
@@ -74,12 +78,15 @@ export const draftUpdate = defineCommand<
       hatchPen: { type: 'integer' },
       fillColor: { oneOf: [{ type: 'string' }, { type: 'null' }] },
       outline: { type: 'boolean' },
+      text: { type: 'string', description: 'nový text (text, popiska)' },
+      height: { type: 'number', minimum: 1, maximum: 20, description: 'výška písma (mm na papíře)' },
       locked: { type: 'boolean' },
     },
     ['draftIds'],
   ),
   run(model, p) {
-    const { draftIds, shape, hatchId, hatchPen, fillColor, outline, ...props } = p;
+    const { draftIds, shape, hatchId, hatchPen, fillColor, outline, text, height, ...props } = p;
+    const textPatch = { ...(text !== undefined && { text }), ...(height !== undefined && { height }) };
     if (shape && draftIds.length !== 1) fail('invalid-params', 'Tvar jde měnit jen u jedné položky');
     const hatch = { hatchId, hatchPen, fillColor, outline };
     const hatchPatch = Object.fromEntries(Object.entries(hatch).filter(([, v]) => v !== undefined));
@@ -90,7 +97,12 @@ export const draftUpdate = defineCommand<
           if (d.locked && !Object.keys(p).every((k) => k === 'locked' || k === 'draftIds'))
             fail('lock-violation', '2D kresba je zamčená');
           const base = shape ?? d.shape;
-          const s = base.kind === 'hatch' ? { ...base, ...hatchPatch } : base;
+          const s =
+            base.kind === 'hatch'
+              ? { ...base, ...hatchPatch }
+              : base.kind === 'text' || base.kind === 'label'
+                ? { ...base, ...textPatch }
+                : base;
           return putDraft(m, { ...d, ...props, shape: s as DraftShape });
         }, model),
       ),

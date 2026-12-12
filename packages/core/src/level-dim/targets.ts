@@ -12,6 +12,7 @@ import { layerTargets, targetZ } from './targets-layers.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
 import type { Section } from '../section/types.ts';
 import { sectionTerrainMarks } from './terrain-section.ts';
+import { boardTargets } from '../cabinet/board-refs.ts';
 
 export interface LevelTarget {
   readonly ref: LevelRef;
@@ -48,6 +49,22 @@ function terrainTargets(model: Model, s: Section): LevelTarget[] {
   );
 }
 
+/** Horní a spodní hrany dílců skříní (STAV-interier 1) – přednost před hranou stěny v témže místě. */
+function cabinetBoardTargets(model: Model, s: Section): LevelTarget[] {
+  return boardTargets(model, s).flatMap((t) =>
+    t.edge === 'top' || t.edge === 'bottom'
+      ? [
+          {
+            ref: { kind: 'board', cabinetId: t.cabinetId, boardId: t.boardId, edge: t.edge } as LevelRef,
+            z: t.at,
+            u0: t.from,
+            u1: t.to,
+          },
+        ]
+      : [],
+  );
+}
+
 export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   const s = model.sections[sectionId];
   if (!s) return [];
@@ -79,10 +96,12 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   );
   // Hranice vrstev skladby desek a řezaných střech (detail skladby).
   const layers = layerTargets(model, s, c.cut);
+  const boards = cabinetBoardTargets(model, s);
   return [
     ...draftTargets(model, sectionId),
     ...terrainTargets(model, s),
     ...openings,
+    ...boards,
     ...edges,
     ...layers,
     ...storeys,

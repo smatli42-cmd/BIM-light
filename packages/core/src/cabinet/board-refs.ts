@@ -1,0 +1,77 @@
+// Kóty k hranám dílců skříně v řezu a pohledu (STAV-interier 1, pokyn uživatele 2026-12-12 „potrebuji
+// kotovat … rovnou v pohledu“): levá / pravá hrana dílce na výkrese (vodorovná kóta) a horní / spodní hrana
+// (svislá a výšková kóta). Odkaz drží skříň a dílec, ne souřadnici – po změně skříně se kóta přepočítá
+// (asociativita jako u boků stěn, základ 4). Hrany se berou z těles dílce (i seříznutých šikminou).
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { effectiveFrame } from '../section/frame.ts';
+import type { Section } from '../section/types.ts';
+import { inFront, onSheet, sectionCabinets } from './section.ts';
+import { cabinetSolids } from './solids.ts';
+
+/** Hrana dílce, ke které jde kóta: po výkrese vlevo / vpravo, výškově nahoře / dole. */
+export type BoardEdge = 'left' | 'right' | 'top' | 'bottom';
+
+/** Výška horní / spodní hrany dílce (mm k ±0,000); null = skříň nebo dílec neexistuje. */
+export function boardZ(model: Model, cabinetId: Id, boardId: Id, edge: 'top' | 'bottom'): number | null {
+  const c = model.cabinets?.[cabinetId];
+  const xs = c ? cabinetSolids(model, c).filter((x) => x.boardId === boardId) : [];
+  const zs = xs.flatMap((x) => x.faces.flat().map((p) => p.z));
+  if (!zs.length) return null;
+  return edge === 'top' ? Math.max(...zs) : Math.min(...zs);
+}
+
+/** Rozsah dílce po výkrese řezu (u0–u1) a výškově (z0–z1); null = dílec v řezu není vidět. */
+export function boardSpan(model: Model, s: Section, cabinetId: Id, boardId: Id) {
+  const c = model.cabinets?.[cabinetId];
+  if (!c) return null;
+  const f = effectiveFrame(model.sectionPresets, s);
+  const rs = cabinetSolids(model, c)
+    .filter((x) => x.boardId === boardId)
+    .map((x) => onSheet(f, x))
+    .filter((r) => r.far >= -0.5 && r.near <= f.depth);
+  if (!rs.length) return null;
+  return {
+    u0: Math.min(...rs.map((r) => r.u0)),
+    u1: Math.max(...rs.map((r) => r.u1)),
+    z0: Math.min(...rs.map((r) => r.z0)),
+    z1: Math.max(...rs.map((r) => r.z1)),
+  };
+}
+
+/** Cíl kóty na dílci: hrana, souřadnice (u u boků, z u horní / spodní) a rozsah druhé souřadnice. */
+export interface BoardTarget {
+  readonly cabinetId: Id;
+  readonly boardId: Id;
+  readonly edge: BoardEdge;
+  readonly at: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/** Hrany všech dílců skříní viditelných v řezu (kování a zaklopení ne – nejsou dílce). */
+export function boardTargets(model: Model, s: Section): BoardTarget[] {
+  const f = effectiveFrame(model.sectionPresets, s);
+  return sectionCabinets(model, s).flatMap(({ c }) => {
+    const ids = new Set(c.boards.map((b) => b.id));
+    const byBoard = new Map<Id, ReturnType<typeof onSheet>[]>();
+    for (const x of cabinetSolids(model, c)) {
+      const r = onSheet(f, x);
+      if (!ids.has(x.boardId) || (!inFront(f, r) && !(r.near < 0 && r.far > 0))) continue;
+      byBoard.set(x.boardId, [...(byBoard.get(x.boardId) ?? []), r]);
+    }
+    return [...byBoard].flatMap(([boardId, rs]) => {
+      const [u0, u1] = [Math.min(...rs.map((r) => r.u0)), Math.max(...rs.map((r) => r.u1))];
+      const [z0, z1] = [Math.min(...rs.map((r) => r.z0)), Math.max(...rs.map((r) => r.z1))];
+      const t = (edge: BoardEdge, at: number, from: number, to: number): BoardTarget => ({
+        cabinetId: c.id,
+        boardId,
+        edge,
+        at,
+        from,
+        to,
+      });
+      return [t('left', u0, z0, z1), t('right', u1, z0, z1), t('top', z1, u0, u1), t('bottom', z0, u0, u1)];
+    });
+  });
+}

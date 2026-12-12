@@ -8,6 +8,7 @@ import type { Section } from '../section/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { beamAxis } from '../beam/geometry.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
+import { boardSpan, boardTargets } from '../cabinet/board-refs.ts';
 import type { SectionDimension, SectionDimRef, SideRef } from './types.ts';
 
 type Content = ReturnType<typeof sectionContent>;
@@ -35,6 +36,10 @@ export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): n
   if (ref.kind !== 'side') return levelZ(model, ref);
   if (ref.side === 'axis') return beamAxisU(model, s, ref.elementId);
   if (ref.side === 'draft') return draftPoint(model, ref.elementId, ref.vertex ?? 0)?.x ?? null;
+  if (ref.boardId) {
+    const b = boardSpan(model, s, ref.elementId, ref.boardId);
+    return b ? (ref.side === 'left' ? b.u0 : b.u1) : null;
+  }
   const span = elementSpan(model, s, ref.elementId);
   return span ? (ref.side === 'left' ? span.u0 : span.u1) : null;
 }
@@ -73,7 +78,23 @@ function draftSides(model: Model, s: Section): SideTarget[] {
 
 /** Boky prvků v řezu, ke kterým jde vodorovná kóta (levý a pravý okraj každé stěny a desky, body 2D kresby). */
 export function sideTargets(model: Model, s: Section): SideTarget[] {
-  return [...draftSides(model, s), ...elementSides(model, s)];
+  return [...draftSides(model, s), ...boardSides(model, s), ...elementSides(model, s)];
+}
+
+/** Levé a pravé hrany dílců skříní (STAV-interier 1). */
+function boardSides(model: Model, s: Section): SideTarget[] {
+  return boardTargets(model, s).flatMap((t) =>
+    t.edge === 'left' || t.edge === 'right'
+      ? [
+          {
+            ref: { kind: 'side' as const, elementId: t.cabinetId, side: t.edge, boardId: t.boardId },
+            u: t.at,
+            z0: t.from,
+            z1: t.to,
+          },
+        ]
+      : [],
+  );
 }
 
 function elementSides(model: Model, s: Section): SideTarget[] {

@@ -27,6 +27,9 @@ function checkShape(s: DraftShape) {
   if ((s.kind === 'arc' || s.kind === 'circle') && !(s.radius > 0.5))
     fail('invalid', 'Poloměr musí být kladný');
   if (s.kind === 'polyline') checkPath(s.path, 2, 'Řetězová čára');
+  if ((s.kind === 'text' || s.kind === 'label') && !s.text.trim()) fail('invalid', 'Text je prázdný');
+  if ((s.kind === 'text' || s.kind === 'label') && !(s.height >= 1 && s.height <= 20))
+    fail('invalid', 'Výška písma 1–20 mm na papíře');
   if (s.kind === 'hatch') {
     if (!s.boundary.closed) fail('invalid', 'Obrys šrafy musí být uzavřený');
     checkPath(s.boundary, 3, 'Obrys šrafy');
@@ -79,12 +82,20 @@ const PATH: JsonSchema = S.object({ points: ARRAY_PTS, bulges: BULGES, closed: {
   'closed',
 ]);
 const kind = (k: string, d: string) => S.enumOf([k], d);
+const TEXT_HEIGHT: JsonSchema = {
+  type: 'number',
+  minimum: 1,
+  maximum: 20,
+  description: 'výška písma v mm na papíře',
+};
 
 export const SHAPE_SCHEMA: JsonSchema = {
   description:
     'Tvar: line (a, b), polyline (path), arc (center, radius, start, end = úhly v rad, proti směru hodin), ' +
     'circle (center, radius), hatch (boundary = uzavřená path, holes = ostrůvky, hatchId z hatch.list nebo ' +
-    'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys)',
+    'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys), text (at = vložný bod vlevo, ' +
+    'text, height = výška písma v mm na papíře, výchozí 2,5), label = popiska (tip = hrot s tečkou, elbow = ' +
+    'zalomení, text nad vodorovnou poličkou, height)',
   oneOf: [
     S.object({ kind: kind('line', 'čára'), a: S.point, b: S.point }, ['kind', 'a', 'b']),
     S.object({ kind: kind('polyline', 'řetězová čára'), path: PATH }, ['kind', 'path']),
@@ -114,6 +125,22 @@ export const SHAPE_SCHEMA: JsonSchema = {
         outline: { type: 'boolean' },
       },
       ['kind', 'boundary', 'holes', 'hatchId', 'hatchPen', 'fillColor', 'outline'],
+    ),
+    S.object({ kind: kind('text', 'text'), at: S.point, text: { type: 'string' }, height: TEXT_HEIGHT }, [
+      'kind',
+      'at',
+      'text',
+      'height',
+    ]),
+    S.object(
+      {
+        kind: kind('label', 'popiska'),
+        tip: S.point,
+        elbow: S.point,
+        text: { type: 'string' },
+        height: TEXT_HEIGHT,
+      },
+      ['kind', 'tip', 'elbow', 'text', 'height'],
     ),
   ],
 };

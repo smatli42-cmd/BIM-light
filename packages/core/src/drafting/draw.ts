@@ -16,6 +16,8 @@ import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
 import { keyholePolygon, pathPoints, segmentsPoints, shapeSegments } from './path.ts';
 import type { DraftItem, DraftOwner } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { drawDraftText } from './draw-text.ts';
+import { viewScale } from './text.ts';
 
 export const DRAFT_CATEGORY = 'drawing-2d' as const;
 
@@ -57,9 +59,10 @@ const strokeOf = (g: ResolvedEffect): Stroke => ({
 });
 
 /** Primitiva jedné položky. */
-export function drawDraft(model: Model, d: DraftItem, g: ResolvedEffect): Primitive[] {
+export function drawDraft(model: Model, d: DraftItem, g: ResolvedEffect, scale = 1): Primitive[] {
   const source = { elementId: d.id, role: 'kresba 2D' };
   const s = d.shape;
+  if (s.kind === 'text' || s.kind === 'label') return drawDraftText(d, s, g, scale);
   if (s.kind !== 'hatch') {
     const closed = s.kind === 'circle' || (s.kind === 'polyline' && s.path.closed);
     const pts = segmentsPoints(shapeSegments(s));
@@ -97,7 +100,7 @@ export function drawDrafts(model: Model, view: GraphicView, owner: DraftOwner, l
     .flatMap(
       each(log, 'draft', (d) => {
         const g = draftGraphics(model, view, d);
-        return g.visible ? drawDraft(model, d, g) : [];
+        return g.visible ? drawDraft(model, d, g, viewScale(view)) : [];
       }),
     );
 }

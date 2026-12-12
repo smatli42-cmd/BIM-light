@@ -1,7 +1,8 @@
-// Nástroje 2D kresby (základ 22) a jejich druh: Čára, Řetězová čára, Oblouk, Kružnice, Obdélník, Šrafa.
+// Nástroje 2D kresby (základ 22) a jejich druh: Čára, Řetězová čára, Oblouk, Kružnice, Obdélník, Šrafa,
+// Text a Popiska (STAV-interier 2, 3).
 import type { ToolId } from '../../types.ts';
 
-export type DraftToolKind = 'line' | 'polyline' | 'arc' | 'circle' | 'rect' | 'hatch';
+export type DraftToolKind = 'line' | 'polyline' | 'arc' | 'circle' | 'rect' | 'hatch' | 'text' | 'label';
 
 export const DRAFT_TOOL_KIND: Readonly<Partial<Record<ToolId, DraftToolKind>>> = {
   draftLine: 'line',
@@ -10,6 +11,8 @@ export const DRAFT_TOOL_KIND: Readonly<Partial<Record<ToolId, DraftToolKind>>> =
   draftCircle: 'circle',
   draftRect: 'rect',
   draftHatch: 'hatch',
+  draftText: 'text',
+  draftLabel: 'label',
 };
 
 export const DRAFT_TOOLS = Object.keys(DRAFT_TOOL_KIND) as ToolId[];
@@ -22,4 +25,6 @@ export const DRAFT_TOOL_LABEL: Readonly<Record<DraftToolKind, string>> = {
   circle: 'Kružnice',
   rect: 'Obdélník',
   hatch: 'Šrafa',
+  text: 'Text',
+  label: 'Popiska',
 };

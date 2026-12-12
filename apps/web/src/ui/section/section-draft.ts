@@ -3,6 +3,7 @@
 // k hranám řezaných prvků, úrovním a ke kresbě řezu. Výběrem klik na čáru vybere (Shift přidá), tažení
 // úchytu vybrané položky posune bod (draft.setVertex). Souřadnice = výkres řezu (u, z).
 import {
+  boardLabelAt,
   draftGraphics,
   draftGrips,
   drawDraft,
@@ -58,6 +59,8 @@ export class SectionDraft {
         s: this.s,
         owner: () => ({ sectionId: this.sectionId }),
         px: (n) => this.v.px(n),
+        toScreen: (p) => this.v.toScreen(p),
+        labelText: (tip) => boardLabelAt(this.s.model, this.sectionId, tip)?.text ?? null,
         snap: (raw, from, _dir, shift, alt) => {
           const r = this.snap(raw, from, shift, alt);
           return { point: r.point, label: r.snapped ? r.label : null, guides: [] };
@@ -140,7 +143,9 @@ export class SectionDraft {
       .map((id) => m.drafts[id])
       .filter((d) => d && d.owner.kind === 'section');
     for (const d of sel)
-      if (d) for (const p of drawDraft(m, d, draftGraphics(m, this.sec, d))) drawPrimitive(r, p, SELECT);
+      if (d)
+        for (const p of drawDraft(m, d, draftGraphics(m, this.sec, d), this.sec.scale))
+          drawPrimitive(r, p, SELECT);
     if (this.s.tool.id === 'select')
       drawGrips(
         r.ctx,
@@ -159,7 +164,8 @@ export class SectionDraft {
         annotationLayerId: '',
         locked: false,
       };
-      for (const p of drawDraft(m, item, draftGraphics(m, this.sec, item))) drawPrimitive(r, p, AUX);
+      for (const p of drawDraft(m, item, draftGraphics(m, this.sec, item), this.sec.scale))
+        drawPrimitive(r, p, AUX);
     }
     const at = this.grip?.at ?? t?.cur;
     if (at && (t || this.grip)) drawSnapMark(r, this.v, at, this.snapRes);

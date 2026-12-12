@@ -39,3 +39,4 @@ export * from './fillers.ts';
 export * from './open.ts';
 export * from './section-dims.ts';
 export { FURNITURE_DISPLAY, FURNITURE_STYLE, withFurnitureDisplay } from './furniture-display.ts';
+export { boardLabelAt, boardLabelText } from './board-label.ts';

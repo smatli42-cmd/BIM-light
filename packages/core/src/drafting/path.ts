@@ -50,6 +50,11 @@ export function shapeSegments(s: DraftShape): Path[] {
     }
     case 'hatch':
       return [s.boundary, ...s.holes].flatMap(pathSegments);
+    // Text nemá čáry (výběr podle rámečku textu, drafting/text.ts); popiska jen odkazovou čáru.
+    case 'text':
+      return [];
+    case 'label':
+      return [{ kind: 'line', start: s.tip, end: s.elbow }];
   }
 }
 

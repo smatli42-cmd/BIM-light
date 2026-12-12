@@ -5,7 +5,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { isSideRef, type SectionDimension, type SectionDimRef } from '../../section-dim/types.ts';
 import { sectionRefCoord } from '../../section-dim/value.ts';
-import { SECTION_LAYER } from '../../style/presets/defaults.ts';
+import { sectionAnnotationLayer } from '../section/annotation-layer.ts';
 import { REF } from '../level-dim/level-dim.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
@@ -23,13 +23,15 @@ const DIM_REF: JsonSchema = {
           'bok (axis = osa trámu, draft = bod 2D kresby řezu)',
         ),
         vertex: { type: 'integer', minimum: 0, description: 'side draft: úchyt kresby podle draft.list' },
+        boardId: { ...S.id, description: 'hrana dílce skříně: elementId = skříň, side left / right' },
       },
       ['kind', 'elementId', 'side'],
     ),
   ],
   description:
     'odkaz kóty: úroveň jako u výškové kóty (storey / edge / terrain – svislá kóta), nebo { kind: "side", ' +
-    'elementId, side: "left" | "right" } = levý / pravý okraj stěny či desky na výkrese řezu (vodorovná)',
+    'elementId, side: "left" | "right" } = levý / pravý okraj stěny či desky na výkrese řezu (vodorovná); s boardId levá / pravá ' +
+    'hrana dílce skříně (elementId = skříň; cíle sectionDim.sides)',
 };
 
 const dimOf = (m: Model, id: Id): SectionDimension =>
@@ -69,7 +71,7 @@ export const sectionDimCreate = defineCommand<{
       a: p.a,
       b: p.b,
       offset: p.offset,
-      annotationLayerId: p.annotationLayerId ?? SECTION_LAYER.id,
+      annotationLayerId: sectionAnnotationLayer(model, model.sections[p.sectionId], p.annotationLayerId),
       locked: false,
     };
     return { model: put(model, d), created: [d.id] };
