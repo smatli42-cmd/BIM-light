@@ -57,6 +57,8 @@ describe('koncepce-rozhrani / 4: pracovní okno a uložené pohledy', () => {
     expect(viewSheets(f.model, free as string)).toEqual([]);
     const list = viewList.run(f.model, {}) as { name: string; sheets: string[] }[];
     expect(list.find((x) => x.name === 'Volný')?.sheets).toEqual([]);
-    expect(list.find((x) => x.sheets.length)?.sheets[0]).toContain(f.model.sheets[sheetId as string]?.name ?? '');
+    expect(list.find((x) => x.sheets.length)?.sheets[0]).toContain(
+      f.model.sheets[sheetId as string]?.name ?? '',
+    );
   });
 });
