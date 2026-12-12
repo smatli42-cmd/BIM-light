@@ -26,7 +26,11 @@ function scene() {
 describe('návrh nastavení zobrazení 2.3: položky ve funkci grafiky', () => {
   it(`${K} 2.1: čára nad rovinou řezu = pero 5, dvojčerchovaná, barva prvku; proč = význam čáry`, () => {
     const { g } = scene();
-    expect(g().item('wall.above')?.stroke).toEqual({ pen: 5, color: '#000000', lineType: 'dash-double-dot' });
+    expect(g().item('wall.above')?.stroke).toEqual({
+      pen: 5,
+      color: '#000000',
+      lineType: 'dash-double-dot-fine',
+    });
     const why = g().itemState('wall.above').why;
     expect(why.pen).toMatchObject({ level: 1, source: 'význam čáry Nad rovinou řezu' });
     expect(why.lineType.source).toBe('význam čáry Nad rovinou řezu');
@@ -35,7 +39,7 @@ describe('návrh nastavení zobrazení 2.3: položky ve funkci grafiky', () => {
   it(`${K} 2.1: význam čáry jde změnit ve stylu (jen ten styl) i v projektu (všechny styly)`, () => {
     const { f, g, styleId } = scene();
     f.run('display.setLineMeanings', { styleId: styleId(), meanings: { above: { pen: 2 } } });
-    expect(g().item('wall.above')?.stroke).toMatchObject({ pen: 2, lineType: 'dash-double-dot' });
+    expect(g().item('wall.above')?.stroke).toMatchObject({ pen: 2, lineType: 'dash-double-dot-fine' });
     expect(g().itemState('wall.above').why.pen).toMatchObject({ level: 2 });
     expect(g().itemState('wall.above').why.pen.source).toMatch(/^styl .* · význam čáry Nad rovinou řezu$/);
     f.run('display.setLineMeanings', { meanings: { above: { lineType: 'dashed' } } });
@@ -46,8 +50,8 @@ describe('návrh nastavení zobrazení 2.3: položky ve funkci grafiky', () => {
     expect(g().item('wall.above')?.stroke).toMatchObject({ pen: 5, lineType: 'dashed' });
     // null = výchozí: styl zpět na projekt, projekt zpět na tovární.
     f.run('display.setLineMeanings', { meanings: { above: null } });
-    expect(g().item('wall.above')?.stroke).toMatchObject({ pen: 5, lineType: 'dash-double-dot' });
-    expect(f.model.display.lineMeanings.above).toEqual({ pen: 5, lineType: 'dash-double-dot' });
+    expect(g().item('wall.above')?.stroke).toMatchObject({ pen: 5, lineType: 'dash-double-dot-fine' });
+    expect(f.model.display.lineMeanings.above).toEqual({ pen: 5, lineType: 'dash-double-dot-fine' });
   });
 
   it(`${K} 2.3: styl < místní úprava pohledu; úprava = „upraveno“ a null ji vrátí`, () => {

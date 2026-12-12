@@ -38,7 +38,8 @@ describe('základ 9: migrace 78 → 79 (významy čar, položky kresby místo po
     const display = next['display'] as Obj;
     // Významy schodiště přibyly až ve verzi 14 (migrate-v83.ts).
     const { stairs: _s, stairsAbove: _a, stairsHidden: _h, ...v13 } = defaultLineMeanings();
-    expect(display['lineMeanings']).toEqual(v13);
+    // Migrace je zmrazená: nad řezem tehdejší dvojčerchovaná (dnes výchozí drobná, STAV-okna-dvere RC 50).
+    expect(display['lineMeanings']).toEqual({ ...v13, above: { pen: 5, lineType: 'dash-double-dot' } });
     expect(display['schemaVersion']).toBe(13);
     const style = Object.values(display['styles'] as Record<string, Obj>)[0] as Obj;
     expect(style['parts']).toBeUndefined();

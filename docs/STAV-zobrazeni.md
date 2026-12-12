@@ -7,6 +7,30 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### Ovládání uložených pohledů jako v Revitu (2026-12-12, zapnuto natrvalo) – scéna `?ukazka=pohledy-ovladani`
+
+- Návrh `docs/navrh-pohledy-ovladani.md`, schválen uživatelem 2026-12-12; **rozhodnutí uživatele: jeden klik
+  v seznamu pohled rovnou otevře**. Funkci uživatel schválil 2026-12-12 („ovladani pohledu OK“), přepínač
+  `pohledy-ovladani` zapnut natrvalo (staré + Uložit pohled a otevírání dvojklikem jsou pryč).
+- Obsah › Pohledy: **+ Nový pohled z okna** (kopie okna, hned otevřená, název k přepsání) a **Nový prázdný
+  pohled…**; otevřený pohled tučně se štítkem „otevřený“; ⋯ / pravé tlačítko Otevřít · Duplikovat · Přejmenovat
+  · Smazat; Delete na řádku smaže pohled (ne prvky). Okno: pruh „Uložený pohled … · úpravy se ukládají do tohoto
+  pohledu“ + **← Pracovní okno**, záložka „· pracovní“, seznam v hlavičce po skupinách, ikona = Nový pohled z okna.
+- Jádro: `view.save` z uloženého pohledu pojmenuje kopii „<název> (2)“; `view.list › sheets` (výkresy, na kterých
+  pohled je, `view/on-sheets.ts`). Akce v `apps/web/src/session/view-actions.ts`; scénář
+  `ai/scenario-views-ovladani.test.ts`, e2e `pohledy-ovladani.spec.ts`, nápověda `anotace/ulozene-pohledy.md`.
+
+**Rozhodl Code – potvrdil uživatel 2026-12-12:**
+
+- PO1. Smazání se ptá jen u pohledu na výkresu (zůstane tam „chybí pohled“), jinak maže hned a vrací Zpět (Revit).
+- PO2. Filtr seznamu je výchozí „Všechny sady“ (Revit ukazuje všechny pohledy; nový pohled jiného stylu by
+  v seznamu jinak zmizel).
+- PO3. Smazaný otevřený pohled vrátí okno do pracovního okna svého podlaží (dřív do prvního pohledu projektu).
+- PO4. Kopie kopie se jmenuje „Název (3)“, ne „Název (2) (2)“.
+- PO5. Název kopie „<název> (2)“ dává příkaz jádra `view.save`, platí tedy i bez přepínače (AI, dřívější
+  z otevřeného uloženého pohledu); dřív vznikal „Půdorys <podlaží> (n)“.
+- PO6. Výčet úprav, Nastavení pohledu i zdroj „Přenést úpravy z …“ vždy otevřenému pohledu.
+
 ### Tenké čáry schodiště a zábradlí (2026-12-09, pokyn uživatele) – scéna `?ukazka=schodiste-tenke-cary`
 
 - Pokyn: „všechny čáry schodiště a zábradlí na tenké, i nad i pod hladinou řezu“, jako výchozí nastavení programu.

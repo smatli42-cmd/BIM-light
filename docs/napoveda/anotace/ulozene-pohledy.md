@@ -5,61 +5,64 @@ oddil: Anotace a pohledy
 poradi: 14
 skupiny: []
 ---
-**Uložený pohled** = místo (podlaží, výřez, rovina řezu) + měřítko + **styl** + **vlastní úpravy nad stylem**.
-Vše, co pohled nemá upravené, sleduje styl: změníš styl a změní se všechny jeho pohledy. Obdoba je *pohledová
-mapa* v Archicadu a *šablona pohledu* v Revitu – tady ale jde v jednom pohledu změnit jen jednu věc (jednu
-vrstvu, jednu položku, jedno pravidlo) a zbytek dál sleduje styl.
+**Uložený pohled** je pohled, který vypadá přesně tak, jak bude na výkresu: podlaží, výřez, měřítko, **styl**
+a tvoje úpravy (skrytá vrstva, pravidlo, podrobnost). Jako pohled v prohlížeči projektu Revitu – každý výkresový
+pohled si připravíš zvlášť. Vedle něj má každé podlaží **pracovní okno**: tam kreslíš a jeho vzhled přepíná sada
+nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
+
+## Krok za krokem
+
+1. **Nový pohled:** nastav okno, jak chceš (sada, měřítko), a v **Obsah ▸ Pohledy** klikni na **+ Nový pohled
+   z okna** (nebo ikonu nového pohledu v hlavičce okna). Pohled vznikne jako kopie toho, co vidíš, hned se
+   **otevře** a jeho název je připravený k přepsání – napiš ho a dej Enter.
+2. **Uprav zobrazení:** pod hlavičkou okna je pruh *„Uložený pohled … · úpravy zobrazení se ukládají do tohoto
+   pohledu“*. Skryj vrstvu v panelu Vrstvy, změň měřítko, podrobnost nebo sloupec *Tento pohled* v Nastavení
+   zobrazení – vše se ukládá **rovnou do pohledu**, nic dalšího se neukládá. V seznamu je otevřený pohled tučně
+   se štítkem **otevřený** a značkou **● N** (počet úprav oproti stylu).
+3. **Zpět ke kreslení:** v pruhu klikni na **← Pracovní okno 1.NP**, nebo na podlaží v Obsah ▸ Projekt, nebo na
+   sadu nahoře (vždy otevře pracovní okno). Záložka pracovního okna má text **· pracovní**.
+4. **Otevřít pohled znovu:** v Obsah ▸ Pohledy na něj **jednou klikni**.
+5. **Duplikovat, přejmenovat, smazat:** pravé tlačítko na pohledu, nebo **⋯** na konci řádku: *Otevřít*,
+   *Duplikovat* (kopie „Název (2)“, hned otevřená), *Přejmenovat* (F2), *Smazat* (Delete). Smazání se zeptá jen
+   u pohledu umístěného na výkresu (zůstalo by tam prázdné místo); jinak vrátí **Zpět**.
+
+<!-- generuje: klavesy Seznam v Obsahu -->
 
 ## Seznam pohledů
 
-**Obsah ▸ Pohledy**: pohledy po **složkách** (např. *Půdorysy DSP*, *Pro statika*), u každého měřítko, styl
-a značka **● N** (počet úprav oproti stylu) nebo **🔒** (zamčený). Nahoře filtr *Sada* (jen pohledy stylu
-zvoleného v přepínači sad) nebo *Všechny sady* a hledání. **Klik** pohled vybere, **dvojklik** ho otevře se
-všemi jeho nastaveními; záložka okna pak má tečku ●, když pohled není čistý styl. **+ Uložit pohled** uloží
-aktivní okno. Složku nastavíš v *Nastavení pohledu ▸ Složka*.
+Pohledy jsou po **složkách** (např. *Půdorysy DSP*, *Pro statika*; složku nastavíš v *Nastavení pohledu ▸
+Složka*), u každého měřítko, styl a značka **● N** nebo **🔒** (zamčený). Nahoře filtr *Všechny sady* / *Sada:*
+(jen pohledy jednoho stylu) a hledání. **Nový prázdný pohled…** založí pohled z vybraného podlaží, stylu a měřítka.
 
 **Hromadně:** zaškrtni pohledy a v liště *Vybráno N* změň styl, měřítko nebo složku, **Vrátit k stylu**,
-**Zamknout / Odemknout**. **Přenést úpravy z „…“** zkopíruje úpravy vybraného pohledu na zaškrtnuté (kapátko).
-Každá hromadná změna je jeden krok Zpět.
+**Zamknout / Odemknout**. **Přenést úpravy z „…“** zkopíruje úpravy otevřeného pohledu na zaškrtnuté. Každá
+hromadná změna je jeden krok Zpět.
 
 ## Upraveno oproti stylu
 
-Pod seznamem je výčet úprav vybraného pohledu, každá jedním řádkem (*Vrstvy: Nábytek skryto*, *Položky: …*,
-*Pravidla pohledu: …*, podrobnost, filtr rekonstrukce):
-
-- **↺** vrátí jednu úpravu k stylu, **Vrátit vše k stylu** všechny.
-- **↥** uloží úpravu do stylu, **Uložit do stylu…** všechny – změní se i ostatní pohledy stylu (program řekne
-  kolik). Vrstvy a pravidla jdou do kombinace vrstev a přepisů stylu.
-- **Uložit jako nový styl…** založí styl z pohledu (i s pravidly pohledu); pohled na něj přejde beze změn.
-
-Úpravy děláš jako dosud: oko vrstvy v panelu Vrstvy, sloupec *Tento pohled* v okně Nastavení zobrazení,
-podrobnost, lišta Fáze. U uloženého pohledu se ukládají rovnou do pohledu. Skryté prvky (Skrýt v pohledu)
-a přepisy jednoho prvku v pohledu mezi úpravy oproti stylu nepatří.
+Pod seznamem je výčet úprav otevřeného pohledu, každá jedním řádkem (*Vrstvy: Nábytek skryto* …):
+**↺** vrátí jednu úpravu k stylu, **Vrátit vše k stylu** všechny; **↥** uloží úpravu do stylu, **Uložit do
+stylu…** všechny (změní se i ostatní pohledy stylu – program řekne kolik); **Uložit jako nový styl…** založí
+styl z pohledu. Vše, co pohled nemá upravené, sleduje styl. Skryté prvky (Skrýt v pohledu) mezi úpravy nepatří.
 
 ## Pravidla jen pro tento pohled
 
 *Pravidla pohledu* pod výčtem: zaškrtni pravidlo projektu, nebo vyber vrstvu a barvu a **+ Pravidlo jen zde**
-(např. trámy červeně jen v pohledu stropů). Pravidla pohledu mají přednost před pravidly stylu; filtr
-rekonstrukce má přednost dál. Info box (*proč*) u prvku napíše *pravidlo pohledu …*.
+(např. trámy červeně jen v pohledu stropů). Mají přednost před pravidly stylu; info box (*proč*) u prvku napíše
+*pravidlo pohledu …*.
 
 ## Zámek „Přesně podle stylu“
 
-**🔒 Přesně podle stylu** zamkne pohled na styl: místní úpravy vzhledu nejdou (panel Vrstvy a sloupec *Tento
-pohled* jsou jen ke čtení s vysvětlením), změny stylu se propisují vždy. Má-li pohled úpravy, program se zeptá:
-**vrátit k stylu**, nebo **uložit do stylu**. Skrytí prvků zámek nebrání. Nový pohled je odemčený.
+**🔒 Přesně podle stylu** zamkne pohled na styl: místní úpravy nejdou, změny stylu se propisují vždy. Má-li
+pohled úpravy, program se zeptá: **vrátit k stylu**, nebo **uložit do stylu**. Nový pohled je odemčený.
 
-## Typický postup
-
-1. Ulož pohled 1.NP (+ Uložit pohled), přejmenuj ho a dej do složky *Pro statika*.
-2. V panelu Vrstvy skryj Nábytek, v *Pravidla pohledu* přidej „Trámy“ červeně – pohled má ● 2.
-3. Hodí se to všem pohledům stylu? **Uložit do stylu…**. Jen tady? Nech to v pohledu.
-4. Výkresový pohled, který se nemá měnit ručně, zamkni **🔒 Přesně podle stylu**.
-
-Vyzkoušej na ukázce [Uložené pohledy – úpravy a zámek](ukazka:pohledy-upravy). Související:
-[Styly a sady](napoveda:styly-sady), [Nastavení zobrazení](napoveda:nastaveni-zobrazeni).
+Vyzkoušej [Uložené pohledy – ovládání jako v Revitu](ukazka:pohledy-ovladani) a [Uložené pohledy – úpravy
+a zámek](ukazka:pohledy-upravy). Související: [Styly a sady](napoveda:styly-sady),
+[Nastavení zobrazení](napoveda:nastaveni-zobrazeni).
 
 ## AI
 
-AI dělá totéž příkazy `view.setRules`, `rule.create`, `view.resetOverrides`, `view.copyOverrides`,
-`style.applyViewOverrides`, `view.setLock` (s `onConflict`), `view.setFolder` a `view.setMany`; seznam pohledů
-vrátí dotaz `view.list`, výčet úprav jednoho pohledu `view.diff`.
+AI dělá totéž příkazy: nový pohled z okna i Duplikovat `view.save`, `view.rename`, `view.delete`, otevřít
+pohled nástrojem `app_view`; úpravy `view.setRules`, `rule.create`, `view.resetOverrides`, `view.copyOverrides`,
+`style.applyViewOverrides`, `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Seznam pohledů
+(i výkresy, na kterých jsou) vrátí dotaz `view.list`, výčet úprav jednoho pohledu `view.diff`.

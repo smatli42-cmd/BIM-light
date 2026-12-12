@@ -87,6 +87,8 @@ const ROLE: Record<FillSlice['role'], string> = {
   sill: 'parapet v řezu',
   innerSill: 'vnitřní parapet v řezu',
   outerSill: 'vnější parapet v řezu',
+  cover: 'krycí profil v řezu',
+  lining: 'obložení v řezu',
 };
 const CUT_PEN = new Set<FillSlice['role']>(['frame', 'bar', 'leaf', 'threshold']);
 

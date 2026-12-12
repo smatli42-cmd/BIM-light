@@ -9,6 +9,10 @@ import type { Detail } from '../style/types.ts';
 import { operationSymbol } from './elevation.ts';
 import { sashInner, shapedGrid, viewedType, type ShapedPanel } from './outline.ts';
 import type { FillPlace } from './place.ts';
+import type { FillBody } from './prisms.ts';
+
+/** Co značky potřebují: typ, rozměr a zrcadlení (okno ve stěně i ve střeše). */
+type MarkBody = Pick<FillBody, 'type' | 'width' | 'height' | 'fill'>;
 
 export interface ViewMark {
   readonly role: 'otvírání' | 'kování';
@@ -42,7 +46,10 @@ const circle = (x: number, z: number, r: number): Vec2[] =>
   }));
 
 /** Poloha kliky pole (strana proti závěsům, výška podle kování) – jako ve 3D (hardware-solids). */
-export function handleAt(p: FillPlace, sp: ShapedPanel): { x: number; z: number; toHinge: 1 | -1 } {
+export function handleAt(
+  p: Pick<FillPlace, 'type'>,
+  sp: ShapedPanel,
+): { x: number; z: number; toHinge: 1 | -1 } {
   const r = sp.rect;
   const solid = sp.panel.fill === 'solid';
   const inset = p.type.frame.sash > 0 && !solid ? p.type.frame.sash / 2 : 70;
@@ -63,7 +70,7 @@ const mark = (points: Vec2[], closed = false): ViewMark => ({
 
 /** Klika: hrubá = jen páka, střední = + rozeta / štít, jemná = + zámek (u dveří). */
 function lever(
-  p: FillPlace,
+  p: Pick<FillPlace, 'type'>,
   x: number,
   z: number,
   toHinge: number,
@@ -92,7 +99,7 @@ function lever(
   return out;
 }
 
-function panelHardware(p: FillPlace, sp: ShapedPanel, o: ViewMarkOptions): ViewMark[] {
+function panelHardware(p: MarkBody, sp: ShapedPanel, o: ViewMarkOptions): ViewMark[] {
   const h = p.type.hardware.handle;
   if (h === 'none' || !(turnsSideways(sp.panel.op) || slides(sp.panel.op))) return [];
   const { x, z, toHinge } = handleAt(p, sp);
@@ -116,7 +123,7 @@ function panelHardware(p: FillPlace, sp: ShapedPanel, o: ViewMarkOptions): ViewM
 }
 
 /** Značky otevírání a kování okna v pohledu. */
-export function viewMarks(p: FillPlace, o: ViewMarkOptions): ViewMark[] {
+export function viewMarks(p: MarkBody, o: ViewMarkOptions): ViewMark[] {
   const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
   const out: ViewMark[] = [];
   for (const sp of shapedGrid(v).panels) {

@@ -33,6 +33,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   slab: ['prvky', 'Paleta C – Deska; karta desky'],
   roof: ['prvky', 'Paleta C – Střecha'],
   dormer: ['prvky', 'Paleta C – Vikýř'],
+  'roof-window': ['prvky', 'Paleta C – Střešní okno'],
   stair: ['prvky', 'Paleta C – Schodiště'],
   railing: ['prvky', 'Paleta C – Zábradlí'],
   cabinet: ['prvky', 'Paleta C – Skříň (nábytek)'],
@@ -194,6 +195,8 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   // Panely a ovládání (F, F', dialogy)
   contents: ['panely', "Lišta F' – Obsah; nápověda obsah"],
   'project-info': ['panely', "Lišta F' – Informace o projektu (výkresy V1)"],
+  sheet: ['panely', 'Výkres (list s razítkem) – záložka okna, Obsah › Výkresy (výkresy V2)'],
+  organizer: ['panely', 'Organizátor výkresů – Obsah › Výkresy (výkresy V2)'],
   storeys: ['panely', 'Panel podlaží'],
   'wall-types': ['panely', "Lišta F' – Editor typů"],
   materials: ['panely', "Lišta F' – Materiály"],

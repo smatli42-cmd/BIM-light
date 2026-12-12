@@ -37,9 +37,9 @@ export const LINE_MEANING_DEFS: readonly LineMeaningDef[] = [
     key: 'above',
     label: 'Nad rovinou řezu',
     description:
-      'Stěna, deska, střecha, trám a otvor nad rovinou řezu: čerchovaná se dvěma tečkami ' +
-      '(ISO 128-2 typ 05, rozhodnutí U1).',
-    factory: { pen: 5, lineType: 'dash-double-dot' },
+      'Stěna, deska, střecha, trám, otvor a střešní okno nad rovinou řezu: čerchovaná se dvěma tečkami ' +
+      '(ISO 128-2 typ 05, rozhodnutí U1), drobná (STAV-okna-dvere RC 50).',
+    factory: { pen: 5, lineType: 'dash-double-dot-fine' },
   },
   {
     key: 'hidden',
@@ -75,8 +75,9 @@ export const LINE_MEANING_DEFS: readonly LineMeaningDef[] = [
   {
     key: 'stairsAbove',
     label: 'Schodiště a zábradlí nad rovinou řezu',
-    description: 'Půdorys: část schodiště a zábradlí nad rovinou řezu – tenká čerchovaná se dvěma tečkami.',
-    factory: { pen: 1, lineType: 'dash-double-dot' },
+    description:
+      'Půdorys: část schodiště a zábradlí nad rovinou řezu – tenká čerchovaná se dvěma tečkami (drobná).',
+    factory: { pen: 1, lineType: 'dash-double-dot-fine' },
   },
   {
     key: 'stairsHidden',

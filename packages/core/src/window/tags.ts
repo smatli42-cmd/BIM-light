@@ -44,7 +44,9 @@ export const tagOf = (model: Model, o: Opening): string | null => allTags(model)
 
 /** Nejmenší volné označení druhu (nové okno / dveře). */
 export function nextTag(model: Model, kind: WindowKind): string {
-  const used = new Set(allTags(model).values());
+  // Střešní okna (výplň otvoru ve střeše) mají označení vždy uložené a sdílejí řadu O s okny ve stěně.
+  const roof = Object.values(model.slabOpenings).flatMap((o) => (o.fill?.tag ? [o.fill.tag] : []));
+  const used = new Set([...allTags(model).values(), ...roof]);
   let n = 1;
   while (used.has(formatTag(kind, n))) n++;
   return formatTag(kind, n);

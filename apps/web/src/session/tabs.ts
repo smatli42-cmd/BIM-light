@@ -11,14 +11,16 @@ export type ViewTab =
   | { readonly kind: 'section'; readonly id: Id }
   | { readonly kind: 'schedule'; readonly id: Id }
   | { readonly kind: 'roomElevation'; readonly id: Id }
+  | { readonly kind: 'sheet'; readonly id: Id }
   | { readonly kind: 'cabinet'; readonly id: Id }
   | { readonly kind: '3d'; readonly id: Id };
 
 export const tabKey = (t: ViewTab): string => `${t.kind}:${t.id}`;
 export const sameTab = (a: ViewTab, b: ViewTab): boolean => tabKey(a) === tabKey(b);
 
-/** Co okno právě ukazuje (výkaz > rozvinutý pohled > řez > půdorys). */
+/** Co okno právě ukazuje (výkres > výkaz > rozvinutý pohled > řez > půdorys). */
 export function currentTab(s: Session, w: WindowState): ViewTab {
+  if (w.sheetId && s.model.sheets[w.sheetId]) return { kind: 'sheet', id: w.sheetId };
   if (w.scheduleId && s.model.schedules[w.scheduleId]) return { kind: 'schedule', id: w.scheduleId };
   const cab = w.cabinetEditorId;
   if (cab && s.model.cabinets?.[cab]) return { kind: 'cabinet', id: cab };
@@ -34,6 +36,7 @@ export function tabExists(s: Session, t: ViewTab): boolean {
   if (t.kind === 'section') return !!s.model.sections[t.id];
   if (t.kind === 'schedule') return !!s.model.schedules[t.id];
   if (t.kind === 'roomElevation') return !!s.model.roomElevations[t.id];
+  if (t.kind === 'sheet') return !!s.model.sheets[t.id];
   if (t.kind === 'cabinet') return !!s.model.cabinets?.[t.id];
   return !!s.model.views3d[t.id];
 }
@@ -63,6 +66,14 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
   const w = s.windows[i];
   if (!w || !tabExists(s, t)) return;
   w.tabs = windowTabs(s, i);
+  w.sheetId = t.kind === 'sheet' ? t.id : null;
+  if (t.kind === 'sheet') {
+    w.roomElevationId = null;
+    w.cabinetEditorId = null;
+    w.tabs = withTab(w.tabs, t);
+    s.changed();
+    return;
+  }
   if (t.kind !== 'schedule') {
     w.roomElevationId = t.kind === 'roomElevation' ? t.id : null;
     w.cabinetEditorId = t.kind === 'cabinet' ? t.id : null;

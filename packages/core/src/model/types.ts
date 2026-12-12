@@ -37,10 +37,11 @@ import type { DraftItem } from '../drafting/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
+import type { Sheet, SheetFolder } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 90;
+export const SCHEMA_VERSION = 92;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -76,6 +77,8 @@ export interface Project {
   readonly georef: Georeference;
   /** Pravidla plochy místností (ČSN 73 4301); chybí = výchozí (hranice podkroví 1300 mm). */
   readonly roomArea?: RoomAreaRules;
+  /** Hranice kontrol střešních oken (návrh střešních oken 3.5); chybí = výchozí (SH 850, HH 1850, odstup 100). */
+  readonly roofWindowRules?: RoofWindowRules;
   /**
    * Šablona, ze které projekt vznikl (návrh šablon a pohledů 5.3; SP3 zapisuje, SP4 porovná verzi).
    * Nepovinné (starší projekty bez migrace).
@@ -95,6 +98,13 @@ export interface TemplateRef {
    * podle nich projekt pozná, co se od té doby změnilo v šabloně a co v něm (návrh 5.3). Nepovinné.
    */
   readonly items?: Readonly<Record<string, string>>;
+}
+
+/** Hranice kontrol střešních oken (mm): spodní a horní hrana nad podlahou, odstup dvou oken. */
+export interface RoofWindowRules {
+  readonly sillMin: number;
+  readonly headMin: number;
+  readonly gap: number;
 }
 
 /** Pravidla výpočtu plochy místností nastavitelná v projektu (prvky stavby 9). */
@@ -243,4 +253,8 @@ export interface Model {
   readonly groupTypes: Readonly<Record<Id, GroupType>>;
   /** 2D kresba (základ 22): čáry, oblouky, kružnice, šrafy; patří podlaží nebo řezu, skupina anotací. */
   readonly drafts: Readonly<Record<Id, DraftItem>>;
+  /** Výkresy (listy) s razítkem a kresbami pohledů (návrh výkresových listů, V2). */
+  readonly sheets: Readonly<Record<Id, Sheet>>;
+  /** Složky výkresů = části dokumentace s předponou čísla (V2). */
+  readonly sheetFolders: Readonly<Record<Id, SheetFolder>>;
 }

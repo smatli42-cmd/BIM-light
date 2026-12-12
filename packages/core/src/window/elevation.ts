@@ -56,6 +56,10 @@ export function operationSymbol(panel: GridPanel, inner: readonly Vec2[]): Eleva
   const side = open('otvírání', { x: hinge, y: b.z0 }, { x: handle, y: zm }, { x: hinge, y: b.z1 });
   const tilt = open('otvírání', { x: b.x0, y: b.z0 }, { x: xm, y: b.z1 }, { x: b.x1, y: b.z0 });
   const top = open('otvírání', { x: b.x0, y: b.z1 }, { x: xm, y: b.z0 }, { x: b.x1, y: b.z1 });
+  const pivot = [
+    open('otvírání', { x: b.x0, y: b.z1 }, { x: xm, y: zm }, { x: b.x1, y: b.z1 }),
+    open('otvírání', { x: b.x0, y: b.z0 }, { x: xm, y: zm }, { x: b.x1, y: b.z0 }),
+  ];
   switch (panel.op) {
     case 'turn':
     case 'door':
@@ -67,10 +71,9 @@ export function operationSymbol(panel: GridPanel, inner: readonly Vec2[]): Eleva
     case 'top-hung':
       return [top];
     case 'pivot':
-      return [
-        open('otvírání', { x: b.x0, y: b.z1 }, { x: xm, y: zm }, { x: b.x1, y: b.z1 }),
-        open('otvírání', { x: b.x0, y: b.z0 }, { x: xm, y: zm }, { x: b.x1, y: b.z0 }),
-      ];
+      return pivot;
+    case 'pivot-top-hung':
+      return [top, ...pivot];
     default:
       if (!slides(panel.op)) return [];
   }

@@ -1,0 +1,36 @@
+// Sloupec Pohledy Organizátoru (návrh výkresových listů 3.3; připomínka k V2): uložené pohledy podlaží a řezy,
+// pohledy a výkresy místností (spárořez), které uživatel zařadil mezi Pohledy (`inViews`). Odtud jdou na výkres.
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { sortedSavedViews } from '../view/working.ts';
+import type { SheetSourceKind } from './types.ts';
+
+export interface OrganizerView {
+  readonly kind: SheetSourceKind;
+  readonly id: Id;
+  readonly name: string;
+  readonly scale: number;
+}
+
+const byName = (a: OrganizerView, b: OrganizerView) => a.name.localeCompare(b.name, 'cs');
+
+/** Pohledy v pořadí: půdorysy (uložené pohledy), řezy a pohledy, výkresy místností. */
+export function organizerViews(m: Model): OrganizerView[] {
+  const row = (kind: SheetSourceKind) => (x: { id: Id; name: string; scale: number }) => ({
+    kind,
+    id: x.id,
+    name: x.name,
+    scale: x.scale,
+  });
+  return [
+    ...sortedSavedViews(m).map(row('view')),
+    ...Object.values(m.sections)
+      .filter((x) => x.inViews)
+      .map(row('section'))
+      .sort(byName),
+    ...Object.values(m.roomElevations)
+      .filter((x) => x.inViews)
+      .map(row('roomElevation'))
+      .sort(byName),
+  ];
+}

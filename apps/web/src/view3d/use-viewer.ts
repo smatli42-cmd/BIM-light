@@ -11,12 +11,32 @@ import { installTestHook3D } from './test-hook-3d.ts';
 import { Viewer } from './viewer.ts';
 import { click3DTabbed, tool3DTabbed, track3D } from './tab-3d.ts';
 import { beam3DClick } from './beam-3d.ts';
+import { roofWindow3DClick } from './roof-window-3d.ts';
 import { pickHits } from './pick-hits.ts';
 import { registerSurface } from '../ai/live/live-surfaces.ts';
 import { Box3 } from 'three';
 
 export const cssVar = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/** Prvek pod kurzorem ve 3D, který jde vybrat (zamčená vrstva = jako do prázdna). */
+function pickedElement(s: Session, id: string | null) {
+  const hit = id ? s.model.elements[id] : undefined;
+  // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
+  return hit && !categoryState(s.model.display, active3d(s), hit.category).locked
+    ? hit
+    : id && s.model.openings[id]?.fill // okno / dveře ve 3D = otvor s výplní
+      ? s.model.openings[id]
+      : id && s.model.slabOpenings[id]?.fill // střešní okno
+        ? s.model.slabOpenings[id]
+        : id && s.model.stairs[id] && !categoryState(s.model.display, active3d(s), 'stair').locked
+          ? s.model.stairs[id] // schodiště (S2)
+          : id && s.model.railings[id] && !categoryState(s.model.display, active3d(s), 'railing').locked
+            ? s.model.railings[id] // zábradlí (S3)
+            : id && s.model.cabinets[id] && !categoryState(s.model.display, active3d(s), 'furniture').locked
+              ? s.model.cabinets[id] // skříň (nábytek N1)
+              : undefined;
+}
 
 /** Klik bez tažení (posun do 4 px) = výběr; tažení otáčí nebo posouvá. */
 function clickPick(s: Session, v: Viewer) {
@@ -28,26 +48,15 @@ function clickPick(s: Session, v: Viewer) {
     const toggle = e.shiftKey || e.ctrlKey || e.metaKey;
     if (s.tool.id === 'beam')
       return void (beam3DClick(s, pickHits(v, e.offsetX, e.offsetY), tool3DTabbed(s)), s.changed());
+    if (s.tool.id === 'roofWindow')
+      return void (roofWindow3DClick(s, pickHits(v, e.offsetX, e.offsetY)), s.changed());
     if (!view3d(s).reveal && click3DTabbed(s, toggle)) return s.changed();
     const id = v.pickAll(e.offsetX, e.offsetY)[0] ?? null;
     // Zobrazit skryté prvky (Revit Odkrýt prvek): klik na červený (skrytý) prvek ho odkryje.
     if (view3d(s).reveal) return void (id && unhideInView(s, active3d(s).id, [id]));
     // Výběr ve 3D nepřepíná podlaží půdorysu (pokyn uživatele 2026-11-27): prvek jiného podlaží se vybere,
     // info box ho ukáže a mění, půdorys zůstane.
-    const hit = id ? s.model.elements[id] : undefined;
-    // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
-    const el =
-      hit && !categoryState(s.model.display, active3d(s), hit.category).locked
-        ? hit
-        : id && s.model.openings[id]?.fill // okno / dveře ve 3D = otvor s výplní
-          ? s.model.openings[id]
-          : id && s.model.stairs[id] && !categoryState(s.model.display, active3d(s), 'stair').locked
-            ? s.model.stairs[id] // schodiště (S2)
-            : id && s.model.railings[id] && !categoryState(s.model.display, active3d(s), 'railing').locked
-              ? s.model.railings[id] // zábradlí (S3)
-              : id && s.model.cabinets[id] && !categoryState(s.model.display, active3d(s), 'furniture').locked
-                ? s.model.cabinets[id] // skříň (nábytek N1)
-                : undefined;
+    const el = pickedElement(s, id);
     if (s.tool.id === 'join') return void (joinClick(s, el?.id ?? null), s.changed());
     const before = selectedIds(s);
     if (!el) s.selection.clear();
