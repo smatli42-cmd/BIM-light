@@ -3,15 +3,26 @@
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { MATERIALS_TAB } from '../../session/material-pick.ts';
 import type { Session } from '../../session/session.ts';
+import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
 import { COVERINGS_TAB } from './CoveringTypes.tsx';
+import { flag } from '../../flags.ts';
 import { DORMERS_TAB } from './DormerTypes.tsx';
 import { RAILINGS_TAB } from './RailingTypes.tsx';
 import { STAIRS_TAB } from './StairTypes.tsx';
 import { WINDOWS_TAB } from './WindowTypes.tsx';
 
-export type OwnKind = 'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'materials';
+export type OwnKind =
+  'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'appearances' | 'materials';
 export type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | OwnKind;
-export const OWN: readonly Kind[] = ['openings', 'dormers', 'stairs', 'railings', 'coverings', 'materials'];
+export const OWN: readonly Kind[] = [
+  'openings',
+  'dormers',
+  'stairs',
+  'railings',
+  'coverings',
+  'appearances',
+  'materials',
+];
 
 /** Druhy typů v okně; stěny, desky, střechy a trámy krovu (S4a), ostatní přibudou se svými prvky. */
 export const KINDS: [string, string, boolean][] = [
@@ -23,9 +34,14 @@ export const KINDS: [string, string, boolean][] = [
   ['dormers', 'Vikýře', true],
   ['stairs', 'Schodiště', true],
   ['railings', 'Zábradlí', true],
-  ['coverings', 'Povrchy', true],
+  // Úpravy povrchů (obklad, malba…) a Povrchy (vzhled: barva, šrafa, formát) – Rozhodl Code 24, 25.
+  ['coverings', 'Úpravy povrchů', true],
+  ['appearances', 'Povrchy', true],
   ['materials', 'Materiály', true],
 ];
+
+/** Záložky okna; Povrchy jen s přepínačem povrchove-srafy. */
+export const visibleKinds = () => KINDS.filter(([id]) => id !== 'appearances' || flag('povrchove-srafy'));
 
 /** První typ druhu (u desek nosná deska z nástroje Deska, jinak první v seznamu). */
 export function firstOf(s: Session, kind: Kind): string | null {
@@ -35,6 +51,7 @@ export function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'railings') return Object.keys(s.model.railingTypes)[0] ?? RAILINGS_TAB;
   if (kind === 'coverings') return Object.keys(s.model.coveringTypes)[0] ?? COVERINGS_TAB;
   if (kind === 'materials') return MATERIALS_TAB;
+  if (kind === 'appearances') return APPEARANCES_TAB;
   if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
   if (kind === 'roofs') return roofDefaults(s).typeId || null;
   if (kind === 'walls')
@@ -43,6 +60,7 @@ export function firstOf(s: Session, kind: Kind): string | null {
 }
 
 export function kindOf(s: Session, id: string): Kind {
+  if (isAppearanceTab(id)) return 'appearances';
   if (id === WINDOWS_TAB || s.model.windowTypes[id]) return 'openings';
   if (id === DORMERS_TAB || s.model.dormerTypes[id]) return 'dormers';
   if (id === STAIRS_TAB || s.model.stairTypes[id]) return 'stairs';

@@ -31,7 +31,8 @@ import { DormerTypesBody } from './DormerTypes.tsx';
 import { StairTypesBody } from './StairTypes.tsx';
 import { RailingTypesBody } from './RailingTypes.tsx';
 import { CoveringTypesBody } from './CoveringTypes.tsx';
-import { firstOf, KINDS, kindOf, OWN, type Kind, type OwnKind } from './type-kinds.ts';
+import { firstOf, kindOf, OWN, visibleKinds, type Kind, type OwnKind } from './type-kinds.ts';
+import { AppearanceTypesBody } from './AppearanceTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
 import { cancelMaterialPick, dropMaterialPick, materialPickOf } from '../../session/material-pick.ts';
 import { recallTypeEditor, useTypeEditorMemory } from './type-editor-memory.ts';
@@ -100,7 +101,7 @@ function Head({ s, kind }: { s: Session; kind: Kind }) {
     <div class="find-head">
       <strong>Editor typů</strong>
       <span class="te-kinds" role="tablist">
-        {KINDS.map(([id, label, on]) => (
+        {visibleKinds().map(([id, label, on]) => (
           <button
             key={id}
             role="tab"
@@ -159,11 +160,12 @@ function RoofBody({ s, type, pick }: { s: Session; type: RoofType; pick: Pick })
   );
 }
 
-/** Záložky s vlastním tělem (okna a dveře, vikýře, schodiště, zábradlí, povrchy, materiály). */
+/** Záložky s vlastním tělem (okna a dveře, vikýře, schodiště, zábradlí, úpravy povrchů, povrchy, materiály). */
 function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
   if (kind === 'stairs') return <StairTypesBody s={s} />;
   if (kind === 'railings') return <RailingTypesBody s={s} />;
   if (kind === 'coverings') return <CoveringTypesBody s={s} />;
+  if (kind === 'appearances') return <AppearanceTypesBody s={s} />;
   if (kind === 'materials') return <MaterialsTabBody s={s} />;
   return kind === 'openings' ? <WindowTypesBody s={s} /> : <DormerTypesBody s={s} />;
 }

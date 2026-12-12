@@ -4,7 +4,7 @@
 import { HATCH_LIBRARY, mixColor } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { HatchSwatch } from './HatchSwatch.tsx';
-import { hatchSize } from './materials/SurfaceHatchField.tsx';
+import { hatchSize } from './materials/hatch-size.ts';
 import { flag } from '../flags.ts';
 
 export function HatchLibrary() {
