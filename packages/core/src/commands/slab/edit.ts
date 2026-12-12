@@ -3,7 +3,8 @@
 import { add, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
-import { putElements, putSlabOpenings } from '../../model/update.ts';
+import { putDrains, putElements, putSlabOpenings } from '../../model/update.ts';
+import type { Model } from '../../model/types.ts';
 import { pruneOutlineDimensions } from '../../dimension/outline-ref.ts';
 import { shiftOpenings } from '../slab-opening/edit.ts';
 import { SLAB_FUNCTIONS, type SlabFunction } from '../../slab/types.ts';
@@ -12,6 +13,15 @@ import { defineCommand, fail } from '../types.ts';
 import { slabIfcClass } from './create.ts';
 import { detachedSegments } from '../../slab/edge-path.ts';
 import { OUTLINE_SCHEMA, reshaped, SLAB_IDS, slabOf, slabTypeOf, validOutline } from './shared.ts';
+
+/** Vpusti posouvaných desek jdou s nimi (plocha-strecha P1). */
+const moveDrainsWith = (m: Model, ids: ReadonlySet<Id>, v: Vec2): Model =>
+  putDrains(
+    m,
+    Object.values(m.drains)
+      .filter((d) => ids.has(d.hostId))
+      .map((d) => ({ ...d, point: add(d.point, v) })),
+  );
 
 export interface SlabUpdateParams {
   slabIds: Id[];
@@ -108,7 +118,9 @@ export const slabMove = defineCommand<{ slabIds: Id[]; vector: Vec2; copy?: bool
     // Otvor, jehož všechny desky se posouvají, jde s nimi (patří jim); šachta přes jiné desky stojí.
     const ids = new Set(p.slabIds);
     const along = Object.values(model.slabOpenings).filter((o) => o.hostIds.every((h) => ids.has(h)));
-    const m = p.copy ? model : putSlabOpenings(model, shiftOpenings(along, p.vector));
+    const m = p.copy
+      ? model
+      : moveDrainsWith(putSlabOpenings(model, shiftOpenings(along, p.vector)), ids, p.vector);
     return { model: putElements(m, out), created: p.copy ? out.map((s) => s.id) : [] };
   },
 });

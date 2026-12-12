@@ -32,6 +32,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   openings: ['Otvor', 'otvor'],
   windowTypes: ['Typ okna / dveří', 'typ okna / dveří'],
   slabOpenings: ['Otvor v desce', 'otvor v desce'],
+  drains: ['Vpusť', 'vpusť'],
   rooms: ['Místnost', 'místnost'],
   roomCategories: ['Kategorie místností', 'kategorie místností'],
   coveringTypes: ['Typ úpravy povrchu', 'typ úpravy povrchu'],

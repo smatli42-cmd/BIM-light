@@ -19,6 +19,7 @@ export type ElementKind =
   | 'dormer'
   | 'opening'
   | 'slabOpening'
+  | 'drain'
   | 'room'
   | 'electro'
   | 'group'
