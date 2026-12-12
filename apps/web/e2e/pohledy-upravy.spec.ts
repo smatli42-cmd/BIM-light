@@ -33,7 +33,7 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
     await expect(row(page, 'Půdorys 1.NP – s úpravami').getByTestId('view-badge')).toHaveText('● 3');
     await expect(row(page, 'Půdorys 1.NP – podle stylu').getByTestId('view-locked')).toBeVisible();
 
-    // Klik vybere: výčet úprav; ↺ vrátí jednu úpravu.
+    // Klik otevře: výčet úprav; ↺ vrátí jednu úpravu.
     await row(page, 'Půdorys 1.NP – s úpravami').click();
     const state = page.getByTestId('view-changes-state');
     await expect(state).toHaveText('● upraveno oproti stylu (3)');
@@ -61,8 +61,8 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
     });
     expect(color).toBe('#c62828');
 
-    // Dvojklik otevře pohled; záložka okna má tečku „upraveno“.
-    await row(page, 'Půdorys 1.NP – s úpravami').dblclick();
+    // Otevřený pohled: záložka okna má tečku „upraveno“.
+    await row(page, 'Půdorys 1.NP – s úpravami').click();
     await expect(page.getByTestId('tab-changed')).toBeVisible();
   });
 
@@ -79,7 +79,7 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
       locked: true,
       overrides: 0,
     });
-    await row(page, 'Půdorys 1.NP – s úpravami').dblclick();
+    await row(page, 'Půdorys 1.NP – s úpravami').click();
     await page.getByTestId('tab-layers').click();
     await expect(page.getByTestId('layers-locked')).toBeVisible();
     await expect(page.getByTestId('tab-locked')).toBeVisible();

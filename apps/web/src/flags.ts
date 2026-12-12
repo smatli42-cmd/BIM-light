@@ -33,14 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'pohledy-ovladani',
-    description:
-      'ovládání uložených pohledů jako v Revitu: klik otevře, ⋯ / pravé tlačítko Duplikovat / Přejmenovat / ' +
-      'Smazat, Nový pohled z okna, pruh „uložený pohled“ v okně',
-    owner: 'pohledy-ovladani',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

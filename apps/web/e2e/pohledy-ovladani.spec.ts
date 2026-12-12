@@ -1,12 +1,12 @@
-// Prohlížečové testy: ovládání uložených pohledů jako v Revitu (návrh ovládání pohledů, body 1–5; přepínač
-// ?flags=pohledy-ovladani, scéna ?ukazka=pohledy-ovladani). Klikem jako uživatel: nový pohled z okna se otevře
+// Prohlížečové testy: ovládání uložených pohledů jako v Revitu (návrh ovládání pohledů, body 1–5;
+// scéna ?ukazka=pohledy-ovladani). Klikem jako uživatel: nový pohled z okna se otevře
 // a úpravy jdou do něj, pruh v okně vrátí do pracovního okna, klik otevře, ⋯ / pravé tlačítko Duplikovat,
 // Přejmenovat, Smazat (u pohledu na výkresu se zeptá).
 import { expect, test, type Page } from './base.ts';
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=pohledy-ovladani&ukazka=pohledy-ovladani');
+  await page.goto('./?ukazka=pohledy-ovladani');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
   await page.getByTestId('ct-views').click();
 }

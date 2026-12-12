@@ -10,10 +10,6 @@ a tvoje úpravy (skrytá vrstva, pravidlo, podrobnost). Jako pohled v prohlíže
 pohled si připravíš zvlášť. Vedle něj má každé podlaží **pracovní okno**: tam kreslíš a jeho vzhled přepíná sada
 nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
 
-> Nové ovládání (klik otevře, ⋯ a pravé tlačítko, pruh v okně) je zatím za přepínačem: adresa
-> `…/BIM-light/?flags=pohledy-ovladani`. Bez něj: **+ Uložit pohled**, pohled se otevírá **dvojklikem**, smazat
-> jde v *Nastavení pohledu ▸ Smazat pohled*.
-
 ## Krok za krokem
 
 1. **Nový pohled:** nastav okno, jak chceš (sada, měřítko), a v **Obsah ▸ Pohledy** klikni na **+ Nový pohled

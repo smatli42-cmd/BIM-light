@@ -10,7 +10,6 @@ import {
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { currentSet, switchSet } from '../session/sets.ts';
 import { openInActive } from '../session/windows.ts';
@@ -82,11 +81,7 @@ export function StyleSwitch({ s }: { s: Session }) {
               key={st.id}
               data-testid={`style-${st.name}`}
               class={st.id === set ? 'active' : ''}
-              title={
-                flag('pohledy-ovladani')
-                  ? `Pracovní okno podlaží v sadě ${st.name} (uložené pohledy se nemění)`
-                  : undefined
-              }
+              title={`Pracovní okno podlaží v sadě ${st.name} (uložené pohledy se nemění)`}
               onClick={() => switchSet(s, st.id)}
             >
               {st.name}
