@@ -17,7 +17,9 @@ import { categoryState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { allCabinets, cabinetFacts } from './draw-view.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
+import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
+import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
 
 /** Skříně, které řez / pohled ukáže, s grafikou. */
@@ -64,14 +66,19 @@ export function onSheet(f: SectionFrame, x: CabinetSolid) {
 type Sheet = ReturnType<typeof onSheet>;
 
 export const inFront = (f: SectionFrame, b: Sheet) => b.near >= -0.5 && b.near <= f.depth;
-/** Leží obdélník `a` celý pod obdélníky dvířek? (Vzorky 6 × 6; dvoukřídlá dvířka zakrývají přes spáru.) */
-function covered(a: Sheet, doors: readonly Sheet[], gap = 5): boolean {
+/**
+ * Leží obrys `a` celý pod obrysy dvířek? (Vzorky 6 × 6 v obálce, jen body uvnitř obrysu; dvoukřídlá dvířka
+ * zakrývají přes spáru.) Obrysy jsou skutečné průměty těles – i seříznutých šikminou.
+ */
+function covered(a: readonly Vec2[], doors: readonly (readonly Vec2[])[], gap = 5): boolean {
   const grid = [0.02, 0.2, 0.4, 0.6, 0.8, 0.98];
+  const xs = a.map((p) => p.x);
+  const ys = a.map((p) => p.y);
+  const [u0, u1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   return grid.every((i) =>
     grid.every((j) => {
-      const u = a.u0 + (a.u1 - a.u0) * i;
-      const z = a.z0 + (a.z1 - a.z0) * j;
-      return doors.some((d) => u >= d.u0 - gap && u <= d.u1 + gap && z >= d.z0 - gap && z <= d.z1 + gap);
+      const p = { x: u0 + (u1 - u0) * i, y: z0 + (z1 - z0) * j };
+      return !nearHull(a, p, -0.5) || doors.some((d) => nearHull(d, p, gap));
     }),
   );
 }
@@ -90,6 +97,8 @@ const line = (points: Vec2[], stroke: Stroke, id: string, role: string, closed =
  */
 function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const cf = cabinetFrame(model, c);
+  const u = (p: Vec3) => at(f, p).u;
+  const solids = cabinetSolids(model, c);
   return c.boards.flatMap((b) => {
     if (b.role !== 'door' && b.role !== 'drawerFront') return [];
     const k = boardBox(b);
@@ -97,63 +106,43 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
     const back = at(f, toPlan(cf, k.x + k.dx / 2, k.y + k.dy)).d;
     // Čelo musí mířit k pozorovateli (dvířka z boku nebo zezadu značku nemají).
     if (back - front < k.dy / 2 || front < -0.5 || front > f.depth) return [];
-    const [z0, z1] = [cf.z0 + k.z, cf.z0 + k.z + k.dz];
+    // Obrys čela po seříznutí šikminou (připomínka uživatele 2026-12-12); bez tělesa obdélník dílce.
+    const solid = solids.find((x) => x.boardId === b.id);
+    const hull = solid ? sheetHull(u, solid) : [];
     const ul = at(f, toPlan(cf, k.x, k.y)).u;
     const ur = at(f, toPlan(cf, k.x + k.dx, k.y)).u;
+    const box: [number, number] = [cf.z0 + k.z, cf.z0 + k.z + k.dz];
+    const zAt = (x: number) => (hull.length >= 3 ? zRangeAt(hull, x) : null) ?? box;
+    const pt = (x: number, y: number) => ({ x, y });
+    const mark = (pts: Vec2[]) => line(pts, stroke, c.id, `otevírání ${b.id}`);
     // Zásuvka: úhlopříčky do kříže (zvyklost truhlářských výkresů, Rozhodl Code).
-    if (b.role === 'drawerFront')
-      return [
-        line(
-          [
-            { x: ul, y: z0 },
-            { x: ur, y: z1 },
-          ],
-          stroke,
-          c.id,
-          `otevírání ${b.id}`,
-        ),
-        line(
-          [
-            { x: ul, y: z1 },
-            { x: ur, y: z0 },
-          ],
-          stroke,
-          c.id,
-          `otevírání ${b.id}`,
-        ),
-      ];
+    if (b.role === 'drawerFront') {
+      const [l, r] = [zAt(ul), zAt(ur)];
+      return [mark([pt(ul, l[0]), pt(ur, r[1])]), mark([pt(ul, l[1]), pt(ur, r[0])])];
+    }
     // Varianta A (pokyn uživatele 2026-12-11): čáry z rohů u pantů, vrchol uprostřed strany úchytky.
     const h = hingeEdges(b);
     const uh = at(f, toPlan(cf, h.hinge, k.y)).u;
     const uf = at(f, toPlan(cf, h.handle, k.y)).u;
-    const pts = [
-      { x: uh, y: z0 },
-      { x: uf, y: (z0 + z1) / 2 },
-      { x: uh, y: z1 },
-    ];
-    return [line(pts, stroke, c.id, `otevírání ${b.id}`)];
+    const [zh, zf] = [zAt(uh), zAt(uf)];
+    return [mark([pt(uh, zh[0]), pt(uf, (zf[0] + zf[1]) / 2), pt(uh, zh[1])])];
   });
 }
 
 /** Dílce celé za čely (police, příčky, korpusy zásuvek) čárkovaně – v pohledu na zavřenou skříň nejsou vidět. */
 function hiddenBoards(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
-  const solids = cabinetSolids(model, c).map((x) => ({ x, r: onSheet(f, x) }));
+  const u = (p: Vec3) => at(f, p).u;
+  const solids = cabinetSolids(model, c).map((x) => ({ x, r: onSheet(f, x), hull: sheetHull(u, x) }));
   const doors = solids.filter((d) => {
     const b = c.boards.find((x) => x.id === d.x.boardId);
     return !!b && isFront(b) && inFront(f, d.r);
   });
   if (!doors.length) return [];
-  return solids.flatMap(({ x, r }) => {
-    if (!inFront(f, r) || doors.some((d) => d.x === x)) return [];
-    const before = doors.filter((d) => d.r.far <= r.near + 0.5).map((d) => d.r);
-    if (!before.length || !covered(r, before)) return [];
-    const ring = [
-      { x: r.u0, y: r.z0 },
-      { x: r.u1, y: r.z0 },
-      { x: r.u1, y: r.z1 },
-      { x: r.u0, y: r.z1 },
-    ];
-    return [line(ring, stroke, c.id, `skrytý dílec ${x.boardId}`, true)];
+  return solids.flatMap(({ x, r, hull }) => {
+    if (!inFront(f, r) || doors.some((d) => d.x === x) || hull.length < 3) return [];
+    const before = doors.filter((d) => d.r.far <= r.near + 0.5).map((d) => d.hull);
+    if (!before.length || !covered(hull, before)) return [];
+    return [line(hull, stroke, c.id, `skrytý dílec ${x.boardId}`, true)];
   });
 }
 
@@ -166,7 +155,8 @@ const PIN_IN = 8;
  * vidět (za zavřenými dvířky ne) – rozliší nastavitelnou polici od pevné (konstrukční) v pohledu i řezu.
  */
 function shelfPins(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
-  const solids = cabinetSolids(model, c).map((x) => ({ x, r: onSheet(f, x) }));
+  const u = (p: Vec3) => at(f, p).u;
+  const solids = cabinetSolids(model, c).map((x) => ({ x, r: onSheet(f, x), hull: sheetHull(u, x) }));
   const role = (id: string) => c.boards.find((b) => b.id === id);
   const doors = solids.filter((d) => {
     const b = role(d.x.boardId);
@@ -174,8 +164,8 @@ function shelfPins(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
   });
   return solids.flatMap(({ x, r }) => {
     if (role(x.boardId)?.role !== 'shelfAdjustable' || !inFront(f, r)) return [];
-    const before = doors.filter((d) => d.r.far <= r.near + 0.5).map((d) => d.r);
-    if (before.length && covered(r, before)) return [];
+    const before = doors.filter((d) => d.r.far <= r.near + 0.5).map((d) => d.hull);
+    if (before.length && covered(sheetHull(u, x), before)) return [];
     return [r.u0 + PIN_IN, r.u1 - PIN_IN].map((u) => {
       const ring = Array.from({ length: 12 }, (_, i) => ({
         x: u + PIN_R * Math.cos((i * Math.PI) / 6),
