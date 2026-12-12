@@ -41,7 +41,27 @@ export function closeSymbolEditor(s: Session) {
 /** Otevřené okno (typ musí existovat), nebo null. */
 export function symbolEditor(s: Session): SymbolEditorState | null {
   const st = opened.get(s);
+  if (st && !s.model.itemTypes[st.typeId]) opened.delete(s);
   return st && s.model.itemTypes[st.typeId] ? st : null;
+}
+
+/** Zpět / Znovu v okně: vybraný a rozkreslený tvar se zahodí (ukazovaly by na jiný seznam tvarů). */
+export function symbolHistory(s: Session, redo: boolean) {
+  const st = opened.get(s);
+  if (st) Object.assign(st, { selected: -1, draft: [] });
+  if (redo) s.redo();
+  else s.undo();
+  s.changed();
+}
+
+/** Bod pod myší pro náhled kreslení (jen u kreslicích nástrojů a jen při změně). */
+export function setHover(s: Session, p: Vec2 | null) {
+  const st = opened.get(s);
+  if (!st) return;
+  const q = st.tool === 'select' ? null : p;
+  if (q?.x === st.hover?.x && q?.y === st.hover?.y) return;
+  st.hover = q;
+  s.changed();
 }
 
 /** Platná značka typu pro podrobnost okna (vlastní nebo generovaná). */

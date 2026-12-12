@@ -6,7 +6,7 @@ import type { Session } from '../../session/session.ts';
 import {
   currentSymbol,
   finishSymbolDraft,
-  setEditor,
+  setHover,
   symbolClick,
   type SymbolEditorState,
 } from './symbol-editor-state.ts';
@@ -64,9 +64,9 @@ export function SymbolCanvas({ s, st }: { s: Session; st: SymbolEditorState }) {
       onDblClick={() => finishSymbolDraft(s)}
       onMouseMove={(e) => {
         const { p, tol } = at(e);
-        setEditor(s, { hover: snapSymbolPoint(p, sym.shapes, tol) });
+        setHover(s, st.tool === 'select' ? null : snapSymbolPoint(p, sym.shapes, tol));
       }}
-      onMouseLeave={() => setEditor(s, { hover: null })}
+      onMouseLeave={() => setHover(s, null)}
     >
       <rect class="envelope" x={0} y={0} width={sym.width} height={sym.depth} />
       <Shapes s={s} st={st} />

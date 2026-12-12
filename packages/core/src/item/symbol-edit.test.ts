@@ -49,6 +49,9 @@ describe(N, () => {
     expect(closed).toMatchObject({ closed: true, role: 'hidden' });
     expect(closed?.kind !== 'arc' && closed?.points).toHaveLength(3);
     expect(finishDraft('fill', [SQ.points[0]!, SQ.points[1]!], 'inner')).toBeNull();
+    // Kontrola rozdílu: dvojklik přidá poslední bod dvakrát – uloží se bez nulové úsečky.
+    const twice = finishDraft('line', [SQ.points[0]!, SQ.points[1]!, SQ.points[1]!], 'inner');
+    expect(twice?.kind !== 'arc' && twice?.points).toHaveLength(2);
   });
 
   it(`${N}: výběr klikem – čára v toleranci, výplň uvnitř, nic mimo`, () => {

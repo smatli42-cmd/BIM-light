@@ -55,9 +55,11 @@ export const pointsNeeded = (tool: SymbolTool): number => (tool === 'rect' ? 2 :
 /** Tvar z rozkreslených bodů; null = bodů je málo nebo nejdou spojit. */
 export function finishDraft(
   tool: SymbolTool,
-  pts: readonly Vec2[],
+  raw: readonly Vec2[],
   role: SymbolLineRole,
 ): SymbolShape | null {
+  // Dvojklik dá poslední bod dvakrát – stejné body za sebou se sloučí.
+  const pts = raw.filter((p, i) => i === 0 || dist(p, raw[i - 1] as Vec2) > 1e-6);
   const [a, b, c] = pts;
   if (tool === 'rect' && a && b && a.x !== b.x && a.y !== b.y) {
     const points = [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }];

@@ -79,4 +79,10 @@ test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctr
   await expect.poll(async () => (await symbol()).custom).toBe(true);
   await page.getByTestId('item-symbol-reset').click();
   await expect.poll(async () => (await symbol()).custom).toBe(false);
+  // Kontrola rozdílu: okno si po otevření vezme fokus – Escape hned zavře okno, ne výběr ve výkresu.
+  await page.getByTestId('item-symbol-close').click();
+  await page.getByTestId('item-symbol-edit').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('item-symbol-editor')).toHaveCount(0);
+  await expect(page.getByTestId('item-info')).toBeVisible();
 });

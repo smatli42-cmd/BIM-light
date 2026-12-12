@@ -5,6 +5,7 @@
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Seg } from '../stair/StairFields.tsx';
+import { useEffect, useRef } from 'preact/hooks';
 import { useSession } from '../use-session.ts';
 import {
   closeSymbolEditor,
@@ -14,6 +15,7 @@ import {
   resetSymbol,
   setEditor,
   symbolEditor,
+  symbolHistory,
   type SymbolEditorState,
 } from './symbol-editor-state.ts';
 import { SymbolCanvas } from './SymbolCanvas.tsx';
@@ -47,10 +49,12 @@ function onKey(s: Session, e: KeyboardEvent) {
   e.stopPropagation();
   const st = symbolEditor(s);
   const k = e.key.toLowerCase();
-  if (e.ctrlKey && k === 'z') s.undo();
-  if (e.ctrlKey && k === 'y') s.redo();
-  if (e.ctrlKey && (k === 'z' || k === 'y')) s.changed();
-  if (e.key === 'Enter') finishSymbolDraft(s);
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && (k === 'z' || k === 'y')) symbolHistory(s, k === 'y');
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    finishSymbolDraft(s);
+  }
   if (e.key === 'Delete') deleteSelectedShape(s);
   if (e.key === 'Escape') {
     if (st?.draft.length) setEditor(s, { draft: [] });
@@ -130,7 +134,13 @@ function Actions({ s, st }: Props) {
 export function ItemSymbolEditor({ s }: { s: Session }) {
   useSession(s);
   const st = symbolEditor(s);
-  if (!st) return null;
+  return st ? <Dialog s={s} st={st} /> : null;
+}
+
+/** Okno si po otevření vezme fokus – klávesy (Esc, Enter, Delete, Ctrl+Z) jdou do okna, ne do výkresu. */
+function Dialog({ s, st }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => ref.current?.focus(), [st.typeId]);
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeSymbolEditor(s)}>
       <div
@@ -139,6 +149,7 @@ export function ItemSymbolEditor({ s }: { s: Session }) {
         aria-label="Značka typu předmětu"
         data-testid="item-symbol-editor"
         tabIndex={-1}
+        ref={ref}
         onKeyDown={(e) => onKey(s, e)}
       >
         <Head s={s} st={st} />
