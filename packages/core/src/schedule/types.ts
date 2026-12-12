@@ -50,6 +50,8 @@ export interface ScheduleFilter {
   readonly variants: 'main' | 'all';
   /** Legenda: jen typy, které nějaká stěna používá. */
   readonly onlyUsed: boolean;
+  /** Dílce nábytku: jen tyto skříně (legenda výkresu atypu); chybí / prázdné = všechny. */
+  readonly cabinetIds?: readonly Id[];
 }
 
 export interface ScheduleDef {

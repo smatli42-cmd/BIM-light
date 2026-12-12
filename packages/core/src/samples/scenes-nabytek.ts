@@ -10,7 +10,7 @@ const KNEE = 1200;
 const OUTLINE: Vec2[] = [vec(0, 0), vec(6000, 0), vec(6000, 5000), vec(0, 5000)];
 
 /** Podkrovní místnost: obvodové zdi s nadezdívkou a sedlová střecha (štíty vlevo a vpravo). */
-function attic(c: SampleContext) {
+export function attic(c: SampleContext) {
   const typeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
   const wallIds = c.run('wall.chain', {
     storeyId: c.storeyId,
@@ -32,7 +32,7 @@ function attic(c: SampleContext) {
 }
 
 /** Skříň zády ke stěně nejbližší bodu (natočení podle stěny). */
-function cabinetAt(c: SampleContext, p: Vec2, params: Record<string, unknown>) {
+export function cabinetAt(c: SampleContext, p: Vec2, params: Record<string, unknown>) {
   const wall = wallNear(c.model, c.storeyId, p, 2000);
   if (!wall) throw new Error('Scéna nábytku: chybí stěna u skříně');
   return c.run('cabinet.create', { wallId: wall.id, point: p, ...params });

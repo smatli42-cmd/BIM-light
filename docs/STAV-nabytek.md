@@ -349,4 +349,22 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     (výslovně pojmenované „naráz“).
 81. Schváleno uživatelem 2026-12-12 („jinak vse funguje“): N1 (skříň z pomůcky korpus, kresba, legenda)
     a editor E1–E3 v náhledu nahledy/nabytek; po opravě bodu 80 sloučit do main a přepínač nabytek zapnout.
+82. N2 rozdělena (koordinátor 2026-12-12): **N2a** teď – pohledy atypu bez listu; **N2b** list atypu až po
+    výkresech V2 (navrh-vykresove-listy 5). Akceptační list N2a:
+    1. `cabinet.createDrawingViews {cabinetId}` (tlačítko *Výkres atypu* v editoru) založí uložený půdorys
+       oříznutý kolem skříně (okraj 600 mm, 1 : 25, složka „Atypy“), pohled A na čelo a svislý řez B
+       středem skříně (okolí z modelu – stěny, podlaha, strop; 1 : 25), legendu dílců (výkaz cabinet-parts
+       jen této skříně) a siluetu člověka v pohledu A. Názvy „A14 – půdorys / pohled A / řez B / legenda“.
+       Opakované volání nic nezdvojí (vrátí existující, chybějící doplní). Jeden krok Zpět.
+    2. Značky pohledu A a řezu B jsou v půdorysu (běžné značky řezu / pohledu).
+    3. Kóty: výchozí jen hlavní (rozhodnutí uživatele 2026-12-11 – 5); vlastnost pohledu / řezu
+       `cabinetChains` (příkaz `cabinet.setViewChains`, výchozí vypnuto) přidá řetěz po dílcích (1. řada)
+       a řetěz čel s textem „1/n“ u stejného dělení (2. řada) – rozhodnutí koordinátora 2026-12-12.
+    4. Silueta člověka = 2D kresba řezu (uzavřená řetězová čára, výška 1750 mm) vlevo od skříně; jde
+       posunout a smazat jako jiná 2D kresba (knihovna 2D značek zatím není).
+    5. Poznámky atypu: ustálený text (3 věty ze vzoru 3a) v dotazu `cabinet.drawing`; na list přijdou s N2b.
+    6. Dotaz `cabinet.drawing {cabinetId}` vrátí pohledy, legendu a poznámky; krok scénáře AI; scéna
+       `?ukazka=atyp`; nápověda. Tlačítko za přepínačem `nabytek-atyp`.
+    Odkazy skříně na pohledy (`Cabinet.drawing`) jsou volitelné; smazaný pohled se při dalším volání
+    založí znovu (odkaz bez cíle se ignoruje).
 

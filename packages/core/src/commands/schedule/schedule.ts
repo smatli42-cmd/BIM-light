@@ -27,6 +27,7 @@ const FILTER: JsonSchema = S.object(
     statuses: { type: 'array', items: S.enumOf(STATUSES, 'stav'), description: 'jen tyto stavy' },
     variants: S.enumOf(['main', 'all'], 'hlavní model, nebo i varianty'),
     onlyUsed: { type: 'boolean', description: 'legenda: jen použité typy' },
+    cabinetIds: { type: 'array', items: S.id, description: 'dílce nábytku: jen tyto skříně' },
   },
   [],
 );

@@ -12,6 +12,7 @@ import { viewDimensionSettings, type DimensionSettings } from '../style/dimensio
 import type { ResolvedEffect } from '../style/types.ts';
 import { at, onSheet, sectionCabinets } from './section.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
+import { chainDims } from './section-chains.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -57,19 +58,25 @@ function chain(key: string, vertical: boolean, at: number, vs: number[]): Cabine
  * Automatické kóty skříně v řezu / pohledu (souřadnice výkresu u, z; `scale` = měřítko pro odstup řad), bez
  * kót smazaných uživatelem (hiddenDims).
  */
-export function cabinetAutoDims(model: Model, c: Cabinet, f: SectionFrame, scale: number): CabinetAutoDim[] {
+export function cabinetAutoDims(
+  model: Model,
+  c: Cabinet,
+  f: SectionFrame,
+  scale: number,
+  chains = false,
+): CabinetAutoDim[] {
   // Jen skříň rovnoběžná nebo kolmá k rovině (šikmo natočená by měla kóty z obálek dílců – Rozhodl Code).
   const cf = cabinetFrame(model, c);
   const du = Math.abs(at(f, toPlan(cf, 1000, 0)).u - at(f, toPlan(cf, 0, 0)).u);
   if (du > 1 && Math.abs(du - 1000) > 1) return [];
   const side = du > 1 ? 'čelo' : 'bok';
   const hidden = new Set(c.hiddenDims ?? []);
-  return dimsOf(model, c, f, scale)
+  return dimsOf(model, c, f, scale, chains)
     .map((d) => ({ ...d, key: `${side}:${d.key}` }))
     .filter((d) => !hidden.has(d.key));
 }
 
-function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number): CabinetAutoDim[] {
+function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number, chains: boolean): CabinetAutoDim[] {
   const all = cabinetSolids(model, c).map((x) => ({ id: x.boardId, r: onSheet(f, x) }));
   const seen = all.filter(({ r }) => r.far >= -0.5 && r.near <= f.depth);
   // Kování a zaklopení nejsou dílce (obálka skříně z dílců); dolištování ne – kóta = rozměr korpusu,
@@ -81,7 +88,14 @@ function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number): Cabin
   const [u0, u1] = [Math.min(...rs.map((r) => r.u0)), Math.max(...rs.map((r) => r.u1))];
   const [z0, z1] = [Math.min(...rs.map((r) => r.z0)), Math.max(...rs.map((r) => r.z1))];
   const row = (n: number) => n * CABINET_DIM_ROW_MM * scale;
+  // Volba pohledu: i řetězy po dílcích a čelech (výkres atypu, section-chains.ts).
+  const role = new Map(c.boards.map((b) => [b.id, b.role]));
+  const parts = boards.flatMap((x) => {
+    const r = role.get(x.id);
+    return r ? [{ role: r, r: x.r }] : [];
+  });
   return [
+    ...(chains ? chainDims(parts, { u0, u1, z0, z1 }, row) : []),
     ...chain('celková-š', false, z0 - row(3), stops(u0, u1, [])),
     ...chain('celková-v', true, u0 - row(3), stops(z0, z1, [])),
   ];
@@ -94,7 +108,9 @@ export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame
     const st = g.item('cabinet.viewDims')?.stroke;
     if (!st) return [];
     const eff: ResolvedEffect = { ...g.effect, projectionPen: st.pen, lineColor: st.color };
-    return cabinetAutoDims(model, c, f, s.scale).flatMap((d) => drawAutoDim(c.id, d, set, s.scale, eff));
+    return cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false).flatMap((d) =>
+      drawAutoDim(c.id, d, set, s.scale, eff),
+    );
   });
 }
 

@@ -82,6 +82,14 @@ schované za dvířky **čárkovaně**. Svislý řez skříní ukáže každý p
 i se šikminou a zaklopením. Položky *Nábytek › Otevírání dvířek v pohledu* a *Dílce za dvířky* jdou ve stylu
 vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14** a **Řez A14**.
 
+**Výkres atypu** (zkušebně za přepínačem `?flags=nabytek-atyp`): tlačítko *Výkres atypu* v editoru skříně
+založí ve složce **Atypy** pohledy pro výkres skříně – *A14 – půdorys* (výřez kolem skříně v měřítku 1 : 25
+se značkami A a B), *A14 – pohled A* (čelo s okolím a siluetou člověka pro měřítko), *A14 – řez B* (svisle
+středem skříně) a *A14 – legenda* (dílce jen této skříně po skupinách). Další klik nic nezdvojí, smazaný
+pohled doplní. Kóty jsou jen hlavní; ve vlastnostech řezu zaškrtni **Kóty skříní po dílcích** a přibude
+řetěz po dílcích a řetěz čel – stejně široká dvířka mají místo čísla „1/2“. Samotný výkresový list
+s razítkem přijde s výkresovými listy. Ukázka: [Výkres atypu](ukazka:atyp).
+
 ## Editor skříně
 
 **Nabídka Nábytek** (tlačítko v horní liště, jako načtené rodiny v Revitu): nahoře hledání a **Vytvořit

@@ -258,4 +258,14 @@ export interface Cabinet {
   /** Šikmina; chybí = podle střechy, bez odsazení, zaklopená. */
   readonly slope?: CabinetSlope;
   readonly graphicOverride?: GraphicEffect;
+  /** Pohledy výkresu atypu (cabinet.createDrawingViews); odkaz bez cíle se ignoruje a založí znovu. */
+  readonly drawing?: CabinetDrawingRefs;
+}
+
+/** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */
+export interface CabinetDrawingRefs {
+  readonly planViewId?: Id;
+  readonly frontId?: Id;
+  readonly sectionId?: Id;
+  readonly legendId?: Id;
 }

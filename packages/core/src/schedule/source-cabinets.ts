@@ -31,7 +31,8 @@ function filtered(m: Model, def: ScheduleDef): Cabinet[] {
     (c) =>
       (!f.storeyIds.length || f.storeyIds.includes(c.storeyId)) &&
       (!f.statuses.length || f.statuses.includes(c.status)) &&
-      (f.variants === 'all' || c.variant.kind === 'main'),
+      (f.variants === 'all' || c.variant.kind === 'main') &&
+      (!f.cabinetIds?.length || f.cabinetIds.includes(c.id)),
   );
 }
 

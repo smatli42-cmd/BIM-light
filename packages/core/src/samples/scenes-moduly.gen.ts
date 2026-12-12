@@ -1,6 +1,7 @@
 // GENEROVÁNO `npm run scenes` (tools/scenes-index.mjs) – ručně neupravovat.
 // Moduly testovacích scén; scenes.ts z nich posbírá ukázky a seřadí je podle data.
 export * as scenes_3d from './scenes-3d.ts';
+export * as scenes_atyp from './scenes-atyp.ts';
 export * as scenes_cara_nad_rezem from './scenes-cara-nad-rezem.ts';
 export * as scenes_chyby_prikazu from './scenes-chyby-prikazu.ts';
 export * as scenes_deleni_ploch from './scenes-deleni-ploch.ts';

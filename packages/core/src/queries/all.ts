@@ -86,7 +86,13 @@ import { projectSummary } from './project-summary.ts';
 import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
 import { cabinetPartsQuery } from './cabinet-parts.ts';
-import { cabinetAutoDimsQuery, cabinetList, cabinetTypeList, furnitureCatalogQuery } from './cabinets.ts';
+import {
+  cabinetAutoDimsQuery,
+  cabinetDrawingQuery,
+  cabinetList,
+  cabinetTypeList,
+  furnitureCatalogQuery,
+} from './cabinets.ts';
 import { cabinetSpaces } from './cabinet-spaces.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
@@ -160,6 +166,7 @@ export const CORE_QUERIES = [
   cabinetList,
   cabinetTypeList,
   furnitureCatalogQuery,
+  cabinetDrawingQuery,
   cabinetAutoDimsQuery,
   cabinetSpaces,
   cabinetPartsQuery,

@@ -7,7 +7,8 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { open3DView, view3d } from '../../view3d/state.ts';
-import { openSchedule } from '../../session/section-windows.ts';
+import { openSchedule, openSection } from '../../session/section-windows.ts';
+import { flag } from '../../flags.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Toasts } from '../Overlays.tsx';
@@ -100,11 +101,26 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
         Legenda dílců
       </button>
       <SaveTypeButton s={s} c={c} />
-      <button disabled title="Výkres atypu přijde s výkresovými listy (N2)">
+      <button
+        data-testid="cab-editor-atyp"
+        disabled={!flag('nabytek-atyp')}
+        title="Výkres atypu: půdorys s výřezem, pohled A na čelo a řez B (1 : 25, složka Atypy), legenda a silueta – list přijde s výkresovými listy"
+        onClick={() => openAtyp(s, c)}
+      >
         Výkres atypu
       </button>
     </div>
   );
+}
+
+/** Výkres atypu (N2a): založí pohledy (jednou) a otevře pohled A; chybějící doplní. */
+function openAtyp(s: Session, c: Cabinet) {
+  const r = s.run('cabinet.createDrawingViews', { cabinetId: c.id });
+  const id = s.model.cabinets[c.id]?.drawing?.frontId;
+  if (r.ok && id) {
+    s.toast(`Výkres atypu ${c.mark}: půdorys, pohled A, řez B a legenda jsou ve složce Atypy`);
+    openSection(s, id);
+  }
 }
 
 /** Malé pohledy vpravo od velkého – klik je dá do velkého okna. */

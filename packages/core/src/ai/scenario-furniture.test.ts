@@ -50,4 +50,24 @@ describe(`AI scénář: ${P} / nabídka Nábytek`, () => {
     const names = row!.boards.filter((b) => b.role === 'filler').map((b) => b.name);
     expect(names).toEqual(['dolištování vlevo', 'dolištování vpravo']);
   });
+
+  it('STAV-nabytek 82 (N2a): výkres atypu – pohledy jedním příkazem, dotaz cabinet.drawing, řetězové kóty', () => {
+    const c = start();
+    const [id] = c.ai.call<string[]>('cabinet.create', {
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      ...{ width: 820, height: 1500, depth: 280, doors: 2 },
+    });
+    c.ai.call('cabinet.createDrawingViews', { cabinetId: id });
+    const d = c.ai.call<{
+      front: { id: string; chains: boolean };
+      section: { mark: string };
+      notes: string[];
+    }>('cabinet.drawing', { cabinetId: id });
+    expect([d.section.mark, d.front.chains, d.notes.length]).toEqual(['B', false, 3]);
+    c.ai.call('cabinet.setViewChains', { sectionId: d.front.id, chains: true });
+    expect(c.ai.call<{ front: { chains: boolean } }>('cabinet.drawing', { cabinetId: id }).front.chains).toBe(
+      true,
+    );
+  });
 });

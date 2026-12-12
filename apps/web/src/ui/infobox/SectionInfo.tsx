@@ -3,6 +3,7 @@
 // měřítko, otevření okna řezu a smazání. Vše se mění příkazy (section.update, sectionPreset.*).
 import type { Section as SectionData } from '@bim-light/core';
 import { sectionDefaults, setSectionDefaults } from '../../session/section-defaults.ts';
+import { flag } from '../../flags.ts';
 import { openSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
@@ -65,6 +66,24 @@ export function NewSectionInfo({ s }: { s: Session }) {
   );
 }
 
+/** Výkres atypu N2a: automatické kóty skříní i po dílcích (vlastnost řezu, za přepínačem nabytek-atyp). */
+function CabinetChains({ s, sec }: { s: Session; sec: SectionData }) {
+  if (!flag('nabytek-atyp')) return null;
+  return (
+    <label class="check" title="Automatické kóty skříní i po dílcích a čelech („1/2“ u stejného dělení)">
+      <input
+        type="checkbox"
+        data-testid="section-cabinet-chains"
+        checked={sec.cabinetChains ?? false}
+        onChange={(e) =>
+          s.run('cabinet.setViewChains', { sectionId: sec.id, chains: e.currentTarget.checked })
+        }
+      />
+      Kóty skříní po dílcích
+    </label>
+  );
+}
+
 /** Název, vrstva, metoda (jen ke čtení), hloubka a zobrazení jednoho vybraného řezu. */
 function InstanceFields({ s, sec, values }: { s: Session; sec: SectionData; values: SectionValues }) {
   const upd = (patch: Record<string, unknown>) => s.run('section.update', { sectionId: sec.id, ...patch });
@@ -92,6 +111,7 @@ function InstanceFields({ s, sec, values }: { s: Session; sec: SectionData; valu
       />
       <LimitsSection s={s} values={values} onSet={(patch) => upd(patch)} />
       <Section title="Zobrazení">
+        <CabinetChains s={s} sec={sec} />
         <label>
           Měřítko 1:
           <input
