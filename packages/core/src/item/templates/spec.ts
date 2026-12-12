@@ -2,8 +2,8 @@
 // základ 15), role materiálů, IFC a funkce „parametry → tvar“. Pomocné tvary značek v mm skutečné velikosti.
 import type {
   ItemBox,
-  ItemLine,
-  ItemLineRole,
+  SymbolLine,
+  SymbolLineRole,
   ItemParams,
   ItemParamValue,
   ItemShape,
@@ -39,7 +39,13 @@ export interface ItemTemplate {
 export const num = (p: ItemParams, k: string): number => Number(p[k] ?? 0);
 
 /** Obdélník (x, y = levý dolní roh v souřadnicích značky). */
-export const rect = (x: number, y: number, w: number, h: number, role: ItemLineRole = 'inner'): ItemLine => ({
+export const rect = (
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  role: SymbolLineRole = 'inner',
+): SymbolLine => ({
   points: [
     { x, y },
     { x: x + w, y },
@@ -55,8 +61,8 @@ export const seg = (
   y0: number,
   x1: number,
   y1: number,
-  role: ItemLineRole = 'inner',
-): ItemLine => ({
+  role: SymbolLineRole = 'inner',
+): SymbolLine => ({
   points: [
     { x: x0, y: y0 },
     { x: x1, y: y1 },
@@ -98,6 +104,7 @@ export function paramsProblem(t: ItemTemplate, p: ItemParams): string | null {
     if (typeof v !== typeof s.default) return `${t.name}: ${s.label} – špatný druh hodnoty`;
     if (typeof v === 'number') {
       if (!Number.isFinite(v)) return `${t.name}: ${s.label} – není číslo`;
+      if (s.unit === 'ks' && !Number.isInteger(v)) return `${t.name}: ${s.label} – celý počet kusů`;
       if ((s.min !== undefined && v < s.min) || (s.max !== undefined && v > s.max))
         return `${t.name}: ${s.label} ${v} mimo rozsah ${s.min} – ${s.max}${s.unit === 'ks' ? ' ks' : ' mm'}`;
     }

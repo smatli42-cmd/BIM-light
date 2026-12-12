@@ -1,7 +1,7 @@
 // Šablona Stůl (návrh volného nábytku 4.3 / 4.4): deska, 4 nohy nebo podnož, židle kolem jako součást značky
 // (Rozhodl Code 5 – nejsou to samostatné předměty). Půdorys: hrubá = deska, střední = + židle (obrys),
 // jemná = + nohy / podnož čárkovaně a židle s opěradlem.
-import type { ItemBox, ItemLine, ItemParams, ItemShape } from '../types.ts';
+import type { ItemBox, SymbolLine, ItemParams, ItemShape } from '../types.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
 const LEG = 60;
@@ -29,9 +29,9 @@ function boxes(p: ItemParams): ItemBox[] {
 }
 
 /** Židle podél delších stran: vpředu ⌈n/2⌉, vzadu ⌊n/2⌋, stejně rozložené. */
-function chairs(p: ItemParams, fine: boolean): ItemLine[] {
+function chairs(p: ItemParams, fine: boolean): SymbolLine[] {
   const [w, d, n] = [num(p, 'width'), num(p, 'depth'), num(p, 'chairs')];
-  const row = (count: number, front: boolean): ItemLine[] =>
+  const row = (count: number, front: boolean): SymbolLine[] =>
     Array.from({ length: count }, (_, i) => {
       const x = (w * (i + 0.5)) / count - CH / 2;
       const y = front ? d - TUCK : TUCK - CH;

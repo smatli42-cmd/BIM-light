@@ -101,6 +101,11 @@ export function checkTypes(r: Report): void {
     r.ref(o, 'roofTypeId', 'roofTypes', t.roofTypeId);
   });
   each(r, 'electroTypes', (t, o) => r.ref(o, 'groupId', 'electroGroups', req(t.groupId)));
+  each(r, 'itemTypes', (t, o) =>
+    Object.entries(t.materials).forEach(([role, id]) =>
+      r.ref(o, `materials.${role}`, 'materials', id ?? undefined),
+    ),
+  );
   each(r, 'cabinetTypes', (t, o) => {
     Object.entries(t.body.roles).forEach(([role, spec]) =>
       r.ref(o, `body.roles.${role}.materialId`, 'materials', spec.materialId ?? undefined),

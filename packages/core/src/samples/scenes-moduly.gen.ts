@@ -45,6 +45,7 @@ export * as scenes_pohledy from './scenes-pohledy.ts';
 export * as scenes_potvrzeni from './scenes-potvrzeni.ts';
 export * as scenes_povrchove_srafy from './scenes-povrchove-srafy.ts';
 export * as scenes_povrchy_typy from './scenes-povrchy-typy.ts';
+export * as scenes_predmety from './scenes-predmety.ts';
 export * as scenes_presah_strechy from './scenes-presah-strechy.ts';
 export * as scenes_presun from './scenes-presun.ts';
 export * as scenes_prevzit from './scenes-prevzit.ts';

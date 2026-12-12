@@ -61,13 +61,13 @@ export interface Item {
 }
 
 /** Role čáry značky (pero a typ čáry z funkce grafiky – položky kresby item.*). */
-export type ItemLineRole = 'outline' | 'inner' | 'hidden';
+export type SymbolLineRole = 'outline' | 'inner' | 'hidden';
 
 /** Čára značky v mm skutečné velikosti v soustavě značky. */
-export interface ItemLine {
+export interface SymbolLine {
   readonly points: readonly Vec2[];
   readonly closed: boolean;
-  readonly role: ItemLineRole;
+  readonly role: SymbolLineRole;
 }
 
 /** Kvádr tělesa v soustavě předmětu (x po šířce od levého kraje, y od zad dopředu, z od spodku). */
@@ -82,13 +82,13 @@ export interface ItemBox {
   readonly role: string;
 }
 
-export type ItemDetail = 'coarse' | 'medium' | 'fine';
+export type SymbolDetail = 'coarse' | 'medium' | 'fine';
 /** Značka ve třech podrobnostech. */
-export type ItemSymbol = Readonly<Record<ItemDetail, readonly ItemLine[]>>;
+export type ItemSymbol = Readonly<Record<SymbolDetail, readonly SymbolLine[]>>;
 
 /**
  * Výstup šablony: tělesa a značky. Půdorys (x po šířce, y od zad k čelu), zepředu (x zleva doprava při pohledu
- * na čelo, y = výška) a z boku (zleva, x od čela k zádům, y = výška).
+ * na čelo, y = výška) a z boku (x od zad k čelu, y = výška; strana pohledu a zrcadlení podle průmětu na rovinu pohledu).
  */
 export interface ItemShape {
   readonly width: number;

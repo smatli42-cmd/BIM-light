@@ -11,6 +11,8 @@ export interface ToolDef {
   readonly icon: IconName;
   readonly command?: string;
   readonly label?: string;
+  /** Přepínač funkce (?flags=…), bez něhož se tlačítko neukáže. */
+  readonly flag?: string;
   /** Další nástroje, při kterých je tlačítko zvýrazněné (metody Stěny). */
   readonly also?: readonly ToolId[];
 }
@@ -35,6 +37,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
     // Nábytek na míru N1 (schváleno uživatelem 2026-12-12).
     { tool: 'cabinet', icon: 'cabinet', command: 'cabinet.create' },
+    // Volný nábytek P1 (předměty) za přepínačem ?flags=predmety.
+    { tool: 'item', icon: 'item', command: 'item.place', flag: 'predmety' },
     { tool: 'beam', icon: 'beam', command: 'beam.create' },
     { tool: 'room', icon: 'room', command: 'room.create' },
   ],

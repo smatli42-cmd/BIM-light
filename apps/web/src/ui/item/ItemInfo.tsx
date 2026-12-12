@@ -1,0 +1,146 @@
+// Předmět v info boxu (volný nábytek P1): typ (označení, název, přepnutí na jiný typ téže šablony), parametry
+// kusu generované z popisu šablony (základ 15 – rozsahy a volby z jádra), natočení, zrcadlení a výška.
+// Změna parametru mění jen tento kus (rozhodnutí uživatele 2026-12-12); hodnoty jdou do item.update.
+import { templateOf, type Item, type ItemType, type ParamSpec } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { Section } from '../infobox/Section.tsx';
+import { Num, Seg } from '../stair/StairFields.tsx';
+import { Txt } from '../cabinet/fields.tsx';
+
+const OPTION_NAMES: Readonly<Record<string, string>> = { four: '4 nohy', pedestal: 'Podnož' };
+
+function ParamField({
+  spec,
+  value,
+  on,
+  testid,
+}: {
+  spec: ParamSpec;
+  value: unknown;
+  on: (v: unknown) => void;
+  testid: string;
+}) {
+  if (typeof spec.default === 'boolean')
+    return (
+      <label class="check">
+        <input
+          type="checkbox"
+          data-testid={testid}
+          checked={!!value}
+          onChange={(e) => on(e.currentTarget.checked)}
+        />
+        {spec.label}
+      </label>
+    );
+  if (spec.options)
+    return (
+      <label>
+        {spec.label}
+        <Seg
+          testid={testid}
+          value={String(value)}
+          items={spec.options.map((o) => [o, OPTION_NAMES[o] ?? o] as const)}
+          on={on}
+        />
+      </label>
+    );
+  return (
+    <Num
+      label={`${spec.label}${spec.unit === 'ks' ? ' (ks)' : ''}`}
+      testid={testid}
+      value={Number(value)}
+      on={on}
+    />
+  );
+}
+
+type Update = (p: Record<string, unknown>) => void;
+
+function TypeSection({ s, type, update }: { s: Session; type: ItemType; update: Update }) {
+  const t = templateOf(type.source.template);
+  const sameTemplate = Object.values(s.model.itemTypes).filter(
+    (x) => x.source.template === type.source.template,
+  );
+  const setType = (p: Record<string, unknown>) => s.run('itemType.update', { typeId: type.id, ...p });
+  return (
+    <Section
+      title={`Typ – ${t.name}`}
+      info="Typ dává výchozí rozměry nových kusů a materiály; rozměry tohoto kusu se mění níže."
+    >
+      <Txt label="Označení" testid="item-type-mark" value={type.mark} on={(v) => setType({ mark: v })} />
+      <Txt label="Název" testid="item-type-name" value={type.name} on={(v) => setType({ name: v })} />
+      {sameTemplate.length > 1 && (
+        <label>
+          Typ kusu
+          <select
+            data-testid="item-type"
+            value={type.id}
+            onChange={(e) => update({ typeId: e.currentTarget.value })}
+          >
+            {sameTemplate.map((x) => (
+              <option key={x.id} value={x.id}>{`${x.mark} ${x.name}`}</option>
+            ))}
+          </select>
+        </label>
+      )}
+    </Section>
+  );
+}
+
+function PlaceSection({ it, update }: { it: Item; update: Update }) {
+  return (
+    <Section title="Umístění">
+      <Num
+        label="Natočení (°)"
+        testid="item-rotation"
+        value={it.rotation}
+        on={(v) => update({ rotation: v })}
+      />
+      <Num
+        label="Spodek nad podlahou"
+        testid="item-elevation"
+        value={it.elevation}
+        on={(v) => update({ elevation: v })}
+      />
+      <label class="check">
+        <input
+          type="checkbox"
+          data-testid="item-mirrored"
+          checked={it.mirrored}
+          onChange={(e) => update({ mirrored: e.currentTarget.checked })}
+        />
+        Zrcadlově
+      </label>
+    </Section>
+  );
+}
+
+function OneItem({ s, it }: { s: Session; it: Item }) {
+  const type = s.model.itemTypes[it.typeId];
+  if (!type) return null;
+  const t = templateOf(type.source.template);
+  const update: Update = (p) => s.run('item.update', { itemId: it.id, ...p });
+  return (
+    <div data-testid="item-info">
+      <TypeSection s={s} type={type} update={update} />
+      <Section title="Rozměry kusu" info="Mění jen tento kus; typ a ostatní kusy zůstanou.">
+        {t.params.map((spec) => (
+          <ParamField
+            key={spec.key}
+            spec={spec}
+            value={it.params[spec.key]}
+            testid={`item-param-${spec.key}`}
+            on={(v) => update({ params: { [spec.key]: v } })}
+          />
+        ))}
+      </Section>
+      <PlaceSection it={it} update={update} />
+    </div>
+  );
+}
+
+export function SelectedItemsInfo({ s, items }: { s: Session; items: readonly Item[] }) {
+  const one = items.length === 1 ? items[0] : undefined;
+  if (one) return <OneItem s={s} it={one} />;
+  return <div data-testid="item-info-many">Vybráno předmětů: {items.length}</div>;
+}

@@ -34,6 +34,8 @@ const OWN_ICONS = {
   railing: ['M2 6h20', 'M3 6v15', 'M21 6v15', 'M2 21h20', 'M7.5 9v12', 'M12 9v12', 'M16.5 9v12'],
   // Skříň (nábytek N1): dvoukřídlá skříň na soklu, úchytky u středu.
   cabinet: ['M4 3h16v16H4z', 'M12 3v16', 'M5 19v2', 'M19 19v2', 'M10 10v2', 'M14 10v2'],
+  // Předmět (volný nábytek P1): židle z boku – opěradlo, sedák, nohy.
+  item: ['M7 3v18', 'M7 12h11v9', 'M7 15h11'],
   // Spojit prvky: dva trámy dotažené do rohu s pokosem (vlastní kresba).
   'beam-join': ['M3 20V9l5-5', 'M8 4h13', 'M3 9l5-5', 'M8 4v5H3', 'M14 9l3 3-3 3'],
   // Trám krovu: příčná vazba – krokve přesahují kleštinu, sloupek pod vrcholem.

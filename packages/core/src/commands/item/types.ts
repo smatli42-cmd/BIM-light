@@ -8,6 +8,7 @@ import { ensureMaterial } from '../cabinet/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import {
+  checkedMark,
   checkedParams,
   GROUP,
   itemTypeOf,
@@ -35,7 +36,7 @@ export function newItemType(
   const type: ItemType = {
     id: ctx.newId(),
     name: o.name?.trim() || t.name,
-    mark: o.mark ?? nextMark(m, template),
+    mark: o.mark !== undefined ? checkedMark(m, o.mark) : nextMark(m, template),
     kind: 'furniture',
     source: { template },
     params: checkedParams(template, o.params ?? {}),
@@ -108,7 +109,7 @@ export const itemTypeUpdate = defineCommand<{
     const next: ItemType = {
       ...t,
       ...(name && { name }),
-      ...(p.mark !== undefined && { mark: p.mark }),
+      ...(p.mark !== undefined && { mark: checkedMark(model, p.mark, t.id) }),
       ...(p.params && { params: checkedParams(t.source.template, t.params, p.params) }),
       ...(p.materials && { materials: { ...t.materials, ...p.materials } }),
     };

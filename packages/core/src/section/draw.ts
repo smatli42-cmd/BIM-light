@@ -35,6 +35,7 @@ import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
 import { drawCabinetSectionMarks } from '../cabinet/section.ts';
 import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
+import { drawItemsSection } from '../item/section.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
@@ -171,11 +172,12 @@ function extent(cut: readonly CutItem[], proj: readonly ProjItem[], length: numb
   return { u0: Math.min(...xs), u1: Math.max(...xs), top: Math.max(...pts.map((p) => p.y)) };
 }
 
-/** Popisky schodiště a značky skříní (otevírání dvířek, dílce za dvířky). */
+/** Popisky schodiště, značky skříní (otevírání dvířek, dílce za dvířky) a předměty značkou zepředu / z boku. */
 const elementMarks = (m: Model, s: Section, f: SectionFrame, log: SkipLog) => [
   ...group(log, 'stair', () => drawStairSectionLabels(m, s, f)),
   ...group(log, 'cabinet', () => drawCabinetSectionMarks(m, s, f)),
   ...group(log, 'cabinet', () => drawCabinetSectionDims(m, s, f)),
+  ...group(log, 'item', () => drawItemsSection(m, s, f)),
 ];
 
 /** Pod pohledovými hranami: barevné pohledové plochy a povrchové šrafy (prkna, cihelný obklad, tašky). */

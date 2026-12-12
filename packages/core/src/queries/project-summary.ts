@@ -16,6 +16,7 @@ const COUNTED = [
   'stairs',
   'railings',
   'cabinets',
+  'items',
   'dimensions',
 ] as const;
 

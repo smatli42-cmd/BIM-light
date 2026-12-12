@@ -1,6 +1,7 @@
 // Obsah info boxu podle situace (koncepce rozhraní, část 2 D): příkaz nad výběrem → jeho volby;
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
+import { NewItemInfo } from '../item/NewItemInfo.tsx';
 import { NewDormerInfo } from '../dormer/DormerInfo.tsx';
 import { NewStairInfo } from '../stair/StairInfo.tsx';
 import { NewRailingInfo } from '../railing/RailingInfo.tsx';
@@ -55,6 +56,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'stair',
   'railing',
   'cabinet',
+  'item',
   'beam',
   'room',
   'section',
@@ -82,6 +84,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'stair') return <NewStairInfo s={s} />;
   if (id === 'railing') return <NewRailingInfo s={s} />;
   if (id === 'cabinet') return <NewCabinetInfo s={s} />;
+  if (id === 'item') return <NewItemInfo s={s} />;
   if (id === 'beam') return <NewBeamInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;

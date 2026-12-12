@@ -42,6 +42,15 @@ export function checkedParams(
   return p;
 }
 
+/** Ruční označení typu: neprázdné a jiné než u ostatních typů (výkaz a popisky je rozlišují). */
+export function checkedMark(m: Model, mark: string, own?: Id): string {
+  const v = mark.trim();
+  if (!v) fail('invalid-params', 'mark: označení typu nesmí být prázdné');
+  if (Object.values(m.itemTypes).some((t) => t.mark === v && t.id !== own))
+    fail('invalid-params', `mark: označení ${v} už má jiný typ předmětu`);
+  return v;
+}
+
 /** Další volné označení typu (Ž1, Ž2…). */
 export function nextMark(m: Model, template: ItemTemplateId): string {
   const prefix = templateOf(template).markPrefix;

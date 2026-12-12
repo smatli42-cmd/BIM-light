@@ -18,6 +18,7 @@ import { SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
 import { OpeningPanel } from '../OpeningPanel.tsx';
 import { SelectedRailingInfo } from '../railing/RailingInfo.tsx';
 import { SelectedCabinetInfo } from '../cabinet/CabinetInfo.tsx';
+import { SelectedItemsInfo } from '../item/ItemInfo.tsx';
 import { SelectedStairInfo } from '../stair/StairInfo.tsx';
 import { SelectedBeamsInfo } from './BeamInfo.tsx';
 import { SelectedCompositionTagsInfo } from './CompositionTagInfo.tsx';
@@ -70,6 +71,12 @@ function CabinetsPanel({ s }: { s: Session }) {
   const cabinets = s.selection.of('cabinetIds').flatMap((id) => s.model.cabinets[id] ?? []);
   if (!cabinets.length) return null;
   return <SelectedCabinetInfo key={cabinets.map((x) => x.id).join()} s={s} cabinets={cabinets} />;
+}
+
+function ItemsPanel({ s }: { s: Session }) {
+  const items = s.selection.of('itemIds').flatMap((id) => s.model.items[id] ?? []);
+  if (!items.length) return null;
+  return <SelectedItemsInfo key={items.map((x) => x.id).join()} s={s} items={items} />;
 }
 
 function RailingsPanel({ s }: { s: Session }) {
@@ -144,6 +151,7 @@ export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   stairIds: { Panel: StairsPanel, title: ['Schodiště', 'Schodiště'] },
   railingIds: { Panel: RailingsPanel, title: ['Zábradlí', 'Zábradlí'] },
   cabinetIds: { Panel: CabinetsPanel, title: ['Skříň', 'Skříně'] },
+  itemIds: { Panel: ItemsPanel, title: ['Předmět', 'Předměty'] },
   draftIds: { Panel: DraftSelection, title: ['2D kresba', '2D kresba'] },
   slabIds: { Panel: SlabsPanel, title: ['Deska', 'Desky'] },
   dimensionIds: { Panel: DimsPanel, title: ['Kóta', 'Kóty'] },

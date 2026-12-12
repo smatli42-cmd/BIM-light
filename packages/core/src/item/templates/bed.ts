@@ -1,7 +1,7 @@
 // Šablona Postel (návrh volného nábytku 4.3 / 4.4): rám 50 po obvodu matrace, čelo u zad, matrace, polštáře,
 // přikrývka. Půdorys: hrubá = obrys rámu, střední = rám, matrace, polštáře, jemná = + přikrývka s přehybem
 // (úhlopříčný roh) a čelo.
-import type { ItemBox, ItemLine, ItemParams, ItemShape } from '../types.ts';
+import type { ItemBox, SymbolLine, ItemParams, ItemShape } from '../types.ts';
 import { box, num, rect, seg, type ItemTemplate } from './spec.ts';
 
 const FRAME = 50;
@@ -44,12 +44,12 @@ function plan(p: ItemParams) {
   const mattress = rect(FRAME, HEAD, mw, ml);
   const pw = (mw - 50 * (n + 1)) / n;
   const pillows = Array.from({ length: n }, (_, i) => rect(FRAME + 50 + i * (pw + 50), HEAD + 60, pw, 400));
-  const medium: ItemLine[] = [outline, rect(0, 0, w, HEAD), mattress, ...pillows];
+  const medium: SymbolLine[] = [outline, rect(0, 0, w, HEAD), mattress, ...pillows];
   // Přikrývka od polštářů k nohám; přehyb = úhlopříčně odhrnutý roh u nohou vpravo (zrcadlením vlevo).
   const y0 = HEAD + PILLOW + 60;
   const [x1, y1] = [FRAME + mw, HEAD + ml];
   const fold = Math.min(500, mw / 3);
-  const duvet: ItemLine = {
+  const duvet: SymbolLine = {
     points: [
       { x: FRAME, y: y0 },
       { x: x1, y: y0 },
@@ -86,7 +86,7 @@ function elevation(p: ItemParams, side: boolean) {
     MATTRESS_T,
   );
   const legs = [rect(side ? HEAD : 0, 0, 60, 150), rect(len - 60, 0, 60, 150)];
-  const outline: ItemLine = side
+  const outline: SymbolLine = side
     ? {
         points: [
           { x: 0, y: 0 },
@@ -115,7 +115,7 @@ export const BED: ItemTemplate = {
   params: [
     { key: 'mattressWidth', label: 'Šířka matrace', default: 1600, min: 800, max: 2200, unit: 'mm' },
     { key: 'mattressLength', label: 'Délka matrace', default: 2000, min: 1800, max: 2400, unit: 'mm' },
-    { key: 'height', label: 'Výška po matraci', default: 500, min: 300, max: 750, unit: 'mm' },
+    { key: 'height', label: 'Výška po matraci', default: 500, min: 350, max: 750, unit: 'mm' },
     { key: 'headboard', label: 'Výška čela', default: 900, min: 500, max: 1400, unit: 'mm' },
     { key: 'pillows', label: 'Polštáře', default: 2, min: 1, max: 2, unit: 'ks' },
   ],

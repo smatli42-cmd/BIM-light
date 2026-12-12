@@ -1,7 +1,7 @@
 // Šablona Pohovka rovná (návrh volného nábytku 4.3 / 4.4): opěradlo, sedáky, područky 0 / 1 / 2 (jedna =
 // vlevo, zrcadlením vpravo), nožky. Půdorys: hrubá = obrys, střední = opěradlo a područky, jemná = + dělení
 // sedáků a opěrné polštáře.
-import type { ItemBox, ItemLine, ItemParams, ItemShape } from '../types.ts';
+import type { ItemBox, SymbolLine, ItemParams, ItemShape } from '../types.ts';
 import { box, num, rect, seg, type ItemTemplate } from './spec.ts';
 
 const FOOT = 100;
@@ -46,7 +46,7 @@ function plan(p: ItemParams) {
   const [w, d, b, n] = [num(p, 'width'), num(p, 'depth'), num(p, 'back'), num(p, 'seats')];
   const { left, inner, right } = layout(p);
   const outline = rect(0, 0, w, d, 'outline');
-  const medium: ItemLine[] = [
+  const medium: SymbolLine[] = [
     outline,
     rect(left, 0, inner, b),
     ...(left ? [rect(0, 0, left, d)] : []),
@@ -66,7 +66,7 @@ function front(p: ItemParams) {
   const [w, h, s, n] = [num(p, 'width'), num(p, 'height'), num(p, 'seat'), num(p, 'seats')];
   const { left, inner, right } = layout(p);
   const armTop = h - 200;
-  const parts: ItemLine[] = [
+  const parts: SymbolLine[] = [
     rect(left, FOOT, inner, s - FOOT),
     rect(left, s, inner, h - s),
     ...(left ? [rect(0, FOOT, left, armTop - FOOT)] : []),
@@ -83,7 +83,7 @@ function front(p: ItemParams) {
 
 function side(p: ItemParams) {
   const [d, h, s, b, n] = [num(p, 'depth'), num(p, 'height'), num(p, 'seat'), num(p, 'back'), num(p, 'arms')];
-  const profile: ItemLine = {
+  const profile: SymbolLine = {
     points: [
       { x: 0, y: FOOT },
       { x: d, y: FOOT },

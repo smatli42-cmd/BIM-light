@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Model } from '../model/types.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
-import type { Detail } from '../view/types.ts';
+import type { Detail } from '../style/types.ts';
 import { itemOutline } from './frame.ts';
 import { TEMPLATES } from './templates/index.ts';
 import { fullParams, paramsProblem } from './templates/spec.ts';
@@ -57,7 +57,11 @@ describe(`${N}: příkazy`, () => {
     expect(type).toMatchObject({ name: 'Židle', mark: 'Ž1', source: { template: 'chair' } });
     expect(it.params).toMatchObject({ width: 450, depth: 520, height: 850 });
     expect(type.materials['frame']).toBeTruthy();
-    const [second] = f.run('item.place', { template: 'chair', storeyId: f.storeyId, point: { x: 1000, y: 0 } });
+    const [second] = f.run('item.place', {
+      template: 'chair',
+      storeyId: f.storeyId,
+      point: { x: 1000, y: 0 },
+    });
     expect(f.model.items[second!]!.typeId).toBe(it.typeId);
     expect(Object.keys(f.model.itemTypes)).toHaveLength(1);
     f.editor.undo();

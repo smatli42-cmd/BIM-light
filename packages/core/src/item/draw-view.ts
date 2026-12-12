@@ -9,7 +9,7 @@ import { categoryState, detailOf } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { itemFrame, itemShape, itemToPlan } from './frame.ts';
-import type { Item, ItemLine } from './types.ts';
+import type { Item, SymbolLine } from './types.ts';
 
 export function itemFacts(m: Model, it: Item): ElementFacts {
   const t = m.itemTypes?.[it.typeId];
@@ -28,7 +28,7 @@ export const allItems = (m: Model): Item[] => Object.values(m.items ?? {});
 
 /** Čára značky jako primitivum; `at` převede bod značky na výkres. */
 export function itemLine(
-  l: ItemLine,
+  l: SymbolLine,
   gx: ElementGraphics,
   id: string,
   at: (p: { x: number; y: number }) => { x: number; y: number },

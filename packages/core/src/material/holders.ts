@@ -32,7 +32,8 @@ type Part =
   | 'railingTypes'
   | 'windowTypes'
   | 'cabinets'
-  | 'cabinetTypes';
+  | 'cabinetTypes'
+  | 'itemTypes';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
 
@@ -65,6 +66,13 @@ const HOLDERS: Holders = {
   // Skříň a typ skříně drží materiál samy (role a dílce, nábytek N1).
   cabinets: (c, f) => cabinetMaterials(c, f),
   cabinetTypes: (t, f) => keep(t, { body: cabinetMaterials(t.body, f) }),
+  // Typ předmětu drží materiály rolí šablony (volný nábytek P1); null = role bez materiálu.
+  itemTypes: (t, f) => {
+    const entries = Object.entries(t.materials).map(([k, id]) => [k, id && (f(id) || null)] as const);
+    return entries.some(([k, id]) => id !== t.materials[k])
+      ? { ...t, materials: Object.fromEntries(entries) }
+      : t;
+  },
 };
 
 /** Materiály rolí a dílců skříně i těla typu skříně (knihovna skříní). */

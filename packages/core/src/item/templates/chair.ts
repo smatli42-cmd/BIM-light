@@ -1,6 +1,6 @@
 // Šablona Židle (návrh volného nábytku 4.3 / 4.4): sedák, opěradlo, nohy, područky volitelně. Půdorys:
 // hrubá = obrys, střední = + opěradlo, jemná = + područky a nohy pod sedákem čárkovaně.
-import type { ItemBox, ItemLine, ItemParams, ItemShape } from '../types.ts';
+import type { ItemBox, SymbolLine, ItemParams, ItemShape } from '../types.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
 const LEG = 40;
@@ -42,10 +42,10 @@ function plan(p: ItemParams) {
 function elevation(p: ItemParams, side: boolean) {
   const [w, d, h, s] = [num(p, 'width'), num(p, 'depth'), num(p, 'height'), num(p, 'seat')];
   const len = side ? d : w;
-  const legs: ItemLine[] = [rect(0, 0, LEG, s - SEAT_T), rect(len - LEG, 0, LEG, s - SEAT_T)];
+  const legs: SymbolLine[] = [rect(0, 0, LEG, s - SEAT_T), rect(len - LEG, 0, LEG, s - SEAT_T)];
   const seat = rect(0, s - SEAT_T, len, SEAT_T);
   const back = side ? rect(0, s, BACK, h - s) : rect(0, s, w, h - s);
-  const arms: ItemLine[] = !p['arms']
+  const arms: SymbolLine[] = !p['arms']
     ? []
     : side
       ? [rect(BACK, s, d - BACK, ARM_H)]
@@ -85,10 +85,13 @@ export const CHAIR: ItemTemplate = {
     { key: 'seat', label: 'sedák', material: 'wood' },
     { key: 'frame', label: 'rám', material: 'wood' },
   ],
-  check: (p) =>
-    num(p, 'seat') + 150 > num(p, 'height')
-      ? 'Židle: výška sedu musí být aspoň o 150 mm nižší než výška'
-      : null,
+  check: (p) => {
+    if (num(p, 'seat') + 150 > num(p, 'height'))
+      return 'Židle: výška sedu musí být aspoň o 150 mm nižší než výška';
+    return p['arms'] && num(p, 'seat') + ARM_H > num(p, 'height')
+      ? `Židle: područky (${ARM_H} mm nad sedem) přesahují výšku židle`
+      : null;
+  },
   build: (p): ItemShape => ({
     width: num(p, 'width'),
     depth: num(p, 'depth'),

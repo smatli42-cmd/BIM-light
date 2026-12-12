@@ -27,3 +27,15 @@ a `source`, aby na něj šly napojit.
 
 ## Rozhodl Code (k potvrzení)
 
+
+1. Šikmo natočený předmět (ne kolmo ani rovnoběžně s rovinou pohledu) se v pohledu kreslí bližší ze značek
+   zepředu / z boku, ne skutečným průmětem; přesný průmět až s knihovnou symbolů (I2).
+2. Vkládací bod = střed zadní hrany, natočení 0 = čelo k −y (dolů v půdorysu); zrcadlení výběrem přepne
+   příznak `mirrored` a natočí čelo, takže zrcadlený kus vypadá jako zrcadlový obraz (Revit: zrcadlení rodiny).
+3. Materiály rolí nového typu: dřevo (židle, stůl, nohy pohovky), LTD dub (rám postele); čalounění a matrace
+   zatím bez materiálu – 3D je kreslí neutrální barvou role, materiál jde zvolit v typu (`itemType.update`).
+4. Nástroj Předmět nemá klávesovou zkratku, dokud je za přepínačem (zkratka by funkci zpřístupnila i bez něj).
+5. Židle kolem stolu jsou součástí značky stolu (návrh, Rozhodl Code 5) – nejsou samostatné předměty
+   a nejsou ve 3D.
+6. Ukázkový dům dostal postel a jídelní stůl (registr chce od každého druhu prvek) – mění zlaté snímky domu,
+   řezů a 3D.

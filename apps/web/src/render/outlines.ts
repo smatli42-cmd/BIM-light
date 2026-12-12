@@ -6,6 +6,7 @@ import {
   boardBox,
   boxOutline,
   cabinetFootprint,
+  itemOutline,
   cabinetFrame,
   ELEMENT_KINDS,
   itemOf,
@@ -57,6 +58,8 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
     const loops: OutlineLoop[] = [[cabinetFootprint(m, c), true]];
     return b ? [...loops, [boxOutline(cabinetFrame(m, c), boardBox(b)), true]] : loops;
   },
+  // Předmět = obrys kusu (volný nábytek P1).
+  item: (m, it) => [[itemOutline(m, it), true]],
   opening: (m, o) => [[openingOutline(m, o), true]],
   slabOpening: (_m, o) => [[o.outline, true]],
   room: (m, room) => {
