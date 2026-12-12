@@ -39,7 +39,8 @@ describe('návrh nastavení zobrazení 4: náhled v okně Nastavení zobrazení'
     const studie = style('Studie').id;
     const projekt = style('Projekt').id;
     const dd = (id: string) => lines(displayPreview(ed.model.display, 'Stěny', 'plan', { styleId: id }));
-    const above = (ls: ReturnType<typeof dd>) => ls.filter((l) => l.stroke.lineType === 'dash-double-dot-fine');
+    const above = (ls: ReturnType<typeof dd>) =>
+      ls.filter((l) => l.stroke.lineType === 'dash-double-dot-fine');
     const before = above(dd(studie)).length;
     expect(before).toBeGreaterThan(0);
     const projektBefore = dd(projekt);

@@ -12,6 +12,16 @@ const IN = (...ds: ItemDetail[]): Readonly<Record<ItemDetail, ItemValue>> => ({
 
 const GROUP = 'Nábytek';
 
+/**
+ * Zakryté dílce a dílce za dvířky jemně čárkovaně (připomínka uživatele 2026-12-12, Rozhodl Code
+ * STAV-nabytek 85): běžná čárkovaná byla u skříní moc hrubá.
+ */
+const HIDDEN = (...ds: ItemDetail[]): Readonly<Record<ItemDetail, ItemValue>> => ({
+  coarse: { visible: ds.includes('coarse'), lineType: 'dashed-fine' },
+  medium: { visible: ds.includes('medium'), lineType: 'dashed-fine' },
+  fine: { visible: ds.includes('fine'), lineType: 'dashed-fine' },
+});
+
 /** Otevírání dvířek: čárkovaná drobná, pero 1 (nejtenčí, pokyn uživatele 2026-12-11). */
 const OPENING: ItemValue = { visible: true, lineType: 'dashed-fine', pen: 1 };
 
@@ -56,7 +66,7 @@ export const CABINET_ITEMS = [
       'Půdorys, Studie a jemná podrobnost: dílce pod stropem skříně (police, dno, sokl) čárkovaně.',
     views: ['plan'],
     line: 'hidden',
-    defaults: IN('coarse', 'fine'),
+    defaults: HIDDEN('coarse', 'fine'),
   },
   {
     key: 'cabinet.opening',
@@ -94,7 +104,7 @@ export const CABINET_ITEMS = [
     description: 'Pohled a řez (N2): police a příčky schované za zavřenými dvířky čárkovaně (vzor kap. 3a).',
     views: ['section', 'elevation'],
     line: 'hidden',
-    defaults: IN('coarse', 'medium', 'fine'),
+    defaults: HIDDEN('coarse', 'medium', 'fine'),
   },
   {
     key: 'cabinet.viewPins',

@@ -50,7 +50,9 @@ describe(`${K}: schodiště a zábradlí v půdorysu tenkými čarami`, () => {
 
   it(`${K}: typ čáry nad řezem (čerchovaná se dvěma tečkami) a zakrytých (čárkovaná) zůstává`, () => {
     const u = scene('schodiste-u').ed.model;
-    expect(new Set(planStrokes(u).map((s) => s.lineType))).toEqual(new Set(['solid', 'dash-double-dot-fine']));
+    expect(new Set(planStrokes(u).map((s) => s.lineType))).toEqual(
+      new Set(['solid', 'dash-double-dot-fine']),
+    );
     const steel = scene('schodiste-ocelove').ed.model;
     expect(planStrokes(steel).map((s) => s.lineType)).toContain('dashed');
   });
@@ -61,7 +63,9 @@ describe(`${K}: schodiště a zábradlí v půdorysu tenkými čarami`, () => {
     const ids = stairIds(m);
     const others = Object.values(m.views).flatMap((v) =>
       drawView(m, v.id).primitives.flatMap((p) =>
-        p.kind === 'line' && p.stroke.lineType === 'dash-double-dot-fine' && !ids.has(p.source.elementId ?? '')
+        p.kind === 'line' &&
+        p.stroke.lineType === 'dash-double-dot-fine' &&
+        !ids.has(p.source.elementId ?? '')
           ? [p.stroke.pen]
           : [],
       ),
