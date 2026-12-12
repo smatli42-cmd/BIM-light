@@ -67,6 +67,15 @@ describe('výkres atypu – pohledy', () => {
     expect(n()).toBe(before);
   });
 
+  it(`${P} 2: druhá skříň dostane jiná písmena značek (žádné dvě značky B)`, () => {
+    const { f, id } = setup();
+    const other = Object.keys(f.model.cabinets ?? {}).find((k) => k !== id)!;
+    f.run('cabinet.createDrawingViews', { cabinetId: id });
+    f.run('cabinet.createDrawingViews', { cabinetId: other });
+    const marks = Object.values(f.model.sections).map((s) => s.mark);
+    expect(new Set(marks).size).toBe(marks.length);
+  });
+
   it(`${P} 2: půdorys atypu kreslí značky pohledu A a řezu B`, () => {
     const { f, id, c } = setup();
     f.run('cabinet.createDrawingViews', { cabinetId: id });

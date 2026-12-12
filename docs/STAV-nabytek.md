@@ -368,3 +368,7 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     Odkazy skříně na pohledy (`Cabinet.drawing`) jsou volitelné; smazaný pohled se při dalším volání
     založí znovu (odkaz bez cíle se ignoruje).
 
+    Rozhodl Code (kontrola rozdílu N2a): značky A / B jen když je písmeno volné, jinak další volné (název
+    „A14 – řez C“), aby se značky v půdorysu neopakovaly. Pohledy atypu se po přesunu nebo změně skříně
+    samy neobnoví a po smazání skříně zůstanou ve složce Atypy (jako ruční řezy v Revitu); obnova = smazat
+    pohled a znovu Výkres atypu. Nová volitelná pole jdou pod `SCHEMA_VERSION` 89 téže větve.

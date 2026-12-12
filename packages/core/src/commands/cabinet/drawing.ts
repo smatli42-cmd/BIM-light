@@ -54,12 +54,11 @@ function section(m: Model, k: Ctx, front: boolean): { m: Model; id: Id } {
   const shape = front ? atypFrontShape(m, k.c) : atypSectionShape(m, k.c);
   const id = k.newId();
   // Pohled A je řez s rovinou před čelem (pohledy budovy značku v půdorysu nemají; vzor 3a má u A šipku).
-  const s: Section = newSection(m, id, 'section', {
-    ...shape,
-    scale: ATYP_SCALE,
-    mark: front ? 'A' : 'B',
-    name: `${label(k.c)} – ${front ? 'pohled A' : 'řez B'}`,
-  });
+  // Vzor má A / B; je-li písmeno už obsazené (jiná skříň, řez budovy), další volné – značky se neopakují.
+  const want = front ? 'A' : 'B';
+  const taken = Object.values(m.sections).some((x) => x.kind === 'section' && x.mark === want);
+  const raw = newSection(m, id, 'section', { ...shape, scale: ATYP_SCALE, ...(taken ? {} : { mark: want }) });
+  const s: Section = { ...raw, name: `${label(k.c)} – ${front ? 'pohled' : 'řez'} ${raw.mark}` };
   k.created.push(id);
   let out = putSection(m, s);
   if (front) {
