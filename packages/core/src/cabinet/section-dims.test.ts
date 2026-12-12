@@ -78,3 +78,18 @@ describe('E3 – automatické kóty skříně', () => {
     expect(texts(drawCabinetEditorView(f.model, id, 'section').primitives, 'celková-š')).toEqual(['600']);
   });
 });
+
+describe('chyba 2026-12-12 – kóty skříní v řezu uživatele', () => {
+  it(`zadání I1 / 0: zaškrtnuté „Kóty skříní po dílcích“ kreslí kóty i v řezu ve střední podrobnosti (výchozí řez)`, () => {
+    const { f, id } = cab();
+    const [sid] = f.run('section.create', { start: vec(-500, -300), end: vec(1500, -300), depth: 2000 });
+    const dims = () =>
+      drawSection(f.model, sid as string).primitives.filter((p) =>
+        String(p.source.dimensionId).startsWith(`cabinet:${id}/`),
+      );
+    f.run('cabinet.setViewChains', { sectionId: sid, chains: true });
+    const ts = dims().filter((p) => p.kind === 'text');
+    expect(ts.some((p) => String(p.source.dimensionId).includes(':dílce-'))).toBe(true);
+    expect(ts.some((p) => String(p.source.dimensionId).includes(':celková-'))).toBe(true);
+  });
+});
