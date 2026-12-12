@@ -6,6 +6,7 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { Txt } from '../cabinet/fields.tsx';
+import { openSymbolEditor } from './symbol-editor-state.ts';
 
 const OPTION_NAMES: Readonly<Record<string, string>> = {
   four: '4 nohy',
@@ -74,6 +75,13 @@ function TypeSection({ s, type, update }: { s: Session; type: ItemType; update: 
     >
       <Txt label="Označení" testid="item-type-mark" value={type.mark} on={(v) => setType({ mark: v })} />
       <Txt label="Název" testid="item-type-name" value={type.name} on={(v) => setType({ name: v })} />
+      <button
+        data-testid="item-symbol-edit"
+        title="Půdorysná značka typu (čáry, oblouky, výplně) pro každou podrobnost – platí pro všechny kusy typu"
+        onClick={() => openSymbolEditor(s, type.id)}
+      >
+        {`Upravit značku…${type.planSymbols ? ' (vlastní)' : ''}`}
+      </button>
       {sameTemplate.length > 1 && (
         <label>
           Typ kusu

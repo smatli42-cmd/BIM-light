@@ -8,6 +8,21 @@ import { Num } from '../stair/StairFields.tsx';
 
 const TEMPLATE_ITEMS = ITEM_TEMPLATES.map((t) => [t, templateOf(t).name] as const);
 
+function TemplatePick({ value, on }: { value: string; on: (v: string) => void }) {
+  return (
+    <label>
+      Šablona
+      <select data-testid="item-new-template" value={value} onChange={(e) => on(e.currentTarget.value)}>
+        {TEMPLATE_ITEMS.map(([id, name]) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function NewItemInfo({ s }: { s: Session }) {
   const d = itemDefaults(s);
   const set = (k: string, v: unknown) => {
@@ -21,20 +36,7 @@ export function NewItemInfo({ s }: { s: Session }) {
         title="Předmět"
         info="Klik vloží předmět zadní hranou do bodu; čelo míří podle natočení (0 = dolů)."
       >
-        <label>
-          Šablona
-          <select
-            data-testid="item-new-template"
-            value={d.template}
-            onChange={(e) => (set('typeId', null), set('template', e.currentTarget.value))}
-          >
-            {TEMPLATE_ITEMS.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <TemplatePick value={d.template} on={(v) => (set('typeId', null), set('template', v))} />
         {types.length > 0 && (
           <label>
             Typ

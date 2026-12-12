@@ -74,6 +74,16 @@ describe(`${N} 2: itemType.setSymbol`, () => {
   });
 });
 
+describe(`${N} 4: editor přebírá generovanou značku`, () => {
+  it(`${N} 4: značka z item.symbol jde beze změny uložit (čáry mají kind: line) a přidat k ní tvar`, () => {
+    const { f, typeId } = chair();
+    const now = itemSymbol.run(f.model, { typeId, detail: 'fine' }) as { shapes: unknown[] };
+    expect(now.shapes.every((x) => (x as { kind?: string }).kind)).toBe(true);
+    f.run('itemType.setSymbol', { typeId, detail: 'fine', shapes: [...now.shapes, SHAPES[2]] });
+    expect(f.model.itemTypes[typeId]!.planSymbols?.fine?.shapes).toHaveLength(now.shapes.length + 1);
+  });
+});
+
 describe(`${N} 3: natažení na rozměr kusu`, () => {
   it(`${N} 3: značka nakreslená pro 450 × 520 se na kusu 900 × 520 natáhne dvojnásobně po šířce`, () => {
     const { f, id, typeId } = chair();

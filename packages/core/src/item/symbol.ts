@@ -33,7 +33,9 @@ export function typeSymbol(t: ItemType, detail: SymbolDetail) {
   if (own) return { custom: true, ...own };
   const tpl = templateOf(t.source.template);
   const s = tpl.build(fullParams(tpl, t.params));
-  return { custom: false, width: s.width, depth: s.depth, shapes: s.plan[detail] };
+  // Čáry šablony nesou `kind: 'line'` jako uložené tvary – editor i AI je pak pošlou zpět beze změny.
+  const shapes = s.plan[detail].map((x): SymbolShape => (x.kind ? x : { ...x, kind: 'line' }));
+  return { custom: false, width: s.width, depth: s.depth, shapes };
 }
 
 /** Tvar čáry / výplně kusu jako body v soustavě předmětu (natažené na rozměr kusu). */

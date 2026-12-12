@@ -1,0 +1,56 @@
+/* Okno Editor značky typu předmětu (ui/item/ItemSymbolEditor.tsx). */
+.item-symbol-editor {
+  user-select: none;
+  width: min(48rem, 96vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.item-symbol-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.item-symbol-canvas {
+  width: 100%;
+  height: min(28rem, 55vh);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  cursor: crosshair;
+}
+.item-symbol-canvas .envelope {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.item-symbol-canvas .line {
+  fill: none;
+  stroke: var(--ink);
+  vector-effect: non-scaling-stroke;
+}
+.item-symbol-canvas .line.hidden {
+  stroke-dasharray: 5 3;
+}
+.item-symbol-canvas .fill {
+  fill: var(--muted);
+  opacity: 0.5;
+}
+.item-symbol-canvas .sel {
+  stroke: var(--accent);
+  fill-opacity: 0.8;
+}
+.item-symbol-canvas .fill.sel {
+  fill: var(--accent);
+}
+.item-symbol-canvas .draft {
+  fill: none;
+  stroke: var(--accent);
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.item-symbol-canvas .draft-point {
+  fill: var(--accent);
+}

@@ -1,0 +1,146 @@
+// Okno Editor značky typu předmětu (STAV-predmety P2 4, Rozhodl Code 8–9; vzor Revit symbolické čáry rodiny
+// a Archicad 2D symbol objektu): podrobnost, nástroje Vybrat / Čára / Obdélník / Oblouk / Výplň, role čáry,
+// Smazat, Obnovit generovanou. Každá změna je jeden příkaz itemType.setSymbol (Ctrl+Z ji vrátí).
+import type { Session } from '../../session/session.ts';
+import { IconButton } from '../icons/Icon.tsx';
+import { Seg } from '../stair/StairFields.tsx';
+import { useSession } from '../use-session.ts';
+import {
+  closeSymbolEditor,
+  currentSymbol,
+  deleteSelectedShape,
+  finishSymbolDraft,
+  resetSymbol,
+  setEditor,
+  symbolEditor,
+  type SymbolEditorState,
+} from './symbol-editor-state.ts';
+import { SymbolCanvas } from './SymbolCanvas.tsx';
+
+const DETAILS = [
+  ['coarse', 'Hrubá'],
+  ['medium', 'Střední'],
+  ['fine', 'Jemná'],
+] as const;
+const TOOLS = [
+  ['select', 'Vybrat'],
+  ['line', 'Čára'],
+  ['rect', 'Obdélník'],
+  ['arc', 'Oblouk'],
+  ['fill', 'Výplň'],
+] as const;
+const ROLES = [
+  ['outline', 'Obrys'],
+  ['inner', 'Vnitřní'],
+  ['hidden', 'Zakrytá'],
+] as const;
+const HINTS: Readonly<Record<string, string>> = {
+  select: 'Klik vybere čáru nebo výplň, Delete ji smaže.',
+  line: 'Klikej body; dvojklik nebo Enter dokončí, klik do prvního bodu čáru uzavře.',
+  rect: 'Dva protilehlé rohy.',
+  arc: 'Začátek, bod na oblouku, konec.',
+  fill: 'Klikej body obrysu výplně; dvojklik nebo Enter dokončí.',
+};
+
+function onKey(s: Session, e: KeyboardEvent) {
+  e.stopPropagation();
+  const st = symbolEditor(s);
+  if (e.key === 'Enter') finishSymbolDraft(s);
+  if (e.key === 'Delete') deleteSelectedShape(s);
+  if (e.key === 'Escape') {
+    if (st?.draft.length) setEditor(s, { draft: [] });
+    else closeSymbolEditor(s);
+  }
+}
+
+type Props = { s: Session; st: SymbolEditorState };
+
+function Head({ s, st }: Props) {
+  const sym = currentSymbol(s, st);
+  const type = s.model.itemTypes[st.typeId];
+  if (!sym || !type) return null;
+  return (
+    <div class="find-head">
+      <strong>{`Značka typu ${type.mark} ${type.name}`}</strong>
+      <span class="muted" data-testid="item-symbol-state">
+        {sym.custom
+          ? `Vlastní značka ${sym.width} × ${sym.depth} mm – natáhne se na rozměr kusu.`
+          : 'Generovaná ze šablony – první úprava ji převezme jako vlastní.'}
+      </span>
+      <IconButton
+        icon="close"
+        label="Zavřít"
+        testid="item-symbol-close"
+        onClick={() => closeSymbolEditor(s)}
+      />
+    </div>
+  );
+}
+
+function Tools({ s, st }: Props) {
+  return (
+    <div class="item-symbol-bar">
+      <Seg
+        testid="item-symbol-detail"
+        value={st.detail}
+        items={DETAILS}
+        on={(v) => setEditor(s, { detail: v as typeof st.detail })}
+      />
+      <Seg
+        testid="item-symbol-tool"
+        value={st.tool}
+        items={TOOLS}
+        on={(v) => setEditor(s, { tool: v as typeof st.tool })}
+      />
+      <Seg
+        testid="item-symbol-role"
+        value={st.role}
+        items={ROLES}
+        on={(v) => setEditor(s, { role: v as typeof st.role })}
+      />
+    </div>
+  );
+}
+
+function Actions({ s, st }: Props) {
+  const sym = currentSymbol(s, st);
+  if (!sym) return null;
+  return (
+    <div class="item-symbol-bar">
+      <span class="muted">{HINTS[st.tool]}</span>
+      <button
+        data-testid="item-symbol-delete"
+        disabled={st.selected < 0}
+        onClick={() => deleteSelectedShape(s)}
+      >
+        Smazat
+      </button>
+      <button data-testid="item-symbol-reset" disabled={!sym.custom} onClick={() => resetSymbol(s)}>
+        Obnovit generovanou
+      </button>
+    </div>
+  );
+}
+
+export function ItemSymbolEditor({ s }: { s: Session }) {
+  useSession(s);
+  const st = symbolEditor(s);
+  if (!st) return null;
+  return (
+    <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeSymbolEditor(s)}>
+      <div
+        class="dialog item-symbol-editor panel"
+        role="dialog"
+        aria-label="Značka typu předmětu"
+        data-testid="item-symbol-editor"
+        tabIndex={-1}
+        onKeyDown={(e) => onKey(s, e)}
+      >
+        <Head s={s} st={st} />
+        <Tools s={s} st={st} />
+        <SymbolCanvas s={s} st={st} />
+        <Actions s={s} st={st} />
+      </div>
+    </div>
+  );
+}
