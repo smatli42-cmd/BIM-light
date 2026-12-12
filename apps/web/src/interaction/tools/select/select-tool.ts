@@ -2,6 +2,7 @@
 // Klik vybere, Shift přidá/ubere, tažení z prázdna = rámeček, tažení stěny = přesun výběru,
 // uzel a líc vybrané stěny se táhnou hned, kóty se táhnou a čísla se mění kliknutím.
 import { pickFace, selectableWallGeometry, type Id } from '@bim-light/core';
+import { rotateFurniture } from './item-ops.ts';
 import { openingUnder, wallsUnder } from './under.ts';
 import { afterPick, selectedIds, withGroupOrigin } from '../../../session/groups.ts';
 import { editOnDouble } from '../../../session/group-actions.ts';
@@ -217,7 +218,7 @@ export class SelectTool implements Tool {
       s.run('wall.flipSide', { wallIds: s.selection.walls });
       return true;
     }
-    return false;
+    return k.key === ' ' && rotateFurniture(s);
   }
 
   escape(): boolean {

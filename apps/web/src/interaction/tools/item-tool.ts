@@ -13,7 +13,7 @@ export class ItemTool implements Tool {
   constructor(private readonly s: Session) {}
 
   hint(): string {
-    return 'Klikni: předmět se vloží zadní hranou do bodu (čelo k natočení z info boxu). Šablonu, typ a natočení vyber v info boxu. Esc ukončí.';
+    return 'Klikni: předmět se vloží zadní hranou do bodu (čelo k natočení z info boxu). Šablonu, typ a natočení vyber v info boxu, mezerník otočí o 90°. Esc ukončí.';
   }
 
   /** Šablona, parametry a typ podle info boxu. */
@@ -44,8 +44,13 @@ export class ItemTool implements Tool {
 
   up() {}
 
-  key(_k: KeyInfo): boolean {
-    return false;
+  /** Mezerník = natočení čela o 90° (Revit); hodnota je i v info boxu. */
+  key(k: KeyInfo): boolean {
+    if (k.key !== ' ') return false;
+    const d = itemDefaults(this.s);
+    d.rotation = (((d.rotation + 90) % 360) + 360) % 360;
+    this.s.changed();
+    return true;
   }
 
   escape(): boolean {

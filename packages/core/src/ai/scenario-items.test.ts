@@ -121,4 +121,18 @@ describe(`AI scénář: ${P} / volný nábytek`, () => {
     c.ai.call('itemType.resetSymbol', { typeId });
     expect(c.ai.call<{ custom: boolean }>('item.symbol', { typeId, detail: 'medium' }).custom).toBe(false);
   });
+
+  it(`STAV-predmety P3 2–3 / komodu otočit o 90° a nástěnnou poličku zvednout nad podlahu`, () => {
+    const c = start();
+    room(c);
+    const at = { storeyId: c.storeyId, point: { x: 2000, y: 2000 } };
+    const [dresser] = c.ai.call<string[]>('item.place', { template: 'dresser', ...at });
+    c.ai.call('item.rotate90', { itemIds: [dresser] });
+    c.ai.call('item.update', { itemId: dresser, elevation: 300 });
+    const it = must(
+      c.ai.call<Listing & { items: { rotation: number; elevation: number }[] }>('item.list', {}).items[0],
+    );
+    expect(it).toMatchObject({ rotation: 90, elevation: 300 });
+    expect(c.ai.raw('item.rotate90', {}).ok).toBe(false);
+  });
 });

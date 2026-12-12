@@ -17,3 +17,12 @@ export const ITEM_OPS = {
     return it ? itemOutline(m, it) : [];
   },
 };
+
+/** Mezerník u vybraného nábytku (předměty a skříně): otočit o 90° kolem společného středu; false = nic. */
+export function rotateFurniture(s: Session): boolean {
+  const itemIds = s.selection.of('itemIds');
+  const cabinetIds = s.selection.of('cabinetIds');
+  if (!itemIds.length && !cabinetIds.length) return false;
+  s.run('item.rotate90', { itemIds, cabinetIds });
+  return true;
+}

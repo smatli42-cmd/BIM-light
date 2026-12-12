@@ -14,6 +14,7 @@ export type KeyContext =
   | 'Kreslení 2D'
   | 'Trám'
   | 'Okno a dveře'
+  | 'Vkládání nábytku'
   | 'Výkres obkladu'
   | 'Seznam v Obsahu'
   | 'Zadávání čísel';
@@ -130,7 +131,9 @@ const OTHER: readonly KeyEntry[] = [
   k('Backspace', 'Výběr', 'Smazat výběr'),
   k('Tab', 'Výběr', 'Další prvek pod kurzorem (karta ho ukáže)'),
   k('Shift+Tab', 'Výběr', 'Předchozí prvek pod kurzorem'),
+  k('Space', 'Výběr', 'Otočit vybraný nábytek (předměty, skříně) o 90°', 'item.rotate90'),
   k('Space', 'Kreslení stěny', 'Převrátit stranu stěny', 'wall.flipSide'),
+  k('Space', 'Vkládání nábytku', 'Otočit vkládaný předmět / volnou skříň o 90°'),
   k('M', 'Kreslení stěny', 'Druh úseku řetězu (úsečka / oblouk)'),
   k('Enter', 'Kreslení stěny', 'Dokončit řetěz'),
   k('Backspace', 'Kreslení stěny', 'Ubrat poslední bod'),

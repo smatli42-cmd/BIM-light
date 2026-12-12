@@ -110,7 +110,7 @@ function PlaceSection({ it, update }: { it: Item; update: Update }) {
         on={(v) => update({ rotation: v })}
       />
       <Num
-        label="Spodek nad podlahou"
+        label="Výška nad podlahou (mm)"
         testid="item-elevation"
         value={it.elevation}
         on={(v) => update({ elevation: v })}
