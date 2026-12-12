@@ -51,8 +51,8 @@ export interface SnapOptions {
   readonly angleStep?: number;
   /** Směry hran jiných prvků (radiány): přichytí se i rovnoběžně a kolmo k nim (přesun a kopie). */
   readonly edgeDirs?: readonly number[];
-  /** Další body přichycení (úchyty vybraných prvků – otvory, elektro…), popisek „úchyt“. */
-  readonly points?: readonly Vec2[];
+  /** Další body přichycení (úchyty vybraných prvků – otvory, elektro…), popisek „úchyt“ nebo vlastní. */
+  readonly points?: readonly (Vec2 & { readonly label?: string })[];
   /** Další body, ze kterých vedou pomocné čáry (např. už položené body rozpracovaného obrysu). */
   readonly guidePoints?: readonly Vec2[];
   /** Odkaz trasování: prvky jiného podlaží, ke kterým se přichytává (trace-snap.ts); chybí = bez odkazu. */
