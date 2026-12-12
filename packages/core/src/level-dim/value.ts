@@ -61,7 +61,8 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (el.category === 'slab') {
     // Deska se spádem: výška v místě kóty (plocha-strecha P1).
     const sloped = slopedBoundsFromTop(model, el, at);
-    if (sloped) return Math.round((ref.edge === 'top' ? sloped[0]! : sloped.at(-1)!) * 10) / 10;
+    const z = sloped && (ref.edge === 'top' ? sloped[0] : sloped.at(-1));
+    if (z !== undefined && z !== null) return Math.round(z * 10) / 10;
     const lv = slabLevels(model, el);
     return ref.edge === 'top' ? lv.top : lv.bottom;
   }
