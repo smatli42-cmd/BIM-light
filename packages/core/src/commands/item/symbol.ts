@@ -50,9 +50,12 @@ const fin = (...v: number[]) => v.every(Number.isFinite);
 function shapeProblem(s: SymbolShape, i: number): string | null {
   const at = `shapes[${i}]`;
   if (s.kind === 'arc')
-    return fin(s.center.x, s.center.y, s.r, s.from, s.to) && s.r > 0 && s.from !== s.to
+    return fin(s.center.x, s.center.y, s.r, s.from, s.to) &&
+      s.r > 0 &&
+      s.from !== s.to &&
+      Math.abs(s.to - s.from) <= 360
       ? null
-      : `${at}: oblouk potřebuje kladný poloměr a dva různé úhly`;
+      : `${at}: oblouk potřebuje kladný poloměr a dva různé úhly nejvýš 360° od sebe`;
   const min = s.kind === 'fill' ? 3 : 2;
   if (s.points.length < min)
     return `${at}: ${s.kind === 'fill' ? 'výplň' : 'čára'} potřebuje aspoň ${min} body`;

@@ -4,14 +4,22 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { itemShape, itemTypeOf } from './frame.ts';
-import type { Item, ItemShape, ItemType, SymbolDetail, SymbolLineRole, SymbolShape } from './types.ts';
+import type {
+  CustomSymbol,
+  Item,
+  ItemShape,
+  ItemType,
+  SymbolDetail,
+  SymbolLineRole,
+  SymbolShape,
+} from './types.ts';
 import { fullParams, templateOf } from './templates/index.ts';
 
 const SEGMENTS = 32;
 
 /** Body oblouku (úhly ve stupních proti směru hodin). */
 export function arcPoints(c: Vec2, r: number, from: number, to: number): Vec2[] {
-  const sweep = to - from;
+  const sweep = Math.max(-360, Math.min(360, to - from));
   const n = Math.max(2, Math.ceil((Math.abs(sweep) / 360) * SEGMENTS));
   return Array.from({ length: n + 1 }, (_, i) => {
     const a = ((from + (sweep * i) / n) * Math.PI) / 180;
@@ -53,11 +61,18 @@ export function flatten(shapes: readonly SymbolShape[], sx = 1, sy = 1): FlatSha
   });
 }
 
+/** Je uložená značka použitelná (kladná konečná velikost, pole tvarů)? Poškozený soubor ji jinak shodí. */
+export function symbolSound(sym: CustomSymbol | undefined): boolean {
+  const ok = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  return !!sym && ok(sym.width) && ok(sym.depth) && Array.isArray(sym.shapes);
+}
+
 /** Značka kusu pro podrobnost: vlastní značka typu natažená na kus, jinak generovaná z parametrů kusu. */
 export function itemPlanShapes(m: Model, it: Item, detail: SymbolDetail, shape?: ItemShape | null) {
   const s = shape ?? itemShape(m, it);
   if (!s) return [];
   const own = itemTypeOf(m, it)?.planSymbols?.[detail];
-  if (!own) return flatten(s.plan[detail]);
+  // Poškozená vlastní značka (celistvost ji ohlásí) = kreslí se generovaná.
+  if (!own || !symbolSound(own)) return flatten(s.plan[detail]);
   return flatten(own.shapes, s.width / own.width, s.depth / own.depth);
 }

@@ -1,5 +1,6 @@
 // Vlastní půdorysná značka typu předmětu (STAV-predmety P2, akceptační list 2, 3, 6; Rozhodl Code 8).
 import { describe, expect, it } from 'vitest';
+import { checkIntegrity } from '../integrity/check.ts';
 import { itemSymbol } from '../queries/items.ts';
 import type { Model } from '../model/types.ts';
 import type { Detail } from '../style/types.ts';
@@ -66,6 +67,9 @@ describe(`${N} 2: itemType.setSymbol`, () => {
     expect(bad([{ kind: 'arc', center: { x: 0, y: 0 }, r: 0, from: 0, to: 90, role: 'inner' }])).toThrow(
       /kladný poloměr/,
     );
+    expect(bad([{ kind: 'arc', center: { x: 0, y: 0 }, r: 50, from: 0, to: 1e12, role: 'inner' }])).toThrow(
+      /nejvýš 360°/,
+    );
     expect(bad([{ kind: 'line', points: SQUARE, closed: true, role: 'tlustá' }])).toThrow(/shapes\[0\]/);
   });
 });
@@ -112,5 +116,24 @@ describe(`${N} 6: dotaz item.symbol`, () => {
     expect(q(f.model)).toMatchObject({ custom: false, width: 450 });
     f.run('itemType.setSymbol', { typeId, detail: 'medium', shapes: SHAPES, width: 600, depth: 600 });
     expect(q(f.model)).toMatchObject({ custom: true, width: 600 });
+  });
+});
+
+describe(`${N} 2: kontrola rozdílu – poškozená značka ze souboru`, () => {
+  it(`${N} 2: značka s nulovou šířkou ohlásí celistvost a kus se kreslí generovanou značkou`, () => {
+    const { f, id, typeId } = chair();
+    const t = f.model.itemTypes[typeId]!;
+    const broken: Model = {
+      ...f.model,
+      itemTypes: { [typeId]: { ...t, planSymbols: { medium: { width: 0, depth: 520, shapes: [] } } } },
+    };
+    expect(JSON.stringify(checkIntegrity(broken, { errorsOnly: true }))).toContain('planSymbols.medium');
+    const n = own(withDetail(broken, f.viewId, 'medium'), f.viewId, id).length;
+    expect(n).toBe(own(withDetail(f.model, f.viewId, 'medium'), f.viewId, id).length);
+  });
+
+  it(`${N} 6: dotaz item.symbol s neznámým typem česky odmítne`, () => {
+    const { f } = chair();
+    expect(() => itemSymbol.run(f.model, { typeId: 'nic', detail: 'fine' })).toThrow(/neexistuje/);
   });
 });
