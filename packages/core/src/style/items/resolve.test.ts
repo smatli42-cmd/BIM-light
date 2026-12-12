@@ -90,7 +90,7 @@ describe('návrh nastavení zobrazení 2.3: výpočet hodnot položky kresby', (
 
   it(`${K}: význam s vlastním perem a typem (nad řezem) je na grafice prvku nezávislý, barva z prvku`, () => {
     const s = itemState(itemSpec(ABOVE, 'medium', [], factory), EFFECT, whyOf(EFFECT));
-    expect(itemLine(s)?.stroke).toEqual({ pen: 5, color: '#112233', lineType: 'dash-double-dot' });
+    expect(itemLine(s)?.stroke).toEqual({ pen: 5, color: '#112233', lineType: 'dash-double-dot-fine' });
   });
 
   it(`${K}: položka s vlastním perem má přednost před grafikou celého prvku (rozhodl Code 4)`, () => {

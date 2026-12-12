@@ -41,6 +41,7 @@ export const LINE_TYPES = [
   'dash-dot-short',
   'long-short-dash',
   'dash-double-dot',
+  'dash-double-dot-fine',
 ] as const;
 
 export type LineType = (typeof LINE_TYPES)[number];
@@ -110,6 +111,15 @@ export const LINE_TYPE_LIBRARY: Readonly<Record<LineType, LineTypeDef>> = {
     iso: '05',
     pattern: [E.longDash, E.gap, E.dot, E.gap, E.dot, E.gap],
     use: 'hranice pozemku, obrysy přilehlých částí, krajní polohy pohyblivých částí',
+  },
+  'dash-double-dot-fine': {
+    id: 'dash-double-dot-fine',
+    name: 'dvojčerchovaná drobná',
+    iso: 'odvozená z 05',
+    // Čtvrtina čárky a třetina mezery dvojčerchované (připomínka uživatele 2026-12-12 „moc velká“, jako
+    // čárkovaná drobná): v 1 : 50 ~ čtyři periody přes okno 1,2 m místo jedné.
+    pattern: [E.longDash / 4, E.gap / 3, E.dot / 2, E.gap / 3, E.dot / 2, E.gap / 3],
+    use: 'konstrukce nad rovinou řezu (výchozí položka „Nad rovinou řezu“), střešní okna v půdorysu',
   },
   dotted: {
     id: 'dotted',

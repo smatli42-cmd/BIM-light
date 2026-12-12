@@ -50,18 +50,18 @@ describe(`${K}: schodiště a zábradlí v půdorysu tenkými čarami`, () => {
 
   it(`${K}: typ čáry nad řezem (čerchovaná se dvěma tečkami) a zakrytých (čárkovaná) zůstává`, () => {
     const u = scene('schodiste-u').ed.model;
-    expect(new Set(planStrokes(u).map((s) => s.lineType))).toEqual(new Set(['solid', 'dash-double-dot']));
+    expect(new Set(planStrokes(u).map((s) => s.lineType))).toEqual(new Set(['solid', 'dash-double-dot-fine']));
     const steel = scene('schodiste-ocelove').ed.model;
     expect(planStrokes(steel).map((s) => s.lineType)).toContain('dashed');
   });
 
   it(`${K}: ostatní prvky nad rovinou řezu zůstávají na peru 5 (význam „Nad rovinou řezu“)`, () => {
     const m = scene('cara-nad-rezem').ed.model;
-    expect(m.display.lineMeanings.above).toEqual({ pen: 5, lineType: 'dash-double-dot' });
+    expect(m.display.lineMeanings.above).toEqual({ pen: 5, lineType: 'dash-double-dot-fine' });
     const ids = stairIds(m);
     const others = Object.values(m.views).flatMap((v) =>
       drawView(m, v.id).primitives.flatMap((p) =>
-        p.kind === 'line' && p.stroke.lineType === 'dash-double-dot' && !ids.has(p.source.elementId ?? '')
+        p.kind === 'line' && p.stroke.lineType === 'dash-double-dot-fine' && !ids.has(p.source.elementId ?? '')
           ? [p.stroke.pen]
           : [],
       ),

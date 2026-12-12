@@ -68,6 +68,7 @@ fórum Graphisoft „Line type scales“.
 | dash-dot-short | čerchovaná krátká | 10 | 6 / 1,5 / 0,5 / 1,5 | osy malých prvků |
 | long-short-dash | čerchovaná s čárkou | 08 | 12 / 1,5 / 3 / 1,5 | osy, kde tečka zaniká |
 | dash-double-dot | dvojčerchovaná | 05 | 12 / 1,5 / 0,5 / 1,5 / 0,5 / 1,5 | konstrukce nad rovinou řezu, hranice pozemku, přilehlé části |
+| dash-double-dot-fine | dvojčerchovaná drobná | z 05 | 3 / 0,5 / 0,25 / 0,5 / 0,25 / 0,5 | výchozí „Nad rovinou řezu“ a střešní okna v půdorysu (připomínka uživatele 2026-12-12, STAV-okna-dvere RC 50) |
 | dotted | tečkovaná | 07 | 0,5 / 1,5 | části před rovinou řezu, pomocné čáry |
 
 Použití v generátorech je na jednom místě (`line-type/uses.ts`, `LINE_USE`): nad řezem dvojčerchovaně,

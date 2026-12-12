@@ -124,8 +124,8 @@ describe(`střešní okno v půdorysu – navrh-stresni-okna 3.3, Rozhodl Code 6
       Extract<(typeof lines)[number], { kind: 'line' }>,
       Extract<(typeof lines)[number], { kind: 'line' }>,
     ];
-    expect(frame.stroke.lineType).toBe('dash-double-dot');
-    expect(diag.stroke.lineType).toBe('dash-double-dot');
+    expect(frame.stroke.lineType).toBe('dash-double-dot-fine');
+    expect(diag.stroke.lineType).toBe('dash-double-dot-fine');
     expect(diag.stroke.pen).toBeLessThan(frame.stroke.pen);
     expect(texts).toEqual(['O01', '78/118', 'SH 1000']);
   });

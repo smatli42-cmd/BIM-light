@@ -70,19 +70,19 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
 });
 
 describe('návrh nastavení zobrazení 2.1: významy čar', () => {
-  it('návrh 2.1: tovární tabulka = dřívější konstanty LINE_USE a ABOVE_PEN (kresba se nemění)', () => {
+  it('návrh 2.1: tovární tabulka = dřívější konstanty LINE_USE a ABOVE_PEN (kresba se nemění; nad řezem drobná dvojčerchovaná – STAV-okna-dvere RC 50)', () => {
     expect(defaultLineMeanings()).toEqual({
       cut: { pen: 'cut', lineType: 'element' },
       projection: { pen: 'projection', lineType: 'element' },
       layer: { pen: 'layer', lineType: 'element' },
-      above: { pen: 5, lineType: 'dash-double-dot' },
+      above: { pen: 5, lineType: 'dash-double-dot-fine' },
       hidden: { pen: 'projection', lineType: 'dashed' },
       axis: { pen: 'layer', lineType: 'dash-dot' },
       sectionPlane: { pen: 'projection', lineType: 'dash-dot' },
       boundary: { pen: 'layer', lineType: 'dashed' },
       // Tenké čáry schodiště a zábradlí v půdorysu (pokyn uživatele 2026-12-09).
       stairs: { pen: 1, lineType: 'element' },
-      stairsAbove: { pen: 1, lineType: 'dash-double-dot' },
+      stairsAbove: { pen: 1, lineType: 'dash-double-dot-fine' },
       stairsHidden: { pen: 1, lineType: 'dashed' },
     });
   });

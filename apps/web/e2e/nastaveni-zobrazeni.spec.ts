@@ -72,11 +72,11 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení', () =
       });
     await page.getByTestId('ds-group-Stěny').click();
     await expect(page.getByTestId('ds-row-wall.above')).toBeVisible();
-    expect(await above()).toMatchObject({ visible: true, lineType: 'dash-double-dot' });
+    expect(await above()).toMatchObject({ visible: true, lineType: 'dash-double-dot-fine' });
     await page.getByTestId('ds-cell-wall.above-Studie').click();
     await page.getByTestId('ds-line-type').selectOption('dashed');
     expect(await item(page, 'Studie', 'wall.above')).toMatchObject({ lineType: 'dashed', modified: true });
-    expect((await item(page, 'Projekt', 'wall.above')).lineType).toBe('dash-double-dot');
+    expect((await item(page, 'Projekt', 'wall.above')).lineType).toBe('dash-double-dot-fine');
     await page.getByTestId('ds-visible').uncheck();
     expect(await above()).toMatchObject({ visible: false, lineType: 'dashed' });
     await page.keyboard.press('Escape');
@@ -89,7 +89,7 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení', () =
     await expect(page.getByTestId('ds-cell-wall.above-Studie')).toContainText('skryto');
     await page.getByTestId('ds-reset-group-Studie').click();
     expect(await item(page, 'Studie', 'wall.above')).toMatchObject({ visible: true, modified: false });
-    expect(await above()).toMatchObject({ visible: true, lineType: 'dash-double-dot' });
+    expect(await above()).toMatchObject({ visible: true, lineType: 'dash-double-dot-fine' });
   });
 
   test('návrh nastavení zobrazení 4: položka bez čáry má jen viditelnost; sloupec Tento pohled = místní úprava', async ({

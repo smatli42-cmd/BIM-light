@@ -75,9 +75,21 @@ describe('typy čar (katalog-typu-car)', () => {
   it('ČSN 01 3420 / použití: nad řezem dvojčerchovaně (opraveno 2026-12-06), osa a stopa řezu čerchovaně, skryté čárkovaně (U1)', () => {
     // Od NZ1 jsou použití typů čar data projektu (významy čar, style/items/meanings.ts) – tovární hodnoty.
     const use = defaultLineMeanings();
-    expect(use.above.lineType).toBe('dash-double-dot');
+    expect(use.above.lineType).toBe('dash-double-dot-fine');
     expect(use.hidden.lineType).toBe('dashed');
     expect(use.axis.lineType).toBe('dash-dot');
     expect(use.sectionPlane.lineType).toBe('dash-dot');
+  });
+});
+
+describe('STAV-okna-dvere RC 50 (připomínka uživatele 2026-12-12 – dvojčerchovaná moc velká)', () => {
+  it('STAV-okna-dvere RC 50: dvojčerchovaná drobná – stejné pořadí čárka, tečka, tečka; perioda pětina dvojčerchované', () => {
+    const fine = LINE_TYPE_LIBRARY['dash-double-dot-fine'].pattern;
+    const full = LINE_TYPE_LIBRARY['dash-double-dot'].pattern;
+    expect(fine).toHaveLength(full.length);
+    const sum = (p: readonly number[]) => p.reduce((a, b) => a + b, 0);
+    expect(sum(fine)).toBeLessThan(sum(full) / 3);
+    expect((fine[0] ?? 0) > (fine[2] ?? 0) && fine[2] === fine[4]).toBe(true);
+    expect(defaultLineMeanings().above.lineType).toBe('dash-double-dot-fine');
   });
 });

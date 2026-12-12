@@ -374,6 +374,17 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     ostění je uzavřené a skladba neprosvítá (test 3D i řezu). V řezu se obložení šrafuje svým materiálem.
     Osvětlení místnosti (`room.daylight`) bere střed okna na vnitřním líci střechy (rám nad krytinou leží
     u okapu dál ven, než je otvor v podhledu).
+    Připomínka uživatele 2026-12-12 („vnitřní části se špatně zobrazují, prvky nejsou uzavřené“): všechny
+    díly okna (rám, křídlo, sklo, profily, lemování, obložení) jsou uzavřená tělesa s plochami ven; skladba
+    střechy končí 1 mm za vnějším lícem obložení (`LINING_GAP`) a plech lemování je 1 mm nad krytinou – plochy
+    neleží v jedné rovině, ve 3D se nestřídají v pruzích. Testy uzavřenosti a „žádná plocha na skladbě“.
+50. Čára nad rovinou řezu – připomínka uživatele 2026-12-12 („dvojčerchovaná je moc velká, udělej kratší
+    verzi jako u čárkované“): nový typ `dash-double-dot-fine` „dvojčerchovaná drobná“ (3 / 0,5 / 0,25 / 0,5 /
+    0,25 / 0,5 mm na papíře, perioda pětina dvojčerchované) je výchozí ve významu čáry „Nad rovinou řezu“
+    (střešní okno v půdorysu i stěny, desky, střechy, trámy a otvory nad řezem) a „Schodiště a zábradlí nad
+    rovinou řezu“. Rozhodnutí U1 (nad řezem dvojčerchovaně) platí, mění se jen délka úseků; původní
+    dvojčerchovaná zůstává v knihovně a jde zvolit ve stylu. Uložené projekty si svou tabulku významů čar
+    nechávají (změna jen pro nové projekty a ukázky).
 
 ## Další krok (čeká na uživatele)
 
