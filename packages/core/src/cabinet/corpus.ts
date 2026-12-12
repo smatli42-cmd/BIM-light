@@ -18,11 +18,31 @@ export interface Ctx {
   /** Čelo korpusu (za dvířky) a zadní líc. */
   readonly y0: number;
   readonly D: number;
+  /** Líc předsazeného soklu (plinthFace); jen u předsazeného soklu. */
+  readonly plinthY?: number;
+}
+
+/** Předsazený sokl zasahuje do boků (líc korpusu) – boky pak stojí na soklu. */
+const onPlinth = ({ p, t, y0, plinthY }: Ctx) =>
+  p.plinthStyle === 'flush' && p.plinth > 0 && plinthY !== undefined && plinthY + t('plinth') > y0 + 0.01;
+
+/**
+ * Líc předsazeného soklu (Rozhodl Code, STAV-nabytek 83): podle čel nad soklem – naložené nebo polonaložené
+ * čelo → líc čela (nejvíc předsazeného), jinak (vložená, bez čel) líc korpusu.
+ */
+export function plinthFace(ctx: Ctx, fronts: readonly Omit<Board, 'id'>[]): number {
+  const low = ctx.p.plinth + ctx.t('carcass') + 1;
+  const ys = fronts
+    .filter((b) => (b.role === 'door' || b.role === 'drawerFront') && b.z <= low && b.overlay !== 'inset')
+    .map((b) => b.y);
+  return ys.length ? Math.min(...ys) : ctx.y0;
 }
 
 /** Boky, dno, strop a záda (klíče gen pevné). */
-export function carcass({ p, t, y0, D }: Ctx): Omit<Board, 'id'>[] {
+export function carcass(ctx: Ctx): Omit<Board, 'id'>[] {
+  const { p, t, y0, D } = ctx;
   const s = t('carcass');
+  const z0 = onPlinth(ctx) ? p.plinth : 0;
   const inner = p.width - 2 * s;
   const deep = D - y0;
   const backT = t('back');
@@ -45,9 +65,9 @@ export function carcass({ p, t, y0, D }: Ctx): Omit<Board, 'id'>[] {
     orientation: 'side',
     x,
     y: y0,
-    z: 0,
+    z: z0,
     length: deep,
-    width: p.height,
+    width: p.height - z0,
     thickness: s,
   });
   return [
@@ -71,10 +91,10 @@ export function carcass({ p, t, y0, D }: Ctx): Omit<Board, 'id'>[] {
 }
 
 /**
- * Sokl (připomínka uživatele – sokl 6): zapuštěný = mezi boky v rovině za čely; předsazený = líc v rovině
- * líce čel (bez čel o tloušťku soklu před korpusem), přes celou šířku skříně – zakryje spodek boků.
+ * Sokl (připomínka uživatele – sokl 6): zapuštěný = mezi boky v rovině za čely; předsazený = přes celou
+ * šířku skříně, líc podle čel nad soklem (plinthFace – líc naložených dvířek, jinak líc korpusu).
  */
-export function plinth({ p, t, y0 }: Ctx): Omit<Board, 'id'>[] {
+export function plinth({ p, t, y0, plinthY }: Ctx): Omit<Board, 'id'>[] {
   if (p.plinth <= 0) return [];
   const s = t('carcass');
   const tp = t('plinth');
@@ -85,7 +105,7 @@ export function plinth({ p, t, y0 }: Ctx): Omit<Board, 'id'>[] {
         name: 'sokl předsazený',
         gen: 'plinth',
         orientation: 'front',
-        ...{ x: 0, y: y0 >= tp ? 0 : y0 - tp, z: 0, length: p.width, width: p.plinth, thickness: tp },
+        ...{ x: 0, y: plinthY ?? y0, z: 0, length: p.width, width: p.plinth, thickness: tp },
       },
     ];
   return [

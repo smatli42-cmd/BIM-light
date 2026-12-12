@@ -7,7 +7,7 @@ import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
 import type { GridRect, GridSplit } from '../panel-grid/types.ts';
-import { carcass, plinth, SHELF_SETBACK, type Ctx, type Thick } from './corpus.ts';
+import { carcass, plinth, plinthFace, SHELF_SETBACK, type Ctx, type Thick } from './corpus.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount } from './drawers.ts';
 import { roleThickness } from './roles.ts';
 import { frontRect, fronts, innerRect, overlayOf } from './fronts.ts';
@@ -103,17 +103,19 @@ function doubled(n: SpaceNode, path: readonly number[]): boolean {
 
 export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles): Gen[] {
   const t: Thick = (r) => roleThickness(roles, r);
-  const ctx: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
+  const base: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
   const lay = layoutSpaces(p, spaces, t);
   // Čela končí na své desce (u zdvojené na té své – připomínka uživatele 2026-12-11 / 8).
-  const own = lay.bars.flatMap((b) => twin(ctx, b, doubled(spaces, b.path)));
-  const fr = (x: (typeof lay.panels)[number]) => frontRect(ctx, x.panel, x.rect, own, lay.panels);
+  const own = lay.bars.flatMap((b) => twin(base, b, doubled(spaces, b.path)));
+  const fr = (x: (typeof lay.panels)[number]) => frontRect(base, x.panel, x.rect, own, lay.panels);
   const inside = lay.panels.flatMap((x) =>
     x.panel.front === 'drawers'
-      ? drawerBoxes(ctx, key(x.path), x.panel, x.rect, fr(x))
-      : shelves(ctx, x.path, x.rect, x.panel),
+      ? drawerBoxes(base, key(x.path), x.panel, x.rect, fr(x))
+      : shelves(base, x.path, x.rect, x.panel),
   );
-  const front = lay.panels.flatMap((x) => fronts(ctx, x.path, x.panel, fr(x)));
+  const front = lay.panels.flatMap((x) => fronts(base, x.path, x.panel, fr(x)));
+  // Předsazený sokl: líc podle čel nad soklem (STAV-nabytek 83); boky pak případně stojí na soklu.
+  const ctx: Ctx = p.plinthStyle === 'flush' ? { ...base, plinthY: plinthFace(base, front) } : base;
   return [
     ...carcass(ctx),
     ...plinth(ctx),

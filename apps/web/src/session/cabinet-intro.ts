@@ -13,6 +13,8 @@ export interface CabinetForm {
   thickness: number;
   plinthOn: boolean;
   plinth: number;
+  /** Předsazený sokl (přes celou šířku, líc v líci dvířek / korpusu – STAV-nabytek 83). */
+  plinthFlush: boolean;
   back: boolean;
 }
 
@@ -23,6 +25,7 @@ export const CABINET_START: CabinetForm = {
   thickness: 18,
   plinthOn: true,
   plinth: 80,
+  plinthFlush: false,
   back: true,
 };
 
@@ -85,6 +88,7 @@ export function updateIntro(s: Session, patch: Partial<CabinetForm>) {
     height: f.height,
     depth: f.depth,
     plinth: f.plinthOn ? f.plinth : 0,
+    plinthStyle: f.plinthFlush ? 'flush' : 'recessed',
     thickness: f.thickness,
     back: f.back,
   });
