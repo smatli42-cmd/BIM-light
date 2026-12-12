@@ -15,6 +15,7 @@ function checkDimRef(r: Report, o: Owner, field: string, ref: DimRef): void {
   } else if (ref.outline === 'slabOpening') r.ref(o, `${field}.ownerId`, 'slabOpenings', req(ref.ownerId));
   else if (ref.outline === 'draft') r.ref(o, `${field}.ownerId`, 'drafts', req(ref.ownerId));
   else if (ref.outline === 'stair') r.ref(o, `${field}.ownerId`, 'stairs', req(ref.ownerId));
+  else if (ref.outline === 'cabinet') checkBoard(r, o, field, ref.ownerId, req(ref.boardId), 'ownerId');
   else r.element(o, `${field}.ownerId`, req(ref.ownerId), OUTLINE_CATEGORY[ref.outline]);
 }
 

@@ -23,8 +23,11 @@ export interface OutlineRef {
   /** `beam` = trám (K3): hrany 0–3 boky a čela, 4 osa; body 0–3 rohy, 4–5 konce osy (beam/dim-points.ts). */
   /** `draft` = 2D kresba: hrany = úseky tvaru (i oblouk), body = úchyty (drafting/dim-points.ts). */
   /** `stair` = schodiště (K5): hrany podle stair/dim-edges.ts (zóna × 32 + hrana v zóně), body ne. */
-  readonly outline: 'slab' | 'slabOpening' | 'beam' | 'draft' | 'stair';
+  /** `cabinet` = dílec skříně (ownerId = skříň, boardId): hrany 0–3 obrys, 4–5 osy; body 0–3 rohy. */
+  readonly outline: 'slab' | 'slabOpening' | 'beam' | 'draft' | 'stair' | 'cabinet';
   readonly ownerId: Id;
+  /** Dílec skříně (jen `outline: 'cabinet'`). */
+  readonly boardId?: Id;
   readonly edge?: number;
   readonly vertex?: number;
   readonly dir?: number;

@@ -2,6 +2,7 @@
 // skříní sama (počítá se z modelu); když skříň nebo dílec zmizí (smazaná skříň, ubraná police), kóta se smaže
 // – jako kóta na hranu smazaného schodiště (stair/follow-annotations.ts).
 import type { LevelRef } from '../level-dim/types.ts';
+import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
 import type { Model } from '../model/types.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
 
@@ -24,5 +25,8 @@ export function followCabinetAnnotations(before: Model, m: Model): Model {
   if (before.cabinets === m.cabinets) return m;
   const levelDims = keep(m.levelDims, (d) => lost(m, d.ref));
   const sectionDims = keep(m.sectionDims, (d) => lost(m, d.a) || lost(m, d.b));
-  return levelDims === m.levelDims && sectionDims === m.sectionDims ? m : { ...m, levelDims, sectionDims };
+  const next =
+    levelDims === m.levelDims && sectionDims === m.sectionDims ? m : { ...m, levelDims, sectionDims };
+  // Kóty v půdorysu k dílci, který zmizel (stejně jako kóty na hranu smazané desky).
+  return pruneOutlineDimensions(next, (r) => r.outline !== 'cabinet');
 }

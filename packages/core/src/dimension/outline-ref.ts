@@ -14,10 +14,12 @@ import { translateShape } from '../drafting/transform.ts';
 import { stairDimEdge, stairDimEdges } from '../stair/dim-edges.ts';
 import { shiftStair } from '../stair/transform-map.ts';
 import { relinkByContact } from '../slab/contact-edges.ts';
+import { boardDimEdge, boardDimPoints, CABINET_DIM_POINTS } from '../cabinet/dim-edges.ts';
 import { detachedSegments } from '../slab/edge-path.ts';
 
 /** Body obrysu vlastníka odkazu, nebo null (vlastník neexistuje). */
 export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null {
+  if (ref.outline === 'cabinet') return boardDimPoints(model, ref.ownerId, ref.boardId);
   if (ref.outline === 'slabOpening') return model.slabOpenings[ref.ownerId]?.outline ?? null;
   if (ref.outline === 'draft') {
     const d = model.drafts[ref.ownerId];
@@ -41,6 +43,10 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
     const st = model.stairs?.[ref.ownerId];
     return ref.edge !== undefined && !!st && !!stairDimEdge(model, st, ref.edge);
   }
+  if (ref.outline === 'cabinet')
+    return ref.vertex !== undefined
+      ? i < CABINET_DIM_POINTS
+      : !!boardDimEdge(model, ref.ownerId, ref.boardId, i);
   if (ref.outline === 'draft') {
     const d = model.drafts[ref.ownerId];
     return ref.vertex !== undefined ? i < pts.length : !!d && i < draftDimEdges(d).length;
@@ -59,6 +65,7 @@ export function outlineStorey(model: Model, ref: OutlineRef): Id | null {
     return o?.kind === 'storey' ? o.storeyId : null;
   }
   if (ref.outline === 'stair') return model.stairs?.[ref.ownerId]?.storeyId ?? null;
+  if (ref.outline === 'cabinet') return model.cabinets?.[ref.ownerId]?.storeyId ?? null;
   return model.elements[ref.ownerId]?.storeyId ?? null;
 }
 
@@ -73,6 +80,10 @@ export function outlineRefPath(model: Model, ref: OutlineRef): Path {
   const stair = ref.outline === 'stair' ? model.stairs[ref.ownerId] : undefined;
   if (ref.edge !== undefined && stair) {
     const e = stairDimEdge(model, stair, ref.edge) as { start: Vec2; end: Vec2 };
+    return { kind: 'line', ...e };
+  }
+  if (ref.edge !== undefined && ref.outline === 'cabinet') {
+    const e = boardDimEdge(model, ref.ownerId, ref.boardId, ref.edge) as { start: Vec2; end: Vec2 };
     return { kind: 'line', ...e };
   }
   if (ref.edge !== undefined && ref.outline === 'beam' && el?.category === 'beam') {
@@ -144,6 +155,11 @@ export function translateOutlineOwner(model: Model, ref: OutlineRef, v: Vec2): M
       ...model,
       drafts: { ...model.drafts, [draft.id]: { ...draft, shape: translateShape(draft.shape, v) } },
     };
+  const cab = ref.outline === 'cabinet' ? model.cabinets?.[ref.ownerId] : undefined;
+  if (cab) {
+    const position = add(cab.position, v);
+    return { ...model, cabinets: { ...model.cabinets, [cab.id]: { ...cab, position } } };
+  }
   const stair = ref.outline === 'stair' ? model.stairs[ref.ownerId] : undefined;
   if (stair) return { ...model, stairs: { ...model.stairs, [stair.id]: shiftStair(stair, v) } };
   const el = model.elements[ref.ownerId];

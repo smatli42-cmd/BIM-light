@@ -83,11 +83,26 @@ describe(`AI scénář: ${P} / kótování a popis nábytku v pohledu`, () => {
     const set = c.ai.call<Settings>('style.dimensionSettings', { styleId: furniture.id }).settings;
     expect([set.color, set.lineType]).toEqual(['#c80000', 'dashed-fine']);
 
+    // Běžná kóta v půdorysu k ose levého boku a k vnějšímu líci pravého boku (pokyn uživatele 2026-12-12).
+    const right = must(boards.filter((b) => b.name.includes('bok')).at(-1));
+    c.ai.call('dimension.create', {
+      viewId: c.viewId,
+      kind: 'linear',
+      refs: [
+        { outline: 'cabinet', ownerId: cab, boardId: left.id, edge: 5 },
+        { outline: 'cabinet', ownerId: cab, boardId: right.id, edge: 1 },
+      ],
+      offset: -300,
+    });
+    type Dim = { value: number };
+    expect(c.ai.call<Dim[]>('dimension.list', {}).map((d) => Math.round(d.value))).toEqual([991]);
+
     // Vyšší skříň → kóta se posune; smazaná skříň → kóty zmizí.
     c.ai.call('cabinet.setCorpus', { cabinetId: cab, height: 2200 });
     expect(levels()).toEqual([2200]);
     c.ai.call('selection.delete', { cabinetIds: [cab] });
     expect(levels()).toEqual([]);
     expect(c.ai.call<unknown[]>('sectionDim.list', sid)).toEqual([]);
+    expect(c.ai.call<unknown[]>('dimension.list', {})).toEqual([]);
   });
 });
