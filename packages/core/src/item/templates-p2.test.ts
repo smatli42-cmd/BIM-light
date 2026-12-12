@@ -14,7 +14,7 @@ describe(N, () => {
       return [s.width, s.depth, s.height];
     };
     expect(size('armchair')).toEqual([800, 850, 800]);
-    expect(size('cornerSofa')).toEqual([2600, 1600, 800]);
+    expect(size('cornerSofa')).toEqual([2600, 1800, 800]);
     expect(size('coffeeTable')).toEqual([1000, 600, 400]);
     expect(size('desk')).toEqual([1400, 700, 740]);
     expect(size('nightstand')).toEqual([450, 400, 500]);
@@ -22,11 +22,11 @@ describe(N, () => {
     expect(size('tvStand')).toEqual([1600, 400, 500]);
   });
 
-  it(`${N}: rohová pohovka – hrubá značka je obrys tvaru L (6 vrcholů), lehátko do hloubky 1600`, () => {
+  it(`${N}: rohová pohovka – hrubá značka je obrys tvaru L (6 vrcholů), lehátko do hloubky 1800`, () => {
     const s = build(TEMPLATES.cornerSofa);
     const [outline] = s.plan.coarse;
     expect(outline!.kind === undefined && outline!.points).toHaveLength(6);
-    expect(Math.max(...s.boxes.map((b) => b.y + b.dy))).toBe(1600);
+    expect(Math.max(...s.boxes.map((b) => b.y + b.dy))).toBe(1800);
   });
 
   it(`${N}: komoda – čela zásuvek řady × sloupce, střední značka = obrys + líc čel`, () => {
@@ -50,5 +50,28 @@ describe(N, () => {
     expect(paramsProblem(TEMPLATES.tvStand, { width: 800, cols: 4 })).toMatch(/TV stolek: sloupec/);
     expect(paramsProblem(TEMPLATES.desk, { width: 900 })).toMatch(/Psací stůl/);
     expect(paramsProblem(TEMPLATES.nightstand, { base: 'kolečka' })).toMatch(/povolené hodnoty/);
+  });
+
+  it(`${N}: kontrola rozdílu – krajní hodnoty: co kontrola pustí, dá tělesa kladná a uvnitř obálky`, () => {
+    for (const t of Object.values(TEMPLATES))
+      for (const spec of t.params.filter((x) => x.min !== undefined))
+        for (const v of [spec.min, spec.max] as number[]) {
+          const p = { [spec.key]: v };
+          if (paramsProblem(t, p)) continue;
+          const s = build(t, p);
+          for (const b of s.boxes) {
+            const where = `${t.id} ${spec.key}=${v} ${b.role}`;
+            expect(Math.min(b.dx, b.dy, b.dz), where).toBeGreaterThan(0);
+            expect(Math.min(b.x, b.y, b.z), where).toBeGreaterThanOrEqual(0);
+            expect(b.x + b.dx, where).toBeLessThanOrEqual(s.width + 1e-6);
+            expect(b.y + b.dy, where).toBeLessThanOrEqual(s.depth + 1e-6);
+            expect(b.z + b.dz, where).toBeLessThanOrEqual(s.height + 1e-6);
+          }
+        }
+  });
+
+  it(`${N}: kontrola rozdílu – područka pohovek končí nad sedem (výška sedu + 200 ≤ výška)`, () => {
+    expect(paramsProblem(TEMPLATES.cornerSofa, { height: 600, seat: 450 })).toMatch(/područka/);
+    expect(paramsProblem(TEMPLATES.sofa, { height: 600, seat: 450 })).toMatch(/područka/);
   });
 });

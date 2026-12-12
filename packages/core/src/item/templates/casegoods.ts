@@ -43,7 +43,7 @@ function plan(p: ItemParams) {
   const fw = w / cols;
   const splits = Array.from({ length: cols - 1 }, (_, i) => seg(fw * (i + 1), 0, fw * (i + 1), d, 'hidden'));
   const handles: SymbolLine[] = Array.from({ length: cols }, (_, i) =>
-    seg(fw * (i + 0.5) - Math.min(80, fw / 4), d + 15, fw * (i + 0.5) + Math.min(80, fw / 4), d + 15),
+    seg(fw * (i + 0.5) - Math.min(80, fw / 4), d - 8, fw * (i + 0.5) + Math.min(80, fw / 4), d - 8),
   );
   return { coarse: [outline], medium: [outline, face], fine: [outline, face, ...splits, ...handles] };
 }
@@ -109,7 +109,7 @@ export const NIGHTSTAND = makeCase('nightstand', 'Noční stolek', 'NS', {
   width: [450, 300, 700],
   depth: [400, 300, 600],
   height: [500, 350, 800],
-  rows: [2, 1, 3],
+  rows: [2, 1, 2],
   cols: [1, 1, 1],
   base: 'legs',
 });

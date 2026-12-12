@@ -83,7 +83,8 @@ export const SOFA: ItemTemplate = {
   ],
   check: (p) => {
     if (num(p, 'back') + 300 > num(p, 'depth')) return 'Pohovka: na sedák zbývá méně než 300 mm hloubky';
-    if (num(p, 'seat') + 150 > num(p, 'height')) return 'Pohovka: výška sedu musí být aspoň o 150 mm nižší';
+    if (num(p, 'seat') + 200 > num(p, 'height'))
+      return 'Pohovka: výška sedu musí být aspoň o 200 mm nižší (područka)';
     return layout(p).inner / num(p, 'seats') < 400 ? 'Pohovka: sedák užší než 400 mm – ubrat sedáky' : null;
   },
   build: (p): ItemShape => ({

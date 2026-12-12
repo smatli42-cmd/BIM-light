@@ -78,7 +78,7 @@ export const CORNER_SOFA: ItemTemplate = {
   params: [
     { key: 'width', label: 'Šířka', default: 2600, min: 1600, max: 4500, unit: 'mm' },
     { key: 'depth', label: 'Hloubka sedu', default: 900, min: 700, max: 1200, unit: 'mm' },
-    { key: 'chaiseDepth', label: 'Délka lehátka', default: 1600, min: 1200, max: 2400, unit: 'mm' },
+    { key: 'chaiseDepth', label: 'Délka lehátka', default: 1800, min: 1200, max: 2400, unit: 'mm' },
     { key: 'chaiseWidth', label: 'Šířka lehátka', default: 900, min: 600, max: 1200, unit: 'mm' },
     { key: 'height', label: 'Výška', default: 800, min: 600, max: 1100, unit: 'mm' },
     { key: 'seat', label: 'Výška sedu', default: 420, min: 300, max: 550, unit: 'mm' },
@@ -95,8 +95,8 @@ export const CORNER_SOFA: ItemTemplate = {
     const { d, cd, b, inner } = dims(p);
     if (cd < d + 300) return 'Pohovka rohová: lehátko musí být aspoň o 300 mm delší než hloubka sedu';
     if (b + 300 > d) return 'Pohovka rohová: na sedák zbývá méně než 300 mm hloubky';
-    if (num(p, 'seat') + 150 > num(p, 'height'))
-      return 'Pohovka rohová: výška sedu musí být aspoň o 150 mm nižší';
+    if (num(p, 'seat') + 200 > num(p, 'height'))
+      return 'Pohovka rohová: výška sedu musí být aspoň o 200 mm nižší (područka)';
     return inner / num(p, 'seats') < 400
       ? 'Pohovka rohová: sedák užší než 400 mm – ubrat sedáky nebo rozšířit'
       : null;

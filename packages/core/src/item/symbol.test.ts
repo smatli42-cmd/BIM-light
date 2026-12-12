@@ -136,4 +136,33 @@ describe(`${N} 2: kontrola rozdílu – poškozená značka ze souboru`, () => {
     const { f } = chair();
     expect(() => itemSymbol.run(f.model, { typeId: 'nic', detail: 'fine' })).toThrow(/neexistuje/);
   });
+
+  it(`${N} 2: kontrola rozdílu – tvar bez bodů ze souboru je poškozená značka`, () => {
+    const { f, id, typeId } = chair();
+    const t = f.model.itemTypes[typeId]!;
+    const sym = { width: 450, depth: 520, shapes: [{ kind: 'line', closed: false, role: 'inner' }] };
+    const broken = {
+      ...f.model,
+      itemTypes: { [typeId]: { ...t, planSymbols: { fine: sym } } },
+    } as unknown as Model;
+    expect(JSON.stringify(checkIntegrity(broken, { errorsOnly: true }))).toContain('planSymbols.fine');
+    expect(own(withDetail(broken, f.viewId, 'fine'), f.viewId, id).length).toBeGreaterThan(0);
+  });
+});
+
+describe(`${N} 5: rohová pohovka zrcadlením`, () => {
+  it(`${N} 5: lehátko vlevo; zrcadlený kus má lehátko vpravo (obrys L na druhé straně)`, () => {
+    const f = fixture();
+    const [id] = f.run('item.place', { template: 'cornerSofa', storeyId: f.storeyId, point: { x: 0, y: 0 } });
+    // Nejhlubší bod obrysu (konec lehátka, y = −1800) leží vlevo, po zrcadlení vpravo.
+    const deepX = () => {
+      const [l] = own(withDetail(f.model, f.viewId, 'coarse'), f.viewId, id!);
+      const pts = l!.kind === 'line' ? l!.points : [];
+      const deep = pts.filter((p) => Math.round(p.y) === -1800).map((p) => p.x);
+      return Math.sign(deep.reduce((a, b) => a + b, 0));
+    };
+    expect(deepX()).toBe(-1);
+    f.run('item.update', { itemId: id, mirrored: true });
+    expect(deepX()).toBe(1);
+  });
 });

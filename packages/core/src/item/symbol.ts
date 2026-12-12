@@ -64,7 +64,18 @@ export function flatten(shapes: readonly SymbolShape[], sx = 1, sy = 1): FlatSha
 /** Je uložená značka použitelná (kladná konečná velikost, pole tvarů)? Poškozený soubor ji jinak shodí. */
 export function symbolSound(sym: CustomSymbol | undefined): boolean {
   const ok = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
-  return !!sym && ok(sym.width) && ok(sym.depth) && Array.isArray(sym.shapes);
+  return !!sym && ok(sym.width) && ok(sym.depth) && Array.isArray(sym.shapes) && sym.shapes.every(shapeSound);
+}
+
+const isPt = (p: unknown) =>
+  !!p && typeof p === 'object' && Number.isFinite((p as Vec2).x) && Number.isFinite((p as Vec2).y);
+
+/** Tvar ze souboru má body / střed a poloměr, které kresba potřebuje. */
+function shapeSound(s: SymbolShape): boolean {
+  if (!s || typeof s !== 'object') return false;
+  if (s.kind === 'arc')
+    return isPt(s.center) && [s.r, s.from, s.to].every(Number.isFinite) && Math.abs(s.to - s.from) <= 360;
+  return Array.isArray(s.points) && s.points.every(isPt);
 }
 
 /** Značka kusu pro podrobnost: vlastní značka typu natažená na kus, jinak generovaná z parametrů kusu. */
