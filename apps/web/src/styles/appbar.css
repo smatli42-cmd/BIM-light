@@ -29,21 +29,16 @@
   align-items: center;
   gap: 0.4rem;
 }
+/* Na úzké liště (do 1300 px; širší písmo na Linuxu) kolečko zmizí, aby se vešlo Nastavení ▾ – zůstává
+   Zobrazení ⋯ ▸ Nastavení zobrazení…. Pod 1700 px jen ikona. */
 @media (max-width: 1300px) {
-  .appbar .style-settings-label {
+  .appbar .style-settings {
     display: none;
   }
-  /* Úzká lišta (i širší písmo na Linuxu): jen ikona, bez okraje, ať se Nastavení ▾ vejde. */
-  .appbar .style-settings {
-    width: 3rem;
-    height: 3rem;
-    padding: 0;
-    justify-content: center;
-    border-color: transparent;
-    background: transparent;
-  }
-  .appbar .brand {
-    font-size: 1.2rem;
+}
+@media (max-width: 1700px) {
+  .appbar .style-settings-label {
+    display: none;
   }
 }
 .appbar > .project,
