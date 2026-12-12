@@ -85,11 +85,7 @@ export function StyleSwitch({ s }: { s: Session }) {
               key={st.id}
               data-testid={`style-${st.name}`}
               class={st.id === set ? 'active' : ''}
-              title={
-                flag('pohledy-ovladani')
-                  ? `Pracovní okno podlaží v sadě ${st.name} (uložené pohledy se nemění)`
-                  : undefined
-              }
+              title={`Pracovní okno podlaží v sadě ${st.name} (uložené pohledy se nemění)`}
               onClick={() => switchSet(s, st.id)}
             >
               {st.name}

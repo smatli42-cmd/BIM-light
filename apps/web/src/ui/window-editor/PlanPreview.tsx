@@ -19,13 +19,15 @@ export function PlanPreview({ s, t }: { s: Session; t: WindowType }) {
   const out = useMemo(() => windowPlanPreviewSvg(t, WIDTH_PX, { display, styleId }), [t, display, styleId]);
   return (
     <div class="we-plan" data-testid="window-plan-preview">
-      <span class="we-plan-side">vně</span>
+      <span class="we-plan-side">{t.roof ? 'hřeben' : 'vně'}</span>
       {typeof out === 'string' ? (
         <p class="hint">{out}</p>
       ) : (
         <div class="we-plan-svg" dangerouslySetInnerHTML={{ __html: out.svg }} />
       )}
-      <span class="we-plan-side">uvnitř · půdorysná značka</span>
+      <span class="we-plan-side">
+        {t.roof ? 'okap · střešní okno ve střeše 35°' : 'uvnitř · půdorysná značka'}
+      </span>
     </div>
   );
 }

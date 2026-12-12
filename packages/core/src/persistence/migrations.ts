@@ -225,8 +225,11 @@ const STEPS: Migrations = {
   89: (data) => data,
   // 90 → 91: výkresy V2 – prázdné `sheets` a `sheetFolders` (volitelné `display.sheetGraphics` beze změny).
   90: (data) => ({ ...data, sheets: {}, sheetFolders: {} }),
-  // 91 → 92 (vývojová fáze): sada Nábytek – skupina anotací, pravidla, kombinace a styl (STAV-interier 5).
-  91: (data) => {
+  // 91 → 92 (vývojová fáze): střešní okno – typ má `roof` (montáž, ryska, obložení, viditelná šíře lemování),
+  // otvor v desce `roofPlace` a výplň (STAV-okna-dvere RC 48–50) – nic se nepřevádí (pokyn 2026-12-09).
+  91: (data) => data,
+  // 92 → 93 (vývojová fáze): sada Nábytek – skupina anotací, pravidla, kombinace a styl (STAV-interier 5).
+  92: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withFurnitureDisplay(display) } : data;
   },

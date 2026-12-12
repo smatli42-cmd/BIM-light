@@ -43,7 +43,8 @@ Nic se neruší: hromadné změny (zaškrtávátka), složky, výčet úprav, z�
 - Ukázka `?ukazka=pohledy-ovladani`, nápověda `ulozene-pohledy.md` přepsaná jednoduše krok za krokem.
 
 **Rozhodnutí uživatele 2026-12-12:** návrh schválen; **jeden klik v seznamu pohled rovnou otevře** („Ano,
-jedním klikem“).
+jedním klikem“). Hotovou funkci uživatel schválil týž den („ovladani pohledu OK“), přepínač zapnut natrvalo
+a Rozhodl Code PO1–PO6 v `STAV-zobrazeni.md` potvrzena.
 
 **Rozhodl Code** (zapíšu do `STAV-zobrazeni.md`): smazání bez otázky kromě pohledu na výkresu (Revit se ptá
 jen tehdy); filtr seznamu je při zapnutém přepínači výchozí „Všechny sady“ (Revit ukazuje všechny pohledy –

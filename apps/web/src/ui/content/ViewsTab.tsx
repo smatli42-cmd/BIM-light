@@ -1,11 +1,9 @@
 // Obsah → Pohledy (koncepce rozhraní, část 4; návrh šablon a pohledů 3.2): uložené pohledy po složkách, filtr
-// podle sady („všechny sady“), hledání, hromadné změny zaškrtnutých, „+ Uložit pohled“ z aktivního okna,
-// nastavení vybraného pohledu a výčet jeho úprav oproti stylu. Uložený pohled jde na výkresy (etapa 7).
-// S přepínačem pohledy-ovladani (návrh ovládání pohledů, body 1–2): nahoře „+ Nový pohled z okna“ (kopie toho,
-// co okno ukazuje, hned otevřená) a „Nový prázdný pohled…“, klik pohled otevře, nastavení patří otevřenému.
+// podle sady („všechny sady“), hledání, hromadné změny zaškrtnutých, nastavení otevřeného pohledu a výčet jeho
+// úprav oproti stylu. Uložený pohled jde na výkresy (etapa 7). Návrh ovládání pohledů, body 1–2: nahoře „+ Nový
+// pohled z okna“ (kopie toho, co okno ukazuje, hned otevřená) a „Nový prázdný pohled…“, klik pohled otevře.
 import { sortedSavedViews, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { currentSet } from '../../session/sets.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
@@ -80,10 +78,9 @@ function Empty({ s, set, q }: { s: Session; set: Id; q: string }) {
 }
 
 export function ViewsTab({ s }: { s: Session }) {
-  const ovl = flag('pohledy-ovladani');
   const [picked, setPicked] = useState<Id | null>(null);
   const [checked, setChecked] = useState<ReadonlySet<Id>>(new Set());
-  const [all, setAll] = useState(ovl);
+  const [all, setAll] = useState(true);
   const [query, setQuery] = useState('');
   const set = currentSet(s);
   const q = query.trim().toLowerCase();
@@ -91,10 +88,10 @@ export function ViewsTab({ s }: { s: Session }) {
     (v) => !q || `${v.name} ${v.folder ?? ''}`.toLowerCase().includes(q),
   );
   const opened = s.view.saved ? s.view.id : null;
-  const sel = ovl && opened ? opened : picked && s.model.views[picked] ? picked : opened;
+  const sel = opened ?? (picked && s.model.views[picked] ? picked : null);
   const pick = (id: Id) => {
     setPicked(id);
-    if (ovl) openInActive(s, id);
+    openInActive(s, id);
   };
   const live = [...checked].filter((id) => s.model.views[id]);
   const check = (id: Id, on: boolean) => {
@@ -103,23 +100,14 @@ export function ViewsTab({ s }: { s: Session }) {
     else next.delete(id);
     setChecked(next);
   };
-  const save = () => {
-    const r = s.run('view.save', { viewId: s.view.id });
-    if (r.ok && r.created[0]) setPicked(r.created[0]);
-  };
   const v = sel ? s.model.views[sel] : undefined;
   return (
     <>
       <ViewFilter s={s} set={set} all={all} setAll={setAll} query={query} setQuery={setQuery} />
-      {ovl && <NewButtons s={s} />}
+      <NewButtons s={s} />
       <ViewList s={s} views={views} selected={sel} checked={checked} onSelect={pick} onCheck={check} />
       {!views.length && <Empty s={s} set={set} q={q} />}
       {live.length > 0 && <ViewBulk s={s} ids={live} from={sel} />}
-      {!ovl && (
-        <button data-testid="view-save" onClick={save}>
-          + Uložit pohled
-        </button>
-      )}
       {v && (
         <>
           <ViewChanges key={`c${v.id}`} s={s} v={v} />

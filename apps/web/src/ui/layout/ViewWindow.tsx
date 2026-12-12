@@ -1,7 +1,5 @@
 // E – okno pohledu (koncepce rozhraní, část 2): hlavička se záložkou pohledu, novým pohledem
 // a měřítkem, pod ní výkres; nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
-import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
 import { SavedViewBar } from './SavedViewBar.tsx';
 import { ViewSelect } from './ViewSelect.tsx';
@@ -13,7 +11,7 @@ import { CanvasOverlays } from '../Overlays.tsx';
 import { activate } from '../../session/windows.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { useSession } from '../use-session.ts';
-import { NewView, ScaleSelect } from '../ViewControls.tsx';
+import { ScaleSelect } from '../ViewControls.tsx';
 import {
   windowCabinet,
   windowRoomElevation,
@@ -55,31 +53,18 @@ export function ViewWindow(p: { s: Session; controller: Controller; index: numbe
   return <PlanWindow {...p} cls={cls} />;
 }
 
-/** Ikona nového pohledu; s přepínačem pohledy-ovladani rovnou kopie okna, která se otevře (návrh, bod 1). */
+/** Ikona nového pohledu: kopie toho, co okno ukazuje, která se hned otevře (návrh ovládání pohledů, bod 1). */
 function NewViewButton({ s, index }: { s: Session; index: number }) {
-  const [adding, setAdding] = useState(false);
-  const testid = index === s.active ? 'new-view-open' : 'new-view-open-passive';
-  if (flag('pohledy-ovladani'))
-    return (
-      <IconButton
-        icon="view-new"
-        label="Nový pohled z okna"
-        description="Uloží, co okno ukazuje, jako nový pohled (podlaží, styl, měřítko, úpravy) a hned ho otevře."
-        testid={testid}
-        onClick={() => {
-          activate(s, index);
-          newViewFromWindow(s);
-        }}
-      />
-    );
-  if (adding) return <NewView s={s} onDone={() => setAdding(false)} />;
   return (
     <IconButton
       icon="view-new"
-      label="Nový pohled"
-      description="Vytvoří pohled podlaží s vlastním stylem a měřítkem (jako kopie půdorysu)."
-      testid={testid}
-      onClick={() => setAdding(true)}
+      label="Nový pohled z okna"
+      description="Uloží, co okno ukazuje, jako nový pohled (podlaží, styl, měřítko, úpravy) a hned ho otevře."
+      testid={index === s.active ? 'new-view-open' : 'new-view-open-passive'}
+      onClick={() => {
+        activate(s, index);
+        newViewFromWindow(s);
+      }}
     />
   );
 }
@@ -88,7 +73,6 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
   const { s, controller, index, cls } = p;
   const active = index === s.active;
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
-  const ovl = flag('pohledy-ovladani');
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
       <div class="window-head" onMouseDown={() => activate(s, index)}>
@@ -105,7 +89,7 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
           testid={active ? 'view-scale' : 'view-scale-passive'}
         />
       </div>
-      {ovl && v.saved && <SavedViewBar s={s} v={v} index={index} />}
+      {v.saved && <SavedViewBar s={s} v={v} index={index} />}
       <main class="workspace">
         <span class="view-label">{storeyLabel(s, v.storeyId)}</span>
         <DrawingCanvas session={s} controller={controller} index={index} />

@@ -49,7 +49,8 @@ test('pokyn uživatele 2026-11-26: zaměření jako stávající, bourání př�
   const filter = (await model(page)).display.overrideCombinations[view.phaseFilterId!];
   expect(filter?.name).toBe('Fáze – bourací práce');
   await page.getByTestId('ct-views').click();
-  await page.getByTestId('view-save').click();
+  await page.getByTestId('view-new-from-window').click();
+  await page.getByTestId('rename-view').press('Enter');
   await expect(page.getByTestId('vs-phase').locator('option:checked')).toHaveText('Bourací práce');
   await page.getByTestId('vs-phase').selectOption({ label: 'Plánovaný stav' });
   const saved = Object.values((await model(page)).views).find((v) => v.saved)!;

@@ -14,6 +14,7 @@ import { hatchList, materialLibrary, materialList } from './materials.ts';
 import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
 import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
+import { roofWindowList } from './roof-windows.ts';
 import { projectInfo, projectInfoStandard } from './project.ts';
 import { sheetDrawings, sheetList } from './sheet.ts';
 import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
@@ -62,6 +63,7 @@ import { roofOverhangQuery } from './roof-overhang.ts';
 import { outlineTempDimensionList } from './outline-dims.ts';
 import { wallTopChoicesQuery, wallTopSlab } from './wall-top.ts';
 import { roomCategoryList, roomList } from './rooms.ts';
+import { roomDaylightQuery } from './room-daylight.ts';
 import { roomTagLeaders } from './room-leaders.ts';
 import { wallTypeLibrary, wallTypeList } from './wall-types.ts';
 import { coveringSurfaces, coveringTypeLibrary, coveringTypeList } from './coverings.ts';
@@ -137,6 +139,7 @@ export const CORE_QUERIES = [
   wallPropertiesQuery,
   openingList,
   windowList,
+  roofWindowList,
   windowTypeList,
   windowTemplateList,
   slabList,
@@ -187,6 +190,7 @@ export const CORE_QUERIES = [
   slabOpeningList,
   roomList,
   roomCategoryList,
+  roomDaylightQuery,
   roomTagLeaders,
   coveringTypeList,
   coveringTypeLibrary,

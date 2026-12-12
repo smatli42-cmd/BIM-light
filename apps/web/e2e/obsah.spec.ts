@@ -6,20 +6,24 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('koncepce-rozhrani / 4: Obsah, uložené pohledy a sady', () => {
-  test('koncepce-rozhrani / 4: Uložit pohled z pracovního okna, přepnutí sady ho nezmění a skryje', async ({
+  test('koncepce-rozhrani / 4: Nový pohled z pracovního okna, přepnutí sady ho nezmění, filtr sady ho skryje', async ({
     page,
   }) => {
     await page.getByTestId('ct-views').click();
-    await page.getByTestId('view-save').click();
+    await page.getByTestId('view-new-from-window').click();
+    await page.getByTestId('rename-view').press('Enter');
     await expect(page.getByTestId('saved-view')).toHaveCount(1);
     const views = Object.values((await model(page)).views);
     const saved = views.find((v) => v.saved)!;
     expect(saved.name).toBe('Půdorys 1.NP');
-    // Přepnutí sady: pracovní okno dostane styl Projekt, uložený pohled (Studie) zůstane a v Obsahu zmizí.
+    // Přepnutí sady: pracovní okno dostane styl Projekt, uložený pohled (Studie) zůstane; ve „Všech sadách“ je
+    // vidět dál (návrh ovládání pohledů, PO2), filtr sady Projekt ho skryje.
     await page.getByTestId('style-Projekt').click();
     const after = (await model(page)).views;
     expect(after[saved.id]!.styleId).toBe(saved.styleId);
     expect(Object.values(after).find((v) => !v.saved)!.styleId).not.toBe(saved.styleId);
+    await expect(page.getByTestId('saved-view')).toHaveCount(1);
+    await page.getByTestId('views-filter').selectOption('set');
     await expect(page.getByTestId('saved-view')).toHaveCount(0);
     await page.getByTestId('style-Studie').click();
     await expect(page.getByTestId('saved-view')).toHaveCount(1);
@@ -27,7 +31,8 @@ test.describe('koncepce-rozhrani / 4: Obsah, uložené pohledy a sady', () => {
 
   test('koncepce-rozhrani / 4: nastavení pohledu – přejmenovat, měřítko, smazat', async ({ page }) => {
     await page.getByTestId('ct-views').click();
-    await page.getByTestId('view-save').click();
+    await page.getByTestId('view-new-from-window').click();
+    await page.getByTestId('rename-view').press('Enter');
     const name = page.getByTestId('vs-name');
     await name.fill('DSP půdorys');
     await name.press('Enter');
