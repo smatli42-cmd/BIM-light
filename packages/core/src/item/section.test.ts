@@ -64,6 +64,20 @@ describe(N, () => {
     expect(lines(f.model, sid, id)).toHaveLength(0);
   });
 
+  it(`${N}: předmět za stěnou (vnější pohled na fasádu) se nekreslí, před stěnou ano`, () => {
+    const { f, id, sid } = scene({ start: vec(-1500, -1000), end: vec(1500, -1000) });
+    expect(lines(f.model, sid, id).length).toBeGreaterThan(0);
+    f.line(vec(-1500, -700), vec(1500, -700));
+    expect(lines(f.model, sid, id)).toHaveLength(0);
+  });
+
+  it(`${N}: předmět mimo svislý rozsah pohledu se nekreslí`, () => {
+    const { f, id, sid } = scene({ start: vec(-500, -1000), end: vec(1500, -1000) });
+    const s = f.model.sections[sid]!;
+    const m: Model = { ...f.model, sections: { [sid]: { ...s, range: { bottom: 2000, top: 5000 } } } };
+    expect(lines(m, sid, id)).toHaveLength(0);
+  });
+
   it(`${N}: předmět za pozorovatelem se nekreslí`, () => {
     // Rovina na y = 1000 a pohled k +y: židle (y −520 … 0) je za pozorovatelem.
     const { f, id, sid } = scene({ start: vec(-500, 1000), end: vec(1500, 1000) });

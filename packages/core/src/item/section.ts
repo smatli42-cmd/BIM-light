@@ -1,7 +1,8 @@
 // Předmět v řezu a pohledu (návrh volného nábytku 4.2, STAV-predmety 5): kreslí se značkou zepředu nebo z boku
 // podle natočení k rovině pohledu – zezadu a z druhého boku zrcadlově (průmět soustavy předmětu na osu u to
 // udělá sám). Šikmo natočený předmět dostane bližší z obou značek (Rozhodl Code 1). Protnutý rovinou řezu se
-// kreslí také pohledem – nábytek se neřeže (návrh 4.2). Podrobnost a pera jako v půdorysu.
+// kreslí také pohledem – nábytek se neřeže (návrh 4.2). Podrobnost a pera jako v půdorysu. Mimo svislý rozsah
+// pohledu a za stěnou (occlusion.ts) se nekreslí.
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { SectionFrame } from '../section/frame.ts';
@@ -12,6 +13,7 @@ import { viewShows } from '../view/hidden.ts';
 import { at } from '../cabinet/section.ts';
 import { allItems, itemFacts, itemLine } from './draw-view.ts';
 import { itemFrame, itemShape, itemToPlan } from './frame.ts';
+import { itemHidden } from './occlusion.ts';
 import type { Item } from './types.ts';
 
 const dot = (a: { x: number; y: number }, b: { x: number; y: number }) => a.x * b.x + a.y * b.y;
@@ -38,6 +40,9 @@ export function drawItemSection(m: Model, it: Item, s: Section, f: SectionFrame)
     itemToPlan(fr, 0, shape.depth),
   ];
   if (!inView(f, corners)) return [];
+  const z0 = fr.z0;
+  if (s.range && (z0 + shape.height <= s.range.bottom || z0 >= s.range.top)) return [];
+  if (itemHidden(m, it.storeyId, f, corners)) return [];
   const side = Math.abs(dot(fr.ex, f.look)) > Math.abs(dot(fr.ey, f.look));
   const detail = detailOf(m.display, s);
   // Značka zepředu: x po šířce v rovině zad; z boku: x od zad k čelu v ose předmětu.

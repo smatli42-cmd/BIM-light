@@ -61,6 +61,17 @@ describe(N, () => {
     expect(text).toContain('materials.legs');
   });
 
+  it(`${N}: celistvost – typ s neznámou šablonou se ohlásí (kresba a výběr ho přeskočí)`, () => {
+    const { f, it } = scene();
+    const t = f.model.itemTypes[it().typeId]!;
+    const broken = {
+      ...f.model,
+      itemTypes: { [t.id]: { ...t, source: { template: 'raketa' } } },
+    } as unknown as Model;
+    expect(JSON.stringify(checkIntegrity(broken, { errorsOnly: true }))).toContain('source.template');
+    expect(itemOutline(broken, it())).toEqual([]);
+  });
+
   it(`${N}: materiál role typu – počítá se použití, smazat jde jen s náhradou`, () => {
     const { f, it } = scene('table');
     const t = () => f.model.itemTypes[it().typeId]!;

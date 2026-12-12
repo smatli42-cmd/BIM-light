@@ -1,6 +1,7 @@
 // Celistvost – typy a knihovny projektu: materiály vrstev, skladby, úrovně priorit, šrafy, typy dílů vikýře.
 import { findAppearance } from '../appearance/project.ts';
 import { hatchExists } from '../hatch/project.ts';
+import { TEMPLATES } from '../item/templates/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { req } from './check-elements.ts';
@@ -101,11 +102,13 @@ export function checkTypes(r: Report): void {
     r.ref(o, 'roofTypeId', 'roofTypes', t.roofTypeId);
   });
   each(r, 'electroTypes', (t, o) => r.ref(o, 'groupId', 'electroGroups', req(t.groupId)));
-  each(r, 'itemTypes', (t, o) =>
+  each(r, 'itemTypes', (t, o) => {
+    if (!(t.source.template in TEMPLATES))
+      r.add('malformed', o, 'source.template', `${who(o)}: neznámá šablona ${t.source.template}`);
     Object.entries(t.materials).forEach(([role, id]) =>
       r.ref(o, `materials.${role}`, 'materials', id ?? undefined),
-    ),
-  );
+    );
+  });
   each(r, 'cabinetTypes', (t, o) => {
     Object.entries(t.body.roles).forEach(([role, spec]) =>
       r.ref(o, `body.roles.${role}.materialId`, 'materials', spec.materialId ?? undefined),

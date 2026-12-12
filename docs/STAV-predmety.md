@@ -39,3 +39,7 @@ a `source`, aby na něj šly napojit.
    a nejsou ve 3D.
 6. Ukázkový dům dostal postel a jídelní stůl (registr chce od každého druhu prvek) – mění zlaté snímky domu,
    řezů a 3D.
+7. Zakrytí v pohledu / řezu: předmět, ke kterému od roviny pohledu vede pohledová přímka z každého rohu přes
+   stěnu podlaží, se nekreslí (postel za fasádou ve vnějším pohledu); částečně zakrytý se kreslí celý, mimo
+   svislý rozsah pohledu se nekreslí. Přesné zakrývání (deskami, jinými předměty) až s cestou těles jako
+   u skříní.

@@ -32,7 +32,7 @@ export function NewItemInfo({ s }: { s: Session }) {
             Typ
             <select
               data-testid="item-new-type"
-              value={d.typeId ?? ''}
+              value={types.some((t) => t.id === d.typeId) ? (d.typeId ?? '') : ''}
               onChange={(e) => set('typeId', e.currentTarget.value || null)}
             >
               <option value="">{`první typ šablony (${types[0]?.mark})`}</option>
