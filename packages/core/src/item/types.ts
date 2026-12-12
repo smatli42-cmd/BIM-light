@@ -11,8 +11,20 @@ import type { Status, VariantRef } from '../model/types.ts';
 /** Druh předmětu: nábytek, doplněk (I2), zařizovací předmět (I3). */
 export type ItemKind = 'furniture' | 'accessory' | 'fixture';
 
-/** Šablony etapy P1. */
-export const ITEM_TEMPLATES = ['chair', 'table', 'sofa', 'bed'] as const;
+/** Šablony etap P1 a P2 (návrh volného nábytku 4.3). */
+export const ITEM_TEMPLATES = [
+  'chair',
+  'armchair',
+  'sofa',
+  'cornerSofa',
+  'table',
+  'coffeeTable',
+  'desk',
+  'bed',
+  'nightstand',
+  'dresser',
+  'tvStand',
+] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 
 /** Hodnota parametru šablony: číslo (mm, kusy), volba (text) nebo ano / ne. */

@@ -1,6 +1,7 @@
 // AI scénář – volný nábytek P1 (docs/navrh-volny-nabytek.md, STAV-predmety 8): jen JSON voláními zjistí šablony
 // a rozsahy (item.templates), zařídí obývák (pohovka 2200, stůl se 4 židlemi, postel 1600), upraví jeden kus
-// (typ se nemění), dostane českou chybu u nesmyslného parametru a vše ověří dotazem item.list.
+// (typ se nemění), dostane českou chybu u nesmyslného parametru a vše ověří dotazem item.list. P2: ložnice
+// s nočními stolky a komodou, vlastní půdorysná značka typu (item.symbol, itemType.setSymbol / resetSymbol).
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -20,7 +21,7 @@ describe(`AI scénář: ${P} / volný nábytek`, () => {
     const c = start();
     room(c);
     const templates = c.ai.call<Template[]>('item.templates', {});
-    expect(templates.map((t) => t.id)).toEqual(['chair', 'table', 'sofa', 'bed']);
+    expect(templates.map((t) => t.id)).toEqual(expect.arrayContaining(['chair', 'table', 'sofa', 'bed']));
     const sofaWidth = must(
       must(templates.find((t) => t.id === 'sofa')).params.find((p) => p.key === 'width'),
     );
@@ -64,5 +65,60 @@ describe(`AI scénář: ${P} / volný nábytek`, () => {
 
     const summary = c.ai.call<{ counts: Record<string, number> }>('project.summary', {});
     expect(summary.counts['items']).toBe(3);
+  });
+
+  it(`STAV-predmety P2 6 / ložnice: noční stolky k posteli, komoda; vlastní značka postele`, () => {
+    const c = start();
+    room(c);
+    const ids = c.ai.call<Template[]>('item.templates', {}).map((t) => t.id);
+    expect(ids).toEqual(expect.arrayContaining(['nightstand', 'dresser', 'cornerSofa', 'armchair']));
+    const at = (x: number, y: number) => ({ storeyId: c.storeyId, point: { x, y } });
+    const [bed] = c.ai.call<string[]>('item.place', { template: 'bed', ...at(3000, 4000), rotation: 0 });
+    // Postel 1700 široká: noční stolky 450 vedle ní, zády ke stejné stěně.
+    for (const x of [3000 - 850 - 225 - 50, 3000 + 850 + 225 + 50])
+      c.ai.call('item.place', { template: 'nightstand', ...at(x, 4000) });
+    c.ai.call('item.place', { template: 'dresser', ...at(1000, 1000), rotation: 180, params: { rows: 3 } });
+    const list = c.ai.call<Listing>('item.list', { storeyId: c.storeyId });
+    expect(list.items).toHaveLength(4);
+    expect(list.types.map((t) => t.mark).sort()).toEqual(['KO1', 'L1', 'NS1']);
+
+    // Vlastní značka postele ve střední podrobnosti: obrys a úhlopříčka přikrývky.
+    const typeId = must(list.items.find((i) => i.id === bed)).typeId;
+    const now = c.ai.call<{ custom: boolean; width: number; depth: number }>('item.symbol', {
+      typeId,
+      detail: 'medium',
+    });
+    expect(now.custom).toBe(false);
+    const [w, d] = [now.width, now.depth];
+    const outline = [
+      { x: 0, y: 0 },
+      { x: w, y: 0 },
+      { x: w, y: d },
+      { x: 0, y: d },
+    ];
+    c.ai.call('itemType.setSymbol', {
+      typeId,
+      detail: 'medium',
+      shapes: [
+        { kind: 'line', points: outline, closed: true, role: 'outline' },
+        {
+          kind: 'line',
+          points: [
+            { x: 0, y: 700 },
+            { x: w, y: d },
+          ],
+          closed: false,
+          role: 'inner',
+        },
+      ],
+    });
+    const custom = c.ai.call<{ custom: boolean; shapes: unknown[] }>('item.symbol', {
+      typeId,
+      detail: 'medium',
+    });
+    expect(custom).toMatchObject({ custom: true });
+    expect(custom.shapes).toHaveLength(2);
+    c.ai.call('itemType.resetSymbol', { typeId });
+    expect(c.ai.call<{ custom: boolean }>('item.symbol', { typeId, detail: 'medium' }).custom).toBe(false);
   });
 });

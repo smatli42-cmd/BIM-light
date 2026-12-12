@@ -23,7 +23,7 @@ test('STAV-predmety P1 1, 2, 7: nástroj Předmět vloží židli, info box měn
   await openFlag(page, '&flags=predmety');
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   await page.getByTestId('tool-item').click();
-  await page.getByTestId('item-new-template').getByText('Židle').click();
+  await page.getByTestId('item-new-template').selectOption('chair');
   await clickAt(page, 0, 0);
   await expect.poll(async () => (await list(page)).items.length).toBe(1);
   await page.keyboard.press('Escape');

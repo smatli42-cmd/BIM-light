@@ -26,7 +26,9 @@ export const PARAMS_SCHEMA: JsonSchema = {
 };
 export const TEMPLATE_SCHEMA = S.enumOf(
   ITEM_TEMPLATES,
-  'šablona: chair = židle, table = stůl, sofa = pohovka rovná, bed = postel',
+  'šablona: chair = židle, armchair = křeslo, sofa = pohovka rovná, cornerSofa = pohovka rohová s lehátkem, ' +
+    'table = stůl, coffeeTable = konferenční stolek, desk = psací stůl, bed = postel, nightstand = noční stolek, ' +
+    'dresser = komoda, tvStand = TV stolek',
 );
 
 /** Úplné a zkontrolované parametry šablony; česká chyba při rozporu. */

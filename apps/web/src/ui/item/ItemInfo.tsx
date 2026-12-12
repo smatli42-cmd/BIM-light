@@ -7,7 +7,12 @@ import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 
-const OPTION_NAMES: Readonly<Record<string, string>> = { four: '4 nohy', pedestal: 'Podnož' };
+const OPTION_NAMES: Readonly<Record<string, string>> = {
+  four: '4 nohy',
+  pedestal: 'Podnož',
+  plinth: 'Sokl',
+  legs: 'Nožky',
+};
 
 function ParamField({
   spec,
