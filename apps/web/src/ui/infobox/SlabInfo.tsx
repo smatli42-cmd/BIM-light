@@ -3,6 +3,7 @@
 // Vybrané desky: typ, horní líc, funkce, stav (fáze), výšky líců, plocha a obvod, smazání.
 import {
   defaultTopOffset,
+  SLAB_FUNCTIONS,
   formatLength,
   slabArea,
   slabLevels,
@@ -11,7 +12,6 @@ import {
   type SlabFunction,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { slabFunctions } from '../slab-functions.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { NewStatusField, STATUS_LABELS } from './NewStatus.tsx';
@@ -169,7 +169,7 @@ export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Sl
           value={same((x) => x.slabFunction) ?? ''}
           onChange={(e) => update({ slabFunction: e.currentTarget.value })}
         >
-          {slabFunctions().map((f) => (
+          {SLAB_FUNCTIONS.map((f) => (
             <option key={f} value={f}>
               {FN_LABEL[f]}
             </option>

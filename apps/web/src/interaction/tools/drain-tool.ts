@@ -1,4 +1,4 @@
-// Nástroj Vpusť (plocha-strecha P1, za přepínačem ?flags=plocha-strecha): klik do desky s funkcí Střecha
+// Nástroj Vpusť (plocha-strecha P1): klik do desky s funkcí Střecha
 // na aktivním podlaží osadí vpusť příkazem drain.place; spádová vrstva se hned přepočte (obrácené jehlany
 // k vpustem). Nástroj zůstane aktivní pro další vpusti, Esc ukončí.
 import { allSlabs, pointInSlab, type Slab, type Vec2 } from '@bim-light/core';

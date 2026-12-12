@@ -9,8 +9,7 @@ skupiny: [Plochá střecha]
 **Plochá střecha** (sklon do 5°) je v BIM-light **deska s funkcí Střecha** – jako v Archicadu. Má skladbu jako
 každá deska (ŽB, izolace, hydroizolace, štěrk). **Spád** dělá jedna vrstva skladby označená jako **spádová
 vrstva** (klíny z EPS, spádový beton): spodek desky zůstává rovný, vrstvy nad spádovou vrstvou jdou se
-sklonem. Spád se zadává v **%** (výchozí 2 %), výšky se dopočítají. Zatím za přepínačem
-`?flags=plocha-strecha`. Ukázka [plochá střecha](ukazka:plocha-strecha).
+sklonem. Spád se zadává v **%** (výchozí 2 %), výšky se dopočítají. Ukázka [plochá střecha](ukazka:plocha-strecha).
 
 ## Jak na to
 

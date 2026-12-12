@@ -1,9 +1,14 @@
 // Typ desky v okně Editor typů (vzor Arditu „Skladby“): název, značka, funkce, nosná, skladba a její
 // vrstvy shora dolů (v datech odspodu), „+ vrstva“ navrch, součet, použití, duplikovat a smazat.
 // Vše přes příkazy jádra (slabType.*, composition.*), stejně jako AI.
-import { slabThickness, slabTypeUsers, type SlabFunction, type SlabType } from '@bim-light/core';
+import {
+  SLAB_FUNCTIONS,
+  slabThickness,
+  slabTypeUsers,
+  type SlabFunction,
+  type SlabType,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { slabFunctions } from '../slab-functions.ts';
 import { LayerRow } from './LayerRow.tsx';
 import { SlabTypeActions } from './SlabTypeActions.tsx';
 import { SLAB_GROUPS } from './SlabTypeList.tsx';
@@ -28,7 +33,7 @@ function Props({ s, type }: { s: Session; type: SlabType }) {
           value={type.slabFunction}
           onChange={(e) => update({ slabFunction: e.currentTarget.value as SlabFunction })}
         >
-          {slabFunctions().map((f) => (
+          {SLAB_FUNCTIONS.map((f) => (
             <option key={f} value={f}>
               {SLAB_GROUPS[f]}
             </option>

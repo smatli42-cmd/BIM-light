@@ -1,4 +1,4 @@
-// Plochá střecha P1 (STAV-plocha-strecha, za přepínačem ?flags=plocha-strecha): klikem jako uživatel – výběr
+// Plochá střecha P1 (STAV-plocha-strecha): klikem jako uživatel – výběr
 // střechy na podlaží Střecha, sekce Spád v info boxu (spád, druh), nástroj Vpusť a smazání vpusti ze seznamu.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
@@ -21,7 +21,7 @@ const drainage = (page: Page) =>
 
 async function openRoof(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=plocha-strecha&ukazka=plocha-strecha');
+  await page.goto('./?ukazka=plocha-strecha');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-project').click();
   await page.getByTestId('open-storey-Střecha').click();

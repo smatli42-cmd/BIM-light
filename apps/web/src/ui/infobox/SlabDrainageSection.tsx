@@ -2,7 +2,6 @@
 // tloušťka spádové vrstvy, u roviny směr; vpusti (DN, smazat, nástroj Vpusť) a souhrn – nejvyšší a nejnižší
 // bod horního líce, tloušťky a objem klínů. Model mění jen příkazy slab.setDrainage a drain.* (jako AI).
 import { DEFAULT_DRAINAGE_SLOPE, drainageReport, type DrainageMode, type Slab } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
@@ -79,7 +78,7 @@ function Summary({ s, slab }: { s: Session; slab: Slab }) {
 }
 
 export function SlabDrainageSection({ s, slab }: { s: Session; slab: Slab }) {
-  if (slab.slabFunction !== 'roof' || !flag('plocha-strecha')) return null;
+  if (slab.slabFunction !== 'roof') return null;
   const d = slab.drainage ?? { mode: 'none' as const, slope: DEFAULT_DRAINAGE_SLOPE };
   const set = (p: Record<string, unknown>) => s.run('slab.setDrainage', { slabIds: [slab.id], ...p });
   return (
