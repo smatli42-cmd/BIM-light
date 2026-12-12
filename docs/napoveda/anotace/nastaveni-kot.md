@@ -12,12 +12,15 @@ skupiny: []
 
 ## Jak na to
 
-- Otevři **Nastavení ▸ Nastavení kót…**, tlačítko **Nastavení kót…** v panelu **Vrstvy**, nebo vyber kótu
-  a v info boxu klikni na **Nastavení kót…**. Okno upravuje styl aktivního pohledu.
+- Nejrychleji od kóty: vyber kótu a v info boxu klikni na **Kótovací styl…**, nebo na kótě klikni pravým
+  tlačítkem › **Kótovací styl…** (jako *Upravit typ* v Revitu). U kóty v pohledu nebo řezu se otevře styl
+  toho pohledu (třeba **Nábytek**), u kóty v půdorysu styl půdorysu. Platí i pro kóty k dílcům skříně.
+- Jinak **Nastavení ▸ Nastavení kót…** nebo tlačítko **Nastavení kót…** v panelu **Vrstvy** – upravují styl
+  aktivního pohledu půdorysu.
 - Každá změna se hned projeví na výkrese a **Ctrl+Z** ji vrátí. Číslo potvrdíš klávesou Enter nebo
   přechodem do dalšího pole.
 - Tlačítko **Výchozí (ČSN)** vrátí hodnoty podle normy. **Uložit jako styl…** založí nový styl s tímto
-  nastavením a použije ho v pohledu; původní styl se nezmění.
+  nastavením a použije ho v pohledu, ze kterého se okno otevřelo; původní styl se nezmění.
 
 ## Položky a výchozí hodnoty
 

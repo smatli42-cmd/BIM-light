@@ -47,12 +47,24 @@ function put(m: Model, d: SectionDimension): Model {
   return { ...m, sectionDims: { ...m.sectionDims, [d.id]: d } };
 }
 
+/** Poloha čáry: zadaná, nebo převzatá z rovnoběžné kóty téhož řezu (alignWith). */
+function lineOffset(m: Model, p: { sectionId: Id; a: SectionDimRef; offset?: number; alignWith?: Id }) {
+  if (p.alignWith === undefined)
+    return p.offset ?? fail('invalid', 'Chybí offset (poloha kótovací čáry) nebo alignWith');
+  const e = dimOf(m, p.alignWith);
+  const vertical = !isSideRef(p.a);
+  if (e.sectionId !== p.sectionId || (e.orientation === 'vertical') !== vertical)
+    fail('invalid', 'Zarovnat jde jen na rovnoběžnou kótu téhož řezu');
+  return e.offset;
+}
+
 export const sectionDimCreate = defineCommand<{
   sectionId: Id;
   a: SectionDimRef;
   b: SectionDimRef;
   chain?: SectionDimRef[];
-  offset: number;
+  offset?: number;
+  alignWith?: Id;
   annotationLayerId?: Id;
 }>({
   name: 'sectionDim.create',
@@ -60,7 +72,8 @@ export const sectionDimCreate = defineCommand<{
   description:
     'Vloží délkovou kótu do řezu nebo pohledu: a, b = dvě úrovně (svislá kóta výšek) nebo dva boky prvků ' +
     '(vodorovná kóta po výkrese); chain = další odkazy téhož směru → řetězová kóta (a–b, b–chain[0], …) ' +
-    'jedním krokem Zpět; offset = poloha kótovací čáry (u svislé u v mm po výkrese, u vodorovné z v mm). ' +
+    'jedním krokem Zpět; offset = poloha kótovací čáry (u svislé u v mm po výkrese, u vodorovné z v mm), ' +
+    'nebo alignWith = id rovnoběžné kóty téhož řezu, na jejíž přímku se čára zarovná (kóty 3). ' +
     'Hodnota se počítá z modelu (dotaz sectionDim.list), cíle viz levelDim.targets a sectionDim.sides.',
   group: 'Kóta',
   params: S.object(
@@ -70,14 +83,16 @@ export const sectionDimCreate = defineCommand<{
       b: DIM_REF,
       chain: { type: 'array', items: DIM_REF, description: 'další odkazy řetězové kóty' },
       offset: S.number('mm'),
+      alignWith: S.id,
       annotationLayerId: S.id,
     },
-    ['sectionId', 'a', 'b', 'offset'],
+    ['sectionId', 'a', 'b'],
   ),
   run(model, p, ctx) {
     const refs = [p.a, p.b, ...(p.chain ?? [])];
     if (refs.some((r) => isSideRef(r) !== isSideRef(p.a)))
       fail('invalid', 'Kóta spojuje dvě úrovně, nebo dva boky prvků');
+    const offset = lineOffset(model, p);
     const layer = sectionAnnotationLayer(model, model.sections[p.sectionId], p.annotationLayerId);
     let m = model;
     const created: Id[] = [];
@@ -88,7 +103,7 @@ export const sectionDimCreate = defineCommand<{
         orientation: isSideRef(p.a) ? 'horizontal' : 'vertical',
         a: refs[i - 1] as SectionDimRef,
         b: refs[i] as SectionDimRef,
-        offset: p.offset,
+        offset,
         annotationLayerId: layer,
         locked: false,
       };

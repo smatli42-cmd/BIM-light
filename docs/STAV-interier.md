@@ -55,3 +55,7 @@ Akceptační list:
    krok Zpět), Esc vrátí poslední cíl. Odkazová čára kóty k dílci vede od okraje dílce s mezerou.
 6. Číslo kóty mezi dílci téže skříně se nepřepisuje (rozměry mění editor skříně); mezi skříní a stavbou
    posune celou skříň.
+7. **Zarovnání kót v řezu a pohledu** (připomínka uživatele 2026-12-12): jako v půdorysu – čára se do 8 px
+   přichytí na rovnoběžnou kótu téhož řezu, jsou-li kóty podél čáry do 5 m od sebe; uloží se jen poloha
+   (skupina zarovnání jako v půdorysu ne). **Kótovací styl…** u vybrané kóty otevře Nastavení kót stylu
+   pohledu, ve kterém kóta leží.

@@ -12,6 +12,8 @@ import {
   levelTargets,
   sectionDimPoints,
   sideTargets,
+  snapSectionDimLine,
+  type SectionLineSnap,
   type Id,
   type Model,
   type Primitive,
@@ -61,6 +63,8 @@ export class SectionDimInput {
   private chain: Pick[] = [];
   private hover: Pick | null = null;
   private mouse: Vec2 | null = null;
+  /** Poloha usazované čáry po zarovnání na kótu poblíž (kóty 3). */
+  private snap: SectionLineSnap | null = null;
   private cache: { model: Model; picks: Pick[] } | null = null;
 
   constructor(
@@ -133,19 +137,33 @@ export class SectionDimInput {
     if (hit) return void this.chain.push(hit);
     if (this.chain.length < 2) return;
     const [a, b, ...rest] = this.chain as [Pick, Pick, ...Pick[]];
+    const line = this.lineSnap(p);
     const r = this.s.run('sectionDim.create', {
       sectionId: this.sectionId,
       a: a.ref,
       b: b.ref,
       ...(rest.length && { chain: rest.map((t) => t.ref) }),
-      offset: a.vertical ? p.x : p.y,
+      offset: line.offset,
     });
-    if (r.ok) this.chain = [];
+    if (r.ok) [this.chain, this.snap] = [[], null];
   }
 
   move(p: Vec2) {
     this.mouse = p;
     this.hover = this.pickAt(p);
+    this.snap = this.chain.length > 1 && !this.hover ? this.lineSnap(p) : null;
+  }
+
+  /** Poloha čáry řetězu u kurzoru, zarovnaná na rovnoběžnou kótu poblíž (jako v půdorysu). */
+  private lineSnap(p: Vec2): SectionLineSnap {
+    const vertical = !!this.a?.vertical;
+    const ats = this.chain.map((t) => t.at);
+    return this.align(vertical, [Math.min(...ats), Math.max(...ats)], vertical ? p.x : p.y);
+  }
+
+  private align(vertical: boolean, span: [number, number], at: number, exclude?: Id) {
+    const ex = new Set(exclude ? [exclude] : []);
+    return snapSectionDimLine(this.s.model, this.sectionId, vertical, span, at, this.v.px(SNAP_PX), ex);
   }
 
   /** Esc: poslední cíl řetězu zpět. */
@@ -166,9 +184,21 @@ export class SectionDimInput {
     this.press0 = null;
     if (!d || !m) return;
     const delta = d.vertical ? m.x - d.start.x : m.y - d.start.y;
-    if (Math.abs(delta) > this.v.px(3))
-      return void this.s.run('sectionDim.update', { dimId: d.id, offset: d.offset0 + delta });
+    if (Math.abs(delta) > this.v.px(3)) {
+      const offset = this.dragOffset(d, d.offset0 + delta);
+      return void this.s.run('sectionDim.update', { dimId: d.id, offset });
+    }
     this.editValue(d);
+  }
+
+  /** Tažená čára se zarovná na rovnoběžnou kótu poblíž (sama sebe nepočítá). */
+  private dragOffset(d: DimPress, at: number): number {
+    const sec = this.s.model.sections[this.sectionId];
+    const dim = this.s.model.sectionDims[d.id];
+    const pts = sec && dim ? sectionDimPoints(this.s.model, sec, dim) : null;
+    if (!pts) return at;
+    const [a, b] = d.vertical ? [pts[0].y, pts[1].y] : [pts[0].x, pts[1].x];
+    return this.align(d.vertical, [Math.min(a, b), Math.max(a, b)], at, d.id).offset;
   }
 
   /** Pole hodnoty kóty, když se kliklo u čísla (střed kótovací čáry). */
@@ -228,11 +258,15 @@ export class SectionDimInput {
     const ats = this.chain.map((t) => t.at);
     if (this.a && ats.length > 1 && m) {
       const [lo, hi] = [Math.min(...ats), Math.max(...ats)];
+      const c = this.snap?.offset ?? (this.a.vertical ? m.x : m.y);
       prims.push(
         this.a.vertical
-          ? line({ x: m.x, y: lo }, { x: m.x, y: hi }, false)
-          : line({ x: lo, y: m.y }, { x: hi, y: m.y }, false),
+          ? line({ x: c, y: lo }, { x: c, y: hi }, false)
+          : line({ x: lo, y: c }, { x: hi, y: c }, false),
       );
+      // Vodítko zarovnání přes obě kóty (jako v půdorysu).
+      const g = this.snap?.guide;
+      if (g) prims.push(line(g[0], g[1], true));
     }
     for (const p of prims) drawPrimitive(r, p, AUX);
   }

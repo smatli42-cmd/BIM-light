@@ -6,6 +6,7 @@ import { levelDimDefaults } from '../../session/section-defaults.ts';
 import { Check, refLabel, SectionLevelDim, SectionMarkerSelect } from './LevelDimSection.tsx';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { SectionDimsInfo } from './SectionDimInfo.tsx';
 
 /** Nástroj Výšková kóta: výchozí nastavení nové kóty. */
 export function NewLevelDimInfo({ s }: { s: Session }) {
@@ -135,13 +136,15 @@ function TerrainFields(p: {
 /** Vybrané výškové kóty: jedna = úpravy, vždy smazání. */
 export function SelectedLevelDimsInfo({ s }: { s: Session }) {
   const ids = s.selection.levelDims.filter((id) => s.model.levelDims[id] || s.model.planLevelDims[id]);
-  if (!ids.length) return null;
+  const dims = s.selection.levelDims.flatMap((id) => s.model.sectionDims[id] ?? []);
+  if (!ids.length && !dims.length) return null;
   const section = ids.length === 1 ? s.model.levelDims[ids[0] as string] : undefined;
   const plan = ids.length === 1 ? s.model.planLevelDims[ids[0] as string] : undefined;
   return (
     <>
       {section && <SectionLevelDim key={section.id} s={s} d={section} />}
       {plan && <PlanOne key={plan.id} s={s} d={plan} />}
+      {dims.length > 0 && <SectionDimsInfo s={s} dims={dims} />}
       <section>
         <button
           data-testid="level-delete"

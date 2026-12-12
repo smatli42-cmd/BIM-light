@@ -11,6 +11,7 @@ import {
   type Vec2,
   type WallFace,
 } from '@bim-light/core';
+import { openDimensionSettings } from '../../../session/dimension-settings-dialog.ts';
 import type { Session } from '../../../session/session.ts';
 import type { MenuItem } from '../../../session/ui-state.ts';
 import type { PermDimView } from '../../hits.ts';
@@ -64,6 +65,7 @@ export function dimMenu(s: Session, view: PermDimView, at: Vec2) {
       label: 'Vrátit skutečnou hodnotu',
       action: () => s.run('dimension.setText', { dimensionId: d.id, text: null }),
     });
+  items.push({ label: 'Kótovací styl…', action: () => openDimensionSettings(s) });
   items.push({ label: 'Smazat kótu', action: () => s.run('dimension.delete', { dimensionIds: del }) });
   open(s, 'Kóta', at, items);
 }

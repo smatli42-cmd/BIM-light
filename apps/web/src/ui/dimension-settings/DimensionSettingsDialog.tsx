@@ -9,30 +9,30 @@ import {
   styleOfView,
   type DimensionSettings,
 } from '@bim-light/core';
+import { closeDimensionSettings, dimensionSettingsSection } from '../../session/dimension-settings-dialog.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
 import { DimensionFields } from './DimensionFields.tsx';
 import { FontPicker } from './FontPicker.tsx';
 
-const opened = new WeakSet<Session>();
+export { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
 
-export function openDimensionSettings(s: Session) {
-  opened.add(s);
-  s.changed();
-}
+const close = closeDimensionSettings;
 
-function close(s: Session) {
-  opened.delete(s);
-  s.changed();
-}
-
-function saveAsStyle(s: Session, styleId: string, name0: string, dim: DimensionSettings) {
+function saveAsStyle(
+  s: Session,
+  styleId: string,
+  name0: string,
+  dim: DimensionSettings,
+  sectionId: string | null,
+) {
   const name = window.prompt('Název nového stylu', `${name0} – kóty`)?.trim();
   if (!name) return;
   const r = s.run('style.create', { name, fromStyleId: styleId, dimension: dim });
   const id = r.ok ? r.created[0] : undefined;
-  if (id) s.run('view.setStyle', { viewId: s.view.id, styleId: id });
+  if (id && sectionId) s.run('section.update', { sectionId, styleId: id });
+  else if (id) s.run('view.setStyle', { viewId: s.view.id, styleId: id });
 }
 
 /** Tlačítka okna: Výchozí (ČSN), Uložit jako styl…, Hotovo. */
@@ -41,11 +41,13 @@ function Actions({
   styleId,
   name,
   dim,
+  sectionId,
 }: {
   s: Session;
   styleId: string;
   name: string;
   dim: DimensionSettings;
+  sectionId: string | null;
 }) {
   return (
     <div class="dim-settings-actions">
@@ -56,7 +58,7 @@ function Actions({
       >
         Výchozí (ČSN)
       </button>
-      <button data-testid="dim-settings-save" onClick={() => saveAsStyle(s, styleId, name, dim)}>
+      <button data-testid="dim-settings-save" onClick={() => saveAsStyle(s, styleId, name, dim, sectionId)}>
         Uložit jako styl…
       </button>
       <button data-testid="dim-settings-done" onClick={() => close(s)}>
@@ -68,8 +70,10 @@ function Actions({
 
 export function DimensionSettingsDialog({ s }: { s: Session }) {
   useSession(s);
-  if (!opened.has(s)) return null;
-  const style = styleOfView(s.model.display, s.view);
+  const sectionId = dimensionSettingsSection(s);
+  if (sectionId === undefined) return null;
+  const sec = sectionId ? s.model.sections[sectionId] : undefined;
+  const style = styleOfView(s.model.display, sec ?? s.view);
   const dim = resolveDimensionSettings(s.model.display, style);
   const set = (settings: Partial<DimensionSettings>) =>
     s.run('style.setDimensionSettings', { styleId: style.id, settings });
@@ -101,7 +105,7 @@ export function DimensionSettingsDialog({ s }: { s: Session }) {
           />
         </fieldset>
         <DimensionFields dim={dim} labels={DIMENSION_LABELS} onSet={set} />
-        <Actions s={s} styleId={style.id} name={style.name} dim={dim} />
+        <Actions s={s} styleId={style.id} name={style.name} dim={dim} sectionId={sec ? sec.id : null} />
       </div>
     </div>
   );

@@ -40,11 +40,17 @@ function boardDims(c: SampleContext, sectionId: string, cabinetId: string) {
     side: s,
   });
   c.run('sectionDim.create', { sectionId, a: ref('left'), b: ref('right'), offset: (top?.at ?? 2200) + 250 });
-  // Řetěz po osách dna a polic (bez tloušťky lamina, pokyn uživatele 2026-12-12) vpravo od skříně.
+  // Řetězy po osách vodorovných dílců (bez tloušťky lamina, pokyn uživatele 2026-12-12) vpravo od skříně:
+  // spodní část, mezera, horní část – horní řetěz zarovnaný na přímku spodního (alignWith, kóty 3).
   const axes = t.filter((x) => x.edge === 'mid' && x.to - x.from > 1000).sort((a, b) => a.at - b.at);
-  const [a0, a1, ...rest] = axes.map((x) => ({ kind: 'board', cabinetId, boardId: x.boardId, edge: 'axis' }));
+  const refs = axes.map((x) => ({ kind: 'board', cabinetId, boardId: x.boardId, edge: 'axis' }));
   const right = Math.max(...axes.map((x) => x.to));
-  if (a0 && a1) c.run('sectionDim.create', { sectionId, a: a0, b: a1, chain: rest, offset: right + 400 });
+  const half = Math.ceil(refs.length / 2);
+  const [a0, a1, ...rest] = refs.slice(0, half);
+  const [b0, b1, ...more] = refs.slice(half);
+  if (!a0 || !a1) return;
+  const [low] = c.run('sectionDim.create', { sectionId, a: a0, b: a1, chain: rest, offset: right + 400 });
+  if (b0 && b1) c.run('sectionDim.create', { sectionId, a: b0, b: b1, chain: more, alignWith: low });
 }
 
 /** Kóta v půdorysu: osa levého boku – osa pravého boku a celková šířka (běžná kóta, dílce skříně). */

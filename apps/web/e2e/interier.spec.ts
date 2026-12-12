@@ -87,7 +87,7 @@ test('STAV-interier 2, 3: Text a Popiska v pohledu – klik, napsat text, Enter;
   expect((await drafts(page, sid)).at(-1)?.kind).toBe('label');
 });
 
-test('pokyn uživatele 2026-12-12: řetězová kóta v pohledu po osách polic – klik po klikách, klik do volna usadí, výběr kóty', async ({
+test('pokyn uživatele 2026-12-12: řetězová kóta v pohledu po osách polic – klik po klikách, klik do volna usadí, druhý řetěz se zarovná, výběr a kótovací styl', async ({
   page,
 }) => {
   const sid = await sectionId(page);
@@ -114,12 +114,27 @@ test('pokyn uživatele 2026-12-12: řetězová kóta v pohledu po osách polic �
   const view0 = await canvas.getAttribute('data-view');
   for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -100);
   await expect.poll(() => canvas.getAttribute('data-view')).not.toBe(view0);
-  for (const t of axes) await click(page, u, t.z);
-  // Klik do volna kousek vlevo od skříně (vpravo je po přiblížení už panel) řetěz usadí.
-  await click(page, axes[0]!.u0 - 150, (axes[0]!.z + axes[1]!.z) / 2);
+  // Řetěz A po osách polic 1–2; klik do volna kousek vlevo od skříně (vpravo je panel) ho usadí.
+  for (const t of axes.slice(0, 2)) await click(page, u, t.z);
+  const x = axes[0]!.u0 - 150;
+  await click(page, x, (axes[0]!.z + axes[1]!.z) / 2);
+  // Řetěz B (police 3–4) usazený 4 px vedle se srovná na přímku A (kóty 3, připomínka uživatele
+  // 2026-12-12: „chci aby se koty zarovnavaly na sebe“).
+  await click(page, u, axes[2]!.z);
+  await click(page, u, axes[3]!.z);
+  const px = JSON.parse((await canvas.getAttribute('data-view')) ?? '{}').s as number;
+  await click(page, x + 4 / px, (axes[2]!.z + axes[3]!.z) / 2);
   await expect
     .poll(() => page.evaluate(() => Object.keys(window.__bim!.model().sectionDims).length))
-    .toBe(before + 3);
+    .toBe(before + 2);
+  const offsets = await page.evaluate(
+    (n) =>
+      Object.values(window.__bim!.model().sectionDims)
+        .slice(n)
+        .map((d) => d.offset),
+    before,
+  );
+  expect(new Set(offsets).size).toBe(1);
   const made = await page.evaluate(
     (n) =>
       Object.values(window.__bim!.model().sectionDims)
@@ -131,11 +146,16 @@ test('pokyn uživatele 2026-12-12: řetězová kóta v pohledu po osách polic �
   // Výběr kóty klikem na kótovací čáru (nástroj Výběr).
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
-  await click(page, axes[0]!.u0 - 150, (axes[1]!.z + axes[2]!.z) / 2);
+  await click(page, x, (axes[0]!.z + axes[1]!.z) / 2);
   await expect
     .poll(() => page.evaluate(() => window.__bim!.selection().kinds['levelDimIds']?.length ?? 0))
     .toBe(1);
-  // Celý řetěz = jeden krok Zpět.
+  // Kótovací styl… u vybrané kóty otevře Nastavení kót stylu tohoto pohledu (Nábytek), ne půdorysu.
+  await page.getByTestId('section-dim-style').click();
+  await expect(page.getByTestId('dim-settings-dialog')).toContainText('styl Nábytek');
+  await page.getByTestId('dim-settings-done').click();
+  // Každý řetěz = jeden krok Zpět.
+  await page.keyboard.press('Control+z');
   await page.keyboard.press('Control+z');
   await expect
     .poll(() => page.evaluate(() => Object.keys(window.__bim!.model().sectionDims).length))

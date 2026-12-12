@@ -107,8 +107,12 @@ function DimsPanel({ s }: { s: Session }) {
       <button onClick={() => s.run('selection.delete', { dimensionIds: s.selection.dims })}>
         Smazat <kbd>Del</kbd>
       </button>
-      <button data-testid="sel-dims-settings" onClick={() => openDimensionSettings(s)}>
-        Nastavení kót…
+      <button
+        data-testid="sel-dims-settings"
+        title="Barva, typ čáry, pera, značka a písmo kót stylu pohledu"
+        onClick={() => openDimensionSettings(s)}
+      >
+        Kótovací styl…
       </button>
     </section>
   );
@@ -133,6 +137,7 @@ function levelTitle(s: Session): string {
   const ids = s.selection.levelDims;
   const many = ids.length > 1;
   if (ids.every((id) => s.model.compositionTags[id])) return many ? 'Popisy skladby' : 'Popis skladby';
+  if (ids.every((id) => s.model.sectionDims[id])) return many ? 'Kóty' : 'Kóta';
   return many ? 'Výškové kóty' : 'Výšková kóta';
 }
 

@@ -15,7 +15,11 @@ it('STAV-interier 1–6: ukázka šatny – pohled ve stylu Nábytek, výškové
   const dims = Object.values(m.sectionDims).filter((d) => d.sectionId === sec.id);
   // Kóta tloušťky boku a řetěz po osách vodorovných dílců (pokyn uživatele 2026-12-12).
   const chain = dims.filter((d) => d.a.kind === 'board' && d.a.edge === 'axis');
-  expect(chain.length).toBeGreaterThanOrEqual(5);
+  // Dvě části s mezerou (připomínka uživatele 2026-12-12), obě na jedné přímce (zarovnané).
+  expect(chain.length).toBeGreaterThanOrEqual(4);
+  expect(new Set(chain.map((d) => d.offset)).size).toBe(1);
+  const ends = new Set(chain.flatMap((d) => [JSON.stringify(d.a), JSON.stringify(d.b)]));
+  expect(ends.size).toBe(chain.length + 2);
   expect(dims.length).toBe(chain.length + 1);
   // Půdorys: běžné kóty k osám a lícům boků skříně.
   const plan = Object.values(m.dimensions).filter(

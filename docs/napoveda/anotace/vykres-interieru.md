@@ -20,7 +20,13 @@ vyjde bez tloušťky lamina. Klikej cíle za sebou, každý další přidá kót
 usadí (jeden krok Zpět), Esc vrátí poslední cíl. U malého přiblížení splývá hrana a osa 18mm desky –
 přibliž kolečkem. Odkazové čáry vedou od dílce ke kótovací čáře jako u ostatních kót. Kóta drží odkaz
 na dílec: posunutá nebo změněná skříň ji vezme s sebou, smazaný dílec ji smaže. Kóty se vybírají klikem
-na kótovací čáru, pero, barvu, čáru a písmo mají z Nastavení kót stylu jako všechny kóty.
+na kótovací čáru; pero, barvu, čáru a písmo mají ze stylu pohledu jako všechny kóty – změníš je přes
+**Kótovací styl…** v info boxu vybrané kóty (nebo pravým tlačítkem na kótě).
+
+**Zarovnání kót:** když usazuješ řetěz (nebo táhneš kótovací čáru) kousek vedle rovnoběžné kóty, čára se
+přichytí na její přímku a ukáže se čárkované vodítko přes obě. Tak srovnáš kótu jedné části skříně, mezeru
+a kótu druhé části bez ručního zarovnávání. Platí v půdorysu (tam Alt zarovnání vypne), pohledu i řezu
+a pro všechny kóty.
 
 **Text:** nástroj Text, klik do výkresu a napiš text (Enter potvrdí). Výška písma je v mm na papíře
 (výchozí 2,5), takže se při změně měřítka nemění.

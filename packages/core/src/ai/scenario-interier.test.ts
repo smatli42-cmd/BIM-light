@@ -59,7 +59,7 @@ describe(`AI scénář: ${P} / kótování a popis nábytku v pohledu`, () => {
     const flat = boards.filter((b) => b.name.startsWith('police') || b.name === 'dno');
     const axis = (b: Board) => ({ kind: 'board', cabinetId: cab, boardId: b.id, edge: 'axis' });
     const n0 = c.ai.call<unknown[]>('sectionDim.list', sid).length;
-    c.ai.call('sectionDim.create', {
+    const low = c.ai.call<string[]>('sectionDim.create', {
       ...sid,
       a: axis(must(flat[0])),
       b: axis(must(flat[1])),
@@ -67,6 +67,15 @@ describe(`AI scénář: ${P} / kótování a popis nábytku v pohledu`, () => {
       offset: -300,
     });
     expect(c.ai.call<unknown[]>('sectionDim.list', sid).length).toBe(n0 + 2);
+    // Horní deska (osa – líc) za mezerou na stejné přímce (kóty 3, připomínka uživatele 2026-12-12): alignWith.
+    const up = c.ai.call<string[]>('sectionDim.create', {
+      ...sid,
+      a: { ...top.ref, edge: 'axis' },
+      b: top.ref,
+      alignWith: low[0],
+    });
+    const list = c.ai.call<{ id: string; offset: number }[]>('sectionDim.list', sid);
+    expect(list.find((d) => d.id === up[0])?.offset).toBe(-300);
 
     // Text a popiska v pohledu (STAV-interier 2, 3).
     c.ai.call('draft.create', {

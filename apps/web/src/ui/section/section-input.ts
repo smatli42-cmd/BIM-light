@@ -26,6 +26,7 @@ import { SectionTransform } from './section-transform.ts';
 import { SectionStoreyLevel } from './section-storey-level.ts';
 import { joinEscape, joinInSection } from '../../interaction/join.ts';
 import type { Session } from '../../session/session.ts';
+import { sectionDimMenu } from './section-dim-menu.ts';
 import { SectionDraft } from './section-draft.ts';
 import { sectionShortcut } from './section-tool-key.ts';
 
@@ -105,8 +106,11 @@ export class SectionInput {
     if (button === 0 && this.s.tool.id === 'join')
       return joinInSection(this.s, this.sectionId, p, this.v.px(4));
     if (button === 2 && this.tags.finish()) return;
-    if (button === 2 && !this.tool && !this.dims.active && !this.tags.active)
+    if (button === 2 && !this.tool && !this.dims.active && !this.tags.active) {
+      const dim = this.dims.hit(p);
+      if (dim) return sectionDimMenu(this.s, this.sectionId, dim.id, screen);
       return this.sel.context(screen, p);
+    }
     if (button !== 0) return;
     if (this.tool) return this.toolClick(p);
     if (this.dims.active) return this.dims.click(p);
