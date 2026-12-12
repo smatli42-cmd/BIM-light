@@ -89,3 +89,12 @@ Akceptační list (návrh, bod 7 P2):
    výšku ≥ 1000 (zábradlí bez zadané výšky se počítá jako 1000).
 6. V řezu se vytažení kreslí jako svislý pás tloušťky hydroizolace uvnitř obrysu desky u líce atiky;
    ve 3D se vytažení zatím nekreslí (10 mm u líce, vidět jen v řezu).
+7. Přepínač `atika` schová jen ovládání (info box Oplechování, pole typu desky). Vytažení hydroizolace v řezu
+   a kontrola atik plynou z dat (střecha navázaná na stěny se skladbou s hydroizolací), takže je náhled
+   ukazuje i bez přepínače – proto P2 jde náhledem `nahledy/atika`, ne do `main` za přepínačem.
+8. Oplechování umí jen stěna se stálou tloušťkou (lichoběžníková a stěna z obrysu ho odmítnou).
+
+### Otevřená rizika P2 (kontrola rozdílu)
+
+- Výchozí materiál plechu se hledá podle názvu „Ocel“ (záloha: první kov projektu).
+- Výpočet použití materiálu prochází i všechny prvky (oplechování) – u velkého modelu ověřit rychlost.

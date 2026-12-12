@@ -33,6 +33,7 @@ function withCoping(model: Model, w: Wall, c: CopingInput | null): Wall {
   }
   if (w.path.kind === 'arc' && Math.abs(w.path.bulge) > 1e-9)
     fail('invalid', 'Oplechování zatím umí jen přímá stěna');
+  if (w.taper || w.outline) fail('invalid', 'Oplechování zatím umí jen stěna se stálou tloušťkou');
   const old = w.coping;
   const materialId = c.materialId ?? old?.materialId ?? defaultCopingMaterial(model);
   if (!model.materials[materialId]) fail('not-found', `Materiál ${materialId} neexistuje`);

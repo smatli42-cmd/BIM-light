@@ -1,7 +1,7 @@
 // Kde je atika (STAV-plocha-strecha P2, Rozhodl Code 1): hrana desky s funkcí Střecha navázaná na stěnu
 // (uložený vztah SlabEdgeLink, základ 24), jejíž vršek je nad povrchem střechy. Odtud vytažení hydroizolace,
 // strana „dovnitř“ oplechování a kontrola výšky atiky.
-import { dist, mid, type Vec2 } from '../geometry/index.ts';
+import { add, dist, dot, mid, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { slabTopAt, slabLayerStack } from '../flat-roof/slab.ts';
@@ -39,20 +39,41 @@ function edgeSegments(slab: Slab, i: number): [Vec2, Vec2][] {
   });
 }
 
+/** Část úsečky a → b podél stěny (průmět její referenční čáry na úsečku); null = stěna u ní neleží. */
+function alongWall(a: Vec2, b: Vec2, wall: Wall): [Vec2, Vec2] | null {
+  const d = sub(b, a);
+  const l2 = dot(d, d);
+  const t = (p: Vec2) => dot(sub(p, a), d) / l2;
+  const [t0, t1] = [t(wall.path.start), t(wall.path.end)].sort((x, y) => x - y) as [number, number];
+  const [s0, s1] = [Math.max(0, t0), Math.min(1, t1)];
+  if (s1 - s0 < 1e-6) return null;
+  return [add(a, mul(d, s0)), add(a, mul(d, s1))];
+}
+
+/** Úseky hrany u jednotlivých stěn vazby (hrana může vést po víc stěnách za sebou). */
+function edgeWalls(model: Model, wallIds: readonly Id[], a: Vec2, b: Vec2): [Wall, Vec2, Vec2][] {
+  const walls = wallIds.flatMap((id) => findWall(model, id) ?? []);
+  if (walls.length === 1) return [[walls[0] as Wall, a, b]];
+  return walls.flatMap((w) => {
+    const part = alongWall(a, b, w);
+    return part ? [[w, ...part] as [Wall, Vec2, Vec2]] : [];
+  });
+}
+
 /** Hrany střechy u atik (stěny navázané hranou, s vrškem nad povrchem). Jen deska s funkcí Střecha. */
 export function parapetEdges(model: Model, slab: Slab): ParapetEdge[] {
   if (slab.slabFunction !== 'roof') return [];
   return (slab.edges ?? []).flatMap((e, i) => {
     const link = e.link;
-    const wall = link?.wallIds.map((id) => findWall(model, id)).find((w) => w);
-    if (!link || !wall) return [];
-    const wallTop = wallHeight(model, wall).top;
-    return edgeSegments(slab, i).flatMap(([a, b]) => {
-      if (dist(a, b) < 1) return [];
-      const surfaceTop = Math.max(...[a, mid(a, b), b].map((p) => slabTopAt(model, slab, p)));
-      if (wallTop <= surfaceTop + 1) return [];
-      return [{ slab, wall, side: link.side, a, b, wallTop, surfaceTop }];
-    });
+    if (!link) return [];
+    return edgeSegments(slab, i)
+      .flatMap(([p, q]) => (dist(p, q) < 1 ? [] : edgeWalls(model, link.wallIds, p, q)))
+      .flatMap(([wall, a, b]) => {
+        const wallTop = wallHeight(model, wall).top;
+        const surfaceTop = Math.max(...[a, mid(a, b), b].map((p) => slabTopAt(model, slab, p)));
+        if (wallTop <= surfaceTop + 1) return [];
+        return [{ slab, wall, side: link.side, a, b, wallTop, surfaceTop }];
+      });
   });
 }
 
