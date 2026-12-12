@@ -84,6 +84,10 @@ describe(`${T}: ořez a titulek kresby`, () => {
     });
     x.run('sheet.cropDrawing', { sheetId, drawingId: d.id, crop: null });
     expect(drawing(x.m(), sheetId).crop).toBeUndefined();
+    // Kresba, jejíž pohled zmizel („chybí pohled“), se oříznout nedá – ořez by patřil neexistujícímu pohledu.
+    x.run('view.delete', { viewId: d.source.id });
+    const box = { min: { x: 0, y: 0 }, max: { x: 1000, y: 1000 } };
+    expect(x.h.editor.execute('sheet.cropDrawing', { sheetId, drawingId: d.id, crop: box }).ok).toBe(false);
   });
 
   it(`${T}: titulek kresby jde skrýt a znovu zobrazit (výchozí zobrazit), Zpět`, () => {

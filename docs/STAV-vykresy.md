@@ -49,7 +49,7 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 9. Výkres pro truhláře (požadavek 2026-12-12): úchopy rámečku ořízne každou kresbu (`sheet.cropDrawing`;
    `sheet/crop.test.ts` pro půdorys, řez, obklad a pohledy atypu skříně; e2e úchopem; scénář AI); titulek
    kresby zobrazit / skrýt (`sheet.setDrawingTitle` › showTitle, výchozí zobrazit). Ukázka má výkres atypu
-   skříně AT.02. Text a legenda na výkrese = V3.
+   skříně AT.02 (A1 Šatní skříň). Text a legenda na výkrese = V3.
 
 ## Odloženo
 

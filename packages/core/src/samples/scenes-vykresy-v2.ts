@@ -61,7 +61,7 @@ export function sheetsScene(c: SampleContext) {
 
 /**
  * Výkres atypu skříně (výkres pro truhláře): skříň v šatně, její pohledy atypu (cabinet.createDrawingViews –
- * půdorys s výřezem, pohled A, řez B) vedle sebe na A3; půdorys bez titulku, pohled A oříznutý nad soklem.
+ * půdorys s výřezem, pohled A, řez B) vedle sebe na A3; půdorys bez titulku.
  */
 function cabinetSheet(c: SampleContext, folderId: string) {
   const [cabinetId] = c.run('cabinet.create', {

@@ -68,6 +68,8 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
   w.tabs = windowTabs(s, i);
   w.sheetId = t.kind === 'sheet' ? t.id : null;
   if (t.kind === 'sheet') {
+    w.roomElevationId = null;
+    w.cabinetEditorId = null;
     w.tabs = withTab(w.tabs, t);
     s.changed();
     return;
