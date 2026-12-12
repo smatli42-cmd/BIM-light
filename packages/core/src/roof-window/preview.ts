@@ -7,6 +7,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { sequentialIds } from '../ids/index.ts';
 import type { Id } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
+import { DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import type { Model } from '../model/types.ts';
 import { previewDrawing, type PlanPreview, type PlanPreviewOptions } from '../window/plan-preview.ts';
 import type { WindowType } from '../window/types.ts';
@@ -47,7 +48,9 @@ export function roofWindowPreview(type: WindowType): RoofWindowPreview | string 
     shape: 'shed',
     slope: ROOF_PREVIEW_SLOPE,
     overhang: 0,
-    refOffset: 0,
+    // Celá střecha nad rovinou řezu: okno se v půdorysu kreslí jako ve výkresu podkroví (čárkovaně nad
+    // řezem) – bez pásu řezu střechou přes okno.
+    refOffset: DEFAULT_CUT_HEIGHT + 200,
   });
   if (!roof.ok) return roof.error.message;
   const roofId = roof.created[0] as Id;
