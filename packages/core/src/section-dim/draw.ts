@@ -14,6 +14,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { layerState } from '../view/effective.ts';
 import type { SectionDimension } from './types.ts';
 import { sectionRefCoord } from './value.ts';
+import { sectionRefReach } from './reach.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Co kresba kóty potřebuje z kóty (i generované kóty výkresu obkladu, room-elevation/draw-dims.ts). */
@@ -33,6 +34,28 @@ export function sectionDimPoints(model: Model, s: Section, d: SectionDimension):
         { x: a, y: d.offset },
         { x: b, y: d.offset },
       ];
+}
+
+/** Dosah kótovaných prvků napříč kótou pro oba konce (null = neznámý). */
+export type DimReach = readonly [[number, number] | null, [number, number] | null];
+
+/**
+ * Odkazová čára konce kóty: známe-li dosah prvku a kótovací čára leží mimo něj, vede od okraje prvku
+ * (mezera od prvku) až za kótovací čáru (přesah) – jako v půdorysu; jinak krátká čára napříč kótovací čárou.
+ */
+function extension(
+  p: Vec2,
+  vertical: boolean,
+  set: DimensionSettings,
+  scale: number,
+  reach: [number, number] | null,
+): Vec2[] {
+  const over = set.extensionOvershoot * scale;
+  const at = vertical ? p.x : p.y;
+  const pt = (t: number): Vec2 => (vertical ? { x: t, y: p.y } : { x: p.x, y: t });
+  if (reach && at > reach[1]) return [pt(reach[1] + set.extensionGap * scale), pt(at + over)];
+  if (reach && at < reach[0]) return [pt(reach[0] - set.extensionGap * scale), pt(at - over)];
+  return across(p, vertical, over);
 }
 
 /** Krátká odkazová čára napříč kótovací čárou na jejím konci. */
@@ -83,6 +106,7 @@ export function drawSectionDim(
   set: DimensionSettings,
   scale: number,
   g: ResolvedEffect,
+  reach: DimReach = [null, null],
 ): Primitive[] {
   const st = (pen: number | null, lineType = set.lineType ?? 'solid'): Stroke => ({
     pen: pen ?? g.projectionPen,
@@ -108,7 +132,7 @@ export function drawSectionDim(
   const over = set.lineExtension * scale;
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   const out: Primitive[] = [line([sub(a, mul(dir, over)), add(b, mul(dir, over))], 'kótovací čára', lineSt)];
-  for (const p of [a, b]) {
+  for (const [i, p] of [a, b].entries()) {
     out.push(
       ...drawMarker(
         set.marker,
@@ -118,7 +142,7 @@ export function drawSectionDim(
         source('značka kóty'),
       ),
     );
-    out.push(line(across(p, vertical, set.extensionOvershoot * scale), 'odkazová čára', extSt));
+    out.push(line(extension(p, vertical, set, scale, reach[i] ?? null), 'odkazová čára', extSt));
   }
   out.push(sectionDimText(d, a, b, mid, set, scale, g));
   return out;
@@ -132,7 +156,10 @@ export function drawSectionDims(model: Model, s: Section, log?: SkipLog): Primit
       const pts = sectionDimPoints(model, s, d);
       const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
       return pts && g.visible
-        ? drawSectionDim(d, pts, viewDimensionSettings(model.display, s), s.scale, g)
+        ? drawSectionDim(d, pts, viewDimensionSettings(model.display, s), s.scale, g, [
+            sectionRefReach(model, s, d.a),
+            sectionRefReach(model, s, d.b),
+          ])
         : [];
     }),
   );

@@ -57,7 +57,7 @@ export const REF: JsonSchema = {
         kind: { type: 'string', enum: ['board'] },
         cabinetId: S.id,
         boardId: S.id,
-        edge: S.enumOf(['top', 'bottom'], 'horní / spodní hrana dílce'),
+        edge: S.enumOf(['top', 'bottom', 'axis'], 'horní / spodní hrana dílce, axis = osa (střednice)'),
       },
       ['kind', 'cabinetId', 'boardId', 'edge'],
     ),
@@ -69,7 +69,7 @@ export const REF: JsonSchema = {
     'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem), { kind: ' +
     '"draft", draftId, vertex } = bod 2D kresby řezu (úchyt podle draft.list; jen v řezu), { kind: "stair", ' +
     'stairId, zone, rough } = podesta schodiště (čistá, rough = hrubá; jde se schodištěm), { kind: "board", ' +
-    'cabinetId, boardId, edge: "top" | "bottom" } = hrana dílce skříně (jde se skříní; cíle levelDim.targets)',
+    'cabinetId, boardId, edge: "top" | "bottom" | "axis" } = hrana nebo osa dílce skříně (jde se skříní; cíle levelDim.targets)',
 };
 
 /** Odkaz výškové kóty v řezu: navíc hranice vrstev skladby desky a střechy (detail). */

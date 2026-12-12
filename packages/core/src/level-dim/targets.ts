@@ -52,10 +52,15 @@ function terrainTargets(model: Model, s: Section): LevelTarget[] {
 /** Horní a spodní hrany dílců skříní (STAV-interier 1) – přednost před hranou stěny v témže místě. */
 function cabinetBoardTargets(model: Model, s: Section): LevelTarget[] {
   return boardTargets(model, s).flatMap((t) =>
-    t.edge === 'top' || t.edge === 'bottom'
+    t.edge === 'top' || t.edge === 'bottom' || t.edge === 'mid'
       ? [
           {
-            ref: { kind: 'board', cabinetId: t.cabinetId, boardId: t.boardId, edge: t.edge } as LevelRef,
+            ref: {
+              kind: 'board',
+              cabinetId: t.cabinetId,
+              boardId: t.boardId,
+              edge: t.edge === 'mid' ? 'axis' : t.edge,
+            } as LevelRef,
             z: t.at,
             u0: t.from,
             u1: t.to,

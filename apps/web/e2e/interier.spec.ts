@@ -86,3 +86,58 @@ test('STAV-interier 2, 3: Text a Popiska v pohledu – klik, napsat text, Enter;
   await expect.poll(async () => (await drafts(page, sid)).length).toBe(n + 2);
   expect((await drafts(page, sid)).at(-1)?.kind).toBe('label');
 });
+
+test('pokyn uživatele 2026-12-12: řetězová kóta v pohledu po osách polic – klik po klikách, klik do volna usadí, výběr kóty', async ({
+  page,
+}) => {
+  const sid = await sectionId(page);
+  type T = { ref: { kind: string; boardId?: string; edge?: string }; z: number; u0: number; u1: number };
+  const shelves = await page.evaluate((n) => {
+    const c = Object.values(window.__bim!.model().cabinets).find((x) => x.mark === n)!;
+    return c.boards.filter((b) => b.role === 'shelfAdjustable').map((b) => b.id);
+  }, 'S1');
+  const targets = (await page.evaluate(
+    (id) => window.__bim!.query('levelDim.targets', { sectionId: id }),
+    sid,
+  )) as T[];
+  const axes = targets
+    .filter((t) => t.ref.kind === 'board' && t.ref.edge === 'axis' && shelves.includes(t.ref.boardId!))
+    .sort((a, b) => a.z - b.z);
+  expect(axes.length).toBe(4);
+  const before = await page.evaluate(() => Object.keys(window.__bim!.model().sectionDims).length);
+  await page.getByTestId('tool-dimension').click();
+  const u = axes[0]!.u0 + (axes[0]!.u1 - axes[0]!.u0) * 0.3;
+  // Přiblížit kolečkem nad skříní (police 18 mm musí mít víc než pár px, jako by to udělal uživatel).
+  const c = await sectionAt(page, u, (axes[0]!.z + axes[3]!.z) / 2);
+  await page.mouse.move(c.x, c.y);
+  const canvas = page.getByTestId('section-canvas');
+  const view0 = await canvas.getAttribute('data-view');
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -100);
+  await expect.poll(() => canvas.getAttribute('data-view')).not.toBe(view0);
+  for (const t of axes) await click(page, u, t.z);
+  // Klik do volna kousek vlevo od skříně (vpravo je po přiblížení už panel) řetěz usadí.
+  await click(page, axes[0]!.u0 - 150, (axes[0]!.z + axes[1]!.z) / 2);
+  await expect
+    .poll(() => page.evaluate(() => Object.keys(window.__bim!.model().sectionDims).length))
+    .toBe(before + 3);
+  const made = await page.evaluate(
+    (n) =>
+      Object.values(window.__bim!.model().sectionDims)
+        .slice(n)
+        .flatMap((d) => [d.a, d.b]),
+    before,
+  );
+  for (const r of made) expect(r).toMatchObject({ kind: 'board', edge: 'axis' });
+  // Výběr kóty klikem na kótovací čáru (nástroj Výběr).
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await click(page, axes[0]!.u0 - 150, (axes[1]!.z + axes[2]!.z) / 2);
+  await expect
+    .poll(() => page.evaluate(() => window.__bim!.selection().kinds['levelDimIds']?.length ?? 0))
+    .toBe(1);
+  // Celý řetěz = jeden krok Zpět.
+  await page.keyboard.press('Control+z');
+  await expect
+    .poll(() => page.evaluate(() => Object.keys(window.__bim!.model().sectionDims).length))
+    .toBe(before);
+});

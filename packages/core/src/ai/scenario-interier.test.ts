@@ -55,6 +55,19 @@ describe(`AI scénář: ${P} / kótování a popis nábytku v pohledu`, () => {
     c.ai.call('sectionDim.create', { ...sid, a: side(left, 'left'), b: side(left, 'right'), offset: 2300 });
     expect(c.ai.call<{ value: number }[]>('sectionDim.list', sid).map((x) => x.value)).toEqual([18]);
 
+    // Řetěz po osách dna a dvou polic jedním příkazem (pokyn uživatele 2026-12-12: bez tloušťky lamina).
+    const flat = boards.filter((b) => b.name.startsWith('police') || b.name === 'dno');
+    const axis = (b: Board) => ({ kind: 'board', cabinetId: cab, boardId: b.id, edge: 'axis' });
+    const n0 = c.ai.call<unknown[]>('sectionDim.list', sid).length;
+    c.ai.call('sectionDim.create', {
+      ...sid,
+      a: axis(must(flat[0])),
+      b: axis(must(flat[1])),
+      chain: [axis(must(flat[2]))],
+      offset: -300,
+    });
+    expect(c.ai.call<unknown[]>('sectionDim.list', sid).length).toBe(n0 + 2);
+
     // Text a popiska v pohledu (STAV-interier 2, 3).
     c.ai.call('draft.create', {
       ...sid,

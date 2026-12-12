@@ -23,7 +23,10 @@ const DIM_REF: JsonSchema = {
           'bok (axis = osa trámu, draft = bod 2D kresby řezu)',
         ),
         vertex: { type: 'integer', minimum: 0, description: 'side draft: úchyt kresby podle draft.list' },
-        boardId: { ...S.id, description: 'hrana dílce skříně: elementId = skříň, side left / right' },
+        boardId: {
+          ...S.id,
+          description: 'hrana dílce skříně: elementId = skříň, side left / right, axis = osa dílce',
+        },
       },
       ['kind', 'elementId', 'side'],
     ),
@@ -48,6 +51,7 @@ export const sectionDimCreate = defineCommand<{
   sectionId: Id;
   a: SectionDimRef;
   b: SectionDimRef;
+  chain?: SectionDimRef[];
   offset: number;
   annotationLayerId?: Id;
 }>({
@@ -55,26 +59,43 @@ export const sectionDimCreate = defineCommand<{
   label: 'Kóta v řezu',
   description:
     'Vloží délkovou kótu do řezu nebo pohledu: a, b = dvě úrovně (svislá kóta výšek) nebo dva boky prvků ' +
-    '(vodorovná kóta po výkrese); offset = poloha kótovací čáry (u svislé u v mm po výkrese, u vodorovné z ' +
-    'v mm). Hodnota se počítá z modelu (dotaz sectionDim.list), cíle viz levelDim.targets a sectionDim.sides.',
+    '(vodorovná kóta po výkrese); chain = další odkazy téhož směru → řetězová kóta (a–b, b–chain[0], …) ' +
+    'jedním krokem Zpět; offset = poloha kótovací čáry (u svislé u v mm po výkrese, u vodorovné z v mm). ' +
+    'Hodnota se počítá z modelu (dotaz sectionDim.list), cíle viz levelDim.targets a sectionDim.sides.',
   group: 'Kóta',
   params: S.object(
-    { sectionId: S.id, a: DIM_REF, b: DIM_REF, offset: S.number('mm'), annotationLayerId: S.id },
+    {
+      sectionId: S.id,
+      a: DIM_REF,
+      b: DIM_REF,
+      chain: { type: 'array', items: DIM_REF, description: 'další odkazy řetězové kóty' },
+      offset: S.number('mm'),
+      annotationLayerId: S.id,
+    },
     ['sectionId', 'a', 'b', 'offset'],
   ),
   run(model, p, ctx) {
-    if (isSideRef(p.a) !== isSideRef(p.b)) fail('invalid', 'Kóta spojuje dvě úrovně, nebo dva boky prvků');
-    const d: SectionDimension = {
-      id: ctx.newId(),
-      sectionId: p.sectionId,
-      orientation: isSideRef(p.a) ? 'horizontal' : 'vertical',
-      a: p.a,
-      b: p.b,
-      offset: p.offset,
-      annotationLayerId: sectionAnnotationLayer(model, model.sections[p.sectionId], p.annotationLayerId),
-      locked: false,
-    };
-    return { model: put(model, d), created: [d.id] };
+    const refs = [p.a, p.b, ...(p.chain ?? [])];
+    if (refs.some((r) => isSideRef(r) !== isSideRef(p.a)))
+      fail('invalid', 'Kóta spojuje dvě úrovně, nebo dva boky prvků');
+    const layer = sectionAnnotationLayer(model, model.sections[p.sectionId], p.annotationLayerId);
+    let m = model;
+    const created: Id[] = [];
+    for (let i = 1; i < refs.length; i++) {
+      const d: SectionDimension = {
+        id: ctx.newId(),
+        sectionId: p.sectionId,
+        orientation: isSideRef(p.a) ? 'horizontal' : 'vertical',
+        a: refs[i - 1] as SectionDimRef,
+        b: refs[i] as SectionDimRef,
+        offset: p.offset,
+        annotationLayerId: layer,
+        locked: false,
+      };
+      m = put(m, d);
+      created.push(d.id);
+    }
+    return { model: m, created };
   },
 });
 

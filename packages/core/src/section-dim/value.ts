@@ -34,12 +34,13 @@ function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number
 /** Souřadnice odkazu: z (úroveň) nebo u (bok prvku); null = odkaz neplatí. */
 export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): number | null {
   if (ref.kind !== 'side') return levelZ(model, ref);
-  if (ref.side === 'axis') return beamAxisU(model, s, ref.elementId);
-  if (ref.side === 'draft') return draftPoint(model, ref.elementId, ref.vertex ?? 0)?.x ?? null;
   if (ref.boardId) {
     const b = boardSpan(model, s, ref.elementId, ref.boardId);
-    return b ? (ref.side === 'left' ? b.u0 : b.u1) : null;
+    if (!b) return null;
+    return ref.side === 'left' ? b.u0 : ref.side === 'right' ? b.u1 : (b.u0 + b.u1) / 2;
   }
+  if (ref.side === 'axis') return beamAxisU(model, s, ref.elementId);
+  if (ref.side === 'draft') return draftPoint(model, ref.elementId, ref.vertex ?? 0)?.x ?? null;
   const span = elementSpan(model, s, ref.elementId);
   return span ? (ref.side === 'left' ? span.u0 : span.u1) : null;
 }
@@ -84,7 +85,7 @@ export function sideTargets(model: Model, s: Section): SideTarget[] {
 /** Levé a pravé hrany dílců skříní (STAV-interier 1). */
 function boardSides(model: Model, s: Section): SideTarget[] {
   return boardTargets(model, s).flatMap((t) =>
-    t.edge === 'left' || t.edge === 'right'
+    t.edge === 'left' || t.edge === 'right' || t.edge === 'axis'
       ? [
           {
             ref: { kind: 'side' as const, elementId: t.cabinetId, side: t.edge, boardId: t.boardId },

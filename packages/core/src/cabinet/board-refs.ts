@@ -9,16 +9,25 @@ import type { Section } from '../section/types.ts';
 import { inFront, onSheet, sectionCabinets } from './section.ts';
 import { cabinetSolids } from './solids.ts';
 
-/** Hrana dílce, ke které jde kóta: po výkrese vlevo / vpravo, výškově nahoře / dole. */
-export type BoardEdge = 'left' | 'right' | 'top' | 'bottom';
+/**
+ * Hrana dílce, ke které jde kóta: po výkrese vlevo / vpravo / osa (střednice boku), výškově nahoře / dole /
+ * osa (střednice police; pokyn uživatele 2026-12-12 „okotovat i osy policek … bez tloustky lamina“).
+ */
+export type BoardEdge = 'left' | 'right' | 'axis' | 'top' | 'bottom' | 'mid';
 
 /** Výška horní / spodní hrany dílce (mm k ±0,000); null = skříň nebo dílec neexistuje. */
-export function boardZ(model: Model, cabinetId: Id, boardId: Id, edge: 'top' | 'bottom'): number | null {
+export function boardZ(
+  model: Model,
+  cabinetId: Id,
+  boardId: Id,
+  edge: 'top' | 'bottom' | 'axis',
+): number | null {
   const c = model.cabinets?.[cabinetId];
   const xs = c ? cabinetSolids(model, c).filter((x) => x.boardId === boardId) : [];
   const zs = xs.flatMap((x) => x.faces.flat().map((p) => p.z));
   if (!zs.length) return null;
-  return edge === 'top' ? Math.max(...zs) : Math.min(...zs);
+  const [lo, hi] = [Math.min(...zs), Math.max(...zs)];
+  return edge === 'top' ? hi : edge === 'bottom' ? lo : (lo + hi) / 2;
 }
 
 type Frame = ReturnType<typeof effectiveFrame>;
@@ -77,7 +86,14 @@ export function boardTargets(model: Model, s: Section): BoardTarget[] {
         from,
         to,
       });
-      return [t('left', u0, z0, z1), t('right', u1, z0, z1), t('top', z1, u0, u1), t('bottom', z0, u0, u1)];
+      return [
+        t('left', u0, z0, z1),
+        t('right', u1, z0, z1),
+        t('axis', (u0 + u1) / 2, z0, z1),
+        t('top', z1, u0, u1),
+        t('bottom', z0, u0, u1),
+        t('mid', (z0 + z1) / 2, u0, u1),
+      ];
     });
   });
 }

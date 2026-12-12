@@ -1,6 +1,6 @@
-// Nástroj Kóta v okně řezu (hlášení uživatele 2026-11-27; Revit / Archicad kóta v řezu): první klik na úroveň
-// (podlaží, horní / spodní hrana prvku) nebo bok prvku, druhý klik na další úroveň / bok stejného směru,
-// třetí klik umístí kótovací čáru. Úroveň = svislá kóta výšek, bok = vodorovná kóta po výkrese. Přichytí se
+// Nástroj Kóta v okně řezu (hlášení uživatele 2026-11-27; Revit / Archicad kóta v řezu): klik na úroveň
+// (podlaží, horní / spodní hrana či osa prvku nebo dílce) nebo bok, další kliky na cíle stejného směru tvoří
+// řetěz (pokyn uživatele 2026-12-12, jako v půdorysu); klik do volna řetěz usadí, Esc vrátí poslední cíl. Úroveň = svislá kóta výšek, bok = vodorovná kóta po výkrese. Přichytí se
 // do 8 px. Kóta pod kurzorem jde vybrat a táhnout (posun kótovací čáry). Klik na číslo kóty otevře pole
 // hodnoty – nové číslo posune trám (sectionDim.setValue, připomínka uživatele 2026-11-29; vybraný trám se
 // hýbe, jinak druhý odkaz). Jen příkazy sectionDim.*.
@@ -24,6 +24,9 @@ import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 
 const SNAP_PX = 8;
+const HIT_PX = 6;
+
+const sameRef = (a: SectionDimRef, b: SectionDimRef) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Cíl kóty: odkaz, směr kóty a souřadnice (z u úrovně, u u boku). */
 interface Pick {
@@ -54,8 +57,8 @@ interface DimPress {
 
 export class SectionDimInput {
   private press0: DimPress | null = null;
-  private a: Pick | null = null;
-  private b: Pick | null = null;
+  /** Řetěz cílů (pokyn uživatele 2026-12-12: řetězová kóta jako v půdorysu). */
+  private chain: Pick[] = [];
   private hover: Pick | null = null;
   private mouse: Vec2 | null = null;
   private cache: { model: Model; picks: Pick[] } | null = null;
@@ -101,6 +104,7 @@ export class SectionDimInput {
     let bestD = tol;
     for (const t of this.picks()) {
       if (this.a && t.vertical !== this.a.vertical) continue;
+      if (this.chain.some((c) => sameRef(c.ref, t.ref))) continue;
       const along = t.vertical ? p.x : p.y;
       if (along < t.from - tol || along > t.to + tol) continue;
       const d = Math.abs((t.vertical ? p.y : p.x) - t.at);
@@ -115,27 +119,35 @@ export class SectionDimInput {
     return t ? { ref: t.ref, vertical: true, at: t.z, from: -1e9, to: 1e9 } : null;
   }
 
+  private get a(): Pick | null {
+    return this.chain[0] ?? null;
+  }
+
+  /** Klik na cíl přidá do řetězu; klik do volna (od dvou cílů) řetěz usadí jedním krokem Zpět. */
   click(p: Vec2) {
-    if (!this.a) return void (this.a = this.pickAt(p));
-    if (!this.b) return void (this.b = this.pickAt(p));
+    const hit = this.pickAt(p);
+    if (hit) return void this.chain.push(hit);
+    if (this.chain.length < 2) return;
+    const [a, b, ...rest] = this.chain as [Pick, Pick, ...Pick[]];
     const r = this.s.run('sectionDim.create', {
       sectionId: this.sectionId,
-      a: this.a.ref,
-      b: this.b.ref,
-      offset: this.a.vertical ? p.x : p.y,
+      a: a.ref,
+      b: b.ref,
+      ...(rest.length && { chain: rest.map((t) => t.ref) }),
+      offset: a.vertical ? p.x : p.y,
     });
-    if (r.ok) this.a = this.b = null;
+    if (r.ok) this.chain = [];
   }
 
   move(p: Vec2) {
     this.mouse = p;
-    this.hover = this.b ? null : this.pickAt(p);
+    this.hover = this.pickAt(p);
   }
 
+  /** Esc: poslední cíl řetězu zpět. */
   escape(): boolean {
-    if (this.b) this.b = null;
-    else if (this.a) this.a = null;
-    else return false;
+    if (!this.chain.length) return false;
+    this.chain.pop();
     return true;
   }
 
@@ -178,14 +190,14 @@ export class SectionDimInput {
     };
   }
 
-  /** Kóta v řezu pod kurzorem (do 4 px od kótovací čáry). */
+  /** Kóta v řezu pod kurzorem (do 6 px od kótovací čáry, jako výběr v půdorysu). */
   hit(p: Vec2): { id: Id; vertical: boolean; offset: number } | null {
     const sec = this.s.model.sections[this.sectionId];
     if (!sec) return null;
     for (const d of Object.values(this.s.model.sectionDims)) {
       if (d.sectionId !== sec.id) continue;
       const pts = sectionDimPoints(this.s.model, sec, d);
-      if (pts && segDist(p, pts[0], pts[1]) <= this.v.px(4))
+      if (pts && segDist(p, pts[0], pts[1]) <= this.v.px(HIT_PX))
         return { id: d.id, vertical: d.orientation === 'vertical', offset: d.offset };
     }
     return null;
@@ -207,13 +219,15 @@ export class SectionDimInput {
         ? line({ x: lo, y: t.at }, { x: hi, y: t.at }, true)
         : line({ x: t.at, y: lo }, { x: t.at, y: hi }, true);
     };
-    const prims = [this.a, this.b, this.hover].filter((t): t is Pick => !!t).map(mark);
+    const prims = [...this.chain, this.hover].filter((t): t is Pick => !!t).map(mark);
     const m = this.mouse;
-    if (this.a && this.b && m) {
+    const ats = this.chain.map((t) => t.at);
+    if (this.a && ats.length > 1 && m) {
+      const [lo, hi] = [Math.min(...ats), Math.max(...ats)];
       prims.push(
         this.a.vertical
-          ? line({ x: m.x, y: this.a.at }, { x: m.x, y: this.b.at }, false)
-          : line({ x: this.a.at, y: m.y }, { x: this.b.at, y: m.y }, false),
+          ? line({ x: m.x, y: lo }, { x: m.x, y: hi }, false)
+          : line({ x: lo, y: m.y }, { x: hi, y: m.y }, false),
       );
     }
     for (const p of prims) drawPrimitive(r, p, AUX);
