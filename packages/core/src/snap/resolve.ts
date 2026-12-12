@@ -24,7 +24,7 @@ function extraCandidates(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptio
   const outlines = o.outlines ?? [];
   const grips = (o.points ?? [])
     .filter((p) => Math.hypot(p.x - raw.x, p.y - raw.y) <= o.tolerance)
-    .map((p) => ({ ...candidate(p, 'endpoint'), label: 'úchyt' }));
+    .map((p) => ({ ...candidate({ x: p.x, y: p.y }, 'endpoint'), label: p.label ?? 'úchyt' }));
   return [
     ...outlineCandidates(outlines, geoms, raw, o.tolerance, from),
     ...grips,

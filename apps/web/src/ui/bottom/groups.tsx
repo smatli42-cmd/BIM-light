@@ -51,6 +51,7 @@ export function ZoomGroup({ s }: { s: Session }) {
 }
 
 const STEPS = [0, 10, 50, 100, 250, 500];
+const ROTATE_STEPS = [5, 15, 30, 45, 90];
 
 export function SnapGroup({ s }: { s: Session }) {
   const sc = s.screen;
@@ -58,6 +59,13 @@ export function SnapGroup({ s }: { s: Session }) {
     label: v ? `${v} mm` : 'vyp.',
     checked: sc.step === v,
     onPick: () => setScreen(s, { step: v }),
+  }));
+  // Krok úhlu otáčení (Otočit, radiální Pole; pokyn uživatele 2026-12-12, výchozí 45°).
+  const angles = ROTATE_STEPS.map((v) => ({
+    label: `${v}°`,
+    testid: `rotate-step-${v}`,
+    checked: sc.rotateStep === v,
+    onPick: () => setScreen(s, { rotateStep: v }),
   }));
   return (
     <div class="tool-group">
@@ -81,7 +89,10 @@ export function SnapGroup({ s }: { s: Session }) {
         label={sc.step ? `${sc.step} mm` : 'vyp.'}
         title="Krok přichytávání"
         testid="step-menu"
-        sections={[{ items }]}
+        sections={[
+          { title: 'Krok kurzoru', items },
+          { title: 'Krok úhlu otáčení', items: angles },
+        ]}
       />
     </div>
   );

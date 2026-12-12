@@ -2,9 +2,10 @@
 // stěny se natáhnou). Všechny druhy prvků přes selection.transform; celé skupiny = umístění instance nebo
 // nová instance Propojená / Samostatná (Skupiny prvků 4). Samotné otvory zrcadlí opening.mirror.
 // Přesun a Kopie pro všechny prvky: move-copy-tools.ts.
-import { add, angleOf, dot, mul, norm, rotate, sub, type Vec2 } from '@bim-light/core';
+import { add, dot, mul, norm, rotate, sub, type Vec2 } from '@bim-light/core';
 import type { Overlay, PointerInfo } from '../../types.ts';
 import { PointCommand } from './base.ts';
+import { turnAngle } from './rotate-center.ts';
 import { groupCopyParam } from '../../../session/groups.ts';
 import type { Session } from '../../../session/session.ts';
 import type { SelectionIds } from '@bim-light/core';
@@ -21,17 +22,27 @@ const params = (s: Session, sel: SelectionIds, t: Shape, copy: boolean) => ({
 
 const DEG = 180 / Math.PI;
 
-/** Otočení: střed, výchozí směr, koncový směr (nebo napsaný úhel). Kopie = volba nebo Ctrl. */
+/**
+ * Otočení: střed, výchozí směr, koncový směr (nebo napsaný úhel). Kopie = volba nebo Ctrl. Střed se přichytí
+ * ke středu výběru a bodům vybraných prvků, úhel po kroku z nastavení přichytávání (pokyn 2026-12-12).
+ */
 export class RotateTool extends PointCommand {
   readonly id = 'rotate';
-  protected readonly steps = [
-    'Klikni střed otáčení.',
-    'Klikni výchozí směr, nebo napiš úhel (kladný = proti směru hodin) a Enter.',
-    'Klikni koncový směr, nebo napiš úhel a Enter. Ctrl / volba Kopie = otočit kopii.',
-  ];
+  protected get steps(): readonly string[] {
+    return [
+      'Klikni střed otáčení (přichytí se ke středu výběru, rohům a hranám prvků).',
+      'Klikni výchozí směr, nebo napiš úhel (kladný = proti směru hodin) a Enter.',
+      `Klikni koncový směr (po ${this.s.screen.rotateStep}°, Shift = volně), nebo napiš úhel a Enter. ` +
+        'Ctrl / volba Kopie = otočit kopii.',
+    ];
+  }
 
   protected override typedLabel() {
     return 'Úhel';
+  }
+
+  protected override rotating() {
+    return true;
   }
 
   private angle(): number {
@@ -39,7 +50,7 @@ export class RotateTool extends PointCommand {
     if (typed !== null) return typed;
     const [c, r] = this.points;
     if (!c || !r || !this.cur) return 0;
-    return Math.round((angleOf(sub(this.cur, c)) - angleOf(sub(r, c))) * DEG * 100) / 100;
+    return turnAngle(this.s, c, r, this.cur, this.last);
   }
 
   protected override liveValue() {

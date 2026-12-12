@@ -2,9 +2,10 @@
 // radiální (střed → výchozí směr → úhel mezi kopiemi). Počet, druh pole a rozteč / celková délka se
 // nastavují v panelu. Lineární pole jde pro všechny druhy prvků přes společný příkaz selection.copyArray
 // (pravidla-interakce: přesun a kopie 5, např. 6 × 4200 podél pomocné čáry); radiální jen se stěnami.
-import { angleOf, rotate, sub, type Vec2, type WallTransform } from '@bim-light/core';
+import { rotate, sub, type Vec2, type WallTransform } from '@bim-light/core';
 import type { Overlay } from '../../types.ts';
 import { PointCommand } from './base.ts';
+import { turnAngle } from './rotate-center.ts';
 import { groupCopyParam } from '../../../session/groups.ts';
 
 const DEG = 180 / Math.PI;
@@ -48,7 +49,12 @@ export class ArrayTool extends PointCommand {
     if (typed !== null && this.points.length >= 1) return typed;
     const [c, r] = this.points;
     if (!c || !r || !this.cur) return null;
-    return Math.round((angleOf(sub(this.cur, c)) - angleOf(sub(r, c))) * DEG * 100) / 100;
+    return turnAngle(this.s, c, r, this.cur, this.last);
+  }
+
+  /** Radiální pole: střed se přichytí jako u Otočit (pokyn uživatele 2026-12-12). */
+  protected override rotating() {
+    return this.s.options.arrayRadial;
   }
 
   protected override liveValue() {
