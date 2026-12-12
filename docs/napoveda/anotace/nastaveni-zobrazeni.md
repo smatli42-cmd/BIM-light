@@ -21,8 +21,9 @@ Postupně do něj přibudou další prvky (dveře, okna, schodiště, kóty).
 
 ## Jak na to
 
-1. Otevři **Zobrazení ⋯ ▸ Nastavení zobrazení…** ve spodní liště. Stejné okno otevře **Nastavení ▸ Nastavení
-   zobrazení…** a tlačítko v panelu **Vrstvy**.
+1. Klikni na **ozubené kolečko Nastavení stylu** vedle přepínače sad nahoře, nebo otevři **Zobrazení ⋯ ▸
+   Nastavení zobrazení…** ve spodní liště. Stejné okno otevře **Nastavení ▸ Nastavení zobrazení…** a
+   tlačítko v panelu **Vrstvy**.
 2. Vlevo vyber skupinu: **Významy čar**, Stěny, Desky, Okna a dveře a další.
 3. Uprostřed je tabulka se **styly vedle sebe**. Buňka ukazuje vzorek čáry, číslo pera a barvu, nebo
    *skryto*. Tečka znamená *upraveno oproti výchozímu*. Hlavička sloupce ukazuje, z čeho se styl skládá:

@@ -22,6 +22,26 @@
 .appbar > .style-switch {
   display: contents;
 }
+/* Nastavení stylu: ozubené kolo + popisek; na úzké liště jen ikona. */
+.appbar .style-settings {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* Na úzké liště (do 1300 px; širší písmo na Linuxu) kolečko zmizí, aby se vešlo Nastavení ▾ – zůstává
+   Zobrazení ⋯ ▸ Nastavení zobrazení…. Pod 1700 px jen ikona. Selektor musí přebít
+   `.appbar button:not(.icon-btn)` z controls.css (jinak se kolečko neschová a vytlačí Nastavení ▾ pod Nábytek). */
+@media (max-width: 1300px) {
+  .appbar button.style-settings:not(.icon-btn) {
+    display: none;
+  }
+}
+@media (max-width: 1700px) {
+  .appbar .style-settings-label {
+    display: none;
+  }
+}
 .appbar > .project,
 .appbar > .muted,
 .appbar .style-switch > .muted {

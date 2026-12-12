@@ -4,7 +4,7 @@ import { CORE_NAME } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { isUiSize, UI_SIZES } from '../../session/ui-scale.ts';
 import { setLook } from '../../session/look.ts';
-import { IconButton } from '../icons/Icon.tsx';
+import { Icon, IconButton } from '../icons/Icon.tsx';
 import { useState } from 'preact/hooks';
 import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
 import { openPriorities } from '../../session/priorities-dialog.ts';
@@ -192,6 +192,15 @@ export function AppBar({ s }: { s: Session }) {
         {CORE_NAME}
       </span>
       <StyleSwitch s={s} />
+      <button
+        class="style-settings"
+        data-testid="style-settings"
+        title="Nastavení stylu – podrobnost, čáry, kóty, vrstvy, přepisy"
+        onClick={() => openDisplaySettings(s)}
+      >
+        <Icon name="settings" size={16} />
+        <span class="style-settings-label">Nastavení stylu</span>
+      </button>
       <span class="spacer" />
       <div class="tool-group">
         <IconButton
