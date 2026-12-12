@@ -14,9 +14,13 @@ Zatím za přepínačem `?flags=interier`.
 šedě, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tenkou čarou). Má vlastní skupinu anotací
 *Anotace nábytku*, takže kóty interiéru nepletou výkresy stavby.
 
-**Kóty k dílcům:** kóta, výšková kóta i kóta v řezu se chytají horní, spodní a boční hrany každého dílce
-skříně (i za dvířky, když je vidět skrytá hrana). Kóta drží odkaz na dílec – když skříni změníš výšku nebo
-dílec posuneš, kóta jde s ním; smazaná skříň vezme své kóty s sebou.
+**Kóty nábytku běžnou kótou:** stejný nástroj **Kóta** jako u stavby – v půdorysu i v pohledu a řezu.
+Chytí se hran, rohů a **os dílců** (střednice boku, příčky, police), takže řetěz po osách polic nebo boků
+vyjde bez tloušťky lamina. Klikej cíle za sebou, každý další přidá kótu do řetězu; **klik do volna** řetěz
+usadí (jeden krok Zpět), Esc vrátí poslední cíl. U malého přiblížení splývá hrana a osa 18mm desky –
+přibliž kolečkem. Odkazové čáry vedou od dílce ke kótovací čáře jako u ostatních kót. Kóta drží odkaz
+na dílec: posunutá nebo změněná skříň ji vezme s sebou, smazaný dílec ji smaže. Kóty se vybírají klikem
+na kótovací čáru, pero, barvu, čáru a písmo mají z Nastavení kót stylu jako všechny kóty.
 
 **Text:** nástroj Text, klik do výkresu a napiš text (Enter potvrdí). Výška písma je v mm na papíře
 (výchozí 2,5), takže se při změně měřítka nemění.

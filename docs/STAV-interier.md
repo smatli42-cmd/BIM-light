@@ -46,4 +46,12 @@ Akceptační list:
    výkresu); text z dílce se předvyplní při vložení.
 3. **Zaškrtnuté *Kóty skříní po dílcích*** je výslovná volba pohledu – kóty vzniknou i tam, kde je
    podrobnost stylu skrývá.
-4. Barva kót `null` = barva z grafiky (kategorie kót, u kót skříně položka *Kóty skříně*) – dosavadní vzhled.
+4. Barva kót `null` = barva z grafiky kategorie kót – dosavadní vzhled. Položka *Kóty skříně* je od
+   2026-12-12 jen zapnout / vypnout; pero, barvu a čáru mají kóty skříně z nastavení kót jako ostatní kóty.
+5. **Kóty nábytku běžnou kótou** (pokyn uživatele 2026-12-12 přes koordinátora): v půdorysu nový druh
+   obrysu kóty `cabinet` (skříň + dílec; hrany 0–3 obrys dílce, 4 osa po šířce, 5 osa po hloubce, rohy);
+   při shodě os vyhraje dílec svislý v půdorysu. V řezu osa dílce jen napříč jeho tenkou stranou (police
+   výškově, bok po výkrese). Řetěz v řezu jako v půdorysu: klik na cíl přidá, klik do volna usadí (jeden
+   krok Zpět), Esc vrátí poslední cíl. Odkazová čára kóty k dílci vede od okraje dílce s mezerou.
+6. Číslo kóty mezi dílci téže skříně se nepřepisuje (rozměry mění editor skříně); mezi skříní a stavbou
+   posune celou skříň.

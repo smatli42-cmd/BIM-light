@@ -40,6 +40,33 @@ function boardDims(c: SampleContext, sectionId: string, cabinetId: string) {
     side: s,
   });
   c.run('sectionDim.create', { sectionId, a: ref('left'), b: ref('right'), offset: (top?.at ?? 2200) + 250 });
+  // Řetěz po osách dna a polic (bez tloušťky lamina, pokyn uživatele 2026-12-12) vpravo od skříně.
+  const axes = t.filter((x) => x.edge === 'mid' && x.to - x.from > 1000).sort((a, b) => a.at - b.at);
+  const [a0, a1, ...rest] = axes.map((x) => ({ kind: 'board', cabinetId, boardId: x.boardId, edge: 'axis' }));
+  const right = Math.max(...axes.map((x) => x.to));
+  if (a0 && a1) c.run('sectionDim.create', { sectionId, a: a0, b: a1, chain: rest, offset: right + 400 });
+}
+
+/** Kóta v půdorysu: osa levého boku – osa pravého boku a celková šířka (běžná kóta, dílce skříně). */
+function planDims(c: SampleContext, cabinetId: string) {
+  const sides = (c.model.cabinets?.[cabinetId]?.boards ?? [])
+    .filter((b) => b.orientation === 'side')
+    .sort((a, b) => a.x - b.x);
+  const [l, r] = [sides[0], sides[sides.length - 1]];
+  if (!l || !r) return;
+  const ref = (id: string, edge: number) => ({ outline: 'cabinet', ownerId: cabinetId, boardId: id, edge });
+  c.run('dimension.create', {
+    viewId: c.viewId,
+    kind: 'linear',
+    refs: [ref(l.id, 5), ref(r.id, 5)],
+    offset: 0,
+  });
+  c.run('dimension.create', {
+    viewId: c.viewId,
+    kind: 'linear',
+    refs: [ref(l.id, 3), ref(r.id, 1)],
+    offset: 0,
+  });
 }
 
 export const INTERIER_SCENE: Sample = {
@@ -48,7 +75,8 @@ export const INTERIER_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-12',
   description:
-    'Šatna se šatní skříní S1 (1800 × 2200 × 600, čtyři police) a pohled „Šatna – pohled S1“ ve stylu Nábytek ' +
+    'Šatna se šatní skříní S1 (1800 × 2200 × 600, čtyři police), v půdorysu běžné kóty k osám a lícům boků, ' +
+    'a pohled „Šatna – pohled S1“ ve stylu Nábytek s řetězem po osách polic ' +
     '(1 : 25, kóty skříní po dílcích, skryté hrany čárkovaně). V pohledu výškové kóty k horní hraně skříně ' +
     'a soklu, kóta tloušťky boku, text a popiska dílce. Zkus (?flags=interier): otevři pohled, kótuj – kóta se ' +
     'chytí hran dílců; nástroje Text a Popiska (popiska u dílce předvyplní jeho název); Nastavení zobrazení › ' +
@@ -76,6 +104,7 @@ export const INTERIER_SCENE: Sample = {
     });
     if (!cab || !sec) return;
     boardDims(c, sec, cab);
+    planDims(c, cab);
     c.run('draft.create', {
       sectionId: sec,
       shape: { kind: 'text', at: vec(300, 2650), text: 'ŠATNA – POHLED S1', height: 3.5 },
