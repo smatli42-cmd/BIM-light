@@ -33,7 +33,8 @@ type Part =
   | 'windowTypes'
   | 'cabinets'
   | 'cabinetTypes'
-  | 'itemTypes';
+  | 'itemTypes'
+  | 'elements';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
 
@@ -73,6 +74,8 @@ const HOLDERS: Holders = {
       ? { ...t, materials: Object.fromEntries(entries) }
       : t;
   },
+  // Oplechování koruny stěny (atika, STAV-plocha-strecha P2); ostatní prvky drží materiál přes typ.
+  elements: (e, f) => (e.category === 'wall' && e.coping ? keep(e, { coping: one(e.coping, f) }) : e),
 };
 
 /** Materiály rolí a dílců skříně i těla typu skříně (knihovna skříní). */

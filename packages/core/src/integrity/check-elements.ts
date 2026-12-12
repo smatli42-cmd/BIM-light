@@ -66,6 +66,7 @@ function checkElement(r: Report, o: Owner, el: Element): void {
     checkHeight(r, o, el.height);
     r.element(o, 'roofAttach.roofId', el.roofAttach?.roofId, 'roof');
     r.element(o, 'roofBase.roofId', el.roofBase?.roofId, 'roof');
+    r.ref(o, 'coping.materialId', 'materials', el.coping?.materialId);
   } else if (el.category === 'slab') {
     r.ref(o, 'typeId', 'slabTypes', req(el.typeId));
     if (el.link?.kind === 'room') r.ref(o, 'link.roomId', 'rooms', req(el.link.roomId));

@@ -232,6 +232,9 @@ const STEPS: Migrations = {
   92: (data) => ({ ...data, drains: {} }),
   // 93 → 94 (vývojová fáze): předměty – volný nábytek P1 + P2 – bez převodu dat, jen prázdné seznamy.
   93: (p) => withItems(p),
+  // 94 → 95 (vývojová fáze): plochá střecha P2 – stěna má volitelné `coping` (oplechování), typ desky
+  // `upturn` a `walkable` – nic se nepřevádí (pokyn 2026-12-09).
+  94: (data) => data,
 };
 
 /**
