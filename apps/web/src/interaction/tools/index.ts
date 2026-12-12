@@ -21,6 +21,8 @@ import { RoomTool } from './room-tool.ts';
 import { DormerTool } from './dormer-tool.ts';
 import { RoofWindowTool } from './roof-window-tool.ts';
 import { DrainTool } from './drain-tool.ts';
+import { DrainageLineTool } from './drainage-line-tool.ts';
+import { ScupperTool } from './scupper-tool.ts';
 import { StairTool } from './stair-tool.ts';
 import { RailingTool } from './railing-tool.ts';
 import { CabinetTool } from './cabinet-tool.ts';
@@ -83,6 +85,8 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   dormer: (s) => new DormerTool(s),
   roofWindow: (s) => new RoofWindowTool(s),
   drain: (s) => new DrainTool(s),
+  drainageLine: (s) => new DrainageLineTool(s),
+  scupper: (s) => new ScupperTool(s),
   stair: (s) => new StairTool(s),
   railing: (s) => new RailingTool(s),
   cabinet: (s) => new CabinetTool(s),

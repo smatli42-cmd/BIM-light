@@ -3,7 +3,7 @@ id: plocha-strecha
 nazev: Plochá střecha a spády
 oddil: Prvky stavby
 poradi: 45
-nastroje: [drain]
+nastroje: [drain, drainageLine, scupper]
 skupiny: [Plochá střecha]
 ---
 **Plochá střecha** (sklon do 5°) je v BIM-light **deska s funkcí Střecha** – jako v Archicadu. Má skladbu jako
@@ -47,9 +47,28 @@ Ukázka [atika](ukazka:atika).
 - **Kontrola** (Kontrola podlaží, dotaz `model.check`): atika nižší než vytažení hydroizolace; u **pochozí**
   střechy (Editor typů › *Pochozí*) atika nižší než 1000 mm bez zábradlí 1000 mm do 1 m od hrany.
 
+## Vpusti, přepady a kontrola odvodnění
+
+Zatím za přepínačem `?flags=odvodneni`. Ukázka [odvodnění](ukazka:odvodneni). Vše je v info boxu střechy,
+sekce **Spád**.
+
+- **Typy vpustí:** *Nový typ* vytvoří V1, V2… (druh jednoúrovňová / dvouúrovňová / vyhřívaná / podtlaková,
+  DN). U každé vpusti vyber typ; značka se kreslí u kroužku. Obsah › Výkazy › **Výpis vpustí** sečte kusy
+  podle typů.
+- **Pojistný přepad** (chrlič): *Osadit přepad…* a klik k atice. Do atiky přijde otvor 200 × 100 se spodní
+  hranou 50 mm nad povrchem v místě kliku; AI ho bez bodu osadí do nejnižšího místa u atiky. Výkres střechy
+  kreslí chrlič přes atiku se šipkou ven. Velikost a výšku změníš jako u otvoru.
+- **Dělicí čáry spádu:** *úžlabí*, *kontraspád*, *hřbet* a dva kliky (konce čáry; přichytí se k vpusti).
+  Úžlabí odvede vodu z boků k čáře a po ní k nižšímu konci (spád podél čáry výchozí hlavní / √2, AI zadá
+  jiný). Kontraspád je úžlabí podél překážky (atika, prostup). Hřbet je **rozháněcí klín** za prostupem:
+  vodorovný, boky 10 %. Plochy se přepočtou, povrch zůstane spojitý.
+- **Kontrola odvodnění** (v sekci Spád, v Kontrole podlaží a dotazem `roof.drainageCheck`): méně než 2 vpusti
+  bez přepadu; vpusť blíž než 1 m k atice nebo prostupu; plocha k vpusti nad 250 m² (DN 100, jiné DN úměrně);
+  spád pod 1,75 %; úžlabí pod 0,5 %; přepad výš nad nejnižším místem u atik než vytažení hydroizolace.
+  Hranice mění AI příkazem `project.setDrainageRules`.
+
 ## Zatím ne
 
-Přepady, typy vpustí a kontrola odvodnění, vzory skladeb
-(obrácená, zelená, terasa) přijdou v dalších etapách. Otvory v desce se spádem se ve 3D zatím nevyřezávají.
+Vzory skladeb (obrácená, zelená, terasa) přijdou v další etapě. Chrlič se ve 3D zatím nekreslí, jen otvor. Otvory v desce se spádem se ve 3D zatím nevyřezávají.
 
 <!-- generuje: prikazy Plochá střecha -->

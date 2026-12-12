@@ -14,6 +14,12 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   short: '↔',
   parapet: '▔',
   fallGuard: '⚠',
+  drainCount: '◎',
+  drainEdge: '◎',
+  drainArea: '◎',
+  slope: '↘',
+  valley: '↘',
+  scupper: '⤳',
 };
 
 interface IntegrityResult {
