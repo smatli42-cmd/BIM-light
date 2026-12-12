@@ -39,6 +39,8 @@ export interface ScreenOptions {
   guides: boolean;
   /** Krok kurzoru mimo body prvků (mm); 0 = vypnuto. */
   step: number;
+  /** Krok úhlu při otáčení (°, Otočit a radiální Pole; Shift = volný úhel). */
+  rotateStep: number;
   /** Skutečná tloušťka čar (jinak vlasové). */
   trueWeight: boolean;
   /** Průchozí materiál: stejný materiál sousedních stěn bez dělicí čáry. */
@@ -75,6 +77,7 @@ export const DEFAULT_SCREEN: ScreenOptions = {
   snap: true,
   guides: true,
   step: 0,
+  rotateStep: 45,
   trueWeight: true,
   mergeMaterials: true,
   isolate: false,
