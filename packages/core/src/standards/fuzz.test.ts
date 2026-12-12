@@ -114,7 +114,7 @@ describe(`${P}: vlastnosti převzetí nad náhodnými projekty`, () => {
       expect(c.target.model, why).toBe(after);
     }
     expect(applied).toBeGreaterThan(100);
-  });
+  }, 60_000); // 220 náhodných projektů trvá ~17 s, v rychlé kontrole pod zátěží víc (fronta SO-3).
 
   it(`${P}.2: uložení do šablony nezmění projekt, šablona zůstane celistvá a bez prvků`, () => {
     for (let seed = 1; seed <= 80; seed++) {

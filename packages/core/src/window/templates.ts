@@ -1,6 +1,6 @@
 // Šablony oken a dveří (rozbor část 4): běžné české rozměry stavebního otvoru, vše vymyšlené, bez výrobců.
 import { panel, split, type GridNode } from '../panel-grid/types.ts';
-import type { WindowKind, WindowShape, WindowType } from './types.ts';
+import type { RoofWindowSpec, WindowKind, WindowShape, WindowType } from './types.ts';
 
 export interface WindowTemplate {
   readonly key: string;
@@ -15,6 +15,8 @@ export interface WindowTemplate {
   readonly railing?: number;
   readonly frame?: Partial<WindowType['frame']>;
   readonly threshold?: number;
+  /** Střešní okno (roof-templates.ts). */
+  readonly roof?: RoofWindowSpec;
 }
 
 const os = panel('tilt-turn');
@@ -222,5 +224,5 @@ export const WINDOW_TEMPLATES: readonly WindowTemplate[] = [
   },
 ];
 
-export const templateByKey = (key: string): WindowTemplate | undefined =>
+export const plainTemplateByKey = (key: string): WindowTemplate | undefined =>
   WINDOW_TEMPLATES.find((t) => t.key === key);

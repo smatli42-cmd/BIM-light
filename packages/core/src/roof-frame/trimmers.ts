@@ -9,6 +9,7 @@
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { EdgeLine } from '../roof/edge-lines.ts';
 import { roofHoles } from '../roof/holes.ts';
+import { roofWindowHoles } from '../roof-window/cut.ts';
 import type { RoofPlane } from '../roof/planes.ts';
 import { insidePoly, section, type FrameCtx, type MemberSpec } from './spec.ts';
 
@@ -30,7 +31,7 @@ const centroid = (p: readonly Vec2[]): Vec2 => ({
 /** Otvory ve střeše, jejichž střed leží v rovině p (obdélník v souřadnicích okapu). */
 export function planeHoles(ctx: FrameCtx, p: RoofPlane, e: EdgeLine): PlaneHole[] {
   if (!ctx.s.trimmers) return [];
-  return roofHoles(ctx.model, ctx.roof.id)
+  return [...roofHoles(ctx.model, ctx.roof.id), ...roofWindowHoles(ctx.model, ctx.roof.id)]
     .map((h, i) => ({ h, i }))
     .filter(({ h }) => insidePoly(centroid(h), p.polygon))
     .map(({ h, i }) => {

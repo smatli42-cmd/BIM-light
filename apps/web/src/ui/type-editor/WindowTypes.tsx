@@ -14,21 +14,20 @@ function List({ s, current }: { s: Session; current: string | null }) {
   const types = Object.values(s.model.windowTypes).sort((a, b) =>
     a.mark.localeCompare(b.mark, 'cs', { numeric: true }),
   );
-  const group = (kind: 'window' | 'door', title: string) => (
+  // Střešní okna zvlášť (Rozhodl Code 48): jdou jen do střechy, náhled je ukazuje ve střeše.
+  const group = (keep: (t: WindowType) => boolean, title: string) => (
     <>
       <h3>{title}</h3>
-      {types
-        .filter((t) => t.kind === kind)
-        .map((t) => (
-          <button
-            key={t.id}
-            data-testid={`window-type-${t.mark}`}
-            class={t.id === current ? 'active' : ''}
-            onClick={() => ((s.typeEditor = t.id), s.changed())}
-          >
-            <strong>{t.mark}</strong> {t.name}
-          </button>
-        ))}
+      {types.filter(keep).map((t) => (
+        <button
+          key={t.id}
+          data-testid={`window-type-${t.mark}`}
+          class={t.id === current ? 'active' : ''}
+          onClick={() => ((s.typeEditor = t.id), s.changed())}
+        >
+          <strong>{t.mark}</strong> {t.name}
+        </button>
+      ))}
     </>
   );
   return (
@@ -50,8 +49,9 @@ function List({ s, current }: { s: Session; current: string | null }) {
           </option>
         ))}
       </select>
-      {group('window', 'Okna')}
-      {group('door', 'Dveře')}
+      {group((t) => t.kind === 'window' && !t.roof, 'Okna')}
+      {types.some((t) => t.roof) && group((t) => !!t.roof, 'Střešní okna')}
+      {group((t) => t.kind === 'door', 'Dveře')}
     </div>
   );
 }

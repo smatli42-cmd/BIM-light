@@ -11,6 +11,7 @@ export type Operation =
   | 'tilt-turn' // otvíravě-sklopné
   | 'top-hung' // vyklápěcí (závěsy nahoře)
   | 'pivot' // kyvné (vodorovná osa uprostřed)
+  | 'pivot-top-hung' // výklopně-kyvné (střešní okno: vyklopí se ven, otočí se k mytí)
   | 'slide' // posuvné
   | 'lift-slide' // zdvižně-posuvné (HS portál)
   | 'door' // dveřní křídlo otvíravé
@@ -24,6 +25,7 @@ export const OPERATIONS: readonly Operation[] = [
   'tilt-turn',
   'top-hung',
   'pivot',
+  'pivot-top-hung',
   'slide',
   'lift-slide',
   'door',
@@ -38,6 +40,7 @@ export const OPERATION_NAMES: Readonly<Record<Operation, string>> = {
   'tilt-turn': 'otvíravě-sklopné',
   'top-hung': 'vyklápěcí',
   pivot: 'kyvné',
+  'pivot-top-hung': 'výklopně-kyvné',
   slide: 'posuvné',
   'lift-slide': 'zdvižně-posuvné',
   door: 'dveřní otvíravé',

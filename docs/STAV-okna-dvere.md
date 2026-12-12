@@ -334,6 +334,59 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     2026-12-11 přes koordinátora; u nábytku si uživatel přál podrobnost ve Studii). Dřívější „jen hlavní
     směr“ (Archicad zjednodušené) je volba stylu: položka `window.viewOpening`, volba `mainOnly`
     („Jen hlavní směr“), výchozí vypnutá ve všech podrobnostech. Formát dat beze změny.
+44. Střešní okna E1 (návrh `docs/navrh-stresni-okna.md`, schválen 2026-12-11) – odchylky od jeho Rozhodl
+    Code: okno zůstává druhem `window` s volitelnou částí typu `roof` a otvor ve střeše s volitelnou polohou
+    `roofPlace` (kolmý řez) místo pole `cut` – formát jen přibývá, `SCHEMA_VERSION` beze změny. Rozměr typu
+    = stavební otvor jako u okna ve stěně; rám = otvor − spára 25 ze všech stran, označení 78/118 = rám v cm
+    (bod 2). Horní líc rámu 20 mm nad horním lícem střechy (`raise`, zapuštěné −20), lemování až v E2
+    (bod 8). SH = spodní hrana rámu na jeho spodní ploše nad podlažím (bod 5). Popis v půdorysu pod oknem
+    směrem k okapu, čitelně podél okapu. Ukázka zatím jen ve scéně `stresni-okna`, do domu až po zapnutí
+    přepínače (zlaté snímky).
+45. Střešní okna E2: značka otevírání střešního okna v pohledu a řezu jde stejnými položkami jako okna
+    ve stěně (`window.viewOpening`, výchozí drobně čárkovaně podle připomínky 2026-12-10) – ne plnou čarou
+    jako v návrhu bod 7; zvenku je otevírání „k pozorovateli“. Lemování = prstenec 60 mm za stavební otvor od
+    horního líce krytiny po 10 mm nad rám (položka `roofWindow.flashing`). Kontroly: hranice v projektu
+    (`roofWindowRules`), výlez (`roof.exit`) bez kontroly výšek. Výkres střechy (pohled shora) a kontrola
+    „výměna potřebná, ale v krovu vypnutá“ odloženy – krov výměny dělá vždy.
+46. Střešní okna E3: předvolba „Výpis střešních oken“ je výchozí výkaz nového projektu; starší projekty ji
+    nedostanou (vývojová fáze bez migrací), přidá se ručně. Otvor v IFC je hranol stavebního otvoru kolmo
+    ke střeše přes celou skladbu (ostění se nezapisuje), IfcRelVoidsElement ke IfcRoof; svislé otvory
+    vikýře v IFC zatím ne. Přesun okna = posun obrysu převedený na posun v rovině a nové SH (každý příkaz,
+    který posune obrys; otočení a zrcadlení přesune jen střed, okno zůstane rovnoběžné s okapem). Sekce „Ve střeše“ v editoru typu čeká na vzor z Arditu (pracovní postup).
+47. Střešní okna – chyba od uživatele 2026-12-11 („nejde vložit“): nástroj (půdorys i 3D) staví okno středem
+    do bodu kliku a SH dopočte (`roofWindow.place › atPoint`); SH z info boxu se použije, jen když je vyplněná.
+    Příkaz bez `atPoint` dál bere SH z typu (návrh 3.2), aby AI a ukázky zůstaly beze změny.
+48. Střešní okna – chyba od uživatele 2026-12-12 („jdou vložit jen do stěny, editor ukazuje okno ve stěně“):
+    o hostiteli rozhoduje typ (Revit / Archicad). Typ se sekcí „ve střeše“ nepřijme `window.place` ani
+    `opening.setFill`; nástroj Okno ho nabízí ve skupině „Střešní okna“ a jeho volba přepne na nástroj Střešní
+    okno; info box okna ve stěně ho nenabídne; editor typů má skupinu Střešní okna. Náhled typu (půdorys i 3D)
+    = výsek pultové střechy 35° se skladbou prvního typu střechy z knihovny, okno kolmo k rovině s ostěním.
+49. Střešní okna – pokyn uživatele 2026-12-12 („okno je zapuštěné, obložení bez tloušťky, prosvítá střecha“).
+    Model podle technického listu kyvného okna (zdroj: řez rámem v listu výrobce, rozměry ověřené u dvou
+    výrobců; obrázky do repa ne): rám dřevo 45 × 130 mm, křídlo 45 mm, izolační sklo 26 mm lícem v úrovni
+    horního líce rámu, hliníkové krycí profily 17 mm nad rámem s lemem 47 mm po boku, lemování = límec kolem
+    rámu + plech na krytině (bok 120, spodní zástěra 200, nahoře 150 mm; plochá krytina 90/90/150).
+    Standardní montáž: spodní líc rámu 49 mm pod horním lícem latí (ryska na rámu; pole typu `seat`);
+    zapuštěná (`mount: recessed`) o 40 mm níž. Dřívější pole `raise` zrušeno (vývojová fáze, bez migrace).
+    Vnitřní obložení = samostatný díl typu (`roof.lining`): materiál z knihovny (výchozí Sádrokarton) a
+    tloušťka (výchozí 12,5 mm – drážka rámu pro sádrokarton); nahoře vodorovně, dole svisle podle ostění.
+    Vnitřní líc obložení = rovina ostění u rámu, skladba střechy se prořízne na jeho vnější líc, takže
+    ostění je uzavřené a skladba neprosvítá (test 3D i řezu). V řezu se obložení šrafuje svým materiálem.
+    Osvětlení místnosti (`room.daylight`) bere střed okna na vnitřním líci střechy (rám nad krytinou leží
+    u okapu dál ven, než je otvor v podhledu).
+    Připomínka uživatele 2026-12-12 („vnitřní části se špatně zobrazují, prvky nejsou uzavřené“): všechny
+    díly okna (rám, křídlo, sklo, profily, lemování, obložení) jsou uzavřená tělesa s plochami ven; skladba
+    střechy končí 1 mm za vnějším lícem obložení (`LINING_GAP`) a plech lemování je 1 mm nad krytinou – plochy
+    neleží v jedné rovině, ve 3D se nestřídají v pruzích. Testy uzavřenosti a „žádná plocha na skladbě“.
+50. Čára nad rovinou řezu – připomínka uživatele 2026-12-12 („dvojčerchovaná je moc velká, udělej kratší
+    verzi jako u čárkované“): nový typ `dash-double-dot-fine` „dvojčerchovaná drobná“ (3 / 0,5 / 0,25 / 0,5 /
+    0,25 / 0,5 mm na papíře, perioda pětina dvojčerchované) je výchozí ve významu čáry „Nad rovinou řezu“
+    (střešní okno v půdorysu i stěny, desky, střechy, trámy a otvory nad řezem) a „Schodiště a zábradlí nad
+    rovinou řezu“. Rozhodnutí U1 (nad řezem dvojčerchovaně) platí, mění se jen délka úseků; původní
+    dvojčerchovaná zůstává v knihovně a jde zvolit ve stylu. Uložené projekty si svou tabulku významů čar
+    nechávají (změna jen pro nové projekty a ukázky). Připomínky 2026-12-12: značka otevírání střešního okna
+    (úhlopříčky) jemnou čárkovanou (význam „Zakryté“, `dashed-fine`), obrys dál nad řezem; lemování nad
+    krytinou viditelné jen 50 mm kolem rámu (`roof.flashingWidth`), zbytek je pod krytinou.
 
 ## Další krok (čeká na uživatele)
 

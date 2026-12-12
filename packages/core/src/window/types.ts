@@ -136,6 +136,49 @@ export interface WindowType {
   readonly frameless?: boolean;
   /** Překlad nad otvorem (řez); chybí = bez překladu (typy z doby před 2026-12-07). */
   readonly lintel?: WindowLintel;
+  /**
+   * Střešní okno (návrh střešních oken 3.1): okno osazené kolmo do roviny střechy; chybí = okno ve stěně.
+   * Rozměr typu zůstává stavební otvor (jako u ostatních oken), rám = otvor − 2 × spára.
+   */
+  readonly roof?: RoofWindowSpec;
+}
+
+/** Tvar roviny ostění střešního okna: vodorovně, svisle, kolmo k rovině střechy. */
+export type RoofRevealPlane = 'horizontal' | 'vertical' | 'normal';
+export const ROOF_REVEAL_PLANES: readonly RoofRevealPlane[] = ['horizontal', 'vertical', 'normal'];
+
+/** Údaje střešního okna v typu (návrh střešních oken 3.1, Rozhodl Code 3, 8). */
+export interface RoofWindowSpec {
+  /** Ostění pod rámem: nahoře, dole (boky kolmo k rovině střechy). */
+  readonly reveal: { readonly top: RoofRevealPlane; readonly bottom: RoofRevealPlane };
+  /** Lemování podle krytiny (výpis, 3D): profilovaná, plochá, bez. */
+  readonly flashing: 'profiled' | 'flat' | 'none';
+  /** Viditelná šíře lemování nad krytinou kolem rámu (mm); chybí = 50 (zbytek je pod krytinou). */
+  readonly flashingWidth?: number;
+  /** Povolený sklon střechy (°) – kontrola. */
+  readonly slopeMin: number;
+  readonly slopeMax: number;
+  /** Ovládání: madlo nahoře / klika dole (výchozí výška spodní hrany 1000 / 1200). */
+  readonly control: 'top' | 'bottom';
+  /** Rozměrový kód (volný text, např. „78/118“ nebo kód výrobce). */
+  readonly code: string;
+  /** Výlez na střechu: bez kontroly výšky spodní a horní hrany (není okno na výhled). */
+  readonly exit?: boolean;
+  /** Montáž: standardní (rám nad krytinou), zapuštěná (o 40 mm níž); chybí = standardní. */
+  readonly mount?: 'standard' | 'recessed';
+  /**
+   * Spodní líc rámu pod horním lícem latí při standardní montáži (mm, ryska na rámu; Rozhodl Code 49);
+   * chybí = 49 (frame.ts ROOF_SEAT).
+   */
+  readonly seat?: number;
+  /** Vnitřní obložení ostění (Rozhodl Code 49); chybí = sádrokarton 12,5 mm. */
+  readonly lining?: RoofWindowLining;
+}
+
+/** Vnitřní obložení střešního okna: materiál z knihovny (null = Sádrokarton) a tloušťka desky (mm). */
+export interface RoofWindowLining {
+  readonly materialId: Id | null;
+  readonly thickness: number;
 }
 
 /** Výplň otvoru = instance okna / dveří. */

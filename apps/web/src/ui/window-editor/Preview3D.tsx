@@ -9,7 +9,9 @@ export function Preview3D({ t, outside }: { t: WindowType; outside: boolean }) {
   const orbit = useRef<Orbit>({ yaw: 0, pitch: 0.25, dist: 2.6 });
   useEffect(() => {
     orbit.current.yaw = outside ? -0.5 : Math.PI + 0.5;
-  }, [outside]);
+    // Střešní okno ve střeše (Rozhodl Code 48): zvenku shora na krytinu, zevnitř zespodu z podkroví.
+    if (t.roof) orbit.current.pitch = outside ? 0.7 : -0.45;
+  }, [outside, t.roof]);
   useEffect(() => {
     const canvas = ref.current;
     return (canvas && mountPreview(canvas, t, orbit.current)) || undefined;

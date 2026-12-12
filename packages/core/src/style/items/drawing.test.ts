@@ -42,7 +42,7 @@ describe('návrh nastavení zobrazení 2: položky kresby mění výkres', () =>
     s.run('display.setLineMeanings', { styleId: s.styleId(), meanings: { above: { pen: 2 } } });
     expect([...pens()]).toEqual([2]);
     expect(new Set(s.lines(/^stěna nad řezem/).map((l) => l.stroke.lineType))).toEqual(
-      new Set(['dash-double-dot']),
+      new Set(['dash-double-dot-fine']),
     );
   });
 
@@ -84,7 +84,8 @@ describe('návrh nastavení zobrazení 2: položky kresby mění výkres', () =>
   it(`${K} 2.1: zakrytá hrana (otvor pod rovinou řezu) bere čáru z významu „zakrytá hrana“`, () => {
     const s = scene();
     s.run('view.setCutPlane', { viewId: s.viewId, height: 2500 });
-    const below = () => s.lines(/^otvor mimo řez/).filter((l) => l.stroke.lineType !== 'dash-double-dot');
+    const below = () =>
+      s.lines(/^otvor mimo řez/).filter((l) => l.stroke.lineType !== 'dash-double-dot-fine');
     expect(below().some((l) => l.stroke.lineType === 'dashed')).toBe(true);
     s.run('display.setItems', {
       styleId: s.styleId(),
