@@ -6,6 +6,7 @@ import {
   pickSymbolShape,
   pointsNeeded,
   snapSymbolPoint,
+  symbolUnderlay,
   typeSymbol,
   type Id,
   type SymbolDetail,
@@ -67,7 +68,10 @@ export function setHover(s: Session, p: Vec2 | null) {
 /** Platná značka typu pro podrobnost okna (vlastní nebo generovaná). */
 export function currentSymbol(s: Session, st: SymbolEditorState) {
   const t = s.model.itemTypes[st.typeId];
-  return t ? typeSymbol(t, st.detail) : null;
+  if (!t) return null;
+  const sym = typeSymbol(t, st.detail);
+  // Podklad: průmět 3D geometrie typu (P3 1) – jen k přichycení a kreslení, neukládá se.
+  return { ...sym, guides: symbolUnderlay(t, sym.width, sym.depth) };
 }
 
 export function setEditor(s: Session, change: Partial<SymbolEditorState>) {
@@ -111,7 +115,7 @@ export function symbolClick(s: Session, p: Vec2, tol: number) {
     s.changed();
     return;
   }
-  const q = snapSymbolPoint(p, sym.shapes, tol);
+  const q = snapSymbolPoint(p, sym.shapes, tol, sym.guides);
   const first = st.draft[0];
   st.draft = [...st.draft, q];
   const need = pointsNeeded(st.tool);

@@ -38,6 +38,25 @@ export function typeSymbol(t: ItemType, detail: SymbolDetail) {
   return { custom: false, width: s.width, depth: s.depth, shapes };
 }
 
+/**
+ * Podklad editoru značky (připomínka uživatele 2026-12-12, P3 1): půdorysný průmět všech hran 3D těles typu
+ * natažený na rozměr značky `width` × `depth`. Tělesa jsou kvádry v osách předmětu, takže průmět všech hran
+ * = obdélník každého tělesa (svislé hrany padnou do rohů). Jen pro kreslení – neukládá se ani nekreslí.
+ */
+export function symbolUnderlay(t: ItemType, width: number, depth: number): Vec2[][] {
+  const tpl = templateOf(t.source.template);
+  const s = tpl.build(fullParams(tpl, t.params));
+  const [sx, sy] = [width / s.width, depth / s.depth];
+  return s.boxes
+    .filter((b) => b.dx > 0 && b.dy > 0 && b.dz > 0)
+    .map((b) => [
+      { x: b.x * sx, y: b.y * sy },
+      { x: (b.x + b.dx) * sx, y: b.y * sy },
+      { x: (b.x + b.dx) * sx, y: (b.y + b.dy) * sy },
+      { x: b.x * sx, y: (b.y + b.dy) * sy },
+    ]);
+}
+
 /** Tvar čáry / výplně kusu jako body v soustavě předmětu (natažené na rozměr kusu). */
 export type FlatShape =
   | {

@@ -1,5 +1,5 @@
 // Náhled značky v editoru (STAV-predmety P2 4): soustava předmětu ve skutečné velikosti, čelo dole, obálka
-// kusu čárkovaně, tvary podle role (obrys silněji, zakrytá čárkovaně), výplně, vybraný tvar zvýrazněný
+// kusu čárkovaně, pod ní tence modře průmět 3D geometrie typu (podklad P3 1), tvary podle role (obrys silněji, zakrytá čárkovaně), výplně, vybraný tvar zvýrazněný
 // a rozkreslený tvar s bodem pod myší. Klik / dvojklik předá body stavu okna.
 import { flatten, snapSymbolPoint, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
@@ -64,11 +64,16 @@ export function SymbolCanvas({ s, st }: { s: Session; st: SymbolEditorState }) {
       onDblClick={() => finishSymbolDraft(s)}
       onMouseMove={(e) => {
         const { p, tol } = at(e);
-        setHover(s, st.tool === 'select' ? null : snapSymbolPoint(p, sym.shapes, tol));
+        setHover(s, st.tool === 'select' ? null : snapSymbolPoint(p, sym.shapes, tol, sym.guides));
       }}
       onMouseLeave={() => setHover(s, null)}
     >
       <rect class="envelope" x={0} y={0} width={sym.width} height={sym.depth} />
+      <g class="underlay" data-testid="item-symbol-underlay">
+        {sym.guides.map((g, i) => (
+          <path key={i} d={path(g, true)} />
+        ))}
+      </g>
       <Shapes s={s} st={st} />
       {draft.length > 0 && <path class="draft" d={path(draft, false)} />}
       {draft.map((p, i) => (

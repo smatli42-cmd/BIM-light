@@ -90,3 +90,28 @@ Uživatel 2026-12-12: půdorysné značky mají být editovatelné, v pohledu �
 Hotovo na větvi `nahledy/predmety` (SCHEMA 93 = main 92 + předměty): body 1–6 akceptačního listu, ukázka
 `?ukazka=predmety` (11 předmětů, konferenční stolek s vlastní oválnou značkou), nápověda „Vlastní značka
 typu“, e2e `predmety.spec.ts`, krok AI scénáře (ložnice, vlastní značka).
+
+## P3 – akceptační list (připomínky uživatele k náhledu 333475f2, 2026-12-12)
+
+1. Editor značky ukazuje pod kreslením tence modře **podklad**: půdorysný průmět všech hran 3D těles typu
+   (ne jen obrys), natažený na velikost značky. Body se přichytí na rohy a hrany podkladu. Podklad se neukládá
+   a do výkresu se nekreslí.
+2. **Mezerník** u vybraného nábytku (předměty i skříně, i víc najednou) otočí výběr o 90° proti směru hodin
+   kolem středu společného obdélníku půdorysů; příkaz `item.rotate90` (clockwise = po směru), jeden krok
+   Zpět, krok ve scénáři AI. Mezerník při vkládání otočí předmět o 90° (natočení v info boxu) a volnou skříň
+   kolem bodu kliku; skříň u stěny natočí stěna.
+3. **Výška nad podlahou (mm)** předmětu i skříně v info boxu (`item.update` / `cabinet.update` › elevation);
+   zvedne tělesa, takže platí ve 3D, řezu i pohledu.
+
+## Rozhodl Code P3 (k potvrzení)
+
+13. Podklad editoru = obdélníky těles šablony (tělesa jsou kvádry v osách předmětu, průmět všech hran je
+    právě jejich obdélník). Přichycení: bod značky / roh podkladu → hrana podkladu → mřížka 10 mm.
+14. Mezerník otáčí proti směru hodin (Revit). U výběru s víc kusy se otáčí kolem středu jejich společného
+    obdélníku, takže sestava (stůl se židlemi) drží pohromadě. Nástroj Otočit s libovolným úhlem dělá jiná
+    session pro celý program.
+
+## P3 – stav
+
+Hotovo na `nahledy/predmety`: body 1–3, testy `item/rotate90.test.ts`, `symbol*.test.ts`, e2e
+`predmety.spec.ts` (P3 2, 3 a podklad v P2 4), krok scénáře AI, nápověda.

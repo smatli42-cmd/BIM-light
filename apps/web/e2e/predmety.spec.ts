@@ -6,7 +6,13 @@ import { openFlag } from './nabytek-helpers.ts';
 
 type Listing = {
   types: { id: string; params: Record<string, unknown> }[];
-  items: { id: string; mirrored: boolean; params: Record<string, unknown> }[];
+  items: {
+    id: string;
+    mirrored: boolean;
+    rotation: number;
+    elevation: number;
+    params: Record<string, unknown>;
+  }[];
 };
 const list = (page: import('./base.ts').Page) =>
   page.evaluate(() => window.__bim!.query('item.list', {}) as Listing);
@@ -66,6 +72,8 @@ test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctr
       };
     });
   const generated = (await symbol()).shapes.length;
+  // P3 1: podklad = průmět 3D geometrie typu (židle: sedák, opěradlo, nohy), neukládá se.
+  expect(await page.getByTestId('item-symbol-underlay').locator('path').count()).toBeGreaterThan(2);
   await page.getByTestId('item-symbol-tool-rect').click();
   const box = (await page.getByTestId('item-symbol-canvas').boundingBox())!;
   await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.4);
@@ -82,7 +90,32 @@ test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctr
   // Kontrola rozdílu: okno si po otevření vezme fokus – Escape hned zavře okno, ne výběr ve výkresu.
   await page.getByTestId('item-symbol-close').click();
   await page.getByTestId('item-symbol-edit').click();
+  await expect(page.getByTestId('item-symbol-editor')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('item-symbol-editor')).toHaveCount(0);
   await expect(page.getByTestId('item-info')).toBeVisible();
+});
+
+test('STAV-predmety P3 2, 3: mezerník otočí vkládaný i vybraný předmět o 90°, výška nad podlahou v info boxu', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=predmety');
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  await page.getByTestId('tool-item').click();
+  await page.getByTestId('item-new-template').selectOption('chair');
+  await clickAt(page, 0, 0);
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('item-new-rotation')).toHaveValue('90');
+  await clickAt(page, 2000, 0);
+  await expect.poll(async () => (await list(page)).items.map((i) => i.rotation)).toEqual([0, 90]);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 0, -260);
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await list(page)).items[0]?.rotation).toBe(90);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await list(page)).items[0]?.rotation).toBe(0);
+  await page.getByTestId('item-elevation').fill('450');
+  await page.getByTestId('item-elevation').press('Enter');
+  await expect.poll(async () => (await list(page)).items[0]?.elevation).toBe(450);
 });

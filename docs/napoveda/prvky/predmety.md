@@ -17,6 +17,7 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 ## Jak vložit
 
 1. Nástroj **Předmět** v paletě vlevo; v info boxu vyber šablonu ze seznamu a natočení čela (0 = čelo dolů).
+   **Mezerník** otočí vkládaný předmět o 90°.
 2. Klikni do půdorysu: bod kliku je **střed zadní hrany** – předmět stojí zády k bodu, čelem do místnosti.
 3. První kus šablony založí **typ** (Ž1, K1, S1, P1, L1, NS1, KO1, TV1…); další kusy ho použijí.
    Rohová pohovka má lehátko vlevo; **zrcadlením** ho dáš vpravo.
@@ -28,6 +29,10 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
   (delší stůl se 6 židlemi vedle běžného). Nový typ vznikne jen výslovně (duplikovat typ).
 - Nesmyslné hodnoty program odmítne s vysvětlením (výška sedu nad výškou židle, 8 židlí ke krátkému stolu).
 - Natočení, zrcadlení (područka a přehyb přikrývky na druhé straně), posun, kopie a mazání jako u ostatních prvků.
+- **Mezerník** otočí vybraný nábytek o 90° – předměty i skříně, víc kusů najednou kolem jejich společného
+  středu (stůl se židlemi zůstane pohromadě). Ctrl+Z vrátí.
+- **Výška nad podlahou** (mm) v info boxu zvedne předmět i skříň (nástěnná polička, závěsná skříňka); projeví
+  se ve 3D, v řezu i v pohledu.
 
 ## Jak se kreslí
 
@@ -50,7 +55,9 @@ boxu u typu klikni **Upravit značku…**.
 - Nástroje: **Vybrat** (klik vybere čáru nebo výplň, Delete ji smaže), **Čára** (body klikáním, dvojklik nebo
   Enter dokončí, klik do prvního bodu čáru uzavře), **Obdélník** (dva rohy), **Oblouk** (začátek, bod na
   oblouku, konec), **Výplň** (body obrysu). Role čáry: obrys, vnitřní, zakrytá (čárkovaně). Body se
-  přichytávají na body značky a na mřížku 10 mm.
+  přichytávají na body značky, na rohy a hrany podkladu a na mřížku 10 mm.
+- **Podklad:** tence modře je vidět průmět celé 3D geometrie typu (deska, nohy, sedák…), podle kterého značku
+  obkreslíš. Podklad se neukládá a ve výkresu není.
 - Značka se kreslí ve velikosti, ve které jsi ji nakreslil; kus s jinou šířkou nebo hloubkou ji **natáhne**.
 - **Obnovit generovanou** vrátí značku ze šablony (pak se zase mění s parametry). Každá úprava jde vrátit Ctrl+Z.
 - Barvu výplně nastavíš v Nastavení zobrazení › Předmět – výplň.
@@ -58,6 +65,7 @@ boxu u typu klikni **Upravit značku…**.
 ## Pro AI
 
 Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;
-`item.symbol` platnou značku typu pro podrobnost. Příkazy `item.place`, `item.update`, `item.delete`,
+`item.symbol` platnou značku typu pro podrobnost. Příkazy `item.place`, `item.update`, `item.rotate90`
+(otočit předměty a skříně o 90°), `item.delete`,
 `itemType.create`, `itemType.update`, `itemType.duplicate`, `itemType.delete`, `itemType.setSymbol`,
 `itemType.resetSymbol`.

@@ -68,3 +68,18 @@ describe(N, () => {
     expect(pickSymbolShape([SQ, fill], { x: 200, y: 200 }, 10)).toBe(-1);
   });
 });
+
+describe('STAV-predmety P3 1: podklad editoru značky', () => {
+  const ring = [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+    { x: 100, y: 50 },
+    { x: 0, y: 50 },
+  ];
+
+  it('STAV-predmety P3 1: přichytí se na roh podkladu, pak na jeho hranu, jinak mřížka', () => {
+    expect(snapSymbolPoint({ x: 97, y: 48 }, [], 5, [ring])).toEqual({ x: 100, y: 50 });
+    expect(snapSymbolPoint({ x: 43, y: 52 }, [], 5, [ring])).toEqual({ x: 43, y: 50 });
+    expect(snapSymbolPoint({ x: 43, y: 72 }, [], 5, [ring])).toEqual({ x: 40, y: 70 });
+  });
+});

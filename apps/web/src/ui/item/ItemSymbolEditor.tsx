@@ -5,7 +5,7 @@
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Seg } from '../stair/StairFields.tsx';
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useSession } from '../use-session.ts';
 import {
   closeSymbolEditor,
@@ -140,7 +140,8 @@ export function ItemSymbolEditor({ s }: { s: Session }) {
 /** Okno si po otevření vezme fokus – klávesy (Esc, Enter, Delete, Ctrl+Z) jdou do okna, ne do výkresu. */
 function Dialog({ s, st }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => ref.current?.focus(), [st.typeId]);
+  // Hned po vykreslení (ne až po malbě): Esc stisknutý těsně po otevření už jde do okna.
+  useLayoutEffect(() => ref.current?.focus(), [st.typeId]);
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeSymbolEditor(s)}>
       <div

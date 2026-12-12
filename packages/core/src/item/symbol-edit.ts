@@ -22,13 +22,36 @@ function snapPoints(shapes: readonly SymbolShape[]): Vec2[] {
   });
 }
 
-/** Bod přichycený na nejbližší bod značky (do `tol` mm), jinak na mřížku 10 mm. */
-export function snapSymbolPoint(p: Vec2, shapes: readonly SymbolShape[], tol: number): Vec2 {
+/**
+ * Bod přichycený na nejbližší bod značky nebo roh podkladu `guides` (do `tol` mm), pak na hranu podkladu,
+ * jinak na mřížku 10 mm.
+ */
+export function snapSymbolPoint(
+  p: Vec2,
+  shapes: readonly SymbolShape[],
+  tol: number,
+  guides: readonly (readonly Vec2[])[] = [],
+): Vec2 {
   let best: Vec2 | null = null;
-  for (const q of snapPoints(shapes))
+  for (const q of [...snapPoints(shapes), ...guides.flat()])
     if (dist(p, q) <= tol && (!best || dist(p, q) < dist(p, best))) best = q;
   if (best) return best;
+  const onEdge = nearestOnRings(p, guides);
+  // Zaokrouhlit šum dělení (43.00000000000001), ať se do značky neukládají „skoro celá“ čísla.
+  const r = (v: number) => Math.round(v * 1e6) / 1e6;
+  if (onEdge && dist(p, onEdge) <= tol) return { x: r(onEdge.x), y: r(onEdge.y) };
   return { x: Math.round(p.x / SYMBOL_GRID) * SYMBOL_GRID, y: Math.round(p.y / SYMBOL_GRID) * SYMBOL_GRID };
+}
+
+/** Nejbližší bod na hranách uzavřených obrysů; null = žádné. */
+function nearestOnRings(p: Vec2, rings: readonly (readonly Vec2[])[]): Vec2 | null {
+  let best: Vec2 | null = null;
+  for (const r of rings)
+    r.forEach((a, i) => {
+      const q = closest(p, a, r[(i + 1) % r.length] as Vec2);
+      if (!best || dist(p, q) < dist(p, best)) best = q;
+    });
+  return best;
 }
 
 /** Oblouk ze tří bodů (začátek, bod na oblouku, konec); null = body na přímce. */
@@ -74,11 +97,14 @@ export function finishDraft(
   return null;
 }
 
-function segDist(p: Vec2, a: Vec2, b: Vec2): number {
+/** Nejbližší bod úsečky a–b k bodu p. */
+function closest(p: Vec2, a: Vec2, b: Vec2): Vec2 {
   const l2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
   const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / l2)) : 0;
-  return dist(p, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
+
+const segDist = (p: Vec2, a: Vec2, b: Vec2): number => dist(p, closest(p, a, b));
 
 function inside(p: Vec2, poly: readonly Vec2[]): boolean {
   let hit = false;
