@@ -1,0 +1,116 @@
+// Vlastní půdorysná značka typu předmětu (STAV-predmety P2, akceptační list 2, 3, 6; Rozhodl Code 8).
+import { describe, expect, it } from 'vitest';
+import { itemSymbol } from '../queries/items.ts';
+import type { Model } from '../model/types.ts';
+import type { Detail } from '../style/types.ts';
+import { fixture } from '../testing/fixture.ts';
+import { drawView } from '../view/draw-view.ts';
+
+const N = 'STAV-predmety P2';
+const withDetail = (m: Model, viewId: string, detail: Detail): Model => {
+  const v = m.views[viewId]!;
+  return { ...m, views: { ...m.views, [viewId]: { ...v, local: { ...v.local, detail } } } };
+};
+const own = (m: Model, viewId: string, id: string) =>
+  drawView(m, viewId).primitives.filter((p) => p.source.elementId === id);
+
+function chair() {
+  const f = fixture();
+  const [id] = f.run('item.place', { template: 'chair', storeyId: f.storeyId, point: { x: 0, y: 0 } });
+  const typeId = f.model.items[id!]!.typeId;
+  return { f, id: id!, typeId };
+}
+
+const SQUARE = [
+  { x: 0, y: 0 },
+  { x: 450, y: 0 },
+  { x: 450, y: 520 },
+  { x: 0, y: 520 },
+];
+const SHAPES = [
+  { kind: 'line', points: SQUARE, closed: true, role: 'outline' },
+  { kind: 'arc', center: { x: 225, y: 260 }, r: 100, from: 0, to: 180, role: 'inner' },
+  { kind: 'fill', points: SQUARE.slice(0, 3) },
+];
+
+describe(`${N} 2: itemType.setSymbol`, () => {
+  it(`${N} 2: vlastní značka nahradí generovanou jen v dané podrobnosti; čára, oblouk i výplň`, () => {
+    const { f, id, typeId } = chair();
+    const before = own(withDetail(f.model, f.viewId, 'coarse'), f.viewId, id).length;
+    f.run('itemType.setSymbol', { typeId, detail: 'medium', shapes: SHAPES });
+    const medium = own(withDetail(f.model, f.viewId, 'medium'), f.viewId, id);
+    expect(medium.map((p) => p.kind)).toEqual(['fill', 'line', 'line']);
+    // Oblouk je lomená čára po obvodu půlkruhu.
+    const arc = medium[2]!;
+    expect(arc.kind === 'line' && arc.points.length).toBeGreaterThan(8);
+    expect(own(withDetail(f.model, f.viewId, 'coarse'), f.viewId, id)).toHaveLength(before);
+  });
+
+  it(`${N} 2: jeden krok Zpět vrátí generovanou značku; resetSymbol ji obnoví`, () => {
+    const { f, typeId } = chair();
+    f.run('itemType.setSymbol', { typeId, detail: 'fine', shapes: SHAPES });
+    f.editor.undo();
+    expect(f.model.itemTypes[typeId]!.planSymbols).toBeUndefined();
+    f.run('itemType.setSymbol', { typeId, detail: 'fine', shapes: SHAPES });
+    f.run('itemType.setSymbol', { typeId, detail: 'coarse', shapes: SHAPES });
+    f.run('itemType.resetSymbol', { typeId, detail: 'fine' });
+    expect(Object.keys(f.model.itemTypes[typeId]!.planSymbols ?? {})).toEqual(['coarse']);
+    f.run('itemType.resetSymbol', { typeId });
+    expect(f.model.itemTypes[typeId]!.planSymbols).toBeUndefined();
+  });
+
+  it(`${N} 2: neplatný tvar příkaz česky odmítne`, () => {
+    const { f, typeId } = chair();
+    const bad = (shapes: unknown[]) => () => f.run('itemType.setSymbol', { typeId, detail: 'fine', shapes });
+    expect(bad([{ kind: 'fill', points: SQUARE.slice(0, 2) }])).toThrow(/aspoň 3 body/);
+    expect(bad([{ kind: 'arc', center: { x: 0, y: 0 }, r: 0, from: 0, to: 90, role: 'inner' }])).toThrow(
+      /kladný poloměr/,
+    );
+    expect(bad([{ kind: 'line', points: SQUARE, closed: true, role: 'tlustá' }])).toThrow(/shapes\[0\]/);
+  });
+});
+
+describe(`${N} 3: natažení na rozměr kusu`, () => {
+  it(`${N} 3: značka nakreslená pro 450 × 520 se na kusu 900 × 520 natáhne dvojnásobně po šířce`, () => {
+    const { f, id, typeId } = chair();
+    f.run('itemType.setSymbol', { typeId, detail: 'medium', shapes: [SHAPES[0]] });
+    f.run('item.update', { itemId: id, params: { width: 700 } });
+    const [line] = own(withDetail(f.model, f.viewId, 'medium'), f.viewId, id);
+    const xs = line!.kind === 'line' ? line!.points.map((p) => p.x) : [];
+    expect(Math.round(Math.max(...xs) - Math.min(...xs))).toBe(700);
+  });
+
+  it(`${N} 3: zrcadlený kus kreslí vlastní značku zrcadlově`, () => {
+    const { f, id, typeId } = chair();
+    const tri = [
+      {
+        kind: 'line',
+        points: [
+          { x: 0, y: 0 },
+          { x: 100, y: 0 },
+        ],
+        closed: false,
+        role: 'inner',
+      },
+    ];
+    f.run('itemType.setSymbol', { typeId, detail: 'medium', shapes: tri });
+    const xs = () => {
+      const [l] = own(withDetail(f.model, f.viewId, 'medium'), f.viewId, id);
+      return l!.kind === 'line' ? l!.points.map((p) => Math.round(p.x)) : [];
+    };
+    expect(xs()).toEqual([-225, -125]);
+    f.run('item.update', { itemId: id, mirrored: true });
+    expect(xs()).toEqual([225, 125]);
+  });
+});
+
+describe(`${N} 6: dotaz item.symbol`, () => {
+  it(`${N} 6: generovaná značka, po úpravě vlastní s velikostí, ve které byla nakreslená`, () => {
+    const { f, typeId } = chair();
+    const q = (m: Model) =>
+      itemSymbol.run(m, { typeId, detail: 'medium' }) as { custom: boolean; width: number };
+    expect(q(f.model)).toMatchObject({ custom: false, width: 450 });
+    f.run('itemType.setSymbol', { typeId, detail: 'medium', shapes: SHAPES, width: 600, depth: 600 });
+    expect(q(f.model)).toMatchObject({ custom: true, width: 600 });
+  });
+});

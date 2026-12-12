@@ -62,44 +62,6 @@ function plan(p: ItemParams) {
   return { coarse: [outline], medium, fine: [...medium, ...splits, ...pillows] };
 }
 
-function front(p: ItemParams) {
-  const [w, h, s, n] = [num(p, 'width'), num(p, 'height'), num(p, 'seat'), num(p, 'seats')];
-  const { left, inner, right } = layout(p);
-  const armTop = h - 200;
-  const parts: SymbolLine[] = [
-    rect(left, FOOT, inner, s - FOOT),
-    rect(left, s, inner, h - s),
-    ...(left ? [rect(0, FOOT, left, armTop - FOOT)] : []),
-    ...(right ? [rect(w - right, FOOT, right, armTop - FOOT)] : []),
-    rect(40, 0, 40, FOOT),
-    rect(w - 80, 0, 40, FOOT),
-  ];
-  const step = inner / n;
-  const splits = Array.from({ length: n - 1 }, (_, i) =>
-    seg(left + step * (i + 1), FOOT, left + step * (i + 1), h),
-  );
-  return { coarse: [rect(0, 0, w, h, 'outline')], medium: parts, fine: [...parts, ...splits] };
-}
-
-function side(p: ItemParams) {
-  const [d, h, s, b, n] = [num(p, 'depth'), num(p, 'height'), num(p, 'seat'), num(p, 'back'), num(p, 'arms')];
-  const profile: SymbolLine = {
-    points: [
-      { x: 0, y: FOOT },
-      { x: d, y: FOOT },
-      { x: d, y: s },
-      { x: b, y: s },
-      { x: b, y: h },
-      { x: 0, y: h },
-    ],
-    closed: true,
-    role: 'outline',
-  };
-  const arm = n ? [rect(0, FOOT, d, h - 200 - FOOT)] : [];
-  const feet = [rect(40, 0, 40, FOOT), rect(d - 80, 0, 40, FOOT)];
-  return { coarse: [profile], medium: [profile, ...arm, ...feet], fine: [profile, ...arm, ...feet] };
-}
-
 export const SOFA: ItemTemplate = {
   id: 'sofa',
   name: 'Pohovka rovná',
@@ -130,7 +92,5 @@ export const SOFA: ItemTemplate = {
     height: num(p, 'height'),
     boxes: boxes(p),
     plan: plan(p),
-    front: front(p),
-    side: side(p),
   }),
 };

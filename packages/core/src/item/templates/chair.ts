@@ -1,6 +1,6 @@
 // Šablona Židle (návrh volného nábytku 4.3 / 4.4): sedák, opěradlo, nohy, područky volitelně. Půdorys:
 // hrubá = obrys, střední = + opěradlo, jemná = + područky a nohy pod sedákem čárkovaně.
-import type { ItemBox, SymbolLine, ItemParams, ItemShape } from '../types.ts';
+import type { ItemBox, ItemParams, ItemShape } from '../types.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
 const LEG = 40;
@@ -38,37 +38,6 @@ function plan(p: ItemParams) {
   return { coarse: outline, medium: [...outline, back], fine: [...outline, back, ...arms, ...legs] };
 }
 
-/** Zepředu (x = šířka) a z boku (x = hloubka od zad); y = výška. */
-function elevation(p: ItemParams, side: boolean) {
-  const [w, d, h, s] = [num(p, 'width'), num(p, 'depth'), num(p, 'height'), num(p, 'seat')];
-  const len = side ? d : w;
-  const legs: SymbolLine[] = [rect(0, 0, LEG, s - SEAT_T), rect(len - LEG, 0, LEG, s - SEAT_T)];
-  const seat = rect(0, s - SEAT_T, len, SEAT_T);
-  const back = side ? rect(0, s, BACK, h - s) : rect(0, s, w, h - s);
-  const arms: SymbolLine[] = !p['arms']
-    ? []
-    : side
-      ? [rect(BACK, s, d - BACK, ARM_H)]
-      : [rect(0, s, ARM, ARM_H), rect(w - ARM, s, ARM, ARM_H)];
-  const outline = side
-    ? [
-        {
-          points: [
-            { x: 0, y: 0 },
-            { x: d, y: 0 },
-            { x: d, y: s },
-            { x: BACK, y: s },
-            { x: BACK, y: h },
-            { x: 0, y: h },
-          ],
-          closed: true,
-          role: 'outline' as const,
-        },
-      ]
-    : [rect(0, 0, w, h, 'outline')];
-  return { coarse: outline, medium: [...legs, seat, back], fine: [...legs, seat, back, ...arms] };
-}
-
 export const CHAIR: ItemTemplate = {
   id: 'chair',
   name: 'Židle',
@@ -98,7 +67,5 @@ export const CHAIR: ItemTemplate = {
     height: num(p, 'height'),
     boxes: boxes(p),
     plan: plan(p),
-    front: elevation(p, false),
-    side: elevation(p, true),
   }),
 };

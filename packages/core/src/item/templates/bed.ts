@@ -72,41 +72,6 @@ function plan(p: ItemParams) {
   };
 }
 
-/** Zepředu = od nohou (x = šířka); z boku (x od čela k nohám). */
-function elevation(p: ItemParams, side: boolean) {
-  const { w, d, top, head } = dims(p);
-  const len = side ? d : w;
-  const frameTop = top - MATTRESS_T + 50;
-  const headboard = side ? rect(0, 0, HEAD, head) : rect(0, frameTop, w, head - frameTop);
-  const frame = rect(side ? HEAD : 0, 150, side ? d - HEAD : w, frameTop - 150);
-  const mattress = rect(
-    side ? HEAD : FRAME,
-    top - MATTRESS_T,
-    side ? d - HEAD - FRAME : w - 2 * FRAME,
-    MATTRESS_T,
-  );
-  const legs = [rect(side ? HEAD : 0, 0, 60, 150), rect(len - 60, 0, 60, 150)];
-  const outline: SymbolLine = side
-    ? {
-        points: [
-          { x: 0, y: 0 },
-          { x: d, y: 0 },
-          { x: d, y: top },
-          { x: HEAD, y: top },
-          { x: HEAD, y: head },
-          { x: 0, y: head },
-        ],
-        closed: true,
-        role: 'outline',
-      }
-    : rect(0, 0, w, Math.max(head, top), 'outline');
-  return {
-    coarse: [outline],
-    medium: [headboard, frame, mattress],
-    fine: [headboard, frame, mattress, ...legs],
-  };
-}
-
 export const BED: ItemTemplate = {
   id: 'bed',
   name: 'Postel',
@@ -135,8 +100,6 @@ export const BED: ItemTemplate = {
       height: Math.max(top, head),
       boxes: boxes(p),
       plan: plan(p),
-      front: elevation(p, false),
-      side: elevation(p, true),
     };
   },
 };

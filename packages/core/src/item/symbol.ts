@@ -1,0 +1,63 @@
+// Půdorysná značka typu předmětu (STAV-predmety P2 2–3, Rozhodl Code 8): vlastní značka typu pro podrobnost,
+// jinak generovaná ze šablony. Vlastní se natáhne z velikosti, ve které byla nakreslená, na rozměr kusu
+// (Archicad: natahovací 2D symbol). Oblouky se pro kresbu rozloží na body (natažený oblouk = elipsa).
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { itemShape, itemTypeOf } from './frame.ts';
+import type { Item, ItemShape, ItemType, SymbolDetail, SymbolLineRole, SymbolShape } from './types.ts';
+import { fullParams, templateOf } from './templates/index.ts';
+
+const SEGMENTS = 32;
+
+/** Body oblouku (úhly ve stupních proti směru hodin). */
+export function arcPoints(c: Vec2, r: number, from: number, to: number): Vec2[] {
+  const sweep = to - from;
+  const n = Math.max(2, Math.ceil((Math.abs(sweep) / 360) * SEGMENTS));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = ((from + (sweep * i) / n) * Math.PI) / 180;
+    return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) };
+  });
+}
+
+/** Značka typu v jeho výchozích parametrech: vlastní, nebo generovaná ze šablony. */
+export function typeSymbol(t: ItemType, detail: SymbolDetail) {
+  const own = t.planSymbols?.[detail];
+  if (own) return { custom: true, ...own };
+  const tpl = templateOf(t.source.template);
+  const s = tpl.build(fullParams(tpl, t.params));
+  return { custom: false, width: s.width, depth: s.depth, shapes: s.plan[detail] };
+}
+
+/** Tvar čáry / výplně kusu jako body v soustavě předmětu (natažené na rozměr kusu). */
+export type FlatShape =
+  | {
+      readonly kind: 'line';
+      readonly points: Vec2[];
+      readonly closed: boolean;
+      readonly role: SymbolLineRole;
+    }
+  | { readonly kind: 'fill'; readonly points: Vec2[] };
+
+export function flatten(shapes: readonly SymbolShape[], sx = 1, sy = 1): FlatShape[] {
+  const k = (p: Vec2) => ({ x: p.x * sx, y: p.y * sy });
+  return shapes.map((s) => {
+    if (s.kind === 'fill') return { kind: 'fill', points: s.points.map(k) };
+    if (s.kind === 'arc')
+      return {
+        kind: 'line',
+        points: arcPoints(s.center, s.r, s.from, s.to).map(k),
+        closed: false,
+        role: s.role,
+      };
+    return { kind: 'line', points: s.points.map(k), closed: s.closed, role: s.role };
+  });
+}
+
+/** Značka kusu pro podrobnost: vlastní značka typu natažená na kus, jinak generovaná z parametrů kusu. */
+export function itemPlanShapes(m: Model, it: Item, detail: SymbolDetail, shape?: ItemShape | null) {
+  const s = shape ?? itemShape(m, it);
+  if (!s) return [];
+  const own = itemTypeOf(m, it)?.planSymbols?.[detail];
+  if (!own) return flatten(s.plan[detail]);
+  return flatten(own.shapes, s.width / own.width, s.depth / own.depth);
+}

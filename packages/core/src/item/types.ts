@@ -35,6 +35,15 @@ export interface ItemType {
   readonly params: ItemParams;
   /** Role materiálu šablony → materiál projektu (null = bez materiálu). */
   readonly materials: Readonly<Record<string, Id | null>>;
+  /** Vlastní půdorysná značka podle podrobnosti (STAV-predmety P2 2, Rozhodl Code 8); chybí = generovaná. */
+  readonly planSymbols?: Partial<Readonly<Record<SymbolDetail, CustomSymbol>>>;
+}
+
+/** Upravená značka typu: tvary v soustavě předmětu a velikost, ve které byla nakreslená (natahuje se). */
+export interface CustomSymbol {
+  readonly width: number;
+  readonly depth: number;
+  readonly shapes: readonly SymbolShape[];
 }
 
 /** Předmět – jeden kus. */
@@ -65,10 +74,30 @@ export type SymbolLineRole = 'outline' | 'inner' | 'hidden';
 
 /** Čára značky v mm skutečné velikosti v soustavě značky. */
 export interface SymbolLine {
+  readonly kind?: 'line';
   readonly points: readonly Vec2[];
   readonly closed: boolean;
   readonly role: SymbolLineRole;
 }
+
+/** Oblouk značky (úhly ve stupních proti směru hodin v soustavě značky). */
+export interface SymbolArc {
+  readonly kind: 'arc';
+  readonly center: Vec2;
+  readonly r: number;
+  readonly from: number;
+  readonly to: number;
+  readonly role: SymbolLineRole;
+}
+
+/** Výplň značky (barva z položky kresby item.fill). */
+export interface SymbolFill {
+  readonly kind: 'fill';
+  readonly points: readonly Vec2[];
+}
+
+/** Tvar značky: čára / lomená čára, oblouk, výplň. */
+export type SymbolShape = SymbolLine | SymbolArc | SymbolFill;
 
 /** Kvádr tělesa v soustavě předmětu (x po šířce od levého kraje, y od zad dopředu, z od spodku). */
 export interface ItemBox {
@@ -84,11 +113,11 @@ export interface ItemBox {
 
 export type SymbolDetail = 'coarse' | 'medium' | 'fine';
 /** Značka ve třech podrobnostech. */
-export type ItemSymbol = Readonly<Record<SymbolDetail, readonly SymbolLine[]>>;
+export type ItemSymbol = Readonly<Record<SymbolDetail, readonly SymbolShape[]>>;
 
 /**
- * Výstup šablony: tělesa a značky. Půdorys (x po šířce, y od zad k čelu), zepředu (x zleva doprava při pohledu
- * na čelo, y = výška) a z boku (x od zad k čelu, y = výška; strana pohledu a zrcadlení podle průmětu na rovinu pohledu).
+ * Výstup šablony: tělesa a půdorysná značka (x po šířce, y od zad k čelu). Pohled a řez kreslí tělesa
+ * (STAV-predmety P2 1).
  */
 export interface ItemShape {
   readonly width: number;
@@ -96,6 +125,4 @@ export interface ItemShape {
   readonly height: number;
   readonly boxes: readonly ItemBox[];
   readonly plan: ItemSymbol;
-  readonly front: ItemSymbol;
-  readonly side: ItemSymbol;
 }

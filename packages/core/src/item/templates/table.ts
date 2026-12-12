@@ -56,17 +56,6 @@ function plan(p: ItemParams) {
   return { coarse: [top], medium: [top, ...chairs(p, false)], fine: [top, ...base, ...chairs(p, true)] };
 }
 
-function elevation(p: ItemParams, side: boolean) {
-  const [h, t] = [num(p, 'height'), num(p, 'top')];
-  const len = num(p, side ? 'depth' : 'width');
-  const top = rect(0, h - t, len, t);
-  const legs =
-    p['legs'] === 'pedestal'
-      ? [rect(len / 2 - 50, 20, 100, h - t - 20), rect(len / 2 - (side ? 250 : 300), 0, side ? 500 : 600, 20)]
-      : [rect(0, 0, LEG, h - t), rect(len - LEG, 0, LEG, h - t)];
-  return { coarse: [rect(0, 0, len, h, 'outline')], medium: [top, ...legs], fine: [top, ...legs] };
-}
-
 export const TABLE: ItemTemplate = {
   id: 'table',
   name: 'Stůl',
@@ -96,7 +85,5 @@ export const TABLE: ItemTemplate = {
     height: num(p, 'height'),
     boxes: boxes(p),
     plan: plan(p),
-    front: elevation(p, false),
-    side: elevation(p, true),
   }),
 };

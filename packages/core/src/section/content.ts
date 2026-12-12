@@ -15,6 +15,7 @@ import { joinSectionCuts } from './joins.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
+import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
 
 export interface CutRow {
   readonly elementId: Id;
@@ -128,6 +129,18 @@ function merged(category: string, elementId: Id, ps: readonly Projected[]): Seen
   return seenRow(category, { elementId, depth, shapes: ps.flatMap((p) => p.shapes) });
 }
 
+/** Skříň (nábytek N2a) a předmět (P2): kusy všech dílců / těles v jednom řádku. */
+const furnitureCuts = (
+  m: Model,
+  s: Section,
+  f: SectionFrame,
+  cabs: ReturnType<typeof sectionCabinets>,
+  items: ReturnType<typeof sectionItems>,
+) => [
+  ...cabs.map(({ c }) => ({ elementId: c.id, cat: 'furniture', pieces: cabinetSectionCut(m, c, f, s) })),
+  ...items.map(({ it }) => ({ elementId: it.id, cat: 'furniture', pieces: itemSectionCut(m, it, f, s) })),
+];
+
 export function sectionContent(
   model: Model,
   s: Section,
@@ -136,6 +149,7 @@ export function sectionContent(
   const els = sectionElements(model, s);
   const m = els.model;
   const cabs = sectionCabinets(m, s);
+  const items = sectionItems(m, s);
   // Řezané kusy spojené s trámy jako v kresbě (beam-joins.ts): kus konstrukce kolem trámu, trám oříznutý.
   const cut =
     s.kind === 'section'
@@ -160,12 +174,7 @@ export function sectionContent(
             cat: 'beam',
             pieces: beamCut(m, beam, f, s.range),
           })),
-          // Skříň (nábytek N2a): kusy všech dílců v jednom řádku.
-          ...cabs.map(({ c }) => ({
-            elementId: c.id,
-            cat: 'furniture',
-            pieces: cabinetSectionCut(m, c, f, s),
-          })),
+          ...furnitureCuts(m, s, f, cabs, items),
         ]).flatMap((it) => cutRow(it.elementId, it.cat, it.pieces))
       : [];
   const seen = [
@@ -174,6 +183,7 @@ export function sectionContent(
     ...els.roofs.flatMap(({ roof }) => merged('roof', roof.id, roofProjection(m, roof, f, s.range))),
     ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
     ...cabs.flatMap(({ c }) => merged('furniture', c.id, cabinetSectionProjection(m, c, f, s))),
+    ...items.flatMap(({ it }) => merged('furniture', it.id, itemSectionProjection(m, it, f, s))),
   ].sort((a, b) => a.depth - b.depth);
   const fills = s.kind === 'section' ? fillRows(m, new Set(els.walls.map((w) => w.wall.id)), f) : [];
   return { cut, seen, fills };

@@ -1,8 +1,11 @@
 // Dotazy na předměty – volný nábytek (návrh volného nábytku 5): šablony s parametry a rozsahy, seznam typů
 // a kusů. AI vidí totéž co info box (základ 15).
 import { S } from '../commands/schema.ts';
+import { fail } from '../commands/types.ts';
 import { itemShape } from '../item/frame.ts';
+import { typeSymbol } from '../item/symbol.ts';
 import { TEMPLATES } from '../item/templates/index.ts';
+import type { SymbolDetail } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -57,4 +60,22 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
         };
       }),
   }),
+});
+
+export const itemSymbol = defineQuery<{ typeId: string; detail: SymbolDetail }, unknown>({
+  name: 'item.symbol',
+  label: 'Značka typu předmětu',
+  description:
+    'Platná půdorysná značka typu předmětu pro podrobnost detail (coarse / medium / fine): custom = vlastní ' +
+    '(itemType.setSymbol) nebo generovaná ze šablony, width × depth = velikost značky, shapes = tvary ' +
+    '(line: points, closed, role; arc: center, r, from, to, role; fill: points) v soustavě předmětu.',
+  group: 'Nábytek',
+  params: S.object({ typeId: S.id, detail: S.enumOf(['coarse', 'medium', 'fine'], 'podrobnost') }, [
+    'typeId',
+    'detail',
+  ]),
+  run: (m: Model, p) => {
+    const t = m.itemTypes[p.typeId] ?? fail('not-found', `Typ předmětu ${p.typeId} neexistuje`);
+    return typeSymbol(t, p.detail);
+  },
 });

@@ -1,5 +1,6 @@
-// Příkazy předmětů – volný nábytek (návrh volného nábytku P1).
+// Příkazy předmětů – volný nábytek (návrh volného nábytku P1, značka typu P2).
 import { itemDelete, itemPlace, itemUpdate } from './place.ts';
+import { itemTypeResetSymbol, itemTypeSetSymbol } from './symbol.ts';
 import { itemTypeCreate, itemTypeDelete, itemTypeDuplicate, itemTypeUpdate } from './types.ts';
 
 export const ITEM_COMMANDS = [
@@ -7,6 +8,8 @@ export const ITEM_COMMANDS = [
   itemTypeUpdate,
   itemTypeDuplicate,
   itemTypeDelete,
+  itemTypeSetSymbol,
+  itemTypeResetSymbol,
   itemPlace,
   itemUpdate,
   itemDelete,

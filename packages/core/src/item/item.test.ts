@@ -31,8 +31,6 @@ describe(`${N}: šablony`, () => {
       expect(s.boxes.length, t.id).toBeGreaterThan(0);
       for (const d of ['coarse', 'medium', 'fine'] as const) {
         expect(s.plan[d].length, `${t.id} ${d}`).toBeGreaterThan(0);
-        expect(s.front[d].length, `${t.id} front ${d}`).toBeGreaterThan(0);
-        expect(s.side[d].length, `${t.id} side ${d}`).toBeGreaterThan(0);
       }
       // Podrobnější značka má aspoň tolik čar jako hrubší.
       expect(s.plan.fine.length).toBeGreaterThanOrEqual(s.plan.medium.length);
