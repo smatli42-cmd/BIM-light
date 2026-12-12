@@ -24,7 +24,7 @@ export interface SlopedLayerCut {
 }
 
 /** Bod přímky řezu v parametru u (úsek roviny, do kterého u patří). */
-function pointAt(f: SectionFrame, u: number): Vec2 {
+export function pointAt(f: SectionFrame, u: number): Vec2 {
   const part = f.parts.find((p) => u >= p.u0 - 1e-6 && u <= p.u1 + 1e-6) ?? f.parts[0];
   return atFrame(f, u, part?.d0 ?? 0);
 }

@@ -68,7 +68,7 @@ export const planLevelPoint = (model: Model, d: PlanLevelDimension): Vec2 =>
 export function planLevelTexts(model: Model, d: PlanLevelDimension, style?: Style): string[] | null {
   if (d.marker === 'circle')
     return terrainLines(model, style, { rt: d.rt ?? null, ut: d.ut ?? null, absolute: d.absolute });
-  const z = levelZ(model, d.ref);
+  const z = levelZ(model, d.ref, { point: planLevelPoint(model, d) });
   if (z === null) return null;
   return [d.absolute ? absoluteText(model, z) : elevationText(z)];
 }
