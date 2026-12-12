@@ -2,6 +2,7 @@
 import type { StairSymbol } from '../stair/symbol.ts';
 import type { Id } from '../ids/index.ts';
 import type { Category } from '../model/categories.ts';
+import type { Appearance } from '../appearance/types.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { DimensionSettings } from './dimension-settings.ts';
@@ -212,4 +213,9 @@ export interface DisplaySettings {
   readonly farArea?: GraphicEffect;
   /** Kopie šraf použitých v projektu s odkazem na původ (základy 21, 34); jsou součástí balíčku. */
   readonly hatches: Readonly<Record<string, Hatch>>;
+  /**
+   * Povrchy projektu (navrh-povrchove-srafy 4.2): kopie použitých z knihovny povrchů a vlastní. Chybí = žádné;
+   * knihovna je v programu (appearance/registry.ts).
+   */
+  readonly appearances?: Readonly<Record<string, Appearance>>;
 }

@@ -1,5 +1,6 @@
 // Prohlížečové testy vazby a natočení spárořezu (prvky stavby 9): ukázka povrchy-typy, změna natočení
-// a vazby v okně typů se hned projeví ve spárořezu (covering.joints – zdroj půdorysu, 3D i výkresu obkladu).
+// a vazby v okně typů (sekce Povrch, Rozhodl Code 24) se hned projeví ve spárořezu (covering.joints – zdroj
+// půdorysu, 3D i výkresu obkladu).
 import { expect, test, type Page } from './base.ts';
 
 interface Joints {
@@ -33,9 +34,9 @@ test('rozhodnuti-prvky-stavby / 9: natočení dlažby 45° → 0° v okně typů
   await dialog.getByTestId('type-kind-coverings').click();
   await dialog.getByTestId('covering-type-row').filter({ hasText: 'Dlažba 300×300 pod 45°' }).click();
   const editor = dialog.getByTestId('covering-type-editor');
-  await expect(editor.getByTestId('field-rotation')).toHaveValue('45');
-  await editor.getByTestId('field-rotation').fill('0');
-  await editor.getByTestId('field-rotation').press('Tab');
+  await expect(editor.getByTestId('appearance-angle')).toHaveValue('45');
+  await editor.getByTestId('appearance-angle').fill('0');
+  await editor.getByTestId('appearance-angle').press('Tab');
   await expect.poll(() => diagonal(page)).toBe(0);
   await dialog.getByTestId('type-editor-close').click();
   await page.getByTestId('undo').click();
@@ -52,6 +53,6 @@ test('rozhodnuti-prvky-stavby / 9: vazba obkladu na střih dá průběžné svis
   const dialog = page.getByTestId('type-editor-dialog');
   await dialog.getByTestId('type-kind-coverings').click();
   await dialog.getByTestId('covering-type-row').filter({ hasText: 'Obklad metro' }).click();
-  await dialog.getByTestId('covering-type-editor').getByTestId('field-bond').selectOption('stack');
+  await dialog.getByTestId('covering-type-editor').getByTestId('appearance-bond').selectOption('stack');
   await expect.poll(longest).toBeGreaterThan(1000);
 });

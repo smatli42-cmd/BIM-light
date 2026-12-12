@@ -38,7 +38,13 @@ describe('AI scénář: spárořez', () => {
     const [typeId] = c.ai.call<string[]>('coveringType.create', {
       name: 'Dlažba 600 bez spáry',
       kind: 'floor-tiles',
-      tile: { width: 600, height: 600, joint: 0, align: 'center' },
+      appearanceId: c.ai.call<string[]>('appearance.create', {
+        name: 'Dlaždice 600 × 600',
+        color: '#d0d0d0',
+        hatchId: 'hatch.dlazba-300',
+        format: { width: 600, height: 600, joint: 0 },
+      })[0],
+      align: 'center',
     });
     c.ai.call('covering.assign', { roomId, place: 'floor', typeId });
 

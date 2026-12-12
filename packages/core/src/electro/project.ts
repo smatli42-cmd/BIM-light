@@ -20,6 +20,6 @@ export function projectV36toV37(data: Obj): Obj {
     electroGroups: data['electroGroups'] ?? defaultElectroGroups(),
     electroTypes: data['electroTypes'] ?? electroLibraryTypes(),
     electroElements: data['electroElements'] ?? {},
-    ...(display ? { display: withElectroDisplay(display) } : {}),
+    ...(display ? { display: withElectroDisplay(display, true) } : {}),
   };
 }

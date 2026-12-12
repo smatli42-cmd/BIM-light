@@ -20,9 +20,9 @@ export type PreviewKind = 'plan' | 'section';
 /** Ukázka (klíč ?ukazka=…) pro náhled skupiny v půdorysu a v řezu; chybí = skupina tam nic nemá. */
 const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, string>>>> = {
   'Významy čar': { plan: 'cara-nad-rezem', section: 'rez-okno-dvere' },
-  Stěny: { plan: 'cara-nad-rezem' },
+  Stěny: { plan: 'cara-nad-rezem', section: 'povrchove-srafy' },
   Desky: { plan: 'cara-nad-rezem' },
-  Střechy: { plan: 'strechy' },
+  Střechy: { plan: 'strechy', section: 'povrchove-srafy' },
   'Okna a dveře': { plan: 'okna-dvere', section: 'rez-okno-dvere' },
   'Kóty oken a dveří': { plan: 'koty-oken', section: 'rez-okno-dvere' },
   'Schodiště a zábradlí': { plan: 'schodiste-pudorys' },

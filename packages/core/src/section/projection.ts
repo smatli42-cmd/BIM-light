@@ -33,6 +33,8 @@ export interface Projected {
   readonly front?: FrontDepth;
   /** Hloubka v bodě výkresu (šikmá rovina střechy, trám – surface-depth.ts); přednost před `front`. */
   readonly at?: PointDepth;
+  /** Rovina střechy (index okapové hrany) – povrchová šrafa krytiny (navrh-povrchove-srafy 6). */
+  readonly plane?: number;
 }
 
 /** Tolerance (mm): plochy v jedné hloubce leží v jednom líci. */

@@ -1,4 +1,4 @@
-// Editor typů – záložka Povrchy (prvky stavby 9; Ardit Správce typů, Revit Type Properties): vlevo seznam
+// Editor typů – záložka Úpravy povrchů (prvky stavby 9; Ardit Správce typů, Revit Type Properties): vlevo seznam
 // typů úprav v projektu po druzích (název, druh, použití), nový typ daného druhu, načtení z knihovny úprav
 // (kopie s odkazem na původ, základ 21); uprostřed náhled se spárořezem; vpravo vlastnosti. Vše příkazy
 // coveringType.* (i pro AI).

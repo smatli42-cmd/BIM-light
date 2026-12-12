@@ -67,7 +67,8 @@ describe('návrh nastavení zobrazení 4: tabulka okna Nastavení zobrazení', (
     const p = project();
     p.run('display.setItems', { styleId: p.style('Studie').id, items: { 'wall.above': { pen: 2 } } });
     const rows = displayTable(p.ed.model, p.view(), 'styles', 'Stěny').rows;
-    expect(filterRows(rows, '', true).map((r) => r.key)).toEqual(['wall.above']);
+    // Povrchovou šrafu líce má tovární styl Elektro vypnutou (navrh-povrchove-srafy 10) – je mezi upravenými.
+    expect(filterRows(rows, '', true).map((r) => r.key)).toEqual(['wall.above', 'wall.surfacePattern']);
     expect(filterRows(rows, 'referenční', false).map((r) => r.key)).toEqual(['wall.refLine']);
     expect(filterRows(rows, '', false)).toHaveLength(rows.length);
   });

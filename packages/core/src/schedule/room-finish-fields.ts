@@ -11,6 +11,7 @@ import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { text, type ScheduleField } from './fields.ts';
 import type { CellValue } from './types.ts';
+import { coveringShade } from '../covering/look.ts';
 
 export const ROOM_FINISH_FIELDS: readonly ScheduleField[] = [
   text('floorBuildup', 'Skladba podlahy'),
@@ -105,7 +106,7 @@ export function roomFinishCells(m: Model, r: Room): Record<string, CellValue> {
   const info = (k: 'shade' | 'product') =>
     types
       .flatMap((t) => {
-        const v = k === 'shade' ? t.shade : [t.manufacturer, t.product].filter(Boolean).join(' ');
+        const v = k === 'shade' ? coveringShade(m, t) : [t.manufacturer, t.product].filter(Boolean).join(' ');
         return v ? [`${t.name}: ${v}`] : [];
       })
       .join('; ');

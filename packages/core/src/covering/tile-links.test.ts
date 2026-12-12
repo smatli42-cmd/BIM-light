@@ -3,6 +3,7 @@ import { vec } from '../geometry/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { surfacePoint } from './frame.ts';
 import { roomTiling, type SurfaceTiling } from './tiles.ts';
+import { tileLookOf } from '../testing/tile-look.ts';
 
 /** Místnost 4000 × 3000, obklad 300 × 300 bez spáry od rohu na celé stěny, okno v horní stěně. */
 function bath(f: Fixture, bond?: string) {
@@ -17,7 +18,8 @@ function bath(f: Fixture, bond?: string) {
   const [typeId] = f.run('coveringType.create', {
     name: 'Obklad 300',
     kind: 'tiling',
-    tile: { width: 300, height: 300, joint: 0, align: 'corner', ...(bond && { bond }) },
+    appearanceId: tileLookOf(f, { width: 300, height: 300, joint: 0, ...(bond && { bond }) }),
+    align: 'corner',
   });
   f.run('covering.setZones', { roomId, zones: [{ typeId, top: null }] });
   return { roomId: roomId!, top: top! };

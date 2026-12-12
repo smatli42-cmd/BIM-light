@@ -22,6 +22,7 @@ import { cursor3D } from './tool-3d.ts';
 import { active3d, close3D, focus3D, is3DFocused, show3D, view3d } from './state.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHover3D } from './use-hover-3d.ts';
+import { AppearanceDrop } from './use-appearance-drop.tsx';
 import { cssVar, useViewer } from './use-viewer.ts';
 import type { Viewer } from './viewer.ts';
 import { Tabs3D } from './Tabs3D.tsx';
@@ -32,6 +33,8 @@ import { tab3D } from './tab-3d.ts';
 import { editKey } from '../interaction/keyboard.ts';
 import './view3d.css';
 import { selected3dIds } from './selection-3d.ts';
+import { surfacePatternLines } from './surface-pattern-lines.ts';
+import { paintedFaceSheets, surfaceColorSolids } from './surface-colors-3d.ts';
 
 /** Horní řádek 3D okna: záložky pohledů a vpravo Zobrazit vše / výběr ve 3D a Zavřít (dřív samostatná hlavička;
  *  připomínka uživatele 2026-11-30 – méně řádků nad 3D modelem). Název („3D · Celý model“) je štítek v rohu. */
@@ -175,13 +178,22 @@ function useScene(s: Session) {
   const cut = v.cutPlane;
   const solids = useMemo(() => {
     const boxed = box ? clipSolids(raw, box) : raw;
-    return cut && exactCut(cut) ? cutSolids(boxed, cut) : boxed;
+    const cutDone = cut && exactCut(cut) ? cutSolids(boxed, cut) : boxed;
+    // Barva plochy podle povrchu (navrh-povrchove-srafy Rozhodl Code 23).
+    return surfaceColorSolids(s.model, cutDone);
   }, [raw, box, cut]);
-  const surfaces = useMemo(
-    () => (reveal ? { sheets: [], joints: [] } : viewSheets(s.model, v, null, box)),
-    [s.model, v, box, reveal],
+  const surfaces = useMemo(() => {
+    if (reveal) return { sheets: [], joints: [] };
+    const rooms = viewSheets(s.model, v, null, box);
+    return { ...rooms, sheets: [...rooms.sheets, ...paintedFaceSheets(s.model, solids)] };
+  }, [s.model, v, box, reveal, solids]);
+  // Povrchové šrafy (navrh-povrchove-srafy P4) z oříznutých těles – kreslí se jako spáry obkladů.
+  const patterns = useMemo(
+    () => (reveal ? [] : surfacePatternLines(s.model, v, solids)),
+    [s.model, v, solids, reveal],
   );
-  return { raw, solids, ...surfaces };
+  const joints = useMemo(() => [...surfaces.joints, ...patterns], [surfaces.joints, patterns]);
+  return { raw, solids, sheets: surfaces.sheets, joints };
 }
 
 export function View3DWindow({ s }: { s: Session }) {
@@ -221,6 +233,7 @@ export function View3DWindow({ s }: { s: Session }) {
         </span>
         <canvas ref={canvas} class="drawing" data-testid="canvas-3d" style={{ cursor: cursor3D(s) }} />
         {hover && <ElementCard s={s} id={hover.id} at={hover.at} order={hover.order} />}
+        <AppearanceDrop s={s} viewer={viewer} />
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         {st.reveal && (
           <div class="reveal-frame" data-testid="reveal-frame">

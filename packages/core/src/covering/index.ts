@@ -7,6 +7,7 @@ export * from './surface-types.ts';
 export * from './surfaces.ts';
 export * from './zones.ts';
 export * from './color.ts';
+export * from './look.ts';
 export * from './finish.ts';
 export * from './pick.ts';
 export * from './clip-line.ts';

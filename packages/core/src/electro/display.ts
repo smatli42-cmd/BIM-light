@@ -42,6 +42,13 @@ function electroCombination(layers: Record<string, Layer>): LayerCombination {
   return { id: E.layerCombination, name: 'Elektro', states: electroLayerStates(layers) };
 }
 
+/** Položky povrchových šraf vypnuté (styl Elektro). */
+export const SURFACE_PATTERNS_OFF = {
+  'wall.surfacePattern': { visible: false },
+  'roof.surfacePattern': { visible: false },
+  'slab.surfacePattern': { visible: false },
+} as const;
+
 /** Tovární styl Elektro (i předloha nového stylu, návrh šablon a pohledů 2.2). */
 export const ELECTRO_STYLE: Style = {
   id: E.style,
@@ -59,13 +66,20 @@ export const ELECTRO_STYLE: Style = {
     electroHeights: true,
   },
   tileJoints: false,
+  // Povrchové šrafy (navrh-povrchove-srafy, Rozhodl Code 10): Elektro je nekreslí, jde zapnout.
+  items: SURFACE_PATTERNS_OFF,
   defaultScale: 50,
   hatchScale: 1,
   defaultAnnotationLayerId: E.annotations,
 };
 
-/** Doplní sadu Elektro (nový projekt i migrace); co už v nastavení je, nechá být. */
-export function withElectroDisplay(d: DisplaySettings): DisplaySettings {
+const withoutItems = ({ items: _i, ...s }: Style): Style => s;
+
+/**
+ * Doplní sadu Elektro (nový projekt i migrace); co už v nastavení je, nechá být. `frozen` = migrace 36 → 37:
+ * styl bez pozdějších položek (povrchové šrafy), aby starý krok dával stejný výsledek (revize 03-3).
+ */
+export function withElectroDisplay(d: DisplaySettings, frozen = false): DisplaySettings {
   if (d.layers[E.layer]) return d;
   const layers: Record<string, Layer> = {
     ...d.layers,
@@ -94,7 +108,7 @@ export function withElectroDisplay(d: DisplaySettings): DisplaySettings {
       ...d.overrideCombinations,
       [E.combo]: { id: E.combo, name: 'Elektro – podklad šedě', ruleIds: [E.rule] },
     },
-    styles: { ...d.styles, [E.style]: ELECTRO_STYLE },
+    styles: { ...d.styles, [E.style]: frozen ? withoutItems(ELECTRO_STYLE) : ELECTRO_STYLE },
     categoryGraphics: { ...cg, electrical: cg.electrical ?? { projectionPen: 2, cutPen: 2 } },
     paperSizes: {
       ...d.paperSizes,

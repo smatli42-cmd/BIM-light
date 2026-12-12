@@ -16,25 +16,28 @@ import { LayersPanel } from '../LayersPanel.tsx';
 import { layerEdit } from '../layers-edit.ts';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { MaterialsPanel } from '../MaterialsPanel.tsx';
+import { AppearancesPanel } from '../materials/AppearancesPanel.tsx';
 import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
 import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
 
-type Section = 'contents' | 'info' | 'layers' | 'types' | 'materials' | 'hatches' | 'ai' | 'help';
+type Section =
+  'contents' | 'info' | 'layers' | 'types' | 'materials' | 'appearances' | 'hatches' | 'ai' | 'help';
 /** Typy se upravují ve vlastním okně Editor typů, ne v panelu. */
-const ALL_SECTIONS: [Section, IconName, string][] = [
+const SECTIONS: [Section, IconName, string][] = [
   ['contents', 'contents', 'Obsah'],
   // Informace o projektu (návrh výkresových listů 3.2, V1; schváleno 2026-12-11).
   ['info', 'project-info', 'Informace o projektu'],
   ['layers', 'layers', 'Vrstvy'],
   ['types', 'wall-types', 'Editor typů'],
   ['materials', 'materials', 'Materiály'],
+  // Knihovna povrchů k přetažení na plochu ve 3D (navrh-povrchove-srafy 4.7).
+  ['appearances', 'surface-pattern', 'Povrchy'],
   ['hatches', 'hatches', 'Šrafy'],
   ['ai', 'ai', 'AI'],
   // Nápověda (rozhodnutí 2026-11-30, návrh nápovědy 9 bod 1); otevře ji i ?napoveda=<id>.
   ['help', 'book', 'Nápověda'],
 ];
-const SECTIONS = ALL_SECTIONS;
 
 export function ContentPanel({ s }: { s: Session }) {
   useSession(s);
@@ -89,6 +92,7 @@ function SectionBody({ s, open }: { s: Session; open: Section }) {
       )}
       {open === 'layers' && <LayersPanel s={s} />}
       {open === 'materials' && <MaterialsPanel s={s} />}
+      {open === 'appearances' && <AppearancesPanel s={s} />}
       {open === 'hatches' && <HatchLibrary />}
       {open === 'ai' && (
         <Guard name="Okno AI">

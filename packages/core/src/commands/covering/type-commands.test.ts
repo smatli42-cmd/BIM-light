@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../../geometry/index.ts';
+import { coveringTile } from '../../covering/look.ts';
 import { fixture, type Fixture } from '../../testing/fixture.ts';
+import { tileLookOf } from '../../testing/tile-look.ts';
 
 function roomWith(f: Fixture) {
   f.run('wall.rectangle', {
@@ -19,31 +21,51 @@ const fails = (f: Fixture, name: string, params: unknown) => {
 };
 
 describe('rozhodnuti-prvky-stavby / 9: typy úprav povrchů – příkazy okna typů', () => {
-  it('rozhodnuti-prvky-stavby / 9: nový typ stěrky bez formátu, obklad s vazbou na půl a natočením 45°', () => {
+  it('rozhodnuti-prvky-stavby / 9 (Rozhodl Code 24): stěrka bez formátu, obklad s formátem, vazbou a natočením z povrchu', () => {
     const f = fixture();
     const [skim] = f.run('coveringType.create', { name: 'Stěrka', kind: 'skim' });
-    expect(f.model.coveringTypes[skim!]?.tile).toBeUndefined();
-    const [tile] = f.run('coveringType.create', {
-      name: 'Obklad',
-      kind: 'tiling',
-      tile: { width: 200, height: 100, bond: 'half', rotation: 45 },
-    });
-    expect(f.model.coveringTypes[tile!]?.tile).toMatchObject({ width: 200, bond: 'half', rotation: 45 });
-    f.run('coveringType.update', { typeId: tile, tile: { bond: 'third' } });
-    expect(f.model.coveringTypes[tile!]?.tile).toMatchObject({ width: 200, bond: 'third', rotation: 45 });
-    expect(fails(f, 'coveringType.update', { typeId: tile, tile: null })).toMatch(/musí mít formát/);
+    expect(coveringTile(f.model, f.model.coveringTypes[skim!]!)).toBeNull();
+    const look = tileLookOf(f, { width: 200, height: 100, joint: 2, bond: 'half', rotation: 45 });
+    const [tile] = f.run('coveringType.create', { name: 'Obklad', kind: 'tiling', appearanceId: look });
+    const of = () => coveringTile(f.model, f.model.coveringTypes[tile!]!);
+    expect(of()).toMatchObject({ width: 200, bond: 'half', rotation: 45, align: 'corner' });
+    f.run('appearance.update', { appearanceId: look, format: { bond: 'third' } });
+    expect(of()).toMatchObject({ width: 200, bond: 'third', rotation: 45 });
+    f.run('coveringType.update', { typeId: tile, align: 'center' });
+    expect(of()?.align).toBe('center');
+    expect(fails(f, 'coveringType.update', { typeId: tile, appearanceId: 'povrch.malba-bila' })).toMatch(
+      /šrafou z dílců/,
+    );
+    expect(
+      fails(f, 'coveringType.create', { name: 'Holý obklad', kind: 'tiling', appearanceId: null }),
+    ).toMatch(/šrafou z dílců/);
   });
 
-  it('rozhodnuti-prvky-stavby / 9: podhled je hladký, s formátem kazetový; null formát zruší', () => {
+  it('rozhodnuti-prvky-stavby / 9 (Rozhodl Code 24): nový obklad, dlažba a sokl bez povrchu dostanou výchozí povrch druhu', () => {
     const f = fixture();
-    const [c] = f.run('coveringType.create', { name: 'SDK', kind: 'ceiling' });
-    expect(f.model.coveringTypes[c!]?.tile).toBeUndefined();
-    f.run('coveringType.update', { typeId: c, name: 'SDK nový' });
-    expect(f.model.coveringTypes[c!]?.tile).toBeUndefined();
-    f.run('coveringType.update', { typeId: c, tile: { width: 600, height: 600, joint: 24 } });
-    expect(f.model.coveringTypes[c!]?.tile?.width).toBe(600);
-    f.run('coveringType.update', { typeId: c, tile: null });
-    expect(f.model.coveringTypes[c!]?.tile).toBeUndefined();
+    const look = (kind: string) => {
+      const [id] = f.run('coveringType.create', { name: `Nový ${kind}`, kind });
+      return f.model.coveringTypes[id!]!.appearanceId;
+    };
+    expect(look('tiling')).toBe('povrch.obklad-300x600-bily');
+    expect(look('floor-tiles')).toBe('povrch.dlazba-600-seda');
+    expect(look('skirting')).toBe('povrch.sokl-600x80-sedy');
+    expect(look('paint')).toBeUndefined();
+    expect(f.model.display.appearances?.['povrch.obklad-300x600-bily']).toBeDefined();
+  });
+
+  it('rozhodnuti-prvky-stavby / 9 (Rozhodl Code 24): podhled je hladký, s povrchem z dílců kazetový', () => {
+    const f = fixture();
+    const [c] = f.run('coveringType.create', {
+      name: 'SDK',
+      kind: 'ceiling',
+      appearanceId: 'povrch.sadrokarton',
+    });
+    expect(coveringTile(f.model, f.model.coveringTypes[c!]!)).toBeNull();
+    f.run('coveringType.update', { typeId: c, appearanceId: 'povrch.kazety-600' });
+    expect(coveringTile(f.model, f.model.coveringTypes[c!]!)?.width).toBe(600);
+    f.run('coveringType.update', { typeId: c, appearanceId: 'povrch.sadrokarton' });
+    expect(coveringTile(f.model, f.model.coveringTypes[c!]!)).toBeNull();
   });
 
   it('rozhodnuti-prvky-stavby / 9 (základ 21): načtení z knihovny = kopie s odkazem na původ', () => {
@@ -85,7 +107,11 @@ describe('rozhodnuti-prvky-stavby / 9: typy úprav povrchů – příkazy okna t
 
   it('rozhodnuti-prvky-stavby / 9: každá změna typu je jeden krok Zpět', () => {
     const f = fixture();
-    const [a] = f.run('coveringType.create', { name: 'Obklad', kind: 'tiling' });
+    const [a] = f.run('coveringType.create', {
+      name: 'Obklad',
+      kind: 'tiling',
+      appearanceId: 'povrch.obklad-metro',
+    });
     f.run('coveringType.update', { typeId: a, name: 'Obklad 2' });
     f.editor.undo();
     expect(f.model.coveringTypes[a!]?.name).toBe('Obklad');
@@ -96,7 +122,11 @@ describe('rozhodnuti-prvky-stavby / 9: kontrola kroku – druhy podle místa a f
   it('rozhodnuti-prvky-stavby / 9: náhrada při smazání musí patřit na stejná místa (podlaha ≠ malba)', () => {
     const f = fixture();
     const roomId = roomWith(f);
-    const [a] = f.run('coveringType.create', { name: 'Dlažba A', kind: 'floor-tiles' });
+    const [a] = f.run('coveringType.create', {
+      name: 'Dlažba A',
+      kind: 'floor-tiles',
+      appearanceId: 'povrch.dlazba-300',
+    });
     f.run('covering.assign', { roomId, place: 'floor', typeId: a });
     expect(fails(f, 'coveringType.delete', { typeId: a, replacementId: 'cov-paint-white' })).toMatch(
       /nepatří/,
@@ -105,10 +135,10 @@ describe('rozhodnuti-prvky-stavby / 9: kontrola kroku – druhy podle místa a f
     expect(f.model.rooms[roomId]!.coverings?.floor).toBe('cov-skim-grey');
   });
 
-  it('rozhodnuti-prvky-stavby / 9: formát musí být kladný a natočení v mezích', () => {
+  it('rozhodnuti-prvky-stavby / 9 (Rozhodl Code 24): formát povrchu musí být kladný a natočení v mezích', () => {
     const f = fixture();
-    const [a] = f.run('coveringType.create', { name: 'Obklad', kind: 'tiling' });
-    expect(fails(f, 'coveringType.update', { typeId: a, tile: { rotation: 400 } })).not.toBe('');
-    expect(fails(f, 'coveringType.update', { typeId: a, tile: { width: 0 } })).not.toBe('');
+    const look = tileLookOf(f, { width: 300, height: 300, joint: 2 });
+    expect(fails(f, 'appearance.update', { appearanceId: look, angle: 400 })).not.toBe('');
+    expect(fails(f, 'appearance.update', { appearanceId: look, format: { width: 0 } })).not.toBe('');
   });
 });

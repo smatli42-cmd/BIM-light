@@ -2,6 +2,7 @@
 // okno ve stěně y = 2000 (sever), dveře ve stěně x = 0, obklad do 2100 nad soklem, malba, dlažba, obklad stropu.
 import { vec } from '../geometry/index.ts';
 import type { Fixture } from '../testing/fixture.ts';
+import { tileLookOf } from '../testing/tile-look.ts';
 
 export function testBath(f: Fixture) {
   const walls = f.run('wall.rectangle', {
@@ -23,7 +24,8 @@ export function testBath(f: Fixture) {
   const [ceilingId] = f.run('coveringType.create', {
     name: 'Obklad stropu 600',
     kind: 'tiling',
-    tile: { width: 600, height: 600, joint: 0, align: 'center' },
+    appearanceId: tileLookOf(f, { width: 600, height: 600, joint: 0 }),
+    align: 'center',
   });
   f.run('covering.setZones', {
     roomId,

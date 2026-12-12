@@ -64,6 +64,8 @@ import { ROOF_WINDOW_COMMANDS } from './roof-window/place.ts';
 import { materialCreate, materialDelete, materialDuplicate, materialUpdate } from './material/edit.ts';
 import { wallTypeSetLayerMaterial } from './material/layer.ts';
 import { materialCreateMany, materialLoad } from './material/many.ts';
+import { APPEARANCE_COMMANDS } from './appearance/appearance.ts';
+import { HATCH_COMMANDS } from './hatch/hatch.ts';
 import { PRIORITY_COMMANDS } from './material/priorities.ts';
 import { wallSetReferenceLine, wallSetThickness } from './wall/thickness.ts';
 import {
@@ -90,6 +92,7 @@ import { COVERING_COMMANDS } from './covering/all.ts';
 import { ROOM_ELEVATION_COMMANDS } from './room-elevation/room-elevation.ts';
 import { ROOM_ELEVATION_VIEWPORT_COMMANDS } from './room-elevation/viewports.ts';
 import { VIEW3D_COMMANDS } from './view-3d/all.ts';
+import { SURFACE_COMMANDS } from './surface/surface.ts';
 import { SECTION_COMMANDS } from './section/all.ts';
 import { ELECTRO_COMMANDS } from './electro/all.ts';
 import { PROJECT_COMMANDS } from './project/all.ts';
@@ -155,6 +158,7 @@ export const CORE_COMMANDS = [
   ...ROOM_ELEVATION_COMMANDS,
   ...ROOM_ELEVATION_VIEWPORT_COMMANDS,
   ...VIEW3D_COMMANDS,
+  ...SURFACE_COMMANDS,
   ...TEMPORARY_COMMANDS,
   ...HIDDEN_COMMANDS,
   ...SECTION_COMMANDS,
@@ -184,6 +188,8 @@ export const CORE_COMMANDS = [
   materialCreateMany,
   materialLoad,
   materialDelete,
+  ...HATCH_COMMANDS,
+  ...APPEARANCE_COMMANDS,
   ...PRIORITY_COMMANDS,
   wallTypeSetLayerMaterial,
   wallTypeCreate,

@@ -7,6 +7,7 @@ import { coveringFaceZones } from '../../queries/covering-face-zones.ts';
 import { modelIntegrity } from '../../queries/integrity.ts';
 import { testBath } from '../../room-elevation/test-room.ts';
 import { fixture } from '../../testing/fixture.ts';
+import { tileLookOf } from '../../testing/tile-look.ts';
 
 const TILES = 'cov-tiling-300x600';
 
@@ -116,7 +117,8 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy na líci stěny (s
     const [own] = f.run('coveringType.create', {
       name: 'Mozaika',
       kind: 'tiling',
-      tile: { width: 50, height: 50, joint: 2, align: 'corner' },
+      appearanceId: tileLookOf(f, { width: 50, height: 50, joint: 2 }),
+      align: 'corner',
     });
     f.run('covering.addRegion', { ...face, u0: 0, u1: 900, typeId: own });
     expect(coveringTypeUsage(f.model, own!)).toBe(1);

@@ -30,6 +30,8 @@ export * from './slab-roof/index.ts';
 export * from './roof-overhang/index.ts';
 export * from './room/index.ts';
 export * from './covering/index.ts';
+export * from './surface-pattern/index.ts';
+export * from './appearance/index.ts';
 export * from './division/index.ts';
 export * from './room-elevation/index.ts';
 export * from './view-3d/types.ts';

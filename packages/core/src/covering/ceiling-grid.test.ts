@@ -15,8 +15,12 @@ describe('rozhodnuti-prvky-stavby / 9: kazetový podhled', () => {
     });
     const [roomId] = f.run('room.create', { storeyId: f.storeyId, point: vec(1200, 900) });
     const typeId = 'cov-ceiling-grid-600';
-    expect(layoutTile(f.model.coveringTypes[typeId]!)).toMatchObject({ width: 576, height: 576, joint: 24 });
-    f.run('coveringType.update', { typeId, tile: { align: 'corner' } });
+    expect(layoutTile(f.model, f.model.coveringTypes[typeId]!)).toMatchObject({
+      width: 576,
+      height: 576,
+      joint: 24,
+    });
+    f.run('coveringType.update', { typeId, align: 'corner' });
     f.run('covering.assign', { roomId, place: 'ceiling', typeId });
     const t = roomTiling(f.model, f.model.rooms[roomId!]!).find((x) => x.surface.place === 'ceiling')!;
     expect([t.layout.whole, t.layout.cut]).toEqual([12, 0]);

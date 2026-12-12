@@ -15,11 +15,26 @@ function withRoofDisplay(d: DisplaySettings): DisplaySettings {
   return { ...d, categoryGraphics: { ...d.categoryGraphics, roof: CATEGORY_GRAPHICS.roof ?? {} } };
 }
 
-/** Doplní typy střech, jejich skladby, materiály a šrafy (co projekt má, zůstane). */
-export function withRoofLibrary<T extends Obj>(data: T): T {
+/** Materiál bez povrchové šrafy (stav knihovny před povrchovými šrafami – zmrazený krok migrace 41 → 42). */
+function beforeSurface(m: Material): Material {
+  const { appearanceId: _a, ...rest } = m;
+  return rest;
+}
+
+/**
+ * Doplní typy střech, jejich skladby, materiály a šrafy (co projekt má, zůstane). `frozen` = migrace 41 → 42:
+ * knihovna bez pozdějších vlastností (povrchová šrafa), aby starý krok dával pořád stejný výsledek (revize 03-3).
+ */
+export function withRoofLibrary<T extends Obj>(data: T, frozen = false): T {
   if (data['roofTypes']) return data;
   const materials = (data['materials'] ?? {}) as Record<string, Material>;
-  const lib = roofLibraryFor(materials);
+  const full = roofLibraryFor(materials);
+  const lib = frozen
+    ? {
+        ...full,
+        materials: Object.fromEntries(Object.entries(full.materials).map(([k, m]) => [k, beforeSurface(m)])),
+      }
+    : full;
   const display = data['display'] as DisplaySettings | undefined;
   return {
     ...data,
@@ -30,4 +45,4 @@ export function withRoofLibrary<T extends Obj>(data: T): T {
   };
 }
 
-export const projectV41toV42 = (data: Obj): Obj => withRoofLibrary(data);
+export const projectV41toV42 = (data: Obj): Obj => withRoofLibrary(data, true);

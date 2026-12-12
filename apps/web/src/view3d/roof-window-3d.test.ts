@@ -13,9 +13,9 @@ describe(N, () => {
     const roofId = Object.values(s.model.elements).find((e) => e.category === 'roof')?.id as string;
     const count = () => Object.keys(s.model.slabOpenings).length;
     const before = count();
-    roofWindow3DClick(s, [{ id: 'nic', point: { x: 1000, y: 1500, z: 0 } }]);
+    roofWindow3DClick(s, [{ id: 'nic', point: { x: 1000, y: 1500, z: 0 }, normal: null }]);
     expect(count()).toBe(before);
-    roofWindow3DClick(s, [{ id: roofId, point: { x: 1000, y: 1500, z: 2300 } }]);
+    roofWindow3DClick(s, [{ id: roofId, point: { x: 1000, y: 1500, z: 2300 }, normal: null }]);
     expect(count()).toBe(before + 1);
   });
 });

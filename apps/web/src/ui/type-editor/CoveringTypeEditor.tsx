@@ -1,20 +1,17 @@
 // Vlastnosti typu úpravy povrchu v okně typů (prvky stavby 9; Ardit Správce typů, Revit Type Properties):
-// pole generovaná z popisu parametrů příkazu coveringType.update (základ 15) – název, druh, materiál
-// a u obkladu, dlažby, soklu a kazetového podhledu formát, spára, barva spáry, zarovnání, vazba, natočení;
-// kód odstínu NCS / RAL, výrobce a výrobek jsou jen informace pro výpis (barvu dává materiál).
-// Každá změna = jeden příkaz s Undo (základ 6). Kopie, smazání (používaný typ jen s náhradou).
+// pole generovaná z popisu parametrů příkazu coveringType.update (základ 15) – název, druh, materiál, povrch,
+// zarovnání spárořezu, výrobce a výrobek. Barvu, odstín, formát dlaždic, spáru, vazbu a natočení má povrch
+// (Rozhodl Code 24): sekce Povrch ukazuje přímo jeho pole (appearance.update, Rozhodl Code 25), sdílený
+// povrch nabídne vlastní kopii (Rozhodl Code 26). Každá změna = jeden příkaz s Undo (základ 6).
 import {
   COVERING_KIND_LABELS,
   COVERING_KIND_PLACES,
   COVERING_KINDS,
   COVERING_TYPE_FIELDS,
+  coveringAppearance,
   coveringTypePlaces,
   coveringTypeUsage,
-  DEFAULT_TILE,
   TILE_ALIGN_LABELS,
-  TILE_BOND_LABELS,
-  TILE_FIELDS,
-  TILE_REQUIRED_KINDS,
   TILED_KINDS,
   type CoveringType,
 } from '@bim-light/core';
@@ -23,29 +20,17 @@ import type { Session } from '../../session/session.ts';
 import { SchemaForm, type FieldOption } from '../SchemaForm.tsx';
 import { COVERINGS_TAB } from './covering-tab.ts';
 import { MaterialPicker } from '../materials/MaterialPicker.tsx';
+import { AppearanceEditor } from '../materials/AppearanceEditor.tsx';
+import { AppearancePicker } from '../materials/AppearancePicker.tsx';
 
 const LABELS: Record<string, string> = {
   name: 'Název typu',
   kind: 'Druh',
   materialId: 'Materiál',
-  shade: 'Kód odstínu (NCS / RAL)',
+  appearanceId: 'Povrch',
+  align: 'Zarovnání spárořezu',
   manufacturer: 'Výrobce',
   product: 'Výrobek',
-  width: 'Šířka dlaždice (mm)',
-  height: 'Výška dlaždice (mm)',
-  joint: 'Spára (mm)',
-  jointColor: 'Barva spáry',
-  align: 'Zarovnání',
-  bond: 'Vazba',
-  rotation: 'Natočení (°)',
-};
-
-/** U kazetového podhledu je formát rastr profilů a spára šířka profilu. */
-const GRID_LABELS: Record<string, string> = {
-  width: 'Rastr – šířka (mm)',
-  height: 'Rastr – délka (mm)',
-  joint: 'Šířka profilu (mm)',
-  jointColor: 'Barva profilu',
 };
 
 const opts = (labels: Readonly<Record<string, string>>): FieldOption[] =>
@@ -53,32 +38,24 @@ const opts = (labels: Readonly<Record<string, string>>): FieldOption[] =>
 
 const KIND_OPTIONS = opts(Object.fromEntries(COVERING_KINDS.map((k) => [k, COVERING_KIND_LABELS[k]])));
 
-function TileFields({ s, t }: { s: Session; t: CoveringType }) {
-  const required = TILE_REQUIRED_KINDS.includes(t.kind);
-  const set = (tile: unknown) => s.run('coveringType.update', { typeId: t.id, tile });
+/** Pole typu; zarovnání jen u druhů se spárořezem. */
+const fieldsOf = (t: CoveringType) => {
+  const { align, ...rest } = COVERING_TYPE_FIELDS;
+  return TILED_KINDS.includes(t.kind) ? { ...rest, align } : rest;
+};
+
+/** Sekce Povrch: platný povrch typu (vlastní, jinak výchozí povrch materiálu) a jeho pole. */
+function LookSection({ s, t }: { s: Session; t: CoveringType }) {
+  const look = coveringAppearance(s.model, t);
   return (
-    <>
-      {!required && (
-        <label class="check">
-          <input
-            type="checkbox"
-            data-testid="covering-type-grid"
-            checked={!!t.tile}
-            onChange={(e) => set(e.currentTarget.checked ? { width: 600, height: 600, joint: 24 } : null)}
-          />
-          Kazetový podhled (rastr)
-        </label>
+    <fieldset class="surface-hatch" data-testid="covering-type-look">
+      <legend>Povrch{t.appearanceId ? '' : ' (výchozí povrch materiálu)'}</legend>
+      {look ? (
+        <AppearanceEditor s={s} look={look} holder={{ coveringTypeId: t.id }} grid={t.kind === 'ceiling'} />
+      ) : (
+        <p class="muted">Bez povrchu – barva materiálu. Povrch vyberte výše.</p>
       )}
-      {t.tile && (
-        <SchemaForm
-          fields={TILE_FIELDS}
-          labels={t.kind === 'ceiling' ? { ...LABELS, ...GRID_LABELS } : LABELS}
-          value={{ ...DEFAULT_TILE, ...t.tile }}
-          options={{ align: opts(TILE_ALIGN_LABELS), bond: opts(TILE_BOND_LABELS) }}
-          onChange={(k, v) => set({ [k]: v })}
-        />
-      )}
-    </>
+    </fieldset>
   );
 }
 
@@ -155,10 +132,15 @@ export function CoveringTypeEditor({ s, t }: { s: Session; t: CoveringType }) {
   return (
     <div class="te-props" data-testid="covering-type-editor">
       <SchemaForm
-        fields={COVERING_TYPE_FIELDS}
+        fields={fieldsOf(t)}
         labels={LABELS}
-        value={{ ...t, materialId: t.materialId ?? '' }}
-        options={{ kind: KIND_OPTIONS }}
+        value={{
+          ...t,
+          materialId: t.materialId ?? '',
+          appearanceId: t.appearanceId ?? '',
+          align: t.align ?? 'corner',
+        }}
+        options={{ kind: KIND_OPTIONS, align: opts(TILE_ALIGN_LABELS) }}
         custom={{
           materialId: (v, set) => (
             <MaterialPicker
@@ -170,10 +152,19 @@ export function CoveringTypeEditor({ s, t }: { s: Session; t: CoveringType }) {
               onPick={set}
             />
           ),
+          appearanceId: (v) => (
+            <AppearancePicker
+              s={s}
+              value={v ? String(v) : null}
+              none="podle materiálu"
+              testid="field-appearanceId"
+              onPick={(id) => update('appearanceId', id)}
+            />
+          ),
         }}
         onChange={update}
       />
-      {TILED_KINDS.includes(t.kind) && <TileFields s={s} t={t} />}
+      <LookSection s={s} t={t} />
       {t.source && <p class="muted">Z knihovny úprav ({t.source.itemId}).</p>}
       <Delete s={s} t={t} />
     </div>

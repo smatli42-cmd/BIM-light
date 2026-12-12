@@ -120,3 +120,21 @@ export const view3dSetTileJoints = defineCommand<{ viewId: Id; visible: boolean 
     return { model: putView3d(model, p.visible === null ? v : { ...v, tileJoints: p.visible }) };
   },
 });
+
+export const view3dSetSurfacePatterns = defineCommand<{ viewId: Id; visible: boolean | null }>({
+  name: 'view3d.setSurfacePatterns',
+  label: 'Povrchové šrafy ve 3D',
+  description:
+    'Zapne / vypne povrchové šrafy materiálů ve 3D pohledu (prkna, cihly, tašky ve skutečných mm; režim ' +
+    'materiály, bílý model a skryté hrany). null = podle stylu pohledu (položky „Povrchová šrafa“ stěn, ' +
+    'desek a střech: Studie a Projekt ano, Elektro ne).',
+  group: 'Zobrazení',
+  params: viewParam('visible', {
+    oneOf: [{ type: 'boolean' }, { type: 'null' }],
+    description: 'zapnuto, null = podle stylu',
+  }),
+  run(model, p) {
+    const { surfacePatterns: _old, ...v } = view3dOf(model, p.viewId);
+    return { model: putView3d(model, p.visible === null ? v : { ...v, surfacePatterns: p.visible }) };
+  },
+});

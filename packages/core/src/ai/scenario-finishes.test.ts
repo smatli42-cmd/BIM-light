@@ -55,9 +55,14 @@ describe('AI scénář: skladba × úprava povrchu', () => {
     c.ai.call('slab.update', { slabIds: [slabId], typeId: own });
     expect(c.ai.call<Warning[]>('covering.finishCheck', {})).toEqual([]);
 
-    c.ai.call('coveringType.update', { typeId: 'cov-paint-white', shade: 'NCS S 0502-Y' });
-    const list = c.ai.call<{ id: string; shade: string }[]>('coveringType.list');
-    expect(must(list.find((t) => t.id === 'cov-paint-white')).shade).toBe('NCS S 0502-Y');
+    // Odstín je kód povrchu (Rozhodl Code 24): AI najde platný povrch typu (look) a změní ho.
+    type Row0 = { id: string; shade: string; look: { id: string } | null };
+    const paint = () => must(c.ai.call<Row0[]>('coveringType.list').find((t) => t.id === 'cov-paint-white'));
+    c.ai.call('appearance.update', {
+      appearanceId: must(paint().look ?? undefined).id,
+      colorRef: 'NCS S 0502-Y',
+    });
+    expect(paint().shade).toBe('NCS S 0502-Y');
 
     const table = c.ai.call<{ rows: Row[] }>('schedule.table', { scheduleId: 'schedule-room-finishes' });
     const row = must(table.rows.find((r) => r.kind === 'item')).cells;

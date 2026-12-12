@@ -38,6 +38,8 @@ export class Viewer {
   readonly walk: Walk;
   private readonly scene = new Scene();
   readonly root = new Group();
+  /** Dočasné kresby nad modelem (zvýraznění plochy při přetažení povrchu, face-highlight.ts). */
+  readonly overlay = new Group();
   private mats = new Materials();
   private groups = new Map<string, Group>();
   solids: readonly Solid[] = [];
@@ -81,7 +83,7 @@ export class Viewer {
     );
     this.gizmo = new BoxGizmo(colors.selection);
     this.cut = new CutGizmo(colors.selection);
-    this.scene.add(this.sun.group, this.root, this.gizmo.group, this.cut.group);
+    this.scene.add(this.sun.group, this.root, this.overlay, this.gizmo.group, this.cut.group);
     this.offHandles = installHandles(this);
   }
 

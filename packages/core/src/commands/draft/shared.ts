@@ -48,6 +48,9 @@ export function putDraft(m: Model, d: DraftItem): Model {
     const lib = libraryHatch(hatchId) ?? fail('not-found', `Šrafa ${hatchId} neexistuje`);
     display = { ...display, hatches: { ...display.hatches, [hatchId]: hatchCopy(lib) } };
   }
+  // 2D kresba je na papíře: modelová (povrchová) šrafa v mm skutečnosti sem nepatří (navrh-povrchove-srafy 4.1).
+  if (hatchId && display.hatches[hatchId]?.units === 'model')
+    fail('invalid', 'Šrafa 2D kresby musí být kreslicí (mm na papíře), ne povrchová');
   return { ...m, display, drafts: { ...m.drafts, [d.id]: d } };
 }
 

@@ -108,6 +108,16 @@ const OWN_ICONS = {
   'view-new': ['M4 4h12v12H4z', 'M18 13v8', 'M14 17h8'],
   snap: ['c:12,12,3', 'M12 3v4', 'M12 17v4', 'M3 12h4', 'M17 12h4'],
   'cut-plane': ['M3 9l9-5 9 5-9 5z', 'M3 15l9 5 9-5', 'M2 12h20'],
+  // 3D – povrchové šrafy: svislá prkna obkladu s posunutými spoji.
+  'surface-pattern': [
+    'M3 4h18v16H3z',
+    'M7.5 4v16',
+    'M12 4v16',
+    'M16.5 4v16',
+    'M3 13h4.5',
+    'M12 9h4.5',
+    'M16.5 15H21',
+  ],
   // 3D – spáry obkladu: obklad na vazbu (řady posunuté o půl dlaždice).
   'tile-joints': [
     'M3 4h18v16H3z',

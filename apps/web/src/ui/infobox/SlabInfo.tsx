@@ -19,6 +19,7 @@ import { Section } from './Section.tsx';
 import { SlabLinkSection } from './SlabLinkSection.tsx';
 import { SlabMethodSection } from './SlabMethodSection.tsx';
 import { SlabRoofSection } from './SlabRoofSection.tsx';
+import { SurfacesSection } from './SurfacesSection.tsx';
 
 const FN_LABEL: Record<SlabFunction, string> = {
   structure: 'Nosná deska (strop)',
@@ -178,6 +179,7 @@ export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Sl
       {one && <SlabLinkSection s={s} slab={one} />}
       {one && <SlabRoofSection s={s} slab={one} />}
       {typeId && <Construction s={s} typeId={typeId} />}
+      {one && <SurfacesSection s={s} el={one} />}
       <button data-testid="slab-delete" onClick={() => s.run('selection.delete', { slabIds: ids })}>
         Smazat <kbd>Del</kbd>
       </button>

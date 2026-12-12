@@ -39,6 +39,11 @@ export interface Material {
   readonly lineColor: string | null;
   /** Přepsaná barva výplně řezu v 2D; null = odvodit z barvy. */
   readonly fillColor: string | null;
+  /**
+   * Výchozí povrch (navrh-povrchove-srafy 4.2): id povrchu z knihovny povrchů – barva a povrchová šrafa
+   * pohledové plochy (fasáda, terasa, střecha). Chybí / null = bez povrchové šrafy.
+   */
+  readonly appearanceId?: string | null;
   /** Průhledný ve 3D (jako sklo). */
   readonly transparent3D: boolean;
   /**

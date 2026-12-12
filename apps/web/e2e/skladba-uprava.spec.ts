@@ -12,8 +12,12 @@ async function openScene(page: Page) {
   await page.evaluate(([x, y]) => window.__bim!.setView(0.1, 300 + x, 500 + y), [dx, dy] as const);
 }
 
+/** Odstín povrchu typu Malba bílá (Rozhodl Code 24: odstín nese povrch). */
 const shade = (page: Page) =>
-  page.evaluate(() => window.__bim!.model().coveringTypes['cov-paint-white']?.shade ?? '');
+  page.evaluate(() => {
+    const list = window.__bim!.query('coveringType.list', {}) as { id: string; shade?: string | null }[];
+    return list.find((t) => t.id === 'cov-paint-white')?.shade ?? '';
+  });
 
 test('STAV-povrchy / skladba × úprava 2, 3: upozornění v info boxu koupelny, pokoj bez upozornění', async ({
   page,
@@ -46,9 +50,9 @@ test('STAV-povrchy / skladba × úprava 4, 5: kód odstínu v okně typů a výp
   const dialog = page.getByTestId('type-editor-dialog');
   await dialog.getByTestId('covering-type-row').filter({ hasText: 'Malba bílá' }).click();
   const editor = dialog.getByTestId('covering-type-editor');
-  await expect(editor.getByTestId('field-shade')).toHaveValue('NCS S 0502-Y');
-  await editor.getByTestId('field-shade').fill('ral 9010');
-  await editor.getByTestId('field-shade').press('Tab');
+  await expect(editor.getByTestId('appearance-colorref')).toHaveValue('NCS S 0502-Y');
+  await editor.getByTestId('appearance-colorref').fill('ral 9010');
+  await editor.getByTestId('appearance-colorref').press('Tab');
   await expect.poll(() => shade(page)).toBe('RAL 9010');
   await dialog.getByTestId('type-editor-close').click();
   await page.getByTestId('ct-project').click();
