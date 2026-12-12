@@ -15,6 +15,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { ScaleSelect } from '../ViewControls.tsx';
+import { TitleTemplateRow, TitleRows } from './SheetTitleProps.tsx';
 
 const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
@@ -94,6 +95,7 @@ function SheetSection({ s, sh }: { s: Session; sh: Sheet }) {
           onSet={(v) => upd({ data: { [key]: v.trim() ? v : null } })}
         />
       ))}
+      <TitleTemplateRow s={s} sh={sh} />
     </section>
   );
 }
@@ -169,13 +171,7 @@ function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }
           onChange={(e) => title({ showTitle: e.currentTarget.checked })}
         />
       </label>
-      <Field
-        label="Text titulku"
-        testid="sheet-drawing-title"
-        value={d.title ?? ''}
-        hint={info?.name ?? ''}
-        onSet={(v) => title({ title: v.trim() ? v : null })}
-      />
+      <TitleRows s={s} sh={sh} d={d} />
       <CropRow s={s} sheetId={sh.id} d={d} />
       <button
         type="button"

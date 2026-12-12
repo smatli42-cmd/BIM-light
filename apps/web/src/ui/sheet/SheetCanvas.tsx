@@ -6,6 +6,16 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { SheetInput } from './sheet-input.ts';
+import { titleRect } from './sheet-title.ts';
+
+/** Přepis titulku: kresba a obálka jejího titulku na plátně (px). */
+export interface TitleEdit {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
 import { paintSheet, PaperViewport } from './sheet-render.ts';
 
 function fitCanvas(canvas: HTMLCanvasElement, v: PaperViewport): void {
@@ -65,15 +75,37 @@ const wheelZoom =
     schedule();
   };
 
+interface Callbacks {
+  readonly onSelect: (id: string | null) => void;
+  readonly onEditTitle: (e: TitleEdit) => void;
+}
+
+/** Obálka titulku kresby na plátně (px; papír má y nahoru). */
+function editAt(input: SheetInput, v: PaperViewport, id: string): TitleEdit | null {
+  const r = titleRect(input.composed(), id);
+  if (!r) return null;
+  const a = v.toScreen({ x: r.x, y: r.y + r.h });
+  const b = v.toScreen({ x: r.x + r.w, y: r.y });
+  return { id, x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+}
+
+function inputFor(s: Session, sheetId: string, v: PaperViewport, cb: Callbacks): SheetInput {
+  const input: SheetInput = new SheetInput(s, sheetId, v, cb.onSelect, (id) => {
+    const e = editAt(input, v, id);
+    if (e) cb.onEditTitle(e);
+  });
+  return input;
+}
+
 function attach(
   canvas: HTMLCanvasElement,
   s: Session,
   ids: { sheetId: string; index: number },
-  onSelect: (id: string | null) => void,
+  cb: Callbacks,
 ) {
   const { sheetId, index } = ids;
   const v = new PaperViewport();
-  const input = new SheetInput(s, sheetId, v, onSelect);
+  const input = inputFor(s, sheetId, v, cb);
   const paint = painter(canvas, s, v, input);
   let frame = 0;
   const schedule = () => {
@@ -135,15 +167,19 @@ export function SheetCanvas(p: {
   sheetId: string;
   index: number;
   onSelect: (id: string | null) => void;
+  onEditTitle: (e: TitleEdit) => void;
 }) {
-  const { s, sheetId, index, onSelect } = p;
+  const { s, sheetId, index } = p;
   const ref = useRef<HTMLCanvasElement>(null);
-  const select = useRef(onSelect);
-  select.current = onSelect;
-  useEffect(
-    () => (ref.current ? attach(ref.current, s, { sheetId, index }, (id) => select.current(id)) : undefined),
-    [s, sheetId, index],
-  );
+  const cb = useRef(p);
+  cb.current = p;
+  useEffect(() => {
+    const callbacks: Callbacks = {
+      onSelect: (id) => cb.current.onSelect(id),
+      onEditTitle: (e) => cb.current.onEditTitle(e),
+    };
+    return ref.current ? attach(ref.current, s, { sheetId, index }, callbacks) : undefined;
+  }, [s, sheetId, index]);
   return (
     <canvas
       ref={ref}

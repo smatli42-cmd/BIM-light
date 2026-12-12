@@ -149,6 +149,10 @@ interface Placed {
   rect: { x: number; y: number; w: number; h: number };
   crop: unknown;
   showTitle: boolean;
+  scale: number | null;
+  titleText: string | null;
+  titleRect: { x: number; y: number; w: number; h: number } | null;
+  titlePos: { x: number; y: number; align: string } | null;
 }
 const drawingsOf = (page: Page, sheetId: string) =>
   page.evaluate(
@@ -203,4 +207,47 @@ test(`${T}: výkres pro truhláře – úchop rámečku ořízne každou kresbu 
   // Zrušit ořez v panelu kresby, titulek skrýt zaškrtávátkem.
   await page.getByTestId('sheet-drawing-uncrop').click();
   await expect(page.getByTestId('sheet-drawing-uncrop')).toHaveCount(0);
+});
+
+test(`${T}: titulek kresby – dvojklik přepíše celý řádek s poli, tah ho přesune nad kresbu, Zpět a Vrátit polohu`, async ({
+  page,
+}) => {
+  await openSheets(page, '?flags=vykresy&ukazka=vykresy');
+  await page.getByTestId('sheet-row-D.1.1.01').dblclick();
+  const sheetId = await sheetIdOf(page, 'D.1.1.01');
+  const first = async () => (await drawingsOf(page, sheetId))[0]!;
+  const d = await first();
+  const t = d.titleRect!;
+  // Dvojklik na titulek: pole s celým řádkem i s poli čísla a měřítka; přepis celého řádku.
+  const at = await toScreen(page, t.x + t.w / 2, t.y + t.h / 2);
+  await page.mouse.dblclick(at.x, at.y);
+  const edit = page.getByTestId('sheet-title-edit');
+  await expect(edit).toHaveValue('{Číslo kresby}  {Název pohledu}  {Měřítko}');
+  await edit.fill('{Měřítko} Půdorys – přepis');
+  await edit.press('Enter');
+  await expect.poll(async () => (await first()).titleText).toBe(`1:${d.scale} Půdorys – přepis`);
+  await expect(page.getByTestId('sheet-drawing-title')).toHaveValue('{Měřítko} Půdorys – přepis');
+  // Tah titulku nad kresbu ke středu: přichytí se na střed nad kresbou.
+  const t2 = (await first()).titleRect!;
+  const from = await toScreen(page, t2.x + 2, t2.y + t2.h / 2);
+  const to = await toScreen(page, d.rect.x + d.rect.w / 2 - t2.w / 2 + 2, d.rect.y + d.rect.h + 4 + t2.h / 2);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 10, from.y - 10, { steps: 3 });
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await first()).titlePos?.align).toBe('center');
+  const moved = await first();
+  expect(moved.titleRect!.y).toBeGreaterThan(d.rect.y + d.rect.h);
+  expect(moved.titleRect!.x + moved.titleRect!.w / 2).toBeCloseTo(d.rect.x + d.rect.w / 2, 3);
+  // Zpět vrátí titulek pod kresbu, Znovu ho vrátí nahoru; Vrátit polohu titulku v panelu.
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await first()).titlePos).toBeNull();
+  await page.keyboard.press('Control+y');
+  await expect.poll(async () => (await first()).titlePos?.align).toBe('center');
+  await page.getByTestId('sheet-title-reset-pos').click();
+  await expect.poll(async () => (await first()).titlePos).toBeNull();
+  await page.getByTestId('sheet-title-reset-text').click();
+  await expect.poll(async () => (await first()).titleText).toContain(`1:${d.scale}`);
+  expect((await first()).titleText).toMatch(/^1 {2}/);
 });

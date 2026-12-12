@@ -261,3 +261,12 @@
   background: var(--panel-bg, #fff);
   font-weight: 600;
 }
+
+/* Přepis titulku kresby na plátně výkresu (dvojklik na titulek). */
+.sheet-title-edit {
+  position: absolute;
+  z-index: 5;
+  font: inherit;
+  padding: 0 4px;
+  box-sizing: border-box;
+}

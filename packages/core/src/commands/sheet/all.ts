@@ -4,6 +4,7 @@ import { SHEET_DRAWING_COMMANDS } from './place.ts';
 import { SHEET_EDIT_COMMANDS } from './sheet.ts';
 import { ORGANIZER_VIEW_COMMANDS } from './views.ts';
 import { sheetCropDrawing } from './crop.ts';
+import { SHEET_TITLE_COMMANDS } from './title.ts';
 
 export const SHEET_COMMANDS = [
   ...SHEET_FOLDER_COMMANDS,
@@ -11,4 +12,5 @@ export const SHEET_COMMANDS = [
   ...SHEET_DRAWING_COMMANDS,
   ...ORGANIZER_VIEW_COMMANDS,
   sheetCropDrawing,
+  ...SHEET_TITLE_COMMANDS,
 ] as const;

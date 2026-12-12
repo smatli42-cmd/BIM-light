@@ -2,6 +2,7 @@
 // výkres místnosti; složky D.1.1 a Atypy; výkres s půdorysem a řezem pod ním v projekční vazbě, výkres atypů
 // s výkresem místnosti a výkres atypu skříně (pohledy atypu nábytku). Jen příkazy z registru; polohu řezu spočítá jádro (snapDrawing = projekční vazba).
 import { vec } from '../geometry/index.ts';
+import { drawingRect } from '../sheet/layout.ts';
 import { projectionTarget } from '../sheet/snap.ts';
 import { fillProjectInfo } from './scenes-vykresy.ts';
 import type { SampleContext } from './types.ts';
@@ -61,7 +62,8 @@ export function sheetsScene(c: SampleContext) {
 
 /**
  * Výkres atypu skříně (výkres pro truhláře): skříň v šatně, její pohledy atypu (cabinet.createDrawingViews –
- * půdorys s výřezem, pohled A, řez B) vedle sebe na A3; půdorys bez titulku.
+ * půdorys s výřezem, pohled A, řez B) vedle sebe na A3; půdorys bez titulku, titulek pohledu A nad kresbou
+ * na střed s vlastním řádkem (připomínka k titulku).
  */
 function cabinetSheet(c: SampleContext, folderId: string) {
   const [cabinetId] = c.run('cabinet.create', {
@@ -87,7 +89,25 @@ function cabinetSheet(c: SampleContext, folderId: string) {
   });
   const plan = c.model.sheets[sheetId as string]?.drawings[0];
   if (plan) c.run('sheet.setDrawingTitle', { sheetId, drawingId: plan.id, showTitle: false });
-  c.run('sheet.place', { sheetId, source: { kind: 'section', id: refs.frontId }, at: { x: 200, y: 180 } });
+  const [front] = c.run('sheet.place', {
+    sheetId,
+    source: { kind: 'section', id: refs.frontId },
+    at: { x: 200, y: 180 },
+  });
+  const box = front && c.model.sheets[sheetId as string]?.drawings.find((d) => d.id === front);
+  if (box) {
+    const r = drawingRect(c.model, box);
+    c.run('sheet.setDrawingTitle', {
+      sheetId,
+      drawingId: front,
+      title: '{Název pohledu} – čelní pohled {Měřítko}',
+    });
+    c.run('sheet.setTitlePos', {
+      sheetId,
+      drawingId: front,
+      pos: { x: r.w / 2, y: r.h + 4, align: 'center' },
+    });
+  }
   c.run('sheet.place', { sheetId, source: { kind: 'section', id: refs.sectionId }, at: { x: 320, y: 180 } });
   c.run('sheet.update', { sheetId, name: 'A1 Šatní skříň – výkres atypu' });
 }

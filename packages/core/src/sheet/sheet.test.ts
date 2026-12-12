@@ -160,11 +160,15 @@ describe('výkresy V2 – živá kresba a razítko', () => {
     s.ids('section.update', { sectionId: s.sectionId, scale: 100 });
     s.ids('sheet.place', { sheetId, source: { kind: 'section', id: s.sectionId } });
     expect(value()).toBe('dle výkresu');
-    s.ids('sheet.setDrawingTitle', { sheetId, drawingId, title: 'Půdorys přízemí' });
+    s.ids('sheet.setDrawingTitle', {
+      sheetId,
+      drawingId,
+      title: '{Číslo kresby}  Půdorys přízemí  {Měřítko}',
+    });
     const all = () => texts(composeSheet(s.m(), sheetId as string)?.paper.primitives ?? []);
-    expect(all().some((t) => t.includes('PŮDORYS PŘÍZEMÍ  1:50'))).toBe(true);
+    expect(all()).toContain('1  Půdorys přízemí  1:50');
     s.ids('sheet.setDrawingTitle', { sheetId, drawingId, showTitle: false });
-    expect(all().some((t) => t.includes('PŮDORYS PŘÍZEMÍ'))).toBe(false);
+    expect(all().some((t) => t.includes('Půdorys přízemí'))).toBe(false);
   });
 
   it(`${T} / 3.7: formát A4×3 je naležato 630 × 297, okraje 20 / 10 mm; pera listu z nastavení zobrazení`, () => {

@@ -1,5 +1,5 @@
 // Kresby na výkrese (návrh výkresových listů 3.3, 3.5, 3.9): umístit pohled (i rovnou místo = podlaží, které
-// se nejdřív uloží jako pohled, a i „do nového výkresu“) jedním krokem Zpět; posun, odebrání a titulek kresby.
+// se nejdřív uloží jako pohled, a i „do nového výkresu“) jedním krokem Zpět; posun a odebrání kresby (titulek title.ts).
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -132,40 +132,4 @@ export const sheetRemoveDrawing = defineCommand<{ sheetId: Id; drawingId: Id }>(
   },
 });
 
-export const sheetSetDrawingTitle = defineCommand<{
-  sheetId: Id;
-  drawingId: Id;
-  title?: string | null;
-  showTitle?: boolean;
-}>({
-  name: 'sheet.setDrawingTitle',
-  label: 'Titulek kresby',
-  description:
-    'Titulek pod kresbou: title = přepis jen pro tento výkres (null nebo prázdný = název pohledu), ' +
-    'showTitle = zobrazit titulek.',
-  group: 'Výkresy',
-  params: S.object(
-    {
-      sheetId: S.id,
-      drawingId: S.id,
-      title: { oneOf: [{ type: 'string' }, { type: 'null' }] },
-      showTitle: { type: 'boolean' },
-    },
-    ['sheetId', 'drawingId'],
-  ),
-  run(model, p) {
-    const s = sheetOf(model, p.sheetId);
-    const { title: old, showTitle: oldShow, ...rest } = drawingOf(s, p.drawingId);
-    const title = p.title === undefined ? old : p.title?.trim() || undefined;
-    const show = p.showTitle ?? oldShow ?? true;
-    const d: SheetDrawing = { ...rest, ...(title ? { title } : {}), ...(show ? {} : { showTitle: false }) };
-    return { model: putSheet(model, withDrawing(s, d)) };
-  },
-});
-
-export const SHEET_DRAWING_COMMANDS = [
-  sheetPlace,
-  sheetMoveDrawing,
-  sheetRemoveDrawing,
-  sheetSetDrawingTitle,
-] as const;
+export const SHEET_DRAWING_COMMANDS = [sheetPlace, sheetMoveDrawing, sheetRemoveDrawing] as const;

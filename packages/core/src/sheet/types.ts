@@ -21,8 +21,13 @@ export interface SheetDrawing {
   readonly anchor: Vec2;
   /** Poloha bodu `anchor` na papíře (mm od levého dolního rohu listu). */
   readonly at: Vec2;
-  /** Přepis titulku jen pro tento výkres; chybí = název pohledu. */
+  /**
+   * Přepis celého titulku jen pro tuto kresbu – text s poli ({Číslo kresby}, {Název pohledu}, {Měřítko});
+   * chybí = vzor výkresu (`Sheet.titleTemplate`), jinak výchozí vzor z grafiky listu (šablona).
+   */
   readonly title?: string;
+  /** Poloha titulku vůči rámečku kresby (tah titulku); chybí = pod kresbou u levého okraje. */
+  readonly titlePos?: TitlePos;
   /** Titulek pod kresbou (① NÁZEV 1:50); chybí = ano. */
   readonly showTitle?: boolean;
   /**
@@ -30,6 +35,16 @@ export interface SheetDrawing {
    * uloženého pohledu, jinak obálka kresby). Stejně pro všechny druhy kreseb.
    */
   readonly crop?: { readonly min: Vec2; readonly max: Vec2 };
+}
+
+/**
+ * Poloha titulku kresby: bod čáry titulku vůči levému dolnímu rohu rámečku kresby (mm papíru) a zarovnání
+ * textu k tomu bodu (vlevo = od bodu doprava, na střed = bod je střed titulku). Jede s kresbou.
+ */
+export interface TitlePos {
+  readonly x: number;
+  readonly y: number;
+  readonly align: 'left' | 'center';
 }
 
 /** Údaje výkresu (3.5): chybí = výchozí hodnota z informací o projektu. */
@@ -66,6 +81,8 @@ export interface Sheet {
   readonly format: SheetFormat;
   /** Razítko; V2 jen vestavěné „Razítko CZ“ (`TITLE_BLOCK_CZ`). */
   readonly titleBlockId: string;
+  /** Vzor titulků kreseb tohoto výkresu (text s poli); chybí = výchozí vzor z grafiky listu (šablona). */
+  readonly titleTemplate?: string;
   readonly data: SheetData;
   readonly drawings: readonly SheetDrawing[];
 }

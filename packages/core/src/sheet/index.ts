@@ -22,3 +22,4 @@ export * from './snap.ts';
 export * from './compose.ts';
 export * from './views.ts';
 export * from './text-place.ts';
+export * from './title.ts';

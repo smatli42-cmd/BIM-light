@@ -19,6 +19,8 @@ export interface SheetGraphics {
   readonly valueHeight: number;
   readonly bigHeight: number;
   readonly titleHeight: number;
+  /** Výchozí vzor titulku kresby (text s poli, sheet/title.ts); patří šabloně. */
+  readonly titleTemplate: string;
 }
 
 export const SHEET_GRAPHICS_DEFAULT: SheetGraphics = {
@@ -30,6 +32,7 @@ export const SHEET_GRAPHICS_DEFAULT: SheetGraphics = {
   valueHeight: 2.5,
   bigHeight: 3.5,
   titleHeight: 3.5,
+  titleTemplate: '{Číslo kresby}  {Název pohledu}  {Měřítko}',
 };
 
 export const SHEET_GRAPHICS_KEYS = Object.keys(SHEET_GRAPHICS_DEFAULT) as (keyof SheetGraphics)[];

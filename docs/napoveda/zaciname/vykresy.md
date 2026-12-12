@@ -29,7 +29,13 @@ a *Layout Book* v Archicadu. Zatím je funkce zkušební: zapne ji adresa s `?fl
 - Vpravo je panel **Výkres**: číslo, název (prázdný = název první kresby), údaje výkresu (vypracoval,
   kontroloval, datum vydání, změna, status). Prázdné pole bere hodnotu z
   [Informací o projektu](napoveda:informace-o-projektu). Vybraná kresba má měřítko (patří pohledu – změní ho
-  všude), titulek (vypnout nebo přepsat jen pro tento výkres) a *Odebrat z výkresu*.
+  všude), titulek (zaškrtávátko *Titulek* ho skryje) a *Odebrat z výkresu*.
+- **Titulek kresby** je celý řádek s poli – výchozí `{Číslo kresby}  {Název pohledu}  {Měřítko}`. **Dvojklik
+  na titulek** (nebo pole *Text titulku*) ukáže celý řádek: číslo i měřítko smíš smazat, přesunout nebo k nim
+  připsat text; pole se dál počítají (změna měřítka se propíše). Přepis platí jen pro tuto kresbu, *Výchozí
+  text titulku* ho vrátí. Vzor pro všechny kresby výkresu je v panelu výkresu (*Vzor titulků*).
+- **Titulek přesuneš tahem** nezávisle na rámečku: přichytí se pod nebo nad kresbu, k levému okraji a ke středu
+  (**Alt** = bez přichycení); s kresbou pak jede. *Vrátit polohu titulku* ho dá zpět pod kresbu.
 - **Ořez kresby:** vybraná kresba má na rámečku úchopy – táhni hranu nebo roh a kresba se ořízne (obsah stojí,
   mění se jen rámeček). Platí pro půdorys, řez, pohled, výkres obkladu i pohledy atypu skříně. *Zrušit ořez*
   v panelu kresby vrátí celý pohled. Ořez patří kresbě na tomto výkrese.
@@ -42,7 +48,7 @@ a *Layout Book* v Archicadu. Zatím je funkce zkušební: zapne ji adresa s `?fl
 ## Pro AI
 
 Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move / delete`, `sheet.place`,
-`organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`
+`organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`, `sheet.setDrawingTitle` (celý řádek s poli), `sheet.setTitlePos`, `sheet.setTitleTemplate`
 (ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
 dotazy `sheet.list` a `sheet.drawings`.

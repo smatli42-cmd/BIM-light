@@ -1,5 +1,6 @@
 // Ovládání okna výkresu (návrh výkresových listů 3.5): klik vybere kresbu, tah ji posune s přichycením
 // (okraje rámečku, okraje a osy kreseb, projekční vazba; Shift = jen svisle / vodorovně, Alt = bez přichycení),
+// tah titulku ho přesune vůči kresbě (sheet-title.ts), dvojklik na titulek otevře přepis celého řádku,
 // kolečko a prostřední tlačítko posouvají a zoomují papír, dvojklik otevře pohled kresby, šipky posunou
 // o 1 mm (Shift 10 mm), Delete kresbu odebere, Ctrl+Z / Ctrl+Y Zpět a Znovu (jako okno výkresu obkladu). Logika přichycení je v jádře (snapDrawing).
 import { composeSheet, snapDrawing, type ComposedSheet, type SnapGuide, type Vec2 } from '@bim-light/core';
@@ -16,6 +17,7 @@ import {
   type CropDrag,
   type PaperRect,
 } from './sheet-crop.ts';
+import { moveTitle, startTitle, titleAt, withTitlePreview, type TitleDrag } from './sheet-title.ts';
 
 /** Tolerance přichycení na obrazovce (px). */
 const SNAP_PX = 8;
@@ -35,6 +37,8 @@ export class SheetInput {
   /** Tah úchopu rámečku vybrané kresby (ořez). */
   crop: CropDrag | null = null;
   private cropFrom: PaperRect | null = null;
+  /** Tah titulku kresby. */
+  title: TitleDrag | null = null;
   private pan: Vec2 | null = null;
 
   constructor(
@@ -42,10 +46,11 @@ export class SheetInput {
     private readonly sheetId: string,
     private readonly v: Viewport,
     private readonly onSelect: (id: string | null) => void,
+    private readonly onEditTitle: (id: string) => void,
   ) {}
 
   composed(): ComposedSheet | null {
-    return composeSheet(this.s.model, this.sheetId);
+    return composeSheet(withTitlePreview(this.s.model, this.sheetId, this.title), this.sheetId);
   }
 
   /** Kresba pod bodem papíru (poslední nahoře). */
@@ -70,6 +75,12 @@ export class SheetInput {
     if (button !== 0) return;
     const p = this.v.toWorld(screen);
     if (this.startCropAt(p)) return;
+    const titleOf = titleAt(this.composed(), p);
+    if (titleOf) {
+      this.select(titleOf);
+      this.title = startTitle(this.composed(), titleOf, p);
+      return;
+    }
     const id = this.hit(p);
     this.select(id);
     const d = id && this.s.model.sheets[this.sheetId]?.drawings.find((x) => x.id === id);
@@ -90,12 +101,21 @@ export class SheetInput {
   cursor(screen: Vec2): string {
     const id = this.selected;
     if (this.crop) return cropCursor(this.crop.edges);
+    if (this.title || titleAt(this.composed(), this.v.toWorld(screen))) return 'move';
     return id ? cropCursor(edgesAt(this.s.model, this.sheetId, id, this.v.toWorld(screen), this.v)) : '';
   }
 
   move(screen: Vec2, alt: boolean, shift: boolean) {
     if (this.crop && this.cropFrom) {
       moveCrop(this.crop, this.cropFrom, this.v.toWorld(screen));
+      return;
+    }
+    const t = this.title;
+    if (t) {
+      const p = this.v.toWorld(screen);
+      // Klik bez tahu (do 2 px) titulek nepřesune.
+      if (t.pos || Math.hypot(p.x - t.from.x, p.y - t.from.y) * this.v.s > 2)
+        moveTitle(this.s.model, t, p, SNAP_PX / this.v.s, alt);
       return;
     }
     if (this.pan) {
@@ -120,6 +140,12 @@ export class SheetInput {
 
   up() {
     this.pan = null;
+    const t = this.title;
+    this.title = null;
+    if (t?.pos) {
+      this.s.run('sheet.setTitlePos', { sheetId: this.sheetId, drawingId: t.id, pos: t.pos });
+      return;
+    }
     const c = this.crop;
     const from = this.cropFrom;
     this.crop = null;
@@ -138,8 +164,10 @@ export class SheetInput {
     this.s.run('sheet.moveDrawing', { sheetId: this.sheetId, drawingId: g.id, at });
   }
 
-  /** Dvojklik otevře pohled kresby (3.5). */
+  /** Dvojklik na titulek = přepis celého řádku; jinde otevře pohled kresby (3.5). */
   open(screen: Vec2) {
+    const titleOf = titleAt(this.composed(), this.v.toWorld(screen));
+    if (titleOf) return this.onEditTitle(titleOf);
     const id = this.hit(this.v.toWorld(screen));
     const d = id && this.s.model.sheets[this.sheetId]?.drawings.find((x) => x.id === id);
     if (!d) return;

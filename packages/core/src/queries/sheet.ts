@@ -5,9 +5,11 @@ import { fail } from '../commands/types.ts';
 import { sheetName, sheetFieldValue } from '../sheet/fields.ts';
 import { orderedFolders, sheetNumber, sheetsInFolder } from '../sheet/folders.ts';
 import { formatLabel, paperSize } from '../sheet/formats.ts';
+import { composeSheet } from '../sheet/compose.ts';
 import { drawingRect } from '../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceBox, sourceInfo } from '../sheet/source.ts';
 import type { Sheet } from '../sheet/types.ts';
+import { titleTemplate } from '../sheet/title.ts';
 import { organizerViews } from '../sheet/views.ts';
 import { defineQuery } from './types.ts';
 
@@ -49,12 +51,14 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
   description:
     'Vrátí výkres (číslo, název, formát a rozměr papíru v mm, údaje výkresu) a jeho kresby: id, pohled (druh, ' +
     'id, název, měřítko; missing = pohled zmizel), střed at a obdélník na papíře (mm od levého dolního rohu), titulek ' +
-    '(showTitle), ořez crop a celý rozsah pohledu box (mm pohledu; sheet.cropDrawing).',
+    '(title = přepis kresby, titleTemplate = platný vzor, titleText = vypsaný řádek, titleRect, titlePos, ' +
+    'showTitle; vzor výkresu titleTemplate), ořez crop a celý rozsah pohledu box (mm pohledu; sheet.cropDrawing).',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id }, ['sheetId']),
   run(m, p) {
     const s = m.sheets[p.sheetId] ?? fail('not-found', `Výkres ${p.sheetId} neexistuje`);
     const field = (k: string) => sheetFieldValue(m, s, k);
+    const composed = composeSheet(m, s.id);
     return {
       id: s.id,
       number: sheetNumber(m, s),
@@ -64,8 +68,10 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
       data: Object.fromEntries(
         ['drawnBy', 'checkedBy', 'issueDate', 'revision', 'status'].map((k) => [k, field(k)]),
       ),
-      drawings: s.drawings.map((d) => {
+      titleTemplate: s.titleTemplate ?? null,
+      drawings: s.drawings.map((d, i) => {
         const info = sourceInfo(m, d.source);
+        const t = composed?.drawings[i]?.title;
         return {
           id: d.id,
           source: { ...d.source, label: SOURCE_KIND_LABEL[d.source.kind], name: info?.name ?? null },
@@ -74,6 +80,10 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
           at: d.at,
           rect: drawingRect(m, d),
           title: d.title ?? null,
+          titleTemplate: titleTemplate(m, s, d),
+          titleText: t?.text ?? null,
+          titleRect: t?.rect ?? null,
+          titlePos: d.titlePos ?? null,
           showTitle: d.showTitle !== false,
           crop: d.crop ?? null,
           box: sourceBox(m, d.source),

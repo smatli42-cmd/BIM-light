@@ -44,7 +44,7 @@ export function sheetScale(m: Model, sheet: Sheet): string {
 export function sheetName(m: Model, sheet: Sheet): string {
   if (sheet.name) return sheet.name;
   for (const d of sheet.drawings) {
-    const n = d.title ?? sourceInfo(m, d.source)?.name;
+    const n = sourceInfo(m, d.source)?.name;
     if (n) return n;
   }
   return 'Výkres';

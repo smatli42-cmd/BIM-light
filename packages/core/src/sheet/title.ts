@@ -1,0 +1,98 @@
+// Titulek kresby na výkrese (návrh výkresových listů 3.5; připomínka uživatele 2026-12-12): text s poli jako
+// razítko – výchozí „{Číslo kresby}  {Název pohledu}  {Měřítko}“. Uživatel přepisuje celý řádek (číslo
+// i měřítko smí smazat, přesunout, připsat text); pole se dál počítají (změna měřítka se propíše). Titulek
+// leží na čáře, jde přesunout tahem nezávisle na rámečku (pod / nad kresbu, k levému okraji, na střed).
+import { textWidth } from '../drawing/text-width.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import type { Rect } from './formats.ts';
+import { TITLE_GAP } from './layout.ts';
+import { sheetLook, type SheetLook } from './look.ts';
+import { sourceInfo } from './source.ts';
+import { anchorAboveLine, TEXT_DESCENT, TEXT_PAD } from './text-place.ts';
+import type { Sheet, SheetDrawing, TitlePos } from './types.ts';
+
+/** Pole titulku: název v závorkách → hodnota (pořadí kresby, název pohledu velkými písmeny, měřítko). */
+export const TITLE_FIELD_NAMES = ['Číslo kresby', 'Název pohledu', 'Měřítko'] as const;
+
+/** Vzor titulku kresby: přepis kresby, vzor výkresu, výchozí vzor grafiky listu. */
+export function titleTemplate(m: Model, sheet: Sheet, d: SheetDrawing): string {
+  return d.title ?? sheet.titleTemplate ?? sheetLook(m.display).g.titleTemplate;
+}
+
+/** Text titulku: pole nahradí hodnotami, neznámé pole zůstane, jak je; přebytečné mezery pryč. */
+export function titleText(m: Model, d: SheetDrawing, index: number, template: string): string {
+  const info = sourceInfo(m, d.source);
+  const values: Record<string, string> = {
+    'Číslo kresby': String(index),
+    'Název pohledu': (info?.name ?? '').toUpperCase(),
+    Měřítko: info ? `1:${info.scale}` : '',
+  };
+  return template.replace(/\{([^{}]+)\}/g, (all, k: string) => values[k.trim()] ?? all).trim();
+}
+
+/** Výchozí poloha: čára titulku pod kresbou u levého okraje (text nad čárou s odsazením). */
+export function defaultTitlePos(look: SheetLook): TitlePos {
+  const h = look.g.titleHeight;
+  return { x: 0, y: -(TITLE_GAP + h + TEXT_PAD + TEXT_DESCENT * h), align: 'left' };
+}
+
+/** Výška titulku nad jeho čárou (text i s odsazením). */
+const titleRise = (h: number) => TEXT_PAD + TEXT_DESCENT * h + h;
+
+export interface TitleLayout {
+  readonly text: string;
+  /** Bod textu (kotva) a zarovnání. */
+  readonly at: Vec2;
+  readonly align: 'left' | 'center';
+  /** Čára titulku na papíře. */
+  readonly line: readonly [Vec2, Vec2];
+  /** Obálka titulku na papíře (hledání pod kurzorem, tah). */
+  readonly rect: Rect;
+}
+
+/** Rozložení titulku kresby na papíře z obdélníku kresby `r`. */
+export function titleLayout(look: SheetLook, r: Rect, pos: TitlePos, text: string): TitleLayout {
+  const h = look.g.titleHeight;
+  const w = Math.max(20, textWidth(text, h) * 1.25);
+  const lineY = r.y + pos.y;
+  const px = r.x + pos.x;
+  const x0 = pos.align === 'center' ? px - w / 2 : px;
+  return {
+    text,
+    at: { x: px, y: anchorAboveLine(lineY, h) },
+    align: pos.align,
+    line: [
+      { x: x0, y: lineY },
+      { x: x0 + w, y: lineY },
+    ],
+    rect: { x: x0, y: lineY, w, h: titleRise(h) },
+  };
+}
+
+/** Poloha titulku nad kresbou (čára nad horním okrajem o mezeru). */
+export const aboveY = (r: Rect) => r.h + TITLE_GAP;
+
+/** Tažený titulek: levý konec čáry a výška čáry vůči rámečku kresby, šířka a původní zarovnání. */
+export interface TitleDrag {
+  readonly left: number;
+  readonly y: number;
+  readonly width: number;
+  readonly align: 'left' | 'center';
+}
+
+/**
+ * Přichycení taženého titulku (poloha vůči rámečku kresby `r`): svisle pod kresbu (výchozí) nebo nad ni,
+ * vodorovně levým koncem k levému okraji, nebo středem ke středu kresby (pak zarovnání na střed).
+ * `tol` v mm papíru; `free` = Alt (bez přichycení, zarovnání zůstane).
+ */
+export function snapTitle(look: SheetLook, r: Rect, t: TitleDrag, tol: number, free: boolean): TitlePos {
+  const center = t.left + t.width / 2;
+  const keep: TitlePos =
+    t.align === 'center' ? { x: center, y: t.y, align: 'center' } : { x: t.left, y: t.y, align: 'left' };
+  if (free) return keep;
+  const y = [defaultTitlePos(look).y, aboveY(r)].find((c) => Math.abs(c - t.y) <= tol) ?? t.y;
+  if (Math.abs(t.left) <= tol) return { x: 0, y, align: 'left' };
+  if (Math.abs(center - r.w / 2) <= tol) return { x: r.w / 2, y, align: 'center' };
+  return { ...keep, y };
+}

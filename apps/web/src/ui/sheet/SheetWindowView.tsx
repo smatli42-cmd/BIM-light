@@ -8,7 +8,8 @@ import { openSheet } from '../../session/section-windows.ts';
 import { activate } from '../../session/windows.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
-import { SheetCanvas } from './SheetCanvas.tsx';
+import { SheetCanvas, type TitleEdit } from './SheetCanvas.tsx';
+import { TitleEditor } from './SheetTitleProps.tsx';
 import { SheetProps } from './SheetProps.tsx';
 import '../../styles/elevation-tools.css';
 
@@ -55,6 +56,7 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
   const { s, index, sh } = p;
   const suffix = index === s.active ? '' : '-passive';
   const [selected, setSelected] = useState<string | null>(null);
+  const [edit, setEdit] = useState<TitleEdit | null>(null);
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
       <div class="window-head" onMouseDown={() => activate(s, index)}>
@@ -81,7 +83,8 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
           <span class="view-label" data-testid={`sheet-label${suffix}`}>
             Výkres · {label(s, sh)}
           </span>
-          <SheetCanvas s={s} sheetId={sh.id} index={index} onSelect={setSelected} />
+          <SheetCanvas s={s} sheetId={sh.id} index={index} onSelect={setSelected} onEditTitle={setEdit} />
+          {edit && <TitleEditor s={s} sh={sh} edit={edit} done={() => setEdit(null)} />}
           {index === s.active && <CanvasOverlays session={s} />}
         </main>
         {!suffix && <SheetProps s={s} sh={sh} selected={selected} />}

@@ -110,4 +110,24 @@ describe('AI scénář: výkresy (V2)', () => {
     expect(after?.showTitle).toBe(false);
     expect(after?.crop).not.toBeNull();
   });
+
+  it('navrh-vykresove-listy / titulek kresby: AI přepíše celý řádek s poli, přesune titulek nad kresbu a nastaví vzor výkresu', () => {
+    const c = start();
+    room(c);
+    const [sheetId] = c.ai.call<string[]>('sheet.place', { source: { kind: 'storey', id: c.storeyId } });
+    type D = { id: string; rect: Rect; titleText: string; titleRect: Rect; titlePos: unknown; scale: number };
+    const get = () => c.ai.call<{ drawings: D[] }>('sheet.drawings', { sheetId }).drawings[0] as D;
+    const d = get();
+    c.ai.call('sheet.setDrawingTitle', { sheetId, drawingId: d.id, title: 'Detail {Měřítko}' });
+    expect(get().titleText).toBe(`Detail 1:${d.scale}`);
+    c.ai.call('sheet.setTitlePos', {
+      sheetId,
+      drawingId: d.id,
+      pos: { x: 0, y: d.rect.h + 4, align: 'left' },
+    });
+    expect(get().titleRect.y).toBeGreaterThan(d.rect.y + d.rect.h);
+    c.ai.call('sheet.setDrawingTitle', { sheetId, drawingId: d.id, title: null });
+    c.ai.call('sheet.setTitleTemplate', { sheetId, template: '{Číslo kresby} – {Měřítko}' });
+    expect(get().titleText).toBe(`1 – 1:${d.scale}`);
+  });
 });

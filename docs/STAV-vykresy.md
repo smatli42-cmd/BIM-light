@@ -51,6 +51,12 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
    kresby zobrazit / skrýt (`sheet.setDrawingTitle` › showTitle, výchozí zobrazit). Ukázka má výkres atypu
    skříně AT.02 (A1 Šatní skříň). Text a legenda na výkrese = V3.
 
+10. Připomínky k ba35eb3e (2026-12-12): titulek kresby je celý řádek s poli `{Číslo kresby} {Název pohledu}
+    {Měřítko}` – přepis celého řádku dvojklikem nebo v panelu jen pro kresbu, vzor výkresu
+    (`sheet.setTitleTemplate`), výchozí vzor v grafice listu (šablona); tah titulku s přichycením pod / nad
+    kresbu, k levému okraji a ke středu, poloha vůči kresbě (`sheet.setTitlePos`), *Vrátit polohu titulku*
+    (`sheet/title.test.ts`, e2e, scénář AI).
+
 ## Odloženo
 
 - **3D pohled na výkrese** (připomínka V2-2, pokyn uživatele 2026-12-11: „není nutné momentálně řešit obrázek,
@@ -78,6 +84,9 @@ V2:
 9. **Ořez kresby patří kresbě na výkrese** (`SheetDrawing.crop`, mm pohledu), ne pohledu: řez ani výkres
    obkladu vlastní 2D výřez nemají a stejný pohled může mít na dvou výkresech jiný ořez (Ardit). Výřez
    uloženého pohledu zůstává jako výchozí rámeček, ořez kresby ho na výkrese nahradí; obsah se nehne.
+11. **Titulek = text s poli jako razítko**; uložený přepis `title` je celý řádek (dřív jen název). Neznámé pole
+    zůstane v textu vidět. Prázdný řádek = výchozí vzor (skrýt jde zaškrtávátkem). Přichycení titulku:
+    levým koncem k levému okraji (zarovnání vlevo), středem ke středu kresby (zarovnání na střed).
 10. `SCHEMA_VERSION` po sloučení main (nábytek 89) = 90; při sloučení do main znovu +1 nad aktuální main.
 7. **Sloupec Pohledy** = uložené pohledy podlaží + řezy a výkresy místností s příznakem `inViews` (nepovinný,
    bez migrace); odebrání z Pohledů nic nemaže.
