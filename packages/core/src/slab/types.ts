@@ -103,6 +103,13 @@ export interface SlabType {
   /** Skladba; vrstvy od SPODNÍ strany nahoru. */
   readonly compositionId: Id;
   readonly loadBearing: boolean;
+  /**
+   * Plochá střecha (STAV-plocha-strecha P2): vytažení hydroizolace po líci atiky nad povrch střechy (mm);
+   * chybí = 150 (DEFAULT_UPTURN).
+   */
+  readonly upturn?: number;
+  /** Pochozí střecha (terasa): kontrola chce atiku nebo zábradlí aspoň 1000 mm nad povrchem. */
+  readonly walkable?: boolean;
   readonly source?: LibraryRef;
 }
 

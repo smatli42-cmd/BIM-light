@@ -58,6 +58,7 @@ import { compositionTagList } from './composition-tags.ts';
 import { compositionList } from './compositions.ts';
 import { slabList, slabOpeningList, slabTypeList } from './slabs.ts';
 import { slabDrainage } from './flat-roof.ts';
+import { wallCoping } from './parapet.ts';
 import { slabEdges, wallSlabs } from './slab-edges.ts';
 import { slabRoofJoins } from './slab-roof.ts';
 import { roofOverhangQuery } from './roof-overhang.ts';
@@ -145,6 +146,7 @@ export const CORE_QUERIES = [
   windowTemplateList,
   slabList,
   slabDrainage,
+  wallCoping,
   slabEdges,
   wallSlabs,
   slabRoofJoins,

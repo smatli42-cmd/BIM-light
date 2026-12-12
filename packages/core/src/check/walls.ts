@@ -21,7 +21,8 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 
-export type CheckKind = 'overlap' | 'unconnected' | 'short';
+/** Druh varování; parapet / fallGuard hlásí atiky plochých střech (parapet/check.ts). */
+export type CheckKind = 'overlap' | 'unconnected' | 'short' | 'parapet' | 'fallGuard';
 
 export interface CheckIssue {
   readonly kind: CheckKind;

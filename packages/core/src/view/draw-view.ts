@@ -29,6 +29,7 @@ import { drawFillInView } from '../window/plan-draw.ts';
 import { drawRenovationPatches } from '../opening/renovation.ts';
 import { drawWallTag, tagFacts } from '../tag/draw.ts';
 import { drawSlabs } from '../slab/draw-view.ts';
+import { drawCoping } from '../parapet/draw.ts';
 import { drawRoofs } from '../roof/draw.ts';
 import { drawBeams } from '../beam/draw.ts';
 import { drawSlabOpenings } from '../slab-opening/draw-view.ts';
@@ -108,7 +109,7 @@ function drawWalls(model: Model, view: View, merge: boolean, structure: Structur
       if (split.over) extra.push(...drawProjected(split.over, g, 'above'));
     } else if (cut === 'cut') items.push({ geom: filterLayers(geom, structure), g: g.effect });
     else extra.push(...drawProjected(geom, g, cut));
-    extra.push(...drawRefLine(geom, g));
+    extra.push(...drawRefLine(geom, g), ...drawCoping(model, w, g));
   }
   return [...drawWallItems(items, detail, look, merge), ...extra];
 }
