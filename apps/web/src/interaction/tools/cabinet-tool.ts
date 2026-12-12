@@ -1,4 +1,4 @@
-// Nástroj Skříň (návrh nábytku N1, za přepínačem ?flags=nabytek): kurzor ukazuje obrys skříně z výchozích
+// Nástroj Skříň (návrh nábytku N1): kurzor ukazuje obrys skříně z výchozích
 // rozměrů; u stěny se skříň natočí zády k líci (Revit / Archicad), jinak leží volně levým předním rohem v bodě.
 // Klik vloží skříň příkazem cabinet.create (pomůcka korpus). Skříň se přichytí bokem k jiné skříni a k líci
 // stěny (připomínka uživatele 2026-12-11; Alt vypne).

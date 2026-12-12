@@ -13,7 +13,6 @@ import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDi
 import { openDisplaySettings } from '../display-settings/state.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { SamplesDialog } from '../samples/SamplesDialog.tsx';
-import { flag } from '../../flags.ts';
 import { FurnitureMenu } from '../furniture/FurnitureMenu.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { useSession } from '../use-session.ts';
@@ -213,7 +212,7 @@ export function AppBar({ s }: { s: Session }) {
         />
       </div>
       <SettingsMenu s={s} />
-      {flag('nabytek') && <FurnitureMenu s={s} />}
+      <FurnitureMenu s={s} />
       <SamplesButton s={s} />
       <IconButton icon="help" label="Průvodní lekce" testid="lessons-open" onClick={() => setLessons(true)} />
       {lessons && <LessonsDialog s={s} onClose={() => setLessons(false)} />}

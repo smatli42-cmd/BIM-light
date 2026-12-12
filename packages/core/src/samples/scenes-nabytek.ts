@@ -49,7 +49,7 @@ export const CABINET_SCENE: Sample = {
     'skříň A12 (1600 × 2200 × 600, čtyři police). Zkus: Zobrazení › podrobnost hrubá / střední / jemná ' +
     '(obrys → korpus a dvířka se značkou otevírání → všechny dílce, zakryté čárkovaně); klikni na skříň – ' +
     'info box ukáže rozměry, role a dílce (klik na dílec ho vybere); změň počet dvířek nebo polic; &3d ' +
-    'ukáže dílce. Nástroj Skříň (?flags=nabytek): klik k zdi postaví skříň zády ke stěně. Řezy Pohled A14 ' +
+    'ukáže dílce. Nástroj Skříň: klik k zdi postaví skříň zády ke stěně. Řezy Pohled A14 ' +
     'a Řez A14: čelo s úhlopříčkami otevírání, police za dvířky čárkovaně, proříznuté dílce.',
   build(c) {
     attic(c);
@@ -127,7 +127,7 @@ export const CABINET_EDITOR_SCENE: Sample = {
   description:
     'Podkrovní pokoj se šatní skříní A20 u pravé štítové zdi: tři sloupce – vlevo dvířka a čtyři police, ' +
     'uprostřed dvoje dvířka nad sebou (dělení jen čela, horní 600 mm), vpravo sloupec 450 mm – dole tři ' +
-    'zásuvky (700 mm), nahoře otevřené police. Zkus (?flags=nabytek): dvojklik na skříň otevře editor; klik do přihrádky ji vybere, ' +
+    'zásuvky (700 mm), nahoře otevřené police. Zkus: dvojklik na skříň otevře editor; klik do přihrádky ji vybere, ' +
     'Tab vybere nadřazené dělení, Shift přidá další; klik na číslo kóty = políčko pro novou světlost; ' +
     'v panelu vpravo obsah (čelo, pant naložený / polonaložený / vložený, police, zásuvky), rozdělit, ' +
     'sloučit, srovnat na stejné. Ručně upravený dílec dostane zámek 🔒.',

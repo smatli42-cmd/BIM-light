@@ -1,5 +1,5 @@
 // Prohlížečové testy nábytku N1a (navrh-nabytek-na-miru 4, N1; pokyn uživatele 2026-12-10): nástroj Skříň
-// za přepínačem ?flags=nabytek, výběr klikem, info box skříně a dílce, Zpět; scéna nabytek.
+// v paletě, výběr klikem, info box skříně a dílce, Zpět; scéna nabytek.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, px, run } from './helpers.ts';
 import { frontPoint, openFlag } from './nabytek-helpers.ts';

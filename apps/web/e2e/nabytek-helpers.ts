@@ -1,9 +1,9 @@
-// Společné kroky prohlížečových testů nábytku (přepínač ?flags=nabytek).
+// Společné kroky prohlížečových testů nábytku (přepínač nabytek zapnut natrvalo 2026-12-12; query = „&…“).
 import type { Page } from './base.ts';
 
 export async function openFlag(page: Page, query = '') {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto(`./?flags=nabytek${query}`);
+  await page.goto(query ? `./?${query.slice(1)}` : './');
   await page.waitForFunction(() => !!window.__bim);
 }
 

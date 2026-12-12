@@ -84,7 +84,7 @@ function Catalog({ s, q, done }: { s: Session; q: string; done: (id: Id | null) 
   );
 }
 
-/** Tlačítko Nábytek s rozbalovací nabídkou (za přepínačem nabytek). */
+/** Tlačítko Nábytek s rozbalovací nabídkou. */
 export function FurnitureMenu({ s }: { s: Session }) {
   useSession(s);
   const [open, setOpen] = useState(false);

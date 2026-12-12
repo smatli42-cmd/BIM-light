@@ -9,7 +9,7 @@ skupiny: [Nábytek]
 **Skříň** je prvek nábytku na míru (atyp). Skládá se z **dílců** – obdélníkových desek s **rolí** (bok, dno,
 strop, záda, sokl, police pevná / nastavitelná, dvířka, dolištování, zaklopení šikminy), materiálem,
 tloušťkou, polohou a natočením. Dílec stojí **svisle podélně** (rovnoběžně s čelem, např. záda, dvířka), **svisle příčně** (bok) nebo leží
-**vodorovně** (dno, strop, police). Zatím zkušebně za přepínačem `?flags=nabytek`.
+**vodorovně** (dno, strop, police).
 
 Vyzkoušej ve scéně [Nábytek na míru](ukazka:nabytek): skříň 820 × 1500 × 280 se soklem a dvoukřídlými dvířky
 u štítové stěny a velká skříň pod šikminou podkroví.
