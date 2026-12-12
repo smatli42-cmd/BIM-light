@@ -154,6 +154,19 @@ export const ROOF_WINDOWS_SCHEDULE: ScheduleDef = {
   minOpeningArea: 0,
 };
 
+/** Výpis vpustí (plochá střecha P3): typy vpustí – značka, druh, DN, počet. */
+export const DRAINS_SCHEDULE: ScheduleDef = {
+  id: 'schedule-drains',
+  name: 'Výpis vpustí',
+  source: 'drains',
+  fields: ['mark', 'kind', 'diameter', 'count'],
+  groupBy: ['mark', 'kind', 'diameter'],
+  itemize: false,
+  sortBy: 'mark',
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+};
+
 export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   {
     id: 'schedule-walls',
@@ -198,6 +211,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   TIMBER_SECTIONS_SCHEDULE,
   WINDOWS_SCHEDULE,
   ROOF_WINDOWS_SCHEDULE,
+  DRAINS_SCHEDULE,
 ];
 
 export const defaultSchedules = (): Record<string, ScheduleDef> =>

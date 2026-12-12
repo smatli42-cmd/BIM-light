@@ -12,17 +12,19 @@ export class CabinetTool implements Tool {
   readonly id = 'cabinet';
   private at: Vec2 | null = null;
   private alt = false;
+  /** Natočení volně stojící skříně (mezerník po 90°, Revit); u stěny určí natočení stěna. */
+  private turn = 0;
 
   constructor(private readonly s: Session) {}
 
   hint(): string {
-    return 'Klikni k zdi: skříň se postaví zády ke stěně (bod = střed šířky). Klik dál od zdi = levý přední roh. Rozměry v info boxu. Esc ukončí.';
+    return 'Klikni k zdi: skříň se postaví zády ke stěně (bod = střed šířky). Klik dál od zdi = levý přední roh. Mezerník otočí volnou skříň o 90°. Rozměry v info boxu. Esc ukončí.';
   }
 
   /** Bod kliku posunutý přichycením a poloha skříně v něm. */
   private place(at: Vec2) {
     const d = cabinetDefaults(this.s);
-    const pl = placeCabinetAt(this.s.model, this.s.storeyId, at, d.width, d.depth);
+    const pl = turned(placeCabinetAt(this.s.model, this.s.storeyId, at, d.width, d.depth), this.turn);
     if (this.alt) return { ...pl, point: at };
     const box = { x: 0, y: 0, z: 0, dx: d.width, dy: d.depth, dz: d.height };
     const v = snapShift(frameOf(pl), box, edgesFor(this.s, []), this.s.viewport.px(SNAP_PX));
@@ -41,7 +43,7 @@ export class CabinetTool implements Tool {
     const pl = this.place(p.world);
     const where = pl.wallId
       ? { wallId: pl.wallId, point: pl.point }
-      : { storeyId: this.s.storeyId, point: pl.point, angle: 0 };
+      : { storeyId: this.s.storeyId, point: pl.point, angle: this.turn };
     const { mark, ...corpus } = d;
     this.s.run('cabinet.create', {
       ...where,
@@ -58,8 +60,11 @@ export class CabinetTool implements Tool {
 
   up() {}
 
-  key(_k: KeyInfo): boolean {
-    return false;
+  key(k: KeyInfo): boolean {
+    if (k.key !== ' ') return false;
+    this.turn = (this.turn + 90) % 360;
+    this.s.changed();
+    return true;
   }
 
   escape(): boolean {
@@ -87,3 +92,7 @@ function frameOf(pl: { position: Vec2; angle: number }) {
   const ex = { x: Math.cos(a), y: Math.sin(a) };
   return { origin: pl.position, ex, ey: { x: -ex.y, y: ex.x }, z0: 0 };
 }
+
+/** Volně stojící skříň (bod = levý přední roh) natočená o `turn` kolem bodu; u stěny beze změny. */
+const turned = <T extends { wallId: unknown; angle: number }>(pl: T, turn: number): T =>
+  pl.wallId ? pl : { ...pl, angle: turn };

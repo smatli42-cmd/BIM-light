@@ -1,6 +1,6 @@
 // Přichytávání v okně řezu (hlášení uživatele 2026-11-28, základ 20 – stejná pravidla jako v půdorysu):
 // rohy a středy hran proříznutých prvků (stěny, desky, vrstvy skladby střechy – horní a spodní líc, líc nosné
-// vrstvy, okap, hřeben – a průřezy trámů), hrany a pohledové hrany trámů za řezem, úrovně podlaží. Se Shiftem
+// vrstvy, okap, hřeben – a průřezy trámů), hrany a pohledové hrany trámů a předmětů za řezem, úrovně podlaží. Se Shiftem
 // jen vodorovně / svisle od předchozího bodu a průsečík této čáry s hranou. Jen výpočet (u, z).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -11,6 +11,7 @@ import { beamAxis } from '../beam/geometry.ts';
 import { effectiveFrame, toFrame } from './frame.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
+import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
 
 export interface SectionSnapEdge {
   readonly a: Vec2;
@@ -42,6 +43,30 @@ function ringEdges(
   return rings.flatMap((r) =>
     r.map((a, i) => ({ a, b: r[(i + 1) % r.length] as Vec2, label, ownerId, core })),
   );
+}
+
+/** Řezané a promítnuté hrany předmětů (P2 – kóty na nábytek v pohledu a řezu), popis = název typu. */
+function itemEdges(m: Model, s: Section, f: ReturnType<typeof effectiveFrame>): SectionSnapEdge[] {
+  return sectionItems(m, s).flatMap(({ it }) => {
+    const label = m.itemTypes[it.typeId]?.name ?? 'předmět';
+    const cut = s.kind === 'section' ? itemSectionCut(m, it, f, s) : [];
+    return [
+      ...cut.flatMap((p) =>
+        ringEdges(
+          p.shapes.flatMap((sh) => [sh.outer, ...sh.holes]),
+          label,
+          it.id,
+        ),
+      ),
+      ...itemSectionProjection(m, it, f, s).flatMap((p) =>
+        ringEdges(
+          p.shapes.map((sh) => sh.outer),
+          label,
+          it.id,
+        ),
+      ),
+    ];
+  });
 }
 
 const cache = new WeakMap<Model, Map<string, SectionSnapEdge[]>>();
@@ -90,7 +115,7 @@ export function sectionSnapEdges(model: Model, s: Section): SectionSnapEdge[] {
     label: st.name,
     ownerId: st.id,
   }));
-  const out = [...cut, ...seen, ...axes, ...levels];
+  const out = [...cut, ...seen, ...itemEdges(m, s, f), ...axes, ...levels];
   byId.set(s.id, out);
   return out;
 }

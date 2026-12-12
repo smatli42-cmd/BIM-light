@@ -1,11 +1,12 @@
 // Souhrn spádu desky pro dotaz AI a info box (plocha-strecha P1): hřbety, úžlabí, šipky, nejvyšší a nejnižší
-// bod horního líce a objem spádové vrstvy (Rozhodl Code 4 návrhu: výkaz dá objem a tloušťky, ne kladečský plán).
+// bod horního líce a objem spádové vrstvy; P3 typy vpustí, dělicí čáry, přepady a spád úžlabí (Rozhodl Code 4 návrhu: výkaz dá objem a tloušťky, ne kladečský plán).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInSlab } from '../slab/pick.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { area, evalLin } from './convex.ts';
+import { drainDiameter, drainLabel, slabScuppers } from './check.ts';
 import { creases, slopeArrows } from './creases.ts';
 import { drainageMinThickness, slabDrainSurface, slabDrains, slabLayerStack } from './slab.ts';
 import type { DrainSurface } from './surface.ts';
@@ -52,7 +53,21 @@ export function drainageReport(model: Model, slab: Slab) {
     slabId: slab.id,
     drainage: slab.drainage ?? null,
     problem: drainageProblem(model, slab),
-    drains: slabDrains(model, slab.id).map((d) => ({ id: d.id, point: pt(d.point), diameter: d.diameter })),
+    drains: slabDrains(model, slab.id).map((d, i) => ({
+      id: d.id,
+      label: drainLabel(model, d, i),
+      typeId: d.typeId ?? null,
+      point: pt(d.point),
+      diameter: drainDiameter(model, d),
+    })),
+    /** Ruční dělicí čáry (P3) a přepady v atikách. */
+    lines: slab.drainage?.lines ?? [],
+    scuppers: slabScuppers(model, slab).map((o) => ({
+      id: o.id,
+      wallId: o.hostId,
+      width: o.width,
+      height: o.height,
+    })),
     /** Horní líc nad ±0,000: nejnižší (u vpusti) a nejvyšší bod (mm). */
     lowest: r1(lv.top),
     highest: r1(lv.top + maxExtra),
@@ -68,7 +83,7 @@ export function drainageReport(model: Model, slab: Slab) {
     valleys: s
       ? creases(s, slab.outline)
           .filter((c) => c.kind === 'valley')
-          .map((c) => [pt(c.a), pt(c.b)])
+          .map((c) => ({ a: pt(c.a), b: pt(c.b), slope: r1(c.slope) }))
       : [],
     arrows: s ? slopeArrows(s).map((a) => ({ at: pt(a.at), dir: a.dir, slope: r1(a.slope) })) : [],
   };

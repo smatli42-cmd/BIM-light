@@ -18,14 +18,15 @@ const mappedAngle = (f: MapPoint, deg: number): number => {
   return Math.round((((a % 360) + 360) % 360) * 1e6) / 1e6;
 };
 
-/** Spád desky po zobrazení (směr roviny a natočení rastru). */
+/** Spád desky po zobrazení (směr roviny, natočení rastru a dělicí čáry P3). */
 export const mappedDrainage = (s: Slab, f: MapPoint): Slab => {
   const d = s.drainage;
-  if (!d || (d.direction === undefined && d.angle === undefined)) return s;
+  if (!d || (d.direction === undefined && d.angle === undefined && !d.lines?.length)) return s;
   return {
     ...s,
     drainage: {
       ...d,
+      ...(d.lines?.length && { lines: d.lines.map((l) => ({ ...l, a: f(l.a), b: f(l.b) })) }),
       ...(d.direction !== undefined && { direction: mappedAngle(f, d.direction) }),
       ...(d.angle !== undefined && { angle: mappedAngle(f, d.angle) }),
     },

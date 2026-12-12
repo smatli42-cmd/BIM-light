@@ -11,6 +11,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { LayerRow } from './LayerRow.tsx';
 import { SlabTypeActions } from './SlabTypeActions.tsx';
+import { SlabRoofTypeFields } from './SlabRoofTypeFields.tsx';
 import { SLAB_GROUPS } from './SlabTypeList.tsx';
 
 function Props({ s, type }: { s: Session; type: SlabType }) {
@@ -49,6 +50,7 @@ function Props({ s, type }: { s: Session; type: SlabType }) {
         />
         Nosná (LoadBearing)
       </label>
+      <SlabRoofTypeFields s={s} type={type} />
     </div>
   );
 }

@@ -53,5 +53,6 @@ export function kindsScene() {
     depth: 600,
     doors: 2,
   });
+  f.run('item.place', { template: 'chair', storeyId, point: vec(9000, 4000) });
   return Object.assign(f, { section: section as Id });
 }

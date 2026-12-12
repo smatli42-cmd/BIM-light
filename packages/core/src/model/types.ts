@@ -1,5 +1,6 @@
 // Model ve tvaru IFC (základy 1–3, 9, 17): Projekt → Budova → Podlaží → prvek.
 // Vše jsou čistá JSON data v mm; mění se jen příkazy (základ 6).
+import type { Item, ItemType } from '../item/types.ts';
 import type { Composition } from '../composition/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Material } from '../material/types.ts';
@@ -11,7 +12,7 @@ import type { DisplaySettings, GraphicEffect } from '../style/types.ts';
 import type { View } from '../view/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
-import type { Drain } from '../flat-roof/types.ts';
+import type { Drain, DrainageRules, DrainType } from '../flat-roof/types.ts';
 import type { View3d } from '../view-3d/types.ts';
 import type { Category } from './categories.ts';
 import type { SurfaceOverrides } from '../surface-pattern/override.ts';
@@ -42,7 +43,7 @@ import type { Sheet, SheetFolder } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 94;
+export const SCHEMA_VERSION = 97;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -80,6 +81,8 @@ export interface Project {
   readonly roomArea?: RoomAreaRules;
   /** Hranice kontrol střešních oken (návrh střešních oken 3.5); chybí = výchozí (SH 850, HH 1850, odstup 100). */
   readonly roofWindowRules?: RoofWindowRules;
+  /** Hranice kontroly odvodnění plochých střech (plocha-strecha P3); chybí = výchozí. */
+  readonly drainageRules?: DrainageRules;
   /**
    * Šablona, ze které projekt vznikl (návrh šablon a pohledů 5.3; SP3 zapisuje, SP4 porovná verzi).
    * Nepovinné (starší projekty bez migrace).
@@ -200,6 +203,10 @@ export interface Model {
   readonly cabinets: Readonly<Record<Id, Cabinet>>;
   /** Knihovna skříní (typy skříní, připomínka uživatele 2026-12-11 – 2): uložená těla skříní k vložení. */
   readonly cabinetTypes: Readonly<Record<Id, CabinetType>>;
+  /** Předměty – volný nábytek (návrh volného nábytku P1, IfcFurniture): kus se šablonou a parametry. */
+  readonly items: Readonly<Record<Id, Item>>;
+  /** Typy předmětů: šablona, výchozí parametry nových kusů, materiály podle role. */
+  readonly itemTypes: Readonly<Record<Id, ItemType>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;
@@ -211,6 +218,8 @@ export interface Model {
   readonly slabOpenings: Readonly<Record<Id, SlabOpening>>;
   /** Vpusti plochých střech (plocha-strecha P1): bod v desce s funkcí Střecha, hostitel `hostId`. */
   readonly drains: Readonly<Record<Id, Drain>>;
+  /** Typy vpustí (plocha-strecha P3): značka, druh, DN; vpusť odkazuje `typeId`. */
+  readonly drainTypes: Readonly<Record<Id, DrainType>>;
   /** Místnosti (IfcSpace, prvky stavby 9): bod uvnitř, číslo, název; obrys se počítá ze stěn. */
   readonly rooms: Readonly<Record<Id, Room>>;
   /** Kategorie (funkce) místností: barva a druh plochy (Archicad Zone Category). */

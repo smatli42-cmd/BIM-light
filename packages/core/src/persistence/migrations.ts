@@ -1,4 +1,5 @@
 // Seznam migrací projektu (vyčleněno z project-file.ts kvůli velikosti, základ 33). Nová migrace = řádek zde.
+import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import { withFurnitureDisplay } from '../cabinet/furniture-display.ts';
@@ -231,8 +232,16 @@ const STEPS: Migrations = {
   // 92 → 93 (vývojová fáze): plochá střecha P1 – prázdné `drains` (vpusti); deska má volitelné `drainage`
   // a funkci `roof`, vrstva skladby `variable` je spádová – nic jiného se nepřevádí.
   92: (data) => ({ ...data, drains: {} }),
-  // 93 → 94 (vývojová fáze): sada Nábytek – skupina anotací, pravidla, kombinace a styl (STAV-interier 5).
-  93: (data) => {
+  // 93 → 94 (vývojová fáze): předměty – volný nábytek P1 + P2 – bez převodu dat, jen prázdné seznamy.
+  93: (p) => withItems(p),
+  // 94 → 95 (vývojová fáze): plochá střecha P2 – stěna má volitelné `coping` (oplechování), typ desky
+  // `upturn` a `walkable` – nic se nepřevádí (pokyn 2026-12-09).
+  94: (data) => data,
+  // 95 → 96 (vývojová fáze): plochá střecha P3 – prázdné `drainTypes`; vpusť má volitelné `typeId`, spád
+  // `lines`, otvor `scupper`, projekt `drainageRules` – nic jiného se nepřevádí.
+  95: (data) => ({ ...data, drainTypes: {} }),
+  // 96 → 97 (vývojová fáze): sada Nábytek – skupina anotací, pravidla, kombinace a styl (STAV-interier 5).
+  96: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withFurnitureDisplay(display) } : data;
   },

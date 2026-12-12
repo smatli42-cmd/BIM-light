@@ -1,0 +1,67 @@
+// Předměty v kresbě půdorysu (návrh volného nábytku 4.2): pohled shora (rovina řezu je neřeže – Rozhodl Code 3),
+// značka podle podrobnosti pohledu (vlastní značka typu nebo generovaná – symbol.ts), vrstva Nábytek, skrytí
+// v pohledu, pero, čára a barva výplně z funkce grafiky.
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import type { Primitive } from '../drawing/primitives.ts';
+import type { Model } from '../model/types.ts';
+import { variantKey, type ElementFacts } from '../style/conditions.ts';
+import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import { categoryState, detailOf } from '../view/effective.ts';
+import { viewShows } from '../view/hidden.ts';
+import type { View } from '../view/types.ts';
+import { itemFrame, itemShape, itemToPlan } from './frame.ts';
+import { itemPlanShapes, type FlatShape } from './symbol.ts';
+import type { Item } from './types.ts';
+
+export function itemFacts(m: Model, it: Item): ElementFacts {
+  const t = m.itemTypes?.[it.typeId];
+  return {
+    id: it.id,
+    category: it.category,
+    discipline: it.discipline,
+    status: it.status,
+    variant: variantKey(it.variant),
+    typeId: it.typeId,
+    materialIds: Object.values(t?.materials ?? {}).filter((x): x is string => !!x),
+  };
+}
+
+export const allItems = (m: Model): Item[] => Object.values(m.items ?? {});
+
+/** Tvar značky jako primitivum; `at` převede bod soustavy předmětu na výkres. Výplň má barvu položky item.fill. */
+export function itemPrimitive(
+  l: FlatShape,
+  gx: ElementGraphics,
+  id: string,
+  at: (p: { x: number; y: number }) => { x: number; y: number },
+): Primitive[] {
+  const stroke = gx.item(l.kind === 'fill' ? 'item.fill' : (`item.${l.role}` as const))?.stroke;
+  if (!stroke) return [];
+  const source = { elementId: id, role: l.kind === 'fill' ? 'předmět výplň' : `předmět ${l.role}` };
+  if (l.kind === 'fill')
+    return l.points.length < 3
+      ? []
+      : [{ kind: 'fill', polygon: l.points.map(at), color: stroke.color, transparency: 0, source }];
+  return [{ kind: 'line', points: l.points.map(at), closed: l.closed, stroke, source }];
+}
+
+export function drawItemPlan(m: Model, it: Item, gx: ElementGraphics, view: View): Primitive[] {
+  const s = itemShape(m, it);
+  if (!s || !gx.effect.visible) return [];
+  const f = itemFrame(m, it, s.width);
+  const shapes = itemPlanShapes(m, it, detailOf(m.display, view), s);
+  // Výplně pod čarami.
+  const order = [...shapes.filter((x) => x.kind === 'fill'), ...shapes.filter((x) => x.kind !== 'fill')];
+  return order.flatMap((l) => itemPrimitive(l, gx, it.id, (p) => itemToPlan(f, p.x, p.y)));
+}
+
+export function drawItems(m: Model, view: View, log?: SkipLog): Primitive[] {
+  if (!categoryState(m.display, view, 'furniture').visible) return [];
+  return allItems(m)
+    .filter((it) => it.storeyId === view.storeyId && it.variant.kind === 'main' && viewShows(m, view, it.id))
+    .flatMap(
+      each(log, 'item', (it) =>
+        drawItemPlan(m, it, resolveGraphics(m.display, view, itemFacts(m, it)), view),
+      ),
+    );
+}

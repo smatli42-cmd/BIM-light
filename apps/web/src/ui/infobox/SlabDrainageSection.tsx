@@ -1,10 +1,12 @@
 // Info box desky ploché střechy – sekce Spád (plocha-strecha P1, návrh 7 P1): druh spádu, spád v %, nejmenší
 // tloušťka spádové vrstvy, u roviny směr; vpusti (DN, smazat, nástroj Vpusť) a souhrn – nejvyšší a nejnižší
-// bod horního líce, tloušťky a objem klínů. Model mění jen příkazy slab.setDrainage a drain.* (jako AI).
+// bod horního líce, tloušťky a objem klínů; P3 typy vpustí, čáry, přepady a kontrola.
+// Model mění jen příkazy slab.setDrainage a drain.* (jako AI).
 import { DEFAULT_DRAINAGE_SLOPE, drainageReport, type DrainageMode, type Slab } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
+import { DrainTypeSelect, SlabDrainageChecks } from './SlabDrainageChecks.tsx';
 
 const INFO =
   'Spád dělá vrstva skladby označená „Spádová vrstva“ (Editor typů): spodek desky zůstává rovný, vrstvy nad ' +
@@ -32,8 +34,9 @@ function Drains({ s, slab }: { s: Session; slab: Slab }) {
         {r.drains.map((d, i) => (
           <li key={d.id} class="ib-row">
             <span>
-              V{i + 1} DN {d.diameter}
+              {d.label} DN {d.diameter}
             </span>
+            <DrainTypeSelect s={s} drainId={d.id} typeId={d.typeId} />
             <button
               data-testid={`drain-delete-${i}`}
               title="Smazat vpusť"
@@ -121,6 +124,7 @@ export function SlabDrainageSection({ s, slab }: { s: Session; slab: Slab }) {
       )}
       <Drains s={s} slab={slab} />
       <Summary s={s} slab={slab} />
+      <SlabDrainageChecks s={s} slab={slab} />
     </Section>
   );
 }

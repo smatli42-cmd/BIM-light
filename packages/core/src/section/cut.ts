@@ -178,14 +178,29 @@ function bandCut(
 export function wallCut(model: Model, wall: Wall, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const bands = wallGeometryBands(model, wall);
   const only = bands.length === 1 ? bands[0] : undefined;
-  if (only) return bandCut(model, wall, f, range, null, only.geometry).map((x) => x.piece);
-  return mergeLayerPieces(bands.flatMap((b) => bandCut(model, wall, f, range, b, b.geometry)));
+  const coping = parapetPieces(wall.id, copingCut(model, wall, f), range);
+  if (only) return [...bandCut(model, wall, f, range, null, only.geometry).map((x) => x.piece), ...coping];
+  return [
+    ...mergeLayerPieces(bands.flatMap((b) => bandCut(model, wall, f, range, b, b.geometry))),
+    ...coping,
+  ];
+}
+
+/** Oplechování a vytažení hydroizolace (STAV-plocha-strecha P2) jako řezané vrstvy. */
+function parapetPieces(elementId: Id, cuts: readonly ParapetCut[], range: SectionRange | null): CutPiece[] {
+  return cuts.flatMap((c) => {
+    const shapes = cropToRange(c.shapes, range);
+    if (!shapes.length) return [];
+    const band = horizontal(c.u0, c.u1, c.z0, c.thickness);
+    return [{ elementId, materialId: c.materialId, core: false, shapes, band }];
+  });
 }
 
 import { slabPlan } from '../slab/plan.ts';
 import { slabCutsByWalls, wallLayerSlabCuts } from '../junction/slab-wall.ts';
 import { ceilingCut } from '../slab-roof/section.ts';
 import { slopedSlabCut, type SlopedLayerCut } from '../flat-roof/section.ts';
+import { copingCut, upturnCut, type ParapetCut } from '../parapet/section.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 
 /** Vrstvy desky se spádem (plocha-strecha P1): mnohoúhelníky s proměnnou tloušťkou. */
@@ -230,10 +245,22 @@ export function slabCut(model: Model, slab: Slab, f: SectionFrame, range: Sectio
     f,
     plan.flatMap((p) => [p.outer, ...p.holes]),
   );
+  const upturn = parapetPieces(slab.id, upturnCut(model, slab, f), range);
   const sloped = slopedSlabCut(model, slab, f, intervals);
-  if (sloped) return slopedPieces(slab, comp.layers, sloped, range);
+  if (sloped) return [...slopedPieces(slab, comp.layers, sloped, range), ...upturn];
+  return [...flatSlabPieces(model, slab, comp.layers, intervals, range), ...upturn];
+}
+
+/** Vrstvy rovné desky na úsecích přímky řezu. */
+function flatSlabPieces(
+  model: Model,
+  slab: Slab,
+  layers: readonly WallLayer[],
+  intervals: readonly [number, number][],
+  range: SectionRange | null,
+): CutPiece[] {
   let z = slabLevels(model, slab).bottom;
-  return comp.layers.flatMap((layer) => {
+  return layers.flatMap((layer) => {
     const z0 = z;
     z += layer.thickness;
     return intervals.flatMap(([u0, u1]) => {

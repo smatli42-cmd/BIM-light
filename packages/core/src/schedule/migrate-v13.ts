@@ -5,7 +5,11 @@ import { defaultSchedules } from './defaults.ts';
 type Obj = Record<string, unknown>;
 
 /** Výkazy přidané později vlastní migrací (krok 13 je nesmí přidat – zmrazený výsledek, revize 03-3). */
-const LATER: ReadonlySet<string> = new Set(['schedule-room-finishes', 'schedule-roof-windows']);
+const LATER: ReadonlySet<string> = new Set([
+  'schedule-room-finishes',
+  'schedule-roof-windows',
+  'schedule-drains',
+]);
 
 const v14Schedules = () =>
   Object.fromEntries(Object.entries(defaultSchedules()).filter(([id]) => !LATER.has(id)));
