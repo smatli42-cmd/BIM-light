@@ -2,6 +2,7 @@
 // materiál používá“ i pro náhradu při mazání – nový typ s materiálem = nový řádek tady (a v kontrole celistvosti).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import type { CabinetBody } from '../cabinet/types.ts';
 
 /** Přepis odkazu na materiál: vrátí id, které má na místě být. */
 export type MaterialSwap = (id: Id) => Id;
@@ -29,7 +30,9 @@ type Part =
   | 'coveringTypes'
   | 'stairTypes'
   | 'railingTypes'
-  | 'windowTypes';
+  | 'windowTypes'
+  | 'cabinets'
+  | 'cabinetTypes';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
 
@@ -59,7 +62,23 @@ const HOLDERS: Holders = {
     keep(t, { topRail: one(t.topRail, f), posts: one(t.posts, f), infill: one(t.infill, f) }),
   // Překlad okna / dveří (window/lintel.ts).
   windowTypes: (t, f) => (t.lintel ? keep(t, { lintel: one(t.lintel, f) }) : t),
+  // Skříň a typ skříně drží materiál samy (role a dílce, nábytek N1).
+  cabinets: (c, f) => cabinetMaterials(c, f),
+  cabinetTypes: (t, f) => keep(t, { body: cabinetMaterials(t.body, f) }),
 };
+
+/** Materiály rolí a dílců skříně i těla typu skříně (knihovna skříní). */
+function cabinetMaterials<T extends CabinetBody>(c: T, f: MaterialSwap): T {
+  const entries = Object.entries(c.roles).map(([k, r]) => [k, one(r, f)] as const);
+  const roles = entries.some(([k, r]) => r !== c.roles[k as keyof typeof c.roles])
+    ? (Object.fromEntries(entries) as typeof c.roles)
+    : c.roles;
+  const boards = c.boards.map((b) => one(b, f));
+  return keep(c, {
+    roles,
+    boards: boards.some((b, i) => b !== c.boards[i]) ? boards : c.boards,
+  } as Partial<T>);
+}
 
 const PARTS = Object.keys(HOLDERS) as Part[];
 

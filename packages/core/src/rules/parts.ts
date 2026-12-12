@@ -25,6 +25,7 @@ export const DEFINITION_PARTS = [
   'coveringTypes',
   'electroGroups',
   'electroTypes',
+  'cabinetTypes',
   'groupTypes',
   'sectionPresets',
   // vztahy mezi prvky (základ 1, 24)

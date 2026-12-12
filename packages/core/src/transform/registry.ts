@@ -9,6 +9,7 @@ import { roofMover, slabMover, wallMover } from './movers-build.ts';
 import { beamMover } from './movers-beam.ts';
 import { stairMover } from './movers-stair.ts';
 import { railingMover } from './movers-railing.ts';
+import { cabinetMover } from './movers-cabinet.ts';
 import { electroMover, openingMover, roomMover, slabOpeningMover } from './movers-hosted.ts';
 import { dimensionMover, planLevelDimMover, sectionMover } from './movers-annot.ts';
 import { draftMover } from './movers-draft.ts';
@@ -21,6 +22,7 @@ export const MOVERS: readonly Mover[] = [
   beamMover,
   stairMover,
   railingMover,
+  cabinetMover,
   openingMover,
   slabOpeningMover,
   electroMover,

@@ -162,14 +162,15 @@ function usePickable(viewer: Viewer | null, hidden: readonly string[] | null | u
 function useScene(s: Session) {
   const v = active3d(s);
   const reveal = view3d(s).reveal;
+  const openCab = view3d(s).openCabinets;
   const raw = useMemo(() => {
     const storeys = v.storeyIds ? new Set(v.storeyIds) : null;
-    if (!reveal) return editedSolids(modelSolids(s.model, v, null, storeys), editedIds(s));
+    if (!reveal) return editedSolids(modelSolids(s.model, v, null, storeys, openCab), editedIds(s));
     // Zobrazit skryté prvky: tělesa i se skrytými, skryté červeně, ostatní bledě (reveal.ts).
-    const all = modelSolids(s.model, unhiddenView(v), null, storeys);
+    const all = modelSolids(s.model, unhiddenView(v), null, storeys, openCab);
     const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };
     return revealSolids(s.model, v, all, colors);
-  }, [s.model, v, reveal, groupUi(s).edit]);
+  }, [s.model, v, reveal, openCab, groupUi(s).edit]);
   const box = v.sectionBox;
   const cut = v.cutPlane;
   const solids = useMemo(() => {

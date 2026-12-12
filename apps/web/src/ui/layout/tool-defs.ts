@@ -37,6 +37,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
       : []),
     { tool: 'stair', icon: 'stair', command: 'stair.create' },
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
+    // Nábytek na míru N1 (schváleno uživatelem 2026-12-12).
+    { tool: 'cabinet', icon: 'cabinet', command: 'cabinet.create' },
     { tool: 'beam', icon: 'beam', command: 'beam.create' },
     { tool: 'room', icon: 'room', command: 'room.create' },
   ],

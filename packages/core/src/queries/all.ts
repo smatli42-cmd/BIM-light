@@ -87,6 +87,15 @@ import { drawingRender } from './drawing-render.ts';
 import { projectSummary } from './project-summary.ts';
 import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
+import { cabinetPartsQuery } from './cabinet-parts.ts';
+import {
+  cabinetAutoDimsQuery,
+  cabinetDrawingQuery,
+  cabinetList,
+  cabinetTypeList,
+  furnitureCatalogQuery,
+} from './cabinets.ts';
+import { cabinetSpaces } from './cabinet-spaces.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { clipboardInspect, clipboardPack } from './clipboard.ts';
@@ -157,6 +166,13 @@ export const CORE_QUERIES = [
   railingTypeList,
   railingRulesList,
   railingProfileList,
+  cabinetList,
+  cabinetTypeList,
+  furnitureCatalogQuery,
+  cabinetDrawingQuery,
+  cabinetAutoDimsQuery,
+  cabinetSpaces,
+  cabinetPartsQuery,
   roofFramePreview,
   roofFrameTrusses,
   beamTypeList,

@@ -22,6 +22,7 @@ import { DormerTool } from './dormer-tool.ts';
 import { RoofWindowTool } from './roof-window-tool.ts';
 import { StairTool } from './stair-tool.ts';
 import { RailingTool } from './railing-tool.ts';
+import { CabinetTool } from './cabinet-tool.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
 import { SectionTool } from './section-tool.ts';
@@ -81,6 +82,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   roofWindow: (s) => new RoofWindowTool(s),
   stair: (s) => new StairTool(s),
   railing: (s) => new RailingTool(s),
+  cabinet: (s) => new CabinetTool(s),
   beam: (s) => (beamMethod(s, 'plan') === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),
   join: (s) => new JoinTool(s),
   room: (s) => new RoomTool(s),

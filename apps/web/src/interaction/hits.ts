@@ -22,12 +22,13 @@ import {
   wallDrawProblem,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
-import { dormerGeo, dormerGripPoints } from './tools/select/dormer-modes.ts';
 import { roomLeaderGrips } from './tools/select/room-leader-mode.ts';
 import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
 import { taperGrips, type TaperGrip } from './tools/select/taper-mode.ts';
 import { wallOutlineGrips } from './tools/select/outline-vertex-mode.ts';
+import { cabinetGripViews } from './tools/select/cabinet-ops.ts';
+import { selectedDormerGrips } from './dormer-grips.ts';
 import { railingGripViews } from './tools/select/railing-ops.ts';
 import { stairGripPoints } from './tools/select/stair-grips.ts';
 import { windowFlipGrips, type WindowFlipGrip } from './tools/select/window-flip.ts';
@@ -53,10 +54,21 @@ export interface GripView {
   readonly dir?: Vec2;
 }
 
+type SlabGripKind =
+  | 'slab'
+  | 'hole'
+  | 'roof'
+  | 'beam'
+  | 'dormer'
+  | 'roomLeader'
+  | 'wallOutline'
+  | 'stair'
+  | 'railing'
+  | 'cabinet';
+
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
-  readonly kind:
-    'slab' | 'hole' | 'roof' | 'beam' | 'dormer' | 'roomLeader' | 'wallOutline' | 'stair' | 'railing';
+  readonly kind: SlabGripKind;
   readonly id: Id;
   readonly index: number;
   /** Uzel obrysu, nebo kolečko uprostřed hrany (jen střecha – posun hrany). */
@@ -173,7 +185,7 @@ export function slabGripViews(s: Session): SlabGripView[] {
       end: 'vertex' as const,
       at: s.viewport.toScreen(q),
     }));
-  const rail = railingGripViews(s);
+  const rail = railingGripViews(s) ?? cabinetGripViews(s);
   if (rail) return rail;
   const stair = s.selection.singleStair;
   // Schodiště: úchopy = body zadané čáry (S2) nebo hranice zón (K1b), za nimi sloupky pod podestou (S5a).
@@ -206,21 +218,6 @@ export function slabGripViews(s: Session): SlabGripView[] {
     };
   });
   return [...vertices, ...mids];
-}
-
-/** Úchyty vikýře, když je vybraný právě jeden díl vikýře (stěna nebo střecha). */
-function selectedDormerGrips(s: Session): SlabGripView[] | null {
-  const id = s.selection.single ?? s.selection.singleRoof;
-  const d = id ? dormerOf(s.model, id) : undefined;
-  const g = d && dormerGeo(s.model, d);
-  if (!d || !g) return null;
-  return dormerGripPoints(g).map((q, index) => ({
-    kind: 'dormer' as const,
-    id: d.id,
-    index,
-    end: 'mid' as const,
-    at: s.viewport.toScreen(q),
-  }));
 }
 
 /** Co je pod kurzorem (v pořadí: kolečko, zámek, trojúhelník, uzel, čísla, čáry). */

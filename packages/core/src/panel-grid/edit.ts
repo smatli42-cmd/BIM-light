@@ -2,6 +2,7 @@
 // Čisté funkce nad neměnným stromem; chybnou cestu hlásí výjimkou (příkaz ji převede na odmítnutí).
 import {
   OPERATION_NAMES,
+  type AnyPanel,
   type GridNode,
   type GridPanel,
   type GridPath,
@@ -12,10 +13,10 @@ import { cellBounds } from './layout.ts';
 
 export class GridPathError extends Error {}
 
-export function nodeAt(root: GridNode, path: GridPath): GridNode {
-  let n: GridNode = root;
+export function nodeAt<P extends AnyPanel = GridPanel>(root: GridNode<P>, path: GridPath): GridNode<P> {
+  let n: GridNode<P> = root;
   for (const i of path) {
-    const child: GridNode | undefined = n.kind === 'split' ? n.children[i] : undefined;
+    const child: GridNode<P> | undefined = n.kind === 'split' ? (n as GridSplit<P>).children[i] : undefined;
     if (!child) throw new GridPathError(`V mřížce není pole ${path.join('.')}`);
     n = child;
   }
@@ -23,13 +24,18 @@ export function nodeAt(root: GridNode, path: GridPath): GridNode {
 }
 
 /** Strom s uzlem na `path` nahrazeným výsledkem `fn`. */
-export function replaceAt(root: GridNode, path: GridPath, fn: (n: GridNode) => GridNode): GridNode {
+export function replaceAt<P extends AnyPanel = GridPanel>(
+  root: GridNode<P>,
+  path: GridPath,
+  fn: (n: GridNode<P>) => GridNode<P>,
+): GridNode<P> {
   if (!path.length) return fn(root);
   if (root.kind !== 'split') throw new GridPathError(`V mřížce není pole ${path.join('.')}`);
+  const sp = root as GridSplit<P>;
   const [i, ...rest] = path as [number, ...number[]];
-  if (!root.children[i]) throw new GridPathError(`V mřížce není pole ${path.join('.')}`);
-  const children = root.children.map((c, k) => (k === i ? replaceAt(c, rest, fn) : c));
-  return { ...root, children };
+  if (!sp.children[i]) throw new GridPathError(`V mřížce není pole ${path.join('.')}`);
+  const children = sp.children.map((c, k) => (k === i ? replaceAt(c, rest, fn) : c));
+  return { ...sp, children };
 }
 
 /**
@@ -53,14 +59,14 @@ export function splitPanel(
 }
 
 /** Zruší dělení na `path` (nebo dělení, ve kterém leží pole na `path`): zůstane první pole. */
-export function mergeAt(root: GridNode, path: GridPath): GridNode {
+export function mergeAt<P extends AnyPanel = GridPanel>(root: GridNode<P>, path: GridPath): GridNode<P> {
   const target = nodeAt(root, path);
   const at = target.kind === 'split' ? path : path.slice(0, -1);
   return replaceAt(root, at, (n) => firstPanel(n));
 }
 
-export function firstPanel(n: GridNode): GridPanel {
-  return n.kind === 'panel' ? n : firstPanel(n.children[0] as GridNode);
+export function firstPanel<P extends AnyPanel = GridPanel>(n: GridNode<P>): P {
+  return n.kind === 'panel' ? (n as P) : firstPanel((n as GridSplit<P>).children[0] as GridNode<P>);
 }
 
 /** Změní vlastnosti pole (otevírání, závěsy, výplň). */
@@ -72,13 +78,14 @@ export function setPanel(root: GridNode, path: GridPath, patch: Partial<Omit<Gri
 }
 
 /** Velikosti dílů a šířka sloupku dělení na `path`. */
-export function setSplit(
-  root: GridNode,
+export function setSplit<P extends AnyPanel = GridPanel>(
+  root: GridNode<P>,
   path: GridPath,
   patch: { sizes?: readonly (number | null)[]; bar?: number | null },
-): GridNode {
-  return replaceAt(root, path, (n) => {
-    if (n.kind !== 'split') throw new GridPathError('Velikosti má jen dělení');
+): GridNode<P> {
+  return replaceAt(root, path, (node) => {
+    if (node.kind !== 'split') throw new GridPathError('Velikosti má jen dělení');
+    const n = node as GridSplit<P>;
     if (patch.sizes && patch.sizes.length !== n.children.length)
       throw new GridPathError(`Dělení má ${n.children.length} dílů`);
     return {

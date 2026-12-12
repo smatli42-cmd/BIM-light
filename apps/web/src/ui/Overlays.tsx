@@ -104,7 +104,10 @@ export function CanvasOverlays({ session }: { session: Session }) {
   );
 }
 
-/** Hlášky (toasty) – v aktivním 2D okně, nebo ve 3D okně, když se pracuje v něm (dřív ve 3D chyběly, chyba od uživatele 2026-12-11). */
+/**
+ * Hlášky – v aktivním 2D okně, ve 3D okně, když se pracuje v něm (chyba od uživatele 2026-12-11), i v okně
+ * editoru skříně, které nemá ostatní překryvy plátna.
+ */
 export function Toasts({ s }: { s: Session }) {
   return (
     <div class="toasts">

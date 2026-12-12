@@ -127,7 +127,7 @@ nápověda, grafika jen přes funkci grafiky (základy 6, 11, 15).
 
 | Etapa | Obsah | Výsledek |
 |---|---|---|
-| **N1 – skříň z dílců** (nejmenší použitelná) | Druh „skříň“ (umístění, natočení, podlaží, lokální souřadnice, označení atypu a název). Dílec = obdélníková deska (**role** – korpus, záda, dvířka, sokl, dolištování, police fixní / nastavitelná; materiál, dekor, hrana podle role; tloušťka, poloha, natočení: svislý podélný / svislý příčný / vodorovný). Pomůcka **korpus** (šířka × výška × hloubka → boky, dno, strop, záda, sokl, police), pak volné přidání, přesun, změna rozměru a smazání dílce (úchopy jako u ostatních prvků, kóty při výběru). Dvířka jako dílec s otevíráním (značka v pohledu). **Ořez skříně a dílců rovinou střechy (šikmina, vzor 3b).** Půdorys ve 3 podrobnostech **se značkou otevírání dvířek** (oblouk jako u dveří, tenká čára; ve stylu vypínatelná), 3D, seznam prvků (pozice, název, materiál, rozměry, počet). | Skříň v BIM a ve 3D; pokryje i nepravidelnou konstrukci přidáním dílců. |
+| **N1 – skříň z dílců** (nejmenší použitelná) | Druh „skříň“ (umístění, natočení, podlaží, lokální souřadnice, označení atypu a název). Dílec = obdélníková deska (**role** – korpus, záda, dvířka, sokl, dolištování, police fixní / nastavitelná; materiál, dekor, hrana podle role; tloušťka, poloha, natočení: svislý podélný / svislý příčný / vodorovný). Pomůcka **korpus** (šířka × výška × hloubka → boky, dno, strop, záda, sokl, police), pak volné přidání, přesun, změna rozměru a smazání dílce (úchopy jako u ostatních prvků, kóty při výběru). Dvířka jako dílec s otevíráním (značka v pohledu). **Ořez skříně a dílců rovinou střechy (šikmina, vzor 3b).** Půdorys ve 3 podrobnostech **se značkou otevírání dvířek** (jako u oken, kap. 5; ve stylu vypínatelná), 3D, seznam prvků (pozice, název, materiál, rozměry, počet). | Skříň v BIM a ve 3D; pokryje i nepravidelnou konstrukci přidáním dílců. |
 | N2 – výkres skříně (podle vzoru, kap. 3a) | List atypu: výřez půdorysu se značkami pohledu a řezu, pohled na čelo a svislý řez – výřezy pohledů modelu s okolím. **Kóty automaticky** (řetěz po dílcích, spáry, sokl, celkové, poloha úchytek, kóta s textem „1/2“), skryté police čárkovaně, popisky fixní / nastavitelná police, úhlopříčky otevírání, úchytky, silueta člověka, legenda po rolích dílců, text poznámek. | Náhrada výkresu z AutoCADu. |
 | N3 – tvar a vazby | Dílec z obrysu (zkosení, výřez, oblouk); zámek ručních úprav vůči pomůckám (základ 16); pomůcky police / dělení / čela (mřížka polí), zásuvka jako čelo; napojení dílců (bok přes dno / dno mezi boky), aby změna rozměru posunula navazující dílce. | Složité vestavby, změny bez překreslování. |
 | N4 – sestavy a výstupy | Kuchyňská linka a vestavba: více skříní, pracovní deska, lišty, napojení na stěnu; export glTF / USD (rozhodnutí 14, společné s celým modelem) **s označením dílců podle 3c** a převodní tabulkou materiálů pro AI v 3ds Max a IFC `IfcFurniture` s dílci. | Kuchyně, vizualizace v 3ds Max, výměna IFC. |
@@ -140,7 +140,12 @@ nápověda, grafika jen přes funkci grafiky (základy 6, 11, 15).
 | Měřítko | **1:25** | výchozí měřítko listu atypu |
 | Složitější konstrukce | ano – šikmina, sestavy do L, kombinace polí, vybavení | 3b; ořez šikminou do N1 |
 | Vizualizace | **3ds Max**, AI napojená přes MCP má přiřadit materiály | 3c |
-| Značka otevírání | **ano, i v půdorysu** | N1 (Rozhodl Code: oblouk jako u dveří, tenkou čarou, vypínatelný ve stylu – vzor dveří v Revitu / Archicadu) |
+| Značka otevírání | **ano, i v půdorysu** | N1, vypínatelná ve stylu; vzhled podle pokynu 2026-12-10 níže |
+
+**Pokyn uživatele 2026-12-10 (náčrt):** značka otevírání dvířek v půdorysu vypadá **stejně jako u oken**, ne jako
+oblouk dveří: otevřené křídlo je čárkovaná přímka v plné šířce dvířek a čárkovaný oblouk zpět k zavřenému
+křídlu. Dvoukřídlá dvířka mají dvě značky, otevírají se od vnějších krajů ke středu. Grafika jako u značek
+oken, typ čáry přes funkci grafiky.
 
 Otevřené (nebrání rozhodnutí): u posuvných dvířek šipka místo oblouku; zda se zásuvka v půdorysu značí.
 

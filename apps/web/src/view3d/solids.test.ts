@@ -143,13 +143,19 @@ describe('3D náhled / ukázkový dům', () => {
     const solids = modelSolids(m, v);
     // Okna a dveře (etapa 4) jsou tělesa otvoru (elementId = otvor s výplní).
     const of = (s: Solid) =>
-      m.elements[s.elementId] ?? m.openings[s.elementId] ?? m.stairs[s.elementId] ?? m.railings[s.elementId]!;
+      m.elements[s.elementId] ??
+      m.openings[s.elementId] ??
+      m.stairs[s.elementId] ??
+      m.railings[s.elementId] ??
+      m.cabinets[s.elementId]!;
     const storeys = new Set(solids.map((s) => of(s).storeyId));
     // Všechna podlaží s prvky (1.PP pod přízemím je prázdné, správa podlaží 2026-12-01).
     const built = Object.values(m.storeys).filter((s) => s.name !== '1.PP');
     expect(storeys.size).toBe(built.length);
     const cats = new Set(solids.map((s) => of(s).category));
-    expect(cats).toEqual(new Set(['wall', 'slab', 'roof', 'beam', 'opening', 'stair', 'railing']));
+    expect(cats).toEqual(
+      new Set(['wall', 'slab', 'roof', 'beam', 'opening', 'stair', 'railing', 'furniture']),
+    );
     const hosts = new Set(Object.values(m.openings).map((o) => o.hostId));
     const cut = solids.filter((s) => hosts.has(s.elementId) && s.slabs.length > 1);
     expect(cut.length).toBeGreaterThan(0);

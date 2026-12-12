@@ -1,0 +1,113 @@
+// Seznam dílců skříně (nábytek N1b, návrh kap. 4: pozice, název, materiál, rozměry, počet): stejné dílce
+// (role, materiál, rozměry, dekor, hrana, ořez) se sečtou do jednoho řádku. Podklad pro výrobu a pro AI.
+import type { Model } from '../model/types.ts';
+import { boardMaterialId } from './materials.ts';
+import { boardDecor } from './palette.ts';
+import { ROLE_NAMES } from './roles.ts';
+import { cabinetCut, cabinetSolids, hasVolume, type CabinetCut } from './solids.ts';
+import type { Board, BoardRole, Cabinet } from './types.ts';
+
+export interface PartRow {
+  /** Pozice 1, 2, 3… v pořadí prvního dílce. */
+  readonly position: number;
+  readonly name: string;
+  readonly role: BoardRole;
+  readonly materialId: string | null;
+  readonly material: string;
+  readonly decor: string;
+  readonly edge: string;
+  /** Rozměry přířezu (obdélník před ořezem šikminou), mm. */
+  readonly length: number;
+  readonly width: number;
+  readonly thickness: number;
+  readonly count: number;
+  /** Dílec je seříznutý šikminou – přířez se upraví podle skutečnosti; zaklopení je šikmé vždy. */
+  readonly clipped: boolean;
+  readonly boardIds: readonly string[];
+}
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Dílce seříznuté střechou (těleso není celý kvádr nebo je celé nad střechou). */
+export function clippedBoards(model: Model, c: Cabinet, cut?: CabinetCut): Set<string> {
+  const solids = new Map(cabinetSolids(model, c, cut).map((s) => [s.boardId, s]));
+  // Dílec bez tělesa je celý nad střechou (dílec s nulovým rozměrem těleso nemá a seříznutý není).
+  return new Set(
+    c.boards.filter((b) => hasVolume(b) && (solids.get(b.id)?.clipped ?? true)).map((b) => b.id),
+  );
+}
+
+function keyOf(model: Model, c: Cabinet, b: Board, clipped: boolean): string {
+  const spec = c.roles[b.role];
+  return [
+    b.role,
+    boardMaterialId(c, b),
+    r1(b.length),
+    r1(b.width),
+    r1(b.thickness),
+    boardDecor(model, c, b),
+    spec?.edge,
+    clipped,
+  ].join('|');
+}
+
+/** Řádky seznamu dílců jedné skříně. */
+export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
+  const cc = cabinetCut(model, c);
+  const cut = clippedBoards(model, c, cc);
+  const rows = new Map<string, { b: Board; ids: string[] }>();
+  for (const b of c.boards) {
+    const k = keyOf(model, c, b, cut.has(b.id));
+    const row = rows.get(k);
+    if (row) row.ids.push(b.id);
+    else rows.set(k, { b, ids: [b.id] });
+  }
+  const boards = [...rows.values()].map(({ b, ids }, i) => {
+    const materialId = boardMaterialId(c, b);
+    const spec = c.roles[b.role];
+    return {
+      position: i + 1,
+      name: ids.length > 1 ? ROLE_NAMES[b.role] : b.name,
+      role: b.role,
+      materialId,
+      material: (materialId && model.materials[materialId]?.name) || '',
+      decor: boardDecor(model, c, b),
+      edge: spec?.edge ?? '',
+      length: r1(b.length),
+      width: r1(b.width),
+      thickness: r1(b.thickness),
+      count: ids.length,
+      clipped: cut.has(b.id),
+      boardIds: ids,
+    };
+  });
+  return [...boards, ...coverRows(model, c, cc, boards.length)];
+}
+
+/** Řádky zaklopení šikminy (odvozené dílce bez id; stejné rozměry se sečtou). */
+function coverRows(model: Model, c: Cabinet, cc: CabinetCut, from: number): PartRow[] {
+  const spec = c.roles.cover;
+  const materialId = spec?.materialId ?? null;
+  const rows = new Map<string, { l: number; w: number; t: number; n: number }>();
+  for (const p of cc.cover) {
+    const k = `${p.length}|${p.width}|${p.thickness}`;
+    const row = rows.get(k);
+    if (row) row.n += 1;
+    else rows.set(k, { l: p.length, w: p.width, t: p.thickness, n: 1 });
+  }
+  return [...rows.values()].map((r, i) => ({
+    position: from + i + 1,
+    name: ROLE_NAMES.cover,
+    role: 'cover' as const,
+    materialId,
+    material: (materialId && model.materials[materialId]?.name) || '',
+    decor: spec?.decor ?? '',
+    edge: spec?.edge ?? '',
+    length: r.l,
+    width: r.w,
+    thickness: r1(r.t),
+    count: r.n,
+    clipped: true,
+    boardIds: [],
+  }));
+}

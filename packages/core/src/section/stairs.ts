@@ -1,5 +1,7 @@
 // Schodiště a zábradlí v řezu a pohledu: viditelná (hlavní model, vrstva Schodiště a zábradlí – kategorie
-// stair / railing, funkce grafiky, skrytí v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts.
+// stair / railing, funkce grafiky, skrytí v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts;
+// stejnou cestou skříně (nábytek N2, cabinet/section.ts).
+import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
 import type { Model } from '../model/types.ts';
 import { railingFacts } from '../railing/draw-view.ts';
 import { allRailings } from '../railing/geometry.ts';
@@ -31,10 +33,19 @@ function railings(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: P
   }
 }
 
+function cabinets(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: Proj[]) {
+  for (const { c, g } of sectionCabinets(model, s)) {
+    if (s.kind === 'section')
+      cut.push({ elementId: c.id, g: g.effect, pieces: cabinetSectionCut(model, c, f, s) });
+    for (const p of cabinetSectionProjection(model, c, f, s)) proj.push({ ...p, g });
+  }
+}
+
 export function sectionStairs(model: Model, s: Section, f: SectionFrame) {
   const cut: Cut[] = [];
   const proj: Proj[] = [];
   railings(model, s, f, cut, proj);
+  cabinets(model, s, f, cut, proj);
   if (!categoryState(model.display, s, 'stair').visible) return { cut, proj };
   for (const st of allStairs(model)) {
     if (st.variant.kind !== 'main' || !viewShows(model, s, st.id)) continue;

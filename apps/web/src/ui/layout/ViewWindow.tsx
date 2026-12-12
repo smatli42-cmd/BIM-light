@@ -10,7 +10,13 @@ import { activate, setWindowView } from '../../session/windows.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { useSession } from '../use-session.ts';
 import { NewView, ScaleSelect } from '../ViewControls.tsx';
-import { windowRoomElevation, windowSchedule, windowSection } from '../../session/section-windows.ts';
+import {
+  windowCabinet,
+  windowRoomElevation,
+  windowSchedule,
+  windowSection,
+} from '../../session/section-windows.ts';
+import { CabinetEditorWindowView } from '../cabinet-editor/CabinetEditorWindowView.tsx';
 import { RoomElevationWindowView } from '../room-elevation/RoomElevationWindowView.tsx';
 import { ScheduleWindowView } from '../schedule/ScheduleWindowView.tsx';
 import { PlanWindowTabs } from './WindowTabs.tsx';
@@ -32,6 +38,8 @@ export function ViewWindow(p: { s: Session; controller: Controller; index: numbe
   const cls = active && !is3DFocused(p.s) ? 'window active' : 'window';
   const schedule = windowSchedule(p.s, p.index);
   if (schedule) return <ScheduleWindowView s={p.s} index={p.index} scheduleId={schedule} cls={cls} />;
+  const cab = windowCabinet(p.s, p.index);
+  if (cab) return <CabinetEditorWindowView s={p.s} index={p.index} id={cab} cls={cls} />;
   const re = windowRoomElevation(p.s, p.index);
   if (re) return <RoomElevationWindowView s={p.s} index={p.index} e={re} cls={cls} />;
   const sec = windowSection(p.s, p.index);

@@ -27,6 +27,12 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
+    name: 'nabytek-atyp',
+    description: 'výkres atypu skříně N2a: pohledy atypu z editoru, kóty skříní po dílcích',
+    owner: 'nabytek',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

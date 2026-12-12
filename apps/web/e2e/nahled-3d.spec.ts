@@ -33,15 +33,23 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
   const storeys = new Set(
     ids.map(
       (id) =>
-        ((m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id]) as { storeyId: string })
-          .storeyId,
+        (
+          (m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id] ?? m.cabinets[id]) as {
+            storeyId: string;
+          }
+        ).storeyId,
     ),
   );
   expect(storeys.size).toBe(2);
   // Dům ve 3D má stěny, desky (stropy a podlahy), střechu (S1), krov (S4a) a okna a dveře (etapa 4, otvory).
   expect(
-    new Set(ids.map((id) => (m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id])?.category)),
-  ).toEqual(new Set(['wall', 'slab', 'roof', 'beam', 'opening', 'stair', 'railing']));
+    new Set(
+      ids.map(
+        (id) =>
+          (m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id] ?? m.cabinets[id])?.category,
+      ),
+    ),
+  ).toEqual(new Set(['wall', 'slab', 'roof', 'beam', 'opening', 'stair', 'railing', 'furniture']));
   await page.getByTestId('view3d-close').click();
   await expect(page.getByTestId('window-3d')).toHaveCount(0);
 });

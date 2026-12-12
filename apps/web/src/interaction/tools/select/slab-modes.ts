@@ -1,31 +1,18 @@
 // Výběr a úpravy desky, otvoru v desce a střechy nástrojem Výběr (D2, D3; základ 25 – pohne se jen vybraný
 // prvek, stěny stojí): klik vybere, tažení posune výběr, uzel obrysu se táhne nebo klikne na nové místo.
-import {
-  add,
-  findRoof,
-  findSlab,
-  roofsAt,
-  roundTo,
-  slabOpeningsAt,
-  slabsAt,
-  railingsAt,
-  stairsAt,
-  sub,
-  type Id,
-  type Model,
-  type Vec2,
-} from '@bim-light/core';
+import { add, findRoof, findSlab, roundTo, sub, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { pickRoofEdge } from './roof-edge.ts';
+import { CABINET_OPS } from './cabinet-ops.ts';
 import { RAILING_OPS } from './railing-ops.ts';
 import { stairGripCommand, stairGripFrom, stairGripPoints } from './stair-grips.ts';
 
 /** Deska, otvor v desce, nebo střecha (obrys v půdorysu). */
-export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair' | 'railing';
+export type OutlineKind = 'slab' | 'hole' | 'roof' | 'stair' | 'railing' | 'cabinet';
 
 /** Co se s deskou a otvorem dělá jinak: výběr, příkazy posunu a bodu obrysu, obrys. */
 const OPS = {
@@ -90,29 +77,11 @@ const OPS = {
     outline: stairGripPoints,
   },
   railing: RAILING_OPS,
+  cabinet: CABINET_OPS,
 } as const;
 
-/** Střecha pod kurzorem: `lines` = jen klik na hranu střechy (okap, hřeben…), jinak i do plochy. */
-export function roofUnder(s: Session, p: PointerInfo, lines: boolean): Id | null {
-  if (s.screen.isolate || !s.filter.slabs) return null;
-  return roofsAt(s.model, s.view, p.world, s.viewport.px(3), !lines)[0] ?? null;
-}
-
-/** Otvor v desce, jinak deska pod kurzorem (desky leží pod stěnami – zkouší se až po nich), pak střecha. */
-export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; id: Id } | null {
-  if (s.screen.isolate || !s.filter.slabs) return null;
-  const tol = s.viewport.px(2);
-  const railing = railingsAt(s.model, s.view, p.world, s.viewport.px(3))[0];
-  if (railing) return { kind: 'railing', id: railing };
-  const stair = stairsAt(s.model, s.view, p.world)[0];
-  if (stair) return { kind: 'stair', id: stair };
-  const hole = slabOpeningsAt(s.model, s.view, p.world, tol)[0];
-  if (hole) return { kind: 'hole', id: hole };
-  const slab = slabsAt(s.model, s.view, p.world, tol)[0];
-  if (slab) return { kind: 'slab', id: slab };
-  const roof = roofUnder(s, p, false);
-  return roof ? { kind: 'roof', id: roof } : null;
-}
+import { roofUnder } from './outline-under.ts';
+export { outlineUnder, roofUnder } from './outline-under.ts';
 
 /**
  * Hrana střechy (okap, hřeben, nároží…) má přednost před stěnou pod ní (střecha leží nad): vrátí režim
@@ -155,7 +124,9 @@ export class PressOutlineMode implements Mode {
     if (!this.dragging && far) this.dragging = true;
     if (!this.dragging) return;
     const v = sub(p.world, this.start.world);
-    this.vector = p.alt ? v : { x: roundTo(v.x), y: roundTo(v.y) };
+    const ops = OPS[this.kind];
+    const r = { x: roundTo(v.x), y: roundTo(v.y) };
+    this.vector = p.alt ? v : 'snap' in ops ? ops.snap(this.s, ops.ids(this.s), r) : r;
   }
 
   up(p: PointerInfo) {

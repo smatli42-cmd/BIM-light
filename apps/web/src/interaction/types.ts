@@ -53,6 +53,7 @@ export type ToolId =
   | 'roofWindow'
   | 'stair'
   | 'railing'
+  | 'cabinet'
   | 'beam'
   | 'join'
   | 'room'

@@ -27,6 +27,7 @@ const FILTER: JsonSchema = S.object(
     statuses: { type: 'array', items: S.enumOf(STATUSES, 'stav'), description: 'jen tyto stavy' },
     variants: S.enumOf(['main', 'all'], 'hlavní model, nebo i varianty'),
     onlyUsed: { type: 'boolean', description: 'legenda: jen použité typy' },
+    cabinetIds: { type: 'array', items: S.id, description: 'dílce nábytku: jen tyto skříně' },
   },
   [],
 );
@@ -67,7 +68,8 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
   description:
     'Vytvoří výkaz (tabulku z modelu): zdroj walls (stěny) / wall-layers (vrstvy = materiály) / ' +
     'wall-types (legenda skladeb) / slabs / rooms / coverings (povrchy místností) / tiles (dlaždice ' +
-    'ze spárořezu), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
+    'ze spárořezu) / stairs / stair-parts / cabinet-parts (dílce nábytku; legenda skříní = groupBy mark, ' +
+    'group, legend, thickness, decor, edge a itemize false), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
     'Bez sloupců dostane všechna pole zdroje.',
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),

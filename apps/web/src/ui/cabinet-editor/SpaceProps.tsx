@@ -1,0 +1,92 @@
+// Panel Vlastnosti přihrádky v editoru skříně (navrh-editor-skrine 2.2–2.3): krátký obsah a velikost v dělení
+// (pevná / rovnoměrná, srovnat na stejné). Dělení a obsah jsou v liště ikon nad pohledem (připomínka
+// uživatele 2026-12-11 / 6: místo dlouhého rolování v panelu ikony).
+import {
+  drawerCount,
+  laidSpaces,
+  nodeAt,
+  OVERLAY_NAMES,
+  spacesOf,
+  type Cabinet,
+  type GridPath,
+  type GridSplit,
+} from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { Section } from '../infobox/Section.tsx';
+import { Num } from '../stair/StairFields.tsx';
+
+const FRONTS = [
+  ['none', 'otevřená'],
+  ['door', 'dvířka'],
+  ['doors', 'pár dvířek'],
+  ['filler', 'výplň'],
+  ['drawers', 'zásuvky'],
+] as const;
+
+const FRONT_NAME = Object.fromEntries(FRONTS);
+
+/** Krátký obsah přihrádky (úpravy obsahu jsou v liště ikon nad pohledem). */
+function Summary({ c, path }: { c: Cabinet; path: GridPath }) {
+  const sp = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
+  if (!sp) return null;
+  const more = sp.front === 'drawers' ? ` × ${drawerCount(sp)}` : sp.shelves ? `, police ${sp.shelves}` : '';
+  const pant = sp.front !== 'none' ? `, pant ${OVERLAY_NAMES[sp.overlay ?? 'full']}` : '';
+  return (
+    <p class="cab-summary" data-testid="space-summary">
+      {FRONT_NAME[sp.front]}
+      {more}
+      {pant}
+    </p>
+  );
+}
+
+const name = (p: GridPath) => (p.length ? `Přihrádka ${p.map((i) => i + 1).join('.')}` : 'Celá skříň');
+
+function Size({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
+  if (!path.length) return null;
+  const parent = nodeAt(spacesOf(c), path.slice(0, -1)) as GridSplit<never>;
+  const i = path[path.length - 1] as number;
+  const fixed = parent.sizes[i] != null;
+  const r = laidSpaces(c).spaces.filter((x) => path.every((v, k) => x.path[k] === v));
+  const cols = parent.dir === 'cols';
+  const size = cols
+    ? Math.max(...r.map((x) => x.rect.x1)) - Math.min(...r.map((x) => x.rect.x0))
+    : Math.max(...r.map((x) => x.rect.z1)) - Math.min(...r.map((x) => x.rect.z0));
+  const set = (v: Record<string, unknown>) => s.run('cabinet.setSpaceSize', { cabinetId: c.id, path, ...v });
+  return (
+    <Section title="Velikost" info="Světlost mezi deskami. Rovnoměrné přihrádky si dělí zbytek.">
+      <Num
+        label={cols ? 'Šířka (světlost)' : 'Výška (světlost)'}
+        testid="space-size"
+        value={Math.round(size)}
+        on={(v) => set({ size: v })}
+      />
+      <label class="check">
+        <input
+          type="checkbox"
+          data-testid="space-even"
+          checked={!fixed}
+          onChange={(e) => set({ size: e.currentTarget.checked ? null : Math.round(size) })}
+        />
+        Rovnoměrná
+      </label>
+      <button data-testid="space-equal" onClick={() => set({ equal: true })}>
+        Srovnat na stejné
+      </button>
+    </Section>
+  );
+}
+
+/** Vlastnosti vybraných přihrádek (první určuje velikost a dělení). */
+export function SpaceProps({ s, c, paths }: { s: Session; c: Cabinet; paths: readonly GridPath[] }) {
+  const [first] = paths;
+  if (!first) return null;
+  const leaf = nodeAt(spacesOf(c), first).kind === 'panel';
+  return (
+    <div data-testid="space-props">
+      <h3>{paths.length > 1 ? `Přihrádek: ${paths.length}` : name(first)}</h3>
+      {leaf && <Summary c={c} path={first} />}
+      <Size s={s} c={c} path={first} />
+    </div>
+  );
+}

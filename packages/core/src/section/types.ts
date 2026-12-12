@@ -48,6 +48,11 @@ export interface Section extends GraphicView {
    * `locked` = uživatel čáru posunul, přepočet ji nechá být. Chybí = ruční řez / pohled.
    */
   readonly auto?: { readonly locked: boolean };
+  /**
+   * Automatické kóty skříní i po dílcích: řetěz po dílcích a řetěz čel s „1/n“ (výkres atypu, STAV-nabytek 82,
+   * cabinet.setViewChains); chybí = jen hlavní kóty (rozhodnutí uživatele 2026-12-11 – 5).
+   */
+  readonly cabinetChains?: boolean;
 }
 
 /** Automatické pohledy kolem budovy (Revit: 4 pohledy v šabloně projektu). */
