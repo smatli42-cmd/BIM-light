@@ -9,7 +9,7 @@ import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/f
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { evalLin } from './convex.ts';
-import { layerBoundsAt, slabDrainSurface, slabLayers } from './slab.ts';
+import { layerBoundsAt, slabDrainSurface, slabLayerStack } from './slab.ts';
 import type { DrainSurface } from './surface.ts';
 
 /** Vrstva desky na jednom úseku přímky řezu: mnohoúhelník (u, z). */
@@ -48,7 +48,7 @@ export function slopedSlabCut(
 ): SlopedLayerCut[] | null {
   const s = slabDrainSurface(model, slab);
   if (!s) return null;
-  const n = slabLayers(model, slab).layers.length;
+  const n = slabLayerStack(model, slab).layers.length;
   return intervals.flatMap(([u0, u1]) => {
     const us = breaks(f, s, u0, u1);
     const bounds = us.map((u) => layerBoundsAt(model, slab, pointAt(f, u), s));

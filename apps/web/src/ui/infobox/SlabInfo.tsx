@@ -7,11 +7,11 @@ import {
   slabArea,
   slabLevels,
   slabPerimeter,
-  SLAB_FUNCTIONS,
   type Slab,
   type SlabFunction,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { slabFunctions } from '../slab-functions.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { NewStatusField, STATUS_LABELS } from './NewStatus.tsx';
@@ -19,12 +19,14 @@ import { Section } from './Section.tsx';
 import { SlabLinkSection } from './SlabLinkSection.tsx';
 import { SlabMethodSection } from './SlabMethodSection.tsx';
 import { SlabRoofSection } from './SlabRoofSection.tsx';
+import { SlabDrainageSection } from './SlabDrainageSection.tsx';
 import { SurfacesSection } from './SurfacesSection.tsx';
 
 const FN_LABEL: Record<SlabFunction, string> = {
   structure: 'Nosná deska (strop)',
   floor: 'Skladba podlahy',
   ceiling: 'Strop podkroví (napojí se na střechu)',
+  roof: 'Plochá střecha (spád, vpusti)',
 };
 const m2 = (mm2: number) => `${(mm2 / 1e6).toFixed(2).replace('.', ',')} m²`;
 const m = (mm: number) => `${(mm / 1000).toFixed(2).replace('.', ',')} m`;
@@ -167,7 +169,7 @@ export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Sl
           value={same((x) => x.slabFunction) ?? ''}
           onChange={(e) => update({ slabFunction: e.currentTarget.value })}
         >
-          {SLAB_FUNCTIONS.map((f) => (
+          {slabFunctions().map((f) => (
             <option key={f} value={f}>
               {FN_LABEL[f]}
             </option>
@@ -178,6 +180,7 @@ export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Sl
       {one && <FromModel s={s} slab={one} />}
       {one && <SlabLinkSection s={s} slab={one} />}
       {one && <SlabRoofSection s={s} slab={one} />}
+      {one && <SlabDrainageSection s={s} slab={one} />}
       {typeId && <Construction s={s} typeId={typeId} />}
       {one && <SurfacesSection s={s} el={one} />}
       <button data-testid="slab-delete" onClick={() => s.run('selection.delete', { slabIds: ids })}>

@@ -1,13 +1,15 @@
 // Levý sloupec okna Editor typů pro desky: hledání a seznam typů rozdělený podle funkce na nosné desky
 // (stropy, základové desky) a podlahy; u typu značka, tloušťka skladby a počet desek.
-import { slabThickness, slabTypeUsage, SLAB_FUNCTIONS, type SlabFunction } from '@bim-light/core';
+import { slabThickness, slabTypeUsage, type SlabFunction } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { slabFunctions } from '../slab-functions.ts';
 
 export const SLAB_GROUPS: Record<SlabFunction, string> = {
   structure: 'Nosné desky',
   floor: 'Podlahy',
   ceiling: 'Stropy podkroví',
+  roof: 'Ploché střechy',
 };
 
 export function SlabTypeList({ s }: { s: Session }) {
@@ -25,7 +27,7 @@ export function SlabTypeList({ s }: { s: Session }) {
         value={query}
         onInput={(e) => setQuery(e.currentTarget.value)}
       />
-      {SLAB_FUNCTIONS.map((fn) => (
+      {slabFunctions().map((fn) => (
         <section key={fn} data-testid={`slab-group-${fn}`}>
           <p class="te-group muted">{SLAB_GROUPS[fn]}</p>
           <ul class="material-list">

@@ -8,6 +8,7 @@ import { HatchSwatch } from '../HatchSwatch.tsx';
 import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { LayerOverhangChoice } from './RoofOverhangFields.tsx';
 import { SchemaForm } from '../SchemaForm.tsx';
+import { flag } from '../../flags.ts';
 
 const FUNCTIONS = [
   { value: 'core', label: 'jádro' },
@@ -178,6 +179,20 @@ export function LayerRow(props: RowProps) {
         <LayerTools run={run} kind={kind} i={i} count={count} />
       </div>
       {kind === 'wallType' && <Extend layer={layer} onChange={update} />}
+      {kind === 'slabType' && flag('plocha-strecha') && (
+        <label
+          class="check"
+          title="Spádová vrstva ploché střechy (klíny, spádový beton): mění tloušťku podle spádu"
+        >
+          <input
+            type="checkbox"
+            data-testid="field-drainage-layer"
+            checked={!!layer.variable}
+            onChange={(e) => update('variable', e.currentTarget.checked)}
+          />
+          Spádová vrstva
+        </label>
+      )}
       {kind === 'roofType' && props.layers && (
         <LayerOverhangChoice s={s} typeId={props.typeId} layers={props.layers} i={i} />
       )}

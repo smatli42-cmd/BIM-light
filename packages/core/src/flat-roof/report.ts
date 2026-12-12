@@ -6,7 +6,7 @@ import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { area, evalLin } from './convex.ts';
 import { creases, slopeArrows } from './creases.ts';
-import { drainageMinThickness, slabDrainSurface, slabDrains, slabLayers } from './slab.ts';
+import { drainageMinThickness, slabDrainSurface, slabDrains, slabLayerStack } from './slab.ts';
 import type { DrainSurface } from './surface.ts';
 
 /** Integrál přírůstku přes plochy (mm³): vějíř trojúhelníků, v každém průměr hodnot ve vrcholech. */
@@ -29,7 +29,7 @@ const pt = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
 /** Proč deska spád nemá (null = má). */
 export function drainageProblem(model: Model, slab: Slab): string | null {
   if (slab.slabFunction !== 'roof') return 'deska nemá funkci Střecha';
-  if (slabLayers(model, slab).variable < 0) return 'skladba nemá spádovou vrstvu';
+  if (slabLayerStack(model, slab).variable < 0) return 'skladba nemá spádovou vrstvu';
   const d = slab.drainage;
   if (!d || d.mode === 'none' || d.slope <= 0) return 'bez spádu';
   if (d.mode === 'drains' && !slabDrains(model, slab.id).length) return 'deska nemá vpusť';

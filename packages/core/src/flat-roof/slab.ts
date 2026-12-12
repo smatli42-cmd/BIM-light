@@ -11,7 +11,7 @@ import { drainSurface, type DrainSurface } from './surface.ts';
 import type { Drain } from './types.ts';
 
 /** Vrstvy skladby desky (odspodu) a index spádové vrstvy (−1 = skladba ji nemá). */
-export function slabLayers(model: Model, slab: Slab) {
+export function slabLayerStack(model: Model, slab: Slab) {
   const t = model.slabTypes[slab.typeId];
   const layers = (t && model.compositions[t.compositionId]?.layers) || [];
   return { layers, variable: layers.findIndex((l) => l.variable === true) };
@@ -23,7 +23,7 @@ export function slabLayers(model: Model, slab: Slab) {
  */
 export function drainageMinThickness(model: Model, slab: Slab): number | null {
   if (slab.slabFunction !== 'roof' || !slab.drainage) return null;
-  const { layers, variable } = slabLayers(model, slab);
+  const { layers, variable } = slabLayerStack(model, slab);
   const layer = layers[variable];
   return layer ? (slab.drainage.minThickness ?? layer.thickness) : null;
 }
@@ -46,7 +46,7 @@ export function slabDrainSurface(model: Model, slab: Slab): DrainSurface | null 
  * jsou stejné všude; se spádem se hranice nad spádovou vrstvou zvednou o přírůstek v bodě.
  */
 export function layerBoundsAt(model: Model, slab: Slab, p: Vec2, surface = slabDrainSurface(model, slab)) {
-  const { layers, variable } = slabLayers(model, slab);
+  const { layers, variable } = slabLayerStack(model, slab);
   const min = drainageMinThickness(model, slab);
   const extra = surface ? surface.extraAt(p) : 0;
   let z = slabLevels(model, slab).bottom;
