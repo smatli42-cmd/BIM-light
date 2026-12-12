@@ -1,0 +1,38 @@
+---
+id: vykres-interieru
+nazev: Výkres interiéru – kóty, text a popisky nábytku
+oddil: Anotace a pohledy
+poradi: 21
+nastroje: [draftText, draftLabel]
+skupiny: []
+---
+**Výkres interiéru** kreslíš přímo v pohledu nebo řezu, který si položíš před skříň (nástroj Řez, druh pohled). Kóty,
+texty, popisky a výškové kóty patří tomu pohledu a skupině anotací stylu – v půdorysu se neukážou.
+Zatím za přepínačem `?flags=interier`.
+
+**Sada Nábytek:** v přepínači stylů je styl *Nábytek* (1 : 25, jemná podrobnost, skříně tyrkysově, stavba
+šedě, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tenkou čarou). Má vlastní skupinu anotací
+*Anotace nábytku*, takže kóty interiéru nepletou výkresy stavby.
+
+**Kóty k dílcům:** kóta, výšková kóta i kóta v řezu se chytají horní, spodní a boční hrany každého dílce
+skříně (i za dvířky, když je vidět skrytá hrana). Kóta drží odkaz na dílec – když skříni změníš výšku nebo
+dílec posuneš, kóta jde s ním; smazaná skříň vezme své kóty s sebou.
+
+**Text:** nástroj Text, klik do výkresu a napiš text (Enter potvrdí). Výška písma je v mm na papíře
+(výchozí 2,5), takže se při změně měřítka nemění.
+
+**Popiska:** nástroj Popiska, první klik = hrot s tečkou (na dílec), druhý klik = zalomení; text stojí nad
+vodorovnou poličkou. Klikneš-li hrotem na dílec skříně, políčko předvyplní roli a dekor dílce (např. „nast. police – bílá“).
+
+**Vlastní kótovací styl:** Nastavení zobrazení › Kóty › Čáry – kromě per a zakončení i *Barva kót* a *Typ čáry
+kót*; platí pro ruční kóty, kóty skříní po dílcích i kóty v editoru skříně a uloží se se stylem.
+
+**Položky stylu nábytku:** *Skryté hrany nábytku* (zapnout / vypnout, typ čáry, pero, barva – i v pohledu
+z boku) a *Řez nábytkem tlustou čarou* (vypnuto = řezané dílce stejně tence jako pohledové).
+
+Ukázka: [Šatna – výkres interiéru](ukazka:interier).
+
+## Související
+
+[Nábytek na míru](napoveda:nabytek) · [Kresba 2D](napoveda:kresba-2d) · [Styly a sady](napoveda:styly-sady)
+· [Nastavení kót](napoveda:nastaveni-kot)

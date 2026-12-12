@@ -1,0 +1,93 @@
+// AI scénář – výkres interiéru I1 (docs/navrh-vykres-interieru.md, docs/STAV-interier.md): jen JSON voláními
+// pohled na skříň, sada Nábytek, výšková kóta a kóta v řezu k hranám dílců, text a popiska v pohledu,
+// barva a typ čáry kót ve stylu. Kóty sledují změnu skříně a se skříní zmizí.
+import { describe, expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+const P = 'STAV-interier';
+
+interface Board {
+  id: string;
+  name: string;
+}
+
+describe(`AI scénář: ${P} / kótování a popis nábytku v pohledu`, () => {
+  it(`${P} 1–5 / kóty k dílcům, text a popiska v pohledu, styl kót a sada Nábytek`, () => {
+    const c = start();
+    const [cab] = c.ai.call<string[]>('cabinet.create', {
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      width: 1000,
+      height: 2000,
+      depth: 600,
+      shelves: 2,
+    });
+    const [sec] = c.ai.call<string[]>('section.create', {
+      start: { x: -500, y: -1000 },
+      end: { x: 1500, y: -1000 },
+      direction: 'left',
+      kind: 'elevation',
+    });
+    const sid = { sectionId: must(sec) };
+
+    // Sada Nábytek je mezi styly projektu (STAV-interier 6).
+    const info = c.ai.call<{ styles: { id: string; name: string }[] }>('project.info');
+    expect(info.styles.some((s) => s.name === 'Nábytek')).toBe(true);
+
+    // Výšková kóta na horní hranu dílce (STAV-interier 1).
+    type Target = { ref: { kind: string; boardId?: string; edge?: string }; z: number };
+    const targets = c.ai.call<Target[]>('levelDim.targets', sid);
+    const top = must(targets.filter((t) => t.ref.kind === 'board').sort((a, b) => b.z - a.z)[0]);
+    c.ai.call('levelDim.create', { ...sid, ref: top.ref, at: 1200 });
+    const levels = () => c.ai.call<{ z: number }[]>('levelDim.list', sid).map((x) => x.z);
+    expect(levels()).toEqual([2000]);
+
+    // Kóta v řezu mezi levou a pravou hranou levého boku = tloušťka dílce.
+    const [row] = c.ai.call<{ boards: Board[] }[]>('cabinet.list', { cabinetId: cab });
+    const boards = must(row).boards;
+    const side = (b: Board, s: 'left' | 'right') => ({
+      kind: 'side',
+      elementId: cab,
+      boardId: b.id,
+      side: s,
+    });
+    const left = must(boards.find((b) => b.name.includes('bok')));
+    c.ai.call('sectionDim.create', { ...sid, a: side(left, 'left'), b: side(left, 'right'), offset: 2300 });
+    expect(c.ai.call<{ value: number }[]>('sectionDim.list', sid).map((x) => x.value)).toEqual([18]);
+
+    // Text a popiska v pohledu (STAV-interier 2, 3).
+    c.ai.call('draft.create', {
+      ...sid,
+      shape: { kind: 'text', at: { x: 0, y: 2200 }, text: 'Šatna', height: 3.5 },
+    });
+    c.ai.call('draft.create', {
+      ...sid,
+      shape: {
+        kind: 'label',
+        tip: { x: 500, y: 1000 },
+        elbow: { x: 1300, y: 1400 },
+        text: left.name,
+        height: 2.5,
+      },
+    });
+    const drafts = c.ai.call<{ kind: string }[]>('draft.list', sid).map((d) => d.kind);
+    expect(drafts.sort()).toEqual(['label', 'text']);
+
+    // Barva a typ čáry kót ve stylu (STAV-interier 4).
+    const furniture = must(info.styles.find((s) => s.name === 'Nábytek'));
+    c.ai.call('style.setDimensionSettings', {
+      styleId: furniture.id,
+      settings: { color: '#c80000', lineType: 'dashed-fine' },
+    });
+    type Settings = { settings: { color?: string | null; lineType?: string | null } };
+    const set = c.ai.call<Settings>('style.dimensionSettings', { styleId: furniture.id }).settings;
+    expect([set.color, set.lineType]).toEqual(['#c80000', 'dashed-fine']);
+
+    // Vyšší skříň → kóta se posune; smazaná skříň → kóty zmizí.
+    c.ai.call('cabinet.setCorpus', { cabinetId: cab, height: 2200 });
+    expect(levels()).toEqual([2200]);
+    c.ai.call('selection.delete', { cabinetIds: [cab] });
+    expect(levels()).toEqual([]);
+    expect(c.ai.call<unknown[]>('sectionDim.list', sid)).toEqual([]);
+  });
+});
