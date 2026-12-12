@@ -2,6 +2,7 @@
 // podlaží“. Záznamy zůstávají v modelu oddělené (tvar souboru se nemění); služby se ptají tady místo
 // vlastního výčtu částí modelu.
 import type { Beam } from '../beam/types.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import type { CompositionTag } from '../composition-tag/types.ts';
 import type { Dimension } from '../dimension/types.ts';
 import type { Dormer } from '../dormer/types.ts';
@@ -36,6 +37,7 @@ export interface KindRecords {
   beam: Beam;
   stair: Stair;
   railing: Railing;
+  cabinet: Cabinet;
   roofFrame: RoofFrame;
   dormer: Dormer;
   opening: Opening;

@@ -79,6 +79,7 @@ function roomCard(i: Extract<ElementInfo, { kind: 'room' }>): Card {
 const OTHER_ICONS: Partial<Record<string, IconName>> = {
   stair: 'stair',
   railing: 'railing',
+  cabinet: 'cabinet',
   dimension: 'dimension',
   planLevelDim: 'dimension',
   section: 'section',

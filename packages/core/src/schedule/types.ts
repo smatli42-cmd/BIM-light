@@ -5,7 +5,7 @@ import type { Status } from '../model/types.ts';
 
 /**
  * Zdroj řádků: stěny, vrstvy stěn, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy,
- * okna a dveře, schodiště a jejich díly (K5b).
+ * okna a dveře, schodiště a jejich díly (K5b), dílce nábytku (legenda skříní, N2).
  */
 export type ScheduleSource =
   | 'walls'
@@ -19,7 +19,8 @@ export type ScheduleSource =
   | 'groups'
   | 'windows'
   | 'stairs'
-  | 'stair-parts';
+  | 'stair-parts'
+  | 'cabinet-parts';
 export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'walls',
   'wall-layers',
@@ -33,6 +34,7 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'windows',
   'stairs',
   'stair-parts',
+  'cabinet-parts',
 ];
 
 /** Ostění ve výkazu povrchů: přičíst jen u odečtených otvorů (rozpočtová praxe), u všech, u žádných. */
@@ -48,6 +50,8 @@ export interface ScheduleFilter {
   readonly variants: 'main' | 'all';
   /** Legenda: jen typy, které nějaká stěna používá. */
   readonly onlyUsed: boolean;
+  /** Dílce nábytku: jen tyto skříně (legenda výkresu atypu); chybí / prázdné = všechny. */
+  readonly cabinetIds?: readonly Id[];
 }
 
 export interface ScheduleDef {

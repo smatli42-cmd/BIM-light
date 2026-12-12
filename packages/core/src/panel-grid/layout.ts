@@ -1,12 +1,12 @@
 // Rozložení mřížky polí do obdélníku (základ 18): pole a sloupky / příčky jako obdélníky v rovině.
 // Velikost dílu se měří osa k ose sloupku; krajní díl od hrany obdélníku. Díly bez velikosti si rozdělí
 // zbytek rovným dílem; když pevné díly přesáhnou délku, zmenší se poměrně.
-import type { GridNode, GridPanel, GridPath, GridRect, SplitDir } from './types.ts';
+import type { AnyPanel, GridNode, GridPanel, GridPath, GridRect, GridSplit, SplitDir } from './types.ts';
 
-export interface LaidPanel {
+export interface LaidPanel<P extends AnyPanel = GridPanel> {
   readonly path: GridPath;
   readonly rect: GridRect;
-  readonly panel: GridPanel;
+  readonly panel: P;
 }
 
 export interface LaidBar {
@@ -25,8 +25,8 @@ export interface LaidSplit {
   readonly bounds: readonly number[];
 }
 
-export interface GridLayout {
-  readonly panels: readonly LaidPanel[];
+export interface GridLayout<P extends AnyPanel = GridPanel> {
+  readonly panels: readonly LaidPanel<P>[];
   readonly bars: readonly LaidBar[];
   readonly splits: readonly LaidSplit[];
 }
@@ -42,17 +42,18 @@ export function cellBounds(sizes: readonly (number | null)[], len: number): numb
   return out;
 }
 
-function walk(
-  node: GridNode,
+function walk<P extends AnyPanel>(
+  node: GridNode<P>,
   rect: GridRect,
   path: GridPath,
   defaultBar: number,
-  out: { panels: LaidPanel[]; bars: LaidBar[]; splits: LaidSplit[] },
+  out: { panels: LaidPanel<P>[]; bars: LaidBar[]; splits: LaidSplit[] },
 ): void {
   if (node.kind === 'panel') {
-    out.panels.push({ path, rect, panel: node });
+    out.panels.push({ path, rect, panel: node as P });
     return;
   }
+  node = node as GridSplit<P>;
   const bar = node.bar ?? defaultBar;
   const cols = node.dir === 'cols';
   const len = cols ? rect.x1 - rect.x0 : rect.z1 - rect.z0;
@@ -88,14 +89,22 @@ function walk(
 }
 
 /** Pole a sloupky / příčky mřížky v obdélníku `rect` (světlost rámu). */
-export function layoutGrid(root: GridNode, rect: GridRect, defaultBar: number): GridLayout {
-  const out = { panels: [] as LaidPanel[], bars: [] as LaidBar[], splits: [] as LaidSplit[] };
+export function layoutGrid<P extends AnyPanel = GridPanel>(
+  root: GridNode<P>,
+  rect: GridRect,
+  defaultBar: number,
+): GridLayout<P> {
+  const out = { panels: [] as LaidPanel<P>[], bars: [] as LaidBar[], splits: [] as LaidSplit[] };
   walk(root, rect, [], defaultBar, out);
   return out;
 }
 
 /** Pole, do kterého padne bod (x, z), nebo null. */
-export function panelAt(layout: GridLayout, x: number, z: number): LaidPanel | null {
+export function panelAt<P extends AnyPanel>(
+  layout: GridLayout<P>,
+  x: number,
+  z: number,
+): LaidPanel<P> | null {
   return (
     layout.panels.find((p) => x >= p.rect.x0 && x <= p.rect.x1 && z >= p.rect.z0 && z <= p.rect.z1) ?? null
   );

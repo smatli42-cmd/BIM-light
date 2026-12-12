@@ -200,6 +200,10 @@ vedle a vyplň vypracoval“.
 Export (PDF, sady publikování, tisk) – pokyn uživatele; revize a mráčky (jen pole *Změna*); klonované složky
 (nové podlaží samo dostane pohled); DXF; import PDF podkladu.
 
+**3D na výkrese** (3D projektu, 3D skříně, jakékoli 3D) jen **vektorově** (čarami), spolu s exportem PDF;
+obrázek (rastr) se nedělá – pokyn uživatele 2026-12-11: „není nutné momentálně řešit obrázek, když se
+potom bude dělat vektor“, „stejně tak … 3D pohled na skříně, prostě všeobecně 3D“.
+
 ## 4. Rozhodl Code (k potvrzení)
 
 1. **Kresba je vždy živá** – bez stavu „změněno“ a bez *Aktualizovat vše* (hlavní stížnost na Archicad).

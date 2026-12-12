@@ -3,6 +3,7 @@
 // deska, plocha střechy.
 import {
   beamsAt,
+  cabinetsAt,
   roofsAt,
   roomsAt,
   roomStampsAt,
@@ -30,6 +31,7 @@ export function allUnder(s: Session, p: PointerInfo): Id[] {
     ...wallsUnder(s, p),
     ...(slabs ? railingsAt(m, v, p.world, px(3)) : []),
     ...(slabs ? stairsAt(m, v, p.world) : []),
+    ...cabinetsAt(m, v, p.world),
     ...(rooms ? roomStampsAt(m, v, p.world, px(3)) : []),
     ...(rooms ? roomsAt(m, v, p.world) : []),
     ...(slabs ? slabOpeningsAt(m, v, p.world, px(2)) : []),

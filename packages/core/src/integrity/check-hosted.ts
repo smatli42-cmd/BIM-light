@@ -128,6 +128,13 @@ export function checkHosted(r: Report): void {
       if (s.kind === 'slab-edge') r.element(o, `segments[${i}].slabId`, req(s.slabId), 'slab');
     });
   });
+  each(r, 'cabinets', (c, o) => {
+    checkPlaced(r, o, c);
+    Object.entries(c.roles).forEach(([role, spec]) =>
+      r.ref(o, `roles.${role}.materialId`, 'materials', spec.materialId ?? undefined),
+    );
+    c.boards.forEach((b, i) => r.ref(o, `boards[${i}].materialId`, 'materials', b.materialId ?? undefined));
+  });
   each(r, 'electroElements', (e, o) => {
     checkPlaced(r, o, e);
     r.ref(o, 'typeId', 'electroTypes', req(e.typeId));

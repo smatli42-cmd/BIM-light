@@ -54,7 +54,8 @@ function Projection({ s }: { s: Session }) {
   );
 }
 
-function RenderMode({ s }: { s: Session }) {
+/** Režim zobrazení aktivního 3D pohledu (sdílí ho i 3D v editoru skříně – připomínka uživatele 11). */
+export function RenderMode({ s }: { s: Session }) {
   const v = active3d(s);
   return (
     <select

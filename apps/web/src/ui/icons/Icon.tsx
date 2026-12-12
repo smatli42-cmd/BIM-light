@@ -59,7 +59,7 @@ export function IconButton(props: {
   testid?: string | undefined;
   pressed?: boolean | undefined;
   disabled?: boolean | undefined;
-  onClick: () => void;
+  onClick: (e: MouseEvent) => void;
 }) {
   const head = props.shortcut ? `${props.label} – ${props.shortcut}` : props.label;
   return (

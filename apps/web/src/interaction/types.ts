@@ -52,6 +52,7 @@ export type ToolId =
   | 'dormer'
   | 'stair'
   | 'railing'
+  | 'cabinet'
   | 'beam'
   | 'join'
   | 'room'

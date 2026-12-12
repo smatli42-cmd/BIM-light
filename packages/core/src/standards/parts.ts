@@ -69,6 +69,7 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   type('railingTypes', 'Typy zábradlí'),
   type('coveringTypes', 'Typy povrchů'),
   type('electroTypes', 'Typy elektro prvků'),
+  type('cabinetTypes', 'Typy skříní (knihovna skříní)'),
   lib('electroGroups', 'Skupiny elektro'),
   lib('roomCategories', 'Kategorie místností'),
   lib('stairRules', 'Pravidla schodišť'),

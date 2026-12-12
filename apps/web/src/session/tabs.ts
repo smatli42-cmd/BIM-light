@@ -12,6 +12,7 @@ export type ViewTab =
   | { readonly kind: 'schedule'; readonly id: Id }
   | { readonly kind: 'roomElevation'; readonly id: Id }
   | { readonly kind: 'sheet'; readonly id: Id }
+  | { readonly kind: 'cabinet'; readonly id: Id }
   | { readonly kind: '3d'; readonly id: Id };
 
 export const tabKey = (t: ViewTab): string => `${t.kind}:${t.id}`;
@@ -21,6 +22,8 @@ export const sameTab = (a: ViewTab, b: ViewTab): boolean => tabKey(a) === tabKey
 export function currentTab(s: Session, w: WindowState): ViewTab {
   if (w.sheetId && s.model.sheets[w.sheetId]) return { kind: 'sheet', id: w.sheetId };
   if (w.scheduleId && s.model.schedules[w.scheduleId]) return { kind: 'schedule', id: w.scheduleId };
+  const cab = w.cabinetEditorId;
+  if (cab && s.model.cabinets?.[cab]) return { kind: 'cabinet', id: cab };
   const re = w.roomElevationId;
   if (re && s.model.roomElevations[re]) return { kind: 'roomElevation', id: re };
   if (w.sectionId && s.model.sections[w.sectionId]) return { kind: 'section', id: w.sectionId };
@@ -34,6 +37,7 @@ export function tabExists(s: Session, t: ViewTab): boolean {
   if (t.kind === 'schedule') return !!s.model.schedules[t.id];
   if (t.kind === 'roomElevation') return !!s.model.roomElevations[t.id];
   if (t.kind === 'sheet') return !!s.model.sheets[t.id];
+  if (t.kind === 'cabinet') return !!s.model.cabinets?.[t.id];
   return !!s.model.views3d[t.id];
 }
 
@@ -68,7 +72,10 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
     s.changed();
     return;
   }
-  if (t.kind !== 'schedule') w.roomElevationId = t.kind === 'roomElevation' ? t.id : null;
+  if (t.kind !== 'schedule') {
+    w.roomElevationId = t.kind === 'roomElevation' ? t.id : null;
+    w.cabinetEditorId = t.kind === 'cabinet' ? t.id : null;
+  }
   if (t.kind === 'plan') {
     w.sectionId = null;
     w.scheduleId = null;
@@ -77,7 +84,7 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
   } else if (t.kind === 'section') {
     w.sectionId = t.id;
     w.scheduleId = null;
-  } else if (t.kind === 'roomElevation') w.scheduleId = null;
+  } else if (t.kind === 'roomElevation' || t.kind === 'cabinet') w.scheduleId = null;
   else w.scheduleId = t.id;
   w.tabs = withTab(w.tabs, t);
   s.changed();

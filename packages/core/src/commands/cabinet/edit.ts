@@ -1,0 +1,154 @@
+// Úpravy skříně (návrh nábytku N1): vlastnosti a poloha skříně, nové rozměry pomůckou korpus (dílce se
+// přegenerují) a nastavení role (materiál, tloušťka, dekor, hrana); dílce v boards.ts. Každý příkaz = jeden
+// krok Zpět.
+import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
+import { rebuildCabinet, spacesFromCorpus, spacesProblem } from '../../cabinet/spaces.ts';
+import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
+import type { Vec2 } from '../../geometry/index.ts';
+import type { Id } from '../../ids/index.ts';
+import { STATUSES, type Status } from '../../model/types.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import {
+  cabinetOf,
+  checkCorpus,
+  checkMaterial,
+  corpusFrom,
+  CORPUS_FIELDS,
+  GROUP,
+  putCabinet,
+  ROLE_ENUM,
+  withThickness,
+  type CorpusInput,
+} from './shared.ts';
+
+interface UpdateParams {
+  cabinetId: Id;
+  position?: Vec2;
+  angle?: number;
+  elevation?: number;
+  mark?: string;
+  name?: string;
+  status?: Status;
+}
+
+export const cabinetUpdate = defineCommand<UpdateParams>({
+  name: 'cabinet.update',
+  label: 'Upravit skříň',
+  description:
+    'Změní vlastnosti skříně cabinetId: polohu (position = levý přední dolní roh), natočení angle (°), ' +
+    'spodek nad podlahou elevation (mm), označení atypu mark, název name, stav status. Dílce se nemění.',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      position: S.point,
+      angle: S.number('natočení šířky (°, proti směru hodin)'),
+      elevation: S.number('spodek skříně nad podlahou (mm)'),
+      mark: { type: 'string', description: 'označení atypu (A12)' },
+      name: { type: 'string', description: 'název skříně' },
+      status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
+    },
+    ['cabinetId'],
+  ),
+  run(model, { cabinetId, position, ...rest }) {
+    const c = cabinetOf(model, cabinetId);
+    const next: Cabinet = { ...c, ...rest, ...(position && { position: { x: position.x, y: position.y } }) };
+    return { model: putCabinet(model, next) };
+  },
+});
+
+type SetCorpus = Partial<CorpusInput> & { cabinetId: Id; thickness?: number; back?: boolean };
+
+/** Záda zapnout / vypnout = odebrat / přidat klíč `back` mezi trvale smazané dílce. */
+function withBack(c: Cabinet, back: boolean | undefined): Cabinet {
+  if (back === undefined) return c;
+  const rest = (c.removed ?? []).filter((k) => k !== 'back');
+  return { ...c, removed: back ? rest : [...rest, 'back'] };
+}
+
+export const cabinetSetCorpus = defineCommand<SetCorpus>({
+  name: 'cabinet.setCorpus',
+  label: 'Rozměry skříně',
+  description:
+    'Pomůcka korpus na existující skříni: nové rozměry (width, height, depth), sokl, počet polic a dvířek; ' +
+    'co chybí, zůstane z posledního použití. Dílce se přestaví; přihrádky zůstanou (počet polic, dvířka ' +
+    'nebo závěs je nahradí jednou přihrádkou), ručně upravené (zamčené) a ruční dílce zůstanou, jak jsou. ' +
+    'thickness = tloušťka desek korpusu a polic, back = záda ano / ne (úvodní formulář nové skříně); ' +
+    'fillers = dolištování vlevo / vpravo / nahoře (mm, automaticky cabinet.fitFillers).',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      ...CORPUS_FIELDS,
+      thickness: S.number('tloušťka desek korpusu a polic (mm)', { minimum: 6, maximum: 60 }),
+      back: { type: 'boolean', description: 'záda skříně; false = bez zad' },
+    },
+    ['cabinetId'],
+  ),
+  run(model, { cabinetId, thickness, back, ...p }) {
+    const was = cabinetOf(model, cabinetId);
+    const c = withBack(withThickness(was, thickness), back);
+    const box = c.corpus ?? {
+      width: 600,
+      height: 2000,
+      depth: 600,
+      plinth: 0,
+      shelves: 0,
+      doors: 0 as const,
+    };
+    // Dolištování se doplní po stranách (fillers: { left } nechá pravé a horní).
+    const fillers = p.fillers && { ...box.fillers, ...p.fillers };
+    const corpus = corpusFrom({ ...box, ...p, ...(fillers && { fillers }) });
+    checkCorpus(corpus, c.roles);
+    // Jiný počet polic / dvířek / závěs nahradí přihrádky jednou; stejné číslo dělení nezruší.
+    const differs = (k: 'shelves' | 'doors' | 'hinge') => p[k] !== undefined && p[k] !== box[k];
+    const reset = differs('shelves') || differs('doors') || differs('hinge');
+    const spaces = reset || !c.spaces ? spacesFromCorpus(corpus) : c.spaces;
+    const why = spacesProblem(corpus, spaces, c.roles);
+    if (why) fail('invalid', why);
+    // Stará tloušťka desek pro zamčené dílce (follow.ts – police drží vazbu k boku).
+    return { model: putCabinet(model, rebuildCabinet(c, corpus, spaces, was.roles)) };
+  },
+});
+
+interface RoleParams {
+  cabinetId: Id;
+  role: BoardRole;
+  materialId?: Id | null;
+  thickness?: number;
+  decor?: string;
+  edge?: string;
+}
+
+export const cabinetSetRole = defineCommand<RoleParams>({
+  name: 'cabinet.setRole',
+  label: 'Role dílců skříně',
+  description:
+    'Nastaví roli dílců skříně (korpus, záda, dvířka, sokl, dolištování, police pevná / nastavitelná, ' +
+    'zaklopení šikminy): ' +
+    'materiál materialId (material.list; null = bez materiálu), dekor, hranu a tloušťku. Nová tloušťka ' +
+    'změní tloušťku všech dílců role (polohy ostatních dílců se neposunou; celé přepočítání = cabinet.setCorpus).',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      role: ROLE_ENUM,
+      materialId: { oneOf: [S.id, { type: 'null' }], description: 'materiál role; null = bez materiálu' },
+      thickness: S.number('tloušťka desek role (mm)', { minimum: 1 }),
+      decor: { type: 'string', description: 'barva nebo dekor (bílá, dub)' },
+      edge: { type: 'string', description: 'hrana (ABS 2 mm dub)' },
+    },
+    ['cabinetId', 'role'],
+  ),
+  run(model, { cabinetId, role, ...p }) {
+    const c = cabinetOf(model, cabinetId);
+    checkMaterial(model, p.materialId);
+    const was = c.roles[role] ?? { ...ROLE_DEFAULTS[role], materialId: null };
+    const spec = { ...was, ...p };
+    const boards = p.thickness
+      ? c.boards.map((b) => (b.role === role ? { ...b, thickness: p.thickness as number } : b))
+      : c.boards;
+    return { model: putCabinet(model, { ...c, roles: { ...c.roles, [role]: spec }, boards }) };
+  },
+});

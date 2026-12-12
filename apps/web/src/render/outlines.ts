@@ -3,6 +3,10 @@
 // a není anotace, obrys má. Anotace (kóty, 2D kresba) se zvýrazňují barvou své kresby v renderer.ts.
 import {
   beamOutline,
+  boardBox,
+  boxOutline,
+  cabinetFootprint,
+  cabinetFrame,
   ELEMENT_KINDS,
   itemOf,
   openingOutline,
@@ -20,6 +24,7 @@ import {
   type PickKey,
   type Vec2,
 } from '@bim-light/core';
+import { pickedBoardOf } from '../session/cabinet-board.ts';
 import type { Selection } from '../session/selection.ts';
 
 /** Smyčka obrysu a zda je uzavřená (střecha a zábradlí = otevřené čáry). */
@@ -45,6 +50,12 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   railing: (m, r) => {
     const g = railingGeometry(m, r);
     return typeof g === 'string' ? [] : [[g.parts.rail, false]];
+  },
+  // Skříň = obrys (obálka dílců) a dílec zvolený v info boxu (N1b).
+  cabinet: (m, c) => {
+    const b = c.boards.find((x) => x.id === pickedBoardOf(c.id));
+    const loops: OutlineLoop[] = [[cabinetFootprint(m, c), true]];
+    return b ? [...loops, [boxOutline(cabinetFrame(m, c), boardBox(b)), true]] : loops;
   },
   opening: (m, o) => [[openingOutline(m, o), true]],
   slabOpening: (_m, o) => [[o.outline, true]],

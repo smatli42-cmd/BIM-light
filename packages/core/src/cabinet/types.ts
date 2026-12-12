@@ -1,0 +1,271 @@
+// Skříň na míru (docs/navrh-nabytek-na-miru.md, etapa N1): sestava dílců v lokální soustavě skříně. Dílec =
+// obdélníková deska s rolí (korpus, záda, dvířka…), tloušťkou, polohou a natočením. Pomůcka „korpus“ dílce
+// vygeneruje, pak se volně upravují. IFC: IfcFurniture (dílce později IfcSystemFurnitureElement, N4).
+// Lokální soustava (Rozhodl Code 1): počátek = levý přední dolní roh při pohledu zepředu, x doprava po čele,
+// y dozadu (hloubka, ke stěně), z nahoru od spodku skříně. Vše v mm, čistá JSON data.
+import type { CabinetHandleSpec } from './handles.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { LibraryRef, Status, VariantRef } from '../model/types.ts';
+import type { GridNode } from '../panel-grid/types.ts';
+import type { GraphicEffect } from '../style/types.ts';
+
+/** Role dílce: podle ní materiál, dekor a hrana (legenda výkresu po skupinách, návrh kap. 3a). */
+export type BoardRole =
+  | 'carcass'
+  | 'back'
+  | 'door'
+  | 'plinth'
+  | 'filler'
+  | 'shelfFixed'
+  | 'shelfAdjustable'
+  | 'cover'
+  | 'drawerFront'
+  | 'drawerBox';
+export const BOARD_ROLES: readonly BoardRole[] = [
+  'carcass',
+  'back',
+  'door',
+  'plinth',
+  'filler',
+  'shelfFixed',
+  'shelfAdjustable',
+  'cover',
+  'drawerFront',
+  'drawerBox',
+];
+
+/**
+ * Natočení dílce: `front` = svislý podélný (rovnoběžně s čelem: záda, dvířka, sokl; délka po x, šířka po z,
+ * tloušťka po y), `side` = svislý příčný (bok, příčka; délka po y, šířka po z, tloušťka po x),
+ * `flat` = vodorovný (dno, strop, police; délka po x, šířka po y, tloušťka po z).
+ */
+export type BoardOrientation = 'front' | 'side' | 'flat';
+export const BOARD_ORIENTATIONS: readonly BoardOrientation[] = ['front', 'side', 'flat'];
+
+/** Otevírání dvířek: závěs vlevo / vpravo při pohledu zepředu. */
+export type DoorHinge = 'left' | 'right';
+export const DOOR_HINGES: readonly DoorHinge[] = ['left', 'right'];
+
+/**
+ * Druh pantu čela (připomínka uživatele 2026-12-11 / 2): naložený = čelo zvenku přes bok korpusu (výchozí),
+ * polonaložený = sousední čela sdílí příčku / bok a každé překrývá polovinu tloušťky, vložený = čelo uvnitř
+ * korpusu mezi boky. Spára 3 mm zůstává.
+ */
+export type DoorOverlay = 'full' | 'half' | 'inset';
+export const DOOR_OVERLAYS: readonly DoorOverlay[] = ['full', 'half', 'inset'];
+export const OVERLAY_NAMES: Readonly<Record<DoorOverlay, string>> = {
+  full: 'naložený',
+  half: 'polonaložený',
+  inset: 'vložený',
+};
+
+/** Dílec: deska v lokální soustavě skříně; (x, y, z) = roh s nejmenšími souřadnicemi. */
+export interface Board {
+  /** Id dílce v rámci skříně (d1, d2…). */
+  readonly id: string;
+  readonly role: BoardRole;
+  /** Název dílce („bok levý“, „police 2“). */
+  readonly name: string;
+  readonly orientation: BoardOrientation;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  /** První rozměr v rovině desky (viz BoardOrientation). */
+  readonly length: number;
+  /** Druhý rozměr v rovině desky. */
+  readonly width: number;
+  readonly thickness: number;
+  /** Jiný materiál než materiál role; chybí = podle role. */
+  readonly materialId?: Id | null;
+  /** Dvířka: strana závěsu (značka otevírání). */
+  readonly hinge?: DoorHinge;
+  /** Čelo (dvířka, zásuvka, výplň): druh pantu, podle něj rozměr a poloha. */
+  readonly overlay?: DoorOverlay;
+  /** Klíč dílce vygenerovaného z korpusu a přihrádek (bok-l, bar:0:1, shelf:1:0…); chybí = ruční dílec. */
+  readonly gen?: string;
+  /** Ručně upravený vygenerovaný dílec (zámek, základ 16): přestavba přihrádek ho nepřepíše. */
+  readonly locked?: boolean;
+  /**
+   * Zámek ikonou (locked = true bez úpravy): dílec stojí i při změně rozměrů korpusu. Zámek z ruční úpravy
+   * (bez `hold`) se s korpusem posune a natáhne o změnu (připomínka uživatele 2026-12-11 / 7).
+   */
+  readonly hold?: boolean;
+}
+
+/** Čelo přihrádky: žádné (otevřená), dvířka, pár dvířek, výplň (čelo bez otevírání), zásuvky × n. */
+export type SpaceFront = 'none' | 'door' | 'doors' | 'filler' | 'drawers';
+export const SPACE_FRONTS: readonly SpaceFront[] = ['none', 'door', 'doors', 'filler', 'drawers'];
+
+/** Nejvíc zásuvek v jedné přihrádce. */
+export const MAX_DRAWERS = 8;
+
+/**
+ * Přihrádka (navrh-editor-skrine 2.3): pole mřížky polí (základ 18) ve světlosti korpusu. Dělení přihrádek
+ * je strom GridNode – sloupce oddělí příčka, řady pevná police; dělení s `bar` 0 je jen dělení čela.
+ */
+export interface CabinetSpace {
+  readonly kind: 'panel';
+  /** Počet nastavitelných polic rozložených v přihrádce. */
+  readonly shelves: number;
+  readonly front: SpaceFront;
+  /** Jedna dvířka: strana závěsu. */
+  readonly hinge?: DoorHinge;
+  /** Druh pantu čela přihrádky (chybí = naložený). */
+  readonly overlay?: DoorOverlay;
+  /** Zásuvky: počet nad sebou (chybí = 3). */
+  readonly drawers?: number;
+  /** Šatní tyč pod horní deskou přihrádky (kování, rails.ts). */
+  readonly rail?: boolean;
+  /** Úchytka čel přihrádky (kování, handles.ts); chybí = bez úchytky. */
+  readonly handle?: CabinetHandleSpec;
+}
+
+export type SpaceNode = GridNode<CabinetSpace>;
+
+/** Pohled skříně, kterému patří vlastní kóta: čelo (x, z), řez (y, z), půdorys (x, y) – lokální soustava. */
+export type CabinetDimView = 'front' | 'section' | 'plan';
+export const CABINET_DIM_VIEWS: readonly CabinetDimView[] = ['front', 'section', 'plan'];
+
+/**
+ * Vlastní kóta pohledu skříně – řetězová (připomínka uživatele 2026-12-11 – 4): body v lokální soustavě
+ * pohledu (aspoň dva), kóta vodorovná / svislá podle prvního a posledního bodu, offset = odsazení kótovací
+ * čáry od prvního bodu (mm, libovolně daleko mimo skříň).
+ */
+export interface CabinetDim {
+  readonly id: string;
+  readonly view: CabinetDimView;
+  readonly points: readonly Vec2[];
+  readonly offset: number;
+}
+
+/** Nastavení role ve skříni: materiál, dekor, hrana a výchozí tloušťka (legenda výkresu). */
+export interface RoleSpec {
+  readonly materialId: Id | null;
+  readonly thickness: number;
+  /** Barva nebo dekor („bílá“, „dub“). */
+  readonly decor: string;
+  /** Hrana („ABS 2 mm bílá“). */
+  readonly edge: string;
+}
+
+/** Strana skříně (při pohledu zepředu), na které je ruční šikmina nejníž. */
+export type SlopeLow = 'back' | 'front' | 'left' | 'right';
+export const SLOPE_LOWS: readonly SlopeLow[] = ['back', 'front', 'left', 'right'];
+
+/** Ruční šikmina (zámek, základ 16): rovina kolmá na stranu skříně, střecha ji nepřepisuje. */
+export interface ManualSlope {
+  readonly low: SlopeLow;
+  /** Sklon od vodorovné, °. */
+  readonly angle: number;
+  /** Výška šikminy (horní líc zaklopení) na nízké straně nad spodkem skříně, mm. */
+  readonly height: number;
+}
+
+/**
+ * Šikmina skříně pod střechou (připomínka uživatele 2026-12-11): bez ruční šikminy se bere ze spodního líce
+ * střechy (posunutého o odsazení); zaklopení = šikmý dílec pod šikminou, který skříň nahoře uzavře.
+ */
+export interface CabinetSlope {
+  /** Odsazení šikminy od spodního líce střechy, kolmo na střechu, mm (jen šikmina podle střechy). */
+  readonly offset: number;
+  /** Zaklopit šikminu dílcem role „zaklopení“. */
+  readonly cover: boolean;
+  /** Ruční šikmina se zámkem; null = podle střechy. */
+  readonly manual: ManualSlope | null;
+}
+
+/** Sokl: zapuštěný (mezi boky, za čely) nebo předsazený (líc s čely, přes celou šířku skříně). */
+export const PLINTH_STYLES = ['recessed', 'flush'] as const;
+export type PlinthStyle = (typeof PLINTH_STYLES)[number];
+
+/** Parametry pomůcky „korpus“ (poslední použité; podle nich se korpus přegeneruje). */
+export interface CorpusParams {
+  readonly width: number;
+  readonly height: number;
+  /** Celková hloubka včetně dvířek. */
+  readonly depth: number;
+  /** Výška soklu; 0 = bez soklu. */
+  readonly plinth: number;
+  /** Sokl předsazený (líc s lícem čel, přes celou šířku); chybí = zapuštěný mezi boky za čely. */
+  readonly plinthStyle?: PlinthStyle;
+  readonly shelves: number;
+  /** Počet dvířek: 0, 1 nebo 2 (dvoukřídlá od krajů ke středu). */
+  readonly doors: 0 | 1 | 2;
+  /** Jednokřídlá dvířka: strana závěsu. */
+  readonly hinge?: DoorHinge;
+  /** Dolištování (připomínka uživatele 2026-12-11 / 6): šířky lišt vlevo, vpravo a nahoře (mm). */
+  readonly fillers?: CabinetFillers;
+}
+
+/** Šířky lišt dolištování (mm); chybí / 0 = bez lišty. */
+export interface CabinetFillers {
+  readonly left?: number;
+  readonly right?: number;
+  readonly top?: number;
+}
+
+/**
+ * Typ skříně – položka knihovny skříní (připomínka uživatele 2026-12-11 – 2; základ 21 typ = kopie s odkazem
+ * na knihovnu): uložené tělo skříně bez umístění. Vložení do projektu = nová skříň s kopií těla; přenáší se
+ * šablonou a „Převzít nastavení“ jako ostatní typy (část cabinetTypes).
+ */
+export interface CabinetType {
+  readonly id: Id;
+  readonly name: string;
+  /** Kategorie v nabídce Nábytek (catalog.ts, CABINET_CATEGORIES); chybí = Vlastní. */
+  readonly category?: string;
+  readonly source?: LibraryRef;
+  readonly body: CabinetBody;
+}
+
+/** Skříň bez umístění a stavu (tělo typu skříně). */
+export type CabinetBody = Omit<
+  Cabinet,
+  'id' | 'ifcClass' | 'category' | 'discipline' | 'status' | 'variant' | 'storeyId' | 'position' | 'angle'
+>;
+
+export interface Cabinet {
+  readonly id: Id;
+  readonly ifcClass: 'IfcFurniture';
+  readonly category: 'furniture';
+  readonly discipline: string;
+  readonly status: Status;
+  readonly variant: VariantRef;
+  readonly storeyId: Id;
+  /** Počátek lokální soustavy v půdorysu (levý přední dolní roh). */
+  readonly position: Vec2;
+  /** Natočení osy x (šířky) od osy x projektu, ve stupních proti směru hodin. */
+  readonly angle: number;
+  /** Spodek skříně nad podlahou podlaží (mm). */
+  readonly elevation: number;
+  /** Označení atypu (A12). */
+  readonly mark: string;
+  readonly name: string;
+  readonly roles: Readonly<Record<BoardRole, RoleSpec>>;
+  readonly boards: readonly Board[];
+  readonly corpus?: CorpusParams;
+  /** Přihrádky (strom dělení); chybí = jedna přihrádka podle korpusu (police a dvířka z `corpus`). */
+  readonly spaces?: SpaceNode;
+  /** Vlastní kóty pohledů skříně (editor; později výkres atypu). */
+  readonly dims?: readonly CabinetDim[];
+  /** Smazané automatické kóty (klíče z cabinetAutoDims, např. „čelo:dílce-š/side-l~bar:r:0“); obnoví cabinet.resetAutoDims. */
+  readonly hiddenDims?: readonly string[];
+  /** Řez v editoru skříně: vzdálenost od levého boku (mm); chybí = střed šířky. */
+  readonly editorCut?: number;
+  /** Klíče vygenerovaných dílců, které uživatel smazal – přestavba je znovu nevytvoří. */
+  readonly removed?: readonly string[];
+  /** Šikmina; chybí = podle střechy, bez odsazení, zaklopená. */
+  readonly slope?: CabinetSlope;
+  readonly graphicOverride?: GraphicEffect;
+  /** Pohledy výkresu atypu (cabinet.createDrawingViews); odkaz bez cíle se ignoruje a založí znovu. */
+  readonly drawing?: CabinetDrawingRefs;
+}
+
+/** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */
+export interface CabinetDrawingRefs {
+  readonly planViewId?: Id;
+  readonly frontId?: Id;
+  readonly sectionId?: Id;
+  readonly legendId?: Id;
+}

@@ -206,6 +206,20 @@ export const HOUSE: Sample = {
     c.run('project.setInfo', {
       values: { officeName: 'Ateliér Vzor', chiefDesigner: 'Ing. arch. Jan Vzorný', stage: 'studie' },
     });
+    // Vestavěná skříň v ložnici u obvodové zdi (nábytek N1), na konci receptu – id ostatních se neposunou.
+    c.run('cabinet.create', {
+      storeyId: c.storeyId,
+      point: vec(10935, 3200),
+      angle: -90,
+      width: 1000,
+      height: 2200,
+      depth: 600,
+      plinth: 80,
+      shelves: 4,
+      doors: 2,
+      mark: 'A1',
+      name: 'Šatní skříň',
+    });
   },
 };
 

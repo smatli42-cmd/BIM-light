@@ -91,6 +91,16 @@ export const BUILD_KINDS = {
     selectionKey: 'railingIds',
     viewHide: 'self',
   },
+  /** Skříň na míru (návrh nábytku N1): sestava dílců v lokální soustavě; volně osazená, bez hostitele. */
+  cabinet: {
+    ...PLAIN_RULES,
+    part: 'cabinets',
+    category: 'furniture',
+    home: 'storey',
+    selectionKey: 'cabinetIds',
+    groupMember: 'cabinet',
+    viewHide: 'self',
+  },
   /** Krov (S4b): nastavení generátoru na střeše; kreslí, vybírají a posouvají se jeho trámy, ne on. */
   roofFrame: {
     ...PLAIN_RULES,

@@ -1,0 +1,43 @@
+// Klik do pohledu editoru skříně (připomínka uživatele 2026-12-11 / 6): vybere kteroukoli část v kterémkoli
+// pohledu. Na čele první klik přihrádku, další klik na totéž místo prochází dílce pod kurzorem (dvířka,
+// police za nimi…) a pak zase přihrádku; v řezu a půdorysu dílce. Ctrl / Shift přidá nebo ubere část.
+import {
+  editorBoardsAt,
+  editorSpaceAt,
+  type CabinetEditorDrawing,
+  type Id,
+  type Vec2,
+} from '@bim-light/core';
+import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from './cabinet-board.ts';
+import type { Session } from './session.ts';
+
+const same = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
+
+/** Výběr klikem v bodě w (souřadnice kresby pohledu), tol = tolerance v mm kresby. */
+export function editorPick(
+  s: Session,
+  id: Id,
+  view: CabinetEditorDrawing,
+  w: Vec2,
+  add: boolean,
+  tol: number,
+) {
+  const c = s.model.cabinets?.[id];
+  if (!c) return;
+  const boards = editorBoardsAt(s.model, c, view, w, tol);
+  const space = view === 'front' ? editorSpaceAt(s.model, c, w) : null;
+  const sel = pickedBoardsOf(id);
+  if (add) {
+    if (sel.length || !space) return boards[0] ? pickBoard(s, id, boards[0], true) : undefined;
+    return pickSpaces(s, id, [space], true);
+  }
+  // Opakovaný klik: přihrádka → dílce pod kurzorem → přihrádka.
+  const spaces = pickedSpacesOf(id);
+  const onSpace = space && spaces.length === 1 && same(spaces[0] as number[], space);
+  const cur = sel.length === 1 ? boards.indexOf(sel[0] as string) : -1;
+  if (onSpace && boards[0]) return pickBoard(s, id, boards[0]);
+  if (cur >= 0 && cur + 1 < boards.length) return pickBoard(s, id, boards[cur + 1] as string);
+  if (space) return pickSpaces(s, id, [space]);
+  pickBoard(s, id, boards[0] ?? null);
+}

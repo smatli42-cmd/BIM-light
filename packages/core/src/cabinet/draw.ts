@@ -1,0 +1,86 @@
+// Kresba skříně v půdorysu (návrh nábytku N1): pohled shora na dílce. Hrubá = obrys, střední = korpus
+// a dvířka, jemná = dílce, zakryté (pod jiným dílcem) čárkovaně; značka otevírání dvířek jako u oken.
+// Skříň se kreslí vždy jako pohled shora, rovina řezu ji neprořízne (Rozhodl Code 3, Revit: nábytek se
+// v půdorysu neřeže). Pera a typy čar jen z položek kresby (funkce grafiky, základ 11).
+import { hingeEdges, isFront } from './roles.ts';
+import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import { mul, type Vec2 } from '../geometry/index.ts';
+import { swingMark } from '../geometry/swing.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
+import type { CoverPiece } from './cover.ts';
+import { boardBox, boxOutline, cabinetBox, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
+import type { Board, Cabinet } from './types.ts';
+
+const EPS = 0.5;
+
+/** Je kvádr `k` v půdorysu celý pod kvádrem `o` (o leží nad ním a kryje ho)? */
+const covers = (o: LocalBox, k: LocalBox): boolean =>
+  o.z >= k.z + k.dz - EPS &&
+  o.x <= k.x + EPS &&
+  o.x + o.dx >= k.x + k.dx - EPS &&
+  o.y <= k.y + EPS &&
+  o.y + o.dy >= k.y + k.dy - EPS;
+
+/** Dílec zakrytý shora jiným dílcem (police pod stropem, dno, sokl). */
+export function hiddenFromAbove(boards: readonly Board[], b: Board): boolean {
+  const k = boardBox(b);
+  return boards.some((o) => o !== b && covers(boardBox(o), k));
+}
+
+/** Body značky otevírání dvířek v půdorysu (otevírá se dopředu, před čelo). */
+export function doorSwing(f: CabinetFrame, b: Board): Vec2[] {
+  const k = boardBox(b);
+  const h = hingeEdges(b);
+  return swingMark(toPlan(f, h.hinge, k.y), mul(f.ex, h.left ? 1 : -1), mul(f.ey, -1), k.dx);
+}
+
+function rect(f: CabinetFrame, k: LocalBox, stroke: Stroke, id: string, role: string): Primitive {
+  return { kind: 'line', points: boxOutline(f, k), closed: true, stroke, source: { elementId: id, role } };
+}
+
+/** Primitiva skříně v půdorysu (položky, které styl skryl, se nekreslí); `cover` = kusy zaklopení šikminy. */
+export function drawCabinetPlan(
+  c: Cabinet,
+  f: CabinetFrame,
+  gx: ElementGraphics,
+  cover: readonly CoverPiece[] = [],
+): Primitive[] {
+  if (!gx.effect.visible || !c.boards.length) return [];
+  const out: Primitive[] = [];
+  const outline = gx.item('cabinet.outline')?.stroke;
+  if (outline) out.push(rect(f, cabinetBox(c), outline, c.id, 'obrys skříně'));
+  const body = gx.item('cabinet.body')?.stroke;
+  const doors = c.boards.filter(isFront);
+  if (body) {
+    const rest = c.boards.filter((b) => !isFront(b));
+    if (rest.length) out.push(rect(f, cabinetBox(c, rest), body, c.id, 'korpus'));
+    for (const d of doors) out.push(rect(f, boardBox(d), body, c.id, `dílec ${d.id}`));
+  }
+  const seen = gx.item('cabinet.boards')?.stroke;
+  const hidden = gx.item('cabinet.hidden')?.stroke;
+  for (const b of c.boards) {
+    const st = hiddenFromAbove(c.boards, b) ? hidden : seen;
+    if (st) out.push(rect(f, boardBox(b), st, c.id, `dílec ${b.id}`));
+  }
+  if (seen)
+    cover.forEach((p, i) =>
+      out.push({
+        kind: 'line',
+        points: p.polygon,
+        closed: true,
+        stroke: seen,
+        source: { elementId: c.id, role: `zaklopení ${i + 1}` },
+      }),
+    );
+  const swing = gx.item('cabinet.opening')?.stroke;
+  if (swing)
+    for (const d of doors)
+      out.push({
+        kind: 'line',
+        points: doorSwing(f, d),
+        closed: false,
+        stroke: swing,
+        source: { elementId: c.id, role: `otevírání ${d.id}` },
+      });
+  return out;
+}

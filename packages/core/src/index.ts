@@ -21,6 +21,7 @@ export * from './roof-frame/index.ts';
 export * from './dormer/index.ts';
 export * from './stair/index.ts';
 export * from './railing/index.ts';
+export * from './cabinet/index.ts';
 export * from './group/index.ts';
 export * from './wall-roof/index.ts';
 export * from './slab-opening/index.ts';

@@ -32,6 +32,8 @@ import { mergedSeams, withoutSeams } from './merged-seams.ts';
 import { beamCutCrosses } from '../beam/section.ts';
 import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
+import { drawCabinetSectionMarks } from '../cabinet/section.ts';
+import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
@@ -168,6 +170,13 @@ function extent(cut: readonly CutItem[], proj: readonly ProjItem[], length: numb
   return { u0: Math.min(...xs), u1: Math.max(...xs), top: Math.max(...pts.map((p) => p.y)) };
 }
 
+/** Popisky schodiště a značky skříní (otevírání dvířek, dílce za dvířky). */
+const elementMarks = (m: Model, s: Section, f: SectionFrame, log: SkipLog) => [
+  ...group(log, 'stair', () => drawStairSectionLabels(m, s, f)),
+  ...group(log, 'cabinet', () => drawCabinetSectionMarks(m, s, f)),
+  ...group(log, 'cabinet', () => drawCabinetSectionDims(m, s, f)),
+];
+
 /**
  * Kresba řezu / pohledu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které
  * nejde nakreslit, se z výpočtu vyřadí předem (draw-guard/drawable.ts).
@@ -181,8 +190,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
   const els = sectionElements(model, s);
   const m = els.model;
   const { cut: cutItems, proj, fills } = sectionItems(m, s, els, f, log);
-  // Řezané kusy spojené s trámy a podle priorit spojování (section/joins.ts); zakrývání bere plochu řezu před spojením (stejná plocha,
-  // bez hran výřezů – pohledová hrana trámu za rovinou by jinak zdvojila obrys řezu).
+  // Kusy spojené (section/joins.ts); zakrývání bere plochu před spojením (bez zdvojené hrany trámu za rovinou).
   const joined = joinSectionCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
@@ -217,7 +225,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
           filled: styleOfView(model.display, s).levelMarkFilled === true,
         }),
         ...drawSectionAnnotations(model, s, log),
-        ...group(log, 'stair', () => drawStairSectionLabels(m, s, f)),
+        ...elementMarks(m, s, f, log),
         ...group(log, 'beam', () =>
           drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
         ),

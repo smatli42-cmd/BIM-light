@@ -15,6 +15,7 @@ export function deleteMembers(model: Model, ids: readonly Id[]): Model {
   return {
     ...m,
     electroElements: omitIds(m.electroElements, k.electro),
+    cabinets: omitIds(m.cabinets, k.cabinet),
     planLevelDims: omitIds(m.planLevelDims, k.levelDim),
     levelDims: omitIds(m.levelDims, k.levelDim),
     sectionDims: omitIds(m.sectionDims, k.levelDim),

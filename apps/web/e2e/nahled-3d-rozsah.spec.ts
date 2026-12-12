@@ -11,8 +11,11 @@ const storeysIn3d = async (page: Page) => {
     ids.map(
       (id) =>
         m.storeys[
-          ((m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id]) as { storeyId: string })
-            .storeyId
+          (
+            (m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id] ?? m.cabinets[id]) as {
+              storeyId: string;
+            }
+          ).storeyId
         ]!.name,
     ),
   );
@@ -79,7 +82,11 @@ test('koncepce-rozhrani / G 10: 3D pohled je uložený – vlastní fáze, nový
     return new Set(
       ids.map(
         (id) =>
-          ((m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id]) as { status: string }).status,
+          (
+            (m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id] ?? m.cabinets[id]) as {
+              status: string;
+            }
+          ).status,
       ),
     );
   };

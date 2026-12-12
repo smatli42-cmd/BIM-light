@@ -1,0 +1,134 @@
+// Knihovna skříní (připomínka uživatele 2026-12-11 – 2; základ 21): uložit skříň jako typ skříně
+// (pojmenovat), vložit typ do projektu (nová skříň s kopií těla – volně v bodě, nebo zády ke stěně) a typ
+// smazat. Typy skříní se přenášejí šablonou a „Převzít nastavení“ (část cabinetTypes).
+import {
+  CABINET_CATEGORIES,
+  CABINET_CATEGORY_KEYS,
+  DEFAULT_CABINET_CATEGORY,
+} from '../../cabinet/catalog.ts';
+import { cabinetBox } from '../../cabinet/frame.ts';
+import { againstWall } from '../../cabinet/place.ts';
+import type { Cabinet, CabinetBody, CabinetType } from '../../cabinet/types.ts';
+import type { Vec2 } from '../../geometry/index.ts';
+import type { Id } from '../../ids/index.ts';
+import { STATUSES, type Model, type Status } from '../../model/types.ts';
+import { storeyOf, wallOf } from '../lookup.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+
+const typeOf = (m: Model, id: Id): CabinetType =>
+  m.cabinetTypes[id] ?? fail('not-found', `Typ skříně ${id} v knihovně skříní není`);
+
+/** Tělo skříně bez umístění a stavu. */
+function bodyOf(c: Cabinet): CabinetBody {
+  const { id: _i, ifcClass: _c, category: _k, discipline: _d, status: _s, variant: _v, ...rest } = c;
+  const { storeyId: _st, position: _p, angle: _a, ...body } = rest;
+  return body;
+}
+
+export const cabinetTypeSave = defineCommand<{ cabinetId: Id; name: string; category?: string }>({
+  name: 'cabinetType.save',
+  label: 'Uložit do knihovny skříní',
+  description:
+    'Uloží skříň cabinetId do knihovny skříní projektu jako typ skříně s názvem name (rozměry, přihrádky, ' +
+    'dílce, role a materiály; bez umístění) v kategorii category (nabídka Nábytek). Stejný název přepíše ' +
+    'uložený typ. Vložení: cabinetType.place.',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      name: { type: 'string', description: 'název typu skříně' },
+      category: S.enumOf(
+        CABINET_CATEGORY_KEYS,
+        `kategorie: ${CABINET_CATEGORIES.map((c) => `${c.key} = ${c.name}`).join(', ')}; výchozí custom`,
+      ),
+    },
+    ['cabinetId', 'name'],
+  ),
+  run(model, { cabinetId, name, category }, ctx) {
+    const c = cabinetOf(model, cabinetId);
+    const label = name.trim();
+    if (!label) fail('invalid-params', 'name: typ skříně potřebuje název');
+    const same = Object.values(model.cabinetTypes).find((t) => t.name === label);
+    const t: CabinetType = {
+      id: same?.id ?? ctx.newId(),
+      name: label,
+      category: category ?? same?.category ?? DEFAULT_CABINET_CATEGORY,
+      body: bodyOf(c),
+    };
+    return {
+      model: { ...model, cabinetTypes: { ...model.cabinetTypes, [t.id]: t } },
+      created: same ? [] : [t.id],
+    };
+  },
+});
+
+interface PlaceParams {
+  typeId: Id;
+  storeyId?: Id;
+  point: Vec2;
+  angle?: number;
+  wallId?: Id;
+  status?: Status;
+}
+
+export const cabinetTypePlace = defineCommand<PlaceParams>({
+  name: 'cabinetType.place',
+  label: 'Vložit skříň z knihovny',
+  description:
+    'Vloží do projektu novou skříň z typu skříně typeId (knihovna skříní, cabinetType.list): volně levým ' +
+    'předním rohem v bodě point s natočením angle (storeyId), nebo zády ke stěně wallId (point = střed šířky).',
+  group: GROUP,
+  params: S.object(
+    {
+      typeId: S.id,
+      storeyId: { ...S.id, description: 'podlaží (bez wallId povinné)' },
+      point: S.point,
+      angle: S.number('natočení šířky skříně (°), výchozí 0'),
+      wallId: { ...S.id, description: 'stěna, ke které skříň přiléhá zády' },
+      status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
+    },
+    ['typeId', 'point'],
+  ),
+  run(model, p, ctx) {
+    const t = typeOf(model, p.typeId);
+    const wall = p.wallId ? wallOf(model, p.wallId) : undefined;
+    const storeyId = wall ? wall.storeyId : p.storeyId;
+    if (!storeyId) fail('invalid-params', 'storeyId: skříň mimo stěnu potřebuje podlaží');
+    storeyOf(model, storeyId);
+    const head = {
+      id: ctx.newId(),
+      ifcClass: 'IfcFurniture',
+      category: 'furniture',
+      discipline: 'architecture',
+    } as const;
+    const free: Cabinet = {
+      ...head,
+      ...t.body,
+      // Označení atypu je jedinečné pro skříň – vložená kopie začne bez něj (kontrola rozdílu).
+      mark: '',
+      status: p.status ?? 'new',
+      variant: ctx.variant,
+      storeyId,
+      position: { x: p.point.x, y: p.point.y },
+      angle: p.angle ?? 0,
+    };
+    const box = cabinetBox(free);
+    const c = wall ? { ...free, ...againstWall(model, wall, p.point, box.dx, box.dy) } : free;
+    return { model: putCabinet(model, c), created: [c.id] };
+  },
+});
+
+export const cabinetTypeDelete = defineCommand<{ typeId: Id }>({
+  name: 'cabinetType.delete',
+  label: 'Smazat typ skříně',
+  description: 'Smaže typ skříně typeId z knihovny skříní; vložené skříně zůstanou (jsou to kopie).',
+  group: GROUP,
+  params: S.object({ typeId: S.id }, ['typeId']),
+  run(model, { typeId }) {
+    typeOf(model, typeId);
+    const { [typeId]: _, ...rest } = model.cabinetTypes;
+    return { model: { ...model, cabinetTypes: rest } };
+  },
+});

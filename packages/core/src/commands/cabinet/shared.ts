@@ -1,0 +1,142 @@
+// Společné části příkazů skříně (návrh nábytku N1): popis polí pro AI, materiály rolí z knihovny, kontrola.
+import {
+  BOARD_ROLES,
+  DOOR_HINGES,
+  PLINTH_STYLES,
+  type PlinthStyle,
+  type BoardRole,
+  type Cabinet,
+  type CabinetFillers,
+  type CorpusParams,
+  type RoleSpec,
+} from '../../cabinet/types.ts';
+import { corpusProblem } from '../../cabinet/corpus.ts';
+import { ROLE_DEFAULTS, ROLE_MATERIAL_KEYS } from '../../cabinet/roles.ts';
+import type { Id, IdGenerator } from '../../ids/index.ts';
+import { catalogInProject, catalogMaterial, catalogRef } from '../../material/catalog.ts';
+import type { Model } from '../../model/types.ts';
+import { putMaterial } from '../material/shared.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { fail } from '../types.ts';
+
+export const GROUP = 'Nábytek';
+
+export const CORPUS_FIELDS: Record<string, JsonSchema> = {
+  width: S.number('šířka skříně (mm)', { minimum: 100 }),
+  height: S.number('výška skříně (mm)', { minimum: 100 }),
+  depth: S.number('hloubka skříně včetně dvířek (mm)', { minimum: 50 }),
+  plinth: S.number('výška soklu (mm), 0 = bez soklu; výchozí 0', { minimum: 0 }),
+  shelves: S.number('počet polic (stejně rozložené), výchozí 0', { minimum: 0, maximum: 30 }),
+  doors: S.number('počet dvířek: 0, 1, nebo 2 (dvoukřídlá od krajů ke středu); výchozí 0', {
+    minimum: 0,
+    maximum: 2,
+  }),
+  hinge: S.enumOf(DOOR_HINGES, 'jednokřídlá dvířka: závěs left / right při pohledu zepředu'),
+  fillers: S.object(
+    {
+      left: S.number('dolištování vlevo (mm), 0 = bez', { minimum: 0, maximum: 600 }),
+      right: S.number('dolištování vpravo (mm), 0 = bez', { minimum: 0, maximum: 600 }),
+      top: S.number('dolištování nahoře ke stropu (mm), 0 = bez', { minimum: 0, maximum: 600 }),
+    },
+    [],
+  ),
+  plinthStyle: S.enumOf(
+    PLINTH_STYLES,
+    'sokl: recessed = zapuštěný mezi boky za čely (výchozí), flush = předsazený – líc s lícem čel, přes celou šířku',
+  ),
+};
+
+export interface CorpusInput {
+  width: number;
+  height: number;
+  depth: number;
+  plinth?: number;
+  shelves?: number;
+  doors?: number;
+  hinge?: 'left' | 'right';
+  plinthStyle?: PlinthStyle;
+  fillers?: CabinetFillers;
+}
+
+/** Jen kladné šířky dolištování; žádná = bez dolištování. */
+export function fillersOf(f: CabinetFillers | undefined): CabinetFillers | undefined {
+  if (!f) return undefined;
+  const out = Object.fromEntries(Object.entries(f).filter(([, v]) => typeof v === 'number' && v > 0));
+  return Object.keys(out).length ? out : undefined;
+}
+
+const withFillers = (f: CabinetFillers | undefined) => (f ? { fillers: f } : {});
+
+/** Parametry korpusu z parametrů příkazu (výchozí hodnoty doplněné). */
+export function corpusFrom(p: CorpusInput): CorpusParams {
+  const doors = p.doors ?? 0;
+  if (doors !== 0 && doors !== 1 && doors !== 2) fail('invalid-params', 'doors: 0, 1 nebo 2');
+  return {
+    width: p.width,
+    height: p.height,
+    depth: p.depth,
+    plinth: p.plinth ?? 0,
+    shelves: Math.round(p.shelves ?? 0),
+    doors,
+    ...(p.hinge ? { hinge: p.hinge } : {}),
+    ...(p.plinthStyle === 'flush' ? { plinthStyle: 'flush' as const } : {}),
+    ...withFillers(fillersOf(p.fillers)),
+  };
+}
+
+export const ROLE_ENUM = S.enumOf(BOARD_ROLES, 'role dílce');
+
+export const cabinetOf = (m: Model, id: Id): Cabinet =>
+  m.cabinets?.[id] ?? fail('not-found', `Skříň ${id} neexistuje`);
+
+export const putCabinet = (m: Model, c: Cabinet): Model => ({ ...m, cabinets: { ...m.cabinets, [c.id]: c } });
+
+/** Materiál z knihovny v projektu (načte ho, když chybí); vrací model a id. */
+export function ensureMaterial(
+  model: Model,
+  key: string,
+  newId: IdGenerator,
+): { model: Model; id: Id | null } {
+  const e = catalogMaterial(key);
+  if (!e) return { model, id: null };
+  const have = catalogInProject(model, e);
+  if (have) return { model, id: have.id };
+  const id = newId();
+  return { model: putMaterial(model, { ...e.material, id, source: catalogRef(e) }), id };
+}
+
+/** Výchozí nastavení rolí s materiály z knihovny (LTD bílá, LTD dub dekor). */
+export function defaultRoles(
+  model: Model,
+  newId: IdGenerator,
+): { model: Model; roles: Record<BoardRole, RoleSpec> } {
+  let m = model;
+  const roles = {} as Record<BoardRole, RoleSpec>;
+  for (const r of BOARD_ROLES) {
+    const got = ensureMaterial(m, ROLE_MATERIAL_KEYS[r], newId);
+    m = got.model;
+    roles[r] = { ...ROLE_DEFAULTS[r], materialId: got.id };
+  }
+  return { model: m, roles };
+}
+
+export function checkCorpus(p: CorpusParams, roles: Readonly<Record<BoardRole, RoleSpec>>): void {
+  const why = corpusProblem(p, roles);
+  if (why) fail('invalid', why);
+}
+
+export function checkMaterial(m: Model, id: Id | null | undefined): void {
+  if (id && !m.materials[id]) fail('not-found', `Materiál ${id} neexistuje`);
+}
+
+/** Nová skříň od nuly (připomínka uživatele 2026-12-11 – 1): tloušťka desek korpusu a polic. */
+export function withThickness<T extends { roles: Record<BoardRole, RoleSpec> }>(
+  r: T,
+  t: number | undefined,
+): T {
+  if (t === undefined) return r;
+  const roles = { ...r.roles };
+  for (const k of ['carcass', 'shelfFixed', 'shelfAdjustable'] as const)
+    roles[k] = { ...roles[k], thickness: t };
+  return { ...r, roles };
+}

@@ -40,6 +40,7 @@ export function withoutExcluded(m: Model): Model {
     ),
     rooms: omitIds(r.rooms, set),
     electroElements: omitIds(r.electroElements, set),
+    cabinets: omitIds(r.cabinets, set),
     slabOpenings: omitIds(r.slabOpenings, set),
   };
 }
