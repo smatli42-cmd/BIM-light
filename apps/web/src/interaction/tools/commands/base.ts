@@ -11,6 +11,7 @@ import {
   sub,
   type Id,
   type SelectionIds,
+  type SnapOptions,
   type SnapResult,
   type Vec2,
 } from '@bim-light/core';
@@ -20,6 +21,7 @@ import type { KeyInfo, Overlay, PointerInfo, Tool, ToolId, TrackerField } from '
 import { snapLabel } from '../wall-chain.ts';
 import { moveSelectionParams } from '../../../session/move-selection.ts';
 import { polarSnap } from './polar.ts';
+import { rotateCenter } from './rotate-center.ts';
 
 export abstract class PointCommand implements Tool {
   abstract readonly id: ToolId;
@@ -35,6 +37,16 @@ export abstract class PointCommand implements Tool {
   protected readonly sel: SelectionIds;
   /** Pomocná čára s polárním sledováním po 15° a úchyty výběru (přesun, kopie, pole). */
   protected polar = false;
+
+  /** Prvním bodem je střed otáčení: přichytí se ke středu výběru a k bodům vybraných prvků (Otočit, Pole). */
+  protected rotating(): boolean {
+    return false;
+  }
+
+  /** Body pro střed otáčení, dokud není zadaný (jinak nic). */
+  private centerSnap() {
+    return this.rotating() && !this.points.length ? rotateCenter(this.s.model, this.sel) : null;
+  }
 
   constructor(protected readonly s: Session) {
     this.ids = [...s.selection.walls];
@@ -71,10 +83,18 @@ export abstract class PointCommand implements Tool {
   move(p: PointerInfo) {
     this.last = p;
     const from = this.from();
-    const polar = this.polar ? polarSnap(this.s.model, this.s.storeyId, this.sel) : {};
+    const polar: Partial<SnapOptions> = this.polar ? polarSnap(this.s.model, this.s.storeyId, this.sel) : {};
+    const center = this.centerSnap();
+    const points = center ? [...center.points, ...(polar.points ?? [])] : polar.points;
     // Základní i cílový bod se přichytávají i k vybraným prvkům (originálu) – AutoCAD, Revit; vyloučení
     // vybraných stěn bránilo přichytit kopii příčky k příčce samé (hlášení uživatele 2026-11-29).
-    this.snapRes = this.s.snap(p.world, { from, alt: p.alt, orthoOnly: p.shift, ...polar });
+    this.snapRes = this.s.snap(p.world, {
+      from,
+      alt: p.alt,
+      orthoOnly: p.shift,
+      ...polar,
+      ...(points && { points }),
+    });
     this.cur = this.typedPoint(this.snapRes.point, from);
   }
 
@@ -134,11 +154,13 @@ export abstract class PointCommand implements Tool {
     const r = this.snapRes;
     const snap = r?.snap && this.cur ? { point: this.cur, label: snapLabel(r) } : null;
     const pre = this.preview();
+    // Střed výběru zvýrazněný, dokud se vybírá střed otáčení.
+    const center = this.centerSnap()?.center;
     return {
       ...pre,
       snap,
       guides: [...(r?.guides ?? []), ...(pre.guides ?? [])],
-      markers: [...this.points, ...(pre.markers ?? [])],
+      markers: [...this.points, ...(pre.markers ?? []), ...(center ? [center] : [])],
     };
   }
 
