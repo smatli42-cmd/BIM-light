@@ -20,7 +20,10 @@ function segmentsCross(a: Vec2, b: Vec2, c: Vec2, d: Vec2): boolean {
 }
 
 function crossesPolygon(a: Vec2, b: Vec2, poly: readonly Vec2[]): boolean {
-  return poly.some((p, i) => segmentsCross(a, b, p, poly[(i + 1) % poly.length]!));
+  return poly.some((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    return q !== undefined && segmentsCross(a, b, p, q);
+  });
 }
 
 /** Zakrývají stěny podlaží všechny rohy předmětu (pohledová přímka od roviny k rohu protne stěnu)? */

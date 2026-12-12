@@ -34,7 +34,12 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
     ids.map(
       (id) =>
         (
-          (m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id] ?? m.cabinets[id]) as {
+          (m.elements[id] ??
+            m.openings[id] ??
+            m.stairs[id] ??
+            m.railings[id] ??
+            m.cabinets[id] ??
+            m.items[id]) as {
             storeyId: string;
           }
         ).storeyId,
@@ -46,7 +51,14 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
     new Set(
       ids.map(
         (id) =>
-          (m.elements[id] ?? m.openings[id] ?? m.stairs[id] ?? m.railings[id] ?? m.cabinets[id])?.category,
+          (
+            m.elements[id] ??
+            m.openings[id] ??
+            m.stairs[id] ??
+            m.railings[id] ??
+            m.cabinets[id] ??
+            m.items[id]
+          )?.category,
       ),
     ),
   ).toEqual(new Set(['wall', 'slab', 'roof', 'beam', 'opening', 'stair', 'railing', 'furniture']));

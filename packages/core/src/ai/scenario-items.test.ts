@@ -21,12 +21,22 @@ describe(`AI scénář: ${P} / volný nábytek`, () => {
     room(c);
     const templates = c.ai.call<Template[]>('item.templates', {});
     expect(templates.map((t) => t.id)).toEqual(['chair', 'table', 'sofa', 'bed']);
-    const sofaWidth = must(must(templates.find((t) => t.id === 'sofa')).params.find((p) => p.key === 'width'));
+    const sofaWidth = must(
+      must(templates.find((t) => t.id === 'sofa')).params.find((p) => p.key === 'width'),
+    );
     expect(sofaWidth.max).toBeGreaterThanOrEqual(2200);
 
     const at = (x: number, y: number) => ({ storeyId: c.storeyId, point: { x, y } });
-    const [sofa] = c.ai.call<string[]>('item.place', { template: 'sofa', ...at(3000, 3850), params: { width: 2200 } });
-    const [table] = c.ai.call<string[]>('item.place', { template: 'table', ...at(1500, 1500), params: { chairs: 4 } });
+    const [sofa] = c.ai.call<string[]>('item.place', {
+      template: 'sofa',
+      ...at(3000, 3850),
+      params: { width: 2200 },
+    });
+    const [table] = c.ai.call<string[]>('item.place', {
+      template: 'table',
+      ...at(1500, 1500),
+      params: { chairs: 4 },
+    });
     const [bed] = c.ai.call<string[]>('item.place', {
       template: 'bed',
       ...at(5850, 2000),
