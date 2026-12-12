@@ -14,6 +14,7 @@ import {
   type Id,
   type SectionSnapResult,
   type Vec2,
+  type Model,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOL_KIND, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
@@ -28,6 +29,7 @@ export class SectionDraft {
   private engine: DraftEngine | null = null;
   private snapRes: SectionSnapResult | null = null;
   private grip: { id: Id; index: number; at: Vec2 } | null = null;
+  private gripCache: { at: Vec2; base: Model; model: Model | null } | null = null;
 
   constructor(
     private readonly s: Session,
@@ -136,13 +138,21 @@ export class SectionDraft {
     return !!this.tool && (this.tool.finish(), true);
   }
 
+  /** Model po tažení úchytu (počítá se jen, když se úchyt pohne). */
+  private gripModel() {
+    const g = this.grip;
+    if (!g) return (this.gripCache = null);
+    const c = this.gripCache;
+    if (c && c.at === g.at && c.base === this.s.model) return c.model;
+    const model = this.s.editor.preview('draft.setVertex', { draftId: g.id, index: g.index, point: g.at });
+    this.gripCache = { at: g.at, base: this.s.model, model };
+    return model;
+  }
+
   /** Náhled kreslení, značka přichycení, zvýraznění a úchyty vybrané kresby řezu. */
   overlay(r: RenderContext) {
     // Tažení úchytu: vybraná kresba (i text a popiska) se kreslí v nové poloze (připomínka uživatele 2026-12-12).
-    const g = this.grip;
-    const m =
-      (g && this.s.editor.preview('draft.setVertex', { draftId: g.id, index: g.index, point: g.at })) ||
-      this.s.model;
+    const m = this.gripModel() ?? this.s.model;
     const sel = this.s.selection.drafts
       .map((id) => m.drafts[id])
       .filter((d) => d && d.owner.kind === 'section');
