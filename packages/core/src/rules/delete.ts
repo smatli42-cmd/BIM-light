@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import {
   putSlabOpenings,
   removeDimensions,
+  removeDrains,
   removeElements,
   removeOpenings,
   removeRelations,
@@ -83,6 +84,14 @@ export function deleteElements(input: Model, ids: readonly Id[]): Model {
     );
   }
   if (cascade.has('openings')) m = unhostSlabOpenings(m, gone);
+  // Vpusti zaniknou se svou deskou (plocha-strecha P1).
+  if (cascade.has('openings'))
+    m = removeDrains(
+      m,
+      Object.values(m.drains)
+        .filter((d) => gone.has(d.hostId))
+        .map((d) => d.id),
+    );
   if (cascade.has('connections')) {
     const rels = Object.values(m.relations).filter(
       (r) => gone.has(r.relating.wallId) || gone.has(r.related.wallId),

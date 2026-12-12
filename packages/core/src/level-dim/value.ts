@@ -27,6 +27,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { openingClearHeight } from '../dimension/opening-text.ts';
 import { layerZ, type LevelAt } from './layers.ts';
+import { slopedBoundsFromTop } from '../flat-roof/level.ts';
 import { stairLandingLevel } from '../stair/levels.ts';
 
 /** Parapet / nadpraží otvoru nad ±0,000; nadpraží v nejužším místě (bezrámové okno), jako výška u kóty šířky. */
@@ -58,6 +59,10 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (el.category === 'beam') return beamLevel(model, el, ref.edge);
   if (ref.edge === 'axis') return null;
   if (el.category === 'slab') {
+    // Deska se spádem: výška v místě kóty (plocha-strecha P1).
+    const sloped = slopedBoundsFromTop(model, el, at);
+    const z = sloped && (ref.edge === 'top' ? sloped[0] : sloped.at(-1));
+    if (z !== undefined && z !== null) return Math.round(z * 10) / 10;
     const lv = slabLevels(model, el);
     return ref.edge === 'top' ? lv.top : lv.bottom;
   }

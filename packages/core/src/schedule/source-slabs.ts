@@ -19,6 +19,7 @@ const FUNCTION_LABELS: Readonly<Record<Slab['slabFunction'], string>> = {
   structure: 'nosná deska',
   floor: 'skladba podlahy',
   ceiling: 'strop podkroví',
+  roof: 'plochá střecha',
 };
 
 /** Desky, které projdou filtrem definice (stejný filtr jako u stěn). */

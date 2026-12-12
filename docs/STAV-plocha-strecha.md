@@ -1,0 +1,45 @@
+# Stav – plochá střecha (deska s funkcí Střecha, spády, vpusti)
+
+Zadání: `docs/navrh-plocha-strecha.md` (schváleno uživatelem 2026-12-12: „Plocha strecha jako deska s funkci
+strechy“). Větev `nahledy/plocha-strecha`, přepínač `?flags=plocha-strecha`, scéna `?ukazka=plocha-strecha`.
+
+## P1 – spádová vrstva a spád k vpustem (2026-12-12)
+
+Akceptační list (odpovídá návrhu, bod 7 P1):
+
+1. Deska 12 × 8 m s funkcí Střecha, skladba s vrstvou EPS označenou **Spádová**, jedna vpusť uprostřed, spád
+   2 %: u vpusti je horní líc v zadané výšce (`topOffset`), v rohu o 2 % × 6 000 = 120 mm výš (vzdálenost
+   „čtvercově“ v rastru podle nejdelší hrany); spodek desky je všude rovný.
+2. Dvě vpusti (3 m a 9 m od kraje na ose): mezi nimi hřbet (rozvodí) v polovině, na hřbetu na ose +60 mm;
+   kolem vpustí úžlabí po úhlopříčkách.
+3. Spád „rovina“ se směrem 0°: nejnižší okraj vpravo (x = 12 m), vlevo o 240 mm výš; bez hřbetů a úžlabí.
+4. Řez přes vpusti: spádová vrstva má proměnnou tloušťku, vrstvy nad ní jdou šikmo, vrstvy pod ní rovně;
+   3D ukáže totéž.
+5. Půdorys střechy: v každé ploše šipka spádu dolů s textem „2 %“, hřbety a úžlabí tenkou čárkovanou čarou,
+   vpusť kroužkem s křížkem; šipky i hranice jsou položky kresby (styl je vypne, pero ze stylu).
+6. Výšková kóta v půdorysu v rohu střechy ukáže výšku povrchu v tom bodě (o 120 výš než u vpusti).
+7. AI: `slab.setDrainage`, `drain.place` / `drain.move` / `drain.delete`, dotaz `slab.drainage` (plochy, hřbety,
+   úžlabí, nejvyšší a nejnižší bod, objem spádové vrstvy); krok scénáře „vyspáduj střechu na 2 % ke dvěma
+   vpustem“ – stejný výsledek jako myš.
+8. Vpusť mimo desku nejde osadit (chyba); smazání desky smaže její vpusti, posun, otočení, zrcadlení i kopie desky je
+   vezmou s sebou (kopie desky dostane kopie vpustí, směr roviny se otočí); vpusť, která po změně obrysu
+   zůstane mimo desku, hlásí dotaz i info box („vpusť leží mimo desku“).
+
+## Rozhodl Code (k potvrzení, vše nastavitelné)
+
+1. `topOffset` desky se spádem = horní líc v **nejnižším** místě (u vpusti / u nižšího okraje), jak píše návrh.
+2. Spádová je první vrstva skladby s příznakem `variable` (příznak „Proměnná“ už má stěna). Bez ní deska
+   spád nemá a info box to napíše („skladba nemá spádovou vrstvu“).
+3. Vpusť v P1 nemá typ, jen jmenovitou světlost DN (výchozí 100); typy vpustí a výkaz až v P3.
+4. Funkci Střecha a sekci Spád ukazuje info box jen se zapnutým přepínačem; data (funkce `roof`,
+   `drainage`, `drains`) jsou v náhledu bez přepínače (`SCHEMA_VERSION` +1).
+5. Otvory a ostrovy v šikmé desce se ve 3D zatím nevyřezávají (otevřená otázka návrhu, vyřeší se u světlíku);
+   v řezu a půdorysu ano.
+6. Změna funkce desky ze Střechy na jinou nechá spád i vpusti v datech (skryté); po návratu na Střechu
+   se vrátí. Stejně jako Archicad nechává parametry, které funkce právě nepoužívá.
+
+## Otevřená rizika (z kontroly rozdílu, mimo P1)
+
+- Pás šrafy (`band`) šikmé vrstvy v řezu má tloušťku z začátku úseku – mnohoúhelník je přesný, šrafa
+  orientovaná podle pásu jen přibližně.
+- Deska navázaná na stěny jde při otočení / zrcadlení za stěnami – vpusti se v tom případě zatím neotočí.

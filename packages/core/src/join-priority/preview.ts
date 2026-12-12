@@ -52,6 +52,7 @@ function emptied(m: Model): Model {
     elements: {},
     openings: {},
     slabOpenings: {},
+    drains: {},
     rooms: {},
     relations: {},
     dimensions: {},

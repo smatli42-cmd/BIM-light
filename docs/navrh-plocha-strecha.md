@@ -1,6 +1,8 @@
 # Návrh: plochá střecha a spády (průzkum, 2026-12-12)
 
-Stav: **průzkum a návrh etap ke schválení**, bez kódu. Podnět uživatele: „než se bude dělat světlík, je potřeba
+Stav: **schváleno** – rozhodnutí uživatele 2026-12-12 doslova „Plocha strecha jako deska s funkci strechy“
+(odpověď na otázku v bodě 9); tím jsou schválené etapy P1–P4 a Rozhodl Code v bodě 8. P1 se staví na větvi
+`nahledy/plocha-strecha` za přepínačem `?flags=plocha-strecha`. Původní stav: průzkum a návrh etap, bez kódu. Podnět uživatele: „než se bude dělat světlík, je potřeba
 udělat rovnou střechu. Udělej si rozbor, jak fungují rovné střechy, jak se na nich dělají spády a podobně.“
 Navazuje na `docs/navrh-svetlik.md` (světlík = otvor v desce ploché střechy) a na základy 1–3, 6, 10, 11, 15,
 19, 24, 28. Hodnoty z norem jsou převzaté ze zdrojů na konci (plné znění ČSN je placené a nečetl jsem ho).
@@ -385,11 +387,14 @@ s klíny EPS, Řez A přes vpusť.
 7. Hranice kontrol: spád 1,75 %, úžlabí 0,5 %, vytažení hydroizolace 150 mm, vpusť ≥ 1 m od atiky,
    nejméně 2 vpusti nebo vpusť + přepad.
 
-## 9. Rozhodující otázka
+## 9. Rozhodující otázka (rozhodnuto)
 
 **Souhlasíte, že plochá střecha bude deska s funkcí „Střecha“ (jako v Archicadu), a ne prvek Střecha se
 sklonem 0° (jako v Revitu)?** Podle toho se P1 staví na desce (otvory, světlík, kóty už má), nebo se musí
 rozšířit prvek Střecha.
+
+**Rozhodnutí uživatele 2026-12-12:** „Plocha strecha jako deska s funkci strechy“ – plochá střecha je deska
+s funkcí Střecha (IfcSlab ROOF); prvek Střecha zůstává pro šikmé střechy.
 
 ## Zdroje
 

@@ -36,7 +36,7 @@ export const BUILD_KINDS = {
     viewHide: 'self',
     snaps: ['endpoint', 'midpoint'],
     onDelete: ['openings'],
-    hosts: ['slabOpening'],
+    hosts: ['slabOpening', 'drain'],
   },
   /** Střecha (rozhodnutí 11, S1): roviny se počítají; nese krov, vikýře a otvory (střešní okna). */
   roof: {

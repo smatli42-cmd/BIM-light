@@ -226,6 +226,9 @@ const STEPS: Migrations = {
   // 91 → 92 (vývojová fáze): střešní okno – typ má `roof` (montáž, ryska, obložení, viditelná šíře lemování),
   // otvor v desce `roofPlace` a výplň (STAV-okna-dvere RC 48–50) – nic se nepřevádí (pokyn 2026-12-09).
   91: (data) => data,
+  // 92 → 93 (vývojová fáze): plochá střecha P1 – prázdné `drains` (vpusti); deska má volitelné `drainage`
+  // a funkci `roof`, vrstva skladby `variable` je spádová – nic jiného se nepřevádí.
+  92: (data) => ({ ...data, drains: {} }),
 };
 
 /**

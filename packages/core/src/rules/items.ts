@@ -8,6 +8,7 @@ import type { Dimension } from '../dimension/types.ts';
 import type { Dormer } from '../dormer/types.ts';
 import type { DraftItem } from '../drafting/types.ts';
 import type { ElectroElement } from '../electro/types.ts';
+import type { Drain } from '../flat-roof/types.ts';
 import type { Group } from '../group/types.ts';
 import type { Id } from '../ids/index.ts';
 import { ELEMENT_NAMES, PART_NAMES, type RecordPart } from '../integrity/names.ts';
@@ -42,6 +43,7 @@ export interface KindRecords {
   dormer: Dormer;
   opening: Opening;
   slabOpening: SlabOpening;
+  drain: Drain;
   room: Room;
   electro: ElectroElement;
   group: Group;
@@ -146,6 +148,7 @@ export function storeyItems(model: Model, storeyId: Id): ModelItem[] {
 export function hostIdsOf(it: ModelItem): readonly Id[] {
   if (it.kind === 'opening') return [it.record.hostId];
   if (it.kind === 'slabOpening') return it.record.hostIds;
+  if (it.kind === 'drain') return [it.record.hostId];
   if (it.kind === 'tag') return [it.record.wallId];
   return [];
 }

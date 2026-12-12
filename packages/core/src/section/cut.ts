@@ -185,6 +185,31 @@ export function wallCut(model: Model, wall: Wall, f: SectionFrame, range: Sectio
 import { slabPlan } from '../slab/plan.ts';
 import { slabCutsByWalls, wallLayerSlabCuts } from '../junction/slab-wall.ts';
 import { ceilingCut } from '../slab-roof/section.ts';
+import { slopedSlabCut, type SlopedLayerCut } from '../flat-roof/section.ts';
+import type { WallLayer } from '../wall-type/types.ts';
+
+/** Vrstvy desky se spádem (plocha-strecha P1): mnohoúhelníky s proměnnou tloušťkou. */
+function slopedPieces(
+  slab: Slab,
+  layers: readonly WallLayer[],
+  cuts: readonly SlopedLayerCut[],
+  range: SectionRange | null,
+): CutPiece[] {
+  return cuts.flatMap((c) => {
+    const layer = layers[c.layer];
+    const shapes = cropToRange(planePolygon(c.polygon), range);
+    if (!layer || !shapes.length) return [];
+    return [
+      {
+        elementId: slab.id,
+        materialId: layer.materialId,
+        core: layer.function === 'core',
+        shapes,
+        band: horizontal(c.u0, c.u1, c.z0, c.thickness),
+      },
+    ];
+  });
+}
 
 export { slabPlan };
 
@@ -205,6 +230,8 @@ export function slabCut(model: Model, slab: Slab, f: SectionFrame, range: Sectio
     f,
     plan.flatMap((p) => [p.outer, ...p.holes]),
   );
+  const sloped = slopedSlabCut(model, slab, f, intervals);
+  if (sloped) return slopedPieces(slab, comp.layers, sloped, range);
   let z = slabLevels(model, slab).bottom;
   return comp.layers.flatMap((layer) => {
     const z0 = z;

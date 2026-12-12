@@ -44,6 +44,11 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
   dormer: null,
   opening: (_m, o) => openingFacts(o),
   slabOpening: (_m, o) => slabOpeningFacts(o),
+  // Vpusť se kreslí s deskou (položka kresby desky „Vpusti“): grafika hostitelské desky.
+  drain: (m, d) => {
+    const host = m.elements[d.hostId];
+    return host ? elementFacts(m, host) : annotationFacts(d.id, 'slab');
+  },
   room: roomFacts,
   electro: (m, el) => electroFacts(m, el),
   group: null,

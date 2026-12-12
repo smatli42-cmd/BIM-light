@@ -51,7 +51,7 @@ export interface LayerTarget {
 }
 
 const { extendTop: _t, extendBottom: _b, ...FIELDS } = LAYER_FIELDS;
-type LayerFields = Partial<Pick<WallLayer, 'materialId' | 'thickness' | 'function'>>;
+type LayerFields = Partial<Pick<WallLayer, 'materialId' | 'thickness' | 'function' | 'variable'>>;
 
 const put = (t: LayerTarget, m: Model, typeId: Id, layers: readonly WallLayer[]) =>
   putCompositionLayers(m, t.compositionOf(m, typeId), layers);
@@ -117,19 +117,22 @@ function moveUpdate(t: LayerTarget) {
     name: `${t.prefix}.updateLayer`,
     label: `Upravit vrstvu ${t.noun}`,
     description:
-      `Změní jednu vrstvu skladby typu ${t.noun} (jen zadané): materiál, tloušťka (mm), funkce. ${t.effect} ` +
+      `Změní jednu vrstvu skladby typu ${t.noun} (jen zadané): materiál, tloušťka (mm), funkce, variable = ` +
+      `proměnná (u desky spádová) vrstva, jen jedna ve skladbě. ${t.effect} ` +
       'Změna platí pro všechny typy se stejnou skladbou.',
     group: t.group,
     params: S.object({ typeId: S.id, layerIndex: INDEX, ...FIELDS }, ['typeId', 'layerIndex']),
     run(model, { typeId, layerIndex, ...fields }) {
       const layers = layersOf(model, typeId);
       const next = { ...layerAt(layers, layerIndex), ...fields };
+      // Proměnná (spádová) vrstva je ve skladbě jen jedna (plocha-strecha P1): ostatním se příznak sejme.
+      const plain = ({ variable: _v, ...l }: (typeof layers)[number]) => l;
       return {
         model: put(
           t,
           model,
           typeId,
-          layers.map((l, i) => (i === layerIndex ? next : l)),
+          layers.map((l, i) => (i === layerIndex ? next : fields.variable ? plain(l) : l)),
         ),
       };
     },

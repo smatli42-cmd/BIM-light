@@ -11,6 +11,7 @@ const MADE: Record<SlabFunction, string> = {
   floor: 'podlaha',
   structure: 'nosná deska',
   ceiling: 'strop podkroví',
+  roof: 'plochá střecha',
 };
 
 export class SlabRoomTool implements Tool {
