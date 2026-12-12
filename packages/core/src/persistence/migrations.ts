@@ -53,6 +53,7 @@ import {
 } from '../stair/project.ts';
 import { projectV69toV70, projectV70toV71, projectV71toV72 } from '../railing/project.ts';
 import { projectV75toV76 } from '../room-elevation/migrate-v75.ts';
+import { beforeAppearances } from '../appearance/migrate-before.ts';
 import { beforePhysics, projectV76toV77 } from '../material/migrate-v76.ts';
 import { projectV77toV78 } from '../material/migrate-v77.ts';
 import { projectV78toV79 } from '../style/items/migrate-v12.ts';
@@ -215,8 +216,13 @@ const STEPS: Migrations = {
   87: (data) => data,
   // 88 → 89 (vývojová fáze): skříně (nábytek N1) – bez převodu dat, jen prázdný seznam skříní.
   88: (p) => withCabinets(p),
-  // 89 → 90: výkresy V2 – prázdné `sheets` a `sheetFolders` (volitelné `display.sheetGraphics` beze změny).
-  89: (data) => ({ ...data, sheets: {}, sheetFolders: {} }),
+  // 89 → 90 (vývojová fáze): šrafa má volitelné `units` a `module`, materiál výchozí povrch (`appearanceId`),
+  // zobrazení povrchy (`display.appearances`), prvek přepisy ploch (`surfaces`; povrchové šrafy); typ úpravy
+  // povrchu odkazuje na povrch (`appearanceId`, `align`) místo vlastního `tile` a `shade`, povrch má `format`
+  // a `scale` (Rozhodl Code 24) – nic se nepřevádí (pokyn 2026-12-09).
+  89: (data) => data,
+  // 90 → 91: výkresy V2 – prázdné `sheets` a `sheetFolders` (volitelné `display.sheetGraphics` beze změny).
+  90: (data) => ({ ...data, sheets: {}, sheetFolders: {} }),
 };
 
 /**
@@ -225,7 +231,13 @@ const STEPS: Migrations = {
  */
 const LIBRARY_STEPS: readonly number[] = [26, 41, 46, 50];
 
-export const PROJECT_MIGRATIONS: Migrations = {
+const WITH_PHYSICS: Migrations = {
   ...STEPS,
   ...Object.fromEntries(LIBRARY_STEPS.map((v) => [v, beforePhysics(STEPS[v] as MigrationStep)])),
+};
+
+/** Kroky z knihoven dávají materiály bez výchozího povrchu, jako v době kroku (`beforeAppearances`). */
+export const PROJECT_MIGRATIONS: Migrations = {
+  ...WITH_PHYSICS,
+  ...Object.fromEntries(LIBRARY_STEPS.map((v) => [v, beforeAppearances(WITH_PHYSICS[v] as MigrationStep)])),
 };

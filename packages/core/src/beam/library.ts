@@ -25,6 +25,7 @@ export const TIMBER_C24: Material = {
   density: 420,
   heatCapacity: 2510,
   mu: 157,
+  appearanceId: 'povrch.drevo-c24',
   note: 'Konstrukční řezivo pevnostní třídy C24 (ČSN EN 338)',
   source: { libraryId: BEAM_LIBRARY_ID, itemId: TIMBER_MATERIAL_ID, version: 1 },
 };

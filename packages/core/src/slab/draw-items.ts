@@ -32,4 +32,16 @@ export const SLAB_ITEMS = [
     line: 'above',
     defaults: ALWAYS,
   },
+  {
+    key: 'slab.surfacePattern',
+    kind: 'slab',
+    group: 'Desky',
+    label: 'Povrchová šrafa horního líce',
+    description:
+      'Půdorys: povrchová šrafa materiálu horní vrstvy desky bez místnosti (terasa, chodník) ve skutečných mm ' +
+      '(navrh-povrchove-srafy). Pero a barvu dává materiál, typ čáry položka.',
+    views: ['plan'],
+    line: 'layer',
+    defaults: ALWAYS,
+  },
 ] as const satisfies readonly DrawItem[];

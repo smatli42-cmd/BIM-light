@@ -2,6 +2,7 @@
 import type { StairSymbol } from '../stair/symbol.ts';
 import type { Id } from '../ids/index.ts';
 import type { Category } from '../model/categories.ts';
+import type { Appearance } from '../appearance/types.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { DimensionSettings } from './dimension-settings.ts';
@@ -215,4 +216,9 @@ export interface DisplaySettings {
   readonly hatches: Readonly<Record<string, Hatch>>;
   /** Grafika výkresového listu (pera rámečku a razítka, písmo; sheet/look.ts); chybí = tovární. */
   readonly sheetGraphics?: Partial<SheetGraphics>;
+  /**
+   * Povrchy projektu (navrh-povrchove-srafy 4.2): kopie použitých z knihovny povrchů a vlastní. Chybí = žádné;
+   * knihovna je v programu (appearance/registry.ts).
+   */
+  readonly appearances?: Readonly<Record<string, Appearance>>;
 }

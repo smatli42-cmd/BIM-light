@@ -36,7 +36,7 @@ export function legendSwatch(
   if (look.visible && look.color)
     out.push({ kind: 'fill', polygon: ring, color: look.color, transparency: look.transparency, source });
   const l = c.look.type(type);
-  const tile = layoutTile(type);
+  const tile = layoutTile(c.model, type);
   if (c.joints && tile && l.line.visible) {
     const js = strokeOf(l.joint, l.joint.layerPen);
     const lay = tileLayout(planePolygon(ring), swatchTile(tile, size), { x: 0, y: 0 });

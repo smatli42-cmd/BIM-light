@@ -137,7 +137,7 @@ export function roofProjection(
       const shapes = sil ? cropToRange(sil.shapes, range) : [];
       if (!sil || !shapes.length) return [];
       const at = planeDepth(f, part, (q) => planeZ(geo, p.edge, q) + top * sec);
-      return [{ elementId: roof.id, depth: sil.depth, shapes, ...(at ? { at } : {}) }];
+      return [{ elementId: roof.id, depth: sil.depth, shapes, plane: p.edge, ...(at ? { at } : {}) }];
     });
   });
 }

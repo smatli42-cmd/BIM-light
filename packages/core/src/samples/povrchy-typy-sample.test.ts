@@ -11,8 +11,8 @@ describe('rozhodnuti-prvky-stavby / 9: ukázka povrchy-typy', () => {
     const room = Object.values(m.rooms)[0]!;
     const tiles = roomTiling(m, room);
     const floor = tiles.find((t) => t.surface.place === 'floor')!;
-    expect(floor.type.tile).toMatchObject({ rotation: 45 });
-    expect(tiles.some((t) => t.type.tile?.bond === 'half')).toBe(true);
+    expect(floor.tile).toMatchObject({ rotation: 45 });
+    expect(tiles.some((t) => t.tile.bond === 'half')).toBe(true);
     const ceiling = tiles.find((t) => t.surface.place === 'ceiling')!;
     expect(ceiling.type.id).toBe('cov-ceiling-grid-600');
     expect(ceiling.layout.joints.length).toBeGreaterThan(4);

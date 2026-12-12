@@ -44,7 +44,13 @@ describe('AI scénář: povrchy místností', () => {
     const [blue] = c.ai.call<string[]>('coveringType.create', {
       name: 'Obklad 200×200 modrý',
       kind: 'tiling',
-      tile: { width: 200, height: 200, joint: 2, align: 'center' },
+      appearanceId: c.ai.call<string[]>('appearance.create', {
+        name: 'Dlaždice 200 × 200',
+        color: '#d0d0d0',
+        hatchId: 'hatch.dlazba-300',
+        format: { width: 200, height: 200, joint: 2 },
+      })[0],
+      align: 'center',
     });
 
     c.ai.call('covering.setZones', {

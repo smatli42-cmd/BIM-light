@@ -3,6 +3,7 @@ import { fixture } from '../testing/fixture.ts';
 import { testBath } from './test-room.ts';
 import { elevationZoneAt, elevationZones } from './zones.ts';
 import { faceZoneBoundaries, nearestZoneSnap } from './zone-snaps.ts';
+import { tileLookOf } from '../testing/tile-look.ts';
 
 function bath() {
   const f = fixture();
@@ -72,7 +73,8 @@ describe('navrh-pohled-steny-edit 2: zóny ve výkresu obkladu', () => {
     const [typeId] = f.run('coveringType.create', {
       name: 'Mozaika 200 na střed',
       kind: 'tiling',
-      tile: { width: 200, height: 200, joint: 0, align: 'center' },
+      appearanceId: tileLookOf(f, { width: 200, height: 200, joint: 0 }),
+      align: 'center',
     });
     f.run('covering.setZone', { roomId, index: 1, typeId });
     const c = faceZoneBoundaries(f.model, room(), west, face(west).side!).find((b) => b.index === 1)!;

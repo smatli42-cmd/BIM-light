@@ -6,6 +6,7 @@ import { roomTiling } from '../../covering/tiles.ts';
 import { coveringDivision } from '../../queries/covering-division.ts';
 import { testBath } from '../../room-elevation/test-room.ts';
 import { fixture } from '../../testing/fixture.ts';
+import { tileLookOf } from '../../testing/tile-look.ts';
 
 interface Part {
   id: string;
@@ -61,7 +62,8 @@ describe('navrh-deleni-ploch / příkazy dělení', () => {
     const [mosaic] = f.run('coveringType.create', {
       name: 'Mozaika 50',
       kind: 'tiling',
-      tile: { width: 50, height: 50, joint: 2, align: 'center' },
+      appearanceId: tileLookOf(f, { width: 50, height: 50, joint: 2 }),
+      align: 'center',
     });
     f.run('covering.setPart', { ...face, partId: 'p4', typeId: mosaic });
     const l = part('p1');

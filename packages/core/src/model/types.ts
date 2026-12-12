@@ -13,6 +13,7 @@ import type { Opening } from '../opening/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import type { View3d } from '../view-3d/types.ts';
 import type { Category } from './categories.ts';
+import type { SurfaceOverrides } from '../surface-pattern/override.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
 import type { WallTag } from '../tag/types.ts';
 import type { Slab, SlabType } from '../slab/types.ts';
@@ -40,7 +41,7 @@ import type { Sheet, SheetFolder } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 90;
+export const SCHEMA_VERSION = 91;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -145,6 +146,8 @@ export interface ElementBase {
   /** Přepis grafiky „ve všech pohledech“ (patro 5). */
   readonly graphicOverride?: GraphicEffect;
   readonly generator?: GeneratorLink;
+  /** Přepisy ploch (přetření, ukotvení povrchové šrafy) podle klíče plochy – navrh-povrchove-srafy 4.4. */
+  readonly surfaces?: SurfaceOverrides;
 }
 
 /** Všechny BIM prvky (stěny, desky, střechy, trámy krovu); přibudou okna, schodiště… */

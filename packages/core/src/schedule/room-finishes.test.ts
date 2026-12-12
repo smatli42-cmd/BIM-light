@@ -5,6 +5,7 @@ import { vec } from '../geometry/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { computeSchedule } from './compute.ts';
 import { ROOM_FINISHES_SCHEDULE } from './defaults.ts';
+import { coveringColor, coveringShade } from '../covering/look.ts';
 
 function bathroom() {
   const f = fixture();
@@ -33,41 +34,39 @@ const row = (f: Fixture) => {
   return t.rows.find((r) => r.kind === 'item')!.cells;
 };
 
-describe('STAV-povrchy / skladba × úprava 4: kód odstínu u typu úpravy', () => {
-  it('NCS / RAL se uloží srovnaný, výrobce a výrobek volně; prázdný text pole odebere', () => {
+describe('STAV-povrchy / skladba × úprava 4 (Rozhodl Code 24): kód odstínu je u povrchu typu úpravy', () => {
+  const paint = (f: ReturnType<typeof fixture>) => f.model.coveringTypes['cov-paint-white']!;
+  it('NCS / RAL se u povrchu uloží srovnaný, výrobce a výrobek u typu volně; prázdný text pole odebere', () => {
     const f = fixture();
+    f.run('appearance.update', { appearanceId: 'povrch.malba-bila', colorRef: ' ncs  s 0502-Y ' });
     f.run('coveringType.update', {
       typeId: 'cov-paint-white',
-      shade: ' ncs  s 0502-Y ',
       manufacturer: 'Barvy Vzor',
       product: 'Interiér Plus',
     });
-    expect(f.model.coveringTypes['cov-paint-white']).toMatchObject({
-      shade: 'NCS s 0502-Y',
-      manufacturer: 'Barvy Vzor',
-      product: 'Interiér Plus',
-    });
-    f.run('coveringType.update', { typeId: 'cov-paint-white', shade: 'RAL9010', product: '' });
-    const t = f.model.coveringTypes['cov-paint-white']!;
-    expect(t.shade).toBe('RAL 9010');
-    expect('product' in t).toBe(false);
-    expect(t.manufacturer).toBe('Barvy Vzor');
+    expect(coveringShade(f.model, paint(f))).toBe('NCS s 0502-Y');
+    expect(paint(f)).toMatchObject({ manufacturer: 'Barvy Vzor', product: 'Interiér Plus' });
+    f.run('appearance.update', { appearanceId: 'povrch.malba-bila', colorRef: 'RAL9010' });
+    f.run('coveringType.update', { typeId: 'cov-paint-white', product: '' });
+    expect(coveringShade(f.model, paint(f))).toBe('RAL 9010');
+    expect('product' in paint(f)).toBe(false);
+    expect(paint(f).manufacturer).toBe('Barvy Vzor');
   });
 
-  it('jiný systém než NCS / RAL je chyba; barvu dál dává materiál', () => {
+  it('jiný systém než NCS / RAL je chyba; kód odstínu nemění barvu povrchu', () => {
     const f = fixture();
-    const r = f.editor.execute('coveringType.update', { typeId: 'cov-paint-white', shade: 'bílá' });
+    const r = f.editor.execute('appearance.update', { appearanceId: 'povrch.malba-bila', colorRef: 'bílá' });
     expect(r.ok).toBe(false);
-    const before = f.model.coveringTypes['cov-paint-white']!.materialId;
-    f.run('coveringType.update', { typeId: 'cov-paint-white', shade: 'RAL 9016' });
-    expect(f.model.coveringTypes['cov-paint-white']!.materialId).toBe(before);
+    const before = coveringColor(f.model, paint(f));
+    f.run('appearance.update', { appearanceId: 'povrch.malba-bila', colorRef: 'RAL 9016' });
+    expect(coveringColor(f.model, paint(f))).toBe(before);
   });
 
-  it('kód odstínu se zachová u kopie typu', () => {
+  it('kopie typu sdílí povrch, takže má stejný kód odstínu', () => {
     const f = fixture();
-    f.run('coveringType.update', { typeId: 'cov-paint-white', shade: 'NCS S 0500-N' });
+    f.run('appearance.update', { appearanceId: 'povrch.malba-bila', colorRef: 'NCS S 0500-N' });
     const [copy] = f.run('coveringType.duplicate', { typeId: 'cov-paint-white' });
-    expect(f.model.coveringTypes[copy!]!.shade).toBe('NCS S 0500-N');
+    expect(coveringShade(f.model, f.model.coveringTypes[copy!]!)).toBe('NCS S 0500-N');
   });
 });
 
@@ -90,7 +89,8 @@ describe('STAV-povrchy / skladba × úprava 5: výpis povrchových úprav místn
     const { f, id } = bathroom();
     const floor = Object.values(f.model.slabTypes).find((t) => t.name === 'Podlaha anhydrit 150')!;
     f.run('slab.create', { storeyId: f.storeyId, typeId: floor.id, roomId: id });
-    f.run('coveringType.update', { typeId: 'cov-paint-white', shade: 'NCS S 0502-Y', manufacturer: 'Vzor' });
+    f.run('appearance.update', { appearanceId: 'povrch.malba-bila', colorRef: 'NCS S 0502-Y' });
+    f.run('coveringType.update', { typeId: 'cov-paint-white', manufacturer: 'Vzor' });
     const wall = Object.values(f.model.elements).find((e) => e.category === 'wall')!;
     f.run('covering.setZones', {
       roomId: id,

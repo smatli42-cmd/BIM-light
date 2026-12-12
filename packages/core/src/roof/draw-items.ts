@@ -22,4 +22,16 @@ export const ROOF_ITEMS = [
     line: 'above',
     defaults: ALWAYS,
   },
+  {
+    key: 'roof.surfacePattern',
+    kind: 'roof',
+    group: 'Střechy',
+    label: 'Povrchová šrafa krytiny',
+    description:
+      'Pohled, řez a půdorys: vzor krytiny (tašky, falcovaný plech) ve skutečných rozměrech na rovinách ' +
+      'střechy; v půdorysu jen pod rovinou řezu.',
+    views: ['plan', 'section', 'elevation'],
+    line: 'layer',
+    defaults: ALWAYS,
+  },
 ] as const satisfies readonly DrawItem[];

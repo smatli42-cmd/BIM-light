@@ -73,6 +73,12 @@ export function clipRect(a: readonly PlanePolygon[], r: readonly Vec2[]): PlaneP
   return fromMulti(robust(pc.intersection, toMulti(a), [[ring(r)]]));
 }
 
+/** Průnik dvou sad ploch (i s dírami). */
+export function intersectPolys(a: readonly PlanePolygon[], b: readonly PlanePolygon[]): PlanePolygon[] {
+  if (!a.length || !b.length) return [];
+  return fromMulti(robust(pc.intersection, toMulti(a), toMulti(b)));
+}
+
 /** Plocha (mm²) = obrysy minus díry. */
 export const polygonsArea = (polys: readonly PlanePolygon[]): number =>
   polys.reduce(

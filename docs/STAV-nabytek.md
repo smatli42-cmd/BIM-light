@@ -372,3 +372,20 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     „A14 – řez C“), aby se značky v půdorysu neopakovaly. Pohledy atypu se po přesunu nebo změně skříně
     samy neobnoví a po smazání skříně zůstanou ve složce Atypy (jako ruční řezy v Revitu); obnova = smazat
     pohled a znovu Výkres atypu. Nová volitelná pole jdou pod `SCHEMA_VERSION` 89 téže větve.
+83. Předsazený sokl – líc podle čel (připomínka uživatele 2026-12-12). Volba zapuštěný / předsazený je
+    v rozměrech korpusu (info box i panel editoru), ve vlastnostech vybraného soklu (klik na sokl)
+    a v úvodním formuláři nové skříně. Rozhodl Code (test `cabinet/plinth.test.ts` u každého případu):
+    - naložená nebo polonaložená dvířka nad soklem → líc soklu v líci dvířek, přes celou šířku před boky;
+    - vložená dvířka nebo bez dvířek → líc soklu v líci korpusu (boků), přes celou šířku; boky pak stojí
+      na soklu (začínají ve výšce soklu), jinak by se sokl a boky překrývaly;
+    - smíšená čela nad soklem (spodní řada) → podle nejvíc předsazeného.
+    Pohled, řez, půdorys, 3D i legenda berou dílce, takže se změní samy; délka soklu v legendě = šířka.
+84. Šikmina v pohledu na čelo (připomínka uživatele 2026-12-12): značky pohledu (dílce za dvířky čárkovaně,
+    úhlopříčky otevírání, kolíky polic) berou skutečný průmět seříznutého dílce (konvexní obal těles), ne
+    obdélník obálky. Čárkovaný „čtverec s úhlopříčkou“ byla obálka zaklopení šikminy; zaklopení za
+    seříznutými dvířky se teď kreslí čárkovaně svým tvarem (pás pod šikminou). Rozhodl Code: úhlopříčky
+    vycházejí z rohů seříznutých dvířek na straně pantů, vrchol uprostřed strany úchytky (výška čela tam).
+85. Čárkované čáry skříní (připomínka uživatele 2026-12-12): Rozhodl Code – výchozí typ čáry položek
+    *Zakryté dílce* (půdorys) a *Dílce za dvířky* (pohled, řez) je jemná čárkovaná `dashed-fine`, stejně jako
+    otevírání dvířek; ve všech stylech a podrobnostech (výchozí hodnoty položek kresby), ve stylu jde
+    přepsat. Test `cabinet/draw-items.test.ts`.

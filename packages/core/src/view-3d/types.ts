@@ -70,6 +70,11 @@ export interface View3d extends GraphicView {
    * stylu (`tileJoints`, jinak střední a jemná podrobnost ano). Nepovinné, bez migrace.
    */
   readonly tileJoints?: boolean;
+  /**
+   * Povrchové šrafy materiálů ve 3D (navrh-povrchove-srafy 5, P4); chybí = podle stylu (položka
+   * „Povrchová šrafa“ stěn, desek a střech: Studie a Projekt ano, Elektro ne).
+   */
+  readonly surfacePatterns?: boolean;
 }
 
 export const DEFAULT_SUN: Sun3d = {

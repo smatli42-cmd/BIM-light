@@ -1,8 +1,10 @@
 # Návrh – povrchové šrafy materiálů (modelové vzory)
 
 Stav: **schváleno uživatelem 2026-12-11** – k otázce ve stylech uživatel napsal: „povrchové šrafy i ve studii
-i v projektu. Případně půjdou vypnout v nastavení zobrazení.“ Etapy P1–P5 běží jako funkce za přepínačem
+i v projektu. Případně půjdou vypnout v nastavení zobrazení.“ Etapy P1–P5 běžely za přepínačem
 `?flags=povrchove-srafy` v náhledu `nahledy/povrchove-srafy`.
+Sjednocení povrchů (Rozhodl Code 24–28) **schválil uživatel 2026-12-12** („Povrchy jsou v poradku“); přepínač
+`povrchove-srafy` je zapnutý natrvalo.
 
 Zadání uživatele: povrchová šrafa materiálu jako v Revitu, např. dřevěná fasáda nebo podlaha terasy.
 Rozměr vzoru se zadává ve skutečných mm, stejně jako u spárořezu, aby byl na povrchu vždy stejný. Návrh
@@ -159,21 +161,29 @@ Hatch {
   240 × 71 na půl (spára 10) · Krytina – taška 300 × 330 na půl · Plech falcovaný 500 · Trapézový plech 200 ·
   Fasádní desky 1200 × 600.
 
-### 4.2 Materiál
+### 4.2 Povrch a materiál (pokyn uživatele 2026-12-11: knihovna povrchů je čistě grafická)
+
+> „Chci, aby to bylo strukturované do kategorií … Šrafy v řezu mají již udělané materiály i s jejich
+> vlastnostmi. Povrchové jsou jenom pro grafické znázornění.“ (uživatel 2026-12-11)
 
 ```
-Material {
-  …dnešní pole (hatchId = šrafa řezu)…
-  surfaceHatchId?: string | null     // chybí / null = bez povrchové šrafy
-  surfaceHatchAngle?: number         // natočení vzoru v rovině plochy (°), výchozí 0
-  surfaceHatchPen?: number           // pero (základ 32), výchozí 1
-  surfaceLineColor?: string | null   // null = odvodit z barvy materiálu (tmavší), jako u šrafy řezu
+Appearance („povrch“, samostatná položka knihovny jako šrafa – základ 34; display.appearances) {
+  id: string                         // stabilní slug „povrch.modrin-prkna-140“
+  name: string; category: kategorie  // strom kategorií, viz 4.6
+  color: string; colorRef?: string   // barva (hex) a odkaz RAL / NCS, kde dává smysl
+  hatchId: string | null             // modelová šrafa (formát, spára, vazba); null = jen barva
+  angle: number                      // natočení vzoru (°)
+  pen?: number; lineColor?: string   // chybí = položka kresby / tmavší barva povrchu
+  texture?: { url, source, license: 'CC0' }  // jen odkaz na volnou texturu, v repu nic
+  version; source?: LibraryRef       // kopie v projektu jako u šraf
 }
+Material { …dnešní pole (hatchId = šrafa řezu, fyzikální vlastnosti)…
+  appearanceId?: string              // výchozí povrch; chybí = bez povrchové šrafy }
 ```
 
-Knihovna materiálů dostane výchozí povrchové šrafy jen tam, kde jsou jednoznačné: Krytina pálená → taška,
-Krytina plechová → falc 500. Přibudou nové materiály Obklad dřevěný fasádní (prkna 140 svisle), Terasová
-prkna, Dlažba betonová 600 × 600 a Cihelný obklad. Ostatní materiály zůstanou bez povrchové šrafy.
+Povrch nemá šrafu řezu ani fyzikální vlastnosti – ty zůstávají u konstrukčního materiálu. Knihovna povrchů
+je v programu (jako knihovna šraf) a vidí ji každý projekt, i nový; projekt drží kopie použitých povrchů
+a vlastní povrchy. Převzít nastavení má část **Povrchy**.
 
 ### 4.3 Grafika (základ 11, 30)
 
@@ -192,7 +202,7 @@ prkna, Dlažba betonová 600 × 600 a Cihelný obklad. Ostatní materiály zůst
 ```
 Element (stěna, deska, střecha) {
   surfaces?: Record<klíč plochy, {
-    materialId?: Id | null           // přetření; chybí = materiál krajní vrstvy
+    appearanceId?: string            // přetření povrchem z knihovny; chybí = povrch materiálu krajní vrstvy
     origin?: { x: number; y: number } // posun počátku vůči automatickému bodu (mm v u, v), jako tileOrigins
     angle?: number                   // natočení navíc k natočení materiálu (°)
   }>
@@ -213,10 +223,29 @@ Element (stěna, deska, střecha) {
 1. **Úprava povrchu místnosti s formátem dlaždice** → spárořez (dnešní). Povrchová šrafa se nekreslí, aby
    na ploše nebyly dvě mřížky.
 2. **Úprava povrchu místnosti bez formátu** → povrchová šrafa jejího materiálu (palubkový obklad, parkety).
-3. **Přetření plochy prvku** → povrchová šrafa materiálu přetření.
-4. **Krajní vrstva skladby** na té straně (líc stěny, horní vrstva desky, krytina střechy) → její materiál.
+3. **Přetření plochy prvku** → povrch z knihovny povrchů.
+4. **Krajní vrstva skladby** na té straně (líc stěny, horní vrstva desky, krytina střechy) → výchozí povrch
+   jejího materiálu.
 
 Pak rozhodne funkce grafiky (pravidlo, přepis prvku, položka stylu).
+
+### 4.6 Knihovna povrchů (pokyn uživatele 2026-12-11)
+
+Asi 50 povrchů s českými názvy ve stromu kategorií: Dřevo – fasády · Dřevo – podlahy a terasy · Beton ·
+Zdivo a obklady z cihel · Omítky · Dlažby · Obklady · Kámen · Střešní krytiny · Kov · Sklo · Terén a zeleň ·
+Vlastní. Výběr povrchu (výchozí povrch materiálu, přetření plochy) je strom s vyhledáváním. Barvy podle RAL /
+NCS, rozměry formátů z veřejných údajů výrobců jako fakta (lícovka 240 × 71, dlažba 600 × 600, zámková dlažba
+200 × 100, taška 300 × 330, šindel 1000 × 333). Textury jen odkazem na CC0 (ambientCG, Poly Haven), nic
+z komerčních programů.
+
+### 4.7 Přetažení povrchu na plochu ve 3D (pokyn uživatele 2026-12-11)
+
+„Povrchový materiál se dá myší přetáhnout ze seznamu přímo na plochu ve 3D.“ Praxe: Twinmotion táhne
+materiál z knihovny na objekt, Archicad Surface Painter a Revit Paint zvýrazní plochu pod kurzorem a přetřou
+jednu plochu; Archicad má „All Similar Faces“, SketchUp Ctrl / Shift pro sousední a stejné plochy.
+Odkud: panel **Povrchy** (strom s hledáním) a řádek v panelu **Materiály** (táhne výchozí povrch materiálu).
+Při tažení nad 3D: plocha pod kurzorem se podbarví a orámuje, štítek „povrch → plocha“ (nebo proč sem ne).
+Puštění = `surface.paint` (jeden krok Zpět, stejný výsledek z info boxu i AI). Esc nebo puštění mimo nic nemění.
 
 ## 5. Kde se kreslí
 
@@ -296,6 +325,7 @@ Natočení = natočení materiálu + natočení plochy, kolem počátku (`rotate
 | Knihovna šraf | přepínač **Kreslicí (mm na papíře) / Modelová (mm skutečnosti)**. U modelové pole **Dílec**: šířka, výška, spára, vazba, zarovnání. Jsou to tatáž pole jako formát dlaždice (`TILE_FIELDS`, SchemaForm). Náhled kreslí dílec ve skutečném měřítku s kótou |
 | Info box prvku | řádek „Povrchy: 2 přepsané“ s tlačítkem Automaticky vše |
 | Info box › Plocha povrchu | materiál a zdroj, šrafa, natočení, Posunout počátek, Podle hrany, zámek, Automaticky |
+| Panel Povrchy (vpravo) | strom povrchů s hledáním; povrch se táhne na plochu ve 3D (4.7) |
 | Lišta 3D okna | vedle tlačítka Spáry tlačítko **Šrafy povrchů** (volba pohledu, jinak styl) |
 | Nastavení zobrazení | položky „povrchová šrafa“ u Stěn, Desek, Střech a Úprav povrchů (půdorys / pohled / řez), význam čáry „vzor povrchu“ |
 
@@ -308,8 +338,12 @@ generuje formulář, kontrola i nástroj AI.
 |---|---|---|
 | `hatch.create` | `name`, `units`, `module?`, `families?`, `group?` | nová šrafa v knihovně projektu (dílec = jen rozměry) |
 | `hatch.update` | `id` + totéž | úprava šrafy (projeví se u všech materiálů, základ 34) |
-| `material.update` (rozšíření) | `surfaceHatchId`, `surfaceHatchAngle`, `surfaceHatchPen`, `surfaceLineColor` | povrchová šrafa materiálu; totéž `material.create` a `createMany` |
-| `surface.paint` | `elementId`, `face`, `materialId \| null` | přetření plochy prvku (null = zrušit). Plocha v místnosti → odkaz na `covering.setZone` |
+| `material.update` (rozšíření) | `appearanceId` | výchozí povrch materiálu; totéž `material.create` a `createMany` |
+| `surface.paint` | `elementId`, `face`, `appearanceId \| null`, `similar?` | přetření plochy prvku povrchem (null = zrušit; `similar` = i plochy prvku se stejným povrchem, přetažení se Shiftem). Plocha v místnosti → odkaz na `covering.setZone` |
+| `appearance.create / update / delete` | povrch (název, kategorie, barva, odstín, šrafa, `format`, `scale`, barva spár, natočení, textura) | vlastní povrch; mazání s náhradou přepíše materiály, typy úprav a přetřené plochy |
+| `appearance.own` | `appearanceId`, `materialId \| coveringTypeId` | vlastní kopie sdíleného povrchu pro jeden materiál nebo typ úpravy (bod 26) |
+| `appearance.fromMaterial` | `materialId` | povrch z barvy materiálu bez povrchu (bod 27) |
+| `coveringType.create / update` | `appearanceId`, `align` (bez formátu a odstínu) | typ úpravy odkazuje na povrch (bod 24) |
 | `surface.setPattern` | `elementId`, `face`, `origin?`, `at?` (bod na ploše), `angle?`, `alignEdge?` | ruční ukotvení (přepis se zámkem) |
 | `surface.reset` | `elementId`, `face?`, `what: 'paint' \| 'pattern' \| 'all'` | Automaticky (bez `face` = všechny plochy prvku) |
 | `view3d.setSurfacePatterns` | `viewId`, `visible \| null` | volba 3D pohledu (null = podle stylu) |
@@ -318,7 +352,8 @@ generuje formulář, kontrola i nástroj AI.
 | Dotaz | Vrací |
 |---|---|
 | `hatch.list` (rozšíření) | `units`, `module`, kolik materiálů šrafu používá jako řez a jako povrch |
-| `material.list` (rozšíření) | povrchová šrafa, natočení, pero |
+| `material.list` (rozšíření) | výchozí povrch |
+| `appearance.list` | povrchy projektu a knihovny: kategorie (strom), barva, šrafa, formát, textura; hledání `q` |
 | `surface.faces` | plochy prvku: klíč, m², materiál a zdroj (vrstva / přetření / úprava místnosti), šrafa, počátek (automatický / zamčený), natočení |
 | `surface.patternLines` | úsečky vzoru jedné plochy v (u, v) a jejich počet (jako `covering.joints`), pro kontrolu AI |
 | `surface.originPoints` | body k přichycení počátku (jako `covering.originPoints`) |
@@ -327,13 +362,13 @@ generuje formulář, kontrola i nástroj AI.
 **Krok AI scénáře** (`ai/scenario-surface-patterns.test.ts`): „Severní fasádu obloží modřínovými prkny 140
 svisle, terasu prkny 145 kolmo k domu a střechu pálenou taškou.“
 1. `hatch.list` → modelové šrafy;
-2. `material.create` „Modřín fasádní“ + `surfaceHatchId: hatch.prkna-140`, `surfaceHatchAngle: 90`;
+2. `appearance.list` (q „modřín prkna“) najde povrch Modřín – prkna svisle 140 (hatch.prkna-140);
 3. `surface.paint` na `wall:opp` severní stěny;
 4. `surface.setPattern` desky terasy `top`, `angle: 90`;
 5. `surface.faces` a `surface.patternLines` → počet prken odpovídá délce / 140.
 Stejné kroky musí jít myší se stejným výsledkem (hlídají `ai/tools.test.ts` a `tools/ui-commands.test.mjs`).
 
-## 9. Etapy (každá je funkce za přepínačem `?flags=povrchove-srafy`; formát dat jde přes `nahledy/povrchove-srafy`)
+## 9. Etapy (P1–P5 vznikaly za přepínačem `?flags=povrchove-srafy`, dnes zapnutým natrvalo)
 
 | Etapa | Obsah | Co uživatel uvidí |
 |---|---|---|
@@ -379,6 +414,47 @@ výkresové listy (`sheet/`) se nemění. Trám a skříně se připojí pozděj
 14. **Výběr plochy Tabem** ve 3D a pohledu (Revit). Klik bez Tabu vybírá dál celý prvek.
 15. **Výchozí povrchové šrafy jen u jednoznačných materiálů** (krytiny a nové obkladové materiály). Zdivo,
     beton a dřevo konstrukční zůstanou bez, aby se fasády bez obkladu nezačaly šrafovat.
+
+16. **Povrch = samostatná položka (`Appearance`, jako Revit „Appearance asset“), v `display` vedle šraf**:
+    je to grafika (základ 11), převzít jde se zobrazením. Materiál na něj odkazuje `appearanceId` (výchozí
+    povrch), přetření plochy ukládá `appearanceId`. Pole `surfaceHatch*` u materiálu zrušena (vývojová fáze).
+17. **Knihovna povrchů je v kódu jako knihovna šraf**, projekt drží jen kopie použitých a vlastní povrchy.
+    Nový projekt ji tak „má“ celou bez stovek záznamů v souboru; Převzít nastavení › Povrchy přenese vlastní.
+18. **Úprava povrchu v místnosti** bere povrch přes svůj materiál (výchozí povrch); přímý výběr povrchu
+    v typu úpravy přijde s etapou covering.surfacePattern. *Nahrazeno bodem 24 (typ úpravy odkazuje na povrch).*
+19. **Smazání povrchu** chce náhradu, když ho drží materiál nebo přetření; bez použití se smaže hned.
+20. **Plocha pod kurzorem ve 3D** podle bodu a normály zásahu (`elementFaceAt`): normála odliší líc od ostění,
+    čela a horní hrany, vzdálenost do 15 mm od roviny a obdélník plochy odliší roviny střechy. Ostění,
+    čela a plochy jiných prvků (okna, schody) se přetažením nepřetírají – štítek řekne proč.
+21. **Shift při puštění = i ostatní plochy prvku se stejným povrchem** (Archicad All Similar Faces): obě roviny
+    sedlové střechy, obě strany příčky. Jeden příkaz `surface.paint › similar`, jeden krok Zpět.
+22. **Tažení jen do 3D okna**; půdorys a pohled přijdou s nástrojem Přetřít (klik místo tažení, fronta PS-2),
+    protože tam je třeba vybrat stranu stěny a plochu v 2D jinak než paprskem.
+23. **Barvu plochy ve 3D určuje povrch** (pokyn uživatele přes koordinátora 2026-12-12; Revit Paint,
+    Archicad Surface Painter): přetřený povrch, jinak výchozí povrch materiálu, jinak barva materiálu.
+    Těleso vrstvy má barvu výchozího povrchu, přetřená plocha tenkou plochu své barvy 1 mm před lícem
+    (jako povrchy místností, jen v režimu Materiály). Barvu z pravidla grafiky to nepřepíše.
+
+**Sjednocení povrchů** (pokyn uživatele 2026-12-12 přes koordinátora: „u všech materiálů chci mít možnost je
+editovat v editoru typů… barvu a velikost šrafy“; Archicad Stavební materiál › Povrch, Revit Surface Pattern):
+
+24. **Vzhled má jen povrch.** Povrch nese barvu, odstín NCS / RAL (`colorRef`), šrafu, **formát dílce**
+    (`format`: šířka, výška, spára, vazba – přebíjí dílec šrafy), **měřítko čárové šrafy** (`scale`), barvu
+    spár (`lineColor`) a natočení. Typ úpravy povrchu nemá vlastní formát ani odstín: `appearanceId`
+    (prázdné = výchozí povrch materiálu, pak barva materiálu) a `align`. V místnosti zůstává jen spárořez
+    (počátek, navázání). Obklad, dlažba a sokl potřebují povrch s dílcem; nový typ bez povrchu dostane
+    výchozí povrch druhu z knihovny. Kazetový podhled = povrch s dílcem (rastr a profil), bez něj hladký.
+25. **Úprava z kontextu.** Sekce Povrch u materiálu i u typu úpravy ukáže přímo pole jeho povrchu (zápis
+    `appearance.update` do jednoho povrchu). Záložka **Povrchy** v editoru typů je přehled celé knihovny,
+    dosavadní záložka typů úprav se jmenuje **Úpravy povrchů**. Panel Povrchy vpravo je výběr a tažení
+    s tlačítkem „Upravit v editoru typů“.
+26. **Sdílený povrch:** editor ukáže „Používá: 3 materiály, 2 úpravy, 1 plocha“ a nabídne **Vlastní kopii**
+    (`appearance.own`: kopie povrchu „Název (materiál)“ a přepojení jen tohoto materiálu nebo typu, jedno Zpět).
+    Změna sdíleného povrchu se tak nepropíše bez upozornění.
+27. **Každý materiál má povrch.** Knihovna materiálů, úprav, střech a trámů odkazuje na povrchy kategorie
+    „Materiály a úpravy“ (barva shodná s materiálem). Materiál bez povrchu nabídne „Vytvořit povrch“
+    (`appearance.fromMaterial`: povrch z barvy materiálu, bez šrafy).
+28. **Šrafa řezu zůstává u materiálu** (základ 34); povrch je jen vzhled plochy. Formát dat: `SCHEMA_VERSION` 89 → 90 bez migrace (vývojová fáze).
 
 ## 11. Otázka pro uživatele – zodpovězeno
 

@@ -180,8 +180,11 @@ a nové číslo změní rozměr skříně. Ikona *Obnovit automatické kóty* vr
 rozdělení, sloučení, přidání polic i změně rozměrů. Vrátí je ikona **Obnovit smazané dílce**, nebo nový
 obsah přihrádky téhož druhu (třeba nová dvířka v přihrádce).
 
-**Sokl** je ve vlastnostech korpusu (Rozměry) ve dvou verzích: *zapuštěný* (výchozí) stojí mezi boky
-v rovině za čely, *předsazený* má líc v líci dvířek a vede přes celou šířku skříně – zakryje spodek boků.
+**Sokl** má dvě verze; přepneš je ve vlastnostech korpusu (Rozměry), po kliknutí na sokl v editoru nebo
+už v úvodním formuláři nové skříně. *Zapuštěný* (výchozí) stojí mezi boky v rovině za čely. *Předsazený*
+vede přes celou šířku skříně: u naložených a polonaložených dvířek má líc v líci dvířek (zakryje spodek
+boků), u vložených dvířek nebo bez dvířek v líci korpusu – boky pak stojí na soklu. Při různých čelech
+nad soklem rozhoduje to nejvíc předsazené.
 Projeví se v pohledu, řezu, půdorysu, 3D i v legendě (délka soklu). Se změnou šířky skříně se sokl
 prodlouží (i ručně upravený); natočení se u soklu nenastavuje.
 

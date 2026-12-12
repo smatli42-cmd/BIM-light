@@ -14,7 +14,7 @@ import { houseWindows } from './house-windows.ts';
 import { houseSections } from './house-sections.ts';
 import { houseDrafts } from './house-drafts.ts';
 import { houseOutlineWall, houseWallShapes } from './house-wall-shape.ts';
-import { houseMaterials } from './house-materials.ts';
+import { houseCladding, houseMaterials } from './house-materials.ts';
 import { houseFinishes } from './house-finishes.ts';
 import { savedViewsWithOverrides } from './scenes-pohledy-upravy.ts';
 
@@ -220,6 +220,7 @@ export const HOUSE: Sample = {
       mark: 'A1',
       name: 'Šatní skříň',
     });
+    houseCladding(c);
   },
 };
 

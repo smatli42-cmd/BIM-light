@@ -46,6 +46,7 @@ import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { each, group, SkipLog } from '../draw-guard/skip-log.ts';
 import type { ElementKind } from '../rules/kind-types.ts';
+import { drawPlanSurfacePatterns } from './surface-patterns.ts';
 
 /** Fakta o kótě pro funkci grafiky (anotace má kategorii „dimension“). */
 export function dimensionFacts(d: Dimension): ElementFacts {
@@ -192,6 +193,7 @@ export function drawView(input: Model, viewId: Id, options: DrawOptions = {}): D
     ...part('railing', () => drawRailings(model, view, log)),
     ...part('cabinet', () => drawCabinets(model, view, log)),
     ...part('room', () => drawTileJoints(model, view, log)),
+    ...part('slab', () => drawPlanSurfacePatterns(model, view, log)),
     ...part('wall', () => drawWalls(model, view, merge, structure)),
     // Záplaty rekonstrukce kryjí celou tloušťku stěny – jen při zobrazení celé skladby.
     ...part('opening', () =>

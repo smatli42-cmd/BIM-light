@@ -20,3 +20,21 @@ export function tiledFloor(c: SampleContext): string {
   c.run('slabType.addLayer', { typeId: id, layer });
   return id ?? '';
 }
+
+interface TileLook {
+  readonly name: string;
+  readonly color: string;
+  /** Formát dlaždice: šířka, výška, spára (mm) a vazba. */
+  readonly format: { width: number; height: number; joint: number; bond?: string };
+  readonly lineColor: string;
+  readonly angle?: number;
+}
+
+/**
+ * Povrch s formátem dlaždic (Rozhodl Code 24): formát, spára, barva spáry a natočení jsou u povrchu, typ
+ * úpravy povrchu na něj odkazuje – stejný postup jako „Nový povrch“ v editoru typů. Vrátí id povrchu.
+ */
+export function tileLook(c: SampleContext, look: TileLook): string {
+  const [id] = c.run('appearance.create', { ...look, hatchId: 'hatch.dlazba-300' });
+  return id ?? '';
+}

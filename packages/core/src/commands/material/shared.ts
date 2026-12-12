@@ -1,6 +1,8 @@
 // Společné části příkazů materiálu: schéma vlastností (z něj vzniká panel i nástroj pro AI,
 // základ 15b), uložení materiálu a doplnění kopie šrafy do projektu (základy 21, 34).
-import { hatchExists, withHatchesFor } from '../../hatch/project.ts';
+import { withAppearance } from '../../appearance/project.ts';
+import { findHatch, hatchExists, withHatchesFor } from '../../hatch/project.ts';
+import { isModelHatch } from '../../hatch/types.ts';
 import type { Id } from '../../ids/index.ts';
 import {
   HEX_COLOR,
@@ -20,6 +22,16 @@ const colorOrNull: JsonSchema = {
   description: 'barva nebo null = odvodit',
 };
 
+/** Výchozí povrch materiálu (navrh-povrchove-srafy 4.2). */
+export const SURFACE_FIELDS: Record<string, JsonSchema> = {
+  appearanceId: {
+    oneOf: [{ type: 'string' }, { type: 'null' }],
+    description:
+      'výchozí povrch: id z appearance.list (barva a povrchová šrafa v mm skutečnosti – prkna, cihly, ' +
+      'tašky), null = bez',
+  },
+};
+
 /** Upravitelné vlastnosti materiálu (popis parametrů, základ 15b). */
 export const MATERIAL_FIELDS: Record<string, JsonSchema> = {
   name: { type: 'string', description: 'název (klíč, v projektu jedinečný)' },
@@ -30,6 +42,7 @@ export const MATERIAL_FIELDS: Record<string, JsonSchema> = {
   lineColor: colorOrNull,
   fillColor: colorOrNull,
   transparent3D: { type: 'boolean', description: 'průhledný ve 3D (sklo)' },
+  ...SURFACE_FIELDS,
   joinLevelId: {
     oneOf: [{ type: 'string' }, { type: 'null' }],
     description: 'úroveň priority spojování (id z material.priorities) nebo null = podle kategorie',
@@ -68,10 +81,18 @@ export function putMaterial(model: Model, m: Material): Model {
   const clash = Object.values(model.materials).find((o) => o.id !== m.id && o.name === m.name);
   if (clash) fail('invalid', `Materiál „${m.name}“ už v projektu je`);
   if (!hatchExists(model.display, m.hatchId)) fail('not-found', `Šrafa ${m.hatchId} neexistuje`);
+  if (isModelHatch(findHatch(model.display, m.hatchId)))
+    fail(
+      'invalid',
+      `Šrafa řezu musí být kreslicí (mm na papíře); ${m.hatchId} je modelová – patří do povrchové`,
+    );
+  const look = m.appearanceId;
+  const display = look ? withAppearance(model.display, look) : model.display;
+  if (!display) fail('not-found', `Povrch ${look} neexistuje`);
   if (m.joinLevelId !== null && !model.joinPriorities.levels.some((l) => l.id === m.joinLevelId))
     fail('not-found', `Úroveň priority ${m.joinLevelId} neexistuje`);
   const materials = { ...model.materials, [m.id]: m };
-  return { ...model, materials, display: withHatchesFor(model.display, [m]) };
+  return { ...model, materials, display: withHatchesFor(display, [m]) };
 }
 
 /** Volný název: „X (kopie)“, „X (kopie 2)“… */

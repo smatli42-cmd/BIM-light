@@ -1,7 +1,7 @@
 // Testovací scéna k typům úprav povrchů (prvky stavby 9; 2026-12-07): koupelna s dlažbou na střih pod 45°,
 // obkladem na půl s ostěním okna a kazetovým podhledem; typy založené příkazy okna typů úprav.
 import { vec } from '../geometry/index.ts';
-import { rect } from './scene-helpers.ts';
+import { rect, tileLook } from './scene-helpers.ts';
 import type { Sample } from './types.ts';
 
 export const COVERING_TYPES_SCENE: Sample = {
@@ -29,13 +29,26 @@ export const COVERING_TYPES_SCENE: Sample = {
       name: 'Dlažba 300×300 pod 45°',
       kind: 'floor-tiles',
       materialId: 'mat-cov-tile-grey',
-      tile: { width: 300, height: 300, joint: 3, jointColor: '#6f6f6f', align: 'axis', rotation: 45 },
+      appearanceId: tileLook(c, {
+        name: 'Dlažba šedá 300 × 300 pod 45°',
+        color: '#9b9890',
+        format: { width: 300, height: 300, joint: 3 },
+        lineColor: '#6f6f6f',
+        angle: 45,
+      }),
+      align: 'axis',
     });
     const [metro] = c.run('coveringType.create', {
       name: 'Obklad metro 200×100',
       kind: 'tiling',
       materialId: 'mat-cov-tile-white',
-      tile: { width: 200, height: 100, joint: 2, jointColor: '#b8b8b8', align: 'center', bond: 'half' },
+      appearanceId: tileLook(c, {
+        name: 'Obklad metro bílý 200 × 100',
+        color: '#e6edf0',
+        format: { width: 200, height: 100, joint: 2, bond: 'half' },
+        lineColor: '#b8b8b8',
+      }),
+      align: 'center',
     });
     c.run('covering.setZones', {
       roomId: bath,

@@ -35,7 +35,13 @@ describe('AI scénář: dělení ploch', () => {
     const [mosaic] = c.ai.call<string[]>('coveringType.create', {
       name: 'Mozaika 50',
       kind: 'tiling',
-      tile: { width: 50, height: 50, joint: 2, align: 'center' },
+      appearanceId: c.ai.call<string[]>('appearance.create', {
+        name: 'Dlaždice 50 × 50',
+        color: '#d0d0d0',
+        hatchId: 'hatch.dlazba-300',
+        format: { width: 50, height: 50, joint: 2 },
+      })[0],
+      align: 'center',
     });
     c.ai.call('roomElevation.create', { roomId });
     const panels = must(

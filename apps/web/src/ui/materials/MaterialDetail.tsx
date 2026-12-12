@@ -16,6 +16,7 @@ import { openPriorities } from '../../session/priorities-dialog.ts';
 import type { Session } from '../../session/session.ts';
 import { LevelSelect } from '../priorities/LevelList.tsx';
 import { SchemaForm } from '../SchemaForm.tsx';
+import { SurfaceHatchField } from './SurfaceHatchField.tsx';
 
 const LABELS: Record<string, string> = {
   name: 'Název',
@@ -46,7 +47,11 @@ const LOOK = pickFields([
 ]);
 const PHYSICS = pickFields([...MATERIAL_PHYSICS.map((p) => p.key), 'note']);
 
-const HATCH_OPTIONS = HATCH_LIBRARY.map((h) => ({ value: h.id, label: `${h.order}. ${h.name}` }));
+/** Šrafa řezu jen kreslicí (navrh-povrchove-srafy, Rozhodl Code 2); modelové patří do povrchové šrafy. */
+const HATCH_OPTIONS = HATCH_LIBRARY.filter((h) => h.units !== 'model').map((h) => ({
+  value: h.id,
+  label: `${h.order}. ${h.name}`,
+}));
 
 /** Úroveň priority spojování materiálu a odkaz na okno Nastavení → Priority spojování. */
 function JoinLevelField({ s, m }: { s: Session; m: Material }) {
@@ -127,6 +132,7 @@ export function MaterialDetail(p: {
         derived={{ lineColor: materialLines(m), fillColor: materialFill(m) }}
         onChange={update}
       />
+      <SurfaceHatchField s={s} m={m} />
       <JoinLevelField s={s} m={m} />
       <SchemaForm fields={PHYSICS} labels={LABELS} value={value} onChange={update} />
       <p class="muted" data-testid="material-usage">

@@ -1,7 +1,7 @@
 // Testovací scéna spárořezu ve 3D okně (prvky stavby 9, 3D náhled; 2026-12-07): koupelna s obkladem
 // a dlažbou a velká hala s mozaikou 100 × 100 (zkouška výkonu – tisíce dlaždic na jedné ploše).
 import { vec } from '../geometry/index.ts';
-import { rect } from './scene-helpers.ts';
+import { rect, tileLook } from './scene-helpers.ts';
 import type { Sample } from './types.ts';
 
 export const SPARY_3D_SCENE: Sample = {
@@ -40,7 +40,13 @@ export const SPARY_3D_SCENE: Sample = {
       name: 'Mozaika 100×100 béžová',
       kind: 'floor-tiles',
       materialId: 'mat-cov-paint-beige',
-      tile: { width: 100, height: 100, joint: 2, jointColor: '#8a7a60', align: 'center' },
+      appearanceId: tileLook(c, {
+        name: 'Mozaika béžová 100 × 100',
+        color: '#e9dcc3',
+        format: { width: 100, height: 100, joint: 2 },
+        lineColor: '#8a7a60',
+      }),
+      align: 'center',
     });
     c.run('covering.assign', { roomId: hall, place: 'floor', typeId: mosaic });
     c.run('covering.assign', { roomId: hall, place: 'walls', typeId: 'cov-paint-beige' });

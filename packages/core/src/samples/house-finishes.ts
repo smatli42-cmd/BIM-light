@@ -41,15 +41,15 @@ function roomFloors(c: SampleContext) {
 
 export function houseFinishes(c: SampleContext) {
   roomFloors(c);
+  c.run('appearance.update', { appearanceId: 'povrch.malba-bila', colorRef: 'NCS S 0502-Y' });
   c.run('coveringType.update', {
     typeId: 'cov-paint-white',
-    shade: 'NCS S 0502-Y',
     manufacturer: 'Barvy Vzor',
     product: 'Interiér Plus',
   });
+  c.run('appearance.update', { appearanceId: 'povrch.obklad-300x600-bily', colorRef: 'RAL 9016' });
   c.run('coveringType.update', {
     typeId: 'cov-tiling-300x600',
-    shade: 'RAL 9016',
     manufacturer: 'Keramika Vzor',
     product: 'Linea 30×60 lesk',
   });

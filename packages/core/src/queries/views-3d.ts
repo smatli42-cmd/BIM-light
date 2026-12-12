@@ -14,7 +14,8 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
     'všechna), ořezový kvádr (mm, null = vypnutý), projekce, režim zobrazení, slunce (s vypočtenou ' +
     'polohou sunAzimuth / sunAltitude), rovina řezu (cutSectionId = řez projektu, jehož rovinou je oříznutý, ' +
     'null = ruční / bez řezu), mřížka, spárořez (tileJoints: zobrazený, ' +
-    'tileJointsSet: volba pohledu, null = podle stylu), stav vrstev (layers: viditelná / zamčená) ' +
+    'tileJointsSet: volba pohledu, null = podle stylu), povrchové šrafy (surfacePatternsSet: volba ' +
+    'pohledu view3d.setSurfacePatterns, null = podle stylu), stav vrstev (layers: viditelná / zamčená) ' +
     'a dočasné skrytí / izolace (temporary, null = vše).',
   group: 'Zobrazení',
   params: S.object({}, []),
@@ -38,6 +39,7 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
       grid: v.grid,
       tileJoints: showsTileJoints3d(m, v),
       tileJointsSet: v.tileJoints ?? null,
+      surfacePatternsSet: v.surfacePatterns ?? null,
       layersModified: Object.keys(v.local.layerStates ?? {}).length > 0,
       layers: Object.values(m.display.layers).map((l) => ({
         id: l.id,

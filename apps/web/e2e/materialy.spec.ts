@@ -7,12 +7,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('katalog-sraf-materialu / UI', () => {
-  test('knihovna šraf ukáže všech 40 šraf v pořadí z arditu', async ({ page }) => {
+  test('knihovna šraf ukáže všech 40 šraf v pořadí z arditu, modelové povrchy až za nimi (navrh-povrchove-srafy 4.1)', async ({
+    page,
+  }) => {
     await page.getByTestId('tab-hatches').click();
     const items = page.getByTestId('hatch-item');
-    await expect(items).toHaveCount(40);
     await expect(items.first()).toContainText('1. bez šrafy');
-    await expect(items.last()).toContainText('40. Krytina');
+    await expect(items.nth(39)).toContainText('40. Krytina');
+    await expect(items.nth(40)).toBeVisible();
+    await expect(items.nth(40)).toContainText('dílec');
   });
 
   test('panel Materiály: počet, hledání, rozbalení s Použitím a změna šrafy přes příkaz', async ({

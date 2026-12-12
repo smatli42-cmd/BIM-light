@@ -4,6 +4,7 @@ import { computeSchedule } from '../schedule/compute.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { roomTiling, withWaste } from './tiles.ts';
+import { tileLookOf } from '../testing/tile-look.ts';
 
 /** Místnost 4000 × 3000 (vnitřní líce) s dlažbou 600 × 600 bez spáry na střed. */
 function bath(f: Fixture) {
@@ -17,7 +18,8 @@ function bath(f: Fixture) {
   const [typeId] = f.run('coveringType.create', {
     name: 'Dlažba 600',
     kind: 'floor-tiles',
-    tile: { width: 600, height: 600, joint: 0, align: 'center' },
+    appearanceId: tileLookOf(f, { width: 600, height: 600, joint: 0 }),
+    align: 'center',
   });
   f.run('covering.assign', { roomId, place: 'floor', typeId });
   return { walls, roomId: roomId!, typeId: typeId! };

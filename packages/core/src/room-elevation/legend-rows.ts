@@ -6,6 +6,7 @@ import { tileCounts } from '../covering/tiles.ts';
 import { COVERING_KIND_LABELS, type CoveringType } from '../covering/types.ts';
 import type { Model } from '../model/types.ts';
 import type { RoomElevationPanel } from './panels.ts';
+import { coveringTile } from '../covering/look.ts';
 
 export interface LegendRow {
   /** Pořadí v rozpisce (1, 2, …) – značka u vzorku. */
@@ -35,7 +36,7 @@ export function legendRows(model: Model, panels: readonly RoomElevationPanel[]):
   const types = ids.flatMap((id) => (model.coveringTypes[id] ? [model.coveringTypes[id]] : []));
   return types.map((type, i) => {
     const c = counts.get(type.id);
-    const t = c ? type.tile : undefined;
+    const t = c ? coveringTile(model, type) : undefined;
     return {
       mark: String(i + 1),
       type,

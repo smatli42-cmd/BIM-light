@@ -50,6 +50,7 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   display('overrideCombinations', 'Kombinace přepisů a fáze'),
   display('rules', 'Pravidla grafiky'),
   display('hatches', 'Šrafy'),
+  display('appearances', 'Povrchy'),
   {
     key: GLOBALS_PART,
     slot: null,

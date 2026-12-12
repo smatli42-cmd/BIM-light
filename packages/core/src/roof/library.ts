@@ -35,13 +35,39 @@ const SDK = { lambda: 0.22, density: 750, heatCapacity: 1060, mu: 9 };
 
 /** Materiály střech (Dřevo a Sádrokarton se vezmou z projektu podle jména). */
 export const ROOF_MATERIALS: readonly Material[] = [
-  mat('mat-roof-tiles', 'Krytina pálená', 'Ostatní', '#a9533b', 'hatch.krytina'),
-  mat('mat-roof-sheet', 'Krytina plechová', 'Kov', '#4f5a63', 'hatch.kovy'),
-  membrane(mat('mat-roof-membrane', 'Pojistná hydroizolace', 'Izolace', '#3f6f8f', 'hatch.izolace-voda')),
-  membrane(mat('mat-roof-vapour', 'Parozábrana', 'Izolace', '#8a6fa8', 'hatch.izolace-voda')),
-  mat('mat-roof-rafters', 'Krokve s tepelnou izolací', 'Izolace', '#d4b85a', 'hatch.tepelna-izolace'),
-  { ...mat('mat-roof-wood', 'Dřevo', 'Dřevo', '#a8783f', 'hatch.drevo'), ...WOOD },
-  { ...mat('mat-roof-plasterboard', 'Sádrokarton', 'Ostatní', '#cfcfc8', 'hatch.sadrokarton'), ...SDK },
+  {
+    ...mat('mat-roof-tiles', 'Krytina pálená', 'Ostatní', '#a9533b', 'hatch.krytina'),
+    appearanceId: 'povrch.taska-palena',
+  },
+  {
+    ...mat('mat-roof-sheet', 'Krytina plechová', 'Kov', '#4f5a63', 'hatch.kovy'),
+    appearanceId: 'povrch.falc-antracit',
+  },
+  // Povrch u každého materiálu (Rozhodl Code 27): barva povrchu = barva materiálu.
+  {
+    ...membrane(
+      mat('mat-roof-membrane', 'Pojistná hydroizolace', 'Izolace', '#3f6f8f', 'hatch.izolace-voda'),
+    ),
+    appearanceId: 'povrch.pojistna-hydroizolace',
+  },
+  {
+    ...membrane(mat('mat-roof-vapour', 'Parozábrana', 'Izolace', '#8a6fa8', 'hatch.izolace-voda')),
+    appearanceId: 'povrch.parozabrana',
+  },
+  {
+    ...mat('mat-roof-rafters', 'Krokve s tepelnou izolací', 'Izolace', '#d4b85a', 'hatch.tepelna-izolace'),
+    appearanceId: 'povrch.krokve-izolace',
+  },
+  {
+    ...mat('mat-roof-wood', 'Dřevo', 'Dřevo', '#a8783f', 'hatch.drevo'),
+    ...WOOD,
+    appearanceId: 'povrch.drevo',
+  },
+  {
+    ...mat('mat-roof-plasterboard', 'Sádrokarton', 'Ostatní', '#cfcfc8', 'hatch.sadrokarton'),
+    ...SDK,
+    appearanceId: 'povrch.sadrokarton',
+  },
 ];
 
 interface LibraryRoofType {

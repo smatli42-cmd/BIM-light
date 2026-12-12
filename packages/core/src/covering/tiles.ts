@@ -11,6 +11,7 @@ import type { PlanePolygon } from './polygon.ts';
 import { jambOrigin, wrapOrigins } from './tile-links.ts';
 import { partId, partKey, surfaceParts } from './tile-parts.ts';
 import { alignAnchor, bounds, tileLayout, type TileLayout } from './tiling.ts';
+import { coveringTile } from './look.ts';
 import type { CoveringType, TileFormat } from './types.ts';
 
 export interface SurfaceTiling {
@@ -44,16 +45,16 @@ export function tileOriginKey(s: CoveringSurface): string | null {
 /** Typ s formátem dlaždic pro plochu, nebo nic. */
 export function tiledType(model: Model, s: CoveringSurface): CoveringType | null {
   const t = s.typeId ? model.coveringTypes[s.typeId] : undefined;
-  return t?.tile && t.tile.width > 0 && t.tile.height > 0 ? t : null;
+  return t && coveringTile(model, t) ? t : null;
 }
 
 /**
  * Formát pro spárořez: u kazetového podhledu je zadaný rastr os profilů (modul) a spára šířka profilu,
  * kazeta je tedy o profil menší a rozteč = rastr. Ostatní druhy beze změny.
  */
-export function layoutTile(type: CoveringType): TileFormat | null {
-  const t = type.tile;
-  if (!t || t.width <= 0 || t.height <= 0) return null;
+export function layoutTile(model: Model, type: CoveringType): TileFormat | null {
+  const t = coveringTile(model, type);
+  if (!t) return null;
   if (type.kind !== 'ceiling') return t;
   return { ...t, width: Math.max(1, t.width - t.joint), height: Math.max(1, t.height - t.joint) };
 }
@@ -69,7 +70,7 @@ function items(model: Model, room: Room): Item[] {
   const wrap = !!room.coverings?.tileWrap;
   return roomSurfaces(model, room).flatMap((surface) => {
     const type = tiledType(model, surface);
-    const tile = type && layoutTile(type);
+    const tile = type && layoutTile(model, type);
     if (!type || !tile || !surface.polygons.length) return [];
     const base = tileOriginKey(surface);
     const split = surface.place === 'wall' && !!base && (!wrap || !!surface.region);

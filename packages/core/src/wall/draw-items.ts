@@ -35,4 +35,16 @@ export const WALL_ITEMS = [
     line: 'axis',
     defaults: ALWAYS,
   },
+  {
+    key: 'wall.surfacePattern',
+    kind: 'wall',
+    group: 'Stěny',
+    label: 'Povrchová šrafa líce',
+    description:
+      'Pohled a řez za rovinou: povrchová šrafa materiálu krajní vrstvy na líci natočeném k divákovi (prkna, ' +
+      'cihelný obklad) ve skutečných mm (navrh-povrchove-srafy). Pero a barvu dává materiál, typ čáry položka.',
+    views: ['section', 'elevation'],
+    line: 'layer',
+    defaults: ALWAYS,
+  },
 ] as const satisfies readonly DrawItem[];

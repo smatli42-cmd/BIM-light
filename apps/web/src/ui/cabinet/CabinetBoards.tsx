@@ -19,6 +19,7 @@ import { Section } from '../infobox/Section.tsx';
 import { Num, Pick, Seg } from '../stair/StairFields.tsx';
 import { Txt } from './fields.tsx';
 import { OverlayPick } from './OverlayPick.tsx';
+import { PlinthStyle } from './PlinthStyle.tsx';
 
 const ORIENT = [
   ['front', 'Svislý podélný'],
@@ -156,7 +157,7 @@ export function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
         items={roleItems}
         on={(v) => set('role', v)}
       />
-      {/* Sokl stojí vždy čelem (připomínka uživatele 2026-12-11 / 5) – natočení nedává smysl. */}
+      {b.role === 'plinth' && <PlinthStyle s={s} c={c} testid="cabinet-board-plinth-style" />}
       {b.role !== 'plinth' && (
         <Pick
           label="Natočení"

@@ -1,0 +1,54 @@
+/* Výběr povrchu z knihovny povrchů (navrh-povrchove-srafy 4.6): tlačítko, vyskakovací strom s hledáním. */
+.appearance-picker {
+  position: relative;
+  display: inline-block;
+}
+.appearance-chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line-strong);
+  vertical-align: middle;
+}
+.appearance-popup {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  top: 100%;
+  width: 280px;
+  max-height: 360px;
+  overflow: auto;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  border-radius: var(--r);
+}
+.appearance-popup input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+}
+.appearance-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.appearance-item:hover,
+.appearance-item.active {
+  background: var(--hover);
+}
+.appearance-leaf {
+  padding-left: 10px;
+}
+.appearances-panel input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+}
+.appearances-panel .appearance-item[draggable='true'] {
+  cursor: grab;
+}

@@ -8,6 +8,7 @@ import { nearestOrigin } from './tile-frame.ts';
 import { tileLayout } from './tiling.ts';
 import { roomTiling } from './tiles.ts';
 import type { TileFormat } from './types.ts';
+import { tileLookOf } from '../testing/tile-look.ts';
 
 const area = (u: number, v: number): PlanePolygon[] => [{ outer: rect(0, 0, u, v), holes: [] }];
 const tile = (p: Partial<TileFormat>): TileFormat => ({
@@ -84,7 +85,8 @@ describe('rozhodnuti-prvky-stavby / 9: vazba a natočení spárořezu', () => {
     const [typeId] = f.run('coveringType.create', {
       name: 'Dlažba 45',
       kind: 'floor-tiles',
-      tile: { width: 300, height: 300, joint: 3, align: 'axis', rotation: 45 },
+      appearanceId: tileLookOf(f, { width: 300, height: 300, joint: 3, rotation: 45 }),
+      align: 'axis',
     });
     f.run('covering.assign', { roomId, place: 'floor', typeId });
     const floor = roomTiling(f.model, f.model.rooms[roomId!]!).find((t) => t.surface.place === 'floor')!;

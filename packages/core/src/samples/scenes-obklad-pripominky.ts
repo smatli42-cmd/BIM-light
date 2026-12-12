@@ -6,6 +6,7 @@ import { elevationPanels } from '../room-elevation/panels.ts';
 import type { Sample, SampleContext } from './types.ts';
 import { TILE_DRAWING_SCENE } from './scenes-vykres-obkladu.ts';
 import { showerNiche } from './niche.ts';
+import { tileLook } from './scene-helpers.ts';
 
 /** Koupelna z ukázky Výkres obkladu s víc druhy úprav: modrá mozaika, metro, béžová malba. */
 export function richBath(c: SampleContext) {
@@ -22,13 +23,25 @@ export function richBath(c: SampleContext) {
     name: 'Mozaika 50×50 modrá',
     kind: 'tiling',
     materialId: blue,
-    tile: { width: 50, height: 50, joint: 2, jointColor: '#f4f4f4', align: 'corner' },
+    appearanceId: tileLook(c, {
+      name: 'Mozaika skleněná modrá 50 × 50',
+      color: '#6d9ccc',
+      format: { width: 50, height: 50, joint: 2 },
+      lineColor: '#f4f4f4',
+    }),
+    align: 'corner',
   });
   const [metro] = c.run('coveringType.create', {
     name: 'Obklad metro 200×100',
     kind: 'tiling',
     materialId: 'mat-cov-tile-white',
-    tile: { width: 200, height: 100, joint: 2, jointColor: '#a8a8a8', align: 'center', bond: 'half' },
+    appearanceId: tileLook(c, {
+      name: 'Obklad metro bílý 200 × 100',
+      color: '#e6edf0',
+      format: { width: 200, height: 100, joint: 2, bond: 'half' },
+      lineColor: '#a8a8a8',
+    }),
+    align: 'center',
   });
   const panels = elevationPanels(c.model, bath, null, 25).filter((p) => p.wallId);
   const face = (i: number) => {

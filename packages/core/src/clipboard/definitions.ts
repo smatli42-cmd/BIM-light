@@ -23,6 +23,7 @@ export const DEFINITION_SLOTS: readonly string[] = [
   ...RECORD_PARTS.filter((p) => !NOT_DEFS.has(p)),
   'display.layers',
   'display.hatches',
+  'display.appearances',
 ];
 
 /** Úroveň priority spojování materiálu: stejné id, nebo úroveň se stejným názvem; jinak podle kategorie. */

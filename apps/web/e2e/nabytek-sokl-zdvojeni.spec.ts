@@ -48,6 +48,23 @@ test('připomínka uživatele (sokl 6): přepínač Předsazený – sokl přes 
   await expect.poll(async () => (await sokl()).length).toBe(964);
 });
 
+test('STAV-nabytek 83 (připomínka uživatele 2026-12-12): klik na sokl v editoru → Předsazený; líc v líci naložených dvířek, u vložených v líci boků', async ({
+  page,
+}) => {
+  const { id, boards } = await editor(page);
+  const plinth = await frontPoint(page, 400, 40);
+  await page.mouse.click(plinth.x, plinth.y);
+  await page.getByTestId('cabinet-board-plinth-style').getByText('Předsazený').click();
+  const of = async (role: string, gen?: string) =>
+    (await boards()).filter((b) => b.role === role && (!gen || b.gen === gen));
+  await expect.poll(async () => (await of('plinth'))[0]?.length).toBe(1000);
+  const doorY = Math.min(...(await of('door')).map((d) => d.y));
+  expect((await of('plinth'))[0]!.y).toBe(doorY);
+  await run(page, 'cabinet.setSpace', { cabinetId: id, path: [], front: 'doors', overlay: 'inset' });
+  const sideY = (await of('carcass', 'side-l'))[0]!.y;
+  await expect.poll(async () => (await of('plinth'))[0]!.y).toBe(sideY);
+});
+
 test('připomínka uživatele (zdvojená deska 7, po jedné 2026-12-12): Rozdělit dá jednu příčku; Zdvojit na vybrané dá dvě a další klik vrátí jednu; mezera 10 mm', async ({
   page,
 }) => {
