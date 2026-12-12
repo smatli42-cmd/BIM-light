@@ -8,8 +8,9 @@ poradi: 32
 # Typy úprav povrchů
 
 **Typ úpravy povrchu** (IfcCovering) říká, čím je plocha místnosti upravená: malba, štuková / dekorativní
-omítka, stěrka, obklad, dlažba, podlahovina, podhled nebo sokl. Má materiál (barva ve 3D) a u obkladu, dlažby, soklu a kazetového
-podhledu i **formát** – rozměr dlaždice, spáru a její barvu, zarovnání, vazbu a natočení. Ze sady typů
+omítka, stěrka, obklad, dlažba, podlahovina, podhled nebo sokl. Má materiál a **povrch** – ten nese barvu,
+odstín a u obkladu, dlažby, soklu a kazetového podhledu i **formát**: rozměr dlaždice, spáru a její barvu,
+vazbu a natočení. Typ sám drží jen zarovnání spárořezu. Ze sady typů
 a z tvaru místnosti se počítá [spárořez](napoveda:sparorez), plochy i výkazy; nic se nekreslí ručně.
 
 ## Skladba, nebo úprava povrchu?
@@ -33,21 +34,28 @@ a z tvaru místnosti se počítá [spárořez](napoveda:sparorez), plochy i výk
 ## Okno typů úprav
 
 - **Otevřít:** info box místnosti › Povrchy › **Typy úprav…**, nebo pravá lišta › Editor typů › záložka
-  **Povrchy**.
+  **Úpravy povrchů**.
 - **Vlevo** jsou typy projektu seřazené po druzích s počtem místností, které je používají. **+ Nový typ**
   založí typ zvoleného druhu, **Z knihovny úprav** načte vzor (kopie s odkazem na původ, `coveringType.load`).
 - **Uprostřed** je náhled: výsek stěny nebo podlahy v barvě materiálu se spárořezem – stejný výpočet jako
   v půdorysu, ve výkresu obkladu i ve 3D.
-- **Vpravo** jsou vlastnosti: název (přejmenování), druh, materiál, **kód odstínu** (NCS nebo RAL, např.
-  „NCS S 0502-Y“, „RAL 9010“), **výrobce** a **výrobek** a formát. Kód odstínu, výrobce a výrobek jsou jen
-  informace do výpisu povrchových úprav – barvu ve 3D a ve výkresech dál dává materiál. Každá změna pole je jeden příkaz
-  `coveringType.update` a jeden krok Zpět; všechny místnosti s typem se hned přepočítají.
+- **Vpravo** jsou vlastnosti: název (přejmenování), druh, materiál, **povrch** (prázdný = výchozí povrch
+  materiálu), zarovnání, **výrobce** a **výrobek**. Pod nimi sekce **Povrch** s poli povrchu: barva,
+  **kód odstínu** (NCS nebo RAL, např. „NCS S 0502-Y“, „RAL 9010“ – do výpisu povrchových úprav), šrafa,
+  formát a spára, barva spáry, vazba a natočení (viz [Povrchy](napoveda:povrchove-srafy)). Každá změna pole
+  je jeden příkaz (`coveringType.update`, u povrchu `appearance.update`) a jeden krok Zpět; všechny místnosti
+  s typem se hned přepočítají.
+- **Sdílený povrch:** když povrch používá víc materiálů nebo úprav, sekce to napíše („Používá: 1 materiál,
+  2 úpravy“) a změna se projeví u všech. Tlačítko **Vlastní kopie** dá typu jeho vlastní kopii povrchu –
+  pak se formát mění jen u něj.
 - **Kopie** založí nový typ se stejnými vlastnostmi. **Smazat**: nepoužitý typ zmizí hned, používaný chce
   **náhradu** (jiný typ, nebo „bez úpravy“) – stejně jako u materiálů.
 
-## Formát
+## Formát (pole povrchu)
 
-- **Šířka × výška dlaždice** a **spára** v mm; barva spáry kreslí spárořez.
+- **Šířka × výška dlaždice** a **spára** v mm; barva spáry kreslí spárořez. Jiný formát = jiný povrch
+  (vyberte ho v poli Povrch, nebo upravte vlastní kopii). Nový obklad, dlažba a sokl dostanou výchozí
+  povrch druhu z knihovny.
 - **Zarovnání:** od rohu (celá dlaždice v levém dolním rohu plochy), na střed (dlaždice uprostřed),
   na osu spáry (spára uprostřed). Počátek se dál posouvá tažením (viz [spárořez](napoveda:sparorez)).
 - **Vazba:** na střih (spáry průběžné), na půl (každá druhá řada posunutá o půl dlaždice – cihlová vazba),
@@ -59,7 +67,8 @@ a z tvaru místnosti se počítá [spárořez](napoveda:sparorez), plochy i výk
 
 ## Kazetový podhled
 
-Podhled bez formátu je hladký (sádrokarton). Zaškrtnutím **Kazetový podhled (rastr)** dostane rastr profilů:
+Podhled bez formátu je hladký (sádrokarton). Povrchem s dílcem (např. „Kazety minerální bílé 600 × 600“ v poli
+**Povrch**) dostane rastr profilů:
 šířka a délka jsou **osové vzdálenosti profilů** (600 × 600, 600 × 1200), spára je šířka profilu (24 mm).
 Kazety se počítají a kreslí stejně jako dlaždice: rastr je ve 3D na stropě (tlačítko Spáry), ve výkresu
 obkladu celé místnosti jako pohled nahoru (zrcadlově, v orientaci půdorysu), počet kazet (celé + řezané) je
