@@ -26,6 +26,11 @@ const RULES: readonly Rule[] = [
     conditions: [
       { property: 'category', op: 'neq', value: 'furniture' },
       { property: 'category', op: 'neq', value: 'room' },
+      // Anotace (text, popiska, kóty) nešednou – barvu mají z vlastního nastavení nebo stylu
+      // (připomínka uživatele 2026-12-12: „text … je nastaveny jako sedy“).
+      { property: 'category', op: 'neq', value: 'drawing-2d' },
+      { property: 'category', op: 'neq', value: 'label' },
+      { property: 'category', op: 'neq', value: 'dimension' },
     ],
     effect: { lineColor: FURNITURE_COLORS.base, hatch: 'none', fillColor: null, cutPen: 2 },
   },

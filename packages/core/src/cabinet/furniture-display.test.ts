@@ -78,6 +78,39 @@ describe(P, () => {
     expect(pen(cut)).toBeLessThan(pen(thick));
   });
 
+  it(`${P} / připomínka uživatele 2026-12-12 („text … je nastaveny jako sedy“): šedé pravidlo stavby nezasáhne text a popisku – barvu mají z grafiky kategorie nebo vlastní barvy`, () => {
+    const { f, sid } = scene();
+    const make = (shape: Record<string, unknown>) =>
+      f.run('draft.create', { sectionId: sid, shape })[0] as string;
+    const text = make({ kind: 'text', at: vec(0, 2500), text: 'Šatna' });
+    const label = make({ kind: 'label', tip: vec(0, 1000), elbow: vec(400, 1400), text: 'police' });
+    const colors = () => {
+      const ps = drawSection(f.model, sid).primitives;
+      const of = (id: string) =>
+        ps
+          .filter((p) => p.source.elementId === id)
+          .map((p) =>
+            p.kind === 'text'
+              ? p.color
+              : p.kind === 'line'
+                ? p.stroke.color
+                : p.kind === 'fill'
+                  ? p.color
+                  : '',
+          );
+      return { text: of(text), label: of(label) };
+    };
+    const before = colors();
+    f.run('section.update', { sectionId: sid, styleId: F.style });
+    const after = colors();
+    expect(after.text).toEqual(before.text);
+    expect(after.label).toEqual(before.label);
+    for (const c of [...after.text, ...after.label]) expect(c).not.toBe(FURNITURE_COLORS.base);
+    // Vlastní barva položky platí i v Nábytku.
+    f.run('draft.update', { draftIds: [text, label], color: '#c00000' });
+    for (const c of [...colors().text, ...colors().label]) expect(c).toBe('#c00000');
+  });
+
   it(`${P}: doplnění sady je idempotentní (migrace 91 → 92 a nový projekt)`, () => {
     const d = fixture().model.display;
     expect(withFurnitureDisplay(d)).toBe(d);
