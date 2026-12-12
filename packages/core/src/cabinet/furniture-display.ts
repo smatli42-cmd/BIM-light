@@ -1,5 +1,6 @@
 // Sada zobrazení Nábytek (navrh-vykres-interieru 4.3, STAV-interier 5): skupina anotací „Kóty a popisky –
-// nábytek“, pravidla „Nábytek – stavba tence“ a „Nábytek – skříně azurově“, kombinace přepisů a vrstev
+// nábytek“, pravidlo „Nábytek – stavba tence“ (stavba šedě; nábytek černě bez pravidla, kóty modře barvou
+// kót stylu – pokyn uživatele 2026-12-12), kombinace přepisů a vrstev
 // a styl Nábytek 1:25 v jemné podrobnosti. Jen data jako Elektro (electro/display.ts) – žádný zvláštní kód
 // kresby. V ostatních stylech je skupina anotací nábytku skrytá; v Nábytku naopak společné řezy
 // a výškové kóty (rozhodnutí návrhu 4). Stálá id → i pro migraci 91 → 92.
@@ -8,7 +9,6 @@ import type { DisplaySettings, Layer, LayerState, Rule, Style } from '../style/t
 export const FURNITURE_DISPLAY = {
   annotations: 'ann-furniture',
   ruleBase: 'rule-furniture-thin',
-  ruleCabinets: 'rule-furniture-cyan',
   combo: 'combo-furniture',
   layerCombination: 'lc-furniture',
   style: 'style-furniture',
@@ -16,7 +16,7 @@ export const FURNITURE_DISPLAY = {
 const F = FURNITURE_DISPLAY;
 
 /** Barvy sady (hodnoty pravidel, uživatel je změní v Nastavení zobrazení – základ 30). */
-export const FURNITURE_COLORS = { cabinets: '#0096c8', base: '#7a7a7a' } as const;
+export const FURNITURE_COLORS = { base: '#7a7a7a', dimensions: '#1f5fd1' } as const;
 
 const RULES: readonly Rule[] = [
   {
@@ -27,12 +27,6 @@ const RULES: readonly Rule[] = [
       { property: 'category', op: 'neq', value: 'room' },
     ],
     effect: { lineColor: FURNITURE_COLORS.base, hatch: 'none', fillColor: null, cutPen: 2 },
-  },
-  {
-    id: F.ruleCabinets,
-    name: 'Nábytek – skříně azurově',
-    conditions: [{ property: 'category', op: 'eq', value: 'furniture' }],
-    effect: { lineColor: FURNITURE_COLORS.cabinets },
   },
 ];
 
@@ -61,6 +55,8 @@ export const FURNITURE_STYLE: Style = {
     'cabinet.cutBold': { visible: false },
     'cabinet.viewHidden': { visible: true, lineType: 'dashed-fine' },
   },
+  // Kóty modře (pokyn uživatele 2026-12-12: „modre koty nabytku“) – ruční i automatické kóty skříní.
+  dimension: { color: FURNITURE_COLORS.dimensions },
   defaultScale: 25,
   hatchScale: 1,
   defaultAnnotationLayerId: F.annotations,

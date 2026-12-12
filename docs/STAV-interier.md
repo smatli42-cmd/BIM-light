@@ -30,7 +30,8 @@ Akceptační list:
    (Uložit do stylu / Uložit jako nový styl) a přenese balíčkem zobrazení.
 5. **Sada Nábytek** v přepínači sad (za přepínačem): jemná podrobnost, 1:25, skupina anotací
    „Kóty a popisky – nábytek“ (nové anotace v ní), řezy A–A a výškové kóty Projektu skryté, kóty skříní
-   zapnuté, skříně azurově (pravidlo grafiky), řez nábytkem tence.
+   zapnuté, stavba šedě (pravidlo grafiky), nábytek černě, kóty modře (barva kót stylu; pokyn uživatele
+   2026-12-12), řez nábytkem tence.
 6. **Skryté hrany nábytku** (položka stylu, dřív *Dílce za dvířky*): dílce zakryté bližším dílcem
    (dvířky, bokem, zády) čárkovaně – i v pohledu z boku na skříň; zap/vyp, typ čáry (výchozí jemně
    čárkovaná), pero, barva.

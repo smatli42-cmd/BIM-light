@@ -10,8 +10,8 @@ skupiny: []
 texty, popisky a výškové kóty patří tomu pohledu a skupině anotací stylu – v půdorysu se neukážou.
 Zatím za přepínačem `?flags=interier`.
 
-**Sada Nábytek:** v přepínači stylů je styl *Nábytek* (1 : 25, jemná podrobnost, skříně tyrkysově, stavba
-šedě, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tenkou čarou). Má vlastní skupinu anotací
+**Sada Nábytek:** v přepínači stylů je styl *Nábytek* (1 : 25, jemná podrobnost, nábytek černě, stavba
+šedě, kóty modře, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tenkou čarou). Má vlastní skupinu anotací
 *Anotace nábytku*, takže kóty interiéru nepletou výkresy stavby.
 
 **Kóty nábytku běžnou kótou:** stejný nástroj **Kóta** jako u stavby – v půdorysu i v pohledu a řezu.

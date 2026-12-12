@@ -8,6 +8,10 @@ import { FURNITURE_COLORS, FURNITURE_DISPLAY as F, withFurnitureDisplay } from '
 
 const P = 'navrh-vykres-interieru 4.3 / STAV-interier 5';
 
+/** Barva obrysu skříně ve výchozím stylu (bez pravidel nábytku). */
+const thickColor = (xs: readonly { kind: string; stroke?: { color?: string } }[]) =>
+  xs.find((p) => p.kind === 'line')?.stroke?.color;
+
 function scene() {
   const f = fixture();
   const [cid] = f.run('cabinet.create', {
@@ -44,7 +48,7 @@ describe(P, () => {
     }
   });
 
-  it(`${P}: řez ve stylu Nábytek – skříň azurově, kóty skříně zapnuté, řez nábytkem tence`, () => {
+  it(`${P} / pokyn uživatele 2026-12-12: řez ve stylu Nábytek – skříň černě, stavba šedě, kóty modře, řez nábytkem tence`, () => {
     const { f, cid, sid } = scene();
     const thick = drawSection(f.model, sid).primitives.filter(
       (p) => p.source.elementId === cid && p.source.role === 'obrys',
@@ -53,7 +57,17 @@ describe(P, () => {
     const ps = drawSection(f.model, sid).primitives;
     const cut = ps.filter((p) => p.source.elementId === cid && p.source.role === 'obrys');
     expect(cut.length).toBeGreaterThan(0);
-    for (const p of cut) if (p.kind === 'line') expect(p.stroke.color).toBe(FURNITURE_COLORS.cabinets);
+    // „cerne cary nabytku“: žádné pravidlo nábytku nepřebarvuje (černá z grafiky), stavba šedá.
+    for (const p of cut) if (p.kind === 'line') expect(p.stroke.color).toBe(thickColor(thick));
+    expect(
+      Object.values(f.model.display.rules).filter((r) => r.id.startsWith('rule-furniture')),
+    ).toHaveLength(1);
+    // „modre koty nabytku“: Barva kót stylu Nábytek, i u automatických kót skříně.
+    const dimLines = ps.filter(
+      (p) => p.kind === 'line' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
+    );
+    expect(dimLines.length).toBeGreaterThan(0);
+    for (const p of dimLines) if (p.kind === 'line') expect(p.stroke.color).toBe(FURNITURE_COLORS.dimensions);
     const pen = (xs: typeof cut) => Math.max(...xs.map((p) => (p.kind === 'line' ? p.stroke.pen : 0)));
     expect(pen(cut)).toBeLessThan(pen(thick));
     expect(ps.some((p) => String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`))).toBe(true);
@@ -70,7 +84,7 @@ describe(P, () => {
       (p) => p.kind === 'line' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
     );
     expect(dims.length).toBeGreaterThan(0);
-    for (const p of dims) if (p.kind === 'line') expect(p.stroke.color).not.toBe(FURNITURE_COLORS.cabinets);
+    for (const p of dims) if (p.kind === 'line') expect(p.stroke.color).toBe(FURNITURE_COLORS.dimensions);
     f.run('style.setDimensionSettings', { styleId: F.style, settings: { linePen: 4 } });
     const line = drawSection(f.model, sid).primitives.find(
       (p) =>
