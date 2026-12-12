@@ -41,6 +41,14 @@ export function CabinetIntro({ s, f }: { s: Session; f: CabinetForm }) {
         off={!f.plinthOn}
         on={(v) => set({ plinth: v })}
       />
+      {f.plinthOn && (
+        <IntroCheck
+          label="Předsazený sokl (přes celou šířku, v líci dvířek)"
+          testid="new-cab-plinth-flush"
+          on={f.plinthFlush}
+          set={(v) => set({ plinthFlush: v })}
+        />
+      )}
       <IntroCheck label="Záda" testid="new-cab-back" on={f.back} set={(v) => set({ back: v })} />
     </TypeIntro>
   );

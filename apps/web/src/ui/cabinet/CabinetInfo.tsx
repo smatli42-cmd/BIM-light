@@ -1,6 +1,7 @@
 // Skříň v info boxu (návrh nábytku N1): u nástroje Skříň výchozí rozměry pomůcky korpus, u vybrané skříně
 // označení a název, rozměry (korpus – dílce se přegenerují), poloha, role dílců a seznam dílců s vybraným
 // dílcem. Hodnoty jdou do příkazů cabinet.* (jeden krok Zpět).
+import { PlinthStyle } from './PlinthStyle.tsx';
 import { CabinetFillers } from './CabinetFillers.tsx';
 import { cabinetBox, type Cabinet } from '@bim-light/core';
 import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
@@ -64,12 +65,6 @@ export function NewCabinetInfo({ s }: { s: Session }) {
   );
 }
 
-/** Sokl (připomínka uživatele – sokl 6): zapuštěný za čely, nebo předsazený v líci čel přes celou šířku. */
-const PLINTH = [
-  ['recessed', 'Sokl zapuštěný'],
-  ['flush', 'Předsazený'],
-] as const;
-
 /** Rozměry korpusu (bez dolištování – připomínka uživatele 2026-12-11 / 6). */
 const DIMS = [
   ['width', 'Šířka', 'dx'],
@@ -96,14 +91,7 @@ function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
         />
       ))}
       <Num label="Sokl" testid="cabinet-plinth" value={k?.plinth ?? 0} on={(v) => set('plinth', v)} />
-      {(k?.plinth ?? 0) > 0 && (
-        <Seg
-          testid="cabinet-plinth-style"
-          value={k?.plinthStyle ?? 'recessed'}
-          items={PLINTH}
-          on={(v) => set('plinthStyle', v)}
-        />
-      )}
+      <PlinthStyle s={s} c={c} testid="cabinet-plinth-style" />
       <Num
         label="Počet polic"
         testid="cabinet-shelves"

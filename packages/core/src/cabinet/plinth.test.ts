@@ -34,11 +34,58 @@ describe('sokl zapuštěný / předsazený', () => {
     f.run('cabinet.setCorpus', { cabinetId: id, plinthStyle: 'recessed' });
     expect(sokl().x).toBe(18);
   });
+});
 
-  it(`${P}: předsazený bez dvířek leží před korpusem (líc korpusu + tloušťka soklu)`, () => {
-    const { f, id, sokl } = cab(0);
+// Líc předsazeného soklu (Rozhodl Code, STAV-nabytek 83 – připomínka uživatele 2026-12-12): naložená nebo
+// polonaložená dvířka nad soklem → líc soklu v líci dvířek; vložená nebo bez dvířek → v líci korpusu (boky
+// pak stojí na soklu); smíšená čela nad soklem → podle nejvíc předsazeného. Vždy přes celou šířku skříně.
+describe('předsazený sokl – líc podle čel nad soklem', () => {
+  const Q = 'STAV-nabytek 83 (připomínka uživatele 2026-12-12)';
+  const flush = (doors: number, overlay?: string) => {
+    const k = cab(doors);
+    if (overlay) k.f.run('cabinet.setSpace', { cabinetId: k.id, path: [], front: 'doors', overlay });
+    k.f.run('cabinet.setCorpus', { cabinetId: k.id, plinthStyle: 'flush' });
+    const side = () => k.c().boards.find((b) => b.gen === 'side-l')!;
+    const door = () => k.c().boards.filter((b) => b.role === 'door');
+    return { ...k, side, door };
+  };
+
+  for (const overlay of ['full', 'half'])
+    it(`${Q}: pant ${overlay} – líc soklu = líc dvířek, přes celou šířku před boky (boky až na podlahu)`, () => {
+      const { sokl, side, door } = flush(2, overlay);
+      expect(sokl().y).toBe(Math.min(...door().map((d) => d.y)));
+      expect([sokl().x, sokl().length]).toEqual([0, 1000]);
+      expect(sokl().y + sokl().thickness).toBeLessThanOrEqual(side().y);
+      expect(side().z).toBe(0);
+    });
+
+  it(`${Q}: vložená dvířka – líc soklu = líc korpusu (boků), přes celou šířku; boky stojí na soklu`, () => {
+    const { sokl, side } = flush(2, 'inset');
+    expect([sokl().y, sokl().x, sokl().length]).toEqual([side().y, 0, 1000]);
+    expect([side().z, side().width]).toEqual([80, 1920]);
+  });
+
+  it(`${Q}: bez dvířek – líc soklu = líc korpusu (y 0), přes celou šířku; boky stojí na soklu`, () => {
+    const { sokl, side } = flush(0);
+    expect([sokl().y, sokl().x, sokl().length]).toEqual([0, 0, 1000]);
+    expect(side().z).toBe(80);
+  });
+
+  it(`${Q}: smíšená čela nad soklem (vlevo vložená, vpravo naložená) – podle nejvíc předsazeného`, () => {
+    const { f, id, c, sokl } = cab(0);
+    f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'door', overlay: 'inset' });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [1], front: 'door', overlay: 'full' });
     f.run('cabinet.setCorpus', { cabinetId: id, plinthStyle: 'flush' });
-    expect(sokl().y).toBe(-18);
+    const doors = c().boards.filter((b) => b.role === 'door');
+    expect(sokl().y).toBe(Math.min(...doors.map((d) => d.y)));
+    expect(sokl().length).toBe(1000);
+  });
+
+  it(`${Q}: zpět na zapuštěný – boky znovu až na podlahu`, () => {
+    const { f, id, side } = flush(2, 'inset');
+    f.run('cabinet.setCorpus', { cabinetId: id, plinthStyle: 'recessed' });
+    expect(side().z).toBe(0);
   });
 });
 
