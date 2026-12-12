@@ -98,3 +98,54 @@ Akceptační list (návrh, bod 7 P2):
 
 - Výchozí materiál plechu se hledá podle názvu „Ocel“ (záloha: první kov projektu).
 - Výpočet použití materiálu prochází i všechny prvky (oplechování) – u velkého modelu ověřit rychlost.
+
+## P3 – vpusti, přepady a kontrola odvodnění (2026-12-12)
+
+Větev `nahledy/odvodneni` (vychází z `nahledy/atika`), přepínač `?flags=odvodneni`, scéna `?ukazka=odvodneni`.
+Akceptační list (návrh, bod 7 P3):
+
+1. **Typy vpustí a výkaz.** `drainType.create {name: 'V1', kind: 'double', diameter: 100}` a
+   `drain.update {drainIds, typeId}`: dvě vpusti typu V1 (dvouúrovňová DN 100) a jedna V2 (vyhřívaná DN 125)
+   → výkaz „Výpis vpustí“ (zdroj Vpusti) má dva řádky: V1 dvouúrovňová DN 100, 2 ks; V2 vyhřívaná DN 125, 1 ks.
+   Vpusť bez typu je ve výkazu „bez typu“ se svým DN.
+2. **Pojistný přepad.** `scupper.place {wallId}` u atiky střechy s jednou vpustí: ve stěně vznikne průchozí
+   otvor 200 × 100 s výplní chrlič (vyložení 150 mm), osazený v místě nejnižšího povrchu střechy podél atiky;
+   spodní hrana 50 mm nad povrchem v tom místě. Půdorys kreslí chrlič přes atiku se šipkou ven.
+3. **Kontrola – počet vpustí.** Střecha s jednou vpustí bez přepadu → `roof.drainageCheck` (a `model.check`)
+   hlásí `drainCount` „Jen 1 vpusť a žádný pojistný přepad“. Přepad v atice nebo druhá vpusť hlášku odstraní.
+4. **Kontrola – vpusť u atiky.** Vpusť 600 mm od líce atiky (nebo od otvoru v desce) → `drainEdge`
+   „Vpusť je 600 mm od atiky – má být aspoň 1000 mm“.
+5. **Kontrola – plocha k vpusti.** Deska 30 × 20 m, jedna vpusť DN 100 a přepad → `drainArea` „K vpusti V1
+   teče 600 m² – mez 250 m² (DN 100)“. Mez roste s plochou průřezu (DN 125 → 391 m²).
+6. **Kontrola – spády.** Spád 1,5 % → `slope` „Spád 1,5 % je pod 1,75 %“; ruční úžlabí se spádem 0,3 %
+   → `valley` „Úžlabí má spád 0,3 % – nejméně 0,5 %“. Spád 2 % a úžlabí jehlanů (1,41 %) hlášky nemají.
+7. **Kontrola – přepad.** Přepad se spodní hranou 200 mm nad povrchem a vytažení hydroizolace 150 → `scupper`
+   „Přepad je 200 mm nad povrchem, hydroizolace je vytažená jen 150 mm“. Hranice kontrol 3–7 nastaví
+   `project.setDrainageRules` (spád 1,75 %, úžlabí 0,5 %, odstup 1000 mm, plocha 250 m² na DN 100).
+8. **Dělicí čáry spádu.** `slab.addDrainageLine {slabId, kind, a, b, slope?}` (jako Revit Split Line, ale
+   spádem): `valley` úžlabí – voda z boků stéká k čáře a po ní k nižšímu konci se spádem `slope`;
+   `counter` kontraspád u překážky – počítá se jako úžlabí podél ní; `ridge` hřbet – vodorovný ve výšce
+   nejvyššího bodu pod ním, boky se spádem `slope`. Půdorys a dotaz `slab.drainage` ukáží nové hřbety, úžlabí
+   a šipky; výška povrchu je spojitá (žádný schod). `slab.removeDrainageLine {slabId, index}` čáru smaže.
+   AI: krok scénáře „přidej úžlabí, přepad a zkontroluj odvodnění“ – stejný výsledek jako myš.
+
+### Rozhodl Code P3 (k potvrzení, vše nastavitelné)
+
+1. Typ vpusti je položka projektu (`model.drainTypes`: název = značka, druh, DN); vpusť na něj odkazuje
+   `typeId`. Druhy: jednoúrovňová, dvouúrovňová, vyhřívaná, podtlaková. DN vpusti s typem bere typ.
+2. Přepad je **otvor ve stěně s výplní chrlič** (`Opening.scupper`, základ 19), ne nový prvek: hostitel je
+   atika, otvor ji vyřízne v řezu, 3D i půdorysu. Výchozí 200 × 100, spodní hrana 50 mm nad povrchem
+   v nejnižším místě u atiky, vyložení 150 mm (praxe výrobců chrličů). Chrlič se ve 3D zatím nekreslí, jen
+   otvor; IFC otvor bez výplně.
+3. Přepad patří střeše, jejíž atikou je hostitelská stěna. „Výš než vytažení“ = spodní hrana přepadu nad
+   nejnižším povrchem u atik střechy víc než vytažení hydroizolace (voda vystoupá k přepadu).
+4. Mez plochy k vpusti je orientační bez hydraulického výpočtu: 250 m² pro DN 100 (intenzita deště
+   0,03 l/s·m², vpusť DN 100 asi 7,5 l/s, ČSN 75 6760), u jiného DN úměrně ploše průřezu. Plocha k vpusti =
+   plochy spádu, které k ní tečou (úžlabí k vpusti u svého nižšího konce).
+5. Odstup vpusti 1 m se měří k hranám střechy u atik a k otvorům a ostrovům desky (prostupy).
+6. Kontraspád se počítá stejně jako úžlabí (voda podél překážky k nižšímu konci), liší se názvem a značkou
+   ve výkresu. Výchozí spád úžlabí = hlavní spád / √2 (jako úžlabí jehlanu), boky hřbetu = hlavní spád.
+7. Hlášky odvodnění jsou varování (nebrání), jdou do `model.check` i do sekce Spád v info boxu.
+8. Přepínač `odvodneni` schová ovládání (nástroj Přepad, čáry v sekci Spád, typ vpusti, hlášky v info boxu);
+   data (`drainTypes`, `drainage.lines`, `scupper`) a kresba z nich jsou bez přepínače – proto náhled
+   `nahledy/odvodneni` (SCHEMA +1).
