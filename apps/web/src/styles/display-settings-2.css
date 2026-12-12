@@ -169,3 +169,13 @@
 .ds-style-field input[type='number'] {
   width: 4.5em;
 }
+
+/* Vlastní měřítko 1 : N (ScaleSelect) */
+.scale-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.scale-custom input {
+  width: 64px;
+}

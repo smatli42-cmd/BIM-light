@@ -2,11 +2,12 @@
 // podrobnosti, kombinace vrstev (✎ = upravit ji v panelu Vrstvy), kombinace přepisů, výchozí filtr
 // rekonstrukce, výchozí měřítko, šrafy, skupina anotací pro nové kóty, pořadí a skrytí v přepínači sad.
 // Každá změna = příkaz style.setOptions (stejný, jaký pošle AI); správu stylu přidává StyleManage.tsx.
-import { DEFAULT_SCALES, DETAIL_NAMES, orderedStyles, type Detail, type Style } from '@bim-light/core';
+import { DETAIL_NAMES, orderedStyles, type Detail, type Style } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import type { Session } from '../../session/session.ts';
 import { editLayerCombination } from '../layers-edit.ts';
 import { closeDisplaySettings } from './state.ts';
+import { ScaleSelect } from '../ScaleSelect.tsx';
 
 type Option = readonly [value: string, label: string];
 
@@ -40,18 +41,14 @@ function Field(props: {
 const DETAILS: readonly Detail[] = ['coarse', 'medium', 'fine'];
 
 /** Nabídky výběru z nastavení zobrazení projektu. */
-function choices(s: Session, style: Style) {
+function choices(s: Session) {
   const d = s.model.display;
   const combos = Object.values(d.overrideCombinations);
-  const scales = DEFAULT_SCALES.includes(style.defaultScale as never)
-    ? DEFAULT_SCALES
-    : [...DEFAULT_SCALES, style.defaultScale];
   return {
     details: DETAILS.map((x): Option => [x, DETAIL_NAMES[x]]),
     layers: Object.values(d.layerCombinations).map((c): Option => [c.id, c.name]),
     overrides: combos.filter((c) => !c.phase).map((c): Option => [c.id, c.name]),
     phases: [['', 'Vše'] as Option, ...combos.filter((c) => c.phase).map((c): Option => [c.id, c.name])],
-    scales: scales.map((x): Option => [String(x), `1:${x}`]),
     groups: Object.values(d.layers)
       .filter((l) => l.kind === 'annotation')
       .map((l): Option => [l.id, l.name]),
@@ -106,7 +103,7 @@ interface FieldSpec {
 
 /** Výběrová pole nabídky stylu v pořadí nákresu (návrh 2.3). */
 function fieldSpecs(s: Session, style: Style): FieldSpec[] {
-  const c = choices(s, style);
+  const c = choices(s);
   return [
     {
       label: 'Předloha podrobnosti',
@@ -135,13 +132,6 @@ function fieldSpecs(s: Session, style: Style): FieldSpec[] {
       value: style.phaseFilterId ?? '',
       options: c.phases,
       patch: (v) => ({ phaseFilterId: v || null }),
-    },
-    {
-      label: 'Výchozí měřítko',
-      testid: 'scale',
-      value: String(style.defaultScale),
-      options: c.scales,
-      patch: (v) => ({ defaultScale: Number(v) }),
     },
     {
       label: 'Kóty do',
@@ -197,6 +187,14 @@ export function StyleOptions({ s, style }: { s: Session; style: Style }) {
           )}
         </Field>
       ))}
+      <label class="ds-style-field">
+        <span>Výchozí měřítko</span>
+        <ScaleSelect
+          testid="ds-style-scale"
+          value={style.defaultScale}
+          onPick={(defaultScale) => s.run('style.setOptions', { styleId: style.id, defaultScale })}
+        />
+      </label>
       <HatchField s={s} style={style} />
       <Order s={s} style={style} />
     </div>

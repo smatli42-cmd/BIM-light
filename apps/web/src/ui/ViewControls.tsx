@@ -3,13 +3,13 @@
 // Vše přes příkazy. Rozmístění v okně: koncepce rozhraní, část 2 (A, E, G).
 import {
   activeAnnotationLayer,
-  DEFAULT_SCALES,
   isViewModified,
   orderedStyles,
   styleOfView,
   switcherStyles,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { ScaleSelect } from './ScaleSelect.tsx';
 import type { Session } from '../session/session.ts';
 import { currentSet, switchSet } from '../session/sets.ts';
 import { openInActive } from '../session/windows.ts';
@@ -58,24 +58,7 @@ export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
   );
 }
 
-export function ScaleSelect(props: { value: number; onPick: (v: number) => void; testid: string }) {
-  const scales = DEFAULT_SCALES.includes(props.value as never)
-    ? DEFAULT_SCALES
-    : [...DEFAULT_SCALES, props.value];
-  return (
-    <select
-      data-testid={props.testid}
-      value={props.value}
-      onChange={(e) => props.onPick(Number(e.currentTarget.value))}
-    >
-      {scales.map((v) => (
-        <option key={v} value={v}>
-          1:{v}
-        </option>
-      ))}
-    </select>
-  );
-}
+export { ScaleSelect };
 
 /**
  * Přepínač sad (koncepce rozhraní, část 4): překreslí pracovní okno stylem sady a filtruje Obsah. Stav

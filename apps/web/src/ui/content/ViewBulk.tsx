@@ -1,6 +1,6 @@
 // Hromadné změny vybraných pohledů (návrh šablon a pohledů 3.2): styl, měřítko, složka, Vrátit k stylu,
 // zamknout / odemknout a přenést úpravy z vybraného pohledu (kapátko). Vše jedním příkazem = jeden krok Zpět.
-import { DEFAULT_SCALES, orderedStyles, viewDiff, type Id } from '@bim-light/core';
+import { SCALE_CHOICES, orderedStyles, viewDiff, type Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
 /** Styl a měřítko pro všechny vybrané pohledy (prázdná volba = beze změny). */
@@ -25,7 +25,7 @@ function BulkSelects({ s, many }: { s: Session; many: (p: Record<string, unknown
         onChange={(e) => e.currentTarget.value && many({ scale: Number(e.currentTarget.value) })}
       >
         <option value="">Měřítko…</option>
-        {DEFAULT_SCALES.map((v) => (
+        {SCALE_CHOICES.map((v) => (
           <option key={v} value={v}>
             1:{v}
           </option>
