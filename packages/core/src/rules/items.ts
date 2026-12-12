@@ -1,6 +1,7 @@
 // Společné funkce nad registrem druhů (revize 01-10): „všechny prvky modelu“, „prvek podle id“, „prvky
 // podlaží“. Záznamy zůstávají v modelu oddělené (tvar souboru se nemění); služby se ptají tady místo
 // vlastního výčtu částí modelu.
+import type { Item as FurnitureItem } from '../item/types.ts';
 import type { Beam } from '../beam/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { CompositionTag } from '../composition-tag/types.ts';
@@ -38,6 +39,7 @@ export interface KindRecords {
   stair: Stair;
   railing: Railing;
   cabinet: Cabinet;
+  item: FurnitureItem;
   roofFrame: RoofFrame;
   dormer: Dormer;
   opening: Opening;

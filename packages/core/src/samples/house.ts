@@ -221,6 +221,9 @@ export const HOUSE: Sample = {
       name: 'Šatní skříň',
     });
     houseCladding(c);
+    // Volný nábytek (předměty P1): postel čelem ke stěně ložnice, jídelní stůl se 4 židlemi v kuchyni.
+    c.run('item.place', { template: 'bed', storeyId: c.storeyId, point: vec(9000, 3925) });
+    c.run('item.place', { template: 'table', storeyId: c.storeyId, point: vec(5250, 7450) });
   },
 };
 

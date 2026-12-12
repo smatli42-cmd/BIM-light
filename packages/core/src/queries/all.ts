@@ -94,6 +94,7 @@ import {
   furnitureCatalogQuery,
 } from './cabinets.ts';
 import { cabinetSpaces } from './cabinet-spaces.ts';
+import { itemList, itemTemplates } from './items.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { clipboardInspect, clipboardPack } from './clipboard.ts';
@@ -172,6 +173,8 @@ export const CORE_QUERIES = [
   cabinetAutoDimsQuery,
   cabinetSpaces,
   cabinetPartsQuery,
+  itemTemplates,
+  itemList,
   roofFramePreview,
   roofFrameTrusses,
   beamTypeList,

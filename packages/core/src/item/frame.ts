@@ -1,0 +1,52 @@
+// Soustava předmětu: vkládací bod = střed zadní hrany, osa x po šířce, osa y od zad k čelu (při natočení 0
+// míří čelo k −y projektu), zrcadlení obrátí osu x. Tvar ze šablony podle parametrů kusu.
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { templateOf } from './templates/index.ts';
+import type { Item, ItemShape, ItemType } from './types.ts';
+
+export interface ItemFrame {
+  readonly origin: Vec2;
+  /** Jednotkový směr osy x (šířka, se zrcadlením). */
+  readonly ex: Vec2;
+  /** Jednotkový směr osy y (od zad k čelu). */
+  readonly ey: Vec2;
+  readonly width: number;
+  /** Výška spodku nad ±0 (podlaží + elevation). */
+  readonly z0: number;
+}
+
+export const itemTypeOf = (m: Model, it: Item): ItemType | undefined => m.itemTypes?.[it.typeId];
+
+/** Tvar kusu ze šablony typu a parametrů kusu; null = typ chybí. */
+export function itemShape(m: Model, it: Item): ItemShape | null {
+  const t = itemTypeOf(m, it);
+  return t ? templateOf(t.source.template).build(it.params) : null;
+}
+
+export function itemFrame(m: Model, it: Item, width: number): ItemFrame {
+  const a = (it.rotation * Math.PI) / 180;
+  const ey = { x: Math.sin(a), y: -Math.cos(a) };
+  const right = { x: Math.cos(a), y: Math.sin(a) };
+  const ex = it.mirrored ? { x: -right.x, y: -right.y } : right;
+  return { origin: it.point, ex, ey, width, z0: (m.storeys[it.storeyId]?.elevation ?? 0) + it.elevation };
+}
+
+/** Bod soustavy předmětu (x od levého kraje, y od zad) v půdorysu. */
+export const itemToPlan = (f: ItemFrame, x: number, y: number): Vec2 => ({
+  x: f.origin.x + f.ex.x * (x - f.width / 2) + f.ey.x * y,
+  y: f.origin.y + f.ex.y * (x - f.width / 2) + f.ey.y * y,
+});
+
+/** Obrys kusu v půdorysu (obdélník š × h). */
+export function itemOutline(m: Model, it: Item): Vec2[] {
+  const s = itemShape(m, it);
+  if (!s) return [];
+  const f = itemFrame(m, it, s.width);
+  return [
+    itemToPlan(f, 0, 0),
+    itemToPlan(f, s.width, 0),
+    itemToPlan(f, s.width, s.depth),
+    itemToPlan(f, 0, s.depth),
+  ];
+}

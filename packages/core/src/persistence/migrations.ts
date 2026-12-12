@@ -1,4 +1,5 @@
 // Seznam migrací projektu (vyčleněno z project-file.ts kvůli velikosti, základ 33). Nová migrace = řádek zde.
+import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import { projectV24toV25 } from '../style/migrate-v8.ts';
 import { projectV15toV16 } from '../composition/migrate-v15.ts';
@@ -221,6 +222,8 @@ const STEPS: Migrations = {
   // povrchu odkazuje na povrch (`appearanceId`, `align`) místo vlastního `tile` a `shade`, povrch má `format`
   // a `scale` (Rozhodl Code 24) – nic se nepřevádí (pokyn 2026-12-09).
   89: (data) => data,
+  // 90 → 91 (vývojová fáze): předměty – volný nábytek P1 – bez převodu dat, jen prázdné seznamy.
+  90: (p) => withItems(p),
 };
 
 /**

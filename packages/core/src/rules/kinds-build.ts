@@ -101,6 +101,17 @@ export const BUILD_KINDS = {
     groupMember: 'cabinet',
     viewHide: 'self',
   },
+  /** Předmět – volný nábytek (návrh volného nábytku P1): kus se šablonou; typ = výchozí parametry a materiály. */
+  item: {
+    ...PLAIN_RULES,
+    part: 'items',
+    category: 'furniture',
+    home: 'storey',
+    typePart: 'itemTypes',
+    selectionKey: 'itemIds',
+    groupMember: 'item',
+    viewHide: 'self',
+  },
   /** Krov (S4b): nastavení generátoru na střeše; kreslí, vybírají a posouvají se jeho trámy, ne on. */
   roofFrame: {
     ...PLAIN_RULES,

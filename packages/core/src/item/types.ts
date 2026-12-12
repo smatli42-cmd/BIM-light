@@ -1,0 +1,101 @@
+// Předmět – volný nábytek (návrh docs/navrh-volny-nabytek.md, etapa P1): jeden kus v půdorysu (bod, natočení,
+// zrcadlení, podlaží). Rozměry a parametry jsou u kusu (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“, jako
+// Archicad); typ předmětu dává výchozí parametry nových kusů a materiály podle role. Tvar bere ze šablony
+// (parametry → 3D tělesa + 2D značky); `kind` a `source` nechávají místo pro doplňky (I2) a zařizovací
+// předměty (I3) se symbolem.
+import type { GraphicEffect } from '../style/types.ts';
+import type { Id } from '../ids/index.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Status, VariantRef } from '../model/types.ts';
+
+/** Druh předmětu: nábytek, doplněk (I2), zařizovací předmět (I3). */
+export type ItemKind = 'furniture' | 'accessory' | 'fixture';
+
+/** Šablony etapy P1. */
+export const ITEM_TEMPLATES = ['chair', 'table', 'sofa', 'bed'] as const;
+export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
+
+/** Hodnota parametru šablony: číslo (mm, kusy), volba (text) nebo ano / ne. */
+export type ItemParamValue = number | string | boolean;
+export type ItemParams = Readonly<Record<string, ItemParamValue>>;
+
+/** Zdroj tvaru: šablona (P1); později symbol knihovny (I2, I3) a import (P5). */
+export interface ItemSource {
+  readonly template: ItemTemplateId;
+}
+
+/** Typ předmětu – položka projektu: šablona, výchozí parametry nových kusů, materiály podle role. */
+export interface ItemType {
+  readonly id: Id;
+  readonly name: string;
+  /** Označení do výkazu a popisky (Ž1, S1…). */
+  readonly mark: string;
+  readonly kind: ItemKind;
+  readonly source: ItemSource;
+  readonly params: ItemParams;
+  /** Role materiálu šablony → materiál projektu (null = bez materiálu). */
+  readonly materials: Readonly<Record<string, Id | null>>;
+}
+
+/** Předmět – jeden kus. */
+export interface Item {
+  readonly id: Id;
+  readonly ifcClass: 'IfcFurniture';
+  readonly category: 'furniture';
+  readonly discipline: string;
+  readonly status: Status;
+  readonly variant: VariantRef;
+  readonly typeId: Id;
+  readonly storeyId: Id;
+  /** Vkládací bod = střed zadní hrany (předmět stojí zády ke stěně, čelo do místnosti). */
+  readonly point: Vec2;
+  /** Natočení čela od osy −y projektu (pohled shora, čelo dolů), ve stupních proti směru hodin. */
+  readonly rotation: number;
+  /** Zrcadlení podle osy předmětu (lehátko vlevo ↔ vpravo). */
+  readonly mirrored: boolean;
+  /** Spodek nad podlahou podlaží (mm). */
+  readonly elevation: number;
+  /** Parametry kusu (úplná sada šablony – rozhodnutí uživatele 2026-12-12). */
+  readonly params: ItemParams;
+  readonly graphicOverride?: GraphicEffect;
+}
+
+/** Role čáry značky (pero a typ čáry z funkce grafiky – položky kresby item.*). */
+export type ItemLineRole = 'outline' | 'inner' | 'hidden';
+
+/** Čára značky v mm skutečné velikosti v soustavě značky. */
+export interface ItemLine {
+  readonly points: readonly Vec2[];
+  readonly closed: boolean;
+  readonly role: ItemLineRole;
+}
+
+/** Kvádr tělesa v soustavě předmětu (x po šířce od levého kraje, y od zad dopředu, z od spodku). */
+export interface ItemBox {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly dx: number;
+  readonly dy: number;
+  readonly dz: number;
+  /** Role materiálu šablony. */
+  readonly role: string;
+}
+
+export type ItemDetail = 'coarse' | 'medium' | 'fine';
+/** Značka ve třech podrobnostech. */
+export type ItemSymbol = Readonly<Record<ItemDetail, readonly ItemLine[]>>;
+
+/**
+ * Výstup šablony: tělesa a značky. Půdorys (x po šířce, y od zad k čelu), zepředu (x zleva doprava při pohledu
+ * na čelo, y = výška) a z boku (zleva, x od čela k zádům, y = výška).
+ */
+export interface ItemShape {
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly boxes: readonly ItemBox[];
+  readonly plan: ItemSymbol;
+  readonly front: ItemSymbol;
+  readonly side: ItemSymbol;
+}

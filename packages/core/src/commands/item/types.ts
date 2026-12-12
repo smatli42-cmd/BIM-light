@@ -1,0 +1,150 @@
+// Typy předmětů (návrh volného nábytku 5, základ 21): typ = šablona, výchozí parametry nových kusů, materiály
+// podle role a označení. Změna rozměru kusu typ nemění (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“).
+import type { Id } from '../../ids/index.ts';
+import { templateOf } from '../../item/templates/index.ts';
+import type { ItemParams, ItemTemplateId, ItemType } from '../../item/types.ts';
+import type { Model } from '../../model/types.ts';
+import { ensureMaterial } from '../cabinet/shared.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import {
+  checkedParams,
+  GROUP,
+  itemTypeOf,
+  nextMark,
+  PARAMS_SCHEMA,
+  putItemType,
+  TEMPLATE_SCHEMA,
+} from './shared.ts';
+
+/** Nový typ ze šablony: materiály rolí z knihovny (načtou se do projektu). */
+export function newItemType(
+  model: Model,
+  ctx: CommandContext,
+  template: ItemTemplateId,
+  o: { name?: string; mark?: string; params?: ItemParams },
+): { model: Model; type: ItemType } {
+  const t = templateOf(template);
+  let m = model;
+  const materials: Record<string, Id | null> = {};
+  for (const r of t.roles) {
+    const got = r.material ? ensureMaterial(m, r.material, ctx.newId) : { model: m, id: null };
+    m = got.model;
+    materials[r.key] = got.id;
+  }
+  const type: ItemType = {
+    id: ctx.newId(),
+    name: o.name?.trim() || t.name,
+    mark: o.mark ?? nextMark(m, template),
+    kind: 'furniture',
+    source: { template },
+    params: checkedParams(template, o.params ?? {}),
+    materials,
+  };
+  return { model: putItemType(m, type), type };
+}
+
+export const itemTypeCreate = defineCommand<{
+  template: ItemTemplateId;
+  name?: string;
+  mark?: string;
+  params?: ItemParams;
+}>({
+  name: 'itemType.create',
+  label: 'Nový typ předmětu',
+  description:
+    'Založí typ předmětu (volný nábytek) ze šablony template s výchozími parametry params pro nové kusy. ' +
+    'Označení mark se doplní samo (Ž1, S1, P1, L1). Parametry a rozsahy šablon vypíše dotaz item.templates.',
+  group: GROUP,
+  examples: [{ template: 'table', name: 'Jídelní stůl', params: { width: 1800, chairs: 6 } }],
+  params: S.object(
+    {
+      template: TEMPLATE_SCHEMA,
+      name: { type: 'string', description: 'název typu' },
+      mark: { type: 'string', description: 'označení typu' },
+      params: PARAMS_SCHEMA,
+    },
+    ['template'],
+  ),
+  run(model, p, ctx) {
+    const r = newItemType(model, ctx, p.template, p);
+    return { model: r.model, created: [r.type.id] };
+  },
+});
+
+export const itemTypeUpdate = defineCommand<{
+  typeId: Id;
+  name?: string;
+  mark?: string;
+  params?: ItemParams;
+  materials?: Record<string, Id | null>;
+}>({
+  name: 'itemType.update',
+  label: 'Upravit typ předmětu',
+  description:
+    'Změní název, označení, výchozí parametry (jen pro nové kusy – vložené kusy si nesou vlastní) nebo ' +
+    'materiály rolí typu předmětu (role vypíše item.templates; null = bez materiálu).',
+  group: GROUP,
+  params: S.object(
+    {
+      typeId: S.id,
+      name: { type: 'string', description: 'název typu' },
+      mark: { type: 'string', description: 'označení typu' },
+      params: PARAMS_SCHEMA,
+      materials: { type: 'object', description: 'role → id materiálu nebo null' },
+    },
+    ['typeId'],
+  ),
+  run(model, p) {
+    const t = itemTypeOf(model, p.typeId);
+    const roles = templateOf(t.source.template).roles.map((r) => r.key);
+    for (const [k, v] of Object.entries(p.materials ?? {})) {
+      if (!roles.includes(k))
+        fail('invalid-params', `materials: šablona nemá roli ${k} (má ${roles.join(', ')})`);
+      if (v !== null && !model.materials[v]) fail('not-found', `Materiál ${v} neexistuje`);
+    }
+    const name = p.name?.trim();
+    if (p.name !== undefined && !name) fail('invalid-params', 'name: typ předmětu potřebuje název');
+    const next: ItemType = {
+      ...t,
+      ...(name && { name }),
+      ...(p.mark !== undefined && { mark: p.mark }),
+      ...(p.params && { params: checkedParams(t.source.template, t.params, p.params) }),
+      ...(p.materials && { materials: { ...t.materials, ...p.materials } }),
+    };
+    return { model: putItemType(model, next) };
+  },
+});
+
+export const itemTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
+  name: 'itemType.duplicate',
+  label: 'Duplikovat typ předmětu',
+  description: 'Kopie typu předmětu s novým označením (a názvem name); vrací id nového typu.',
+  group: GROUP,
+  params: S.object({ typeId: S.id, name: { type: 'string', description: 'název kopie' } }, ['typeId']),
+  run(model, p, ctx) {
+    const t = itemTypeOf(model, p.typeId);
+    const copy: ItemType = {
+      ...t,
+      id: ctx.newId(),
+      name: p.name?.trim() || `${t.name} (kopie)`,
+      mark: nextMark(model, t.source.template),
+    };
+    return { model: putItemType(model, copy), created: [copy.id] };
+  },
+});
+
+export const itemTypeDelete = defineCommand<{ typeId: Id }>({
+  name: 'itemType.delete',
+  label: 'Smazat typ předmětu',
+  description: 'Smaže typ předmětu; typ, podle kterého jsou vložené kusy, smazat nejde (nejdřív smaž kusy).',
+  group: GROUP,
+  params: S.object({ typeId: S.id }, ['typeId']),
+  run(model, { typeId }) {
+    itemTypeOf(model, typeId);
+    const used = Object.values(model.items).filter((i) => i.typeId === typeId).length;
+    if (used) fail('invalid-params', `Typ předmětu je použitý (${used} ks) – nejdřív smaž nebo přepni kusy`);
+    const { [typeId]: _gone, ...rest } = model.itemTypes;
+    return { model: { ...model, itemTypes: rest } };
+  },
+});

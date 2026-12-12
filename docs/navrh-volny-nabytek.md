@@ -272,6 +272,10 @@ a dveřmi (později hlášení jako u schodiště).
 
 ## 7. Otázka pro uživatele
 
+**Rozhodnutí uživatele 2026-12-12: „Ano, u kusu“.** Rozměry a parametry jsou u každého kusu (jako
+Archicad). Typ dává výchozí předvolbu parametrů pro nové kusy, materiály podle role a styl. Změna rozměru
+tažením nebo v info boxu nevytváří nový typ. Tím se mění Rozhodl Code 1 (`instanceParams` odpadá).
+
 **Mají být rozměry nábytku vlastností každého kusu (jako Archicad – každou židli změníš zvlášť), nebo typu
 (jako Revit – změna typu „Židle J1“ změní všechny stejné židle a výkaz je sečte)?** Návrh počítá s typem
 a s výjimkou pro délku stolu a pohovky (Rozhodl Code 1).

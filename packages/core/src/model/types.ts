@@ -1,5 +1,6 @@
 // Model ve tvaru IFC (základy 1–3, 9, 17): Projekt → Budova → Podlaží → prvek.
 // Vše jsou čistá JSON data v mm; mění se jen příkazy (základ 6).
+import type { Item, ItemType } from '../item/types.ts';
 import type { Composition } from '../composition/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Material } from '../material/types.ts';
@@ -40,7 +41,7 @@ import type { ProjectInfo } from '../project-info/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 90;
+export const SCHEMA_VERSION = 91;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -189,6 +190,10 @@ export interface Model {
   readonly cabinets: Readonly<Record<Id, Cabinet>>;
   /** Knihovna skříní (typy skříní, připomínka uživatele 2026-12-11 – 2): uložená těla skříní k vložení. */
   readonly cabinetTypes: Readonly<Record<Id, CabinetType>>;
+  /** Předměty – volný nábytek (návrh volného nábytku P1, IfcFurniture): kus se šablonou a parametry. */
+  readonly items: Readonly<Record<Id, Item>>;
+  /** Typy předmětů: šablona, výchozí parametry nových kusů, materiály podle role. */
+  readonly itemTypes: Readonly<Record<Id, ItemType>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

@@ -3,6 +3,7 @@
 // Okno Nastavení zobrazení, příkaz display.setItems, dotaz display.items i schéma balíčku se generují odsud.
 import { BEAM_ITEMS } from '../../beam/draw-items.ts';
 import { CABINET_ITEMS } from '../../cabinet/draw-items.ts';
+import { ITEM_DRAW_ITEMS } from '../../item/draw-items.ts';
 import { DIMENSION_ITEMS } from '../../dimension/draw-items.ts';
 import { OPENING_ITEMS } from '../../opening/draw-items.ts';
 import { RAILING_ITEMS } from '../../railing/draw-items.ts';
@@ -27,6 +28,7 @@ const ALL = [
   ...STAIR_ITEMS,
   ...RAILING_ITEMS,
   ...CABINET_ITEMS,
+  ...ITEM_DRAW_ITEMS,
   ...DIMENSION_ITEMS,
   ...BEAM_ITEMS,
   ...ROOM_ITEMS,

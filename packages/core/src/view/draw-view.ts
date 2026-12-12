@@ -36,6 +36,7 @@ import { drawRooms } from '../room/draw-view.ts';
 import { drawStairs } from '../stair/draw-view.ts';
 import { drawRailings } from '../railing/draw-view.ts';
 import { drawCabinets } from '../cabinet/draw-view.ts';
+import { drawItems } from '../item/draw-view.ts';
 import { drawTileJoints } from '../covering/draw-joints.ts';
 import { drawSectionMarks } from '../section/mark.ts';
 import { drawPlanLevels } from '../level-dim/plan.ts';
@@ -192,6 +193,7 @@ export function drawView(input: Model, viewId: Id, options: DrawOptions = {}): D
     ...part('stair', () => drawStairs(model, view, log, drawLookup(model, view))),
     ...part('railing', () => drawRailings(model, view, log)),
     ...part('cabinet', () => drawCabinets(model, view, log)),
+    ...part('item', () => drawItems(model, view, log)),
     ...part('room', () => drawTileJoints(model, view, log)),
     ...part('slab', () => drawPlanSurfacePatterns(model, view, log)),
     ...part('wall', () => drawWalls(model, view, merge, structure)),
