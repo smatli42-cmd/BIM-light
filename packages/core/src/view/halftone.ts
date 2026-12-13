@@ -6,7 +6,7 @@ import type { Category } from '../model/categories.ts';
 import { ANNOTATION_KINDS } from '../rules/kinds-annot.ts';
 import { layerForSubject, layerPath, type LayerSubject } from '../style/layer-tree.ts';
 import type { DisplaySettings, Layer } from '../style/types.ts';
-import { layerState } from './effective.ts';
+import { comboLayerState, layerState } from './effective.ts';
 import type { GraphicView } from './types.ts';
 
 export interface HalftoneOrigin {
@@ -42,8 +42,7 @@ export function halftoneOrigin(
   for (const layer of group ? [...path, group] : path) {
     if (!layerState(display, view, layer.id).halftone) continue;
     // Z pohledu jen tehdy, když šedou zapnul pohled (ne když v něm má vrstva jen jiný zámek).
-    const combo = display.layerCombinations[display.styles[view.styleId]?.layerCombinationId ?? ''];
-    return { layer, local: !combo?.states[layer.id]?.halftone };
+    return { layer, local: !comboLayerState(display, view, layer.id).halftone };
   }
   return null;
 }

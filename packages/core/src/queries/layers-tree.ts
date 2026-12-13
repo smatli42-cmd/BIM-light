@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import { modeOf } from '../style/layer-mode.ts';
 import { layerDepth } from '../style/layer-tree.ts';
 import { layerCounts } from '../view/layer-counts.ts';
-import { layerState, styleOfView, treeLayerState } from '../view/effective.ts';
+import { layerCombinationOf, layerState, treeLayerState } from '../view/effective.ts';
 import type { GraphicView } from '../view/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -22,8 +22,7 @@ function viewOf(m: Model, id: Id): { view: GraphicView; storeyId: Id | null } {
 
 function sourceOf(m: Model, v: GraphicView, layerId: Id): 'view' | 'style' | 'default' {
   if (v.local.layerStates?.[layerId]) return 'view';
-  const combo = m.display.layerCombinations[styleOfView(m.display, v).layerCombinationId];
-  return combo?.states[layerId] ? 'style' : 'default';
+  return layerCombinationOf(m.display, v)?.states[layerId] ? 'style' : 'default';
 }
 
 export const layersTree = defineQuery<{ viewId?: Id }, unknown>({
@@ -34,7 +33,7 @@ export const layersTree = defineQuery<{ viewId?: Id }, unknown>({
     'nábytku / Řezy zařizovacích předmětů, Kóty, Výškové kóty, Popisky, Texty, Čáry a šrafy) a skupiny ' +
     'anotací (kind annotation). U každé: id, key, name, parentId, depth. S viewId navíc vlastní stav ' +
     '(visible, locked, halftone; mode = normal / halftone = šedá / hidden) a jeho zdroj (source: view = místní úprava pohledu, style = kombinace stylu, ' +
-    'default = vidět), účinnou viditelnost a stav po cestě stromu (effectiveVisible, effectiveMode – šedý rodič zešedne děti) a počet prvků (count). Skrýt ' +
+    'default = vidět; style = kombinace vrstev pohledu, viz layerCombination.list), účinnou viditelnost a stav po cestě stromu (effectiveVisible, effectiveMode – šedý rodič zešedne děti) a počet prvků (count). Skrýt ' +
     'uzel v pohledu: view.setLayerStates (mode: hidden / halftone / normal); skrytý rodič skryje i děti. Proč je ' +
     'prvek šedý: element.graphics › why (zdroj „vrstva … – šedá“).',
   group: 'Zobrazení',

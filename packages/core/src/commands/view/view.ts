@@ -63,7 +63,8 @@ export const viewSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
   name: 'view.setStyle',
   label: 'Přepnout styl',
   description:
-    'Přepne styl pohledu jedním klikem. Místní úpravy se zruší, aktivní skupina anotací bude podle stylu.',
+    'Přepne styl pohledu jedním klikem. Místní úpravy se zruší, aktivní skupina anotací i kombinace ' +
+    'vrstev budou podle stylu (výchozí kombinace stylu).',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, styleId: S.id }, ['viewId', 'styleId']),
   run(model, p) {
@@ -73,6 +74,7 @@ export const viewSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
       styleId: p.styleId,
       local: {},
       activeAnnotationLayerId: null,
+      layerCombinationId: null,
     }));
   },
 });
@@ -123,10 +125,7 @@ export const viewSetLayerState = defineCommand<{
   run(model, p) {
     if (!model.display.layers[p.layerId]) fail('not-found', 'Vrstva neexistuje');
     return changeLocal(model, p.viewId, (v) => {
-      const combo =
-        model.display.layerCombinations[model.display.styles[v.styleId]?.layerCombinationId ?? ''];
-      const cur = v.local.layerStates?.[p.layerId] ??
-        combo?.states[p.layerId] ?? { visible: true, locked: false };
+      const cur = layerState(model.display, v, p.layerId);
       const next = patchLayerState(cur, p);
       return { ...v, local: { ...v.local, layerStates: { ...v.local.layerStates, [p.layerId]: next } } };
     });
@@ -186,27 +185,6 @@ export const viewSetOverrideCombination = defineCommand<{ viewId: Id; combinatio
     return changeLocal(model, p.viewId, (v) => {
       const { overrideCombinationId: _old, ...local } = v.local;
       return { ...v, local: id === null ? local : { ...local, overrideCombinationId: id } };
-    });
-  },
-});
-
-export const viewSetLayerCombination = defineCommand<{ viewId: Id; combinationId: Id | null }>({
-  name: 'view.setLayerCombination',
-  label: 'Kombinace vrstev',
-  description:
-    'Nastaví pohledu kombinaci vrstev (které vrstvy jsou vidět a zamčené) jako místní úpravu stylu; ' +
-    'null = podle stylu pohledu.',
-  group: 'Zobrazení',
-  params: S.object({ viewId: S.id, combinationId: { oneOf: [S.id, { type: 'null' }] } }, [
-    'viewId',
-    'combinationId',
-  ]),
-  run(model, p) {
-    const combo = p.combinationId ? model.display.layerCombinations[p.combinationId] : null;
-    if (p.combinationId && !combo) fail('not-found', 'Kombinace vrstev neexistuje');
-    return changeLocal(model, p.viewId, (v) => {
-      const { layerStates: _drop, ...rest } = v.local;
-      return { ...v, local: combo ? { ...rest, layerStates: { ...combo.states } } : rest };
     });
   },
 });

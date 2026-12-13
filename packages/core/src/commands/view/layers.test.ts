@@ -10,10 +10,20 @@ describe('koncepce-rozhrani / 2 G: vrstvy a průchozí materiál v okně', () =>
     const combo =
       Object.values(f.model.display.layerCombinations)[1] ??
       Object.values(f.model.display.layerCombinations)[0];
+    // H1b (pokyn uživatele 2026-12-13): pohled si kombinaci pamatuje, místní úpravy se zruší.
+    f.run('view.setLayerState', {
+      viewId: f.viewId,
+      layerId: Object.keys(combo!.states)[0]!,
+      visible: false,
+    });
     f.run('view.setLayerCombination', { viewId: f.viewId, combinationId: combo!.id });
-    expect(f.model.views[f.viewId]?.local.layerStates).toEqual(combo!.states);
+    const v = f.model.views[f.viewId]!;
+    expect(v.layerCombinationId).toBe(combo!.id);
+    expect(v.local.layerStates).toBeUndefined();
+    for (const [id, st] of Object.entries(combo!.states))
+      expect(layerState(f.model.display, v, id)).toEqual(st);
     f.run('view.setLayerCombination', { viewId: f.viewId, combinationId: null });
-    expect(f.model.views[f.viewId]?.local.layerStates).toBeUndefined();
+    expect(f.model.views[f.viewId]?.layerCombinationId).toBeNull();
   });
 
   it('hromadná změna vrstev je jeden krok Zpět', () => {

@@ -2,7 +2,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Category } from '../model/categories.ts';
 import type { Model } from '../model/types.ts';
-import type { Detail, DisplaySettings, Layer, LayerState, Style } from '../style/types.ts';
+import type { Detail, DisplaySettings, Layer, LayerCombination, LayerState, Style } from '../style/types.ts';
 import { bothStates, layerForSubject, pathState, type LayerSubject } from '../style/layer-tree.ts';
 import type { GraphicView, View } from './types.ts';
 
@@ -12,12 +12,22 @@ export function styleOfView(display: DisplaySettings, view: GraphicView): Style 
   return style;
 }
 
-/** Stav vrstvy v pohledu: místní úprava, jinak kombinace vrstev stylu, jinak viditelná. */
+/** Kombinace vrstev pohledu: vybraná v pohledu (H1b), jinak výchozí kombinace stylu. */
+export function layerCombinationOf(
+  display: DisplaySettings,
+  view: GraphicView,
+): LayerCombination | undefined {
+  const own = view.layerCombinationId ? display.layerCombinations[view.layerCombinationId] : undefined;
+  return own ?? display.layerCombinations[display.styles[view.styleId]?.layerCombinationId ?? ''];
+}
+
+/** Stav vrstvy v kombinaci pohledu (bez místní úpravy); chybí = viditelná. */
+export const comboLayerState = (display: DisplaySettings, view: GraphicView, layerId: Id): LayerState =>
+  layerCombinationOf(display, view)?.states[layerId] ?? { visible: true, locked: false };
+
+/** Stav vrstvy v pohledu: místní úprava, jinak kombinace vrstev pohledu (stylu), jinak viditelná. */
 export function layerState(display: DisplaySettings, view: GraphicView, layerId: Id): LayerState {
-  const local = view.local.layerStates?.[layerId];
-  if (local) return local;
-  const combo = display.layerCombinations[styleOfView(display, view).layerCombinationId];
-  return combo?.states[layerId] ?? { visible: true, locked: false };
+  return view.local.layerStates?.[layerId] ?? comboLayerState(display, view, layerId);
 }
 
 /** Filtr rekonstrukce pohledu „Vše“ výslovně – i když má styl výchozí fázi (návrh šablon a pohledů 2.1). */

@@ -43,4 +43,29 @@ describe(`AI scénář: ${P} / stav vrstvy Normální – Šedá – Skrytá`, (
     c.ai.call('view.setLayerState', { ...v, layerId: node('walls').id, mode: 'normal' });
     expect(node('walls.walls').effectiveMode).toBe('normal');
   });
+
+  it(`${P} / pokyn uživatele 2026-12-13: „ulož to jako kombinaci Kontrola stavby a vrať se k Studii“`, () => {
+    const c = start();
+    const v = { viewId: c.viewId };
+    type Combo = { id: string; name: string; defaultOf: string[]; views: number; active?: boolean };
+    type List = { combinations: Combo[]; modified: boolean };
+    const list = () => c.ai.call<List>('layerCombination.list', v);
+    const tree = () => c.ai.call<Node[]>('layers.tree', v);
+    const slabs = must(tree().find((n) => n.key === 'slabs')).id;
+    const styles = () => JSON.stringify(c.ai.call('style.summary', {}));
+    const before = styles();
+
+    c.ai.call('view.setLayerState', { ...v, layerId: slabs, mode: 'halftone' });
+    expect(list().modified).toBe(true);
+    const [id] = c.ai.call<string[]>('layerCombination.create', { ...v, name: 'Kontrola stavby' });
+    const saved = must(list().combinations.find((x) => x.id === id));
+    expect(saved).toMatchObject({ active: true, views: 1, defaultOf: [] });
+    expect(list().modified).toBe(false);
+    expect(styles()).toBe(before);
+
+    // Zpět na výchozí kombinaci stylu (Studie) – šedé desky zmizí, kombinace zůstane uložená.
+    c.ai.call('view.setLayerCombination', { ...v, combinationId: null });
+    expect(must(tree().find((n) => n.key === 'slabs')).mode).toBe('normal');
+    expect(list().combinations.find((x) => x.active)?.defaultOf.length).toBeGreaterThan(0);
+  });
 });

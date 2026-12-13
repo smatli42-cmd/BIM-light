@@ -103,11 +103,12 @@ export function LayerGroup({ s }: { s: Session }) {
   const combos = [
     {
       label: 'podle stylu',
-      checked: !s.view.local.layerStates,
+      checked: !s.view.layerCombinationId,
       onPick: () => s.run('view.setLayerCombination', { viewId: s.view.id, combinationId: null }),
     },
     ...Object.values(d.layerCombinations).map((c) => ({
       label: c.name,
+      checked: s.view.layerCombinationId === c.id,
       onPick: () => s.run('view.setLayerCombination', { viewId: s.view.id, combinationId: c.id }),
     })),
   ];

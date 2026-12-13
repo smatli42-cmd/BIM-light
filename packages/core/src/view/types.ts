@@ -24,7 +24,14 @@ export interface ViewLocalOverrides {
 /** Co z pohledu potřebuje funkce grafiky (půdorys i 3D pohled): styl, místní úpravy, fáze, přepisy. */
 export type GraphicView = Pick<
   View,
-  'name' | 'styleId' | 'local' | 'elementOverrides' | 'phaseFilterId' | 'temporary' | 'hiddenElements'
+  | 'name'
+  | 'styleId'
+  | 'local'
+  | 'elementOverrides'
+  | 'phaseFilterId'
+  | 'temporary'
+  | 'hiddenElements'
+  | 'layerCombinationId'
 >;
 
 export interface View {
@@ -54,6 +61,11 @@ export interface View {
    * Platí vedle grafických přepisů a má před nimi přednost (vzor Arditu / Archicadu, 2026-11-26).
    */
   readonly phaseFilterId: Id | null;
+  /**
+   * Kombinace vrstev pohledu (H1b, pokyn uživatele 2026-12-13 – jako Archicad: kombinace nezávislé na stylech);
+   * chybí nebo null = výchozí kombinace stylu. Místní úpravy vrstev platí nad ní.
+   */
+  readonly layerCombinationId?: Id | null;
   /**
    * Dočasné skrytí / izolace prvků v okně (Revit HH / HI / HR); chybí nebo null = vše. Jen zobrazení,
    * nepovinné (starší projekty bez migrace).
