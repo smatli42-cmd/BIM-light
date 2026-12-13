@@ -79,3 +79,30 @@ export function shownHatchStates(
   }
   return out;
 }
+
+/** Id uzlu šraf v projektu; null = projekt uzel nemá. */
+export const hatchNodeId = (display: DisplaySettings, part: HatchPart): Id | null =>
+  nodeOf(display, HATCH_LAYER_KEYS[part])?.id ?? null;
+
+/** Je uzel šraf v pohledu vidět (Normální nebo Šedá)? Jediný vypínač spárořezu a povrchových šraf (H1c). */
+export const hatchShown = (display: DisplaySettings, view: GraphicView, part: HatchPart): boolean =>
+  hatchLayerMode(display, view, part)?.mode !== 'hidden';
+
+/**
+ * Místní stavy vrstev pohledu po tlačítku Spáry / Povrchové šrafy (zkratka vrstvy, ne druhý vypínač): true =
+ * uzel i rodiče vidět, false = uzel Skrytá, null = uzel zpět podle kombinace stylu.
+ */
+export function switchedHatchStates(
+  display: DisplaySettings,
+  view: GraphicView,
+  part: HatchPart,
+  visible: boolean | null,
+): Readonly<Record<Id, LayerState>> {
+  const local = view.local.layerStates ?? {};
+  const node = nodeOf(display, HATCH_LAYER_KEYS[part]);
+  if (!node) return local;
+  if (visible) return { ...local, ...shownHatchStates(display, view, part) };
+  const { [node.id]: _old, ...rest } = local;
+  if (visible === null) return rest;
+  return { ...rest, [node.id]: { ...layerState(display, view, node.id), visible: false } };
+}

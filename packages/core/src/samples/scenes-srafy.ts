@@ -41,6 +41,9 @@ function hatchesSetup(c: SampleContext): void {
   if (project) c.run('view.setStyle', { viewId: c.viewId, styleId: project.id });
   // Barva podlahy jen v tomto pohledu (výchozí styly ji nekreslí, připomínka 13. 12.).
   c.run('display.setItems', { viewId: c.viewId, items: { 'covering.floorFill': { visible: true } } });
+  // 3D pohledy: Spárořez Normální i ve Studii (její výchozí kombinace ho skrývá; připomínka 13. 12.).
+  for (const v of Object.values(c.model.views3d))
+    c.run('view3d.setTileJoints', { viewId: v.id, visible: true });
   const surface = layerByKey(c, 'hatches.surface');
   const all = layerByKey(c, 'hatches');
   if (surface) c.run('view.setLayerState', { viewId: c.viewId, layerId: surface, mode: 'halftone' });

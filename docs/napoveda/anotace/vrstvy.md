@@ -47,8 +47,10 @@ zmizí z terasy, obkladu i krytiny; **Šedá** prolne čáry šraf s bílou (per
 šrafy se nevybírají. Totéž jde vypnout v **Nastavení zobrazení › skupina Šrafy** pro celý styl (sloupec
 stylu) nebo jen pro pohled (*Tento pohled*); povrchové šrafy jdou vypnout i po kategoriích (stěny, desky,
 střechy). Vyber stěnu a v info boxu › *Zobrazení › Šrafa* uvidíš, co šrafu skrylo. Šrafy platí i **ve 3D**
-(textura cihel a tašek, spáry obkladu); tlačítka *Spáry* a *Povrchové šrafy* v liště 3D okna jsou zkratka –
-zapnutí odkryje i skrytou vrstvu. Panel Vrstvy řídí okno, které je právě otevřené: v pohledu (fasádě), řezu nebo
+(textura cihel a tašek, spáry obkladu); tlačítka *Spáry* a *Povrchové šrafy* v liště 3D okna jen přepnou
+stav téže vrstvy. **Co vrstva ukazuje, to platí:** *Spárořez* Normální = spáry se kreslí v každém stylu.
+Styl *Studie* má Spárořez ve své výchozí kombinaci Skrytý – spáry zapneš jedním klikem na oko u
+*Šrafy › Spárořez* (jen v tomto okně), nebo v kombinaci vrstev stylu pro všechna okna se stylem. Panel Vrstvy řídí okno, které je právě otevřené: v pohledu (fasádě), řezu nebo
 výkresu obkladu mění jeho vrstvy, ne půdorys. Vyzkoušej na [ukázce šraf](ukazka:srafy).
 
 ## Úpravy povrchů

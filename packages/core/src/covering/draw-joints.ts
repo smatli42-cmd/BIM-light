@@ -1,29 +1,29 @@
 // Spárořez dlažby v půdorysu (prvky stavby 9): osy spár podlah místností jako tenké čáry. Pero, barva a
 // viditelnost vždy z funkce grafiky (základ 11) – kategorie úprav povrchů (vrstva Desky), barva spáry typu
-// je vlastní výchozí grafika (patro 1). Zapíná se ve stylu (`tileJoints`); výchozí jen u střední a jemné
-// podrobnosti (styl Projekt), Studie spárořez nekreslí.
+// je vlastní výchozí grafika (patro 1). Jediný vypínač je vrstva Šrafy › Spárořez (pokyn uživatele 13. 12.:
+// „Normální = vidím“); Studie ji má ve své výchozí kombinaci skrytou (style/presets/joint-layers.ts).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { FINISH_ITEM_KEY } from '../hatch/draw-items.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { finishJoint } from '../style/hatch-graphics.ts';
-import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
-import { hatchLayerMode } from '../view/hatch-layers.ts';
+import { categoryState } from '../view/effective.ts';
+import { hatchShown } from '../view/hatch-layers.ts';
 import type { GraphicView, View } from '../view/types.ts';
 import type { View3d } from '../view-3d/types.ts';
 import { coveringFacts } from './color.ts';
 import { roomTiling } from './tiles.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
-/** Kreslí pohled spárořez? Volba stylu, jinak podle podrobnosti pohledu (hrubá ne). */
+/**
+ * Kreslí pohled spárořez? Podle vrstvy Šrafy › Spárořez (Skrytá = ne; styl dává jen výchozí stav kombinace).
+ * Hrubá podrobnost zvolená přímo v okně (`local.detail`, základ 5) spáry vypne – je vidět v jeho nastavení.
+ */
 export const showsTileJoints = (model: Model, view: GraphicView): boolean =>
-  styleOfView(model.display, view).tileJoints ?? detailOf(model.display, view) !== 'coarse';
+  view.local.detail !== 'coarse' && hatchShown(model.display, view, 'finish');
 
-/** Kreslí 3D pohled spárořez? Volba pohledu (`view3d.setTileJoints`), jinak jako půdorys podle stylu. */
-/** Kreslí 3D pohled spárořez? Volba pohledu (tlačítko Spáry), jinak styl; skrytý Šrafy › Spárořez vždy ne. */
-export const showsTileJoints3d = (model: Model, view: View3d): boolean =>
-  (view.tileJoints ?? showsTileJoints(model, view)) &&
-  hatchLayerMode(model.display, view, 'finish')?.mode !== 'hidden';
+/** Kreslí 3D pohled spárořez? Stejně jako půdorys: vrstva Šrafy › Spárořez (tlačítko Spáry je její zkratka). */
+export const showsTileJoints3d = (model: Model, view: View3d): boolean => showsTileJoints(model, view);
 
 export function drawTileJoints(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!showsTileJoints(model, view)) return [];

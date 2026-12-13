@@ -21,16 +21,17 @@ function tryRun(f: Fixture, name: string, params: unknown): string | null {
 }
 
 describe('navrh-povrchove-srafy – pojistky z kontroly rozdílu P1–P4', () => {
-  it('5 (P4): tlačítko 3D svítí podle stylu – Elektro bez volby nekreslí, volba true ano, Projekt ano', () => {
+  it('5 (P4) / H1c pokyn uživatele 13. 12.: tlačítko 3D = vrstva Povrchové šrafy – Elektro ji má ve výchozí kombinaci skrytou, tlačítko ji odkryje, Projekt vidět', () => {
     const f = fixture();
     const [id] = f.run('view3d.create', { name: 'Elektro 3D', styleId: styleId(f, 'Elektro') });
-    const v = f.model.views3d[id!] as View3d;
-    expect(showsSurfacePatterns3d(f.model, v)).toBe(false);
-    expect(showsSurfacePatterns3d(f.model, { ...v, surfacePatterns: true })).toBe(true);
-    expect(showsSurfacePatterns3d(f.model, { ...v, styleId: styleId(f, 'Projekt') })).toBe(true);
-    expect(
-      showsSurfacePatterns3d(f.model, { ...v, styleId: styleId(f, 'Projekt'), surfacePatterns: false }),
-    ).toBe(false);
+    const v = () => f.model.views3d[id!] as View3d;
+    expect(showsSurfacePatterns3d(f.model, v())).toBe(false);
+    f.run('view3d.setSurfacePatterns', { viewId: id, visible: true });
+    expect(showsSurfacePatterns3d(f.model, v())).toBe(true);
+    f.run('view3d.setSurfacePatterns', { viewId: id, visible: null });
+    expect(showsSurfacePatterns3d(f.model, { ...v(), styleId: styleId(f, 'Projekt') })).toBe(true);
+    f.run('view3d.setSurfacePatterns', { viewId: id, visible: false });
+    expect(showsSurfacePatterns3d(f.model, { ...v(), styleId: styleId(f, 'Projekt') })).toBe(false);
   });
 
   it('4.2: odkaz materiálu i přetření na neexistující povrch hlásí kontrola celistvosti', () => {

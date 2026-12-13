@@ -2,7 +2,18 @@
 import { S } from '../commands/schema.ts';
 import { showsTileJoints3d } from '../covering/draw-joints.ts';
 import { sunOf } from '../sun/position.ts';
+import { showsSurfacePatterns3d } from '../surface-pattern/element-3d.ts';
 import { layerState } from '../view/effective.ts';
+import { hatchNodeId, type HatchPart } from '../view/hatch-layers.ts';
+import type { Model } from '../model/types.ts';
+import type { View3d } from '../view-3d/types.ts';
+
+/** Místní stav uzlu šraf v pohledu (vidět / skrytý), null = podle kombinace stylu. */
+function localShown(m: Model, v: View3d, part: HatchPart): boolean | null {
+  const id = hatchNodeId(m.display, part);
+  const st = id ? v.local.layerStates?.[id] : undefined;
+  return st ? st.visible : null;
+}
 import { defineQuery } from './types.ts';
 import { view3dCutSectionId } from '../view-3d/cut-section.ts';
 
@@ -14,8 +25,9 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
     'všechna), ořezový kvádr (mm, null = vypnutý), projekce, režim zobrazení, slunce (s vypočtenou ' +
     'polohou sunAzimuth / sunAltitude), rovina řezu (cutSectionId = řez projektu, jehož rovinou je oříznutý, ' +
     'null = ruční / bez řezu), mřížka, spárořez (tileJoints: zobrazený, ' +
-    'tileJointsSet: volba pohledu, null = podle stylu), povrchové šrafy (surfacePatternsSet: volba ' +
-    'pohledu view3d.setSurfacePatterns, null = podle stylu), stav vrstev (layers: viditelná / zamčená) ' +
+    'tileJointsSet: místní stav vrstvy Šrafy › Spárořez v pohledu, null = podle kombinace stylu), povrchové ' +
+    'šrafy (surfacePatterns: zobrazené, surfacePatternsSet: místní stav vrstvy Šrafy › Povrchové šrafy, null = ' +
+    'podle kombinace stylu), stav vrstev (layers: viditelná / zamčená) ' +
     'a dočasné skrytí / izolace (temporary, null = vše).',
   group: 'Zobrazení',
   params: S.object({}, []),
@@ -38,8 +50,9 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
       cutSectionId: view3dCutSectionId(m, v),
       grid: v.grid,
       tileJoints: showsTileJoints3d(m, v),
-      tileJointsSet: v.tileJoints ?? null,
-      surfacePatternsSet: v.surfacePatterns ?? null,
+      tileJointsSet: localShown(m, v, 'finish'),
+      surfacePatterns: showsSurfacePatterns3d(m, v),
+      surfacePatternsSet: localShown(m, v, 'surface'),
       layersModified: Object.keys(v.local.layerStates ?? {}).length > 0,
       layers: Object.values(m.display.layers).map((l) => ({
         id: l.id,

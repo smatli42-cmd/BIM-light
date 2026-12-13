@@ -8,6 +8,11 @@ const view = Object.values(model.views3d)[0]!;
 const lines = (m: Model, v: View3d) => surfacePatternLines(m, v, modelSolids(m, v));
 const category = (m: Model, id: string) => m.elements[id]?.category;
 
+const layer = <V extends { local: { layerStates?: object } }>(v: V, key: string, visible: boolean): V => ({
+  ...v,
+  local: { ...v.local, layerStates: { ...v.local.layerStates, [`lt-${key}`]: { visible, locked: false } } },
+});
+
 describe('navrh-povrchove-srafy 5 (P4): povrchové šrafy ve 3D', () => {
   it('obklad stěn, terasa a krytina mají čáry; zdivo bez povrchové šrafy ne', () => {
     const out = lines(model, view);
@@ -19,11 +24,13 @@ describe('navrh-povrchove-srafy 5 (P4): povrchové šrafy ve 3D', () => {
     for (const id of mats) expect(model.materials[id ?? '']?.appearanceId).toBeTruthy();
   });
 
-  it('volba pohledu view3d.setSurfacePatterns false čáry vypne; styl Elektro je nekreslí', () => {
-    expect(lines(model, { ...view, surfacePatterns: false })).toEqual([]);
+  it('H1c pokyn uživatele 13. 12.: skrytá vrstva Povrchové šrafy čáry vypne; Elektro ji má ve výchozí kombinaci skrytou, odkrytá kreslí', () => {
+    expect(lines(model, layer(view, 'hatches.surface', false))).toEqual([]);
     const electro = Object.values(model.display.styles).find((s) => s.name === 'Elektro')!;
     expect(lines(model, { ...view, styleId: electro.id })).toEqual([]);
-    expect(lines(model, { ...view, styleId: electro.id, surfacePatterns: true }).length).toBeGreaterThan(0);
+    expect(
+      lines(model, layer({ ...view, styleId: electro.id }, 'hatches.surface', true)).length,
+    ).toBeGreaterThan(0);
   });
 
   it('navrh-povrchove-srafy 6.3 (P5): přetřený štít má ve 3D čáry v barvě cihelného obkladu, zbytek prkna', () => {

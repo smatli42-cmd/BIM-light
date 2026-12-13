@@ -19,6 +19,11 @@ function scene() {
 /** Dotaz covering.joints (stejná data, jaká vidí AI). */
 const query = (m: Model) => coveringJoints.run(m, {}) as JointsRow[];
 
+const layer = <V extends { local: { layerStates?: object } }>(v: V, key: string, visible: boolean): V => ({
+  ...v,
+  local: { ...v.local, layerStates: { ...v.local.layerStates, [`lt-${key}`]: { visible, locked: false } } },
+});
+
 describe('3D náhled / spárořez (prvky stavby 9): spáry z covering.joints jako čáry na povrchu', () => {
   it('prvky stavby 9: počet spár na plochu = segmenty dotazu covering.joints, jedna síť na plochu', () => {
     const { model, view } = scene();
@@ -55,12 +60,12 @@ describe('3D náhled / spárořez (prvky stavby 9): spáry z covering.joints jak
     expect([...zs][0]).toBeCloseTo(JOINT_OFFSET, 3);
   });
 
-  it('3D náhled / spáry: volba pohledu přepíše styl; vypnutá vrstva povrchů = bez spár', () => {
+  it('3D náhled / spáry: skrytá vrstva Spárořez (tlačítko Spáry) = bez spár; vypnutá vrstva povrchů = bez spár', () => {
     const { model, view } = scene();
     expect(surfaceJoints(model, view, new Set(['x'])).length).toBe(0);
     const ids = new Set(viewSheets(model, view, null, null).sheets.map((s) => s.id));
     expect(surfaceJoints(model, view, ids).length).toBeGreaterThan(0);
-    expect(surfaceJoints(model, { ...view, tileJoints: false }, ids)).toEqual([]);
+    expect(surfaceJoints(model, layer(view, 'hatches.finish', false), ids)).toEqual([]);
   });
 
   it('3D náhled / ořez: kvádr a rovina řezu oříznou i spáry', () => {

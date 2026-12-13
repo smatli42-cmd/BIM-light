@@ -2,7 +2,7 @@
 // a stíny, rovina řezu, mřížka. Nic z toho nemění prvky modelu.
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { shownHatchStates, type HatchPart } from '../../view/hatch-layers.ts';
+import { switchedHatchStates, type HatchPart } from '../../view/hatch-layers.ts';
 import {
   PROJECTIONS,
   RENDER_MODES,
@@ -16,11 +16,10 @@ import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { POINT3, putView3d, view3dOf } from './view-3d.ts';
 
-/** Zapnutí tlačítkem odkryje i skrytou vrstvu Šrafy › Spárořez / Povrchové šrafy v pohledu (zkratka, H1c). */
-function shownLayer(model: Model, v: View3d, part: HatchPart): View3d {
-  const patch = shownHatchStates(model.display, v, part);
-  if (!Object.keys(patch).length) return v;
-  return { ...v, local: { ...v.local, layerStates: { ...v.local.layerStates, ...patch } } };
+/** Tlačítko Spáry / Povrchové šrafy = stav vrstvy Šrafy › Spárořez / Povrchové šrafy v pohledu (H1c). */
+function switched(model: Model, v: View3d, part: HatchPart, visible: boolean | null): View3d {
+  const layerStates = switchedHatchStates(model.display, v, part, visible);
+  return { ...v, local: { ...v.local, layerStates } };
 }
 
 const viewParam = (key: string, schema: JsonSchema) =>
@@ -119,18 +118,16 @@ export const view3dSetTileJoints = defineCommand<{ viewId: Id; visible: boolean 
   label: 'Spárořez ve 3D',
   description:
     'Zapne / vypne spáry obkladů a dlažeb ve 3D pohledu (čáry na povrchu, režim materiály, bílý model a ' +
-    'skryté hrany). null = podle stylu pohledu (jako půdorys: střední a jemná podrobnost ano, Studie ne). ' +
-    'Zapnutí odkryje i skrytou vrstvu Šrafy › Spárořez v tomto pohledu.',
+    'skryté hrany). Je to zkratka vrstvy Šrafy › Spárořez v tomto pohledu: true = Normální, false = Skrytá, ' +
+    'null = podle kombinace vrstev stylu (Studie má spárořez skrytý, Projekt vidět).',
   group: 'Zobrazení',
   params: viewParam('visible', {
     oneOf: [{ type: 'boolean' }, { type: 'null' }],
     description: 'zapnuto, null = podle stylu',
   }),
-  run(model, p) {
-    const { tileJoints: _old, ...v } = view3dOf(model, p.viewId);
-    const out = p.visible === null ? v : { ...v, tileJoints: p.visible };
-    return { model: putView3d(model, p.visible ? shownLayer(model, out, 'finish') : out) };
-  },
+  run: (model, p) => ({
+    model: putView3d(model, switched(model, view3dOf(model, p.viewId), 'finish', p.visible)),
+  }),
 });
 
 export const view3dSetSurfacePatterns = defineCommand<{ viewId: Id; visible: boolean | null }>({
@@ -138,17 +135,14 @@ export const view3dSetSurfacePatterns = defineCommand<{ viewId: Id; visible: boo
   label: 'Povrchové šrafy ve 3D',
   description:
     'Zapne / vypne povrchové šrafy materiálů ve 3D pohledu (prkna, cihly, tašky ve skutečných mm; režim ' +
-    'materiály, bílý model a skryté hrany). null = podle stylu pohledu (položky „Povrchová šrafa“ stěn, ' +
-    'desek a střech: Studie a Projekt ano, Elektro ne). Zapnutí odkryje i skrytou vrstvu Šrafy › ' +
-    'Povrchové šrafy v tomto pohledu.',
+    'materiály, bílý model a skryté hrany). Je to zkratka vrstvy Šrafy › Povrchové šrafy v tomto pohledu: ' +
+    'true = Normální, false = Skrytá, null = podle kombinace vrstev stylu (Elektro skryté).',
   group: 'Zobrazení',
   params: viewParam('visible', {
     oneOf: [{ type: 'boolean' }, { type: 'null' }],
     description: 'zapnuto, null = podle stylu',
   }),
-  run(model, p) {
-    const { surfacePatterns: _old, ...v } = view3dOf(model, p.viewId);
-    const out = p.visible === null ? v : { ...v, surfacePatterns: p.visible };
-    return { model: putView3d(model, p.visible ? shownLayer(model, out, 'surface') : out) };
-  },
+  run: (model, p) => ({
+    model: putView3d(model, switched(model, view3dOf(model, p.viewId), 'surface', p.visible)),
+  }),
 });

@@ -184,8 +184,8 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
 36. **Panel Vrstvy řídí okno, které je otevřené** (Archicad: vrstvy platí pro aktivní okno): řez / pohled
     a výkres obkladu mají vlastní místní stavy vrstev jako půdorys; kombinace vrstev se v nich zatím
     nevybírá (jen v půdorysu).
-37. **Spárořez obkladu v řezu a pohledu** se kreslí jako v půdorysu jen u stylu, který spárořez ukazuje
-    (`tileJoints`, jinak střední a jemná podrobnost – Projekt ano, Studie ne), jen na rovinných lících stěn
+37. **Spárořez obkladu v řezu a pohledu** se kreslí jako v půdorysu podle vrstvy Šrafy › Spárořez (viz 41),
+    jen na rovinných lících stěn
     natočených k divákovi (oblouková stěna zatím ne) a jen ve viditelné části líce. Mění výchozí kresbu
     řezů ukázek s obkladem (proto jen v náhledu).
 
@@ -208,6 +208,15 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     stěna zatím bez barvy. **Barva podlahy v půdorysu** (Archicad *Cover fill*) je položka stylu
     *Barva podlahy v půdorysu*, ve výchozích stylech vypnutá (výkresy ukázek beze změny), v ukázce `srafy`
     zapnutá jen v pohledu; kreslí se pod vším ostatním (pod místností i spárořezem).
+41. **Vrstva je jediný vypínač spárořezu a povrchových šraf** (pokyn uživatele 13. 12.: „Normální = vidím“):
+    půdorys, řez, výkres obkladu i 3D kreslí spárořez, když je Šrafy › Spárořez Normální nebo Šedá, v každém
+    stylu. Styl dává jen výchozí stav vrstvy ve své kombinaci: Studie (dřív pravidlo „hrubá podrobnost bez
+    spár“) a styly s `tileJoints: false` (Elektro, Nábytek) mají Spárořez Skrytá, Elektro i Povrchové šrafy
+    Skrytá. Tlačítka *Spáry* a *Povrchové šrafy* ve 3D a příkaz `style.setTileJoints` mění jen stav téže
+    vrstvy (místní v pohledu, resp. v kombinaci stylu). Krok 103 → 104 převede staré `tileJoints`
+    a `surfacePatterns` 3D pohledů. Ve 3D položka „Povrchová šrafa“ prvku dává jen čáru, viditelnost řídí vrstva.
+    Hrubá podrobnost zvolená přímo v okně (výkres obkladu, pohled) spáry dál vypne (základ 5) – je vidět
+    v nastavení toho okna, ne skrytá ve stylu.
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

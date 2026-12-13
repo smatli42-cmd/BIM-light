@@ -49,19 +49,18 @@ describe('3D náhled / lišta podle Arditu: projekce, režim, slunce, řez a mř
     expect(f.model.views3d[viewId]!.cutPlane).toBeNull();
   });
 
-  it('3D náhled / spáry: view3d.setTileJoints přepíše styl pohledu, null vrátí výchozí podle stylu; Undo', () => {
+  it('3D náhled / spáry (H1c, pokyn uživatele 13. 12.): view3d.setTileJoints = místní stav vrstvy Spárořez, null vrátí stav kombinace stylu; Undo', () => {
     const f = fixture();
     const viewId = first(f);
     const v = () => f.model.views3d[viewId]!;
     const byStyle = showsTileJoints3d(f.model, v());
-    expect(v().tileJoints).toBeUndefined();
     f.run('view3d.setTileJoints', { viewId, visible: !byStyle });
     expect(showsTileJoints3d(f.model, v())).toBe(!byStyle);
     f.run('view3d.setTileJoints', { viewId, visible: null });
-    expect('tileJoints' in v()).toBe(false);
+    expect(v().local.layerStates?.['lt-hatches.finish']).toBeUndefined();
     expect(showsTileJoints3d(f.model, v())).toBe(byStyle);
     f.editor.undo();
-    expect(v().tileJoints).toBe(!byStyle);
+    expect(showsTileJoints3d(f.model, v())).toBe(!byStyle);
     expect(f.editor.execute('view3d.setTileJoints', { viewId, visible: 'ano' }).ok).toBe(false);
   });
 

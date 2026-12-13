@@ -5,6 +5,7 @@ import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import { withFurnitureDisplayV97 } from './furniture-v97.ts';
 import { withFinishLayer } from '../style/presets/finish-layer.ts';
+import { view3dJointStates, withJointLayers } from '../style/presets/joint-layers.ts';
 import { HATCH_TREE_PRESETS, TREE_PRESETS_V98, withLayerTree } from '../style/presets/layer-tree.ts';
 import { projectV24toV25 } from '../style/migrate-v8.ts';
 import { projectV15toV16 } from '../composition/migrate-v15.ts';
@@ -274,10 +275,18 @@ const STEPS: Migrations = {
   102: (data) => data,
   // 103 → 104 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy / Spárořez (doplnění
   // výchozích uzlů jako 97 → 98) a kořen Úpravy povrchů místo Desky › Podlahy a podhledy (stav z kombinací
-  // přejde; místní úpravy pohledů na starém uzlu ve vývojové fázi propadnou).
+  // přejde; místní úpravy pohledů na starém uzlu ve vývojové fázi propadnou). Skryté vypínače spárořezu
+  // a povrchových šraf (styl `tileJoints`, hrubá podrobnost, 3D `tileJoints` / `surfacePatterns`) přejdou do
+  // stavu vrstev Šrafy › Spárořez / Povrchové šrafy (joint-layers.ts).
   103: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
-    return display ? { ...data, display: withFinishLayer(withLayerTree(display, HATCH_TREE_PRESETS)) } : data;
+    if (!display) return data;
+    const views3d = (data['views3d'] ?? {}) as Record<string, Parameters<typeof view3dJointStates>[0]>;
+    return {
+      ...data,
+      display: withJointLayers(withFinishLayer(withLayerTree(display, HATCH_TREE_PRESETS))),
+      views3d: Object.fromEntries(Object.entries(views3d).map(([k, v]) => [k, view3dJointStates(v)])),
+    };
   },
 };
 
