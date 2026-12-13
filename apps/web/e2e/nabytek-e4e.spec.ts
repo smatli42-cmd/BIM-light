@@ -42,6 +42,7 @@ test('STAV-nabytek E4e 8–9: výřez v desce z info boxu, dřez udělá výřez
   await clickAt(page, 0, 0);
   await clickAt(page, 1200, -10);
   await page.getByTestId('worktop-cutout-add').click();
+  await clickAt(page, 300, 300); // umístění kliknutím do desky (připomínka 2026-12-13, 2. kolo)
   await expect.poll(async () => (await cutouts()).length).toBe(2);
   const manual = (await cutouts()).find((c) => !c.source)!;
   await page.getByTestId(`cutout-remove-${manual.id}`).click();
@@ -69,6 +70,7 @@ test('STAV-nabytek E4e náhled 3: úprava výřezu v info boxu, výřez podle tv
   await clickAt(page, 0, 0);
   await clickAt(page, 1200, -10);
   await page.getByTestId('worktop-cutout-add').click();
+  await clickAt(page, 300, 300); // umístění kliknutím do desky (připomínka 2026-12-13, 2. kolo)
   await expect.poll(async () => (await cutouts()).length).toBe(1);
   const [v] = await cutouts();
   await page.getByTestId(`cutout-width-${v!.id}`).fill('450');

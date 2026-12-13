@@ -1,6 +1,10 @@
-// Myš a klávesy velkého pohledu editoru skříně (vyčleněno z EditorCanvas.tsx, velikost souboru): klik na
-// číslo kóty, výběr části, tah řezu v půdorysu, Tab / Esc.
-import { editorCutOf, type Vec2 } from '@bim-light/core';
+// Myš a klávesy velkého pohledu editoru skříně (hostitel plochy pro společnou službu tahu – standard-rucni-
+// kresleni RK2): klik na číslo kóty, výběr části, tahy (řez, kóta, úchytka, výřez, dílec), Tab / Esc.
+import type { Vec2 } from '@bim-light/core';
+import type { PlaneDrag, PlaneDragHost } from '../../interaction/plane-drag.ts';
+import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
+import { placeBoardCutout } from './board-cutout-place.ts';
+import { cutDragHost, cutoutDragHost, handleDragHost } from './part-drags.ts';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
 import {
@@ -15,9 +19,8 @@ import {
 import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { editorPick } from '../../session/cabinet-editor-pick.ts';
 import type { Session } from '../../session/session.ts';
-import { startBoardDrag } from './board-drag.ts';
-import { startUserDimDrag } from './user-dim-drag.ts';
-import { cutAt, cutHit } from './cut-drag.ts';
+import { boardDragHost } from './board-drag.ts';
+import { userDimDragHost } from './user-dim-drag.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 import { dimLabelAt, type DimLabel } from './front-overlay.ts';
 
@@ -57,61 +60,55 @@ export function click(
   editorPick(s, id, kind, w, add, 5 / v.s);
 }
 
-/** Tah čáry řezu v půdorysu: náhled během tahu, při puštění příkaz cabinet.setEditorCut. */
-function startCutDrag(
-  canvas: HTMLCanvasElement,
-  s: Session,
-  id: string,
-  v: Viewport,
-  q: Vec2,
-  ui: Ui,
-  redraw: () => void,
-) {
-  const c = s.model.cabinets?.[id];
-  if (!c || !cutHit(v, s.model, c, q)) return false;
-  ui.cut = cutAt(v, s.model, c, q);
-  const move = (e: MouseEvent) => ((ui.cut = cutAt(v, s.model, c, screenAt(canvas, e))), redraw());
-  const up = () => {
-    window.removeEventListener('mousemove', move);
-    window.removeEventListener('mouseup', up);
-    const at = ui.cut;
-    ui.cut = null;
-    if (at !== null && Math.abs(at - editorCutOf(c)) > 0.05)
-      s.run('cabinet.setEditorCut', { cabinetId: id, at });
-    else redraw();
-  };
-  window.addEventListener('mousemove', move);
-  window.addEventListener('mouseup', up);
-  redraw();
-  return true;
-}
-
-/** Stisk myši ve velkém pohledu: tah řezu v půdorysu, jinak klik (kóta, výběr). */
-export function down(
-  canvas: HTMLCanvasElement,
+/** Hostitel tahu pod kurzorem: řez (půdorys), kóta, úchytka (čelo), výřez dílce, dílec (čelo). */
+function dragHost(
   s: Session,
   id: string,
   kind: EditorViewKind,
   v: Viewport,
+  q: Vec2,
+  ui: Ui,
+  tap: () => void,
+) {
+  const preview = (at: number | null) => (ui.cut = at);
+  if (kind === 'plan') {
+    const cut = cutDragHost(s, id, v, q, preview);
+    if (cut) return cut;
+  }
+  if (dimLabelAt(ui.labels, q.x, q.y)) return null;
+  return (
+    userDimDragHost(s, id, kind, v, q, tap) ??
+    (kind === 'front' ? handleDragHost(s, id, v, q, tap) : null) ??
+    cutoutDragHost(s, id, kind, v, q, tap) ??
+    (kind === 'front' ? boardDragHost(s, id, v, q, tap) : null)
+  );
+}
+
+/**
+ * Stisk myši ve velkém pohledu: umístění výřezu, jinak hostitel tahu pro službu (spustí ho editor-host.ts),
+ * jinak klik (kóta, výběr).
+ */
+export function down(
+  s: Session,
+  id: string,
+  kind: EditorViewKind,
+  v: Viewport,
+  q: Vec2,
   e: MouseEvent,
   ui: Ui,
-  redraw: () => void,
-) {
-  if (e.button !== 0) return;
-  const q = screenAt(canvas, e);
-  if (kind === 'plan' && !dimToolOn(id) && startCutDrag(canvas, s, id, v, q, ui, redraw))
-    return e.preventDefault();
+): PlaneDragHost | null {
+  if (e.button !== 0) return null;
+  if (placeBoardCutout(s, id, kind, v, q)) return (e.preventDefault(), null);
   const tap = () => click(s, id, kind, v, q, e, ui);
-  const at = (ev: MouseEvent) => screenAt(canvas, ev);
-  if (!dimToolOn(id) && !dimLabelAt(ui.labels, q.x, q.y) && startUserDimDrag(s, id, kind, v, q, at, tap))
-    return e.preventDefault();
-  const free = kind === 'front' && !dimToolOn(id) && !dimLabelAt(ui.labels, q.x, q.y);
-  if (free && startBoardDrag(s, id, v, q, at, tap)) return e.preventDefault();
-  tap();
+  const host = dimToolOn(id) ? null : dragHost(s, id, kind, v, q, ui, tap);
+  if (!host) return (tap(), null);
+  e.preventDefault();
+  return host;
 }
 
 /** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců, Enter = usadit řetěz kóty. */
 export function keyDown(s: Session, id: string, e: KeyboardEvent, ui?: Ui) {
+  if (e.key === 'Escape' && boardCutoutPlacing(id)) return startBoardCutoutPlacing(s, null);
   if (e.key === 'Enter' && dimToolFinish(s, id, ui?.hover ?? null)) return e.preventDefault();
   if (e.key === 'Tab' && pickParentSpace(s, id)) e.preventDefault();
   if (e.key === 'Escape' && !escapeDimTool(s, id)) pickSpaces(s, id, []);
@@ -119,6 +116,7 @@ export function keyDown(s: Session, id: string, e: KeyboardEvent, ui?: Ui) {
 
 /** Pohyb myši: s nástrojem Kóta náhled přichyceného bodu. */
 export function hover(s: Session, id: string, kind: EditorViewKind, v: Viewport, q: Vec2, ui: Ui): boolean {
+  if (boardCutoutPlacing(id)) return ((ui.place = q), true);
   const next = dimToolOn(id) ? dimToolSnap(s, id, kind, v.toWorld(q), 8 / v.s) : null;
   if (!next && !ui.hover) return false;
   ui.hover = next;
@@ -132,6 +130,11 @@ export interface Ui {
   hover: Vec2 | null;
   /** Poloha řezu během tahu v půdorysu (null = netáhne se). */
   cut: number | null;
+  /** Běžící tah přes společnou službu a poloha kurzoru v px. */
+  drag?: PlaneDrag | null;
+  dragPx?: Vec2 | null;
+  /** Kurzor při umisťování výřezu dílce (px). */
+  place?: Vec2 | null;
 }
 
 export function screenAt(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {

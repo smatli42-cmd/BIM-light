@@ -2,13 +2,23 @@
 // jde upravit (tvar obdélník / kruh, odstup od hran a posun šipkami – CutoutPlace; rozměr, zaoblení, natočení
 // – cutout.update) a odebrat; výřez podle tvaru jen posunout a natočit; výřez předmětu (dřez) jen ke čtení.
 // Přidání: u desky kliknutím do desky (nástroj cutoutPlace), tvar z 2D kresby (deska, vodorovný dílec), u dílce
-// obdélník uprostřed a výřez pro sifon.
-import { cutoutLabel, type Board, type Cabinet, type Cutout, type Worktop } from '@bim-light/core';
+// kliknutím do dílce v editoru skříně (board-cutout-place.ts) a výřez pro sifon.
+import {
+  boardPlaneView,
+  cutoutLabel,
+  type Board,
+  type Cabinet,
+  type Cutout,
+  type Worktop,
+} from '@bim-light/core';
 import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../stair/StairFields.tsx';
 import { CutoutPlace } from './CutoutPlace.tsx';
 import { startCutoutPlacing } from '../../session/cutout-pick.ts';
+import { startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
+import { pickBoard } from '../../session/cabinet-board.ts';
+import { editorOpenFor, openCabinetEditor } from '../../session/section-windows.ts';
 
 type Host = { worktopId: string } | { cabinetId: string; boardId: string };
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -107,18 +117,32 @@ export function WorktopCutouts({ s, w }: { s: Session; w: Worktop }) {
   );
 }
 
+/** Přidat výřez u dílce: editor skříně (otevře se), velký pohled na rovinu dílce, klik do dílce ho položí. */
+function placeInEditor(s: Session, c: Cabinet, b: Board, width: number, depth: number) {
+  if (!editorOpenFor(s, c.id)) openCabinetEditor(s, c.id);
+  pickBoard(s, c.id, b.id);
+  startBoardCutoutPlacing(s, {
+    cabinetId: c.id,
+    boardId: b.id,
+    width,
+    depth,
+    radius: 10,
+    view: boardPlaneView(b),
+  });
+}
+
 export function BoardCutouts({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
   if (!flag('e4e')) return null;
   const host = { cabinetId: c.id, boardId: b.id };
   const size = (v: number) => Math.max(20, Math.min(200, Math.round(v - 40)));
-  const add = { x: Math.round(b.length / 2), y: Math.round(b.width / 2), radius: 10 };
   return (
     <fieldset class="ib-sub" data-testid="board-cutouts">
       <legend>Výřezy</legend>
       <Rows s={s} host={host} cutouts={b.cutouts ?? []} />
       <button
         data-testid="board-cutout-add"
-        onClick={() => s.run('cutout.add', { ...host, ...add, width: size(b.length), depth: size(b.width) })}
+        title="Klikni pak do dílce v editoru skříně, kam má výřez přijít (Esc zruší)"
+        onClick={() => placeInEditor(s, c, b, size(b.length), size(b.width))}
       >
         Přidat výřez
       </button>

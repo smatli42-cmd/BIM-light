@@ -160,7 +160,11 @@ skříně zruší vlastní dekor jejích dílců. Materiál se do projektu načt
 
 **Tah na čele:** chyť příčku nebo pevnou polici a táhni – světlost přihrádky se mění a kóty se hned
 přepočítají; přichytí se k polovině páru přihrádek, jinak po 10 mm. Nastavitelná police se táhne po 32 mm
-od dna přihrádky (systém 32) a dostane zámek. Shift = bez přichycení (po 1 mm), Ctrl+Z vrátí celý tah.
+od dna přihrádky (systém 32) a dostane zámek. Stejně se táhne deska korpusu, úchytka (nahoru / dolů – u středu
+čela se přichytí „uprostřed“), výřez dílce (k hranám a osám dílce) a čára řezu v půdorysu. Při tahu je u bodu
+přichycení modrý čtvereček s popiskem a tečkované vodítko. **Číslo** napsané během tahu posune o přesnou délku
+ve směru tahu (Backspace maže znak, Enter potvrdí), **Alt** = bez přichycení (po 1 mm), **Esc** tah zruší,
+Ctrl+Z vrátí celý tah.
 
 **Šablona** (ikona na konci lišty) nabídne obrázky: skříň s dvířky, šatní skříň (tyč + police),
 podkrovní, kuchyňská spodní a horní (spodek 1450 mm nad podlahou), komoda se zásuvkami. Šablona nastaví
@@ -203,7 +207,7 @@ naložená na polovině zdvojení, polonaložená v půlce své desky, vložená
 
 **Police pevná a nastavitelná.** *Nastavitelná police* (ikona Police) leží na kolících v řadě děr po 32 mm:
 klik přidá jednu, **Shift + klik** jednu ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
-nahoru a dolů – skáče po 32 mm (Shift = volně), kóty se během tahu schovají. *Pevná police* (ikona s plnou
+nahoru a dolů – skáče po 32 mm (Alt = volně), kóty se během tahu schovají. *Pevná police* (ikona s plnou
 deskou) je konstrukční, drží korpus a dělí přihrádku na dvě (jedna nastavitelná se stane pevnou); Shift +
 klik ji ubere. V legendě dílců jsou pevné a nastavitelné police zvlášť, kolíky (4 na polici) mezi kováním.
 
@@ -255,7 +259,9 @@ Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce 
    výřez sám podle svého typu a sedne vanou do desky. Posuneš-li ho, výřez jde s ním; smažeš-li ho, výřez
    zmizí. Rozměr výřezu je údaj typu (menší než obrys – lem leží na desce).
 2. **Ručně:** v info boxu desky nebo u dílce skříně **Přidat výřez** (obdélník uprostřed), u dílce také
-   **Výřez pro sifon** (záda, police nebo dno). U ručního výřezu upravíš tvar (obdélník / kruh), odstup
+   **Výřez pro sifon** (záda, police nebo dno). *Přidat výřez* u desky: klikni pak do desky (náhled u kurzoru
+   se přichytí, klik mimo desku nic nepoloží, Esc zruší). U dílce se otevře editor skříně v pohledu, kde dílec
+   leží v rovině výkresu (záda na čele, bok v řezu, dno a police v půdorysu), a klikneš do dílce. U ručního výřezu upravíš tvar (obdélník / kruh), odstup
    **Od přední hrany** a **Od levé hrany**, délku, šířku, zaoblení a natočení (Enter zapíše); šipky ← ↑ ↓ →
    ho posunou o rozměr z pole „o (mm)“ (↑ = dozadu od čela); ✕ ho odebere.
    **V půdorysu:** vyber desku a klikni do výřezu – ukážou se kóty od jeho hran k hranám desky; klik na

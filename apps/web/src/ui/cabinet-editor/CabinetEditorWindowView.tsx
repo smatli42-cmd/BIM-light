@@ -3,7 +3,8 @@
 // vpravo vlastnosti skříně a zvoleného dílce, dole seznam dílců. Editor je jen jiný pohled na tentýž model:
 // změny jdou příkazy cabinet.* a jsou hned v půdorysu, 3D i seznamu. Výkres atypu až s výkresovými listy.
 import { cabinetLegendDef, type Cabinet, type Id } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { open3DView, view3d } from '../../view3d/state.ts';
@@ -144,6 +145,9 @@ function EditorSide(p: { s: Session; c: Cabinet; main: Kind; set: (k: Kind) => v
 export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
   const [main, setMain] = useState<Kind>('front');
+  // Přidat výřez u dílce: velký pohled na rovinu dílce (připomínka uživatele 2026-12-13, 2. kolo).
+  const want = boardCutoutPlacing(id)?.view;
+  useEffect(() => void (want && setMain(want)), [want]);
   const c = s.model.cabinets?.[id];
   const suffix = index === s.active ? '' : '-passive';
   if (!c) return null;

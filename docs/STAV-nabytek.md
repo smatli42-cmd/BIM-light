@@ -426,6 +426,7 @@ Přidat výřez i u dílce. 13. `cutout.addShape` – tvar z 2D kresby (deska, v
 na čele editoru (je od E3) – test u skříňky pod dřez. 3D hrany po dílcích (švy kusů s výřezem skryté).
 Připomínky 2026-12-13: deska jde vybrat ve 3D; deska do L s přesahem vzadu bez zubu v rohu; výřez od hran
 (`cutout.gaps`, `cutout.place`, `cutout.move`, info box + šipky, tažení s přichycením a kóty v půdorysu).
+2. kolo: Přidat výřez = klik do desky / dílce; editor skříně přes společnou službu tahu (RK2, `plane-drag.ts`).
 
 Rozhodl Code E4e (k potvrzení):
 
@@ -458,6 +459,8 @@ Rozhodl Code E4e (k potvrzení):
 13. Odstupy výřezu v soustavě skříňky pod jeho středem (vpředu = čelo); tažení a kóty v půdorysu jen u desky,
     u dílce info box; přejde-li výřez nad skříňku jiného natočení, odstup se počítá v její soustavě. Roh L
     s přesahem vzadu: konec řady dojde k zadní hraně druhé řady (+ přesah); šikmé rohy a T-spoj zatím ne.
+14. RK2: tah police a příčky = poloha dílu + posun (ne kurzor); číslo při tahu = délka ve směru tahu. Výřez
+    dílce v editoru se kreslí jen pomocnou modrou čarou (kresba pohledu ho zatím nemá).
 
 Rizika: H1 je v main – deska (druh `worktop`) spadne ve stromu vrstev přímo pod kořen Nábytek, ne pod
 „Skříně na míru“; zařadit = jeden řádek `kinds` v `style/presets/layer-tree.ts` (presety jsem neměnil, čeká na

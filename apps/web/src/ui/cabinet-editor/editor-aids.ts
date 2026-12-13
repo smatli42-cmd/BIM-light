@@ -1,0 +1,67 @@
+// Pomůcky velkého pohledu editoru skříně (standard-rucni-kresleni RK2): obrysy výřezů dílců v rovině výkresu,
+// náhled vkládaného výřezu, značka a popisek přichycení, vodítka a rozepsané číslo běžícího tahu.
+import { boardPlaneMap, boardPlaneView, cutoutPolygon, type Cabinet, type Model } from '@bim-light/core';
+import type { Viewport } from '../../canvas/viewport.ts';
+import { paintPlaneDrag } from '../../interaction/plane-drag-paint.ts';
+import { AUX, drawSnapMark } from '../../render/overlay.ts';
+import type { Session } from '../../session/session.ts';
+import { placeGhost } from './board-cutout-place.ts';
+import type { EditorViewKind } from './editor-drawing.ts';
+import type { Ui } from './editor-input.ts';
+
+function ring(ctx: CanvasRenderingContext2D, v: Viewport, pts: readonly { x: number; y: number }[]) {
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const q = v.toScreen(p);
+    if (i) ctx.lineTo(q.x, q.y);
+    else ctx.moveTo(q.x, q.y);
+  });
+  ctx.closePath();
+  ctx.stroke();
+}
+
+/** Výřezy dílců, které v tomto pohledu leží v rovině výkresu (dílec v pohledu výřez zatím nekreslí). */
+function paintCutouts(
+  ctx: CanvasRenderingContext2D,
+  v: Viewport,
+  m: Model,
+  c: Cabinet,
+  kind: EditorViewKind,
+) {
+  ctx.strokeStyle = AUX;
+  ctx.lineWidth = 1.25;
+  for (const b of c.boards) {
+    if (boardPlaneView(b) !== kind || !b.cutouts?.length) continue;
+    const map = boardPlaneMap(m, c, b);
+    for (const cut of b.cutouts)
+      ring(
+        ctx,
+        v,
+        cutoutPolygon(cut).map((p) => map.to(p)),
+      );
+  }
+}
+
+/** Vše nad kresbou; vrací počet obrysů výřezů (pro testy). */
+export function paintEditorAids(
+  ctx: CanvasRenderingContext2D,
+  v: Viewport,
+  s: Session,
+  c: Cabinet,
+  kind: EditorViewKind,
+  ui: Ui,
+) {
+  ctx.save();
+  paintCutouts(ctx, v, s.model, c, kind);
+  const g = ui.place ? placeGhost(s, c.id, kind, v, ui.place) : null;
+  if (g) {
+    ctx.setLineDash([6, 3]);
+    ctx.strokeStyle = g.inside ? AUX : '#c62828';
+    ctx.lineWidth = 1.5;
+    ring(ctx, v, g.ring);
+    ctx.setLineDash([]);
+    drawSnapMark(ctx, v.toScreen(g.at), g.label);
+  }
+  if (ui.drag) paintPlaneDrag(ctx, (p) => v.toScreen(p), ui.drag.view(), ui.dragPx ?? null);
+  ctx.restore();
+}
