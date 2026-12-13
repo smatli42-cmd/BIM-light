@@ -2,6 +2,7 @@
 // (terasa z prken, obklad, tašky), šrafami řezu ve stylu Projekt a úpravami povrchů (dlažba a obklad
 // místnosti se spárořezem, výkres obkladu; připomínka 13. 12.); povrchové šrafy jsou v půdorysu šedé
 // a kombinace „Bez šraf“ skryje všechny.
+import { vec } from '../geometry/index.ts';
 import { POVRCHOVE_SRAFY_SCENE } from './scenes-povrchove-srafy.ts';
 import type { Sample, SampleContext } from './types.ts';
 
@@ -21,6 +22,15 @@ function finishes(c: SampleContext): void {
     ],
   });
   c.run('roomElevation.create', { roomId: room.id });
+  // Řez interiérem s pohledem na severní stěnu zevnitř: obklad se spárořezem (připomínka 13. 12.).
+  const [cut] = c.run('section.create', {
+    start: vec(-1000, 3000),
+    end: vec(10000, 3000),
+    direction: 'left',
+    name: 'Řez interiérem',
+  });
+  const project = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
+  if (cut && project) c.run('section.update', { sectionId: cut, styleId: project.id });
 }
 
 function hatchesSetup(c: SampleContext): void {
@@ -41,7 +51,7 @@ export const SRAFY_VRSTVY_SCENE: Sample = {
   date: '2026-12-13',
   description:
     'Dům s terasou z prken, dřevěným a cihelným obkladem a taškami, v místnosti dlažba se spárořezem a ' +
-    'obklad do 1,5 m (Obsah › Výkresy obkladu); půdorys ve stylu Projekt. Ve Vrstvách je kořen Šrafy › ' +
+    'obklad do 1,5 m (Obsah › Výkresy obkladu a Řez interiérem); půdorys ve stylu Projekt. Ve Vrstvách je kořen Šrafy › ' +
     'Šrafy řezu, Povrchové šrafy a Úpravy povrchů: povrchové jsou v tomto pohledu šedé (modrá tečka), klik ' +
     'na oko nabídne Normální / Šedá / Skrytá. Panel řídí okno, které je otevřené (půdorys, pohled, řez, ' +
     'výkres obkladu). Šrafy řezu Skrytá = stěny jen s obrysem a výplní. Kombinace „Bez šraf“ skryje vše. ' +

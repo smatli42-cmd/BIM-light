@@ -18,7 +18,7 @@ import { ringsOf } from './pieces.ts';
 import { sectionViewFace, toFace, toView } from './surface-faces.ts';
 
 /** Viditelná část pohledové plochy: bez řezaných a bližších prvků. */
-function visibleShapes(
+export function visibleShapes(
   p: ProjItem,
   items: readonly ProjItem[],
   cutRings: (readonly Vec2[])[],

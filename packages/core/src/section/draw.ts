@@ -23,6 +23,7 @@ import { drawableModel } from '../draw-guard/drawable.ts';
 import { group, SkipLog } from '../draw-guard/skip-log.ts';
 import { drawLevels } from './levels.ts';
 import { drawSurfacePatterns } from './surface-patterns.ts';
+import { drawSectionCoveringJoints } from './covering-joints.ts';
 import { drawSectionAnnotations } from './annotations.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
@@ -195,14 +196,18 @@ const elementMarks = (
   ...group(log, 'cabinet', () => drawCabinetSectionDims(m, s, f)),
 ];
 
-/** Pod pohledovými hranami: barevné pohledové plochy a povrchové šrafy (prkna, cihelný obklad, tašky). */
+/** Pod pohledovými hranami: barevné pohledové plochy, povrchové šrafy (prkna, cihly, tašky) a spárořez obkladu. */
 const underlay = (
   m: Model,
+  s: Section,
   f: SectionFrame,
   proj: readonly ProjItem[],
   cut: readonly CutItem[],
-  scale: number,
-) => [...drawProjectionFills(proj, cut), ...drawSurfacePatterns(m, f, proj, cut, scale)];
+) => [
+  ...drawProjectionFills(proj, cut),
+  ...drawSurfacePatterns(m, f, proj, cut, s.scale),
+  ...drawSectionCoveringJoints(m, s, f, proj, cut),
+];
 
 /**
  * Kresba řezu / pohledu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které
@@ -225,7 +230,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
     scale: s.scale,
     primitives: withDrawingFont(
       [
-        ...underlay(m, f, proj, cutItems, s.scale),
+        ...underlay(m, s, f, proj, cutItems),
         // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
         ...withoutSeams(
           drawProjection(

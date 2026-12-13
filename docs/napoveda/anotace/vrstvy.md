@@ -39,7 +39,8 @@ si sada nese ve stylu. Vyber prvek a v info boxu › *Zobrazení* uvidíš, kter
 
 Ve stromu je samostatný kořen **Šrafy › Šrafy řezu**, **Povrchové šrafy** a **Úpravy povrchů** – jako sloupce
 *Cut Patterns* a *Surface Patterns* ve *Visibility/Graphics* Revitu. Úpravy povrchů = spárořez dlažby
-a obkladu místností v půdorysu a ve výkresu obkladu (plocha a zóny úpravy zůstanou). Žádný prvek do nich nepatří; jejich stav platí pro šrafy
+a obkladu místností v půdorysu, v řezu a pohledu (obklad stěny natočené k divákovi) a ve výkresu obkladu
+(plocha a zóny úpravy zůstanou). Žádný prvek do nich nepatří; jejich stav platí pro šrafy
 **všech viditelných prvků**: **Skrytá** šrafa řezu nechá stěně obrys a výplň řezu, skryté povrchové šrafy
 zmizí z terasy, obkladu i krytiny; **Šedá** prolne čáry šraf s bílou (pero zůstane). Zámek u šraf není –
 šrafy se nevybírají. Totéž jde vypnout v **Nastavení zobrazení › skupina Šrafy** pro celý styl (sloupec

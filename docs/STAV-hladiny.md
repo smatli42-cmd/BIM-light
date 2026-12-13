@@ -58,7 +58,9 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
   obkladu, příkazy `section.setLayerState(s)` / `resetLayers` a `roomElevation.*` totéž; (9) třetí uzel
   **Úpravy povrchů** (`lt-hatches.finish`, položka `hatch.finish`) skryje / zešední spárořez dlažby
   a obkladu v půdorysu a ve výkresu obkladu. Testy `style/hatch-finish.test.ts`,
-  `style/hatch-drawing-views.test.ts`.
+  `style/hatch-drawing-views.test.ts`. (10) „V pohledu uvnitř domu spárořez není“: řez / pohled spárořez
+  obkladu nekreslil vůbec (i bez přepínače, od začátku) → `section/covering-joints.ts` kreslí spáry
+  obkladu líců stěn natočených k divákovi, jen viditelnou část; ukázka `srafy` má Řez interiérem.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -173,6 +175,10 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
 36. **Panel Vrstvy řídí okno, které je otevřené** (Archicad: vrstvy platí pro aktivní okno): řez / pohled
     a výkres obkladu mají vlastní místní stavy vrstev jako půdorys; kombinace vrstev se v nich zatím
     nevybírá (jen v půdorysu).
+37. **Spárořez obkladu v řezu a pohledu** se kreslí jako v půdorysu jen u stylu, který spárořez ukazuje
+    (`tileJoints`, jinak střední a jemná podrobnost – Projekt ano, Studie ne), jen na rovinných lících stěn
+    natočených k divákovi (oblouková stěna zatím ne) a jen ve viditelné části líce. Mění výchozí kresbu
+    řezů ukázek s obkladem (proto jen v náhledu).
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

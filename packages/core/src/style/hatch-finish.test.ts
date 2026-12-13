@@ -4,6 +4,7 @@ import { Editor } from '../commands/editor.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { drawRoomElevation } from '../room-elevation/draw.ts';
+import { drawSection } from '../section/draw.ts';
 import { buildSample } from '../samples/build.ts';
 import { SRAFY_VRSTVY_SCENE } from '../samples/scenes-srafy.ts';
 import { drawView } from '../view/draw-view.ts';
@@ -79,5 +80,20 @@ describe(`${P}: Šrafy › Úpravy povrchů`, () => {
     const ps = drawView(e.ed.model, e.viewId).primitives;
     expect(joints(ps)).toEqual([]);
     expect(ps.filter((p) => p.kind === 'line' && p.source.role === 'povrchová šrafa')).toEqual([]);
+  });
+
+  it(`${P}: řez místností – obklad na protější stěně má spárořez, Úpravy povrchů Skrytá ho schová`, () => {
+    const e = editor();
+    // Řez napříč domem (y = 3000) s pohledem k severní stěně zevnitř: obklad do 1,5 m je vidět.
+    e.run('section.create', { start: { x: -1000, y: 3000 }, end: { x: 10000, y: 3000 }, direction: 'left' });
+    const id = Object.keys(e.ed.model.sections).at(-1) ?? '';
+    const inSection = () => joints(drawSection(e.ed.model, id).primitives);
+    expect(inSection().length).toBeGreaterThan(0);
+    // Spáry jen v obkladu (výška 0 až 1 500 mm) a uvnitř domu (vnitřní líc 0 až 9 000 mm po délce řezu).
+    const ys = inSection().flatMap((l) => l.points.map((q) => q.y));
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(-1);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(1501);
+    e.run('section.setLayerState', { sectionId: id, layerId: treeLayerId('hatches.finish'), mode: 'hidden' });
+    expect(inSection()).toEqual([]);
   });
 });
