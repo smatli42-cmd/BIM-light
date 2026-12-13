@@ -33,16 +33,16 @@ export const HATCH_ITEMS = [
     key: 'hatch.finish',
     kind: 'wall',
     group: HATCH_GROUP,
-    label: 'Úpravy povrchů',
+    label: 'Spárořez',
     description:
-      'Půdorys a výkres obkladu: spárořez dlažby a obkladu z úprav povrchů místností (připomínka uživatele ' +
-      '13. 12.). Plocha úpravy (barva, zóny) zůstane.',
+      'Půdorys, řez, výkres obkladu a 3D: spárořez dlažby a obkladu z úprav povrchů místností (připomínky ' +
+      'uživatele 13. 12.). Plocha úpravy (barva, zóny) zůstane – tu řídí vrstva Úpravy povrchů.',
     views: ['plan', 'elevation'],
     defaults: ALWAYS,
   },
 ] as const satisfies readonly DrawItem[];
 
-/** Položka spárořezu úprav povrchů (řídí ji i vrstva Úpravy povrchů). */
+/** Položka spárořezu úprav povrchů (řídí ji i vrstva Šrafy › Spárořez). */
 export const FINISH_ITEM_KEY = 'hatch.finish';
 
 /** Položky povrchových šraf po druzích: řídí je i hlavní položka a vrstva Povrchové šrafy. */

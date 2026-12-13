@@ -20,7 +20,8 @@ značka řezu…).
 - **Číslo** za názvem = kolik prvků podkategorie je v tomto podlaží; prázdné jsou šedé.
 - **Modrá tečka** = vrstva je upravená jen v tomto pohledu (oproti stylu). **× Zrušit úpravy** vrátí styl.
 - **Hledání** prohledá celý strom i skupiny anotací (najde i „řez“, „kót“, „hladina“, „popiska“).
-- Ve **3D** okně je strom bez Anotací a skupin anotací.
+- Ve **3D** okně je strom stejný (se Šrafami, třemi stavy a kombinacemi), jen bez Anotací a skupin
+  anotací – ty se ve 3D nekreslí. Šedá ve 3D zatím platí jen pro úpravy povrchů, šrafy a spárořez.
 
 ## Normální, šedá, skrytá
 
@@ -37,23 +38,32 @@ si sada nese ve stylu. Vyber prvek a v info boxu › *Zobrazení* uvidíš, kter
 
 ## Šrafy
 
-Ve stromu je samostatný kořen **Šrafy › Šrafy řezu**, **Povrchové šrafy** a **Úpravy povrchů** – jako sloupce
-*Cut Patterns* a *Surface Patterns* ve *Visibility/Graphics* Revitu. Úpravy povrchů = spárořez dlažby
-a obkladu místností v půdorysu, v řezu a pohledu (obklad stěny natočené k divákovi) a ve výkresu obkladu
-(plocha a zóny úpravy zůstanou). Žádný prvek do nich nepatří; jejich stav platí pro šrafy
+Ve stromu je samostatný kořen **Šrafy › Šrafy řezu**, **Povrchové šrafy** a **Spárořez** – jako sloupce
+*Cut Patterns* a *Surface Patterns* ve *Visibility/Graphics* Revitu. Spárořez = spáry dlažby a obkladu
+místností v půdorysu, v řezu a pohledu (obklad stěny natočené k divákovi), ve výkresu obkladu a ve 3D
+(plocha a barva úpravy zůstanou – ty řídí kořen *Úpravy povrchů*). Žádný prvek do nich nepatří; jejich stav platí pro šrafy
 **všech viditelných prvků**: **Skrytá** šrafa řezu nechá stěně obrys a výplň řezu, skryté povrchové šrafy
 zmizí z terasy, obkladu i krytiny; **Šedá** prolne čáry šraf s bílou (pero zůstane). Zámek u šraf není –
 šrafy se nevybírají. Totéž jde vypnout v **Nastavení zobrazení › skupina Šrafy** pro celý styl (sloupec
 stylu) nebo jen pro pohled (*Tento pohled*); povrchové šrafy jdou vypnout i po kategoriích (stěny, desky,
-střechy). Vyber stěnu a v info boxu › *Zobrazení › Šrafa* uvidíš, co šrafu skrylo. Ve 3D řídí povrchové
-šrafy volba 3D pohledu. Panel Vrstvy řídí okno, které je právě otevřené: v pohledu (fasádě), řezu nebo
+střechy). Vyber stěnu a v info boxu › *Zobrazení › Šrafa* uvidíš, co šrafu skrylo. Šrafy platí i **ve 3D**
+(textura cihel a tašek, spáry obkladu); tlačítka *Spáry* a *Povrchové šrafy* v liště 3D okna jsou zkratka –
+zapnutí odkryje i skrytou vrstvu. Panel Vrstvy řídí okno, které je právě otevřené: v pohledu (fasádě), řezu nebo
 výkresu obkladu mění jeho vrstvy, ne půdorys. Vyzkoušej na [ukázce šraf](ukazka:srafy).
+
+## Úpravy povrchů
+
+Kořen **Úpravy povrchů** řídí malby, barvy, obklady a dlažby místností jako **plochu s barvou** – jako
+*Paint* v Revitu nebo *Cover fills* v Archicadu – ve všech pohledech: v půdorysu, řezu, výkresu obkladu
+i ve 3D. **Skrytá** = kreslí se jen holá konstrukce (bez barev, zón a spárořezu), **Šedá** = barvy ploch
+i spáry zešednou. Samotné spáry bez barvy vypneš v *Šrafy › Spárořez*. Barvu úprav kreslí výkres obkladu
+a 3D; v půdorysu a řezu je úprava vidět jen spárořezem.
 
 ## Kombinace vrstev
 
 **Kombinace vrstev** = uložený stav všech vrstev (normální / šedá / skrytá, zámek) pod vlastním názvem – jako
 v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš. Pod stromem je
-rozbalovací seznam (je **hned pod stromem**, strom má vlastní posuvník, takže seznam je vždy vidět): výběr přepne vrstvy aktivního půdorysu a pohled si kombinaci zapamatuje (**pohled = styl
+rozbalovací seznam (je **hned pod stromem**, strom má vlastní posuvník, takže seznam je vždy vidět): výběr přepne vrstvy aktivního půdorysu (nebo 3D okna) a pohled si kombinaci zapamatuje (**pohled = styl
 \+ kombinace**); styl v horní liště zůstane. *Výchozí stylu* = kombinace, kterou má styl (Elektro a Nábytek
 v ní mají šedou stavbu); přepnutí stylu vrátí pohled na ni.
 

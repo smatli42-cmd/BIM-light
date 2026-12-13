@@ -94,7 +94,7 @@ describe(`${P}: šrafy ve stromu vrstev`, () => {
     expect(e.cut().map((h) => h.fillColor)).toEqual(before);
   });
 
-  it(`${P} / Rozhodl Code H1c-32: ve 3D vrstva Šrafy neplatí (povrchové šrafy řídí volba 3D pohledu)`, () => {
+  it(`${P} / pokyn uživatele 13. 12. (mění Rozhodl Code H1c-32): vrstva Povrchové šrafy Skrytá platí i ve 3D`, () => {
     const e = editor();
     const id = layerByKey(e.ed.model, 'hatches.surface');
     // Skrytá ve všech kombinacích (i v té, kterou má styl 3D pohledu) – kombinace „Bez šraf“ nebo AI.
@@ -105,7 +105,7 @@ describe(`${P}: šrafy ve stromu vrstev`, () => {
     if (!v3 || !slab) throw new Error('3D pohled a deska');
     const facts = elementFacts(e.ed.model, slab);
     expect(resolveGraphics(e.ed.model.display, v3, facts).itemState('slab.surfacePattern').visible).toBe(
-      true,
+      false,
     );
   });
 

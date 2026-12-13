@@ -63,7 +63,7 @@ describe(`AI scénář: ${P} / šrafy řezu a povrchové šrafy`, () => {
     const [wallId] = room(c);
     const node = (key: string) =>
       must(c.ai.call<Node[]>('layers.tree', { viewId: c.viewId }).find((n) => n.key === key));
-    expect(node('hatches.finish')).toMatchObject({ name: 'Úpravy povrchů', parentId: node('hatches').id });
+    expect(node('hatches.finish')).toMatchObject({ name: 'Spárořez', parentId: node('hatches').id });
     const [sectionId] = c.ai.call<string[]>('section.create', {
       start: { x: -1000, y: 2000 },
       end: { x: 7000, y: 2000 },
@@ -77,5 +77,29 @@ describe(`AI scénář: ${P} / šrafy řezu a povrchové šrafy`, () => {
     const plan = c.ai.call<Graphics>('element.graphics', { elementId: must(wallId), viewId: c.viewId });
     expect(must(plan.items.find((i) => i.key === 'wall.surfacePattern')).visible).toBe(true);
     expect(must(plan.items.find((i) => i.key === 'hatch.finish')).visible).toBe(false);
+  });
+
+  it(`${P} / připomínka 13. 12.: „ve 3D vypni spárořez, úpravy povrchů zešedni a ulož to jako kombinaci“`, () => {
+    const c = start();
+    room(c);
+    const [v3] = c.ai.call<string[]>('view3d.create', { name: 'Interiér' });
+    const node = (key: string) =>
+      must(c.ai.call<Node[]>('layers.tree', { viewId: c.viewId }).find((n) => n.key === key));
+    expect(node('finishes')).toMatchObject({ name: 'Úpravy povrchů', parentId: null });
+    expect(node('hatches.finish').name).toBe('Spárořez');
+    const row = () =>
+      must(c.ai.call<{ id: string; tileJoints: boolean }[]>('view3d.list').find((v) => v.id === v3));
+    c.ai.call('view3d.setTileJoints', { viewId: v3, visible: true });
+    expect(row().tileJoints).toBe(true);
+    c.ai.call('view3d.setLayerState', { viewId: v3, layerId: node('hatches.finish').id, mode: 'hidden' });
+    c.ai.call('view3d.setLayerState', { viewId: v3, layerId: node('finishes').id, mode: 'halftone' });
+    expect(row().tileJoints).toBe(false);
+    c.ai.call('layerCombination.create', { name: 'Interiér šedě', viewId: v3 });
+    const list = c.ai.call<{ combinations: { name: string; active: boolean }[]; modified: boolean }>(
+      'layerCombination.list',
+      { viewId: v3 },
+    );
+    expect(must(list.combinations.find((x) => x.name === 'Interiér šedě')).active).toBe(true);
+    expect(list.modified).toBe(false);
   });
 });

@@ -6,6 +6,8 @@
 import {
   categoryState,
   coveringFacts,
+  finishJoint,
+  FINISH_ITEM_KEY,
   resolveGraphics,
   roomTiling,
   showsTileJoints3d,
@@ -73,8 +75,10 @@ export function surfaceJoints(model: Model, view: View3d, surfaceIds: ReadonlySe
       roomTiling(model, r).flatMap((t): JointLines[] => {
         if (!surfaceIds.has(t.surface.id) || !t.layout.joints.length) return [];
         const facts = { ...coveringFacts(r, t.type), ownDefault: { lineColor: t.tile.jointColor } };
-        const e = resolveGraphics(model.display, view, facts).effect;
-        if (!e.visible) return [];
+        const g = resolveGraphics(model.display, view, facts);
+        // Šrafy › Spárořez a položka hatch.finish platí i ve 3D (H1c, pokyn uživatele 13. 12.).
+        const e = g.effect.visible ? finishJoint(g.effect, g.itemState(FINISH_ITEM_KEY)) : null;
+        if (!e) return [];
         const positions = jointSegments(t.surface, t.layout.joints);
         const count = t.layout.joints.length;
         return [{ id: t.surface.id, roomId: r.id, color: e.lineColor, pen: e.layerPen, count, positions }];

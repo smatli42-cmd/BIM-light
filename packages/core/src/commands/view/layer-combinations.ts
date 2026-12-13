@@ -6,7 +6,9 @@ import type { Model } from '../../model/types.ts';
 import { putView, setDisplay } from '../../model/update.ts';
 import type { DisplaySettings, LayerCombination, LayerState } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
-import type { View } from '../../view/types.ts';
+import type { GraphicView, View } from '../../view/types.ts';
+import type { View3d } from '../../view-3d/types.ts';
+import { putView3d } from '../view-3d/view-3d.ts';
 import { editableViewOf } from '../lookup.ts';
 import { dropComboRefs } from './combo-refs.ts';
 import { S } from '../schema.ts';
@@ -25,34 +27,47 @@ function comboName(d: DisplaySettings, raw: string, exceptId?: Id): string {
 }
 
 /** Účinný stav všech vrstev pohledu (kombinace + místní úpravy). */
-const viewStates = (d: DisplaySettings, v: View): Record<Id, LayerState> =>
+const viewStates = (d: DisplaySettings, v: GraphicView): Record<Id, LayerState> =>
   Object.fromEntries(Object.keys(d.layers).map((id) => [id, layerState(d, v, id)]));
 
 /** Pohled začne používat kombinaci; místní úpravy vrstev se tím zruší (stav je celý v kombinaci). */
-function useCombo(v: View, id: Id | null): View {
+function useCombo<V extends View | View3d>(v: V, id: Id | null): V {
   const { layerStates: _drop, ...local } = v.local;
   return { ...v, layerCombinationId: id, local };
 }
 
 const putDisplay = (m: Model, d: DisplaySettings) => setDisplay(m, d);
 
+/** Pohled, který si kombinaci pamatuje: půdorys, nebo 3D pohled (H1c – panel Vrstvy ve 3D jako v půdorysu). */
+interface ComboView {
+  readonly view: GraphicView;
+  use(m: Model, id: Id | null): Model;
+}
+function comboView(m: Model, id: Id): ComboView {
+  const v3 = m.views3d[id];
+  if (v3) return { view: v3, use: (mm, c) => putView3d(mm, useCombo(v3, c)) };
+  const v = editableViewOf(m, id);
+  return { view: v, use: (mm, c) => putView(mm, useCombo(v, c)) };
+}
+
 export const layerCombinationCreate = defineCommand<{ name: string; viewId?: Id }>({
   name: 'layerCombination.create',
   label: 'Uložit kombinaci vrstev jako…',
   description:
-    'Uloží novou pojmenovanou kombinaci vrstev. S viewId ze stavu vrstev pohledu (kombinace + místní úpravy) ' +
+    'Uloží novou pojmenovanou kombinaci vrstev. S viewId (půdorys nebo 3D pohled) ze stavu vrstev pohledu ' +
+    '(kombinace + místní úpravy) ' +
     'a pohled ji začne používat; bez viewId vše vidět. Styl se nemění.',
   group: 'Zobrazení',
   params: S.object({ name: { type: 'string' }, viewId: S.id }, ['name']),
   run(model, p, ctx) {
     const d = model.display;
-    const view = p.viewId ? editableViewOf(model, p.viewId) : null;
+    const view = p.viewId ? comboView(model, p.viewId) : null;
     const states = view
-      ? viewStates(d, view)
+      ? viewStates(d, view.view)
       : Object.fromEntries(Object.keys(d.layers).map((id) => [id, { visible: true, locked: false }]));
     const combo: LayerCombination = { id: ctx.newId(), name: comboName(d, p.name), states };
     const m = putDisplay(model, { ...d, layerCombinations: { ...d.layerCombinations, [combo.id]: combo } });
-    return { model: view ? putView(m, useCombo(view, combo.id)) : m, created: [combo.id] };
+    return { model: view ? view.use(m, combo.id) : m, created: [combo.id] };
   },
 });
 
@@ -83,10 +98,10 @@ export const layerCombinationSave = defineCommand<{ combinationId: Id; viewId: I
   run(model, p) {
     const d = model.display;
     const c = comboOf(model, p.combinationId);
-    const view = editableViewOf(model, p.viewId);
-    const next = { ...c, states: viewStates(d, view) };
+    const view = comboView(model, p.viewId);
+    const next = { ...c, states: viewStates(d, view.view) };
     const m = putDisplay(model, { ...d, layerCombinations: { ...d.layerCombinations, [c.id]: next } });
-    return { model: putView(m, useCombo(view, c.id)) };
+    return { model: view.use(m, c.id) };
   },
 });
 
@@ -114,7 +129,8 @@ export const viewSetLayerCombination = defineCommand<{ viewId: Id; combinationId
   name: 'view.setLayerCombination',
   label: 'Kombinace vrstev',
   description:
-    'Pohled začne používat kombinaci vrstev (pamatuje si ji; styl se nemění); místní úpravy vrstev se ' +
+    'Pohled (půdorys nebo 3D pohled) začne používat kombinaci vrstev (pamatuje si ji; styl se nemění); ' +
+    'místní úpravy vrstev se ' +
     'zruší. null = výchozí kombinace stylu pohledu. Seznam: layerCombination.list.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, combinationId: { oneOf: [S.id, { type: 'null' }] } }, [
@@ -123,8 +139,7 @@ export const viewSetLayerCombination = defineCommand<{ viewId: Id; combinationId
   ]),
   run(model, p) {
     if (p.combinationId) comboOf(model, p.combinationId);
-    const view = editableViewOf(model, p.viewId);
-    return { model: putView(model, useCombo(view, p.combinationId)) };
+    return { model: comboView(model, p.viewId).use(model, p.combinationId) };
   },
 });
 

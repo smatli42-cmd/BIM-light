@@ -5,7 +5,10 @@ import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import { categoryState } from '../view/effective.ts';
 import type { GraphicView } from '../view/types.ts';
+import { blendColor } from '../style/hatch-graphics.ts';
+import { DEFAULT_HALFTONE } from '../style/layer-mode.ts';
 import type { CoveringType } from './types.ts';
 import { coveringColor } from './look.ts';
 
@@ -42,5 +45,14 @@ export function surfaceLook(
   const own = coveringColor(model, type) ?? '#d8d8d8';
   if (!view) return { visible: true, color: own, transparency: 0 };
   const e = resolveGraphics(model.display, view, coveringFacts(room, type)).effect;
-  return { visible: e.visible, color: e.surfaceColor ?? own, transparency: e.surfaceTransparency ?? 0 };
+  const color = e.surfaceColor ?? own;
+  // Vrstva Úpravy povrchů Šedá (H1c): barva plochy zešedne jako čáry (prolnutí se šedí stylu).
+  const layer = categoryState(model.display, view, 'covering');
+  const grey = layer.halftone;
+  const blend = (model.display.styles[view.styleId]?.halftone ?? DEFAULT_HALFTONE).blend;
+  return {
+    visible: e.visible && layer.visible,
+    color: grey ? blendColor(color, blend) : color,
+    transparency: e.surfaceTransparency ?? 0,
+  };
 }

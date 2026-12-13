@@ -39,7 +39,7 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
 Pokyn uživatele 13. 12.: povrchové šrafy zvlášť ve stromu (zapnout / vypnout / zešednout) a šrafy řezu
 i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut Patterns* / *Surface Patterns*.
 
-- Strom: kořen **Šrafy › Šrafy řezu / Povrchové šrafy / Úpravy povrchů** (`lt-hatches`, `.cut`, `.surface`, `.finish`),
+- Strom: kořen **Šrafy › Šrafy řezu / Povrchové šrafy / Spárořez** (`lt-hatches`, `.cut`, `.surface`, `.finish`),
   krok 102 → 103 je doplní; krok 97 → 98 má tehdejší uzly zamrazené (`TREE_PRESETS_V98`).
 - Grafika: `view/hatch-layers.ts` (stav uzlu a kdo rozhodl), `style/hatch-graphics.ts` (šrafa řezu ve
   `effect.hatch`, povrchové šrafy v `g.item('*.surfacePattern')`), čáry šedé přes `hatchBlend` / `blend`.
@@ -61,6 +61,14 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
   `style/hatch-drawing-views.test.ts`. (10) „V pohledu uvnitř domu spárořez není“: řez / pohled spárořez
   obkladu nekreslil vůbec (i bez přepínače, od začátku) → `section/covering-joints.ts` kreslí spáry
   obkladu líců stěn natočených k divákovi, jen viditelnou část; ukázka `srafy` má Řez interiérem.
+- Připomínky k náhledu 13. 12. (kolo 3): (11) panel Vrstvy ve 3D je (za `srafy`) stejný jako v půdorysu –
+  Šrafy, Normální / Šedá / Skrytá, kombinace vrstev s Uložit jako… (`view3d.setLayerState(s)` umí `mode`,
+  `view.setLayerCombination` a `layerCombination.create` / `save` berou i id 3D pohledu); (12) šrafy platí
+  i ve 3D (Povrchové šrafy = textura cihel a tašek, Spárořez = spáry), tlačítka Spáry a Povrchové šrafy
+  3D lišty jsou zkratka; (13) nový kořen **Úpravy povrchů** (`lt-finishes`, kategorie covering) řídí plochu
+  a barvu úprav (malby, obklady, dlažby) v půdorysu, řezu, výkresu obkladu i ve 3D – Skrytá = holá
+  konstrukce, Šedá = zešedlé barvy; uzel Šrafy › Úpravy povrchů je teď **Spárořez**. Testy
+  `style/finish-layer.test.ts`, scénář `ai/scenario-hatches.test.ts`.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -159,19 +167,17 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
 31. **Šedá šraf = čáry prolnuté s bílou o % ze vzhledu šedé stylu**, pero ani výplň se nemění. **Šedý prvek
     (H1b) šrafy nešedí** – Elektro a Nábytek mají v šedé šrafy vypnuté a jinak by se změnily jejich výkresy
     (zlaté snímky); kdyby měl šedý prvek šednout i šrafy (Revit to dělá), je to jeden řádek.
-32. **U šraf není zámek** (šrafy se nevybírají) a **ve 3D strom Šrafy není** – povrchové šrafy ve 3D řídí
-    volba 3D pohledu (`view3d.setSurfacePatterns`); stav uzlu Šrafy se ve 3D neuplatní ani z kombinace (bez
-    ovládání by nešel najít). Položka *Povrchové šrafy* vypnutá ve stylu platí i pro 3D pohledy stylu,
-    dokud je 3D pohled výslovně nezapne. 2D kresba (Anotace › Čáry a šrafy) se řídí dál
-    svou vrstvou anotací, ne uzlem Šrafy.
+32. **U šraf není zámek** (šrafy se nevybírají). ~~Ve 3D strom Šrafy není~~ – **změněno pokynem uživatele
+    13. 12.**: uzly Šraf platí i ve 3D a panel je tam stejný (bod 38). 2D kresba (Anotace › Čáry a šrafy)
+    se řídí dál svou vrstvou anotací, ne uzlem Šrafy.
 33. **Žádný nový příkaz**: stav uzlu jde stávajícím `view.setLayerState(s)` / `layerCombination.setStates`,
     volba ve stylu / pohledu stávajícím `display.setItems` (položky `hatch.cut`, `hatch.surface`, `hatch.finish`) – co jde myší,
     jde stejným příkazem (pro řez / pohled a výkres obkladu přibyly `section.*` / `roomElevation.setLayerState(s)`,
     bod 36). Starší projekt dostane uzly krokem 102 → 103 (doplnění jako 97 → 98).
 34. **Ukázkový dům beze změny** – šrafy už má; nová schopnost je jen stav zobrazení, ukazuje ji scéna `srafy`.
-35. **Úpravy povrchů = spárořez**, ne plocha: barva a zóny úpravy zůstanou (v Revitu je spárořez vzor
-    povrchu úpravy, barva je materiál). Legenda výkresu obkladu se řídí stejně (vzorek bez spár). Ve 3D
-    spáry dál řídí tlačítko Spáry 3D pohledu.
+35. **Šrafy › Spárořez = jen spáry**, ne plocha (uzel se do 13. 12. jmenoval Úpravy povrchů; přejmenován
+    pokynem uživatele, ať se neplete s kořenem Úpravy povrchů, bod 39). Legenda výkresu obkladu se řídí
+    stejně (vzorek bez spár).
 36. **Panel Vrstvy řídí okno, které je otevřené** (Archicad: vrstvy platí pro aktivní okno): řez / pohled
     a výkres obkladu mají vlastní místní stavy vrstev jako půdorys; kombinace vrstev se v nich zatím
     nevybírá (jen v půdorysu).
@@ -179,6 +185,21 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     (`tileJoints`, jinak střední a jemná podrobnost – Projekt ano, Studie ne), jen na rovinných lících stěn
     natočených k divákovi (oblouková stěna zatím ne) a jen ve viditelné části líce. Mění výchozí kresbu
     řezů ukázek s obkladem (proto jen v náhledu).
+
+38. **Ve 3D stejný panel** (pokyn uživatele 13. 12.): strom se Šrafami, tři stavy a kombinace vrstev
+    (3D pohled si kombinaci pamatuje jako půdorys); Anotace a Skupiny anotací ve 3D dál nejsou (anotace
+    se ve 3D nekreslí). Tlačítka **Spáry** a **Povrchové šrafy** 3D lišty zůstala jako **zkratka**:
+    svítí, jen když se spáry / šrafy opravdu kreslí (styl nebo volba pohledu a vrstva nejsou skryté);
+    zapnutí odkryje i skrytou vrstvu v tomto pohledu (jeden krok Zpět). **Šedá ve 3D zatím jen u úprav
+    povrchů, šraf a spárořezu** – šedé prvky (stěny, desky) ve 3D zatím ne, kreslí se normálně.
+39. **Kořen Úpravy povrchů** (Revit V/G › *Paint*, Archicad *Cover fills* / *Surface*): kategorie covering
+    (úpravy povrchů místností) má vlastní kořen místo Desky › Podlahy a podhledy (uzel zrušen, stav
+    z kombinací přejde krokem 102 → 103). **Skrytá** = holá konstrukce: bez barvy a zón ve výkresu obkladu,
+    bez barevných ploch ve 3D, bez spárořezu všude. **Šedá** = barvy ploch i spáry prolnuté s bílou podle
+    vzhledu šedé stylu. Sady Elektro a Nábytek ji mají šedou jako dřív Desky.
+40. **Barva úprav v půdorysu, řezu a pohledu fasády zatím ne** – tam se úprava kreslí jen spárořezem
+    (Revit barvu nátěru v půdorysu taky nekreslí, Archicad *Cover fill* podlahy ano); výplň podlahy barvou
+    v půdorysu a barva obkladu v řezu by změnily výchozí kresbu všech ukázek – samostatná funkce.
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

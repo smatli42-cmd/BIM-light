@@ -96,7 +96,7 @@ export function checkedLayerPatch(st: LayerStatePatch): LayerStatePatch {
   return st;
 }
 
-const LAYER_MODE_SCHEMA = S.enumOf(LAYER_MODES, 'stav vrstvy: normal / halftone (šedá) / hidden');
+export const LAYER_MODE_SCHEMA = S.enumOf(LAYER_MODES, 'stav vrstvy: normal / halftone (šedá) / hidden');
 
 export const viewSetLayerState = defineCommand<{
   viewId: Id;

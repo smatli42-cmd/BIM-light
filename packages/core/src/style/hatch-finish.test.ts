@@ -10,8 +10,8 @@ import { SRAFY_VRSTVY_SCENE } from '../samples/scenes-srafy.ts';
 import { drawView } from '../view/draw-view.ts';
 import { treeLayerId } from './presets/layer-tree.ts';
 
-// Připomínka uživatele 13. 12. k náhledu H1c: „šrafy úprav povrchů chci ovládat taky“ – Šrafy › Úpravy
-// povrchů skryje / zešední spárořez dlažby a obkladu v půdorysu i ve výkresu obkladu; plocha úpravy zůstane.
+// Připomínka uživatele 13. 12. k náhledu H1c: „šrafy úprav povrchů chci ovládat taky“ – Šrafy › Spárořez (dřív Úpravy
+// povrchů) skryje / zešední spárořez dlažby a obkladu v půdorysu i ve výkresu obkladu; plocha úpravy zůstane.
 const P = 'navrh-hladiny-kategorie H1c / připomínka uživatele 13. 12.';
 const joints = (ps: readonly Primitive[]) =>
   ps.filter(
@@ -32,18 +32,18 @@ function editor() {
   return { ed, run, viewId, reId, plan, sheet };
 }
 
-describe(`${P}: Šrafy › Úpravy povrchů`, () => {
-  it(`${P}: ukázka má uzel Úpravy povrchů, spárořez v půdorysu i ve výkresu obkladu`, () => {
+describe(`${P}: Šrafy › Spárořez`, () => {
+  it(`${P}: ukázka má uzel Spárořez, spárořez v půdorysu i ve výkresu obkladu`, () => {
     const e = editor();
     expect(e.ed.model.display.layers[treeLayerId('hatches.finish')]).toMatchObject({
-      name: 'Úpravy povrchů',
+      name: 'Spárořez',
       parentId: treeLayerId('hatches'),
     });
     expect(e.plan().length).toBeGreaterThan(0);
     expect(e.sheet().length).toBeGreaterThan(0);
   });
 
-  it(`${P}: Úpravy povrchů Skrytá v půdorysu → bez spárořezu dlažby; Šedá → světlejší spáry`, () => {
+  it(`${P}: Spárořez Skrytá v půdorysu → bez spárořezu dlažby; Šedá → světlejší spáry`, () => {
     const e = editor();
     const color = e.plan()[0]?.stroke.color;
     const layerId = treeLayerId('hatches.finish');
@@ -67,7 +67,7 @@ describe(`${P}: Šrafy › Úpravy povrchů`, () => {
     expect(fills()).toHaveLength(before);
   });
 
-  it(`${P}: Nastavení zobrazení › Šrafy › Úpravy povrchů (display.setItems) skryje spárořez`, () => {
+  it(`${P}: Nastavení zobrazení › Šrafy › Spárořez (display.setItems) skryje spárořez`, () => {
     const e = editor();
     e.run('display.setItems', { viewId: e.viewId, items: { 'hatch.finish': { visible: false } } });
     expect(e.plan()).toEqual([]);
@@ -82,7 +82,7 @@ describe(`${P}: Šrafy › Úpravy povrchů`, () => {
     expect(ps.filter((p) => p.kind === 'line' && p.source.role === 'povrchová šrafa')).toEqual([]);
   });
 
-  it(`${P}: řez místností – obklad na protější stěně má spárořez, Úpravy povrchů Skrytá ho schová`, () => {
+  it(`${P}: řez místností – obklad na protější stěně má spárořez, Spárořez Skrytá ho schová`, () => {
     const e = editor();
     // Řez napříč domem (y = 3000) s pohledem k severní stěně zevnitř: obklad do 1,5 m je vidět.
     e.run('section.create', { start: { x: -1000, y: 3000 }, end: { x: 10000, y: 3000 }, direction: 'left' });

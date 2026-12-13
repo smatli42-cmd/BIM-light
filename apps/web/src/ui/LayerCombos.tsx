@@ -1,18 +1,20 @@
 // Kombinace vrstev hned pod stromem Vrstev (H1b; pokyn uživatele 13. 12., jako Archicad): uložené
-// kombinace nezávislé na stylu. Výběr přepne stavy vrstev aktivního půdorysu (pohled si ji pamatuje),
+// kombinace nezávislé na stylu. Výběr přepne stavy vrstev aktivního půdorysu nebo 3D pohledu (H1c; pohled si ji pamatuje),
 // „Uložit jako…“ založí novou ze stavů pohledu, Přejmenovat / Přepsat / Smazat mění vybranou. Název se píše
 // do pole, které se ukáže až po volbě (Enter potvrdí, Esc zruší). Hlavní styl v horní liště se tu nikdy
 // nemění. UI jen volá příkazy layerCombination.* a view.setLayerCombination.
-import { layerCombinationOf, styleOfView, type Id } from '@bim-light/core';
+import { layerCombinationOf, styleOfView, type GraphicView, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 
 type Naming = { kind: 'new' | 'rename'; name: string } | null;
 
-/** Výběr kombinace pro aktivní půdorys; prázdná volba = výchozí kombinace stylu. */
-function ComboSelect({ s }: { s: Session }) {
+/** Pohled, pro který kombinace platí: aktivní půdorys, nebo 3D pohled (H1c). */
+type ComboViewOf = GraphicView & { readonly id: Id };
+
+/** Výběr kombinace pro pohled; prázdná volba = výchozí kombinace stylu. */
+function ComboSelect({ s, v }: { s: Session; v: ComboViewOf }) {
   const d = s.model.display;
-  const v = s.view;
   const style = styleOfView(d, v);
   const combos = Object.values(d.layerCombinations).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   const pick = (id: string) =>
@@ -61,6 +63,7 @@ function NameField(p: { naming: NonNullable<Naming>; set: (n: Naming) => void; c
 /** Uložit jako… / Přejmenovat / Přepsat / Smazat. */
 function ComboActions(p: {
   s: Session;
+  v: ComboViewOf;
   id: Id | null;
   name: string;
   modified: boolean;
@@ -85,7 +88,7 @@ function ComboActions(p: {
             data-testid="layer-combo-overwrite"
             disabled={!p.modified}
             title={`Zapíše úpravy tohoto pohledu do kombinace ${p.name} (platí ve všech pohledech s ní)`}
-            onClick={() => s.run('layerCombination.save', { combinationId: id, viewId: s.view.id })}
+            onClick={() => s.run('layerCombination.save', { combinationId: id, viewId: p.v.id })}
           >
             Přepsat
           </button>
@@ -102,9 +105,9 @@ function ComboActions(p: {
   );
 }
 
-export function LayerCombos({ s }: { s: Session }) {
+export function LayerCombos({ s, view }: { s: Session; view?: ComboViewOf }) {
   const [naming, setNaming] = useState<Naming>(null);
-  const v = s.view;
+  const v = view ?? s.view;
   const active = layerCombinationOf(s.model.display, v);
   const modified = Object.keys(v.local.layerStates ?? {}).length > 0;
   const confirm = () => {
@@ -128,12 +131,13 @@ export function LayerCombos({ s }: { s: Session }) {
           />
         )}
       </div>
-      <ComboSelect s={s} />
+      <ComboSelect s={s} v={v} />
       {naming ? (
         <NameField naming={naming} set={setNaming} confirm={confirm} />
       ) : (
         <ComboActions
           s={s}
+          v={v}
           id={active?.id ?? null}
           name={active?.name ?? ''}
           modified={modified}

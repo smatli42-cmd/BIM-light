@@ -52,9 +52,11 @@ export const SRAFY_VRSTVY_SCENE: Sample = {
   description:
     'Dům s terasou z prken, dřevěným a cihelným obkladem a taškami, v místnosti dlažba se spárořezem a ' +
     'obklad do 1,5 m (Obsah › Výkresy obkladu a Řez interiérem); půdorys ve stylu Projekt. Ve Vrstvách je kořen Šrafy › ' +
-    'Šrafy řezu, Povrchové šrafy a Úpravy povrchů: povrchové jsou v tomto pohledu šedé (modrá tečka), klik ' +
-    'na oko nabídne Normální / Šedá / Skrytá. Panel řídí okno, které je otevřené (půdorys, pohled, řez, ' +
-    'výkres obkladu). Šrafy řezu Skrytá = stěny jen s obrysem a výplní. Kombinace „Bez šraf“ skryje vše. ' +
+    'Šrafy řezu, Povrchové šrafy a Spárořez: povrchové jsou v tomto pohledu šedé (modrá tečka), klik ' +
+    'na oko nabídne Normální / Šedá / Skrytá. Kořen Úpravy povrchů řídí barvu a plochu obkladu, dlažby ' +
+    'a malby (Skrytá = holá konstrukce). Panel řídí okno, které je otevřené (půdorys, pohled, řez, ' +
+    'výkres obkladu, 3D – i s kombinacemi). Šrafy řezu Skrytá = stěny jen s obrysem a výplní. Kombinace ' +
+    '„Bez šraf“ skryje vše. ' +
     'Nastavení zobrazení › skupina Šrafy: vypni šrafy ve stylu (všechny ' +
     'pohledy stylu) nebo v „Tento pohled“; vyber stěnu › info box › Zobrazení › Šrafa ukáže proč.',
   build(c) {

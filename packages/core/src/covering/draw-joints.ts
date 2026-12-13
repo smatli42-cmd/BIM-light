@@ -8,6 +8,7 @@ import { FINISH_ITEM_KEY } from '../hatch/draw-items.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { finishJoint } from '../style/hatch-graphics.ts';
 import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
+import { hatchLayerMode } from '../view/hatch-layers.ts';
 import type { GraphicView, View } from '../view/types.ts';
 import type { View3d } from '../view-3d/types.ts';
 import { coveringFacts } from './color.ts';
@@ -19,8 +20,10 @@ export const showsTileJoints = (model: Model, view: GraphicView): boolean =>
   styleOfView(model.display, view).tileJoints ?? detailOf(model.display, view) !== 'coarse';
 
 /** Kreslí 3D pohled spárořez? Volba pohledu (`view3d.setTileJoints`), jinak jako půdorys podle stylu. */
+/** Kreslí 3D pohled spárořez? Volba pohledu (tlačítko Spáry), jinak styl; skrytý Šrafy › Spárořez vždy ne. */
 export const showsTileJoints3d = (model: Model, view: View3d): boolean =>
-  view.tileJoints ?? showsTileJoints(model, view);
+  (view.tileJoints ?? showsTileJoints(model, view)) &&
+  hatchLayerMode(model.display, view, 'finish')?.mode !== 'hidden';
 
 export function drawTileJoints(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!showsTileJoints(model, view)) return [];

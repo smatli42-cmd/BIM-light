@@ -16,6 +16,7 @@ import { withHatchesFor } from '../hatch/project.ts';
 import { createDefaultDisplay } from '../style/presets/create.ts';
 import { withElectroDisplay } from '../electro/display.ts';
 import { withFurnitureDisplay } from '../cabinet/furniture-display.ts';
+import { withFinishLayer } from '../style/presets/finish-layer.ts';
 import { withLayerTree } from '../style/presets/layer-tree.ts';
 import { withSetHalftone } from '../style/presets/set-halftone.ts';
 import { withStyleSets } from '../style/sets.ts';
@@ -121,7 +122,7 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
   // Strom vrstev až nakonec: podkategorie potřebují všechny kořeny (i Krov z knihovny trámů).
   const m2 = full as unknown as Model;
   // Šedá sad Elektro a Nábytek až po stromu (Anotace, Značky řezů – H1b).
-  return ensureCompositions({ ...m2, display: withSetHalftone(withLayerTree(m2.display)) });
+  return ensureCompositions({ ...m2, display: withSetHalftone(withFinishLayer(withLayerTree(m2.display))) });
 }
 
 /** Projekt bez knihoven střech a trámů (doplní se na konci, id ostatních položek se neposunou). */

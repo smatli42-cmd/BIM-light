@@ -51,7 +51,7 @@ test(`${P}: Nastavení zobrazení › Šrafy – vypnutí šraf řezu ve stylu j
   await page.getByTestId('layers-display-settings').click();
   await page.getByTestId('ds-group-Šrafy').click();
   await expect(page.getByTestId('ds-row-hatch.surface')).toBeVisible();
-  await expect(page.getByTestId('ds-row-hatch.finish')).toContainText('Úpravy povrchů');
+  await expect(page.getByTestId('ds-row-hatch.finish')).toContainText('Spárořez');
   await expect(page.getByTestId('ds-row-slab.surfacePattern')).toContainText('Desky –');
   await page.getByTestId('ds-cell-hatch.cut-Projekt').click();
   await page.getByTestId('ds-visible').click();
@@ -87,7 +87,7 @@ test(`${P} / připomínka 13. 12.: na otevřené fasádě panel Vrstvy mění st
   expect(mode).toBe(false);
 });
 
-test(`${P} / připomínka 13. 12.: výkres obkladu – Úpravy povrchů Skrytá je roomElevation.setLayerState`, async ({
+test(`${P} / připomínka 13. 12.: výkres obkladu – Spárořez Skrytá je roomElevation.setLayerState`, async ({
   page,
 }) => {
   await open(page, 'flags=srafy&ukazka=srafy');
@@ -98,8 +98,8 @@ test(`${P} / připomínka 13. 12.: výkres obkladu – Úpravy povrchů Skrytá 
   await page.getByTestId('tab-layers').click();
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', 'room-elevation');
   await row(page, 'Šrafy').getByTestId('layer-expand').click();
-  await row(page, 'Úpravy povrchů').getByTestId('layer-eye').click();
-  await row(page, 'Úpravy povrchů').getByTestId('layer-mode-hidden').click();
+  await row(page, 'Spárořez').getByTestId('layer-eye').click();
+  await row(page, 'Spárořez').getByTestId('layer-mode-hidden').click();
   const visible = await page.evaluate(() => {
     const m = window.__bim!.model();
     const layer = Object.values(m.display.layers).find((l) => l.key === 'hatches.finish')!;
@@ -107,4 +107,37 @@ test(`${P} / připomínka 13. 12.: výkres obkladu – Úpravy povrchů Skrytá 
   });
   expect(visible).toBe(false);
   await page.getByTestId('layers-display-settings').waitFor({ state: 'detached' });
+});
+
+test(`${P} / připomínka 13. 12.: panel Vrstvy ve 3D jako v půdorysu – Šrafy, Úpravy povrchů, kombinace`, async ({
+  page,
+}) => {
+  await open(page, 'flags=srafy&ukazka=srafy&3d');
+  await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
+  // Klik do 3D okna = pracuje se ve 3D; panel Vrstvy mění vrstvy 3D pohledu.
+  const c = (await page.getByTestId('canvas-3d').boundingBox())!;
+  await page.mouse.click(c.x + c.width - 20, c.y + c.height - 20);
+  await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', '3d');
+  await expect(page.getByTestId('layer-combos')).toBeVisible();
+  await row(page, 'Šrafy').getByTestId('layer-expand').click();
+  await row(page, 'Spárořez').getByTestId('layer-eye').click();
+  await row(page, 'Spárořez').getByTestId('layer-mode-hidden').click();
+  await row(page, 'Úpravy povrchů').getByTestId('layer-eye').click();
+  await row(page, 'Úpravy povrchů').getByTestId('layer-mode-halftone').click();
+  const states = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const id = (k: string) => Object.values(m.display.layers).find((l) => l.key === k)!.id;
+    const local = Object.values(m.views3d)[0]!.local.layerStates ?? {};
+    return [local[id('hatches.finish')]?.visible, local[id('finishes')]?.halftone];
+  });
+  expect(states).toEqual([false, true]);
+  await page.getByTestId('layer-combo-save-as').click();
+  await page.getByTestId('layer-combo-name').fill('3D bez spár');
+  await page.getByTestId('layer-combo-ok').click();
+  await expect(page.getByTestId('layer-combo-select')).toContainText('3D bez spár');
+  const combo = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    return m.display.layerCombinations[Object.values(m.views3d)[0]!.layerCombinationId ?? '']?.name;
+  });
+  expect(combo).toBe('3D bez spár');
 });

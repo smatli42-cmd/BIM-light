@@ -3,7 +3,7 @@
 // Modelové prvky spadají do vrstvy podle kategorie; anotace (kóty) do skupiny anotací. Vrstvy jsou strom
 // (navrh-hladiny-kategorie 4.5, LayerTree.tsx) s oddílem Skupiny anotací.
 // Řídí okno, ve kterém se pracuje (jako Archicad / Revit): je-li aktivní 3D okno, mění vrstvy 3D pohledu
-// (view3d.setLayerState); s přepínačem srafy řez / pohled (section.setLayerState) a výkres obkladu
+// (view3d.setLayerState; se srafy stejný panel i s kombinacemi); s přepínačem srafy řez / pohled (section.setLayerState) a výkres obkladu
 // (roomElevation.setLayerState) v pracovním okně (H1c, připomínka 13. 12.); jinak aktivní půdorys
 // (view.setLayerState). Režim „upravit kombinaci“ (✎ u stylu v okně Nastavení zobrazení, SP1) píše do
 // kombinace vrstev stylu (layerCombination.setStates).
@@ -159,6 +159,13 @@ function ComboHead({ s, name, styleName }: { s: Session; name: string; styleName
   );
 }
 
+/** S přepínačem srafy je panel ve 3D stejný jako v půdorysu (pokyn uživatele 13. 12.): Šrafy, stavy, kombinace. */
+function panelLook(t: Target) {
+  const same3d = t.is3d && flag('srafy');
+  const h1b = !t.is3d || same3d;
+  return { same3d, h1b, hatches: h1b && flag('srafy') };
+}
+
 export function LayersPanel({ s }: { s: Session }) {
   const [query, setQuery] = useState('');
   const edit = layerEdit(s);
@@ -170,8 +177,7 @@ export function LayersPanel({ s }: { s: Session }) {
   const modified = !edit && isViewModified(t.view);
   const plan = !edit && !t.is3d && !t.drawing;
   const locked = !edit && 'locked' in t.view && t.view.locked === true;
-  const h1b = !t.is3d;
-  const hatches = h1b && flag('srafy');
+  const { same3d, h1b, hatches } = panelLook(t);
   return (
     <section
       data-testid="layers-panel"
@@ -206,6 +212,7 @@ export function LayersPanel({ s }: { s: Session }) {
         <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} hatches={hatches} modes={h1b} />
       </fieldset>
       {plan && <PlanTools s={s} />}
+      {same3d && !edit && <LayerCombos s={s} view={active3d(s)} />}
     </section>
   );
 }

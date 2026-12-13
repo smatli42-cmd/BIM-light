@@ -5,7 +5,7 @@ import type { Id } from '../ids/index.ts';
 import { layerPath } from '../style/layer-tree.ts';
 import { HATCH_LAYER_KEYS } from '../style/presets/layer-tree.ts';
 import { LEVEL_NAMES, type Reason } from '../style/reason.ts';
-import type { DisplaySettings, Layer } from '../style/types.ts';
+import type { DisplaySettings, Layer, LayerState } from '../style/types.ts';
 import { comboLayerState, layerState, treeLayerState } from './effective.ts';
 import type { GraphicView } from './types.ts';
 
@@ -38,8 +38,7 @@ export function hatchLayerMode(
   view: GraphicView,
   part: HatchPart,
 ): HatchLayerMode | null {
-  // Ve 3D strom Šrafy není (Rozhodl Code H1c-32): povrchové šrafy tam řídí volba 3D pohledu, ne vrstva.
-  if ('renderMode' in view) return null;
+  // Platí i ve 3D (pokyn uživatele 13. 12., mění Rozhodl Code H1c-32): tlačítka 3D lišty jsou zkratka.
   const node = nodeOf(display, HATCH_LAYER_KEYS[part]);
   if (!node) return null;
   const st = treeLayerState(display, view, node.id);
@@ -60,4 +59,23 @@ export function hatchLayerMode(
     mode,
     why: { level, levelName: LEVEL_NAMES[level], source: `vrstva ${layer.name} – ${name} (${where})` },
   };
+}
+
+/**
+ * Místní stavy, které uzel šraf (i s rodičem Šrafy) v pohledu zviditelní – tlačítka Spáry a Povrchové šrafy
+ * ve 3D jsou zkratka vrstvy (H1c). Prázdné = uzel je už vidět.
+ */
+export function shownHatchStates(
+  display: DisplaySettings,
+  view: GraphicView,
+  part: HatchPart,
+): Record<Id, LayerState> {
+  const node = nodeOf(display, HATCH_LAYER_KEYS[part]);
+  if (!node) return {};
+  const out: Record<Id, LayerState> = {};
+  for (const l of layerPath(display, node.id)) {
+    const st = layerState(display, view, l.id);
+    if (!st.visible) out[l.id] = { ...st, visible: true };
+  }
+  return out;
 }

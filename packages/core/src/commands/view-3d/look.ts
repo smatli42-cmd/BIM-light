@@ -1,6 +1,8 @@
 // Příkazy vzhledu 3D pohledu (lišta 3D okna podle Ardit Designeru): projekce, režim zobrazení, slunce
 // a stíny, rovina řezu, mřížka. Nic z toho nemění prvky modelu.
 import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { shownHatchStates, type HatchPart } from '../../view/hatch-layers.ts';
 import {
   PROJECTIONS,
   RENDER_MODES,
@@ -8,10 +10,18 @@ import {
   type Projection3d,
   type RenderMode3d,
   type Sun3d,
+  type View3d,
 } from '../../view-3d/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { POINT3, putView3d, view3dOf } from './view-3d.ts';
+
+/** Zapnutí tlačítkem odkryje i skrytou vrstvu Šrafy › Spárořez / Povrchové šrafy v pohledu (zkratka, H1c). */
+function shownLayer(model: Model, v: View3d, part: HatchPart): View3d {
+  const patch = shownHatchStates(model.display, v, part);
+  if (!Object.keys(patch).length) return v;
+  return { ...v, local: { ...v.local, layerStates: { ...v.local.layerStates, ...patch } } };
+}
 
 const viewParam = (key: string, schema: JsonSchema) =>
   S.object({ viewId: S.id, [key]: schema }, ['viewId', key]);
@@ -109,7 +119,8 @@ export const view3dSetTileJoints = defineCommand<{ viewId: Id; visible: boolean 
   label: 'Spárořez ve 3D',
   description:
     'Zapne / vypne spáry obkladů a dlažeb ve 3D pohledu (čáry na povrchu, režim materiály, bílý model a ' +
-    'skryté hrany). null = podle stylu pohledu (jako půdorys: střední a jemná podrobnost ano, Studie ne).',
+    'skryté hrany). null = podle stylu pohledu (jako půdorys: střední a jemná podrobnost ano, Studie ne). ' +
+    'Zapnutí odkryje i skrytou vrstvu Šrafy › Spárořez v tomto pohledu.',
   group: 'Zobrazení',
   params: viewParam('visible', {
     oneOf: [{ type: 'boolean' }, { type: 'null' }],
@@ -117,7 +128,8 @@ export const view3dSetTileJoints = defineCommand<{ viewId: Id; visible: boolean 
   }),
   run(model, p) {
     const { tileJoints: _old, ...v } = view3dOf(model, p.viewId);
-    return { model: putView3d(model, p.visible === null ? v : { ...v, tileJoints: p.visible }) };
+    const out = p.visible === null ? v : { ...v, tileJoints: p.visible };
+    return { model: putView3d(model, p.visible ? shownLayer(model, out, 'finish') : out) };
   },
 });
 
@@ -127,7 +139,8 @@ export const view3dSetSurfacePatterns = defineCommand<{ viewId: Id; visible: boo
   description:
     'Zapne / vypne povrchové šrafy materiálů ve 3D pohledu (prkna, cihly, tašky ve skutečných mm; režim ' +
     'materiály, bílý model a skryté hrany). null = podle stylu pohledu (položky „Povrchová šrafa“ stěn, ' +
-    'desek a střech: Studie a Projekt ano, Elektro ne).',
+    'desek a střech: Studie a Projekt ano, Elektro ne). Zapnutí odkryje i skrytou vrstvu Šrafy › ' +
+    'Povrchové šrafy v tomto pohledu.',
   group: 'Zobrazení',
   params: viewParam('visible', {
     oneOf: [{ type: 'boolean' }, { type: 'null' }],
@@ -135,6 +148,7 @@ export const view3dSetSurfacePatterns = defineCommand<{ viewId: Id; visible: boo
   }),
   run(model, p) {
     const { surfacePatterns: _old, ...v } = view3dOf(model, p.viewId);
-    return { model: putView3d(model, p.visible === null ? v : { ...v, surfacePatterns: p.visible }) };
+    const out = p.visible === null ? v : { ...v, surfacePatterns: p.visible };
+    return { model: putView3d(model, p.visible ? shownLayer(model, out, 'surface') : out) };
   },
 });

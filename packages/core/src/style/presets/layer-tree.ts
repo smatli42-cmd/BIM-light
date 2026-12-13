@@ -22,7 +22,7 @@ const sub = (parent: string, key: string, name: string, categories: Category[]):
   parent,
   categories,
 });
-/** Klíč kořene Šrafy a jeho dvou podkategorií. */
+/** Klíč kořene Šrafy a jeho podkategorií (řez, povrchové šrafy, spárořez). */
 export const HATCH_ROOT = 'hatches';
 export const HATCH_LAYER_KEYS = {
   cut: 'hatches.cut',
@@ -30,14 +30,20 @@ export const HATCH_LAYER_KEYS = {
   finish: 'hatches.finish',
 } as const;
 
+/**
+ * Podlahy a podhledy pod Deskami (H1 až H1c): kategorie covering = úpravy povrchů místností. Od kroku 102 → 103
+ * je to kořen Úpravy povrchů (`withFinishLayer`); krok 97 → 98 uzel pořád zakládá (revize 03-3).
+ */
+const OLD_COVERINGS = sub('slabs', 'coverings', 'Podlahy a podhledy', ['covering']);
+
 const marks = { kinds: ['section'], sectionKind: 'section' } as const;
 
-export const TREE_PRESETS: readonly TreeNodePreset[] = [
+const ALL_PRESETS: readonly TreeNodePreset[] = [
   sub('walls', 'walls', 'Stěny', ['wall']),
   sub('walls', 'columns', 'Sloupy', ['column']),
   sub('walls', 'curtain', 'Lehké obvodové pláště', ['curtain-wall']),
   sub('slabs', 'slabs', 'Stropní a základové desky', ['slab']),
-  sub('slabs', 'coverings', 'Podlahy a podhledy', ['covering']),
+  OLD_COVERINGS,
   sub('stairs', 'stairs', 'Schodiště', ['stair']),
   sub('stairs', 'railings', 'Zábradlí', ['railing']),
   { key: 'furniture.cabinets', name: 'Skříně na míru', parent: 'furniture', match: { kinds: ['cabinet'] } },
@@ -49,8 +55,9 @@ export const TREE_PRESETS: readonly TreeNodePreset[] = [
   { key: HATCH_ROOT, name: 'Šrafy', parent: null },
   { key: HATCH_LAYER_KEYS.cut, name: 'Šrafy řezu', parent: HATCH_ROOT },
   { key: HATCH_LAYER_KEYS.surface, name: 'Povrchové šrafy', parent: HATCH_ROOT },
-  // Spárořez dlažby a obkladu z modulu povrchů (připomínka uživatele 13. 12.).
-  { key: HATCH_LAYER_KEYS.finish, name: 'Úpravy povrchů', parent: HATCH_ROOT },
+  // Spárořez dlažby a obkladu z modulu povrchů (připomínky uživatele 13. 12.; plochu a barvu řídí kořen
+  // Úpravy povrchů, finish-layer.ts).
+  { key: HATCH_LAYER_KEYS.finish, name: 'Spárořez', parent: HATCH_ROOT },
   { key: 'ann', name: 'Anotace', parent: null, match: { kinds: Object.keys(ANNOTATION_KINDS) } },
   { key: 'ann.sectionMarks', name: 'Značky řezů', parent: 'ann', match: marks },
   {
@@ -85,11 +92,13 @@ export const TREE_PRESETS: readonly TreeNodePreset[] = [
   { key: 'ann.drafting', name: 'Čáry a šrafy', parent: 'ann', match: { kinds: ['draft'] } },
 ];
 
+/** Výchozí uzly nového projektu (bez Podlah a podhledů – úpravy povrchů jsou kořen, finish-layer.ts). */
+export const TREE_PRESETS: readonly TreeNodePreset[] = ALL_PRESETS.filter((p) => p !== OLD_COVERINGS);
 /** Uzly stromu v době kroku 97 → 98 (H1, bez Šraf) – krok migrace dává pořád stejný výsledek (revize 03-3). */
 const isHatchNode = (p: TreeNodePreset) => p.key === HATCH_ROOT || p.parent === HATCH_ROOT;
-export const TREE_PRESETS_V98: readonly TreeNodePreset[] = TREE_PRESETS.filter((p) => !isHatchNode(p));
+export const TREE_PRESETS_V98: readonly TreeNodePreset[] = ALL_PRESETS.filter((p) => !isHatchNode(p));
 /** Uzly Šraf (H1c) – doplní je krok 100 → 101. */
-export const HATCH_TREE_PRESETS: readonly TreeNodePreset[] = TREE_PRESETS.filter(isHatchNode);
+export const HATCH_TREE_PRESETS: readonly TreeNodePreset[] = ALL_PRESETS.filter(isHatchNode);
 
 /** Stálé id výchozího uzlu stromu. */
 export const treeLayerId = (key: string): Id => `lt-${key}`;

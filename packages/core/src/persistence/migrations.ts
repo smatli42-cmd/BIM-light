@@ -4,6 +4,7 @@ import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import { withFurnitureDisplayV97 } from './furniture-v97.ts';
+import { withFinishLayer } from '../style/presets/finish-layer.ts';
 import { HATCH_TREE_PRESETS, TREE_PRESETS_V98, withLayerTree } from '../style/presets/layer-tree.ts';
 import { projectV24toV25 } from '../style/migrate-v8.ts';
 import { projectV15toV16 } from '../composition/migrate-v15.ts';
@@ -268,11 +269,12 @@ const STEPS: Migrations = {
   // 101 → 102 (vývojová fáze): nábytek E4e – prázdný seznam `worktops` (pracovní desky); výřezy `cutouts`
   // (i tvar polygon s `points`), poloha úchytky (`handle.orient`, `place`, `side`, `edge`) – nic se nepřevádí.
   101: (data) => withWorktops(data),
-  // 102 → 103 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy / Úpravy povrchů (doplnění
-  // výchozích uzlů jako 97 → 98, ne převod); nic jiného se nemění.
+  // 102 → 103 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy / Spárořez (doplnění
+  // výchozích uzlů jako 97 → 98) a kořen Úpravy povrchů místo Desky › Podlahy a podhledy (stav z kombinací
+  // přejde; místní úpravy pohledů na starém uzlu ve vývojové fázi propadnou).
   102: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
-    return display ? { ...data, display: withLayerTree(display, HATCH_TREE_PRESETS) } : data;
+    return display ? { ...data, display: withFinishLayer(withLayerTree(display, HATCH_TREE_PRESETS)) } : data;
   },
 };
 

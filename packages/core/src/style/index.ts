@@ -16,3 +16,5 @@ export * from './text-settings.ts';
 export * from './layer-tree.ts';
 export * from './layer-mode.ts';
 export { HATCH_LAYER_KEYS, HATCH_ROOT } from './presets/layer-tree.ts';
+export { FINISH_LAYER_ID, FINISH_LAYER_KEY } from './presets/finish-layer.ts';
+export { finishJoint } from './hatch-graphics.ts';
