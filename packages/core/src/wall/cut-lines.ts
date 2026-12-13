@@ -32,6 +32,9 @@ export interface CutLinePiece {
   readonly outline?: number;
 }
 
+/** Pořadí podrobností (hrubá < střední < jemná) pro hranu mezi dvěma prvky. */
+const DETAIL_RANK: Readonly<Record<Detail, number>> = { coarse: 0, medium: 1, fine: 2 };
+
 type Role = 'obrys' | 'hranice vrstvy' | 'hranice jádra';
 
 /** Co se kreslí na dílčí hraně: obrys (za ní nic), hranice vrstvy (jiný materiál), nebo nic. */
@@ -67,7 +70,7 @@ export function drawCutLines(
     const a = itemDetail(p.item);
     if (!q || q.item === p.item) return a;
     const b = itemDetail(q.item);
-    return a === 'coarse' ? b : b === 'coarse' ? a : a === 'fine' || b === 'fine' ? 'fine' : 'medium';
+    return DETAIL_RANK[a] >= DETAIL_RANK[b] ? a : b;
   };
   // Čáry se stejným perem, barvou a typem se skládají přes prvky: roh je jedna souvislá čára.
   const groups = new Map<string, { stroke: Stroke; role: Role; edges: SubEdge[] }>();
