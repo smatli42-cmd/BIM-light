@@ -43,7 +43,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
   a číslo výkresu, měřítko (víc měřítek = „dle výkresu“), formát, datum, „výkres X z Y“. Formát vybereš
   v záhlaví okna (A4 až A0, skládané A4×3 až A4×6, naležato).
-- **Vlastní razítko** (zkušebně `?flags=v3`): v panelu výkresu *Razítko* vyber *Razítko CZ*, *Razítko CZ –
+- **Vlastní razítko**: v panelu výkresu *Razítko* vyber *Razítko CZ*, *Razítko CZ –
   studie* (úzký pruh dole) nebo vlastní razítko projektu. *Upravit* otevře editor razítka (vestavěné se nejdřív
   zkopíruje do vlastního). Vlevo nástroje Čára, Obdélník, Šrafa, Text, **Pole** (klik → *Vložit pole* po
   skupinách: Projekt, Stavba, …, Výkres) a **Logo** (tah = obdélník, obrázek se bere z ⌂ Informace o projektu ›
@@ -56,15 +56,15 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   ji vybereš, **dvojklik** otevře pole s číslem: nové číslo posune čáru nebo roztáhne obdélník. Kóty jsou modré
   a jen pomůcka editoru – na výkrese ani v tisku nejsou. Při kreslení čáry ukazuje tracker u kurzoru délku
   a souřadnice x, y; přesnou délku napiš číslem a potvrď Enter.
-- **Text na výkrese** (zkušebně `?flags=v3`): vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
+- **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
-- **Výkaz a legenda na výkrese** (`?flags=v3`): v Organizátoru ve sloupci Projekt › *Výkazy a legendy* táhni
+- **Výkaz a legenda na výkrese**: v Organizátoru ve sloupci Projekt › *Výkazy a legendy* táhni
   výkaz na výkres. Je to stejná tabulka jako v okně výkazu – po změně modelu se sama přepočítá. Titulek je
   název výkazu nad tabulkou.
 - **Seznam výkresů:** nový výkaz se zdrojem *Výkresy (seznam výkresů)* – číslo, název, formát a měřítko v pořadí
   Organizátoru. Dej ho na titulní list jako každý výkaz.
-- **Nejmenší** (vedle formátu v záhlaví, `?flags=v3`): zvolí nejmenší formát (A4 → A0, pak A4×n), do kterého se
+- **Nejmenší** (vedle formátu v záhlaví): zvolí nejmenší formát (A4 → A0, pak A4×n), do kterého se
   vejdou kresby, texty a razítko. Obsah zůstane na místě vůči razítku vpravo dole.
 
 ## Pro AI

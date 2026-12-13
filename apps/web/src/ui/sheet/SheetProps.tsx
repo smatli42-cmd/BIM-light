@@ -17,7 +17,6 @@ import type { Session } from '../../session/session.ts';
 import { ScaleSelect } from '../ViewControls.tsx';
 import { TitleTemplateRow, TitleRows } from './SheetTitleProps.tsx';
 import { SheetBlockRow } from './TitleBlockProps.tsx';
-import { flag } from '../../flags.ts';
 
 const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
@@ -54,23 +53,13 @@ function Field(p: {
   );
 }
 
-/** Razítko výkresu: s přepínačem v3 výběr a Upravit, jinak jen popis. */
-function BlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
-  if (flag('v3')) return <SheetBlockRow {...p} />;
-  return (
-    <p class="muted" title="Vlastní razítko kreslené v programu přijde ve V3">
-      Razítko: Razítko CZ (vyplní se z informací o projektu)
-    </p>
-  );
-}
-
 function SheetSection({ s, sh, onEditBlock }: { s: Session; sh: Sheet; onEditBlock: (id: string) => void }) {
   const m = s.model;
   const upd = (patch: Record<string, unknown>) => s.run('sheet.update', { sheetId: sh.id, ...patch });
   return (
     <section class="elev-props-section" data-testid="sheet-props-sheet">
       <h4>Výkres</h4>
-      <BlockRow s={s} sh={sh} onEdit={onEditBlock} />
+      <SheetBlockRow s={s} sh={sh} onEdit={onEditBlock} />
       <Field
         label="Číslo"
         testid="sheet-number"

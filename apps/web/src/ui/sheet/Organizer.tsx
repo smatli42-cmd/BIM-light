@@ -6,7 +6,6 @@ import { organizerViews, SHEET_FOLDER_PRESETS, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
-import { flag } from '../../flags.ts';
 import { useSession } from '../use-session.ts';
 import {
   closeOrganizer,
@@ -114,7 +113,7 @@ function ProjectColumn({ s }: { s: Session }) {
           testid={`org-room-${x.name}`}
         />
       ))}
-      {flag('v3') && <ScheduleItems s={s} />}
+      <ScheduleItems s={s} />
     </ul>
   );
 }
