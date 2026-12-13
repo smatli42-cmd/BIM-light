@@ -57,6 +57,11 @@ výchozí a jdou změnit v nastavení (jedna hodnota pro celý program, ne pro p
 - Stěny: kroky 0°, 90° a 45° [R, katalog kreslení 2]. Ostatní kreslení, přesun a kopie: krok 15° a navíc
   rovnoběžně / kolmo k hranám jiných prvků (polární sledování).
 - Směr se přitáhne ke kroku, když je od něj do 4°. **Shift** drží jen 0° / 90°.
+- **Zámek směru má přednost před bodem na čáře** (připomínka uživatele 2026-12-13, AutoCAD Ortho / polární
+  úhel): když je směr zamčený a kurzor dojede na čáru, líc nebo hranu, bod je **průsečík zamčeného směru**
+  s ní („na čáře + 90°“); bod na čáře mimo směr se nenabízí. Pevné body (konec, střed, průsečík) dál vyhrávají.
+  Platí v půdorysu i na papíře – služba `resolveSnap` (`snap/face-snap.ts` `lockedRay`), test
+  `snap/direction-lock.test.ts`.
 
 ### 2.3 Body přichycení
 - Druhy: konec, průsečík, střed úseku, kolmo z předchozího bodu, tečna, bod na čáře (nejbližší), střed

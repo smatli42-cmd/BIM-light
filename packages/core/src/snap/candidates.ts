@@ -19,7 +19,7 @@ import { rulesFor } from '../rules/cross-rules.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
 import type { WallFace } from '../wall/types.ts';
 import { arcCenter, arcFaceCandidates } from './arc-snap.ts';
-import { rayFaceCandidates, roundOnFace } from './face-snap.ts';
+import { lockedRay, onRay, rayFaceCandidates, roundOnFace, type RayOptions } from './face-snap.ts';
 import type { SnapCandidate, SnapCandidateKind } from './types.ts';
 
 const LABELS: Record<SnapCandidateKind, string> = {
@@ -100,7 +100,7 @@ export function snapCandidates(
   raw: Vec2,
   tol: number,
   from: Vec2 | null = null,
-  ray?: { prevDir: number | null; orthoOnly: boolean },
+  ray?: Omit<RayOptions, 'from' | 'priority'>,
   extra: readonly SnapCandidate[] = [],
 ): SnapCandidate[] {
   const all = [
@@ -110,8 +110,23 @@ export function snapCandidates(
   ];
   if (from && ray) {
     const priority = priorityOf('face') - 0.5;
-    all.push(...rayFaceCandidates(geoms, raw, tol, { from, ...ray, priority }));
+    const o = { from, ...ray, priority };
+    all.push(...rayFaceCandidates(geoms, raw, tol, o));
+    // Zámek směru má přednost: bod „na čáře / líci“ mimo zamčený směr se nenabízí (body ano).
+    const lock = lockedRay(raw, o);
+    if (lock)
+      return ordered(
+        all.filter((c) => !SLIDING.has(c.kind) || onRay(c.point, from, lock.u)),
+        raw,
+      );
   }
+  return ordered(all, raw);
+}
+
+/** Kandidáti, kteří kloužou po čáře (ne pevné body). */
+const SLIDING: ReadonlySet<string> = new Set(['face', 'axis', 'perpendicular']);
+
+function ordered(all: SnapCandidate[], raw: Vec2): SnapCandidate[] {
   all.sort((a, b) => a.priority - b.priority || dist(a.point, raw) - dist(b.point, raw));
   const out: SnapCandidate[] = [];
   for (const c of all) {
