@@ -57,4 +57,25 @@ describe(`AI scénář: ${P} / šrafy řezu a povrchové šrafy`, () => {
     const master = must(g.items.find((i) => i.key === 'hatch.surface'));
     expect(master.visible).toBe(false);
   });
+
+  it(`${P} / připomínka 13. 12.: „v řezu skryj povrchové šrafy, v půdorysu úpravy povrchů“ → section.setLayerState`, () => {
+    const c = start();
+    const [wallId] = room(c);
+    const node = (key: string) =>
+      must(c.ai.call<Node[]>('layers.tree', { viewId: c.viewId }).find((n) => n.key === key));
+    expect(node('hatches.finish')).toMatchObject({ name: 'Úpravy povrchů', parentId: node('hatches').id });
+    const [sectionId] = c.ai.call<string[]>('section.create', {
+      start: { x: -1000, y: 2000 },
+      end: { x: 7000, y: 2000 },
+    });
+    c.ai.call('section.setLayerState', { sectionId, layerId: node('hatches.surface').id, mode: 'hidden' });
+    const inSection = c.ai.call<Graphics>('element.graphics', { elementId: must(wallId), viewId: sectionId });
+    const surface = must(inSection.items.find((i) => i.key === 'wall.surfacePattern'));
+    expect(surface.why.visible.source).toBe('vrstva Povrchové šrafy – skrytá (úprava pohledu)');
+    // Půdorys se nezměnil; úpravy povrchů v něm skryje stejný příkaz jako ostatní vrstvy.
+    c.ai.call('view.setLayerState', { viewId: c.viewId, layerId: node('hatches.finish').id, mode: 'hidden' });
+    const plan = c.ai.call<Graphics>('element.graphics', { elementId: must(wallId), viewId: c.viewId });
+    expect(must(plan.items.find((i) => i.key === 'wall.surfacePattern')).visible).toBe(true);
+    expect(must(plan.items.find((i) => i.key === 'hatch.finish')).visible).toBe(false);
+  });
 });

@@ -13,7 +13,7 @@ import { itemContext } from './items/view-items.ts';
 import { LEVEL_NAMES, type Level, type Reason } from './reason.ts';
 import { DEFAULT_HALFTONE, halftoneEffect } from './layer-mode.ts';
 import type { DisplaySettings, EffectKey, GraphicEffect, HalftoneLook, ResolvedEffect } from './types.ts';
-import { SURFACE_PATTERN_ITEM_KEYS } from '../hatch/draw-items.ts';
+import { FINISH_ITEM_KEY, SURFACE_PATTERN_ITEM_KEYS } from '../hatch/draw-items.ts';
 import { hatchLayerMode, type HatchLayerMode } from '../view/hatch-layers.ts';
 import { applyCutHatch, surfaceItemState } from './hatch-graphics.ts';
 
@@ -157,6 +157,10 @@ export function resolveGraphics(
   // Hlavní položka a vrstva povrchových šraf jednou na prvek (líně – většina prvků povrchovou šrafu nemá).
   let surface: { master: ItemState; layer: HatchLayerMode | null } | null = null;
   const state = (key: ItemKey): ItemState => {
+    if (key === FINISH_ITEM_KEY) {
+      const own = plain(key);
+      return surfaceItemState(own, own, hatchLayerMode(display, view, 'finish'), look);
+    }
     if (!SURFACE_PATTERN_ITEM_KEYS.has(key)) return plain(key);
     surface ??= { master: plain('hatch.surface'), layer: hatchLayerMode(display, view, 'surface') };
     return surfaceItemState(plain(key), surface.master, surface.layer, look);

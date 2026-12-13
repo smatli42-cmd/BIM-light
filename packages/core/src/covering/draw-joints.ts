@@ -4,7 +4,9 @@
 // podrobnosti (styl Projekt), Studie spárořez nekreslí.
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
+import { FINISH_ITEM_KEY } from '../hatch/draw-items.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import { finishJoint } from '../style/hatch-graphics.ts';
 import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
 import type { GraphicView, View } from '../view/types.ts';
 import type { View3d } from '../view-3d/types.ts';
@@ -31,8 +33,10 @@ export function drawTileJoints(model: Model, view: View, log?: SkipLog): Primiti
           .filter((t) => t.surface.place === 'floor')
           .flatMap((t): Primitive[] => {
             const facts = { ...coveringFacts(r, t.type), ownDefault: { lineColor: t.tile.jointColor } };
-            const e = resolveGraphics(model.display, view, facts).effect;
-            if (!e.visible) return [];
+            const g = resolveGraphics(model.display, view, facts);
+            // Vrstva Úpravy povrchů a položka hatch.finish (H1c, připomínka 13. 12.) skryjí / zešední spáry.
+            const e = g.effect.visible ? finishJoint(g.effect, g.itemState(FINISH_ITEM_KEY)) : null;
+            if (!e) return [];
             const stroke = { pen: e.layerPen, color: e.lineColor, lineType: e.lineType };
             // Podlaha leží v rovině půdorysu: u = x, v = y (covering/frame.ts, horizontalPlane).
             return t.layout.joints.map((s) => ({

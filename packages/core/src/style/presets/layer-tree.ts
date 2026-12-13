@@ -24,7 +24,11 @@ const sub = (parent: string, key: string, name: string, categories: Category[]):
 });
 /** Klíč kořene Šrafy a jeho dvou podkategorií. */
 export const HATCH_ROOT = 'hatches';
-export const HATCH_LAYER_KEYS = { cut: 'hatches.cut', surface: 'hatches.surface' } as const;
+export const HATCH_LAYER_KEYS = {
+  cut: 'hatches.cut',
+  surface: 'hatches.surface',
+  finish: 'hatches.finish',
+} as const;
 
 const marks = { kinds: ['section'], sectionKind: 'section' } as const;
 
@@ -45,6 +49,8 @@ export const TREE_PRESETS: readonly TreeNodePreset[] = [
   { key: HATCH_ROOT, name: 'Šrafy', parent: null },
   { key: HATCH_LAYER_KEYS.cut, name: 'Šrafy řezu', parent: HATCH_ROOT },
   { key: HATCH_LAYER_KEYS.surface, name: 'Povrchové šrafy', parent: HATCH_ROOT },
+  // Spárořez dlažby a obkladu z modulu povrchů (připomínka uživatele 13. 12.).
+  { key: HATCH_LAYER_KEYS.finish, name: 'Úpravy povrchů', parent: HATCH_ROOT },
   { key: 'ann', name: 'Anotace', parent: null, match: { kinds: Object.keys(ANNOTATION_KINDS) } },
   { key: 'ann.sectionMarks', name: 'Značky řezů', parent: 'ann', match: marks },
   {

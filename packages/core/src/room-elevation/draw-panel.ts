@@ -184,6 +184,9 @@ export function originMark(at: Vec2, size: number, st: Stroke, id: string): Prim
   ];
 }
 
+const joints = (c: PanelCtx, p: RoomElevationPanel, t: SurfaceTiling, js: Stroke): Primitive[] =>
+  t.layout.joints.map((s) => line([toDrawing(p, s.a), toDrawing(p, s.b)], js, 'spárořez', c.room.id));
+
 function tiling(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   const out: Primitive[] = [];
   const marked = new Set<string>();
@@ -194,9 +197,7 @@ function tiling(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
     if (narrow)
       for (const k of t.layout.pieces.filter((x) => x.narrow))
         out.push(...fills(k.polygons, p, narrow, l.narrow.transparency, c.room.id, 'úzký řez'));
-    const js = strokeOf(l.joint, l.joint.layerPen);
-    for (const s of t.layout.joints)
-      out.push(line([toDrawing(p, s.a), toDrawing(p, s.b)], js, 'spárořez', c.room.id));
+    if (l.joint) out.push(...joints(c, p, t, strokeOf(l.joint, l.joint.layerPen)));
     if (c.detail === 'fine') out.push(...cutLabels(c, p, t, l.line.lineColor));
     if (t.originKey && !marked.has(t.originKey)) {
       marked.add(t.originKey);

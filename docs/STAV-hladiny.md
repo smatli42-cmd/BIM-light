@@ -53,6 +53,12 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
   Šrafy ve stylu platí pro pohledy stylu, v Tento pohled jen v pohledu; (6) výchozí kresba beze změny
   (zlaté snímky všech ukázek); (7) AI totéž jedním příkazem. Testy `style/hatch-graphics.test.ts`,
   e2e `hladiny-srafy.spec.ts`.
+- Připomínky k náhledu 13. 12.: (8) „Povrchové šrafy Skrytá – nic se nestane“ = panel měnil aktivní
+  půdorys i při otevřeném pohledu / řezu → panel (za `srafy`) řídí otevřený řez, pohled nebo výkres
+  obkladu, příkazy `section.setLayerState(s)` / `resetLayers` a `roomElevation.*` totéž; (9) třetí uzel
+  **Úpravy povrchů** (`lt-hatches.finish`, položka `hatch.finish`) skryje / zešední spárořez dlažby
+  a obkladu v půdorysu a ve výkresu obkladu. Testy `style/hatch-finish.test.ts`,
+  `style/hatch-drawing-views.test.ts`.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -157,9 +163,16 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     dokud je 3D pohled výslovně nezapne. 2D kresba (Anotace › Čáry a šrafy) se řídí dál
     svou vrstvou anotací, ne uzlem Šrafy.
 33. **Žádný nový příkaz**: stav uzlu jde stávajícím `view.setLayerState(s)` / `layerCombination.setStates`,
-    volba ve stylu / pohledu stávajícím `display.setItems` (položky `hatch.cut`, `hatch.surface`) – co jde myší,
-    jde stejným příkazem. Starší projekt dostane uzly krokem 100 → 101 (doplnění jako 97 → 98).
+    volba ve stylu / pohledu stávajícím `display.setItems` (položky `hatch.cut`, `hatch.surface`, `hatch.finish`) – co jde myší,
+    jde stejným příkazem (pro řez / pohled a výkres obkladu přibyly `section.*` / `roomElevation.setLayerState(s)`,
+    bod 36). Starší projekt dostane uzly krokem 100 → 101 (doplnění jako 97 → 98).
 34. **Ukázkový dům beze změny** – šrafy už má; nová schopnost je jen stav zobrazení, ukazuje ji scéna `srafy`.
+35. **Úpravy povrchů = spárořez**, ne plocha: barva a zóny úpravy zůstanou (v Revitu je spárořez vzor
+    povrchu úpravy, barva je materiál). Legenda výkresu obkladu se řídí stejně (vzorek bez spár). Ve 3D
+    spáry dál řídí tlačítko Spáry 3D pohledu.
+36. **Panel Vrstvy řídí okno, které je otevřené** (Archicad: vrstvy platí pro aktivní okno): řez / pohled
+    a výkres obkladu mají vlastní místní stavy vrstev jako půdorys; kombinace vrstev se v nich zatím
+    nevybírá (jen v půdorysu).
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

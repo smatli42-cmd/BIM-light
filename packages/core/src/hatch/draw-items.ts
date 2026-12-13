@@ -29,7 +29,21 @@ export const HATCH_ITEMS = [
     views: ['plan', 'section', 'elevation'],
     defaults: ALWAYS,
   },
+  {
+    key: 'hatch.finish',
+    kind: 'wall',
+    group: HATCH_GROUP,
+    label: 'Úpravy povrchů',
+    description:
+      'Půdorys a výkres obkladu: spárořez dlažby a obkladu z úprav povrchů místností (připomínka uživatele ' +
+      '13. 12.). Plocha úpravy (barva, zóny) zůstane.',
+    views: ['plan', 'elevation'],
+    defaults: ALWAYS,
+  },
 ] as const satisfies readonly DrawItem[];
+
+/** Položka spárořezu úprav povrchů (řídí ji i vrstva Úpravy povrchů). */
+export const FINISH_ITEM_KEY = 'hatch.finish';
 
 /** Položky povrchových šraf po druzích: řídí je i hlavní položka a vrstva Povrchové šrafy. */
 export const SURFACE_PATTERN_ITEM_KEYS: ReadonlySet<string> = new Set([

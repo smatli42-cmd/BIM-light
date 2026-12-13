@@ -7,7 +7,7 @@ import { mixColor } from '../material/colors.ts';
 import type { HatchLayerMode } from '../view/hatch-layers.ts';
 import type { ItemState } from './items/resolve.ts';
 import type { Reason } from './reason.ts';
-import type { HalftoneLook } from './types.ts';
+import type { HalftoneLook, ResolvedEffect } from './types.ts';
 
 /** Barva prolnutá s bílou o `blend` %. */
 export const blendColor = (color: string, blend: number): string =>
@@ -65,4 +65,14 @@ export function surfaceItemState(
     blend: look.blend,
     why: { ...st.why, color: layer.why },
   };
+}
+
+/**
+ * Spárořez úprav povrchů (položka hatch.finish, vrstva Úpravy povrchů): null = skrytý; šedá vrstva prolne
+ * barvu spáry s bílou.
+ */
+export function finishJoint(e: ResolvedEffect, item: ItemState): ResolvedEffect | null {
+  if (!item.visible) return null;
+  if (item.blend === undefined) return e;
+  return { ...e, lineColor: blendColor(e.lineColor ?? '#000000', item.blend) };
 }

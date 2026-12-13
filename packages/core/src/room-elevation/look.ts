@@ -11,7 +11,9 @@ import type { Opening } from '../opening/types.ts';
 import { roomFacts } from '../room/draw.ts';
 import type { Room } from '../room/types.ts';
 import { annotationFacts } from '../section/facts.ts';
+import { FINISH_ITEM_KEY } from '../hatch/draw-items.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import { finishJoint } from '../style/hatch-graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { RoomElevation } from './types.ts';
 import { coveringTile } from '../covering/look.ts';
@@ -38,9 +40,15 @@ export function elevationLook(model: Model, view: RoomElevation, room: Room) {
   const typeLook = (t: CoveringType) => {
     const base = coveringFacts(room, t);
     const tile = coveringTile(model, t);
+    const joint = resolveGraphics(
+      model.display,
+      view,
+      tile ? { ...base, ownDefault: { lineColor: tile.jointColor } } : base,
+    );
     return {
       line: g(base),
-      joint: g(tile ? { ...base, ownDefault: { lineColor: tile.jointColor } } : base),
+      // null = spárořez skrytý vrstvou Úpravy povrchů nebo položkou hatch.finish (H1c, připomínka 13. 12.).
+      joint: finishJoint(joint.effect, joint.itemState(FINISH_ITEM_KEY)),
       narrow: g({ ...base, ownDefault: { fillColor: NARROW_CUT_FILL } }),
     };
   };
