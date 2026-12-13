@@ -9,7 +9,8 @@ má být vidět a co ne.“
 Pojmy: **vrstva** = to, čemu uživatel říká hladina (panel Vrstvy, Archicad *Layer*); **kategorie** = druh
 věci (stěny, nábytek, kóty; Revit *Category*); **podkategorie** = jemnější dělení uvnitř kategorie (židle,
 stoly; Revit *Subcategory*); **skupina anotací** = dnešní anotační vrstva podle účelu (Kóty a popisky –
-studie / DSP / PPS, základ 28); **kombinace vrstev** = uložený stav všech vrstev, patří stylu (sadě).
+studie / DSP / PPS, základ 28); **kombinace vrstev** = uložený stav všech vrstev pod názvem; je nezávislá na stylu (pokyn uživatele
+13. 12. 2026, kap. 8), styl nese jen výchozí kombinaci a pohled si může vybrat jinou.
 
 ## 0. Návrh v pěti větách
 
@@ -22,7 +23,7 @@ studie / DSP / PPS, základ 28); **kombinace vrstev** = uložený stav všech vr
    vidět, když je vidět **její kategorie i její skupina**.
 4. **Předměty** se dělí podle šablony (Židle a křesla, Stoly, Sedačky, Lůžka, Úložný nábytek, Rostliny…),
    importované podle kategorie v souboru; vlastní podkategorie si uživatel přidá a přiřadí typu předmětu.
-5. **Výchozí stav: vše vidět**, i nově přidaná podkategorie; skrývá se ve stylu (kombinace vrstev) nebo jen
+5. **Výchozí stav: vše vidět**, i nově přidaná podkategorie; skrývá se v kombinaci vrstev (kap. 8) nebo jen
    v pohledu, pravým tlačítkem „Skrýt v pohledu › kategorii“ a přes AI stejně jako myší.
 
 ## 1. Proč značka řezu není vidět (zjištění)
@@ -382,3 +383,20 @@ Předměty › Židle a křesla, Stoly, Sedačky, Lůžka, Úložný nábytek, D
 a Importované bez kategorie podle šablony, druhu nebo pole `kategorie` importu. Vlastní podkategorie lze
 přidat a přiřadit typu předmětu. Etapy H1–H3 spustí koordinátor jako nové sessions; H1 až po sloučení
 interiéru do `main`.
+
+## 8. Rozhodnutí uživatele (2026-12-13): kombinace vrstev nezávislé na stylu
+
+Rozhodnutí „kombinace vrstev patří stylu“ (kap. 3, 4.5) uživatel 13. 12. 2026 změnil: **kombinace vrstev jsou
+nezávislé na stylech** jako v Archicadu a může jich být libovolně. Uložení stavů vrstev nesmí přepsat ani
+založit hlavní styl v horní liště (dřívější „Uložit jako styl“ v panelu Vrstvy).
+
+- Pod stromem Vrstev výběr uložených kombinací, „Uložit jako…“, přejmenovat, přepsat a smazat.
+- Výběr kombinace přepne stavy vrstev aktivního pohledu a pohled si ji pamatuje: **pohled = styl + kombinace**
+  (`View.layerCombinationId`, prázdné = výchozí kombinace stylu). Místní úpravy pohledu (modrá tečka) zůstávají
+  nad kombinací.
+- **Styl nese výchozí kombinaci** (`Style.layerCombinationId`), takže Elektro a Nábytek po přepnutí stylu dál
+  šedí stavbu; pohled si může vybrat jinou.
+- Hlavní styly jdou upravit a do šablony se ukládají spolu s kombinacemi (převzetí nastavení, části *Styly*
+  a *Kombinace vrstev*).
+- AI: `layerCombination.create / rename / save / delete`, `view.setLayerCombination`, dotaz
+  `layerCombination.list`. Provedení: etapa H1b, `docs/STAV-hladiny.md`.
