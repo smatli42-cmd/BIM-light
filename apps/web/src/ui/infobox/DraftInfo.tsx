@@ -12,7 +12,7 @@ import { Section } from './Section.tsx';
 import type { ToolId } from '../../interaction/types.ts';
 import { DraftToWall } from './DraftToWall.tsx';
 import { TextFields } from './TextFields.tsx';
-import { DraftPosition } from './DraftPosition.tsx';
+import { DraftNudge } from './DraftNudge.tsx';
 import { flag } from '../../flags.ts';
 
 /** Volba metody: nástroj, který zapne, a hodnota metody ve výchozím nastavení (pole, hodnota). */
@@ -123,7 +123,7 @@ export function DraftSelection({ s }: { s: Session }) {
         on={upd}
         {...(first.owner.kind === 'titleBlock' ? { show: (t: string) => keysToLabels(s.model, t) } : {})}
       />
-      {items.length === 1 && flag('v3b') && <DraftPosition s={s} d={first} />}
+      {flag('v3b') && <DraftNudge s={s} items={items} />}
       <LineFields s={s} v={first} prefix="draft" on={upd} />
       {h && items.every((x) => x.shape.kind === 'hatch') && <HatchFields v={h} prefix="draft" on={upd} />}
       {items.length === 1 && !isTextKind(first) && (

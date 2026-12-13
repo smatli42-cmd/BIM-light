@@ -1,5 +1,5 @@
-// V3b – razítko (připomínky uživatele 2026-12-13): nové prázdné razítko rovnou na výkres, přesná poloha textu
-// (draft.setPosition), vodítka zarovnání a náhled razítka na listu A4 / A3. Ukázková data jsou vymyšlená.
+// V3b – razítko (připomínky uživatele 2026-12-13): nové prázdné razítko rovnou na výkres, posun o zadaný rozměr
+// (selection.move), vodítka zarovnání a náhled razítka na listu A4 / A3. Ukázková data jsou vymyšlená.
 import { describe, expect, it } from 'vitest';
 import { houseEditor } from '../draw-cache/house.ts';
 import { alignPoint, blockOnSheet } from './paper-align.ts';
@@ -29,7 +29,7 @@ describe('V3b – razítko', () => {
     expect(s.editor.model.sheets[s.sheetId]?.titleBlockId).not.toBe(blockId);
   });
 
-  it(`${T}: přesná poloha textu X, Y opakovaně na stejné místo; čára se posune celá; zamčená ne`, () => {
+  it(`${T}: posun o zadaný rozměr – opakovaný posun dá vždy stejný výsledek, víc položek najednou; zamčená ne`, () => {
     const s = setup();
     const [blockId] = s.run('titleBlock.create', { width: 150, height: 25 }) as [string];
     const own = { titleBlockId: blockId };
@@ -37,26 +37,22 @@ describe('V3b – razítko', () => {
       ...own,
       shape: { kind: 'text', at: { x: 3.2, y: 7.9 }, text: 'Zakázka', height: 2.5, align: 'left' },
     }) as [string];
-    const [b] = s.run('draft.create', {
-      ...own,
-      shape: { kind: 'text', at: { x: 61, y: 4 }, text: '{jobNumber}', height: 2.5, align: 'right' },
-    }) as [string];
-    s.run('draft.setPosition', { draftId: a, x: 5, y: 12 });
-    s.run('draft.setPosition', { draftId: b, x: 5, y: 12 });
-    const at = (id: string) => {
-      const sh = s.editor.model.drafts[id]?.shape;
-      return sh?.kind === 'text' ? sh.at : null;
-    };
-    expect(at(a)).toEqual({ x: 5, y: 12 });
-    expect(at(b)).toEqual(at(a));
     const [line] = s.run('draft.create', {
       ...own,
       shape: { kind: 'line', a: { x: 10, y: 0 }, b: { x: 10, y: 25 } },
     }) as [string];
-    s.run('draft.setPosition', { draftId: line, x: 40 });
-    expect(s.editor.model.drafts[line]?.shape).toMatchObject({ a: { x: 40, y: 0 }, b: { x: 40, y: 25 } });
+    const at = () => {
+      const sh = s.editor.model.drafts[a]?.shape;
+      return sh?.kind === 'text' ? sh.at : null;
+    };
+    s.run('selection.move', { draftIds: [a], vector: { x: 0, y: 2.5 } });
+    s.run('selection.move', { draftIds: [a], vector: { x: 0, y: 2.5 } });
+    expect(at()?.y).toBeCloseTo(12.9, 9);
+    s.run('selection.move', { draftIds: [a, line], vector: { x: -1.5, y: 0 } });
+    expect(at()?.x).toBeCloseTo(1.7, 9);
+    expect(s.editor.model.drafts[line]?.shape).toMatchObject({ a: { x: 8.5, y: 0 }, b: { x: 8.5, y: 25 } });
     s.run('draft.update', { draftIds: [line], locked: true });
-    expect(s.editor.execute('draft.setPosition', { draftId: line, x: 50 }).ok).toBe(false);
+    expect(s.editor.execute('selection.move', { draftIds: [line], vector: { x: 1, y: 0 } }).ok).toBe(false);
   });
 
   it(`${T}: vodítka – bod se srovná zvlášť v x a v y s nejbližším bodem do tolerance`, () => {

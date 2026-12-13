@@ -3,6 +3,8 @@
 // a náhled kreslení. Kresba je z jádra.
 import {
   blockOnSheet,
+  blockRefPoint,
+  type BlockDimRef,
   drawBlockDim,
   drawPaperDraft,
   infoValue,
@@ -85,6 +87,9 @@ function paintSheetPreview(ctx: CanvasRenderingContext2D, s: Session, input: Blo
   ctx.strokeRect(f.x, f.y, f.w, f.h);
 }
 
+const isText = (s: Session, r: BlockDimRef | undefined) =>
+  r?.kind === 'draft' && s.model.drafts[r.draftId]?.shape.kind === 'text';
+
 /** Pomocné kóty razítka, vybraná kóta, náhled nové kóty a vybrané body nástroje Kóta. */
 function paintDims(r: RenderContext, s: Session, input: BlockInput) {
   const b = s.model.titleBlocks[input.blockId];
@@ -105,9 +110,13 @@ function paintDims(r: RenderContext, s: Session, input: BlockInput) {
   }
   const h = input.mode === 'dim' ? input.dims.hover : null;
   if (!h) return;
+  // Značka na bodě, na který se kóta doopravdy naváže (u čáry její bližší konec).
+  const ref = h.refs[0];
+  const at = (b && ref && blockRefPoint(s.model, b, ref)) ?? h.at;
   const snap = input.dims.snapRes;
-  const label = h.refs[0]?.kind === 'edge' ? 'okraj razítka' : 'vložný bod textu';
-  drawSnapMark(r, input.v, h.at, snap?.snapped ? snap : { point: h.at, label, snapped: true });
+  const same = snap?.snapped && Math.hypot(snap.point.x - at.x, snap.point.y - at.y) < 1e-6;
+  const label = ref?.kind === 'edge' ? 'okraj razítka' : isText(s, ref) ? 'vložný bod textu' : 'konec čáry';
+  drawSnapMark(r, input.v, at, same && snap ? snap : { point: at, label, snapped: true });
 }
 
 /** Celý editor razítka na plátno. */

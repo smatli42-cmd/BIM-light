@@ -76,17 +76,26 @@ export class BlockDims {
       this.picks = [];
       return;
     }
+    // Bod kresby má přednost před starou kótou (jinak by bod u kótovací čáry nešel vybrat).
+    const pick = this.pickAt(p);
+    if (pick) return void this.picks.push(pick);
     const hit = this.picks.length ? null : this.hit(p);
     this.selected = hit?.id ?? null;
-    if (hit) return;
-    const pick = this.pickAt(p);
-    if (pick) this.picks.push(pick);
   }
 
   move(p: Vec2) {
     this.cur = p;
     this.hover = this.picks.length < 2 ? this.pickAt(p) : null;
     if (this.picks.length >= 2) this.snapRes = null;
+  }
+
+  /** Dvojklik v nástroji Kóta na kótě: zahodí rozdělaný bod a kótu vybere (pak pole čísla). */
+  selectAt(p: Vec2): boolean {
+    const hit = this.hit(p);
+    if (!hit) return false;
+    this.picks = [];
+    this.selected = hit.id;
+    return true;
   }
 
   escape(): boolean {

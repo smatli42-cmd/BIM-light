@@ -1,5 +1,5 @@
 // Prohlížečový test: výkresy V3b (připomínky uživatele 2026-12-13, ?flags=v3b) – Nové razítko zadané velikosti
-// rovnou na výkres, náhled razítka na listu A3, vodítko zarovnání textu a přesná poloha X / Y v info boxu.
+// rovnou na výkres, náhled razítka na listu A3, vodítko zarovnání textu a posun o zadaný rozměr (tlačítka v info boxu, šipky).
 // Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 
@@ -26,7 +26,7 @@ async function blockPoint(page: Page, x: number, y: number) {
   return { x: box.x + v.ox + x * v.s, y: box.y + v.oy - y * v.s };
 }
 
-test(`${T}: Nové razítko 150 × 30, náhled na A3, vodítko textu a poloha X / Y`, async ({ page }) => {
+test(`${T}: Nové razítko 150 × 30, náhled na A3, vodítko textu a posun o rozměr`, async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?flags=v3b&ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
@@ -76,15 +76,18 @@ test(`${T}: Nové razítko 150 × 30, náhled na A3, vodítko textu a poloha X /
   const second = (await texts()).find((d) => d.shape.text === 'Druhý')!;
   expect(second.shape.at!.x).toBe(first.shape.at!.x);
 
-  // Výběr textu → X a Y v info boxu; Enter posune přesně na 40 / 12.
+  // Výběr textu → Posun o 2,5 mm: dvakrát ↑ = přesně 5 mm; šipka ← na klávesnici 0,5 mm.
   await page.getByTestId('title-block-tool-select').click();
-  const q = await blockPoint(page, 22, 20);
+  const q = await blockPoint(page, second.shape.at!.x + 2, second.shape.at!.y + 1);
   await page.mouse.click(q.x, q.y);
-  await page.getByTestId('draft-pos-x').fill('40');
-  await page.getByTestId('draft-pos-x').press('Enter');
-  await page.getByTestId('draft-pos-y').fill('12');
-  await page.getByTestId('draft-pos-y').press('Enter');
-  await expect
-    .poll(async () => (await texts()).find((d) => d.id === second.id)?.shape.at)
-    .toEqual({ x: 40, y: 12 });
+  await page.getByTestId('draft-nudge-by').fill('2.5');
+  await page.getByTestId('draft-nudge-by').press('Enter');
+  await page.getByTestId('draft-nudge-up').click();
+  await page.getByTestId('draft-nudge-up').click();
+  const y0 = second.shape.at!.y;
+  const at = async () => (await texts()).find((d) => d.id === second.id)?.shape.at;
+  await expect.poll(async () => (await at())!.y).toBeCloseTo(y0 + 5, 6);
+  await page.getByTestId('title-block-canvas').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(async () => (await at())!.x).toBeCloseTo(first.shape.at!.x - 0.5, 6);
 });

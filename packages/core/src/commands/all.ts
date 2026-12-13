@@ -101,7 +101,6 @@ import { SECTION_COMMANDS } from './section/all.ts';
 import { ELECTRO_COMMANDS } from './electro/all.ts';
 import { PROJECT_COMMANDS } from './project/all.ts';
 import { DRAFT_COMMANDS } from './draft/draft.ts';
-import { draftSetPosition } from './draft/position.ts';
 import { SHEET_COMMANDS } from './sheet/all.ts';
 
 export const CORE_COMMANDS = [
@@ -177,7 +176,6 @@ export const CORE_COMMANDS = [
   ...WINDOW_COMMANDS,
   ...ROOF_WINDOW_COMMANDS,
   ...DRAFT_COMMANDS,
-  draftSetPosition,
   ...OPENING_COMMANDS,
   dimensionCreate,
   dimensionDelete,

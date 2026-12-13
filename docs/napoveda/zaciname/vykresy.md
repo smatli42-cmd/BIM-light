@@ -62,8 +62,8 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   razítko rovnou na výkres a otevře editor. V editoru *Náhled na listu* A4 / A3 (a *Na šířku*) ukáže razítko
   vpravo dole na obrysu listu – jen náhled. Při vkládání a posouvání textu se objeví čárkované **vodítko**, když
   se vložný bod srovná s jiným textem, s koncem čáry nebo s rohem razítka; text se na něj přichytí. Vybraný text,
-  čára nebo obdélník má v info boxu **X** a **Y** (mm od levého dolního rohu razítka, u výkresu papíru) – stejná
-  čísla dají text opakovaně přesně na stejné místo.
+  čára nebo obdélník (i víc najednou) má v info boxu **Posun o** (mm papíru, pamatuje se) a tlačítka ↑ ↓ ← →
+  – opakovaný posun dá vždy stejný výsledek. Šipky na klávesnici posunou o 0,5 mm, se Shiftem o hodnotu z pole.
 - **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
@@ -83,7 +83,7 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
 dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
 `titleBlock.create / update / delete`, `titleBlock.addField`, kóty `titleBlock.addDim / setDimValue /
-deleteDim`, poloha `draft.setPosition`, nové razítko na výkres `titleBlock.create › sheetId`, kresba `draft.create › titleBlockId`, výběr
+deleteDim`, posun `selection.move › draftIds, vector`, nové razítko na výkres `titleBlock.create › sheetId`, kresba `draft.create › titleBlockId`, výběr
 `sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
 officeLogo` (data URL). Obsah výkresu: text `draft.create › sheetId`, výkaz `sheet.place › source { kind:
 schedule }`, seznam výkresů `schedule.create { source: sheets }`, `sheet.fitFormat`; `sheet.drawings` vrátí

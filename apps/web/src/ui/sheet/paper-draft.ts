@@ -181,6 +181,7 @@ export class PaperDraft {
   up() {
     const g = this.grip;
     this.grip = null;
+    this.guides = [];
     if (g) this.s.run('draft.setVertex', { draftId: g.id, index: g.index, point: g.at });
   }
 
@@ -234,7 +235,7 @@ export class PaperDraft {
       };
       for (const p of drawPaperDraft(m, item, look, { x: 0, y: 0 })) drawPrimitive(r, p, AUX);
     }
-    drawGuides(r, this.v, this.guides);
+    if (this.aligning()) drawGuides(r, this.v, this.guides);
     const mark = this.grip?.at ?? t?.cur;
     if (mark && (t || this.grip)) drawSnapMark(r, this.v, mark, this.snapRes);
   }

@@ -146,8 +146,11 @@ V3:
     listu** jen v editoru (A4 / A3, na šířku), formát dat se nemění; razítko vpravo dole v rámečku.
 16. **V3b – vodítka textu**: vložný bod textu se srovná zvlášť v x a y s úchyty kresby razítka a rohy razítka
     (tolerance jako přichycení, 10 px); přichycení k čáře má přednost. Jen texty (čára a obdélník ne).
-17. **V3b – X / Y v info boxu** = první úchyt položky (vložný bod textu, začátek čáry, první roh obdélníku)
-    v mm od levého dolního rohu razítka / papíru; příkaz `draft.setPosition` posune položku celou.
+17. **V3b – posun o zadaný rozměr** (pokyn 2026-12-13: absolutní X / Y ne, uživatel souřadnice nezná): v info
+    boxu kresby razítka / listu pole *Posun o* (výchozí 5 mm, pamatuje se v otevřeném programu) a ↑ ↓ ← →;
+    šipky na klávesnici 0,5 mm, Shift = hodnota z pole. Příkaz je stávající `selection.move › draftIds` (zámek
+    hlídá); nástroj Posun s napsanou vzdáleností editor razítka zatím nemá. Dotaz `titleBlock.list` vrací `at`
+    (první úchyt) pro AI.
 
 V2:
 
