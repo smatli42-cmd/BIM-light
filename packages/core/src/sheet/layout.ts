@@ -4,7 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Rect } from './formats.ts';
-import { frameRect } from './formats.ts';
+import { frameRect, sheetFrame } from './formats.ts';
 import { sourceBox, sourceInfo, type Box } from './source.ts';
 import { sheetBlockRect } from './title-block.ts';
 import type { Sheet, SheetDrawing, SheetSource } from './types.ts';
@@ -59,7 +59,7 @@ export function sourceSize(m: Model, s: SheetSource): { w: number; h: number } {
  * kreseb. Vrátí střed; když se nikam nevejde, střed rámečku.
  */
 export function freeSpot(m: Model, sheet: Sheet, size: { w: number; h: number }): Vec2 {
-  const frame = frameRect(sheet.format);
+  const frame = frameRect(sheet.format, sheetFrame(sheet));
   const block = sheetBlockRect(m, sheet, frame);
   const taken = [block, ...sheet.drawings.map((d) => drawingRect(m, d))];
   const w = size.w + TITLE_GAP * 2;

@@ -115,3 +115,74 @@ test(`${T}: Nové razítko 150 × 30, celý list, čára drží směr, vodítko 
   await page.keyboard.press('ArrowLeft');
   await expect.poll(async () => (await at())!.x).toBeCloseTo(first.shape.at!.x - 0.5, 6);
 });
+
+test(`${T}: tah za tělo textu, výběr oknem, Shift+Z zámek, tah za obrys posune razítko, rámeček výkresu`, async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?flags=v3b&ukazka=vykresy');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('ct-sheets').click();
+  await page.getByTestId('sheet-row-S.01').dblclick();
+  await page.getByTestId('sheet-title-block-new').click();
+  await page.getByTestId('title-block-new-create').click();
+  await expect(page.getByTestId('title-block-editor')).toBeVisible();
+  const m0 = await model(page);
+  const sheetId = Object.values(m0.sheets).find((s) => s.name === 'Studie – půdorys')!.id;
+  const blockId = m0.sheets[sheetId]!.titleBlockId;
+  const [textId] = await page.evaluate(
+    (b) =>
+      window.__bim!.run('draft.create', {
+        titleBlockId: b,
+        shape: { kind: 'text', at: { x: 60, y: 10 }, text: 'Zakázka', height: 2.5, align: 'left' },
+      }),
+    blockId,
+  );
+  const at = async () => (await model(page)).drafts[textId!]?.shape.at;
+  await page.getByTestId('title-block-tool-select').click();
+
+  // Tah za tělo textu (uprostřed slova) o 20 mm doprava.
+  const a = await blockPoint(page, 64, 10.5);
+  const b = await blockPoint(page, 84, 10.5);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 6 });
+  await page.mouse.up();
+  // Myš v e2e jde po pixelech, délka tahu se zaokrouhlí po 0,5 mm – stačí ±1 mm od 80.
+  await expect.poll(async () => Math.abs((await at())!.x - 80) <= 1).toBe(true);
+
+  // Okno zprava doleva přes text vybere, Shift+Z zamkne.
+  const r0 = await blockPoint(page, 95, 20);
+  const r1 = await blockPoint(page, 82, 5);
+  await page.mouse.move(r0.x, r0.y);
+  await page.mouse.down();
+  await page.mouse.move(r1.x, r1.y, { steps: 6 });
+  await page.mouse.up();
+  await page.getByTestId('title-block-canvas').focus();
+  await page.keyboard.press('Shift+Z');
+  await expect
+    .poll(async () => (await model(page)).drafts[textId!] as unknown as { locked: boolean })
+    .toMatchObject({ locked: true });
+
+  // Tah za obrys (horní hrana razítka 180 × 40) o 10 mm doleva posune celé razítko.
+  const o0 = await blockPoint(page, 120, 40);
+  const o1 = await blockPoint(page, 110, 40);
+  await page.mouse.move(o0.x, o0.y);
+  await page.mouse.down();
+  await page.mouse.move(o1.x, o1.y, { steps: 6 });
+  await page.mouse.up();
+  await expect
+    .poll(
+      async () =>
+        ((await model(page)).titleBlocks[blockId] as unknown as { offset?: { x: number } }).offset?.x,
+    )
+    .toBeCloseTo(-10, 6);
+  await page.getByTestId('title-block-done').click();
+
+  // Rámeček výkresu: okraj vlevo 25 mm, ořez vypnout.
+  await page.getByTestId('sheet-frame-left').fill('25');
+  await page.getByTestId('sheet-frame-left').press('Enter');
+  await page.getByTestId('sheet-frame-trim').uncheck();
+  const frame = async () => ((await model(page)).sheets[sheetId] as unknown as { frame?: unknown }).frame;
+  await expect.poll(frame).toMatchObject({ left: 25, trimMarks: false });
+});

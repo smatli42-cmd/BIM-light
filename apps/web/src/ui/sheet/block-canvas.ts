@@ -12,7 +12,7 @@ type Handlers = Record<string, (e: never) => void>;
 function fitBlock(input: BlockInput) {
   const z = input.size();
   if (!input.preview) return input.v.zoomToBox(-5, -5, z.w + 5, z.h + 5);
-  const p = blockOnSheet(input.preview, z).paper;
+  const p = (input.place() ?? blockOnSheet(input.preview, z)).paper;
   input.v.zoomToBox(p.x - 5, p.y - 5, p.x + p.w + 5, p.y + p.h + 5);
 }
 

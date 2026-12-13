@@ -4,7 +4,7 @@ import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { sheetName, sheetFieldValue } from '../sheet/fields.ts';
 import { orderedFolders, sheetNumber, sheetsInFolder } from '../sheet/folders.ts';
-import { formatLabel, paperSize } from '../sheet/formats.ts';
+import { formatLabel, paperSize, sheetFrame } from '../sheet/formats.ts';
 import { composeSheet } from '../sheet/compose.ts';
 import { drawingRect } from '../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceBox, sourceInfo } from '../sheet/source.ts';
@@ -52,7 +52,7 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
   name: 'sheet.drawings',
   label: 'Kresby výkresu',
   description:
-    'Vrátí výkres (číslo, název, formát a rozměr papíru v mm, údaje výkresu) a jeho kresby: id, pohled (druh, ' +
+    'Vrátí výkres (číslo, název, formát a rozměr papíru v mm, rámeček frame – sheet.setFrame, údaje výkresu) a jeho kresby: id, pohled (druh, ' +
     'id, název, měřítko; missing = pohled zmizel), střed at a obdélník na papíře (mm od levého dolního rohu), titulek ' +
     '(title = přepis kresby, titleTemplate = platný vzor, titleText = vypsaný řádek, titleRect, titlePos, ' +
     'showTitle; vzor výkresu titleTemplate), ořez crop a celý rozsah pohledu box (mm pohledu; sheet.cropDrawing). ' +
@@ -69,6 +69,7 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
       name: sheetName(m, s),
       format: formatLabel(s.format),
       paper: paperSize(s.format),
+      frame: sheetFrame(s),
       data: Object.fromEntries(
         ['drawnBy', 'checkedBy', 'issueDate', 'revision', 'status'].map((k) => [k, field(k)]),
       ),

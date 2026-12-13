@@ -80,6 +80,26 @@ function BlockSize({ b, upd }: { b: TitleBlock; upd: Upd }) {
   );
 }
 
+/** Posun celého razítka od pravého dolního rohu rámečku (V3b; také tah za obrys razítka v editoru). */
+function BlockOffset({ b, upd }: { b: TitleBlock; upd: Upd }) {
+  const o = b.offset ?? { x: 0, y: 0 };
+  return (
+    <>
+      <label
+        class="pi-row"
+        title="Od pravého dolního rohu rámečku; záporné = doleva. Také tah za obrys razítka."
+      >
+        <span class="pi-label">Od rohu vodorovně (mm)</span>
+        <NumberInput value={o.x} testid="title-block-offset-x" onSet={(x) => upd({ offset: { ...o, x } })} />
+      </label>
+      <label class="pi-row">
+        <span class="pi-label">Od rohu svisle (mm)</span>
+        <NumberInput value={o.y} testid="title-block-offset-y" onSet={(y) => upd({ offset: { ...o, y } })} />
+      </label>
+    </>
+  );
+}
+
 /** Duplikovat, Smazat, Hotovo. */
 function BlockActions({ s, blockId, done }: { s: Session; blockId: string; done: () => void }) {
   const dup = () => {
@@ -124,6 +144,7 @@ export function TitleBlockPanel(p: {
       <div class="elev-props-head">Razítko</div>
       <section class="elev-props-section">
         <BlockSize b={b} upd={upd} />
+        {flag('v3b') && <BlockOffset b={b} upd={upd} />}
         {flag('v3b') && <SheetPreviewRow value={p.preview} on={p.onPreview} />}
         <label class="pi-row">
           <span class="pi-label">Ukázat názvy polí</span>

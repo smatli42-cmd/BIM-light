@@ -261,6 +261,9 @@ const STEPS: Migrations = {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: { ...display, schemaVersion: 15 } } : data;
   },
+  // 100 → 101 (vývojová fáze, bez převodu): rámeček výkresu `Sheet.frame` a posun razítka `TitleBlock.offset`
+  // jsou volitelné – chybí = výchozí rámeček a razítko v rohu.
+  100: (data) => data,
 };
 
 /**

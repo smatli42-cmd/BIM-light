@@ -115,4 +115,36 @@ describe('AI scénář: razítko (V3)', () => {
     const xs = list.items.filter((i) => i.id === a || i.id === b).map((i) => i.at.x);
     expect(xs).toEqual([9, 9]);
   });
+
+  it('připomínka uživatele 2026-12-13 / rámeček a zámek: AI nastaví okraje a pero rámečku, posune razítko od rohu a zamkne čáru', () => {
+    const c = start();
+    room(c);
+    const [sheetId] = c.ai.call<string[]>('sheet.place', { source: { kind: 'storey', id: c.storeyId } });
+    c.ai.call('sheet.setFrame', {
+      sheetIds: [sheetId],
+      left: 25,
+      top: 5,
+      bottom: 5,
+      right: 5,
+      pen: 6,
+      trimMarks: false,
+    });
+    const info = c.ai.call<{ frame: { left: number; pen: number; trimMarks: boolean } }>('sheet.drawings', {
+      sheetId,
+    });
+    expect(info.frame).toMatchObject({ left: 25, pen: 6, trimMarks: false });
+    const [blockId] = c.ai.call<string[]>('titleBlock.create', { width: 150, height: 25, sheetId });
+    c.ai.call('titleBlock.update', { titleBlockId: blockId, offset: { x: -10, y: 0 } });
+    const list = c.ai.call<{ blocks: { id: string; offset: { x: number; y: number } }[] }>(
+      'titleBlock.list',
+      {},
+    );
+    expect(list.blocks.find((b) => b.id === blockId)?.offset).toEqual({ x: -10, y: 0 });
+    const [line] = c.ai.call<string[]>('draft.create', {
+      titleBlockId: blockId,
+      shape: { kind: 'line', a: { x: 40, y: 0 }, b: { x: 40, y: 25 } },
+    });
+    c.ai.call('draft.update', { draftIds: [line], locked: true });
+    expect(() => c.ai.call('selection.move', { draftIds: [line], vector: { x: 5, y: 0 } })).toThrow(/zamčen/);
+  });
 });

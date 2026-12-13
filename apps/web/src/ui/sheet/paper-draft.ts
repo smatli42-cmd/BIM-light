@@ -7,6 +7,7 @@ import {
   draftHits,
   paperDrafts,
   sheetLook,
+  translateShape,
   type DraftItem,
   type Id,
   type Model,
@@ -23,7 +24,15 @@ import { AUX, drawGuideLines, drawSelectBox, drawSnapMarker } from '../../render
 import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import { drawSelection, drawToolPreview } from './paper-overlay.ts';
-import { gripFrom, pressMoved, pressUp, startBody, startBox, type PaperPress } from './paper-press.ts';
+import {
+  gripFrom,
+  pressMoved,
+  pressUp,
+  type WholeMove,
+  startBody,
+  startBox,
+  type PaperPress,
+} from './paper-press.ts';
 import { NEW_TEXT_HEIGHT, paperSnap, type PaperRect, type PaperSnapRequest } from './paper-snap.ts';
 
 export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock'; readonly id: Id };
@@ -43,6 +52,8 @@ export class PaperDraft {
     private readonly outline: () => PaperRect | null,
     /** Smí stisk do prázdna táhnout rámeček výběru? (Na výkrese ne nad kresbou pohledu.) */
     private readonly boxAt: (p: Vec2) => boolean = () => true,
+    /** Tah celku za zamčenou položku (editor razítka: obrys = celé razítko). */
+    private readonly whole: WholeMove | null = null,
   ) {}
 
   private get coreOwner() {
@@ -51,9 +62,9 @@ export class PaperDraft {
       : { kind: 'titleBlock' as const, titleBlockId: this.owner.id };
   }
 
-  private snap(raw: Vec2, q: PaperSnapRequest): SnapResult {
+  private snap(raw: Vec2, q: PaperSnapRequest, outline = this.outline()): SnapResult {
     const px = (n: number) => this.v.px(n);
-    return (this.snapRes = paperSnap(this.s.model, this.coreOwner, this.outline(), px, raw, q));
+    return (this.snapRes = paperSnap(this.s.model, this.coreOwner, outline, px, raw, q));
   }
 
   /** Pomocné čáry posledního přichycení (jen při kreslení nebo tahu úchytu). */
@@ -120,8 +131,9 @@ export class PaperDraft {
     const mine = new Set(this.items().map((d) => d.id));
     const ids = this.s.selection.drafts.filter((x) => mine.has(x));
     const d = this.s.model.drafts[id];
-    if (d && ids.every((x) => !this.s.model.drafts[x]?.locked))
-      this.press = startBody(d, p, this.v.toScreen(p), ids);
+    const free = ids.every((x) => !this.s.model.drafts[x]?.locked);
+    const whole = !free && !!this.whole?.is(ids);
+    if (d && (free || whole)) this.press = startBody(d, p, this.v.toScreen(p), ids, whole);
     this.s.changed();
     return true;
   }
@@ -137,14 +149,10 @@ export class PaperDraft {
     const pr = this.press;
     if (pr?.kind !== 'body' || !pressMoved(pr, this.v.toScreen(p))) return;
     const raw = { x: p.x + pr.offset.x, y: p.y + pr.offset.y };
-    const q = {
-      from: pr.ref,
-      shift,
-      alt,
-      exclude: pr.ids,
-      ...(pr.textHeight && { textHeight: pr.textHeight }),
-    };
-    const at = this.snap(raw, q).point;
+    // Celek se nepřichytává sám k sobě: jen k rámečku listu (WholeMove.frame).
+    const exclude = pr.whole ? this.items().map((d) => d.id) : pr.ids;
+    const q = { from: pr.ref, shift, alt, exclude, ...(pr.textHeight && { textHeight: pr.textHeight }) };
+    const at = (pr.whole ? this.snap(raw, q, this.whole?.frame() ?? null) : this.snap(raw, q)).point;
     pr.vector = { x: at.x - pr.ref.x, y: at.y - pr.ref.y };
   }
 
@@ -189,7 +197,7 @@ export class PaperDraft {
     this.grip = null;
     this.press = null;
     this.snapRes = null;
-    if (pr) return pressUp(this.s, pr, (q) => this.v.toWorld(q), this.owner);
+    if (pr) return pressUp(this.s, pr, (q) => this.v.toWorld(q), this.owner, this.whole);
     if (g) this.s.run('draft.setVertex', { draftId: g.id, index: g.index, point: g.at });
   }
 
@@ -213,18 +221,19 @@ export class PaperDraft {
     const mine = new Set(this.items().map((d) => d.id));
     const sel = this.s.selection.drafts.flatMap((id) => (mine.has(id) && m.drafts[id] ? [m.drafts[id]] : []));
     const pr = this.press;
-    const body =
-      pr?.kind === 'body' && pr.moved
-        ? this.s.editor.preview('selection.move', { draftIds: [...pr.ids], vector: pr.vector })
-        : null;
-    const at = (d: DraftItem) => {
+    const body = pr?.kind === 'body' && pr.moved ? pr : null;
+    const at = (d: DraftItem): DraftItem => {
       const g = this.grip;
-      return g && g.id === d.id
-        ? this.s.editor.preview('draft.setVertex', { draftId: d.id, index: g.index, point: g.at })
-        : body;
+      if (g && g.id === d.id)
+        return (
+          this.s.editor.preview('draft.setVertex', { draftId: d.id, index: g.index, point: g.at })?.drafts[
+            d.id
+          ] ?? d
+        );
+      return body?.ids.includes(d.id) ? { ...d, shape: translateShape(d.shape, body.vector) } : d;
     };
     drawSelection(r, m, look, sel, {
-      shown: (d) => at(d)?.drafts[d.id] ?? d,
+      shown: at,
       text,
       grips: this.s.tool.id === 'select',
       toScreen: (p) => this.v.toScreen(p),

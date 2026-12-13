@@ -96,4 +96,12 @@ describe('výběr a tah kresby na papíře', () => {
     drag({ x: 55, y: 5 }, { x: 100, y: 25 }, { ctrl: true });
     expect(s.selection.drafts).toEqual([line]);
   });
+
+  it(`${T}: tah za obrys razítka posune celé razítko od rohu rámečku (offset), kresba uvnitř stojí v razítku`, () => {
+    const { s, blockId, line, drag, shape } = setup();
+    // Obrys: zamčená uzavřená čára 150 × 30 z titleBlock.create; chycen na horní hraně.
+    drag({ x: 100, y: 30 }, { x: 90, y: 30.3 });
+    expect(s.model.titleBlocks[blockId]?.offset).toEqual({ x: -10, y: 0 });
+    expect(shape(line)).toMatchObject({ a: { x: 40, y: 0 } });
+  });
 });

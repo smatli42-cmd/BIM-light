@@ -162,6 +162,16 @@ V3:
     Tah úchytu konce čáry drží směr od druhého konce. Text se vybere i klikem kolem rámečku v toleranci
     (i v půdorysu). Vodítka od bodu „podrženého kurzorem“ (AutoCAD) a dočasné kóty u 2D kresby služba zatím
     nemá ani v půdorysu – patří do obecného standardu kreslení (souběžná session), ne do editoru razítka.
+19. **Zámek a kóta razítka** (připomínka 2026-12-13): obrys nového razítka je zamčená 2D kresba; kóta posune
+    nezamčený konec (druhý, je-li zamčený, pak první), dva zamčené konce odmítne. Zámek = `draft.update ›
+    locked`, v info boxu 🔒 Zamčeno, klávesa Shift+Z (editor razítka i výkres; Revit PN zde nejde – jedna klávesa).
+20. **Posun celého razítka** = `TitleBlock.offset` (mm od pravého dolního rohu rámečku; platí pro všechny výkresy
+    s tím razítkem, jako vlastnost razítka). V editoru tah za obrys razítka posune celé razítko (pohled se
+    posune s ním, list stojí); přichytí se k rámečku listu. Pole *Od rohu vodorovně / svisle* v panelu razítka.
+21. **Rámeček výkresu** = vlastnost výkresu `Sheet.frame` (šablonu výkresů zatím nemáme): okraje nahoře / dole /
+    vlevo / vpravo (výchozí 10 / 10 / 20 na vazbu / 10), pero čáry (chybí = pero rámečku z grafiky listu), ořez
+    listu = tenká čára na okraji papíru (zapnuto). `sheet.setFrame` nastaví víc výkresů najednou; razítko se drží
+    rohu rámečku. `SCHEMA_VERSION` 101 (main 100 + 1, bez migrace – vývojová fáze).
 
 V2:
 

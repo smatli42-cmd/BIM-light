@@ -5,8 +5,11 @@
 import { flag } from '../../flags.ts';
 import { arrowDir, lockKey, nudgeDrafts, nudgeStep, NUDGE_SMALL } from './nudge.ts';
 import {
+  blockOnSheet,
   fillFields,
   keysToLabels,
+  sheetFrame,
+  titleBlockOffset,
   titleBlockSize,
   type DraftItem,
   type Sheet,
@@ -17,6 +20,7 @@ import type { TrackerField } from '../../interaction/types.ts';
 import { BlockDims } from './block-dims-input.ts';
 import type { Session } from '../../session/session.ts';
 import { PaperDraft } from './paper-draft.ts';
+import type { WholeMove } from './paper-press.ts';
 import { PaperViewport } from './sheet-render.ts';
 
 /** Režim editoru navíc k nástrojům 2D kresby: nástroj Pole a nástroj Logo. */
@@ -54,7 +58,16 @@ export class BlockInput {
       const z = this.size();
       return { x: 0, y: 0, w: z.w, h: z.h, label: 'roh razítka' };
     };
-    this.draft = new PaperDraft(s, { kind: 'titleBlock', id: blockId }, this.v, outline);
+    const whole: WholeMove = {
+      is: (ids) => ids.length === 1 && isBlockOutline(s.model.drafts[ids[0] as string], this.size()),
+      frame: () => {
+        const f = this.place()?.frame;
+        return f ? { ...f, label: 'roh rámečku' } : null;
+      },
+      commit: (v) => this.moveWhole(v),
+    };
+    const owner = { kind: 'titleBlock' as const, id: blockId };
+    this.draft = new PaperDraft(s, owner, this.v, outline, () => true, whole);
     this.dims = new BlockDims(s, blockId, this.v, outline);
   }
 
@@ -69,6 +82,27 @@ export class BlockInput {
 
   size() {
     return titleBlockSize(this.s.model, this.blockId);
+  }
+
+  /** Papír a rámeček listu v souřadnicích razítka (náhled na listu); null = bez náhledu. */
+  place() {
+    if (!this.preview) return null;
+    const offset = titleBlockOffset(this.s.model, this.blockId);
+    return blockOnSheet(this.preview, this.size(), sheetFrame(this.sheet()), offset);
+  }
+
+  /**
+   * Celé razítko posunuté o `v` od rohu rámečku (tah za obrys, připomínka uživatele 2026-12-13). Souřadnice
+   * editoru jsou razítka, takže se pohled posune s ním – list na obrazovce stojí, razítko se pohne.
+   */
+  private moveWhole(v: Vec2) {
+    const o = titleBlockOffset(this.s.model, this.blockId);
+    const r = this.s.run('titleBlock.update', {
+      titleBlockId: this.blockId,
+      offset: { x: o.x + v.x, y: o.y + v.y },
+    });
+    const k = 1 / this.v.px(1);
+    if (r.ok) this.v.pan(v.x * k, -v.y * k);
   }
 
   /** Text položky na plátně: názvy polí, nebo vyplněné hodnoty. */
@@ -183,4 +217,14 @@ export class BlockInput {
     }
     return false;
   }
+}
+
+/** Obrys razítka = zamčená uzavřená čára přes celé razítko (titleBlock.create); tah za něj posune celé razítko. */
+function isBlockOutline(d: DraftItem | undefined, z: { w: number; h: number }): boolean {
+  const sh = d?.shape;
+  if (!d?.locked || sh?.kind !== 'polyline' || !sh.path.closed || sh.path.points.length !== 4) return false;
+  const xs = sh.path.points.map((p) => p.x).sort((a, b) => a - b);
+  const ys = sh.path.points.map((p) => p.y).sort((a, b) => a - b);
+  const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) < 1e-6;
+  return near(xs[0], 0) && near(xs[3], z.w) && near(ys[0], 0) && near(ys[3], z.h);
 }

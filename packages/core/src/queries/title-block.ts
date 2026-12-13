@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { fieldCatalog, fieldValue, keysToLabels } from '../sheet/field-text.ts';
 import { blockDimValue, validBlockDims } from '../sheet/block-dims.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
-import { titleBlockChoices, titleBlockLogo, titleBlockSize } from '../sheet/title-block.ts';
+import { titleBlockChoices, titleBlockLogo, titleBlockOffset, titleBlockSize } from '../sheet/title-block.ts';
 import { defineQuery } from './types.ts';
 
 const used = (m: Model, id: string) => Object.values(m.sheets).filter((s) => s.titleBlockId === id).length;
@@ -26,6 +26,7 @@ export const titleBlockList = defineQuery<{ titleBlockId?: string }, unknown>({
       ...b,
       size: titleBlockSize(m, b.id),
       logo: titleBlockLogo(m, b.id) ?? null,
+      offset: titleBlockOffset(m, b.id),
       sheets: used(m, b.id),
     }));
     if (!p.titleBlockId) return { blocks };

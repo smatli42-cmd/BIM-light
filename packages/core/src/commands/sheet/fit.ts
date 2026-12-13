@@ -4,7 +4,7 @@ import { translateShape } from '../../drafting/transform.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
-import { frameRect } from '../../sheet/formats.ts';
+import { frameRect, sheetFrame } from '../../sheet/formats.ts';
 import { smallestFormat } from '../../sheet/fit-format.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -32,8 +32,8 @@ export const sheetFitFormat = defineCommand<{ sheetId: Id }>({
     const f = smallestFormat(model, sheetId) ?? fail('invalid', 'Obsah se nevejde ani do největšího formátu');
     if (f.key === sheet.format.key && f.landscape === sheet.format.landscape)
       fail('invalid', 'Výkres už má nejmenší formát');
-    const a = frameRect(sheet.format);
-    const b = frameRect(f);
+    const a = frameRect(sheet.format, sheetFrame(sheet));
+    const b = frameRect(f, sheetFrame(sheet));
     const dx = b.x + b.w - (a.x + a.w);
     const drawings = sheet.drawings.map((d) => ({ ...d, at: { x: d.at.x + dx, y: d.at.y } }));
     const m = putSheet(model, { ...sheet, format: f, drawings });

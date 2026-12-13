@@ -14,6 +14,7 @@ import {
 import { DRAG_PX } from '../../interaction/mode.ts';
 import { applyBoxPick, type BoxOp } from '../../interaction/tools/select/box-op.ts';
 import type { Session } from '../../session/session.ts';
+import type { PaperRect } from './paper-snap.ts';
 
 const far = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) > DRAG_PX;
 
@@ -34,8 +35,20 @@ export interface BodyDrag {
   readonly offset: Vec2;
   readonly screen: Vec2;
   readonly textHeight: number | undefined;
+  /** Tah celku (obrys razítka = celé razítko, WholeMove), ne položek. */
+  readonly whole: boolean;
   moved: boolean;
   vector: Vec2;
+}
+
+/**
+ * Posun celku tahem za zamčenou položku (editor razítka: obrys = celé razítko po výkresu, připomínka uživatele
+ * 2026-12-13). `is` = je výběr ten celek, `frame` = obrys pro přichycení (rámeček listu), `commit` = příkaz.
+ */
+export interface WholeMove {
+  is(ids: readonly Id[]): boolean;
+  frame(): PaperRect | null;
+  commit(v: Vec2): void;
 }
 
 /** Rámeček výběru v souřadnicích obrazovky. */
@@ -49,11 +62,12 @@ export interface BoxDrag {
 
 export type PaperPress = BodyDrag | BoxDrag;
 
-export function startBody(d: DraftItem, p: Vec2, screen: Vec2, ids: readonly Id[]): BodyDrag {
+export function startBody(d: DraftItem, p: Vec2, screen: Vec2, ids: readonly Id[], whole = false): BodyDrag {
   const ref = dragRef(d, p);
   const textHeight = d.shape.kind === 'text' ? d.shape.height : undefined;
   const offset = { x: ref.x - p.x, y: ref.y - p.y };
-  return { kind: 'body', ids, ref, offset, screen, textHeight, moved: false, vector: { x: 0, y: 0 } };
+  const vector = { x: 0, y: 0 };
+  return { kind: 'body', ids, ref, offset, screen, textHeight, whole, moved: false, vector };
 }
 
 export const startBox = (screen: Vec2, op: BoxOp): BoxDrag => ({
@@ -77,11 +91,13 @@ export function pressUp(
   pr: PaperPress,
   toWorld: (p: Vec2) => Vec2,
   owner: { kind: 'sheet' | 'titleBlock'; id: Id },
+  whole: WholeMove | null = null,
 ) {
   if (pr.kind === 'body') {
     const v = pr.vector;
-    if (pr.moved && Math.hypot(v.x, v.y) > 1e-9)
-      s.run('selection.move', { draftIds: [...pr.ids], vector: v });
+    if (!pr.moved || Math.hypot(v.x, v.y) < 1e-9) return;
+    if (pr.whole) return whole?.commit(v);
+    s.run('selection.move', { draftIds: [...pr.ids], vector: v });
     return;
   }
   if (!pr.moved) return applyBoxPick(s.selection, null, pr.op);

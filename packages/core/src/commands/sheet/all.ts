@@ -8,6 +8,7 @@ import { SHEET_TITLE_COMMANDS } from './title.ts';
 import { TITLE_BLOCK_COMMANDS } from './title-block.ts';
 import { titleBlockAddField } from './title-block-field.ts';
 import { sheetFitFormat } from './fit.ts';
+import { sheetSetFrame } from './frame.ts';
 import { TITLE_BLOCK_DIM_COMMANDS } from './title-block-dim.ts';
 
 export const SHEET_COMMANDS = [
@@ -20,5 +21,6 @@ export const SHEET_COMMANDS = [
   ...TITLE_BLOCK_COMMANDS,
   titleBlockAddField,
   sheetFitFormat,
+  sheetSetFrame,
   ...TITLE_BLOCK_DIM_COMMANDS,
 ] as const;

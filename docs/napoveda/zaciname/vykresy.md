@@ -67,6 +67,11 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   a *Na šířku* ho přepnou – razítko je vpravo dole, jen náhled. Vybraný text,
   čára nebo obdélník (i víc najednou) má v info boxu **Posun o** (mm papíru, pamatuje se) a tlačítka ↑ ↓ ← →
   – opakovaný posun dá vždy stejný výsledek. Šipky na klávesnici posunou o 0,5 mm, se Shiftem o hodnotu z pole.
+  Text, čáru i obdélník posuneš i tahem kdekoli za ně (přichytí se vložným bodem). Tah do prázdna táhne okno
+  výběru: zleva doprava celé prvky, zprava doleva i protnuté; Shift přidá, Ctrl odebere. **Shift+Z** (nebo
+  🔒 Zamčeno v info boxu) prvek zamkne – kóta ani tah ho pak neposune; obrys razítka je zamčený sám. Tahem za
+  obrys posuneš **celé razítko** od rohu rámečku (také pole *Od rohu* v panelu razítka). V panelu výkresu
+  **Rámeček** nastaví okraje zvlášť, pero čáry rámečku a ořez listu.
 - **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.

@@ -130,13 +130,24 @@ export const titleBlockUpdate = defineCommand<{
   width?: number;
   height?: number;
   logo?: MmRect | null;
+  offset?: Vec2;
 }>({
   name: 'titleBlock.update',
   label: 'Upravit razítko',
-  description: 'Změní název, rozměr (mm) nebo obdélník loga vlastního razítka (logo null = bez loga).',
+  description:
+    'Změní název, rozměr (mm) nebo obdélník loga vlastního razítka (logo null = bez loga). offset = posun ' +
+    'celého razítka od pravého dolního rohu rámečku na všech výkresech s tímto razítkem (mm; x záporné = ' +
+    'doleva, {x:0,y:0} = v rohu).',
   group: 'Výkresy',
   params: S.object(
-    { titleBlockId: S.id, name: { type: 'string' }, width: SIZE('šířka'), height: SIZE('výška'), logo: LOGO },
+    {
+      titleBlockId: S.id,
+      name: { type: 'string' },
+      width: SIZE('šířka'),
+      height: SIZE('výška'),
+      logo: LOGO,
+      offset: S.object({ x: { type: 'number' }, y: { type: 'number' } }, ['x', 'y']),
+    },
     ['titleBlockId'],
   ),
   run(model, p) {
@@ -145,8 +156,18 @@ export const titleBlockUpdate = defineCommand<{
     if (!name) fail('invalid', 'Název razítka nesmí být prázdný');
     const size = { width: p.width ?? b.width, height: p.height ?? b.height };
     const logo = checkLogo(size, p.logo === undefined ? b.logo : p.logo);
-    const { logo: _old, ...rest } = b;
-    return { model: putBlock(model, { ...rest, name, ...size, ...(logo ? { logo } : {}) }) };
+    const { logo: _old, offset: oldOffset, ...rest } = b;
+    const o = p.offset ?? oldOffset;
+    const offset = o && (Math.abs(o.x) > 1e-9 || Math.abs(o.y) > 1e-9) ? { x: o.x, y: o.y } : null;
+    return {
+      model: putBlock(model, {
+        ...rest,
+        name,
+        ...size,
+        ...(logo ? { logo } : {}),
+        ...(offset ? { offset } : {}),
+      }),
+    };
   },
 });
 

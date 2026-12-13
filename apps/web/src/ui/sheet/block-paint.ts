@@ -74,7 +74,7 @@ function paintLogo(ctx: CanvasRenderingContext2D, s: Session, input: BlockInput)
 /** Náhled razítka na listu (V3b): papír a obrys rámečku, razítko vpravo dole – jen obrazovka. */
 function paintSheetPreview(ctx: CanvasRenderingContext2D, s: Session, input: BlockInput) {
   if (!input.preview) return;
-  const r = blockOnSheet(input.preview, input.size());
+  const r = input.place() ?? blockOnSheet(input.preview, input.size());
   const paper = screenRect(input, r.paper);
   ctx.fillStyle = PAPER_BG[s.paper];
   ctx.fillRect(paper.x, paper.y, paper.w, paper.h);

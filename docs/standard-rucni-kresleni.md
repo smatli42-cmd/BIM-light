@@ -98,6 +98,19 @@ výchozí a jdou změnit v nastavení (jedna hodnota pro celý program, ne pro p
   Kopie pokračuje (vícenásobná), Esc končí. Pole (P): počet + rozteč nebo celková délka.
 - Šipky posunou výběr o krok (model 10 mm, Shift 100, Ctrl 1000; papír 1 mm, Shift 10).
 - Tah vybraného prvku myší má stejné přichycení a tracker jako přesun.
+- **Tah za tělo** (připomínka uživatele 2026-12-13): prvek se chytí kdekoli (text kdekoli v rámečku, čára
+  kdekoli po délce), ne jen za úchyt, a posune se celý výběr. Přichycení se počítá od **vložného bodu** textu
+  (u čáry od nejbližšího úchytu), ne od kurzoru; Shift držený při tahu drží 0° / 90°. Shift nebo Ctrl při
+  stisku jen přidá / ubere prvek z výběru (tah nezačne).
+- **Zámek** (Revit Pin): zamčený prvek kóta ani tah neposune; kóta mezi dvěma zamčenými konci se odmítne
+  s vysvětlením. Obrys razítka je zamčený automaticky.
+
+### 2.7a Výběr oknem
+- Tah do prázdna nástrojem Výběr táhne okno (připomínka uživatele 2026-12-13, AutoCAD / Revit): **zleva
+  doprava** vybere jen prvky celé uvnitř (plná čára), **zprava doleva** i prvky, které okno protne (čárkovaná
+  čára). Okno uvnitř uzavřené čáry ji nevybere – čára ho jen obklopuje; šrafu a text (plochu) ano.
+- Bez klávesy výběr nahradí, **Shift** přidá, **Ctrl** odebere. Jedno pravidlo pro všechny plochy:
+  `interaction/tools/select/box-op.ts` (`boxOpOf`, `applyBoxPick`), vzhled `drawSelectBox`.
 
 ### 2.8 Zarovnat a rozmístit
 - Zarovnat (L): klik na cílovou hranu, pak na hranu prvku, který se srovná (Revit Align).

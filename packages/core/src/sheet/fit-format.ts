@@ -6,8 +6,8 @@ import { textWidth } from '../drawing/text-width.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { composeSheet } from './compose.ts';
-import { frameRect, SHEET_FORMATS, type Rect } from './formats.ts';
-import type { SheetFormat } from './types.ts';
+import { frameRect, sheetFrame, SHEET_FORMATS, type Rect } from './formats.ts';
+import type { SheetFormat, SheetFrame } from './types.ts';
 
 /** Rozsah obsahu vůči pravému dolnímu rohu rámečku: šířka doleva a výška nahoru (mm). */
 export interface ContentReach {
@@ -56,8 +56,8 @@ export function contentReach(m: Model, sheetId: Id): ContentReach | null {
   };
 }
 
-const fits = (f: SheetFormat, r: ContentReach) => {
-  const fr = frameRect(f);
+const fits = (f: SheetFormat, r: ContentReach, frame: SheetFrame) => {
+  const fr = frameRect(f, frame);
   return r.left <= fr.w + 1e-6 && r.up <= fr.h + 1e-6;
 };
 
@@ -70,7 +70,7 @@ export function smallestFormat(m: Model, sheetId: Id): SheetFormat | null {
   for (const d of SHEET_FORMATS)
     for (const landscape of d.landscapeOnly ? [true] : [turn, !turn]) {
       const f = { key: d.key, landscape };
-      if (fits(f, reach)) return f;
+      if (fits(f, reach, sheetFrame(sheet))) return f;
     }
   return null;
 }
