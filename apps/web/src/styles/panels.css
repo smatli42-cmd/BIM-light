@@ -224,3 +224,20 @@
   color: var(--muted, #888);
   margin-top: 0.3rem;
 }
+
+/* Stav vrstvy Normální / Šedá / Skrytá (H1b): tři malá tlačítka místo oka. */
+.layer-modes {
+  display: inline-flex;
+  gap: 1px;
+}
+.panel .layer-item .layer-modes button {
+  width: 1.6rem;
+  padding: 0;
+}
+.layer-modes button.on {
+  opacity: 1;
+  outline: 1px solid currentColor;
+}
+.layer-modes[data-mode='halftone'] ~ .layer-name {
+  opacity: 0.55;
+}

@@ -1,15 +1,24 @@
 // Strom vrstev v panelu Vrstvy (navrh-hladiny-kategorie 4.5, etapa H1): kategorie → podkategorie, oko a zámek
 // u každého řádku, ◐ = některé děti skryté (klik = vše vidět), rozbalení, hledání (shody i s rodiči),
 // počet prvků (prázdné šedě), modrá tečka = místní úprava pohledu. Pod stromem oddíl Skupiny anotací.
-// Rozbalení si pamatuje rozhraní, ne model.
-import { layerChildren, type DisplaySettings, type Id, type Layer, type LayerState } from '@bim-light/core';
+// Rozbalení si pamatuje rozhraní, ne model. S `modes` (H1b, ?flags=h1b) místo oka přepínač o třech stavech
+// Normální / Šedá / Skrytá (Revit V/G › Halftone).
+import {
+  layerChildren,
+  modeOf,
+  type DisplaySettings,
+  type Id,
+  type Layer,
+  type LayerMode,
+  type LayerState,
+} from '@bim-light/core';
 import { useState } from 'preact/hooks';
 
 /** Pohled (nebo kombinace), který strom řídí. */
 export interface TreeTarget {
   state(layerId: Id): LayerState;
-  set(layerId: Id, patch: { visible?: boolean; locked?: boolean }): void;
-  setMany(states: Record<Id, { visible?: boolean }>): void;
+  set(layerId: Id, patch: { visible?: boolean; locked?: boolean; mode?: LayerMode }): void;
+  setMany(states: Record<Id, { visible?: boolean; mode?: LayerMode }>): void;
   /** Vrstvy s místní úpravou pohledu (modrá tečka); prázdné v režimu úpravy kombinace. */
   local: ReadonlySet<Id>;
   counts: ReadonlyMap<Id, number> | null;
@@ -44,6 +53,7 @@ interface RowProps {
   depth: number;
   shown: Set<Id> | null;
   rerender: () => void;
+  modes: boolean;
 }
 
 function Eye({ d, t, layer }: Pick<RowProps, 'd' | 't' | 'layer'>) {
@@ -68,6 +78,46 @@ function Eye({ d, t, layer }: Pick<RowProps, 'd' | 't' | 'layer'>) {
     >
       {mixed ? '◐' : st.visible ? '👁' : '–'}
     </button>
+  );
+}
+
+const MODES: readonly { mode: LayerMode; icon: string; title: string }[] = [
+  { mode: 'normal', icon: '👁', title: 'Normální' },
+  { mode: 'halftone', icon: '◑', title: 'Šedá – barva prolnutá s bílou, pero beze změny' },
+  { mode: 'hidden', icon: '–', title: 'Skrytá' },
+];
+
+/** Přepínač o třech stavech (H1b); klik na Normální u ◐ (skryté podkategorie) ukáže i je. */
+function ModeSwitch({ d, t, layer }: Pick<RowProps, 'd' | 't' | 'layer'>) {
+  const cur = modeOf(t.state(layer.id));
+  const below = descendants(d, layer.id);
+  const mixed = cur !== 'hidden' && below.some((c) => modeOf(t.state(c.id)) !== 'normal');
+  const pick = (mode: LayerMode) =>
+    mode === 'normal' && cur === 'normal' && mixed
+      ? t.setMany(Object.fromEntries([layer, ...below].map((l) => [l.id, { mode: 'normal' as const }])))
+      : t.set(layer.id, { mode });
+  return (
+    <span
+      class="layer-modes"
+      data-testid="layer-modes"
+      data-mode={cur}
+      data-mixed={mixed ? 'true' : undefined}
+    >
+      {MODES.map((m) => (
+        <button
+          key={m.mode}
+          data-testid={`layer-mode-${m.mode}`}
+          class={cur === m.mode ? 'on' : 'off'}
+          aria-pressed={cur === m.mode}
+          title={
+            m.mode === 'normal' && mixed ? 'Některé podkategorie šedé nebo skryté – vše normálně' : m.title
+          }
+          onClick={() => pick(m.mode)}
+        >
+          {m.mode === 'normal' && mixed && cur === 'normal' ? '◐' : m.icon}
+        </button>
+      ))}
+    </span>
   );
 }
 
@@ -96,7 +146,7 @@ function Row(p: RowProps) {
         ) : (
           <span class="layer-expand" />
         )}
-        <Eye d={d} t={t} layer={layer} />
+        {p.modes ? <ModeSwitch d={d} t={t} layer={layer} /> : <Eye d={d} t={t} layer={layer} />}
         <button
           data-testid="layer-lock"
           class={st.locked ? 'on' : 'off'}
@@ -117,7 +167,14 @@ function Row(p: RowProps) {
 }
 
 /** Strom vrstev; `withAnnotations` = oddíl Anotace a Skupiny anotací (ne ve 3D). */
-export function LayerTree(p: { d: DisplaySettings; t: TreeTarget; query: string; withAnnotations: boolean }) {
+export function LayerTree(p: {
+  d: DisplaySettings;
+  t: TreeTarget;
+  query: string;
+  withAnnotations: boolean;
+  /** Přepínač Normální / Šedá / Skrytá místo oka (H1b, jen 2D pohledy). */
+  modes?: boolean;
+}) {
   const [, setTick] = useState(0);
   const rerender = () => setTick((x) => x + 1);
   const { d, t } = p;
@@ -127,7 +184,7 @@ export function LayerTree(p: { d: DisplaySettings; t: TreeTarget; query: string;
   );
   const groups = p.withAnnotations ? layerChildren(d, null).filter((l) => l.kind === 'annotation') : [];
   const row = (l: Layer) => (
-    <Row key={l.id} d={d} t={t} layer={l} depth={0} shown={shown} rerender={rerender} />
+    <Row key={l.id} d={d} t={t} layer={l} depth={0} shown={shown} rerender={rerender} modes={!!p.modes} />
   );
   const setAll = (on: boolean) => {
     for (const l of Object.values(d.layers))

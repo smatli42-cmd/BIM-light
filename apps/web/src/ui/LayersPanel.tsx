@@ -14,6 +14,7 @@ import {
   type Id,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
 import { DrawingParts } from './DrawingParts.tsx';
@@ -178,7 +179,7 @@ export function LayersPanel({ s }: { s: Session }) {
         onInput={(e) => setQuery(e.currentTarget.value)}
       />
       <fieldset class="layer-fieldset" disabled={locked}>
-        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} />
+        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} modes={!t.is3d && flag('h1b')} />
       </fieldset>
       {plan && <PlanTools s={s} styleName={style.name} />}
     </section>
