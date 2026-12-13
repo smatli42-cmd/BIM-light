@@ -14,7 +14,6 @@ import {
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
-import { flag } from '../../flags.ts';
 import { HandlePlace } from './HandlePlace.tsx';
 
 const FRONTS = [
@@ -47,7 +46,7 @@ const DEPTHS = [250, 300, 350, 400, 450, 500, 550, 600, 650];
 /** Délka výsuvu zásuvek (E4e, za přepínačem): kratší zásuvka kolem sifonu; prázdné = podle hloubky. */
 function DrawerDepth({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
   const sp = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
-  if (!flag('e4e') || sp?.front !== 'drawers') return null;
+  if (sp?.front !== 'drawers') return null;
   const items = [['', 'podle hloubky'] as const, ...DEPTHS.map((d) => [String(d), `${d} mm`] as const)];
   return (
     <Pick

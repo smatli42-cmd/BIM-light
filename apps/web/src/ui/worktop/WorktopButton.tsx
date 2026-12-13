@@ -1,11 +1,10 @@
 // Tlačítko „Pracovní deska“ u vybraných skříní (E4e, za přepínačem e4e): založí desku přes vybrané skříňky
 // (worktop.create) a vybere ji; skříňka, která už desku má, nabídne její výběr.
 import type { Cabinet } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 
 export function WorktopButton({ s, cabinets }: { s: Session; cabinets: readonly Cabinet[] }) {
-  if (!flag('e4e') || !cabinets.length) return null;
+  if (!cabinets.length) return null;
   const ids = new Set(cabinets.map((c) => c.id));
   const have = Object.values(s.model.worktops).find((w) => w.cabinetIds.some((id) => ids.has(id)));
   if (have)

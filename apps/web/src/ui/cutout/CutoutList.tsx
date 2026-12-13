@@ -11,7 +11,6 @@ import {
   type Cutout,
   type Worktop,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../stair/StairFields.tsx';
 import { CutoutPlace } from './CutoutPlace.tsx';
@@ -99,7 +98,6 @@ function ShapePick({ s, host, storeyId }: { s: Session; host: Host; storeyId: st
 }
 
 export function WorktopCutouts({ s, w }: { s: Session; w: Worktop }) {
-  if (!flag('e4e')) return null;
   const host = { worktopId: w.id };
   return (
     <fieldset class="ib-sub" data-testid="worktop-cutouts">
@@ -132,7 +130,6 @@ function placeInEditor(s: Session, c: Cabinet, b: Board, width: number, depth: n
 }
 
 export function BoardCutouts({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
-  if (!flag('e4e')) return null;
   const host = { cabinetId: c.id, boardId: b.id };
   const size = (v: number) => Math.max(20, Math.min(200, Math.round(v - 40)));
   return (

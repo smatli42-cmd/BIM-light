@@ -5,7 +5,6 @@ import { cutoutSnap, type Model, type Vec2 } from '@bim-light/core';
 import { cutoutAt, pickCutout, pickedCutout } from '../../../session/cutout-pick.ts';
 import type { Session } from '../../../session/session.ts';
 import { SNAP_PX } from '../../../session/session.ts';
-import { flag } from '../../../flags.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
 
@@ -76,7 +75,6 @@ class CutoutDragMode implements Mode {
  * na čáru kóty (`onLine`), ta se táhne a výřez zůstane zvolený.
  */
 export function pressCutout(s: Session, p: PointerInfo, onLine = false): Mode | undefined {
-  if (!flag('e4e')) return undefined;
   const hit = cutoutAt(s, p.world);
   if (!hit) {
     if (!onLine && pickedCutout(s)) pickCutout(s, '', null);

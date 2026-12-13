@@ -7,7 +7,7 @@ import { frontPoint, openFlag } from './nabytek-helpers.ts';
 test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v přesahu, tloušťka v info boxu', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=e4e');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
@@ -29,7 +29,7 @@ test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v pře
 test('STAV-nabytek E4e 8–9: výřez v desce z info boxu, dřez udělá výřez sám, ✕ odebere ruční výřez', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=e4e');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
@@ -52,7 +52,7 @@ test('STAV-nabytek E4e 8–9: výřez v desce z info boxu, dřez udělá výřez
 test('STAV-nabytek E4e náhled 3: úprava výřezu v info boxu, výřez podle tvaru z 2D kresby', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=e4e');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
@@ -84,7 +84,7 @@ test('STAV-nabytek E4e náhled 3: úprava výřezu v info boxu, výřez podle tv
 });
 
 test('STAV-nabytek E4e náhled 3: poloha madla v editoru skříně – vodorovně nahoře', async ({ page }) => {
-  await openFlag(page, '&flags=e4e');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
@@ -111,7 +111,7 @@ test('STAV-nabytek E4e náhled 3: poloha madla v editoru skříně – vodorovn�
 test('STAV-nabytek E4e připomínka 2026-12-13 / 2: výřez táhnout s přichycením, kóta od hrany, šipky o rozměr', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=e4e');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
@@ -145,7 +145,7 @@ test('STAV-nabytek E4e připomínka 2026-12-13 / 2: výřez táhnout s přichyce
 test('STAV-nabytek E4e připomínka 2026-12-13 / 2 (2. kolo): Přidat výřez na desce do L – klik do desky ho položí, klik mimo ne', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=e4e&ukazka=kuchyn');
+  await openFlag(page, '&ukazka=kuchyn');
   await page.evaluate(() => window.__bim!.setView(0.2, 100, 900));
   const cutouts = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]?.cutouts ?? []);
   const before = (await cutouts()).length;
@@ -165,7 +165,7 @@ test('STAV-nabytek E4e připomínka 2026-12-13 / 2 (2. kolo): Přidat výřez na
 test('STAV-nabytek E4e připomínka 2026-12-13 / 2 (2. kolo): ve scéně kuchyň jde u každého ručního výřezu změnit odstup od hran', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=e4e&ukazka=kuchyn');
+  await openFlag(page, '&ukazka=kuchyn');
   await page.evaluate(() => window.__bim!.setView(0.2, 100, 900));
   const wt = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]!);
   await clickAt(page, 1500, 2328);

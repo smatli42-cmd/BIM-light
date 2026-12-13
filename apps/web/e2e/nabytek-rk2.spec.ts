@@ -7,7 +7,7 @@ import { frontPoint, openFlag } from './nabytek-helpers.ts';
 const N = 'standard-rucni-kresleni RK2';
 
 async function editor(page: Page, setup: (id: string) => Promise<unknown>) {
-  await openFlag(page, '&flags=e4e');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   const [id] = (await run(page, 'cabinet.create', {

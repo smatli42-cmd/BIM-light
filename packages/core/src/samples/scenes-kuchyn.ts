@@ -70,7 +70,7 @@ export const KITCHEN_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-13',
   description:
-    'Kuchyň do L (zapni ?flags=e4e): šest spodních skříněk, jedna pracovní deska PD1 přes obě řady i přes mezeru ' +
+    'Kuchyň do L: šest spodních skříněk, jedna pracovní deska PD1 přes obě řady i přes mezeru ' +
     'na myčku, přesah vpředu 20 mm, spoj v rohu. Zkus: klikni na hranu desky – info box ukáže tloušťku, přesahy, ' +
     'spoje a materiál; posuň skříňku K6 – deska jde za ní; smaž ji – deska ji vypustí. Vyber dvě skříňky a ' +
     'tlačítkem Pracovní deska založ novou. Dřez nad K2 má výřez v desce – posuň ho, výřez jde s ním; smaž ho, ' +

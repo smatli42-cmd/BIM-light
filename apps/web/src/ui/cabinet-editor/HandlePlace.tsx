@@ -2,7 +2,6 @@
 // madlo svisle / vodorovně, výška na čele, odsazení od boční a horní / dolní hrany (cabinet.setHandle).
 // Prázdné = výchozí pravidlo (dvířka svisle u hrany, výška podle polohy skříňky; zásuvka vodorovně uprostřed).
 import { laidSpaces, type Cabinet, type GridPath } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { OptNum, Pick } from '../stair/StairFields.tsx';
 
@@ -20,7 +19,7 @@ const PLACES = [
 
 export function HandlePlace({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
   const h = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel.handle;
-  if (!flag('e4e') || !h || h.kind === 'push' || h.kind === 'edge') return null;
+  if (!h || h.kind === 'push' || h.kind === 'edge') return null;
   const set = (k: string, v: unknown) => s.run('cabinet.setHandle', { cabinetId: c.id, path, [k]: v });
   return (
     <fieldset class="ib-sub" data-testid="handle-place">

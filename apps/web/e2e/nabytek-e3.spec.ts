@@ -98,7 +98,7 @@ test('navrh-editor-skrine 2.6 / E3: šablona z nabídky s obrázky – šatní s
   await clickAt(page, 500, 300);
   await page.getByTestId('cabinet-open-editor').click();
   await page.getByTestId('tb-template').click();
-  await expect(page.getByTestId('cab-template-menu').locator('svg')).toHaveCount(6);
+  await expect(page.getByTestId('cab-template-menu').locator('svg')).toHaveCount(7); // + skříňka pod dřez (E4e zapnuto)
   await page.getByTestId('cab-template-wardrobe').click();
   const height = () =>
     page.evaluate(

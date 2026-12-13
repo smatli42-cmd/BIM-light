@@ -241,7 +241,7 @@ dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; při změně rozmě
 skříněk pod sebou: jde přes celou řadu i přes mezeru na myčku a posune se se skříňkami. Výchozí tloušťka je
 38 mm a přesah vpředu 20 mm (přes čela).
 
-1. Vyber skříňky (Shift + klik) a v info boxu klikni na **Pracovní deska** (zatím s přepínačem `?flags=e4e`).
+1. Vyber skříňky (Shift + klik) a v info boxu klikni na **Pracovní deska**.
 2. Desku vybereš klikem na její hranu nebo do přesahu, případně klávesou Tab nad skříňkou.
 3. V info boxu nastavíš tloušťku, přesahy (vpředu, vzadu a na volném levém a pravém konci, v rohu L se boční
    přesah nedává), materiál a **spoje** (vzdálenosti od levého konce v mm). Spoje dělí desku na kusy a každý
@@ -280,7 +280,7 @@ Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce 
 *Výšku* nahoře / uprostřed / dole a odsazení od boční hrany (osa svislé úchytky, výchozí 40 mm) a od horní /
 dolní hrany (výchozí 60 mm). Prázdné = výchozí pravidlo (dvířka svisle u hrany, výška podle polohy skříňky).
 
-Vše zatím s přepínačem `?flags=e4e`. Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2, výřez podle tvaru nad pravou řadou, madlo K1.
+Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2, výřez podle tvaru nad pravou řadou, madlo K1.
 
 ## Příkazy
 
