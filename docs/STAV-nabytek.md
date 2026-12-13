@@ -456,7 +456,8 @@ Rozhodl Code E4e (k potvrzení):
     tvar z půdorysu jen do vodorovného dílce. Odsazení madla: od boku k ose svislé úchytky, od horní / dolní
     hrany k jejímu konci; vodorovné madlo je na střed šířky. Jiná rozteč polohu nechá.
 13. Odstupy výřezu v soustavě skříňky pod jeho středem (vpředu = čelo); tažení a kóty v půdorysu jen u desky,
-    u dílce info box. Roh L s přesahem vzadu: konec řady dojde k zadní hraně druhé řady (+ přesah).
+    u dílce info box; přejde-li výřez nad skříňku jiného natočení, odstup se počítá v její soustavě. Roh L
+    s přesahem vzadu: konec řady dojde k zadní hraně druhé řady (+ přesah); šikmé rohy a T-spoj zatím ne.
 
 Rizika: H1 je v main – deska (druh `worktop`) spadne ve stromu vrstev přímo pod kořen Nábytek, ne pod
 „Skříně na míru“; zařadit = jeden řádek `kinds` v `style/presets/layer-tree.ts` (presety jsem neměnil, čeká na

@@ -71,12 +71,15 @@ class CutoutDragMode implements Mode {
   }
 }
 
-/** Stisk do výřezu vybrané desky: zvolí ho a vrátí tažení; jinde zvolený výřez zruší (undefined). */
-export function pressCutout(s: Session, p: PointerInfo): Mode | undefined {
+/**
+ * Stisk do výřezu vybrané desky: zvolí ho a vrátí tažení; jinde zvolený výřez zruší (undefined) – kromě stisku
+ * na čáru kóty (`onLine`), ta se táhne a výřez zůstane zvolený.
+ */
+export function pressCutout(s: Session, p: PointerInfo, onLine = false): Mode | undefined {
   if (!flag('e4e')) return undefined;
   const hit = cutoutAt(s, p.world);
   if (!hit) {
-    if (pickedCutout(s)) pickCutout(s, '', null);
+    if (!onLine && pickedCutout(s)) pickCutout(s, '', null);
     return undefined;
   }
   pickCutout(s, hit.worktopId, hit.c.id);

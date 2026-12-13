@@ -9,9 +9,13 @@ let picked: { readonly worktopId: string; readonly cutoutId: string } | null = n
 /** Zvolený výřez jediné vybrané desky (jinak null). */
 export function pickedCutout(s: Session, m: Model = s.model): { worktopId: string; c: Cutout } | null {
   const id = s.selection.sole('worktopIds');
-  if (!picked || id !== picked.worktopId) return null;
-  const c = m.worktops?.[id]?.cutouts?.find((x) => x.id === picked?.cutoutId);
-  return c ? { worktopId: id, c } : null;
+  const c =
+    picked && id === picked.worktopId
+      ? m.worktops?.[id]?.cutouts?.find((x) => x.id === picked?.cutoutId)
+      : null;
+  // Jiný výběr nebo smazaný výřez zvolení zruší (ať se po Zpět / novém výřezu se stejným id samo neobjeví).
+  if (!c || !id) return ((picked = null), null);
+  return { worktopId: id, c };
 }
 
 export function pickCutout(s: Session, worktopId: string, cutoutId: string | null) {

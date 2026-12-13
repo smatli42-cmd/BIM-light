@@ -184,9 +184,9 @@ function cutoutTempViews(s: Session, model: Model): TempDimView[] {
   const host = { worktopId: pc.worktopId };
   const other = { outline: 'slab' as const, ownerId: pc.worktopId };
   return cutoutGaps(model, host, pc.c).flatMap((g) => {
-    if (g.side === 'axis' || g.value < 0.5) return [];
+    if (g.side === 'axis') return [];
     const side = g.side;
-    const dir = norm(sub(g.to, g.from));
+    const dir = g.dir;
     const t: OutlineTempDimension = {
       kind: 'outline',
       side: GAP_SIDE[side],

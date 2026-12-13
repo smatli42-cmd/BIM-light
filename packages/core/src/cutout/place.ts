@@ -27,6 +27,8 @@ export interface CutoutGap {
   readonly from: Vec2;
   readonly to: Vec2;
   readonly value: number;
+  /** Jednotkový směr od výřezu k hraně (i při nulovém odstupu). */
+  readonly dir: Vec2;
 }
 
 const PLANE: CabinetFrame = { origin: { x: 0, y: 0 }, ex: { x: 1, y: 0 }, ey: { x: 0, y: 1 }, z0: 0 };
@@ -121,14 +123,14 @@ export function cutoutGaps(m: Model, h: CutoutHostRef, c: Cutout): CutoutGap[] {
     const dir = { x: f.ex.x * dx + f.ey.x * dy, y: f.ex.y * dx + f.ey.y * dy };
     const t = rayHit(rings, from, dir);
     if (t !== null)
-      out.push({ side, from, to: { x: from.x + dir.x * t, y: from.y + dir.y * t }, value: r1(t) });
+      out.push({ side, from, to: { x: from.x + dir.x * t, y: from.y + dir.y * t }, value: r1(t), dir });
   }
   const cab = h.worktopId ? cabinetUnder(m, hostCabinets(m, h), c) : null;
   if (cab) {
     const kb = cabinetBox(cab);
     const ax = toLocal(f, toPlan(cabinetFrame(m, cab), kb.x + kb.dx / 2, 0)).x;
     const from = toPlan(f, mx, my);
-    out.push({ side: 'axis', from, to: toPlan(f, ax, my), value: r1(mx - ax) });
+    out.push({ side: 'axis', from, to: toPlan(f, ax, my), value: r1(mx - ax), dir: f.ex });
   }
   return out;
 }

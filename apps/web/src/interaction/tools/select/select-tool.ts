@@ -75,7 +75,7 @@ export class SelectTool implements Tool {
     const hit = hitAt(this.s, p.screen);
     const onLine = hit?.kind === 'temp-line' || hit?.kind === 'dim-line';
     if (hit && !onLine) return this.onHit(hit, p);
-    if ((this.mode = pressAnnotation(this.s, p) ?? pressCutout(this.s, p) ?? null)) return;
+    if ((this.mode = pressAnnotation(this.s, p) ?? pressCutout(this.s, p, onLine) ?? null)) return;
     // Líc vybrané stěny má přednost před čárou kóty, která na něm začíná.
     const onFace = (face: 'ref' | 'opp', id: Id) => {
       this.mode = new OffsetMode(this.s, id, face, p, true);
