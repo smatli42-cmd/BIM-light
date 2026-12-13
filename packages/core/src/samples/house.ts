@@ -228,6 +228,14 @@ export const HOUSE: Sample = {
     // Volný nábytek (předměty P1): postel čelem ke stěně ložnice, jídelní stůl se 4 židlemi v kuchyni.
     c.run('item.place', { template: 'bed', storeyId: c.storeyId, point: vec(9000, 3925) });
     c.run('item.place', { template: 'table', storeyId: c.storeyId, point: vec(5250, 7450) });
+    // Řez šatní skříní pro truhláře (účel Nábytek, pokyn uživatele 2026-12-13): značka jen v sadě Nábytek.
+    c.run('section.create', {
+      start: vec(9800, 3200),
+      end: vec(11600, 3200),
+      direction: 'left',
+      purpose: 'furniture',
+      name: 'Řez skříní A1',
+    });
   },
 };
 
