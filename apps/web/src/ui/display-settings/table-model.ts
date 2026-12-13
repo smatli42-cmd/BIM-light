@@ -4,6 +4,7 @@
 // detailItemRows / meaningRows) – okno nezná žádnou položku jménem.
 import {
   DRAW_ITEM_GROUPS,
+  HATCH_GROUP,
   detailItemRows,
   meaningRows,
   styleItemRows,
@@ -145,13 +146,14 @@ function itemTable(model: Model, view: TableView, mode: ColumnMode, group: strin
   const columns = columnsFor(model, view, mode);
   const perColumn = columns.map((c) => rowsOf(model, view, c));
   const rows = (perColumn[0] ?? []).flatMap((first, i): Row[] =>
-    first.def.group !== group
+    first.def.group !== group && !first.def.alsoIn?.includes(group)
       ? []
       : [
           {
             key: first.def.key,
             kind: 'item',
-            label: first.def.label,
+            // Položka cizí skupiny (povrchová šrafa stěny ve skupině Šrafy) nese název své skupiny.
+            label: first.def.group === group ? first.def.label : `${first.def.group} – ${first.def.label}`,
             description: first.def.description,
             options: first.def.options ?? {},
             cells: perColumn.map((col) => itemCell(col[i] as ItemRow)),
@@ -162,8 +164,15 @@ function itemTable(model: Model, view: TableView, mode: ColumnMode, group: strin
 }
 
 /** Tabulka pro vybranou skupinu; významy čar mají vždy sloupce Projekt + styly. */
-export function displayTable(model: Model, view: TableView, mode: ColumnMode, group: string): Table {
-  const groups = [MEANINGS_GROUP, ...DRAW_ITEM_GROUPS];
+export function displayTable(
+  model: Model,
+  view: TableView,
+  mode: ColumnMode,
+  group: string,
+  /** Skupina Šrafy (H1c, přepínač ?flags=srafy). */
+  hatches = true,
+): Table {
+  const groups = [MEANINGS_GROUP, ...DRAW_ITEM_GROUPS.filter((g) => hatches || g !== HATCH_GROUP)];
   const body = group === MEANINGS_GROUP ? meaningTable(model) : itemTable(model, view, mode, group);
   return { groups, ...body };
 }

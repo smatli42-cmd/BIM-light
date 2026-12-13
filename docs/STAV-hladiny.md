@@ -34,6 +34,26 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
   stav vrstev v kombinacích sad (`style/presets/set-halftone.ts`) a vzhled šedé ve stylu (`Style.halftone`).
   Zlaté snímky beze změny (všechny ukázky × všechny styly). Ukázka `?ukazka=hladiny-sede`.
 
+## Hotovo – H1c šrafy jako vrstva (2026-12-13, SCHEMA 101, náhled `nahledy/srafy`, `?flags=srafy`)
+
+Pokyn uživatele 13. 12.: povrchové šrafy zvlášť ve stromu (zapnout / vypnout / zešednout) a šrafy řezu
+i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut Patterns* / *Surface Patterns*.
+
+- Strom: kořen **Šrafy › Šrafy řezu / Povrchové šrafy** (`lt-hatches`, `lt-hatches.cut`, `lt-hatches.surface`),
+  krok 100 → 101 je doplní; krok 97 → 98 má tehdejší uzly zamrazené (`TREE_PRESETS_V98`).
+- Grafika: `view/hatch-layers.ts` (stav uzlu a kdo rozhodl), `style/hatch-graphics.ts` (šrafa řezu ve
+  `effect.hatch`, povrchové šrafy v `g.item('*.surfacePattern')`), čáry šedé přes `hatchBlend` / `blend`.
+- Nastavení zobrazení: skupina **Šrafy** s položkami `hatch.cut`, `hatch.surface` a povrchovými šrafami
+  stěn, desek a střech (`DrawItem.alsoIn`); sloupec stylu i Tento pohled, „proč“ v detailu buňky.
+- AI: `layers.tree` (popis uzlů), `view.setLayerState(s)`, `display.setItems`, `element.graphics` vrací
+  položky Šraf u modelových prvků; scénář `ai/scenario-hatches.test.ts`. Ukázka `?ukazka=srafy`.
+- Akceptační list: (1) strom má Šrafy › Šrafy řezu / Povrchové šrafy; (2) Povrchové šrafy Skrytá → terasa
+  bez prken, šrafy řezu zůstanou; (3) Šrafy řezu Skrytá → obrys a výplň řezu bez čar šrafy, „proč“ = vrstva;
+  (4) Šedá → čáry šraf prolnuté s bílou, pero beze změny, rodič zešedne obě; (5) Nastavení zobrazení ›
+  Šrafy ve stylu platí pro pohledy stylu, v Tento pohled jen v pohledu; (6) výchozí kresba beze změny
+  (zlaté snímky všech ukázek); (7) AI totéž jedním příkazem. Testy `style/hatch-graphics.test.ts`,
+  e2e `hladiny-srafy.spec.ts`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Podkategorie modelu jen tam, kde je určí kategorie nebo druh prvku**: Stěny a sloupy › Stěny / Sloupy /
@@ -117,6 +137,27 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
     `view.setMany`, `style.saveFromView`, smazání stylu) vrátí pohled na výchozí kombinaci nového stylu;
     zaniklá kombinace vrátí na výchozí pohledy všech druhů (i řezy, 3D, pohledy místnosti) místo chyby;
     *Načíst nastavení okna* přenese i kombinaci.
+
+**H1c (2026-12-13):**
+
+29. **Jedna společná vrstva Šrafy, ne podkategorie u každé kategorie.** Strom H1 přiřazuje *prvek* nejužší
+    vrstvě; šrafa je část prvku, ne prvek, takže „Stěny › Povrchové šrafy“ by v `match` znamenalo druhou osu
+    u každé kategorie (14× dva uzly). Proto jako skupiny anotací (dvě osy): šrafa je vidět, když je vidět
+    prvek **i** uzel šraf. Po kategoriích jde povrchová šrafa vypnout v Nastavení zobrazení (položky stěn,
+    desek a střech), šrafa řezu po kategoriích přes pravidlo grafiky (`hatch: none`).
+30. **Skrytá šrafa řezu nechá výplň řezu** (šrafa „bez šrafy“): obrys a výplň jsou jiné vlastnosti (Revit
+    má *Cut Pattern* a výplň odděleně jen u Solid fill – u nás je výplň řezu `fillColor`). Studie kreslí řez
+    šedou výplní bez šraf, tam skrytí šraf řezu nic nezmění.
+31. **Šedá šraf = čáry prolnuté s bílou o % ze vzhledu šedé stylu**, pero ani výplň se nemění. **Šedý prvek
+    (H1b) šrafy nešedí** – Elektro a Nábytek mají v šedé šrafy vypnuté a jinak by se změnily jejich výkresy
+    (zlaté snímky); kdyby měl šedý prvek šednout i šrafy (Revit to dělá), je to jeden řádek.
+32. **U šraf není zámek** (šrafy se nevybírají) a **ve 3D strom Šrafy není** – povrchové šrafy ve 3D řídí
+    volba 3D pohledu (`view3d.setSurfacePatterns`). 2D kresba (Anotace › Čáry a šrafy) se řídí dál
+    svou vrstvou anotací, ne uzlem Šrafy.
+33. **Žádný nový příkaz**: stav uzlu jde stávajícím `view.setLayerState(s)` / `layerCombination.setStates`,
+    volba ve stylu / pohledu stávajícím `display.setItems` (položky `hatch.cut`, `hatch.surface`) – co jde myší,
+    jde stejným příkazem. Starší projekt dostane uzly krokem 100 → 101 (doplnění jako 97 → 98).
+34. **Ukázkový dům beze změny** – šrafy už má; nová schopnost je jen stav zobrazení, ukazuje ji scéna `srafy`.
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

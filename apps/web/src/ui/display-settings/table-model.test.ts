@@ -38,8 +38,15 @@ describe('návrh nastavení zobrazení 4: tabulka okna Nastavení zobrazení', (
     const t0 = displayTable(p.ed.model, p.view(), 'styles', MEANINGS_GROUP);
     const keys = t0.groups
       .filter((g) => g !== MEANINGS_GROUP)
-      .flatMap((g) => displayTable(p.ed.model, p.view(), 'styles', g).rows.map((r) => r.key));
-    expect([...keys].sort()).toEqual(DRAW_ITEMS.map((d) => d.key).sort());
+      .flatMap((g) => displayTable(p.ed.model, p.view(), 'styles', g).rows.map((r) => `${g}|${r.key}`));
+    // Domovská skupina právě jedna; navíc jen skupiny z `alsoIn` (povrchové šrafy i ve skupině Šrafy, H1c).
+    const home = keys
+      .filter((k) => DRAW_ITEMS.some((d) => `${d.group}|${d.key}` === k))
+      .map((k) => k.split('|')[1]);
+    expect([...home].sort()).toEqual(DRAW_ITEMS.map((d) => d.key).sort());
+    const extra = keys.filter((k) => !DRAW_ITEMS.some((d) => `${d.group}|${d.key}` === k));
+    const also = DRAW_ITEMS.flatMap((d) => (d.alsoIn ?? []).map((g) => `${g}|${d.key}`));
+    expect(extra.sort()).toEqual(also.sort());
   });
 
   it('návrh 4: úprava ve stylu = tečka jen v jeho sloupci; sloupec Tento pohled ukáže účinnou hodnotu a místní úpravu', () => {

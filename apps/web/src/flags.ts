@@ -33,6 +33,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'srafy',
+    description:
+      'šrafy jako vrstva (Šrafy › Šrafy řezu / Povrchové šrafy) a skupina Šrafy v Nastavení zobrazení',
+    owner: 'hladiny-h1c',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

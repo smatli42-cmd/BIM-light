@@ -15,7 +15,8 @@ export const blendColor = (color: string, blend: number): string =>
 
 /**
  * Šrafa řezu po všech patrech: položka hatch.cut skrytá nebo vrstva Šrafy řezu skrytá → jen výplň (šrafa
- * „bez šrafy“); vrstva šedá nebo šedý prvek → čáry šrafy prolnuté s bílou (`hatchBlend`).
+ * „bez šrafy“); vrstva šedá → čáry šrafy prolnuté s bílou (`hatchBlend`). Šedý prvek (H1b) šrafy nemění –
+ * jeho vzhled šedé si šrafy řídí sám (Elektro a Nábytek bez šraf), kresba sad zůstává stejná.
  */
 export function applyCutHatch(
   values: Record<string, unknown>,
@@ -23,7 +24,6 @@ export function applyCutHatch(
   item: ItemState,
   layer: HatchLayerMode | null,
   look: HalftoneLook,
-  elementGrey: boolean,
 ): void {
   if (values.hatch === 'none' || values.visible === false) return;
   const hide: Reason | null = !item.visible ? item.why.visible : layer?.mode === 'hidden' ? layer.why : null;
@@ -34,19 +34,18 @@ export function applyCutHatch(
     return;
   }
   if (layer?.mode === 'halftone') reasons.hatch = layer.why;
-  if (elementGrey || layer?.mode === 'halftone') values.hatchBlend = look.blend;
+  if (layer?.mode === 'halftone') values.hatchBlend = look.blend;
 }
 
 /**
  * Povrchová šrafa po druzích (stěna, deska, střecha): skryje ji i hlavní položka hatch.surface a vrstva
- * Povrchové šrafy; šedá vrstva nebo šedý prvek prolne barvu.
+ * Povrchové šrafy; šedá vrstva prolne barvu.
  */
 export function surfaceItemState(
   st: ItemState,
   master: ItemState,
   layer: HatchLayerMode | null,
   look: HalftoneLook,
-  elementGrey: boolean,
 ): ItemState {
   if (!st.visible) return st;
   const hide: Reason | null = !master.visible
@@ -55,13 +54,12 @@ export function surfaceItemState(
       ? layer.why
       : null;
   if (hide) return { ...st, visible: false, why: { ...st.why, visible: hide } };
-  const grey = layer?.mode === 'halftone';
-  if (!grey && !elementGrey) return st;
+  if (layer?.mode !== 'halftone') return st;
+  // Povrch si bere barvu sám, proto i `blend` (surfacePatternOf ji prolne).
   return {
     ...st,
-    // Šedý prvek už barvu čáry prolnul (patro šedé); povrch si bere barvu sám, proto i `blend`.
-    color: grey ? blendColor(st.color, look.blend) : st.color,
+    color: blendColor(st.color, look.blend),
     blend: look.blend,
-    why: grey && layer ? { ...st.why, color: layer.why } : st.why,
+    why: { ...st.why, color: layer.why },
   };
 }

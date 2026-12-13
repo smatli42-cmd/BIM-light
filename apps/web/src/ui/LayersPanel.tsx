@@ -14,6 +14,7 @@ import {
   type Id,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
 import { openDimensionSettings } from './dimension-settings/DimensionSettingsDialog.tsx';
@@ -128,6 +129,7 @@ export function LayersPanel({ s }: { s: Session }) {
   const plan = !edit && !t.is3d;
   const locked = !edit && 'locked' in t.view && t.view.locked === true;
   const h1b = !t.is3d;
+  const hatches = h1b && flag('srafy');
   return (
     <section
       data-testid="layers-panel"
@@ -159,7 +161,7 @@ export function LayersPanel({ s }: { s: Session }) {
         onInput={(e) => setQuery(e.currentTarget.value)}
       />
       <fieldset class={`layer-fieldset${h1b ? ' layer-scroll' : ''}`} disabled={locked}>
-        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} modes={h1b} />
+        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} hatches={hatches} modes={h1b} />
       </fieldset>
       {plan && <PlanTools s={s} />}
     </section>

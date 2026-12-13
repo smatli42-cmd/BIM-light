@@ -4,6 +4,7 @@
 // Rozbalení si pamatuje rozhraní, ne model. S `modes` (H1b, 2D pohledy) oko s nabídkou Normální / Šedá /
 // Skrytá (Revit V/G › Halftone, LayerModeMenu.tsx) a tenké ikony bez rámečků.
 import {
+  HATCH_ROOT,
   layerChildren,
   modeOf,
   type DisplaySettings,
@@ -82,6 +83,24 @@ function Eye({ d, t, layer }: Pick<RowProps, 'd' | 't' | 'layer'>) {
   );
 }
 
+/** Uzel Šrafy a jeho podkategorie (H1c): stav platí pro šrafy prvků, ne pro prvky. */
+const isHatchLayer = (l: Layer) => l.key === HATCH_ROOT || l.key?.startsWith(`${HATCH_ROOT}.`) === true;
+
+/** Zámek řádku; šrafy nejsou prvky – nejdou vybrat, zámek by neměl účinek (H1c). */
+function Lock(p: { layer: Layer; t: TreeTarget; locked: boolean; modes: boolean }) {
+  if (isHatchLayer(p.layer)) return <span class="layer-lock-none" />;
+  return (
+    <button
+      data-testid="layer-lock"
+      class={p.locked ? 'on' : 'off'}
+      title={p.locked ? 'Zamčená – odemknout' : 'Odemčená – zamknout'}
+      onClick={() => p.t.set(p.layer.id, { locked: !p.locked })}
+    >
+      {p.modes ? <LockIcon locked={p.locked} /> : p.locked ? '🔒' : '🔓'}
+    </button>
+  );
+}
+
 function Row(p: RowProps) {
   const { d, t, layer, shown } = p;
   if (shown && !shown.has(layer.id)) return null;
@@ -113,14 +132,7 @@ function Row(p: RowProps) {
         ) : (
           <Eye d={d} t={t} layer={layer} />
         )}
-        <button
-          data-testid="layer-lock"
-          class={st.locked ? 'on' : 'off'}
-          title={st.locked ? 'Zamčená – odemknout' : 'Odemčená – zamknout'}
-          onClick={() => t.set(layer.id, { locked: !st.locked })}
-        >
-          {p.modes ? <LockIcon locked={st.locked} /> : st.locked ? '🔒' : '🔓'}
-        </button>
+        <Lock layer={layer} t={t} locked={st.locked} modes={p.modes} />
         <span class="layer-name">{layer.name}</span>
         {t.local.has(layer.id) && (
           <span class="layer-local" data-testid="layer-local" title="Upraveno jen v tomto pohledu" />
@@ -132,12 +144,22 @@ function Row(p: RowProps) {
   );
 }
 
-/** Strom vrstev; `withAnnotations` = oddíl Anotace a Skupiny anotací (ne ve 3D). */
+/** Kořeny stromu: bez Anotací ve 3D, bez Šraf bez přepínače a ve 3D. */
+const treeRoots = (d: DisplaySettings, annotations: boolean, hatches: boolean) =>
+  layerChildren(d, null).filter(
+    (l) => l.kind === 'category' && (annotations || l.key !== 'ann') && (hatches || !isHatchLayer(l)),
+  );
+
+/**
+ * Strom vrstev; `withAnnotations` = oddíl Anotace a Skupiny anotací (ne ve 3D); `hatches` = kořen Šrafy
+ * (přepínač ?flags=srafy, jen 2D – 3D má povrchové šrafy jako volbu pohledu).
+ */
 export function LayerTree(p: {
   d: DisplaySettings;
   t: TreeTarget;
   query: string;
   withAnnotations: boolean;
+  hatches?: boolean;
   /** Přepínač Normální / Šedá / Skrytá místo oka (H1b, jen 2D pohledy). */
   modes?: boolean;
 }) {
@@ -145,9 +167,7 @@ export function LayerTree(p: {
   const rerender = () => setTick((x) => x + 1);
   const { d, t } = p;
   const shown = shownBySearch(d, p.query.trim().toLowerCase());
-  const roots = layerChildren(d, null).filter(
-    (l) => l.kind === 'category' && (p.withAnnotations || l.key !== 'ann'),
-  );
+  const roots = treeRoots(d, p.withAnnotations, !!p.hatches);
   const groups = p.withAnnotations ? layerChildren(d, null).filter((l) => l.kind === 'annotation') : [];
   const row = (l: Layer) => (
     <Row key={l.id} d={d} t={t} layer={l} depth={0} shown={shown} rerender={rerender} modes={!!p.modes} />

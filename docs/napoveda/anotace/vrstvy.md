@@ -35,6 +35,17 @@ a **Nábytek** mají stavbu šedou právě takhle (ve své výchozí kombinaci, 
 si sada nese ve stylu. Vyber prvek a v info boxu › *Zobrazení* uvidíš, která vrstva ho zešedla. Vyzkoušej na
 [ukázce šedé](ukazka:hladiny-sede).
 
+## Šrafy
+
+Ve stromu je samostatný kořen **Šrafy › Šrafy řezu** a **Povrchové šrafy** – jako sloupce *Cut Patterns*
+a *Surface Patterns* ve *Visibility/Graphics* Revitu. Žádný prvek do nich nepatří; jejich stav platí pro šrafy
+**všech viditelných prvků**: **Skrytá** šrafa řezu nechá stěně obrys a výplň řezu, skryté povrchové šrafy
+zmizí z terasy, obkladu i krytiny; **Šedá** prolne čáry šraf s bílou (pero zůstane). Zámek u šraf není –
+šrafy se nevybírají. Totéž jde vypnout v **Nastavení zobrazení › skupina Šrafy** pro celý styl (sloupec
+stylu) nebo jen pro pohled (*Tento pohled*); povrchové šrafy jdou vypnout i po kategoriích (stěny, desky,
+střechy). Vyber stěnu a v info boxu › *Zobrazení › Šrafa* uvidíš, co šrafu skrylo. Ve 3D řídí povrchové
+šrafy volba 3D pohledu. Vyzkoušej na [ukázce šraf](ukazka:srafy).
+
 ## Kombinace vrstev
 
 **Kombinace vrstev** = uložený stav všech vrstev (normální / šedá / skrytá, zámek) pod vlastním názvem – jako
@@ -59,7 +70,8 @@ Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hl
 AI přečte strom dotazem `layers.tree` (stav v pohledu, odkud je – pohled / styl, počty) a skrývá uzly
 příkazem `view.setLayerStates` (`mode`: `normal` / `halftone` = šedá / `hidden`); kombinace čte dotaz
 `layerCombination.list`, zakládá, přejmenuje, přepíše a maže `layerCombination.create / rename / save / delete`,
-pohledu ji přiřadí `view.setLayerCombination`, stavy kombinace mění `layerCombination.setStates`. Označení řezu mění
+pohledu ji přiřadí `view.setLayerCombination`, stavy kombinace mění `layerCombination.setStates`. Šrafy
+ve stylu nebo pohledu vypne `display.setItems` (položky hatch.cut a hatch.surface). Označení řezu mění
 `section.setMark`, podrobnost stěn ve stylu `style.setOptions` › `categoryDetail`.
 
 Související: [Styly a sady](napoveda:styly-sady), [Uložené pohledy](napoveda:ulozene-pohledy),

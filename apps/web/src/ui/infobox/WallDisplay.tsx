@@ -1,7 +1,7 @@
 // Sekce Zobrazení vybrané stěny (plán stěn Z6): stav (stávající / bourání / nový), kresba stěn ve stylu
 // (konce stěn, značka osy) a „proč“ – které patro a pravidlo grafiky rozhodlo (základ 11). Data jsou
 // z jádra (funkce grafiky, pro AI dotaz element.graphics); vše se mění jen příkazy.
-import { elementFacts, resolveGraphics, styleOfView, type Wall } from '@bim-light/core';
+import { NO_HATCH, elementFacts, resolveGraphics, styleOfView, type Wall } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
@@ -19,7 +19,9 @@ const WHY: [string, string][] = [
 function value(v: unknown): string {
   if (v === null) return 'žádná';
   if (typeof v === 'boolean') return v ? 'ano' : 'ne';
-  if (typeof v === 'object') return 'pevná šrafa';
+  // Šrafa řezu skrytá vrstvou nebo Nastavením zobrazení (H1c) = šrafa „bez šrafy“, výplň zůstane.
+  if (typeof v === 'object')
+    return (v as { hatchId?: string }).hatchId === NO_HATCH ? 'jen výplň' : 'pevná šrafa';
   return v === 'material' ? 'z materiálu' : v === 'none' ? 'žádná' : String(v);
 }
 
@@ -28,7 +30,7 @@ function Why({ s, wall }: { s: Session; wall: Wall }) {
   return (
     <dl class="why" data-testid="graphics-why">
       {WHY.map(([key, label]) => {
-        const k = key as keyof typeof r.effect;
+        const k = key as keyof typeof r.why;
         return (
           <div key={key}>
             <dt>{label}</dt>

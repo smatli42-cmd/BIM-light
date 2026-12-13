@@ -134,9 +134,7 @@ export function resolveGraphics(
   const base: Reason = { level: 1, levelName: LEVEL_NAMES[1], source: 'výchozí grafika projektu' };
   const reasons: Record<string, Reason> = Object.fromEntries(Object.keys(values).map((k) => [k, base]));
   const layers = layersFor(display, view, facts);
-  let grey = false;
   for (const layer of layers) {
-    grey ||= !!layer.halftone;
     const effect = layer.halftone ? halftoneEffect(values, layer.halftone) : layer.effect;
     for (const [key, value] of Object.entries(effect ?? {})) {
       if (value === undefined || !(key in values)) continue;
@@ -153,17 +151,11 @@ export function resolveGraphics(
     return itemState(itemSpec(drawItem(key) as DrawItem, ctx.detail, forItems, ctx.meaning), effect, why);
   };
   const look = display.styles[view.styleId]?.halftone ?? DEFAULT_HALFTONE;
-  applyCutHatch(values, reasons, plain('hatch.cut'), hatchLayerMode(display, view, 'cut'), look, grey);
+  applyCutHatch(values, reasons, plain('hatch.cut'), hatchLayerMode(display, view, 'cut'), look);
   const why = reasons as GraphicsResult['why'];
   const state = (key: ItemKey): ItemState =>
     SURFACE_PATTERN_ITEM_KEYS.has(key)
-      ? surfaceItemState(
-          plain(key),
-          plain('hatch.surface'),
-          hatchLayerMode(display, view, 'surface'),
-          look,
-          grey,
-        )
+      ? surfaceItemState(plain(key), plain('hatch.surface'), hatchLayerMode(display, view, 'surface'), look)
       : plain(key);
   return { effect, why, itemState: state, item: (key) => itemLine(state(key)) };
 }
