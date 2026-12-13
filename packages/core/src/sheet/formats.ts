@@ -1,6 +1,6 @@
 // Formáty listů a rámeček (návrh výkresových listů 3.7): tabulka formátů jsou data, okraje 20 mm vlevo
 // (na vazbu) a 10 mm ostatní. Skládané formáty A4×n mají výšku A4 na šířku a šířku n × 210 mm (ČSN EN ISO 5457).
-import type { SheetFormat } from './types.ts';
+import type { Sheet, SheetFormat, SheetFrame } from './types.ts';
 
 export interface FormatDef {
   readonly key: string;
@@ -29,6 +29,21 @@ export const DEFAULT_FORMAT: SheetFormat = { key: 'A3', landscape: true };
 /** Okraje rámečku (mm): vlevo na vazbu, ostatní. */
 export const FRAME_MARGIN = { left: 20, other: 10 } as const;
 
+/** Výchozí rámeček: okraje podle FRAME_MARGIN, pero z grafiky listu, ořez zapnutý. */
+export const DEFAULT_FRAME: SheetFrame = {
+  top: FRAME_MARGIN.other,
+  bottom: FRAME_MARGIN.other,
+  left: FRAME_MARGIN.left,
+  right: FRAME_MARGIN.other,
+  trimMarks: true,
+};
+
+/** Rámeček výkresu: uložené hodnoty, chybějící výchozí. */
+export const sheetFrame = (sheet: Pick<Sheet, 'frame'> | null | undefined): SheetFrame => ({
+  ...DEFAULT_FRAME,
+  ...sheet?.frame,
+});
+
 export const formatDef = (key: string): FormatDef | undefined => SHEET_FORMATS.find((f) => f.key === key);
 
 export interface Size {
@@ -52,11 +67,10 @@ export interface Rect {
   readonly h: number;
 }
 
-/** Vnitřek rámečku: list bez okrajů. */
-export function frameRect(f: SheetFormat): Rect {
+/** Vnitřek rámečku: list bez okrajů (`fr` = rámeček výkresu, chybí = výchozí). */
+export function frameRect(f: SheetFormat, fr: SheetFrame = DEFAULT_FRAME): Rect {
   const s = paperSize(f);
-  const m = FRAME_MARGIN;
-  return { x: m.left, y: m.other, w: s.width - m.left - m.other, h: s.height - 2 * m.other };
+  return { x: fr.left, y: fr.bottom, w: s.width - fr.left - fr.right, h: s.height - fr.bottom - fr.top };
 }
 
 /** Text formátu do razítka: „A3“, „A4×3“, vlastní „420×297“. */

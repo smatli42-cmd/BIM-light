@@ -59,6 +59,18 @@ export interface SnapOptions {
   readonly trace?: SnapTrace | null;
   /** 2D kresba (základ 22): čáry, oblouky a šrafy, ke kterým se přichytává. */
   readonly drafts?: readonly SnapDraft[];
+  /** Krok zaokrouhlení volné délky a bodu v mm (výchozí ROUND_STEP; papír razítka a výkresu 0,5 mm). */
+  readonly roundStep?: number;
+  /** Vodorovné řádky zarovnání (účaří, střed a horní hrana textů – text-rows.ts). */
+  readonly rows?: readonly SnapRow[];
+}
+
+/** Řádek zarovnání: bod kurzoru se srovná na `y`; vodítko vede ve výšce `line` od bodu `from`. */
+export interface SnapRow {
+  readonly y: number;
+  readonly line: number;
+  readonly from: Vec2;
+  readonly label: string;
 }
 
 export interface SnapInfo {

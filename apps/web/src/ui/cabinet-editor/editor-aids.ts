@@ -3,7 +3,7 @@
 import { boardPlaneMap, boardPlaneView, cutoutPolygon, type Cabinet, type Model } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { paintPlaneDrag } from '../../interaction/plane-drag-paint.ts';
-import { AUX, drawSnapMark } from '../../render/overlay.ts';
+import { AUX, drawSnapMarker } from '../../render/overlay.ts';
 import type { Session } from '../../session/session.ts';
 import { placeGhost } from './board-cutout-place.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
@@ -60,7 +60,7 @@ export function paintEditorAids(
     ctx.lineWidth = 1.5;
     ring(ctx, v, g.ring);
     ctx.setLineDash([]);
-    drawSnapMark(ctx, v.toScreen(g.at), g.label);
+    drawSnapMarker(ctx, v.toScreen(g.at), g.label);
   }
   if (ui.drag) paintPlaneDrag(ctx, (p) => v.toScreen(p), ui.drag.view(), ui.dragPx ?? null);
   ctx.restore();

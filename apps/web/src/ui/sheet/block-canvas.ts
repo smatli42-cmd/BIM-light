@@ -1,5 +1,5 @@
 // Plátno editoru razítka: velikost podle okna, kreslení v dalším snímku a předání myši / kláves do BlockInput.
-import type { Vec2 } from '@bim-light/core';
+import { blockOnSheet, type Vec2 } from '@bim-light/core';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import type { BlockInput } from './block-input.ts';
@@ -8,16 +8,24 @@ import { onImageLoaded } from './paper-images.ts';
 
 type Handlers = Record<string, (e: never) => void>;
 
-/** Kreslení: poprvé přiblíží na celé razítko, pak jen překreslí. */
+/** Přiblížení na celé razítko, s náhledem na listu na celý list (V3b). */
+function fitBlock(input: BlockInput) {
+  const z = input.size();
+  if (!input.preview) return input.v.zoomToBox(-5, -5, z.w + 5, z.h + 5);
+  const p = (input.place() ?? blockOnSheet(input.preview, z)).paper;
+  input.v.zoomToBox(p.x - 5, p.y - 5, p.x + p.w + 5, p.y + p.h + 5);
+}
+
+/** Kreslení: poprvé přiblíží na celé razítko (s náhledem na list), pak jen překreslí. */
 function painter(canvas: HTMLCanvasElement, s: Session, input: BlockInput): () => void {
   const ctx = canvas.getContext('2d');
   let fitted = false;
   return () => {
     if (!ctx) return;
-    const z = input.size();
-    if (!fitted && input.v.width > 0) {
-      input.v.zoomToBox(-5, -5, z.w + 5, z.h + 5);
+    if ((!fitted || input.refit) && input.v.width > 0) {
+      fitBlock(input);
       fitted = true;
+      input.refit = false;
     }
     const ratio = globalThis.devicePixelRatio || 1;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -40,7 +48,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, input: BlockInput, schedule: (
     ),
     mousedown: (e: MouseEvent) => (
       canvas.focus(),
-      input.down(at(e), e.button, e.shiftKey, e.altKey),
+      input.down(at(e), e.button, e.shiftKey, e.altKey, e.ctrlKey || e.metaKey),
       schedule()
     ),
     dblclick: () => (input.dbl(), schedule()),

@@ -262,9 +262,12 @@ const STEPS: Migrations = {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: { ...display, schemaVersion: 15 } } : data;
   },
-  // 100 → 101 (vývojová fáze): nábytek E4e – prázdný seznam `worktops` (pracovní desky); výřezy `cutouts`
+  // 100 → 101 (vývojová fáze, bez převodu): rámeček výkresu `Sheet.frame` a posun razítka `TitleBlock.offset`
+  // jsou volitelné – chybí = výchozí rámeček a razítko v rohu.
+  100: (data) => data,
+  // 101 → 102 (vývojová fáze): nábytek E4e – prázdný seznam `worktops` (pracovní desky); výřezy `cutouts`
   // (i tvar polygon s `points`), poloha úchytky (`handle.orient`, `place`, `side`, `edge`) – nic se nepřevádí.
-  100: (data) => withWorktops(data),
+  101: (data) => withWorktops(data),
 };
 
 /**

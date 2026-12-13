@@ -33,7 +33,7 @@ Jak psát stránky: `docs/napoveda/README.md`.
    otevřou aplikaci s ukázkou v tom okně.
 3. Klávesy v tabulce se zapisují stejně jako `shortcut` v registru (`Ctrl+Shift+G`, `Space`, `Delete`),
    zobrazují se česky (Mezerník, Del, Esc, Šipky).
-4. Kontexty kláves: Celá aplikace, Výkres, Výběr, Kreslení stěny, Trám, Okno a dveře, Zadávání čísel.
+4. Kontexty kláves: Celá aplikace, Výkres, Výběr, Kreslení stěny, Trám, Okno a dveře, Zadávání čísel, Editor razítka.
    Klávesy uvnitř nástrojů (Mezerník, M, Tab, Enter) se v nástrojích zpracovávají dál samy; tabulka je
    popisuje a test hlídá kolize. Zkratky nástrojů se z tabulky přímo berou.
 5. Nápověda nemá příkaz ani dotaz pro AI: nemění model a AI ji dostane až v N6 (`help.search` / `help.get`).

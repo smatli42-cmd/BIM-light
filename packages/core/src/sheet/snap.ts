@@ -4,7 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { sectionFrame } from '../section/frame.ts';
-import { frameRect, type Rect } from './formats.ts';
+import { frameRect, sheetFrame, type Rect } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { sourceInfo } from './source.ts';
 import type { Sheet, SheetDrawing } from './types.ts';
@@ -65,7 +65,7 @@ const edges = (r: Rect, axis: 'x' | 'y'): [number, number, number] =>
 function candidates(m: Model, sheet: Sheet, moving: SheetDrawing, r: Rect, axis: 'x' | 'y'): Candidate[] {
   const out: Candidate[] = [];
   const mine = edges(r, axis);
-  const frame = frameRect(sheet.format);
+  const frame = frameRect(sheet.format, sheetFrame(sheet));
   const [f0, , f1] = edges(frame, axis);
   out.push({ delta: f0 - mine[0], guide: { axis, at: f0, kind: 'frame' } });
   out.push({ delta: f1 - mine[2], guide: { axis, at: f1, kind: 'frame' } });

@@ -1,22 +1,24 @@
-// Kóty v editoru razítka (pokyn uživatele 2026-12-13, Revit – kóty v rodině razítka): nástroj Kóta = klik na
-// bod kresby nebo okraj razítka, klik na druhý, třetí klik umístí kótovací čáru (vodorovná / svislá podle
-// polohy bodů, u okraje podle okraje). Ve výběru klik na kótu ji vybere, Delete smaže, dvojklik změní číslo
-// (titleBlock.setDimValue posune navázanou kresbu). Kresba kót je z jádra (drawBlockDims).
+// Kóty v editoru razítka (pokyn uživatele 2026-12-13, Revit – kóty v rodině razítka; V3b): nástroj Kóta = klik
+// na bod, čáru (kdekoli po délce), text nebo okraj razítka, klik na druhý, třetí klik umístí kótovací čáru (osa
+// podle polohy kurzoru, blockDimFromPicks). Přichycení a značka jsou stejná služba jako u 2D kresby na papíře
+// (paper-snap.ts → resolveSnap, značka jako v půdorysu – základ 20). Klik na kótu ji vybere, Delete smaže, dvojklik nebo Enter
+// otevře pole čísla (titleBlock.setDimValue posune navázanou kresbu) – v nástroji Výběr i Kóta.
 import {
+  blockDimFromPicks,
+  blockDimPick,
   blockDimPoints,
   blockDimValue,
-  draftGrips,
-  edgeFitsAxis,
-  paperDrafts,
+  blockRefPoint,
   type BlockDim,
-  type BlockDimRef,
+  type BlockDimPick,
+  type SnapResult,
   type Vec2,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { SNAP_PX } from '../section/snap-mark.ts';
+import { snapLabel } from '../../interaction/tools/wall-chain.ts';
+import { paperSnap, type PaperRect } from './paper-snap.ts';
 import type { PaperViewport } from './sheet-render.ts';
-
-type Pick = { ref: BlockDimRef; at: Vec2 };
-type Axis = 'x' | 'y';
 
 const distToSeg = (p: Vec2, a: Vec2, b: Vec2) => {
   const dx = b.x - a.x;
@@ -26,10 +28,16 @@ const distToSeg = (p: Vec2, a: Vec2, b: Vec2) => {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 };
 
+/** Číslo kóty leží nad čarou: kóta se chytí i za číslo (do ~4 mm od čáry). */
+const NUMBER_REACH_MM = 4;
+
 export class BlockDims {
   /** Vybrané body nástroje Kóta (0–2) a poloha kurzoru. */
-  picks: Pick[] = [];
+  picks: BlockDimPick[] = [];
   cur: Vec2 | null = null;
+  /** Bod pod kurzorem, kam by se kóta chytila, a výsledek přichycení (značka). */
+  hover: BlockDimPick | null = null;
+  snapRes: SnapResult | null = null;
   /** Vybraná kóta (výběr). */
   selected: string | null = null;
 
@@ -37,50 +45,32 @@ export class BlockDims {
     private readonly s: Session,
     private readonly blockId: string,
     private readonly v: PaperViewport,
+    /** Obrys razítka pro přichycení. */
+    private readonly outline: () => PaperRect | null,
   ) {}
 
   private get block() {
     return this.s.model.titleBlocks[this.blockId];
   }
 
-  /** Bod kresby razítka, nebo okraj razítka pod kurzorem. */
-  pickAt(p: Vec2): Pick | null {
-    const tol = this.v.px(7);
-    for (const d of paperDrafts(this.s.model, 'titleBlock', this.blockId)) {
-      const vertex = draftGrips(d).findIndex((q) => Math.hypot(q.x - p.x, q.y - p.y) <= tol);
-      const at = draftGrips(d)[vertex];
-      if (at) return { ref: { kind: 'draft', draftId: d.id, vertex }, at };
-    }
-    const b = this.block;
-    if (!b) return null;
-    const near = (v: number, to: number) => Math.abs(v - to) <= tol;
-    if (near(p.x, 0)) return { ref: { kind: 'edge', side: 'left' }, at: { x: 0, y: p.y } };
-    if (near(p.x, b.width)) return { ref: { kind: 'edge', side: 'right' }, at: { x: b.width, y: p.y } };
-    if (near(p.y, 0)) return { ref: { kind: 'edge', side: 'bottom' }, at: { x: p.x, y: 0 } };
-    if (near(p.y, b.height)) return { ref: { kind: 'edge', side: 'top' }, at: { x: p.x, y: b.height } };
-    return null;
-  }
-
-  /** Osa kóty: okraj ji určí, jinak větší rozdíl souřadnic obou bodů. */
-  private axis(a: Pick, b: Pick): Axis {
-    for (const r of [a.ref, b.ref]) if (r.kind === 'edge') return edgeFitsAxis(r.side, 'x') ? 'x' : 'y';
-    return Math.abs(b.at.x - a.at.x) >= Math.abs(b.at.y - a.at.y) ? 'x' : 'y';
+  /** Přichycení (služba 2D kresby na papíře) a co kóta v tom bodě chytí. */
+  private pickAt(raw: Vec2): BlockDimPick | null {
+    const owner = { kind: 'titleBlock' as const, titleBlockId: this.blockId };
+    const px = (n: number) => this.v.px(n);
+    this.snapRes = paperSnap(this.s.model, owner, this.outline(), px, raw);
+    // Jen skutečný úchyt (konec, střed, na čáře…); pomocná čára by bod odsunula od čáry či textu pod kurzorem.
+    const k = this.snapRes.snap?.kind;
+    const p = k && k !== 'guide' && k !== 'angle' && k !== 'grid' ? this.snapRes.point : raw;
+    return blockDimPick(this.s.model, this.blockId, p, this.v.px(SNAP_PX));
   }
 
   /** Kóta, kterou by umístil další klik (náhled). */
   draft(): Omit<BlockDim, 'id'> | null {
     const [a, b] = this.picks;
-    if (!a || !b || !this.cur) return null;
-    const axis = this.axis(a, b);
-    return {
-      orientation: axis === 'x' ? 'horizontal' : 'vertical',
-      a: a.ref,
-      b: b.ref,
-      offset: Math.round((axis === 'x' ? this.cur.y : this.cur.x) * 10) / 10,
-    };
+    return a && b && this.cur ? blockDimFromPicks(a, b, this.cur) : null;
   }
 
-  /** Klik nástroje Kóta. */
+  /** Klik nástroje Kóta: na kótě bez rozdělané kóty ji vybere, jinak bod nebo umístění. */
   down(p: Vec2) {
     const d = this.draft();
     if (d) {
@@ -88,29 +78,62 @@ export class BlockDims {
       this.picks = [];
       return;
     }
-    const hit = this.pickAt(p);
-    if (hit) this.picks.push(hit);
+    // Bod kresby má přednost před starou kótou (jinak by bod u kótovací čáry nešel vybrat).
+    const pick = this.pickAt(p);
+    if (pick) return void this.picks.push(pick);
+    const hit = this.picks.length ? null : this.hit(p);
+    this.selected = hit?.id ?? null;
+  }
+
+  /** Značka přichycení: na bodě, na který se kóta doopravdy naváže (u čáry její bližší konec). */
+  hoverMark(): { point: Vec2; label: string } | null {
+    const h = this.hover;
+    const b = this.block;
+    if (!h || !b) return null;
+    const ref = h.refs[0];
+    const at = (ref && blockRefPoint(this.s.model, b, ref)) ?? h.at;
+    const snap = this.snapRes;
+    if (snap?.snap && Math.hypot(snap.point.x - at.x, snap.point.y - at.y) < 1e-6)
+      return { point: at, label: snapLabel(snap) };
+    const text = ref?.kind === 'draft' && this.s.model.drafts[ref.draftId]?.shape.kind === 'text';
+    const label = ref?.kind === 'edge' ? 'okraj razítka' : text ? 'vložný bod textu' : 'konec čáry';
+    return { point: at, label };
   }
 
   move(p: Vec2) {
     this.cur = p;
+    this.hover = this.picks.length < 2 ? this.pickAt(p) : null;
+    if (this.picks.length >= 2) this.snapRes = null;
   }
 
-  escape(): boolean {
-    if (!this.picks.length) return false;
+  /** Dvojklik v nástroji Kóta na kótě: zahodí rozdělaný bod a kótu vybere (pak pole čísla). */
+  selectAt(p: Vec2): boolean {
+    const hit = this.hit(p);
+    if (!hit) return false;
     this.picks = [];
+    this.selected = hit.id;
     return true;
   }
 
-  /** Kóta pod kurzorem (výběr). */
+  escape(): boolean {
+    if (!this.picks.length && !this.selected) return false;
+    this.picks = [];
+    this.selected = null;
+    return true;
+  }
+
+  /** Kóta pod kurzorem: kótovací čára nebo číslo nad ní. */
   hit(p: Vec2): BlockDim | null {
     const b = this.block;
     if (!b) return null;
+    const reach = Math.max(this.v.px(6), NUMBER_REACH_MM);
+    let best: { d: BlockDim; e: number } | null = null;
     for (const d of Object.values(b.dims ?? {})) {
       const pts = blockDimPoints(this.s.model, b, d);
-      if (pts && distToSeg(p, pts[0], pts[1]) <= this.v.px(6)) return d;
+      const e = pts ? distToSeg(p, pts[0], pts[1]) : Infinity;
+      if (e <= reach && (!best || e < best.e)) best = { d, e };
     }
-    return null;
+    return best?.d ?? null;
   }
 
   /** Rozměr kóty v mm (číslo pro úpravu). */

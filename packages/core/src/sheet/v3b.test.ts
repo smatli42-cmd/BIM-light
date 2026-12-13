@@ -1,0 +1,66 @@
+// V3b – razítko (připomínky uživatele 2026-12-13): nové prázdné razítko rovnou na výkres, posun o zadaný rozměr
+// (selection.move) a náhled razítka na listu A4 / A3. Ukázková data jsou vymyšlená.
+import { describe, expect, it } from 'vitest';
+import { houseEditor } from '../draw-cache/house.ts';
+import { blockOnSheet } from './paper-align.ts';
+
+const T = 'připomínka uživatele 2026-12-13 / V3b';
+
+function setup() {
+  const h = houseEditor();
+  const run = (name: string, p: unknown) => {
+    const r = h.editor.execute(name, p);
+    if (!r.ok) throw new Error(`${name}: ${r.error.message}`);
+    return r.created ?? [];
+  };
+  const storeyId = h.editor.model.views[h.viewId]?.storeyId as string;
+  const [sheetId] = run('sheet.place', { source: { kind: 'storey', id: storeyId } }) as [string];
+  return { ...h, run, sheetId };
+}
+
+describe('V3b – razítko', () => {
+  it(`${T}: Nové razítko 150 × 25 mm rovnou na výkres, jeden krok Zpět`, () => {
+    const s = setup();
+    const [blockId] = s.run('titleBlock.create', { width: 150, height: 25, sheetId: s.sheetId }) as [string];
+    expect(s.editor.model.titleBlocks[blockId]).toMatchObject({ width: 150, height: 25 });
+    expect(s.editor.model.sheets[s.sheetId]?.titleBlockId).toBe(blockId);
+    s.editor.undo();
+    expect(s.editor.model.titleBlocks[blockId]).toBeUndefined();
+    expect(s.editor.model.sheets[s.sheetId]?.titleBlockId).not.toBe(blockId);
+  });
+
+  it(`${T}: posun o zadaný rozměr – opakovaný posun dá vždy stejný výsledek, víc položek najednou; zamčená ne`, () => {
+    const s = setup();
+    const [blockId] = s.run('titleBlock.create', { width: 150, height: 25 }) as [string];
+    const own = { titleBlockId: blockId };
+    const [a] = s.run('draft.create', {
+      ...own,
+      shape: { kind: 'text', at: { x: 3.2, y: 7.9 }, text: 'Zakázka', height: 2.5, align: 'left' },
+    }) as [string];
+    const [line] = s.run('draft.create', {
+      ...own,
+      shape: { kind: 'line', a: { x: 10, y: 0 }, b: { x: 10, y: 25 } },
+    }) as [string];
+    const at = () => {
+      const sh = s.editor.model.drafts[a]?.shape;
+      return sh?.kind === 'text' ? sh.at : null;
+    };
+    s.run('selection.move', { draftIds: [a], vector: { x: 0, y: 2.5 } });
+    s.run('selection.move', { draftIds: [a], vector: { x: 0, y: 2.5 } });
+    expect(at()?.y).toBeCloseTo(12.9, 9);
+    s.run('selection.move', { draftIds: [a, line], vector: { x: -1.5, y: 0 } });
+    expect(at()?.x).toBeCloseTo(1.7, 9);
+    expect(s.editor.model.drafts[line]?.shape).toMatchObject({ a: { x: 8.5, y: 0 }, b: { x: 8.5, y: 25 } });
+    s.run('draft.update', { draftIds: [line], locked: true });
+    expect(s.editor.execute('selection.move', { draftIds: [line], vector: { x: 1, y: 0 } }).ok).toBe(false);
+  });
+
+  it(`${T}: náhled razítka 180 × 20 na A4 na výšku – papír a rámeček v souřadnicích razítka`, () => {
+    const r = blockOnSheet({ key: 'A4', landscape: false }, { w: 180, h: 20 });
+    expect(r.paper).toEqual({ x: -20, y: -10, w: 210, h: 297 });
+    expect(r.frame).toEqual({ x: 0, y: 0, w: 180, h: 277 });
+    const a3 = blockOnSheet({ key: 'A3', landscape: true }, { w: 180, h: 20 });
+    expect(a3.frame.x + a3.frame.w).toBe(180);
+    expect(a3.paper.w).toBe(420);
+  });
+});

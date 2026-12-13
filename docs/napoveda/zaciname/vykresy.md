@@ -51,11 +51,27 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   *Ukázat názvy polí* ukáže názvy; žlutě = pole bez hodnoty (jen na obrazovce, na výkrese ne). Vybraný text
   upravíš v info boxu vlevo, Delete ho smaže, Ctrl+Z vrátí. Razítko je ukotvené vpravo dole a platí pro všechny
   formáty.
-- **Kóty v razítku:** nástroj **Kóta** v editoru razítka – klik na bod čáry nebo obdélníku (nebo na okraj
-  razítka), klik na druhý bod, třetí klik umístí kótovací čáru. Kóta ukazuje skutečný rozměr v mm papíru. Výběrem
-  ji vybereš, **dvojklik** otevře pole s číslem: nové číslo posune čáru nebo roztáhne obdélník. Kóty jsou modré
-  a jen pomůcka editoru – na výkrese ani v tisku nejsou. Při kreslení čáry ukazuje tracker u kurzoru délku
-  a souřadnice x, y; přesnou délku napiš číslem a potvrď Enter.
+- **Kóty v razítku:** nástroj **Kóta** v editoru razítka – klik na konec nebo roh, na čáru kdekoli po délce, do
+  textu nebo na okraj razítka (čtvereček s popisem ukáže, kam se kóta chytí), klik na druhý bod, třetí klik umístí
+  kótovací čáru: kurzor vedle bodů = svislá kóta, nad nebo pod nimi = vodorovná. Kóta ukazuje skutečný rozměr
+  v mm papíru. **Dvojklik** na kótu (i za číslo, v nástroji Kóta i Výběr) nebo Enter na vybrané kótě otevře pole
+  s číslem: nové číslo posune čáru nebo roztáhne obdélník. Kóty jsou modré
+  a jen pomůcka editoru – na výkrese ani v tisku nejsou.
+- **Kreslení v razítku a na výkrese** funguje jako v půdorysu: čtvereček s popiskem ukáže konec, střed,
+  průsečík, kolmo, bod na čáře nebo roh razítka; čára drží směr po 15° (Shift jen vodorovně / svisle), tečkované
+  pomocné čáry vedou vodorovně a svisle od bodů kresby. Tracker u kurzoru ukazuje délku a úhel – přesnou délku
+  napiš číslem a potvrď Enter. Volná délka se zaokrouhluje po 0,5 mm; Alt přichycení vypne. Text se srovná
+  i účařím, středem nebo horní hranou s jiným textem, takže písma různých velikostí sedí na jedné lince.
+- **Razítko:** v panelu výkresu **Nové razítko** (šířka a výška, *Vytvořit*) založí prázdné
+  razítko rovnou na výkres a otevře editor. Editor ukazuje celý list (formát výkresu); *Náhled na listu* A4 / A3
+  a *Na šířku* ho přepnou – razítko je vpravo dole, jen náhled. Vybraný text,
+  čára nebo obdélník (i víc najednou) má v info boxu **Posun o** (mm papíru, pamatuje se) a tlačítka ↑ ↓ ← →
+  – opakovaný posun dá vždy stejný výsledek. Šipky na klávesnici posunou o 0,5 mm, se Shiftem o hodnotu z pole.
+  Text, čáru i obdélník posuneš i tahem kdekoli za ně (přichytí se vložným bodem). Tah do prázdna táhne okno
+  výběru: zleva doprava celé prvky, zprava doleva i protnuté; Shift přidá, Ctrl odebere. **Shift+Z** (nebo
+  🔒 Zamčeno v info boxu) prvek zamkne – kóta ani tah ho pak neposune; obrys razítka je zamčený sám. Tahem za
+  obrys posuneš **celé razítko** od rohu rámečku (také pole *Od rohu* v panelu razítka). V panelu výkresu
+  **Rámeček** nastaví okraje zvlášť, pero čáry rámečku a ořez listu.
 - **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
@@ -75,7 +91,7 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
 dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
 `titleBlock.create / update / delete`, `titleBlock.addField`, kóty `titleBlock.addDim / setDimValue /
-deleteDim`, kresba `draft.create › titleBlockId`, výběr
+deleteDim`, posun `selection.move › draftIds, vector`, nové razítko na výkres `titleBlock.create › sheetId`, kresba `draft.create › titleBlockId`, výběr
 `sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
 officeLogo` (data URL). Obsah výkresu: text `draft.create › sheetId`, výkaz `sheet.place › source { kind:
 schedule }`, seznam výkresů `schedule.create { source: sheets }`, `sheet.fitFormat`; `sheet.drawings` vrátí

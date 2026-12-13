@@ -6,7 +6,6 @@ import type { DraftItem, DraftShape } from '../../drafting/types.ts';
 import { DRAFT_DEFAULTS } from '../../drafting/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Model } from '../../model/types.ts';
-import { findField } from '../../sheet/field-text.ts';
 import { sheetLook } from '../../sheet/look.ts';
 import { copyBlockDims } from '../../sheet/block-dims.ts';
 import { cellBlock } from '../../sheet/title-block-cells.ts';
@@ -35,6 +34,12 @@ export const blockOf = (m: Model, id: string): TitleBlock =>
     titleBlockExists(m, id) ? 'Vestavěné razítko nejde měnit – duplikuj ho' : `Razítko ${id} neexistuje`,
   );
 
+/** Razítko výkresu (titleBlock.create / duplicate › sheetId). */
+function assignBlock(m: Model, sheetId: string, blockId: string): Model {
+  const sheet = m.sheets[sheetId] ?? fail('not-found', `Výkres ${sheetId} neexistuje`);
+  return { ...m, sheets: { ...m.sheets, [sheet.id]: { ...sheet, titleBlockId: blockId } } };
+}
+
 const putBlock = (m: Model, b: TitleBlock): Model => ({ ...m, titleBlocks: { ...m.titleBlocks, [b.id]: b } });
 
 function checkLogo(b: { width: number; height: number }, l: MmRect | null | undefined): MmRect | undefined {
@@ -53,12 +58,13 @@ const freeName = (m: Model, name: string): string =>
   );
 
 /** Položka kresby razítka (texty bez pera dostanou pero 1). */
-function blockDraft(
+export function blockDraft(
   m: Model,
   ctx: CommandContext,
   blockId: string,
   shape: DraftShape,
   pen: number,
+  locked = false,
 ): DraftItem {
   const owner = { kind: 'titleBlock' as const, titleBlockId: blockId };
   return {
@@ -69,18 +75,27 @@ function blockDraft(
     lineType: DRAFT_DEFAULTS.lineType,
     color: null,
     annotationLayerId: draftLayer(m, owner),
-    locked: false,
+    locked,
   };
 }
 
-export const titleBlockCreate = defineCommand<{ name?: string; width?: number; height?: number }>({
+export const titleBlockCreate = defineCommand<{
+  name?: string;
+  width?: number;
+  height?: number;
+  sheetId?: string;
+}>({
   name: 'titleBlock.create',
   label: 'Nové razítko',
   description:
     'Vytvoří prázdné vlastní razítko projektu s obrysem (výchozí 180 × 40 mm, ukotvené do pravého dolního rohu ' +
-    'rámečku). Kresbu přidá draft.create › titleBlockId, pole titleBlock.addField; přiřadí sheet.update › titleBlockId.',
+    'rámečku). sheetId = rovnou přiřadit výkresu (jeden krok Zpět). Kresbu přidá draft.create › titleBlockId, ' +
+    'pole titleBlock.addField; přiřadí i sheet.update › titleBlockId.',
   group: 'Výkresy',
-  params: S.object({ name: { type: 'string' }, width: SIZE('šířka'), height: SIZE('výška') }, []),
+  params: S.object(
+    { name: { type: 'string' }, width: SIZE('šířka'), height: SIZE('výška'), sheetId: S.id },
+    [],
+  ),
   examples: [{ name: 'Razítko kanceláře', width: 180, height: 40 }],
   run(model, p, ctx) {
     const b: TitleBlock = {
@@ -101,11 +116,16 @@ export const titleBlockCreate = defineCommand<{ name?: string; width?: number; h
       path: { points: pts, bulges: [0, 0, 0, 0], closed: true },
     };
     let m = putBlock(model, b);
-    const d = blockDraft(m, ctx, b.id, outline, g.blockPen);
+    // Obrys je zamčený (připomínka uživatele 2026-12-13): kóta ani tah ho neposune, posune se kresba uvnitř.
+    const d = blockDraft(m, ctx, b.id, outline, g.blockPen, true);
     m = putDraft(m, d);
+    if (p.sheetId) m = assignBlock(m, p.sheetId, b.id);
     return { model: m, created: [b.id, d.id] };
   },
 });
+
+/** Nejdelší strana listu (A4×6) – dál razítko od rohu rámečku nikdy neleží. */
+const MAX_OFFSET = 1260;
 
 export const titleBlockUpdate = defineCommand<{
   titleBlockId: string;
@@ -113,13 +133,24 @@ export const titleBlockUpdate = defineCommand<{
   width?: number;
   height?: number;
   logo?: MmRect | null;
+  offset?: Vec2;
 }>({
   name: 'titleBlock.update',
   label: 'Upravit razítko',
-  description: 'Změní název, rozměr (mm) nebo obdélník loga vlastního razítka (logo null = bez loga).',
+  description:
+    'Změní název, rozměr (mm) nebo obdélník loga vlastního razítka (logo null = bez loga). offset = posun ' +
+    'celého razítka od pravého dolního rohu rámečku na všech výkresech s tímto razítkem (mm; x záporné = ' +
+    'doleva, {x:0,y:0} = v rohu).',
   group: 'Výkresy',
   params: S.object(
-    { titleBlockId: S.id, name: { type: 'string' }, width: SIZE('šířka'), height: SIZE('výška'), logo: LOGO },
+    {
+      titleBlockId: S.id,
+      name: { type: 'string' },
+      width: SIZE('šířka'),
+      height: SIZE('výška'),
+      logo: LOGO,
+      offset: S.object({ x: { type: 'number' }, y: { type: 'number' } }, ['x', 'y']),
+    },
     ['titleBlockId'],
   ),
   run(model, p) {
@@ -128,8 +159,20 @@ export const titleBlockUpdate = defineCommand<{
     if (!name) fail('invalid', 'Název razítka nesmí být prázdný');
     const size = { width: p.width ?? b.width, height: p.height ?? b.height };
     const logo = checkLogo(size, p.logo === undefined ? b.logo : p.logo);
-    const { logo: _old, ...rest } = b;
-    return { model: putBlock(model, { ...rest, name, ...size, ...(logo ? { logo } : {}) }) };
+    const { logo: _old, offset: oldOffset, ...rest } = b;
+    const o = p.offset ?? oldOffset;
+    if (o && Math.max(Math.abs(o.x), Math.abs(o.y)) > MAX_OFFSET)
+      fail('invalid', `Posun razítka je větší než největší list (nejvýš ${MAX_OFFSET} mm od rohu rámečku)`);
+    const offset = o && (Math.abs(o.x) > 1e-9 || Math.abs(o.y) > 1e-9) ? { x: o.x, y: o.y } : null;
+    return {
+      model: putBlock(model, {
+        ...rest,
+        name,
+        ...size,
+        ...(logo ? { logo } : {}),
+        ...(offset ? { offset } : {}),
+      }),
+    };
   },
 });
 
@@ -177,10 +220,7 @@ export const titleBlockDuplicate = defineCommand<{ sourceId: string; name?: stri
         });
     for (const d of items) m = putDraft(m, d);
     if (src?.dims) m = putBlock(m, { ...b, dims: copyBlockDims(src.dims, ids, ctx.newId) });
-    if (p.sheetId) {
-      const sheet = m.sheets[p.sheetId] ?? fail('not-found', `Výkres ${p.sheetId} neexistuje`);
-      m = { ...m, sheets: { ...m.sheets, [sheet.id]: { ...sheet, titleBlockId: b.id } } };
-    }
+    if (p.sheetId) m = assignBlock(m, p.sheetId, b.id);
     const created = [b.id, ...items.map((d) => d.id)];
     return { model: m, created };
   },
@@ -210,56 +250,9 @@ export const titleBlockDelete = defineCommand<{ titleBlockId: string }>({
   },
 });
 
-export const titleBlockAddField = defineCommand<{
-  titleBlockId: string;
-  field: string;
-  at: Vec2;
-  prefix?: string;
-  height?: number;
-  fit?: number;
-}>({
-  name: 'titleBlock.addField',
-  label: 'Vložit pole',
-  description:
-    'Vloží do vlastního razítka text s polem (nástroj Pole): field = klíč nebo český název pole (dotaz ' +
-    'titleBlock.fields), at = vložný bod vlevo (mm od levého dolního rohu razítka), prefix = pevný text před ' +
-    'polem („Měřítko: “), height = výška písma (mm, výchozí hodnota razítka), fit = šířka pole (delší se zmenší).',
-  group: 'Výkresy',
-  params: S.object(
-    {
-      titleBlockId: S.id,
-      field: { type: 'string' },
-      at: S.point,
-      prefix: { type: 'string' },
-      height: S.number('výška písma v mm', { minimum: 1, maximum: 20 }),
-      fit: S.number('šířka pole v mm', { minimum: 2, maximum: 1000 }),
-    },
-    ['titleBlockId', 'field', 'at'],
-  ),
-  examples: [{ titleBlockId: 'TITLE_BLOCK_ID', field: 'Číslo výkresu', at: { x: 120, y: 5 } }],
-  run(model, p, ctx) {
-    blockOf(model, p.titleBlockId);
-    const f =
-      findField(model, p.field) ??
-      fail('not-found', `Pole „${p.field}“ neexistuje (dotaz titleBlock.fields)`);
-    const height = p.height ?? sheetLook(model.display).g.valueHeight;
-    const shape: DraftShape = {
-      kind: 'text',
-      at: p.at,
-      text: `${p.prefix ?? ''}{${f.key}}`,
-      height,
-      align: 'left',
-      ...(p.fit ? { fit: p.fit } : {}),
-    };
-    const d = blockDraft(model, ctx, p.titleBlockId, shape, DRAFT_DEFAULTS.pen);
-    return { model: putDraft(model, d), created: [d.id] };
-  },
-});
-
 export const TITLE_BLOCK_COMMANDS = [
   titleBlockCreate,
   titleBlockUpdate,
   titleBlockDuplicate,
   titleBlockDelete,
-  titleBlockAddField,
 ] as const;

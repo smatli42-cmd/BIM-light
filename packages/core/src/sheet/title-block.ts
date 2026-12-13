@@ -60,10 +60,17 @@ export function titleBlockLogo(m: Model, id: string): MmRect | undefined {
   return cellBlock(id)?.logo ?? m.titleBlocks?.[id]?.logo;
 }
 
-/** Obdélník razítka v rámečku (pravý dolní roh); bez modelu = Razítko CZ. */
-export function titleBlockRect(frame: Rect, size: { w: number; h: number } = TITLE_BLOCK_SIZE): Rect {
-  return { x: frame.x + frame.w - size.w, y: frame.y, w: size.w, h: size.h };
+/** Obdélník razítka v rámečku (pravý dolní roh, posunutý o `offset`); bez modelu = Razítko CZ. */
+export function titleBlockRect(
+  frame: Rect,
+  size: { w: number; h: number } = TITLE_BLOCK_SIZE,
+  offset: Vec2 = { x: 0, y: 0 },
+): Rect {
+  return { x: frame.x + frame.w - size.w + offset.x, y: frame.y + offset.y, w: size.w, h: size.h };
 }
+
+/** Posun razítka od rohu rámečku (vestavěná razítka vždy v rohu). */
+export const titleBlockOffset = (m: Model, id: string): Vec2 => m.titleBlocks?.[id]?.offset ?? { x: 0, y: 0 };
 
 /** Platné razítko výkresu (neznámé = Razítko CZ). */
 export const sheetBlockId = (m: Model, sheet: Sheet): string =>
@@ -71,7 +78,8 @@ export const sheetBlockId = (m: Model, sheet: Sheet): string =>
 
 /** Obdélník razítka výkresu na papíře (mm). */
 export function sheetBlockRect(m: Model, sheet: Sheet, frame: Rect): Rect {
-  return titleBlockRect(frame, titleBlockSize(m, sheetBlockId(m, sheet)));
+  const id = sheetBlockId(m, sheet);
+  return titleBlockRect(frame, titleBlockSize(m, id), titleBlockOffset(m, id));
 }
 
 /** Obrázek na papíře (logo kanceláře): obdélník (mm papíru) a data URL; poměr stran drží vykreslení. */

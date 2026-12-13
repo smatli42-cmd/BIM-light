@@ -7,11 +7,12 @@ import type { Model } from '../model/types.ts';
 import { allWallGeometry, type WallGeometry } from '../wall/geometry.ts';
 import { freePoint, snapAngle } from './angle.ts';
 import { candidate, outlineCorners, snapCandidates } from './candidates.ts';
-import { outlineCandidates, outlinePoints, snapOutlines } from './outline-snap.ts';
+import { outlineCandidates, outlineEdges, outlinePoints, snapOutlines } from './outline-snap.ts';
+import type { RayPath } from './face-snap.ts';
 import type { SnapCandidate, SnapOptions, SnapResult } from './types.ts';
 import type { SnapOutline } from './outline-snap.ts';
 import { traceCandidates, traceCorners } from './trace-snap.ts';
-import { draftCandidates, draftPoints, snapDrafts } from './draft-snap.ts';
+import { draftCandidates, draftPoints, snapDrafts, type SnapDraft } from './draft-snap.ts';
 
 /** Geometrie stěn podlaží, ke kterým se dá přichytit. */
 export function snapGeometry(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>): WallGeometry[] {
@@ -33,12 +34,28 @@ function extraCandidates(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptio
   ];
 }
 
+/** Čáry 2D kresby a hrany obrysů pro průsečík se zamčeným směrem. */
+function rayPaths(drafts: readonly SnapDraft[], outlines: readonly SnapOutline[]): RayPath[] {
+  return [
+    ...drafts.flatMap((d) => d.segments.map((path) => ({ path, label: 'na čáře', ownerId: d.ownerId }))),
+    ...outlines.flatMap((ol) =>
+      outlineEdges(ol.points).map((path) => ({ path, label: 'hrana', ownerId: ol.ownerId })),
+    ),
+  ];
+}
+
 /** Přichytí bod; `geoms` lze předat předpočítané (výkon při pohybu myši). */
 export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): SnapResult {
   if (o.disabled) return { point: raw, snap: null, guides: [] };
   const from = o.from ?? null;
-  const ray = { prevDir: o.prevDir ?? null, orthoOnly: o.orthoOnly ?? false };
   const outlines = o.outlines ?? [];
+  const ray = {
+    prevDir: o.prevDir ?? null,
+    orthoOnly: o.orthoOnly ?? false,
+    step: o.angleStep,
+    edgeDirs: o.edgeDirs,
+    paths: from ? rayPaths(o.drafts ?? [], outlines) : [],
+  };
   const list = snapCandidates(geoms, raw, o.tolerance, from, ray, extraCandidates(geoms, raw, o));
   if (list.length) {
     const i = (((o.cycle ?? 0) % list.length) + list.length) % list.length;
@@ -72,11 +89,15 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
     ...(o.trace ? traceCorners(o.trace) : []),
   ];
   if (from) {
-    const steps = { ...(o.angleStep && { step: o.angleStep }), ...(o.edgeDirs && { edgeDirs: o.edgeDirs }) };
+    const steps = {
+      ...(o.angleStep && { step: o.angleStep }),
+      ...(o.edgeDirs && { edgeDirs: o.edgeDirs }),
+      ...(o.roundStep && { round: o.roundStep }),
+    };
     const a = snapAngle(raw, from, o.prevDir ?? null, o.orthoOnly ?? false, corners, o.tolerance, steps);
     if (a) return a;
   }
-  return freePoint(raw, from, corners, o.tolerance);
+  return freePoint(raw, from, corners, o.tolerance, o.roundStep, o.rows);
 }
 
 /** Zkratka: přichytí bod k modelu podlaží (stěny, desky a otvory v deskách). */

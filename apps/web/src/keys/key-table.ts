@@ -17,7 +17,8 @@ export type KeyContext =
   | 'Vkládání nábytku'
   | 'Výkres obkladu'
   | 'Seznam v Obsahu'
-  | 'Zadávání čísel';
+  | 'Zadávání čísel'
+  | 'Editor razítka';
 
 export interface KeyEntry {
   readonly keys: string;
@@ -128,6 +129,12 @@ const OTHER: readonly KeyEntry[] = [
   k('Z', V, 'Přiblížit na výběr'),
   k('C', V, 'Další možnost přichycení'),
   k('Arrows', V, 'Posunout výběr o 10 mm (Shift 100 mm, Ctrl 1 m)'),
+  k('Arrows', 'Editor razítka', 'Posunout vybranou kresbu o 0,5 mm (Shift o hodnotu Posun o v info boxu)'),
+  k(
+    'Shift+Z',
+    'Editor razítka',
+    'Zamknout / odemknout vybranou kresbu (i na výkrese; zamčenou kóta ani tah neposune)',
+  ),
   k('Backspace', 'Výběr', 'Smazat výběr'),
   k('Tab', 'Výběr', 'Další prvek pod kurzorem (karta ho ukáže)'),
   k('Shift+Tab', 'Výběr', 'Předchozí prvek pod kurzorem'),

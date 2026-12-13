@@ -3,11 +3,12 @@ import { add, allWallGeometry, rectOf, roundTo, sub, type Id, type Vec2 } from '
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
+import { applyBoxPick, type BoxOp } from './box-op.ts';
 import { boxPick } from './box-pick.ts';
 
 const far = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) > DRAG_PX;
 
-/** Rámeček: zleva doprava jen celé prvky, zprava doleva i protnuté; Shift přidá. */
+/** Rámeček: zleva doprava jen celé prvky, zprava doleva i protnuté; Shift přidá, Ctrl odebere. */
 export class BoxMode implements Mode {
   active = true;
   private b: Vec2;
@@ -16,7 +17,7 @@ export class BoxMode implements Mode {
   constructor(
     private readonly s: Session,
     private readonly a: Vec2,
-    private readonly add: boolean,
+    private readonly op: BoxOp,
   ) {
     this.b = a;
   }
@@ -29,16 +30,11 @@ export class BoxMode implements Mode {
   up() {
     this.active = false;
     const s = this.s;
-    if (!this.moved) {
-      if (!this.add) s.selection.clear();
-      return;
-    }
+    if (!this.moved) return applyBoxPick(s.selection, null, this.op);
     const v = s.viewport;
     const r = rectOf(v.toWorld(this.a), v.toWorld(this.b));
-    // Všechny druhy, které vrací jádro; Shift přidá a nic neubere (revize 52-1).
-    const got = boxPick(s, r, this.b.x < this.a.x);
-    if (this.add) s.selection.add(got);
-    else s.selection.setKinds(got);
+    // Všechny druhy, které vrací jádro; Shift přidá a nic neubere (revize 52-1), Ctrl odebere.
+    applyBoxPick(s.selection, boxPick(s, r, this.b.x < this.a.x), this.op);
   }
 
   down() {
